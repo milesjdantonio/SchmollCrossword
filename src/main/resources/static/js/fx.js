@@ -1103,14 +1103,20 @@ const FX = (() => {
     }
 
     // Keep pieces of a cinematic that sit on or around the board (a snow globe, a chest...) attached to it: they're
-    // position: fixed, so they're moved by however far the board has moved since they were placed. Checked every frame
-    // (it used to be only on scroll), so the page shifting or a resize moves them too.
+    // position: fixed, so they're moved by however far the board has moved since they were placed. Checked every
+    // fourth frame and at once after a scroll or a resize (measuring every frame made the browser lay out the page
+    // again each frame while the win's pieces were moving).
     function follow(c, boardEl, ...els) {
         const start = boardEl.getBoundingClientRect();
         const items = els.map(el => ({ el, x: el.style.left ? parseFloat(el.style.left) : null, y: el.style.top ? parseFloat(el.style.top) : null }));
-        let raf = 0, lx = 0, ly = 0;
+        let raf = 0, lx = 0, ly = 0, n = 0, jolt = false;
+        const now = () => { jolt = true; };
+        addEventListener("scroll", now, { passive: true, capture: true });
+        addEventListener("resize", now);
         const move = () => {
             raf = requestAnimationFrame(move);
+            if (!jolt && ++n % 4) return;
+            jolt = false;
             if (!boardEl.isConnected) return;
             const r = boardEl.getBoundingClientRect();
             if (!r.width) return;
@@ -1123,7 +1129,7 @@ const FX = (() => {
             }
         };
         raf = requestAnimationFrame(move);
-        c.cleanup(() => cancelAnimationFrame(raf));
+        c.cleanup(() => { cancelAnimationFrame(raf); removeEventListener("scroll", now, { capture: true }); removeEventListener("resize", now); });
     }
 
     function clear() { parts = []; effects = []; }

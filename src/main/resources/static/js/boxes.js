@@ -2,15 +2,18 @@
 //   1. The box drops in and shakes harder and harder, then bursts open in a flash of light.
 //   2. A reel of rewards spins past a marker, ticking as each one goes by, slows down and lands.
 //   3. The reward is revealed in its rarity's colour, with Use It and Open the Next One.
-// What a box gives is decided before the spin, by its odds (a Weekly Box is far better than a Daily Box, and only a
-// Weekly Box can be legendary), from the things you don't own yet: never a repeat. Coins are a possible prize too.
+// What a box gives is decided before the spin, by its odds, from the things you don't own yet: never a repeat.
+//   General Box: mostly coins, otherwise something common or uncommon (most daily quests give one)
+//   Daily Box: better odds, up to epic; Weekly Box: far better, and the only box that can be legendary
 // Unopened boxes are saved (Collection's store, "boxes"), so a reload never loses or repeats one.
 const Boxes = (() => {
     const KINDS = {
+        general: { name: "General Box", odds: { common: 66, uncommon: 30, rare: 4, epic: 0, legendary: 0 }, coins: [[20, "common"], [35, "common"], [50, "uncommon"], [80, "uncommon"], [120, "rare"]], colors: ["#5fbf6a", "#2f7f44", "#f6e7b4"] },
         daily: { name: "Daily Box", odds: { common: 52, uncommon: 30, rare: 14, epic: 4, legendary: 0 }, coins: [[30, "common"], [60, "uncommon"], [120, "rare"]], colors: ["#3ab0e0", "#1f6fa8", "#ffd23f"] },
         weekly: { name: "Weekly Box", odds: { common: 0, uncommon: 18, rare: 44, epic: 30, legendary: 8 }, coins: [[150, "rare"], [300, "epic"]], colors: ["#8a4fd0", "#4a2290", "#ffcf3a"] }
     };
-    const COIN_CHANCE = { daily: 0.18, weekly: 0.08 };
+    const COIN_CHANCE = { general: 0.6, daily: 0.18, weekly: 0.08 };
+    const TOP = { general: "rare", daily: "epic", weekly: "legendary" };       // the best a box can ever give
 
     // ---- the saved boxes ----
     const list = () => Collection.store().boxes;
@@ -30,7 +33,7 @@ const Boxes = (() => {
         const order = Collection.RARITIES, weights = order.map(r => k.odds[r] || 0), total = weights.reduce((a, b) => a + b, 0);
         let x = Math.random() * total, pick = order[0];
         for (let i = 0; i < order.length; i++) { if ((x -= weights[i]) < 0) { pick = order[i]; break; } }
-        const at = order.indexOf(pick), allowed = r => kind === "weekly" || r !== "legendary";
+        const at = order.indexOf(pick), allowed = r => order.indexOf(r) <= order.indexOf(TOP[kind] || "epic");
         for (let d = 0; d < order.length; d++) for (const i of [at - d, at + d]) {
             const r = order[i];
             if (!r || !allowed(r)) continue;
@@ -56,6 +59,7 @@ const Boxes = (() => {
             <g class="bx-lid"><rect x="12" y="38" width="96" height="18" rx="5" fill="${body}" stroke="#2b2233" stroke-width="3.5"/>
             <rect x="53" y="38" width="14" height="18" fill="${ribbon}" stroke="#2b2233" stroke-width="3"/>
             <path d="M60 38 C44 18 28 30 46 38 Z M60 38 C76 18 92 30 74 38 Z" fill="${ribbon}" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/>
+            ${kind === "general" ? `<circle cx="96" cy="30" r="9" fill="#ffd23f" stroke="#2b2233" stroke-width="2.5"/><circle cx="96" cy="30" r="4.5" fill="none" stroke="#c98a12" stroke-width="2"/>` : ""}
             ${kind === "weekly" ? `<path d="M96 22 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z" fill="#fff6c0" stroke="#2b2233" stroke-width="2"/>` : ""}</g></svg>`;
     }
     function picture(item) {

@@ -37,26 +37,51 @@ const Anim = (() => {
         if (!files.has(name)) files.set(name, fetch(`rive/${name}.riv`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch(err => { files.delete(name); throw err; }));
         return files.get(name);
     };
+    // Canvases are kept and used again: each new one meant a new WebGL context for Rive, which stalled the first
+    // frames of every win. The warm-up (while Home is idle) makes the first one, so even the first win doesn't wait.
+    const spare = [];
+    function canvas() {
+        const cv = spare.pop() || document.createElement("canvas");
+        cv.className = "anim-riv";
+        cv.setAttribute("aria-hidden", "true");
+        return cv;
+    }
+    function release(cv) { cv.remove(); if (spare.length < 3) spare.push(cv); }
+    let warmed = false;
     function warm(names = []) {
-        rive().then(r => r.RuntimeLoader.awaitInstance && r.RuntimeLoader.awaitInstance()).catch(() => null);
+        const ready = rive().then(r => (r.RuntimeLoader.awaitInstance ? r.RuntimeLoader.awaitInstance() : null).then(() => r)).catch(() => null);
         motion().catch(() => null);
         for (const n of names) bytes(n).catch(() => null);
+        if (warmed || !names.length) return;
+        warmed = true;
+        Promise.all([ready, bytes(names[0])]).then(([R, buf]) => {
+            if (!R) return;
+            const cv = canvas();
+            cv.width = cv.height = 8;
+            let inst = null;
+            try {
+                inst = new R.Rive({ buffer: buf.slice(0), canvas: cv, autoplay: false,
+                    onLoad: () => { try { inst.cleanup(); } catch (err) { /* gone */ } release(cv); }, onLoadError: () => release(cv) });
+            } catch (err) { release(cv); }
+        }).catch(() => null);
     }
 
     function play(name, { rect = null, artboard = "Main", machine = "Main", ms = 3000, follow = null, inputs = {}, z = 950, fadeMs = 400, flip = false } = {}) {
         const none = { done: Promise.resolve(false), fire() {}, set() {}, stop() {} };
         if (U.motion() === "still") return none;
-        const cv = document.createElement("canvas");
-        cv.className = "anim-riv";
-        cv.setAttribute("aria-hidden", "true");
+        const cv = canvas();
+        cv.style.cssText = "";
         Object.assign(cv.style, { position: "fixed", pointerEvents: "none", zIndex: String(z), opacity: "0", transition: `opacity ${fadeMs}ms ease`, transform: flip ? "scaleX(-1)" : "" });
         const place = () => {
             const r = follow ? follow.getBoundingClientRect() : null;
             const box = rect ? (typeof rect === "function" ? rect(r) : rect) : r ? { x: r.left, y: r.top, w: r.width, h: r.height } : { x: 0, y: 0, w: innerWidth, h: innerHeight };
             Object.assign(cv.style, { left: box.x + "px", top: box.y + "px", width: box.w + "px", height: box.h + "px" });
-            const d = Math.min(1.5, devicePixelRatio || 1), w = Math.round(box.w * d), h = Math.round(box.h * d);
+            // (a piece that fills most of the screen is drawn at 1x: at 1.5x it was most of a win's cost)
+            const big = box.w * box.h > innerWidth * innerHeight * 0.4, d = Math.min(big ? 1 : 1.5, devicePixelRatio || 1), w = Math.round(box.w * d), h = Math.round(box.h * d);
+            dpr = d;
             if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; if (inst) inst.resizeDrawingSurfaceToCanvas(d); }
         };
+        let dpr = 1;
         let inst = null, stopped = false, raf = 0, finish;
         const done = new Promise(res => { finish = res; });
         const stop = (ok = true) => {
@@ -64,11 +89,24 @@ const Anim = (() => {
             stopped = true;
             cancelAnimationFrame(raf);
             cv.style.opacity = "0";
-            setTimeout(() => { try { inst && inst.cleanup(); } catch (err) { /* already gone */ } cv.remove(); finish(ok); }, fadeMs);
+            setTimeout(() => { try { inst && inst.cleanup(); } catch (err) { /* already gone */ } release(cv); finish(ok); }, fadeMs);
         };
         place();
         document.body.appendChild(cv);
-        if (follow) { const track = () => { if (stopped) return; place(); raf = requestAnimationFrame(track); }; raf = requestAnimationFrame(track); }
+        // following an element: measured every fourth frame, and at once after a scroll or a resize (measuring every
+        // frame made the browser lay the page out again each frame)
+        if (follow) {
+            let n = 0, jolt = true;
+            const now = () => { jolt = true; };
+            addEventListener("scroll", now, { passive: true, capture: true });
+            addEventListener("resize", now);
+            const track = () => {
+                if (stopped) { removeEventListener("scroll", now, { capture: true }); removeEventListener("resize", now); return; }
+                if (jolt || ++n % 4 === 0) { jolt = false; place(); }
+                raf = requestAnimationFrame(track);
+            };
+            raf = requestAnimationFrame(track);
+        }
         Promise.all([rive(), bytes(name)]).then(([R, buf]) => {
             if (stopped) return;
             inst = new R.Rive({
@@ -76,7 +114,7 @@ const Anim = (() => {
                 layout: new R.Layout({ fit: R.Fit.Contain, alignment: R.Alignment.Center }),
                 onLoad: () => {
                     if (stopped) return;
-                    inst.resizeDrawingSurfaceToCanvas(Math.min(1.5, devicePixelRatio || 1));
+                    inst.resizeDrawingSurfaceToCanvas(dpr);
                     for (const [k, v] of Object.entries(inputs)) handle.set(k, v);
                     cv.style.opacity = "1";
                     setTimeout(() => stop(true), ms);

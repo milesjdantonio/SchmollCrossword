@@ -295,6 +295,9 @@ const Game = (() => {
         idleSaid = false;
         Bus.emit("puzzle", { fresh, puzzle });
         fitPhone();
+        // the win's Rive set piece (and its canvas) made ready while the puzzle is being played, so the win doesn't stall
+        const r = Worlds.current && Worlds.current.rive;
+        if (r) (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => Anim.warm([r]), { timeout: 4000 });
     }
 
     // A screen reader hears the clue when the word changes, how long it is and what's in it so far, and "Solved" at the
