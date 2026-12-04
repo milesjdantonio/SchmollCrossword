@@ -54,13 +54,13 @@ CUE|Prompt|Stick used in billiards
 NEED|Lack|Something you can't do without
 RID|Clear|Free, as of pests
 TROT|Jog|Horse's gait between walk and canter
-OPEN|Candid|Not shut
+OPEN|Candid|Like a shop with its lights on
 HOG|Hoard|Take more than your share
-STORE|Shop|Put away for later
+STORE|Shop|Building with aisles and a checkout
 SORTS|Kinds|Arranges into groups
 UNION|Joining|Workers' group that bargains
 USE|Purpose|Put to work
-OMIT|Skip|Leave out
+OMIT|Skip|Do what an ellipsis signals
 GETS|Understands|Catches the joke
 OAT|Grain|Grain in a bowl of porridge
 TOW|Haul|Pull behind a truck
@@ -70,7 +70,7 @@ TOY|Fiddle|Fiddle with, as an idea
 DIE|Croak|One of a pair of dice
 INK|Tattoo|Liquid in a pen
 UNIT|Module|Inch or liter, for one
-DEED|Feat|Something a Scout does daily, if good
+DEED|Feat|Paper that proves who owns a house
 PEG|Classify|Hook on a coat rack
 WAR|Battle|Opposite of peace
 ISSUE|Topic|One edition of a magazine
@@ -82,15 +82,15 @@ AIL|Trouble|Make unwell
 IRE|Heat|Great anger
 TERN|Seabird|Seabird with a forked tail
 TYPE|Kind|Press keys on a keyboard
-SODA|Pop|Fizzy drink
-RAGE|Fury|Wild anger
+SODA|Pop|Word after "baking" or "club"
+RAGE|Fury|Word after "road" for angry driving
 ERASE|Delete|Rub out, as pencil marks
 MOB|Swarm|Angry crowd
 TAN|Beige|Result of a day in the sun
 YAP|Yammer|Bark like a small dog
 PRO|Expert|Opposite of an amateur
 TUG|Yank|Sharp pull
-ONLY|Sole|Just one
+ONLY|Sole|Word after "one and"
 NEW|Fresh|Just released
 VIM|Pep|Partner of vigor
 ROW|Squabble|Line of theater seats
@@ -108,10 +108,10 @@ ITEM|Couple|Single thing on a list
 EASY|Breezy|Not hard at all
 SENT|Thrilled|Mailed off
 ARCS|Curves|Parts of circles
-LEAVE|Exit|Go away
+LEAVE|Exit|Time off from the army
 SAP|Sucker|Sticky liquid in a maple
 STEP|Stage|Rung or stair
-RIM|Hoop|Edge of a cup
+RIM|Hoop|Outer edge of a wheel
 PRO|For|Opposite of con
 WAG|Joker|What a happy dog's tail does
 SIT|Pose|Take a chair
@@ -128,14 +128,14 @@ AIR|Show|Broadcast on TV
 WHY|Reason|Question a toddler keeps asking
 AIM|Intention|Point at a target
 HAM|Scene-stealer|Sandwich meat
-SIP|Taste|Tiny drink
+SIP|Taste|Little drink through a straw
 NEWS|Info|What a paper reports
 REST|Breather|Whatever is left over
 TREND|Fad|Direction things are heading
-URGE|Press|Sudden strong wish
+URGE|Press|What a dieter fights at the cookie jar
 SEES|Dates|Goes out with regularly
 ROT|Spoil|Go bad in the fridge
-ALERT|Notify|Wide awake
+ALERT|Notify|Phone warning about a storm
 CLUE|Hint|Detective's find
 STAB|Attempt|Jab with a knife
 TEASE|Kid|Poke fun at
@@ -148,13 +148,13 @@ RURAL|Countryside|Far from the city
 ECHO|Ape|Repeat, as a canyon does
 MASS|Weight|Catholic church service
 TAX|Strain|What gets filed in April
-STEER|Guide|Turn the wheel
+STEER|Guide|Control with a tiller
 LAY|Place|What a hen does with an egg
 IDEA|Plan|Bright thought
 ENSUE|Follow|Happen as a result
 BAR|Pub|Unit of chocolate or soap
 CUE|Signal|Actor's prompt to speak
-SEND|Ship|Put in the mail
+SEND|Ship|The button that delivers your text
 CAN|Fire|Soup container
 TUB|Bath|Where a rubber duck floats
 SEE|Look|Use your eyes
@@ -163,7 +163,7 @@ ERR|Miss|Make a mistake
 ITEM|Article|Entry on a shopping list
 OWN|Admit|Have as property
 STAG|Unaccompanied|Kind of party for a groom-to-be
-SELL|Pitch|Trade for money
+SELL|Pitch|What a shop does to its stock
 ROUTE|Path|Mail carrier's regular round
 SNAG|Hitch|Pulled thread in a sweater
 SNAG|Catch|Unexpected hitch
@@ -176,7 +176,7 @@ NUT|Fanatic|Squirrel's snack
 SHOVE|Push|Rough push
 LAD|Boy|Young fellow, to a Scot
 UNIT|Apartment|One apartment in a building
-TIMID|Shy|Easily frightened
+TIMID|Shy|Too shy to speak up
 RANGE|Stove|Row of mountains
 TAPE|Record|Sticky strip on a roll
 SCOPE|Range|Telescope, informally
@@ -184,19 +184,19 @@ WAY|Path|Method of doing something
 AGAIN|Encore|One more time
 ARC|Bow|Curve like a rainbow
 ATOP|On|Sitting on top of
-SENSE|Feel|Sight, smell or touch
+SENSE|Feel|Any one of the five, like hearing
 YARD|Lawn|Three feet
-NEWER|Later|More recent
+NEWER|Later|Like this year's model next to last year's
 YIELD|Harvest|Road sign that means give way
 DOG|Tail|Pet that barks
 DIS|Knock|Insult, in slang
 DYE|Color|Coloring for hair or eggs
-UTTER|Complete|Say out loud
+UTTER|Complete|Say, or total and absolute
 RENT|Ripped|Monthly payment to a landlord
 GAG|Silencer|Joke in a comedy
 JAW|Gab|Bone that moves when you chew
 LEG|Limb|Limb with a knee
-NOISE|Static|Loud sound
+NOISE|Static|What earplugs keep out
 TODAY|Nowadays|The day after yesterday
 STEEP|Exorbitant|Like a hard hill to climb
 SAW|Spotted|Tool with teeth
@@ -209,3 +209,23 @@ GOT|Obtained|Caught on to
 ENDS|Finishes|Goals that justify the means
 SEES|Notices|Goes out with regularly
 STAG|Male deer|Kind of party for a groom-to-be
+OPEN|Not shut|Like a shop with its lights on
+OMIT|Leave out|Do what an ellipsis signals
+ONLY|Just one|Word after "one and"
+SEND|Put in the mail|The button that delivers your text
+NOISE|Loud sound|What earplugs keep out
+NEWER|More recent|Like this year's model next to last year's
+RAGE|Wild anger|Word after "road" for angry driving
+SIP|Tiny drink|Little drink through a straw
+URGE|Sudden strong wish|What a dieter fights at the cookie jar
+SODA|Fizzy drink|Word after "baking" or "club"
+LEAVE|Go away|Time off from the army
+ALERT|Wide awake|Phone warning about a storm
+STEER|Turn the wheel|Control with a tiller
+TIMID|Easily frightened|Too shy to speak up
+UTTER|Say out loud|Say, or total and absolute
+SELL|Trade for money|What a shop does to its stock
+SENSE|Sight, smell or touch|Any one of the five, like hearing
+STORE|Put away for later|Building with aisles and a checkout
+RIM|Edge of a cup|Outer edge of a wheel
+DEED|Something a Scout does daily, if good|Paper that proves who owns a house
