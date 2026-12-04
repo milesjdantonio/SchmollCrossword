@@ -16,6 +16,10 @@ Everything in the major update that needs your eyes, ears or a decision. When so
       lands. Dark boards' highlights are now darkened so the light letters stay readable.
       Also new: 12 board shows (Win Effects: Stadium Wave, Big Bang, Whirlpool...), where the squares themselves
       perform when you solve. Point at one in the Collection to rehearse it.
+      And the other three kinds: 12 typing trails that act something out at the square (Pocket Launch, Instant
+      Garden, Neighbour Nudge...), 12 fonts that move (Jelly Letters through Party Marquee) and 11 highlights that
+      draw something moving (Marching Ants, Rising Tide, Orbiting Comet...). Worth a feel: whether any trail gets
+      in the way of fast typing, or any font's fidgeting distracts on a big board.
       Icon and Banner Boxes joined the others, which changes which box some of this week's quests show.
 
 - [ ] **The changelog (Settings > Help & Legal > Changelog).** Now one "Update 0.8" with no release date and no

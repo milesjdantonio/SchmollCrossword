@@ -170,6 +170,7 @@ const Collection = (() => {
     join(EFFECTS, more("effect", "effect", Cosmetics.EFFECTS.map(([name, r, bursts]) => ({ name, bursts, r }))));
     join(EFFECTS, more("effect", "effect", Cosmetics.SHOW_FX.map(([name, r, show, bursts]) => ({ name, show, bursts: bursts.flat(), r }))));
     join(TRAILS, more("trail", "trail", Cosmetics.TRAILS.map(([name, r, burst]) => ({ name, burst, r }))));
+    join(TRAILS, more("trail", "trail", Cosmetics.TRAIL_ACTS.map(([name, r, act, burst]) => ({ name, act, burst, r }))));
     // every boss, as an icon and as a banner of its lair
     const bossLook = (kind, name) => Cosmetics.BOSS_WORLDS.map(([world, r]) => ({ id: `${kind}-boss-${world}`, kind, boss: world, name: name(Bosses.info(world).name), rarity: RARITY[r] }));
     // and every companion, as an icon and as a banner of its hideout
@@ -305,6 +306,11 @@ const Collection = (() => {
     }
     function playEffect(item, x, y, width = 420) { if (item && typeof FX !== "undefined") fire(item.bursts, x, y, width); }
     const playTrail = (item, x, y) => { if (item && typeof FX !== "undefined") fire([].concat(item.burst), x, y, 60); };
+    // a trail at a square: an acted one performs there (trail-acts.js), the rest puff out of it
+    function trailAt(item, cell, letter) {
+        if (!item || !cell) return;
+        if (item.act) TrailActs.run(item.act, cell, letter); else playTrail(item, ...center(cell));
+    }
     function center(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
     Bus.on("win", () => {
         const e = ITEMS[equipped("effect")], board = document.getElementById("board");
@@ -314,11 +320,9 @@ const Collection = (() => {
             playEffect(e, ...center(board), U.clamp(board.getBoundingClientRect().width, 320, 760));
         }, 350);
     });
-    Bus.on("type", ({ row, col }) => {
+    Bus.on("type", ({ row, col, letter }) => {
         const t = ITEMS[equipped("trail")];
-        if (!t || typeof Game === "undefined") return;
-        const cell = Game.cellEl(row, col);
-        if (cell) playTrail(t, ...center(cell));
+        if (t && typeof Game !== "undefined") trailAt(t, Game.cellEl(row, col), letter);
     });
     function buy(id) {
         const x = ITEMS[id], price = x && PRICE[x.rarity];
@@ -383,6 +387,32 @@ const Collection = (() => {
         const middle = x.kind === "trail" ? `<rect x="22" y="22" width="18" height="18" rx="3" fill="#fffdf6"/><text x="31" y="35.5" text-anchor="middle" font-size="11" font-weight="800" fill="#2b2233">A</text>` : "";
         return U.el("span", { class: "cl-burst", "aria-hidden": "true", html: `<svg viewBox="0 0 62 62"><defs><radialGradient id="clb"><stop offset="0" stop-color="#221d30"/><stop offset="1" stop-color="#000"/></radialGradient></defs><rect width="62" height="62" rx="6" fill="url(#clb)"/>${middle}${bits}</svg>` });
     }
+    // an acted trail: a square with what comes out of it (press it, or point at it, to watch). The acts that throw
+    // no icon are drawn round the square instead
+    const shard = (x, y, turn) => `<path transform="translate(${x} ${y}) rotate(${turn})" d="M-6 -4 L6 -2 L-1 7Z" fill="#fffdf6"/>`;
+    const AROUND = {
+        ghost: `<g fill="none" stroke="#c8d8ff" font-size="20" font-weight="900" text-anchor="middle"><text x="7" y="-5" stroke-width="1.2" opacity=".9">A</text><text x="14" y="-13" stroke-width=".8" opacity=".45">A</text></g>`,
+        stamp: `<g fill="none" stroke-width="2"><rect x="-17" y="-17" width="34" height="34" rx="6" stroke="#ff5a9a"/><rect x="-23" y="-23" width="46" height="46" rx="8" stroke="#ffb81a" transform="rotate(13)"/><rect x="-26" y="-26" width="52" height="52" rx="9" stroke="#3aa0ff" opacity=".6" transform="rotate(-9)"/></g>`,
+        nudge: `<g fill="none" stroke="#7ae0ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-5 -21 L0 -26 L5 -21 M21 -5 L26 0 L21 5 M-5 21 L0 26 L5 21 M-21 -5 L-26 0 L-21 5"/></g>`,
+        shatter: shard(-19, -17, 20) + shard(19, -19, 115) + shard(-20, 18, 250) + shard(20, 19, -40)
+    };
+    function actPreview(x) {
+        if (AROUND[x.act]) {
+            const art = U.el("span", { class: "ta-around" });
+            art.innerHTML = `<svg viewBox="-31 -31 62 62">${AROUND[x.act]}</svg>`;
+            return U.el("span", { class: "cl-burst ta-view ta-mid", "aria-hidden": "true" }, art, U.el("span", { class: "ta-cell", text: "A" }));
+        }
+        const part = [].concat(x.burst)[0], text = [].concat(part.text || [])[0];
+        const badge = U.el("span", { class: "ta-badge" });
+        badge.innerHTML = `<svg viewBox="-8 -8 16 16">${bitArt(part, part.shape === "text" ? "#ffffff" : part.colors[0], 0)}</svg>`;
+        return U.el("span", { class: "cl-burst ta-view" + (text ? " ta-icon" : ""), "aria-hidden": "true" }, U.el("span", { class: "ta-cell", text: "A" }), badge);
+    }
+    // the highlights that draw over a square need real squares to draw on
+    const DRAWN = ["ants", "brackets", "sonar", "chevrons", "scan", "fizz", "tide", "radar", "comet", "target", "zapline"];
+    function drawnPreview(h) {
+        return U.el("span", { class: "cl-board hl-live hlfx-" + h.fx, "aria-hidden": "true", style: { "--sel": h.sel, "--word": h.word } },
+            ...Array.from({ length: 9 }, (_, i) => U.el("span", { class: "hc" + (i === 4 ? " sel" : i === 3 || i === 5 ? " word" : ""), text: i === 4 ? "A" : "" })));
+    }
     // a highlight: a little board with the word and the square you're on lit
     function highlightPreview(h) {
         const cells = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => {
@@ -399,7 +429,9 @@ const Collection = (() => {
         }
         if (x.kind === "letters") return lettersPreview(x);
         if (x.show) return U.el("span", { class: "cl-burst bs", "aria-hidden": "true" }, BoardShows.mini(x.show));
+        if (x.act) return actPreview(x);
         if (x.kind === "effect" || x.kind === "trail") return burstPreview(x);
+        if (x.kind === "highlight" && DRAWN.includes(x.fx)) return drawnPreview(x);
         if (x.kind === "highlight") return U.el("span", { class: "cl-board" + (x.fx ? " hlfx-" + x.fx : ""), html: highlightPreview(x) });
         if (x.kind === "icon") return U.el("span", { class: "cl-icon", "aria-hidden": "true" }, Cosmetics.icon(x));
         if (x.kind === "banner") return U.el("span", { class: "cl-banner", "aria-hidden": "true" }, Cosmetics.banner(x));
@@ -467,9 +499,16 @@ const Collection = (() => {
             // a win effect or a trail plays when its picture is pressed
             if (x.id && (kind === "effect" || kind === "trail")) {
                 picture = U.el("button", { type: "button", class: "cl-play", title: "See it", "aria-label": `See ${x.name}` }, picture);
-                picture.addEventListener("click", () => { const [cx, cy] = center(picture); if (kind === "effect") playEffect(x, cx, cy); else for (let i = 0; i < 3; i++) setTimeout(() => playTrail(x, cx, cy), i * 120); if (x.show) BoardShows.run(picture.querySelector(".bs-mini"), x.show); });
+                picture.addEventListener("click", () => {
+                    const [cx, cy] = center(picture);
+                    if (x.act) TrailActs.run(x.act, picture.querySelector(".ta-cell"), "A");
+                    else if (kind === "effect") playEffect(x, cx, cy);
+                    else for (let i = 0; i < 3; i++) setTimeout(() => playTrail(x, cx, cy), i * 120);
+                    if (x.show) BoardShows.run(picture.querySelector(".bs-mini"), x.show);
+                });
                 // a show rehearses on its little board when pointed at
                 if (x.show) picture.addEventListener("pointerenter", () => BoardShows.run(picture.querySelector(".bs-mini"), x.show));
+                if (x.act) picture.addEventListener("pointerenter", () => TrailActs.run(x.act, picture.querySelector(".ta-cell"), "A"));
             }
             // an icon or a banner shows off when its picture is pressed, and watches the pointer
             if (x.id && (kind === "icon" || kind === "banner")) {

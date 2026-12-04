@@ -161,7 +161,12 @@ const Cosmetics = (() => {
         ["Flickering Marquee", F.marquee, 400, .85, "fire", "e"], ["Bobbing Bubbles", F.bubble, 600, 1.05, "wave", "e"], ["Glitching Pixel", F.pixel, 400, .62, "glitch", "e"],
         ["Gleaming Slab", F.slab, 400, 1.05, "shimmer", "e"], ["Frozen Futurist", F.orbit, 700, .88, "ice", "e"],
         ["Rainbow Chunky", F.chunky, 800, 1.05, "rainbow", "l"], ["Rainbow Pixel", F.pixel, 400, .62, "rainbow", "l"], ["Molten Retro", F.retro, 400, .88, "fire", "l"],
-        ["Prism Script", F.script, 400, .85, "shimmer", "l"]
+        ["Prism Script", F.script, 400, .85, "shimmer", "l"],
+        // these move as they land, and fidget afterwards
+        ["Jelly Letters", F.bubble, 600, 1.05, "jelly", "r"], ["Skydiving Rounded", F.round, 700, 1.05, "drop", "r"], ["Hopping Chunky", F.chunky, 800, 1.05, "hop", "r"],
+        ["Hanging Signs", F.western, 400, .9, "swing", "e"], ["Flipping Slab", F.slab, 400, 1.05, "coin", "e"], ["Slamming Poster", F.poster, 400, 1.05, "slam", "e"],
+        ["Heartbeat Hand", F.hand, 400, 1.15, "throb", "e"], ["Dizzy Geometric", F.geo, 700, 1.05, "dizzy", "e"], ["Slot Reel Sporty", F.sporty, 400, .95, "reel", "e"],
+        ["Hologram", F.orbit, 700, .88, "holo", "l"], ["Phantom Script", F.script, 400, .85, "spook", "l"], ["Party Marquee", F.marquee, 400, .85, "party", "l"]
     ];
 
     // ---- highlights: name, rarity, the square you're on, the word you're on, movement (cosmetics.css .hlfx-…) ----
@@ -176,7 +181,12 @@ const Cosmetics = (() => {
         ["Ocean Drift", "e", "#4ac0ff", "#d4f2ff", "ocean"], ["Campfire Flicker", "e", "#ff9a2a", "#ffe0a8", "fire"], ["Neon Breath", "e", "#4aff9a", "#dcffe9", "breathe"],
         ["Candy Stripes", "e", "#ff7ab0", "#ffe0ee", "stripes"], ["Disco", "e", "#ff5ac8", "#e8e0ff", "disco"], ["Starry Twinkle", "e", "#8a9aff", "#dfe4ff", "twinkle"],
         ["Lava Lamp", "l", "#ff6a3a", "#ffd8c0", "lava"], ["Silver Sweep", "e", "#c8d4e4", "#eef3fa", "sweep"], ["Holo Foil", "l", "#a8f0e8", "#f4e0ff", "holo"],
-        ["Heartbeat", "e", "#ff6a8a", "#ffdae2", "beat"], ["Sunset Slide", "e", "#ff8a5a", "#ffe0d0", "sunset"]
+        ["Heartbeat", "e", "#ff6a8a", "#ffdae2", "beat"], ["Sunset Slide", "e", "#ff8a5a", "#ffe0d0", "sunset"],
+        // these draw something that moves over the square
+        ["Marching Ants", "r", "#ffe27a", "#fff6cc", "ants"], ["Focus Brackets", "r", "#9ad8ff", "#def2ff", "brackets"], ["Sonar Ping", "r", "#7ae8d0", "#d8f8f0", "sonar"],
+        ["Chevron Rush", "e", "#ffb84a", "#ffe6bc", "chevrons"], ["Scanner Beam", "e", "#8affa8", "#dcffe6", "scan"], ["Bubble Column", "e", "#7ac8ff", "#d6eeff", "fizz"],
+        ["Rising Tide", "e", "#8ad0ff", "#e0f2ff", "tide"], ["Radar Dish", "e", "#b8f07a", "#e8fad2", "radar"], ["Orbiting Comet", "l", "#c8b8ff", "#e9e3ff", "comet"],
+        ["Target Lock", "l", "#ff9a9a", "#ffe2e2", "target"], ["Electric Fence", "l", "#fff27a", "#fffad0", "zapline"]
     ];
 
     // ---- win effects and typing trails ----
@@ -274,5 +284,14 @@ const Cosmetics = (() => {
         ["Galaxy Dust", "l", [puff("star", ["#c8b8ff", "#8a7aff", "#ffffff"], { n: 9, glow: true, gravity: 0 }), icon1("🪐", { n: 1, gravity: 0 })]]
     ];
 
-    return { SHOW_FX, ICON_PLAY, BANNER_GO, burst, follow, ICONS, BOSS_WORLDS, MATE_WORLDS, BANNERS, LETTERS, HIGHLIGHTS, EFFECTS, TRAILS, icon, banner };
+    // acted typing trails (trail-acts.js): name, rarity, the act, and the bits shown on its tile
+    const TRAIL_ACTS = [
+        ["Letter Ghost", "r", "ghost", puff("star", ["#c8d8ff", "#ffffff"])], ["Square Waves", "r", "stamp", puff("rect", ["#3aa0ff", "#ff6aa8", "#ffd23f"])],
+        ["Neighbour Nudge", "r", "nudge", puff("circle", ["#7ae0ff", "#ffffff"])], ["Letter Shatter", "e", "shatter", puff("rect", ["#ffffff", "#ffd23f"])],
+        ["Paper Airmail", "e", "plane", icon1("✈")], ["Coin Toss", "e", "toss", icon1("🪙")], ["Instant Garden", "e", "bloom", icon1("🌸")],
+        ["Dove Pair", "e", "flutter", icon1("🕊")], ["Octopus Hop", "e", "hop", icon1("🐙")], ["Pocket Launch", "l", "rocket", icon1("🚀")],
+        ["Moonlet", "l", "orbit", icon1("🌙")], ["Bolt From Above", "l", "zap", icon1("⚡")]
+    ];
+
+    return { TRAIL_ACTS, SHOW_FX, ICON_PLAY, BANNER_GO, burst, follow, ICONS, BOSS_WORLDS, MATE_WORLDS, BANNERS, LETTERS, HIGHLIGHTS, EFFECTS, TRAILS, icon, banner };
 })();

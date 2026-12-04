@@ -149,7 +149,7 @@ const Boxes = (() => {
     }
     const label = item => (item.kind === "hero" ? `${item.name} (for your hero)` : Collection.nameOf(item));
     const ABOUT = { icon: "It shows by your name, here and on the leaderboard.", banner: "It flies behind your name, here and on the leaderboard.", colour: "Put it on any world's board.", letters: "The letters on any world's board.", effect: "It bursts over the board when you solve.",
-        trail: "A puff from every letter you type.", highlight: "The square and the word you're on.", hero: "Find it in the hero maker.", coins: "Spend them in the Collection or the campaign's shop." };
+        trail: "It goes off at every letter you type.", highlight: "The square and the word you're on.", hero: "Find it in the hero maker.", coins: "Spend them in the Collection or the campaign's shop." };
 
     // ---- the show ----
     let layer = null;
@@ -244,6 +244,12 @@ const Boxes = (() => {
         // a board show rehearses on its little board, and again when pressed
         if (item.show) {
             const prize = reveal.querySelector(".bx-prize"), go = () => BoardShows.run(prize.querySelector(".bs-mini"), item.show);
+            prize.addEventListener("click", go);
+            setTimeout(go, 500);
+        }
+        // an acted trail performs on its little square, and again when pressed
+        if (item.act) {
+            const prize = reveal.querySelector(".bx-prize"), go = () => TrailActs.run(item.act, prize.querySelector(".ta-cell"), "A");
             prize.addEventListener("click", go);
             setTimeout(go, 500);
         }

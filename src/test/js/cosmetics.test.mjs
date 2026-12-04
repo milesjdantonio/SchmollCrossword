@@ -109,3 +109,16 @@ test("every board show plays on every square", () => {
         }
     }
 });
+
+// the acted trails: each names an act trail-acts.js can play, and has bits for its tile
+test("every acted trail has its act", () => {
+    const ctx = load();
+    vm.runInContext(read("js/trail-acts.js") + ";this.t = TrailActs;", ctx);
+    const acted = Array.from(ctx.c.TRAILS).filter(x => x.act);
+    assert.ok(acted.length >= 12, String(acted.length));
+    for (const x of acted) {
+        assert.equal(typeof ctx.t.ACTS[x.act], "function", x.name);
+        assert.ok([].concat(x.burst)[0].colors.length, x.name);
+    }
+    assert.deepEqual(Object.keys(ctx.t.ACTS).sort(), acted.map(x => x.act).sort(), "no act goes unused");
+});
