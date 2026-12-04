@@ -78,7 +78,10 @@ in daily." No questions can be answered until they're back.
       had any. Now every fight's arena stirs from the first phase (level 0.4), each later phase is wilder, and it
       surges once a phase when the boss is 85% done; the Daily Boss starts at 1. Checked: daily, campaign, leaving
       (stops), coming back and reloading (restarts)
-- [ ] Chaos animations brought up to the design level of the rest
+- [x] Chaos animations brought up to the design level of the rest: the flat shapes in all 20 worlds repainted
+      (`js/chaos-art.js`, props painted once): a furred squirrel tail, an armoured sandworm with a ringed maw, shaded
+      tentacles and rolling waves, owls with feathered wings, candy, gears, snowballs, clouds and sandstorms, spectres,
+      books and candles, lava pours and geysers, laser emitters, spotlights and two-shell fireworks; 60 fps at 200%
 - [ ] Boss abilities and moves brought up to the design level of the rest (weakest first; note what's judged fine)
 - [ ] (added mid-task) The Sunken Dunes and Atlantis repainted like the Lava Cave
 - [ ] Changelog (added overnight): "a changelog that shows in settings, with every change made ever with the version

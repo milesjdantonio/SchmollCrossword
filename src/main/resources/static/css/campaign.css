@@ -1576,9 +1576,10 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 
 /* ---- later boss phases: the arena goes wild (chaos.js draws the set pieces; this turns everything up) ---- */
 .ba-chaos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.boss-arena[data-chaos="1"] .ba-rays { animation-duration: 14s; opacity: .26; }
-.boss-arena[data-chaos="2"] .ba-rays { animation-duration: 9s; opacity: .32; }
-.boss-arena[data-chaos="3"] .ba-rays, .boss-arena[data-chaos="4"] .ba-rays { animation-duration: 5s; opacity: .4; }
+.boss-arena[data-chaos]:not([data-chaos=""]) .ba-rays { opacity: .09; }       /* the rays step back so the chaos reads */
+.boss-arena[data-chaos="1"] .ba-rays { animation-duration: 14s; }
+.boss-arena[data-chaos="2"] .ba-rays { animation-duration: 9s; opacity: .12; }
+.boss-arena[data-chaos="3"] .ba-rays, .boss-arena[data-chaos="4"] .ba-rays { animation-duration: 5s; opacity: .15; }
 .boss-arena[data-chaos] .ba-giant { animation-duration: 1.8s; }
 .boss-arena[data-chaos="2"] .ba-giant { opacity: .38; filter: saturate(1.5) hue-rotate(-18deg) drop-shadow(0 0 40px var(--boss)); }
 .boss-arena[data-chaos="3"] .ba-giant, .boss-arena[data-chaos="4"] .ba-giant { opacity: .45; filter: saturate(1.7) hue-rotate(-28deg) drop-shadow(0 0 60px var(--boss)); animation: ba-breathe .9s ease-in-out infinite alternate; }
