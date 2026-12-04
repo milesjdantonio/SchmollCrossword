@@ -1932,3 +1932,9 @@ html.boss-fumes .clues li:not(.active) { filter: blur(3.5px); opacity: .55; tran
     background: var(--art-honey, none) left top / auto 100% repeat-x; filter: drop-shadow(0 4px 4px rgba(90, 50, 0, .3)); transform-origin: top; animation: fx-honey 2.4s ease-in-out infinite alternate; }
 @keyframes fx-honey { to { transform: scaleY(1.16); } }
 @media (prefers-reduced-motion: reduce) { .board-area:is(.fx-halffog, .fx-downpour, .fx-sticky) .board-wrap::after, :is(#board .cell, #clue-bar .cb-slot).clouded::after { animation: none; } }
+:is(#board .cell, #clue-bar .cb-slot).barnacled::before { inset: 0; width: auto; height: auto; border-radius: inherit; background: var(--art-barnacle, none) center / cover; box-shadow: none; }
+:is(#board .cell, #clue-bar .cb-slot).sunk::after { inset: -6%; border-radius: 50%; background: var(--art-sink, none) center / contain no-repeat; }
+:is(#board .cell, #clue-bar .cb-slot).pillared { background-image: var(--art-pillar, none); background-size: 100% 48px; }
+@keyframes pillar-slide { to { background-position: 0 48px; } }
+:is(#board .cell, #clue-bar .cb-slot).lava-col::after { background: var(--art-lava, none) 0 0 / 100% 200%, #ff7a1e; box-shadow: inset 0 0 10px rgba(255, 240, 160, .7), 0 0 14px rgba(255, 90, 20, .7); }
+:is(#board .cell, #clue-bar .cb-slot).cinder::before { inset: 0; border-radius: inherit; background: var(--art-coal, none) center / contain no-repeat; }

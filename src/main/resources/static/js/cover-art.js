@@ -1,5 +1,5 @@
 // The painted covers a boss lays over your board: snow, sand and confetti heaps, clouds, crumpled folds, gum, the ink
-// blot, flood water, rain and dripping honey. Each is painted once, the first time a fight needs them, and handed to
+// blot, flood water, rain, dripping honey, barnacles, sinkholes, stone columns, lava and live coals. Each is painted once, the first time a fight needs them, and handed to
 // the stylesheet as an image on the puzzle screen (campaign.css reads --art-...).
 const CoverArt = (() => {
     const TAU = Math.PI * 2;
@@ -130,6 +130,68 @@ const CoverArt = (() => {
         line(g, [[6, 8], [354, 8]], "rgba(255,240,180,.7)", 3.5);
     });
 
+    // a crust of barnacles: ribbed little cones with dark mouths, and a strand of weed
+    const barnacle = () => paint(128, 128, 137, (g, R) => {
+        line(g, [[4, 122], [18, 104], [12, 90], [26, 76]], "rgba(60,130,90,.85)", 5);
+        const shells = [[96, 100, 27], [60, 108, 19], [108, 62, 17], [76, 78, 13], [34, 114, 11], [24, 22, 14], [44, 14, 8], [116, 30, 7]];
+        for (const [x, y, r] of shells) {
+            g.beginPath(); g.ellipse(x + 3, y + 5, r * 1.08, r * 0.86, 0, 0, TAU); g.fillStyle = "rgba(20,40,60,.35)"; g.fill();
+            const rim = Array.from({ length: 11 }, (_, i) => { const a = (i / 11) * TAU, k = 0.86 + R() * 0.28; return [x + Math.cos(a) * r * k, y + Math.sin(a) * r * 0.84 * k]; });
+            poly(g, rim, rad(g, x - r * 0.35, y - r * 0.5, 1, r * 1.3, [[0, "#fbf6ea"], [0.55, "#c2bfae"], [1, "#6c7478"]]));
+            line(g, [...rim, rim[0]], "rgba(40,50,60,.85)", 1.6);
+            for (const q of rim) line(g, [q, [x + (q[0] - x) * 0.42, y - r * 0.22 + (q[1] - y) * 0.3]], "rgba(70,76,80,.55)", 1.2);
+            g.beginPath(); g.ellipse(x, y - r * 0.22, r * 0.42, r * 0.27, 0, 0, TAU); g.fillStyle = "#2a2f3a"; g.fill(); g.strokeStyle = "#e9e3d2"; g.lineWidth = 2; g.stroke();
+            line(g, [[x - r * 0.2, y - r * 0.24], [x, y - r * 0.12], [x + r * 0.2, y - r * 0.26]], "#d98a6a", 2);
+        }
+        for (let i = 0; i < 26; i++) dot(g, R() * 128, 66 + R() * 60, 0.8 + R() * 1.6, "rgba(220,235,240,.85)");
+    });
+    // a sinkhole: a funnel of sand sliding round into the dark
+    const sink = () => paint(128, 128, 61, (g, R) => {
+        dot(g, 64, 64, 63, rad(g, 64, 64, 3, 63, [[0, "#140b04"], [0.24, "#3a220e"], [0.55, "#93602c"], [0.82, "#d9a85c"], [1, "rgba(226,184,112,0)"]]));
+        for (let arm = 0; arm < 7; arm++) {
+            const pts = (off) => Array.from({ length: 22 }, (_, i) => { const t = i / 21, a = (arm / 7) * TAU + t * 3.1 + off, r = 61 - t * 50; return [64 + Math.cos(a) * r, 64 + Math.sin(a) * r]; });
+            line(g, pts(0), "rgba(60,34,10,.55)", 3.4); line(g, pts(0.13), "rgba(255,226,170,.55)", 2);
+        }
+        for (let i = 0; i < 80; i++) { const a = R() * TAU, r = 14 + R() * 46; dot(g, 64 + Math.cos(a) * r, 64 + Math.sin(a) * r, 0.7 + R() * 1.5, R() < 0.5 ? "rgba(255,232,180,.9)" : "rgba(70,40,14,.8)"); }
+    });
+    // a drum of a sandstone column, stacking on itself: fluting, a carved band and weathering, thin enough to read through
+    const pillar = () => paint(128, 128, 83, (g, R) => {
+        g.fillStyle = lin(g, 0, 0, 128, 0, [[0, "rgba(120,72,30,.85)"], [0.14, "rgba(214,160,92,.62)"], [0.45, "rgba(252,224,164,.42)"], [0.82, "rgba(204,146,80,.64)"], [1, "rgba(100,58,22,.88)"]]);
+        g.fillRect(0, 0, 128, 128);
+        for (const x of [22, 42, 86, 106]) { line(g, [[x, 0], [x, 128]], "rgba(112,66,26,.4)", 3); line(g, [[x + 3.5, 0], [x + 3.5, 128]], "rgba(255,238,196,.55)", 2); }
+        g.fillStyle = "rgba(176,116,54,.85)"; g.fillRect(0, 2, 128, 13);
+        line(g, [[0, 2], [128, 2]], "rgba(255,236,190,.9)", 2.4); line(g, [[0, 16], [128, 16]], "rgba(80,44,14,.75)", 3);
+        for (let x = 6; x < 128; x += 15) line(g, [[x, 12], [x, 6], [x + 8, 6], [x + 8, 10], [x + 4, 10]], "rgba(90,50,18,.8)", 1.8);
+        for (let i = 0; i < 4; i++) { let x = R() * 120, y = 24 + R() * 80; const pts = [[x, y]]; for (let k = 0; k < 3; k++) pts.push([x += R() * 18 - 9, y += 6 + R() * 8]); line(g, pts, "rgba(88,48,16,.6)", 1.6); }
+        for (let i = 0; i < 110; i++) dot(g, R() * 128, R() * 128, 0.6 + R() * 1.3, R() < 0.5 ? "rgba(255,238,196,.8)" : "rgba(104,62,26,.6)");
+    });
+    // a falling column of lava: dark plates of crust riding on the bright flow (stacks on itself)
+    const lava = () => paint(128, 256, 191, (g, R) => {
+        g.fillStyle = lin(g, 0, 0, 128, 0, [[0, "#d8360a"], [0.25, "#ff8a1e"], [0.5, "#ffd45a"], [0.75, "#ff861c"], [1, "#cc2e08"]]);
+        g.fillRect(0, 0, 128, 256);
+        for (let i = 0; i < 16; i++) { const x = R() * 128, y = R() * 256; for (const dy of [-256, 0, 256]) line(g, [[x, y + dy], [x + R() * 10 - 5, y + dy + 22 + R() * 36]], "rgba(255,244,170,.75)", 2 + R() * 5); }
+        for (let i = 0; i < 13; i++) {
+            const x = i % 2 ? 4 + R() * 40 : 84 + R() * 40, y = (i * 256) / 13 + R() * 14, r = 11 + R() * 15, k = Array.from({ length: 8 }, () => 0.65 + R() * 0.6);
+            for (const dy of [-256, 0, 256]) {
+                const pts = k.map((j, n) => [x + Math.cos((n / 8) * TAU) * r * j, y + dy + Math.sin((n / 8) * TAU) * r * 1.25 * j]);
+                poly(g, pts, lin(g, x, y + dy - r, x, y + dy + r, [[0, "#9a2c0c"], [1, "#5e1405"]])); line(g, [...pts, pts[0]], "#ffb52e", 2.6);
+            }
+        }
+    });
+    // live coals: black lumps split with fire, and the flame standing off them
+    const coal = () => paint(128, 128, 101, (g, R) => {
+        dot(g, 64, 72, 62, rad(g, 64, 78, 4, 62, [[0, "rgba(255,220,100,.95)"], [0.45, "rgba(255,104,20,.55)"], [1, "rgba(255,70,10,0)"]]));
+        for (const [x, w, h, c] of [[64, 24, 66, "rgba(255,120,26,.9)"], [48, 14, 40, "rgba(255,160,40,.85)"], [82, 14, 46, "rgba(255,150,36,.85)"], [64, 12, 38, "rgba(255,236,130,.95)"]]) {
+            g.beginPath(); g.moveTo(x - w, 90); g.bezierCurveTo(x - w * 1.2, 66, x + w * 0.2, 90 - h * 0.65, x - w * 0.1, 90 - h); g.bezierCurveTo(x + w * 0.5, 90 - h * 0.6, x + w * 1.4, 68, x + w, 90); g.closePath(); g.fillStyle = c; g.fill();
+        }
+        for (const [x, y, r] of [[42, 96, 18], [84, 98, 17], [64, 106, 20]]) {
+            const pts = Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * TAU, k = 0.75 + R() * 0.45; return [x + Math.cos(a) * r * k, y + Math.sin(a) * r * 0.72 * k]; });
+            poly(g, pts, rad(g, x - 5, y - 8, 1, r * 1.2, [[0, "#6e4438"], [1, "#1d0e0c"]])); line(g, [...pts, pts[0]], "#120706", 2);
+            line(g, [[x - r * 0.6, y - 2], [x - 3, y + 3], [x + 2, y - 5], [x + r * 0.6, y + 1]], "#ffb12e", 2.6); line(g, [[x - 3, y + 3], [x + 1, y + r * 0.5]], "#ff7a1e", 2);
+        }
+        for (let i = 0; i < 16; i++) dot(g, 24 + R() * 80, 8 + R() * 70, 1 + R() * 1.8, "rgba(255,214,96,.95)");
+    });
+
     // paint them (once) and give them to the puzzle screen
     function use(el) {
         if (done || !el) return;
@@ -137,7 +199,8 @@ const CoverArt = (() => {
         const art = {
             snow: heap(41, ["#ffffff", "#e9f5ff", "#bcd8f0"], ["rgba(255,255,255,.95)", "rgba(150,190,225,.5)"]),
             sand: heap(67, ["#ffe9b6", "#e8b768", "#ab7338"], ["rgba(255,240,200,.9)", "rgba(120,74,26,.55)"]),
-            confetti: confetti(), cloud: cloud(), fold: fold(), gum: gum(), blot: blot(), waves: waves(), deep: deep(), rain: rain(), honey: honey()
+            confetti: confetti(), cloud: cloud(), fold: fold(), gum: gum(), blot: blot(), waves: waves(), deep: deep(), rain: rain(), honey: honey(),
+            barnacle: barnacle(), sink: sink(), pillar: pillar(), lava: lava(), coal: coal()
         };
         for (const [name, url] of Object.entries(art)) el.style.setProperty("--art-" + name, url);
     }
