@@ -1,6 +1,6 @@
 # Schmoll Crossword
 
-A free crossword game for the browser: small daily puzzles and a campaign through sixteen worlds with boss fights. The puzzles are made by the game itself, and it stays free, with no ads and no accounts.
+A free crossword game for the browser: small daily puzzles and a campaign through floating island worlds with boss fights. The puzzles are made by the game itself, and it stays free, with no ads and no account needed.
 
 Inspired by daily mini crosswords such as the NYT Mini. Not affiliated with The New York Times.
 
@@ -10,18 +10,22 @@ Inspired by daily mini crosswords such as the NYT Mini. Not affiliated with The 
 a bigger Challenge grid (6×6 up to 9×9), and the Daily Boss. Scores count toward a streak and a world leaderboard.
 Every earlier day's dailies stay in the **Daily Archive**, a calendar of past puzzles to replay for practice.
 
-**Campaign.** Fifteen worlds, each a floating island with five levels, from the Notebook to Deep Space, plus a secret
-sixteenth world that opens once the final boss falls. The Atlas shows every island at once on a twilight sea, and the
+**Campaign.** Fifteen worlds, each a floating island with five levels, from the Notebook to Deep Space, plus five
+harder secret worlds hidden along the way. The Atlas shows every island at once on a twilight sea, and the
 Everbook holds the shop, your skills, your hero and the story so far. Every level teaches a crossword skill (fill-in-the-blanks, wordplay,
 misdirection, long answers...), and every world ends in a boss: a race against a rival solving its own board, with
 moves to dodge and counter, your own abilities, items from the shop, and a story about a torn book of every word.
 Make a hero, meet each world's companion, and watch your hero travel from world to world.
 
-**Worlds.** Sixteen looks for the whole game, each with a light and a dark mode, its own animated scene, sounds,
-mascot and win animation, plus a plain Classic look.
+**Worlds.** Every campaign world is also a look for the whole game, with a light and a dark mode, its own animated
+scene, sounds, mascot and win animation, plus a plain Classic look.
 
-**Yours.** Progress, scores, streaks, stats, achievements and settings are saved in your browser. There are no
-accounts, cookies or analytics.
+**Rewards.** Daily and weekly quests, boxes, and a Collection of player icons, banners, board colors, fonts,
+highlights, win effects and typing trails, all earned by playing. Nothing is for sale.
+
+**Yours.** Progress, scores, streaks, stats, achievements and settings are saved in your browser. No account is
+needed (signing in with Google is optional, and off unless the host sets it up: see [SUPABASE.md](SUPABASE.md)), and
+there are no analytics or trackers.
 
 **Beta.** The campaign map has a Beta strip in its corner (+500 Coins, Unlock All) for testing. Set `BETA` to `false`
 in `web/js/campaign.js` to hide it.
@@ -63,7 +67,11 @@ so saved puzzles, the leaderboard and reports survive restarts, and set a spendi
 | `ANTHROPIC_API_KEY` | (none) | The Claude API key, for new puzzles |
 | `PORT` | `8080` | The port the server listens on |
 | `PUZZLE_DIR` | `/data` in Docker, `puzzles` locally | Where generated puzzles, the leaderboard and reports are saved |
-| `REPORTS_KEY` | (none) | Lets you read player reports at `/api/reports?key=...` |
+| `ADMIN_KEY` | (none) | Opens the admin page (`/admin.html`): player reports, hiding a name, switching a puzzle off |
+| `MAKE_DAILIES_AHEAD` | `0` (off) | How many days of dailies to keep made ahead (each costs a little) |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | (none) | Turn on sign-in with Google ([SUPABASE.md](SUPABASE.md)); the public (anon) key only |
+| `SPRING_MAIL_HOST`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `REPORT_EMAIL_TO` | (none) | A daily email to the developer |
+| `SHOW_DEMO` | `true` (`false` in Docker) | The local design pages at `/demo` |
 | `TZ` | `America/New_York` | The server's time zone |
 | `SITE_URL` | (the request's) | The website's public address, for share links, when the pages are served elsewhere |
 

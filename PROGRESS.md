@@ -946,10 +946,14 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       blank, pencilled, locked), black squares are hidden from readers, and a polite live region reads the clue, its
       length and its letters when the word changes, and "Solved" at the end. (No ARIA rows: the board's DOM stays flat
       for the worlds' decorations.)
-- [ ] The zip's other leftovers: licences ("Giant Steps but Smooth", credits for CC BY tracks), ops (CI)
+- [x] Ops: CI (`.github/workflows/test.yml`, 2026-12-04: both test suites and the static build on every push;
+      passes in a fresh copy here; check the Actions tab for the first real run)
+- [ ] The zip's other leftovers: licences ("Giant Steps but Smooth" is the user's to listen to; CC BY credits done)
 
 ### Phase 12: Finish
 - [ ] README, NOTICE.md, legal.js (and its date), How to Play match the game
+      (2026-12-04: README brought up to date; privacy notice checked against account.js and the leaderboard. Still:
+      How to Play has no chapter on Quests, boxes, the Collection or the Daily Archive.)
 - [ ] `mvn test` passes; a full browser pass (every screen, world, phone sizes)
 - [ ] CLAUDE.md updated
 - [ ] With the user's OK: merge `major-update` into `main`, remove the update page, push
