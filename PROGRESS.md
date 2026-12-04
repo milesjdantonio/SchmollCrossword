@@ -101,11 +101,16 @@ in daily." No questions can be answered until they're back.
 - [ ] (added 2026-12-04) Boss player icons and banners remade: one for every boss (secret ones too), each with a
       brand-new animation of its own (attacking, doing something), not the boss's idle pose; far more interesting,
       interactive and cool. Iterate on these a lot.
+- [ ] (added 2026-12-04) Dynamic, moving board colours (new rewards that animate on the board)
+- [x] (added 2026-12-04) AFK: a click anywhere leaves it
 - [x] (added 2026-12-04) Atlas page: make the hero smaller, about 35% of its current size
 - [x] (added mid-task; rebuilt 2026-12-04 after the first pass kept the old layouts) The Sunken Dunes and Atlantis
       rebuilt like the Lava Cave: the Sandworm rearing from a whirlpool before an eclipsed sun (night: a blood moon)
       with stone kings and sandfalls; the sea king rising from the abyss before a turning rune gate, with colonnades,
       bubble columns and drifting slabs. 60 fps at 200%
+- [x] (2026-12-04) The changelog is one undated entry, "Update 0.8", with no changes listed: the user's rule is that
+      everything in this update goes under it, and it stays empty until the whole update is done. Don't add lines to it
+      before then. At release: give it a date and write its changes (js/changelog.js)
 - [x] Changelog (added overnight): "a changelog that shows in settings, with every change made ever with the version
       and date; players that played before an update, then getting on for the first time will be prompted with 'An
       Update While You Were Away', with the version at the bottom and two options, open changelog, or close; if a

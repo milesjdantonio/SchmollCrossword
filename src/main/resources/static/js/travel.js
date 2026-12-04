@@ -1918,11 +1918,15 @@ const Travel = (() => {
     // ---------------------------------------------------------------------------------------------
     // a secret world without a scene of its own yet goes in by its parent world's (the way into it starts there)
     const KIN = { hollow: "squirrel", atlantis: "ocean", dunes: "desert", cave: "volcano" };
-    async function arrive(c, from, to, look, { index = WORLDS.indexOf(to), total = 15 } = {}) {
-        const as = S[to] ? to : KIN[to] || "paper";
-        const scene = S[as], D = Defs("tv-" + to), built = scene.build(D, seeded(WORLDS.indexOf(as) + 3));
-        const [top, bottom] = SKY[as] || SKY.paper, [ftop, fbottom] = SKY[from] || SKY[as] || SKY.paper;
-        const w = typeof Worlds !== "undefined" && Worlds.byId[to];
+    function arrive(c, from, to, look, { index = WORLDS.indexOf(to), total = 15 } = {}) {
+        const as = S[to] ? to : KIN[to] || "paper", w = typeof Worlds !== "undefined" && Worlds.byId[to];
+        return perform(c, S[as], { id: to, from: SKY[from] || SKY[as] || SKY.paper, to: SKY[as] || SKY.paper, look, seed: WORLDS.indexOf(as) + 3,
+            kicker: w && w.secret ? "Secret World" : `World ${index + 1} of ${total}`, title: w ? w.name : to });
+    }
+    // one scene, from its first frame to its last: the arrivals above and the page thefts (heist.js)
+    async function perform(c, scene, { id, from, to, look, seed, kicker, title }) {
+        const D = Defs("tv-" + id), built = scene.build(D, seeded(seed));
+        const [top, bottom] = to, [ftop, fbottom] = from;
         const el = U.el("div", { class: "tv-stage", "aria-hidden": "true" });
         el.innerHTML = `<svg class="tv-svg hero-art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
             <defs><linearGradient id="tv-from" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ftop}"/><stop offset="1" stop-color="${fbottom}"/></linearGradient>
@@ -1932,10 +1936,11 @@ const Travel = (() => {
             <g data-k="cam">${built.back}${built.under || ""}${SHADOW}<g data-k="hero"><g data-k="heroIn">${Hero.inner(look)}</g></g>${built.front || ""}</g>
             <rect data-k="tint" width="${W}" height="${H}" fill="#000" opacity="0"/><rect width="${W}" height="${H}" fill="url(#tv-vig)"/><rect data-k="flash" width="${W}" height="${H}" fill="#fff" opacity="0"/></svg>
             <canvas class="tv-fx"></canvas>
-            <div class="tv-card"><small>${w && w.secret ? "Secret World" : `World ${index + 1} of ${total}`}</small><b>${U.esc(w ? w.name : to)}</b></div>
+            <div class="tv-card"><small>${U.esc(kicker)}</small><b>${U.esc(title)}</b></div>
+            <p class="tv-cap" aria-live="polite"></p>
             <p class="tv-skip">Click to skip</p>`;
         document.getElementById("overlay").appendChild(el);
-        const cv = el.querySelector("canvas"), card = el.querySelector(".tv-card");
+        const cv = el.querySelector("canvas"), card = el.querySelector(".tv-card"), cap = el.querySelector(".tv-cap");
         const k = {};
         el.querySelectorAll("[data-k]").forEach(n => { if (n.dataset.k) k[n.dataset.k] = n; });
         const fx = particles(cv);
@@ -1958,6 +1963,9 @@ const Travel = (() => {
             emit: (kind, n, at) => fx.emit(kind, n, at),
             once: key => (seen.has(key) ? true : (seen.add(key), false)),
             hole: r => fx.setHole(r),
+            say: text => { if (cap.textContent === text) return; cap.classList.remove("in"); cap.textContent = text; if (text) { void cap.offsetWidth; cap.classList.add("in"); } },
+            // how far across the screen reaches, in the scene's units, at zoom 1 (a phone sees a narrow slice)
+            get span() { return Math.min(W, H * innerWidth / innerHeight); },
             tone: o => { if (!stillMode && typeof Sound !== "undefined") Sound.tone(o); },     // (a still scene would play them all at once)
             tint: (color, a) => { k.tint.setAttribute("fill", color); k.tint.style.opacity = String(a); },
             sketch: (draw, fill) => {
@@ -1974,7 +1982,7 @@ const Travel = (() => {
         c.cleanup(() => { removeEventListener("resize", sizeCanvas); el.classList.remove("in"); setTimeout(() => el.remove(), 400); });
         requestAnimationFrame(() => el.classList.add("in"));
         // a soft rising chime when the new world appears, in the world's key
-        const pitch = { paper: 0, garden: 2, squirrel: -2, candy: 5, ocean: -3, snow: 7, rain: -5, sky: 4, desert: -1, carnival: 3, arcade: 6, library: -6, robot: -4, volcano: -7, space: -8, rift: 9, hollow: -3, atlantis: -4, dunes: -2, cave: -9 }[to] || 0;
+        const pitch = { paper: 0, garden: 2, squirrel: -2, candy: 5, ocean: -3, snow: 7, rain: -5, sky: 4, desert: -1, carnival: 3, arcade: 6, library: -6, robot: -4, volcano: -7, space: -8, rift: 9, hollow: -3, atlantis: -4, dunes: -2, cave: -9 }[id] || 0;
         c.later(() => [60, 64, 67, 72].forEach((n, i) => Sound.tone({ t: i * 0.13, f: Sound.midi(n + pitch), type: "sine", d: 0.9, v: 0.05 })), (scene.T - 2.2) * 1000);
         const T = scene.T, t0 = performance.now();
         // the camera, applied to the SVG and (as a matrix) to the particle canvas
@@ -2000,7 +2008,7 @@ const Travel = (() => {
                 if (c.skipped || !el.isConnected) return done();
                 const t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000);
                 last = now;
-                k.sky.style.opacity = String(seg(t, 0.2, 2.6));
+                k.sky.style.opacity = String(scene.skyAt ? scene.skyAt(t) : seg(t, 0.2, 2.6));
                 try { scene.frame(Math.min(t, T), s); } catch (err) { console.error("travel", err); return done(); }
                 const M = apply();
                 shake *= Math.pow(0.02, dt);
@@ -2016,5 +2024,6 @@ const Travel = (() => {
         });
     }
 
-    return { arrive, WORLDS };
+    const kit = { INK, W, H, st, clamp, lerp, smooth, seg, rnd, f, seeded, shade, glow, hills, cloud, tree, pine, palm, grass, sparkle, star5 };
+    return { arrive, perform, kit, WORLDS };
 })();

@@ -10,3 +10,9 @@
 .tv-card small { font: 800 .85rem var(--font-body, system-ui); opacity: .8; }
 .tv-card b { font: 900 clamp(1.8rem, 5vw, 3.2rem) / 1.05 var(--font-head, system-ui); letter-spacing: .01em; }
 .tv-skip { position: absolute; right: 18px; bottom: 14px; margin: 0; font: 700 .8rem var(--font-body, system-ui); color: rgba(255, 255, 255, .75); text-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+/* a line of story under the scene (the page thefts) */
+.tv-cap { position: absolute; left: 50%; top: 4%; transform: translate(-50%, 10px); width: max-content; max-width: min(92vw, 760px); margin: 0; padding: 12px 22px; border-radius: 16px;
+    background: rgba(16, 9, 26, .78); color: #fff; text-align: center; font: 800 clamp(1rem, 2.4vw, 1.35rem) / 1.35 var(--font-body, system-ui); box-shadow: 0 8px 30px rgba(0, 0, 0, .35);
+    opacity: 0; transition: opacity .3s, transform .3s; }
+.tv-cap.in { opacity: 1; transform: translate(-50%, 0); }
+.tv-cap:empty { display: none; }
