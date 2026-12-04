@@ -495,6 +495,97 @@ const HowTo = (() => {
             }
         },
         {
+            title: "The Clue Bar", len: 10400, text: "Above the board is the clue you're on, with your answer so far, one box a letter. Under it is the clue that crosses your square, so a stuck letter can be worked out from the other direction.",
+            async demo(s) {
+                const b = s.board({ x: 40, y: 118, cell: 42 });
+                const bar = s.add("clue-bar ht-spot", { x: 40, y: 8, w: 560 });
+                const num = U.el("span", { class: "cb-num" }), text = U.el("span", { class: "cb-text" }), slots = U.el("span", { class: "cb-slots" }), cross = U.el("span", { class: "cb-cross" });
+                bar.append(num, text, slots, cross);
+                const tag = e => `${e.num} ${e.dir === "across" ? "Across" : "Down"}`;
+                const draw = () => {
+                    if (!b.sel) return;
+                    const { r, c, e } = b.sel, other = b.at(r, c, e.dir === "across" ? "down" : "across");
+                    num.textContent = e.num + (e.dir === "across" ? "A" : "D");
+                    text.textContent = CLUES[e.dir][e.num];
+                    slots.replaceChildren(...e.cells.map(([a, bb]) => U.el("i", { class: "cb-slot" + (a === r && bb === c ? " cur" : ""), text: b.letters[a][bb] })));
+                    cross.replaceChildren(...(other && other !== e ? [U.el("b", { text: tag(other) }), U.el("span", { text: CLUES[other.dir][other.num] })] : []));
+                };
+                b.onSelect = draw;
+                b.onType = draw;
+                s.subSide(true);
+                b.select(0, 0, "across");
+                s.cursor.show(470, 330);
+                await s.wait(300);
+                s.sub("The clue you're on sits above the board");
+                await s.cursor.click(b.cell(2, 0));
+                b.select(2, 0, "across");
+                s.pop(text, "ht-flash");
+                await s.wait(1400);
+                s.sub("Its boxes fill as you type");
+                s.cursor.hide();
+                const e = ACROSS(7)(b);
+                for (let i = 0; i < 3; i++) { await s.key(e.answer[i]); b.type(...e.cells[i], e.answer[i]); b.select(...e.cells[i + 1], "across"); await s.wait(300); }
+                await s.wait(600);
+                s.sub("Stuck? The crossing clue is right under it");
+                s.pop(cross, "ht-flash");
+                await s.wait(2000);
+                const down = b.at(...e.cells[3], "down");
+                s.sub("Switch to it and get the letter from there");
+                await s.key("Space");
+                b.select(...e.cells[3], "down");
+                await s.wait(900);
+                await b.typeWord(down, { ms: 200 });
+                await s.wait(1400);
+            }
+        },
+        {
+            title: "Pencil", len: 12300, text: "Not sure? Turn on Pencil, with the button by the timer or the pencil key on a phone, and what you type is a lighter guess. Holding Shift pencils a single letter. Type over a guess with Pencil off to make it ink.",
+            async demo(s) {
+                const b = s.board({ x: 40, y: 62 });
+                s.clueBar(b, { x: 40, y: 12, w: 242 });
+                const btn = s.add("ht-pencil", { x: 318, y: 62, text: "✎ Pencil" });
+                const e = ACROSS(7)(b), guess = b.entry("across", 5);
+                b.fill([ACROSS(1)(b)]);
+                s.subSide(true);
+                const put = async (en, i, ch, pencil, ms = 220) => {
+                    const [r, c] = en.cells[i];
+                    b.select(r, c, en.dir);
+                    await s.key(ch);
+                    b.type(r, c, ch);
+                    b.mark(r, c, "pencil", pencil);
+                    if (i < en.cells.length - 1) b.select(...en.cells[i + 1], en.dir);
+                    await s.wait(ms);
+                };
+                s.cursor.show(470, 330);
+                await s.wait(300);
+                s.sub("Not sure of an answer? Turn on Pencil");
+                await s.cursor.click(btn);
+                btn.classList.add("on");
+                await s.wait(600);
+                await s.cursor.click(b.cell(...guess.cells[0]));
+                s.cursor.hide();
+                s.sub("Guesses show up lighter");
+                for (let i = 0; i < guess.answer.length; i++) await put(guess, i, guess.answer[i], true);
+                await s.wait(900);
+                s.cursor.show(470, 330);
+                await s.cursor.click(btn);
+                btn.classList.remove("on");
+                s.sub("Hold Shift to pencil just one letter");
+                await s.cursor.click(b.cell(...e.cells[0]));
+                s.cursor.hide();
+                await s.key("Shift");
+                await put(e, 0, e.answer[0], true, 500);
+                for (let i = 1; i < 3; i++) await put(e, i, e.answer[i], false);
+                await s.wait(500);
+                s.sub("Sure now? Type over a guess to ink it");
+                b.select(...guess.cells[0], "across");
+                await s.wait(500);
+                for (let i = 0; i < guess.answer.length; i++) await put(guess, i, guess.answer[i], false, 160);
+                b.wave(guess);
+                await s.wait(1500);
+            }
+        },
+        {
             title: "Check and Reveal", len: 11000, text: "Check a square, a word or the whole puzzle: wrong letters turn red and right ones lock. Reveal fills letters in, and locks right ones for free. Check costs 1 point a square and Reveal 5. Revealing the whole puzzle counts as giving up.",
             async demo(s) {
                 const b = s.board({ x: 40, y: 62 });

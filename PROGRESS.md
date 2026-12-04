@@ -558,8 +558,8 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       tricks and hides while the clues are stolen or inked.
       Still open: the board doesn't lean in 3D like a level's (effects aim at the squares), the attack warning covers
       the top of the clue list while it shows.
-- [ ] Puzzle screen follow-ups: boss fights on the play stage; How to Play chapters for Pencil and the spotlight; the
-      phone layout (the on-screen keyboard has no Pencil key yet: the button above the board does it)
+- [x] Puzzle screen follow-ups: boss fights on the play stage (the item above); How to Play chapters for Pencil and
+      the clue bar (2026-12-04); the phone's Pencil key (2026-11-27)
 - [x] Phone layout review (all screens)
       - [x] The puzzle on a phone (2026-11-27): opening a puzzle scrolls the timer row to the top (`fitPhone` in game.js),
         so the clue, the whole board, Check/Reveal and the keyboard are all in view (the keyboard covered the last two

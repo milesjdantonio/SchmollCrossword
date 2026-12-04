@@ -383,3 +383,11 @@
 .ht-tfill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--accent); }
 .ht-knob { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
 .ht-shead { padding-top: 6px; border-top: 1.5px solid var(--line); color: var(--muted); font: 800 11px var(--font-body); }
+
+/* the clue bar and the Pencil button, as the puzzle screen draws them */
+.clue-bar.ht-spot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; box-sizing: border-box; margin: 0; padding: 8px 14px; font-size: 15px; }
+.ht-spot .cb-text { flex: 0 1 auto; margin-right: auto; font-weight: 800; }
+.ht-spot .cb-slots { flex: 0 0 auto; margin: 0; flex-wrap: nowrap; }
+.ht-spot .cb-cross { flex: 1 0 100%; min-height: 20px; margin: 2px 0 0; padding-top: 5px; }
+.ht-pencil { padding: 8px 16px; border: 2px solid var(--line); border-radius: 999px; background: var(--surface-solid); color: var(--ink); font: 800 15px var(--font-body); }
+.ht-pencil.on { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
