@@ -586,3 +586,18 @@ html[data-hlfx="tide"] #board:not(.solved) .cell:is(.selected, .in-word), :is(.c
 @media (prefers-reduced-motion: reduce) {
     html[data-letterfx] #board .cell.typed .ltr, html[data-hlfx] #board .cell, html[data-hlfx] #board .cell::before, .hl-live .hc, .hl-live .hc::before { animation: none !important; }
 }
+
+/* ---------- your own letter colour (chosen with the highlights): over the font's colours, never its shape ----------
+   Gradient and glowing fonts drop their paint; fonts that shade in their own letter colour keep their shading, and an
+   outlined font stays outlined */
+html[data-ink] #board .cell:not(.wrong):not(.revealed):not(.block) .ltr { color: var(--letter-ink) !important; -webkit-text-fill-color: var(--letter-ink) !important; background-image: none !important; filter: none !important; -webkit-text-stroke-width: 0 !important; text-shadow: var(--letter-halo, none) !important; }
+html[data-ink]:is([data-letterfx="shadow"], [data-letterfx="stamp"], [data-letterfx="chalk"], [data-letterfx="deep"], [data-letterfx="wave"]) #board .cell:not(.wrong):not(.revealed):not(.block) .ltr { text-shadow: .08em .08em 0 color-mix(in srgb, var(--letter-ink) 32%, transparent) !important; }
+html[data-ink][data-letterfx="outline"] #board .cell:not(.wrong):not(.revealed):not(.block) .ltr { color: var(--cell, #fff) !important; -webkit-text-fill-color: var(--cell, #fff) !important; -webkit-text-stroke: .075em var(--letter-ink) !important; text-shadow: none !important; }
+.ink-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: -4px 0 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-solid); }
+.ink-row > b { margin-right: 4px; font-size: .9rem; }
+.ink-swatch { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: color-mix(in srgb, var(--ink-c) 100%, transparent); color: #fff; font: 900 1rem var(--font-body); text-shadow: 0 0 3px rgba(0, 0, 0, .8); cursor: pointer; }
+.ink-swatch[style*="#ffffff"], .ink-swatch[style*="#ffd23f"] { color: #16121f; text-shadow: none; }
+.ink-swatch.auto { width: auto; padding: 0 12px; background: var(--surface-2); color: var(--ink); font-size: .8rem; text-shadow: none; }
+.ink-swatch.on, .ink-custom.on { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ink-custom { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px 0 5px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); font: 800 .8rem var(--font-body); cursor: pointer; }
+.ink-any { width: 26px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }

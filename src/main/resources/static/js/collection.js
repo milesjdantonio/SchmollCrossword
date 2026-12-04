@@ -202,7 +202,8 @@ const Collection = (() => {
         const r = U.store.get("rewards", null) || {};
         const str = k => (typeof r[k] === "string" ? r[k] : "");
         return { owned: Array.isArray(r.owned) ? r.owned : [], badges: Array.isArray(r.badges) ? r.badges : [], boxes: Array.isArray(r.boxes) ? r.boxes : [],
-            icon: str("icon"), banner: str("banner"), finish: str("finish"), letters: str("letters"), effect: str("effect"), trail: str("trail"), highlight: str("highlight") };
+            icon: str("icon"), banner: str("banner"), finish: str("finish"), letters: str("letters"), effect: str("effect"), trail: str("trail"), highlight: str("highlight"),
+            ink: /^#[0-9a-f]{6}$/i.test(r.ink) ? r.ink : "" };          // ink: your own letter colour ("" = the font's)
     }
     const save = r => U.store.set("rewards", r);
     const beta = () => typeof Campaign !== "undefined" && !!Campaign.betaUnlocked;
@@ -234,6 +235,12 @@ const Collection = (() => {
         if (h) { css += `html[data-highlight] #board{--sel:${h.sel};--word:${h.word}}`; root.dataset.highlight = h.id; }
         else delete root.dataset.highlight;
         if (h && h.fx) root.dataset.hlfx = h.fx; else delete root.dataset.hlfx;
+        // your own letter colour: over whatever colours the font brings, never its shape (cosmetics.css, "your own letter
+        // colour"); a pale one gets a dark edge so it still reads on a pale square
+        if (r.ink) {
+            css += `html[data-ink] #board{--letter-ink:${r.ink};--letter-halo:${luminance(r.ink) > 0.55 ? "0 0 .06em #16121f, 0 0 .1em #16121f, 0 .04em .12em rgba(22, 18, 31, .8)" : "none"}}`;
+            root.dataset.ink = r.ink;
+        } else delete root.dataset.ink;
         // a dark board has light letters: its highlights are darkened to suit, and a highlight you've chosen (they're
         // all light) turns the letters on it dark
         if (c && luminance(c.cell) < 0.35) css += h ? `html[data-finish] #board .cell:is(.selected,.in-word):not(.block){color:#16121f}`
@@ -277,6 +284,14 @@ const Collection = (() => {
         save(r);
         apply();
     }
+    // your letter colour, chosen with the highlights ("" puts the font's own back)
+    function setInk(hex) {
+        const r = store();
+        r.ink = hex;
+        save(r);
+        apply();
+    }
+    const INKS = [["#16121f", "Black"], ["#ffffff", "White"], ["#17357a", "Navy"], ["#b3101f", "Red"], ["#0f6a38", "Green"], ["#5a24b0", "Purple"], ["#a84300", "Orange"], ["#b01c66", "Pink"], ["#ffd23f", "Yellow"]];
     // your icon on your banner, in the account card beside the top bar (the game's logo until you choose)
     let logo = null, worn = null;
     function wear() {
@@ -410,7 +425,7 @@ const Collection = (() => {
     // the highlights that draw over a square need real squares to draw on
     const DRAWN = ["ants", "brackets", "sonar", "chevrons", "scan", "fizz", "tide", "radar", "comet", "target", "zapline"];
     function drawnPreview(h) {
-        return U.el("span", { class: "cl-board hl-live hlfx-" + h.fx, "aria-hidden": "true", style: { "--sel": h.sel, "--word": h.word } },
+        return U.el("span", { class: "cl-board hl-live hlfx-" + h.fx, "aria-hidden": "true", style: { "--sel": h.sel, "--word": h.word, color: store().ink || "" } },
             ...Array.from({ length: 9 }, (_, i) => U.el("span", { class: "hc" + (i === 4 ? " sel" : i === 3 || i === 5 ? " word" : ""), text: i === 4 ? "A" : "" })));
     }
     // a highlight: a little board with the word and the square you're on lit
@@ -419,7 +434,7 @@ const Collection = (() => {
             const fill = i === 4 ? h.sel : i === 3 || i === 5 ? h.word : "#ffffff";
             return `<rect${i === 4 ? ' class="hl-sel"' : i === 3 || i === 5 ? ' class="hl-word"' : ""} x="${3 + (i % 3) * 19}" y="${3 + Math.floor(i / 3) * 19}" width="17" height="17" rx="2.5" fill="${fill}"/>`;
         });
-        return `<svg viewBox="0 0 62 62" aria-hidden="true"><rect width="62" height="62" rx="6" fill="#3a3448"/>${cells.join("")}<text x="31" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#2b2233">A</text></svg>`;
+        return `<svg viewBox="0 0 62 62" aria-hidden="true"><rect width="62" height="62" rx="6" fill="#3a3448"/>${cells.join("")}<text x="31" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="${store().ink || "#2b2233"}">A</text></svg>`;
     }
     function preview(x) {
         if (x.kind === "colour") {
@@ -475,6 +490,7 @@ const Collection = (() => {
             const main = U.el("div", { class: "coll-main" });
             main.appendChild(U.el("div", { class: "coll-filters" }, ...["All", "Owned"].map(f =>
                 U.el("button", { type: "button", class: "coll-chip" + (show === f ? " on" : ""), "aria-pressed": String(show === f), text: f, onclick: () => { Sound.play("select"); show = f; draw(); } }))));
+            if (tab === "highlight") main.appendChild(inkPicker(draw));
             const list = byRarity(all), on = equipped(tab);
             main.appendChild(U.el("div", { class: "coll-grid " + tab },
                 rarity === "All" && show === "All" ? tile({ id: "", name: tab === "effect" || tab === "trail" ? "None" : tab === "icon" || tab === "banner" ? "The Logo" : "World's Own", rarity: "" }, DEFAULT_PICTURE[tab](), on === "", true, tab) : null,
@@ -488,6 +504,17 @@ const Collection = (() => {
             }));
             card.replaceChildren(head, tabs, U.el("div", { class: "coll-body" }, main, rail));
         };
+        function inkPicker(redraw) {
+            const now = store().ink.toLowerCase();
+            const choose = hex => { Sound.play("select"); setInk(hex); redraw(); };
+            const swatch = (hex, name) => U.el("button", { type: "button", class: "ink-swatch" + (now === hex ? " on" : "") + (hex ? "" : " auto"), "aria-pressed": String(now === hex), title: name, "aria-label": name,
+                style: hex ? { "--ink-c": hex } : {}, text: hex ? "A" : "Font's Own", onclick: () => choose(hex) });
+            const mine = now && !INKS.some(([hex]) => hex === now);
+            const any = U.el("input", { type: "color", class: "ink-any", value: now || "#16121f", "aria-label": "Any colour" });
+            any.addEventListener("change", () => choose(any.value));
+            return U.el("div", { class: "ink-row", role: "group", "aria-label": "Letter color" }, U.el("b", { text: "Letter Color" }), swatch("", "Font's Own"),
+                ...INKS.map(([hex, name]) => swatch(hex, name)), U.el("label", { class: "ink-custom" + (mine ? " on" : ""), title: "Any Color" }, any, U.el("span", { text: "Any" })));
+        }
         function tile(x, picture, on, have, kind) {
             const price = PRICE[x.rarity];
             const action = on ? U.el("span", { class: "cl-state on", text: "In Use" })
@@ -530,6 +557,6 @@ const Collection = (() => {
     apply();
     // the campaign (and which secret worlds and Unlock All it knows of) loads after this: dress again once it has
     if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("DOMContentLoaded", apply);
-    return { ICONS, BANNERS, look, COLOURS, LETTERS, EFFECTS, TRAILS, HIGHLIGHTS, HERO, ITEMS, KIND, FAMILIES, RARITIES, RARITY_NAME, RARITY_COLOR, owns, give, equip, equipped, apply, open, store, save, unowned,
+    return { ICONS, BANNERS, look, COLOURS, LETTERS, EFFECTS, TRAILS, HIGHLIGHTS, HERO, ITEMS, KIND, FAMILIES, RARITIES, RARITY_NAME, RARITY_COLOR, owns, give, equip, equipped, setInk, apply, open, store, save, unowned,
         colourPreview, lettersPreview, preview, nameOf, playEffect, playTrail, PRICE, everything: EVERYTHING };
 })();
