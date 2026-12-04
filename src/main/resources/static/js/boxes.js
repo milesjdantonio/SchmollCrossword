@@ -4,7 +4,7 @@
 //   3. The reward is revealed in its rarity's colour, with Use It and Open the Next One.
 // What a box gives is decided before the spin, by its odds, from the things you don't own yet: never a repeat.
 //   General Box (most of them): coins, or anything at all from the Collection, now and then something grand
-//   A box for one kind of reward (Colour, Font, Highlight, Effect...): always that kind, never coins, better odds.
+//   A box for one kind of reward (Icon, Banner, Colour, Font, Highlight, Effect): always that kind, never coins, better odds.
 //     Once you own everything of its kind, it opens like a General Box.
 // Unopened boxes are saved (Collection's store, "boxes"), so a reload never loses or repeats one.
 const Boxes = (() => {
@@ -13,6 +13,8 @@ const Boxes = (() => {
     const KINDS = {
         general: { name: "General Box", holds: "Coins or Any Reward", colors: ["#5fbf6a", "#256a3a", "#ffd95a"], emblem: "star",
             odds: { common: 44, uncommon: 30, rare: 17, epic: 7, legendary: 2 } },
+        icon: { name: "Icon Box", holds: "A Player Icon", only: ["icon"], colors: ["#2ab8b0", "#0e5a62", "#ffe9a8"], emblem: "icon", odds: SPECIAL_ODDS },
+        banner: { name: "Banner Box", holds: "A Banner", only: ["banner"], colors: ["#e8506a", "#8a1c3e", "#ffd45a"], emblem: "banner", odds: SPECIAL_ODDS },
         board: { name: "Colour Box", holds: "A Board Colour", only: ["colour"], colors: ["#ff7a59", "#a8341f", "#fff0c2"], emblem: "board", odds: SPECIAL_ODDS },
         font: { name: "Font Box", holds: "A Font", only: ["letters"], colors: ["#4a8cf0", "#1f4a9a", "#ffffff"], emblem: "font", odds: SPECIAL_ODDS },
         highlight: { name: "Highlight Box", holds: "A Highlight", only: ["highlight"], colors: ["#ffc93c", "#b8740a", "#ff5fa2"], emblem: "highlight", odds: SPECIAL_ODDS },
@@ -76,6 +78,8 @@ const Boxes = (() => {
     // the sign on a box's front, in a round badge centred at (0,0)
     const EMBLEM = {
         star: c => `<path d="${starPath(0, 0.5, 10.5)}" fill="${c}"/>`,
+        icon: c => `<circle cy="-3.5" r="5.2" fill="${c}"/><path d="M-10 10.5C-9 1.5 9 1.5 10 10.5Z" fill="${c}"/>`,
+        banner: c => `<path d="M-8 -10H8V10L0 4.5L-8 10Z" fill="${c}"/><path d="${starPath(0, -3.5, 4.6)}" fill="#fff"/>`,
         board: c => [[-8, -8, c], [1, -8, INK], [-8, 1, INK], [1, 1, c]].map(([x, y, fill]) => `<rect x="${x}" y="${y}" width="7" height="7" rx="1.4" fill="${fill}"/>`).join(""),
         font: c => `<text y="5" text-anchor="middle" font-family="'Nunito', sans-serif" font-weight="800" font-size="14.5" fill="${c}">Aa</text>`,
         highlight: c => `<path d="M-9 7 L-3 9 L9 -5 L3 -10 Z" fill="${c}"/><path d="M-9 7 L-7 2 L-3 9 Z" fill="${INK}"/><path d="M-10 11 H8" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`,
@@ -143,7 +147,7 @@ const Boxes = (() => {
         return U.el("span", { class: "bx-pic bx-coins", html: coinArt(item.amount) });
     }
     const label = item => (item.kind === "hero" ? `${item.name} (for your hero)` : Collection.nameOf(item));
-    const ABOUT = { colour: "Put it on any world's board.", letters: "The letters on any world's board.", effect: "It bursts over the board when you solve.",
+    const ABOUT = { icon: "It shows by your name, here and on the leaderboard.", banner: "It flies behind your name, here and on the leaderboard.", colour: "Put it on any world's board.", letters: "The letters on any world's board.", effect: "It bursts over the board when you solve.",
         trail: "A puff from every letter you type.", highlight: "The square and the word you're on.", hero: "Find it in the hero maker.", coins: "Spend them in the Collection or the campaign's shop." };
 
     // ---- the show ----
@@ -254,7 +258,7 @@ const Boxes = (() => {
             return from[Math.floor(Math.random() * from.length)];
         };
         const items = Array.from({ length: N }, (_, i) => (i === AT ? prize : filler()));
-        const kindName = { colour: "Board Colour", letters: "Font", effect: "Win Effect", trail: "Trail", highlight: "Highlight", hero: "Hero", coins: "Coins" };
+        const kindName = { icon: "Player Icon", banner: "Banner", colour: "Board Colour", letters: "Font", effect: "Win Effect", trail: "Trail", highlight: "Highlight", hero: "Hero", coins: "Coins" };
         const strip = U.el("div", { class: "bx-strip" }, ...items.map(it => U.el("div", { class: "bx-card r-" + it.rarity, style: { "--rc": Collection.RARITY_COLOR[it.rarity] } },
             picture(it), U.el("b", { text: it.name }), U.el("small", { text: kindName[it.kind] || "" }))));
         const reel = U.el("div", { class: "bx-reel" }, strip, U.el("i", { class: "bx-marker", "aria-hidden": "true" }));

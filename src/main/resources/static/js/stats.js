@@ -71,10 +71,13 @@ const StatsPage = (() => {
         count(total, d.points, num, 120);
         const streak = el("b", { class: "st-flame-n" });
         count(streak, d.streaks.current, num, 60);
+        // your icon beside your name, on your banner (collection.js)
+        const mine = Collection.look();
         return el("article", { class: "card st-hero" },
-            el("div", { class: "st-who" },
+            el("div", { class: "st-who" + (mine.banner ? " has-banner" : "") },
+                mine.banner ? Cosmetics.banner(mine.banner, { live: true }) : null,
                 el("div", { class: "st-face", html: look ? Hero.svg(look) : `<span class="st-face-logo">${["S", "C", "", "R"].map(c => `<i>${c}</i>`).join("")}</span>` }),
-                el("div", { class: "st-id" }, el("h2", { text: name }), el("span", { class: "st-rank", text: RANKS[i][1] }))),
+                el("div", { class: "st-id" }, el("div", { class: "st-name" }, mine.icon ? Cosmetics.icon(mine.icon, { live: true }) : null, el("h2", { text: name })), el("span", { class: "st-rank", text: RANKS[i][1] }))),
             el("div", { class: "st-streak" },
                 el("div", { class: "st-flame" + (d.streaks.current ? " lit" : "") }, el("i", { class: "st-fire", "aria-hidden": "true" }), streak),
                 el("div", {}, el("small", { text: `Day Streak · Best ${d.streaks.best}` }), el("div", { class: "st-week" }, ...week))),

@@ -1,0 +1,46 @@
+// The Collection's rewards: at least fifty of every kind, ids that never clash, and a style for everything that's
+// drawn by CSS. Run with: node --test "src/test/js/**/*.test.mjs"
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const read = path => readFileSync(new URL("../../main/resources/static/" + path, import.meta.url), "utf8");
+function load() {
+    const node = () => ({ style: {}, dataset: {}, getContext: () => null, appendChild() {}, set textContent(v) {} });
+    const proto = () => ({ prototype: {} });
+    const ctx = {
+        document: { createElement: node, head: node(), documentElement: node(), getElementById: () => null, addEventListener() {}, dispatchEvent() {} },
+        Node: proto(), Element: proto(), DocumentFragment: proto(), HTMLElement: proto(), CustomEvent: class {},
+        U: { el: node, store: { get: (k, d) => d, set() {} }, hash: () => 0 }, Bus: { on() {}, emit() {} },
+        Bosses: { info: w => ({ name: "The " + w }) }
+    };
+    vm.createContext(ctx);
+    for (const f of ["js/glyphs.js", "js/cosmetics.js", "js/collection.js"]) vm.runInContext(read(f), ctx);
+    vm.runInContext("this.c = Collection; this.k = Cosmetics; this.g = Glyph;", ctx);
+    return ctx;
+}
+
+test("at least fifty of every kind, with their own ids", () => {
+    const { c } = load();
+    for (const [kind, info] of Object.entries(c.KIND)) assert.ok(info.list.length >= 50, `${kind}: ${info.list.length}`);
+    const ids = Array.from(c.everything(), x => x.id);
+    assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
+    for (const x of c.everything()) {
+        assert.ok(c.RARITIES.includes(x.rarity), x.id);
+        if (x.kind === "icon") assert.match(x.id, /^icon-[a-z0-9-]{1,40}$/);          // what the leaderboard accepts
+        if (x.kind === "banner") assert.match(x.id, /^banner-[a-z0-9-]{1,40}$/);
+    }
+});
+
+test("every banner, movement and treatment has a style, and every drawn particle an icon", () => {
+    const { c, k, g } = load();
+    const css = read("css/cosmetics.css");
+    for (const b of k.BANNERS) assert.ok(css.includes(".bn-" + b.style), "banner " + b.style);
+    for (const i of k.ICONS) if (i.move) assert.ok(css.includes(".pi-" + i.move), "icon " + i.move);
+    for (const l of c.LETTERS) if (l.fx) assert.ok(css.includes(".lfx-" + l.fx), "letters " + l.fx);
+    for (const h of c.HIGHLIGHTS) if (h.fx) assert.ok(css.includes(".hlfx-" + h.fx), "highlight " + h.fx);
+    for (const i of k.ICONS) assert.ok(g.names().includes(i.glyph), i.glyph);
+    const parts = [...c.EFFECTS.flatMap(e => e.bursts), ...c.TRAILS.flatMap(t => [t.burst].flat())];
+    for (const p of parts) if (p.shape === "text") for (const t of [p.text].flat()) assert.ok(g.has(t), t);
+});

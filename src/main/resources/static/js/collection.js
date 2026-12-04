@@ -1,4 +1,5 @@
-// The Collection: looks for your board that you win from the quests' boxes (quests.js, boxes.js) or buy with coins.
+// The Collection: looks for you and your board, won from the quests' boxes (quests.js, boxes.js) or bought with coins.
+//   Player icons and banners: your look on your account and the leaderboard (drawn by cosmetics.js).
 //   Board colours: 100 of them, for any world's board (its squares, the lines between them, the black squares and
 //   the letters), in families, each common, uncommon, rare, epic or legendary. Legendary ones only come from boxes.
 //   Letter styles: the lettering on the board, in the game's own fonts.
@@ -7,7 +8,8 @@
 //   The hero parts that only boxes give (hero.js QUEST_PARTS) are owned here too.
 // Collection.open() is the menu (from Home's Quests card and Settings): every colour and style, a preview of each,
 // Use / Buy / where to win it. The beta's Unlock All (campaign.js) opens everything.
-//   Saved in this browser: schmoll.rewards { owned: [ids], badges: [weeks], finish: id, letters: id, boxes: [unopened] }
+//   Saved in this browser: schmoll.rewards { owned: [ids], badges: [weeks], boxes: [unopened], and the id in use of
+//   each kind: icon, banner, finish, letters, effect, trail, highlight }
 const Collection = (() => {
     const RARITY = { c: "common", u: "uncommon", r: "rare", e: "epic", l: "legendary" };
     const RARITIES = ["common", "uncommon", "rare", "epic", "legendary"];
@@ -142,11 +144,25 @@ const Collection = (() => {
     TRAILS.splice(0, TRAILS.length, ...byRank(TRAILS));
     HIGHLIGHTS.splice(0, HIGHLIGHTS.length, ...byRank(HIGHLIGHTS));
 
+    // ---- the rest of each list, and the player icons and banners (cosmetics.js) ----
+    const more = (kind, prefix, rows) => rows.map(x => ({ id: prefix + "-" + slug(x.name), kind, ...x, rarity: RARITY[x.r] }));
+    const join = (list, extra) => list.splice(0, list.length, ...byRank([...list, ...extra]));
+    join(LETTERS, more("letters", "letters", Cosmetics.LETTERS.map(([name, font, weight, scale, fx, r]) => ({ name, font, weight, scale, fx, r }))));
+    join(HIGHLIGHTS, more("highlight", "highlight", Cosmetics.HIGHLIGHTS.map(([name, r, sel, word, fx]) => ({ name, sel, word, fx, r }))));
+    join(EFFECTS, more("effect", "effect", Cosmetics.EFFECTS.map(([name, r, bursts]) => ({ name, bursts, r }))));
+    join(TRAILS, more("trail", "trail", Cosmetics.TRAILS.map(([name, r, burst]) => ({ name, burst, r }))));
+    // the fifteen bosses of the main road, as an icon each and a banner of each one's lair
+    const bossLook = (kind, name) => Cosmetics.BOSS_WORLDS.map(([world, r]) => ({ id: `${kind}-boss-${world}`, kind, boss: world, name: name(Bosses.info(world).name), rarity: RARITY[r] }));
+    const ICONS = byRank([...more("icon", "icon", Cosmetics.ICONS), ...bossLook("icon", n => n)]);
+    const BANNERS = byRank([...more("banner", "banner", Cosmetics.BANNERS), ...bossLook("banner", n => n + "'s Lair")]);
+
     const HERO = (typeof Hero !== "undefined" ? Hero.QUEST_PARTS : []).map(p => ({ id: p.id, kind: "hero", name: p.name, key: p.key, index: p.index, rarity: "epic" }));
-    const EVERYTHING = () => [...COLOURS, ...LETTERS, ...EFFECTS, ...TRAILS, ...HIGHLIGHTS, ...HERO];
+    const EVERYTHING = () => [...ICONS, ...BANNERS, ...COLOURS, ...LETTERS, ...EFFECTS, ...TRAILS, ...HIGHLIGHTS, ...HERO];
     const ITEMS = Object.fromEntries(EVERYTHING().map(x => [x.id, x]));
     // what each kind is called, and which saved field says the one in use
     const KIND = {
+        icon: { tab: "Player Icons", field: "icon", list: ICONS, suffix: "Icon" },
+        banner: { tab: "Banners", field: "banner", list: BANNERS, suffix: "Banner" },
         colour: { tab: "Board Colours", field: "finish", list: COLOURS, suffix: "Board" },
         letters: { tab: "Fonts", field: "letters", list: LETTERS, suffix: "Font" },
         effect: { tab: "Win Effects", field: "effect", list: EFFECTS, suffix: "Win Effect" },
@@ -160,7 +176,7 @@ const Collection = (() => {
         const r = U.store.get("rewards", null) || {};
         const str = k => (typeof r[k] === "string" ? r[k] : "");
         return { owned: Array.isArray(r.owned) ? r.owned : [], badges: Array.isArray(r.badges) ? r.badges : [], boxes: Array.isArray(r.boxes) ? r.boxes : [],
-            finish: str("finish"), letters: str("letters"), effect: str("effect"), trail: str("trail"), highlight: str("highlight") };
+            icon: str("icon"), banner: str("banner"), finish: str("finish"), letters: str("letters"), effect: str("effect"), trail: str("trail"), highlight: str("highlight") };
     }
     const save = r => U.store.set("rewards", r);
     const beta = () => typeof Campaign !== "undefined" && !!Campaign.betaUnlocked;
@@ -187,10 +203,13 @@ const Collection = (() => {
         } else delete root.dataset.finish;
         if (l) { css += `html[data-letters] #board{--font-cell:${l.font};--cell-weight:${l.weight};--letter-scale:${l.scale}}`; root.dataset.letters = l.id; }
         else delete root.dataset.letters;
+        if (l && l.fx) root.dataset.letterfx = l.fx; else delete root.dataset.letterfx;
         const h = r.highlight && owns(r.highlight) ? ITEMS[r.highlight] : null;
         if (h) { css += `html[data-highlight] #board{--sel:${h.sel};--word:${h.word}}`; root.dataset.highlight = h.id; }
         else delete root.dataset.highlight;
+        if (h && h.fx) root.dataset.hlfx = h.fx; else delete root.dataset.hlfx;
         if (styleEl.textContent !== css) styleEl.textContent = css;
+        wear();
     }
     function equip(kind, id) {
         const r = store();
@@ -200,22 +219,45 @@ const Collection = (() => {
         save(r);
         apply();
     }
+    // your icon on your banner, in the account card beside the top bar (the game's logo until you choose)
+    let logo = null, worn = null;
+    function wear() {
+        const card = document.getElementById("account-btn");
+        if (!card) return;
+        const i = ITEMS[equipped("icon")], b = ITEMS[equipped("banner")], key = (i ? i.id : "") + "|" + (b ? b.id : "");
+        if (key === worn) return;
+        worn = key;
+        const face = card.querySelector(".me-icon"), back = card.querySelector(".me-banner");
+        if (!logo) logo = face.innerHTML;
+        if (i) face.replaceChildren(Cosmetics.icon(i, { live: true })); else face.innerHTML = logo;
+        face.classList.toggle("worn", !!i);
+        back.replaceChildren(...(b ? [Cosmetics.banner(b, { live: true })] : []));
+        document.dispatchEvent(new CustomEvent("schmoll:look"));
+    }
+    // what you're wearing, as elements: null for a kind you haven't chosen
+    const look = () => ({ icon: ITEMS[equipped("icon")] || null, banner: ITEMS[equipped("banner")] || null });
     const equipped = kind => { const id = KIND[kind] ? store()[KIND[kind].field] : ""; return id && owns(id) ? id : ""; };
     // the win effect and the typing trail, played (game.js's "win" and "type")
-    function playEffect(item, x, y) {
-        if (!item || typeof FX === "undefined") return;
-        for (const b of item.bursts) FX.burst({ ...b, x: x + (b.at ? b.at[0] * 420 : 0), y: y + (b.at ? b.at[1] * 420 : 0), delay: b.delay || 0 });
+    function fire(list, x, y, width) {
+        for (const b of list) {
+            const at = { x: x + (b.at ? b.at[0] * width : 0), y: y + (b.at ? b.at[1] * width : 0) };
+            if (!b.ring) { FX.burst({ ...b, ...at, delay: b.delay || 0 }); continue; }
+            const ring = () => FX.ring({ ...b, ...at });
+            if (b.delay) setTimeout(ring, b.delay * 1000); else ring();
+        }
     }
+    function playEffect(item, x, y, width = 420) { if (item && typeof FX !== "undefined") fire(item.bursts, x, y, width); }
+    const playTrail = (item, x, y) => { if (item && typeof FX !== "undefined") fire([].concat(item.burst), x, y, 60); };
     function center(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
     Bus.on("win", () => {
         const e = ITEMS[equipped("effect")], board = document.getElementById("board");
-        if (e && board) setTimeout(() => { if (board.isConnected) playEffect(e, ...center(board)); }, 350);
+        if (e && board) setTimeout(() => { if (board.isConnected) playEffect(e, ...center(board), U.clamp(board.getBoundingClientRect().width, 320, 760)); }, 350);
     });
     Bus.on("type", ({ row, col }) => {
         const t = ITEMS[equipped("trail")];
         if (!t || typeof Game === "undefined") return;
         const cell = Game.cellEl(row, col);
-        if (cell) { const [x, y] = center(cell); FX.burst({ ...t.burst, x, y }); }
+        if (cell) playTrail(t, ...center(cell));
     });
     function buy(id) {
         const x = ITEMS[id], price = x && PRICE[x.rarity];
@@ -241,6 +283,7 @@ const Collection = (() => {
     function lettersPreview(l) {
         const box = U.el("span", { class: "cl-letters", "aria-hidden": "true" }, U.el("span", { text: "Ab" }));
         if (l) Object.assign(box.style, { fontFamily: l.font, fontWeight: l.weight, fontSize: `calc(2.2rem * ${l.scale})` });
+        if (l && l.fx) box.firstChild.className = "lfx lfx-" + l.fx;
         return box;
     }
     // a win effect or a typing trail: a little burst of its particles, drawn still (press it to see it move)
@@ -254,16 +297,27 @@ const Collection = (() => {
         leaf: c => `<path d="M0 -6 Q5 0 0 6 Q-5 0 0 -6Z" fill="${c}"/><path d="M0 -5 V5" stroke="rgba(0,0,0,.3)" stroke-width="1"/>`,
         flake: c => `<path d="M0 -6 V6 M-5.2 -3 L5.2 3 M-5.2 3 L5.2 -3" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`,
         circle: c => `<circle r="3.4" fill="${c}"/>`,
+        acorn: c => `<ellipse cy="1.5" rx="3.6" ry="4.4" fill="${c}"/><path d="M-4.4 -1 Q0 -7 4.4 -1Z" fill="#6a4420"/>`,
         heart: c => `<path d="M0 5 C-7 0 -5 -6 0 -2.5 C5 -6 7 0 0 5Z" fill="${c}"/>`,
         note: c => `<path d="M1 -6 V3" stroke="${c}" stroke-width="1.8"/><ellipse cx="-1.2" cy="3.6" rx="2.6" ry="2" fill="${c}"/><path d="M1 -6 Q5 -5 4 -2" fill="none" stroke="${c}" stroke-width="1.6"/>`
     };
-    const shapeOf = b => (b.shape === "text" ? (String(b.text).includes("♥") || b.text === "♥" ? "heart" : "note") : SHAPE[b.shape] ? b.shape : "circle");
+    // the particle drawn for one bit: its shape, or the icon it throws
+    function bitArt(b, color, i) {
+        if (b.shape !== "text") return (SHAPE[b.shape] || SHAPE.circle)(color);
+        const text = [].concat(b.text)[i % [].concat(b.text).length];
+        if (text === "♥") return SHAPE.heart(color);
+        if (/[♪♫♬]/.test(text)) return SHAPE.note(color);
+        return Glyph.has(text) ? Glyph.svg(text).replace("<svg ", '<svg x="-7.5" y="-7.5" width="15" height="15" ') : SHAPE.circle(color);
+    }
     function burstPreview(x) {
-        const b = x.bursts ? x.bursts[0] : x.burst, colors = x.bursts ? x.bursts.flatMap(q => q.colors) : b.colors, shape = SHAPE[shapeOf(b)];
+        const parts = [].concat(x.bursts || x.burst).filter(q => !q.ring);
+        // the particles take turns: icons first so each effect shows what it throws
+        const kinds = [...new Map(parts.map(q => [q.shape + String(q.text || ""), q])).values()].sort((a, b) => (b.shape === "text") - (a.shape === "text"));
         const n = x.kind === "trail" ? 7 : 11;
         const bits = Array.from({ length: n }, (_, i) => {
-            const a = i / n * Math.PI * 2 + (i % 2) * 0.3, r = (i % 3 === 0 ? 22 : i % 3 === 1 ? 15 : 9) * (x.kind === "trail" ? 0.8 : 1), k = 0.8 + (i % 3) * 0.25;
-            return `<g transform="translate(${(31 + Math.cos(a) * r).toFixed(1)} ${(31 + Math.sin(a) * r).toFixed(1)}) rotate(${(i * 47) % 360}) scale(${k.toFixed(2)})">${shape(colors[i % colors.length])}</g>`;
+            const b = kinds[i % kinds.length], a = i / n * Math.PI * 2 + (i % 2) * 0.3, r = (i % 3 === 0 ? 22 : i % 3 === 1 ? 15 : 9) * (x.kind === "trail" ? 0.8 : 1), k = 0.8 + (i % 3) * 0.25;
+            const spin = b.shape === "text" ? (i % 3 - 1) * 16 : (i * 47) % 360;
+            return `<g transform="translate(${(31 + Math.cos(a) * r).toFixed(1)} ${(31 + Math.sin(a) * r).toFixed(1)}) rotate(${spin}) scale(${k.toFixed(2)})">${bitArt(b, b.colors[i % b.colors.length], i)}</g>`;
         }).join("");
         const middle = x.kind === "trail" ? `<rect x="22" y="22" width="18" height="18" rx="3" fill="#fffdf6"/><text x="31" y="35.5" text-anchor="middle" font-size="11" font-weight="800" fill="#2b2233">A</text>` : "";
         return U.el("span", { class: "cl-burst", "aria-hidden": "true", html: `<svg viewBox="0 0 62 62"><defs><radialGradient id="clb"><stop offset="0" stop-color="#221d30"/><stop offset="1" stop-color="#000"/></radialGradient></defs><rect width="62" height="62" rx="6" fill="url(#clb)"/>${middle}${bits}</svg>` });
@@ -272,7 +326,7 @@ const Collection = (() => {
     function highlightPreview(h) {
         const cells = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => {
             const fill = i === 4 ? h.sel : i === 3 || i === 5 ? h.word : "#ffffff";
-            return `<rect x="${3 + (i % 3) * 19}" y="${3 + Math.floor(i / 3) * 19}" width="17" height="17" rx="2.5" fill="${fill}"/>`;
+            return `<rect${i === 4 ? ' class="hl-sel"' : i === 3 || i === 5 ? ' class="hl-word"' : ""} x="${3 + (i % 3) * 19}" y="${3 + Math.floor(i / 3) * 19}" width="17" height="17" rx="2.5" fill="${fill}"/>`;
         });
         return `<svg viewBox="0 0 62 62" aria-hidden="true"><rect width="62" height="62" rx="6" fill="#3a3448"/>${cells.join("")}<text x="31" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#2b2233">A</text></svg>`;
     }
@@ -280,10 +334,14 @@ const Collection = (() => {
         if (x.kind === "colour") return U.el("span", { class: "cl-board", html: colourPreview(x) });
         if (x.kind === "letters") return lettersPreview(x);
         if (x.kind === "effect" || x.kind === "trail") return burstPreview(x);
-        if (x.kind === "highlight") return U.el("span", { class: "cl-board", html: highlightPreview(x) });
+        if (x.kind === "highlight") return U.el("span", { class: "cl-board" + (x.fx ? " hlfx-" + x.fx : ""), html: highlightPreview(x) });
+        if (x.kind === "icon") return U.el("span", { class: "cl-icon", "aria-hidden": "true" }, Cosmetics.icon(x));
+        if (x.kind === "banner") return U.el("span", { class: "cl-banner", "aria-hidden": "true" }, Cosmetics.banner(x));
         return null;
     }
     const DEFAULT_PICTURE = {
+        icon: () => U.el("span", { class: "cl-icon none", "aria-hidden": "true" }, U.el("span", { class: "logo-mark" }, U.el("i", { text: "S" }), U.el("i", { text: "C" }), U.el("i", { class: "b" }), U.el("i", { text: "R" }))),
+        banner: () => U.el("span", { class: "cl-banner none", "aria-hidden": "true" }),
         colour: () => U.el("span", { class: "cl-world", "aria-hidden": "true", html: colourPreview({ cell: "#ffffff", grid: "#c8ccd4", ink: "#2b2233" }) }),
         letters: () => lettersPreview(null),
         effect: () => U.el("span", { class: "cl-burst none", "aria-hidden": "true" }, U.el("b", { text: "None" })),
@@ -320,8 +378,8 @@ const Collection = (() => {
             main.appendChild(U.el("div", { class: "coll-filters" }, ...["All", "Owned"].map(f =>
                 U.el("button", { type: "button", class: "coll-chip" + (show === f ? " on" : ""), "aria-pressed": String(show === f), text: f, onclick: () => { Sound.play("select"); show = f; draw(); } }))));
             const list = byRarity(all), on = equipped(tab);
-            main.appendChild(U.el("div", { class: "coll-grid" + (tab === "letters" ? " letters" : "") },
-                rarity === "All" && show === "All" ? tile({ id: "", name: tab === "effect" || tab === "trail" ? "None" : "World's Own", rarity: "" }, DEFAULT_PICTURE[tab](), on === "", true, tab) : null,
+            main.appendChild(U.el("div", { class: "coll-grid " + tab },
+                rarity === "All" && show === "All" ? tile({ id: "", name: tab === "effect" || tab === "trail" ? "None" : tab === "icon" || tab === "banner" ? "The Logo" : "World's Own", rarity: "" }, DEFAULT_PICTURE[tab](), on === "", true, tab) : null,
                 ...list.map(x => tile(x, preview(x), on === x.id, owns(x.id), tab))));
             if (!list.length) main.appendChild(U.el("p", { class: "coll-empty", text: "Nothing here yet." }));
             const rail = U.el("nav", { class: "coll-rail", "aria-label": "Rarity" }, ...["All", ...RARITIES].map(r => {
@@ -343,7 +401,7 @@ const Collection = (() => {
             // a win effect or a trail plays when its picture is pressed
             if (x.id && (kind === "effect" || kind === "trail")) {
                 picture = U.el("button", { type: "button", class: "cl-play", title: "See it", "aria-label": `See ${x.name}` }, picture);
-                picture.addEventListener("click", () => { const [cx, cy] = center(picture); if (kind === "effect") playEffect(x, cx, cy); else for (let i = 0; i < 3; i++) setTimeout(() => FX.burst({ ...x.burst, x: cx, y: cy }), i * 120); });
+                picture.addEventListener("click", () => { const [cx, cy] = center(picture); if (kind === "effect") playEffect(x, cx, cy); else for (let i = 0; i < 3; i++) setTimeout(() => playTrail(x, cx, cy), i * 120); });
             }
             return U.el("div", { class: "cl-tile" + (on ? " on" : "") + (have ? "" : " locked") + (x.rarity ? " r-" + x.rarity : ""), style: x.rarity ? { "--rc": RARITY_COLOR[x.rarity] } : {} },
                 picture,
@@ -356,6 +414,6 @@ const Collection = (() => {
     }
 
     apply();
-    return { COLOURS, LETTERS, EFFECTS, TRAILS, HIGHLIGHTS, HERO, ITEMS, KIND, FAMILIES, RARITIES, RARITY_NAME, RARITY_COLOR, owns, give, equip, equipped, apply, open, store, save, unowned,
-        colourPreview, lettersPreview, preview, nameOf, playEffect, PRICE, everything: EVERYTHING };
+    return { ICONS, BANNERS, look, COLOURS, LETTERS, EFFECTS, TRAILS, HIGHLIGHTS, HERO, ITEMS, KIND, FAMILIES, RARITIES, RARITY_NAME, RARITY_COLOR, owns, give, equip, equipped, apply, open, store, save, unowned,
+        colourPreview, lettersPreview, preview, nameOf, playEffect, playTrail, PRICE, everything: EVERYTHING };
 })();

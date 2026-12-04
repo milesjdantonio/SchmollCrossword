@@ -64,6 +64,19 @@ const Account = (() => {
     // (replaceChildren writes a missing part out as the word "null", so those are left out)
     const fill = (card, ...parts) => card.replaceChildren(...parts.filter(Boolean));
     let state = "loading";            // "loading" | "off" | "error" | "ready"
+    // your icon on your banner, as the leaderboard shows you, and the way to change them
+    function lookCard(name) {
+        const mine = Collection.look();
+        const banner = mine.banner ? Cosmetics.banner(mine.banner, { live: true }) : U.el("span", { class: "bn look-plain", "aria-hidden": "true" });
+        const icon = mine.icon ? Cosmetics.icon(mine.icon, { live: true }) : U.el("span", { class: "me-icon", "aria-hidden": "true" }, U.el("span", { class: "logo-mark" }, U.el("i", { text: "S" }), U.el("i", { text: "C" }), U.el("i", { class: "b" }), U.el("i", { text: "R" })));
+        return U.el("div", { class: "account-look" },
+            U.el("div", { class: "look-card" }, banner, icon, U.el("b", { text: name || "Your Look" })),
+            U.el("div", { class: "account-actions" },
+                U.el("button", { type: "button", class: "btn small", text: "Change Icon", onclick: () => { Sound.play("select"); Collection.open("icon"); } }),
+                U.el("button", { type: "button", class: "btn small", text: "Change Banner", onclick: () => { Sound.play("select"); Collection.open("banner"); } })));
+    }
+    document.addEventListener("schmoll:look", () => { if (U.view() === "account") draw(); });
+
     function draw() {
         const card = document.getElementById("account-card");
         if (!card) return;
@@ -71,9 +84,9 @@ const Account = (() => {
         const note = problem ? U.el("p", { class: "account-problem", role: "alert", text: problem }) : null;
         if (user) {
             fill(card,
-                U.el("span", { class: "account-face", "aria-hidden": "true", text: nameOf(user).trim().charAt(0).toUpperCase() }),
                 U.el("h1", { text: nameOf(user) }),
                 user.email ? U.el("p", { class: "account-mail", text: user.email }) : null,
+                lookCard(Leaderboard.myName() || nameOf(user)),
                 U.el("p", { class: "account-line", text: "Your progress is still saved in this browser. Cloud saves aren't on yet." }),
                 note,
                 U.el("div", { class: "account-actions" },
@@ -91,6 +104,7 @@ const Account = (() => {
             U.el("p", { class: "account-line", text: "Optional. Every puzzle works without an account." }),
             google,
             status ? U.el("p", { class: "account-small", text: status }) : null,
+            lookCard(Leaderboard.myName()),
             note,
             state === "error" ? U.el("button", { type: "button", class: "btn", text: "Try Again", onclick: show }) : null,
             U.el("p", { class: "account-small" }, privacy));

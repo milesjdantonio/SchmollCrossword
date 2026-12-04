@@ -96,9 +96,11 @@ in daily." No questions can be answered until they're back.
       player is totally new and an update came out recently, they don't get the changelog notice"
       Done: Settings > Help & Legal > Changelog (`js/changelog.js`: add new releases at the top); the notice shows
       once to returning players on Home, Stats or Settings, never to new ones, and waits while the update page is on
-- [ ] Rewards (added mid-task): player icons and banners for accounts, shown on the leaderboards; at least 50 options
+- [x] Rewards (added mid-task): player icons and banners for accounts, shown on the leaderboards; at least 50 options
       for every reward kind; moving ones (a moving rainbow highlight, animated boss banners); box kinds: keep General,
       remove Daily and Weekly, and sometimes a box for one reward kind (Banner Box, Font Box...), General most common
+      Done: 65 icons, 62 banners, 100 board colours, 52 fonts, 50 win effects, 50 trails, 51 highlights
+      (`js/cosmetics.js`, `css/cosmetics.css`); icons and banners on the account card and page, Stats and the leaderboard
 - [ ] Rewards (added mid-task): "clean up some visuals for the boxes (for example the getting coins image is poor) and
       they're already really cool, but make them cooler"
 

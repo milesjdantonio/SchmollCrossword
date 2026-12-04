@@ -19,3 +19,10 @@
 [data-theme="dark"] .google-btn { background: #131314; color: #e3e3e3; border-color: #8e918f; }
 [data-theme="dark"] .google-btn:hover:not(:disabled) { background: #232324; }
 html[data-view="account"] .mascot { display: none; }
+
+.account-look { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; margin-top: 6px; }
+.account-look .me-icon { width: 64px; height: 64px; border-radius: 18px; }
+.account-look .me-icon .logo-mark { grid-template-columns: repeat(2, 22px); grid-template-rows: repeat(2, 22px); }
+.account-look .me-icon .logo-mark i { font-size: 14px; }
+.account-look .look-card b { color: #fff; }
+.account-look .look-card .me-icon { color: var(--ink); }

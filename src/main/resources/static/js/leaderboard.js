@@ -25,6 +25,19 @@ const Leaderboard = (() => {
     const dateOf = day => `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`;
     const todayKey = () => { const d = new Date(); return String(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()); };
 
+    // your icon and banner (collection.js), as the board stores them
+    const lookIds = () => { const l = typeof Collection !== "undefined" ? Collection.look() : {}; return { icon: l.icon ? l.icon.id : "", banner: l.banner ? l.banner.id : "" }; };
+    // changed them after posting today: today's board takes the new look (a moment later, so trying several sends one)
+    let lookTimer = 0;
+    document.addEventListener("schmoll:look", () => {
+        clearTimeout(lookTimer);
+        if (!Object.keys(me().posted || {}).some(k => k.startsWith(todayKey()))) return;
+        lookTimer = setTimeout(() => {
+            fetch("/api/leaderboard/look", { method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ player: playerId(), date: dateOf(todayKey()), ...lookIds() }) }).catch(() => { /* the next post carries it */ });
+        }, 1500);
+    });
+
     // A start ticket for a daily that's just begun (the server signs when it started, so a posted time can be
     // checked); null if the server can't be reached (the score still counts, without the speed bonus)
     async function ticket(day, difficulty) {
@@ -42,7 +55,7 @@ const Leaderboard = (() => {
         const n = me(), [day, difficulty] = rec.key.split("-");
         const r = await fetch("/api/leaderboard", { method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ player: playerId(), first: n.first, initial: n.initial || "", date: dateOf(day), difficulty, seconds: rec.seconds,
-                checked: rec.checked || 0, revealed: rec.revealed || 0, stars: rec.stars || undefined, attempts: rec.attempts || undefined, ticket: rec.ticket || undefined }) });
+                checked: rec.checked || 0, revealed: rec.revealed || 0, stars: rec.stars || undefined, attempts: rec.attempts || undefined, ticket: rec.ticket || undefined, ...lookIds() }) });
         if (!r.ok) {
             let msg = r.status === 429 ? "Too many posts. Try again later." : "Couldn't post your score.";
             try { const j = await r.json(); if (j && typeof j.message === "string" && r.status === 400) msg = j.message; } catch (err) { /* not JSON */ }
@@ -112,20 +125,31 @@ const Leaderboard = (() => {
         return form;
     }
 
+    // a player on the board: their icon, and their name on their banner. Only ids this game knows are drawn;
+    // the top three and your own row move.
+    function who(r, live) {
+        const known = (id, kind) => (typeof Collection !== "undefined" && typeof id === "string" && Object.hasOwn(Collection.ITEMS, id) && Collection.ITEMS[id].kind === kind ? Collection.ITEMS[id] : null);
+        const icon = known(r.icon, "icon"), banner = known(r.banner, "banner");
+        return U.el("span", { class: "lb-who" + (banner ? " has-banner" : "") },
+            banner ? Cosmetics.banner(banner, { live }) : null,
+            icon ? Cosmetics.icon(icon, { live }) : U.el("span", { class: "lb-initial", "aria-hidden": "true", text: String(r.name || "").charAt(0) }),
+            U.el("span", { class: "lb-name", text: r.name }));
+    }
+
     // the board as a list (names as text only); columns: 2 lays a long list out in two columns, top to bottom
     function list(board, max, { columns = 1 } = {}) {
         const rows = (board.top || []).slice(0, max);
         const two = columns === 2 && rows.length > 6;
         const ol = U.el("ol", { class: "lb-list" + (two ? " two" : ""), style: two ? { "--rows": String(Math.ceil(rows.length / 2)) } : null });
         for (const r of rows) ol.appendChild(U.el("li", { class: "lb-row" + (board.you && board.you.rank === r.rank ? " me" : "") },
-            U.el("span", { class: "lb-rank", text: String(r.rank) }), U.el("span", { class: "lb-name", text: r.name }),
+            U.el("span", { class: "lb-rank", text: String(r.rank) }), who(r, r.rank <= 3 || !!(board.you && board.you.rank === r.rank)),
             U.el("span", { class: "lb-dailies", text: (r.dailies || []).map(d => ({ easy: "E", medium: "M", hard: "H", challenge: "★", boss: "⚔" })[d] || "").join(" ") }),
             U.el("b", { class: "lb-points", text: r.points + " pts" })));
         if (!rows.length) ol.appendChild(U.el("li", { class: "lb-empty", text: "No scores yet today. Be the first." }));
         // your place when it's below the list: its own row underneath (in two columns it runs under both)
         if (board.you && !rows.some(r => r.rank === board.you.rank)) {
             const far = U.el("li", { class: "lb-row me far" },
-                U.el("span", { class: "lb-rank", text: String(board.you.rank) }), U.el("span", { class: "lb-name", text: board.you.name }),
+                U.el("span", { class: "lb-rank", text: String(board.you.rank) }), who(board.you, true),
                 U.el("span", { class: "lb-dailies", text: "" }), U.el("b", { class: "lb-points", text: board.you.points + " pts" }));
             if (!two) ol.appendChild(far);
             else return U.el("div", { class: "lb-wrap" }, ol, U.el("ol", { class: "lb-list lb-you", start: String(board.you.rank) }, far));

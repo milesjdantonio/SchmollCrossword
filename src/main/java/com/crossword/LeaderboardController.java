@@ -12,6 +12,7 @@ import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.HexFormat;
@@ -50,7 +51,9 @@ import jakarta.servlet.http.HttpServletRequest;
  * the day are added up across the dailies they posted, and the board ranks everyone by that total.
  *
  *   POST /api/leaderboard/start  { date, difficulty }   -> { ticket }: when a daily starts (see "solve times" below)
- *   POST /api/leaderboard   { player, first, initial, date, difficulty, seconds, checked, revealed, stars, attempts, ticket }
+ *   POST /api/leaderboard   { player, first, initial, date, difficulty, seconds, checked, revealed, stars, attempts, ticket,
+ *                             icon, banner }
+ *   POST /api/leaderboard/look  { player, date, icon, banner }: a player changed how they look on that day's board
  *   GET  /api/leaderboard?date=2026-10-09&player=...   -> the top 50, how many played, and your own place
  *   POST /api/admin/leaderboard/hide { date, name }     -> moderation (X-Admin-Key): takes a name off a day's board
  *
@@ -58,6 +61,8 @@ import jakarta.servlet.http.HttpServletRequest;
  *   - the name is only letters, with an apostrophe or hyphen inside ("O'Neil", "Anne-Marie"), at most 12, plus an
  *     optional one-letter initial; anything else is refused. Names with a blocked word in them are refused too,
  *     after accents are taken off and look-alike letters from other alphabets are read as Latin ones.
+ *   - an icon or banner is only an id ("icon-...", "banner-..."): anything else is dropped, and the website draws
+ *     only the ids it knows
  *   - the server works the points out itself from the daily's own grid, the time, Checks, Reveals and stars (the
  *     same rules as score.js); a "points" number sent by the browser is never trusted
  *   - solve times: when a daily starts, the browser asks for a start ticket (POST /api/leaderboard/start), signed
@@ -69,8 +74,9 @@ import jakarta.servlet.http.HttpServletRequest;
  *   - "player" is a random id the browser makes once; it's never shown to anyone
  *   - a rate limit per person, and the website shows names with textContent only (never as HTML)
  *
- * Saved as one tab-separated line per entry in $PUZZLE_DIR/leaderboard/<date>.tsv (puzzles/ on your computer).
- * Tabs are safe there because names can only contain letters, ' and -. Days older than KEEP_DAYS are deleted.
+ * Saved as one tab-separated line per entry in $PUZZLE_DIR/leaderboard/<date>.tsv (puzzles/ on your computer):
+ * time, player, first, initial, daily, points, seconds, icon, banner (older lines stop after seconds).
+ * Tabs are safe there because names can only contain letters, ' and -, and icons and banners only a-z, 0-9 and -. Days older than KEEP_DAYS are deleted.
  */
 @RestController
 public class LeaderboardController {
@@ -84,17 +90,25 @@ public class LeaderboardController {
     static final Pattern FIRST = Pattern.compile("^\\p{L}(?:[\\p{L}]|['\\-](?=\\p{L})){0,11}$");
     static final Pattern INITIAL = Pattern.compile("^\\p{L}$");
     static final Pattern PLAYER = Pattern.compile("^[a-zA-Z0-9-]{16,64}$");
+    static final Pattern ICON = Pattern.compile("^icon-[a-z0-9-]{1,40}$");
+    static final Pattern BANNER = Pattern.compile("^banner-[a-z0-9-]{1,40}$");
+    static final int COLUMNS = 9;
 
     // What the website sends (Spring turns the JSON body into this record; unknown fields are ignored)
     public record Entry(String player, String first, String initial, String date, String difficulty,
-                        Integer seconds, Integer checked, Integer revealed, Integer stars, Integer attempts, String ticket) {
+                        Integer seconds, Integer checked, Integer revealed, Integer stars, Integer attempts, String ticket,
+                        String icon, String banner) {
+        Entry(String player, String first, String initial, String date, String difficulty,
+              Integer seconds, Integer checked, Integer revealed, Integer stars, Integer attempts, String ticket) {
+            this(player, first, initial, date, difficulty, seconds, checked, revealed, stars, attempts, ticket, null, null);
+        }
         Entry(String player, String first, String initial, String date, String difficulty,
               Integer seconds, Integer checked, Integer revealed, Integer stars, Integer attempts) {
             this(player, first, initial, date, difficulty, seconds, checked, revealed, stars, attempts, null);
         }
     }
     // What the board shows: no ids, just names and points
-    public record Row(int rank, String name, int points, List<String> dailies) {}
+    public record Row(int rank, String name, int points, List<String> dailies, String icon, String banner) {}
     public record Board(String date, int players, List<Row> top, Row you) {}
 
     private final Path folder;
@@ -243,13 +257,47 @@ public class LeaderboardController {
         int best = lines.stream().filter(l -> l[1].equals(e.player()) && l[4].equals(difficulty)).mapToInt(l -> Integer.parseInt(l[5])).max().orElse(-1);
         boolean already = best >= 0 && !(difficulty.equals("boss") && points > best);
         if (!already) {
-            String[] line = { Long.toString(nowMillis), e.player(), first, initial, difficulty, Integer.toString(points), Integer.toString(seconds) };
+            String[] line = { Long.toString(nowMillis), e.player(), first, initial, difficulty, Integer.toString(points), Integer.toString(seconds),
+                    only(ICON, e.icon()), only(BANNER, e.banner()) };
             Files.createDirectories(folder);
             Files.writeString(folder.resolve(day + ".tsv"), String.join("\t", line) + "\n", StandardCharsets.UTF_8,
                     StandardOpenOption.CREATE, StandardOpenOption.APPEND);
             changed(day.toString());
         }
         return standings(day.toString(), e.player());
+    }
+
+    // A player's icon or banner changed: their lines on one day's board take the new look
+    public record Look(String player, String date, String icon, String banner) {}
+    private final RateLimiter looks = new RateLimiter(30, 3_600_000L, 100_000);
+    @PostMapping(value = "/api/leaderboard/look", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public Board look(@RequestBody Look l, HttpServletRequest request) throws IOException {
+        return look(l, request.getRemoteAddr(), LocalDate.now(), System.currentTimeMillis());
+    }
+    synchronized Board look(Look l, String person, LocalDate serverToday, long nowMillis) throws IOException {
+        if (l == null || l.player() == null || !PLAYER.matcher(l.player()).matches()) throw bad("bad player id");
+        LocalDate day = PuzzleController.dailyDate(l.date(), serverToday);
+        if (!looks.allow(person, nowMillis)) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too many requests, try again later");
+        String icon = only(ICON, l.icon()), banner = only(BANNER, l.banner());
+        boolean differs = false;
+        List<String> out = new ArrayList<>();
+        for (String[] c : lines(day.toString())) {
+            if (c[1].equals(l.player()) && !(c[7].equals(icon) && c[8].equals(banner))) {
+                c = c.clone();
+                c[7] = icon;
+                c[8] = banner;
+                differs = true;
+            }
+            out.add(String.join("\t", c));
+        }
+        if (differs) {
+            Files.writeString(folder.resolve(day + ".tsv"), String.join("\n", out) + "\n", StandardCharsets.UTF_8);
+            changed(day.toString());
+        }
+        return standings(day.toString(), l.player());
+    }
+    private static String only(Pattern shape, String id) {
+        return id != null && shape.matcher(id).matches() ? id : "";
     }
 
     // ---------------------------------------------------------------------------------------
@@ -343,6 +391,7 @@ public class LeaderboardController {
     private static Ranking rank(List<String[]> lines, long stamp) {
         Map<String, int[]> total = new LinkedHashMap<>();          // player -> { points, first post order }
         Map<String, String> names = new HashMap<>();
+        Map<String, String[]> worn = new HashMap<>();              // player -> { icon, banner }, from their latest line
         Map<String, List<String>> done = new HashMap<>();
         int order = 0;
         Map<String, Integer> bestOf = new HashMap<>();              // player + daily -> its best points (the boss can be posted again)
@@ -353,6 +402,7 @@ public class LeaderboardController {
             int p = Integer.parseInt(l[5]), was = bestOf.getOrDefault(k, -1);
             if (p > was) { t[0] += p - Math.max(0, was); bestOf.put(k, p); }
             names.put(l[1], displayName(l[2], l[3]));              // the latest name a player used
+            worn.put(l[1], new String[] { only(ICON, l[7]), only(BANNER, l[8]) });
             if (was < 0) done.computeIfAbsent(l[1], k2 -> new ArrayList<>()).add(l[4]);
         }
         List<String> ranked = new ArrayList<>(total.keySet());
@@ -362,7 +412,7 @@ public class LeaderboardController {
         for (int i = 0; i < ranked.size(); i++) {
             String id = ranked.get(i);
             List<String> dailies = DAILIES.stream().filter(done.get(id)::contains).toList();
-            Row row = new Row(i + 1, names.get(id), total.get(id)[0], dailies);
+            Row row = new Row(i + 1, names.get(id), total.get(id)[0], dailies, worn.get(id)[0], worn.get(id)[1]);
             rows.add(row);
             byPlayer.put(id, row);
         }
@@ -465,8 +515,14 @@ public class LeaderboardController {
         list = new ArrayList<>();
         if (Files.exists(file)) {
             for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
-                String[] parts = line.split("\t");
-                if (parts.length == 7) list.add(parts);
+                String[] parts = line.split("\t", -1);
+                if (parts.length != 7 && parts.length != COLUMNS) continue;
+                if (parts.length == 7) {                       // saved before icons and banners
+                    parts = Arrays.copyOf(parts, COLUMNS);
+                    parts[7] = "";
+                    parts[8] = "";
+                }
+                list.add(parts);
             }
         }
         if (days.size() > 7) { days.clear(); stamps.clear(); }      // keep only a few days in memory

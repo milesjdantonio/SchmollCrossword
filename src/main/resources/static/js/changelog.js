@@ -16,6 +16,9 @@ const Changelog = (() => {
                 "Repainted boss arenas, boss effects and the covers bosses put over your board.",
                 "Richer Constellation, Wish, Oasis and Ember Trail abilities. Angel Chorus notes can now be seen.",
                 "The Sunken Dunes and Atlantis repainted.",
+                "Player icons and banners, shown on your account, your stats and the World Leaderboard, many of them moving.",
+                "At least fifty of every reward, with new letter styles, moving highlights, win effects and typing trails.",
+                "Icon and Banner Boxes.",
                 "A changelog, and a note when the game has been updated since your last visit."
             ]],
             ["2026-12-03", [

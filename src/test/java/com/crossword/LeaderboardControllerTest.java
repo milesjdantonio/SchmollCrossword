@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
@@ -103,6 +104,26 @@ class LeaderboardControllerTest {
     }
 
     // A day's board is deleted once it's older than KEEP_DAYS
+    @Test
+    void iconsAndBannersShowAndOldLinesStillRead() throws Exception {
+        Files.createDirectories(folder);
+        Files.writeString(folder.resolve("2026-10-09.tsv"), "1\t" + B + "\tAnn\tB\teasy\t100\t90\n");     // saved before looks
+        LeaderboardController lb = make(folder);
+        lb.post(new LeaderboardController.Entry(A, "Miles", "D", "2026-10-09", "medium", 90, 0, 0, null, null, null, "icon-gold-star", "<script>"), "1.1.1.1", DAY, 5);
+        var board = lb.standings("2026-10-09", A);
+        assertEquals(2, board.players());
+        assertEquals("icon-gold-star", board.you().icon());
+        assertEquals("", board.you().banner());
+        assertEquals("", board.top().stream().filter(r -> r.name().equals("Ann B.")).findFirst().orElseThrow().icon());
+        // changing your look rewrites only your own lines
+        board = lb.look(new LeaderboardController.Look(A, "2026-10-09", "banner-lagoon-fade", "banner-boss-ocean"), "1.1.1.1", DAY, 6);
+        assertEquals("", board.you().icon());                                        // an icon has to be an icon's id
+        assertEquals("banner-boss-ocean", board.you().banner());
+        assertTrue(Files.readString(folder.resolve("2026-10-09.tsv")).startsWith("1\t" + B + "\tAnn\tB\teasy\t100\t90"));
+        assertEquals(1, lb.forget(A, "1.1.1.1", 7));
+        assertEquals(1, lb.standings("2026-10-09", A).players());
+    }
+
     @Test
     void oldDaysAreDeleted() throws Exception {
         LeaderboardController lb = make(folder);

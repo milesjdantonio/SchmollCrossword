@@ -5,6 +5,12 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **Icons, banners and the other new rewards.** Open the Collection (Home > Quests, or the account page's Change
+      Icon). To try them all without earning them, turn on the campaign's Unlock All. Boss icons and lair banners
+      cover the fifteen main bosses only, so the secret worlds aren't given away. Icon and Banner Boxes joined the
+      others, which changes which box some of this week's quests show. Moving ones move on your own look, the top
+      three of the leaderboard, a prize just won, and under the pointer in the Collection.
+
 - [ ] **The changelog (Settings > Help & Legal > Changelog).** I wrote it from the git history. Choices to check:
       0.1 to 0.5 for the first days, 1.0 for the 14 October public release, 1.1 to 1.3 for the fixes after it, and
       2.0 "The Major Update". Returning players see "An Update While You Were Away" once, on Home, Stats or Settings;
