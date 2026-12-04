@@ -43,6 +43,14 @@ const Game = (() => {
         const w = Math.round(e.contentRect.width);
         if (w && String(w) + "px" !== boardEl.style.getPropertyValue("--bw")) boardEl.style.setProperty("--bw", w + "px");
     }).observe(boardEl);
+    // the room the board has on the play stage: --fit is the side of the largest square that fits it (play.css)
+    const boardSlot = U.el("i", { class: "board-slot", "aria-hidden": "true" });
+    boardEl.parentElement.before(boardSlot);
+    if (window.ResizeObserver) new ResizeObserver(([e]) => {
+        const fit = Math.floor(Math.min(e.contentRect.width, e.contentRect.height));
+        const area = boardSlot.parentElement;
+        if (fit > 0 && fit + "px" !== area.style.getPropertyValue("--fit")) area.style.setProperty("--fit", fit + "px");
+    }).observe(boardSlot);
     let loadCounter = 0;     // ignore a slow answer if the player has already asked for something else
     let lastInput = performance.now(), idleSaid = false, clockStoppedUntil = 0, clockHeld = false;
 

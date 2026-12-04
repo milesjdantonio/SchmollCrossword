@@ -61,7 +61,7 @@ body {
 .fx-flash-sheet { opacity: .6; }
 .crt { display: none; }
 #app { position: relative; z-index: 1; min-height: 100vh; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 ::selection { background: var(--accent); color: var(--accent-ink); }
 
 /* ---------------------------------------------------------------------------------------------
