@@ -3,13 +3,14 @@
 //   - the meter rises slowly while the clock runs (a share of it by the level's par time), and a little for every wrong
 //     letter; every right word you finish pushes it back (all of them together: most of it)
 //   - every so often the boss plays a TRICK: something to click (a feather, a rolling acorn, bubbles, a scarab, an
-//     ember...), a false letter in a square, something over your clues, a stuck square, a covered clue, or the board
+//     ember...), a false letter or a stuck square, something over your clues, a covered clue, a trick that is that world's alone, or the board
 //     dimming, swaying, shimmering or flooding with magma until you finish a word. Each can be fought off; ignore it
 //     and it feeds the meter when it runs out (some also take a letter: a jellyfish's sting, a scarab's bite)
 //   - the meter SEEPS into your board: every so often (more often the fuller it is) it changes, takes or swaps one of
 //     your letters, in the world's own way. The square is marked like a boss's hit, so clicking it puts the letter back
 //   - the boss casts SPELLS: it winds up (the squares it aims at glow, an omen appears over the board) and unless you
-//     click the omen in time it lands: it erases letters, turns right ones wrong, scrambles a word or wipes a line
+//     click the omen in time it lands: it erases letters, turns right ones wrong, scrambles a word, or does the world's own
+//     thing (wipes a line, scatters false letters, floods or buries squares, drops meteors)
 //   - at 100% the level is lost (try again with a new puzzle)
 // Each world has its own window, colours, tricks, spells, lines and balance (THEMES); later worlds are harder.
 //   Corruption.start({ key, seed, level, par, entries, onLose, world })   .stop()   .pause()   .win() -> the highest it got
@@ -42,10 +43,13 @@ const Corruption = (() => {
         const x = (i * 37) % 100, y = (i * 53) % 100, r = (i * 47) % 360, c = ["#c8681c", "#e3a35a", "#8a5a2b", "#d9b04a", "#a8492a"][i % 5];
         return `<path transform="translate(${x} ${y}) rotate(${r}) scale(1.6)" d="M-9 0 Q0 -6 9 0 Q0 6 -9 0Z" fill="${c}" stroke="rgba(60,30,10,.5)" stroke-width=".6"/>`; }).join("")}</svg>`;
     const JELLY = `<svg viewBox="0 0 40 64" aria-hidden="true"><path d="M4 24 Q4 4 20 4 Q36 4 36 24 Q28 28 20 26 Q12 28 4 24Z" fill="rgba(240,150,255,.75)" stroke="#c060e0" stroke-width="2"/><ellipse cx="14" cy="13" rx="4" ry="3" fill="rgba(255,255,255,.6)"/>${[8, 14, 20, 26, 32].map(x => `<path d="M${x} 25 Q${x - 4} 38 ${x} 48 Q${x + 4} 56 ${x} 62" fill="none" stroke="rgba(220,120,240,.8)" stroke-width="1.8" stroke-linecap="round"/>`).join("")}</svg>`;
-    const CLAM = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 24 Q20 2 37 24 Z" fill="#b7a9d9" stroke="#4e3f72" stroke-width="2" stroke-linejoin="round"/><path d="M3 24 Q20 38 37 24 Z" fill="#9d8ec4" stroke="#4e3f72" stroke-width="2" stroke-linejoin="round"/>${[-14, -7, 0, 7, 14].map(dx => `<path d="M20 22 L${20 + dx} 10" stroke="#4e3f72" stroke-width="1.1"/>`).join("")}<circle cx="20" cy="25" r="2.4" fill="#fff"/></svg>`;
     const SCARAB = `<svg viewBox="0 0 40 40" aria-hidden="true">${[-1, 1].map(sd => [12, 20, 28].map(y => `<path d="M20 ${y} L${20 + sd * 17} ${y + (y - 20) * 0.5 - 2}" stroke="#2a1a08" stroke-width="2" stroke-linecap="round"/>`).join("")).join("")}<ellipse cx="20" cy="23" rx="10" ry="12" fill="#2f6b6a" stroke="#122a28" stroke-width="2"/><path d="M20 12 V35" stroke="#122a28" stroke-width="1.5"/><circle cx="20" cy="9" r="5" fill="#244f4e" stroke="#122a28" stroke-width="2"/><ellipse cx="16" cy="20" rx="2" ry="5" fill="rgba(180,255,240,.45)"/></svg>`;
     const EMBER = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="rgba(255,106,31,.35)"/><path d="M20 6 Q30 16 28 24 Q26 34 20 34 Q12 34 12 25 Q12 18 18 14 Q17 22 21 23 Q24 16 20 6Z" fill="#ff8a1f" stroke="#a8300a" stroke-width="1.6"/><path d="M20 18 Q24 24 21 30 Q16 29 17 24 Z" fill="#ffe08a"/></svg>`;
     const OBSIDIAN = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 12 L20 3 L33 10 L36 26 L24 37 L8 31 L4 20Z" fill="#1a1420" stroke="#ff8a1f" stroke-width="1.8" stroke-linejoin="round"/><path d="M20 3 L18 20 L36 26 M18 20 L8 31" fill="none" stroke="#5a4a70" stroke-width="1.3"/><path d="M11 13 L18 8" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+    const PYRAMID = `<svg viewBox="0 0 60 50" aria-hidden="true"><ellipse class="cw-shade" cx="42" cy="45" rx="18" ry="4.5" fill="rgba(40,18,0,.75)"/><path d="M30 5 L55 43 H5Z" fill="#f0c677" stroke="#7a4a14" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 5 L55 43 H35Z" fill="#c9903f"/><path d="M12 33 H33 M19 23 H32 M26 13 H31" stroke="#a8702a" stroke-width="1.4"/></svg>`;
+    const ANCHOR = `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#e6fbff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="8" r="4"/><path d="M20 12 V34 M12 18 H28"/><path d="M7 25 Q9 34 20 34 Q31 34 33 25"/><path d="M5 29 L7 24 L12 27 M35 29 L33 24 L28 27"/></g></svg>`;
+    const FLAME = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 Q34 15 34 25 Q33 38 20 38 Q6 38 6 26 Q6 18 13 13 Q13 21 17 22 Q24 15 20 2Z" fill="#ff6a1f" stroke="#8a1e08" stroke-width="2"/><path d="M20 18 Q28 26 25 33 Q15 37 14 29 Q15 24 20 18Z" fill="#ffe08a"/></svg>`;
 
     // The window each boss watches through: what's behind it, its opening (the boss shows inside), and its rim
     const FRAMES = {
@@ -88,11 +92,20 @@ const Corruption = (() => {
 
     // ---------------------------------------------------------------------------------------------------------
     // Each world's theme: its meter, tricks (per level), spells (per level), seep, balance, effects and lines
-    //   trick types: drift (a thing crossing the board: click it; sting = takes a letter if it gets away), whisper (a
-    //   false letter in an empty square), glare (over the clues: click the window), chain (over one clue: clicks),
-    //   seal (on an empty square, blocks typing: clicks), dim (the board: finish a word), pile (over a quarter of the
-    //   board: clicks), bubbles (over several letters: pop each), sink (a letter sinks: pull it out or it's gone)
-    //   spell types: erase (3 letters), corrupt (3 right letters wrong), scramble (a word), line / row / col
+    //   Every world shares a plain kit: drift (a thing crossing the board: click it; sting = takes a letter if it gets
+    //   away), glare (over the clues: click the window), chain (over one clue: clicks), dim (the board: finish a word),
+    //   and the spells erase (3 letters), corrupt (3 right letters wrong) and scramble (a word).
+    //   Each world also has tricks, a spell and a seep that are its alone (corruption.test.mjs checks it):
+    //     rift      whisper (a false letter in an empty square), seal (blocks a square); spell line (wipes a row or
+    //               column); seep corrupt (a letter turns wrong)
+    //     hollow    pile (leaves over a quarter of the board), stash (a letter carried off in an acorn); spell scatter
+    //               (false letters in empty squares); seep hop (a letter jumps to the next square)
+    //     atlantis  bubbles (pop each), current (anchor a row or its letters drift along); spell flood (the bottom rows
+    //               go under water: no typing there); seep swap
+    //     dunes     sink (pull a sinking letter out), mirage (pick the real pyramid); spell burial (a word under sand:
+    //               brush off each square); seep take (a letter is swallowed)
+    //     cave      fire (flames that spread), hot (a column not to type in); spells meteor (craters to clear) and
+    //               row; seep recent (your newest letter melts wrong)
     // ---------------------------------------------------------------------------------------------------------
     const THEMES = {
         rift: {
@@ -129,26 +142,26 @@ const Corruption = (() => {
         },
         hollow: {
             label: "Hoard", loseTitle: "The Squirrel Took It All", loseKicker: "HOARDED", lossText: "The Giant Squirrel hoarded your letters. Try again with a new puzzle.",
-            loseNote: "Finish words to win back the hoard, and spoil the squirrel's tricks: stop the rolling acorn, crack the stuck one, blow the leaves away, wipe off the sap, and click the knothole to shush its chatter.",
+            loseNote: "Finish words to win back the hoard, and spoil the squirrel's tricks: stop the rolling acorn, catch the one carrying your letter, blow the leaves away, wipe off the sap, and click the knothole to shush its chatter.",
             eyeLabel: "The Giant Squirrel peeks out of its knothole. Click it to shush its chatter",
             balance: { rate: 44, words: 78, wrong: 0.6, cast: 1.2, counter: 3, landed: 2.5, every: [25, 23, 21, 19], spellEvery: [40, 36, 32, 29], windup: [4.2, 4, 3.8, 3.6], hits: [1, 1, 2, 2], seep: [22, 8] },
-            levels: [["nut", "chatter", "sap", "acorn"], ["nut", "chatter", "sap", "acorn", "leaves"], ["nut", "chatter", "sap", "acorn", "leaves", "dusk"], ["nut", "chatter", "sap", "acorn", "leaves", "dusk"]],
+            levels: [["nut", "chatter", "stash", "leaves"], ["nut", "chatter", "stash", "leaves", "sap"], ["nut", "chatter", "stash", "leaves", "sap", "dusk"], ["nut", "chatter", "stash", "leaves", "sap", "dusk"]],
             tricks: {
                 nut: { type: "drift", dir: "roll", cls: "cw-nut", art: NUT, name: "A Rolling Acorn", tip: "Click the acorn to stop it rolling over your letters", cost: 4, ms: 9000, colors: ["#b9773e", "#6e4429", "#e3a35a"] },
                 chatter: { type: "glare", cls: "cw-chatter", name: "Squirrel Chatter", tip: "Click the knothole to shush it", cost: 3, ms: 7000 },
                 sap: { type: "chain", cls: "cw-sap", hits: 2, name: "Sticky Sap", tip: "Click the sappy clue twice to wipe it", cost: 3, ms: 10000 },
-                acorn: { type: "seal", cls: "cw-acorn", art: ACORN, hits: 2, name: "A Stuck Acorn", tip: "Click the acorn twice to crack it", cost: 4, ms: 12000 },
+                stash: { type: "stash", cls: "cw-stash", art: ACORN, hits: 2, name: "A Stashed Letter", tip: "Click the hopping acorn twice to get your letter back", cost: 4, ms: 10000 },
                 leaves: { type: "pile", cls: "cw-leaves", art: LEAVES, hits: 3, name: "A Pile of Leaves", tip: "Click the leaves 3 times to blow them away", cost: 4, ms: 11000 },
                 dusk: { type: "dim", cls: "cw-dusk", name: "The Fireflies Go Out", tip: "Finish a word to bring them back", cost: 3, ms: 9000 }
             },
-            spellLevels: [["pinch", "shuffle"], ["pinch", "shuffle", "swap"], ["pinch", "shuffle", "swap", "avalanche"], ["pinch", "shuffle", "swap", "avalanche"]],
+            spellLevels: [["pinch", "scatter"], ["pinch", "scatter", "shuffle"], ["pinch", "scatter", "shuffle", "swap"], ["pinch", "scatter", "shuffle", "swap"]],
             spells: {
                 pinch: { type: "erase", name: "Grabby Paws", tip: "Click the paw to stop it: it grabs 3 letters", omen: `<ellipse cx="32" cy="38" rx="16" ry="14" fill="#c8843f" stroke="#4a2e14" stroke-width="2.5"/>${[[16, 20], [26, 14], [38, 14], [48, 20]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="5.5" ry="7" fill="#c8843f" stroke="#4a2e14" stroke-width="2.5"/>`).join("")}<ellipse cx="32" cy="40" rx="8" ry="6" fill="#f0c89a"/>` },
                 shuffle: { type: "scramble", name: "Shuffle the Stash", tip: "Click the acorns to stop it: it shuffles a word", omen: `${[[18, 34, -0.4], [34, 22, 0.3], [44, 42, 0.9]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r * 57})"><ellipse cy="3" rx="8" ry="9" fill="#b9773e" stroke="#4a2e14" stroke-width="2"/><path d="M-9 0 Q0 -11 9 0Z" fill="#6e4429" stroke="#4a2e14" stroke-width="2"/></g>`).join("")}<path d="M10 52 Q32 62 54 50" fill="none" stroke="#fff6d8" stroke-width="2.5" stroke-dasharray="4 4"/>` },
                 swap: { type: "corrupt", name: "Bad Nuts", tip: "Click the nut to stop it: it swaps 3 right letters for wrong ones", omen: `<ellipse cx="32" cy="36" rx="16" ry="18" fill="#5a4a2a" stroke="#2a1a08" stroke-width="2.5"/><path d="M14 28 Q32 6 50 28 Q32 32 14 28Z" fill="#3a2a14" stroke="#2a1a08" stroke-width="2.5"/><path d="M26 34 L22 44 M36 38 L42 46 M30 46 L32 52" stroke="#9dbf4a" stroke-width="2.5" stroke-linecap="round"/>` },
-                avalanche: { type: "row", name: "Acorn Avalanche", tip: "Click the pile to stop it: it knocks out a whole row", omen: `${[[14, 48], [26, 48], [38, 48], [50, 48], [20, 36], [32, 36], [44, 36], [26, 24], [38, 24], [32, 12]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="6.5" fill="#b9773e" stroke="#4a2e14" stroke-width="1.8"/><path d="M${x - 6} ${y - 2} Q${x} ${y - 9} ${x + 6} ${y - 2}Z" fill="#6e4429"/>`).join("")}` }
+                scatter: { type: "scatter", name: "Nut Scatter", tip: "Click the acorns to stop it: false letters fill your empty squares", after: "Click a marked square to clear it", omen: `${[[16, 18], [46, 14], [32, 34], [14, 46], [48, 44]].map(([x, y]) => `<g transform="translate(${x} ${y})"><ellipse cy="3" rx="7" ry="8" fill="#b9773e" stroke="#4a2e14" stroke-width="1.8"/><path d="M-8 0 Q0 -10 8 0Z" fill="#6e4429" stroke="#4a2e14" stroke-width="1.8"/></g>`).join("")}` }
             },
-            seep: "take", seepSays: ["The squirrel pinched one of your letters", "The squirrel pinched one of your letters"],
+            seep: "hop", seepSays: ["One of your letters hopped away", "One of your letters hopped away"],
             fx: { burst: ["#e3a35a", "#c8681c", "#ffd36b"], dark: ["#6e4429", "#9dbf4a", "#3a2a14"], shape: "leaf", tendril: ["rgba(110,68,41,.4)", "#b9773e", "#ffd36b"], shaft: "255,226,170", shaftEdge: "200,130,60", flash: "#c8681c" },
             sfx: "hollow",
             lines: {
@@ -161,24 +174,24 @@ const Corruption = (() => {
         },
         atlantis: {
             label: "Pressure", loseTitle: "The Deep Crushed In", loseKicker: "CRUSHED", lossText: "The pressure of the deep crushed in. Try again with a new puzzle.",
-            loseNote: "Finish words to ease the pressure, and fight the sea: pop the bubbles, catch the jellyfish, pry open the clam, cut the net, and click the porthole when ink clouds the glass.",
+            loseNote: "Finish words to ease the pressure, and fight the sea: pop the bubbles, catch the jellyfish, anchor the rows against the current, cut the net, and click the porthole when ink clouds the glass.",
             eyeLabel: "Poseidon watches through the porthole. Click it to wipe away the ink",
             balance: { rate: 50, words: 75, wrong: 0.7, cast: 1.3, counter: 2.8, landed: 2.8, every: [23, 21, 19, 17], spellEvery: [36, 32, 29, 26], windup: [3.9, 3.7, 3.4, 3.2], hits: [1, 1, 2, 2], seep: [20, 7] },
-            levels: [["bubbles", "jelly", "ink", "net"], ["bubbles", "jelly", "ink", "net", "clam"], ["bubbles", "jelly", "ink", "net", "clam", "riptide"], ["bubbles", "jelly", "ink", "net", "clam", "riptide"]],
+            levels: [["bubbles", "jelly", "ink", "current"], ["bubbles", "jelly", "ink", "current", "net"], ["bubbles", "jelly", "ink", "current", "net", "riptide"], ["bubbles", "jelly", "ink", "current", "net", "riptide"]],
             tricks: {
                 bubbles: { type: "bubbles", cls: "cw-bubble", n: 5, name: "A Bubble Trap", tip: "Pop every bubble over your letters", cost: 4, ms: 9000, colors: ["#bfe8ff", "#ffffff", "#7fd4ff"] },
                 jelly: { type: "drift", dir: "up", sting: true, cls: "cw-jelly", art: JELLY, name: "A Jellyfish", tip: "Click the jellyfish before it stings a letter away", cost: 4, ms: 8000, colors: ["#f09aff", "#ffffff", "#c060e0"] },
                 ink: { type: "glare", cls: "cw-ink", name: "An Ink Cloud", tip: "Click the porthole to wipe the glass", cost: 4, ms: 7000 },
                 net: { type: "chain", cls: "cw-net", hits: 2, name: "A Fishing Net", tip: "Click the netted clue twice to cut it free", cost: 4, ms: 10000 },
-                clam: { type: "seal", cls: "cw-clam", art: CLAM, hits: 3, name: "A Giant Clam", tip: "Click the clam 3 times to pry it open", cost: 5, ms: 12000 },
+                current: { type: "current", cls: "cw-current", hits: 3, name: "A Strong Current", tip: "Click the anchor 3 times, or the row's letters drift along", cost: 4, ms: 9000 },
                 riptide: { type: "dim", cls: "cw-riptide", name: "Riptide", tip: "Finish a word to steady the board", cost: 4, ms: 9000 }
             },
-            spellLevels: [["undertow", "whirlpool"], ["undertow", "whirlpool", "brine"], ["undertow", "whirlpool", "brine", "tidal"], ["undertow", "whirlpool", "brine", "tidal"]],
+            spellLevels: [["undertow", "flood"], ["undertow", "flood", "whirlpool"], ["undertow", "flood", "whirlpool", "brine"], ["undertow", "flood", "whirlpool", "brine"]],
             spells: {
                 undertow: { type: "erase", name: "Undertow", tip: "Click the wave to stop it: it drags away 3 letters", omen: `<path d="M4 44 Q14 24 28 34 Q40 44 50 24 Q56 14 62 20 L62 60 L4 60Z" fill="#2a8fd6" stroke="#0b3d5e" stroke-width="2.5"/><path d="M8 46 Q18 34 28 40" fill="none" stroke="#bfe8ff" stroke-width="2.5"/>` },
                 whirlpool: { type: "scramble", name: "Whirlpool", tip: "Click the whirlpool to stop it: it spins a word around", omen: `${[26, 19, 12, 5].map((r, i) => `<path d="M${32 + r} 32 A${r} ${r * 0.8} 0 1 0 ${32 - r * 0.7} ${32 - r * 0.5}" fill="none" stroke="${["#0b3d5e", "#2a8fd6", "#5fd0e8", "#e6fbff"][i]}" stroke-width="4" stroke-linecap="round"/>`).join("")}` },
                 brine: { type: "corrupt", name: "Brine", tip: "Click the drop to stop it: it turns 3 right letters wrong", omen: `<path d="M32 6 C44 22 50 32 46 44 C42 56 22 56 18 44 C14 32 20 22 32 6Z" fill="#3fa98a" stroke="#0b3d3a" stroke-width="2.5"/><circle cx="26" cy="38" r="4" fill="#e6fbff"/><circle cx="36" cy="30" r="2.5" fill="#e6fbff"/>` },
-                tidal: { type: "row", name: "Tidal Wave", tip: "Click the wave to stop it: it washes away a whole row", omen: `<path d="M2 58 Q4 18 34 10 Q56 6 60 22 Q46 16 40 28 Q36 40 50 42 Q34 56 2 58Z" fill="#2a8fd6" stroke="#0b3d5e" stroke-width="2.5"/><path d="M36 12 Q52 8 58 20" fill="none" stroke="#fff" stroke-width="3"/>` }
+                flood: { type: "flood", name: "High Tide", tip: "Click the wave to stop it: the bottom rows go under water", after: "No typing under water until it drains · Finish a word to drain it", omen: `<path d="M2 58 Q4 18 34 10 Q56 6 60 22 Q46 16 40 28 Q36 40 50 42 Q34 56 2 58Z" fill="#2a8fd6" stroke="#0b3d5e" stroke-width="2.5"/><path d="M36 12 Q52 8 58 20" fill="none" stroke="#fff" stroke-width="3"/>` }
             },
             seep: "swap", seepSays: ["The current swapped two of your letters", "The current swapped two of your letters"],
             fx: { burst: ["#bfe8ff", "#ffffff", "#5fd0e8"], dark: ["#0b3d5e", "#3fa98a", "#e6fbff"], shape: "bubble", tendril: ["rgba(42,143,214,.35)", "#5fd0e8", "#e6fbff"], shaft: "220,248,255", shaftEdge: "95,208,232", flash: "#1c6a9a" },
@@ -193,24 +206,24 @@ const Corruption = (() => {
         },
         dunes: {
             label: "Quicksand", loseTitle: "The Sands Swallowed You", loseKicker: "SWALLOWED", lossText: "The quicksand swallowed the page. Try again with a new puzzle.",
-            loseNote: "Finish words to climb out of the sand, and fight the desert: flick the scarab away, pull sinking letters out, see through the mirage, dig up buried clues, and click the worm's maw to calm a sandstorm.",
+            loseNote: "Finish words to climb out of the sand, and fight the desert: flick the scarab away, pull sinking letters out, pick the real pyramid out of the mirages, dig up buried clues, and click the worm's maw to calm a sandstorm.",
             eyeLabel: "The Sandworm watches from its burrow. Click its maw to calm a sandstorm",
             balance: { rate: 54, words: 72, wrong: 0.8, cast: 1.4, counter: 2.6, landed: 3, every: [21, 19, 17, 15], spellEvery: [33, 30, 27, 24], windup: [3.7, 3.4, 3.1, 2.9], hits: [1, 2, 2, 2], seep: [18, 6] },
-            levels: [["scarab", "mirage", "sandstorm", "buried"], ["scarab", "mirage", "sandstorm", "buried", "quicksand"], ["scarab", "mirage", "sandstorm", "buried", "quicksand", "haze"], ["scarab", "mirage", "sandstorm", "buried", "quicksand", "haze"]],
+            levels: [["scarab", "mirage", "sandstorm", "quicksand"], ["scarab", "mirage", "sandstorm", "quicksand", "buried"], ["scarab", "mirage", "sandstorm", "quicksand", "buried", "haze"], ["scarab", "mirage", "sandstorm", "quicksand", "buried", "haze"]],
             tricks: {
                 scarab: { type: "drift", dir: "across", sting: true, cls: "cw-scarab", art: SCARAB, name: "A Scarab", tip: "Click the scarab before it eats a letter", cost: 4, ms: 8000, colors: ["#2f6b6a", "#e0b872", "#b4fff0"] },
-                mirage: { type: "whisper", cls: "cw-mirage", name: "A Mirage", tip: "A false letter: click it away, don't type it", cost: 5, ms: 10000 },
+                mirage: { type: "mirage", cls: "cw-mirage", art: PYRAMID, name: "Three Mirages", tip: "Only one pyramid is real: click the one with a shadow", cost: 5, ms: 9000 },
                 sandstorm: { type: "glare", cls: "cw-sandstorm", name: "Sandstorm", tip: "Click the worm's maw to calm the storm", cost: 4, ms: 7000 },
                 buried: { type: "chain", cls: "cw-buried", hits: 2, name: "A Buried Clue", tip: "Click the buried clue twice to dig it out", cost: 4, ms: 10000 },
                 quicksand: { type: "sink", cls: "cw-sinking", hits: 3, name: "Quicksand", tip: "Click the sinking square 3 times to pull its letter out", cost: 4, ms: 9000 },
                 haze: { type: "dim", cls: "cw-haze", name: "Heat Haze", tip: "Finish a word to clear the air", cost: 4, ms: 9000 }
             },
-            spellLevels: [["swallow", "funnel"], ["swallow", "funnel", "bleach"], ["swallow", "funnel", "bleach", "tremor"], ["swallow", "funnel", "bleach", "tremor"]],
+            spellLevels: [["swallow", "burial"], ["swallow", "burial", "funnel"], ["swallow", "burial", "funnel", "bleach"], ["swallow", "burial", "funnel", "bleach"]],
             spells: {
                 swallow: { type: "erase", name: "Swallow", tip: "Click the maw to stop it: it swallows 3 letters", omen: `<circle cx="32" cy="32" r="24" fill="#3a1a08" stroke="#8a5a2b" stroke-width="4"/>${Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2; return `<path d="M${(32 + Math.cos(a - 0.2) * 22).toFixed(1)} ${(32 + Math.sin(a - 0.2) * 22).toFixed(1)} L${(32 + Math.cos(a) * 12).toFixed(1)} ${(32 + Math.sin(a) * 12).toFixed(1)} L${(32 + Math.cos(a + 0.2) * 22).toFixed(1)} ${(32 + Math.sin(a + 0.2) * 22).toFixed(1)}Z" fill="#f3e6cc"/>`; }).join("")}` },
                 funnel: { type: "scramble", name: "Sand Funnel", tip: "Click the funnel to stop it: it churns a word", omen: `<path d="M6 10 L58 10 L38 36 L38 58 L26 58 L26 36Z" fill="#e0b872" stroke="#8a5a2b" stroke-width="2.5" stroke-linejoin="round"/>${[16, 24, 32].map(y => `<path d="M${10 + (y - 10) * 0.6} ${y} H${54 - (y - 10) * 0.6}" stroke="#a8743a" stroke-width="2"/>`).join("")}` },
                 bleach: { type: "corrupt", name: "Sun-Bleach", tip: "Click the sun to stop it: it bleaches 3 right letters wrong", omen: `<circle cx="32" cy="32" r="12" fill="#fff1a0" stroke="#e0a95f" stroke-width="2.5"/>${Array.from({ length: 12 }, (_, i) => { const a = i / 12 * Math.PI * 2; return `<path d="M${(32 + Math.cos(a) * 17).toFixed(1)} ${(32 + Math.sin(a) * 17).toFixed(1)} L${(32 + Math.cos(a) * 27).toFixed(1)} ${(32 + Math.sin(a) * 27).toFixed(1)}" stroke="#f6d48f" stroke-width="3.5" stroke-linecap="round"/>`; }).join("")}` },
-                tremor: { type: "col", name: "Tremor", tip: "Click the crack to stop it: it shakes loose a whole column", omen: `<rect x="6" y="40" width="52" height="18" rx="4" fill="#c9974f" stroke="#6a3e18" stroke-width="2.5"/><path d="M32 4 L26 18 L36 26 L28 40 L34 58" fill="none" stroke="#3a1a08" stroke-width="4" stroke-linejoin="round"/>` }
+                burial: { type: "burial", name: "Sand Cover", tip: "Click the dune to stop it: it buries a whole word", after: "Click each buried square to brush the sand off", omen: `<path d="M2 54 Q18 14 34 30 Q46 16 62 54Z" fill="#e0b872" stroke="#8a5a2b" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 48 Q20 30 30 38 M38 40 Q46 30 54 46" fill="none" stroke="#fff1c8" stroke-width="2.5" stroke-linecap="round"/>` }
             },
             seep: "take", seepSays: ["The sand swallowed one of your letters", "The sand swallowed one of your letters"],
             fx: { burst: ["#f6d48f", "#e0a95f", "#fff4c0"], dark: ["#a8743a", "#fff1a0", "#6a3e18"], shape: "circle", tendril: ["rgba(168,116,58,.4)", "#e0a95f", "#fff4c0"], shaft: "255,240,200", shaftEdge: "224,169,95", flash: "#c47f3e" },
@@ -225,26 +238,26 @@ const Corruption = (() => {
         },
         cave: {
             label: "Heat", loseTitle: "The Cave Erupted", loseKicker: "ERUPTED", lossText: "The heat boiled over. Try again with a new puzzle.",
-            loseNote: "Finish words to cool the cave, and fight the fire: catch the falling embers, crack the obsidian, click away branded letters, wipe the soot, and click the fissure to vent the smoke.",
+            loseNote: "Finish words to cool the cave, and fight the fire: catch the falling embers, put out the wildfire, keep out of the molten column, clear the craters, wipe the soot, and click the fissure to vent the smoke.",
             eyeLabel: "The Lava Beast glares through the fissure. Click it to vent the smoke",
             balance: { rate: 58, words: 70, wrong: 0.85, cast: 1.5, counter: 2.5, landed: 3, every: [20, 18, 16, 14], spellEvery: [31, 28, 25, 22], windup: [3.5, 3.2, 2.9, 2.7], hits: [1, 2, 2, 2], seep: [17, 5.5] },
-            levels: [["ember", "brand", "smoke", "soot"], ["ember", "brand", "smoke", "soot", "obsidian"], ["ember", "brand", "smoke", "soot", "obsidian", "magma"], ["ember", "brand", "smoke", "soot", "obsidian", "magma"]],
+            levels: [["ember", "wildfire", "smoke", "hotrock"], ["ember", "wildfire", "smoke", "hotrock", "soot"], ["ember", "wildfire", "smoke", "hotrock", "soot", "magma"], ["ember", "wildfire", "smoke", "hotrock", "soot", "magma"]],
             tricks: {
                 ember: { type: "drift", dir: "down", sting: true, cls: "cw-ember", art: EMBER, name: "A Falling Ember", tip: "Click the ember before it burns a letter away", cost: 4, ms: 7000, colors: ["#ff8a1f", "#ffe08a", "#a8300a"] },
-                brand: { type: "whisper", cls: "cw-brand", name: "A Branded Letter", tip: "A false letter: click it away, don't type it", cost: 5, ms: 10000 },
+                wildfire: { type: "fire", cls: "cw-fire", art: FLAME, name: "Wildfire", tip: "Click every flame before it spreads and burns your letters", cost: 5, ms: 11000 },
                 smoke: { type: "glare", cls: "cw-smoke", name: "Choking Smoke", tip: "Click the fissure to vent the smoke", cost: 4, ms: 7000 },
                 soot: { type: "chain", cls: "cw-soot", hits: 2, name: "Soot", tip: "Click the sooty clue twice to wipe it", cost: 4, ms: 10000 },
-                obsidian: { type: "seal", cls: "cw-obsidian", art: OBSIDIAN, hits: 3, name: "Obsidian", tip: "Click the obsidian 3 times to crack it", cost: 5, ms: 12000 },
+                hotrock: { type: "hot", cls: "cw-hot", name: "A Molten Column", tip: "Don't type in the glowing column until it cools", cost: 5, ms: 8000 },
                 magma: { type: "dim", cls: "cw-magma", name: "Rising Magma", tip: "Finish a word to push the magma back down", cost: 5, ms: 9000 }
             },
-            spellLevels: [["melt", "scorch"], ["melt", "scorch", "flow"], ["melt", "scorch", "flow", "eruption"], ["melt", "scorch", "flow", "eruption"]],
+            spellLevels: [["melt", "meteors"], ["melt", "meteors", "scorch"], ["melt", "meteors", "scorch", "eruption"], ["melt", "meteors", "scorch", "eruption"]],
             spells: {
                 melt: { type: "erase", name: "Melt", tip: "Click the drop to stop it: it melts away 3 letters", omen: `<path d="M32 4 C46 22 52 32 48 44 C44 58 20 58 16 44 C12 32 18 22 32 4Z" fill="#ff5a1f" stroke="#8a1e08" stroke-width="2.5"/><path d="M26 30 C24 38 28 46 34 46" fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round"/>` },
                 scorch: { type: "corrupt", name: "Scorch", tip: "Click the flame to stop it: it scorches 3 right letters wrong", omen: `<path d="M32 4 Q48 20 46 36 Q44 58 32 58 Q16 58 16 40 Q16 28 26 20 Q24 34 32 36 Q38 22 32 4Z" fill="#ff8a1f" stroke="#a8300a" stroke-width="2.5"/><path d="M32 28 Q40 40 34 50 Q24 48 26 40Z" fill="#fff1a0"/>` },
-                flow: { type: "col", name: "Lava Flow", tip: "Click the flow to stop it: it pours down a whole column", omen: `<path d="M18 4 H46 L42 22 Q50 34 42 44 Q48 54 40 60 H24 Q16 54 22 44 Q14 34 22 22Z" fill="#ff6a1f" stroke="#8a1e08" stroke-width="2.5"/><path d="M28 10 V54" stroke="#ffe08a" stroke-width="3" stroke-linecap="round"/>` },
+                meteors: { type: "meteor", name: "Meteor Shower", tip: "Click the meteor to stop it: it leaves 3 smoking craters", after: "Click each crater twice to clear it", omen: `<path d="M6 6 L34 28 M18 2 L42 24 M2 20 L24 40" stroke="#ffb02e" stroke-width="4" stroke-linecap="round"/><circle cx="41" cy="40" r="17" fill="#3a2a26" stroke="#ff6a1f" stroke-width="3"/><circle cx="36" cy="36" r="4" fill="#ff8a1f"/><circle cx="48" cy="46" r="3" fill="#ffe08a"/>` },
                 eruption: { type: "row", name: "Eruption", tip: "Click the volcano to stop it: it blasts a whole row", omen: `<path d="M4 60 L22 26 H42 L60 60Z" fill="#3a2a26" stroke="#120806" stroke-width="2.5"/><path d="M22 26 Q32 34 42 26 L38 20 Q32 4 26 20Z" fill="#ff6a1f"/>${[[16, 12], [32, 4], [48, 10]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#ffb02e"/>`).join("")}` }
             },
-            seep: "melt", seepSays: ["The heat melted one of your letters wrong", "The heat melted one of your letters wrong"],
+            seep: "recent", seepSays: ["The heat melted your newest letter", "The heat melted your newest letter"],
             fx: { burst: ["#ffb02e", "#ff6a1f", "#fff1a0"], dark: ["#8a1e08", "#ff6a1f", "#1a0804"], shape: "spark", tendril: ["rgba(200,64,26,.4)", "#ff6a1f", "#ffe08a"], shaft: "255,200,120", shaftEdge: "255,106,31", flash: "#ff5a1f" },
             sfx: "cave",
             lines: {
@@ -377,8 +390,10 @@ const Corruption = (() => {
     function can(kind) {
         const p = g().puzzle, type = info(kind).type;
         if (!p) return false;
-        if (type === "whisper" || type === "seal") return emptyCells().length > 0;
-        if (type === "bubbles" || type === "sink") return looseCells().length > 0;
+        if (type === "whisper" || type === "seal") return emptyCells().filter(([r, c]) => !blockAt(r, c)).length > 0;
+        if (type === "bubbles" || type === "sink" || type === "stash") return looseCells().length > 0;
+        if (type === "current") return !!currentRow();
+        if (type === "fire" || type === "hot") return emptyCells().length > 0;
         return true;
     }
     const emptyCells = () => allCells().filter(([r, c]) => !g().letters[r][c] && !Game.isLocked(r, c));
@@ -386,7 +401,7 @@ const Corruption = (() => {
         if (t.done) return;
         t.done = true;
         s.tricks = s.tricks.filter(x => x !== t);
-        const i = info(t.kind);
+        const i = info(t.kind), flames = t.flames ? t.flames.slice() : null;
         FINISH[i.type](t, i);
         if (beaten) {
             s.countered++;
@@ -395,7 +410,9 @@ const Corruption = (() => {
             if (Math.random() < 0.5) say(U.pick(T.lines.beaten));
         } else {
             if (i.sting) sting(t);
-            if (i.type === "sink") sinkAway(t);
+            if (i.type === "sink" || i.type === "stash") sinkAway(t);
+            if (i.type === "current") drift(t);
+            if (flames) burnAway(flames);
             add(i.cost, `${i.name} fed the ${T.label.toLowerCase()}`);
         }
     }
@@ -418,6 +435,93 @@ const Corruption = (() => {
         Game.setLetters([[t.r, t.c, ""]]);
         Game.markBossChanges(before);
     }
+    // ignored: the current carries the row's loose letters one along, a fire burns what it covered
+    function drift(t) {
+        const st = g(), cells = looseCells().filter(([r]) => r === t.r);
+        if (cells.length < 2) return;
+        const was = cells.map(([r, c]) => st.letters[r][c]), before = snapshot();
+        Game.setLetters(cells.map(([r, c], n) => [r, c, was[(n + was.length - 1) % was.length]]));
+        Game.markBossChanges(before);
+    }
+    function burnAway(flames) {
+        const hit = looseCells().filter(([r, c]) => flames.some(f => f.r === r && f.c === c));
+        if (!hit.length) return;
+        const before = snapshot();
+        Game.setLetters(hit.map(([r, c]) => [r, c, ""]));
+        Game.markBossChanges(before);
+    }
+    // the row with the most loose letters, if there's one whose letters would change by drifting
+    function currentRow() {
+        const st = g(), rows = new Map();
+        for (const [r, c] of looseCells()) rows.set(r, [...(rows.get(r) || []), st.letters[r][c]]);
+        const ok = [...rows].filter(([, ls]) => new Set(ls).size > 1).sort((a, b) => b[1].length - a[1].length);
+        return ok.length ? { r: ok[0][0] } : null;
+    }
+    // a band over a whole row or column of the board
+    function band(cls, across, k) {
+        const n = g().puzzle.size, el = U.el("div", { class: "rw-band " + cls, "aria-hidden": "true" });
+        const at = (k / n * 100).toFixed(2) + "%", wide = (100 / n).toFixed(2) + "%";
+        Object.assign(el.style, across ? { left: "0", right: "0", top: at, height: wide } : { top: "0", bottom: "0", left: at, width: wide });
+        layer().appendChild(el);
+        return el;
+    }
+    function flame(t, i, r, c) {
+        const el = U.el("button", { type: "button", class: "rw-piece " + i.cls, html: i.art, "aria-label": "A flame: click it to put it out" });
+        const f = { r, c, el };
+        cellAt(r, c).appendChild(el);
+        t.flames.push(f);
+        tap(el, () => {
+            burst(el, T.fx.burst); el.remove();
+            t.flames = t.flames.filter(x => x !== f);
+            Sound.tone({ f: U.rand(500, 800), f2: 200, type: "triangle", d: 0.12, v: 0.05 });
+            if (!t.flames.length) end(t, true);
+        });
+    }
+    function spread(t) {
+        const open = new Set(allCells().filter(([r, c]) => !Game.isLocked(r, c) && !blockAt(r, c)).map(([r, c]) => r + "," + c));
+        t.flames.forEach(f => open.delete(f.r + "," + f.c));
+        const next = t.flames.flatMap(f => [[f.r + 1, f.c], [f.r - 1, f.c], [f.r, f.c + 1], [f.r, f.c - 1]]).filter(([r, c]) => open.has(r + "," + c));
+        if (next.length && t.flames.length < 5) flame(t, info(t.kind), ...U.pick(next));
+    }
+    // a trick that's simply over (nothing won or lost)
+    function dismiss(t) {
+        if (t.done) return;
+        t.done = true;
+        s.tricks = s.tricks.filter(x => x !== t);
+        const i = info(t.kind);
+        FINISH[i.type](t, i);
+    }
+    // ---- squares a spell has taken: under water, under sand, a crater. No typing there until it's cleared ----
+    const blockAt = (r, c) => (s ? s.blocks.find(b => b.r === r && b.c === c) : null);
+    function block(r, c, cls, tip, hits) {
+        const cell = cellAt(r, c);
+        if (!cell || blockAt(r, c)) return;
+        const b = { r, c, cell, cls, tip, el: null };
+        cell.classList.add(cls);
+        if (hits) {
+            b.el = U.el("button", { type: "button", class: `rw-piece rw-block ${cls}-top`, "aria-label": tip, html: cls === "cw-crater" ? OBSIDIAN + `<b>${hits}</b>` : "" });
+            cell.appendChild(b.el);
+            let n = 0;
+            tap(b.el, () => {
+                if (++n < hits) {
+                    U.restart(b.el, "rw-shake");
+                    const badge = b.el.querySelector("b");
+                    if (badge) badge.textContent = hits - n;
+                    Sound.tone({ f: 400, type: "triangle", d: 0.08, v: 0.08 });
+                    return;
+                }
+                burst(b.el, T.fx.burst); unblock(b);
+                Sound.tone({ f: U.rand(600, 900), f2: 1200, type: "triangle", d: 0.1, v: 0.06 });
+            });
+        }
+        s.blocks.push(b);
+    }
+    function unblock(b) {
+        s.blocks = s.blocks.filter(x => x !== b);
+        b.cell.classList.remove(b.cls);
+        if (b.el) b.el.remove();
+    }
+    const drain = () => { if (s) s.blocks.filter(b => b.cls === "cw-flooded").forEach(unblock); };
     function clicker(t, i, el, label, onHit) {
         t.hits = 0;
         const need = i.hits || 1;
@@ -495,6 +599,53 @@ const Corruption = (() => {
                 return el;
             });
         },
+        stash(t, i) {
+            const [r, c] = U.pick(looseCells()), cell = cellAt(r, c), letter = g().letters[r][c];
+            cell.classList.add("cw-stashed");
+            const el = piece("cw-stash-nut " + i.cls, i.art + `<em>${letter}</em><b>${i.hits}</b>`);
+            const hop = () => { el.style.left = U.rand(6, 72).toFixed(0) + "%"; el.style.top = U.rand(6, 72).toFixed(0) + "%"; };
+            hop();
+            clicker(t, i, el, `${i.name}: click it ${i.hits} times to get your letter back`, hop);
+            Object.assign(t, { el, r, c, cell, letter });
+        },
+        current(t, i) {
+            const { r } = currentRow(), n = g().puzzle.size;
+            t.band = band(i.cls, true, r);
+            const el = piece("cw-anchor", ANCHOR + `<b>${i.hits}</b>`);
+            el.style.top = ((r + 0.5) / n * 100).toFixed(1) + "%";
+            clicker(t, i, el, `${i.name}: click the anchor ${i.hits} times`);
+            Object.assign(t, { el, r });
+        },
+        mirage(t, i) {
+            const spots = [[6, 8], [62, 12], [10, 62], [60, 60], [36, 36]].sort(() => Math.random() - 0.5).slice(0, 3);
+            const real = Math.floor(Math.random() * 3);
+            t.els = spots.map(([x, y], n) => {
+                const el = piece("cw-pyramid" + (n === real ? " real" : ""), i.art);
+                el.setAttribute("aria-label", n === real ? "A pyramid with a shadow" : "A pyramid with no shadow");
+                el.style.left = x + "%";
+                el.style.top = y + "%";
+                el.style.setProperty("--d", (n * 0.3).toFixed(1) + "s");
+                tap(el, () => {
+                    if (n === real) { burst(el, T.fx.burst); end(t, true); }
+                    else { burst(el, T.fx.dark); say(T.lines.listened); end(t, false); }
+                });
+                return el;
+            });
+        },
+        fire(t, i) {
+            const mine = (Game.cellsOf(currentEntry()) || []).filter(([r, c]) => !Game.isLocked(r, c) && !blockAt(r, c));
+            const [r, c] = U.pick(mine.length ? mine : emptyCells());
+            t.flames = [];
+            t.next = performance.now() + 2200;
+            flame(t, i, r, c);
+        },
+        hot(t, i) {
+            const by = new Map();
+            for (const [, c] of emptyCells()) by.set(c, (by.get(c) || 0) + 1);
+            const mine = currentEntry() && g().direction === "down" ? g().col : null;
+            const c = mine != null && by.has(mine) ? mine : [...by].sort((a, b) => b[1] - a[1] + Math.random() - 0.5)[0][0];
+            Object.assign(t, { band: band(i.cls, false, c), c });
+        },
         sink(t, i) {
             const [r, c] = U.pick(looseCells());
             const cell = cellAt(r, c);
@@ -515,7 +666,12 @@ const Corruption = (() => {
         dim(t, i) { const a = document.querySelector(".board-area"); a.classList.remove(i.cls, "cw-dimmed"); a.style.removeProperty("--dim"); },
         pile(t) { if (t.el) t.el.remove(); },
         bubbles(t) { (t.els || []).forEach(el => el.remove()); },
-        sink(t, i) { if (t.el) t.el.remove(); if (t.cell) { t.cell.classList.remove(i.cls); t.cell.style.removeProperty("--dur"); } }
+        sink(t, i) { if (t.el) t.el.remove(); if (t.cell) { t.cell.classList.remove(i.cls); t.cell.style.removeProperty("--dur"); } },
+        stash(t) { if (t.el) t.el.remove(); if (t.cell) t.cell.classList.remove("cw-stashed"); },
+        current(t) { if (t.el) t.el.remove(); if (t.band) t.band.remove(); },
+        mirage(t) { (t.els || []).forEach(el => el.remove()); },
+        fire(t) { (t.flames || []).forEach(f => f.el.remove()); t.flames = []; },
+        hot(t) { if (t.band) t.band.remove(); }
     };
     function burst(el, colors) {
         const p = U.center(el);
@@ -578,16 +734,24 @@ const Corruption = (() => {
         const before = snapshot(), sets = [];
         const words = [...st.puzzle.across, ...st.puzzle.down].map(e => Game.cellsOf(e).filter(([r, c]) => loose.some(([r2, c2]) => r2 === r && c2 === c))).filter(cs => new Set(cs.map(([r, c]) => st.letters[r][c])).size >= 2);
         const swap = T.seep === "swap" ? words.length > 0 : T.seep === "corrupt" && words.length && Math.random() < 0.35;
-        if (swap) {
+        // hop: a letter jumps to an empty square beside it; recent: your newest letter melts
+        const blank = new Set(emptyCells().filter(([r, c]) => !blockAt(r, c)).map(([r, c]) => r + "," + c));
+        const hops = T.seep !== "hop" ? [] : loose.flatMap(([r, c]) => [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]].filter(([y, x]) => blank.has(y + "," + x)).map(to => [[r, c], to]));
+        if (hops.length) {
+            const [[r, c], [y, x]] = U.pick(hops);
+            sets.push([y, x, st.letters[r][c]], [r, c, ""]);
+            note(T.seepSays[0], "bad");
+        } else if (swap) {
             const cs = U.pick(words), [a] = cs.splice(Math.floor(Math.random() * cs.length), 1), b = U.pick(cs.filter(([r, c]) => st.letters[r][c] !== st.letters[a[0]][a[1]]));
             sets.push([a[0], a[1], st.letters[b[0]][b[1]]], [b[0], b[1], st.letters[a[0]][a[1]]]);
             note(T.seepSays[1], "bad");
-        } else if (T.seep === "take") {
+        } else if (T.seep === "take" || T.seep === "hop") {
             const [r, c] = U.pick(loose);
             sets.push([r, c, ""]);
             note(T.seepSays[0], "bad");
         } else {
-            const [r, c] = U.pick(loose), now = st.letters[r][c], right = st.puzzle.solution[r][c];
+            const newest = T.seep === "recent" && [...s.recent].reverse().find(([y, x]) => loose.some(([r, c]) => r === y && c === x));
+            const [r, c] = newest || U.pick(loose), now = st.letters[r][c], right = st.puzzle.solution[r][c];
             let ch = wrongFor(right);
             if (ch === now) ch = wrongFor(right);
             sets.push([r, c, ch]);
@@ -608,6 +772,14 @@ const Corruption = (() => {
                 .filter(cs => new Set(cs.map(([r, c]) => st.letters[r][c])).size >= 2);
             return opts.length ? opts.sort((a, b) => b.length - a.length + Math.random() - 0.5)[0] : [];
         }
+        const open = list => list.filter(([r, c]) => !Game.isLocked(r, c) && !blockAt(r, c)).sort(() => Math.random() - 0.5);
+        if (type === "scatter") return open(emptyCells()).slice(0, 4);
+        if (type === "meteor") return open([...loose, ...emptyCells()]).slice(0, 3);
+        if (type === "flood") return open(allCells().filter(([r]) => r >= st.puzzle.size - Math.ceil(st.puzzle.size / 3)));
+        if (type === "burial") {
+            const words = [...st.puzzle.across, ...st.puzzle.down].map(e => open(Game.cellsOf(e).filter(([r, c]) => loose.some(([r2, c2]) => r2 === r && c2 === c))));
+            return words.filter(cs => cs.length >= 2).sort((a, b) => b.length - a.length + Math.random() - 0.5)[0] || [];
+        }
         // a line: the row or column (or either) with the most of your loose letters
         const n = st.puzzle.size, lines = [];
         for (let i = 0; i < n; i++) {
@@ -617,7 +789,7 @@ const Corruption = (() => {
         return lines.sort((a, b) => b.length - a.length)[0] || [];
     }
     function windUp() {
-        const options = lvl(T.spellLevels).filter(k => k !== s.lastSpell).map(k => [k, aim(T.spells[k].type)]).filter(([k, t]) => t.length >= (T.spells[k].type === "scramble" ? 2 : 1));
+        const options = lvl(T.spellLevels).filter(k => k !== s.lastSpell).map(k => [k, aim(T.spells[k].type)]).filter(([k, t]) => t.length >= (["scramble", "burial", "scatter"].includes(T.spells[k].type) ? 2 : 1));
         if (!options.length) return;
         const [kind, targets] = U.pick(options), sp = T.spells[kind];
         s.lastSpell = kind;
@@ -660,9 +832,49 @@ const Corruption = (() => {
             say(U.pick(T.lines.stopped));
         }
     }
+    // the spells that do more than change letters: each gets the squares it aimed at
+    const SPECIAL = {
+        scatter(targets) {
+            const st = g(), before = snapshot();
+            Game.setLetters(targets.filter(([r, c]) => !st.letters[r][c]).map(([r, c]) => [r, c, wrongFor(st.puzzle.solution[r][c])]));
+            Game.markBossChanges(before);
+        },
+        meteor(targets) {
+            const loose = new Set(looseCells().map(([r, c]) => r + "," + c)), st = g(), before = snapshot();
+            const hit = targets.filter(([r, c]) => !Game.isLocked(r, c) && (!st.letters[r][c] || loose.has(r + "," + c)));
+            Game.setLetters(hit.filter(([r, c]) => st.letters[r][c]).map(([r, c]) => [r, c, ""]));
+            Game.markBossChanges(before);
+            for (const [r, c] of hit) block(r, c, "cw-crater", "A crater: click it twice to clear it", 2);
+        },
+        flood(targets) {
+            drain();
+            for (const [r, c] of targets) block(r, c, "cw-flooded", "Under water until it drains: finish a word to drain it", 0);
+            s.floodUntil = performance.now() + 12000;
+        },
+        burial(targets) {
+            const loose = new Set(looseCells().map(([r, c]) => r + "," + c));
+            for (const [r, c] of targets) if (loose.has(r + "," + c)) block(r, c, "cw-sanded", "Buried: click it to brush the sand off", 1);
+        }
+    };
     function land() {
         const p = s.pending, st = g(), sp = T.spells[p.kind], type = sp.type, line = type === "line" || type === "row" || type === "col";
         fizzle(false);
+        if (SPECIAL[type]) {
+            SPECIAL[type](p.targets);
+            U.restart(root, "rift-flash");
+            FX.shake(9, 400);
+            p.targets.forEach(([r, c], i) => setTimeout(() => {
+                const el = cellAt(r, c);
+                if (!el) return;
+                if (type === "meteor") shaft(el, 0.3);
+                const at = U.center(el);
+                FX.burst({ x: at.x, y: at.y, n: 8, colors: T.fx.burst, shape: T.fx.shape, speed: [60, 200], gravity: 100, life: [0.4, 0.8], size: [2, 4], glow: true });
+            }, U.motion() === "still" ? 0 : i * 70));
+            sfx().seep();
+            Sound.tone({ f: 90, f2: 50, type: "sine", d: 0.6, v: 0.15 });
+            add(B().landed, `${sp.name} hit you · ${sp.after}`);
+            return;
+        }
         const before = snapshot(), loose = new Set(looseCells().map(([r, c]) => r + "," + c));
         const targets = p.targets.filter(([r, c]) => loose.has(r + "," + c));
         let sets = [];
@@ -697,9 +909,10 @@ const Corruption = (() => {
         if (t) { U.restart(bar.querySelector(".rw-eye"), "shut"); end(t, true); }
         else { U.restart(bar.querySelector(".rw-eye"), "cast"); say(U.pick(T.lines.eye)); }
     });
-    // a stuck square (a seal, an acorn, a clam, obsidian) blocks typing there
-    function sealed() { const st = g(); return s && s.tricks.some(t => info(t.kind).type === "seal" && t.r === st.row && t.c === st.col); }
-    function sealedNote() { const t = s.tricks.find(x => info(x.kind).type === "seal"); note(t ? info(t.kind).tip : "Stuck", "bad"); }
+    // a sealed square, or one a spell has taken, blocks typing there
+    const sealAt = (r, c) => (s ? s.tricks.find(t => info(t.kind).type === "seal" && t.r === r && t.c === c) : null);
+    function sealed() { const st = g(); return !!(sealAt(st.row, st.col) || blockAt(st.row, st.col)); }
+    function sealedNote() { const st = g(), t = sealAt(st.row, st.col), b = blockAt(st.row, st.col); note(t ? info(t.kind).tip : b ? b.tip : "Stuck", "bad"); }
     addEventListener("keydown", e => {
         if (!on() || e.ctrlKey || e.metaKey || e.altKey || !/^[a-zA-Z]$/.test(e.key)) return;
         if (e.target.closest && e.target.closest("input, select, textarea")) return;
@@ -715,6 +928,20 @@ const Corruption = (() => {
         const w = s.tricks.find(t => info(t.kind).type === "whisper" && t.r === row && t.c === col);
         if (w && letter === w.letter) { end(w, false); add(4, "You fell for it"); say(T.lines.listened); return; }
         if (w) end(w, true);                                  // you typed your own letter over it
+        s.recent = [...s.recent.slice(-11), [row, col]];
+        const stashed = s.tricks.find(t => info(t.kind).type === "stash" && t.r === row && t.c === col);
+        if (stashed) dismiss(stashed);                        // a new letter there: nothing left to carry off
+        const hot = s.tricks.find(t => info(t.kind).type === "hot" && t.c === col);
+        if (hot) {                                            // typed in the molten column: that letter burns
+            end(hot, false);
+            setTimeout(() => {
+                if (!on() || g().letters[row][col] !== letter || Game.isLocked(row, col)) return;
+                const before = snapshot();
+                Game.setLetters([[row, col, ""]]);
+                Game.markBossChanges(before);
+                shaft(cellAt(row, col), 0.3);
+            }, 160);
+        }
         const sk = s.tricks.find(t => info(t.kind).type === "sink" && t.r === row && t.c === col);
         if (sk) { sk.letter = letter; }                       // (a retyped sinking letter is still sinking)
         if (letter !== p.solution[row][col]) add(B().wrong);
@@ -731,6 +958,7 @@ const Corruption = (() => {
             add(-s.perWord);
             const d = s.tricks.find(t => info(t.kind).type === "dim");
             if (d) end(d, true);
+            drain();
         }
         s.ready = true;
     }
@@ -754,7 +982,11 @@ const Corruption = (() => {
         }
         const now = performance.now();
         if (s && s.pending && now >= s.pending.at) land();
-        for (const t of [...s.tricks]) if (now >= t.until) end(t, false);
+        for (const t of s ? [...s.tricks] : []) {
+            if (now >= t.until) { if (info(t.kind).type === "hot") { dismiss(t); note("The column cooled", "good"); } else end(t, false); }
+            else if (t.flames && now >= t.next) { t.next = now + 2200; spread(t); }
+        }
+        if (s && s.floodUntil && now >= s.floodUntil) { s.floodUntil = 0; drain(); }
         const d = s.tricks.find(t => info(t.kind).type === "dim");
         if (d) document.querySelector(".board-area").style.setProperty("--dim", Math.min(1, (now - d.from) / info(d.kind).ms).toFixed(3));
         tick++;
@@ -783,13 +1015,13 @@ const Corruption = (() => {
         const saved = U.store.get(STORE, null);
         const keep = saved && saved.key === key && String(saved.seed) === String(seed) && !g().solved;
         s = { world, key, seed, level: U.clamp(level, 1, 4), value: keep ? saved.value : 0, peak: keep ? saved.peak : 0, rate: B().rate / Math.max(60, par), perWord: B().words / Math.max(4, entries),
-            tricks: [], nextCast: 9, nextSpell: 16, seepAcc: 0, pending: null, lastSpell: null, lastSec: g().seconds, onLose, over: false, countered: 0, lastKind: null, warned: false, credited: new Set(), ready: false };
+            tricks: [], blocks: [], recent: [], floodUntil: 0, nextCast: 9, nextSpell: 16, seepAcc: 0, pending: null, lastSpell: null, lastSec: g().seconds, onLose, over: false, countered: 0, lastKind: null, warned: false, credited: new Set(), ready: false };
         bar.hidden = false;
         root.classList.add("in-rift");
         draw();
         say(keep ? T.lines.back : U.pick(T.lines.start));
     }
-    function clearTricks() { if (!s) return; for (const t of [...s.tricks]) { t.done = true; const i = info(t.kind); FINISH[i.type](t, i); } s.tricks = []; }
+    function clearTricks() { if (!s) return; for (const t of [...s.tricks]) dismiss(t); [...s.blocks].forEach(unblock); s.floodUntil = 0; }
     function stopQuiet() {
         if (s) { fizzle(false); clearTricks(); }
         s = null;

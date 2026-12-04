@@ -154,13 +154,9 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 .cw-ember svg { animation: cw-flicker .25s ease-in-out infinite alternate; }
 @keyframes cw-flicker { to { transform: scale(1.1) rotate(8deg); filter: brightness(1.3); } }
 
-/* a false letter in a square: a whisper, a mirage, a brand */
+/* a false letter in a square: the angel's whisper */
 .rw-whisper { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; color: #b48cff; font: italic 700 1em var(--font-cell, serif); text-shadow: 0 0 10px rgba(155, 107, 255, .9); animation: rw-whisper 1.6s ease-in-out infinite; }
 @keyframes rw-whisper { 50% { opacity: .45; transform: scale(.94); } }
-.rw-whisper.cw-mirage { color: #e0a95f; font-style: normal; text-shadow: 0 0 8px rgba(255, 220, 150, .9); animation: cw-mirage 1.2s ease-in-out infinite; }
-@keyframes cw-mirage { 50% { opacity: .35; transform: skewX(10deg) translateY(-2px); filter: blur(1px); } }
-.rw-whisper.cw-brand { color: #ff6a1f; font-style: normal; text-shadow: 0 0 6px #ffb02e, 0 0 14px rgba(255, 90, 31, .9); animation: cw-brand .7s ease-in-out infinite alternate; }
-@keyframes cw-brand { to { color: #ffe08a; } }
 
 /* something over the clue lists: a glare, chatter, an ink cloud, a sandstorm, smoke (click the boss's window) */
 .clues.cw-cover { position: relative; }
@@ -192,16 +188,12 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 .clues li.cw-net::after { background: repeating-linear-gradient(45deg, transparent 0 8px, rgba(240, 230, 200, .95) 8px 10px), repeating-linear-gradient(-45deg, transparent 0 8px, rgba(240, 230, 200, .95) 8px 10px), rgba(20, 70, 100, .45); }
 .clues li.cw-buried::after { background: radial-gradient(ellipse at 50% 110%, #c9974f 60%, transparent 62%), linear-gradient(#e0b872, #c9974f); box-shadow: inset 0 -4px 0 rgba(120, 80, 30, .4); border-radius: 50% 50% 10px 10px / 40% 40% 10px 10px; }
 .clues li.cw-soot::after { background: radial-gradient(ellipse at 40% 50%, rgba(10, 6, 6, .96), rgba(30, 20, 18, .9) 60%, rgba(30, 20, 18, .6)); }
-.clues li.rw-shake, .rw-seal.rw-shake, .cw-pile.rw-shake { animation: shake .35s; }
+.clues li.rw-shake, .rw-seal.rw-shake, .cw-pile.rw-shake, .rw-block.rw-shake, .cw-anchor.rw-shake, .cw-stash-nut.rw-shake { animation: shake .35s; }
 
-/* a stuck square: a seal, an acorn, a clam, obsidian (click it; you can't type there) */
+/* a sealed square (click it; you can't type there) */
 .rw-seal { position: absolute; inset: 6%; z-index: 7; display: grid; place-items: center; animation: rw-seal-in .5s cubic-bezier(.2, 1.6, .4, 1); filter: drop-shadow(0 0 8px var(--cw-trim-b)); }
-.rw-seal svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.rw-seal:not(.cw-acorn, .cw-clam, .cw-obsidian) svg { animation: rw-seal-spin 9s linear infinite; }
+.rw-seal svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: rw-seal-spin 9s linear infinite; }
 .rw-seal b { position: relative; color: #2a1d3f; font: 800 .8em "Nunito", sans-serif; }
-.rw-seal.cw-acorn b, .rw-seal.cw-obsidian b { color: #fff6e6; text-shadow: 0 1px 2px #000; }
-.rw-seal.cw-clam svg { animation: cw-clam 2s ease-in-out infinite; }
-@keyframes cw-clam { 50% { transform: scale(1.05, .95); } }
 @keyframes rw-seal-in { from { transform: scale(0) rotate(-120deg); } }
 @keyframes rw-seal-spin { to { transform: rotate(360deg); } }
 
@@ -234,7 +226,46 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 .cw-sink-grab { position: absolute; inset: 0; z-index: 7; }
 .cw-sink-grab b { position: absolute; right: 2px; top: 2px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: #6a3e18; color: #fff6e6; font: 800 .7rem "Nunito", sans-serif; }
 
+/* ---- each world's own tricks ---- */
+/* the Hollow: a letter carried off in an acorn that hops about the board */
+#board .cell.cw-stashed .ltr { opacity: .08; }
+#board .cell.cw-stashed { box-shadow: inset 0 0 0 3px #b9773e; }
+.cw-stash-nut { position: absolute; z-index: 25; width: 22%; max-width: 92px; aspect-ratio: 1; display: grid; place-items: center; transition: left .25s, top .25s; filter: drop-shadow(0 6px 6px rgba(40, 20, 4, .55)); animation: rw-omen-bob .7s ease-in-out infinite alternate; }
+.cw-stash-nut svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cw-stash-nut em { position: relative; margin-top: 18%; color: #fff6e6; font: normal 900 1.5rem "Patua One", serif; text-shadow: 0 2px 2px #3a2210; }
+.cw-stash-nut b, .cw-anchor b { position: absolute; right: -2px; bottom: -2px; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #2a1d10; color: #fff6e6; font: 800 .75rem "Nunito", sans-serif; }
+/* Atlantis: a current along a row, held by an anchor */
+.rw-band { position: absolute; z-index: 8; overflow: hidden; pointer-events: none; border-radius: 8px; }
+.rw-band::before { content: ""; position: absolute; }
+.cw-current { box-shadow: inset 0 0 0 2px rgba(191, 232, 255, .95), 0 0 14px rgba(95, 208, 232, .8); background: rgba(42, 143, 214, .18); }
+.cw-current::before { top: 0; bottom: 0; left: -60px; right: 0; background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(220, 248, 255, .5) 22px 28px, transparent 28px 33px); animation: cw-flow .7s linear infinite; }
+@keyframes cw-flow { to { transform: translateX(60px); } }
+.cw-anchor { position: absolute; z-index: 26; left: -48px; translate: 0 -50%; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #0b3d5e; box-shadow: 0 0 0 3px #bfe8ff, 0 4px 10px rgba(0, 20, 40, .6); }
+.cw-anchor svg { width: 74%; height: 74%; }
+/* Atlantis: high tide over the bottom rows (under water, no typing) */
+#board .cell.cw-flooded::after { content: ""; position: absolute; inset: 0; z-index: 6; background: linear-gradient(rgba(150, 225, 255, .55), rgba(20, 100, 170, .78)); box-shadow: inset 0 3px 0 rgba(230, 251, 255, .9); animation: cw-rise-in .5s ease-out; pointer-events: none; }
+@keyframes cw-rise-in { from { transform: translateY(100%); opacity: 0; } }
+/* the Dunes: a word under sand (click each square) */
+.rw-block { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; animation: rw-seal-in .4s cubic-bezier(.2, 1.6, .4, 1); }
+.cw-sanded-top { border-radius: 6px; background: radial-gradient(circle at 30% 35%, #fff1c8 0 6%, transparent 8%), radial-gradient(circle at 70% 70%, #a8743a 0 5%, transparent 7%), radial-gradient(ellipse at 50% 100%, #c9974f 55%, #e8c27e 56%, #f2d39a); box-shadow: inset 0 0 0 2px #a8743a; }
+/* the Dunes: three pyramids, only one with a shadow */
+.cw-pyramid { position: absolute; z-index: 25; width: 30%; max-width: 124px; aspect-ratio: 6 / 5; animation: cw-shimmer 1.3s ease-in-out var(--d, 0s) infinite alternate; }
+.cw-pyramid svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cw-pyramid:not(.real) .cw-shade { display: none; }
+@keyframes cw-shimmer { from { transform: translateY(0) skewX(-3deg); } to { transform: translateY(-7px) skewX(3deg); } }
+/* the Lava Cave: spreading flames, a molten column, meteor craters */
+.cw-fire { position: absolute; inset: 2%; z-index: 7; filter: drop-shadow(0 0 8px rgba(255, 106, 31, .95)); }
+.cw-fire svg { width: 100%; height: 100%; display: block; opacity: .9; transform-origin: 50% 100%; animation: cw-flame .35s ease-in-out infinite alternate; }
+@keyframes cw-flame { to { transform: scale(1.08, .9) skewX(4deg); } }
+.cw-hot { background: linear-gradient(90deg, rgba(255, 106, 31, .2), rgba(255, 176, 46, .4), rgba(255, 106, 31, .2)); box-shadow: inset 0 0 0 3px #ff6a1f, 0 0 20px rgba(255, 90, 31, .9); }
+.cw-hot::before { inset: 0; background: linear-gradient(rgba(255, 241, 160, .55), transparent 35% 65%, rgba(255, 241, 160, .55)); animation: cw-glow-hot .6s ease-in-out infinite alternate; }
+@keyframes cw-glow-hot { to { opacity: .15; } }
+.cw-crater-top { border-radius: 50%; background: radial-gradient(circle, #120806 45%, #ff6a1f 62%, #3a1a10 70%, rgba(58, 26, 16, 0) 76%); }
+.cw-crater-top svg { position: absolute; inset: 16%; width: 68%; height: 68%; }
+.cw-crater-top b { position: relative; color: #fff6e6; font: 800 .8em "Nunito", sans-serif; text-shadow: 0 1px 2px #000; }
+
 @media (max-width: 600px) {
+    .cw-anchor { left: -14px; width: 32px; height: 32px; }
     .rift-watch { gap: 8px; padding: 6px 10px 6px 6px; }
     .rw-eye { width: 72px; height: 44px; }
     .rw-say { display: none; }
@@ -242,7 +273,7 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 @media (prefers-reduced-motion: reduce) {
     .cw-down, .cw-up, .cw-across { animation-duration: calc(var(--dur, 9s) * 1.5); }
     .rw-shine, .rw-whisper, .rw-seal svg, .rift-danger .rift-vignette, .rift-watch.danger, .cw-nut svg, .cw-jelly svg, .cw-scarab svg, .cw-ember svg, .rw-bub, .cw-bubble,
-    .board-area.cw-riptide #board, .board-area.cw-haze #board, .clues.cw-chatter::before, .clues.cw-sandstorm::after, #board .cell.cw-sinking { animation: none; }
+    .board-area.cw-riptide #board, .board-area.cw-haze #board, .clues.cw-chatter::before, .clues.cw-sandstorm::after, #board .cell.cw-sinking, .cw-current::before, .cw-pyramid, .cw-fire svg, .cw-hot::before, .cw-stash-nut { animation: none; }
 }
 
 /* ---- the seep and the spells ---- */

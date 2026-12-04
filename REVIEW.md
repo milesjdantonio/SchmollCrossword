@@ -5,6 +5,9 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- **Secret bosses' corruption abilities:** each secret world now has its own. Rift: the whisper, the holy seal, Judgment, corrupted letters. Hollow: leaves, a letter stashed in a hopping acorn, Nut Scatter (false letters), letters that hop. Atlantis: bubbles, a current you anchor, High Tide (bottom rows under water), swapped letters. Dunes: quicksand, three mirages (only one casts a shadow), Sand Cover over a word, swallowed letters. Cave: spreading wildfire, a molten column not to type in, Meteor Shower craters, your newest letter melting. Feathers/clue covers/dimming are still shared in kind. The boss *fight* moves weren't changed.
+- **Also fixed:** companions in every secret world said "the angel is watching". The Celestial Rift's level 4 had no song file; it reuses level 1's (say if you want a new one).
+
 - **Box button after a puzzle:** it's now at the top of the results card, a wide gold "Open Your Box" button. Fixed on the way: Escape during a box opening closed the results behind it, and from Home it stopped boxes opening until a reload; Tab walked the hidden screen.
 
 - [ ] **Secret world wins.** The Great Hollow (the oldest oak wakes and breathes fireflies), Atlantis (a temple rises round the board and a trident strikes it), the Sunken Dunes (a giant worm leaps the board and a sun disc rises) and the Lava Cave (crystals burst up and forge a star). Solve a level in each (Unlock All) and say which should go further. They're drawn on the effects canvas, not Rive.

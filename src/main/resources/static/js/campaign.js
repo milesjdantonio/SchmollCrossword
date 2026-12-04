@@ -2597,7 +2597,8 @@ const Campaign = (() => {
     // Void's end on its two biggest)
     const PHASE_SONGS = { space: ["space", "space-p4", "space-p5"] };
     const bossSong = (world, phase) => (PHASE_SONGS[world] && PHASE_SONGS[world][phase - 1]) || (phase > 1 ? `${world}-p${phase}` : world);
-    const songFor = (world, level) => `level-${world}-${level}`;
+    // (the Celestial Rift has no fourth song of its own: its fourth level plays the first again)
+    const songFor = (world, level) => `level-${world}-${world === "rift" && level === 4 ? 1 : level}`;
     const musicCtl = U.el("div", { class: "music-ctl", hidden: true, title: "Level Music (also in Settings and the sound menu)" },
         U.el("button", { type: "button", class: "mc-mute", "aria-label": "Level music on or off" }),
         U.el("input", { type: "range", min: "0", max: "100", step: "1", "aria-label": "Level music volume" }),
@@ -5081,7 +5082,7 @@ const Campaign = (() => {
             case "start": {
                 const own = typeof Companions !== "undefined" ? (boss ? Companions.boss(c.world, "before") : Companions.level(c.world, c.level)) : null;
                 const rule = boss && c.world === "rift" ? `${b.name} wants the whole Everbook. Solve your board before it solves its own, and watch for the rows its rays are aiming at!`
-                    : riftLevel(Game.state.puzzle) ? "The angel is watching. Finish words to push the corruption back, and click away its tricks!"
+                    : riftLevel(Game.state.puzzle) ? `${b.name} is watching. Finish words to push the ${Corruption.theme(c.world).label.toLowerCase()} back, and fight off its tricks!`
                     : boss ? `${pageHolder(pageOf(c.world)) === c.world && !pageWon(pageOf(c.world)) ? `${b.name} has the ${pageName(pageOf(c.world))} page.` : `${b.name} wants a rematch.`} Solve your board before it solves its own, and finish a word fast when it winds up an attack!`
                     : lesson ? `Lesson: ${lesson.name}. ${lesson.tip}` : null;
                 return c.special ? rule : [own, rule];
