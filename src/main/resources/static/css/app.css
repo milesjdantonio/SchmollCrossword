@@ -1467,3 +1467,15 @@ svg.glyph.inline { display: inline-block; vertical-align: -0.2em; }
 .share-modal .ask-card { width: min(560px, 100%); }
 .share-card { display: block; width: 100%; height: auto; margin: 4px 0 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); aspect-ratio: 1200 / 630; }
 .share-note { margin: 0 0 14px; color: var(--muted); font-size: .86rem; font-weight: 700; }
+
+/* AFK (afk.js): a small button in the very corner, out of the top row's way; while it's on, only the top bar stays */
+.afk-btn { position: fixed; left: 14px; top: 14px; z-index: 600; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-solid, var(--surface)); color: var(--ink); font: 900 .8rem var(--font-body); letter-spacing: .04em; box-shadow: 0 4px 12px rgba(0, 0, 0, .18); cursor: pointer; }
+.afk-btn[hidden] { display: none; }
+.afk-btn:hover { translate: 0 -1px; }
+.afk-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #fff); }
+@media (max-width: 1380px) { .afk-btn { left: 4px; top: 2px; padding: 2px 9px; font-size: .64rem; } }
+@media (max-width: 600px) { .afk-btn { left: 0; top: 0; padding: 0 7px 1px; font-size: .55rem; line-height: 12px; border-radius: 0 0 8px 0; box-shadow: none; } }
+html.afk main, html.afk footer, html.afk .mascot, html.afk .toasts { visibility: hidden; opacity: 0; pointer-events: none; }
+html.afk main * { visibility: hidden !important; }
+html.afk body { overflow: hidden; }
+main, footer { transition: opacity .5s ease; }

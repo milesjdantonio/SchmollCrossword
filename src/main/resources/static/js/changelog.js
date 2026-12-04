@@ -20,6 +20,7 @@ const Changelog = (() => {
                 "At least fifty of every reward, with new letter styles, moving highlights, win effects and typing trails.",
                 "Icon and Banner Boxes, and a grander box opening.",
                 "A weekly leaderboard beside today's.",
+                "An AFK button on the main menu: clear the page, watch your world and hear its music.",
                 "Secret worlds show in your stats before you find them, a smaller hero on the Atlas, and a cleaner logo.",
                 "A changelog, and a note when the game has been updated since your last visit."
             ]],

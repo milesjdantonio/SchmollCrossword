@@ -16,7 +16,7 @@
                 rock: ["#4a2c46", "#22122a"], stone: ["#7a6272", "#3c2a40"], glyph: "#6fe8ff", rim: "255,150,96", dune: [["#7a4a48", "#34203a"], ["#5e3640", "#1e1028"]], lit: "rgba(255,186,140,.5)",
                 sand: ["#c07a52", "#8a4e40", "#4a2834"], fall: ["#7a4640", "#c8845a", "#f0b880"], skin: ["#b0694a", "#6a3238", "#2c1220"], plate: ["#d89468", "#8a4a3c"], gum: ["#8a2030", "#3a0814"],
                 throat: ["#fff2c0", "#ffa83a", "#d2401a", "#4a0a12"], tooth: ["#fff4dc", "#b89a90"], dust: "190,120,110" }
-            : { sky: ["#2a1430", "#9a361c", "#ee8a2a", "#ffe09a"], disc: ["#fff8d8", "#ffd45a", "#ff8a24"], halo: "#ffc24a", storm: ["#9a4a24", "#d8843a"], far: ["#a8562a", "#7a3820"],
+            : { sky: ["#fff0cc", "#f6b45e", "#d8661e", "#ffe09a"], disc: ["#fff8d8", "#ffd45a", "#ff8a24"], halo: "#ffc24a", storm: ["#9a4a24", "#d8843a"], far: ["#a8562a", "#7a3820"],
                 rock: ["#c8783a", "#6e3418"], stone: ["#ecc890", "#a8743e"], glyph: "#2fd0c8", rim: "255,214,130", dune: [["#f0b45a", "#a85e24"], ["#d8903c", "#7a3c16"]], lit: "rgba(255,240,190,.75)",
                 sand: ["#f6cc7a", "#d8963e", "#8a4e1e"], fall: ["#c07a30", "#f2bc62", "#ffe8b0"], skin: ["#e8a05a", "#a85a30", "#4e2214"], plate: ["#ffd290", "#c07a3a"], gum: ["#b02c24", "#52100c"],
                 throat: ["#fffbe0", "#ffc84a", "#ee5a14", "#6a0e08"], tooth: ["#fffdf0", "#e0bc8a"], dust: "246,200,130" };

@@ -1,0 +1,48 @@
+// AFK: a button in the main menu's top-left corner that clears the page away (the top bar stays) so the world can
+// just be watched, with that world's calm music playing. The button, Escape or any item in the top bar brings the
+// page back.
+(() => {
+    const root = document.documentElement, btn = document.getElementById("afk-btn");
+    const SONG_MS = 150000;                                    // each song plays this long before the next
+    let on = false, playing = null, timer = 0, turn = 0, asked = 0, songs = null;
+
+    const list = () => songs || (songs = fetch("audio/music/level-loops.json").then(r => (r.ok ? r.json() : {})).then(Object.keys).catch(() => { songs = null; return []; }));
+    async function play() {
+        const mine = ++asked, all = await list();
+        if (!on || mine !== asked) return;
+        const of = w => all.filter(n => n.startsWith(`level-${w}-`)).sort();
+        const world = Worlds.current ? Worlds.current.id : "paper";
+        const found = of(world).length ? of(world) : of("paper");
+        if (!found.length) return;
+        playing = found[turn % found.length];
+        Sound.levelSong(playing, { v: 0.6, fade: 2 });
+        clearTimeout(timer);
+        timer = setTimeout(() => { turn++; play(); }, SONG_MS);
+    }
+    function set(want) {
+        if (want === on) return;
+        on = want;
+        root.classList.toggle("afk", on);
+        btn.setAttribute("aria-pressed", String(on));
+        btn.textContent = on ? "Back" : "AFK";
+        clearTimeout(timer);
+        if (on) {
+            turn = Math.floor(Math.random() * 4);
+            Mascot.hush();
+            play();
+        } else if (playing && Sound.levelSongName === playing) Sound.levelSong(null, { fade: 1 });
+        if (!on) playing = null;
+    }
+    // only the main menu has it
+    function show() {
+        const home = U.view() === "home";
+        if (!home) set(false);
+        btn.hidden = !home;
+    }
+    btn.addEventListener("click", () => { Sound.play("select"); set(!on); });
+    document.querySelector(".top-bar").addEventListener("click", e => { if (on && e.target.closest("a[href], #howto-btn")) set(false); });
+    addEventListener("keydown", e => { if (on && e.key === "Escape" && !document.querySelector(".ask-modal, .hm-modal")) set(false); });
+    Bus.on("world", () => { if (on) play(); });
+    addEventListener("hashchange", () => setTimeout(show, 0));
+    setTimeout(show, 0);
+})();
