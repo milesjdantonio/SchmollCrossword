@@ -39,7 +39,8 @@ the right side. Then make the islands for the worlds just as detailed as the atl
       is gone); "Where Am I"; the side islands only take you to unlocked worlds (also arrow keys and swipes)
 - [x] Campaign: the Atlas stays fully zoomed out (the wheel and a drag scroll it; no zoom buttons), a big "You Are
       Here" pin with your hero's face; "Where Am I" scrolls the map to you, darkens the rest and rings the spot
-- [ ] Campaign: greatly improve the Atlas's book page
+- [x] Campaign: the Atlas's book page redrawn: a shelf of the 15 pages, a framed picture of the world with its boss,
+      arrows to the next worlds, the five levels as a road, the abilities won there; it fits 720 tall without scrolling
 - [ ] Campaign: the rock under each island follows its shape and is joined to it
 - [ ] Account: its own square-like bubble beside the top bar, showing an icon and banner (default: the game's logo)
 - [x] Boxes: nothing cut off (the lid flies free, the reel clears the stage for the prize), black behind the rewards,

@@ -1141,39 +1141,64 @@ const Campaign = (() => {
         });
         return pts;
     }
-    // the top of the page of the atlas: the way out, the story so far, your stars and coins, the Everbook
+    // the top of the page of the atlas: the story so far (a page for every world: tap one to look it up), your stars
+    // and coins, the Everbook
     function drawAtlasHead() {
         if (!at) return;
         const main = map.filter(s => !s.secret), won = main.filter(s => data.levels[keyOf(s.world, 5)]).length, found = foundSecrets().length, t = totals();
+        const shelf = U.el("div", { class: "at-pages", role: "group", "aria-label": "Every world's page" }, ...shownOrder().map(i => {
+            const s = map[i], got = cleared(i, 5), open = sectionOpen(i), name = Worlds.byId[s.world].name;
+            return U.el("button", { type: "button", class: "at-leaf" + (got ? " won" : open ? " open" : "") + (s.secret ? " secret" : "") + (i === at.focus ? " on" : ""), "data-i": i,
+                title: name, "aria-label": `${name}: ${got ? "page won back" : open ? "open" : "locked"}`, "aria-pressed": String(i === at.focus), onclick: () => atlasFocus(i) });
+        }));
         at.head.replaceChildren(
             U.el("div", { class: "at-title" },
-                U.el("div", {}, U.el("h2", { text: "The Atlas" }), U.el("p", { text: `${won} of ${main.length} Pages Won Back` + (found ? ` · ${plural(found, "Secret World")} Found` : "") }))),
+                U.el("div", {}, U.el("h2", { text: "The Atlas" }), U.el("p", { text: `${won} of ${main.length} Pages Won Back` + (found ? ` · ${plural(found, "Secret World")} Found` : "") })),
+                U.el("button", { type: "button", class: "dk-book-btn", "aria-haspopup": "dialog", onclick: () => openBook("contents") }, icon("book"), "Everbook")),
+            shelf,
             U.el("div", { class: "at-status" },
                 U.el("span", { class: "ws-chip", title: "Campaign stars" }, icon("star"), U.el("b", { text: String(t.stars) }), U.el("span", { text: ` / ${t.max * 3}` })),
-                U.el("span", { class: "ws-chip", title: "Coins" }, icon("coin"), U.el("b", { text: String(data.coins) })),
-                U.el("button", { type: "button", class: "dk-book-btn", "aria-haspopup": "dialog", onclick: () => openBook("contents") }, icon("book"), "Everbook")));
+                U.el("span", { class: "ws-chip", title: "Coins" }, icon("coin"), U.el("b", { text: String(data.coins) }))));
     }
-    // the page of the world you picked
+    // the page of the world you picked: its boss in a painted plate, how far you've got, the road of its levels, and the
+    // abilities it gives
     function atlasCard(i) {
-        const s = map[i], w = Worlds.byId[s.world], b = bossOf(s.world), open = sectionOpen(i), won = cleared(i, 5), sec = secretOf(i), state = sec ? secretState(sec) : "hidden";
-        const body = U.el("div", { class: "at-card-body", "data-world": s.world, "data-theme": Worlds.modeFor(w) });
-        body.append(U.el("div", { class: "dk-folio" }, U.el("span", { class: "eb-ch-n", text: s.secret ? "?" : String(i + 1) }),
-            won ? U.el("span", { class: "dk-seal" }, icon("check"), U.el("span", { text: s.secret ? "Rift Sealed" : "Page Won Back" })) : U.el("span", { class: "dk-held", text: `Held by ${b.name}` })),
-            U.el("h2", { class: "dk-title", text: w.name }),
-            U.el("p", { class: "dk-facts" }, icon("star"), ` ${worldStars(i)} / ${LV(i).length * 3} · ${LV(i).filter(l => cleared(i, l)).length} of ${LV(i).length + (secretWaiting(i) ? 5 : 0)} Cleared`),
-            U.el("div", { class: "eb-plate at-plate" }, U.el("div", { class: "at-vs" + (open ? "" : " shut"), html: bossSvg(s.world) })));
+        const s = map[i], w = Worlds.byId[s.world], b = bossOf(s.world), land = biome(s.world), open = sectionOpen(i), won = cleared(i, 5), sec = secretOf(i), state = sec ? secretState(sec) : "hidden";
+        const order = shownOrder(), pos = order.indexOf(i), here = heroSpot();
+        for (const leaf of at.head.querySelectorAll(".at-leaf")) { const on = +leaf.dataset.i === i; leaf.classList.toggle("on", on); leaf.setAttribute("aria-pressed", String(on)); }
+        const turn = (k, name) => { const to = order[pos + k]; return U.el("button", { type: "button", class: "at-turn " + (k < 0 ? "prev" : "next"), disabled: to === undefined, "aria-label": name, onclick: () => atlasFocus(to) }, icon(k < 0 ? "back" : "next")); };
+        const plate = U.el("figure", { class: "at-plate" + (open ? "" : " shut") + (won ? " won" : ""), style: { "--g": land.ground, "--h": land.hill, "--p": land.path, "--a": b.arena[0], "--b": b.arena[1] } },
+            U.el("i", { class: "at-sun", "aria-hidden": "true" }), U.el("i", { class: "at-hill far", "aria-hidden": "true" }), U.el("i", { class: "at-hill", "aria-hidden": "true" }),
+            U.el("div", { class: "at-boss", html: bossSvg(s.world) }),
+            U.el("span", { class: "at-num", text: s.secret ? "?" : String(i + 1) }),
+            U.el("span", { class: "at-flag" }, icon(won ? "check" : open ? "bolt" : "lock"), U.el("span", { text: won ? (s.secret ? "Rift Sealed" : "Page Won Back") : open ? `Held by ${b.name}` : "Locked" })),
+            turn(-1, "The world before"), turn(1, "The next world"),
+            U.el("figcaption", {}, U.el("h3", { text: w.name })));
+        const done = LV(i).filter(l => cleared(i, l)).length, all = LV(i).length + (secretWaiting(i) ? 5 : 0), stars = worldStars(i), max = LV(i).length * 3;
+        const meter = U.el("div", { class: "at-meter" },
+            U.el("span", {}, icon("star"), U.el("b", { text: `${stars} / ${max}` })),
+            U.el("i", { class: "at-bar", "aria-hidden": "true" }, U.el("i", { style: { width: (stars / max * 100) + "%" } })),
+            U.el("small", { text: `${done} of ${all} Cleared` }));
+        const body = U.el("div", { class: "at-card-body", "data-world": s.world, "data-theme": Worlds.modeFor(w) }, plate, meter);
         if (secretWaiting(i)) body.append(U.el("p", { class: "eb-small at-gold-note" }, icon("spark"), U.el("span", { text: "5 more levels are hidden in this world." })));
-        if (open) body.append(U.el("ol", { class: "at-stops" }, ...LV(i).map(l => {
-            const rec = record(i, l), can = unlocked(i, l);
-            return U.el("li", {}, U.el("button", { type: "button", class: rec ? "done" : can ? "" : "shut", disabled: !can, onclick: () => atlasTravel(i, l) },
-                U.el("b", { text: l === 5 ? "B" : String(l) }), U.el("span", { text: levelName(i, l) }), rec ? starRow(rec.stars) : can ? U.el("small", { text: "Next" }) : icon("lock")));
+        if (open) body.append(U.el("ol", { class: "at-road" }, ...LV(i).map(l => {
+            const rec = record(i, l), can = unlocked(i, l), boss = l === 5, next = can && !rec, mine = !!data.hero && here.si === i && here.level === l;
+            return U.el("li", { class: (rec ? "done" : can ? "next" : "shut") + (boss ? " boss" : "") },
+                U.el("button", { type: "button", disabled: !can, onclick: () => atlasTravel(i, l), "aria-label": `${boss ? "Boss: " : "Level " + l + ": "}${levelName(i, l)}, ${rec ? rec.stars + " of 3 stars" : can ? "ready to play" : "locked"}${mine ? ", you are here" : ""}` },
+                    boss ? U.el("span", { class: "at-node face", html: bossSvg(s.world) }) : U.el("b", { class: "at-node", text: String(l) }),
+                    U.el("span", { class: "at-what" }, U.el("strong", { text: levelName(i, l) }), U.el("small", {}, (boss ? "Boss Race · " : "") + label(s.levels[l - 1], sizeOf(s, l)), mine ? U.el("span", { class: "at-here", text: " · You Are Here" }) : null)),
+                    rec ? starRow(rec.stars) : can ? U.el("em", { text: "Play" }) : icon("lock")));
         })));
-        else body.append(U.el("p", { class: "eb-prose", text: b.stakes || `${b.name} holds this page.` }));
+        const prizes = LV(i).map(l => abilityPrize(i, l)).filter(Boolean);
+        if (open && prizes.length) body.append(U.el("section", { class: "at-prizes" }, U.el("h4", { text: "Abilities Won Here" }),
+            U.el("ul", {}, ...prizes.map(p => U.el("li", { class: unlockedAbility(p) ? "got" : "", style: { "--c": p.fx.color }, title: unlockedAbility(p) ? p.name : `${p.name}: ${unlockText(p)}` },
+                U.el("span", { text: p.icon }), U.el("b", { text: p.name }))))));
+        if (!won) body.append(U.el("blockquote", { class: "at-quote" }, U.el("p", { text: open ? b.taunt : b.stakes || `${b.name} holds this page.` }), U.el("cite", { text: b.name })));
         if (state === "found") body.append(U.el("p", { class: "eb-small" }, icon("lock"), U.el("span", { text: `Secret world: ${sec.name}.` })));
         else if (state === "omen") body.append(U.el("p", { class: "eb-small why" }, icon("spark"), U.el("span", { text: "Something on this island isn't what it seems." })));
         const travel = U.el("button", { type: "button", class: "ws-play", disabled: !open, onclick: () => atlasTravel(i) }, icon(open ? "play" : "lock"),
             U.el("span", { text: !open ? (i && !s.secret ? `Beat ${bossOf(map[i - 1].world).name} First` : "Locked") : i === data.section ? "Go to the Island" : "Travel Here" }));
-        at.page.replaceChildren(body, U.el("div", { class: "ws-p-go" }, travel));
+        at.page.replaceChildren(body, U.el("div", { class: "ws-p-go", "data-world": s.world, "data-theme": Worlds.modeFor(w) }, travel));
         if (U.motion() !== "still") U.restart(at.page, "turn");
     }
     function atlasFocus(i, glide = true, quiet = false) {
