@@ -87,7 +87,9 @@ in daily." No questions can be answered until they're back.
       cloud, paper, gum, ink, water, rain, honey, barnacles, sinkhole, stone column, lava, coals), the avalanche and
       honey pour, jagged splats, the Rift's Constellation and Wish, the Oasis and Ember Trail; Angel Chorus had a bug
       (notes drawn 900px wide). The other effects were judged on a par with the rest
-- [ ] (added mid-task) The Sunken Dunes and Atlantis repainted like the Lava Cave
+- [x] (added mid-task) The Sunken Dunes and Atlantis repainted like the Lava Cave: sculpted dunes with slip faces, a
+      carved colossus, obelisk, skeleton, ruins, pyramids, a caravan and a repainted sandworm; Atlantis with a textured
+      city, a sculpted sea king, a processional road, a rebuilt temple and arch, and a richer reef
 - [ ] Changelog (added overnight): "a changelog that shows in settings, with every change made ever with the version
       and date; players that played before an update, then getting on for the first time will be prompted with 'An
       Update While You Were Away', with the version at the bottom and two options, open changelog, or close; if a
