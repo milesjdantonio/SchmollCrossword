@@ -1479,3 +1479,5 @@ html.afk main, html.afk footer, html.afk .mascot, html.afk .toasts { visibility:
 html.afk main * { visibility: hidden !important; }
 html.afk body { overflow: hidden; }
 main, footer { transition: opacity .5s ease; }
+/* a tap on the bare scene counts as a click everywhere (phones need the cursor for that) */
+html.afk body { cursor: pointer; }

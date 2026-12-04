@@ -203,3 +203,12 @@ These aren't ready yet. Each one moves up when it is.
       Void 2-5, Cursed Angel 1, and the Cursed Angel's swapped phases 3 and 4.
 - [ ] **Before the merge.** A play-through checklist of the finished update before it replaces the live site. At
       release: turn `UPDATE_NOTICE` off in app.js and set 2.0's last date in `js/changelog.js` to the release day.
+
+## At release: merging into `main`
+
+`main` has one commit that `major-update` doesn't (025812f, the countdown on the update page that closes the old
+site on November 29). It isn't needed in the new version, but a plain merge would carry it in:
+
+- `ClueWriter.java` conflicts. Keep the `major-update` side: the `CLOSED_FROM` block refuses every paid clue call from
+  November 29 on, so with it the new site could never make a new daily.
+- `app.js` merges without a conflict and brings the countdown with it. Turn `UPDATE_NOTICE` off (or remove the block).

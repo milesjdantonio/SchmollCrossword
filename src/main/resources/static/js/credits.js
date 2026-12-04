@@ -74,7 +74,7 @@ const Credits = (() => {
         // behind the roll, in a random order: every world's calm scene, and (from Settings) every boss's arena going
         // wild (its own chaos from a boss's later phase: chaos.js). After the story's end the bosses are beaten, so it's
         // the worlds alone. A shuffled bag, so each one shows once before any repeats.
-        const bossScenes = afterStory ? [] : Chaos.worlds.filter(id => Worlds.byId[id] && Bosses.info(id) && (!Worlds.byId[id].secret || Campaign.secretEarned())).map(id => ({ id, boss: true }));
+        const bossScenes = afterStory ? [] : Chaos.worlds.filter(id => Worlds.byId[id] && Bosses.info(id) && (!Worlds.byId[id].secret || (id === "rift" ? Campaign.secretEarned() : Campaign.secretOpen(id)))).map(id => ({ id, boss: true }));
         const scenes = [...worlds.map(id => ({ id })), ...bossScenes];
         let bag = [], shown = null;
         const draw = () => {

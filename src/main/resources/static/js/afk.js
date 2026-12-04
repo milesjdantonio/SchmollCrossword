@@ -1,6 +1,5 @@
 // AFK: a button in the main menu's top-left corner that clears the page away (the top bar stays) so the world can
-// just be watched, with that world's calm music playing. The button, Escape or any item in the top bar brings the
-// page back.
+// just be watched, with that world's calm music playing. A click anywhere (or Escape) brings the page back.
 (() => {
     const root = document.documentElement, btn = document.getElementById("afk-btn");
     const SONG_MS = 150000;                                    // each song plays this long before the next
@@ -40,7 +39,9 @@
         btn.hidden = !home;
     }
     btn.addEventListener("click", () => { Sound.play("select"); set(!on); });
-    document.querySelector(".top-bar").addEventListener("click", e => { if (on && e.target.closest("a[href], #howto-btn")) set(false); });
+    // (on the click, not the press: the page is still hidden while the click's target is chosen, so the click that
+    // wakes it can't also press something that was out of sight)
+    addEventListener("click", e => { if (on && !btn.contains(e.target)) set(false); }, true);
     addEventListener("keydown", e => { if (on && e.key === "Escape" && !document.querySelector(".ask-modal, .hm-modal")) set(false); });
     Bus.on("world", () => { if (on) play(); });
     addEventListener("hashchange", () => setTimeout(show, 0));
