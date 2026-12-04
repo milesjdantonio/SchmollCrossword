@@ -3,89 +3,72 @@
     const { TAU, lerp, lite, lin, rad, layer } = SecretScenes.kit;
 
     // =============================================================================================================
-    // The Sunken Dunes: a vast desert under a huge sky (night: the milky way and an enormous moon; day: a blazing
-    // sun). Dunes in layers with lit crests and shadowed faces; a colossal stone face half sunk in the sand, a tilted
-    // obelisk with glowing glyphs, the ribcage of some ancient beast. And the Sandworm: now and then it breaches far
-    // off, arcing out of the dunes and diving back in a cascade of sand; between times a ridge travels under the sand.
+    // The Sunken Dunes: the desert is falling into itself. At its heart the colossal Sandworm rears out of a whirlpool
+    // of sand, its four jaws opening on ring after ring of teeth, before a black eclipsed sun (night: a copper blood
+    // moon). Two stone kings sit in temple cliffs at the sides, sand pours from split rock, broken arcades hung with
+    // fire bowls reach toward the beast, a storm wall flickers on the horizon, and ruins, bones and gold lie in the
+    // near sand while the whirlpool drags the rest down. Now and then the worm roars.
     // =============================================================================================================
     SecretScenes.dunes = function (W, H, opts) {
         const night = opts.theme === "dark", preview = !!opts.preview;
         const C = night
-            ? { sky: ["#03061a", "#141238", "#3a2448", "#7a4a4a"], dune: [["#4a3a5a", "#2a2040"], ["#6a4a4a", "#3a2836"], ["#8a5e44", "#4a3028"], ["#a8744c", "#5a3a24"]], lit: "rgba(200,210,255,.22)", mesa: "#24182e",
-                stone: ["#6a5a6a", "#3a2e3e"], glyph: "#7fe8ff", worm: ["#5a3a2a", "#2e1c14", "#8a5a3a"], sand: ["#a8744c", "#d9a868", "#6a4a34"], dust: "200,160,120" }
-            : { sky: ["#1f5fc4", "#6aaee8", "#bfe0f2", "#ffe2a8"], dune: [["#e8b878", "#c99050"], ["#e0a860", "#b87a3a"], ["#d89850", "#a86a2a"], ["#f0b868", "#b8783a"]], lit: "rgba(255,246,210,.45)", mesa: "#c98a58",
-                stone: ["#e0c49a", "#a8865c"], glyph: "#ff8a3a", worm: ["#9a6a44", "#5a3a22", "#c8945a"], sand: ["#e0b872", "#f2d39a", "#c9974f"], dust: "240,210,160" };
-        let sky, stars, band, mesas, camel, dunes, ruins, horizon, worm = null, nextWorm = preview ? 999 : 5, ridge, grains = [], streaks, devil = null, nextDevil = preview ? 999 : 9, shooters = [], nextShoot = 3;
-
-        // where the light comes from: -1 the moon, up on the left; 1 the sun, up on the right
-        const from = night ? -1 : 1;
-        const INK = night ? "rgba(14,8,28,.75)" : "rgba(92,52,20,.7)";
+            ? { sky: ["#05030f", "#180c34", "#4a1a46", "#a04a38"], disc: ["#ffd0a0", "#e0703a", "#8a2c20"], halo: "#ff6a3a", storm: ["#2a1438", "#58283e"], far: ["#341a36", "#1e0e24"],
+                rock: ["#4a2c46", "#22122a"], stone: ["#7a6272", "#3c2a40"], glyph: "#6fe8ff", rim: "255,150,96", dune: [["#7a4a48", "#34203a"], ["#5e3640", "#1e1028"]], lit: "rgba(255,186,140,.5)",
+                sand: ["#c07a52", "#8a4e40", "#4a2834"], fall: ["#7a4640", "#c8845a", "#f0b880"], skin: ["#b0694a", "#6a3238", "#2c1220"], plate: ["#d89468", "#8a4a3c"], gum: ["#8a2030", "#3a0814"],
+                throat: ["#fff2c0", "#ffa83a", "#d2401a", "#4a0a12"], tooth: ["#fff4dc", "#b89a90"], dust: "190,120,110" }
+            : { sky: ["#2a1430", "#9a361c", "#ee8a2a", "#ffe09a"], disc: ["#fff8d8", "#ffd45a", "#ff8a24"], halo: "#ffc24a", storm: ["#9a4a24", "#d8843a"], far: ["#a8562a", "#7a3820"],
+                rock: ["#c8783a", "#6e3418"], stone: ["#ecc890", "#a8743e"], glyph: "#2fd0c8", rim: "255,214,130", dune: [["#f0b45a", "#a85e24"], ["#d8903c", "#7a3c16"]], lit: "rgba(255,240,190,.75)",
+                sand: ["#f6cc7a", "#d8963e", "#8a4e1e"], fall: ["#c07a30", "#f2bc62", "#ffe8b0"], skin: ["#e8a05a", "#a85a30", "#4e2214"], plate: ["#ffd290", "#c07a3a"], gum: ["#b02c24", "#52100c"],
+                throat: ["#fffbe0", "#ffc84a", "#ee5a14", "#6a0e08"], tooth: ["#fffdf0", "#e0bc8a"], dust: "246,200,130" };
+        let sky, storm, far, back, mid, front, fs, worm, rings, jaw, disc, vortex, falls, chains, grains, streaks, stars, debris, rocks = [], nextRock = preview ? 1e9 : 4,
+            roar = -9, nextRoar = preview ? 1e9 : 3.5, bolt = null, nextBolt = preview ? 1e9 : 2, rise = [];
+        const INK = night ? "rgba(16,6,22,.8)" : "rgba(70,28,10,.75)";
+        const from = night ? -1 : 1;                                   // which side the stone is lit from
         const trace = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
         const shape = (g, pts, fill, ink = 0) => { trace(g, pts); g.closePath(); g.fillStyle = fill; g.fill(); if (ink) { g.strokeStyle = INK; g.lineWidth = ink; g.stroke(); } };
         const stroke = (g, pts, c, w) => { trace(g, pts); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+        const blob = (g, x, y, rx, ry, fill, a = 0) => { g.fillStyle = fill; g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, TAU); g.fill(); };
+        function ragged(R, pts, step, rough) {
+            const out = [pts[0]];
+            for (let i = 1; i < pts.length; i++) {
+                const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / step));
+                for (let k = 1; k <= n; k++) { const u = k / n, j = k === n ? 0.3 : 1; out.push([lerp(x0, x1, u) + (R() - 0.5) * rough * j, lerp(y0, y1, u) + (R() - 0.5) * rough * j]); }
+            }
+            return out;
+        }
         // weathering on stone: pits, grains and hairline cracks (inside whatever is clipped)
         function weather(g, R, x0, y0, w, h, n) {
             for (let i = 0; i < n; i++) {
                 const x = x0 + R() * w, y = y0 + R() * h, r = 0.7 + R() * R() * 3.2;
-                g.fillStyle = night ? "rgba(10,6,24,.35)" : "rgba(110,70,34,.3)"; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-                g.fillStyle = night ? "rgba(190,190,240,.22)" : "rgba(255,244,214,.5)"; g.beginPath(); g.arc(x - from * r * 0.4, y + r * 0.6, r * 0.55, 0, TAU); g.fill();
+                blob(g, x, y, r, r, night ? "rgba(10,4,20,.38)" : "rgba(110,60,24,.3)");
+                blob(g, x - from * r * 0.4, y + r * 0.6, r * 0.55, r * 0.55, night ? "rgba(220,180,200,.2)" : "rgba(255,244,210,.55)");
             }
-            for (let i = 0; i < n / 26; i++) {
+            for (let i = 0; i < n / 22; i++) {
                 let x = x0 + R() * w, y = y0 + R() * h; const pts = [[x, y]];
-                for (let k = 0; k < 4; k++) pts.push([x += (R() - 0.5) * w * 0.1, y += R() * h * 0.07]);
-                stroke(g, pts, night ? "rgba(8,4,20,.55)" : "rgba(104,62,28,.5)", 1.2);
+                for (let k = 0; k < 4; k++) pts.push([x += (R() - 0.5) * w * 0.12, y += R() * h * 0.08]);
+                stroke(g, pts, night ? "rgba(8,2,18,.55)" : "rgba(100,52,20,.55)", 1.2);
             }
         }
-        function crest(R, base, amp, n) {                         // a dune line: a few long swells and sharp ridges
-            const k = Array.from({ length: 3 }, (_, j) => ({ f: ([1.1, 2.2, 3.7][j] * (0.8 + R() * 0.5)) * TAU / (W * 1.2), p: R() * TAU, a: amp * [0.75, 0.38, 0.17][j] }));
-            return Array.from({ length: n + 1 }, (_, i) => {
-                const x = (i / n) * W * 1.2 - W * 0.1;
-                return [x, base - k.reduce((s, q) => s + Math.pow(Math.abs(Math.sin(x * q.f + q.p + 0.45 * Math.sin(x * q.f * 2 + q.p * 2))), 1.35) * q.a, 0) * 0.9];
-            });
+        // a cliff of banded sandstone: strata, ledges, hollows, and the sky's light along its edge
+        function cliff(g, R, pts, tones, edge = 0.5) {
+            const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), s = Math.min(W, H) * 0.03;
+            shape(g, pts, lin(g, 0, y0, 0, y1, [[0, tones[0]], [1, tones[1]]]));
+            g.save(); trace(g, pts); g.closePath(); g.clip();
+            for (let y = y0 + 6; y < y1; y += s * (0.5 + R() * 1.1)) {
+                const seam = ragged(R, [[x0, y], [(x0 + x1) / 2, y + (R() - 0.5) * s], [x1, y + (R() - 0.5) * s]], 30, 8);
+                stroke(g, seam, night ? "rgba(10,2,22,.35)" : "rgba(96,40,10,.32)", 1.5 + R() * 3);
+                stroke(g, seam.map(([a, b]) => [a, b - 3]), `rgba(${C.rim},.16)`, 1.5);
+            }
+            for (let i = 0; i < (preview ? 14 : 70); i++) {
+                const x = x0 + R() * (x1 - x0), y = y0 + R() * (y1 - y0), a = s * (0.4 + R()), b = s * (0.5 + R() * 1.6);
+                shape(g, [[x, y], [x + a, y + b * 0.2], [x + a * 0.4, y + b]], `rgba(${C.rim},${(0.04 + R() * 0.08).toFixed(3)})`);
+                shape(g, [[x + a, y + b * 0.2], [x + a * 1.35, y + b * 1.1], [x + a * 0.4, y + b]], `rgba(30,4,20,${(0.12 + R() * 0.18).toFixed(3)})`);
+            }
+            weather(g, R, x0, y0, x1 - x0, y1 - y0, preview ? 20 : 120);
+            g.restore();
+            g.lineJoin = "round"; trace(g, pts); g.closePath(); g.strokeStyle = `rgba(${C.rim},${edge})`; g.lineWidth = 1.8; g.stroke();
         }
-        // one layer of dunes: its body, wind ripples that follow the slopes, the slip face falling away from every
-        // summit on the side away from the light, the sharp spine between lit and shaded sand, and the lit crest
-        function duneLayer(R, i, pts, base, amp) {
-            return layer(W * 1.2, H, g => {
-                g.translate(W * 0.1, 0);
-                const path = new Path2D(); path.moveTo(pts[0][0], H); pts.forEach(([x, y]) => path.lineTo(x, y)); path.lineTo(pts[pts.length - 1][0], H); path.closePath();
-                g.fillStyle = lin(g, 0, base - amp, 0, Math.min(H, base + H * 0.2), [[0, C.dune[i][0]], [1, C.dune[i][1]]]); g.fill(path);
-                g.save(); g.clip(path);
-                const gap = Math.max(7, H * (0.008 + i * 0.004)), rows = preview ? 4 : 7 + i * 3;
-                for (let r = 1; r <= rows; r++) {
-                    const line = pts.map(([x, y]) => [x + r * gap * 0.7 * from, y + r * gap + Math.sin(x * 0.045 + r * 1.7) * gap * 0.18]);
-                    for (let j = Math.floor(R() * 6); j < line.length - 2;) {
-                        const len = 3 + Math.floor(R() * 9), part = line.slice(j, j + len);
-                        if (part.length > 1) {
-                            stroke(g, part, night ? `rgba(12,6,30,${(0.22 * (1 - r / (rows + 2))).toFixed(3)})` : `rgba(126,72,24,${(0.26 * (1 - r / (rows + 2))).toFixed(3)})`, 1 + i * 0.35);
-                            stroke(g, part.map(([x, y]) => [x, y - 1.6 - i * 0.4]), night ? "rgba(200,200,255,.07)" : "rgba(255,238,196,.3)", 1);
-                        }
-                        j += len + 1 + Math.floor(R() * 5);
-                    }
-                }
-                const side = -from;                                     // the shaded side of a summit
-                for (let j = 2; j < pts.length - 2; j++) {
-                    if (!(pts[j][1] <= pts[j - 1][1] && pts[j][1] < pts[j + 1][1] && pts[j][1] <= pts[j - 2][1] && pts[j][1] <= pts[j + 2][1])) continue;
-                    let e = j; while (pts[e + side] && pts[e + side][1] >= pts[e][1]) e += side;       // down to the trough
-                    if (Math.abs(e - j) < 2) continue;
-                    const [px, py] = pts[j], [ex, ey] = pts[e], deep = (ey - py) * 1.25 + H * (0.025 + 0.022 * i), dx = ex - px;
-                    const foot = [px - dx * 0.16, py + deep * 1.5];
-                    const slip = new Path2D(); slip.moveTo(px, py);
-                    for (let k = j + side; k !== e + side; k += side) slip.lineTo(pts[k][0], pts[k][1]);
-                    slip.bezierCurveTo(ex - dx * 0.2, ey + deep * 0.34, foot[0] + dx * 0.5, foot[1] - deep * 0.1, foot[0], foot[1]);
-                    slip.bezierCurveTo(px + dx * 0.34, py + deep * 0.9, px - dx * 0.16, py + deep * 0.46, px, py);
-                    const tone = night ? "16,8,40" : "126,60,24";
-                    g.fillStyle = lin(g, 0, py, 0, foot[1], [[0, `rgba(${tone},${night ? 0.62 : 0.52})`], [0.55, `rgba(${tone},${night ? 0.4 : 0.3})`], [1, `rgba(${tone},0)`]]);
-                    g.fill(slip);
-                    g.beginPath(); g.moveTo(px, py); g.bezierCurveTo(px - dx * 0.16, py + deep * 0.46, px + dx * 0.34, py + deep * 0.9, foot[0], foot[1]);
-                    g.strokeStyle = lin(g, 0, py, 0, foot[1], [[0, night ? "rgba(220,225,255,.55)" : "rgba(255,246,208,.95)"], [1, "rgba(255,240,200,0)"]]); g.lineWidth = 1.4 + i * 0.5; g.stroke();
-                }
-                for (let k = 0; k < (preview ? 40 : 180 + i * 90); k++) { const x = R() * W * 1.2 - W * 0.1, y = base - amp + R() * (H * 0.2 + amp); g.fillStyle = R() < 0.5 ? (night ? "rgba(220,215,255,.22)" : "rgba(255,246,214,.6)") : "rgba(80,40,20,.25)"; g.fillRect(x, y, 1 + (i > 1), 1 + (i > 1)); }
-                g.restore();
-                g.lineJoin = "round"; stroke(g, pts, C.lit, 1.5 + i * 0.4);
-            });
-        }
-        // the colossus, sunk to its shoulders: a striped royal headdress, a face cut in planes, the cobra on its brow
+        // a stone king's head: a striped royal headdress, a face cut in planes, the cobra on its brow
         function carveFace(g, R, u) {
             g.translate(u * 1.2, u * 1.4);
             const lit = C.stone[0], dark = C.stone[1];
@@ -98,10 +81,10 @@
                 g.save(); g.clip(wing);
                 for (let i = 0; i < 13; i++) {
                     const y = -u * 1.34 + i * u * 0.155;
-                    shape(g, [[0, y], [u * 1.3, y + u * 0.2], [u * 1.3, y + u * 0.265], [0, y + u * 0.065]], night ? "rgba(40,60,130,.55)" : "rgba(60,110,140,.5)");
+                    shape(g, [[0, y], [u * 1.3, y + u * 0.2], [u * 1.3, y + u * 0.265], [0, y + u * 0.065]], night ? "rgba(40,60,130,.55)" : "rgba(30,110,130,.55)");
                     stroke(g, [[0, y - 1.5], [u * 1.3, y + u * 0.2 - 1.5]], "rgba(255,240,205,.45)", 1.6);
                 }
-                if (!bright) { g.fillStyle = night ? "rgba(8,4,26,.38)" : "rgba(110,64,30,.3)"; g.fillRect(0, -u * 1.4, u * 1.3, u * 2.1); }
+                if (!bright) { g.fillStyle = night ? "rgba(8,4,26,.4)" : "rgba(110,54,20,.32)"; g.fillRect(0, -u * 1.4, u * 1.3, u * 2.1); }
                 weather(g, R, 0, -u * 1.3, u * 1.15, u * 1.9, preview ? 30 : 90);
                 g.restore();
                 g.strokeStyle = INK; g.lineWidth = u * 0.022; g.stroke(wing);
@@ -109,338 +92,484 @@
             const head = new Path2D(); head.moveTo(-u * 0.58, -u * 0.74); head.quadraticCurveTo(0, -u * 0.94, u * 0.58, -u * 0.74); head.bezierCurveTo(u * 0.62, -u * 0.18, u * 0.52, u * 0.26, u * 0.28, u * 0.5); head.quadraticCurveTo(0, u * 0.66, -u * 0.28, u * 0.5); head.bezierCurveTo(-u * 0.52, u * 0.26, -u * 0.62, -u * 0.18, -u * 0.58, -u * 0.74); head.closePath();
             g.fillStyle = lin(g, from * u * 0.6, -u * 0.6, -from * u * 0.6, u * 0.4, [[0, lit], [0.55, lit], [1, dark]]); g.fill(head);
             g.save(); g.clip(head);
-            g.fillStyle = night ? "rgba(10,5,30,.34)" : "rgba(120,70,32,.26)";           // the side turned from the light
+            g.fillStyle = night ? "rgba(10,5,30,.34)" : "rgba(120,60,24,.26)";           // the side turned from the light
             g.beginPath(); g.moveTo(0, -u); g.lineTo(-from * u * 0.7, -u); g.lineTo(-from * u * 0.7, u * 0.7); g.lineTo(0, u * 0.7); g.bezierCurveTo(-from * u * 0.34, u * 0.34, -from * u * 0.3, -u * 0.1, 0, -u * 0.24); g.fill();
             mirror(bright => {
                 shape(g, at([[0.08, -0.5], [0.27, -0.6], [0.52, -0.5], [0.5, -0.43], [0.27, -0.5], [0.09, -0.4]]), bright ? lit : dark, u * 0.014);
-                g.fillStyle = night ? "rgba(8,4,24,.45)" : "rgba(104,58,24,.34)"; g.beginPath(); g.ellipse(u * 0.29, -u * 0.31, u * 0.19, u * 0.12, 0.06, 0, TAU); g.fill();
-                g.fillStyle = lin(g, 0, -u * 0.38, 0, -u * 0.22, [[0, lit], [1, dark]]); g.beginPath(); g.moveTo(u * 0.13, -u * 0.3); g.quadraticCurveTo(u * 0.29, -u * 0.43, u * 0.46, -u * 0.31); g.quadraticCurveTo(u * 0.29, -u * 0.22, u * 0.13, -u * 0.3); g.fill();
+                blob(g, u * 0.29, -u * 0.31, u * 0.19, u * 0.12, "rgba(40,16,24,.55)", 0.06);
                 g.strokeStyle = INK; g.lineWidth = u * 0.026; g.beginPath(); g.moveTo(u * 0.11, -u * 0.3); g.quadraticCurveTo(u * 0.29, -u * 0.22, u * 0.47, -u * 0.31); g.lineTo(u * 0.58, -u * 0.34); g.stroke();
-                g.strokeStyle = "rgba(255,240,205,.5)"; g.lineWidth = u * 0.012; g.beginPath(); g.moveTo(u * 0.15, -u * 0.34); g.quadraticCurveTo(u * 0.29, -u * 0.43, u * 0.43, -u * 0.345); g.stroke();
-                g.fillStyle = bright ? "rgba(255,240,205,.3)" : "rgba(80,40,24,.16)"; g.beginPath(); g.ellipse(u * 0.33, -u * 0.06, u * 0.13, u * 0.085, -0.45, 0, TAU); g.fill();
+                blob(g, u * 0.33, -u * 0.06, u * 0.13, u * 0.085, bright ? "rgba(255,240,205,.3)" : "rgba(80,34,20,.18)", -0.45);
             });
             shape(g, at([[-0.045, -0.46], [0.045, -0.46], [0.115, 0.04], [0, 0.1], [-0.115, 0.04]]), lit);            // the nose
             shape(g, at([[0, -0.46], [-from * 0.045, -0.46], [-from * 0.125, 0.05], [0, 0.1]]), dark);
             stroke(g, at([[-0.12, 0.045], [-0.05, 0.1], [0, 0.085], [0.05, 0.1], [0.12, 0.045]]), INK, u * 0.022);
             shape(g, at([[-0.22, 0.245], [-0.07, 0.19], [0, 0.215], [0.07, 0.19], [0.22, 0.245], [0, 0.265]]), dark, u * 0.014);
             shape(g, at([[-0.22, 0.25], [0, 0.272], [0.22, 0.25], [0.11, 0.335], [-0.11, 0.335]]), lit, u * 0.014);
-            stroke(g, at([[-0.13, 0.385], [0, 0.4], [0.13, 0.385]]), "rgba(60,30,24,.35)", u * 0.026);
             weather(g, R, -u * 0.6, -u * 0.85, u * 1.2, u * 1.4, preview ? 40 : 130);
             g.restore();
             g.strokeStyle = INK; g.lineWidth = u * 0.026; g.stroke(head);
-            const gold = lin(g, -u * 0.6, 0, u * 0.6, 0, night ? [[0, "#8a7a52"], [0.35, "#d8c890"], [1, "#6a5a40"]] : [[0, "#c98a1e"], [0.65, "#ffe07a"], [1, "#b87814"]]);
+            const gold = lin(g, -u * 0.6, 0, u * 0.6, 0, night ? [[0, "#8a6a42"], [0.35, "#e0c078"], [1, "#6a4a30"]] : [[0, "#c98a1e"], [0.65, "#ffe68a"], [1, "#b87814"]]);
             g.beginPath(); g.moveTo(-u * 0.6, -u * 0.78); g.quadraticCurveTo(0, -u * 0.98, u * 0.6, -u * 0.78); g.lineTo(u * 0.59, -u * 0.67); g.quadraticCurveTo(0, -u * 0.87, -u * 0.59, -u * 0.67); g.closePath(); g.fillStyle = gold; g.fill(); g.strokeStyle = INK; g.lineWidth = u * 0.016; g.stroke();
             g.beginPath(); g.moveTo(-u * 0.05, -u * 0.84); g.bezierCurveTo(-u * 0.2, -u * 1.02, -u * 0.12, -u * 1.2, 0, -u * 1.2); g.bezierCurveTo(u * 0.12, -u * 1.2, u * 0.2, -u * 1.02, u * 0.05, -u * 0.84); g.closePath(); g.fillStyle = gold; g.fill(); g.stroke();
-            g.beginPath(); g.ellipse(0, -u * 1.24, u * 0.055, u * 0.07, 0, 0, TAU); g.fill(); g.stroke();
-            for (let i = 0; i < 4; i++) stroke(g, [[-u * (0.1 - i * 0.016), -u * (1.1 - i * 0.065)], [u * (0.1 - i * 0.016), -u * (1.1 - i * 0.065)]], INK, u * 0.012);
-            g.fillStyle = night ? "#7fe8ff" : "#c8321e"; g.beginPath(); g.arc(-u * 0.022, -u * 1.25, u * 0.012, 0, TAU); g.arc(u * 0.022, -u * 1.25, u * 0.012, 0, TAU); g.fill();
-            // a bite broken out of the headdress, and the great crack running down from it
-            g.globalCompositeOperation = "destination-out"; shape(g, at([[-from * 0.62, -1.4], [-from * 0.3, -1.4], [-from * 0.46, -1.12], [-from * 0.58, -1.14], [-from * 0.66, -0.96], [-from * 0.9, -1.1]]), "#000");
-            g.globalCompositeOperation = "source-over";
-            stroke(g, at([[-from * 0.45, -1.12], [-from * 0.36, -0.86], [-from * 0.42, -0.66], [-from * 0.24, -0.48], [-from * 0.2, -0.2], [-from * 0.32, 0.02]]), INK, u * 0.018);
-            // sand drifted against it
-            g.beginPath(); g.moveTo(-u * 1.2, u * 0.64); g.lineTo(-u * 1.2, u * 0.42); g.bezierCurveTo(-u * 0.7, u * 0.16, -u * 0.36, u * 0.58, u * 0.1, u * 0.5); g.bezierCurveTo(u * 0.5, u * 0.44, u * 0.8, u * 0.26, u * 1.2, u * 0.46); g.lineTo(u * 1.2, u * 0.64); g.closePath();
-            g.fillStyle = lin(g, 0, u * 0.34, 0, u * 0.64, [[0, C.dune[2][0]], [0.35, C.dune[2][0]], [1, C.dune[2][0] + "00"]]); g.fill();
-            g.beginPath(); g.moveTo(-u * 1.2, u * 0.42); g.bezierCurveTo(-u * 0.7, u * 0.16, -u * 0.36, u * 0.58, u * 0.1, u * 0.5); g.bezierCurveTo(u * 0.5, u * 0.44, u * 0.8, u * 0.26, u * 1.2, u * 0.46); g.strokeStyle = C.lit; g.lineWidth = 2.5; g.stroke();
+            blob(g, 0, -u * 1.24, u * 0.055, u * 0.07, gold);
+        }
+        // a seated king, cut whole from the cliff: throne, shoulders, collar, crossed crook and flail, knees
+        function carveKing(g, R, s) {
+            const lit = C.stone[0], dark = C.stone[1];
+            const body = (pts, flip) => { shape(g, pts.map(([x, y]) => [x * s, y * s]), lin(g, -s, 0, s, 0, flip === (from > 0) ? [[0, dark], [1, lit]] : [[0, lit], [1, dark]]), s * 0.03); };
+            g.lineJoin = g.lineCap = "round";
+            body([[-1.25, -0.9], [1.25, -0.9], [1.35, 3.4], [-1.35, 3.4]], true);                       // the throne's back
+            body([[-0.45, 0.2], [0.45, 0.2], [1.12, 0.62], [1.02, 1.55], [0.55, 1.6], [0.5, 2.1], [-0.5, 2.1], [-0.55, 1.6], [-1.02, 1.55], [-1.12, 0.62]], false);   // shoulders and arms
+            body([[-0.95, 2.05], [-0.1, 2.05], [-0.18, 3.3], [-0.9, 3.3]], false); body([[0.1, 2.05], [0.95, 2.05], [0.9, 3.3], [0.18, 3.3]], true);               // knees and legs
+            const gold = night ? "#c8a060" : "#ffd65a", blue = night ? "#31508a" : "#1f8a9a";
+            for (let i = 0; i < 4; i++) { g.strokeStyle = i % 2 ? blue : gold; g.lineWidth = s * 0.1; g.beginPath(); g.arc(0, s * 0.05, s * (0.42 + i * 0.11), 0.32, Math.PI - 0.32); g.stroke(); }   // the collar
+            for (const k of [-1, 1]) { stroke(g, [[-k * s * 0.5, s * 1.55], [k * s * 0.42, s * 0.78]], INK, s * 0.15); stroke(g, [[-k * s * 0.5, s * 1.55], [k * s * 0.42, s * 0.78]], gold, s * 0.085); }
+            g.strokeStyle = gold; g.lineWidth = s * 0.085; g.beginPath(); g.arc(-s * 0.52, s * 0.72, s * 0.15, 0, Math.PI * 1.5, true); g.stroke();
+            for (const k of [-0.15, 0, 0.15]) stroke(g, [[s * 0.43, s * 0.78], [s * (0.62 + k), s * 0.55]], blue, s * 0.045);
+            for (const k of [-1, 1]) blob(g, k * s * 0.4, s * 1.5, s * 0.17, s * 0.13, lit);
+            weather(g, R, -s * 1.3, 0, s * 2.6, s * 3.3, preview ? 40 : 160);
+            const head = layer(s * 2.4, s * 2.06, h => carveFace(h, R, s));
+            g.drawImage(head, -s * 1.2, -s * 1.55);
         }
         // the obelisk: a lit face and a shaded face, a gilded point, a column of carved signs
-        function carveObelisk(g, R, fs) {
-            const w = fs * 0.4, h = fs * 2.5;
-            g.translate(fs * 0.3, fs * 2.7);
+        function carveObelisk(g, R, w, h) {
             g.lineJoin = "round";
             shape(g, [[-w / 2, 0], [-w * 0.36, -h], [w * 0.1, -h], [w * 0.14, 0]], from < 0 ? C.stone[0] : C.stone[1]);
             shape(g, [[w * 0.14, 0], [w * 0.1, -h], [w * 0.36, -h], [w / 2, 0]], from < 0 ? C.stone[1] : C.stone[0]);
-            g.save(); trace(g, [[-w / 2, 0], [-w * 0.36, -h], [w * 0.36, -h], [w / 2, 0]]); g.clip();
-            g.fillStyle = lin(g, 0, -h, 0, 0, [[0, "rgba(255,240,210,.18)"], [1, "rgba(40,16,8,.3)"]]); g.fillRect(-w, -h, w * 2, h);
-            weather(g, R, -w / 2, -h, w, h, preview ? 40 : 110);
-            const cx = -w * 0.14;
-            for (const dx of [-0.19, 0.19]) stroke(g, [[cx + dx * w, -h * 0.93], [cx + dx * w * 1.2, -h * 0.06]], INK, 1.4);
-            for (let i = 0; i < 11; i++) {                                  // eyes, waves, birds, suns
-                const y = -h * (0.89 - i * 0.075), k = Math.floor(R() * 4), q = w * 0.13;
-                g.save(); g.translate(cx, y); g.strokeStyle = night ? "#7fe8ff" : "rgba(92,52,20,.85)"; g.fillStyle = g.strokeStyle; g.lineWidth = 1.7; g.lineCap = "round";
-                if (k === 0) { g.beginPath(); g.moveTo(-q, 0); g.quadraticCurveTo(0, -q, q, 0); g.quadraticCurveTo(0, q, -q, 0); g.stroke(); g.beginPath(); g.arc(0, 0, q * 0.3, 0, TAU); g.fill(); }
-                else if (k === 1) for (const dy of [-0.4, 0.4]) stroke(g, [[-q, dy * q], [-q / 2, dy * q - q * 0.4], [0, dy * q], [q / 2, dy * q - q * 0.4], [q, dy * q]], g.strokeStyle, 1.6);
-                else if (k === 2) { g.beginPath(); g.moveTo(-q, q * 0.7); g.lineTo(-q * 0.4, -q * 0.3); g.lineTo(0, -q * 0.9); g.lineTo(q * 0.8, -q * 0.7); g.lineTo(q * 0.3, -q * 0.4); g.lineTo(q * 0.4, q * 0.3); g.closePath(); g.fill(); g.beginPath(); g.moveTo(-q * 0.1, q * 0.3); g.lineTo(-q * 0.1, q * 0.9); g.lineTo(q * 0.4, q * 0.9); g.stroke(); }
-                else { g.beginPath(); g.arc(0, 0, q * 0.62, 0, TAU); g.stroke(); g.beginPath(); g.arc(0, 0, q * 0.18, 0, TAU); g.fill(); }
+            weather(g, R, -w * 0.36, -h, w * 0.72, h, preview ? 20 : 80);
+            for (let i = 0; i < 11; i++) {
+                const y = -h * (0.89 - i * 0.075), k = Math.floor(R() * 3), q = w * 0.13;
+                g.save(); g.translate(-w * 0.14, y); g.strokeStyle = C.glyph; g.lineWidth = 2; g.lineCap = "round";
+                if (k === 0) { g.beginPath(); g.moveTo(-q, 0); g.quadraticCurveTo(0, -q, q, 0); g.quadraticCurveTo(0, q, -q, 0); g.stroke(); blob(g, 0, 0, q * 0.3, q * 0.3, C.glyph); }
+                else if (k === 1) for (const dy of [-0.4, 0.4]) stroke(g, [[-q, dy * q], [-q / 2, dy * q - q * 0.4], [0, dy * q], [q / 2, dy * q - q * 0.4], [q, dy * q]], C.glyph, 1.8);
+                else { g.beginPath(); g.arc(0, 0, q * 0.62, 0, TAU); g.stroke(); blob(g, 0, 0, q * 0.18, q * 0.18, C.glyph); }
                 g.restore();
             }
-            g.restore();
-            const tip = [0, -h - w * 0.62], bright = night ? "#d8c890" : "#ffe07a", dim = night ? "#6a5a40" : "#b87814";
-            shape(g, [[-w * 0.36, -h], tip, [w * 0.1, -h]], from < 0 ? bright : dim, 1.4);
-            shape(g, [[w * 0.1, -h], tip, [w * 0.36, -h]], from < 0 ? dim : bright, 1.4);
-            shape(g, [[-w * 0.43, -h * 0.47], [-w * 0.18, -h * 0.5], [-w * 0.33, -h * 0.53], [-w * 0.42, -h * 0.55]], "rgba(30,14,8,.5)");    // a chip out of its edge
-            trace(g, [[-w / 2, 0], [-w * 0.36, -h], tip, [w * 0.36, -h], [w / 2, 0]]); g.strokeStyle = INK; g.lineWidth = 1.8; g.stroke();
+            shape(g, [[-w * 0.36, -h], [0, -h - w * 0.62], [w * 0.36, -h]], night ? "#d8b878" : "#ffe07a", 1.6);
+            trace(g, [[-w / 2, 0], [-w * 0.36, -h], [w * 0.36, -h], [w / 2, 0]]); g.strokeStyle = INK; g.lineWidth = 1.8; g.stroke();
         }
-        // the bones of something vast: a knuckled spine, two rows of ribs and a horned skull with its teeth in the sand
-        function carveRibs(g, unit) {
-            const w = unit * 0.7, h = unit * 0.4;
-            const bone = night ? ["#e8dcc8", "#a898a0", "#6a5c78"] : ["#fff8e6", "#e0cfa8", "#ae9468"];
-            g.lineCap = g.lineJoin = "round";
-            const spine = u => [w * (0.05 + u * 0.84), h * (0.92 - 0.18 * Math.sin(u * Math.PI) + 0.03 * u)];
-            const rib = (u, i, back) => {
-                const [x, y] = spine(u), top = h * (0.1 + Math.abs(i - 3.5) * 0.065) + (back ? h * 0.1 : 0), bx = x + (back ? w * 0.045 : 0), thick = unit * (0.017 - i * 0.0007) * (back ? 0.75 : 1);
-                const c = [bx - w * 0.115, top - h * 0.02], p1 = [bx + w * 0.035, top * 0.92 + (back ? 6 : 0)];
-                const at = t => [(1 - t) * (1 - t) * bx + 2 * (1 - t) * t * c[0] + t * t * p1[0], (1 - t) * (1 - t) * y + 2 * (1 - t) * t * c[1] + t * t * p1[1]];
+        // the bones of something vast: ribs curving up out of the sand
+        function carveBones(g, s, dir) {
+            const bone = night ? ["#e0cac0", "#7a5c6c"] : ["#fff6dc", "#c09a66"];
+            g.lineCap = "round";
+            for (let i = 4; i >= 0; i--) {
+                const x = dir * i * s * 0.34, h = s * (1.35 - i * 0.17), w = s * (0.13 - i * 0.013);
                 const L = [], Rr = [];
-                for (let k = 0; k <= 16; k++) {
-                    const t = k / 16, [px, py] = at(t), [qx, qy] = at(Math.min(1, t + 0.02)), [ox, oy] = at(Math.max(0, t - 0.02)), len = Math.hypot(qx - ox, qy - oy) || 1, nx = -(qy - oy) / len, ny = (qx - ox) / len, ww = thick * (1 - t * 0.88) * 0.7;
-                    L.push([px + nx * ww, py + ny * ww]); Rr.push([px - nx * ww, py - ny * ww]);
+                for (let k = 0; k <= 18; k++) {
+                    const t = k / 18, px = x + dir * (Math.sin(t * 2.5) * s * 0.55 - t * s * 0.1), py = -h * Math.sin(t * 1.9) / 0.946, tw = w * (1 - t * 0.92);
+                    L.push([px - tw, py]); Rr.push([px + tw, py + tw * 0.6]);
                 }
-                shape(g, [...L, ...Rr.reverse()], back ? bone[2] : lin(g, bx - w * 0.09, 0, bx + w * 0.04, 0, [[0, bone[0]], [1, bone[1]]]), 1.4);
-                if (!back) stroke(g, L.slice(1, 13).map(([px, py]) => [px + 2.2, py]), "rgba(255,255,244,.65)", 1.6);
-            };
-            for (let i = 0; i < 8; i++) rib(0.08 + i * 0.115, i, true);
-            for (let i = 0; i <= 24; i++) {
-                const [x, y] = spine(i / 24), r = unit * (0.011 + 0.004 * Math.sin((i / 24) * Math.PI));
-                if (i % 2) shape(g, [[x - r * 0.5, y - r * 0.7], [x + r * 0.2, y - r * 2.1], [x + r * 0.6, y - r * 0.6]], bone[1], 1);
-                g.fillStyle = rad(g, x - r * 0.3, y - r * 0.4, 1, r * 1.3, [[0, bone[0]], [1, bone[2]]]); g.beginPath(); g.ellipse(x, y, r * 0.9, r, 0, 0, TAU); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.2; g.stroke();
+                shape(g, [...L, ...Rr.reverse()], lin(g, x - s * 0.2, 0, x + s * 0.5, -h, [[0, bone[1]], [1, bone[0]]]), 1.6);
             }
-            for (let i = 0; i < 8; i++) rib(0.06 + i * 0.115, i, false);
-            const sx = w * 0.915, sy = h * 0.83, s = unit * 0.055;
-            for (const [dx, tone] of [[s * 0.35, bone[2]], [0, bone[1]]]) {       // horns, the far one first
-                g.beginPath(); g.moveTo(sx - s * 0.2 + dx, sy - s * 0.75); g.bezierCurveTo(sx - s * 0.6 + dx, sy - s * 1.9, sx - s * 1.5 + dx, sy - s * 1.9, sx - s * 1.75 + dx, sy - s * 1.35); g.bezierCurveTo(sx - s * 1.2 + dx, sy - s * 1.55, sx - s * 0.8 + dx, sy - s * 1.2, sx - s * 0.6 + dx, sy - s * 0.5); g.closePath(); g.fillStyle = tone; g.fill(); g.strokeStyle = INK; g.lineWidth = 1.5; g.stroke();
-            }
-            g.beginPath(); g.moveTo(sx - s * 0.7, sy - s * 0.35); g.bezierCurveTo(sx - s * 0.5, sy - s * 1.15, sx + s * 0.5, sy - s * 1.05, sx + s * 0.72, sy - s * 0.4); g.lineTo(sx + s * 1.3, sy + s * 0.2); g.quadraticCurveTo(sx + s * 1.28, sy + s * 0.5, sx + s * 0.9, sy + s * 0.46); g.lineTo(sx - s * 0.45, sy + s * 0.5); g.closePath();
-            g.fillStyle = lin(g, 0, sy - s, 0, sy + s * 0.5, [[0, bone[0]], [1, bone[1]]]); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.8; g.stroke();
-            g.fillStyle = night ? "#140c24" : "#4a2e18"; g.beginPath(); g.ellipse(sx - s * 0.05, sy - s * 0.28, s * 0.3, s * 0.25, -0.2, 0, TAU); g.fill(); g.beginPath(); g.ellipse(sx + s * 0.95, sy + s * 0.06, s * 0.09, s * 0.06, 0.4, 0, TAU); g.fill();
-            if (night) { g.fillStyle = "rgba(127,232,255,.85)"; g.beginPath(); g.arc(sx - s * 0.02, sy - s * 0.26, s * 0.07, 0, TAU); g.fill(); }
-            for (let i = 0; i < 6; i++) { const x = sx + s * (-0.2 + i * 0.22); shape(g, [[x, sy + s * 0.46], [x + s * 0.07, sy + s * 0.82], [x + s * 0.15, sy + s * 0.46]], bone[0], 1); }
         }
-        // fallen things in the near sand: broken columns, a toppled drum, tumbled blocks, jars and dry brush
-        function carveRubble(g, R, w, h) {
-            const u = Math.min(W, H) * 0.036, base = h * 0.8;
-            g.lineJoin = g.lineCap = "round";
-            const stone = (x0, x1) => lin(g, x0, 0, x1, 0, from < 0 ? [[0, C.stone[0]], [1, C.stone[1]]] : [[0, C.stone[1]], [1, C.stone[0]]]);
-            const drift = (x, s) => { g.beginPath(); g.moveTo(x - s * 2, base + u * 0.9); g.bezierCurveTo(x - s, base - u * 0.5, x + s * 0.4, base + u * 0.4, x + s * 2, base + u * 0.9); g.fillStyle = lin(g, 0, base, 0, base + u * 0.9, [[0, C.dune[3][0]], [1, C.dune[3][0] + "00"]]); g.fill(); g.strokeStyle = C.lit; g.lineWidth = 1.5; g.stroke(); };
-            const column = (x, tall, lean) => {
-                g.save(); g.translate(x, base); g.rotate(lean);
-                shape(g, [[-u * 0.5, 4], [-u * 0.44, -tall], [-u * 0.2, -tall - u * 0.3], [0, -tall + u * 0.06], [u * 0.22, -tall - u * 0.18], [u * 0.44, -tall + u * 0.1], [u * 0.5, 4]], stone(-u / 2, u / 2), 1.6);
-                for (const k of [-0.26, 0, 0.26]) stroke(g, [[u * k, -tall + u * 0.25], [u * k * 1.12, 0]], INK, 1);
-                for (let y = -u * 0.9; y > -tall + u * 0.3; y -= u * 0.95) stroke(g, [[-u * 0.48, y], [u * 0.48, y + 2]], INK, 1.4);
-                shape(g, [[-u * 0.68, 6], [-u * 0.62, -u * 0.26], [u * 0.62, -u * 0.26], [u * 0.68, 6]], stone(-u * 0.6, u * 0.6), 1.5);
-                g.restore();
-                drift(x, u * 0.8);
-            };
-            column(w * 0.035, u * 4.2, -0.05); column(w * 0.08, u * 2.3, 0.1); column(w * 0.945, u * 3.3, 0.07);
-            const block = (x, s, a) => {
-                g.save(); g.translate(x, base - s * 0.2); g.rotate(a);
-                shape(g, [[-s, -s * 0.55], [-s * 0.7, -s * 0.85], [s * 1.1, -s * 0.85], [s * 0.8, -s * 0.55]], C.stone[0], 1.4);
-                shape(g, [[-s, -s * 0.55], [s * 0.8, -s * 0.55], [s * 0.8, s * 0.5], [-s, s * 0.5]], stone(-s, s), 1.4);
-                shape(g, [[s * 0.8, -s * 0.55], [s * 1.1, -s * 0.85], [s * 1.1, s * 0.2], [s * 0.8, s * 0.5]], C.stone[1], 1.4);
-                stroke(g, [[-s * 0.5, -s * 0.2], [s * 0.3, -s * 0.2], [s * 0.3, s * 0.15], [-s * 0.15, s * 0.15]], INK, 1.2);
-                g.restore();
-                drift(x, s);
-            };
-            block(w * 0.12, u * 0.75, -0.18); block(w * 0.9, u * 0.9, 0.22); block(w * 0.978, u * 0.55, -0.3);
-            g.save(); g.translate(w * 0.855, base + u * 0.1); g.rotate(0.12);            // a toppled drum
-            shape(g, [[-u * 1.1, -u * 0.5], [u * 0.8, -u * 0.5], [u * 0.8, u * 0.5], [-u * 1.1, u * 0.5]], lin(g, 0, -u / 2, 0, u / 2, [[0, C.stone[0]], [1, C.stone[1]]]), 1.5);
-            g.fillStyle = C.stone[0]; g.beginPath(); g.ellipse(u * 0.8, 0, u * 0.24, u * 0.5, 0, 0, TAU); g.fill(); g.strokeStyle = INK; g.stroke(); g.beginPath(); g.ellipse(u * 0.8, 0, u * 0.1, u * 0.22, 0, 0, TAU); g.stroke();
+        // a heap of gold: coins, a few jewels, a fallen mask
+        function treasure(g, R, x, y, s) {
+            blob(g, x, y + 4, s * 1.2, s * 0.3, "rgba(40,10,10,.35)");
+            for (let i = 0; i < (preview ? 40 : 150); i++) {
+                const a = R() * TAU, d = Math.sqrt(R()), cx = x + Math.cos(a) * d * s, cy = y - Math.max(0, 1 - Math.abs(Math.cos(a) * d)) * s * 0.4 * R() + Math.sin(a) * d * s * 0.16, r = s * (0.045 + R() * 0.035);
+                blob(g, cx, cy, r, r * 0.55, ["#ffe27a", "#f0b429", "#c8821a"][i % 3], R() - 0.5);
+                if (i % 4 === 0) blob(g, cx - r * 0.3, cy - r * 0.2, r * 0.35, r * 0.2, "#fffbe0");
+            }
+            for (const [dx, dy, c] of [[-0.35, -0.2, "#e0405a"], [0.28, -0.26, "#2fd0c8"], [0.05, -0.05, "#7a62f0"]]) shape(g, [[x + dx * s, y + dy * s - s * 0.12], [x + dx * s + s * 0.08, y + dy * s], [x + dx * s, y + dy * s + s * 0.08], [x + dx * s - s * 0.08, y + dy * s]], c, 1.2);
+        }
+        // one near dune: its body, ripples, its crest lit by the sky
+        function duneBank(g, R, pts, tones) {
+            const ys = pts.map(p => p[1]), top = Math.min(...ys);
+            g.beginPath(); g.moveTo(pts[0][0], H + 30);
+            g.lineTo(pts[0][0], pts[0][1]);
+            for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i]; g.bezierCurveTo(a + (c - a) * 0.5, b, a + (c - a) * 0.5, d, c, d); }
+            g.lineTo(pts[pts.length - 1][0], H + 30); g.closePath();
+            g.fillStyle = lin(g, 0, top, 0, H, [[0, tones[0]], [1, tones[1]]]); g.fill();
+            g.save(); g.clip();
+            for (let r = 1; r < (preview ? 5 : 14); r++) {
+                g.beginPath();
+                for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i], q = r * r * 0.5 + r * 6; if (i === 1) g.moveTo(a, b + q); g.bezierCurveTo(a + (c - a) * 0.5, b + q + Math.sin(r * 3 + i) * 4, a + (c - a) * 0.5, d + q, c, d + q + Math.sin(r + i * 2) * 3); }
+                g.strokeStyle = r % 2 ? "rgba(70,20,16,.22)" : `rgba(${C.rim},.2)`; g.lineWidth = 1.5; g.stroke();
+            }
+            for (let i = 0; i < (preview ? 60 : 420); i++) { const x = pts[0][0] + R() * (pts[pts.length - 1][0] - pts[0][0]), y = top + R() * (H - top); g.fillStyle = R() < 0.5 ? `rgba(${C.rim},.5)` : "rgba(50,14,14,.35)"; g.fillRect(x, y, 1.5, 1.5); }
             g.restore();
-            for (const [x, s, a] of [[w * 0.15, u * 0.5, 0.1], [w * 0.172, u * 0.36, -0.5], [w * 0.825, u * 0.42, 1.3]]) {      // jars
-                g.save(); g.translate(x, base); g.rotate(a);
-                g.beginPath(); g.moveTo(-s * 0.25, -s * 1.5); g.bezierCurveTo(-s * 1.05, -s * 1.1, -s * 0.9, s * 0.1, -s * 0.3, s * 0.25); g.lineTo(s * 0.3, s * 0.25); g.bezierCurveTo(s * 0.9, s * 0.1, s * 1.05, -s * 1.1, s * 0.25, -s * 1.5); g.lineTo(s * 0.4, -s * 1.8); g.lineTo(-s * 0.4, -s * 1.8); g.closePath();
-                g.fillStyle = lin(g, -s, 0, s, 0, night ? [[0, "#a8644a"], [1, "#4a2a30"]] : [[0, "#e89050"], [1, "#9a4a20"]]); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.5; g.stroke();
-                stroke(g, [[-s * 0.72, -s * 0.8], [-s * 0.36, -s * 0.62], [0, -s * 0.82], [s * 0.36, -s * 0.62], [s * 0.72, -s * 0.8]], night ? "#e8c890" : "#fff0c8", 1.6);
+            g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+            for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i]; g.bezierCurveTo(a + (c - a) * 0.5, b, a + (c - a) * 0.5, d, c, d); }
+            g.strokeStyle = C.lit; g.lineWidth = 2.5; g.stroke();
+        }
+        // ---- the Sandworm: its body (a stack of armoured rings from the whirlpool up to the head) and the head's collar
+        function paintWorm(g, R) {
+            const { s } = worm, base = [0, worm.base - worm.y];
+            const N = 18, at = u => { const v = 1 - u; return [v * v * v * (s * 0.55) + 3 * v * v * u * (s * 1.55) + 3 * v * u * u * (-s * 0.2) + u * u * u * 0, v * v * v * (base[1] + s * 0.35) + 3 * v * v * u * (base[1] * 0.45) + 3 * v * u * u * (s * 1.25) + u * u * u * (s * 0.1)]; };
+            g.lineJoin = g.lineCap = "round";
+            for (let i = 0; i <= N; i++) {                              // from the sand up: each ring overlaps the one below
+                const u = i / N, [x, y] = at(u), [x2, y2] = at(Math.min(1, u + 0.03)), [x1, y1] = at(Math.max(0, u - 0.03)), a = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2, r = s * (0.86 + 0.2 * Math.sin(u * Math.PI) + 0.12 * u);
+                g.save(); g.translate(x, y); g.rotate(a);
+                for (const k of [-1, 1]) {                              // the hooked bristles at its sides
+                    shape(g, [[k * r * 0.88, -r * 0.14], [k * r * 1.34, -r * 0.34], [k * r * 1.12, -r * 0.02], [k * r * 0.9, r * 0.16]], lin(g, k * r, 0, k * r * 1.35, -r * 0.3, [[0, C.skin[1]], [1, C.tooth[1]]]), s * 0.014);
+                }
+                const ring = new Path2D(); ring.ellipse(0, 0, r, r * 0.42, 0, 0, TAU);
+                g.fillStyle = lin(g, -r, 0, r, 0, [[0, C.skin[2]], [0.18, C.skin[1]], [0.5, C.skin[0]], [0.8, C.skin[1]], [1, C.skin[2]]]); g.fill(ring);
+                g.save(); g.clip(ring);
+                g.fillStyle = lin(g, 0, -r * 0.42, 0, r * 0.42, [[0, `rgba(${C.rim},.35)`], [0.45, "rgba(0,0,0,0)"], [1, "rgba(30,4,12,.6)"]]); g.fillRect(-r, -r, r * 2, r * 2);
+                for (let k = -3; k <= 3; k++) {                          // the belly's plates
+                    const px = k * r * 0.2, pw = r * 0.085;
+                    g.beginPath(); g.ellipse(px, r * 0.1 - Math.abs(k) * r * 0.035, pw, r * 0.2, k * 0.12, 0, TAU);
+                    g.fillStyle = lin(g, 0, -r * 0.1, 0, r * 0.3, [[0, C.plate[0]], [1, C.plate[1]]]); g.globalAlpha = 0.85 - Math.abs(k) * 0.13; g.fill(); g.globalAlpha = 1;
+                }
+                for (let k = 0; k < (preview ? 14 : 60); k++) { const px = (R() - 0.5) * r * 2, py = (R() - 0.5) * r * 0.84, q = 1 + R() * s * 0.025; blob(g, px, py, q, q * 0.7, R() < 0.6 ? "rgba(40,8,16,.4)" : `rgba(${C.rim},.45)`); }
+                g.restore();
+                g.strokeStyle = INK; g.lineWidth = s * 0.022; g.stroke(ring);
+                g.strokeStyle = `rgba(${C.rim},.55)`; g.lineWidth = s * 0.016; g.beginPath(); g.ellipse(0, -r * 0.03, r * 0.97, r * 0.4, 0, Math.PI * 1.08, Math.PI * 1.92); g.stroke();
                 g.restore();
             }
-            for (let i = 0; i < (preview ? 5 : 14); i++) {                                    // dry brush
-                const x = w * (R() < 0.5 ? R() * 0.22 : 0.78 + R() * 0.22), y = base + u * 0.4 + R() * h * 0.1, s = u * (0.35 + R() * 0.5);
-                for (let k = 0; k < 11; k++) { const q = -Math.PI / 2 + (k - 5) * 0.24 + (R() - 0.5) * 0.2; stroke(g, [[x, y], [x + Math.cos(q) * s * 0.6, y + Math.sin(q) * s * 0.6], [x + Math.cos(q + (R() - 0.5) * 0.6) * s, y + Math.sin(q) * s * (0.7 + R() * 0.4)]], night ? "#6a5660" : "#8a6a30", 1.5); }
+            // the head: a thick armoured collar round the open mouth
+            for (let i = 0; i < 22; i++) {
+                const a = i / 22 * TAU;
+                g.save(); g.rotate(a);
+                shape(g, [[s * 0.98, -s * 0.15], [s * 1.34, -s * 0.03], [s * 1.3, s * 0.08], [s * 0.98, s * 0.15]], lin(g, s, 0, s * 1.34, 0, [[0, C.skin[1]], [1, C.tooth[1]]]), s * 0.016);
+                g.restore();
             }
+            const disc2 = (r, fill, ink) => { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fillStyle = fill; g.fill(); if (ink) { g.strokeStyle = INK; g.lineWidth = s * ink; g.stroke(); } };
+            disc2(s * 1.14, rad(g, -from * s * 0.25, -s * 0.4, s * 0.1, s * 1.35, [[0, C.skin[0]], [0.6, C.skin[1]], [1, C.skin[2]]]), 0.028);
+            for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; stroke(g, [[Math.cos(a) * s * 0.93, Math.sin(a) * s * 0.93], [Math.cos(a + 0.05) * s * 1.13, Math.sin(a + 0.05) * s * 1.13]], "rgba(30,4,14,.65)", s * 0.018); }
+            for (let i = 0; i < (preview ? 30 : 130); i++) { const a = R() * TAU, d = s * (0.94 + R() * 0.18), q = s * (0.008 + R() * 0.018); blob(g, Math.cos(a) * d, Math.sin(a) * d, q, q, R() < 0.5 ? "rgba(40,8,16,.45)" : `rgba(${C.rim},.55)`); }
+            disc2(s * 0.93, C.gum[1], 0.035);
+            g.strokeStyle = `rgba(${C.rim},.8)`; g.lineWidth = s * 0.018; g.beginPath(); g.arc(0, 0, s * 1.15, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
         }
+        // a ring of teeth on its gum, to be turned about the middle of the mouth
+        const toothRing = (s, r, n, len, gum) => layer(s * 2, s * 2, g => {
+            g.translate(s, s); g.lineJoin = "round";
+            g.beginPath(); g.arc(0, 0, r, 0, TAU); g.arc(0, 0, r - s * 0.14, 0, TAU, true);
+            g.fillStyle = rad(g, 0, 0, r - s * 0.14, r, [[0, gum], [1, C.gum[1]]]); g.fill();
+            for (let i = 0; i < n; i++) {
+                g.save(); g.rotate(i / n * TAU);
+                const w = r * Math.PI / n * 0.72, l = len * (i % 2 ? 0.72 : 1);
+                g.beginPath(); g.moveTo(r - s * 0.04, -w); g.quadraticCurveTo(r - l * 0.55, -w * 0.45, r - l, w * 0.12); g.quadraticCurveTo(r - l * 0.45, w * 0.5, r - s * 0.04, w); g.closePath();
+                g.fillStyle = lin(g, r, 0, r - l, 0, [[0, C.tooth[1]], [0.55, C.tooth[0]], [1, "#ffffff"]]); g.fill();
+                g.strokeStyle = INK; g.lineWidth = s * 0.012; g.stroke();
+                g.restore();
+            }
+        });
+        // one of the four jaws: a hooked petal of hide and bone, hinged at its left edge, toothed along both lips
+        const jawArt = s => layer(s * 1.2, s * 1.2, g => {
+            g.translate(s * 0.06, s * 0.6); g.lineJoin = "round";
+            const out = new Path2D(); out.moveTo(0, -s * 0.5); out.bezierCurveTo(s * 0.5, -s * 0.5, s * 0.82, -s * 0.28, s * 1.06, 0); out.bezierCurveTo(s * 0.82, s * 0.28, s * 0.5, s * 0.5, 0, s * 0.5); out.quadraticCurveTo(s * 0.2, 0, 0, -s * 0.5); out.closePath();
+            g.fillStyle = lin(g, 0, -s * 0.5, s * 0.4, s * 0.5, [[0, C.skin[0]], [0.55, C.skin[1]], [1, C.skin[2]]]); g.fill(out);
+            const inner = new Path2D(); inner.moveTo(s * 0.12, -s * 0.34); inner.bezierCurveTo(s * 0.46, -s * 0.33, s * 0.72, -s * 0.18, s * 0.92, 0); inner.bezierCurveTo(s * 0.72, s * 0.18, s * 0.46, s * 0.33, s * 0.12, s * 0.34); inner.quadraticCurveTo(s * 0.3, 0, s * 0.12, -s * 0.34); inner.closePath();
+            g.fillStyle = lin(g, s * 0.1, 0, s * 0.95, 0, [[0, C.throat[2]], [0.3, C.gum[0]], [1, C.gum[1]]]); g.fill(inner);
+            for (const f of [-0.22, 0, 0.22]) { g.beginPath(); g.moveTo(s * 0.22, f * s * 0.9); g.quadraticCurveTo(s * 0.55, f * s * 0.75, s * 0.86, f * s * 0.12); g.strokeStyle = "rgba(255,170,130,.35)"; g.lineWidth = s * 0.022; g.stroke(); }
+            g.strokeStyle = INK; g.lineWidth = s * 0.022; g.stroke(inner); g.stroke(out);
+            for (const k of [-1, 1]) for (let i = 0; i < 7; i++) {
+                const u = 0.1 + i * 0.125, v = 1 - u, x = v * v * v * s * 0.12 + 3 * v * v * u * s * 0.46 + 3 * v * u * u * s * 0.72 + u * u * u * s * 0.92, y = k * (v * v * v * s * 0.34 + 3 * v * v * u * s * 0.33 + 3 * v * u * u * s * 0.18), q = s * 0.045 * (1 - u * 0.4);
+                shape(g, [[x - q, y], [x + q, y - k * q * 0.3], [x + q * 0.7, y - k * q * 3.3]], C.tooth[0], s * 0.01);
+            }
+            shape(g, [[s * 0.9, -s * 0.12], [s * 1.18, s * 0.02], [s * 0.9, s * 0.12], [s * 0.98, 0]], C.tooth[0], s * 0.018);          // the hook at its tip
+            g.strokeStyle = `rgba(${C.rim},.7)`; g.lineWidth = s * 0.018; g.beginPath(); g.moveTo(0, -s * 0.49); g.bezierCurveTo(s * 0.5, -s * 0.49, s * 0.81, -s * 0.27, s * 1.04, 0); g.stroke();
+        });
         function setup() {
-            const R = U.rng(9191), unit = Math.min(W, H);
-            horizon = H * 0.5; sky = null;
-            stars = Array.from({ length: preview ? 40 : night ? 260 : 0 }, () => ({ x: R() * W, y: R() * horizon * 1.05, r: 0.4 + R() * 1.5, ph: R() * TAU }));
-            // the milky way: a soft band of light and dust across the night sky (drawn once)
-            band = night ? layer(W, horizon, g => {
-                g.translate(W * 0.5, horizon * 0.5); g.rotate(-0.42);
-                for (let i = 0; i < (preview ? 30 : 120); i++) {
-                    const x = (R() - 0.5) * W * 1.4, y = (R() - 0.5) * horizon * 0.25, r = unit * (0.04 + R() * 0.12), c = R() < 0.3 ? "200,170,255" : R() < 0.5 ? "255,220,200" : "220,230,255";
-                    g.fillStyle = rad(g, x, y, 0, r, [[0, `rgba(${c},.09)`], [1, `rgba(${c},0)`]]); g.fillRect(x - r, y - r, r * 2, r * 2);
+            const R = U.rng(9191), unit = Math.min(W, H), s = Math.min(unit * 0.185, H * 0.175);
+            sky = null;
+            worm = { x: W * 0.5, y: Math.max(H * 0.37, s * 2.05), s, base: H * 0.8 };
+            stars = Array.from({ length: night ? (preview ? 40 : 190) : 0 }, () => ({ x: R() * W, y: R() * H * 0.45, r: 0.5 + R() * 1.4, ph: R() * TAU }));
+            // the storm wall rolling along the horizon: heaped billows, lit along their tops
+            storm = layer(W * 1.2, H * 0.62, g => {
+                for (let row = 0; row < 3; row++) for (let x = -40; x < W * 1.2 + 40; x += unit * (0.05 + R() * 0.05)) {
+                    const edge = Math.pow(Math.abs(x / (W * 1.2) - 0.5) * 2, 1.5), y = H * 0.56 - H * (0.04 + 0.27 * edge) * (1 - row * 0.28) + R() * 20, r = unit * (0.05 + R() * 0.07) * (0.6 + edge);
+                    g.fillStyle = rad(g, x - r * 0.2 * from, y - r * 0.45, r * 0.1, r, [[0, C.storm[1]], [0.6, C.storm[0]], [1, C.storm[0] + "00"]]); g.fillRect(x - r, y - r, r * 2, r * 2);
+                    blob(g, x, y + r * 1.2, r * 0.8, r, C.storm[0]);
                 }
-                for (let i = 0; i < (preview ? 200 : 900); i++) { const x = (R() - 0.5) * W * 1.4, y = (R() - 0.5) * horizon * 0.22 * (0.4 + R()), a = R() * 0.7; g.fillStyle = `rgba(255,250,240,${a.toFixed(2)})`; g.fillRect(x, y, 1, 1); }
-            }) : null;
-            // flat-topped mesas on the far horizon: banded rock with a lit flank, and two old pyramids among them
-            mesas = layer(W * 1.2, H, g => {
-                const face = night ? ["#4a3456", "#2a1c36", "#1a1224"] : ["#e8aa6e", "#c98a58", "#9a603a"];
-                g.lineJoin = "round";
-                for (let x = -20; x < W * 1.2; x += unit * (0.14 + R() * 0.2)) {
-                    if (R() < 0.3) continue;
-                    const w = unit * (0.08 + R() * 0.16), h = H * (0.045 + R() * 0.075), top = horizon - h;
-                    const pts = [[x - w * 0.34, horizon], [x - w * 0.16, horizon - h * 0.4], [x - w * 0.04, horizon - h * 0.46], [x, top], [x + w * 0.3, top - h * 0.1], [x + w * 0.42, top + h * 0.06], [x + w, top + h * 0.03], [x + w * 1.07, horizon - h * 0.5], [x + w * 1.34, horizon]];
-                    shape(g, pts, face[1]);
-                    g.save(); trace(g, pts); g.clip();
-                    for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? "rgba(255,220,180,.12)" : "rgba(40,12,24,.16)"; g.fillRect(x - w * 0.4, top - h * 0.1 + i * h * 0.19, w * 1.8, h * 0.08); }
-                    g.globalAlpha = 0.75; g.fillStyle = face[0]; g.fillRect(from < 0 ? x - w * 0.4 : x + w * 0.86, top - h * 0.12, w * 0.55, h * 1.2); g.fillStyle = face[2]; g.fillRect(from < 0 ? x + w * 0.86 : x - w * 0.4, top - h * 0.12, w * 0.55, h * 1.2); g.globalAlpha = 1;
-                    for (let k = 0; k < 9; k++) { const cx = x + R() * w; stroke(g, [[cx, top + R() * h * 0.2], [cx + (R() - 0.5) * 6, top + h * (0.35 + R() * 0.45)]], "rgba(40,12,24,.35)", 1 + R() * 2); }
+                g.globalCompositeOperation = "source-atop"; g.fillStyle = lin(g, 0, H * 0.2, 0, H * 0.6, [[0, "rgba(0,0,0,0)"], [1, `rgba(${C.rim},.45)`]]); g.fillRect(0, 0, W * 1.2, H * 0.62);
+            });
+            // far off: pyramids and the broken towers of a swallowed city
+            const hz = H * 0.6;
+            far = layer(W * 1.1, H, g => {
+                g.translate(W * 0.05, 0);
+                for (const [px, ph] of [[0.265, 0.2], [0.325, 0.12], [0.715, 0.17], [0.775, 0.095]]) {
+                    const x = W * px, h = H * ph;
+                    shape(g, [[x - h * 1.2, hz + 6], [x, hz - h], [x + h * 0.15, hz + 6]], from < 0 ? C.far[0] : C.far[1]);
+                    shape(g, [[x + h * 0.15, hz + 6], [x, hz - h], [x + h * 1.2, hz + 6]], from < 0 ? C.far[1] : C.far[0]);
+                    for (let y = hz - h * 0.84; y < hz; y += h * 0.085) { const k = (y - (hz - h)) / h; stroke(g, [[x - h * 1.2 * k, y], [x + h * 0.15 * k, y + 1], [x + h * 1.2 * k, y]], "rgba(30,8,14,.3)", 1); }
+                    shape(g, [[x - h * 0.14, hz - h * 0.86], [x, hz - h], [x + h * 0.14, hz - h * 0.86]], night ? "#ffb060" : "#ffe89a");
+                }
+                for (let i = 0; i < (preview ? 8 : 26); i++) {
+                    const x = R() * W * 1.06 - W * 0.03, w = unit * (0.008 + R() * 0.018), h = H * (0.025 + R() * 0.075);
+                    shape(g, [[x - w, hz + 8], [x - w * 0.8, hz - h], [x - w * 0.2, hz - h - w], [x + w * 0.2, hz - h + w * 0.5], [x + w * 0.8, hz - h - w * 0.4], [x + w, hz + 8]], C.far[1]);
+                }
+                g.fillStyle = lin(g, 0, hz - H * 0.12, 0, hz + 8, [[0, `rgba(${C.rim},0)`], [1, `rgba(${C.rim},.35)`]]); g.globalCompositeOperation = "source-atop"; g.fillRect(-W * 0.05, 0, W * 1.1, H);
+            });
+            // the temple cliffs at both sides, the kings seated in them, the rock the sand pours from; the desert floor
+            const ks = Math.min(unit * 0.082, W * 0.052);
+            falls = [{ x: W * 0.265, top: H * 0.43, w: unit * 0.022 }, { x: W * 0.74, top: H * 0.38, w: unit * 0.027 }, { x: W * 0.045, top: H * 0.2, w: unit * 0.018 }, { x: W * 0.955, top: H * 0.24, w: unit * 0.02 }];
+            back = layer(W * 1.1, H, g => {
+                g.translate(W * 0.05, 0);
+                duneBank(g, R, [[-W * 0.06, H * 0.64], [W * 0.18, H * 0.6], [W * 0.4, H * 0.655], [W * 0.62, H * 0.605], [W * 0.84, H * 0.65], [W * 1.06, H * 0.6]], C.dune[0]);
+                for (const k of [0, 1]) {
+                    const X = u => (k ? W - u * W : u * W);
+                    cliff(g, R, ragged(R, [[X(-0.06), H * 0.1], [X(0.035), H * 0.13], [X(0.06), H * 0.22], [X(0.2), H * 0.25], [X(0.215), H * 0.44], [X(0.285), H * 0.43], [X(0.3), H * 0.56], [X(0.265), H * 0.7], [X(0.31), H * 0.78], [X(-0.06), H * 0.82]], 30, 14), C.rock);
+                    const x = X(0.128), top = H * 0.345;
+                    shape(g, [[x - ks * 1.75, H * 0.74], [x - ks * 1.75, top - ks * 1.35], [x - ks * 1.1, top - ks * 2.05], [x + ks * 1.1, top - ks * 2.05], [x + ks * 1.75, top - ks * 1.35], [x + ks * 1.75, H * 0.74]], lin(g, 0, top - ks * 2, 0, H * 0.74, [[0, "rgba(30,6,24,.85)"], [1, "rgba(60,20,20,.45)"]]), 3);   // the niche
+                    shape(g, [[x - ks * 2.1, top - ks * 1.95], [x - ks * 1.55, top - ks * 2.4], [x + ks * 1.55, top - ks * 2.4], [x + ks * 2.1, top - ks * 1.95]], C.stone[0], 2);                         // the lintel
+                    for (let i = -5; i <= 5; i++) { g.fillStyle = i % 2 ? C.glyph : (night ? "#c8a060" : "#ffd65a"); g.fillRect(x + i * ks * 0.29 - ks * 0.07, top - ks * 2.3, ks * 0.14, ks * 0.22); }
+                    for (const q of [-1, 1]) {                                     // fluted pillars either side of the niche
+                        const px = x + q * ks * 1.95, pw = ks * 0.42;
+                        shape(g, [[px - pw / 2, H * 0.76], [px - pw / 2, top - ks * 1.9], [px + pw / 2, top - ks * 1.9], [px + pw / 2, H * 0.76]], lin(g, px - pw / 2, 0, px + pw / 2, 0, [[0, C.stone[1]], [0.45, C.stone[0]], [1, C.stone[1]]]), 2);
+                        for (const f of [-0.22, 0, 0.22]) stroke(g, [[px + f * pw, top - ks * 1.7], [px + f * pw, H * 0.75]], "rgba(60,24,20,.4)", 1.4);
+                        shape(g, [[px - pw * 0.8, top - ks * 1.9], [px - pw * 0.55, top - ks * 1.62], [px + pw * 0.55, top - ks * 1.62], [px + pw * 0.8, top - ks * 1.9]], C.stone[0], 1.6);
+                    }
+                    g.save(); g.translate(x, top); carveKing(g, R, ks); g.restore();
+                    cliff(g, R, ragged(R, [[x - ks * 2.4, H * 0.83], [x - ks * 2.2, top + ks * 3.2], [x + ks * 2.2, top + ks * 3.15], [x + ks * 2.5, H * 0.83]], 24, 8), C.rock, 0.65);                // the plinth
+                }
+                for (const f of falls) { cliff(g, R, ragged(R, [[f.x - f.w * 2.3, f.top + f.w], [f.x - f.w * 1.4, f.top - f.w * 1.5], [f.x + f.w * 1.3, f.top - f.w * 1.3], [f.x + f.w * 2.4, f.top + f.w * 0.8]], 14, 7), C.rock, 0.7); blob(g, f.x, f.top + f.w * 0.15, f.w * 1.05, f.w * 0.42, "#1c0610"); }
+                duneBank(g, R, [[-W * 0.06, H * 0.74], [W * 0.14, H * 0.755], [W * 0.32, H * 0.72], [W * 0.5, H * 0.75], [W * 0.68, H * 0.72], [W * 0.86, H * 0.755], [W * 1.06, H * 0.735]], C.dune[1]);
+            });
+            // broken arcades reaching toward the beast, hung with fire bowls
+            const bh = H * 0.24;
+            mid = layer(W * 1.1, bh, g => {
+                g.translate(W * 0.05, 0);
+                const y = bh * 0.14;
+                for (const k of [0, 1]) {
+                    const a = k ? W * 0.5 + s * 1.85 : W * 0.215, b = k ? W * 0.785 : W * 0.5 - s * 1.85, len = b - a;
+                    if (len < 40) continue;
+                    const n = Math.max(1, Math.round(len / (unit * 0.11))), span = len / n, pier = span * 0.24, pts = [[a, y], [b, y]];
+                    if (!k) pts.push([b - 14, y + bh * 0.1], [b - 2, y + bh * 0.2], [b - 18, y + bh * 0.3]);
+                    pts.push([b - (k ? 0 : 20), y + bh * 0.8]);
+                    for (let i = n - 1; i >= 0; i--) {
+                        const x0 = a + i * span;
+                        pts.push([x0 + span - pier / 2 - 3, y + bh * 0.8], [x0 + span - pier / 2 - 3, y + bh * 0.42]);
+                        for (let q = 1; q < 10; q++) { const u = q / 10; pts.push([x0 + span - pier / 2 - u * (span - pier), y + bh * 0.42 - Math.sin(Math.PI * u) * bh * 0.25]); }
+                        pts.push([x0 + pier / 2 + 3, y + bh * 0.42], [x0 + pier / 2 + 3, y + bh * 0.8]);
+                    }
+                    pts.push([a, y + bh * 0.8]);
+                    if (k) pts.push([a + 16, y + bh * 0.34], [a + 2, y + bh * 0.22], [a + 20, y + bh * 0.09]);
+                    cliff(g, R, pts, C.stone, 0.75);
+                    shape(g, [[a - 3, y - 9], [b + 3, y - 9], [b + 3, y + 1], [a - 3, y + 1]], C.stone[0], 1.5);
+                    for (let x = a + 8; x < b - 14; x += unit * 0.035) { if (R() < 0.3) continue; shape(g, [[x, y - 9], [x, y - 17 - R() * 7], [x + 9, y - 17 - R() * 7], [x + 9, y - 9]], C.stone[1], 1.2); }
+                }
+            });
+            mid.y = H * 0.545;
+            chains = [[W * 0.5 - s * 2.15, H * 0.07, 0], [W * 0.5 + s * 2.2, H * 0.085, 2.4], [W * 0.255, H * 0.045, 4.1], [W * 0.74, H * 0.055, 1.2]].map(([x, len, ph]) => ({ x, len, ph }));
+            // the whirlpool of sand, painted as seen from straight above (it is drawn squashed flat, and turns)
+            const vr = preview ? 128 : 420;
+            vortex = layer(vr * 2, vr * 2, g => {
+                g.translate(vr, vr);
+                g.fillStyle = rad(g, 0, 0, 0, vr, [[0, "#14040a"], [0.14, C.sand[2]], [0.42, C.dune[1][0]], [0.8, C.dune[1][0]], [1, C.dune[1][0] + "00"]]); g.beginPath(); g.arc(0, 0, vr, 0, TAU); g.fill();
+                g.lineCap = "round";
+                for (let i = 0; i < (preview ? 50 : 230); i++) {
+                    const r0 = vr * (0.1 + Math.pow(R(), 0.8) * 0.82), a0 = R() * TAU, sweep = 0.4 + R() * 1.3, kind = R();
+                    g.beginPath();
+                    for (let q = 0; q <= 14; q++) { const u = q / 14, a = a0 + u * sweep, r = r0 * (1 - u * 0.24); q ? g.lineTo(Math.cos(a) * r, Math.sin(a) * r) : g.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+                    g.strokeStyle = kind < 0.42 ? `rgba(${C.rim},${(0.2 + R() * 0.45).toFixed(2)})` : `rgba(60,16,14,${(0.2 + R() * 0.4).toFixed(2)})`; g.lineWidth = 1 + R() * vr * 0.02; g.stroke();
+                }
+                for (let i = 0; i < (preview ? 30 : 160); i++) { const a = R() * TAU, r = vr * (0.12 + R() * 0.8); blob(g, Math.cos(a) * r, Math.sin(a) * r, 1 + R() * 4, 1 + R() * 3, R() < 0.5 ? C.sand[0] : C.sand[2], R() * 3); }
+            });
+            // the near frame: banks of sand, a leaning obelisk, bones, drums of fallen columns, gold
+            front = layer(W * 1.1, H, g => {
+                g.translate(W * 0.05, 0);
+                g.save(); g.translate(W * 0.915, H * 0.925); carveBones(g, unit * 0.2, -1); g.restore();
+                g.save(); g.translate(W * 0.082, H * 0.93); g.rotate(-0.17); carveObelisk(g, R, unit * 0.075, H * 0.44); g.restore();
+                duneBank(g, R, [[-W * 0.06, H * 0.84], [W * 0.09, H * 0.87], [W * 0.2, H * 0.945], [W * 0.34, H * 0.985], [W * 0.4, H * 1.04]], C.dune[1]);
+                duneBank(g, R, [[W * 0.6, H * 1.04], [W * 0.68, H * 0.975], [W * 0.82, H * 0.93], [W * 0.93, H * 0.87], [W * 1.06, H * 0.855]], C.dune[1]);
+                const drum = (x, y, d, a) => {
+                    g.save(); g.translate(x, y); g.rotate(a);
+                    shape(g, [[-d, -d * 0.5], [d, -d * 0.5], [d, d * 0.5], [-d, d * 0.5]], lin(g, 0, -d / 2, 0, d / 2, [[0, C.stone[0]], [1, C.stone[1]]]), 2);
+                    for (const f of [-0.28, 0, 0.28]) stroke(g, [[-d, f * d], [d, f * d]], "rgba(60,24,20,.4)", 1.4);
+                    g.beginPath(); g.ellipse(d, 0, d * 0.22, d * 0.5, 0, 0, TAU); g.fillStyle = C.stone[0]; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke();
                     g.restore();
-                    stroke(g, pts.slice(3, 7), night ? "rgba(190,190,240,.35)" : "rgba(255,236,196,.8)", 1.4);
-                }
-                for (const [x, h] of [[W * 0.47, H * 0.115], [W * 0.545, H * 0.07]]) {
-                    shape(g, [[x - h * 1.15, horizon], [x, horizon - h], [x + h * 0.22, horizon]], from < 0 ? face[0] : face[2]);
-                    shape(g, [[x + h * 0.22, horizon], [x, horizon - h], [x + h * 1.2, horizon]], from < 0 ? face[2] : face[0]);
-                    for (let y = horizon - h * 0.82; y < horizon; y += h * 0.1) { const k = (y - (horizon - h)) / h; stroke(g, [[x - h * 1.15 * k, y], [x + h * 0.22 * k, y + 1], [x + h * 1.2 * k, y]], "rgba(40,16,20,.28)", 1); }
-                }
-                g.globalCompositeOperation = "source-atop";
-                g.fillStyle = lin(g, 0, horizon - H * 0.1, 0, horizon, [[0, night ? "rgba(122,74,74,.5)" : "rgba(255,226,168,.6)"], [1, night ? "rgba(122,74,74,.12)" : "rgba(255,226,168,.15)"]]);
-                g.fillRect(0, 0, W * 1.2, H);
+                    blob(g, x - d * 0.2, y + d * 0.55, d * 1.2, d * 0.22, C.dune[1][0]);
+                };
+                drum(W * 0.205, H * 0.935, unit * 0.045, -0.2); drum(W * 0.79, H * 0.945, unit * 0.035, 0.28); drum(W * 0.285, H * 0.985, unit * 0.025, 0.1);
+                treasure(g, R, W * 0.145, H * 0.955, unit * 0.075);
+                treasure(g, R, W * 0.865, H * 0.945, unit * 0.09);
+                treasure(g, R, W * 0.72, H * 0.998, unit * 0.045);
             });
-            // four layers of dunes, far to near
-            dunes = [0, 1, 2, 3].map(i => {
-                const base = lerp(horizon + H * 0.045, H * 0.9, i / 3), amp = H * lerp(0.05, 0.13, i / 3), pts = crest(R, base, amp, 110);
-                return { img: duneLayer(R, i, pts, base, amp), pts, z: 0.3 + i * 0.25 };
-            });
-            // the colossal half-buried face, the tilted obelisk, the ribcage, the rubble (each drawn once)
-            const fs = unit * 0.2;
-            ruins = {
-                face: layer(fs * 2.4, fs * 2.06, g => carveFace(g, R, fs)),
-                obelisk: layer(fs * 0.6, fs * 2.8, g => carveObelisk(g, R, fs)),
-                ribs: layer(unit * 0.74, unit * 0.42, g => { g.translate(unit * 0.015, unit * 0.012); carveRibs(g, unit); }),
-                rubble: layer(W, H * 0.3, g => carveRubble(g, R, W, H * 0.3))
-            };
-            // a camel and its rider, for the caravan far off on the ridge
-            camel = layer(46, 40, g => {
-                const ink = night ? "#140c22" : "#6a3e22";
-                g.fillStyle = g.strokeStyle = ink; g.lineCap = g.lineJoin = "round";
-                g.beginPath(); g.moveTo(8, 22); g.quadraticCurveTo(11, 17, 15, 18); g.quadraticCurveTo(21, 6, 27, 18); g.quadraticCurveTo(31, 19, 32, 21); g.quadraticCurveTo(34, 12, 37, 8); g.lineTo(43, 8); g.lineTo(44, 12); g.lineTo(39, 12); g.quadraticCurveTo(37, 18, 35, 26); g.quadraticCurveTo(22, 31, 9, 27); g.closePath(); g.fill();
-                g.lineWidth = 2.2; for (const [x, k] of [[11, -3], [16, 2], [28, -2], [33, 3]]) { g.beginPath(); g.moveTo(x, 25); g.lineTo(x + k, 32); g.lineTo(x + k * 0.6, 39); g.stroke(); }
-                g.fillStyle = night ? "#4a2e58" : "#b83a24"; g.fillRect(17, 13, 8, 7);
-                g.fillStyle = ink; g.beginPath(); g.arc(21, 5, 3, 0, TAU); g.fill(); g.fillRect(19, 7, 4, 8);
-            });
-            ridge = { x: -0.1, sp: 0.03 + R() * 0.02 };
-            streaks = Array.from({ length: preview ? 6 : lite() ? 14 : 30 }, () => ({ x: R() * W, y: horizon + R() * (H - horizon), l: 30 + R() * 90, v: 160 + R() * 220, a: 0.1 + R() * 0.2 }));
+            fs = ks;
+            const bodyW = s * 6, bodyTop = s * 1.5, bodyH = worm.base - worm.y + bodyTop + s * 1.2;
+            worm.art = layer(bodyW, bodyH, g => { g.translate(bodyW / 2, bodyTop); paintWorm(g, R); });
+            worm.ax = bodyW / 2; worm.ay = bodyTop;
+            rings = [toothRing(s, s * 0.9, 34, s * 0.25, C.gum[0]), toothRing(s, s * 0.68, 24, s * 0.22, C.gum[0]), toothRing(s, s * 0.47, 16, s * 0.18, C.throat[2])];
+            jaw = jawArt(s);
+            disc = { x: W * 0.5, y: worm.y - s * 0.55, r: s * 1.95 };
+            debris = Array.from({ length: preview ? 6 : 16 }, (_, i) => ({ a: R() * TAU, r: 0.25 + R() * 0.7, s: 0.6 + R() * 0.8, kind: i % 3, spin: R() * TAU }));
+            grains = []; rise = Array.from({ length: preview ? 12 : lite() ? 24 : 56 }, () => ({ x: R() * W, y: R() * H, v: 10 + R() * 30, s: 1 + R() * 2.2, ph: R() * TAU }));
+            streaks = Array.from({ length: preview ? 6 : lite() ? 12 : 28 }, () => ({ x: R() * W, y: H * (0.35 + R() * 0.65), l: 40 + R() * 120, v: 220 + R() * 320, a: 0.1 + R() * 0.2 }));
         }
         setup();
-        function crestAt(d, x) { const pts = dunes[d].pts, u = (x + W * 0.1) / (W * 1.2) * (pts.length - 1), i = Math.max(0, Math.min(pts.length - 2, Math.floor(u))), k = u - i; return lerp(pts[i][1], pts[i + 1][1], k); }
-        function dust(x, y, n, up = 160, spread = 60) {
-            for (let i = 0; i < n; i++) grains.push({ x: x + (Math.random() - 0.5) * spread, y, vx: (Math.random() - 0.5) * 80, vy: -Math.random() * up, life: 1 + Math.random() * 1.6, age: 0, s: 1 + Math.random() * 2.5, puff: Math.random() < 0.3 });
+        const grain = (x, y, vx, vy, size, life, puff) => grains.push({ x, y, vx, vy, s: size, life, age: 0, puff });
+        function burst(x, y, n, up, spread) {
+            for (let i = 0; i < n; i++) grain(x + (Math.random() - 0.5) * spread, y, (Math.random() - 0.5) * up * 1.2, -Math.random() * up, 1.5 + Math.random() * 3, 0.9 + Math.random() * 1.4, Math.random() < 0.22);
+        }
+        // sand pouring from a mouth in the rock down to the desert floor
+        function drawFall(g, t, f, x, top, bottom) {
+            const w = f.w, len = bottom - top, sway = k => Math.sin(t * 1.7 + k * 6 + f.x) * w * 0.1;
+            const edge = (k, u) => [x + k * w * (0.42 + 0.75 * u * u) + sway(u + k), top + len * u];
+            g.beginPath(); g.moveTo(...edge(-1, 0)); for (let i = 1; i <= 8; i++) g.lineTo(...edge(-1, i / 8)); for (let i = 8; i >= 0; i--) g.lineTo(...edge(1, i / 8)); g.closePath();
+            g.fillStyle = lin(g, x - w, 0, x + w, 0, [[0, C.fall[0]], [0.4, C.fall[1]], [0.55, C.fall[2]], [0.75, C.fall[1]], [1, C.fall[0]]]); g.fill();
+            for (let i = 0; i < 16; i++) {
+                const u = (t * (0.6 + (i % 4) * 0.13) + i * 0.0731) % 1, y = top + u * u * len * 0.4 + u * len * 0.6, off = Math.sin(i * 12.9) * w * 0.5 * (0.7 + u);
+                blob(g, x + off + sway(u), y, w * 0.05, w * (0.35 + u * 0.5), i % 3 ? C.fall[2] : C.fall[0]);
+            }
+            for (let i = 0; i < 6; i++) { const k = (t * 0.55 + i / 6) % 1; g.globalAlpha = 0.55 * (1 - k); blob(g, x + (i - 2.5) * w * 0.7 * (0.6 + k), bottom - k * w * 1.3, w * (0.5 + k * 1.2), w * (0.34 + k * 0.7), `rgb(${C.dust})`); }
+            g.globalAlpha = 1;
+        }
+        function drawBolt(g, b) {
+            g.save(); g.globalCompositeOperation = "lighter"; g.lineJoin = "round"; g.lineCap = "round";
+            const k = 1 - b.age / 0.45, flick = Math.sin(b.age * 70) > -0.2 ? 1 : 0.3;
+            Worlds.glow(g, b.pts[2][0], b.pts[2][1], H * 0.22, night ? "#c8a0ff" : "#fff0c0", 0.55 * k * flick);
+            for (const [w, c] of [[7, night ? "rgba(180,140,255,.35)" : "rgba(255,220,150,.4)"], [2, "#ffffff"]]) { g.globalAlpha = k * flick; stroke(g, b.pts, c, w); stroke(g, b.fork, c, w * 0.6); }
+            g.restore();
         }
 
         return {
             resize(w, h) { W = w; H = h; setup(); },
             draw(g, t, dt, inp) {
-                const px = inp.px || 0, py = inp.py || 0, unit = Math.min(W, H);
-                if (!sky) sky = lin(g, 0, 0, 0, horizon * 1.05, [[0, C.sky[0]], [0.45, C.sky[1]], [0.8, C.sky[2]], [1, C.sky[3]]]);
+                const px = inp.px || 0, py = inp.py || 0, unit = Math.min(W, H), s = worm.s;
+                if (!preview && t > nextRoar) { roar = t; nextRoar = t + 9 + Math.random() * 6; }
+                const ro = Math.max(0, Math.sin(Math.min(1, Math.max(0, (t - roar) / 2.6)) * Math.PI)), open = 0.5 + 0.5 * Math.sin(t * 0.85), pulse = 0.75 + 0.25 * Math.sin(t * 2.1);
+                if (!sky) sky = lin(g, 0, 0, 0, H * 0.64, [[0, C.sky[0]], [0.4, C.sky[1]], [0.72, C.sky[2]], [1, C.sky[3]]]);
                 g.fillStyle = sky; g.fillRect(0, 0, W, H);
-                if (night) {
-                    g.drawImage(band, -px * 4, -py * 3);
-                    for (const s of stars) { const tw = 0.3 + 0.7 * Math.abs(Math.sin(t * 0.7 + s.ph)); g.fillStyle = `rgba(255,248,235,${tw.toFixed(2)})`; g.fillRect(s.x - px * 4, s.y - py * 3, s.r, s.r); if (s.r > 1.5) Worlds.twinkle(g, s.x - px * 4, s.y - py * 3, s.r, tw, "rgb(255,240,220)"); }
-                    // the moon, huge and low, with its halo
-                    const mx = W * 0.22 - px * 6, my = horizon * 0.42 - py * 4, mr = unit * 0.11;
-                    Worlds.glow(g, mx, my, mr * 4, "#cfd8ff", 0.35); Worlds.glow(g, mx, my, mr * 1.8, "#f0f2ff", 0.5);
-                    g.fillStyle = rad(g, mx - mr * 0.3, my - mr * 0.3, mr * 0.1, mr, [[0, "#fffdf4"], [1, "#d8d6e8"]]); g.beginPath(); g.arc(mx, my, mr, 0, TAU); g.fill();
-                    g.fillStyle = "rgba(150,150,180,.35)"; for (const [cx, cy, cr] of [[-0.3, -0.2, 0.18], [0.25, 0.1, 0.24], [-0.1, 0.4, 0.12], [0.4, -0.35, 0.1]]) { g.beginPath(); g.arc(mx + cx * mr, my + cy * mr, cr * mr, 0, TAU); g.fill(); }
-                    nextShoot -= dt;
-                    if (!preview && nextShoot <= 0) { shooters.push({ x: W * U.rand(0.3, 1), y: horizon * U.rand(0, 0.4), age: 0 }); nextShoot = U.rand(4, 9); }
-                    shooters = shooters.filter(s => { s.age += dt; const k = 1 - s.age / 1.1, x = s.x - s.age * 520, y = s.y + s.age * 200; g.strokeStyle = `rgba(255,250,230,${Math.max(0, k).toFixed(2)})`; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 90, y - 35); g.stroke(); return s.age < 1.1; });
-                } else {
-                    // the sun, blazing, with a slow corona
-                    const sx = W * 0.72 - px * 6, sy = horizon * 0.35 - py * 4, sr = unit * 0.07;
-                    Worlds.glow(g, sx, sy, sr * 9, "#fff2c0", 0.55); Worlds.glow(g, sx, sy, sr * 3.5, "#ffffff", 0.75);
-                    g.save(); g.globalCompositeOperation = "lighter"; g.translate(sx, sy); g.rotate(t * 0.04);
-                    for (let i = 0; i < 16; i++) { g.rotate(TAU / 16); g.fillStyle = `rgba(255,240,190,${(0.05 + 0.03 * Math.sin(t + i)).toFixed(3)})`; g.beginPath(); g.moveTo(0, -sr); g.lineTo(sr * 0.25, -sr * 5.5); g.lineTo(-sr * 0.25, -sr * 5.5); g.closePath(); g.fill(); }
-                    g.restore();
-                    g.fillStyle = "#fffdf0"; g.beginPath(); g.arc(sx, sy, sr, 0, TAU); g.fill();
-                }
-                g.drawImage(mesas, -W * 0.1 - px * 5, -py * 3);
-                // dunes far to near; the worm breaches between the first and second; the ruins set into them
-                const off = d => [-W * 0.1 - px * 30 * dunes[d].z, -py * 10 * dunes[d].z];
-                g.drawImage(dunes[0].img, ...off(0));
-                // the caravan plodding along the farthest ridge
+                for (const st of stars) { const tw = 0.25 + 0.75 * Math.abs(Math.sin(t * 0.8 + st.ph)); g.fillStyle = `rgba(255,236,220,${tw.toFixed(2)})`; g.fillRect(st.x - px * 3, st.y - py * 2, st.r, st.r); }
+                // the eclipsed sun (night: the blood moon), enormous behind the worm's head, its rays turning
                 {
-                    const [cox, coy] = off(0), size = Math.min(W, H) / 800, run = W + 360;
-                    for (let i = 0; i < (preview ? 3 : 5); i++) {
-                        const x = (((t * 7 + W * 0.55 - i * 52 * size) % run) + run) % run - 180, step = Math.sin(t * 3 + i * 2), k = size * (i % 3 === 2 ? 0.82 : 1);
-                        g.drawImage(camel, x + cox + W * 0.1 - 23 * k, crestAt(0, x) + coy - 36 * k + Math.abs(step) * 1.6, 46 * k, 40 * k);
-                    }
-                }
-                // ---- the Sandworm ----
-                nextWorm -= dt;
-                if (!worm && nextWorm <= 0) {
-                    const x = W * U.rand(0.25, 0.75), span = unit * U.rand(0.35, 0.5);
-                    worm = { age: 0, life: 7.5, ax: x - span / 2, bx: x + span / 2, top: H * U.rand(0.12, 0.2), r: unit * U.rand(0.045, 0.06), dir: Math.random() < 0.5 ? 1 : -1, warned: false };
-                }
-                if (worm) {
-                    const w = worm; w.age += dt;
-                    const ox = -px * 30 * dunes[1].z, oy = -py * 10 * dunes[1].z, ground = x => crestAt(1, x) + 6;
-                    const head = w.age / (w.life * 0.62), len = 0.55;                      // how far along the arc its head is, and its length (of the arc)
-                    const along = u => { const x = w.dir > 0 ? lerp(w.ax, w.bx, u) : lerp(w.bx, w.ax, u), gy = ground(x); return [x + ox, lerp(gy, w.top, Math.sin(Math.PI * Math.min(1, Math.max(0, u)))) + oy + (u < 0 || u > 1 ? Math.abs(u < 0 ? u : u - 1) * w.r * 6 : 0)]; };
-                    if (w.age < 0.9) { const [x, y] = along(0); if (Math.random() < 0.6) dust(x, y, 3, 120, w.r * 2); }     // the sand boils where it will come up
-                    const n = 30;
-                    g.save();
-                    for (let i = n; i >= 0; i--) {
-                        const u = head - (i / n) * len;
-                        if (u < -0.02 || u > 1.02) continue;
-                        const [x, y] = along(u), gy = ground(w.dir > 0 ? lerp(w.ax, w.bx, u) : lerp(w.bx, w.ax, u)) + oy;
-                        if (y > gy) continue;
-                        const r = w.r * (i === 0 ? 1.12 : 0.92 + 0.1 * Math.sin(i * 0.9)) * (1 - (i / n) * 0.3);
-                        const [x2, y2] = along(u + 0.015), [x1, y1] = along(u - 0.015);
-                        g.save(); g.translate(x, y); g.rotate(Math.atan2(y2 - y1, x2 - x1));
-                        if (i === 0) ChaosArt.put(g, ChaosArt.wormHead(), 0, 0, r / 40 * (1 + Math.sin(t * 11) * 0.03));
-                        else ChaosArt.put(g, ChaosArt.wormSeg(i % 2), 0, 0, r / 34);
-                        if (night) { g.globalAlpha = 0.38; g.fillStyle = "#14082c"; g.beginPath(); g.arc(0, 0, r * 0.97, 0, TAU); g.fill(); g.globalAlpha = 1; }
-                        g.restore();
-                        if (Math.random() < 0.08) grains.push({ x, y: y + r * 0.6, vx: (Math.random() - 0.5) * 30, vy: 0, life: 1.2, age: 0, s: 1.5 + Math.random() * 2, fall: true });
-                    }
+                    const x = disc.x - px * 4, y = disc.y - py * 3, r = disc.r;
+                    Worlds.glow(g, x, y, r * 2.7, C.halo, 0.6);
+                    g.save(); g.translate(x, y); g.rotate(t * 0.025); g.globalCompositeOperation = "lighter";
+                    for (let i = 0; i < 18; i++) { g.rotate(TAU / 18); g.fillStyle = `rgba(${C.rim},${(0.07 + 0.045 * Math.sin(t * 0.9 + i * 2.1)).toFixed(3)})`; g.beginPath(); g.moveTo(r * 0.9, -r * 0.045); g.lineTo(r * (i % 2 ? 2.3 : 3.2), 0); g.lineTo(r * 0.9, r * 0.045); g.closePath(); g.fill(); }
                     g.restore();
-                    const [ex, ey] = along(0), [dx, dy] = along(1);
-                    if (head > 0 && head - len < 0.05 && Math.random() < 0.5) dust(ex, ey, 2, 180, w.r * 2);
-                    if (head > 0.95 && head - len < 1 && Math.random() < 0.6) dust(dx, dy, 3, 220, w.r * 2.4);
-                    if (head - len > 1.05) { worm = null; nextWorm = U.rand(14, 22); }      // gone once its tail is under the sand
-                }
-                g.drawImage(dunes[1].img, ...off(1));
-                const [o1x, o1y] = off(1), [o2x, o2y] = off(2);
-                g.drawImage(ruins.ribs, W * 0.62 + o1x + W * 0.1, crestAt(1, W * 0.7) - ruins.ribs.height * 0.85 + o1y + 10);
-                // the obelisk, its glyphs glowing (night) or glinting (day)
-                const obx = W * 0.14 + o2x + W * 0.1, oby = crestAt(2, W * 0.2) - ruins.obelisk.height * 0.88 + o2y;
-                g.save(); g.translate(obx + ruins.obelisk.width / 2, oby + ruins.obelisk.height); g.rotate(-0.12);
-                g.drawImage(ruins.obelisk, -ruins.obelisk.width / 2, -ruins.obelisk.height);
-                const gl = 0.45 + 0.4 * Math.sin(t * 1.1);
-                if (night) for (let k = 0; k < 7; k++) Worlds.glow(g, -ruins.obelisk.width * 0.1, -ruins.obelisk.height * (0.25 + k * 0.09), ruins.obelisk.width * 0.3, C.glyph, gl * (0.3 + 0.2 * Math.sin(t * 1.7 + k)));
-                g.restore();
-                g.drawImage(dunes[2].img, ...off(2));
-                g.drawImage(ruins.face, W * 0.66 + o2x + W * 0.1 - ruins.face.width / 2, crestAt(2, W * 0.66) - ruins.face.height * 0.7 + o2y + 10);
-                // a ridge travelling under the near sand: the worm between breaches
-                ridge.x += ridge.sp * dt; if (ridge.x > 1.15) ridge.x = -0.15;
-                const [o3x, o3y] = off(3), rx = ridge.x * W, ry = crestAt(3, rx) + o3y;
-                g.drawImage(dunes[3].img, o3x, o3y);
-                g.drawImage(ruins.rubble, -px * 34, H * 0.7 - py * 10);
-                {   // a heaped, cracked mound of sand shoving along
-                    const mx = rx + o3x + W * 0.1, mw = unit * 0.1, mh = unit * 0.032, lump = k => Math.sin(k * 21 + t * 7) * mh * 0.12;
-                    g.beginPath(); g.moveTo(mx - mw * 1.5, ry + 9); g.bezierCurveTo(mx - mw, ry + 6, mx - mw * 0.8, ry - mh * 0.3, mx - mw * 0.35, ry - mh * 0.55 + lump(1)); g.quadraticCurveTo(mx - mw * 0.1, ry - mh * 1.15 + lump(2), mx + mw * 0.18, ry - mh + lump(3)); g.quadraticCurveTo(mx + mw * 0.42, ry - mh * 1.2 + lump(4), mx + mw * 0.58, ry - mh * 0.5); g.quadraticCurveTo(mx + mw * 0.75, ry + 2, mx + mw, ry + 9);
-                    g.fillStyle = lin(g, 0, ry - mh * 0.4, 0, ry + 9, [[0, C.dune[3][0]], [1, C.dune[3][0] + "00"]]); g.fill();
-                    g.strokeStyle = C.lit; g.lineWidth = 2.4; g.stroke();
-                    g.strokeStyle = night ? "rgba(12,6,30,.55)" : "rgba(116,62,20,.5)"; g.lineWidth = 1.8; g.lineCap = "round";
-                    for (const [a, b] of [[-0.3, -0.45], [0.05, -0.1], [0.34, 0.5]]) { g.beginPath(); g.moveTo(mx + mw * a, ry - mh * 0.85); g.lineTo(mx + mw * (a + b) * 0.5 + 4, ry - mh * 0.4); g.lineTo(mx + mw * b, ry + 3); g.stroke(); }
-                    for (let k = 0; k < 6; k++) { const hop = Math.abs(Math.sin(t * 5 + k * 1.9)); g.fillStyle = C.sand[k % 3]; g.beginPath(); g.arc(mx + (k - 2.5) * mw * 0.34, ry - mh * (0.7 + hop * 0.9), 1.8 + (k % 3), 0, TAU); g.fill(); }
-                }
-                if (Math.random() < 0.5) dust(rx + o3x + W * 0.1 - unit * 0.06, ry, 1, 60, 20);
-                // grains: dust thrown up by the worm, and sand pouring off its back
-                g.fillStyle = `rgba(${C.dust},.8)`;
-                grains = grains.filter(p => {
-                    p.age += dt; p.vy += (p.fall ? 300 : 120) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-                    const k = 1 - p.age / p.life;
-                    if (p.puff) { g.globalAlpha = 0.25 * k; g.beginPath(); g.arc(p.x, p.y, p.s * 6 * (1 + p.age), 0, TAU); g.fill(); }
-                    else { g.globalAlpha = k; g.fillRect(p.x, p.y, p.s, p.s); }
-                    return p.age < p.life;
-                }).slice(-500);
-                g.globalAlpha = 1;
-                // wind blowing sand across the dunes, and a dust devil now and then
-                g.lineCap = "round";
-                for (const s of streaks) {
-                    s.x += s.v * dt; if (s.x > W + s.l) { s.x = -s.l; s.y = horizon + Math.random() * (H - horizon); }
-                    g.strokeStyle = `rgba(${C.dust},${s.a.toFixed(2)})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.l, s.y + 3); g.stroke();
-                }
-                nextDevil -= dt;
-                if (!devil && nextDevil <= 0) devil = { x: -60, y: H * U.rand(0.62, 0.8), age: 0 };
-                if (devil) {
-                    devil.age += dt; devil.x += 70 * dt;
-                    for (let i = 0; i < 26; i++) {
-                        const u = i / 26, a = t * 8 + i * 0.7, r = lerp(6, 40, u), y = devil.y - u * H * 0.22, x = devil.x + Math.sin(t * 2 + u * 3) * 10 + Math.cos(a) * r;
-                        g.fillStyle = `rgba(${C.dust},${(0.35 * (1 - u * 0.5)).toFixed(2)})`; g.beginPath(); g.arc(x, y, 2 + u * 3, 0, TAU); g.fill();
+                    g.fillStyle = rad(g, x - r * 0.2, y - r * 0.3, r * 0.1, r, [[0, C.disc[0]], [0.65, C.disc[1]], [1, C.disc[2]]]); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+                    if (night) { for (const [cx, cy, cr] of [[-0.5, -0.3, 0.16], [0.42, -0.5, 0.11], [0.6, 0.15, 0.2], [-0.66, 0.28, 0.12], [0.08, -0.74, 0.09], [-0.18, -0.6, 0.06]]) blob(g, x + cx * r, y + cy * r, cr * r, cr * r * 0.9, "rgba(90,20,24,.32)"); }
+                    else {                                                    // the shadow across the sun, leaving a blazing ring
+                        g.fillStyle = rad(g, x, y - r * 0.05, r * 0.2, r * 0.9, [[0, "#220a1e"], [1, "#4a1620"]]); g.beginPath(); g.arc(x + r * 0.02, y - r * 0.035, r * 0.9, 0, TAU); g.fill();
+                        Worlds.glow(g, x - r * 0.62, y + r * 0.7, r * 0.55, "#fffbe0", 0.9);
                     }
-                    if (devil.x > W + 80) { devil = null; nextDevil = U.rand(12, 20); }
+                    g.strokeStyle = `rgba(255,240,200,${(0.45 + 0.35 * pulse).toFixed(2)})`; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r + 3, 0, TAU); g.stroke();
+                }
+                const drift = ((t * 3) % (W * 0.04));
+                g.drawImage(storm, -W * 0.1 - px * 5 + Math.sin(t * 0.07) * W * 0.02, H * 0.02 - py * 3);
+                nextBolt -= dt;
+                if (!bolt && nextBolt <= 0) {
+                    let x = W * (Math.random() < 0.5 ? U.rand(0.04, 0.3) : U.rand(0.7, 0.96)), y = H * U.rand(0.14, 0.26);
+                    const pts = [[x, y]]; for (let i = 0; i < 8; i++) pts.push([x += U.rand(-28, 28), y += H * U.rand(0.025, 0.05)]);
+                    let fx = pts[3][0], fy = pts[3][1]; const fork = [[fx, fy]]; const side = Math.random() < 0.5 ? -1 : 1; for (let i = 0; i < 4; i++) fork.push([fx += side * U.rand(8, 30), fy += U.rand(8, 30)]);
+                    bolt = { pts, fork, age: 0 }; nextBolt = U.rand(2.5, 7);
+                }
+                if (bolt) { bolt.age += dt; if (bolt.age > 0.45) bolt = null; else drawBolt(g, bolt); }
+                g.drawImage(far, -W * 0.05 - px * 9 + drift * 0, -py * 4);
+                const bx = -px * 15, by = -py * 6;
+                g.drawImage(back, -W * 0.05 + bx, by);
+                // the kings' eyes and their brows' stones burning
+                for (const k of [0.128, 0.872]) for (const q of [-1, 1]) {
+                    const x = W * k + q * fs * 0.29 + bx, y = H * 0.345 - fs * 0.46 + by, f = 0.7 + 0.3 * Math.sin(t * 1.4 + k * 9) + ro * 0.4;
+                    Worlds.glow(g, x, y, fs * 0.5, C.glyph, Math.min(1, 0.7 * f));
+                    blob(g, x, y, fs * 0.13, fs * 0.045, "#e8fffc", q * -0.08);
+                }
+                for (const f of falls) drawFall(g, t, f, f.x + bx, f.top + by, H * 0.745 + by);
+                const mx = -px * 20, my = mid.y - py * 8;
+                g.drawImage(mid, -W * 0.05 + mx, my);
+                g.lineWidth = 2;
+                for (const c of chains) {
+                    const x = c.x + mx, deck = my + H * 0.24 * 0.14 + 4, sw = Math.sin(t * 0.9 + c.ph) * 7;
+                    g.strokeStyle = "#3a1c18";
+                    for (let q = 0; q < c.len; q += 9) { g.beginPath(); g.ellipse(x + sw * q / c.len, deck + q, (q / 9) % 2 ? 1.4 : 3.2, 5, 0, 0, TAU); g.stroke(); }
+                    const lx = x + sw, yy = deck + c.len;
+                    Worlds.glow(g, lx, yy - 6, unit * 0.075, "#ffb02e", 0.65 + 0.2 * Math.sin(t * 7 + c.ph));
+                    g.fillStyle = "#3a1c18"; g.beginPath(); g.arc(lx, yy, 11, 0, Math.PI); g.fill();
+                    for (const [w, h, col] of [[9, 22, "#ff7a1a"], [5, 14, "#ffe27a"]]) { g.fillStyle = col; g.beginPath(); g.moveTo(lx - w, yy); g.quadraticCurveTo(lx - w, yy - h * 0.55, lx + Math.sin(t * 9 + c.ph + h) * 4, yy - h); g.quadraticCurveTo(lx + w, yy - h * 0.5, lx + w, yy); g.closePath(); g.fill(); }
+                }
+                // ---- the whirlpool, turning ----
+                const vx = W * 0.5 - px * 22, vy = worm.base - py * 8, vrx = Math.max(unit * 0.62, W * 0.36), vry = H * 0.17;
+                g.save(); g.translate(vx, vy + H * 0.035); g.scale(vrx / (vortex.width / 2), vry / (vortex.height / 2)); g.rotate(-t * 0.16 - ro * 0.3); g.drawImage(vortex, -vortex.width / 2, -vortex.height / 2); g.restore();
+                Worlds.glow(g, vx, vy, s * 2.4, C.halo, 0.28 + ro * 0.2);
+                // what the sand is taking: blocks, jars and drums circling in
+                const piece = (d, front2) => {
+                    const x = vx + Math.cos(d.a) * d.r * vrx, y = vy + H * 0.035 + Math.sin(d.a) * d.r * vry;
+                    if ((Math.sin(d.a) > 0.12) !== front2) return;
+                    const q = unit * 0.017 * d.s * (0.45 + d.r * 0.75);
+                    g.save(); g.translate(x, y); g.rotate(Math.sin(t * 0.8 + d.spin) * 0.5 + d.spin * 0.2);
+                    if (d.kind === 0) { shape(g, [[-q, -q * 0.6], [q * 0.7, -q], [q, q * 0.2], [-q * 0.8, q * 0.5]], C.stone[0], 1.6); shape(g, [[q * 0.7, -q], [q, q * 0.2], [q * 0.3, q * 0.35]], C.stone[1]); }
+                    else if (d.kind === 1) { blob(g, 0, -q * 0.3, q * 0.6, q * 0.8, night ? "#a86048" : "#d8743a"); g.fillStyle = C.stone[1]; g.fillRect(-q * 0.3, -q * 1.35, q * 0.6, q * 0.4); }
+                    else { shape(g, [[-q * 1.4, -q * 0.35], [q * 1.2, -q * 0.4], [q * 1.2, q * 0.35], [-q * 1.4, q * 0.4]], C.stone[0], 1.4); blob(g, q * 1.2, 0, q * 0.2, q * 0.38, C.stone[1]); }
+                    g.restore();
+                    blob(g, x, y + q * 0.55, q * 1.4, q * 0.3, `rgba(${C.dust},.55)`);
+                };
+                for (const d of debris) { d.a += (0.16 + 0.12 / (d.r + 0.2)) * dt; d.r -= dt * 0.012; if (d.r < 0.17) d.r = 0.95; piece(d, false); }
+                // ---- the Sandworm ----
+                const sway = Math.sin(t * 0.55) * 0.032, breathe = Math.sin(t * 1.15) * s * 0.035, shake = ro * Math.sin(t * 46) * s * 0.018;
+                const wx = worm.x - px * 18, wy = worm.base - py * 8;
+                const hole = { x: wx + s * 0.55, y: wy + s * 0.14, rx: s * 1.55, ry: s * 0.34 };
+                blob(g, hole.x, hole.y, hole.rx * 1.12, hole.ry * 1.25, "rgba(30,6,14,.55)");          // the hole it comes out of
+                g.save();
+                g.beginPath(); g.moveTo(-W, -H); g.lineTo(W * 2, -H); g.lineTo(W * 2, hole.y); g.lineTo(hole.x + hole.rx, hole.y); g.ellipse(hole.x, hole.y, hole.rx, hole.ry, 0, 0, Math.PI); g.lineTo(-W, hole.y); g.closePath(); g.clip();
+                g.translate(wx, worm.y - py * 8); g.rotate(sway * 0.6); g.translate(shake + Math.sin(sway) * s * 0.7, breathe - ro * s * 0.09);
+                g.drawImage(worm.art, -worm.ax, -worm.ay);
+                // the throat: fire far down it
+                const mouth = g.createRadialGradient(0, s * 0.04, s * 0.02, 0, 0, s * 0.92);
+                mouth.addColorStop(0, C.throat[0]); mouth.addColorStop(0.16 + ro * 0.1, C.throat[1]); mouth.addColorStop(0.36 + ro * 0.12, C.throat[2]); mouth.addColorStop(0.68, C.throat[3]); mouth.addColorStop(1, C.gum[1]);
+                g.fillStyle = mouth; g.beginPath(); g.arc(0, 0, s * 0.92, 0, TAU); g.fill();
+                [0, 1, 2].forEach(i => {
+                    g.save(); g.rotate((i % 2 ? -1 : 1) * (t * (0.07 + i * 0.05) + ro * 0.35));
+                    const k = 1 + Math.sin(t * 2.3 + i * 1.7) * 0.016 + ro * 0.035 * (i + 1);
+                    g.scale(k, k); g.drawImage(rings[i], -s, -s); g.restore();
+                });
+                Worlds.glow(g, 0, 0, s * (0.55 + ro * 0.55), C.throat[1], 0.55 + 0.25 * pulse + ro * 0.2);
+                // the four jaws, spreading and closing; wide when it roars
+                for (let i = 0; i < 4; i++) {
+                    const a = -Math.PI * 0.75 + i * Math.PI / 2, spread = 0.72 + open * 0.14 + ro * 0.3;
+                    g.save(); g.rotate(a + Math.sin(t * 1.3 + i * 1.9) * 0.035); g.translate(s * (0.98 + ro * 0.06), 0); g.scale(spread, 0.82 + open * 0.08 + ro * 0.12); g.drawImage(jaw, -s * 0.06, -s * 0.6); g.restore();
+                }
+                if (ro > 0.05) {                                        // the roar rolls out
+                    for (let i = 0; i < 3; i++) { const k = ((t - roar) * 0.75 + i * 0.22) % 1; g.strokeStyle = `rgba(255,236,190,${(0.5 * ro * (1 - k)).toFixed(3)})`; g.lineWidth = 2 + 7 * (1 - k); g.beginPath(); g.arc(0, 0, s * (1 + k * 3), 0, TAU); g.stroke(); }
+                }
+                g.restore();                                            // (out of the clip: the sand's edge)
+                if (ro > 0.3 && !preview) burst(wx + (Math.random() - 0.5) * s * 2.6, wy, 5, 330, s * 1.2);
+                // sand boiling over the lip of the hole, and pouring off the head
+                g.lineCap = "round";
+                for (const [grow, col, w] of [[1.04, C.sand[1], 0.12], [1.0, C.dune[1][0], 0.07], [0.97, `rgba(${C.rim},.85)`, 0.018]]) {
+                    g.strokeStyle = col; g.lineWidth = s * w;
+                    g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI, j = 1 + Math.sin(i * 2.7 + t * 6) * 0.025 + Math.sin(i * 1.3 - t * 4) * 0.02, x = hole.x + Math.cos(a) * hole.rx * grow * j, y = hole.y + Math.sin(a) * hole.ry * grow * j; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+                }
+                for (let i = 0; i < 26; i++) {
+                    const a = (i * 0.618 % 1) * Math.PI, k = (t * (0.9 + (i % 5) * 0.12) + i * 0.37) % 1, x = hole.x + Math.cos(a) * hole.rx * (1 + k * 0.22), y = hole.y + Math.sin(a) * hole.ry - Math.sin(k * Math.PI) * s * (0.1 + (i % 4) * 0.06);
+                    blob(g, x, y, s * 0.022 * (1.2 - k), s * 0.018 * (1.2 - k), i % 3 ? C.sand[0] : C.sand[1]);
+                }
+                for (const d of debris) piece(d, true);
+                if (!preview) {
+                    if (Math.random() < 0.8) { const side = Math.random() < 0.5 ? -1 : 1; grain(wx + side * s * U.rand(0.75, 1.15), worm.y + s * U.rand(0.35, 0.95) - py * 8, side * U.rand(0, 18), U.rand(20, 70), 1.4 + Math.random() * 2, 1.5, false); }
+                    if (Math.random() < 0.5) burst(hole.x + (Math.random() - 0.5) * s * 2.6, hole.y + s * 0.05, 1, 150, 10);
+                }
+                g.fillStyle = `rgb(${C.dust})`;
+                grains = grains.filter(p => {
+                    p.age += dt; p.vy += 190 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+                    const k = Math.max(0, 1 - p.age / p.life);
+                    if (p.puff) { g.globalAlpha = 0.28 * k; g.beginPath(); g.arc(p.x, p.y, p.s * 5 * (1 + p.age), 0, TAU); g.fill(); }
+                    else { g.globalAlpha = k; g.fillRect(p.x, p.y, p.s, p.s * 1.8); }
+                    return p.age < p.life;
+                }).slice(-420);
+                g.globalAlpha = 1;
+                // blocks of the cliffs coming loose
+                if (t > nextRock) { nextRock = t + 5 + Math.random() * 6; const side = Math.random() < 0.5; rocks.push({ x: W * (side ? U.rand(0.2, 0.33) : U.rand(0.67, 0.8)), y: H * U.rand(0.2, 0.4), v: 20, r: 6 + Math.random() * 9, a: 0, to: H * U.rand(0.76, 0.84) }); }
+                rocks = rocks.filter(o => {
+                    o.v += 520 * dt; o.y += o.v * dt; o.a += dt * 3.5;
+                    if (o.y >= o.to) { burst(o.x, o.to, 26, 220, 24); return false; }
+                    g.save(); g.translate(o.x, o.y); g.rotate(o.a); shape(g, [[-o.r, -o.r * 0.7], [o.r * 0.8, -o.r], [o.r, o.r * 0.7], [-o.r * 0.6, o.r]], C.stone[0], 1.6); g.restore();
+                    return true;
+                });
+                // the near frame, its signs and gold alight
+                const fx = -px * 32, fy = -py * 12;
+                g.drawImage(front, -W * 0.05 + fx, fy);
+                g.save(); g.translate(W * 0.082 + fx, H * 0.93 + fy); g.rotate(-0.17);
+                for (let i = 0; i < 6; i++) Worlds.glow(g, -unit * 0.011, -H * 0.44 * (0.2 + i * 0.12), unit * 0.03, C.glyph, (night ? 0.75 : 0.45) * (0.6 + 0.4 * Math.sin(t * 1.8 - i * 0.7)));
+                Worlds.glow(g, 0, -H * 0.44 - unit * 0.03, unit * 0.065, "#ffe08a", 0.55 + 0.3 * pulse);
+                g.restore();
+                for (const [cx, cy, r] of [[0.145, 0.93, 0.11], [0.865, 0.915, 0.13], [0.72, 0.99, 0.06]]) {
+                    Worlds.glow(g, W * cx + fx, H * cy + fy, unit * r, "#ffc83a", 0.3 + 0.12 * pulse);
+                    for (let i = 0; i < 3; i++) { const k = Math.sin(t * 1.6 + i * 2.2 + cx * 20); if (k > 0.7) Worlds.glint(g, W * cx + fx + (i - 1) * unit * r * 0.45, H * cy + fy - unit * r * (0.08 + i % 2 * 0.14), unit * 0.022, (k - 0.7) * 3.3, "#fff6c8"); }
+                }
+                // sand lifting on the wind, and long streaks of it racing past
+                for (const e of rise) {
+                    e.y -= e.v * dt; e.x += (34 + e.v) * dt;
+                    if (e.y < -10) e.y = H + 10; if (e.x > W + 10) e.x = -10;
+                    g.fillStyle = `rgba(${C.dust},.75)`; g.fillRect(e.x + Math.sin(t * 2 + e.ph) * 7, e.y, e.s, e.s);
+                }
+                g.lineCap = "round";
+                for (const st of streaks) {
+                    st.x += st.v * dt; if (st.x > W + st.l) { st.x = -st.l; st.y = H * (0.35 + Math.random() * 0.65); }
+                    g.strokeStyle = `rgba(${C.dust},${st.a.toFixed(2)})`; g.lineWidth = 1.3; g.beginPath(); g.moveTo(st.x, st.y); g.lineTo(st.x - st.l, st.y + 5); g.stroke();
                 }
             }
         };

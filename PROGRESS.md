@@ -87,6 +87,12 @@ in daily." No questions can be answered until they're back.
       cloud, paper, gum, ink, water, rain, honey, barnacles, sinkhole, stone column, lava, coals), the avalanche and
       honey pour, jagged splats, the Rift's Constellation and Wish, the Oasis and Ember Trail; Angel Chorus had a bug
       (notes drawn 900px wide). The other effects were judged on a par with the rest
+- [ ] (added 2026-12-04) Secret bosses reveal themselves automatically when their parent world's boss falls (no
+      omens or riddles), each with a story scene: e.g. after the owl, tiny squirrels snatch the page and carry it
+      into the tree, the Giant Squirrel's cry, then the secret world; after the octopus, a trident speeds through
+      the sea and takes the page. The page moves to the secret boss (it has no page of its own; you get that page
+      when you beat it). Update all UI for the page switching hands.
+- [ ] (added 2026-12-04) Stats: secret worlds read "<Secret>" until unlocked
 - [ ] (added 2026-12-04) Atlas page: make the hero smaller, about 35% of its current size
 - [ ] (added mid-task; reopened 2026-12-04: the first pass kept the old layouts, rebuild both like the Lava Cave) The Sunken Dunes and Atlantis repainted like the Lava Cave: sculpted dunes with slip faces, a
       carved colossus, obelisk, skeleton, ruins, pyramids, a caravan and a repainted sandworm; Atlantis with a textured
