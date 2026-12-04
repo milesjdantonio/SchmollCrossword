@@ -410,6 +410,15 @@
 :is(.me-banner, .lb-who) .bn-lair :is(.bl-word, .bl-ammo, .bl-puff, .bl-flash, .bl-ult) { display: none; }
 :is(.me-banner, .lb-who) .bn-lair :is(.bl-flight, .bl-stage) { animation: none; }
 
+/* in a leaderboard row the portraits are tiny: the attack plays, the boss's own small fidgets don't */
+.lb-who .bl .bl-actor svg * { animation: none !important; }
+.lb-who .bl :is(.bl-actor, .bn-boss) { filter: none; }
+
+/* A scene that isn't playing has no animations at all, not paused ones: each paused one still costs a layer of its own,
+   and a long leaderboard has hundreds. Its resting styles are the portrait. */
+.bl:not(.live, .ult, .lb-row:hover .bl, #account-btn:is(:hover, :focus-visible) .bl, .look-card:hover .bl, .cl-tile:is(:hover, :focus-within, .on) .bl, .bx-prize .bl),
+.bl:not(.live, .ult, .lb-row:hover .bl, #account-btn:is(:hover, :focus-visible) .bl, .look-card:hover .bl, .cl-tile:is(:hover, :focus-within, .on) .bl, .bx-prize .bl) * { animation: none !important; }
+
 /* movement under the pointer, wherever it is */
 .lb-row:hover .bl, .lb-row:hover .bl *, #account-btn:is(:hover, :focus-visible) .bl, #account-btn:is(:hover, :focus-visible) .bl *,
 .look-card:hover .bl, .look-card:hover .bl * { animation-play-state: running !important; }
