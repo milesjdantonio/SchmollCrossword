@@ -156,19 +156,36 @@ const Boxes = (() => {
     const motion = () => U.motion() !== "still";
     const wait = ms => new Promise(r => setTimeout(r, motion() ? ms : 0));
     function openAll() {
-        if (layer || !count()) return;
+        if ((layer && layer.isConnected) || !count()) return;
+        const from = document.activeElement;
         layer = U.el("div", { class: "results in bx-layer", role: "dialog", "aria-modal": "true", "aria-label": "Opening a box" });
         const stage = U.el("div", { class: "bx-stage" });
         layer.appendChild(stage);
         document.getElementById("overlay").appendChild(layer);
-        const onKey = e => { if (e.key === "Escape" && layer && layer.classList.contains("can-close")) { e.stopPropagation(); close(); } };
+        const mine = layer;
+        // while the box screen is up the keyboard belongs to it: Escape never reaches the screen behind (mid-show it
+        // does nothing), and Tab goes round its own buttons
+        const onKey = e => {
+            if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (mine.classList.contains("can-close")) close(); return; }
+            if (e.key !== "Tab") return;
+            e.preventDefault(); e.stopPropagation();
+            const all = [...mine.querySelectorAll("button:not(:disabled)")];
+            if (all.length) all[(all.indexOf(document.activeElement) + (e.shiftKey ? all.length - 1 : 1)) % all.length].focus({ preventScroll: true });
+        };
         document.addEventListener("keydown", onKey, true);
+        addEventListener("hashchange", close);                  // (leaving the page closes it)
+        U.dialog.open(mine);
         function close() {
             document.removeEventListener("keydown", onKey, true);
-            if (layer) layer.remove();
-            layer = null;
-            Bus.emit("collection");
+            removeEventListener("hashchange", close);
+            U.dialog.close(mine);
+            mine.remove();
+            if (layer === mine) layer = null;
+            Bus.emit("collection");                             // (the buttons that open boxes are drawn again)
+            const back = from && from.isConnected && from !== document.body ? from : document.querySelector(".results.in .rq-open, .results.in .res-actions button");
+            if (back) back.focus({ preventScroll: true });
         }
+        if (from && from.blur) from.blur();
         Mascot.hush();
         openNext(stage, close);
     }
@@ -176,7 +193,8 @@ const Boxes = (() => {
         const boxes = list();
         if (!boxes.length) { close(); return; }
         const box = boxes[0], k = kindOf(box.kind);
-        layer.classList.remove("can-close");
+        const mine = layer, gone = () => !mine.isConnected;        // (closed part way: the show stops there)
+        mine.classList.add("can-close");                           // until it's opened, Escape means Later
         // 1. the box: drops in, then you open it (or it opens by itself after a moment)
         const boxEl = U.el("button", { type: "button", class: "bx-box drop", "aria-label": `Open your ${k.name}`, html: boxSvg(box.kind, 180) });
         const caption = U.el("p", { class: "bx-caption" }, U.el("b", { text: k.name }), U.el("em", { text: k.holds }), U.el("span", { text: box.from || "" }));
@@ -184,7 +202,10 @@ const Boxes = (() => {
         const charge = U.el("i", { class: "bx-charge", "aria-hidden": "true", style: { "--c": k.colors[2] } });
         stage.replaceChildren(U.el("div", { class: "bx-glow", style: { "--c": k.colors[0] } }), U.el("div", { class: "bx-spot" }, charge, boxEl), caption, hint);
         Sound.play("thud");
+        boxEl.focus({ preventScroll: true });
         await new Promise(res => { let done = false; const go = () => { if (done) return; done = true; res(); }; boxEl.addEventListener("click", go, { once: true }); setTimeout(go, motion() ? 2600 : 0); });
+        if (gone()) return;
+        mine.classList.remove("can-close");
         hint.remove();
         // 2. it shakes harder and harder, then bursts open
         // light gathers behind it and leaks from under the lid, and sparks are drawn in
@@ -196,6 +217,7 @@ const Boxes = (() => {
                 for (let j = 0; j < 4 + i * 3; j++) { const a = j / (4 + i * 3) * Math.PI * 2 + i; FX.burst({ x: x + Math.cos(a) * 190, y: y + Math.sin(a) * 190, n: 1, colors: [k.colors[2], "#ffffff"], shape: "spark", angle: a + Math.PI, spread: 0.05, even: true, speed: [380, 420], gravity: 0, drag: 0.6, life: [0.34, 0.42], size: [2, 4], glow: true }); }
             }
             Sound.play("pop"); await wait(420 - i * 50);
+            if (gone()) return;
         }
         // the prize is decided now, and saved straight away (taken off the box list in the same write)
         const item = roll(box.kind);
@@ -210,8 +232,10 @@ const Boxes = (() => {
         const b = boxEl.getBoundingClientRect();
         if (typeof FX !== "undefined") { FX.flash(k.colors[2], 380, 0.6); FX.burst({ x: b.left + b.width / 2, y: b.top + b.height / 2, n: 40, colors: [k.colors[2], "#ffffff", k.colors[0]], shape: "star", speed: [160, 420], gravity: 260, life: [0.6, 1.1], size: [4, 9] }); }
         await wait(550);
+        if (gone()) return;
         // 3. the reel: fillers from everything, the prize near the end, a marker in the middle
         await spin(stage, item, box.kind);
+        if (gone()) return;
         // 4. the reveal
         const color = Collection.RARITY_COLOR[item.rarity];
         const canUse = !!Collection.KIND[item.kind];
@@ -300,7 +324,7 @@ const Boxes = (() => {
         stage.replaceChildren(reel);
         const width = reel.clientWidth || 800;
         const end = AT * CARD + CARD / 2 - width / 2 + (Math.random() - 0.5) * CARD * 0.6;     // land somewhere on the prize's card
-        if (!motion()) { reel.remove(); return; }
+        if (!motion() || !stage.isConnected) { reel.remove(); return; }
         const T = 5200, start = performance.now(), ease = x => 1 - Math.pow(1 - x, 4);
         let lastCard = -1;
         await new Promise(res => {
@@ -309,12 +333,13 @@ const Boxes = (() => {
                 strip.style.transform = `translateX(${-pos}px)`;
                 const card = Math.floor((pos + width / 2) / CARD);
                 if (card !== lastCard) { lastCard = card; Sound.play("tile", card); }
-                if (x < 1) requestAnimationFrame(step); else res();
+                if (x < 1 && stage.isConnected) requestAnimationFrame(step); else res();
             };
             requestAnimationFrame(step);
         });
         reel.classList.add("landed");
         strip.children[AT].classList.add("won");
+        if (!stage.isConnected) return;
         await wait(900);
         reel.classList.add("done");                       // the reel clears the stage for the prize
         await wait(260);
