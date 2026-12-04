@@ -35,3 +35,64 @@ test("the vague one-word clues stay rewritten", () => {
     }
     assert.deepEqual(left.slice(0, 10), []);
 });
+
+// Expert and secret-world puzzles (and the Hard dailies) don't get the plain replacement: harder-clues.tsv has a
+// harder one for each answer, as answer | for the challenge-size secret worlds | for expert | for the Celestial Rift.
+const harder = new Map(readFileSync(new URL("harder-clues.tsv", import.meta.url), "utf8").split(String.fromCharCode(10)).map(l => l.trim()).filter(Boolean)
+    .map(l => l.split("|")).map(([a, ...tiers]) => [a, tiers]));
+const plain = new Set(rows.flatMap(([a, old, now]) => [`${a}|${old}`, `${a}|${now}`]));
+const SECRET = ["hollow", "atlantis", "dunes", "cave", "rift"];
+const daily = new URL("../../main/resources/daily/", import.meta.url);
+
+function stillPlain(folder, wanted) {
+    const found = [];
+    for (const file of readdirSync(folder)) {
+        if (!file.endsWith(".json")) continue;
+        const puzzle = JSON.parse(readFileSync(new URL(file, folder), "utf8"));
+        if (!puzzle.across || !wanted(file, puzzle)) continue;
+        const entries = [...puzzle.across, ...puzzle.down];
+        const clues = new Set(entries.map(e => e.clue.toLowerCase()));
+        const answers = new Set(entries.map(e => e.answer));
+        const fits = clue => !clues.has(clue.toLowerCase()) && !(clue.toUpperCase().match(/[A-Z]+/g) || []).some(w => answers.has(w));
+        const defining = !file.startsWith("20") && (([, w, level]) => level <= 4 && course[w][level - 1].startsWith("defin"))(file.match(/^(\w+?)-(\d)/));
+        for (const e of entries) {
+            if (!plain.has(`${e.answer}|${e.clue}`) || !harder.has(e.answer)) continue;
+            if (harder.get(e.answer).some(c => fits(c) && !(defining && (c.includes("___") || c.endsWith("?"))))) found.push(`${file} ${e.answer} "${e.clue}"`);
+        }
+    }
+    return found.slice(0, 10);
+}
+
+test("harder clues say more than one word and don't give the answer away", () => {
+    assert.ok(harder.size > 150);
+    for (const [answer, tiers] of harder) {
+        assert.equal(tiers.length, 3, answer);
+        for (const clue of tiers) {
+            assert.ok(clue.includes(" "), `${answer}: ${clue}`);
+            assert.ok(!(clue.toUpperCase().match(/[A-Z]+/g) || []).includes(answer), `${answer}: ${clue}`);
+        }
+    }
+});
+
+test("expert and secret-world puzzles keep their harder clues", () => {
+    assert.deepEqual(stillPlain(campaign, (file, p) => !styled(file) && (p.difficulty === "expert" || SECRET.includes(file.split("-")[0]))), []);
+    assert.deepEqual(stillPlain(daily, (file, p) => p.difficulty === "hard" || p.difficulty === "expert"), []);
+});
+
+test("the shipped dailies have none of the vague one-word clues", () => {
+    const vague = new Map(rows.map(([a, old, now]) => [`${a}|${old}`, now]));
+    const left = [];
+    for (const file of readdirSync(daily)) {
+        if (!file.endsWith(".json")) continue;
+        const puzzle = JSON.parse(readFileSync(new URL(file, daily), "utf8"));
+        if (!puzzle.across) continue;
+        const entries = [...puzzle.across, ...puzzle.down];
+        const clues = new Set(entries.map(e => e.clue.toLowerCase()));
+        const answers = new Set(entries.map(e => e.answer));
+        for (const e of entries) {
+            const now = vague.get(`${e.answer}|${e.clue}`);
+            if (now && !clues.has(now.toLowerCase()) && !now.toUpperCase().match(/[A-Z]+/g).some(w => answers.has(w))) left.push(`${file} ${e.answer} "${e.clue}"`);
+        }
+    }
+    assert.deepEqual(left.slice(0, 10), []);
+});
