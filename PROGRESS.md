@@ -87,7 +87,8 @@ in daily." No questions can be answered until they're back.
       cloud, paper, gum, ink, water, rain, honey, barnacles, sinkhole, stone column, lava, coals), the avalanche and
       honey pour, jagged splats, the Rift's Constellation and Wish, the Oasis and Ember Trail; Angel Chorus had a bug
       (notes drawn 900px wide). The other effects were judged on a par with the rest
-- [x] (added mid-task) The Sunken Dunes and Atlantis repainted like the Lava Cave: sculpted dunes with slip faces, a
+- [ ] (added 2026-12-04) Atlas page: make the hero smaller, about 35% of its current size
+- [ ] (added mid-task; reopened 2026-12-04: the first pass kept the old layouts, rebuild both like the Lava Cave) The Sunken Dunes and Atlantis repainted like the Lava Cave: sculpted dunes with slip faces, a
       carved colossus, obelisk, skeleton, ruins, pyramids, a caravan and a repainted sandworm; Atlantis with a textured
       city, a sculpted sea king, a processional road, a rebuilt temple and arch, and a richer reef
 - [x] Changelog (added overnight): "a changelog that shows in settings, with every change made ever with the version
