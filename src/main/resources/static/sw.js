@@ -20,7 +20,7 @@ self.addEventListener("install", event => {
             const html = await res.clone().text();
             await (await caches.open(PAGES)).put("/", res);
             // everything the page links to: its scripts, stylesheets and fonts (one failure doesn't stop the rest)
-            const links = [...new Set([...html.matchAll(/(?:src|href)="((?:js|css|vendor|fonts)\/[^"?#]+)"/g)].map(m => "/" + m[1]))];
+            const links = [...new Set([...html.matchAll(/(?:src|href)="((?:v\/)?(?:js|css|vendor|fonts)\/[^"?#]+)"/g)].map(m => "/" + m[1]))];
             const files = await caches.open(FILES);
             await Promise.all(links.map(u => files.add(u).catch(() => {})));
         } catch (err) { /* offline while installing: it tries again next visit */ }
@@ -37,7 +37,7 @@ self.addEventListener("activate", event => {
 
 // A new page links to new versions of the files: the kept old versions (by their content names) are let go
 async function prune(html) {
-    const linked = new Set([...html.matchAll(/(?:src|href)="((?:js|css|vendor|fonts)\/[^"?#]+)"/g)].map(m => "/" + m[1]));
+    const linked = new Set([...html.matchAll(/(?:src|href)="((?:v\/)?(?:js|css|vendor|fonts)\/[^"?#]+)"/g)].map(m => "/" + m[1]));
     const files = await caches.open(FILES);
     for (const req of await files.keys()) {
         const path = new URL(req.url).pathname;
