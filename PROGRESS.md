@@ -654,7 +654,7 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 - [ ] Loop fixes: previews are ready at /demo/loops.html (2026-12-04; boss-music/drafts/loops-2026-12-04.py; the
       clips are local and git-ignored). Nothing in the game changed: apply the ones the user picks (songs.json loop
       points, with a short crossfade baked into the file). Rift 1 and Magma Wyrm 2 have a silent gap at the repeat.
-      The list: Old Grumble Owl 1, King Sourgum 1, Kraken 1,
+      (Void phases 2 and 3 play space-p4 and space-p5.) The list: Old Grumble Owl 1, King Sourgum 1, Kraken 1,
       Yeti 1, Thunderhead 1, Sir Squall 2, Sphinx 1, Ringmaster 1, Mega Unit X 1-3, Magma Wyrm 1-3, Void 2-5,
       Cursed Angel 1
 - [x] Cursed Angel: swap phases 3 and 4 (2026-11-26: rift-p3 is now Determined Pursuit, rift-p4 the Boss Battle #2
@@ -928,7 +928,8 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 
 ### Phase 10: Clue rewrite
 - [ ] Rewrite the bare-synonym clues in every campaign puzzle. Two batches (2026-12-04): the 600 commonest one-word
-      clues judged, the vague ones rewritten (about 4,000 clues; the list and its test are
+      clues judged, the vague ones rewritten (3,199 clues; lesson levels for trick, double, wordplay and synonym clues left
+      as they were; REVIEW.md asks about the hard worlds: use per-difficulty lists from now on; the list and its test are
       `src/test/js/vague-clues.tsv` and `clues.test.mjs`). Left: the rarer one-word clues (about 3,300 more
       pairs, many of them fair). Rule: (fair = a one-word synonym only when it points to one
       answer; otherwise a specific definition, an example or a fill-in-the-blank)
