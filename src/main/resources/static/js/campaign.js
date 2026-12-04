@@ -2471,7 +2471,8 @@ const Campaign = (() => {
                 if (kept && fight && fight.key === key) notice("🔒", kept === 1 ? "1 Word Kept" : `${kept} Words Kept`, "Your right words from last time are filled in and locked.", "good", 4200);
             }
             else if (fight && fightOn()) Sound.music(bossSong(fight.world, fight.phase), { v: 0.4, fade: 1.2, fromLoop: true });
-            if (fight && fight.key === key && special()) setChaos(1);     // the Daily Boss's arena goes wild too
+            // the arena stirs from the first phase; the Daily Boss's, which only has one, starts wilder
+            if (fight && fight.key === key && !fight.chaos) setChaos(special() ? 1 : CHAOS_OPENING);
         } catch (err) {
             waiting(false, "Couldn't load the boss's puzzle: " + err.message);
             const l = panel.querySelector(".bp-loading");
@@ -2492,6 +2493,14 @@ const Campaign = (() => {
         drawItemBar();
     }
     // how wild the arena is (chaos.js); remembered so a resumed fight gets it back
+    const CHAOS_OPENING = 0.4, CHAOS_SURGE = 0.8, CHAOS_MAX = 4.5;
+    // the boss is nearly done: the arena surges, once in each phase
+    function surgeChaos() {
+        const f = fight;
+        if (!f || f.surged === f.phase) return;
+        f.surged = f.phase;
+        setChaos(Math.min(CHAOS_MAX, (f.chaos || CHAOS_OPENING) + (special() ? 1 : CHAOS_SURGE)));
+    }
     function setChaos(level) {
         if (!fight) return;
         fight.chaos = level;
@@ -3134,7 +3143,7 @@ const Campaign = (() => {
             f.close = close;
             root.classList.toggle("boss-close", close);
             if (close) {
-                if (special() && (f.chaos || 0) < 2) setChaos(2);            // the Daily Boss's arena: wilder near the end
+                surgeChaos();
                 Sound.custom(() => { for (const t of [0, 0.24]) Sound.tone({ f: 988, f2: 740, type: "triangle", t, d: 0.2, v: 0.045 }); });
                 FX.shake(5, 300);
                 speak(U.pick(["Almost done...", "Nearly there!", "Too slow!"]), 2200);

@@ -2,7 +2,8 @@
 // everything starts going crazy" - meteors falling and planets colliding in Deep Space, lava bombs on Volcano Island,
 // lightning in Rainy City... Each world has its own set pieces, drawn on a canvas in the boss arena (behind the
 // board), and every phase after that is wilder: more of them, bigger, faster.
-//   Chaos.start(canvas, world, level)   level 1 = phase 2, 2 = phase 3, ... 4 = the Void's phase 5
+//   Chaos.start(canvas, world, level)   level 0.4 = a fight's opening, 1 = phase 2, 2 = phase 3, ... 4 = the Void's
+//                                       phase 5 (a boss that's nearly done adds a surge on top)
 //   Chaos.start(canvas, world, level, { showcase: true })   the credits: every set piece goes off in the first few
 //                                       seconds (staggered), so each boss shows all of its effects
 //   Chaos.stop()
@@ -757,7 +758,7 @@ const Chaos = (() => {
     function start(canvas, w, lvl, { showcase = false } = {}) {
         stop();
         if (!canvas || U.motion() === "still" || !WORLDS[w]) return;
-        cv = canvas; ctx = cv.getContext("2d"); world = w; level = Math.max(1, lvl);
+        cv = canvas; ctx = cv.getContext("2d"); world = w; level = Math.max(0.4, lvl);
         const rate = 0.7 + 0.45 * level;
         // showcase: set piece i first goes off at about 0.3 + 0.7i seconds (then on its own clock as usual)
         clocks = WORLDS[w].map(([fn, every], i) => ({ fn, every, acc: showcase ? Math.max(0, every - (0.3 + i * 0.7) * rate) : every * Math.random() }));

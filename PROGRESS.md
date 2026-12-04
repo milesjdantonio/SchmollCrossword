@@ -74,8 +74,10 @@ Their last message before bed (2026-12-04): "also the boss abilities need to be 
 everything else (if not already) and same for the chaos animations, also make sure they trigger properly, normally and
 in daily." No questions can be answered until they're back.
 
-- [ ] Chaos triggers checked and fixed: every boss fight (single-phase campaign bosses too), the Daily Boss, resumed
-      fights, every world, nothing left running after leaving
+- [x] Chaos triggers checked and fixed: campaign bosses had none until phase 2, so the five single-phase bosses never
+      had any. Now every fight's arena stirs from the first phase (level 0.4), each later phase is wilder, and it
+      surges once a phase when the boss is 85% done; the Daily Boss starts at 1. Checked: daily, campaign, leaving
+      (stops), coming back and reloading (restarts)
 - [ ] Chaos animations brought up to the design level of the rest
 - [ ] Boss abilities and moves brought up to the design level of the rest (weakest first; note what's judged fine)
 - [ ] (added mid-task) The Sunken Dunes and Atlantis repainted like the Lava Cave
