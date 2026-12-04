@@ -27,36 +27,37 @@ const Cosmetics = (() => {
         ["Magician", "magichat", "#a86ae8", "#26104a", "orbit", "e"], ["Fleur de Lis", "fleur", "#3a5ae0", "#0a1250", "rays", "e"],
         ["Gold Medal", "goldMedal", "#ffe88a", "#c8780a", "rays", "l"], ["Cosmic Swirl", "galaxy", "#6a4aff", "#12063a", "rainbow", "l"], ["Firework", "firework", "#2a1450", "#05020f", "rainbow", "l"]
     ].map(([name, glyph, a, b, move, r]) => ({ name, glyph, a, b, move, r }));
-    // what an icon does while it plays (by its drawn icon): its act, the pieces that come off it, and how they go
+    // what an icon does while it plays (by its drawn icon): "own", its picture moves as the thing itself does
+    // (icon-acts.js), and any loose pieces that come off it besides, and how they go
     const ICON_PLAY = {
-        star: ["spin", "sparkle", "twinkle"], seedling: ["grow", "leaf", "rise"], clover: ["spin", "clover", "fall"], drop: ["squash", "drop", "burst"],
-        leaf: ["swing", "leafAutumn", "fall"], acorn: ["hop", "acorn", "fall"], cupcake: ["hop", "candy", "burst"], lemon: ["squash", "drop", "burst"],
-        cactus: ["wiggle", "sun", "orbit"], pine: ["grow", "snowflake", "fall"], candy: ["roll", "sparkle", "burst"], book: ["tip", "page", "rise"],
-        pencil: ["shake", "sparkle", "burst"], mitten: ["wiggle", "snowflake", "fall"], shell: ["tip", "bubble", "rise"], snowman: ["hop", "snowflake", "fall"],
-        bolt: ["shake", "bolt", "burst"], snowflake: ["spin", "snowflake", "orbit"], planet: ["float", "star", "orbit"], globe: ["turn", "star", "none"],
-        owl: ["tip", "moon", "orbit"], octopus: ["squash", "bubble", "rise"], camel: ["hop", "sun", "rise"], umbrella: ["float", "drop", "fall"],
-        lolly: ["spin", "candy", "orbit"], palm: ["swing", "sun", "rise"], gift: ["shake", "confetti", "burst"], die: ["roll", "sparkle", "burst"],
-        flame: ["grow", "flame", "rise"], ghost: ["float", "sparkle", "orbit"], moon: ["swing", "star", "twinkle"], sun: ["spin", "sparkle", "orbit"],
-        gamepad: ["shake", "symbols", "burst"], trophy: ["launch", "star", "burst"], invader: ["wiggle", "symbols", "fall"], trident: ["launch", "wave", "rise"],
-        rainbow: ["grow", "cloud", "rise"], dove: ["float", "heartWhite", "rise"], robotArm: ["tip", "gear", "orbit"], shooting: ["launch", "star", "burst"],
-        volcano: ["shake", "flame", "rise"], skull: ["shake", "steam", "rise"], sparkle: ["spin", "sparkle", "burst"], heart: ["beat", "heart", "rise"],
-        swords: ["tip", "sparkle", "burst"], tophat: ["hop", "star", "burst"], magichat: ["hop", "star", "burst"], fleur: ["spin", "sparkle", "orbit"], goldMedal: ["swing", "star", "twinkle"],
-        galaxy: ["spin", "star", "orbit"], firework: ["beat", "sparkle", "burst"]
+        star: ["own", "sparkle", "none"], seedling: ["own", "leaf", "none"], clover: ["own", "clover", "none"], drop: ["own", "drop", "none"],
+        leaf: ["own", "leafAutumn", "none"], acorn: ["own", "acorn", "none"], cupcake: ["own", "candy", "none"], lemon: ["own", "drop", "none"],
+        cactus: ["own", "sun", "none"], pine: ["own", "snowflake", "none"], candy: ["own", "sparkle", "none"], book: ["own", "page", "none"],
+        pencil: ["own", "sparkle", "none"], mitten: ["own", "snowflake", "fall"], shell: ["own", "bubble", "rise"], snowman: ["own", "snowflake", "none"],
+        bolt: ["own", "bolt", "none"], snowflake: ["own", "snowflake", "fall"], planet: ["own", "star", "twinkle"], owl: ["own", "moon", "none"],
+        globe: ["turn", "star", "none"], octopus: ["own", "bubble", "rise"], camel: ["own", "sun", "none"], umbrella: ["own", "drop", "none"],
+        lolly: ["own", "candy", "none"], palm: ["own", "sun", "none"], gift: ["own", "confetti", "none"], die: ["own", "sparkle", "none"],
+        flame: ["own", "flame", "none"], ghost: ["own", "sparkle", "none"], moon: ["own", "star", "none"], sun: ["own", "sparkle", "none"],
+        gamepad: ["own", "symbols", "none"], trophy: ["own", "star", "none"], invader: ["own", "symbols", "none"], trident: ["own", "wave", "none"],
+        rainbow: ["own", "cloud", "none"], dove: ["own", "heartWhite", "none"], robotArm: ["own", "gear", "none"], shooting: ["own", "star", "none"],
+        volcano: ["own", "flame", "none"], skull: ["own", "steam", "none"], sparkle: ["own", "sparkle", "none"], heart: ["own", "heart", "rise"],
+        swords: ["own", "sparkle", "none"], tophat: ["own", "star", "none"], magichat: ["own", "star", "none"], fleur: ["own", "sparkle", "twinkle"],
+        goldMedal: ["own", "star", "none"], galaxy: ["own", "star", "twinkle"], firework: ["own", "sparkle", "none"]
     };
     // who crosses a banner (by its name): the drawn icon, how it travels, and what it leaves behind
     const BANNER_GO = {
-        "Daybreak": ["sun", "peek", "sparkle"], "Lagoon Fade": ["shell", "sail", "bubble"], "Dusk": ["moon", "swoop", "star"], "Meadow Stripes": ["bug", "sail", "leaf"],
-        "Pinstripe": ["tophat", "bounce", "sparkle"], "Polka": ["cupcake", "bounce", "candy"], "Checkmate": ["swords", "peek", "sparkle"], "Seaside": ["octopus", "peek", "bubble"],
-        "Zigzag": ["bolt", "swoop", "sparkle"], "Graph Paper": ["pencil", "sail", "sparkle"], "Brick Wall": ["wrench", "bounce", "gear"], "Tartan": ["umbrella", "rise", "drop"],
-        "Rolling Hills": ["camel", "sail", "leaf"], "Diamonds": ["sparkle", "bounce", "sparkle"], "Bubble Wrap": ["gift", "bounce", "bubble"], "Sunburst": ["sun", "rise", "sparkle"],
-        "Mermaid Scales": ["trident", "swoop", "bubble"], "Candy Cane": ["candy", "roll", "sparkle"], "Mountain Range": ["plane", "sail", "cloud"], "Crossword": ["owl", "peek", "star"],
-        "Honeycomb": ["honey", "rise", "sparkle"], "Circuit Board": ["robotArm", "peek", "gear"], "Gumdrops": ["lolly", "bounce", "candy"], "Argyle": ["book", "swoop", "page"],
-        "Retro Rings": ["target", "roll", "sparkle"], "Snowfall": ["snowman", "peek", "snowflake"], "Rising Bubbles": ["octopus", "rise", "bubble"], "Starfield": ["rocket", "swoop", "star"],
-        "Drifting Clouds": ["kite", "sail", "cloud"], "Petal Breeze": ["dove", "sail", "heartWhite"], "Barber Pole": ["die", "roll", "sparkle"], "Ocean Tide": ["shell", "sail", "drop"],
-        "Fireflies": ["owl", "peek", "sparkle"], "Rainy Night": ["umbrella", "sail", "drop"], "Confetti Fall": ["firecracker", "bounce", "confetti"], "Aurora": ["shooting", "swoop", "sparkle"],
-        "Rising Embers": ["skull", "peek", "flame"], "Neon Grid": ["invader", "sail", "symbols"], "Falling Code": ["gear", "roll", "symbols"], "Lava Flow": ["volcano", "peek", "flame"],
-        "Golden Shimmer": ["trophy", "peek", "star"], "Disco Floor": ["note", "bounce", "note"], "Comet Pass": ["planet", "rise", "star"], "Rainbow Flow": ["rainbow", "rise", "sparkle"],
-        "Holographic": ["sparkle", "bounce", "star"], "Deep Nebula": ["planet", "sail", "star"], "Thunderstorm": ["cloud", "sail", "bolt"]
+        "Daybreak": ["sun", "sunrise", "sparkle"], "Lagoon Fade": ["shell", "stay", "bubble"], "Dusk": ["moon", "sunrise", "star"], "Meadow Stripes": ["bug", "crawl", "leaf"],
+        "Pinstripe": ["tophat", "stay", "sparkle"], "Polka": ["cupcake", "stay", "candy"], "Checkmate": ["swords", "stay", "sparkle"], "Seaside": ["octopus", "peek", "bubble"],
+        "Zigzag": ["bolt", "strike", "sparkle"], "Graph Paper": ["pencil", "write", "sparkle"], "Brick Wall": ["wrench", "stay", "gear"], "Tartan": ["umbrella", "stay", "drop"],
+        "Rolling Hills": ["camel", "walk", "leaf"], "Diamonds": ["sparkle", "stay", "sparkle"], "Bubble Wrap": ["gift", "stay", "bubble"], "Sunburst": ["sun", "sunrise", "sparkle"],
+        "Mermaid Scales": ["trident", "stay", "bubble"], "Candy Cane": ["candy", "roll", "sparkle"], "Mountain Range": ["plane", "fly", "cloud"], "Crossword": ["owl", "peek", "star"],
+        "Honeycomb": ["honey", "stay", "sparkle"], "Circuit Board": ["robotArm", "stay", "gear"], "Gumdrops": ["lolly", "stay", "candy"], "Argyle": ["book", "stay", "page"],
+        "Retro Rings": ["target", "stay", "sparkle"], "Snowfall": ["snowman", "peek", "snowflake"], "Rising Bubbles": ["octopus", "rise", "bubble"], "Starfield": ["rocket", "rise", "star"],
+        "Drifting Clouds": ["kite", "soar", "cloud"], "Petal Breeze": ["dove", "flyleft", "heartWhite"], "Barber Pole": ["die", "roll", "sparkle"], "Ocean Tide": ["shell", "stay", "drop"],
+        "Fireflies": ["owl", "peek", "sparkle"], "Rainy Night": ["umbrella", "stay", "drop"], "Confetti Fall": ["firecracker", "stay", "confetti"], "Aurora": ["shooting", "streak", "sparkle"],
+        "Rising Embers": ["skull", "stay", "flame"], "Neon Grid": ["invader", "march", "symbols"], "Falling Code": ["gear", "stay", "symbols"], "Lava Flow": ["volcano", "stay", "flame"],
+        "Golden Shimmer": ["trophy", "stay", "star"], "Disco Floor": ["note", "bounce", "note"], "Comet Pass": ["planet", "drift", "star"], "Rainbow Flow": ["rainbow", "stay", "sparkle"],
+        "Holographic": ["sparkle", "stay", "star"], "Deep Nebula": ["planet", "drift", "star"], "Thunderstorm": ["cloud", "drift", "bolt"]
     };
     // every boss, as an icon that attacks (boss-looks.js); the secret worlds' show only once you've found them
     const BOSS_WORLDS = [["paper", "e"], ["garden", "e"], ["squirrel", "e"], ["candy", "e"], ["ocean", "e"], ["snow", "e"], ["rain", "e"], ["sky", "e"], ["desert", "e"], ["carnival", "e"],
@@ -73,12 +74,14 @@ const Cosmetics = (() => {
         if (!item || !item.id) return U.el("span", { class: "pi pi-none", "aria-hidden": "true" });
         if (item.boss) { const el = BossLooks.icon(item.boss, item.rarity); el.classList.toggle("live", live); return el; }
         if (item.mate) { const el = MateLooks.icon(item.mate, item.rarity); el.classList.toggle("live", live); return el; }
-        const [act, bit, how] = ICON_PLAY[item.glyph] || ["hop", "sparkle", "burst"];
+        const [act, bit, how] = ICON_PLAY[item.glyph] || ["own", "sparkle", "burst"];
         return U.el("span", { class: `pi r-${item.rarity}${item.move ? " pi-" + item.move : ""} act-${act} how-${how}${live ? " live" : ""}`, "aria-hidden": "true", "data-bit": bit, style: { "--a": item.a, "--b": item.b } },
             item.move === "rays" || item.move === "orbit" || item.move === "shine" ? U.el("i", { class: "pi-fx" }) : null,
-            item.glyph === "globe" ? spinningGlobe() : U.el("span", { class: "pi-art", html: Glyph.svg(item.glyph) }),
+            item.glyph === "globe" ? spinningGlobe() : U.el("span", { class: "pi-art", html: moving(item.glyph) }),
             how === "none" ? null : pieces("pi-bits", Glyph.svg(bit), 6));
     }
+    // a drawn icon with its moving parts, where it has them
+    const moving = key => (typeof IconActs !== "undefined" && IconActs.svg(key)) || Glyph.svg(key);
     // the Globe icon: a ball whose continents travel across it (two copies of the world side by side, so it never ends)
     const LANDS = ["M4 6C8 3.5 14 6 12.5 9.5C10.500 11.500 9 10.500 10 12.500C12 15 15.500 16 13.500 19.500C12 21.500 12 25 9 28C6.500 25 8 21.500 6.500 19.500C4 18 5 15.500 3.500 13.500C2.500 11 2.500 8 4 6Z",
         "M20 6C24 4 30 5.500 29 9C27 10 29.500 12 30 14C29 17 26.500 16 26 19C25.500 22 23.500 25 21.500 22.500C21.500 19.500 18.500 18 19 15C19.500 12.500 22.500 13 21 11C19 9.500 18.500 7.500 20 6Z",
@@ -110,6 +113,8 @@ const Cosmetics = (() => {
         ["Thunderstorm", "storm", "#2a2e48", "#0a0c18", "#e8f0ff", "l"]
     ].map(([name, style, a, b, c, r]) => ({ name, style, a, b, c, r }));
 
+    // the quick crossings leave copies of what they drop behind them
+    const TRAILED = ["swoop", "roll", "bounce", "rise", "fly", "flyleft", "streak"];
     function banner(item, { live = false } = {}) {
         if (!item || !item.id) return U.el("span", { class: "bn bn-none", "aria-hidden": "true" });
         if (item.boss) { const el = BossLooks.banner(item.boss, item.rarity); el.classList.toggle("live", live); return el; }
@@ -117,7 +122,7 @@ const Cosmetics = (() => {
         const [who, travel, trail] = BANNER_GO[item.name] || ["sparkle", "sail", "sparkle"], art = Glyph.svg(trail);
         return U.el("span", { class: `bn bn-${item.style} r-${item.rarity} go-${travel}${live ? " live" : ""}`, "aria-hidden": "true", "data-bit": who, style: { "--a": item.a, "--b": item.b, "--c": item.c } },
             U.el("i", { class: "bn-1" }), U.el("i", { class: "bn-2" }),
-            U.el("span", { class: "bn-go" }, ...[3, 2, 1].map(i => U.el("i", { class: "bn-tail", style: { "--i": i }, html: art })), U.el("i", { class: "bn-who", html: Glyph.svg(who) })),
+            U.el("span", { class: "bn-go" }, ...(TRAILED.includes(travel) ? [3, 2, 1] : []).map(i => U.el("i", { class: "bn-tail", style: { "--i": i }, html: art })), U.el("i", { class: "bn-who", html: moving(who) })),
             U.el("span", { class: "bn-bits" }, ...Array.from({ length: 5 }, (_, i) => U.el("i", { style: { "--i": i }, html: art }))));
     }
 
@@ -131,6 +136,7 @@ const Cosmetics = (() => {
         if (el.classList.contains("ult") || el.classList.contains("pi-none") || el.classList.contains("bn-none")) return;
         const art = Glyph.svg(el.dataset.bit || "sparkle");
         const ring = pieces("cos-ult", art, 12);
+        el.querySelectorAll("svg.ia").forEach(s => s.replaceWith(s.cloneNode(true)));          // its own act starts over
         el.append(ring);
         el.classList.add("ult");
         if (typeof Sound !== "undefined") Sound.play("sparkle");

@@ -31,9 +31,10 @@ deleted after everything is done.
 "make sure all the icons and banner movements are relevant to what it actually does" (a firework should explode,
 not bob; a robot arm should move its arm, not spin).
 
-- [ ] Every player icon moves as its object does
-- [ ] Every banner's traveller moves as its object does
-- [ ] Boss and companion icons skimmed for the same
+- [x] Every player icon moves as its object does (js/icon-acts.js; test `icon-acts.test.mjs`)
+- [x] Every banner's traveller moves as its object does (and crosses as it would, or stays)
+- [x] Boss and companion icons: drawn one by one already; Mega Unit X's arm animation does move its claw arm.
+- [ ] A browser look at the new movements and banner crossings (only checked as drawn still frames).
 
 ## Prepare the Render split: static site + web service
 

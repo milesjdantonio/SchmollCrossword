@@ -332,5 +332,5 @@ const Glyph = (() => {
     const style = document.createElement("style");
     style.textContent = ":root{" + Object.keys(I).map(k => `--g-${k}:url("data:image/svg+xml,${encodeURIComponent(svg(k).replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'))}")`).join(";") + "}";
     document.head.appendChild(style);
-    return { svg, node, fill, html, strip, sprite, has, names: () => Object.keys(I), EMOJI, FIND };
+    return { svg, node, fill, html, strip, sprite, has, names: () => Object.keys(I), shapes: key => I[nameOf(key)], EMOJI, FIND };
 })();
