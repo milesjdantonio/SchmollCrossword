@@ -569,19 +569,22 @@
 
     function bloomWin(game, instant) {
         if (game.surrendered) return;
+        // (the board measured before anything here changes the page: measured after, it made the browser lay out the
+        // whole page on the spot)
+        const boardBox = !instant && document.getElementById("board") ? document.getElementById("board").getBoundingClientRect() : null;
         buildSides(instant);
         if (instant) return;
 
         // the board's flowers bloom again in a wave, starting in the middle
         const size = game.puzzle.size, mid = (size - 1) / 2;
+        // (a wave that already ran is restarted through its animations: forcing a layout to restart it stalled the win)
         for (const [key, { node }] of flowerEls) {
-            const [r, c] = key.split(",").map(Number);
             const inner = node.querySelector(".bloom");
             if (!inner) continue;
-            inner.classList.remove("wave");
-            void inner.getBoundingClientRect();
+            const [r, c] = key.split(",").map(Number);
             inner.style.setProperty("--wave", (Math.hypot(r - mid, c - mid) * 0.12).toFixed(2) + "s");
-            inner.classList.add("wave");
+            if (inner.classList.contains("wave") && inner.getAnimations) for (const a of inner.getAnimations()) { a.cancel(); a.play(); }
+            else inner.classList.add("wave");
         }
 
         // petals drifting down, and butterflies leaving the board
@@ -600,7 +603,7 @@
             overlay.appendChild(petal);
         }
         document.body.appendChild(overlay);
-        const box = document.getElementById("board").getBoundingClientRect();
+        const box = boardBox || document.getElementById("board").getBoundingClientRect();
         for (let i = 0; i < 3; i++) {
             setTimeout(() => spawnCritter("butterfly", { front: true, x: box.left + box.width * (0.3 + i * 0.2), y: box.top + box.height / 2 }), 900 + i * 450);
         }

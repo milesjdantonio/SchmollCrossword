@@ -27,20 +27,33 @@
     const R0 = U.rng(1977);
     const CLUMPS = Array.from({ length: RINGS }, () => Array.from({ length: 12 }, () => 0.35 + R0() * 0.65));
 
+    // Each ring's gradient depends on its angle (in 5-degree steps) and the glow: made once and kept, because making
+    // 44 of them every frame (two halves of 22 rings) was most of what the black hole cost to draw
+    const STEPS = 72, ringCache = new Map();
+    function ringGradient(g, i, start, glow) {
+        const q = ((Math.round(start / TAU * STEPS) % STEPS) + STEPS) % STEPS, key = i * 100000 + q * 1000 + Math.round(glow * 100);
+        let cg = ringCache.get(key);
+        if (!cg) {
+            const k = i / (RINGS - 1), s0 = q / STEPS * TAU;
+            cg = g.createConicGradient(s0, 0, 0);
+            for (let j = 0; j <= 12; j++) {
+                const a = s0 + (j / 12) * TAU;
+                const doppler = 0.4 + 0.6 * (0.5 - 0.5 * Math.cos(a));        // the side spinning toward us is brighter
+                const alpha = CLUMPS[i][j % 12] * doppler * (1 - k) ** 1.15 * glow;
+                cg.addColorStop(j / 12, `rgba(${RING_COL[i]},${alpha.toFixed(3)})`);
+            }
+            if (ringCache.size > 6000) ringCache.clear();
+            ringCache.set(key, cg);
+        }
+        return cg;
+    }
     function disk(g, x, y, r, tilt, spin, back, glow) {
         g.save();
         g.translate(x, y);
         g.scale(1, tilt);
         for (let i = 0; i < RINGS; i++) {
             const k = i / (RINGS - 1), rr = r * (1.55 + k * 2.9), start = spin * (1.7 - k * 1.1);
-            const cg = g.createConicGradient(start, 0, 0);
-            for (let j = 0; j <= 12; j++) {
-                const a = start + (j / 12) * TAU;
-                const doppler = 0.4 + 0.6 * (0.5 - 0.5 * Math.cos(a));        // the side spinning toward us is brighter
-                const alpha = CLUMPS[i][j % 12] * doppler * (1 - k) ** 1.15 * glow;
-                cg.addColorStop(j / 12, `rgba(${RING_COL[i]},${alpha.toFixed(3)})`);
-            }
-            g.strokeStyle = cg;
+            g.strokeStyle = ringGradient(g, i, start, glow);
             g.lineWidth = r * 0.16;
             g.beginPath();
             if (back) g.arc(0, 0, rr, Math.PI, TAU); else g.arc(0, 0, rr, 0, Math.PI);
@@ -773,11 +786,16 @@
                 return hole.alive;
             },
             draw(g) {
-                // space darkens toward the hole: a soft falloff, no edge
-                const dim = Math.min(0.78, hole.t * 0.7), vg = g.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(W, H) * 0.6);
-                vg.addColorStop(0, `rgba(2,0,10,${dim.toFixed(3)})`); vg.addColorStop(0.55, `rgba(4,0,16,${(dim * 0.85).toFixed(3)})`); vg.addColorStop(1, `rgba(6,2,22,${(dim * 0.55).toFixed(3)})`);
-                g.fillStyle = vg;
+                // space darkens toward the hole: a soft falloff, no edge (the gradient made once, faded in with alpha)
+                const dim = Math.min(0.78, hole.t * 0.7);
+                if (!hole.vg) {
+                    hole.vg = g.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(W, H) * 0.6);
+                    hole.vg.addColorStop(0, "rgba(2,0,10,1)"); hole.vg.addColorStop(0.55, "rgba(4,0,16,.85)"); hole.vg.addColorStop(1, "rgba(6,2,22,.55)");
+                }
+                g.globalAlpha = dim;
+                g.fillStyle = hole.vg;
                 g.fillRect(-W, -H, W * 3, H * 3);
+                g.globalAlpha = 1;
                 g.globalCompositeOperation = "lighter";
                 for (const d of hole.debris) {
                     if (d.d < hole.r * 1.05) continue;
@@ -791,10 +809,14 @@
             }
         });
         c.cleanup(() => { hole.alive = false; });
+        // once space has gone dark around the hole, the scene behind waits (it can't be seen; drawing it under the
+        // hole made the win stutter), and comes back for the supernova
+        const pause = setTimeout(() => Worlds.cover(true), 1100);
+        c.cleanup(() => { clearTimeout(pause); Worlds.cover(false); });
         const swallow = boardEl.animate([
             { transform: "none", filter: "none" },
             { transform: `translate(${(cx - b.x) * 0.4}px, ${(cy - b.y) * 0.4}px) rotate(90deg) scale(.75)`, filter: "brightness(1.4)", offset: 0.45 },
-            { transform: `translate(${cx - b.x}px, ${cy - b.y}px) rotate(560deg) scale(0)`, filter: "brightness(2.2) blur(2px)" }
+            { transform: `translate(${cx - b.x}px, ${cy - b.y}px) rotate(560deg) scale(0)`, filter: "brightness(2.2)" }
         ], { duration: 1600, delay: 450, easing: "cubic-bezier(.5,0,.85,.4)", fill: "forwards" });
         c.cleanup(() => swallow.cancel());
         await c.wait(2150);
@@ -802,6 +824,7 @@
 
         // collapse... and a supernova
         hole.phase = "collapse";
+        Worlds.cover(false);
         Sound.play("implode");
         await c.wait(380);
         if (c.skipped) return;
