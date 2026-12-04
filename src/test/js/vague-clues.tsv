@@ -61,12 +61,12 @@ SORTS|Kinds|Arranges into groups
 UNION|Joining|Workers' group that bargains
 USE|Purpose|Put to work
 OMIT|Skip|Leave out
-GETS|Understands|Receives
+GETS|Understands|Catches the joke
 OAT|Grain|Grain in a bowl of porridge
 TOW|Haul|Pull behind a truck
 YEW|Evergreen|Tree whose wood made longbows
 OTHER|Alternate|Not this one
-TOY|Fiddle|Plaything
+TOY|Fiddle|Fiddle with, as an idea
 DIE|Croak|One of a pair of dice
 INK|Tattoo|Liquid in a pen
 UNIT|Module|Inch or liter, for one
@@ -96,10 +96,10 @@ VIM|Pep|Partner of vigor
 ROW|Squabble|Line of theater seats
 SPED|Raced|Drove over the limit
 ACT|Pretend|Part of a play
-GOT|Understood|Obtained
+GOT|Understood|Caught on to
 RIB|Kid|Bone in your chest
 PLANE|Jet|Flier with wings and a tail
-ENDS|Purposes|Finishes
+ENDS|Purposes|Goals that justify the means
 LESS|Minus|Opposite of more
 MESS|Pigsty|Untidy jumble
 LIE|Rest|Tell a fib
@@ -133,7 +133,7 @@ NEWS|Info|What a paper reports
 REST|Breather|Whatever is left over
 TREND|Fad|Direction things are heading
 URGE|Press|Sudden strong wish
-SEES|Dates|Notices
+SEES|Dates|Goes out with regularly
 ROT|Spoil|Go bad in the fridge
 ALERT|Notify|Wide awake
 CLUE|Hint|Detective's find
@@ -162,7 +162,7 @@ SON|Boy|Parents' male child
 ERR|Miss|Make a mistake
 ITEM|Article|Entry on a shopping list
 OWN|Admit|Have as property
-STAG|Unaccompanied|Male deer
+STAG|Unaccompanied|Kind of party for a groom-to-be
 SELL|Pitch|Trade for money
 ROUTE|Path|Mail carrier's regular round
 SNAG|Hitch|Pulled thread in a sweater
@@ -203,3 +203,9 @@ SAW|Spotted|Tool with teeth
 CAT|Kitty|Pet that purrs
 BRAVE|Bold|Like a hero facing danger
 BEES|Pollinators|Hive dwellers
+GETS|Receives|Catches the joke
+TOY|Plaything|Fiddle with, as an idea
+GOT|Obtained|Caught on to
+ENDS|Finishes|Goals that justify the means
+SEES|Notices|Goes out with regularly
+STAG|Male deer|Kind of party for a groom-to-be
