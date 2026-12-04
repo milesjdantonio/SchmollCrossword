@@ -422,6 +422,7 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       while Shatter is (`.shattered`), and the deal animation's class comes off once the squares are dealt
 - [ ] Difficulty slope: measure the curve across all levels, chart it in REVIEW.md, wait for the user's numbers,
       then apply them
+      Measured and charted (2026-12-04, `docs/difficulty-slope.svg`); waiting for the user's pick in REVIEW.md
 - [x] The world-arrival animation plays when you move on after a boss or pick the next world's level (2026-11-26:
       Next after a boss opens the map, where `heroOnMap` plays it; going to that world yourself (dock, arrows, Atlas)
       now plays it too, `go()`. Checked: Notebook's boss, then Next and the map, both show the Garden arrival. The

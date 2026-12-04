@@ -5,6 +5,20 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **Difficulty slope: pick the curve.** ![Predicted difficulty of every world](docs/difficulty-slope.svg)
+      This is a prediction from the shipped puzzles, not from anyone playing: work = answers x clue level (easy 1,
+      medium 1.5, expert 2) x how uncommon the words are. Pushing = that work divided by the boss's own solving time
+      (attacks, which also come faster later, aren't counted).
+      What stands out: a normal level grows 7 times from Notebook to Deep Space, with the sharpest jump at Volcano
+      (3.7 to 6.9, when the boards become 9x9). Boss fights grow far more, 34 times, mostly from extra phases (the
+      Void has 5). How hard each boss pushes only doubles. Acorn Woods to Coral Reef push less than Notebook's boss.
+      Choose one, or give me your own numbers:
+      - **A, gentle:** Volcano and Deep Space levels 1 to 4 become 7x7 (they drop from 6.9 to 3.7, so levels top out
+        near 4), and final bosses get shorter: Robot and Volcano 2 phases (21 to 14), the Void 3 (34 to 21). Needs new
+        7x7 puzzles for those 8 levels (I'd build and clue them by hand, no API).
+      - **B, shorter finals only:** keep every puzzle; just the phase cuts above. A quick change.
+      - **C, keep it.** Only speed up or slow down particular bosses you name.
+
 - [ ] **Icons, banners and the other new rewards.** Open the Collection (Home > Quests, or the account page's Change
       Icon). To try them all without earning them, turn on the campaign's Unlock All. Every one of the twenty bosses
       has an icon and a lair banner with its own attack; every companion has an icon and a hideout banner with its own
@@ -213,8 +227,6 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 These aren't ready yet. Each one moves up when it is.
 
-- [ ] **Difficulty slope.** A chart of how hard every campaign level is, predicted from its words, clues, grid size
-      and boss speed. Tell me what the curve should be and I'll change it.
 - [ ] **Music loops.** For each fixed song, a short preview of the loop point (the end running into the start).
       Listen for clicks, jumps, beats out of step or a cut-off note. Tracks: Old Grumble Owl 1, King Sourgum 1,
       Kraken 1, Yeti 1, Thunderhead 1, Sir Squall 2, Sphinx 1, Ringmaster 1, Mega Unit X 1-3, Magma Wyrm 1-3,
