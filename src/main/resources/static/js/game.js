@@ -940,8 +940,6 @@ const Game = (() => {
             U.el("small", { class: "res-kicker", text: info.archive ? `ARCHIVE · ${new Date(p.date + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }).toUpperCase()} · ${p.difficulty.toUpperCase()}` : (info.campaign ? (info.campaign.special ? "BOSS" : `${(Worlds.byId[info.campaign.world] || {}).secret ? "SECRET WORLD" : "WORLD " + (info.campaign.si + 1)} · ${info.campaign.boss ? "BOSS FIGHT" : "LEVEL " + info.campaign.level}`) : "DAILY · " + p.difficulty.toUpperCase()) + (info.practice ? " · PRACTICE" : "") }),
             U.el("h2", { id: "res-title", class: "res-title", text: info.campaign ? (info.campaign.boss ? "Boss Defeated" : "Level Cleared") : U.pick(["Solved", "Brilliant", "Nailed It", "Well Done"]) }),
             U.el("div", { class: "res-time" }, U.el("span", { text: "TIME" }), U.el("b", { text: U.fmtTime(info.seconds) })));
-        // boxes waiting to be opened (this solve's, or from before) are offered at the top, where they're seen
-        if (typeof Boxes !== "undefined" && Boxes.count()) card.appendChild(drawBoxReady(U.el("div", { class: "rq-ready" })));
         if (info.best != null) {
             card.appendChild(U.el("div", { class: "res-pb" }, U.el("b", { text: "New Personal Best" }), U.el("span", { text: `${cap(p.difficulty)} · ${U.fmtTime(info.best - info.seconds)} faster` })));
             setTimeout(() => { if (card.isConnected) Sound.play("achievement"); }, 700);
@@ -968,6 +966,7 @@ const Game = (() => {
         }
         if (info.campaign) campaignResults(card, info.campaign);
         if (info.quests && info.quests.length) card.appendChild(questResults(info.quests));
+        else if (typeof Boxes !== "undefined" && Boxes.count()) card.appendChild(U.el("div", { class: "res-quests" }, drawBoxReady(U.el("div", { class: "rq-ready" }))));     // (boxes still waiting from before)
         if (info.note) card.appendChild(U.el("p", { class: "res-note", text: info.note }));
         if ((p.mode === "daily" || info.daily) && info.counted && typeof Leaderboard !== "undefined") {
             const box = U.el("div", { class: "res-leader" });               // the World Leaderboard: post this daily
@@ -1069,6 +1068,8 @@ const Game = (() => {
             box.appendChild(row);
             if (q.done) setTimeout(() => { if (row.isConnected) Sound.play("achievement"); }, 1200 + i * 350);
         });
+        // boxes to open: straight from here (the box opens over the results)
+        if (typeof Boxes !== "undefined" && Boxes.count()) box.appendChild(drawBoxReady(U.el("div", { class: "rq-ready" })));
         return box;
     }
     // the boxes waiting, on the results card: the next ones' own art and a button. Drawn again after boxes are opened.

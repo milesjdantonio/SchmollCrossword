@@ -70,7 +70,7 @@
 /* ---- the results card: the quests this solve moved along ---- */
 .res-quests { display: grid; gap: 6px; max-width: 360px; margin: 14px auto 0; text-align: left; }
 .res-quests > small { color: var(--accent); font-weight: 900; text-align: center; }
-.rq-ready { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 12px; max-width: 360px; margin: 14px auto 12px; padding: 12px; border-radius: 16px; background: radial-gradient(120% 180% at 0 50%, #33255a, #120d22 60%, #000); color: #fff; text-align: left; }
+.rq-ready { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 12px; margin-top: 4px; padding: 12px; border-radius: 16px; background: radial-gradient(120% 180% at 0 50%, #33255a, #120d22 60%, #000); color: #fff; text-align: left; }
 .rq-ready.empty { display: block; padding: 12px; text-align: center; }
 .rq-boxes { display: flex; }
 .rq-boxes > span + span { margin-left: -26px; }
