@@ -62,3 +62,13 @@ test("Clear Water and a new phase leave nothing of the boss's behind", () => {
         assert.match(body, new RegExp(`f\\.${s} = null`), s);
     assert.match(body, /f\.drips = \[\]/);
 });
+
+test("each secret world's reveal has its own soundtrack, in place of beeps", async () => {
+    const { existsSync } = await import("node:fs");
+    const heist = read("js/heist.js"), travel = read("js/travel.js");
+    for (const w of ["hollow", "atlantis", "dunes", "cave", "rift"]) assert.ok(existsSync(new URL(`../../main/resources/static/audio/sfx/scene/reveal-${w}.mp3`, import.meta.url)), w);
+    assert.match(heist, /scene\.cue = "scene\/reveal-" \+ secret/);
+    assert.match(travel, /cue: "scene\/reveal-rift"/);
+    assert.doesNotMatch(heist, /s\.tone\(/);
+    assert.doesNotMatch(travel.slice(travel.indexOf("S.rift = {"), travel.indexOf("async function perform(")), /s\.tone\(/);
+});

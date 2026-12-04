@@ -317,6 +317,31 @@ const Sound = (() => {
         src.connect(gain).connect(fxBus);
         src.start(ctx.currentTime + t);
     }
+    // A scene's soundtrack (audio/sfx/<name>.mp3), on the effects volume. It runs on the scene's clock: if the file
+    // arrives late it starts partway in, and a skipped scene stops it.
+    function cue(name, { v = 1 } = {}) {
+        let src = null, gain = null, dead = false;
+        const handle = { stop(fade = 0.4) {
+            dead = true;
+            if (!src) return;
+            gain.gain.setTargetAtTime(0.0001, ctx.currentTime, fade / 4);
+            src.stop(ctx.currentTime + fade);
+            src = null;
+        } };
+        if (!Settings.get("sound") || !init() || !ready()) return handle;
+        const asked = ctx.currentTime;
+        load(`audio/sfx/${name}.mp3`).then(buf => {
+            const late = ctx.currentTime - asked;
+            if (!buf || dead || late >= buf.duration) return;
+            src = ctx.createBufferSource();
+            gain = ctx.createGain();
+            src.buffer = buf;
+            gain.gain.value = v;
+            src.connect(gain).connect(fxBus);
+            src.start(0, Math.max(0, late));
+        });
+        return handle;
+    }
     // Music: two buses under the Master Volume, each with its own slider and no switch:
     // Boss Music (boss songs, the story, winning and losing: music() below) and Level Music (levelSong()). A slider
     // at 0 is off: that kind of song isn't even downloaded.
@@ -474,5 +499,5 @@ const Sound = (() => {
     }
 
     const hasSong = async name => !!(await songList())[name];
-    return { play, custom, sample, bossLevel, preload, preloadMusic, music, stopMusic, hasSong, buildDone, levelSong, get levelSongName() { return song ? song.name : null; }, get bossMusicOn() { return musicOn(); }, get musicPlaying() { return track ? track.name : null; }, tone, noise, chord, midi, init, LIB, get ctx() { return ctx; } };
+    return { play, custom, sample, cue, bossLevel, preload, preloadMusic, music, stopMusic, hasSong, buildDone, levelSong, get levelSongName() { return song ? song.name : null; }, get bossMusicOn() { return musicOn(); }, get musicPlaying() { return track ? track.name : null; }, tone, noise, chord, midi, init, LIB, get ctx() { return ctx; } };
 })();

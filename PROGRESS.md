@@ -7,9 +7,16 @@ deleted after everything is done.
 
 - [x] "make creative new boss backgrounds for every boss fight": a painted lair for all 20 bosses (js/lairs.js and
   lairs-a..d.js; gallery at /demo/lairs.html; test lairs.test.mjs). Checked as rendered pictures, not in a browser.
-- [ ] "make sure every boss ability works and also has effects that easily tell you when its active, a lot of
-  abilities do this already but there's a few that don't"
-- [ ] "use more professional noises for the secret world reveals"
+- [x] "make sure every boss ability works and also has effects that easily tell you when its active": all 109 boss
+  moves and the abilities checked by reading the code (test boss-signs.test.mjs keeps it so). New signs: chips for
+  Barnacles, Molten Letters, Glitch, Dune Shift, Wish, Sapling, Lava Lamp; Kelp on the boss's board; outlines on
+  squares you can still repair. Fixed: barnacles, melting and running letters stayed through Clear Water and new
+  phases; Heatwave did nothing in campaign fights (now a heat haze); Firewall did nothing in the Boss (now takes
+  abilities); Reboot did nothing with nothing locked. Still wants a real fight in a browser.
+- [x] "use more professional noises for the secret world reveals": all five reveals have their own soundtrack now
+  (orchestra, impacts, recorded sounds, timed to the picture) in static/audio/sfx/scene/, replacing the synth beeps.
+  Made by boss-music/drafts/composed-2026-12-04/reveals.py (synth in boss-music/drafts/synth). Claude can't listen;
+  the user should. showreel/secret-world-reveals.mp4 still has the old sounds (re-record needs a browser).
 - [ ] Then: the rest of this file.
 
 ## How to pick up after a break

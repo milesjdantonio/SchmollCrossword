@@ -108,6 +108,9 @@ FluidSynth):
                   flute); secret-hollow: Something in the Roots (A minor, pizzicato, clarinet, wood knocks);
                   secret-dunes: Beneath the Sand (E Phrygian dominant, frame drum, sitar drone, shanai); secret-rift:
                   The Tear in the Sky (B minor, organ, choir, celesta)
+  sfx/scene/reveal-<world>.mp3  The soundtrack of each secret world's reveal scene, timed to its picture (2026-12-04):
+                  composed and sound-designed for the game (GeneralUser GS SoundFont by S. Christian Collins through
+                  FluidSynth, designed impacts and sweeps, and the CC0 sounds in sfx/ listed above)
 
 Level music (audio/music/level-<world>-<1..4>.mp3, added 2026-10-10): a calm song for every campaign level, each one
 different, picked to fit its world. All CC0 from https://opengameart.org/content/<page> (each page checked). For the

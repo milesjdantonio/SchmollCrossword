@@ -1336,6 +1336,7 @@ const Travel = (() => {
     //   11.6-     the hero leaps after it, the camera dives through the tear, and it floats down onto a ruin in the rift
     S.rift = {
         T: 16.8,
+        cue: "scene/reveal-rift",
         build: (D, R) => {
             const G = S.rift.geo = { ps: [], rocks: [], runes: [], cracks: [], chains: [], barV: [], bandV: [] };
             D.raw(`<filter id="tv-rift-glw" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`);
@@ -1538,9 +1539,8 @@ const Travel = (() => {
             }
             if (t < 3.5) { const rate = 0.5 + heat * 3; for (let n = 0; n < Math.floor(rate) + (Math.random() < rate % 1 ? 1 : 0); n++) s.emit("infall", 1, [800, 450]); if (Math.random() < 0.06 + heat * 0.2) s.emit("inrock", 1, [800, 450]); }
             if (t > 1.6 && t < 3.6) s.shake(2 + col * 10);
-            if (t > 0.05 && !s.once("hum")) s.tone({ f: 46, f2: 42, d: 3.4, v: 0.07 });
-            if (t > 1.2 && !s.once("breath")) { s.tone({ f: 70, f2: 110, d: 0.4, v: 0.06, type: "triangle" }); s.emit("violet", 30, [800, 450]); }
-            if (t > 1.6 && !s.once("suck")) { s.tone({ f: 160, f2: 26, d: 2.0, v: 0.1, type: "triangle" }); s.tone({ f: 900, f2: 3000, d: 2.0, v: 0.012, type: "sine" }); }
+            if (t > 1.2 && !s.once("breath")) { s.emit("violet", 30, [800, 450]); }
+            if (t > 1.6 && !s.once("suck")) { }
             // a moment of silence: one point of light
             s.setStyle("pin", "opacity", seg(t, 3.4, 3.6) * (t < 3.95 ? 1 : 0));
             s.set("pin", `translate(800 450) scale(${f(0.8 + Math.sin(t * 40) * 0.2 + seg(t, 3.8, 3.95) * 0.6)})`);
@@ -1549,7 +1549,6 @@ const Travel = (() => {
             if (ex > 0 && !s.once("boom")) {
                 s.flash("#ffffff", 1); s.shake(36);
                 s.emit("shock", 3, [800, 450]); s.emit("blast", 46, [800, 450]); s.emit("gold", 70, [800, 450]); s.emit("spark", 60, [800, 450]); s.emit("violet", 50, [800, 450]); s.emit("flare", 1, [800, 450]);
-                s.tone({ f: 90, f2: 24, d: 2.4, v: 0.3 }); s.tone({ f: 420, f2: 60, d: 0.9, v: 0.07, type: "sawtooth" }); s.tone({ t: 0.05, f: 1600, f2: 400, d: 1.2, v: 0.02 });
             }
             s.set("nova", `scale(${f(0.05 + out(clamp(ex / 1.2)) * 3.4)})`);
             s.setStyle("nova", "opacity", ex > 0 ? 1 - seg(ex, 0.3, 1.6) : 0);
@@ -1576,18 +1575,18 @@ const Travel = (() => {
             G.runes.forEach((r, i) => {
                 const d = t - r.at;
                 s.setStyle("rn" + i, "opacity", d < -0.3 ? 0.95 : d < 0 ? (Math.random() < 0.5 ? 0.2 : 1) : 0.1);
-                if (d > 0 && !s.once("rune" + i)) { s.emit("violet", 6, wp(r.x, r.y)); if (i % 4 === 0) s.tone({ f: 1300 - i * 30, f2: 500, d: 0.18, v: 0.02 }); }
+                if (d > 0 && !s.once("rune" + i)) { s.emit("violet", 6, wp(r.x, r.y)); }
             });
             // the seal shatters, the padlock cracks and falls apart
             { const d = t - 6.55; s.set("seal", d < 0 ? `rotate(${f(t * 25)})` : `rotate(${f(t * 25)}) scale(${f(1 + d * 2.5)})`); s.setStyle("seal", "opacity", d < 0 ? (t > 6.2 && Math.random() < 0.4 ? 0.3 : 0.95) : 1 - seg(d, 0, 0.35)); }
-            if (t > 6.55 && !s.once("seal")) { s.emit("violet", 34, wp(0, 30)); s.emit("ring", 1, wp(0, 30)); s.flash("#c49bff", 0.25); s.tone({ f: 1800, f2: 900, d: 0.5, v: 0.03 }); }
+            if (t > 6.55 && !s.once("seal")) { s.emit("violet", 34, wp(0, 30)); s.emit("ring", 1, wp(0, 30)); s.flash("#c49bff", 0.25); }
             s.setStyle("lockCk", "strokeDashoffset", f(90 * (1 - seg(t, 6.65, 6.9))));
             { const d = Math.max(0, t - 6.95); s.set("lock", d ? `translate(0 ${f(40 * d + 900 * d * d)}) rotate(${f(d * 160)})` : ""); s.set("lockSh", d ? `translate(${f(d * 80)} ${f(-d * 300 + d * d * 600)}) rotate(${f(-d * 300)})` : ""); s.setStyle("lock", "opacity", 1 - seg(d, 0.8, 1.2)); }
-            if (t > 6.95 && !s.once("lock")) { s.emit("spark", 20, wp(0, 40)); s.shake(6); s.tone({ f: 900, f2: 300, d: 0.25, v: 0.05, type: "triangle" }); }
+            if (t > 6.95 && !s.once("lock")) { s.emit("spark", 20, wp(0, 40)); s.shake(6); }
             // cracks run over the cage, light leaking through
             G.cracks.forEach((c, i) => {
                 s.setStyle("ck" + i, "strokeDashoffset", f(600 * (1 - seg(t, c.at, c.at + 0.5))));
-                if (t > c.at && !s.once("ck" + i)) { s.emit("gold", 6, wp(c.x, c.y)); s.tone({ f: 2400, f2: 1100, d: 0.09, v: 0.015, type: "triangle" }); }
+                if (t > c.at && !s.once("ck" + i)) { s.emit("gold", 6, wp(c.x, c.y)); }
             });
             s.setStyle("cracks", "opacity", broke ? 0 : 1);
             s.setStyle("inGlow", "opacity", broke ? 0.9 * (1 - seg(fr, 0, 0.8)) : seg(t, 7.0, 9.4) * 0.55);
@@ -1611,12 +1610,11 @@ const Travel = (() => {
                 if (!s.once("snap" + i)) {
                     const bp = wp(c.bx, c.by);
                     s.emit("link", 6, bp); s.emit("spark", 26, bp); s.emit("flare", 1, bp); s.shake(10); s.flash("#ffe7a3", 0.22);
-                    s.tone({ f: 1500, f2: 400, d: 0.22, v: 0.05, type: "triangle" }); s.tone({ f: 180, f2: 90, d: 0.35, v: 0.07, type: "sawtooth" });
                 }
             });
             // the bars bow out and creak, then the cage bursts and every piece flies
             const bulge = seg(t, 8.3, 9.35, inn);
-            [8.5, 8.9, 9.2].forEach((at, i) => { if (t > at && !s.once("creak" + i)) { s.shake(6 + i * 3); s.tone({ f: 72 - i * 6, f2: 54, d: 0.45, v: 0.07, type: "sawtooth" }); s.emit("gold", 10, wp(rnd(-120, 120), rnd(-150, 170))); } });
+            [8.5, 8.9, 9.2].forEach((at, i) => { if (t > at && !s.once("creak" + i)) { s.shake(6 + i * 3); s.emit("gold", 10, wp(rnd(-120, 120), rnd(-150, 170))); } });
             [-128, -96, -64, -32, 0, 32, 64, 96, 128].forEach((x, i) => {
                 if (!broke) { const j = bulge * 2.5; s.set("fb" + i, `translate(${f(x / 128 * bulge * 26 + rnd(-j, j))} ${f(rnd(-j, j))})`); return; }
                 const v = G.barV[i];
@@ -1634,7 +1632,6 @@ const Travel = (() => {
                 const o = wp(0, 0);
                 s.flash("#fff6d8", 0.9); s.shake(30);
                 s.emit("shard", 60, o); s.emit("gold", 60, o); s.emit("feather", 40, o); s.emit("shock", 2, o); s.emit("spark", 40, o); s.emit("flare", 1, o);
-                s.tone({ f: 110, f2: 32, d: 1.4, v: 0.24 }); s.tone({ f: 2200, f2: 900, d: 0.5, v: 0.03 }); s.tone({ t: 0.08, f: 1700, f2: 700, d: 0.4, v: 0.025 });
             }
             // ---- 4. the angel rises, unfolds its wings and beats them once
             const rise = seg(t, 9.5, 10.5, out), dash = seg(t, 11.4, 12.05, inn), strain = t > 8.3 && t < 9.4 ? bulge * 3 : 0;
@@ -1645,12 +1642,12 @@ const Travel = (() => {
             s.set("wings", `scale(${Math.max(0.001, Math.min(1.08, u)).toFixed(3)})`);
             const wr = `rotate(${f(lerp(70, 0, clamp(u)) + beat * 14)}) scale(${f(lerp(0.35, 1, clamp(u)))} ${f(1 - Math.abs(beat) * 0.12)})`;
             s.set("wL", wr); s.set("wR", wr);
-            if (t > 10.4 && !s.once("wings")) { s.emit("feather", 30, wp(0, ay - 30)); s.tone({ f: 300, f2: 140, d: 0.5, v: 0.05 }); }
+            if (t > 10.4 && !s.once("wings")) { s.emit("feather", 30, wp(0, ay - 30)); }
             // ---- 5. it slashes the sky open
             const op = seg(t, 10.6, 11.3, back);
             s.set("tear", `translate(800 170) scale(${(0.4 + 0.6 * op).toFixed(3)} ${(op * (1 + Math.sin(t * 5) * 0.04)).toFixed(3)})`);
             s.setStyle("tear", "opacity", 1 - seg(t, 12.8, 13.0));
-            if (t > 10.6 && !s.once("slash")) { s.flash("#ffd06b", 0.5); s.shake(12); s.emit("gold", 40, [800, 170]); s.tone({ f: 300, f2: 1200, d: 0.5, v: 0.05 }); }
+            if (t > 10.6 && !s.once("slash")) { s.flash("#ffd06b", 0.5); s.shake(12); s.emit("gold", 40, [800, 170]); }
             if (t > 10.7 && t < 12.7 && Math.random() < 0.5) s.emit("gold", 1, [800 + rnd(-480, 480), 170 + rnd(-40, 40)]);
             // ---- 6. the hero leaps after it into the tear, and comes out on the other side
             if (t >= 11.6 && t < 12.8) {
@@ -1985,7 +1982,9 @@ const Travel = (() => {
         requestAnimationFrame(() => el.classList.add("in"));
         // a soft rising chime when the new world appears, in the world's key
         const pitch = { paper: 0, garden: 2, squirrel: -2, candy: 5, ocean: -3, snow: 7, rain: -5, sky: 4, desert: -1, carnival: 3, arcade: 6, library: -6, robot: -4, volcano: -7, space: -8, rift: 9, hollow: -3, atlantis: -4, dunes: -2, cave: -9 }[id] || 0;
-        c.later(() => [60, 64, 67, 72].forEach((n, i) => Sound.tone({ t: i * 0.13, f: Sound.midi(n + pitch), type: "sine", d: 0.9, v: 0.05 })), (scene.T - 2.2) * 1000);
+        // a scene with its own soundtrack plays it; the others get the chime
+        if (scene.cue && U.motion() !== "still") { const track = Sound.cue(scene.cue); c.cleanup(() => track.stop(0.5)); }
+        else c.later(() => [60, 64, 67, 72].forEach((n, i) => Sound.tone({ t: i * 0.13, f: Sound.midi(n + pitch), type: "sine", d: 0.9, v: 0.05 })), (scene.T - 2.2) * 1000);
         const T = scene.T, t0 = performance.now();
         // the camera, applied to the SVG and (as a matrix) to the particle canvas
         const apply = () => {

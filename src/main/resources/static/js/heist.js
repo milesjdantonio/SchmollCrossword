@@ -34,6 +34,7 @@ const Heist = (() => {
         c.cleanup(() => { clearTimeout(rest); Worlds.cover(was); });
         const inner = scene.frame;
         scene.T = T;
+        scene.cue = "scene/reveal-" + secret;               // its own soundtrack, timed to the picture
         scene.backdrop = backdrop(secret, parent);
         scene.skyAt = t => K.seg(t, 5.6, 7.6);
         scene.frame = (t, s) => {
@@ -259,8 +260,7 @@ const Heist = (() => {
                 s.setStyle("sq" + i, "opacity", t > start && !gone ? 1 : 0);
                 s.set("sqt" + i, `rotate(${(Math.sin(t * 12 + i * 2) * 9).toFixed(1)} -20 -24)`);
             }
-            if (t > 1.9 && !s.once("rustle")) { s.emit("leafpuff", 22, [80, 760]); s.emit("leafpuff", 22, [1250, 800]); s.tone({ f: 1900, f2: 1300, type: "triangle", d: 0.07, v: 0.05 }); s.tone({ t: 0.25, f: 2100, f2: 1500, type: "triangle", d: 0.07, v: 0.05 }); }
-            if (t > 2.2 && t < 3.6 && !s.once("chit" + Math.floor(t * 7))) s.tone({ f: 1200 + rnd(-250, 400), f2: 800, type: "square", d: 0.045, v: 0.018 });
+            if (t > 1.9 && !s.once("rustle")) { s.emit("leafpuff", 22, [80, 760]); s.emit("leafpuff", 22, [1250, 800]); }
             if (t > 2.7 && t < 5.2) s.say("…but the squirrels were watching.");
             if (t > 3.4 && !s.once("mob")) { s.shake(7); s.emit("leaf", 26, [670, 800]); }
             if (run > 0 && run < 1 && Math.random() < 0.35) s.emit("leafpuff", 3, along(path, run));
@@ -269,7 +269,6 @@ const Heist = (() => {
             s.tint("#120600", seg(t, 6.3, 7.0) * (1 - seg(t, 7.4, 7.9)) * 0.45);
             s.setStyle("eyes", "opacity", t > 6.7 && t < 7.55 ? 1 : 0);
             s.set("lids", `translate(1155 340) scale(1 ${Math.max(0.05, seg(t, 6.75, 7.0)).toFixed(2)})`);
-            if (t > 6.72 && !s.once("eyes")) s.tone({ f: 70, f2: 48, type: "sine", d: 0.9, v: 0.16 });
             const burst = seg(t, 7.4, 7.85, x => 1 - Math.pow(1 - x, 3));
             s.set("thief", bossAt(lerp(1155, 1090, burst), lerp(420, 820, burst) + Math.sin(t * 2.5) * 6, lerp(0.35, 2.15, burst), Math.sin(t * 9) * 3 * (1 - seg(t, 8.2, 9))));
             s.setStyle("thief", "opacity", t >= 7.4 ? 1 : 0);
@@ -277,9 +276,6 @@ const Heist = (() => {
             if (t > 7.4 && !s.once("cry")) {
                 s.shake(24); s.flash("#ffcf7a", 0.55); s.emit("leaf", 110, [1155, 380]); s.emit("ring", 2, [1155, 560]);
                 // the Giant Squirrel's cry: a rattle that gathers pace, breaking into a roar
-                for (let i = 0; i < 11; i++) s.tone({ t: i * 0.062 - i * i * 0.0016, f: 760 + i * 60, f2: 430 + i * 30, type: "square", d: 0.05, v: 0.05 });
-                s.tone({ t: 0.55, f: 420, f2: 105, type: "sawtooth", d: 1.15, v: 0.12, vib: 14 });
-                s.tone({ t: 0.55, f: 633, f2: 160, type: "square", d: 1.0, v: 0.045, vib: 18 });
             }
             // the hero: reaching, knocked back by the mob, and then staring up
             const back = seg(t, 3.25, 3.85), hop = Math.sin(back * Math.PI) * 190, shock = seg(t, 7.4, 7.65);
@@ -342,8 +338,7 @@ const Heist = (() => {
             // the throw: from off the top corner into the page
             const hit = [690, 455], from = [1900, -190], ang = Math.atan2(hit[1] - from[1], hit[0] - from[0]) * 180 / Math.PI;
             const thrown = seg(t, 3.45, 3.8, x => x * x);
-            if (t > 3.0 && !s.once("glint")) { s.emit("sparkle", 6, [1330, 90]); s.tone({ f: 1760, f2: 2200, type: "sine", d: 0.35, v: 0.05 }); }
-            if (t > 3.45 && !s.once("whoosh")) s.tone({ f: 260, f2: 1500, type: "sawtooth", d: 0.34, v: 0.04 });
+            if (t > 3.0 && !s.once("glint")) { s.emit("sparkle", 6, [1330, 90]); }
             const drag = seg(t, 4.5, 6.5), way = [hit, [1360, 330], [1270, 1470]];
             let tx = lerp(from[0], hit[0], thrown), ty = lerp(from[1], hit[1], thrown), ta = ang;
             if (t >= 3.8) {
@@ -366,9 +361,7 @@ const Heist = (() => {
             else if (t < 6.75) { const [x, y] = bez(way[0], way[1], way[2], drag); placePage(s, x - 8, y - 6, lerp(1, 0.75, drag), t * 240, 1); }
             if (t > 3.8 && !s.once("impact")) {
                 s.shake(22); s.flash("#d6fbff", 0.75); s.emit("ring", 3, hit); s.emit("bubble", 55, hit); s.emit("sparkle", 22, hit);
-                s.tone({ f: 1250, f2: 620, type: "triangle", d: 0.7, v: 0.12 }); s.tone({ f: 1880, f2: 930, type: "sine", d: 0.9, v: 0.05 }); s.tone({ f: 90, f2: 40, type: "sine", d: 0.5, v: 0.22 });
             }
-            if (t > 4.5 && !s.once("yank")) s.tone({ f: 520, f2: 70, type: "sawtooth", d: 1.7, v: 0.05 });
             // down there: the city wakes and its king comes up to meet his prize
             if (t > 5.3 && t < 7.3) s.say("");
             const rise = seg(t, 6.45, 7.45, x => 1 - Math.pow(1 - x, 3));
@@ -379,8 +372,6 @@ const Heist = (() => {
             if (t > 7.4 && !s.once("horn")) {
                 s.shake(14); s.flash("#8ff6ff", 0.35);
                 // a conch horn, two long notes
-                s.tone({ f: 146.8, type: "sawtooth", d: 1.15, v: 0.075, a: 0.12, vib: 5 }); s.tone({ f: 220, type: "triangle", d: 1.15, v: 0.06, a: 0.12, vib: 5 });
-                s.tone({ t: 1.0, f: 196, type: "sawtooth", d: 1.7, v: 0.085, a: 0.1, vib: 6 }); s.tone({ t: 1.0, f: 293.7, type: "triangle", d: 1.7, v: 0.065, a: 0.1, vib: 6 });
             }
             // the hero: swimming up to the page, thrown back by the strike, then following it down to the lip
             const reach = seg(t, 1.1, 3.0), knock = seg(t, 3.8, 4.4), peek = seg(t, 5.4, 6.4);
@@ -437,27 +428,26 @@ const Heist = (() => {
             const circ = seg(t, 3.0, 4.75, x => x * x), a = circ * Math.PI * 5.2;
             s.set("mound", `translate(${(700 + Math.cos(a) * lerp(420, 150, circ)).toFixed(1)} ${(848 + Math.sin(a) * lerp(60, 26, circ)).toFixed(1)}) scale(${(Math.sin(a) < 0 ? 0.72 : 0.95).toFixed(2)})`);
             s.setStyle("mound", "opacity", t > 3.0 && t < 4.8 ? 1 : 0);
-            if (t > 3.0 && t < 4.75) { s.shake(1 + circ * 6); if (!s.once("rum" + Math.floor(t * 4))) { s.tone({ f: 46 + circ * 26, f2: 38, type: "sine", d: 0.34, v: 0.14 }); s.emit("sandpuff", 3, [700 + Math.cos(a) * 280, 856]); } }
+            if (t > 3.0 && t < 4.75) { s.shake(1 + circ * 6); if (!s.once("rum" + Math.floor(t * 4))) { s.emit("sandpuff", 3, [700 + Math.cos(a) * 280, 856]); } }
             const sink = seg(t, 3.4, 4.8);
             if (t < 4.8) placePage(s, px + Math.cos(turn * 6) * 30 * sink, py + sink * 18, lerp(0.2, 1, drop) * (1 - sink * 0.2), (drop < 1 ? Math.sin(t * 4) * 20 : 12) + turn * turn * 34 * sink, seg(t, 0.7, 0.9));
             else if (t < 5.4) { const up = seg(t, 4.8, 5.25, x => 1 - (1 - x) * (1 - x)); placePage(s, 700, lerp(830, 190, up) + seg(t, 5.22, 5.4) * 150, 0.82 * (1 - seg(t, 5.24, 5.4)), (t - 4.8) * 900, 1); }
             // the worm: straight up under the page, a gulp, then over in an arc and back under
             if (t > 4.8 && !s.once("boom")) {
                 s.shake(28); s.flash("#ffe3a8", 0.65); s.emit("sandpuff", 80, [700, 850]); s.emit("ring", 3, [700, 860]); s.emit("dust", 40, [700, 850]);
-                s.tone({ f: 118, f2: 46, type: "sawtooth", d: 1.5, v: 0.14, vib: 7 }); s.tone({ f: 176, f2: 70, type: "square", d: 1.2, v: 0.05, vib: 11 }); s.tone({ f: 55, f2: 30, type: "sine", d: 1.4, v: 0.24 });
             }
-            if (t > 5.38 && !s.once("gulp")) { s.tone({ f: 300, f2: 80, type: "sine", d: 0.22, v: 0.2 }); s.tone({ t: 0.16, f: 90, f2: 220, type: "sine", d: 0.18, v: 0.14 }); s.shake(9); }
+            if (t > 5.38 && !s.once("gulp")) { s.shake(9); }
             let wx = 700, wy = 1500, ws = 2.3, wr = 0, on = false;
             if (t >= 4.8 && t < 5.7) { on = true; wy = lerp(1500, 800, seg(t, 4.8, 5.32, x => 1 - Math.pow(1 - x, 3))); wr = Math.sin(t * 14) * 2.5; }
             else if (t >= 5.7 && t < 6.75) { on = true; const k = seg(t, 5.7, 6.75, x => x); const [x, y] = bez([700, 800], [980, 190], [1180, 1500], k); wx = x; wy = y; wr = lerp(0, 112, k); ws = lerp(2.3, 2, k); }
             else if (t >= 7.35) { on = true; wx = 1130; ws = lerp(1.5, 2.25, seg(t, 7.35, 7.95)); wy = lerp(1480, 930, seg(t, 7.35, 7.95, x => 1 - Math.pow(1 - x, 3))) + Math.sin(t * 2.4) * 8; wr = Math.sin(t * 1.7) * 3; }
             s.set("thief", bossAt(wx, wy, ws, wr));
             s.setStyle("thief", "opacity", on ? 1 : 0);
-            if (t > 6.5 && !s.once("dive")) { s.emit("sandpuff", 70, [1130, 860]); s.emit("ring", 2, [1130, 866]); s.shake(18); s.tone({ f: 60, f2: 28, type: "sine", d: 0.9, v: 0.22 }); }
+            if (t > 6.5 && !s.once("dive")) { s.emit("sandpuff", 70, [1130, 860]); s.emit("ring", 2, [1130, 866]); s.shake(18); }
             s.setStyle("pit", "opacity", t > 6.6 ? 1 : 0);
             s.set("pitIn", `scale(${seg(t, 6.6, 7.2).toFixed(3)})`);
             if (t > 5.9 && t < 7.4) s.say("");
-            if (t > 7.4 && !s.once("rise")) { s.shake(20); s.flash("#ffb86b", 0.35); s.emit("sandpuff", 50, [1130, 870]); s.tone({ f: 92, f2: 52, type: "sawtooth", d: 1.8, v: 0.13, vib: 9 }); s.tone({ t: 0.1, f: 138, f2: 64, type: "square", d: 1.4, v: 0.045, vib: 13 }); }
+            if (t > 7.4 && !s.once("rise")) { s.shake(20); s.flash("#ffb86b", 0.35); s.emit("sandpuff", 50, [1130, 870]); }
             // the page's corner, still sticking out of its smile
             if (t >= 7.95) placePage(s, 960, 700 + Math.sin(t * 2.4) * 8, 0.8 * seg(t, 7.95, 8.2), -34, 1);
             // the hero: strolls over to pick it up, and thinks again
@@ -513,7 +503,7 @@ const Heist = (() => {
             const [px, py] = bez([350, 640], [540, 320], [720, 826], drop);
             if (t > 2.0 && !s.once("set")) s.emit("dust", 8, [720, 862]);
             if (t > 2.7 && t < 4.7) s.say("…and the ground splits open.");
-            for (let i = 0; i < 6; i++) { const k = seg(t, 2.75 + i * 0.2, 3.65 + i * 0.2); s.attr("cr" + i, "stroke-dashoffset", (100 - k * 100).toFixed(1)); s.attr("crc" + i, "stroke-dashoffset", (100 - k * 100).toFixed(1)); if (k > 0 && !s.once("snap" + i)) { s.shake(5 + i); s.tone({ f: 210 - i * 18, f2: 60, type: "square", d: 0.09, v: 0.08 }); s.emit("ember", 7, [720, 866]); } }
+            for (let i = 0; i < 6; i++) { const k = seg(t, 2.75 + i * 0.2, 3.65 + i * 0.2); s.attr("cr" + i, "stroke-dashoffset", (100 - k * 100).toFixed(1)); s.attr("crc" + i, "stroke-dashoffset", (100 - k * 100).toFixed(1)); if (k > 0 && !s.once("snap" + i)) { s.shake(5 + i); s.emit("ember", 7, [720, 866]); } }
             s.setStyle("crglow", "opacity", seg(t, 2.8, 4.3) * (0.8 + Math.sin(t * 13) * 0.2));
             if (t > 3.2 && t < 4.35) s.shake(2 + seg(t, 3.2, 4.35) * 7);
             // the page is blown up into the air; the hand follows it, closes, and takes it down
@@ -529,10 +519,9 @@ const Heist = (() => {
             else if (t < 6.75) placePage(s, 720, wrist - 250, lerp(0.95, 0.7, grab), -8, 1);
             if (t > 4.4 && !s.once("erupt")) {
                 s.shake(28); s.flash("#ffb04a", 0.75); s.emit("ember", 90, [720, 862]); s.emit("ring", 3, [720, 868]); s.emit("smoke", 20, [720, 860]);
-                s.tone({ f: 62, f2: 31, type: "sawtooth", d: 1.4, v: 0.18, vib: 6 }); s.tone({ f: 330, f2: 70, type: "square", d: 0.5, v: 0.08 });
             }
-            if (t > 5.4 && !s.once("clench")) { s.shake(13); s.emit("spark", 30, [720, 450]); s.tone({ f: 140, f2: 52, type: "square", d: 0.28, v: 0.14 }); s.tone({ f: 1050, f2: 280, type: "triangle", d: 0.2, v: 0.07 }); }
-            if (t > 6.5 && !s.once("splash")) { s.shake(18); s.emit("ember", 70, [720, 868]); s.emit("ring", 2, [720, 872]); s.emit("smoke", 14, [720, 850]); s.tone({ f: 48, f2: 26, type: "sine", d: 1.1, v: 0.24 }); }
+            if (t > 5.4 && !s.once("clench")) { s.shake(13); s.emit("spark", 30, [720, 450]); }
+            if (t > 6.5 && !s.once("splash")) { s.shake(18); s.emit("ember", 70, [720, 868]); s.emit("ring", 2, [720, 872]); s.emit("smoke", 14, [720, 850]); }
             s.setStyle("pit", "opacity", t > 4.4 ? 1 : 0);
             s.set("pitIn", `scale(${(seg(t, 4.4, 4.6) * lerp(0.72, 1.16, seg(t, 6.7, 7.4)) * (1 + Math.sin(t * 9) * 0.015)).toFixed(3)})`);
             if (t > 5.9 && t < 7.4) s.say("");
@@ -542,7 +531,6 @@ const Heist = (() => {
             if (t >= 7.95) placePage(s, 475, 600 + Math.sin(t * 2.2) * 8, 0.95 * seg(t, 7.95, 8.2), -16, 1);
             if (t > 7.4 && !s.once("roar")) {
                 s.shake(26); s.flash("#ff6a1f", 0.5); s.emit("ember", 60, [720, 840]);
-                s.tone({ f: 98, f2: 49, type: "sawtooth", d: 2.0, v: 0.16, vib: 8 }); s.tone({ f: 147, f2: 70, type: "sawtooth", d: 1.7, v: 0.08, vib: 12 }); s.tone({ t: 0.05, f: 440, f2: 130, type: "square", d: 0.9, v: 0.035, vib: 22 });
             }
             const walk = seg(t, 1.6, 2.8), back = seg(t, 3.15, 3.65), flung = seg(t, 4.4, 5.1), shock = seg(t, 7.4, 7.65);
             const hx = lerp(lerp(lerp(1160, 945, walk), 1060, back), 1140, flung) + shock * 90;
