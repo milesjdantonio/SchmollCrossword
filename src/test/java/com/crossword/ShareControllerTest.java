@@ -39,6 +39,12 @@ class ShareControllerTest {
     }
 
     @Test
+    void shareLinksUseTheWebsitesAddressWhenItIsSet() {
+        assertEquals("https://schmollcrossword.com", ShareController.base("https://schmollcrossword.com/", "http://api.internal:8080"));
+        assertEquals("http://localhost:8080", ShareController.base("", "http://localhost:8080"));
+    }
+
+    @Test
     void badLinksAreRefused() {
         assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class, () -> ShareController.parse("2026-11-02", "banana", 1, 0, 0, 0, 0)).getStatusCode());
         assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class, () -> ShareController.parse("2020-01-01", "easy", 1, 0, 0, 0, 0)).getStatusCode());

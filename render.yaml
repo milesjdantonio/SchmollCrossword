@@ -1,0 +1,86 @@
+# Schmoll Crossword on Render, as two services (a "Blueprint": Render reads this file and sets both up).
+#
+#   schmoll-crossword       a static site: the files in web/, built into dist/ by web-build/build.mjs
+#   schmoll-crossword-api   the Java server (Dockerfile): puzzles, leaderboard, reports, share links
+#
+# The static site passes /api/* and /r/* on to the server, so the page keeps calling its own address.
+# If Render gives the server a different address than the one in "routes" below, change it there and nowhere else.
+#
+# Values marked "sync: false" are secrets or choices typed into Render's dashboard; they are never written here.
+
+services:
+  - type: web
+    name: schmoll-crossword-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    branch: main
+    plan: 0.5c-512mb          # a disk needs a paid plan
+    healthCheckPath: /api/health
+    disk:
+      name: schmoll-data
+      mountPath: /data        # must be writable by uid 10001 (see the Dockerfile)
+      sizeGB: 1
+    envVars:
+      - key: SITE_URL         # the public address share links and their pictures use
+        value: https://schmollcrossword.com
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: MAKE_DAILIES_AHEAD
+        sync: false           # how many days of dailies to keep made ahead (each one costs a little)
+      - key: ADMIN_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false           # the anon (publishable) key only, never the service_role or secret key
+      - key: SPRING_MAIL_HOST
+        sync: false
+      - key: SPRING_MAIL_USERNAME
+        sync: false
+      - key: SPRING_MAIL_PASSWORD
+        sync: false
+      - key: REPORT_EMAIL_TO
+        sync: false
+
+  - type: web
+    name: schmoll-crossword
+    runtime: static
+    branch: main
+    buildCommand: node web-build/build.mjs
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://schmoll-crossword-api.onrender.com/api/*
+      - type: rewrite
+        source: /r/*
+        destination: https://schmoll-crossword-api.onrender.com/r/*
+    headers:
+      # the same protection the server sends (SecurityHeaders.java; render.test.mjs keeps the two alike).
+      # When sign-in is on, add the Supabase project's address after  connect-src 'self'
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=()
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      # files under v/ carry a hash of their content in their name, so they never change
+      - path: /v/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable

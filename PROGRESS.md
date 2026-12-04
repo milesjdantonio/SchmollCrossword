@@ -64,21 +64,24 @@ can be reviewed and rebuilt; secrets are listed with `sync: false` and typed in 
       work as before. The `server/` folder is not made: moving pom.xml and src/ would only add breakage risk.
 - [x] A small build step (`node web-build/build.mjs [source] [dist]`, test `src/test/js/build.test.mjs`): hashed
       copies under `v/`, index.html and font links rewritten, plain names kept; sw.js accepts `v/` names.
-      Next: render.yaml.
+- [x] `render.yaml` written (both services; test `src/test/js/render.test.mjs` keeps its headers like
+      SecurityHeaders and its rewrites covering every server address), and `SITE_URL` for share links. Not tried on
+      Render and not run through Render's validator.
 - Render docs (read 2026-12-04): a rewrite's destination may be a full URL, but the docs do NOT say it keeps the
       method, POST body, headers or 429/503 status: test on a real deploy first (fallback: an API subdomain and CORS).
       Header paths take `*` globs (`/v/*`); what happens when two rules match isn't documented. The client IP header
       through a rewrite isn't documented. `autoDeploy` is deprecated (`autoDeployTrigger`). Docker: dockerfilePath,
       dockerContext, healthCheckPath, disk {name, mountPath, sizeGB}, envVars `sync: false`. Node: NODE_VERSION.
-- [ ] Same origin: the static site rewrites `/api/*`, share links and the admin page to the web service, so the
-      front end keeps calling relative URLs and the CSP keeps `connect-src 'self'` (plus Supabase when set). No CORS.
-- [ ] Move to static headers in render.yaml: the CSP and other SecurityHeaders (including Supabase's address), and
-      the year-long cache for hashed files, no-cache for index.html. The server keeps them for its own responses.
+- [x] Same origin: the static site rewrites `/api/*` and `/r/*` to the web service (the admin page is a static file
+      that calls `/api/admin`), so the front end keeps calling relative URLs. No CORS.
+- [x] Static headers in render.yaml: the SecurityHeaders and a year's cache for `/v/*`. index.html is left to
+      Render's default caching (check it on a real deploy). Supabase's address must be added to `connect-src` when
+      sign-in is turned on.
 - [ ] Check before trusting it: the player's real address through the rewrite (RateLimiter, reports and leaderboard
       limits depend on it), POST bodies and 429/503 responses pass through, share-link previews (ShareController
       makes HTML and pictures), /demo stays off online.
-- [ ] Web service: Docker, health check `/api/health`, a persistent disk at `/data` (uid 10001), env vars TZ,
-      PUZZLE_DIR, SHOW_DEMO=false, ADMIN/REPORTS keys, SUPABASE_*, mail and API key (`sync: false`).
+- [x] Web service (render.yaml): Docker, health check `/api/health`, a disk at `/data` (uid 10001), the keys,
+      Supabase and mail settings typed in the dashboard (TZ, PUZZLE_DIR and SHOW_DEMO come from the Dockerfile).
 - [x] Local development stays one command: `mvn spring-boot:run` (after editing `web/`: `mvn -q process-resources`).
 - [ ] Deploying is the user's call (outward-facing); `main` is what's live.
 

@@ -5,6 +5,15 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **Render split, ready to try (your call).** The website now lives in `web/`, and `render.yaml` describes a
+      static site plus the Java server. Nothing is deployed, and today's single service builds as before. Before you
+      switch: (1) Render reads the file from `main`, so it waits for the merge; (2) a Blueprint makes new services, so
+      check what your current one is called, what is on its disk (leaderboard, reports) and where the domain points;
+      (3) the server needs a paid plan for its disk; (4) on the first deploy, check that posting a score and a report
+      work through the static site, that the "too many tries" limits count each player separately (Render doesn't say
+      which address a rewritten request carries), and that a shared result link shows its picture. If the server's
+      address isn't `schmoll-crossword-api.onrender.com`, change the two rewrites.
+
 - [ ] **New sound for the secret-world reveals (please listen).** The beeps and squawks are gone: each of the five reveals has its own soundtrack with an orchestra, deep impacts and real recorded sounds, timed to the picture (the squirrels scurry and the oak king roars; the trident whistles, rings and drags down into the sea; the sand circles and erupts; the ground cracks; the Void goes silent before it explodes and the chains snap one at a time). Listen at http://localhost:8090/audio/sfx/scene/reveal-hollow.mp3 (also -atlantis, -dunes, -cave, -rift), or beat a boss that hides a secret world. I checked loudness and timing by measurement; I can't hear them. The old video still has the old sounds. The earlier ominous songs (audio/music/secret-*.mp3) no longer play, since each soundtrack carries the whole scene; I kept the files in case you want them back.
 - [ ] **Every boss effect shows while it lasts.** Barnacles, melting letters, Glitch, Dune Shift, Wish Upon a Star, Sapling and Lava Lamp now have a chip under the race bar; Kelp shows on the boss's board. Three moves could do nothing and now don't: Heatwave in a campaign fight (a heat haze over the clues), the robot's Firewall in the Daily/Unlimited Boss (blocks your abilities), and Reboot when nothing is locked (still wipes two letters). Clear Water and new phases now clear everything. Checked by reading the code and by tests, not in a browser.
 - [ ] **A new lair for every boss fight.** All 20 are on one page: http://localhost:8090/demo/lairs.html (click one to fill the screen; the button shows what breaks loose in the later phases). Each is built from the boss's story: the half-erased notebook, the syrup vat, the trench wreck, the inside of the storm, the shredder floor, the broken golden cage and so on. In a fight the lair moves a little, changes when the boss is enraged or in a later phase, and falls away when you beat it so the world comes back. I checked the paintings as rendered pictures; I haven't watched them in a real fight in a browser.

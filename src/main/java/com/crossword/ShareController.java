@@ -24,6 +24,7 @@ import java.util.regex.Pattern;
 
 import javax.imageio.ImageIO;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -56,6 +57,15 @@ public class ShareController {
     private static final Map<String, Color> ACCENT = Map.of(
             "easy", new Color(0x2f9e63), "medium", new Color(0xd9941a), "hard", new Color(0xd2413f),
             "challenge", new Color(0x6a55d6), "boss", new Color(0x7a2a8a));
+
+    // the website's public address when the server sits behind a static site (render.yaml); empty = the address the
+    // request came in on
+    @Value("${schmoll.site-url:}")
+    String siteUrl = "";
+
+    static String base(String siteUrl, String fromRequest) {
+        return siteUrl == null || siteUrl.isBlank() ? fromRequest : siteUrl.strip().replaceAll("/+$", "");
+    }
 
     // a few hundred pictures kept, newest last (the same link always draws the same picture)
     private final Map<String, byte[]> cards = new LinkedHashMap<>(64, 0.75f, true) {
@@ -95,7 +105,7 @@ public class ShareController {
                                        @RequestParam(defaultValue = "0") int t, @RequestParam(defaultValue = "0") int c, @RequestParam(defaultValue = "0") int r,
                                        @RequestParam(defaultValue = "0") int s, @RequestParam(defaultValue = "0") int p) {
         Result res = parse(date, kind, t, c, r, s, p);
-        String base = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
+        String base = base(siteUrl, ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString());
         return ResponseEntity.ok().cacheControl(CacheControl.noCache()).contentType(MediaType.TEXT_HTML).body(page(res, base));
     }
 

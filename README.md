@@ -65,6 +65,15 @@ so saved puzzles, the leaderboard and reports survive restarts, and set a spendi
 | `PUZZLE_DIR` | `/data` in Docker, `puzzles` locally | Where generated puzzles, the leaderboard and reports are saved |
 | `REPORTS_KEY` | (none) | Lets you read player reports at `/api/reports?key=...` |
 | `TZ` | `America/New_York` | The server's time zone |
+| `SITE_URL` | (the request's) | The website's public address, for share links, when the pages are served elsewhere |
+
+### As two services on Render
+
+`render.yaml` describes the other way to host it: the website as a static site (`node web-build/build.mjs` builds
+`web/` into `dist/`), and the server as a Docker web service that the site passes `/api/*` and `/r/*` on to. In Render,
+make a Blueprint from the repository and type in the values it asks for. `SITE_URL` is the website's public address,
+used by share links. If the server gets a different address than `schmoll-crossword-api.onrender.com`, change the two
+rewrite destinations.
 
 ## Project layout
 
@@ -72,6 +81,7 @@ so saved puzzles, the leaderboard and reports survive restarts, and set a spendi
 src/main/java/com/crossword/     the server: the generator, clues, puzzles, campaign, leaderboard and API
 web/                             the website: HTML, CSS, JavaScript, fonts and audio
 web-build/                       builds the website for a static host
+render.yaml                      the two services on Render
 src/main/resources/
     campaign/, daily/            puzzles made ahead of time
     words.txt and *-words.txt    the answer list and its difficulty filters
