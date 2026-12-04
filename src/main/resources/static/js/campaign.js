@@ -4580,6 +4580,7 @@ const Campaign = (() => {
             f.gum = null; f.bombAt = null; f.curse = null; f.snow = null; f.folds = null; f.piles = null; f.lie = null; f.mirage = null;
             f.thorns = null; f.barn = null; f.molten = null; f.glitched = null; f.shifted = null; f.drips = [];
             f.sink = null; f.prickly = null; f.cinders = null; f.lava = null; f.rootWord = null; f.holy = null;
+            if (!keepShield) f.lamp = null;
         }
         removeMinion();
         removeBirds();
@@ -4594,6 +4595,7 @@ const Campaign = (() => {
         flareEl.classList.remove("on");
         document.querySelectorAll("#board .cell").forEach(n => { n.classList.remove("snowed", "lava-col", "prickly", "barnacled", "sunk", "pillared", "cinder", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered"); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
         document.querySelectorAll("#board .ghost-ltr, #board .mask-ltr").forEach(n => n.remove());
+        if (!keepShield) document.querySelectorAll("#board .lamp-lit").forEach(n => n.classList.remove("lamp-lit"));   // (Clear Water leaves your lamp lit)
         if (savedClues) {
             document.querySelectorAll(".clues .clue-text").forEach((n, i) => { if (savedClues[i] != null) n.textContent = savedClues[i]; });
             savedClues = null;

@@ -61,6 +61,8 @@ test("Clear Water and a new phase leave nothing of the boss's behind", () => {
     for (const s of ["thorns", "gum", "bombAt", "curse", "snow", "folds", "piles", "lie", "barn", "molten", "glitched", "shifted", "sink", "prickly", "cinders", "lava"])
         assert.match(body, new RegExp(`f\\.${s} = null`), s);
     assert.match(body, /f\.drips = \[\]/);
+    assert.match(body, /if \(!keepShield\) document[^
+]*lamp-lit/);
 });
 
 test("each secret world's reveal has its own soundtrack, in place of beeps", async () => {

@@ -15,7 +15,7 @@ deleted after everything is done.
   abilities); Reboot did nothing with nothing locked. Still wants a real fight in a browser.
 - [x] "use more professional noises for the secret world reveals": all five reveals have their own soundtrack now
   (orchestra, impacts, recorded sounds, timed to the picture) in static/audio/sfx/scene/, replacing the synth beeps.
-  Made by boss-music/drafts/composed-2026-12-04/reveals.py (synth in boss-music/drafts/synth). Claude can't listen;
+  Made by boss-music/drafts/composed-2026-12-04/reveals.py (synth in boss-music/drafts/synth). The old secret-*.mp3 songs are unplayed now (kept for the user to decide). Claude can't listen;
   the user should. showreel/secret-world-reveals.mp4 still has the old sounds (re-record needs a browser).
 - [ ] Then: the rest of this file.
 

@@ -27,8 +27,7 @@ const Heist = (() => {
     function play(c, secret, parent, look) {
         const K = Travel.kit, world = id => (Worlds.byId[id] ? Worlds.byId[id].name : id);
         const info = { loser: Bosses.info(parent), thief: Bosses.info(secret), parent, secret, page: world(parent), title: Worlds.byId[secret] ? Worlds.byId[secret].name : TITLES[secret] };
-        const scene = SCENES[secret](K, info), song = "secret-" + secret;
-        c.cleanup(() => { if (Sound.musicPlaying === song) Sound.stopMusic(1.8); });
+        const scene = SCENES[secret](K, info);
         const was = Worlds.covered;                                      // (already so, behind the Atlas)
         const rest = setTimeout(() => Worlds.cover(true), 700);          // (the page's world behind needn't draw meanwhile)
         c.cleanup(() => { clearTimeout(rest); Worlds.cover(was); });
@@ -40,8 +39,6 @@ const Heist = (() => {
         scene.frame = (t, s) => {
             if (t > 0.4 && t < 2.6) s.say(`${info.loser.name} lets go of the ${info.page} page…`);
             if (t > 7.5) s.say(`${info.thief.name} has the ${info.page} page now.`);
-            // the secret world's own music comes in as the thief shows itself
-            if (t > 7.3 && !s.once("song")) Sound.music(song, { v: 0.3, fade: 0.2 });
             inner(t, s);
         };
         return Travel.perform(c, scene, { id: "heist-" + secret, from: SKIES[secret][0], to: SKIES[secret][1], look, seed: 90 + Object.keys(SCENES).indexOf(secret),

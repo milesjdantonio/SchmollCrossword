@@ -1983,7 +1983,10 @@ const Travel = (() => {
         // a soft rising chime when the new world appears, in the world's key
         const pitch = { paper: 0, garden: 2, squirrel: -2, candy: 5, ocean: -3, snow: 7, rain: -5, sky: 4, desert: -1, carnival: 3, arcade: 6, library: -6, robot: -4, volcano: -7, space: -8, rift: 9, hollow: -3, atlantis: -4, dunes: -2, cave: -9 }[id] || 0;
         // a scene with its own soundtrack plays it; the others get the chime
-        if (scene.cue && U.motion() !== "still") { const track = Sound.cue(scene.cue); c.cleanup(() => track.stop(0.5)); }
+        if (scene.cue && U.motion() !== "still") {
+            Sound.stopMusic(0.8); Sound.levelSong(null, { fade: 0.8 });          // (it has the stage to itself)
+            const track = Sound.cue(scene.cue, { v: 0.6 }); c.cleanup(() => track.stop(0.5));
+        }
         else c.later(() => [60, 64, 67, 72].forEach((n, i) => Sound.tone({ t: i * 0.13, f: Sound.midi(n + pitch), type: "sine", d: 0.9, v: 0.05 })), (scene.T - 2.2) * 1000);
         const T = scene.T, t0 = performance.now();
         // the camera, applied to the SVG and (as a matrix) to the particle canvas
