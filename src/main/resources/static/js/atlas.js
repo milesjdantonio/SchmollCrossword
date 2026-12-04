@@ -6,10 +6,14 @@
 // campaign.js decides what is on the sea (AtlasView.create) and what happens when an island is picked.
 //
 //   const v = AtlasView.create(host, { width, height, islands, road, branches, glimmers, insets, onPick, onTravel })
+//   (locked: true holds a painted map fully zoomed out; the wheel and a drag scroll it, and a pin marks where you are)
 //   v.look(x, y, z)       glide the camera to a point of the sea (z: zoom)
 //   v.focus(i)            outline island i (its map index)
 //   v.fit()               as far out as it goes: the whole journey (a painted map: as much as fills the view)
 //   v.zoomBy(k)           zoom in (k > 1) or out around the middle of the view
+//   v.reveal(i)           scroll just far enough that island i is comfortably in view
+//   v.locate()            scroll to where you are and light it up, so there's no missing it
+//   v.dive(x, y, z)       fly down toward a point (past any lock on the zoom): the way into an island
 //   v.cam                 { x, y, z, tx, ty, tz }: where the camera is and where it's heading
 //   v.destroy()           stop drawing and let go of everything
 //   AtlasView.warm(list)  make pictures ahead of time ([{ key, svg, px, look }]), so the Atlas opens without waiting
@@ -134,7 +138,7 @@ const AtlasView = (() => {
     function create(host, opts) {
         const { width: W, height: H } = opts;
         // (a flat Atlas is a map seen from straight above: its painted land, opts.terrain, lies under the locations)
-        const flat = !!opts.flat, tilt = (flat ? 0 : 54) * Math.PI / 180, COS = Math.cos(tilt), SIN = Math.sin(tilt);
+        const flat = !!opts.flat, locked = flat && !!opts.locked, tilt = (flat ? 0 : 54) * Math.PI / 180, COS = Math.cos(tilt), SIN = Math.sin(tilt);
         const canvas = document.createElement("canvas"), g = canvas.getContext("2d");
         canvas.className = "at-canvas";
         const tags = document.createElement("div");
@@ -170,7 +174,7 @@ const AtlasView = (() => {
         }
         // A painted map fills the view at every zoom: it can't be zoomed out past covering it, or dragged past its edges.
         // (It stays sharp up to about 1 pixel a unit; a very wide screen needs a little more room to zoom than that.)
-        const maxZ = () => (flat ? Math.max(0.9, fitZ() * 1.6) : ZMAX);
+        const maxZ = () => (locked ? fitZ() : flat ? Math.max(0.9, fitZ() * 1.6) : ZMAX);
         const within = (v, view, size, z) => (view / z >= size ? size / 2 : Math.min(size - view / 2 / z, Math.max(view / 2 / z, v)));
         const clampCam = () => {
             cam.tz = Math.min(maxZ(), Math.max(flat ? fitZ() : fitZ() * 0.9, cam.tz));
@@ -181,6 +185,16 @@ const AtlasView = (() => {
         // (the camera on its way somewhere is held to the same edges as where it's going)
         const hold = () => { if (!flat) return; cam.z = Math.max(fitZ(), cam.z); cam.x = within(cam.x, vw, W, cam.z); cam.y = within(cam.y, vh, H, cam.z); };
         function look(x, y, z = cam.tz) { cam.tx = x; cam.ty = y; cam.tz = z; clampCam(); wake(); }
+        // (the dive into an island goes closer than a locked zoom allows)
+        function dive(x, y, z) { calmDown(); cam.tx = x; cam.ty = y; cam.tz = z; wake(); }
+        const find = i => islands.find(d => d.i === i && !d.rock);
+        function reveal(i) {
+            const d = find(i);
+            if (!d) return;
+            const p = project(d.x, d.y), ins = opts.insets ? opts.insets() : { right: 0, bottom: 0 }, w = vw - ins.right, h = vh - ins.bottom;
+            if (p && p.x > w * 0.14 && p.x < w * 0.86 && p.y > h * 0.22 && p.y < h * 0.8) return;
+            calmDown(); look(d.x, d.y - 60);
+        }
         // the zoom (with the camera on the middle of the islands) that keeps every island in view
         let fitCache = null;
         function fitZ() {
@@ -428,7 +442,7 @@ const AtlasView = (() => {
             }
             if (d.boss) drawBoss(d, t);
             if (d.gate) d.box = stand(d.gateKey, d.gate, d.x, d.y - 10, 110, "", 1 + d.hover * 0.1, false);
-            if (d.hero) stand(d.heroKey, d.hero, d.x - 120, d.y + 50, 90);
+            if (d.hero && !locked) stand(d.heroKey, d.hero, d.x - 120, d.y + 50, 90);
             // fog over a land you haven't reached: soft cloud you can just see through
             if (shut) {
                 const drift = still() ? 0 : Math.sin(t / 7000 * Math.PI + d.n) * 20;
@@ -503,6 +517,78 @@ const AtlasView = (() => {
             });
         }
 
+        // ---- where you are: a pin with your hero's face that stays the same size at any width, and the spotlight ----
+        const home = locked ? islands.find(d => d.here) : null;
+        let pin = null, pinLast = "", pinAt = null, tween = null, spot = null;
+        if (home) {
+            pin = document.createElement("div");
+            pin.className = "at-me";
+            pin.setAttribute("aria-hidden", "true");
+            const body = document.createElement("div"), face = document.createElement("span"), say = document.createElement("b");
+            body.className = "at-me-body"; face.className = "at-me-face"; say.textContent = "You Are Here";
+            if (home.hero) face.innerHTML = home.hero.replace(/viewBox="[^"]*"/, 'viewBox="22 14 196 196"');
+            body.append(say, face, document.createElement("i"));
+            pin.append(document.createElement("u"), document.createElement("u"), document.createElement("u"), body);
+            tags.append(pin);
+        }
+        function placePin() {
+            if (!pin) return;
+            const ins = opts.insets ? opts.insets() : { right: 0, bottom: 0 }, w = vw - ins.right, h = vh - ins.bottom;
+            const p = project(home.x - (home.hero ? 96 : 0), home.y + 24);
+            if (!p) return;
+            // (scrolled out of view, the pin waits at the edge nearest to where you are)
+            const x = Math.min(w - 66, Math.max(66, p.x)), y = Math.min(h - 14, Math.max(w < 700 ? 190 : 184, p.y));
+            const away = Math.abs(x - p.x) > 2 || Math.abs(y - p.y) > 2;
+            pinAt = { x, y, away };
+            const v = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+            if (v !== pinLast) { pinLast = v; pin.style.transform = v; }
+            if (away !== pin.classList.contains("away")) pin.classList.toggle("away", away);
+        }
+        const SPOT_MS = 2600;
+        function drawSpot(t) {
+            if (!spot || !pinAt) return;
+            const age = t - spot.t0;
+            if (age < 0) return;
+            const ins = opts.insets ? opts.insets() : { right: 0, bottom: 0 }, big = Math.hypot(vw - ins.right, vh);
+            const cx = pinAt.x, cy = pinAt.y - 52, k = still() ? 1 : Math.min(1, age / 700), e = 1 - Math.pow(1 - k, 3);
+            const r = big + (104 - big) * e, fade = still() ? 1 : Math.min(1, age / 220) * Math.min(1, Math.max(0, (SPOT_MS - age) / 520));
+            g.save();
+            g.fillStyle = `rgba(12, 6, 24, ${0.68 * fade})`;
+            g.beginPath(); g.rect(0, 0, vw, vh); g.arc(cx, cy, r, 0, Math.PI * 2, true); g.fill();
+            g.lineWidth = 5; g.strokeStyle = `rgba(255, 224, 120, ${fade})`;
+            g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+            if (!still() && k === 1) for (let n = 0; n < 3; n++) {
+                const q = ((age - 700) / 900 + n / 3) % 1;
+                g.lineWidth = 6 * (1 - q) + 1; g.strokeStyle = `rgba(255, 240, 190, ${(1 - q) * 0.9 * fade})`;
+                g.beginPath(); g.arc(cx, cy, 104 + q * 150, 0, Math.PI * 2); g.stroke();
+            }
+            g.restore();
+        }
+        function calmDown() {
+            tween = null;
+            if (!spot) return;
+            spot = null;
+            tags.classList.remove("locating");
+            if (pin) pin.classList.remove("ping");
+            wake();
+        }
+        function locate() {
+            if (!home) return;
+            calmDown();
+            inertia = null;
+            const x0 = cam.x, y0 = cam.y;
+            look(home.x - 60, home.y - 20);
+            const far = Math.hypot(cam.tx - x0, cam.ty - y0) * cam.z, ms = still() || far < 4 ? 0 : Math.min(1300, 700 + far);
+            const now = performance.now();
+            if (ms) tween = { x0, y0, x1: cam.tx, y1: cam.ty, t0: now, ms };
+            else { cam.x = cam.tx; cam.y = cam.ty; }
+            spot = { t0: now + ms * 0.45 };
+            tags.classList.add("locating");
+            pin.classList.remove("ping"); void pin.offsetWidth; pin.classList.add("ping");
+            if (still()) { draw(now); setTimeout(() => { if (alive) { calmDown(); draw(performance.now()); } }, 1800); }
+            wake();
+        }
+
         const still = () => U.motion() === "still";
         function draw(t) {
             g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -514,6 +600,8 @@ const AtlasView = (() => {
             for (const d of order) drawIsland(d, t);
             for (const p of opts.glimmers || []) drawGlimmer(p, t);
             placeTags();
+            placePin();
+            drawSpot(t);
         }
         // one frame: ease the camera toward its target, draw, and keep going while something moves
         function step(t) {
@@ -523,6 +611,14 @@ const AtlasView = (() => {
             cam.x += (cam.tx - cam.x) * k; cam.y += (cam.ty - cam.y) * k; cam.z += (cam.tz - cam.z) * k;
             let busy = Math.abs(cam.tx - cam.x) + Math.abs(cam.ty - cam.y) > 0.3 || Math.abs(cam.tz - cam.z) > 0.0015;
             if (!busy) { cam.x = cam.tx; cam.y = cam.ty; cam.z = cam.tz; }
+            // the scroll to where you are: a set time, gathering speed and settling
+            if (tween) {
+                const p = Math.min(1, (t - tween.t0) / tween.ms), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+                cam.x = tween.x0 + (tween.x1 - tween.x0) * Math.max(0, e); cam.y = tween.y0 + (tween.y1 - tween.y0) * Math.max(0, e);
+                busy = true;
+                if (p >= 1) tween = null;
+            }
+            if (spot) { busy = true; if (t - spot.t0 > SPOT_MS) { calmDown(); } }
             hold();
             for (const d of islands) {
                 const want = d.n === hoverI || d.n === focusI ? 1 : 0;
@@ -563,6 +659,8 @@ const AtlasView = (() => {
             fitCache = null;
             F = frame();
             clampCam();
+            if (locked) cam.z = cam.tz = fitZ();
+            clampCam();
             // (a window that changes size, or a phone turned over, keeps the chosen place in view)
             if (changed && focusI >= 0) look(islands[focusI].x, islands[focusI].y - 60, cam.tz);
             draw(performance.now());
@@ -589,7 +687,8 @@ const AtlasView = (() => {
             const [x, y] = local(e);
             pointers.set(e.pointerId, { x, y });
             inertia = null;
-            if (pointers.size === 2) {
+            calmDown();
+            if (pointers.size === 2 && !locked) {
                 const [a, b] = [...pointers.values()];
                 pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cam.tz };
                 drag = null;
@@ -650,6 +749,13 @@ const AtlasView = (() => {
         host.addEventListener("wheel", e => {
             e.preventDefault();
             const [x, y] = local(e), dy = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
+            if (locked) {                              // the wheel scrolls the map (sideways too, where that's the way it runs)
+                const dx = e.deltaMode === 1 ? e.deltaX * 30 : e.deltaX, tall = H * cam.z > vh + 2;
+                calmDown(); inertia = null;
+                cam.tx += (dx + (tall ? 0 : dy)) / cam.z; cam.ty += (tall ? dy : 0) / cam.z;
+                clampCam(); wake();
+                return;
+            }
             if (dy < 0 && cam.tz >= maxZ() - 0.001 && opts.onTravel) {
                 pushIn += -dy;
                 if (pushIn > 400) { pushIn = 0; opts.onTravel(); }
@@ -662,7 +768,7 @@ const AtlasView = (() => {
         onReady = () => wake();
         resize();
         return {
-            cam, look, fit, fitZ, zoomBy, wake,
+            cam, look, fit, fitZ, zoomBy, wake, dive, reveal, locate,
             redraw() { if (alive) { draw(performance.now()); wake(); } },
             focus(i) {
                 focusI = islands.findIndex(d => d.i === i && !d.rock);

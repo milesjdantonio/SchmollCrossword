@@ -37,8 +37,8 @@ the right side. Then make the islands for the worlds just as detailed as the atl
       stopped), and the Everbook page's companion portrait kept redrawing every frame in levels and on Home
 - [x] Campaign (added mid-task): "Return to Main Menu" at the top left of the Atlas and the island (the book's arrow
       is gone); "Where Am I"; the side islands only take you to unlocked worlds (also arrow keys and swipes)
-- [ ] Campaign: the Atlas always fully zoomed out, a much clearer "you are here"; "Where Am I" scrolls the map to you
-      with an animation that makes it unmistakable
+- [x] Campaign: the Atlas stays fully zoomed out (the wheel and a drag scroll it; no zoom buttons), a big "You Are
+      Here" pin with your hero's face; "Where Am I" scrolls the map to you, darkens the rest and rings the spot
 - [ ] Campaign: greatly improve the Atlas's book page
 - [ ] Campaign: the rock under each island follows its shape and is joined to it
 - [ ] Account: its own square-like bubble beside the top bar, showing an icon and banner (default: the game's logo)

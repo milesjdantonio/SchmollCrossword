@@ -1105,9 +1105,10 @@ const Campaign = (() => {
     // The Atlas: where you choose a world. The campaign opens on it: the painted map of every world fills the screen,
     // with the page of the atlas docked down the right (along the bottom on a phone): your stars and coins, the
     // Everbook, and the world you've picked with its stops. The map is drawn by atlas.js on one canvas.
-    //   drag to look around, scroll or pinch (or + and -) to zoom, the arrows step from world to world
-    //   pick a world and its page opens; pick it again (or Travel, or Enter, or scroll in all the way) to go to its
-    //   island, or pick one of its stops to go straight there
+    //   the map stays fully zoomed out: drag or scroll to look around, the arrow keys step from world to world, and
+    //   Where Am I (or W) scrolls to you and lights you up
+    //   pick a world and its page opens; pick it again (or Travel, or Enter) to go to its island, or pick one of its
+    //   stops to go straight there
     let atlasOn = false, at = null;
     const AT_W = AtlasMap.W, AT_H = AtlasMap.H, AT_COLS = 4;
     const atlasEl = U.el("div", { class: "at", role: "dialog", "aria-modal": "true", "aria-label": "The atlas of every world", hidden: true });
@@ -1179,8 +1180,7 @@ const Campaign = (() => {
         if (!map[i]) return;
         at.focus = i;
         at.view.focus(i);
-        const [x, y] = at.pts[i];
-        if (glide) at.view.look(x, y - 60, Math.max(at.view.cam.tz, phone.matches ? 0.5 : 0.66));
+        if (glide) at.view.reveal(i);
         atlasCard(i);
         if (!quiet) Sound.play("select");
     }
@@ -1193,7 +1193,7 @@ const Campaign = (() => {
         const mine = at;
         mine.leaving = true;
         const [x, y] = mine.pts[i];
-        mine.view.look(x, y - 40, 2.3);
+        mine.view.dive(x, y - 40, 2.3);
         atlasEl.classList.add("diving");
         setTimeout(() => {
             if (!atlasOn || at !== mine) return;
@@ -1272,7 +1272,7 @@ const Campaign = (() => {
         const head = U.el("header", { class: "at-book-head" }), page = U.el("div", { class: "at-page", "aria-live": "polite" });
         const tools = U.el("div", { class: "at-tools", role: "group", "aria-label": "The atlas" },
             U.el("a", { class: "wide", href: "#" }, icon("home"), "Return to Main Menu"),
-            U.el("button", { type: "button", class: "wide", onclick: () => atlasFocus(heroSpot().si) }, icon("locate"), "Where Am I"));
+            U.el("button", { type: "button", class: "wide", onclick: () => whereAmI() }, icon("locate"), "Where Am I"));
         atlasEl.replaceChildren(scene, tools, U.el("aside", { class: "at-card" }, head, page));
         atlasEl.hidden = false;
         atlasEl.classList.remove("out", "diving");
@@ -1281,11 +1281,12 @@ const Campaign = (() => {
         at = { scene, head, page, pts: null, focus: data.section, leaving: false, view: null };
         drawAtlasHead();
         makeSea();
-        // the camera starts close over the world you're on, then draws back to show where the road leads
+        // it opens scrolled to the world you're on
         const [hx, hy] = at.pts[data.section];
-        Object.assign(at.view.cam, { x: hx, y: hy - 60, z: 0.9, tx: hx, ty: hy - 60, tz: 0.9 });
         atlasFocus(data.section, false, true);
-        at.view.look(hx, hy - 60, phone.matches ? 0.45 : 0.62);
+        at.view.look(hx, hy - 60);
+        Object.assign(at.view.cam, { x: at.view.cam.tx, y: at.view.cam.ty });
+        at.view.redraw();
         Worlds.cover(true);
         const travel = page.querySelector(".ws-play");
         if (travel) travel.focus({ preventScroll: true });
@@ -1294,11 +1295,19 @@ const Campaign = (() => {
     function makeSea() {
         if (at.view) at.view.destroy();
         at.pts = atlasSpots();
-        at.view = AtlasView.create(at.scene, { width: AT_W, height: AT_H, flat: true, terrain: atlasTerrain, ...atlasSea(at.pts),
-            onPick: (d, quiet) => { if (d.rock || d.i !== at.focus || quiet || !sectionOpen(d.i)) atlasFocus(d.i); else atlasTravel(d.i); },
-            onTravel: () => atlasTravel(at.focus) });
+        at.view = AtlasView.create(at.scene, { width: AT_W, height: AT_H, flat: true, locked: true, terrain: atlasTerrain, ...atlasSea(at.pts),
+            onPick: (d, quiet) => { if (d.rock || d.i !== at.focus || quiet || !sectionOpen(d.i)) atlasFocus(d.i); else atlasTravel(d.i); } });
         const mine = at;
         if (!AtlasMap.ready()) AtlasMap.onReady(() => { if (mine === at && mine.view) mine.view.redraw(); });
+    }
+    // scroll the Atlas to the world you're on, open its page, and light up the spot
+    function whereAmI() {
+        const si = heroSpot().si;
+        at.focus = si;
+        at.view.focus(si);
+        atlasCard(si);
+        at.view.locate();
+        Sound.play("reveal");
     }
     function refreshAtlas() {
         if (!atlasOn) return;
@@ -1320,16 +1329,14 @@ const Campaign = (() => {
         atlasEl.classList.add("out");
         setTimeout(gone, 300);
     }
-    // keys in the Atlas: the arrows step along the journey, Enter travels, + and - zoom, 0 shows the whole map,
-    // Escape or M goes back to the island
+    // keys in the Atlas: the arrows step along the journey, Enter travels, W is Where Am I, Escape or M goes back to
+    // the island
     function atlasKey(e) {
         if (e.key === "Escape" || e.key === "m" || e.key === "M") closeAtlas();
         else if (e.key === "ArrowRight" || e.key === "ArrowUp") atlasFocus(Math.min(map.length - 1, at.focus + 1));
         else if (e.key === "ArrowLeft" || e.key === "ArrowDown") atlasFocus(Math.max(0, at.focus - 1));
         else if (e.key === "Enter" && !e.target.closest("button, a")) atlasTravel(at.focus);
-        else if (e.key === "+" || e.key === "=") at.view.zoomBy(1.3);
-        else if (e.key === "-") at.view.zoomBy(1 / 1.3);
-        else if (e.key === "0") at.view.fit();
+        else if (e.key === "w" || e.key === "W") whereAmI();
         else return;
         e.preventDefault();
     }

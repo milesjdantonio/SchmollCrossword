@@ -855,6 +855,23 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 .at-stops button.shut { opacity: .6; cursor: not-allowed; } .at-stops button.shut > b { background: rgba(107, 74, 34, .3); color: #fff; }
 .at-stops small { font: 900 .78rem var(--font-body); color: var(--accent); }
 .at-stops .ic-lock { color: rgba(74, 58, 34, .5); }
+/* where you are: a pin with your hero's face, pointing at the spot (atlas.js places it; it keeps its size) */
+.at-me { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 100001; pointer-events: none; }
+.at-me-body { position: absolute; left: -62px; bottom: 0; width: 124px; display: flex; flex-direction: column; align-items: center; animation: at-me-bob 1.6s ease-in-out infinite; }
+.at-me-body > b { padding: 5px 11px 6px; border-radius: 999px; background: #ffd65a; color: #2b1a05; font: 900 .82rem var(--font-body); white-space: nowrap; box-shadow: 0 0 0 2.5px #2b1a05, 0 6px 14px rgba(0, 0, 0, .35); }
+.at-me-face { display: block; width: 70px; height: 70px; margin-top: 7px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, #fff8df, #ffd978); box-shadow: 0 0 0 3px #2b1a05, 0 0 0 7px #ffd65a, 0 0 0 9.5px #2b1a05, 0 0 26px 12px rgba(255, 214, 90, .75); }
+.at-me-face svg { display: block; width: 100%; height: 100%; }
+.at-me-body > i { width: 24px; height: 22px; margin-top: 6px; background: #ffd65a; clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 3px 0 #2b1a05); }
+.at-me u { position: absolute; left: -30px; top: -15px; width: 60px; height: 30px; border-radius: 50%; border: 3.5px solid #ffe27a; opacity: 0; animation: at-me-ring 2.1s ease-out infinite; }
+.at-me u:nth-child(2) { animation-delay: .7s; } .at-me u:nth-child(3) { animation-delay: 1.4s; }
+.at-me.away .at-me-body > i, .at-me.away u { visibility: hidden; }
+.at-me.ping .at-me-body { animation: at-me-drop 1.1s cubic-bezier(.3, 1.5, .5, 1) .3s backwards, at-me-bob 1.6s ease-in-out 1.4s infinite; }
+@keyframes at-me-bob { 50% { translate: 0 -9px; } }
+@keyframes at-me-drop { from { translate: 0 -190px; scale: 1.7; opacity: 0; } 45% { opacity: 1; } }
+@keyframes at-me-ring { from { scale: .3; opacity: 1; } to { scale: 2.6; opacity: 0; } }
+.at-tags .at-label { transition: opacity .25s; }
+.at-tags.locating .at-label { opacity: .18; }
+@media (prefers-reduced-motion: reduce) { .at-me-body, .at-me.ping .at-me-body, .at-me u { animation: none; } }
 html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 /* the way back to the Atlas from an island */
 .dk-atlas-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; flex: none; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ink); color: var(--surface-solid); font: 800 1rem var(--font-body); cursor: pointer; transition: transform .15s; }
@@ -874,6 +891,7 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
     .at-status .dk-book-btn { height: 34px; }
     .at-card-body { padding: 10px 14px 6px; }
     .at-card .at-plate, .at-card .eb-prose, .at-card .dk-folio { display: none; }
+    .at-me-body { scale: .72; transform-origin: 50% 100%; }
     .at-card .dk-title { font-size: calc(1.4rem * var(--head-scale, 1)); }
     .at-card .ws-p-go { padding: 8px 14px 10px; }
     .at-card .ws-play { height: 46px; font-size: 1.05rem; }
