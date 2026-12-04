@@ -32,6 +32,9 @@ the right side. Then make the islands for the worlds just as detailed as the atl
 - [x] The world islands painted as richly as the Atlas (`js/isle-paint.js`: ground, landmarks and the rock underneath,
       painted in a worker with the Atlas's brushes; all 20 worlds checked, ~70 fps at 200% scaling)
 - [x] Browser check of all three, How to Play, docs
+- [x] (added mid-task) The star puzzle on Deep Space is gone: the Celestial Rift opens by itself when the Void falls,
+      with its arrival scene. Off-screen leaks fixed: the omen's blinking sounded inside levels (its timer never
+      stopped), and the Everbook page's companion portrait kept redrawing every frame in levels and on Home
 - [ ] Rewards (added mid-task): player icons and banners for accounts, shown on the leaderboards; at least 50 options
       for every reward kind; moving ones (a moving rainbow highlight, animated boss banners); box kinds: keep General,
       remove Daily and Weekly, and sometimes a box for one reward kind (Banner Box, Font Box...), General most common

@@ -900,6 +900,8 @@ const Game = (() => {
         // the Cursed Angel beaten for the first time: the story is over, so the credits roll after its epilogue
         // (skipping the epilogue doesn't skip them: each has its own skip)
         if (info.campaign && info.campaign.boss && info.campaign.firstClear && info.campaign.epilogue && game.puzzle === puzzle) await Credits.show({ ending: true });
+        // the Void beaten for the first time: the Celestial Rift tears open
+        if (info.campaign && info.campaign.openRift && game.puzzle === puzzle) await Campaign.openRift();
         // they moved on to another puzzle or page during the animation: don't open these results over it
         // (they wait behind the board's Results button for when they come back)
         if (game.puzzle !== puzzle) return;

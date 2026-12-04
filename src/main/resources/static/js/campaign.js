@@ -79,21 +79,21 @@ const Campaign = (() => {
     data.items = data.items || {};
 
     let map = null, full = null, loading = null;
-    // The secret world that's built (the Celestial Rift) is found like the other secret worlds (see SECRETS): once the
-    // Void is beaten an omen turns up on Deep Space's island, its riddle opens a gate, and only then is the Rift on the
-    // map (or with the beta's Unlock All). map is what's shown; full has it too.
+    // The Celestial Rift opens by itself when the Void falls (its arrival scene plays: playRiftArrival); the other
+    // secret worlds are found through an omen on their parent island (see SECRETS). Until then (or the beta's Unlock
+    // All) the Rift isn't on the map. map is what's shown; full has it too.
     // TEST_SECRET_OPEN: true puts the rift on the map and opens its first level without finding it (for testing;
     // false for everyone else).
     const TEST_SECRET_OPEN = false;
     // the Void beaten (or Unlock All), ignoring TEST_SECRET_OPEN: what the credits and the start screen's boss parade
     // go by, so they never give the rift or the angel away
     const secretEarned = () => !!(data.betaUnlock || (data.levels && data.levels["space-5"]));
-    // Every secret world works the same way (SECRETS): found once its omen's riddle is answered (or any record of it
-    // exists), and open once found and its parent world's boss is beaten (or with Unlock All).
+    // A secret world (SECRETS) is found once it opens by itself (auto), its omen's riddle is answered, or any record
+    // of it exists, and open once found and its parent world's boss is beaten (or with Unlock All).
     // secretOpen() with no world asks about the Celestial Rift.
     const secretFound = world => {
         const sec = SECRETS.find(x => x.world === world);
-        return !!(sec && data.secrets && data.secrets[sec.id] === "found") || !!(data.levels && Object.keys(data.levels).some(k => k.startsWith(world + "-")));
+        return !!(sec && (sec.auto || (data.secrets && data.secrets[sec.id] === "found"))) || !!(data.levels && Object.keys(data.levels).some(k => k.startsWith(world + "-")));
     };
     const secretOpen = (world = "rift") => {
         if (TEST_SECRET_OPEN || data.betaUnlock) return true;
@@ -561,6 +561,8 @@ const Campaign = (() => {
         if (!data.hero) {
             if (!(await editHero(true))) return;
         }
+        // the Void has fallen: the Rift opens (if it wasn't watched right after the fight)
+        if (riftPending()) { if (await playRiftArrival("campaign")) { showWorld(true); drawHero(); } return; }
         // (a secret world is arrived at through its gate, never on the way: enterSecret)
         if (f.si > data.arrived && !map[f.si].secret && U.view() === "campaign") {
             const from = data.arrived >= 0 ? map[data.arrived].world : null, to = map[f.si].world, before = data.arrived;
@@ -707,8 +709,14 @@ const Campaign = (() => {
             portraitRaf = requestAnimationFrame(function loop(now) {
                 const dt = Math.min(0.05, (now - last) / 1000);
                 last = now;
-                for (const p of portraits) { if (!p.cv.isConnected && p.st.t > 1) { portraits.delete(p); continue; } paint(p, dt); }
-                portraitRaf = portraits.size ? requestAnimationFrame(loop) : 0;
+                let seen = 0;
+                for (const p of portraits) {
+                    if (!p.cv.isConnected && p.st.t > 1) { portraits.delete(p); continue; }
+                    if (view.hidden && view.contains(p.cv)) continue;       // on the map's page, and the map isn't showing
+                    seen++;
+                    paint(p, dt);
+                }
+                portraitRaf = seen ? requestAnimationFrame(loop) : 0;       // (the next portrait made starts it again)
             });
         }
         return cv;
@@ -794,16 +802,16 @@ const Campaign = (() => {
 
     // ---------------------------------------------------------------------------------------------
     // The secret worlds: five hidden places, each branching off a world once that world's boss is beaten.
-    // Nothing says they exist. After the boss falls, something odd turns up on that island (an omen), different in
-    // every world, and it has to be dealt with its own way:
+    // Nothing says they exist. The Celestial Rift (off Deep Space) opens by itself the moment the Void falls. In the
+    // others, something odd turns up on that island after its boss falls (an omen), different in every world, and it
+    // has to be dealt with its own way:
     //   Acorn Woods   a giant acorn that keeps hopping away: catch it three times and it cracks open
     //   Coral Reef    a bottle bobbing in the sea beside the island: pull its cork
     //   Desert        an oasis that vanishes when the pointer comes near (a mirage): the fourth time it's real
     //   Volcano       a boulder with a glowing crack: press and hold until it splits
-    //   Deep Space    (after the Void) four fallen stars that blink in turn: blink them back in the same order
     // Each gives up a torn scrap with a riddle. Say the answer (type it) and the way in appears: a gate on the island,
     // and a small island of its own in the Atlas. data.secrets: { id: "found" }.
-    // A secret with a `world` is built (the Celestial Rift): its gate opens, and the world joins the map once found.
+    // A secret with a `world` is built: its gate opens, and the world joins the map once found.
     // The others aren't built yet: a found gate shows what's waiting and says its door is still shut.
     // ---------------------------------------------------------------------------------------------
     const SECRETS = [
@@ -815,7 +823,7 @@ const Campaign = (() => {
             tease: "The sand here moves by itself. Something long is swimming through the dunes, and it swallows whole sentences." },
         { id: "cave", parent: "volcano", world: "cave", name: "The Lava Cave", boss: "The Lava Beast", color: "#d9481f", omen: "crack", riddle: "The black glass that lava leaves behind.", answer: "OBSIDIAN",
             tease: "Under the volcano is a cave the Magma Wyrm is afraid of. Whatever lives there is made of the mountain itself." },
-        { id: "rift", parent: "space", world: "rift", name: "The Celestial Rift", boss: "The Cursed Angel", color: "#9b6bff", omen: "stars", riddle: "A ring of light that crowns an angel.", answer: "HALO",
+        { id: "rift", parent: "space", world: "rift", name: "The Celestial Rift", boss: "The Cursed Angel", color: "#9b6bff", auto: true,
             tease: "Where the Void fell, the sky has split. Behind the crack is the prison it was guarding, and something with broken wings is awake." }
     ];
     const INK2 = "#2b2233";
@@ -823,7 +831,6 @@ const Campaign = (() => {
         acorn: `<svg viewBox="-30 -62 60 66"><ellipse cy="-20" rx="20" ry="23" fill="#b9773e" stroke="${INK2}" stroke-width="3"/><path d="M-24-30a24 16 0 0 1 48 0z" fill="#6e4429" stroke="${INK2}" stroke-width="3" stroke-linejoin="round"/><path d="M0-46v-11" stroke="#6e4429" stroke-width="5" stroke-linecap="round"/><path d="M-9-18q3-8 9-8" fill="none" stroke="#f2d2a2" stroke-width="3" stroke-linecap="round"/></svg>`,
         bottle: `<svg viewBox="-22 -72 44 76"><rect class="ws-cork" x="-6" y="-68" width="12" height="11" rx="2" fill="#b9773e" stroke="${INK2}" stroke-width="2"/><path d="M-6-57h12v10q10 6 10 18v21a6 6 0 0 1-6 6h-20a6 6 0 0 1-6-6v-21q0-12 10-18z" fill="rgba(170,230,240,.55)" stroke="#e8f8ff" stroke-width="3" stroke-linejoin="round"/><rect x="-8" y="-26" width="17" height="15" rx="2" fill="#f6ecd2" stroke="#b9a070" stroke-width="1.5" transform="rotate(-12)"/></svg>`,
         mirage: `<svg viewBox="-42 -74 84 78"><ellipse cy="-5" rx="36" ry="8" fill="#5ec8e0" stroke="#fff" stroke-width="2"/><path d="M-6-7q5-30 0-50" fill="none" stroke="#7a4a2a" stroke-width="7" stroke-linecap="round"/><path d="M-6-57q-22-8-30 8M-6-57q22-10 32 6M-6-57q-6-18-24-12M-6-57q10-16 26-10" fill="none" stroke="#2f9e6b" stroke-width="6" stroke-linecap="round"/></svg>`,
-        star: `<svg viewBox="-24 -50 48 52"><circle cy="-22" r="20" fill="rgba(200,170,255,.25)"/><path d="M0-42l5.5 12.6 13.5 1.2-10.2 9 3 13.2L0-13l-11.8 7 3-13.2-10.2-9 13.5-1.2z" fill="#f6efff" stroke="#9b6bff" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
         crack: `<svg viewBox="-44 -70 88 74"><path d="M-36 0l-6-24 16-26 28-12 26 14 12 28-8 20z" fill="#3a2622" stroke="${INK2}" stroke-width="3" stroke-linejoin="round"/><path d="M-22-40l10 6" stroke="#5a3f39" stroke-width="4" stroke-linecap="round"/><path class="ws-crack-glow" d="M2-60l-8 16 10 10-12 14 8 10-6 10" fill="none" stroke="#ffb21e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`
     };
     const gateArt = sec => `<svg viewBox="-38 -86 76 90"><path d="M-32 0V-48a32 32 0 0 1 64 0V0z" fill="${sec.color}" stroke="${INK2}" stroke-width="3" stroke-linejoin="round"/><path d="M-21 0V-46a21 21 0 0 1 42 0V0z" fill="#150a22"/><text y="-18" text-anchor="middle" font-size="32" font-weight="900" fill="#ffd66b" font-family="Georgia, serif">?</text></svg>`;
@@ -835,7 +842,28 @@ const Campaign = (() => {
     const secretStarted = world => [1, 2, 3, 4, 5].some(l => data.levels[keyOf(world, l)]) || !!(data.playing && data.playing.world === world);
     const secretWaiting = si => { const sec = secretOf(si); return sec && sec.world && cleared(si, 5) && !secretStarted(sec.world) ? sec : null; };
     // "hidden" (its boss still stands), "omen" (something odd is on the island) or "found"
-    const secretState = sec => (data.secrets[sec.id] === "found" ? "found" : data.levels[keyOf(sec.parent, 5)] || data.betaUnlock ? "omen" : "hidden");
+    const secretState = sec => {
+        if (data.secrets[sec.id] === "found") return "found";
+        if (!(data.levels[keyOf(sec.parent, 5)] || data.betaUnlock)) return "hidden";
+        return sec.auto ? "found" : "omen";
+    };
+    // The Void has fallen and the Rift's opening hasn't been seen yet
+    const riftPending = () => !!(map && map.some(m => m.world === "rift") && data.levels && data.levels["space-5"] && !data.riftArrived && !secretStarted("rift"));
+    // The Rift tears open: its arrival scene, and the hero is there afterwards. Right after the Void's fight it plays
+    // over the level (stayOn left out); from the map it's dropped if the player leaves. Resolves true once seen.
+    async function playRiftArrival(stayOn) {
+        refreshMap();
+        const si = map.findIndex(m => m.world === "rift");
+        if (si < 0) return false;
+        await U.need("travel").catch(() => null);
+        if (typeof Travel !== "undefined") await FX.cinematic(c => Travel.arrive(c, "space", "rift", heroLook(), { index: si, total: MAIN }), stayOn ? { stayOn } : {});
+        if (stayOn && U.view() !== stayOn) return false;
+        data.riftArrived = true;
+        data.arrived = Math.max(data.arrived == null ? -1 : data.arrived, si);
+        data.section = si; data.sel = restStop(si); data.heroAt = { si, level: 1 };
+        save();
+        return true;
+    }
     const foundSecrets = () => SECRETS.filter(s => secretState(s) === "found" && map && map.some(m => m.world === s.parent));
     const omenEl = U.el("div", { class: "ws-stops ws-omens" });
     plane.append(omenEl);
@@ -851,9 +879,13 @@ const Campaign = (() => {
         return [84, 60];
     }
     const placeAt = (node, [x, y]) => { node.style.setProperty("--x", x.toFixed(1) + "%"); node.style.setProperty("--y", y.toFixed(1) + "%"); };
-    function drawSecret() {
+    // the omen's timers only run while the island is on screen (leaving the map stops them: stopSecret)
+    function stopSecret() {
         clearInterval(omenTimer);
         omenEl.replaceChildren();
+    }
+    function drawSecret() {
+        stopSecret();
         const si = data.section, sec = secretOf(si), state = sec ? secretState(sec) : "hidden";
         if (state === "hidden") return;
         if (state === "found") {
@@ -882,31 +914,6 @@ const Campaign = (() => {
                 hop();
                 omenTimer = setInterval(hop, 3200 - n * 900);
             });
-        } else if (sec.omen === "stars") {
-            // four fallen stars blink in turn; blink them back in the same order (a wrong one and they show it again)
-            omen.remove();
-            const stars = [0, 1, 2, 3].map(k => {
-                const b = U.el("button", { type: "button", class: "ws-omen star", "aria-label": `A fallen star, ${k + 1} of 4`, html: OMEN_ART.star });
-                placeAt(b, freeSpot(si, k * 3 + 1));
-                omenEl.append(b);
-                return b;
-            });
-            const order = U.rng(si * 7 + 41), seq = [0, 1, 2, 3].sort(() => order() - 0.5);
-            let pos = 0, showing = false;
-            const blink = (k, ms = 420) => { stars[k].classList.add("lit"); Sound.play("select"); setTimeout(() => stars[k].classList.remove("lit"), ms); };
-            const show = () => {
-                showing = true; pos = 0;
-                seq.forEach((k, n) => setTimeout(() => { if (stars[k].isConnected) blink(k); }, 600 + n * 620));
-                setTimeout(() => { showing = false; }, 600 + seq.length * 620);
-            };
-            stars.forEach((b, k) => b.addEventListener("click", () => {
-                if (showing || b.classList.contains("open")) return;
-                if (seq[pos] !== k) { Sound.play("wrong"); stars.forEach(s => U.restart(s, "no")); clearInterval(omenTimer); setTimeout(show, 500); return; }
-                blink(k, 300);
-                if (++pos === seq.length) { stars.forEach(s => s.classList.add("open")); Sound.play("sparkle"); setTimeout(() => { if (b.isConnected) openRiddle(sec); }, 750); }
-            }));
-            show();
-            omenTimer = setInterval(() => { if (!showing && pos === 0) show(); }, 9000);
         } else if (sec.omen === "bottle") {
             placeAt(omen, [si % 2 ? -9 : 109, 62]);                 // (off the island's edge, in the open)
             omen.addEventListener("click", () => { if (!omen.classList.contains("open")) done(); });
@@ -976,6 +983,7 @@ const Campaign = (() => {
     // through a built secret world's gate: to its island (the first time, its arrival scene plays on the way)
     async function enterSecret(sec) {
         refreshMap();
+        if (sec.auto && riftPending()) { if (await playRiftArrival("campaign")) { showWorld(true); drawHero(); } return; }
         const si = map.findIndex(s => s.world === sec.world);
         if (si < 0) return;
         if (!(data.arrived >= si)) {
@@ -1376,7 +1384,7 @@ const Campaign = (() => {
             return;
         }
         // (a stop that just opened, and a world waiting to be arrived at, are shown on the island)
-        const arriving = !data.hero || (data.arrived != null && f.si > data.arrived && !map[f.si].secret);
+        const arriving = !data.hero || riftPending() || (data.arrived != null && f.si > data.arrived && !map[f.si].secret);
         if (!toIsland && !fresh && !arriving) { drawHero(); openAtlas(); }
         else setTimeout(() => heroOnMap(fresh), fresh ? 700 : 450);
     }
@@ -1529,7 +1537,7 @@ const Campaign = (() => {
         root.classList.toggle("in-map", view === "campaign");
         root.classList.toggle("in-level", view === "level");
         if (view !== "level") { hidePanel(); Corruption.pause(); Sound.levelSong(null, { fade: 1 }); musicCtl.hidden = true; }
-        if (view !== "campaign") closeAtlas(true);
+        if (view !== "campaign") { closeAtlas(true); stopSecret(); }
         if (view === "campaign") showMap();
         else if (view === "level") {
             if (!data.playing) { location.replace("#campaign"); return false; }
@@ -1582,8 +1590,8 @@ const Campaign = (() => {
         const prize = abilityPrize(c.si, c.level), newAbility = firstClear && prize ? prize : null;
         if (newAbility) data.owned[prize.id] = (data.owned[prize.id] || 0) + FREE_USES;
         let next = null;
-        // (beating the Void says nothing about the secret world: an omen turns up on Deep Space's island instead)
-        const opened = false;
+        // the Void beaten for the first time: the Celestial Rift opens (its scene plays before the results, openRift)
+        const opened = firstClear && boss && c.world === "space" && refreshMap();
         if (c.level < 5) next = { world: c.world, level: nextLevel(c.si, c.level) };
         else if (c.si + 1 < map.length && !map[c.si + 1].secret) next = { world: map[c.si + 1].world, level: 1 };
         if (next && next.level === 1) { data.section = c.si + 1; data.sel = 1; }
@@ -1605,7 +1613,7 @@ const Campaign = (() => {
         return {
             campaignStats: stats,
             campaign: { stars, best: data.levels[key].stars, earned, boss, firstClear, next, world: c.world, level: c.level, si: c.si, coins, totalCoins: data.coins,
-                newWorld: boss && firstClear && next && !opened ? Worlds.byId[next.world] : null, finished: boss && c.world === "space", secret: opened ? Worlds.byId.rift : null,
+                newWorld: boss && firstClear && next && !opened ? Worlds.byId[next.world] : null, finished: boss && c.world === "space", secret: opened ? Worlds.byId.rift : null, openRift: opened,
                 epilogue: boss && c.world === "rift", heroGifts: boss && firstClear && typeof Hero !== "undefined" && Hero.giftNames ? Hero.giftNames(c.world) : null, newAbility, freeUses: FREE_USES }
         };
     }
@@ -5286,7 +5294,7 @@ const Campaign = (() => {
     phone.addEventListener("change", () => { if (onStage()) { drawStage(); drawPage(); } });
 
     return {
-        onView, showMap, warmStage, play, playSpecial, heroLook, hero: () => (data.hero ? heroLook() : null), biome, prop: (world, r) => PROPS[biome(world).prop](r), editHero, secretOpen, secretEarned, beatenBosses, backToMode, ready: fetchMap, storyPages, storyAfterBoss, playIntro: () => FX.cinematic(c => Story.intro(c, storyPages())), nextPhase, next, slotName, apiUrl, titles, cardInfo, onWin, bestLine, bossFinale, drawHomeCard, bossSvg, openShop,
+        onView, openRift: () => playRiftArrival(), showMap, warmStage, play, playSpecial, heroLook, hero: () => (data.hero ? heroLook() : null), biome, prop: (world, r) => PROPS[biome(world).prop](r), editHero, secretOpen, secretEarned, beatenBosses, backToMode, ready: fetchMap, storyPages, storyAfterBoss, playIntro: () => FX.cinematic(c => Story.intro(c, storyPages())), nextPhase, next, slotName, apiUrl, titles, cardInfo, onWin, bestLine, bossFinale, drawHomeCard, bossSvg, openShop,
         isBossLevel, syncSlots, addCoins: n => { data.coins = (data.coins || 0) + n; save(); }, spendCoins: n => { if ((data.coins || 0) < n) return false; data.coins -= n; save(); return true; }, get coins() { return data.coins || 0; }, get betaUnlocked() { return !!data.betaUnlock; }, mascotLine, dailyTries, pageWon: w => !!(data.levels && data.levels[keyOf(w, 5)]), abilities: ABILITIES, items: ITEMS, unlockedAbilities, useItem, useAbility,
         get playing() { return data.playing; }, get fight() { return fight; }
     };

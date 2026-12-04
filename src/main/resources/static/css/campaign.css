@@ -789,15 +789,7 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 .sc-reveal.first .sc-eyes { animation-delay: .5s; } .sc-reveal.first .sc-card small { animation-delay: 1.5s; } .sc-reveal.first h2 { animation-delay: 1.9s; }
 .sc-reveal.first .sc-tease { animation-delay: 2.7s; } .sc-reveal.first .sc-who { animation-delay: 3.4s; } .sc-reveal.first .sc-card .eb-buy { animation-delay: 3.9s; }
 @keyframes sc-step { from { opacity: 0; translate: 0 16px; } }
-/* the Rift's omen: four fallen stars that blink in turn */
-.ws-omen.star { width: 44px; animation: om-twinkle 2.4s ease-in-out infinite alternate; filter: drop-shadow(0 0 6px rgba(155, 107, 255, .6)); transition: scale .2s, filter .2s; }
-.ws-omen.star.lit { scale: 1.5; filter: drop-shadow(0 0 18px #fff) drop-shadow(0 0 30px #9b6bff); animation: none; }
-.ws-omen.star.open { animation: om-burst .7s ease-out forwards; }
-.ws-omen.star.no { animation: om-no .4s ease-out; }
-@keyframes om-twinkle { to { opacity: .6; scale: .88; } }
-@keyframes om-no { 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
 .ws-gate.built svg { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 60%, #fff)); }
-@media (max-width: 760px) { .ws-omen.star { width: 34px; } }
 @media (max-width: 760px) { .ws-omen { width: 54px; } .ws-omen.crack { width: 76px; } .ws-omen.mirage { width: 70px; } .ws-gate { width: 66px; } }
 @media (prefers-reduced-motion: reduce) { .ws-omen, .ws-omen svg, .ws-omen::after, .ws-gate svg, .sc-eyes i, .sc-reveal.first .sc-card > * { animation: none !important; } }
 
