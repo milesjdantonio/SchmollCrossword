@@ -263,12 +263,32 @@
     });
     // Sticky Floor: thick honey pours down over your board in glossy drips that pool at the bottom
     D("m-sticky", async c => {
-        const b = board(), drips = Array.from({ length: 9 }, (_, i) => ({ x: b.left + (i + 0.5) * b.width / 9 + rnd(-8, 8), w: rnd(14, 26), len: rnd(0.4, 1), sp: rnd(0.8, 1.2) }));
+        const b = board(), drips = Array.from({ length: 7 }, (_, i) => ({ x: b.left + (i + 0.5) * b.width / 7 + rnd(-14, 14), w: rnd(0.022, 0.04) * b.width, len: rnd(0.2, 0.72), sp: rnd(0.8, 1.3), lip: rnd(0.5, 1.5) }));
         add({ life: 2.4, draw(ctx, k) {
-            ctx.globalAlpha = fade(k, 0.8) * 0.85;
-            const g = ctx.createLinearGradient(0, b.top, 0, b.bottom); g.addColorStop(0, "#f2a93b"); g.addColorStop(1, "#c9781a");
-            ctx.fillStyle = g; ctx.fillRect(b.left - 6, b.top - 10, b.width + 12, 18);
-            for (const d of drips) { const h = b.height * d.len * ease(Math.min(1, k * d.sp * 1.5)); ctx.beginPath(); ctx.moveTo(d.x - d.w / 2, b.top); ctx.lineTo(d.x - d.w / 2, b.top + h); ctx.arc(d.x, b.top + h, d.w / 2, Math.PI, 0, true); ctx.lineTo(d.x + d.w / 2, b.top); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(d.x - d.w / 4, b.top + 6, 3, Math.max(0, h - 10)); ctx.fillStyle = g; }
+            ctx.globalAlpha = fade(k, 0.8) * 0.92;
+            const g = ctx.createLinearGradient(0, b.top, 0, b.top + b.height * 0.75); g.addColorStop(0, "#ffc54a"); g.addColorStop(1, "#cf7f14");
+            ctx.fillStyle = g; ctx.strokeStyle = "rgba(122,66,6,.85)"; ctx.lineWidth = 2;
+            // one poured sheet along the top edge, running down into necks that swell to fat drops
+            ctx.beginPath(); ctx.moveTo(b.left - 8, b.top - 12); ctx.lineTo(b.right + 8, b.top - 12); ctx.lineTo(b.right + 8, b.top + 10);
+            let x = b.right + 8;
+            for (let i = drips.length - 1; i >= 0; i--) {
+                const d = drips[i], h = 14 + b.height * d.len * ease(Math.min(1, k * d.sp * 1.4)), r = d.w * 0.85, neck = d.w * 0.42, root = d.w * 1.5, y = b.top;
+                ctx.quadraticCurveTo((x + d.x + root) / 2, y + 8 + d.lip * 14, d.x + root, y + 14);
+                ctx.bezierCurveTo(d.x + neck, y + 22, d.x + neck, y + h * 0.55, d.x + neck, Math.max(y + 18, y + h - r * 2));
+                ctx.bezierCurveTo(d.x + neck, y + h - r, d.x + r, y + h - r, d.x + r, y + h);
+                ctx.arc(d.x, y + h, r, 0, Math.PI);
+                ctx.bezierCurveTo(d.x - r, y + h - r, d.x - neck, y + h - r, d.x - neck, Math.max(y + 18, y + h - r * 2));
+                ctx.bezierCurveTo(d.x - neck, y + h * 0.55, d.x - neck, y + 22, d.x - root, y + 14);
+                x = d.x - root;
+            }
+            ctx.quadraticCurveTo((x + b.left - 8) / 2, b.top + 22, b.left - 8, b.top + 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = "rgba(255,244,200,.85)"; ctx.lineCap = "round";
+            ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(b.left, b.top - 4); ctx.lineTo(b.right, b.top - 4); ctx.stroke();
+            for (const d of drips) {
+                const h = 14 + b.height * d.len * ease(Math.min(1, k * d.sp * 1.4)), r = d.w * 0.85;
+                ctx.lineWidth = Math.max(2, d.w * 0.18); ctx.beginPath(); ctx.moveTo(d.x - d.w * 0.18, b.top + 24); ctx.lineTo(d.x - d.w * 0.18, Math.max(b.top + 24, b.top + h - r * 2)); ctx.stroke();
+                ctx.beginPath(); ctx.arc(d.x, b.top + h, r * 0.62, Math.PI * 0.8, Math.PI * 1.35); ctx.stroke();
+            }
         } });
         await wait(1500);
     });
@@ -393,14 +413,30 @@
     });
     // Avalanche: a rumbling wall of snow and boulders tumbles down over your board from the top
     D("m-avalanche", async c => {
-        const b = board();
-        add({ life: 2, draw(ctx, k, t) {
-            const y = lerp(b.top - 160, b.bottom + 40, ease(Math.min(1, k * 1.2)));
-            ctx.globalAlpha = fade(k, 0.75); ctx.fillStyle = "#f4f9ff";
-            ctx.beginPath(); ctx.moveTo(b.left - 40, b.top - 200); ctx.lineTo(b.right + 40, b.top - 200); ctx.lineTo(b.right + 40, y);
-            for (let x = b.right + 40; x >= b.left - 40; x -= 16) ctx.lineTo(x, y + Math.sin(x / 20 + t * 10) * 14 + Math.abs(Math.sin(x / 7)) * 10); ctx.fill();
+        const b = board(), w = b.width, clods = [0, 1, 2].map(v => ChaosArt.snowClod(v)), snow = clods[0], n = K.lite() ? 24 : 46;
+        // the slide's boulders: some race ahead of the front, most tumble in the thick of it, a few trail behind
+        const lumps = Array.from({ length: n }, (_, i) => ({ x: b.left - 20 + (w + 40) * ((i * 0.618) % 1), lag: rnd(-0.12, 1) ** 2, size: rnd(0.13, 0.3) * w / snow.w, spin: rnd(-5, 5), a: rnd(0, TAU), bob: rnd(0, 6) })).sort((p, q) => q.lag - p.lag);
+        const rocks = Array.from({ length: 6 }, () => ({ x: rnd(b.left, b.right), lag: rnd(0.05, 0.6), r: rnd(0.025, 0.045) * w, spin: rnd(-8, 8), k: Array.from({ length: 7 }, () => rnd(0.7, 1.15)) }));
+        add({ life: 2.1, draw(ctx, k, t) {
+            const front = lerp(b.top - w * 0.25, b.bottom + w * 0.75, Math.min(1, k * 1.12) ** 1.5), tail = b.height * 0.75, alpha = fade(k, 0.72);
+            // the powder it throws up: thick just behind the front, thinning to nothing above
+            const g = ctx.createLinearGradient(0, front - tail * 1.5, 0, front + 20);
+            g.addColorStop(0, "rgba(235,246,255,0)"); g.addColorStop(0.65, "rgba(228,241,255,.7)"); g.addColorStop(0.93, "rgba(250,253,255,.92)"); g.addColorStop(1, "rgba(250,253,255,0)");
+            ctx.globalAlpha = alpha; ctx.fillStyle = g; ctx.fillRect(b.left - 14, front - tail * 1.5, w + 28, tail * 1.5 + 20);
+            for (const l of lumps) {
+                const x = l.x + Math.sin(t * 3 + l.bob) * 10, y = front - l.lag * tail + Math.sin(t * 11 + l.bob) * 7;
+                ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(l.a + t * l.spin); ChaosArt.put(ctx, clods[(l.bob * 7 | 0) % 3], 0, 0, l.size * (1 - l.lag * 0.35)); ctx.restore();
+            }
+            for (const r of rocks) {
+                ctx.save(); ctx.globalAlpha = alpha; ctx.translate(r.x + Math.sin(t * 4 + r.lag * 9) * 14, front - r.lag * tail - Math.abs(Math.sin(t * 6 + r.lag * 20)) * 26); ctx.rotate(t * r.spin);
+                ctx.beginPath(); r.k.forEach((j, i) => { const q = (i / r.k.length) * TAU, x = Math.cos(q) * r.r * j, y = Math.sin(q) * r.r * j; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath();
+                ctx.fillStyle = "#6f7d94"; ctx.fill(); ctx.strokeStyle = "rgba(28,30,48,.8)"; ctx.lineWidth = 2; ctx.stroke();
+                ctx.beginPath(); ctx.arc(-r.r * 0.2, -r.r * 0.3, r.r * 0.55, Math.PI * 0.9, Math.PI * 1.9); ctx.strokeStyle = "#f2f8ff"; ctx.lineWidth = r.r * 0.35; ctx.stroke();
+                ctx.restore();
+            }
         } });
-        burst(Array.from({ length: 16 }, () => ({ x: rnd(b.left, b.right), y: b.top - rnd(60, 200), vx: rnd(-60, 60), vy: rnd(200, 400), g: 900, life: 1.6, size: rnd(10, 20), color: "#eef7ff", shape: "dot", delay: rnd(0, 0.6) })));
+        burst(Array.from({ length: K.lite() ? 20 : 44 }, () => ({ x: rnd(b.left, b.right), y: b.top - rnd(20, 160), vx: rnd(-90, 90), vy: rnd(220, 460), g: 700, life: 1.6, size: rnd(3, 8), color: "#f4faff", shape: Math.random() < 0.4 ? "flake" : "dot", vr: rnd(-4, 4), delay: rnd(0, 0.7) })));
+        setTimeout(() => cloud({ x: b.left + w / 2, y: b.bottom }, { colors: ["rgba(245,251,255,.7)", "rgba(205,225,248,.6)"], n: 26, r: w * 0.55, life: 1.1, rise: 40 }), K.still() ? 0 : 800);
         for (let i = 0; i < 5; i++) setTimeout(() => FX.shake(5, 150), K.still() ? 0 : i * 200);
         tone({ f: 60, f2: 40, d: 1.2, v: 0.3 });
         await wait(1500);

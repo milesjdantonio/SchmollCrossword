@@ -125,6 +125,16 @@ const ChaosArt = (() => {
         for (let i = 0; i < 40; i++) { const a = R() * TAU, d = Math.sqrt(R()) * 60; dot(g, Math.cos(a) * d, Math.sin(a) * d, 0.9, "#ffffff"); }
     });
 
+    // a clod of packed snow, as an avalanche throws them: rough, softly edged, lit from above
+    const snowClod = v => make("snowclod" + v, 148, 148, (g, R) => {
+        const pts = lumps(R, 62, 15, 0.3);
+        path(g, pts); g.fillStyle = rad(g, -22, -30, 6, 104, [[0, "#ffffff"], [0.45, "#edf7ff"], [1, "#8fb4dc"]]); g.fill(); g.strokeStyle = "rgba(70,110,160,.6)"; g.lineWidth = 2.5; g.stroke();
+        g.save(); path(g, pts); g.clip();
+        for (let i = 0; i < 12; i++) { const a = R() * TAU, d = Math.sqrt(R()) * 52, x = Math.cos(a) * d, y = Math.sin(a) * d, s = 9 + R() * 17; dot(g, x + 3, y + 6, s, "rgba(100,145,200,.28)"); dot(g, x, y, s, rad(g, x - s * 0.35, y - s * 0.4, 1, s * 1.2, [[0, "#ffffff"], [1, "#d3e7fa"]])); }
+        g.restore();
+        for (let i = 0; i < 30; i++) { const a = R() * TAU, d = Math.sqrt(R()) * 56; dot(g, Math.cos(a) * d, Math.sin(a) * d, 1.1, "#ffffff"); }
+    });
+
     function sandWall(g, R) {
         for (let i = 0; i < 64; i++) {
             const u = R(), x = -150 + u * 300, big = Math.sin(u * Math.PI), y = 44 - R() * R() * 100 * big, r = 18 + R() * 34 * (0.4 + big);
@@ -297,5 +307,5 @@ const ChaosArt = (() => {
         line(g, [[0, -18], [1, -25]], "#2b2233", 2);
     });
 
-    return { make, put, acorn, gumball, paperBall, iceShard, marble, stalactite, snowball, cloud, lolly, cane, gear, owlBody, owlWing, tail, wormSeg, wormHead, bee, scarab, ghost, candle };
+    return { make, put, acorn, gumball, paperBall, iceShard, marble, stalactite, snowball, snowClod, cloud, lolly, cane, gear, owlBody, owlWing, tail, wormSeg, wormHead, bee, scarab, ghost, candle };
 })();

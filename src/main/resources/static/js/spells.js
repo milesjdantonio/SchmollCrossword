@@ -185,12 +185,11 @@ const Spells = (() => {
             const grow = Math.min(1, k * 6), fly = Math.min(1, k * 8), fd = k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1;
             ctx.globalAlpha = fd;
             ctx.fillStyle = color;
-            ctx.beginPath();
-            for (let i = 0; i <= n; i++) {
-                const a = (i / n) * TAU, rr = pts[i % n] * grow;
-                const x = p.x + Math.cos(a) * rr, y = p.y + Math.sin(a) * rr;
-                i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-            }
+            // a smooth, wet outline: curves through the middle of each side
+            const edge = pts.map((v, i) => { const a = (i / n) * TAU, rr = v * grow; return [p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr]; });
+            const half = i => [(edge[i][0] + edge[(i + 1) % n][0]) / 2, (edge[i][1] + edge[(i + 1) % n][1]) / 2];
+            ctx.beginPath(); ctx.moveTo(...half(n - 1));
+            for (let i = 0; i < n; i++) ctx.quadraticCurveTo(edge[i][0], edge[i][1], ...half(i));
             ctx.fill();
             for (const d of dl) {
                 const len = d.len * Math.min(1, k * 2);

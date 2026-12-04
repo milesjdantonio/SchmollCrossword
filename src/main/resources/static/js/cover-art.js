@@ -84,7 +84,7 @@ const CoverArt = (() => {
             dot(g, x, y, r, ink);
             dot(g, x - r * 0.3, y - r * 0.35, r * 0.24, "rgba(180,160,255,.75)");
         }
-        const edge = Array.from({ length: 34 }, (_, i) => { const a = (i / 34) * TAU, k = i % 2 ? 1 + R() * 0.28 : 0.84 + R() * 0.12; return [cx + Math.cos(a) * 150 * k, cy + Math.sin(a) * 136 * k]; });
+        const edge = Array.from({ length: 34 }, (_, i) => { const a = (i / 34) * TAU, k = i % 2 ? 1.02 + R() * 0.2 : 0.88 + R() * 0.1; return [cx + Math.cos(a) * 150 * k, cy + Math.sin(a) * 136 * k]; });
         g.beginPath();
         edge.forEach((p, i) => { const n = edge[(i + 1) % edge.length], m = [(p[0] + n[0]) / 2, (p[1] + n[1]) / 2]; if (!i) { const l = edge[edge.length - 1]; g.moveTo((l[0] + p[0]) / 2, (l[1] + p[1]) / 2); } g.quadraticCurveTo(p[0], p[1], m[0], m[1]); });
         g.closePath();
