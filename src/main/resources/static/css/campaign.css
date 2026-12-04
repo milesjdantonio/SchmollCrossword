@@ -993,7 +993,8 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 
 /* a fight is staged in the world's own painting: a veil of the boss's colour over it, the boss's weather and chaos on
    top. The flat sky, turning rays, scenery strip and faded giant are only for the credits roll, which has no world. */
-.in-boss #world-bg { filter: saturate(1.1) brightness(.82) !important; }
+.in-boss:not(.credits-on) #world-bg { filter: saturate(1.1) brightness(.82) !important; }
+.credits-on .boss-arena:not(.cr-show) { display: none; }   /* (the credits after the last boss: its arena steps aside) */
 .in-boss .boss-arena:not(.cr-show) .ba-sky { background: radial-gradient(ellipse at 50% 46%, transparent 26%, color-mix(in srgb, var(--a2) 74%, transparent) 100%),
     linear-gradient(color-mix(in srgb, var(--a2) 66%, transparent), transparent 34%); }
 .in-boss .boss-arena:not(.cr-show) :is(.ba-rays, .ba-horizon, .ba-giant) { display: none; }

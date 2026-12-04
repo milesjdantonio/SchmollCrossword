@@ -179,7 +179,7 @@ const Worlds = (() => {
         const de = document.documentElement, area = document.querySelector("#puzzle > .board-area");
         const on = !!(current && current.aside && wideStage.matches && de.dataset.view === "game" && area && !de.classList.contains("in-boss") && !de.classList.contains("boss-stage"));
         if (de.hasAttribute("data-aside") !== on) de.toggleAttribute("data-aside", on);
-        input.bare = de.classList.contains("in-boss");              // (in a fight the boss is in the arena already)
+        input.bare = de.classList.contains("in-boss") && !de.classList.contains("credits-on");              // (in a fight the boss is in the arena already)
         const box = on ? area.getBoundingClientRect() : null;
         const room = box && box.width && box.left >= 240 ? Math.round(box.left / 10) * 10 : 0;
         const changed = input.bare !== wasBare || (room !== input.stage && !(on && box && !box.width));   // (not laid out yet: asked again)
