@@ -3,6 +3,8 @@
 //   all eight give one more.
 //   Weekly Quests: eight bigger goals a week (for the dailies, the campaign and how you solve), the same for everyone
 //   that week, new every Sunday at midnight. Each gives two boxes; all eight give three more and the week's badge.
+// Both are picked from a bank by the date. Someone who has cleared every campaign level gets no campaign quests:
+// others from the bank (LATE) take their places.
 //   Most boxes are General Boxes; now and then one is for a single kind of reward (boxes.js), the two hardest daily
 //   quests more often. A weekly quest's first box and the all-eight boxes are always of one kind. Which box a quest
 //   gives is settled by the date, so it shows before the quest is done.
@@ -39,8 +41,26 @@ const Quests = (() => {
             { id: "worlds3", text: "Solve Puzzles in 3 Different Worlds", target: 3, set: () => (Worlds.current ? Worlds.current.id : null) }
         ]
     };
+    // ---- once every campaign level is cleared, these stand in for the campaign's quests ----
+    const isBoss = i => !!(i.campaign && i.campaign.special === "daily");
+    const LATE = {
+        weekly: [
+            { id: "w-kinds", text: "Solve All Five Kinds of Daily", target: 5, set: i => (isDaily(i) ? (isBoss(i) ? "boss" : i.difficulty) : null) },
+            { id: "w-medium4", text: "Solve 4 Medium Dailies", target: 4, add: i => (isDaily(i) && !i.campaign && i.difficulty === "medium" ? 1 : 0) },
+            { id: "w-pure4", text: "Solve 4 Dailies Without Check or Reveal", target: 4, add: i => (isDaily(i) && !i.checked && !i.revealed ? 1 : 0) },
+            { id: "w-boss4", text: "Beat Today's Boss on 4 Days", target: 4, set: i => (isBoss(i) ? today() : null) },
+            { id: "w-quick4", text: "Solve 4 5×5s in Under 2:00", target: 4, add: i => (sizeNow() === 5 && i.seconds < 120 ? 1 : 0) },
+            { id: "w-archive6", text: "Solve 6 Puzzles From the Daily Archive", target: 6, add: i => (i.archive ? 1 : 0) }
+        ],
+        daily: [
+            { id: "d-challenge", text: "Solve Today's Challenge", target: 1, add: i => (isDaily(i) && !i.campaign && i.difficulty === "challenge" ? 1 : 0) },
+            { id: "d-three", text: "Solve 3 Dailies", target: 3, add: i => (isDaily(i) ? 1 : 0) },
+            { id: "d-quick", text: "Solve Today's Easy in Under 1:00", target: 1, add: i => (isDaily(i) && !i.campaign && i.difficulty === "easy" && i.seconds < 60 ? 1 : 0) },
+            { id: "d-archive2", text: "Solve 2 Puzzles From the Archive", target: 2, add: i => (i.archive ? 1 : 0) }
+        ]
+    };
     const COUNT = 8;                                         // quests a day, and a week
-    const QUEST = Object.fromEntries(Object.values(POOL).flat().map(q => [q.id, q]));
+    const QUEST = Object.fromEntries([...Object.values(POOL).flat(), ...LATE.weekly].map(q => [q.id, q]));
     const DAY_POOL = [
         { id: "d-easy", text: "Solve Today's Easy", target: 1, add: i => (isDaily(i) && i.difficulty === "easy" ? 1 : 0) },
         { id: "d-medium", text: "Solve Today's Medium", target: 1, add: i => (isDaily(i) && i.difficulty === "medium" ? 1 : 0) },
@@ -54,8 +74,31 @@ const Quests = (() => {
         { id: "d-nohint", text: "Solve a Daily Without Check or Reveal", target: 1, add: i => (isDaily(i) && !i.checked && !i.revealed ? 1 : 0) },
         { id: "d-fast", text: "Solve a Puzzle in Under 2:00", target: 1, add: i => (i.seconds < 120 ? 1 : 0) }
     ];
-    const HARD = { "d-hard": 3, "d-boss": 4, "d-stars": 3, "d-clean": 3, "d-fast": 3, "d-two": 2, "d-level": 2, "d-nohint": 2 };
-    const DAY_QUEST = Object.fromEntries(DAY_POOL.map(q => [q.id, q]));
+    const HARD = { "d-hard": 3, "d-boss": 4, "d-stars": 3, "d-clean": 3, "d-fast": 3, "d-two": 2, "d-level": 2, "d-nohint": 2,
+        "d-challenge": 3, "d-three": 3, "d-quick": 2, "d-archive2": 2 };
+    const DAY_QUEST = Object.fromEntries([...DAY_POOL, ...LATE.daily].map(q => [q.id, q]));
+    const FROM_CAMPAIGN = new Set([...POOL.campaign.map(q => q.id), "d-level", "d-stars"]);
+    const campaignDone = () => typeof Campaign !== "undefined" && Campaign.complete();
+    // the banks to pick from, as things stand
+    const weekBank = () => (campaignDone() ? [POOL.daily, LATE.weekly, POOL.skill] : Object.values(POOL));
+    const dayBank = () => (campaignDone() ? [...DAY_POOL.filter(q => !FROM_CAMPAIGN.has(q.id)), ...LATE.daily] : DAY_POOL);
+    // with the campaign finished, a campaign quest still open makes way for another, in the same place (so the place
+    // keeps its box); true if any did
+    function retire(s, late, bank, seed) {
+        if (!campaignDone()) return false;
+        let changed = false;
+        s.picks.forEach((id, k) => {
+            if (!FROM_CAMPAIGN.has(id) || s.done[id]) return;
+            const R = U.rng(seed + k * 31), free = list => shuffled(list.map(q => q.id).filter(x => !s.picks.includes(x)), R);
+            const next = free(late)[0] || free(bank)[0];
+            if (!next) return;
+            s.picks[k] = next;
+            delete s.progress[id];
+            delete s.sets[id];
+            changed = true;
+        });
+        return changed;
+    }
     // the box a daily quest gives (the two hardest of the day are likelier to give one of a single kind)
     function dayBox(d, id) {
         const top = d.picks.map((p, i) => [HARD[p] || 1, -i, p]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).slice(0, 2).map(x => x[2]);
@@ -74,27 +117,38 @@ const Quests = (() => {
     function nextReset() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay() + 7); }
     function nextDay() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); }
     const shuffled = (ids, R) => ids.map(id => [R(), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-    function state() {
+    // (swap = false: leave retiring campaign quests for later, while a solve that may have finished it is counted)
+    const retireWeek = s => retire(s, LATE.weekly, weekBank().flat(), Number(s.week) * 13);
+    const retireDay = s => retire(s, LATE.daily, dayBank(), Number(s.day) * 11);
+    function state(swap = true) {
         const week = weekOf();
         let s = U.store.get("quests", null);
         if (!s || s.week !== week || s.v !== VERSION || !Array.isArray(s.picks)) s = { v: VERSION, week, picks: [], progress: {}, sets: {}, done: {}, granted: {}, badge: false };
-        else if (s.picks.length >= COUNT) return s;
+        else if (s.picks.length >= COUNT) {
+            if (swap && retireWeek(s)) U.store.set("quests", s);
+            return s;
+        }
         // two of each sort, then two more from the rest (a week begun with fewer keeps its progress and gains these)
-        const R = U.rng(Number(week));
-        const first = Object.values(POOL).flatMap(list => shuffled(list.map(q => q.id), R).slice(0, 2));
-        const rest = shuffled(Object.values(POOL).flat().map(q => q.id).filter(id => !first.includes(id)), R);
+        const R = U.rng(Number(week)), bank = weekBank();
+        const first = bank.flatMap(list => shuffled(list.map(q => q.id), R).slice(0, 2));
+        const rest = shuffled(bank.flat().map(q => q.id).filter(id => !first.includes(id)), R);
         const all = [...first, ...rest];
         s.picks = [...s.picks, ...all.filter(id => !s.picks.includes(id))].slice(0, COUNT);
+        if (swap) retireWeek(s);
         U.store.set("quests", s);
         return s;
     }
-    function dayState() {
+    function dayState(swap = true) {
         const day = today();
         let s = U.store.get("dayquests", null);
         if (!s || s.day !== day || s.v !== VERSION || !Array.isArray(s.picks)) s = { v: VERSION, day, picks: [], progress: {}, sets: {}, done: {}, granted: {}, bonus: false };
-        else if (s.picks.length >= COUNT) return s;
-        const all = shuffled(DAY_POOL.map(q => q.id), U.rng(Number(day) * 7 + 3));
+        else if (s.picks.length >= COUNT) {
+            if (swap && retireDay(s)) U.store.set("dayquests", s);
+            return s;
+        }
+        const all = shuffled(dayBank().map(q => q.id), U.rng(Number(day) * 7 + 3));
         s.picks = [...s.picks, ...all.filter(id => !s.picks.includes(id))].slice(0, COUNT);
+        if (swap) retireDay(s);
         U.store.set("dayquests", s);
         return s;
     }
@@ -114,7 +168,9 @@ const Quests = (() => {
     // ---- progress: every solved puzzle (game.js's "win") ----
     function onWin(info) {
         const moved = [], boxes = [];
-        const d = dayState();
+        // a level that finishes the campaign still counts toward the campaign quests it was for
+        const level = isLevel(info);
+        const d = dayState(!level);
         for (const id of d.picks) {
             const q = DAY_QUEST[id];
             if (!q || d.done[id] || !advance(d, q, info)) continue;
@@ -127,7 +183,7 @@ const Quests = (() => {
             boxes.push([dayBonus(d), "All eight today"]);
             moved.push({ id: "day-bonus", scope: "Today", text: "All Eight Today", n: COUNT, target: COUNT, done: true, reward: nameOf(dayBonus(d)) });
         }
-        const s = state();
+        const s = state(!level);
         for (const id of s.picks) {
             const q = QUEST[id];
             if (!q || s.done[id] || !advance(s, q, info)) continue;
@@ -141,6 +197,7 @@ const Quests = (() => {
             if (!r.badges.includes(s.week)) { r.badges.push(s.week); Collection.save(r); }
             moved.push({ id: "badge", scope: "This Week", text: "All Eight This Week", n: COUNT, target: COUNT, done: true, reward: `${WEEK_BONUS_BOXES} Boxes and the Badge`, badge: s.week });
         }
+        if (level) { retireDay(d); retireWeek(s); }
         // the quests' state (with "given") is saved before the boxes are added
         U.store.set("dayquests", d);
         U.store.set("quests", s);

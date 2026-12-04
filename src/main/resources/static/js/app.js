@@ -354,6 +354,25 @@ const App = (() => {
         $("#app").style.zoom = z === 1 ? "" : String(z);
         dispatchEvent(new Event("resize"));               // (canvases and layouts that measure the page measure it again)
     }
+    // Your account card stays on the top row, at the right. Some worlds' letters are much wider than others', so the
+    // bar measures itself and, while the card doesn't fit beside the logo, makes room to its left one step at a time
+    // (app.css, "data-tight")
+    const topBar = $(".top-bar"), meCard = $("#account-btn"), barLogo = $(".top-bar .logo");
+    const TIGHT = 6;
+    const barFits = () => Math.abs(meCard.offsetTop + meCard.offsetHeight / 2 - barLogo.offsetTop - barLogo.offsetHeight / 2) < 20 &&
+        meCard.offsetLeft + meCard.offsetWidth <= topBar.clientWidth + 1;
+    function fitBar() {
+        if (!topBar.offsetWidth) return;                              // hidden (a game is on)
+        const steps = [];
+        topBar.removeAttribute("data-tight");
+        while (!barFits() && steps.length < TIGHT) { steps.push(steps.length + 1); topBar.dataset.tight = steps.join(" "); }
+    }
+    const barWatch = new ResizeObserver(fitBar);
+    for (const el of [topBar, barLogo, meCard, $(".bar-group .modes")]) barWatch.observe(el);
+    new MutationObserver(fitBar).observe(document.documentElement, { attributes: true, attributeFilter: ["data-world"] });
+    document.fonts.addEventListener("loadingdone", fitBar);
+    addEventListener("resize", fitBar);
+
     form.elements.zoom.addEventListener("input", e => { $("#zoom-out").textContent = e.target.value + "%"; });
     $("#zoom-reset").addEventListener("click", () => Settings.set("zoom", 1));
     addEventListener("resize", U.debounce(applyZoom, 250));        // (a phone turned sideways can zoom in further)

@@ -74,11 +74,26 @@ body {
     align-items: center;
     flex-wrap: wrap;
     gap: 10px 16px;
-    max-width: 1120px;
+    max-width: 1320px;
     margin: 0 auto;
     padding: 14px 16px 8px;
 }
 .logo { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+/* making room so your account card stays on the top row (app.js fitBar adds these steps while it doesn't fit) */
+.top-bar[data-tight~="1"] .logo-text span { display: none; }
+.top-bar[data-tight~="2"] { column-gap: 8px; }
+@media (min-width: 981px) { .top-bar[data-tight~="2"] .modes a { padding: 7px 9px; font-size: .92em; } .top-bar[data-tight~="5"] .modes a { padding: 6px 5px; font-size: .8em; } }
+.top-bar[data-tight~="2"] .me-card { margin-left: 0; }
+.top-bar[data-tight~="3"] .me-card { width: 156px; min-width: 0; padding-right: 0; }
+.top-bar[data-tight~="3"] .me-name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.top-bar[data-tight~="4"] .logo-text { display: none; }
+.top-bar[data-tight~="4"] .bar-group .tools { margin-left: auto; gap: 2px; }
+.top-bar[data-tight~="5"] .me-card { width: 108px; }
+.top-bar[data-tight~="6"] { padding-left: 8px; padding-right: 8px; column-gap: 5px; }
+.top-bar[data-tight~="6"] .bar-group .tool { width: 31px; height: 31px; }
+.top-bar[data-tight~="6"] .me-card { width: 92px; }
+.top-bar[data-tight~="6"] .me-icon { width: 34px; height: 34px; }
+.top-bar[data-tight~="6"] .me-icon .pi { --pi: 34px; }
 .logo-mark {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -1476,6 +1491,10 @@ svg.glyph.inline { display: inline-block; vertical-align: -0.2em; }
 /* AFK (afk.js): a small button in the very corner, out of the top row's way; while it's on, only the top bar stays */
 .afk-btn { position: fixed; left: 14px; top: 14px; z-index: 600; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-solid, var(--surface)); color: var(--ink); font: 900 .8rem var(--font-body); letter-spacing: .04em; box-shadow: 0 4px 12px rgba(0, 0, 0, .18); cursor: pointer; }
 .afk-btn[hidden] { display: none; }
+/* the logo stands clear of it: it never starts further left than the button reaches (afk.js's corner) */
+.top-bar .logo { margin-left: max(0px, calc(42px - max(0px, (100vw - 1320px) / 2))); }
+@media (min-width: 1381px) { .top-bar .logo { margin-left: max(0px, calc(88px - max(0px, (100vw - 1320px) / 2))); } }
+@media (max-width: 600px) { .top-bar { padding-top: 17px; } .top-bar .logo { margin-left: 0; } }
 .afk-btn:hover { translate: 0 -1px; }
 .afk-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #fff); }
 @media (max-width: 1380px) { .afk-btn { left: 4px; top: 2px; padding: 2px 9px; font-size: .64rem; } }
