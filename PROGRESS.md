@@ -87,11 +87,14 @@ in daily." No questions can be answered until they're back.
       cloud, paper, gum, ink, water, rain, honey, barnacles, sinkhole, stone column, lava, coals), the avalanche and
       honey pour, jagged splats, the Rift's Constellation and Wish, the Oasis and Ember Trail; Angel Chorus had a bug
       (notes drawn 900px wide). The other effects were judged on a par with the rest
-- [ ] (added 2026-12-04) Secret bosses reveal themselves automatically when their parent world's boss falls (no
+- [x] (added 2026-12-04) Secret bosses reveal themselves automatically when their parent world's boss falls (no
       omens or riddles), each with a story scene: e.g. after the owl, tiny squirrels snatch the page and carry it
       into the tree, the Giant Squirrel's cry, then the secret world; after the octopus, a trident speeds through
       the sea and takes the page. The page moves to the secret boss (it has no page of its own; you get that page
       when you beat it). Update all UI for the page switching hands.
+      Done: the scenes are `js/heist.js` (squirrels, trident, sandworm, lava hand); the omens, riddles and their cards
+      are gone. campaign.js `thiefOf`/`parentPage`/`pageHolder`/`pageWon`/`revealPending` decide who holds each page;
+      `data.heists` = scene seen, `data.visited` = secret world arrived at. The Rift keeps its own arrival.
 - [x] (added 2026-12-04) Stats: secret worlds read "<Secret>" until unlocked
 - [x] (added 2026-12-04) Remove the per-world emoji shown in the top-bar logo
 - [x] (added 2026-12-04) AFK button in the main menu's top-left corner (not moving anything on the top row): hides the

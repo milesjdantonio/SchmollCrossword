@@ -1111,7 +1111,8 @@ const Game = (() => {
             setTimeout(() => { if (card.isConnected) Sound.play("sparkle"); }, 1900);
         }
         if (c.newWorld) card.appendChild(U.el("p", { class: "res-unlock", text: `New World Unlocked: ${c.newWorld.icon} ${c.newWorld.name}` }));
-        if (c.finished) card.appendChild(U.el("p", { class: "res-unlock", text: "You Beat the Whole Campaign 🏆" }));
+        if (c.pageTaken) card.appendChild(U.el("p", { class: "res-unlock", text: `The ${c.pageTaken} Page Was Taken` }));
+        if (c.finished) card.appendChild(U.el("p", { class: "res-unlock", text: "Every Page Is Back in the Everbook" }));
         if (c.secret) card.appendChild(U.el("p", { class: "res-unlock secret", text: `A Secret World Has Opened: ${c.secret.icon} ${c.secret.name}` }));
         if (c.epilogue) card.appendChild(U.el("p", { class: "res-unlock secret", text: "The Cursed Angel Is Beaten. The Everbook Is Safe." }));
     }

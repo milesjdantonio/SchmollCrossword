@@ -53,7 +53,8 @@ const Campaign = (() => {
         }
         if (mine.arrived != null || theirs.arrived != null) out.arrived = Math.max(mine.arrived ?? -1, theirs.arrived ?? -1);
         if (mine.storySeen || theirs.storySeen) out.storySeen = true;
-        if (mine.secrets || theirs.secrets) out.secrets = { ...(mine.secrets || {}), ...(theirs.secrets || {}) };
+        if (mine.heists || theirs.heists) out.heists = { ...(mine.heists || {}), ...(theirs.heists || {}) };
+        if (mine.visited || theirs.visited) out.visited = { ...(mine.visited || {}), ...(theirs.visited || {}) };
         if (mine.specials || theirs.specials) {                                       // attempts only ever go up
             out.specials = { ...(mine.specials || {}), ...(theirs.specials || {}) };
             for (const [k, v] of Object.entries(mine.specials || {})) if (typeof v === "number" && typeof out.specials[k] === "number") out.specials[k] = Math.max(v, out.specials[k]);
@@ -79,28 +80,37 @@ const Campaign = (() => {
     data.items = data.items || {};
 
     let map = null, full = null, loading = null;
-    // The Celestial Rift opens by itself when the Void falls (its arrival scene plays: playRiftArrival); the other
-    // secret worlds are found through an omen on their parent island (see SECRETS). Until then (or the beta's Unlock
-    // All) the Rift isn't on the map. map is what's shown; full has it too.
-    // TEST_SECRET_OPEN: true puts the rift on the map and opens its first level without finding it (for testing;
+    // A secret world (SECRETS) opens by itself once its parent world's boss is beaten (or with Unlock All): the Rift
+    // with its arrival scene (playRiftArrival), the others with the scene of their boss taking that world's page
+    // (heist.js). Until then it isn't on the map. map is what's shown; full has them all.
+    // TEST_SECRET_OPEN: true puts every secret world on the map and opens its first level (for testing;
     // false for everyone else).
     const TEST_SECRET_OPEN = false;
     // the Void beaten (or Unlock All), ignoring TEST_SECRET_OPEN: what the credits
     // go by, so they never give the rift or the angel away
     const secretEarned = () => !!(data.betaUnlock || (data.levels && data.levels["space-5"]));
-    // A secret world (SECRETS) is found once it opens by itself (auto), its omen's riddle is answered, or any record
-    // of it exists, and open once found and its parent world's boss is beaten (or with Unlock All).
-    // secretOpen() with no world asks about the Celestial Rift.
-    const secretFound = world => {
-        const sec = SECRETS.find(x => x.world === world);
-        return !!(sec && (sec.auto || (data.secrets && data.secrets[sec.id] === "found"))) || !!(data.levels && Object.keys(data.levels).some(k => k.startsWith(world + "-")));
-    };
+    // secretOpen() with no world asks about the Celestial Rift
     const secretOpen = (world = "rift") => {
         if (TEST_SECRET_OPEN || data.betaUnlock) return true;
         const sec = SECRETS.find(x => x.world === world);
-        return !!sec && !!(data.levels && data.levels[keyOf(sec.parent, 5)]) && secretFound(world);
+        return !!sec && !!(data.levels && data.levels[keyOf(sec.parent, 5)]);
     };
     const isSecretWorld = world => SECRETS.some(x => x.world === world);
+    // The pages. Every world of the road has one page of the Everbook. Where a secret world hides behind it, its boss
+    // takes the page as the world's own boss lets go of it, and only beating that one wins it back.
+    //   thiefOf(world)      the secret world whose boss takes world's page (a SECRETS entry), or null
+    //   parentPage(world)   the page a secret world's boss holds (the id of the world it's from), or null
+    //   pageHolder(world)   the world whose boss has world's page right now
+    //   pageWon(world)      it's back in the book
+    const thiefOf = world => SECRETS.find(s => s.parent === world && s.id !== "rift" && built(s)) || null;
+    const parentPage = world => { const s = SECRETS.find(x => x.world === world && x.id !== "rift"); return s ? s.parent : null; };
+    const beaten = world => !!(data.levels && data.levels[keyOf(world, 5)]);
+    const pageHolder = world => { const t = thiefOf(world); return t && (beaten(world) || beaten(t.world)) ? t.world : world; };
+    const pageWon = world => beaten(pageHolder(world));
+    const pageOf = world => parentPage(world) || world;                 // whose page a world's boss fight is about
+    const pageName = world => (Worlds.byId[world] ? Worlds.byId[world].name : world);
+    // what a beaten world is stamped with
+    const sealText = world => (world === "rift" ? "Rift Sealed" : pageWon(pageOf(world)) ? "Page Won Back" : "Page Taken");
     const visibleMap = () => full.filter(s => !s.secret || secretOpen(s.world));
     // the map grows (the Void just fell): the strip of worlds gets its new tile the next time it's drawn
     function refreshMap() {
@@ -437,7 +447,8 @@ const Campaign = (() => {
             const disc = U.el("span", { class: "ws-disc" }, boss ? U.el("span", { class: "ws-boss-art", html: bossSvg(s.world) }) : U.el("b", { text: String(l) }));
             if (state === "locked" && !boss) disc.append(icon("lock", "ws-lock"));
             // the boss holds its page of the Everbook over its head until you win it back
-            if (boss) disc.append(rec ? U.el("span", { class: "ws-wonmark", title: "Page Won Back" }, icon("check")) : U.el("span", { class: "ws-leaf", title: "Its page of the Everbook" }));
+            if (boss) disc.append(rec ? U.el("span", { class: "ws-wonmark", title: sealText(s.world) }, icon("check"))
+                : U.el("span", { class: "ws-leaf", title: parentPage(s.world) ? `The ${pageName(parentPage(s.world))} page` : "Its page of the Everbook" }));
             stopsEl.append(U.el("i", { class: `ws-pad ${state}${boss ? " boss" : ""}${isNext ? " next" : ""}${l === data.sel ? " sel" : ""}`, style: { "--x": x + "%", "--y": y + "%" }, "data-level": l }));
             if (abilityPrize(si, l)) disc.append(U.el("span", { class: "ws-prize", title: `${rec ? "Unlocked" : "Unlocks"}: ${abilityPrize(si, l).name}` }, icon("bolt")));
             const tag = U.el("span", { class: "ws-tag" }, U.el("b", { text: name }));
@@ -451,7 +462,7 @@ const Campaign = (() => {
         medal.hidden = !open;
         medal.classList.toggle("full", got >= all);
         medal.replaceChildren(icon("star"), U.el("b", { text: String(got) }), U.el("span", { text: ` / ${all}` }));
-        if (got >= all || cleared(si, 5)) medal.append(U.el("em", { text: got >= all ? "World Mastered" : isSecret(si) ? "Rift Sealed" : "Page Won Back" }));
+        if (got >= all || cleared(si, 5)) medal.append(U.el("em", { text: got >= all ? "World Mastered" : sealText(s.world) }));
         $("#cm-sky").append(medal);
         // a locked world: what opens it
         const lockedNote = $("#cm-locked");
@@ -469,7 +480,7 @@ const Campaign = (() => {
             b.title = shut ? "Locked" : "";
         }
         drawHero();
-        drawSecret();
+        drawGate();
         if (deal && U.motion() !== "still") U.restart(stage, "deal");
         staged = true;
     }
@@ -578,7 +589,15 @@ const Campaign = (() => {
         }
         // the Void has fallen: the Rift opens (if it wasn't watched right after the fight)
         if (riftPending()) { if (await playRiftArrival("campaign")) { showWorld(true); drawHero(); } return; }
+        // a page that was taken without its scene being seen (a boss beaten before the secret worlds took pages)
+        const theft = SECRETS.find(revealPending);
+        if (theft) {
+            await FX.cinematic(c => theftScene(c, theft, "campaign"), { stayOn: "campaign" });
+            if (U.view() !== "campaign") return;
+            drawBar(); drawStage(); drawPage(); drawHero();
+        }
         // (a secret world is arrived at through its gate, never on the way: enterSecret)
+        if (data.arrived >= MAIN && !beaten("space")) data.arrived = f.si;       // (a gate once counted as an arrival)
         if (f.si > data.arrived && !map[f.si].secret && U.view() === "campaign") {
             const from = data.arrived >= 0 ? map[data.arrived].world : null, to = map[f.si].world, before = data.arrived;
             data.arrived = f.si;
@@ -745,7 +764,10 @@ const Campaign = (() => {
         const body = U.el("div", { class: "ws-p-body", "data-for": si + "-" + l });
         body.append(U.el("div", { class: "dk-folio" },
             U.el("span", { class: "eb-ch-n", text: isSecret(si) ? "?" : String(si + 1) }),
-            won ? U.el("span", { class: "dk-seal" }, icon("check"), U.el("span", { text: isSecret(si) ? "Rift Sealed" : "Page Won Back" })) : U.el("span", { class: "dk-held", text: `Held by ${b.name}` })));
+            won ? U.el("span", { class: "dk-seal" }, icon("check"), U.el("span", { text: sealText(s.world) }))
+                : U.el("span", { class: "dk-held", text: parentPage(s.world) ? `Holds the ${pageName(parentPage(s.world))} Page` : `Held by ${b.name}` })));
+        const thief = won && !isSecret(si) && !pageWon(s.world) ? thiefOf(s.world) : null;
+        if (thief) body.append(U.el("p", { class: "eb-small why" }, icon("spark"), U.el("span", { text: `${thief.boss} has this world's page. Win it back in ${thief.name}.` })));
         body.append(U.el("span", { class: "dk-kicker", text: boss ? "Boss" : `Level ${l} of ${LV(si).length - 1}` }),
             U.el("h2", { class: "dk-title", text: boss ? b.name : `${w.name} ${l}` }));
         if (boss) {
@@ -816,52 +838,40 @@ const Campaign = (() => {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // The secret worlds: five hidden places, each branching off a world once that world's boss is beaten.
-    // Nothing says they exist. The Celestial Rift (off Deep Space) opens by itself the moment the Void falls. In the
-    // others, something odd turns up on that island after its boss falls (an omen), different in every world, and it
-    // has to be dealt with its own way:
-    //   Acorn Woods   a giant acorn that keeps hopping away: catch it three times and it cracks open
-    //   Coral Reef    a bottle bobbing in the sea beside the island: pull its cork
-    //   Desert        an oasis that vanishes when the pointer comes near (a mirage): the fourth time it's real
-    //   Volcano       a boulder with a glowing crack: press and hold until it splits
-    // Each gives up a torn scrap with a riddle. Say the answer (type it) and the way in appears: a gate on the island,
-    // and a small island of its own in the Atlas. data.secrets: { id: "found" }.
-    // A secret with a `world` is built: its gate opens, and the world joins the map once found.
-    // The others aren't built yet: a found gate shows what's waiting and says its door is still shut.
+    // The secret worlds: five hidden places, each branching off a world, opened by beating that world's boss.
+    // Nothing says they exist before that. The Celestial Rift (off Deep Space) tears open the moment the Void falls.
+    // In the other four, the beaten boss's page never reaches the book: the secret world's boss takes it (the scenes
+    // are in heist.js) and holds it until beaten. A gate to the secret world then stands on the parent island, and it
+    // has an island of its own in the Atlas. data.heists: { id: true } the theft has been seen;
+    // data.visited: { world: true } its arrival scene has been.
     // ---------------------------------------------------------------------------------------------
     const SECRETS = [
-        { id: "hollow", parent: "squirrel", world: "hollow", name: "The Great Hollow", boss: "The Giant Squirrel", color: "#8a5a2b", omen: "acorn", riddle: "I start as a nut and end as a tree.", answer: "ACORN",
-            tease: "Deep inside the oldest oak, something enormous is cracking nuts. Whole ones. With the tree still attached." },
-        { id: "atlantis", parent: "ocean", world: "atlantis", name: "Atlantis", boss: "Poseidon", color: "#1f8fb8", omen: "bottle", riddle: "The city that sank beneath the waves.", answer: "ATLANTIS",
-            tease: "Far below the reef a drowned city still keeps its lights on. Its king has a trident, and he has been collecting letters." },
-        { id: "dunes", parent: "desert", world: "dunes", name: "The Sunken Dunes", boss: "The Sandworm", color: "#c98a3c", omen: "mirage", riddle: "Water you can see but never drink, shimmering on hot sand.", answer: "MIRAGE",
-            tease: "The sand here moves by itself. Something long is swimming through the dunes, and it swallows whole sentences." },
-        { id: "cave", parent: "volcano", world: "cave", name: "The Lava Cave", boss: "The Lava Beast", color: "#d9481f", omen: "crack", riddle: "The black glass that lava leaves behind.", answer: "OBSIDIAN",
-            tease: "Under the volcano is a cave the Magma Wyrm is afraid of. Whatever lives there is made of the mountain itself." },
-        { id: "rift", parent: "space", world: "rift", name: "The Celestial Rift", boss: "The Cursed Angel", color: "#9b6bff", auto: true,
-            tease: "Where the Void fell, the sky has split. Behind the crack is the prison it was guarding, and something with broken wings is awake." }
+        { id: "hollow", parent: "squirrel", world: "hollow", name: "The Great Hollow", boss: "The Giant Squirrel", color: "#8a5a2b", },
+        { id: "atlantis", parent: "ocean", world: "atlantis", name: "Atlantis", boss: "Poseidon", color: "#1f8fb8", },
+        { id: "dunes", parent: "desert", world: "dunes", name: "The Sunken Dunes", boss: "The Sandworm", color: "#c98a3c", },
+        { id: "cave", parent: "volcano", world: "cave", name: "The Lava Cave", boss: "The Lava Beast", color: "#d9481f", },
+        { id: "rift", parent: "space", world: "rift", name: "The Celestial Rift", boss: "The Cursed Angel", color: "#9b6bff", }
     ];
     const INK2 = "#2b2233";
-    const OMEN_ART = {
-        acorn: `<svg viewBox="-30 -62 60 66"><ellipse cy="-20" rx="20" ry="23" fill="#b9773e" stroke="${INK2}" stroke-width="3"/><path d="M-24-30a24 16 0 0 1 48 0z" fill="#6e4429" stroke="${INK2}" stroke-width="3" stroke-linejoin="round"/><path d="M0-46v-11" stroke="#6e4429" stroke-width="5" stroke-linecap="round"/><path d="M-9-18q3-8 9-8" fill="none" stroke="#f2d2a2" stroke-width="3" stroke-linecap="round"/></svg>`,
-        bottle: `<svg viewBox="-22 -72 44 76"><rect class="ws-cork" x="-6" y="-68" width="12" height="11" rx="2" fill="#b9773e" stroke="${INK2}" stroke-width="2"/><path d="M-6-57h12v10q10 6 10 18v21a6 6 0 0 1-6 6h-20a6 6 0 0 1-6-6v-21q0-12 10-18z" fill="rgba(170,230,240,.55)" stroke="#e8f8ff" stroke-width="3" stroke-linejoin="round"/><rect x="-8" y="-26" width="17" height="15" rx="2" fill="#f6ecd2" stroke="#b9a070" stroke-width="1.5" transform="rotate(-12)"/></svg>`,
-        mirage: `<svg viewBox="-42 -74 84 78"><ellipse cy="-5" rx="36" ry="8" fill="#5ec8e0" stroke="#fff" stroke-width="2"/><path d="M-6-7q5-30 0-50" fill="none" stroke="#7a4a2a" stroke-width="7" stroke-linecap="round"/><path d="M-6-57q-22-8-30 8M-6-57q22-10 32 6M-6-57q-6-18-24-12M-6-57q10-16 26-10" fill="none" stroke="#2f9e6b" stroke-width="6" stroke-linecap="round"/></svg>`,
-        crack: `<svg viewBox="-44 -70 88 74"><path d="M-36 0l-6-24 16-26 28-12 26 14 12 28-8 20z" fill="#3a2622" stroke="${INK2}" stroke-width="3" stroke-linejoin="round"/><path d="M-22-40l10 6" stroke="#5a3f39" stroke-width="4" stroke-linecap="round"/><path class="ws-crack-glow" d="M2-60l-8 16 10 10-12 14 8 10-6 10" fill="none" stroke="#ffb21e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`
-    };
     const gateArt = sec => `<svg viewBox="-38 -86 76 90"><path d="M-32 0V-48a32 32 0 0 1 64 0V0z" fill="${sec.color}" stroke="${INK2}" stroke-width="3" stroke-linejoin="round"/><path d="M-21 0V-46a21 21 0 0 1 42 0V0z" fill="#150a22"/><text y="-18" text-anchor="middle" font-size="32" font-weight="900" fill="#ffd66b" font-family="Georgia, serif">?</text></svg>`;
-    data.secrets = data.secrets || {};
     const built = sec => !!(sec.world && Worlds.byId[sec.world] && full && full.some(s => s.world === sec.world));
-    const secretOf = si => (map && map[si] ? SECRETS.find(s => s.parent === map[si].world) || null : null);
+    const secretOf = si => (map && map[si] ? SECRETS.find(s => s.parent === map[si].world && built(s)) || null : null);
     // a world whose boss is beaten but whose secret world hasn't been started yet: the Atlas shows it in gold, its
     // count with the secret world's 5 levels still to go
     const secretStarted = world => [1, 2, 3, 4, 5].some(l => data.levels[keyOf(world, l)]) || !!(data.playing && data.playing.world === world);
-    const secretWaiting = si => { const sec = secretOf(si); return sec && sec.world && cleared(si, 5) && !secretStarted(sec.world) ? sec : null; };
-    // "hidden" (its boss still stands), "omen" (something odd is on the island) or "found"
-    const secretState = sec => {
-        if (data.secrets[sec.id] === "found") return "found";
-        if (!(data.levels[keyOf(sec.parent, 5)] || data.betaUnlock)) return "hidden";
-        return sec.auto ? "found" : "omen";
-    };
+    const secretWaiting = si => { const sec = secretOf(si); return sec && cleared(si, 5) && !secretStarted(sec.world) ? sec : null; };
+    // a page that has changed hands and whose scene is still to be seen
+    const revealPending = sec => !!(sec.id !== "rift" && built(sec) && beaten(sec.parent) && !(data.heists && data.heists[sec.id])
+        && !(data.secrets && data.secrets[sec.id] === "found") && !secretStarted(sec.world));
+    // The theft, inside a cinematic c. From the map (stayOn) it's dropped if the player leaves, and plays next time.
+    async function theftScene(c, sec, stayOn) {
+        await U.need("travel").then(() => U.need("heist")).catch(() => null);
+        if (typeof Heist === "undefined" || (stayOn && U.view() !== stayOn)) return;
+        await Heist.play(c, sec.world, sec.parent, heroLook());
+        if (stayOn && U.view() !== stayOn) return;
+        (data.heists = data.heists || {})[sec.id] = true;
+        save();
+    }
     // The Void has fallen and the Rift's opening hasn't been seen yet
     const riftPending = () => !!(map && map.some(m => m.world === "rift") && data.levels && data.levels["space-5"] && !data.riftArrived && !secretStarted("rift"));
     // The Rift tears open: its arrival scene, and the hero is there afterwards. Right after the Void's fight it plays
@@ -879,13 +889,12 @@ const Campaign = (() => {
         save();
         return true;
     }
-    const foundSecrets = () => SECRETS.filter(s => secretState(s) === "found" && map && map.some(m => m.world === s.parent));
-    const omenEl = U.el("div", { class: "ws-stops ws-omens" });
-    plane.append(omenEl);
-    let omenTimer = 0;
-    // a place on the island away from the road (k picks a different one each time)
-    function freeSpot(si, k = 0) {
-        const r = U.rng(si * 977 + k * 131 + 3), pts = spots(si), road = [];
+    const foundSecrets = () => SECRETS.filter(s => built(s) && secretOpen(s.world) && map && map.some(m => m.world === s.parent));
+    const gatesEl = U.el("div", { class: "ws-stops ws-gates" });
+    plane.append(gatesEl);
+    // a place on the island away from the road
+    function freeSpot(si) {
+        const r = U.rng(si * 977 + 3), pts = spots(si), road = [];
         for (let u = 0; u <= pts.length - 1; u += 0.1) road.push(roadPoint(pts, u));
         for (let tries = 0; tries < 300; tries++) {
             const x = 8 + r() * 84, y = 18 + r() * 70;
@@ -894,158 +903,35 @@ const Campaign = (() => {
         return [84, 60];
     }
     const placeAt = (node, [x, y]) => { node.style.setProperty("--x", x.toFixed(1) + "%"); node.style.setProperty("--y", y.toFixed(1) + "%"); };
-    // the omen's timers only run while the island is on screen (leaving the map stops them: stopSecret)
-    function stopSecret() {
-        clearInterval(omenTimer);
-        omenEl.replaceChildren();
+    // the gate to this island's secret world, once it's open
+    function drawGate() {
+        gatesEl.replaceChildren();
+        const si = data.section, sec = secretOf(si);
+        if (!sec || !secretOpen(sec.world)) return;
+        const gate = U.el("button", { type: "button", class: "ws-gate", "aria-label": `Enter ${sec.name}`, html: gateArt(sec), onclick: () => enterSecret(sec) });
+        gate.append(U.el("span", { class: "ws-gate-name", text: sec.name }));
+        placeAt(gate, freeSpot(si));
+        gatesEl.append(gate);
     }
-    function drawSecret() {
-        stopSecret();
-        const si = data.section, sec = secretOf(si), state = sec ? secretState(sec) : "hidden";
-        if (state === "hidden") return;
-        if (state === "found") {
-            const gate = U.el("button", { type: "button", class: "ws-omen ws-gate" + (built(sec) ? " built" : ""), "aria-label": built(sec) ? `Enter ${sec.name}` : `${sec.name}: a secret world`, html: gateArt(sec),
-                onclick: () => (built(sec) ? enterSecret(sec) : showSecret(sec, false)) });
-            gate.append(U.el("span", { class: "ws-gate-name", text: sec.name }));
-            placeAt(gate, freeSpot(si));
-            omenEl.append(gate);
-            return;
-        }
-        const omen = U.el("button", { type: "button", class: "ws-omen " + sec.omen, "aria-label": "Something strange", html: OMEN_ART[sec.omen] });
-        omenEl.append(omen);
-        let n = 0;
-        const done = () => { clearInterval(omenTimer); omen.classList.add("open"); Sound.play("sparkle"); setTimeout(() => { if (omen.isConnected) openRiddle(sec); }, 750); };
-        if (sec.omen === "acorn") {
-            // it hops somewhere else every few seconds, and faster each time it's caught
-            let k = 0;
-            const hop = () => { placeAt(omen, freeSpot(si, ++k)); U.restart(omen, "hop"); };
-            placeAt(omen, freeSpot(si, 0));
-            omenTimer = setInterval(hop, 3200);
-            omen.addEventListener("click", () => {
-                if (omen.classList.contains("open")) return;
-                Sound.play("select");
-                if (++n >= 3) { done(); return; }
-                clearInterval(omenTimer);
-                hop();
-                omenTimer = setInterval(hop, 3200 - n * 900);
-            });
-        } else if (sec.omen === "bottle") {
-            placeAt(omen, [si % 2 ? -9 : 109, 62]);                 // (off the island's edge, in the open)
-            omen.addEventListener("click", () => { if (!omen.classList.contains("open")) done(); });
-        } else if (sec.omen === "mirage") {
-            // gone the moment you come near; the fourth time it stays
-            placeAt(omen, freeSpot(si, 0));
-            const flee = () => {
-                if (n >= 3 || omen.classList.contains("gone")) return;
-                n++;
-                omen.classList.add("gone");
-                setTimeout(() => { if (!omen.isConnected) return; placeAt(omen, freeSpot(si, n)); omen.classList.remove("gone"); if (n >= 3) omen.classList.add("real"); }, 900);
-            };
-            omen.addEventListener("pointerenter", flee);
-            omen.addEventListener("click", () => { if (n >= 3 && !omen.classList.contains("gone") && !omen.classList.contains("open")) done(); else flee(); });
-        } else {
-            // the crack: press and hold until it glows white and gives
-            placeAt(omen, freeSpot(si, 0));
-            let heat = 0, held = false, raf = 0, last = 0;
-            const step = now => {
-                const dt = Math.min(0.05, (now - last) / 1000);
-                last = now;
-                heat = U.clamp(heat + (held ? dt / 1.8 : -dt / 0.6), 0, 1);
-                omen.style.setProperty("--heat", heat.toFixed(3));
-                if (heat >= 1) { held = false; done(); return; }
-                raf = heat > 0 || held ? requestAnimationFrame(step) : 0;
-            };
-            const press = on => e => { if (omen.classList.contains("open")) return; if (on) e.preventDefault(); held = on; if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
-            // (the press keeps hold of the pointer: the island turns a little under it, and the crack would slip away)
-            omen.addEventListener("pointerdown", e => { try { omen.setPointerCapture(e.pointerId); } catch (err) { /* no capture: the hold still works while the pointer stays on it */ } press(true)(e); });
-            for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) omen.addEventListener(ev, press(false));
-            omen.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) press(true)(e); });
-            omen.addEventListener("keyup", press(false));
-        }
-    }
-    // the torn scrap: a riddle, answered by typing the word
-    function openRiddle(sec) {
-        if (document.querySelector(".sc-layer")) return;
-        let tries = 0;
-        const input = U.el("input", { class: "sc-input", type: "text", maxlength: sec.answer.length, autocomplete: "off", autocapitalize: "characters", spellcheck: "false", "aria-label": "Your answer", style: { "--n": sec.answer.length } });
-        const hint = U.el("p", { class: "sc-hint", "aria-live": "polite", text: `${sec.answer.length} Letters` });
-        const card = U.el("form", { class: "sc-scrap" }, U.el("small", { text: "A Torn Scrap" }), U.el("p", { class: "sc-riddle", text: `“${sec.riddle}”` }), input, hint,
-            U.el("div", { class: "sc-actions" }, U.el("button", { type: "button", class: "eb-quiet", text: "Put It Back", onclick: () => close() }), U.el("button", { type: "submit", class: "eb-buy", text: "Say the Word" })));
-        const layer = U.el("div", { class: "results in sc-layer", role: "dialog", "aria-modal": "true", "aria-label": "A torn scrap" }, card);
-        const close = () => { layer.remove(); if (onStage()) drawSecret(); };
-        card.addEventListener("submit", e => {
-            e.preventDefault();
-            if (input.value.trim().toUpperCase() === sec.answer) { layer.remove(); foundSecret(sec); return; }
-            tries++;
-            Sound.play("wrong");
-            U.restart(card, "no");
-            input.select();
-            hint.textContent = tries >= 4 ? `Starts with ${sec.answer[0]}, ends with ${sec.answer[sec.answer.length - 1]}` : tries >= 2 ? `Starts with ${sec.answer[0]}` : "Not that. Try again.";
-        });
-        layer.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") close(); });
-        layer.addEventListener("pointerdown", e => { if (e.target === layer) close(); });
-        document.getElementById("overlay").append(layer);
-        Mascot.hush();
-        input.focus();
-    }
-    function foundSecret(sec) {
-        data.secrets[sec.id] = "found";
-        save();
-        if (built(sec)) refreshMap();
-        Sound.play("sparkle");
-        showSecret(sec, true);
-    }
-    // through a built secret world's gate: to its island (the first time, its arrival scene plays on the way)
+    // through a secret world's gate: to its island (the first time, its arrival scene plays on the way)
     async function enterSecret(sec) {
         refreshMap();
-        if (sec.auto && riftPending()) { if (await playRiftArrival("campaign")) { showWorld(true); drawHero(); } return; }
+        if (sec.id === "rift" && riftPending()) { if (await playRiftArrival("campaign")) { showWorld(true); drawHero(); } return; }
         const si = map.findIndex(s => s.world === sec.world);
         if (si < 0) return;
-        if (!(data.arrived >= si)) {
-            const before = data.arrived;
-            data.arrived = si;
+        if (!(data.visited && data.visited[sec.world]) && !(sec.id === "rift" && data.riftArrived) && !secretStarted(sec.world)) {
             data.section = si; data.sel = restStop(si); data.heroAt = { si, level: 1 };
             save();
             await U.need("travel").catch(() => null);
             if (typeof Travel !== "undefined") await FX.cinematic(c => Travel.arrive(c, sec.parent, sec.world, heroLook(), { index: si, total: MAIN }), { stayOn: "campaign" });
-            if (U.view() !== "campaign") { data.arrived = before; save(); return; }      // left the map: it plays next time
+            if (U.view() !== "campaign") return;                                // left the map: it plays next time
+            (data.visited = data.visited || {})[sec.world] = true;
+            save();
             showWorld(true);
             drawHero();
             return;
         }
         go(si);
-    }
-    // what's behind the gate: shown when it's found (with a little ceremony) and whenever the gate is picked
-    function showSecret(sec, first) {
-        if (document.querySelector(".sc-layer")) return;
-        // its own dark music under the card (composed for the game: secret-<id>.mp3, a hit, then a slow loop)
-        const song = "secret-" + sec.id;
-        Sound.music(song, { v: 0.26, fade: 0.4 });
-        const close = () => {
-            layer.remove();
-            if (!onStage()) return;
-            drawSecret(); drawBar();
-            const gate = omenEl.querySelector(".ws-gate");
-            if (first && gate) { U.restart(gate, "rise"); const r = gate.getBoundingClientRect(); FX.ring({ x: r.left + r.width / 2, y: r.top + r.height / 2, color: sec.color, r0: 20, r1: 220, dur: 0.8, width: 8 }); }
-        };
-        const layer = U.el("div", { class: "results in sc-layer sc-reveal" + (first ? " first" : ""), role: "dialog", "aria-modal": "true", "aria-label": sec.name, style: { "--c": sec.color } },
-            U.el("div", { class: "sc-card" },
-                U.el("div", { class: "sc-eyes", "aria-hidden": "true" }, U.el("i"), U.el("i")),
-                U.el("small", { text: first ? "You Found a Secret World" : "A Secret World" }),
-                U.el("h2", { text: sec.name }),
-                U.el("p", { class: "sc-tease", text: sec.tease }),
-                built(sec) ? U.el("p", { class: "sc-who" }, icon("spark"), U.el("span", { text: `${sec.boss} is waiting. The gate is open.` }))
-                    : U.el("p", { class: "sc-who" }, icon("lock"), U.el("span", { text: `${sec.boss} is waiting. Its door opens in a coming update.` })),
-                U.el("button", { type: "button", class: "eb-buy", text: built(sec) ? "Go Through the Gate" : first ? "Mark It on the Map" : "Close", onclick: () => { close(); if (built(sec)) enterSecret(sec); } })));
-        layer.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") close(); });
-        layer.addEventListener("pointerdown", e => { if (e.target === layer) close(); });
-        const overlay = document.getElementById("overlay");
-        overlay.append(layer);
-        // the music ends with the card, however it goes (closed, or swept away by a change of page)
-        const gone = new MutationObserver(() => { if (layer.isConnected) return; gone.disconnect(); if (Sound.musicPlaying === song) Sound.stopMusic(1.8); });
-        gone.observe(overlay, { childList: true });
-        Mascot.hush();
-        layer.querySelector("button").focus();
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -1157,11 +1043,12 @@ const Campaign = (() => {
     // and coins, the Everbook
     function drawAtlasHead() {
         if (!at) return;
-        const main = map.filter(s => !s.secret), won = main.filter(s => data.levels[keyOf(s.world, 5)]).length, found = foundSecrets().length, t = totals();
-        const shelf = U.el("div", { class: "at-pages", role: "group", "aria-label": "Every world's page" }, ...shownOrder().map(i => {
-            const s = map[i], got = cleared(i, 5), open = sectionOpen(i), name = Worlds.byId[s.world].name;
-            return U.el("button", { type: "button", class: "at-leaf" + (got ? " won" : open ? " open" : "") + (s.secret ? " secret" : "") + (i === at.focus ? " on" : ""), "data-i": i,
-                title: name, "aria-label": `${name}: ${got ? "page won back" : open ? "open" : "locked"}`, "aria-pressed": String(i === at.focus), onclick: () => atlasFocus(i) });
+        const main = map.filter(s => !s.secret), won = main.filter(s => pageWon(s.world)).length, found = foundSecrets().length, t = totals();
+        const shelf = U.el("div", { class: "at-pages", role: "group", "aria-label": "Every world's page" }, ...shownOrder().filter(i => !parentPage(map[i].world)).map(i => {
+            const s = map[i], rift = s.world === "rift", got = rift ? cleared(i, 5) : pageWon(s.world), taken = !got && !rift && cleared(i, 5), open = sectionOpen(i), name = Worlds.byId[s.world].name;
+            const state = got ? (rift ? "sealed" : "page won back") : taken ? "page taken" : open ? "open" : "locked";
+            return U.el("button", { type: "button", class: "at-leaf" + (got ? " won" : taken ? " taken" : open ? " open" : "") + (s.secret ? " secret" : "") + (leafOf(at.focus) === i ? " on" : ""), "data-i": i,
+                title: taken ? `${name}: page taken` : name, "aria-label": `${name}: ${state}`, "aria-pressed": String(leafOf(at.focus) === i), onclick: () => atlasFocus(i) });
         }));
         at.head.replaceChildren(
             U.el("div", { class: "at-title" },
@@ -1172,18 +1059,21 @@ const Campaign = (() => {
                 U.el("span", { class: "ws-chip", title: "Campaign stars" }, icon("star"), U.el("b", { text: String(t.stars) }), U.el("span", { text: ` / ${t.max * 3}` })),
                 U.el("span", { class: "ws-chip", title: "Coins" }, icon("coin"), U.el("b", { text: String(data.coins) }))));
     }
+    // the page on the shelf that belongs to world i (a secret world shows the page its boss holds)
+    const leafOf = i => { const p = map[i] ? parentPage(map[i].world) : null; return p ? map.findIndex(m => m.world === p) : i; };
     // the page of the world you picked: its boss in a painted plate, how far you've got, the road of its levels, and the
     // abilities it gives
     function atlasCard(i) {
-        const s = map[i], w = Worlds.byId[s.world], b = bossOf(s.world), land = biome(s.world), open = sectionOpen(i), won = cleared(i, 5), sec = secretOf(i), state = sec ? secretState(sec) : "hidden";
+        const s = map[i], w = Worlds.byId[s.world], b = bossOf(s.world), land = biome(s.world), open = sectionOpen(i), won = cleared(i, 5), sec = secretOf(i);
         const order = shownOrder(), pos = order.indexOf(i), here = heroSpot();
-        for (const leaf of at.head.querySelectorAll(".at-leaf")) { const on = +leaf.dataset.i === i; leaf.classList.toggle("on", on); leaf.setAttribute("aria-pressed", String(on)); }
+        for (const leaf of at.head.querySelectorAll(".at-leaf")) { const on = +leaf.dataset.i === leafOf(i); leaf.classList.toggle("on", on); leaf.setAttribute("aria-pressed", String(on)); }
         const turn = (k, name) => { const to = order[pos + k]; return U.el("button", { type: "button", class: "at-turn " + (k < 0 ? "prev" : "next"), disabled: to === undefined, "aria-label": name, onclick: () => atlasFocus(to) }, icon(k < 0 ? "back" : "next")); };
         const plate = U.el("figure", { class: "at-plate" + (open ? "" : " shut") + (won ? " won" : ""), style: { "--g": land.ground, "--h": land.hill, "--p": land.path, "--a": b.arena[0], "--b": b.arena[1] } },
             U.el("i", { class: "at-sun", "aria-hidden": "true" }), U.el("i", { class: "at-hill far", "aria-hidden": "true" }), U.el("i", { class: "at-hill", "aria-hidden": "true" }),
             U.el("div", { class: "at-boss", html: bossSvg(s.world) }),
             U.el("span", { class: "at-num", text: s.secret ? "?" : String(i + 1) }),
-            U.el("span", { class: "at-flag" }, icon(won ? "check" : open ? "bolt" : "lock"), U.el("span", { text: won ? (s.secret ? "Rift Sealed" : "Page Won Back") : open ? `Held by ${b.name}` : "Locked" })),
+            U.el("span", { class: "at-flag" }, icon(won ? "check" : open ? "bolt" : "lock"),
+                U.el("span", { text: won ? sealText(s.world) : !open ? "Locked" : parentPage(s.world) ? `Holds the ${pageName(parentPage(s.world))} Page` : `Held by ${b.name}` })),
             turn(-1, "The world before"), turn(1, "The next world"),
             U.el("figcaption", {}, U.el("h3", { text: w.name })));
         const done = LV(i).filter(l => cleared(i, l)).length, all = LV(i).length + (secretWaiting(i) ? 5 : 0), stars = worldStars(i), max = LV(i).length * 3;
@@ -1192,7 +1082,9 @@ const Campaign = (() => {
             U.el("i", { class: "at-bar", "aria-hidden": "true" }, U.el("i", { style: { width: (stars / max * 100) + "%" } })),
             U.el("small", { text: `${done} of ${all} Cleared` }));
         const body = U.el("div", { class: "at-card-body", "data-world": s.world, "data-theme": Worlds.modeFor(w) }, plate, meter);
-        if (secretWaiting(i)) body.append(U.el("p", { class: "eb-small at-gold-note" }, icon("spark"), U.el("span", { text: "5 more levels are hidden in this world." })));
+        const waits = secretWaiting(i);
+        if (waits) body.append(U.el("p", { class: "eb-small at-gold-note" }, icon("spark"),
+            U.el("span", { text: waits.id === "rift" ? "5 more levels are hidden in this world." : `${waits.boss} has this world's page. Follow it into ${waits.name}.` })));
         if (open) body.append(U.el("ol", { class: "at-road" }, ...LV(i).map(l => {
             const rec = record(i, l), can = unlocked(i, l), boss = l === 5, next = can && !rec, mine = !!data.hero && here.si === i && here.level === l;
             return U.el("li", { class: (rec ? "done" : can ? "next" : "shut") + (boss ? " boss" : "") },
@@ -1206,8 +1098,7 @@ const Campaign = (() => {
             U.el("ul", {}, ...prizes.map(p => U.el("li", { class: unlockedAbility(p) ? "got" : "", style: { "--c": p.fx.color }, title: unlockedAbility(p) ? p.name : `${p.name}: ${unlockText(p)}` },
                 U.el("span", { text: p.icon }), U.el("b", { text: p.name }))))));
         if (!won) body.append(U.el("blockquote", { class: "at-quote" }, U.el("p", { text: open ? b.taunt : b.stakes || `${b.name} holds this page.` }), U.el("cite", { text: b.name })));
-        if (state === "found") body.append(U.el("p", { class: "eb-small" }, icon("lock"), U.el("span", { text: `Secret world: ${sec.name}.` })));
-        else if (state === "omen") body.append(U.el("p", { class: "eb-small why" }, icon("spark"), U.el("span", { text: "Something on this island isn't what it seems." })));
+        if (sec && !waits && secretOpen(sec.world)) body.append(U.el("p", { class: "eb-small" }, icon("lock"), U.el("span", { text: `Secret world: ${sec.name}.` })));
         const travel = U.el("button", { type: "button", class: "ws-play", disabled: !open, onclick: () => atlasTravel(i) }, icon(open ? "play" : "lock"),
             U.el("span", { text: !open ? (i && !s.secret ? `Beat ${bossOf(map[i - 1].world).name} First` : "Locked") : i === data.section ? "Go to the Island" : "Travel Here" }));
         at.page.replaceChildren(body, U.el("div", { class: "ws-p-go", "data-world": s.world, "data-theme": Worlds.modeFor(w) }, travel));
@@ -1240,10 +1131,9 @@ const Campaign = (() => {
             if (U.motion() !== "still") U.restart(isle, "sail-in");
         }, U.motion() === "still" ? 0 : 420);
     }
-    // what the sea holds: every island (and found secret worlds' rocks), the road through them, the branches to the
-    // rocks, and the glimmers where a secret is still waiting
+    // what the sea holds: every island, the road through them, and the branches to the secret worlds' islands
     function atlasSea(pts) {
-        const here = heroSpot().si, islands = [], branches = [], glimmers = [];
+        const here = heroSpot().si, islands = [], branches = [];
         map.forEach((s, i) => {
             const w = Worlds.byId[s.world], b = biome(s.world), open = sectionOpen(i), won = cleared(i, 5), r = U.rng(i * 71 + 3), props = [];
             if (open) for (let k = 0; k < 5; k++) {
@@ -1258,21 +1148,15 @@ const Campaign = (() => {
                 hero: look ? Hero.svg(look, "", { still: true }) : null, heroKey: look ? "hero-" + JSON.stringify(look) : "",
                 label: { name: w.name, world: s.world, theme: Worlds.modeFor(w), aria: `${w.name}: ${open ? worldStars(i) + " of " + LV(i).length * 3 + " stars" : "locked"}`,
                     sub: waiting ? [icon("spark"), `${doneHere} of ${LV(i).length + 5} Levels`] : [open ? icon("star") : icon("lock"), open ? `${worldStars(i)} / ${LV(i).length * 3}` : bossOf(s.world).name] } });
-            // its secret world: a rock off to one side with a gate on it (or only a glimmer, until it's found)
-            const sec = secretOf(i), state = sec ? secretState(sec) : "hidden";
-            if (state === "hidden" || !(sec.world && map.some(m => m.world === sec.world) && secretStarted(sec.world))) return;
-            const wi = sec.world ? map.findIndex(m => m.world === sec.world) : -1;
-            const [sx, sy] = wi >= 0 && pts[wi] ? pts[wi] : branchSpot(pts[i], i);       // (a world on the map: its own spot)
-            if (state === "omen") { glimmers.push([sx, sy]); return; }
-            const bend = [(pts[i][0] + sx) / 2, sy + 56];
+            // a branch of the road runs out to its secret world
+            const sec = secretOf(i), wi = sec ? map.findIndex(m => m.world === sec.world) : -1;
+            if (wi < 0 || !pts[wi]) return;
+            const [sx, sy] = pts[wi], bend = [(pts[i][0] + sx) / 2, sy + 56];
             branches.push(Array.from({ length: 21 }, (_, n) => { const t = n / 20, k = 1 - t; return [k * k * pts[i][0] + 2 * k * t * bend[0] + t * t * sx, k * k * pts[i][1] + 2 * k * t * bend[1] + t * t * sy]; }));
-            if (sec.world && map.some(m => m.world === sec.world)) return;                // (a built one is a whole island of its own)
-            islands.push({ i, rock: true, seed: 100 + i, x: sx, y: sy, ground: sec.color, hill: sec.color, path: sec.color, open: true, gate: gateArt(sec), gateKey: "gate-" + sec.id,
-                label: { name: sec.name, aria: `${sec.name}, a secret world`, sub: [icon("lock"), "Sealed"] } });
         });
         const road = pts.filter((p, i) => !map[i].secret), reached = map.filter((s, i) => !s.secret && sectionOpen(i)).length;
         const along = upTo => { const out = []; for (let u = 0; u < upTo; u += 0.04) out.push(roadPoint(road, u)); if (upTo > 0) out.push(roadPoint(road, upTo)); return out; };
-        return { islands, branches, glimmers, road: { all: along(road.length - 1), done: along(reached - 1) } };
+        return { islands, branches, road: { all: along(road.length - 1), done: along(reached - 1) } };
     }
     // the Atlas's pictures (bosses, scenery, the hero, gates) are made while you look at the island, at the sizes the
     // Atlas opens at, so it opens at once (atlas.js keeps them for the rest of the visit)
@@ -1430,7 +1314,7 @@ const Campaign = (() => {
             return;
         }
         // (a stop that just opened, and a world waiting to be arrived at, are shown on the island)
-        const arriving = !data.hero || riftPending() || (data.arrived != null && f.si > data.arrived && !map[f.si].secret);
+        const arriving = !data.hero || riftPending() || SECRETS.some(revealPending) || (data.arrived != null && f.si > data.arrived && !map[f.si].secret);
         if (!toIsland && !fresh && !arriving) { drawHero(); openAtlas(); }
         else setTimeout(() => heroOnMap(fresh), fresh ? 700 : 450);
     }
@@ -1583,7 +1467,7 @@ const Campaign = (() => {
         root.classList.toggle("in-map", view === "campaign");
         root.classList.toggle("in-level", view === "level");
         if (view !== "level") { hidePanel(); Corruption.pause(); Sound.levelSong(null, { fade: 1 }); musicCtl.hidden = true; }
-        if (view !== "campaign") { closeAtlas(true); stopSecret(); }
+        if (view !== "campaign") closeAtlas(true);
         if (view === "campaign") showMap();
         else if (view === "level") {
             if (!data.playing) { location.replace("#campaign"); return false; }
@@ -1638,6 +1522,11 @@ const Campaign = (() => {
         let next = null;
         // the Void beaten for the first time: the Celestial Rift opens (its scene plays before the results, openRift)
         const opened = firstClear && boss && c.world === "space" && refreshMap();
+        // a boss whose page is snatched away as it lets go (its scene plays after the win: storyAfterBoss)
+        const thief = firstClear && boss ? thiefOf(c.world) : null, theft = thief && revealPending(thief) ? thief : null;
+        if (theft) refreshMap();
+        // the page this win brings back to the book, if it brings one
+        const pageGot = !(firstClear && boss) || c.world === "rift" ? null : parentPage(c.world) || (pageWon(c.world) ? c.world : null);
         if (c.level < 5) next = { world: c.world, level: nextLevel(c.si, c.level) };
         else if (c.si + 1 < map.length && !map[c.si + 1].secret) next = { world: map[c.si + 1].world, level: 1 };
         if (next && next.level === 1) { data.section = c.si + 1; data.sel = 1; }
@@ -1659,7 +1548,9 @@ const Campaign = (() => {
         return {
             campaignStats: stats,
             campaign: { stars, best: data.levels[key].stars, earned, boss, firstClear, next, world: c.world, level: c.level, si: c.si, coins, totalCoins: data.coins,
-                newWorld: boss && firstClear && next && !opened ? Worlds.byId[next.world] : null, finished: boss && c.world === "space", secret: opened ? Worlds.byId.rift : null, openRift: opened,
+                newWorld: boss && firstClear && next && !opened ? Worlds.byId[next.world] : null, finished: !!pageGot && storyPages().every(p => p.won),
+                pageGot, theft: theft ? theft.id : null, pageTaken: theft ? pageName(c.world) : null,
+                secret: opened ? Worlds.byId.rift : theft ? Worlds.byId[theft.world] : null, openRift: opened,
                 epilogue: boss && c.world === "rift", heroGifts: boss && firstClear && typeof Hero !== "undefined" && Hero.giftNames ? Hero.giftNames(c.world) : null, newAbility, freeUses: FREE_USES }
         };
     }
@@ -1860,8 +1751,8 @@ const Campaign = (() => {
     }
     const BOOK_VIEWS = {
         contents(left, right) {
-            const t = totals(), f = frontier(), main = map.filter(s => !s.secret), pagesWon = main.filter(s => data.levels[keyOf(s.world, 5)]).length;
-            const bar = U.el("span", { class: "eb-pagesbar", role: "img", "aria-label": `${pagesWon} of ${main.length} pages won back` }, ...main.map(s => U.el("i", { class: data.levels[keyOf(s.world, 5)] ? "on" : "" })));
+            const t = totals(), f = frontier(), main = map.filter(s => !s.secret), pagesWon = main.filter(s => pageWon(s.world)).length;
+            const bar = U.el("span", { class: "eb-pagesbar", role: "img", "aria-label": `${pagesWon} of ${main.length} pages won back` }, ...main.map(s => U.el("i", { class: pageWon(s.world) ? "on" : "" })));
             const allDone = t.levels >= t.max;
             left.append(U.el("h1", { class: "eb-book-title", text: "The Everbook" }),
                 U.el("p", { class: "eb-prose", text: "Every word there is, in one book. The Void tore it into fifteen pages and gave one to each boss. Win them back." }),
@@ -1884,7 +1775,7 @@ const Campaign = (() => {
             });
             right.append(U.el("h2", { class: "eb-h", text: "Contents" }), list);
             if (foundSecrets().length) right.append(U.el("h2", { class: "eb-h gap", text: "Secret Places" }), U.el("ul", { class: "eb-list" }, ...foundSecrets().map(sec =>
-                U.el("li", { style: { "--c": sec.color } }, icon("lock"), U.el("div", {}, U.el("b", { text: sec.name }), U.el("p", { text: `Off ${Worlds.byId[sec.parent].name}. ${sec.boss} is waiting.` })),
+                U.el("li", { style: { "--c": sec.color } }, icon("lock"), U.el("div", {}, U.el("b", { text: sec.name }), U.el("p", { text: `Off ${pageName(sec.parent)}. ${sec.id === "rift" ? (beaten("rift") ? "The rift is sealed." : `${sec.boss} is waiting.`) : pageWon(sec.parent) ? "Its page is back." : `${sec.boss} has its page.`}` })),
                     U.el("button", { type: "button", class: "eb-btn", text: "Go", onclick: () => bookGo(map.findIndex(m => m.world === sec.parent)) })))));
         },
         // the story: one page per world, readable once its boss has given it back
@@ -1892,28 +1783,28 @@ const Campaign = (() => {
             const pages = storyPages(), wonN = pages.filter(p => p.won).length;
             if (book.page == null || !pages[book.page]) book.page = Math.max(0, pages.map(p => p.won).lastIndexOf(true));
             left.append(U.el("h1", { class: "eb-book-title small", text: "The Pages" }),
-                U.el("p", { class: "eb-prose", text: wonN ? `${wonN} of ${pages.length} are back in the book.` : "None are back yet. Beat a world's boss to win its page." }));
+                U.el("p", { class: "eb-prose", text: wonN ? `${wonN} of ${pages.length} are back in the book.` : "None are back yet. Win them from the bosses who hold them." }));
             const list = U.el("ol", { class: "eb-leaves" });
             pages.forEach((p, i) => list.append(U.el("li", {}, U.el("button", { type: "button", class: "eb-leaf" + (p.won ? " won" : "") + (i === book.page ? " on" : ""), style: { "--c": p.color },
                 "aria-pressed": i === book.page ? "true" : "false", "aria-label": `Page ${i + 1}, ${p.name}: ${p.won ? "won back" : "held by " + p.boss}`,
                 onclick: () => { book.page = i; Sound.play("flip"); drawBook(); } }, U.el("b", { text: String(i + 1) }), p.won ? null : icon("lock")))));
             left.append(list, U.el("button", { type: "button", class: "eb-quiet", onclick: () => { closeBook(); setTimeout(() => U.need("story").then(() => FX.cinematic(c => Story.intro(c, storyPages()))).catch(() => null), 200); } }, icon("replay"), U.el("span", { text: "Watch the Story Again" })));
-            const p = pages[book.page], b = bossOf(p.world), w = Worlds.byId[p.world], si = map.findIndex(s => s.world === p.world);
+            const p = pages[book.page], b = bossOf(p.holder), w = Worlds.byId[p.world], at = p.won ? p.world : p.holder, si = map.findIndex(s => s.world === at);
             right.dataset.world = p.world;
             right.dataset.theme = Worlds.modeFor(w);
             right.append(U.el("h2", { class: "eb-h", text: `Page ${book.page + 1}` }), U.el("h3", { class: "eb-leaf-title", text: p.name }));
             if (p.won) {
-                right.append(U.el("div", { class: "eb-plate eb-leaf-plate" }, U.el("div", { class: "dk-vs", html: bossSvg(p.world) })),
+                right.append(U.el("div", { class: "eb-plate eb-leaf-plate" }, U.el("div", { class: "dk-vs", html: bossSvg(p.holder) })),
                     U.el("p", { class: "eb-prose", text: b.story || "" }),
                     U.el("p", { class: "eb-small" }, icon("check"), U.el("span", { text: `Won back from ${b.name}.` })));
                 const c = w.mascot && typeof Companions !== "undefined" && Companions.has(p.world) ? Companions.loreLeft(p.world) : 0;
                 if (w.mascot) right.append(U.el("figure", { class: "dk-note" }, portrait(p.world), U.el("figcaption", {}, U.el("b", { text: w.mascot.name }),
                     U.el("q", { text: c ? `I have ${c === 1 ? "one more story" : c + " more stories"} to tell you. Come and find me in ${p.name}.` : "You know all my stories now." }))));
             } else {
-                right.append(U.el("p", { class: "eb-prose", text: `This page is missing. ${b.name} holds it in ${p.name}.` }),
+                right.append(U.el("p", { class: "eb-prose", text: `This page is missing. ${b.name} holds it in ${pageName(p.holder)}.` }),
                     b.stakes ? U.el("p", { class: "eb-small" }, icon("spark"), U.el("span", { text: b.stakes })) : null);
             }
-            if (si >= 0) right.append(U.el("button", { type: "button", class: "eb-quiet", onclick: () => bookGo(si, p.won ? undefined : 5) }, icon("next"), U.el("span", { text: `Go to ${p.name}` })));
+            if (si >= 0) right.append(U.el("button", { type: "button", class: "eb-quiet", onclick: () => bookGo(si, p.won ? undefined : 5) }, icon("next"), U.el("span", { text: `Go to ${pageName(at)}` })));
         },
         shop(left, right) {
             const tab = book.shopTab || "items";
@@ -5171,8 +5062,11 @@ const Campaign = (() => {
         if (v === "campaign") {
             if (event === "start" || event === "hello") {
                 const f = map ? frontier() : null;
-                if (f && isSecret(f.si)) return `The Cursed Angel is waiting in the rift. Next up: ${f.level === 5 ? bossOf(map[f.si].world).name : "Level " + f.level}.`;
-                return f ? `${Worlds.byId[map[f.si].world].name}'s page of the Everbook is waiting. Next up: ${f.level === 5 ? bossOf(map[f.si].world).name : "Level " + f.level}.` : null;
+                if (!f) return null;
+                const id = map[f.si].world, up = f.level === 5 ? bossOf(id).name : "Level " + f.level;
+                if (id === "rift") return `The Cursed Angel is waiting in the rift. Next up: ${up}.`;
+                if (parentPage(id)) return `${bossOf(id).name} still has the ${pageName(parentPage(id))} page. Next up: ${up}.`;
+                return `${pageName(id)}'s page of the Everbook is waiting. Next up: ${up}.`;
             }
             return null;
         }
@@ -5185,14 +5079,14 @@ const Campaign = (() => {
                 const own = typeof Companions !== "undefined" ? (boss ? Companions.boss(c.world, "before") : Companions.level(c.world, c.level)) : null;
                 const rule = boss && c.world === "rift" ? `${b.name} wants the whole Everbook. Solve your board before it solves its own, and watch for the rows its rays are aiming at!`
                     : riftLevel(Game.state.puzzle) ? "The angel is watching. Finish words to push the corruption back, and click away its tricks!"
-                    : boss ? `${b.name} has the ${Worlds.byId[c.world].name} page. Solve your board before it solves its own, and finish a word fast when it winds up an attack!`
+                    : boss ? `${pageHolder(pageOf(c.world)) === c.world && !pageWon(pageOf(c.world)) ? `${b.name} has the ${pageName(pageOf(c.world))} page.` : `${b.name} wants a rematch.`} Solve your board before it solves its own, and finish a word fast when it winds up an attack!`
                     : lesson ? `Lesson: ${lesson.name}. ${lesson.tip}` : null;
                 return c.special ? rule : [own, rule];
             }
             case "word": return boss ? (typeof Companions !== "undefined" && Math.random() < 0.5 && Companions.boss(c.world, "during")) || U.pick(["Pulling ahead!", "Push, push!", "Keep the combo going!", "It can't keep up!"]) : lesson && SKILL_WORD[lesson.id] ? U.pick(SKILL_WORD[lesson.id]) : null;
             case "idle": return boss ? U.pick(["Try an ability: keys 1, 2 and 3!", "A word finished fast blocks its next attack!", "Fill the short words first, they cross the long ones."]) : lesson ? `Remember the lesson: ${lesson.tip}` : null;
             case "wrong": return lesson && lesson.id === "clean" ? "Careful: only trust letters that work across AND down." : null;
-            case "surrender": return boss ? [typeof Companions !== "undefined" && !c.special ? Companions.boss(c.world, "lose") : null, `${b.name} keeps the page for now. Try different abilities from the shop!`]
+            case "surrender": return boss ? [typeof Companions !== "undefined" && !c.special ? Companions.boss(c.world, "lose") : null, `${b.name} ${pageHolder(pageOf(c.world)) === c.world && !pageWon(pageOf(c.world)) ? "keeps the page" : "takes this one"} for now. Try different abilities from the shop!`]
                 : "Every pro has had a tough level. Try it again with the tip in mind.";
             case "win": {
                 const cm = info && info.campaign;
@@ -5200,7 +5094,13 @@ const Campaign = (() => {
                 if (cm.boss && cm.special) return cm.special === "daily" ? U.pick(["Today's boss is down! Nice racing.", "That's today's boss beaten. See you tomorrow!"]) : U.pick(["Boss beaten! Want another?", "Down it goes! Pick a new one?"]);
                 if (cm.boss) {
                     const own = typeof Companions !== "undefined" ? Companions.boss(c.world, "win") : null;
-                    return [own, cm.epilogue ? "The angel is beaten and the rift is closing. The Everbook is safe. For good." : cm.finished ? `The Everbook is whole again! Every word is back. You did it!${cm.secret ? " ...but what's that light in the sky?" : ""}` : `You won back the ${Worlds.byId[c.world].name} page! ${cm.newWorld ? `On to ${cm.newWorld.name}.` : ""}`];
+                    const on = cm.newWorld ? ` On to ${cm.newWorld.name}.` : "", sky = cm.openRift ? " ...but what's that light in the sky?" : "";
+                    const taken = { hollow: "Did you see that? Squirrels! They took our page into that tree.", atlantis: "A trident! Out of nowhere! Poseidon has our page.",
+                        dunes: "The sand ate the page. The whole page!", cave: "Something under the mountain grabbed it. We're going down there, aren't we?" };
+                    return [own, cm.epilogue ? "The angel is beaten and the rift is closing. The Everbook is safe. For good."
+                        : cm.theft ? taken[cm.theft]
+                        : cm.finished ? `The Everbook is whole again! Every word is back. You did it!${sky}`
+                        : cm.pageGot ? `You won back the ${pageName(cm.pageGot)} page!${on}${sky}` : `${b.name} is beaten.${on}${sky}`];
                 }
                 const next = cm.next && cm.next.world === c.world && cm.next.level < 5 ? lessonOf(c.si, cm.next.level) : null;
                 const stars = cm.stars === 3 ? "Three stars: lesson mastered!" : `${cm.stars} star${cm.stars > 1 ? "s" : ""}. Replay it for the rest.`;
@@ -5306,23 +5206,26 @@ const Campaign = (() => {
         }) };
     }
     function storyPages() {
-        return (map || []).filter(s => !s.secret).map(s => ({ world: s.world, name: Worlds.byId[s.world] ? Worlds.byId[s.world].name : s.world, boss: bossOf(s.world).name,
-            color: bossOf(s.world).color, won: !!data.levels[keyOf(s.world, 5)] }));
+        return (map || []).filter(s => !s.secret).map(s => { const holder = pageHolder(s.world); return { world: s.world, name: pageName(s.world), holder,
+            boss: bossOf(holder).name, color: bossOf(s.world).color, won: pageWon(s.world) }; });
     }
-    // after a boss's first defeat: its page flies into the book (and the finale, once every page is back)
+    // after a boss's first defeat: its page flies into the book (and the finale, once every page is back), or a secret
+    // world's boss snatches it on the way
     async function storyAfterBoss(c, info) {
         const cm = info && info.campaign;
         if (!cm || !cm.boss || !cm.firstClear || !map) return;
+        if (cm.theft) { await theftScene(c, SECRETS.find(s => s.id === cm.theft)); return; }
+        if (!cm.epilogue && !cm.pageGot) return;
         await U.need("story").catch(() => null);
         if (typeof Story === "undefined") return;
         if (cm.epilogue) { await Story.epilogue(c, storyPages(), heroLook()); return; }       // the Cursed Angel: the end of the story
         const pages = storyPages();
-        await Story.page(c, pages, cm.world);
-        if (!c.skipped && pages.every(p => p.won)) { await c.wait(300); await Story.finale(c, pages); }
+        await Story.page(c, pages, cm.pageGot);
+        if (!c.skipped && cm.finished) { await c.wait(300); await Story.finale(c, pages); }
     }
     // keys: the arrows change world, 1-5 pick a stop, Enter plays it, B opens the book
     addEventListener("keydown", e => {
-        if (atlasOn) { if (!e.ctrlKey && !e.metaKey && !e.altKey && !bookOn() && !FX.playing && !document.querySelector("#overlay .results, .ask-modal, .hm-modal, .sc-layer")) atlasKey(e); return; }
+        if (atlasOn) { if (!e.ctrlKey && !e.metaKey && !e.altKey && !bookOn() && !FX.playing && !document.querySelector("#overlay .results, .ask-modal, .hm-modal")) atlasKey(e); return; }
         if (!onStage() || diving || e.ctrlKey || e.metaKey || e.altKey || FX.playing || document.querySelector("#overlay .results, .ask-modal, .hm-modal") || e.target.closest("input, textarea, select")) return;
         if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
         else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
@@ -5365,7 +5268,7 @@ const Campaign = (() => {
 
     return {
         statsRecord, onView, openRift: () => playRiftArrival(), showMap, warmStage, play, playSpecial, heroLook, hero: () => (data.hero ? heroLook() : null), biome, prop: (world, r) => PROPS[biome(world).prop](r), editHero, secretOpen, secretEarned, beatenBosses, backToMode, ready: fetchMap, storyPages, storyAfterBoss, playIntro: () => FX.cinematic(c => Story.intro(c, storyPages())), nextPhase, next, slotName, apiUrl, titles, cardInfo, onWin, bestLine, bossFinale, drawHomeCard, bossSvg, openShop,
-        isBossLevel, syncSlots, addCoins: n => { data.coins = (data.coins || 0) + n; save(); }, spendCoins: n => { if ((data.coins || 0) < n) return false; data.coins -= n; save(); return true; }, get coins() { return data.coins || 0; }, get betaUnlocked() { return !!data.betaUnlock; }, mascotLine, dailyTries, pageWon: w => !!(data.levels && data.levels[keyOf(w, 5)]), abilities: ABILITIES, items: ITEMS, unlockedAbilities, useItem, useAbility,
+        isBossLevel, syncSlots, addCoins: n => { data.coins = (data.coins || 0) + n; save(); }, spendCoins: n => { if ((data.coins || 0) < n) return false; data.coins -= n; save(); return true; }, get coins() { return data.coins || 0; }, get betaUnlocked() { return !!data.betaUnlock; }, mascotLine, dailyTries, pageWon, abilities: ABILITIES, items: ITEMS, unlockedAbilities, useItem, useAbility,
         get playing() { return data.playing; }, get fight() { return fight; }
     };
 })();

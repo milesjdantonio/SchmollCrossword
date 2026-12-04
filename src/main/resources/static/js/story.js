@@ -7,7 +7,8 @@
 //   Story.epilogue(c, pages, hero)   the Cursed Angel beaten (the secret world): it falls, the rift closes,
 //                                    the Everbook is clasped shut for good, and your hero keeps it
 //   Story.openBook(pages)            the book itself (from the 📖 button on the map): the pages you've won
-// pages = [{ world, name (the world), boss, color, won }] in map order (Campaign.storyPages()).
+// pages = [{ world, name (the world), holder (the world whose boss has the page: the same, or a secret one), boss,
+// color, won }] in map order (Campaign.storyPages()).
 // c comes from FX.cinematic (skippable).
 const Story = (() => {
     const $ = sel => document.querySelector(sel);
@@ -33,7 +34,7 @@ const Story = (() => {
         return `<div class="lx-leaf" data-world="${p.world}" style="--c:${p.color}">
             <div class="lx-leaf-band"></div>
             <b class="lx-leaf-title">${U.esc(p.name)}</b>
-            <div class="lx-leaf-art">${typeof Bosses !== "undefined" ? Bosses.svg(p.world) : ""}</div>
+            <div class="lx-leaf-art">${typeof Bosses !== "undefined" ? Bosses.svg(p.holder || p.world) : ""}</div>
             ${linesHtml(5)}
             <small class="lx-leaf-num">Page ${i + 1} of ${total}</small>
         </div>`;
@@ -185,7 +186,7 @@ const Story = (() => {
         c.cleanup(() => { stop(); el.remove(); });
         await storyMusic(c, "story-page");
         const before = pages.map((q, j) => (j === i ? { ...q, won: false } : q));
-        scene.innerHTML = `<div class="lx-boss-gone">${Bosses.svg(world)}</div><div class="lx-hero">${bookHtml(before)}</div>`;
+        scene.innerHTML = `<div class="lx-boss-gone">${Bosses.svg(p.holder || world)}</div><div class="lx-hero">${bookHtml(before)}</div>`;
         const right = scene.querySelector(".lx-right-inner"), slot = scene.querySelector(`.lx-slot[data-i="${i}"]`);
         say(el, `${p.boss} lets go of the ${p.name} page…`);
         await c.wait(1100);
@@ -251,6 +252,7 @@ const Story = (() => {
 
     // The epilogue: the Cursed Angel falls, its rift heals, and the Everbook is closed for good
     async function epilogue(c, pages, hero) {
+        const missing = pages.filter(p => !p.won).length, keeper = hero && hero.name ? hero.name : "you";
         const el = stage("lx-epilogue"), scene = el.querySelector(".lx-scene"), stop = ambience(el, { letters: true, color: "#ffe7a3" });
         c.cleanup(() => { stop(); el.remove(); });
         await storyMusic(c, "story-finale");
@@ -283,11 +285,12 @@ const Story = (() => {
         const r = book.getBoundingClientRect(), o = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
         FX.ring({ x: o.x, y: o.y, color: "#ffd06b", r1: Math.max(innerWidth, innerHeight) * 0.5, width: 12, dur: 1.2 });
         FX.burst({ x: o.x, y: o.y, n: 60, colors: ["#fff6d8", "#ffd06b", "#c49bff"], shape: "star", speed: [150, 500], gravity: 60, life: [1, 1.8], size: [2, 6] });
-        say(el, `The Everbook is clasped shut, and ${hero && hero.name ? hero.name : "you"} will keep it safe. No one will ever tear it again.`);
+        say(el, missing ? `The Everbook is clasped shut, and ${keeper} will keep it safe. ${missing === 1 ? "One page is" : missing + " pages are"} still out there.`
+            : `The Everbook is clasped shut, and ${keeper} will keep it safe. No one will ever tear it again.`);
         await c.wait(4200);
         if (c.skipped) return;
         scene.querySelector(".lx-keeper").classList.add("out");
-        const end = U.el("div", { class: "lx-titlecard end", html: `<small>THE LOST EVERBOOK · EPILOGUE</small><b>The End</b><em>You saved every word, twice. Thank you for playing Schmoll Crossword.</em>` });
+        const end = U.el("div", { class: "lx-titlecard end", html: `<small>THE LOST EVERBOOK · EPILOGUE</small><b>The End</b><em>${missing ? "The rift is closed. The last pages are waiting for you." : "You saved every word, twice."} Thank you for playing Schmoll Crossword.</em>` });
         scene.appendChild(end);
         requestAnimationFrame(() => end.classList.add("in"));
         el.querySelector(".lx-caption").classList.remove("in");

@@ -11,11 +11,16 @@ Everything in the major update that needs your eyes, ears or a decision. When so
       others, which changes which box some of this week's quests show. Moving ones move on your own look, the top
       three of the leaderboard, a prize just won, and under the pointer in the Collection.
 
-- [ ] **The changelog (Settings > Help & Legal > Changelog).** I wrote it from the git history. Choices to check:
-      0.1 to 0.5 for the first days, 1.0 for the 14 October public release, 1.1 to 1.3 for the fixes after it, and
-      2.0 "The Major Update". Returning players see "An Update While You Were Away" once, on Home, Stats or Settings;
-      it waits while the "under development" page is still showing. For later releases, add them at the top of
-      `js/changelog.js`.
+- [ ] **The changelog (Settings > Help & Legal > Changelog).** Now one "Update 0.8" with no release date and no
+      lines yet, as you asked. At release: give it a date and write its changes in `js/changelog.js`; returning
+      players then see "An Update While You Were Away" once.
+
+- [ ] **Secret worlds now take the page.** Beat the boss of Acorn Woods, Coral Reef, Desert Caravan or Volcano Island
+      and, instead of the page flying to the book, you see it stolen; the page is only yours after beating the secret
+      boss. The omens and riddles are gone. To watch one: beat one of those bosses on a save that hasn't. A save that
+      already beat one (without finding its secret world) sees the scene on the next visit to the campaign map, and
+      its page count drops by one until the secret boss is beaten. "The Everbook is whole" now needs those four pages
+      back too. The Celestial Rift works as before (it never held a page).
 
 - [ ] **The new Stats page (made overnight, without being able to ask you).** Open Stats and click through the six
       tabs. Choices I made that you may want changed: rank names by total daily points (Newcomer 0, Solver 500,
@@ -135,8 +140,6 @@ Everything in the major update that needs your eyes, ears or a decision. When so
       are now composed for the game (2026-11-26). Listen in `boss-music/18-atlantis (Poseidon)`, `19-dunes (The Sandworm)`
       and `20-cave (The Lava Beast)` ("as the game plays it", and "whole loop, then past the seam" to check the loop).
       The level songs and the Giant Squirrel's are still the CC0 picks in `17-hollow...` and `levels (secret worlds)`.
-- [ ] **The Celestial Rift is now a secret like the others.** After the Void: four fallen stars on Deep Space blink in
-      turn (repeat the order), then a riddle, then a gate.
 - [x] **The live site closes on November 29** (pushed to `main`): a countdown until then, then a "sorry, under
       development" page with no way in; no paid Claude calls from that day.
 - [ ] **"Giant Steps but Smooth"** (Rainy City level 3, `src/main/resources/static/audio/music/level-rain-3.mp3`).

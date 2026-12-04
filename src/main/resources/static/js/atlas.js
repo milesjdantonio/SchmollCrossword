@@ -5,7 +5,7 @@
 // sea, the road, the page's light). Nothing here is a 3D DOM layer, so moving the camera costs one canvas redraw.
 // campaign.js decides what is on the sea (AtlasView.create) and what happens when an island is picked.
 //
-//   const v = AtlasView.create(host, { width, height, islands, road, branches, glimmers, insets, onPick, onTravel })
+//   const v = AtlasView.create(host, { width, height, islands, road, branches, insets, onPick, onTravel })
 //   (locked: true holds a painted map fully zoomed out; the wheel and a drag scroll it, and a pin marks where you are)
 //   v.look(x, y, z)       glide the camera to a point of the sea (z: zoom)
 //   v.focus(i)            outline island i (its map index)
@@ -476,12 +476,6 @@ const AtlasView = (() => {
             for (let k = 0; k < 3; k++) g.fillRect(-pw * 0.25, -ph * 0.2 + k * ph * 0.18, pw * 0.55, Math.max(0.7, ph * 0.05));
             g.restore();
         }
-        function drawGlimmer(p, t) {
-            const q = project(p[0], p[1]);
-            if (!q) return;
-            const k = still() ? 0.8 : 0.6 + Math.sin(t / 480) * 0.4, r = Math.max(4, 40 * q.s) * k;
-            radial({ x: q.x, y: q.y, rx: r, ry: r }, [[0, "#fff"], [0.25, "rgba(201, 166, 255, .9)"], [1, "rgba(201, 166, 255, 0)"]]);
-        }
         // the name plates: real buttons over the canvas, moved with their islands
         const plates = islands.map(d => {
             if (!d.label) return null;
@@ -607,7 +601,6 @@ const AtlasView = (() => {
             drawRoad(t);
             const order = islands.map(d => d).sort((a, b) => a.y - b.y);
             for (const d of order) drawIsland(d, t);
-            for (const p of opts.glimmers || []) drawGlimmer(p, t);
             placeTags();
             placePin();
             drawSpot(t);
