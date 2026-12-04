@@ -17,6 +17,42 @@ deleted after everything is done.
 - The review zip (`SchmollCrossword-review.zip`, 9 reviewers, 2026-10-15) is summarised in `.claude/REVIEW-STATUS.md`.
   Some of its findings are fixed by removing Unlimited; the rest are in Phase 3 and Phase 11 below.
 
+## Open now (the user, 2026-12-04, while other work was running)
+
+- [ ] **Secret-world reveal scenes:** the animations are liked; repaint their backgrounds (js/heist.js: Hollow,
+      Atlantis, Dunes, Cave; check the Rift's) to the design of the rebuilt secret-world scenes
+      (js/worlds/secret-scenes-a.js, -b.js): layered depth, shading, texture, real architecture. The video of the
+      current ones is showreel/secret-world-reveals.mp4 (record again afterwards).
+- [ ] **The bigger board hides the boss in the background** (secret levels: Poseidon, the Sandworm... stand dead
+      centre, behind the board). Make each boss readable around the board; check boss fights too (the faded giant
+      sits behind the boss panel).
+- [ ] **Boss fight backgrounds** follow the same design (today: flat gradient, spinning rays, a faded giant, a flat
+      horizon).
+- [ ] **Prepare to split Render into a static site and a web service** (below).
+
+## Prepare the Render split: static site + web service
+
+Goal: the website's files served by a Render **Static Site** (fast, free, no cold starts); Java kept for the API.
+
+**render.yaml: yes, make one.** A Blueprint keeps both services, their routes and headers in the repo, so the setup
+can be reviewed and rebuilt; secrets are listed with `sync: false` and typed in the dashboard.
+
+- [ ] Reorganize: `web/` (everything now in `src/main/resources/static/`) and `server/` (pom.xml, src, Dockerfile).
+      Update the front-end tests' paths, tools/, IndexPage, README, CLAUDE.md. The shipped puzzles stay with the server.
+- [ ] A small build step for `web/` (Node, no framework): what IndexPage does now (hashed script/style/font names,
+      the lazy `data-lazy` links) written into `web/dist/`.
+- [ ] Same origin: the static site rewrites `/api/*`, share links and the admin page to the web service, so the
+      front end keeps calling relative URLs and the CSP keeps `connect-src 'self'` (plus Supabase when set). No CORS.
+- [ ] Move to static headers in render.yaml: the CSP and other SecurityHeaders (including Supabase's address), and
+      the year-long cache for hashed files, no-cache for index.html. The server keeps them for its own responses.
+- [ ] Check before trusting it: the player's real address through the rewrite (RateLimiter, reports and leaderboard
+      limits depend on it), POST bodies and 429/503 responses pass through, share-link previews (ShareController
+      makes HTML and pictures), /demo stays off online.
+- [ ] Web service: Docker, health check `/api/health`, a persistent disk at `/data` (uid 10001), env vars TZ,
+      PUZZLE_DIR, SHOW_DEMO=false, ADMIN/REPORTS keys, SUPABASE_*, mail and API key (`sync: false`).
+- [ ] Local development stays one command: Spring serves `web/` directly when run from the repo.
+- [ ] Deploying is the user's call (outward-facing); `main` is what's live.
+
 ## Now: the user's batch of 2026-12-03
 
 "Continue work, there's some unfinished parts, also make a log in page that works through google (like sign in with
