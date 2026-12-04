@@ -12,11 +12,12 @@ deleted after everything is done.
   Barnacles, Molten Letters, Glitch, Dune Shift, Wish, Sapling, Lava Lamp; Kelp on the boss's board; outlines on
   squares you can still repair. Fixed: barnacles, melting and running letters stayed through Clear Water and new
   phases; Heatwave did nothing in campaign fights (now a heat haze); Firewall did nothing in the Boss (now takes
-  abilities); Reboot did nothing with nothing locked. Still wants a real fight in a browser.
+  abilities); Reboot did nothing with nothing locked. Then every one of the 109 moves was forced in a real fight in
+  the test browser (2026-12-04): all land with no script errors.
 - [x] "use more professional noises for the secret world reveals": all five reveals have their own soundtrack now
   (orchestra, impacts, recorded sounds, timed to the picture) in static/audio/sfx/scene/, replacing the synth beeps.
   Made by boss-music/drafts/composed-2026-12-04/reveals.py (synth in boss-music/drafts/synth). The old secret-*.mp3 songs are unplayed now (kept for the user to decide). Claude can't listen;
-  the user should. showreel/secret-world-reveals.mp4 still has the old sounds (re-record needs a browser).
+  the user should. showreel/secret-world-reveals.mp4 re-recorded with them.
 - [x] "yes, write harder clues for the expert and secret worlds": about 2,700 clues in 1,279 campaign files get a
   harder replacement (src/test/js/harder-clues.tsv: one for the challenge-size secret worlds, one for expert, one
   for the Rift), and the 117 shipped dailies lose their vague one-word clues (harder ones in the Hard dailies).
@@ -55,7 +56,7 @@ not bob; a robot arm should move its arm, not spin).
 - [x] Every player icon moves as its object does (js/icon-acts.js; test `icon-acts.test.mjs`)
 - [x] Every banner's traveller moves as its object does (and crosses as it would, or stays)
 - [x] Boss and companion icons: drawn one by one already; Mega Unit X's arm animation does move its claw arm.
-- [ ] A browser look at the new movements and banner crossings (only checked as drawn still frames).
+- [x] A browser look at the new movements and banner crossings (Collection photographed mid-move, no errors).
 
 ## Prepare the Render split: static site + web service
 
