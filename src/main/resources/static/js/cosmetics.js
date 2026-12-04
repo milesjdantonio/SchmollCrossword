@@ -230,6 +230,23 @@ const Cosmetics = (() => {
         fx("Quill Storm", "e", HOW.spiral(icons("🪶", { n: 3 })), HOW.shower(bits("circle", ["#2a2a6a", "#6a6ac0"], { n: 20 }))),
         fx("Royal Fanfare", "l", HOW.corners(icons("⚜", { n: 4 })), HOW.fountain(bits("circle", ["#ffd23f", "#fff0a0", "#b080ff"], { glow: true })), later(HOW.burst(bits("rect", ["#b080ff", "#ffd23f"], { n: 60 })), .8))
     ];
+    // board shows: win effects where the solved squares themselves perform (board-shows.js): name, rarity, the show,
+    // and what goes off round it
+    const SHOW_FX = [
+        ["Stadium Wave", "r", "wave", later(HOW.sweep(bits("star", ["#ffe27a", "#ffffff"], { n: 8 })), .1)],
+        ["Domino Run", "r", "domino", later(HOW.cannons(bits("rect", RAIN7, { n: 30 })), 1.2)],
+        ["Jelly Quake", "r", "jelly", HOW.rings(bits("bubble", ["#ffb3e0", "#ffffff"], { n: 18 }))],
+        ["Marquee Lights", "r", "chase", later(HOW.corners(bits("spark", ["#ffd23f", "#3ae0ff"], { glow: true, size: [2, 4] })), 1.1)],
+        ["Gravity Drop", "e", "cascade", later(HOW.rise(bits("circle", ["#ffffff", "#c8d8ff"], { n: 14 })), .8)],
+        ["Letter Liftoff", "e", "liftoff", later(HOW.fountain(bits("spark", ["#ffb020", "#fff0a0"], { glow: true, size: [2, 4] })), .15)],
+        ["Whirlpool", "e", "whirl", later(HOW.spiral(bits("bubble", ["#bfefff", "#5ac8ff"], { n: 6 })), .1)],
+        ["Love Pulse", "e", "heart", HOW.rise(bits("text", ["#ff4a7a", "#ff8fb0"], { text: "♥", size: [14, 24], n: 12 }))],
+        ["Card Shuffle", "e", "shuffle", later(HOW.burst(bits("rect", ["#ffffff", "#ff4a5a", "#2b2233"], { n: 50 })), 1.15)],
+        ["Prism Wave", "e", "spectrum", later(HOW.rings(bits("star", RAIN7, { glow: true, n: 30 })), .5)],
+        ["Big Bang", "l", "bang", later(HOW.rings(bits("star", ["#ffffff", "#c8b8ff", "#ffd23f"], { glow: true, n: 90, speed: [300, 760] })), .75)],
+        ["Topsy Turvy", "l", "tumble", later(HOW.cannons(bits("rect", RAIN7, { n: 60 })), .9)]
+    ];
+
     // typing trails: one small puff from the square
     const puff = (shape, colors, more = {}) => ({ shape, colors, n: 6, speed: [60, 160], gravity: 120, size: [3, 6], life: [.45, .7], ...more });
     const icon1 = (text, more = {}) => puff("text", ["#ffffff"], { text, n: 2, size: [13, 18], spin: 2, ...more });
@@ -257,5 +274,5 @@ const Cosmetics = (() => {
         ["Galaxy Dust", "l", [puff("star", ["#c8b8ff", "#8a7aff", "#ffffff"], { n: 9, glow: true, gravity: 0 }), icon1("🪐", { n: 1, gravity: 0 })]]
     ];
 
-    return { ICON_PLAY, BANNER_GO, burst, follow, ICONS, BOSS_WORLDS, MATE_WORLDS, BANNERS, LETTERS, HIGHLIGHTS, EFFECTS, TRAILS, icon, banner };
+    return { SHOW_FX, ICON_PLAY, BANNER_GO, burst, follow, ICONS, BOSS_WORLDS, MATE_WORLDS, BANNERS, LETTERS, HIGHLIGHTS, EFFECTS, TRAILS, icon, banner };
 })();

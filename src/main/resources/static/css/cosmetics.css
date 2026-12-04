@@ -426,3 +426,11 @@ html[data-hlfx="holo"] #board .cell:is(.selected, .in-word) { background-image: 
 .cl-play.look:hover :is(.pi, .bn) { scale: 1.03; }
 .cl-play.look:active :is(.pi, .bn) { scale: .95; }
 .bx-prize :is(.pi, .bn):not(.bl):not(.mate) { transform: perspective(500px) rotateY(calc(var(--lx, 0) * 24deg)) rotateX(calc(var(--ly, 0) * -24deg)); transition: transform .14s ease-out; }
+
+/* ---------- the little board a show is previewed on (board-shows.js) ---------- */
+.cl-burst.bs { display: grid; place-items: center; background: radial-gradient(#2c2544, #0c0916); border-radius: 10px; }
+.bs-mini { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; width: 74%; aspect-ratio: 1; }
+html .bs-mini > .cell { display: grid; place-items: center; border-radius: 2px; background: #fffdf6; color: #2b2233; font: 900 8px/1 var(--font-body); box-shadow: none; cursor: inherit; }
+.bx-prize .cl-burst.bs { width: 160px; height: 160px; border-radius: 22px; }
+.bx-prize .bs-mini { width: 62%; gap: 3px; }
+html .bx-prize .bs-mini > .cell { border-radius: 4px; font-size: 13px; }

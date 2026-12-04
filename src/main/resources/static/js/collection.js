@@ -168,6 +168,7 @@ const Collection = (() => {
     join(LETTERS, more("letters", "letters", Cosmetics.LETTERS.map(([name, font, weight, scale, fx, r]) => ({ name, font, weight, scale, fx, r }))));
     join(HIGHLIGHTS, more("highlight", "highlight", Cosmetics.HIGHLIGHTS.map(([name, r, sel, word, fx]) => ({ name, sel, word, fx, r }))));
     join(EFFECTS, more("effect", "effect", Cosmetics.EFFECTS.map(([name, r, bursts]) => ({ name, bursts, r }))));
+    join(EFFECTS, more("effect", "effect", Cosmetics.SHOW_FX.map(([name, r, show, bursts]) => ({ name, show, bursts: bursts.flat(), r }))));
     join(TRAILS, more("trail", "trail", Cosmetics.TRAILS.map(([name, r, burst]) => ({ name, burst, r }))));
     // every boss, as an icon and as a banner of its lair
     const bossLook = (kind, name) => Cosmetics.BOSS_WORLDS.map(([world, r]) => ({ id: `${kind}-boss-${world}`, kind, boss: world, name: name(Bosses.info(world).name), rarity: RARITY[r] }));
@@ -307,7 +308,11 @@ const Collection = (() => {
     function center(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
     Bus.on("win", () => {
         const e = ITEMS[equipped("effect")], board = document.getElementById("board");
-        if (e && board) setTimeout(() => { if (board.isConnected) playEffect(e, ...center(board), U.clamp(board.getBoundingClientRect().width, 320, 760)); }, 350);
+        if (e && board) setTimeout(() => {
+            if (!board.isConnected) return;
+            if (e.show) BoardShows.run(board, e.show);
+            playEffect(e, ...center(board), U.clamp(board.getBoundingClientRect().width, 320, 760));
+        }, 350);
     });
     Bus.on("type", ({ row, col }) => {
         const t = ITEMS[equipped("trail")];
@@ -393,6 +398,7 @@ const Collection = (() => {
             return box;
         }
         if (x.kind === "letters") return lettersPreview(x);
+        if (x.show) return U.el("span", { class: "cl-burst bs", "aria-hidden": "true" }, BoardShows.mini(x.show));
         if (x.kind === "effect" || x.kind === "trail") return burstPreview(x);
         if (x.kind === "highlight") return U.el("span", { class: "cl-board" + (x.fx ? " hlfx-" + x.fx : ""), html: highlightPreview(x) });
         if (x.kind === "icon") return U.el("span", { class: "cl-icon", "aria-hidden": "true" }, Cosmetics.icon(x));
@@ -461,7 +467,9 @@ const Collection = (() => {
             // a win effect or a trail plays when its picture is pressed
             if (x.id && (kind === "effect" || kind === "trail")) {
                 picture = U.el("button", { type: "button", class: "cl-play", title: "See it", "aria-label": `See ${x.name}` }, picture);
-                picture.addEventListener("click", () => { const [cx, cy] = center(picture); if (kind === "effect") playEffect(x, cx, cy); else for (let i = 0; i < 3; i++) setTimeout(() => playTrail(x, cx, cy), i * 120); });
+                picture.addEventListener("click", () => { const [cx, cy] = center(picture); if (kind === "effect") playEffect(x, cx, cy); else for (let i = 0; i < 3; i++) setTimeout(() => playTrail(x, cx, cy), i * 120); if (x.show) BoardShows.run(picture.querySelector(".bs-mini"), x.show); });
+                // a show rehearses on its little board when pointed at
+                if (x.show) picture.addEventListener("pointerenter", () => BoardShows.run(picture.querySelector(".bs-mini"), x.show));
             }
             // an icon or a banner shows off when its picture is pressed, and watches the pointer
             if (x.id && (kind === "icon" || kind === "banner")) {

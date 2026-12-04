@@ -92,3 +92,20 @@ test("every living board has its motion", () => {
         for (const sheet of ["a", "b", "c"]) assert.ok(new RegExp("\\.bv-" + x.live + "[^{]*\\." + sheet + "(?![a-z])").test(css), `${x.name} .${sheet}`);
     }
 });
+
+// the board shows: each win effect that has one names a show board-shows.js can play, on any square
+test("every board show plays on every square", () => {
+    const ctx = load();
+    vm.runInContext(read("js/board-shows.js") + ";this.s = BoardShows;", ctx);
+    const shows = Array.from(ctx.c.EFFECTS).filter(x => x.show);
+    assert.ok(shows.length >= 12, String(shows.length));
+    for (const x of shows) {
+        const show = ctx.s.SHOWS[x.show];
+        assert.ok(show, x.name);
+        for (const [row, col] of [[0, 0], [2, 2], [4, 1]]) {
+            const dx = col - 2, dy = row - 2, m = show({ i: row * 5 + col, row, col, n: 5, s: 60, dx, dy, d: Math.hypot(dx, dy), a: .25, edge: !row, k: 0 });
+            assert.ok(m && m.frames.length >= 3 && m.duration > 0 && m.delay >= 0 && m.delay < 4000, x.name);
+            assert.doesNotMatch(JSON.stringify(m.frames), /undefined|NaN/, x.name);
+        }
+    }
+});

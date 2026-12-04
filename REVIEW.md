@@ -14,6 +14,8 @@ Everything in the major update that needs your eyes, ears or a decision. When so
       The plain ones were livened up too: each icon has an act, each banner has someone who crosses it.
       New: 17 moving board colours (Board Colours > Living). Equip one and solve something: it surges when a word
       lands. Dark boards' highlights are now darkened so the light letters stay readable.
+      Also new: 12 board shows (Win Effects: Stadium Wave, Big Bang, Whirlpool...), where the squares themselves
+      perform when you solve. Point at one in the Collection to rehearse it.
       Icon and Banner Boxes joined the others, which changes which box some of this week's quests show.
 
 - [ ] **The changelog (Settings > Help & Legal > Changelog).** Now one "Update 0.8" with no release date and no

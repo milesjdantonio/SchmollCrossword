@@ -116,6 +116,7 @@ in daily." No questions can be answered until they're back.
 - [x] (added 2026-12-04) Dynamic, moving board colours (new rewards that animate on the board)
       Done: 17 living boards (Board Colours > Living; `css/living-boards.css`, layer put in the board by
       `collection.js liven()`); they surge when a word lands and run hot on a solve
+      Rewards refresh too: 12 board shows, win effects where the solved squares perform (`js/board-shows.js`)
 - [x] (added 2026-12-04) AFK: a click anywhere leaves it
 - [x] (added 2026-12-04) Atlas page: make the hero smaller, about 35% of its current size
 - [x] (added mid-task; rebuilt 2026-12-04 after the first pass kept the old layouts) The Sunken Dunes and Atlantis
