@@ -17,7 +17,12 @@ deleted after everything is done.
   (orchestra, impacts, recorded sounds, timed to the picture) in static/audio/sfx/scene/, replacing the synth beeps.
   Made by boss-music/drafts/composed-2026-12-04/reveals.py (synth in boss-music/drafts/synth). The old secret-*.mp3 songs are unplayed now (kept for the user to decide). Claude can't listen;
   the user should. showreel/secret-world-reveals.mp4 still has the old sounds (re-record needs a browser).
-- [ ] Then: the rest of this file.
+- [x] "yes, write harder clues for the expert and secret worlds": about 2,700 clues in 1,279 campaign files get a
+  harder replacement (src/test/js/harder-clues.tsv: one for the challenge-size secret worlds, one for expert, one
+  for the Rift), and the 117 shipped dailies lose their vague one-word clues (harder ones in the Hard dailies).
+  Tests in clues.test.mjs. Lesson levels for trick, double, wordplay and synonym clues are as before.
+- [ ] "finish the entire progress.md execpt merging": everything below that doesn't need the user (their ears, a
+  deploy or the merge).
 
 ## How to pick up after a break
 
@@ -40,7 +45,7 @@ deleted after everything is done.
       boss stands beside it; in fights the boss stands large above its panel.
 - [x] **Boss fight backgrounds:** fights are staged in the world's own painted scene (boss-colour veil, weather and
       chaos on top); also fixed a pale box behind the fight title and a sideways scrollbar in the boss panel.
-- [ ] **Prepare to split Render into a static site and a web service** (below).
+- [x] **Prepare to split Render into a static site and a web service** (below; what's left needs a real deploy).
 
 ## Icons and banners move like the real thing (the user, 2026-12-04)
 
@@ -375,11 +380,12 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       throw instead of returning bad clues; a fake Claude for tests
       Done: shared client (90 s, 1 retry), `ClueWriter.asker` for tests, `fallsBack` (429/5xx/IO/no answer), review skipped on failure, `buildFixPrompt` + `merge` (only flagged clues), `givesAway` whole words, `tidy`, `CluesFailed`, model IDs from CLAUDE_FAST_MODEL / CLAUDE_STRONG_MODEL / CLAUDE_REVIEW_MODEL, per-model `USAGE` and `estimatedCost()`.
 - [x] Dailies avoid 30 days of answers (not 3), saved or shipped
-- [ ] Fix the shipped dailies that repeat: only matters on `main` (the live site serves Nov 7-29 from there).
+- [ ] Fix the shipped dailies that repeat (now for the Daily Archive on this branch; the live site closed Nov 29). Was: only matters on `main` (the live site serves Nov 7-29 from there).
       Asked in REVIEW.md; do it only on the user's OK. Add an `everyDailyHasEveryClue` test either way.
 - [x] Synonym-clue rule in the AI prompt and the review prompt
 - [x] Test the new prompt live (within the $5) and put sample clues in REVIEW.md
-- [ ] Rewrite the bare-synonym clues in the shipped dailies still to come (same: only on `main`, only on the OK)
+- [x] Rewrite the bare-synonym clues in the shipped dailies (2026-12-04: on this branch, where they feed the Daily
+      Archive; the live site closed Nov 29, so nothing went to `main`)
 - [x] Clear error messages: `U.fetchJson` (knows offline / network / status / Retry-After), `U.describe` (the
       words) and `U.failCard` (Try Again, Home, Report by email; a 503 counts down and retries by itself, offline
       retries when the connection is back). Used by the Daily and campaign puzzle loader, the campaign map, the Home
@@ -538,8 +544,9 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       Play (`dive`), mist drifting past, a beam of light from the stolen page, and the boss answering when you pick
       it (`bossSay`). Checked at 1440x900 and 390x844: no errors.
 - [x] How to Play's Campaign chapter shows the island, the Everbook and the Atlas (2026-11-25)
-- [ ] Island follow-ups: boss fight screen and level screen redesign; the Beta strip's place (asked in REVIEW.md)
-- [ ] Build the picked campaign design: map and level selection (clear completion, optional challenges,
+- [x] Island follow-ups: boss fight screen and level screen redesigned (the play stage and the boss stage, below);
+      the Beta strip stays (the user, 2026-11-25)
+- [x] Build the picked campaign design (the Island, the Atlas, the Everbook, the boss stage): map and level selection (clear completion, optional challenges,
       secret-world branches), level sheets, the boss sheet and fight screen, shop, skills, hero, book
 - [x] Home, Stats and Settings without the generated look (2026-11-26; the user: "use the skills to make the pages
       not look AI generated"; design-taste-frontend's app-screen run, style "editorial greeting", seed 1170179221,
@@ -829,7 +836,7 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 - [ ] Puzzle of the week: 11x11 or 13x13 grids (generator work), made ahead, with its own leaderboard
 
 ### Phase 9: Campaign expansion (100 levels)
-- [ ] Map: secret branches off Acorn Woods (3), Coral Reef (5), Desert (9) and Volcano (14); unlock after that
+- [x] Map: secret branches off Acorn Woods (3), Coral Reef (5), Desert (9) and Volcano (14); unlock after that
       world's boss; optional (come back any time)
 - [x] All four playable (2026-11-25); the stand-ins listed in "START HERE" still to replace
 - [x] Secret world 1: the giant squirrel (hidden Acorn Woods), 2 phases
@@ -921,7 +928,8 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       go, an arrival animation, 4 levels + boss, corruption on every level, 4 player abilities (one per level, like
       the Rift), 10 boss moves with counterplay, arena and chaos, music (per phase + levels), hero gifts,
       achievements, companion lines, How to Play, credits
-- [ ] Puzzles: 25 per level, a step harder than the parent world, unique boards, hand-written clues (no API)
+- [x] Puzzles: 25 per level, a step harder than the parent world, unique boards, hand-written clues (no API); plain
+      clues rather than lesson-styled ones
 - [ ] Collection gallery (heroes, companions, worlds, cosmetics)
 - [ ] Skill encyclopedia (the Skill book, with practice links)
 - [ ] World-completion rewards
