@@ -32,9 +32,16 @@ const Cosmetics = (() => {
         ["arcade", "l"], ["robot", "l"], ["library", "l"], ["volcano", "l"], ["space", "l"],
         ["rift", "l"], ["hollow", "l"], ["atlantis", "l"], ["dunes", "l"], ["cave", "l"]];
 
+    // every world's companion, as an icon that performs (mate-looks.js): world, rarity, name
+    const MATE_WORLDS = [["paper", "r", "Pencil Pip"], ["space", "r", "Nova"], ["garden", "r", "Bumble"], ["squirrel", "r", "Hazel"], ["candy", "r", "Gummy"],
+        ["ocean", "r", "Otto"], ["snow", "r", "Pebble"], ["rain", "r", "Puddles"], ["sky", "r", "Cloud Pip"], ["desert", "r", "Sandy"],
+        ["carnival", "e", "Kernel"], ["arcade", "e", "Bit"], ["robot", "e", "Bolt"], ["library", "e", "Boo"], ["volcano", "e", "Ember"],
+        ["rift", "e", "Vigil"], ["hollow", "e", "Glim"], ["atlantis", "e", "Marlow"], ["dunes", "e", "Kip"], ["cave", "e", "Pumice"]];
+
     function icon(item, { live = false } = {}) {
         if (!item || !item.id) return U.el("span", { class: "pi pi-none", "aria-hidden": "true" });
         if (item.boss) { const el = BossLooks.icon(item.boss, item.rarity); el.classList.toggle("live", live); return el; }
+        if (item.mate) { const el = MateLooks.icon(item.mate, item.rarity); el.classList.toggle("live", live); return el; }
         return U.el("span", { class: `pi r-${item.rarity}${item.move ? " pi-" + item.move : ""}${live ? " live" : ""}`, "aria-hidden": "true", style: { "--a": item.a, "--b": item.b } },
             item.move === "rays" || item.move === "orbit" || item.move === "shine" ? U.el("i", { class: "pi-fx" }) : null,
             U.el("span", { class: "pi-art", html: Glyph.svg(item.glyph) }));
@@ -66,6 +73,7 @@ const Cosmetics = (() => {
     function banner(item, { live = false } = {}) {
         if (!item || !item.id) return U.el("span", { class: "bn bn-none", "aria-hidden": "true" });
         if (item.boss) { const el = BossLooks.banner(item.boss, item.rarity); el.classList.toggle("live", live); return el; }
+        if (item.mate) { const el = MateLooks.banner(item.mate, item.rarity); el.classList.toggle("live", live); return el; }
         return U.el("span", { class: `bn bn-${item.style} r-${item.rarity}${live ? " live" : ""}`, "aria-hidden": "true", style: { "--a": item.a, "--b": item.b, "--c": item.c } },
             U.el("i", { class: "bn-1" }), U.el("i", { class: "bn-2" }));
     }
@@ -182,5 +190,5 @@ const Cosmetics = (() => {
         ["Galaxy Dust", "l", [puff("star", ["#c8b8ff", "#8a7aff", "#ffffff"], { n: 9, glow: true, gravity: 0 }), icon1("🪐", { n: 1, gravity: 0 })]]
     ];
 
-    return { ICONS, BOSS_WORLDS, BANNERS, LETTERS, HIGHLIGHTS, EFFECTS, TRAILS, icon, banner };
+    return { ICONS, BOSS_WORLDS, MATE_WORLDS, BANNERS, LETTERS, HIGHLIGHTS, EFFECTS, TRAILS, icon, banner };
 })();

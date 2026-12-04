@@ -44,3 +44,21 @@ test("every banner, movement and treatment has a style, and every drawn particle
     const parts = [...c.EFFECTS.flatMap(e => e.bursts), ...c.TRAILS.flatMap(t => [t.burst].flat())];
     for (const p of parts) if (p.shape === "text") for (const t of [p.text].flat()) assert.ok(g.has(t), t);
 });
+
+// every companion has a look: a trick of its own in mate-looks.js, and ids the leaderboard accepts
+test("every companion has an icon and a hideout banner", () => {
+    const ctx = load();
+    vm.runInContext(read("js/mate-looks.js") + ";this.m = MateLooks;", ctx);
+    const worlds = Array.from(ctx.k.MATE_WORLDS, x => x[0]);
+    assert.equal(worlds.length, 20);
+    assert.deepEqual(worlds.slice().sort(), Object.keys(ctx.m.MATES).sort());
+    assert.equal(new Set(Array.from(ctx.k.MATE_WORLDS, x => x[2])).size, 20, "no two share a name");
+    for (const w of worlds) {
+        assert.equal(ctx.m.MATES[w].word.length, 3, w);
+        for (const kind of ["icon", "banner"]) {
+            const id = `${kind}-mate-${w}`;
+            assert.ok(ctx.c.ITEMS[id], id);
+            assert.match(id, new RegExp(`^${kind}-[a-z0-9-]{1,40}$`));
+        }
+    }
+});

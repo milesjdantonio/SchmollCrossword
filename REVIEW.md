@@ -6,10 +6,12 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 ## Ready for you
 
 - [ ] **Icons, banners and the other new rewards.** Open the Collection (Home > Quests, or the account page's Change
-      Icon). To try them all without earning them, turn on the campaign's Unlock All. Boss icons and lair banners
-      cover the fifteen main bosses only, so the secret worlds aren't given away. Icon and Banner Boxes joined the
-      others, which changes which box some of this week's quests show. Moving ones move on your own look, the top
-      three of the leaderboard, a prize just won, and under the pointer in the Collection.
+      Icon). To try them all without earning them, turn on the campaign's Unlock All. Every one of the twenty bosses
+      has an icon and a lair banner with its own attack; every companion has an icon and a hideout banner with its own
+      trick. The secret worlds' ones aren't listed (and boxes never give them) until that world is found; someone
+      else's shows as a shadow on the leaderboard. Press one in the Collection to see it go off; point at it to make
+      it watch you. They move on your own look, the top three and your row, a prize just won, and under the pointer.
+      Icon and Banner Boxes joined the others, which changes which box some of this week's quests show.
 
 - [ ] **The changelog (Settings > Help & Legal > Changelog).** Now one "Update 0.8" with no release date and no
       lines yet, as you asked. At release: give it a date and write its changes in `js/changelog.js`; returning

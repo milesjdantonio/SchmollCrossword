@@ -103,9 +103,13 @@ in daily." No questions can be answered until they're back.
       page below the top bar and plays that world's music
 - [x] (added 2026-12-04) A unique companion for every secret world (the Rift, Hollow, Atlantis, Dunes, Lava Cave),
       each fully working with all new text of its own; companions in the icons and banners too
-- [ ] (added 2026-12-04) Boss player icons and banners remade: one for every boss (secret ones too), each with a
+- [x] (added 2026-12-04) Boss player icons and banners remade: one for every boss (secret ones too), each with a
       brand-new animation of its own (attacking, doing something), not the boss's idle pose; far more interesting,
       interactive and cool. Iterate on these a lot.
+      Done: `js/boss-looks.js` + `css/boss-looks.css` (20 attacks; press for a burst, leans after the pointer; a scene
+      that isn't playing has no animations at all). Companions too: `js/mate-looks.js` (canvas, the companion's own
+      rig, 20 tricks that write a word; one loop that stops when nothing live is on screen)
+- [ ] (added 2026-12-04) The other icons and banners: more interesting and interactive too
 - [ ] (added 2026-12-04) Dynamic, moving board colours (new rewards that animate on the board)
 - [x] (added 2026-12-04) AFK: a click anywhere leaves it
 - [x] (added 2026-12-04) Atlas page: make the hero smaller, about 35% of its current size

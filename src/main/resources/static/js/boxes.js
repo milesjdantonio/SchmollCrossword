@@ -241,6 +241,12 @@ const Boxes = (() => {
             BossLooks.follow(prize);
             setTimeout(go, 450);
         }
+        if (item.mate) {
+            const prize = reveal.querySelector(".bx-prize"), go = () => MateLooks.burst(prize.querySelector(".mate"));
+            prize.addEventListener("click", go);
+            MateLooks.follow(prize);
+            setTimeout(go, 450);
+        }
         // coins pour down for a coin prize, more of them the bigger it is
         if (item.kind === "coins" && typeof FX !== "undefined") for (let w = 0; w < 4; w++)
             FX.burst({ x: pr.left + pr.width / 2, y: -30, jitter: Math.min(430, innerWidth / 2), jitterY: 30, n: Math.round(5 + item.amount / 14), shape: "text", text: "🪙", colors: ["#ffffff"], angle: Math.PI / 2, spread: 0.12, speed: [120, 300], gravity: 520, drag: 0.5, spin: 4, life: [1.8, 2.6], size: [16, 30], delay: w * 0.22 });

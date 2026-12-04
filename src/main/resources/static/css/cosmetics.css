@@ -321,3 +321,16 @@ html[data-hlfx="holo"] #board .cell:is(.selected, .in-word) { background-image: 
 @media (prefers-reduced-motion: reduce) {
     html[data-letterfx] #board .ltr, html[data-hlfx] #board .cell, .lfx, [class*="hlfx-"] rect { animation: none !important; }
 }
+
+/* ---------- companions (mate-looks.js): a canvas that fills the icon or the banner ---------- */
+.pi-mate { background: radial-gradient(120% 110% at 50% 12%, var(--a), var(--b) 82%); }
+.bn-mate { background: linear-gradient(98deg, var(--b) 30%, var(--a)); }
+.mt-secret { --a: #3a3450; --b: #0c0a14; }
+.mate .mt-cv { position: absolute; inset: 0; display: block; width: 100%; height: 100%; transform: perspective(260px) rotateY(calc(var(--lx, 0) * 14deg)) rotateX(calc(var(--ly, 0) * -14deg)) scale(var(--grow, 1)); transition: transform .16s ease-out; }
+.pi-mate .mt-cv { border-radius: inherit; }
+.cl-play.look:hover .mate { --grow: 1.04; }
+.cl-play.look:active .mate { --grow: .95; }
+.mate.ult { animation: mt-pop .6s cubic-bezier(.3, 1.8, .5, 1); animation-play-state: running !important; }
+@keyframes mt-pop { 0% { scale: 1; } 30% { scale: .9; } 65% { scale: 1.07; } 100% { scale: 1; } }
+:is(.me-banner, .lb-who) .bn-mate::after { background: linear-gradient(90deg, rgba(8, 5, 18, .5), rgba(8, 5, 18, .2) 60%, transparent 80%); }
+@media (prefers-reduced-motion: reduce) { .mate.ult { animation: none; } .mate .mt-cv { transform: none; transition: none; } }

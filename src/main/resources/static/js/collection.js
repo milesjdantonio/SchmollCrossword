@@ -153,14 +153,16 @@ const Collection = (() => {
     join(TRAILS, more("trail", "trail", Cosmetics.TRAILS.map(([name, r, burst]) => ({ name, burst, r }))));
     // every boss, as an icon and as a banner of its lair
     const bossLook = (kind, name) => Cosmetics.BOSS_WORLDS.map(([world, r]) => ({ id: `${kind}-boss-${world}`, kind, boss: world, name: name(Bosses.info(world).name), rarity: RARITY[r] }));
-    const ICONS = byRank([...more("icon", "icon", Cosmetics.ICONS), ...bossLook("icon", n => n)]);
-    const BANNERS = byRank([...more("banner", "banner", Cosmetics.BANNERS), ...bossLook("banner", n => n + "'s Lair")]);
+    // and every companion, as an icon and as a banner of its hideout
+    const mateLook = (kind, name) => Cosmetics.MATE_WORLDS.map(([world, r, who]) => ({ id: `${kind}-mate-${world}`, kind, mate: world, name: name(who), rarity: RARITY[r] }));
+    const ICONS = byRank([...more("icon", "icon", Cosmetics.ICONS), ...mateLook("icon", n => n), ...bossLook("icon", n => n)]);
+    const BANNERS = byRank([...more("banner", "banner", Cosmetics.BANNERS), ...mateLook("banner", n => n + "'s Hideout"), ...bossLook("banner", n => n + "'s Lair")]);
 
     const HERO = (typeof Hero !== "undefined" ? Hero.QUEST_PARTS : []).map(p => ({ id: p.id, kind: "hero", name: p.name, key: p.key, index: p.index, rarity: "epic" }));
     const ALL = () => [...ICONS, ...BANNERS, ...COLOURS, ...LETTERS, ...EFFECTS, ...TRAILS, ...HIGHLIGHTS, ...HERO];
     const ITEMS = Object.fromEntries(ALL().map(x => [x.id, x]));
-    // a secret boss's looks aren't listed, counted or won until you've found its world
-    const secret = x => !!x.boss && typeof BossLooks !== "undefined" && BossLooks.hidden(x.boss);
+    // a secret world's boss and companion aren't listed, counted or won until you've found it
+    const secret = x => !!(x.boss || x.mate) && typeof BossLooks !== "undefined" && BossLooks.hidden(x.boss || x.mate);
     const shown = list => list.filter(x => !secret(x));
     const EVERYTHING = () => shown(ALL());
     // what each kind is called, and which saved field says the one in use
@@ -228,7 +230,7 @@ const Collection = (() => {
     function wear() {
         const card = document.getElementById("account-btn");
         if (!card) return;
-        const i = ITEMS[equipped("icon")], b = ITEMS[equipped("banner")], key = (i ? i.id : "") + "|" + (b ? b.id : "");
+        const i = ITEMS[equipped("icon")], b = ITEMS[equipped("banner")], key = [i, b].map(x => (x ? x.id + (secret(x) ? "?" : "") : "")).join("|");
         if (key === worn) return;
         worn = key;
         const face = card.querySelector(".me-icon"), back = card.querySelector(".me-banner");
@@ -414,6 +416,13 @@ const Collection = (() => {
                 host.addEventListener("click", () => BossLooks.burst(host.querySelector(".bl")));
                 BossLooks.follow(host);
             }
+            // and a companion its trick
+            if (x.mate) {
+                picture = U.el("button", { type: "button", class: "cl-play look", title: "Press for its trick", "aria-label": `${x.name} performs` }, picture);
+                const host = picture;
+                host.addEventListener("click", () => MateLooks.burst(host.querySelector(".mate")));
+                MateLooks.follow(host);
+            }
             return U.el("div", { class: "cl-tile" + (on ? " on" : "") + (have ? "" : " locked") + (x.rarity ? " r-" + x.rarity : ""), style: x.rarity ? { "--rc": RARITY_COLOR[x.rarity] } : {} },
                 picture,
                 U.el("span", { class: "cl-name" }, U.el("b", { text: x.name }), x.rarity ? U.el("small", { text: RARITY_NAME[x.rarity] }) : U.el("small", { text: "Default" })),
@@ -425,6 +434,8 @@ const Collection = (() => {
     }
 
     apply();
+    // the campaign (and which secret worlds and Unlock All it knows of) loads after this: dress again once it has
+    if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("DOMContentLoaded", apply);
     return { ICONS, BANNERS, look, COLOURS, LETTERS, EFFECTS, TRAILS, HIGHLIGHTS, HERO, ITEMS, KIND, FAMILIES, RARITIES, RARITY_NAME, RARITY_COLOR, owns, give, equip, equipped, apply, open, store, save, unowned,
         colourPreview, lettersPreview, preview, nameOf, playEffect, playTrail, PRICE, everything: EVERYTHING };
 })();
