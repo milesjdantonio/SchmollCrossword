@@ -74,10 +74,28 @@ const Collection = (() => {
         ["Arcade", "Retro", "r", "#0e0e2a", "#ffd000", "#ffffff"],
         ["Midnight", "Legends", "e", "#1e2546", "#0a0d1c", "#eef1ff"], ["Royal", "Legends", "l", "#2a1450", "#e0b020", "#fff2c8"],
         ["Starlight", "Legends", "l", "#0a0a24", "#8a7aff", "#fff8d8"], ["Phoenix", "Legends", "l", "#2a0a06", "#ff7a1a", "#ffe0a0"],
-        ["Eclipse", "Legends", "l", "#08080c", "#ffb020", "#ffe8b0"]
+        ["Eclipse", "Legends", "l", "#08080c", "#ffb020", "#ffe8b0"],
+        // the ones that move (living-boards.css), by the name of their motion
+        ["Aurora Veil", "Living", "l", "#0e1c2c", "#1b4a58", "#eafff8", "aurora"],
+        ["Ocean Swell", "Living", "e", "#0f4a6e", "#07263c", "#eafaff", "ocean"],
+        ["Lava Heart", "Living", "l", "#2a100c", "#7a1e08", "#ffeacb", "lava"],
+        ["Starfall", "Living", "e", "#141a3a", "#2e3870", "#f2f4ff", "starfall"],
+        ["Snow Globe", "Living", "r", "#a9cdea", "#38628c", "#0e2640", "snow"],
+        ["Fireflies", "Living", "r", "#14281c", "#2c5034", "#f4ffe0", "fireflies"],
+        ["Cloudburst", "Living", "e", "#2a3550", "#141a2c", "#eef3ff", "storm"],
+        ["Petal Storm", "Living", "r", "#fff2f6", "#c85a84", "#4a0e28", "petals"],
+        ["Bubble Soda", "Living", "r", "#ffc27a", "#b0561a", "#3c1800", "soda"],
+        ["Code Rain", "Living", "e", "#06140c", "#12401f", "#d4ffe2", "code"],
+        ["Neon Orbit", "Living", "e", "#150a26", "#4a1a72", "#fbe8ff", "neon"],
+        ["Rainbow Tide", "Living", "l", "#ffffff", "#34304a", "#18142a", "rainbow"],
+        ["Molten Gold", "Living", "l", "#e8b62a", "#7a5204", "#2e1e00", "gold"],
+        ["Deep Nebula", "Living", "l", "#120a2a", "#3a2270", "#f4ecff", "nebula"],
+        ["Dance Floor", "Living", "e", "#221648", "#0c0620", "#ffffff", "disco"],
+        ["Pinwheel", "Living", "r", "#fffafc", "#d8407a", "#4a0a24", "pinwheel"],
+        ["Party Popper", "Living", "r", "#fffdf4", "#4a4468", "#1e1a34", "confetti"]
     ];
     const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const COLOURS = COLOUR_ROWS.map(([name, family, r, cell, grid, ink]) => ({ id: "board-" + slug(name), kind: "colour", name, family, rarity: UNCOMMON.has(name) ? "uncommon" : RARITY[r], cell, grid, ink }))
+    const COLOURS = COLOUR_ROWS.map(([name, family, r, cell, grid, ink, live]) => ({ id: (live ? "board-live-" : "board-") + slug(name), kind: "colour", name, family, rarity: UNCOMMON.has(name) ? "uncommon" : RARITY[r], cell, grid, ink, live }))
         .map((x, i) => ({ ...x, i })).sort((a, b) => rank(a) - rank(b) || a.i - b.i);            // common first, legendary last
     const FAMILIES = [...new Set(COLOURS.map(c => c.family))];
 
@@ -214,9 +232,41 @@ const Collection = (() => {
         if (h) { css += `html[data-highlight] #board{--sel:${h.sel};--word:${h.word}}`; root.dataset.highlight = h.id; }
         else delete root.dataset.highlight;
         if (h && h.fx) root.dataset.hlfx = h.fx; else delete root.dataset.hlfx;
+        // a dark board has light letters: its highlights are darkened to suit, and a highlight you've chosen (they're
+        // all light) turns the letters on it dark
+        if (c && luminance(c.cell) < 0.35) css += h ? `html[data-finish] #board .cell:is(.selected,.in-word):not(.block){color:#16121f}`
+            : `html[data-finish] #board{--sel:${mix(c.cell, "#ffc83a", 0.46)};--word:${mix(c.cell, "#ffc83a", 0.2)}}`;
         if (styleEl.textContent !== css) styleEl.textContent = css;
+        liven();
         wear();
     }
+    // ---- living boards: the moving layer over the board's squares, under its letters (living-boards.css) ----
+    let watching = false;
+    function liveLayer(motion) {
+        return U.el("div", { class: "board-live bv-" + motion, "aria-hidden": "true" }, U.el("i", { class: "a" }), U.el("i", { class: "b" }), U.el("i", { class: "c" }));
+    }
+    function liven() {
+        const board = typeof document !== "undefined" && document.getElementById("board");
+        if (!board) return;
+        const worn = ITEMS[equipped("colour")], motion = worn && worn.live ? worn.live : "";
+        let layer = null;
+        for (const el of board.children) if (el.classList.contains("board-live")) layer = el;
+        if (layer && !layer.classList.contains("bv-" + motion)) { layer.remove(); layer = null; }
+        if (motion && !layer && board.children.length) board.append(liveLayer(motion));
+        // a new puzzle empties the board: lay it down again
+        if (!watching && typeof MutationObserver !== "undefined") { watching = true; new MutationObserver(liven).observe(board, { childList: true }); }
+    }
+    // it feels what happens on the board
+    function stir(cls, ms) {
+        const layer = typeof document !== "undefined" && document.querySelector("#board > .board-live");
+        if (!layer) return;
+        layer.classList.remove("surge");
+        if (cls === "surge") void layer.offsetWidth;
+        layer.classList.add(cls);
+        if (ms) setTimeout(() => layer.classList.remove(cls), ms);
+    }
+    Bus.on("word", info => { if (!info || info.right) stir("surge", 950); });
+    Bus.on("win", () => stir("won"));
     function equip(kind, id) {
         const r = store();
         if (id && !owns(id)) return;
@@ -337,7 +387,11 @@ const Collection = (() => {
         return `<svg viewBox="0 0 62 62" aria-hidden="true"><rect width="62" height="62" rx="6" fill="#3a3448"/>${cells.join("")}<text x="31" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#2b2233">A</text></svg>`;
     }
     function preview(x) {
-        if (x.kind === "colour") return U.el("span", { class: "cl-board", html: colourPreview(x) });
+        if (x.kind === "colour") {
+            const box = U.el("span", { class: "cl-board" + (x.live ? " live-board" : ""), html: colourPreview(x) });
+            if (x.live) box.append(liveLayer(x.live));
+            return box;
+        }
         if (x.kind === "letters") return lettersPreview(x);
         if (x.kind === "effect" || x.kind === "trail") return burstPreview(x);
         if (x.kind === "highlight") return U.el("span", { class: "cl-board" + (x.fx ? " hlfx-" + x.fx : ""), html: highlightPreview(x) });

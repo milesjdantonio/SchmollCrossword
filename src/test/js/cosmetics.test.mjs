@@ -80,3 +80,15 @@ test("every icon has an act and every banner someone crossing it", () => {
         for (const n of [go[0], go[2]]) assert.ok(drawn.has(n), `${x.name}: ${n}`);
     }
 });
+
+// the living boards: each names a motion that living-boards.css draws, and sits apart from the still ones
+test("every living board has its motion", () => {
+    const { c } = load();
+    const css = read("css/living-boards.css"), living = Array.from(c.COLOURS).filter(x => x.live);
+    assert.ok(living.length >= 15, String(living.length));
+    for (const x of living) {
+        assert.equal(x.family, "Living", x.name);
+        assert.match(x.id, /^board-live-/);
+        for (const sheet of ["a", "b", "c"]) assert.ok(new RegExp("\\.bv-" + x.live + "[^{]*\\." + sheet + "(?![a-z])").test(css), `${x.name} .${sheet}`);
+    }
+});

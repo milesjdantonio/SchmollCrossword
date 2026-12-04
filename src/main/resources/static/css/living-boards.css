@@ -1,0 +1,160 @@
+/* Living boards: the board colours that move. One layer (.board-live, put in the board by collection.js) lies over
+   the squares and under the letters and numbers, and holds three sheets (.a .b .c) that each design draws and moves.
+   Only transforms and opacity move; a repeating sheet is drawn one tile larger than the board and slid by one tile.
+   It surges when a word is finished and goes all out when the puzzle's solved. */
+.board-live { position: absolute; inset: 0; z-index: 1; display: block; overflow: hidden; border-radius: inherit; pointer-events: none; contain: strict; }
+.board-live i { position: absolute; inset: 0; display: block; }
+.board-live::after { content: ""; position: absolute; inset: 0; background: radial-gradient(closest-side, var(--surge, #ffffff), transparent); opacity: 0; }
+.board-live.surge::after { animation: bv-surge .9s ease-out; }
+.board-live.won::after { animation: bv-surge 1.4s ease-in-out infinite; }
+@keyframes bv-surge { 0% { opacity: 0; transform: scale(.2); } 35% { opacity: .55; } 100% { opacity: 0; transform: scale(1.7); } }
+
+/* Aurora Veil: curtains of green and violet sway across a night board */
+.bv-aurora { --surge: #7affd0; }
+.bv-aurora .a { inset: -30% -30%; background: radial-gradient(22% 46% at 26% 42%, rgba(40, 255, 170, .55), transparent 70%), radial-gradient(18% 52% at 62% 54%, rgba(140, 90, 255, .55), transparent 70%), radial-gradient(14% 38% at 84% 36%, rgba(40, 220, 255, .45), transparent 70%); animation: bv-sway 7s ease-in-out infinite alternate; }
+.bv-aurora .b { inset: -30% -30%; background: radial-gradient(10% 44% at 40% 56%, rgba(120, 255, 120, .4), transparent 70%), radial-gradient(12% 40% at 74% 46%, rgba(255, 110, 220, .35), transparent 70%); animation: bv-sway 5s ease-in-out -2s infinite alternate-reverse; }
+.bv-aurora .c { background: radial-gradient(circle, #fff 1px, transparent 1.8px) 9px 13px / 71px 61px; animation: bv-twinkle 2.8s ease-in-out infinite; }
+@keyframes bv-sway { from { transform: translate(-13%, -3%) skewX(-14deg) scaleY(.92); } 50% { transform: translate(2%, 3%) skewX(8deg) scaleY(1.08); } to { transform: translate(14%, -2%) skewX(15deg) scaleY(.96); } }
+@keyframes bv-twinkle { 50% { opacity: .2; } }
+
+/* Ocean Swell: light bends over the floor while bubbles climb */
+.bv-ocean { --surge: #bff4ff; }
+.bv-ocean .a { opacity: .72; }
+.bv-ocean .a { inset: -90px; background: radial-gradient(34px 14px at 50% 50%, transparent 55%, rgba(255, 255, 255, .3) 64%, transparent 74%) 0 0 / 90px 45px, radial-gradient(30px 18px at 50% 50%, transparent 55%, rgba(150, 240, 255, .28) 64%, transparent 74%) 45px 22px / 90px 45px; animation: bv-caustic 7s linear infinite; }
+@keyframes bv-caustic { 50% { transform: translate(45px, 22px) scale(1.07); } to { transform: translate(90px, 0) scale(1); } }
+.bv-ocean .b { inset: 0 0 -97px; background: radial-gradient(circle, transparent 4px, rgba(225, 250, 255, .8) 5px 6px, transparent 7px) 11px 17px / 83px 97px, radial-gradient(circle, rgba(225, 250, 255, .75) 2px, transparent 3px) 49px 63px / 61px 97px; animation: bv-up97 6s linear infinite; }
+@keyframes bv-up97 { to { transform: translateY(-97px); } }
+.bv-ocean .c { background: linear-gradient(180deg, rgba(120, 220, 255, .28), transparent 55%, rgba(0, 20, 60, .28)); animation: bv-twinkle 5s ease-in-out infinite; }
+
+/* Lava Heart: embers rise off a floor that beats */
+.bv-lava { --surge: #ffb03a; }
+.bv-lava .a { background: radial-gradient(90% 62% at 50% 112%, rgba(255, 110, 10, .8), transparent 70%); animation: bv-heart 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes bv-heart { 0%, 100% { opacity: .55; transform: scaleY(.82); } 14% { opacity: 1; transform: scaleY(1.2); } 28% { opacity: .7; transform: scaleY(.94); } 42% { opacity: .95; transform: scaleY(1.1); } 60% { opacity: .55; transform: scaleY(.84); } }
+.bv-lava .b { inset: 0 0 -89px; background: radial-gradient(circle, #ffd23f 2px, rgba(255, 100, 10, .6) 3.5px, transparent 6px) 13px 19px / 73px 89px, radial-gradient(circle, #ff8a1a 1.4px, transparent 3.4px) 47px 61px / 59px 89px; animation: bv-up89 3.4s linear infinite; }
+.bv-lava .c { inset: 0 0 -113px; background: radial-gradient(circle, #fff0a0 1.4px, transparent 3px) 31px 7px / 97px 113px; animation: bv-up113 2.7s linear infinite; }
+@keyframes bv-up89 { to { transform: translate(0, -89px); } }
+@keyframes bv-up113 { to { transform: translate(0, -113px); } }
+
+/* Starfall: stars wink, and now and then two cross the whole board */
+.bv-starfall { --surge: #c8d8ff; }
+.bv-starfall .a { background: radial-gradient(circle, #fff 1.2px, transparent 2.2px) 7px 11px / 53px 47px, radial-gradient(circle, #cfd8ff .8px, transparent 1.6px) 29px 33px / 37px 41px; animation: bv-twinkle 2.2s ease-in-out infinite; }
+.bv-starfall :is(.b, .c) { inset: auto auto auto 0; width: 46%; height: 2.5px; border-radius: 2px; background: linear-gradient(90deg, transparent, rgba(190, 215, 255, .9) 80%, #fff); box-shadow: 0 0 9px 1px rgba(170, 200, 255, .7); }
+.bv-starfall .b { top: 6%; animation: bv-shoot 4.2s ease-in infinite; }
+.bv-starfall .c { top: 42%; animation: bv-shoot 5.6s ease-in -2.4s infinite; }
+@keyframes bv-shoot { 0% { opacity: 0; transform: translate(-60%, 0) rotate(26deg); } 6% { opacity: 1; } 28% { opacity: 1; } 36%, 100% { opacity: 0; transform: translate(250%, 560%) rotate(26deg); } }
+
+/* Snow Globe: three depths of snow */
+.bv-snow { --surge: #ffffff; }
+.bv-snow .a { inset: -79px -20px 0; background: radial-gradient(circle, #fff 3.2px, transparent 4.2px) 13px 17px / 71px 79px; animation: bv-down79 4.4s linear infinite; }
+.bv-snow .b { inset: -53px -20px 0; background: radial-gradient(circle, rgba(255, 255, 255, .95) 1.9px, transparent 2.8px) 37px 7px / 47px 53px; animation: bv-down53 4.1s linear infinite; }
+.bv-snow .c { inset: -31px -20px 0; background: radial-gradient(circle, rgba(255, 255, 255, .8) 1.1px, transparent 1.9px) 3px 21px / 29px 31px; animation: bv-down31 3.3s linear infinite; }
+@keyframes bv-down79 { 50% { transform: translate(14px, 39.5px); } to { transform: translate(0, 79px); } }
+@keyframes bv-down53 { 50% { transform: translate(-10px, 26.5px); } to { transform: translate(0, 53px); } }
+@keyframes bv-down31 { to { transform: translateY(31px); } }
+
+/* Fireflies: lamps that wander and blink in a dark wood */
+.bv-fireflies { --surge: #e8ff7a; }
+.bv-fireflies i { inset: -30px; }
+.bv-fireflies .a { background: radial-gradient(circle, #f4ff9a 2px, rgba(220, 255, 90, .4) 5px, transparent 12px) 17px 23px / 113px 97px; animation: bv-wander 7s ease-in-out infinite; }
+.bv-fireflies .b { background: radial-gradient(circle, #fff6b0 1.6px, rgba(255, 220, 90, .35) 4px, transparent 10px) 71px 61px / 89px 107px; animation: bv-wander 9s ease-in-out -4s infinite reverse; }
+.bv-fireflies .c { background: radial-gradient(circle, #d8ff7a 1.2px, rgba(180, 255, 90, .3) 3px, transparent 8px) 43px 11px / 67px 71px; animation: bv-wander 5.5s ease-in-out -2s infinite, bv-twinkle 1.7s ease-in-out infinite; }
+@keyframes bv-wander { 25% { transform: translate(19px, -13px); } 50% { transform: translate(5px, 17px); opacity: .45; } 75% { transform: translate(-21px, 3px); } }
+
+/* Cloudburst: rain in two weights and a flash of lightning */
+.bv-storm { --surge: #dce8ff; }
+.bv-storm :is(.a, .b) { opacity: .7; }
+.bv-storm .a { inset: -83px -40px 0; background: radial-gradient(1.4px 14px, rgba(200, 225, 255, .95) 90%, transparent) 7px 5px / 37px 83px, radial-gradient(1.2px 10px, rgba(200, 225, 255, .75) 90%, transparent) 24px 47px / 43px 83px; rotate: 13deg; animation: bv-down83 .7s linear infinite; }
+@keyframes bv-down83 { to { transform: translateY(83px); } }
+.bv-storm .b { inset: -59px -40px 0; background: radial-gradient(1px 7px, rgba(180, 205, 245, .6) 90%, transparent) 17px 23px / 29px 59px; rotate: 13deg; animation: bv-down59 .75s linear infinite; }
+@keyframes bv-down59 { to { transform: translateY(59px); } }
+.bv-storm .c { background: #e8f0ff; clip-path: polygon(58% 0, 68% 0, 56% 38%, 66% 38%, 40% 100%, 49% 54%, 40% 54%); opacity: 0; animation: bv-bolt 6.2s steps(1) infinite; }
+@keyframes bv-bolt { 0% { opacity: 0; } 60% { opacity: .85; } 62% { opacity: .1; } 64% { opacity: .65; } 67% { opacity: 0; } }
+
+/* Petal Storm: blossom blown across */
+.bv-petals { --surge: #ffd8e8; }
+.bv-petals .a { inset: -88px 0 0 -112px; background: radial-gradient(9px 5px, rgba(244, 100, 150, .8) 92%, transparent) 14px 19px / 112px 88px, radial-gradient(5px 8px, rgba(255, 150, 190, .75) 92%, transparent) 70px 57px / 112px 88px; animation: bv-blow-a 5s linear infinite; }
+@keyframes bv-blow-a { to { transform: translate(112px, 88px); } }
+.bv-petals .b { inset: -61px 0 0 -73px; background: radial-gradient(5px 3px, rgba(255, 120, 170, .7) 92%, transparent) 33px 11px / 73px 61px; animation: bv-blow-b 5.2s linear infinite; }
+@keyframes bv-blow-b { to { transform: translate(73px, 61px); } }
+.bv-petals .c { background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, .6) 50%, transparent 70%); animation: bv-sweep 6s ease-in-out infinite; }
+@keyframes bv-sweep { 0%, 45% { transform: translateX(-120%); } 80%, 100% { transform: translateX(120%); } }
+
+/* Bubble Soda: fizz at three speeds */
+.bv-soda { --surge: #ffffff; }
+.bv-soda .a { inset: 0 0 -101px; background: radial-gradient(circle, rgba(255, 255, 255, .25) 6px, #fff 7.4px, transparent 8.6px) 17px 29px / 91px 101px; animation: bv-up101 4s linear infinite; }
+.bv-soda .b { inset: 0 0 -67px; background: radial-gradient(circle, transparent 2.6px, #fff 3.6px, transparent 4.6px) 41px 13px / 53px 67px; animation: bv-up67 2.2s linear infinite; }
+.bv-soda .c { inset: 0 0 -43px; background: radial-gradient(circle, rgba(255, 255, 255, .95) 1.4px, transparent 2.4px) 9px 21px / 31px 43px; animation: bv-up43 1.2s linear infinite; }
+@keyframes bv-up101 { 50% { transform: translate(9px, -50.5px); } to { transform: translate(0, -101px); } }
+@keyframes bv-up67 { to { transform: translateY(-67px); } }
+@keyframes bv-up43 { to { transform: translateY(-43px); } }
+
+/* Code Rain: columns of green fall behind the letters */
+.bv-code { --surge: #5aff9a; }
+.bv-code .a { inset: -128px 0 0; background: radial-gradient(2px 44px at 50% 50%, rgba(90, 255, 150, .85) 30%, transparent) 4px 0 / 31px 128px; -webkit-mask: repeating-linear-gradient(transparent 0 2px, #000 2px 8px); mask: repeating-linear-gradient(transparent 0 2px, #000 2px 8px); animation: bv-down128 2.4s linear infinite; }
+.bv-code .b { inset: -96px 0 0; background: radial-gradient(1.6px 28px at 50% 50%, rgba(90, 255, 150, .6) 30%, transparent) 19px 41px / 23px 96px; -webkit-mask: repeating-linear-gradient(transparent 0 1px, #000 1px 6px); mask: repeating-linear-gradient(transparent 0 1px, #000 1px 6px); animation: bv-down96 1.3s linear infinite; }
+@keyframes bv-down128 { to { transform: translateY(128px); } }
+@keyframes bv-down96 { to { transform: translateY(96px); } }
+.bv-code .c { inset: 0 0 auto; height: 14%; background: linear-gradient(transparent, rgba(140, 255, 190, .35), transparent); animation: bv-scan 3.6s linear infinite; }
+@keyframes bv-scan { from { transform: translateY(-110%); } to { transform: translateY(820%); } }
+
+/* Neon Orbit: two lights run round the rim */
+.bv-neon { --surge: #ff7ae0; }
+.bv-neon .a { inset: -22%; background: conic-gradient(transparent 0 10%, #ff2a9a 22%, transparent 30% 50%, #2ae8ff 72%, transparent 80%); animation: bv-spin 3.6s linear infinite; }
+.bv-neon .a { -webkit-mask: radial-gradient(closest-side, transparent 52%, #000 76%); mask: radial-gradient(closest-side, transparent 52%, #000 76%); }
+.bv-neon .b { box-shadow: inset 0 0 18px 4px rgba(255, 60, 190, .6); border-radius: inherit; animation: bv-twinkle 1.8s ease-in-out infinite; }
+.bv-neon .c { inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, transparent, #fff, transparent); box-shadow: 0 0 12px 3px #2ae8ff; animation: bv-scan-line 2.8s ease-in-out infinite alternate; }
+@keyframes bv-spin { to { transform: rotate(360deg); } }
+@keyframes bv-scan-line { from { transform: translateY(0) scaleX(.5); } to { transform: translateY(var(--live-h, 420px)) scaleX(1); } }
+
+/* Rainbow Tide: a spectrum that never stops sliding */
+.bv-rainbow { --surge: #ffffff; }
+.bv-rainbow .a { inset: 0 -420px 0 0; background: repeating-linear-gradient(105deg, rgba(255, 74, 106, .42) 0, rgba(255, 170, 50, .42) 68px, rgba(255, 230, 60, .42) 136px, rgba(60, 210, 130, .42) 204px, rgba(60, 150, 255, .42) 272px, rgba(180, 90, 255, .42) 340px, rgba(255, 74, 106, .42) 405.7px); animation: bv-left420 6s linear infinite; }
+@keyframes bv-left420 { to { transform: translateX(-420px); } }
+.bv-rainbow .b { background: radial-gradient(circle, #fff 1.6px, transparent 3px) 13px 19px / 83px 73px; animation: bv-twinkle 1.6s ease-in-out infinite; }
+.bv-rainbow .c { background: linear-gradient(112deg, transparent 38%, rgba(255, 255, 255, .55) 50%, transparent 62%); animation: bv-sweep 4.4s ease-in-out infinite; }
+
+/* Molten Gold: a polish that keeps catching the light */
+.bv-gold { --surge: #fff2a8; }
+.bv-gold .a { background: linear-gradient(112deg, transparent 28%, rgba(255, 240, 150, .85) 45%, transparent 52%, rgba(255, 255, 255, .7) 58%, transparent 68%); animation: bv-sweep 3.4s ease-in-out infinite; }
+.bv-gold .b { background: radial-gradient(2px 9px, #fff 80%, transparent) 21px 17px / 97px 83px, radial-gradient(9px 2px, #fff 80%, transparent) 21px 17px / 97px 83px; animation: bv-glint 2.3s ease-in-out infinite; }
+.bv-gold .c { background: radial-gradient(1.6px 7px, #fff6c0 80%, transparent) 63px 51px / 71px 109px, radial-gradient(7px 1.6px, #fff6c0 80%, transparent) 63px 51px / 71px 109px; animation: bv-glint 2.9s ease-in-out -1.3s infinite; }
+@keyframes bv-glint { 0%, 100% { opacity: 0; transform: scale(.97); } 50% { opacity: 1; transform: scale(1); } }
+
+/* Deep Nebula: gas clouds turning, stars on top */
+.bv-nebula { --surge: #d8a8ff; }
+.bv-nebula .a { inset: -40%; background: radial-gradient(26% 20% at 34% 42%, rgba(220, 70, 230, .6), transparent 70%), radial-gradient(22% 28% at 66% 60%, rgba(60, 140, 255, .6), transparent 70%), radial-gradient(18% 14% at 54% 34%, rgba(255, 150, 90, .4), transparent 70%); animation: bv-spin 18s linear infinite; }
+.bv-nebula .b { inset: -40%; background: radial-gradient(14% 22% at 42% 62%, rgba(90, 255, 220, .35), transparent 70%), radial-gradient(18% 12% at 68% 38%, rgba(255, 110, 190, .4), transparent 70%); animation: bv-spin 11s linear infinite reverse; }
+.bv-nebula .c { background: radial-gradient(circle, #fff 1.1px, transparent 2px) 5px 9px / 43px 39px, radial-gradient(circle, #fff 1.6px, transparent 3px) 31px 27px / 89px 97px; animation: bv-twinkle 2.5s ease-in-out infinite; }
+
+/* Dance Floor: squares of colour change on the beat */
+.bv-disco { --surge: #ffffff; }
+.bv-disco .a { inset: -50%; background: conic-gradient(rgba(255, 60, 160, .5) 25%, rgba(60, 220, 255, .4) 0 50%, rgba(255, 220, 60, .45) 0 75%, rgba(140, 90, 255, .5) 0) 0 0 / calc(200% / var(--size, 5) / 2) calc(200% / var(--size, 5) / 2); animation: bv-beat 1.92s steps(1) infinite; }
+@keyframes bv-beat { 0% { transform: translate(0, 0); } 25% { transform: translate(calc(50% / var(--size, 5)), 0); } 50% { transform: translate(calc(50% / var(--size, 5)), calc(50% / var(--size, 5))); } 75% { transform: translate(0, calc(50% / var(--size, 5))); } }
+.bv-disco .b { inset: -30%; background: radial-gradient(18% 18% at 30% 30%, rgba(255, 255, 255, .55), transparent 70%); animation: bv-spin 4s linear infinite; }
+.bv-disco .c { inset: -30%; background: radial-gradient(14% 14% at 68% 70%, rgba(255, 255, 255, .45), transparent 70%); animation: bv-spin 3s linear infinite reverse; }
+
+/* Pinwheel: candy rays turning from the middle */
+.bv-pinwheel { --surge: #fff0f8; }
+.bv-pinwheel .a { inset: -30%; background: repeating-conic-gradient(rgba(255, 80, 150, .3) 0 15deg, transparent 15deg 30deg); animation: bv-spin 14s linear infinite; }
+.bv-pinwheel .b { inset: -30%; background: repeating-conic-gradient(rgba(80, 200, 255, .22) 0 9deg, transparent 9deg 45deg); animation: bv-spin 9s linear infinite reverse; }
+.bv-pinwheel .c { background: radial-gradient(closest-side, rgba(255, 255, 255, .7), transparent 70%); animation: bv-heart 3.2s ease-in-out infinite; }
+
+/* Party Popper: confetti that never lands */
+.bv-confetti { --surge: #fff6a0; }
+.bv-confetti .a { inset: -93px 0 0; background: radial-gradient(4px 7px, #ff4a6a 92%, transparent) 9px 13px / 79px 93px, radial-gradient(7px 4px, #2a9aff 92%, transparent) 51px 61px / 79px 93px; animation: bv-down93 3.4s linear infinite; }
+.bv-confetti .b { inset: -71px -20px 0; background: radial-gradient(3px 6px, #ffbf20 92%, transparent) 33px 7px / 57px 71px, radial-gradient(6px 3px, #2ac47a 92%, transparent) 5px 45px / 57px 71px; animation: bv-down71 3.8s linear infinite; }
+.bv-confetti .c { inset: -49px -20px 0; background: radial-gradient(3px 3px, #a060ff 92%, transparent) 19px 23px / 43px 49px; animation: bv-down49 3.5s linear infinite; }
+@keyframes bv-down93 { 50% { transform: translate(12px, 46.5px); } to { transform: translate(0, 93px); } }
+@keyframes bv-down71 { 50% { transform: translate(-14px, 35.5px); } to { transform: translate(0, 71px); } }
+@keyframes bv-down49 { to { transform: translateY(49px); } }
+
+/* while it's solved or a word lands, everything runs hot */
+.board-live.surge i { filter: brightness(1.35) saturate(1.3); }
+
+/* the little boards in the Collection and the boxes: still until pointed at, in use or just won */
+.cl-board.live-board { position: relative; display: block; }
+.cl-board.live-board svg { display: block; }
+.cl-board .board-live { border-radius: 10%; --live-h: 56px; }
+.cl-board .board-live:not(.cl-tile:is(:hover, :focus-within, .on) *, .bx-prize *) i { animation: none !important; }
+
+@media (prefers-reduced-motion: reduce) { .board-live i, .board-live::after { animation: none !important; } }

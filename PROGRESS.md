@@ -113,7 +113,9 @@ in daily." No questions can be answered until they're back.
       Done: every plain icon has an act (11 kinds) with themed pieces flying off it; every plain banner has someone
       crossing it (6 ways) with a tail and a shower; all tilt toward the pointer and burst when pressed. Nothing
       that isn't playing has an animation (`cosmetics.css` "stillness")
-- [ ] (added 2026-12-04) Dynamic, moving board colours (new rewards that animate on the board)
+- [x] (added 2026-12-04) Dynamic, moving board colours (new rewards that animate on the board)
+      Done: 17 living boards (Board Colours > Living; `css/living-boards.css`, layer put in the board by
+      `collection.js liven()`); they surge when a word lands and run hot on a solve
 - [x] (added 2026-12-04) AFK: a click anywhere leaves it
 - [x] (added 2026-12-04) Atlas page: make the hero smaller, about 35% of its current size
 - [x] (added mid-task; rebuilt 2026-12-04 after the first pass kept the old layouts) The Sunken Dunes and Atlantis
