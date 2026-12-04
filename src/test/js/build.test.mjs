@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "../../../web-build/build.mjs";
 
-const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "main", "resources", "static");
+const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "web");
 
 test("the built site's links all lead somewhere", () => {
     const out = mkdtempSync(join(tmpdir(), "schmoll-build-"));

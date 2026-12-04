@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const SOURCE = readFileSync(new URL("../../main/resources/static/js/achievements.js", import.meta.url), "utf8");
+const SOURCE = readFileSync(new URL("../../../web/js/achievements.js", import.meta.url), "utf8");
 
 // achievements.js in a sandbox: U.store is a map standing in for the browser's storage (pass the same map to load
 // it again, like a reload)

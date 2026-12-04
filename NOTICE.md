@@ -27,10 +27,10 @@ permissive license notice, `src/main/resources/SCOWL-Copyright.txt`, must stay w
 
 ## Recorded sounds and music: mostly public domain (CC0 1.0), five boss songs need credit
 
-Almost every recorded file in `src/main/resources/static/audio/` comes from [Kenney](https://kenney.nl/) or from
+Almost every recorded file in `web/audio/` comes from [Kenney](https://kenney.nl/) or from
 artists on [OpenGameArt](https://opengameart.org/) under
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Each track, its author and its page are listed in
-`src/main/resources/static/audio/CREDITS.txt` and on the game's Credits page. The songs were edited for the
+`web/audio/CREDITS.txt` and on the game's Credits page. The songs were edited for the
 game (cut, looped and mastered). The edits add no new restrictions to the CC0 songs.
 
 Five boss songs are not CC0. They may be shared and changed, but only with credit:
@@ -54,9 +54,9 @@ license allows any use of music made with it.
 ## SIL Open Font License: fonts
 
 The game's fonts (Nunito, Caveat, Patrick Hand, Orbitron and the rest listed on the About card) come from
-[Google Fonts](https://fonts.google.com/) and are served from this site (`src/main/resources/static/fonts/`) under the
+[Google Fonts](https://fonts.google.com/) and are served from this site (`web/fonts/`) under the
 [SIL Open Font License 1.1](https://openfontlicense.org/). Each font's license, with its copyright line, is in
-`static/fonts/OFL/`. Fonts whose license reserves their name are the original files, unchanged; the others are
+`web/fonts/OFL/`. Fonts whose license reserves their name are the original files, unchanged; the others are
 Google Fonts' own Latin and Latin Extended files.
 
 ## Libraries
@@ -64,11 +64,11 @@ Google Fonts' own Latin and Latin Extended files.
 Libraries fetched by Maven (Spring Boot, Jackson, the Anthropic Java SDK and others) keep their own
 licenses, mostly Apache 2.0 and MIT. See each library's own notice.
 
-Two browser libraries ship with the game, unchanged, in `src/main/resources/static/vendor/`, each with its
+Two browser libraries ship with the game, unchanged, in `web/vendor/`, each with its
 license beside it:
 
 - **Rive web runtime** (`@rive-app/canvas` 2.49.0, `vendor/rive/`): MIT, © 2020 Rive. It plays the game's own
-  animations (`static/rive/*.riv`), which are made in code for this game.
+  animations (`web/rive/*.riv`), which are made in code for this game.
 - **Motion** (`motion` 14.9.0, `vendor/motion/`): MIT, © 2024 Motion B.V.
 
 ## Names
@@ -79,6 +79,6 @@ clues, as references.
 
 ## Supabase's JavaScript library (MIT)
 
-`src/main/resources/static/vendor/supabase/supabase.js` is `@supabase/supabase-js` 2.120.0 (its UMD build), used for
+`web/vendor/supabase/supabase.js` is `@supabase/supabase-js` 2.120.0 (its UMD build), used for
 Sign in with Google. © Supabase, MIT License (`vendor/supabase/LICENSE`). The Google "G" mark on the sign-in button is
 Google's trademark, shown as their sign-in branding rules ask.

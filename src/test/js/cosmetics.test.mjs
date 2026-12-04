@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const read = path => readFileSync(new URL("../../main/resources/static/" + path, import.meta.url), "utf8");
+const read = path => readFileSync(new URL("../../../web/" + path, import.meta.url), "utf8");
 function load() {
     const node = () => ({ style: {}, dataset: {}, getContext: () => null, appendChild() {}, set textContent(v) {} });
     const proto = () => ({ prototype: {} });

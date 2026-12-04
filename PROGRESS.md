@@ -59,12 +59,12 @@ Goal: the website's files served by a Render **Static Site** (fast, free, no col
 **render.yaml: yes, make one.** A Blueprint keeps both services, their routes and headers in the repo, so the setup
 can be reviewed and rebuilt; secrets are listed with `sync: false` and typed in the dashboard.
 
-- [ ] Reorganize: `web/` (everything now in `src/main/resources/static/`) and `server/` (pom.xml, src, Dockerfile).
-      Update the front-end tests' paths, tools/, IndexPage, README, CLAUDE.md. The shipped puzzles stay with the server.
+- [x] Reorganize, narrowed: the website moved from `src/main/resources/static/` to `web/`, and pom.xml copies it
+      into the jar as `static/` (the Dockerfile copies `web/` too), so the server, its fonts and today's live service
+      work as before. The `server/` folder is not made: moving pom.xml and src/ would only add breakage risk.
 - [x] A small build step (`node web-build/build.mjs [source] [dist]`, test `src/test/js/build.test.mjs`): hashed
       copies under `v/`, index.html and font links rewritten, plain names kept; sw.js accepts `v/` names.
-      Next: the folder move, then render.yaml. Idea for the move: keep the Dockerfile at the root and have pom.xml
-      copy `web/` into the jar as `static/`, so ShareController's fonts, IndexPage and today's live service keep working.
+      Next: render.yaml.
 - Render docs (read 2026-12-04): a rewrite's destination may be a full URL, but the docs do NOT say it keeps the
       method, POST body, headers or 429/503 status: test on a real deploy first (fallback: an API subdomain and CORS).
       Header paths take `*` globs (`/v/*`); what happens when two rules match isn't documented. The client IP header
@@ -79,7 +79,7 @@ can be reviewed and rebuilt; secrets are listed with `sync: false` and typed in 
       makes HTML and pictures), /demo stays off online.
 - [ ] Web service: Docker, health check `/api/health`, a persistent disk at `/data` (uid 10001), env vars TZ,
       PUZZLE_DIR, SHOW_DEMO=false, ADMIN/REPORTS keys, SUPABASE_*, mail and API key (`sync: false`).
-- [ ] Local development stays one command: Spring serves `web/` directly when run from the repo.
+- [x] Local development stays one command: `mvn spring-boot:run` (after editing `web/`: `mvn -q process-resources`).
 - [ ] Deploying is the user's call (outward-facing); `main` is what's live.
 
 ## Now: the user's batch of 2026-12-03

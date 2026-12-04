@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const SOURCE = readFileSync(new URL("../../main/resources/static/js/changelog.js", import.meta.url), "utf8");
+const SOURCE = readFileSync(new URL("../../../web/js/changelog.js", import.meta.url), "utf8");
 const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(SOURCE + "\nthis.c = Changelog;", ctx);

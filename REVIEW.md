@@ -187,7 +187,7 @@ Everything in the major update that needs your eyes, ears or a decision. When so
       The level songs and the Giant Squirrel's are still the CC0 picks in `17-hollow...` and `levels (secret worlds)`.
 - [x] **The live site closes on November 29** (pushed to `main`): a countdown until then, then a "sorry, under
       development" page with no way in; no paid Claude calls from that day.
-- [ ] **"Giant Steps but Smooth"** (Rainy City level 3, `src/main/resources/static/audio/music/level-rain-3.mp3`).
+- [ ] **"Giant Steps but Smooth"** (Rainy City level 3, `web/audio/music/level-rain-3.mp3`).
       It may be an arrangement of John Coltrane's "Giant Steps", which is still under copyright. Only listening can
       tell; if it is, it gets replaced.
 
@@ -237,7 +237,7 @@ Everything in the major update that needs your eyes, ears or a decision. When so
       you close the card. Lava Cave (taiko and low brass), Atlantis (harp and flute), the Great Hollow (pizzicato
       and clarinet), the Sunken Dunes (frame drum and shanai), the Celestial Rift (organ, choir and celesta).
       I composed them but can't hear them: tell me if one is too loud, too long, or not creepy enough. To hear
-      them without finding the worlds: `src/main/resources/static/audio/music/secret-<world>.mp3`.
+      them without finding the worlds: `web/audio/music/secret-<world>.mp3`.
 
 ## Coming up
 

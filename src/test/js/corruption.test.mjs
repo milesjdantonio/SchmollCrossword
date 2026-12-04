@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const src = readFileSync(new URL("../../main/resources/static/js/corruption.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const src = readFileSync(new URL("../../../web/js/corruption.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const WORLDS = ["rift", "hollow", "atlantis", "dunes", "cave"];
 const themes = src.slice(src.indexOf("const THEMES = {"), src.indexOf("const themeOf"));
 const block = world => {

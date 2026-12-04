@@ -24,7 +24,7 @@ mascot and win animation, plus a plain Classic look.
 accounts, cookies or analytics.
 
 **Beta.** The campaign map has a Beta strip in its corner (+500 Coins, Unlock All) for testing. Set `BETA` to `false`
-in `static/js/campaign.js` to hide it.
+in `web/js/campaign.js` to hide it.
 
 ## How the puzzles are made
 
@@ -70,8 +70,9 @@ so saved puzzles, the leaderboard and reports survive restarts, and set a spendi
 
 ```
 src/main/java/com/crossword/     the server: the generator, clues, puzzles, campaign, leaderboard and API
+web/                             the website: HTML, CSS, JavaScript, fonts and audio
+web-build/                       builds the website for a static host
 src/main/resources/
-    static/                      the website: HTML, CSS, JavaScript, fonts and audio
     campaign/, daily/            puzzles made ahead of time
     words.txt and *-words.txt    the answer list and its difficulty filters
 src/test/java/com/crossword/     JUnit tests
@@ -89,7 +90,7 @@ Made by Miles D'Antonio, assisted by Claude (Anthropic). The music composed for 
   (`SCOWL-Copyright.txt`). Non-commercial use only, which is why the game stays free.
 - **Music and sounds:** from [Kenney](https://kenney.nl/) and artists on [OpenGameArt](https://opengameart.org/).
   Almost all are public domain (CC0); five boss songs are CC BY 3.0 or CC BY-SA 4.0. Every track and author is in
-  `static/audio/CREDITS.txt` and on the game's Credits page.
-- **Fonts:** SIL Open Font License, served from the site (`static/fonts/OFL/`).
+  `web/audio/CREDITS.txt` and on the game's Credits page.
+- **Fonts:** SIL Open Font License, served from the site (`web/fonts/OFL/`).
 
 [NOTICE.md](NOTICE.md) lists exactly which license covers which files.

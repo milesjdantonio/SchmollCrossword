@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const SOURCE = readFileSync(new URL("../../main/resources/static/js/score.js", import.meta.url), "utf8");
+const SOURCE = readFileSync(new URL("../../../web/js/score.js", import.meta.url), "utf8");
 function load() {
     const ctx = { Date };
     vm.createContext(ctx);

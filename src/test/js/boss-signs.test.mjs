@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const read = path => readFileSync(new URL("../../main/resources/static/" + path, import.meta.url), "utf8");
+const read = path => readFileSync(new URL("../../../web/" + path, import.meta.url), "utf8");
 const campaign = read("js/campaign.js"), css = read("css/campaign.css") + read("css/corruption.css") + read("css/app.css") + read("css/play.css");
 
 // the scripts only build tables as they load, so anything of the page's they touch can be a stand-in
@@ -67,7 +67,7 @@ test("Clear Water and a new phase leave nothing of the boss's behind", () => {
 test("each secret world's reveal has its own soundtrack, in place of beeps", async () => {
     const { existsSync } = await import("node:fs");
     const heist = read("js/heist.js"), travel = read("js/travel.js");
-    for (const w of ["hollow", "atlantis", "dunes", "cave", "rift"]) assert.ok(existsSync(new URL(`../../main/resources/static/audio/sfx/scene/reveal-${w}.mp3`, import.meta.url)), w);
+    for (const w of ["hollow", "atlantis", "dunes", "cave", "rift"]) assert.ok(existsSync(new URL(`../../../web/audio/sfx/scene/reveal-${w}.mp3`, import.meta.url)), w);
     assert.match(heist, /scene\.cue = "scene\/reveal-" \+ secret/);
     assert.match(travel, /cue: "scene\/reveal-rift"/);
     assert.doesNotMatch(heist, /s\.tone\(/);

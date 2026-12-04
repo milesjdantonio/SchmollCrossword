@@ -8,6 +8,7 @@ WORKDIR /app
 COPY pom.xml .
 RUN mvn -q dependency:go-offline          # download libraries first, so Docker can reuse them when only code changes
 COPY src ./src
+COPY web ./web
 # Tests run on your computer (mvn test) before you push; skipping them here keeps deploys fast and avoids
 # timing tests failing on a slow build machine.
 RUN mvn -q package -DskipTests

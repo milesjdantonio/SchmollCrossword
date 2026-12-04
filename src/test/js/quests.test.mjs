@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const SOURCE = readFileSync(new URL("../../main/resources/static/js/quests.js", import.meta.url), "utf8");
+const SOURCE = readFileSync(new URL("../../../web/js/quests.js", import.meta.url), "utf8");
 const CAMPAIGN = /campaign|level/i;
 function load() {
     const saved = {};

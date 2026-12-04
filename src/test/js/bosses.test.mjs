@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const read = path => readFileSync(new URL("../../main/resources/static/" + path, import.meta.url), "utf8");
+const read = path => readFileSync(new URL("../../../web/" + path, import.meta.url), "utf8");
 const WORLDS = ["paper", "garden", "squirrel", "candy", "ocean", "snow", "rain", "sky", "desert", "carnival", "arcade", "robot", "library", "volcano", "space",
     "rift", "hollow", "atlantis", "dunes", "cave"];
 

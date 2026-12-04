@@ -52,6 +52,17 @@
     </dependencies>
 
     <build>
+        <!-- The website lives in web/ (so it can also be served on its own, see web-build/); it goes into the jar as static/.
+             Listing resources replaces Maven's default, so src/main/resources has to be listed too. -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>web</directory>
+                <targetPath>static</targetPath>
+            </resource>
+        </resources>
         <plugins>
             <!-- Adds "mvn spring-boot:run" to start the server -->
             <plugin>
