@@ -228,7 +228,7 @@ const App = (() => {
     let homeDay = "";                  // the day Home was last drawn for
     function greeting() {
         const h = new Date().getHours();
-        return h < 5 ? "Up Late?" : h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : h < 22 ? "Good Evening" : "Night Owl Mode";
+        return h < 5 ? "Up Late" : h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : h < 22 ? "Good Evening" : "Night Owl Mode";
     }
     function drawHome() {
         homeDay = dayKey(new Date());
@@ -740,7 +740,10 @@ const App = (() => {
     showView();
     updateNotice().then(shown => {
         if (shown === "done") return;
-        intro(false, shown === "intro").then(played => { if (!played) setTimeout(() => Mascot.react("hello", { mood: "happy" }), 900); });
+        intro(false, shown === "intro").then(played => {
+            if (!played) setTimeout(() => Mascot.react("hello", { mood: "happy" }), 900);
+            if (!shown) setTimeout(Changelog.offer, 600);       // not on a visit that opened on the update page
+        });
     });
 
     // boot.js moved a damaged save aside: say which part started fresh

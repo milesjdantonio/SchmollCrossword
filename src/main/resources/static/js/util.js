@@ -180,7 +180,7 @@ const U = (() => {
 
     // An in-page yes/no question (instead of the browser's confirm() box). Resolves true for yes.
     // Escape, a click outside, or the "no" button answer no; "no" has focus, so a stray Enter is safe.
-    function ask({ title, text = "", yes = "Yes", no = "Cancel" }) {
+    function ask({ title, text = "", yes = "Yes", no = "Cancel", foot = "" }) {
         return new Promise(resolve => {
             const modal = el("div", { class: "results ask-modal", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "ask-title" });
             const noBtn = el("button", { type: "button", class: "btn ghost", text: no });
@@ -188,7 +188,8 @@ const U = (() => {
             modal.appendChild(el("div", { class: "res-card ask-card" },
                 el("h2", { id: "ask-title", class: "res-title ask-title", text: title }),
                 text ? el("p", { class: "ask-text", text }) : null,
-                el("div", { class: "res-actions" }, noBtn, yesBtn)));
+                el("div", { class: "res-actions" }, noBtn, yesBtn),
+                foot ? el("small", { class: "ask-foot", text: foot }) : null));
             let answered = false;
             const done = answer => {
                 if (answered) return;

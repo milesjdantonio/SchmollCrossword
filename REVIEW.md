@@ -5,6 +5,12 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **The changelog (Settings > Help & Legal > Changelog).** I wrote it from the git history. Choices to check:
+      0.1 to 0.5 for the first days, 1.0 for the 14 October public release, 1.1 to 1.3 for the fixes after it, and
+      2.0 "The Major Update". Returning players see "An Update While You Were Away" once, on Home, Stats or Settings;
+      it waits while the "under development" page is still showing. For later releases, add them at the top of
+      `js/changelog.js`.
+
 - [ ] **The new Stats page (made overnight, without being able to ask you).** Open Stats and click through the six
       tabs. Choices I made that you may want changed: rank names by total daily points (Newcomer 0, Solver 500,
       Regular 1,500, Sharpshooter 4,000, Expert 9,000, Master 20,000, Grandmaster 40,000); the World Leaderboard
@@ -189,4 +195,5 @@ These aren't ready yet. Each one moves up when it is.
       Listen for clicks, jumps, beats out of step or a cut-off note. Tracks: Old Grumble Owl 1, King Sourgum 1,
       Kraken 1, Yeti 1, Thunderhead 1, Sir Squall 2, Sphinx 1, Ringmaster 1, Mega Unit X 1-3, Magma Wyrm 1-3,
       Void 2-5, Cursed Angel 1, and the Cursed Angel's swapped phases 3 and 4.
-- [ ] **Before the merge.** A play-through checklist of the finished update before it replaces the live site.
+- [ ] **Before the merge.** A play-through checklist of the finished update before it replaces the live site. At
+      release: turn `UPDATE_NOTICE` off in app.js and set 2.0's last date in `js/changelog.js` to the release day.

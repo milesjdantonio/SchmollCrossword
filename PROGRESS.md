@@ -90,10 +90,12 @@ in daily." No questions can be answered until they're back.
 - [x] (added mid-task) The Sunken Dunes and Atlantis repainted like the Lava Cave: sculpted dunes with slip faces, a
       carved colossus, obelisk, skeleton, ruins, pyramids, a caravan and a repainted sandworm; Atlantis with a textured
       city, a sculpted sea king, a processional road, a rebuilt temple and arch, and a richer reef
-- [ ] Changelog (added overnight): "a changelog that shows in settings, with every change made ever with the version
+- [x] Changelog (added overnight): "a changelog that shows in settings, with every change made ever with the version
       and date; players that played before an update, then getting on for the first time will be prompted with 'An
       Update While You Were Away', with the version at the bottom and two options, open changelog, or close; if a
       player is totally new and an update came out recently, they don't get the changelog notice"
+      Done: Settings > Help & Legal > Changelog (`js/changelog.js`: add new releases at the top); the notice shows
+      once to returning players on Home, Stats or Settings, never to new ones, and waits while the update page is on
 - [ ] Rewards (added mid-task): player icons and banners for accounts, shown on the leaderboards; at least 50 options
       for every reward kind; moving ones (a moving rainbow highlight, animated boss banners); box kinds: keep General,
       remove Daily and Weekly, and sometimes a box for one reward kind (Banner Box, Font Box...), General most common

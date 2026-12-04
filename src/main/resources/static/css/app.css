@@ -845,6 +845,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
 .ask-title { margin: 0 0 8px; font-size: calc(1.9rem * var(--head-scale)); }
 .ask-text { margin: 0 0 18px; color: var(--muted); font-weight: 700; line-height: 1.45; }
 .ask-card .res-actions { margin-top: 0; }
+.ask-card .ask-title + .res-actions { margin-top: 20px; }
+.ask-foot { display: block; margin-top: 14px; color: var(--muted); font-size: .82rem; font-weight: 800; text-align: center; }
 .results.out { opacity: 0; }
 .res-card {
     position: relative;

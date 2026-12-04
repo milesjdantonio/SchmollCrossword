@@ -1,9 +1,9 @@
-// FAQ, Privacy Notice and Terms of Use. Opened from Settings > Help & Legal.
-//   Legal.open("faq" | "privacy" | "terms")
+// FAQ, Privacy Notice, Terms of Use and the changelog. Opened from Settings > Help & Legal.
+//   Legal.open("faq" | "privacy" | "terms" | "changelog")
 // Written to match what the code really does (LeaderboardController, ReportController, RateLimiter, game storage).
 // If that changes, change these too, and the "Last updated" date.
 const Legal = (() => {
-    const UPDATED = "December 3, 2026";
+    const UPDATED = "December 4, 2026";
     const REPO = "https://github.com/milesjdantonio/SchmollCrossword";
     const p = (...parts) => U.el("p", {}, ...parts);
     const a = (text, href) => U.el("a", { href, text, target: "_blank", rel: "noopener" });
@@ -49,7 +49,7 @@ const Legal = (() => {
         privacy: { title: "Privacy Notice", body: () => [
             p("Schmoll Crossword is a free game with no ads and no tracking. No account is needed. This notice explains the little it does keep."),
             h("On Your Device"),
-            p("Your progress, scores, streaks, stats, Daily Archive practice, Weekly Quests and their rewards, coins, achievements, settings and your campaign hero (its look and the name you give it) are saved in your browser's storage on this device. They aren't sent to us, except for what you choose to post to the leaderboard (below). So the game works offline, your browser also keeps a copy of the game's own files and of the puzzles and music you've opened; clearing this site's data removes those too. Erase them any time with Settings > Reset (Erase Campaign Data, Erase Leaderboard Data or Erase All Data), or by clearing this site's data in your browser."),
+            p("Your progress, scores, streaks, stats, Daily Archive practice, Weekly Quests and their rewards, coins, achievements, settings, which update you last saw and your campaign hero (its look and the name you give it) are saved in your browser's storage on this device. They aren't sent to us, except for what you choose to post to the leaderboard (below). So the game works offline, your browser also keeps a copy of the game's own files and of the puzzles and music you've opened; clearing this site's data removes those too. Erase them any time with Settings > Reset (Erase Campaign Data, Erase Leaderboard Data or Erase All Data), or by clearing this site's data in your browser."),
             p("If you join the leaderboard, your browser makes a random ID once, so the leaderboard can tell your scores apart from other players'. It isn't linked to who you are, and it's never shown to anyone. When you start a daily, the server also gives your browser a signed note of the start time, so solve times can be checked; it holds nothing about you."),
             h("The World Leaderboard (Optional)"),
             p("If you choose to join, we store the first name you pick (and a last initial, if you add one), that random ID, and each daily's score and solve time, by day. Your name and points are shown publicly on that day's leaderboard, and each day's board is deleted after 30 days. Don't use a name you'd rather keep private."),
@@ -101,6 +101,8 @@ const Legal = (() => {
     };
 
     let modal = null, closing = 0;
+    DOCS.changelog = { title: "Changelog", body: () => Changelog.body() };
+
     function open(doc) {
         const d = DOCS[doc];
         if (!d) return;

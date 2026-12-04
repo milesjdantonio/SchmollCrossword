@@ -10,14 +10,23 @@
 //   companions     companions.js: how far each mascot's story has got
 //   rift           corruption.js: a Celestial Rift corruption level in progress
 //   leaderboard    leaderboard.js: your name and which dailies were posted;  player: your random leaderboard id
+//   version        changelog.js: the newest version this player has been told about
 //   introSeen, restoreTip, arcade.hi, fresh, noUnlimited: small flags
 // "schmoll-damaged.<name>" holds a save that couldn't be read (below). sessionStorage: schmoll.noticeSeen (the
 // update page) and schmoll.adminKey (admin.html). Nothing is ever sent to the server except leaderboard posts.
+
+// Whether this browser has played before, read before anything below writes to it (changelog.js only tells
+// returning players about an update)
+try {
+    window.SCHMOLL_RETURNING = ["introSeen", "dailyScores", "campaign", "progress", "achievements"]
+        .some(k => localStorage.getItem("schmoll." + k) !== null);
+} catch (err) { /* storage blocked: nothing saved anyway */ }
+
 // A fresh start, once per browser: every score,
 // streak, saved game, achievement and the campaign go; settings, the intro and your leaderboard name stay.
 // (Raise FRESH to wipe everyone's stats again; a brand-new player has nothing to wipe.)
 try {
-    const FRESH = "1", KEEP = ["schmoll.settings", "schmoll.introSeen", "schmoll.player", "schmoll.fresh"];
+    const FRESH = "1", KEEP = ["schmoll.settings", "schmoll.introSeen", "schmoll.player", "schmoll.fresh", "schmoll.version"];
     if (localStorage.getItem("schmoll.fresh") !== FRESH) {
         for (const k of Object.keys(localStorage)) {
             if (!k.startsWith("schmoll.") || KEEP.includes(k)) continue;
