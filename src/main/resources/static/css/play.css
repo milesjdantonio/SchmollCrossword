@@ -271,6 +271,8 @@ html.tc-warming #overlay > .tc { opacity: .004 !important; pointer-events: none 
    room .board-slot gets.) */
 .board-slot { display: none; }
 @media (min-width: 981px) and (min-height: 620px) {
+    /* the stage is the whole screen: an effect poking past an edge mustn't bring a scrollbar, which would narrow it */
+    html[data-view="game"], html[data-view="game"] body { overflow: hidden; }
     html[data-view="game"] #puzzle .board-area { --side: clamp(178px, 12.5vw, 194px); display: grid; grid-template-columns: var(--side) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto;
         grid-template-areas: "banner banner" "clue clue" "hud board" "status board" "ab board" "items board" "help board"; column-gap: 14px;
         width: 100%; max-width: min(100%, calc(100vh + 24px)); justify-self: center; min-width: 0; min-height: 0; perspective: 1500px; perspective-origin: 50% 60%; }

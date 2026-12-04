@@ -56,10 +56,15 @@ the right side. Then make the islands for the worlds just as detailed as the atl
       falling rocks, a fire geyser and glowing crystals; it's a real cave in light mode too
 - [x] (added mid-task) Your whole hero stands on the Atlas under the "You Are Here" pin (on phones the pin drops
       its face circle so the hero fits); the quest goal reads "Finish All Eight Weekly Quests"
-- [ ] (added mid-task) No boss move or ability animation may shrink the board unless it's meant to (the permanent
-      marker does): size the animations to the board instead
-- [ ] (added mid-task) A bigger board everywhere (there's room left and right); mainly rework the new strip at the top
-      that shows how complete each word is
+- [x] (added mid-task) No boss move or ability shrinks the board: the cause was the effect chips taking a row above
+      it. Chips, abilities, items, timer and Check/Reveal now sit in a side column; an effect poking past the screen
+      no longer brings a scrollbar. The drawn props in effects (pens, erasers, acorns...) are sized by the board
+      (`Spells.unit`). Boards that a move warps on purpose (Crumple, shakes) still do
+- [x] (added mid-task) A bigger board everywhere: the tall spotlight strip is one fixed-height line (clue, crossing
+      clue, answer so far), and `--fit` (game.js, `.board-slot`) makes the board the largest square that fits
+      (1440x900: boss 486px -> 600px, levels and dailies about 690px; 1920x1080 about 830-870px)
+- [ ] (added 2026-12-03, overnight) The whole Stats page needs a major rework (it was marked done on 2026-11-26/27:
+      reopened below)
 - [ ] (added mid-task) The Sunken Dunes and Atlantis repainted like the Lava Cave
 - [ ] Rewards (added mid-task): player icons and banners for accounts, shown on the leaderboards; at least 50 options
       for every reward kind; moving ones (a moving rainbow highlight, animated boss banners); box kinds: keep General,
@@ -620,7 +625,7 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       serves only saved or shipped dailies (never makes one), a day only once it's over everywhere (noon UTC the
       next day), and leaves out switched-off dailies and any with a family-filter answer (Nov 23's Hard). Home's
       Daily card links to it. Tests: `ArchiveControllerTest`; 170 JUnit pass. Offline: with the service worker (later).
-- [x] Detailed Stats page (2026-11-27): three new cards under the heatmap and times (`drawDeep` in app.js):
+- [ ] (reopened: needs a major rework) Detailed Stats page (2026-11-27): three new cards under the heatmap and times (`drawDeep` in app.js):
       How You Solve ("Saved in This Browser": days played since your first, all five in a day, no-hint solves,
       squares checked and revealed, mistakes per puzzle, given up, Archive practice), Records (fastest at each
       difficulty with its date, best Boss, best day, best streak) and Hardest for You (the solves furthest over

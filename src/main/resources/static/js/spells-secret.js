@@ -133,14 +133,14 @@
     D("m-thieves", async c => {
         const a = from(c), b = boardMid();
         spray(a, 40, { color: WOOD, shape: "leaf", angle: Math.atan2(b.y - a.y, b.x - a.x), spread: 0.5, speed: [200, 480], size: [4, 8], g: 80, drag: 0.8, life: [0.9, 1.4], wob: [5, 120] });
-        for (let i = 0; i < 5; i++) setTimeout(() => lob(a, { x: b.x + rnd(-120, 120), y: b.y + rnd(-90, 90) }, { life: 0.55, height: 120, drawFn: (ctx, x, y, k) => drawAcorn(ctx, x, y, 9, k * 8) }), still() ? 0 : i * 90);
+        for (let i = 0; i < 5; i++) setTimeout(() => lob(a, { x: b.x + rnd(-120, 120), y: b.y + rnd(-90, 90) }, { life: 0.55, height: 120, drawFn: (ctx, x, y, k) => drawAcorn(ctx, x, y, 9 * Spells.unit(), k * 8) }), still() ? 0 : i * 90);
         await hold(0.9);
     });
     // Pinecone Barrage: pinecones lobbed into four words; each one thumps in and throws needles
     D("m-pinecones", async c => {
         const ghosts = letterGhosts(c.cells), ps = spots(c, () => idEls(F().prickly).map(mid)), a = from(c);
         ps.forEach((p, i) => setTimeout(async () => {
-            await lob(a, p, { life: 0.55, height: 170, drawFn: (ctx, x, y, k) => drawPinecone(ctx, x, y, 13, k * 9) });
+            await lob(a, p, { life: 0.55, height: 170, drawFn: (ctx, x, y, k) => drawPinecone(ctx, x, y, 13 * Spells.unit(), k * 9) });
             ring(p, { color: "#7a5a26", r: 46, width: 6, life: 0.45 });
             spray(p, 16, { color: ["#2f6b2a", "#5c8f3a", "#8a5a2b"], shape: "streak", speed: [140, 340], size: [2, 3.5], g: 400, life: [0.35, 0.7] });
             if (ghosts[i]) leave([ghosts[i]], "pop");
@@ -154,14 +154,14 @@
         words.forEach((el, i) => setTimeout(async () => {
             const p = mid(el);
             spray(p, 1, { color: "#ffe08a", shape: "text", text: [String(i + 1)], speed: [30, 60], angle: -Math.PI / 2, spread: 0.2, size: [22, 22], g: -40, life: [0.8, 0.8] });
-            await lob(p, to, { life: 0.6, height: 140, drawFn: (ctx, x, y, k) => drawAcorn(ctx, x, y, 8, k * 10), trail: "#ffcf6b" });
+            await lob(p, to, { life: 0.6, height: 140, drawFn: (ctx, x, y, k) => drawAcorn(ctx, x, y, 8 * Spells.unit(), k * 10), trail: "#ffcf6b" });
             spray(to, 8, { color: ["#ffcf6b", "#fff"], shape: "star", speed: [60, 180], size: [2, 4], g: 0, life: [0.3, 0.6], add: true });
         }, still() ? 0 : i * 160));
         await hold(1.6);
     });
     // Squirrel Sentry: two big eyes open over your board and a beam of attention sweeps across it
     D("m-sentry", async c => {
-        const b = board(), x = b.left + b.width / 2, y = b.top - 34, s = 22;
+        const b = board(), x = b.left + b.width / 2, y = b.top - 34, s = 22 * Spells.unit();
         add({ life: 2, draw(ctx, k) {
             const open = k < 0.15 ? k / 0.15 : k > 0.85 ? (1 - k) / 0.15 : (Math.abs(k - 0.5) < 0.03 ? 0.1 : 1);
             const sweep = Math.sin(k * Math.PI * 2) * 0.7, tx = x + Math.sin(sweep) * b.width * 0.6, ty = b.bottom;
@@ -187,7 +187,7 @@
     // =========================================================================================
     // The Trident: it flies down into your letters; each one is carried off in a column of bubbles to its board
     D("m-trident", async c => {
-        const ghosts = letterGhosts(c.cells), ps = pts(c), to = bossBoard() ? mid(bossBoard()) : from(c), s = 30;
+        const ghosts = letterGhosts(c.cells), ps = pts(c), to = bossBoard() ? mid(bossBoard()) : from(c), s = 30 * Spells.unit();
         for (const [i, p] of ps.entries()) {
             add({ life: 0.35, draw(ctx, k) { drawTrident(ctx, p.x, lerp(p.y - 260, p.y - s * 0.2, ease(k)), s, 0); } });
             setTimeout(() => {
@@ -204,7 +204,7 @@
         const els = idEls(F().barn && F().barn.keys()), a = from(c);
         els.forEach((el, i) => setTimeout(async () => {
             const p = mid(el);
-            await lob(a, p, { life: 0.5, height: 120, drawFn: (ctx, x, y, k) => drawShell(ctx, x, y, 10, k * 12) });
+            await lob(a, p, { life: 0.5, height: 120, drawFn: (ctx, x, y, k) => drawShell(ctx, x, y, 10 * Spells.unit(), k * 12) });
             ring(p, { color: "#e9d6c0", r: 34, width: 4, life: 0.35 });
             spray(p, 10, { color: ["#e9d6c0", "#b8a48c", "#fff4e6"], shape: "crumb", speed: [60, 180], size: [2, 3.5], g: 500, life: [0.3, 0.6] });
         }, still() ? 0 : i * 120));
@@ -247,7 +247,7 @@
     // Pearl Hoard: an oyster opens beside your board; your rarest letters turn to pearls and roll into the boss's treasury
     D("m-pearlhoard", async c => {
         const ghosts = letterGhosts(c.cells), b = board(), o = { x: b.left - 50, y: b.bottom - 20 }, to = from(c);
-        add({ life: 2, draw(ctx, k) { ctx.globalAlpha = k > 0.85 ? (1 - k) / 0.15 : 1; drawOyster(ctx, o.x, o.y, 34, Math.min(1, k * 3)); } });
+        add({ life: 2, draw(ctx, k) { ctx.globalAlpha = k > 0.85 ? (1 - k) / 0.15 : 1; drawOyster(ctx, o.x, o.y, 34 * Spells.unit(), Math.min(1, k * 3)); } });
         await hold(0.4);
         pts(c).forEach((p, i) => setTimeout(() => {
             lob(p, to, { life: 0.8, height: 160, trail: "#f4fbff", drawFn: (ctx, x, y) => { K.haloAt(ctx, x, y, 16, "#ffffff", 0.8); ctx.fillStyle = "#f8f4ff"; ctx.beginPath(); ctx.arc(x, y, 7, 0, TAU); ctx.fill(); } });
@@ -378,7 +378,7 @@
     D("m-pyroclast", async c => {
         const ghosts = letterGhosts(c.cells), a = from(c);
         pts(c).forEach((p, i) => setTimeout(async () => {
-            await lob(a, p, { life: 0.55, height: 200, drawFn: (ctx, x, y, k) => drawRock(ctx, x, y, 10, k * 10) });
+            await lob(a, p, { life: 0.55, height: 200, drawFn: (ctx, x, y, k) => drawRock(ctx, x, y, 10 * Spells.unit(), k * 10) });
             ring(p, { color: "#ff6a1f", r: 40, width: 6, life: 0.4 });
             spray(p, 14, { color: LAVA, shape: "ember", speed: [100, 280], size: [2, 4], g: 500, life: [0.4, 0.8] });
             if (ghosts[i]) leave([ghosts[i]], "burn");
@@ -435,7 +435,7 @@
     D("cache", async c => {
         const b = board(), corners = [[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]];
         corners.forEach(([x, y], i) => setTimeout(async () => {
-            await lob({ x: x + rnd(-120, 120), y: y - 260 }, { x, y }, { life: 0.5, height: 60, drawFn: (ctx, xx, yy, k) => drawAcorn(ctx, xx, yy, 11, k * 6) });
+            await lob({ x: x + rnd(-120, 120), y: y - 260 }, { x, y }, { life: 0.5, height: 60, drawFn: (ctx, xx, yy, k) => drawAcorn(ctx, xx, yy, 11 * Spells.unit(), k * 6) });
             spray({ x, y }, 12, { color: ["#6b4219", "#8a5a2b", "#3a2410"], shape: "crumb", angle: -Math.PI / 2, spread: 0.9, speed: [80, 200], size: [2, 4], g: 600, life: [0.4, 0.7] });
             ring({ x, y }, { color: "#ffcf6b", r: 40, width: 4, life: 0.5 });
         }, still() ? 0 : i * 120));
@@ -504,7 +504,7 @@
     // Conch Call: a conch sounds beside your board; rings of music roll out of it
     D("conch", async c => {
         const b = board(), p = { x: b.left - 40, y: b.top + b.height / 2 };
-        add({ life: 1.8, draw(ctx, k) { ctx.globalAlpha = k > 0.8 ? (1 - k) / 0.2 : 1; drawShell(ctx, p.x, p.y, 22, -Math.PI / 2 + Math.sin(k * 20) * 0.05); } });
+        add({ life: 1.8, draw(ctx, k) { ctx.globalAlpha = k > 0.8 ? (1 - k) / 0.2 : 1; drawShell(ctx, p.x, p.y, 22 * Spells.unit(), -Math.PI / 2 + Math.sin(k * 20) * 0.05); } });
         for (let i = 0; i < 4; i++) setTimeout(() => {
             ring(p, { color: "#ffb0c0", r: b.width * 0.9, width: 5, life: 1 });
             spray(p, 3, { color: ["#ffb0c0", "#fff", "#7fd4ff"], shape: "text", text: ["♪", "♫"], angle: 0, spread: 0.6, speed: [80, 160], size: [16, 22], g: -30, life: [1, 1.4] });
@@ -527,7 +527,7 @@
         add({ life: 2.4, draw(ctx, k) {
             ctx.globalAlpha = k < 0.1 ? k / 0.1 : k > 0.85 ? (1 - k) / 0.15 : 1;
             K.haloAt(ctx, at.x, at.y, 60, "#f6d48f", 0.5);
-            ctx.save(); ctx.translate(at.x, at.y); ctx.rotate(k < 0.2 ? (1 - k / 0.2) * Math.PI : 0); drawHourglass(ctx, 0, 0, 26, Math.max(0, (k - 0.2) / 0.8)); ctx.restore();
+            ctx.save(); ctx.translate(at.x, at.y); ctx.rotate(k < 0.2 ? (1 - k / 0.2) * Math.PI : 0); drawHourglass(ctx, 0, 0, 26 * Spells.unit(), Math.max(0, (k - 0.2) / 0.8)); ctx.restore();
             ctx.globalAlpha = 1;
         } });
         spray(at, 20, { color: ["#f6d48f", "#fff4c0"], shape: "star", speed: [40, 120], size: [2, 3.5], g: 0, life: [0.6, 1.2], add: true, delay: 0.6 });

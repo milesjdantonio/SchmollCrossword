@@ -255,7 +255,7 @@
     D("knock", async c => {
         const ghosts = letterGhosts(c.cells), ps = pts(c).length ? pts(c) : [mid(c.area)], b = rect(myBoard());
         const at = { x: b.right - 20, y: b.top - 6 }, target = ps.reduce((s, p) => ({ x: s.x + p.x / ps.length, y: s.y + p.y / ps.length }), { x: 0, y: 0 });
-        await catapult(at, target, { s: big(1.4, 0.9), shots: ps.length, flight: 0.55, height: 220, drawShot: (ctx, x, y, rot) => drawAcorn(ctx, x, y, 11, rot),
+        await catapult(at, target, { s: big(1.4, 0.9), shots: ps.length, flight: 0.55, height: 220, drawShot: (ctx, x, y, rot) => drawAcorn(ctx, x, y, 11 * Spells.unit(), rot),
             onHit: (i, p) => {
                 const hit = ps[i] || p;
                 ring(hit, { color: "#fff3d6", r: 36, width: 5 });
@@ -263,14 +263,14 @@
                 tone({ f: 420 + i * 70, f2: 200, d: 0.08, v: 0.2, type: "square" });
                 if (ghosts[i]) leave([ghosts[i]], "pop");
                 const dir = Math.random() < 0.5 ? -1 : 1;
-                add({ life: 0.9, draw(ctx, k, t) { drawAcorn(ctx, hit.x + dir * 180 * t, hit.y - 330 * t + 600 * t * t, 11, t * 14); } });
+                add({ life: 0.9, draw(ctx, k, t) { drawAcorn(ctx, hit.x + dir * 180 * t, hit.y - 330 * t + 600 * t * t, 11 * Spells.unit(), t * 14); } });
             } });
         await leave(ghosts.slice(ps.length), "pop");
     });
     // Pie in the Face: a catapult winds up and lobs a cream pie, SPLAT, right on the boss's face
     D("blind", async c => {
         const p = mid(portrait()), r = rect(portrait()), b = rect(myBoard());
-        await catapult({ x: b.right - 20, y: b.top - 6 }, p, { s: big(1.4, 0.9), shots: 1, flight: 0.65, height: 230, drawShot: (ctx, x, y, rot) => drawPie(ctx, x, y, 20, rot * 0.3),
+        await catapult({ x: b.right - 20, y: b.top - 6 }, p, { s: big(1.4, 0.9), shots: 1, flight: 0.65, height: 230, drawShot: (ctx, x, y, rot) => drawPie(ctx, x, y, 20 * Spells.unit(), rot * 0.3),
             onHit: () => {
                 FX.shake(10, 300);
                 tone({ f: 160, f2: 60, d: 0.2, v: 0.3 });
@@ -293,7 +293,7 @@
             end = { x, y: y - rad };
         } }); setTimeout(res, 1100); });
         const from = end || { x: b.right - 10, y: y - 24 };
-        await lob(from, p, { life: 0.6, height: 200, drawFn: (ctx, x, yy, k) => drawSnowball(ctx, x, yy, 24, k * 10), trail: "rgba(255,255,255,.7)" });
+        await lob(from, p, { life: 0.6, height: 200, drawFn: (ctx, x, yy, k) => drawSnowball(ctx, x, yy, 24 * Spells.unit(), k * 10), trail: "rgba(255,255,255,.7)" });
         K.flash("#e8f8ff", 220, 0.5);
         ring(p, { color: "#cfeeff", r: 160, width: 12 });
         spray(p, 40, { color: ["#ffffff", "#eef7ff", "#cfe8f8"], shape: "dot", speed: [160, 460], size: [3, 8], g: 700, life: [0.5, 1] });

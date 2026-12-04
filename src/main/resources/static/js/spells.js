@@ -813,9 +813,15 @@ const Spells = (() => {
         finally { if (aim === ctx.area) aim = prev; }
     }
     const has = kind => !!PLAYS[kind];
+    // How big your board is next to a 480px one: the drawn props (pens, erasers, acorns...) are sized by it, so they
+    // fit a phone's board and a big screen's alike
+    function unit() {
+        const b = document.getElementById("board"), w = b ? b.offsetWidth : 0;
+        return w ? Math.max(0.6, Math.min(1.8, w / 480)) : 1;
+    }
     // for spells-abilities.js: the drawing kit, and a way to give a kind its own effect
     const kit = { add, wait, rect, mid, rnd, jag, stroke, strokePlain, haloAt, tint, fade, bolt, glow, splat, vine, vortex, frost, wave, stream, meteor, beam, rays, glitchBars, clockFace, letterGhosts, leave, R,
-        still, lite, get dpr() { return dpr; } };
+        still, lite, unit, get dpr() { return dpr; } };
     const define = (kind, fn) => { PLAYS[kind] = fn; };
-    return { play, has, define, kit, bolt, glow, splat, vine, vortex, frost, wave, stream, meteor, beam, rays };
+    return { play, has, define, unit, kit, bolt, glow, splat, vine, vortex, frost, wave, stream, meteor, beam, rays };
 })();

@@ -205,7 +205,8 @@
 
     // ---- drawn props ----
     function drawEraser(ctx, x, y, ang) {
-        ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+        const u = Spells.unit();
+        ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(u, u);
         ctx.fillStyle = "#ff9fb4"; ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.roundRect(-34, -16, 40, 32, 6); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#4f86d9"; ctx.beginPath(); ctx.roundRect(4, -17, 34, 34, 4); ctx.fill(); ctx.stroke();
@@ -213,7 +214,8 @@
         ctx.restore();
     }
     function drawBottle(ctx, x, y, ang) {
-        ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2.5;
+        const u = Spells.unit();
+        ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(u, u); ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2.5;
         ctx.fillStyle = "#1d1a2e"; ctx.beginPath(); ctx.roundRect(-16, -14, 32, 34, 7); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#3a3355"; ctx.fillRect(-8, -24, 16, 11); ctx.strokeRect(-8, -24, 16, 11);
         ctx.fillStyle = "#f6ecd2"; ctx.fillRect(-11, -2, 22, 12); ctx.fillStyle = "#2b2233"; ctx.font = "900 8px sans-serif"; ctx.textAlign = "center"; ctx.fillText("INK", 0, 7);
@@ -373,13 +375,13 @@
         const ghosts = letterGhosts(c.cells), ps = pts(c).length ? pts(c) : [mid(c.area)];
         await Promise.all(ps.map((p, i) => new Promise(async res => {
             await wait(i * 150);
-            await lob(c.from, p, { life: 0.55, height: 220, drawFn: (ctx, x, y, k) => drawAcorn(ctx, x, y, 12, k * 12) });
+            await lob(c.from, p, { life: 0.55, height: 220, drawFn: (ctx, x, y, k) => drawAcorn(ctx, x, y, 12 * Spells.unit(), k * 12) });
             ring(p, { color: "#fff3d6", r: 40, width: 6 });
             spray(p, 12, { color: ["#c9a07a", "#8a5a2b", "#fff"], shape: "crumb", speed: [100, 260], size: [2, 4], g: 700, life: [0.4, 0.7] });
             tone({ f: 420 + i * 70, f2: 200, d: 0.08, v: 0.2, type: "square" });
             if (ghosts[i]) leave([ghosts[i]], "pop");
             const dir = Math.random() < 0.5 ? -1 : 1;
-            add({ life: 0.9, draw(ctx, k, t) { drawAcorn(ctx, p.x + dir * 180 * t, p.y - 330 * t + 600 * t * t, 12, t * 14); } });
+            add({ life: 0.9, draw(ctx, k, t) { drawAcorn(ctx, p.x + dir * 180 * t, p.y - 330 * t + 600 * t * t, 12 * Spells.unit(), t * 14); } });
             res();
         })));
         await wait(300);
@@ -412,7 +414,7 @@
         } });
         await wait(350);
         spray({ x: chest.x, y: chest.y - 20 }, 30, { color: ["#ffe066", "#fff8d0"], shape: "star", speed: [120, 320], angle: -Math.PI / 2, spread: 0.9, size: [2, 5], g: 400, life: [0.6, 1], add: true });
-        await Promise.all((ps.length ? ps : [mid(myBoard())]).map((p, i) => lob({ x: chest.x, y: chest.y - 20 }, p, { life: 0.6, height: 140, trail: "rgba(255,220,100,.8)", drawFn: (ctx, x, y, k) => { ctx.shadowColor = "#ffd23f"; ctx.shadowBlur = 20; drawAcorn(ctx, x, y, 10, k * 8); } })
+        await Promise.all((ps.length ? ps : [mid(myBoard())]).map((p, i) => lob({ x: chest.x, y: chest.y - 20 }, p, { life: 0.6, height: 140, trail: "rgba(255,220,100,.8)", drawFn: (ctx, x, y, k) => { ctx.shadowColor = "#ffd23f"; ctx.shadowBlur = 20; drawAcorn(ctx, x, y, 10 * Spells.unit(), k * 8); } })
             .then(() => { glow(p, { color: "#ffe066", r: 50 }); spray(p, 10, { color: "#fff8d0", shape: "star", speed: [60, 160], size: [2, 4], g: 100, life: [0.4, 0.7], add: true }); })));
         await wait(300);
     });
@@ -524,7 +526,7 @@
     // Snowball: a big snowball sails at the boss and bursts into chunks; ice creeps over it and it freezes solid
     D("freeze", async c => {
         const p = mid(portrait()), r = rect(portrait());
-        await lob(c.from, p, { life: 0.6, height: 180, drawFn: (ctx, x, y, k) => drawSnowball(ctx, x, y, 22, k * 10), trail: "rgba(255,255,255,.7)" });
+        await lob(c.from, p, { life: 0.6, height: 180, drawFn: (ctx, x, y, k) => drawSnowball(ctx, x, y, 22 * Spells.unit(), k * 10), trail: "rgba(255,255,255,.7)" });
         flash("#e8f8ff", 220, 0.5);
         ring(p, { color: "#cfeeff", r: 160, width: 12 });
         spray(p, 40, { color: ["#ffffff", "#eef7ff", "#cfe8f8"], shape: "dot", speed: [160, 460], size: [3, 8], g: 700, life: [0.5, 1] });
@@ -711,7 +713,7 @@
     // Pie in the Face: a cream pie flies, SPLAT on the boss's face, cream splatters everywhere and drips down
     D("blind", async c => {
         const p = mid(portrait()), r = rect(portrait());
-        await lob(c.from, p, { life: 0.6, height: 200, drawFn: (ctx, x, y, k) => drawPie(ctx, x, y, 26, k * 8) });
+        await lob(c.from, p, { life: 0.6, height: 200, drawFn: (ctx, x, y, k) => drawPie(ctx, x, y, 26 * Spells.unit(), k * 8) });
         FX.shake(10, 300);
         tone({ f: 160, f2: 60, d: 0.2, v: 0.3 });
         splat(p, { color: "#fffaf0", r: r.width * 0.32, drips: 6, life: 2.2 });

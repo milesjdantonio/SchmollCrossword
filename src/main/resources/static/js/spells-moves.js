@@ -40,7 +40,7 @@
     }
     // draws a simple pen/marker/brush tip at x,y
     function drawPen(ctx, x, y, body, tip, ang = -0.7) {
-        ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(Spells.unit(), Spells.unit()); ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2;
         ctx.fillStyle = tip; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(7, -16); ctx.lineTo(-7, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = body; ctx.fillRect(-8, -90, 16, 74); ctx.strokeRect(-8, -90, 16, 74); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(-5, -86, 4, 66);
         ctx.restore();
@@ -96,7 +96,7 @@
         for (let s = 0; s <= 1; s += 0.06) path.push([o.x - r * 0.7 + r * 1.4 * s, o.y - r * 0.7 + r * 1.4 * s]);
         add({ life: 2, draw(ctx, k) {
             const n = Math.max(2, Math.floor(path.length * Math.min(1, k * 1.6)));
-            ctx.globalAlpha = fade(k, 0.7) * 0.85; ctx.strokeStyle = "#151020"; ctx.lineWidth = 16; ctx.lineCap = "round"; ctx.lineJoin = "round";
+            ctx.globalAlpha = fade(k, 0.7) * 0.85; ctx.strokeStyle = "#151020"; ctx.lineWidth = r * 0.095; ctx.lineCap = "round"; ctx.lineJoin = "round";
             ctx.beginPath(); path.slice(0, n).forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
             ctx.globalAlpha = 1; const [x, y] = path[n - 1]; if (k < 0.65) drawPen(ctx, x, y, "#2b2233", "#151020");
         } });
@@ -110,7 +110,7 @@
         for (let i = 0; i < list.length; i++) {
             const p = list[i], start = i ? list[i - 1] : from(c);
             await new Promise(res => { add({ life: 0.32, draw(ctx, k) { drawPen(ctx, lerp(start.x, p.x, ease(k)), lerp(start.y, p.y, ease(k)), "#e2283c", "#c42536", -0.5); } }); setTimeout(res, K.still() ? 0 : 280); });
-            add({ life: 1.4, draw(ctx, k) { const g2 = ease(Math.min(1, k * 4)); ctx.globalAlpha = fade(k); ctx.strokeStyle = "#e2283c"; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.beginPath(); ctx.ellipse(p.x, p.y, 24, 20, -0.3, 0, TAU * g2); ctx.stroke(); if (g2 >= 1) { ctx.beginPath(); ctx.moveTo(p.x - 14, p.y + 12); ctx.lineTo(p.x + 14, p.y - 12); ctx.stroke(); } } });
+            add({ life: 1.4, draw(ctx, k) { const g2 = ease(Math.min(1, k * 4)); ctx.globalAlpha = fade(k); const u = Spells.unit(); ctx.strokeStyle = "#e2283c"; ctx.lineWidth = 3.5 * u; ctx.lineCap = "round"; ctx.beginPath(); ctx.ellipse(p.x, p.y, 34 * u, 28 * u, -0.3, 0, TAU * g2); ctx.stroke(); if (g2 >= 1) { ctx.beginPath(); ctx.moveTo(p.x - 20 * u, p.y + 17 * u); ctx.lineTo(p.x + 20 * u, p.y - 17 * u); ctx.stroke(); } } });
             tone({ f: 1800, f2: 1200, d: 0.06, v: 0.04, type: "triangle" });
         }
         await wait(500);
@@ -201,11 +201,11 @@
         const ghosts = letterGhosts(c.cells), ps = pts(c).length ? pts(c) : [boardMid()];
         await Promise.all(ps.map((p, i) => new Promise(async res => {
             await wait(i * 110);
-            await new Promise(r2 => { add({ life: 0.45, draw(ctx, k) { drawAcorn(ctx, p.x + (1 - k) * 30, lerp(-30, p.y, k * k), 13, k * 10); } }); setTimeout(r2, K.still() ? 0 : 450); });
+            await new Promise(r2 => { add({ life: 0.45, draw(ctx, k) { drawAcorn(ctx, p.x + (1 - k) * 30, lerp(-30, p.y, k * k), 13 * Spells.unit(), k * 10); } }); setTimeout(r2, K.still() ? 0 : 450); });
             ring(p, { color: "#fff3d6", r: 34, width: 5 });
             spray(p, 10, { color: ["#c9a07a", "#8a5a2b"], shape: "crumb", speed: [80, 220], size: [2, 4], g: 700, life: [0.4, 0.7] });
             const dir = Math.random() < 0.5 ? -1 : 1;
-            add({ life: 0.7, draw(ctx, k, t) { drawAcorn(ctx, p.x + dir * 150 * t, p.y - 260 * t + 700 * t * t, 13, t * 16); } });
+            add({ life: 0.7, draw(ctx, k, t) { drawAcorn(ctx, p.x + dir * 150 * t, p.y - 260 * t + 700 * t * t, 13 * Spells.unit(), t * 16); } });
             if (ghosts[i]) leave([ghosts[i]], "pop");
             tone({ f: 380 + i * 50, f2: 180, d: 0.07, v: 0.15, type: "square" });
             res();
@@ -244,7 +244,7 @@
         btn.animate && btn.animate([{ transform: "none" }, { transform: "translateY(4px) scale(.93)" }, { transform: "none" }], { duration: 300 });
         spray(b, 14, { color: ["#ffe066", "#fff"], shape: "star", speed: [80, 200], size: [2, 4], g: 200, life: [0.3, 0.6], add: true });
         tone({ f: 900, f2: 1400, d: 0.1, v: 0.08, type: "triangle" });
-        await lob(b, f, { life: 0.6, height: 140, trail: "rgba(255,220,100,.7)", drawFn: (ctx, x, y, k) => { ctx.shadowColor = "#ffd23f"; ctx.shadowBlur = 16; drawAcorn(ctx, x, y, 11, k * 10); } });
+        await lob(b, f, { life: 0.6, height: 140, trail: "rgba(255,220,100,.7)", drawFn: (ctx, x, y, k) => { ctx.shadowColor = "#ffd23f"; ctx.shadowBlur = 16; drawAcorn(ctx, x, y, 11 * Spells.unit(), k * 10); } });
         glow(f, { color: "#ffd23f", r: 60 });
     });
 
