@@ -213,6 +213,8 @@ const Cosmetics = (() => {
         implode: p => Array.from({ length: 16 }, (_, i) => { const a = i / 16 * Math.PI * 2; return { n: 6, speed: [430, 520], even: true, angle: a + Math.PI, spread: .08, gravity: 0, drag: 1.7, life: [.7, .95], at: [Math.cos(a) * .62, Math.sin(a) * .62], ...p }; }),
         rings: p => [0, .22, .44].map((delay, i) => ({ ring: true, color: p.colors[i % p.colors.length], r1: 230 + i * 90, delay })).concat([{ n: 34, speed: [180, 420], gravity: 120, ...p }])
     };
+    // (each burst remembers its motion, so the Collection can draw it)
+    for (const [name, make] of Object.entries(HOW)) HOW[name] = p => make(p).map(b => ({ ...b, how: name }));
     const later = (list, s) => list.map(b => ({ ...b, delay: (b.delay || 0) + s }));
     const fx = (name, r, ...parts) => [name, r, parts.flat()];
     const EFFECTS = [

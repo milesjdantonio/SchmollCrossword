@@ -389,18 +389,55 @@ const Collection = (() => {
         if (/[♪♫♬]/.test(text)) return SHAPE.note(color);
         return Glyph.has(text) ? Glyph.svg(text).replace("<svg ", '<svg x="-7.5" y="-7.5" width="15" height="15" ') : SHAPE.circle(color);
     }
+    // where the i-th of n pieces sits for each motion: [x, y, and where it came from, if it leaves a streak]
+    const n1 = v => Math.round(v * 10) / 10;
+    const polar = (cx, cy, a, r) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+    const LAYOUT = {
+        burst: (i, n) => { const a = i / n * Math.PI * 2 + (i % 2) * 0.3, r = [23, 16, 11][i % 3]; return [...polar(31, 31, a, r), ...polar(31, 31, a, r * 0.35)]; },
+        fountain: (i, n) => { const side = i % 2 ? 1 : -1, t = (Math.floor(i / 2) + 1) / Math.ceil(n / 2), x = 31 + side * (3 + t * 23), y = 50 - Math.sin(t * 2.2) * 40; return [x, y, 31 + side * (1 + t * 15), y + 11 - t * 14]; },
+        cannons: (i, n) => { const side = i % 2 ? 1 : -1, t = (Math.floor(i / 2) + 1) / Math.ceil(n / 2), x = 31 + side * (27 - t * 38), y = 55 - t * 44 + (i % 3) * 4; return [x, y, x + side * 7, y + 8]; },
+        shower: i => { const x = 7 + (i * 21) % 50, y = 9 + (i * 31) % 47; return [x, y, x + 1.5, y - 10]; },
+        rise: i => { const x = 8 + (i * 19) % 48, y = 53 - (i * 29) % 45; return [x, y, x - 1, y + 10]; },
+        spiral: (i, n) => [...polar(31, 31, i * 0.92, 4 + i / n * 23), ...polar(31, 31, i * 0.92 - 0.55, 3 + i / n * 21)],
+        sweep: (i, n) => { const t = i / (n - 1), x = 15 + t * 40, y = 47 - t * 30 + Math.sin(i * 2.1) * 9; return [x, y, x - 13, y + 3]; },
+        corners: i => { const q = i % 4, sx = q === 1 || q === 2 ? 1 : -1, sy = q > 1 ? 1 : -1, r = i < 4 ? 17 : i < 8 ? 9 : 22; return [31 + sx * r + (i > 7 ? 5 : 0) * -sx, 31 + sy * r, 31 + sx * 30, 31 + sy * 30]; },
+        implode: (i, n) => { const a = i / n * Math.PI * 2, r = i % 2 ? 19 : 14; return [...polar(31, 31, a, r), ...polar(31, 31, a, 30)]; },
+        rings: (i, n) => [...polar(31, 31, i / n * Math.PI * 2 + 0.3, i % 2 ? 25 : 15)],
+        fireworks: i => { const [cx, cy] = [[18, 22], [44, 19], [32, 44]][i % 3], a = Math.floor(i / 3) * Math.PI / 2 + (i % 3); return [...polar(cx, cy, a, 10.5), ...polar(cx, cy, a, 3)]; }
+    };
+    const motionOf = parts => parts.find(q => q.how)?.how || (parts.some(q => q.at) ? "fireworks" : parts[0] && parts[0].gravity === 0 ? "spiral" : "burst");
     function burstPreview(x) {
-        const parts = [].concat(x.bursts || x.burst).filter(q => !q.ring);
+        const all = [].concat(x.bursts || x.burst), parts = all.filter(q => !q.ring);
         // the particles take turns: icons first so each effect shows what it throws
         const kinds = [...new Map(parts.map(q => [q.shape + String(q.text || ""), q])).values()].sort((a, b) => (b.shape === "text") - (a.shape === "text"));
-        const n = x.kind === "trail" ? 7 : 11;
+        const trail = x.kind === "trail", motion = motionOf(parts), n = trail ? 7 : motion === "fireworks" ? 12 : 11;
+        let under = "";
         const bits = Array.from({ length: n }, (_, i) => {
-            const b = kinds[i % kinds.length], a = i / n * Math.PI * 2 + (i % 2) * 0.3, r = (i % 3 === 0 ? 22 : i % 3 === 1 ? 15 : 9) * (x.kind === "trail" ? 0.8 : 1), k = 0.8 + (i % 3) * 0.25;
+            const b = kinds[i % kinds.length], color = b.colors[i % b.colors.length], k = (trail ? 0.62 + (i % 3) * 0.12 : 0.74 + (i % 3) * 0.22) * (trail && b.shape === "text" ? 1.2 : 1);
+            let px, py;
+            if (trail) {
+                // round the square, never over the letter: above it for what floats up, below for what drops
+                const lean = parts[0].gravity < 0 ? -Math.PI / 2 : parts[0].gravity >= 300 ? Math.PI / 2 : null;
+                const a = lean === null ? i / n * Math.PI * 2 + 0.4 : lean + (i / (n - 1) - 0.5) * 4.3;
+                [px, py] = polar(31, 31, a, i % 2 ? 23.5 : 18.5);
+            } else {
+                let fx, fy;
+                [px, py, fx, fy] = LAYOUT[motion](i, n);
+                if (fx !== undefined) under += `<path d="M${n1(fx)} ${n1(fy)}L${n1(fx + (px - fx) * 0.62)} ${n1(fy + (py - fy) * 0.62)}" stroke="${color}" stroke-width="1.3" stroke-linecap="round" opacity=".45"/>`;
+            }
             const spin = b.shape === "text" ? (i % 3 - 1) * 16 : (i * 47) % 360;
-            return `<g transform="translate(${(31 + Math.cos(a) * r).toFixed(1)} ${(31 + Math.sin(a) * r).toFixed(1)}) rotate(${spin}) scale(${k.toFixed(2)})">${bitArt(b, b.colors[i % b.colors.length], i)}</g>`;
+            return `<g transform="translate(${n1(px)} ${n1(py)}) rotate(${spin}) scale(${k.toFixed(2)})">${bitArt(b, color, i)}</g>`;
         }).join("");
-        const middle = x.kind === "trail" ? `<rect x="22" y="22" width="18" height="18" rx="3" fill="#fffdf6"/><text x="31" y="35.5" text-anchor="middle" font-size="11" font-weight="800" fill="#2b2233">A</text>` : "";
-        return U.el("span", { class: "cl-burst", "aria-hidden": "true", html: `<svg viewBox="0 0 62 62"><defs><radialGradient id="clb"><stop offset="0" stop-color="#221d30"/><stop offset="1" stop-color="#000"/></radialGradient></defs><rect width="62" height="62" rx="6" fill="url(#clb)"/>${middle}${bits}</svg>` });
+        if (!trail) {
+            const ring = all.find(q => q.ring), tint = ring ? ring.color : kinds[0].colors[0];
+            if (motion === "rings") under += [8, 17, 26].map((r, i) => `<circle cx="31" cy="31" r="${r}" fill="none" stroke="${kinds[0].colors[i % kinds[0].colors.length]}" stroke-width="${2.2 - i * 0.6}" opacity="${0.85 - i * 0.22}"/>`).join("");
+            if (motion === "implode") under += `<circle cx="31" cy="31" r="7" fill="${tint}" opacity=".35"/><circle cx="31" cy="31" r="3" fill="#fff"/>`;
+            if (motion === "fountain") under += `<ellipse cx="31" cy="58" rx="9" ry="3" fill="${kinds[0].colors[0]}" opacity=".55"/>`;
+            if (motion === "cannons") under += `<circle cx="4" cy="58" r="8" fill="#fff0a0" opacity=".4"/><circle cx="58" cy="58" r="8" fill="#fff0a0" opacity=".4"/>`;
+            if (motion === "fireworks") under += [[18, 22], [44, 19], [32, 44]].map(([cx, cy], i) => `<circle cx="${cx}" cy="${cy}" r="2" fill="${kinds[0].colors[i % kinds[0].colors.length]}"/>`).join("");
+        }
+        const middle = trail ? `<rect x="22" y="22" width="18" height="18" rx="3" fill="#fffdf6"/><text x="31" y="35.5" text-anchor="middle" font-size="11" font-weight="800" fill="#2b2233">A</text>` : "";
+        return U.el("span", { class: "cl-burst", "aria-hidden": "true", html: `<svg viewBox="0 0 62 62"><defs><radialGradient id="clb"><stop offset="0" stop-color="#221d30"/><stop offset="1" stop-color="#000"/></radialGradient></defs><rect width="62" height="62" rx="6" fill="url(#clb)"/>${under}${middle}${bits}</svg>` });
     }
     // an acted trail: a square with what comes out of it (press it, or point at it, to watch). The acts that throw
     // no icon are drawn round the square instead
