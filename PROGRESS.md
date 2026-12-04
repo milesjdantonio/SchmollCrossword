@@ -79,6 +79,10 @@ in daily." No questions can be answered until they're back.
 - [ ] Chaos animations brought up to the design level of the rest
 - [ ] Boss abilities and moves brought up to the design level of the rest (weakest first; note what's judged fine)
 - [ ] (added mid-task) The Sunken Dunes and Atlantis repainted like the Lava Cave
+- [ ] Changelog (added overnight): "a changelog that shows in settings, with every change made ever with the version
+      and date; players that played before an update, then getting on for the first time will be prompted with 'An
+      Update While You Were Away', with the version at the bottom and two options, open changelog, or close; if a
+      player is totally new and an update came out recently, they don't get the changelog notice"
 - [ ] Rewards (added mid-task): player icons and banners for accounts, shown on the leaderboards; at least 50 options
       for every reward kind; moving ones (a moving rainbow highlight, animated boss banners); box kinds: keep General,
       remove Daily and Weekly, and sometimes a box for one reward kind (Banner Box, Font Box...), General most common
