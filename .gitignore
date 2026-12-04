@@ -36,3 +36,6 @@ __pycache__/
 
 # the static build (web-build/build.mjs)
 dist/
+
+# song loop previews for the /demo page (made locally; boss-music/drafts)
+src/main/resources/demo/loops/

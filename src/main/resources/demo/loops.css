@@ -1,0 +1,7 @@
+body { margin: 0 auto; max-width: 860px; padding: 24px; background: #14121c; color: #eee8dc; font-family: Quicksand, sans-serif; }
+h2 { margin: 28px 0 4px; font-size: 18px; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+.row b { width: 110px; }
+audio { flex: 1 1 320px; }
+small, .gap { opacity: .75; }
+.gap { color: #ffb27a; opacity: 1; margin: 2px 0; }

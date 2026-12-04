@@ -5,6 +5,12 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **Boss song loops (please listen):** http://localhost:8090/demo/loops.html has, for each song on the list, the
+      repeat as it is now and a proposed one. Say which proposals to use; nothing in the game has changed. Two need
+      fixing whatever you pick: the Cursed Angel's first song goes almost silent for about three seconds before each
+      repeat, and the Magma Wyrm's second for about two. I measured these; I can't hear whether a proposal is musical,
+      and some replay a shorter stretch of the song.
+
 - [ ] **Fairer one-word clues in the campaign.** About 4,000 vague clues rewritten, by hand,
       no API. Samples: REST "Relax" is now "Take a breather"; EAT "Bug" is "Have lunch"; SEA "Lots" is "Where sharks
       swim"; TIE "Draw" is "Neckwear worn with a suit"; ROW "Squabble" is "Line of theater seats"; DIE "Croak" is "One
