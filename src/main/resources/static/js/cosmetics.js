@@ -24,8 +24,8 @@ const Cosmetics = (() => {
         ["White Dove", "dove", "#7ab8ff", "#3a4ab0", "", "r"], ["Robot Arm", "robotArm", "#ffb04a", "#6a3208", "", "r"],
         ["Shooting Star", "shooting", "#3a2a7a", "#0a0620", "orbit", "e"], ["Volcano", "volcano", "#ff8a3a", "#4a0e08", "", "e"], ["Jolly Skull", "skull", "#4ae0a0", "#06342a", "", "e"],
         ["Stardust", "sparkle", "#c85ae8", "#33106a", "rays", "e"], ["Big Heart", "heart", "#ffd0e0", "#e0508a", "", "e"], ["Crossed Swords", "swords", "#8a9ab8", "#1c2238", "shine", "e"],
-        ["Magician", "tophat", "#a86ae8", "#26104a", "orbit", "e"], ["Fleur de Lis", "fleur", "#3a5ae0", "#0a1250", "rays", "e"],
-        ["Gold Medal", "medal", "#ffe88a", "#c8780a", "rays", "l"], ["Cosmic Swirl", "swirl", "#6a4aff", "#12063a", "rainbow", "l"], ["Firework", "firecracker", "#2a1450", "#05020f", "rainbow", "l"]
+        ["Magician", "magichat", "#a86ae8", "#26104a", "orbit", "e"], ["Fleur de Lis", "fleur", "#3a5ae0", "#0a1250", "rays", "e"],
+        ["Gold Medal", "goldMedal", "#ffe88a", "#c8780a", "rays", "l"], ["Cosmic Swirl", "galaxy", "#6a4aff", "#12063a", "rainbow", "l"], ["Firework", "firework", "#2a1450", "#05020f", "rainbow", "l"]
     ].map(([name, glyph, a, b, move, r]) => ({ name, glyph, a, b, move, r }));
     // what an icon does while it plays (by its drawn icon): its act, the pieces that come off it, and how they go
     const ICON_PLAY = {
@@ -33,15 +33,15 @@ const Cosmetics = (() => {
         leaf: ["swing", "leafAutumn", "fall"], acorn: ["hop", "acorn", "fall"], cupcake: ["hop", "candy", "burst"], lemon: ["squash", "drop", "burst"],
         cactus: ["wiggle", "sun", "orbit"], pine: ["grow", "snowflake", "fall"], candy: ["roll", "sparkle", "burst"], book: ["tip", "page", "rise"],
         pencil: ["shake", "sparkle", "burst"], mitten: ["wiggle", "snowflake", "fall"], shell: ["tip", "bubble", "rise"], snowman: ["hop", "snowflake", "fall"],
-        bolt: ["shake", "bolt", "burst"], snowflake: ["spin", "snowflake", "orbit"], planet: ["float", "star", "orbit"], globe: ["spin", "plane", "orbit"],
+        bolt: ["shake", "bolt", "burst"], snowflake: ["spin", "snowflake", "orbit"], planet: ["float", "star", "orbit"], globe: ["turn", "star", "none"],
         owl: ["tip", "moon", "orbit"], octopus: ["squash", "bubble", "rise"], camel: ["hop", "sun", "rise"], umbrella: ["float", "drop", "fall"],
         lolly: ["spin", "candy", "orbit"], palm: ["swing", "sun", "rise"], gift: ["shake", "confetti", "burst"], die: ["roll", "sparkle", "burst"],
         flame: ["grow", "flame", "rise"], ghost: ["float", "sparkle", "orbit"], moon: ["swing", "star", "twinkle"], sun: ["spin", "sparkle", "orbit"],
         gamepad: ["shake", "symbols", "burst"], trophy: ["launch", "star", "burst"], invader: ["wiggle", "symbols", "fall"], trident: ["launch", "wave", "rise"],
         rainbow: ["grow", "cloud", "rise"], dove: ["float", "heartWhite", "rise"], robotArm: ["tip", "gear", "orbit"], shooting: ["launch", "star", "burst"],
         volcano: ["shake", "flame", "rise"], skull: ["shake", "steam", "rise"], sparkle: ["spin", "sparkle", "burst"], heart: ["beat", "heart", "rise"],
-        swords: ["tip", "sparkle", "burst"], tophat: ["hop", "star", "burst"], fleur: ["spin", "sparkle", "orbit"], medal: ["swing", "star", "twinkle"],
-        swirl: ["spin", "star", "orbit"], firecracker: ["launch", "confetti", "burst"]
+        swords: ["tip", "sparkle", "burst"], tophat: ["hop", "star", "burst"], magichat: ["hop", "star", "burst"], fleur: ["spin", "sparkle", "orbit"], goldMedal: ["swing", "star", "twinkle"],
+        galaxy: ["spin", "star", "orbit"], firework: ["beat", "sparkle", "burst"]
     };
     // who crosses a banner (by its name): the drawn icon, how it travels, and what it leaves behind
     const BANNER_GO = {
@@ -76,9 +76,15 @@ const Cosmetics = (() => {
         const [act, bit, how] = ICON_PLAY[item.glyph] || ["hop", "sparkle", "burst"];
         return U.el("span", { class: `pi r-${item.rarity}${item.move ? " pi-" + item.move : ""} act-${act} how-${how}${live ? " live" : ""}`, "aria-hidden": "true", "data-bit": bit, style: { "--a": item.a, "--b": item.b } },
             item.move === "rays" || item.move === "orbit" || item.move === "shine" ? U.el("i", { class: "pi-fx" }) : null,
-            U.el("span", { class: "pi-art", html: Glyph.svg(item.glyph) }),
-            pieces("pi-bits", Glyph.svg(bit), 6));
+            item.glyph === "globe" ? spinningGlobe() : U.el("span", { class: "pi-art", html: Glyph.svg(item.glyph) }),
+            how === "none" ? null : pieces("pi-bits", Glyph.svg(bit), 6));
     }
+    // the Globe icon: a ball whose continents travel across it (two copies of the world side by side, so it never ends)
+    const LANDS = ["M4 6C8 3.5 14 6 12.5 9.5C10.500 11.500 9 10.500 10 12.500C12 15 15.500 16 13.500 19.500C12 21.500 12 25 9 28C6.500 25 8 21.500 6.500 19.500C4 18 5 15.500 3.500 13.500C2.500 11 2.500 8 4 6Z",
+        "M20 6C24 4 30 5.500 29 9C27 10 29.500 12 30 14C29 17 26.500 16 26 19C25.500 22 23.500 25 21.500 22.500C21.500 19.500 18.500 18 19 15C19.500 12.500 22.500 13 21 11C19 9.500 18.500 7.500 20 6Z",
+        "M14 26.500C16 25 19 25.500 18.500 27C17 28.500 14.500 28.500 14 26.500Z", "M15.500 3.500C17.500 2.500 20 3 19 4.500C17.500 5.500 15.500 5 15.500 3.500Z"].join("");
+    const spinningGlobe = () => U.el("span", { class: "pi-art pi-globe" }, U.el("span", { class: "pg-ball" },
+        U.el("span", { class: "pg-land", html: `<svg viewBox="0 0 64 32" preserveAspectRatio="none" aria-hidden="true"><path d="${LANDS}"/><path d="${LANDS}" transform="translate(32 0)"/></svg>` })));
     const pieces = (cls, art, n) => U.el("span", { class: cls }, ...Array.from({ length: n }, (_, i) => U.el("i", { style: { "--i": i }, html: art })));
 
     // ---- banners ----
