@@ -46,6 +46,7 @@ const BoardShows = (() => {
         return { i, row, col, n, s, dx, dy, d: Math.hypot(dx, dy), a: (Math.atan2(dy, dx) / (Math.PI * 2) + 1) % 1, edge: !row || !col || row === n - 1 || col === n - 1 };
     }
 
+    let playing = 0;
     // play a show over the squares of a grid; returns how long it takes (ms)
     function run(grid, name) {
         const show = SHOWS[name];
@@ -65,7 +66,10 @@ const BoardShows = (() => {
             }
         });
         grid.dataset.showing = "1";
-        setTimeout(() => delete grid.dataset.showing, end);
+        // squares thrown past the edge of a narrow screen must not make the page scroll sideways
+        const page = grid.ownerDocument?.documentElement;
+        if (++playing === 1) page?.classList.add("board-show");
+        setTimeout(() => { delete grid.dataset.showing; if (--playing === 0) page?.classList.remove("board-show"); }, end);
         return end;
     }
 
