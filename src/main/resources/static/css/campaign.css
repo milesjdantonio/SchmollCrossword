@@ -978,7 +978,7 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
     .dk-atlas-btn .ic { font-size: 1.25rem; }
     .at-me-body { scale: .72; transform-origin: 50% 100%; }
     .at-me-hero { scale: .72; transform-origin: 50% 89%; }
-    .at-me.has-hero:not(.away) .at-me-body { bottom: 54px; }
+    .at-me.has-hero:not(.away) .at-me-body { bottom: 25px; }
     .at-me.has-hero:not(.away) .at-me-face { display: none; }      /* (on a phone the hero below says who) */
 }
 @media (prefers-reduced-motion: reduce) { .at-page.turn { animation: none; } .at-road button, .at-leaf { transition: none; } }
@@ -992,9 +992,9 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .at-me-body > i { width: 24px; height: 22px; margin-top: 6px; background: #ffd65a; clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 3px 0 #2b1a05); }
 .at-me u { position: absolute; left: -30px; top: -15px; width: 60px; height: 30px; border-radius: 50%; border: 3.5px solid #ffe27a; opacity: 0; animation: at-me-ring 2.1s ease-out infinite; }
 .at-me u:nth-child(2) { animation-delay: .7s; } .at-me u:nth-child(3) { animation-delay: 1.4s; }
-.at-me-hero { position: absolute; left: -50px; bottom: -11px; width: 100px; height: 100px; filter: drop-shadow(0 0 3px #fff3c4) drop-shadow(0 5px 4px rgba(0, 0, 0, .45)); }
+.at-me-hero { position: absolute; left: -17.5px; bottom: -4px; width: 35px; height: 35px; filter: drop-shadow(0 0 2px #fff3c4) drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); }
 .at-me-hero svg { display: block; width: 100%; height: 100%; }
-.at-me.has-hero:not(.away) .at-me-body { bottom: 76px; }
+.at-me.has-hero:not(.away) .at-me-body { bottom: 33px; }
 .at-me.away .at-me-body > i, .at-me.away u, .at-me.away .at-me-hero { visibility: hidden; }
 .at-me.ping .at-me-body { animation: at-me-drop 1.1s cubic-bezier(.3, 1.5, .5, 1) .3s backwards, at-me-bob 1.6s ease-in-out 1.4s infinite; }
 @keyframes at-me-bob { 50% { translate: 0 -9px; } }

@@ -276,9 +276,12 @@ const StatsPage = (() => {
     function campaign() {
         const box = el("div", { class: "st-campaign" }, empty("Loading…"));
         Campaign.statsRecord().then(c => {
-            const levels = c.worlds.flatMap(w => w.levels), done = levels.filter(l => l.done);
-            const stars = levels.reduce((a, l) => a + l.stars, 0), bosses = c.worlds.filter(w => w.beaten).length;
+            const open = c.worlds.filter(w => !w.locked);
+            const levels = open.flatMap(w => w.levels), done = levels.filter(l => l.done);
+            const stars = levels.reduce((a, l) => a + l.stars, 0), bosses = open.filter(w => w.beaten).length;
             const grid = el("div", { class: "st-worlds" }, ...c.worlds.map(w => {
+                if (w.locked) return el("div", { class: "st-world unseen secret" }, el("div", { class: "st-boss st-unknown", "aria-hidden": "true", text: "?" }),
+                    el("div", { class: "st-world-text" }, el("b", { text: "<Secret>" })));
                 const got = w.levels.reduce((a, l) => a + l.stars, 0), cleared = w.levels.filter(l => l.done).length;
                 return el("div", { class: "st-world" + (w.beaten ? " beaten" : cleared ? " going" : " unseen"), style: { "--wc": w.color } },
                     el("div", { class: "st-boss", html: Campaign.bossSvg(w.world) }),
@@ -292,7 +295,7 @@ const StatsPage = (() => {
                 panel("The Campaign", null, el("div", { class: "st-rings" },
                     ring(done.length / (levels.length || 1), `${done.length}/${levels.length}`, "Levels Cleared"),
                     ring(stars / (levels.length * 3 || 1), `${stars}/${levels.length * 3}`, "Stars"),
-                    ring(bosses / (c.worlds.length || 1), `${bosses}/${c.worlds.length}`, "Bosses Beaten")),
+                    ring(bosses / (open.length || 1), `${bosses}/${open.length}`, "Bosses Beaten")),
                     el("div", { class: "st-camp-foot" }, el("span", { text: `${num(c.coins)} Coins` }), el("a", { class: "btn primary", href: "#campaign", text: "Open the Campaign" }))),
                 panel("Worlds", null, grid));
         }).catch(() => box.replaceChildren(empty("The campaign couldn't be loaded. Check your connection.")));

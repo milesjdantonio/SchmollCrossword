@@ -159,6 +159,8 @@
 .st-boss svg * { animation: none !important; }
 .st-world.going .st-boss { filter: grayscale(.85) opacity(.75); }
 .st-world.unseen .st-boss { filter: brightness(0) opacity(.22); }
+.st-world.secret { border-style: dashed; }
+.st-world.unseen .st-boss.st-unknown { filter: none; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--muted) 18%, transparent); color: var(--muted); font: 800 2.2rem var(--font-head); }
 .st-world-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .st-world-text b { font: 700 calc(1.05rem * var(--head-scale)) var(--font-head); line-height: 1.15; }
 .st-world-text small, .st-world-text > span { color: var(--muted); font-size: .76rem; font-weight: 700; }

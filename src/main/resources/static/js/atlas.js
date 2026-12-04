@@ -545,7 +545,7 @@ const AtlasView = (() => {
             const p = project(home.x - (home.hero ? 96 : 0), home.y + 24);
             if (!p) return;
             // (scrolled out of view, the pin waits at the edge nearest to where you are)
-            const tall = w < 700 ? (home.hero ? 128 : 190) : (home.hero ? 260 : 184);       // (the pin's height, with your hero)
+            const tall = w < 700 ? (home.hero ? 100 : 190) : (home.hero ? 217 : 184);       // (the pin's height, with your hero)
             const x = Math.min(w - 66, Math.max(66, p.x)), y = Math.min(h - 14, Math.max(tall, p.y));
             const away = Math.abs(x - p.x) > 2 || Math.abs(y - p.y) > 2;
             pinAt = { x, y, away };

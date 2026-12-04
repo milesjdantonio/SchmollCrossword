@@ -5296,10 +5296,14 @@ const Campaign = (() => {
     // what the Stats screen shows about the campaign: the worlds you can see (never a secret one you haven't opened)
     async function statsRecord() {
         await fetchMap();
-        return { coins: data.coins || 0, worlds: map.map((s, si) => ({
-            world: s.world, name: Worlds.byId[s.world] ? Worlds.byId[s.world].name : s.world, boss: bossOf(s.world).name, color: bossOf(s.world).color,
-            beaten: !!data.levels[keyOf(s.world, 5)],
-            levels: LV(si).map(level => { const r = data.levels[keyOf(s.world, level)]; return { level, done: !!r, stars: r ? r.stars || 0 : 0 }; }) })) };
+        // (a secret world that isn't open yet is only marked as one: nothing about it is given away)
+        return { coins: data.coins || 0, worlds: full.map(s => {
+            const si = map.indexOf(s);
+            if (si < 0) return { secret: true, locked: true, levels: [] };
+            return { world: s.world, name: Worlds.byId[s.world] ? Worlds.byId[s.world].name : s.world, boss: bossOf(s.world).name, color: bossOf(s.world).color,
+                beaten: !!data.levels[keyOf(s.world, 5)],
+                levels: LV(si).map(level => { const r = data.levels[keyOf(s.world, level)]; return { level, done: !!r, stars: r ? r.stars || 0 : 0 }; }) };
+        }) };
     }
     function storyPages() {
         return (map || []).filter(s => !s.secret).map(s => ({ world: s.world, name: Worlds.byId[s.world] ? Worlds.byId[s.world].name : s.world, boss: bossOf(s.world).name,
