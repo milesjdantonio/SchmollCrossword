@@ -148,8 +148,6 @@ const Boxes = (() => {
         return U.el("span", { class: "bx-pic bx-coins", html: coinArt(item.amount) });
     }
     const label = item => (item.kind === "hero" ? `${item.name} (for your hero)` : Collection.nameOf(item));
-    const ABOUT = { icon: "It shows by your name, here and on the leaderboard.", banner: "It flies behind your name, here and on the leaderboard.", colour: "Put it on any world's board.", letters: "The letters on any world's board.", effect: "It bursts over the board when you solve.",
-        trail: "It goes off at every letter you type.", highlight: "The square and the word you're on.", hero: "Find it in the hero maker.", coins: "Spend them in the Collection or the campaign's shop." };
 
     // ---- the show ----
     let layer = null;
@@ -250,7 +248,6 @@ const Boxes = (() => {
             U.el("small", { class: "bx-rarity", text: Collection.RARITY_NAME[item.rarity] || "" }),
             U.el("div", { class: "bx-show" }, U.el("i", { class: "bx-rays", "aria-hidden": "true" }), U.el("div", { class: "bx-prize" }, picture(item))),
             title,
-            U.el("p", { text: ABOUT[item.kind] || "" }),
             actions);
         function useBtnDone() { const u = actions.querySelector(".btn.primary"); if (u) { u.textContent = "In Use"; u.disabled = true; } }
         stage.appendChild(reveal);
