@@ -489,6 +489,7 @@
                 };
                 for (const d of debris) { d.a += (0.16 + 0.12 / (d.r + 0.2)) * dt; d.r -= dt * 0.012; if (d.r < 0.17) d.r = 0.95; piece(d, false); }
                 // ---- the Sandworm ----
+                if (!opts.bare) {
                 const sway = Math.sin(t * 0.55) * 0.032, breathe = Math.sin(t * 1.15) * s * 0.035, shake = ro * Math.sin(t * 46) * s * 0.018;
                 const wx = worm.x - px * 18, wy = worm.base - py * 8;
                 const hole = { x: wx + s * 0.55, y: wy + s * 0.14, rx: s * 1.55, ry: s * 0.34 };
@@ -531,6 +532,7 @@
                 if (!preview) {
                     if (Math.random() < 0.8) { const side = Math.random() < 0.5 ? -1 : 1; grain(wx + side * s * U.rand(0.75, 1.15), worm.y + s * U.rand(0.35, 0.95) - py * 8, side * U.rand(0, 18), U.rand(20, 70), 1.4 + Math.random() * 2, 1.5, false); }
                     if (Math.random() < 0.5) burst(hole.x + (Math.random() - 0.5) * s * 2.6, hole.y + s * 0.05, 1, 150, 10);
+                }
                 }
                 g.fillStyle = `rgb(${C.dust})`;
                 grains = grains.filter(p => {
@@ -728,7 +730,7 @@
                 }
                 const { x: hx, y: hy, s } = head;
                 rock(g, R, ragged(R, [[hx - s * 2.5, lakeY + 12], [hx - s * 2.1, hy + s * 0.1], [hx - s * 1.85, hy - s * 1.5], [hx - s * 0.5, hy - s * 2.05], [hx + s * 0.8, hy - s * 1.9], [hx + s * 1.95, hy - s * 1.25], [hx + s * 2.2, hy + s * 0.3], [hx + s * 2.6, lakeY + 12]], 34, 22), C.mid, { glow: 0.42, edge: 0.25 });
-                carveHead(g);
+                if (!opts.bare) carveHead(g);
                 for (const k of [-1, 1]) rock(g, R, ragged(R, [[hx + k * s * 0.35, lakeY + 12], [hx + k * s * 0.55, hy + s * 1.42], [hx + k * s * 1.2, hy + s * 1.38], [hx + k * s * 1.35, hy + s * 1.75], [hx + k * s * 2.0, hy + s * 1.8], [hx + k * s * 2.2, lakeY + 12]], 24, 10), C.mid, { glow: 0.55, edge: 0.4 });
                 rift(g, R, falls[1]); rift(g, R, falls[2]);
                 for (const k of [0, 1]) {                                                     // the side walls closing in
@@ -844,14 +846,14 @@
                     g.strokeStyle = `rgba(255,206,120,${(0.16 + 0.34 * k).toFixed(3)})`; g.lineWidth = v.w; g.stroke(v.p);
                 }
                 g.restore();
-                for (const k of [-1, 1]) {                                    // the head's eyes
+                for (const k of opts.bare ? [] : [-1, 1]) {                   // the head's eyes
                     const x = head.x + k * head.s * 0.33 + bx, y = head.y - head.s * 0.28 + by, f = pulse * (0.88 + 0.12 * Math.sin(t * 8 + k));
                     Worlds.glow(g, x, y, head.s * 0.52, "#ff5a12", 0.75 * f);
                     g.fillStyle = C.lava[1]; g.beginPath(); g.ellipse(x, y, head.s * 0.15, head.s * 0.075 * f, k * -0.34, 0, TAU); g.fill();
                     g.fillStyle = C.lava[0]; g.beginPath(); g.ellipse(x - k * head.s * 0.02, y, head.s * 0.028, head.s * 0.066 * f, 0, 0, TAU); g.fill();
                 }
-                Worlds.glow(g, head.x + bx, head.y + head.s * 0.78 + by, head.s * 0.95, "#ff8a1f", 0.5 * pulse);
-                for (const f of falls) drawFall(g, t, f, f.x + bx, f.top + by, f.mouth ? ly + 6 : ly + 4);
+                if (!opts.bare) Worlds.glow(g, head.x + bx, head.y + head.s * 0.78 + by, head.s * 0.95, "#ff8a1f", 0.5 * pulse);
+                for (const f of falls) if (!(opts.bare && f.mouth)) drawFall(g, t, f, f.x + bx, f.top + by, f.mouth ? ly + 6 : ly + 4);
                 // the bridge, its chains and the fire bowls hanging from some
                 const mx = -px * 13, my = mid.y - py * 8, deck = my + H * 0.34 * 0.12 + 4;
                 g.drawImage(mid, -W * 0.05 + mx, my);

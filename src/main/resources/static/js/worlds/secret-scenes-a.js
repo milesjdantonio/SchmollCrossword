@@ -733,6 +733,7 @@ const SecretScenes = window.SecretScenes || (window.SecretScenes = {});
                     g.strokeStyle = C.gold[1]; g.lineWidth = 3; g.beginPath(); g.arc(lx, yy, 12, 0.2, Math.PI - 0.2); g.stroke(); g.beginPath(); g.arc(lx, yy, 12, Math.PI + 0.7, TAU - 0.7); g.stroke();
                 }
                 // ---- the sea king ----
+                if (!opts.bare) {
                 Worlds.glow(g, hx, king.floor, s * 4.2, C.abyss[1], (night ? 0.6 : 0.34) + st * 0.2);
                 // his hair, streaming behind
                 const tones = [lin(g, 0, hy - s, 0, hy + s * 2, [[0, C.beard[1]], [1, C.beard[2]]]), lin(g, 0, hy, 0, hy + s * 3, [[0, C.beard[0]], [0.6, C.beard[1]], [1, C.beard[2]]])];
@@ -770,6 +771,7 @@ const SecretScenes = window.SecretScenes || (window.SecretScenes = {});
                     g.save(); g.globalCompositeOperation = "lighter"; g.lineJoin = "round"; g.lineCap = "round";
                     bolts = bolts.filter(b => { b.age += dt; const k = 1 - b.age / 0.7; if (k <= 0) return false; const flick = Math.sin(b.age * 60 + b.pts[9][0]) > -0.35 ? 1 : 0.35; g.globalAlpha = k * flick; stroke(g, b.pts, "rgba(110,230,255,.45)", 9); stroke(g, b.pts, "#ffffff", 2.4); Worlds.glow(g, b.pts[9][0], b.pts[9][1], 36, C.glow, 0.6); return true; });
                     g.restore();
+                }
                 }
                 // columns of bubbles pouring up from the vents
                 for (const v of vents) Worlds.glow(g, v.x + bx, H * 0.79 + by, v.w * 4.5, C.abyss[1], 0.55 + st * 0.35);

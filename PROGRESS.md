@@ -19,10 +19,7 @@ deleted after everything is done.
 
 ## Open now (the user, 2026-12-04, while other work was running)
 
-- [ ] **Secret-world reveal scenes:** the animations are liked; repaint their backgrounds (js/heist.js: Hollow,
-      Atlantis, Dunes, Cave; check the Rift's) to the design of the rebuilt secret-world scenes
-      (js/worlds/secret-scenes-a.js, -b.js): layered depth, shading, texture, real architecture. The video of the
-      current ones is showreel/secret-world-reveals.mp4 (record again afterwards).
+- [x] **Secret-world reveal scenes** repainted (painted backdrops, shaded ground and props); video re-recorded.
 - [ ] **The bigger board hides the boss in the background** (secret levels: Poseidon, the Sandworm... stand dead
       centre, behind the board). Make each boss readable around the board; check boss fights too (the faded giant
       sits behind the boss panel).

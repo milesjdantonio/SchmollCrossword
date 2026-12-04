@@ -1928,11 +1928,12 @@ const Travel = (() => {
         const D = Defs("tv-" + id), built = scene.build(D, seeded(seed));
         const [top, bottom] = to, [ftop, fbottom] = from;
         const el = U.el("div", { class: "tv-stage", "aria-hidden": "true" });
-        el.innerHTML = `<svg class="tv-svg hero-art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
+        const sky = scene.backdrop ? ' visibility="hidden"' : "";                 // (a painted backdrop shows through instead)
+        el.innerHTML = `<div class="tv-back"></div><svg class="tv-svg hero-art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
             <defs><linearGradient id="tv-from" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ftop}"/><stop offset="1" stop-color="${fbottom}"/></linearGradient>
             <linearGradient id="tv-to" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>
             <radialGradient id="tv-vig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>${D.list.join("")}</defs>
-            <rect x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="url(#tv-from)"/><rect data-k="sky" x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="url(#tv-to)" opacity="0"/>
+            <g${sky}><rect x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="url(#tv-from)"/><rect data-k="sky" x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="url(#tv-to)" opacity="0"/></g>
             <g data-k="cam">${built.back}${built.under || ""}${SHADOW}<g data-k="hero"><g data-k="heroIn">${Hero.inner(look)}</g></g>${built.front || ""}</g>
             <rect data-k="tint" width="${W}" height="${H}" fill="#000" opacity="0"/><rect width="${W}" height="${H}" fill="url(#tv-vig)"/><rect data-k="flash" width="${W}" height="${H}" fill="#fff" opacity="0"/></svg>
             <canvas class="tv-fx"></canvas>
@@ -1944,6 +1945,7 @@ const Travel = (() => {
         const k = {};
         el.querySelectorAll("[data-k]").forEach(n => { if (n.dataset.k) k[n.dataset.k] = n; });
         const fx = particles(cv);
+        const backdrop = scene.backdrop ? scene.backdrop(el.querySelector(".tv-back")) : null;
         const seen = new Set(), stillMode = U.motion() === "still";
         const cam = { x: 800, y: 450, z: 1, r: 0 };
         let shake = 0, flash = 0, flashC = "#fff";
@@ -1998,6 +2000,7 @@ const Travel = (() => {
             k.sky.style.opacity = "1";
             scene.frame(T - 1.6, s);
             apply();
+            if (backdrop) backdrop.draw(T - 1.6, 0.05, cam, 1);
             card.classList.add("in");
             await c.wait(2600);
             return;
@@ -2011,6 +2014,7 @@ const Travel = (() => {
                 k.sky.style.opacity = String(scene.skyAt ? scene.skyAt(t) : seg(t, 0.2, 2.6));
                 try { scene.frame(Math.min(t, T), s); } catch (err) { console.error("travel", err); return done(); }
                 const M = apply();
+                if (backdrop) backdrop.draw(t, dt, cam, scene.skyAt ? scene.skyAt(t) : seg(t, 0.2, 2.6));
                 shake *= Math.pow(0.02, dt);
                 if (shake < 0.3) shake = 0;
                 k.flash.setAttribute("fill", flashC); k.flash.style.opacity = String(flash);

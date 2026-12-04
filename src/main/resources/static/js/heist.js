@@ -29,8 +29,11 @@ const Heist = (() => {
         const info = { loser: Bosses.info(parent), thief: Bosses.info(secret), parent, secret, page: world(parent), title: Worlds.byId[secret] ? Worlds.byId[secret].name : TITLES[secret] };
         const scene = SCENES[secret](K, info), song = "secret-" + secret;
         c.cleanup(() => { if (Sound.musicPlaying === song) Sound.stopMusic(1.8); });
+        const rest = setTimeout(() => Worlds.cover(true), 700);          // (the page's world behind needn't draw meanwhile)
+        c.cleanup(() => { clearTimeout(rest); Worlds.cover(false); });
         const inner = scene.frame;
         scene.T = T;
+        scene.backdrop = backdrop(secret, parent);
         scene.skyAt = t => K.seg(t, 5.6, 7.6);
         scene.frame = (t, s) => {
             if (t > 0.4 && t < 2.6) s.say(`${info.loser.name} lets go of the ${info.page} page…`);
@@ -41,6 +44,81 @@ const Heist = (() => {
         };
         return Travel.perform(c, scene, { id: "heist-" + secret, from: SKIES[secret][0], to: SKIES[secret][1], look, seed: 90 + Object.keys(SCENES).indexOf(secret),
             kicker: "A Secret World Has Opened", title: info.title });
+    }
+
+    // ---- the paintings behind: the parent world's own scene, then the secret world's (without its boss, who is acting
+    // in front of it). Atlantis is dived down to; the others change as the sky does. ----
+    function backdrop(secret, parent) {
+        return host => {
+            const w = innerWidth, h = innerHeight, d = 1;                  // (two soft paintings: one pixel per CSS pixel is enough)
+            const spare = document.createElement("canvas").getContext("2d");
+            const input = { px: 0, py: 0, W: w, H: h, scroll: 0 };
+            const paint = (id, opts) => {
+                try {
+                    const world = Worlds.byId[id], cv = document.createElement("canvas"), g = cv.getContext("2d");
+                    cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+                    const scene = world.scene(w, h, { ...opts, theme: world.modes.includes(opts.theme) ? opts.theme : world.modes[0] });
+                    host.appendChild(cv);
+                    // redrawn thirty times a second at most (the camera still moves it every frame)
+                    const p = { cv, t: 0, owed: 1, step(dt) { this.t += dt; this.owed += dt; if (this.owed < 0.031) return; g.setTransform(d, 0, 0, d, 0, 0); scene.draw(g, this.t, Math.min(0.1, this.owed), input); this.owed = 0; } };
+                    // warmed up into a spare pixel, so the first frame isn't empty and nothing is painted for it
+                    for (let i = 0, t0 = performance.now(); i < 24 && performance.now() - t0 < 12; i++) { p.t += 0.05; scene.draw(spare, p.t, 0.05, input); }
+                    p.step(0.05);
+                    return p;
+                } catch (err) { console.error("heist backdrop", id, err); return null; }
+            };
+            const from = paint(parent, { theme: "light" }), to = paint(secret, { theme: "dark", bare: true });
+            const dive = secret === "atlantis";
+            let masked = null;
+            if (dive) host.style.background = "#0a3358";                     // (the deep water between the two paintings)
+            const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+            return {
+                draw(t, dt, cam, sky) {
+                    const k = dive ? clamp((cam.y - 520) / 860, 0, 1) : clamp(sky, 0, 1);
+                    // the backdrop follows the camera at a distance
+                    const s = 1.1 + (cam.z - 1) * 0.5, room = (s - 1) / 2;
+                    const x = clamp(-(cam.x - 800) / 1600 * 0.4, -room, room) * w, y = clamp(-(cam.y - (dive && cam.y > 900 ? 1430 : 480)) / 900 * 0.3, -room, room) * h;
+                    const move = (p, down) => { p.cv.style.transform = `translate(${x.toFixed(1)}px, ${(y + down * h).toFixed(1)}px) scale(${s.toFixed(4)})`; };
+                    if (from && k < 1) { from.step(dt); move(from, dive ? -k * 0.6 : 0); }
+                    if (from) from.cv.style.visibility = k < 1 || !to ? "visible" : "hidden";
+                    if (!to) return;
+                    to.cv.style.visibility = k > 0 ? "visible" : "hidden";
+                    if (k <= 0) return;
+                    to.step(dt);
+                    move(to, dive ? (1 - k) * 0.35 : 0);
+                    to.cv.style.opacity = String(dive ? clamp(k * 1.6, 0, 1) : k);
+                    // (while the dive goes on, the two paintings' edges melt into the water between them)
+                    const soft = dive && k < 1;
+                    if (soft !== masked) { masked = soft; to.cv.style.maskImage = soft ? "linear-gradient(transparent, #000 30%)" : "none"; if (from) from.cv.style.maskImage = soft ? "linear-gradient(#000 62%, transparent)" : "none"; }
+                }
+            };
+        };
+    }
+
+    // ---- painted foreground ----
+    // a mass of ground or rock in the paintings' manner: shaded from top to bottom, with strata, pebbles, a lit rim
+    function bank(D, K, R, id, d, [top, mid, low], rim, { box = [-500, 700, 2600, 600], stones = 60, strata = 9, line = 5, edge = null } = {}) {
+        const [x0, y0, w, h] = box, f = K.f;
+        D.raw(`<clipPath id="heist-${id}"><path d="${d}"/></clipPath>`);
+        let s = `<path d="${d}" fill="${D.lin(id, [[0, top], [0.28, mid], [1, low]])}"/><g clip-path="url(#heist-${id})">`;
+        for (let i = 0; i < strata; i++) {
+            const y = y0 + (i + R() * 0.7) / strata * h * 0.75;
+            let p = `M${x0} ${f(y)}`;
+            for (let x = x0 + 160; x <= x0 + w; x += 160) p += ` Q${f(x - 80)} ${f(y - 16 + R() * 32)} ${x} ${f(y - 6 + R() * 12)}`;
+            s += `<path d="${p}" fill="none" stroke="${low}" stroke-width="${f(3 + R() * 5)}" opacity=".45"/><path d="${p}" transform="translate(0 5)" fill="none" stroke="${rim}" stroke-width="2" opacity=".28"/>`;
+        }
+        for (let i = 0; i < stones; i++) {
+            const x = x0 + R() * w, y = y0 + R() * R() * h * 0.8, r = 3 + R() * R() * 15;
+            s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(r)}" ry="${f(r * 0.55)}" fill="${low}" opacity=".6"/><ellipse cx="${f(x - r * 0.25)}" cy="${f(y - r * 0.2)}" rx="${f(r * 0.55)}" ry="${f(r * 0.24)}" fill="${rim}" opacity=".5"/>`;
+        }
+        s += `<path d="${d}" transform="translate(0 7)" fill="none" stroke="${rim}" stroke-width="6" opacity=".75"/></g>`;
+        return s + `<path d="${d}" fill="none" stroke="${edge || K.INK}" stroke-width="${line}" stroke-linejoin="round"/>`;
+    }
+    // the outline of rolling ground along y
+    function ridge(y, amp, seed, bottom = 1300) {
+        let d = "";
+        for (let x = -500; x <= 2100; x += 50) d += `${x === -500 ? "M" : "L"}${x} ${(y + Math.sin(x / 210 + seed) * amp + Math.sin(x / 71 + seed * 2) * amp * 0.35).toFixed(1)} `;
+        return d + `L2100 ${bottom} L-500 ${bottom}Z`;
     }
 
     // ---- shared pieces ----
@@ -104,21 +182,40 @@ const Heist = (() => {
     };
     SCENES.hollow = (K, info) => ({
         build: (D, R) => {
-            const { glow, hills, tree, st, f } = K;
-            let b = glow(D, "sun", 330, 260, 330, "#fff0c0", 0.9) + `<circle cx="330" cy="260" r="70" fill="#ffe9a8"/>`;
-            b += `<g opacity=".7">${Array.from({ length: 13 }, (_, i) => tree(i * 140 - 80 + R() * 40, 650, 0.7 + R() * 0.3, ["#f2b07a", "#e8946a", "#f5c48a"][i % 3], "#b8846a")).join("")}</g>`;
-            b += [70, 240, 1500, 1640].map((x, i) => tree(x, 770, 1.15 + R() * 0.25, ["#e8792b", "#d9542a", "#f2a93b"][i % 3], "#7a4a2c")).join("");
-            b += hills(750, 14, "#c8a46a", 4, 1.4, { tufts: 14 });
-            // the oldest oak: crown, trunk, bark, roots and the knothole
-            for (let i = 0; i < 22; i++) { const x = 900 + R() * 640, y = -90 + R() * 190, r = 70 + R() * 70; b += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${["#c9561f", "#e0722a", "#a8461c"][i % 3]}" ${st(5)}/>`; }
-            b += `<path d="M900 900 C990 780 1010 600 990 420 C975 270 960 160 900 20 L1420 20 C1350 170 1330 300 1320 430 C1305 620 1340 780 1440 900Z" fill="#6b4226" ${st(8)}/>`;
+            const { glow, st, f } = K;
+            const trunk = "M900 900 C990 780 1010 600 990 420 C975 270 960 160 900 20 L1420 20 C1350 170 1330 300 1320 430 C1305 620 1340 780 1440 900Z";
+            let b = glow(D, "sun", 330, 260, 330, "#fff0c0", 0.5);
+            b += bank(D, K, R, "far", ridge(748, 16, 4), ["#d2a860", "#9a6c34", "#4e3016"], "#ffe6a8", { box: [-500, 730, 2600, 500], stones: 50 });
+            // the oldest oak: a crown of leaf clusters, each with its own light, and single leaves round them
+            const tones = [["#f08a34", "#b5461a"], ["#ffab44", "#cc6420"], ["#d0602a", "#7c2c14"]];
+            tones.forEach(([lit, dark], i) => D.rad("leaf" + i, [[0, lit], [0.62, lit], [1, dark]], 0.38, 0.3, 0.75));
+            for (let i = 0; i < 26; i++) {
+                const x = 880 + R() * 680, y = -110 + R() * 215, r = 62 + R() * 66;
+                b += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="url(#tv-heist-hollow-leaf${i % 3})" ${st(4)}/>`;
+                for (let k = 0; k < 13; k++) { const a = R() * 6.283, d = r * (0.25 + R() * 0.85), lx = x + Math.cos(a) * d, ly = y + Math.sin(a) * d, c = R() < 0.5 ? "#ffd070" : "#8a3416"; b += `<path d="M${f(lx - 11)} ${f(ly)} q11 -10 22 0 q-11 10 -22 0Z" fill="${c}" opacity=".75" transform="rotate(${f(R() * 360)} ${f(lx)} ${f(ly)})"/>`; }
+            }
+            D.raw(`<clipPath id="heist-trunk"><path d="${trunk}"/></clipPath>`);
+            b += `<path d="${trunk}" fill="${D.lin("bark", [[0, "#2e1a0c"], [0.2, "#704526"], [0.42, "#a06c3e"], [0.7, "#6b4226"], [1, "#241308"]], 0, 0, 1, 0)}"/><g clip-path="url(#heist-trunk)">`;
+            for (let i = 0; i < 34; i++) { const x = 890 + i * 16 + R() * 10, d = `M${f(x - 20 + R() * 10)} 920 C${f(x + 10)} 660 ${f(x - 22 + R() * 16)} 420 ${f(x + 2)} 10`; b += `<path d="${d}" fill="none" stroke="#1f1006" stroke-width="${f(2 + R() * 6)}" opacity=".6"/><path d="${d}" transform="translate(6 0)" fill="none" stroke="#e2a566" stroke-width="2" opacity=".3"/>`; }
+            for (let i = 0; i < 70; i++) { const x = 920 + R() * 500, y = 40 + R() * 840; b += `<path d="M${f(x)} ${f(y)} q${f(8 + R() * 14)} ${f(-4 + R() * 8)} ${f(18 + R() * 24)} 0" fill="none" stroke="#1f1006" stroke-width="3" opacity=".55" stroke-linecap="round"/>`; }
+            for (let i = 0; i < 90; i++) { const x = 910 + R() * 520, y = 560 + R() * R() * 340; b += `<circle cx="${f(x)}" cy="${f(900 - (y - 560))}" r="${f(2 + R() * 7)}" fill="${R() < 0.5 ? "#7c9a34" : "#5a7424"}" opacity=".8"/>`; }
+            b += `</g><path d="${trunk}" fill="none" stroke="${K.INK}" stroke-width="8"/>`;
+            // glowing bracket fungi climbing it
+            [[985, 640, 1], [1010, 560, 0.7], [1345, 560, 1.1], [1325, 470, 0.7], [970, 760, 0.8], [1370, 760, 0.9]].forEach(([x, y, k], i) => {
+                b += glow(D, "fun" + i, x, y + 6, 60 * k, "#ffd36b", 0.55) + `<path d="M${x - 46 * k} ${y} Q${x} ${y - 42 * k} ${x + 46 * k} ${y} Q${x} ${y + 12 * k} ${x - 46 * k} ${y}Z" fill="#c8955a" ${st(4)}/><path d="M${x - 30 * k} ${y - 11 * k} Q${x} ${y - 26 * k} ${x + 30 * k} ${y - 11 * k}" fill="none" stroke="#ffe9b8" stroke-width="3" opacity=".8"/><ellipse cx="${x}" cy="${y + 6 * k}" rx="${26 * k}" ry="${4 * k}" fill="#ffe9a8"/>`;
+            });
             b += `<path d="M990 300 C900 250 860 190 760 180" fill="none" stroke="${K.INK}" stroke-width="48" stroke-linecap="round"/><path d="M990 300 C900 250 860 190 760 180" fill="none" stroke="#6b4226" stroke-width="34" stroke-linecap="round"/>`;
-            b += [[780, 150, 52], [740, 196, 40], [826, 140, 40]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#e0722a" ${st(5)}/>`).join("");
-            for (let i = 0; i < 12; i++) { const x = 1010 + i * 26; b += `<path d="M${f(x - 20 + R() * 10)} 900 C${f(x + 6)} 660 ${f(x - 14 + R() * 12)} 420 ${f(x + 2)} 30" fill="none" stroke="#4a2c18" stroke-width="${f(3 + R() * 4)}" opacity=".65"/>`; }
+            [[780, 150, 52], [740, 196, 40], [826, 140, 40]].forEach(([x, y, r], i) => {
+                b += `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#tv-heist-hollow-leaf${i % 3})" ${st(4)}/>`;
+                for (let k = 0; k < 11; k++) { const a = R() * 6.283, d = r * (0.2 + R() * 0.95), lx = x + Math.cos(a) * d, ly = y + Math.sin(a) * d; b += `<path d="M${f(lx - 10)} ${f(ly)} q10 -9 20 0 q-10 9 -20 0Z" fill="${R() < 0.5 ? "#ffd070" : "#8a3416"}" opacity=".8" transform="rotate(${f(R() * 360)} ${f(lx)} ${f(ly)})"/>`; }
+            });
             b += `<path d="M940 860 Q850 880 760 905 L960 905Z M1400 860 Q1500 880 1600 905 L1380 905Z" fill="#6b4226" ${st(6)}/>`;
             b += `<ellipse cx="1155" cy="370" rx="124" ry="156" fill="#8a5a36" ${st(7)}/><ellipse cx="1155" cy="374" rx="100" ry="132" fill="#170a03" ${st(5)}/>`;
             b += `<g data-k="eyes" style="opacity:0">${glow(D, "eyeg", 1155, 340, 120, "#ffb21e", 0.7)}<g data-k="lids"><path d="M-62 0 Q-36 -30 -10 4 Q-36 18 -62 0Z M62 0 Q36 -30 10 4 Q36 18 62 0Z" fill="#ffd23f"/><ellipse cx="-34" cy="-2" rx="5" ry="12" fill="#3a1200"/><ellipse cx="34" cy="-2" rx="5" ry="12" fill="#3a1200"/></g></g>`;
-            b += hills(850, 12, "#a8782f", 6, 1.3, { tufts: 22 });
+            b += bank(D, K, R, "near", ridge(850, 13, 6), ["#b98634", "#7a4c1e", "#2c1808"], "#ffdc8c", { box: [-500, 835, 2600, 400], stones: 90, strata: 6 });
+            // grass, fallen leaves and the odd acorn along it
+            for (let i = 0; i < 60; i++) { const x = -80 + R() * 1760, y = 862 + R() * R() * 90; b += `<path d="M${f(x)} ${f(y)} l-6 -${f(12 + R() * 14)} M${f(x)} ${f(y)} l3 -${f(15 + R() * 16)} M${f(x)} ${f(y)} l11 -${f(9 + R() * 12)}" stroke="${R() < 0.5 ? "#e8b04a" : "#6e5a1e"}" stroke-width="3" stroke-linecap="round" fill="none"/>`; }
+            for (let i = 0; i < 46; i++) { const x = -80 + R() * 1760, y = 872 + R() * 90, c = ["#e8692a", "#f2a93b", "#b53c1c"][i % 3]; b += `<path d="M${f(x - 13)} ${f(y)} q13 -11 26 0 q-13 11 -26 0Z" fill="${c}" ${st(2)} transform="rotate(${f(R() * 70 - 35)} ${f(x)} ${f(y)})"/>`; }
             b += loser(K, info, 330, 840);
             const front = `<g data-k="thief" style="opacity:0">${Bosses.inner("hollow")}</g>` + page(K, D, info.page, info.loser.color) +
                 Array.from({ length: 18 }, (_, i) => squirrel(K, i)).join("");
@@ -207,19 +304,10 @@ const Heist = (() => {
         build: (D, R) => {
             const { glow, st, f } = K;
             let b = `<g data-k="rays" opacity=".55">${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${i * 300 - 40} -200 L${i * 300 + 70} -200 L${i * 300 + 330} 900 L${i * 300 + 150} 900Z" fill="#cdf6ff" opacity=".17"/>`).join("")}</g>`;
-            // the abyss below the reef, and the drowned city at the bottom of it
-            b += `<rect x="-500" y="880" width="2600" height="1500" fill="${D.lin("deep", [[0, "#0a3a6a", 0], [0.18, "#052444"], [1, "#010812"]])}"/>`;
-            b += glow(D, "citylight", 1260, 1720, 600, "#3fe0ff", 0.4);
-            let wins = "";
-            for (let x = 640; x < 1900; x += 96) {
-                const w = 60 + R() * 40, h = 170 + R() * 240, y = 1830 - h, dome = R() < 0.45;
-                b += `<path d="M${f(x)} 2100 V${f(y)} ${dome ? `a${f(w / 2)} ${f(w / 2)} 0 0 1 ${f(w)} 0` : `L${f(x + w / 2)} ${f(y - 46)} L${f(x + w)} ${f(y)}`} V2100Z" fill="${["#0d4560", "#115272", "#0a3850"][Math.floor(R() * 3)]}" ${st(4)}/>`;
-                for (let j = 0; j < 5; j++) wins += `<rect x="${f(x + 10 + R() * (w - 28))}" y="${f(y + 24 + R() * (h - 60))}" width="10" height="16" rx="3" fill="${R() < 0.5 ? "#ffe08a" : "#8ff6ff"}"/>`;
-            }
-            b += `<g data-k="wins" style="opacity:.12">${wins}</g>`;
-            b += `<path d="M1920 760 Q1620 800 1580 1000 Q1530 1300 1700 1500 L1720 2200 H2200 V760Z" fill="#134a60" ${st(6)}/>`;
+            // the walls of the trench's far side
+            b += bank(D, K, R, "wall", "M1920 760 Q1620 800 1580 1000 Q1530 1300 1700 1500 L1720 2200 H2200 V760Z", ["#2a7a86", "#124456", "#041a28"], "#8fe8dc", { box: [1500, 780, 700, 1500], stones: 70, strata: 16, line: 6 });
             // the reef's seabed, ending at the lip of the trench
-            b += `<path d="M-500 800 Q-100 760 300 810 Q700 850 960 815 Q1060 830 1070 920 Q1050 1000 940 1060 Q820 1180 840 1400 Q800 1700 600 1900 L-500 2100Z" fill="${D.lin("reef", [[0, "#2c7d78"], [0.2, "#1d5f68"], [0.55, "#0d3548"], [1, "#051724"]])}" ${st(7)}/>`;
+            b += bank(D, K, R, "reef", "M-500 800 Q-100 760 300 810 Q700 850 960 815 Q1060 830 1070 920 Q1050 1000 940 1060 Q820 1180 840 1400 Q800 1700 600 1900 L-500 2100Z", ["#3d9a8c", "#1d5a68", "#051b2a"], "#a8f0d8", { box: [-500, 790, 1600, 1250], stones: 130, strata: 14, line: 6 });
             b += `<path d="M-500 860 Q-100 820 300 870 Q700 905 940 875" fill="none" stroke="#5fb8a4" stroke-width="9" opacity=".6" stroke-linecap="round"/>`;
             for (let i = 0; i < 17; i++) { const x = -60 + i * 66 + R() * 30, h = 70 + R() * 190, c = ["#2f9e6b", "#1f7f5a", "#47b57a"][i % 3]; if (x > 230 && x < 480) continue; b += `<path d="M${f(x)} 830 q-26 ${f(-h * 0.3)} 4 ${f(-h * 0.55)} t-2 ${f(-h * 0.45)}" fill="none" stroke="${c}" stroke-width="${f(8 + R() * 6)}" stroke-linecap="round"/>`; }
             [[90, 826, "#ff6f91"], [560, 842, "#b57aff"], [640, 850, "#ffa24a"], [930, 828, "#ff6f91"]].forEach(([x, y, c]) => { b += `<g transform="translate(${x} ${y})">${[[-30, -50], [0, -72], [28, -44]].map(([dx, dy]) => `<path d="M0 0 Q${dx * 0.3} ${dy * 0.4} ${dx} ${dy}" fill="none" stroke="${K.INK}" stroke-width="18" stroke-linecap="round"/><path d="M0 0 Q${dx * 0.3} ${dy * 0.4} ${dx} ${dy}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round"/>`).join("")}</g>`; });
@@ -227,12 +315,16 @@ const Heist = (() => {
             for (let i = 0; i < 11; i++) { const y = 990 + i * 96 + R() * 30; b += `<path d="M-500 ${f(y)} Q${f(-100 + R() * 200)} ${f(y - 34 + R() * 30)} ${f(300 + R() * 150)} ${f(y + R() * 30)} T${f(930 - i * 24 - R() * 60)} ${f(y + 6)}" fill="none" stroke="${i % 2 ? "#4d9a96" : "#031019"}" stroke-width="${f(4 + R() * 6)}" opacity="${i % 2 ? 0.28 : 0.5}" stroke-linecap="round"/>`; }
             [[760, 1190, "#7dffd4"], [610, 1380, "#c49bff"], [790, 1560, "#7ae9ff"], [520, 1690, "#ff9ad0"], [880, 1075, "#7ae9ff"], [330, 1500, "#7dffd4"]].forEach(([x, y, c], i) => {
                 b += glow(D, "cr" + i, x, y - 30, 130, c, 0.5) + `<path d="M${x - 96} ${y + 8} Q${x} ${y - 22} ${x + 92} ${y + 4} L${x + 60} ${y + 34} H${x - 66}Z" fill="#12404c" ${st(5)}/>`;
-                b += [[-34, -52, 15], [-4, -88, 19], [30, -60, 14], [54, -34, 10]].map(([dx, dy, w]) => `<path d="M${x + dx - w} ${y - 4} L${x + dx - w * 0.5} ${y + dy * 0.8} L${x + dx} ${y + dy} L${x + dx + w * 0.6} ${y + dy * 0.74} L${x + dx + w} ${y - 4}Z" fill="${c}" ${st(3)}/>`).join("");
+                b += [[-34, -52, 15], [-4, -88, 19], [30, -60, 14], [54, -34, 10]].map(([dx, dy, w]) => `<path d="M${x + dx - w} ${y - 4} L${x + dx - w * 0.5} ${y + dy * 0.8} L${x + dx} ${y + dy} L${x + dx + w * 0.6} ${y + dy * 0.74} L${x + dx + w} ${y - 4}Z" fill="${c}" ${st(3)}/>` +
+                    `<path d="M${x + dx} ${y + dy} L${x + dx + w * 0.6} ${y + dy * 0.74} L${x + dx + w} ${y - 4} H${x + dx}Z" fill="#041e30" opacity=".42"/><path d="M${x + dx - w * 0.5} ${y + dy * 0.8} L${x + dx} ${y + dy} V${y - 8}" fill="none" stroke="#fff" stroke-width="2.5" opacity=".75"/>`).join("");
             });
-            // the city's great arch round the place the king comes up, with pearl lamps
-            b += `<path d="M900 2100 V1560 C900 1180 1640 1180 1640 1560 V2100 H1570 V1570 C1570 1270 970 1270 970 1570 V2100Z" fill="#14556e" ${st(6)}/>`;
-            for (let i = 0; i <= 10; i++) { const a = Math.PI * (1 - i / 10), x = 1270 + Math.cos(a) * 335, y = 1560 - Math.sin(a) * 255; b += glow(D, "pl" + i, x, y, 34, "#bff6ff", 0.7) + `<circle cx="${f(x)}" cy="${f(y)}" r="9" fill="#eafcff" ${st(3)}/>`; }
-            [935, 1605].forEach(x => { for (let y = 1620; y < 2000; y += 76) b += `<rect x="${x - 48}" y="${y}" width="96" height="16" rx="5" fill="#2a7d92" ${st(4)}/>`; });
+            // drowned stonework caught on the way down: fallen column drums, broken capitals, weed hanging off them
+            [[170, 1130, -14, 1], [430, 1290, 11, 0.8], [90, 1560, 22, 0.9], [620, 1100, -28, 0.65], [560, 1880, 8, 1.1], [180, 1840, -9, 0.7]].forEach(([x, y, a, k], n) => {
+                b += `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><rect x="-92" y="-30" width="184" height="60" rx="9" fill="${D.lin("drum" + n, [[0, "#8fd0c8"], [0.35, "#3f8288"], [1, "#0c2c3c"]])}" ${st(5)}/>` +
+                    [-20, -7, 7, 20].map(v => `<path d="M-88 ${v} H88" stroke="#0a2a38" stroke-width="3" opacity=".55"/><path d="M-88 ${v + 3} H88" stroke="#bff0e0" stroke-width="1.5" opacity=".35"/>`).join("") +
+                    `<rect x="-108" y="-38" width="22" height="76" rx="6" fill="#4a949a" ${st(4)}/><rect x="86" y="-38" width="22" height="76" rx="6" fill="#2a6a76" ${st(4)}/>` +
+                    [-60, -8, 46].map(v => `<path d="M${v} 28 q-12 26 4 46 t-4 40" fill="none" stroke="#3fae78" stroke-width="7" stroke-linecap="round" opacity=".85"/>`).join("") + `</g>`;
+            });
             b += loser(K, info, 340, 820);
             const front = `<g data-k="thief" style="opacity:0">${Bosses.inner("atlantis")}</g>` + page(K, D, info.page, info.loser.color) +
                 `<g data-k="streak" style="opacity:0"><path d="M-900 0 L-120 -26 L-120 26Z" fill="${D.lin("str", [[0, "#bff6ff", 0], [1, "#ffffff", 0.9]], 0, 0, 1, 0)}"/></g>` + trident(K);
@@ -278,7 +370,6 @@ const Heist = (() => {
             if (t > 4.5 && !s.once("yank")) s.tone({ f: 520, f2: 70, type: "sawtooth", d: 1.7, v: 0.05 });
             // down there: the city wakes and its king comes up to meet his prize
             if (t > 5.3 && t < 7.3) s.say("");
-            s.setStyle("wins", "opacity", 0.12 + 0.88 * seg(t, 6.0, 7.5));
             const rise = seg(t, 6.45, 7.45, x => 1 - Math.pow(1 - x, 3));
             s.set("thief", bossAt(1270, lerp(2150, 1660, rise) + Math.sin(t * 1.9) * 8, 1.95, Math.sin(t * 1.2) * 2));
             s.setStyle("thief", "opacity", t > 6.4 ? 1 : 0);
@@ -306,12 +397,14 @@ const Heist = (() => {
     // =============================================================================================
     SCENES.dunes = (K, info) => ({
         build: (D, R) => {
-            const { glow, hills, palm, st, f } = K;
-            let b = glow(D, "sun", 1240, 230, 360, "#fff1b0", 0.9) + `<circle cx="1240" cy="230" r="96" fill="#fff6c8"/>`;
-            b += `<path d="M70 640 L290 350 L510 640Z M390 640 L540 440 L690 640Z" fill="#c9823f" ${st(5)}/><path d="M290 350 L510 640 L330 640Z M540 440 L690 640 L564 640Z" fill="#a8642c" opacity=".8"/>`;
-            b += hills(630, 40, "#e3a95e", 41, 1.3) + hills(700, 26, "#d6964c", 42, 1.1) + palm(1420, 720, 0.9, -1) + palm(1500, 735, 0.65);
-            b += `<g transform="translate(1180 730) rotate(8)"><path d="M-30 40 V-120 L0 -146 L30 -120 V40Z" fill="#b87a3e" ${st(5)}/>${[-96, -66, -36, -6].map(y => `<path d="M-14 ${y} h28 M-8 ${y + 12} h16" stroke="#7a4a1c" stroke-width="4"/>`).join("")}</g>`;
-            b += hills(760, 12, "#eab56c", 43, 1.5);
+            const { glow, palm, st, f } = K;
+            let b = glow(D, "sun", 1240, 230, 360, "#fff1b0", 0.35);
+            b += bank(D, K, R, "mid", ridge(704, 30, 42), ["#e8ae62", "#b87436", "#6a3a18"], "#ffe4a8", { box: [-500, 670, 2600, 500], stones: 24, strata: 12, line: 4 });
+            b += palm(1420, 720, 0.9, -1) + palm(1500, 735, 0.65);
+            // a leaning obelisk, carved and lit
+            b += `<g transform="translate(1180 730) rotate(8)"><path d="M-30 40 V-120 L0 -146 L30 -120 V40Z" fill="${D.lin("obe", [[0, "#e8b878"], [0.5, "#b87a3e"], [1, "#6a3c18"]], 0, 0, 1, 0)}" ${st(5)}/><path d="M-30 -120 L0 -146 L30 -120 L0 -110Z" fill="#ffd86a" ${st(4)}/>` +
+                `<path d="M0 -110 V40" stroke="#7a4a1c" stroke-width="3" opacity=".5"/>${[-96, -66, -36, -6].map((y, i) => `<path d="M-18 ${y} h14 M-12 ${y + 12} h10 M${i % 2 ? 8 : 14} ${y} a5 5 0 1 0 .1 0 M8 ${y + 14} l8 -6 l6 8" fill="none" stroke="#5a3210" stroke-width="3.5"/>`).join("")}</g>`;
+            b += bank(D, K, R, "front", ridge(766, 13, 43), ["#f6c880", "#d09048", "#84501f"], "#fff0c0", { box: [-500, 752, 2600, 450], stones: 40, strata: 15, line: 4 });
             b += loser(K, info, 320, 830);
             // the sand turning under the page
             b += `<g data-k="swirl" style="opacity:0"><g transform="translate(700 840)"><g data-k="funnel"><ellipse rx="250" ry="62" fill="${D.rad("fun", [[0, "#3a1c08"], [0.45, "#8a5222"], [1, "#d6964c", 0]])}"/></g>` +
@@ -319,7 +412,11 @@ const Heist = (() => {
             const under = page(K, D, info.page, info.loser.color) + `<g data-k="thief" style="opacity:0">${Bosses.inner("dunes")}</g>` +
                 `<g data-k="mound" style="opacity:0"><path d="M-110 20 Q-60 -58 0 -50 Q66 -60 112 20Z" fill="#d6964c" ${st(5)}/><path d="M-56 -22 Q0 -48 60 -20" fill="none" stroke="#fbe0a8" stroke-width="6" stroke-linecap="round"/></g>`;
             let fore = `<g data-k="pit" style="opacity:0"><g transform="translate(1130 866)"><g data-k="pitIn"><ellipse rx="300" ry="66" fill="#2a1206" ${st(7)}/><ellipse rx="220" ry="40" fill="#120602"/></g></g></g>`;
-            fore += `<path d="M-300 884 Q100 856 440 888 Q620 904 760 890 L800 1200 H-300Z" fill="#c9843c" ${st(6)}/><path d="M1500 892 Q1660 862 1900 884 V1200 H1420Z" fill="#c9843c" ${st(6)}/>`;
+            fore += bank(D, K, R, "lipl", "M-300 884 Q100 856 440 888 Q620 904 760 890 L800 1200 H-300Z", ["#dc9a4c", "#a8662a", "#4e2a10"], "#ffdc98", { box: [-300, 868, 1100, 300], stones: 45, strata: 10, line: 6 });
+            fore += bank(D, K, R, "lipr", "M1500 892 Q1660 862 1900 884 V1200 H1420Z", ["#dc9a4c", "#a8662a", "#4e2a10"], "#ffdc98", { box: [1420, 870, 480, 300], stones: 20, strata: 10, line: 6 });
+            // gold and bones the sand has given up
+            [[110, 940, 1], [1620, 948, 0.8]].forEach(([x, y, k], n) => { for (let i = 0; i < 26; i++) { const dx = (R() - 0.5) * 150 * k, dy = -Math.max(0, 1 - Math.abs(dx) / (75 * k)) * 34 * k * R(); fore += `<ellipse cx="${f(x + dx)}" cy="${f(y + dy)}" rx="${f(10 * k)}" ry="${f(5.5 * k)}" fill="${["#ffe08a", "#e8b030", "#a8741a"][i % 3]}" ${st(2)}/>`; } fore += K.sparkle(x + 12, y - 30 * k, 0.8); });
+            fore += [0, 1, 2, 3].map(i => `<path d="M${505 + i * 34} 962 q${-14 - i * 2} -${74 - i * 11} ${24} -${96 - i * 15}" fill="none" stroke="${K.INK}" stroke-width="15" stroke-linecap="round"/><path d="M${505 + i * 34} 962 q${-14 - i * 2} -${74 - i * 11} ${24} -${96 - i * 15}" fill="none" stroke="#f2e2c0" stroke-width="8" stroke-linecap="round"/>`).join("");
             for (let i = 0; i < 26; i++) fore += `<path d="M${f(-60 + R() * 1750)} ${f(912 + R() * 120)} q34 -9 68 2" fill="none" stroke="#a8682a" stroke-width="4" stroke-linecap="round"/>`;
             return { back: b, under, front: `<g data-k="fore">${fore}</g>` };
         },
@@ -382,14 +479,19 @@ const Heist = (() => {
         `<path d="M-14 ${-len * 0.9} L0 ${-len - 14} L-2 ${-len * 0.66}Z M-22 ${-len * 0.45} L-4 ${-len * 0.5} L-16 -4Z" fill="#6a4a6a" opacity=".85"/><path d="M-22 ${-len * 0.56} L4 ${-len * 0.5} L24 ${-len * 0.57} M-4 -2 L8 ${-len * 0.28} L-2 ${-len * 0.5}" fill="none" stroke="#ff8a2a" stroke-width="6" stroke-linecap="round"/></g></g>`;
     SCENES.cave = (K, info) => ({
         build: (D, R) => {
-            const { glow, hills, st, f } = K;
-            let b = glow(D, "mouth", 820, 170, 380, "#ff8a2a", 0.7);
-            b += `<path d="M150 720 L650 190 Q720 150 760 196 Q820 160 880 194 Q930 150 990 188 L1480 720Z" fill="#5a302c" ${st(6)}/>`;
-            b += `<path d="M760 198 Q770 340 700 470 Q650 590 690 720 M880 196 Q900 320 970 420 Q1030 540 1010 720" fill="none" stroke="#ff7a1f" stroke-width="22" stroke-linecap="round"/><path d="M760 198 Q770 340 700 470 Q650 590 690 720 M880 196 Q900 320 970 420 Q1030 540 1010 720" fill="none" stroke="#ffd04a" stroke-width="8" stroke-linecap="round"/>`;
-            b += hills(690, 26, "#43241f", 51, 1.2);
-            b += `<path d="M-300 760 Q200 730 700 756 Q1200 780 1900 748 V820 H-300Z" fill="${D.lin("lv", [[0, "#ffd04a"], [1, "#e0400e"]])}" ${st(5)}/>`;
-            b += hills(795, 10, "#2f1c1d", 52, 1.4);
-            for (let i = 0; i < 20; i++) { const x = -80 + i * 92 + R() * 40, h = 30 + R() * 80; if (x > 520 && x < 920) continue; b += `<path d="M${f(x - 26)} 812 L${f(x - 6)} ${f(812 - h)} L${f(x + 8)} ${f(812 - h * 0.7)} L${f(x + 30)} 812Z" fill="#241418" ${st(4)}/>`; }
+            const { glow, st, f } = K;
+            let b = glow(D, "mouth", 820, 170, 380, "#ff8a2a", 0.3);
+            // the river of lava, bright at its heart, with rafts of crust riding it
+            b += glow(D, "river", 800, 790, 520, "#ff7a1f", 0.55);
+            b += `<path d="M-500 760 Q200 730 700 756 Q1200 780 2100 748 V850 H-500Z" fill="${D.lin("lv", [[0, "#fff0a0"], [0.3, "#ffb02e"], [0.7, "#e8480e"], [1, "#8a1c06"]])}" ${st(4)}/>`;
+            for (let i = 0; i < 46; i++) { const x = -200 + R() * 2000, y = 764 + R() * 38, w = 18 + R() * 52; b += `<path d="M${f(x - w)} ${f(y)} L${f(x - w * 0.4)} ${f(y - 8)} L${f(x + w * 0.5)} ${f(y - 6)} L${f(x + w)} ${f(y + 2)} L${f(x + w * 0.3)} ${f(y + 8)} L${f(x - w * 0.6)} ${f(y + 7)}Z" fill="#35130e" stroke="#ff8a2a" stroke-width="2.5"/>`; }
+            for (let i = 0; i < 18; i++) { const x = -150 + R() * 1900, y = 760 + R() * 36; b += `<path d="M${f(x)} ${f(y)} q22 -7 46 0" fill="none" stroke="#fff6c8" stroke-width="3" stroke-linecap="round" opacity=".8"/>`; }
+            b += bank(D, K, R, "shore", ridge(806, 9, 52), ["#5a2c22", "#2c1614", "#10080a"], "#ff8a3a", { box: [-500, 792, 2600, 450], stones: 90, strata: 8 });
+            // clusters of black glass along the shore
+            for (let i = 0; i < 20; i++) {
+                const x = -80 + i * 92 + R() * 40, h = 34 + R() * 90; if (x > 520 && x < 920) continue;
+                for (const [dx, k, w] of [[-22, 0.55, 15], [20, 0.68, 16], [0, 1, 24]]) b += `<path d="M${f(x + dx - w)} 826 L${f(x + dx - w * 0.2)} ${f(826 - h * k)} L${f(x + dx)} 826Z" fill="#4a2838" ${st(3)}/><path d="M${f(x + dx)} 826 L${f(x + dx - w * 0.2)} ${f(826 - h * k)} L${f(x + dx + w)} 826Z" fill="#1a0c16" ${st(3)}/><path d="M${f(x + dx - w * 0.2)} ${f(826 - h * k)} L${f(x + dx - w)} 826" stroke="#ff9a52" stroke-width="2" opacity=".8"/>`;
+            }
             b += loser(K, info, 300, 850);
             const crack = ["M720 868 L640 846 L586 862 L500 838 L430 856", "M720 868 L810 892 L866 874 L950 900 L1050 882 L1120 904", "M720 868 L700 832 L728 806 L706 792", "M720 868 L668 900 L690 930 L620 962", "M720 868 L790 842 L846 850 L900 818", "M720 868 L748 912 L730 950 L764 996"];
             b += `<g data-k="cracks">${glow(D, "crg", 720, 868, 330, "#ff8a2a", 0.65, "crglow")}${crack.map((d, i) => `<path data-k="cr${i}" d="${d}" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" fill="none" stroke="#ff6a1f" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path data-k="crc${i}" d="${d}" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}</g>`;
@@ -399,7 +501,7 @@ const Heist = (() => {
                 finger(K, 0, -74, 128) + finger(K, 1, -24, 176) + finger(K, 2, 30, 184) + finger(K, 3, 80, 134) +
                 `<g transform="translate(-96 -6)"><g data-k="fg4"><path d="M0 24 L-58 -6 L-76 -52 L-62 -108 L-36 -60 L-22 -36 L14 -28Z" fill="#2a1c26" ${st(6)}/><path d="M-56 -40 L-30 -26 L2 -4" fill="none" stroke="#ff8a2a" stroke-width="6" stroke-linecap="round"/></g></g></g>`;
             const under = page(K, D, info.page, info.loser.color) + hand + `<g data-k="thief" style="opacity:0">${Bosses.inner("cave")}</g>`;
-            let fore = `<path d="M-300 904 Q60 880 330 912 Q480 930 560 918 L600 1200 H-300Z M880 928 Q1080 940 1300 906 Q1600 876 1900 900 V1200 H840Z" fill="#1d1013" ${st(6)}/><path d="M560 918 Q720 944 880 928 L840 1200 H600Z" fill="#1d1013" ${st(6)}/>`;
+            let fore = bank(D, K, R, "ledge", "M-300 904 Q60 880 330 912 Q480 930 560 918 Q720 944 880 928 Q1080 940 1300 906 Q1600 876 1900 900 V1200 H-300Z", ["#3c1e1c", "#1d1013", "#090406"], "#ff7a2a", { box: [-300, 885, 2200, 300], stones: 70, strata: 7, line: 6 });
             for (let i = 0; i < 16; i++) { const x = -40 + R() * 1700; fore += `<path d="M${f(x)} ${f(938 + R() * 90)} l${f(20 + R() * 30)} ${f(-6 + R() * 14)} l${f(16 + R() * 26)} ${f(-8 + R() * 14)}" fill="none" stroke="#ff6a1f" stroke-width="4" stroke-linecap="round" opacity=".8"/>`; }
             return { back: b, under, front: `<g>${fore}</g>` };
         },
