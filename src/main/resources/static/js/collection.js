@@ -151,14 +151,18 @@ const Collection = (() => {
     join(HIGHLIGHTS, more("highlight", "highlight", Cosmetics.HIGHLIGHTS.map(([name, r, sel, word, fx]) => ({ name, sel, word, fx, r }))));
     join(EFFECTS, more("effect", "effect", Cosmetics.EFFECTS.map(([name, r, bursts]) => ({ name, bursts, r }))));
     join(TRAILS, more("trail", "trail", Cosmetics.TRAILS.map(([name, r, burst]) => ({ name, burst, r }))));
-    // the fifteen bosses of the main road, as an icon each and a banner of each one's lair
+    // every boss, as an icon and as a banner of its lair
     const bossLook = (kind, name) => Cosmetics.BOSS_WORLDS.map(([world, r]) => ({ id: `${kind}-boss-${world}`, kind, boss: world, name: name(Bosses.info(world).name), rarity: RARITY[r] }));
     const ICONS = byRank([...more("icon", "icon", Cosmetics.ICONS), ...bossLook("icon", n => n)]);
     const BANNERS = byRank([...more("banner", "banner", Cosmetics.BANNERS), ...bossLook("banner", n => n + "'s Lair")]);
 
     const HERO = (typeof Hero !== "undefined" ? Hero.QUEST_PARTS : []).map(p => ({ id: p.id, kind: "hero", name: p.name, key: p.key, index: p.index, rarity: "epic" }));
-    const EVERYTHING = () => [...ICONS, ...BANNERS, ...COLOURS, ...LETTERS, ...EFFECTS, ...TRAILS, ...HIGHLIGHTS, ...HERO];
-    const ITEMS = Object.fromEntries(EVERYTHING().map(x => [x.id, x]));
+    const ALL = () => [...ICONS, ...BANNERS, ...COLOURS, ...LETTERS, ...EFFECTS, ...TRAILS, ...HIGHLIGHTS, ...HERO];
+    const ITEMS = Object.fromEntries(ALL().map(x => [x.id, x]));
+    // a secret boss's looks aren't listed, counted or won until you've found its world
+    const secret = x => !!x.boss && typeof BossLooks !== "undefined" && BossLooks.hidden(x.boss);
+    const shown = list => list.filter(x => !secret(x));
+    const EVERYTHING = () => shown(ALL());
     // what each kind is called, and which saved field says the one in use
     const KIND = {
         icon: { tab: "Player Icons", field: "icon", list: ICONS, suffix: "Icon" },
@@ -370,9 +374,9 @@ const Collection = (() => {
                 U.el("button", { type: "button", class: "coll-close", "aria-label": "Close", onclick: close }, U.icon("close")));
             const tabs = U.el("div", { class: "coll-tabs", role: "tablist" },
                 ...Object.entries(KIND).map(([k, info]) => U.el("button", { type: "button", role: "tab", "aria-selected": String(tab === k), class: tab === k ? "on" : "", onclick: () => { Sound.play("select"); tab = k; draw(); } },
-                    U.el("b", { text: info.tab }), U.el("small", { text: `${info.list.filter(x => owns(x.id)).length} of ${info.list.length}` }))));
+                    U.el("b", { text: info.tab }), U.el("small", { text: `${shown(info.list).filter(x => owns(x.id)).length} of ${shown(info.list).length}` }))));
             // the list (common first, legendary last), All / Owned on top, and down the right side a button for each rarity
-            const all = KIND[tab].list;
+            const all = shown(KIND[tab].list);
             const byRarity = list => (show === "Owned" ? list.filter(x => owns(x.id)) : list).filter(x => rarity === "All" || x.rarity === rarity);
             const main = U.el("div", { class: "coll-main" });
             main.appendChild(U.el("div", { class: "coll-filters" }, ...["All", "Owned"].map(f =>
@@ -402,6 +406,13 @@ const Collection = (() => {
             if (x.id && (kind === "effect" || kind === "trail")) {
                 picture = U.el("button", { type: "button", class: "cl-play", title: "See it", "aria-label": `See ${x.name}` }, picture);
                 picture.addEventListener("click", () => { const [cx, cy] = center(picture); if (kind === "effect") playEffect(x, cx, cy); else for (let i = 0; i < 3; i++) setTimeout(() => playTrail(x, cx, cy), i * 120); });
+            }
+            // a boss does its worst when its picture is pressed
+            if (x.boss) {
+                picture = U.el("button", { type: "button", class: "cl-play look", title: "Press for its attack", "aria-label": `${x.name} attacks` }, picture);
+                const host = picture;
+                host.addEventListener("click", () => BossLooks.burst(host.querySelector(".bl")));
+                BossLooks.follow(host);
             }
             return U.el("div", { class: "cl-tile" + (on ? " on" : "") + (have ? "" : " locked") + (x.rarity ? " r-" + x.rarity : ""), style: x.rarity ? { "--rc": RARITY_COLOR[x.rarity] } : {} },
                 picture,

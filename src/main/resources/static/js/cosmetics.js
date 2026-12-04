@@ -27,17 +27,14 @@ const Cosmetics = (() => {
         ["Magician", "tophat", "#a86ae8", "#26104a", "orbit", "e"], ["Fleur de Lis", "fleur", "#3a5ae0", "#0a1250", "rays", "e"],
         ["Gold Medal", "medal", "#ffe88a", "#c8780a", "rays", "l"], ["Cosmic Swirl", "swirl", "#6a4aff", "#12063a", "rainbow", "l"], ["Firework", "firecracker", "#2a1450", "#05020f", "rainbow", "l"]
     ].map(([name, glyph, a, b, move, r]) => ({ name, glyph, a, b, move, r }));
-    // the bosses of the fifteen worlds, as icons that keep their own movements
+    // every boss, as an icon that attacks (boss-looks.js); the secret worlds' show only once you've found them
     const BOSS_WORLDS = [["paper", "e"], ["garden", "e"], ["squirrel", "e"], ["candy", "e"], ["ocean", "e"], ["snow", "e"], ["rain", "e"], ["sky", "e"], ["desert", "e"], ["carnival", "e"],
-        ["arcade", "l"], ["robot", "l"], ["library", "l"], ["volcano", "l"], ["space", "l"]];
+        ["arcade", "l"], ["robot", "l"], ["library", "l"], ["volcano", "l"], ["space", "l"],
+        ["rift", "l"], ["hollow", "l"], ["atlantis", "l"], ["dunes", "l"], ["cave", "l"]];
 
     function icon(item, { live = false } = {}) {
         if (!item || !item.id) return U.el("span", { class: "pi pi-none", "aria-hidden": "true" });
-        if (item.boss) {
-            const b = Bosses.info(item.boss), art = Bosses.svg(item.boss).replace('viewBox="0 0 240 240"', 'viewBox="26 18 188 188"');
-            return U.el("span", { class: "pi pi-boss r-" + item.rarity + (live ? " live" : ""), "aria-hidden": "true", style: { "--a": b.arena[0], "--b": b.arena[1] } },
-                U.el("span", { class: "pi-art", html: art }));
-        }
+        if (item.boss) { const el = BossLooks.icon(item.boss, item.rarity); el.classList.toggle("live", live); return el; }
         return U.el("span", { class: `pi r-${item.rarity}${item.move ? " pi-" + item.move : ""}${live ? " live" : ""}`, "aria-hidden": "true", style: { "--a": item.a, "--b": item.b } },
             item.move === "rays" || item.move === "orbit" || item.move === "shine" ? U.el("i", { class: "pi-fx" }) : null,
             U.el("span", { class: "pi-art", html: Glyph.svg(item.glyph) }));
@@ -68,12 +65,7 @@ const Cosmetics = (() => {
 
     function banner(item, { live = false } = {}) {
         if (!item || !item.id) return U.el("span", { class: "bn bn-none", "aria-hidden": "true" });
-        if (item.boss) {
-            const b = Bosses.info(item.boss);
-            return U.el("span", { class: "bn bn-lair r-" + item.rarity + (live ? " live" : ""), "aria-hidden": "true", style: { "--a": b.arena[0], "--b": b.arena[1], "--c": b.color } },
-                U.el("i", { class: "bn-1" }), U.el("i", { class: "bn-2" }),
-                U.el("span", { class: "bn-boss", html: Bosses.svg(item.boss).replace('viewBox="0 0 240 240"', 'viewBox="10 20 220 170"') }));
-        }
+        if (item.boss) { const el = BossLooks.banner(item.boss, item.rarity); el.classList.toggle("live", live); return el; }
         return U.el("span", { class: `bn bn-${item.style} r-${item.rarity}${live ? " live" : ""}`, "aria-hidden": "true", style: { "--a": item.a, "--b": item.b, "--c": item.c } },
             U.el("i", { class: "bn-1" }), U.el("i", { class: "bn-2" }));
     }

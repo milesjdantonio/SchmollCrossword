@@ -1,0 +1,146 @@
+/* The bosses' attacks as player icons and banners (boss-looks.js). Every scene runs on the same four-second loop:
+     0-25%   at rest (a paused look shows this, so it's a clean portrait)
+     25-44%  winding up
+     44-54%  the attack crosses
+     54-80%  it lands, and the damage shows
+     80-100% back to rest
+   Squares and effects move by transform and opacity. */
+.bl { --run: 4s linear -.8s infinite; }
+.pi.bl { overflow: hidden; }
+.bl .bl-stage { position: absolute; inset: 0; display: block; translate: calc(var(--lx, 0) * 7%) calc(var(--ly, 0) * 5%); transition: translate .18s ease-out; animation: bl-shake var(--run); }
+.bl svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pi.bl .bl-stage > * { position: absolute; inset: 0; display: block; }
+.pi.bl .bl-actor { transform-origin: 50% 88%; z-index: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+.bl .bl-back { z-index: 0; }
+.bl .bl-front { z-index: 2; pointer-events: none; }
+.bl .bl-fx g[class] { transform-box: fill-box; transform-origin: center; opacity: 0; }
+.bl .bl-fx g[class=""] { opacity: 1; }
+.bl .bl-aura { position: absolute; inset: -30%; display: block; background: repeating-conic-gradient(color-mix(in srgb, var(--c) 55%, transparent) 0 9deg, transparent 9deg 30deg); -webkit-mask: radial-gradient(closest-side, #000 20%, transparent 80%); mask: radial-gradient(closest-side, #000 20%, transparent 80%); animation: bl-aura var(--run); }
+.bl .bl-flash { position: absolute; inset: 0; z-index: 3; display: block; background: var(--flash, #fff); opacity: 0; pointer-events: none; animation: bl-flash var(--run); }
+@keyframes bl-aura { 0%, 25% { transform: rotate(0) scale(1); opacity: .5; } 54% { transform: rotate(70deg) scale(1.25); opacity: 1; } 100% { transform: rotate(120deg) scale(1); opacity: .5; } }
+@keyframes bl-flash { 0%, 53.5% { opacity: 0; } 54.5% { opacity: .75; } 61%, 100% { opacity: 0; } }
+@keyframes bl-shake { 0%, 53%, 66%, 100% { transform: none; } 55% { transform: translate(-3%, 2%); } 57% { transform: translate(3%, -2%); } 59% { transform: translate(-2%, -1%); } 61% { transform: translate(2%, 1%); } 63% { transform: translate(-1%, 0); } }
+
+/* ---------- the banner's stage: the boss on the right, the squares it attacks, and what crosses between ----------
+   The stage keeps one shape, against the right edge, however wide the banner is: a longer banner has clear room on the
+   left for a name, and every distance in it stays true. */
+.bn-lair.bl .bl-stage { left: auto; height: 100%; aspect-ratio: 2.7; max-width: 100%; }
+.bn-lair.bl .bn-boss { position: absolute; right: 1%; top: -8%; bottom: -12%; aspect-ratio: 220 / 200; z-index: 2; transform-origin: 50% 85%; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35)); }
+.bn-lair.bl:not(.bl-plain):not(.bl-secret) .bn-boss { animation: none; }
+.bn-lair .bl-word { position: absolute; left: 28%; top: var(--y, 55%); display: flex; gap: 3px; height: 36%; translate: -50% -50%; }
+.bn-lair .bl-sq { position: relative; display: block; height: 100%; aspect-ratio: 1; }
+.bn-lair .bl-sq svg, .bn-lair .bl-sq em { position: absolute; inset: 0; display: block; transform-origin: 50% 90%; }
+.bn-lair .bl-sq svg { animation: var(--run); animation-delay: calc(-.8s + var(--n) * .07s); }
+.bn-lair .bl-sq em { z-index: 1; opacity: 0; animation: var(--run); animation-delay: calc(-.8s + var(--n) * .07s); }
+.bn-lair .bl-flight { position: absolute; inset: 0; display: block; z-index: 2; pointer-events: none; }
+.bn-lair .bl-ammo { position: absolute; left: 66%; top: var(--y, 55%); display: block; height: 40%; aspect-ratio: 1.5; translate: -50% -50%; }
+.bn-lair .bl-puff { position: absolute; left: 28%; top: var(--y, 55%); display: block; height: 100%; aspect-ratio: 1; translate: -50% -50%; z-index: 2; opacity: 0; pointer-events: none; animation: bl-puff var(--run); }
+@keyframes bl-puff { 0%, 53.5% { opacity: 0; transform: scale(.2); } 55% { opacity: 1; transform: scale(.7); } 68% { opacity: .8; transform: scale(1.15) rotate(12deg); } 76%, 100% { opacity: 0; transform: scale(1.35) rotate(18deg); } }
+/* thrown in a line, or lobbed */
+.th-shot .bl-flight, .th-arc .bl-flight { animation: bl-cross var(--run); opacity: 0; }
+@keyframes bl-cross { 0%, 43.5% { transform: translateX(0); opacity: 0; } 44% { transform: translateX(0); opacity: 1; } 54% { transform: translateX(-37%); opacity: 1; } 54.5%, 100% { transform: translateX(-37%); opacity: 0; } }
+.th-arc .bl-ammo { animation: bl-lob var(--run); }
+@keyframes bl-lob { 0%, 44% { transform: translateY(0) rotate(0) scale(.7); } 49% { transform: translateY(-75%) rotate(-190deg) scale(1.15); } 54%, 100% { transform: translateY(0) rotate(-380deg) scale(1.3); } }
+
+/* what happens to the squares */
+.hit-erase .bl-sq svg { animation-name: sq-erase; }
+@keyframes sq-erase { 0%, 47% { clip-path: inset(-8% -8% -8% -8%); transform: none; opacity: 1; } 49% { transform: rotate(-9deg); } 53% { transform: rotate(9deg); } 66% { clip-path: inset(-8% 108% -8% -8%); transform: rotate(-4deg); opacity: 1; } 67%, 84% { clip-path: inset(-8% 108% -8% -8%); opacity: 0; transform: scale(.2); } 85% { clip-path: inset(-8% -8% -8% -8%); opacity: 0; transform: scale(.2); } 91% { opacity: 1; transform: scale(1.2); } 95%, 100% { transform: none; opacity: 1; clip-path: inset(-8% -8% -8% -8%); } }
+.hit-ink .bl-sq svg { animation-name: sq-jolt; }
+.hit-ink .bl-sq em { border-radius: 46% 54% 50% 50% / 55% 48% 52% 45%; background: radial-gradient(circle at 34% 30%, #6a4fb0 0 8%, #170a2e 20%); animation-name: sq-ink; }
+@keyframes sq-jolt { 0%, 53% { transform: none; } 55% { transform: translateX(-22%) rotate(-22deg); } 60% { transform: translateX(-10%) rotate(10deg); } 66% { transform: rotate(-6deg); } 72%, 100% { transform: none; } }
+@keyframes sq-ink { 0%, 53.5% { opacity: 0; transform: scale(.2); } 56% { opacity: 1; transform: scale(1.35); } 62% { transform: scale(1.12) rotate(14deg); } 76% { opacity: 1; transform: scale(1.1) translateY(4%); } 88%, 100% { opacity: 0; transform: scale(.9, 1.5) translateY(30%); } }
+.hit-crush .bl-sq svg { animation-name: sq-crush; }
+@keyframes sq-crush { 0%, 53.5% { transform: none; } 55% { transform: translate(-12%, 6%) scale(1.45, .22); } 62% { transform: translate(calc((var(--n) - 1) * 40%), 4%) scale(1.25, .4) rotate(calc((var(--n) - 1) * 18deg)); } 78% { transform: translate(calc((var(--n) - 1) * 40%), 4%) scale(1.2, .45) rotate(calc((var(--n) - 1) * 18deg)); } 85% { transform: translateY(-34%) scale(.85, 1.2); } 91% { transform: scale(1.1, .88); } 96%, 100% { transform: none; } }
+
+/* ---------- a press on its picture: everything at once ---------- */
+.bl .bl-ult { position: absolute; inset: 0; z-index: 4; display: block; pointer-events: none; }
+.bl .bl-ult i { position: absolute; left: 50%; top: 50%; display: block; width: 34%; aspect-ratio: 1.5; translate: -50% -50%; animation: bl-ult .9s cubic-bezier(.15, .6, .35, 1) both; animation-delay: calc(var(--i) * .012s); }
+.bn.bl .bl-ult i { width: auto; height: 38%; left: 62%; }
+@keyframes bl-ult { 0% { transform: rotate(var(--a)) translateX(0) scale(.2); opacity: 0; } 15% { opacity: 1; } 100% { transform: rotate(var(--a)) translateX(210%) scale(1.15); opacity: 0; } }
+.pi.bl.ult, .bn.bl.ult { animation: bl-slam 1s ease-out; }
+.bl.ult .bl-actor { animation: bl-rage 1s ease-out !important; }
+.pi.bl.ult .bl-ult, .pi.bl.ult .bl-ult *, .bn.bl.ult, .bn.bl.ult *, .pi.bl.ult, .pi.bl.ult * { animation-play-state: running !important; }
+@keyframes bl-slam { 0% { filter: brightness(2.4); } 25% { filter: brightness(1.25) saturate(1.4); } 100% { filter: none; } }
+@keyframes bl-rage { 0% { transform: scale(1); } 12% { transform: scale(.82, .7); } 30% { transform: scale(1.3) rotate(-7deg); } 45% { transform: scale(1.24) rotate(7deg); } 60% { transform: scale(1.18) rotate(-4deg); } 100% { transform: scale(1); } }
+
+/* a boss you haven't found: only a shadow */
+.bl-secret .bl-actor { filter: brightness(0) drop-shadow(0 0 3px color-mix(in srgb, var(--c) 90%, #fff)) !important; opacity: .85; }
+.bl-secret .bl-actor * { animation-name: none !important; }
+.bl .bl-q { position: absolute; left: 50%; top: 50%; z-index: 3; translate: -50% -50%; color: #fff; font: 900 calc(var(--pi, 38px) * .46) / 1 var(--font-body); text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+.bn.bl .bl-q { left: auto; right: 14%; translate: 0 -50%; font-size: 1.5rem; }
+
+/* =====================================================================================================
+   The scenes
+   ===================================================================================================== */
+/* ---------- The Big Eraser ---------- */
+.bl-paper .bl-actor { animation: paper-act var(--run) !important; }
+@keyframes paper-act { 0%, 24% { transform: none; } 38% { transform: translate(11%, -3%) rotate(13deg) scale(.92, 1.06); } 45% { transform: translate(-19%, 8%) rotate(-24deg) scale(1.08, .94); } 49% { transform: translate(-2%, 7%) rotate(-12deg); } 53% { transform: translate(-23%, 9%) rotate(-25deg); } 57% { transform: translate(-3%, 7%) rotate(-12deg); } 61% { transform: translate(-22%, 9%) rotate(-23deg); } 66% { transform: translate(-5%, 7%) rotate(-12deg); } 74% { transform: translate(6%, -9%) rotate(8deg) scale(1.06); } 82% { transform: translateY(2%) scale(1.06, .94); } 88%, 100% { transform: none; } }
+.bn.bl-paper .bl-actor { animation: paper-lean var(--run) !important; }
+@keyframes paper-lean { 0%, 24% { transform: none; } 38% { transform: rotate(14deg) scale(.93, 1.05); } 45% { transform: rotate(-22deg) scale(1.08, .94); } 49% { transform: rotate(-8deg); } 53% { transform: rotate(-24deg); } 57% { transform: rotate(-8deg); } 61% { transform: rotate(-22deg); } 66% { transform: rotate(-8deg); } 74% { transform: rotate(16deg) translateY(-8%); } 88%, 100% { transform: none; } }
+.bn.bl-paper .bl-flight { animation: paper-charge var(--run); }
+@keyframes paper-charge { 0%, 24% { transform: translateX(0); } 38% { transform: translateX(5%); } 46% { transform: translateX(-21%); } 50% { transform: translateX(-14%); } 54% { transform: translateX(-30%); } 58% { transform: translateX(-22%); } 62% { transform: translateX(-40%); } 68% { transform: translateX(-37%); } 82% { transform: translateX(0); } 100% { transform: translateX(0); } }
+.bn.bl-paper .bl-ammo { top: 24%; opacity: 0; animation: paper-quill var(--run); }
+@keyframes paper-quill { 0%, 39% { opacity: 0; transform: none; } 40% { opacity: 1; } 52% { opacity: 1; transform: translate(-340%, 90%) rotate(-30deg); } 56%, 100% { opacity: 0; transform: translate(-420%, 120%) rotate(-80deg); } }
+.bl-paper .bl-l1 { animation: paper-fist var(--run) !important; }
+.bl-paper .bl-l2 { animation: paper-pencil var(--run) !important; }
+@keyframes paper-fist { 0%, 25%, 88%, 100% { transform: rotate(0); } 38% { transform: rotate(40deg); } 45%, 66% { transform: rotate(-30deg); } 76% { transform: rotate(26deg); } }
+@keyframes paper-pencil { 0%, 25%, 90%, 100% { transform: rotate(0); } 38% { transform: rotate(46deg); } 45% { transform: rotate(-62deg); } 66% { transform: rotate(-46deg); } 76% { transform: rotate(30deg); } }
+.bl-paper .fx-tile { animation: paper-target var(--run); }
+@keyframes paper-target { 0%, 24% { opacity: 0; transform: scale(.2); } 30% { opacity: 1; transform: scale(1.15); } 34%, 46% { opacity: 1; transform: none; } 52% { transform: rotate(-10deg) scale(1); } 58% { transform: rotate(9deg) scale(.82, .7); } 66%, 100% { opacity: 0; transform: scale(.35, .1) translateY(40px); } }
+.bl-paper .fx-rub { animation: paper-rub var(--run); }
+@keyframes paper-rub { 0%, 45% { opacity: 0; transform: none; } 48% { opacity: 1; transform: translateX(-12px); } 52% { transform: translateX(14px); } 56% { transform: translateX(-14px) rotate(-8deg); } 60% { transform: translateX(12px); } 64% { opacity: .9; transform: translateX(-10px); } 70%, 100% { opacity: 0; transform: scale(1.4); } }
+.bl-paper .fx-fly { animation: paper-crumb var(--run); animation-delay: calc(-.8s + var(--i) * .045s); }
+@keyframes paper-crumb { 0%, 46% { opacity: 0; transform: none; } 49% { opacity: 1; } 64% { opacity: 1; transform: translate(calc(var(--dx) * .8), calc(var(--dy) * .9)) rotate(260deg); } 78%, 100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 60px)) rotate(420deg); } }
+.bl-paper .fx-speed { animation: paper-speed var(--run); animation-delay: calc(-.8s + var(--i) * .03s); }
+@keyframes paper-speed { 0%, 38% { opacity: 0; transform: translateX(10px); } 43% { opacity: 1; transform: translateX(-30px) scaleX(2); } 52%, 100% { opacity: 0; transform: translateX(-90px); } }
+.pi.bl-paper .bl-stage { animation-name: none; }
+.bl-paper { --flash: #ffd8e1; }
+.bn.bl-paper .bl-puff { animation-delay: -1.1s; }
+
+/* ---------- The Kraken ---------- */
+.bl-ocean { --flash: #3a1a6a; }
+.bl-ocean .bl-actor { animation: ocean-act var(--run) !important; }
+@keyframes ocean-act { 0%, 24% { transform: none; } 34% { transform: translateY(7%) scale(1.14, .84); } 41% { transform: translateY(9%) scale(1.2, .78) rotate(-3deg); } 45% { transform: translateY(-10%) scale(.86, 1.18); } 52% { transform: translateY(2%) scale(1.1, .93); } 60% { transform: translateY(-3%) scale(.98, 1.03); } 80% { transform: none; } 100% { transform: none; } }
+.bl-ocean .bl-l7 { animation: ocean-anchor var(--run) !important; }
+@keyframes ocean-anchor { 0%, 24% { transform: rotate(0); } 40% { transform: rotate(-52deg); } 46% { transform: rotate(46deg); } 52% { transform: rotate(32deg); } 58% { transform: rotate(42deg); } 80%, 100% { transform: rotate(0); } }
+.bl-ocean :is(.bl-l1, .bl-l3, .bl-l5) { animation: ocean-arms var(--run) !important; }
+.bl-ocean :is(.bl-l2, .bl-l4, .bl-l6) { animation: ocean-arms-r var(--run) !important; }
+@keyframes ocean-arms { 0%, 24% { transform: rotate(-3deg); } 40% { transform: rotate(-17deg); } 46% { transform: rotate(24deg); } 56% { transform: rotate(8deg); } 68% { transform: rotate(-9deg); } 82%, 100% { transform: rotate(-3deg); } }
+@keyframes ocean-arms-r { 0%, 24% { transform: rotate(3deg); } 40% { transform: rotate(17deg); } 46% { transform: rotate(-24deg); } 56% { transform: rotate(-8deg); } 68% { transform: rotate(9deg); } 82%, 100% { transform: rotate(3deg); } }
+.bl-ocean .fx-glob { animation: ocean-glob var(--run); }
+@keyframes ocean-glob { 0%, 43.5% { opacity: 0; transform: scale(.2); } 45% { opacity: 1; transform: scale(.7); } 49% { opacity: 1; transform: translateY(-26px) scale(1.7) rotate(90deg); } 54% { opacity: 1; transform: translateY(-30px) scale(4) rotate(160deg); } 55%, 100% { opacity: 0; transform: scale(4); } }
+.bl-ocean .fx-splat { animation: ocean-splat var(--run); }
+@keyframes ocean-splat { 0%, 53.5% { opacity: 0; transform: scale(.35); } 55% { opacity: 1; transform: scale(1.22); } 58% { opacity: 1; transform: scale(1.04) rotate(3deg); } 70% { opacity: 1; transform: scale(1.1) translateY(4px) rotate(3deg); } 82% { opacity: .75; transform: scale(.95, 1.15) translateY(34px) rotate(3deg); } 90%, 100% { opacity: 0; transform: scale(.7, 1.3) translateY(80px); } }
+.bl-ocean .fx-glare { animation: ocean-glare var(--run); }
+@keyframes ocean-glare { 0%, 59% { opacity: 0; transform: scaleY(.05); } 62% { opacity: 1; transform: scaleY(1); } 68% { transform: scaleY(1); } 69.5% { transform: scaleY(.08); } 71% { transform: scaleY(1); } 76% { opacity: 1; } 82%, 100% { opacity: 0; transform: scaleY(1) translateY(20px); } }
+.bl-ocean .fx-drip { animation: ocean-drip var(--run); animation-delay: calc(-.8s + var(--i) * .09s); }
+@keyframes ocean-drip { 0%, 57% { opacity: 0; transform: translateY(-8px) scaleY(.2); } 62% { opacity: 1; transform: translateY(0) scaleY(1); } 80% { opacity: 1; transform: translateY(40px) scaleY(1.7); } 90%, 100% { opacity: 0; transform: translateY(75px) scaleY(1); } }
+.bl-ocean .fx-bubble { animation: ocean-bubble 2s linear infinite; animation-delay: calc(var(--i) * -.23s - .8s); }
+@keyframes ocean-bubble { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: .9; } 50% { transform: translate(9px, -80px); } 90% { opacity: .5; } 100% { opacity: 0; transform: translate(-4px, -175px); } }
+
+/* ---------- The Giant Squirrel ---------- */
+.bl-hollow { --flash: #ffe0a0; }
+.bl-hollow .bl-actor { animation: hollow-act var(--run) !important; }
+@keyframes hollow-act { 0%, 24% { transform: none; } 36% { transform: translate(4%, -4%) rotate(9deg) scale(.9, 1.04); } 42% { transform: translate(6%, -6%) rotate(13deg) scale(.88, 1.06); } 46% { transform: translate(-5%, 4%) rotate(-13deg) scale(1.16, 1.06); } 52% { transform: translate(-3%, 3%) rotate(-8deg) scale(1.1); } 60% { transform: translateY(-7%) rotate(4deg); } 66% { transform: translateY(2%) rotate(-3deg) scale(1.05, .95); } 72% { transform: translateY(-6%) rotate(3deg); } 80%, 100% { transform: none; } }
+.bl-hollow .fx-acorn { animation: hollow-acorn var(--run); }
+@keyframes hollow-acorn { 0%, 25% { opacity: 0; transform: translateY(20px) scale(.2); } 31% { opacity: 1; transform: translateY(-12px) scale(1.05) rotate(-20deg); } 42% { opacity: 1; transform: translate(34px, -76px) scale(1.2) rotate(45deg); } 48% { opacity: 1; transform: translate(6px, -70px) scale(1.9) rotate(-120deg); } 54% { opacity: 1; transform: translate(-8px, -22px) scale(4.6) rotate(-330deg); } 54.8%, 100% { opacity: 0; transform: translate(-8px, -22px) scale(4.6); } }
+.bl-hollow .fx-crack { animation: hollow-crack var(--run); }
+@keyframes hollow-crack { 0%, 54% { opacity: 0; transform: scale(.3); } 55% { opacity: 1; transform: scale(1.18); } 58% { transform: scale(1); } 76% { opacity: 1; transform: scale(1.02); } 84%, 100% { opacity: 0; transform: scale(1.1); } }
+.bl-hollow .fx-fly { animation: hollow-shard var(--run); animation-delay: calc(-.8s + var(--i) * .012s); }
+@keyframes hollow-shard { 0%, 54% { opacity: 0; transform: none; } 55% { opacity: 1; } 66% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(220deg) scale(1.4); } 80%, 100% { opacity: 0; transform: translate(calc(var(--dx) * 1.25), calc(var(--dy) + 90px)) rotate(420deg); } }
+.bl-hollow .fx-hoard { animation: hollow-hoard var(--run); animation-delay: calc(-.8s + var(--i) * .13s); }
+@keyframes hollow-hoard { 0%, 55% { opacity: 0; transform: translateY(0); } 57% { opacity: 1; } 74% { transform: translateY(185px) rotate(250deg); opacity: 1; } 78% { transform: translateY(160px) rotate(300deg); } 84% { transform: translateY(195px) rotate(340deg); opacity: .8; } 90%, 100% { opacity: 0; transform: translateY(205px); } }
+
+/* ---------- where banners are small, only the boss itself moves ---------- */
+.me-banner .bn-lair.bl .bn-boss { right: -22%; opacity: .6; }
+.look-card .bn-lair.bl .bn-boss { opacity: .95; }
+.lb-who .bn-lair.bl .bn-boss { right: -6%; opacity: .8; }
+:is(.me-banner, .lb-who) .bn-lair :is(.bl-word, .bl-ammo, .bl-puff, .bl-flash, .bl-ult) { display: none; }
+:is(.me-banner, .lb-who) .bn-lair :is(.bl-flight, .bl-stage) { animation: none; }
+
+/* movement under the pointer, wherever it is */
+.lb-row:hover .bl, .lb-row:hover .bl *, #account-btn:is(:hover, :focus-visible) .bl, #account-btn:is(:hover, :focus-visible) .bl *,
+.look-card:hover .bl, .look-card:hover .bl * { animation-play-state: running !important; }
+.cl-play.look { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
+.cl-tile:has(.cl-icon) .cl-play.look { width: auto; margin: 0 auto; }
+@media (prefers-reduced-motion: reduce) { .bl, .bl * { animation: none !important; transition: none !important; } }
