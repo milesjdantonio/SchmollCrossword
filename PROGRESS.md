@@ -25,12 +25,17 @@ choosing which map, no more bottom bar, and the atlas has to have no empty space
 the right side. Then make the islands for the worlds just as detailed as the atlas."
 
 - [x] The unfinished win-animation performance fixes (garden.js, space.js) committed and pushed
-- [ ] Sign in with Google through Supabase: off until `SUPABASE_URL` / `SUPABASE_ANON_KEY` are set; a `#account`
+- [x] Sign in with Google through Supabase (needs the user's setup to switch on, see REVIEW.md): off until `SUPABASE_URL` / `SUPABASE_ANON_KEY` are set; a `#account`
       page; supabase-js self-hosted; CSP; database plan (SUPABASE.md, supabase/schema.sql); legal text; tests
-- [ ] The Atlas is how you choose a world: the campaign opens on it, no bottom strip of worlds, the map fills all the
+- [x] The Atlas is how you choose a world: the campaign opens on it, no bottom strip of worlds, the map fills all the
       room beside the book (no empty space, no map edge), the book docked on the right
 - [ ] The world islands painted as richly as the Atlas
 - [ ] Browser check of all three, How to Play, docs
+- [ ] Rewards (added mid-task): player icons and banners for accounts, shown on the leaderboards; at least 50 options
+      for every reward kind; moving ones (a moving rainbow highlight, animated boss banners); box kinds: keep General,
+      remove Daily and Weekly, and sometimes a box for one reward kind (Banner Box, Font Box...), General most common
+- [ ] Rewards (added mid-task): "clean up some visuals for the boxes (for example the getting coins image is poor) and
+      they're already really cool, but make them cooler"
 
 ## Older: the Atlas (the user, 2026-11-16: "horrid performance and UX issues")
 

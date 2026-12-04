@@ -297,7 +297,7 @@ const Campaign = (() => {
     // data.section is the world on stage, data.sel the stop whose page is open beside it.
     // ---------------------------------------------------------------------------------------------
     const view = $("#campaign-view"), stage = $("#cm-stage"), stopsEl = $("#cm-stops"), heroLayer = $("#cm-hero-layer");
-    const pageEl = $("#cm-detail"), stripEl = $("#cm-strip"), medalEl = $("#cm-medal");
+    const pageEl = $("#cm-detail"), medalEl = $("#cm-medal");
     const phone = matchMedia("(max-width: 760px)");
     const icon = U.icon;
     let staged = false;                         // the stage has been drawn at least once
@@ -411,18 +411,21 @@ const Campaign = (() => {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // The bar along the top (Exit, the world on stage, stars, coins, the Everbook) and the strip of worlds
+    // The bar along the top: Exit, the Atlas (every world), the world on stage, stars, coins, the Everbook
     // ---------------------------------------------------------------------------------------------
     $("#cm-exit").append(icon("back"));
     $("#cm-book").prepend(icon("book"));
+    $("#cm-atlas").prepend(icon("map"));
     function drawBar() {
         const si = data.section, s = map[si], w = Worlds.byId[s.world], t = totals();
         $("#cm-name").textContent = w.name;
         $("#cm-where").textContent = isSecret(si) ? `Secret World · ${bossOf(s.world).name}'s ${s.world === "rift" ? "Prison" : "Lair"}` : `World ${si + 1} of ${MAIN} · ${bossOf(s.world).name}'s World`;
         $("#cm-total").replaceChildren(icon("star"), U.el("b", { text: String(t.stars) }), U.el("span", { text: ` / ${t.max * 3}` }));
         $("#cm-coins").replaceChildren(icon("coin"), U.el("b", { text: String(data.coins) }));
+        $("#cm-atlas").classList.toggle("gold", map.some((m, i) => secretWaiting(i)));   // (a secret world is waiting somewhere)
+        if (atlasOn) drawAtlasHead();
     }
-    // the worlds in the order they're shown (the dock, the Everbook's contents): the road, with each secret world
+    // the worlds in the order they're shown (the Everbook's contents): the road, with each secret world
     // right after the world it branches off (map keeps them at the end, where Campaign.java puts them)
     function shownOrder() {
         const out = [];
@@ -433,46 +436,6 @@ const Campaign = (() => {
         });
         return out;
     }
-    // one tile per world: a still of its scene, its name, and a pip for each of its five stops
-    let stripFor = "";
-    function drawStrip() {
-        const order = shownOrder();
-        if (stripFor !== order.join()) {
-            stripFor = order.join();
-            stripEl.replaceChildren(U.el("button", { type: "button", class: "ws-atlas-btn", "aria-label": "See every world", title: "Every World (M)", onclick: () => openAtlas() }, icon("map")));
-            order.forEach(i => {
-                const s = map[i], w = Worlds.byId[s.world];
-                const thumb = U.el("canvas", { class: "ws-thumb", "aria-hidden": "true" });
-                const tile = U.el("button", { type: "button", class: "ws-tile" + (s.secret ? " branch" : ""), "data-i": i, onclick: () => { Sound.play("select"); go(i); } },
-                    thumb, U.el("span", { class: "ws-tile-name", text: w.name }), U.el("span", { class: "ws-pips", "aria-hidden": "true" }, ...LV(i).map(() => U.el("i"))),
-                    icon("lock", "ws-tile-lock"), U.el("span", { class: "ws-tile-crown", "aria-hidden": "true" }, icon("star")));
-                stripEl.append(tile);
-            });
-        }
-        const tiles = [...stripEl.querySelectorAll(".ws-tile")];
-        tiles.forEach(tile => {
-            const i = +tile.dataset.i;
-            const open = sectionOpen(i), done = LV(i).filter(l => cleared(i, l)).length;
-            // its window: the world's boss on a little island of its colours (a shadow until the world is open)
-            const look = open ? "" : "shadow", thumb = tile.querySelector(".ws-thumb");
-            if (thumb && thumb.dataset.look !== look && thumb.clientWidth) {
-                thumb.dataset.look = look;
-                const b = biome(map[i].world);
-                AtlasView.thumb(thumb, { key: "boss-" + map[i].world, svg: bossSvg(map[i].world), look, ground: b.ground, hill: b.hill });
-            }
-            tile.classList.toggle("on", i === data.section);
-            tile.classList.toggle("shut", !open);
-            tile.classList.toggle("won", cleared(i, 5));
-            tile.classList.toggle("full", worldStars(i) >= LV(i).length * 3);
-            tile.classList.toggle("gold", !!secretWaiting(i));                 // its secret world is waiting: a gold ring, not a badge
-            tile.setAttribute("aria-current", i === data.section ? "true" : "false");
-            tile.setAttribute("aria-label", `${Worlds.byId[map[i].world].name}: ${done} of ${LV(i).length} cleared${open ? "" : ", locked"}`);
-            [...tile.querySelector(".ws-pips").children].forEach((pip, k) => pip.classList.toggle("on", cleared(i, LV(i)[k])));
-        });
-        const on = tiles.find(t => +t.dataset.i === data.section);
-        if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center", behavior: U.motion() === "still" ? "auto" : "smooth" });
-    }
-
     // ---------------------------------------------------------------------------------------------
     // Your hero (hero.js): made the first time the campaign opens, changed in the Everbook,
     // standing on the stage at the level it's at and walking the road to the next one. data.hero is its look,
@@ -622,11 +585,12 @@ const Campaign = (() => {
     }
     function showWorld(instant = false) {
         swapWorld(data.section, instant);
-        drawBar(); drawStage({ deal: true }); drawPage(); drawStrip();
+        drawBar(); drawStage({ deal: true }); drawPage();
     }
     // go to world si (and a stop there): the road slides away, the world changes behind it, the new road is dealt in
     function go(si, level) {
         if (!map || !map[si] || switching) return;
+        if (atlasOn) closeAtlas(true);
         if (si === data.section) { if (level) pickLevel(level); return; }
         // the world you're about to reach for the first time: its arrival plays (and brings you there) instead
         const f = frontier();
@@ -988,7 +952,7 @@ const Campaign = (() => {
         const close = () => {
             layer.remove();
             if (!onStage()) return;
-            drawSecret(); drawStrip();
+            drawSecret(); drawBar();
             const gate = omenEl.querySelector(".ws-gate");
             if (first && gate) { U.restart(gate, "rise"); const r = gate.getBoundingClientRect(); FX.ring({ x: r.left + r.width / 2, y: r.top + r.height / 2, color: sec.color, r0: 20, r1: 220, dur: 0.8, width: 8 }); }
         };
@@ -1078,13 +1042,12 @@ const Campaign = (() => {
             setTimeout(() => { isle.classList.remove("dive"); view.classList.remove("diving"); isle.style.transformOrigin = ""; diving = false; }, 450);
         }, 560);
     }
-    // The Atlas: step back from the island and the whole journey is laid out below you, an archipelago on a tilted sea
-    // under a dusk sky. World 1 is nearest; the road of pages winds away row by row to the Void, far off toward the
-    // horizon. Every island is a small island of its own (its ground, its scenery, its boss holding the page; a locked
-    // one is grey under mist), and found secret worlds hang off theirs. The sea is drawn by atlas.js on one canvas.
-    //   drag to look around, scroll or pinch (or + and -) to zoom, the arrows step from island to island
-    //   pick an island and its page of the atlas opens beside the sea; pick it again (or Travel, or Enter, or scroll in
-    //   all the way) to go there: the view flies down into it
+    // The Atlas: where you choose a world. The campaign opens on it: the painted map of every world fills the screen,
+    // with the page of the atlas docked down the right (along the bottom on a phone): your stars and coins, the
+    // Everbook, and the world you've picked with its stops. The map is drawn by atlas.js on one canvas.
+    //   drag to look around, scroll or pinch (or + and -) to zoom, the arrows step from world to world
+    //   pick a world and its page opens; pick it again (or Travel, or Enter, or scroll in all the way) to go to its
+    //   island, or pick one of its stops to go straight there
     let atlasOn = false, at = null;
     const AT_W = AtlasMap.W, AT_H = AtlasMap.H, AT_COLS = 4;
     const atlasEl = U.el("div", { class: "at", role: "dialog", "aria-modal": "true", "aria-label": "The atlas of every world", hidden: true });
@@ -1117,42 +1080,69 @@ const Campaign = (() => {
         });
         return pts;
     }
-    // an island's page of the atlas
+    // the top of the page of the atlas: the way out, the story so far, your stars and coins, the Everbook
+    function drawAtlasHead() {
+        if (!at) return;
+        const main = map.filter(s => !s.secret), won = main.filter(s => data.levels[keyOf(s.world, 5)]).length, found = foundSecrets().length, t = totals();
+        at.head.replaceChildren(
+            U.el("div", { class: "at-title" },
+                U.el("a", { class: "at-round", href: "#", "aria-label": "Exit to Home", title: "Exit to Home" }, icon("back")),
+                U.el("div", {}, U.el("h2", { text: "The Atlas" }), U.el("p", { text: `${won} of ${main.length} Pages Won Back` + (found ? ` · ${plural(found, "Secret World")} Found` : "") }))),
+            U.el("div", { class: "at-status" },
+                U.el("span", { class: "ws-chip", title: "Campaign stars" }, icon("star"), U.el("b", { text: String(t.stars) }), U.el("span", { text: ` / ${t.max * 3}` })),
+                U.el("span", { class: "ws-chip", title: "Coins" }, icon("coin"), U.el("b", { text: String(data.coins) })),
+                U.el("button", { type: "button", class: "dk-book-btn", "aria-haspopup": "dialog", onclick: () => openBook("contents") }, icon("book"), "Everbook")));
+    }
+    // the page of the world you picked
     function atlasCard(i) {
         const s = map[i], w = Worlds.byId[s.world], b = bossOf(s.world), open = sectionOpen(i), won = cleared(i, 5), sec = secretOf(i), state = sec ? secretState(sec) : "hidden";
         const body = U.el("div", { class: "at-card-body", "data-world": s.world, "data-theme": Worlds.modeFor(w) });
         body.append(U.el("div", { class: "dk-folio" }, U.el("span", { class: "eb-ch-n", text: s.secret ? "?" : String(i + 1) }),
             won ? U.el("span", { class: "dk-seal" }, icon("check"), U.el("span", { text: s.secret ? "Rift Sealed" : "Page Won Back" })) : U.el("span", { class: "dk-held", text: `Held by ${b.name}` })),
             U.el("h2", { class: "dk-title", text: w.name }),
-            U.el("p", { class: "dk-facts" }, icon("star"), ` ${worldStars(i)} / ${LV(i).length * 3} · ${LV(i).filter(l => cleared(i, l)).length} of ${LV(i).length + (secretWaiting(i) ? 5 : 0)} Cleared`));
+            U.el("p", { class: "dk-facts" }, icon("star"), ` ${worldStars(i)} / ${LV(i).length * 3} · ${LV(i).filter(l => cleared(i, l)).length} of ${LV(i).length + (secretWaiting(i) ? 5 : 0)} Cleared`),
+            U.el("div", { class: "eb-plate at-plate" }, U.el("div", { class: "at-vs" + (open ? "" : " shut"), html: bossSvg(s.world) })));
         if (secretWaiting(i)) body.append(U.el("p", { class: "eb-small at-gold-note" }, icon("spark"), U.el("span", { text: "5 more levels are hidden in this world." })));
-        if (open) body.append(U.el("ol", { class: "at-stops" }, ...LV(i).map(l => { const rec = record(i, l); return U.el("li", { class: rec ? "done" : unlocked(i, l) ? "" : "shut" },
-            U.el("b", { text: l === 5 ? "B" : String(l) }), U.el("span", { text: levelName(i, l) }), rec ? starRow(rec.stars) : unlocked(i, l) ? U.el("small", { text: "Next" }) : icon("lock")); })));
+        if (open) body.append(U.el("ol", { class: "at-stops" }, ...LV(i).map(l => {
+            const rec = record(i, l), can = unlocked(i, l);
+            return U.el("li", {}, U.el("button", { type: "button", class: rec ? "done" : can ? "" : "shut", disabled: !can, onclick: () => atlasTravel(i, l) },
+                U.el("b", { text: l === 5 ? "B" : String(l) }), U.el("span", { text: levelName(i, l) }), rec ? starRow(rec.stars) : can ? U.el("small", { text: "Next" }) : icon("lock")));
+        })));
         else body.append(U.el("p", { class: "eb-prose", text: b.stakes || `${b.name} holds this page.` }));
-        if (state === "found") body.append(U.el("p", { class: "eb-small" }, icon("lock"), U.el("span", { text: `Secret world: ${sec.name}. Its door is still shut.` })));
+        if (state === "found") body.append(U.el("p", { class: "eb-small" }, icon("lock"), U.el("span", { text: `Secret world: ${sec.name}.` })));
         else if (state === "omen") body.append(U.el("p", { class: "eb-small why" }, icon("spark"), U.el("span", { text: "Something on this island isn't what it seems." })));
-        const go = U.el("button", { type: "button", class: "ws-play", disabled: !open, onclick: () => atlasTravel(i) }, icon(open ? "play" : "lock"),
-            U.el("span", { text: !open ? `Beat ${bossOf(map[i - 1].world).name} First` : i === data.section ? "Back to the Island" : "Travel Here" }));
-        at.card.replaceChildren(body, U.el("div", { class: "ws-p-go" }, go));
-        if (U.motion() !== "still") U.restart(at.card, "turn");
+        const travel = U.el("button", { type: "button", class: "ws-play", disabled: !open, onclick: () => atlasTravel(i) }, icon(open ? "play" : "lock"),
+            U.el("span", { text: !open ? (i && !s.secret ? `Beat ${bossOf(map[i - 1].world).name} First` : "Locked") : i === data.section ? "Go to the Island" : "Travel Here" }));
+        at.page.replaceChildren(body, U.el("div", { class: "ws-p-go" }, travel));
+        if (U.motion() !== "still") U.restart(at.page, "turn");
     }
-    function atlasFocus(i, glide = true) {
+    function atlasFocus(i, glide = true, quiet = false) {
         if (!map[i]) return;
         at.focus = i;
         at.view.focus(i);
         const [x, y] = at.pts[i];
-        if (glide) at.view.look(x, y - 60, Math.max(at.view.cam.tz, phone.matches ? 0.5 : 0.62));
+        if (glide) at.view.look(x, y - 60, Math.max(at.view.cam.tz, phone.matches ? 0.5 : 0.66));
         atlasCard(i);
-        Sound.play("select");
+        if (!quiet) Sound.play("select");
     }
-    // fly down into an island, and the Atlas gives way to it
-    function atlasTravel(i) {
-        if (!sectionOpen(i) || at.leaving) return;
-        at.leaving = true;
-        const [x, y] = at.pts[i];
-        at.view.look(x, y - 40, 2.3);
+    // fly down into a world, and the Atlas gives way to its island (at a stop, if one was picked)
+    function atlasTravel(i, level) {
+        if (!at || !sectionOpen(i) || at.leaving) return;
+        // a world reached for the first time: its arrival scene is the way there
+        const f = frontier();
+        if (i === f.si && data.arrived != null && i > data.arrived && !map[i].secret) { closeAtlas(true); heroOnMap(); return; }
+        const mine = at;
+        mine.leaving = true;
+        const [x, y] = mine.pts[i];
+        mine.view.look(x, y - 40, 2.3);
         atlasEl.classList.add("diving");
-        setTimeout(() => { closeAtlas(true); if (i !== data.section) { data.section = i; data.sel = restStop(i); save(); pageEl.classList.remove("up"); showWorld(true); U.restart(isle, "sail-in"); } }, U.motion() === "still" ? 0 : 420);
+        setTimeout(() => {
+            if (!atlasOn || at !== mine) return;
+            closeAtlas(true);
+            if (i !== data.section) { data.section = i; data.sel = level || restStop(i); save(); pageEl.classList.remove("up"); showWorld(true); }
+            else if (level) pickLevel(level);
+            if (U.motion() !== "still") U.restart(isle, "sail-in");
+        }, U.motion() === "still" ? 0 : 420);
     }
     // what the sea holds: every island (and found secret worlds' rocks), the road through them, the branches to the
     // rocks, and the glimmers where a secret is still waiting
@@ -1219,64 +1209,65 @@ const Campaign = (() => {
         if (!onStage() || atlasOn || switching || diving || bookOn()) return;
         atlasOn = true;
         Mascot.hush();
-        const pts = atlasSpots();
-        const main = map.filter(s => !s.secret), won = main.filter(s => data.levels[keyOf(s.world, 5)]).length, secretsFound = foundSecrets().length;
-        const scene = U.el("div", { class: "at-scene" }, U.el("i", { class: "at-stars" }), U.el("i", { class: "at-horizon" }));
-        const card = U.el("aside", { class: "at-card", "aria-live": "polite" });
-        atlasEl.replaceChildren(scene,
-            U.el("header", { class: "at-head" }, U.el("div", {}, U.el("h2", { text: "The Atlas" }), U.el("p", { text: `${won} of ${main.length} Pages Won Back` + (secretsFound ? ` · ${plural(secretsFound, "Secret World")} Found` : "") })),
-                U.el("button", { type: "button", class: "at-round", "aria-label": "Close the atlas", onclick: () => closeAtlas() }, icon("close"))),
-            U.el("div", { class: "at-tools", role: "group", "aria-label": "The view" },
-                U.el("button", { type: "button", "aria-label": "Zoom in", text: "+", onclick: () => at.view.zoomBy(1.3) }), U.el("button", { type: "button", "aria-label": "Zoom out", text: "−", onclick: () => at.view.zoomBy(1 / 1.3) }),
-                U.el("button", { type: "button", class: "wide", text: "Whole Map", onclick: () => at.view.fit() }), U.el("span", { text: "Drag to Look Around" })),
-            card);
+        const scene = U.el("div", { class: "at-scene" });
+        const head = U.el("header", { class: "at-book-head" }), page = U.el("div", { class: "at-page", "aria-live": "polite" });
+        const tools = U.el("div", { class: "at-tools", role: "group", "aria-label": "The view" },
+            U.el("button", { type: "button", "aria-label": "Zoom in", text: "+", onclick: () => at.view.zoomBy(1.3) }), U.el("button", { type: "button", "aria-label": "Zoom out", text: "−", onclick: () => at.view.zoomBy(1 / 1.3) }),
+            U.el("button", { type: "button", class: "wide", text: "Where I Am", onclick: () => atlasFocus(heroSpot().si) }));
+        atlasEl.replaceChildren(scene, tools, U.el("aside", { class: "at-card" }, head, page));
         atlasEl.hidden = false;
         atlasEl.classList.remove("out", "diving");
         view.classList.add("atlas-on");
         root.classList.add("cm-atlas-on");
-        // the room the page of the atlas takes (beside the sea on a computer, under it on a phone)
-        const room = { right: 0, bottom: 0 };
-        const measure = () => {
-            const r = card.getBoundingClientRect(), box = atlasEl.getBoundingClientRect();
-            room.right = phone.matches ? 0 : Math.max(0, box.right - r.left + 8);
-            room.bottom = phone.matches ? Math.max(0, box.bottom - r.top) : 0;
-            if (at && at.view) at.view.wake();
-        };
-        at = { scene, card, pts, focus: data.section, leaving: false, view: null, ro: new ResizeObserver(measure) };
-        at.view = AtlasView.create(scene, { width: AT_W, height: AT_H, flat: true, terrain: atlasTerrain, ...atlasSea(pts), insets: () => room,
+        at = { scene, head, page, pts: null, focus: data.section, leaving: false, view: null };
+        drawAtlasHead();
+        makeSea();
+        // the camera starts close over the world you're on, then draws back to show where the road leads
+        const [hx, hy] = at.pts[data.section];
+        Object.assign(at.view.cam, { x: hx, y: hy - 60, z: 0.9, tx: hx, ty: hy - 60, tz: 0.9 });
+        atlasFocus(data.section, false, true);
+        at.view.look(hx, hy - 60, phone.matches ? 0.45 : 0.62);
+        Worlds.cover(true);
+        const travel = page.querySelector(".ws-play");
+        if (travel) travel.focus({ preventScroll: true });
+    }
+    // (the map and everything on it, made again when something on it changes)
+    function makeSea() {
+        if (at.view) at.view.destroy();
+        at.pts = atlasSpots();
+        at.view = AtlasView.create(at.scene, { width: AT_W, height: AT_H, flat: true, terrain: atlasTerrain, ...atlasSea(at.pts),
             onPick: (d, quiet) => { if (d.rock || d.i !== at.focus || quiet || !sectionOpen(d.i)) atlasFocus(d.i); else atlasTravel(d.i); },
             onTravel: () => atlasTravel(at.focus) });
-        if (!AtlasMap.ready()) AtlasMap.onReady(() => at.view && at.view.redraw());
-        measure();
-        at.ro.observe(card);
-        // the camera starts low over where you are, then rises to show it and the island the road leads to next
-        const [hx, hy] = pts[data.section], [nx, ny] = pts[map[data.section + 1] && !map[data.section + 1].secret ? data.section + 1 : data.section];
-        Object.assign(at.view.cam, { x: hx, y: hy - 60, z: 0.85, tx: hx, ty: hy - 60, tz: 0.85 });
-        atlasFocus(data.section, false);
-        at.view.look((hx + nx) / 2, (hy + ny) / 2 - 60, phone.matches ? 0.42 : 0.55);
-        Worlds.cover(true);
-        Sound.play("worldSwap");
-        atlasEl.querySelector(".at-round").focus({ preventScroll: true });
+        const mine = at;
+        if (!AtlasMap.ready()) AtlasMap.onReady(() => { if (mine === at && mine.view) mine.view.redraw(); });
+    }
+    function refreshAtlas() {
+        if (!atlasOn) return;
+        const cam = { ...at.view.cam };
+        makeSea();
+        Object.assign(at.view.cam, cam);
+        atlasFocus(U.clamp(at.focus, 0, map.length - 1), false, true);
+        drawAtlasHead();
     }
     function closeAtlas(now = false) {
-        if (!atlasOn) return;
+        if (!atlasOn) { if (now) atlasEl.hidden = true; return; }
         atlasOn = false;
         view.classList.remove("atlas-on");
         root.classList.remove("cm-atlas-on");
         Worlds.cover(false);
         const old = at;
-        const gone = () => { if (atlasOn) return; atlasEl.hidden = true; if (old) { old.ro.disconnect(); if (old.view) old.view.destroy(); } atlasEl.replaceChildren(); };
-        if (now === true && U.view() !== "campaign") { gone(); return; }
+        const gone = () => { if (old.view) { old.view.destroy(); old.view = null; } if (atlasOn) return; atlasEl.hidden = true; atlasEl.replaceChildren(); };
+        if (now) { gone(); return; }
         atlasEl.classList.add("out");
         setTimeout(gone, 300);
     }
     // keys in the Atlas: the arrows step along the journey, Enter travels, + and - zoom, 0 shows the whole map,
-    // Escape or M closes
+    // Escape or M goes back to the island
     function atlasKey(e) {
         if (e.key === "Escape" || e.key === "m" || e.key === "M") closeAtlas();
         else if (e.key === "ArrowRight" || e.key === "ArrowUp") atlasFocus(Math.min(map.length - 1, at.focus + 1));
         else if (e.key === "ArrowLeft" || e.key === "ArrowDown") atlasFocus(Math.max(0, at.focus - 1));
-        else if (e.key === "Enter" && !e.target.closest("button")) atlasTravel(at.focus);
+        else if (e.key === "Enter" && !e.target.closest("button, a")) atlasTravel(at.focus);
         else if (e.key === "+" || e.key === "=") at.view.zoomBy(1.3);
         else if (e.key === "-") at.view.zoomBy(1 / 1.3);
         else if (e.key === "0") at.view.fit();
@@ -1304,6 +1295,8 @@ const Campaign = (() => {
             return;
         }
         if (U.view() !== "campaign") return;
+        const toIsland = wantIsland || cameFrom === "level";
+        wantIsland = false;
         loadingEl.hidden = true;
         data = { ...data, ...U.store.get("campaign", {}) };
         const f = frontier(), key = f.si + "-" + f.level;
@@ -1317,7 +1310,7 @@ const Campaign = (() => {
         save();
         pageEl.classList.remove("up");
         swapWorld(data.section, true);
-        drawBar(); drawStage({ deal: true, hold: fresh }); drawPage(); drawStrip();
+        drawBar(); drawStage({ deal: true, hold: fresh }); drawPage();
         warmAtlas();
         // the first time you open the campaign: the story so far (the Everbook replays it)
         if (!data.storySeen) {
@@ -1331,7 +1324,12 @@ const Campaign = (() => {
                 if (U.view() === "campaign") heroOnMap();
                 else { data.storySeen = false; save(); }            // left the map during it: it plays next time
             }, 400);
-        } else setTimeout(() => heroOnMap(fresh), fresh ? 700 : 450);
+            return;
+        }
+        // (a stop that just opened, and a world waiting to be arrived at, are shown on the island)
+        const arriving = !data.hero || (data.arrived != null && f.si > data.arrived && !map[f.si].secret);
+        if (!toIsland && !fresh && !arriving) { drawHero(); openAtlas(); }
+        else setTimeout(() => heroOnMap(fresh), fresh ? 700 : 450);
     }
 
     // The first time a page is drawn, the browser builds the GPU programs for everything on it (its gradients,
@@ -1352,7 +1350,7 @@ const Campaign = (() => {
         view.classList.add("warming");
         view.hidden = false;
         try {
-            drawBar(); drawStage({ deal: true }); drawPage(); drawStrip(); drawHero();
+            drawBar(); drawStage({ deal: true }); drawPage(); drawHero();
             await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(res))));
             await U.wait(700);
         } catch (err) { console.error("warm stage", err); }
@@ -1472,7 +1470,10 @@ const Campaign = (() => {
         root.classList.toggle("boss-stage", U.view() === "level" && !!data.playing && data.playing.level === 5);     // (a boss fight has its own layout)
     }
     Bus.on("puzzle", syncHelp);
+    let lastView = null, cameFrom = null, wantIsland = false;
     function onView(view) {
+        cameFrom = lastView;
+        lastView = view;
         root.classList.toggle("no-help", view === "level" && !!data.playing && !data.playing.special);
         root.classList.toggle("boss-stage", view === "level" && !!data.playing && data.playing.level === 5);
         root.classList.toggle("in-campaign", view === "campaign" || view === "level");
@@ -1738,7 +1739,7 @@ const Campaign = (() => {
     const price = n => U.el("button", { type: "button", class: "eb-buy" }, icon("coin"), U.el("span", { text: String(n) }));
     const pips = i => U.el("span", { class: "eb-pips", "aria-hidden": "true" }, ...LV(i).map(l => U.el("i", { class: cleared(i, l) ? "on" : "" })));
     // leave the book for a place on the stage
-    const bookGo = (si, level) => { closeBook(); if (U.view() !== "campaign") { data.section = si; data.sel = level || restStop(si); save(); location.hash = "#campaign"; } else setTimeout(() => go(si, level), 140); };
+    const bookGo = (si, level) => { closeBook(); if (U.view() !== "campaign") { data.section = si; data.sel = level || restStop(si); save(); wantIsland = true; location.hash = "#campaign"; } else setTimeout(() => go(si, level), 140); };
     // the three abilities a boss fight brings, as the book shows them (swap one, or buy another use)
     function kitList(world) {
         const eq = loadout(world);
@@ -2036,8 +2037,8 @@ const Campaign = (() => {
         book = null;
         layer.remove();
         root.classList.remove("cm-book-on");
-        Worlds.cover(false);
-        if (onStage()) { drawBar(); drawPage(); drawStrip(); }
+        Worlds.cover(atlasOn);
+        if (onStage()) { drawBar(); drawPage(); }
         drawAbilityBar(); drawItemBar();
         if (!quiet && focus && focus.isConnected && focus.focus) focus.focus({ preventScroll: true });
     }
@@ -5138,7 +5139,7 @@ const Campaign = (() => {
             U.el("div", { class: "hc-bar", style: { "--k": (t.levels / t.max).toFixed(3) } }, U.el("i")),
             U.el("p", { class: "hc-line", text: `${t.levels} of ${t.max} Levels  ·  ${t.stars} ★` }),
             U.el("a", { class: "btn primary", href: "#campaign", text: done ? "See the Map" : t.levels ? `Continue: ${w.name}, ${f.level === 5 ? "Boss" : "Level " + f.level}` : "Start the Campaign",
-                onclick: () => { data.section = f.si; data.sel = f.level; data.playing = null; save(); } }));
+                onclick: () => { wantIsland = !!t.levels && !done; data.section = f.si; data.sel = f.level; data.playing = null; save(); } }));
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -5152,7 +5153,7 @@ const Campaign = (() => {
         const open = U.el("button", { type: "button", class: "btn small" });
         const strip = U.el("div", { class: "cm-beta", role: "group", "aria-label": "Beta tools" }, U.el("b", { text: "Beta" }), give, open);
         const label = () => { open.textContent = data.betaUnlock ? "Lock Again" : "Unlock All"; open.classList.toggle("primary", !!data.betaUnlock); };
-        const redraw = () => { if (onStage()) { drawBar(); drawStage(); drawPage(); drawStrip(); } drawItemBar(); };
+        const redraw = () => { if (onStage()) { drawBar(); drawStage(); drawPage(); refreshAtlas(); } drawItemBar(); };
         give.addEventListener("click", () => {
             data.coins = (data.coins || 0) + 500;
             save(); redraw(); Sound.play("coin");
@@ -5173,6 +5174,7 @@ const Campaign = (() => {
         document.body.appendChild(strip);
     }
     $("#cm-book").addEventListener("click", () => openBook("contents"));
+    $("#cm-atlas").addEventListener("click", () => openAtlas());
     $("#cm-prev").addEventListener("click", () => go(neighbour(data.section, -1)));
     $("#cm-next").addEventListener("click", () => go(neighbour(data.section, 1)));
     // The story (story.js): the Everbook's pages, one per world, won back by beating its boss
@@ -5193,7 +5195,7 @@ const Campaign = (() => {
     }
     // keys: the arrows change world, 1-5 pick a stop, Enter plays it, B opens the book
     addEventListener("keydown", e => {
-        if (atlasOn) { if (!e.ctrlKey && !e.metaKey && !e.altKey) atlasKey(e); return; }
+        if (atlasOn) { if (!e.ctrlKey && !e.metaKey && !e.altKey && !bookOn() && !FX.playing && !document.querySelector("#overlay .results, .ask-modal, .hm-modal, .sc-layer")) atlasKey(e); return; }
         if (!onStage() || diving || e.ctrlKey || e.metaKey || e.altKey || FX.playing || document.querySelector("#overlay .results, .ask-modal, .hm-modal") || e.target.closest("input, textarea, select")) return;
         if (e.key === "ArrowLeft") { e.preventDefault(); go(neighbour(data.section, -1)); }
         else if (e.key === "ArrowRight") { e.preventDefault(); go(neighbour(data.section, 1)); }

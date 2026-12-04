@@ -22,13 +22,13 @@
 /* (fixed to the window: the page itself never scrolls here; 100vh on a phone is taller than what's visible) */
 #campaign-view.cm-page {
     position: fixed; inset: 0; overflow: hidden;
-    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "bar" "main" "strip";
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "bar" "main";
     color: var(--ink); font-family: var(--font-body);
 }
 /* a soft darkening at the edges, so the road and its labels stay readable on any scene */
 .ws-veil { position: absolute; inset: 0; z-index: 0; pointer-events: none;
     background: radial-gradient(120% 90% at 42% 52%, transparent 55%, color-mix(in srgb, var(--bg) 55%, transparent) 100%); }
-.ws-bar, .ws-main, .ws-strip { position: relative; z-index: 1; }
+.ws-bar, .ws-main { position: relative; z-index: 1; }
 
 /* ---- the bar ---- */
 .ws-bar {
@@ -217,23 +217,6 @@
 .ws-panel .lo-slot small { color: var(--page-soft); }
 
 /* ---- the strip of worlds ---- */
-.ws-strip {
-    grid-area: strip; display: flex; gap: 6px; padding: 10px clamp(12px, 2vw, 24px) 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin;
-    background: color-mix(in srgb, var(--surface-solid) 96%, transparent); box-shadow: 0 -1px 0 var(--line), 0 -6px 18px rgba(0, 0, 0, .06);
-}
-.ws-tile {
-    position: relative; flex: 1 1 0; min-width: 74px; max-width: 110px; display: flex; flex-direction: column; gap: 4px; padding: 5px; scroll-snap-align: center;
-    border: 2px solid transparent; border-radius: 12px; background: none; color: var(--ink); font: inherit; cursor: pointer; text-align: left;
-}
-.ws-tile:hover { background: var(--surface-2); }
-.ws-tile.on { border-color: var(--accent); background: var(--surface-2); }
-.ws-thumb { width: 100%; height: 44px; border-radius: 8px; display: block; background: var(--surface-2); }
-.ws-tile-name { font: 800 .72rem/1.15 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ws-pips { display: flex; gap: 3px; }
-.ws-pips i { width: 100%; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 14%, transparent); }
-.ws-pips i.on { background: var(--accent); }
-.ws-tile.shut { opacity: .62; }
-.ws-tile-lock { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: var(--surface-solid); color: var(--muted); }
 
 /* your companion stands at the stage's bottom-right corner, beside the page (it's outside the zoomed page, so its
    place is scaled by the zoom setting); the Beta strip sits under the bar */
@@ -391,7 +374,7 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 
 /* ---- a phone: the worlds along the top, the road climbing the screen, the level as a sheet that peeks up ---- */
 @media (max-width: 760px) {
-    #campaign-view.cm-page { grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "bar" "strip" "main"; }
+    #campaign-view.cm-page { grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "bar" "main"; }
     .ws-bar { gap: 10px; padding: 10px 12px; }
     .ws-round { width: 40px; height: 40px; }
     .ws-title h1 { font-size: calc(1.45rem * var(--head-scale, 1)); }
@@ -400,12 +383,12 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
     .ws-chip { height: 36px; padding: 0 10px; }
     .dk-book-btn { height: 40px; padding: 0 12px; font-size: 0; gap: 0; }
     .dk-book-btn .ic { font-size: 1.25rem; }
-    .ws-strip { padding: 6px 10px; box-shadow: 0 1px 0 var(--line); }
-    .ws-tile { flex: none; min-width: 0; max-width: none; flex-direction: row; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; }
-    .ws-thumb { display: none; }
-    .ws-tile-name { font-size: .82rem; }
-    .ws-pips { width: 34px; flex: none; }
-    .ws-tile-lock { position: static; width: 18px; height: 18px; padding: 0; background: none; }
+    
+    
+    
+    
+    
+    
     .ws-main { grid-template-columns: minmax(0, 1fr); }
     .ws-road, .ws-stops { left: 7%; top: 5%; width: 86%; height: calc(100% - 5% - 236px); }
     .ws-edge { display: none; }
@@ -474,12 +457,8 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 .ws-medal.full .ic { color: #a8650a; }
 .ws-edge[hidden], .ws-locked[hidden], .ws-loading[hidden] { display: none; }
 /* a mastered world's tile wears a gold star */
-.ws-tile-crown { position: absolute; top: 8px; left: 8px; display: none; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #f2c14a; color: #4a2e08; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
-.ws-tile-crown .ic { width: 13px; height: 13px; }
-.ws-tile.full .ws-tile-crown { display: grid; }
-.ws-tile:not(.shut) .ws-tile-lock { display: none; }
-.ws-tile.won .ws-thumb { box-shadow: 0 0 0 2px #f2c14a; }
-.ws-tile:focus-visible, .ws-edge:focus-visible, .ws-round:focus-visible, .ws-play:focus-visible, .ws-link:focus-visible, .dk-book-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.ws-edge:focus-visible, .ws-round:focus-visible, .ws-play:focus-visible, .ws-link:focus-visible, .dk-book-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* ---- the page's finer points ---- */
 .dk-threat { display: inline-flex; gap: 3px; vertical-align: 1px; }
@@ -532,7 +511,7 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 @media (max-width: 760px) {
     .ws-medal { left: 8px; top: 8px; height: 30px; font-size: .8rem; }
     .ws-medal em { display: none; }
-    .ws-tile-crown { position: static; width: 18px; height: 18px; }
+    
     .dk-book-close span:not(.ic) { display: none; }
     .eb-keys { display: none; }
 }
@@ -634,23 +613,22 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
     .ws-panel { margin: 76px 22px 6px 0; border-radius: 5px 16px 16px 5px; overflow: hidden; transform: perspective(1500px) rotateY(-2.5deg); transform-origin: 0 50%;
         box-shadow: inset 14px 0 22px -14px rgba(90, 60, 20, .45), 3px 3px 0 #e6d3a6, 6px 6px 0 #d9c38f, 9px 9px 0 #c9b07a, 0 30px 60px rgba(20, 8, 12, .4); }
     /* the worlds: a dock of round windows, each onto its own scene */
-    .ws-strip { justify-self: center; align-items: center; gap: 8px; max-width: calc(100% - 28px); margin: 4px 0 12px; padding: 8px 14px; border-radius: 999px; overflow: visible;
-        background: color-mix(in srgb, var(--surface-solid) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
-    .ws-tile { flex: none; width: 52px; height: 52px; min-width: 0; max-width: none; padding: 0; border: 0; border-radius: 50%; background: none; transition: transform .2s cubic-bezier(.2, 1.4, .4, 1); }
-    .ws-tile:hover { background: none; transform: translateY(-5px) scale(1.12); }
-    .ws-tile.on { background: none; transform: translateY(-7px) scale(1.22); }
-    .ws-thumb { width: 52px; height: 52px; border-radius: 50%; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 16%, transparent); }
-    .ws-tile.won .ws-thumb { box-shadow: 0 0 0 3px #f2c14a; }
-    .ws-tile.on .ws-thumb { box-shadow: 0 0 0 3px var(--surface-solid), 0 0 0 6px var(--accent), 0 8px 16px rgba(0, 0, 0, .3); }
-    .ws-tile.shut { opacity: 1; }
-    .ws-tile.shut .ws-thumb { filter: saturate(.5); }
-    .ws-pips { display: none; }
-    .ws-tile-name { position: absolute; left: 50%; bottom: calc(100% + 12px); translate: -50% 4px; padding: 4px 10px; border-radius: 8px; background: var(--ink); color: var(--surface-solid); font-size: .74rem; opacity: 0; pointer-events: none; transition: opacity .15s, translate .15s; overflow: visible; z-index: 2; }
-    .ws-tile:hover .ws-tile-name, .ws-tile:focus-visible .ws-tile-name { opacity: 1; translate: -50% 0; }
-    .ws-tile-lock { top: 50%; right: auto; left: 50%; translate: -50% -50%; background: none; color: #fff; width: 22px; height: 22px; padding: 0; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
-    .ws-tile-crown { top: -4px; left: auto; right: -4px; width: 20px; height: 20px; }
-    .in-map .mascot { right: calc(440px * var(--zoom, 1)); bottom: calc(84px * var(--zoom, 1)); }
-    .in-map .cm-beta { top: auto; bottom: 88px; left: 14px; }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    .in-map .mascot { right: calc(440px * var(--zoom, 1)); bottom: calc(18px * var(--zoom, 1)); }
+    .in-map .cm-beta { top: auto; bottom: 14px; left: 14px; }
 }
 @media (min-width: 761px) and (max-height: 720px) {
     .ws-sky > b { font-size: calc(clamp(2rem, 3.6vw, 3rem) * var(--head-scale, 1)); }
@@ -719,7 +697,7 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 @keyframes ws-dive { to { scale: 7; opacity: .2; } }
 .cm-page.diving::after { content: ""; position: absolute; inset: 0; z-index: 40; pointer-events: none; background: radial-gradient(circle, #fff 0, var(--accent) 120%); animation: ws-flash .58s ease-in forwards; }
 @keyframes ws-flash { 0%, 55% { opacity: 0; } 100% { opacity: 1; } }
-.cm-page.diving .ws-sky, .cm-page.diving .ws-panel, .cm-page.diving .ws-strip, .cm-page.diving .ws-edge, .cm-page.diving .ws-bar { opacity: 0; transition: opacity .25s; }
+.cm-page.diving .ws-sky, .cm-page.diving .ws-panel, .cm-page.diving .ws-edge, .cm-page.diving .ws-bar { opacity: 0; transition: opacity .25s; }
 
 @media (min-width: 761px) {
     /* the worlds on either side, small in the distance */
@@ -782,15 +760,10 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 .ws-gate:hover svg { scale: 1.08; }
 /* a world whose secret world is waiting: a solid gold border with a shine running round it, and a glow that breathes */
 @property --gold-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.ws-tile.gold::after { content: ""; position: absolute; inset: -6px; z-index: 2; border-radius: inherit; padding: 4px; pointer-events: none;
-    background: conic-gradient(from var(--gold-a), #c8901a, #ffd65a 20%, #fffbe8 25%, #ffd65a 30%, #c8901a 50%, #ffd65a 70%, #fffbe8 75%, #ffd65a 80%, #c8901a);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: ws-gold-spin 2.2s linear infinite; }
-.ws-tile.gold::before { content: ""; position: absolute; inset: -6px; z-index: 1; border-radius: inherit; pointer-events: none; animation: ws-gold-glow 1.4s ease-in-out infinite alternate; }
-.ws-tile.gold .ws-tile-name { color: #a8740a; }
+
 @keyframes ws-gold-spin { to { --gold-a: 360deg; } }
 @keyframes ws-gold-glow { from { box-shadow: 0 0 8px 2px rgba(255, 200, 60, .55); } to { box-shadow: 0 0 22px 6px rgba(255, 200, 60, .95); } }
-@media (prefers-reduced-motion: reduce) { .ws-tile.gold::after { animation: none; } .ws-tile.gold::before { animation: none; box-shadow: 0 0 12px rgba(255, 200, 60, .8); } }
+@media (prefers-reduced-motion: reduce) {   }
 /* the torn scrap and its riddle */
 .results.sc-layer { z-index: 5; background: rgba(18, 8, 26, .78); transition: none; animation: dk-veil .25s ease; }
 .sc-scrap { width: min(440px, 94vw); padding: 26px 28px 22px; text-align: center; color: #4a3a22; background: linear-gradient(160deg, #fbf3dc, #ecdcae); rotate: -1.5deg;
@@ -833,30 +806,22 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 @media (max-width: 760px) { .ws-omen { width: 54px; } .ws-omen.crack { width: 76px; } .ws-omen.mirage { width: 70px; } .ws-gate { width: 66px; } }
 @media (prefers-reduced-motion: reduce) { .ws-omen, .ws-omen svg, .ws-omen::after, .ws-gate svg, .sc-eyes i, .sc-reveal.first .sc-card > * { animation: none !important; } }
 
-/* ======================= the Atlas: the archipelago ======================= */
-/* The whole journey on a tilted sea under a dusk sky (campaign.js openAtlas). The sea and its islands are drawn on one
-   canvas by atlas.js; only the name plates, the buttons and the page of the atlas are elements. */
+/* ======================= the Atlas: where you choose a world ======================= */
+/* The painted map fills the screen (campaign.js openAtlas; atlas.js draws it on one canvas and never lets it be
+   zoomed or dragged past its edges), with the page of the atlas docked down the right: along the bottom on a phone. */
 .cm-page.atlas-on .ws-isle { opacity: 0; visibility: hidden; transition: none; }
 .cm-page.atlas-on .ws-cloud { visibility: hidden; }
-.cm-page.atlas-on .ws-sky, .cm-page.atlas-on .ws-edge, .cm-page.atlas-on .ws-panel, .cm-page.atlas-on .ws-strip, .cm-page.atlas-on .ws-bar { opacity: 0; pointer-events: none; }
-.ws-edge, .ws-panel, .ws-strip, .ws-bar { transition: opacity .25s, transform .2s; }
-.at { position: absolute; inset: 0; z-index: 30; overflow: hidden; color: #fff; font-family: var(--font-body);
-    background: linear-gradient(180deg, #0a0620 0%, #24144e 14%, #6a3577 24%, #d9785f 31%, #f7b56f 34%, #4a2f7e 34.4%, #2a1a58 52%, #170d34 100%); animation: dk-veil .35s ease; transition: opacity .3s; }
+.cm-page.atlas-on .ws-sky, .cm-page.atlas-on .ws-edge, .cm-page.atlas-on .ws-panel, .cm-page.atlas-on .ws-bar { opacity: 0; visibility: hidden; pointer-events: none; }
+.ws-edge, .ws-panel, .ws-bar { transition: opacity .25s, transform .2s; }
+.at { --book: clamp(340px, 30vw, 440px); position: absolute; inset: 0; z-index: 30; overflow: hidden; color: #fff; font-family: var(--font-body); background: #2e6584; transition: opacity .3s; }
 .at[hidden] { display: none; }
 .at.out { opacity: 0; }
 .at.diving { opacity: 0; transition: opacity .3s .15s; }
-.at-scene { position: absolute; inset: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
-    background: radial-gradient(80% 70% at 50% 55%, #3a2a1c, #1e140c 75%); }
+.at-scene { position: absolute; left: 0; top: 0; bottom: 0; right: var(--book); overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; background: #3f7d9a; }
 .at-scene.over { cursor: pointer; }
 .at-scene.dragging { cursor: grabbing; }
 .at-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.at-stars { position: absolute; inset: 0 0 68% 0; opacity: .8; pointer-events: none;
-    background: radial-gradient(1.5px 1.5px at 12% 22%, #fff, transparent 60%), radial-gradient(1.5px 1.5px at 31% 9%, #fff, transparent 60%), radial-gradient(2px 2px at 47% 31%, #ffe9b0, transparent 60%), radial-gradient(1.5px 1.5px at 63% 14%, #fff, transparent 60%),
-        radial-gradient(1.5px 1.5px at 78% 27%, #fff, transparent 60%), radial-gradient(2px 2px at 90% 8%, #cfe0ff, transparent 60%), radial-gradient(1.5px 1.5px at 22% 44%, #fff, transparent 60%), radial-gradient(1.5px 1.5px at 56% 48%, #fff, transparent 60%), radial-gradient(1.5px 1.5px at 84% 46%, #fff, transparent 60%), radial-gradient(1.5px 1.5px at 5% 60%, #fff, transparent 60%);
-    animation: at-twinkle 4s ease-in-out infinite alternate; }
-@keyframes at-twinkle { to { opacity: .45; } }
-.at-horizon { display: none; position: absolute; left: -10%; right: -10%; top: 34%; height: 40%; pointer-events: none; background: radial-gradient(60% 60% at 45% 0%, rgba(255, 190, 130, .42), transparent 72%); }
-/* the name plates, moved with their islands (atlas.js placeTags) */
+/* the name plates, moved with their places (atlas.js placeTags) */
 .at-tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .at-label { position: absolute; left: 0; top: 0; transform-origin: 50% 0; display: flex; flex-direction: column; align-items: center; gap: 2px; width: max-content; padding: 6px 15px 7px; border: 0; border-radius: 14px;
     background: rgba(20, 10, 40, .8); color: #fff; cursor: pointer; pointer-events: auto; box-shadow: 0 6px 16px rgba(0, 0, 0, .3); }
@@ -868,45 +833,69 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 .at-label.focus small { display: inline-flex; }
 .at-label:focus-visible { outline: 3px solid #ffd66b; outline-offset: 3px; }
 .at-label.secret { background: #1c1030; } .at-label.secret b { font: 800 1rem var(--font-body); color: #ffd66b; }
-/* what's over the sea: the heading, the view's buttons, and the page of the island you picked */
-.at-head { position: absolute; left: clamp(14px, 2.4vw, 34px); right: clamp(14px, 2.4vw, 34px); top: 16px; display: flex; align-items: flex-start; gap: 16px; pointer-events: none; }
-.at-head > * { pointer-events: auto; }
-.at-head h2 { margin: 0; font: 700 clamp(1.8rem, 3.4vw, 3rem)/1.05 "Cinzel", Georgia, serif; letter-spacing: .05em; color: #f6e2b0; text-shadow: 0 2px 14px rgba(0, 0, 0, .5); }
-.at-head p { margin: 5px 0 0; font-weight: 800; color: rgba(255, 255, 255, .78); }
-.at-round { margin-left: auto; display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgba(40, 24, 80, .72); color: #fff; font-size: 1.2rem; cursor: pointer; }
-.at-round:hover { background: rgba(80, 56, 140, .9); }
-.at-tools { position: absolute; left: clamp(14px, 2.4vw, 34px); bottom: 18px; display: flex; align-items: center; gap: 6px; }
-.at-tools button { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(40, 24, 80, .72); color: #fff; font: 800 1.15rem var(--font-body); cursor: pointer; }
+.at-tools { position: absolute; left: 16px; top: 16px; display: flex; align-items: center; gap: 6px; }
+.at-tools button { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(40, 26, 14, .82); color: #f6e2b0; font: 800 1.15rem var(--font-body); cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, .25); }
 .at-tools button.wide { font-size: .9rem; padding: 0 16px; }
-.at-tools button:hover { background: rgba(80, 56, 140, .9); }
-.at-tools span { margin-left: 8px; font: 700 .84rem var(--font-body); color: rgba(255, 255, 255, .6); }
-.at-round:focus-visible, .at-tools button:focus-visible { outline: 3px solid #ffd66b; outline-offset: 2px; }
-.at-card { position: absolute; right: clamp(14px, 2.2vw, 30px); top: 84px; bottom: 22px; width: min(380px, 34vw); display: flex; flex-direction: column; min-height: 0; overflow: hidden; color: var(--page-ink); border-radius: 5px 16px 16px 5px;
-    background: linear-gradient(90deg, #dcc795 0%, var(--paper) 6%, #f9f2df 70%, #efe2c0 100%); box-shadow: inset 14px 0 22px -14px rgba(90, 60, 20, .45), 3px 3px 0 #e6d3a6, 6px 6px 0 #d9c38f, 0 30px 60px rgba(8, 4, 20, .6); transform: perspective(1500px) rotateY(-2.5deg); transform-origin: 0 50%; }
-.at-card.turn { animation: dk-turn .42s cubic-bezier(.2, .9, .3, 1); }
-.at-card-body { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 24px 12px; scrollbar-color: rgba(122, 82, 22, .35) transparent; }
+.at-tools button:hover { background: rgba(78, 52, 28, .95); }
+.at-tools button:focus-visible, .at-card .at-round:focus-visible, .at-stops button:focus-visible, .at-card .dk-book-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* the page of the atlas: the book, down the right */
+.at-card { position: absolute; right: 0; top: 0; bottom: 0; width: var(--book); display: flex; flex-direction: column; min-height: 0; overflow: hidden; color: var(--page-ink);
+    background: linear-gradient(90deg, #cdb67f 0%, var(--paper) 5%, #f9f2df 72%, #efe2c0 100%); box-shadow: inset 16px 0 24px -16px rgba(90, 60, 20, .55), -5px 0 0 var(--cloth), -7px 0 0 var(--gold), -22px 0 40px rgba(20, 10, 4, .35); }
+.at-book-head { display: grid; gap: 12px; padding: 16px 22px 14px; border-bottom: 1px solid rgba(107, 74, 34, .25); }
+.at-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.at-title h2 { margin: 0; font: 700 1.75rem/1.05 "Cinzel", Georgia, serif; letter-spacing: .03em; color: var(--cloth); }
+.at-title p { margin: 3px 0 0; font: 800 .84rem var(--font-body); color: var(--page-soft); }
+.at-round { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border: 0; border-radius: 50%; background: var(--cloth); color: #f6e2b0; font-size: 1.1rem; text-decoration: none; cursor: pointer; }
+.at-round:hover { background: #8e2a3a; }
+.at-status { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.at-status .ws-chip { height: 38px; background: rgba(255, 255, 255, .65); border-color: rgba(107, 74, 34, .25); color: var(--page-ink); }
+.at-status .ws-chip > span:not(.ic) { color: var(--page-soft); }
+.at-status .dk-book-btn { margin-left: auto; height: 40px; }
+.at-page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.at-page.turn { animation: dk-turn .42s cubic-bezier(.2, .9, .3, 1); }
+.at-card-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 22px 12px; scrollbar-color: rgba(122, 82, 22, .35) transparent; }
 .at-card .dk-facts { display: flex; align-items: center; gap: 4px; }
 .at-card .dk-facts .ic { color: #e0a514; }
+.at-plate { margin: 0 0 6px; }
+.at-vs { display: grid; justify-items: center; align-items: end; height: clamp(96px, 20vh, 190px); padding-top: 6px; border-radius: 3px; background: radial-gradient(circle at 50% 65%, #fff8e6, #ead6a6); overflow: hidden; }
+.at-vs svg { display: block; height: 100%; width: 100%; }
+.at-vs.shut svg { filter: brightness(0) opacity(.55); }
 .at-stops { list-style: none; margin: 12px 0 8px; padding: 0; display: grid; gap: 5px; }
-.at-stops li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; background: rgba(255, 255, 255, .45); font-weight: 700; font-size: .92rem; }
-.at-stops li > b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 700 1rem var(--font-head, var(--font-body)); }
-.at-stops li > span:not(.ws-stars) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.at-stops li.shut { opacity: .6; } .at-stops li.shut > b { background: rgba(107, 74, 34, .3); color: #fff; }
+.at-stops button { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .5); color: var(--page-ink); font: 700 .92rem var(--font-body); text-align: left; cursor: pointer; }
+.at-stops button:hover:not(:disabled) { background: #fff; }
+.at-stops button > b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 700 1rem var(--font-head, var(--font-body)); }
+.at-stops button > span:not(.ws-stars) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.at-stops button.shut { opacity: .6; cursor: not-allowed; } .at-stops button.shut > b { background: rgba(107, 74, 34, .3); color: #fff; }
 .at-stops small { font: 900 .78rem var(--font-body); color: var(--accent); }
 .at-stops .ic-lock { color: rgba(74, 58, 34, .5); }
-html.cm-atlas-on .mascot, html.cm-atlas-on .cm-beta { opacity: 0; pointer-events: none; }
-.ws-atlas-btn { flex: none; display: grid; place-items: center; width: 46px; height: 46px; margin-right: 4px; border: 0; border-radius: 50%; background: var(--ink); color: var(--surface-solid); font-size: 1.2rem; cursor: pointer; transition: transform .2s cubic-bezier(.2, 1.4, .4, 1); }
-.ws-atlas-btn:hover { transform: scale(1.1) rotate(-6deg); }
-.ws-atlas-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
+/* the way back to the Atlas from an island */
+.dk-atlas-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; flex: none; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ink); color: var(--surface-solid); font: 800 1rem var(--font-body); cursor: pointer; transition: transform .15s; }
+.dk-atlas-btn:hover { transform: translateY(-1px); }
+.dk-atlas-btn .ic { width: 1.2em; height: 1.2em; }
+.dk-atlas-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.dk-atlas-btn.gold { box-shadow: 0 0 0 3px #ffd65a, 0 0 18px 4px rgba(255, 200, 70, .75); }
 @media (max-width: 760px) {
-    .at-card { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 44%; border-radius: 20px 20px 0 0; transform: none; }
-    .at-card-body { padding: 14px 18px 8px; }
-    .at-card .at-stops, .at-card .eb-prose { display: none; }
-    .at-head p { font-size: .82rem; }
-    .at-tools { bottom: auto; top: 108px; } .at-tools span { display: none; }
-    .ws-atlas-btn { width: 36px; height: 36px; }
+    .at { --sheet: 46%; }
+    .at-scene { right: 0; bottom: var(--sheet); }
+    .at-card { left: 0; top: auto; width: auto; height: var(--sheet); box-shadow: 0 -5px 0 var(--cloth), 0 -7px 0 var(--gold), 0 -18px 34px rgba(20, 10, 4, .35); }
+    .at-book-head { gap: 8px; padding: 10px 14px 8px; }
+    .at-title h2 { font-size: 1.25rem; }
+    .at-title p { font-size: .74rem; }
+    .at-round { width: 36px; height: 36px; }
+    .at-status .ws-chip { height: 32px; padding: 0 10px; font-size: .85rem; }
+    .at-status .dk-book-btn { height: 34px; }
+    .at-card-body { padding: 10px 14px 6px; }
+    .at-card .at-plate, .at-card .eb-prose, .at-card .dk-folio { display: none; }
+    .at-card .dk-title { font-size: calc(1.4rem * var(--head-scale, 1)); }
+    .at-card .ws-p-go { padding: 8px 14px 10px; }
+    .at-card .ws-play { height: 46px; font-size: 1.05rem; }
+    .at-tools { left: 10px; top: 10px; }
+    html.cm-atlas-on.in-map .cm-beta { top: auto; bottom: calc(46% + 12px); transform-origin: 0 100%; }
+    .at-tools button { min-width: 38px; height: 38px; }
+    .dk-atlas-btn { height: 40px; padding: 0 12px; font-size: 0; gap: 0; }
+    .dk-atlas-btn .ic { font-size: 1.25rem; }
 }
-@media (prefers-reduced-motion: reduce) { .at-stars { animation: none !important; } }
 
 @keyframes cm-bob { to { transform: translateY(-8px); } }
 
@@ -1747,11 +1736,11 @@ html.cm-atlas-on .mascot, html.cm-atlas-on .cm-beta { opacity: 0; pointer-events
 @keyframes tm-in { from { transform: scale(0) rotate(-40deg); opacity: 0; } }
 
 /* a secret world right after the world it branches off: a smaller window, tucked in, on a dashed branch */
-.ws-tile.branch { position: relative; }
+
 @media (min-width: 761px) {
-    .ws-tile.branch { width: 42px; height: 42px; margin-left: -4px; align-self: center; }
-    .ws-tile.branch .ws-thumb { width: 42px; height: 42px; box-shadow: 0 0 0 2px var(--surface-solid), 0 0 0 4px color-mix(in srgb, var(--ink) 30%, transparent); outline: 2px dashed color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 4px; }
-    .ws-tile.branch::before { content: ""; position: absolute; right: 100%; top: 50%; width: 10px; border-top: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent); }
+    
+    
+    
 }
 .eb-toc li.branch { margin-left: 22px; }
 .eb-toc li.branch .eb-toc-n { font-size: .8em; }

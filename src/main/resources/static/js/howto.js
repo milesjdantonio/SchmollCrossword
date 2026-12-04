@@ -672,7 +672,7 @@ const HowTo = (() => {
             }
         },
         {
-            title: "The Campaign", len: 15600, text: "Fifteen worlds, each an island with five levels. Every level practises a skill and earns up to three stars; the fifth is the boss, who holds a page of the Everbook. The Everbook has the shop, your skills and your hero, and the Atlas (M, or scroll out) shows every island at once.",
+            title: "The Campaign", len: 18000, text: "The campaign opens on the Atlas, a map of fifteen worlds. Each is an island with five levels. Every level practises a skill and earns up to three stars; the fifth is the boss, who holds a page of the Everbook. The Everbook has the shop, your skills and your hero. The Atlas button, M, or scrolling out brings the map back.",
             async demo(s) {
                 const sc = scene(), bio = Campaign.biome(sc.bw);
                 // the island: its top, a road of five stops winding back to the boss, who holds the page
@@ -695,7 +695,25 @@ const HowTo = (() => {
                 token.classList.add("ht-token");
                 const place = (x, y) => { token.style.left = x + "px"; token.style.top = (y - 40) + "px"; };
                 place(...spots[0]);
-                await s.wait(300);
+                // the Atlas first: pick an island there and fly down to it
+                const parts = [isle, coins, bookBtn];
+                parts.forEach(el => { el.style.opacity = "0"; });
+                const sea = () => ["paper", "garden", "squirrel", "candy", "ocean", "snow"].map((wid, i) => {
+                    const bb = Campaign.biome(wid), m = s.add("ht-mini", { x: 70 + (i % 3) * 180, y: 196 - Math.floor(i / 3) * 110, style: { "--ground": bb.ground, "--hill": bb.hill } });
+                    s.bossArt(wid, "", m);
+                    m.style.animationDelay = (i * 80) + "ms";
+                    s.pop(m, "ht-rise");
+                    return m;
+                });
+                const minis = sea();
+                s.sub("The campaign opens on the Atlas: pick an island");
+                await s.wait(1100);
+                s.cursor.show(320, 300);
+                await s.cursor.click(minis[0]);
+                s.cursor.hide();
+                minis.forEach(m => m.remove());
+                parts.forEach(el => { el.style.opacity = ""; });
+                s.pop(isle, "ht-pop");
                 s.sub("Fifteen worlds, each an island with five levels");
                 await s.wait(1500);
                 s.sub("Each level practises a skill and earns up to three stars");
@@ -740,17 +758,11 @@ const HowTo = (() => {
                 for (let k = 1; k < 3; k++) { await s.wait(1100); fill(k); }
                 await s.wait(1300);
                 book.classList.add("gone");
-                // the Atlas: every island at once
-                s.sub("Press M or scroll out: the Atlas shows every island");
+                // back to the Atlas: every island at once
+                s.sub("The Atlas button, or M, brings the map back");
                 await s.key("M");
                 isle.classList.add("far");
-                const order = ["paper", "garden", "squirrel", "candy", "ocean", "snow"];
-                order.forEach((wid, i) => {
-                    const bb = Campaign.biome(wid), m = s.add("ht-mini", { x: 70 + (i % 3) * 180, y: 196 - Math.floor(i / 3) * 110, style: { "--ground": bb.ground, "--hill": bb.hill } });
-                    s.bossArt(wid, "", m);
-                    m.style.animationDelay = (i * 80) + "ms";
-                    s.pop(m, "ht-rise");
-                });
+                sea();
                 await s.wait(2600);
             }
         },

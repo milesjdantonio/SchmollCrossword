@@ -14,8 +14,8 @@ const AtlasMap = (() => {
     const SPOT = {
         paper: [430, 2470], garden: [990, 2520], squirrel: [1560, 2420], candy: [2150, 2290], ocean: [2370, 1880],
         snow: [2140, 1330], rain: [1640, 1620], sky: [1160, 1190], desert: [580, 1740], carnival: [430, 1170],
-        arcade: [770, 770], library: [1260, 580], robot: [1790, 780], volcano: [2270, 520], space: [1460, 190],
-        hollow: [1900, 2610], atlantis: [2610, 2180], dunes: [250, 2060], cave: [2460, 400], rift: [800, 200]
+        arcade: [770, 770], library: [1260, 580], robot: [1790, 780], volcano: [2270, 520], space: [1460, 282],
+        hollow: [1900, 2610], atlantis: [2610, 2180], dunes: [250, 2060], cave: [2460, 400], rift: [800, 290]
     };
     let picture = null, painting = false;
     const waiting = [];

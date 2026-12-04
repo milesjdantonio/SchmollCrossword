@@ -8,12 +8,11 @@
 //   const v = AtlasView.create(host, { width, height, islands, road, branches, glimmers, insets, onPick, onTravel })
 //   v.look(x, y, z)       glide the camera to a point of the sea (z: zoom)
 //   v.focus(i)            outline island i (its map index)
-//   v.fit()               the zoom that shows the whole journey
+//   v.fit()               as far out as it goes: the whole journey (a painted map: as much as fills the view)
 //   v.zoomBy(k)           zoom in (k > 1) or out around the middle of the view
 //   v.cam                 { x, y, z, tx, ty, tz }: where the camera is and where it's heading
 //   v.destroy()           stop drawing and let go of everything
 //   AtlasView.warm(list)  make pictures ahead of time ([{ key, svg, px, look }]), so the Atlas opens without waiting
-//   AtlasView.thumb(canvas, o)  a world's boss on a little island, for the dock's windows
 //
 // The sea is a plane of width x height units. The camera looks at the point (x, y) of it, zoomed by z; the plane is
 // tilted away by TILT degrees and seen with a perspective of PERSP pixels, like CSS's rotateX + perspective.
@@ -132,43 +131,6 @@ const AtlasView = (() => {
         };
         idle(next);
     }
-    // A world's window in the dock (campaign.js drawStrip): its boss standing on a little island of the world's
-    // colours, under a glow of them. o: { key, svg, look, ground, hill }. Drawn once; again when the boss's picture
-    // is ready.
-    function thumb(canvas, o) {
-        const w = Math.max(16, canvas.clientWidth || 52), h = Math.max(16, canvas.clientHeight || 52), dpr = Math.min(2, window.devicePixelRatio || 1);
-        canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-        const g = canvas.getContext("2d"), ground = hex(o.ground), hill = hex(o.hill), dark = o.look === "shadow";
-        const size = SIZES.find(s => s >= h * 0.95 * dpr) || SIZES[SIZES.length - 1], id = o.key + "|" + (o.look || "") + "|" + size;
-        const paint = () => {
-            g.setTransform(dpr, 0, 0, dpr, 0, 0);
-            const sky = g.createRadialGradient(w / 2, h * 0.38, 0, w / 2, h * 0.38, Math.max(w, h) * 0.75);
-            sky.addColorStop(0, css(mix(ground, WHITE, dark ? 0.05 : 0.45)));
-            sky.addColorStop(0.55, css(mix(hill, NIGHT, dark ? 0.45 : 0.1)));
-            sky.addColorStop(1, css(mix(hill, NIGHT, dark ? 0.75 : 0.5)));
-            g.fillStyle = sky;
-            g.fillRect(0, 0, w, h);
-            // the island: its side in two layers, then its top
-            const cx = w / 2, cy = h * 0.84, rx = w * 0.44, ry = h * 0.11;
-            for (let n = 2; n >= 1; n--) { g.fillStyle = css(mix(hill, NIGHT, 0.2 + n * 0.15)); g.beginPath(); g.ellipse(cx, cy + n * h * 0.035, rx, ry, 0, 0, Math.PI * 2); g.fill(); }
-            g.fillStyle = css(mix(ground, WHITE, 0.15));
-            g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.fill();
-            g.fillStyle = "rgba(10, 4, 24, .22)";
-            g.beginPath(); g.ellipse(cx, cy, rx * 0.5, ry * 0.5, 0, 0, Math.PI * 2); g.fill();
-            const pic = cache.get(id);
-            if (!pic) return;
-            const bh = h * 0.8, bw = bh * pic.width / pic.height;
-            g.drawImage(pic, cx - bw / 2, cy + ry * 0.35 - bh, bw, bh);
-        };
-        paint();
-        if (cache.has(id)) return;
-        source(o.key, o.svg).p.then(ok => {
-            if (!ok || !canvas.isConnected) return;
-            if (!cache.has(id)) cache.set(id, render(loading.get(o.key), size, o.look || ""));
-            paint();
-        });
-    }
-
     function create(host, opts) {
         const { width: W, height: H } = opts;
         // (a flat Atlas is a map seen from straight above: its painted land, opts.terrain, lies under the locations)
@@ -186,7 +148,7 @@ const AtlasView = (() => {
         // the middle of the view (where the camera's point is drawn) and the point the sea vanishes toward
         function frame() {
             const ins = opts.insets ? opts.insets() : { right: 0, bottom: 0 };
-            const cx = (vw - ins.right) / 2, cy = ins.bottom ? (vh - ins.bottom) * 0.62 : vh * 0.6;
+            const cx = (vw - ins.right) / 2, cy = flat ? (vh - ins.bottom) / 2 : ins.bottom ? (vh - ins.bottom) * 0.62 : vh * 0.6;
             return { cx, cy, ox: cx, oy: cy - vh * 0.42 };
         }
         let F = { cx: 0, cy: 0, ox: 0, oy: 0 };
@@ -206,15 +168,23 @@ const AtlasView = (() => {
             const dy = (A - B) * PERSP / den, f = PERSP / (PERSP - dy * SIN);
             return { dx: (sx - F.ox) / f - (F.cx - F.ox), dy };
         }
+        // A painted map fills the view at every zoom: it can't be zoomed out past covering it, or dragged past its edges.
+        // (It stays sharp up to about 1 pixel a unit; a very wide screen needs a little more room to zoom than that.)
+        const maxZ = () => (flat ? Math.max(0.9, fitZ() * 1.6) : ZMAX);
+        const within = (v, view, size, z) => (view / z >= size ? size / 2 : Math.min(size - view / 2 / z, Math.max(view / 2 / z, v)));
         const clampCam = () => {
+            cam.tz = Math.min(maxZ(), Math.max(flat ? fitZ() : fitZ() * 0.9, cam.tz));
+            if (flat) { cam.tx = within(cam.tx, vw, W, cam.tz); cam.ty = within(cam.ty, vh, H, cam.tz); return; }
             cam.tx = Math.min(W - 100, Math.max(100, cam.tx));
             cam.ty = Math.min(H - 100, Math.max(100, cam.ty));
-            cam.tz = Math.min(flat ? 0.9 : ZMAX, Math.max(fitZ() * 0.9, cam.tz));       // (a painted map stays sharp up to about 1 pixel a unit)
         };
+        // (the camera on its way somewhere is held to the same edges as where it's going)
+        const hold = () => { if (!flat) return; cam.z = Math.max(fitZ(), cam.z); cam.x = within(cam.x, vw, W, cam.z); cam.y = within(cam.y, vh, H, cam.z); };
         function look(x, y, z = cam.tz) { cam.tx = x; cam.ty = y; cam.tz = z; clampCam(); wake(); }
         // the zoom (with the camera on the middle of the islands) that keeps every island in view
         let fitCache = null;
         function fitZ() {
+            if (flat) return Math.max(vw / W, vh / H);
             if (fitCache && fitCache.w === vw && fitCache.h === vh) return fitCache.z;
             const ins = opts.insets ? opts.insets() : { right: 0, bottom: 0 }, mid = middle();
             let lo = 0.05, hi = 2;
@@ -536,6 +506,7 @@ const AtlasView = (() => {
         const still = () => U.motion() === "still";
         function draw(t) {
             g.setTransform(dpr, 0, 0, dpr, 0, 0);
+            hold();
             F = frame();
             drawSea(still() ? 0 : t);
             drawRoad(t);
@@ -552,6 +523,7 @@ const AtlasView = (() => {
             cam.x += (cam.tx - cam.x) * k; cam.y += (cam.ty - cam.y) * k; cam.z += (cam.tz - cam.z) * k;
             let busy = Math.abs(cam.tx - cam.x) + Math.abs(cam.ty - cam.y) > 0.3 || Math.abs(cam.tz - cam.z) > 0.0015;
             if (!busy) { cam.x = cam.tx; cam.y = cam.ty; cam.z = cam.tz; }
+            hold();
             for (const d of islands) {
                 const want = d.n === hoverI || d.n === focusI ? 1 : 0;
                 if (Math.abs(d.hover - want) > 0.01) { d.hover += (want - d.hover) * (still() ? 1 : 0.2); busy = true; } else d.hover = want;
@@ -584,12 +556,15 @@ const AtlasView = (() => {
 
         function resize() {
             const r = host.getBoundingClientRect();
+            const changed = vw > 1 && (Math.abs(r.width - vw) > 40 || Math.abs(r.height - vh) > 40);
             vw = Math.max(1, r.width); vh = Math.max(1, r.height);
             dpr = Math.min(quality, window.devicePixelRatio || 1);
             canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
             fitCache = null;
             F = frame();
             clampCam();
+            // (a window that changes size, or a phone turned over, keeps the chosen place in view)
+            if (changed && focusI >= 0) look(islands[focusI].x, islands[focusI].y - 60, cam.tz);
             draw(performance.now());
             wake();
         }
@@ -675,7 +650,7 @@ const AtlasView = (() => {
         host.addEventListener("wheel", e => {
             e.preventDefault();
             const [x, y] = local(e), dy = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
-            if (dy < 0 && cam.tz >= ZMAX - 0.001 && opts.onTravel) {
+            if (dy < 0 && cam.tz >= maxZ() - 0.001 && opts.onTravel) {
                 pushIn += -dy;
                 if (pushIn > 400) { pushIn = 0; opts.onTravel(); }
                 return;
@@ -699,5 +674,5 @@ const AtlasView = (() => {
             destroy() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); onReady = null; canvas.remove(); tags.remove(); }
         };
     }
-    return { create, warm, thumb };
+    return { create, warm };
 })();
