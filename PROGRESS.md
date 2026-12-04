@@ -74,9 +74,8 @@ can be reviewed and rebuilt; secrets are listed with `sync: false` and typed in 
       dockerContext, healthCheckPath, disk {name, mountPath, sizeGB}, envVars `sync: false`. Node: NODE_VERSION.
 - [x] Same origin: the static site rewrites `/api/*` and `/r/*` to the web service (the admin page is a static file
       that calls `/api/admin`), so the front end keeps calling relative URLs. No CORS.
-- [x] Static headers in render.yaml: the SecurityHeaders and a year's cache for `/v/*`. index.html is left to
-      Render's default caching (check it on a real deploy). Supabase's address must be added to `connect-src` when
-      sign-in is turned on.
+- [x] Static headers in render.yaml: the SecurityHeaders, a year's cache for `/v/*` and no-cache for every plain
+      name. Supabase's address must be added to `connect-src` when sign-in is turned on.
 - [ ] Check before trusting it: the player's real address through the rewrite (RateLimiter, reports and leaderboard
       limits depend on it), POST bodies and 429/503 responses pass through, share-link previews (ShareController
       makes HTML and pictures), /demo stays off online.

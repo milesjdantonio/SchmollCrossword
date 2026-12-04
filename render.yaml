@@ -84,3 +84,38 @@ services:
       - path: /v/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
+      # everything under a plain name changes with an update, so browsers check for a newer one each visit
+      # (one rule for every file and folder in web/; render.test.mjs says if one is missing)
+      - path: /
+        name: Cache-Control
+        value: no-cache
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+      - path: /admin.html
+        name: Cache-Control
+        value: no-cache
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /preview.png
+        name: Cache-Control
+        value: no-cache
+      - path: /js/*
+        name: Cache-Control
+        value: no-cache
+      - path: /css/*
+        name: Cache-Control
+        value: no-cache
+      - path: /fonts/*
+        name: Cache-Control
+        value: no-cache
+      - path: /audio/*
+        name: Cache-Control
+        value: no-cache
+      - path: /rive/*
+        name: Cache-Control
+        value: no-cache
+      - path: /vendor/*
+        name: Cache-Control
+        value: no-cache

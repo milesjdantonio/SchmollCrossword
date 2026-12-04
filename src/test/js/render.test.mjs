@@ -25,6 +25,13 @@ test("every address the server answers is passed on to it", () => {
     for (const path of mapped) if (path !== "/" && path !== "/index.html") assert.ok(passed.some(p => path.startsWith(p)), path);
 });
 
+test("hashed files are kept a year; every plain name is checked each visit", () => {
+    assert.equal(headers["/v/* Cache-Control"], "public, max-age=31536000, immutable");
+    assert.equal(headers["/ Cache-Control"], "no-cache");
+    for (const e of readdirSync(new URL("../../../web/", import.meta.url), { withFileTypes: true }))
+        assert.equal(headers[`/${e.name}${e.isDirectory() ? "/*" : ""} Cache-Control`], "no-cache", e.name);
+});
+
 test("no secret is written into render.yaml", () => {
     for (const [, key, next] of yaml.matchAll(/- key: (\S*(?:KEY|PASSWORD|SECRET)\S*)[^\n]*\n\s+(\w+):/g)) assert.equal(next, "sync", key);
 });
