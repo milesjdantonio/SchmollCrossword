@@ -70,6 +70,14 @@ the right side. Then make the islands for the worlds just as detailed as the atl
       every visible world with its boss and level squares; new), World Leaderboard (loads only when opened),
       Achievements (rings by group, latest, grouped badges), History (a row of five squares a day, 14 days then Show
       Older). The 2026-11-26 and 11-27 Stats entries below are replaced by this
+Their last message before bed (2026-12-04): "also the boss abilities need to be up to the design level of
+everything else (if not already) and same for the chaos animations, also make sure they trigger properly, normally and
+in daily." No questions can be answered until they're back.
+
+- [ ] Chaos triggers checked and fixed: every boss fight (single-phase campaign bosses too), the Daily Boss, resumed
+      fights, every world, nothing left running after leaving
+- [ ] Chaos animations brought up to the design level of the rest
+- [ ] Boss abilities and moves brought up to the design level of the rest (weakest first; note what's judged fine)
 - [ ] (added mid-task) The Sunken Dunes and Atlantis repainted like the Lava Cave
 - [ ] Rewards (added mid-task): player icons and banners for accounts, shown on the leaderboards; at least 50 options
       for every reward kind; moving ones (a moving rainbow highlight, animated boss banners); box kinds: keep General,
