@@ -139,7 +139,7 @@ const Campaign = (() => {
     const isSecret = si => !!(map && map[si] && map[si].secret);
     const worldTag = si => (isSecret(si) ? "SECRET WORLD" : `WORLD ${si + 1}`);
     const phase2Of = s => (s && s.phase2 ? s.phase2 : ["challenge", 6]);          // a boss's second puzzle: [difficulty, size]
-    // every puzzle after a boss's first: [[difficulty, size], ...] (2 phases for most bosses, 3 for the last three, 5 for the Void)
+    // every puzzle after a boss's first: [[difficulty, size], ...] (how many phases each boss has: Campaign.phases)
     const laterPhases = s => (s && s.phases ? s.phases : [phase2Of(s)]);
     // The puzzle pool: every level has
     // POOL ready-made puzzles with the same settings (Campaign.VARIANTS, PuzzleBatch.java), and every fresh start of a
@@ -716,7 +716,7 @@ const Campaign = (() => {
         phases.forEach(([d, size], k) => {
             const t = mine[d + "x" + size];
             if (t) yours = true;
-            total += Math.min(t ? t.reduce((a, b) => a + b, 0) / t.length : par(d, size), botTimeFor(d, size, si, k + 1));
+            total += Math.min(t ? t.reduce((a, b) => a + b, 0) / t.length : par(d, size), botTimeFor(d, size, paceOf(s.world), k + 1));
         });
         return { phases: phases.length, minutes: Math.max(1, Math.round(total / 60)), yours };
     }
@@ -2186,7 +2186,14 @@ const Campaign = (() => {
     // (the boss's pace is set from the par times levels had before they got 15% longer: bosses didn't change)
     const BOSS_PAR = { easy: 120, medium: 180, hard: 240, challenge: 220, expert: 270 };
     const bossPar = (d, size) => Math.round((BOSS_PAR[d] || 180) * Math.max(1, (size * size) / 25) / 10) * 10;
-    const botTimeFor = (d, size, si, phase = 1) => bossPar(d, size) * (BOT_PACE[d] || 1) * (1.15 - 0.43 * Math.max(0, si) / 14) * Math.pow(0.94, phase - 1) * BOSS_SPEEDUP;
+    const botTimeFor = (d, size, pace, phase = 1) => bossPar(d, size) * (BOT_PACE[d] || 1) * (1.15 - 0.43 * Math.max(0, pace) / 14) * Math.pow(0.94, phase - 1) * BOSS_SPEEDUP;
+    // Where a world's boss sits on that speed scale: a main world's place among the 15; a secret world, the place after
+    // its parent's (the Rift comes after the Void), however many secret worlds you've found
+    function paceOf(world) {
+        const sec = SECRETS.find(s => s.world === world);
+        const i = full ? full.findIndex(s => s.world === (sec ? sec.parent : world)) : -1;
+        return i < 0 ? 0 : i + (sec ? 1 : 0);
+    }
     // the boss pushes harder when it's behind: up to +45% speed when you lead by 35% of the board
     const CATCH_UP = lead => 1 + Math.min(0.45, Math.max(0, lead - 0.08) * 1.6);
     // the boss gets ENRAGED when you've done 2.5 times as much of your board as it has of its own (once you've done at
@@ -2319,7 +2326,7 @@ const Campaign = (() => {
         await fetchMap().catch(() => null);
         const c = current(), d = c && c.difficulty ? c.difficulty : "medium";
         const th = Powers.threat(c ? c.si : 0, MAIN);
-        const botTime = botTimeFor(d, c ? c.size : 5, c ? c.si : 0);
+        const botTime = botTimeFor(d, c ? c.size : 5, c ? paceOf(c.world) : 0);
         panel.classList.remove("ko");                    // the last boss you beat stays down; this one starts fresh
         fight = { key, id: Date.now(), world: data.playing.world, th, puzzle: null, letters: null, queue: [], word: null, acc: 0,
             botTime, si: c ? c.si : 0, closest: 0, lead: 0, drips: [], done: [], boss: {}, me: {}, buff: {}, nextMove: th.first, moveIdx: 0, over: false, rate: 1, used: 0,
@@ -2385,6 +2392,8 @@ const Campaign = (() => {
     }
     // how wild the arena is (chaos.js); remembered so a resumed fight gets it back
     const CHAOS_OPENING = 0.4, CHAOS_SURGE = 0.8, CHAOS_MAX = 4.5;
+    // the last three worlds' arenas reach this level by their last phase, bigger steps than one a phase
+    const CHAOS_FINALE = { robot: 2, volcano: 2, space: 4 };
     // the boss is nearly done: the arena surges, once in each phase
     function surgeChaos() {
         const f = fight;
@@ -2584,7 +2593,10 @@ const Campaign = (() => {
 
     // ---- the level's own song, and a music control by the
     // timer to change it quickly ("add a music slider to the levels"). Songs: audio/music/level-<world>-<1..4>.mp3
-    const bossSong = (world, phase) => (phase > 1 ? `${world}-p${phase}` : world);
+    // a phase's song is <world>-p<phase>, except where a boss's phases take their songs from further up its list (the
+    // Void's end on its two biggest)
+    const PHASE_SONGS = { space: ["space", "space-p4", "space-p5"] };
+    const bossSong = (world, phase) => (PHASE_SONGS[world] && PHASE_SONGS[world][phase - 1]) || (phase > 1 ? `${world}-p${phase}` : world);
     const songFor = (world, level) => `level-${world}-${level}`;
     const musicCtl = U.el("div", { class: "music-ctl", hidden: true, title: "Level Music (also in Settings and the sound menu)" },
         U.el("button", { type: "button", class: "mc-mute", "aria-label": "Level music on or off" }),
@@ -5008,12 +5020,12 @@ const Campaign = (() => {
         setBossPuzzle(p1, p1.seed + 7);                 // the boss's new board: the one you just solved
         f.boss = {};
         f.myLog = [];
-        f.botTime = botTimeFor(d2, s2, c ? c.si : 0, k);
+        f.botTime = botTimeFor(d2, s2, c ? paceOf(c.world) : 0, k);
         f.drips = [];
         if (f.enraged) setEnraged(false);
         f.nextMove = Math.max(6, f.th.first * 0.6);
         Bosses.arena(f.world, f.id).classList.add("phase2");
-        setChaos(k - 1);                                // the arena goes wilder with every phase
+        setChaos((k - 1) * (CHAOS_FINALE[f.world] ? CHAOS_FINALE[f.world] / (f.phases - 1) : 1));    // the arena goes wilder with every phase
         if (k < f.phases) setTimeout(() => fight === f && Sound.preloadMusic(bossSong(f.world, k + 1)), 9000);
         drawPanel(true);
         updateHp();

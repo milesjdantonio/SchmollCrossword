@@ -36,8 +36,8 @@ public class Campaign {
         new Section("arcade",   "expert",    7, "expert",    7),
         new Section("library",  "expert",    7, "expert",    9),      // the robot comes after the library:
         new Section("robot",    "expert",    7, "expert",    9),      // the robot feels harder than the library
-        new Section("volcano",  "expert",    9, "expert",    9),
-        new Section("space",    "expert",    9, "expert",    9)
+        new Section("volcano",  "expert",    7, "expert",    9),      // the last two worlds' levels stay 7x7;
+        new Section("space",    "expert",    7, "expert",    9)       // their bosses are the 9x9s
     );
 
     static final int LEVELS = 5;      // per world; the last one is the boss
@@ -112,8 +112,7 @@ public class Campaign {
     }
 
     // How many phases (puzzles) a boss fight has: the first five bosses have just
-    // one, the last three have 3, the final boss (the Void) has 5, the rest have 2. Each new phase starts when you
-    // finish a board.
+    // one, the final boss (the Void) has 3, the rest have 2. Each new phase starts when you finish a board.
     static final int SINGLE_PHASE_BOSSES = 5;
     static int phases(Section section) {
         switch (section.world()) {                               // the secret bosses (the design: 2, 3, 3, 5)
@@ -123,11 +122,10 @@ public class Campaign {
             default -> { }
         }
         int i = SECTIONS.indexOf(section), last = SECTIONS.size() - 1;
-        if (i == last) return 5;
-        if (i >= last - 2) return 3;
+        if (i == last) return 3;
         return i < SINGLE_PHASE_BOSSES ? 1 : 2;
     }
-    // Phase 1 is the boss level itself; phase 2 is bigger; phases 3-5 are the biggest Expert grid (9x9)
+    // Phase 1 is the boss level itself; phase 2 is bigger; later phases are the biggest Expert grid (9x9)
     static String phaseDifficulty(Section section, int phase) {
         if (phase <= 1) return section.bossDifficulty();
         return bigGrid(section.bossDifficulty()) ? "expert" : "challenge";

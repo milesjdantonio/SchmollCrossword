@@ -107,7 +107,7 @@ class CampaignTest {
     void mapJsonListsEveryLevel() {
         String json = Campaign.mapJson();
         assertTrue(json.startsWith("[{\"world\":\"paper\",\"levelList\":[1,2,3,4,5],\"levels\":[\"easy\",\"easy\",\"easy\",\"easy\",\"easy\"],\"sizes\":[5,5,5,5,5],\"lessons\":["));
-        assertTrue(json.contains("{\"world\":\"space\",\"levelList\":[1,2,3,4,5],\"levels\":[\"expert\",\"expert\",\"expert\",\"expert\",\"expert\"],\"sizes\":[9,9,9,9,9],\"lessons\":["));
+        assertTrue(json.contains("{\"world\":\"space\",\"levelList\":[1,2,3,4,5],\"levels\":[\"expert\",\"expert\",\"expert\",\"expert\",\"expert\"],\"sizes\":[7,7,7,7,9],\"lessons\":["));
         assertTrue(json.endsWith("\"phase2\":[\"expert\",9],\"phases\":[[\"expert\",9],[\"expert\",9],[\"expert\",9],[\"expert\",9]]}]"), "the last world (the secret Celestial Rift, after the Void) has 5 phases");
     }
 
@@ -121,18 +121,18 @@ class CampaignTest {
         assertEquals(400, assertThrows(ResponseStatusException.class, () -> controller.campaign("garden", 3, false, 2)).getStatusCode().value(), "only bosses have a phase 2");
         assertEquals(400, assertThrows(ResponseStatusException.class, () -> controller.campaign("garden", 5, false, 2)).getStatusCode().value(), "the Garden boss has one phase");
         assertEquals(400, assertThrows(ResponseStatusException.class, () -> controller.campaign("snow", 5, false, 3)).getStatusCode().value(), "two phases");
-        assertEquals(400, assertThrows(ResponseStatusException.class, () -> controller.campaign("space", 5, false, 6)).getStatusCode().value(), "the Void has five");
+        assertEquals(400, assertThrows(ResponseStatusException.class, () -> controller.campaign("space", 5, false, 4)).getStatusCode().value(), "the Void has three");
         assertEquals(400, assertThrows(ResponseStatusException.class, () -> controller.campaign("garden", 3, false, 1, -1)).getStatusCode().value(), "no negative tries");
     }
 
-    // The first five bosses have 1 phase, the last three 3, the final boss 5, the rest 2.
+    // The first five bosses have 1 phase, the final boss 3, the rest 2.
     // Every phase is at least as big as the one before.
     @Test
     void lastBossesHaveMorePhases() {
         int last = Campaign.SECTIONS.size() - 1;
         for (int i = 0; i <= last; i++) {
             Campaign.Section s = Campaign.SECTIONS.get(i);
-            assertEquals(i == last ? 5 : i >= last - 2 ? 3 : i < 5 ? 1 : 2, Campaign.phases(s), s.world());
+            assertEquals(i == last ? 3 : i < 5 ? 1 : 2, Campaign.phases(s), s.world());
             for (int phase = 2; phase <= Campaign.phases(s); phase++) {
                 assertTrue(Campaign.phaseSize(s, phase) >= Campaign.phaseSize(s, phase - 1), s.world() + " phase " + phase);
                 assertTrue(Campaign.bigGrid(Campaign.phaseDifficulty(s, phase)));

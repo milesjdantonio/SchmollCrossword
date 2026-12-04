@@ -45,8 +45,8 @@ class RiftTest {
     @Test
     void theAngelHasFivePhasesAndTheOthersAreUnchanged() {
         assertEquals(5, Campaign.phases(rift()));
-        assertEquals(5, Campaign.phases(Campaign.section("space")));
-        assertEquals(3, Campaign.phases(Campaign.section("robot")));
+        assertEquals(3, Campaign.phases(Campaign.section("space")));
+        assertEquals(2, Campaign.phases(Campaign.section("robot")));
         assertEquals(1, Campaign.phases(Campaign.section("paper")));
         for (int p = 2; p <= 5; p++) assertEquals(9, Campaign.phaseSize(rift(), p));
     }
