@@ -82,7 +82,11 @@ in daily." No questions can be answered until they're back.
       (`js/chaos-art.js`, props painted once): a furred squirrel tail, an armoured sandworm with a ringed maw, shaded
       tentacles and rolling waves, owls with feathered wings, candy, gears, snowballs, clouds and sandstorms, spectres,
       books and candles, lava pours and geysers, laser emitters, spotlights and two-shell fireworks; 60 fps at 200%
-- [ ] Boss abilities and moves brought up to the design level of the rest (weakest first; note what's judged fine)
+- [x] Boss abilities and moves brought up to the design level of the rest. All 109 moves and 65 abilities screenshotted:
+      the weak ones were the flat covers a boss lays on the board (now painted, js/cover-art.js: snow, sand, confetti,
+      cloud, paper, gum, ink, water, rain, honey, barnacles, sinkhole, stone column, lava, coals), the avalanche and
+      honey pour, jagged splats, the Rift's Constellation and Wish, the Oasis and Ember Trail; Angel Chorus had a bug
+      (notes drawn 900px wide). The other effects were judged on a par with the rest
 - [ ] (added mid-task) The Sunken Dunes and Atlantis repainted like the Lava Cave
 - [ ] Changelog (added overnight): "a changelog that shows in settings, with every change made ever with the version
       and date; players that played before an update, then getting on for the first time will be prompted with 'An

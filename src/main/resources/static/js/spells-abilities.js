@@ -993,6 +993,14 @@
     // =========================================================================================
     // The Celestial Rift
     // =========================================================================================
+    // a five-pointed star of gold with an ink edge, solid over whatever it lands on
+    function goldStar(ctx, x, y, r, rot, alpha = 1) {
+        ctx.save(); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.shadowBlur = 0;
+        ctx.beginPath(); for (let i = 0; i < 10; i++) { const q = (i / 10) * TAU - TAU / 4, k = i % 2 ? r * 0.46 : r; ctx.lineTo(Math.cos(q) * k, Math.sin(q) * k); } ctx.closePath();
+        const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.05, 0, 0, r * 1.1); g.addColorStop(0, "#fffbea"); g.addColorStop(0.45, "#ffd35c"); g.addColorStop(1, "#d98a12");
+        ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = "rgba(92,48,6,.85)"; ctx.lineWidth = 1.8; ctx.lineJoin = "round"; ctx.stroke();
+        ctx.restore();
+    }
     // Constellation: a star lights on each crossing it fills, the stars join up with lines of gold, and they flare
     D("constellation", async c => {
         const ps = pts(c).length ? pts(c) : [mid(myBoard())];
@@ -1000,10 +1008,10 @@
         add({ life: 2, draw(ctx, k, t) {
             const fade = k > 0.8 ? (1 - k) / 0.2 : 1, n = Math.min(order.length, Math.floor(k * 1.6 * order.length) + 1);
             ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = fade;
-            ctx.strokeStyle = "rgba(255,214,120,.85)"; ctx.lineWidth = 2.5; ctx.shadowColor = "#ffd06b"; ctx.shadowBlur = 12;
-            ctx.beginPath(); order.slice(0, n).forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke();
+            ctx.beginPath(); order.slice(0, n).forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+            ctx.strokeStyle = "rgba(255,196,90,.35)"; ctx.lineWidth = 9; ctx.stroke(); ctx.strokeStyle = "rgba(255,236,180,.95)"; ctx.lineWidth = 2.5; ctx.stroke();
             ctx.shadowBlur = 0;
-            order.slice(0, n).forEach((p, i) => { const tw = 0.6 + 0.4 * Math.sin(t * 9 + i); K.haloAt(ctx, p.x, p.y, 26 * tw, "#fff6d8", fade); ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, TAU); ctx.fill(); });
+            order.slice(0, n).forEach((p, i) => { const tw = 0.7 + 0.3 * Math.sin(t * 9 + i); K.haloAt(ctx, p.x, p.y, 44 * tw, "#fff6d8", fade); goldStar(ctx, p.x, p.y, 17 * Spells.unit() * (0.85 + 0.15 * tw), Math.sin(t * 2 + i) * 0.3, fade); });
         } });
         order.forEach((p, i) => setTimeout(() => { glow(p, { color: "#ffd06b", r: 50, life: 0.5 }); Sound.tone({ f: Sound.midi(84 + i * 4), type: "sine", d: 0.6, v: 0.03, echo: 0.4 }); }, K.still() ? 0 : i * 260));
         await wait(1600);
@@ -1023,6 +1031,15 @@
             if (Math.random() < 0.6) spray({ x, y }, 1, { color: ["#fff6d8", "#c49bff"], shape: "star", speed: [20, 90], size: [2, 4], g: 120, life: [0.4, 0.8] });
         } });
         await wait(900);
+        // it settles on the board, big and bright, pulsing while it waits
+        add({ life: 1.5, draw(ctx, k, t) {
+            const pop = Math.min(1, k * 6), fd = k > 0.7 ? (1 - k) / 0.3 : 1, r = 52 * Spells.unit() * (pop + Math.sin(pop * Math.PI) * 0.35) * (1 + Math.sin(t * 8) * 0.05);
+            K.haloAt(ctx, o.x, o.y, r * 2.6, "#c49bff", 0.7 * fd);
+            ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.55 * fd; ctx.strokeStyle = "#fff6d8"; ctx.lineWidth = 3;
+            for (let i = 0; i < 8; i++) { const q = (i / 8) * TAU + t * 0.8; ctx.beginPath(); ctx.moveTo(o.x + Math.cos(q) * r * 1.2, o.y + Math.sin(q) * r * 1.2); ctx.lineTo(o.x + Math.cos(q) * r * (i % 2 ? 1.7 : 2.2), o.y + Math.sin(q) * r * (i % 2 ? 1.7 : 2.2)); ctx.stroke(); }
+            ctx.restore();
+            goldStar(ctx, o.x, o.y, r, Math.sin(t * 2.4) * 0.18, fd);
+        } });
         K.ring(o, { color: "#fff6d8", r: 140, width: 6, life: 0.6 });
         spray(o, 30, { color: ["#fff6d8", "#c49bff", "#ffd06b"], shape: "star", speed: [100, 320], size: [2, 5], g: 80, life: [0.5, 1], add: true });
         await wait(600);
@@ -1055,7 +1072,7 @@
                 const ang = i / 12 * TAU + t * 1.6, rx = b.width * 0.62, ry = b.height * 0.62, x = o.x + Math.cos(ang) * rx, y = o.y + Math.sin(ang) * ry;
                 K.haloAt(ctx, x, y, 18, "#ffd06b", a * 0.8);
                 ctx.globalAlpha = a; ctx.fillStyle = "#fff6d8"; ctx.font = "900 22px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-                { const ic = Glyph.sprite(i % 2 ? "note" : "notes", 64), z = parseFloat(ctx.font) || 24; ctx.drawImage(ic, x - z / 2, y - z / 2, z, z); }
+                { const ic = Glyph.sprite(i % 2 ? "note" : "notes", 64), z = 40 * Spells.unit(); ctx.save(); ctx.globalCompositeOperation = "source-over"; ctx.shadowColor = "rgba(110,58,8,.9)"; ctx.shadowBlur = 7; ctx.drawImage(ic, x - z / 2, y - z / 2, z, z); ctx.restore(); }
             }
         } });
         spray({ x: o.x, y: b.bottom }, 24, { color: ["#fff6d8", "#ffd06b"], shape: "star", angle: -Math.PI / 2, spread: 0.9, speed: [120, 300], size: [2, 4], g: -60, life: [0.8, 1.4], add: true });

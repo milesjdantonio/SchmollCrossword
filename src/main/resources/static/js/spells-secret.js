@@ -536,6 +536,23 @@
     // Oasis: spring water wells up where the attack hit, palm fronds shade the board, the letters come back with a ripple
     D("oasis", async c => {
         const ps = spots(c, () => [boardMid()]), b = board();
+        add({ life: 1.5, draw(ctx, k) {
+            const grow = ease(Math.min(1, k * 3)), a = k > 0.75 ? (1 - k) / 0.25 : 1, y = b.bottom - b.height * 0.04, x = b.left + b.width / 2, w = b.width * 0.46 * grow;
+            ctx.globalAlpha = 0.9 * a;
+            ctx.fillStyle = "#d8b06a"; ctx.beginPath(); ctx.ellipse(x, y + 4, w * 1.12, w * 0.2, 0, 0, TAU); ctx.fill();
+            const g = ctx.createLinearGradient(0, y - w * 0.16, 0, y + w * 0.16); g.addColorStop(0, "#a8ecf2"); g.addColorStop(1, "#1f86b8");
+            ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.15, 0, 0, TAU); ctx.fill();
+            ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(x + (i - 1) * w * 0.4, y + (i % 2) * 5 - 3, w * 0.2 * ((k * 2 + i * 0.3) % 1), w * 0.035 * ((k * 2 + i * 0.3) % 1), 0, 0, TAU); ctx.stroke(); }
+            for (const side of [-1, 1]) {
+                const bx = x + side * w * 1.04, h = b.height * 0.34 * grow, tx = bx + side * h * 0.18, ty = y - h;
+                ctx.strokeStyle = "#7a5228"; ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(bx, y); ctx.quadraticCurveTo(bx - side * h * 0.08, y - h * 0.55, tx, ty); ctx.stroke();
+                for (let i = 0; i < 6; i++) {
+                    const q = -Math.PI / 2 + (i - 2.5) * 0.62 + Math.sin(k * 9 + i) * 0.05, len = h * 0.62 * grow, ex = tx + Math.cos(q) * len, ey = ty + Math.sin(q) * len * 0.6 + len * 0.28;
+                    ctx.fillStyle = i % 2 ? "#2f8f4a" : "#57b866"; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo((tx + ex) / 2, Math.min(ty, ey) - len * 0.32, ex, ey); ctx.quadraticCurveTo((tx + ex) / 2, Math.min(ty, ey) - len * 0.04, tx, ty); ctx.fill();
+                }
+            }
+            ctx.globalAlpha = 1;
+        } });
         spray({ x: b.left + b.width / 2, y: b.top - 10 }, 14, { color: ["#2f8f4a", "#4fb36a", "#7be36b"], shape: "leaf", angle: Math.PI / 2, spread: 1.2, speed: [60, 160], size: [8, 14], g: 120, drag: 1.2, life: [1, 1.6], wob: [3, 80] });
         ps.forEach((p, i) => setTimeout(() => {
             for (let j = 0; j < 3; j++) setTimeout(() => ring(p, { color: "#7fd4ff", r: 34 + j * 10, width: 3, life: 0.6 }), still() ? 0 : j * 140);
@@ -588,7 +605,7 @@
         add({ life: 1.4, draw(ctx, k) {
             const per = 2 * (b.width + b.height), d = per * ease(k);
             const at = d2 => { let q = d2 % per; if (q < b.width) return [b.left + q, b.top]; q -= b.width; if (q < b.height) return [b.right, b.top + q]; q -= b.height; if (q < b.width) return [b.right - q, b.bottom]; q -= b.width; return [b.left, b.bottom - q]; };
-            for (let i = 0; i < 24; i++) { const [x, y] = at(d - i * 8); K.haloAt(ctx, x, y, 12 - i * 0.4, "#ff8a2a", 0.9 - i * 0.035); }
+            for (let i = 0; i < 24; i++) { const [x, y] = at(d - i * 8); K.haloAt(ctx, x, y, 30 - i, "#ff8a2a", 0.9 - i * 0.035); if (i % 3 === 0) { ctx.fillStyle = "#ffe9a0"; ctx.beginPath(); ctx.arc(x + Math.sin(i * 7 + d * 0.1) * 6, y + Math.cos(i * 5 + d * 0.1) * 6, Math.max(1, 6 - i * 0.22), 0, TAU); ctx.fill(); } }
             if (Math.random() < 0.8) { const [x, y] = at(d); spray({ x, y }, 2, { color: LAVA, shape: "ember", speed: [30, 90], size: [1.5, 3], g: -40, life: [0.4, 0.8] }); }
         } });
         await hold(1.4);
