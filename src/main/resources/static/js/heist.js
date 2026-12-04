@@ -29,8 +29,9 @@ const Heist = (() => {
         const info = { loser: Bosses.info(parent), thief: Bosses.info(secret), parent, secret, page: world(parent), title: Worlds.byId[secret] ? Worlds.byId[secret].name : TITLES[secret] };
         const scene = SCENES[secret](K, info), song = "secret-" + secret;
         c.cleanup(() => { if (Sound.musicPlaying === song) Sound.stopMusic(1.8); });
+        const was = Worlds.covered;                                      // (already so, behind the Atlas)
         const rest = setTimeout(() => Worlds.cover(true), 700);          // (the page's world behind needn't draw meanwhile)
-        c.cleanup(() => { clearTimeout(rest); Worlds.cover(false); });
+        c.cleanup(() => { clearTimeout(rest); Worlds.cover(was); });
         const inner = scene.frame;
         scene.T = T;
         scene.backdrop = backdrop(secret, parent);
@@ -67,7 +68,7 @@ const Heist = (() => {
                     return p;
                 } catch (err) { console.error("heist backdrop", id, err); return null; }
             };
-            const from = paint(parent, { theme: "light" }), to = paint(secret, { theme: "dark", bare: true });
+            const from = paint(parent, { theme: Settings.get("theme") }), to = paint(secret, { theme: "dark", bare: true });
             const dive = secret === "atlantis";
             let masked = null;
             if (dive) host.style.background = "#0a3358";                     // (the deep water between the two paintings)

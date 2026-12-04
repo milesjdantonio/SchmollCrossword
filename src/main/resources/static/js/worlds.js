@@ -321,6 +321,7 @@ const Worlds = (() => {
     return {
         register, use, cover, board, preview, modeFor, list, byId, decoBoard, canvas, glow, glint, twinkle,
         get current() { return current; },
+        get covered() { return covered; },
         get time() { return t; }
     };
 })();
