@@ -924,7 +924,10 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 - [ ] World-completion rewards
 
 ### Phase 10: Clue rewrite
-- [ ] Rewrite the bare-synonym clues in every campaign puzzle (fair = a one-word synonym only when it points to one
+- [ ] Rewrite the bare-synonym clues in every campaign puzzle. First batch (2026-12-04): the 260 commonest one-word
+      clues judged, the vague ones rewritten (2,936 clues in 1,761 puzzles; the list and its test are
+      `src/test/js/vague-clues.tsv` and `clues.test.mjs`). Left: the rarer one-word clues (about 12,000 uses of 3,600
+      pairs, many of them fair). Rule: (fair = a one-word synonym only when it points to one
       answer; otherwise a specific definition, an example or a fill-in-the-blank)
 
 ### Phase 11: Leftovers from the review zip

@@ -5,6 +5,13 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **Fairer one-word clues in the campaign (first batch).** 2,936 vague clues rewritten in 1,761 puzzles, by hand,
+      no API. Samples: REST "Relax" is now "Take a breather"; EAT "Bug" is "Have lunch"; SEA "Lots" is "Where sharks
+      swim"; TIE "Draw" is "Neckwear worn with a suit"; ROW "Squabble" is "Line of theater seats"; DIE "Croak" is "One
+      of a pair of dice". Some old ones were trick clues, so a few hard levels got a little plainer. The whole list is
+      in src/test/js/vague-clues.tsv (answer, old, new): cross out any you liked better. Rarer one-word clues are still
+      to do. Dailies weren't touched.
+
 - [ ] **Render split, ready to try (your call).** The website now lives in `web/`, and `render.yaml` describes a
       static site plus the Java server. Nothing is deployed, and today's single service builds as before. Before you
       switch: (1) Render reads the file from `main`, so it waits for the merge; (2) a Blueprint makes new services, so
