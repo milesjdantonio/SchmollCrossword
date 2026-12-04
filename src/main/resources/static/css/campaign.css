@@ -972,20 +972,13 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 /* the arena: a full-screen backdrop behind everything in a boss fight */
 .boss-arena { position: fixed; inset: 0; z-index: 0; display: none; overflow: hidden; pointer-events: none; }
 .in-boss .boss-arena { display: block; }
-.ba-sky { position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 30%, color-mix(in srgb, var(--a1) 80%, #fff 20%), var(--a1) 35%, var(--a2) 100%); }
-.ba-rays { position: absolute; left: 70%; top: 34%; width: 260vmax; height: 260vmax; transform: translate(-50%, -50%); opacity: .14;
-    background: repeating-conic-gradient(from 0deg, #fff 0deg 7deg, transparent 7deg 20deg); animation: ba-turn 60s linear infinite; }
 @keyframes ba-turn { to { transform: translate(-50%, -50%) rotate(360deg); } }
 .ba-giant { position: absolute; right: 2vw; top: 3vh; width: min(70vh, 56vw); transform-origin: 50% 35%; opacity: .2; filter: blur(1.5px) saturate(.8); animation: ba-breathe 5s ease-in-out infinite alternate; }
 .ba-giant .boss-art { width: 100%; height: auto; display: block; overflow: visible; }
 @keyframes ba-breathe { to { transform: scale(1.05) translateY(10px); } }
-/* the scenery strip draws past its own top edge (it used to be sliced flat: the Big Top's Ferris wheel on a wide
-   screen), and on narrow screens it's shorter so more of it fits across. The giant boss above sits fully on screen for the same reason. */
-.ba-horizon { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: min(42vh, 50vw); overflow: visible; }
 .ba-fx { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ba-tint { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 30%, rgba(255, 30, 30, .45)); opacity: 0; transition: opacity .8s; }
 .boss-arena.enraged .ba-tint { opacity: 1; animation: ba-pulse 1.1s ease-in-out infinite alternate; }
-.boss-arena.enraged .ba-rays { animation-duration: 12s; opacity: .22; }
 @keyframes ba-pulse { from { opacity: .55; } to { opacity: 1; } }
 .ba-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .45)); }
 .in-boss main { max-width: 1500px; }
@@ -996,12 +989,13 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .ba-lair.ready { opacity: 1; }
 .ba-lair.ready.gone { opacity: 0; transition-duration: 1.6s; }
 .ba-lair canvas { position: absolute; display: block; }
+.ba-lair::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(10, 6, 22, .55), transparent 25%); }   /* (the title stays readable) */
 .ba-lair .ba-air { transform-origin: var(--px) var(--py); }
 .ba-lair[data-move="drift"] .ba-air { animation: la-drift 15s ease-in-out infinite alternate; }
 .ba-lair[data-move="bob"] .ba-air { animation: la-bob 7s ease-in-out infinite alternate; }
 .ba-lair[data-move="sway"] .ba-air { animation: la-sway 8s ease-in-out infinite alternate; }
 .ba-lair[data-move="pulse"] .ba-air { animation: la-pulse 6s ease-in-out infinite alternate; }
-.ba-lair[data-move="turn"] .ba-air { animation: la-turn 150s linear infinite; }
+.ba-lair[data-move="turn"] .ba-air { animation: la-turn 150s linear infinite; transform-origin: 50% 50%; }
 @keyframes la-drift { from { transform: translate(-1.5%, .4%); } to { transform: translate(1.5%, -.4%); } }
 @keyframes la-bob { from { transform: translateY(-1.1%); } to { transform: translateY(1.1%); } }
 @keyframes la-sway { from { transform: rotate(-.8deg); } to { transform: rotate(.8deg); } }
@@ -1015,20 +1009,16 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .boss-arena.enraged .ba-lair .ba-air { animation-duration: 4s; }
 .boss-arena.enraged .ba-lair[data-move="turn"] .ba-air { animation-duration: 50s; }
 .boss-arena.enraged .ba-lair .ba-light { animation-duration: .9s; }
-.boss-arena.has-lair .ba-sky, .boss-arena.has-lair .ba-rays, .boss-arena.has-lair .ba-horizon { display: none; }
-.boss-arena:not(.cr-show).has-lair .ba-giant { display: none; }
 html.in-boss.lair-up:not(.credits-on) #world-bg { visibility: hidden; }
 [data-motion="lite"] .ba-lair :is(.ba-air, .ba-light) { animation: none !important; }
 [data-motion="still"] .ba-lair canvas { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .ba-lair canvas { animation: none !important; } }
 
-/* a fight is staged in the world's own painting: a veil of the boss's colour over it, the boss's weather and chaos on
-   top. The flat sky, turning rays, scenery strip and faded giant are only for the credits roll, which has no world. */
+/* while a fight is on, the world's own scene is behind the lair (and shows again once the boss is beaten). The giant
+   faded boss is only for the credits roll: in a fight the boss itself stands above its panel */
 .in-boss:not(.credits-on) #world-bg { filter: saturate(1.1) brightness(.82) !important; }
 .credits-on .boss-arena:not(.cr-show) { display: none; }   /* (the credits after the last boss: its arena steps aside) */
-.in-boss .boss-arena:not(.cr-show) .ba-sky { background: radial-gradient(ellipse at 50% 46%, transparent 26%, color-mix(in srgb, var(--a2) 74%, transparent) 100%),
-    linear-gradient(color-mix(in srgb, var(--a2) 66%, transparent), transparent 34%); }
-.in-boss .boss-arena:not(.cr-show) :is(.ba-rays, .ba-horizon, .ba-giant) { display: none; }
+.boss-arena:not(.cr-show) .ba-giant { display: none; }
 
 @media (max-width: 980px) { .in-boss .hud-row .points-today:not(:empty) { padding: 3px 9px; border-radius: 10px; background: var(--surface-solid); color: var(--ink); } }
 /* your board, your clues and the boss, side by side */
@@ -1297,7 +1287,6 @@ html.in-boss.lair-up:not(.credits-on) #world-bg { visibility: hidden; }
 .bp2-text em { display: block; font: 900 clamp(1.2rem, 3vw, 2rem) var(--font-body); font-style: normal; text-shadow: 0 3px 0 #2b2233; }
 .bp2-text span { display: block; font: 700 clamp(.9rem, 2vw, 1.15rem) var(--font-body); text-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
 .bfx-phase.out { opacity: 0; transition: opacity .3s; }
-.boss-arena.phase2 .ba-rays { animation-duration: 20s; opacity: .2; }
 .boss-arena.phase2 .ba-giant { opacity: .3; filter: blur(1px) saturate(1.3) hue-rotate(-10deg); }
 .boss-panel.phase2 .bp-portrait .boss-art { filter: drop-shadow(0 0 14px var(--boss)) drop-shadow(0 6px 10px rgba(0, 0, 0, .35)) saturate(1.3); }
 .bp-phase { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--boss); color: #fff; font-size: .66rem; letter-spacing: .1em; vertical-align: 2px; }
@@ -1557,19 +1546,9 @@ html.in-boss.lair-up:not(.credits-on) #world-bg { visibility: hidden; }
 
 /* ---- later boss phases: the arena goes wild (chaos.js draws the set pieces; this turns everything up) ---- */
 .ba-chaos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.boss-arena[data-chaos]:not([data-chaos=""]) .ba-rays { opacity: .09; }       /* the rays step back so the chaos reads */
-.boss-arena[data-chaos="1"] .ba-rays { animation-duration: 14s; }
-.boss-arena[data-chaos="2"] .ba-rays { animation-duration: 9s; opacity: .12; }
-.boss-arena[data-chaos="3"] .ba-rays, .boss-arena[data-chaos="4"] .ba-rays { animation-duration: 5s; opacity: .15; }
 .boss-arena[data-chaos] .ba-giant { animation-duration: 1.8s; }
 .boss-arena[data-chaos="2"] .ba-giant { opacity: .38; filter: saturate(1.5) hue-rotate(-18deg) drop-shadow(0 0 40px var(--boss)); }
 .boss-arena[data-chaos="3"] .ba-giant, .boss-arena[data-chaos="4"] .ba-giant { opacity: .45; filter: saturate(1.7) hue-rotate(-28deg) drop-shadow(0 0 60px var(--boss)); animation: ba-breathe .9s ease-in-out infinite alternate; }
-.boss-arena[data-chaos="2"] .ba-sky { filter: saturate(1.25) brightness(.92); }
-.boss-arena[data-chaos="3"] .ba-sky { filter: saturate(1.4) brightness(.84) hue-rotate(-10deg); }
-.boss-arena[data-chaos="4"] .ba-sky { filter: saturate(1.6) brightness(.75) hue-rotate(-20deg); animation: ba-sky-throb 2.4s ease-in-out infinite alternate; }
-@keyframes ba-sky-throb { to { filter: saturate(1.9) brightness(.9) hue-rotate(-34deg); } }
-.boss-arena[data-chaos="3"] .ba-horizon, .boss-arena[data-chaos="4"] .ba-horizon { animation: ba-quake .22s linear infinite alternate; }
-@keyframes ba-quake { from { transform: translate(-2px, 1px); } to { transform: translate(2px, -1px); } }
 /* the phase card: phase pips, and a final phase in its own colours */
 .bp2-pips { display: flex; gap: 8px; justify-content: center; margin-top: 10px; font-style: normal; }
 .bp2-pips u { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid #fff; background: rgba(255, 255, 255, .15); text-decoration: none; }

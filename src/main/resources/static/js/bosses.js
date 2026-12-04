@@ -4,7 +4,7 @@
 //   Bosses.info(world)        name, colour, taunt
 //   Bosses.svg(world, cls)    an <svg> of the boss (each copy gets its own gradient ids)
 //   Bosses.inner(world)       the same without the <svg> wrapper, to place inside another SVG (the map)
-//   Bosses.arena(world)       the full-screen arena behind a boss fight: colours, a giant faded boss, scenery, particles
+//   Bosses.arena(world)       the full-screen arena behind a boss fight: the boss's lair (lairs.js), weather and chaos
 //   Bosses.intro(c, world)    the full-screen boss intro (a cinematic: c comes from FX.cinematic)
 //   Bosses.ko(c, world)       the boss shatters (a cinematic)
 //
@@ -747,115 +747,6 @@ const Bosses = (() => {
     }
     const svg = (world, cls = "") => `<svg class="boss-art ${cls}" viewBox="0 0 240 240" aria-hidden="true">${inner(world)}</svg>`;
 
-    // ---------------------------------------------------------------------------------------------
-    // The arena: a full-screen backdrop behind a boss fight
-    // ---------------------------------------------------------------------------------------------
-    // scenery along the bottom of the arena, in two layers (far and near), drawn on a 1600 x 400 strip
-    function horizon(world, far, near) {
-        const r = U.rng(world.length * 977 + 5);
-        const rnd = (a, b) => a + r() * (b - a);
-        const W = 1600, H = 400;
-        let back = "", front = "";
-        const hills = (y0, amp, step, fill) => { let d = `M0 ${H}L0 ${y0}`; for (let x = 0; x <= W; x += step) d += `L${x} ${(y0 + Math.sin(x / 140 + y0) * amp + rnd(-amp, amp) * 0.4).toFixed(0)}`; return `<path d="${d}L${W} ${H}Z" fill="${fill}"/>`; };
-        switch (world) {
-            case "paper":
-                back = hills(250, 26, 80, far);
-                for (let i = 0; i < 9; i++) { const x = 80 + i * 180 + rnd(-30, 30), h = rnd(140, 260); front += `<g transform="translate(${x.toFixed(0)} ${H}) rotate(${rnd(-10, 10).toFixed(0)})"><rect x="-16" y="${-h}" width="32" height="${h}" fill="${near}"/><path d="M-16 ${-h} L0 ${-h - 46} L16 ${-h}Z" fill="${near}"/></g>`; }
-                front += `<rect x="0" y="${H - 40}" width="${W}" height="40" fill="${near}"/>`; break;
-            case "garden":
-                back = hills(260, 20, 60, far);
-                for (let x = 0; x < W; x += 70) front += `<circle cx="${x}" cy="${H - 50 + rnd(-10, 10)}" r="${rnd(46, 64).toFixed(0)}" fill="${near}"/>`;
-                for (let i = 0; i < 14; i++) { const x = rnd(0, W), h = rnd(120, 220); front += `<path d="M${x} ${H}V${H - h}" stroke="${near}" stroke-width="7"/><circle cx="${x}" cy="${H - h}" r="${rnd(14, 24).toFixed(0)}" fill="${near}"/>`; } break;
-            case "squirrel":
-                back = hills(240, 30, 70, far);
-                for (let i = 0; i < 12; i++) { const x = i * 140 + rnd(-30, 30), h = rnd(160, 280), rr = rnd(60, 90); front += `<rect x="${x - 10}" y="${H - h}" width="20" height="${h}" fill="${near}"/><circle cx="${x}" cy="${H - h}" r="${rr.toFixed(0)}" fill="${near}"/><circle cx="${x - rr * 0.6}" cy="${H - h + 30}" r="${(rr * 0.7).toFixed(0)}" fill="${near}"/>`; } break;
-            case "candy":
-                back = hills(250, 34, 90, far);
-                for (let i = 0; i < 12; i++) { const x = i * 140 + rnd(-30, 30), h = rnd(130, 240); front += `<rect x="${x - 5}" y="${H - h}" width="10" height="${h}" fill="${near}"/><circle cx="${x}" cy="${H - h}" r="${rnd(34, 50).toFixed(0)}" fill="${near}"/>`; }
-                front += hills(340, 18, 60, near); break;
-            case "ocean":
-                for (let i = 0; i < 18; i++) { const x = rnd(0, W), h = rnd(100, 260); back += `<path d="M${x} ${H} q${rnd(-40, 40)} ${-h / 2} 0 ${-h}" stroke="${far}" stroke-width="16" fill="none" stroke-linecap="round"/>`; }
-                for (let i = 0; i < 10; i++) { const x = rnd(0, W), h = rnd(120, 200); front += `<path d="M${x} ${H}V${H - h}M${x} ${H - h * 0.5}l-40 -50M${x} ${H - h * 0.7}l36 -40" stroke="${near}" stroke-width="18" stroke-linecap="round" fill="none"/>`; }
-                front += hills(356, 14, 70, near); break;
-            case "snow":
-                for (let i = 0; i < 8; i++) { const x = i * 220 + rnd(-40, 40), h = rnd(200, 320); back += `<path d="M${x - 200} ${H}L${x} ${H - h}L${x + 200} ${H}Z" fill="${far}"/>`; }
-                for (let i = 0; i < 16; i++) { const x = rnd(0, W), h = rnd(120, 200); front += `<path d="M${x} ${H - h}L${x - 40} ${H - h * 0.4}H${x + 40}ZM${x} ${H - h * 0.6}L${x - 54} ${H}H${x + 54}Z" fill="${near}"/>`; } break;
-            case "rain":
-                for (let x = 0; x < W; x += rnd(60, 110)) { const h = rnd(120, 300), w = rnd(50, 100); back += `<rect x="${x}" y="${H - h}" width="${w}" height="${h}" fill="${far}"/>`; for (let wy = H - h + 16; wy < H - 20; wy += 26) for (let wx = x + 10; wx < x + w - 14; wx += 18) if (r() < 0.35) back += `<rect x="${wx}" y="${wy}" width="8" height="10" fill="#ffd34d" opacity=".55"/>`; }
-                for (let x = 0; x < W; x += rnd(80, 140)) { const h = rnd(60, 160); front += `<rect x="${x}" y="${H - h}" width="${rnd(70, 130)}" height="${h}" fill="${near}"/>`; } break;
-            case "sky":
-                for (let i = 0; i < 20; i++) back += `<circle cx="${rnd(0, W)}" cy="${rnd(260, 360)}" r="${rnd(50, 110).toFixed(0)}" fill="${far}"/>`;
-                for (let i = 0; i < 4; i++) { const x = 200 + i * 400 + rnd(-60, 60), y = rnd(150, 230); front += `<path d="M${x - 90} ${y}h180l-50 70h-80z" fill="${near}"/><circle cx="${x - 40}" cy="${y - 10}" r="30" fill="${near}"/><circle cx="${x + 20}" cy="${y - 18}" r="40" fill="${near}"/>`; }
-                for (let i = 0; i < 18; i++) front += `<circle cx="${rnd(0, W)}" cy="${rnd(340, 400)}" r="${rnd(50, 90).toFixed(0)}" fill="${near}"/>`; break;
-            case "desert":
-                back = hills(260, 40, 120, far) + [300, 520, 1200].map(x => `<path d="M${x - 140} ${H}L${x} ${H - 220}L${x + 140} ${H}Z" fill="${far}"/>`).join("");
-                front = hills(330, 26, 110, near);
-                for (let i = 0; i < 6; i++) { const x = rnd(0, W); front += `<path d="M${x} ${H - 60}V${H - 180}M${x} ${H - 120}h-26v-30M${x} ${H - 140}h22v-26" stroke="${near}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`; } break;
-            case "carnival":
-                back = `<g transform="translate(1180 160)"><circle r="150" fill="none" stroke="${far}" stroke-width="12"/>${Array.from({ length: 12 }, (_, i) => `<path d="M0 0L${(Math.cos(i * Math.PI / 6) * 150).toFixed(0)} ${(Math.sin(i * Math.PI / 6) * 150).toFixed(0)}" stroke="${far}" stroke-width="5"/><circle cx="${(Math.cos(i * Math.PI / 6) * 150).toFixed(0)}" cy="${(Math.sin(i * Math.PI / 6) * 150).toFixed(0)}" r="18" fill="${far}"/>`).join("")}<path d="M0 0L-90 240M0 0L90 240" stroke="${far}" stroke-width="12"/></g>`;
-                for (let i = 0; i < 6; i++) { const x = 120 + i * 260 + rnd(-40, 40), h = rnd(160, 230); front += `<path d="M${x - 110} ${H}L${x - 110} ${H - h * 0.45}L${x} ${H - h}L${x + 110} ${H - h * 0.45}L${x + 110} ${H}Z" fill="${near}"/><path d="M${x} ${H - h}v-40" stroke="${near}" stroke-width="5"/><path d="M${x} ${H - h - 40}l30 10 -30 10z" fill="${near}"/>`; } break;
-            case "arcade":
-                for (let x = -800; x <= W + 800; x += 100) back += `<path d="M${W / 2 + (x - W / 2) * 0.25} 240L${x} ${H}" stroke="${far}" stroke-width="3"/>`;
-                for (let y = 250; y < H; y += (y - 230) * 0.35 + 8) back += `<path d="M0 ${y.toFixed(0)}H${W}" stroke="${far}" stroke-width="3"/>`;
-                front = `<path d="M0 240L160 140L300 220L470 90L640 230L800 120L980 230L1150 100L1320 220L1480 130L1600 240" fill="none" stroke="${near}" stroke-width="6"/>`; break;
-            case "robot":
-                for (let x = 0; x < W; x += rnd(120, 200)) { const h = rnd(140, 260), w = rnd(90, 150); back += `<rect x="${x}" y="${H - h}" width="${w}" height="${h}" fill="${far}"/><rect x="${x + w * 0.6}" y="${H - h - 90}" width="22" height="90" fill="${far}"/>`; }
-                for (let i = 0; i < 6; i++) { const x = rnd(0, W), y = rnd(300, 380), rr = rnd(40, 70); front += `<circle cx="${x}" cy="${y}" r="${rr.toFixed(0)}" fill="none" stroke="${near}" stroke-width="${(rr * 0.4).toFixed(0)}" stroke-dasharray="${(rr * 0.35).toFixed(0)} ${(rr * 0.25).toFixed(0)}"/><circle cx="${x}" cy="${y}" r="${(rr * 0.55).toFixed(0)}" fill="${near}"/>`; }
-                front += `<rect x="0" y="${H - 30}" width="${W}" height="30" fill="${near}"/>`; break;
-            case "library":
-                for (let shelf = 0; shelf < 3; shelf++) { const y = 140 + shelf * 90; back += `<rect x="0" y="${y + 70}" width="${W}" height="12" fill="${far}"/>`; for (let x = 0; x < W; x += rnd(16, 30)) { const h = rnd(44, 70); back += `<rect x="${x}" y="${y + 70 - h}" width="${rnd(12, 24).toFixed(0)}" height="${h.toFixed(0)}" fill="${far}" opacity="${rnd(0.6, 1).toFixed(2)}"/>`; } }
-                front = `<rect x="0" y="${H - 34}" width="${W}" height="34" fill="${near}"/>` + Array.from({ length: 5 }, (_, i) => `<rect x="${i * 360 + 60}" y="40" width="40" height="${H}" fill="${near}"/>`).join(""); break;
-            case "volcano":
-                back = `<path d="M400 ${H}L700 90H900L1200 ${H}Z" fill="${far}"/><path d="M700 90H900L860 140H740Z" fill="#ff7a1f" opacity=".75"/>`;
-                front = hills(320, 40, 60, near);
-                for (let i = 0; i < 8; i++) { const x = rnd(0, W); front += `<path d="M${x - 40} ${H}L${x - 10} ${H - rnd(80, 150)}L${x + 30} ${H}Z" fill="${near}"/>`; }
-                front += `<path d="M0 ${H - 10}Q400 ${H - 40} 800 ${H - 12}T1600 ${H - 16}" stroke="#ff7a1f" stroke-width="6" fill="none" opacity=".8"/>`; break;
-            case "hollow":
-                // inside the oldest oak: the curve of its walls, hanging roots, and the hoard heaped on the floor
-                back = `<path d="M-40 ${H}L-40 0Q300 220 280 ${H}Z" fill="${far}"/><path d="M1640 ${H}L1640 0Q1300 220 1320 ${H}Z" fill="${far}"/>`;
-                for (let i = 0; i < 12; i++) { const x = rnd(120, 1480), l = rnd(60, 200); back += `<path d="M${x} 0Q${x + rnd(-20, 20)} ${l * 0.6} ${x + rnd(-30, 30)} ${l}" stroke="${far}" stroke-width="${rnd(4, 9).toFixed(0)}" fill="none" stroke-linecap="round"/>`; }
-                front = `<path d="M0 ${H}L0 340Q400 300 800 330T1600 320L1600 ${H}Z" fill="${near}"/>`;
-                for (let i = 0; i < 26; i++) { const x = rnd(300, 1300), y = H - rnd(40, 110); front += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="14" ry="17" fill="#8a5426"/><path d="M${(x - 16).toFixed(0)} ${(y - 6).toFixed(0)}a16 11 0 0 1 32 0z" fill="#4a2c14"/>`; }
-                for (let i = 0; i < 8; i++) { const x = rnd(40, 1560), y = H - rnd(20, 60); front += `<path d="M${(x - 12).toFixed(0)} ${y.toFixed(0)}a12 10 0 0 1 24 0z" fill="${["#7dffd4", "#ffd36b"][i % 2]}" opacity=".8"/>`; }
-                break;
-            case "atlantis":
-                // the drowned city: temples, domes and towers, and a sea king's statue far off
-                back = `<path d="M1200 ${H}L1180 140Q1220 110 1260 140L1240 ${H}Z" fill="${far}"/><rect x="1270" y="60" width="10" height="240" fill="${far}"/>`;
-                for (let i = 0; i < 9; i++) { const x = 60 + i * 170 + rnd(-30, 30), h = rnd(120, 220), w = rnd(70, 120); back += i % 3 === 0
-                    ? `<path d="M${x} ${H - h}L${x + w / 2} ${H - h - 34}L${x + w} ${H - h}Z" fill="${far}"/><rect x="${x}" y="${H - h}" width="${w}" height="${h}" fill="${far}"/>`
-                    : i % 3 === 1 ? `<rect x="${x}" y="${H - h + w * 0.4}" width="${w}" height="${h}" fill="${far}"/><path d="M${x} ${H - h + w * 0.42}a${w / 2} ${w / 2} 0 0 1 ${w} 0z" fill="${far}"/>`
-                    : `<rect x="${x}" y="${H - h}" width="${w * 0.7}" height="${h}" fill="${far}"/>`; }
-                front = `<path d="M0 ${H}L0 340Q400 310 800 336T1600 326L1600 ${H}Z" fill="${near}"/>`;
-                for (let i = 0; i < 10; i++) { const x = rnd(20, 1580); front += `<path d="M${x} ${H}c-8 -30 8 -50 0 -80s8 -40 2 -60" stroke="#2f9e6b" stroke-width="6" fill="none" stroke-linecap="round"/>`; }
-                break;
-            case "dunes":
-                // dunes swallowing an old road: a buried stone head, broken pillars and an arch half under the sand
-                back = `<path d="M0 ${H}L0 230Q300 150 600 220T1200 200T1600 230L1600 ${H}Z" fill="${far}"/>`;
-                back += `<path d="M1120 260Q1118 150 1180 146Q1242 150 1240 260Z" fill="${far}"/><path d="M300 ${H}V180h40V${H}M380 ${H}V210h40V${H}" fill="${far}"/>`;
-                front = `<path d="M0 ${H}L0 320Q250 270 520 316T1060 300T1600 320L1600 ${H}Z" fill="${near}"/><path d="M700 ${H}V300a60 60 0 0 1 120 0V${H}h-24V300a36 36 0 0 0 -72 0V${H}Z" fill="${near}"/>`;
-                break;
-            case "cave":
-                // a cavern: stalactites, stalagmites, obsidian crystals and a river of lava
-                for (let i = 0; i < 18; i++) { const x = i * 95 + rnd(-20, 20), l = rnd(60, 170); back += `<path d="M${x - 24} 0L${x} ${l}L${x + 24} 0Z" fill="${far}"/>`; }
-                front = `<path d="M0 ${H}L0 330H1600V${H}Z" fill="${near}"/>`;
-                for (let i = 0; i < 12; i++) { const x = rnd(20, 1580), h = rnd(50, 140); front += `<path d="M${x - 26} 336L${x} ${336 - h}L${x + 26} 336Z" fill="${near}"/>`; }
-                for (let i = 0; i < 8; i++) { const x = rnd(40, 1560), s = rnd(14, 26); front += `<path d="M${x} ${330 - s * 2}L${x + s * 0.5} ${330 - s}L${x} 330L${x - s * 0.5} ${330 - s}Z" fill="#3a2a5a" stroke="#ff8a4a" stroke-width="2"/>`; }
-                front += `<path d="M0 ${H - 12}Q400 ${H - 34} 800 ${H - 14}T1600 ${H - 18}" stroke="#ff6a1f" stroke-width="10" fill="none" opacity=".85"/>`;
-                break;
-            case "rift":
-                // the tear across the sky, the old prison's broken pillars floating, and ruined columns standing in the mist
-                back = `<path d="M-40 150 L220 120 L380 170 L560 110 L760 160 L960 100 L1180 150 L1400 110 L1640 150 L1640 186 L1400 150 L1180 190 L960 140 L760 200 L560 150 L380 210 L220 160 L-40 190Z" fill="${far}"/>`;
-                for (let i = 0; i < 7; i++) { const x = 120 + i * 230 + rnd(-40, 40), y = rnd(210, 300), s = rnd(0.7, 1.2); back += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s.toFixed(2)})"><path d="M-60 0 L60 0 L30 50 L-10 34 L-40 60Z" fill="${far}"/><rect x="-14" y="-90" width="28" height="90" fill="${far}"/><path d="M-20 -90 L-8 -104 L4 -92 L20 -100 L20 -90Z" fill="${far}"/></g>`; }
-                front = `<path d="M0 ${H}L0 330Q200 300 400 330T800 320T1200 330T1600 320L1600 ${H}Z" fill="${near}"/>`;
-                for (let i = 0; i < 5; i++) { const x = rnd(80, 1520), h = rnd(120, 220); front += `<g transform="translate(${x.toFixed(0)} ${H})"><rect x="-22" y="${(-h).toFixed(0)}" width="44" height="${h.toFixed(0)}" fill="${near}"/><path d="M-30 ${(-h).toFixed(0)} h60 v-14 h-60z" fill="${near}"/><path d="M-22 ${(-h - 14).toFixed(0)} L-6 ${(-h - 40).toFixed(0)} L10 ${(-h - 18).toFixed(0)} L22 ${(-h - 30).toFixed(0)} L22 ${(-h - 14).toFixed(0)}Z" fill="${near}"/></g>`; }
-                break;
-            case "space":
-                back = `<circle cx="1260" cy="120" r="70" fill="${far}"/><ellipse cx="1260" cy="120" rx="130" ry="22" fill="none" stroke="${far}" stroke-width="8" transform="rotate(-14 1260 120)"/><circle cx="260" cy="90" r="30" fill="${far}"/>`;
-                front = `<path d="M-200 ${H}Q800 160 1800 ${H}Z" fill="${near}"/>` + Array.from({ length: 9 }, () => `<ellipse cx="${rnd(200, 1400).toFixed(0)}" cy="${rnd(330, 390).toFixed(0)}" rx="${rnd(20, 50).toFixed(0)}" ry="${rnd(6, 12).toFixed(0)}" fill="${far}"/>`).join(""); break;
-        }
-        return `<svg class="ba-horizon" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g>${back}</g><g>${front}</g></svg>`;
-    }
-
     // particles: each world's kind of "weather" in the arena
     function spawn(kind, w, h, initial) {
         const p = { x: Math.random() * w, y: initial ? Math.random() * h : -20, vx: 0, vy: 0, s: 3, rot: Math.random() * 6, vr: 0, a: 1, shape: "dot", c: "#fff", life: 1e9 };
@@ -895,8 +786,8 @@ const Bosses = (() => {
             arenaEl.style.setProperty("--a1", b.arena[0]);
             arenaEl.style.setProperty("--a2", b.arena[1]);
             arenaEl.style.setProperty("--boss", b.color);
-            arenaEl.innerHTML = `<div class="ba-sky"></div><div class="ba-rays"></div><div class="ba-giant">${svg(world)}</div>
-                ${horizon(world, "rgba(0,0,0,.22)", "rgba(0,0,0,.42)")}<canvas class="ba-fx"></canvas><div class="ba-tint"></div><div class="ba-vignette"></div>`;
+            arenaEl.innerHTML = `<div class="ba-giant">${svg(world)}</div>
+                <canvas class="ba-fx"></canvas><div class="ba-tint"></div><div class="ba-vignette"></div>`;
         }
         if (arenaEl.dataset.fight !== String(fight)) {
             arenaEl.dataset.fight = String(fight);
@@ -904,7 +795,7 @@ const Bosses = (() => {
             chaos(world, 0);
             if (typeof Lairs !== "undefined") Lairs.restore();
         }
-        if (typeof Lairs !== "undefined") arenaEl.classList.toggle("has-lair", !!Lairs.mount(arenaEl, world));
+        if (typeof Lairs !== "undefined") Lairs.mount(arenaEl, world);
         if (!arenaRAF) startParticles(b.fx);
         return arenaEl;
     }

@@ -138,6 +138,15 @@ const Lairs = (() => {
         const s = Math.max(w / W, h / H), ox = (w - W * s) * FOCUS, oy = (h - H * s) / 2, r4 = v => Math.round(v * 1e4) / 1e4;
         return { x: r4(-(ox + pad) / s), y: r4(-(oy + pad) / s), w: r4((w + pad * 2) / s), h: r4((h + pad * 2) / s), pw: Math.round((w + pad * 2) * ratio), ph: Math.round((h + pad * 2) * ratio) };
     }
+    // a layer that turns is painted on a square round its pivot (reach: how far from it the painting goes), so the
+    // screen never turns past the paint's edge
+    function wheel(canvas, w, h, lair, ratio) {
+        const s = Math.max(w / W, h / H), [x, y] = lair.pivot, R = lair.reach;
+        const px = (w - W * s) * FOCUS + x * s, py = (h - H * s) / 2 + y * s;
+        Object.assign(canvas.style, { left: `${px - R * s}px`, top: `${py - R * s}px`, width: `${2 * R * s}px`, height: `${2 * R * s}px` });
+        const size = Math.round(2 * R * s * ratio);
+        return { x: x - R, y: y - R, w: 2 * R, h: 2 * R, pw: size, ph: size };
+    }
     // a painting as a picture the browser can draw (kept: the intro and a repaint ask again)
     const urls = new Map();
     function url(world, layer = "back", box) {
@@ -173,6 +182,8 @@ const Lairs = (() => {
             Object.assign(c.style, { left: `${-pad}px`, top: `${-pad}px`, width: `${w + pad * 2}px`, height: `${h + pad * 2}px` });   // (a canvas isn't sized by inset)
             // (lights and the wild layer are soft: half the pixels do)
             const soft = c.dataset.layer === "light" ? 0.5 : 1;
+            const lair = lairs[up.world];
+            if (c.dataset.layer === "air" && lair.move === "turn") return paint(c, up.world, "air", wheel(c, w, h, lair, ratio * 0.6));
             return paint(c, up.world, c.dataset.layer, view(w, h, pad, ratio * soft));
         });
         const mine = up;
