@@ -5,6 +5,22 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **Set up Google sign-in (only you can do this; about 15 minutes).** It stays switched off until these are done.
+      1. At https://supabase.com make a free project. In **Project Settings** copy the **Project URL** and the
+         **anon / publishable key** (this one is meant to be public; never use the `service_role` or secret key).
+      2. In https://console.cloud.google.com open **Google Auth Platform**: fill in Branding and Audience, then
+         **Clients > Create client > Web application**. Authorized JavaScript origins: `http://localhost:8090` and
+         `https://schmollcrossword.com`. Authorized redirect URI: copy the **Callback URL** shown on Supabase's Google
+         provider page (it looks like `https://<project>.supabase.co/auth/v1/callback`). Save the Client ID and secret.
+      3. In Supabase **Authentication > Providers > Google**: paste the Client ID and secret, and enable it.
+      4. In Supabase **Authentication > URL Configuration**: Site URL `https://schmollcrossword.com`; Redirect URLs
+         `http://localhost:8090/**` and `https://schmollcrossword.com/**`.
+      5. In Supabase **SQL Editor**, paste and run `supabase/schema.sql` (the database plan is in
+         [SUPABASE.md](SUPABASE.md)).
+      6. Give the game the two values as environment settings (on the host, and locally), not in chat:
+         `SUPABASE_URL` and `SUPABASE_ANON_KEY`. Locally in PowerShell:
+         `$env:SUPABASE_URL="https://....supabase.co"; $env:SUPABASE_ANON_KEY="..."; $env:PORT=8090; mvn spring-boot:run`
+
 - [ ] **Every world, redrawn** (2026-11-27). All 16 worlds have new backgrounds and win animations, built with
       Rive and Motion to the Celestial Rift's level of detail. Look at each one in light and dark, and win a puzzle
       in each, then say which ones still feel off:

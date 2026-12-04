@@ -2,6 +2,7 @@ package com.crossword;
 
 import java.io.IOException;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import jakarta.servlet.Filter;
@@ -46,13 +47,25 @@ public class SecurityHeaders implements Filter {
             "form-action 'self'",
             "frame-ancestors 'none'");
 
+    private final String policy;
+
+    // (when sign-in is on, the page may also talk to that one Supabase project, and nothing else)
+    @Autowired
+    public SecurityHeaders(SignInConfig signIn) {
+        policy = signIn.on() ? CSP.replace("connect-src 'self'", "connect-src 'self' " + signIn.url) : CSP;
+    }
+
+    SecurityHeaders() {
+        policy = CSP;
+    }
+
     @Override
     public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain) throws IOException, ServletException {
         HttpServletRequest request = (HttpServletRequest) req;
         HttpServletResponse response = (HttpServletResponse) res;
         // the /demo pages show design options side by side in frames of this same site (DemoPages; local only)
         boolean demo = request.getRequestURI().startsWith("/demo/");
-        response.setHeader("Content-Security-Policy", demo ? CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self'") : CSP);
+        response.setHeader("Content-Security-Policy", demo ? policy.replace("frame-ancestors 'none'", "frame-ancestors 'self'") : policy);
         response.setHeader("X-Content-Type-Options", "nosniff");
         response.setHeader("X-Frame-Options", demo ? "SAMEORIGIN" : "DENY");
         response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");

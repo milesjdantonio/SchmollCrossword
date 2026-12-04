@@ -17,7 +17,22 @@ deleted after everything is done.
 - The review zip (`SchmollCrossword-review.zip`, 9 reviewers, 2026-10-15) is summarised in `.claude/REVIEW-STATUS.md`.
   Some of its findings are fixed by removing Unlimited; the rest are in Phase 3 and Phase 11 below.
 
-## START HERE NEXT SESSION: the Atlas (the user, 2026-11-16: "horrid performance and UX issues")
+## Now: the user's batch of 2026-12-03
+
+"Continue work, there's some unfinished parts, also make a log in page that works through google (like sign in with
+google) we can plan to have a database for that with supabase. Also make the atlas in the campaign the main form of
+choosing which map, no more bottom bar, and the atlas has to have no empty space, like just the atlas and the book on
+the right side. Then make the islands for the worlds just as detailed as the atlas."
+
+- [x] The unfinished win-animation performance fixes (garden.js, space.js) committed and pushed
+- [ ] Sign in with Google through Supabase: off until `SUPABASE_URL` / `SUPABASE_ANON_KEY` are set; a `#account`
+      page; supabase-js self-hosted; CSP; database plan (SUPABASE.md, supabase/schema.sql); legal text; tests
+- [ ] The Atlas is how you choose a world: the campaign opens on it, no bottom strip of worlds, the map fills all the
+      room beside the book (no empty space, no map edge), the book docked on the right
+- [ ] The world islands painted as richly as the Atlas
+- [ ] Browser check of all three, How to Play, docs
+
+## Older: the Atlas (the user, 2026-11-16: "horrid performance and UX issues")
 
 **Done (2026-11-25, commit e202813):** the Atlas is drawn on ONE canvas by `js/atlas.js` (`AtlasView.create`):
 islands from cached bitmaps (each boss/prop/hero/gate SVG turned into an ImageBitmap at a few sizes, made a few ms a
@@ -752,8 +767,7 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       blank, pencilled, locked), black squares are hidden from readers, and a polite live region reads the clue, its
       length and its letters when the word changes, and "Solved" at the end. (No ARIA rows: the board's DOM stays flat
       for the worlds' decorations.)
-- [ ] The zip's other leftovers: licences ("Giant Steps but Smooth", credits for CC BY tracks), ops (CI, model IDs
-      from settings), two tabs overwriting campaign progress, the grid for screen readers
+- [ ] The zip's other leftovers: licences ("Giant Steps but Smooth", credits for CC BY tracks), ops (CI)
 
 ### Phase 12: Finish
 - [ ] README, NOTICE.md, legal.js (and its date), How to Play match the game

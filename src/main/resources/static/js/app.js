@@ -205,9 +205,10 @@ const App = (() => {
         else if (view === "stats") drawStats();
         else if (view === "settings") drawSettings();
         else if (view === "archive") Archive.show();
+        else if (view === "account") Account.show();
         // a campaign level needs the map first (which world it is, its difficulty); after a reload it isn't loaded yet
         else if (view === "level") Campaign.ready().then(() => { if (U.view() === "level") Game.show(view); }, () => Game.show(view));
-        else if (view !== "campaign" && view !== "archive") Game.show(view);
+        else if (view !== "campaign" && view !== "archive" && view !== "account") Game.show(view);
         if (!warmQueued && (view === "home" || view === "stats" || view === "settings")) {
             // once the page has settled, draw the campaign's stage and the play stage unseen so their first openings don't stall
             warmQueued = true;

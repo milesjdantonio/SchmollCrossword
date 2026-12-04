@@ -76,3 +76,9 @@ license beside it:
 Schmoll Crossword is an independent project. It is not affiliated with or endorsed by The New York Times or
 any other newspaper or puzzle publisher. Names of real products, films and people appear only inside
 clues, as references.
+
+## Supabase's JavaScript library (MIT)
+
+`src/main/resources/static/vendor/supabase/supabase.js` is `@supabase/supabase-js` 2.120.0 (its UMD build), used for
+Sign in with Google. © Supabase, MIT License (`vendor/supabase/LICENSE`). The Google "G" mark on the sign-in button is
+Google's trademark, shown as their sign-in branding rules ask.

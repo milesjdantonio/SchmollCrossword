@@ -40,6 +40,7 @@
     <link rel="stylesheet" href="css/howto.css">
     <link rel="stylesheet" href="css/credits.css">
     <link rel="stylesheet" href="css/legal.css">
+    <link rel="stylesheet" href="css/account.css">
     <script src="js/boot.js"></script>
 </head>
 <body>
@@ -65,6 +66,7 @@
                 <div class="tools">
                     <button type="button" class="tool" id="howto-btn" title="How to Play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path class="dot" d="M12 17.2v.1"/></svg><span class="sr">How to Play</span></button>
                     <button type="button" class="tool" id="world-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="world-pop"><span class="wt-icon" aria-hidden="true"><i class="gi gi-globe" aria-hidden="true"></i></span><span class="sr">Change world</span></button>
+                    <a class="tool" id="account-btn" href="#account" title="Sign In"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c.9-3.6 3.7-5.4 7-5.4s6.1 1.8 7 5.4"/></svg><b class="tool-initial" aria-hidden="true" hidden></b><span class="sr">Sign In</span></a>
                     <button type="button" class="tool" id="sound-toggle" title="Sound" aria-haspopup="true" aria-expanded="false" aria-controls="sound-pop"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M4 9h4l5-4v14l-5-4H4z"/><path class="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg><span class="sr">Sound</span></button>
                 </div>
             </div>
@@ -260,6 +262,11 @@
                     <aside class="ws-panel dk-page" id="cm-detail" aria-label="Level"></aside>
                 </div>
                 <nav class="ws-strip" id="cm-strip" aria-label="Worlds"></nav>
+            </section>
+
+            <!-- ======================== ACCOUNT ======================== -->
+            <section id="account-view" class="screen" hidden>
+                <article class="card account-card" id="account-card" aria-live="polite"></article>
             </section>
 
             <!-- ======================== STATS ======================== -->
@@ -474,6 +481,7 @@
     <script src="js/credits.js"></script>
     <script src="js/legal.js"></script>
     <script src="js/archive.js"></script>
+    <script src="js/account.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>
