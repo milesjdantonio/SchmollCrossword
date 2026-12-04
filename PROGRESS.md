@@ -3,6 +3,15 @@
 Update this file with everything you have to do and every time you complete something, check it off. It will be
 deleted after everything is done.
 
+## Requests of 2026-12-04, evening (the user is away: "keep working until usage is gone ... if you run out of things to do, open progress.md and get as far as you can")
+
+- [x] "make creative new boss backgrounds for every boss fight": a painted lair for all 20 bosses (js/lairs.js and
+  lairs-a..d.js; gallery at /demo/lairs.html; test lairs.test.mjs). Checked as rendered pictures, not in a browser.
+- [ ] "make sure every boss ability works and also has effects that easily tell you when its active, a lot of
+  abilities do this already but there's a few that don't"
+- [ ] "use more professional noises for the secret world reveals"
+- [ ] Then: the rest of this file.
+
 ## How to pick up after a break
 
 - The work happens on the git branch **`major-update`** (`git checkout major-update`). `main` only has the
