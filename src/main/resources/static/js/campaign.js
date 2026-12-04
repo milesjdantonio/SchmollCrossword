@@ -2221,7 +2221,7 @@ const Campaign = (() => {
         darkcreep: "🌑 Nightfall", jitter: "🍭 Shaking", fumble: "🧈 Butterfingers", tidal: "🌊 Washed away", backwards: "↩️ Riptide", shrink: "🐙 Squeezed",
         avalanche: "🏔️ Avalanche", slowmo: "🧤 Numb fingers", shatter: "🧊 Cracked board", halffog: "🌊 Flooded", quake: "🌩️ Letters falling", upside: "✈️ Upside down",
         flicker: "☁️ Cloud cover", mirageclue: "🌅 Clue bar lies", clueswap: "🥜 Clues shuffled", taunt: "🎩 Stuck on its word", comboban: "💢 No combos", echo: "🔁 Echo",
-        mask: "🔣 Corrupted letters", itemlock: "🧱 Items blocked", numberless: "💾 No numbers", fakeclue: "😈 A clue lies", oneword: "📜 Torn clues", toll: "♨️ Words feed it", heatwave: "🥵 Check too hot",
+        mask: "🔣 Corrupted letters", itemlock: "🧱 Items blocked", numberless: "💾 No numbers", fakeclue: "😈 A clue lies", oneword: "📜 Torn clues", toll: "♨️ Words feed it", heatwave: "🥵 Heat haze",
         vowels: "🕳️ No vowels", wings: "🌑 Wings closing", holylight: "💫 Blinding light", scripture: "📜 Clues stolen", tithe: "🪙 Tithe of light",
         decree: "⚜️ A letter forbidden", ascend: "🕊️ Letters rising", penance: "⛓️ Penance" };
 
@@ -2506,7 +2506,8 @@ const Campaign = (() => {
     function drawBlocks() {
         const f = fight;
         if (!f) return;
-        const sealed = f.me.seal > 0, ward = !!f.boss.ward, locked = f.me.itemlock > 0;
+        const ward = !!f.boss.ward, locked = f.me.itemlock > 0, walled = locked && !!special();      // (no items in the Boss: Firewall takes your abilities)
+        const sealed = f.me.seal > 0;
         const mark = (btn, kind, text) => {
             let m = btn.querySelector(".ab-block");
             if (!kind) { if (m) m.remove(); btn.classList.remove("blocked", "warded"); return; }
@@ -2524,7 +2525,8 @@ const Campaign = (() => {
             let banner = box.querySelector(".ab-ward-banner");
             if (ward && !banner) { banner = U.el("div", { class: "ab-ward-banner", html: "<b>UMBRELLA UP</b><span>your next ability bounces off it</span>" }); row.before(banner); }
             else if (!ward && banner) banner.remove();
-            cover(row, sealed, "seal", "ABILITIES SEALED", sealed ? Math.ceil(f.me.seal) + `s · click ${7 - ((f.taps && f.taps.seal) || 0)}× to tear the weeds off` : "");
+            if (walled && !sealed) cover(row, true, "firewall", "ABILITIES BLOCKED", "Firewall · " + Math.ceil(f.me.itemlock) + `s · click ${7 - ((f.taps && f.taps.itemlock) || 0)}× to hack through`);
+            else cover(row, sealed, "seal", "ABILITIES SEALED", sealed ? Math.ceil(f.me.seal) + `s · click ${7 - ((f.taps && f.taps.seal) || 0)}× to tear the weeds off` : "");
         }
         const items = document.querySelector(".cm-items");
         if (items) cover(items, locked && fightOn(), "firewall", "ITEMS BLOCKED", locked ? "Firewall · " + Math.ceil(f.me.itemlock) + `s · click ${7 - ((f.taps && f.taps.itemlock) || 0)}× to hack through` : "");
@@ -2702,6 +2704,7 @@ const Campaign = (() => {
         if (f.boss.buryN > 0) st.push(`🍂 ${f.boss.buryN} buried`);
         if (f.boss.junk > 0) st.push(`🖋️ ${f.boss.junk} blots`);
         if (f.boss.haunt) st.push("👻 Haunted page");
+        if (f.boss.kelp && f.boss.kelp.size) st.push(`🌿 Kelp in ${f.boss.kelp.size}`);
         if (f.boss.ward) st.push("☂️ Umbrella up");
         if (f.powerNext) st.push("🔴 Next attack ×2");
         if (f.ambush) st.push("🪶 Next attack: no warning");
@@ -2724,6 +2727,7 @@ const Campaign = (() => {
                 setText(cell._ltr || (cell._ltr = cell.querySelector(".bp-ltr")), ch);
                 cell.classList.toggle("blot", ch === BLOT);
                 cell.classList.toggle("vine", !!vines && vines.has(id));
+                cell.classList.toggle("kelp", !!f.boss.kelp && f.boss.kelp.has(id));
                 cell.classList.toggle("cur", curCells.has(id));
             }));
             for (const [e, li] of f.items) { li.classList.toggle("done", f.done.includes(e)); li.classList.toggle("active", e === cur); }
@@ -2741,13 +2745,36 @@ const Campaign = (() => {
         }
         for (const [k, v] of Object.entries(f.me)) if (v > 0 && ME_TEXT[k]) {
             const sand = k === "whiteout" && f.world === "dunes";                // (the Sandworm's Sand Dive covers you in sand, not snow)
-            chips.push(["m-" + k, "", `${sand ? "🟫 Buried in sand" : ME_TEXT[k]} · ${Math.ceil(v)}s${sand ? " · " + COUNTER.sanddive : COUNTER[k] && !INTERCEPT[k] ? " · " + COUNTER[k] : ""}`]);
+            const text = sand ? "🟫 Buried in sand" : k === "itemlock" && special() ? "🧱 Abilities blocked" : ME_TEXT[k];
+            chips.push(["m-" + k, "", `${text} · ${Math.ceil(v)}s${sand ? " · " + COUNTER.sanddive : COUNTER[k] && !INTERCEPT[k] ? " · " + COUNTER[k] : ""}`]);
         }
         if (f.thorns) chips.push(["thorns", "", `🌹 Thorns · ${Math.ceil(f.thorns.t)}s · ${COUNTER.thorns}`]);
         if (f.gum) chips.push(["gum", "", `🫧 Gum: click it ${3 - f.gum.hits}× · ${Math.ceil(f.gum.t)}s`]);
         if (f.bombAt) chips.push(["bomb", "", `💣 Bomb! Type the right letter · ${Math.ceil(f.bombAt.t)}s`, f.bombAt.t / 8]);
         if (f.curse) chips.push(["curse", "", `🦂 Finish a word · ${Math.ceil(f.curse.t)}s`, f.curse.t / 15]);
+        const now = performance.now(), secs = until => Math.max(0, (until - now) / 1000);
+        if (f.barn && f.barn.size) chips.push(["barn", "", `🐚 Barnacles: click each twice · ${f.barn.size} left`]);
+        if (f.molten && f.molten.size) { const s = secs(Math.min(...f.molten.values())); chips.push(["molten", "", `🌋 Melting: retype ${f.molten.size} · ${Math.ceil(s)}s`, s / 6]); }
+        const glitches = openGlitches();
+        if (glitches.size) { const s = secs(Math.max(...[...glitches.values()].map(x => x.until))); chips.push(["glitched", "", `👾 Click a glitched square to repair it · ${Math.ceil(s)}s`, s / 8]); }
+        if (shiftOpen()) { const s = secs(f.shifted.until); chips.push(["shifted", "", `🐪 Click the slid word to slide it back · ${Math.ceil(s)}s`, s / 6]); }
+        // what you've set going that hasn't happened yet
+        if (f.wish) chips.push(["wish", "good", "🌠 Wish ready: your next word strikes the boss"]);
+        if (f.sapling && f.sapling.puzzle === g.puzzle && f.sapling.until > now) { const s = secs(f.sapling.until); chips.push(["sapling", "good", `🌱 Sapling grows in ${Math.ceil(s)}s`, 1 - s / 6]); }
+        if (f.lamp && f.lamp.puzzle === g.puzzle && f.lamp.until > now) { const s = secs(f.lamp.until); chips.push(["lamp", "good", `🪔 Lava Lamp · ${Math.ceil(s)}s`, s / 8]); }
         drawChips(chips);
+    }
+    // Glitch and Dune Shift can be taken back for a few seconds: the squares still waiting to be
+    function openGlitches() {
+        const f = fight, g = Game.state, out = new Map();
+        if (!f || !f.glitched || !g.letters) return out;
+        const now = performance.now();
+        for (const [id, x] of f.glitched) { const [r, c] = id.split(",").map(Number); if (now < x.until && g.letters[r] && g.letters[r][c] !== x.ch) out.set(id, x); }
+        return out;
+    }
+    function shiftOpen() {
+        const f = fight, g = Game.state, s = f && f.shifted;
+        return !!s && performance.now() < s.until && s.cells.some(([r, c], i) => g.letters[r] && g.letters[r][c] !== s.letters[i]);
     }
     function drawChips(chips) {
         const keep = new Set(chips.map(c => c[0]));
@@ -3078,7 +3105,8 @@ const Campaign = (() => {
     // why an ability can't be used right now (null: it can)
     function cantUse(a) {
         const f = fight, g = Game.state;
-        const myBad = Object.entries(f.me).some(([k, v]) => k !== "decree" && v > 0 && v !== true) || f.thorns;   // (the angel's decree can't be washed off)
+        const myBad = Object.entries(f.me).some(([k, v]) => k !== "decree" && k !== "shield" && k !== "reflect" && v > 0 && v !== true)
+            || f.thorns || f.gum || f.bombAt || f.curse || (f.barn && f.barn.size) || (f.molten && f.molten.size) || openGlitches().size || shiftOpen();   // (the angel's decree can't be washed off)
         switch (a.kind) {
             case "erase": case "scatter": return f.done.length ? null : "The boss hasn't finished a word yet.";
             case "knock": case "undo": case "chomp": case "blackhole": return bossFilled().length ? null : "The boss's board is still empty.";
@@ -3112,7 +3140,7 @@ const Campaign = (() => {
         const a = abilityById[id];
         if (!a || !fightOn() || !fight.puzzle || fight.intro || usesOf(id) <= 0) return;
         if (!loadout(fight.world).includes(id) || !abilityOpen(a)) return;    // only what this fight brings, once unlocked
-        const why = fight.me.seal > 0 ? "Your abilities are wrapped in weeds for a few seconds." : cantUse(a);
+        const why = fight.me.seal > 0 ? "Your abilities are wrapped in weeds for a few seconds." : fight.me.itemlock > 0 && special() ? "The boss's Firewall blocks your abilities for a few seconds." : cantUse(a);
         if (why) { notice(a.icon, `Not Now: ${a.name}`, why, "info", 2400); Sound.play("wrong"); return; }
         spendUse(id);
         save();
@@ -3222,8 +3250,10 @@ const Campaign = (() => {
                 const cur = currentMyEntry();
                 if (!cur) break;
                 floatText("A seed is planted 🌱");
+                const board = g.puzzle;
+                f.sapling = { puzzle: board, until: performance.now() + 6000 };
                 setTimeout(() => {
-                    if (fight !== f || f.over || g.solved) return;
+                    if (fight !== f || f.over || g.solved || g.puzzle !== board) return;
                     const cells = Game.cellsOf(cur).filter(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c] && !Game.isLocked(r, c)).slice(0, 4);
                     if (!cells.length) return;
                     Game.fillCells(cells);
@@ -3284,7 +3314,8 @@ const Campaign = (() => {
             }
             case "lamp": {                                       // Lava Lamp: every letter you have right glows for 8s
                 scopeAll().filter(([r, c]) => g.letters[r][c] && g.letters[r][c] === g.puzzle.solution[r][c]).forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) el.classList.add("lamp-lit"); });
-                setTimeout(() => document.querySelectorAll("#board .lamp-lit").forEach(n => n.classList.remove("lamp-lit")), 8000);
+                const lamp = f.lamp = { puzzle: g.puzzle, until: performance.now() + 8000 };
+                setTimeout(() => { if (!fight || fight.lamp === lamp) document.querySelectorAll("#board .lamp-lit").forEach(n => n.classList.remove("lamp-lit")); }, 8000);
                 break;
             }
             case "ghost": max("ghost", 12); f.ghostN = 0; break;
@@ -3885,7 +3916,7 @@ const Campaign = (() => {
                     save();
                     drawAbilityBar();
                     FX.toast({ icon: "🐿️", kicker: "STOLEN", title: abilityById[id].name, text: "The boss stole one use.", ms: 2400 });
-                }
+                } else floatText("Nothing in the stash to steal 🐿️");
                 break;
             }
             case "ambush": f.ambush = true; break;
@@ -4089,9 +4120,10 @@ const Campaign = (() => {
                 break;
             }
             case "unlock": {
-                const freed = Game.unlockLetters();
-                Game.setLetters(shuffle(freed).slice(0, armor ? 1 : 2).map(([r, c]) => [r, c, ""]));
-                floatText(`${freed.length} unlocked`, false);
+                const freed = Game.unlockLetters(), n = armor ? 1 : 2, loose = new Set(freed.map(([r, c]) => r + "," + c));
+                const wiped = [...shuffle([...freed]), ...shuffle(filled().filter(([r, c]) => !loose.has(r + "," + c)))].slice(0, n);     // (nothing locked: it still takes two)
+                Game.setLetters(wiped.map(([r, c]) => [r, c, ""]));
+                floatText(freed.length ? `${freed.length} unlocked` : wiped.length ? `${wiped.length} letters rebooted` : "Nothing to reboot", false);
                 break;
             }
             case "wordthief": {
@@ -4394,12 +4426,12 @@ const Campaign = (() => {
         } else if (savedClues && list[i]) bar.textContent = list[i].textContent;
     }
     const CLUE_TRICKS = ["hoot", "riddle", "clueswap", "oneword", "fakeclue"];
-    const AREA_FX = ["wings", "holylight", "ascend", "decree", "penance", "crumple", "whirl", "mirror", "static", "lights", "confetti", "downpour", "gravity", "sticky", "sandblast", "lock", "taunt",
+    const AREA_FX = ["heatwave", "wings", "holylight", "ascend", "decree", "penance", "crumple", "whirl", "mirror", "static", "lights", "confetti", "downpour", "gravity", "sticky", "sandblast", "lock", "taunt",
         "inkblot", "nobackspace", "jitter", "tidal", "shrink", "shatter", "halffog", "upside", "flicker", "darkcreep", "numberless", "slowmo", "fumble", "backwards", "echo", "mask", "vowels"];
     const FLOOD_HOLD = 5;                                   // seconds Flash Flood stays at its full height
     // The clue bar's slots in a boss fight show what's on their squares: the square effects by the same class (and the
     // same CSS, campaign.css), fake letters as the board shows them, and the board-wide covers where they cover
-    const SLOT_FX = ["snowed", "prickly", "barnacled", "sunk", "cinder", "thorny", "folded", "piled", "gummed", "bombed", "clouded", "molten", "bird-taken", "lava-col", "pillared"];
+    const SLOT_FX = ["glitch-open", "shift-open", "snowed", "prickly", "barnacled", "sunk", "cinder", "thorny", "folded", "piled", "gummed", "bombed", "clouded", "molten", "bird-taken", "lava-col", "pillared"];
     function coverAt(r, c) {
         const f = fight, m = f.me, on = k => m[k] > 0, g = Game.state, n = g.puzzle.size, x = (c + 0.5) / n, y = (r + 0.5) / n, area = boardArea();
         const v = k => parseFloat(area ? area.style.getPropertyValue(k) : "") || 0;
@@ -4442,6 +4474,7 @@ const Campaign = (() => {
         clues.classList.toggle("fx-blind", on("ink"));
         for (const k of AREA_FX) area.classList.toggle("fx-" + k, on(k));
         clues.classList.toggle("fx-numberless", on("numberless"));
+        clues.classList.toggle("fx-heatwave", on("heatwave"));
         board.classList.toggle("fx-smudge", on("sour"));
         board.classList.toggle("fx-frozen", on("freeze"));
         board.classList.toggle("fx-wilt", on("drain"));
@@ -4488,6 +4521,7 @@ const Campaign = (() => {
         if (on("mirageclue") || savedClues) fixClueBar();
         else if (f) f.mirage = null;
         // squares: snow, thorns, folds, confetti, gum, ghost and masked letters, the bomb
+        const glitches = openGlitches(), slid = shiftOpen() ? new Set(f.shifted.cells.map(([r, c]) => r + "," + c)) : null;
         document.documentElement.classList.toggle("boss-fumes", !!f && on("fumes"));
         const g = Game.state;
         if (g.puzzle && g.cells) scopeAll().forEach(([r, c]) => {
@@ -4506,6 +4540,8 @@ const Campaign = (() => {
             cell.classList.toggle("piled", on("confetti") && !!f.piles && f.piles.has(id));
             cell.classList.toggle("gummed", !!(f && f.gum && f.gum.cells.has(id)));
             cell.classList.toggle("bombed", !!(f && f.bombAt && f.bombAt.r === r && f.bombAt.c === c));
+            cell.classList.toggle("glitch-open", glitches.has(id));
+            cell.classList.toggle("shift-open", !!slid && slid.has(id));
             cell.classList.toggle("ray-target", !!(f && f.pending && f.pending.kind === "judgment" && f.rays && f.rays.includes(r)));
             cell.classList.toggle("lance-target", !!(f && f.pending && f.pending.kind === "lance" && f.lanceCol === c));
             setVar(cell, "--sx", on("shatter") ? ((r % 2 ? 1 : -1) * (6 + (c % 3) * 3)) + "px" : "0px");
@@ -4542,19 +4578,21 @@ const Campaign = (() => {
         if (f) {
             if (f.redPen) { Game.markCells(f.redPen, false); f.redPen = null; }
             f.gum = null; f.bombAt = null; f.curse = null; f.snow = null; f.folds = null; f.piles = null; f.lie = null; f.mirage = null;
+            f.thorns = null; f.barn = null; f.molten = null; f.glitched = null; f.shifted = null; f.drips = [];
+            f.sink = null; f.prickly = null; f.cinders = null; f.lava = null; f.rootWord = null; f.holy = null;
         }
         removeMinion();
         removeBirds();
         const area = boardArea(), board = document.getElementById("board"), clues = document.querySelector(".clues");
         if (area) area.className = area.className.split(" ").filter(c => !c.startsWith("fx-")).join(" ");
-        if (clues) clues.classList.remove("fx-blind", "fx-petals", "fx-numberless");
+        if (clues) clues.classList.remove("fx-blind", "fx-petals", "fx-numberless", "fx-heatwave");
         document.querySelectorAll(".clues .clue-col.stolen").forEach(n => n.classList.remove("stolen"));
         const cbar = document.getElementById("clue-bar");
         if (cbar) cbar.classList.remove("fx-stolen");
         if (fight) fight.rays = null;
         if (board) board.classList.remove("fx-smudge", "fx-frozen");
         flareEl.classList.remove("on");
-        document.querySelectorAll("#board .cell").forEach(n => { n.classList.remove("snowed", "lava-col", "prickly", "barnacled", "sunk", "pillared", "cinder", "molten", "lamp-lit", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered"); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
+        document.querySelectorAll("#board .cell").forEach(n => { n.classList.remove("snowed", "lava-col", "prickly", "barnacled", "sunk", "pillared", "cinder", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered"); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
         document.querySelectorAll("#board .ghost-ltr, #board .mask-ltr").forEach(n => n.remove());
         if (savedClues) {
             document.querySelectorAll(".clues .clue-text").forEach((n, i) => { if (savedClues[i] != null) n.textContent = savedClues[i]; });

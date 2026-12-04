@@ -1,0 +1,64 @@
+// Every boss move and ability has an effect to see, and whatever stays on you (or waits to happen) says so while it does.
+// A new move fails here until it has its effect, and either a chip, a mark of its own, or is over at once.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const read = path => readFileSync(new URL("../../main/resources/static/" + path, import.meta.url), "utf8");
+const campaign = read("js/campaign.js"), css = read("css/campaign.css") + read("css/corruption.css") + read("css/app.css") + read("css/play.css");
+
+// the scripts only build tables as they load, so anything of the page's they touch can be a stand-in
+const stub = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? function* () {} : stub), apply: () => stub, construct: () => stub, set: () => true });
+const ctx = { window: stub, document: stub, Sound: stub, FX: stub, U: stub, Game: stub, Bus: stub, matchMedia: stub, Image: stub, Path2D: stub,
+    addEventListener() {}, requestAnimationFrame() {}, setInterval() {}, setTimeout() {}, innerWidth: 1000, innerHeight: 800, devicePixelRatio: 1, performance, console };
+vm.createContext(ctx);
+vm.runInContext(["powers", "spells", "spells-abilities", "spells-machines", "spells-moves", "spells-secret"].map(f => read(`js/${f}.js`)).join("\n;\n") + "\nthis.P = Powers; this.S = Spells;", ctx);
+const MOVES = Object.values(ctx.P.MOVES).flat(), ABILITIES = ctx.P.ABILITIES;
+
+const table = name => vm.runInNewContext("(" + campaign.match(new RegExp(`const ${name} = (\\{[\\s\\S]*?\\});`))[1] + ")");
+const ME_TEXT = table("ME_TEXT"), MY_BUFFS = table("MY_BUFFS"), BOSS_TIMERS = table("BOSS_TIMERS");
+const list = name => vm.runInNewContext(campaign.match(new RegExp(`const ${name} = (\\[[\\s\\S]*?\\]);`))[1]);
+
+// done the moment they land (their effect is the sign; what they changed keeps the boss's mark)
+const AT_ONCE = ["rubout", "acorns", "lightning", "lag", "eruption", "collapse", "snapfinish", "judgment", "lance", "trumpet", "unlock", "wordthief", "heal",
+    "acornroll", "hoardcount", "trident", "backwash", "pearlhoard", "tornado", "sandball", "wormsign", "pyroclast", "steal"];
+// signs of their own: a chip in drawFight, or a line in the boss's status
+const OWN_SIGN = { thorns: '"thorns", ""', bubble: '"gum", ""', bomb: '"bomb", ""', curse: '"curse", ""', barnacles: '"barn", ""', molten: '"molten", ""', glitch: '"glitched", ""',
+    shift: '"shifted", ""', sanddive: '"Buried in sand"', ambush: "Next attack: no warning", powerup: "Next attack ×2", ward: "Umbrella up", haste: "Hasted" };
+
+test("every boss move and every ability has its effect", () => {
+    assert.equal(MOVES.filter(m => !ctx.S.has("m-" + m.kind)).map(m => m.kind).join(" "), "");
+    assert.equal(ABILITIES.filter(a => !ctx.S.has(a.kind)).map(a => a.kind).join(" "), "");
+});
+
+test("every boss move that lasts says so while it lasts", () => {
+    for (const { kind } of MOVES) {
+        if (ME_TEXT[kind] || AT_ONCE.includes(kind)) continue;
+        assert.ok(OWN_SIGN[kind], `${kind} has no chip and isn't listed as over at once`);
+        const needle = OWN_SIGN[kind].replace(/^"(Buried in sand)"$/, "$1");
+        assert.ok(campaign.includes(needle), `${kind}: its sign is gone (${needle})`);
+    }
+});
+
+test("the page effects the fight switches on are drawn", () => {
+    const drawnElsewhere = { decree: ".decree-tablet", flicker: ".clouded", mask: ".mask-ltr" };
+    for (const k of list("AREA_FX")) assert.match(css, drawnElsewhere[k] ? new RegExp("\\" + drawnElsewhere[k]) : new RegExp(`\\.fx-${k}(?![\\w-])`), k);
+    for (const k of list("SLOT_FX")) assert.match(css, new RegExp(`\\.${k}(?![\\w-])`), k);
+    assert.match(css, /\.bp-cell\.kelp/);
+});
+
+test("an ability that's still working has a chip or a line on the boss", () => {
+    const body = campaign.slice(campaign.indexOf("function applyAbility"), campaign.indexOf("function crossings"));
+    for (const [, k] of body.matchAll(/f\.buff\.(\w+) = /g)) assert.ok(MY_BUFFS[k], `buff ${k}`);
+    for (const [, k] of body.matchAll(/max\("(\w+)"/g)) assert.ok(BOSS_TIMERS[k], `boss timer ${k}`);
+    for (const chip of ['"wish", "good"', '"sapling", "good"', '"lamp", "good"', '"shield", "good"', '"reflect", "good"', '"life", "good"']) assert.ok(campaign.includes(chip), chip);
+    assert.ok(campaign.includes("🌿 Kelp in"));
+});
+
+test("Clear Water and a new phase leave nothing of the boss's behind", () => {
+    const body = campaign.slice(campaign.indexOf("function clearMe"), campaign.indexOf("function letterBlocked"));
+    for (const s of ["thorns", "gum", "bombAt", "curse", "snow", "folds", "piles", "lie", "barn", "molten", "glitched", "shifted", "sink", "prickly", "cinders", "lava"])
+        assert.match(body, new RegExp(`f\\.${s} = null`), s);
+    assert.match(body, /f\.drips = \[\]/);
+});
