@@ -4,19 +4,19 @@
 //   3. The reward is revealed in its rarity's colour, with Use It and Open the Next One.
 // What a box gives is decided before the spin, by its odds, from the things you don't own yet: never a repeat.
 //   General Box (most of them): coins, or anything at all from the Collection, now and then something grand
-//   A box for one kind of reward (Paint, Font, Highlight, Effect...): always that kind, never coins, better odds.
+//   A box for one kind of reward (Colour, Font, Highlight, Effect...): always that kind, never coins, better odds.
 //     Once you own everything of its kind, it opens like a General Box.
 // Unopened boxes are saved (Collection's store, "boxes"), so a reload never loses or repeats one.
 const Boxes = (() => {
     const SPECIAL_ODDS = { common: 22, uncommon: 30, rare: 28, epic: 15, legendary: 5 };
-    // colors: the box, its shade, its ribbon
+    // colors: the box, its shade, its ribbon; holds: what's inside, said on the opening screen
     const KINDS = {
-        general: { name: "General Box", colors: ["#5fbf6a", "#256a3a", "#ffd95a"], emblem: "star",
+        general: { name: "General Box", holds: "Coins or Any Reward", colors: ["#5fbf6a", "#256a3a", "#ffd95a"], emblem: "star",
             odds: { common: 44, uncommon: 30, rare: 17, epic: 7, legendary: 2 } },
-        board: { name: "Paint Box", only: ["colour"], colors: ["#ff7a59", "#a8341f", "#fff0c2"], emblem: "board", odds: SPECIAL_ODDS },
-        font: { name: "Font Box", only: ["letters"], colors: ["#4a8cf0", "#1f4a9a", "#ffffff"], emblem: "font", odds: SPECIAL_ODDS },
-        highlight: { name: "Highlight Box", only: ["highlight"], colors: ["#ffc93c", "#b8740a", "#ff5fa2"], emblem: "highlight", odds: SPECIAL_ODDS },
-        effect: { name: "Effect Box", only: ["effect", "trail"], colors: ["#9a5ae0", "#4d2390", "#5af0e0"], emblem: "effect", odds: SPECIAL_ODDS }
+        board: { name: "Colour Box", holds: "A Board Colour", only: ["colour"], colors: ["#ff7a59", "#a8341f", "#fff0c2"], emblem: "board", odds: SPECIAL_ODDS },
+        font: { name: "Font Box", holds: "A Font", only: ["letters"], colors: ["#4a8cf0", "#1f4a9a", "#ffffff"], emblem: "font", odds: SPECIAL_ODDS },
+        highlight: { name: "Highlight Box", holds: "A Highlight", only: ["highlight"], colors: ["#ffc93c", "#b8740a", "#ff5fa2"], emblem: "highlight", odds: SPECIAL_ODDS },
+        effect: { name: "Effect Box", holds: "A Win Effect or Typing Trail", only: ["effect", "trail"], colors: ["#9a5ae0", "#4d2390", "#5af0e0"], emblem: "effect", odds: SPECIAL_ODDS }
     };
     const SPECIAL = Object.keys(KINDS).filter(k => KINDS[k].only);
     const kindOf = kind => KINDS[kind] || KINDS.general;
@@ -174,7 +174,7 @@ const Boxes = (() => {
         layer.classList.remove("can-close");
         // 1. the box: drops in, then you open it (or it opens by itself after a moment)
         const boxEl = U.el("button", { type: "button", class: "bx-box drop", "aria-label": `Open your ${k.name}`, html: boxSvg(box.kind, 180) });
-        const caption = U.el("p", { class: "bx-caption" }, U.el("b", { text: k.name }), U.el("span", { text: box.from || "" }));
+        const caption = U.el("p", { class: "bx-caption" }, U.el("b", { text: k.name }), U.el("em", { text: k.holds }), U.el("span", { text: box.from || "" }));
         const hint = U.el("p", { class: "bx-hint", text: "Tap to Open" });
         stage.replaceChildren(U.el("div", { class: "bx-glow", style: { "--c": k.colors[0] } }), boxEl, caption, hint);
         Sound.play("thud");
@@ -203,20 +203,42 @@ const Boxes = (() => {
             canUse ? U.el("button", { type: "button", class: "btn primary", text: "Use It", onclick: () => { Collection.equip(item.kind, item.id); Sound.play("select"); useBtnDone(); } }) : null,
             left ? U.el("button", { type: "button", class: canUse ? "btn" : "btn primary", text: `Open the Next One (${left})`, onclick: () => { Sound.play("select"); openNext(stage, close); } }) : null,
             U.el("button", { type: "button", class: "btn ghost", text: left ? "Later" : "Done", onclick: () => close() }));
+        const grand = item.rarity === "epic" || item.rarity === "legendary";
+        const title = U.el("h2", { text: label(item) });
         const reveal = U.el("div", { class: "bx-reveal r-" + item.rarity, style: { "--rc": color } },
             U.el("small", { class: "bx-rarity", text: Collection.RARITY_NAME[item.rarity] || "" }),
-            U.el("div", { class: "bx-prize" }, picture(item)),
-            U.el("h2", { text: label(item) }),
+            U.el("div", { class: "bx-show" }, U.el("i", { class: "bx-rays", "aria-hidden": "true" }), U.el("div", { class: "bx-prize" }, picture(item))),
+            title,
             U.el("p", { text: ABOUT[item.kind] || "" }),
             actions);
         function useBtnDone() { const u = actions.querySelector(".btn.primary"); if (u) { u.textContent = "In Use"; u.disabled = true; } }
         stage.appendChild(reveal);
         layer.classList.add("can-close");
-        if (item.rarity === "epic" || item.rarity === "legendary") Sound.play("win"); else Sound.play("achievement");
+        if (grand) Sound.play("win"); else Sound.play("achievement");
+        if (item.kind === "coins") countUp(title, item.amount);
         const pr = reveal.querySelector(".bx-prize").getBoundingClientRect();
         if (typeof FX !== "undefined") FX.burst({ x: pr.left + pr.width / 2, y: pr.top + pr.height / 2, n: item.rarity === "legendary" ? 80 : 36, colors: [color, "#ffffff", "#ffe27a"], shape: "rect", speed: [140, 440], gravity: 380, life: [0.8, 1.4], size: [5, 9] });
+        if (grand && typeof FX !== "undefined") {
+            const x = pr.left + pr.width / 2, y = pr.top + pr.height / 2;
+            FX.flash(color, 520, item.rarity === "legendary" ? 0.7 : 0.45);
+            FX.ring({ x, y, color, r1: Math.max(innerWidth, innerHeight) * 0.55, dur: 0.9, width: 14 });
+            FX.burst({ x, y, n: 36, colors: [color, "#ffffff"], shape: "star", speed: [260, 620], gravity: 200, delay: 0.25, life: [0.8, 1.5], size: [4, 10] });
+        }
         const first = actions.querySelector("button");
         if (first) first.focus({ preventScroll: true });
+    }
+
+    // a coin prize counts up to its amount
+    function countUp(el, amount) {
+        if (!motion()) return;
+        const start = performance.now(), T = 900;
+        const step = now => {
+            const x = Math.min(1, (now - start) / T);
+            el.textContent = `${Math.round(amount * (1 - Math.pow(1 - x, 3)))} Coins`;
+            if (x < 1 && el.isConnected) requestAnimationFrame(step);
+        };
+        el.textContent = "0 Coins";
+        requestAnimationFrame(step);
     }
 
     // The reel: about 50 cards slide past the marker, fast at first then slowing to a stop on the prize. A tick
@@ -232,14 +254,14 @@ const Boxes = (() => {
             return from[Math.floor(Math.random() * from.length)];
         };
         const items = Array.from({ length: N }, (_, i) => (i === AT ? prize : filler()));
-        const kindName = { colour: "Board", letters: "Letters", effect: "Win Effect", trail: "Trail", highlight: "Highlight", hero: "Hero", coins: "Coins" };
+        const kindName = { colour: "Board Colour", letters: "Font", effect: "Win Effect", trail: "Trail", highlight: "Highlight", hero: "Hero", coins: "Coins" };
         const strip = U.el("div", { class: "bx-strip" }, ...items.map(it => U.el("div", { class: "bx-card r-" + it.rarity, style: { "--rc": Collection.RARITY_COLOR[it.rarity] } },
             picture(it), U.el("b", { text: it.name }), U.el("small", { text: kindName[it.kind] || "" }))));
         const reel = U.el("div", { class: "bx-reel" }, strip, U.el("i", { class: "bx-marker", "aria-hidden": "true" }));
         stage.replaceChildren(reel);
         const width = reel.clientWidth || 800;
         const end = AT * CARD + CARD / 2 - width / 2 + (Math.random() - 0.5) * CARD * 0.6;     // land somewhere on the prize's card
-        if (!motion()) { strip.style.transform = `translateX(${-end}px)`; reel.classList.add("landed"); return; }
+        if (!motion()) { reel.remove(); return; }
         const T = 5200, start = performance.now(), ease = x => 1 - Math.pow(1 - x, 4);
         let lastCard = -1;
         await new Promise(res => {
@@ -254,9 +276,10 @@ const Boxes = (() => {
         });
         reel.classList.add("landed");
         strip.children[AT].classList.add("won");
-        await wait(700);
-        reel.classList.add("done");
-        await wait(250);
+        await wait(900);
+        reel.classList.add("done");                       // the reel clears the stage for the prize
+        await wait(260);
+        reel.remove();
     }
 
     // boxes saved under older names: a Daily Box opens as a General Box, a Weekly Box as a box of one kind

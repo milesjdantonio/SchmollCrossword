@@ -42,10 +42,13 @@ the right side. Then make the islands for the worlds just as detailed as the atl
 - [ ] Campaign: greatly improve the Atlas's book page
 - [ ] Campaign: the rock under each island follows its shape and is joined to it
 - [ ] Account: its own square-like bubble beside the top bar, showing an icon and banner (default: the game's logo)
-- [ ] Boxes: nothing cut off at the top of the opening screen or in the scrolling reel; rewards on black, not white;
-      the open-box button on the finished-puzzle screen keeps up; each box's name matches what it gives ("there is a
-      paint box, but no paint reward")
-- [ ] Quests: 8 weekly challenges besides the badge; the badge goal across the bottom of that screen, left to right
+- [x] Boxes: nothing cut off (the lid flies free, the reel clears the stage for the prize), black behind the rewards,
+      the finished-puzzle screen's box panel updates as boxes are opened; the Paint Box is now the Colour Box (it gives
+      board colours: nothing was called paint), "Letter Styles" are Fonts, and each box says what's inside
+- [x] Quests: 8 a week besides the badge, and 8 a day (read "weekly daily" as both: say if the days should stay 6);
+      the badge goal is a band across the bottom of the card
+- [x] Start screen: the boss parade along the bottom is gone
+- [ ] The lava cave map: major improvements ("i think the lava cave map can use some major improvements")
 - [ ] Rewards (added mid-task): player icons and banners for accounts, shown on the leaderboards; at least 50 options
       for every reward kind; moving ones (a moving rainbow highlight, animated boss banners); box kinds: keep General,
       remove Daily and Weekly, and sometimes a box for one reward kind (Banner Box, Font Box...), General most common

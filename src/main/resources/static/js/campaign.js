@@ -85,7 +85,7 @@ const Campaign = (() => {
     // TEST_SECRET_OPEN: true puts the rift on the map and opens its first level without finding it (for testing;
     // false for everyone else).
     const TEST_SECRET_OPEN = false;
-    // the Void beaten (or Unlock All), ignoring TEST_SECRET_OPEN: what the credits and the start screen's boss parade
+    // the Void beaten (or Unlock All), ignoring TEST_SECRET_OPEN: what the credits
     // go by, so they never give the rift or the angel away
     const secretEarned = () => !!(data.betaUnlock || (data.levels && data.levels["space-5"]));
     // A secret world (SECRETS) is found once it opens by itself (auto), its omen's riddle is answered, or any record

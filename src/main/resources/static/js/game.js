@@ -1054,7 +1054,7 @@ const Game = (() => {
     }
     // the Weekly Quests this solve moved along (quests.js): each with its progress, and the reward when it's done
     function questResults(list) {
-        const box = U.el("div", { class: "res-quests" }, U.el("small", { text: "QUESTS" }));
+        const box = U.el("div", { class: "res-quests" }, U.el("small", { text: "Quests" }));
         list.forEach((q, i) => {
             const row = U.el("div", { class: "rq" + (q.done ? " done" : ""), style: { "--i": i } },
                 q.badge ? U.el("span", { class: "rq-medal", html: Quests.badgeSvg(q.badge) }) : null,
@@ -1064,13 +1064,22 @@ const Game = (() => {
             if (q.done) setTimeout(() => { if (row.isConnected) Sound.play("achievement"); }, 1200 + i * 350);
         });
         // boxes to open: straight from here (the box opens over the results)
-        if (typeof Boxes !== "undefined" && Boxes.count()) {
-            const n = Boxes.count();
-            box.appendChild(U.el("button", { type: "button", class: "btn primary rq-open", onclick: () => { Sound.play("select"); Boxes.openAll(); } },
-                U.el("span", { html: Boxes.boxSvg(Collection.store().boxes[0].kind, 26) }), n === 1 ? " Open Your Box" : ` Open ${n} Boxes`));
-        }
+        if (typeof Boxes !== "undefined" && Boxes.count()) box.appendChild(drawBoxReady(U.el("div", { class: "rq-ready" })));
         return box;
     }
+    // the boxes waiting, on the results card: the next ones' own art and a button. Drawn again after boxes are opened.
+    function drawBoxReady(el) {
+        const waiting = Collection.store().boxes, n = waiting.length;
+        el.classList.toggle("empty", !n);
+        if (!n) { el.replaceChildren(U.el("b", { text: "All Boxes Opened" })); return el; }
+        const names = [...new Set(waiting.map(b => Boxes.KINDS[b.kind].name))];
+        el.replaceChildren(
+            U.el("span", { class: "rq-boxes", "aria-hidden": "true" }, ...waiting.slice(0, 3).map(b => U.el("span", { html: Boxes.boxSvg(b.kind, 58) }))),
+            U.el("span", { class: "rq-ready-text" }, U.el("b", { text: n === 1 ? names[0] : `${n} Boxes Ready` }), U.el("small", { text: n === 1 ? Boxes.KINDS[waiting[0].kind].holds : names.join(", ") })),
+            U.el("button", { type: "button", class: "btn rq-open", onclick: () => { Sound.play("select"); Boxes.openAll(); } }, "Open"));
+        return el;
+    }
+    Bus.on("collection", () => { for (const el of document.querySelectorAll(".rq-ready")) drawBoxReady(el); });
     // the campaign part of the results card: stars that pop in one by one, what earned them, coins
     function campaignResults(card, c) {
         const row = U.el("div", { class: "res-stars", "aria-label": `${c.stars} of 3 stars` });

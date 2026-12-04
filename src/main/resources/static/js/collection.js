@@ -148,7 +148,7 @@ const Collection = (() => {
     // what each kind is called, and which saved field says the one in use
     const KIND = {
         colour: { tab: "Board Colours", field: "finish", list: COLOURS, suffix: "Board" },
-        letters: { tab: "Letter Styles", field: "letters", list: LETTERS, suffix: "Letters" },
+        letters: { tab: "Fonts", field: "letters", list: LETTERS, suffix: "Font" },
         effect: { tab: "Win Effects", field: "effect", list: EFFECTS, suffix: "Win Effect" },
         trail: { tab: "Typing Trails", field: "trail", list: TRAILS, suffix: "Typing Trail" },
         highlight: { tab: "Highlights", field: "highlight", list: HIGHLIGHTS, suffix: "Highlight" }
@@ -266,7 +266,7 @@ const Collection = (() => {
             return `<g transform="translate(${(31 + Math.cos(a) * r).toFixed(1)} ${(31 + Math.sin(a) * r).toFixed(1)}) rotate(${(i * 47) % 360}) scale(${k.toFixed(2)})">${shape(colors[i % colors.length])}</g>`;
         }).join("");
         const middle = x.kind === "trail" ? `<rect x="22" y="22" width="18" height="18" rx="3" fill="#fffdf6"/><text x="31" y="35.5" text-anchor="middle" font-size="11" font-weight="800" fill="#2b2233">A</text>` : "";
-        return U.el("span", { class: "cl-burst", "aria-hidden": "true", html: `<svg viewBox="0 0 62 62"><defs><radialGradient id="clb"><stop offset="0" stop-color="#3a3058"/><stop offset="1" stop-color="#1c1628"/></radialGradient></defs><rect width="62" height="62" rx="6" fill="url(#clb)"/>${middle}${bits}</svg>` });
+        return U.el("span", { class: "cl-burst", "aria-hidden": "true", html: `<svg viewBox="0 0 62 62"><defs><radialGradient id="clb"><stop offset="0" stop-color="#221d30"/><stop offset="1" stop-color="#000"/></radialGradient></defs><rect width="62" height="62" rx="6" fill="url(#clb)"/>${middle}${bits}</svg>` });
     }
     // a highlight: a little board with the word and the square you're on lit
     function highlightPreview(h) {

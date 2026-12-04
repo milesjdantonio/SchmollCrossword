@@ -218,6 +218,7 @@ html[data-world] .modes a.active { background: color-mix(in srgb, var(--ink) 10%
 }
 @media (max-width: 480px) {
     #home-view .card, #stats-view .card, #settings-view .card, #archive-view .card { padding: 16px; }
+    #home-view .quests-card .qx-goal { margin: 18px -16px -16px; }
     .hero-title, .page-head h1 { font-size: calc(1.6rem * var(--head-scale)); }
     .stat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .stat-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }

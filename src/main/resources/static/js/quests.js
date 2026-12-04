@@ -1,11 +1,10 @@
 // Quests: goals that give reward boxes (boxes.js: an unboxing, then a spin for something from the Collection).
-//   Daily Quests: six small goals a day, the same for everyone, new at the player's midnight. Each gives a box;
-//   all six give one more.
-//   Weekly Quests: six bigger goals a week (two for the dailies, two for the campaign, two for how you solve), the same
-//   for everyone that week, new every Sunday at midnight. Each gives two boxes; all six give three more and the
-//   week's badge.
+//   Daily Quests: eight small goals a day, the same for everyone, new at the player's midnight. Each gives a box;
+//   all eight give one more.
+//   Weekly Quests: eight bigger goals a week (for the dailies, the campaign and how you solve), the same for everyone
+//   that week, new every Sunday at midnight. Each gives two boxes; all eight give three more and the week's badge.
 //   Most boxes are General Boxes; now and then one is for a single kind of reward (boxes.js), the two hardest daily
-//   quests more often. A weekly quest's first box and the all-six boxes are always of one kind. Which box a quest
+//   quests more often. A weekly quest's first box and the all-eight boxes are always of one kind. Which box a quest
 //   gives is settled by the date, so it shows before the quest is done.
 // A box is marked given (and saved) the moment its quest is done, so a reload never gives it twice.
 //   Saved in this browser: schmoll.quests (this week's progress), schmoll.dayquests (today's); the boxes and what
@@ -40,6 +39,7 @@ const Quests = (() => {
             { id: "worlds3", text: "Solve Puzzles in 3 Different Worlds", target: 3, set: () => (Worlds.current ? Worlds.current.id : null) }
         ]
     };
+    const COUNT = 8;                                         // quests a day, and a week
     const QUEST = Object.fromEntries(Object.values(POOL).flat().map(q => [q.id, q]));
     const DAY_POOL = [
         { id: "d-easy", text: "Solve Today's Easy", target: 1, add: i => (isDaily(i) && i.difficulty === "easy" ? 1 : 0) },
@@ -77,22 +77,25 @@ const Quests = (() => {
     function state() {
         const week = weekOf();
         let s = U.store.get("quests", null);
-        if (!s || s.week !== week || s.v !== VERSION || !Array.isArray(s.picks)) {
-            const R = U.rng(Number(week));
-            const picks = [...shuffled(POOL.daily.map(q => q.id), R).slice(0, 2), ...shuffled(POOL.campaign.map(q => q.id), R).slice(0, 2), ...shuffled(POOL.skill.map(q => q.id), R).slice(0, 2)];
-            s = { v: VERSION, week, picks, progress: {}, sets: {}, done: {}, granted: {}, badge: false };
-            U.store.set("quests", s);
-        }
+        if (!s || s.week !== week || s.v !== VERSION || !Array.isArray(s.picks)) s = { v: VERSION, week, picks: [], progress: {}, sets: {}, done: {}, granted: {}, badge: false };
+        else if (s.picks.length >= COUNT) return s;
+        // two of each sort, then two more from the rest (a week begun with fewer keeps its progress and gains these)
+        const R = U.rng(Number(week));
+        const first = Object.values(POOL).flatMap(list => shuffled(list.map(q => q.id), R).slice(0, 2));
+        const rest = shuffled(Object.values(POOL).flat().map(q => q.id).filter(id => !first.includes(id)), R);
+        const all = [...first, ...rest];
+        s.picks = [...s.picks, ...all.filter(id => !s.picks.includes(id))].slice(0, COUNT);
+        U.store.set("quests", s);
         return s;
     }
     function dayState() {
         const day = today();
         let s = U.store.get("dayquests", null);
-        if (!s || s.day !== day || s.v !== VERSION || !Array.isArray(s.picks)) {
-            const R = U.rng(Number(day) * 7 + 3);
-            s = { v: VERSION, day, picks: shuffled(DAY_POOL.map(q => q.id), R).slice(0, 6), progress: {}, sets: {}, done: {}, granted: {}, bonus: false };
-            U.store.set("dayquests", s);
-        }
+        if (!s || s.day !== day || s.v !== VERSION || !Array.isArray(s.picks)) s = { v: VERSION, day, picks: [], progress: {}, sets: {}, done: {}, granted: {}, bonus: false };
+        else if (s.picks.length >= COUNT) return s;
+        const all = shuffled(DAY_POOL.map(q => q.id), U.rng(Number(day) * 7 + 3));
+        s.picks = [...s.picks, ...all.filter(id => !s.picks.includes(id))].slice(0, COUNT);
+        U.store.set("dayquests", s);
         return s;
     }
 
@@ -121,8 +124,8 @@ const Quests = (() => {
         }
         if (d.picks.every(id => d.done[id]) && !d.bonus) {
             d.bonus = true;
-            boxes.push([dayBonus(d), "All six today"]);
-            moved.push({ id: "day-bonus", scope: "Today", text: "All Six Today", n: 6, target: 6, done: true, reward: nameOf(dayBonus(d)) });
+            boxes.push([dayBonus(d), "All eight today"]);
+            moved.push({ id: "day-bonus", scope: "Today", text: "All Eight Today", n: COUNT, target: COUNT, done: true, reward: nameOf(dayBonus(d)) });
         }
         const s = state();
         for (const id of s.picks) {
@@ -133,10 +136,10 @@ const Quests = (() => {
         }
         if (s.picks.every(id => s.done[id]) && !s.badge) {
             s.badge = true;
-            for (const kind of weekBonus(s)) boxes.push([kind, "All six this week"]);
+            for (const kind of weekBonus(s)) boxes.push([kind, "All eight this week"]);
             const r = Collection.store();
             if (!r.badges.includes(s.week)) { r.badges.push(s.week); Collection.save(r); }
-            moved.push({ id: "badge", scope: "This Week", text: "All Six This Week", n: 6, target: 6, done: true, reward: `${WEEK_BONUS_BOXES} Boxes and the Badge`, badge: s.week });
+            moved.push({ id: "badge", scope: "This Week", text: "All Eight This Week", n: COUNT, target: COUNT, done: true, reward: `${WEEK_BONUS_BOXES} Boxes and the Badge`, badge: s.week });
         }
         // the quests' state (with "given") is saved before the boxes are added
         U.store.set("dayquests", d);
@@ -181,7 +184,7 @@ const Quests = (() => {
         // today's: six small tiles, each with its box
         const d = dayState(), dayAll = d.picks.every(id => d.done[id]);
         const todayEl = U.el("section", { class: "qx-day" },
-            U.el("header", { class: "qx-sub" }, U.el("h3", { text: "Today" }), U.el("span", { text: dayAll ? "All Done · Back Tomorrow" : `New in ${timeLeft(nextDay())} · All Six: One More Box` })),
+            U.el("header", { class: "qx-sub" }, U.el("h3", { text: "Today" }), U.el("span", { text: dayAll ? "All Done · Back Tomorrow" : `New in ${timeLeft(nextDay())} · All Eight: One More Box` })),
             U.el("ol", { class: "qx-day-list" }, ...d.picks.map(id => {
                 const q = DAY_QUEST[id], n = Math.min(q.target, d.progress[id] || 0), done = !!d.done[id];
                 return U.el("li", { class: "qd" + (done ? " done" : "") },
@@ -197,19 +200,24 @@ const Quests = (() => {
                 U.el("span", { class: "qx-n", text: done ? "Done" : `${n} of ${q.target}` }),
                 boxChip(weekBoxes(s, id), done));
         });
-        const all = s.picks.every(id => s.done[id]);
-        rows.push(U.el("li", { class: "qx qx-badge" + (all ? " done" : "") },
-            U.el("span", { class: "qx-text" }, U.el("b", { text: "Finish All Six" }), U.el("small", { text: all ? "Three boxes and this week's badge: yours." : `${WEEK_BONUS_BOXES} Special Boxes and this week's badge` })),
-            U.el("span", { class: "qx-medal", html: badgeSvg(s.week) })));
+        // the week's badge, across the bottom of the card: a step for each quest, what they all give, the medal
+        const finished = s.picks.filter(id => s.done[id]).length, all = finished === s.picks.length;
+        const goal = U.el("section", { class: "qx-goal" + (all ? " done" : ""), "aria-label": "This week's badge" },
+            U.el("span", { class: "qx-medal", html: badgeSvg(s.week) }),
+            U.el("div", { class: "qx-goal-text" },
+                U.el("div", { class: "qx-goal-head" }, U.el("h3", { text: all ? "Badge Won" : "Finish All Eight" }), U.el("b", { text: `${finished} of ${s.picks.length}` })),
+                U.el("div", { class: "qx-goal-steps", "aria-hidden": "true" }, ...s.picks.map((id, i) => U.el("i", { class: i < finished ? "on" : "" }))),
+                U.el("p", { text: all ? "Three boxes and this week's badge are yours." : `${WEEK_BONUS_BOXES} Special Boxes and this week's badge` })),
+            U.el("span", { class: "qx-goal-boxes", "aria-hidden": "true" }, ...weekBonus(s).map(k => U.el("span", { html: Boxes.boxSvg(k, 62), title: nameOf(k) }))));
         const colour = Collection.ITEMS[Collection.equipped("colour")], letters = Collection.ITEMS[Collection.equipped("letters")];
         const looks = U.el("button", { type: "button", class: "qx-look", onclick: () => { Sound.play("select"); Collection.open("colour"); } },
             U.el("span", { class: "qx-look-pic", html: Collection.colourPreview(colour || { cell: "#ffffff", grid: "#c8ccd4", ink: "#2b2233" }) }),
             U.el("span", { class: "qx-look-text" }, U.el("b", { text: "Collection" }),
-                U.el("small", { text: `${colour ? colour.name : "World's Own"} Board · ${letters ? letters.name : "World's Own"} Letters` })),
+                U.el("small", { text: `${colour ? colour.name : "World's Own"} Board · ${letters ? letters.name : "World's Own"} Font` })),
             U.el("span", { class: "chip-state", text: "Open" }));
         const badges = r.badges.length ? U.el("div", { class: "qx-badges" }, U.el("small", { text: `${r.badges.length} ${r.badges.length === 1 ? "Badge" : "Badges"}` }),
             ...r.badges.slice(-8).map(w => U.el("span", { class: "qx-medal small", title: "Week of " + w, html: badgeSvg(w) }))) : null;
-        el.replaceChildren(head, todayEl, weekHead, U.el("ol", { class: "qx-list" }, ...rows), U.el("div", { class: "qx-won" }, looks, badges));
+        el.replaceChildren(head, todayEl, weekHead, U.el("ol", { class: "qx-list" }, ...rows), U.el("div", { class: "qx-won" }, looks, badges), goal);
     }
     Bus.on("collection", () => { const el = document.getElementById("home-quests"); if (el && !el.closest("[hidden]")) draw(el); });
 

@@ -1151,7 +1151,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
 .notice-press {
     gap: 14px;
     max-width: min(640px, 100%);
-    margin-bottom: clamp(70px, 15vh, 160px);       /* clear of the boss parade and the ticker */
+    margin-bottom: clamp(70px, 15vh, 160px);       /* clear of the ticker */
     padding: clamp(22px, 4vw, 34px) clamp(18px, 4.5vw, 44px);
     border-radius: 26px;
     background: color-mix(in srgb, var(--bg) 74%, transparent);
@@ -1410,18 +1410,6 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .daily-chip:active, .boss-chip:active { transform: scale(.99); }   /* the Boss chip moves like the others */
 .subtitle { font-weight: 600; }
 
-/* the start screen: the 15 bosses parade along the bottom, above the ticker, and drop away when you press start */
-.intro-bosses { position: absolute; left: 0; right: 0; bottom: 46px; display: flex; justify-content: center; gap: clamp(2px, 1vw, 12px); padding: 0 12px; pointer-events: none; }
-.intro-bosses .ib { width: clamp(40px, 5.4vw, 74px); aspect-ratio: 1; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .25));
-    animation: ib-in .6s cubic-bezier(.2, 1.4, .4, 1) calc(var(--i) * 60ms) backwards, ib-bob 2.2s ease-in-out calc(var(--i) * -.37s) infinite; }
-.intro-bosses .ib svg { width: 100%; height: 100%; display: block; }
-.intro-bosses .ib svg * { animation: none !important; }       /* the parade moves; their parts stay still (cheaper) */
-.intro-bosses.leave .ib { animation: ib-out .45s ease-in calc(var(--i) * 25ms) forwards; }
-@keyframes ib-in { from { transform: translateY(80px) scale(.6); opacity: 0; } }
-@keyframes ib-bob { 50% { transform: translateY(-7px); } }
-@keyframes ib-out { to { transform: translateY(120px) scale(.7); opacity: 0; } }
-@media (max-width: 700px) { .intro-bosses .ib:nth-child(n + 9) { display: none; } }
-@media (prefers-reduced-motion: reduce) { .intro-bosses .ib { animation: none; } }
 .subtitle:empty, .card-status:empty, .chip-sub:empty { display: none; }
 .settings legend + * { clear: both; }        /* the legend floats; what follows starts below it (the hint used to do that) */
 .diff-tag.boss { background: linear-gradient(135deg, #8a6bff, #c06bff); color: #fff; }

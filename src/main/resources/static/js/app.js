@@ -702,8 +702,8 @@ const App = (() => {
     // The start-up intro. It plays the very first time someone opens the game, in every world, Classic included; after
     // that only when the "Play Intro on Open" setting is on (off by default). "Reduce motion"
     // skips it, and Settings can replay it.
-    //   1. PRESS START, over the live world scene: letter tiles float up past you, rays turn slowly, the 15 bosses
-    //      parade along the bottom, and a ticker scrolls under them.
+    //   1. PRESS START, over the live world scene: letter tiles float up past you, rays turn slowly and a ticker
+    //      scrolls along the bottom.
     //   2. A shockwave, a crossword grid draws itself across the screen, and the logo builds itself out of tiles
     //      (each one landing with a puff), then a shine sweeps across it.
     //   3. The logo holds a moment, and the current world adds its own flourish before its screen transition
@@ -737,13 +737,8 @@ const App = (() => {
         }
         return out + "</svg>";
     }
-    // the start screen's boss parade: a secret world's boss only once that world is really open (the Cursed Angel
-    // once the Void is beaten)
-    const paradeBosses = () => Bosses.list.filter(w => !(Worlds.byId[w] && Worlds.byId[w].secret)
-        || (typeof Campaign !== "undefined" && (w === "rift" ? Campaign.secretEarned() : Campaign.secretOpen(w))));
-
-    // the start screen's backdrop, shared by the intro and the update notice: rays, rising tiles, the boss parade and a
-    // ticker, around the middle part (`press`)
+    // the start screen's backdrop, shared by the intro and the update notice: rays, rising tiles and a ticker, around
+    // the middle part (`press`)
     function startScreen(press, ticker) {
         const items = ticker.map(t => `<span>&#9733; ${U.esc(t)}</span>`).join("");
         const tiles = { still: 0, lite: 12 }[U.motion()] ?? 26;
@@ -751,7 +746,6 @@ const App = (() => {
             <div class="intro-rays" aria-hidden="true"></div>
             <div class="intro-tiles" aria-hidden="true">${floatingTiles(tiles)}</div>
             ${press}
-            <div class="intro-bosses" aria-hidden="true">${typeof Bosses !== "undefined" ? paradeBosses().map((w, i) => `<span class="ib" style="--i:${i}">${Bosses.svg(w)}</span>`).join("") : ""}</div>
             <div class="intro-ticker" aria-hidden="true"><div>${items}${items}</div></div>`;
     }
     const burstColors = () => { const css = getComputedStyle(root); return ["--accent", "--accent-2", "--ink"].map(v => css.getPropertyValue(v).trim() || "#ffffff"); };
@@ -795,8 +789,6 @@ const App = (() => {
         // the logo builds itself over a self-drawing grid
         box.querySelector(".intro-press").remove();
         box.querySelector(".intro-ticker").remove();
-        const parade = box.querySelector(".intro-bosses");
-        if (parade) { parade.classList.add("leave"); setTimeout(() => parade.remove(), 600); }
         box.insertAdjacentHTML("beforeend", sketchGrid() + `
             <div class="intro-stage">
                 <div class="intro-logo" aria-label="Schmoll Crossword"></div>
