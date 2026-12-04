@@ -239,19 +239,5 @@ const Achievements = (() => {
         }, 600 + i * 1100));
     }
 
-    // The grid on the Stats page
-    function render(container) {
-        const data = load();
-        container.innerHTML = "";
-        for (const a of LIST) {
-            const when = data.unlocked[a.id], hidden = a.secret && !when;     // a secret one stays a secret until it's yours
-            container.appendChild(U.el("div", { class: "ach-tile" + (when ? " got" : "") + (hidden ? " secret" : ""), title: when ? `Unlocked ${when}` : "Locked" },
-                U.el("span", { class: "ach-icon", text: when ? a.icon : "\u{1F512}" }),
-                U.el("b", { text: hidden ? "Secret" : a.name }),
-                U.el("small", { text: hidden ? "Keep playing to find it." : a.desc })));
-        }
-        return { got: Object.keys(data.unlocked).length, total: LIST.length };
-    }
-
-    return { LIST, onWin, campaign, announce, render, load };
+    return { LIST, onWin, campaign, announce, load };
 })();

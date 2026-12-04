@@ -63,8 +63,13 @@ the right side. Then make the islands for the worlds just as detailed as the atl
 - [x] (added mid-task) A bigger board everywhere: the tall spotlight strip is one fixed-height line (clue, crossing
       clue, answer so far), and `--fit` (game.js, `.board-slot`) makes the board the largest square that fits
       (1440x900: boss 486px -> 600px, levels and dailies about 690px; 1920x1080 about 830-870px)
-- [ ] (added 2026-12-03, overnight) The whole Stats page needs a major rework (it was marked done on 2026-11-26/27:
-      reopened below)
+- [x] (added overnight) The whole Stats page reworked from scratch (`js/stats.js`, `css/stats.css`): a player card
+      (your hero, rank by daily points, the streak flame and week, total points) over six tabs. Overview (today's five
+      as big squares, figures, a year of squares, records, next achievements), Times (a line chart per difficulty with
+      average, best and hover; best/average bars; rings for how you solve; hardest, with Replay), Campaign (rings and
+      every visible world with its boss and level squares; new), World Leaderboard (loads only when opened),
+      Achievements (rings by group, latest, grouped badges), History (a row of five squares a day, 14 days then Show
+      Older). The 2026-11-26 and 11-27 Stats entries below are replaced by this
 - [ ] (added mid-task) The Sunken Dunes and Atlantis repainted like the Lava Cave
 - [ ] Rewards (added mid-task): player icons and banners for accounts, shown on the leaderboards; at least 50 options
       for every reward kind; moving ones (a moving rainbow highlight, animated boss banners); box kinds: keep General,
@@ -625,7 +630,7 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       serves only saved or shipped dailies (never makes one), a day only once it's over everywhere (noon UTC the
       next day), and leaves out switched-off dailies and any with a family-filter answer (Nov 23's Hard). Home's
       Daily card links to it. Tests: `ArchiveControllerTest`; 170 JUnit pass. Offline: with the service worker (later).
-- [ ] (reopened: needs a major rework) Detailed Stats page (2026-11-27): three new cards under the heatmap and times (`drawDeep` in app.js):
+- [x] (reopened and replaced by the new Stats page) Detailed Stats page (2026-11-27): three new cards under the heatmap and times (`drawDeep` in app.js):
       How You Solve ("Saved in This Browser": days played since your first, all five in a day, no-hint solves,
       squares checked and revealed, mistakes per puzzle, given up, Archive practice), Records (fastest at each
       difficulty with its date, best Boss, best day, best streak) and Hardest for You (the solves furthest over

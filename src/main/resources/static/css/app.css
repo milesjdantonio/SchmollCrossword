@@ -1211,45 +1211,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
    --------------------------------------------------------------------------------------------- */
 .page-head { margin: 14px 0 18px; text-align: center; }
 .page-head h1 { margin: 0; font: 700 calc(2.8rem * var(--head-scale)) var(--font-head); line-height: 1; }
-#stats-view > .card, .stats-grid { margin-top: 18px; }
 .stats-top { margin-bottom: 18px; }
-.stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-.stat-tile {
-    padding: 14px 16px;
-    background: var(--surface);
-    border: 1.5px solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    backdrop-filter: blur(8px);
-    animation: card-in .5s cubic-bezier(.2, 1.3, .4, 1) backwards;
-    animation-delay: calc(var(--i) * 60ms);
-}
-.stat-tile .value { font-size: 1.8rem; font-weight: 900; font-variant-numeric: tabular-nums; }
-.stat-tile .label { color: var(--muted); font-size: .84rem; font-weight: 700; }
-.stats-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
-.heatmap { display: grid; grid-template-columns: repeat(var(--weeks, 18), minmax(0, 1fr)); gap: 4px; padding: 4px 0; }
-.hm-col { display: grid; grid-template-rows: 16px repeat(7, auto); gap: 4px; }
-.hm-month { overflow: visible; color: var(--muted); font-size: .7rem; font-weight: 800; white-space: nowrap; }
-.hm-cell { aspect-ratio: 1; }
-.hm-cell, .hm-key i { border-radius: 4px; background: var(--surface-2); border: 1px solid var(--line); animation: pop-in .4s ease backwards; animation-delay: var(--d, 0ms); }
-.hm-cell[data-n="1"], .hm-key i[data-n="1"] { background: color-mix(in srgb, var(--accent) 25%, var(--surface-2)); }
-.hm-cell[data-n="2"], .hm-key i[data-n="2"] { background: color-mix(in srgb, var(--accent) 45%, var(--surface-2)); }
-.hm-cell[data-n="3"], .hm-key i[data-n="3"] { background: color-mix(in srgb, var(--accent) 65%, var(--surface-2)); }
-.hm-cell[data-n="4"], .hm-key i[data-n="4"] { background: color-mix(in srgb, var(--accent) 82%, var(--surface-2)); }
-.hm-cell[data-n="5"], .hm-key i[data-n="5"] { background: var(--accent); }
-.hm-cell.today { outline: 2px solid var(--accent-2); outline-offset: 1px; }
-.hm-cell.future { opacity: .3; }
-.hm-key { display: inline-flex; align-items: center; gap: 3px; }
-.hm-key i { display: inline-block; width: 11px; height: 11px; animation: none; }
-.times-chart { display: grid; gap: 14px; margin-top: 6px; }
-.tc-row { display: grid; grid-template-columns: 76px 1fr; gap: 4px 10px; align-items: center; }
-.tc-bars { position: relative; height: 18px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
-.tc-bars i { position: absolute; top: 0; bottom: 0; left: 0; width: var(--w); border-radius: 999px; animation: bar-grow .9s cubic-bezier(.2, 1.2, .4, 1) backwards; }
-.tc-avg, .key-avg { background: color-mix(in srgb, var(--accent-2) 55%, transparent); }
-.tc-best, .key-best { background: var(--accent); }
-.key-best, .key-avg { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
-@keyframes bar-grow { from { width: 0; } }
-.tc-val { grid-column: 2; color: var(--muted); font-size: .8rem; font-weight: 700; }
 .diff-tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .78rem; font-weight: 900; text-transform: capitalize; background: var(--surface-2); }
 .diff-tag.easy { background: color-mix(in srgb, var(--good) 22%, var(--surface-2)); }
 .diff-tag.medium { background: color-mix(in srgb, var(--accent-2) 22%, var(--surface-2)); }
@@ -1262,16 +1224,6 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
 .daily-chip.challenge { grid-column: 1 / -1; border-color: #e9a93a; background: linear-gradient(120deg, color-mix(in srgb, #f6c445 22%, var(--surface-2)), color-mix(in srgb, #f08a24 14%, var(--surface-2))); }
 .daily-chip.challenge .pips.star { color: #e99a1c; font-size: 1.2rem; line-height: 1; }
 .chip-sub { display: block; color: var(--muted); font-size: .78rem; font-weight: 700; }
-.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-.ach-tile { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: center; padding: 10px 12px; border: 1.5px dashed var(--line); border-radius: var(--radius-sm); opacity: .55; }
-.ach-tile.got { border-style: solid; border-color: var(--accent); background: var(--surface-2); opacity: 1; }
-.ach-icon { grid-row: span 2; font-size: 1.8rem; }
-.ach-tile b { font-size: .92rem; }
-.ach-tile small { color: var(--muted); font-size: .76rem; font-weight: 600; }
-.history { width: 100%; border-collapse: collapse; }
-.history th, .history td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
-.history th { color: var(--muted); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
-.history .num { text-align: right; font-variant-numeric: tabular-nums; }
 .empty-note { color: var(--muted); font-weight: 700; text-align: center; }
 
 /* ---------------------------------------------------------------------------------------------
@@ -1365,7 +1317,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
     .world-pop, .sound-pop { top: 116px; }
     .home-grid { grid-template-columns: 1fr; }
     .world-strip { grid-template-columns: repeat(2, 1fr); }
-    .stats-grid, .settings { grid-template-columns: 1fr; }
+    .settings { grid-template-columns: 1fr; }
 }
 @media (max-width: 780px) {
     .puzzle { flex-direction: column; align-items: center; gap: 22px; }
@@ -1396,9 +1348,6 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
     .difficulty button { flex: 0 0 auto; padding: 6px 11px; }
     .m-face, .m-face canvas { width: 84px !important; height: 84px !important; }
     .m-bubble { max-width: 220px; margin-bottom: 50px; font-size: .86rem; }
-    .history th, .history td { padding: 8px 5px; }
-    .stat-tiles { grid-template-columns: 1fr 1fr; }
-    .stat-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 /* People whose device asks for less motion get no animations */

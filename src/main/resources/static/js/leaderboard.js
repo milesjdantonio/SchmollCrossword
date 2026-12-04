@@ -145,7 +145,7 @@ const Leaderboard = (() => {
             const you = board && board.you;
             box.append(U.el("small", { class: "lb-kicker", text: "WORLD LEADERBOARD" }),
                 U.el("p", { class: "lb-line", text: you ? `${you.name} is #${you.rank} of ${board.players} today, with ${you.points} pts.` : "Posted." }),
-                U.el("a", { class: "lb-link", href: "#stats", text: "See the Leaderboard ›" }));
+                U.el("a", { class: "lb-link", href: "#stats", text: "See the Leaderboard ›", onclick: () => StatsPage.want("leaderboard") }));
         };
         const go = async () => { let board = await post(rec); board = (await postRest(Game.scores())) || board; show(board); };
         if (me().first && me().off !== true) {
@@ -164,7 +164,7 @@ const Leaderboard = (() => {
             el.innerHTML = "";
             el.appendChild(list(board, 50, { columns: 2 }));
             if (count) count.textContent = board.players ? `${board.players} ${board.players === 1 ? "Player" : "Players"} Today` : "";
-            if (!me().first) el.appendChild(U.el("p", { class: "lb-hint" }, "Solve a daily to join, or ", U.el("a", { class: "lb-link", href: "#stats", text: "pick your name" }), "."));
+            if (!me().first) el.appendChild(U.el("p", { class: "lb-hint" }, "Solve a daily to join, or ", U.el("a", { class: "lb-link", href: "#stats", text: "pick your name", onclick: () => StatsPage.want("leaderboard") }), "."));
         } catch (err) { el.textContent = "The leaderboard is offline right now."; if (count) count.textContent = ""; }
     }
     async function drawFull(el) {
@@ -188,5 +188,5 @@ const Leaderboard = (() => {
         } catch (err) { body.textContent = "The leaderboard is offline right now."; }
     }
 
-    return { after, drawHome, drawFull, playerId, askForget, eraseAll, ticket, hasName: () => !!me().first };
+    return { after, drawHome, drawFull, myName: () => display(me()), playerId, askForget, eraseAll, ticket, hasName: () => !!me().first };
 })();

@@ -5283,6 +5283,14 @@ const Campaign = (() => {
     $("#cm-prev").addEventListener("click", () => step(-1));
     $("#cm-next").addEventListener("click", () => step(1));
     // The story (story.js): the Everbook's pages, one per world, won back by beating its boss
+    // what the Stats screen shows about the campaign: the worlds you can see (never a secret one you haven't opened)
+    async function statsRecord() {
+        await fetchMap();
+        return { coins: data.coins || 0, worlds: map.map((s, si) => ({
+            world: s.world, name: Worlds.byId[s.world] ? Worlds.byId[s.world].name : s.world, boss: bossOf(s.world).name, color: bossOf(s.world).color,
+            beaten: !!data.levels[keyOf(s.world, 5)],
+            levels: LV(si).map(level => { const r = data.levels[keyOf(s.world, level)]; return { level, done: !!r, stars: r ? r.stars || 0 : 0 }; }) })) };
+    }
     function storyPages() {
         return (map || []).filter(s => !s.secret).map(s => ({ world: s.world, name: Worlds.byId[s.world] ? Worlds.byId[s.world].name : s.world, boss: bossOf(s.world).name,
             color: bossOf(s.world).color, won: !!data.levels[keyOf(s.world, 5)] }));
@@ -5342,7 +5350,7 @@ const Campaign = (() => {
     phone.addEventListener("change", () => { if (onStage()) { drawStage(); drawPage(); } });
 
     return {
-        onView, openRift: () => playRiftArrival(), showMap, warmStage, play, playSpecial, heroLook, hero: () => (data.hero ? heroLook() : null), biome, prop: (world, r) => PROPS[biome(world).prop](r), editHero, secretOpen, secretEarned, beatenBosses, backToMode, ready: fetchMap, storyPages, storyAfterBoss, playIntro: () => FX.cinematic(c => Story.intro(c, storyPages())), nextPhase, next, slotName, apiUrl, titles, cardInfo, onWin, bestLine, bossFinale, drawHomeCard, bossSvg, openShop,
+        statsRecord, onView, openRift: () => playRiftArrival(), showMap, warmStage, play, playSpecial, heroLook, hero: () => (data.hero ? heroLook() : null), biome, prop: (world, r) => PROPS[biome(world).prop](r), editHero, secretOpen, secretEarned, beatenBosses, backToMode, ready: fetchMap, storyPages, storyAfterBoss, playIntro: () => FX.cinematic(c => Story.intro(c, storyPages())), nextPhase, next, slotName, apiUrl, titles, cardInfo, onWin, bestLine, bossFinale, drawHomeCard, bossSvg, openShop,
         isBossLevel, syncSlots, addCoins: n => { data.coins = (data.coins || 0) + n; save(); }, spendCoins: n => { if ((data.coins || 0) < n) return false; data.coins -= n; save(); return true; }, get coins() { return data.coins || 0; }, get betaUnlocked() { return !!data.betaUnlock; }, mascotLine, dailyTries, pageWon: w => !!(data.levels && data.levels[keyOf(w, 5)]), abilities: ABILITIES, items: ITEMS, unlockedAbilities, useItem, useAbility,
         get playing() { return data.playing; }, get fight() { return fight; }
     };

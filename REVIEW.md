@@ -5,6 +5,14 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **The new Stats page (made overnight, without being able to ask you).** Open Stats and click through the six
+      tabs. Choices I made that you may want changed: rank names by total daily points (Newcomer 0, Solver 500,
+      Regular 1,500, Sharpshooter 4,000, Expert 9,000, Master 20,000, Grandmaster 40,000); the World Leaderboard
+      moved into its own tab; the Campaign tab is new; History shows 14 days, then Show Older.
+- [ ] **The bigger board.** Play a campaign level, a boss and an old daily. The clue you're on is now one strip with
+      the answer so far at its right; the timer, status messages, your moves, items and Check/Reveal are in a column
+      left of the board.
+
 - [ ] **Set up Google sign-in (only you can do this; about 15 minutes).** It stays switched off until these are done.
       1. At https://supabase.com make a free project. In **Project Settings** copy the **Project URL** and the
          **anon / publishable key** (this one is meant to be public; never use the `service_role` or secret key).

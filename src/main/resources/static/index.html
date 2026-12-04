@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="css/fonts.css">
     <link rel="stylesheet" href="css/app.css">
     <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/stats.css">
     <link rel="stylesheet" href="css/worlds.css">
     <link rel="stylesheet" href="css/campaign.css">
     <link rel="stylesheet" href="css/hero.css">
@@ -275,47 +276,7 @@
             </section>
 
             <!-- ======================== STATS ======================== -->
-            <section id="stats-view" class="screen" hidden>
-                <header class="page-head"><h1>Your Stats</h1><p class="page-sub" id="stats-sub"></p></header>
-                <article class="card leaderboard-card" id="stats-leaderboard"></article>
-                <div class="stat-tiles" id="stat-tiles"></div>
-                <div class="stats-grid">
-                    <article class="card">
-                        <header class="card-head"><h2 id="heatmap-title">Last 18 Weeks</h2><span class="kicker hm-key"><i data-n="0"></i><i data-n="1"></i><i data-n="2"></i><i data-n="3"></i><i data-n="4"></i><i data-n="5"></i> 0&ndash;5 Solved</span></header>
-                        <div class="heatmap" id="heatmap"></div>
-                    </article>
-                    <article class="card">
-                        <header class="card-head"><h2>Times</h2><span class="kicker"><i class="key-best"></i> Best &nbsp;<i class="key-avg"></i> Average</span></header>
-                        <div class="times-chart" id="times-chart"></div>
-                    </article>
-                </div>
-                <div class="stats-grid stats-grid-3">
-                    <article class="card">
-                        <header class="card-head"><h2>How You Solve</h2><span class="kicker">Saved in This Browser</span></header>
-                        <dl class="stat-list" id="stat-habits"></dl>
-                    </article>
-                    <article class="card">
-                        <header class="card-head"><h2>Records</h2></header>
-                        <dl class="stat-list" id="stat-records"></dl>
-                    </article>
-                    <article class="card">
-                        <header class="card-head"><h2>Hardest for You</h2><span class="kicker">Next to Your Average</span></header>
-                        <ol class="stat-hardest" id="stat-hardest"></ol>
-                    </article>
-                </div>
-                <article class="card">
-                    <header class="card-head"><h2>Achievements</h2><span class="kicker" id="ach-count"></span></header>
-                    <div class="ach-grid" id="ach-grid"></div>
-                </article>
-                <article class="card">
-                    <header class="card-head"><h2>History</h2></header>
-                    <table class="history" id="history" hidden>
-                        <thead><tr><th>Date</th><th>Difficulty</th><th class="num">Time</th><th class="num">Points</th></tr></thead>
-                        <tbody id="history-rows"></tbody>
-                    </table>
-                    <p class="empty-note" id="no-history" hidden>No dailies solved yet. Today's puzzles are ready when you are.</p>
-                </article>
-            </section>
+            <section id="stats-view" class="screen" hidden></section>   <!-- built by js/stats.js -->
 
             <!-- ======================== SETTINGS ======================== -->
             <section id="settings-view" class="screen" hidden>
@@ -488,6 +449,7 @@
     <script src="js/legal.js"></script>
     <script src="js/archive.js"></script>
     <script src="js/account.js"></script>
+    <script src="js/stats.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>

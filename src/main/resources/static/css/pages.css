@@ -22,7 +22,7 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
-.home-grid > .card, .stat-tile, .daily-chip, .boss-chip, .hm-cell, .ach-tile { animation: none; }
+.home-grid > .card, .daily-chip, .boss-chip { animation: none; }
 .card-head { align-items: baseline; margin-bottom: 14px; }
 .card-head h2, .settings legend { font: 700 calc(1.3rem * var(--head-scale)) var(--font-head); line-height: 1.15; }
 .settings legend { margin-bottom: 14px; }
@@ -153,29 +153,7 @@
 .lb-form input:focus { outline: 2px solid var(--accent-2); outline-offset: 1px; }
 
 /* ---- Stats ---- */
-#stats-view > .card, .stats-grid { margin-top: var(--pg-gap); }
 /* the headline figures: one panel split by hairlines, label over value, plain type */
-.stat-tiles {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 1px;
-    margin-top: var(--pg-gap);
-    overflow: hidden;
-    background: var(--rule);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-}
-.stat-tile { display: flex; flex-direction: column; padding: 16px 18px; background: var(--panel); border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.stat-tile .label { order: -1; margin-bottom: 6px; font-size: .86rem; font-weight: 600; }
-.stat-tile .value { font-size: 1.65rem; font-weight: 400; line-height: 1.1; }
-.hm-cell, .hm-key i { border-radius: 2px; border: 0; }
-.hm-cell:not([data-n]), .hm-cell[data-n="0"] { background: color-mix(in srgb, var(--ink) 7%, var(--surface-2)); }
-.hm-cell.today { outline: 2px solid var(--ink); outline-offset: 1px; }
-.tc-bars { height: 10px; background: color-mix(in srgb, var(--ink) 8%, var(--surface-2)); }
-.ach-tile { border-radius: var(--radius-sm); border: 1px dashed var(--rule-strong); opacity: .7; }
-.ach-tile.got { border: 1px solid var(--rule); background: var(--raised); opacity: 1; }
-.history th { padding-bottom: 6px; border-bottom: 1px solid var(--rule-strong); font-size: .8rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
-.history td { border-bottom: 1px solid var(--rule); }
-.history td.num, .history .num { font-variant-numeric: tabular-nums; }
 
 /* ---- Settings: two columns of panels, each as tall as what it holds ---- */
 .settings { display: block; columns: 2; column-gap: var(--pg-gap); }
@@ -209,7 +187,6 @@ html[data-world] .modes a.active { background: color-mix(in srgb, var(--ink) 10%
 
 @media (max-width: 980px) {
     .home-grid > .daily-card, .home-grid > .streak-card { grid-column: 1 / -1; }
-    .stat-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
     .settings { columns: 1; }
@@ -220,8 +197,6 @@ html[data-world] .modes a.active { background: color-mix(in srgb, var(--ink) 10%
     #home-view .card, #stats-view .card, #settings-view .card, #archive-view .card { padding: 16px; }
     #home-view .quests-card .qx-goal { margin: 18px -16px -16px; }
     .hero-title, .page-head h1 { font-size: calc(1.6rem * var(--head-scale)); }
-    .stat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .stat-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .daily-chip, .daily-chip.challenge { padding: 9px 12px; }
     .boss-chip { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; padding: 9px 12px; }
 }
@@ -236,8 +211,6 @@ html[data-world] .modes a.active { background: color-mix(in srgb, var(--ink) 10%
 /* the difficulties in Times and History: plain labels, not a colour each */
 #stats-view .diff-tag, #stats-view .diff-tag.challenge, #stats-view .diff-tag.boss { background: var(--raised); border: 1px solid var(--rule); color: var(--ink); box-shadow: none; }
 /* a locked achievement is a dashed outline with its name: no padlock repeated down the wall */
-.ach-tile:not(.got) .ach-icon { display: none; }
-.ach-tile:not(.got) { grid-template-columns: 1fr; }
 
 /* ---- the Daily Archive (#archive, archive.js) ----
    A month is drawn as a crossword grid: each day a square with its date in the corner like a clue number, days
@@ -304,21 +277,6 @@ html[data-world] .modes a.active { background: color-mix(in srgb, var(--ink) 10%
 }
 
 /* ---- Stats: How You Solve, Records, Hardest for You ---- */
-.stats-grid.stats-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.stat-list { display: grid; grid-template-columns: minmax(0, 1fr) auto; margin: 0; }
-.stat-list dt, .stat-list dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--rule); }
-.stat-list dt { color: var(--muted); font-size: .92rem; font-weight: 700; }
-.stat-list dd { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; text-align: right; }
-.stat-list dd b { font-size: 1.02rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.stat-list dd small { color: var(--muted); font-size: .76rem; font-weight: 600; }
-.stat-list dt:nth-last-child(2), .stat-list dd:last-child { border-bottom: 0; }
-.stat-hardest { margin: 0; padding: 0; list-style: none; counter-reset: hard; }
-.stat-hardest li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--rule); counter-increment: hard; }
-.stat-hardest li:last-child { border-bottom: 0; }
-.stat-hardest li:not(.empty-note)::before { content: counter(hard); flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: var(--raised); font-weight: 800; font-size: .86rem; }
 .sh-what { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .sh-what b { font-size: .95rem; }
 .sh-what small { color: var(--muted); font-size: .8rem; font-weight: 600; }
-.stat-hardest .btn.small { flex: none; padding: 5px 12px; font-size: .82rem; }
-@media (max-width: 1100px) { .stats-grid.stats-grid-3 { grid-template-columns: 1fr 1fr; } .stats-grid.stats-grid-3 > :last-child { grid-column: 1 / -1; } }
-@media (max-width: 720px) { .stats-grid.stats-grid-3 { grid-template-columns: 1fr; } }

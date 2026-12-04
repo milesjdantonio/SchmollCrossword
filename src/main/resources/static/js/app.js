@@ -1,6 +1,5 @@
 // Schmoll Crossword: the screens around the game (redesign).
 //   Home: today's five dailies, the campaign, the streak (with fire) and this week, the leaderboard
-//   Stats: tiles that count up, a calendar heatmap, best/average times, achievements, history
 //   Settings: the world picker (live previews), mode, sound, effects, timer, intro, difficulty
 //   The top bar (How to Play, world and sound buttons, each next to Settings), screen switching (#daily, #stats...),
 //   and the start-up intro.
@@ -77,7 +76,7 @@ const App = (() => {
         const v = U.view();
         if (v === "home") drawHome();
         if (v === "settings") drawSettings();
-        if (v === "stats") drawStats();
+        if (v === "stats") StatsPage.draw();
         document.querySelectorAll(".world-card, .world-classic-bar").forEach(c => c.classList.toggle("on", c.dataset.wid === w.id));
         root.classList.toggle("mode-locked", w.modes.length < 2);
     }
@@ -202,7 +201,7 @@ const App = (() => {
         if (!firstShow) Sound.play("nav");
         firstShow = false;
         if (view === "home") drawHome();
-        else if (view === "stats") drawStats();
+        else if (view === "stats") StatsPage.draw();
         else if (view === "settings") drawSettings();
         else if (view === "archive") Archive.show();
         else if (view === "account") Account.show();
@@ -295,178 +294,7 @@ const App = (() => {
         if (homeDay !== dayKey(now)) drawHome();
     }
     setInterval(drawCountdown, 1000);
-    // the heatmap shows as many weeks as fit, so redraw it when the window changes size
-    // the heatmap shows as many weeks as fit its card: its width is read from a ResizeObserver, after the browser's own
-    // layout, because asking for it while drawing the Stats screen made the browser lay the page out early
-    let heatWidth = 0;
-    if (window.ResizeObserver) new ResizeObserver(([e]) => {
-        const w = Math.round(e.contentRect.width);
-        if (!w || w === heatWidth) return;
-        const before = weeksFor(heatWidth);
-        heatWidth = w;
-        if (weeksFor(w) !== before && !screens.stats.hidden) drawHeatmap(Game.scores());
-    }).observe($("#heatmap"));
-    const weeksFor = w => U.clamp(Math.floor((w || 400) / 24), 10, 26);
     document.querySelectorAll(".daily-chip").forEach(chip => chip.addEventListener("click", () => { Game.difficultyFor.daily = chip.dataset.difficulty; }));
-
-    // ---------------------------------------------------------------------------------------------
-    // Stats
-    // ---------------------------------------------------------------------------------------------
-    const dayOf = key => key.slice(0, 8);
-    const keyDate = key => new Date(Number(key.slice(0, 4)), Number(key.slice(4, 6)) - 1, Number(key.slice(6, 8)));
-    function drawStats() {
-        Leaderboard.drawFull($("#stats-leaderboard"));
-        const all = Game.scores(), keys = Object.keys(all).sort().reverse();
-        const solved = keys.filter(k => !all[k].surrendered);
-        const times = solved.map(k => all[k].seconds).filter(s => typeof s === "number");
-        const streaks = calculateStreaks(all);
-        const points = solved.reduce((sum, k) => sum + (all[k].points || 0), 0);
-        const ach = Achievements.load();
-        const tiles = [
-            [points, "Total Points", v => Math.round(v)],
-            [solved.length, solved.length === 1 ? "Daily Solved" : "Dailies Solved", v => Math.round(v)],
-            [streaks.current, "Current Streak", v => Math.round(v)],
-            [streaks.best, "Best Streak", v => Math.round(v)],
-            [times.length ? Math.min(...times) : null, "Best Time", v => U.fmtTime(Math.round(v))],
-            [times.length ? times.reduce((a, b) => a + b, 0) / times.length : null, "Average Time", v => U.fmtTime(Math.round(v))],
-            [Object.keys(ach.unlocked).length, "Achievements", v => Math.round(v) + "/" + Achievements.LIST.length]
-        ];
-        const tilesEl = $("#stat-tiles");
-        tilesEl.innerHTML = "";
-        tiles.forEach(([value, label, fmt], i) => {
-            const v = U.el("div", { class: "value", text: value == null ? "–" : fmt(0) });
-            tilesEl.appendChild(U.el("div", { class: "stat-tile", style: { "--i": i } }, v, U.el("div", { class: "label", text: label })));
-            if (value != null) setTimeout(() => FX.countUp(v, value, { dur: 900, fmt }), 120 + i * 70);
-        });
-        // one line under the title: the thing in these numbers that needs doing (or what they add up to)
-        const today = dayKey(new Date()), doneToday = solved.filter(k => dayOf(k) === today).length;
-        $("#stats-sub").textContent = !solved.length ? "No dailies solved yet. Today's are ready."
-            : streaks.current > 0 && !doneToday ? `Solve one today to keep your ${streaks.current}-day streak.`
-            : doneToday ? `${doneToday} solved today, ${solved.length} in all.`
-            : `${solved.length} ${solved.length === 1 ? "daily" : "dailies"} solved in all.`;
-        drawHeatmap(all);
-        drawTimes(all, solved);
-        drawDeep(all, keys, solved, streaks);
-        $("#ach-count").textContent = (() => { const r = Achievements.render($("#ach-grid")); return `${r.got} of ${r.total} unlocked`; })();
-        // history
-        const rowsEl = $("#history-rows");
-        rowsEl.innerHTML = "";
-        for (const key of keys.slice(0, 60)) {
-            const r = all[key];
-            rowsEl.appendChild(U.el("tr", {},
-                U.el("td", { text: keyDate(key).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" }) }),
-                U.el("td", {}, U.el("span", { class: "diff-tag " + (r.difficulty || ""), text: r.difficulty || "" })),
-                U.el("td", { class: "num", text: typeof r.seconds === "number" ? U.fmtTime(r.seconds) : "–" }),
-                U.el("td", { class: "num", text: r.surrendered ? "Revealed" : String(r.points) })));
-        }
-        $("#history").hidden = keys.length === 0;
-        $("#no-history").hidden = keys.length > 0;
-    }
-    // How You Solve, Records and Hardest for You: the detail behind the tiles (this browser's saved dailies, and its
-    // Daily Archive practice)
-    const KIND_NAME = { easy: "Easy", medium: "Medium", hard: "Hard", challenge: "Challenge", boss: "Boss" };
-    const shortDate = key => keyDate(key).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-    function statRows(el, rows) {
-        el.replaceChildren(...rows.flatMap(([label, value, sub]) => [U.el("dt", { text: label }), U.el("dd", {}, U.el("b", { text: value }), sub ? U.el("small", { text: sub }) : null)]));
-    }
-    function drawDeep(all, keys, solved, streaks) {
-        const pct = (a, b) => (b ? Math.round(a / b * 100) + "%" : "–");
-        const days = [...new Set(keys.map(dayOf))].sort();
-        const first = days[0], today = dayKey(new Date());
-        const sinceFirst = first ? Math.round((keyDate(today) - keyDate(first)) / 864e5) + 1 : 0;
-        const fullDays = days.filter(d => ["easy", "medium", "hard", "challenge", "boss"].every(k => all[d + "-" + k] && !all[d + "-" + k].surrendered)).length;
-        const puzzles = solved.filter(k => all[k].difficulty !== "boss");
-        const noHint = puzzles.filter(k => !all[k].checked && !all[k].revealed).length;
-        const sum = f => keys.reduce((a, k) => a + (all[k][f] || 0), 0);
-        const counted = keys.filter(k => typeof all[k].mistakes === "number");
-        const practice = Object.values(Game.archiveRecords()).filter(r => !r.surrendered).length;
-        statRows($("#stat-habits"), [
-            ["Days Played", first ? `${days.length} of ${sinceFirst}` : "–", first ? `${pct(days.length, sinceFirst)} since ${shortDate(first)}` : ""],
-            ["All Five in a Day", String(fullDays), fullDays ? "Easy, Medium, Hard, Challenge and Boss" : ""],
-            ["No-Hint Solves", puzzles.length ? `${noHint} of ${puzzles.length}` : "–", puzzles.length ? pct(noHint, puzzles.length) : ""],
-            ["Squares Checked", String(sum("checked"))],
-            ["Squares Revealed", String(sum("revealed"))],
-            ["Mistakes per Puzzle", counted.length ? (counted.reduce((a, k) => a + all[k].mistakes, 0) / counted.length).toFixed(1) : "–", counted.length ? `Wrong letters typed, over ${counted.length} ${counted.length === 1 ? "puzzle" : "puzzles"}` : "Counted from your next solve"],
-            ["Given Up", String(keys.filter(k => all[k].surrendered).length)],
-            ["Archive Practice", String(practice), practice ? "Earlier days solved for practice" : ""]
-        ]);
-        // records: the fastest at each difficulty, the best boss score, the best day
-        const rec = [];
-        for (const d of ["easy", "medium", "hard", "challenge"]) {
-            const best = puzzles.filter(k => all[k].difficulty === d && typeof all[k].seconds === "number").sort((a, b) => all[a].seconds - all[b].seconds)[0];
-            rec.push([`Fastest ${KIND_NAME[d]}`, best ? U.fmtTime(all[best].seconds) : "–", best ? shortDate(best) : "Not solved yet"]);
-        }
-        const boss = solved.filter(k => all[k].difficulty === "boss").sort((a, b) => (all[b].points || 0) - (all[a].points || 0))[0];
-        rec.push(["Best Boss", boss ? `${all[boss].points} pts` : "–", boss ? shortDate(boss) : "Not beaten yet"]);
-        const perDay = {};
-        for (const k of solved) perDay[dayOf(k)] = (perDay[dayOf(k)] || 0) + (all[k].points || 0);
-        const bestDay = Object.entries(perDay).sort((a, b) => b[1] - a[1])[0];
-        rec.push(["Best Day", bestDay ? `${bestDay[1]} pts` : "–", bestDay ? shortDate(bestDay[0]) : ""]);
-        rec.push(["Best Streak", `${streaks.best} ${streaks.best === 1 ? "Day" : "Days"}`]);
-        statRows($("#stat-records"), rec);
-        // hardest: the solves furthest over your own average at their difficulty (each can be replayed from the Archive)
-        const avg = {};
-        for (const d of ["easy", "medium", "hard", "challenge"]) {
-            const t = puzzles.filter(k => all[k].difficulty === d && typeof all[k].seconds === "number").map(k => all[k].seconds);
-            if (t.length > 1) avg[d] = t.reduce((a, b) => a + b, 0) / t.length;
-        }
-        const hard = puzzles.filter(k => avg[all[k].difficulty] && all[k].seconds - avg[all[k].difficulty] >= 5)
-            .sort((a, b) => all[b].seconds / avg[all[b].difficulty] - all[a].seconds / avg[all[a].difficulty]).slice(0, 5);
-        const list = $("#stat-hardest");
-        if (!hard.length) { list.replaceChildren(U.el("li", { class: "empty-note", text: "Solve a few at the same difficulty to see which ones gave you the most trouble." })); return; }
-        list.replaceChildren(...hard.map(k => {
-            const r = all[k], d = keyDate(k), date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-            const li = U.el("li", {},
-                U.el("span", { class: "sh-what" }, U.el("b", { text: `${KIND_NAME[r.difficulty]} · ${shortDate(k)}` }), U.el("small", { text: `${U.fmtTime(r.seconds)} · ${U.fmtTime(Math.round(r.seconds - avg[r.difficulty]))} over your average` })));
-            if (dayOf(k) < today) li.appendChild(U.el("button", { type: "button", class: "btn small", text: "Replay", onclick: () => Game.playPast(date, r.difficulty) }));
-            return li;
-        }));
-    }
-
-    // a calendar heatmap of the last few months (as many weeks as fit the card): darker = more dailies solved that day
-    function drawHeatmap(all) {
-        const per = {};
-        for (const k of Object.keys(all)) if (!all[k].surrendered) per[dayOf(k)] = (per[dayOf(k)] || 0) + 1;
-        const el = $("#heatmap");
-        el.innerHTML = "";
-        const now = new Date(), WEEKS = weeksFor(window.ResizeObserver ? heatWidth : el.clientWidth);
-        el.style.setProperty("--weeks", WEEKS);
-        $("#heatmap-title").textContent = `Last ${WEEKS} Weeks`;
-        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() - (WEEKS - 1) * 7);
-        let lastMonth = -1;
-        for (let w = 0; w < WEEKS; w++) {
-            const col = U.el("div", { class: "hm-col" });
-            const first = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7);
-            // name each month above its first week (skipped when only one week of it shows, so labels don't collide)
-            const next = new Date(first.getFullYear(), first.getMonth(), first.getDate() + 7);
-            const label = first.getMonth() !== lastMonth && (w > 0 || next.getMonth() === first.getMonth());
-            col.appendChild(U.el("span", { class: "hm-month", text: label ? first.toLocaleDateString(undefined, { month: "short" }) : "" }));
-            lastMonth = first.getMonth();
-            for (let d = 0; d < 7; d++) {
-                const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + d), key = dayKey(day), n = Math.min(5, per[key] || 0);
-                col.appendChild(U.el("i", { class: "hm-cell" + (day > now ? " future" : "") + (key === dayKey(now) ? " today" : ""), "data-n": n, style: { "--d": (w * 7 + d) * 6 + "ms" }, title: `${day.toDateString()}: ${n} solved` }));
-            }
-            el.appendChild(col);
-        }
-    }
-    // best and average times by difficulty, as bars (the Daily Boss's wins too: saved as difficulty "boss")
-    function drawTimes(all, solved) {
-        const el = $("#times-chart");
-        el.innerHTML = "";
-        const rows = ["easy", "medium", "hard", "challenge", "boss"].map(d => {
-            const t = solved.filter(k => all[k].difficulty === d && typeof all[k].seconds === "number").map(k => all[k].seconds);
-            return { d, n: t.length, best: t.length ? Math.min(...t) : 0, avg: t.length ? t.reduce((a, b) => a + b, 0) / t.length : 0 };
-        });
-        const max = Math.max(60, ...rows.map(r => r.avg));
-        for (const r of rows) {
-            el.appendChild(U.el("div", { class: "tc-row" },
-                U.el("span", { class: "tc-label diff-tag " + r.d, text: cap(r.d) }),
-                U.el("div", { class: "tc-bars" },
-                    U.el("i", { class: "tc-avg", style: { "--w": (r.avg / max * 100).toFixed(1) + "%" }, title: "Average" }),
-                    U.el("i", { class: "tc-best", style: { "--w": (r.best / max * 100).toFixed(1) + "%" }, title: "Best" })),
-                U.el("span", { class: "tc-val", text: r.n ? `Best ${U.fmtTime(r.best)} · Average ${U.fmtTime(Math.round(r.avg))}` : "No Solves Yet" })));
-        }
-    }
 
     // ---------------------------------------------------------------------------------------------
     // Settings
