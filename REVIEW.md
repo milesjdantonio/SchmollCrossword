@@ -3,9 +3,9 @@
 Everything in the major update that needs your eyes, ears or a decision. When something is ready it moves to
 **Ready for you**, with what to look at and how. Tick it off (or write your answer under it) when you're done.
 
-- **Rewards polished.** Weak icons redrawn (camel, dove, robot arm, fleur de lis, medals, firework, swirl, swords, magician, octopus, shell, honey, wrench, volcano, shooting star, notes); the globe just spins; icon particles now fly behind the picture; win-effect previews are laid out by how each one moves (so Confetti, Streamers, Stars and Star Shower no longer look alike); typing-trail previews leave the letter clear. Look at Collection > Player Icons, Banners, Win Effects, Typing Trails.
 ## Ready for you
 
+- [ ] **Rewards polished.** Weak icons redrawn (camel, dove, robot arm, fleur de lis, medals, firework, swirl, swords, magician, octopus, shell, honey, wrench, volcano, shooting star, notes); the globe just spins; icon particles now fly behind the picture; win-effect previews are laid out by how each one moves (so Confetti, Streamers, Stars and Star Shower no longer look alike); typing-trail previews leave the letter clear. Look at Collection > Player Icons, Banners, Win Effects, Typing Trails.
 - [ ] **Difficulty slope: option A is in.** ![Predicted difficulty of every world](docs/difficulty-slope.svg)
       Volcano Island's and Deep Space's levels 1 to 4 are now 7x7 (new puzzles, hand-written clues, no API), and they
       measure about 4.1 against Notebook's 1 (the other late worlds are 3.7 to 3.8). The Robot and Volcano bosses have
