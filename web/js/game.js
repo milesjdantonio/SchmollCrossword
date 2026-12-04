@@ -562,8 +562,16 @@ const Game = (() => {
     const hitCount = () => [...hits.entries()].filter(([k, h]) => { const [r, c] = k.split(",").map(Number); return !isLocked(r, c) && game.letters[r] && game.letters[r][c] === h.ch; }).length;
     // A square is locked once it's revealed, or checked and found right: it can't be typed over or erased
     const isLocked = (row, col) => game.revealed[row][col] || game.locked[row][col];
+    // the Mistake Counter (Settings > Accessibility): wrong letters typed on this puzzle
+    function drawMistakes() {
+        const chip = $("#mistake-chip"), on = Settings.get("mistakes") && !!game.puzzle, n = game.typos || 0;
+        const text = n === 1 ? "1 Mistake" : `${n} Mistakes`;
+        if (chip.hidden === on) chip.hidden = !on;
+        if (on && chip.textContent !== text) chip.textContent = text;
+    }
     function render() {
         if (!game.puzzle) return;
+        drawMistakes();
         const hk = game.puzzle.mode + ":" + game.puzzle.seed;
         if (hitsFor !== hk) { hits.clear(); hitsFor = hk; }
         const current = currentEntry(), size = game.puzzle.size;
@@ -1459,6 +1467,11 @@ const Game = (() => {
     // ---------------------------------------------------------------------------------------------
     // Keyboard, on-screen keyboard, buttons
     // ---------------------------------------------------------------------------------------------
+    const DEFAULT_KEYS = { switch: " ", next: "Enter", prev: ",", pencil: "." };
+    const keys = () => ({ ...DEFAULT_KEYS, ...Settings.get("keys") });
+    // letters type, numbers cast boss abilities, and the rest already have a job
+    const bindable = key => !/^([a-z0-9]|Escape|Backspace|Delete|Tab|Arrow\w+|Shift|Control|Alt|Meta|CapsLock|Dead|Unidentified)$/i.test(key);
+
     document.addEventListener("keydown", event => {
         if (event.key === "Escape" && overlay.querySelector(".results.in:not(.locked):not(.bx-layer)")) { closeResults(); return; }
         if (overlay.querySelector(".results.locked")) return;          // a boss's end screen: no typing on the board behind it
@@ -1475,9 +1488,15 @@ const Game = (() => {
         else if (key === "ArrowDown") moveArrow(1, 0);
         // (on a button or a link, Space, Enter and Tab do what they always do: press it, or move to the next control)
         else if ((key === " " || key === "Tab" || key === "Enter") && event.target.closest && event.target.closest("button, a[href], [role='button'], summary")) return;
-        else if (key === " ") toggleDirection();
-        else if (key === "Tab" || key === "Enter") moveToEntry(event.shiftKey ? -1 : 1);
-        else return;
+        else if (key === "Tab") moveToEntry(event.shiftKey ? -1 : 1);
+        else {
+            const bound = keys(), action = Object.keys(bound).find(a => bound[a] === key);
+            if (action === "switch") toggleDirection();
+            else if (action === "next") moveToEntry(event.shiftKey ? -1 : 1);
+            else if (action === "prev") moveToEntry(-1);
+            else if (action === "pencil") setPencil(!game.pencilMode);
+            else return;
+        }
         event.preventDefault();
     });
 
@@ -1683,6 +1702,7 @@ const Game = (() => {
     Settings.on(key => {
         if (key === "difficulty") difficultyFor.daily = Settings.get("difficulty");
         if (key === "showTimer") document.documentElement.classList.toggle("no-timer", !Settings.get("showTimer"));
+        if (key === "mistakes") drawMistakes();
     });
     document.documentElement.classList.toggle("no-timer", !Settings.get("showTimer"));
 
@@ -1865,6 +1885,7 @@ const Game = (() => {
     return {
         restartSlot, forgetSlot, endLoss, stopSaving, checkWin: checkForWin, markBossChanges, restoreAllHits, hitCount, giveLetters, eraseLetters, setLetters, fillCells, wrongCells, markWrong, isLocked, unlockLetters, markCells, startPhase, revealFree, clearWrong, lockRight, stopClock, holdClock, clockStopped, progress,
         openReport,
+        keys, bindable, DEFAULT_KEYS,
         state: game, difficultyFor, scores, archiveRecords, playPast, savedSlot: slot => savedGames[slot] || null, show, showPuzzleFor, loadPuzzle, warmStage, drawDifficultyMarks, streakBadge, render,
         cellsOf, cellEl: (r, c) => (game.cells[r] ? game.cells[r][c] : null),
         openCells: () => game.cells.flat().filter(c => !c.classList.contains("block")),

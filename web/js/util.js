@@ -111,7 +111,7 @@ const U = (() => {
     let reduce = reduceMQ.matches;
     reduceMQ.addEventListener("change", e => { reduce = e.matches; });
     function motion() {
-        if (reduce) return "still";
+        if (reduce || Settings.get("effects") === "still") return "still";
         return Settings.get("effects") === "lite" ? "lite" : "full";
     }
 
@@ -388,7 +388,11 @@ const Settings = (() => {
         clickSounds: true,      // buttons, menus and switches
         zoom: 1,                // Zoom: 0.6-1.4, smaller = more fits on screen, bigger = easier to read (applyZoom in app.js)
         intro: false,           // play the start-up intro on every visit (it always plays the very first time)
-        effects: "full"         // "full" or "lite"
+        effects: "full",        // motion: "full", "lite" (calmer) or "still" (no animation)
+        textSize: "normal",     // clues and letters: "normal", "large" or "larger"
+        mistakes: false,        // count wrong letters beside the timer
+        bossAssist: false,      // campaign bosses solve and attack slower
+        keys: { switch: " ", next: "Enter", prev: ",", pencil: "." }   // keyboard shortcuts (Settings > Keys)
     };
     // A volume slider is a loudness curve, not a straight line: 100% is full, every step down is the same number of decibels, and 1% is VOLUME_DB below
     // full (about the quietest sound you'd still notice). 0 is silent.

@@ -193,6 +193,7 @@
                                 <span class="timer" id="timer" aria-label="Time">0:00</span>
                                 <span class="pct" id="progress-pct">0%</span>
                             </div>
+                            <span class="mistake-chip" id="mistake-chip" hidden></span>
                             <span class="time-bonus" id="time-bonus" hidden><small>Time Bonus</small><b id="time-bonus-pts">+90</b><span id="time-bonus-left">1:00</span></span>
                             <span class="flow-chip" id="flow-chip" hidden></span>
                             <span class="points-today" id="points-today"></span>
@@ -315,12 +316,33 @@
                         <div class="options">
                             <label class="opt"><input type="radio" name="effects" value="full"><span>Full</span></label>
                             <label class="opt"><input type="radio" name="effects" value="lite"><span>Lite</span></label>
+                            <label class="opt"><input type="radio" name="effects" value="still"><span>Still</span></label>
                         </div>
                         <div class="options col">
                             <label class="switch"><input type="checkbox" name="intro"><span class="track"></span>Play Intro on Open</label>
                             <label class="switch"><input type="checkbox" name="showTimer"><span class="track"></span>Show Timer</label>
                         </div>
                         <button type="button" class="btn small" id="replay-intro">Replay Intro</button>
+                    </fieldset>
+                    <fieldset class="card">
+                        <legend>Accessibility</legend>
+                        <span class="snd-label">Text Size</span>
+                        <div class="options">
+                            <label class="opt"><input type="radio" name="textSize" value="normal"><span>Normal</span></label>
+                            <label class="opt"><input type="radio" name="textSize" value="large"><span>Large</span></label>
+                            <label class="opt"><input type="radio" name="textSize" value="larger"><span>Larger</span></label>
+                        </div>
+                        <div class="options col">
+                            <label class="switch"><input type="checkbox" name="mistakes"><span class="track"></span>Mistake Counter</label>
+                            <label class="switch"><input type="checkbox" name="bossAssist"><span class="track"></span>Boss Assist</label>
+                        </div>
+                        <p class="hint">Boss Assist: campaign bosses solve and attack 35% slower.</p>
+                    </fieldset>
+                    <fieldset class="card keys-card">
+                        <legend>Keys</legend>
+                        <div class="key-binds" id="key-binds"></div>
+                        <p class="hint" id="key-hint" aria-live="polite">Tab and the arrow keys always work.</p>
+                        <button type="button" class="btn small" id="keys-reset">Reset</button>
                     </fieldset>
                     <fieldset class="card">
                         <legend>Default Difficulty</legend>

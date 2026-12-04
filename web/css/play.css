@@ -346,3 +346,23 @@ html.tc-warming #overlay > .tc { opacity: .004 !important; pointer-events: none 
     html[data-view="game"] #puzzle .helpers .helper-row { gap: 3px; }
     html[data-view="game"] #puzzle .helpers .helper-row button { padding-top: 4px; padding-bottom: 4px; }
 }
+
+/* ---------------- accessibility (Settings > Accessibility) ---------------- */
+.mistake-chip { align-self: center; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: .8rem; font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mistake-chip[hidden] { display: none; }
+html.read-big { --read: 1.18; --read-letter: 1.1; }
+html.read-bigger { --read: 1.36; --read-letter: 1.2; }
+html.read-big[class] #puzzle .clues li { font-size: calc(1rem * var(--read)); }
+html.read-big[class] #puzzle .clues h2 { font-size: calc(1.7rem * var(--head-scale, 1) * var(--read-letter)); }
+html.read-big[class] #puzzle .cb-text { font-size: calc(1.2rem * var(--read)); }
+html.read-big #puzzle .board .cell .ltr { scale: var(--read-letter); }
+html.read-big #puzzle .board .cell .num { scale: var(--read); transform-origin: 0 0; }
+/* "Still" motion: everything arrives where it was going at once */
+html.motion-off *, html.motion-off *::before, html.motion-off *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+/* Keys */
+.key-binds { display: grid; gap: 8px; margin-bottom: 8px; }
+.key-bind { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink); font: 800 .95rem var(--font-body); cursor: pointer; }
+.key-bind kbd { min-width: 4.5em; padding: 3px 10px; border: 1.5px solid var(--line); border-bottom-width: 3px; border-radius: 7px; background: var(--surface-solid); font: 800 .85rem var(--font-body); text-align: center; }
+.key-bind.binding { border-color: var(--accent); }
+.key-bind.binding kbd { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+@media (pointer: coarse) { .keys-card { display: none; } }

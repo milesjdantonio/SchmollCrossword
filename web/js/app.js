@@ -309,6 +309,10 @@ const App = (() => {
         for (const input of f.theme) { input.checked = input.value === (locked ? w.modes[0] : s.theme); input.disabled = locked; }
         for (const input of f.effects) input.checked = input.value === s.effects;
         f.showTimer.checked = s.showTimer;
+        f.mistakes.checked = s.mistakes;
+        f.bossAssist.checked = s.bossAssist;
+        for (const input of f.textSize) input.checked = input.value === s.textSize;
+        drawKeys();
         f.intro.checked = s.intro;
         syncSound();
         $("#mode-note").hidden = !locked;
@@ -328,6 +332,57 @@ const App = (() => {
         else location.hash = "#daily";
     });
     $("#replay-intro").addEventListener("click", () => intro(true));
+
+    // Text size and "Still" motion are classes on the page; the styles are at the end of play.css
+    function applyAccess() {
+        const root = document.documentElement.classList, size = Settings.get("textSize");
+        root.toggle("read-big", size === "large" || size === "larger");
+        root.toggle("read-bigger", size === "larger");
+        root.toggle("motion-off", Settings.get("effects") === "still");
+    }
+    Settings.on(key => { if (key === "textSize" || key === "effects") applyAccess(); });
+    applyAccess();
+
+    // Keys: press a row's button, then the key it should use
+    const KEY_ACTIONS = [["switch", "Switch Direction"], ["next", "Next Word"], ["prev", "Previous Word"], ["pencil", "Pencil"]];
+    const keyHint = $("#key-hint"), KEY_HINT = keyHint.textContent;
+    let binding = null;
+    const keyName = k => (k === " " ? "Space" : !k ? "None" : k.length === 1 ? k : k.replace(/([a-z])([A-Z])/g, "$1 $2"));
+    function drawKeys() {
+        const keys = Game.keys();
+        $("#key-binds").replaceChildren(...KEY_ACTIONS.map(([id, label]) => {
+            const b = U.el("button", { type: "button", class: "key-bind", "data-action": id, "aria-label": `${label}: ${keyName(keys[id])}. Change` },
+                [U.el("span", { text: label }), U.el("kbd", { text: binding === id ? "Press a Key" : keyName(keys[id]) })]);
+            b.classList.toggle("binding", binding === id);
+            return b;
+        }));
+    }
+    function stopBinding() { binding = null; keyHint.textContent = KEY_HINT; drawKeys(); }
+    $("#key-binds").addEventListener("click", e => {
+        const b = e.target.closest(".key-bind");
+        if (!b) return;
+        binding = binding === b.dataset.action ? null : b.dataset.action;
+        keyHint.textContent = binding ? "Press the new key, or Escape to cancel." : KEY_HINT;
+        drawKeys();
+        $("#key-binds").querySelector(`[data-action="${b.dataset.action}"]`).focus();
+    });
+    addEventListener("keydown", e => {
+        if (!binding) return;
+        if (U.view() !== "settings") { binding = null; return; }
+        if (e.ctrlKey || e.metaKey || e.altKey || e.key === "Shift") return;
+        if (e.key === "Tab") { stopBinding(); return; }
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.key === "Escape") { stopBinding(); return; }
+        if (!Game.bindable(e.key)) { keyHint.textContent = "Letters, numbers, arrows and erase keys are taken. Try another."; return; }
+        const id = binding, keys = Game.keys();
+        for (const other in keys) if (other !== id && keys[other] === e.key) keys[other] = keys[id];     // two never share a key: they swap
+        keys[id] = e.key;
+        Settings.set("keys", keys);
+        stopBinding();
+        $("#key-binds").querySelector(`[data-action="${id}"]`).focus();
+    }, true);
+    $("#keys-reset").addEventListener("click", () => { Settings.set("keys", { ...Game.DEFAULT_KEYS }); stopBinding(); });
 
     // Zoom. CSS zoom on #app (the top bar and the page): it lays the page out again smaller (more fits) or bigger (easier
     // to read), like the browser's own zoom. The world's background, the effects and pop-ups are outside #app and stay

@@ -652,8 +652,11 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
         they load, so they stay as they are.
       - [ ] Fewer requests (66 scripts, 13 stylesheets): with the versioned names a repeat visit fetches none of them,
         so bundling only helps a first visit; left for now
-- [ ] Accessibility and settings: text and cell size, reduced motion, optional timer and mistake counter,
-      customisable keys, the grid usable with a screen reader (role grid, live clue announcements), boss assist
+- [x] Accessibility and settings (2026-12-04): Settings > Accessibility has Text Size (clues and letters; the
+      board itself grows with Zoom), a Mistake Counter and Boss Assist (campaign bosses 35% slower, not the Boss of
+      the day, whose points are ranked); Effects has Still (no animation, as the system's reduced motion does); Keys
+      rebinds Switch Direction, Next Word, Previous Word and Pencil (hidden on touch screens); Show Timer and the
+      screen reader grid were there already
 
 ### Phase 6: Audio and visual polish
 - [x] Volume: default 80 sounds like today's 100; 100 is louder (2026-11-26: Master Volume has its own curve in util.js,

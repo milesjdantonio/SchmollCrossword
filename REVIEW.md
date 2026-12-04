@@ -286,3 +286,9 @@ site on November 29). It isn't needed in the new version, but a plain merge woul
 - `ClueWriter.java` conflicts. Keep the `major-update` side: the `CLOSED_FROM` block refuses every paid clue call from
   November 29 on, so with it the new site could never make a new daily.
 - `app.js` merges without a conflict and brings the countdown with it. Turn `UPDATE_NOTICE` off (or remove the block).
+
+## Accessibility settings (2026-12-04)
+
+- Settings > Accessibility: Text Size, Mistake Counter, Boss Assist. Effects > Still. A new Keys card.
+- My choice to check: Boss Assist (35% slower solving and attacks) still gives full stars and rewards, and does
+  nothing in the Boss of the day because its points go on the leaderboard.
