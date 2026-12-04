@@ -11,8 +11,8 @@ Everything in the major update that needs your eyes, ears or a decision. When so
       repeat, and the Magma Wyrm's second for about two. I measured these; I can't hear whether a proposal is musical,
       and some replay a shorter stretch of the song.
 
-- [ ] **Fairer one-word clues in the campaign (your call on the hard worlds).** 3,199 vague clues rewritten in
-      1,670 puzzles, by hand, no API: REST "Relax" is now "Take a breather"; SEA "Lots" is "Where sharks swim"; TIE
+- [ ] **Fairer one-word clues in the campaign (your call on the hard worlds).** About 3,230 vague clues rewritten in
+      1,690 puzzles, by hand, no API: REST "Relax" is now "Take a breather"; SEA "Lots" is "Where sharks swim"; TIE
       "Draw" is "Neckwear worn with a suit"; DIE "Croak" is "One of a pair of dice". Per world: Lava Cave 504, Rift
       377, Deep Space 258, Dunes 246, Volcano 203, Atlantis 191, Library 172, Desert 162, Arcade 158, Robot 139, Sky
       118, Rainy City 107, Snow 97, Garden 89, Hollow 76, Candy 73, Notebook 64, Carnival 62, Squirrel 59, Reef 44.

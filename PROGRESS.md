@@ -928,7 +928,7 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 
 ### Phase 10: Clue rewrite
 - [ ] Rewrite the bare-synonym clues in every campaign puzzle. Two batches (2026-12-04): the 600 commonest one-word
-      clues judged, the vague ones rewritten (3,199 clues; lesson levels for trick, double, wordplay and synonym clues left
+      clues judged, the vague ones rewritten (about 3,230 clues; lesson levels for trick, double, wordplay and synonym clues left
       as they were; REVIEW.md asks about the hard worlds: use per-difficulty lists from now on; the list and its test are
       `src/test/js/vague-clues.tsv` and `clues.test.mjs`). Left: the rarer one-word clues (about 3,300 more
       pairs, many of them fair). Rule: (fair = a one-word synonym only when it points to one
