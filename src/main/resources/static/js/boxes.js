@@ -96,6 +96,7 @@ const Boxes = (() => {
                 <rect x="17" y="52" width="86" height="56" rx="8" fill="${body}"/><rect x="17" y="52" width="86" height="56" rx="8" fill="url(#${id}b)"/>
                 <rect x="17" y="52" width="86" height="9" fill="#000" opacity=".22"/>
                 <rect x="30" y="52" width="9" height="56" fill="url(#${id}r)"/><rect x="81" y="52" width="9" height="56" fill="url(#${id}r)"/>
+                <g class="bx-seam"><rect x="14" y="52" width="92" height="7" rx="3.5" fill="${ribbon}" opacity=".6"/><rect x="18" y="53.6" width="84" height="3.4" rx="1.7" fill="#fff"/></g>
                 <path d="M30 52V108M39 52V108M81 52V108M90 52V108" stroke="${INK}" stroke-width="2"/>
                 <rect x="17" y="52" width="86" height="56" rx="8" fill="none" stroke="${INK}" stroke-width="3.5"/>
                 <g transform="translate(60 81)"><circle r="17" fill="${INK}"/><circle r="14.6" fill="#fffaf0"/><circle r="14.6" fill="none" stroke="${ribbon}" stroke-width="2"/>${EMBLEM[k.emblem](dark)}</g>
@@ -180,12 +181,22 @@ const Boxes = (() => {
         const boxEl = U.el("button", { type: "button", class: "bx-box drop", "aria-label": `Open your ${k.name}`, html: boxSvg(box.kind, 180) });
         const caption = U.el("p", { class: "bx-caption" }, U.el("b", { text: k.name }), U.el("em", { text: k.holds }), U.el("span", { text: box.from || "" }));
         const hint = U.el("p", { class: "bx-hint", text: "Tap to Open" });
-        stage.replaceChildren(U.el("div", { class: "bx-glow", style: { "--c": k.colors[0] } }), boxEl, caption, hint);
+        const charge = U.el("i", { class: "bx-charge", "aria-hidden": "true", style: { "--c": k.colors[2] } });
+        stage.replaceChildren(U.el("div", { class: "bx-glow", style: { "--c": k.colors[0] } }), U.el("div", { class: "bx-spot" }, charge, boxEl), caption, hint);
         Sound.play("thud");
         await new Promise(res => { let done = false; const go = () => { if (done) return; done = true; res(); }; boxEl.addEventListener("click", go, { once: true }); setTimeout(go, motion() ? 2600 : 0); });
         hint.remove();
         // 2. it shakes harder and harder, then bursts open
-        for (let i = 0; i < 3; i++) { boxEl.classList.remove("shake"); void boxEl.offsetWidth; boxEl.style.setProperty("--k", 1 + i * 0.6); boxEl.classList.add("shake"); Sound.play("pop"); await wait(380 - i * 60); }
+        // light gathers behind it and leaks from under the lid, and sparks are drawn in
+        for (let i = 0; i < 3; i++) {
+            boxEl.classList.remove("shake"); void boxEl.offsetWidth; boxEl.style.setProperty("--k", 1 + i * 0.6); boxEl.classList.add("shake", "charging");
+            charge.style.setProperty("--p", (i + 1) / 3);
+            if (typeof FX !== "undefined") {
+                const r = boxEl.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * 0.55;
+                for (let j = 0; j < 4 + i * 3; j++) { const a = j / (4 + i * 3) * Math.PI * 2 + i; FX.burst({ x: x + Math.cos(a) * 190, y: y + Math.sin(a) * 190, n: 1, colors: [k.colors[2], "#ffffff"], shape: "spark", angle: a + Math.PI, spread: 0.05, even: true, speed: [380, 420], gravity: 0, drag: 0.6, life: [0.34, 0.42], size: [2, 4], glow: true }); }
+            }
+            Sound.play("pop"); await wait(420 - i * 50);
+        }
         // the prize is decided now, and saved straight away (taken off the box list in the same write)
         const item = roll(box.kind);
         const r = Collection.store();
@@ -193,6 +204,8 @@ const Boxes = (() => {
         Collection.save(r);
         give(item);
         boxEl.classList.add("burst");
+        charge.classList.add("blow");
+        stage.appendChild(U.el("i", { class: "bx-pillar", "aria-hidden": "true", style: { "--c": k.colors[2], top: (boxEl.getBoundingClientRect().top + 70 - stage.getBoundingClientRect().top) + "px" } }));
         Sound.play("reveal");
         const b = boxEl.getBoundingClientRect();
         if (typeof FX !== "undefined") { FX.flash(k.colors[2], 380, 0.6); FX.burst({ x: b.left + b.width / 2, y: b.top + b.height / 2, n: 40, colors: [k.colors[2], "#ffffff", k.colors[0]], shape: "star", speed: [160, 420], gravity: 260, life: [0.6, 1.1], size: [4, 9] }); }
@@ -221,6 +234,9 @@ const Boxes = (() => {
         if (grand) Sound.play("win"); else Sound.play("achievement");
         if (item.kind === "coins") countUp(title, item.amount);
         const pr = reveal.querySelector(".bx-prize").getBoundingClientRect();
+        // coins pour down for a coin prize, more of them the bigger it is
+        if (item.kind === "coins" && typeof FX !== "undefined") for (let w = 0; w < 4; w++)
+            FX.burst({ x: pr.left + pr.width / 2, y: -30, jitter: Math.min(430, innerWidth / 2), jitterY: 30, n: Math.round(5 + item.amount / 14), shape: "text", text: "🪙", colors: ["#ffffff"], angle: Math.PI / 2, spread: 0.12, speed: [120, 300], gravity: 520, drag: 0.5, spin: 4, life: [1.8, 2.6], size: [16, 30], delay: w * 0.22 });
         if (typeof FX !== "undefined") FX.burst({ x: pr.left + pr.width / 2, y: pr.top + pr.height / 2, n: item.rarity === "legendary" ? 80 : 36, colors: [color, "#ffffff", "#ffe27a"], shape: "rect", speed: [140, 440], gravity: 380, life: [0.8, 1.4], size: [5, 9] });
         if (grand && typeof FX !== "undefined") {
             const x = pr.left + pr.width / 2, y = pr.top + pr.height / 2;

@@ -195,9 +195,9 @@
 .bx-card .cl-icon .pi { --pi: 70px; }
 .bx-card .cl-icon.bx-pic, .bx-prize .cl-icon.bx-pic { width: auto; height: auto; }
 .bx-card .cl-banner { width: 112px; height: 52px; margin: 9px 0; }
-.bx-prize .cl-icon .pi { --pi: 120px; }
-.bx-prize:has(.cl-banner) { width: min(328px, 80vw); height: 134px; }
-.bx-prize .cl-banner { width: min(300px, 74vw); height: 106px; }
+.bx-prize .cl-icon .pi { --pi: 142px; }
+.bx-prize:has(.cl-banner) { width: min(360px, 84vw); height: 156px; }
+.bx-prize .cl-banner { width: min(330px, 78vw); height: 126px; }
 
 /* ---------- your look: the account card beside the top bar, the account and Stats pages ---------- */
 .me-icon.worn { background: none; }

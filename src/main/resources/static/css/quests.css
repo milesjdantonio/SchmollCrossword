@@ -205,6 +205,19 @@
     background: radial-gradient(circle, color-mix(in srgb, var(--c) 55%, transparent), transparent 65%); animation: bx-glow 2.4s ease-in-out infinite; }
 @keyframes bx-glow { 50% { transform: translate(-50%, -50%) scale(1.12); opacity: .8; } }
 .bx-box { position: relative; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .45)); }
+.bx-spot { position: relative; display: grid; place-items: center; }
+/* light gathering behind the box: rays that grow and spin up as it shakes, then blow outward */
+.bx-charge { --p: 0; position: absolute; left: 50%; top: 52%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; pointer-events: none; opacity: var(--p); scale: calc(.45 + var(--p) * .6);
+    background: radial-gradient(circle, color-mix(in srgb, var(--c) 75%, transparent) 0, transparent 34%), repeating-conic-gradient(color-mix(in srgb, var(--c) 70%, transparent) 0 5deg, transparent 5deg 24deg);
+    -webkit-mask: radial-gradient(circle, #000 14%, transparent 68%); mask: radial-gradient(circle, #000 14%, transparent 68%); transition: opacity .3s, scale .35s cubic-bezier(.3, 1.6, .5, 1); animation: bx-rays 6s linear infinite; }
+.bx-charge.blow { opacity: 0; scale: 2.1; transition: opacity .55s ease-out, scale .55s ease-out; }
+.bx-seam { opacity: 0; transition: opacity .2s; }
+.bx-box.charging .bx-seam { opacity: calc((var(--k) - .7) * .8); }
+/* the column of light that shoots up as the lid flies */
+.bx-pillar { position: absolute; left: 50%; width: 150px; height: 100vh; translate: -50% -100%; transform-origin: 50% 100%; pointer-events: none;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 55%, transparent) 28%, #fff 50%, color-mix(in srgb, var(--c) 55%, transparent) 72%, transparent);
+    -webkit-mask: linear-gradient(transparent, #000 75%); mask: linear-gradient(transparent, #000 75%); animation: bx-pillar .62s ease-out forwards; }
+@keyframes bx-pillar { 0% { opacity: 0; transform: scale(.15, .05); } 25% { opacity: 1; transform: scale(1, 1); } 100% { opacity: 0; transform: scale(.08, 1); } }
 .bx-box svg { overflow: visible; }                      /* the lid and the sparkles fly past the drawing's edge */
 .bx-box:focus-visible { outline: 3px solid #fff; outline-offset: 8px; border-radius: 20px; }
 .bx-box.drop { animation: bx-drop .7s cubic-bezier(.3, 1.5, .5, 1) both, bx-idle 2s ease-in-out .8s infinite; }
@@ -242,9 +255,9 @@
 .bx-pic { display: grid; place-items: center; }
 .bx-pic svg { display: block; width: 100%; height: 100%; }
 .bx-card .bx-hero svg { width: 80px; height: 80px; }
-.bx-prize .bx-hero svg { width: 140px; height: 140px; }
+.bx-prize .bx-hero svg { width: 164px; height: 164px; }
 .bx-card .bx-coins { width: 80px; height: 80px; }
-.bx-prize .bx-coins { width: 136px; height: 136px; }
+.bx-prize .bx-coins { width: 162px; height: 162px; }
 /* the little stars twinkling on boxes and coins */
 .bx-spark { transform-box: fill-box; transform-origin: center; animation: bx-spark 1.5s ease-in-out infinite; }
 @keyframes bx-spark { 0%, 100% { transform: scale(.25) rotate(0); opacity: .25; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
@@ -261,8 +274,14 @@
 .bx-reveal.r-epic .bx-rays { width: 560px; height: 560px; margin: -280px 0 0 -280px; opacity: .45; animation-duration: 12s; }
 .bx-reveal.r-legendary .bx-rays { width: 680px; height: 680px; margin: -340px 0 0 -340px; opacity: .6; animation-duration: 9s; }
 @keyframes bx-rays { to { transform: rotate(360deg); } }
-.bx-prize { position: relative; display: grid; place-items: center; width: 172px; height: 172px; border-radius: 26px; background: #000; box-shadow: 0 0 0 4px var(--rc), 0 0 60px var(--rc); color: #fff; }
-.bx-prize .bx-pic svg, .bx-prize .cl-letters { width: 120px; height: 120px; }
+.bx-prize { position: relative; display: grid; place-items: center; width: 200px; height: 200px; border-radius: 30px; background: radial-gradient(circle at 50% 36%, color-mix(in srgb, var(--rc) 36%, #000), #000 72%); box-shadow: 0 0 0 4px var(--rc), 0 0 60px var(--rc), inset 0 0 0 7px rgba(0, 0, 0, .55), inset 0 0 0 8px color-mix(in srgb, var(--rc) 55%, transparent); color: #fff; isolation: isolate; }
+/* a glint across the frame, a light pool under it, and the prize riding gently */
+.bx-prize::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .38) 50%, transparent 60%) 120% 0 / 300% 100% no-repeat; animation: bx-glint 2.8s ease-in-out .4s infinite; }
+@keyframes bx-glint { 0% { background-position: 120% 0; } 55%, 100% { background-position: -40% 0; } }
+.bx-show::after { content: ""; position: absolute; left: 50%; bottom: -26px; width: 260px; height: 26px; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--rc) 80%, transparent), transparent); pointer-events: none; }
+.bx-prize > * { animation: bx-float 2.8s ease-in-out infinite; }
+@keyframes bx-float { 50% { translate: 0 -6px; } }
+.bx-prize .bx-pic svg, .bx-prize .cl-letters { width: 136px; height: 136px; }
 .bx-prize .cl-letters { background: none; color: #fff; font-size: 3.4rem !important; }
 .bx-reveal.r-legendary .bx-prize { animation: bx-legend 1.6s ease-in-out infinite; }
 @keyframes bx-legend { 50% { box-shadow: 0 0 0 4px var(--rc), 0 0 110px var(--rc), 0 0 40px #fff; } }
@@ -271,7 +290,7 @@
 .bx-reveal .res-actions { position: relative; margin-top: 10px; }
 .bx-rarity { position: relative; z-index: 1; }
 .bx-reveal .btn.ghost { background: rgba(255, 255, 255, .08); color: #fff; border: 1px solid rgba(255, 255, 255, .45); }
-@media (prefers-reduced-motion: reduce) { .bx-rays, .bx-spark, .bx-box, .bx-glow, .bx-card.won, .bx-reveal, .bx-reveal.r-legendary .bx-prize, .qx-open { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .bx-charge, .bx-pillar, .bx-prize::after, .bx-prize > *, .bx-rays, .bx-spark, .bx-box, .bx-glow, .bx-card.won, .bx-reveal, .bx-reveal.r-legendary .bx-prize, .qx-open { animation: none !important; } }
 
 /* ---- the Collection's pictures for win effects, trails and highlights ---- */
 .cl-burst { position: relative; display: block; width: 84px; height: 84px; border-radius: 10px; background: radial-gradient(circle, #3a3058, #1c1628); overflow: hidden; }
@@ -285,6 +304,6 @@
 .cl-play:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 .bx-card small { opacity: .7; font-size: .68rem; font-weight: 800; white-space: nowrap; }
 .bx-card .cl-burst, .bx-card .cl-board svg { width: 70px; height: 70px; }
-.bx-prize .cl-burst, .bx-prize .cl-board svg { width: 120px; height: 120px; }
+.bx-prize .cl-burst, .bx-prize .cl-board svg { width: 136px; height: 136px; }
 .bx-prize .cl-burst i { font-size: 1.4em; }
 .coll-tabs { flex-wrap: wrap; }

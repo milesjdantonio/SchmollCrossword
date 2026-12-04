@@ -101,8 +101,10 @@ in daily." No questions can be answered until they're back.
       remove Daily and Weekly, and sometimes a box for one reward kind (Banner Box, Font Box...), General most common
       Done: 65 icons, 62 banners, 100 board colours, 52 fonts, 50 win effects, 50 trails, 51 highlights
       (`js/cosmetics.js`, `css/cosmetics.css`); icons and banners on the account card and page, Stats and the leaderboard
-- [ ] Rewards (added mid-task): "clean up some visuals for the boxes (for example the getting coins image is poor) and
+- [x] Rewards (added mid-task): "clean up some visuals for the boxes (for example the getting coins image is poor) and
       they're already really cool, but make them cooler"
+      Done: drawn coins, a sack and a chest; light that gathers while the box shakes, a column of light as the lid
+      flies off, a shower of coins for coin prizes and a grander prize frame
 
 ## Older: the Atlas (the user, 2026-11-16: "horrid performance and UX issues")
 
