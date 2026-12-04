@@ -11,6 +11,7 @@ Everything in the major update that needs your eyes, ears or a decision. When so
       trick. The secret worlds' ones aren't listed (and boxes never give them) until that world is found; someone
       else's shows as a shadow on the leaderboard. Press one in the Collection to see it go off; point at it to make
       it watch you. They move on your own look, the top three and your row, a prize just won, and under the pointer.
+      The plain ones were livened up too: each icon has an act, each banner has someone who crosses it.
       Icon and Banner Boxes joined the others, which changes which box some of this week's quests show.
 
 - [ ] **The changelog (Settings > Help & Legal > Changelog).** Now one "Update 0.8" with no release date and no

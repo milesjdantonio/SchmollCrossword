@@ -62,3 +62,21 @@ test("every companion has an icon and a hideout banner", () => {
         }
     }
 });
+
+// the plain icons and banners: every one has an act of its own, in icons the game can draw and styles that exist
+test("every icon has an act and every banner someone crossing it", () => {
+    const { k, g } = load();
+    const css = read("css/cosmetics.css"), drawn = new Set(Array.from(g.names()));
+    for (const x of Array.from(k.ICONS)) {
+        const play = k.ICON_PLAY[x.glyph];
+        assert.ok(play, x.name);
+        assert.ok(css.includes(`.act-${play[0]} .pi-art`) && css.includes(`.how-${play[2]} .pi-bits`), x.name);
+        assert.ok(drawn.has(play[1]), `${x.name}: ${play[1]}`);
+    }
+    for (const x of Array.from(k.BANNERS)) {
+        const go = k.BANNER_GO[x.name];
+        assert.ok(go, x.name);
+        assert.ok(css.includes(`.go-${go[1]} .bn-go i`), x.name);
+        for (const n of [go[0], go[2]]) assert.ok(drawn.has(n), `${x.name}: ${n}`);
+    }
+});

@@ -234,17 +234,11 @@ const Boxes = (() => {
         if (grand) Sound.play("win"); else Sound.play("achievement");
         if (item.kind === "coins") countUp(title, item.amount);
         const pr = reveal.querySelector(".bx-prize").getBoundingClientRect();
-        // a boss prize shows off as it lands, and again when pressed
-        if (item.boss) {
-            const prize = reveal.querySelector(".bx-prize"), go = () => BossLooks.burst(prize.querySelector(".bl"));
+        // an icon or a banner shows off as it lands, and again when pressed
+        if (item.kind === "icon" || item.kind === "banner") {
+            const prize = reveal.querySelector(".bx-prize"), go = () => Cosmetics.burst(prize.querySelector(".pi, .bn"));
             prize.addEventListener("click", go);
-            BossLooks.follow(prize);
-            setTimeout(go, 450);
-        }
-        if (item.mate) {
-            const prize = reveal.querySelector(".bx-prize"), go = () => MateLooks.burst(prize.querySelector(".mate"));
-            prize.addEventListener("click", go);
-            MateLooks.follow(prize);
+            Cosmetics.follow(prize);
             setTimeout(go, 450);
         }
         // coins pour down for a coin prize, more of them the bigger it is

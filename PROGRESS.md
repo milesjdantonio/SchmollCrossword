@@ -109,7 +109,10 @@ in daily." No questions can be answered until they're back.
       Done: `js/boss-looks.js` + `css/boss-looks.css` (20 attacks; press for a burst, leans after the pointer; a scene
       that isn't playing has no animations at all). Companions too: `js/mate-looks.js` (canvas, the companion's own
       rig, 20 tricks that write a word; one loop that stops when nothing live is on screen)
-- [ ] (added 2026-12-04) The other icons and banners: more interesting and interactive too
+- [x] (added 2026-12-04) The other icons and banners: more interesting and interactive too
+      Done: every plain icon has an act (11 kinds) with themed pieces flying off it; every plain banner has someone
+      crossing it (6 ways) with a tail and a shower; all tilt toward the pointer and burst when pressed. Nothing
+      that isn't playing has an animation (`cosmetics.css` "stillness")
 - [ ] (added 2026-12-04) Dynamic, moving board colours (new rewards that animate on the board)
 - [x] (added 2026-12-04) AFK: a click anywhere leaves it
 - [x] (added 2026-12-04) Atlas page: make the hero smaller, about 35% of its current size

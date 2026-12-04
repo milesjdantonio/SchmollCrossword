@@ -409,19 +409,12 @@ const Collection = (() => {
                 picture = U.el("button", { type: "button", class: "cl-play", title: "See it", "aria-label": `See ${x.name}` }, picture);
                 picture.addEventListener("click", () => { const [cx, cy] = center(picture); if (kind === "effect") playEffect(x, cx, cy); else for (let i = 0; i < 3; i++) setTimeout(() => playTrail(x, cx, cy), i * 120); });
             }
-            // a boss does its worst when its picture is pressed
-            if (x.boss) {
-                picture = U.el("button", { type: "button", class: "cl-play look", title: "Press for its attack", "aria-label": `${x.name} attacks` }, picture);
+            // an icon or a banner shows off when its picture is pressed, and watches the pointer
+            if (x.id && (kind === "icon" || kind === "banner")) {
+                picture = U.el("button", { type: "button", class: "cl-play look", title: x.boss ? "Press for its attack" : x.mate ? "Press for its trick" : "Press it", "aria-label": `See ${x.name} move` }, picture);
                 const host = picture;
-                host.addEventListener("click", () => BossLooks.burst(host.querySelector(".bl")));
-                BossLooks.follow(host);
-            }
-            // and a companion its trick
-            if (x.mate) {
-                picture = U.el("button", { type: "button", class: "cl-play look", title: "Press for its trick", "aria-label": `${x.name} performs` }, picture);
-                const host = picture;
-                host.addEventListener("click", () => MateLooks.burst(host.querySelector(".mate")));
-                MateLooks.follow(host);
+                host.addEventListener("click", () => Cosmetics.burst(host.querySelector(".pi, .bn")));
+                Cosmetics.follow(host);
             }
             return U.el("div", { class: "cl-tile" + (on ? " on" : "") + (have ? "" : " locked") + (x.rarity ? " r-" + x.rarity : ""), style: x.rarity ? { "--rc": RARITY_COLOR[x.rarity] } : {} },
                 picture,
