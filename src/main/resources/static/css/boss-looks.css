@@ -131,6 +131,278 @@
 .bl-hollow .fx-hoard { animation: hollow-hoard var(--run); animation-delay: calc(-.8s + var(--i) * .13s); }
 @keyframes hollow-hoard { 0%, 55% { opacity: 0; transform: translateY(0); } 57% { opacity: 1; } 74% { transform: translateY(185px) rotate(250deg); opacity: 1; } 78% { transform: translateY(160px) rotate(300deg); } 84% { transform: translateY(195px) rotate(340deg); opacity: .8; } 90%, 100% { opacity: 0; transform: translateY(205px); } }
 
+/* ---------- pieces of effects that several scenes share ----------
+   --i staggers the copies; --dx and --dy say where a flung piece goes. */
+.bl .g-ring { animation: g-ring var(--run); animation-delay: calc(-.8s + var(--i) * .11s); }
+@keyframes g-ring { 0%, 41% { opacity: 0; transform: scale(.15); } 45% { opacity: 1; } 66%, 100% { opacity: 0; transform: scale(3.6); } }
+.bl .g-out { animation: g-out var(--run); animation-delay: calc(-.8s + var(--i) * .012s); }
+@keyframes g-out { 0%, 53% { opacity: 0; transform: none; } 55% { opacity: 1; } 67% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(200deg) scale(1.35); } 82%, 100% { opacity: 0; transform: translate(calc(var(--dx) * 1.2), calc(var(--dy) + 70px)) rotate(380deg); } }
+.bl .g-launch { animation: g-launch var(--run); animation-delay: calc(-.8s + var(--i) * .008s); }
+@keyframes g-launch { 0%, 43.5% { opacity: 0; transform: none; } 44.5% { opacity: 1; transform: translate(calc(var(--dx) * .15), calc(var(--dy) * .15)) scale(.8); } 56% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(1.7); } 62%, 100% { opacity: 0; transform: translate(calc(var(--dx) * 1.3), calc(var(--dy) * 1.3)) scale(2); } }
+.bl .g-spit { animation: g-spit var(--run); animation-delay: calc(-.8s + var(--i) * .028s); }
+@keyframes g-spit { 0%, 43% { opacity: 0; transform: scale(.3); } 44% { opacity: 1; } 51% { opacity: 1; transform: translate(calc(var(--dx) * .55), calc(var(--dy) * .55 - 34px)) rotate(180deg) scale(1.4); } 63% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(380deg) scale(1.7); } 76%, 100% { opacity: 0; transform: translate(calc(var(--dx) * 1.2), calc(var(--dy) + 80px)) rotate(520deg) scale(1.2); } }
+.bl .g-in { animation: g-in var(--run); animation-delay: calc(-.8s + var(--i) * .035s); }
+@keyframes g-in { 0%, 22% { opacity: 0; transform: translate(var(--dx), var(--dy)); } 28% { opacity: 1; } 44% { opacity: 1; transform: translate(calc(var(--dx) * .06), calc(var(--dy) * .06)) rotate(200deg) scale(.5); } 46%, 100% { opacity: 0; transform: scale(.2); } }
+.bl .g-cover { animation: g-cover var(--run); }
+@keyframes g-cover { 0%, 45% { opacity: 0; transform: scale(1.5); } 55%, 74% { opacity: 1; transform: scale(1); } 86%, 100% { opacity: 0; transform: scale(1.25); } }
+.bl .g-fall { animation: g-fall .62s linear infinite; animation-delay: calc(var(--i) * -.157s); }
+@keyframes g-fall { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: .95; } 100% { opacity: .4; transform: translate(-58px, 200px); } }
+.bl .g-gust { animation: g-gust 1.3s linear infinite; animation-delay: calc(var(--i) * -.21s); }
+@keyframes g-gust { 0% { opacity: 0; transform: translate(40px, -12px) rotate(0); } 30% { opacity: .95; } 100% { opacity: 0; transform: translate(-70px, 24px) rotate(180deg); } }
+.bl .g-ember { animation: g-ember 1.9s ease-out infinite; animation-delay: calc(var(--i) * -.29s); }
+@keyframes g-ember { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 60% { transform: translate(10px, -100px); } 100% { opacity: 0; transform: translate(-8px, -180px) scale(.3); } }
+.bl .g-bolt { animation: g-bolt var(--run); animation-delay: calc(-.8s + var(--i) * .09s); }
+@keyframes g-bolt { 0%, 43% { opacity: 0; transform: translateY(-50px) scale(1, .2); } 45% { opacity: 1; transform: scale(1.15); } 47% { opacity: .1; } 49% { opacity: 1; transform: none; } 52% { opacity: .15; } 54% { opacity: 1; transform: scale(1.1); } 61% { opacity: 1; } 68%, 100% { opacity: 0; transform: scale(.9); } }
+.bl .g-shout { animation: g-shout var(--run); }
+@keyframes g-shout { 0%, 43% { opacity: 0; transform: scale(.1) rotate(-14deg); } 48% { opacity: 1; transform: scale(1.3) rotate(5deg); } 52% { transform: scale(1) rotate(-4deg); } 56% { transform: scale(1.08) rotate(3deg); } 70% { opacity: 1; transform: scale(1.04); } 80%, 100% { opacity: 0; transform: scale(1.5) translateY(-14px); } }
+.bl .g-splat { animation: g-splat var(--run); animation-delay: calc(-.8s + var(--i) * .1s); }
+@keyframes g-splat { 0%, 51% { opacity: 0; transform: scale(.1); } 54% { opacity: 1; transform: scale(1.3); } 57% { transform: scale(1); } 72% { opacity: 1; transform: translateY(5px) scale(1, 1.12); } 84%, 100% { opacity: 0; transform: translateY(34px) scale(.75, 1.4); } }
+.bl .g-blast { animation: g-blast var(--run); }
+@keyframes g-blast { 0%, 43% { opacity: 0; transform: scale(.1); } 45% { opacity: 1; transform: scale(.9); } 54% { opacity: 1; transform: scale(2.6) rotate(35deg); } 58% { transform: scale(2) rotate(50deg); } 68%, 100% { opacity: 0; transform: scale(.4) rotate(90deg); } }
+.bl .g-muzzle { animation: g-muzzle var(--run); }
+@keyframes g-muzzle { 0%, 40% { opacity: 0; transform: scale(.1); } 44% { opacity: 1; transform: scale(2) rotate(20deg); } 48% { transform: scale(1.1) rotate(45deg); } 52% { transform: scale(1.8) rotate(70deg); } 58% { opacity: 1; transform: scale(1.2) rotate(90deg); } 66%, 100% { opacity: 0; transform: scale(.2) rotate(120deg); } }
+.bl .g-geyser { animation: g-geyser var(--run); animation-delay: calc(-.8s + var(--i) * .018s); }
+@keyframes g-geyser { 0%, 42% { opacity: 0; transform: none; } 45% { opacity: 1; } 58% { opacity: 1; transform: translate(var(--dx), calc(var(--dy) * 1.5)) rotate(220deg) scale(1.3); } 76% { opacity: 1; transform: translate(calc(var(--dx) * 1.4), calc(var(--dy) * .3)) rotate(420deg); } 84%, 100% { opacity: 0; transform: translate(calc(var(--dx) * 1.55), 30px) rotate(500deg); } }
+
+/* ---------- the other ways across a banner ---------- */
+.th-beam .bl-ammo { left: 26%; height: 40%; width: 40%; aspect-ratio: auto; translate: 0 -50%; transform-origin: 100% 50%; opacity: 0; animation: bl-beam var(--run); }
+@keyframes bl-beam { 0%, 42.5% { opacity: 0; transform: scaleX(0); } 43% { opacity: 1; transform: scale(.05, 1.5); } 52% { transform: scale(1, 1); } 55% { transform: scale(1.05, 1.45); } 58% { transform: scale(1, .75); } 61% { transform: scale(1.03, 1.15); } 65% { opacity: 1; transform: scale(1, .6); } 70%, 100% { opacity: 0; transform: scale(1, 0); } }
+.th-drop .bl-ammo { left: 28%; top: 0; height: 100%; aspect-ratio: .5; translate: -50% 0; transform-origin: 50% 0; opacity: 0; animation: bl-drop var(--run); }
+@keyframes bl-drop { 0%, 46% { opacity: 0; transform: scaleY(0); } 47% { opacity: 1; transform: scaleY(.2); } 53% { transform: scaleY(1.05); } 55% { opacity: .2; } 57% { opacity: 1; transform: scale(1.35, 1); } 60% { opacity: .35; } 63% { opacity: 1; transform: scale(1, 1); } 70%, 100% { opacity: 0; transform: scale(.1, 1); } }
+.th-ground .bl-ammo { left: 8%; top: 62%; height: 36%; width: 62%; aspect-ratio: auto; translate: none; transform-origin: 100% 100%; opacity: 0; animation: bl-ground var(--run); }
+@keyframes bl-ground { 0%, 42.5% { opacity: 0; transform: scaleX(0); } 43% { opacity: 1; } 54% { transform: scale(1, 1.2); } 59% { transform: scale(1); } 76% { opacity: 1; transform: scale(1); } 86%, 100% { opacity: 0; transform: scale(1, .2); } }
+
+/* ---------- the other things that happen to squares ---------- */
+.hit-fly .bl-sq svg { animation-name: sq-fly; }
+@keyframes sq-fly { 0%, 53.5% { transform: none; opacity: 1; } 57% { transform: translate(-30%, -35%) rotate(-70deg) scale(1.2); } 70% { transform: translate(calc(-150% - var(--n) * 25%), calc((var(--n) - 1) * 70% - 40%)) rotate(-420deg) scale(.8); opacity: 1; } 76%, 82% { transform: translate(-330%, 0) rotate(-560deg) scale(.4); opacity: 0; } 83% { transform: translateY(-120%) scale(.5); opacity: 0; } 91% { transform: translateY(8%) scale(1.12, .9); opacity: 1; } 96%, 100% { transform: none; opacity: 1; } }
+.hit-tangle .bl-sq svg { animation-name: sq-squeeze; }
+.hit-tangle .bl-sq em { border-radius: 22%; border: 2px solid #2b2233; background: repeating-linear-gradient(48deg, transparent 0 4px, #3f8a34 4px 7px, transparent 7px 11px), repeating-linear-gradient(-48deg, transparent 0 5px, #7cc862 5px 7px, transparent 7px 12px); animation-name: sq-wrap; }
+@keyframes sq-squeeze { 0%, 53.5% { transform: none; } 58% { transform: scale(.82) rotate(8deg); } 64% { transform: scale(.9) rotate(-7deg); } 70% { transform: scale(.78) rotate(5deg); } 84% { transform: scale(.8); } 90% { transform: scale(1.18); } 95%, 100% { transform: none; } }
+@keyframes sq-wrap { 0%, 53% { opacity: 0; transform: scale(1.7) rotate(-90deg); } 59% { opacity: 1; transform: scale(.95); } 84% { opacity: 1; transform: scale(.88); } 89% { opacity: 0; transform: scale(1.6) rotate(40deg); } 100% { opacity: 0; } }
+.hit-sour .bl-sq svg { animation-name: sq-pucker; }
+.hit-sour .bl-sq em { border-radius: 24%; background: radial-gradient(circle at 34% 30%, rgba(228, 255, 176, .95) 0 12%, rgba(130, 214, 30, .8) 30%); animation-name: sq-tint; }
+@keyframes sq-pucker { 0%, 53.5% { transform: none; } 56% { transform: scale(.6, 1.2); } 60% { transform: scale(1.2, .65) rotate(-6deg); } 65% { transform: scale(.7, .95) rotate(8deg); } 71% { transform: scale(.82, .8) rotate(-6deg); } 80% { transform: scale(.78); } 90% { transform: scale(1.15); } 95%, 100% { transform: none; } }
+@keyframes sq-tint { 0%, 53.5% { opacity: 0; transform: scale(.3); } 57% { opacity: .95; transform: scale(1.1, .7); } 62% { transform: scale(.75, .95) rotate(8deg); } 80% { opacity: .85; transform: scale(.8); } 88%, 100% { opacity: 0; transform: scale(1.2); } }
+.hit-freeze .bl-sq svg { animation-name: sq-shiver; }
+.hit-freeze .bl-sq em { inset: -14%; border-radius: 18%; border: 2px solid #eaf8ff; background: linear-gradient(135deg, rgba(255, 255, 255, .85) 0 18%, rgba(150, 216, 255, .6) 30% 62%, rgba(255, 255, 255, .8) 78%, rgba(110, 180, 240, .65)); animation-name: sq-ice; }
+@keyframes sq-shiver { 0%, 53% { transform: none; } 55% { transform: translateX(-8%); } 57% { transform: translateX(8%); } 59% { transform: translateX(-5%); } 61%, 82% { transform: none; } 84% { transform: translateX(-10%) rotate(-8deg); } 86% { transform: translateX(10%) rotate(8deg); } 90% { transform: scale(1.16); } 95%, 100% { transform: none; } }
+@keyframes sq-ice { 0%, 53% { opacity: 0; transform: scale(1.8) rotate(25deg); } 58%, 82% { opacity: 1; transform: scale(1); } 85% { opacity: 1; transform: scale(1.18) rotate(5deg); } 89%, 100% { opacity: 0; transform: scale(1.9) rotate(18deg); } }
+.hit-zap .bl-sq svg { animation-name: sq-zap; }
+@keyframes sq-zap { 0%, 52% { transform: none; filter: none; } 53% { filter: brightness(3) sepia(1) saturate(6); transform: scale(1.35) rotate(-12deg); } 56% { filter: invert(1); transform: translate(8%, -14%) scale(1.15) rotate(14deg); } 59% { filter: brightness(3) sepia(1) saturate(6); transform: translate(-8%, 6%) rotate(-10deg); } 63% { filter: brightness(.25); transform: translateY(16%) rotate(calc((var(--n) - 1) * 16deg)); } 80% { filter: brightness(.25); transform: translateY(18%) rotate(calc((var(--n) - 1) * 18deg)); } 90% { filter: none; transform: translateY(-18%) scale(1.08); } 95%, 100% { transform: none; filter: none; } }
+.hit-sand .bl-sq svg { animation-name: sq-sand; }
+@keyframes sq-sand { 0%, 51% { filter: none; transform: none; opacity: 1; clip-path: inset(-8%); } 59% { filter: sepia(1) saturate(2.6) brightness(.95); transform: translateX(-4%); } 64% { filter: sepia(1) saturate(2.6) brightness(.9); transform: translateX(4%); clip-path: inset(-8%); opacity: 1; } 78% { filter: sepia(1) saturate(2.6) brightness(.8); clip-path: inset(108% -8% -8% -8%); transform: translateY(-10%) scale(1.15, .9); opacity: .8; } 79%, 84% { opacity: 0; clip-path: inset(-8%); transform: scale(.2); } 91% { opacity: 1; filter: none; transform: scale(1.2); } 95%, 100% { opacity: 1; filter: none; transform: none; } }
+.hit-glitch .bl-sq svg { animation-name: sq-glitch; animation-timing-function: steps(1); }
+@keyframes sq-glitch { 0%, 52% { transform: none; filter: none; clip-path: inset(-8%); } 54% { transform: translateX(-28%) skewX(24deg); filter: hue-rotate(120deg) invert(1); } 57% { transform: translateX(22%) scale(1.3, .6); clip-path: inset(30% -8%); } 61% { transform: translate(-10%, -26%); filter: invert(1); clip-path: inset(-8% -8% 55% -8%); } 65% { transform: translate(16%, 20%) skewX(-30deg); clip-path: inset(55% -8% -8% -8%); filter: hue-rotate(250deg) invert(1); } 70% { transform: scale(1.4, .2); filter: invert(1); clip-path: inset(-8%); } 76% { transform: translateX(-18%) scale(.7, 1.3); filter: hue-rotate(80deg) invert(.8); } 82% { transform: translateX(8%); filter: invert(1); } 88%, 100% { transform: none; filter: none; clip-path: inset(-8%); } }
+.hit-burn .bl-sq svg { animation-name: sq-burn; }
+.hit-burn .bl-sq em { inset: -55% -20% 25%; background: radial-gradient(50% 60% at 50% 72%, #ffe14a 0 25%, #ff6a1a 55%, transparent 74%); animation-name: sq-fire; }
+@keyframes sq-burn { 0%, 51% { filter: none; transform: none; } 54% { filter: sepia(1) saturate(6) hue-rotate(-20deg); transform: scale(1.2) rotate(-6deg); } 60% { filter: brightness(.6) sepia(1) saturate(4); transform: translateX(7%) rotate(5deg); } 68% { filter: brightness(.18); transform: translateX(-4%) scale(.95); } 80% { filter: brightness(.16); transform: translateY(14%) scale(.88, .78) rotate(calc((var(--n) - 1) * 12deg)); } 87% { filter: brightness(.6); transform: scale(.4); } 92% { filter: none; transform: scale(1.2); } 96%, 100% { filter: none; transform: none; } }
+@keyframes sq-fire { 0%, 52% { opacity: 0; transform: scale(.2); } 55% { opacity: 1; transform: scale(1.2, 1.35); } 58% { transform: scale(.95, 1.05) skewX(8deg); } 61% { transform: scale(1.1, 1.3) skewX(-8deg); } 64% { transform: scale(.9, 1) skewX(7deg); } 68% { opacity: .95; transform: scale(1, 1.2) skewX(-6deg); } 76% { opacity: .5; transform: scale(.7) translateY(10%); } 80%, 100% { opacity: 0; transform: scale(.4); } }
+.hit-lift .bl-sq svg { animation-name: sq-lift; }
+@keyframes sq-lift { 0%, 53% { transform: none; opacity: 1; filter: none; } 58% { transform: translateY(-12%) rotate(calc((var(--n) - 1) * 14deg)); filter: hue-rotate(40deg) brightness(.85) sepia(.4); } 74% { transform: translate(calc((var(--n) - 1) * 30%), -78%) rotate(calc((var(--n) - 1) * 40deg - 10deg)); opacity: .75; } 82% { transform: translate(calc((var(--n) - 1) * 40%), -140%) rotate(calc((var(--n) - 1) * 90deg)); opacity: 0; } 83% { transform: translateY(60%) scale(.5); opacity: 0; filter: none; } 92% { transform: translateY(-6%) scale(1.12); opacity: 1; } 96%, 100% { transform: none; opacity: 1; } }
+.hit-pull .bl-sq svg { animation-name: sq-pull; }
+@keyframes sq-pull { 0%, 52% { transform: none; opacity: 1; } 57% { transform: translateX(-12%) scale(1.15, .9) skewX(-14deg); } 72% { transform: translate(calc(300% - var(--n) * 95%), calc((var(--n) - 1) * 26%)) rotate(460deg) scale(.45, .3); opacity: 1; } 77%, 83% { transform: translate(calc(420% - var(--n) * 110%), 0) rotate(640deg) scale(0); opacity: 0; } 84% { transform: scale(0); opacity: 0; } 92% { transform: scale(1.25) rotate(-8deg); opacity: 1; } 96%, 100% { transform: none; opacity: 1; } }
+.hit-holy .bl-sq svg { animation-name: sq-holy; }
+.hit-holy .bl-sq em { inset: -35%; border-radius: 50%; background: radial-gradient(circle, #fff 0 22%, rgba(255, 226, 120, .85) 40%, transparent 70%); animation-name: sq-glow; }
+@keyframes sq-holy { 0%, 53% { transform: none; filter: none; opacity: 1; } 58% { filter: brightness(2) sepia(1) saturate(3); transform: translateY(-18%) scale(1.15); } 72% { filter: brightness(2.8) sepia(.5); transform: translateY(-75%) scale(.7, 1.35); opacity: .7; } 78%, 84% { opacity: 0; transform: translateY(-120%) scale(.1, 1.7); } 85% { opacity: 0; transform: scale(.3); filter: none; } 92% { opacity: 1; transform: scale(1.18); } 96%, 100% { opacity: 1; transform: none; } }
+@keyframes sq-glow { 0%, 52% { opacity: 0; transform: scale(.3); } 56% { opacity: .95; transform: scale(1.1); } 68% { opacity: .7; transform: translateY(-30%) scale(.9); } 78%, 100% { opacity: 0; transform: translateY(-60%) scale(.4); } }
+.hit-swallow .bl-sq svg { animation-name: sq-swallow; }
+@keyframes sq-swallow { 0%, 50% { transform: none; opacity: 1; } 55% { transform: translateY(-22%) rotate(-14deg); } 64% { transform: translate(calc(150% - var(--n) * 55%), 20%) rotate(120deg) scale(.5); opacity: 1; } 68%, 80% { transform: translate(calc(190% - var(--n) * 60%), 40%) scale(0); opacity: 0; } 81% { transform: translateY(80%) scale(.6); opacity: 0; } 90% { transform: translateY(-12%) scale(1.1); opacity: 1; } 95%, 100% { transform: none; opacity: 1; } }
+
+/* ---------- Queen Thistle ---------- */
+.bl-garden { --flash: #e3b8ff; }
+.bl-garden .bl-actor { animation: garden-act var(--run) !important; }
+@keyframes garden-act { 0%, 24% { transform: none; } 34% { transform: scale(.86, .9) rotate(-5deg); } 38% { transform: scale(.8, .86) rotate(5deg); } 42% { transform: scale(.78, .84) rotate(-5deg); } 45% { transform: translateY(-5%) scale(1.24, 1.2); } 52% { transform: scale(1.08); } 58% { transform: scale(1.12) rotate(-4deg); } 66% { transform: scale(1.04) rotate(3deg); } 80%, 100% { transform: none; } }
+.bl-garden .bl-l1 { animation: garden-staff var(--run) !important; }
+@keyframes garden-staff { 0%, 25%, 86%, 100% { transform: rotate(0); } 40% { transform: rotate(-24deg); } 46% { transform: rotate(20deg); } 52% { transform: rotate(10deg); } 58% { transform: rotate(18deg); } }
+.bl .bl-fx .g-grow { transform-origin: 50% 100%; animation: g-grow var(--run); animation-delay: calc(-.8s + var(--i) * .08s); }
+@keyframes g-grow { 0%, 36% { opacity: 0; transform: scale(.4, 0); } 40% { opacity: 1; } 48% { transform: scale(1.15, 1.2) rotate(6deg); } 54% { transform: scale(1) rotate(-5deg); } 61% { transform: scale(1.04) rotate(4deg); } 72% { opacity: 1; transform: scale(1) rotate(-3deg); } 84%, 100% { opacity: 0; transform: scale(.6, 0); } }
+
+/* ---------- Old Grumbleowl ---------- */
+.bl-squirrel { --flash: #fff3c4; }
+.bl-squirrel .bl-actor { animation: owl-act var(--run) !important; }
+@keyframes owl-act { 0%, 24% { transform: none; } 36% { transform: translateY(5%) scale(.9, .92); } 42% { transform: translateY(7%) scale(1.04, .86); } 46% { transform: translateY(-7%) scale(1.2, 1.16); } 49% { transform: translateY(-6%) scale(1.14, 1.2) rotate(-5deg); } 52% { transform: translateY(-7%) scale(1.2, 1.14) rotate(5deg); } 55% { transform: translateY(-6%) scale(1.14, 1.2) rotate(-4deg); } 60% { transform: translateY(-5%) scale(1.16) rotate(3deg); } 74%, 100% { transform: none; } }
+.bl-squirrel .bl-l2 { animation: owl-wing var(--run) !important; }
+.bl-squirrel .bl-l3 { animation: owl-wing-r var(--run) !important; }
+@keyframes owl-wing { 0%, 25%, 84%, 100% { transform: rotate(0); } 38% { transform: rotate(-12deg); } 45% { transform: rotate(66deg); } 50% { transform: rotate(40deg); } 55% { transform: rotate(68deg); } 60% { transform: rotate(46deg); } 66% { transform: rotate(60deg); } }
+@keyframes owl-wing-r { 0%, 25%, 84%, 100% { transform: rotate(0); } 38% { transform: rotate(12deg); } 45% { transform: rotate(-66deg); } 50% { transform: rotate(-40deg); } 55% { transform: rotate(-68deg); } 60% { transform: rotate(-46deg); } 66% { transform: rotate(-60deg); } }
+
+/* ---------- King Sourgum ---------- */
+.bl-candy { --flash: #d8ff8a; }
+.bl-candy .bl-actor { animation: candy-act var(--run) !important; }
+@keyframes candy-act { 0%, 24% { transform: none; } 33% { transform: scale(.82, 1.14) rotate(-7deg); } 38% { transform: scale(1.18, .8) rotate(6deg); } 42% { transform: scale(.78, 1.18) rotate(-4deg); } 45% { transform: translateY(2%) scale(1.28, .94); } 49% { transform: scale(1.06, 1.02) rotate(-4deg); } 53% { transform: scale(1.18, .92) rotate(4deg); } 62% { transform: scale(.94, 1.08); } 70% { transform: scale(1.06, .95); } 82%, 100% { transform: none; } }
+.bl-candy .bl-l1 { animation: candy-lolly var(--run) !important; }
+.bl-candy .bl-l2 { animation: candy-arm var(--run) !important; }
+@keyframes candy-lolly { 0%, 25%, 86%, 100% { transform: rotate(0); } 40% { transform: rotate(-22deg); } 46% { transform: rotate(30deg); } 54% { transform: rotate(14deg); } 62% { transform: rotate(26deg); } }
+@keyframes candy-arm { 0%, 25%, 86%, 100% { transform: rotate(0); } 40% { transform: rotate(30deg); } 46% { transform: rotate(-44deg); } 54% { transform: rotate(-10deg); } 62% { transform: rotate(-36deg); } }
+
+/* ---------- The Yeti ---------- */
+.bl-snow { --flash: #eaf6ff; }
+.bl-snow .bl-actor { animation: snow-act var(--run) !important; }
+@keyframes snow-act { 0%, 24% { transform: none; } 28% { transform: translateY(-3%) rotate(-4deg); } 32% { transform: translateY(2%) rotate(4deg); } 36% { transform: translateY(-3%) rotate(-4deg); } 41% { transform: translateY(5%) scale(.9); } 45% { transform: translateY(5%) scale(1.3); } 48% { transform: translate(-2%, 5%) scale(1.27); } 51% { transform: translate(2%, 4%) scale(1.3); } 54% { transform: translate(-2%, 5%) scale(1.27); } 62% { transform: translate(1%, 4%) scale(1.22); } 76%, 100% { transform: none; } }
+.bl-snow .bl-l1 { animation: snow-arm var(--run) !important; }
+.bl-snow .bl-l2 { animation: snow-arm-r var(--run) !important; }
+@keyframes snow-arm { 0%, 24%, 80%, 100% { transform: rotate(0); } 28% { transform: rotate(-52deg); } 32% { transform: rotate(8deg); } 36% { transform: rotate(-52deg); } 40% { transform: rotate(0); } 46%, 62% { transform: rotate(58deg); } }
+@keyframes snow-arm-r { 0%, 24%, 80%, 100% { transform: rotate(0); } 28% { transform: rotate(-8deg); } 32% { transform: rotate(52deg); } 36% { transform: rotate(-8deg); } 40% { transform: rotate(0); } 46%, 62% { transform: rotate(-58deg); } }
+
+/* ---------- Thunderhead ---------- */
+.bl-rain { --flash: #fff9c8; }
+.bl-rain .bl-actor { animation: rain-act var(--run) !important; }
+@keyframes rain-act { 0%, 24% { transform: none; filter: none; } 36% { transform: translateY(-5%) scale(.92); filter: brightness(.62); } 42% { transform: translateY(-8%) scale(1.1); filter: brightness(.5); } 45% { transform: translateY(3%) scale(1.2, 1.08); filter: brightness(1.9); } 48% { filter: brightness(.7); } 54% { transform: translate(-3%, 2%) scale(1.16); filter: brightness(1.7); } 58% { transform: translate(3%, 0) scale(1.1); filter: brightness(.8); } 72% { transform: translateY(-2%); filter: none; } 100% { transform: none; filter: none; } }
+.bl-rain .bl-l1 { animation: rain-bolt var(--run) !important; }
+@keyframes rain-bolt { 0%, 25%, 80%, 100% { transform: rotate(0); } 41% { transform: rotate(-48deg) scale(1.2); } 45% { transform: rotate(62deg) scale(1.1); } 54% { transform: rotate(40deg); } 62% { transform: rotate(54deg); } }
+.bl .g-dark { animation: g-dark var(--run); }
+@keyframes g-dark { 0%, 28% { opacity: 0; } 42% { opacity: 1; } 45% { opacity: .1; } 49% { opacity: 1; } 54% { opacity: .15; } 58%, 74% { opacity: .9; } 86%, 100% { opacity: 0; } }
+
+/* ---------- Sir Squall ---------- */
+.bl-sky { --flash: #fff; }
+.bl-sky .bl-actor { animation: sky-act var(--run) !important; }
+@keyframes sky-act { 0%, 24% { transform: none; } 36% { transform: translate(5%, -4%) rotate(10deg) scale(1.06); } 43% { transform: translate(7%, -6%) rotate(14deg) scale(1.18, 1.14); } 46% { transform: translate(-3%, 3%) rotate(-10deg) scale(1.02, .96); } 51% { transform: translate(1%, 2%) rotate(-7deg) scale(1.06, .98); } 56% { transform: translate(-3%, 3%) rotate(-11deg) scale(.96); } 64% { transform: translate(3%, -2%) rotate(6deg); } 78%, 100% { transform: none; } }
+.bl-sky .bl-l1 { animation: sky-tail var(--run) !important; }
+.bl-sky .bl-l2 { animation: sky-spear var(--run) !important; }
+@keyframes sky-tail { 0%, 24%, 86%, 100% { transform: rotate(0); } 40% { transform: rotate(22deg); } 46% { transform: rotate(-30deg); } 54% { transform: rotate(-12deg); } 64% { transform: rotate(-24deg); } 76% { transform: rotate(14deg); } }
+@keyframes sky-spear { 0%, 25% { transform: rotate(0); } 42% { transform: rotate(-30deg); } 56% { transform: rotate(320deg); } 66% { transform: rotate(372deg); } 74%, 100% { transform: rotate(360deg); } }
+.bl .g-wind { animation: g-wind var(--run); animation-delay: calc(-.8s + var(--i) * .06s); }
+@keyframes g-wind { 0%, 42% { opacity: 0; transform: translateX(40px) scale(.5); } 47% { opacity: 1; } 66% { opacity: 1; transform: translateX(-190px) scale(1.5) rotate(-16deg); } 72%, 100% { opacity: 0; transform: translateX(-230px) scale(1.5); } }
+
+/* ---------- The Sphinx ---------- */
+.bl-desert { --flash: #fff3a0; }
+.bl-desert .bl-actor { animation: desert-act var(--run) !important; }
+@keyframes desert-act { 0%, 24% { transform: none; filter: none; } 36% { transform: translateY(-4%) scale(1.05); filter: brightness(.82); } 43% { transform: translateY(-9%) scale(1.14); filter: brightness(.72); } 45% { transform: translateY(-7%) scale(1.18); filter: brightness(1.35) sepia(.4); } 52% { transform: translate(-1%, -7%) scale(1.17); } 54% { transform: translate(1%, -7%) scale(1.19); } 58% { transform: translate(-1%, -6%) scale(1.16); } 64% { transform: translateY(-5%) scale(1.12); filter: brightness(1.15); } 76% { transform: translateY(2%) scale(1.04, .95); filter: none; } 84%, 100% { transform: none; filter: none; } }
+.bl .g-sun { animation: g-sun var(--run); }
+@keyframes g-sun { 0%, 26% { opacity: 0; transform: scale(.3); } 38% { opacity: .75; transform: scale(.9) rotate(30deg); } 46% { opacity: 1; transform: scale(1.35) rotate(55deg); } 62% { opacity: .9; transform: scale(1.2) rotate(95deg); } 76%, 100% { opacity: 0; transform: scale(.5) rotate(130deg); } }
+.bl .g-eye { animation: g-eye var(--run); }
+@keyframes g-eye { 0%, 28% { opacity: 0; transform: scale(.1); } 40% { opacity: 1; transform: scale(1) rotate(45deg); } 44% { transform: scale(2.1) rotate(80deg); } 52% { transform: scale(1.4) rotate(130deg); } 60% { opacity: 1; transform: scale(1.8) rotate(180deg); } 68%, 100% { opacity: 0; transform: scale(.2) rotate(220deg); } }
+.bl .bl-fx .g-beam { transform-origin: 50% 0; animation: g-beam var(--run); }
+@keyframes g-beam { 0%, 43% { opacity: 0; transform: scale(.1, 0); } 46% { opacity: 1; transform: scale(.6, 1); } 52% { transform: scale(1.15, 1); } 55% { transform: scale(.75, 1); } 58% { transform: scale(1.2, 1); } 62% { opacity: 1; transform: scale(.8, 1); } 68%, 100% { opacity: 0; transform: scale(.1, 1); } }
+
+/* ---------- The Ringmaster ---------- */
+.bl-carnival { --flash: #fff6c0; }
+.bl-carnival .bl-actor { animation: ring-act var(--run) !important; }
+@keyframes ring-act { 0%, 24% { transform: none; } 30% { transform: translateY(2%) rotate(-8deg) scale(1.02, .95); } 36% { transform: translateY(-9%) rotate(7deg); } 42% { transform: translate(4%, 3%) rotate(9deg) scale(1.08, .92); } 45% { transform: translate(-9%, -3%) rotate(-13deg) scale(1.08, 1.1); } 52% { transform: translate(-5%, 0) rotate(-8deg); } 60% { transform: translateY(-8%) rotate(8deg); } 66% { transform: translateY(2%) rotate(-5deg) scale(1.05, .94); } 72% { transform: translateY(-8%) rotate(7deg); } 80%, 100% { transform: none; } }
+.bl-carnival .bl-l1 { animation: ring-cane var(--run) !important; }
+.bl-carnival .bl-l2 { animation: ring-horn var(--run) !important; }
+@keyframes ring-cane { 0%, 56% { transform: rotate(0); } 70% { transform: rotate(700deg); } 76%, 100% { transform: rotate(720deg); } }
+@keyframes ring-horn { 0%, 25%, 86%, 100% { transform: rotate(0); } 40% { transform: rotate(-30deg) scale(1.1); } 44% { transform: rotate(16deg) scale(1.2); } 47% { transform: rotate(-24deg) scale(1.1); } 56% { transform: rotate(8deg); } 66% { transform: rotate(-10deg); } }
+.bl .bl-fx .g-spot { transform-origin: 50% 0; animation: g-spot var(--run); }
+@keyframes g-spot { 0%, 24% { opacity: 0; transform: rotate(0); } 32% { opacity: 1; transform: rotate(calc((var(--i) * 2 - 1) * 34deg)); } 44% { transform: rotate(calc((var(--i) * 2 - 1) * -8deg)); } 58% { transform: rotate(calc((var(--i) * 2 - 1) * 30deg)); } 72% { opacity: 1; transform: rotate(calc((var(--i) * 2 - 1) * 2deg)); } 84%, 100% { opacity: 0; transform: rotate(0); } }
+.bl .g-firework { animation: g-firework var(--run); animation-delay: calc(-.8s + var(--i) * .17s); }
+@keyframes g-firework { 0%, 51% { opacity: 0; transform: scale(.1); } 54% { opacity: 1; transform: scale(.7) rotate(8deg); } 66% { opacity: 1; transform: scale(1.5) rotate(24deg) translateY(3px); } 76%, 100% { opacity: 0; transform: scale(1.85) rotate(30deg) translateY(12px); } }
+
+/* ---------- Glitch ---------- */
+.bl-arcade { --flash: #39ff9a; }
+.bl-arcade .bl-actor { animation: arcade-act var(--run) !important; animation-timing-function: steps(1) !important; }
+@keyframes arcade-act { 0%, 24% { transform: none; filter: none; } 27% { transform: translateX(-9%); } 30% { transform: translate(-9%, 5%); } 33% { transform: translate(9%, 5%); } 36% { transform: translate(9%, -3%); } 39% { transform: translate(0, -6%) scale(1.15); } 42% { transform: scale(1.3, .75); filter: invert(1); } 45% { transform: scale(.85, 1.3); filter: hue-rotate(110deg); } 48% { transform: translateX(-6%) scale(1.2); filter: none; } 51% { transform: translateX(6%) scale(1.15) skewX(12deg); filter: hue-rotate(220deg); } 54% { transform: scale(1.3); filter: invert(1); } 57% { transform: translate(-8%, 3%) skewX(-16deg); filter: none; } 62% { transform: translate(7%, -3%) scale(1.08); filter: hue-rotate(60deg); } 68% { transform: scale(1.04) skewX(8deg); filter: none; } 74%, 100% { transform: none; filter: none; } }
+.bl-arcade .bl-front { animation: arcade-gate var(--run); }
+@keyframes arcade-gate { 0%, 44% { clip-path: inset(0 0 100% 0); } 50%, 78% { clip-path: inset(0 0 0 0); } 86%, 100% { clip-path: inset(100% 0 0 0); } }
+.bl .g-laser { animation: g-laser .52s linear infinite; animation-delay: calc(var(--i) * -.13s); }
+@keyframes g-laser { 0% { opacity: 0; transform: translateY(-14px) scaleY(.3); } 12%, 90% { opacity: 1; } 100% { opacity: 0; transform: translateY(84px) scaleY(1.4); } }
+.bl .g-block { animation: g-block var(--run); animation-delay: calc(-.8s + var(--i) * .021s); animation-timing-function: steps(1); }
+@keyframes g-block { 0%, 40% { opacity: 0; } 43% { opacity: .9; transform: none; } 49% { transform: translateX(26px) scaleX(1.8); } 55% { transform: translateX(-34px); } 61% { opacity: 0; } 65% { opacity: .9; transform: translateY(14px) scaleX(.4); } 72% { transform: translateX(18px); } 78%, 100% { opacity: 0; } }
+.bl .g-bars { animation: g-bars var(--run); animation-timing-function: steps(1); }
+@keyframes g-bars { 0%, 52% { opacity: 0; } 54% { opacity: 1; transform: none; } 57% { transform: translateY(24px) scaleY(.5); } 60% { opacity: 0; } 63% { opacity: 1; transform: translateY(-30px) scaleY(1.4); } 66% { transform: translate(12px, 8px); } 70% { opacity: 0; } 74% { opacity: .7; transform: translateY(40px) scaleY(.4); } 78%, 100% { opacity: 0; } }
+
+/* ---------- Mega Unit X ---------- */
+.bl-robot { --flash: #ffd08a; }
+.bl-robot .bl-actor { animation: robot-act var(--run) !important; }
+@keyframes robot-act { 0%, 24% { transform: none; filter: none; } 28% { transform: translateY(3%) scale(1.05, .94); } 36% { transform: translateY(-2%); } 38% { transform: translate(-1%, -2%); filter: brightness(1.1); } 40% { transform: translate(1%, -2%); } 42% { transform: translate(-2%, -2%) scale(1.04); filter: brightness(1.3); } 44% { transform: translate(2%, -2%) scale(1.05); } 46% { transform: translateY(6%) scale(1.16, 1.06); filter: brightness(1.7) saturate(1.5); } 52% { transform: translate(-1%, 5%) scale(1.14, 1.06); } 56% { transform: translate(1%, 5%) scale(1.13, 1.07); filter: brightness(1.45); } 66% { transform: translateY(3%) scale(1.06); filter: none; } 74% { transform: translateY(-3%) scale(.97, 1.04); } 82%, 100% { transform: none; filter: none; } }
+.bl-robot .bl-l1 { animation: robot-arm var(--run) !important; }
+.bl-robot .bl-l2 { animation: robot-drill var(--run) !important; }
+@keyframes robot-arm { 0%, 24%, 84%, 100% { transform: rotate(0); } 36% { transform: rotate(-14deg); } 45%, 62% { transform: rotate(58deg); } 74% { transform: rotate(20deg); } }
+@keyframes robot-drill { 0%, 24%, 84%, 100% { transform: rotate(0); } 36% { transform: rotate(14deg); } 45%, 62% { transform: rotate(-58deg); } 74% { transform: rotate(-20deg); } }
+.bl .g-hazard { animation: g-hazard var(--run); }
+@keyframes g-hazard { 0%, 23% { opacity: 0; transform: scale(1.5); } 30% { opacity: 1; transform: scale(1) rotate(30deg); } 62% { opacity: 1; transform: scale(1.06) rotate(190deg); } 76%, 100% { opacity: 0; transform: scale(1.5) rotate(250deg); } }
+.bl .g-lock { animation: g-lock var(--run); }
+@keyframes g-lock { 0%, 24% { opacity: 0; transform: scale(2.6) rotate(-90deg); } 29% { opacity: 1; } 36% { transform: scale(1.1); } 38% { opacity: .2; } 40% { opacity: 1; transform: scale(.9); } 42% { opacity: .2; } 44% { opacity: 1; transform: scale(.75) rotate(45deg); } 47%, 100% { opacity: 0; transform: scale(1.8) rotate(45deg); } }
+
+/* ---------- The Phantom Librarian ---------- */
+.bl-library { --flash: #c8ffee; }
+.bl-library .bl-actor { animation: lib-act var(--run) !important; }
+@keyframes lib-act { 0%, 24% { transform: none; opacity: 1; } 34% { transform: translateY(-8%) scale(.94, 1.08); opacity: .55; } 41% { transform: translateY(-10%) scale(.9, 1.12); opacity: .3; } 46% { transform: translateY(2%) scale(1.3); opacity: 1; } 50% { transform: translate(-2%, 2%) scale(1.26) rotate(-4deg); } 54% { transform: translate(2%, 2%) scale(1.28) rotate(4deg); } 62% { transform: translateY(1%) scale(1.2) rotate(-2deg); } 74% { transform: translateY(-5%) scale(1.02); } 84%, 100% { transform: none; opacity: 1; } }
+.bl-library .bl-l1 { animation: lib-hush var(--run) !important; }
+.bl-library .bl-l2 { animation: lib-candle var(--run) !important; }
+@keyframes lib-hush { 0%, 24%, 84%, 100% { transform: rotate(0); } 38% { transform: rotate(30deg); } 46%, 66% { transform: rotate(-18deg) scale(1.12); } }
+@keyframes lib-candle { 0%, 24%, 86%, 100% { transform: rotate(0); } 38% { transform: rotate(40deg); } 46% { transform: rotate(-30deg); } 58% { transform: rotate(-12deg); } 68% { transform: rotate(-26deg); } }
+.bl .g-orbit { animation: g-orbit var(--run); }
+@keyframes g-orbit { 0%, 21% { opacity: 0; transform: rotate(var(--a)) translateY(-130px) rotate(calc(-1 * var(--a))); } 28% { opacity: 1; transform: rotate(calc(var(--a) + 40deg)) translateY(-70px) rotate(calc(-1 * var(--a) - 40deg)); } 44% { opacity: 1; transform: rotate(calc(var(--a) + 250deg)) translateY(-62px) rotate(calc(-1 * var(--a) - 250deg)); } 47% { transform: rotate(calc(var(--a) + 270deg)) translateY(-42px) rotate(calc(-1 * var(--a) - 270deg)) scale(.8); } 57% { opacity: 1; transform: rotate(calc(var(--a) + 290deg)) translateY(-126px) rotate(calc(-1 * var(--a) + 90deg)) scale(1.7); } 62%, 100% { opacity: 0; transform: rotate(calc(var(--a) + 292deg)) translateY(-150px) rotate(calc(-1 * var(--a) + 120deg)) scale(1.9); } }
+
+/* ---------- Magma Wyrm ---------- */
+.bl-volcano { --flash: #ffb06a; }
+.bl-volcano .bl-actor { animation: wyrm-act var(--run) !important; }
+@keyframes wyrm-act { 0%, 24% { transform: none; filter: none; } 36% { transform: translateY(-8%) rotate(-6deg) scale(.94, 1.04); } 42% { transform: translateY(-11%) rotate(-8deg) scale(.9, 1.06); filter: brightness(1.15); } 46% { transform: translateY(5%) scale(1.28, 1.2); filter: brightness(1.45) saturate(1.4); } 49% { transform: translate(-3%, 5%) scale(1.25, 1.2); } 52% { transform: translate(3%, 4%) scale(1.28, 1.18); } 55% { transform: translate(-3%, 5%) scale(1.25, 1.2); } 60% { transform: translate(2%, 4%) scale(1.22, 1.18); } 66% { transform: translateY(3%) scale(1.14); filter: brightness(1.2); } 80%, 100% { transform: none; filter: none; } }
+.bl-volcano .bl-l1 { animation: wyrm-wing var(--run) !important; }
+.bl-volcano .bl-l2 { animation: wyrm-wing-r var(--run) !important; }
+@keyframes wyrm-wing { 0%, 24%, 86%, 100% { transform: rotate(0); } 38% { transform: rotate(38deg); } 46% { transform: rotate(-24deg) scale(1.2); } 54% { transform: rotate(12deg) scale(1.15); } 62% { transform: rotate(-18deg) scale(1.18); } 72% { transform: rotate(10deg); } }
+@keyframes wyrm-wing-r { 0%, 24%, 86%, 100% { transform: rotate(0); } 38% { transform: rotate(-38deg); } 46% { transform: rotate(24deg) scale(1.2); } 54% { transform: rotate(-12deg) scale(1.15); } 62% { transform: rotate(18deg) scale(1.18); } 72% { transform: rotate(-10deg); } }
+.bl .g-breath { animation: g-breath var(--run); animation-delay: calc(-.8s + var(--i) * .024s); }
+@keyframes g-breath { 0%, 43% { opacity: 0; transform: scale(.2); } 44% { opacity: 1; transform: scale(.5); } 54% { opacity: 1; transform: translate(calc(var(--dx) * .8), calc(var(--dy) * .8)) rotate(30deg) scale(1.8); } 62% { opacity: .85; transform: translate(var(--dx), var(--dy)) rotate(-20deg) scale(2.5); } 68%, 100% { opacity: 0; transform: translate(calc(var(--dx) * 1.1), calc(var(--dy) - 14px)) scale(2); } }
+.bl .bl-fx .g-wall { transform-origin: 50% 100%; animation: g-wall var(--run); }
+@keyframes g-wall { 0%, 50% { opacity: 0; transform: translateY(30px) scale(1, .2); } 55% { opacity: 1; transform: scale(1, 1.2); } 59% { transform: translateX(7px) scale(1, .95); } 63% { transform: translateX(-7px) scale(1, 1.18); } 67% { transform: translateX(6px) scale(1, .92); } 71% { transform: translateX(-5px) scale(1, 1.05); } 76% { opacity: .9; transform: translateY(12px) scale(1, .75); } 84%, 100% { opacity: 0; transform: translateY(50px) scale(1, .3); } }
+
+/* ---------- The Void ---------- */
+.bl-space { --flash: #d8b0ff; }
+.bl-space .bl-actor { animation: void-act var(--run) !important; transform-origin: 50% 52% !important; }
+@keyframes void-act { 0%, 24% { transform: none; filter: none; } 36% { transform: scale(.9) rotate(-8deg); } 44% { transform: scale(1.3); filter: brightness(1.2); } 50% { transform: scale(.55) rotate(120deg); filter: brightness(.75); } 54% { transform: scale(.3) rotate(220deg); } 57% { transform: scale(1.35) rotate(366deg); filter: brightness(1.8); } 64% { transform: scale(1.08) rotate(354deg); filter: brightness(1.2); } 72% { transform: rotate(363deg); filter: none; } 80%, 100% { transform: rotate(360deg); filter: none; } }
+.bl-space :is(.bl-l1, .bl-l3) { animation: void-arm var(--run) !important; }
+.bl-space :is(.bl-l2, .bl-l4) { animation: void-arm-r var(--run) !important; }
+@keyframes void-arm { 0%, 24%, 84%, 100% { transform: rotate(-3deg); } 36% { transform: rotate(-26deg); } 46% { transform: rotate(34deg); } 56% { transform: rotate(-30deg); } 66% { transform: rotate(16deg); } }
+@keyframes void-arm-r { 0%, 24%, 84%, 100% { transform: rotate(3deg); } 36% { transform: rotate(26deg); } 46% { transform: rotate(-34deg); } 56% { transform: rotate(30deg); } 66% { transform: rotate(-16deg); } }
+.bl .g-disc { animation: g-disc var(--run); }
+@keyframes g-disc { 0%, 25% { opacity: 0; transform: scale(1.7); } 34% { opacity: .9; } 50% { opacity: 1; transform: scale(.75) rotate(210deg); } 57% { opacity: 1; transform: scale(1.4) rotate(260deg); } 76% { opacity: .7; transform: scale(1.15) rotate(330deg); } 88%, 100% { opacity: 0; transform: scale(1.6) rotate(380deg); } }
+.bl .g-hole { animation: g-hole var(--run); }
+@keyframes g-hole { 0%, 40% { opacity: 0; transform: scale(.05); } 45% { opacity: 1; transform: scale(.8); } 52% { transform: scale(1.7); } 54% { opacity: 1; transform: scale(2.2); } 57%, 100% { opacity: 0; transform: scale(.05); } }
+
+/* ---------- The Cursed Angel ---------- */
+.bl-rift { --flash: #fff3b0; }
+.bl-rift .bl-actor { animation: angel-act var(--run) !important; }
+@keyframes angel-act { 0%, 24% { transform: none; filter: none; } 36% { transform: translateY(5%) scale(.92, .94); filter: brightness(.7); } 43% { transform: translateY(-13%) scale(1.08, 1.12); filter: brightness(1.15); } 46% { transform: translateY(-11%) scale(1.14); filter: brightness(1.4) saturate(.8); } 52% { filter: brightness(1.3); } 56% { transform: translateY(-13%) scale(1.15); filter: brightness(1.35) saturate(.85); } 66% { transform: translateY(-10%) scale(1.1); filter: brightness(1.2); } 80% { transform: translateY(3%); filter: none; } 86%, 100% { transform: none; filter: none; } }
+.bl-rift .bl-l1 { animation: angel-wing var(--run) !important; }
+.bl-rift .bl-l2 { animation: angel-wing-r var(--run) !important; }
+@keyframes angel-wing { 0%, 24%, 88%, 100% { transform: none; } 36% { transform: rotate(-30deg) scale(.8); } 45% { transform: rotate(20deg) scale(1.28); } 52% { transform: rotate(4deg) scale(1.2); } 58% { transform: rotate(22deg) scale(1.28); } 68% { transform: rotate(6deg) scale(1.15); } }
+@keyframes angel-wing-r { 0%, 24%, 88%, 100% { transform: none; } 36% { transform: rotate(30deg) scale(.8); } 45% { transform: rotate(-20deg) scale(1.28); } 52% { transform: rotate(-4deg) scale(1.2); } 58% { transform: rotate(-22deg) scale(1.28); } 68% { transform: rotate(-6deg) scale(1.15); } }
+.bl .g-halo { animation: g-halo var(--run); }
+@keyframes g-halo { 0%, 26% { opacity: 0; transform: scale(.2); } 38% { opacity: 1; transform: scale(.85) rotate(25deg); } 46% { transform: scale(1.25) rotate(40deg); } 66% { opacity: 1; transform: scale(1.1) rotate(85deg); } 80%, 100% { opacity: 0; transform: scale(1.5) rotate(120deg); } }
+.bl .g-pillar { animation: g-pillar var(--run); }
+@keyframes g-pillar { 0%, 44% { opacity: 0; transform: scale(.05, 1); } 47% { opacity: .9; transform: scale(.3, 1); } 54% { opacity: .95; transform: scale(1.25, 1); } 57% { opacity: .55; transform: scale(.7, 1); } 60% { opacity: .85; transform: scale(1.05, 1); } 66% { opacity: .5; transform: scale(.55, 1); } 73%, 100% { opacity: 0; transform: scale(0, 1); } }
+.bl .g-drift { animation: g-drift var(--run); animation-delay: calc(-.8s + var(--i) * .085s); }
+@keyframes g-drift { 0%, 53% { opacity: 0; transform: translateY(-20px); } 57% { opacity: 1; } 66% { transform: translate(18px, 55px) rotate(55deg); } 75% { transform: translate(-14px, 105px) rotate(-45deg); } 84% { opacity: 1; transform: translate(12px, 150px) rotate(40deg); } 92%, 100% { opacity: 0; transform: translate(0, 185px); } }
+
+/* ---------- Poseidon ---------- */
+.bl-atlantis { --flash: #bff6ff; }
+.bl-atlantis .bl-actor { animation: sea-act var(--run) !important; }
+@keyframes sea-act { 0%, 24% { transform: none; } 36% { transform: translate(3%, -7%) rotate(7deg) scale(1.03); } 42% { transform: translate(4%, -9%) rotate(9deg) scale(1.08); } 46% { transform: translate(-4%, 5%) rotate(-9deg) scale(1.16, 1.06); } 50% { transform: translate(-2%, 4%) rotate(-6deg) scale(1.14); } 58% { transform: translateY(-4%) rotate(3deg) scale(1.08); } 66% { transform: translateY(2%) rotate(-3deg); } 76% { transform: translateY(-3%); } 86%, 100% { transform: none; } }
+.bl-atlantis .bl-l1 { animation: sea-trident var(--run) !important; }
+@keyframes sea-trident { 0%, 25%, 86%, 100% { transform: none; } 37% { transform: translateY(-12px) rotate(32deg); } 45% { transform: translateY(10px) rotate(-38deg) scale(1.14); } 54% { transform: rotate(-30deg) scale(1.1); } 62% { transform: rotate(-36deg) scale(1.12); } 74% { transform: rotate(-8deg); } }
+.bl .g-surf { animation: g-surf var(--run); }
+@keyframes g-surf { 0%, 47% { opacity: 0; transform: translate(60px, 40px); } 50% { opacity: 1; } 58% { opacity: 1; transform: translate(8px, -106px) rotate(-5deg); } 66% { transform: translate(-12px, -122px) rotate(3deg); } 74% { opacity: 1; transform: translate(-30px, -70px) rotate(-3deg); } 86%, 100% { opacity: 0; transform: translate(-60px, 46px); } }
+
+/* ---------- The Sandworm ---------- */
+.bl-dunes { --flash: #f4dca0; }
+.bl-dunes .bl-actor { animation: worm-act var(--run) !important; }
+@keyframes worm-act { 0%, 24% { transform: none; } 30% { transform: translateY(6%) rotate(-6deg); } 38% { transform: translateY(70%) scale(.8) rotate(8deg); } 43% { transform: translateY(100%) scale(.7); } 47% { transform: translateY(-14%) scale(1.15, 1.35); } 53% { transform: translateY(10%) scale(1.7); } 68% { transform: translateY(12%) scale(1.75); } 71% { transform: translateY(80%) scale(.8); } 78% { transform: translateY(70%) scale(.85); } 86% { transform: translateY(-6%) scale(1.03, 1.08); } 92%, 100% { transform: none; } }
+.bn.bl-dunes .bl-actor { animation: worm-lean var(--run) !important; }
+@keyframes worm-lean { 0%, 24% { transform: none; } 38% { transform: translateY(75%) rotate(8deg); } 46% { transform: translateY(-16%) rotate(-12deg) scale(1.05, 1.2); } 54% { transform: translateY(4%) rotate(-52deg) scale(1.2); } 66% { transform: translateY(8%) rotate(-58deg) scale(1.2); } 72% { transform: translateY(85%) rotate(-30deg); } 86% { transform: translateY(-4%); } 92%, 100% { transform: none; } }
+.bn.bl-dunes .bl-flight { animation: worm-charge var(--run); }
+@keyframes worm-charge { 0%, 38% { transform: translateX(0); } 46% { transform: translateX(-14%); } 55% { transform: translateX(-38%); } 66% { transform: translateX(-42%); } 74% { transform: translateX(-16%); } 80%, 100% { transform: translateX(0); } }
+.bn.bl-dunes .bl-ammo { top: 66%; opacity: 0; animation: worm-spray var(--run); }
+@keyframes worm-spray { 0%, 43% { opacity: 0; transform: none; } 45% { opacity: 1; } 58% { opacity: 1; transform: translate(-90%, -80%) rotate(-140deg) scale(1.3); } 70%, 100% { opacity: 0; transform: translate(-150%, 20%) rotate(-260deg); } }
+.bl .g-mound { animation: g-mound var(--run); }
+@keyframes g-mound { 0%, 33% { opacity: 0; transform: translateY(30px) scale(.4); } 37% { opacity: 1; transform: translate(-5px, 0) scale(.9); } 39% { transform: translate(6px, -4px) scale(1); } 41% { transform: translate(-7px, 0) scale(1.05, .95); } 43% { transform: translate(6px, -6px) scale(1.1); } 45% { opacity: 1; transform: translateY(-10px) scale(1.3, 1.1); } 49%, 70% { opacity: 0; transform: scale(1.6, .3); } 74% { opacity: 1; transform: translate(4px, 4px) scale(.9); } 78% { opacity: 1; transform: translate(-4px, 0) scale(1); } 84%, 100% { opacity: 0; transform: translateY(24px) scale(.6); } }
+.bl .g-maw { animation: g-maw var(--run); }
+@keyframes g-maw { 0%, 50% { opacity: 0; transform: scale(.05); } 54% { opacity: 1; transform: scale(.75) rotate(30deg); } 58% { transform: scale(1.5) rotate(60deg); } 62% { transform: scale(1.25) rotate(85deg); } 65% { opacity: 1; transform: scale(1.5) rotate(110deg); } 70%, 100% { opacity: 0; transform: scale(.1) rotate(180deg); } }
+
+/* ---------- The Lava Beast ---------- */
+.bl-cave { --flash: #ffb06a; }
+.bl-cave .bl-actor { animation: beast-act var(--run) !important; }
+@keyframes beast-act { 0%, 24% { transform: none; filter: none; } 35% { transform: translateY(-9%) scale(.95, 1.08); } 41% { transform: translateY(-13%) scale(.93, 1.12); filter: brightness(1.2); } 45% { transform: translateY(8%) scale(1.26, .84); filter: brightness(1.55) saturate(1.4); } 50% { transform: translateY(-3%) scale(1.12, 1.04); } 55% { transform: translate(-3%, 3%) scale(1.17, .97); } 60% { transform: translate(3%, 1%) scale(1.13); filter: brightness(1.3); } 72% { transform: translateY(1%) scale(1.04); filter: none; } 84%, 100% { transform: none; filter: none; } }
+.bl-cave .bl-l1 { animation: beast-fist var(--run) !important; }
+.bl-cave .bl-l2 { animation: beast-fist-r var(--run) !important; }
+@keyframes beast-fist { 0%, 24%, 70%, 100% { transform: rotate(0); } 40% { transform: rotate(92deg); } 45% { transform: rotate(-20deg); } 52% { transform: rotate(18deg); } 58% { transform: rotate(-12deg); } }
+@keyframes beast-fist-r { 0%, 24%, 70%, 100% { transform: rotate(0); } 40% { transform: rotate(-92deg); } 45% { transform: rotate(20deg); } 52% { transform: rotate(-18deg); } 58% { transform: rotate(12deg); } }
+.bl .bl-fx .g-erupt { transform-origin: 50% 100%; animation: g-erupt var(--run); animation-delay: calc(-.8s + var(--i) * .06s); }
+@keyframes g-erupt { 0%, 44% { opacity: 0; transform: scale(.4, 0); } 48% { opacity: 1; transform: scale(1.2); } 52% { transform: scale(.8, .85); } 56% { transform: scale(1.1); } 62% { transform: scale(.9); } 68% { opacity: .9; transform: scale(.7); } 76%, 100% { opacity: 0; transform: scale(.2, .1); } }
+.bl .g-quake { animation: g-quake var(--run); }
+@keyframes g-quake { 0%, 43.5% { opacity: 0; transform: scale(.1, .4); } 45% { opacity: 1; transform: scale(1.25, 1.3); } 49%, 74% { opacity: 1; transform: none; } 86%, 100% { opacity: 0; transform: none; } }
+
 /* ---------- where banners are small, only the boss itself moves ---------- */
 .me-banner .bn-lair.bl .bn-boss { right: -22%; opacity: .6; }
 .look-card .bn-lair.bl .bn-boss { opacity: .95; }

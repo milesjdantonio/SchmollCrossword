@@ -20,6 +20,14 @@ const BossLooks = (() => {
         `<text y="${s * 0.26}" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="${s * 0.72}" fill="${INK}">${letter}</text></g>`;
     const blob = (fill, r) => `<path d="M${-r} 0 C${-r} ${-r * 0.7} ${-r * 0.3} ${-r * 1.15} ${r * 0.2} ${-r * 0.85} C${r * 0.9} ${-r} ${r * 1.15} ${-r * 0.2} ${r * 0.9} ${r * 0.25} C${r * 1.1} ${r * 0.85} ${r * 0.35} ${r * 1.1} ${-r * 0.1} ${r * 0.85} C${-r * 0.75} ${r * 1.05} ${-r * 1.05} ${r * 0.55} ${-r} 0Z" fill="${fill}"/>`;
 
+    // a ragged splash: long and short points round a middle, with drops thrown clear of it
+    const splash = (fill, r) => {
+        const n = 11, pt = (i, k) => { const a = i / n * Math.PI * 2; return `${(Math.cos(a) * r * k).toFixed(1)} ${(Math.sin(a) * r * k).toFixed(1)}`; };
+        let d = "M" + pt(0, .62);
+        for (let i = 0; i < n; i++) d += `Q${pt(i + .5, i % 3 === 0 ? 1.75 : i % 3 === 1 ? 1.25 : .95)} ${pt(i + 1, .6 + (i % 2) * .1)}`;
+        return `<path d="${d}Z" fill="${fill}"/>` + [[.4, 1.55, .13], [2.3, 1.45, .1], [4.1, 1.65, .15], [5.4, 1.4, .08]].map(([a, k, s]) => `<circle cx="${(Math.cos(a) * r * k).toFixed(1)}" cy="${(Math.sin(a) * r * k).toFixed(1)}" r="${(r * s).toFixed(1)}" fill="${fill}"/>`).join("");
+    };
+
     // ---- the scenes ----
     // word: the three squares it attacks on its banner. hit: what happens to them. throw: how the attack crosses the
     // banner (shot, arc, beam, drop, ground, charge). y: the height it leaves the boss, in banner percent.
@@ -61,6 +69,215 @@ const BossLooks = (() => {
             spray("fx-fly", 112, 126, 10, 80, i => i % 3 ? `<path d="M-6 3 L0 -7 6 4Z" fill="#a87249" ${st(2)}/>` : acorn(0.3)),
         ammo: `<svg viewBox="-26 -32 52 66">${acorn(1)}</svg>`,
         puff: `<svg viewBox="-30 -30 60 60">${spray("", 0, 0, 8, 22, i => `<path d="M-6 3 L0 -7 6 4Z" fill="${i % 2 ? "#a87249" : "#c8843f"}" ${st(1.5)}/>`)}</svg>`
+    };
+
+    // Queen Thistle draws herself in, then looses every spike in her crown while thorn vines tear up from below
+    const dart = (c = "#8e44c9") => `<path d="M-13 -3.5 L7 -3.5 7 -7 18 0 7 7 7 3.5 -13 3.5Z" fill="${c}" ${st(2.4)}/>`;
+    const vine = `<path d="M0 0 C-12 -22 12 -40 0 -62 C-8 -76 4 -86 2 -92" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M0 0 C-12 -22 12 -40 0 -62 C-8 -76 4 -86 2 -92" fill="none" stroke="#4a9a38" stroke-width="6" stroke-linecap="round"/><path d="M-5 -16 l-11 -5 9 -4Z M6 -38 l12 -4 -8 -6Z M-4 -62 l-12 -3 9 -6Z" fill="#7cc862" ${st(2)}/>`;
+    S.garden = {
+        attack: "Crown Volley", word: "BUD", hit: "tangle", throw: "ground", y: 78,
+        back: () => spray("g-launch", 120, 100, 18, 150, i => `<g transform="rotate(${i * 20})">${dart(i % 2 ? "#e3b8ff" : "#8e44c9")}</g>`),
+        front: () => [[44, 214, 1.1], [78, 220, .72], [168, 220, .8], [198, 214, 1.15]].map(([x, y, s], i) => bit("g-grow", x, y, `<g transform="scale(${i % 2 ? -s : s} ${s})">${vine}</g>`, i)).join("") +
+            spray("g-out", 120, 104, 12, 88, i => `<ellipse rx="9" ry="5" fill="${["#ff8fc8", "#ffd1ea", "#e3b8ff"][i % 3]}" ${st(2)}/>`),
+        ammo: `<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M100 30 C86 6 74 40 60 26 C46 10 36 40 22 28 C14 22 8 30 0 26" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M100 30 C86 6 74 40 60 26 C46 10 36 40 22 28 C14 22 8 30 0 26" fill="none" stroke="#4a9a38" stroke-width="6" stroke-linecap="round"/><path d="M82 17 l-4 -11 9 6Z M52 21 l-2 -12 10 7Z M26 29 l-5 -12 10 5Z" fill="#7cc862" ${st(2)}/></svg>`,
+        puff: `<svg viewBox="-30 -30 60 60">${spray("", 0, 0, 10, 22, i => `<ellipse rx="7" ry="4" fill="${i % 2 ? "#ff8fc8" : "#e3b8ff"}" ${st(1.4)}/>`)}</svg>`
+    };
+
+    // Old Grumbleowl throws its wings wide and hoots so hard the air rings
+    const feather = (c = "#a87249") => `<path d="M0 -11 C8 -5 7 6 0 12 C-7 6 -8 -5 0 -11Z" fill="${c}" ${st(2)}/><path d="M0 -8 V10" stroke="${INK}" stroke-width="1.4"/>`;
+    const wave = (r, c = "#fff3c4") => `<circle r="${r}" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="${r * 1.7} ${r * .39}"/>`;
+    S.squirrel = {
+        attack: "Great Hoot", word: "NAP", hit: "fly", throw: "shot", y: 48,
+        back: () => spray("g-launch", 120, 120, 10, 120, i => feather(i % 2 ? "#6e4429" : "#a87249")),
+        front: () => times(4, i => bit("g-ring", 120, 122, wave(30), i)) + spray("g-out", 120, 130, 12, 96, i => feather(["#a87249", "#6e4429", "#efd6ab"][i % 3])) +
+            bit("g-shout", 120, 52, `<text text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="44" fill="#fff3c4" stroke="${INK}" stroke-width="7" paint-order="stroke">HOO!</text>`),
+        ammo: `<svg viewBox="0 -24 54 48"><g fill="none" stroke="#fff3c4" stroke-linecap="round"><path d="M44 -20 Q26 0 44 20" stroke-width="6"/><path d="M30 -15 Q16 0 30 15" stroke-width="5"/><path d="M17 -10 Q8 0 17 10" stroke-width="4"/></g></svg>`,
+        puff: `<svg viewBox="-30 -30 60 60">${spray("", 0, 0, 7, 21, i => `<g transform="rotate(${i * 51}) scale(.8)">${feather()}</g>`)}</svg>`
+    };
+
+    // King Sourgum puckers up and spits a volley of sour gumballs that leave the glass dripping green
+    const gum = (c, r = 11) => `<circle r="${r}" fill="${c}" ${st(2.6)}/><circle cx="${-r * .35}" cy="${-r * .35}" r="${r * .26}" fill="#fff"/>`;
+    S.candy = {
+        attack: "Sour Volley", word: "YUM", hit: "sour", throw: "arc", y: 66,
+        back: () => times(4, i => bit("g-ring", 120, 140, wave(30, "#d8ff8a"), i)),
+        front: () => bit("g-cover", 120, 112, `<rect x="-100" y="-100" width="200" height="200" fill="#9be32a" opacity=".34"/>`) +
+            spray("g-spit", 120, 146, 9, 76, i => gum(["#9be32a", "#ff5c8a", "#ffd23f"][i % 3], 12)) +
+            [[66, 66, 26], [172, 82, 20], [146, 178, 30], [72, 160, 17]].map(([x, y, r], i) => bit("g-splat", x, y, `<g transform="rotate(${i * 77})">${splash("#8fd62a", r)}</g>` + `<circle cx="${-r * .3}" cy="${-r * .35}" r="${r * .2}" fill="#e4ffb0"/><path d="M-4 ${r * .6} q0 ${r} 4 ${r * 1.1} q4 -3 4 -${r * 1.1}Z" fill="#8fd62a"/>`, i)).join(""),
+        ammo: `<svg viewBox="-18 -18 36 36">${gum("#9be32a", 15)}</svg>`,
+        puff: `<svg viewBox="-30 -30 60 60">${splash("#8fd62a", 17)}<circle cx="22" cy="-17" r="5" fill="#8fd62a"/><circle cx="-23" cy="15" r="4" fill="#ff5c8a"/><circle cx="-6" cy="-7" r="4" fill="#e4ffb0"/></svg>`
+    };
+
+    // The Yeti beats its chest and roars a blizzard that frosts the glass over
+    const flake = (s = 9, c = "#fff") => `<path d="M0 ${-s}V${s}M${-s * .87} ${-s / 2}L${s * .87} ${s / 2}M${-s * .87} ${s / 2}L${s * .87} ${-s / 2}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+    S.snow = {
+        attack: "Blizzard Roar", word: "ICE", hit: "freeze", throw: "shot", y: 54,
+        back: () => times(10, i => bit("g-gust", 30 + (i * 61) % 180, 24 + (i * 37) % 170, flake(4 + (i % 3) * 2), i)),
+        front: () => times(4, i => bit("g-ring", 120, 128, `<ellipse rx="22" ry="17" fill="#eaf6ff" opacity=".75"/><ellipse rx="22" ry="17" fill="none" stroke="#fff" stroke-width="3"/>`, i)) +
+            spray("g-out", 120, 128, 12, 96, i => flake(i % 2 ? 11 : 8, i % 3 ? "#fff" : "#bfe6ff")) +
+            bit("g-cover", 120, 112, `<path fill="#e4f5ff" fill-rule="evenodd" opacity=".92" d="M-100 -100H100V100H-100Z M-58 -52 L-34 -70 L-20 -56 L8 -74 L26 -58 L56 -66 L58 -36 L76 -20 L62 4 L74 34 L52 46 L58 70 L26 58 L6 74 L-16 60 L-46 70 L-52 46 L-76 30 L-62 6 L-74 -22 L-56 -30Z"/>` +
+                [-70, -42, -14, 14, 42, 70].map((x, i) => `<path d="M${x - 9} -96 L${x} ${-52 + (i % 3) * 9} L${x + 9} -96Z" fill="#bfe6ff" stroke="#5a9ac8" stroke-width="2.4" stroke-linejoin="round"/>`).join("")),
+        ammo: `<svg viewBox="-24 -22 60 44"><ellipse rx="19" ry="15" fill="#eaf6ff"/><circle cx="18" cy="-7" r="9" fill="#cfeaff"/><circle cx="22" cy="9" r="7" fill="#cfeaff"/>${flake(11, "#5a9ac8")}</svg>`,
+        puff: `<svg viewBox="-30 -30 60 60">${spray("", 0, 0, 8, 21, () => flake(6, "#fff"))}${flake(12, "#bfe6ff")}</svg>`
+    };
+
+    // Thunderhead goes black, raises its bolt and brings the whole sky down
+    const bolt = (s = 1) => `<g transform="scale(${s})"><path d="M10 -62 L-24 6 L-3 6 L-16 62 L28 -12 L6 -12 L28 -62Z" fill="#ffe14a" ${st(4)}/><path d="M13 -54 L-12 0 L4 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+    S.rain = {
+        attack: "Sky Strike", word: "DRY", hit: "zap", throw: "drop", y: 50,
+        back: () => bit("g-dark", 120, 112, `<rect x="-100" y="-100" width="200" height="200" fill="#0a0c22" opacity=".55"/>`) + times(12, i => bit("g-fall", 32 + (i * 47) % 178, 10, `<path d="M3 0 L-3 20" stroke="#8ac8ff" stroke-width="3.5" stroke-linecap="round"/>`, i)),
+        front: () => bit("g-bolt", 70, 124, bolt(1.35)) + bit("g-bolt", 176, 150, `<g transform="scale(-1 1)">${bolt(.9)}</g>`, 1) +
+            spray("g-out", 72, 186, 11, 70, i => i % 2 ? `<path d="M-8 0 L0 -3 8 0 0 3Z" fill="#fff6a0"/>` : `<circle r="3.5" fill="#8ac8ff"/>`),
+        ammo: `<svg viewBox="-32 -66 64 132" preserveAspectRatio="xMidYMax meet">${bolt(1)}</svg>`,
+        puff: `<svg viewBox="-30 -30 60 60">${spray("", 0, 0, 9, 22, i => `<path d="M-6 0 L0 -3 7 0 0 3Z" fill="${i % 2 ? "#fff6a0" : "#8ac8ff"}"/>`)}</svg>`
+    };
+
+    // Sir Squall fills its cheeks and blows a gale that tumbles everything away
+    const swirl = (c = "#fff") => `<path d="M-30 0 H8 C24 0 26 -22 10 -22 C-2 -22 -2 -8 8 -8" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+    const leaf = (c = "#8fd05a") => `<path d="M0 -9 Q9 0 0 10 Q-9 0 0 -9Z" fill="${c}" ${st(2)}/>`;
+    S.sky = {
+        attack: "Gale Force", word: "HAT", hit: "fly", throw: "shot", y: 56,
+        back: () => times(7, i => bit("g-wind", 150 + (i % 3) * 24, 40 + i * 24, swirl(i % 2 ? "#fff" : "#d6f0ff"), i)),
+        front: () => times(4, i => bit("g-ring", 120, 138, `<circle r="19" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="30 12"/>`, i)) +
+            spray("g-launch", 120, 138, 12, 120, i => leaf(["#8fd05a", "#ffd23f", "#fff"][i % 3])),
+        ammo: `<svg viewBox="-36 -30 72 44">${swirl()}<path d="M-18 10 H22" stroke="#d6f0ff" stroke-width="4" stroke-linecap="round"/></svg>`,
+        puff: `<svg viewBox="-30 -30 60 60">${spray("", 0, 0, 8, 22, i => `<g transform="rotate(${i * 45}) scale(.75)">${leaf(i % 2 ? "#8fd05a" : "#fff")}</g>`)}</svg>`
+    };
+
+    // The Sphinx rises, its eyes fill with the noon sun, and the gaze turns all it meets to sand
+    const flare = (r, c) => `<circle r="${r}" fill="${c}" opacity=".45"/><circle r="${r * .5}" fill="#fff3a0"/><path d="M0 ${-r * 2.1} L${r * .22} ${-r * .22} L${r * 2.1} 0 L${r * .22} ${r * .22} L0 ${r * 2.1} L${-r * .22} ${r * .22} L${-r * 2.1} 0 L${-r * .22} ${-r * .22}Z" fill="#fffbe0"/>`;
+    S.desert = {
+        attack: "Noon Gaze", word: "OLD", hit: "sand", throw: "beam", y: 34,
+        back: () => bit("g-sun", 120, 80, times(14, i => `<path d="M0 -42 L6 -112 -6 -112Z" fill="#ffd84a" transform="rotate(${i * 360 / 14})"/>`)),
+        front: () => spray("g-in", 120, 80, 12, 84, () => `<circle r="4" fill="#ffe27a"/>`) +
+            [108, 131].map((x, i) => bit("g-beam", x, 80, `<path d="M-5 0 L${i ? 4 : -62} 140 L${i ? 62 : -4} 140 L5 0Z" fill="#ffe14a" opacity=".85"/><path d="M-2 0 L${i ? 22 : -44} 140 L${i ? 44 : -22} 140 L2 0Z" fill="#fffbe0"/>`, i)).join("") +
+            [108, 131].map((x, i) => bit("g-eye", x, 80, flare(9, "#ffb01a"), i)).join("") +
+            spray("g-out", 120, 188, 12, 80, i => `<circle r="${3 + (i % 3) * 2}" fill="${i % 2 ? "#e8c070" : "#c89a4a"}"/>`, 180, 180),
+        ammo: `<svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 0 L100 8 100 12 0 20Z" fill="#ffd23f" opacity=".85"/><path d="M0 6 L100 9.4 100 10.6 0 14Z" fill="#fffbe0"/></svg>`,
+        puff: `<svg viewBox="-30 -30 60 60">${spray("", 0, 0, 12, 23, i => `<circle r="${2.5 + (i % 3) * 1.6}" fill="${i % 2 ? "#e8c070" : "#c89a4a"}"/>`)}</svg>`
+    };
+
+    // The Ringmaster levels his horn and fires the whole show at once
+    const ribbon = c => `<path d="M-10 0 q5 -8 10 0 t10 0" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
+    const party = ["#ff5c6a", "#ffd23f", "#4ac8ff", "#7ad07a", "#c88aff"];
+    const confetti = i => i % 3 === 0 ? ribbon(party[i % 5]) : i % 3 === 1 ? `<rect x="-5" y="-3" width="10" height="6" rx="1.5" fill="${party[i % 5]}" ${st(1.6)}/>` : `<path d="M0 -8 L2.4 -2.4 8 0 2.4 2.4 0 8 -2.4 2.4 -8 0 -2.4 -2.4Z" fill="${party[i % 5]}" ${st(1.6)}/>`;
+    S.carnival = {
+        attack: "Grand Finale", word: "ACT", hit: "fly", throw: "arc", y: 40,
+        back: () => times(2, i => bit("g-spot", i ? 196 : 44, 10, `<path d="M-5 0 L-34 200 L34 200 L5 0Z" fill="#fff6c0" opacity=".42"/>`, i)) +
+            [[56, 52], [184, 44], [120, 26]].map(([x, y], k) => bit("g-firework", x, y, times(10, i => `<path d="M0 -9 V-26" stroke="${party[(i + k) % 5]}" stroke-width="4" stroke-linecap="round" transform="rotate(${i * 36})"/>`), k)).join(""),
+        front: () => spray("g-spit", 206, 86, 20, 128, confetti, 90, 170) + bit("g-muzzle", 206, 86, flare(12, "#ff8a3a")),
+        ammo: `<svg viewBox="-24 -20 48 40"><circle r="14" fill="#ff5c6a" ${st()}/><path d="M-14 -2 Q0 8 14 -2" fill="none" stroke="#fff" stroke-width="4"/><path d="M12 -8 L22 -14 M13 6 L23 10 M3 -14 L6 -20" stroke="#ffd23f" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+        puff: `<svg viewBox="-30 -30 60 60">${spray("", 0, 0, 12, 22, confetti)}</svg>`
+    };
+
+    // Glitch marches, tears the picture apart and rains pixel lasers
+    const px = (c, w = 8, h = 8) => `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="${c}"/>`;
+    const laser = `<rect x="-4" y="-16" width="8" height="32" fill="#39ff9a"/><rect x="-1.5" y="-16" width="3" height="32" fill="#fff"/><rect x="-4" y="20" width="8" height="6" fill="#39ff9a" opacity=".6"/>`;
+    S.arcade = {
+        attack: "Pixel Barrage", word: "WIN", hit: "glitch", throw: "shot", y: 58,
+        back: () => times(14, i => bit("g-block", 36 + (i * 59) % 170, 28 + (i * 43) % 164, px(["#2ae8ff", "#ff2bd6", "#ffe14a"][i % 3], 10 + (i % 4) * 7, 7), i)),
+        front: () => [68, 96, 144, 172].map((x, i) => bit("g-laser", x, 130, laser, i)).join("") +
+            spray("g-out", 120, 190, 14, 84, i => px(["#39ff9a", "#fff", "#2ae8ff"][i % 3]), 180, 180) +
+            bit("g-bars", 120, 112, [[-74, 9, "#2ae8ff"], [-30, 5, "#ff2bd6"], [8, 13, "#2ae8ff"], [44, 4, "#ffe14a"], [66, 8, "#ff2bd6"]].map(([y, h, c]) => `<rect x="-100" y="${y}" width="200" height="${h}" fill="${c}" opacity=".6"/>`).join("")),
+        ammo: `<svg viewBox="-24 -14 56 28"><rect x="-18" y="-9" width="26" height="6" fill="#39ff9a"/><rect x="-6" y="3" width="30" height="6" fill="#39ff9a"/><rect x="-18" y="-8" width="9" height="3" fill="#fff"/><rect x="-6" y="4" width="9" height="3" fill="#fff"/><rect x="14" y="-8" width="6" height="4" fill="#2ae8ff"/></svg>`,
+        puff: `<svg viewBox="-30 -30 60 60">${spray("", 0, 0, 12, 22, i => px(["#39ff9a", "#ff2bd6", "#2ae8ff"][i % 3], 7, 7))}</svg>`
+    };
+
+    // Mega Unit X locks on, drinks in power and empties its core at you
+    S.robot = {
+        attack: "Core Cannon", word: "BUG", hit: "burn", throw: "beam", y: 52,
+        back: () => bit("g-hazard", 120, 112, `<circle r="92" fill="none" stroke="#ff4a3a" stroke-width="12" stroke-dasharray="18 14" opacity=".75"/>`),
+        front: () => spray("g-in", 120, 128, 14, 94, i => `<rect x="-3" y="-3" width="6" height="6" fill="${i % 2 ? "#ffb01a" : "#fff3a0"}"/>`) +
+            bit("g-lock", 120, 128, `<g fill="none" stroke="#ff2a2a" stroke-width="5" stroke-linecap="round"><circle r="38"/><path d="M0 -56 V-28 M0 28 V56 M-56 0 H-28 M28 0 H56"/></g>`) +
+            bit("g-blast", 120, 128, flare(30, "#ff7a1a")) + times(3, i => bit("g-ring", 120, 128, `<circle r="22" fill="none" stroke="#ffb01a" stroke-width="6"/>`, i)) +
+            spray("g-out", 120, 128, 12, 96, i => `<path d="M-6 -4 L7 -2 2 6Z" fill="${i % 2 ? "#ffb01a" : "#9aa3b5"}" ${st(1.8)}/>`),
+        ammo: `<svg viewBox="0 0 100 20" preserveAspectRatio="none"><rect y="3" width="100" height="14" rx="6" fill="#ff7a1a" opacity=".85"/><rect y="7" width="100" height="6" rx="3" fill="#fff3a0"/></svg>`,
+        puff: `<svg viewBox="-30 -30 60 60"><circle r="15" fill="#ff7a1a"/><circle r="8" fill="#fff3a0"/>${spray("", 0, 0, 8, 23, () => `<circle r="3.5" fill="#ffb01a"/>`)}</svg>`
+    };
+
+    // The Phantom Librarian calls the books into orbit, then silences the room and flings them
+    const book = c => `<path d="M-14 -9 Q-7 -13 0 -8 Q7 -13 14 -9 V9 Q7 5 0 10 Q-7 5 -14 9Z" fill="${c}" ${st(2.4)}/><path d="M0 -8 V10 M-9 -5 L-4 -4 M4 -4 L9 -5 M-9 0 L-4 1 M4 1 L9 0" stroke="#fff" stroke-width="2"/>`;
+    const BOOKS = ["#c0453a", "#3a6ac0", "#3a9a55", "#a0589a", "#d8962a"];
+    S.library = {
+        attack: "Silence", word: "PSS", hit: "lift", throw: "shot", y: 50,
+        back: () => bit("g-cover", 120, 112, `<rect x="-100" y="-100" width="200" height="200" fill="#062a26" opacity=".5"/>`) + times(4, i => bit("g-ring", 120, 116, `<circle r="30" fill="none" stroke="#a8ffe4" stroke-width="3.5"/>`, i)),
+        front: () => times(7, i => bit("g-orbit", 120, 118, book(BOOKS[i % 5]), i, `--a:${(i * 360 / 7).toFixed(0)}deg`)) +
+            bit("g-shout", 120, 190, `<text text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="40" fill="#e8fff6" stroke="${INK}" stroke-width="6" paint-order="stroke">Shhh!</text>`),
+        ammo: `<svg viewBox="-18 -15 36 30">${book("#c0453a")}</svg>`,
+        puff: `<svg viewBox="-30 -30 60 60">${spray("", 0, 0, 6, 22, i => `<rect x="-5" y="-6" width="10" height="12" fill="#fff8e0" ${st(1.4)} transform="rotate(${i * 40})"/>`)}</svg>`
+    };
+
+    // Magma Wyrm rears back and breathes a wall of fire
+    const flame = (s = 1) => `<g transform="scale(${s})"><path d="M0 -17 C9 -6 13 0 11 8 C9 17 -9 17 -11 8 C-13 0 -6 -3 -5 -9 C-1 -6 -2 -11 0 -17Z" fill="#ff6a1a" ${st(2.2)}/><path d="M0 -3 C5 3 6 6 5 9 C3 14 -3 14 -5 9 C-6 5 -2 2 0 -3Z" fill="#ffe14a"/></g>`;
+    S.volcano = {
+        attack: "Inferno", word: "ASH", hit: "burn", throw: "beam", y: 42,
+        back: () => times(12, i => bit("g-ember", 36 + (i * 53) % 172, 206, `<circle r="${2.5 + (i % 3)}" fill="${i % 2 ? "#ffb01a" : "#ff5a1a"}"/>`, i)),
+        front: () => spray("g-breath", 120, 108, 18, 84, i => flame(.8 + (i % 3) * .28), 18, 150) +
+            bit("g-wall", 120, 206, times(9, i => `<g transform="translate(${-96 + i * 24} ${-18 - (i % 3) * 14})">${flame(1.9 + (i % 2) * .7)}</g>`)) +
+            bit("g-muzzle", 120, 108, flare(13, "#ff6a1a")),
+        ammo: `<svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M100 12 C74 12 52 -2 30 3 C18 -3 6 4 2 10 C10 11 4 17 0 18 C8 22 14 30 28 25 C54 32 74 18 100 18Z" fill="#ff6a1a"/><path d="M100 13.5 C74 14 52 8 28 11 C18 10 12 15 10 16 C24 21 60 22 100 16.5Z" fill="#ffe14a"/></svg>`,
+        puff: `<svg viewBox="-30 -30 60 60">${spray("", 0, 0, 7, 17, () => flame(.8))}${flame(1.2)}</svg>`
+    };
+
+    // The Void opens its eye wide and a singularity swallows the stars
+    const star4 = (c = "#fff", s = 7) => `<path d="M0 ${-s} L${s * .27} ${-s * .27} L${s} 0 L${s * .27} ${s * .27} L0 ${s} L${-s * .27} ${s * .27} L${-s} 0 L${-s * .27} ${-s * .27}Z" fill="${c}"/>`;
+    S.space = {
+        attack: "Singularity", word: "SUN", hit: "pull", throw: "shot", y: 52,
+        back: () => bit("g-disc", 120, 114, [94, 76, 60].map((r, i) => `<ellipse rx="${r}" ry="${r * .5}" fill="none" stroke="${["#6a3ad0", "#b06aff", "#ffb8f0"][i]}" stroke-width="${9 - i * 2}" stroke-dasharray="${r} ${r * .4}"/>`).join("")),
+        front: () => spray("g-in", 120, 114, 20, 108, i => star4(["#fff", "#c8a8ff", "#ffe27a"][i % 3], 6 + (i % 3) * 2)) +
+            bit("g-hole", 120, 114, `<circle r="35" fill="#b06aff" opacity=".6"/><circle r="27" fill="#05010f"/><circle r="30" fill="none" stroke="#ffd8ff" stroke-width="3"/>`) +
+            times(3, i => bit("g-ring", 120, 114, `<circle r="30" fill="none" stroke="#e0b8ff" stroke-width="5"/>`, i)) +
+            spray("g-out", 120, 114, 14, 100, i => star4(i % 2 ? "#fff" : "#b06aff", 9)),
+        ammo: `<svg viewBox="-22 -20 56 40"><circle r="17" fill="#b06aff" opacity=".55"/><circle r="12" fill="#05010f" stroke="#ffd8ff" stroke-width="2.5"/><path d="M14 -9 H28 M17 0 H32 M14 9 H28" stroke="#b06aff" stroke-width="3" stroke-linecap="round"/></svg>`,
+        puff: `<svg viewBox="-30 -30 60 60"><circle r="20" fill="#b06aff" opacity=".5"/><circle r="13" fill="#05010f"/>${spray("", 0, 0, 8, 24, () => star4("#fff", 5))}</svg>`
+    };
+
+    // The Cursed Angel lifts both wings and calls down a pillar of judgment
+    const plume = c => `<path d="M0 -14 C9 -6 8 8 0 15 C-8 8 -9 -6 0 -14Z" fill="${c}" ${st(2)}/><path d="M0 -10 V13" stroke="${INK}" stroke-width="1.3"/>`;
+    S.rift = {
+        attack: "Judgment", word: "VOW", hit: "holy", throw: "drop", y: 50,
+        back: () => bit("g-halo", 120, 82, `<circle r="74" fill="none" stroke="#ffd861" stroke-width="5"/><circle r="62" fill="none" stroke="#fff3b0" stroke-width="2.5" stroke-dasharray="6 10"/>` + times(12, i => `<path d="M0 -80 L4 -104 -4 -104Z" fill="#ffd861" transform="rotate(${i * 30})"/>`)),
+        front: () => bit("g-pillar", 120, 112, `<rect x="-46" y="-100" width="92" height="200" fill="#ffe9a0" opacity=".28"/><rect x="-24" y="-100" width="48" height="200" fill="#fff7d0" opacity=".34"/><rect x="-7" y="-100" width="14" height="200" fill="#fff" opacity=".7"/>`) +
+            times(10, i => bit("g-drift", 38 + (i * 47) % 168, 26, plume(i % 2 ? "#fff" : "#4a2a7a"), i)) +
+            times(3, i => bit("g-ring", 120, 188, `<ellipse rx="30" ry="9" fill="none" stroke="#ffd861" stroke-width="5"/>`, i)),
+        ammo: `<svg viewBox="0 0 40 100" preserveAspectRatio="none"><rect x="4" width="32" height="100" fill="#ffe9a0" opacity=".55"/><rect x="12" width="16" height="100" fill="#fff7d0"/></svg>`,
+        puff: `<svg viewBox="-30 -30 60 60">${spray("", 0, 0, 8, 21, i => `<g transform="rotate(${i * 45}) scale(.65)">${plume(i % 2 ? "#fff" : "#ffd861")}</g>`)}</svg>`
+    };
+
+    // Poseidon drives the trident down: lightning runs off the points and a wave takes the glass
+    const trident = `<path d="M40 0 H-16 M-16 -13 V13 M-16 -13 H-34 M-16 0 H-38 M-16 13 H-34" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 0 H-16 M-16 -13 V13 M-16 -13 H-34 M-16 0 H-38 M-16 13 H-34" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const surf = `<path d="M-110 10 C-92 -28 -70 -28 -62 -4 C-48 -36 -18 -36 -10 -6 C6 -40 34 -36 42 -8 C56 -32 88 -30 96 -2 C100 -12 106 -14 112 -12 V130 H-110Z" fill="#1f9ad0" ${st(3.5)}/><path d="M-96 -6 Q-84 -22 -70 -16 M-44 -12 Q-32 -28 -18 -20 M10 -14 Q22 -30 36 -22 M62 -12 Q74 -24 88 -16" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="-50" cy="26" r="6" fill="#bff0ff"/><circle cx="30" cy="40" r="8" fill="#bff0ff"/><circle cx="66" cy="20" r="4" fill="#bff0ff"/>`;
+    S.atlantis = {
+        attack: "Tidal Wrath", word: "MAP", hit: "fly", throw: "shot", y: 52,
+        back: () => times(4, i => bit("g-ring", 190, 42, `<circle r="17" fill="none" stroke="#bff6ff" stroke-width="4"/>`, i)),
+        front: () => [[150, 74, .78, 35], [196, 108, .95, -8], [112, 40, .6, 80]].map(([x, y, s, r], i) => bit("g-bolt", x, y, `<g transform="rotate(${r}) scale(${s})">${bolt(1)}</g>`, i)).join("") +
+            bit("g-surf", 120, 206, surf) + spray("g-out", 120, 150, 12, 92, i => `<circle r="${3 + (i % 3) * 2}" fill="${i % 2 ? "#bff6ff" : "#fff"}"/>`, 180, 180),
+        ammo: `<svg viewBox="-44 -22 90 44">${trident}</svg>`,
+        puff: `<svg viewBox="-30 -30 60 60">${spray("", 0, 0, 11, 22, i => `<circle r="${3 + (i % 3) * 1.8}" fill="${i % 2 ? "#bff6ff" : "#1f9ad0"}"/>`)}<circle r="11" fill="#e8fbff"/></svg>`
+    };
+
+    // The Sandworm dives under, then comes up mouth first and swallows the lot
+    const grain = i => `<circle r="${3 + (i % 3) * 2.4}" fill="${["#e8c070", "#c89a4a", "#f4dca0"][i % 3]}" ${st(1.4)}/>`;
+    S.dunes = {
+        attack: "Devour", word: "EAT", hit: "swallow", throw: "charge", y: 56,
+        back: () => times(12, i => bit("g-gust", 30 + (i * 61) % 180, 40 + (i * 37) % 150, `<path d="M0 0 h16" stroke="#f4dca0" stroke-width="3" stroke-linecap="round"/>`, i)),
+        front: () => bit("g-mound", 120, 180, `<path d="M-66 18 C-48 14 -34 -26 0 -28 C34 -26 48 14 66 18Z" fill="#d8a85a" ${st(3.5)}/><path d="M-4 -26 L-12 -8 2 0 -6 16 M-4 -26 L12 -10 8 4 20 16 M-34 -4 L-22 6 M34 -4 L24 8" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
+                [-46, -18, 22, 50].map((x, i) => `<circle cx="${x}" cy="${-34 - (i % 2) * 16}" r="${4 + (i % 3) * 2}" fill="#f4dca0" ${st(1.6)}/>`).join("")) +
+            spray("g-geyser", 112, 200, 18, 96, grain, 196, 148) +
+            bit("g-maw", 120, 112, `<circle r="92" fill="#8a4a22"/><circle r="74" fill="#3a1206"/><circle r="26" fill="#ffb01a"/><circle r="13" fill="#fff3a0"/>` +
+                [[74, 22, 15], [52, 16, 12], [34, 12, 10]].map(([r, h, n], k) => times(n, i => `<path d="M-7 ${-r} L0 ${-r + h} L7 ${-r}Z" fill="#fff6e0" ${st(1.8)} transform="rotate(${i * 360 / n + k * 17})"/>`)).join("")),
+        ammo: `<svg viewBox="-20 -16 40 32"><circle r="9" fill="#f4dca0" ${st(1.6)}/><circle cx="12" cy="6" r="5" fill="#e8c070"/><circle cx="-11" cy="-7" r="4" fill="#c89a4a"/></svg>`,
+        puff: `<svg viewBox="-30 -30 60 60">${spray("", 0, 0, 13, 22, grain)}</svg>`
+    };
+
+    // The Lava Beast heaves both fists up and brings the mountain down on the floor
+    const rock = i => `<path d="M-8 3 L-4 -8 6 -6 9 3 0 9Z" fill="${i % 2 ? "#4a3038" : "#ff6a1a"}" ${st(2)}/>`;
+    S.cave = {
+        attack: "Magma Slam", word: "GEM", hit: "burn", throw: "ground", y: 80,
+        back: () => times(5, i => bit("g-erupt", 40 + i * 40, 206, `<path d="M-12 0 C-8 -40 -16 -70 0 -${110 + (i % 2) * 36} C16 -70 8 -40 12 0Z" fill="#ff6a1a"/><path d="M-5 0 C-3 -34 -7 -56 0 -${80 + (i % 2) * 30} C7 -56 3 -34 5 0Z" fill="#ffe14a"/>`, i)),
+        front: () => bit("g-quake", 120, 194, `<path d="M0 -6 L-30 4 -44 -4 -74 8 -96 4 M0 -6 L26 6 48 -2 70 10 96 6 M0 -6 L-12 12 -4 22 M26 6 L22 20 M-44 -4 L-56 -18 M48 -2 L62 -16" fill="none" stroke="#ffe14a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`) +
+            spray("g-geyser", 120, 192, 16, 104, rock, 194, 152) + bit("g-blast", 120, 192, flare(24, "#ff6a1a")),
+        ammo: `<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M100 34 L84 28 L72 36 L56 24 L42 34 L26 22 L14 32 L0 28" fill="none" stroke="#ff6a1a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M100 34 L84 28 L72 36 L56 24 L42 34 L26 22 L14 32 L0 28" fill="none" stroke="#ffe14a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`,
+        puff: `<svg viewBox="-30 -30 60 60">${spray("", 0, 0, 7, 21, () => flame(.7))}${spray("", 0, 0, 6, 13, rock, 30)}</svg>`
     };
 
     // ---- putting a scene together ----
