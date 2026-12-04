@@ -5,26 +5,21 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
-- [ ] **Difficulty slope: pick the curve.** ![Predicted difficulty of every world](docs/difficulty-slope.svg)
-      This is a prediction from the shipped puzzles, not from anyone playing: work = answers x clue level (easy 1,
-      medium 1.5, expert 2) x how uncommon the words are. Pushing = that work divided by the boss's own solving time
-      (attacks, which also come faster later, aren't counted).
-      What stands out: a normal level grows 7 times from Notebook to Deep Space, with the sharpest jump at Volcano
-      (3.7 to 6.9, when the boards become 9x9). Boss fights grow far more, 34 times, mostly from extra phases (the
-      Void has 5). How hard each boss pushes only doubles. Acorn Woods to Coral Reef push less than Notebook's boss.
-      Choose one, or give me your own numbers:
-      - **A, gentle:** Volcano and Deep Space levels 1 to 4 become 7x7 (they drop from 6.9 to 3.7, so levels top out
-        near 4), and final bosses get shorter: Robot and Volcano 2 phases (21 to 14), the Void 3 (34 to 21). Needs new
-        7x7 puzzles for those 8 levels (I'd build and clue them by hand, no API).
-      - **B, shorter finals only:** keep every puzzle; just the phase cuts above. A quick change.
-      - **C, keep it.** Only speed up or slow down particular bosses you name.
-      **Also found, and probably a bug (the chart shows the game as it is):** a boss's solving speed keeps rising
-      with its place in your map, and secret worlds sit after the 15, so their bosses solve far faster than the Void
-      allows for. The Great Hollow, found after the third world, pushes about as hard as Magma Wyrm. And because the
-      place counts only the secret worlds you've found, the same boss gets faster the more others you have (the chart
-      assumes all are found). My suggested fix: pace a secret boss as the world after its parent (the Rift after the
-      Void). Say yes and I'll make it.
-
+- [ ] **Difficulty slope: option A is in.** ![Predicted difficulty of every world](docs/difficulty-slope.svg)
+      Volcano Island's and Deep Space's levels 1 to 4 are now 7x7 (new puzzles, hand-written clues, no API), and they
+      measure about 4.1 against Notebook's 1 (the other late worlds are 3.7 to 3.8). The Robot and Volcano bosses have
+      2 phases and the Void 3, so the final fights total about 14, 14 and 21 (they were 21, 21 and 34). The secret
+      bosses bug is fixed: each one now solves at the speed of the world after its parent. Play a late level and a
+      late boss and say if it should go further either way.
+      Songs that no longer play (the files are still there): Steel Commander (Robot, third phase), Carnage (Volcano,
+      third), Claimed by the Void and Trance Boss Battle (the Void, now Outworld, The Final Mega Boss, Pandemia).
+- [ ] **Account card, top right.** It shows your whole icon and banner and stays on the top row in every world (the
+      bar makes room to its left in worlds with wide letters). The logo stands clear of the AFK button.
+- [ ] **Quests after the campaign.** Quests are picked from a fixed bank by the date, the same for everyone. Once every
+      campaign level is cleared (secret worlds too), campaign quests are swapped for others.
+- [ ] **Clue bar.** Your answer sits under the clue in large boxes, in place of the crossing clue.
+- [ ] **Boxes.** Waiting boxes glow on the results card; coins come up in about 1 General Box in 5.
+- [ ] **Letter color.** In the Collection's Highlights tab: pick a color for your letters, over any font's colors.
 - [ ] **Icons, banners and the other new rewards.** Open the Collection (Home > Quests, or the account page's Change
       Icon). To try them all without earning them, turn on the campaign's Unlock All. Every one of the twenty bosses
       has an icon and a lair banner with its own attack; every companion has an icon and a hideout banner with its own
