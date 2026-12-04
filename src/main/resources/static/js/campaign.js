@@ -449,9 +449,12 @@ const Campaign = (() => {
             const b = $(id), to = neighbour(si, k), there = map[to];
             b.hidden = !there;
             if (!there) continue;
-            const name = Worlds.byId[there.world].name;
-            b.replaceChildren(miniIsle(to), U.el("span", { class: "ws-edge-name" }, icon(k < 0 ? "back" : "next"), U.el("span", { text: name })));
-            b.setAttribute("aria-label", `${k < 0 ? "Previous" : "Next"} world: ${name}`);
+            const name = Worlds.byId[there.world].name, shut = !sectionOpen(to);
+            // (the way to a locked world shows where the road goes, and can't be taken yet)
+            b.disabled = shut;
+            b.replaceChildren(miniIsle(to), U.el("span", { class: "ws-edge-name" }, icon(shut ? "lock" : k < 0 ? "back" : "next"), U.el("span", { text: name })));
+            b.setAttribute("aria-label", `${k < 0 ? "Previous" : "Next"} world: ${name}${shut ? ", locked" : ""}`);
+            b.title = shut ? "Locked" : "";
         }
         drawHero();
         drawSecret();
@@ -462,7 +465,7 @@ const Campaign = (() => {
     // ---------------------------------------------------------------------------------------------
     // The bar along the top: Exit, the Atlas (every world), the world on stage, stars, coins, the Everbook
     // ---------------------------------------------------------------------------------------------
-    $("#cm-exit").append(icon("back"));
+    $("#cm-exit").prepend(icon("home"));
     $("#cm-book").prepend(icon("book"));
     $("#cm-atlas").prepend(icon("map"));
     function drawBar() {
@@ -1143,7 +1146,6 @@ const Campaign = (() => {
         const main = map.filter(s => !s.secret), won = main.filter(s => data.levels[keyOf(s.world, 5)]).length, found = foundSecrets().length, t = totals();
         at.head.replaceChildren(
             U.el("div", { class: "at-title" },
-                U.el("a", { class: "at-round", href: "#", "aria-label": "Exit to Home", title: "Exit to Home" }, icon("back")),
                 U.el("div", {}, U.el("h2", { text: "The Atlas" }), U.el("p", { text: `${won} of ${main.length} Pages Won Back` + (found ? ` · ${plural(found, "Secret World")} Found` : "") }))),
             U.el("div", { class: "at-status" },
                 U.el("span", { class: "ws-chip", title: "Campaign stars" }, icon("star"), U.el("b", { text: String(t.stars) }), U.el("span", { text: ` / ${t.max * 3}` })),
@@ -1268,9 +1270,9 @@ const Campaign = (() => {
         Mascot.hush();
         const scene = U.el("div", { class: "at-scene" });
         const head = U.el("header", { class: "at-book-head" }), page = U.el("div", { class: "at-page", "aria-live": "polite" });
-        const tools = U.el("div", { class: "at-tools", role: "group", "aria-label": "The view" },
-            U.el("button", { type: "button", "aria-label": "Zoom in", text: "+", onclick: () => at.view.zoomBy(1.3) }), U.el("button", { type: "button", "aria-label": "Zoom out", text: "−", onclick: () => at.view.zoomBy(1 / 1.3) }),
-            U.el("button", { type: "button", class: "wide", text: "Where I Am", onclick: () => atlasFocus(heroSpot().si) }));
+        const tools = U.el("div", { class: "at-tools", role: "group", "aria-label": "The atlas" },
+            U.el("a", { class: "wide", href: "#" }, icon("home"), "Return to Main Menu"),
+            U.el("button", { type: "button", class: "wide", onclick: () => atlasFocus(heroSpot().si) }, icon("locate"), "Where Am I"));
         atlasEl.replaceChildren(scene, tools, U.el("aside", { class: "at-card" }, head, page));
         atlasEl.hidden = false;
         atlasEl.classList.remove("out", "diving");
@@ -5232,8 +5234,10 @@ const Campaign = (() => {
     }
     $("#cm-book").addEventListener("click", () => openBook("contents"));
     $("#cm-atlas").addEventListener("click", () => openAtlas());
-    $("#cm-prev").addEventListener("click", () => go(neighbour(data.section, -1)));
-    $("#cm-next").addEventListener("click", () => go(neighbour(data.section, 1)));
+    // a step along the road (the side islands, the arrow keys, a swipe): only to a world that's open
+    const step = k => { const to = neighbour(data.section, k); if (map[to] && sectionOpen(to)) go(to); };
+    $("#cm-prev").addEventListener("click", () => step(-1));
+    $("#cm-next").addEventListener("click", () => step(1));
     // The story (story.js): the Everbook's pages, one per world, won back by beating its boss
     function storyPages() {
         return (map || []).filter(s => !s.secret).map(s => ({ world: s.world, name: Worlds.byId[s.world] ? Worlds.byId[s.world].name : s.world, boss: bossOf(s.world).name,
@@ -5254,8 +5258,8 @@ const Campaign = (() => {
     addEventListener("keydown", e => {
         if (atlasOn) { if (!e.ctrlKey && !e.metaKey && !e.altKey && !bookOn() && !FX.playing && !document.querySelector("#overlay .results, .ask-modal, .hm-modal, .sc-layer")) atlasKey(e); return; }
         if (!onStage() || diving || e.ctrlKey || e.metaKey || e.altKey || FX.playing || document.querySelector("#overlay .results, .ask-modal, .hm-modal") || e.target.closest("input, textarea, select")) return;
-        if (e.key === "ArrowLeft") { e.preventDefault(); go(neighbour(data.section, -1)); }
-        else if (e.key === "ArrowRight") { e.preventDefault(); go(neighbour(data.section, 1)); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
         else if (/^[1-5]$/.test(e.key) && LV(data.section).includes(+e.key)) pickLevel(+e.key);
         else if (e.key === "Enter" && !e.target.closest("button, a") && unlocked(data.section, data.sel)) dive(data.sel);
         else if (e.key === "m" || e.key === "M") openAtlas();
@@ -5269,7 +5273,7 @@ const Campaign = (() => {
         if (!touchAt || !map) return;
         const dx = e.changedTouches[0].clientX - touchAt[0], dy = e.changedTouches[0].clientY - touchAt[1];
         touchAt = null;
-        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(data.section + (dx < 0 ? 1 : -1));
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
     });
     stage.addEventListener("click", e => { if (e.target === stage || e.target === stopsEl) pageEl.classList.remove("up"); });
     pageEl.addEventListener("click", e => {

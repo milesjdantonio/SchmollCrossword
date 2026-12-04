@@ -35,6 +35,17 @@ the right side. Then make the islands for the worlds just as detailed as the atl
 - [x] (added mid-task) The star puzzle on Deep Space is gone: the Celestial Rift opens by itself when the Void falls,
       with its arrival scene. Off-screen leaks fixed: the omen's blinking sounded inside levels (its timer never
       stopped), and the Everbook page's companion portrait kept redrawing every frame in levels and on Home
+- [x] Campaign (added mid-task): "Return to Main Menu" at the top left of the Atlas and the island (the book's arrow
+      is gone); "Where Am I"; the side islands only take you to unlocked worlds (also arrow keys and swipes)
+- [ ] Campaign: the Atlas always fully zoomed out, a much clearer "you are here"; "Where Am I" scrolls the map to you
+      with an animation that makes it unmistakable
+- [ ] Campaign: greatly improve the Atlas's book page
+- [ ] Campaign: the rock under each island follows its shape and is joined to it
+- [ ] Account: its own square-like bubble beside the top bar, showing an icon and banner (default: the game's logo)
+- [ ] Boxes: nothing cut off at the top of the opening screen or in the scrolling reel; rewards on black, not white;
+      the open-box button on the finished-puzzle screen keeps up; each box's name matches what it gives ("there is a
+      paint box, but no paint reward")
+- [ ] Quests: 8 weekly challenges besides the badge; the badge goal across the bottom of that screen, left to right
 - [ ] Rewards (added mid-task): player icons and banners for accounts, shown on the leaderboards; at least 50 options
       for every reward kind; moving ones (a moving rainbow highlight, animated boss banners); box kinds: keep General,
       remove Daily and Weekly, and sometimes a box for one reward kind (Banner Box, Font Box...), General most common
