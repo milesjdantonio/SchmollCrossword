@@ -192,11 +192,11 @@
 
 /* ---------- your look: the account card beside the top bar, the account and Stats pages ---------- */
 .me-icon.worn { background: none; }
-.me-icon .pi { --pi: 38px; }
+.me-icon .pi { --pi: 44px; }
 .me-banner .bn { position: absolute; inset: 0; box-shadow: none; }
-.me-banner .bn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(10, 6, 20, .38) 40%, rgba(10, 6, 20, .2)); }
-.me-banner .bn-lair .bn-boss { right: -22%; opacity: .5; }
-@media (max-width: 700px) { .me-icon .pi { --pi: 32px; } }
+.me-banner .bn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 20%, rgba(10, 6, 20, .34) 45%, transparent 68%); }
+.me-banner .bn-lair .bn-boss { right: 3%; top: 4%; bottom: 3%; }
+@media (max-width: 780px) { .me-icon .pi { --pi: 34px; } }
 .look-card { position: relative; isolation: isolate; display: flex; align-items: center; gap: 14px; width: 100%; height: 96px; padding: 0 18px; overflow: hidden; border-radius: 16px; color: #fff; text-align: left; }
 .look-card > .bn { position: absolute; inset: 0; z-index: -1; }
 .look-card .pi { --pi: 64px; }

@@ -404,7 +404,7 @@
 @keyframes g-quake { 0%, 43.5% { opacity: 0; transform: scale(.1, .4); } 45% { opacity: 1; transform: scale(1.25, 1.3); } 49%, 74% { opacity: 1; transform: none; } 86%, 100% { opacity: 0; transform: none; } }
 
 /* ---------- where banners are small, only the boss itself moves ---------- */
-.me-banner .bn-lair.bl .bn-boss { right: -22%; opacity: .6; }
+.me-banner .bn-lair.bl .bn-boss { right: 3%; top: 4%; bottom: 3%; }
 .look-card .bn-lair.bl .bn-boss { opacity: .95; }
 .lb-who .bn-lair.bl .bn-boss { right: -6%; opacity: .8; }
 :is(.me-banner, .lb-who) .bn-lair :is(.bl-word, .bl-ammo, .bl-puff, .bl-flash, .bl-ult) { display: none; }
