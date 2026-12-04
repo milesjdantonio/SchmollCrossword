@@ -296,64 +296,80 @@ const Companions = (() => {
             idle: ["Beep. That's me thinking in space.", "Zero gravity makes my thoughts float off. Hold on.", "Space is silent, so I hum to keep us company."],
             done: ["Every star has its name back. I'm making a map.", "The Void's quiet now. Turns out it just needed a dictionary."]
         },
-        // the secret world: Vigil, the little star that kept the Cursed Angel's prison shut
-        // the secret worlds: the parent world's companion comes along
+        // the secret worlds: each has someone of its own, met inside
         hollow: {
-            intro: "Hazel again! We're INSIDE the oldest oak. I never knew it was hollow. I never knew it was THIS hollow.",
+            intro: "A visitor! Down here! I'm Glim. I glow. It's most of what I do.",
             lore: [
-                "Every squirrel in the woods tells the story of the Giant Squirrel. I thought it was made up to keep kits out of the oak.",
+                "I grew from a word the Giant Squirrel buried. The word was 'please'. I've been very polite ever since.",
+                "Every glowcap in the Hollow is a word that sat in the dark too long. Some of my best friends are adverbs.",
+                "The Giant Squirrel was a tiny kit once. One hard winter it ran out of food, and it decided it would never run out of anything again.",
                 "It's been hoarding for a hundred winters. Nuts first. Then pinecones. Then words.",
-                "The glowing mushrooms only grow where buried words go bad. Look how many there are.",
-                "If we dig the hoard back up, the forest gets its words back. Even the ones nobody remembers losing."
+                "The little squirrels work for it. They're not bad. They just get paid in hazelnuts.",
+                "This lantern's an acorn that didn't want to be hoarded. We have an understanding.",
+                "Dig the hoard back up and the forest gets its words again. Even the ones nobody remembers losing.",
+                "Mushroom tip: growth happens underground. If a clue isn't coming, work around it. It'll pop up."
             ],
             levels: ["Mind the roots. They move.", "Smell that? A thousand winters of acorns.", "The glowcaps are brighter here. We're close.", "I can hear it chewing. Big chewing."],
-            boss: { before: "That's it. That's the Giant Squirrel. It's... a lot of squirrel.", win: "We beat it! And look at this hoard! Okay, I'm taking ONE acorn. Two.",
-                lose: "It sat on us. With its whole tail. We'll try again.", during: ["Dig, dig, dig!", "Don't let it hoard your letters!", "Its tail can't block everything!"] },
-            idle: ["I'm not scared, I'm just holding my own tail for comfort.", "Squirrels don't hibernate. This one should have."],
+            boss: { before: "That's it. That's the Giant Squirrel. It's a lot of squirrel. Stay in my light!", win: "We beat it! Look at the whole hoard light up!",
+                lose: "It sat on us. With its whole tail. We'll glow back.", during: ["Dig, dig, dig!", "Don't let it hoard your letters!", "I've never shone this hard!"] },
+            idle: ["If I flicker, that's just me blinking.", "Do mushrooms dream? I dreamed I was a lamp.", "Please. Sorry. I can't stop saying it."],
             done: ["The forest has words it forgot it had.", "The Giant Squirrel is napping. On a much smaller pile."]
         },
         atlantis: {
-            intro: "Otto here! This is Atlantis. My grandmother told me about it with all eight arms waving.",
+            intro: "Hear ye, hear ye! Ahem. Hello. I'm Marlow. I used to be the royal herald.",
             lore: [
+                "Every morning I swam the streets announcing the news. Atlantis had so much news.",
                 "Atlantis didn't sink by accident. Poseidon pulled it down so nobody could take it from him.",
+                "At first he only kept the treasure. Then the maps. Then he asked me to stop announcing things, because the words were his too.",
+                "A herald with nothing to say is just a seahorse. So I kept this one scroll. It's blank. I'm hopeful.",
                 "The lights are still on. Somebody has been changing the bulbs for a thousand years. Probably eels.",
                 "Lately he's been spearing letters out of the current with that trident. Whole messages, gone.",
-                "Break the trident before it lands. Trust me, it's easier than getting a letter back from a king."
+                "When the Coral Reef's page goes home, I get to announce it. I've been practising.",
+                "Herald tip: read the clue aloud. Some of them only make sense when you hear them."
             ],
-            levels: ["Down the old steps. Watch the jellyfish.", "This was the library. Now it's a fish library.", "The palace gates. Everyone keep your arms in. All eight.", "There's his statue. He made it himself."],
-            boss: { before: "Poseidon! Watch the trident! Snap it before it hits!", win: "The letters are floating back up! Every single one!",
-                lose: "He trident-ed us. Let's regroup in the kelp.", during: ["Snap that trident!", "Keep writing, keep swimming!", "The sea's on our side now!"] },
-            idle: ["I'd wave, but I'd have to pick which arm.", "Down here, bubbles are basically small balloons."],
-            done: ["Atlantis feels lighter. Maybe it'll come back up one day.", "Poseidon let the fish read again."]
+            levels: ["Down the old steps. Watch the jellyfish.", "This was the library. Now it's a fish library.", "The palace gates. Heads down, fins in.", "There's the king's statue. He made it himself."],
+            boss: { before: "Presenting His Majesty, Poseidon! Habit. Watch the trident!", win: "Hear ye! The page is free! Oh, that felt wonderful!",
+                lose: "He's still king. For today. Regroup in the kelp.", during: ["Snap that trident!", "Let it be known: you're winning!", "The tide's turning our way!"] },
+            idle: ["Seahorses swim upright. It's more dignified.", "Announcing: a short pause.", "Down here, bubbles are basically small balloons."],
+            done: ["I announce the news every morning again. Today's: you're wonderful.", "Poseidon asked me to read him the headlines. Politely."]
         },
         dunes: {
-            intro: "Sandy again. Feel that? The sand is moving under us. That's not wind.",
+            intro: "Whoa, careful, I was rolling! I'm Kip. I look after the old road. What's left of it.",
             lore: [
-                "Before the Sphinx came, the road across the desert had signs every mile. Then the dunes started swallowing them.",
+                "Before the dunes came up this high, there was a road with a sign every mile. I polished every one.",
                 "Something long lives under the sand. Caravans call it the Sandworm. Nobody calls it to its face.",
                 "It eats sentences. Whole ones. You can hear them rattling around in there.",
-                "If a ball of sand rolls at you, break it. Those are somebody's words."
+                "It ate my favourite sign. 'Welcome. Water Ahead.' Very popular sign.",
+                "This ball? I roll up loose letters before the worm gets them. So far I've got a K.",
+                "The Sphinx and the worm don't talk. Something about a riddle with no ending.",
+                "Get the Desert's page back and I can paint the signs again. I've picked a lovely blue.",
+                "Beetle tip: big jobs go in small pushes. One word, then the next, then look how far you've rolled."
             ],
             levels: ["Step where I step. The sand here is hungry.", "Ruins! The old road ran through here.", "Shh. The ground just hummed.", "There's a hole in the dune ahead the size of a house."],
             boss: { before: "The Sandworm! Break its sand balls, and don't stand still!", win: "It spat out the road! Every sign, every word!",
-                lose: "It swallowed us. Then spat us out, because we're not sentences. Again.", during: ["Break the sand ball!", "It's surfacing!", "Keep writing, it hates that!"] },
-            idle: ["I've counted the grains in this dune. Lost count. Started again.", "The quiet out here has a sound. It's sand."],
-            done: ["The road has its signs back. One says 'OASIS, 2 MILES'. It's lying.", "The Sandworm sleeps deeper now."]
+                lose: "It swallowed us. Then spat us out, because we're not sentences. Again.", during: ["Break the sand ball!", "It's surfacing!", "Keep rolling, it hates that!"] },
+            idle: ["I've counted the grains in this dune. Lost count. Started again.", "Six legs, and I still trip.", "The quiet out here has a sound. It's sand."],
+            done: ["The road has its signs back. I painted them twice.", "The Sandworm sleeps deeper now. I put up a sign: Do Not Disturb."]
         },
         cave: {
-            intro: "Ember here. This is the Lava Cave. Even I think it's hot in here.",
+            intro: "Oh. A person. I'm Pumice. Don't mind me, I'm just a rock. A talking one.",
             lore: [
                 "Before the Magma Wyrm, the mountain had a heart. The heart grew a temper. The temper grew legs.",
+                "I'm a chip off that heart. I broke off and cooled before the temper got to me.",
                 "The Lava Beast melts any word that falls into the fire. The Wyrm only borrows them. Big difference.",
-                "When it pours lava down a column, write through it. Words cool lava. Don't ask me why. It's science. Probably.",
-                "Obsidian is lava that cooled too fast to make up its mind. Like me before breakfast."
+                "The crystals on my head grew from words I caught on the way down. The purple one is 'maybe'.",
+                "I float on lava. Very few rocks can say that. Very few rocks can say anything.",
+                "The Beast isn't wicked. It's burning because nobody has told it anything cool in a very long time.",
+                "When the Volcano's page goes home, I think its heart will settle. Mine will.",
+                "Stone tip: pressure makes crystals. A hard clue is only a gem that isn't finished yet."
             ],
-            levels: ["Careful, the floor's warm. Warmer. Okay, hot.", "Those crystals hum when you get a word right.", "The river's rising. Write faster!", "I can see its eyes in the dark. Both of them. Glowing."],
-            boss: { before: "The Lava Beast! Cool its columns with your words!", win: "The fire went out of its eyes. And the words came out of the lava!",
-                lose: "Melted. Toasted. Fine. Let's go again.", during: ["Cool it down!", "Write through the lava!", "It's cracking!"] },
-            idle: ["I'm basically a nightlight with opinions.", "Lava's just rock that got excited."],
-            done: ["The cave is cool enough to sit in now. Almost.", "The Beast is a mountain again. A sleepy one."]
+            levels: ["Careful, the floor's warm. Warmer. Okay, hot.", "Those crystals hum when you get a word right.", "The river's rising. Float if you can.", "I can see its eyes in the dark. Both of them."],
+            boss: { before: "That's the rest of me. Mostly the angry bits. Cool it down with your words.", win: "The fire went out of its eyes. And the words came out of the lava.",
+                lose: "Melted. I'll re-form. Give me a minute.", during: ["Cool it down!", "Write through the lava!", "It's cracking!"] },
+            idle: ["I'm basically a nightlight with opinions.", "Lava's just rock that got excited.", "I tried skipping myself across the river. Four skips."],
+            done: ["The cave is cool enough to sit in now. I'm sitting.", "The Beast is a mountain again. It says hello. Slowly."]
         },
+        // Vigil, the little star that kept the Cursed Angel's prison shut
         rift: {
             intro: "Oh. Oh no. You came through the tear. I'm Vigil. I was the light that kept the prison shut, and I... let it go.",
             lore: [
@@ -380,27 +396,31 @@ const Companions = (() => {
     const setState = s => U.store.set("companions", s);
     const pick = list => list[Math.floor(Math.random() * list.length)];
     const has = world => !!C[world];
+    // where a world's companion keeps its place in its story
+    const NEWCOMERS = ["hollow", "atlantis", "dunes", "cave"];
+    const slot = world => (NEWCOMERS.includes(world) ? world + "-own" : world);
     const inCampaign = () => U.view() === "campaign" || (U.view() === "level" && typeof Campaign !== "undefined" && Campaign.playing && !Campaign.playing.special);
 
     // the next piece of the companion's story, then chat (and how it feels about its world once the page is back)
     function click() {
         const w = Worlds.current && Worlds.current.id;
         if (!inCampaign() || !has(w)) return null;
-        const s = state(), c = C[w], seen = s[w] || 0;
-        if (seen < c.lore.length) { s[w] = seen + 1; setState(s); return c.lore[seen]; }
-        const won = typeof Campaign !== "undefined" && Campaign.pageWon && Campaign.pageWon(w);
+        const s = state(), c = C[w], seen = s[slot(w)] || 0;
+        if (seen < c.lore.length) { s[slot(w)] = seen + 1; setState(s); return c.lore[seen]; }
+        // (a secret world's story is the page its boss took)
+        const won = typeof Campaign !== "undefined" && Campaign.pageWon && Campaign.pageWon(Campaign.pageOf(w));
         return pick([...c.idle, ...(won ? c.done : [])]);
     }
     // the map arrives at a world: hello (its intro the first time you see it)
     function greet(w) {
         if (!has(w)) return null;
-        const s = state(), key = "met-" + w;
+        const s = state(), key = "met-" + slot(w);
         if (!s[key]) { s[key] = 1; setState(s); return [C[w].intro, "Click me any time and I'll tell you about this place."]; }
         return Math.random() < 0.35 ? pick(C[w].idle) : null;
     }
     const level = (w, n) => (has(w) && C[w].levels[n - 1]) || null;
     const boss = (w, k) => { if (!has(w)) return null; const v = C[w].boss[k]; return Array.isArray(v) ? pick(v) : v || null; };
-    const loreLeft = w => (has(w) ? Math.max(0, C[w].lore.length - (state()[w] || 0)) : 0);
+    const loreLeft = w => (has(w) ? Math.max(0, C[w].lore.length - (state()[slot(w)] || 0)) : 0);
 
     return { click, greet, level, boss, loreLeft, has, list: C };
 })();

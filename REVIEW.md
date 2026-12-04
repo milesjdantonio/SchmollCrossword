@@ -15,6 +15,10 @@ Everything in the major update that needs your eyes, ears or a decision. When so
       lines yet, as you asked. At release: give it a date and write its changes in `js/changelog.js`; returning
       players then see "An Update While You Were Away" once.
 
+- [ ] **The secret worlds' own companions.** Glim (a glowcap, the Great Hollow), Marlow (a seahorse, Atlantis), Kip
+      (a scarab, the Sunken Dunes) and Pumice (a little stone, the Lava Cave), each with a new story, lines, face and
+      voice. Click them on their islands to hear the story. The Rift keeps Vigil.
+
 - [ ] **Secret worlds now take the page.** Beat the boss of Acorn Woods, Coral Reef, Desert Caravan or Volcano Island
       and, instead of the page flying to the book, you see it stolen; the page is only yours after beating the secret
       boss. The omens and riddles are gone. To watch one: beat one of those bosses on a save that hasn't. A save that

@@ -95,11 +95,13 @@ in daily." No questions can be answered until they're back.
       Done: the scenes are `js/heist.js` (squirrels, trident, sandworm, lava hand); the omens, riddles and their cards
       are gone. campaign.js `thiefOf`/`parentPage`/`pageHolder`/`pageWon`/`revealPending` decide who holds each page;
       `data.heists` = scene seen, `data.visited` = secret world arrived at. The Rift keeps its own arrival.
+- [x] (added 2026-12-04) Poseidon: missing from the Atlas (an attribute written twice made his picture invalid there;
+      `bosses.test.mjs` now guards every boss) and a white oval swinging round him (his whirlpool ring was spinning)
 - [x] (added 2026-12-04) Stats: secret worlds read "<Secret>" until unlocked
 - [x] (added 2026-12-04) Remove the per-world emoji shown in the top-bar logo
 - [x] (added 2026-12-04) AFK button in the main menu's top-left corner (not moving anything on the top row): hides the
       page below the top bar and plays that world's music
-- [ ] (added 2026-12-04) A unique companion for every secret world (the Rift, Hollow, Atlantis, Dunes, Lava Cave),
+- [x] (added 2026-12-04) A unique companion for every secret world (the Rift, Hollow, Atlantis, Dunes, Lava Cave),
       each fully working with all new text of its own; companions in the icons and banners too
 - [ ] (added 2026-12-04) Boss player icons and banners remade: one for every boss (secret ones too), each with a
       brand-new animation of its own (attacking, doing something), not the boss's idle pose; far more interesting,

@@ -1,6 +1,6 @@
 // The four secret worlds found off the campaign's road (campaign.js SECRETS), each with its own scene in light and
-// dark. Each brings its parent world's companion, sounds and title card along (the parent's companion goes with you),
-// and has its own short win.
+// dark. Each has its own companion (secret-companions.js) and its own short win, and borrows its parent world's
+// sounds and title card.
 //   The Great Hollow (off Acorn Woods): inside a giant hollow oak, glowing fungi, hanging roots, a hoard of acorns
 //   Atlantis (off the Coral Reef): a drowned city that still keeps its lights on, kelp, caustics, a sea king's statue
 //   The Sunken Dunes (off the Desert): dunes swallowing ruins, sand streaming off the crests, something long beneath
@@ -53,10 +53,10 @@
         };
     }
     function register(o) {
-        const P = Worlds.byId[o.parent] || {};
+        const P = Worlds.byId[o.parent] || {}, mate = SecretCompanions[o.id];
         Worlds.register({
             modes: ["dark", "light"], secret: true, board: {},
-            titleCard: P.titleCard, sounds: P.sounds, transition: P.transition, mascot: P.mascot, lines: P.lines, introFlourish: P.introFlourish,
+            titleCard: P.titleCard, sounds: { ...P.sounds, mascot: mate.voice }, transition: P.transition, mascot: mate.mascot, lines: mate.lines,
             ...o
         });
     }

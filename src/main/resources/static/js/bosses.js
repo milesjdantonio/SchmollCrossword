@@ -576,14 +576,14 @@ const Bosses = (() => {
                 ${lin(u("h"), [[0, "#ffffff"], [0.6, "#d8f0fa"], [1, "#8ac4e0"]])}${lin(u("w"), [[0, "#bff4ff"], [0.5, "#4fb8e8"], [1, "#1a5a9a"]])}${rad(u("e"), [[0, "#f0ffff"], [0.5, "#5fe8f4"], [1, "#0a8aa6"]], 0.5, 0.5, 0.6)}
                 ${glowFilter(u("gl"), 3)}${glowFilter(u("gl2"), 6)}</defs>
             <g class="bz-float">
-            <g class="bz-spin" style="transform-origin:120px 214px"><ellipse cx="120" cy="214" rx="96" ry="18" fill="none" stroke="#bff4ff" stroke-width="3" stroke-dasharray="20 14" opacity=".6"/></g>
+            <ellipse class="bz-swirl" cx="120" cy="214" rx="96" ry="18" fill="none" stroke="#bff4ff" stroke-width="3" stroke-dasharray="20 14" opacity=".6"/>
             <path d="M14 222 q14 -28 40 -18 q10 -20 34 -8 q14 -18 32 -4 q18 -14 32 4 q24 -12 34 8 q26 -10 40 18 v12 h-212 z" fill="url(#${u("w")})" ${st()}/>
             <path d="M30 210 q8 -10 18 -4 M72 200 q10 -8 20 2 M150 200 q10 -8 20 2 M196 208 q10 -8 18 0" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
             <path d="M100 150 C70 160 54 180 60 206 C40 204 26 196 20 182 C24 196 22 206 10 214 C30 218 50 214 64 206 C70 196 88 186 112 178 Z" fill="url(#${u("tl")})" ${st()}/>${scales}
             <path d="M20 182 L4 172 L12 194 M10 214 L-2 222" fill="none" ${st(3)}/><path d="M18 184 q-6 6 -8 14 M14 206 q-6 4 -10 10" stroke="#9ff0e0" stroke-width="2" fill="none"/>
             <path d="M84 104 Q120 92 156 104 Q166 136 150 168 Q120 180 90 168 Q74 136 84 104 Z" fill="url(#${u("s")})" ${st()}/>
             <path d="M100 124 q20 10 40 0 M120 122 v34 M104 146 q16 6 32 0" stroke="#1a6a72" stroke-width="2" fill="none" opacity=".7"/>
-            <path d="M88 108 L150 166" stroke="url(#${u("g")})" stroke-width="7" ${st(0)}/><path d="M88 108 L150 166" stroke="${INK}" stroke-width="1.5" fill="none" opacity=".6"/>
+            <path d="M88 108 L150 166" stroke="url(#${u("g")})" stroke-width="7" stroke-linecap="round"/><path d="M88 108 L150 166" stroke="${INK}" stroke-width="1.5" fill="none" opacity=".6"/>
             <circle cx="120" cy="137" r="9" fill="url(#${u("g")})" ${st(2.5)}/><path d="M120 131 v12 M116 133 v3 h8 v-3" stroke="#6a4a0c" stroke-width="1.8" fill="none"/>
             ${[[-1, 76], [1, 164]].map(([k, x]) => `<g transform="translate(${x} 106) scale(${k} 1)"><path d="M-18 6 Q-14 -18 6 -20 Q24 -16 22 6 Z" fill="#f4d6c0" ${st(3)}/><path d="M-12 4 L2 -18 M-4 4 L6 -18 M4 4 L12 -16 M12 4 L18 -10" stroke="#c8987a" stroke-width="1.6"/><path d="M-18 6 Q2 10 22 6" stroke="url(#${u("g")})" stroke-width="4" fill="none"/></g>`).join("")}
             <path d="M84 116 Q64 136 66 160 L78 162 Q80 142 96 128 Z" fill="url(#${u("s")})" ${st(3)}/><circle cx="72" cy="166" r="9" fill="url(#${u("s")})" ${st(3)}/>

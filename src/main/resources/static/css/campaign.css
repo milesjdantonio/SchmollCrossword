@@ -958,6 +958,9 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 @keyframes bz-glow { from { opacity: .72; } to { opacity: 1; } }
 .boss-art .bz-spin { transform-box: fill-box; transform-origin: center; animation: bz-spin 7s linear infinite; }
 @keyframes bz-spin { to { transform: rotate(360deg); } }
+/* water running round a whirlpool: its dashes flow along the ring (the ring itself stays flat) */
+.boss-art .bz-swirl { animation: bz-swirl 1.6s linear infinite; }
+@keyframes bz-swirl { to { stroke-dashoffset: -68; } }
 .boss-art .bz-glitch { animation: bz-glitch 1.7s steps(1) infinite; }
 @keyframes bz-glitch { 0% { transform: translateX(0); } 20% { transform: translateX(-14px); } 24% { transform: translateX(6px); } 60% { transform: translateX(0); } 80% { transform: translateX(10px); } 84% { transform: translateX(-4px); } }
 .boss-art .bz-rain path { stroke-dasharray: 14 10; animation: bz-rain .45s linear infinite; }
