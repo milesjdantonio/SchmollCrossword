@@ -715,7 +715,7 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       and the puzzle's shape only: never an answer, a name or typed text; only saved or shipped dailies are read).
       The results card's Share opens a sheet with the picture, Share (phones), Copy Link and Copy Result (the
       emoji grid + the link). Campaign levels keep the plain text. Tests: `ShareControllerTest`.
-- [ ] Leaderboard: weekly rankings
+- [x] Leaderboard: weekly rankings (Stats > World Leaderboard: Today / This Week, Sunday to Saturday)
 - [ ] Friend challenges (a link to the same puzzle and rules; compare after both finish)
 - [ ] Custom puzzle maker (editor, validation on the server, share link, storage and retention, name/content filter,
       reports and the admin switch-off)

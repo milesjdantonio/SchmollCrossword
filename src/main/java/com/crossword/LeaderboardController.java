@@ -55,6 +55,7 @@ import jakarta.servlet.http.HttpServletRequest;
  *                             icon, banner }
  *   POST /api/leaderboard/look  { player, date, icon, banner }: a player changed how they look on that day's board
  *   GET  /api/leaderboard?date=2026-10-09&player=...   -> the top 50, how many played, and your own place
+ *   GET  /api/leaderboard/week?date=...&player=...     -> the same for the week so far (it starts on Sunday)
  *   POST /api/admin/leaderboard/hide { date, name }     -> moderation (X-Admin-Key): takes a name off a day's board
  *
  * Safety (nothing a player types can ever run as code):
@@ -85,7 +86,8 @@ public class LeaderboardController {
 
     static final Path FOLDER = Path.of(System.getenv().getOrDefault("PUZZLE_DIR", "puzzles"), "leaderboard");
     static final int TOP = 50;
-    static final int KEEP_DAYS = 30;            // a day's board is deleted after this many days
+    static final int KEEP_DAYS = 30;
+    static final int KEPT_DAYS = 10;            // days held in memory: a whole week and a few more            // a day's board is deleted after this many days
     static final List<String> DAILIES = List.of("easy", "medium", "hard", "challenge", "boss");
     static final Pattern FIRST = Pattern.compile("^\\p{L}(?:[\\p{L}]|['\\-](?=\\p{L})){0,11}$");
     static final Pattern INITIAL = Pattern.compile("^\\p{L}$");
@@ -142,6 +144,12 @@ public class LeaderboardController {
         LocalDate day = PuzzleController.dailyDate(date, LocalDate.now());
         String id = player != null && PLAYER.matcher(player).matches() ? player : null;
         return standings(day.toString(), id);
+    }
+
+    @GetMapping(value = "/api/leaderboard/week", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Board week(@RequestParam(required = false) String date, @RequestParam(required = false) String player) throws IOException {
+        LocalDate day = PuzzleController.dailyDate(date, LocalDate.now());
+        return weekStandings(day, player != null && PLAYER.matcher(player).matches() ? player : null);
     }
 
     // "Remove My Name" (the privacy review, 2026-10-11): every line this player posted, on every day, is deleted.
@@ -377,15 +385,47 @@ public class LeaderboardController {
 
     // The day's board: each player's dailies added up, best first (ties: whoever posted first)
     synchronized Board standings(String date, String player) throws IOException {
+        Ranking r = ranking(date);
+        return new Board(date, r.rows().size(), r.rows().subList(0, Math.min(TOP, r.rows().size())), player == null ? null : r.byPlayer().get(player));
+    }
+    private Ranking ranking(String date) throws IOException {
         List<String[]> lines = lines(date);
         long stamp = stamps.getOrDefault(date, -1L);
         Ranking r = rankings.get(date);
         if (r == null || r.stamp() != stamp) {
             r = rank(lines, stamp);
-            if (rankings.size() > 7) rankings.clear();
+            if (rankings.size() > KEPT_DAYS) rankings.clear();
             rankings.put(date, r);
         }
-        return new Board(date, r.rows().size(), r.rows().subList(0, Math.min(TOP, r.rows().size())), player == null ? null : r.byPlayer().get(player));
+        return r;
+    }
+
+    // The week so far, Sunday to the given day: each player's day totals added up (ties: whoever played first).
+    // A row's "dailies" lists every daily they posted that week; names and looks are their latest.
+    // The board's date is the week's Sunday.
+    synchronized Board weekStandings(LocalDate day, String player) throws IOException {
+        LocalDate sunday = day.minusDays(day.getDayOfWeek().getValue() % 7);
+        Map<String, Row> sum = new LinkedHashMap<>();
+        for (LocalDate d = sunday; !d.isAfter(day); d = d.plusDays(1)) {
+            for (Map.Entry<String, Row> e : ranking(d.toString()).byPlayer().entrySet().stream()
+                    .sorted((a, b) -> a.getValue().rank() - b.getValue().rank()).toList()) {
+                Row now = e.getValue(), was = sum.get(e.getKey());
+                List<String> dailies = new ArrayList<>(was == null ? List.of() : was.dailies());
+                dailies.addAll(now.dailies());
+                sum.put(e.getKey(), new Row(0, now.name(), now.points() + (was == null ? 0 : was.points()), dailies, now.icon(), now.banner()));
+            }
+        }
+        List<String> ranked = new ArrayList<>(sum.keySet());
+        ranked.sort((a, b) -> sum.get(b).points() - sum.get(a).points());          // a stable sort keeps ties in order
+        List<Row> rows = new ArrayList<>();
+        Row you = null;
+        for (int i = 0; i < ranked.size(); i++) {
+            Row r = sum.get(ranked.get(i));
+            Row placed = new Row(i + 1, r.name(), r.points(), r.dailies(), r.icon(), r.banner());
+            if (i < TOP) rows.add(placed);
+            if (ranked.get(i).equals(player)) you = placed;
+        }
+        return new Board(sunday.toString(), ranked.size(), rows, you);
     }
 
     private static Ranking rank(List<String[]> lines, long stamp) {
@@ -525,7 +565,7 @@ public class LeaderboardController {
                 list.add(parts);
             }
         }
-        if (days.size() > 7) { days.clear(); stamps.clear(); }      // keep only a few days in memory
+        if (days.size() > KEPT_DAYS) { days.clear(); stamps.clear(); rankings.clear(); }      // keep only a few days in memory
         days.put(date, list);
         stamps.put(date, stamp);
         return list;

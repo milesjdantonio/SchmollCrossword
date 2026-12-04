@@ -125,6 +125,23 @@ class LeaderboardControllerTest {
     }
 
     @Test
+    void theWeekAddsUpFromSunday() throws Exception {
+        Files.createDirectories(folder);
+        // 2026-10-04 is a Sunday; the Saturday before belongs to the week before
+        Files.writeString(folder.resolve("2026-10-03.tsv"), "1\t" + A + "\tMiles\tD\teasy\t900\t90\n");
+        Files.writeString(folder.resolve("2026-10-04.tsv"), "1\t" + A + "\tMiles\tD\teasy\t100\t90\n2\t" + B + "\tAnn\tB\teasy\t150\t90\n");
+        Files.writeString(folder.resolve("2026-10-09.tsv"), "3\t" + A + "\tMiles\tD\thard\t120\t90\t\tbanner-lagoon-fade\n");
+        LeaderboardController lb = make(folder);
+        var week = lb.weekStandings(DAY, A);
+        assertEquals("2026-10-04", week.date());
+        assertEquals(2, week.players());
+        assertEquals(220, week.you().points());
+        assertEquals(1, week.you().rank());
+        assertEquals(List.of("easy", "hard"), week.you().dailies());
+        assertEquals("banner-lagoon-fade", week.you().banner());
+    }
+
+    @Test
     void oldDaysAreDeleted() throws Exception {
         LeaderboardController lb = make(folder);
         lb.post(entry(A, "Ann", "B", "easy", 90, 0, 0, null), "1.1.1.1", DAY, 0);

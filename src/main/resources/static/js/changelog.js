@@ -19,6 +19,7 @@ const Changelog = (() => {
                 "Player icons and banners, shown on your account, your stats and the World Leaderboard, many of them moving.",
                 "At least fifty of every reward, with new letter styles, moving highlights, win effects and typing trails.",
                 "Icon and Banner Boxes, and a grander box opening.",
+                "A weekly leaderboard beside today's.",
                 "A changelog, and a note when the game has been updated since your last visit."
             ]],
             ["2026-12-03", [

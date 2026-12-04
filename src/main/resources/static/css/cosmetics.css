@@ -220,7 +220,10 @@
 .st-name { display: flex; align-items: center; gap: 10px; }
 .st-name .pi { --pi: 36px; }
 
-/* the leaderboard: icon, then the name on the player's banner */
+/* the leaderboard: today or the week; then each player's icon, and the name on their banner */
+.lb-switch { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); }
+.lb-switch button { padding: 5px 14px; border: 0; border-radius: 999px; background: none; color: inherit; font: 800 .82rem var(--font-body); cursor: pointer; }
+.lb-switch button.on { background: var(--accent); color: var(--accent-ink, #fff); }
 .lb-who { position: relative; isolation: isolate; display: flex; align-items: center; gap: 8px; min-width: 0; height: 34px; padding: 2px 8px 2px 2px; overflow: hidden; border-radius: 10px; }
 .lb-who .pi { --pi: 30px; }
 .lb-who > .bn { position: absolute; inset: 0; z-index: -1; box-shadow: none; }

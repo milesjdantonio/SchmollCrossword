@@ -137,15 +137,17 @@ const Leaderboard = (() => {
     }
 
     // the board as a list (names as text only); columns: 2 lays a long list out in two columns, top to bottom
-    function list(board, max, { columns = 1 } = {}) {
+    // (week: each row says how many dailies it adds up instead of which ones)
+    function list(board, max, { columns = 1, week = false } = {}) {
         const rows = (board.top || []).slice(0, max);
         const two = columns === 2 && rows.length > 6;
         const ol = U.el("ol", { class: "lb-list" + (two ? " two" : ""), style: two ? { "--rows": String(Math.ceil(rows.length / 2)) } : null });
         for (const r of rows) ol.appendChild(U.el("li", { class: "lb-row" + (board.you && board.you.rank === r.rank ? " me" : "") },
             U.el("span", { class: "lb-rank", text: String(r.rank) }), who(r, r.rank <= 3 || !!(board.you && board.you.rank === r.rank)),
-            U.el("span", { class: "lb-dailies", text: (r.dailies || []).map(d => ({ easy: "E", medium: "M", hard: "H", challenge: "★", boss: "⚔" })[d] || "").join(" ") }),
+            U.el("span", { class: "lb-dailies", text: week ? `${(r.dailies || []).length} ${(r.dailies || []).length === 1 ? "Daily" : "Dailies"}`
+                : (r.dailies || []).map(d => ({ easy: "E", medium: "M", hard: "H", challenge: "★", boss: "⚔" })[d] || "").join(" ") }),
             U.el("b", { class: "lb-points", text: r.points + " pts" })));
-        if (!rows.length) ol.appendChild(U.el("li", { class: "lb-empty", text: "No scores yet today. Be the first." }));
+        if (!rows.length) ol.appendChild(U.el("li", { class: "lb-empty", text: week ? "No scores yet this week. Be the first." : "No scores yet today. Be the first." }));
         // your place when it's below the list: its own row underneath (in two columns it runs under both)
         if (board.you && !rows.some(r => r.rank === board.you.rank)) {
             const far = U.el("li", { class: "lb-row me far" },
@@ -156,8 +158,8 @@ const Leaderboard = (() => {
         }
         return ol;
     }
-    async function fetchBoard() {
-        const r = await fetch(`/api/leaderboard?date=${dateOf(todayKey())}&player=${encodeURIComponent(playerId())}`);
+    async function fetchBoard(week = false) {
+        const r = await fetch(`/api/leaderboard${week ? "/week" : ""}?date=${dateOf(todayKey())}&player=${encodeURIComponent(playerId())}`);
         if (!r.ok) throw new Error("offline");
         return r.json();
     }
@@ -191,18 +193,24 @@ const Leaderboard = (() => {
             if (!me().first) el.appendChild(U.el("p", { class: "lb-hint" }, "Solve a daily to join, or ", U.el("a", { class: "lb-link", href: "#stats", text: "pick your name", onclick: () => StatsPage.want("leaderboard") }), "."));
         } catch (err) { el.textContent = "The leaderboard is offline right now."; if (count) count.textContent = ""; }
     }
+    let span = "today";                                 // which board the Stats tab shows: "today" or "week"
     async function drawFull(el) {
         if (!el) return;
         el.innerHTML = "";
-        const head = U.el("header", { class: "card-head" }, U.el("h2", { text: "World Leaderboard" }), U.el("span", { class: "kicker", text: "Today" }));
+        const week = span === "week";
+        const pick = U.el("div", { class: "lb-switch", role: "group", "aria-label": "Which leaderboard" }, ...[["today", "Today"], ["week", "This Week"]].map(([k, label]) =>
+            U.el("button", { type: "button", class: span === k ? "on" : "", "aria-pressed": String(span === k), text: label,
+                onclick: () => { if (span === k) return; Sound.play("select"); span = k; drawFull(el); } })));
+        const head = U.el("header", { class: "card-head" }, U.el("h2", { text: "World Leaderboard" }), pick);
         el.appendChild(head);
         const body = U.el("div", { class: "lb-body", text: "Loading…" });
         el.appendChild(body);
         try {
-            const board = await fetchBoard();
+            const board = await fetchBoard(week);
+            if (!body.isConnected) return;                  // the other board was picked meanwhile
             body.textContent = "";
-            body.appendChild(U.el("p", { class: "lb-count", text: `${board.players} ${board.players === 1 ? "Player" : "Players"} Today` }));
-            body.appendChild(list(board, 50));
+            body.appendChild(U.el("p", { class: "lb-count", text: `${board.players} ${board.players === 1 ? "Player" : "Players"} ${week ? "Since Sunday" : "Today"}` }));
+            body.appendChild(list(board, 50, { week }));
             const n = me();
             const edit = U.el("div", { class: "lb-me" });
             edit.appendChild(U.el("span", { text: n.first ? `You post as ${display(n)}` : "Pick a name to post your dailies." }));
