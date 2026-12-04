@@ -148,17 +148,29 @@ html[data-view="game"] #world-bg { filter: saturate(calc(.4 + var(--solve, 1) * 
     html[data-view="game"]:is(.in-boss, .boss-stage) .bp-ab small { font-size: .7rem; white-space: nowrap; }
     html.no-help[data-view="game"]:is(.in-boss, .boss-stage) .helpers { padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; }
     /* the title over the arena: the world's own heading, kept readable */
-    html[data-view="game"]:is(.in-boss, .boss-stage) .game-head h1 { color: var(--ink); text-shadow: 0 0 8px var(--surface-solid), 0 0 2px var(--surface-solid); }
-    html[data-view="game"]:is(.in-boss, .boss-stage) .game-head .subtitle { color: var(--ink); opacity: .85; text-shadow: 0 0 6px var(--surface-solid); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .game-head :is(#game-title, h1, .subtitle) { color: #fff; background: none; box-shadow: none; text-shadow: 0 1px 3px rgba(0, 0, 0, .95), 0 2px 8px rgba(0, 0, 0, .75); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .game-head #game-title { padding: 8px 12px; margin: -8px -12px; }   /* (room for the shadow: the title clips for its ellipsis) */
+    html[data-view="game"]:is(.in-boss, .boss-stage) .game-head .subtitle { opacity: .92; }
     /* your clues and the boss: panels down the side, each scrolling inside */
     html[data-view="game"]:is(.in-boss, .boss-stage) .puzzle.boss-mode .clues { align-self: stretch; min-height: 0; overflow-y: auto; margin: 0; padding: 16px 16px 24px; border-radius: 20px; gap: 14px; scrollbar-width: thin; }
     html[data-view="game"]:is(.in-boss, .boss-stage) .puzzle.boss-mode .clue-col { flex: none; }
-    html[data-view="game"]:is(.in-boss, .boss-stage) .boss-panel { align-self: stretch; min-height: 0; margin: 0; overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .boss-panel { align-self: stretch; min-height: 0; margin: 0; overflow: hidden auto; scrollbar-width: thin; display: flex; flex-direction: column; }
     html[data-view="game"]:is(.in-boss, .boss-stage) .bp-stage { --pw: clamp(100px, 20vh, 190px); flex: none; height: calc(var(--pw) + 8px); }
     html[data-view="game"]:is(.in-boss, .boss-stage) .bp-portrait { width: var(--pw); height: var(--pw); margin-left: calc(var(--pw) / -2); }
     html[data-view="game"]:is(.in-boss, .boss-stage) .bp-board-wrap { --bpw: min(270px, 34vh); width: min(100%, var(--bpw)); }
     html[data-view="game"]:is(.in-boss, .boss-stage) .bp-ltr { font-size: calc(var(--bpw) * .6 / var(--size, 5)); }
     html[data-view="game"]:is(.in-boss, .boss-stage) .mascot { right: 16px; bottom: 10px; }
+}
+/* a wide window: the boss steps out of its card and stands in the arena, large; the card starts at its feet */
+@media (min-width: 1241px) and (min-height: 620px) {
+    html[data-view="game"]:is(.in-boss, .boss-stage) .boss-panel { --pw: min(33vh, 19vw, 330px); padding-top: 0; border: 0; box-shadow: none; animation: none;
+        background: linear-gradient(transparent calc(var(--pw) + 2px), color-mix(in srgb, var(--surface-solid) 94%, transparent) 0); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-stage { --pw: inherit; height: calc(var(--pw) + 10px); margin: 0 -14px 6px; overflow: visible; border-radius: 0; background: none; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-stage::after { inset: 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--boss) 55%, transparent), transparent); z-index: 0; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-stage::before { bottom: 6px; height: 30px; background: rgba(0, 0, 0, .42); filter: blur(5px); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-portrait { bottom: 12px; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .boss-panel.enraged .bp-stage::after { background: radial-gradient(closest-side, rgba(255, 50, 40, .8), transparent); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-board-wrap { --bpw: min(262px, 30vh); }
 }
 /* a narrower window: the clues above the boss in one column */
 @media (min-width: 981px) and (max-width: 1240px) and (min-height: 620px) {

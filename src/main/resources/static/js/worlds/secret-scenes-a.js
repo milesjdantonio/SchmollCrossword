@@ -737,7 +737,7 @@ const SecretScenes = window.SecretScenes || (window.SecretScenes = {});
                     g.strokeStyle = C.gold[1]; g.lineWidth = 3; g.beginPath(); g.arc(lx, yy, 12, 0.2, Math.PI - 0.2); g.stroke(); g.beginPath(); g.arc(lx, yy, 12, Math.PI + 0.7, TAU - 0.7); g.stroke();
                 }
                 // ---- the sea king ----
-                if (!opts.bare) {
+                if (!(opts.bare || inp.bare)) {
                 Worlds.glow(g, hx, king.floor, s * 4.2, C.abyss[1], (night ? 0.6 : 0.34) + st * 0.2);
                 // his hair, streaming behind
                 const tones = [lin(g, 0, hy - s, 0, hy + s * 2, [[0, C.beard[1]], [1, C.beard[2]]]), lin(g, 0, hy, 0, hy + s * 3, [[0, C.beard[0]], [0.6, C.beard[1]], [1, C.beard[2]]])];

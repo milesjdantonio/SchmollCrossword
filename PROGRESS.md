@@ -20,11 +20,10 @@ deleted after everything is done.
 ## Open now (the user, 2026-12-04, while other work was running)
 
 - [x] **Secret-world reveal scenes** repainted (painted backdrops, shaded ground and props); video re-recorded.
-- [ ] **The bigger board hides the boss in the background** (secret levels: Poseidon, the Sandworm... stand dead
-      centre, behind the board). Make each boss readable around the board; check boss fights too (the faded giant
-      sits behind the boss panel).
-- [ ] **Boss fight backgrounds** follow the same design (today: flat gradient, spinning rays, a faded giant, a flat
-      horizon).
+- [x] **The bigger board hides the boss:** in Atlantis, Dunes and Lava Cave the puzzle moves right and the painted
+      boss stands beside it; in fights the boss stands large above its panel.
+- [x] **Boss fight backgrounds:** fights are staged in the world's own painted scene (boss-colour veil, weather and
+      chaos on top); also fixed a pale box behind the fight title and a sideways scrollbar in the boss panel.
 - [ ] **Prepare to split Render into a static site and a web service** (below).
 
 ## Prepare the Render split: static site + web service

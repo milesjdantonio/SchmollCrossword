@@ -173,17 +173,19 @@ const Worlds = (() => {
     // A world marked "aside" paints a great figure that a puzzle would hide. While one is on screen, the play column
     // moves right (play.css, [data-aside]) and the scene is told how wide the clear space on the left is (input.stage).
     const wideStage = matchMedia("(min-width: 981px) and (min-height: 620px)");
-    let asidePending = 0;
+    let asidePending = 0, wasBare = false;
     function placeAside() {
         asidePending = 0;
         const de = document.documentElement, area = document.querySelector("#puzzle > .board-area");
         const on = !!(current && current.aside && wideStage.matches && de.dataset.view === "game" && area && !de.classList.contains("in-boss") && !de.classList.contains("boss-stage"));
         if (de.hasAttribute("data-aside") !== on) de.toggleAttribute("data-aside", on);
+        input.bare = de.classList.contains("in-boss");              // (in a fight the boss is in the arena already)
         const box = on ? area.getBoundingClientRect() : null;
         const room = box && box.width && box.left >= 240 ? Math.round(box.left / 10) * 10 : 0;
-        if (room === input.stage || (on && box && !box.width)) return;          // (not laid out yet: asked again when it is)
-        input.stage = room;
-        if (scene && U.motion() === "still") loop();
+        const changed = input.bare !== wasBare || (room !== input.stage && !(on && box && !box.width));   // (not laid out yet: asked again)
+        wasBare = input.bare;
+        if (changed && !(on && box && !box.width)) input.stage = room;
+        if (changed && scene && U.motion() === "still") loop();
     }
     const askAside = () => { if (!asidePending) asidePending = requestAnimationFrame(placeAside); };
     new MutationObserver(askAside).observe(document.documentElement, { attributeFilter: ["data-view", "data-world", "class"] });

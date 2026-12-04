@@ -925,7 +925,7 @@ const Bosses = (() => {
             arenaRAF = requestAnimationFrame(loop);
             const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));      // a frame can be stamped just before "last": never step back
             last = now;
-            const dpr = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+            const dpr = Math.min(1.5, devicePixelRatio || 1), w = innerWidth, h = innerHeight;
             if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); parts = []; }
             if (!parts.length) for (let i = 0; i < N; i++) parts.push(spawn(kind, w, h, true));
             if (U.motion() === "still") return;

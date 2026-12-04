@@ -492,7 +492,7 @@
                 };
                 for (const d of debris) { d.a += (0.16 + 0.12 / (d.r + 0.2)) * dt; d.r -= dt * 0.012; if (d.r < 0.17) d.r = 0.95; piece(d, false); }
                 // ---- the Sandworm ----
-                if (!opts.bare) {
+                if (!(opts.bare || inp.bare)) {
                 const sway = Math.sin(t * 0.55) * 0.032, breathe = Math.sin(t * 1.15) * s * 0.035, shake = ro * Math.sin(t * 46) * s * 0.018;
                 const wx = worm.x - px * 18, wy = worm.base - py * 8;
                 const hole = { x: wx + s * 0.55, y: wy + s * 0.14, rx: s * 1.55, ry: s * 0.34 };
@@ -590,6 +590,7 @@
     // =============================================================================================================
     SecretScenes.cave = function (W, H, opts) {
         const night = opts.theme === "dark", preview = !!opts.preview;
+        let hidden = !!opts.bare;
         let aside = 0;                                                  // the clear space beside a puzzle, if any (worlds.js)
         // (a cave in both: "light" is the same cave lit hard by its lava)
         const C = night
@@ -735,7 +736,7 @@
                 }
                 const { x: hx, y: hy, s } = head;
                 rock(g, R, ragged(R, [[hx - s * 2.5, lakeY + 12], [hx - s * 2.1, hy + s * 0.1], [hx - s * 1.85, hy - s * 1.5], [hx - s * 0.5, hy - s * 2.05], [hx + s * 0.8, hy - s * 1.9], [hx + s * 1.95, hy - s * 1.25], [hx + s * 2.2, hy + s * 0.3], [hx + s * 2.6, lakeY + 12]], 34, 22), C.mid, { glow: 0.42, edge: 0.25 });
-                if (!opts.bare && !aside) carveHead(g);
+                if (!hidden && !aside) carveHead(g);
                 for (const k of [-1, 1]) rock(g, R, ragged(R, [[hx + k * s * 0.35, lakeY + 12], [hx + k * s * 0.55, hy + s * 1.42], [hx + k * s * 1.2, hy + s * 1.38], [hx + k * s * 1.35, hy + s * 1.75], [hx + k * s * 2.0, hy + s * 1.8], [hx + k * s * 2.2, lakeY + 12]], 24, 10), C.mid, { glow: 0.55, edge: 0.4 });
                 rift(g, R, falls[1]); rift(g, R, falls[2]);
                 for (const k of [0, 1]) {                                                     // the side walls closing in
@@ -743,7 +744,7 @@
                     rock(g, R, ragged(R, [[X(-0.06), -4], [X(0.2), -4], [X(0.13), H * 0.15], [X(0.11), H * 0.34], [X(0.06), H * 0.45], [X(0.085), H * 0.62], [X(0.04), lakeY + 20], [X(-0.06), lakeY + 20]], 30, 20), C.mid, { glow: 0.3, edge: 0.3 });
                 }
                 columns(g, R, W * 0.008, 1, preview ? 7 : 12); columns(g, R, W * 0.992, -1, preview ? 7 : 12);
-                if (!opts.bare && aside) carveHead(g);                        // (beside a puzzle, in front of that side's walls)
+                if (!hidden && aside) carveHead(g);                        // (beside a puzzle, in front of that side's walls)
                 g.fillStyle = lin(g, 0, 0, 0, lakeY, [[0, "rgba(0,0,0,.72)"], [0.42, "rgba(0,0,0,.12)"], [0.75, `rgba(${C.rim},0)`], [1, `rgba(${C.rim},.4)`]]); g.fillRect(-W * 0.06, 0, W * 1.12, lakeY + 20);
             });
             // ---- the middle layer: a bridge of stone arches, broken where the head looks out ----
@@ -840,7 +841,7 @@
         return {
             resize(w, h) { W = w; H = h; setup(); },
             draw(g, t, dt, inp) {
-                if ((inp.stage || 0) !== aside) { aside = inp.stage || 0; setup(); }
+                if ((inp.stage || 0) !== aside || !!(opts.bare || inp.bare) !== hidden) { aside = inp.stage || 0; hidden = !!(opts.bare || inp.bare); setup(); }
                 const px = inp.px || 0, py = inp.py || 0, unit = Math.min(W, H), pulse = 0.75 + 0.25 * Math.sin(t * 1.2), ly = lakeY - py * 7;
                 if (!air) air = lin(g, 0, 0, 0, H, [[0, C.air[0]], [0.38, C.air[1]], [0.7, C.air[2]], [1, C.air[3]]]);
                 g.fillStyle = air; g.fillRect(0, 0, W, H);
@@ -853,14 +854,14 @@
                     g.strokeStyle = `rgba(255,206,120,${(0.16 + 0.34 * k).toFixed(3)})`; g.lineWidth = v.w; g.stroke(v.p);
                 }
                 g.restore();
-                for (const k of opts.bare ? [] : [-1, 1]) {                   // the head's eyes
+                for (const k of hidden ? [] : [-1, 1]) {                   // the head's eyes
                     const x = head.x + k * head.s * 0.33 + bx, y = head.y - head.s * 0.28 + by, f = pulse * (0.88 + 0.12 * Math.sin(t * 8 + k));
                     Worlds.glow(g, x, y, head.s * 0.52, "#ff5a12", 0.75 * f);
                     g.fillStyle = C.lava[1]; g.beginPath(); g.ellipse(x, y, head.s * 0.15, head.s * 0.075 * f, k * -0.34, 0, TAU); g.fill();
                     g.fillStyle = C.lava[0]; g.beginPath(); g.ellipse(x - k * head.s * 0.02, y, head.s * 0.028, head.s * 0.066 * f, 0, 0, TAU); g.fill();
                 }
-                if (!opts.bare) Worlds.glow(g, head.x + bx, head.y + head.s * 0.78 + by, head.s * 0.95, "#ff8a1f", 0.5 * pulse);
-                for (const f of falls) if (!(opts.bare && f.mouth)) drawFall(g, t, f, f.x + bx, f.top + by, f.mouth ? ly + 6 : ly + 4);
+                if (!hidden) Worlds.glow(g, head.x + bx, head.y + head.s * 0.78 + by, head.s * 0.95, "#ff8a1f", 0.5 * pulse);
+                for (const f of falls) if (!(hidden && f.mouth)) drawFall(g, t, f, f.x + bx, f.top + by, f.mouth ? ly + 6 : ly + 4);
                 // the bridge, its chains and the fire bowls hanging from some
                 const mx = -px * 13, my = mid.y - py * 8, deck = my + H * 0.34 * 0.12 + 4;
                 g.drawImage(mid, -W * 0.05 + mx, my);
