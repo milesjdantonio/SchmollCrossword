@@ -273,11 +273,12 @@ html.tc-warming #overlay > .tc { opacity: .004 !important; pointer-events: none 
 @media (min-width: 981px) and (min-height: 620px) {
     /* the stage is the whole screen: an effect poking past an edge mustn't bring a scrollbar, which would narrow it */
     html[data-view="game"], html[data-view="game"] body { overflow: hidden; }
-    html[data-view="game"] #puzzle .board-area { --side: clamp(178px, 12.5vw, 194px); display: grid; grid-template-columns: var(--side) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto;
-        grid-template-areas: "banner banner" "clue clue" "hud board" "status board" "ab board" "items board" "help board"; column-gap: 14px;
+    html[data-view="game"] #puzzle .board-area { --side: clamp(178px, 12.5vw, 194px); display: grid; grid-template-columns: var(--side) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+        grid-template-areas: "clue clue" "hud board" "status board" "ab board" "items board" "help board"; column-gap: 14px;
         width: 100%; max-width: min(100%, calc(100vh + 24px)); justify-self: center; min-width: 0; min-height: 0; perspective: 1500px; perspective-origin: 50% 60%; }
     html[data-view="game"] #puzzle .board-area > * { min-width: 0; }
-    html[data-view="game"] #puzzle .board-area > .result-banner { grid-area: banner; }
+    /* a finished puzzle's banner takes the clue's place (the board doesn't move) */
+    html[data-view="game"] #puzzle .board-area > .result-banner { grid-area: clue; align-self: stretch; z-index: 3; height: 84px; margin: 0 0 12px; }
     /* the spotlight: the clue you're on, with the answer so far beside it; always the same height */
     html[data-view="game"] #puzzle .board-area > .clue-bar-row { grid-area: clue; height: 84px; margin: 0 0 12px; }
     html[data-view="game"] #puzzle .clue-bar { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-rows: auto auto; grid-template-areas: "num dir text slots" "num dir cross slots";
@@ -319,8 +320,8 @@ html.tc-warming #overlay > .tc { opacity: .004 !important; pointer-events: none 
     html.no-help[data-view="game"] #puzzle .helpers .helper-row { display: none; }
     html.no-help[data-view="game"] #puzzle .board-area > .helpers { padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; }
     /* the board: as big as the room beside the side column and under the clue */
-    html[data-view="game"] #puzzle .board-area > .board-slot { display: block; grid-column: 2; grid-row: 3 / -1; align-self: stretch; justify-self: stretch; min-height: 0; margin: 0 0 22px; visibility: hidden; pointer-events: none; }
-    html[data-view="game"] #puzzle .board-area > .board-wrap { grid-column: 2; grid-row: 3 / -1; align-self: start; justify-self: center; flex: none; width: var(--fit, 360px); height: var(--fit, 360px); max-width: none; min-height: 0; margin: 0; }
+    html[data-view="game"] #puzzle .board-area > .board-slot { display: block; grid-column: 2; grid-row: 2 / -1; align-self: stretch; justify-self: stretch; min-height: 0; margin: 0 0 22px; visibility: hidden; pointer-events: none; }
+    html[data-view="game"] #puzzle .board-area > .board-wrap { grid-column: 2; grid-row: 2 / -1; align-self: start; justify-self: center; flex: none; width: var(--fit, 360px); height: var(--fit, 360px); max-width: none; min-height: 0; margin: 0; }
     html[data-view="game"] #puzzle .board { width: 100%; height: 100%; }
 }
 /* a short window: the side column packs tighter, so what's happening to you still has room */
