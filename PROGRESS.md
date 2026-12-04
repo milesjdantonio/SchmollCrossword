@@ -51,7 +51,16 @@ the right side. Then make the islands for the worlds just as detailed as the atl
 - [x] Quests: 8 a week besides the badge, and 8 a day (read "weekly daily" as both: say if the days should stay 6);
       the badge goal is a band across the bottom of the card
 - [x] Start screen: the boss parade along the bottom is gone
-- [ ] The lava cave map: major improvements ("i think the lava cave map can use some major improvements")
+- [x] The lava cave map (read as the secret Lava Cave world): its background repainted, with a colossal horned head
+      pouring lava, basalt columns, lava falls, broken stone bridges with chains, drifting crust, bursting bubbles,
+      falling rocks, a fire geyser and glowing crystals; it's a real cave in light mode too
+- [x] (added mid-task) Your whole hero stands on the Atlas under the "You Are Here" pin (on phones the pin drops
+      its face circle so the hero fits); the quest goal reads "Finish All Eight Weekly Quests"
+- [ ] (added mid-task) No boss move or ability animation may shrink the board unless it's meant to (the permanent
+      marker does): size the animations to the board instead
+- [ ] (added mid-task) A bigger board everywhere (there's room left and right); mainly rework the new strip at the top
+      that shows how complete each word is
+- [ ] (added mid-task) The Sunken Dunes and Atlantis repainted like the Lava Cave
 - [ ] Rewards (added mid-task): player icons and banners for accounts, shown on the leaderboards; at least 50 options
       for every reward kind; moving ones (a moving rainbow highlight, animated boss banners); box kinds: keep General,
       remove Daily and Weekly, and sometimes a box for one reward kind (Banner Box, Font Box...), General most common

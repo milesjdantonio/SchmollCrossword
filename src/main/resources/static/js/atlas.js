@@ -529,6 +529,14 @@ const AtlasView = (() => {
             if (home.hero) face.innerHTML = home.hero.replace(/viewBox="[^"]*"/, 'viewBox="22 14 196 196"');
             body.append(say, face, document.createElement("i"));
             pin.append(document.createElement("u"), document.createElement("u"), document.createElement("u"), body);
+            if (home.hero) {                                    // your hero standing there, the pin over their head
+                const model = document.createElement("span");
+                model.className = "at-me-hero";
+                // (its own gradient names: the face above has the same drawing, and is hidden on phones)
+                model.innerHTML = home.hero.replace(/(id="|url\(#)([^")]+)/g, "$1$2-model");
+                pin.classList.add("has-hero");
+                pin.append(model);
+            }
             tags.append(pin);
         }
         function placePin() {
@@ -537,7 +545,8 @@ const AtlasView = (() => {
             const p = project(home.x - (home.hero ? 96 : 0), home.y + 24);
             if (!p) return;
             // (scrolled out of view, the pin waits at the edge nearest to where you are)
-            const x = Math.min(w - 66, Math.max(66, p.x)), y = Math.min(h - 14, Math.max(w < 700 ? 190 : 184, p.y));
+            const tall = w < 700 ? (home.hero ? 128 : 190) : (home.hero ? 260 : 184);       // (the pin's height, with your hero)
+            const x = Math.min(w - 66, Math.max(66, p.x)), y = Math.min(h - 14, Math.max(tall, p.y));
             const away = Math.abs(x - p.x) > 2 || Math.abs(y - p.y) > 2;
             pinAt = { x, y, away };
             const v = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
