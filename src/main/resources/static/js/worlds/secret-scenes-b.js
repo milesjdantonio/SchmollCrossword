@@ -11,6 +11,7 @@
     // =============================================================================================================
     SecretScenes.dunes = function (W, H, opts) {
         const night = opts.theme === "dark", preview = !!opts.preview;
+        let aside = 0;                                                  // the clear space beside a puzzle, if any (worlds.js)
         const C = night
             ? { sky: ["#05030f", "#180c34", "#4a1a46", "#a04a38"], disc: ["#ffd0a0", "#e0703a", "#8a2c20"], halo: "#ff6a3a", storm: ["#2a1438", "#58283e"], far: ["#341a36", "#1e0e24"],
                 rock: ["#4a2c46", "#22122a"], stone: ["#7a6272", "#3c2a40"], glyph: "#6fe8ff", rim: "255,150,96", dune: [["#7a4a48", "#34203a"], ["#5e3640", "#1e1028"]], lit: "rgba(255,186,140,.5)",
@@ -263,9 +264,10 @@
             g.strokeStyle = `rgba(${C.rim},.7)`; g.lineWidth = s * 0.018; g.beginPath(); g.moveTo(0, -s * 0.49); g.bezierCurveTo(s * 0.5, -s * 0.49, s * 0.81, -s * 0.27, s * 1.04, 0); g.stroke();
         });
         function setup() {
-            const R = U.rng(9191), unit = Math.min(W, H), s = Math.min(unit * 0.185, H * 0.175);
+            const R = U.rng(9191), unit = Math.min(W, H), full = Math.min(unit * 0.185, H * 0.175);
+            const s = aside ? full * U.clamp(aside * 1.12 / (full * 3.4), 0.55, 1) : full, base = H * 0.8;
             sky = null;
-            worm = { x: W * 0.5, y: Math.max(H * 0.37, s * 2.05), s, base: H * 0.8 };
+            worm = { x: aside ? aside / 2 : W * 0.5, y: base - (base - Math.max(H * 0.37, full * 2.05)) * (s / full), s, base };
             stars = Array.from({ length: night ? (preview ? 40 : 190) : 0 }, () => ({ x: R() * W, y: R() * H * 0.45, r: 0.5 + R() * 1.4, ph: R() * TAU }));
             // the storm wall rolling along the horizon: heaped billows, lit along their tops
             storm = layer(W * 1.2, H * 0.62, g => {
@@ -324,7 +326,7 @@
                 g.translate(W * 0.05, 0);
                 const y = bh * 0.14;
                 for (const k of [0, 1]) {
-                    const a = k ? W * 0.5 + s * 1.85 : W * 0.215, b = k ? W * 0.785 : W * 0.5 - s * 1.85, len = b - a;
+                    const a = k ? worm.x + s * 1.85 : W * 0.215, b = k ? W * 0.785 : worm.x - s * 1.85, len = b - a;
                     if (len < 40) continue;
                     const n = Math.max(1, Math.round(len / (unit * 0.11))), span = len / n, pier = span * 0.24, pts = [[a, y], [b, y]];
                     if (!k) pts.push([b - 14, y + bh * 0.1], [b - 2, y + bh * 0.2], [b - 18, y + bh * 0.3]);
@@ -343,7 +345,7 @@
                 }
             });
             mid.y = H * 0.545;
-            chains = [[W * 0.5 - s * 2.15, H * 0.07, 0], [W * 0.5 + s * 2.2, H * 0.085, 2.4], [W * 0.255, H * 0.045, 4.1], [W * 0.74, H * 0.055, 1.2]].map(([x, len, ph]) => ({ x, len, ph }));
+            chains = [[worm.x - s * 2.15, H * 0.07, 0], [worm.x + s * 2.2, H * 0.085, 2.4], [W * 0.255, H * 0.045, 4.1], [W * 0.74, H * 0.055, 1.2]].map(([x, len, ph]) => ({ x, len, ph }));
             // the whirlpool of sand, painted as seen from straight above (it is drawn squashed flat, and turns)
             const vr = preview ? 128 : 420;
             vortex = layer(vr * 2, vr * 2, g => {
@@ -384,7 +386,7 @@
             worm.ax = bodyW / 2; worm.ay = bodyTop;
             rings = [toothRing(s, s * 0.9, 34, s * 0.25, C.gum[0]), toothRing(s, s * 0.68, 24, s * 0.22, C.gum[0]), toothRing(s, s * 0.47, 16, s * 0.18, C.throat[2])];
             jaw = jawArt(s);
-            disc = { x: W * 0.5, y: worm.y - s * 0.55, r: s * 1.95 };
+            disc = { x: worm.x, y: worm.y - s * 0.55, r: s * 1.95 };
             debris = Array.from({ length: preview ? 6 : 16 }, (_, i) => ({ a: R() * TAU, r: 0.25 + R() * 0.7, s: 0.6 + R() * 0.8, kind: i % 3, spin: R() * TAU }));
             grains = []; rise = Array.from({ length: preview ? 12 : lite() ? 24 : 56 }, () => ({ x: R() * W, y: R() * H, v: 10 + R() * 30, s: 1 + R() * 2.2, ph: R() * TAU }));
             streaks = Array.from({ length: preview ? 6 : lite() ? 12 : 28 }, () => ({ x: R() * W, y: H * (0.35 + R() * 0.65), l: 40 + R() * 120, v: 220 + R() * 320, a: 0.1 + R() * 0.2 }));
@@ -418,6 +420,7 @@
         return {
             resize(w, h) { W = w; H = h; setup(); },
             draw(g, t, dt, inp) {
+                if ((inp.stage || 0) !== aside) { aside = inp.stage || 0; setup(); }
                 const px = inp.px || 0, py = inp.py || 0, unit = Math.min(W, H), s = worm.s;
                 if (!preview && t > nextRoar) { roar = t; nextRoar = t + 9 + Math.random() * 6; }
                 const ro = Math.max(0, Math.sin(Math.min(1, Math.max(0, (t - roar) / 2.6)) * Math.PI)), open = 0.5 + 0.5 * Math.sin(t * 0.85), pulse = 0.75 + 0.25 * Math.sin(t * 2.1);
@@ -472,7 +475,7 @@
                     for (const [w, h, col] of [[9, 22, "#ff7a1a"], [5, 14, "#ffe27a"]]) { g.fillStyle = col; g.beginPath(); g.moveTo(lx - w, yy); g.quadraticCurveTo(lx - w, yy - h * 0.55, lx + Math.sin(t * 9 + c.ph + h) * 4, yy - h); g.quadraticCurveTo(lx + w, yy - h * 0.5, lx + w, yy); g.closePath(); g.fill(); }
                 }
                 // ---- the whirlpool, turning ----
-                const vx = W * 0.5 - px * 22, vy = worm.base - py * 8, vrx = Math.max(unit * 0.62, W * 0.36), vry = H * 0.17;
+                const vx = worm.x - px * 22, vy = worm.base - py * 8, vrx = Math.max(unit * 0.62, W * 0.36), vry = H * 0.17;
                 g.save(); g.translate(vx, vy + H * 0.035); g.scale(vrx / (vortex.width / 2), vry / (vortex.height / 2)); g.rotate(-t * 0.16 - ro * 0.3); g.drawImage(vortex, -vortex.width / 2, -vortex.height / 2); g.restore();
                 Worlds.glow(g, vx, vy, s * 2.4, C.halo, 0.28 + ro * 0.2);
                 // what the sand is taking: blocks, jars and drums circling in
@@ -587,6 +590,7 @@
     // =============================================================================================================
     SecretScenes.cave = function (W, H, opts) {
         const night = opts.theme === "dark", preview = !!opts.preview;
+        let aside = 0;                                                  // the clear space beside a puzzle, if any (worlds.js)
         // (a cave in both: "light" is the same cave lit hard by its lava)
         const C = night
             ? { air: ["#050102", "#170405", "#481006", "#8a2408"], far: ["#4a1c14", "#2a0e0c"], mid: ["#2a100e", "#150808"], near: ["#120807", "#050202"], rim: "255,112,36", head: ["#7a4434", "#452019", "#1e0c0b"],
@@ -711,7 +715,8 @@
         function setup() {
             const R = U.rng(5353), unit = Math.min(W, H);
             lakeY = H * 0.76; air = null; lake = null;
-            head = { x: W * 0.5, y: Math.max(H * 0.34, unit * 0.34), s: Math.min(unit * 0.2, H * 0.19) };
+            const full = Math.min(unit * 0.2, H * 0.19), hs = aside ? full * U.clamp(aside * 1.1 / (full * 3.6), 0.55, 1) : full;
+            head = { x: aside ? aside / 2 : W * 0.5, y: lakeY - (lakeY - Math.max(H * 0.34, unit * 0.34)) * (hs / full), s: hs };
             falls = [{ x: head.x, top: head.y + head.s * 0.86, w: head.s * 0.2, mouth: true }, { x: W * 0.175, top: H * 0.31, w: unit * 0.03 }, { x: W * 0.835, top: H * 0.24, w: unit * 0.036 }];
             veins = [];
             for (let i = 0; i < (preview ? 4 : 9); i++) {
@@ -730,7 +735,7 @@
                 }
                 const { x: hx, y: hy, s } = head;
                 rock(g, R, ragged(R, [[hx - s * 2.5, lakeY + 12], [hx - s * 2.1, hy + s * 0.1], [hx - s * 1.85, hy - s * 1.5], [hx - s * 0.5, hy - s * 2.05], [hx + s * 0.8, hy - s * 1.9], [hx + s * 1.95, hy - s * 1.25], [hx + s * 2.2, hy + s * 0.3], [hx + s * 2.6, lakeY + 12]], 34, 22), C.mid, { glow: 0.42, edge: 0.25 });
-                if (!opts.bare) carveHead(g);
+                if (!opts.bare && !aside) carveHead(g);
                 for (const k of [-1, 1]) rock(g, R, ragged(R, [[hx + k * s * 0.35, lakeY + 12], [hx + k * s * 0.55, hy + s * 1.42], [hx + k * s * 1.2, hy + s * 1.38], [hx + k * s * 1.35, hy + s * 1.75], [hx + k * s * 2.0, hy + s * 1.8], [hx + k * s * 2.2, lakeY + 12]], 24, 10), C.mid, { glow: 0.55, edge: 0.4 });
                 rift(g, R, falls[1]); rift(g, R, falls[2]);
                 for (const k of [0, 1]) {                                                     // the side walls closing in
@@ -738,6 +743,7 @@
                     rock(g, R, ragged(R, [[X(-0.06), -4], [X(0.2), -4], [X(0.13), H * 0.15], [X(0.11), H * 0.34], [X(0.06), H * 0.45], [X(0.085), H * 0.62], [X(0.04), lakeY + 20], [X(-0.06), lakeY + 20]], 30, 20), C.mid, { glow: 0.3, edge: 0.3 });
                 }
                 columns(g, R, W * 0.008, 1, preview ? 7 : 12); columns(g, R, W * 0.992, -1, preview ? 7 : 12);
+                if (!opts.bare && aside) carveHead(g);                        // (beside a puzzle, in front of that side's walls)
                 g.fillStyle = lin(g, 0, 0, 0, lakeY, [[0, "rgba(0,0,0,.72)"], [0.42, "rgba(0,0,0,.12)"], [0.75, `rgba(${C.rim},0)`], [1, `rgba(${C.rim},.4)`]]); g.fillRect(-W * 0.06, 0, W * 1.12, lakeY + 20);
             });
             // ---- the middle layer: a bridge of stone arches, broken where the head looks out ----
@@ -834,6 +840,7 @@
         return {
             resize(w, h) { W = w; H = h; setup(); },
             draw(g, t, dt, inp) {
+                if ((inp.stage || 0) !== aside) { aside = inp.stage || 0; setup(); }
                 const px = inp.px || 0, py = inp.py || 0, unit = Math.min(W, H), pulse = 0.75 + 0.25 * Math.sin(t * 1.2), ly = lakeY - py * 7;
                 if (!air) air = lin(g, 0, 0, 0, H, [[0, C.air[0]], [0.38, C.air[1]], [0.7, C.air[2]], [1, C.air[3]]]);
                 g.fillStyle = air; g.fillRect(0, 0, W, H);

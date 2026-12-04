@@ -101,7 +101,7 @@
     });
     register({
         id: "atlantis", name: "Atlantis", icon: "🔱", tagline: "The City Below the Reef.", parent: "ocean",
-        scene: SecretScenes.atlantis, board: atlantisBoard, celebrate: SecretWins.atlantis
+        scene: SecretScenes.atlantis, board: atlantisBoard, celebrate: SecretWins.atlantis, aside: true
     });
 
     // ------------------------------------------------------------------------------------------------------------
@@ -123,7 +123,7 @@
     });
     register({
         id: "dunes", name: "The Sunken Dunes", icon: "🪱", tagline: "Something Swims Beneath the Sand.", parent: "desert",
-        scene: SecretScenes.dunes, board: dunesBoard, celebrate: SecretWins.dunes
+        scene: SecretScenes.dunes, board: dunesBoard, celebrate: SecretWins.dunes, aside: true
     });
 
     // ------------------------------------------------------------------------------------------------------------
@@ -149,6 +149,6 @@
 
     register({
         id: "cave", name: "The Lava Cave", icon: "🌋", tagline: "Under the Volcano, Something Burns.", parent: "volcano",
-        scene: SecretScenes.cave, board: caveBoard, celebrate: SecretWins.cave
+        scene: SecretScenes.cave, board: caveBoard, celebrate: SecretWins.cave, aside: true
     });
 })();

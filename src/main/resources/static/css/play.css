@@ -315,6 +315,8 @@ html.tc-warming #overlay > .tc { opacity: .004 !important; pointer-events: none 
     html[data-view="game"] #puzzle .helpers .report-btn { align-self: center; margin: 0; padding: 1px 9px; border-radius: 999px; background: var(--surface-solid); color: var(--ink); font-size: .7rem; opacity: .8; }
     html.no-help[data-view="game"] #puzzle .helpers .helper-row { display: none; }
     html.no-help[data-view="game"] #puzzle .board-area > .helpers { padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; }
+    /* a world with a great figure painted behind (see worlds.js): the play column moves right and leaves it the left */
+    html[data-aside][data-view="game"] #puzzle .board-area { justify-self: end; max-width: min(100%, calc(100vh - 138px)); }
     /* the board: as big as the room beside the side column and under the clue */
     html[data-view="game"] #puzzle .board-area > .board-slot { display: block; grid-column: 2; grid-row: 2 / -1; align-self: stretch; justify-self: stretch; min-height: 0; margin: 0 0 22px; visibility: hidden; pointer-events: none; }
     html[data-view="game"] #puzzle .board-area > .board-wrap { grid-column: 2; grid-row: 2 / -1; align-self: start; justify-self: center; flex: none; width: var(--fit, 360px); height: var(--fit, 360px); max-width: none; min-height: 0; margin: 0; }

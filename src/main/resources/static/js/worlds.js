@@ -20,7 +20,7 @@ const Worlds = (() => {
     const cv = document.getElementById("world-bg"), g = cv.getContext("2d");
     let W = 0, H = 0, dpr = 1, raf = 0, timer = 0, last = 0, t = 0;
     let covered = false;                       // something opaque fills the screen (the Atlas): the scene waits
-    const input = { px: 0, py: 0, tx: 0, ty: 0, W: 0, H: 0, scroll: 0 };
+    const input = { px: 0, py: 0, tx: 0, ty: 0, W: 0, H: 0, scroll: 0, stage: 0 };
 
     addEventListener("pointermove", e => {
         input.tx = e.clientX / innerWidth * 2 - 1;
@@ -169,6 +169,26 @@ const Worlds = (() => {
         if (key === "theme" && current) use(current.id, { force: true });
         if (key === "effects" && current) build();
     });
+
+    // A world marked "aside" paints a great figure that a puzzle would hide. While one is on screen, the play column
+    // moves right (play.css, [data-aside]) and the scene is told how wide the clear space on the left is (input.stage).
+    const wideStage = matchMedia("(min-width: 981px) and (min-height: 620px)");
+    let asidePending = 0;
+    function placeAside() {
+        asidePending = 0;
+        const de = document.documentElement, area = document.querySelector("#puzzle > .board-area");
+        const on = !!(current && current.aside && wideStage.matches && de.dataset.view === "game" && area && !de.classList.contains("in-boss") && !de.classList.contains("boss-stage"));
+        if (de.hasAttribute("data-aside") !== on) de.toggleAttribute("data-aside", on);
+        const box = on ? area.getBoundingClientRect() : null;
+        const room = box && box.width && box.left >= 240 ? Math.round(box.left / 10) * 10 : 0;
+        if (room === input.stage || (on && box && !box.width)) return;          // (not laid out yet: asked again when it is)
+        input.stage = room;
+        if (scene && U.motion() === "still") loop();
+    }
+    const askAside = () => { if (!asidePending) asidePending = requestAnimationFrame(placeAside); };
+    new MutationObserver(askAside).observe(document.documentElement, { attributeFilter: ["data-view", "data-world", "class"] });
+    if (typeof ResizeObserver === "function") { const el = document.querySelector("#puzzle > .board-area"); if (el) new ResizeObserver(askAside).observe(el); }
+    addEventListener("resize", askAside);
 
     // Call one of the current world's board hooks, if it has it
     function board(name, ...args) {

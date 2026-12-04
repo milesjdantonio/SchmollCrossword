@@ -300,6 +300,7 @@ const SecretScenes = window.SecretScenes || (window.SecretScenes = {});
     // =============================================================================================================
     SecretScenes.atlantis = function (W, H, opts) {
         const night = opts.theme === "dark", preview = !!opts.preview;
+        let aside = 0;                                                  // the clear space beside a puzzle, if any (worlds.js)
         const C = night
             ? { water: ["#12527e", "#0a2e5a", "#05153a", "#01061a"], ray: "110,200,255", far: ["#0e3a60", "#082448"], window: "#8ff4ff", stone: ["#4c8294", "#24465e", "#0e2038"],
                 skin: ["#6ab4ae", "#2c6674", "#0e2a42"], beard: ["#b4f0ea", "#4e9cac", "#18486a"], gold: ["#ffe6a0", "#c8922e", "#5a3a14"], glow: "#7ff6ff", rim: "130,230,255",
@@ -506,9 +507,11 @@ const SecretScenes = window.SecretScenes || (window.SecretScenes = {});
             g.beginPath(); g.moveTo(x - w * 0.3, y + w); g.quadraticCurveTo(mx - w * 0.25 + bend * 0.2, my, tx, ty - w * 0.4); g.strokeStyle = `rgba(${C.rim},.55)`; g.lineWidth = 1.2; g.stroke();
         }
         function setup() {
-            const R = U.rng(8282), unit = Math.min(W, H), s = Math.min(unit * 0.145, H * 0.135, W * 0.15);
+            const R = U.rng(8282), unit = Math.min(W, H), full = Math.min(unit * 0.145, H * 0.135, W * 0.15);
+            const s = aside ? full * U.clamp(aside * 1.12 / (full * 6.8), 0.5, 1) : full;
             water = null; abyssY = H * 0.78;
-            king = { x: W * 0.5, y: Math.max(H * 0.34, s * 2.55), s, floor: abyssY + H * 0.06 };
+            const floor = abyssY + H * 0.06;
+            king = { x: aside ? aside / 2 : W * 0.5, y: floor - (floor - Math.max(H * 0.34, full * 2.55)) * (s / full), s, floor };
             // the ring gate behind him (turned as a whole)
             const gr = s * 2.45;
             gate = layer(gr * 2.3, gr * 2.3, g => {
@@ -576,7 +579,7 @@ const SecretScenes = window.SecretScenes || (window.SecretScenes = {});
                 g.translate(W * 0.05, 0);
                 const y = bh * 0.2;
                 for (const k of [0, 1]) {
-                    const a = k ? W * 0.5 + s * 3.35 : W * 0.215, b = k ? W * 0.785 : W * 0.5 - s * 3.3, len = b - a;
+                    const a = k ? king.x + s * 3.35 : W * 0.215, b = k ? W * 0.785 : king.x - s * 3.3, len = b - a;
                     if (len < 40) continue;
                     const n = Math.max(1, Math.round(len / (unit * 0.1))), span = len / n, pier = span * 0.24, pts = [[a, y], [b, y]];
                     if (!k) pts.push([b - 14, y + bh * 0.12], [b - 3, y + bh * 0.24]);
@@ -596,7 +599,7 @@ const SecretScenes = window.SecretScenes || (window.SecretScenes = {});
                 }
             });
             mid.y = H * 0.495;
-            chains = [[W * 0.255, H * 0.05, 0.6], [W * 0.5 - s * 3.55, H * 0.085, 2.7], [W * 0.5 + s * 3.6, H * 0.075, 4.4], [W * 0.745, H * 0.055, 1.6]].map(([x, len, ph]) => ({ x, len, ph }));
+            chains = [[W * 0.255, H * 0.05, 0.6], [king.x - s * 3.55, H * 0.085, 2.7], [king.x + s * 3.6, H * 0.075, 4.4], [W * 0.745, H * 0.055, 1.6]].map(([x, len, ph]) => ({ x, len, ph }));
             torso = layer(s * 7.2, king.floor - king.y + s * 4.6, g => { g.translate(s * 3.6, s * 3.7); paintTorso(g, R); });
             torso.ax = s * 3.6; torso.ay = s * 3.7;
             face = layer(s * 2.7, s * 3.4, g => { g.translate(s * 1.35, s * 2.05); paintFace(g, R); });
@@ -667,6 +670,7 @@ const SecretScenes = window.SecretScenes || (window.SecretScenes = {});
         return {
             resize(w, h) { W = w; H = h; setup(); },
             draw(g, t, dt, inp) {
+                if ((inp.stage || 0) !== aside) { aside = inp.stage || 0; setup(); }
                 const px = inp.px || 0, py = inp.py || 0, unit = Math.min(W, H), s = king.s, pulse = 0.75 + 0.25 * Math.sin(t * 1.5);
                 if (!preview && t > nextStrike) {
                     strike = t; nextStrike = t + 10 + Math.random() * 6;

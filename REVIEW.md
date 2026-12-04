@@ -5,6 +5,7 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **Secret bosses are visible beside the board:** in Atlantis, the Sunken Dunes and the Lava Cave, the puzzle moves right and the painted boss stands in the space to its left (computer screens; on phones nothing changes).
 - [ ] **Secret-world reveals repainted:** behind each theft is now the beaten world's own painted scene, which turns into the secret world's painting (Atlantis is dived down to), with the ground, oak, trench and rocks shaded to match. Beat a boss that hides a secret world, or watch showreel/secret-world-reveals.mp4. The Rift's arrival is unchanged.
 
 - **Secret bosses' corruption abilities:** each secret world now has its own. Rift: the whisper, the holy seal, Judgment, corrupted letters. Hollow: leaves, a letter stashed in a hopping acorn, Nut Scatter (false letters), letters that hop. Atlantis: bubbles, a current you anchor, High Tide (bottom rows under water), swapped letters. Dunes: quicksand, three mirages (only one casts a shadow), Sand Cover over a word, swallowed letters. Cave: spreading wildfire, a molten column not to type in, Meteor Shower craters, your newest letter melting. Feathers/clue covers/dimming are still shared in kind. The boss *fight* moves weren't changed.
