@@ -205,7 +205,7 @@ const Quests = (() => {
         const goal = U.el("section", { class: "qx-goal" + (all ? " done" : ""), "aria-label": "This week's badge" },
             U.el("span", { class: "qx-medal", html: badgeSvg(s.week) }),
             U.el("div", { class: "qx-goal-text" },
-                U.el("div", { class: "qx-goal-head" }, U.el("h3", { text: all ? "Badge Won" : "Finish All Eight" }), U.el("b", { text: `${finished} of ${s.picks.length}` })),
+                U.el("div", { class: "qx-goal-head" }, U.el("h3", { text: all ? "Badge Won" : "Finish All Eight Weekly Quests" }), U.el("b", { text: `${finished} of ${s.picks.length}` })),
                 U.el("div", { class: "qx-goal-steps", "aria-hidden": "true" }, ...s.picks.map((id, i) => U.el("i", { class: i < finished ? "on" : "" }))),
                 U.el("p", { text: all ? "Three boxes and this week's badge are yours." : `${WEEK_BONUS_BOXES} Special Boxes and this week's badge` })),
             U.el("span", { class: "qx-goal-boxes", "aria-hidden": "true" }, ...weekBonus(s).map(k => U.el("span", { html: Boxes.boxSvg(k, 62), title: nameOf(k) }))));
