@@ -160,6 +160,41 @@ body {
 .tool.off { opacity: .55; }
 .tool.off .x { display: inline; }
 .tool.off .waves { display: none; }
+/* the account's card, beside the pill: your icon standing on your banner */
+.me-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex: none;
+    height: 52px;
+    min-width: 146px;
+    margin-left: 10px;
+    padding: 0 16px 0 7px;
+    overflow: hidden;
+    border-radius: 15px;
+    border: 1.5px solid var(--line);
+    box-shadow: var(--shadow);
+    color: #fff;
+    text-decoration: none;
+    transition: translate .2s, box-shadow .2s;
+}
+.me-card:hover { translate: 0 -2px; }
+.me-card:focus-visible, html[data-view="account"] .me-card { outline: 3px solid var(--accent); outline-offset: 2px; }
+.me-banner {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(90deg, transparent 45%, rgba(255, 255, 255, .16) 45% 55%, transparent 55%),
+        conic-gradient(from 90deg at 1.5px 1.5px, transparent 90deg, rgba(255, 255, 255, .13) 0) 0 0 / 13px 13px,
+        linear-gradient(120deg, color-mix(in srgb, var(--accent) 92%, #fff), color-mix(in srgb, var(--accent) 45%, #120c22));
+}
+.me-icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: var(--surface-solid); box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 3px 8px rgba(0, 0, 0, .3); }
+.me-icon .logo-mark { grid-template-columns: repeat(2, 13px); grid-template-rows: repeat(2, 13px); gap: 1.5px; width: auto; height: auto; padding: 1.5px; border-radius: 7px; transform: rotate(-6deg); box-shadow: none; }
+.me-icon .logo-mark i { font-size: 8.5px; }
+.me-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 .9rem var(--font-body); text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
 .world-pop {
     position: absolute;
     top: 66px;
@@ -1316,11 +1351,17 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
    --------------------------------------------------------------------------------------------- */
 /* between a laptop and a tablet, the logo is just "Schmoll" so the bar still fits in one row */
 @media (max-width: 1100px) { .logo-text span { display: none; } }
+/* with less room the account card is just the icon on its banner */
+@media (max-width: 1240px) {
+    .me-card { width: 50px; min-width: 0; padding: 0; justify-content: center; }
+    .me-name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+}
 @media (max-width: 980px) {
     .bar-group { display: contents; }
     .bar-group .modes { order: 3; width: 100%; justify-content: space-between; margin-left: 0; padding: 5px; background: var(--surface); border: 1.5px solid var(--line); box-shadow: var(--shadow); backdrop-filter: blur(10px); }
     .bar-group .tools { margin-left: auto; padding-left: 0; border-left: 0; gap: 6px; }
     .bar-group .tool { border: 1.5px solid var(--line); background: var(--surface); box-shadow: var(--shadow); backdrop-filter: blur(10px); }
+    .me-card { margin-left: 8px; }
     .world-pop, .sound-pop { top: 116px; }
     .home-grid { grid-template-columns: 1fr; }
     .world-strip { grid-template-columns: repeat(2, 1fr); }
@@ -1333,6 +1374,10 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
     .logo-text span { display: none; }
     .modes a { padding: 6px 10px; font-size: .9rem; }
     .tool, .bar-group .tool { width: 36px; height: 36px; font-size: 16px; }
+    .me-card { width: 42px; height: 42px; margin-left: 5px; border-radius: 13px; }
+    .me-icon { width: 32px; height: 32px; border-radius: 9px; }
+    .me-icon .logo-mark { grid-template-columns: repeat(2, 11px); grid-template-rows: repeat(2, 11px); }
+    .me-icon .logo-mark i { font-size: 7.5px; }
     .hero { gap: 16px; margin: 8px 0 16px; }
     .hero-logo { grid-template-columns: repeat(2, 34px); grid-template-rows: repeat(3, 34px); }
     .hero-logo i { font-size: 21px; }
@@ -1340,6 +1385,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
     .world-pop, .sound-pop { top: 104px; }
     .world-pop-cards { grid-template-columns: 1fr 1fr; }
 }
+@media (max-width: 370px) { .logo-text { display: none; } }
 @media (max-width: 480px) {
     main { padding: 4px 12px 40px; }
     .modes, .bar-group .modes { gap: 0; padding: 3px; max-width: 100%; }

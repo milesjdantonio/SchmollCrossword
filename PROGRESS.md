@@ -43,7 +43,8 @@ the right side. Then make the islands for the worlds just as detailed as the atl
       arrows to the next worlds, the five levels as a road, the abilities won there; it fits 720 tall without scrolling
 - [x] Campaign: the rock under each island starts at the slab's rim and follows it round, with the island's earth
       spilling over the join; strata and hanging things curve with it (checked at tilt extremes and 720 tall)
-- [ ] Account: its own square-like bubble beside the top bar, showing an icon and banner (default: the game's logo)
+- [x] Account: its own square-like card beside the top bar, your icon on your banner (default: the game's logo on a
+      crossword-squares banner in the world's colour); just the icon under 1240 wide; checked 1440 to 340
 - [x] Boxes: nothing cut off (the lid flies free, the reel clears the stage for the prize), black behind the rewards,
       the finished-puzzle screen's box panel updates as boxes are opened; the Paint Box is now the Colour Box (it gives
       board colours: nothing was called paint), "Letter Styles" are Fonts, and each box says what's inside

@@ -48,17 +48,14 @@ const Account = (() => {
 
     const nameOf = u => (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || u.email || "Player";
 
-    // the button in the top bar: a person, or your initial once you're signed in
+    // the card in the top bar: your icon on your banner (the game's logo for now), and your first name once signed in
     function drawButton() {
         const b = document.getElementById("account-btn");
         if (!b) return;
-        const label = user ? "Account: " + nameOf(user) : "Sign In";
-        b.title = label;
-        b.querySelector(".sr").textContent = label;
-        const initial = b.querySelector(".tool-initial");
-        initial.hidden = !user;
-        initial.textContent = user ? nameOf(user).trim().charAt(0).toUpperCase() : "";
-        b.querySelector("svg").style.display = user ? "none" : "";
+        b.title = user ? "Account: " + nameOf(user) : "Sign In";
+        b.setAttribute("aria-label", b.title);
+        const name = b.querySelector(".me-name"), text = user ? nameOf(user).trim().split(/[\s@]+/)[0] : "Sign In";
+        if (name.textContent !== text) name.textContent = text;
     }
 
     // Google's own mark, in its colours (their sign-in buttons must use it unchanged)
