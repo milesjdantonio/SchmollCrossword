@@ -966,6 +966,7 @@ const Game = (() => {
         }
         if (info.campaign) campaignResults(card, info.campaign);
         if (info.quests && info.quests.length) card.appendChild(questResults(info.quests));
+        else if (typeof Boxes !== "undefined" && Boxes.count()) card.appendChild(U.el("div", { class: "res-quests" }, drawBoxReady(U.el("div", { class: "rq-ready" }))));     // (boxes still waiting from before)
         if (info.note) card.appendChild(U.el("p", { class: "res-note", text: info.note }));
         if ((p.mode === "daily" || info.daily) && info.counted && typeof Leaderboard !== "undefined") {
             const box = U.el("div", { class: "res-leader" });               // the World Leaderboard: post this daily

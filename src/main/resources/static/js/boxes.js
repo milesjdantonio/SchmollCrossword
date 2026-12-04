@@ -22,7 +22,7 @@ const Boxes = (() => {
     };
     const SPECIAL = Object.keys(KINDS).filter(k => KINDS[k].only);
     const kindOf = kind => KINDS[kind] || KINDS.general;
-    const COIN_CHANCE = 0.45;                                               // (a General Box)
+    const COIN_CHANCE = 0.2;                                                // (a General Box: one in five is coins)
     const COINS = [[20, "common"], [35, "common"], [50, "uncommon"], [80, "uncommon"], [120, "rare"], [250, "epic"]];
     const COIN_WEIGHTS = [28, 26, 20, 14, 9, 3];
     // A box of its own kind now and then (chance), otherwise a General Box. The same text always gives the same box,
