@@ -1,9 +1,12 @@
 // Quests: goals that give reward boxes (boxes.js: an unboxing, then a spin for something from the Collection).
-//   Daily Quests: six small goals a day, the same for everyone, new at the player's midnight. The two hardest of the
-//   day give a Daily Box, the rest a General Box (mostly coins); all six give one more Daily Box.
+//   Daily Quests: six small goals a day, the same for everyone, new at the player's midnight. Each gives a box;
+//   all six give one more.
 //   Weekly Quests: six bigger goals a week (two for the dailies, two for the campaign, two for how you solve), the same
-//   for everyone that week, new every Sunday at midnight. Each gives a Weekly Box; all six give three more and the
+//   for everyone that week, new every Sunday at midnight. Each gives two boxes; all six give three more and the
 //   week's badge.
+//   Most boxes are General Boxes; now and then one is for a single kind of reward (boxes.js), the two hardest daily
+//   quests more often. A weekly quest's first box and the all-six boxes are always of one kind. Which box a quest
+//   gives is settled by the date, so it shows before the quest is done.
 // A box is marked given (and saved) the moment its quest is done, so a reload never gives it twice.
 //   Saved in this browser: schmoll.quests (this week's progress), schmoll.dayquests (today's); the boxes and what
 //   they gave are the Collection's (schmoll.rewards)
@@ -38,7 +41,6 @@ const Quests = (() => {
         ]
     };
     const QUEST = Object.fromEntries(Object.values(POOL).flat().map(q => [q.id, q]));
-    // (w: how hard a quest is; the day's two hardest give a Daily Box)
     const DAY_POOL = [
         { id: "d-easy", text: "Solve Today's Easy", target: 1, add: i => (isDaily(i) && i.difficulty === "easy" ? 1 : 0) },
         { id: "d-medium", text: "Solve Today's Medium", target: 1, add: i => (isDaily(i) && i.difficulty === "medium" ? 1 : 0) },
@@ -54,12 +56,18 @@ const Quests = (() => {
     ];
     const HARD = { "d-hard": 3, "d-boss": 4, "d-stars": 3, "d-clean": 3, "d-fast": 3, "d-two": 2, "d-level": 2, "d-nohint": 2 };
     const DAY_QUEST = Object.fromEntries(DAY_POOL.map(q => [q.id, q]));
-    // the box a daily quest gives: a Daily Box for the day's two hardest, a General Box for the others
+    // the box a daily quest gives (the two hardest of the day are likelier to give one of a single kind)
     function dayBox(d, id) {
         const top = d.picks.map((p, i) => [HARD[p] || 1, -i, p]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).slice(0, 2).map(x => x[2]);
-        return top.includes(id) ? "daily" : "general";
+        return Boxes.kindFor(`${d.day} ${id}`, top.includes(id) ? 0.4 : 0.08);
     }
+    const dayBonus = d => Boxes.kindFor(d.day + " all", 1);
+    // the week's boxes of one kind, in the week's own order, so its quests give different ones
+    const weekKinds = s => shuffled(Boxes.SPECIAL, U.rng(U.hash(s.week + " boxes")));
+    const weekBoxes = (s, id) => { const kinds = weekKinds(s); return [kinds[s.picks.indexOf(id) % kinds.length], "general"]; };
     const WEEK_BONUS_BOXES = 3;
+    const weekBonus = s => { const kinds = weekKinds(s); return Array.from({ length: WEEK_BONUS_BOXES }, (_, i) => kinds[(s.picks.length + i) % kinds.length]); };
+    const nameOf = kind => Boxes.KINDS[kind].name;
 
     // ---- the week and the day ----
     function weekOf(d = new Date()) { return dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay())); }   // its Sunday
@@ -108,27 +116,27 @@ const Quests = (() => {
             const q = DAY_QUEST[id];
             if (!q || d.done[id] || !advance(d, q, info)) continue;
             const kind = dayBox(d, id);
-            moved.push({ id, scope: "Today", text: q.text, n: Math.min(q.target, d.progress[id]), target: q.target, done: !!d.done[id], reward: d.done[id] ? Boxes.KINDS[kind].name : null });
+            moved.push({ id, scope: "Today", text: q.text, n: Math.min(q.target, d.progress[id]), target: q.target, done: !!d.done[id], reward: d.done[id] ? nameOf(kind) : null });
             if (d.done[id] && !d.granted[id]) { d.granted[id] = true; boxes.push([kind, q.text]); }
         }
         if (d.picks.every(id => d.done[id]) && !d.bonus) {
             d.bonus = true;
-            boxes.push(["daily", "All six today"]);
-            moved.push({ id: "day-bonus", scope: "Today", text: "All Six Today", n: 6, target: 6, done: true, reward: "Another Daily Box" });
+            boxes.push([dayBonus(d), "All six today"]);
+            moved.push({ id: "day-bonus", scope: "Today", text: "All Six Today", n: 6, target: 6, done: true, reward: nameOf(dayBonus(d)) });
         }
         const s = state();
         for (const id of s.picks) {
             const q = QUEST[id];
             if (!q || s.done[id] || !advance(s, q, info)) continue;
-            moved.push({ id, scope: "This Week", text: q.text, n: Math.min(q.target, s.progress[id]), target: q.target, done: !!s.done[id], reward: s.done[id] ? "Weekly Box" : null });
-            if (s.done[id] && !s.granted[id]) { s.granted[id] = true; boxes.push(["weekly", q.text]); }
+            moved.push({ id, scope: "This Week", text: q.text, n: Math.min(q.target, s.progress[id]), target: q.target, done: !!s.done[id], reward: s.done[id] ? `${nameOf(weekBoxes(s, id)[0])} +1` : null });
+            if (s.done[id] && !s.granted[id]) { s.granted[id] = true; for (const kind of weekBoxes(s, id)) boxes.push([kind, q.text]); }
         }
         if (s.picks.every(id => s.done[id]) && !s.badge) {
             s.badge = true;
-            for (let i = 0; i < WEEK_BONUS_BOXES; i++) boxes.push(["weekly", "All six this week"]);
+            for (const kind of weekBonus(s)) boxes.push([kind, "All six this week"]);
             const r = Collection.store();
             if (!r.badges.includes(s.week)) { r.badges.push(s.week); Collection.save(r); }
-            moved.push({ id: "badge", scope: "This Week", text: "All Six This Week", n: 6, target: 6, done: true, reward: `${WEEK_BONUS_BOXES} Weekly Boxes and the Badge`, badge: s.week });
+            moved.push({ id: "badge", scope: "This Week", text: "All Six This Week", n: 6, target: 6, done: true, reward: `${WEEK_BONUS_BOXES} Boxes and the Badge`, badge: s.week });
         }
         // the quests' state (with "given") is saved before the boxes are added
         U.store.set("dayquests", d);
@@ -157,25 +165,29 @@ const Quests = (() => {
         const ms = until - new Date(), h = Math.floor(ms / 36e5), dd = Math.floor(h / 24);
         return dd ? `${dd}d ${h % 24}h` : `${h}h ${Math.floor(ms / 6e4) % 60}m`;
     }
-    // the reward, named: its box and "General Box", "Daily Box" or "Weekly Box"
-    const boxChip = (kind, done) => U.el("span", { class: "qx-box " + kind + (done ? " got" : ""), title: done ? `${Boxes.KINDS[kind].name}: yours` : `Reward: a ${Boxes.KINDS[kind].name}` },
-        U.el("span", { html: Boxes.boxSvg(kind, 22) }), U.el("b", { text: Boxes.KINDS[kind].name }));
+    // the reward, named: its box (and "+1" when a second one comes with it)
+    function boxChip(kinds, done) {
+        const [kind] = kinds, names = kinds.map(nameOf).join(" and a ");
+        return U.el("span", { class: "qx-box" + (done ? " got" : ""), style: { "--bx": Boxes.KINDS[kind].colors[0], "--bxd": Boxes.KINDS[kind].colors[1] },
+            title: done ? `${names}: yours` : `Reward: a ${names}` },
+            U.el("span", { html: Boxes.boxSvg(kind, 24) }), U.el("b", { text: nameOf(kind) + (kinds.length > 1 ? " +1" : "") }));
+    }
     function draw(el) {
         if (!el) return;
         const s = state(), r = Collection.store(), waiting = Boxes.count();
         const head = U.el("header", { class: "card-head" }, U.el("h2", { text: "Quests" }),
             waiting ? U.el("button", { type: "button", class: "qx-open", onclick: () => { Sound.play("select"); Boxes.openAll(); } },
-                U.el("span", { class: "qx-open-box", html: Boxes.boxSvg(r.boxes[0] ? r.boxes[0].kind : "daily", 30) }), U.el("b", { text: waiting === 1 ? "Open Your Box" : `Open ${waiting} Boxes` })) : null);
+                U.el("span", { class: "qx-open-box", html: Boxes.boxSvg(r.boxes[0].kind, 30) }), U.el("b", { text: waiting === 1 ? "Open Your Box" : `Open ${waiting} Boxes` })) : null);
         // today's: six small tiles, each with its box
         const d = dayState(), dayAll = d.picks.every(id => d.done[id]);
         const todayEl = U.el("section", { class: "qx-day" },
-            U.el("header", { class: "qx-sub" }, U.el("h3", { text: "Today" }), U.el("span", { text: dayAll ? "All Done · Back Tomorrow" : `New in ${timeLeft(nextDay())} · All Six: A Daily Box` })),
+            U.el("header", { class: "qx-sub" }, U.el("h3", { text: "Today" }), U.el("span", { text: dayAll ? "All Done · Back Tomorrow" : `New in ${timeLeft(nextDay())} · All Six: One More Box` })),
             U.el("ol", { class: "qx-day-list" }, ...d.picks.map(id => {
                 const q = DAY_QUEST[id], n = Math.min(q.target, d.progress[id] || 0), done = !!d.done[id];
                 return U.el("li", { class: "qd" + (done ? " done" : "") },
                     U.el("span", { class: "qd-check", "aria-hidden": "true" }, done ? U.icon("check") : null),
                     U.el("span", { class: "qd-text", text: q.text + (q.target > 1 && !done ? ` (${n} of ${q.target})` : "") }),
-                    boxChip(dayBox(d, id), done));
+                    boxChip([dayBox(d, id)], done));
             })));
         const weekHead = U.el("header", { class: "qx-sub" }, U.el("h3", { text: "This Week" }), U.el("span", { text: `New Quests in ${timeLeft(nextReset())}` }));
         const rows = s.picks.map(id => {
@@ -183,11 +195,11 @@ const Quests = (() => {
             return U.el("li", { class: "qx" + (done ? " done" : "") },
                 U.el("span", { class: "qx-text" }, U.el("b", { text: q.text }), U.el("span", { class: "qx-bar", "aria-hidden": "true" }, U.el("i", { style: { width: (n / q.target * 100) + "%" } }))),
                 U.el("span", { class: "qx-n", text: done ? "Done" : `${n} of ${q.target}` }),
-                boxChip("weekly", done));
+                boxChip(weekBoxes(s, id), done));
         });
         const all = s.picks.every(id => s.done[id]);
         rows.push(U.el("li", { class: "qx qx-badge" + (all ? " done" : "") },
-            U.el("span", { class: "qx-text" }, U.el("b", { text: "Finish All Six" }), U.el("small", { text: all ? "Three boxes and this week's badge: yours." : `${WEEK_BONUS_BOXES} Weekly Boxes and this week's badge` })),
+            U.el("span", { class: "qx-text" }, U.el("b", { text: "Finish All Six" }), U.el("small", { text: all ? "Three boxes and this week's badge: yours." : `${WEEK_BONUS_BOXES} Special Boxes and this week's badge` })),
             U.el("span", { class: "qx-medal", html: badgeSvg(s.week) })));
         const colour = Collection.ITEMS[Collection.equipped("colour")], letters = Collection.ITEMS[Collection.equipped("letters")];
         const looks = U.el("button", { type: "button", class: "qx-look", onclick: () => { Sound.play("select"); Collection.open("colour"); } },

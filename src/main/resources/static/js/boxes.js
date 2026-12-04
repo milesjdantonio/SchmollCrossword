@@ -3,17 +3,33 @@
 //   2. A reel of rewards spins past a marker, ticking as each one goes by, slows down and lands.
 //   3. The reward is revealed in its rarity's colour, with Use It and Open the Next One.
 // What a box gives is decided before the spin, by its odds, from the things you don't own yet: never a repeat.
-//   General Box: mostly coins, otherwise something common or uncommon (most daily quests give one)
-//   Daily Box: better odds, up to epic; Weekly Box: far better, and the only box that can be legendary
+//   General Box (most of them): coins, or anything at all from the Collection, now and then something grand
+//   A box for one kind of reward (Paint, Font, Highlight, Effect...): always that kind, never coins, better odds.
+//     Once you own everything of its kind, it opens like a General Box.
 // Unopened boxes are saved (Collection's store, "boxes"), so a reload never loses or repeats one.
 const Boxes = (() => {
+    const SPECIAL_ODDS = { common: 22, uncommon: 30, rare: 28, epic: 15, legendary: 5 };
+    // colors: the box, its shade, its ribbon
     const KINDS = {
-        general: { name: "General Box", odds: { common: 66, uncommon: 30, rare: 4, epic: 0, legendary: 0 }, coins: [[20, "common"], [35, "common"], [50, "uncommon"], [80, "uncommon"], [120, "rare"]], colors: ["#5fbf6a", "#2f7f44", "#f6e7b4"] },
-        daily: { name: "Daily Box", odds: { common: 52, uncommon: 30, rare: 14, epic: 4, legendary: 0 }, coins: [[30, "common"], [60, "uncommon"], [120, "rare"]], colors: ["#3ab0e0", "#1f6fa8", "#ffd23f"] },
-        weekly: { name: "Weekly Box", odds: { common: 0, uncommon: 18, rare: 44, epic: 30, legendary: 8 }, coins: [[150, "rare"], [300, "epic"]], colors: ["#8a4fd0", "#4a2290", "#ffcf3a"] }
+        general: { name: "General Box", colors: ["#5fbf6a", "#256a3a", "#ffd95a"], emblem: "star",
+            odds: { common: 44, uncommon: 30, rare: 17, epic: 7, legendary: 2 } },
+        board: { name: "Paint Box", only: ["colour"], colors: ["#ff7a59", "#a8341f", "#fff0c2"], emblem: "board", odds: SPECIAL_ODDS },
+        font: { name: "Font Box", only: ["letters"], colors: ["#4a8cf0", "#1f4a9a", "#ffffff"], emblem: "font", odds: SPECIAL_ODDS },
+        highlight: { name: "Highlight Box", only: ["highlight"], colors: ["#ffc93c", "#b8740a", "#ff5fa2"], emblem: "highlight", odds: SPECIAL_ODDS },
+        effect: { name: "Effect Box", only: ["effect", "trail"], colors: ["#9a5ae0", "#4d2390", "#5af0e0"], emblem: "effect", odds: SPECIAL_ODDS }
     };
-    const COIN_CHANCE = { general: 0.6, daily: 0.18, weekly: 0.08 };
-    const TOP = { general: "rare", daily: "epic", weekly: "legendary" };       // the best a box can ever give
+    const SPECIAL = Object.keys(KINDS).filter(k => KINDS[k].only);
+    const kindOf = kind => KINDS[kind] || KINDS.general;
+    const COIN_CHANCE = 0.45;                                               // (a General Box)
+    const COINS = [[20, "common"], [35, "common"], [50, "uncommon"], [80, "uncommon"], [120, "rare"], [250, "epic"]];
+    const COIN_WEIGHTS = [28, 26, 20, 14, 9, 3];
+    // A box of its own kind now and then (chance), otherwise a General Box. The same text always gives the same box,
+    // so a quest can show its box before it's done.
+    function kindFor(text, chance) {
+        const R = U.rng(U.hash(text));
+        R();
+        return R() < chance ? SPECIAL[Math.floor(R() * SPECIAL.length)] : "general";
+    }
 
     // ---- the saved boxes ----
     const list = () => Collection.store().boxes;
@@ -26,22 +42,24 @@ const Boxes = (() => {
 
     // ---- what a box gives ----
     function coinItem(amount, rarity) { return { id: "coins-" + amount, kind: "coins", name: `${amount} Coins`, amount, rarity }; }
+    function weighted(weights) {
+        let x = Math.random() * weights.reduce((a, b) => a + b, 0);
+        for (let i = 0; i < weights.length; i++) if ((x -= weights[i]) < 0) return i;
+        return 0;
+    }
     function roll(kind) {
-        const k = KINDS[kind] || KINDS.daily, pool = Collection.unowned();
-        if (!pool.length || Math.random() < COIN_CHANCE[kind]) { const [a, r] = k.coins[Math.floor(Math.random() * k.coins.length)]; return coinItem(a, r); }
+        const k = kindOf(kind);
+        let pool = Collection.unowned();
+        const own = k.only ? pool.filter(p => k.only.includes(p.kind)) : [];
+        if (own.length) pool = own;
+        if (!pool.length || (!own.length && Math.random() < COIN_CHANCE)) return coinItem(...COINS[weighted(COIN_WEIGHTS)]);
         // a rarity by the odds; if there's nothing left of it, the nearest rarity that still has something
-        const order = Collection.RARITIES, weights = order.map(r => k.odds[r] || 0), total = weights.reduce((a, b) => a + b, 0);
-        let x = Math.random() * total, pick = order[0];
-        for (let i = 0; i < order.length; i++) { if ((x -= weights[i]) < 0) { pick = order[i]; break; } }
-        const at = order.indexOf(pick), allowed = r => order.indexOf(r) <= order.indexOf(TOP[kind] || "epic");
+        const order = Collection.RARITIES, at = weighted(order.map(r => k.odds[r] || 0));
         for (let d = 0; d < order.length; d++) for (const i of [at - d, at + d]) {
-            const r = order[i];
-            if (!r || !allowed(r)) continue;
-            const left = pool.filter(p => p.rarity === r);
+            const left = order[i] ? pool.filter(p => p.rarity === order[i]) : [];
             if (left.length) return left[Math.floor(Math.random() * left.length)];
         }
-        const [a, r] = k.coins[0];
-        return coinItem(a, r);
+        return coinItem(...COINS[0]);
     }
     function give(item) {
         if (item.kind === "coins") { if (typeof Campaign !== "undefined" && Campaign.addCoins) Campaign.addCoins(item.amount); }
@@ -49,18 +67,72 @@ const Boxes = (() => {
     }
 
     // ---- pictures ----
+    let uid = 0;                                                            // (each drawing needs its own gradient names)
+    const INK = "#2b2233";
+    const starPath = (x, y, r, inner = 0.45, n = 5) => "M" + Array.from({ length: n * 2 }, (_, i) => {
+        const a = -Math.PI / 2 + i * Math.PI / n, d = i % 2 ? r * inner : r;
+        return `${(x + Math.cos(a) * d).toFixed(1)} ${(y + Math.sin(a) * d).toFixed(1)}`;
+    }).join("L") + "Z";
+    // the sign on a box's front, in a round badge centred at (0,0)
+    const EMBLEM = {
+        star: c => `<path d="${starPath(0, 0.5, 10.5)}" fill="${c}"/>`,
+        board: c => [[-8, -8, c], [1, -8, INK], [-8, 1, INK], [1, 1, c]].map(([x, y, fill]) => `<rect x="${x}" y="${y}" width="7" height="7" rx="1.4" fill="${fill}"/>`).join(""),
+        font: c => `<text y="5" text-anchor="middle" font-family="'Nunito', sans-serif" font-weight="800" font-size="14.5" fill="${c}">Aa</text>`,
+        highlight: c => `<path d="M-9 7 L-3 9 L9 -5 L3 -10 Z" fill="${c}"/><path d="M-9 7 L-7 2 L-3 9 Z" fill="${INK}"/><path d="M-10 11 H8" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`,
+        effect: c => Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<path d="M${(Math.cos(a) * 4).toFixed(1)} ${(Math.sin(a) * 4).toFixed(1)}L${(Math.cos(a) * 10.5).toFixed(1)} ${(Math.sin(a) * 10.5).toFixed(1)}" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`; }).join("") + `<circle r="2.8" fill="${INK}"/>`
+    };
     function boxSvg(kind, size = 120) {
-        const [body, dark, ribbon] = (KINDS[kind] || KINDS.daily).colors;
+        const k = kindOf(kind), [body, dark, ribbon] = k.colors, id = "bx" + (++uid), small = size < 48;
+        const sparkle = (x, y, r, d) => `<path class="bx-spark" style="animation-delay:${d}s" d="${starPath(x, y, r, 0.28, 4)}" fill="#fff"/>`;
         return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true">
-            <ellipse cx="60" cy="108" rx="40" ry="7" fill="rgba(0,0,0,.25)"/>
-            <g class="bx-body"><rect x="18" y="52" width="84" height="54" rx="6" fill="${body}" stroke="#2b2233" stroke-width="3.5"/>
-            <rect x="18" y="52" width="84" height="12" fill="${dark}" opacity=".35"/>
-            <rect x="53" y="52" width="14" height="54" fill="${ribbon}" stroke="#2b2233" stroke-width="3"/></g>
-            <g class="bx-lid"><rect x="12" y="38" width="96" height="18" rx="5" fill="${body}" stroke="#2b2233" stroke-width="3.5"/>
-            <rect x="53" y="38" width="14" height="18" fill="${ribbon}" stroke="#2b2233" stroke-width="3"/>
-            <path d="M60 38 C44 18 28 30 46 38 Z M60 38 C76 18 92 30 74 38 Z" fill="${ribbon}" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/>
-            ${kind === "general" ? `<circle cx="96" cy="30" r="9" fill="#ffd23f" stroke="#2b2233" stroke-width="2.5"/><circle cx="96" cy="30" r="4.5" fill="none" stroke="#c98a12" stroke-width="2"/>` : ""}
-            ${kind === "weekly" ? `<path d="M96 22 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z" fill="#fff6c0" stroke="#2b2233" stroke-width="2"/>` : ""}</g></svg>`;
+            <defs><linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="${dark}" stop-opacity=".85"/></linearGradient>
+            <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${ribbon}"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="${ribbon}"/></linearGradient></defs>
+            <ellipse cx="60" cy="110" rx="42" ry="7" fill="rgba(0,0,0,.28)"/>
+            <g class="bx-body">
+                <rect x="17" y="52" width="86" height="56" rx="8" fill="${body}"/><rect x="17" y="52" width="86" height="56" rx="8" fill="url(#${id}b)"/>
+                <rect x="17" y="52" width="86" height="9" fill="#000" opacity=".22"/>
+                <rect x="30" y="52" width="9" height="56" fill="url(#${id}r)"/><rect x="81" y="52" width="9" height="56" fill="url(#${id}r)"/>
+                <path d="M30 52V108M39 52V108M81 52V108M90 52V108" stroke="${INK}" stroke-width="2"/>
+                <rect x="17" y="52" width="86" height="56" rx="8" fill="none" stroke="${INK}" stroke-width="3.5"/>
+                <g transform="translate(60 81)"><circle r="17" fill="${INK}"/><circle r="14.6" fill="#fffaf0"/><circle r="14.6" fill="none" stroke="${ribbon}" stroke-width="2"/>${EMBLEM[k.emblem](dark)}</g>
+                ${small ? "" : [[22, 101], [98, 101]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="#fff" opacity=".7"/>`).join("")}
+            </g>
+            <g class="bx-lid">
+                <rect x="11" y="35" width="98" height="20" rx="7" fill="${body}"/><rect x="11" y="35" width="98" height="20" rx="7" fill="url(#${id}b)"/>
+                <path d="M17 39.5H103" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+                <rect x="50" y="35" width="20" height="20" fill="url(#${id}r)" stroke="${INK}" stroke-width="2"/>
+                <rect x="11" y="35" width="98" height="20" rx="7" fill="none" stroke="${INK}" stroke-width="3.5"/>
+                <path d="M58 34C50 14 28 12 30 24C31 33 47 36 58 34ZM62 34C70 14 92 12 90 24C89 33 73 36 62 34Z" fill="url(#${id}r)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M52 30C46 21 37 20 37 25M68 30C74 21 83 20 83 25" fill="none" stroke="${dark}" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
+                <rect x="52" y="27" width="16" height="12" rx="5" fill="${ribbon}" stroke="${INK}" stroke-width="3"/>
+            </g>
+            ${k.only && !small ? sparkle(14, 24, 7, 0) + sparkle(106, 66, 5.5, .5) + sparkle(100, 16, 8, 1) : ""}</svg>`;
+    }
+    // Coins, drawn: a few loose ones, two stacks, a full sack, an open chest, by how many there are
+    function coinArt(amount) {
+        const id = "cn" + (++uid);
+        const face = (x, y, r, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn})"><circle r="${r}" fill="url(#${id}g)" stroke="#8a5200" stroke-width="2.4"/><circle r="${r * 0.7}" fill="none" stroke="#c98200" stroke-width="2"/><path d="${starPath(0, 0.5, r * 0.46)}" fill="#fff2b0" stroke="#b87400" stroke-width="1.2"/><path d="M${-r * 0.72} ${-r * 0.2}A${r * 0.75} ${r * 0.75} 0 0 1 ${-r * 0.1} ${-r * 0.74}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>`;
+        const stack = (x, y, n, r = 17) => Array.from({ length: n }, (_, i) => {
+            const cy = y - i * 7, dx = [0, 1.6, -1.2, 0.8, -1.8, 1.2][i % 6];
+            return `<path d="M${x + dx - r} ${cy}v6a${r} ${r * 0.36} 0 0 0 ${r * 2} 0v-6" fill="url(#${id}s)" stroke="#8a5200" stroke-width="1.8"/><ellipse cx="${x + dx}" cy="${cy}" rx="${r}" ry="${r * 0.36}" fill="#ffd84a" stroke="#8a5200" stroke-width="1.8"/>` +
+                (i === n - 1 ? `<ellipse cx="${x + dx}" cy="${cy}" rx="${r * 0.62}" ry="${r * 0.21}" fill="none" stroke="#c98200" stroke-width="1.6"/>` : "");
+        }).join("");
+        const glint = (x, y, r, d) => `<path class="bx-spark" style="animation-delay:${d}s" d="${starPath(x, y, r, 0.22, 4)}" fill="#fff" stroke="#f0a800" stroke-width=".6"/>`;
+        let art;
+        if (amount < 40) art = face(44, 68, 25, -14) + face(77, 76, 21, 12) + glint(30, 34, 8, 0) + glint(94, 46, 6, .6);
+        else if (amount < 100) art = stack(38, 94, 5) + stack(77, 98, 3) + face(78, 55, 21, 10) + face(54, 96, 13, -20) + glint(22, 36, 8, 0) + glint(102, 32, 7, .5) + glint(66, 24, 5, 1);
+        else if (amount < 200) art = `<path d="M44 42C20 56 14 78 20 94C28 110 92 110 100 94C106 78 100 56 76 42Z" fill="url(#${id}c)" stroke="#4a2a0a" stroke-width="3"/>` +
+            `<path d="M44 42L36 24Q48 30 52 22Q60 32 70 21Q74 30 85 25L76 42Z" fill="#b9783a" stroke="#4a2a0a" stroke-width="3" stroke-linejoin="round"/><rect x="40" y="38" width="40" height="9" rx="4.5" fill="#e2343e" stroke="#4a2a0a" stroke-width="2.4"/>` +
+            face(60, 75, 17) + stack(20, 102, 3, 13) + face(98, 98, 13, 18) + face(81, 105, 10, -12) + glint(24, 46, 8, 0) + glint(100, 44, 7, .5) + glint(62, 14, 6, 1);
+        else art = `<path d="M18 52Q60 4 102 52Z" fill="#7a4420" stroke="#3a1e08" stroke-width="3"/><path d="M26 50Q60 16 94 50Z" fill="#3a1e08"/>` +
+            stack(36, 66, 3, 12) + stack(60, 62, 4, 13) + stack(84, 67, 3, 12) + face(48, 46, 12, -18) + face(75, 45, 11, 20) +
+            `<rect x="16" y="62" width="88" height="42" rx="6" fill="url(#${id}c)" stroke="#3a1e08" stroke-width="3"/><path d="M30 62V104M90 62V104" stroke="#ffcf3a" stroke-width="7"/><path d="M16 66H104" stroke="#ffcf3a" stroke-width="6"/>` +
+            `<rect x="49" y="64" width="22" height="20" rx="4" fill="#ffd84a" stroke="#3a1e08" stroke-width="2.6"/><circle cx="60" cy="72" r="3.4" fill="#3a1e08"/><path d="M60 73V79" stroke="#3a1e08" stroke-width="2.6"/>` +
+            face(18, 106, 10, -10) + face(103, 105, 11, 16) + face(88, 110, 8) + glint(20, 28, 10, 0) + glint(101, 24, 8, .4) + glint(60, 12, 9, .8) + glint(108, 70, 6, 1.1);
+        return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="${id}g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3a8"/><stop offset=".55" stop-color="#ffcb2e"/><stop offset="1" stop-color="#e08a00"/></radialGradient>` +
+            `<linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#e89a08"/><stop offset=".35" stop-color="#ffe066"/><stop offset="1" stop-color="#c87c00"/></linearGradient>` +
+            `<linearGradient id="${id}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d89a58"/><stop offset="1" stop-color="#7a4420"/></linearGradient></defs>` +
+            `<ellipse cx="60" cy="108" rx="48" ry="8" fill="rgba(60,30,0,.2)"/>${art}</svg>`;
     }
     function picture(item) {
         if (Collection.KIND[item.kind]) { const p = Collection.preview(item); p.classList.add("bx-pic"); return p; }
@@ -68,7 +140,7 @@ const Boxes = (() => {
             const look = Hero.fix({ name: "Hero", top: 0, outfit: 0, item: 0, [item.key]: item.index });
             return U.el("span", { class: "bx-pic bx-hero", html: Hero.svg(look, "", { still: true }) });
         }
-        return U.el("span", { class: "bx-pic bx-coins" }, U.icon("coin"), U.el("b", { text: String(item.amount) }));
+        return U.el("span", { class: "bx-pic bx-coins", html: coinArt(item.amount) });
     }
     const label = item => (item.kind === "hero" ? `${item.name} (for your hero)` : Collection.nameOf(item));
     const ABOUT = { colour: "Put it on any world's board.", letters: "The letters on any world's board.", effect: "It bursts over the board when you solve.",
@@ -98,7 +170,7 @@ const Boxes = (() => {
     async function openNext(stage, close) {
         const boxes = list();
         if (!boxes.length) { close(); return; }
-        const box = boxes[0], k = KINDS[box.kind] || KINDS.daily;
+        const box = boxes[0], k = kindOf(box.kind);
         layer.classList.remove("can-close");
         // 1. the box: drops in, then you open it (or it opens by itself after a moment)
         const boxEl = U.el("button", { type: "button", class: "bx-box drop", "aria-label": `Open your ${k.name}`, html: boxSvg(box.kind, 180) });
@@ -152,15 +224,14 @@ const Boxes = (() => {
     async function spin(stage, prize, kind) {
         const CARD = 132, N = 52, AT = 46;
         const everything = Collection.everything();
-        const k = KINDS[kind] || KINDS.daily;
-        const weighted = () => {                                                // fillers look like what the box can give
-            const r = Math.random() * 100;
-            let acc = 0, rarity = "common";
-            for (const x of Collection.RARITIES) { acc += k.odds[x] + (x === "legendary" ? 3 : 0); if (r < acc) { rarity = x; break; } }
-            const same = everything.filter(x => x.rarity === rarity);
-            return same.length ? same[Math.floor(Math.random() * same.length)] : everything[Math.floor(Math.random() * everything.length)];
+        const k = kindOf(kind), pool = k.only ? everything.filter(x => k.only.includes(x.kind)) : everything;
+        const odds = Collection.RARITIES.map(r => k.odds[r] + (r === "legendary" ? 4 : 0));
+        const filler = () => {                                                  // fillers look like what the box can give
+            if (!k.only && Math.random() < COIN_CHANCE * 0.6) return coinItem(...COINS[weighted(COIN_WEIGHTS)]);
+            const rarity = Collection.RARITIES[weighted(odds)], same = pool.filter(x => x.rarity === rarity), from = same.length ? same : pool;
+            return from[Math.floor(Math.random() * from.length)];
         };
-        const items = Array.from({ length: N }, (_, i) => (i === AT ? prize : weighted()));
+        const items = Array.from({ length: N }, (_, i) => (i === AT ? prize : filler()));
         const kindName = { colour: "Board", letters: "Letters", effect: "Win Effect", trail: "Trail", highlight: "Highlight", hero: "Hero", coins: "Coins" };
         const strip = U.el("div", { class: "bx-strip" }, ...items.map(it => U.el("div", { class: "bx-card r-" + it.rarity, style: { "--rc": Collection.RARITY_COLOR[it.rarity] } },
             picture(it), U.el("b", { text: it.name }), U.el("small", { text: kindName[it.kind] || "" }))));
@@ -188,5 +259,13 @@ const Boxes = (() => {
         await wait(250);
     }
 
-    return { add, count, openAll, boxSvg, KINDS };
+    // boxes saved under older names: a Daily Box opens as a General Box, a Weekly Box as a box of one kind
+    (function migrate() {
+        const r = Collection.store();
+        if (!r.boxes.some(b => !KINDS[b.kind])) return;
+        r.boxes = r.boxes.map(b => (KINDS[b.kind] ? b : { ...b, kind: b.kind === "weekly" ? SPECIAL[Math.abs(U.hash(b.id)) % SPECIAL.length] : "general" }));
+        Collection.save(r);
+    })();
+
+    return { add, count, openAll, boxSvg, coinArt, kindFor, SPECIAL, KINDS };
 })();

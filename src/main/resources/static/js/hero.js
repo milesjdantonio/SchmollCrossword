@@ -30,7 +30,7 @@ const Hero = (() => {
         // the bosses' gifts (GIFT below)
         "Pencil Crown", "Thistle Crown", "Acorn Cap", "Gumdrop Crown", "Octopus Hat", "Fur Hat", "Storm Cloud", "Aviator Cap", "Pharaoh Headdress", "Jester Hat", "Pixel Crown", "Candle Crown", "Antenna", "Flame Crown", "Space Helmet", "Cursed Halo",
         "Squirrel Ears", "Coral Crown", "Sand Goggles", "Miner's Helmet",
-        // won in the Weekly Quests (QUEST_PARTS below)
+        // won from quest boxes (QUEST_PARTS below)
         "Laurel Wreath", "Explorer Hat"];
     const OUTFITS = ["Nothing", "Scarf", "Cape", "Bow Tie", "Backpack", "Medal", "Belt", "Wings", "Overalls", "Necklace", "Tie", "Apron", "Sash",
         "Paper Ruff", "Vine Sash", "Leaf Scarf", "Candy Sash", "Life Ring", "Fur Collar", "Raincoat", "Jetpack", "Broad Collar", "Striped Vest", "Pixel Armor", "Ghost Shroud", "Robo Armor", "Scale Armor", "Planet Ring", "Fallen Wings",

@@ -4,7 +4,7 @@
 //   Letter styles: the lettering on the board, in the game's own fonts.
 //   Win effects: a burst over the board when you solve. Typing trails: a puff from each letter you type.
 //   Highlights: the colours of the square and the word you're on.
-//   The hero parts the Weekly Quests give (hero.js QUEST_PARTS) are owned here too.
+//   The hero parts that only boxes give (hero.js QUEST_PARTS) are owned here too.
 // Collection.open() is the menu (from Home's Quests card and Settings): every colour and style, a preview of each,
 // Use / Buy / where to win it. The beta's Unlock All (campaign.js) opens everything.
 //   Saved in this browser: schmoll.rewards { owned: [ids], badges: [weeks], finish: id, letters: id, boxes: [unopened] }
@@ -339,7 +339,7 @@ const Collection = (() => {
                 : price ? U.el("button", { type: "button", class: "btn small buy", onclick: () => {
                     if (buy(x.id)) { Sound.play("coin"); equip(kind, x.id); draw(); } else { Sound.play("wrong"); FX.toast({ icon: "🪙", kicker: "COLLECTION", title: "Not Enough Coins", text: `${x.name} costs ${price}. Earn coins in the campaign and the quests.`, ms: 2600 }); }
                 } }, U.icon("coin"), " " + price)
-                : U.el("span", { class: "cl-state", text: "From Weekly Boxes" });
+                : U.el("span", { class: "cl-state", text: "From Boxes" });
             // a win effect or a trail plays when its picture is pressed
             if (x.id && (kind === "effect" || kind === "trail")) {
                 picture = U.el("button", { type: "button", class: "cl-play", title: "See it", "aria-label": `See ${x.name}` }, picture);
