@@ -93,10 +93,15 @@ in daily." No questions can be answered until they're back.
       the sea and takes the page. The page moves to the secret boss (it has no page of its own; you get that page
       when you beat it). Update all UI for the page switching hands.
 - [ ] (added 2026-12-04) Stats: secret worlds read "<Secret>" until unlocked
+- [ ] (added 2026-12-04) Remove the per-world emoji shown in the top-bar logo
+- [ ] (added 2026-12-04) Boss player icons and banners remade: one for every boss (secret ones too), each with a
+      brand-new animation of its own (attacking, doing something), not the boss's idle pose; far more interesting,
+      interactive and cool. Iterate on these a lot.
 - [ ] (added 2026-12-04) Atlas page: make the hero smaller, about 35% of its current size
-- [ ] (added mid-task; reopened 2026-12-04: the first pass kept the old layouts, rebuild both like the Lava Cave) The Sunken Dunes and Atlantis repainted like the Lava Cave: sculpted dunes with slip faces, a
-      carved colossus, obelisk, skeleton, ruins, pyramids, a caravan and a repainted sandworm; Atlantis with a textured
-      city, a sculpted sea king, a processional road, a rebuilt temple and arch, and a richer reef
+- [x] (added mid-task; rebuilt 2026-12-04 after the first pass kept the old layouts) The Sunken Dunes and Atlantis
+      rebuilt like the Lava Cave: the Sandworm rearing from a whirlpool before an eclipsed sun (night: a blood moon)
+      with stone kings and sandfalls; the sea king rising from the abyss before a turning rune gate, with colonnades,
+      bubble columns and drifting slabs. 60 fps at 200%
 - [x] Changelog (added overnight): "a changelog that shows in settings, with every change made ever with the version
       and date; players that played before an update, then getting on for the first time will be prompted with 'An
       Update While You Were Away', with the version at the bottom and two options, open changelog, or close; if a

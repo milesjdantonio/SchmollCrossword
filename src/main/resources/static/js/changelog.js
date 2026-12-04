@@ -15,7 +15,7 @@ const Changelog = (() => {
                 "Arena chaos in every boss fight from the first phase, with a surge when the boss is nearly done.",
                 "Repainted boss arenas, boss effects and the covers bosses put over your board.",
                 "Richer Constellation, Wish, Oasis and Ember Trail abilities. Angel Chorus notes can now be seen.",
-                "The Sunken Dunes and Atlantis repainted.",
+                "The Sunken Dunes and Atlantis rebuilt around their giants, the Sandworm and the Sea King.",
                 "Player icons and banners, shown on your account, your stats and the World Leaderboard, many of them moving.",
                 "At least fifty of every reward, with new letter styles, moving highlights, win effects and typing trails.",
                 "Icon and Banner Boxes, and a grander box opening.",
