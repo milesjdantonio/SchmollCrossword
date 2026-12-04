@@ -761,6 +761,158 @@ const HowTo = (() => {
             }
         },
         {
+            title: "Daily Archive", len: 11500, text: "Under the Daily card on Home: a calendar of every earlier day. The marks on a day are its Easy, Medium, Hard and Challenge. Playing one is practice, so there are no points and your streak doesn't change. Surprise Me picks one you haven't done.",
+            async demo(s) {
+                const cal = s.add("ht-cal", { x: 40, y: 20, w: 290 });
+                const days = [];
+                for (let i = 1; i <= 28; i++) {
+                    const off = i === 6 || i === 13 || i > 24;
+                    const d = s.add("ht-calday" + (off ? " off" : ""), {}, cal);
+                    d.append(U.el("i", { text: String(i) }));
+                    const pips = U.el("span", {}, ...[0, 1, 2, 3].map(k => U.el("b", { class: !off && (i * 7 + k * 5) % 9 < 3 ? "on p" + k : "p" + k })));
+                    d.append(pips);
+                    days.push(d);
+                }
+                const side = s.add("ht-calside", { x: 350, y: 20, w: 250 });
+                const head = s.add("ht-calhead", { text: "Pick a Day" }, side);
+                const rows = ["Easy", "Medium", "Hard", "Challenge"].map((name, k) => {
+                    const r = s.add("ht-calrow p" + k, {}, side);
+                    r.append(U.el("i"), U.el("span", { text: name }), U.el("b", { text: "Play" }));
+                    r.style.opacity = "0";
+                    return r;
+                });
+                const surprise = s.add("ht-post ht-surprise", { tag: "button", text: "Surprise Me", attrs: { type: "button", tabindex: "-1" } }, side);
+                s.cursor.show(580, 330);
+                s.sub("Every earlier day is kept in the Daily Archive");
+                await s.wait(1300);
+                await s.cursor.click(days[16]);
+                days[16].classList.add("on");
+                head.textContent = "Tuesday the 17th";
+                for (const r of rows) { r.style.opacity = ""; s.pop(r); await s.wait(110); }
+                await s.wait(500);
+                s.sub("Four puzzles for each day, to play any time");
+                await s.cursor.click(rows[2].querySelector("b"));
+                rows[2].classList.add("done");
+                rows[2].querySelector("b").textContent = "✓ 3:12";
+                days[16].querySelector(".p2").classList.add("on");
+                s.pop(days[16]);
+                await s.wait(900);
+                s.sub("It's practice: no points, and your streak doesn't change");
+                await s.wait(2300);
+                s.sub("Surprise Me picks one you haven't done");
+                await s.cursor.click(surprise);
+                days[16].classList.remove("on");
+                for (const i of [3, 9, 20, 11, 22]) { days[i].classList.add("on"); await s.wait(130); days[i].classList.remove("on"); }
+                days[8].classList.add("on"); s.pop(days[8]);
+                head.textContent = "Monday the 9th";
+                rows[2].classList.remove("done"); rows[2].querySelector("b").textContent = "Play";
+                s.cursor.hide();
+                await s.wait(1500);
+            }
+        },
+        {
+            title: "Quests", len: 11000, text: "Home has eight Daily Quests and eight Weekly Quests, the same for everyone. A daily quest gives a reward box and a weekly one gives two. Finish all eight for more boxes, and for the week's badge.",
+            async demo(s) {
+                const card = s.add("ht-quests", { x: 90, y: 16, w: 460 });
+                s.add("ht-qhead", { text: "Daily Quests" }, card);
+                const quest = (text, have, of, kind) => {
+                    const r = s.add("ht-quest", {}, card);
+                    const bar = U.el("i", { style: { width: (have / of * 100) + "%" } }), count = U.el("small", { text: `${have} / ${of}` });
+                    const box = U.el("span", { class: "ht-qbox", html: Boxes.boxSvg(kind, 40) });
+                    r.append(U.el("div", {}, U.el("b", { text }), U.el("span", { class: "ht-qbar" }, bar), count), box);
+                    return { r, bar, count, box };
+                };
+                const a = quest("Solve 2 Dailies", 1, 2, "general"), b = quest("Finish a Level With 3 Stars", 0, 1, "icon"), c = quest("Solve Without Check or Reveal", 0, 1, "general");
+                const goal = s.add("ht-qgoal", { text: "All eight: one more box" }, card);
+                s.sub("Small goals, new every day");
+                await s.wait(1900);
+                const done = async (q, of) => {
+                    await s.tween(900, k => { q.bar.style.width = Math.max(parseFloat(q.bar.style.width) || 0, k * 100) + "%"; });
+                    q.count.textContent = `${of} / ${of}`;
+                    q.r.classList.add("done");
+                    s.pop(q.r);
+                    s.pop(q.box, "ht-flash");
+                    const p = s.pos(q.box);
+                    s.burst(p.x, p.y, "var(--good)", 12);
+                };
+                s.sub("Solve puzzles and they fill in by themselves");
+                await done(a, 2);
+                await s.wait(1100);
+                await done(b, 1);
+                await s.wait(900);
+                s.sub("Every finished quest gives a box");
+                await s.wait(2000);
+                s.sub("Weekly Quests are bigger, and finishing all eight earns a badge");
+                goal.textContent = "All eight this week: three boxes and the badge";
+                s.pop(goal, "ht-flash");
+                c.r.classList.add("dim");
+                await s.wait(2600);
+            }
+        },
+        {
+            title: "Reward Boxes", len: 10500, text: "Open a box from the Quests card or the results. The reel spins and lands on something you don't have yet, or on coins. A box for one kind, like an Icon Box, always gives that kind until you own them all.",
+            async demo(s) {
+                const box = s.add("ht-bigbox", { x: 250, y: 40, w: 140, h: 140, html: Boxes.boxSvg("general", 140) });
+                const open = s.add("ht-post ht-open", { tag: "button", text: "Open", x: 272, y: 220, w: 96, attrs: { type: "button", tabindex: "-1" } });
+                s.cursor.show(560, 320);
+                s.sub("Open a box you've won");
+                await s.wait(900);
+                await s.cursor.click(open);
+                open.remove();
+                s.cursor.hide();
+                box.classList.add("shake");
+                await s.wait(1100);
+                s.burst(320, 110, "#ffd95a", 22);
+                box.remove();
+                const win = s.add("ht-reel", { x: 60, y: 70, w: 520, h: 110 });
+                const strip = s.add("ht-strip", {}, win);
+                const R = Collection.RARITY_COLOR;
+                const prizes = [["common", "Paper"], ["uncommon", "Teal"], ["common", "20 Coins"], ["rare", "Sunset"], ["common", "Slate"], ["epic", "Aurora"], ["uncommon", "Clay"], ["common", "Ink"], ["rare", "Comet"], ["legendary", "Gold Leaf"], ["common", "Cream"], ["uncommon", "Moss"], ["rare", "Lantern"], ["epic", "Nebula"], ["common", "Sky"], ["rare", "Coral"], ["uncommon", "Denim"], ["common", "Grass"]];
+                prizes.forEach(([r, name]) => { const t = s.add("ht-prize", { style: { "--rc": R[r] } }, strip); t.append(U.el("b", { text: name }), U.el("small", { text: r.charAt(0).toUpperCase() + r.slice(1) })); });
+                s.add("ht-marker", {}, win);
+                s.sub("The reel spins past everything you could get");
+                const lands = 13, pitch = 108, to = lands * pitch + 50 - 260;
+                await s.tween(3600, k => { strip.style.transform = `translateX(${-to * k}px)`; }, k => 1 - Math.pow(1 - k, 3.2));
+                const won = strip.children[lands];
+                won.classList.add("won");
+                s.burst(320, 125, R.epic, 18);
+                s.sub("And lands on something you don't have yet");
+                await s.wait(1500);
+                s.add("ht-post ht-use", { tag: "button", text: "Use It", x: 272, y: 215, w: 96, attrs: { type: "button", tabindex: "-1" } });
+                await s.wait(1900);
+            }
+        },
+        {
+            title: "The Collection", len: 11500, text: "Everything you can win or buy with coins: player icons, banners, board colours, fonts, win effects, typing trails and highlights. Open it from the Quests card or Settings. Legendary things only come from boxes.",
+            async demo(s) {
+                const b = s.board({ x: 40, y: 40, cell: 40 });
+                b.fill(b.entries.filter(e => e.dir === "across").slice(0, 3));
+                const tabs = s.add("ht-ctabs", { x: 280, y: 24, w: 320 });
+                for (const t of ["Icons", "Banners", "Colours", "Fonts", "Effects", "Trails", "Highlights"]) s.add("ht-ctab" + (t === "Colours" ? " on" : ""), { text: t }, tabs);
+                const grid = s.add("ht-swatches", { x: 280, y: 108, w: 320 });
+                const picks = Collection.COLOURS.filter((x, i) => !x.live && i % 9 === 2).slice(0, 8);
+                const swatches = picks.map(c => { const w = s.add("ht-swatch", { style: { "--c": c.cell, "--g": c.grid, "--i": c.ink } }, grid); w.append(U.el("i", { text: "A" }), U.el("small", { text: c.name })); return w; });
+                const coins = s.add("ht-coins", { x: 482, y: 240, text: "250 coins" });
+                const paint = c => { b.el.style.background = c.grid; b.cells.forEach(row => row.forEach(d => { if (!d.classList.contains("block")) { d.style.background = c.cell; d.style.color = c.ink; } })); };
+                s.cursor.show(580, 340);
+                s.sub("Dress up your board in the Collection");
+                await s.wait(1200);
+                for (const [i, k] of [[1, 0], [5, 1]]) {
+                    await s.cursor.click(swatches[i]);
+                    swatches.forEach(w => w.classList.remove("on")); swatches[i].classList.add("on");
+                    paint(picks[i]); s.pop(b.el);
+                    if (k) { coins.textContent = "170 coins"; s.pop(coins, "ht-flash"); s.sub("Buy with coins from the campaign and quests"); }
+                    await s.wait(1300);
+                }
+                s.sub("Or win them in boxes: the legendary ones only there");
+                await s.cursor.click(swatches[6]);
+                swatches.forEach(w => w.classList.remove("on")); swatches[6].classList.add("on");
+                paint(picks[6]); s.pop(b.el);
+                s.cursor.hide();
+                await s.wait(2600);
+            }
+        },
+        {
             title: "The Campaign", len: 18000, text: "The campaign opens on the Atlas, a map of fifteen worlds. Each is an island with five levels. Every level practises a skill and earns up to three stars; the fifth is the boss, who holds a page of the Everbook. The Everbook has the shop, your skills and your hero. The Atlas button, M, or scrolling out brings the map back.",
             async demo(s) {
                 const sc = scene(), bio = Campaign.biome(sc.bw);
