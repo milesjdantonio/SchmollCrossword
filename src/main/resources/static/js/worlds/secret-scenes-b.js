@@ -15,11 +15,238 @@
                 stone: ["#6a5a6a", "#3a2e3e"], glyph: "#7fe8ff", worm: ["#5a3a2a", "#2e1c14", "#8a5a3a"], sand: ["#a8744c", "#d9a868", "#6a4a34"], dust: "200,160,120" }
             : { sky: ["#1f5fc4", "#6aaee8", "#bfe0f2", "#ffe2a8"], dune: [["#e8b878", "#c99050"], ["#e0a860", "#b87a3a"], ["#d89850", "#a86a2a"], ["#f0b868", "#b8783a"]], lit: "rgba(255,246,210,.45)", mesa: "#c98a58",
                 stone: ["#e0c49a", "#a8865c"], glyph: "#ff8a3a", worm: ["#9a6a44", "#5a3a22", "#c8945a"], sand: ["#e0b872", "#f2d39a", "#c9974f"], dust: "240,210,160" };
-        let sky, stars, band, mesas, dunes, ruins, ribs, horizon, worm = null, nextWorm = preview ? 999 : 5, ridge, grains = [], streaks, devil = null, nextDevil = preview ? 999 : 9, shooters = [], nextShoot = 3;
+        let sky, stars, band, mesas, camel, dunes, ruins, horizon, worm = null, nextWorm = preview ? 999 : 5, ridge, grains = [], streaks, devil = null, nextDevil = preview ? 999 : 9, shooters = [], nextShoot = 3;
 
+        // where the light comes from: -1 the moon, up on the left; 1 the sun, up on the right
+        const from = night ? -1 : 1;
+        const INK = night ? "rgba(14,8,28,.75)" : "rgba(92,52,20,.7)";
+        const trace = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
+        const shape = (g, pts, fill, ink = 0) => { trace(g, pts); g.closePath(); g.fillStyle = fill; g.fill(); if (ink) { g.strokeStyle = INK; g.lineWidth = ink; g.stroke(); } };
+        const stroke = (g, pts, c, w) => { trace(g, pts); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+        // weathering on stone: pits, grains and hairline cracks (inside whatever is clipped)
+        function weather(g, R, x0, y0, w, h, n) {
+            for (let i = 0; i < n; i++) {
+                const x = x0 + R() * w, y = y0 + R() * h, r = 0.7 + R() * R() * 3.2;
+                g.fillStyle = night ? "rgba(10,6,24,.35)" : "rgba(110,70,34,.3)"; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+                g.fillStyle = night ? "rgba(190,190,240,.22)" : "rgba(255,244,214,.5)"; g.beginPath(); g.arc(x - from * r * 0.4, y + r * 0.6, r * 0.55, 0, TAU); g.fill();
+            }
+            for (let i = 0; i < n / 26; i++) {
+                let x = x0 + R() * w, y = y0 + R() * h; const pts = [[x, y]];
+                for (let k = 0; k < 4; k++) pts.push([x += (R() - 0.5) * w * 0.1, y += R() * h * 0.07]);
+                stroke(g, pts, night ? "rgba(8,4,20,.55)" : "rgba(104,62,28,.5)", 1.2);
+            }
+        }
         function crest(R, base, amp, n) {                         // a dune line: a few long swells and sharp ridges
-            const k = Array.from({ length: 4 }, () => ({ f: (0.6 + R() * 2.4) * TAU / W, p: R() * TAU, a: amp * (0.3 + R() * 0.7) }));
-            return Array.from({ length: n + 1 }, (_, i) => { const x = (i / n) * W * 1.2 - W * 0.1; return [x, base - k.reduce((s, q) => s + Math.abs(Math.sin(x * q.f + q.p)) * q.a, 0) * 0.7]; });
+            const k = Array.from({ length: 3 }, (_, j) => ({ f: ([1.1, 2.2, 3.7][j] * (0.8 + R() * 0.5)) * TAU / (W * 1.2), p: R() * TAU, a: amp * [0.75, 0.38, 0.17][j] }));
+            return Array.from({ length: n + 1 }, (_, i) => {
+                const x = (i / n) * W * 1.2 - W * 0.1;
+                return [x, base - k.reduce((s, q) => s + Math.pow(Math.abs(Math.sin(x * q.f + q.p + 0.45 * Math.sin(x * q.f * 2 + q.p * 2))), 1.35) * q.a, 0) * 0.9];
+            });
+        }
+        // one layer of dunes: its body, wind ripples that follow the slopes, the slip face falling away from every
+        // summit on the side away from the light, the sharp spine between lit and shaded sand, and the lit crest
+        function duneLayer(R, i, pts, base, amp) {
+            return layer(W * 1.2, H, g => {
+                g.translate(W * 0.1, 0);
+                const path = new Path2D(); path.moveTo(pts[0][0], H); pts.forEach(([x, y]) => path.lineTo(x, y)); path.lineTo(pts[pts.length - 1][0], H); path.closePath();
+                g.fillStyle = lin(g, 0, base - amp, 0, Math.min(H, base + H * 0.2), [[0, C.dune[i][0]], [1, C.dune[i][1]]]); g.fill(path);
+                g.save(); g.clip(path);
+                const gap = Math.max(7, H * (0.008 + i * 0.004)), rows = preview ? 4 : 7 + i * 3;
+                for (let r = 1; r <= rows; r++) {
+                    const line = pts.map(([x, y]) => [x + r * gap * 0.7 * from, y + r * gap + Math.sin(x * 0.045 + r * 1.7) * gap * 0.18]);
+                    for (let j = Math.floor(R() * 6); j < line.length - 2;) {
+                        const len = 3 + Math.floor(R() * 9), part = line.slice(j, j + len);
+                        if (part.length > 1) {
+                            stroke(g, part, night ? `rgba(12,6,30,${(0.22 * (1 - r / (rows + 2))).toFixed(3)})` : `rgba(126,72,24,${(0.26 * (1 - r / (rows + 2))).toFixed(3)})`, 1 + i * 0.35);
+                            stroke(g, part.map(([x, y]) => [x, y - 1.6 - i * 0.4]), night ? "rgba(200,200,255,.07)" : "rgba(255,238,196,.3)", 1);
+                        }
+                        j += len + 1 + Math.floor(R() * 5);
+                    }
+                }
+                const side = -from;                                     // the shaded side of a summit
+                for (let j = 2; j < pts.length - 2; j++) {
+                    if (!(pts[j][1] <= pts[j - 1][1] && pts[j][1] < pts[j + 1][1] && pts[j][1] <= pts[j - 2][1] && pts[j][1] <= pts[j + 2][1])) continue;
+                    let e = j; while (pts[e + side] && pts[e + side][1] >= pts[e][1]) e += side;       // down to the trough
+                    if (Math.abs(e - j) < 2) continue;
+                    const [px, py] = pts[j], [ex, ey] = pts[e], deep = (ey - py) * 1.25 + H * (0.025 + 0.022 * i), dx = ex - px;
+                    const foot = [px - dx * 0.16, py + deep * 1.5];
+                    const slip = new Path2D(); slip.moveTo(px, py);
+                    for (let k = j + side; k !== e + side; k += side) slip.lineTo(pts[k][0], pts[k][1]);
+                    slip.bezierCurveTo(ex - dx * 0.2, ey + deep * 0.34, foot[0] + dx * 0.5, foot[1] - deep * 0.1, foot[0], foot[1]);
+                    slip.bezierCurveTo(px + dx * 0.34, py + deep * 0.9, px - dx * 0.16, py + deep * 0.46, px, py);
+                    const tone = night ? "16,8,40" : "126,60,24";
+                    g.fillStyle = lin(g, 0, py, 0, foot[1], [[0, `rgba(${tone},${night ? 0.62 : 0.52})`], [0.55, `rgba(${tone},${night ? 0.4 : 0.3})`], [1, `rgba(${tone},0)`]]);
+                    g.fill(slip);
+                    g.beginPath(); g.moveTo(px, py); g.bezierCurveTo(px - dx * 0.16, py + deep * 0.46, px + dx * 0.34, py + deep * 0.9, foot[0], foot[1]);
+                    g.strokeStyle = lin(g, 0, py, 0, foot[1], [[0, night ? "rgba(220,225,255,.55)" : "rgba(255,246,208,.95)"], [1, "rgba(255,240,200,0)"]]); g.lineWidth = 1.4 + i * 0.5; g.stroke();
+                }
+                for (let k = 0; k < (preview ? 40 : 180 + i * 90); k++) { const x = R() * W * 1.2 - W * 0.1, y = base - amp + R() * (H * 0.2 + amp); g.fillStyle = R() < 0.5 ? (night ? "rgba(220,215,255,.22)" : "rgba(255,246,214,.6)") : "rgba(80,40,20,.25)"; g.fillRect(x, y, 1 + (i > 1), 1 + (i > 1)); }
+                g.restore();
+                g.lineJoin = "round"; stroke(g, pts, C.lit, 1.5 + i * 0.4);
+            });
+        }
+        // the colossus, sunk to its shoulders: a striped royal headdress, a face cut in planes, the cobra on its brow
+        function carveFace(g, R, u) {
+            g.translate(u * 1.2, u * 1.4);
+            const lit = C.stone[0], dark = C.stone[1];
+            const at = pts => pts.map(([x, y]) => [x * u, y * u]);
+            const mirror = fn => { for (const k of [-1, 1]) { g.save(); g.scale(k, 1); fn(k === from); g.restore(); } };
+            g.lineJoin = g.lineCap = "round";
+            mirror(bright => {                                              // the headdress, its lappets falling past the jaw
+                const wing = new Path2D(); wing.moveTo(0, -u * 1.32); wing.bezierCurveTo(u * 0.5, -u * 1.34, u * 0.78, -u * 1.05, u * 0.82, -u * 0.68); wing.lineTo(u * 1.14, u * 0.12); wing.lineTo(u * 1.04, u * 0.6); wing.lineTo(u * 0.42, u * 0.6); wing.lineTo(u * 0.5, -u * 0.1); wing.lineTo(0, -u * 0.6); wing.closePath();
+                g.fillStyle = lin(g, 0, -u * 1.3, u * 1.1, u * 0.4, [[0, lit], [1, dark]]); g.fill(wing);
+                g.save(); g.clip(wing);
+                for (let i = 0; i < 13; i++) {
+                    const y = -u * 1.34 + i * u * 0.155;
+                    shape(g, [[0, y], [u * 1.3, y + u * 0.2], [u * 1.3, y + u * 0.265], [0, y + u * 0.065]], night ? "rgba(40,60,130,.55)" : "rgba(60,110,140,.5)");
+                    stroke(g, [[0, y - 1.5], [u * 1.3, y + u * 0.2 - 1.5]], "rgba(255,240,205,.45)", 1.6);
+                }
+                if (!bright) { g.fillStyle = night ? "rgba(8,4,26,.38)" : "rgba(110,64,30,.3)"; g.fillRect(0, -u * 1.4, u * 1.3, u * 2.1); }
+                weather(g, R, 0, -u * 1.3, u * 1.15, u * 1.9, preview ? 30 : 90);
+                g.restore();
+                g.strokeStyle = INK; g.lineWidth = u * 0.022; g.stroke(wing);
+            });
+            const head = new Path2D(); head.moveTo(-u * 0.58, -u * 0.74); head.quadraticCurveTo(0, -u * 0.94, u * 0.58, -u * 0.74); head.bezierCurveTo(u * 0.62, -u * 0.18, u * 0.52, u * 0.26, u * 0.28, u * 0.5); head.quadraticCurveTo(0, u * 0.66, -u * 0.28, u * 0.5); head.bezierCurveTo(-u * 0.52, u * 0.26, -u * 0.62, -u * 0.18, -u * 0.58, -u * 0.74); head.closePath();
+            g.fillStyle = lin(g, from * u * 0.6, -u * 0.6, -from * u * 0.6, u * 0.4, [[0, lit], [0.55, lit], [1, dark]]); g.fill(head);
+            g.save(); g.clip(head);
+            g.fillStyle = night ? "rgba(10,5,30,.34)" : "rgba(120,70,32,.26)";           // the side turned from the light
+            g.beginPath(); g.moveTo(0, -u); g.lineTo(-from * u * 0.7, -u); g.lineTo(-from * u * 0.7, u * 0.7); g.lineTo(0, u * 0.7); g.bezierCurveTo(-from * u * 0.34, u * 0.34, -from * u * 0.3, -u * 0.1, 0, -u * 0.24); g.fill();
+            mirror(bright => {
+                shape(g, at([[0.08, -0.5], [0.27, -0.6], [0.52, -0.5], [0.5, -0.43], [0.27, -0.5], [0.09, -0.4]]), bright ? lit : dark, u * 0.014);
+                g.fillStyle = night ? "rgba(8,4,24,.45)" : "rgba(104,58,24,.34)"; g.beginPath(); g.ellipse(u * 0.29, -u * 0.31, u * 0.19, u * 0.12, 0.06, 0, TAU); g.fill();
+                g.fillStyle = lin(g, 0, -u * 0.38, 0, -u * 0.22, [[0, lit], [1, dark]]); g.beginPath(); g.moveTo(u * 0.13, -u * 0.3); g.quadraticCurveTo(u * 0.29, -u * 0.43, u * 0.46, -u * 0.31); g.quadraticCurveTo(u * 0.29, -u * 0.22, u * 0.13, -u * 0.3); g.fill();
+                g.strokeStyle = INK; g.lineWidth = u * 0.026; g.beginPath(); g.moveTo(u * 0.11, -u * 0.3); g.quadraticCurveTo(u * 0.29, -u * 0.22, u * 0.47, -u * 0.31); g.lineTo(u * 0.58, -u * 0.34); g.stroke();
+                g.strokeStyle = "rgba(255,240,205,.5)"; g.lineWidth = u * 0.012; g.beginPath(); g.moveTo(u * 0.15, -u * 0.34); g.quadraticCurveTo(u * 0.29, -u * 0.43, u * 0.43, -u * 0.345); g.stroke();
+                g.fillStyle = bright ? "rgba(255,240,205,.3)" : "rgba(80,40,24,.16)"; g.beginPath(); g.ellipse(u * 0.33, -u * 0.06, u * 0.13, u * 0.085, -0.45, 0, TAU); g.fill();
+            });
+            shape(g, at([[-0.045, -0.46], [0.045, -0.46], [0.115, 0.04], [0, 0.1], [-0.115, 0.04]]), lit);            // the nose
+            shape(g, at([[0, -0.46], [-from * 0.045, -0.46], [-from * 0.125, 0.05], [0, 0.1]]), dark);
+            stroke(g, at([[-0.12, 0.045], [-0.05, 0.1], [0, 0.085], [0.05, 0.1], [0.12, 0.045]]), INK, u * 0.022);
+            shape(g, at([[-0.22, 0.245], [-0.07, 0.19], [0, 0.215], [0.07, 0.19], [0.22, 0.245], [0, 0.265]]), dark, u * 0.014);
+            shape(g, at([[-0.22, 0.25], [0, 0.272], [0.22, 0.25], [0.11, 0.335], [-0.11, 0.335]]), lit, u * 0.014);
+            stroke(g, at([[-0.13, 0.385], [0, 0.4], [0.13, 0.385]]), "rgba(60,30,24,.35)", u * 0.026);
+            weather(g, R, -u * 0.6, -u * 0.85, u * 1.2, u * 1.4, preview ? 40 : 130);
+            g.restore();
+            g.strokeStyle = INK; g.lineWidth = u * 0.026; g.stroke(head);
+            const gold = lin(g, -u * 0.6, 0, u * 0.6, 0, night ? [[0, "#8a7a52"], [0.35, "#d8c890"], [1, "#6a5a40"]] : [[0, "#c98a1e"], [0.65, "#ffe07a"], [1, "#b87814"]]);
+            g.beginPath(); g.moveTo(-u * 0.6, -u * 0.78); g.quadraticCurveTo(0, -u * 0.98, u * 0.6, -u * 0.78); g.lineTo(u * 0.59, -u * 0.67); g.quadraticCurveTo(0, -u * 0.87, -u * 0.59, -u * 0.67); g.closePath(); g.fillStyle = gold; g.fill(); g.strokeStyle = INK; g.lineWidth = u * 0.016; g.stroke();
+            g.beginPath(); g.moveTo(-u * 0.05, -u * 0.84); g.bezierCurveTo(-u * 0.2, -u * 1.02, -u * 0.12, -u * 1.2, 0, -u * 1.2); g.bezierCurveTo(u * 0.12, -u * 1.2, u * 0.2, -u * 1.02, u * 0.05, -u * 0.84); g.closePath(); g.fillStyle = gold; g.fill(); g.stroke();
+            g.beginPath(); g.ellipse(0, -u * 1.24, u * 0.055, u * 0.07, 0, 0, TAU); g.fill(); g.stroke();
+            for (let i = 0; i < 4; i++) stroke(g, [[-u * (0.1 - i * 0.016), -u * (1.1 - i * 0.065)], [u * (0.1 - i * 0.016), -u * (1.1 - i * 0.065)]], INK, u * 0.012);
+            g.fillStyle = night ? "#7fe8ff" : "#c8321e"; g.beginPath(); g.arc(-u * 0.022, -u * 1.25, u * 0.012, 0, TAU); g.arc(u * 0.022, -u * 1.25, u * 0.012, 0, TAU); g.fill();
+            // a bite broken out of the headdress, and the great crack running down from it
+            g.globalCompositeOperation = "destination-out"; shape(g, at([[-from * 0.62, -1.4], [-from * 0.3, -1.4], [-from * 0.46, -1.12], [-from * 0.58, -1.14], [-from * 0.66, -0.96], [-from * 0.9, -1.1]]), "#000");
+            g.globalCompositeOperation = "source-over";
+            stroke(g, at([[-from * 0.45, -1.12], [-from * 0.36, -0.86], [-from * 0.42, -0.66], [-from * 0.24, -0.48], [-from * 0.2, -0.2], [-from * 0.32, 0.02]]), INK, u * 0.018);
+            // sand drifted against it
+            g.beginPath(); g.moveTo(-u * 1.2, u * 0.64); g.lineTo(-u * 1.2, u * 0.42); g.bezierCurveTo(-u * 0.7, u * 0.16, -u * 0.36, u * 0.58, u * 0.1, u * 0.5); g.bezierCurveTo(u * 0.5, u * 0.44, u * 0.8, u * 0.26, u * 1.2, u * 0.46); g.lineTo(u * 1.2, u * 0.64); g.closePath();
+            g.fillStyle = lin(g, 0, u * 0.34, 0, u * 0.64, [[0, C.dune[2][0]], [0.35, C.dune[2][0]], [1, C.dune[2][0] + "00"]]); g.fill();
+            g.beginPath(); g.moveTo(-u * 1.2, u * 0.42); g.bezierCurveTo(-u * 0.7, u * 0.16, -u * 0.36, u * 0.58, u * 0.1, u * 0.5); g.bezierCurveTo(u * 0.5, u * 0.44, u * 0.8, u * 0.26, u * 1.2, u * 0.46); g.strokeStyle = C.lit; g.lineWidth = 2.5; g.stroke();
+        }
+        // the obelisk: a lit face and a shaded face, a gilded point, a column of carved signs
+        function carveObelisk(g, R, fs) {
+            const w = fs * 0.4, h = fs * 2.5;
+            g.translate(fs * 0.3, fs * 2.7);
+            g.lineJoin = "round";
+            shape(g, [[-w / 2, 0], [-w * 0.36, -h], [w * 0.1, -h], [w * 0.14, 0]], from < 0 ? C.stone[0] : C.stone[1]);
+            shape(g, [[w * 0.14, 0], [w * 0.1, -h], [w * 0.36, -h], [w / 2, 0]], from < 0 ? C.stone[1] : C.stone[0]);
+            g.save(); trace(g, [[-w / 2, 0], [-w * 0.36, -h], [w * 0.36, -h], [w / 2, 0]]); g.clip();
+            g.fillStyle = lin(g, 0, -h, 0, 0, [[0, "rgba(255,240,210,.18)"], [1, "rgba(40,16,8,.3)"]]); g.fillRect(-w, -h, w * 2, h);
+            weather(g, R, -w / 2, -h, w, h, preview ? 40 : 110);
+            const cx = -w * 0.14;
+            for (const dx of [-0.19, 0.19]) stroke(g, [[cx + dx * w, -h * 0.93], [cx + dx * w * 1.2, -h * 0.06]], INK, 1.4);
+            for (let i = 0; i < 11; i++) {                                  // eyes, waves, birds, suns
+                const y = -h * (0.89 - i * 0.075), k = Math.floor(R() * 4), q = w * 0.13;
+                g.save(); g.translate(cx, y); g.strokeStyle = night ? "#7fe8ff" : "rgba(92,52,20,.85)"; g.fillStyle = g.strokeStyle; g.lineWidth = 1.7; g.lineCap = "round";
+                if (k === 0) { g.beginPath(); g.moveTo(-q, 0); g.quadraticCurveTo(0, -q, q, 0); g.quadraticCurveTo(0, q, -q, 0); g.stroke(); g.beginPath(); g.arc(0, 0, q * 0.3, 0, TAU); g.fill(); }
+                else if (k === 1) for (const dy of [-0.4, 0.4]) stroke(g, [[-q, dy * q], [-q / 2, dy * q - q * 0.4], [0, dy * q], [q / 2, dy * q - q * 0.4], [q, dy * q]], g.strokeStyle, 1.6);
+                else if (k === 2) { g.beginPath(); g.moveTo(-q, q * 0.7); g.lineTo(-q * 0.4, -q * 0.3); g.lineTo(0, -q * 0.9); g.lineTo(q * 0.8, -q * 0.7); g.lineTo(q * 0.3, -q * 0.4); g.lineTo(q * 0.4, q * 0.3); g.closePath(); g.fill(); g.beginPath(); g.moveTo(-q * 0.1, q * 0.3); g.lineTo(-q * 0.1, q * 0.9); g.lineTo(q * 0.4, q * 0.9); g.stroke(); }
+                else { g.beginPath(); g.arc(0, 0, q * 0.62, 0, TAU); g.stroke(); g.beginPath(); g.arc(0, 0, q * 0.18, 0, TAU); g.fill(); }
+                g.restore();
+            }
+            g.restore();
+            const tip = [0, -h - w * 0.62], bright = night ? "#d8c890" : "#ffe07a", dim = night ? "#6a5a40" : "#b87814";
+            shape(g, [[-w * 0.36, -h], tip, [w * 0.1, -h]], from < 0 ? bright : dim, 1.4);
+            shape(g, [[w * 0.1, -h], tip, [w * 0.36, -h]], from < 0 ? dim : bright, 1.4);
+            shape(g, [[-w * 0.43, -h * 0.47], [-w * 0.18, -h * 0.5], [-w * 0.33, -h * 0.53], [-w * 0.42, -h * 0.55]], "rgba(30,14,8,.5)");    // a chip out of its edge
+            trace(g, [[-w / 2, 0], [-w * 0.36, -h], tip, [w * 0.36, -h], [w / 2, 0]]); g.strokeStyle = INK; g.lineWidth = 1.8; g.stroke();
+        }
+        // the bones of something vast: a knuckled spine, two rows of ribs and a horned skull with its teeth in the sand
+        function carveRibs(g, unit) {
+            const w = unit * 0.7, h = unit * 0.4;
+            const bone = night ? ["#e8dcc8", "#a898a0", "#6a5c78"] : ["#fff8e6", "#e0cfa8", "#ae9468"];
+            g.lineCap = g.lineJoin = "round";
+            const spine = u => [w * (0.05 + u * 0.84), h * (0.92 - 0.18 * Math.sin(u * Math.PI) + 0.03 * u)];
+            const rib = (u, i, back) => {
+                const [x, y] = spine(u), top = h * (0.1 + Math.abs(i - 3.5) * 0.065) + (back ? h * 0.1 : 0), bx = x + (back ? w * 0.045 : 0), thick = unit * (0.017 - i * 0.0007) * (back ? 0.75 : 1);
+                const c = [bx - w * 0.115, top - h * 0.02], p1 = [bx + w * 0.035, top * 0.92 + (back ? 6 : 0)];
+                const at = t => [(1 - t) * (1 - t) * bx + 2 * (1 - t) * t * c[0] + t * t * p1[0], (1 - t) * (1 - t) * y + 2 * (1 - t) * t * c[1] + t * t * p1[1]];
+                const L = [], Rr = [];
+                for (let k = 0; k <= 16; k++) {
+                    const t = k / 16, [px, py] = at(t), [qx, qy] = at(Math.min(1, t + 0.02)), [ox, oy] = at(Math.max(0, t - 0.02)), len = Math.hypot(qx - ox, qy - oy) || 1, nx = -(qy - oy) / len, ny = (qx - ox) / len, ww = thick * (1 - t * 0.88) * 0.7;
+                    L.push([px + nx * ww, py + ny * ww]); Rr.push([px - nx * ww, py - ny * ww]);
+                }
+                shape(g, [...L, ...Rr.reverse()], back ? bone[2] : lin(g, bx - w * 0.09, 0, bx + w * 0.04, 0, [[0, bone[0]], [1, bone[1]]]), 1.4);
+                if (!back) stroke(g, L.slice(1, 13).map(([px, py]) => [px + 2.2, py]), "rgba(255,255,244,.65)", 1.6);
+            };
+            for (let i = 0; i < 8; i++) rib(0.08 + i * 0.115, i, true);
+            for (let i = 0; i <= 24; i++) {
+                const [x, y] = spine(i / 24), r = unit * (0.011 + 0.004 * Math.sin((i / 24) * Math.PI));
+                if (i % 2) shape(g, [[x - r * 0.5, y - r * 0.7], [x + r * 0.2, y - r * 2.1], [x + r * 0.6, y - r * 0.6]], bone[1], 1);
+                g.fillStyle = rad(g, x - r * 0.3, y - r * 0.4, 1, r * 1.3, [[0, bone[0]], [1, bone[2]]]); g.beginPath(); g.ellipse(x, y, r * 0.9, r, 0, 0, TAU); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.2; g.stroke();
+            }
+            for (let i = 0; i < 8; i++) rib(0.06 + i * 0.115, i, false);
+            const sx = w * 0.915, sy = h * 0.83, s = unit * 0.055;
+            for (const [dx, tone] of [[s * 0.35, bone[2]], [0, bone[1]]]) {       // horns, the far one first
+                g.beginPath(); g.moveTo(sx - s * 0.2 + dx, sy - s * 0.75); g.bezierCurveTo(sx - s * 0.6 + dx, sy - s * 1.9, sx - s * 1.5 + dx, sy - s * 1.9, sx - s * 1.75 + dx, sy - s * 1.35); g.bezierCurveTo(sx - s * 1.2 + dx, sy - s * 1.55, sx - s * 0.8 + dx, sy - s * 1.2, sx - s * 0.6 + dx, sy - s * 0.5); g.closePath(); g.fillStyle = tone; g.fill(); g.strokeStyle = INK; g.lineWidth = 1.5; g.stroke();
+            }
+            g.beginPath(); g.moveTo(sx - s * 0.7, sy - s * 0.35); g.bezierCurveTo(sx - s * 0.5, sy - s * 1.15, sx + s * 0.5, sy - s * 1.05, sx + s * 0.72, sy - s * 0.4); g.lineTo(sx + s * 1.3, sy + s * 0.2); g.quadraticCurveTo(sx + s * 1.28, sy + s * 0.5, sx + s * 0.9, sy + s * 0.46); g.lineTo(sx - s * 0.45, sy + s * 0.5); g.closePath();
+            g.fillStyle = lin(g, 0, sy - s, 0, sy + s * 0.5, [[0, bone[0]], [1, bone[1]]]); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.8; g.stroke();
+            g.fillStyle = night ? "#140c24" : "#4a2e18"; g.beginPath(); g.ellipse(sx - s * 0.05, sy - s * 0.28, s * 0.3, s * 0.25, -0.2, 0, TAU); g.fill(); g.beginPath(); g.ellipse(sx + s * 0.95, sy + s * 0.06, s * 0.09, s * 0.06, 0.4, 0, TAU); g.fill();
+            if (night) { g.fillStyle = "rgba(127,232,255,.85)"; g.beginPath(); g.arc(sx - s * 0.02, sy - s * 0.26, s * 0.07, 0, TAU); g.fill(); }
+            for (let i = 0; i < 6; i++) { const x = sx + s * (-0.2 + i * 0.22); shape(g, [[x, sy + s * 0.46], [x + s * 0.07, sy + s * 0.82], [x + s * 0.15, sy + s * 0.46]], bone[0], 1); }
+        }
+        // fallen things in the near sand: broken columns, a toppled drum, tumbled blocks, jars and dry brush
+        function carveRubble(g, R, w, h) {
+            const u = Math.min(W, H) * 0.036, base = h * 0.8;
+            g.lineJoin = g.lineCap = "round";
+            const stone = (x0, x1) => lin(g, x0, 0, x1, 0, from < 0 ? [[0, C.stone[0]], [1, C.stone[1]]] : [[0, C.stone[1]], [1, C.stone[0]]]);
+            const drift = (x, s) => { g.beginPath(); g.moveTo(x - s * 2, base + u * 0.9); g.bezierCurveTo(x - s, base - u * 0.5, x + s * 0.4, base + u * 0.4, x + s * 2, base + u * 0.9); g.fillStyle = lin(g, 0, base, 0, base + u * 0.9, [[0, C.dune[3][0]], [1, C.dune[3][0] + "00"]]); g.fill(); g.strokeStyle = C.lit; g.lineWidth = 1.5; g.stroke(); };
+            const column = (x, tall, lean) => {
+                g.save(); g.translate(x, base); g.rotate(lean);
+                shape(g, [[-u * 0.5, 4], [-u * 0.44, -tall], [-u * 0.2, -tall - u * 0.3], [0, -tall + u * 0.06], [u * 0.22, -tall - u * 0.18], [u * 0.44, -tall + u * 0.1], [u * 0.5, 4]], stone(-u / 2, u / 2), 1.6);
+                for (const k of [-0.26, 0, 0.26]) stroke(g, [[u * k, -tall + u * 0.25], [u * k * 1.12, 0]], INK, 1);
+                for (let y = -u * 0.9; y > -tall + u * 0.3; y -= u * 0.95) stroke(g, [[-u * 0.48, y], [u * 0.48, y + 2]], INK, 1.4);
+                shape(g, [[-u * 0.68, 6], [-u * 0.62, -u * 0.26], [u * 0.62, -u * 0.26], [u * 0.68, 6]], stone(-u * 0.6, u * 0.6), 1.5);
+                g.restore();
+                drift(x, u * 0.8);
+            };
+            column(w * 0.035, u * 4.2, -0.05); column(w * 0.08, u * 2.3, 0.1); column(w * 0.945, u * 3.3, 0.07);
+            const block = (x, s, a) => {
+                g.save(); g.translate(x, base - s * 0.2); g.rotate(a);
+                shape(g, [[-s, -s * 0.55], [-s * 0.7, -s * 0.85], [s * 1.1, -s * 0.85], [s * 0.8, -s * 0.55]], C.stone[0], 1.4);
+                shape(g, [[-s, -s * 0.55], [s * 0.8, -s * 0.55], [s * 0.8, s * 0.5], [-s, s * 0.5]], stone(-s, s), 1.4);
+                shape(g, [[s * 0.8, -s * 0.55], [s * 1.1, -s * 0.85], [s * 1.1, s * 0.2], [s * 0.8, s * 0.5]], C.stone[1], 1.4);
+                stroke(g, [[-s * 0.5, -s * 0.2], [s * 0.3, -s * 0.2], [s * 0.3, s * 0.15], [-s * 0.15, s * 0.15]], INK, 1.2);
+                g.restore();
+                drift(x, s);
+            };
+            block(w * 0.12, u * 0.75, -0.18); block(w * 0.9, u * 0.9, 0.22); block(w * 0.978, u * 0.55, -0.3);
+            g.save(); g.translate(w * 0.855, base + u * 0.1); g.rotate(0.12);            // a toppled drum
+            shape(g, [[-u * 1.1, -u * 0.5], [u * 0.8, -u * 0.5], [u * 0.8, u * 0.5], [-u * 1.1, u * 0.5]], lin(g, 0, -u / 2, 0, u / 2, [[0, C.stone[0]], [1, C.stone[1]]]), 1.5);
+            g.fillStyle = C.stone[0]; g.beginPath(); g.ellipse(u * 0.8, 0, u * 0.24, u * 0.5, 0, 0, TAU); g.fill(); g.strokeStyle = INK; g.stroke(); g.beginPath(); g.ellipse(u * 0.8, 0, u * 0.1, u * 0.22, 0, 0, TAU); g.stroke();
+            g.restore();
+            for (const [x, s, a] of [[w * 0.15, u * 0.5, 0.1], [w * 0.172, u * 0.36, -0.5], [w * 0.825, u * 0.42, 1.3]]) {      // jars
+                g.save(); g.translate(x, base); g.rotate(a);
+                g.beginPath(); g.moveTo(-s * 0.25, -s * 1.5); g.bezierCurveTo(-s * 1.05, -s * 1.1, -s * 0.9, s * 0.1, -s * 0.3, s * 0.25); g.lineTo(s * 0.3, s * 0.25); g.bezierCurveTo(s * 0.9, s * 0.1, s * 1.05, -s * 1.1, s * 0.25, -s * 1.5); g.lineTo(s * 0.4, -s * 1.8); g.lineTo(-s * 0.4, -s * 1.8); g.closePath();
+                g.fillStyle = lin(g, -s, 0, s, 0, night ? [[0, "#a8644a"], [1, "#4a2a30"]] : [[0, "#e89050"], [1, "#9a4a20"]]); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.5; g.stroke();
+                stroke(g, [[-s * 0.72, -s * 0.8], [-s * 0.36, -s * 0.62], [0, -s * 0.82], [s * 0.36, -s * 0.62], [s * 0.72, -s * 0.8]], night ? "#e8c890" : "#fff0c8", 1.6);
+                g.restore();
+            }
+            for (let i = 0; i < (preview ? 5 : 14); i++) {                                    // dry brush
+                const x = w * (R() < 0.5 ? R() * 0.22 : 0.78 + R() * 0.22), y = base + u * 0.4 + R() * h * 0.1, s = u * (0.35 + R() * 0.5);
+                for (let k = 0; k < 11; k++) { const q = -Math.PI / 2 + (k - 5) * 0.24 + (R() - 0.5) * 0.2; stroke(g, [[x, y], [x + Math.cos(q) * s * 0.6, y + Math.sin(q) * s * 0.6], [x + Math.cos(q + (R() - 0.5) * 0.6) * s, y + Math.sin(q) * s * (0.7 + R() * 0.4)]], night ? "#6a5660" : "#8a6a30", 1.5); }
+            }
         }
         function setup() {
             const R = U.rng(9191), unit = Math.min(W, H);
@@ -34,74 +261,53 @@
                 }
                 for (let i = 0; i < (preview ? 200 : 900); i++) { const x = (R() - 0.5) * W * 1.4, y = (R() - 0.5) * horizon * 0.22 * (0.4 + R()), a = R() * 0.7; g.fillStyle = `rgba(255,250,240,${a.toFixed(2)})`; g.fillRect(x, y, 1, 1); }
             }) : null;
-            // flat-topped mesas on the far horizon
+            // flat-topped mesas on the far horizon: banded rock with a lit flank, and two old pyramids among them
             mesas = layer(W * 1.2, H, g => {
-                g.fillStyle = C.mesa;
-                for (let x = -20; x < W * 1.2; x += unit * (0.12 + R() * 0.2)) {
-                    if (R() < 0.35) continue;
-                    const w = unit * (0.08 + R() * 0.16), h = H * (0.03 + R() * 0.06);
-                    g.beginPath(); g.moveTo(x - w * 0.3, horizon); g.lineTo(x, horizon - h); g.lineTo(x + w, horizon - h * (0.9 + R() * 0.2)); g.lineTo(x + w * 1.3, horizon); g.closePath(); g.fill();
+                const face = night ? ["#4a3456", "#2a1c36", "#1a1224"] : ["#e8aa6e", "#c98a58", "#9a603a"];
+                g.lineJoin = "round";
+                for (let x = -20; x < W * 1.2; x += unit * (0.14 + R() * 0.2)) {
+                    if (R() < 0.3) continue;
+                    const w = unit * (0.08 + R() * 0.16), h = H * (0.045 + R() * 0.075), top = horizon - h;
+                    const pts = [[x - w * 0.34, horizon], [x - w * 0.16, horizon - h * 0.4], [x - w * 0.04, horizon - h * 0.46], [x, top], [x + w * 0.3, top - h * 0.1], [x + w * 0.42, top + h * 0.06], [x + w, top + h * 0.03], [x + w * 1.07, horizon - h * 0.5], [x + w * 1.34, horizon]];
+                    shape(g, pts, face[1]);
+                    g.save(); trace(g, pts); g.clip();
+                    for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? "rgba(255,220,180,.12)" : "rgba(40,12,24,.16)"; g.fillRect(x - w * 0.4, top - h * 0.1 + i * h * 0.19, w * 1.8, h * 0.08); }
+                    g.globalAlpha = 0.75; g.fillStyle = face[0]; g.fillRect(from < 0 ? x - w * 0.4 : x + w * 0.86, top - h * 0.12, w * 0.55, h * 1.2); g.fillStyle = face[2]; g.fillRect(from < 0 ? x + w * 0.86 : x - w * 0.4, top - h * 0.12, w * 0.55, h * 1.2); g.globalAlpha = 1;
+                    for (let k = 0; k < 9; k++) { const cx = x + R() * w; stroke(g, [[cx, top + R() * h * 0.2], [cx + (R() - 0.5) * 6, top + h * (0.35 + R() * 0.45)]], "rgba(40,12,24,.35)", 1 + R() * 2); }
+                    g.restore();
+                    stroke(g, pts.slice(3, 7), night ? "rgba(190,190,240,.35)" : "rgba(255,236,196,.8)", 1.4);
+                }
+                for (const [x, h] of [[W * 0.47, H * 0.115], [W * 0.545, H * 0.07]]) {
+                    shape(g, [[x - h * 1.15, horizon], [x, horizon - h], [x + h * 0.22, horizon]], from < 0 ? face[0] : face[2]);
+                    shape(g, [[x + h * 0.22, horizon], [x, horizon - h], [x + h * 1.2, horizon]], from < 0 ? face[2] : face[0]);
+                    for (let y = horizon - h * 0.82; y < horizon; y += h * 0.1) { const k = (y - (horizon - h)) / h; stroke(g, [[x - h * 1.15 * k, y], [x + h * 0.22 * k, y + 1], [x + h * 1.2 * k, y]], "rgba(40,16,20,.28)", 1); }
                 }
                 g.globalCompositeOperation = "source-atop";
-                g.fillStyle = lin(g, 0, horizon - H * 0.1, 0, horizon, [[0, night ? "rgba(122,74,74,.5)" : "rgba(255,226,168,.6)"], [1, "rgba(0,0,0,0)"]]);
+                g.fillStyle = lin(g, 0, horizon - H * 0.1, 0, horizon, [[0, night ? "rgba(122,74,74,.5)" : "rgba(255,226,168,.6)"], [1, night ? "rgba(122,74,74,.12)" : "rgba(255,226,168,.15)"]]);
                 g.fillRect(0, 0, W * 1.2, H);
             });
-            // four layers of dunes, far to near, each with its sunlit side and its shadow side
+            // four layers of dunes, far to near
             dunes = [0, 1, 2, 3].map(i => {
-                const base = lerp(horizon + H * 0.03, H * 0.86, i / 3), amp = H * lerp(0.05, 0.14, i / 3), pts = crest(R, base, amp, 60);
-                const img = layer(W * 1.2, H, g => {
-                    g.translate(W * 0.1, 0);
-                    const path = new Path2D(); path.moveTo(pts[0][0], H); pts.forEach(([x, y]) => path.lineTo(x, y)); path.lineTo(pts[pts.length - 1][0], H); path.closePath();
-                    g.fillStyle = lin(g, 0, base - amp, 0, H, [[0, C.dune[i][0]], [1, C.dune[i][1]]]); g.fill(path);
-                    // the shadow side of each ridge (the light comes from the left)
-                    g.save(); g.clip(path);
-                    g.fillStyle = night ? "rgba(10,6,30,.35)" : "rgba(120,60,20,.28)";
-                    for (let j = 1; j < pts.length - 1; j++) {
-                        const [x0, y0] = pts[j], [x1, y1] = pts[j + 1];
-                        if (y1 > y0) { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineTo(x1 + (x1 - x0) * 0.6, H); g.lineTo(x0 + (x1 - x0) * 0.3, H); g.closePath(); g.fill(); }
-                    }
-                    // wind ripples across the sand
-                    g.strokeStyle = night ? "rgba(255,255,255,.05)" : "rgba(120,70,20,.14)"; g.lineWidth = 1;
-                    for (let k = 0; k < 40; k++) { const x = R() * W * 1.2, y = base - amp * R() + H * 0.05 * (i + 1) * R(), w = unit * (0.04 + R() * 0.1); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 3, x + w, y); g.stroke(); }
-                    g.restore();
-                    // the lit crest line
-                    g.strokeStyle = C.lit; g.lineWidth = 2; g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
-                });
-                return { img, pts, z: 0.3 + i * 0.25 };
+                const base = lerp(horizon + H * 0.045, H * 0.9, i / 3), amp = H * lerp(0.05, 0.13, i / 3), pts = crest(R, base, amp, 110);
+                return { img: duneLayer(R, i, pts, base, amp), pts, z: 0.3 + i * 0.25 };
             });
-            // the colossal half-buried face, the tilted obelisk, the ribcage (each drawn once, set into the dunes)
+            // the colossal half-buried face, the tilted obelisk, the ribcage, the rubble (each drawn once)
             const fs = unit * 0.2;
             ruins = {
-                face: layer(fs * 2.4, fs * 2, g => {
-                    g.translate(fs * 1.2, fs * 1.4);
-                    g.fillStyle = lin(g, -fs, 0, fs, 0, [[0, C.stone[1]], [0.4, C.stone[0]], [1, C.stone[1]]]);
-                    g.beginPath(); g.moveTo(-fs * 1.1, fs * 0.6); g.lineTo(-fs * 1.1, -fs * 0.6); g.quadraticCurveTo(-fs, -fs * 1.3, 0, -fs * 1.35); g.quadraticCurveTo(fs, -fs * 1.3, fs * 1.1, -fs * 0.6); g.lineTo(fs * 1.1, fs * 0.6); g.closePath(); g.fill();
-                    g.fillStyle = "rgba(0,0,0,.18)"; for (let i = 0; i < 7; i++) g.fillRect(-fs * 1.1, -fs * 0.6 + i * fs * 0.17, fs * 0.32, fs * 0.08), g.fillRect(fs * 0.78, -fs * 0.6 + i * fs * 0.17, fs * 0.32, fs * 0.08);
-                    g.fillStyle = C.stone[0]; g.beginPath(); g.ellipse(0, -fs * 0.15, fs * 0.62, fs * 0.8, 0, 0, TAU); g.fill();
-                    g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = fs * 0.04; g.lineCap = "round";
-                    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * fs * 0.42, -fs * 0.32); g.quadraticCurveTo(s * fs * 0.25, -fs * 0.22, s * fs * 0.08, -fs * 0.3); g.stroke(); }    // closed eyes
-                    g.beginPath(); g.moveTo(0, -fs * 0.2); g.lineTo(-fs * 0.06, fs * 0.12); g.lineTo(fs * 0.06, fs * 0.14); g.stroke();
-                    g.beginPath(); g.moveTo(-fs * 0.18, fs * 0.32); g.quadraticCurveTo(0, fs * 0.38, fs * 0.18, fs * 0.32); g.stroke();
-                    g.strokeStyle = "rgba(0,0,0,.3)"; g.lineWidth = 2; g.beginPath(); g.moveTo(fs * 0.3, -fs * 0.9); g.lineTo(fs * 0.12, -fs * 0.5); g.lineTo(fs * 0.25, -fs * 0.2); g.stroke();   // a crack
-                }),
-                obelisk: layer(fs * 0.6, fs * 2.8, g => {
-                    const w = fs * 0.4, h = fs * 2.5;
-                    g.translate(fs * 0.3, fs * 2.7);
-                    g.fillStyle = lin(g, -w / 2, 0, w / 2, 0, [[0, C.stone[0]], [1, C.stone[1]]]);
-                    g.beginPath(); g.moveTo(-w / 2, 0); g.lineTo(-w * 0.38, -h); g.lineTo(0, -h - w * 0.4); g.lineTo(w * 0.38, -h); g.lineTo(w / 2, 0); g.closePath(); g.fill();
-                }),
-                ribs: layer(unit * 0.7, unit * 0.4, g => {
-                    const w = unit * 0.7, h = unit * 0.4;
-                    g.strokeStyle = night ? "#c8b8a8" : "#f6ecd8"; g.lineCap = "round";
-                    g.lineWidth = unit * 0.012; g.beginPath(); g.moveTo(w * 0.05, h * 0.92); g.quadraticCurveTo(w * 0.5, h * 0.82, w * 0.95, h * 0.95); g.stroke();   // the spine
-                    for (let i = 0; i < 8; i++) {
-                        const x = w * (0.1 + i * 0.11), top = h * (0.12 + Math.abs(i - 3.5) * 0.06);
-                        g.lineWidth = unit * (0.01 - i * 0.0005);
-                        g.beginPath(); g.moveTo(x, h * 0.9); g.quadraticCurveTo(x - w * 0.08, top, x + w * 0.03, top * 0.9); g.stroke();
-                    }
-                    g.fillStyle = night ? "#c8b8a8" : "#f6ecd8"; g.beginPath(); g.ellipse(w * 0.96, h * 0.86, w * 0.06, h * 0.08, 0.3, 0, TAU); g.fill();
-                })
+                face: layer(fs * 2.4, fs * 2.06, g => carveFace(g, R, fs)),
+                obelisk: layer(fs * 0.6, fs * 2.8, g => carveObelisk(g, R, fs)),
+                ribs: layer(unit * 0.74, unit * 0.42, g => { g.translate(unit * 0.015, unit * 0.012); carveRibs(g, unit); }),
+                rubble: layer(W, H * 0.3, g => carveRubble(g, R, W, H * 0.3))
             };
+            // a camel and its rider, for the caravan far off on the ridge
+            camel = layer(46, 40, g => {
+                const ink = night ? "#140c22" : "#6a3e22";
+                g.fillStyle = g.strokeStyle = ink; g.lineCap = g.lineJoin = "round";
+                g.beginPath(); g.moveTo(8, 22); g.quadraticCurveTo(11, 17, 15, 18); g.quadraticCurveTo(21, 6, 27, 18); g.quadraticCurveTo(31, 19, 32, 21); g.quadraticCurveTo(34, 12, 37, 8); g.lineTo(43, 8); g.lineTo(44, 12); g.lineTo(39, 12); g.quadraticCurveTo(37, 18, 35, 26); g.quadraticCurveTo(22, 31, 9, 27); g.closePath(); g.fill();
+                g.lineWidth = 2.2; for (const [x, k] of [[11, -3], [16, 2], [28, -2], [33, 3]]) { g.beginPath(); g.moveTo(x, 25); g.lineTo(x + k, 32); g.lineTo(x + k * 0.6, 39); g.stroke(); }
+                g.fillStyle = night ? "#4a2e58" : "#b83a24"; g.fillRect(17, 13, 8, 7);
+                g.fillStyle = ink; g.beginPath(); g.arc(21, 5, 3, 0, TAU); g.fill(); g.fillRect(19, 7, 4, 8);
+            });
             ridge = { x: -0.1, sp: 0.03 + R() * 0.02 };
             streaks = Array.from({ length: preview ? 6 : lite() ? 14 : 30 }, () => ({ x: R() * W, y: horizon + R() * (H - horizon), l: 30 + R() * 90, v: 160 + R() * 220, a: 0.1 + R() * 0.2 }));
         }
@@ -141,6 +347,14 @@
                 // dunes far to near; the worm breaches between the first and second; the ruins set into them
                 const off = d => [-W * 0.1 - px * 30 * dunes[d].z, -py * 10 * dunes[d].z];
                 g.drawImage(dunes[0].img, ...off(0));
+                // the caravan plodding along the farthest ridge
+                {
+                    const [cox, coy] = off(0), size = Math.min(W, H) / 800, run = W + 360;
+                    for (let i = 0; i < (preview ? 3 : 5); i++) {
+                        const x = (((t * 7 + W * 0.55 - i * 52 * size) % run) + run) % run - 180, step = Math.sin(t * 3 + i * 2), k = size * (i % 3 === 2 ? 0.82 : 1);
+                        g.drawImage(camel, x + cox + W * 0.1 - 23 * k, crestAt(0, x) + coy - 36 * k + Math.abs(step) * 1.6, 46 * k, 40 * k);
+                    }
+                }
                 // ---- the Sandworm ----
                 nextWorm -= dt;
                 if (!worm && nextWorm <= 0) {
@@ -160,18 +374,13 @@
                         if (u < -0.02 || u > 1.02) continue;
                         const [x, y] = along(u), gy = ground(w.dir > 0 ? lerp(w.ax, w.bx, u) : lerp(w.bx, w.ax, u)) + oy;
                         if (y > gy) continue;
-                        const r = w.r * (i === 0 ? 1.05 : 0.85 + 0.15 * Math.sin(i * 0.9)) * (1 - (i / n) * 0.25);
-                        g.fillStyle = i % 2 ? C.worm[0] : C.worm[1];
-                        g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-                        g.strokeStyle = C.worm[2]; g.lineWidth = r * 0.12; g.beginPath(); g.arc(x, y, r * 0.85, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
-                        if (i === 0) {                                                // its maw, ringed with teeth, facing the way it's going
-                            const [x2, y2] = along(u + 0.02), a = Math.atan2(y2 - y, x2 - x);
-                            g.save(); g.translate(x, y); g.rotate(a);
-                            g.fillStyle = "#1a0804"; g.beginPath(); g.ellipse(r * 0.5, 0, r * 0.45, r * 0.8, 0, 0, TAU); g.fill();
-                            g.fillStyle = "#f3e6cc";
-                            for (let k = 0; k < 10; k++) { const ta = (k / 10) * TAU; g.beginPath(); g.moveTo(r * 0.5 + Math.cos(ta) * r * 0.42, Math.sin(ta) * r * 0.76); g.lineTo(r * 0.5 + Math.cos(ta) * r * 0.2, Math.sin(ta) * r * 0.4); g.lineTo(r * 0.5 + Math.cos(ta + 0.3) * r * 0.42, Math.sin(ta + 0.3) * r * 0.76); g.fill(); }
-                            g.restore();
-                        }
+                        const r = w.r * (i === 0 ? 1.12 : 0.92 + 0.1 * Math.sin(i * 0.9)) * (1 - (i / n) * 0.3);
+                        const [x2, y2] = along(u + 0.015), [x1, y1] = along(u - 0.015);
+                        g.save(); g.translate(x, y); g.rotate(Math.atan2(y2 - y1, x2 - x1));
+                        if (i === 0) ChaosArt.put(g, ChaosArt.wormHead(), 0, 0, r / 40 * (1 + Math.sin(t * 11) * 0.03));
+                        else ChaosArt.put(g, ChaosArt.wormSeg(i % 2), 0, 0, r / 34);
+                        if (night) { g.globalAlpha = 0.38; g.fillStyle = "#14082c"; g.beginPath(); g.arc(0, 0, r * 0.97, 0, TAU); g.fill(); g.globalAlpha = 1; }
+                        g.restore();
                         if (Math.random() < 0.08) grains.push({ x, y: y + r * 0.6, vx: (Math.random() - 0.5) * 30, vy: 0, life: 1.2, age: 0, s: 1.5 + Math.random() * 2, fall: true });
                     }
                     g.restore();
@@ -188,16 +397,24 @@
                 g.save(); g.translate(obx + ruins.obelisk.width / 2, oby + ruins.obelisk.height); g.rotate(-0.12);
                 g.drawImage(ruins.obelisk, -ruins.obelisk.width / 2, -ruins.obelisk.height);
                 const gl = 0.45 + 0.4 * Math.sin(t * 1.1);
-                for (let i = 0; i < 7; i++) { const yy = -ruins.obelisk.height * (0.25 + i * 0.09), sz = ruins.obelisk.width * 0.16; if (night) Worlds.glow(g, 0, yy, sz * 2.5, C.glyph, gl * 0.6); g.fillStyle = night ? C.glyph : "rgba(90,50,20,.6)"; g.globalAlpha = night ? gl : 0.8; g.fillRect(-sz / 2, yy - sz / 2, sz, sz * (i % 3 ? 1 : 0.4)); g.globalAlpha = 1; }
+                if (night) for (let k = 0; k < 7; k++) Worlds.glow(g, -ruins.obelisk.width * 0.1, -ruins.obelisk.height * (0.25 + k * 0.09), ruins.obelisk.width * 0.3, C.glyph, gl * (0.3 + 0.2 * Math.sin(t * 1.7 + k)));
                 g.restore();
                 g.drawImage(dunes[2].img, ...off(2));
-                g.drawImage(ruins.face, W * 0.58 + o2x + W * 0.1 - ruins.face.width / 2, crestAt(2, W * 0.62) - ruins.face.height * 0.6 + o2y + 20);
+                g.drawImage(ruins.face, W * 0.66 + o2x + W * 0.1 - ruins.face.width / 2, crestAt(2, W * 0.66) - ruins.face.height * 0.7 + o2y + 10);
                 // a ridge travelling under the near sand: the worm between breaches
                 ridge.x += ridge.sp * dt; if (ridge.x > 1.15) ridge.x = -0.15;
                 const [o3x, o3y] = off(3), rx = ridge.x * W, ry = crestAt(3, rx) + o3y;
                 g.drawImage(dunes[3].img, o3x, o3y);
-                g.fillStyle = C.dune[3][0];
-                g.beginPath(); g.ellipse(rx + o3x + W * 0.1, ry + 4, unit * 0.09, unit * 0.022, 0, Math.PI, TAU); g.fill();
+                g.drawImage(ruins.rubble, -px * 34, H * 0.7 - py * 10);
+                {   // a heaped, cracked mound of sand shoving along
+                    const mx = rx + o3x + W * 0.1, mw = unit * 0.1, mh = unit * 0.032, lump = k => Math.sin(k * 21 + t * 7) * mh * 0.12;
+                    g.beginPath(); g.moveTo(mx - mw * 1.5, ry + 9); g.bezierCurveTo(mx - mw, ry + 6, mx - mw * 0.8, ry - mh * 0.3, mx - mw * 0.35, ry - mh * 0.55 + lump(1)); g.quadraticCurveTo(mx - mw * 0.1, ry - mh * 1.15 + lump(2), mx + mw * 0.18, ry - mh + lump(3)); g.quadraticCurveTo(mx + mw * 0.42, ry - mh * 1.2 + lump(4), mx + mw * 0.58, ry - mh * 0.5); g.quadraticCurveTo(mx + mw * 0.75, ry + 2, mx + mw, ry + 9);
+                    g.fillStyle = lin(g, 0, ry - mh * 0.4, 0, ry + 9, [[0, C.dune[3][0]], [1, C.dune[3][0] + "00"]]); g.fill();
+                    g.strokeStyle = C.lit; g.lineWidth = 2.4; g.stroke();
+                    g.strokeStyle = night ? "rgba(12,6,30,.55)" : "rgba(116,62,20,.5)"; g.lineWidth = 1.8; g.lineCap = "round";
+                    for (const [a, b] of [[-0.3, -0.45], [0.05, -0.1], [0.34, 0.5]]) { g.beginPath(); g.moveTo(mx + mw * a, ry - mh * 0.85); g.lineTo(mx + mw * (a + b) * 0.5 + 4, ry - mh * 0.4); g.lineTo(mx + mw * b, ry + 3); g.stroke(); }
+                    for (let k = 0; k < 6; k++) { const hop = Math.abs(Math.sin(t * 5 + k * 1.9)); g.fillStyle = C.sand[k % 3]; g.beginPath(); g.arc(mx + (k - 2.5) * mw * 0.34, ry - mh * (0.7 + hop * 0.9), 1.8 + (k % 3), 0, TAU); g.fill(); }
+                }
                 if (Math.random() < 0.5) dust(rx + o3x + W * 0.1 - unit * 0.06, ry, 1, 60, 20);
                 // grains: dust thrown up by the worm, and sand pouring off its back
                 g.fillStyle = `rgba(${C.dust},.8)`;
