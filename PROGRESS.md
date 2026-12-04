@@ -26,6 +26,15 @@ deleted after everything is done.
       chaos on top); also fixed a pale box behind the fight title and a sideways scrollbar in the boss panel.
 - [ ] **Prepare to split Render into a static site and a web service** (below).
 
+## Icons and banners move like the real thing (the user, 2026-12-04)
+
+"make sure all the icons and banner movements are relevant to what it actually does" (a firework should explode,
+not bob; a robot arm should move its arm, not spin).
+
+- [ ] Every player icon moves as its object does
+- [ ] Every banner's traveller moves as its object does
+- [ ] Boss and companion icons skimmed for the same
+
 ## Prepare the Render split: static site + web service
 
 Goal: the website's files served by a Render **Static Site** (fast, free, no cold starts); Java kept for the API.
@@ -35,8 +44,15 @@ can be reviewed and rebuilt; secrets are listed with `sync: false` and typed in 
 
 - [ ] Reorganize: `web/` (everything now in `src/main/resources/static/`) and `server/` (pom.xml, src, Dockerfile).
       Update the front-end tests' paths, tools/, IndexPage, README, CLAUDE.md. The shipped puzzles stay with the server.
-- [ ] A small build step for `web/` (Node, no framework): what IndexPage does now (hashed script/style/font names,
-      the lazy `data-lazy` links) written into `web/dist/`.
+- [x] A small build step (`node web-build/build.mjs [source] [dist]`, test `src/test/js/build.test.mjs`): hashed
+      copies under `v/`, index.html and font links rewritten, plain names kept; sw.js accepts `v/` names.
+      Next: the folder move, then render.yaml. Idea for the move: keep the Dockerfile at the root and have pom.xml
+      copy `web/` into the jar as `static/`, so ShareController's fonts, IndexPage and today's live service keep working.
+- Render docs (read 2026-12-04): a rewrite's destination may be a full URL, but the docs do NOT say it keeps the
+      method, POST body, headers or 429/503 status: test on a real deploy first (fallback: an API subdomain and CORS).
+      Header paths take `*` globs (`/v/*`); what happens when two rules match isn't documented. The client IP header
+      through a rewrite isn't documented. `autoDeploy` is deprecated (`autoDeployTrigger`). Docker: dockerfilePath,
+      dockerContext, healthCheckPath, disk {name, mountPath, sizeGB}, envVars `sync: false`. Node: NODE_VERSION.
 - [ ] Same origin: the static site rewrites `/api/*`, share links and the admin page to the web service, so the
       front end keeps calling relative URLs and the CSP keeps `connect-src 'self'` (plus Supabase when set). No CORS.
 - [ ] Move to static headers in render.yaml: the CSP and other SecurityHeaders (including Supabase's address), and

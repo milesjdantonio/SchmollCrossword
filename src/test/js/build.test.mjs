@@ -5,9 +5,9 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build } from "./build.mjs";
+import { build } from "../../../web-build/build.mjs";
 
-const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "main", "resources", "static");
+const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "main", "resources", "static");
 
 test("the built site's links all lead somewhere", () => {
     const out = mkdtempSync(join(tmpdir(), "schmoll-build-"));
