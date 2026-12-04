@@ -1,18 +1,16 @@
 /* Playing a puzzle (see js/game.js): the spotlight clue, pencil letters, flow, and the full-screen play stage. */
 
 /* ---------------- everywhere ---------------- */
-/* the spotlight: under the active clue, the answer so far and the clue that crosses your square */
+/* the spotlight: under the active clue, the answer so far in large boxes (a long word's narrow to fit) */
 .clue-bar { flex-wrap: wrap; }
-.cb-slots, .cb-cross { flex: 1 0 100%; }
-.cb-slots { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
-.cb-slot { display: grid; place-items: center; width: 1.75em; height: 1.95em; border-radius: 6px; background: var(--cell); color: var(--cell-ink); font: 800 .95rem/1 var(--font-body); font-style: normal;
+.cb-slots { display: flex; flex: 1 0 100%; align-items: center; gap: 5px; min-width: 0; margin-top: 8px; }
+.cb-slot { display: grid; place-items: center; flex: 0 1 2.05em; min-width: 0; height: 2.15em; border-radius: 8px; background: var(--cell); color: var(--cell-ink); font: 900 1.3rem/1 var(--font-body); font-style: normal;
     box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cell-ink) 22%, transparent); }
 .cb-slot.cur { box-shadow: inset 0 0 0 2.5px var(--accent); translate: 0 -2px; }
 .cb-slot.pen { font-style: italic; color: color-mix(in srgb, var(--cell-ink) 50%, transparent); }
 .cb-slot.lock { color: var(--lock, var(--accent)); }
-.cb-slots small { margin-left: 6px; font: 800 .74rem var(--font-body); color: var(--muted); }
-.cb-cross { display: flex; align-items: baseline; gap: 9px; margin-top: 8px; padding-top: 8px; border-top: 1.5px dashed color-mix(in srgb, var(--cell-ink) 18%, transparent); font: 700 .88rem/1.35 var(--font-body); color: var(--muted); }
-.cb-cross b { flex: none; color: var(--accent); font-weight: 900; }
+.cb-slots small { flex: none; margin-left: 6px; font: 800 .74rem var(--font-body); color: var(--muted); }
+@media (max-width: 480px) { .cb-slots { gap: 3px; } .cb-slot { font-size: 1.1rem; } .cb-slots small { display: none; } }
 /* pencil letters: guesses */
 .cell.pencil .ltr { opacity: .48; font-style: italic; }
 .tool-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; margin-left: auto; padding: 0 13px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface-solid); color: var(--ink); font: 800 .86rem var(--font-body); cursor: pointer; transition: transform .15s, background .15s; }
@@ -278,19 +276,17 @@ html.tc-warming #overlay > .tc { opacity: .004 !important; pointer-events: none 
         width: 100%; max-width: min(100%, calc(100vh + 24px)); justify-self: center; min-width: 0; min-height: 0; perspective: 1500px; perspective-origin: 50% 60%; }
     html[data-view="game"] #puzzle .board-area > * { min-width: 0; }
     /* a finished puzzle's banner takes the clue's place (the board doesn't move) */
-    html[data-view="game"] #puzzle .board-area > .result-banner { grid-area: clue; align-self: stretch; z-index: 3; height: 84px; margin: 0 0 12px; }
-    /* the spotlight: the clue you're on, with the answer so far beside it; always the same height */
-    html[data-view="game"] #puzzle .board-area > .clue-bar-row { grid-area: clue; height: 84px; margin: 0 0 12px; }
-    html[data-view="game"] #puzzle .clue-bar { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-rows: auto auto; grid-template-areas: "num dir text slots" "num dir cross slots";
-        align-content: center; align-items: center; column-gap: 10px; min-width: 0; min-height: 0; padding: 7px 14px; border-radius: 16px; box-shadow: 0 10px 26px rgba(0, 0, 0, .16); }
+    html[data-view="game"] #puzzle .board-area > .result-banner { grid-area: clue; align-self: stretch; z-index: 3; height: 112px; margin: 0 0 12px; }
+    /* the spotlight: the clue you're on, with the answer so far under it; always the same height */
+    html[data-view="game"] #puzzle .board-area > .clue-bar-row { grid-area: clue; height: 112px; margin: 0 0 12px; }
+    html[data-view="game"] #puzzle .clue-bar { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto; grid-template-areas: "num dir text" "slots slots slots";
+        align-content: center; align-items: center; column-gap: 10px; row-gap: 6px; min-width: 0; min-height: 0; padding: 7px 14px; border-radius: 16px; box-shadow: 0 10px 26px rgba(0, 0, 0, .16); }
     html[data-view="game"] #puzzle .cb-num { grid-area: num; font-size: 1.05rem; padding: 4px 9px; border-radius: 8px; }
     html[data-view="game"] #puzzle .cb-dir { grid-area: dir; }
-    html[data-view="game"] #puzzle .cb-text { grid-area: text; align-self: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: clamp(1.02rem, 1.4vw, 1.4rem); font-weight: 800; line-height: 1.2; }
-    html[data-view="game"] #puzzle .cb-slots { grid-area: slots; flex-wrap: nowrap; gap: 3px; margin: 0; }
-    html[data-view="game"] #puzzle .cb-slot { width: 1.6em; height: 1.95em; font-size: clamp(.74rem, .95vw, .95rem); }
+    html[data-view="game"] #puzzle .cb-text { grid-area: text; align-self: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: clamp(1rem, 1.3vw, 1.3rem); font-weight: 800; line-height: 1.18; }
+    html[data-view="game"] #puzzle .cb-slots { grid-area: slots; justify-content: center; margin: 0; }
+    html[data-view="game"] #puzzle .cb-slot { height: 2.05em; font-size: clamp(1.15rem, 1.5vw, 1.45rem); }
     html[data-view="game"] #puzzle .cb-slots small { display: none; }
-    html[data-view="game"] #puzzle .cb-cross { grid-area: cross; min-width: 0; margin: 2px 0 0; padding: 0; border: 0; overflow: hidden; white-space: nowrap; font-size: .8rem; line-height: 1.35; }
-    html[data-view="game"] #puzzle .cb-cross span { overflow: hidden; text-overflow: ellipsis; }
     /* the side column */
     html[data-view="game"] #puzzle .board-area > .hud-row { grid-area: hud; flex-wrap: wrap; align-content: flex-start; gap: 6px; margin: 0 0 8px; }
     html[data-view="game"] #puzzle .hud-row .tool-label { display: none; }

@@ -454,8 +454,7 @@ const Game = (() => {
         }
         const bar = view.querySelector("#clue-bar");
         bar.append(U.el("span", { class: "cb-num", text: "5A" }), U.el("span", { class: "cb-dir", text: "" }), U.el("span", { class: "cb-text", text: "Tall wading bird" }),
-            U.el("span", { class: "cb-slots" }, ...[...word].map((ch, i) => U.el("i", { class: "cb-slot" + (i === 2 ? " cur" : ""), text: ch })), U.el("small", { text: "5 Letters" })),
-            U.el("span", { class: "cb-cross" }, U.el("b", { text: "3 Down" }), U.el("span", { text: "Sample clue" })));
+            U.el("span", { class: "cb-slots" }, ...[...word].map((ch, i) => U.el("i", { class: "cb-slot" + (i === 2 ? " cur" : ""), text: ch })), U.el("small", { text: "5 Letters" })));
         for (const id of ["#across-clues", "#down-clues"]) {
             const list = view.querySelector(id);
             for (let i = 0; i < 5; i++) list.append(U.el("li", { class: i === 1 && id === "#across-clues" ? "active" : i === 0 ? "done" : "", style: { "--i": i, "--k": (i / 5).toFixed(2) } },
@@ -670,9 +669,9 @@ const Game = (() => {
         saveProgress();
     }
 
-    // Under the active clue: the answer so far, one slot a letter (the square you're on is ringed), and the clue
-    // that crosses the square you're on. In a boss fight each slot shows what's on its square (snow, ink, a fake
-    // letter, a boss's mark...) and the crossing clue follows the clue tricks: Campaign.syncSlots keeps them in step.
+    // Under the active clue: the answer so far, one large box a letter (the square you're on is ringed). In a boss
+    // fight each box shows what's on its square (snow, ink, a fake letter, a boss's mark...): Campaign.syncSlots keeps
+    // them in step.
     function drawSpotlight(current) {
         const boss = Campaign.isBossLevel(game.puzzle), cells = cellsOf(current);
         clueBarEl.append(U.el("span", { class: "cb-slots", "aria-hidden": "true" },
@@ -682,9 +681,6 @@ const Game = (() => {
                     U.el("span", { class: "ltr", text: game.letters[r][c] }));
             }),
             U.el("small", { text: `${cells.length} Letters` })));
-        const other = (current.direction === "across" ? game.downAt : game.acrossAt)[game.row][game.col];
-        clueBarEl._cross = other || null;
-        if (other) clueBarEl.append(U.el("span", { class: "cb-cross" }, U.el("b", { text: `${other.number} ${other.direction === "across" ? "Across" : "Down"}` }), U.el("span", { text: other.clue })));
         if (boss) Campaign.syncSlots();
     }
     // a finished word sends a wave out across the rest of the board

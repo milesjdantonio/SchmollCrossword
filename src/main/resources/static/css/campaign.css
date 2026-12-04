@@ -1835,7 +1835,6 @@ html.boss-fumes .clues li:not(.active) { filter: blur(3.5px); opacity: .55; tran
 
 /* ---- the clue bar's slots in a boss fight (campaign.js syncSlots): what's on each square shows on its slot ---- */
 #clue-bar .cb-slot { position: relative; isolation: isolate; overflow: visible; }
-#clue-bar .cb-cross[hidden] { display: none; }
 /* the board-wide covers, only on the slots whose squares they cover */
 #clue-bar .cb-slot[data-cv]:not([data-cv=""]) .ltr { visibility: hidden; }
 #clue-bar .cb-slot[data-cv="ink"] { background: radial-gradient(circle at 40% 40%, #2a2238, #0c0814 70%); box-shadow: inset 0 0 0 1.5px #0c0814; }

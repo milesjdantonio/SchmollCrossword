@@ -4432,15 +4432,6 @@ const Campaign = (() => {
             const cv = live ? coverAt(r, c) : "";
             if ((slot.dataset.cv || "") !== cv) slot.dataset.cv = cv;
         });
-        // the crossing clue: as the clue list shows it now (jumbled, mirrored...), and gone while the clues are stolen or inked
-        const cross = bar.querySelector(".cb-cross"), e = bar._cross;
-        if (cross && e) {
-            const li = g.clueItems.get(e), text = li && li.querySelector(".clue-text");
-            const gone = live && (!!(li && li.closest(".stolen")) || m.ink > 0 || m.scripture > 0 && fight.stolenDir === e.direction);
-            cross.hidden = gone;
-            const t = live && text ? text.textContent : e.clue;
-            if (!gone && cross.lastChild.textContent !== t) cross.lastChild.textContent = t;
-        }
     }
     function applyMe() {
         const f = fight, m = f ? f.me : {}, on = k => m[k] > 0;

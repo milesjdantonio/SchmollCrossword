@@ -495,20 +495,18 @@ const HowTo = (() => {
             }
         },
         {
-            title: "The Clue Bar", len: 10400, text: "Above the board is the clue you're on, with your answer so far, one box a letter. Under it is the clue that crosses your square, so a stuck letter can be worked out from the other direction.",
+            title: "The Clue Bar", len: 10400, text: "Above the board is the clue you're on, with your answer under it in large boxes, one a letter. Stuck on a letter? Switch direction and get it from the word that crosses it.",
             async demo(s) {
                 const b = s.board({ x: 40, y: 118, cell: 42 });
                 const bar = s.add("clue-bar ht-spot", { x: 40, y: 8, w: 560 });
-                const num = U.el("span", { class: "cb-num" }), text = U.el("span", { class: "cb-text" }), slots = U.el("span", { class: "cb-slots" }), cross = U.el("span", { class: "cb-cross" });
-                bar.append(num, text, slots, cross);
-                const tag = e => `${e.num} ${e.dir === "across" ? "Across" : "Down"}`;
+                const num = U.el("span", { class: "cb-num" }), text = U.el("span", { class: "cb-text" }), slots = U.el("span", { class: "cb-slots" });
+                bar.append(num, text, slots);
                 const draw = () => {
                     if (!b.sel) return;
-                    const { r, c, e } = b.sel, other = b.at(r, c, e.dir === "across" ? "down" : "across");
+                    const { r, c, e } = b.sel;
                     num.textContent = e.num + (e.dir === "across" ? "A" : "D");
                     text.textContent = CLUES[e.dir][e.num];
                     slots.replaceChildren(...e.cells.map(([a, bb]) => U.el("i", { class: "cb-slot" + (a === r && bb === c ? " cur" : ""), text: b.letters[a][bb] })));
-                    cross.replaceChildren(...(other && other !== e ? [U.el("b", { text: tag(other) }), U.el("span", { text: CLUES[other.dir][other.num] })] : []));
                 };
                 b.onSelect = draw;
                 b.onType = draw;
@@ -526,8 +524,8 @@ const HowTo = (() => {
                 const e = ACROSS(7)(b);
                 for (let i = 0; i < 3; i++) { await s.key(e.answer[i]); b.type(...e.cells[i], e.answer[i]); b.select(...e.cells[i + 1], "across"); await s.wait(300); }
                 await s.wait(600);
-                s.sub("Stuck? The crossing clue is right under it");
-                s.pop(cross, "ht-flash");
+                s.sub("Stuck on a letter? Try the word that crosses it");
+                s.pop(slots, "ht-flash");
                 await s.wait(2000);
                 const down = b.at(...e.cells[3], "down");
                 s.sub("Switch to it and get the letter from there");
