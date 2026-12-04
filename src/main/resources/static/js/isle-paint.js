@@ -342,35 +342,56 @@
     }
 
     // ---------------------------------------------------------------------------------------------------------
-    // the rock hanging under the island (1400 x 360, its top edge tucked under the island's near rim)
+    // the rock hanging under the island (1400 x 790). It's drawn from the island's widest line down: its first 490 rows
+    // lie behind the slab, whose front rim is the arc A(x), so what shows starts exactly at that rim and follows it round.
     // ---------------------------------------------------------------------------------------------------------
+    const RIM = 490, DEEP = 790;
+    const arcAt = x => RIM * Math.sqrt(Math.max(0, 1 - ((x - 700) / 700) ** 2));
     function under(job) {
         const T = tools({ ...job, seed: job.seed + 400 }), { hexRgb, rgba, mixC, canvas } = T;
-        const c = canvas(1400, 360), g = c.getContext("2d");
-        const side = hexRgb(job.hill), deep = mixC(side, [20, 8, 30], 0.7), mid = mixC(side, [40, 20, 35], 0.38);
+        const c = canvas(1400, DEEP), g = c.getContext("2d");
+        const side = hexRgb(job.hill), lip = mixC(side, [26, 16, 32], 0.4), mid = mixC(side, [44, 22, 36], 0.46), deep = mixC(side, [20, 8, 30], 0.76);
+        // how far the rock hangs below the rim, from the left edge to the right: uneven spurs and one long point
         const tip = 640 + T.R() * 120;
-        const shape = [[40, 0], [1360, 0], [1270, 74], [1150, 92], [1070, 168], [940, 160], [880, 232], [tip + 80, 236], [tip, 345], [tip - 90, 228], [480, 244], [400, 164], [280, 170], [210, 92], [110, 70]];
-        const jag = []; for (let i = 0; i < shape.length; i++) { const a = shape[i], b = shape[(i + 1) % shape.length]; jag.push(a); if (a[1] || b[1]) for (let k = 1; k < 4; k++) jag.push([a[0] + (b[0] - a[0]) * k / 4 + (T.R() - 0.5) * 26, a[1] + (b[1] - a[1]) * k / 4 + (T.R() - 0.5) * 24]); }
-        const gr = g.createLinearGradient(0, 0, 0, 340); gr.addColorStop(0, rgba(mid)); gr.addColorStop(1, rgba(deep));
-        g.beginPath(); jag.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath();
-        g.fillStyle = gr; g.fill();
-        g.save(); g.clip();
-        for (let i = 0; i < 60; i++) { const x = T.R() * 1400, y = 10 + T.R() * 300, w = 30 + T.R() * 80, h = 26 + T.R() * 56; poly(g, [[x, y], [x + w * 0.55, y + h * 0.2], [x + w * 0.2, y + h]], "rgba(255,240,220,.1)", null); poly(g, [[x + w * 0.55, y + h * 0.2], [x + w, y + h * 0.85], [x + w * 0.2, y + h]], "rgba(10,0,20,.2)", null); }
-        for (const y of [34, 80, 132, 196]) { const pts = []; for (let x = 0; x <= 1400; x += 50) pts.push([x, y + (T.R() - 0.5) * 20]); line(g, pts, "rgba(10,0,20,.32)", 5); line(g, pts.map(([a, b]) => [a, b - 6]), "rgba(255,240,220,.14)", 3); }
+        const spurs = [[0, 0], [30, 30], [110, 64], [190, 56], [270, 122], [350, 100], [450, 178], [540, 148], [tip - 70, 196], [tip, 292], [tip + 80, 188], [900, 160], [980, 196], [1070, 118], [1150, 132], [1250, 70], [1330, 52], [1400, 0]];
+        const hangAt = x => { for (let i = 1; i < spurs.length; i++) if (x <= spurs[i][0]) { const [x0, h0] = spurs[i - 1], [x1, h1] = spurs[i]; return (h0 + (h1 - h0) * (x - x0) / Math.max(1, x1 - x0)) * 0.78; } return 0; };
+        const xs = [...new Set([...Array.from({ length: 71 }, (_, i) => i * 20), ...spurs.map(p => Math.round(p[0]))])].sort((a, b) => a - b);
+        const jag = xs.map(x => { const h = hangAt(x), edge = x < 20 || x > 1380; return [x, Math.min(DEEP - 4, arcAt(x) + h + (edge ? 0 : (T.R() - 0.5) * Math.min(26, h * 0.4)))]; });
+        const along = (f, wob) => xs.map(x => [x, arcAt(x) + hangAt(x) * f + (T.R() - 0.5) * wob]);
+        const outline = () => { g.beginPath(); g.moveTo(0, 0); g.lineTo(1400, 0); for (let i = jag.length - 1; i >= 0; i--) g.lineTo(jag[i][0], jag[i][1]); g.closePath(); };
+        const beneath = pts => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.lineTo(1400, DEEP); g.lineTo(0, DEEP); g.closePath(); };
+        outline(); g.fillStyle = rgba(mid); g.fill();
+        g.save(); outline(); g.clip();
+        // strata that run round with the rim, darker the deeper they lie
+        for (const f of [0.3, 0.54, 0.76]) {
+            const pts = along(f, 14);
+            beneath(pts); g.fillStyle = rgba(deep, 0.38); g.fill();
+            line(g, pts, "rgba(10,0,20,.34)", 5); line(g, pts.map(([x, y]) => [x, y - 6]), "rgba(255,240,220,.15)", 3);
+        }
+        // cut faces, kept to the part that shows
+        for (let i = 0; i < 110; i++) { const x = T.R() * 1400, y = arcAt(x) + T.R() * Math.max(24, hangAt(x)) - 20, w = 24 + T.R() * 62, h = 24 + T.R() * 56; poly(g, [[x, y], [x + w * 0.55, y + h * 0.2], [x + w * 0.2, y + h]], "rgba(255,240,220,.1)", null); poly(g, [[x + w * 0.55, y + h * 0.2], [x + w, y + h * 0.85], [x + w * 0.2, y + h]], "rgba(10,0,20,.2)", null); }
+        const turn = g.createLinearGradient(0, 0, 1400, 0); turn.addColorStop(0, "rgba(255,235,215,.16)"); turn.addColorStop(0.34, "rgba(255,235,215,0)"); turn.addColorStop(0.66, "rgba(12,2,22,0)"); turn.addColorStop(1, "rgba(12,2,22,.42)");
+        g.fillStyle = turn; g.fillRect(0, 0, 1400, DEEP);
+        // the island's earth spilling over the join: the slab's own colour, in uneven tongues, with its shadow below
+        const spill = xs.map((x, i) => [x, arcAt(x) + (x < 20 || x > 1380 ? 8 : 20 + (i % 2) * 14 + T.R() * 22)]);
+        const cover = (dy, fill) => { g.beginPath(); g.moveTo(0, 0); g.lineTo(1400, 0); for (let i = spill.length - 1; i >= 0; i--) g.lineTo(spill[i][0], spill[i][1] + dy); g.closePath(); g.fillStyle = fill; g.fill(); };
+        cover(14, "rgba(14,4,22,.38)"); cover(0, rgba(lip));
+        line(g, spill, "rgba(255,240,220,.2)", 3);
+        for (let i = 0; i < 80; i++) { const x = 20 + T.R() * 1360; dot(g, x, arcAt(x) + 4 + T.R() * 20, 2 + T.R() * 4, T.R() < 0.5 ? "rgba(255,240,220,.22)" : "rgba(14,4,22,.28)"); }
         g.restore();
-        g.strokeStyle = "rgba(25,10,20,.65)"; g.lineWidth = 4; g.lineJoin = "round"; g.stroke();
+        g.strokeStyle = "rgba(25,10,20,.65)"; g.lineWidth = 4; g.lineJoin = "round"; g.beginPath(); jag.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
         // loose rocks that came away
-        for (const [x, y, r] of [[150, 190, 30], [235, 270, 15], [1210, 215, 38], [1120, 300, 16], [330, 310, 10], [1010, 270, 9]]) poly(g, Array.from({ length: 7 }, (_, k) => [x + Math.cos(k / 7 * TAU) * r * (0.7 + T.R() * 0.6), y + Math.sin(k / 7 * TAU) * r * (0.6 + T.R() * 0.55)]), rgba(mid), "rgba(25,10,20,.65)", 3);
+        for (const [x, drop, r] of [[120, 130, 28], [230, 190, 15], [1240, 150, 34], [1130, 232, 16], [380, 225, 10], [1000, 262, 9]]) { const y = Math.min(DEEP - r * 1.3, arcAt(x) + drop); poly(g, Array.from({ length: 7 }, (_, k) => [x + Math.cos(k / 7 * TAU) * r * (0.7 + T.R() * 0.6), y + Math.sin(k / 7 * TAU) * r * (0.6 + T.R() * 0.55)]), rgba(mid), "rgba(25,10,20,.65)", 3); }
         const HANG = { paper: "paper", garden: "vine", squirrel: "root", hollow: "root", candy: "drip", ocean: "fall", atlantis: "fall", snow: "ice", sky: "fall", rain: "fall", desert: "sand", dunes: "sand", carnival: "bunting", arcade: "neon", robot: "pipe", library: "chain", rift: "chain", volcano: "lava", cave: "lava", space: "crystal" }[job.world] || "root";
         for (let i = 0; i < 13; i++) {
-            const x = 150 + i * 90 + T.R() * 50, y = 20 + T.R() * 40, len = 60 + T.R() * 150;
+            const x = 130 + i * 92 + T.R() * 50, rim = arcAt(x), y = rim + 22 + T.R() * 34, len = 50 + T.R() * 110;
             if (HANG === "vine" || HANG === "root") { const pts = []; for (let k = 0; k <= 12; k++) pts.push([x + Math.sin(k / 2 + i) * 11 * (k / 6), y + len * k / 12]); line(g, pts, HANG === "vine" ? "#3f7a34" : "#5a3418", HANG === "vine" ? 6 : 8); if (HANG === "vine") pts.forEach(([a, b], k) => { if (k % 2) oval(g, a + (k % 4 === 1 ? 10 : -10), b, 11, 6, "#6fbf52", "#2f6a2a", 2, k); }); else line(g, [pts[6], [pts[6][0] + 26, pts[6][1] + 30]], "#5a3418", 4); }
-            else if (HANG === "drip" || HANG === "lava") { const col = HANG === "drip" ? T.pick(["#ff8fc4", "#fff0f7", "#7a4327"]) : "#ff7a14"; if (HANG === "lava") glow(g, x, y + len, 36, "rgba(255,130,30,.7)"); g.fillStyle = col; g.beginPath(); g.moveTo(x - 16, 0); g.quadraticCurveTo(x - 5, y + len * 0.5, x - 8, y + len); g.arc(x, y + len, 9, Math.PI, 0, true); g.quadraticCurveTo(x + 5, y + len * 0.5, x + 16, 0); g.closePath(); g.fill(); line(g, [[x - 3, y + 8], [x - 3, y + len]], "rgba(255,255,255,.55)", 3); if (i % 3 === 0) dot(g, x, y + len + 30, 6, col); }
-            else if (HANG === "ice") poly(g, [[x - 16, 0], [x + 16, 0], [x + 2, y + len * 0.85]], "rgba(215,240,255,.95)", "rgba(90,140,190,.8)", 3);
-            else if (HANG === "fall") { if (i % 3) continue; const w = 22 + T.R() * 20, fall = g.createLinearGradient(0, y, 0, 360); fall.addColorStop(0, "rgba(190,232,255,.95)"); fall.addColorStop(1, "rgba(190,232,255,0)"); g.fillStyle = fall; g.fillRect(x - w / 2, y, w, 360 - y); for (let k = 0; k < 4; k++) line(g, [[x - w / 2 + 4 + k * w / 4, y + T.R() * 40], [x - w / 2 + 4 + k * w / 4, y + 120 + T.R() * 150]], "rgba(255,255,255,.6)", 2.5); }
-            else if (HANG === "sand") { if (i % 2) continue; for (let k = 0; k < 70; k++) { const t = T.R(); dot(g, x + (T.R() - 0.5) * 26 * (0.3 + t), y + t * 270, 1.6 + T.R() * 2, `rgba(245,205,125,${1 - t})`); } }
+            else if (HANG === "drip" || HANG === "lava") { const col = HANG === "drip" ? T.pick(["#ff8fc4", "#fff0f7", "#7a4327"]) : "#ff7a14"; if (HANG === "lava") glow(g, x, y + len, 36, "rgba(255,130,30,.7)"); g.fillStyle = col; g.beginPath(); g.moveTo(x - 16, rim); g.quadraticCurveTo(x - 5, y + len * 0.5, x - 8, y + len); g.arc(x, y + len, 9, Math.PI, 0, true); g.quadraticCurveTo(x + 5, y + len * 0.5, x + 16, rim); g.closePath(); g.fill(); line(g, [[x - 3, y + 8], [x - 3, y + len]], "rgba(255,255,255,.55)", 3); if (i % 3 === 0) dot(g, x, y + len + 30, 6, col); }
+            else if (HANG === "ice") poly(g, [[x - 16, rim + 8], [x + 16, rim + 8], [x + 2, y + len * 0.85]], "rgba(215,240,255,.95)", "rgba(90,140,190,.8)", 3);
+            else if (HANG === "fall") { if (i % 3) continue; const w = 22 + T.R() * 20, fall = g.createLinearGradient(0, y, 0, DEEP); fall.addColorStop(0, "rgba(190,232,255,.95)"); fall.addColorStop(1, "rgba(190,232,255,0)"); g.fillStyle = fall; g.fillRect(x - w / 2, y, w, DEEP - y); for (let k = 0; k < 4; k++) line(g, [[x - w / 2 + 4 + k * w / 4, y + T.R() * 40], [x - w / 2 + 4 + k * w / 4, y + 120 + T.R() * 150]], "rgba(255,255,255,.6)", 2.5); }
+            else if (HANG === "sand") { if (i % 2) continue; for (let k = 0; k < 70; k++) { const t = T.R(); dot(g, x + (T.R() - 0.5) * 26 * (0.3 + t), y + t * (DEEP - y), 1.6 + T.R() * 2, `rgba(245,205,125,${1 - t})`); } }
             else if (HANG === "chain") { if (i % 2) continue; for (let k = 0; k < len / 17; k++) oval(g, x + Math.sin(k / 3) * 5, y + k * 17, k % 2 ? 4 : 9, 12, null, "#caa45a", 4); glow(g, x, y + len + 22, 40, "rgba(255,220,130,.75)"); rect(g, x - 11, y + len + 8, 22, 28, "#ffe9a8", "#8a6a2a", 3); }
-            else if (HANG === "pipe") { if (i % 2) continue; line(g, [[x, 0], [x, y + len * 0.7]], INK, 22); line(g, [[x, 0], [x, y + len * 0.7]], "#8a96a8", 16); rect(g, x - 15, y + len * 0.7, 30, 14, "#ffc43d"); for (let k = 0; k < 4; k++) dot(g, x + (T.R() - 0.5) * 30, y + len * 0.7 + 34 + k * 22, 9 + k * 3, `rgba(210,220,235,${0.55 - k * 0.12})`); }
+            else if (HANG === "pipe") { if (i % 2) continue; line(g, [[x, rim + 10], [x, y + len * 0.7]], INK, 22); line(g, [[x, rim + 10], [x, y + len * 0.7]], "#8a96a8", 16); rect(g, x - 15, y + len * 0.7, 30, 14, "#ffc43d"); for (let k = 0; k < 4; k++) dot(g, x + (T.R() - 0.5) * 30, y + len * 0.7 + 34 + k * 22, 9 + k * 3, `rgba(210,220,235,${0.55 - k * 0.12})`); }
             else if (HANG === "neon") { const col = T.pick(["#2bf0ff", "#ff2bd6", "#ffe066"]); line(g, [[x, 0], [x, y + len * 0.7], [x + (i % 2 ? 22 : -22), y + len * 0.7 + 24]], col, 4); glow(g, x + (i % 2 ? 22 : -22), y + len * 0.7 + 24, 26, col + "cc"); dot(g, x + (i % 2 ? 22 : -22), y + len * 0.7 + 24, 6, "#fff"); }
             else if (HANG === "crystal") { if (i % 2) continue; const col = T.pick(["#b18cff", "#6fd6ff", "#ffe066"]); glow(g, x, y + len * 0.6, 55, col + "66"); poly(g, [[x - 17, y], [x + 17, y], [x + 9, y + len * 0.6], [x, y + len * 0.8], [x - 9, y + len * 0.6]], col, INK, 3); poly(g, [[x, y], [x + 17, y], [x + 9, y + len * 0.6], [x, y + len * 0.8]], "rgba(30,10,60,.35)", null); }
             else if (HANG === "bunting") { if (i % 2) continue; const pts = []; for (let k = 0; k <= 8; k++) pts.push([x + k * 20, y + 20 + Math.sin(k / 8 * Math.PI) * 46]); line(g, pts, INK, 3); pts.forEach(([a, b], k) => poly(g, [[a - 9, b], [a + 9, b], [a, b + 23]], ["#e2483c", "#3f7fd8", "#ffd23f", "#a35fd6"][(i + k) % 4], INK, 2)); }

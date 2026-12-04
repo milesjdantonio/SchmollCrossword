@@ -41,7 +41,8 @@ the right side. Then make the islands for the worlds just as detailed as the atl
       Here" pin with your hero's face; "Where Am I" scrolls the map to you, darkens the rest and rings the spot
 - [x] Campaign: the Atlas's book page redrawn: a shelf of the 15 pages, a framed picture of the world with its boss,
       arrows to the next worlds, the five levels as a road, the abilities won there; it fits 720 tall without scrolling
-- [ ] Campaign: the rock under each island follows its shape and is joined to it
+- [x] Campaign: the rock under each island starts at the slab's rim and follows it round, with the island's earth
+      spilling over the join; strata and hanging things curve with it (checked at tilt extremes and 720 tall)
 - [ ] Account: its own square-like bubble beside the top bar, showing an icon and banner (default: the game's logo)
 - [x] Boxes: nothing cut off (the lid flies free, the reel clears the stage for the prize), black behind the rewards,
       the finished-puzzle screen's box panel updates as boxes are opened; the Paint Box is now the Colour Box (it gives

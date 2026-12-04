@@ -308,16 +308,28 @@ const Campaign = (() => {
         const r = U.rng(si * 31 + 5);
         return CLIMB.map(([x, y], i) => [(si % 2 ? 100 - x : x) + (i < 4 ? (r() - 0.5) * 9 : 0), y + (i < 4 ? (r() - 0.5) * 5 : 0)]);
     }
-    // the island's slab: its top, the layers of its side, and its shadow far below
+    // the island's slab: its top and the layers of its side
     const slab = $("#cm-slab"), isle = $("#cm-isle"), plane = $("#cm-plane");
-    slab.append(...Array.from({ length: 9 }, (_, n) => U.el("i", { class: n === 0 ? "top" : n === 8 ? "shade" : "", style: { "--n": n } })));
+    slab.append(...Array.from({ length: 8 }, (_, n) => U.el("i", { class: n === 0 ? "top" : "", style: { "--n": n } })));
     isle.addEventListener("animationend", e => { if (e.target === isle) isle.classList.remove("sail-in"); });
     // The island is painted like the Atlas (isle-paint.js, in a worker): its ground, the rock hanging under it, and the
     // landmarks standing on it. Small scenery stands among them, away from the road (the same for a world every time).
     const groundEl = U.el("canvas", { class: "ws-ground", width: 1200, height: 1000, "aria-hidden": "true" });
-    const underEl = U.el("canvas", { class: "ws-under", width: 1400, height: 360, "aria-hidden": "true" });
+    const underEl = U.el("canvas", { class: "ws-under", width: 1400, height: 790, "aria-hidden": "true" });
     slab.firstElementChild.append(groundEl);
     plane.insertBefore(underEl, plane.firstChild);
+    // The rock stands upright from the slab's widest line, and the slab's front rim is drawn 490 of its 790 rows down.
+    // Where that rim falls on screen depends on the island's size, so the rock's height is worked out from the tilt
+    // and the perspective (the numbers match .ws-isle, .ws-plane and .ws-slab).
+    function fitUnder() {
+        const h = plane.offsetHeight;
+        if (!h) return;
+        const tilt = 57 * Math.PI / 180, far = 1400, eye = isle.clientHeight * 0.08, middle = plane.offsetTop + h / 2;
+        const seen = (y, z) => { const depth = far / (far - (y * Math.sin(tilt) + z * Math.cos(tilt))); return [eye + (middle + y * Math.cos(tilt) - z * Math.sin(tilt) - eye) * depth, depth]; };
+        const [line, scale] = seen(-0.06 * h, -56), [rim] = seen(0.5 * h, -56);
+        underEl.style.height = Math.round((rim - line) / scale * 790 / 490) + "px";
+    }
+    new ResizeObserver(fitUnder).observe(plane);
     function isleJob(si) {
         const b = biome(map[si].world), pts = spots(si), road = [];
         for (let i = 0; i <= (pts.length - 1) * 16; i++) { const [x, y] = roadPoint(pts, i / 16); road.push([10 + x * 0.8, 9 + y * 0.82]); }       // (in % of the top)
