@@ -18,6 +18,12 @@ Everything in the major update that needs your eyes, ears or a decision. When so
         7x7 puzzles for those 8 levels (I'd build and clue them by hand, no API).
       - **B, shorter finals only:** keep every puzzle; just the phase cuts above. A quick change.
       - **C, keep it.** Only speed up or slow down particular bosses you name.
+      **Also found, and probably a bug (the chart shows the game as it is):** a boss's solving speed keeps rising
+      with its place in your map, and secret worlds sit after the 15, so their bosses solve far faster than the Void
+      allows for. The Great Hollow, found after the third world, pushes about as hard as Magma Wyrm. And because the
+      place counts only the secret worlds you've found, the same boss gets faster the more others you have (the chart
+      assumes all are found). My suggested fix: pace a secret boss as the world after its parent (the Rift after the
+      Void). Say yes and I'll make it.
 
 - [ ] **Icons, banners and the other new rewards.** Open the Collection (Home > Quests, or the account page's Change
       Icon). To try them all without earning them, turn on the campaign's Unlock All. Every one of the twenty bosses
