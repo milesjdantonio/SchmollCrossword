@@ -29,8 +29,9 @@ the right side. Then make the islands for the worlds just as detailed as the atl
       page; supabase-js self-hosted; CSP; database plan (SUPABASE.md, supabase/schema.sql); legal text; tests
 - [x] The Atlas is how you choose a world: the campaign opens on it, no bottom strip of worlds, the map fills all the
       room beside the book (no empty space, no map edge), the book docked on the right
-- [ ] The world islands painted as richly as the Atlas
-- [ ] Browser check of all three, How to Play, docs
+- [x] The world islands painted as richly as the Atlas (`js/isle-paint.js`: ground, landmarks and the rock underneath,
+      painted in a worker with the Atlas's brushes; all 20 worlds checked, ~70 fps at 200% scaling)
+- [x] Browser check of all three, How to Play, docs
 - [ ] Rewards (added mid-task): player icons and banners for accounts, shown on the leaderboards; at least 50 options
       for every reward kind; moving ones (a moving rainbow highlight, animated boss banners); box kinds: keep General,
       remove Daily and Weekly, and sometimes a box for one reward kind (Banner Box, Font Box...), General most common

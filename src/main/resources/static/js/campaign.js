@@ -312,22 +312,71 @@ const Campaign = (() => {
     const slab = $("#cm-slab"), isle = $("#cm-isle"), plane = $("#cm-plane");
     slab.append(...Array.from({ length: 9 }, (_, n) => U.el("i", { class: n === 0 ? "top" : n === 8 ? "shade" : "", style: { "--n": n } })));
     isle.addEventListener("animationend", e => { if (e.target === isle) isle.classList.remove("sail-in"); });
-    // scenery standing on the island, away from the road (the same for a world every time)
-    function drawProps(si) {
-        const box = $("#cm-props"), b = biome(map[si].world);
-        for (const k of ["ground", "hill", "path"]) plane.style.setProperty("--" + k, b[k]);
-        if (box.dataset.for === map[si].world) return;
-        box.dataset.for = map[si].world;
-        const r = U.rng(si * 131 + 17), pts = spots(si), road = [], list = [];
-        for (let u = 0; u <= pts.length - 1; u += 0.1) road.push(roadPoint(pts, u));
-        for (let tries = 0; list.length < 15 && tries < 500; tries++) {
-            const x = r() * 100, y = r() * 100;
-            if (Math.hypot(x - 50, y - 50) > 53) continue;                                  // (on the island)
-            if (road.some(p => Math.hypot(p[0] - x, p[1] - y) < 15) || list.some(p => Math.hypot(p.x - x, p.y - y) < 11)) continue;
-            list.push({ x, y, k: 0.9 + r() * 0.7 });
+    // The island is painted like the Atlas (isle-paint.js, in a worker): its ground, the rock hanging under it, and the
+    // landmarks standing on it. Small scenery stands among them, away from the road (the same for a world every time).
+    const groundEl = U.el("canvas", { class: "ws-ground", width: 1200, height: 1000, "aria-hidden": "true" });
+    const underEl = U.el("canvas", { class: "ws-under", width: 1400, height: 360, "aria-hidden": "true" });
+    slab.firstElementChild.append(groundEl);
+    plane.insertBefore(underEl, plane.firstChild);
+    function isleJob(si) {
+        const b = biome(map[si].world), pts = spots(si), road = [];
+        for (let i = 0; i <= (pts.length - 1) * 16; i++) { const [x, y] = roadPoint(pts, i / 16); road.push([10 + x * 0.8, 9 + y * 0.82]); }       // (in % of the top)
+        return { world: map[si].world, seed: si + 1, ground: b.ground, hill: b.hill, path: b.path, road, ...IslePaint.layout(si + 1, road) };
+    }
+    const isleArt = new Map();                  // world -> a promise of its pictures; the last few are kept
+    let painter = null, painterBroken = false, paintId = 0;
+    const paintWaiting = new Map();
+    function paintInPage(job) { return new Promise((resolve, reject) => setTimeout(() => { try { resolve(IslePaint.paint(job)); } catch (err) { reject(err); } }, 30)); }
+    function paintInWorker(job) {
+        if (painterBroken || typeof Worker !== "function" || typeof OffscreenCanvas !== "function") return paintInPage(job);
+        if (!painter) {
+            const broke = () => { painterBroken = true; if (painter) painter.terminate(); painter = null; paintWaiting.forEach(w => paintInPage(w.job).then(w.resolve, w.reject)); paintWaiting.clear(); };
+            try { painter = new Worker("js/isle-paint.js"); } catch (err) { painterBroken = true; return paintInPage(job); }
+            painter.onerror = broke;
+            painter.onmessage = e => {
+                const w = paintWaiting.get(e.data.id);
+                if (!w) return;
+                paintWaiting.delete(e.data.id);
+                if (e.data.error) { console.error("island", e.data.error); paintInPage(w.job).then(w.resolve, w.reject); } else w.resolve(e.data);
+            };
         }
-        box.replaceChildren(...list.map(p => U.el("div", { class: "ws-prop", style: { "--x": p.x.toFixed(1) + "%", "--y": p.y.toFixed(1) + "%", "--k": p.k.toFixed(2) },
-            html: `<svg viewBox="-40 -84 80 88" aria-hidden="true">${PROPS[b.prop](r)}</svg>` })));
+        return new Promise((resolve, reject) => { const id = ++paintId; paintWaiting.set(id, { job, resolve, reject }); painter.postMessage({ id, ...job }); });
+    }
+    function isleArtFor(si, job = isleJob(si)) {
+        const key = map[si].world;
+        let art = isleArt.get(key);
+        if (art) isleArt.delete(key);
+        else { art = paintInWorker(job); art.catch(() => isleArt.delete(key)); }
+        isleArt.set(key, art);
+        while (isleArt.size > 5) {
+            const [old, pictures] = isleArt.entries().next().value;
+            isleArt.delete(old);
+            pictures.then(p => [p.top, p.under, ...p.marks].forEach(b => b.close && b.close()), () => {});
+        }
+        return art;
+    }
+    function putPicture(el, picture) { const g = el.getContext("2d"); g.clearRect(0, 0, el.width, el.height); g.drawImage(picture, 0, 0); }
+    function drawProps(si) {
+        const box = $("#cm-props"), world = map[si].world, b = biome(world);
+        for (const k of ["ground", "hill", "path"]) plane.style.setProperty("--" + k, b[k]);
+        if (box.dataset.for === world) return;
+        box.dataset.for = world;
+        plane.classList.remove("painted");
+        const r = U.rng(si * 131 + 17), job = isleJob(si);
+        // (the scenery's box is the road's: 80% of the top across and 82% down, from 10% and 9%)
+        const place = (p, k) => ({ "--x": ((p.x - 10) / 0.8).toFixed(1) + "%", "--y": ((p.y - 9) / 0.82).toFixed(1) + "%", "--k": k.toFixed(2) });
+        const marks = job.marks.map(m => U.el("canvas", { class: "ws-prop ws-mark", width: 400, height: 440, "aria-hidden": "true", style: place(m, m.k) }));
+        box.replaceChildren(...marks, ...job.props.map(p => U.el("div", { class: "ws-prop", style: place(p, p.k), html: `<svg viewBox="-40 -84 80 88" aria-hidden="true">${PROPS[b.prop](r)}</svg>` })));
+        isleArtFor(si, job).then(art => {
+            if (box.dataset.for !== world || !marks.every(m => m.isConnected)) return;
+            putPicture(groundEl, art.top);
+            putPicture(underEl, art.under);
+            marks.forEach((m, i) => putPicture(m, art.marks[i]));
+            plane.classList.add("painted");
+            // the islands either side are painted next, ready for the trip
+            const idle = window.requestIdleCallback || (f => setTimeout(f, 500));
+            idle(() => { if (box.dataset.for !== world || U.view() !== "campaign") return; for (const k of [1, -1]) { const n = neighbour(si, k); if (map[n] && sectionOpen(n)) isleArtFor(n); } });
+        }, err => console.error("island", err));
     }
     // The road is a smooth curve through the stops (Catmull-Rom, as cubic Béziers). u counts stops along it: 0 is the
     // first stop, 1.5 is halfway between the second and the third.

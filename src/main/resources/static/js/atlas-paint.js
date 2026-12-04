@@ -440,6 +440,8 @@
         return c;
     }
 
+    // the brushes, shared with the world islands (isle-paint.js)
+    (typeof window === "undefined" ? self : window).AtlasKit = { rng, noiseMaker, rough, pathOf, offset, hexRgb, rgba, mixC, canvas, peak, hill, crown, pine, house };
     if (typeof window === "undefined") {
         self.onmessage = e => { try { const c = paint(e.data); const bmp = c.transferToImageBitmap(); self.postMessage(bmp, [bmp]); } catch (err) { self.postMessage({ error: String(err && err.stack || err) }); } };
     } else {
