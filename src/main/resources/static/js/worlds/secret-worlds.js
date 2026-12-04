@@ -1,6 +1,6 @@
 // The four secret worlds found off the campaign's road (campaign.js SECRETS), each with its own scene in light and
-// dark. Each has its own companion (secret-companions.js) and its own short win, and borrows its parent world's
-// sounds and title card.
+// dark. Each has its own companion (secret-companions.js) and its own win (secret-wins.js), and borrows its parent
+// world's sounds and title card.
 //   The Great Hollow (off Acorn Woods): inside a giant hollow oak, glowing fungi, hanging roots, a hoard of acorns
 //   Atlantis (off the Coral Reef): a drowned city that still keeps its lights on, kelp, caustics, a sea king's statue
 //   The Sunken Dunes (off the Desert): dunes swallowing ruins, sand streaming off the crests, something long beneath
@@ -12,7 +12,6 @@
     const radial = (g, x, y, r, stops) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
     const lite = () => U.motion() === "lite";
 
-    // a short win for a secret world: a burst of the world's own shapes from the board, a ring, and a shimmer
     // The board: a mark in each typed square and a trim along each finished word (Worlds.decoBoard), plus a little
     // burst as you type and as a word finishes. line() and wavy() are paths along a word at an offset from its top or left.
     const line = (cells, across, off, pad = 0.06) => { const [r0, c0] = cells[0], n = cells.length; return across ? `M${c0 + pad} ${r0 + off}H${c0 + n - pad}` : `M${c0 + off} ${r0 + pad}V${r0 + n - pad}`; };
@@ -41,17 +40,6 @@
         });
     }
 
-    function winOf(colors, shape) {
-        return async (c, { boardEl }) => {
-            if (!boardEl) return;
-            const r = boardEl.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-            FX.ring({ x, y, color: colors[0], r0: 20, r1: Math.max(r.width, r.height), dur: 0.9, width: 12 });
-            FX.burst({ x, y, n: 70, colors, shape, speed: [200, 700], gravity: 260, drag: 1, life: [1.4, 2.4], size: [6, 12], spin: 4 });
-            await c.wait(500);
-            FX.burst({ x, y: r.top, n: 40, colors, shape: "star", speed: [120, 420], gravity: 120, life: [1, 1.8], size: [5, 9] });
-            await c.wait(1200);
-        };
-    }
     function register(o) {
         const P = Worlds.byId[o.parent] || {}, mate = SecretCompanions[o.id];
         Worlds.register({
@@ -86,7 +74,7 @@
     });
     register({
         id: "hollow", name: "The Great Hollow", icon: "🌰", tagline: "Inside the Oldest Oak.", parent: "squirrel",
-        scene: SecretScenes.hollow, board: hollowBoard, celebrate: winOf(["#ffb347", "#b9773e", "#7dffd4", "#ffd36b"], "acorn")
+        scene: SecretScenes.hollow, board: hollowBoard, celebrate: SecretWins.hollow
     });
 
     // ------------------------------------------------------------------------------------------------------------
@@ -113,7 +101,7 @@
     });
     register({
         id: "atlantis", name: "Atlantis", icon: "🔱", tagline: "The City Below the Reef.", parent: "ocean",
-        scene: SecretScenes.atlantis, board: atlantisBoard, celebrate: winOf(["#5fd0e8", "#ffd98a", "#ffffff", "#2a8fd6"], "bubble")
+        scene: SecretScenes.atlantis, board: atlantisBoard, celebrate: SecretWins.atlantis
     });
 
     // ------------------------------------------------------------------------------------------------------------
@@ -135,7 +123,7 @@
     });
     register({
         id: "dunes", name: "The Sunken Dunes", icon: "🪱", tagline: "Something Swims Beneath the Sand.", parent: "desert",
-        scene: SecretScenes.dunes, board: dunesBoard, celebrate: winOf(["#f6d48f", "#e0a95f", "#ffffff", "#c47f3e"], "circle")
+        scene: SecretScenes.dunes, board: dunesBoard, celebrate: SecretWins.dunes
     });
 
     // ------------------------------------------------------------------------------------------------------------
@@ -161,6 +149,6 @@
 
     register({
         id: "cave", name: "The Lava Cave", icon: "🌋", tagline: "Under the Volcano, Something Burns.", parent: "volcano",
-        scene: SecretScenes.cave, board: caveBoard, celebrate: winOf(["#ff5a1f", "#ffb02e", "#fff1a0", "#3a2a5a"], "spark")
+        scene: SecretScenes.cave, board: caveBoard, celebrate: SecretWins.cave
     });
 })();

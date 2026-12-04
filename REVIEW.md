@@ -5,6 +5,7 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **Secret world wins.** The Great Hollow (the oldest oak wakes and breathes fireflies), Atlantis (a temple rises round the board and a trident strikes it), the Sunken Dunes (a giant worm leaps the board and a sun disc rises) and the Lava Cave (crystals burst up and forge a star). Solve a level in each (Unlock All) and say which should go further. They're drawn on the effects canvas, not Rive.
 - [ ] **Rewards polished.** Weak icons redrawn (camel, dove, robot arm, fleur de lis, medals, firework, swirl, swords, magician, octopus, shell, honey, wrench, volcano, shooting star, notes); the globe just spins; icon particles now fly behind the picture; win-effect previews are laid out by how each one moves (so Confetti, Streamers, Stars and Star Shower no longer look alike); typing-trail previews leave the letter clear. Look at Collection > Player Icons, Banners, Win Effects, Typing Trails.
 - [ ] **Difficulty slope: option A is in.** ![Predicted difficulty of every world](docs/difficulty-slope.svg)
       Volcano Island's and Deep Space's levels 1 to 4 are now 7x7 (new puzzles, hand-written clues, no API), and they
