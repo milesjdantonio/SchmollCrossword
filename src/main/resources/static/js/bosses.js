@@ -902,7 +902,9 @@ const Bosses = (() => {
             arenaEl.dataset.fight = String(fight);
             arenaEl.classList.remove("enraged", "phase2");
             chaos(world, 0);
+            if (typeof Lairs !== "undefined") Lairs.restore();
         }
+        if (typeof Lairs !== "undefined") arenaEl.classList.toggle("has-lair", !!Lairs.mount(arenaEl, world));
         if (!arenaRAF) startParticles(b.fx);
         return arenaEl;
     }
@@ -910,6 +912,7 @@ const Bosses = (() => {
     function chaos(world, level, opts) {
         if (!arenaEl) return;
         arenaEl.dataset.chaos = level || "";
+        arenaEl.classList.toggle("wild", level > 1);        // (the lair breaks loose: lairs.js)
         let cv = arenaEl.querySelector(".ba-chaos");
         if (!level) { if (typeof Chaos !== "undefined") Chaos.stop(); if (cv) cv.remove(); return; }
         if (!cv) { cv = U.el("canvas", { class: "ba-chaos" }); arenaEl.querySelector(".ba-fx").after(cv); }
@@ -979,6 +982,8 @@ const Bosses = (() => {
         const el = U.el("div", { class: "bfx-intro", style: { "--boss": b.color, "--a1": b.arena[0], "--a2": b.arena[1] }, "aria-hidden": "true",
             html: `<div class="bi-bg"></div><div class="bi-band"></div><div class="bi-boss">${svg(world)}</div>
                 <div class="bi-text"><small>BOSS BATTLE</small><b>${U.esc(b.name)}</b><em>"${U.esc(b.taunt)}"</em>${b.stakes ? `<p class="bi-stakes">${U.esc(b.stakes)}</p>` : ""}</div><div class="bi-fight">FIGHT!</div>` });
+        const home = typeof Lairs !== "undefined" && Lairs.url(world);            // the boss comes forward out of its lair
+        if (home) el.querySelector(".bi-bg").style.backgroundImage = `linear-gradient(rgba(8, 4, 18, .18), rgba(8, 4, 18, .5)), url("${home}")`;
         document.getElementById("overlay").appendChild(el);
         c.cleanup(() => el.remove());
         requestAnimationFrame(() => el.classList.add("in"));

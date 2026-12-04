@@ -5038,6 +5038,7 @@ const Campaign = (() => {
         Sound.sample("ko", { v: 0.6 });
         await c.wait(250);
         await Bosses.ko(c, fight.world);
+        Lairs.free();                                       // the place is its own again: the world's win plays in it
     }
     // stars for a boss: how close it got (its board, the moment you finished each of yours)
     const STAR_CLOSE = [0.85, 0.6];

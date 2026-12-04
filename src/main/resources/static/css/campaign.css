@@ -991,6 +991,37 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .in-boss main { max-width: 1500px; }
 .in-boss .game-head :is(#game-title, h1, .subtitle) { color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
 
+/* the boss's own lair (lairs.js): painted layers under the weather and the chaos */
+.ba-lair { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .6s ease; }
+.ba-lair.ready { opacity: 1; }
+.ba-lair.ready.gone { opacity: 0; transition-duration: 1.6s; }
+.ba-lair canvas { position: absolute; display: block; }
+.ba-lair .ba-air { transform-origin: var(--px) var(--py); }
+.ba-lair[data-move="drift"] .ba-air { animation: la-drift 15s ease-in-out infinite alternate; }
+.ba-lair[data-move="bob"] .ba-air { animation: la-bob 7s ease-in-out infinite alternate; }
+.ba-lair[data-move="sway"] .ba-air { animation: la-sway 8s ease-in-out infinite alternate; }
+.ba-lair[data-move="pulse"] .ba-air { animation: la-pulse 6s ease-in-out infinite alternate; }
+.ba-lair[data-move="turn"] .ba-air { animation: la-turn 150s linear infinite; }
+@keyframes la-drift { from { transform: translate(-1.5%, .4%); } to { transform: translate(1.5%, -.4%); } }
+@keyframes la-bob { from { transform: translateY(-1.1%); } to { transform: translateY(1.1%); } }
+@keyframes la-sway { from { transform: rotate(-.8deg); } to { transform: rotate(.8deg); } }
+@keyframes la-pulse { from { transform: scale(.985); } to { transform: scale(1.03); } }
+@keyframes la-turn { to { transform: rotate(360deg); } }
+.ba-lair .ba-light { animation: la-light 3.4s ease-in-out infinite alternate; }
+@keyframes la-light { from { opacity: .55; } to { opacity: 1; } }
+.ba-lair .ba-wild { opacity: 0; transition: opacity 1.4s ease; }
+.boss-arena:is(.phase2, .enraged, .wild) .ba-lair .ba-wild { opacity: 1; animation: la-wild 1.7s ease-in-out infinite alternate; transform-origin: 50% 50%; }
+@keyframes la-wild { from { opacity: .78; transform: scale(1); } to { opacity: 1; transform: scale(1.022); } }
+.boss-arena.enraged .ba-lair .ba-air { animation-duration: 4s; }
+.boss-arena.enraged .ba-lair[data-move="turn"] .ba-air { animation-duration: 50s; }
+.boss-arena.enraged .ba-lair .ba-light { animation-duration: .9s; }
+.boss-arena.has-lair .ba-sky, .boss-arena.has-lair .ba-rays, .boss-arena.has-lair .ba-horizon { display: none; }
+.boss-arena:not(.cr-show).has-lair .ba-giant { display: none; }
+html.in-boss.lair-up:not(.credits-on) #world-bg { visibility: hidden; }
+[data-motion="lite"] .ba-lair :is(.ba-air, .ba-light) { animation: none !important; }
+[data-motion="still"] .ba-lair canvas { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .ba-lair canvas { animation: none !important; } }
+
 /* a fight is staged in the world's own painting: a veil of the boss's colour over it, the boss's weather and chaos on
    top. The flat sky, turning rays, scenery strip and faded giant are only for the credits roll, which has no world. */
 .in-boss:not(.credits-on) #world-bg { filter: saturate(1.1) brightness(.82) !important; }

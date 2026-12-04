@@ -118,6 +118,10 @@ const Worlds = (() => {
         g.restore();
     }
 
+    // In a boss fight the boss's lair (lairs.js) covers the whole screen, so the scene behind it rests
+    const resting = () => { const c = document.documentElement.classList; return c.contains("lair-up") && c.contains("in-boss") && !c.contains("credits-on"); };
+    let wasResting = false;
+
     function loop() {
         cancelAnimationFrame(raf);
         clearTimeout(timer);
@@ -147,7 +151,7 @@ const Worlds = (() => {
             return;
         }
         const m = U.motion();
-        if (m === "still" || document.hidden || covered) return;          // a single still frame
+        if (m === "still" || document.hidden || covered || resting()) return;          // a single still frame
         if (m === "lite") timer = setTimeout(() => { raf = requestAnimationFrame(frame); }, 30);
         else raf = requestAnimationFrame(frame);
     }
@@ -176,6 +180,8 @@ const Worlds = (() => {
     let asidePending = 0, wasBare = false;
     function placeAside() {
         asidePending = 0;
+        if (wasResting && !resting() && scene) loop();                // (the lair is gone: the scene wakes)
+        wasResting = resting();
         const de = document.documentElement, area = document.querySelector("#puzzle > .board-area");
         const on = !!(current && current.aside && wideStage.matches && de.dataset.view === "game" && area && !de.classList.contains("in-boss") && !de.classList.contains("boss-stage"));
         if (de.hasAttribute("data-aside") !== on) de.toggleAttribute("data-aside", on);
