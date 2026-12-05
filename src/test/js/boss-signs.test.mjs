@@ -22,10 +22,10 @@ const list = name => vm.runInNewContext(campaign.match(new RegExp(`const ${name}
 
 // done the moment they land (their effect is the sign; what they changed keeps the boss's mark)
 const AT_ONCE = ["rubout", "acorns", "lightning", "lag", "eruption", "collapse", "snapfinish", "judgment", "lance", "trumpet", "unlock", "wordthief", "heal",
-    "acornroll", "hoardcount", "trident", "backwash", "pearlhoard", "tornado", "sandball", "wormsign", "pyroclast", "steal"];
+    "acornroll", "shellgame", "maelstrom", "drown", "scarab", "geyser", "hoardcount", "trident", "backwash", "pearlhoard", "tornado", "sandball", "wormsign", "pyroclast", "steal"];
 // signs of their own: a chip in drawFight, or a line in the boss's status
 const OWN_SIGN = { thorns: '"thorns", ""', bubble: '"gum", ""', bomb: '"bomb", ""', curse: '"curse", ""', barnacles: '"barn", ""', molten: '"molten", ""', glitch: '"glitched", ""',
-    shift: '"shifted", ""', sanddive: '"Buried in sand"', ambush: "Next attack: no warning", powerup: "Next attack ×2", ward: "Umbrella up", haste: "Hasted" };
+    shift: '"shifted", ""', stash: '"stash", ""', crust: '"crust", ""', slag: '"slag", ""', sanddive: '"Buried in sand"', ambush: "Next attack: no warning", powerup: "Next attack ×2", ward: "Umbrella up", haste: "Hasted" };
 
 test("every boss move and every ability has its effect", () => {
     assert.equal(MOVES.filter(m => !ctx.S.has("m-" + m.kind)).map(m => m.kind).join(" "), "");
@@ -58,7 +58,7 @@ test("an ability that's still working has a chip or a line on the boss", () => {
 
 test("Clear Water and a new phase leave nothing of the boss's behind", () => {
     const body = campaign.slice(campaign.indexOf("function clearMe"), campaign.indexOf("function letterBlocked"));
-    for (const s of ["thorns", "gum", "bombAt", "curse", "snow", "folds", "piles", "lie", "barn", "molten", "glitched", "shifted", "sink", "prickly", "cinders", "lava"])
+    for (const s of ["thorns", "gum", "bombAt", "curse", "snow", "folds", "piles", "lie", "barn", "molten", "glitched", "shifted", "sink", "prickly", "cinders", "lava", "stash", "crust", "slag", "bub", "sands", "hourOn", "wrapped", "fuseCells"])
         assert.match(body, new RegExp(`f\\.${s} = null`), s);
     assert.match(body, /f\.drips = \[\]/);
     assert.match(body, /if \(!keepShield\) document.*lamp-lit/);

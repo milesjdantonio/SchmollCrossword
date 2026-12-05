@@ -930,7 +930,8 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 - [x] Own title cards and screen transitions (2026-12-04): a knot-hole in the oak (rings of bark close), a marble
       tablet with a trident (a whirlpool), a stone heaving out of a dune (sand fills and drains), a slab of black
       glass (slabs slam over lava). Sounds stay the shared interface sounds (the user wants standard ones)
-- [ ] 6 boss moves each, not 10. No How to Play chapters yet. (Achievements done
+- [x] 10 boss moves each (2026-12-04: four more each, with counterplay and staged effects; checked in real fights)
+- [ ] How to Play chapters for the secret worlds. (Achievements done
       2026-11-26: four each, hidden like the Rift's until won: a level cleared, a level with its meter never above
       25%, the boss, every level at 3 stars; `hw-`, `at-`, `dn-`, `lc-` in achievements.js, 81 in all.)
 - [ ] For each: world look (scene light/dark, board, win, transition, fonts), lore + an animation explaining why to

@@ -299,3 +299,16 @@ Cursed Angel phase 1 (rift.mp3) and Magma Wyrm phase 2 (volcano-p2.mp3) faded to
 repeating. They now loop on the measured "new" points from /demo/loops.html, with a 60 ms crossfade baked in.
 To go back: songs.json loopStart 6.5, loopEnd 139.3188 (rift) and 168.7512 (volcano-p2), and the two mp3s from the
 commit before this one. The other songs on the loop list are unchanged.
+
+## Four new moves for each secret boss (2026-12-04, please play them)
+
+Every secret boss now has 10 moves, like the Cursed Angel.
+- Giant Squirrel: Winter Stash (buries letters; click a mound 3 times), Splinters (Backspace takes the whole word),
+  Shell Game, Nibbled Clues (vowels vanish)
+- Poseidon: Maelstrom (hit the swirl), Undertow (one direction shuts), Air Bubbles (pop them), Drowned Words
+- Sandworm: Quicksand (new letters sink unless right), Scarab Swarm (hit it), The Hourglass (finish a word in time),
+  Mummy Wraps (clues wrapped until you finish a word)
+- Lava Beast: Obsidian Crust (click 5 times or type beside it), Steam Geyser (hit the jet), False Slag (click twice),
+  Long Fuse (finish a word before it burns on)
+Their strength and timing are my guesses: say if a fight now feels too hard.
+

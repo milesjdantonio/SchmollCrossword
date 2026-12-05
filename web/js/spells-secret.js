@@ -630,4 +630,196 @@
         } });
         await hold(2.4);
     });
+    // ---- the secret bosses' second set of moves ----
+    // (one thing thrown from the boss to each spot, then what it does when it gets there)
+    async function volley(c, spots, draw, hit, { gap = 120, life = 0.5, height = 130 } = {}) {
+        const a = from(c);
+        await Promise.all(spots.map((p, i) => new Promise(done => setTimeout(async () => {
+            await lob(a, p, { life, height, drawFn: draw });
+            hit(p, i);
+            done();
+        }, still() ? 0 : i * gap))));
+    }
+    const marked = (c, cls) => { const els = [...document.querySelectorAll("#board .cell." + cls)]; return els.length ? els.map(mid) : spots(c, () => [boardMid()]); };
+    const burst = (p, colors, shape, n = 14, g = 300) => spray(p, n, { color: colors, shape, speed: [60, 220], size: [2.5, 5], g, life: [0.4, 0.8] });
+    const acornAt = (s, spin) => (ctx, x, y, k) => drawAcorn(ctx, x, y, s * Spells.unit(), k * spin);
+
+    // Winter Stash: acorns come down on your letters and the leaves heap over them
+    D("m-stash", async c => {
+        await volley(c, marked(c, "buried"), acornAt(11, 7), p => { burst(p, WOOD, "leaf", 22, 200); ring(p, { color: "#8a5a2b", r: 38, width: 6, life: 0.4 }); });
+        await hold(0.6);
+    });
+    // Splinters: shards of bark fan out of the squirrel and stick all over your board
+    D("m-splinter", async c => {
+        const a = from(c), b = board();
+        const ps = Array.from({ length: 9 }, () => ({ x: b.left + rnd(10, b.width - 10), y: b.top + rnd(10, b.height - 10) }));
+        await volley(c, ps, (ctx, x, y, k) => { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(y - a.y, x - a.x) + Math.sin(k * 20) * 0.15); ctx.fillStyle = "#c8934f"; ctx.strokeStyle = "#4a2c14"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(-18, -4); ctx.lineTo(-8, 0); ctx.lineTo(-20, 5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); },
+            p => burst(p, ["#c8934f", "#8a5a2b"], "crumb", 8, 500), { gap: 45, life: 0.32, height: 40 });
+        FX.shake(7, 320);
+        await hold(0.7);
+    });
+    // Shell Game: walnut shells slide round one another over the squares that trade letters
+    D("m-shellgame", async c => {
+        const ps = spots(c, () => [boardMid()]), s = 17 * Spells.unit();
+        add({ life: 1.5, draw(ctx, k) {
+            ps.forEach((p, i) => {
+                const q = ps[i % 2 ? i - 1 : Math.min(i + 1, ps.length - 1)], w = Math.max(0, Math.min(1, (k - 0.2) / 0.55)), e = ease(w);
+                const x = lerp(p.x, q.x, e), y = lerp(p.y, q.y, e) + Math.sin(w * Math.PI) * (i % 2 ? 36 : -36);
+                ctx.globalAlpha = k < 0.1 ? k / 0.1 : k > 0.85 ? (1 - k) / 0.15 : 1;
+                ctx.fillStyle = "#a8713a"; ctx.strokeStyle = "#3a2410"; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.ellipse(x, y, s, s * 0.8, 0, Math.PI, TAU); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x - s * 0.6, y - s * 0.25); ctx.quadraticCurveTo(x, y - s, x + s * 0.6, y - s * 0.25); ctx.stroke();
+                ctx.globalAlpha = 1;
+            });
+        } });
+        await hold(1.6);
+    });
+    // Nibbled Clues: crumbs fly off each clue as something works its way down the list
+    D("m-nibble", async c => {
+        const lines = [...document.querySelectorAll(".clues li")].slice(0, 10).map(mid);
+        lines.forEach((p, i) => setTimeout(() => { for (const dx of [-40, 10, 55]) burst({ x: p.x + dx, y: p.y }, ["#fff6dc", "#c8934f", "#8a5a2b"], "crumb", 6, 520); }, still() ? 0 : i * 110));
+        await volley(c, lines.slice(0, 3), acornAt(7, 12), () => {}, { gap: 260 });
+        await hold(0.9);
+    });
+    // Maelstrom: a spiral of foam drags itself round the edge of your board
+    D("m-maelstrom", async c => {
+        const b = board(), p = boardMid(), r = b.width * 0.52;
+        vortex(p, { color: "#7fd4ff", r, life: 1.7 });
+        add({ life: 1.5, draw(ctx, k) {
+            ctx.strokeStyle = "rgba(230,250,255,.85)"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.globalAlpha = Math.sin(k * Math.PI);
+            for (let i = 0; i < 4; i++) { const a = k * 7 + i * TAU / 4; ctx.beginPath(); ctx.arc(p.x, p.y, r, a, a + 0.8); ctx.stroke(); }
+            ctx.globalAlpha = 1;
+        } });
+        const ghosts = letterGhosts(c.cells);
+        await hold(0.3);
+        await leave(ghosts, "wash", { stagger: 30 });
+        await hold(0.7);
+    });
+    // Undertow: an iron anchor drops through your board on its chain, silt thrown up where it lands
+    D("m-undertow", async c => {
+        const b = board(), p = { x: b.left + b.width / 2, y: b.top + b.height * 0.6 }, s = 34 * Spells.unit();
+        add({ life: 1.8, draw(ctx, k) {
+            const drop = Math.min(1, k / 0.35), y = lerp(b.top - 220, p.y, drop * drop);
+            ctx.globalAlpha = k > 0.8 ? (1 - k) / 0.2 : 1;
+            ctx.strokeStyle = "#8aa0b4"; ctx.lineWidth = 3; for (let q = y - s * 1.3; q > y - 260; q -= 11) { ctx.beginPath(); ctx.ellipse(p.x, q, 3.5, 6.5, 0, 0, TAU); ctx.stroke(); }
+            ctx.strokeStyle = "#35465a"; ctx.lineWidth = 8; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.arc(p.x, y - s * 1.1, s * 0.2, 0, TAU); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(p.x, y - s * 0.9); ctx.lineTo(p.x, y + s * 0.6); ctx.moveTo(p.x - s * 0.55, y - s * 0.55); ctx.lineTo(p.x + s * 0.55, y - s * 0.55); ctx.stroke();
+            ctx.beginPath(); ctx.arc(p.x, y - s * 0.15, s * 0.8, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke();
+            ctx.globalAlpha = 1;
+        } });
+        await hold(0.62);
+        FX.shake(10, 380);
+        ring(p, { color: "#bfe8ff", r: b.width * 0.5, width: 8, life: 0.6 });
+        spray(p, 36, { color: SEA, shape: "bubble", speed: [60, 220], angle: -Math.PI / 2, spread: 1.4, size: [3, 8], g: -160, life: [0.8, 1.4] });
+        await hold(1.2);
+    });
+    // Air Bubbles: they swell out of the boss and wobble across to settle on your squares
+    D("m-bubbles", async c => {
+        await volley(c, marked(c, "bubbled"), (ctx, x, y, k) => {
+            const r = (8 + k * 20) * Spells.unit() * (1 + Math.sin(k * 24) * 0.07);
+            ctx.fillStyle = "rgba(150,220,245,.35)"; ctx.strokeStyle = "rgba(230,250,255,.95)"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.18, 0, TAU); ctx.fill();
+        }, p => burst(p, SEA, "bubble", 8, -120), { gap: 110, life: 0.8, height: 60 });
+        await hold(0.5);
+    });
+    // Drowned Words: a column of water falls on each word and takes a letter down with it
+    D("m-drown", async c => {
+        const ghosts = letterGhosts(c.cells), ps = spots(c, () => [boardMid()]);
+        ps.forEach((p, i) => setTimeout(() => {
+            add({ life: 0.7, draw(ctx, k) {
+                const w = 15 * Math.sin(k * Math.PI) + 2, g = ctx.createLinearGradient(0, p.y - 240, 0, p.y);
+                g.addColorStop(0, "rgba(60,150,210,0)"); g.addColorStop(1, "rgba(140,220,250,.85)");
+                ctx.fillStyle = g; ctx.fillRect(p.x - w, p.y - 240, w * 2, 240);
+            } });
+            setTimeout(() => { burst(p, SEA, "bubble", 16, 380); if (ghosts[i]) leave([ghosts[i]], "wash"); }, still() ? 0 : 280);
+        }, still() ? 0 : i * 280));
+        await hold(1.6);
+    });
+    // Quicksand: the whole board softens: sand pours in from above and rings spread where it settles
+    D("m-quicksand", async c => {
+        const b = board();
+        for (let i = 0; i < 16; i++) setTimeout(() => spray({ x: b.left + rnd(0, b.width), y: b.top - 8 }, 12, { color: SAND, shape: "crumb", angle: Math.PI / 2, spread: 0.18, speed: [180, 360], size: [2, 3.5], g: 520, life: [0.6, 1.1] }), still() ? 0 : i * 70);
+        for (let i = 0; i < 3; i++) setTimeout(() => ring(boardMid(), { color: "#c9974f", r: b.width * 0.55, width: 10, life: 0.8 }), still() ? 0 : 350 + i * 260);
+        await hold(1.5);
+    });
+    // Scarab Swarm: beetles scuttle across every row, and each carries a letter off with it
+    D("m-scarab", async c => {
+        const b = board(), n = size(), h = b.height / n, ghosts = letterGhosts(c.cells), u = Spells.unit();
+        add({ life: 1.7, draw(ctx, k) {
+            for (let i = 0; i < n * 4; i++) {
+                const dir = Math.floor(i / 4) % 2 ? -1 : 1, q = k * 1.5 - (i % 4) * 0.1;
+                if (q < 0 || q > 1) continue;
+                const x = dir > 0 ? lerp(b.left - 40, b.right + 40, q) : lerp(b.right + 40, b.left - 40, q), y = b.top + h * (Math.floor(i / 4) + 0.5) + Math.sin(q * 28 + i) * 7, s = 9 * u;
+                ctx.strokeStyle = "#0d2a20"; ctx.lineWidth = 1.6;
+                for (const leg of [-1, 0, 1]) for (const side of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + leg * s * 0.5, y); ctx.lineTo(x + leg * s * 0.8 + Math.sin(q * 90 + leg) * 2, y + side * s * 1.1); ctx.stroke(); }
+                ctx.fillStyle = "#1f7a5c"; ctx.beginPath(); ctx.ellipse(x, y, s, s * 0.72, 0, 0, TAU); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = "#d9b04a"; ctx.beginPath(); ctx.arc(x + dir * s, y, s * 0.4, 0, TAU); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(x - s * 0.8, y); ctx.lineTo(x + s * 0.7, y); ctx.stroke();
+            }
+        } });
+        await hold(0.55);
+        await leave(ghosts, "blow", { stagger: 110 });
+        await hold(0.6);
+    });
+    // The Hourglass: a great glass drops in over the board, turns itself over and starts to run
+    D("m-hourglass", async c => {
+        const p = boardMid(), s = 52 * Spells.unit();
+        add({ life: 1.9, draw(ctx, k) {
+            const turn = Math.max(0, Math.min(1, (k - 0.25) / 0.25));
+            ctx.save(); ctx.globalAlpha = k < 0.12 ? k / 0.12 : k > 0.8 ? (1 - k) / 0.2 : 1;
+            ctx.translate(p.x, p.y); ctx.rotate((1 - ease(turn)) * Math.PI);
+            drawHourglass(ctx, 0, 0, s, Math.max(0, (k - 0.5) * 1.6));
+            ctx.restore();
+        } });
+        await hold(0.9);
+        ring(p, { color: "#f2c66b", r: s * 2.4, width: 6, life: 0.6 });
+        await hold(1);
+    });
+    // Mummy Wraps: strips of linen whip across to your clues and wind round them
+    D("m-wraps", async c => {
+        const lines = [...document.querySelectorAll(".clues li.wrapped")].map(el => el.getBoundingClientRect()), a = from(c);
+        (lines.length ? lines : [board()]).forEach((r, i) => add({ life: 1.3 + i * 0.2, draw(ctx, k) {
+            const out = Math.min(1, k * 2.2), y = r.top + r.height / 2;
+            ctx.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1;
+            ctx.strokeStyle = "#e8dcc0"; ctx.lineWidth = 7; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo((a.x + r.left) / 2, y - 120, lerp(a.x, r.left + 40, out), lerp(a.y, y, out)); ctx.stroke();
+            if (k > 0.42) { const wind = Math.min(1, (k - 0.42) / 0.3); ctx.lineWidth = 4; for (let x = r.left + 40; x < r.left + 40 + (r.width - 50) * wind; x += 22) { ctx.beginPath(); ctx.moveTo(x, r.top + 6); ctx.lineTo(x + 16, r.bottom - 6); ctx.stroke(); } }
+            ctx.globalAlpha = 1;
+        } }));
+        await hold(1.5);
+    });
+    // Obsidian Crust: globs of lava arc over and set hard and black on the squares
+    D("m-crust", async c => {
+        await volley(c, marked(c, "crusted"), (ctx, x, y, k) => drawRock(ctx, x, y, 12 * Spells.unit(), k * 9, 1 - k * 0.5),
+            p => { burst(p, LAVA, "spark", 16, 400); ring(p, { color: "#3a2a3e", r: 36, width: 8, life: 0.4 }); }, { gap: 160, height: 190 });
+        await hold(0.6);
+    });
+    // Steam Geyser: the middle row splits and steam throws the letters upward
+    D("m-geyser", async c => {
+        const b = board(), n = size(), y = b.top + b.height / n * (Math.floor(n / 2) + 0.8), ghosts = letterGhosts(c.cells);
+        for (let i = 0; i < n; i++) {
+            const p = { x: b.left + b.width / n * (i + 0.5), y };
+            for (let j = 0; j < 4; j++) setTimeout(() => spray(p, 9, { color: ["#ffffff", "#e8eef2", "#cfd8de"], shape: "bubble", angle: -Math.PI / 2, spread: 0.22, speed: [220, 420], size: [4, 10], g: -60, drag: 1.2, life: [0.5, 0.9] }), still() ? 0 : i * 40 + j * 110);
+        }
+        FX.shake(8, 500);
+        await hold(0.2);
+        await leave(ghosts, "pop", { stagger: 40 });
+        await hold(0.8);
+    });
+    // False Slag: cooling lumps drop into empty squares and each takes the shape of a letter
+    D("m-slag", async c => {
+        await volley(c, marked(c, "slagged"), (ctx, x, y, k) => drawRock(ctx, x, y, 9 * Spells.unit(), -k * 12),
+            p => { burst(p, ["#9aa0a8", "#ffb02e"], "crumb", 12, 420); ring(p, { color: "#d9d2c4", r: 30, width: 3, life: 0.5 }); }, { gap: 200, height: 90 });
+        await hold(0.7);
+    });
+    // Long Fuse: a spark races along the word, spitting as it goes
+    D("m-fuse", async c => {
+        const ps = marked(c, "fusing");
+        await volley(c, ps.slice(0, 1), (ctx, x, y) => K.haloAt(ctx, x, y, 18, "#ffb02e", 1), p => burst(p, LAVA, "spark", 18, 300));
+        for (const p of ps) { burst({ x: p.x, y: p.y + 14 }, LAVA, "spark", 10, 260); ring(p, { color: "#ff7a1f", r: 26, width: 3, life: 0.35 }); await hold(0.13); }
+        await hold(0.6);
+    });
+
 })();

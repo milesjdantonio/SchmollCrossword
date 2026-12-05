@@ -1911,3 +1911,29 @@ html.boss-fumes .clues li:not(.active) { filter: blur(3.5px); opacity: .55; tran
 @media (prefers-reduced-motion: reduce) { .clues.fx-heatwave li { animation: none; transform: skewX(-5deg); } }
 /* Kelp Forest on the boss's board */
 .bp-cell.kelp { box-shadow: inset 0 0 0 2px #2f9e6a; background-image: linear-gradient(to top, rgba(47, 158, 106, .75), rgba(47, 158, 106, .15)); }
+
+/* the secret bosses' later moves: what's on your squares */
+:is(#board .cell, #clue-bar .cb-slot):is(.buried, .crusted, .slagged, .bubbled, .sinking, .fusing) { position: relative; }
+:is(#board .cell, #clue-bar .cb-slot).buried::after { content: ""; position: absolute; inset: auto 8% 6%; height: 62%; z-index: 3; pointer-events: none; border-radius: 50% 50% 18% 18% / 78% 78% 18% 18%;
+    background: radial-gradient(circle at 34% 40%, #e3a35a 0 9%, transparent 10%), radial-gradient(circle at 66% 62%, #c8681c 0 11%, transparent 12%), radial-gradient(circle at 56% 24%, #d9b04a 0 7%, transparent 8%), linear-gradient(#8a5a2b, #4a2c14); box-shadow: 0 2px 4px rgba(0, 0, 0, .4); }
+:is(#board .cell, #clue-bar .cb-slot).crusted::after { content: ""; position: absolute; inset: 4%; z-index: 3; pointer-events: none; border-radius: inherit; border: 2px solid #ff7a1f;
+    background: linear-gradient(118deg, transparent 46%, rgba(255, 130, 40, .9) 47% 50%, transparent 51%), linear-gradient(40deg, transparent 62%, rgba(200, 170, 230, .35) 63% 70%, transparent 71%), linear-gradient(150deg, #35233a, #120b16); }
+#board .cell.slagged::after { content: attr(data-slag); position: absolute; inset: 3%; z-index: 3; display: flex; align-items: center; justify-content: center; pointer-events: none;
+    border-radius: inherit; background: color-mix(in srgb, var(--cell) 86%, var(--lock)); box-shadow: inset 0 0 0 2px var(--lock), inset 0 -.32em 0 -.22em var(--lock); color: color-mix(in srgb, var(--cell-ink) 35%, var(--lock)); font: inherit; }
+#clue-bar .cb-slot.slagged::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: var(--cell); box-shadow: inset 0 0 0 2px var(--lock); }
+:is(#board .cell, #clue-bar .cb-slot).bubbled::after { content: ""; position: absolute; inset: -4%; z-index: 4; pointer-events: none; border-radius: 50%; border: 2px solid rgba(220, 248, 255, .95);
+    background: radial-gradient(circle at 32% 28%, #ffffff 0 9%, transparent 12%), radial-gradient(circle, rgba(150, 220, 245, .9) 40%, rgba(70, 170, 220, .98) 70%, #d8f6ff); animation: bubble-bob 1.3s ease-in-out infinite alternate; }
+@keyframes bubble-bob { to { transform: translateY(-6%) scale(1.04); } }
+:is(#board .cell, #clue-bar .cb-slot).sinking::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; transform-origin: bottom;
+    background: linear-gradient(rgba(224, 184, 114, .7), rgba(160, 115, 55, .9)); animation: sand-rise 5s linear forwards; }
+@keyframes sand-rise { from { transform: scaleY(.08); } to { transform: scaleY(1); } }
+:is(#board .cell, #clue-bar .cb-slot).fusing::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: 7%; height: 9%; z-index: 2; pointer-events: none; border-radius: 99px;
+    background: repeating-linear-gradient(90deg, #ff7a1f 0 5px, #ffd04a 5px 9px, #5a2a10 9px 13px); animation: fuse-flicker .5s ease-in-out infinite alternate; }
+@keyframes fuse-flicker { from { opacity: .45; } }
+.clues li.wrapped { position: relative; }
+.clues li.wrapped .clue-text { color: transparent; text-shadow: none; }
+.clues li.wrapped::before { content: ""; position: absolute; inset: 5px 6px 5px 40px; border-radius: 6px; pointer-events: none;
+    background: repeating-linear-gradient(-8deg, #e8dcc0 0 9px, #cdbd98 9px 11px, #f3ead4 11px 19px, #b9a880 19px 21px); box-shadow: 0 2px 5px rgba(0, 0, 0, .25); }
+.board-area.fx-undertow { position: relative; }
+.board-area.fx-undertow::before { content: "No " attr(data-under) " Words"; position: absolute; top: -6px; left: 50%; z-index: 20; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: #0a3a6b; color: #dff6ff; font: 900 .75rem "Nunito", sans-serif; white-space: nowrap; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { :is(#board .cell, #clue-bar .cb-slot):is(.bubbled, .fusing)::after { animation: none; } }

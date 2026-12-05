@@ -367,7 +367,10 @@ const Powers = (() => {
         tornado: BSND.trumpet || BSND.gale, sanddive: BSND.sandblast, sandball: BSND.sandblast, lavacols: BSND.eruption,
         pinecones: BSND.acorns, hoardcount: BSND.steal, sentry: BSND.hoot, rootbind: BSND.thorns, barnacles: BSND.lock, pressure: BSND.slowmo, backwash: BSND.tidal,
         deepecho: BSND.echo, pearlhoard: BSND.steal, sinkhole: BSND.quake, wormsign: BSND.shift, pillar: BSND.sandblast, heatrise: BSND.heatwave,
-        pyroclast: BSND.eruption, molten: BSND.heal, fumes: BSND.darkcreep, cinder: BSND.flare });
+        pyroclast: BSND.eruption, molten: BSND.heal, fumes: BSND.darkcreep, cinder: BSND.flare,
+        stash: BSND.lock, splinter: BSND.thorns, shellgame: BSND.shift, nibble: BSND.hoot, maelstrom: BSND.tidal, undertow: BSND.slowmo, bubbles: BSND.echo,
+        drown: BSND.steal, quicksand: BSND.sandblast, scarab: BSND.acorns, hourglass: BSND.lock, wraps: BSND.darkcreep, crust: BSND.lock, geyser: BSND.eruption,
+        slag: BSND.heal, fuse: BSND.flare });
     const B = (name, icon, kind, d, desc, fx) => ({ name, icon, kind, d, desc, fx, sound: BSND[kind] });
     const MOVES = {
         paper: [B("Rub Out", "🧽", "rubout", 3, "erases 3 of your letters", { proj: "🧽", aura: ["〰️", "✨"], motion: "drift" }),
@@ -464,28 +467,44 @@ const Powers = (() => {
             B("Pinecone Barrage", "🌲", "pinecones", 6, "knocks a letter out of 4 different words, and the squares stay too prickly to type in for a while", { proj: "🌲", aura: ["🌲", "💥"], motion: "fall" }),
             B("Hoard Count", "🧮", "hoardcount", 1, "counts your unfinished words and adds that many letters to its own board (up to 6)", { proj: null, aura: ["🌰", "🧮"], motion: "orbit" }),
             B("Squirrel Sentry", "👀", "sentry", 12, "posts a sentry: every wrong letter you type gives it a letter", { proj: "🐿️", aura: ["👀", "🌰"], motion: "drift" }),
-            B("Root Bind", "🌳", "rootbind", 12, "roots you to your word: you can't leave it until you type 2 right letters in it", { proj: "🌳", aura: ["🌿", "🌳"], motion: "rise" })],
+            B("Root Bind", "🌳", "rootbind", 12, "roots you to your word: you can't leave it until you type 2 right letters in it", { proj: "🌳", aura: ["🌿", "🌳"], motion: "rise" }),
+            B("Winter Stash", "🌰", "stash", 1, "buries 3 of your right letters under leaf mounds: click a mound 3 times to dig its letter back up", { proj: "🌰", aura: ["🍂", "🌰"], motion: "pop" }),
+            B("Splinters", "🌿", "splinter", 10, "fills your keys with splinters: one Backspace tears out the whole word", { proj: "🌿", aura: ["🍂", "💥"], motion: "spark" }),
+            B("Shell Game", "🌰", "shellgame", 1, "swaps the letters of two of your unfinished words", { proj: "🌰", aura: ["🌰", "🌀"], motion: "swirl" }),
+            B("Nibbled Clues", "🐿️", "nibble", 12, "nibbles every vowel out of your clues: click a clue to patch it, or finish a word to shoo it", { proj: null, aura: ["🐿️", "📜"], motion: "drift" })],
 
         atlantis: [B("The Trident", "🔱", "trident", 5, "throws its trident into 5 of your letters: break it before it lands, or it takes them to its own board without a mark", { proj: "🔱", aura: ["🔱", "🫧"], motion: "fall" }),
             B("Barnacles", "🐚", "barnacles", 1, "crusts 4 of your letters with barnacles: you can't change them until you click each one twice", { proj: "🐚", aura: ["🐚", "🫧"], motion: "pop" }),
             B("Deep Pressure", "🫧", "pressure", 10, "the weight of the sea: every key has to be pressed twice", { proj: "🫧", aura: ["🫧", "🌊"], motion: "rise" }),
             B("Backwash", "↩️", "backwash", 1, "washes your word's letters back to front", { proj: "🌊", aura: ["🌊", "↩️"], motion: "swirl" }),
             B("Echo of the Deep", "🔊", "deepecho", 10, "every letter you type echoes a wrong one into the next square of your word (4 at most)", { proj: null, aura: ["🔊", "🫧"], motion: "orbit" }),
-            B("Pearl Hoard", "🦪", "pearlhoard", 1, "takes your 3 rarest right letters for its treasury", { proj: "🦪", aura: ["🦪", "✨"], motion: "pop" })],
+            B("Pearl Hoard", "🦪", "pearlhoard", 1, "takes your 3 rarest right letters for its treasury", { proj: "🦪", aura: ["🦪", "✨"], motion: "pop" }),
+            B("Maelstrom", "🌀", "maelstrom", 1, "spins the letters round the edge of your board one square along", { proj: "🌊", aura: ["🌊", "🌀"], motion: "swirl" }),
+            B("Undertow", "🌊", "undertow", 12, "drags one direction under: no typing that way until you finish a word the other way", { proj: "🌊", aura: ["🌊", "💧"], motion: "fall" }),
+            B("Air Bubbles", "🫧", "bubbles", 14, "blows big bubbles that drift over your letters: click one to pop it", { proj: "🫧", aura: ["🫧", "✨"], motion: "rise" }),
+            B("Drowned Words", "💧", "drown", 1, "washes a letter out of each of your last 3 finished words", { proj: "🌊", aura: ["🌊", "💧"], motion: "drift" })],
 
         dunes: [B("Sand Tornado", "🌪️", "tornado", 1, "sends a sand tornado across your board that scrambles the letters in its path", { proj: "🌪️", aura: ["🟫", "💨"], motion: "swirl" }),
             B("Sand Dive", "🪱", "sanddive", 10, "covers your board in sand and dives through it, taking letters with it", { proj: "🪱", aura: ["🟫", "💥"], motion: "fall" }),
             B("Sand Ball", "🟤", "sandball", 0, "rolls a ball of sand that turns into 5 letters on its board: break it first and the letters are yours", { proj: "🟤", aura: ["🟫", "✨"], motion: "orbit" }),
             B("Sinkhole", "🕳️", "sinkhole", 10, "opens a sinkhole that swallows a neighbouring square every second and a half (click where it started to fill it)", { proj: "🕳️", aura: ["🟫", "💥"], motion: "fall" }),
             B("Worm Sign", "〰️", "wormsign", 1, "burrows a diagonal line through your board, digging out every letter on it", { proj: "🪱", aura: ["🟫", "〰️"], motion: "drift" }),
-            B("Sand Pillar", "🏛️", "pillar", 10, "raises a pillar of sand under a column: its letters slide down a square every 2 seconds", { proj: "🏛️", aura: ["🟫", "💨"], motion: "rise" })],
+            B("Sand Pillar", "🏛️", "pillar", 10, "raises a pillar of sand under a column: its letters slide down a square every 2 seconds", { proj: "🏛️", aura: ["🟫", "💨"], motion: "rise" }),
+            B("Quicksand", "🟤", "quicksand", 14, "turns your board soft: a letter sinks 5 seconds after you type it unless its word is finished", { proj: "🟤", aura: ["🟫", "💨"], motion: "fall" }),
+            B("Scarab Swarm", "🪱", "scarab", 1, "sends a swarm that carries a letter off every row", { proj: "🟤", aura: ["🟫", "✨"], motion: "drift" }),
+            B("The Hourglass", "🕰️", "hourglass", 12, "turns an hourglass: finish a word before it runs out or the worm gains 6 letters", { proj: "🕰️", aura: ["🟫", "✨"], motion: "orbit" }),
+            B("Mummy Wraps", "📜", "wraps", 16, "wraps 3 of your clues in old linen: each word you finish unwraps one", { proj: "📜", aura: ["📜", "💨"], motion: "swirl" })],
 
         cave: [B("Lava Columns", "🌋", "lavacols", 14, "pours lava down two columns of your board: you can't type or click there (finish a word through one to cool it)", { proj: "🌋", aura: ["🔥", "🟥"], motion: "fall" }),
             B("Rising Heat", "♨️", "heatrise", 8, "heat rises through your board from the top, burning away a letter every second", { proj: null, aura: ["♨️", "🔥"], motion: "rise" }),
             B("Pyroclast", "🌋", "pyroclast", 1, "burns the letters next to your black squares (up to 6)", { proj: "🌋", aura: ["🔥", "💥"], motion: "fall" }),
             B("Molten Letters", "🫠", "molten", 1, "melts 4 of your right letters: retype each within 6 seconds or it's gone", { proj: "🫠", aura: ["🔥", "💧"], motion: "pop" }),
             B("Sulfur Fumes", "💨", "fumes", 10, "fills the cave with fumes: every clue but the one you're on is lost in the smoke", { proj: null, aura: ["💨", "🌫️"], motion: "drift" }),
-            B("Cinders", "🔥", "cinder", 10, "drops cinders on 3 empty squares: a wrong letter typed there burns away", { proj: "🔥", aura: ["🔥", "✨"], motion: "fall" })]
+            B("Cinders", "🔥", "cinder", 10, "drops cinders on 3 empty squares: a wrong letter typed there burns away", { proj: "🔥", aura: ["🔥", "✨"], motion: "fall" }),
+            B("Obsidian Crust", "🟥", "crust", 1, "crusts 4 squares over with black glass: a right letter beside one cracks it, or click it 5 times", { proj: "🟥", aura: ["🔥", "💥"], motion: "fall" }),
+            B("Steam Geyser", "💨", "geyser", 1, "blasts your middle row up a row; letters with nowhere to land are lost", { proj: "💨", aura: ["💨", "💧"], motion: "rise" }),
+            B("False Slag", "🫠", "slag", 1, "casts 3 false letters that look locked in: click each twice to shatter it", { proj: "🫠", aura: ["🔥", "✨"], motion: "pop" }),
+            B("Long Fuse", "🔥", "fuse", 14, "lights a fuse along your longest word that burns a letter every 2 seconds: finish a word to snuff it", { proj: "🔥", aura: ["🔥", "✨"], motion: "spark" })]
 
     };
     const WORLD_PITCH = { paper: 0, garden: 2, squirrel: -2, candy: 5, ocean: -3, snow: 7, rain: -5, sky: 4, desert: -1, carnival: 3, arcade: 6, robot: -4, library: -6, volcano: -7, space: -8, rift: 9, hollow: -3, atlantis: -4, dunes: -2, cave: -9 };
