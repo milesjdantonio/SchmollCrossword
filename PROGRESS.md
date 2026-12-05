@@ -51,19 +51,15 @@ rec_reveal.mjs + asm_reveal.py)
 - [x] Boss backgrounds calmer (2026-12-05, the user's pick B, "but do movement where it makes sense"): each lair is
       the still painting, dimmed, with a few moving parts; drifting layers gone, fewer weather particles. All 20 fought
       in the test browser at 200%: no errors, 79-119 fps.
-- [ ] Ability video: paused at 38 of 245 clips; unblocked now (record again from the start). To fix first: the typing in Sunny Hour solves the board (the clip
-      caps), and Leaf Pile needs longer than the 48 s cap.
+- [x] Ability video: recorded in full 2026-12-05, see below.
 
 ## Paused here (2026-12-04, usage low)
 
 - [ ] **Next big request:** Supercharged Glitch and the new music, saved word for word in
       [docs/NEXT-REQUEST-glitch-and-music.md](docs/NEXT-REQUEST-glitch-and-music.md). Not started.
-- [ ] **Ability video** (every player ability, boss move and corruption trick/spell/seep, 245 clips, 1 s of quiet
-      after each, into docs/): recorder written and piloted, full run not started. It's in `tools/ability-video/`
-      (local only): `node rec.mjs all` from a folder holding `ffmpeg.txt` (path to imageio_ffmpeg's ffmpeg); its
-      `S` constant points at the old scratchpad, change it first. Server on 8090. Each run records what's missing for
-      up to 28 minutes, so repeat until nothing is left (about 1.7 hours in all), then join the clips world by world.
-      To fix in the pilot: Hollow's third ability never settles (its notice stays up).
+- [x] **Ability video** (every player ability, boss move and corruption trick/spell/seep): done 2026-12-05,
+      `showreel/ability-video.mp4` (270 clips, 78:50, 874 MB) with `ability-video-contents.txt`. Recorder in
+      `tools/ability-video/` (local; its `S` constant names the scratchpad it ran in).
 
 ## Requests of 2026-12-04, evening (the user is away: "keep working until usage is gone ... if you run out of things to do, open progress.md and get as far as you can")
 

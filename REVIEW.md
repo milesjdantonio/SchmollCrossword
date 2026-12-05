@@ -3,6 +3,13 @@
 Everything in the major update that needs your eyes, ears or a decision. When something is ready it moves to
 **Ready for you**, with what to look at and how. Tick it off (or write your answer under it) when you're done.
 
+## Videos made overnight (2026-12-05)
+
+- [ ] **showreel/ability-video.mp4** (79 minutes): every ability, boss move and corruption trick, a second of quiet
+      after each; times are in showreel/ability-video-contents.txt. (It's in showreel/ with the other videos, not docs/:
+      it's 874 MB, too big for git.) Moves that stay until clicked are clicked clear in their clips.
+- [ ] **showreel/supercharged-glitch.mp4** (3 minutes) and **secret-world-reveals.mp4** (now with the supercharge).
+
 ## New boss intros (2026-12-05)
 
 - [ ] **See them in a fight, with sound:** a normal boss opens with the Torn Page, a secret boss with Lights Out. I
