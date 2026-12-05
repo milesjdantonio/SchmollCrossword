@@ -3,8 +3,10 @@
 //   all eight give one more.
 //   Weekly Quests: eight bigger goals a week (for the dailies, the campaign and how you solve), the same for everyone
 //   that week, new every Sunday at midnight. Each gives two boxes; all eight give three more and the week's badge.
-// Both are picked from a bank by the date. Someone who has cleared every campaign level gets no campaign quests:
-// others from the bank (LATE) take their places.
+// Both are picked by the date from a bank of about sixteen hundred quests, built from families ("Fill In 4 Letter E's",
+// "Fill In 5 Letter A's"...). The eight places each draw on their own part of the bank in turns, so the bank never runs
+// out and a quest takes weeks (a weekly one, months) to come back. Someone who has cleared every campaign level gets
+// no campaign quest: one from the "late" part takes its place.
 //   Most boxes are General Boxes; now and then one is for a single kind of reward (boxes.js), the two hardest daily
 //   quests more often. A weekly quest's first box and the all-eight boxes are always of one kind. Which box a quest
 //   gives is settled by the date, so it shows before the quest is done.
@@ -12,87 +14,294 @@
 //   Saved in this browser: schmoll.quests (this week's progress), schmoll.dayquests (today's); the boxes and what
 //   they gave are the Collection's (schmoll.rewards)
 const Quests = (() => {
-    const VERSION = 2;                       // (an older save with three quests is started over)
+    const VERSION = 3;                       // (an older save, from the fixed lists, is started over)
+    const COUNT = 8;                                         // quests a day, and a week
 
-    // ---- the quests ----
+    // ---- what a solve was (info: game.js checkForWin; campaignStats: campaign.js onWin) ----
     const isDaily = i => (i.mode === "daily" && i.counted !== false && !i.practice) || (i.daily && i.counted !== false);
+    const isBoss = i => !!(i.daily && i.campaign && i.campaign.special === "daily" && i.counted !== false);
+    // today's daily this solve was: "easy", "medium", "hard", "challenge", "boss" (or null)
+    const kindOf = i => (isBoss(i) ? "boss" : isDaily(i) && i.mode === "daily" ? i.difficulty : null);
     const isLevel = i => !!(i.campaign && !i.campaign.special);
-    const sizeNow = () => (Game.state.puzzle ? Game.state.puzzle.size : 0);
+    const fight = i => (i.campaignStats && i.campaignStats.boss && i.campaignStats.used !== undefined ? i.campaignStats : null);
+    const answers = i => i.answers || [];
+    const world = () => (Worlds.current ? Worlds.current.id : null);
     const today = () => dayKey(new Date());
-    const POOL = {
-        daily: [
-            { id: "dailies7", text: "Solve 7 Dailies", target: 7, add: i => (isDaily(i) ? 1 : 0) },
-            { id: "days4", text: "Solve a Daily on 4 Different Days", target: 4, set: i => (isDaily(i) ? today() : null) },
-            { id: "hard3", text: "Solve 3 Hard Dailies", target: 3, add: i => (isDaily(i) && i.difficulty === "hard" ? 1 : 0) },
-            { id: "challenge2", text: "Solve 2 Challenge Dailies", target: 2, add: i => (isDaily(i) && i.difficulty === "challenge" ? 1 : 0) },
-            { id: "boss2", text: "Beat Today's Boss on 2 Days", target: 2, set: i => (i.campaign && i.campaign.special === "daily" ? today() : null) }
+    const noHelp = i => !i.checked && !i.revealed;
+    const weekday = i => new Date(i.date + "T12:00").getDay();       // (of an archive puzzle's date)
+
+    // ---- words for the quests' names ----
+    const GRIDS = ["easy", "medium", "hard", "challenge"], KINDS = [...GRIDS, "boss"];
+    const NAME = { easy: "Easy", medium: "Medium", hard: "Hard", challenge: "Challenge", boss: "Boss" };
+    const a = k => (k === "easy" ? "an " : "a ") + NAME[k];
+    const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    const some = (n, one, many) => (n === 1 ? one : `${n} ${many}`);
+    const list = names => (names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
+    const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    // the worlds anyone can put on (the secret ones are earned, so no quest asks for one)
+    const LOOKS = { paper: "Notebook", space: "Deep Space", garden: "Garden", arcade: "Neon Arcade", snow: "Snow Day", squirrel: "Acorn Woods",
+        ocean: "Coral Reef", candy: "Candy Hills", library: "Haunted Library", volcano: "Volcano Island", sky: "Sky Kingdom", desert: "Desert Caravan",
+        robot: "Robot Factory", carnival: "Big Top Carnival", rain: "Rainy City", classic: "Classic" };
+    const IDS = Object.keys(LOOKS);
+
+    // ---- the bank: families of quests, one quest for each of a family's variants ----
+    const cross = (...lists) => lists.reduce((all, l) => all.flatMap(v => l.map(x => [...v, x])), [[]]);
+    const one = values => values.map(v => [v]);
+    const choose = (values, n) => (n === 0 ? [[]] : values.flatMap((v, i) => choose(values.slice(i + 1), n - 1).map(rest => [v, ...rest])));
+    const range = (from, to, step = 1) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
+    const count = (target, text, test, hard) => ({ text, target, hard, add: i => (test(i) ? 1 : 0) });
+    const total = (target, text, amount, hard) => ({ text, target, hard, add: i => amount(i) || 0 });
+    const distinct = (target, text, value, hard) => ({ text, target, hard, set: value });
+    const fam = (key, variants, make) => ({ key, variants, make });
+
+    // letters in a solve's answers
+    const lettersIn = (i, x) => answers(i).reduce((n, w) => n + w.split(x).length - 1, 0);
+    const starting = (i, x) => answers(i).filter(w => w.startsWith(x)).length;
+    const ending = (i, x) => answers(i).filter(w => w.endsWith(x)).length;
+    const vowelStarts = i => answers(i).filter(w => "AEIOU".includes(w[0])).length;
+    const longOnes = (i, n) => answers(i).filter(w => w.length >= n).length;
+    const COMMON = ["E", "A", "O", "R", "S", "T", "I", "L", "N"], RARE = ["K", "W", "V", "F", "G", "H", "B", "Y", "P", "M", "C", "D"];
+
+    // one solve a day of each daily: a daily quest never asks for more of them than there are
+    const DAY = {
+        today: [
+            fam("one", one(KINDS), k => count(1, k === "boss" ? "Beat Today's Boss" : `Solve Today's ${NAME[k]}`, i => kindOf(i) === k, k === "boss" ? 4 : GRIDS.indexOf(k) < 2 ? 1 : 3)),
+            fam("two", choose(KINDS, 2), (x, y) => distinct(2, `Solve Today's ${NAME[x]} and ${NAME[y]}`, i => ([x, y].includes(kindOf(i)) ? kindOf(i) : null), 2)),
+            fam("three", choose(KINDS, 3), (...ks) => distinct(3, `Solve Today's ${list(ks.map(k => NAME[k]))}`, i => (ks.includes(kindOf(i)) ? kindOf(i) : null), 3)),
+            fam("count", one(range(2, 5)), n => count(n, `Solve ${n} Dailies`, isDaily, n - 1)),
+            fam("squares", one(range(40, 100, 10)), n => total(n, `Fill In ${n} Squares in Today's Dailies`, i => (isDaily(i) ? i.squares : 0), 2)),
+            fam("words", one(range(15, 45, 5)), n => total(n, `Solve ${n} Answers in Today's Dailies`, i => (isDaily(i) ? answers(i).length : 0), 2))
+        ],
+        speed: [
+            fam("easy", one([60, 75, 90, 105, 120, 150, 180]), t => count(1, `Solve Today's Easy in Under ${clock(t)}`, i => kindOf(i) === "easy" && i.seconds < t, t < 90 ? 3 : 2)),
+            fam("medium", one([90, 105, 120, 150, 180, 210, 240]), t => count(1, `Solve Today's Medium in Under ${clock(t)}`, i => kindOf(i) === "medium" && i.seconds < t, t < 150 ? 3 : 2)),
+            fam("hard", one([150, 180, 210, 240, 300, 360]), t => count(1, `Solve Today's Hard in Under ${clock(t)}`, i => kindOf(i) === "hard" && i.seconds < t, t < 240 ? 4 : 3)),
+            fam("challenge", one([300, 360, 420, 480, 600, 720]), t => count(1, `Solve Today's Challenge in Under ${clock(t)}`, i => kindOf(i) === "challenge" && i.seconds < t, t < 480 ? 4 : 3)),
+            fam("boss", one([120, 150, 180, 240, 300]), t => count(1, `Beat Today's Boss in Under ${clock(t)}`, i => kindOf(i) === "boss" && i.seconds < t, 4)),
+            fam("any", one([60, 75, 90, 105, 120, 150, 180]), t => count(1, `Solve a Puzzle in Under ${clock(t)}`, i => i.seconds < t, t < 90 ? 3 : 1)),
+            fam("several", cross([2, 3], [120, 150, 180, 240]), (n, t) => count(n, `Solve ${n} Puzzles in Under ${clock(t)} Each`, i => i.seconds < t, 3)),
+            fam("small", one([70, 80, 100, 110, 135, 165]), t => count(1, `Solve a 5×5 in Under ${clock(t)}`, i => i.size === 5 && i.seconds < t, t < 100 ? 3 : 2)),
+            fam("pair", cross(choose(GRIDS.slice(0, 3), 2), [150, 180, 240, 300]), ([x, y], t) => distinct(2, `${NAME[x]} and ${NAME[y]} Today, Under ${clock(t)} Each`, i => ([x, y].includes(kindOf(i)) && i.seconds < t ? kindOf(i) : null), 3))
+        ],
+        accuracy: [
+            fam("clean", one(KINDS), k => count(1, `${k === "boss" ? "Beat Today's Boss" : `Solve Today's ${NAME[k]}`} Without a Wrong Letter`, i => kindOf(i) === k && !i.mistakes, 3)),
+            fam("few", cross(GRIDS, [1, 2, 3]), (k, n) => count(1, `Solve Today's ${NAME[k]} With Under ${n + 1} Wrong Letters`, i => kindOf(i) === k && (i.mistakes || 0) <= n, 2)),
+            fam("nohelp", one(KINDS), k => count(1, `${k === "boss" ? "Beat Today's Boss" : `Solve Today's ${NAME[k]}`} Without Check or Reveal`, i => kindOf(i) === k && noHelp(i), 2)),
+            fam("noreveal", one(KINDS), k => count(1, `${k === "boss" ? "Beat Today's Boss" : `Solve Today's ${NAME[k]}`} Without Revealing`, i => kindOf(i) === k && !i.revealed, 1)),
+            fam("cleans", one(range(1, 4)), n => count(n, `Solve ${some(n, "a Puzzle", "Puzzles")} Without a Wrong Letter`, i => !i.mistakes, Math.min(4, n + 1))),
+            fam("nearly", one(range(2, 5)), n => count(n, `Solve ${n} Puzzles With 2 Wrong Letters at Most`, i => (i.mistakes || 0) <= 2, 2)),
+            fam("pure", one(range(2, 5)), n => count(n, `Solve ${n} Dailies Without Check or Reveal`, i => isDaily(i) && noHelp(i), n - 1)),
+            fam("sharp", one([105, 135, 180, 240, 300]), t => count(1, `Solve in Under ${clock(t)} With No Wrong Letters`, i => !i.mistakes && i.seconds < t, 3)),
+            fam("bothclean", choose(KINDS, 2), (x, y) => distinct(2, `${NAME[x]} and ${NAME[y]} Today, No Wrong Letters`, i => ([x, y].includes(kindOf(i)) && !i.mistakes ? kindOf(i) : null), 4)),
+            fam("bothpure", choose(KINDS, 2), (x, y) => distinct(2, `${NAME[x]} and ${NAME[y]} Today, No Help`, i => ([x, y].includes(kindOf(i)) && noHelp(i) ? kindOf(i) : null), 3)),
+            fam("quickclean", [...cross(["easy"], [120, 150, 180]), ...cross(["medium"], [180, 240]), ...cross(["hard"], [300, 360]), ...cross(["challenge"], [600, 720])],
+                (k, t) => count(1, `Clean ${NAME[k]} Daily in Under ${clock(t)}`, i => kindOf(i) === k && !i.mistakes && i.seconds < t, 4))
+        ],
+        look: [
+            fam("any", one(IDS), w => count(1, `Solve a Puzzle in the ${LOOKS[w]} World`, () => world() === w, 1)),
+            fam("daily", one(IDS), w => count(1, `Solve a Daily in the ${LOOKS[w]} World`, i => isDaily(i) && world() === w, 1)),
+            fam("two", one(IDS), w => count(2, `Solve 2 Puzzles in the ${LOOKS[w]} World`, () => world() === w, 2)),
+            fam("today", cross(IDS, KINDS), (w, k) => count(1, k === "boss" ? `Beat Today's Boss in the ${LOOKS[w]} World` : `Solve Today's ${NAME[k]} in the ${LOOKS[w]} World`, i => kindOf(i) === k && world() === w, 2)),
+            fam("pure", one(IDS), w => count(1, `A Daily With No Help in the ${LOOKS[w]} World`, i => isDaily(i) && noHelp(i) && world() === w, 2)),
+            fam("quick", cross(IDS, [120, 180, 240]), (w, t) => count(1, `Under ${clock(t)} in the ${LOOKS[w]} World`, i => i.seconds < t && world() === w, 2)),
+            fam("clean", one(IDS), w => count(1, `A Clean Solve in the ${LOOKS[w]} World`, i => !i.mistakes && world() === w, 3)),
+            fam("tour", one(range(2, 5)), n => distinct(n, `Solve Puzzles in ${n} Different Worlds`, world, n - 1))
+        ],
+        words: [
+            fam("letter", cross(COMMON, range(3, 7)), (x, n) => total(n, `Fill In ${n} Letter ${x}'s`, i => lettersIn(i, x), n > 5 ? 2 : 1)),
+            fam("rare", one(RARE), x => total(1, `Solve an Answer With the Letter ${x}`, i => Math.min(1, lettersIn(i, x)), 1)),
+            fam("start", cross(["S", "P", "C", "B", "T", "A", "M", "D"], [2, 3]), (x, n) => total(n, `Solve ${n} Answers Starting With ${x}`, i => starting(i, x), 2)),
+            fam("end", cross(["S", "E", "T", "D", "Y", "R"], [2, 3, 4]), (x, n) => total(n, `Solve ${n} Answers Ending in ${x}`, i => ending(i, x), 2)),
+            fam("vowel", one(range(3, 8)), n => total(n, `Solve ${n} Answers Starting With a Vowel`, vowelStarts, 2)),
+            fam("long", [...cross([5], [8, 12, 16, 20]), ...cross([6], [2, 3, 4, 5])], (len, n) => total(n, `Solve ${n} Answers of ${len} Letters or More`, i => longOnes(i, len), 2)),
+            fam("total", one(range(20, 65, 5)), n => total(n, `Solve ${n} Answers`, i => answers(i).length, n > 40 ? 3 : 2)),
+            fam("either", cross(choose(COMMON, 2), [6, 8, 10]), ([x, y], n) => total(n, `Fill In ${n} Letters That Are ${x} or ${y}`, i => lettersIn(i, x) + lettersIn(i, y), n > 8 ? 2 : 1))
+        ],
+        archive: [
+            fam("count", one(range(1, 4)), n => count(n, `Solve ${some(n, "a Puzzle", "Puzzles")} From the Archive`, i => i.archive, Math.min(3, n))),
+            fam("kind", cross(GRIDS, [1, 2]), (k, n) => count(n, n === 1 ? `Solve ${a(k)} From the Archive` : `Solve 2 ${NAME[k]} Puzzles From the Archive`, i => i.archive && i.difficulty === k, n + 1)),
+            fam("weekday", one(range(0, 6)), d => count(1, `Solve a ${WEEKDAYS[d]} From the Archive`, i => i.archive && weekday(i) === d, 1)),
+            fam("quick", one([90, 120, 150, 180, 240, 300]), t => count(1, `Solve an Archive Puzzle in Under ${clock(t)}`, i => i.archive && i.seconds < t, 2)),
+            fam("clean", one(range(1, 4)), n => count(n, `${some(n, "An Archive Solve", "Archive Solves")} With No Wrong Letters`, i => i.archive && !i.mistakes, Math.min(4, n + 1))),
+            fam("pure", one(range(1, 4)), n => count(n, `${some(n, "An Archive Solve", "Archive Solves")} Without Check or Reveal`, i => i.archive && noHelp(i), n)),
+            fam("dated", cross(range(0, 6), GRIDS), (d, k) => count(1, `Solve a ${WEEKDAYS[d]} ${NAME[k]} From the Archive`, i => i.archive && i.difficulty === k && weekday(i) === d, 2)),
+            fam("look", one(IDS), w => count(1, `An Archive Solve in the ${LOOKS[w]} World`, i => i.archive && world() === w, 1))
         ],
         campaign: [
-            { id: "levels5", text: "Clear 5 Campaign Levels", target: 5, add: i => (isLevel(i) ? 1 : 0) },
-            { id: "stars10", text: "Earn 10 Stars in the Campaign", target: 10, add: i => (isLevel(i) ? i.campaign.stars || 0 : 0) },
-            { id: "boss1", text: "Beat a Campaign Boss", target: 1, add: i => (isLevel(i) && i.campaign.boss ? 1 : 0) },
-            { id: "three2", text: "Get 3 Stars on 2 Levels", target: 2, add: i => (isLevel(i) && i.campaign.stars >= 3 ? 1 : 0) }
+            fam("levels", one(range(1, 5)), n => count(n, `Clear ${some(n, "a Campaign Level", "Campaign Levels")}`, isLevel, Math.min(4, n))),
+            fam("stars", one([3, 5, 6, 8, 9, 12]), n => total(n, `Earn ${n} Stars in the Campaign`, i => (isLevel(i) ? i.campaign.stars : 0), n > 6 ? 3 : 2)),
+            fam("three", one(range(1, 4)), n => count(n, `Get 3 Stars on ${some(n, "a Level", "Levels")}`, i => isLevel(i) && i.campaign.stars >= 3, Math.min(4, n + 1))),
+            fam("quick", one([60, 90, 120, 180, 240]), t => count(1, `Clear a Level in Under ${clock(t)}`, i => isLevel(i) && i.seconds < t, t < 120 ? 3 : 2)),
+            fam("clean", one(range(1, 4)), n => count(n, `Clear ${some(n, "a Level", "Levels")} With No Wrong Letters`, i => isLevel(i) && !i.mistakes, Math.min(4, n + 1))),
+            fam("bare", one(range(1, 4)), n => count(n, `Clear ${some(n, "a Level", "Levels")} Without Items`, i => isLevel(i) && !i.items, n)),
+            fam("number", one(range(1, 4)), n => count(1, `Clear a Level ${n} in Any World`, i => isLevel(i) && i.campaign.level === n, 2)),
+            fam("boss", [[1, 1], [1, 2], [1, 3], [2, 1]], (n, s) => count(n, n === 2 ? "Beat 2 Campaign Bosses" : s === 1 ? "Beat a Campaign Boss" : `Beat a Campaign Boss With ${s} Stars`, i => isLevel(i) && i.campaign.boss && i.campaign.stars >= s, 3 + (s > 1 ? 1 : 0)))
         ],
-        skill: [
-            { id: "nohint3", text: "Solve 3 Puzzles Without Check or Reveal", target: 3, add: i => (!i.checked && !i.revealed ? 1 : 0) },
-            { id: "clean3", text: "Solve 3 Puzzles Without a Wrong Letter", target: 3, add: i => (!i.mistakes ? 1 : 0) },
-            { id: "fast1", text: "Solve a 5×5 in Under 1:30", target: 1, add: i => (sizeNow() === 5 && i.seconds < 90 ? 1 : 0) },
-            { id: "archive3", text: "Solve 3 Puzzles From the Daily Archive", target: 3, add: i => (i.archive ? 1 : 0) },
-            { id: "worlds3", text: "Solve Puzzles in 3 Different Worlds", target: 3, set: () => (Worlds.current ? Worlds.current.id : null) }
+        // any boss fight: a campaign boss or the day's
+        boss: [
+            fam("win", one(range(1, 3)), n => count(n, `Win ${some(n, "a Boss Fight", "Boss Fights")}`, i => fight(i), n + 1)),
+            fam("block", one(range(1, 5)), n => total(n, `Block ${some(n, "a Boss Attack", "Boss Attacks")} and Win`, i => fight(i) && fight(i).blocks, Math.min(4, n))),
+            fam("combo", one(range(2, 4)), n => count(1, `Win a Fight With a ×${n} Combo`, i => fight(i) && fight(i).combo >= n, n)),
+            fam("ahead", one([85, 75, 65, 60, 50]), p => count(1, `Win a Fight With the Boss Under ${p}%`, i => fight(i) && fight(i).closest < p / 100, p < 65 ? 4 : 2)),
+            fam("quick", one([90, 120, 150, 180, 240, 300]), t => count(1, `Win a Boss Fight in Under ${clock(t)}`, i => fight(i) && i.seconds < t, 3)),
+            fam("powers", one(range(1, 4)), n => total(n, `Use ${some(n, "an Ability", "Abilities")} in a Winning Fight`, i => fight(i) && fight(i).used, 2)),
+            fam("unhurt", one(range(1, 4)), n => count(1, `Win While at Most ${some(n, "1 Attack Lands", "Attacks Land")}`, i => fight(i) && fight(i).hits <= n, n < 3 ? 4 : 3)),
+            fam("tidy", one([1, 3, 5, 8]), n => count(1, `Win a Fight With Under ${n + 1} Wrong Letters`, i => fight(i) && (i.mistakes || 0) <= n, 3))
+        ],
+        // stands in for the campaign's quest once every level is cleared
+        late: [
+            fam("solves", one(range(3, 8)), n => count(n, `Solve ${n} Puzzles`, () => true, n > 5 ? 3 : 2)),
+            fam("minutes", one([10, 15, 20, 25, 30]), n => total(n, `Spend ${n} Minutes on Puzzles You Solve`, i => Math.max(1, Math.round(i.seconds / 60)), 2)),
+            fam("squares", one(range(100, 300, 25)), n => total(n, `Fill In ${n} Squares`, i => i.squares, n > 200 ? 3 : 2)),
+            fam("big", one(range(1, 4)), n => count(n, `Solve ${some(n, "a Grid", "Grids")} Bigger Than 5×5`, i => i.size > 5, Math.min(4, n + 1))),
+            fam("minis", one(range(3, 7)), n => count(n, `Solve ${n} 5×5 Puzzles`, i => i.size === 5, 2)),
+            fam("rival", one([2, 3, 4, 5]), s => (s < 4 ? count(1, `Beat Today's Boss With ${s} Stars`, i => isBoss(i) && i.campaign.stars >= s, s + 1)
+                : count(1, s === 4 ? "Beat Today's Boss Using No Abilities" : "Beat Today's Boss and Block an Attack", i => isBoss(i) && fight(i) && (s === 4 ? !fight(i).used : fight(i).blocks > 0), 4)))
         ]
     };
-    // ---- once every campaign level is cleared, these stand in for the campaign's quests ----
-    const isBoss = i => !!(i.campaign && i.campaign.special === "daily");
-    const LATE = {
-        weekly: [
-            { id: "w-kinds", text: "Solve All Five Kinds of Daily", target: 5, set: i => (isDaily(i) ? (isBoss(i) ? "boss" : i.difficulty) : null) },
-            { id: "w-medium4", text: "Solve 4 Medium Dailies", target: 4, add: i => (isDaily(i) && !i.campaign && i.difficulty === "medium" ? 1 : 0) },
-            { id: "w-pure4", text: "Solve 4 Dailies Without Check or Reveal", target: 4, add: i => (isDaily(i) && !i.checked && !i.revealed ? 1 : 0) },
-            { id: "w-boss4", text: "Beat Today's Boss on 4 Days", target: 4, set: i => (isBoss(i) ? today() : null) },
-            { id: "w-quick4", text: "Solve 4 5×5s in Under 2:00", target: 4, add: i => (sizeNow() === 5 && i.seconds < 120 ? 1 : 0) },
-            { id: "w-archive6", text: "Solve 6 Puzzles From the Daily Archive", target: 6, add: i => (i.archive ? 1 : 0) }
+
+    const WEEK = {
+        dailies: [
+            fam("count", one([7, 9, 10, 12, 14, 16, 18, 20]), n => count(n, `Solve ${n} Dailies`, isDaily)),
+            fam("days", one(range(3, 6)), n => distinct(n, `Solve a Daily on ${n} Different Days`, i => (isDaily(i) ? today() : null))),
+            fam("kind", cross(GRIDS, range(2, 5)), (k, n) => count(n, `Solve ${n} ${NAME[k]} Dailies`, i => kindOf(i) === k)),
+            fam("bossdays", one(range(2, 5)), n => distinct(n, `Beat Today's Boss on ${n} Days`, i => (isBoss(i) ? today() : null))),
+            fam("kinds", one(range(3, 5)), n => distinct(n, n === 5 ? "Solve All Five Kinds of Daily" : `Solve ${n} Kinds of Daily`, kindOf)),
+            fam("points", one(range(800, 2500, 100)), n => total(n, `Earn ${n} Points From Dailies`, i => (isDaily(i) ? i.points : 0))),
+            fam("squares", one(range(150, 450, 25)), n => total(n, `Fill In ${n} Squares in Dailies`, i => (isDaily(i) ? i.squares : 0)))
         ],
-        daily: [
-            { id: "d-challenge", text: "Solve Today's Challenge", target: 1, add: i => (isDaily(i) && !i.campaign && i.difficulty === "challenge" ? 1 : 0) },
-            { id: "d-three", text: "Solve 3 Dailies", target: 3, add: i => (isDaily(i) ? 1 : 0) },
-            { id: "d-quick", text: "Solve Today's Easy in Under 1:00", target: 1, add: i => (isDaily(i) && !i.campaign && i.difficulty === "easy" && i.seconds < 60 ? 1 : 0) },
-            { id: "d-archive2", text: "Solve 2 Puzzles From the Archive", target: 2, add: i => (i.archive ? 1 : 0) }
+        speed: [
+            fam("dailies", cross([3, 4, 5, 6], [120, 150, 180, 240, 300]), (n, t) => count(n, `Solve ${n} Dailies in Under ${clock(t)} Each`, i => isDaily(i) && i.seconds < t)),
+            fam("kind", [...cross(["easy"], [2, 3, 4], [90, 120]), ...cross(["medium"], [2, 3, 4], [150, 180]), ...cross(["hard"], [2, 3], [240, 300]), ...cross(["challenge"], [2, 3], [480, 600])],
+                (k, n, t) => count(n, `Solve ${n} ${NAME[k]} Dailies in Under ${clock(t)}`, i => kindOf(i) === k && i.seconds < t)),
+            fam("best", [...cross(["easy"], [50, 60, 70]), ...cross(["medium"], [75, 90, 105]), ...cross(["hard"], [135, 150, 180]), ...cross(["challenge"], [270, 300, 360])],
+                (k, t) => count(1, `Solve ${a(k)} Daily in Under ${clock(t)}`, i => kindOf(i) === k && i.seconds < t)),
+            fam("small", cross([4, 6, 8], [90, 120, 150]), (n, t) => count(n, `Solve ${n} 5×5s in Under ${clock(t)}`, i => i.size === 5 && i.seconds < t)),
+            fam("archive", cross([3, 4, 5], [120, 150, 180]), (n, t) => count(n, `Solve ${n} Archive Puzzles Under ${clock(t)}`, i => i.archive && i.seconds < t)),
+            fam("boss", cross([2, 3], [150, 180, 240]), (n, t) => count(n, `Beat ${n} Bosses in Under ${clock(t)}`, i => fight(i) && i.seconds < t))
+        ],
+        accuracy: [
+            fam("clean", one(range(3, 10)), n => count(n, `Solve ${n} Puzzles Without a Wrong Letter`, i => !i.mistakes)),
+            fam("pure", one(range(3, 10)), n => count(n, `Solve ${n} Dailies Without Check or Reveal`, i => isDaily(i) && noHelp(i))),
+            fam("kindpure", cross(GRIDS, [2, 3, 4]), (k, n) => count(n, `Solve ${n} ${NAME[k]} Dailies With No Help`, i => kindOf(i) === k && noHelp(i))),
+            fam("kindclean", cross(GRIDS, [2, 3]), (k, n) => count(n, `Solve ${n} ${NAME[k]} Dailies With No Mistakes`, i => kindOf(i) === k && !i.mistakes)),
+            fam("nearly", one(range(5, 14)), n => count(n, `Solve ${n} Puzzles With 3 Wrong Letters at Most`, i => (i.mistakes || 0) <= 3)),
+            fam("sharp", cross([2, 3, 4], [150, 240]), (n, t) => count(n, `${n} Clean Solves in Under ${clock(t)} Each`, i => !i.mistakes && i.seconds < t))
+        ],
+        look: [
+            fam("any", cross(IDS, [3, 5]), (w, n) => count(n, `Solve ${n} Puzzles in the ${LOOKS[w]} World`, () => world() === w)),
+            fam("daily", cross(IDS, [3, 4]), (w, n) => count(n, `Solve ${n} Dailies in the ${LOOKS[w]} World`, i => isDaily(i) && world() === w)),
+            fam("clean", cross(IDS, [2, 3]), (w, n) => count(n, `${n} Clean Solves in the ${LOOKS[w]} World`, i => !i.mistakes && world() === w)),
+            fam("words", cross(IDS, [40, 60]), (w, n) => total(n, `Solve ${n} Answers in the ${LOOKS[w]} World`, i => (world() === w ? answers(i).length : 0))),
+            fam("tour", one(range(3, 9)), n => distinct(n, `Solve Puzzles in ${n} Different Worlds`, world)),
+            fam("dailytour", one(range(3, 7)), n => distinct(n, `Solve Dailies in ${n} Different Worlds`, i => (isDaily(i) ? world() : null))),
+            fam("kind", cross(IDS, GRIDS), (w, k) => count(2, `2 ${NAME[k]} Dailies in the ${LOOKS[w]} World`, i => kindOf(i) === k && world() === w)),
+            fam("archive", cross(IDS, [3, 5]), (w, n) => count(n, `${n} Archive Solves in the ${LOOKS[w]} World`, i => i.archive && world() === w))
+        ],
+        words: [
+            fam("letter", cross(COMMON, [20, 25, 30, 35, 40]), (x, n) => total(n, `Fill In ${n} Letter ${x}'s`, i => lettersIn(i, x))),
+            fam("rare", cross(RARE.slice(0, 8), [4, 6, 8]), (x, n) => total(n, `Fill In ${n} Letter ${x}'s`, i => lettersIn(i, x))),
+            fam("start", cross(["S", "P", "C", "B", "T", "A", "M", "D"], [8, 10, 12]), (x, n) => total(n, `Solve ${n} Answers Starting With ${x}`, i => starting(i, x))),
+            fam("end", cross(["S", "E", "T", "D", "Y", "R"], [8, 12, 16]), (x, n) => total(n, `Solve ${n} Answers Ending in ${x}`, i => ending(i, x))),
+            fam("long", cross([6], range(10, 30, 4)), (len, n) => total(n, `Solve ${n} Answers of ${len} Letters or More`, i => longOnes(i, len))),
+            fam("total", one(range(100, 280, 20)), n => total(n, `Solve ${n} Answers`, i => answers(i).length)),
+            fam("either", cross(choose(COMMON, 2), [35, 50, 65]), ([x, y], n) => total(n, `Fill In ${n} Letters That Are ${x} or ${y}`, i => lettersIn(i, x) + lettersIn(i, y)))
+        ],
+        archive: [
+            fam("count", one(range(4, 12)), n => count(n, `Solve ${n} Puzzles From the Archive`, i => i.archive)),
+            fam("kind", cross(GRIDS, [2, 3, 4]), (k, n) => count(n, `Solve ${n} ${NAME[k]} Puzzles From the Archive`, i => i.archive && i.difficulty === k)),
+            fam("weekdays", one(range(3, 7)), n => distinct(n, `Archive Puzzles From ${n} Different Weekdays`, i => (i.archive ? String(weekday(i)) : null))),
+            fam("dated", cross(range(0, 6), [2, 3, 4]), (d, n) => count(n, `Solve ${n} ${WEEKDAYS[d]} Puzzles From the Archive`, i => i.archive && weekday(i) === d)),
+            fam("clean", one(range(3, 7)), n => count(n, `${n} Archive Solves With No Wrong Letters`, i => i.archive && !i.mistakes)),
+            fam("pure", one(range(3, 8)), n => count(n, `${n} Archive Solves Without Check or Reveal`, i => i.archive && noHelp(i))),
+            fam("weekly", [["plain"], ["reveal"], ["help"], ["20"], ["30"]], v => count(1, v === "plain" ? "Solve the Puzzle of the Week" : v === "reveal" ? "Solve the Puzzle of the Week, No Reveals"
+                : v === "help" ? "Solve the Puzzle of the Week With No Help" : `Solve the Puzzle of the Week in ${v} Minutes`,
+                i => i.week && i.counted && (v === "plain" || (v === "reveal" ? !i.revealed : v === "help" ? noHelp(i) : i.seconds < Number(v) * 60))))
+        ],
+        campaign: [
+            fam("levels", one([5, 7, 8, 10, 12, 15]), n => count(n, `Clear ${n} Campaign Levels`, isLevel)),
+            fam("stars", one([8, 10, 12, 15, 20, 24]), n => total(n, `Earn ${n} Stars in the Campaign`, i => (isLevel(i) ? i.campaign.stars : 0))),
+            fam("three", one(range(2, 6)), n => count(n, `Get 3 Stars on ${n} Levels`, i => isLevel(i) && i.campaign.stars >= 3)),
+            fam("bosses", one(range(1, 3)), n => count(n, `Beat ${some(n, "a Campaign Boss", "Campaign Bosses")}`, i => isLevel(i) && i.campaign.boss)),
+            fam("clean", one(range(3, 8)), n => count(n, `Clear ${n} Levels With No Wrong Letters`, i => isLevel(i) && !i.mistakes)),
+            fam("bare", one(range(4, 10)), n => count(n, `Clear ${n} Levels Without Items`, i => isLevel(i) && !i.items)),
+            fam("quick", cross([3, 5], [120, 180, 240]), (n, t) => count(n, `Clear ${n} Levels in Under ${clock(t)} Each`, i => isLevel(i) && i.seconds < t))
+        ],
+        boss: [
+            fam("wins", one(range(3, 8)), n => count(n, `Win ${n} Boss Fights`, i => fight(i))),
+            fam("block", one([5, 8, 10, 12, 15]), n => total(n, `Block ${n} Attacks in Fights You Win`, i => fight(i) && fight(i).blocks)),
+            fam("counter", one(range(2, 5)), n => total(n, `Turn ${n} Attacks Back in Fights You Win`, i => fight(i) && fight(i).counters)),
+            fam("combo", cross([3, 4], [2, 3]), (c, n) => count(n, `Win ${n} Fights With a ×${c} Combo`, i => fight(i) && fight(i).combo >= c)),
+            fam("ahead", cross([2, 3, 4], [75, 60]), (n, p) => count(n, `Win ${n} Fights With the Boss Under ${p}%`, i => fight(i) && fight(i).closest < p / 100)),
+            fam("powers", one([4, 5, 6, 8, 10, 12]), n => total(n, `Use ${n} Abilities in Fights You Win`, i => fight(i) && fight(i).used)),
+            fam("bare", one(range(1, 3)), n => count(n, `Win ${some(n, "a Fight", "Fights")} Without Abilities or Items`, i => fight(i) && !fight(i).used))
+        ],
+        late: [
+            fam("solves", one([12, 15, 18, 20, 25]), n => count(n, `Solve ${n} Puzzles`, () => true)),
+            fam("minutes", one([45, 60, 75, 90, 120]), n => total(n, `Spend ${n} Minutes on Puzzles You Solve`, i => Math.max(1, Math.round(i.seconds / 60)))),
+            fam("squares", one([400, 500, 600, 700, 800]), n => total(n, `Fill In ${n} Squares`, i => i.squares)),
+            fam("big", one(range(4, 9)), n => count(n, `Solve ${n} Grids Bigger Than 5×5`, i => i.size > 5)),
+            fam("mix", cross([4, 6], [3, 5]), (d, x) => distinct(d + x, `Solve ${d} Dailies and ${x} Archive Puzzles`, () => null)),
+            fam("bossstars", one([6, 8, 10, 12]), n => total(n, `Earn ${n} Stars Against Today's Bosses`, i => (isBoss(i) ? i.campaign.stars : 0)))
         ]
     };
-    const COUNT = 8;                                         // quests a day, and a week
-    const QUEST = Object.fromEntries([...Object.values(POOL).flat(), ...LATE.weekly].map(q => [q.id, q]));
-    const DAY_POOL = [
-        { id: "d-easy", text: "Solve Today's Easy", target: 1, add: i => (isDaily(i) && i.difficulty === "easy" ? 1 : 0) },
-        { id: "d-medium", text: "Solve Today's Medium", target: 1, add: i => (isDaily(i) && i.difficulty === "medium" ? 1 : 0) },
-        { id: "d-hard", text: "Solve Today's Hard", target: 1, add: i => (isDaily(i) && i.difficulty === "hard" ? 1 : 0) },
-        { id: "d-two", text: "Solve 2 Dailies", target: 2, add: i => (isDaily(i) ? 1 : 0) },
-        { id: "d-boss", text: "Beat Today's Boss", target: 1, add: i => (i.campaign && i.campaign.special === "daily" ? 1 : 0) },
-        { id: "d-level", text: "Clear a Campaign Level", target: 1, add: i => (isLevel(i) ? 1 : 0) },
-        { id: "d-stars", text: "Get 3 Stars on a Campaign Level", target: 1, add: i => (isLevel(i) && i.campaign.stars >= 3 ? 1 : 0) },
-        { id: "d-archive", text: "Solve a Puzzle From the Archive", target: 1, add: i => (i.archive ? 1 : 0) },
-        { id: "d-clean", text: "Solve a Puzzle Without a Wrong Letter", target: 1, add: i => (!i.mistakes ? 1 : 0) },
-        { id: "d-nohint", text: "Solve a Daily Without Check or Reveal", target: 1, add: i => (isDaily(i) && !i.checked && !i.revealed ? 1 : 0) },
-        { id: "d-fast", text: "Solve a Puzzle in Under 2:00", target: 1, add: i => (i.seconds < 120 ? 1 : 0) }
-    ];
-    const HARD = { "d-hard": 3, "d-boss": 4, "d-stars": 3, "d-clean": 3, "d-fast": 3, "d-two": 2, "d-level": 2, "d-nohint": 2,
-        "d-challenge": 3, "d-three": 3, "d-quick": 2, "d-archive2": 2 };
-    const DAY_QUEST = Object.fromEntries([...DAY_POOL, ...LATE.daily].map(q => [q.id, q]));
-    const FROM_CAMPAIGN = new Set([...POOL.campaign.map(q => q.id), "d-level", "d-stars"]);
+    // (the two-part quest keeps each part to its own share)
+    for (const f of WEEK.late.filter(x => x.key === "mix")) f.make = (d, x) => ({ text: `Solve ${d} Dailies and ${x} Archive Puzzles`, target: d + x,
+        set: (i, had) => {
+            const part = isDaily(i) ? ["d", d] : i.archive ? ["a", x] : null;
+            if (!part) return null;
+            const n = had.filter(v => v[0] === part[0]).length;
+            return n < part[1] ? part[0] + n : null;
+        } });
+
+    // every quest, by its id ("d.speed.easy.90": a day's, the bank, the family, the variant)
+    const ALL = {};
+    for (const [scope, bank] of [["d", DAY], ["w", WEEK]])
+        for (const [cat, families] of Object.entries(bank))
+            for (const f of families) {
+                f.ids = f.variants.map(v => {
+                    const id = `${scope}.${cat}.${f.key}.${v.join("-")}`;
+                    ALL[id] = Object.assign(f.make(...v), { id, family: `${scope}.${cat}.${f.key}`, campaign: cat === "campaign" });
+                    if (!ALL[id].hard) ALL[id].hard = 1;
+                    return id;
+                });
+            }
+    const CATS = ["today", "speed", "accuracy", "look", "words", "archive", "campaign", "boss"];
+    const WEEK_CATS = ["dailies", "speed", "accuracy", "look", "words", "archive", "campaign", "boss"];
     const campaignDone = () => typeof Campaign !== "undefined" && Campaign.complete();
-    // the banks to pick from, as things stand
-    const weekBank = () => (campaignDone() ? [POOL.daily, LATE.weekly, POOL.skill] : Object.values(POOL));
-    const dayBank = () => (campaignDone() ? [...DAY_POOL.filter(q => !FROM_CAMPAIGN.has(q.id)), ...LATE.daily] : DAY_POOL);
-    // with the campaign finished, a campaign quest still open makes way for another, in the same place (so the place
-    // keeps its box); true if any did
-    function retire(s, late, bank, seed) {
+
+    // ---- picking: a pure function of the date, so everyone gets the same ----
+    // Each of the eight places has its own bank. A bank's families take turns (every one once before any comes round
+    // again, in a new order each time), and each turn a family shows its next variant, so a quest only returns after
+    // all of its family's others have had their turn.
+    const shuffled = (items, R) => items.map(x => [R(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+    const mix = text => U.rng(U.hash(text));
+    function turnOrder(name, size, cycle) {
+        const order = c => shuffled(Array.from({ length: size }, (_, i) => i), mix(`${name} turn ${c}`));
+        const now = order(cycle);
+        if (cycle > 0 && now[0] === order(cycle - 1)[size - 1]) [now[0], now[1]] = [now[1], now[0]];    // never twice running
+        return now;
+    }
+    function pick(bank, scope, cat, n) {
+        const families = bank[cat], size = families.length, cycle = Math.floor(n / size);
+        const f = families[turnOrder(`${scope} ${cat}`, size, cycle)[n % size]];
+        const order = shuffled(f.ids, mix(`${scope} ${cat} ${f.key}`));
+        return order[cycle % order.length];
+    }
+    // days and weeks counted from 1970 (the player's own calendar date)
+    const dayNumber = key => Math.round(Date.UTC(+key.slice(0, 4), +key.slice(4, 6) - 1, +key.slice(6)) / 864e5);
+    const weekNumber = sunday => Math.floor((dayNumber(sunday) - 3) / 7);
+    const dayPick = (day, cat) => pick(DAY, "d", cat === "campaign" && campaignDone() ? "late" : cat, dayNumber(day));
+    const weekPick = (week, cat) => pick(WEEK, "w", cat === "campaign" && campaignDone() ? "late" : cat, weekNumber(week));
+
+    // with the campaign finished, its quest still open makes way for another, in the same place (so the place keeps
+    // its box); true if it did
+    function retire(s, next) {
         if (!campaignDone()) return false;
         let changed = false;
         s.picks.forEach((id, k) => {
-            if (!FROM_CAMPAIGN.has(id) || s.done[id]) return;
-            const R = U.rng(seed + k * 31), free = list => shuffled(list.map(q => q.id).filter(x => !s.picks.includes(x)), R);
-            const next = free(late)[0] || free(bank)[0];
-            if (!next) return;
-            s.picks[k] = next;
+            if (!ALL[id] || !ALL[id].campaign || s.done[id]) return;
+            s.picks[k] = next();
             delete s.progress[id];
             delete s.sets[id];
             changed = true;
@@ -101,7 +310,7 @@ const Quests = (() => {
     }
     // the box a daily quest gives (the two hardest of the day are likelier to give one of a single kind)
     function dayBox(d, id) {
-        const top = d.picks.map((p, i) => [HARD[p] || 1, -i, p]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).slice(0, 2).map(x => x[2]);
+        const top = d.picks.map((p, i) => [ALL[p].hard, -i, p]).sort((x, y) => y[0] - x[0] || y[1] - x[1]).slice(0, 2).map(x => x[2]);
         return Boxes.kindFor(`${d.day} ${id}`, top.includes(id) ? 0.4 : 0.08);
     }
     const dayBonus = d => Boxes.kindFor(d.day + " all", 1);
@@ -116,40 +325,26 @@ const Quests = (() => {
     function weekOf(d = new Date()) { return dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay())); }   // its Sunday
     function nextReset() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay() + 7); }
     function nextDay() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); }
-    const shuffled = (ids, R) => ids.map(id => [R(), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
     // (swap = false: leave retiring campaign quests for later, while a solve that may have finished it is counted)
-    const retireWeek = s => retire(s, LATE.weekly, weekBank().flat(), Number(s.week) * 13);
-    const retireDay = s => retire(s, LATE.daily, dayBank(), Number(s.day) * 11);
+    const retireWeek = s => retire(s, () => weekPick(s.week, "campaign"));
+    const retireDay = s => retire(s, () => dayPick(s.day, "campaign"));
+    const usable = (s, scope) => s && s.v === VERSION && Array.isArray(s.picks) && s.picks.length === COUNT && s.picks.every(id => ALL[id] && id[0] === scope);
     function state(swap = true) {
         const week = weekOf();
         let s = U.store.get("quests", null);
-        if (!s || s.week !== week || s.v !== VERSION || !Array.isArray(s.picks)) s = { v: VERSION, week, picks: [], progress: {}, sets: {}, done: {}, granted: {}, badge: false };
-        else if (s.picks.length >= COUNT) {
-            if (swap && retireWeek(s)) U.store.set("quests", s);
-            return s;
-        }
-        // two of each sort, then two more from the rest (a week begun with fewer keeps its progress and gains these)
-        const R = U.rng(Number(week)), bank = weekBank();
-        const first = bank.flatMap(list => shuffled(list.map(q => q.id), R).slice(0, 2));
-        const rest = shuffled(bank.flat().map(q => q.id).filter(id => !first.includes(id)), R);
-        const all = [...first, ...rest];
-        s.picks = [...s.picks, ...all.filter(id => !s.picks.includes(id))].slice(0, COUNT);
-        if (swap) retireWeek(s);
-        U.store.set("quests", s);
+        if (!usable(s, "w") || s.week !== week) {
+            s = { v: VERSION, week, picks: WEEK_CATS.map(cat => weekPick(week, cat)), progress: {}, sets: {}, done: {}, granted: {}, badge: false };
+            U.store.set("quests", s);
+        } else if (swap && retireWeek(s)) U.store.set("quests", s);
         return s;
     }
     function dayState(swap = true) {
         const day = today();
         let s = U.store.get("dayquests", null);
-        if (!s || s.day !== day || s.v !== VERSION || !Array.isArray(s.picks)) s = { v: VERSION, day, picks: [], progress: {}, sets: {}, done: {}, granted: {}, bonus: false };
-        else if (s.picks.length >= COUNT) {
-            if (swap && retireDay(s)) U.store.set("dayquests", s);
-            return s;
-        }
-        const all = shuffled(dayBank().map(q => q.id), U.rng(Number(day) * 7 + 3));
-        s.picks = [...s.picks, ...all.filter(id => !s.picks.includes(id))].slice(0, COUNT);
-        if (swap) retireDay(s);
-        U.store.set("dayquests", s);
+        if (!usable(s, "d") || s.day !== day) {
+            s = { v: VERSION, day, picks: CATS.map(cat => dayPick(day, cat)), progress: {}, sets: {}, done: {}, granted: {}, bonus: false };
+            U.store.set("dayquests", s);
+        } else if (swap && retireDay(s)) U.store.set("dayquests", s);
         return s;
     }
 
@@ -157,10 +352,10 @@ const Quests = (() => {
     function advance(s, q, info) {
         const before = s.progress[q.id] || 0;
         if (q.set) {
-            const v = q.set(info);
-            if (v && !(s.sets[q.id] || []).includes(v)) (s.sets[q.id] = s.sets[q.id] || []).push(v);
+            const had = s.sets[q.id] || [], v = q.set(info, had);
+            if (v && !had.includes(v)) (s.sets[q.id] = had).push(v);
             s.progress[q.id] = (s.sets[q.id] || []).length;
-        } else s.progress[q.id] = before + (q.add(info) || 0);
+        } else s.progress[q.id] = before + (Number(q.add(info)) || 0);
         if (s.progress[q.id] >= q.target) s.done[q.id] = true;
         return s.progress[q.id] !== before;
     }
@@ -173,8 +368,8 @@ const Quests = (() => {
         const level = isLevel(info);
         const d = dayState(!level);
         for (const id of d.picks) {
-            const q = DAY_QUEST[id];
-            if (!q || d.done[id] || !advance(d, q, info)) continue;
+            const q = ALL[id];
+            if (d.done[id] || !advance(d, q, info)) continue;
             const kind = dayBox(d, id);
             moved.push({ id, scope: "Today", text: q.text, n: Math.min(q.target, d.progress[id]), target: q.target, done: !!d.done[id], reward: d.done[id] ? nameOf(kind) : null });
             if (d.done[id] && !d.granted[id]) { d.granted[id] = true; boxes.push([kind, q.text]); }
@@ -186,8 +381,8 @@ const Quests = (() => {
         }
         const s = state(!level);
         for (const id of s.picks) {
-            const q = QUEST[id];
-            if (!q || s.done[id] || !advance(s, q, info)) continue;
+            const q = ALL[id];
+            if (s.done[id] || !advance(s, q, info)) continue;
             moved.push({ id, scope: "This Week", text: q.text, n: Math.min(q.target, s.progress[id]), target: q.target, done: !!s.done[id], reward: s.done[id] ? `${nameOf(weekBoxes(s, id)[0])} +1` : null });
             if (s.done[id] && !s.granted[id]) { s.granted[id] = true; for (const kind of weekBoxes(s, id)) boxes.push([kind, q.text]); }
         }
@@ -244,7 +439,7 @@ const Quests = (() => {
         const todayEl = U.el("section", { class: "qx-day" },
             U.el("header", { class: "qx-sub" }, U.el("h3", { text: "Today" }), U.el("span", { text: dayAll ? "All Done · Back Tomorrow" : `New in ${timeLeft(nextDay())} · All Eight: One More Box` })),
             U.el("ol", { class: "qx-day-list" }, ...d.picks.map(id => {
-                const q = DAY_QUEST[id], n = Math.min(q.target, d.progress[id] || 0), done = !!d.done[id];
+                const q = ALL[id], n = Math.min(q.target, d.progress[id] || 0), done = !!d.done[id];
                 return U.el("li", { class: "qd" + (done ? " done" : "") },
                     U.el("span", { class: "qd-check", "aria-hidden": "true" }, done ? U.icon("check") : null),
                     U.el("span", { class: "qd-text", text: q.text + (q.target > 1 && !done ? ` (${n} of ${q.target})` : "") }),
@@ -252,7 +447,7 @@ const Quests = (() => {
             })));
         const weekHead = U.el("header", { class: "qx-sub" }, U.el("h3", { text: "This Week" }), U.el("span", { text: `New Quests in ${timeLeft(nextReset())}` }));
         const rows = s.picks.map(id => {
-            const q = QUEST[id], n = Math.min(q.target, s.progress[id] || 0), done = !!s.done[id];
+            const q = ALL[id], n = Math.min(q.target, s.progress[id] || 0), done = !!s.done[id];
             return U.el("li", { class: "qx" + (done ? " done" : "") },
                 U.el("span", { class: "qx-text" }, U.el("b", { text: q.text }), U.el("span", { class: "qx-bar", "aria-hidden": "true" }, U.el("i", { style: { width: (n / q.target * 100) + "%" } }))),
                 U.el("span", { class: "qx-n", text: done ? "Done" : `${n} of ${q.target}` }),
@@ -279,5 +474,5 @@ const Quests = (() => {
     }
     Bus.on("collection", () => { const el = document.getElementById("home-quests"); if (el && !el.closest("[hidden]")) draw(el); });
 
-    return { owns: id => Collection.owns(id), onWin, draw, badgeSvg, state, dayState };
+    return { owns: id => Collection.owns(id), onWin, draw, badgeSvg, state, dayState, bank: ALL, banks: { DAY, WEEK, CATS, WEEK_CATS }, dayPick, weekPick, looks: LOOKS };
 })();
