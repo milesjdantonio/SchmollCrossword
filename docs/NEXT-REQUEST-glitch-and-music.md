@@ -520,3 +520,9 @@ My vision: Phase 4 should sound like the final boss of an entire game, not just 
 
 
 its rlly low on usage right now, so save this entire prompt to an .md in docs, in we'll pick it up soon
+
+---
+
+## Added later the same day
+
+The boss backgrounds feel like a lot: there's way too much going on.

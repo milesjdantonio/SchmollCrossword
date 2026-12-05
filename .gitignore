@@ -42,3 +42,6 @@ src/main/resources/demo/loops/
 
 # copies of the secret bosses' songs, for listening
 docs/secret-boss-music/
+
+# the ability showcase video (too big for GitHub)
+docs/ability-video*
