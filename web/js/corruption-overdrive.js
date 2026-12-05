@@ -212,7 +212,7 @@ Corruption.extend(kit => {
     // ---- the spells: what each aims at, and what it does when it lands ----
     // the squares you've typed in, newest last (what a Rollback takes back)
     let history = [];
-    Bus.on("puzzle", () => { history = []; });
+    for (const when of ["puzzle", "resume"]) Bus.on(when, () => { history = []; });
     Bus.on("type", ({ row, col, letter }) => {
         if (!letter) return;
         history = history.filter(([r, c]) => r !== row || c !== col);
