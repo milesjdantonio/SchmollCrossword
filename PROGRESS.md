@@ -98,6 +98,9 @@ Bosses
 Music (nothing we already use; options on /demo to pick)
 - [x] Poseidon 3: put the "Before" song back (kept)
 - [ ] Human-made options: Poseidon 1 and 2, Sandworm 3, Lava Beast 3, 4, 5
+      Offered 2026-12-05, waiting on the user's letters: /demo/picks.html, three per slot, also for Celestial Rift 4
+      and Rainy City 3; licences in docs/MUSIC-OPTIONS.md. Nothing is in the game yet. After the pick: build-ups and
+      loops for the winners (build_oga.py), songs.json, CREDITS.txt, credits.json, the About card, NOTICE.md
 - [x] Good as they are: Lava 1-2, Sandworm 1-2, Squirrel 2, the level songs
 - [x] Remove the guitar sound option
 
