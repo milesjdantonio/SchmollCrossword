@@ -285,20 +285,80 @@
     // =========================================================================================
     // The Sunken Dunes: the Great Sandworm
     // =========================================================================================
-    // Sand Tornado: a funnel of sand crosses your board, and the letters it passes spin round and land out of order
+    // Sand Tornado: the sand lifts off the board and winds itself into the funnel
     D("m-tornado", async c => {
-        const b = board(), ps = pts(c), y0 = ps.length ? ps.reduce((s, p) => s + p.y, 0) / ps.length : b.top + b.height / 2;
-        add({ life: 1.5, draw(ctx, k, t) {
-            const x = lerp(b.left - 40, b.right + 40, ease(k)), top = y0 - b.height * 0.55;
-            for (let i = 0; i < 14; i++) {
-                const q = i / 13, y = lerp(top, y0 + 30, q), w = lerp(60, 10, q), a = t * 14 + i * 0.8;
-                ctx.globalAlpha = 0.5 * (1 - Math.abs(k - 0.5)); ctx.strokeStyle = pick(SAND); ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.ellipse(x + Math.sin(a) * 6, y, w, w * 0.22, 0, 0, TAU); ctx.stroke();
+        const b = board(), p = boardMid();
+        add({ life: 1.2, draw(ctx, k) {
+            ctx.lineCap = "round";
+            for (let i = 0; i < 22; i++) {
+                const q = (i / 22 + k * 1.7) % 1, a = i * 2.4 + k * 13, r = b.width * 0.62 * (1 - ease(k)) * (0.35 + q * 0.65);
+                ctx.globalAlpha = Math.sin(k * Math.PI) * 0.85; ctx.strokeStyle = SAND[i % SAND.length]; ctx.lineWidth = 2 + q * 4;
+                ctx.beginPath(); ctx.ellipse(p.x, p.y + (q - 0.5) * 50, r, r * 0.42, 0, a, a + 0.9); ctx.stroke();
             }
             ctx.globalAlpha = 1;
-            if (Math.random() < 0.8) spray({ x, y: y0 }, 3, { color: SAND, shape: "crumb", speed: [120, 300], size: [1.5, 3], g: 200, life: [0.4, 0.8] });
         } });
-        ps.forEach((p, i) => setTimeout(() => spray(p, 8, { color: SAND, shape: "dot", speed: [40, 120], size: [1.5, 3], g: 0, life: [0.4, 0.7] }), still() ? 0 : 200 + i * 60));
+        await hold(0.7);
+        FX.shake(6, 300);
+        spray(p, 40, { color: SAND, shape: "crumb", speed: [120, 320], size: [1.5, 3.5], g: 160, life: [0.4, 0.9] });
+        await hold(0.6);
+    });
+    // Tremor Sense: rings run through the sand under your board, listening
+    D("m-tremor", async c => {
+        const b = board(), p = { x: b.left + b.width / 2, y: b.bottom - 10 };
+        for (let i = 0; i < 4; i++) setTimeout(() => {
+            add({ life: 0.8, draw(ctx, k) { ctx.globalAlpha = 1 - k; ctx.strokeStyle = "#f2c24e"; ctx.lineWidth = 7 * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, ease(k) * b.width * 0.8, ease(k) * b.width * 0.22, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; } });
+            spray(p, 14, { color: SAND, shape: "crumb", angle: -Math.PI / 2, spread: 1.3, speed: [80, 200], size: [1.5, 3], g: 600, life: [0.4, 0.7], jitter: b.width / 3 });
+            FX.shake(3 + i * 2, 160);
+        }, still() ? 0 : i * 320);
+        await hold(1.7);
+    });
+    // the worm's maw bursts up out of the square it heard, gapes, and snaps shut
+    D("breach", async c => {
+        const p = c.cells.length ? pts(c)[0] : boardMid(), s = 62 * Spells.unit();
+        const disc = (ctx, r, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(0, 0, Math.max(0, r), 0, TAU); ctx.fill(); };
+        add({ life: 1.1, draw(ctx, k) {
+            const up = Math.sin(Math.min(1, k * 3.2) * Math.PI / 2) * (1 + Math.sin(Math.min(1, k * 3.2) * Math.PI) * 0.22);
+            const shut = k < 0.5 ? 0 : Math.min(1, (k - 0.5) * 7), R = s * up * (k > 0.74 ? 1 - (k - 0.74) / 0.26 : 1);
+            if (R <= 1) return;
+            ctx.save(); ctx.translate(p.x, p.y);
+            ctx.fillStyle = "#a8702e"; ctx.beginPath(); ctx.ellipse(0, R * 0.78, R * 1.7, R * 0.52, 0, 0, TAU); ctx.fill();
+            ctx.rotate(shut * 0.5 - k * 0.4);
+            for (let i = 0; i < 12; i++) { ctx.save(); ctx.rotate(i * TAU / 12); ctx.translate(R, 0); ctx.fillStyle = i % 2 ? "#c4621e" : "#e08a34"; ctx.strokeStyle = "#3a1c0a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, R * 0.3, R * 0.27, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); }
+            disc(ctx, R * 1.04, "#d9742a"); disc(ctx, R * 0.86, "#6a1c10"); disc(ctx, R * 0.56, "#3a0c08");
+            if (shut < 1) disc(ctx, R * 0.24 * (1 - shut), "#ffd35a");
+            ctx.fillStyle = "#fff4dc"; ctx.strokeStyle = "#5a2c10"; ctx.lineWidth = 1.5;
+            [[10, 0.86, 0.34, 0.62, 0.2], [7, 0.52, 0.24, 0.34, 0.24]].forEach(([n, rim, len, bite, w], ring) => {
+                for (let i = 0; i < n; i++) {
+                    const a = i * TAU / n + ring * 0.3, tip = R * (rim - len - (bite - len) * shut);
+                    ctx.beginPath(); ctx.moveTo(Math.cos(a - w) * R * rim, Math.sin(a - w) * R * rim); ctx.lineTo(Math.cos(a) * Math.max(0, tip), Math.sin(a) * Math.max(0, tip)); ctx.lineTo(Math.cos(a + w) * R * rim, Math.sin(a + w) * R * rim); ctx.closePath(); ctx.fill(); ctx.stroke();
+                }
+            });
+            ctx.restore();
+        } });
+        spray(p, 46, { color: SAND, shape: "crumb", speed: [140, 420], size: [2, 4.5], g: 700, life: [0.5, 1] });
+        ring(p, { color: "#e8a24a", r: s * 3, width: 9, life: 0.5 });
+        await hold(0.6);
+        FX.shake(9, 220);
+        spray(p, 22, { color: SAND, shape: "crumb", speed: [90, 260], size: [2, 3.5], g: 700, life: [0.4, 0.8] });
+        await hold(0.6);
+    });
+    // Excavation: the sand pours over your letters
+    D("m-excavate", async c => {
+        const b = board();
+        for (let i = 0; i < 20; i++) setTimeout(() => spray({ x: b.left + rnd(0, b.width), y: b.top - 14 }, 10, { color: SAND, shape: "dot", angle: Math.PI / 2, spread: 0.2, speed: [220, 420], size: [1.5, 3], g: 500, life: [0.5, 0.9] }), still() ? 0 : i * 45);
+        await hold(1.5);
+    });
+    // The Pharaoh's Scales: a golden light draws a line down the middle of your board
+    D("m-scales", async c => {
+        const b = board(), x = b.left + b.width / 2;
+        add({ life: 1.4, draw(ctx, k) {
+            const y = lerp(b.top - 60, b.bottom + 20, ease(Math.min(1, k * 1.8)));
+            ctx.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1;
+            const g = ctx.createLinearGradient(x - 26, 0, x + 26, 0); g.addColorStop(0, "rgba(242,194,78,0)"); g.addColorStop(0.5, "rgba(255,240,180,.95)"); g.addColorStop(1, "rgba(242,194,78,0)");
+            ctx.fillStyle = g; ctx.fillRect(x - 26, b.top - 60, 52, y - b.top + 60);
+            ctx.globalAlpha = 1;
+            if (k < 0.55 && Math.random() < 0.8) spray({ x, y }, 3, { color: ["#ffe08a", "#fff6d0"], shape: "star", speed: [60, 200], size: [2, 4], g: 100, life: [0.3, 0.7] });
+        } });
         await hold(1.5);
     });
     // Sand Dive: sand pours over your board and the worm arcs through it, swallowing letters
@@ -338,29 +398,6 @@
         } });
         spray(p, 30, { color: SAND, shape: "dot", speed: [60, 140], size: [1.5, 3], g: 0, drag: 2, life: [0.6, 1.2], jitter: 40 });
         await hold(1.6);
-    });
-    // Worm Sign: a ridge of sand rips diagonally through your board and the letters on it are thrown up
-    D("m-wormsign", async c => {
-        const ghosts = letterGhosts(c.cells), ps = pts(c).sort((p, q) => p.y - q.y), path = [];
-        if (ps.length) {
-            const a = ps[0], z = ps[ps.length - 1], dx = (z.x - a.x) / Math.max(1, ps.length), dy = (z.y - a.y) / Math.max(1, ps.length);
-            add({ life: 1.1, draw(ctx, k) { const q = lerp(-1, ps.length, k); path.push([a.x + dx * q + Math.sin(k * 30) * 4, a.y + dy * q]); mound(ctx, path, "#c9974f", k); } });
-        }
-        ps.forEach((p, i) => setTimeout(() => { spray(p, 12, { color: SAND, shape: "crumb", angle: -Math.PI / 2, spread: 0.6, speed: [160, 320], size: [2, 4], g: 800, life: [0.4, 0.8] }); if (ghosts[i]) leave([ghosts[i]], "pop"); }, still() ? 0 : i * 1100 / Math.max(1, ps.length)));
-        await hold(1.4);
-    });
-    // Sand Pillar: a pillar of sand rises under a column, grains streaming off it
-    D("m-pillar", async c => {
-        const col = F().pillarCol ?? 0, top = cellAt(0, col), b = board(), r = top ? rect(top) : b, x = r.left, w = r.width;
-        add({ life: 2, draw(ctx, k) {
-            const h = b.height * ease(Math.min(1, k * 2.5)), y = b.bottom - h;
-            ctx.globalAlpha = (k > 0.8 ? (1 - k) / 0.2 : 1) * 0.55;
-            const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, "#a87a3c"); g.addColorStop(0.5, "#f2d39a"); g.addColorStop(1, "#a87a3c");
-            ctx.fillStyle = g; ctx.fillRect(x + 3, y, w - 6, h);
-            ctx.globalAlpha = 1;
-            if (Math.random() < 0.6) spray({ x: x + rnd(0, w), y }, 2, { color: SAND, shape: "dot", speed: [20, 80], size: [1.5, 2.5], g: 400, life: [0.4, 0.8] });
-        } });
-        await hold(2);
     });
 
     // =========================================================================================
@@ -809,25 +846,6 @@
         for (let i = 0; i < 16; i++) setTimeout(() => spray({ x: b.left + rnd(0, b.width), y: b.top - 8 }, 12, { color: SAND, shape: "crumb", angle: Math.PI / 2, spread: 0.18, speed: [180, 360], size: [2, 3.5], g: 520, life: [0.6, 1.1] }), still() ? 0 : i * 70);
         for (let i = 0; i < 3; i++) setTimeout(() => ring(boardMid(), { color: "#c9974f", r: b.width * 0.55, width: 10, life: 0.8 }), still() ? 0 : 350 + i * 260);
         await hold(1.5);
-    });
-    // Scarab Swarm: beetles scuttle across every row, and each carries a letter off with it
-    D("m-scarab", async c => {
-        const b = board(), n = size(), h = b.height / n, ghosts = letterGhosts(c.cells), u = Spells.unit();
-        add({ life: 1.7, draw(ctx, k) {
-            for (let i = 0; i < n * 4; i++) {
-                const dir = Math.floor(i / 4) % 2 ? -1 : 1, q = k * 1.5 - (i % 4) * 0.1;
-                if (q < 0 || q > 1) continue;
-                const x = dir > 0 ? lerp(b.left - 40, b.right + 40, q) : lerp(b.right + 40, b.left - 40, q), y = b.top + h * (Math.floor(i / 4) + 0.5) + Math.sin(q * 28 + i) * 7, s = 9 * u;
-                ctx.strokeStyle = "#0d2a20"; ctx.lineWidth = 1.6;
-                for (const leg of [-1, 0, 1]) for (const side of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + leg * s * 0.5, y); ctx.lineTo(x + leg * s * 0.8 + Math.sin(q * 90 + leg) * 2, y + side * s * 1.1); ctx.stroke(); }
-                ctx.fillStyle = "#1f7a5c"; ctx.beginPath(); ctx.ellipse(x, y, s, s * 0.72, 0, 0, TAU); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = "#d9b04a"; ctx.beginPath(); ctx.arc(x + dir * s, y, s * 0.4, 0, TAU); ctx.fill();
-                ctx.beginPath(); ctx.moveTo(x - s * 0.8, y); ctx.lineTo(x + s * 0.7, y); ctx.stroke();
-            }
-        } });
-        await hold(0.55);
-        await leave(ghosts, "blow", { stagger: 110 });
-        await hold(0.6);
     });
     // The Hourglass: a great glass drops in over the board, turns itself over and starts to run
     D("m-hourglass", async c => {

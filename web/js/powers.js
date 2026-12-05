@@ -386,13 +386,11 @@ const Powers = (() => {
     // ---------------------------------------------------------------------------------------------
     // the secret bosses' own moves sound like their nearest cousins
     Object.assign(BSND, { 
-        tornado: BSND.trumpet || BSND.gale, sanddive: BSND.sandblast, sandball: BSND.sandblast,
         
-        sinkhole: BSND.quake, wormsign: BSND.shift, pillar: BSND.sandblast,
-        fumes: BSND.darkcreep, cinder: BSND.flare,
         
-        quicksand: BSND.sandblast, scarab: BSND.acorns, wraps: BSND.darkcreep,
-        fuse: BSND.flare });
+        sinkhole: BSND.quake,         fumes: BSND.darkcreep, cinder: BSND.flare,
+        
+                fuse: BSND.flare });
     Object.assign(BSND, {
         lavacols: () => { N(240, 900, 0, 1.1, 0.2, { type: "lowpass" }); T(62, 92, "sine", 0, 1.1, 0.22, { vib: 8 }); [0.45, 0.75].forEach(t => T(210, 90, "triangle", t, 0.16, 0.12)); },
         pyroclast: () => { [0, 0.16, 0.3, 0.47].forEach((t, i) => { T(900 - i * 130, 160, "triangle", t, 0.2, 0.07); T(110 - i * 12, 45, "sine", t + 0.2, 0.22, 0.25); N(700, 200, t + 0.2, 0.14, 0.1, { q: 1 }); }); },
@@ -415,6 +413,17 @@ const Powers = (() => {
         undertow: () => { T(1100, 950, "triangle", 0, 0.12, 0.08); [0.1, 0.2, 0.3].forEach(t => N(2600, 1900, t, 0.04, 0.07, { q: 6 })); T(200, 38, "sine", 0.4, 0.9, 0.26); N(600, 90, 0.45, 0.8, 0.07, { q: 1 }); },
         siren: () => { [[72, 0, 0.5], [76, 0.42, 0.4], [79, 0.76, 0.4], [75, 1.1, 0.7]].forEach(([n, t, d]) => { T(M(n), M(n) * 1.012, "sine", t, d, 0.085, { vib: 6 }); T(M(n + 12), null, "sine", t + 0.04, d, 0.018, { vib: 6 }); }); },
         drown: () => { T(740, 130, "triangle", 0, 0.8, 0.08, { vib: 11 }); for (let i = 0; i < 6; i++) T(480 - i * 55, 640 - i * 60, "sine", 0.15 + i * 0.13, 0.09, 0.08); N(350, 80, 0.6, 0.6, 0.1, { q: 0.8 }); }
+    });
+    // the Sandworm's
+    Object.assign(BSND, {
+        tornado: () => { for (let i = 0; i < 8; i++) N(400 + i * 130, 1500 - i * 80, i * 0.17, 0.22, 0.05 + (i % 2) * 0.03, { q: 3.5 }); T(95, 240, "sine", 0, 1.5, 0.09, { vib: 11 }); },
+        sanddive: () => { N(3200, 500, 0, 0.7, 0.07, { q: 0.7 }); [0.45, 0.72, 0.99].forEach((t, i) => { T(105 - i * 14, 48, "sine", t, 0.22, 0.28); N(500, 120, t, 0.18, 0.09, { q: 1 }); }); },
+        sandball: () => { for (let i = 0; i < 14; i++) { const t = i * i * 0.0062; N(260 + i * 20, 140, t, 0.05, 0.1, { q: 2 }); } T(60, 90, "triangle", 0, 1.1, 0.14); T(140, 45, "sine", 1.12, 0.3, 0.28); },
+        quicksand: () => { [0, 0.24, 0.43, 0.7, 0.86].forEach((t, i) => { T(190 - (i % 3) * 30, 90, "sine", t, 0.16, 0.2); T(320 + i * 25, 560, "sine", t + 0.11, 0.06, 0.07); }); N(300, 80, 0, 1.1, 0.06, { q: 1.4 }); },
+        tremor: () => { [0, 0.34, 0.6, 0.8, 0.95].forEach((t, i) => { T(52 + i * 5, 34, "sine", t, 0.25, 0.14 + i * 0.045); }); N(120, 300, 0.2, 1.1, 0.07, { q: 1.1 }); },
+        excavate: () => { [0, 0.2, 0.4, 0.6].forEach((t, i) => N(i % 2 ? 4200 : 2300, i % 2 ? 2200 : 4300, t, 0.17, 0.065, { q: 2.4 })); [79, 86].forEach((n, i) => T(M(n), null, "sine", 0.85 + i * 0.14, 0.45, 0.04)); },
+        scales: () => { [0, 0.09, 0.16].forEach(t => N(3600, 2800, t, 0.03, 0.07, { q: 7 })); [[196, 0.3], [233, 0.72]].forEach(([f, t]) => { T(f, f * 0.99, "triangle", t, 1, 0.09); T(f * 2.76, f * 2.74, "sine", t, 0.5, 0.03); }); },
+        wraps: () => { [0, 0.22, 0.4, 0.55, 0.68].forEach((t, i) => N(700 + i * 120, 2100 + i * 160, t, 0.19 - i * 0.02, 0.075, { q: 1.6 })); T(160, 150, "triangle", 0.78, 0.5, 0.05, { vib: 4 }); }
     });
     // the Giant Squirrel's
     Object.assign(BSND, {
@@ -548,14 +557,14 @@ const Powers = (() => {
             B("Siren Song", "🎵", "siren", 15, "sets a siren singing: your cursor keeps being called away to other words until you finish 2", { proj: "🎵", aura: ["🎵", "🫧"], motion: "orbit" }),
             B("Drowned Words", "💧", "drown", 1, "drags your longest finished word under, every letter of it", { proj: "🌊", aura: ["🌊", "💧"], motion: "drift" })],
 
-        dunes: [B("Sand Tornado", "🌪️", "tornado", 1, "sends a sand tornado across your board that scrambles the letters in its path", { proj: "🌪️", aura: ["🟫", "💨"], motion: "swirl" }),
+        dunes: [B("Sand Tornado", "🌪️", "tornado", 13, "sets a sand tornado loose on your board: it wanders, sucks up your letters and flings them where they don't belong (click it 4 times)", { proj: null, aura: ["🟫", "💨"], motion: "swirl" }),
             B("Sand Dive", "🪱", "sanddive", 10, "covers your board in sand and dives through it, taking letters with it", { proj: "🪱", aura: ["🟫", "💥"], motion: "fall" }),
             B("Sand Ball", "🟤", "sandball", 0, "rolls a ball of sand that turns into 5 letters on its board: break it first and the letters are yours", { proj: "🟤", aura: ["🟫", "✨"], motion: "orbit" }),
             B("Sinkhole", "🕳️", "sinkhole", 10, "opens a sinkhole that swallows a neighbouring square every second and a half (click where it started to fill it)", { proj: "🕳️", aura: ["🟫", "💥"], motion: "fall" }),
-            B("Worm Sign", "〰️", "wormsign", 1, "burrows a diagonal line through your board, digging out every letter on it", { proj: "🪱", aura: ["🟫", "〰️"], motion: "drift" }),
-            B("Sand Pillar", "🏛️", "pillar", 10, "raises a pillar of sand under a column: its letters slide down a square every 2 seconds", { proj: "🏛️", aura: ["🟫", "💨"], motion: "rise" }),
+            B("Tremor Sense", "〰️", "tremor", 16, "listens through the sand: type too fast and it breaches under your cursor, swallowing your word", { proj: null, aura: ["🟫", "〰️"], motion: "drift" }),
+            B("Excavation", "🔍", "excavate", 15, "buries your letters in sand: sweep your pointer back and forth over each one to brush it clean, or it stays buried", { proj: null, aura: ["🟫", "✨"], motion: "fall" }),
             B("Quicksand", "🟤", "quicksand", 14, "turns your board soft: a letter sinks 5 seconds after you type it unless its word is finished", { proj: "🟤", aura: ["🟫", "💨"], motion: "fall" }),
-            B("Scarab Swarm", "🪱", "scarab", 1, "sends a swarm that carries a letter off every row", { proj: "🟤", aura: ["🟫", "✨"], motion: "drift" }),
+            B("The Pharaoh's Scales", "🏛️", "scales", 12, "weighs the two halves of your board: have as many letters on one side as the other when time is up, or the heavy side crumbles", { proj: null, aura: ["🏛️", "✨"], motion: "orbit" }),
             B("The Hourglass", "🕰️", "hourglass", 12, "turns an hourglass: finish a word before it runs out or the worm gains 6 letters", { proj: "🕰️", aura: ["🟫", "✨"], motion: "orbit" }),
             B("Mummy Wraps", "📜", "wraps", 16, "wraps 3 of your clues in old linen: each word you finish unwraps one", { proj: "📜", aura: ["📜", "💨"], motion: "swirl" })],
 

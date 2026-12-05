@@ -60,6 +60,9 @@ Bosses
       keeps turning; Barnacle Reef spreads; Drowned Words takes a whole word; Undertow kept. Own synth sounds
 - Noticed (not asked): leaving a boss fight and coming back ends whatever the boss had on your board
 - [ ] Sandworm: sand tornado looks better, own sound; weak moves replaced; corruption all new
+      Moves done and seen in the test browser (2026-12-05): Sand Tornado wanders, carries letters off, 4 clicks; new
+      Tremor Sense (replaces Worm Sign), Excavation (replaces Scarab Swarm; brush by sweeping, touch too: untested),
+      The Pharaoh's Scales (replaces Sand Pillar); own sounds for all. Left: corruption.
 - [ ] Lava Beast: Magma Core ability 5th not 10th; Lava Lamp reworked; Lava Columns' rocks go down; moves much
       stronger (rock, crystal, lava); corruption all new
 - [ ] Supercharged Glitch: no "glass cannon" wording anywhere; Feedback Loop replaced; reused moves, effects, sounds
