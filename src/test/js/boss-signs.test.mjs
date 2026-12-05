@@ -73,3 +73,11 @@ test("each secret world's reveal has its own soundtrack, in place of beeps", asy
     assert.doesNotMatch(heist, /s\.tone\(/);
     assert.doesNotMatch(travel.slice(travel.indexOf("S.rift = {"), travel.indexOf("async function perform(")), /s\.tone\(/);
 });
+
+test("every icon of a move or ability is one of the game's drawn icons (no emoji reaches the page)", () => {
+    const glyphs = read("js/glyphs.js");
+    const table = glyphs.slice(glyphs.indexOf("const EMOJI = {"), glyphs.indexOf("// the emoji we look for"));
+    const missing = [...MOVES, ...ABILITIES].map(m => m.icon.replace(/\uFE0F/g, "")).filter(i => !table.includes(`"${i}"`) && !table.includes(`"${i}\uFE0F"`));
+    assert.deepEqual([...new Set(missing)], []);
+});
+

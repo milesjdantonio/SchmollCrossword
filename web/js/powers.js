@@ -503,7 +503,7 @@ const Powers = (() => {
             B("Cinders", "🔥", "cinder", 10, "drops cinders on 3 empty squares: a wrong letter typed there burns away", { proj: "🔥", aura: ["🔥", "✨"], motion: "fall" }),
             B("Obsidian Crust", "🟥", "crust", 1, "crusts 4 squares over with black glass: a right letter beside one cracks it, or click it 5 times", { proj: "🟥", aura: ["🔥", "💥"], motion: "fall" }),
             B("Steam Geyser", "💨", "geyser", 1, "blasts your middle row up a row; letters with nowhere to land are lost", { proj: "💨", aura: ["💨", "💧"], motion: "rise" }),
-            B("False Slag", "🫠", "slag", 1, "casts 3 false letters that look locked in: click each twice to shatter it", { proj: "🫠", aura: ["🔥", "✨"], motion: "pop" }),
+            B("False Slag", "🪨", "slag", 1, "casts 3 false letters that look locked in: click each twice to shatter it", { proj: "🪨", aura: ["🔥", "✨"], motion: "pop" }),
             B("Long Fuse", "🔥", "fuse", 14, "lights a fuse along your longest word that burns a letter every 2 seconds: finish a word to snuff it", { proj: "🔥", aura: ["🔥", "✨"], motion: "spark" })]
 
     };

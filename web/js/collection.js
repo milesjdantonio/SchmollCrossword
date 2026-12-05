@@ -201,7 +201,7 @@ const Collection = (() => {
     function store() {
         const r = U.store.get("rewards", null) || {};
         const str = k => (typeof r[k] === "string" ? r[k] : "");
-        return { owned: Array.isArray(r.owned) ? r.owned : [], badges: Array.isArray(r.badges) ? r.badges : [], boxes: Array.isArray(r.boxes) ? r.boxes : [],
+        return { owned: Array.isArray(r.owned) ? r.owned : [], badges: Array.isArray(r.badges) ? r.badges : [], mastered: Array.isArray(r.mastered) ? r.mastered : [], boxes: Array.isArray(r.boxes) ? r.boxes : [],
             icon: str("icon"), banner: str("banner"), finish: str("finish"), letters: str("letters"), effect: str("effect"), trail: str("trail"), highlight: str("highlight"),
             ink: /^#[0-9a-f]{6}$/i.test(r.ink) ? r.ink : "" };          // ink: your own letter colour ("" = the font's)
     }

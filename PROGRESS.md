@@ -943,7 +943,8 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 - [x] Collection gallery (2026-12-04: a Gallery tab in the Everbook: hero, a card a world with boss and companion,
       counts, a way into the Collection)
 - [x] Skill encyclopedia (2026-12-04: each skill opens to a tip, a worked example and a Practise button)
-- [x] World-completion rewards (2026-12-04: three stars on every level pays 150 coins and 2 reward boxes, once)
+- [x] World-completion rewards (2026-12-04: three stars on every level pays 150 coins and 2 reward boxes, once;
+      remembered with the rewards, so erasing the campaign can't pay a world twice)
 
 ### Phase 10: Clue rewrite
 - [ ] Rewrite the bare-synonym clues in every campaign puzzle. Two batches (2026-12-04): the 600 commonest one-word

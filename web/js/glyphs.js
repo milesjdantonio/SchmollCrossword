@@ -256,11 +256,11 @@ const Glyph = (() => {
     const EMOJI = {
         "✨": "sparkle", "🔥": "flame", "🫧": "bubble", "💨": "wind", "🌬": "wind", "🌰": "acorn", "🥜": "peanut", "🌿": "leaf", "🍃": "leaf", "★": "star", "⭐": "star", "🌟": "star",
         "☆": "star2", "🌊": "wave", "⚡": "bolt", "🌩": "stormCloud", "🌀": "swirl", "❄": "snowflake", "🌨": "snowCloud", "🌋": "volcano", "🟫": "sq-brown", "🟤": "dot-brown",
-        "💧": "drop", "💦": "splash", "👻": "ghost", "♨": "steam", "💥": "burst", "💢": "anger", "🔒": "lock", "🔓": "unlock", "🧊": "ice", "🥶": "cold", "☁": "cloud", "🌫": "fog",
+        "💧": "drop", "💦": "splash", "〰": "wave", "👻": "ghost", "♨": "steam", "💥": "burst", "💢": "anger", "🔒": "lock", "🔓": "unlock", "🧊": "ice", "🥶": "cold", "☁": "cloud", "🌫": "fog",
         "🌧": "rainCloud", "☀": "sun", "🌅": "sunrise", "📜": "scroll", "📄": "page", "📃": "page", "🗞": "news", "⇄": "swap", "🔀": "shuffle", "🔁": "arrowsCycle", "🔄": "arrowsCycle",
         "🌱": "seedling", "🌾": "wheat", "🍀": "clover", "☘": "clover", "🐚": "shell", "🦪": "oyster", "🐿": "squirrel", "✓": "check", "✔": "check", "✅": "check", "🧱": "brick",
         "🕳": "hole", "⚫": "dot-black", "⚪": "dot-white", "🪞": "mirror", "💫": "sparkle", "✦": "sparkle", "✧": "sparkle", "✳": "asterisk", "✴": "sparkle", "❇": "sparkle", "✱": "asterisk",
-        "⏳": "hourglass", "⌛": "hourglass", "⏱": "stopwatch", "⏲": "stopwatch", "🌑": "newMoon", "🌙": "moon", "☾": "moon", "⛓": "chains", "⌫": "eraser", "💤": "sleep", "⚠": "warning",
+        "⏳": "hourglass", "⌛": "hourglass", "🕰": "hourglass", "⏱": "stopwatch", "⏲": "stopwatch", "🌑": "newMoon", "🌙": "moon", "☾": "moon", "⛓": "chains", "⌫": "eraser", "💤": "sleep", "⚠": "warning",
         "🕯": "candle", "🪔": "lamp", "🐛": "bug", "🪱": "worm", "🪙": "coin", "☂": "umbrella", "🦂": "scorpion", "🌹": "rose", "🌸": "cherry", "🌼": "blossom", "🌺": "hibiscus",
         "❀": "florette", "✿": "florette", "🥀": "wilted", "🧽": "sponge", "🍬": "candy", "🍭": "lolly", "🍡": "dango", "🧁": "cupcake", "🥧": "pie", "🍯": "honey", "🧈": "butter",
         "🍋": "lemon", "🏛": "temple", "🏜": "dunes", "✏": "pencil", "✎": "pencil", "🖊": "pencil", "🖍": "crayon", "🖋": "fountain", "✒": "fountain", "🔊": "speaker", "🔉": "speaker",
@@ -278,7 +278,7 @@ const Glyph = (() => {
         "✕": "cross", "❌": "cross", "✖": "cross", "☾": "moon", "🌙": "moon", "🌞": "sun"
     };
     // the emoji we look for (anything pictographic, plus the arrows and symbols the game used as icons)
-    const FIND = /(?:[\u{1F000}-\u{1FAFF}]|[←-⇿⌀-⏿☀-➿⬀-⯿])️?/gu;
+    const FIND = /(?:[\u{1F000}-\u{1FAFF}]|[←-⇿⌀-⏿☀-➿⬀-⯿〰])️?/gu;
     const keyOf = e => (e || "").replace(/️/g, "");
     const nameOf = key => I[key] ? key : EMOJI[keyOf(key)] || null;
     const has = text => typeof text === "string" && (FIND.lastIndex = 0, FIND.test(text));

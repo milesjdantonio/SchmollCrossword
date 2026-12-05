@@ -53,7 +53,6 @@ const Campaign = (() => {
         }
         if (mine.arrived != null || theirs.arrived != null) out.arrived = Math.max(mine.arrived ?? -1, theirs.arrived ?? -1);
         if (mine.storySeen || theirs.storySeen) out.storySeen = true;
-        if (mine.mastered || theirs.mastered) out.mastered = { ...(mine.mastered || {}), ...(theirs.mastered || {}) };
         if (mine.heists || theirs.heists) out.heists = { ...(mine.heists || {}), ...(theirs.heists || {}) };
         if (mine.visited || theirs.visited) out.visited = { ...(mine.visited || {}), ...(theirs.visited || {}) };
         if (mine.specials || theirs.specials) {                                       // attempts only ever go up
@@ -437,8 +436,11 @@ const Campaign = (() => {
         if (!map || typeof Boxes === "undefined") return [];
         const got = [];
         map.forEach((s, si) => {
-            if ((data.mastered && data.mastered[s.world]) || worldStars(si) < LV(si).length * 3) return;
-            (data.mastered = data.mastered || {})[s.world] = true;
+            if (worldStars(si) < LV(si).length * 3) return;
+            const r = Collection.store();                       // read fresh: another tab may have claimed it
+            if (r.mastered.includes(s.world)) return;
+            r.mastered.push(s.world);
+            Collection.save(r);
             data.coins = (data.coins || 0) + MASTERY.coins;
             for (let i = 0; i < MASTERY.boxes; i++) Boxes.add("general", `${Worlds.byId[s.world].name} Mastered`);
             got.push(s.world);
@@ -1981,8 +1983,9 @@ const Campaign = (() => {
                 U.el("p", { class: "eb-prose", text: "Pick a stop on the road to open its page, then press Play. Pick it again to start straight away." }));
             const row = (name, sub, fn) => U.el("li", {}, U.el("button", { type: "button", onclick: fn }, U.el("span", {}, name, U.el("small", { text: sub })), icon("next")));
             right.append(U.el("h2", { class: "eb-h", text: "Guides" }), U.el("ul", { class: "eb-chapters" },
-                row("Levels, Stars and Items", "Ten short animated chapters", () => { closeBook(); HowTo.open("normal"); }),
-                row("Boss Fights", "The race, attacks, counters and abilities", () => { closeBook(); HowTo.open("boss"); })));
+                row("Levels, Stars and Items", `${HowTo.chapters.normal.length} short animated chapters`, () => { closeBook(); HowTo.open("normal"); }),
+                row("Boss Fights", "The race, attacks, counters and abilities", () => { closeBook(); HowTo.open("boss"); }),
+                SECRETS.some(s => secretOpen(s.world)) ? row("Secret Worlds", "The meter, tricks and spells", () => { closeBook(); HowTo.open("secret"); }) : ""));
             if (onStage()) right.append(U.el("h2", { class: "eb-h gap", text: "Keys" }), U.el("dl", { class: "eb-keys" },
                 ...[["← →", "Change World"], ["1 – 5", "Pick a Stop"], ["Enter", "Play"], ["B", "Open the Everbook"], ["Esc", "Close"]].map(([k, v]) => U.el("div", {}, U.el("dt", { text: k }), U.el("dd", { text: v })))));
         }
@@ -2850,7 +2853,7 @@ const Campaign = (() => {
         if (f.barn && f.barn.size) chips.push(["barn", "", `🐚 Barnacles: click each twice · ${f.barn.size} left`]);
         if (f.stash && f.stash.size) chips.push(["stash", "", `🌰 Buried letters: dig up ${f.stash.size}`]);
         if (f.crust && f.crust.size) chips.push(["crust", "", `🟥 Obsidian: crack ${f.crust.size}`]);
-        if (f.slag && f.slag.size) chips.push(["slag", "", `🫠 False letters: shatter ${f.slag.size}`]);
+        if (f.slag && f.slag.size) chips.push(["slag", "", `🪨 False letters: shatter ${f.slag.size}`]);
         if (f.molten && f.molten.size) { const s = secs(Math.min(...f.molten.values())); chips.push(["molten", "", `🌋 Melting: retype ${f.molten.size} · ${Math.ceil(s)}s`, s / 6]); }
         const glitches = openGlitches();
         if (glitches.size) { const s = secs(Math.max(...[...glitches.values()].map(x => x.until))); chips.push(["glitched", "", `👾 Click a glitched square to repair it · ${Math.ceil(s)}s`, s / 8]); }
