@@ -160,9 +160,6 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 .cw-jelly { width: 16%; aspect-ratio: 40 / 64; filter: drop-shadow(0 0 10px rgba(240, 150, 255, .8)); }
 .cw-jelly svg { animation: cw-pulse 1s ease-in-out infinite alternate; transform-origin: 50% 20%; }
 @keyframes cw-pulse { from { transform: scale(1, 1); } to { transform: scale(1.12, .86); } }
-.cw-scarab { width: 13%; aspect-ratio: 1; rotate: 90deg; filter: drop-shadow(0 3px 3px rgba(40, 20, 4, .5)); }
-.cw-scarab svg { animation: cw-scuttle .18s steps(2) infinite; }
-@keyframes cw-scuttle { to { transform: translateY(-2px) rotate(4deg); } }
 .cw-ember { width: 13%; aspect-ratio: 1; filter: drop-shadow(0 0 12px rgba(255, 106, 31, .95)); }
 .cw-ember svg { animation: cw-flicker .25s ease-in-out infinite alternate; }
 @keyframes cw-flicker { to { transform: scale(1.1) rotate(8deg); filter: brightness(1.3); } }
@@ -228,8 +225,6 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 .board-area.cw-dusk #board { filter: brightness(calc(1 - var(--dim, 0) * .8)) sepia(calc(var(--dim, 0) * .6)); transition: filter .3s; }
 .board-area.cw-riptide #board { animation: cw-sway 1.8s ease-in-out infinite; }
 @keyframes cw-sway { 25% { transform: translateX(calc(var(--dim, 0) * -16px)) rotate(calc(var(--dim, 0) * -2.5deg)); } 75% { transform: translateX(calc(var(--dim, 0) * 16px)) rotate(calc(var(--dim, 0) * 2.5deg)); } }
-.board-area.cw-haze #board { filter: blur(calc(var(--dim, 0) * 2.4px)) sepia(calc(var(--dim, 0) * .4)); animation: cw-haze 1.4s ease-in-out infinite alternate; transition: filter .3s; }
-@keyframes cw-haze { to { transform: skewX(calc(var(--dim, 0) * 3deg)) scaleY(calc(1 + var(--dim, 0) * .02)); } }
 .board-area.cw-magma .board-wrap::before { content: ""; position: absolute; left: -4px; right: -4px; bottom: -4px; z-index: 9; height: calc(var(--dim, 0) * 62%); border-radius: 30% 30% 10px 10px / 12px 12px 10px 10px; pointer-events: none;
     background: radial-gradient(circle at 20% 14%, #ffe08a 0 4%, transparent 5%), radial-gradient(circle at 64% 10%, #ffe08a 0 3%, transparent 4%), linear-gradient(to top, #8a1e08, #ff5a1f 55%, #ffb02e);
     box-shadow: 0 -6px 24px rgba(255, 106, 31, .8); transition: height .25s linear; }
@@ -254,13 +249,8 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
     box-shadow: inset 0 0 0 2px rgba(220, 250, 255, .9), 0 0 10px rgba(95, 208, 232, .7); animation: cw-bubble 1.6s ease-in-out var(--d, 0s) infinite alternate; }
 @keyframes cw-bubble { to { transform: translateY(-6%) scale(1.04, .96); } }
 /* a letter sinking into quicksand (pull it out, or it's gone) */
-#board .cell.cw-sinking { background-image: repeating-radial-gradient(circle at 50% 60%, rgba(168, 116, 58, .85) 0 3px, rgba(224, 184, 114, .85) 3px 7px); box-shadow: inset 0 0 0 3px #a8743a, inset 0 -10px 14px rgba(90, 50, 14, .55); animation: cw-churn 1.2s linear infinite; }
 @keyframes cw-churn { to { background-position: 0 7px; } }
-#board .cell.cw-sinking .ltr { animation: cw-sink var(--dur, 9s) linear forwards; }
-@keyframes cw-sink { to { transform: translateY(55%) scale(.85); opacity: .15; } }
 #board .cell.cw-tug .ltr { animation: none; }
-.cw-sink-grab { position: absolute; inset: 0; z-index: 7; }
-.cw-sink-grab b { position: absolute; right: 2px; top: 2px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: #6a3e18; color: #fff6e6; font: 800 .7rem "Nunito", sans-serif; }
 
 /* ---- each world's own tricks ---- */
 /* the Hollow: a letter carried off in an acorn that hops about the board */
@@ -285,10 +275,6 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 .rw-block { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; animation: rw-seal-in .4s cubic-bezier(.2, 1.6, .4, 1); }
 .cw-sanded-top { border-radius: 6px; background: radial-gradient(circle at 30% 35%, #fff1c8 0 6%, transparent 8%), radial-gradient(circle at 70% 70%, #a8743a 0 5%, transparent 7%), radial-gradient(ellipse at 50% 100%, #c9974f 55%, #e8c27e 56%, #f2d39a); box-shadow: inset 0 0 0 2px #a8743a; }
 /* the Dunes: three pyramids, only one with a shadow */
-.cw-pyramid { position: absolute; z-index: 25; width: 30%; max-width: 124px; aspect-ratio: 6 / 5; animation: cw-shimmer 1.3s ease-in-out var(--d, 0s) infinite alternate; }
-.cw-pyramid svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.cw-pyramid:not(.real) .cw-shade { display: none; }
-@keyframes cw-shimmer { from { transform: translateY(0) skewX(-3deg); } to { transform: translateY(-7px) skewX(3deg); } }
 /* the Lava Cave: spreading flames, a molten column, meteor craters */
 .cw-fire { position: absolute; inset: 2%; z-index: 7; filter: drop-shadow(0 0 8px rgba(255, 106, 31, .95)); }
 .cw-fire svg { width: 100%; height: 100%; display: block; opacity: .9; transform-origin: 50% 100%; animation: cw-flame .35s ease-in-out infinite alternate; }
@@ -309,8 +295,8 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 @media (prefers-reduced-motion: reduce) {
     .cw-down, .cw-up, .cw-across { animation-duration: calc(var(--dur, 9s) * 1.5); }
     .cw-spark svg, .clues.cw-static::after, .clues li.cw-short::after, .board-area.cw-brownout #board { animation: none; }
-    .rw-shine, .rw-whisper, .rw-seal svg, .rift-danger .rift-vignette, .rift-watch.danger, .cw-nut svg, .cw-jelly svg, .cw-scarab svg, .cw-ember svg, .rw-bub, .cw-bubble,
-    .board-area.cw-riptide #board, .board-area.cw-haze #board, .clues.cw-chatter::before, .clues.cw-sandstorm::after, #board .cell.cw-sinking, .cw-current::before, .cw-pyramid, .cw-fire svg, .cw-hot::before, .cw-stash-nut { animation: none; }
+    .rw-shine, .rw-whisper, .rw-seal svg, .rift-danger .rift-vignette, .rift-watch.danger, .cw-nut svg, .cw-jelly svg, .cw-ember svg, .rw-bub, .cw-bubble,
+    .board-area.cw-riptide #board, .clues.cw-chatter::before, .clues.cw-sandstorm::after, .cw-current::before, .cw-fire svg, .cw-hot::before, .cw-stash-nut { animation: none; }
 }
 
 /* ---- the seep and the spells ---- */
@@ -344,3 +330,88 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 #clue-bar.cw-cover .cb-text::after, #clue-bar.cw-bound .cb-text::after { content: ""; position: absolute; inset: 0; z-index: 8; border-radius: 8px; pointer-events: none; }
 #clue-bar.cw-bound .cb-text { color: transparent; text-shadow: 0 0 9px var(--ink, #333); cursor: pointer; }
 #clue-bar.cw-chatter .cb-text::after { content: "CHK! CHK-CHK! MINE! CHK!"; display: grid; place-items: center; overflow: hidden; color: #ffe3b0; font: 1.1rem "Patua One", serif; text-shadow: 0 2px 0 #3a2210; }
+
+/* ---- The Sunken Dunes' own tricks (js/corruption-dunes.js) ---- */
+.cd-ball { position: absolute; z-index: 43; aspect-ratio: 1; translate: 0 0; margin: 0; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+.rw-piece.cd-ball { translate: 0 0; }
+.cd-ball .cd-dung { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 96%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle at 32% 28%, #f1cf8e 0 8%, #b9813c 38%, #6a420f 100%); box-shadow: 0 5px 9px rgba(50, 26, 4, .55), inset 0 -4px 8px rgba(40, 18, 0, .5); }
+.cd-ball .cd-dung b { display: grid; place-items: center; width: 62%; aspect-ratio: 1; border-radius: 50%; background: #fff6df; color: #3a2206; font: 900 1.25rem "Nunito", sans-serif; }
+.cd-ball .cd-beetle { position: absolute; left: -2%; top: -50%; width: 108%; transform: translateY(8%); filter: drop-shadow(0 3px 3px rgba(40, 20, 4, .5)); transition: opacity .2s, translate .2s; }
+.cd-ball.go-right .cd-beetle { left: -108%; }
+.cd-ball:not(.go-right) .cd-beetle { left: 2%; scale: -1 1; }
+.cd-ball .cd-beetle svg { display: block; width: 100%; }
+.cd-ball .cd-leg { animation: cd-legs .2s steps(2) infinite; }
+.cd-ball .cd-leg.b { animation-delay: -.1s; }
+@keyframes cd-legs { to { transform: translateX(4px); } }
+.cd-ball.held { cursor: grabbing; z-index: 60; }
+.cd-ball.held .cd-beetle { opacity: .25; translate: 0 -30%; }
+.cd-ball.held .cd-dung { scale: 1.14; }
+#board .cell.cd-home { box-shadow: inset 0 0 0 4px #ffc93a, 0 0 16px #ffc93a; animation: cd-call .9s ease-in-out infinite alternate; }
+#board .cell.cd-home.over { background: #ffe9a8; transform: scale(1.12); }
+@keyframes cd-call { to { opacity: .72; } }
+
+.cd-cobra { position: absolute; z-index: 44; right: -2%; bottom: -2%; width: clamp(96px, 26%, 148px); display: flex; flex-direction: column; align-items: center; gap: 4px; animation: cd-rise .8s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.rw-piece.cd-cobra { translate: 0 0; }
+.cd-cobra .cd-pic { position: relative; width: 100%; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(40, 20, 4, .55)); }
+.cd-cobra .cd-pic svg { display: block; width: 100%; overflow: visible; }
+.cd-cobra .cd-snake { transform-origin: 50px 100px; animation: cd-menace .55s ease-in-out infinite alternate; }
+.cd-cobra .cd-lids { opacity: 0; }
+.cd-cobra .cd-tongue { animation: cd-flick .7s steps(2) infinite; }
+.cd-cobra.playing .cd-snake { animation: cd-doze 2.3s ease-in-out forwards; }
+.cd-cobra.playing .cd-lids { opacity: 1; transition: opacity .3s 1.5s; }
+.cd-cobra.playing .cd-eyes { opacity: 0; transition: opacity .3s 1.5s; }
+.cd-cobra.playing .cd-tongue { opacity: 0; animation: none; }
+.cd-notes span { position: absolute; left: 4%; top: 55%; color: #fff6df; font-size: 1.3rem; opacity: 0; text-shadow: 0 1px 4px #4a2a08; }
+.cd-cobra.playing .cd-notes span { animation: cd-note 1s ease-out infinite; }
+.cd-notes span:nth-child(2) { left: 74%; animation-delay: .33s !important; }
+.cd-notes span:nth-child(3) { left: 40%; animation-delay: .66s !important; }
+.cd-flute { position: relative; display: flex; align-items: center; gap: 6px; padding: 7px 12px; border: 2px solid #ffe08a; border-radius: 999px; overflow: hidden; background: #4a2a08; color: #fff0cc; font: 900 .85rem "Nunito", sans-serif; cursor: pointer; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 4px 10px rgba(40, 20, 4, .5); }
+.cd-flute svg { width: 40px; position: relative; z-index: 1; }
+.cd-flute small { position: relative; z-index: 1; font-size: .85rem; }
+.cd-flute i { position: absolute; inset: 0; background: linear-gradient(90deg, #1c7a52, #3ab87a); transform: scaleX(0); transform-origin: left; }
+.cd-cobra.playing .cd-flute i { animation: cd-fill 2.3s linear forwards; }
+@keyframes cd-rise { from { opacity: 0; transform: translateY(60%) scale(.6); } }
+@keyframes cd-menace { from { transform: rotate(-9deg) scaleY(1); } to { transform: rotate(9deg) scaleY(1.07); } }
+@keyframes cd-doze { 25% { transform: rotate(14deg); } 50% { transform: rotate(-10deg) translateY(8px); } 75% { transform: rotate(6deg) translateY(22px); } 100% { transform: rotate(0) translateY(44px) scale(.82); } }
+@keyframes cd-flick { 50% { opacity: 0; } }
+@keyframes cd-note { 0% { opacity: 0; translate: 0 0; } 20% { opacity: 1; } 100% { opacity: 0; translate: 8px -52px; } }
+@keyframes cd-fill { to { transform: scaleX(1); } }
+
+#board .cell .rw-piece.cd-furrow { position: absolute; inset: 0; translate: 0 0; z-index: 7; display: grid; place-items: center; border-radius: 5px; background: rgba(168, 108, 40, .5); box-shadow: inset 0 0 0 2px #8a5a1c, inset 0 4px 10px rgba(70, 38, 6, .45); pointer-events: none; animation: cd-dig .4s ease backwards; animation-delay: calc(var(--n) * .08s); }
+.cd-furrow svg { width: 70%; fill: none; stroke: #fff0c8; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .85; filter: drop-shadow(0 1px 1px #4a2a08); }
+#board .cell .rw-piece.cd-furrow.start { pointer-events: auto; cursor: grab; touch-action: none; background: rgba(255, 196, 50, .72); box-shadow: inset 0 0 0 4px #fff1b0, 0 0 16px #ffc93a; }
+#board .cell .rw-piece.cd-furrow.last { box-shadow: inset 0 0 0 4px #5a3408; }
+#board .cell .rw-piece.cd-furrow.on { background: rgba(40, 150, 100, .8); box-shadow: inset 0 0 0 3px #d6ffe8, 0 0 12px #3ab87a; }
+@keyframes cd-dig { from { opacity: 0; transform: scale(.3); } }
+
+.cd-cartouche, .cd-seal-word { position: absolute; z-index: 45; left: 50%; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 14px 12px; border: 4px solid #d9a53a; color: #fff0cc; background: linear-gradient(170deg, #7a5524, #4a3010); box-shadow: 0 10px 24px rgba(40, 20, 4, .6), inset 0 0 0 2px #2b1a06, inset 0 0 22px rgba(0, 0, 0, .35); white-space: nowrap; pointer-events: auto; }
+.rw-piece.cd-cartouche { translate: -50% 0; bottom: 3%; border-radius: 44px; }
+.cd-cartouche p { margin: 0; font: 900 .85rem "Nunito", sans-serif; }
+.cd-cartouche div { display: flex; gap: 8px; }
+.cd-cartouche button { width: 54px; height: 54px; padding: 8px; border: 2px solid #8a6414; border-radius: 12px; background: #e8cf98; color: #4a2c08; cursor: pointer; touch-action: manipulation; transition: scale .12s; }
+.cd-cartouche button svg { display: block; width: 100%; height: 100%; }
+.cd-cartouche.showing button { cursor: default; filter: saturate(.7) brightness(.85); }
+.cd-cartouche.showing button.lit, .cd-cartouche button.lit { background: #5fe8c4; border-color: #fff; scale: 1.14; filter: none; box-shadow: 0 0 18px #5fe8c4; }
+.cd-cartouche ol { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cd-cartouche li { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 240, 204, .25); }
+.cd-cartouche li.on { background: #5fe8c4; }
+.rw-piece.cd-seal-word { translate: -50% 0; top: 3%; border-radius: 14px 14px 8px 8px; }
+.cd-seal-word small { font: 900 .8rem "Nunito", sans-serif; }
+.cd-seal-word div { display: flex; gap: 7px; }
+.cd-seal-word b { width: 40px; height: 46px; display: grid; place-items: center; border-radius: 8px; background: #e8cf98; color: #4a2c08; font: 900 1.5rem "Nunito", sans-serif; box-shadow: inset 0 -4px 0 #a8843a; transition: translate .15s, background .15s; }
+.cd-seal-word b.on { background: #5fe8c4; translate: 0 4px; box-shadow: none; }
+.cd-cartouche.wrong, .cd-seal-word.wrong { animation: cd-no .36s ease; }
+@keyframes cd-no { 25% { transform: translateX(-10px); } 60% { transform: translateX(9px); } 85% { transform: translateX(-4px); } }
+
+.rw-omen.cd-feed { touch-action: none; cursor: grab; }
+.rw-omen.cd-feed.held { cursor: grabbing; z-index: 60; animation: none; transition: none; scale: 1.15; }
+.rw-omen.cd-feed.over { scale: .7; filter: brightness(1.3); }
+.rift-watch.cd-hungry .rw-eye { animation: cd-hunger .5s ease-in-out infinite alternate; }
+.rift-watch.cd-hungry { position: relative; z-index: 12; box-shadow: 0 0 0 3px #ffc93a, 0 0 26px #ffc93a; }
+@keyframes cd-hunger { to { scale: 1.12; } }
+
+@media (prefers-reduced-motion: reduce) { .cd-ball .cd-leg, #board .cell.cd-home, .cd-cobra, .cd-cobra .cd-snake, .cd-cobra .cd-tongue, .cd-cobra.playing .cd-notes span, #board .cell .rw-piece.cd-furrow, .cd-cartouche.wrong, .cd-seal-word.wrong, .rift-watch.cd-hungry .rw-eye { animation: none; } }
+/* (the level's board is a 3D stack with the typed word lifted: these sit above it) */
+.rw-piece.cd-ball, .rw-piece.cd-cobra { translate: 0 0 44px; }
+.rw-piece.cd-cartouche, .rw-piece.cd-seal-word { translate: -50% 0 44px; }
+.rw-omen.cd-feed { translate: -50% -50% 44px; }

@@ -1,7 +1,7 @@
 // Each secret world's corruption has abilities that are its alone: a trick, a spell and a seep no other world has.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const src = readFileSync(new URL("../../../web/js/corruption.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const WORLDS = ["rift", "hollow", "atlantis", "dunes", "cave", "overdrive"];
@@ -38,7 +38,16 @@ for (const world of WORLDS) {
 test("every trick type can be started and finished", () => {
     const begin = src.slice(src.indexOf("const BEGIN = {"), src.indexOf("const FINISH = {"));
     const finish = src.slice(src.indexOf("const FINISH = {"), src.indexOf("function burst("));
+    const own = readdirSync(new URL("../../../web/js/", import.meta.url)).filter(f => /^corruption-\w+\.js$/.test(f))
+        .map(f => readFileSync(new URL("../../../web/js/" + f, import.meta.url), "utf8").replace(/\r\n/g, "\n")).join("\n");
     for (const t of new Set(WORLDS.flatMap(w => [...W[w].tricks]))) {
+        const at = own.indexOf(`\n        ${t}: {`);
+        if (at >= 0) {
+            const kind = own.slice(at, own.indexOf("\n        },", at));
+            assert.match(kind, /\n            begin\(/, "begin " + t);
+            assert.match(kind, /\n            finish\(/, "finish " + t);
+            continue;
+        }
         assert.match(begin, new RegExp(`\\n        ${t}\\(`), "BEGIN " + t);
         assert.match(finish, new RegExp(`\\n        ${t}\\(`), "FINISH " + t);
     }

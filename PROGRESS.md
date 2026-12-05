@@ -59,10 +59,14 @@ Bosses
       Breath (replaces Deep Pressure), Tsunami (anchor letters), Eye of the Storm, Giant Clam, Siren Song; Maelstrom
       keeps turning; Barnacle Reef spreads; Drowned Words takes a whole word; Undertow kept. Own synth sounds
 - Noticed (not asked): leaving a boss fight and coming back ends whatever the boss had on your board
-- [ ] Sandworm: sand tornado looks better, own sound; weak moves replaced; corruption all new
+- [x] Sandworm: sand tornado looks better, own sound; weak moves replaced; corruption all new
       Moves done and seen in the test browser (2026-12-05): Sand Tornado wanders, carries letters off, 4 clicks; new
       Tremor Sense (replaces Worm Sign), Excavation (replaces Scarab Swarm; brush by sweeping, touch too: untested),
-      The Pharaoh's Scales (replaces Sand Pillar); own sounds for all. Left: corruption.
+      The Pharaoh's Scales (replaces Sand Pillar); own sounds for all.
+      Corruption (done, seen in the test browser): all in `web/js/corruption-dunes.js` through `Corruption.extend`:
+      drag the Letter Thief's ball home, hold the flute for the Cobra, draw the Worm Furrow, repeat the Cartouche,
+      type the Sealing Word; four new spells stopped by dragging them into the worm's window; letters pour down
+      columns. The other worlds' corruption can plug in the same way (one file each). Not tried on a real touch screen.
 - [ ] Lava Beast: Magma Core ability 5th not 10th; Lava Lamp reworked; Lava Columns' rocks go down; moves much
       stronger (rock, crystal, lava); corruption all new
 - [ ] Supercharged Glitch: no "glass cannon" wording anywhere; Feedback Loop replaced; reused moves, effects, sounds
