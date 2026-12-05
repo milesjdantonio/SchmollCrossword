@@ -1,20 +1,17 @@
-const NAMES = { squirrel: "Old Grumbleowl", candy: "King Sourgum", ocean: "The Kraken", snow: "The Yeti", rain: "Thunderhead",
-    "sky-p2": "Sir Squall, Phase 2", desert: "The Sphinx", carnival: "The Ringmaster", robot: "Mega Unit X",
-    "robot-p2": "Mega Unit X, Phase 2", volcano: "Magma Wyrm", "volcano-p2": "Magma Wyrm, Phase 2",
-    "space-p4": "The Void, Phase 2", "space-p5": "The Void, Phase 3", rift: "The Cursed Angel" };
-const GAP = { "volcano-p2": "As it is, the music fades to silence for about two seconds before every repeat.",
-    rift: "As it is, there is about three seconds of near silence before every repeat." };
+const NAMES = { carnival: "The Ringmaster", "volcano-p2": "Magma Wyrm, Phase 2" };
+const LABELS = { a: "Option A", b: "Option B", c: "Option C, Whole Song" };
 const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 const time = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
-fetch("loops/loops.json").then(r => r.json()).then(rows => {
-    for (const row of rows) {
+fetch("loops/options.json").then(r => r.json()).then(songs => {
+    for (const [song, row] of Object.entries(songs)) {
         const box = el("section");
-        box.append(el("h2", { textContent: NAMES[row.song] || row.song }), el("small", { textContent: row.title }));
-        if (GAP[row.song]) box.append(el("p", { className: "gap", textContent: GAP[row.song] }));
-        for (const [name, label, loop] of [["now", "As It Is", row.now], ["new", "Proposed", row.found]]) {
+        box.append(el("h2", { textContent: NAMES[song] || song }));
+        const rows = [["now", "As It Is", row.now, ""]].concat(row.options.map(o =>
+            [o.letter, LABELS[o.letter], o, o.fade > 1 ? "blended over a bar" : "quick join"]));
+        for (const [name, label, loop, how] of rows) {
             const line = el("div", { className: "row" });
-            line.append(el("b", { textContent: label }), el("audio", { controls: true, preload: "none", src: `loops/${row.song}-${name}.mp3` }),
-                el("small", { textContent: `${time(loop.start)} to ${time(loop.end)}` }));
+            line.append(el("b", { textContent: label }), el("audio", { controls: true, preload: "none", src: `loops/${song}-${name}.mp3` }),
+                el("small", { textContent: `${time(loop.start)} to ${time(loop.end)}${how ? ", " + how : ""}` }));
             box.append(line);
         }
         document.getElementById("list").append(box);

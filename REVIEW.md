@@ -24,11 +24,10 @@ Everything in the major update that needs your eyes, ears or a decision. When so
       Choices I made that you can change: 10 points a square, no streak or daily points, and a finished-late week is
       practice.
 
-- [ ] **Boss song loops (please listen):** http://localhost:8090/demo/loops.html has, for each song on the list, the
-      repeat as it is now and a proposed one. Say which proposals to use; nothing in the game has changed. Two need
-      fixing whatever you pick: the Cursed Angel's first song goes almost silent for about three seconds before each
-      repeat, and the Magma Wyrm's second for about two. I measured these; I can't hear whether a proposal is musical,
-      and some replay a shorter stretch of the song.
+- [ ] **Ringmaster and Magma Wyrm phase 2, new loops (please listen):** http://localhost:8090/demo/loops.html has the
+      loop as it is now and three new ones for each: A and B join on the two best-matching places I measured, C plays
+      nearly the whole song and blends the repeat over a bar (the weakest match on paper; judge it by ear, above all on
+      Magma Wyrm). I can't hear them. Nothing changes in the game for these two until you pick.
 
 - [ ] **Fairer one-word clues in the campaign (your call on the hard worlds).** About 3,230 vague clues rewritten in
       1,690 puzzles, by hand, no API: REST "Relax" is now "Take a breather"; SEA "Lots" is "Where sharks swim"; TIE
@@ -293,10 +292,6 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 These aren't ready yet. Each one moves up when it is.
 
-- [ ] **Music loops.** For each fixed song, a short preview of the loop point (the end running into the start).
-      Listen for clicks, jumps, beats out of step or a cut-off note. Tracks: Old Grumble Owl 1, King Sourgum 1,
-      Kraken 1, Yeti 1, Thunderhead 1, Sir Squall 2, Sphinx 1, Ringmaster 1, Mega Unit X 1-3, Magma Wyrm 1-3,
-      Void 2-5, Cursed Angel 1, and the Cursed Angel's swapped phases 3 and 4.
 - [ ] **Before the merge.** A play-through checklist of the finished update before it replaces the live site. At
       release: turn `UPDATE_NOTICE` off in app.js and set 2.0's last date in `js/changelog.js` to the release day.
 
@@ -320,7 +315,9 @@ site on November 29). It isn't needed in the new version, but a plain merge woul
 Cursed Angel phase 1 (rift.mp3) and Magma Wyrm phase 2 (volcano-p2.mp3) faded to silence for 2 to 3 seconds before
 repeating. They now loop on the measured "new" points from /demo/loops.html, with a 60 ms crossfade baked in.
 To go back: songs.json loopStart 6.5, loopEnd 139.3188 (rift) and 168.7512 (volcano-p2), and the two mp3s from the
-commit before this one. The other songs on the loop list are unchanged.
+commit before this one. The other loops you passed are now in the game too (2026-12-04): Old Grumbleowl, King Sourgum, the Kraken, the Yeti,
+Thunderhead, Sir Squall 2, the Sphinx, Mega Unit X 1 and 2, Magma Wyrm 1, and the Void 2 and 3. To go back, take
+`web/audio/music/` from before that commit.
 
 ## Four new moves for each secret boss (2026-12-04, please play them)
 

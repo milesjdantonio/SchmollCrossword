@@ -20,8 +20,8 @@
  "squirrel": {
   "file": "squirrel.mp3",
   "hit": 6.5,
-  "loopStart": 6.5,
-  "loopEnd": 127.8265,
+  "loopStart": 25.8731,
+  "loopEnd": 98.785,
   "title": "Catch Me If You Can",
   "author": "poinl",
   "page": "catch-me-if-you-can"
@@ -29,8 +29,8 @@
  "candy": {
   "file": "candy.mp3",
   "hit": 6.5,
-  "loopStart": 6.5,
-  "loopEnd": 114.301,
+  "loopStart": 11.7495,
+  "loopEnd": 107.7537,
   "title": "To the Final Step (mix)",
   "author": "glitchart (Raymond1206, LSAo, migfus20)",
   "page": "to-the-final-step-raymond1206-lsao-migfus20"
@@ -38,8 +38,8 @@
  "ocean": {
   "file": "ocean.mp3",
   "hit": 6.5,
-  "loopStart": 6.5,
-  "loopEnd": 72.3365,
+  "loopStart": 10.6288,
+  "loopEnd": 63.4671,
   "title": "Video Game Pirate",
   "author": "iamoneabe",
   "page": "video-game-pirate"
@@ -47,8 +47,8 @@
  "snow": {
   "file": "snow.mp3",
   "hit": 6.5,
-  "loopStart": 6.5,
-  "loopEnd": 153.9832,
+  "loopStart": 23.2764,
+  "loopEnd": 117.2605,
   "title": "Black Diamond",
   "author": "Joth",
   "page": "black-diamond"
@@ -65,8 +65,8 @@
  "rain": {
   "file": "rain.mp3",
   "hit": 7.54,
-  "loopStart": 21.3,
-  "loopEnd": 165.0768,
+  "loopStart": 34.6333,
+  "loopEnd": 164.4124,
   "title": "A Boar in the Bushes",
   "author": "Gundatsch",
   "page": "a-boar-in-the-bushes"
@@ -92,8 +92,8 @@
  "sky-p2": {
   "file": "sky-p2.mp3",
   "hit": 6.5,
-  "loopStart": 6.5,
-  "loopEnd": 142.06,
+  "loopStart": 9.2265,
+  "loopEnd": 135.2773,
   "title": "Mile-High Infraskyway",
   "author": "Spring Spring",
   "page": "mile-high-infraskyway"
@@ -101,8 +101,8 @@
  "desert": {
   "file": "desert.mp3",
   "hit": 6.5,
-  "loopStart": 6.5,
-  "loopEnd": 124.7784,
+  "loopStart": 8.4998,
+  "loopEnd": 104.504,
   "title": "King Crumble",
   "author": "iamoneabe",
   "page": "king-crumble"
@@ -173,8 +173,8 @@
  "robot": {
   "file": "robot.mp3",
   "hit": 6.5,
-  "loopStart": 6.5,
-  "loopEnd": 121.3881,
+  "loopStart": 11.9531,
+  "loopEnd": 103.6006,
   "title": "Return of the Omega Droid",
   "author": "Umplix",
   "page": "return-of-the-omega-droid"
@@ -182,8 +182,8 @@
  "robot-p2": {
   "file": "robot-p2.mp3",
   "hit": 6.5,
-  "loopStart": 6.5,
-  "loopEnd": 67.7822,
+  "loopStart": 9.2951,
+  "loopEnd": 46.576,
   "title": "Epic Combat",
   "author": "Chester01",
   "page": "epic-combat"
@@ -200,8 +200,8 @@
  "volcano": {
   "file": "volcano.mp3",
   "hit": 6.5,
-  "loopStart": 6.5,
-  "loopEnd": 140.0003,
+  "loopStart": 19.3544,
+  "loopEnd": 139.3535,
   "title": "Devoted Guard",
   "author": "vitalezzz",
   "page": "devoted-guard"
@@ -254,8 +254,8 @@
  "space-p4": {
   "file": "space-p4.mp3",
   "hit": 6.5,
-  "loopStart": 6.5,
-  "loopEnd": 129.712,
+  "loopStart": 21.4968,
+  "loopEnd": 103.778,
   "title": "The Final Mega Boss",
   "author": "Umplix",
   "page": "the-final-mega-boss"
@@ -263,8 +263,8 @@
  "space-p5": {
   "file": "space-p5.mp3",
   "hit": 6.5,
-  "loopStart": 6.5,
-  "loopEnd": 148.4929,
+  "loopStart": 10.5,
+  "loopEnd": 145.6124,
   "title": "Pandemia",
   "author": "nene",
   "page": "pandemia"
