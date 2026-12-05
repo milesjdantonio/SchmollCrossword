@@ -404,7 +404,7 @@ const Companions = (() => {
                 "The machine room is overheating. I'm fine. I'm a little bit pink. Pinker.",
                 "When this is over I want a quiet cabinet. One game. No explosions. Maybe one explosion."
             ],
-            levels: ["Voltage rising! Finish words before the meter fills.", "The breakers are tripping. Eyes on the board.",
+            levels: ["Voltage rising! Finish words before the meter fills.", "Error windows everywhere. Eyes on the board.",
                 "It's wired the whole floor to itself. Keep cutting the power.", "The core's right ahead. I can hear it humming. Badly."],
             boss: { before: "SUPERCHARGED GLITCH! It's faster than anything, but it can't take a hit. Hit it with words!", win: "IT BLEW A FUSE! Page restored! NEW HIGHEST SCORE!",
                 lose: "Overloaded. Reboot. It's closer to breaking than it looks. Again!", during: ["Crack!", "Hit it again!", "It's shorting out!"] },

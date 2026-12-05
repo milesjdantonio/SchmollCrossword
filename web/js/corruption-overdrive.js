@@ -339,6 +339,10 @@ Corruption.extend(kit => {
             const p = g().puzzle, loose = kit.looseCells();
             const empty = new Set(kit.emptyCells().filter(([r, c]) => !kit.blockAt(r, c)).map(([r, c]) => key(r, c)));
             const pairs = loose.flatMap(([r, c]) => [[r, c + 1], [r + 1, c]].filter(([y, x]) => empty.has(key(y, x)) && p.solution[y][x] !== g().letters[r][c]).map(to => [[r, c], to]));
+            if (!pairs.length) {                                    // a full page: it types over the next letter instead
+                const mine = new Set(loose.map(([r, c]) => key(r, c)));
+                pairs.push(...loose.flatMap(([r, c]) => [[r, c + 1], [r + 1, c]].filter(([y, x]) => mine.has(key(y, x)) && ![g().letters[y][x], p.solution[y][x]].includes(g().letters[r][c])).map(to => [[r, c], to])));
+            }
             if (!pairs.length) return false;
             const [from, to] = U.pick(pairs);
             settle([[to[0], to[1], g().letters[from[0]][from[1]]]]);

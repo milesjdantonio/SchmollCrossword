@@ -276,7 +276,7 @@ const Corruption = (() => {
         overdrive: {
             label: "Overload", loseTitle: "System Overload", loseKicker: "0VERL0ADED", lossText: "Glitch overloaded the page. Try again with a new puzzle.",
             loseNote: "Finish words to bleed off the charge, and fight Glitch's tricks: close the pop-ups, vent the gauge in the green, light the circuit, hammer the coolant and swap the crossed plugs. Stop a spell by ending the process that is hogging the machine.",
-            eyeLabel: "Supercharged Glitch watches from a cracked screen. Click it to clear the static",
+            eyeLabel: "Supercharged Glitch watches from a cracked screen",
             balance: { rate: 62, words: 84, wrong: 0.9, cast: 1.5, counter: 3.5, landed: 3.2, every: [18, 16, 14, 13], spellEvery: [28, 25, 22, 20], windup: [4.2, 3.9, 3.9, 3.7], hits: [1, 1, 2, 2], seep: [16, 5.5] },
             levels: [["popups", "redline", "lamps", "rewire"], ["popups", "redline", "lamps", "rewire", "overclock"], ["popups", "redline", "lamps", "rewire", "overclock"], ["popups", "redline", "lamps", "rewire", "overclock"]],
             tricks: {
