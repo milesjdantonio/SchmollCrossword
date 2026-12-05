@@ -41,7 +41,7 @@ const Credits = (() => {
             section("Licenses",
                 U.el("p", { class: "cr-note" }, "Code: MIT License, © 2026 Miles D'Antonio. ", link("Source on GitHub", "https://github.com/milesjdantonio/SchmollCrossword"), "."),
                 U.el("p", { class: "cr-note" }, "Word lists, puzzles and clues: ", link("CC BY-NC-SA 4.0", "https://creativecommons.org/licenses/by-nc-sa/4.0/"), ". Fonts: SIL Open Font License."),
-                U.el("p", { class: "cr-note" }, "Music and sound effects: public domain (CC0 1.0), except four boss songs under ", link("CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"), " and one under ", link("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"), ", marked above and credited to their authors. Our edited copy of that one is shared under CC BY-SA 4.0 too. Composed music: MIT."),
+                U.el("p", { class: "cr-note" }, "Music and sound effects: public domain (CC0 1.0), except four boss songs under ", link("CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"), " and one under ", link("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"), ", marked above and credited to their authors. We cut, looped and mastered them for the game. Our edited copy of that one is shared under CC BY-SA 4.0 too. Composed music: MIT."),
                 note("Schmoll Crossword is an independent project, not affiliated with any newspaper or puzzle publisher.")),
             section("Thank You", note("For playing.")),
             U.el("div", { class: "cr-end" }));

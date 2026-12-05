@@ -15,7 +15,7 @@ ShareAlike means adaptations must carry the same license, so these files are sha
 |---|---|
 | `src/main/resources/words.txt` | The answer list: words in both SCOWL and Spread the Word(list). Changes are described in `WORDLIST-NOTICE.txt`. |
 | `src/main/resources/too-hard-words.txt`, `not-easy-words.txt`, `very-hard-words.txt` | Difficulty filters chosen from that list. |
-| `src/main/resources/campaign/`, `src/main/resources/daily/` | Puzzles made ahead of time, filled with words from the list, and their clues. |
+| `src/main/resources/campaign/`, `src/main/resources/daily/`, `src/main/resources/weekly/` | Puzzles made ahead of time, filled with words from the list, and their clues. |
 | `puzzles/` (made while the game runs; not in the repository) | Generated daily and campaign puzzles. |
 
 You may copy, change and share these files **for non-commercial purposes only**, with credit to the
@@ -41,7 +41,7 @@ Five boss songs are not CC0. They may be shared and changed, but only with credi
 | `audio/music/arcade-p2.mp3` | Orbital Colossus (Space Boss Battle Theme) | Music by Matthew Pablo, www.matthewpablo.com | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `audio/music/rift.mp3` | Boss Theme 2 | Tausdei | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `audio/music/rift-p2.mp3` | Blackmoor Colossus (Colossal Boss Battle Theme) | Music by Matthew Pablo, www.matthewpablo.com | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| `audio/music/candy.mp3` | To the Final Step (mix), by glitchart, of To the Final Step by Raymond1206 (CC BY-SA 4.0), two tracks by LSAo (OGA-BY 3.0) and Maybe Tomorrow is Different by migfus20 (CC BY 4.0) | glitchart, Raymond1206, LSAo, migfus20 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `audio/music/candy.mp3` | To the Final Step (mix), by glitchart, of To the Final Step by Raymond1206 (CC BY-SA 4.0), two tracks by ISAo (OGA-BY 3.0; SOUND AIRYLUVS by ISAo https://airyluvs.com/) and Maybe Tomorrow is Different by migfus20 (CC BY 4.0) | glitchart, Raymond1206, ISAo, migfus20 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
 Each was changed for the game (cut, looped, mastered, converted to MP3). Our edited `candy.mp3` is shared under
 CC BY-SA 4.0, like the mix it comes from.

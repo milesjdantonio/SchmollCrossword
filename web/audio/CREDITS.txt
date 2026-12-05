@@ -34,7 +34,8 @@ All from https://opengameart.org/content/<page>
   squirrel.mp3    Catch Me If You Can                           poinl                                 catch-me-if-you-can
   candy.mp3       To the Final Step (mix)                       glitchart                             to-the-final-step-raymond1206-lsao-migfus20
                   CC-BY-SA 4.0. The mix is of: To the Final Step by Raymond1206 (CC-BY-SA 4.0, to-the-final-step),
-                  Emotional Strings Dramatic Battle Scene and Fantastic Electronic Emotional Battle by LSAo (OGA-BY 3.0),
+                  Emotional Strings Dramatic Battle Scene and Fantastic Electronic Emotional Battle by ISAo (OGA-BY 3.0;
+                  SOUND AIRYLUVS by ISAo https://airyluvs.com/),
                   and Maybe Tomorrow is Different by migfus20 (CC-BY 4.0). Changes: cut, looped, mastered, MP3.
   ocean.mp3       Video Game Pirate                             iamoneabe                             video-game-pirate
   snow.mp3        Black Diamond                                 Joth                                  black-diamond

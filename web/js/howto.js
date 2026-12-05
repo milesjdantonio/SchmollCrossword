@@ -811,6 +811,96 @@ const HowTo = (() => {
             }
         },
         {
+            title: "Weekly and Friends", len: 12000, text: "The Puzzle of the Week, under the Daily card on Home, is a big 11×11 grid that's new every Sunday, with a leaderboard of its own. After a daily, Challenge a Friend sends them a link to the same puzzle: fewer reveals wins, then fewer checks, then the faster time.",
+            async demo(s) {
+                const big = Array.from({ length: 11 }, (_, r) => Array.from({ length: 11 }, (_, c) =>
+                    ((r === 3 || r === 7) && (c < 2 || c > 8)) || (r === 5 && c === 5) || ((c === 3 || c === 7) && (r < 2 || r > 8)) || (r === 4 && c === 7) || (r === 6 && c === 3) ? "#" : "A").join(""));
+                const b = s.board({ x: 34, y: 34, cell: 22, grid: big, cls: "ht-weekgrid" });
+                const head = s.add("ht-calhead", { text: "Puzzle of the Week", x: 330, y: 30 });
+                const list = s.add("ht-lb", { x: 330, y: 70, w: 280 });
+                const people = [["Ava R.", "6:12"], ["Ben K.", "7:40"], ["Cleo M.", "9:05"]].map(([n, t], i) => {
+                    const r = s.add("ht-lbrow", {}, list);
+                    r.append(U.el("i", { text: String(i + 1) }), U.el("span", { text: n }), U.el("b", { text: t }));
+                    r.style.opacity = "0";
+                    return r;
+                });
+                s.sub("A big grid, new every Sunday");
+                s.pop(b.el);
+                await s.wait(600);
+                b.select(0, 0, "across");
+                for (let c = 0; c < 3; c++) { b.type(0, c, "SUN"[c]); await s.wait(190); }
+                await s.wait(700);
+                s.sub("It has a leaderboard of its own");
+                for (const r of people) { r.style.opacity = ""; s.pop(r, "ht-slide"); await s.wait(260); }
+                await s.wait(1500);
+                b.el.remove(); head.remove(); list.remove();
+                s.sub("Finished a daily? Challenge a friend to it");
+                const send = s.add("ht-post", { tag: "button", text: "Challenge a Friend", x: 225, y: 140, w: 190, attrs: { type: "button", tabindex: "-1" } });
+                s.cursor.show(560, 320);
+                await s.wait(700);
+                await s.cursor.click(send);
+                send.textContent = "Link Copied";
+                s.pop(send, "ht-flash");
+                await s.wait(1300);
+                send.remove();
+                s.cursor.hide();
+                s.sub("They play the same puzzle, and you both see the result");
+                const row = s.add("ht-chips", { x: 130, y: 100, w: 380 });
+                const side = (name, time, note) => { const c = s.add("ht-chip", {}, row); c.append(U.el("small", { text: name }), U.el("b", { text: time }), U.el("small", { text: note })); s.pop(c); return c; };
+                const me = side("You", "2:41", "No Hints");
+                await s.wait(300);
+                side("Friend", "2:18", "1 Revealed");
+                await s.wait(1100);
+                me.classList.add("done");
+                s.pop(me);
+                const p = s.pos(me);
+                s.burst(p.x, p.y, "var(--good)", 14);
+                s.sub("Fewer reveals wins, then fewer checks, then the faster time");
+                await s.wait(2800);
+            }
+        },
+        {
+            title: "Puzzle Maker", len: 11500, text: "Home has the Puzzle Maker: draw a grid of your own, type any answers, write the clues and create a link to send to anyone. Puzzles you make give no points or quests, and they're deleted after 90 days without being opened.",
+            async demo(s) {
+                const b = s.board({ x: 34, y: 40, cell: 44 });
+                const blacks = [b.cell(0, 4), b.cell(4, 0)];
+                for (const d of blacks) d.classList.remove("block");
+                s.cursor.show(560, 320);
+                s.sub("Draw a grid of your own");
+                await s.wait(600);
+                for (const d of blacks) { await s.cursor.click(d); d.classList.add("block"); s.pop(d); await s.wait(250); }
+                s.sub("Type any answers you like");
+                await b.typeWord(b.entry("across", 1), { ms: 120 });
+                await b.typeWord(b.entry("across", 5), { ms: 110 });
+                b.unselect();
+                s.sub("Write a clue for each one");
+                const fields = [["1A", CLUES.across[1]], ["5A", CLUES.across[5]]].map(([n, text], i) => {
+                    const f = s.add("ht-input", { x: 320, y: 50 + i * 52, w: 290 });
+                    f.dataset.ph = n + " Clue";
+                    return [f, n + "  " + text];
+                });
+                for (const [f, text] of fields) {
+                    await s.cursor.click(f);
+                    f.classList.add("on");
+                    await s.tween(900, k => { f.textContent = text.slice(0, Math.round(k * text.length)); }, k => k);
+                    f.classList.remove("on");
+                }
+                const make = s.add("ht-post", { tag: "button", text: "Create Link", x: 320, y: 168, w: 140, attrs: { type: "button", tabindex: "-1" } });
+                s.pop(make);
+                await s.cursor.click(make);
+                s.pop(make, "ht-flash");
+                const link = s.add("ht-input", { text: "schmollcrossword.com/?puzzle=k7m2", x: 320, y: 222, w: 290, style: { "font-size": "13px", "white-space": "nowrap" } });
+                s.pop(link, "ht-slide");
+                const p = s.pos(link);
+                s.burst(p.x, p.y, "var(--accent)", 14);
+                s.sub("Create a link and send it to anyone");
+                await s.wait(2000);
+                s.cursor.hide();
+                s.sub("These are just for fun: no points or quests");
+                await s.wait(2200);
+            }
+        },
+        {
             title: "Quests", len: 11000, text: "Home has eight Daily Quests and eight Weekly Quests, the same for everyone. A daily quest gives a reward box and a weekly one gives two. Finish all eight for more boxes, and for the week's badge.",
             async demo(s) {
                 const card = s.add("ht-quests", { x: 90, y: 16, w: 460 });
