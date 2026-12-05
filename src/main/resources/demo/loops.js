@@ -1,7 +1,5 @@
-// /demo/loops.html: the new songs (loops/new.json) and the loops still waiting on a pick (loops/options.json)
-const NAMES = { carnival: "The Ringmaster" };
+// /demo/loops.html: the new songs (loops/new.json)
 const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
-const time = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 const player = src => el("audio", { controls: true, preload: "none", src });
 function row(label, src, note) {
     const line = el("div", { className: "row" });
@@ -21,22 +19,6 @@ function songRows(box, song) {
 document.addEventListener("play", e => { for (const a of document.querySelectorAll("audio")) if (a !== e.target) a.pause(); }, true);
 
 const fail = id => () => { document.getElementById(id).textContent = "The clips are only on the computer they were made on."; };
-
-fetch("loops/options.json").then(r => r.json()).then(songs => {
-    for (const [song, data] of Object.entries(songs)) {
-        const box = el("section");
-        box.append(el("h3", { textContent: NAMES[song] || song }));
-        box.append(row("As It Is", `loops/${song}-now.mp3`, "the jump back, as it is in the game"));
-        for (const o of data.options) {
-            const name = "Option " + o.letter.toUpperCase();
-            box.append(row(name, `loops/${song}-${o.letter}.mp3`, `${o.label}: the jump back, ${o.bars} bars`));
-            const whole = row("Whole Song", `loops/${song}-${o.letter}-whole.mp3`, "the build-up, the loop once, then 10 seconds of the repeat");
-            whole.className = "row was";
-            box.append(whole);
-        }
-        document.getElementById("list").append(box);
-    }
-}).catch(fail("list"));
 
 fetch("loops/new.json").then(r => r.json()).then(page => {
     for (const boss of page.bosses) {

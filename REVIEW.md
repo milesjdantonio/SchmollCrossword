@@ -51,10 +51,7 @@ Everything in the major update that needs your eyes, ears or a decision. When so
       Choices I made that you can change: 10 points a square, no streak or daily points, and a finished-late week is
       practice.
 
-- [ ] **Ringmaster, three new loops (please listen):** none of the first three passed, and I found why. The song's
-      own repeat is exactly 38 bars; the game's loop cuts it 0.4 of a beat short, and none of A, B or C was 38 bars.
-      On http://localhost:8090/demo/loops.html: **D** is the slower version now in the game on its own 38 bars (my
-      pick), **E** the composer's faster original, **F** their softer "build III". Nothing changes until you pick.
+- [x] **Ringmaster:** your pick, option D (the song's own 38 bars), is in the game.
 - [x] **Magma Wyrm phase 2:** your pick, Option B, is in the game.
 
 - [ ] **Fairer one-word clues in the campaign (your call on the hard worlds).** About 3,230 vague clues rewritten in

@@ -1093,6 +1093,5 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 - [x] Composed (2026-12-05): Sandworm 3, Poseidon 1-2, Lava 1-4, and Lava 5 arranged from 006. Scripts in
       `boss-music/drafts/composed-2026-12-04/` (studio.py, lava.py, orch.py, stage_f.py; demo_page.py fills
       /demo/loops.html). Don't rerun compose_secret.py: it would overwrite all of these.
-- [x] Magma Wyrm 2: the user picked loop B (applied). Ringmaster: A-C didn't pass; D, E, F on /demo/loops.html are
-      built on the song's real 38-bar repeat. Apply with `python boss-music/drafts/ringmaster.py use d|e|f`.
+- [x] Magma Wyrm 2 loop B and Ringmaster option D applied (the user's picks).
 - [ ] Then Supercharged Glitch and its video. Waiting: the boss background pick (/demo/calm.html).
