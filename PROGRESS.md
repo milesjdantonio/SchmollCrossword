@@ -381,8 +381,10 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       throw instead of returning bad clues; a fake Claude for tests
       Done: shared client (90 s, 1 retry), `ClueWriter.asker` for tests, `fallsBack` (429/5xx/IO/no answer), review skipped on failure, `buildFixPrompt` + `merge` (only flagged clues), `givesAway` whole words, `tidy`, `CluesFailed`, model IDs from CLAUDE_FAST_MODEL / CLAUDE_STRONG_MODEL / CLAUDE_REVIEW_MODEL, per-model `USAGE` and `estimatedCost()`.
 - [x] Dailies avoid 30 days of answers (not 3), saved or shipped
-- [ ] Fix the shipped dailies that repeat (now for the Daily Archive on this branch; the live site closed Nov 29). Was: only matters on `main` (the live site serves Nov 7-29 from there).
-      Asked in REVIEW.md; do it only on the user's OK. Add an `everyDailyHasEveryClue` test either way.
+- [x] Fix the shipped dailies that repeat (2026-12-04, on this branch, for the Daily Archive): 18 dailies got new
+      grids (5 grids had run twice, and more pairs shared 5 to 10 answers); clues from the hand-written clue bank, no
+      API. `ShippedPuzzlesTest.dailiesDontRepeat`: no grid twice, at most 4 shared answers. Saved games are checked
+      against the puzzle, so a player's old letters on a changed date are dropped, not shown wrong
 - [x] Synonym-clue rule in the AI prompt and the review prompt
 - [x] Test the new prompt live (within the $5) and put sample clues in REVIEW.md
 - [x] Rewrite the bare-synonym clues in the shipped dailies (2026-12-04: on this branch, where they feed the Daily

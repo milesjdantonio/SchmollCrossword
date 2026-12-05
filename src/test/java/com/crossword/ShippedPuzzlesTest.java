@@ -99,6 +99,28 @@ class ShippedPuzzlesTest {
         assertTrue(missing.isEmpty(), "answers with no clue: " + missing);
     }
 
+    // No two shipped dailies are the same grid, or share more than four answers
+    @Test
+    void dailiesDontRepeat() throws IOException {
+        Map<String, Set<String>> seen = new java.util.LinkedHashMap<>();
+        Map<String, String> boards = new HashMap<>();
+        List<String> found = new ArrayList<>();
+        for (Path f : files(DAILY)) {
+            String name = f.getFileName().toString();
+            if (name.endsWith("-boss-board.json")) continue;
+            String json = Files.readString(f);
+            Set<String> answers = new java.util.HashSet<>(PuzzleStore.answersIn(json));
+            String twin = boards.putIfAbsent(JSON.readTree(json).get("solution").toString(), name);
+            if (twin != null) found.add(twin + " = " + name);
+            for (Map.Entry<String, Set<String>> e : seen.entrySet()) {
+                long shared = answers.stream().filter(e.getValue()::contains).count();
+                if (shared > 4) found.add(e.getKey() + " and " + name + " share " + shared);
+            }
+            seen.put(name, answers);
+        }
+        assertTrue(found.isEmpty(), "repeating dailies: " + found);
+    }
+
     @Test
     void noTwoCampaignLevelsShareAPuzzle() throws IOException {
         Map<String, String> levelOf = new HashMap<>();
