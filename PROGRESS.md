@@ -54,9 +54,11 @@ Bosses
 - [x] Giant Squirrel (corruption levels still to do): Thieving Squirrels (new running squirrel art, new board mark, scurry away from the mouse,
       2 clicks); Root Bind animation while active; one acorn move becomes the cluster Acorn Bomb (6 small acorns,
       click before each blows a 3x3; it replaced Acorn Roll); corruption nearly all new (with the other corruptions)
-- [ ] Poseidon: Tide Chart marks every wrong letter (check which side this is); kelp digging shows kelp; Trident throw
-      (leaves his icon, sticks in the board, chains 5 letters, click to break; no counter circle); Deep Pressure
-      replaced; moves reworked so he uses the ocean like a god
+- [x] Poseidon (corruption still to do): Tide Chart marks wrong letters; kelp digging shows kelp; Trident throw
+      (leaves its icon, sticks in the board, charges 5 letters, 3 clicks break it; no counter circle). New: Hold Your
+      Breath (replaces Deep Pressure), Tsunami (anchor letters), Eye of the Storm, Giant Clam, Siren Song; Maelstrom
+      keeps turning; Barnacle Reef spreads; Drowned Words takes a whole word; Undertow kept. Own synth sounds
+- Noticed (not asked): leaving a boss fight and coming back ends whatever the boss had on your board
 - [ ] Sandworm: sand tornado looks better, own sound; weak moves replaced; corruption all new
 - [ ] Lava Beast: Magma Core ability 5th not 10th; Lava Lamp reworked; Lava Columns' rocks go down; moves much
       stronger (rock, crystal, lava); corruption all new

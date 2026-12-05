@@ -195,19 +195,19 @@
     // =========================================================================================
     // Atlantis: the Kraken King
     // =========================================================================================
-    // The Trident: it flies down into your letters; each one is carried off in a column of bubbles to its board
+    // The Trident: Poseidon hurls it, turning as it flies, and it bites into the side of your board
     D("m-trident", async c => {
-        const ghosts = letterGhosts(c.cells), ps = pts(c), to = bossBoard() ? mid(bossBoard()) : from(c), s = 30 * Spells.unit();
-        for (const [i, p] of ps.entries()) {
-            add({ life: 0.35, draw(ctx, k) { drawTrident(ctx, p.x, lerp(p.y - 260, p.y - s * 0.2, ease(k)), s, 0); } });
-            setTimeout(() => {
-                ring(p, { color: "#ffe9a3", r: 42, width: 5, life: 0.4 });
-                spray(p, 12, { color: SEA, shape: "bubble", speed: [40, 140], angle: -Math.PI / 2, spread: 0.8, size: [3, 7], g: -220, life: [0.6, 1.1] });
-                if (ghosts[i]) leave([ghosts[i]], "suck", { to, color: "#7fd4ff" });
-            }, still() ? 0 : 340);
-            await hold(0.12);
-        }
-        await hold(1.1);
+        const b = board(), a = from(c), p = { x: b.left + b.width * 0.03, y: b.top + b.height * 0.42 }, s = 46 * Spells.unit();
+        add({ life: 0.55, draw(ctx, k) {
+            const e = k * k, x = lerp(a.x, p.x, e), y = lerp(a.y, p.y, e) - Math.sin(k * Math.PI) * 90;
+            drawTrident(ctx, x, y, s, lerp(-Math.PI * 1.9, Math.PI * 0.73, ease(k)));
+            if (Math.random() < 0.8) spray({ x, y }, 2, { color: SEA, shape: "drop", speed: [30, 110], size: [2, 4], g: 300, life: [0.25, 0.5] });
+        } });
+        await hold(0.55);
+        FX.shake(12, 420);
+        ring(p, { color: "#ffe9a3", r: b.width * 0.55, width: 7, life: 0.55 });
+        spray(p, 26, { color: SEA, shape: "bubble", speed: [60, 240], size: [3, 8], g: -90, life: [0.5, 1.1] });
+        await hold(0.9);
     });
     // Barnacles: shells clatter onto your letters and crust over them
     D("m-barnacles", async c => {
@@ -220,50 +220,66 @@
         }, still() ? 0 : i * 120));
         await hold(1.1);
     });
-    // Deep Pressure: the weight of the sea: the light dims, rings squeeze in on the board, bubbles flatten
-    D("m-pressure", async c => {
-        const b = board(), p = boardMid();
-        add({ life: 1.8, draw(ctx, k) { ctx.globalAlpha = 0.4 * Math.sin(k * Math.PI); ctx.fillStyle = "#08243f"; ctx.fillRect(b.left - 20, b.top - 20, b.width + 40, b.height + 40); } });
-        for (let i = 0; i < 4; i++) setTimeout(() => add({ life: 0.7, draw(ctx, k) {
-            ctx.globalAlpha = k; ctx.strokeStyle = "#7fd4ff"; ctx.lineWidth = 4; ctx.strokeRect(p.x - b.width * (1.2 - ease(k) * 0.7) / 2, p.y - b.height * (1.2 - ease(k) * 0.7) / 2, b.width * (1.2 - ease(k) * 0.7), b.height * (1.2 - ease(k) * 0.7));
-        } }), still() ? 0 : i * 300);
-        spray({ x: p.x, y: b.bottom }, 24, { color: SEA, shape: "bubble", angle: -Math.PI / 2, spread: 0.5, speed: [40, 110], size: [3, 8], g: -60, drag: 1.5, life: [1, 1.6], jitter: b.width / 2 });
-        await hold(1.6);
+    // Hold Your Breath: the water closes over you and your air streams away upward
+    D("m-breath", async c => {
+        const b = board();
+        add({ life: 1.7, draw(ctx, k) {
+            const top = lerp(b.bottom + 20, b.top - 30, ease(Math.min(1, k * 2.2)));
+            ctx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
+            ctx.fillStyle = "rgba(14,78,130,.45)"; ctx.beginPath(); ctx.moveTo(b.left - 24, b.bottom + 24);
+            for (let x = b.left - 24; x <= b.right + 24; x += 14) ctx.lineTo(x, top + Math.sin(x * 0.045 + k * 18) * 7);
+            ctx.lineTo(b.right + 24, b.bottom + 24); ctx.closePath(); ctx.fill();
+            ctx.globalAlpha = 1;
+        } });
+        for (let i = 0; i < 6; i++) setTimeout(() => spray({ x: b.left + rnd(0, b.width), y: b.bottom }, 6, { color: SEA, shape: "bubble", angle: -Math.PI / 2, spread: 0.25, speed: [120, 260], size: [4, 10], g: -80, life: [0.9, 1.5] }), still() ? 0 : i * 160);
+        await hold(1.7);
     });
-    // Backwash: a wave runs back along your word, and the letters wash out in the wrong order
-    D("m-backwash", async c => {
-        const ghosts = letterGhosts(c.cells), cells = word().map(rect);
-        if (cells.length) {
-            const l = Math.min(...cells.map(r => r.left)), r = Math.max(...cells.map(r => r.right)), t = Math.min(...cells.map(r => r.top)), bt = Math.max(...cells.map(r => r.bottom));
-            add({ life: 0.9, draw(ctx, k) {
-                const x = lerp(r + 40, l - 40, ease(k));
-                const g = ctx.createLinearGradient(x - 60, 0, x + 30, 0); g.addColorStop(0, "rgba(79,179,224,0)"); g.addColorStop(0.7, "rgba(127,212,255,.75)"); g.addColorStop(1, "rgba(255,255,255,.95)");
-                ctx.fillStyle = g; ctx.fillRect(x - 60, t - 10, 90, bt - t + 20);
-                if (Math.random() < 0.7) spray({ x, y: rnd(t, bt) }, 2, { color: SEA, shape: "drop", angle: Math.PI, spread: 0.8, speed: [80, 220], size: [2, 3.5], g: 500, life: [0.3, 0.6] });
+    // Tsunami: the sea draws back off the board toward the side the wave is rising on
+    D("m-tsunami", async c => {
+        const b = board(), p = { x: b.left - 10, y: b.top + b.height / 2 };
+        for (let i = 0; i < 22; i++) setTimeout(() => spray({ x: b.left + rnd(0, b.width), y: b.top + rnd(0, b.height) }, 2, { color: SEA, shape: "drop", angle: Math.PI, spread: 0.2, speed: [180, 380], size: [2, 4], g: 0, life: [0.4, 0.7] }), still() ? 0 : i * 45);
+        for (let i = 0; i < 3; i++) setTimeout(() => ring(p, { color: "#bfe8ff", r: b.height * 0.5, width: 6, life: 0.7 }), still() ? 0 : i * 320);
+        await hold(1.4);
+    });
+    // Eye of the Storm: the clouds wheel in over the board, spitting rain
+    D("m-stormeye", async c => {
+        const b = board(), p = boardMid(), u = Spells.unit();
+        add({ life: 1.7, draw(ctx, k) {
+            ctx.globalAlpha = Math.sin(k * Math.PI);
+            for (let i = 0; i < 9; i++) {
+                const a = i * TAU / 9 + ease(k) * 4, r = b.width * lerp(1.1, 0.45, ease(k)), x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r * 0.8;
+                ctx.fillStyle = i % 2 ? "rgba(40,56,86,.85)" : "rgba(78,98,130,.8)";
+                for (const [dx, dy, q] of [[0, 0, 30], [24, 8, 22], [-22, 9, 20], [6, -14, 21]]) { ctx.beginPath(); ctx.arc(x + dx * u, y + dy * u, q * u, 0, TAU); ctx.fill(); }
+            }
+            ctx.globalAlpha = 1;
+            if (Math.random() < 0.8) spray({ x: b.left + rnd(0, b.width), y: b.top - 10 }, 3, { color: ["#bfe8ff", "#7fd4ff"], shape: "drop", angle: Math.PI * 0.62, spread: 0.1, speed: [300, 480], size: [2, 3], g: 200, life: [0.3, 0.55] });
+        } });
+        await hold(1.8);
+    });
+    // Giant Clam: your letters tumble down into its shell, and it snaps shut
+    D("m-clam", async c => {
+        const ghosts = letterGhosts(c.cells), b = board(), o = { x: b.left + b.width / 2, y: b.bottom + 24 };
+        add({ life: 1.5, draw(ctx, k) { ctx.globalAlpha = k > 0.8 ? (1 - k) / 0.2 : 1; drawOyster(ctx, o.x, o.y, 54 * Spells.unit(), k < 0.65 ? 1 : Math.max(0, 1 - (k - 0.65) * 8)); ctx.globalAlpha = 1; } });
+        await leave(ghosts, "suck", { to: o, color: "#fff0f6", stagger: 110 });
+        await hold(0.5);
+        FX.shake(7, 250);
+        spray(o, 14, { color: ["#fff6ee", "#f4c7d6"], shape: "bubble", speed: [60, 170], size: [3, 6], g: -80, life: [0.5, 0.9] });
+        await hold(0.6);
+    });
+    // Siren Song: her voice crosses the water to your board in slow rings of notes
+    D("m-siren", async c => {
+        const a = from(c), b = boardMid(), s = 7 * Spells.unit();
+        for (let i = 0; i < 5; i++) setTimeout(async () => {
+            const to = { x: b.x + rnd(-90, 90), y: b.y + rnd(-90, 90) };
+            await lob(a, to, { life: 0.9, height: 70, drawFn: (ctx, x, y, k) => {
+                const w = x + Math.sin(k * 14) * 4;
+                ctx.fillStyle = "#ffd6f2"; ctx.strokeStyle = "#ffd6f2"; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.ellipse(w, y, s, s * 0.75, -0.4, 0, TAU); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(w + s * 0.85, y); ctx.lineTo(w + s * 0.85, y - s * 2.6); ctx.quadraticCurveTo(w + s * 2, y - s * 1.8, w + s * 1.6, y - s); ctx.stroke();
             } });
-        }
-        await hold(0.4);
-        await leave(ghosts, "wash", { stagger: 50 });
-    });
-    // Echo of the Deep: sonar rings pulse out of the boss and across your board
-    D("m-deepecho", async c => {
-        const a = from(c), b = boardMid();
-        for (let i = 0; i < 4; i++) setTimeout(() => {
-            ring(a, { color: "#4fb3e0", r: Math.hypot(b.x - a.x, b.y - a.y) + 200, width: 6, life: 1.2 });
-            ring(b, { color: "#bfe8ff", r: 160, width: 3, life: 0.8 });
-        }, still() ? 0 : i * 260);
-        await hold(1.6);
-    });
-    // Pearl Hoard: an oyster opens beside your board; your rarest letters turn to pearls and roll into the boss's treasury
-    D("m-pearlhoard", async c => {
-        const ghosts = letterGhosts(c.cells), b = board(), o = { x: b.left - 50, y: b.bottom - 20 }, to = from(c);
-        add({ life: 2, draw(ctx, k) { ctx.globalAlpha = k > 0.85 ? (1 - k) / 0.15 : 1; drawOyster(ctx, o.x, o.y, 34 * Spells.unit(), Math.min(1, k * 3)); } });
-        await hold(0.4);
-        pts(c).forEach((p, i) => setTimeout(() => {
-            lob(p, to, { life: 0.8, height: 160, trail: "#f4fbff", drawFn: (ctx, x, y) => { K.haloAt(ctx, x, y, 16, "#ffffff", 0.8); ctx.fillStyle = "#f8f4ff"; ctx.beginPath(); ctx.arc(x, y, 7, 0, TAU); ctx.fill(); } });
-        }, still() ? 0 : i * 150));
-        await leave(ghosts, "pop", { stagger: 150 });
-        await hold(0.8);
+            ring(to, { color: "#f0a8e0", r: 90, width: 3, life: 0.6 });
+        }, still() ? 0 : i * 200);
+        await hold(1.9);
     });
 
     // =========================================================================================
@@ -773,16 +789,6 @@
         ring(p, { color: "#bfe8ff", r: b.width * 0.5, width: 8, life: 0.6 });
         spray(p, 36, { color: SEA, shape: "bubble", speed: [60, 220], angle: -Math.PI / 2, spread: 1.4, size: [3, 8], g: -160, life: [0.8, 1.4] });
         await hold(1.2);
-    });
-    // Air Bubbles: they swell out of the boss and wobble across to settle on your squares
-    D("m-bubbles", async c => {
-        await volley(c, marked(c, "bubbled"), (ctx, x, y, k) => {
-            const r = (8 + k * 20) * Spells.unit() * (1 + Math.sin(k * 24) * 0.07);
-            ctx.fillStyle = "rgba(150,220,245,.35)"; ctx.strokeStyle = "rgba(230,250,255,.95)"; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.18, 0, TAU); ctx.fill();
-        }, p => burst(p, SEA, "bubble", 8, -120), { gap: 110, life: 0.8, height: 60 });
-        await hold(0.5);
     });
     // Drowned Words: a column of water falls on each word and takes a letter down with it
     D("m-drown", async c => {

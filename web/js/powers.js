@@ -385,13 +385,13 @@ const Powers = (() => {
     // The bosses' moves: what they do to you. d = how long it lasts (seconds) or how strong it is.
     // ---------------------------------------------------------------------------------------------
     // the secret bosses' own moves sound like their nearest cousins
-    Object.assign(BSND, { trident: BSND.lance || BSND.lightning,
+    Object.assign(BSND, { 
         tornado: BSND.trumpet || BSND.gale, sanddive: BSND.sandblast, sandball: BSND.sandblast,
-        pressure: BSND.slowmo, backwash: BSND.tidal,
-        deepecho: BSND.echo, pearlhoard: BSND.steal, sinkhole: BSND.quake, wormsign: BSND.shift, pillar: BSND.sandblast,
+        
+        sinkhole: BSND.quake, wormsign: BSND.shift, pillar: BSND.sandblast,
         fumes: BSND.darkcreep, cinder: BSND.flare,
-        maelstrom: BSND.tidal, undertow: BSND.slowmo, bubbles: BSND.echo,
-        drown: BSND.steal, quicksand: BSND.sandblast, scarab: BSND.acorns, wraps: BSND.darkcreep,
+        
+        quicksand: BSND.sandblast, scarab: BSND.acorns, wraps: BSND.darkcreep,
         fuse: BSND.flare });
     Object.assign(BSND, {
         lavacols: () => { N(240, 900, 0, 1.1, 0.2, { type: "lowpass" }); T(62, 92, "sine", 0, 1.1, 0.22, { vib: 8 }); [0.45, 0.75].forEach(t => T(210, 90, "triangle", t, 0.16, 0.12)); },
@@ -403,6 +403,18 @@ const Powers = (() => {
         crust: () => { N(1300, 400, 0, 0.1, 0.16, { q: 2 }); T(2090, 2060, "triangle", 0.08, 0.55, 0.045); T(3140, 3110, "sine", 0.1, 0.4, 0.025); T(130, 70, "sine", 0, 0.3, 0.26); },
         barnacles: () => { [0, 0.1, 0.17, 0.31, 0.36, 0.5].forEach((t, i) => { N(900 + (i % 3) * 350, 500, t, 0.035, 0.11, { q: 5 }); T(260 + i * 18, 420 + i * 24, "sine", t + 0.01, 0.06, 0.09); }); },
         hourglass: () => { [0, 0.28, 0.56, 0.84].forEach((t, i) => T(i % 2 ? 880 : 1175, null, "triangle", t, 0.04, 0.08)); N(2600, 1800, 0, 1.1, 0.035, { q: 1.5 }); }
+    });
+    // Poseidon's
+    Object.assign(BSND, {
+        trident: () => { N(300, 2600, 0, 0.4, 0.09, { q: 1.4 }); T(1900, 420, "sawtooth", 0.4, 0.14, 0.07); T(95, 40, "sine", 0.42, 0.5, 0.32); [0.55, 0.68, 0.74, 0.9].forEach(t => N(3200, 1400, t, 0.05, 0.08, { q: 3 })); [523, 784].forEach(f => T(f, f * 0.995, "triangle", 0.45, 0.9, 0.035)); },
+        breath: () => { T(520, 90, "sine", 0, 1.1, 0.16, { vib: 9 }); for (let i = 0; i < 9; i++) T(240 + i * 55, 520 + i * 80, "sine", 0.25 + i * 0.1, 0.07, 0.09); N(500, 120, 0, 1.2, 0.07, { q: 0.7 }); },
+        tsunami: () => { N(90, 700, 0, 1.4, 0.13, { q: 0.7 }); T(46, 88, "sine", 0, 1.4, 0.24); [50, 57].forEach(n => T(M(n), M(n) * 1.03, "sawtooth", 0.2, 1.1, 0.03)); },
+        stormeye: () => { N(1400, 300, 0, 0.9, 0.08, { q: 0.9 }); N(500, 1900, 0.5, 0.8, 0.06, { q: 1.2 }); [0.12, 0.2].forEach(t => N(180, 60, t, 0.3, 0.18, { q: 0.8 })); T(880, 440, "sine", 0.9, 0.6, 0.04, { vib: 6 }); },
+        clam: () => { T(210, 340, "triangle", 0, 0.3, 0.09); T(160, 70, "square", 0.34, 0.12, 0.09); N(700, 200, 0.34, 0.09, 0.14, { q: 2 }); [84, 88, 91].forEach((n, i) => T(M(n), null, "sine", 0.55 + i * 0.09, 0.3, 0.045)); },
+        maelstrom: () => { for (let i = 0; i < 5; i++) { N(220 + i * 90, 900 + i * 120, i * 0.2, 0.26, 0.08, { q: 2.2 }); T(130 + i * 26, 190 + i * 30, "sine", i * 0.2, 0.22, 0.09); } },
+        undertow: () => { T(1100, 950, "triangle", 0, 0.12, 0.08); [0.1, 0.2, 0.3].forEach(t => N(2600, 1900, t, 0.04, 0.07, { q: 6 })); T(200, 38, "sine", 0.4, 0.9, 0.26); N(600, 90, 0.45, 0.8, 0.07, { q: 1 }); },
+        siren: () => { [[72, 0, 0.5], [76, 0.42, 0.4], [79, 0.76, 0.4], [75, 1.1, 0.7]].forEach(([n, t, d]) => { T(M(n), M(n) * 1.012, "sine", t, d, 0.085, { vib: 6 }); T(M(n + 12), null, "sine", t + 0.04, d, 0.018, { vib: 6 }); }); },
+        drown: () => { T(740, 130, "triangle", 0, 0.8, 0.08, { vib: 11 }); for (let i = 0; i < 6; i++) T(480 - i * 55, 640 - i * 60, "sine", 0.15 + i * 0.13, 0.09, 0.08); N(350, 80, 0.6, 0.6, 0.1, { q: 0.8 }); }
     });
     // the Giant Squirrel's
     Object.assign(BSND, {
@@ -525,16 +537,16 @@ const Powers = (() => {
             B("Shell Game", "🌰", "shellgame", 1, "swaps the letters of two of your unfinished words", { proj: "🌰", aura: ["🌰", "🌀"], motion: "swirl" }),
             B("Nibbled Clues", "🐿️", "nibble", 12, "nibbles every vowel out of your clues: click a clue to patch it, or finish a word to shoo it", { proj: null, aura: ["🐿️", "📜"], motion: "drift" })],
 
-        atlantis: [B("The Trident", "🔱", "trident", 5, "throws its trident into 5 of your letters: break it before it lands, or it takes them to its own board without a mark", { proj: "🔱", aura: ["🔱", "🫧"], motion: "fall" }),
-            B("Barnacles", "🐚", "barnacles", 1, "crusts 4 of your letters with barnacles: you can't change them until you click each one twice", { proj: "🐚", aura: ["🐚", "🫧"], motion: "pop" }),
-            B("Deep Pressure", "🫧", "pressure", 10, "the weight of the sea: every key has to be pressed twice", { proj: "🫧", aura: ["🫧", "🌊"], motion: "rise" }),
-            B("Backwash", "↩️", "backwash", 1, "washes your word's letters back to front", { proj: "🌊", aura: ["🌊", "↩️"], motion: "swirl" }),
-            B("Echo of the Deep", "🔊", "deepecho", 10, "every letter you type echoes a wrong one into the next square of your word (4 at most)", { proj: null, aura: ["🔊", "🫧"], motion: "orbit" }),
-            B("Pearl Hoard", "🦪", "pearlhoard", 1, "takes your 3 rarest right letters for its treasury", { proj: "🦪", aura: ["🦪", "✨"], motion: "pop" }),
-            B("Maelstrom", "🌀", "maelstrom", 1, "spins the letters round the edge of your board one square along", { proj: "🌊", aura: ["🌊", "🌀"], motion: "swirl" }),
+        atlantis: [B("The Trident", "🔱", "trident", 6, "hurls its own trident into your board, charging 5 of your letters: click it 3 times to break it, or they're dragged down to its board", { proj: null, aura: ["🔱", "⚡"], motion: "fall" }),
+            B("Barnacle Reef", "🐚", "barnacles", 1, "crusts 4 of your letters with barnacles that keep spreading: click each one twice", { proj: "🐚", aura: ["🐚", "🫧"], motion: "pop" }),
+            B("Hold Your Breath", "🫧", "breath", 15, "drags you under: every letter costs air, so catch the rising bubbles, or you gasp and lose letters", { proj: "🌊", aura: ["🫧", "🌊"], motion: "rise" }),
+            B("Tsunami", "🌊", "tsunami", 7, "raises a wave over your board: click up to 4 letters to anchor them before it breaks and washes others away", { proj: null, aura: ["🌊", "💧"], motion: "fall" }),
+            B("Eye of the Storm", "🌩️", "stormeye", 14, "wraps your board in its storm: you can only type inside the eye, and the eye keeps moving", { proj: null, aura: ["🌩️", "💨"], motion: "swirl" }),
+            B("Giant Clam", "🦪", "clam", 1, "locks 4 of your best letters in a giant clam: click it while it's open to take them back, or it keeps them", { proj: "🦪", aura: ["🦪", "✨"], motion: "pop" }),
+            B("Maelstrom", "🌀", "maelstrom", 12, "sets a whirlpool turning under your board: its rim keeps rotating until you finish 2 words", { proj: "🌊", aura: ["🌊", "🌀"], motion: "swirl" }),
             B("Undertow", "🌊", "undertow", 12, "drags one direction under: no typing that way until you finish a word the other way", { proj: "🌊", aura: ["🌊", "💧"], motion: "fall" }),
-            B("Air Bubbles", "🫧", "bubbles", 14, "blows big bubbles that drift over your letters: click one to pop it", { proj: "🫧", aura: ["🫧", "✨"], motion: "rise" }),
-            B("Drowned Words", "💧", "drown", 1, "washes a letter out of each of your last 3 finished words", { proj: "🌊", aura: ["🌊", "💧"], motion: "drift" })],
+            B("Siren Song", "🎵", "siren", 15, "sets a siren singing: your cursor keeps being called away to other words until you finish 2", { proj: "🎵", aura: ["🎵", "🫧"], motion: "orbit" }),
+            B("Drowned Words", "💧", "drown", 1, "drags your longest finished word under, every letter of it", { proj: "🌊", aura: ["🌊", "💧"], motion: "drift" })],
 
         dunes: [B("Sand Tornado", "🌪️", "tornado", 1, "sends a sand tornado across your board that scrambles the letters in its path", { proj: "🌪️", aura: ["🟫", "💨"], motion: "swirl" }),
             B("Sand Dive", "🪱", "sanddive", 10, "covers your board in sand and dives through it, taking letters with it", { proj: "🪱", aura: ["🟫", "💥"], motion: "fall" }),

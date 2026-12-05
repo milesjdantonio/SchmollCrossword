@@ -2370,9 +2370,9 @@ const Campaign = (() => {
         armor: "🧊 Frost armor", firewall: "🧱 Firewall", silver: "☁️ Silver lining", calm: "🤫 Boss calmed", chorus: "🎶 Angel chorus" };
     // what each boss move does to you, for the status chips
     const ME_TEXT = { autocorrect: "🔧 Autocorrect", lasers: "🎯 Laser grid", captcha: "🔍 Captcha", powerdrain: "🔋 Keep typing", gaze: "👀 It's watching", wildfire: "🔥 Wildfire", eggs: "🪨 Wyrm eggs",
-        splinter: "🌿 Backspace takes the word", nibble: "🐿️ Vowels nibbled", undertow: "🌊 One direction dragged under", bubbles: "🫧 Pop the bubbles",
+        splinter: "🌿 Backspace takes the word", nibble: "🐿️ Vowels nibbled", undertow: "🌊 One direction dragged under", trident: "🔱 Trident stuck", breath: "🫧 Holding your breath", tsunami: "🌊 Tsunami coming", stormeye: "🌀 Eye of the storm", clam: "🦪 Giant clam", siren: "🎵 Siren song", maelstrom: "🌀 Maelstrom",
         quicksand: "🟤 Letters sink", hourglass: "🕰️ Finish a word!", wraps: "📜 Clues wrapped", fuse: "🔥 Fuse lit", thieves: "🐿️ Squirrels have your letters", cluster: "💣 Live acorns", lavacols: "🌋 Lava in your columns", pinecones: "🌲 Prickly squares", sentry: "🐿️ Mistakes feed it",
-        rootbind: "🌳 Rooted to your word", pressure: "🫧 Press twice", deepecho: "🔊 Echoes", sinkhole: "🕳️ Sinkhole", pillar: "🏛️ Sliding column",
+        rootbind: "🌳 Rooted to your word", sinkhole: "🕳️ Sinkhole", pillar: "🏛️ Sliding column",
         heatrise: "♨️ Rising heat", fumes: "💨 Fumes", cinder: "🔥 Cinders", crumple: "🗞️ Board crumpled", petals: "🌸 Clues buried", hoot: "🦉 Clues jumbled", sour: "🍋 Letters invisible", sticky: "🍯 Sticky cursor",
         ink: "🦑 Board blurred", whirl: "🌀 Board spinning", freeze: "🥶 Can't type", whiteout: "🌨️ Snowed in", downpour: "🌧️ Letters running", gale: "🌪️ Cursor blown",
         twister: "🌀 Direction flipping", riddle: "🐪 Clues backwards", sandblast: "🏜️ Sandy keys", mirror: "🪞 Mirrored", confetti: "🎉 Confetti",
@@ -3593,11 +3593,11 @@ const Campaign = (() => {
     // the few words said in a fight about how to get out of each move
     const COUNTER = {
         cluster: "Click every acorn", thieves: "Catch each squirrel 2×", pinecones: "Wait it out", hoardcount: "Finish more words", sentry: "Type carefully", rootbind: "Type 2 right letters",
-        barnacles: "Click each one 2×", pressure: "Press keys twice", backwash: "Retype the word", deepecho: "Clear the echoes", pearlhoard: "Retype them", sinkhole: "Click where it started",
+        barnacles: "Click each one 2×", breath: "Catch the bubbles", tsunami: "Click letters to anchor", stormeye: "Type inside the eye", clam: "Click it while open", siren: "Finish 2 words", sinkhole: "Click where it started",
         wormsign: "Retype the diagonal", pillar: "Lock it with words", heatrise: "Finish the top rows", pyroclast: "Retype the letters", molten: "Retype before it melts", fumes: "Stick to your clue",
-        cinder: "Type it right first", trident: "Click it 3×", tornado: "Click it 2×", sanddive: "Click off the sand", sandball: "Click the ball 3×", lavacols: "Finish a word through it",
-        stash: "Click each mound 3×", splinter: "Mind your Backspace", shellgame: "Click a swapped square", nibble: "Click a clue", maelstrom: "Click it 2×", undertow: "Finish a word the other way",
-        bubbles: "Pop the bubbles", drown: "Retype them", quicksand: "Finish words fast", scarab: "Click the swarm 2×", hourglass: "Finish a word", wraps: "Finish words to unwrap",
+        cinder: "Type it right first", trident: "Break the trident", tornado: "Click it 2×", sanddive: "Click off the sand", sandball: "Click the ball 3×", lavacols: "Finish a word through it",
+        stash: "Click each mound 3×", splinter: "Mind your Backspace", shellgame: "Click a swapped square", nibble: "Click a clue", maelstrom: "Finish 2 words", undertow: "Finish a word the other way",
+        drown: "Retype them", quicksand: "Finish words fast", scarab: "Click the swarm 2×", hourglass: "Finish a word", wraps: "Finish words to unwrap",
         crust: "Click it 5×", geyser: "Click the vent 2×", slag: "Click each 2×", fuse: "Finish a word", crossbeam: "Click the target", bitflip: "Click a flipped square",
         defrag: "Click a shuffled square", overvolt: "Click the gauge", rubout: "Click the eraser", crumple: "Click a fold", inkblot: "Click the blot 6×", nobackspace: "Click the cap",
         fakecheck: "Click a marked square", thorns: "Click a thorn 4×", petals: "Click the clues 6×", minion: "Click the aphid", drain: "Finish 2 words", seal: "Click the weeds 7×",
@@ -3703,7 +3703,6 @@ const Campaign = (() => {
         lance: { look: "lance", hits: 2, back: () => { const n = bossLoseCol(); fight.lanceCol = null; return `The lance turns on the angel: its own board loses a column (${n} letters)`; } },
         trumpet: { look: "trumpet", hits: 2, back: () => { bossLoseWord(); bossStun(1.5); return "You muffled the trumpet: the blast blows away the angel's own word"; } },
         // the secret worlds' bosses
-        trident: { look: "lance", hits: 3, back: () => { bossStun(2); return "You snapped the trident: Poseidon is stunned (2s)"; } },
         tornado: { look: "swirl", hits: 2, back: () => { bossLoseWord(); return "You broke up the tornado: it scatters one of the worm's own words"; } },
         sandball: { look: "spiral", hits: 3, back: () => { Game.giveLetters(3); return "You broke the sand ball: its letters are yours (3 right letters)"; } },
         maelstrom: { look: "swirl", hits: 2, back: () => { bossStun(2); return "The whirlpool turns on Poseidon: dizzy for 2s"; } },
@@ -3792,7 +3791,7 @@ const Campaign = (() => {
             if (f.stash && f.stash.has(id)) { const s = f.stash.get(id); if (--s.hits <= 0) { f.stash.delete(id); Game.setLetters([[r, c, s.ch]]); puff(cellEl, ["🌰"]); floatText("Dug it up!"); } else { U.restart(cellEl, "shake"); puff(cellEl, ["🍂"]); } hit = true; }
             if (f.crust && f.crust.has(id)) { const left = f.crust.get(id) - 1; if (left <= 0) { f.crust.delete(id); puff(cellEl, ["💥"]); floatText("Cracked!"); } else { f.crust.set(id, left); U.restart(cellEl, "shake"); } hit = true; }
             if (f.slag && f.slag.has(id)) { const s = f.slag.get(id); if (--s.hits <= 0) { f.slag.delete(id); puff(cellEl, ["✨"]); floatText("Shattered!"); } else U.restart(cellEl, "shake"); hit = true; }
-            if (f.me.bubbles > 0 && f.bub && f.bub.has(id)) { f.bub.delete(id); puff(cellEl, ["🫧"]); if (!f.bub.size) f.me.bubbles = 0; hit = true; }
+            if (f.wave && anchorTap(r, c)) hit = true;
             if (f.me.sinkhole > 0 && f.sinkCenter === id) { f.me.sinkhole = 0; f.sink = null; puff(cellEl, ["🟫"]); floatText("Sinkhole filled! 🟫"); hit = true; }
             if (f.snow && f.snow.has(id) && (f.me.whiteout > 0 || f.me.avalanche > 0)) { f.snow.delete(id); f.cleared = f.cleared || new Set(); f.cleared.add(id); puff(cellEl, ["❄️"]); hit = true; }
             if (f.thorns && f.thorns.cells.has(id)) { f.thornHits = f.thornHits || {}; if ((f.thornHits[id] = (f.thornHits[id] || 0) + 1) >= 4) { f.thorns.cells.delete(id); puff(cellEl, ["🍂", "✂️"]); floatText("Thorn cut! ✂️"); } else U.restart(cellEl, "shake"); hit = true; }
@@ -3901,7 +3900,7 @@ const Campaign = (() => {
             if (!f.lava.size) f.me.lavacols = 0;
         }
         if (f.me.holylight > 0 && (f.holyShrink = (f.holyShrink || 0) + 1) >= 3) { f.me.holylight = 0; floatText("The light went out! 💫"); }
-        for (const [k, msg] of [["drain", "Board watered! 🌱"], ["lasers", "Grid shut down! 🎯"], ["tithe", "Tithe broken! 🪙"], ["ascend", "Your letters came back down 🕊️"]]) if (f.me[k] > 0) {
+        for (const [k, msg] of [["drain", "Board watered! 🌱"], ["lasers", "Grid shut down! 🎯"], ["siren", "The sirens fall silent 🐚"], ["maelstrom", "The whirlpool stills 🌊"], ["tithe", "Tithe broken! 🪙"], ["ascend", "Your letters came back down 🕊️"]]) if (f.me[k] > 0) {
             if ((f.taps["w-" + k] = (f.taps["w-" + k] || 0) + 1) >= 2) { f.me[k] = 0; f.taps["w-" + k] = 0; floatText(msg); }   // two words
             else floatText("1 more word!");
         }
@@ -3978,7 +3977,7 @@ const Campaign = (() => {
             if (back.length) { Game.setLetters(back); f.cacheN -= back.length; floatText(`The cache gave back ${back.length} 🌰`); if (f.cacheN <= 0) f.buff.cache = 0; }
         }
         f.lastHit = { puzzle: Game.state.puzzle, before: myBefore, after: Game.state.letters.map(r => [...r]) };
-        if (!f.unmarked) Game.markBossChanges(myBefore);    // what it erased or changed stays marked until you fix it (not the trident's)
+        if (!f.unmarked) Game.markBossChanges(myBefore);    // what it erased or changed stays marked until you fix it (not buried or hoarded letters)
         Spells.play("m-" + mv.kind, { cells: myChanges(myBefore), area: selfMove ? (portrait || panel) : document.getElementById("board"),
             from: U.center(portrait || panel), to: U.center(selfMove ? (portrait || panel) : document.getElementById("board")) });
         if (f.buff.silver > 0 && !selfMove) { Game.giveLetters(2); floatText("+2 right letters ☁️"); }           // Silver Lining
@@ -4182,12 +4181,13 @@ const Campaign = (() => {
                 break;
             }
             case "thieves": f.me.thieves = dur; setTimeout(() => sendBirds(f, SQUIRREL), U.motion() === "still" ? 0 : 900); break;   // Thieving Squirrels
-            case "trident": {                                                    // The Trident: 5 letters (right ones first) to its own board, unmarked
-                const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])), right2 = new Set(right.map(([r, c]) => r + "," + c));
-                const took = [...right, ...shuffle(filled().filter(([r, c]) => !right2.has(r + "," + c)))].slice(0, armor ? 3 : 5);
-                Game.setLetters(took.map(([r, c]) => [r, c, ""]));
-                f.unmarked = true;
-                bossGain(took.length);
+            case "trident": {                                                    // The Trident: stuck in your board, charging 5 letters (see seaTick)
+                const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])), has = ids(right);
+                const held = [...right, ...shuffle(filled().filter(([r, c]) => !has.has(r + "," + c)))].slice(0, armor ? 3 : 5);
+                if (!held.length) break;
+                const time = (armor ? 8 : 6) - (big ? 1.5 : 0);
+                f.trident = { cells: held.map(([r, c]) => r + "," + c), hits: surged(f.world) ? 1 : big ? 4 : 3, time };
+                f.me.trident = time;
                 break;
             }
             case "tornado": {                                                    // Sand Tornado: the loose letters along a row (and a column), out of order
@@ -4227,22 +4227,17 @@ const Campaign = (() => {
             case "hoardcount": bossGain(Math.min(armor ? 3 : 6, wordsOf().filter(w => Game.cellsOf(w).some(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c])).length)); break;   // Hoard Count
             case "sentry": f.me.sentry = dur; break;                               // Squirrel Sentry: see the typing handler
             case "rootbind": f.me.rootbind = dur; f.rootWord = currentMyEntry(); f.rootN = 0; break;   // Root Bind: 2 right letters in your word to break free
-            case "barnacles": f.barn = new Map(shuffle(filled()).slice(0, armor ? 2 : 4).map(([r, c]) => [r + "," + c, 2])); break;   // Barnacles: click each twice
-            case "pressure": f.me.pressure = dur; f.pressFirst = null; break;       // Deep Pressure: every key has to be pressed twice
-            case "backwash": {                                                   // Backwash: your word's letters, back to front
-                const e = currentMyEntry() || U.pick(wordsOf());
-                if (e) {
-                    const cells = Game.cellsOf(e).filter(([r, c]) => !Game.isLocked(r, c)), was = cells.map(([r, c]) => g.letters[r][c]), rev = [...was].reverse();
-                    Game.setLetters(cells.map(([r, c], i) => [r, c, rev[i]]).filter((x, i) => rev[i] !== was[i]));
-                }
-                break;
-            }
-            case "deepecho": f.me.deepecho = dur; f.echoN = 0; break;             // Echo of the Deep: see the typing handler
-            case "pearlhoard": {                                                 // Pearl Hoard: your 3 rarest right letters
-                const freq = {};
-                scopeAll().forEach(([r, c]) => { const ch = g.puzzle.solution[r][c]; freq[ch] = (freq[ch] || 0) + 1; });
-                const right = filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c]).sort((x, y) => freq[g.puzzle.solution[x[0]][x[1]]] - freq[g.puzzle.solution[y[0]][y[1]]]);
-                Game.setLetters(right.slice(0, armor ? 2 : 3).map(([r, c]) => [r, c, ""]));
+            case "barnacles": f.barn = new Map(shuffle(filled()).slice(0, armor ? 2 : 4).map(([r, c]) => [r + "," + c, 2])); f.barnAcc = 0; break;   // Barnacle Reef: click each twice; it spreads
+            case "breath": f.me.breath = dur; f.air = { left: armor ? 12 : 8, max: armor ? 12 : 8, acc: 0.8 }; f.gasp = 0; break;   // Hold Your Breath
+            case "tsunami": f.wave = { anchors: new Set(), max: armor ? 6 : 4 }; f.me.tsunami = armor ? 9 : 7; break;   // Tsunami: anchor what you can
+            case "stormeye": f.me.stormeye = dur; f.eye = { r: 1, c: 1, reach: 1, t: 0 }; moveEye(f); break;   // Eye of the Storm
+            case "clam": {                                                       // Giant Clam: your best letters become its pearls
+                const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])), has = ids(right);
+                const pearls = [...right, ...shuffle(filled().filter(([r, c]) => !has.has(r + "," + c)))].slice(0, armor ? 2 : 4).map(([r, c]) => [r, c, g.letters[r][c]]);
+                if (!pearls.length) break;
+                f.clam = { pearls, open: false, t: 1.6 }; f.me.clam = 16;
+                Game.setLetters(pearls.map(([r, c]) => [r, c, ""]));
+                f.unmarked = true;                                               // (no clicking them back: they're in the clam)
                 break;
             }
             case "sinkhole": {                                                   // Sinkhole: it spreads a square every 1.5s; click where it started
@@ -4305,25 +4300,14 @@ const Campaign = (() => {
                 break;
             }
             case "nibble": f.me.nibble = dur; break;                              // Nibbled Clues: no vowels (rewriteClues)
-            case "maelstrom": {                                                  // Maelstrom: the edge of the board turns a square along
-                const n = g.puzzle.size, ring = [];
-                for (let c = 0; c < n; c++) ring.push([0, c]);
-                for (let r = 1; r < n; r++) ring.push([r, n - 1]);
-                for (let c = n - 2; c >= 0; c--) ring.push([n - 1, c]);
-                for (let r = n - 2; r > 0; r--) ring.push([r, 0]);
-                const safe = safeCells(), loose = ring.filter(([r, c]) => g.puzzle.solution[r][c] !== "." && !Game.isLocked(r, c) && !safe.has(r + "," + c));
-                const was = loose.map(([r, c]) => g.letters[r][c]);
-                Game.setLetters(loose.map(([r, c], i) => [r, c, was[(i - 1 + was.length) % was.length]]).filter((x, i) => x[2] !== was[i]));
-                break;
-            }
+            case "maelstrom": f.me.maelstrom = dur; f.whirlAcc = 1.8; break;       // Maelstrom: the rim keeps turning (see seaTick)
             case "undertow": f.me.undertow = dur; f.underDir = g.direction; break;   // Undertow: that way is shut (see letterBlocked)
-            case "bubbles": f.me.bubbles = dur; f.bubAcc = 0; f.bub = bubbleSpots(armor ? 3 : 5); break;
-            case "drown": {                                                      // Drowned Words: a letter out of your finished words
+            case "siren": f.me.siren = dur; f.sirenAcc = 2.6; break;               // Siren Song (see seaTick)
+            case "drown": {                                                      // Drowned Words: your longest finished word goes under whole
                 const safe = safeCells(), done = wordsOf().filter(e => Game.cellsOf(e).every(([r, c]) => safe.has(r + "," + c)));
-                const picks = new Map();
-                for (const e of shuffle(done).slice(0, armor ? 2 : 3)) { const cell = U.pick(Game.cellsOf(e).filter(([r, c]) => !Game.isLocked(r, c))); if (cell) picks.set(String(cell), cell); }
-                if (!picks.size) shuffle(filled()).slice(0, 2).forEach(cell => picks.set(String(cell), cell));
-                Game.setLetters([...picks.values()].map(([r, c]) => [r, c, ""]));
+                done.sort((a, b) => Game.cellsOf(b).length - Game.cellsOf(a).length);
+                const gone = done.length ? Game.cellsOf(done[0]).filter(([r, c]) => !Game.isLocked(r, c)) : shuffle(filled()).slice(0, 4);
+                Game.setLetters(gone.slice(0, armor ? 3 : 99).map(([r, c]) => [r, c, ""]));
                 break;
             }
             case "quicksand": f.me.quicksand = dur; f.sands = new Map(); break;      // Quicksand: see the typing handler and the clock
@@ -4789,7 +4773,7 @@ const Campaign = (() => {
     const FLOOD_HOLD = 5;                                   // seconds Flash Flood stays at its full height
     // The clue bar's slots in a boss fight show what's on their squares: the square effects by the same class (and the
     // same CSS, campaign.css), fake letters as the board shows them, and the board-wide covers where they cover
-    const SLOT_FX = ["nut-taken", "cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "wyrmling", "buried", "crusted", "slagged", "bubbled", "sinking", "fusing", "glitch-open", "shift-open", "snowed", "prickly", "barnacled", "sunk", "cinder", "thorny", "folded", "piled", "gummed", "bombed", "clouded", "molten", "bird-taken", "lava-col", "pillared"];
+    const SLOT_FX = ["nut-taken", "cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "wyrmling", "buried", "crusted", "slagged", "anchored", "stormed", "sinking", "fusing", "glitch-open", "shift-open", "snowed", "prickly", "barnacled", "sunk", "cinder", "thorny", "folded", "piled", "gummed", "bombed", "clouded", "molten", "bird-taken", "lava-col", "pillared"];
     function coverAt(r, c) {
         const f = fight, m = f.me, on = k => m[k] > 0, g = Game.state, n = g.puzzle.size, x = (c + 0.5) / n, y = (r + 0.5) / n, area = boardArea();
         const v = k => parseFloat(area ? area.style.getPropertyValue(k) : "") || 0;
@@ -4849,10 +4833,6 @@ const Campaign = (() => {
         }, true);
     }
     // Air Bubbles: where they float now (squares with letters first, so they're in the way)
-    function bubbleSpots(n) {
-        const g = Game.state, all = scopeAll().filter(([r, c]) => !Game.isLocked(r, c)).sort(() => Math.random() - 0.5);
-        return new Set(all.sort((a, b) => !!g.letters[b[0]][b[1]] - !!g.letters[a[0]][a[1]]).slice(0, n).map(([r, c]) => r + "," + c));
-    }
     // ---- Mega Unit X and Magma Wyrm: the moves that keep working while they last ----
     const looseLetters = () => { const g = Game.state, safe = safeCells(); return scopeAll().filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !safe.has(r + "," + c)); };
     const some = (list, n) => [...list].sort(() => Math.random() - 0.5).slice(0, n);
@@ -5029,9 +5009,298 @@ const Campaign = (() => {
             }
         } else { f.eggs = null; f.lings = null; }
     }
+    // ---- Poseidon: the sea turned on you ----
+    // His trident, thrown into your board; a breath to hold; a wave to anchor against; the one calm eye of his storm;
+    // a giant clam hoarding pearls; sirens that drag your cursor off; a whirlpool that keeps turning the rim.
+    const seaEls = {};
+    function seaEl(key, make) {
+        const wrap = document.querySelector(".board-wrap");
+        if (seaEls[key] && seaEls[key].parentNode !== wrap) { seaEls[key].remove(); delete seaEls[key]; }
+        if (!seaEls[key] && wrap) { seaEls[key] = make(wrap); wrap.appendChild(seaEls[key]); }
+        return seaEls[key];
+    }
+    // it never snaps away: it plays its leaving and then goes
+    function seaDrop(key, how = "leaving") {
+        const el = seaEls[key];
+        if (!el) return;
+        delete seaEls[key];
+        el.classList.add(how);
+        setTimeout(() => el.remove(), U.motion() === "still" ? 0 : 750);
+    }
+    // a square's middle and size, as parts of the board's wrap
+    function onWrap(wrap, el) {
+        const w = wrap.getBoundingClientRect(), r = el.getBoundingClientRect();
+        return { x: (r.left + r.width / 2 - w.left) / w.width, y: (r.top + r.height / 2 - w.top) / w.height, w: r.width / w.width, h: r.height / w.height };
+    }
+    const FORK_LINES = "M30 4V122M10 128H50M11 128V150L7 164L18 154V128M30 122V168M49 128V150L53 164L42 154V128";
+    const FORK = `<svg viewBox="0 0 60 170" aria-hidden="true"><path d="${FORK_LINES}" fill="none" stroke="#2b2233" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>`
+        + `<path d="${FORK_LINES}" fill="none" stroke="#f2c24e" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>`
+        + '<path d="M28 10V116" stroke="#fff1a0" stroke-width="2"/><circle cx="30" cy="8" r="7" fill="#5fe8f4" stroke="#2b2233" stroke-width="3"/></svg>';
+    // lightning from the prongs to each of the squares: three shapes of it, shown in turn
+    function boltsFrom(wrap, tip, targets) {
+        const box = wrap.getBoundingClientRect(), W = box.width, H = box.height;
+        const bolt = (a, b) => {
+            const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, n = 6;
+            return "M" + Array.from({ length: n + 1 }, (_, i) => {
+                const k = i / n, j = i && i < n ? (Math.random() - 0.5) * Math.min(26, len * 0.16) : 0;
+                return `${(a.x + dx * k - dy / len * j).toFixed(1)} ${(a.y + dy * k + dx / len * j).toFixed(1)}`;
+            }).join("L");
+        };
+        const from = { x: tip.x * W, y: tip.y * H };
+        const frames = [0, 1, 2].map(i => {
+            const d = targets.map(t => bolt(from, { x: t.x * W, y: t.y * H })).join("");
+            return `<g class="st-frame f${i}"><path d="${d}" class="st-glow"/><path d="${d}" class="st-core"/></g>`;
+        }).join("");
+        const marks = targets.map(t => `<rect class="st-mark" x="${((t.x - t.w / 2) * W + 2).toFixed(1)}" y="${((t.y - t.h / 2) * H + 2).toFixed(1)}" width="${(t.w * W - 4).toFixed(1)}" height="${(t.h * H - 4).toFixed(1)}" rx="4"/>`).join("");
+        return `<svg class="st-bolts" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" preserveAspectRatio="none" aria-hidden="true">${marks}${frames}</svg>`;
+    }
+    // a thing of the sea you press: once for the pointer, and for the keyboard
+    function pressable(el, act) {
+        el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); act(); });
+        el.addEventListener("click", e => { e.stopPropagation(); if (!e.detail) act(); });
+        return el;
+    }
+    function hitTrident() {
+        const f = fight;
+        if (!fightOn() || !f.trident) return;
+        const t = f.trident;
+        Sound.tone({ f: 1500 - t.hits * 260, f2: 600, d: 0.12, v: 0.11, type: "square", boss: true });
+        if (--t.hits > 0) {
+            const fork = seaEls.trident && seaEls.trident.querySelector(".st-fork");
+            if (fork) { fork.querySelector("b").textContent = "×" + t.hits; U.restart(fork, "struck"); Powers.aura(fork, ["⚡", "✨"], "pop", 5, 500); }
+            return;
+        }
+        f.trident = null; f.me.trident = 0;
+        seaDrop("trident", "broken");
+        FX.shake(8, 300);
+        Sound.sample("jingle-block", { v: 0.5 });
+        bossStun(2);
+        floatText("You broke his trident: Poseidon is stunned (2s)");
+        applyMe(); drawFight();
+    }
+    // it wasn't broken in time: the letters it holds go down to his own board
+    function strikeTrident(f) {
+        const g = Game.state, t = f.trident;
+        f.trident = null;
+        const took = t.cells.map(id => id.split(",").map(Number)).filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c));
+        seaDrop("trident", "struck-home");
+        Sound.tone({ f: 180, f2: 40, d: 0.7, v: 0.28, type: "sawtooth", boss: true });
+        Sound.tone({ f: 2400, f2: 300, d: 0.25, v: 0.07, type: "square", boss: true });
+        if (!took.length) return;
+        for (const [r, c] of took) { const cell = Game.cellEl(r, c); if (cell) { U.restart(cell, "zapped"); Powers.aura(cell, ["⚡", "🫧"], "pop", 4, 600); } }
+        Game.setLetters(took.map(([r, c]) => [r, c, ""]));
+        bossGain(took.length);
+        FX.shake(12, 450);
+        floatText(`The trident drags ${took.length} ${took.length === 1 ? "letter" : "letters"} to Poseidon`, false);
+    }
+    // Hold Your Breath: a bubble rises beside the board; catch it for air
+    function riseBubble(f) {
+        const holder = seaEls.air;
+        if (!holder) return;
+        const b = U.el("button", { type: "button", class: "sea-bubble", "aria-label": "Air bubble", style: { left: (6 + Math.random() * 86) + "%" } });
+        pressable(b, () => {
+            if (fight !== f || !f.air || b.classList.contains("popped")) return;
+            f.air.left = Math.min(f.air.max, f.air.left + 3);
+            f.gasp = 0;
+            b.classList.add("popped");
+            Sound.tone({ f: 380, f2: 1150, d: 0.12, v: 0.09, type: "sine", boss: true });
+            setTimeout(() => b.remove(), 300);
+            drawSea();
+        });
+        b.addEventListener("animationend", e => { if (e.animationName === "bubble-rise") b.remove(); });
+        holder.querySelector(".sa-sea").appendChild(b);
+    }
+    // The Tsunami: it breaks over the board and takes the letters you didn't anchor
+    function breakWave(f) {
+        const wave = f.wave;
+        f.wave = null;
+        const lost = some(looseLetters().filter(([r, c]) => !wave.anchors.has(r + "," + c)), f.buff.armor > 0 ? 5 : 9);
+        seaDrop("wave", "crash");
+        FX.shake(14, 600);
+        Sound.tone({ f: 120, f2: 36, d: 1.1, v: 0.3, type: "sawtooth", boss: true });
+        if (lost.length) setTimeout(() => { if (fight === f && !f.over) bossWipe(lost.map(([r, c]) => [r, c, ""])); }, U.motion() === "still" ? 0 : 320);
+        else floatText("Your anchors held");
+    }
+    function anchorTap(r, c) {
+        const f = fight, id = r + "," + c, w = f.wave;
+        if (!Game.state.letters[r][c]) return false;
+        if (w.anchors.has(id)) w.anchors.delete(id);
+        else if (w.anchors.size < w.max) { w.anchors.add(id); Sound.tone({ f: 210, f2: 150, d: 0.12, v: 0.13, type: "triangle", boss: true }); }
+        else { floatText("No anchors left: click one to move it", false); return true; }
+        drawSea();
+        return true;
+    }
+    // Eye of the Storm: the calm moves on to somewhere with squares still to fill
+    const inEye = (eye, r, c) => Math.abs(r - eye.r) <= eye.reach && Math.abs(c - eye.c) <= eye.reach;
+    const seaWords = () => [...Game.state.puzzle.across, ...Game.state.puzzle.down];
+    const unsolved = ([r, c]) => Game.state.letters[r][c] !== Game.state.puzzle.solution[r][c];
+    function moveEye(f) {
+        const g = Game.state, n = g.puzzle.size, reach = 1, todo = scopeAll().filter(unsolved);
+        const [r, c] = U.pick(todo.length ? todo : scopeAll()), at = v => U.clamp(v, reach, n - 1 - reach);
+        f.eye = { r: at(r), c: at(c), reach, t: 3.4 };
+        const inside = todo.filter(([r2, c2]) => inEye(f.eye, r2, c2));
+        if (!inside.length || inEye(f.eye, g.row, g.col)) return;
+        const e = seaWords().find(w => Game.cellsOf(w).some(([r2, c2]) => r2 === inside[0][0] && c2 === inside[0][1]));
+        if (e) { Game.selectEntry(e); [g.row, g.col] = inside[0]; Game.render(); }
+    }
+    // The Giant Clam: it opens now and then; a pearl taken while it's open is your letter back
+    function tapClam() {
+        const f = fight, g = Game.state, k = f && f.clam;
+        if (!fightOn() || !k) return;
+        const el = seaEls.clam;
+        if (!k.open) { if (el) U.restart(el, "snap"); Sound.tone({ f: 150, f2: 90, d: 0.09, v: 0.14, type: "square", boss: true }); floatText("Wait until it opens", false); return; }
+        const i = k.pearls.findIndex(([r, c]) => !g.letters[r][c]);
+        const [r, c, ch] = k.pearls.splice(i < 0 ? 0 : i, 1)[0];
+        if (!g.letters[r][c]) { Game.setLetters([[r, c, ch]]); const cell = Game.cellEl(r, c); if (cell) { U.restart(cell, "flip"); Powers.aura(cell, ["🦪", "✨"], "pop", 4, 600); } }
+        k.open = false; k.t = 1.4;
+        Sound.tone({ f: 880, f2: 1320, d: 0.16, v: 0.09, type: "sine", boss: true });
+        if (!k.pearls.length) { f.clam = null; f.me.clam = 0; bossStun(1.5); floatText("Every pearl taken back"); }
+        applyMe(); drawFight();
+    }
+    // Siren Song: your cursor is called away to another word
+    function siren(f) {
+        const g = Game.state, here = currentMyEntry();
+        const others = seaWords().filter(e => e !== here && Game.cellsOf(e).some(unsolved));
+        if (!others.length) return;
+        Game.selectEntry(U.pick(others));
+        if (seaEls.siren) U.restart(seaEls.siren, "sings");
+        Sound.tone({ f: 660, f2: 990, d: 0.45, v: 0.06, type: "sine", boss: true });
+        const cell = Game.cellEl(g.row, g.col);
+        if (cell) Powers.aura(cell, ["🎵", "🎶"], "rise", 4, 700);
+    }
+    // Maelstrom: the rim turns one square along (and on a big board, the ring inside it turns back)
+    function turnRings() {
+        const g = Game.state, n = g.puzzle.size, safe = safeCells(), sets = [];
+        for (let d = 0; d < (n >= 7 ? 2 : 1); d++) {
+            const lo = d, hi = n - 1 - d, ring = [];
+            for (let c = lo; c <= hi; c++) ring.push([lo, c]);
+            for (let r = lo + 1; r <= hi; r++) ring.push([r, hi]);
+            for (let c = hi - 1; c >= lo; c--) ring.push([hi, c]);
+            for (let r = hi - 1; r > lo; r--) ring.push([r, lo]);
+            const loose = ring.filter(([r, c]) => g.puzzle.solution[r][c] !== "." && !Game.isLocked(r, c) && !safe.has(r + "," + c));
+            const was = loose.map(([r, c]) => g.letters[r][c]);
+            loose.forEach(([r, c], i) => {
+                const next = was[(i + (d ? 1 : was.length - 1)) % was.length];
+                if (next !== was[i]) sets.push([r, c, next]);
+            });
+        }
+        if (sets.length) bossWipe(sets);
+        Sound.tone({ f: 190, f2: 330, d: 0.5, v: 0.08, type: "triangle", boss: true });
+    }
+    function seaTick(f, g, dt) {
+        const armor = f.buff.armor > 0;
+        if (f.trident && !(f.me.trident > 0)) strikeTrident(f);
+        if (f.me.breath > 0 && f.air) {
+            if ((f.air.acc += dt) >= 1.3) { f.air.acc = 0; riseBubble(f); }
+            if (f.gasp > 0 && (f.gasp -= dt) <= 0) { f.gasp = 0; f.air.left = Math.max(f.air.left, 4); }
+        } else { f.air = null; f.gasp = 0; }
+        if (f.wave && !(f.me.tsunami > 0)) breakWave(f);
+        if (f.me.stormeye > 0 && f.eye) { if ((f.eye.t -= dt) <= 0) moveEye(f); }
+        else f.eye = null;
+        if (f.clam) {
+            if (!(f.me.clam > 0)) {
+                const n = f.clam.pearls.length;
+                f.clam = null;
+                bossGain(n);
+                floatText(`The clam sinks with ${n} ${n === 1 ? "pearl" : "pearls"}: Poseidon's now`, false);
+            } else if ((f.clam.t -= dt) <= 0) {
+                f.clam.open = !f.clam.open;
+                f.clam.t = f.clam.open ? (armor ? 1.9 : 1.2) : 2.2;
+                if (f.clam.open) Sound.tone({ f: 320, f2: 520, d: 0.18, v: 0.06, type: "triangle", boss: true });
+            }
+        }
+        if (f.me.siren > 0) { if ((f.sirenAcc += dt) >= (armor ? 5 : 3.5)) { f.sirenAcc = 0; siren(f); } }
+        if (f.me.maelstrom > 0) { if ((f.whirlAcc += dt) >= (armor ? 3.6 : 2.6)) { f.whirlAcc = 0; turnRings(); } }
+        // the barnacles creep onto the squares beside them while any are left
+        if (f.barn && f.barn.size && f.barn.size < 7 && (f.barnAcc = (f.barnAcc || 0) + dt) >= (armor ? 7 : 4.5)) {
+            f.barnAcc = 0;
+            const near = looseLetters().filter(([r, c]) => !f.barn.has(r + "," + c) && [...f.barn.keys()].some(id => { const [r2, c2] = id.split(",").map(Number); return Math.abs(r - r2) + Math.abs(c - c2) === 1; }));
+            if (near.length) { const [r, c] = U.pick(near); f.barn.set(r + "," + c, 2); Sound.tone({ f: 340, f2: 520, d: 0.07, v: 0.07, type: "triangle", boss: true }); applyMe(); drawFight(); }
+        }
+    }
+    const CLAM = '<svg viewBox="0 0 120 80" aria-hidden="true"><g><path d="M6 46Q60 90 114 46L104 42Q60 56 16 42Z" fill="#7d6f9e" stroke="#2b2233" stroke-width="3"/><path d="M30 56L60 48M90 56L60 48M60 72V48" stroke="#4c4268" stroke-width="2"/></g>'
+        + '<g class="gc-pearl"><circle cx="60" cy="42" r="13" fill="#fff6ee" stroke="#c9a9b8" stroke-width="2"/><circle cx="55" cy="37" r="4" fill="#fff"/></g>'
+        + '<g class="gc-lid"><path d="M6 46Q12 4 60 4Q108 4 114 46L99 40L88 49L74 40L60 49L46 40L32 49L21 40Z" fill="#a191c4" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M60 8V38M38 12L46 36M82 12L74 36M20 24L32 40M100 24L88 40" stroke="#6a5a8e" stroke-width="2"/></g></svg><b></b>';
+    const SIREN = '<svg viewBox="0 0 90 110"><path d="M20 100Q46 84 74 100Z" fill="#46607a" stroke="#14202e" stroke-width="3"/><path d="M44 58C34 72 36 84 52 90C66 94 76 86 82 76L84 94L70 90C62 102 38 100 30 86C24 74 28 62 36 54Z" fill="#3fc8a8" stroke="#14303a" stroke-width="3" stroke-linejoin="round"/>'
+        + '<path d="M34 38Q46 30 52 40L46 60L35 55Z" fill="#a8e6dc" stroke="#14303a" stroke-width="3"/><path d="M50 14C68 14 70 38 76 54C64 52 58 44 56 34Z" fill="#8a3fa8" stroke="#2b1236" stroke-width="3"/><circle cx="42" cy="24" r="13" fill="#bdeee4" stroke="#14303a" stroke-width="3"/>'
+        + '<path d="M30 20C32 6 52 4 56 20C48 14 38 14 30 20Z" fill="#8a3fa8" stroke="#2b1236" stroke-width="2.5"/><path d="M34 22h6M45 22h4" stroke="#14303a" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="37" cy="31" rx="3" ry="4" fill="#5a1a3a"/></svg><b>♪</b><b>♫</b><b>♪</b>';
+    const WHIRL = '<svg viewBox="-100 -100 200 200">' + [0, 90, 180, 270].map(a => `<path transform="rotate(${a})" d="M8 0C20 -30 62 -34 70 4C76 40 46 76 4 82" fill="none" stroke="#e8fbff" stroke-width="5" stroke-linecap="round"/><path transform="rotate(${a + 45})" d="M30 8C40 -18 78 -18 88 14" fill="none" stroke="#7fd4ff" stroke-width="3" stroke-linecap="round"/>`).join("") + "</svg>";
+    const WAVE = '<svg viewBox="0 0 120 400" preserveAspectRatio="none"><path class="sw-back" d="M0 0H62C96 40 118 74 96 112C82 134 58 128 60 108C40 130 52 168 84 172C104 214 62 250 90 292C104 330 76 366 96 400H0Z"/><path class="sw-front" d="M0 36H34C70 66 90 104 68 136C54 154 34 146 38 130C18 156 34 192 62 196C80 236 40 274 66 316C80 350 56 380 70 400H0Z"/><path class="sw-foam" d="M62 0C96 40 118 74 96 112C82 134 58 128 60 108M34 36C70 66 90 104 68 136C54 154 34 146 38 130M84 172C104 214 62 250 90 292C104 330 76 366 96 400"/></svg><p></p>';
+    function drawSea() {
+        const f = fight, m = f ? f.me : {}, g = Game.state;
+        document.documentElement.classList.toggle("trident-thrown", !!(f && f.trident));
+        if (f && f.trident && g.cells) {
+            const t = f.trident;
+            seaEl("trident", wrap => {
+                const el = U.el("div", { class: "sea-trident" });
+                const tip = { x: 0.035, y: 0.42 }, targets = t.cells.map(id => { const [r, c] = id.split(",").map(Number); return onWrap(wrap, Game.cellEl(r, c)); });
+                el.innerHTML = boltsFrom(wrap, tip, targets);
+                const fork = pressable(U.el("button", { type: "button", class: "st-fork", "aria-label": "Break the trident", html: FORK + "<b></b><i></i>", style: { left: tip.x * 100 + "%", top: tip.y * 100 + "%" } }), hitTrident);
+                fork.querySelector("b").textContent = "×" + t.hits;
+                fork.querySelector("i").style.animationDuration = t.time + "s";
+                fork.querySelector("i").style.animationDelay = "-" + Math.max(0, t.time - m.trident).toFixed(2) + "s";
+                el.appendChild(fork);
+                return el;
+            });
+        } else seaDrop("trident");
+        if (f && m.breath > 0 && f.air) {
+            const el = seaEl("air", () => U.el("div", { class: "sea-air", html: '<div class="sa-gauge" role="img"></div><div class="sa-sea"></div><p>Out of Air</p>' }));
+            if (el) {
+                const gauge = el.querySelector(".sa-gauge"), sig = f.air.left + "/" + f.air.max;
+                if (gauge.dataset.sig !== sig) {
+                    gauge.dataset.sig = sig;
+                    gauge.setAttribute("aria-label", `Air ${f.air.left} of ${f.air.max}`);
+                    gauge.replaceChildren(...Array.from({ length: f.air.max }, (_, i) => U.el("i", { class: i < f.air.left ? "full" : "" })));
+                }
+                el.classList.toggle("empty", f.gasp > 0);
+            }
+        } else seaDrop("air");
+        if (f && f.wave) {
+            const el = seaEl("wave", () => { const w = U.el("div", { class: "sea-wave", "aria-hidden": "true", html: WAVE }); w.style.setProperty("--in", m.tsunami.toFixed(1) + "s"); return w; });
+            if (el) {
+                const left = f.wave.max - f.wave.anchors.size, say = left ? `Anchor ${left} ${left === 1 ? "Letter" : "Letters"}` : "Anchored", p = el.querySelector("p");
+                if (p.textContent !== say) p.textContent = say;
+            }
+        } else seaDrop("wave");
+        if (f && f.eye && g.cells) {
+            const el = seaEl("eye", () => U.el("div", { class: "sea-eye", "aria-hidden": "true", html: "<i></i><i></i>" }));
+            const e = f.eye, sig = e.r + "," + e.c;
+            if (el && el.dataset.at !== sig) {
+                const a = Game.cellEl(e.r - e.reach, e.c - e.reach), b = Game.cellEl(e.r + e.reach, e.c + e.reach);
+                if (a && b) {
+                    el.dataset.at = sig;
+                    const p = onWrap(el.parentNode, a), q = onWrap(el.parentNode, b);
+                    Object.assign(el.style, { left: (p.x - p.w / 2) * 100 + "%", top: (p.y - p.h / 2) * 100 + "%", width: (q.x - p.x + p.w) * 100 + "%", height: (q.y - p.y + p.h) * 100 + "%" });
+                }
+            }
+        } else seaDrop("eye");
+        if (f && f.clam) {
+            const el = seaEl("clam", () => pressable(U.el("button", { type: "button", class: "sea-clam", html: CLAM }), tapClam));
+            if (el) {
+                el.classList.toggle("open", f.clam.open);
+                const n = String(f.clam.pearls.length), tag = el.querySelector("b"), label = `Giant clam, ${n} pearls, ${f.clam.open ? "open" : "shut"}`;
+                if (tag.textContent !== n) tag.textContent = n;
+                if (el.getAttribute("aria-label") !== label) el.setAttribute("aria-label", label);
+            }
+        } else seaDrop("clam");
+        if (f && m.siren > 0) seaEl("siren", () => U.el("div", { class: "sea-siren", "aria-hidden": "true", html: SIREN }));
+        else seaDrop("siren");
+        if (f && m.maelstrom > 0) seaEl("whirl", () => U.el("div", { class: "sea-whirl", "aria-hidden": "true", html: WHIRL }));
+        else seaDrop("whirl");
+        if (!g.puzzle || !g.cells) return;
+        scopeAll().forEach(([r, c]) => {
+            const cell = Game.cellEl(r, c);
+            if (!cell) return;
+            fxSet(cell, "anchored", !!(f && f.wave && f.wave.anchors.has(r + "," + c)));
+            fxSet(cell, "stormed", !!(f && f.eye && !inEye(f.eye, r, c)));
+        });
+    }
+    function seaClear() {
+        for (const k of Object.keys(seaEls)) seaDrop(k);
+        document.documentElement.classList.remove("trident-thrown");
+    }
     // the secret bosses' moves that run on the fight's clock
     function secretTick(f, g, dt) {
-        if (f.me.bubbles > 0 && f.bub && (f.bubAcc = (f.bubAcc || 0) + dt) >= 2.5) { f.bubAcc = 0; f.bub = bubbleSpots(f.bub.size); }
         if (f.me.quicksand > 0 && f.sands && f.sands.size) {
             const now = performance.now(), safe = safeCells();
             for (const [id, s] of [...f.sands]) {
@@ -5091,6 +5360,7 @@ const Campaign = (() => {
         clues.classList.toggle("fx-blind", on("ink"));
         for (const k of AREA_FX) areaSet(area, "fx-" + k, on(k));
         drawForge();
+        drawSea();
         board.classList.toggle("fx-smudge", on("sour"));
         board.classList.toggle("fx-frozen", on("freeze"));
         board.classList.toggle("fx-wilt", on("drain"));
@@ -5156,7 +5426,6 @@ const Campaign = (() => {
             const slag = f.slag && f.slag.get(id);
             fxSet(cell, "slagged", !!slag);
             if (slag) { if (cell.dataset.slag !== slag.ch) cell.dataset.slag = slag.ch; } else if (cell.dataset.slag) delete cell.dataset.slag;
-            fxSet(cell, "bubbled", on("bubbles") && !!f.bub && f.bub.has(id));
             fxSet(cell, "sinking", on("quicksand") && !!f.sands && f.sands.has(id));
             fxSet(cell, "fusing", on("fuse") && !!f.fuseCells && f.fuseCells.slice(f.fuseAt).some(([r2, c2]) => r2 === r && c2 === c));
             fxSet(cell, "sunk", on("sinkhole") && !!f.sink && f.sink.has(id));
@@ -5211,14 +5480,16 @@ const Campaign = (() => {
             f.thorns = null; f.barn = null; f.molten = null; f.glitched = null; f.shifted = null; f.drips = [];
             f.sink = null; f.prickly = null; f.cinders = null; f.lava = null; f.rootWord = null; f.holy = null;
             // (Clear Water digs your buried letters back up)
+            if (keepShield && f.clam) Game.setLetters(f.clam.pearls.filter(([r, c]) => !Game.state.letters[r][c]));      // (and pearls come home)
             const dug = keepShield && f.stash ? [...f.stash].map(([id, s]) => [...id.split(",").map(Number), s.ch]) : [];
-            f.stash = null; f.crust = null; f.slag = null; f.bub = null; f.sands = null; f.hourOn = null; f.wrapped = null; f.fuseCells = null; f.underDir = null;
+            f.stash = null; f.crust = null; f.slag = null; f.trident = null; f.air = null; f.gasp = null; f.wave = null; f.eye = null; f.clam = null; f.sands = null; f.hourOn = null; f.wrapped = null; f.fuseCells = null; f.underDir = null;
             if (dug.length) Game.setLetters(dug.filter(([r, c]) => !Game.state.letters[r][c]));
             f.nuts = null; f.autoFix = null; f.autoDone = null; f.laser = null; f.cap = null; f.capMax = 0; f.drained = false; f.gz = null; f.fire = null; f.eggs = null; f.lings = null;
             if (!keepShield) f.lamp = null;
         }
         removeMinion();
         removeBirds();
+        seaClear();
         if (captchaEl) { captchaEl.remove(); captchaEl = null; }
         if (gazeEl) { gazeEl.remove(); gazeEl = null; }
         const area = boardArea(), board = document.getElementById("board"), clues = document.querySelector(".clues");
@@ -5232,7 +5503,7 @@ const Campaign = (() => {
         if (fight) fight.rays = null;
         if (board) board.classList.remove("fx-smudge", "fx-frozen");
         flareEl.classList.remove("on");
-        document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "cracked", "wyrmling", "buried", "crusted", "slagged", "bubbled", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "pillared", "cinder", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
+        document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "cracked", "wyrmling", "buried", "crusted", "slagged", "anchored", "stormed", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "pillared", "cinder", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
         document.querySelectorAll("#board .ghost-ltr, #board .mask-ltr").forEach(n => n.remove());
         if (!keepShield) document.querySelectorAll("#board .lamp-lit").forEach(n => n.classList.remove("lamp-lit"));   // (Clear Water leaves your lamp lit)
         if (savedClues) {
@@ -5259,7 +5530,8 @@ const Campaign = (() => {
         if (f.slag && f.slag.has(here)) return "slag";
         if (f.me.undertow > 0 && g.direction === f.underDir) return "undertow";
         if (f.me.sinkhole > 0 && f.sink && f.sink.has(here)) return "sink";
-        if (f.me.pressure > 0) { if (f.pressFirst !== here + letter) { f.pressFirst = here + letter; return "pressure"; } f.pressFirst = null; }
+        if (f.me.breath > 0 && f.gasp > 0) return "breath";
+        if (f.eye && !inEye(f.eye, g.row, g.col)) return "storm";
         if (takenBy(g.row, g.col)) return "taken";
         if (f.thorns && f.thorns.cells.has(here)) return "thorns";
         if (f.gum && f.gum.cells.has(here)) return "gum";
@@ -5296,7 +5568,8 @@ const Campaign = (() => {
         if (why === "slag") floatText("A false letter! Click it twice to shatter it", false);
         if (why === "undertow") floatText(`Dragged under! Type ${fight.underDir === "across" ? "Down" : "Across"} words`, false);
         if (why === "sink") floatText("A sinkhole! Click where it started to fill it", false);
-        if (why === "pressure") { if (cell) Powers.aura(cell, ["🫧"], "pop", 2, 400); floatText("Deep pressure: press it again", false); }
+        if (why === "breath") { if (seaEls.air) U.restart(seaEls.air, "choke"); floatText("Out of air! Catch a bubble", false); }
+        if (why === "storm") { if (seaEls.eye) U.restart(seaEls.eye, "flare"); floatText("The storm! Type inside the eye", false); }
         if (why === "lava") { if (cell) Powers.aura(cell, ["🔥"], "pop", 3, 600); floatText("Lava! Finish a word through this column to cool it", false); }
         if (why === "captcha") { if (captchaEl) U.restart(captchaEl, "shake"); floatText("Prove you're human first", false); }
         if (why === "egg") floatText("An egg! Click it 3 times to crack it", false);
@@ -5387,9 +5660,10 @@ const Campaign = (() => {
         if (f.crust && f.crust.size && rightL) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (f.crust.delete((row + dr) + "," + (col + dc))) { const el = Game.cellEl(row + dr, col + dc); if (el) Powers.aura(el, ["💥"], "pop", 5, 500); floatText("The glass cracked!"); }
         if (f.me.sentry > 0 && wrongL) bossGain(1);                           // Squirrel Sentry: your mistakes feed it
         if (f.me.rootbind > 0 && rightL && f.rootWord && Game.cellsOf(f.rootWord).some(([r, c]) => r === row && c === col) && ++f.rootN >= 2) { f.me.rootbind = 0; floatText("The roots snapped! 🌳"); }
-        if (f.me.deepecho > 0 && letter && (f.echoN || 0) < 4) {               // Echo of the Deep: a wrong letter echoes into your word
-            const cur = currentMyEntry(), next = cur && Game.cellsOf(cur).find(([r, c]) => !g.letters[r][c] && !(r === row && c === col) && !Game.isLocked(r, c));
-            if (next) { f.echoN = (f.echoN || 0) + 1; setTimeout(() => { if (fightOn() && !g.letters[next[0]][next[1]]) bossWipe([[next[0], next[1], wrongLetter(g.puzzle.solution[next[0]][next[1]])]]); }, 320); }
+        if (f.me.breath > 0 && f.air && letter && !(f.gasp > 0) && --f.air.left <= 0) {   // Hold Your Breath: every letter costs air
+            f.air.left = 0; f.gasp = 2.5;
+            Sound.tone({ f: 420, f2: 120, d: 0.5, v: 0.12, type: "sawtooth", boss: true });
+            setTimeout(() => { if (fightOn()) { bossWipe(some(looseLetters(), f.buff.armor > 0 ? 1 : 2).map(([r, c]) => [r, c, ""])); floatText("You gasped: letters float away", false); } }, 250);
         }
         if (f.molten && f.molten.has(here) && rightL) { f.molten.delete(here); const el = Game.cellEl(row, col); if (el) el.classList.remove("molten"); floatText("Cooled! 🧊"); }
         if (f.me.cinder > 0 && f.cinders && f.cinders.has(here) && letter) {    // Cinders: a wrong letter burns away, a right one puts it out
@@ -5560,6 +5834,7 @@ const Campaign = (() => {
         }
         secretTick(f, g, dt);
         forgeTick(f, g, dt);
+        seaTick(f, g, dt);
         if (f.me.sinkhole > 0 && f.sink && (f.sinkAcc = (f.sinkAcc || 0) + dt) >= 1.5) { f.sinkAcc = 0; spreadSink(f, g); }
         if (f.me.pillar > 0 && f.pillarCol != null && (f.pillAcc = (f.pillAcc || 0) + dt) >= 2) { f.pillAcc = 0; pillarShift(f, g); }
         if (f.me.heatrise > 0 && (f.heatAcc = (f.heatAcc || 0) + dt) >= 1) {   // Rising Heat: it sweeps your board from the top, a letter a second

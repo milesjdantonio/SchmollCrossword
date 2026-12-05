@@ -589,7 +589,7 @@ const Bosses = (() => {
             <path d="M84 116 Q64 136 66 160 L78 162 Q80 142 96 128 Z" fill="url(#${u("s")})" ${st(3)}/><circle cx="72" cy="166" r="9" fill="url(#${u("s")})" ${st(3)}/>
             <path d="M66 170 q-4 10 4 14 M74 172 q0 10 8 12" stroke="#ffffff" stroke-width="2" fill="none" opacity=".6"/>
             <path d="M156 112 Q182 108 194 84 L184 78 Q174 96 152 100 Z" fill="url(#${u("s")})" ${st(3)}/>
-            <g class="bz-sway" style="transform-origin:192px 80px"><g transform="translate(0 14)">
+            <g class="bz-sway" style="transform-origin:192px 80px"><g class="bz-trident" transform="translate(0 14)">
                 <path d="M196 214 L196 28" ${st(9)}/><path d="M196 214 L196 28" stroke="url(#${u("g")})" stroke-width="4.5" stroke-linecap="round"/>
                 <path d="M176 44 L176 16 M196 34 L196 2 M216 44 L216 16 M176 44 Q196 56 216 44" fill="none" ${st(8)}/><path d="M176 44 L176 16 M196 34 L196 2 M216 44 L216 16 M176 44 Q196 56 216 44" fill="none" stroke="url(#${u("g")})" stroke-width="4" stroke-linecap="round"/>
                 <path d="M172 18 L176 8 L180 18 M192 6 L196 -4 L200 6 M212 18 L216 8 L220 18" fill="url(#${u("g")})" ${st(2)}/>

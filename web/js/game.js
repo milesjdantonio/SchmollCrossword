@@ -1989,7 +1989,7 @@ const Game = (() => {
     document.addEventListener("visibilitychange", () => { if (document.hidden && saveTimer) flushProgress(); });
 
     return {
-        restartSlot, forgetSlot, endLoss, stopSaving, checkWin: checkForWin, markBossChanges, restoreAllHits, hitCount, giveLetters, eraseLetters, setLetters, fillCells, wrongCells, markWrong, isLocked, unlockLetters, markCells, startPhase, revealFree, clearWrong, lockRight, stopClock, holdClock, clockStopped, progress,
+        restartSlot, forgetSlot, endLoss, selectEntry, stopSaving, checkWin: checkForWin, markBossChanges, restoreAllHits, hitCount, giveLetters, eraseLetters, setLetters, fillCells, wrongCells, markWrong, isLocked, unlockLetters, markCells, startPhase, revealFree, clearWrong, lockRight, stopClock, holdClock, clockStopped, progress,
         openReport,
         keys, bindable, DEFAULT_KEYS,
         state: game, difficultyFor, scores, archiveRecords, weeklyRecords, playPast, playCustom, savedSlot: slot => savedGames[slot] || null, show, showPuzzleFor, loadPuzzle, warmStage, drawDifficultyMarks, streakBadge, render,
