@@ -29,6 +29,10 @@ effects  [x] companion text and rewards
 - [ ] Sent during the build (2026-12-05), verbatim: "i think the only other screen thats outdated for our design
   philosophy is the boss intro page". Plan: after the Glitch boss and before the videos (so they show the new one);
   design options on /demo for the user to pick.
+  [x] Three options built at /demo/intro.html (src/main/resources/demo/intro.*): A The Torn Page, B Lights Out, C Grid
+  Break, plus today's to compare. [ ] The user's pick, then port it into `Bosses.intro` (web/js/bosses.js, same
+  `(c, world, {until})`; C also takes `hero`: pass the campaign's `data.hero`), use `U.motion()` "still" for shorter
+  waits, drop the old `.bi-*` CSS.
 
 ## Performance and boss backgrounds (2026-12-04, after usage reset)
 

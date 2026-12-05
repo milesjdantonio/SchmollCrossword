@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-world="classic" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Boss Intro Options</title>
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/campaign.css">
+    <link rel="stylesheet" href="intro.css">
+</head>
+<body>
+    <main class="ix" id="app">
+        <h1>Boss Intro Screen</h1>
+        <p>The full-screen moment between pressing Fight and the fight starting. Pick a boss, then play each option.
+           The boss's own song builds up underneath, and the last beat lands where the song starts, as in the game.
+           Click or press a key to skip.</p>
+        <div class="ix-pick">
+            <label>Boss <select id="boss"></select></label>
+            <label class="ix-sound"><input type="checkbox" id="music" checked> With Music</label>
+        </div>
+        <div class="ix-opts">
+            <button type="button" data-play="a"><b>A</b><span>The Torn Page</span><small>The stolen page of the Everbook rips open and the boss comes through it, out of its lair. FIGHT is a wax seal stamped over the screen.</small></button>
+            <button type="button" data-play="b"><b>B</b><span>Lights Out</span><small>A film opening: the lair in darkness, the boss a shadow, then the lights slam on and its name drops in. The black bars crash shut on FIGHT.</small></button>
+            <button type="button" data-play="c"><b>C</b><span>Grid Break</span><small>A giant crossword flips over, square by square, into the lair. Your hero faces the boss, its name fills in as an answer, and the whole grid shatters.</small></button>
+            <button type="button" data-play="now" class="ix-now"><b>&bull;</b><span>Today's</span><small>The one in the game now, to compare.</small></button>
+        </div>
+    </main>
+    <div id="overlay"></div>
+    <script src="/js/util.js"></script>
+    <script src="/js/sound.js"></script>
+    <script src="/js/fx.js"></script>
+    <script src="/js/lairs.js"></script>
+    <script src="/js/lairs-a.js"></script>
+    <script src="/js/lairs-b.js"></script>
+    <script src="/js/lairs-c.js"></script>
+    <script src="/js/lairs-d.js"></script>
+    <script src="/js/bosses.js"></script>
+    <script src="/js/hero.js"></script>
+    <script src="intro.js"></script>
+</body>
+</html>

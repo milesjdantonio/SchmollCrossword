@@ -3,6 +3,11 @@
 Everything in the major update that needs your eyes, ears or a decision. When something is ready it moves to
 **Ready for you**, with what to look at and how. Tick it off (or write your answer under it) when you're done.
 
+## Pick the new boss intro (2026-12-05)
+
+- [ ] The screen between pressing Fight and the fight: open http://localhost:8090/demo/intro.html, pick a boss and play
+      A (The Torn Page), B (Lights Out) and C (Grid Break). Say which, or a mix. Nothing in the game changes until then.
+
 ## Supercharged Glitch (2026-12-05)
 
 - [ ] **Play it:** with the beta's Unlock All (or once Haunted Library level 3 is cleared) open the Campaign: the
