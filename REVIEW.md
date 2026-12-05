@@ -5,6 +5,9 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **How to Play clean-up:** the chapter list now has sections, Friends has its own chapter, and choosing a late
+      chapter no longer pushes the animation off the screen. If "clean up" meant something else (shorter text, fewer
+      chapters, a different layout), say which parts bothered you.
 - [ ] **Friends:** account (top right) > Friends. Save a name to get your code; Copy Invite Link, or give someone the
       code; opening the link adds you. Their numbers show there, and Stats > Friends Leaderboard ranks just you and
       them. How it works, to check you're happy with it: it's one-way (adding someone doesn't ask them, and they add

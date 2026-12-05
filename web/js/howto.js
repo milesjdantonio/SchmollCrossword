@@ -394,6 +394,7 @@ const HowTo = (() => {
     const ACROSS = n => b => b.entry("across", n);
     const NORMAL = [
         {
+            group: "Solving",
             title: "The Goal", len: 8800, text: "Fill the grid so every Across and Down answer is right. A clue's number shows where its answer starts.",
             async demo(s) {
                 const b = s.board({ x: 40, y: 62 });
@@ -644,6 +645,7 @@ const HowTo = (() => {
             }
         },
         {
+            group: "Every Day",
             title: "Five Dailies", len: 8300, text: "Easy, Medium, Hard, a bigger Challenge grid and the Boss. Everyone gets the same puzzles, and they change at your midnight. Solve any one of them to keep your streak.",
             async demo(s) {
                 const sc = scene();
@@ -757,6 +759,66 @@ const HowTo = (() => {
             }
         },
         {
+            title: "Friends", len: 14500, text: "Your account page has your friend code and an invite link, and shows what your friends have posted. Stats > Friends Leaderboard ranks just you and them. After a daily, Challenge a Friend sends a link to the same puzzle: fewer reveals wins, then fewer checks, then the faster time.",
+            async demo(s) {
+                const code = s.add("ht-code", { x: 150, y: 46, w: 340 });
+                const copy = U.el("button", { type: "button", class: "ht-btn", text: "Copy Invite Link", tabindex: "-1" });
+                code.append(U.el("div", {}, U.el("small", { text: "Your Code" }), U.el("b", { text: "K7MP-3XQA" })), copy);
+                const form = s.add("ht-lbform", { x: 150, y: 150, w: 340 });
+                const box = s.add("ht-input", { text: "" }, form), add = s.add("ht-post", { tag: "button", text: "Add", attrs: { type: "button", tabindex: "-1" } }, form);
+                box.dataset.ph = "A friend's code";
+                s.cursor.show(560, 320);
+                s.sub("Your account page has your friend code");
+                await s.wait(700);
+                await s.cursor.click(copy);
+                copy.textContent = "Link Copied";
+                s.pop(copy, "ht-flash");
+                await s.wait(900);
+                s.sub("Add a friend with theirs");
+                await s.cursor.click(box);
+                box.classList.add("on");
+                for (const ch of "R4DW-9HTE") { box.textContent += ch; await s.wait(90); }
+                box.classList.remove("on");
+                await s.cursor.click(add);
+                s.pop(add, "ht-flash");
+                await s.wait(500);
+                code.remove(); form.remove(); s.cursor.hide();
+                const head = s.add("ht-calhead", { text: "Friends Leaderboard", x: 150, y: 46 });
+                const list = s.add("ht-lb", { x: 150, y: 90, w: 340 });
+                [["Ben K.", 590], ["Sam P.", 530, true]].forEach(([n, p, me], i) => {
+                    const r = s.add("ht-lbrow" + (me ? " me" : ""), {}, list);
+                    r.append(U.el("i", { text: String(i + 1) }), U.el("span", { text: n }), U.el("b", { text: p + " pts" }));
+                    s.pop(r, "ht-slide");
+                });
+                s.sub("Stats ranks just you and your friends");
+                await s.wait(2600);
+                head.remove(); list.remove();
+                s.sub("Finished a daily? Challenge a friend to it");
+                const send = s.add("ht-post", { tag: "button", text: "Challenge a Friend", x: 225, y: 140, w: 190, attrs: { type: "button", tabindex: "-1" } });
+                s.cursor.show(560, 320);
+                await s.wait(700);
+                await s.cursor.click(send);
+                send.textContent = "Link Copied";
+                s.pop(send, "ht-flash");
+                await s.wait(1100);
+                send.remove();
+                s.cursor.hide();
+                s.sub("They play the same puzzle, and you both see the result");
+                const row = s.add("ht-chips", { x: 130, y: 100, w: 380 });
+                const side = (name, time, note) => { const c = s.add("ht-chip", {}, row); c.append(U.el("small", { text: name }), U.el("b", { text: time }), U.el("small", { text: note })); s.pop(c); return c; };
+                const me = side("You", "2:41", "No Hints");
+                await s.wait(300);
+                side("Friend", "2:18", "1 Revealed");
+                await s.wait(1100);
+                me.classList.add("done");
+                s.pop(me);
+                const p = s.pos(me);
+                s.burst(p.x, p.y, "var(--good)", 14);
+                s.sub("Fewer reveals wins, then fewer checks, then the faster time");
+                await s.wait(2600);
+            }
+        },
+        {
             title: "Daily Archive", len: 11500, text: "In the menu beside your account: a calendar of every earlier day. The marks on a day are its Easy, Medium, Hard and Challenge. Playing one is practice, so there are no points and your streak doesn't change. Surprise Me picks one you haven't done.",
             async demo(s) {
                 const cal = s.add("ht-cal", { x: 40, y: 20, w: 290 });
@@ -807,12 +869,12 @@ const HowTo = (() => {
             }
         },
         {
-            title: "Weekly and Friends", len: 11400, text: "The Puzzle of the Week, the wide tile under Home's weekly quests, is a big 11×11 grid that's new every Sunday. Solving it gives two boxes, and it has a leaderboard of its own. After a daily, Challenge a Friend sends them a link to the same puzzle: fewer reveals wins, then fewer checks, then the faster time.",
+            title: "Puzzle of the Week", len: 8200, text: "The wide tile under Home's weekly quests: a big 11×11 grid that's new every Sunday. Solving it gives two boxes, and it has a leaderboard of its own.",
             async demo(s) {
                 const big = Array.from({ length: 11 }, (_, r) => Array.from({ length: 11 }, (_, c) =>
                     ((r === 3 || r === 7) && (c < 2 || c > 8)) || (r === 5 && c === 5) || ((c === 3 || c === 7) && (r < 2 || r > 8)) || (r === 4 && c === 7) || (r === 6 && c === 3) ? "#" : "A").join(""));
                 const b = s.board({ x: 34, y: 34, cell: 22, grid: big, cls: "ht-weekgrid" });
-                const head = s.add("ht-calhead", { text: "Puzzle of the Week", x: 330, y: 30 });
+                s.add("ht-calhead", { text: "Puzzle of the Week", x: 330, y: 30 });
                 const list = s.add("ht-lb", { x: 330, y: 70, w: 280 });
                 const people = [["Ava R.", "6:12"], ["Ben K.", "7:40"], ["Cleo M.", "9:05"]].map(([n, t], i) => {
                     const r = s.add("ht-lbrow", {}, list);
@@ -822,37 +884,21 @@ const HowTo = (() => {
                 });
                 s.sub("A big grid, new every Sunday");
                 s.pop(b.el);
-                await s.wait(600);
-                b.select(0, 0, "across");
-                for (let c = 0; c < 3; c++) { b.type(0, c, "SUN"[c]); await s.wait(190); }
                 await s.wait(700);
+                b.select(0, 0, "across");
+                for (let c = 0; c < 3; c++) { b.type(0, c, "SUN"[c]); await s.wait(220); }
+                await s.wait(900);
                 s.sub("It has a leaderboard of its own");
                 for (const r of people) { r.style.opacity = ""; s.pop(r, "ht-slide"); await s.wait(260); }
                 await s.wait(1500);
-                b.el.remove(); head.remove(); list.remove();
-                s.sub("Finished a daily? Challenge a friend to it");
-                const send = s.add("ht-post", { tag: "button", text: "Challenge a Friend", x: 225, y: 140, w: 190, attrs: { type: "button", tabindex: "-1" } });
-                s.cursor.show(560, 320);
-                await s.wait(700);
-                await s.cursor.click(send);
-                send.textContent = "Link Copied";
-                s.pop(send, "ht-flash");
-                await s.wait(1300);
-                send.remove();
-                s.cursor.hide();
-                s.sub("They play the same puzzle, and you both see the result");
-                const row = s.add("ht-chips", { x: 130, y: 100, w: 380 });
-                const side = (name, time, note) => { const c = s.add("ht-chip", {}, row); c.append(U.el("small", { text: name }), U.el("b", { text: time }), U.el("small", { text: note })); s.pop(c); return c; };
-                const me = side("You", "2:41", "No Hints");
-                await s.wait(300);
-                side("Friend", "2:18", "1 Revealed");
-                await s.wait(1100);
-                me.classList.add("done");
-                s.pop(me);
-                const p = s.pos(me);
-                s.burst(p.x, p.y, "var(--good)", 14);
-                s.sub("Fewer reveals wins, then fewer checks, then the faster time");
-                await s.wait(2800);
+                s.sub("Solving it gives two boxes");
+                for (const [i, kind] of ["icon", "general"].entries()) {
+                    const box = s.add("ht-weekbox", { x: 380 + i * 100, y: 210, w: 70, h: 70, html: Boxes.boxSvg(kind, 70) });
+                    s.pop(box);
+                    s.burst(415 + i * 100, 245, "#ffd95a", 12);
+                    await s.wait(350);
+                }
+                await s.wait(2200);
             }
         },
         {
@@ -897,6 +943,7 @@ const HowTo = (() => {
             }
         },
         {
+            group: "Rewards",
             title: "Quests", len: 11000, text: "Home has eight Daily Quests and eight Weekly Quests, the same for everyone. A daily quest gives a reward box and a weekly one gives two. Finish all eight for more boxes, and for the week's badge.",
             async demo(s) {
                 const card = s.add("ht-quests", { x: 90, y: 16, w: 460 });
@@ -1001,6 +1048,7 @@ const HowTo = (() => {
             }
         },
         {
+            group: "Campaign and More",
             title: "The Campaign", len: 18000, text: "The campaign opens on the Atlas, a map of fifteen worlds. Each is an island with five levels. Every level practises a skill and earns up to three stars; the fifth is the boss, who holds a page of the Everbook. The Everbook has the shop, your skills and your hero. The Atlas button, M, or scrolling out brings the map back.",
             async demo(s) {
                 const sc = scene(), bio = Campaign.biome(sc.bw);
@@ -1372,7 +1420,7 @@ const HowTo = (() => {
                 bb.set(0.5);
                 race.set(b.pct(), 0.5);
                 const list = sc.abilities.slice(0, 3);
-                const bar = s.abilityBar(list, { x: 232, y: 108, w: 186 });
+                const bar = s.abilityBar(list, { x: 232, y: 136, w: 186 });
                 await s.wait(300);
                 s.sub("Press 1, 2 or 3 to use an ability");
                 await s.wait(700);
@@ -1754,11 +1802,25 @@ const HowTo = (() => {
             list.innerHTML = "";
             segs.innerHTML = "";
             chapters.forEach((ch, i) => {
+                if (ch.group) list.appendChild(U.el("li", { class: "ht-group", text: ch.group }));
                 const li = U.el("li", {}, U.el("button", { type: "button", class: "ht-ch" + (i === idx ? " on" : ""), onclick: () => go(i, true) },
                     U.el("span", { class: "ht-chn", text: String(i + 1) }), U.el("span", { class: "ht-cht", text: ch.title }), U.el("i", { class: "ht-chbar" })));
                 list.appendChild(li);
                 segs.appendChild(U.el("button", { type: "button", class: "ht-seg" + (i < idx ? " done" : i === idx ? " on" : ""), "aria-label": ch.title, onclick: () => go(i, true) }, U.el("i")));
             });
+        }
+        // keeps the chapter playing in sight in the list, without ever scrolling the animation away: beside the player
+        // only the list scrolls; under it (narrow screens) the page scrolls only once the list is what's being read
+        function showInList() {
+            const on = list.querySelector(".ht-ch.on");
+            if (!on) return;
+            if (matchMedia("(max-width: 820px)").matches) {
+                if (list.getBoundingClientRect().top < stage.getBoundingClientRect().bottom) on.scrollIntoView({ block: "nearest" });
+                return;
+            }
+            const side = list.parentElement, a = on.getBoundingClientRect(), box = side.getBoundingClientRect();
+            if (a.top < box.top) side.scrollTop -= box.top - a.top + 28;
+            else if (a.bottom > box.bottom) side.scrollTop += a.bottom - box.bottom + 8;
         }
         // a chapter starts: a fresh stage and a new run of its animation
         function go(i, user = false) {
@@ -1772,8 +1834,7 @@ const HowTo = (() => {
             now.append(U.el("h3", { text: ch.title }), U.el("p", { text: ch.text }));
             count.textContent = `${idx + 1} / ${chapters.length}`;
             drawList();
-            const li = list.children[idx];
-            if (li && user && list.getBoundingClientRect().top < stage.getBoundingClientRect().bottom) li.scrollIntoView({ block: "nearest" });
+            if (user) showInList();
             stage.setAttribute("aria-label", "Animation: " + ch.title);
             cap.textContent = "";
             const s = makeRun(world, { onSub: text => { if (run === me) cap.textContent = text; } }), me = s.run;
@@ -1796,7 +1857,7 @@ const HowTo = (() => {
             if (run && !paused) {
                 run.step(dt);
                 const k = run.done ? 1 : Math.min(0.97, run.t / run.len);
-                const seg = segs.children[idx], bar = list.children[idx] && list.children[idx].querySelector(".ht-chbar");
+                const seg = segs.children[idx], bar = list.querySelector(".ht-ch.on .ht-chbar");
                 if (seg) seg.firstChild.style.width = (k * 100).toFixed(1) + "%";
                 if (bar) bar.style.width = (k * 100).toFixed(1) + "%";
                 if (run.done && run.t >= run.doneAt + REPLAY_GAP) go(idx);

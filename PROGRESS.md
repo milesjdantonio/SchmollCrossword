@@ -46,7 +46,10 @@ Their words, then the state. Work in this order; commit after each.
       where its friends leaderboard (in the stats page)": a Friends card on the account page (your code, Copy Invite
       Link, Add a Friend, each friend's Today / This Week / Days Played / Day Streak, Remove) and Stats > Friends
       Leaderboard (Today, This Week, Weekly Puzzle). `js/friends.js`, `POST /api/friends[/board]`
-- [ ] "New How to Play could use a little clean up" (also: match all of the above)
+- [x] "New How to Play could use a little clean up" (also: match all of the above): picking a later chapter no longer
+      scrolls the animation off the top (only the list scrolls); the Normal list is in sections (Solving, Every Day,
+      Rewards, Campaign and More); Weekly and Friends is two chapters, with the friend code and Friends Leaderboard;
+      the Abilities chapter's notice no longer sits on the abilities
 - [x] "clean up the overlap on the top box in stats": a worn banner is its own strip along the top of the card (its art
       sat under your face, name and rank), and three-figure streaks fit the flame
 - [x] "after openeing a box, make the \"Use it\" buttom and prompt appear like a chat bubble above the reward so that
