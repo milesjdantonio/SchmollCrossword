@@ -723,7 +723,7 @@ const Bosses = (() => {
         return s;
     }
     const flat = c => ({ X: c, B: c, E: c, P: c, T: c, M: c, K: c });
-    B.overdrive = { name: "Supercharged Glitch", color: "#ff2a4d", taunt: "M0RE P0WER. M0RE. M0R3!", arena: ["#5a0a1e", "#06020a"], fx: "pixels",
+    B.overdrive = { name: "Supercharged Glitch", color: "#ff2a4d", taunt: "M0RE P0WER. M0RE. M0R3!", arena: ["#5a0a1e", "#06020a"], fx: "surge",
         art: u => {
             const bolt = (d, c = "#f6ff3a", w = 4) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 3}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
             return `<defs><pattern id="${u("sl")}" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity=".2"/></pattern>
@@ -803,6 +803,7 @@ const Bosses = (() => {
             case "sand": Object.assign(p, { x: initial ? Math.random() * w : -10, y: Math.random() * h, vx: 200 + Math.random() * 200, vy: 20, s: 2 + Math.random() * 2, c: pick(["#ffd79c", "#e0b060", "#fff1c8"]) }); break;
             case "confetti": Object.assign(p, { vy: 60 + Math.random() * 50, vx: -20 + Math.random() * 40, s: 6 + Math.random() * 4, shape: "rect", c: pick(["#e2483c", "#ffd23f", "#4fa3e8", "#fff", "#7dff6b"]), vr: 4 }); break;
             case "pixels": Object.assign(p, { y: initial ? Math.random() * h : h + 10, vy: -40 - Math.random() * 60, s: 4 + Math.random() * 6, shape: "square", c: pick(["#2bf0ff", "#ff2bd6", "#ffe066", "#7dff6b"]) }); break;
+            case "surge": Object.assign(p, { y: initial ? Math.random() * h : h + 10, vy: -90 - Math.random() * 130, s: 4 + Math.random() * 6, shape: "square", c: pick(["#ff2a4d", "#ff2a4d", "#f6ff3a", "#23f0ff"]) }); break;
             case "sparks": Object.assign(p, { vy: 100 + Math.random() * 200, vx: -60 + Math.random() * 120, s: 6 + Math.random() * 6, shape: "streak", c: pick(["#ffcf3f", "#ff9f2e", "#fff3a0"]) }); break;
             case "dust": Object.assign(p, { vy: -5 + Math.random() * 10, vx: -8 + Math.random() * 16, s: 1.5 + Math.random() * 3, c: pick(["rgba(191,243,228,.8)", "rgba(255,240,200,.7)"]), y: Math.random() * h }); break;
             case "embers": Object.assign(p, { y: initial ? Math.random() * h : h + 10, vy: -60 - Math.random() * 80, vx: -20 + Math.random() * 40, s: 2 + Math.random() * 3, c: pick(["#ffb21e", "#ff7a1f", "#ffe066"]), glow: true }); break;

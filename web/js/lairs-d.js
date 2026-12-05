@@ -318,3 +318,99 @@ Lairs.register("cave", {
         { move: "beat", at: [1170, 360], box: [-320, -320, 320, 320], t: 2.2, soft: true, paint: k => k.glow(0, 0, 310, "#ffb02e", 0.55) }
     ]
 });
+
+// ---- Supercharged Glitch: the great glass tube it feeds from, wired to every machine it could reach, and cracking ----
+// (a screen wired in, a thick cable, a warning lamp turning, a piece of the tube hanging loose)
+const lairScreen = (k, x, y, s, turn, glow, word) => k.at(x, y, () => {
+    k.rect(-86, -66, 172, 132, k.lin([[0, "#4a1428"], [1, "#16040c"]]), { rx: 14, stroke: "#02000a", "stroke-width": 8 });
+    k.rect(-68, -50, 136, 96, "#0a0206", { rx: 12, stroke: glow, "stroke-width": 5 });
+    for (let y2 = -40; y2 < 40; y2 += 11) k.rect(-62, y2, 124, 3, glow, { opacity: 0.16 });
+    k.text(0, 14, word, 38, glow);
+    k.crack(k.r(-50, 50), -48, 1.4, 76, "#ffd8e0", 2, 1);
+    [-52, -32].forEach(b => k.circle(b, 57, 5, k.pick(["#f6ff3a", "#ff2a4d", "#2bf0ff"])));
+}, { s, r: turn });
+const lairCable = (k, p, w, hot) => { k.limb(p, w, w * 0.82, "#0c0208"); k.limb(p.map(([x, y]) => [x, y - w * 0.18]), w * 0.34, w * 0.3, "#5a1830", { opacity: 0.9 }); if (hot) k.line(`M${p[0]}C${p[1]} ${p[2]} ${p[3]}`, hot, w * 0.14, { "stroke-dasharray": "26 44", opacity: 0.9 }); };
+const lairBeacon = (x, y, t) => ({ move: "spin", at: [x, y], box: [-230, -230, 230, 230], t, soft: true, paint(k) { [0, 180].forEach(a => k.at(0, 0, () => k.poly([[0, 0], [-66, -225], [66, -225]], k.lin([[0, "#ff2a4d", 0], [1, "#ff2a4d", 0.6]])), { r: a })); k.circle(0, 0, 22, "#ffd0d8"); } });
+const lairSliver = (x, y, s, turn, t, delay) => ({ move: "bob", at: [x, y], box: [-60 * s, -70 * s, 60 * s, 70 * s], t, a: 11, delay, paint: k => k.at(0, 0, () => { k.poly([[-38, -52], [34, -30], [46, 34], [-6, 58], [-24, 8]], k.lin([[0, "#ffd8e8", 0.75], [1, "#ff2a4d", 0.22]], 0, 0, 1, 1), { stroke: "#fff", "stroke-width": 3 }); k.line("M-26 -38L22 30", "#fff", 5, { opacity: 0.55 }); }, { s, r: turn }) });
+const lairSpark = (x, y, fall, t, delay) => ({ move: "drip", at: [x, y], box: [-14, -26, 14, 16], t, a: fall, delay, paint(k) { k.line("M0 -22V2", "#f6ff3a", 3, { opacity: 0.7 }); k.glint(0, 6, 11, "#fffbe0"); } });
+// (the power gauge, its needle shuddering hard against the end of the red)
+const lairNeedleBig = (x, y, t, delay) => ({ move: "swing", at: [x, y], box: [-80, -80, 80, 22], t, a: 7, delay, paint(k) { k.line("M0 0L60 -34", "#fff", 7); k.line("M0 0L60 -34", "#ff2a4d", 3); k.circle(0, 0, 11, "#16040c", { stroke: "#fff", "stroke-width": 3 }); } });
+Lairs.register("overdrive", {
+    back(k) {
+        const r = k.r;
+        k.sky([[0, "#0c0108"], [0.45, "#3a0616"], [0.75, "#5a0a1e"], [1, "#12020a"]]);
+        const tx = 1290;
+        k.glow(tx, 430, 640, "#ff2a4d", 0.55);
+        // the wall behind: riveted plates, split by the heat
+        for (let x = -100; x < 1700; x += 205) { k.rect(x, -100, 199, 900, "#000", { opacity: k.n(r(0.1, 0.3)) }); for (let y = 40; y < 760; y += 120) [16, 184].forEach(d => k.circle(x + d, y, 4, "#8a2a40", { opacity: 0.6 })); }
+        k.crack(560, -40, 1.9, 260, "#ff6a3a", 4, 2); k.crack(1660, 220, 2.8, 230, "#ff6a3a", 4, 1);
+        // every machine it could reach, stacked and wired in
+        lairScreen(k, 120, 700, 1.15, -6, "#2bf0ff", "OVER"); lairScreen(k, 320, 760, 0.9, 7, "#f6ff3a", "L0AD"); lairScreen(k, 90, 548, 0.86, 5, "#ff2a4d", "!!!!");
+        lairScreen(k, 480, 812, 0.66, -9, "#ff2a4d", "H0T"); 
+        // the breaker, thrown past its stop
+        k.at(150, 300, () => {
+            k.rect(-92, -150, 184, 300, k.lin([[0, "#5a2030"], [1, "#1c060e"]], 0, 0, 1, 0), { rx: 16, stroke: "#02000a", "stroke-width": 8 });
+            for (let y = -138; y < -96; y += 21) k.rect(-80, y, 160, 11, "#f6ff3a", { opacity: 0.9 });
+            for (let x = -76; x < 70; x += 32) k.poly([[x, -139], [x + 13, -139], [x - 5, -97], [x - 18, -97]], "#16040c");
+            k.rect(-20, -66, 40, 170, "#06000a", { rx: 20 });
+            k.line("M0 64L58 128", "#b8a0a8", 19); k.circle(62, 134, 27, "#ff2a4d", { stroke: "#02000a", "stroke-width": 6 });
+            k.text(0, -74, "MAX", 26, "#f6ff3a"); k.text(0, 136, "OFF", 22, "#8a6a74", { transform: "translate(-44 0)" });
+        }, { r: -3 });
+        // the dial, pegged
+        k.at(430, 250, () => {
+            k.circle(0, 0, 104, "#16040c", { stroke: "#c8a8b0", "stroke-width": 9 });
+            for (let i = 0; i <= 10; i++) { const a = Math.PI + (i / 10) * Math.PI; k.line(`M${k.n(Math.cos(a) * 68)} ${k.n(Math.sin(a) * 68)}L${k.n(Math.cos(a) * 88)} ${k.n(Math.sin(a) * 88)}`, i > 6 ? "#ff2a4d" : "#f6ff3a", 7); }
+            k.text(0, 52, "999%", 34, "#f6ff3a"); k.crack(-70, -60, 0.9, 80, "#fff", 2, 1);
+        });
+        // the plug board overhead
+        k.rect(-120, -110, 1840, 150, k.lin([[0, "#06000a"], [1, "#2a0612"]]));
+        for (let x = -40; x < 1660; x += 96) { k.rect(x, -8, 44, 34, "#16040c", { rx: 6, stroke: "#6a1c30", "stroke-width": 3 }); k.rect(x + 11, 2, 6, 14, "#f6ff3a", { opacity: 0.55 }); k.rect(x + 27, 2, 6, 14, "#f6ff3a", { opacity: 0.55 }); }
+        // the great tube: its plinth, its glass, the filament burning inside
+        const glass = k.lin([[0, "#ffd8e8", 0.34], [0.22, "#ff6a8a", 0.1], [0.8, "#ff2a4d", 0.12], [1, "#ffd8e8", 0.3]], 0, 0, 1, 0);
+        const bulb = `M${tx - 190} 740V330C${tx - 190} 190 ${tx - 130} 110 ${tx - 44} 92L${tx - 22} 46H${tx + 22}L${tx + 44} 92C${tx + 130} 110 ${tx + 190} 190 ${tx + 190} 330V740Z`;
+        k.path(bulb, "#160208", { opacity: 0.55 });
+        k.glow(tx, 400, 230, "#ffb24a", 0.65, 300);
+        k.line(`M${tx - 96} 740V560M${tx + 96} 740V560M${tx} 740V610`, "#8a6a74", 12);
+        [tx - 96, tx + 96].forEach(x => k.rect(x - 26, 548, 52, 20, "#c8a8b0", { rx: 5 }));
+        let coil = `M${tx - 96} 550L${tx - 96} 330`;
+        for (let i = 0; i <= 16; i++) coil += `L${tx - 96 + i * 12} ${i % 2 ? 226 + r(-16, 16) : 330 + r(-16, 16)}`;
+        coil += `L${tx + 96} 550`;
+        k.line(coil, "#ff6a2a", 17, { opacity: 0.45 }); k.line(coil, "#ffd86a", 7); k.line(coil, "#fff8e0", 2.5);
+        k.path(bulb, glass, { stroke: "#ffc8d8", "stroke-width": 6, "stroke-opacity": 0.8 });
+        k.line(`M${tx - 160} 690V340C${tx - 158} 240 ${tx - 116} 170 ${tx - 66} 142`, "#fff", 13, { opacity: 0.4 });
+        k.line(`M${tx + 150} 640V420`, "#fff", 7, { opacity: 0.28 });
+        // where it's giving way
+        k.crack(tx + 188, 330, 2.7, 180, "#fff", 4, 2); k.crack(tx - 190, 600, -0.5, 130, "#fff", 3, 1); k.crack(tx + 70, 108, 1.9, 110, "#fff", 2.5, 1);
+        k.poly([[tx + 190, 300], [tx + 150, 336], [tx + 172, 352], [tx + 138, 392], [tx + 190, 410]], "#1c0208", { stroke: "#fff", "stroke-width": 3 });
+        k.rect(tx - 224, 728, 448, 58, k.lin([[0, "#d8a848"], [1, "#4a2a0c"]]), { rx: 12, stroke: "#1c0a04", "stroke-width": 7 });
+        k.rect(tx - 252, 784, 504, 46, "#3a1018", { rx: 8, stroke: "#02000a", "stroke-width": 6 });
+        for (let x = tx - 230; x < tx + 220; x += 54) k.poly([[x, 788], [x + 24, 788], [x + 4, 826], [x - 20, 826]], "#f6ff3a", { opacity: 0.85 });
+        lairScreen(k, 1570, 748, 0.9, 8, "#f6ff3a", "999%"); lairScreen(k, 1580, 596, 0.6, -12, "#2bf0ff", "MAX");
+        // the floor, and the cables that feed it
+        k.rect(-120, 826, 1840, 200, k.lin([[0, "#2a0612"], [1, "#06000a"]]));
+        [832, 852, 884].forEach(y => k.line(`M-100 ${y}H1700`, "#7a1830", 3, { opacity: 0.7 }));
+        lairCable(k, [[150, 740], [260, 940], [760, 760], [990, 806]], 40, "#f6ff3a");
+        lairCable(k, [[320, 800], [520, 900], [800, 920], [985, 842]], 30, "#2bf0ff");
+        lairCable(k, [[-80, 840], [200, 780], [420, 960], [760, 940]], 46);
+        lairCable(k, [[1700, 690], [1620, 890], [1580, 780], [1521, 806]], 32, "#f6ff3a");
+        lairCable(k, [[160, 450], [10, 520], [-60, 600], [-110, 600]], 30);
+        lairCable(k, [[150, 150], [200, 60], [330, 130], [350, 10]], 24);
+        lairCable(k, [[tx, 52], [tx - 20, -30], [tx - 190, 120], [tx - 330, 6]], 34, "#ff8a2a");
+        lairCable(k, [[tx + 6, 52], [tx + 80, -10], [tx + 240, 110], [tx + 300, 8]], 28, "#f6ff3a");
+        // plugs jammed into one another, past all sense
+        k.at(640, 868, () => { k.rect(-130, -24, 260, 48, "#e8d8dc", { rx: 10, stroke: "#2a0612", "stroke-width": 5 }); for (let x = -104; x < 110; x += 52) { k.rect(x - 15, -52, 30, 34, k.pick(["#ff2a4d", "#16040c", "#f6ff3a"]), { rx: 7, stroke: "#02000a", "stroke-width": 3 }); k.line(`M${x} -50q${k.n(r(-26, 26))} -22 ${k.n(r(-50, 50))} ${k.n(r(-40, -12))}`, "#16040c", 8); } k.glow(30, -34, 70, "#fff6a0", 0.6); k.glint(30, -40, 26, "#fff"); }, { r: -4 });
+        // scorch marks
+        k.each(9, () => k.blob(r(40, 1560), r(842, 896), r(30, 76), 0.35, "#000", { opacity: 0.35 }, r(8, 16)));
+        for (let y = 0; y < 900; y += 9) k.rect(-100, y, 1800, 2.4, "#000", { opacity: 0.14 });
+    },
+    parts: [
+        lairBeacon(1510, 140, 5.6),
+        lairFlicker(1290, 330, 210, "#ffd86a", 0.55, 0.8), lairFlicker(1290, 770, 280, "#ff2a4d", 0.4, 2.6), lairFlicker(120, 690, 150, "#2bf0ff", 0.35, 1.7), lairFlicker(1570, 748, 140, "#f6ff3a", 0.3, 1.2),
+        lairNeedleBig(430, 250, 0.9, 0),
+        lairSliver(1537, 300, 0.8, 18, 4.8, 0), lairSliver(1562, 420, 0.5, -40, 3.9, -1.6), lairSliver(1043, 190, 0.45, 70, 5.4, -3),
+        lairSpark(1473, 396, 340, 2.2, 0), lairSpark(1053, 608, 200, 2.9, -1.3), lairSpark(692, 150, 330, 3.7, -2),
+        lairSmoke(1085, 770, 130, 6.5, -2),
+        { move: "blink", at: [760, 70], box: [-150, -22, 150, 22], t: 1.6, paint(k) { for (let x = -132; x <= 132; x += 44) { k.glow(x, 0, 21, "#f6ff3a", 0.9); k.circle(x, 0, 7, "#fffbd0"); } } },
+        { move: "glitch", at: [120, 700], box: [-110, -70, 110, 70], t: 4.1, paint(k) { k.rect(-92, -8, 190, 8, "#ff2a4d", { opacity: 0.85 }); k.text(9, 15, "OVER", 44, "#fff", { opacity: 0.8 }); k.rect(-60, 28, 120, 4, "#2bf0ff"); } }
+    ]
+});

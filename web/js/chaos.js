@@ -238,6 +238,17 @@ const Chaos = (() => {
             [() => add(laser(pick(["#2bf0ff", "#ff2bd6"]))), 1.8],
             [() => add(tear()), 2.2]
         ],
+        // Supercharged Glitch: shards of the cracking glass raining down, overloads blowing out, arcs jumping, its cannon
+        // beams sweeping, sparks fountaining and the picture tearing
+        overdrive: [
+            [() => add(shard()), 0.8],
+            [overload, 3.4],
+            [() => arc(pick(["#f6ff3a", "#ff2a4d"])), 1],
+            [() => add(laser("#ff2a4d")), 3],
+            [() => { const x = rand(0.05, 0.95) * W; for (let i = 0; i < 22; i++) add(spark(x, H * rand(0.88, 1))); }, 1.4],
+            [() => add(tear()), 2],
+            [() => { for (let i = 0; i < 5; i++) add(glitchBlock(["#ff2a4d", "#f6ff3a", "#23f0ff", "#ffffff"])); }, 0.7]
+        ],
         // Haunted Library: books flapping around, ghost wisps, floating candles, a storm of pages
         library: [
             [() => add(book()), 1.1],
@@ -815,8 +826,8 @@ const Chaos = (() => {
                 glow(c, 12); ctx.fillStyle = c;
                 map.forEach((row, r) => [...row].forEach((v, q) => { if (v === "1") ctx.fillRect(this.x + q * s, yy + r * s + (r > 5 && frame ? s : 0), s, s); })); noGlow(); } };
     }
-    function glitchBlock() {
-        const x = rand(0, W), y = rand(0, H), w = rand(20, 160), h = rand(4, 22), c = pick(["#2bf0ff", "#ff2bd6", "#ffe066", "#7dff6b", "#fff"]);
+    function glitchBlock(colors = ["#2bf0ff", "#ff2bd6", "#ffe066", "#7dff6b", "#fff"]) {
+        const x = rand(0, W), y = rand(0, H), w = rand(20, 160), h = rand(4, 22), c = pick(colors);
         return { t: 0, life: rand(0.1, 0.35), draw() { ctx.globalAlpha = 0.7; ctx.fillStyle = c; ctx.fillRect(x + rand(-8, 8), y, w, h); ctx.globalAlpha = 1; } };
     }
     function laser(c, grid) {
@@ -898,10 +909,37 @@ const Chaos = (() => {
             draw() { ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.arc(this.x + 9, this.y + 12, r * 0.94, 0, TAU); ctx.fill();
                 ctx.translate(this.x, this.y); ctx.rotate(this.rot); put(art.gear(v), 0, 0, r / 56); } };
     }
-    function arc() {
+    function arc(color = "#7ae0ff") {
         const x1 = rand(0, W), y1 = rand(0, H), x2 = x1 + rand(-300, 300), y2 = y1 + rand(-200, 200), segs = bolt(x1, y1, x2, y2, 30, 1);
-        add({ t: 0, life: 0.35, draw() { drawBolt(segs, "#7ae0ff", 1 - this.t / this.life); } });
-        circle(x1, y1, 8, "#bff3ff"); circle(x2, y2, 8, "#bff3ff");
+        add({ t: 0, life: 0.35, draw() { drawBolt(segs, color, 1 - this.t / this.life); } });
+        circle(x1, y1, 8, "#ffffff"); circle(x2, y2, 8, "#ffffff");
+    }
+
+    // ---- Supercharged Glitch's pieces ----
+    function shard() {
+        // a piece of the cracking glass drops, turning, catching the light, and smashes on the floor
+        const k = rand(0.8, 1.7) * (1 + level * 0.08), ground = H * rand(0.8, 0.97), pts = [[-14, -24], [13, -13], [17, 15], [-3, 26], [-10, 4]].map(([x, y]) => [x * k, y * k]);
+        return { x: rand(0.05, 0.95) * W, y: -50, vy: rand(180, 300), vx: rand(-50, 50), rot: rand(0, TAU), vr: rand(-5, 5), t: 0, life: 6,
+            step(dt) { this.vy += 520 * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.rot += this.vr * dt;
+                if (this.y > ground) { this.dead = true; debris(this.x, this.y, 16, ["#ffffff", "#ffd8e8", "#ff6a8a"], [120, 420], [1.5, 4], 560, [0.4, 0.9]); ring(this.x, this.y, "#ffd8e8", 70 * k, 0.4, 3); } },
+            draw() {
+                ctx.translate(this.x, this.y); ctx.rotate(this.rot);
+                const flash = Math.max(0, Math.sin(this.t * 9 + k * 7));
+                poly(pts, `rgba(255,${Math.round(90 + flash * 150)},${Math.round(120 + flash * 120)},.55)`, "rgba(255,255,255,.9)", 2);
+                ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.moveTo(-8 * k, -16 * k); ctx.lineTo(9 * k, 12 * k); ctx.stroke();
+                if (flash > 0.8) halo(0, 0, 36 * k, "#ffd8e8", flash - 0.4);
+            } };
+    }
+    function overload() {
+        // power slams into one point from both sides and blows out in rings
+        const x = rand(0.15, 0.85) * W, y = rand(0.15, 0.6) * H;
+        const segs = [...bolt(-10, rand(0, H), x, y, 46, 1), ...bolt(W + 10, rand(0, H), x, y, 46, 1)];
+        add({ t: 0, life: 0.5, draw() { const k = this.t / this.life; drawBolt(segs, "#f6ff3a", k < 0.2 ? 1 : k < 0.32 ? 0.35 : 1 - k); } });
+        add({ t: 0, life: 1.1, draw() { const k = this.t / this.life; ctx.globalAlpha = 1 - k; ctx.font = `900 ${Math.round(30 + 22 * Math.min(1, k * 4))}px monospace`; ctx.textAlign = "center";
+            ctx.fillStyle = "#23f0ff"; ctx.fillText("999%", x - 4 + rand(-2, 2), y - k * 70); ctx.fillStyle = "#f6ff3a"; ctx.fillText("999%", x + 3, y - k * 70); ctx.globalAlpha = 1; } });
+        ring(x, y, "#f6ff3a", 230 * (1 + level * 0.1), 0.8, 8); ring(x, y, "#ff2a4d", 150, 0.6, 6);
+        debris(x, y, 28, ["#f6ff3a", "#ff2a4d", "#ffffff", "#23f0ff"], [160, 520], [2, 4], 240);
+        flash = Math.max(flash, 0.16); flashColor = "#ff8a9a"; shake = Math.max(shake, 7);
     }
 
     const dpr = () => Math.min(1.5, devicePixelRatio || 1);        // (a full-screen canvas: more pixels than this cost frames)
