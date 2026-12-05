@@ -8,7 +8,7 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 - [ ] **Play it:** with the beta's Unlock All (or once Haunted Library level 3 is cleared) open the Campaign: the
       supercharge scene plays on the Atlas, then Neon Overdrive stands where the Neon Arcade was. Try a level (its
       corruption meter), the boss (one phase, "glass cannon"), the lair, the island, the rewards (Collection: Supercharged
-      Glitch and Volt Bit icons and banners; the hero's Surge Spikes, Cable Harness and Glass Cannon) and How to Play >
+      Glitch and Supercharged Bit icons and banners; the hero's Surge Spikes, Cable Harness and Glass Cannon) and How to Play >
       Secret Worlds > Glass Cannon.
 - Choices I made, say if you want them different:
   - "reduce 5 from the players progress count": the totals drop by the Arcade's 5 levels and show glitched until you

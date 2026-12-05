@@ -68,7 +68,7 @@ const Cosmetics = (() => {
     const MATE_WORLDS = [["paper", "r", "Pencil Pip"], ["space", "r", "Nova"], ["garden", "r", "Bumble"], ["squirrel", "r", "Hazel"], ["candy", "r", "Gummy"],
         ["ocean", "r", "Otto"], ["snow", "r", "Pebble"], ["rain", "r", "Puddles"], ["sky", "r", "Cloud Pip"], ["desert", "r", "Sandy"],
         ["carnival", "e", "Kernel"], ["arcade", "e", "Bit"], ["robot", "e", "Bolt"], ["library", "e", "Boo"], ["volcano", "e", "Ember"],
-        ["rift", "e", "Vigil"], ["hollow", "e", "Glim"], ["atlantis", "e", "Marlow"], ["dunes", "e", "Kip"], ["cave", "e", "Pumice"], ["overdrive", "e", "Volt Bit"]];
+        ["rift", "e", "Vigil"], ["hollow", "e", "Glim"], ["atlantis", "e", "Marlow"], ["dunes", "e", "Kip"], ["cave", "e", "Pumice"], ["overdrive", "e", "Supercharged Bit"]];
 
     function icon(item, { live = false } = {}) {
         if (!item || !item.id) return U.el("span", { class: "pi pi-none", "aria-hidden": "true" });
