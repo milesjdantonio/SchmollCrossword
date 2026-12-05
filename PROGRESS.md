@@ -11,11 +11,11 @@ The user is editing REVIEW.md while this is done: don't touch or commit REVIEW.m
 General
 - [x] Music credits area organized by world, two worlds on a row
 - [ ] Difficulty ranking of all bosses, all worlds and the standard daily difficulties on one scale, in a file
-- [ ] Boss moves that cover the side clues must cover the top clue bar too (find them all)
+- [x] Boss moves that cover the side clues must cover the top clue bar too (find them all)
 - [ ] All boss ability sounds reviewed: none too harsh; no sound reused between moves
-- [ ] Clean up the extra text every ability shows in gameplay (left and top)
+- [x] Clean up the extra text every ability shows in gameplay (left and top)
 - [ ] No boss icon clipped in gameplay (Sourgum's staff was; check all)
-- [ ] A board broken by a boss eases back when the effect times out (all moves)
+- [x] A board broken by a boss eases back when the effect times out (all moves)
 - [ ] Answer: what is the combo for today?
 - [x] Silver Lining gives 2 right letters
 - [x] Ringmaster's cannon: 5x5 area

@@ -1958,3 +1958,4 @@ details.eb-skill summary small { font: 800 .78rem var(--font-body); color: var(-
 #clue-bar.wrapped .cb-text::after { content: ""; position: absolute; inset: 2px 0; border-radius: 6px; pointer-events: none;
     background: repeating-linear-gradient(-8deg, #e8dcc0 0 9px, #cdbd98 9px 11px, #f3ead4 11px 19px, #b9a880 19px 21px); box-shadow: 0 2px 5px rgba(0, 0, 0, .25); }
 @media (prefers-reduced-motion: reduce) { #clue-bar.fx-heatwave .cb-text { animation: none; } }
+.mw-how:empty { display: none; }

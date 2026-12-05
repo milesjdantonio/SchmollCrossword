@@ -2532,8 +2532,8 @@ const Campaign = (() => {
                 mine.intro = false;
                 if (fight !== mine) return;
                 speak(bossOf(mine.world).taunt);
-                if (surged(mine.world)) notice("💥", "Supercharged", `It's far faster than any boss, but every word you finish cracks ${SURGE.knock} letters off its board.`, "info", 5600);
-                if (kept) notice("🔒", kept === 1 ? "1 Word Kept" : `${kept} Words Kept`, "Your right words from last time are filled in and locked.", "good", 4200);
+                if (surged(mine.world)) notice("💥", "Supercharged", "Your words crack its board", "info", 4000);
+                if (kept) notice("🔒", kept === 1 ? "1 Word Kept" : `${kept} Words Kept`, "", "good", 3200);
             }
             else if (fight && fightOn()) Sound.music(bossSong(fight.world, fight.phase), { v: 0.4, fade: 1.2, fromLoop: true });
             // the arena stirs from the first phase; the Daily Boss's, which only has one, starts wilder
@@ -2823,7 +2823,7 @@ const Campaign = (() => {
             setText(wu.querySelector("span"), `${mv.icon} ${mv.name}`);
             name = `⚠ ${mv.icon} ${mv.name} Incoming`;
             time = f.windup.toFixed(1) + "s";
-            how = it && interceptEl ? `Click the ${LOOK_NAME[it.look]}${it.hits > 1 && !surged(f.world) ? ` ${it.hits}×` : ""} to turn it on the boss, or finish a word to block it` : `Finish a word to block it${COUNTER[mv.kind] ? " · if it lands: " + COUNTER[mv.kind] : ""}`;
+            how = it && interceptEl ? `Click the ${LOOK_NAME[it.look]}${it.hits > 1 && !surged(f.world) ? ` ${it.hits}×` : ""}` : "Finish a word to block";
             if (warnEl.title !== mv.desc) warnEl.title = mv.desc;
         } else if (noteOn) {
             name = `${note.icon} ${note.title}`;
@@ -2833,7 +2833,7 @@ const Campaign = (() => {
         } else {
             const p = Math.round(bossPct() * 100);
             name = `⚠ ${bossOf(f.world).name} Is ${p}% Done`;
-            how = "Almost there. Finish words fast, and use an ability now.";
+            how = "";
             k = bossPct();
             if (warnEl.title) warnEl.title = "";
         }
@@ -2914,24 +2914,24 @@ const Campaign = (() => {
         for (const [k, v] of Object.entries(f.me)) if (v > 0 && ME_TEXT[k]) {
             const sand = k === "whiteout" && f.world === "dunes";                // (the Sandworm's Sand Dive covers you in sand, not snow)
             const text = sand ? "🟫 Buried in sand" : k === "itemlock" && special() ? "🧱 Abilities blocked" : ME_TEXT[k];
-            chips.push(["m-" + k, "", `${text} · ${Math.ceil(v)}s${sand ? " · " + COUNTER.sanddive : COUNTER[k] && !INTERCEPT[k] ? " · " + COUNTER[k] : ""}`]);
+            chips.push(["m-" + k, "", `${text} · ${Math.ceil(v)}s`]);
         }
-        if (f.thorns) chips.push(["thorns", "", `🌹 Thorns · ${Math.ceil(f.thorns.t)}s · ${COUNTER.thorns}`]);
-        if (f.gum) chips.push(["gum", "", `🫧 Gum: click it ${3 - f.gum.hits}× · ${Math.ceil(f.gum.t)}s`]);
-        if (f.bombAt) chips.push(["bomb", "", `💣 Bomb! Type the right letter · ${Math.ceil(f.bombAt.t)}s`, f.bombAt.t / 8]);
-        if (f.curse) chips.push(["curse", "", `${surged(f.world) ? "🕰️" : "🦂"} Finish a word · ${Math.ceil(f.curse.t)}s`, f.curse.t / 15]);
+        if (f.thorns) chips.push(["thorns", "", `🌹 Thorns · ${Math.ceil(f.thorns.t)}s`]);
+        if (f.gum) chips.push(["gum", "", `🫧 Gum ×${3 - f.gum.hits} · ${Math.ceil(f.gum.t)}s`]);
+        if (f.bombAt) chips.push(["bomb", "", `💣 Bomb · ${Math.ceil(f.bombAt.t)}s`, f.bombAt.t / 8]);
+        if (f.curse) chips.push(["curse", "", `${surged(f.world) ? "🕰️ Crash Timer" : "🦂 Poisoned"} · ${Math.ceil(f.curse.t)}s`, f.curse.t / 15]);
         const now = performance.now(), secs = until => Math.max(0, (until - now) / 1000);
-        if (f.barn && f.barn.size) chips.push(["barn", "", `🐚 Barnacles: click each twice · ${f.barn.size} left`]);
-        if (f.stash && f.stash.size) chips.push(["stash", "", `🌰 Buried letters: dig up ${f.stash.size}`]);
-        if (f.crust && f.crust.size) chips.push(["crust", "", `🟥 Obsidian: crack ${f.crust.size}`]);
-        if (f.slag && f.slag.size) chips.push(["slag", "", `🪨 False letters: shatter ${f.slag.size}`]);
-        if (f.molten && f.molten.size) { const s = secs(Math.min(...f.molten.values())); chips.push(["molten", "", `🌋 Melting: retype ${f.molten.size} · ${Math.ceil(s)}s`, s / 6]); }
+        if (f.barn && f.barn.size) chips.push(["barn", "", `🐚 Barnacles ×${f.barn.size}`]);
+        if (f.stash && f.stash.size) chips.push(["stash", "", `🌰 Buried ×${f.stash.size}`]);
+        if (f.crust && f.crust.size) chips.push(["crust", "", `🟥 Obsidian ×${f.crust.size}`]);
+        if (f.slag && f.slag.size) chips.push(["slag", "", `🪨 False Letters ×${f.slag.size}`]);
+        if (f.molten && f.molten.size) { const s = secs(Math.min(...f.molten.values())); chips.push(["molten", "", `🌋 Melting ×${f.molten.size} · ${Math.ceil(s)}s`, s / 6]); }
         const glitches = openGlitches();
-        if (glitches.size) { const s = secs(Math.max(...[...glitches.values()].map(x => x.until))); chips.push(["glitched", "", `👾 Click a glitched square to repair it · ${Math.ceil(s)}s`, s / 8]); }
-        if (shiftOpen()) { const s = secs(f.shifted.until); chips.push(["shifted", "", `🐪 Click the slid word to slide it back · ${Math.ceil(s)}s`, s / 6]); }
+        if (glitches.size) { const s = secs(Math.max(...[...glitches.values()].map(x => x.until))); chips.push(["glitched", "", `👾 Glitched · ${Math.ceil(s)}s`, s / 8]); }
+        if (shiftOpen()) { const s = secs(f.shifted.until); chips.push(["shifted", "", `🐪 Slid Word · ${Math.ceil(s)}s`, s / 6]); }
         // what you've set going that hasn't happened yet
-        if (f.wish) chips.push(["wish", "good", "🌠 Wish ready: your next word strikes the boss"]);
-        if (f.sapling && f.sapling.puzzle === g.puzzle && f.sapling.until > now) { const s = secs(f.sapling.until); chips.push(["sapling", "good", `🌱 Sapling grows in ${Math.ceil(s)}s`, 1 - s / 6]); }
+        if (f.wish) chips.push(["wish", "good", "🌠 Wish Ready"]);
+        if (f.sapling && f.sapling.puzzle === g.puzzle && f.sapling.until > now) { const s = secs(f.sapling.until); chips.push(["sapling", "good", `🌱 Sapling · ${Math.ceil(s)}s`, 1 - s / 6]); }
         if (f.lamp && f.lamp.puzzle === g.puzzle && f.lamp.until > now) { const s = secs(f.lamp.until); chips.push(["lamp", "good", `🪔 Lava Lamp · ${Math.ceil(s)}s`, s / 8]); }
         drawChips(chips);
     }
@@ -3162,7 +3162,7 @@ const Campaign = (() => {
             f.pending = null;
             f.windup = 0;
             f.blocks++;
-            notice("🛡️", "Blocked", `${mv.name} was stopped.`, "good");
+            notice("🛡️", "Blocked", "", "good", 2000);
             Sound.sample("jingle-block", { v: 0.45 });
             speak(U.pick(["What?! Blocked?", "Grr... lucky!", "Not fair!"]));
         }
@@ -3265,7 +3265,7 @@ const Campaign = (() => {
             f.enraged = true;
             root.classList.add("boss-enraged");
             Bosses.enrage(true);
-            notice("😡", `${bossOf(f.world).name} Is Enraged`, f.th.double ? "It chains its attacks now." : "", "rage", 3400);
+            notice("😡", "Enraged", "", "rage", 2600);
             Sound.play("boom");
             FX.shake(10, 500);
             speak("ENOUGH! Now I'm angry!", 3000);
@@ -3325,13 +3325,13 @@ const Campaign = (() => {
         f.used++;
         f.kinds.add(a.kind);
         drawAbilityBar();
-        notice(a.icon, a.name, a.desc, "mine", 2600);
+        notice(a.icon, a.name, "", "mine", 2000);
         const castP = Powers.cast(a, { fromEl: boardArea(), bossEl: portraitEl(), bossBoard: bossBoardEl() });
         if (a.fx.on !== "me") await castP;                       // effects on the boss happen when the shot lands
         if (fight !== f || f.over) return;
         if (f.boss.ward && a.fx.on !== "me") {                   // Umbrella: this one bounces off
             f.boss.ward = 0;
-            notice("☂️", "Bounced Off", `${a.name} hit its umbrella.`, "bad");
+            notice("☂️", "Bounced Off", "", "bad");
             speak("Ha! Nice try.", 1800);
             drawFight();
             return;
@@ -3391,7 +3391,7 @@ const Campaign = (() => {
                 break;
             }
             case "counter":
-                if (f.pending) { notice("✋", "Countered", `${f.pending.name} was cancelled.`, "good"); f.pending = null; f.windup = 0; max("freeze", 4); }
+                if (f.pending) { notice("✋", "Countered", "", "good", 2000); f.pending = null; f.windup = 0; max("freeze", 4); }
                 else max("freeze", 2);
                 break;
             case "lucky": f.buff.lucky = 30; f.combo += 2; f.bestCombo = Math.max(f.bestCombo, f.combo); f.lastWordAt = performance.now(); comboPop(f.combo); break;
@@ -3605,62 +3605,30 @@ const Campaign = (() => {
     //   - your progress protects you: finished (right) words resist the move
     //   - once it lands, you can break it: brush snow off, cut thorns, wipe ink, repair glitched letters...
     // ---------------------------------------------------------------------------------------------
-    // what to do about each move (shown on the warning and on the effect's chip)
-    // a tip in Title Case: "click the eraser to snatch it" -> "Click The Eraser To Snatch It"
-    const tipCase = s => s.replace(/(^|[\s(·])(\p{Ll})/gu, (m, a, ch) => a + ch.toUpperCase());
+    // the few words said in a fight about how to get out of each move
     const COUNTER = {
-        acornroll: "finish a word to block it, or click the branch twice", thieves: "click each squirrel 3 times to get its letter back",
-        pinecones: "wait it out: the prickles fall off", hoardcount: "finish words: it counts the ones you haven't", sentry: "type carefully: every mistake feeds it",
-        rootbind: "type 2 right letters in your word", barnacles: "click each barnacle twice", pressure: "press every key twice",
-        backwash: "retype the word the right way round", deepecho: "clear the echoed letters", pearlhoard: "retype the rare letters",
-        sinkhole: "click the square where it started", wormsign: "retype the dug-out diagonal", pillar: "lock that column's letters with right words",
-        heatrise: "finished words hold: finish the top rows", pyroclast: "retype the letters by the black squares", molten: "retype a melting letter to cool it",
-        fumes: "work on the clue you're on", cinder: "type the right letter first time on a cinder",
-        trident: "click the trident 3 times to snap it", tornado: "click the tornado twice to break it up", sanddive: "click the sand off your squares",
-        sandball: "click the sand ball 3 times: its letters become yours", lavacols: "finish a word through a lava column to cool it",
-        stash: "click each mound 3 times to dig up your letter", splinter: "type carefully: Backspace takes the whole word", shellgame: "click a swapped square to put it back",
-        nibble: "click a clue to patch it, or finish a word", maelstrom: "click the whirlpool twice to still it", undertow: "finish a word the other way", bubbles: "click the bubbles to pop them",
-        drown: "retype the letters it washed out", quicksand: "finish words fast: finished words don't sink", scarab: "click the swarm twice to scatter it", hourglass: "finish any word before the sand runs out",
-        wraps: "each finished word unwraps a clue", crust: "type a right letter beside it, or click it 5 times", geyser: "click the vent twice to cap it", slag: "click each false letter twice",
-        fuse: "finish a word to snuff the fuse",
-        crossbeam: "finish a word to block it, or click the target", bitflip: "click a flipped square to put its letter back",
-        defrag: "click a shuffled square to put its letter back", overvolt: "click the gauge to blow its fuse",
-        rubout: "click the eraser to snatch it", crumple: "finished words don't fold · click a fold to smooth it", inkblot: "click the blot 6× to wipe it",
-        nobackspace: "click the marker cap to put it back on", fakecheck: "click a falsely marked square to expose the lie",
-        thorns: "click a thorn 4× to cut it", petals: "click the clue list 6× to sweep the petals", minion: "click the aphid to send it back",
-        drain: "finish 2 words to water your board", seal: "click the weeds 7× to tear them off",
-        hoot: "click a clue to unscramble it", acorns: "click the branch to drop the acorns on the owl", darkcreep: "every word you finish pushes the night back a little",
-        ambush: "catch the falling feather", steal: "slap the paw away",
-        sour: "letters in finished words stay visible", sticky: "double-click the board twice to come unstuck", jitter: "the more you solve, the steadier it gets",
-        bubble: "click the gum 3× to pop it", fumble: "squares in finished words never slip",
-        ink: "click the board to wipe the ink away", whirl: "click the whirlpool to plug it", tidal: "each finished Across row steadies it a third: 3 rows stop it",
-        backwards: "the riptide can't pull you back past a right letter", shrink: "click the board 6× to push the pressure back",
-        freeze: "smash the icicle (3 clicks)", whiteout: "click a snowy square to brush it off", avalanche: "finished words never get buried",
-        slowmo: "every right letter you type warms your fingers a little", shatter: "click the board to fit the pieces back",
-        lightning: "click the spark to ground it", downpour: "finish the word, or click a running letter to save it",
-        halffog: "each finished Across word in the bottom half holds it back a third: 3 rows stop it", quake: "letters in finished words can't shake loose", ward: "click the boss 5× to tear its umbrella",
-        gale: "click the gust to break it up", twister: "it can't spin you inside a half-solved word", upside: "double-click the board twice to flip it back",
-        flicker: "click a cloud to blow it away", haste: "click the wings to clip them",
-        riddle: "click a clue to read it the right way round", sandblast: "plug the sand jet (2 clicks)", mirageclue: "click the clue bar to dispel the mirage",
-        shift: "click the word within 6s to slide it back", curse: "finish a word to cure it and poison the boss",
-        mirror: "double-click the board twice to break the mirror", confetti: "click a pile to sweep it away", clueswap: "click a clue to put it back",
-        bomb: "type its right letter to defuse it and throw it back", taunt: "finish the word to break free",
-        glitch: "click a glitched square to repair it", lag: "click the loading wheel 3×", comboban: "finish 2 words within 5s to break the ban",
-        echo: "echoes can't overwrite right letters", mask: "click a letter to decode it",
-        haunting: "click a ghost letter to banish it", lights: "every word you finish brightens the light", fakeclue: "click the lying clue to expose it",
-        wordthief: "click your word to hold it down", oneword: "click a torn clue to tape it back",
-        lock: "finish the word to break the lock", static: "click the board 5× to clear the static", unlock: "hit Cancel on the reboot",
-        itemlock: "click the firewall 7× to hack through", numberless: "finish 2 words to restore the numbers",
-        eruption: "click the target 2× to cool the lava", heatwave: "finish 2 words to cool them down", powerup: "click the vent 3× to let the pressure out",
-        heal: "click the lava stream 2× to block it", toll: "click the boss 5× to douse the fire",
-        gravity: "click the board 6× to break the gravity well", flare: "click the flare before it bursts", collapse: "click the collapsing star 2×",
-        snapfinish: "close the warp gate (2 clicks)", vowels: "vowels in finished words stay visible",
-        judgment: "click the halo 2× to turn the rays on the angel", wings: "every word you finish pushes the wings back a column",
-        holylight: "every word you finish shrinks the light: 3 words put it out", scripture: "click the stolen clues 5× to take them back",
-        tithe: "finish 2 words to end the tithe",
-        lance: "click the lance 2× to turn the beam on the angel", decree: "it can't be broken: type around the letter for 10 seconds",
-        ascend: "click an angel bird 3× to get its letter back; finish 2 words to bring the rest down", trumpet: "click the trumpet 2× before it sounds",
-        penance: "type 6 right letters in a row to end your penance"
+        acornroll: "Click the branch 2×", thieves: "Click each squirrel", pinecones: "Wait it out", hoardcount: "Finish more words", sentry: "Type carefully", rootbind: "Type 2 right letters",
+        barnacles: "Click each one 2×", pressure: "Press keys twice", backwash: "Retype the word", deepecho: "Clear the echoes", pearlhoard: "Retype them", sinkhole: "Click where it started",
+        wormsign: "Retype the diagonal", pillar: "Lock it with words", heatrise: "Finish the top rows", pyroclast: "Retype the letters", molten: "Retype before it melts", fumes: "Stick to your clue",
+        cinder: "Type it right first", trident: "Click it 3×", tornado: "Click it 2×", sanddive: "Click off the sand", sandball: "Click the ball 3×", lavacols: "Finish a word through it",
+        stash: "Click each mound 3×", splinter: "Mind your Backspace", shellgame: "Click a swapped square", nibble: "Click a clue", maelstrom: "Click it 2×", undertow: "Finish a word the other way",
+        bubbles: "Pop the bubbles", drown: "Retype them", quicksand: "Finish words fast", scarab: "Click the swarm 2×", hourglass: "Finish a word", wraps: "Finish words to unwrap",
+        crust: "Click it 5×", geyser: "Click the vent 2×", slag: "Click each 2×", fuse: "Finish a word", crossbeam: "Click the target", bitflip: "Click a flipped square",
+        defrag: "Click a shuffled square", overvolt: "Click the gauge", rubout: "Click the eraser", crumple: "Click a fold", inkblot: "Click the blot 6×", nobackspace: "Click the cap",
+        fakecheck: "Click a marked square", thorns: "Click a thorn 4×", petals: "Click the clues 6×", minion: "Click the aphid", drain: "Finish 2 words", seal: "Click the weeds 7×",
+        hoot: "Click a clue", acorns: "Click the branch", darkcreep: "Finish words", ambush: "Catch the feather", steal: "Slap the paw", sour: "Finish words",
+        sticky: "Double-click the board 2×", jitter: "Keep solving", bubble: "Click the gum 3×", fumble: "Finish words", ink: "Click the board", whirl: "Click the whirlpool",
+        tidal: "Finish Across words", backwards: "Finish words", shrink: "Click the board 6×", freeze: "Click the icicle 3×", whiteout: "Click the snow", avalanche: "Finish words",
+        slowmo: "Type right letters", shatter: "Click the board", lightning: "Click the spark", downpour: "Click running letters", halffog: "Finish bottom Across words", quake: "Finish words",
+        ward: "Click the boss 5×", gale: "Click the gust", twister: "Half-solve your word", upside: "Double-click the board 2×", flicker: "Click a cloud", haste: "Click the wings",
+        riddle: "Click a clue", sandblast: "Click the jet 2×", mirageclue: "Click the clue bar", shift: "Click the slid word", curse: "Finish a word", mirror: "Double-click the board",
+        confetti: "Click a pile", clueswap: "Click a clue", bomb: "Type its right letter", taunt: "Finish the word", glitch: "Click a glitched square", lag: "Click the wheel 3×",
+        comboban: "Finish 2 words", echo: "Right letters hold", mask: "Click a letter", haunting: "Click ghost letters", lights: "Finish words", fakeclue: "Click the lying clue",
+        wordthief: "Click your word", oneword: "Click a torn clue", lock: "Finish the word", static: "Click the board 5×", unlock: "Hit Cancel", itemlock: "Click the firewall 7×",
+        numberless: "Finish 2 words", eruption: "Click the target 2×", heatwave: "Finish 2 words", powerup: "Click the vent 3×", heal: "Click the lava 2×", toll: "Click the boss 5×",
+        gravity: "Click the board 6×", flare: "Click the flare", collapse: "Click the star 2×", snapfinish: "Click the gate 2×", vowels: "Finish words", judgment: "Click the halo 2×",
+        wings: "Finish words", holylight: "Finish 3 words", scripture: "Click the clues 5×", tithe: "Finish 2 words", lance: "Click the lance 2×", decree: "Type around it",
+        ascend: "Click each bird 3×", trumpet: "Click the trumpet 2×", penance: "Type 6 right in a row"
     };
     // the boss gets a taste of its own move
     const bossBlind = s => { fight.boss.blind = Math.max(fight.boss.blind || 0, s); };
@@ -3988,7 +3956,7 @@ const Campaign = (() => {
         const chain = () => { if (f.th.double && f.enraged && !f.pendingChained && !f.over) setTimeout(() => { if (fight === f && fightOn() && !f.pending) windUp(true); }, 900); };
         if (f.me.shield) {
             f.me.shield = 0;
-            notice("📄", "Shielded", `${mv.name} bounced off your Paper Wall.`, "good");
+            notice("📄", "Shielded", "", "good", 2000);
             Sound.play("right");
             drawFight();
             chain();
@@ -3997,7 +3965,7 @@ const Campaign = (() => {
         if (f.me.reflect) {
             f.me.reflect = 0;
             f.boss.freeze = Math.max(f.boss.freeze || 0, Math.max(4, mv.d * f.th.power));
-            notice("🪞", "Bounced Back", `${mv.name} hit the boss instead. It's frozen.`, "good");
+            notice("🪞", "Bounced Back", "", "good", 2200);
             Sound.custom(Powers.ABILITIES.find(a => a.kind === "reflect").sound);
             Powers.aura(portrait, ["🧁", mv.icon], "pop", 10, 1200);
             speak("Wha-? It came BACK?!", 2000);
@@ -4007,7 +3975,7 @@ const Campaign = (() => {
         }
         f.hits++;
         const selfMove = ["ambush", "ward", "haste", "powerup", "heal", "snapfinish", "overvolt"].includes(mv.kind);     // moves that power the boss up
-        notice(mv.icon, selfMove ? `${b.name} Used ${mv.name}` : `${mv.name} Hit You`, COUNTER[mv.kind] && !selfMove ? `Tip: ${tipCase(COUNTER[mv.kind])}` : `It ${mv.desc}.`, "bad", 3800);
+        notice(mv.icon, selfMove ? `${b.name} Used ${mv.name}` : mv.name, selfMove ? "" : COUNTER[mv.kind] || "", "bad", 3200);
         FX.shake(9, 420);
         FX.flash(b.color, 380, 0.22);
         await U.wait(U.motion() === "still" ? 0 : 250);
@@ -5421,7 +5389,7 @@ const Campaign = (() => {
             for (let i = 0; i < 3; i++) { const last = f.done[f.done.length - 1]; if (last) wipe(Game.cellsOf(last), true); }
             f.word = null;
             refreshDone();
-            notice("🕹️", "Extra Life", "The boss lost its last 3 words. The race goes on.", "good", 3400);
+            notice("🕹️", "Extra Life", "", "good", 2600);
             Sound.custom(Powers.ABILITIES.find(a => a.kind === "extralife").sound);
             speak("WHAT? You're still here?!", 2400);
             drawFight();

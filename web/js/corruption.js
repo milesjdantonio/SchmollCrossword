@@ -127,19 +127,19 @@ const Corruption = (() => {
             balance: { rate: 60, words: 70, wrong: 0.9, cast: 1.5, counter: 2.5, landed: 3, every: [19, 17, 15, 13], spellEvery: [30, 26, 23, 20], windup: [3.4, 3.1, 2.8, 2.6], hits: [1, 2, 2, 2], seep: [16, 5] },
             levels: [["feather", "whisper", "glare", "chain"], ["feather", "whisper", "glare", "chain", "seal"], ["feather", "whisper", "glare", "chain", "seal", "dim"], ["feather", "whisper", "glare", "chain", "seal", "dim"]],
             tricks: {
-                feather: { type: "drift", dir: "down", cls: "rw-feather", art: FEATHER, name: "A Black Feather", tip: "Click the feather to catch it", cost: 5, ms: 8000, colors: ["#1c1230", "#9b6bff", "#ffffff"] },
-                whisper: { type: "whisper", cls: "rw-whisper", name: "The Angel Whispers", tip: "A false letter: click it away, don't type it", cost: 5, ms: 10000 },
-                glare: { type: "glare", cls: "rw-glare", name: "Blinding Glare", tip: "Click the angel's eye to shut it out", cost: 4, ms: 7000 },
-                chain: { type: "chain", cls: "rw-chained", hits: 2, name: "Golden Chains", tip: "Click the chained clue twice to break it", cost: 4, ms: 10000 },
-                seal: { type: "seal", cls: "rw-seal", art: SEAL, hits: 3, name: "A Holy Seal", tip: "Click the sealed square 3 times to break it", cost: 5, ms: 12000 },
-                dim: { type: "dim", cls: "rw-dim", name: "The Light Fades", tip: "Finish a word to bring the light back", cost: 4, ms: 9000 }
+                feather: { type: "drift", dir: "down", cls: "rw-feather", art: FEATHER, name: "A Black Feather", tip: "Click the feather", cost: 5, ms: 8000, colors: ["#1c1230", "#9b6bff", "#ffffff"] },
+                whisper: { type: "whisper", cls: "rw-whisper", name: "The Angel Whispers", tip: "Click the false letter", cost: 5, ms: 10000 },
+                glare: { type: "glare", cls: "rw-glare", name: "Blinding Glare", tip: "Click the eye", cost: 4, ms: 7000 },
+                chain: { type: "chain", cls: "rw-chained", hits: 2, name: "Golden Chains", tip: "Click the clue 2×", cost: 4, ms: 10000 },
+                seal: { type: "seal", cls: "rw-seal", art: SEAL, hits: 3, name: "A Holy Seal", tip: "Click the seal 3×", cost: 5, ms: 12000 },
+                dim: { type: "dim", cls: "rw-dim", name: "The Light Fades", tip: "Finish a word", cost: 4, ms: 9000 }
             },
             spellLevels: [["smite", "corrupt"], ["smite", "corrupt", "scramble"], ["smite", "corrupt", "scramble", "judgment"], ["smite", "corrupt", "scramble", "judgment"]],
             spells: {
-                smite: { type: "erase", name: "Smite", tip: "Click the omen to stop it: it erases 3 letters", omen: `<path d="M36 4 L16 36 L30 36 L24 60 L48 24 L33 24 Z" fill="#fff6d8" stroke="#c9902f" stroke-width="2.5" stroke-linejoin="round"/>` },
-                corrupt: { type: "corrupt", name: "Corrupting Touch", tip: "Click the omen to stop it: it turns 3 right letters wrong", omen: `<path d="M32 8 C44 20 50 30 44 42 C40 52 24 52 20 42 C14 30 20 20 32 8 Z" fill="#6b3fd6" stroke="#2a0f5a" stroke-width="2.5"/><circle cx="28" cy="36" r="4" fill="#e3c8ff"/><circle cx="38" cy="30" r="2.5" fill="#e3c8ff"/>` },
-                scramble: { type: "scramble", name: "The Trumpet", tip: "Click the omen to stop it: it scrambles a word", omen: `<path d="M6 30 L30 30 Q44 30 54 16 L58 16 L58 48 L54 48 Q44 34 30 34 L6 34 Z" fill="#ffd06b" stroke="#8a5a1a" stroke-width="2.5" stroke-linejoin="round"/>` },
-                judgment: { type: "line", name: "Judgment", tip: "Click the omen to stop it: it wipes a whole line", omen: `<path d="M24 22 L14 62 L50 62 L40 22 Z" fill="#fff6d8" opacity=".75"/><path d="M29 22 L26 62 L38 62 L35 22 Z" fill="#ffffff"/><ellipse cx="32" cy="16" rx="20" ry="7" fill="none" stroke="#ffd06b" stroke-width="5"/><ellipse cx="32" cy="16" rx="20" ry="7" fill="none" stroke="#fff6d8" stroke-width="1.5"/>` }
+                smite: { type: "erase", name: "Smite", tip: "Click the omen", omen: `<path d="M36 4 L16 36 L30 36 L24 60 L48 24 L33 24 Z" fill="#fff6d8" stroke="#c9902f" stroke-width="2.5" stroke-linejoin="round"/>` },
+                corrupt: { type: "corrupt", name: "Corrupting Touch", tip: "Click the omen", omen: `<path d="M32 8 C44 20 50 30 44 42 C40 52 24 52 20 42 C14 30 20 20 32 8 Z" fill="#6b3fd6" stroke="#2a0f5a" stroke-width="2.5"/><circle cx="28" cy="36" r="4" fill="#e3c8ff"/><circle cx="38" cy="30" r="2.5" fill="#e3c8ff"/>` },
+                scramble: { type: "scramble", name: "The Trumpet", tip: "Click the omen", omen: `<path d="M6 30 L30 30 Q44 30 54 16 L58 16 L58 48 L54 48 Q44 34 30 34 L6 34 Z" fill="#ffd06b" stroke="#8a5a1a" stroke-width="2.5" stroke-linejoin="round"/>` },
+                judgment: { type: "line", name: "Judgment", tip: "Click the omen", omen: `<path d="M24 22 L14 62 L50 62 L40 22 Z" fill="#fff6d8" opacity=".75"/><path d="M29 22 L26 62 L38 62 L35 22 Z" fill="#ffffff"/><ellipse cx="32" cy="16" rx="20" ry="7" fill="none" stroke="#ffd06b" stroke-width="5"/><ellipse cx="32" cy="16" rx="20" ry="7" fill="none" stroke="#fff6d8" stroke-width="1.5"/>` }
             },
             seep: "corrupt", seepSays: ["The corruption changed one of your letters", "The corruption swapped two of your letters"],
             fx: { burst: ["#fff6d8", "#ffd06b", "#ffffff"], dark: ["#6b3fd6", "#e3c8ff", "#1c1230"], shape: "star", tendril: ["rgba(107,63,214,.35)", "#9b6bff", "#e3c8ff"], shaft: "255,252,236", shaftEdge: "255,214,120", flash: "#7a3cff" },
