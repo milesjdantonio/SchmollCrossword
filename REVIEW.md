@@ -457,20 +457,14 @@ measuring loudness, tone and structure only. The orchestra, choir and drums are 
 SoundFont), so they won't sound like a recorded orchestra; the guitars are those samples' clean guitar through an amp
 I built in code, closer to metal but not a real player.
 
-- [ ] **Lava Beast 1-4:** Heart of the Volcano (126 bpm), Cataclysmic Eruption (168), Infernal Apocalypse (178), The
-      End of All Things (186). One riff runs through all four, and a melody that starts low in phase 1.
+- [ ] **Lava Beast 1-2:** Heart of the Volcano (126 bpm), Cataclysmic Eruption (168). Phases 3-5 changed in the
+      second round, above.
 - [x] **Lava Beast 5:** you chose to keep the song from before, so it's back and Stage F, Forged in Metal is out. Its
       old title, "Heart of the Volcano", now belongs to phase 1, so I renamed it **The Mountain's Heart**. Say if you
       want another name.
 - [ ] **Poseidon 1 and 2:** God of the Deep (126), Wrath of the Tides (156, the same theme twice as fast and darker).
-- [ ] **Sandworm 3:** The Devourer (155).
 - [ ] **Guitar sound:** the bottom of the page has Lava phase 1 with my built amp (in the game) and with the sample
       set's own distortion. Say which.
-- [ ] **Intensity doesn't measure as a steady climb** (separate hits a second, a rough guide; your descriptions ask
-      each phase to escalate). Sandworm 1, 2, 3: 3.3, 5.3, 2.2, so The Devourer measures calmer than **both** earlier
-      phases. Lava 1 to 5: 3.4, 3.9, 3.3, 2.8, 3.5, so phase 4 measures **the calmest of the five**, and it's also a
-      little less bright than phases 2, 3 and 5. Dense choir and orchestra hide hits from this measure, and 4 has the
-      quiet middle you asked for, but your ears decide: does either feel like a step down?
 - Choices: "Heart of the Volcano" is now phase 1's title, as you wrote it (it was phase 5's). Your descriptions call
   phases 2 and 3 final; the game keeps all five. Phase 4 resolves in D major and then sinks back into dread before it
   repeats, since a boss song has to loop. Loud impacts are drums, timpani and low booms.
