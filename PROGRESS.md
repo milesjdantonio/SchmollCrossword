@@ -21,7 +21,9 @@ Order (commit after each): [x] server and puzzles  [x] world, spawn, counting  [
 [x] boss, moves, abilities, music  [x] its lair and arena
 effects  [x] companion text and rewards
 (icons and banners for both, hero gift, achievements, How to Play)  [x] tests and browser pass
-[ ] its own video, and its scene added to showreel/secret-world-reveals.mp4
+[x] its scene added to showreel/secret-world-reveals.mp4 (last of six, 1:10; recorder: scratchpad
+rec_reveal.mjs + asm_reveal.py)
+[ ] its own video: after the user picks the new boss intro, so the video shows it
 
 - [x] Sent during the build (2026-12-05), verbatim: "just dont forget to add the icons and banners for the
   supercharged variants of the companian and the boss" (part of the rewards step) "and great job on the Supercharged
