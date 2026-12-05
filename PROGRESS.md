@@ -42,8 +42,10 @@ Their words, then the state. Work in this order; commit after each.
 - [x] "make name inputs one bar rather than first name last initial, and you must set it in account which auto sets for
       the leaderboard": one Name box on the account page (letters and spaces, 16 at most, checked by the server);
       the leaderboard posts under it by itself, and changing it renames every score already posted
-- [ ] "Make it so you can friend people in the account section, see relevant stats, then also add a new leaderboard
-      where its friends leaderboard (in the stats page)"
+- [x] "Make it so you can friend people in the account section, see relevant stats, then also add a new leaderboard
+      where its friends leaderboard (in the stats page)": a Friends card on the account page (your code, Copy Invite
+      Link, Add a Friend, each friend's Today / This Week / Days Played / Day Streak, Remove) and Stats > Friends
+      Leaderboard (Today, This Week, Weekly Puzzle). `js/friends.js`, `POST /api/friends[/board]`
 - [ ] "New How to Play could use a little clean up" (also: match all of the above)
 - [x] "clean up the overlap on the top box in stats": a worn banner is its own strip along the top of the card (its art
       sat under your face, name and rank), and three-figure streaks fit the flame

@@ -7,7 +7,7 @@ Inspired by daily mini crosswords such as the NYT Mini. Not affiliated with The 
 ## What's in it
 
 **Daily.** Five puzzles a day, the same for everyone, new at each player's midnight: Easy, Medium and Hard 5×5 grids,
-a bigger Challenge grid (6×6 up to 9×9), and the Daily Boss. Scores count toward a streak and a world leaderboard.
+a bigger Challenge grid (6×6 up to 9×9), and the Daily Boss. Scores count toward a streak, a world leaderboard and a leaderboard of just you and the friends you add.
 Every earlier day's dailies stay in the **Daily Archive**, a calendar of past puzzles to replay for practice.
 The **Puzzle of the Week** is a big 11×11 grid, new every Sunday, with a leaderboard of its own, and you can send
 any daily to a friend as a challenge: they play the same puzzle and see both results side by side.

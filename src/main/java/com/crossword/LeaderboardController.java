@@ -60,6 +60,14 @@ import jakarta.servlet.http.HttpServletRequest;
  *   POST /api/admin/leaderboard/hide { date, name }     -> moderation (X-Admin-Key): takes a name off a day's board
  *                                                          (date "w-2026-11-29" for a week's Puzzle of the Week)
  *
+ * Friends: every player has a friend code. Adding a code shows that player's name, look and posted scores. The list
+ * of codes is kept in the browser that added them; the server stores nothing about who follows whom.
+ *   POST /api/friends        { player, date, codes }        -> your own code, and each friend's posted stats
+ *   POST /api/friends/board  { player, date, codes, span }  -> a board of just you and them ("today", "week", "puzzle")
+ * A code is a signature of the player id made with the server's secret, so it can be shared safely: it can't be
+ * turned back into the id (which is what posts, renames and removes scores). Its last letter is a check letter, so a
+ * mistyped code is refused.
+ *
  * The Puzzle of the Week has its own board for each week (Sunday to Saturday), saved as w-<sunday>.tsv:
  *   POST /api/weekly/start  { date: the week's Sunday }  -> { ticket }
  *   POST /api/weekly/board  the same fields as a daily's post, with date the week's Sunday
@@ -98,7 +106,7 @@ public class LeaderboardController {
     static final Path FOLDER = Path.of(System.getenv().getOrDefault("PUZZLE_DIR", "puzzles"), "leaderboard");
     static final int TOP = 50;
     static final int KEEP_DAYS = 30;
-    static final int KEPT_DAYS = 10;            // days held in memory: a whole week and a few more            // a day's board is deleted after this many days
+    static final int KEPT_DAYS = 45;            // days held in memory: friends' stats look back over every kept day
     static final List<String> DAILIES = List.of("easy", "medium", "hard", "challenge", "boss");
     static final int NAME_MAX = 16;
     private static final String NAME_WORD = "\\p{L}(?:\\p{L}|['\\-](?=\\p{L}))*\\.?";
@@ -527,6 +535,12 @@ public class LeaderboardController {
     // The board's date is the week's Sunday.
     synchronized Board weekStandings(LocalDate day, String player) throws IOException {
         LocalDate sunday = day.minusDays(day.getDayOfWeek().getValue() % 7);
+        Map<String, Row> all = weekRows(day);
+        return new Board(sunday.toString(), all.size(), all.values().stream().limit(TOP).toList(), player == null ? null : all.get(player));
+    }
+    // every player's row for the week so far, by id, in the board's order
+    private Map<String, Row> weekRows(LocalDate day) throws IOException {
+        LocalDate sunday = day.minusDays(day.getDayOfWeek().getValue() % 7);
         Map<String, Row> sum = new LinkedHashMap<>();
         for (LocalDate d = sunday; !d.isAfter(day); d = d.plusDays(1)) {
             for (Map.Entry<String, Row> e : ranking(d.toString()).byPlayer().entrySet().stream()
@@ -539,15 +553,145 @@ public class LeaderboardController {
         }
         List<String> ranked = new ArrayList<>(sum.keySet());
         ranked.sort((a, b) -> sum.get(b).points() - sum.get(a).points());          // a stable sort keeps ties in order
-        List<Row> rows = new ArrayList<>();
-        Row you = null;
+        Map<String, Row> placed = new LinkedHashMap<>();
         for (int i = 0; i < ranked.size(); i++) {
             Row r = sum.get(ranked.get(i));
-            Row placed = new Row(i + 1, r.name(), r.points(), r.dailies(), r.icon(), r.banner());
-            if (i < TOP) rows.add(placed);
-            if (ranked.get(i).equals(player)) you = placed;
+            placed.put(ranked.get(i), new Row(i + 1, r.name(), r.points(), r.dailies(), r.icon(), r.banner()));
         }
-        return new Board(sunday.toString(), ranked.size(), rows, you);
+        return placed;
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Friends
+    // ---------------------------------------------------------------------------------------
+    static final int FRIENDS_MAX = 50;
+    static final String CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";      // 31 of them: no I, L, O, 0 or 1
+    static final int CODE_LENGTH = 8;                                          // seven from the signature and a check letter
+    private final RateLimiter friendLooks = new RateLimiter(120, 3_600_000L, 100_000);
+    private final Map<String, String> codes = new HashMap<>();                  // player id -> friend code
+
+    // What the website asks: who you are (optional), your date, your friends' codes, and for a board which one
+    public record Ask(String player, String date, List<String> codes, String span) {}
+    // a friend as their posted scores show them: today, the week so far, the days posted on and the run of days
+    public record Friend(String code, String name, String icon, String banner, int today, int week, int days, int streak) {}
+    public record Friends(String code, List<Friend> friends) {}
+
+    @PostMapping(value = "/api/friends", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public Friends friends(@RequestBody Ask ask, HttpServletRequest request) throws IOException {
+        return friends(ask, request.getRemoteAddr(), LocalDate.now(), System.currentTimeMillis());
+    }
+    synchronized Friends friends(Ask ask, String person, LocalDate serverToday, long nowMillis) throws IOException {
+        List<String> wanted = wanted(ask);
+        LocalDate today = PuzzleController.dailyDate(ask.date(), serverToday);
+        if (!friendLooks.allow(person, nowMillis)) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too many requests, try again later");
+        String mine = self(ask);
+        Map<String, Row> latest = new HashMap<>();                              // code -> their newest row
+        Map<String, Integer> todays = new HashMap<>(), weeks = new HashMap<>();
+        Map<String, Set<Integer>> posted = new HashMap<>();                  // code -> how many days back they posted
+        Set<String> want = new HashSet<>(wanted);
+        LocalDate sunday = today.minusDays(today.getDayOfWeek().getValue() % 7);
+        if (!want.isEmpty()) for (int back = 0; back <= KEEP_DAYS; back++) {
+            LocalDate d = today.minusDays(back);
+            for (Map.Entry<String, Row> e : ranking(d.toString()).byPlayer().entrySet()) {
+                String code = friendCode(e.getKey());
+                if (!want.contains(code)) continue;
+                Row r = e.getValue();
+                latest.putIfAbsent(code, r);
+                if (back == 0) todays.put(code, r.points());
+                if (!d.isBefore(sunday)) weeks.merge(code, r.points(), Integer::sum);
+                posted.computeIfAbsent(code, k -> new HashSet<>()).add(back);
+            }
+        }
+        // someone who has only posted the Puzzle of the Week still has a name
+        if (!want.isEmpty()) for (int week = 0; week * 7 <= KEEP_DAYS; week++)
+            for (Map.Entry<String, Row> e : ranking(WEEK_FILE + sunday.minusWeeks(week)).byPlayer().entrySet()) {
+                String code = friendCode(e.getKey());
+                if (want.contains(code)) latest.putIfAbsent(code, e.getValue());
+            }
+        List<Friend> list = new ArrayList<>();
+        for (String code : wanted) {
+            Row r = latest.get(code);
+            list.add(new Friend(code, r == null ? "" : r.name(), r == null ? "" : r.icon(), r == null ? "" : r.banner(),
+                    todays.getOrDefault(code, 0), weeks.getOrDefault(code, 0),
+                    posted.getOrDefault(code, Set.of()).size(), run(posted.getOrDefault(code, Set.of()))));
+        }
+        return new Friends(mine == null ? "" : friendCode(mine), list);
+    }
+
+    @PostMapping(value = "/api/friends/board", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public Board friendsBoard(@RequestBody Ask ask, HttpServletRequest request) throws IOException {
+        return friendsBoard(ask, request.getRemoteAddr(), LocalDate.now(), System.currentTimeMillis());
+    }
+    // the same boards as the world's, with only you and your friends on them, placed among yourselves
+    synchronized Board friendsBoard(Ask ask, String person, LocalDate serverToday, long nowMillis) throws IOException {
+        Set<String> want = new HashSet<>(wanted(ask));
+        LocalDate today = PuzzleController.dailyDate(ask.date(), serverToday);
+        String span = ask.span() == null ? "today" : ask.span();
+        if (!List.of("today", "week", "puzzle").contains(span)) throw bad("unknown board");
+        if (!friendLooks.allow(person, nowMillis)) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too many requests, try again later");
+        String mine = self(ask);
+        LocalDate sunday = today.minusDays(today.getDayOfWeek().getValue() % 7);
+        Map<String, Row> all = span.equals("week") ? weekRows(today)
+                : ranking(span.equals("puzzle") ? WEEK_FILE + sunday : today.toString()).byPlayer();
+        List<Map.Entry<String, Row>> ours = all.entrySet().stream()
+                .filter(e -> e.getKey().equals(mine) || want.contains(friendCode(e.getKey())))
+                .sorted((a, b) -> a.getValue().rank() - b.getValue().rank()).toList();
+        List<Row> rows = new ArrayList<>();
+        Row you = null;
+        for (int i = 0; i < ours.size(); i++) {
+            Row r = ours.get(i).getValue();
+            Row placed = new Row(i + 1, r.name(), r.points(), r.dailies(), r.icon(), r.banner());
+            rows.add(placed);
+            if (ours.get(i).getKey().equals(mine)) you = placed;
+        }
+        return new Board(span.equals("today") ? today.toString() : sunday.toString(), rows.size(), rows, you);
+    }
+
+    // the days in a row they've posted, counting back from today (or from yesterday, if today isn't played yet)
+    private static int run(Set<Integer> back) {
+        int from = back.contains(0) ? 0 : 1, n = 0;
+        while (back.contains(from + n)) n++;
+        return n;
+    }
+    private static String self(Ask ask) {
+        return ask.player() != null && PLAYER.matcher(ask.player()).matches() ? ask.player() : null;
+    }
+    // the codes a request names, tidied; any that isn't a friend code refuses the whole request
+    private static List<String> wanted(Ask ask) {
+        if (ask == null) throw bad("missing request");
+        List<String> given = ask.codes() == null ? List.of() : ask.codes();
+        if (given.size() > FRIENDS_MAX) throw bad("You can add up to " + FRIENDS_MAX + " friends.");
+        List<String> out = new ArrayList<>();
+        for (String c : given) {
+            String code = tidyCode(c);
+            if (code == null) throw bad("That isn't a friend code. Check the letters and try again.");
+            if (!out.contains(code)) out.add(code);
+        }
+        return out;
+    }
+    // "abcd-efgh" -> "ABCDEFGH", or null if it isn't a code (wrong length, letters or check letter)
+    static String tidyCode(String typed) {
+        if (typed == null || typed.length() > 20) return null;
+        String s = typed.replaceAll("[\\s-]", "").toUpperCase(Locale.ROOT);
+        if (s.length() != CODE_LENGTH || !s.chars().allMatch(c -> CODE_LETTERS.indexOf(c) >= 0)) return null;
+        return s.charAt(CODE_LENGTH - 1) == checkLetter(s) ? s : null;
+    }
+    // the weighted sum of the first seven letters: any one wrong letter, or two swapped, changes it
+    private static char checkLetter(CharSequence s) {
+        int sum = 0;
+        for (int i = 0; i < CODE_LENGTH - 1; i++) sum += (i + 1) * CODE_LETTERS.indexOf(s.charAt(i));
+        return CODE_LETTERS.charAt(sum % CODE_LETTERS.length());
+    }
+    synchronized String friendCode(String player) {
+        String code = codes.get(player);
+        if (code != null) return code;
+        String hex = sign("friend." + player);
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < CODE_LENGTH - 1; i++) b.append(CODE_LETTERS.charAt(Integer.parseInt(hex.substring(i * 4, i * 4 + 4), 16) % CODE_LETTERS.length()));
+        code = b.append(checkLetter(b)).toString();
+        if (codes.size() > 20_000) codes.clear();
+        codes.put(player, code);
+        return code;
     }
 
     private static Ranking rank(List<String[]> lines, long stamp) {

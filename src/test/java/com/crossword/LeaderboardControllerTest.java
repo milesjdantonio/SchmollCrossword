@@ -73,6 +73,78 @@ class LeaderboardControllerTest {
         assertEquals("Miles", LeaderboardController.displayName("Miles", ""));
     }
 
+    static LeaderboardController.Ask ask(String player, String span, String... codes) {
+        return new LeaderboardController.Ask(player, "2026-10-09", List.of(codes), span);
+    }
+
+    // A friend code is steady (the secret is saved), never contains the player id, and a mistyped one is refused
+    @Test
+    void friendCodes() throws Exception {
+        LeaderboardController lb = make(folder);
+        String code = lb.friendCode(A);
+        assertEquals(code, make(folder).friendCode(A));                                     // after a restart too
+        assertFalse(code.equals(lb.friendCode(B)));
+        assertEquals(code, LeaderboardController.tidyCode(code.substring(0, 4).toLowerCase() + "-" + code.substring(4)));
+        for (int i = 0; i < code.length(); i++) {                                           // any one wrong letter
+            for (char c : LeaderboardController.CODE_LETTERS.toCharArray()) {
+                if (c != code.charAt(i)) assertNull(LeaderboardController.tidyCode(code.substring(0, i) + c + code.substring(i + 1)));
+            }
+        }
+        for (String bad : new String[] { null, "", "ABC", "ABCDEFG!", "OOOOOOOO", A }) assertNull(LeaderboardController.tidyCode(bad), bad);
+        assertThrows(ResponseStatusException.class, () -> lb.friends(ask(A, null, "nonsense"), "1.1.1.1", DAY, 0));
+        assertThrows(ResponseStatusException.class, () -> lb.friendsBoard(ask(A, "month", code), "1.1.1.1", DAY, 0));
+        String[] tooMany = new String[LeaderboardController.FRIENDS_MAX + 1];
+        java.util.Arrays.fill(tooMany, code);
+        assertThrows(ResponseStatusException.class, () -> lb.friends(ask(A, null, tooMany), "1.1.1.1", DAY, 0));
+    }
+
+    // A friend shows their posted scores, and the friends board places just you and them among yourselves
+    @Test
+    void friendsAndTheirBoard() throws Exception {
+        String c = "cccccccc-1111-2222-3333-444444444444";
+        Files.createDirectories(folder);
+        Files.writeString(folder.resolve("2026-10-07.tsv"), "1\t" + B + "\tAnn\t\teasy\t100\t90\n");
+        Files.writeString(folder.resolve("2026-10-08.tsv"), "2\t" + B + "\tAnn\t\teasy\t120\t90\n");
+        Files.writeString(folder.resolve("2026-10-09.tsv"), "3\t" + c + "\tStranger\t\teasy\t900\t9\n4\t" + B + "\tAnn\t\thard\t300\t90\n5\t" + A + "\tMe\t\teasy\t200\t90\n");
+        LeaderboardController lb = make(folder);
+        String ann = lb.friendCode(B), quiet = lb.friendCode("dddddddd-1111-2222-3333-444444444444");
+        var f = lb.friends(ask(A, null, ann, quiet, ann), "1.1.1.1", DAY, 0);
+        assertEquals(lb.friendCode(A), f.code());
+        assertEquals(2, f.friends().size());                                               // the repeat is one friend
+        var a = f.friends().get(0);
+        assertEquals("Ann", a.name());
+        assertEquals(300, a.today());
+        assertEquals(520, a.week());                                                       // Sunday the 4th to the 9th
+        assertEquals(3, a.days());
+        assertEquals(3, a.streak());
+        assertEquals("", f.friends().get(1).name());                                       // nothing posted yet
+        assertEquals(0, f.friends().get(1).days());
+        assertEquals("", lb.friends(ask(null, null), "1.1.1.1", DAY, 0).code());
+
+        var today = lb.friendsBoard(ask(A, "today", ann), "1.1.1.1", DAY, 0);
+        assertEquals(List.of("Ann", "Me"), today.top().stream().map(LeaderboardController.Row::name).toList());
+        assertEquals(2, today.you().rank());                                               // third in the world
+        assertEquals(List.of(1, 2), today.top().stream().map(LeaderboardController.Row::rank).toList());
+        var week = lb.friendsBoard(ask(A, "week", ann), "1.1.1.1", DAY, 0);
+        assertEquals(520, week.top().get(0).points());
+        assertEquals(0, lb.friendsBoard(ask(A, "puzzle", ann), "1.1.1.1", DAY, 0).players());
+        assertFalse(f.toString().contains(B) || today.toString().contains(B));             // ids are never sent
+    }
+
+    // yesterday's run still counts before today's is played
+    @Test
+    void aFriendsStreakWaitsForToday() throws Exception {
+        Files.createDirectories(folder);
+        Files.writeString(folder.resolve("2026-10-08.tsv"), "1\t" + B + "\tAnn\t\teasy\t120\t90\n");
+        Files.writeString(folder.resolve("2026-10-07.tsv"), "2\t" + B + "\tAnn\t\teasy\t120\t90\n");
+        Files.writeString(folder.resolve("2026-10-05.tsv"), "3\t" + B + "\tAnn\t\teasy\t120\t90\n");
+        LeaderboardController lb = make(folder);
+        var a = lb.friends(ask(A, null, lb.friendCode(B)), "1.1.1.1", DAY, 0).friends().get(0);
+        assertEquals(2, a.streak());
+        assertEquals(3, a.days());
+        assertEquals(0, a.today());
+    }
+
     // A new name goes on every score the player still has up, and nobody else's
     @Test
     void aNewNameGoesOnEveryScore() throws Exception {

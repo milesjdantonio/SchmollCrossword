@@ -4,7 +4,8 @@
 //   Leaderboard.after(record, box)   on the results screen: post this daily (or point to Account to set a name)
 //   Leaderboard.afterWeek(week, record, box)   the same for the Puzzle of the Week, which has its own board a week
 //   Leaderboard.drawHome(el, count)  the Home card: today's top 50 in two columns, your place, and the player count
-//   Leaderboard.drawFull(el)         the Stats page: today's top 50
+//   Leaderboard.drawFull(el)         the Stats page: today's top 50, this week, or the Puzzle of the Week
+//   Leaderboard.drawFull(el, { friends: true })   the same three, with only you and your friends (friends.js)
 //   Leaderboard.setName(name)        the account page: check a new name, put it on your scores, post what's waiting
 //
 // The server (LeaderboardController.java) checks the name, works out the points itself and keeps one entry per daily.
@@ -159,7 +160,7 @@ const Leaderboard = (() => {
 
     // the board as a list (names as text only); columns: 2 lays a long list out in two columns, top to bottom
     // (week: each row says how many dailies it adds up instead of which ones)
-    function list(board, max, { columns = 1, week = false, puzzle = false } = {}) {
+    function list(board, max, { columns = 1, week = false, puzzle = false, empty = "" } = {}) {
         const rows = (board.top || []).slice(0, max);
         const two = columns === 2 && rows.length > 6;
         const ol = U.el("ol", { class: "lb-list" + (two ? " two" : ""), style: two ? { "--rows": String(Math.ceil(rows.length / 2)) } : null });
@@ -168,7 +169,7 @@ const Leaderboard = (() => {
             U.el("span", { class: "lb-dailies", text: week ? `${(r.dailies || []).length} ${(r.dailies || []).length === 1 ? "Daily" : "Dailies"}`
                 : puzzle ? "" : (r.dailies || []).map(d => ({ easy: "E", medium: "M", hard: "H", challenge: "★", boss: "⚔" })[d] || "").join(" ") }),
             U.el("b", { class: "lb-points", text: r.points + " pts" })));
-        if (!rows.length) ol.appendChild(U.el("li", { class: "lb-empty", text: week || puzzle ? "No scores yet this week. Be the first." : "No scores yet today. Be the first." }));
+        if (!rows.length) ol.appendChild(U.el("li", { class: "lb-empty", text: empty || (week || puzzle ? "No scores yet this week. Be the first." : "No scores yet today. Be the first.") }));
         // your place when it's below the list: its own row underneath (in two columns it runs under both)
         if (board.you && !rows.some(r => r.rank === board.you.rank)) {
             const far = U.el("li", { class: "lb-row me far" },
@@ -179,9 +180,11 @@ const Leaderboard = (() => {
         }
         return ol;
     }
-    async function fetchBoard(span = "today") {
+    async function fetchBoard(span = "today", friends = false) {
         const path = { today: "/api/leaderboard", week: "/api/leaderboard/week", puzzle: "/api/weekly/board" }[span];
-        const r = await fetch(`${path}?date=${dateOf(todayKey())}&player=${encodeURIComponent(playerId())}`);
+        const r = friends ? await fetch("/api/friends/board", { method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ player: playerId(), date: dateOf(todayKey()), codes: Friends.codes(), span }) })
+            : await fetch(`${path}?date=${dateOf(todayKey())}&player=${encodeURIComponent(playerId())}`);
         if (!r.ok) throw new Error("offline");
         return r.json();
     }
@@ -230,24 +233,34 @@ const Leaderboard = (() => {
         } catch (err) { el.textContent = "The leaderboard is offline right now."; if (count) count.textContent = ""; }
     }
     let span = "today";                                 // which board the Stats tab shows: "today", "week" or "puzzle"
-    async function drawFull(el) {
+    async function drawFull(el, { friends = false } = {}) {
         if (!el) return;
         el.innerHTML = "";
         const week = span === "week", puzzle = span === "puzzle";
         const pick = U.el("div", { class: "lb-switch", role: "group", "aria-label": "Which leaderboard" }, ...[["today", "Today"], ["week", "This Week"], ["puzzle", "Weekly Puzzle"]].map(([k, label]) =>
             U.el("button", { type: "button", class: span === k ? "on" : "", "aria-pressed": String(span === k), text: label,
-                onclick: () => { if (span === k) return; Sound.play("select"); span = k; drawFull(el); } })));
-        const head = U.el("header", { class: "card-head" }, U.el("h2", { text: "World Leaderboard" }), pick);
+                onclick: () => { if (span === k) return; Sound.play("select"); span = k; drawFull(el, { friends }); } })));
+        const head = U.el("header", { class: "card-head" }, U.el("h2", { text: friends ? "Friends Leaderboard" : "World Leaderboard" }), pick);
         el.appendChild(head);
+        if (friends && !Friends.codes().length) {
+            el.appendChild(U.el("div", { class: "lb-body" }, U.el("p", { class: "lb-line" }, "Add friends in ", toAccount("Account"), " to race them here.")));
+            return;
+        }
         const body = U.el("div", { class: "lb-body", text: "Loading…" });
         el.appendChild(body);
         try {
-            const shown = span, board = await fetchBoard(shown);
+            const shown = span, board = await fetchBoard(shown, friends);
             if (!body.isConnected || shown !== span) return;  // another board was picked meanwhile
             body.textContent = "";
             body.appendChild(U.el("p", { class: "lb-count", text: `${board.players} ${board.players === 1 ? "Player" : "Players"} ${week ? "Since Sunday" : puzzle ? "This Week" : "Today"}` }));
-            body.appendChild(list(board, 50, { week, puzzle }));
+            body.appendChild(list(board, 51, { week, puzzle, empty: friends ? `Neither you nor your friends have posted ${week || puzzle ? "this week" : "today"}.` : "" }));
             const edit = U.el("div", { class: "lb-me" });
+            if (friends) {
+                edit.appendChild(myName() ? U.el("span", {}, "Add or remove friends in ", toAccount("Account"), ".")
+                    : U.el("span", {}, "Set your name in ", toAccount("Account"), " to appear here."));
+                body.appendChild(edit);
+                return;
+            }
             edit.appendChild(myName() ? U.el("span", {}, `You post as ${myName()}. `, toAccount("Change it in Account"))
                 : U.el("span", {}, "Set your name in ", toAccount("Account"), " to post your dailies."));
             if (myName()) edit.appendChild(U.el("button", { type: "button", class: "link-btn lb-forget", text: "Remove My Name", onclick: () => askForget(() => drawFull(el)) }));
@@ -255,5 +268,5 @@ const Leaderboard = (() => {
         } catch (err) { body.textContent = "The leaderboard is offline right now."; }
     }
 
-    return { after, afterWeek, weekTicket, drawHome, drawFull, setName, myName, playerId, askForget, eraseAll, ticket, hasName: () => !!myName(), NAME_MAX };
+    return { after, afterWeek, weekTicket, drawHome, drawFull, who, setName, myName, playerId, askForget, eraseAll, ticket, hasName: () => !!myName(), NAME_MAX };
 })();

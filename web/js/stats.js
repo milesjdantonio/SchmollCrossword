@@ -9,7 +9,7 @@
 const StatsPage = (() => {
     const DIFFS = ["easy", "medium", "hard", "challenge", "boss"];
     const NAME = { easy: "Easy", medium: "Medium", hard: "Hard", challenge: "Challenge", boss: "Boss" };
-    const TABS = [["overview", "Overview"], ["times", "Times"], ["campaign", "Campaign"], ["leaderboard", "World Leaderboard"], ["achievements", "Achievements"], ["history", "History"]];
+    const TABS = [["overview", "Overview"], ["times", "Times"], ["campaign", "Campaign"], ["leaderboard", "World Leaderboard"], ["friends", "Friends Leaderboard"], ["achievements", "Achievements"], ["history", "History"]];
     // ranks, by all the daily points you've earned
     const RANKS = [[0, "Newcomer"], [500, "Solver"], [1500, "Regular"], [4000, "Sharpshooter"], [9000, "Expert"], [20000, "Master"], [40000, "Grandmaster"]];
 
@@ -309,6 +309,11 @@ const StatsPage = (() => {
         Leaderboard.drawFull(card);
         return [card];
     }
+    function friends() {
+        const card = el("article", { class: "card leaderboard-card st-panel", id: "stats-friends" });
+        Leaderboard.drawFull(card, { friends: true });
+        return [card];
+    }
 
     // ---- Achievements ----
     const GROUPS = [["Dailies", a => !a.campaign && !a.id.startsWith("t-")], ["Time", a => a.id.startsWith("t-")], ["Campaign", a => a.campaign && !a.secret], ["Secrets", a => a.secret]];
@@ -356,7 +361,7 @@ const StatsPage = (() => {
         return [panel("History", `${days.length} ${plural(days.length, "Day", "Days")}`, list, more)];
     }
 
-    const PAGES = { overview, times, campaign, leaderboard, achievements, history: pastDays };
+    const PAGES = { overview, times, campaign, leaderboard, friends, achievements, history: pastDays };
     function show(id, focus) {
         tab = PAGES[id] ? id : "overview";
         const view = root(), bar = view.querySelector(".st-tabs"), body = view.querySelector(".st-body");

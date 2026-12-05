@@ -138,6 +138,7 @@ const Account = (() => {
     async function show() {
         if (state !== "ready") state = "loading";
         draw();
+        Friends.draw();
         try {
             state = (await connect()) ? "ready" : "off";
         } catch (err) {

@@ -235,3 +235,12 @@
     .st-past-cell.gave b { font-size: .56rem; }
 }
 @media (prefers-reduced-motion: reduce) { #stats-view .st-body.turn, .st-flame.lit .st-fire, .st-bar i, .st-line, .st-cmp-bar i, .st-ring-fg { animation: none; } }
+/* the narrowest phones: the board's switch goes under its heading, and the week fits beside the flame */
+@media (max-width: 420px) {
+    .leaderboard-card .card-head { flex-wrap: wrap; }
+    #stats-view .st-streak { gap: 8px; }
+    .st-flame { width: 72px; }
+    .st-fire { left: 0; }
+    .st-week { grid-template-columns: repeat(7, 22px); }
+    .st-day { height: 22px; }
+}

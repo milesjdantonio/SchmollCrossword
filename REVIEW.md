@@ -5,6 +5,11 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **Friends:** account (top right) > Friends. Save a name to get your code; Copy Invite Link, or give someone the
+      code; opening the link adds you. Their numbers show there, and Stats > Friends Leaderboard ranks just you and
+      them. How it works, to check you're happy with it: it's one-way (adding someone doesn't ask them, and they add
+      you with your code), anyone with your code sees your posted scores, and the stats are only what's been posted to
+      the leaderboard in the last 30 days (campaign progress and unposted solves never leave your browser).
 - [ ] **One name, set in your account:** open your account (top right), type a name and Save. Home's leaderboard and
       Stats > World Leaderboard post under it, and renaming changes your old scores too. A name saved the old way
       reads as "Miles D.". Letters and spaces, 16 at most.

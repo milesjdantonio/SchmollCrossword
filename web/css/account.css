@@ -28,7 +28,7 @@ html[data-view="account"] .mascot { display: none; }
 .account-look .look-card .me-icon { color: var(--ink); }
 
 /* your name: one box and Save */
-.name-card { display: grid; gap: 6px; width: 100%; text-align: left; }
+.name-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; width: 100%; text-align: left; }
 .name-card label { font-weight: 800; }
 .name-row { display: flex; gap: 8px; }
 .name-row input { flex: 1; min-width: 0; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: var(--radius-sm, 10px); background: var(--surface-2); color: var(--ink); font: 700 1.05rem var(--font-body); }
@@ -36,3 +36,23 @@ html[data-view="account"] .mascot { display: none; }
 .name-row .btn { flex: none; }
 .name-note { margin: 0; color: var(--muted); font-size: .86rem; font-weight: 600; }
 .name-note.bad { color: var(--bad, #c8323c); }
+
+/* friends: your code, adding one, and what each friend has posted */
+.friends-card { margin-top: 18px; gap: 14px; }
+.friends-card h2 { margin: 0; font: 700 calc(1.6rem * var(--head-scale, 1))/1.15 var(--font-head, var(--font-body)); }
+.fr-small { margin: 0; color: var(--muted); font-size: .86rem; font-weight: 600; }
+.fr-mine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; width: 100%; padding: 14px 16px; border-radius: var(--radius-sm, 10px); background: var(--surface-2); text-align: left; }
+.fr-label { display: block; font-weight: 800; font-size: .8rem; color: var(--muted); }
+.fr-code { display: block; font: 800 1.5rem/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .08em; user-select: all; }
+.fr-mine .fr-small { width: 100%; }
+.fr-link { flex: 1; min-width: 0; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface-solid, #fff); color: var(--ink); font: 600 .85rem var(--font-body); }
+.fr-list { display: grid; gap: 10px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.fr-friend { display: grid; gap: 8px; padding: 10px; border: 1.5px solid var(--line); border-radius: var(--radius-sm, 10px); text-align: left; }
+.fr-top { display: flex; align-items: center; gap: 10px; }
+.fr-top .lb-who { flex: 1; min-width: 0; min-height: 36px; }
+.fr-remove { flex: none; font-size: .85rem; font-weight: 700; }
+.fr-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0; text-align: center; }
+.fr-figures dd { margin: 0; font-weight: 800; font-size: 1.1rem; }
+.fr-figures dt { color: var(--muted); font-size: .72rem; font-weight: 700; }
+#friend-code { text-transform: uppercase; }
+
