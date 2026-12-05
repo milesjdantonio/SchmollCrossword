@@ -34,9 +34,9 @@ test("the bank is large, and every quest has its own name", () => {
     const { q } = load();
     const all = Object.values(q.bank), days = all.filter(x => x.id[0] === "d"), weeks = all.filter(x => x.id[0] === "w");
     assert.ok(days.length > 750 && weeks.length > 750, `${days.length} daily, ${weeks.length} weekly`);
-    for (const list of [days, weeks]) {
-        const seen = new Map();
-        for (const x of list) {
+    const seen = new Map();
+    {
+        for (const x of all) {
             assert.ok(!seen.has(x.text), `"${x.text}" is both ${seen.get(x.text)} and ${x.id}`);
             seen.set(x.text, x.id);
             assert.ok(x.target >= 1 && Number.isInteger(x.target) && (x.add || x.set) && x.text.length <= 54 && !/undefined|NaN|!/.test(x.text), `${x.id}: ${x.text}`);
@@ -85,12 +85,14 @@ test("every daily quest about today's dailies can be done in a day", () => {
     const grids = { easy: [5, 21, 10], medium: [5, 21, 10], hard: [5, 21, 10], challenge: [6, 30, 14], boss: [5, 21, 10] };
     const dailies = Object.entries(grids).map(([k, [size, squares, words]]) => ({ size, squares, answers: Array(words).fill("SEAT"), seconds: 20, mistakes: 0, checked: 0, revealed: 0, counted: true, points: 200,
         ...(k === "boss" ? { mode: "campaign", daily: true, difficulty: "medium", campaign: { special: "daily", stars: 3, boss: true }, campaignStats: { boss: true, used: 0, blocks: 2, hits: 0, combo: 5, closest: 0.2 } } : { mode: "daily", difficulty: k }) }));
-    for (const x of Object.values(q.bank).filter(x => /^d\.(today|speed)\./.test(x.id) || /^d\.accuracy\.(clean|few|nohelp|noreveal|pure|bothclean|bothpure|quickclean)\./.test(x.id))) {
+    for (const x of Object.values(q.bank).filter(x => /^d\.(today|speed)\./.test(x.id) || /^d\.look\.today\./.test(x.id) || /^d\.accuracy\.(clean|few|nohelp|noreveal|pure|bothclean|bothpure|quickclean)\./.test(x.id))) {
         if (/^d\.speed\.(any|several|small)\./.test(x.id)) continue;       // (any puzzle: the Archive has as many as wanted)
         const had = [];
         let n = 0;
+        const look = x.id.startsWith("d.look.") ? x.id.split(".")[3].split("-")[0] : null;
         for (const info of dailies) {
-            ctx.Worlds.current = { id: "paper" };
+            // the player wears the world asked for; the Boss is always fought in its own
+            ctx.Worlds.current = { id: info.daily ? "space" === look ? "rain" : "space" : look || "paper" };
             if (x.set) { const v = x.set(info, had); if (v && !had.includes(v)) had.push(v); n = had.length; }
             else n += Number(x.add(info)) || 0;
         }
@@ -155,3 +157,36 @@ test("a solve moves the quests it fits, and an unknown saved quest starts the da
     ctx.U.store.set("dayquests", s);
     assert.ok(own(q.dayState().picks).every(id => q.bank[id]));
 });
+
+// "Fill In" quests count squares: a letter where two answers cross is one square
+test("a shipped puzzle fills in as many E's as it has squares with an E", () => {
+    // (everything a quest reads off a solve is really given to it)
+    const game = web("js/game.js");
+    for (const field of ["size: p.size", "items: game.itemsUsed", "letters: p.solution", "squares: p.solution", "answers: [...p.across"]) assert.ok(game.includes(field), field);
+    const puzzle = JSON.parse(readFileSync(new URL("../../main/resources/daily/2026-11-29-easy.json", import.meta.url), "utf8"));
+    const letters = puzzle.solution.flatMap(row => [...row]).filter(ch => /[A-Z]/.test(ch)).join("");
+    const es = letters.split("E").length - 1;
+    assert.ok(es > 0);
+    const { ctx, q } = load();
+    const id = Object.keys(q.bank).filter(k => k.startsWith("d.words.letter.E-")).sort((a, b) => q.bank[b].target - q.bank[a].target)[0];
+    const s = q.dayState();
+    s.picks[4] = id;
+    ctx.U.store.set("dayquests", s);
+    q.onWin({ mode: "archive", archive: true, difficulty: "easy", date: "2026-11-29", seconds: 90, size: 5, letters, answers: [...puzzle.across, ...puzzle.down].map(e => e.answer) });
+    assert.equal(q.dayState().progress[id], es);
+});
+
+// the letter quests' targets stay within a dozen puzzles' worth
+test("no letter quest asks for more than a dozen puzzles' worth", () => {
+    const { q } = load();
+    const folder = new URL("../../main/resources/daily/", import.meta.url);
+    const grids = readdirSync(folder).filter(f => f.endsWith(".json") && !f.includes("board")).map(f => JSON.parse(readFileSync(new URL(f, folder), "utf8")))
+        .filter(p => p.solution).map(p => p.solution.flatMap(row => [...row]).join(""));
+    for (const x of Object.values(q.bank).filter(x => /\.words\.(letter|rare|either)\./.test(x.id) && x.id.split(".")[3].includes("-"))) {
+        const names = x.id.split(".")[3].split("-").slice(0, -1).join(",").split(",");
+        const per = grids.reduce((n, g) => n + [...g].filter(ch => names.includes(ch)).length, 0) / grids.length;
+        const puzzles = x.target / per;
+        assert.ok(puzzles <= (x.id[0] === "d" ? 3.4 : 13.5), `${x.id} "${x.text}": ${puzzles.toFixed(1)} puzzles`);
+    }
+});
+

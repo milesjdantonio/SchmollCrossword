@@ -77,7 +77,7 @@ Everything in the major update that needs your eyes, ears or a decision. When so
       third), Claimed by the Void and Trance Boss Battle (the Void, now Outworld, The Final Mega Boss, Pandemia).
 - [ ] **Account card, top right.** It shows your whole icon and banner and stays on the top row in every world (the
       bar makes room to its left in worlds with wide letters). The logo stands clear of the AFK button.
-- [ ] **Quests from a big bank (2026-12-04).** About 800 daily and 830 weekly quests, built from families (letters,
+- [ ] **Quests from a big bank (2026-12-04).** About 750 daily and 800 weekly quests, built from families (letters,
       worlds, times, boss fights...). Each of the eight places draws on its own part of the bank in turns, new at your
       midnight and every Sunday, the same for everyone. In a two-year simulation no quest came back within 17 days
       (weekly: 17 weeks). Once every campaign level is cleared (secret worlds too), the campaign quest is swapped for

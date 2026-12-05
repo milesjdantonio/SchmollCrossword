@@ -892,7 +892,8 @@ const Game = (() => {
         const p = game.puzzle;
         const info = { mode: p.mode, difficulty: p.difficulty, seconds: game.seconds, checked: game.squaresChecked, revealed: game.squaresRevealed, checks: game.checks, mistakes: game.typos || 0,
             // (what quests can ask about: the grid, its answers, the shop items used)
-            size: p.size, items: game.itemsUsed || 0, squares: p.solution.flatMap(row => [...row]).filter(ch => /[A-Z]/.test(ch)).length,
+            size: p.size, items: game.itemsUsed || 0, letters: p.solution.flatMap(row => [...row]).filter(ch => /[A-Z]/.test(ch)).join(""),
+            squares: p.solution.flatMap(row => [...row]).filter(ch => /[A-Z]/.test(ch)).length,
             answers: [...p.across, ...p.down].map(e => Array.from({ length: e.length }, (_, i) => p.solution[e.row + (e.direction === "down" ? i : 0)][e.col + (e.direction === "down" ? 0 : i)]).join("")) };
         if (p.mode === "archive") {
             // the Daily Archive: practice. The first solve is remembered for the calendar

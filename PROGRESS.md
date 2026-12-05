@@ -26,6 +26,10 @@ deleted after everything is done.
   Render deploy and its checks, the loop picks and "Giant Steps but Smooth" (their ears), and the merge into `main`
   (then deleting this file).
 
+- [x] "make the quests run off of randoms that restart daily/weekly ... an extremely large bank": done 2026-12-04
+      (`js/quests.js`: 751 daily and 803 weekly quests from families, picked by date in turns; simulated two years:
+      no quest back within 17 days, or 17 weeks)
+
 ## How to pick up after a break
 
 - The work happens on the git branch **`major-update`** (`git checkout major-update`). `main` only has the
