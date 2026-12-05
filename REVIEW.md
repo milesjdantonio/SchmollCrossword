@@ -404,9 +404,11 @@ I built in code, closer to metal but not a real player.
 - [ ] **Sandworm 3:** The Devourer (155).
 - [ ] **Guitar sound:** the bottom of the page has Lava phase 1 with my built amp (in the game) and with the sample
       set's own distortion. Say which.
-- [ ] **Intensity, measured (hits a second, a rough guide):** the Sandworm's phase 3 measures calmer than its
-      chiptune phase 2, and Lava 3 and 4 have fewer separate hits than Lava 2 (dense choir and, in 4, the quiet
-      middle you asked for). If one feels like a step down, say which.
+- [ ] **Intensity doesn't measure as a steady climb** (separate hits a second, a rough guide; your descriptions ask
+      each phase to escalate). Sandworm 1, 2, 3: 3.3, 5.3, 2.2, so The Devourer measures calmer than **both** earlier
+      phases. Lava 1 to 5: 3.4, 3.9, 3.3, 2.8, 3.5, so phase 4 measures **the calmest of the five**, and it's also a
+      little less bright than phases 2, 3 and 5. Dense choir and orchestra hide hits from this measure, and 4 has the
+      quiet middle you asked for, but your ears decide: does either feel like a step down?
 - Choices: "Heart of the Volcano" is now phase 1's title, as you wrote it (it was phase 5's). Your descriptions call
   phases 2 and 3 final; the game keeps all five. Phase 4 resolves in D major and then sinks back into dread before it
   repeats, since a boss song has to loop. Loud impacts are drums, timpani and low booms.
