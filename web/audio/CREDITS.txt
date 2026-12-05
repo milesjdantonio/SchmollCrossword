@@ -73,15 +73,13 @@ All from https://opengameart.org/content/<page>
   The Giant Squirrel (the Great Hollow) (a secret world, 2026-11-25):
   hollow.mp3      Fairy Boss Battles                            MintoDog                              fairy-boss-battles
   hollow-p2.mp3   Encounter With The Witches                    Juhani Junkala (SubspaceAudio)        jrpg-pack-5-action
-  Poseidon (Atlantis) (a secret world, 2026-11-25; phases 1 and 2 are composed, below):
-  atlantis-p3.mp3 Super Action Chiptunes, Stage 9               Juhani Junkala (SubspaceAudio)        12-music-loops
   Supercharged Glitch (Neon Overdrive):
   overdrive.mp3   Great Boss                                    Spring Spring                         great-boss
   The Sandworm (the Sunken Dunes) (a secret world; its third phase is composed, below):
   dunes.mp3       Epic Boss Battle                              Juhani Junkala (SubspaceAudio)        boss-battle-music
   dunes-p2.mp3    Super Action Chiptunes, Stages 6 and 7        Juhani Junkala (SubspaceAudio)        12-music-loops
                   (the two stages of one pack, brought to one tempo and joined)
-  (Poseidon's first two phases are composed too, as is the Sandworm's third: see below.)
+  (Poseidon's songs are composed, as is the Sandworm's third: see below.)
 
 Composed for this game (composed by Claude as MIDI, played with the GeneralUser GS SoundFont by S. Christian Collins,
 https://schristiancollins.com/generaluser.php, whose license allows any use of music made with it, rendered with
@@ -101,16 +99,19 @@ FluidSynth):
                   strings rolling in triplets, harp, wordless choir, war drums, made sea and deep-water sounds
   atlantis-p2.mp3 Wrath of the Tides: its second phase, 156 bpm: the same theme twice as fast with its second note bent
                   down, whirling strings, war drums, a barking choir, struck iron
-  dunes-p3.mp3    The Devourer: the Sandworm's last phase, 155 bpm in E Phrygian dominant: great drums in 3+3+2, sawing
-                  strings, a theme that climbs from the low brass to trumpets in thirds with choir
+  atlantis-p3.mp3 The Last Tide: Poseidon's last phase: cut by the bar from Juhani Junkala's "bgm_stage_9" (Super Action
+                  Chiptunes, 12 Music Loops, CC0), which also makes its build-up, with his theme and the sea over it
+  dunes-p3.mp3    The Devourer Rises: the Sandworm's last phase, 165 bpm, on the recordings of its first two songs
+                  (Juhani Junkala's Epic Boss Battle and Stages 6 and 7, CC0), brought to one tempo, their tunes taken up
+                  by the orchestra over ground drums
   cave.mp3        Heart of the Volcano: the Lava Beast's first phase, heavy rock at 126 bpm in D: its riff on two guitars,
                   bass, drums, brass, low strings, made volcano sounds
   cave-p2.mp3     Cataclysmic Eruption: its second phase, 168 bpm: the riff twice as fast, tremolo picking, blast beats,
                   two guitars in harmony
-  cave-p3.mp3     Infernal Apocalypse: its third phase, 178 bpm: symphonic extreme metal with a soaring theme in trumpets
-                  and choir, a climbing solo
-  cave-p4.mp3     The End of All Things: its fourth phase, 186 bpm: all the earlier themes, half-time breakdowns, a quiet
-                  middle, and an ending that resolves in D major before the dread returns
+  cave-p3.mp3     Infernal Apocalypse: its third phase, 176 bpm, on two recordings (nene's Boss Battle #2, Symphonic
+                  Metal, and glitchart's Carnage, both CC0) with the Beast's riff and themes over them
+  cave-p4.mp3     The End of All Things: its fourth phase, 186 bpm, on two recordings (nene's Boss Battle 8 and Zane
+                  Little Music's Achilles, both CC0): half-pace falls, a short dread, and a last chord in D major
   (Guitars: the sample set's clean guitar run through an amplifier and speaker written for the game.)
   cave-p5.mp3     The Mountain's Heart: its last phase, 180 bpm in F# minor, a half-time breakdown into blast beats
   secret-<world>.mp3  Played when a secret world is found: a low hit and a swell, then a slow dark loop

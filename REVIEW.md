@@ -10,6 +10,23 @@ Everything in the major update that needs your eyes, ears or a decision. When so
       it's 874 MB, too big for git.) Moves that stay until clicked are clicked clear in their clips.
 - [ ] **showreel/supercharged-glitch.mp4** (3 minutes) and **secret-world-reveals.mp4** (now with the supercharge).
 
+## New songs, second round (2026-12-05)
+
+At http://localhost:8090/demo/loops.html, each with the one it replaced. They're in the game on this branch. I can't
+hear them, so all I have is measurements.
+
+- [ ] **Poseidon 3, The Last Tide:** your intro, kept exactly, then the same recording cut up with his theme over it,
+      a muffled underwater section that opens up again, and the theme at double speed.
+- [ ] **Sandworm 3, The Devourer Rises:** built on the phase 1 and 2 recordings. It has far more separate hits a second
+      than the old one (5.3 against 2.0) and is brighter and louder, but on hits it only matches phase 2 (5.3), and its
+      middle third drops. If it still feels calm, say where.
+- [ ] **Lava Beast 3 and 4:** Infernal Apocalypse (the Cursed Angel's symphonic metal and Magma Wyrm's phase 3
+      recordings) and The End of All Things (the Angel's phase 5 and Magma Wyrm's phase 2). Does borrowing from those
+      fights feel too familiar?
+      Both measure above the versions they replace but still below phase 2 on hits a second (3.5 and 3.2 against 3.9),
+      though brighter and louder. Thick layers hide hits from that measure, so your ears decide.
+- Your phase 5 pick (the earlier song) measures the calmest of the five (2.2). It's your choice and it's in.
+
 ## New boss intros (2026-12-05)
 
 - [ ] **See them in a fight, with sound:** a normal boss opens with the Torn Page, a secret boss with Lights Out. I

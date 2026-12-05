@@ -384,10 +384,10 @@
   "file": "atlantis-p3.mp3",
   "hit": 7.0936,
   "loopStart": 7.5936,
-  "loopEnd": 102.1749,
-  "title": "Super Action Chiptunes, Stage 9",
-  "author": "Juhani Junkala (SubspaceAudio)",
-  "page": "12-music-loops"
+  "loopEnd": 140.0074,
+  "title": "The Last Tide",
+  "author": "Composed for the game",
+  "page": "composed"
  },
  "dunes": {
   "file": "dunes.mp3",
@@ -409,10 +409,10 @@
  },
  "dunes-p3": {
   "file": "dunes-p3.mp3",
-  "hit": 6.1935,
-  "loopStart": 6.6935,
-  "loopEnd": 81.0161,
-  "title": "The Devourer",
+  "hit": 5.8182,
+  "loopStart": 6.3182,
+  "loopEnd": 87.7727,
+  "title": "The Devourer Rises",
   "author": "Composed for the game",
   "page": "composed"
  },
@@ -436,9 +436,9 @@
  },
  "cave-p3": {
   "file": "cave-p3.mp3",
-  "hit": 6.7416,
-  "loopStart": 7.2416,
-  "loopEnd": 82.7472,
+  "hit": 6.8182,
+  "loopStart": 7.3182,
+  "loopEnd": 83.6818,
   "title": "Infernal Apocalypse",
   "author": "Composed for the game",
   "page": "composed"
@@ -447,7 +447,7 @@
   "file": "cave-p4.mp3",
   "hit": 6.4516,
   "loopStart": 6.9516,
-  "loopEnd": 89.5323,
+  "loopEnd": 89.5322,
   "title": "The End of All Things",
   "author": "Composed for the game",
   "page": "composed"
