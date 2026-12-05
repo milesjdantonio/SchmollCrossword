@@ -716,6 +716,19 @@ const Corruption = (() => {
             if (q >= 1) K().haloAt(ctx, b.x, b.y, 26, cols[1], fade);
         } });
     }
+    // a shaft of light (or sand, water) dropping onto a square
+    function shaft(el, wide = 0.38) {
+        if (!el) return;
+        const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, core = T.fx.shaft, edge = T.fx.shaftEdge;
+        K().add({ life: 0.75, draw(ctx, k) {
+            const drop = Math.min(1, k / 0.22), fade = k > 0.3 ? Math.max(0, 1 - (k - 0.3) / 0.7) : 1, bw = r.width * wide * fade;
+            ctx.globalCompositeOperation = "lighter";
+            const gr = ctx.createLinearGradient(x - bw, 0, x + bw, 0);
+            gr.addColorStop(0, `rgba(${edge},0)`); gr.addColorStop(0.5, `rgba(${core},${fade})`); gr.addColorStop(1, `rgba(${edge},0)`);
+            ctx.fillStyle = gr; ctx.fillRect(x - bw, 0, bw * 2, y * drop);
+            K().haloAt(ctx, x, y * drop, r.width * 0.9, `rgb(${core})`, fade);
+        } });
+    }
     // the passive seep: changes (or takes, or swaps) one of your letters, the world's way
     function seep() {
         const loose = looseCells(), st = g();
