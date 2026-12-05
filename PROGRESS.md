@@ -840,8 +840,10 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 - [x] Friend challenges (2026-12-04: Share > Challenge a Friend makes a link with your result; it opens the same
       daily with "beat this", shows both side by side when finished, and sending a link back gives the first player
       the comparison. Nothing is stored on the server. `js/challenge.js`)
-- [ ] Custom puzzle maker (editor, validation on the server, share link, storage and retention, name/content filter,
-      reports and the admin switch-off)
+- [x] Custom puzzle maker (2026-12-04: Home > Puzzle Maker, grids of 5, 7, 9 or 11; the server checks the grid and
+      every word against the family, blocked and name lists, no links; stored in PUZZLE_DIR/custom, deleted after 90
+      days unopened or by its maker; reports reach the admin page, which can switch a puzzle off. No points, quests
+      or achievements for these. `CustomController`, `js/maker.js`)
 - [x] Puzzle of the week (2026-12-04): 30 grids of 11x11 made ahead (weekly/<sunday>.json, Nov 29 2026 to Jun 20
       2027, clues from the hand-written bank, no API), its own page (#weekly) and Home line, 10 points a square plus
       the time bonus, a leaderboard per week (Stats > World Leaderboard > Weekly Puzzle). Apart from streaks and

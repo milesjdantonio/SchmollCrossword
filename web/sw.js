@@ -9,7 +9,7 @@
 const VERSION = "1";
 const PAGES = "schmoll-pages-" + VERSION, FILES = "schmoll-files-" + VERSION, PUZZLES = "schmoll-puzzles-" + VERSION, MEDIA = "schmoll-media-" + VERSION;
 const KEEP = [PAGES, FILES, PUZZLES, MEDIA];
-const PUZZLE_API = /^\/api\/((daily|archive|campaign|boss)(\/|$|\?)|weekly($|\?))/;
+const PUZZLE_API = /^\/api\/((daily|archive|campaign|boss)(\/|$|\?)|weekly($|\?)|custom\/[a-z2-9]+$)/;
 const HASHED = /-[0-9a-f]{32}\.[a-z0-9]+$/;
 
 self.addEventListener("install", event => {

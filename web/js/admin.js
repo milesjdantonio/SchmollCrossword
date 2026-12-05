@@ -147,6 +147,24 @@
       li.append(meta);
       if (r.clue) li.append(el("p", "clue", r.clue));
       if (r.message) li.append(el("p", "msg", r.message));
+      const own = r.mode === "custom" && /^\[puzzle ([a-z2-9]{10})\]/.exec(r.clue || "");
+      if (own) {
+        const open = el("a", "small", "Open the Puzzle");
+        open.href = "/?puzzle=" + own[1];
+        open.target = "_blank";
+        open.rel = "noopener";
+        const off = el("button", "small danger", "Switch Off This Puzzle");
+        off.type = "button";
+        off.addEventListener("click", async () => {
+          if (!confirm("Switch off puzzle " + own[1] + "?")) return;
+          try {
+            const res = await api("/api/admin/custom/off", { id: own[1] });
+            off.textContent = res.disabled ? "Switched Off" : "Already Gone";
+            off.disabled = true;
+          } catch (err) { fail(err); }
+        });
+        li.append(open, off);
+      }
       if (daily) {
         const b = el("button", "small danger", "Switch Off This Daily");
         b.type = "button";

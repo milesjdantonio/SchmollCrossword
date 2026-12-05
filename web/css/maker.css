@@ -1,0 +1,42 @@
+/* The Puzzle Maker (js/maker.js) */
+.mk { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--pg-gap, 16px); align-items: start; }
+.mk-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.mk-seg { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--panel); }
+.mk-seg button { padding: 6px 13px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: 800 .84rem var(--font-body); cursor: pointer; }
+.mk-seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.mk-grid { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 2px; width: 100%; max-width: 520px; margin: 14px auto; padding: 3px; background: var(--ink); border-radius: 8px; container-type: inline-size; }
+.mk-cell { position: relative; aspect-ratio: 1; background: var(--raised, #fff); cursor: text; }
+.mk-cell.in-word { background: color-mix(in srgb, var(--accent) 20%, var(--raised, #fff)); }
+.mk-cell.black { background: var(--ink); cursor: pointer; }
+.mk-in { width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); text-align: center; text-transform: uppercase; font: 800 calc(52cqw / var(--n, 5)) var(--font-body); caret-color: transparent; border-radius: 0; }
+.mk-in:focus { outline: 3px solid var(--accent); outline-offset: -3px; }
+.mk-in::selection { background: transparent; }
+.mk-cell.black .mk-in { cursor: pointer; }
+.mk-cell.black .mk-in:focus { outline-color: var(--accent); }
+.mk-num { position: absolute; top: 2px; left: 3px; font: 800 calc(16cqw / var(--n, 5)) var(--font-body); color: var(--muted); pointer-events: none; }
+.mk-check { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: .9rem; cursor: pointer; }
+.mk-check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.mk-note { margin: 10px 0 0; color: var(--muted); font-size: .82rem; font-weight: 600; }
+.mk-field { display: grid; gap: 4px; margin-bottom: 10px; font-weight: 800; font-size: .84rem; }
+.mk-field input, .mk-list input, .mk-link { width: 100%; min-width: 0; padding: 9px 11px; border: 1.5px solid var(--rule-strong); border-radius: 10px; background: var(--raised, #fff); color: var(--ink); font: 600 .95rem var(--font-body); }
+.mk-clues h3 { margin: 12px 0 6px; font: 800 1rem var(--font-head); }
+.mk-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mk-list li { display: grid; grid-template-columns: 26px minmax(62px, auto) minmax(0, 1fr); align-items: center; gap: 8px; padding: 3px 4px; border-radius: 12px; }
+.mk-list li.on { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.mk-list b { text-align: right; color: var(--accent-2, var(--accent)); }
+.mk-word { font: 800 .78rem ui-monospace, Consolas, monospace; letter-spacing: .08em; overflow-wrap: anywhere; max-width: 12ch; }
+.mk-list li.mk-none { display: block; color: var(--muted); font-size: .86rem; }
+.mk-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 14px; }
+.mk-problem { flex: 1; min-width: 12ch; margin: 0; font-weight: 700; font-size: .9rem; color: var(--muted); }
+.mk-problem.error { color: var(--bad, #c0392b); }
+.mk-done { margin-top: 14px; padding: 14px; border: 2px solid var(--accent); border-radius: 14px; }
+.mk-done[hidden], .mk-mine[hidden] { display: none; }
+.mk-done h3 { margin: 0 0 8px; font: 800 1.05rem var(--font-head); }
+.mk-done .mk-row { justify-content: flex-start; margin-top: 10px; }
+.mk-mine { grid-column: 1 / -1; }
+.mk-mine h2 { margin: 0 0 10px; font: 800 1.1rem var(--font-head); }
+.mk-mine ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mk-mine li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mk-mine li b { flex: 1; min-width: 14ch; overflow-wrap: anywhere; }
+.mk-mine li small { color: var(--muted); font-weight: 700; }
+@media (max-width: 900px) { .mk { grid-template-columns: minmax(0, 1fr); } }

@@ -34,7 +34,7 @@ const Game = (() => {
         celebrating: false,  // the win cinematic is playing
         result: null         // what the result banner says once the puzzle is finished
     };
-    const difficultyFor = { daily: Settings.get("difficulty"), weekly: "weekly" };
+    const difficultyFor = { daily: Settings.get("difficulty"), weekly: "weekly", custom: "custom" };
     const lastPuzzle = {};   // slot -> the last puzzle loaded, so coming back to it doesn't fetch a new one
     const savedGames = {};   // slot -> a copy of that slot's game
     let solveWas = "";        // the last --solve written (render)
@@ -54,13 +54,16 @@ const Game = (() => {
     let loadCounter = 0;     // ignore a slow answer if the player has already asked for something else
     let lastInput = performance.now(), idleSaid = false, clockStoppedUntil = 0, clockHeld = false;
 
+    // A custom puzzle (#custom): which one was opened, kept for a reload in this tab
+    let customId = "";
+    try { customId = sessionStorage.getItem("schmoll.custom") || ""; } catch (err) { /* storage blocked */ }
     // Each daily difficulty is its own puzzle, so its own "slot"
     // Campaign levels (#level) each have their own slot too: "campaign-garden-3"
     // The Daily Archive (#past): an earlier day's daily, practice only, each one its own slot: "archive-2026-11-02-hard"
     let pastDate = "";
-    const slotFor = (mode, difficulty) => (mode === "level" ? Campaign.slotName() : mode === "past" ? `archive-${pastDate}-${difficulty}` : mode === "weekly" ? "weekly" : "daily-" + difficulty);
+    const slotFor = (mode, difficulty) => (mode === "level" ? Campaign.slotName() : mode === "past" ? `archive-${pastDate}-${difficulty}` : mode === "weekly" ? "weekly" : mode === "custom" ? `custom-${customId}` : "daily-" + difficulty);
     const slotOf = puzzle => (puzzle.special ? `special-${puzzle.special}` : puzzle.mode === "campaign" ? `campaign-${puzzle.world}-${puzzle.level}`
-        : puzzle.mode === "archive" ? `archive-${puzzle.date}-${puzzle.difficulty}` : slotFor(puzzle.mode, puzzle.difficulty));
+        : puzzle.mode === "archive" ? `archive-${puzzle.date}-${puzzle.difficulty}` : puzzle.mode === "custom" ? `custom-${puzzle.id}` : slotFor(puzzle.mode, puzzle.difficulty));
     const thisWeek = () => weekKey(new Date());
     const weekName = week => new Date(week + "T12:00").toLocaleDateString(undefined, { month: "long", day: "numeric" });
     const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -139,6 +142,9 @@ const Game = (() => {
         const past = Object.keys(all).filter(k => k.startsWith("archive-") && k !== mine)
             .sort((a, b) => (all[a].state && all[a].state.solved ? 0 : 1) - (all[b].state && all[b].state.solved ? 0 : 1) || (all[a].at || 0) - (all[b].at || 0));
         while (past.length > 11) delete all[past.shift()];
+        // and the 8 most recently played custom puzzles
+        const others = Object.keys(all).filter(k => k.startsWith("custom-") && k !== mine).sort((a, b) => (all[a].at || 0) - (all[b].at || 0));
+        while (others.length > 7) delete all[others.shift()];
         try {
             localStorage.setItem(PROGRESS_KEY, JSON.stringify(all));
         } catch (err) {
@@ -173,6 +179,12 @@ const Game = (() => {
         if (sane(week) && week.puzzle.week === thisWeek()) {
             if (week.state.print == null) week.state.print = fingerprint(week.puzzle);
             savedGames.weekly = week.state;
+        }
+        // custom puzzles are fetched again (one that was taken down is gone), and their games go back onto them
+        for (const [slot, saved] of Object.entries(all)) {
+            if (!slot.startsWith("custom-") || !sane(saved)) continue;
+            if (saved.state.print == null) saved.state.print = fingerprint(saved.puzzle);
+            savedGames[slot] = saved.state;
         }
         // campaign levels and archive dailies are fixed puzzles: keep them (and their games), except boss fights, which always start over
         for (const [slot, saved] of Object.entries(all)) {
@@ -262,15 +274,16 @@ const Game = (() => {
         statusEl.hidden = false;
         puzzleEl.hidden = true;
         try {
-            const date = pastDate;
-            let url = mode === "level" ? Campaign.apiUrl() : mode === "past" ? `/api/archive?date=${date}&difficulty=${encodeURIComponent(difficulty)}` : "/api/" + mode + "?difficulty=" + encodeURIComponent(difficulty);
+            const date = pastDate, wanted = customId;
+            let url = mode === "level" ? Campaign.apiUrl() : mode === "past" ? `/api/archive?date=${date}&difficulty=${encodeURIComponent(difficulty)}` : mode === "custom" ? `/api/custom/${encodeURIComponent(wanted)}` : "/api/" + mode + "?difficulty=" + encodeURIComponent(difficulty);
             if (mode === "daily" || mode === "weekly") { const d = dayKey(new Date()); url += `&date=${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`; }   // the player's own date (time zones)
             const puzzle = await U.fetchJson(url);
             if (myLoad !== loadCounter) return;
             if (mode === "level") Object.assign(puzzle, { world: Campaign.playing.world, level: Campaign.playing.level, special: Campaign.playing.special || undefined });   // which level it is
             if (mode === "past") Object.assign(puzzle, { mode: "archive", date, kinds: pastKinds || undefined });
             lastPuzzle[slotOf(puzzle)] = puzzle;
-            if (U.view() !== mode || (mode !== "level" && difficultyFor[mode] !== difficulty) || (mode === "past" && date !== pastDate) || (mode === "level" && slotOf(puzzle) !== Campaign.slotName())) return;   // they moved on
+            if (U.view() !== mode || (mode !== "level" && difficultyFor[mode] !== difficulty) || (mode === "past" && date !== pastDate) || (mode === "custom" && wanted !== customId) || (mode === "level" && slotOf(puzzle) !== Campaign.slotName())) return;   // they moved on
+            if (mode === "custom") customTitle(puzzle);
             startGame(puzzle);
             statusEl.hidden = true;
             puzzleEl.hidden = false;
@@ -364,6 +377,9 @@ const Game = (() => {
 
     function cardInfo(puzzle) {
         if (puzzle.mode === "campaign") return Campaign.cardInfo(puzzle) || {};
+        if (puzzle.mode === "custom") {
+            return { mode: "custom", difficulty: "custom", kicker: "CUSTOM PUZZLE", title: puzzle.title, sub: puzzle.by ? "By " + puzzle.by : "", stardate: "" };
+        }
         if (puzzle.mode === "weekly") {
             const d = new Date(puzzle.week + "T12:00");
             return { mode: "weekly", difficulty: "weekly", kicker: "NEW EVERY SUNDAY", title: "Puzzle of the Week", sub: "Week of " + weekName(puzzle.week),
@@ -807,6 +823,7 @@ const Game = (() => {
         const streaks = calculateStreaks(all), parts = [];
         if (p && p.mode === "campaign") { pointsTodayEl.textContent = Campaign.bestLine(p); return; }
         if (p && p.mode === "archive") { pointsTodayEl.textContent = "Practice"; return; }
+        if (p && p.mode === "custom") { pointsTodayEl.textContent = ""; return; }
         if (p && p.mode === "weekly") {
             const r = weeklyRecords()[p.week];
             pointsTodayEl.textContent = !r ? "" : r.surrendered ? "This Week: Revealed" : `This Week: ${r.points} pts`;
@@ -878,6 +895,9 @@ const Game = (() => {
             // the Daily Archive: practice. The first solve is remembered for the calendar
             saveArchiveRecord(p, false);
             Object.assign(info, { practice: true, counted: false, archive: true, date: p.date, left: archiveLeft(p) });
+        } else if (p.mode === "custom") {
+            // someone's own puzzle: just for fun, so no points, quests or achievements
+            Object.assign(info, { custom: true, practice: true, counted: false, left: [] });
         } else if (p.mode === "weekly") {
             info.week = p.week;
             if (p.week !== thisWeek()) Object.assign(info, { practice: true, counted: false, note: "That week has ended, so this was practice: no points." });
@@ -929,7 +949,7 @@ const Game = (() => {
                 if (!info.counted) info.note = `Your best today is still ${before ? before.points : 0} points.`;
             }
         }
-        info.unlocked = Achievements.onWin(info, Worlds.current.id);
+        info.unlocked = info.custom ? [] : Achievements.onWin(info, Worlds.current.id);
         game.result = {
             kind: "win",
             title: "Solved",
@@ -964,7 +984,7 @@ const Game = (() => {
         // (they wait behind the board's Results button for when they come back)
         if (game.puzzle !== puzzle) return;
         game.celebrating = false;
-        if (!["daily", "level", "past", "weekly"].includes(U.view())) { render(); return; }
+        if (!["daily", "level", "past", "weekly", "custom"].includes(U.view())) { render(); return; }
         render();
         if (info.firstToday && info.streak > 0) Sound.play("streak");
         showResults(info);                 // new achievements are shown on the results card
@@ -991,7 +1011,7 @@ const Game = (() => {
         modal.appendChild(card);
         card.append(
             U.el("div", { class: "res-rays", "aria-hidden": "true" }),
-            U.el("small", { class: "res-kicker", text: info.week ? `PUZZLE OF THE WEEK · ${weekName(info.week).toUpperCase()}` + (info.practice ? " · PRACTICE" : "") : info.archive ? `ARCHIVE · ${new Date(p.date + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }).toUpperCase()} · ${p.difficulty.toUpperCase()}` : (info.campaign ? (info.campaign.special ? "BOSS" : `${(Worlds.byId[info.campaign.world] || {}).secret ? "SECRET WORLD" : "WORLD " + (info.campaign.si + 1)} · ${info.campaign.boss ? "BOSS FIGHT" : "LEVEL " + info.campaign.level}`) : "DAILY · " + p.difficulty.toUpperCase()) + (info.practice ? " · PRACTICE" : "") }),
+            U.el("small", { class: "res-kicker", text: info.custom ? "CUSTOM PUZZLE" : info.week ? `PUZZLE OF THE WEEK · ${weekName(info.week).toUpperCase()}` + (info.practice ? " · PRACTICE" : "") : info.archive ? `ARCHIVE · ${new Date(p.date + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }).toUpperCase()} · ${p.difficulty.toUpperCase()}` : (info.campaign ? (info.campaign.special ? "BOSS" : `${(Worlds.byId[info.campaign.world] || {}).secret ? "SECRET WORLD" : "WORLD " + (info.campaign.si + 1)} · ${info.campaign.boss ? "BOSS FIGHT" : "LEVEL " + info.campaign.level}`) : "DAILY · " + p.difficulty.toUpperCase()) + (info.practice ? " · PRACTICE" : "") }),
             U.el("h2", { id: "res-title", class: "res-title", text: info.campaign ? (info.campaign.boss ? "Boss Defeated" : "Level Cleared") : U.pick(["Solved", "Brilliant", "Nailed It", "Well Done"]) }),
             U.el("div", { class: "res-time" }, U.el("span", { text: "TIME" }), U.el("b", { text: U.fmtTime(info.seconds) })));
         if (info.best != null) {
@@ -1051,7 +1071,9 @@ const Game = (() => {
         }
         const actions = U.el("div", { class: "res-actions" });
         card.appendChild(actions);
-        if (info.week) {
+        if (info.custom) {
+            actions.appendChild(U.el("button", { type: "button", class: "btn primary", text: "Make Your Own", onclick: () => { closeResults(); location.hash = "#make"; } }));
+        } else if (info.week) {
             actions.appendChild(U.el("button", { type: "button", class: "btn primary", text: "Home", onclick: () => { closeResults(); location.hash = "#"; } }));
         } else if (info.campaign && info.campaign.special) {
             const k = info.campaign.special;
@@ -1207,15 +1229,15 @@ const Game = (() => {
     }
     function shareText(info, link) {
         const p = game.puzzle;
-        const key = info.week ? info.week.replace(/-/g, "") : info.daily ? (Campaign.playing.date || "").replace(/-/g, "") : seedDay(p.seed);
+        const key = info.custom ? "" : info.week ? info.week.replace(/-/g, "") : info.daily ? (Campaign.playing.date || "").replace(/-/g, "") : seedDay(p.seed);
         const date = /^\d{8}$/.test(key) ? new Date(+key.slice(0, 4), +key.slice(4, 6) - 1, +key.slice(6)).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
         const score = info.archive ? " · From the Archive" : info.practice ? " · Practice" : info.counted || info.daily ? ` · ${info.points} pts` : "";
-        const lines = [`Schmoll Crossword${date ? " · " + date : ""}`];
+        const lines = [`Schmoll Crossword${info.custom ? " · " + p.title : date ? " · " + date : ""}`];
         if (info.daily) {
             const stars = info.campaign && info.campaign.stars || 0;
             lines.push(`Boss: ${Campaign.titles().title.replace(/^Boss: /, "")} ⚔️ ${"★".repeat(stars)}${"☆".repeat(3 - stars)}${score}`);
         } else {
-            lines.push(`${info.week ? "Puzzle of the Week" : cap(p.difficulty)} ✅ ${U.fmtTime(info.seconds)}${score}`);
+            lines.push(`${info.custom ? "Custom Puzzle" : info.week ? "Puzzle of the Week" : cap(p.difficulty)} ✅ ${U.fmtTime(info.seconds)}${score}`);
             for (let r = 0; r < p.size; r++) {
                 let row = "";
                 for (let c = 0; c < p.size; c++) row += isBlock(r, c) ? "⬛️" : game.revealed[r][c] ? "\u{1F7E6}" : game.locked[r][c] ? "\u{1F7E8}" : "\u{1F7E9}";
@@ -1224,7 +1246,7 @@ const Game = (() => {
             if (!info.checked && !info.revealed) lines.push("\u{1F9E0} No Hints");
         }
         if (info.streak > 1 && !info.practice) lines.push(`\u{1F525} ${info.streak}-Day Streak`);
-        lines.push(link || SITE);
+        lines.push(link || (info.custom ? `${location.origin}/?puzzle=${p.id}` : SITE));
         return lines.join("\n");
     }
     async function share(info, button) {
@@ -1369,7 +1391,9 @@ const Game = (() => {
         game.surrendered = true;
         drawTimer();
         let text = game.puzzle.mode === "campaign" ? "Level not cleared. Play it again from the map." : "Better luck next time.";
-        if (game.puzzle.mode === "weekly") {
+        if (game.puzzle.mode === "custom") {
+            text = "Nothing is saved for custom puzzles.";
+        } else if (game.puzzle.mode === "weekly") {
             const counted = game.puzzle.week === thisWeek() && saveWeeklyRecord(game.puzzle, 0, true);
             text = counted ? "0 points this week. There's a new one on Sunday." : "Nothing was saved.";
         } else if (game.puzzle.mode === "archive") {
@@ -1674,7 +1698,7 @@ const Game = (() => {
             err.textContent = "";
             try {
                 const response = await fetch("/api/report", { method: "POST", headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ seed: p.seed, mode: p.mode, difficulty: p.difficulty, clue: select.value, message: text.value.trim(), world: Worlds.current.id, category: kind.value }) });
+                    body: JSON.stringify({ seed: p.seed, mode: p.mode, difficulty: p.difficulty, clue: p.mode === "custom" ? `[puzzle ${p.id}] ${select.value}` : select.value, message: text.value.trim(), world: Worlds.current.id, category: kind.value }) });
                 if (response.status === 429) throw new Error("You've sent a lot of reports recently. Please try again later.");
                 if (!response.ok) throw new Error("The report couldn't be saved (" + response.status + ").");
                 close();
@@ -1709,14 +1733,27 @@ const Game = (() => {
     function show(view, opts) {
         const level = view === "level" ? Campaign.titles() : null;
         if (view === "past" && !pastDate) { location.hash = "#archive"; return; }      // (a reload on #past: pick a day first)
-        $("#game-title").textContent = level ? level.title : view === "past" ? "Daily Archive" : view === "weekly" ? "Puzzle of the Week" : "Daily Puzzle";
-        $("#game-subtitle").textContent = level ? level.sub : view === "weekly" ? "Week of " + weekName(thisWeek())
+        if (view === "custom" && !customId) { location.hash = "#make"; return; }
+        $("#game-title").textContent = level ? level.title : view === "custom" ? "Custom Puzzle" : view === "past" ? "Daily Archive" : view === "weekly" ? "Puzzle of the Week" : "Daily Puzzle";
+        $("#game-subtitle").textContent = level ? level.sub : view === "custom" ? "" : view === "weekly" ? "Week of " + weekName(thisWeek())
             : (view === "past" ? new Date(pastDate + "T12:00") : new Date()).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + (view === "past" ? " · Practice" : "");
         $("#boss-mode").hidden = view !== "daily";
-        document.querySelectorAll(".difficulty button[data-difficulty]").forEach(b => { b.hidden = view === "weekly" || (view === "past" && !!pastKinds && !pastKinds.includes(b.dataset.difficulty)); });
+        document.querySelectorAll(".difficulty button[data-difficulty]").forEach(b => { b.hidden = view === "weekly" || view === "custom" || (view === "past" && !!pastKinds && !pastKinds.includes(b.dataset.difficulty)); });
         document.querySelectorAll(".difficulty button[data-difficulty]").forEach(b => b.classList.toggle("active", b.dataset.difficulty === difficultyFor[view]));
         drawDifficultyMarks();
+        if (view === "custom") { const p = lastPuzzle[slotFor(view)]; if (p) customTitle(p); }
         showPuzzleFor(view, opts);
+    }
+    // a custom puzzle's own title and maker (what a player typed: text only)
+    function customTitle(p) {
+        $("#game-title").textContent = p.title || "Custom Puzzle";
+        $("#game-subtitle").textContent = p.by ? "By " + p.by : "Custom Puzzle";
+    }
+    function playCustom(id) {
+        customId = id;
+        try { sessionStorage.setItem("schmoll.custom", id); } catch (err) { /* storage blocked */ }
+        if (U.view() === "custom") show("custom");
+        else location.hash = "#custom";
     }
     // The Daily Archive: play an earlier day's daily (kinds: which of the day's dailies the archive has)
     let pastKinds = null;
@@ -1951,7 +1988,7 @@ const Game = (() => {
         restartSlot, forgetSlot, endLoss, stopSaving, checkWin: checkForWin, markBossChanges, restoreAllHits, hitCount, giveLetters, eraseLetters, setLetters, fillCells, wrongCells, markWrong, isLocked, unlockLetters, markCells, startPhase, revealFree, clearWrong, lockRight, stopClock, holdClock, clockStopped, progress,
         openReport,
         keys, bindable, DEFAULT_KEYS,
-        state: game, difficultyFor, scores, archiveRecords, weeklyRecords, playPast, savedSlot: slot => savedGames[slot] || null, show, showPuzzleFor, loadPuzzle, warmStage, drawDifficultyMarks, streakBadge, render,
+        state: game, difficultyFor, scores, archiveRecords, weeklyRecords, playPast, playCustom, savedSlot: slot => savedGames[slot] || null, show, showPuzzleFor, loadPuzzle, warmStage, drawDifficultyMarks, streakBadge, render,
         cellsOf, cellEl: (r, c) => (game.cells[r] ? game.cells[r][c] : null),
         openCells: () => game.cells.flat().filter(c => !c.classList.contains("block")),
         closeResults, playTitleCard

@@ -167,6 +167,7 @@ const Quests = (() => {
 
     // ---- progress: every solved puzzle (game.js's "win") ----
     function onWin(info) {
+        if (info.custom) return;                       // someone's own puzzle (a player could make a one-word one) never counts
         const moved = [], boxes = [];
         // a level that finishes the campaign still counts toward the campaign quests it was for
         const level = isLevel(info);

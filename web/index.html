@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="css/app.css">
     <link rel="stylesheet" href="css/pages.css">
     <link rel="stylesheet" href="css/stats.css">
+    <link rel="stylesheet" href="css/maker.css">
     <link rel="stylesheet" href="css/worlds.css">
     <link rel="stylesheet" href="css/campaign.css">
     <link rel="stylesheet" href="css/hero.css">
@@ -121,6 +122,7 @@
                         <p class="card-status" id="daily-status" hidden></p>
                         <a class="archive-link" href="#archive"><span><b>Daily Archive</b><small id="home-archive-sub">Every Earlier Day, for Practice</small></span><span class="chip-state">Open</span></a>
                         <a class="archive-link" href="#weekly"><span><b>Puzzle of the Week</b><small>A Big 11&times;11, New Every Sunday</small></span><span class="chip-state" id="home-weekly-state">Play</span></a>
+                        <a class="archive-link" href="#make"><span><b>Puzzle Maker</b><small>Write Your Own and Send It</small></span><span class="chip-state">Open</span></a>
                     </article>
                     <article class="card streak-card">
                         <header class="card-head"><h2>Your Streak</h2><a class="kicker link" href="#stats">All Stats</a></header>
@@ -134,6 +136,17 @@
                         <div id="home-leaderboard"></div>
                     </article>
                 </div>
+            </section>
+
+            <!-- ======================== PUZZLE MAKER ======================== -->
+            <section id="make-view" class="screen" hidden>
+                <header class="home-title arc-title">
+                    <a class="arc-back" id="mk-back" href="#" aria-label="Back to Home"></a>
+                    <div>
+                        <h1 class="hero-title">Puzzle Maker</h1>
+                    </div>
+                </header>
+                <div class="mk" id="maker"></div>
             </section>
 
             <!-- ======================== DAILY ARCHIVE ======================== -->
@@ -494,6 +507,7 @@
     <script src="js/legal.js"></script>
     <script src="js/archive.js"></script>
     <script src="js/challenge.js"></script>
+    <script src="js/maker.js"></script>
     <script src="js/account.js"></script>
     <script src="js/stats.js"></script>
     <script src="js/app.js"></script>

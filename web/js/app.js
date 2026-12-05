@@ -36,7 +36,13 @@ const App = (() => {
 
     // A shared link (/r/... -> /?play=daily&d=medium&date=2026-11-02): today's daily, or that day in the Archive
     (() => {
-        const q = new URLSearchParams(location.search), play = q.get("play"), d = q.get("d"), date = q.get("date");
+        const q = new URLSearchParams(location.search), play = q.get("play"), d = q.get("d"), date = q.get("date"), own = q.get("puzzle");
+        if (own) {
+            // a shared custom puzzle: /?puzzle=<id>
+            history.replaceState(null, "", location.pathname + location.hash);
+            if (/^[a-z2-9]{10}$/.test(own)) setTimeout(() => Game.playCustom(own), 300);
+            return;
+        }
         if (!play) return;
         const vs = q.get("vs");
         history.replaceState(null, "", location.pathname + location.hash);
@@ -53,7 +59,7 @@ const App = (() => {
     })();
 
     $("#open-collection").addEventListener("click", () => { Sound.play("select"); Collection.open("colour"); });
-    const screens = { home: $("#home-view"), game: $("#game-view"), campaign: $("#campaign-view"), stats: $("#stats-view"), settings: $("#settings-view"), archive: $("#archive-view"), account: $("#account-view") };
+    const screens = { home: $("#home-view"), game: $("#game-view"), campaign: $("#campaign-view"), stats: $("#stats-view"), settings: $("#settings-view"), archive: $("#archive-view"), account: $("#account-view"), make: $("#make-view") };
     const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
     // ---------------------------------------------------------------------------------------------
@@ -187,10 +193,10 @@ const App = (() => {
         // is shown made the browser lay the whole page out on the spot)
         scrollTo({ top: 0 });
         const view = U.view();
-        const gameView = view === "daily" || view === "level" || view === "past" || view === "weekly";
+        const gameView = view === "daily" || view === "level" || view === "past" || view === "weekly" || view === "custom";
         if (!Campaign.onView(view)) return;          // campaign screens wear the campaign's worlds (and #level needs a level)
         // a level lights up Campaign, but the Daily Boss belongs to Daily, and so does the Archive
-        const tab = view === "level" ? (Campaign.playing && Campaign.playing.special) || "campaign" : view === "archive" || view === "past" || view === "weekly" ? "daily" : view;
+        const tab = view === "level" ? (Campaign.playing && Campaign.playing.special) || "campaign" : view === "archive" || view === "past" || view === "weekly" ? "daily" : view === "custom" || view === "make" ? "home" : view;
         document.querySelectorAll(".modes a").forEach(a => a.classList.toggle("active", a.dataset.view === tab));
         for (const [name, el] of Object.entries(screens)) {
             const on = name === view || (name === "game" && gameView);
@@ -208,9 +214,10 @@ const App = (() => {
         else if (view === "settings") drawSettings();
         else if (view === "archive") Archive.show();
         else if (view === "account") Account.show();
+        else if (view === "make") Maker.show();
         // a campaign level needs the map first (which world it is, its difficulty); after a reload it isn't loaded yet
         else if (view === "level") Campaign.ready().then(() => { if (U.view() === "level") Game.show(view); }, () => Game.show(view));
-        else if (view !== "campaign" && view !== "archive" && view !== "account") Game.show(view);
+        else if (view !== "campaign" && view !== "archive" && view !== "account" && view !== "make") Game.show(view);
         if (!warmQueued && (view === "home" || view === "stats" || view === "settings")) {
             // once the page has settled, draw the campaign's stage and the play stage unseen so their first openings don't stall
             warmQueued = true;
@@ -221,7 +228,8 @@ const App = (() => {
     // on a phone-sized game screen the mascot and its speech bubble would cover the board
     function mascotInTheWay() {
         const v = U.view();
-        return (v === "daily" || v === "level" || v === "past" || v === "weekly") && innerWidth < 900 && (U.touch() || innerWidth < 780);
+        if (v === "make") return innerWidth < 900;                 // (it would sit on the editor's boxes)
+        return (v === "daily" || v === "level" || v === "past" || v === "weekly" || v === "custom") && innerWidth < 900 && (U.touch() || innerWidth < 780);
     }
     addEventListener("resize", U.debounce(() => { if (!root.classList.contains("intro-on")) Mascot.away = mascotInTheWay(); }, 200));
 
@@ -448,6 +456,9 @@ const App = (() => {
     }
     $("#reset-data").addEventListener("click", async () => {
         if (!(await U.ask({ title: "Erase All Data?", text: "Your saved progress, daily scores, streaks, achievements and settings. This can't be undone.", yes: "Erase", no: "Cancel" }))) return;
+        // the puzzles made here come down too: their delete keys are about to be erased
+        try { await Maker.deleteAll(); }
+        catch (err) { FX.toast({ icon: "⚠️", kicker: "PUZZLE MAKER", title: "Not Erased", text: err.message, ms: 3600 }); return; }
         eraseAndReload(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("schmoll.")) localStorage.removeItem(k); });
     });
     $("#reset-campaign").addEventListener("click", async () => {
@@ -827,7 +838,7 @@ const App = (() => {
 
     // boot.js moved a damaged save aside: say which part started fresh
     if (window.SCHMOLL_DAMAGED) {
-        const NAMES = { settings: "Your settings", progress: "Puzzles in progress", dailyScores: "Daily scores", achievements: "Achievements", weekly: "Puzzle of the Week results",
+        const NAMES = { settings: "Your settings", progress: "Puzzles in progress", dailyScores: "Daily scores", achievements: "Achievements", weekly: "Puzzle of the Week results", maker: "The Puzzle Maker's draft",
             campaign: "Campaign progress", companions: "Companion stories", leaderboard: "Your leaderboard name" };
         const parts = window.SCHMOLL_DAMAGED.map(k => NAMES[k] || k);
         setTimeout(() => FX.toast({ icon: "⚠️", kicker: "SAVING", title: "A Damaged Save Was Reset", ms: 9000,

@@ -5,6 +5,12 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **Puzzle Maker:** Home > Puzzle Maker. Draw a grid, type answers (they needn't be dictionary words), write
+      clues, Create Link, and open the link in another window. Reports on one show an "Open the Puzzle" link and a
+      switch-off button on the admin page. Choices to change if you like: anyone can make one without signing in (10
+      an hour), they last 90 days from the last time anyone opened them, and solving one gives nothing. The word
+      filter catches listed words only, so rude clues in ordinary words can get through; that's what Report is for.
+
 - [ ] **Puzzle of the Week:** Home > Puzzle of the Week. An 11x11 every Sunday, with its own board under Stats >
       World Leaderboard > Weekly Puzzle. 30 are made (through the week of June 20, 2027); ask for more before then.
       Choices I made that you can change: 10 points a square, no streak or daily points, and a finished-late week is
