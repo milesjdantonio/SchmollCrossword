@@ -3,6 +3,16 @@
 Update this file with everything you have to do and every time you complete something, check it off. It will be
 deleted after everything is done.
 
+## Performance and boss backgrounds (2026-12-04, after usage reset)
+
+- [x] Performance (the user: "a major drop in performance recently"): Home's moving leaderboard banners and icons and
+      the sparkling quest boxes were about half its main-thread work (88% busy to 29%); world scenes, boss weather and
+      chaos now paint at 60 a second at most (`U.pacer`), and arena particles no longer use canvas shadows.
+- [ ] Boss backgrounds feel overcrowded: three options at /demo/calm.html, waiting for the pick.
+- [ ] Ability video: paused at 38 of 245 clips for the above. Its boss clips (and the 38 done) show the busy
+      backgrounds, so record again after the pick. To fix first: the typing in Sunny Hour solves the board (the clip
+      caps), and Leaf Pile needs longer than the 48 s cap.
+
 ## Paused here (2026-12-04, usage low)
 
 - [ ] **Next big request:** Supercharged Glitch and the new music, saved word for word in

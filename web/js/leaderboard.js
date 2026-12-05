@@ -148,7 +148,7 @@ const Leaderboard = (() => {
     }
 
     // a player on the board: their icon, and their name on their banner. Only ids this game knows are drawn;
-    // the top three and your own row move.
+    // a row's icon and banner move while it's pointed at (a board of moving banners kept the whole page busy).
     function who(r, live) {
         const known = (id, kind) => (typeof Collection !== "undefined" && typeof id === "string" && Object.hasOwn(Collection.ITEMS, id) && Collection.ITEMS[id].kind === kind ? Collection.ITEMS[id] : null);
         const icon = known(r.icon, "icon"), banner = known(r.banner, "banner");
@@ -165,7 +165,7 @@ const Leaderboard = (() => {
         const two = columns === 2 && rows.length > 6;
         const ol = U.el("ol", { class: "lb-list" + (two ? " two" : ""), style: two ? { "--rows": String(Math.ceil(rows.length / 2)) } : null });
         for (const r of rows) ol.appendChild(U.el("li", { class: "lb-row" + (board.you && board.you.rank === r.rank ? " me" : "") },
-            U.el("span", { class: "lb-rank", text: String(r.rank) }), who(r, r.rank <= 3 || !!(board.you && board.you.rank === r.rank)),
+            U.el("span", { class: "lb-rank", text: String(r.rank) }), who(r),
             U.el("span", { class: "lb-dailies", text: week ? `${(r.dailies || []).length} ${(r.dailies || []).length === 1 ? "Daily" : "Dailies"}`
                 : puzzle ? "" : (r.dailies || []).map(d => ({ easy: "E", medium: "M", hard: "H", challenge: "★", boss: "⚔" })[d] || "").join(" ") }),
             U.el("b", { class: "lb-points", text: r.points + " pts" })));
@@ -173,7 +173,7 @@ const Leaderboard = (() => {
         // your place when it's below the list: its own row underneath (in two columns it runs under both)
         if (board.you && !rows.some(r => r.rank === board.you.rank)) {
             const far = U.el("li", { class: "lb-row me far" },
-                U.el("span", { class: "lb-rank", text: String(board.you.rank) }), who(board.you, true),
+                U.el("span", { class: "lb-rank", text: String(board.you.rank) }), who(board.you),
                 U.el("span", { class: "lb-dailies", text: "" }), U.el("b", { class: "lb-points", text: board.you.points + " pts" }));
             if (!two) ol.appendChild(far);
             else return U.el("div", { class: "lb-wrap" }, ol, U.el("ol", { class: "lb-list lb-you", start: String(board.you.rank) }, far));

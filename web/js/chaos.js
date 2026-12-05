@@ -905,10 +905,12 @@ const Chaos = (() => {
     }
 
     const dpr = () => Math.min(1.5, devicePixelRatio || 1);        // (a full-screen canvas: more pixels than this cost frames)
+    const pace = U.pacer();                                          // (60 a second, on faster screens too)
     function frame(now) {
         // (a boss fight, or a boss arena shown behind the credits: credits.js)
         if (!cv || !cv.isConnected || !(document.documentElement.classList.contains("in-boss") || cv.closest(".boss-arena.cr-show"))) { stop(); return; }
         raf = requestAnimationFrame(frame);
+        if (!pace(now)) return;
         const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));      // a frame can be stamped just before "last": never step back
         last = now;
         if (document.hidden) return;

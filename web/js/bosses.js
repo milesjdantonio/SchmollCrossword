@@ -813,10 +813,12 @@ const Bosses = (() => {
         cancelAnimationFrame(arenaRAF);
         const cv = arenaEl.querySelector(".ba-fx"), ctx = cv.getContext("2d");
         let parts = [], last = performance.now();
+        const pace = U.pacer();
         const N = { rain: 140, wind: 22, sand: 120, stars: 160, dust: 60, snow: 110 }[kind] || 60;
         const loop = now => {
             if (!arenaEl.isConnected || !(document.documentElement.classList.contains("in-boss") || arenaEl.classList.contains("cr-show"))) { arenaRAF = 0; return; }   // (cr-show: behind the credits)
             arenaRAF = requestAnimationFrame(loop);
+            if (!pace(now)) return;
             const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));      // a frame can be stamped just before "last": never step back
             last = now;
             const dpr = Math.min(1.5, devicePixelRatio || 1), w = innerWidth, h = innerHeight;
@@ -843,7 +845,7 @@ const Bosses = (() => {
                 ctx.save();
                 ctx.translate(p.x, p.y);
                 ctx.rotate(p.rot);
-                if (p.glow) { ctx.shadowColor = p.c; ctx.shadowBlur = 10; }
+                if (p.glow) { ctx.globalAlpha = 0.22; ctx.beginPath(); ctx.arc(0, 0, p.s * 2.4, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
                 switch (p.shape) {
                     case "rect": ctx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * 0.66); break;
                     case "square": ctx.rotate(-p.rot); ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s); break;

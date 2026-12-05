@@ -292,7 +292,9 @@
 .bx-card .bx-coins { width: 80px; height: 80px; }
 .bx-prize .bx-coins { width: 162px; height: 162px; }
 /* the little stars twinkling on boxes and coins */
-.bx-spark { transform-box: fill-box; transform-origin: center; animation: bx-spark 1.5s ease-in-out infinite; }
+.bx-spark { transform-box: fill-box; transform-origin: center; }
+/* (twinkling while a box is being opened or pointed at; a page of twinkling boxes kept redrawing itself) */
+:is(#overlay, .qx-open, li:hover, button:hover) .bx-spark { animation: bx-spark 1.5s ease-in-out infinite; }
 @keyframes bx-spark { 0%, 100% { transform: scale(.25) rotate(0); opacity: .25; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
 /* the reveal */
 .bx-reveal { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; animation: bx-reveal .6s cubic-bezier(.3, 1.4, .5, 1); }

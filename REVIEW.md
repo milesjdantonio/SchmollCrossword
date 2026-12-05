@@ -3,6 +3,13 @@
 Everything in the major update that needs your eyes, ears or a decision. When something is ready it moves to
 **Ready for you**, with what to look at and how. Tick it off (or write your answer under it) when you're done.
 
+## Performance and boss backgrounds (2026-12-04)
+
+- **Leaderboard banners and icons now move only while a row is pointed at** (before, the top three and your own row
+  always moved). Quest boxes twinkle only when pointed at or being opened. Say if you want any of that back.
+- Does the game feel faster now? If something is still slow, which screen?
+- **Pick the boss backgrounds:** http://localhost:8090/demo/calm.html (A now, B calm lair, my pick, C before the lairs).
+
 ## Ready for you
 
 - [ ] **How to Play clean-up:** the chapter list now has sections, Friends has its own chapter, and choosing a late

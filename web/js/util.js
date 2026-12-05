@@ -353,7 +353,18 @@ const U = (() => {
         return lazy.get(name);
     }
 
-    return { $, $$, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, view, debounce, center, ask, pin, zoom, dialog,
+    // For an animation loop: true when it's time to paint again, about 60 times a second on any screen
+    function pacer(fps = 60) {
+        const step = 1000 / fps;
+        let due = 0;
+        return now => {
+            if (now < due - 2 && due - now < step * 2) return false;
+            due = Math.max(due + step, now + step / 2);
+            return true;
+        };
+    }
+
+    return { pacer, $, $$, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, view, debounce, center, ask, pin, zoom, dialog,
         CONTACT, fetchJson, describe, failCard, icon, need };
 })();
 

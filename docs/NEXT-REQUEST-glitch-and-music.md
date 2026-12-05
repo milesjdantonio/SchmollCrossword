@@ -526,3 +526,6 @@ its rlly low on usage right now, so save this entire prompt to an .md in docs, i
 ## Added later the same day
 
 The boss backgrounds feel like a lot: there's way too much going on.
+
+What that means: the benefit of the older, simpler backgrounds is that the chaos flowed nicely and didn't feel
+overcrowded; now it does. Options to pick from: /demo/calm.html.

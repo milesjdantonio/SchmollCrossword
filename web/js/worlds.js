@@ -131,9 +131,13 @@ const Worlds = (() => {
         raf = requestAnimationFrame(frame);
     }
 
+    // Painted at 60 frames a second at most: a 120 or 144 Hz screen would otherwise paint the whole scene twice as
+    // often for nothing anyone can see
+    const pace = U.pacer();
     function frame(now) {
         raf = 0;
         if (!scene) return;
+        if (!pace(now)) { raf = requestAnimationFrame(frame); return; }
         const gap = now - last;
         const dt = U.clamp(gap / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
         last = now;
