@@ -78,7 +78,7 @@ Bosses
       Valve, slash the Crystal Growth, match the Rune Stones, line up the Cave Lock, pump the Bellows; four new spells
       (Tremor, Magma Vein, Cave Echo, Crystal Bloom) stopped by resting the pointer on them; the heat warps
       letters into look-alikes. Checked in the test browser, and by emulated touch at 390x667; not on a real phone, sounds not heard
-- [ ] Supercharged Glitch: no "glass cannon" wording anywhere; Feedback Loop replaced; reused moves, effects, sounds
+- [x] Supercharged Glitch: no "glass cannon" wording anywhere; Feedback Loop replaced; reused moves, effects, sounds
       replaced, hits more often; corruption fixed (visual bugs) and the reused ones replaced
       [x] Boss: the copied or look-alike moves are all new (Remote Access, Key Swap, Virus Scan, Forced Download,
       Slot Reels, Hard Defrag's draggable shards, Overload Cross on the diagonals), each with its own effect and
@@ -87,7 +87,10 @@ Bosses
       Grid, hammer the coolant at Overclock, swap Crossed Wires; spells Rollback, Interlace, Pixel Sort and
       Copy-Paste, stopped by ending the busiest process; a stuck key types a letter twice. The omen that hid behind
       the raised word is fixed (all worlds). Checked in the test browser and by emulated touch; sounds not heard
-      [ ] a balance run with a scripted typist (Glitch and Lava Beast)
+      [x] Balance run with a scripted typist that knows every answer (3 s a letter): clicking erased letters back and
+      sometimes hitting the target, it beat Glitch in 2:51 (boss at 47%) and Lava Beast phase 1 in 3:46 (boss at
+      61%); doing neither, it lost both. Glitch corruption (5 s a letter): fought, solved in 3:51; ignored, lost at
+      3:41. Only phase 1 of the Lava Beast was played, one run each; no numbers changed
 - [ ] Every corruption level (all secret worlds): own mechanics and art, same level of visuals, nothing reused
 - Journey vehicles: [ ] Atlantis special vehicle [ ] Sunken Dunes: the hero rides a camera (camel?)
       [ ] Neon Overdrive: futuristic car
