@@ -72,10 +72,14 @@ All from https://opengameart.org/content/<page>
   rift-p5.mp3     Boss Battle 8 (metal)                         nene                                  boss-battle-8-metal
   The Giant Squirrel (the Great Hollow) (a secret world, 2026-11-25):
   hollow.mp3      Fairy Boss Battles                            MintoDog                              fairy-boss-battles
-  hollow-p2.mp3   Fairy Battles                                 MintoDog                              fairy-battles
+  hollow-p2.mp3   Encounter With The Witches                    Juhani Junkala (SubspaceAudio)        jrpg-pack-5-action
   Poseidon (Atlantis) (a secret world, 2026-11-25; phases 1 and 2 are composed, below):
-  atlantis-p3.mp3 Great Boss                                    Spring Spring                         great-boss
-  (The Sandworm's and the Lava Beast's songs, and Poseidon's first two, are composed for the game: see below.)
+  atlantis-p3.mp3 Super Action Chiptunes, Stage 9               Juhani Junkala (SubspaceAudio)        12-music-loops
+  The Sandworm (the Sunken Dunes) (a secret world; its third phase is composed, below):
+  dunes.mp3       Epic Boss Battle                              Juhani Junkala (SubspaceAudio)        boss-battle-music
+  dunes-p2.mp3    Super Action Chiptunes, Stages 6 and 7        Juhani Junkala (SubspaceAudio)        12-music-loops
+                  (the two stages of one pack, brought to one tempo and joined)
+  (The Lava Beast's songs, and Poseidon's first two, are composed for the game: see below.)
 
 Composed for this game (composed by Claude as MIDI, played with the GeneralUser GS SoundFont by S. Christian Collins,
 https://schristiancollins.com/generaluser.php, whose license allows any use of music made with it, rendered with
@@ -94,8 +98,6 @@ FluidSynth):
   atlantis.mp3    The Tide King: Poseidon's first phase, a rolling 6/8 sea epic in D minor (strings in waves, horns, trumpets,
                   choir, harp, timpani)
   atlantis-p2.mp3 Wrath of the Deep: Poseidon's second phase, 150 bpm in E minor (spiccato strings, war drums, low brass, choir)
-  dunes.mp3       The Ground Trembles: the Sandworm's first phase, 84 bpm in E Phrygian dominant (taiko, low brass, choir, shanai)
-  dunes-p2.mp3    Out of the Sand: its second phase, 108 bpm (darbuka groove, oud, running strings, shanai, trumpets)
   dunes-p3.mp3    Swallowed Whole: its third phase, 132 bpm (full orchestra and choir, fanfares)
   cave.mp3        Magma Rising: the Lava Beast's first phase, symphonic metal at 140 bpm in E minor (distorted guitars, bass,
                   drums, strings, choir, brass)
@@ -121,19 +123,20 @@ lined up on the beat with a 60 ms crossfade; the file plays once, then loops bet
 (jazz), Neon Arcade 1-3 (chiptune), Acorn Woods 4 and Candy Hills 2 were swapped on 2026-10-11 (the user's request).
 Garden 1 was swapped on 2026-10-13 for a song that loops cleanly; ten songs got better loops that day (a seam that
 matches, the whole song end to start, or a song that fades out running its last 4 s into its first 4 s).
+The Junkala packs' songs (2026-12-04, the user's picks) loop whole, from their first sample to their last.
   file                     track                                        author                     page
   level-paper-1.mp3        Cozy Puzzle In Game 1                        MintoDog                   cozy-puzzle-in-game-1
   level-paper-2.mp3        Lofi Hip Hop Loop                            omfgdude                   lofi-hip-hop-loop
-  level-paper-3.mp3        Chill Lofi Inspired                          omfgdude                   chill-lofi-inspired
+  level-paper-3.mp3        Peaceful Days                                Juhani Junkala (SubspaceAudio)  jrpg-pack-4-calm
   level-paper-4.mp3        Daisy                                        Kistol                     daisy
   level-garden-1.mp3       Blue Meadow in Green Sky                     yd                         blue-meadow-in-green-sky
   level-garden-2.mp3       Peaceful Theme                               pebonius                   peaceful-theme
-  level-garden-3.mp3       Meadow Thoughts                              Écrivain                   meadow-thoughts
+  level-garden-3.mp3       Grasslands                                   Juhani Junkala (SubspaceAudio)  jrpg-pack-1-exploration
   level-garden-4.mp3       Yellow Flowers And Tall Mossy Trees          Écrivain                   yellow-flowers-and-tall-mossy-trees
   level-squirrel-1.mp3     A Small Fire Will Do Calming Loop            Trex0n                     a-small-fire-will-do-calming-loop
   level-squirrel-2.mp3     Wooden Inn                                   Indieteur                  wooden-inn
   level-squirrel-3.mp3     Autumn Mp3 Free Music                        Duasun                     autumn-mp3-free-music
-  level-squirrel-4.mp3     Forest of Hope                               Tarush Singhal             forest-of-hope
+  level-squirrel-4.mp3     A Place I Call Home                          Juhani Junkala (SubspaceAudio)  jrpg-pack-4-calm
   level-candy-1.mp3        Sugar Sweet                                  iamoneabe                  sugar-sweet
   level-candy-2.mp3        Tuesday Vibraphone                           Pro Sensory                tuesday-vibraphone
   level-candy-3.mp3        Sunset Walk Ambient Quiet Sweet Loop         KiluaBoy                   sunset-walk-ambient-quiet-sweet-loop
@@ -145,16 +148,16 @@ matches, the whole song end to start, or a song that fades out running its last 
   level-snow-1.mp3         Snowfall                                     Kistol                     snowfall
   level-snow-2.mp3         Snow Globe                                   Bobjt                      snow-globe
   level-snow-3.mp3         Ice Village                                  KarateStudios              ice-village
-  level-snow-4.mp3         Land Of Snow                                 haruta                     land-of-snow
+  level-snow-4.mp3         Childhood Friends                            Juhani Junkala (SubspaceAudio)  jrpg-pack-4-calm
   level-rain-1.mp3         Smol Jazzy Beat                              Spring Spring              smol-jazzy-beat
   level-rain-2.mp3         Jazz                                         Umplix                     jazz-2
   level-rain-3.mp3         Giant Steps but Smooth                       Pro Sensory                giant-steps-but-smooth
   level-rain-4.mp3         Blue Rain                                    Pro Sensory                blue-rain
-  level-sky-1.mp3          Sleepy Clouds                                Fupi                       sleepy-clouds
+  level-sky-1.mp3          Summer Memories                              Juhani Junkala (SubspaceAudio)  jrpg-pack-4-calm
   level-sky-2.mp3          Napping On A Cloud                           congusbongus               napping-on-a-cloud
   level-sky-3.mp3          Daydream                                     Adiutorium                 daydream
   level-sky-4.mp3          Morning Sky                                  Centurion_of_war           morning-sky
-  level-desert-1.mp3       Desert Theme                                 yd                         desert-theme
+  level-desert-1.mp3       Sand Castles                                 Juhani Junkala (SubspaceAudio)  jrpg-pack-4-calm
   level-desert-2.mp3       Desert Overworld                             KarateStudios              desert-overworld
   level-desert-3.mp3       Telos Desert Village 2                       Tozan                      telos-desert-village-2
   level-desert-4.mp3       Desert Settlement                            vitalezzz                  desert-settlement
@@ -168,7 +171,7 @@ matches, the whole song end to start, or a song that fades out running its last 
   level-arcade-4.mp3       Midnight Drive                               congusbongus               midnight-drive
   level-library-1.mp3      Magic Puzzle In Game 1                       MintoDog                   magic-puzzle-in-game-1
   level-library-2.mp3      Magic Puzzle In Game 2                       MintoDog                   magic-puzzle-in-game-2
-  level-library-3.mp3      Haunting Piano                               Emma_MA                    haunting-piano
+  level-library-3.mp3      Sneaking Around                              Juhani Junkala (SubspaceAudio)  jrpg-pack-1-exploration
   level-library-4.mp3      Moonlit Lullaby For The Lost                 Tsorthan Grove             moonlit-lullaby-for-the-lost
   level-robot-1.mp3        Relaxed Robot Theme                          Nikke                      relaxed-robot-theme
   level-robot-2.mp3        Sci Fi Puzzle In Game 3                      MintoDog                   sci-fi-puzzle-in-game-3
@@ -185,6 +188,7 @@ matches, the whole song end to start, or a song that fades out running its last 
   level-rift-1.mp3         Heavenly Loop                                isaiah658                  heavenly-loop
   level-rift-2.mp3         The Magnificent Cosmos                       Adiutorium                 the-magnificent-cosmos
   level-rift-3.mp3         Across the Stars                             Indieteur                  across-the-stars
+  level-rift-4.mp3         Innocence                                    Juhani Junkala (SubspaceAudio)  jrpg-pack-4-calm
   level-hollow-1.mp3       The Field Of Dreams                          pauliuw                    the-field-of-dreams
   level-hollow-2.mp3       Beautiful Forest [Orchestra]                 nene                       beautiful-forest-orchestra
   level-hollow-3.mp3       The Winged Forest                            Tsorthan Grove             the-winged-forest

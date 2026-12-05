@@ -370,3 +370,20 @@ Their strength and timing are my guesses: say if a fight now feels too hard.
 - Winner rule (my choice): fewer reveals, then fewer checks, then the faster time. The Boss has no challenge.
 - Times in a link can be edited by hand; it's a friendly comparison, not a leaderboard.
 
+
+## Your OpenGameArt songs are in (2026-12-04)
+
+All five packs are by Juhani Junkala (SubspaceAudio), CC0. "First", "fourth" and so on follow the order of the
+players on each page. Listen at http://localhost:8090 or in `docs/secret-boss-music/`.
+
+- [ ] Giant Squirrel phase 2: Encounter With The Witches. It measures **calmer than phase 1** (fewer hits a second);
+      keep it, or swap the two phases?
+- [ ] Sandworm phase 1: Epic Boss Battle.
+- [ ] Sandworm phase 2: Stages 6 and 7 of 12 Music Loops, both brought to 106.5 bpm and joined at the bar line
+      (about 2 minutes 6 seconds before it repeats). Listen to the change at about 1:01 and the wrap back at 2:13.
+- [ ] Sandworm phase 3 is still the old composed song and measures calmer than phase 2 until The Devourer replaces it.
+- [ ] Poseidon phase 3: Stage 9. The old one (Great Boss) is kept for the Supercharged Glitch.
+- [ ] Garden level 3: Grasslands. Library level 3: Sneaking Around.
+- [ ] The calm pack: A Place I Call Home (Acorn Woods 4), Childhood Friends (Snow Day 4), Peaceful Days
+      (Notebook 3), Sand Castles (Desert 1), Summer Memories (Sky 1), Innocence (Celestial Rift 4, which had no song
+      of its own). Tell me if any should go somewhere else.

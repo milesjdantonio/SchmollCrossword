@@ -205,15 +205,27 @@
   },
   {
    "file": "hollow-p2.mp3",
-   "title": "Fairy Battles",
-   "author": "MintoDog",
-   "page": "fairy-battles"
+   "title": "Encounter With The Witches",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-5-action"
+  },
+  {
+   "file": "dunes.mp3",
+   "title": "Epic Boss Battle",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "boss-battle-music"
+  },
+  {
+   "file": "dunes-p2.mp3",
+   "title": "Super Action Chiptunes, Stages 6 and 7",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "12-music-loops"
   },
   {
    "file": "atlantis-p3.mp3",
-   "title": "Great Boss",
-   "author": "Spring Spring",
-   "page": "great-boss"
+   "title": "Super Action Chiptunes, Stage 9",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "12-music-loops"
   }
  ],
  "level": [
@@ -231,9 +243,9 @@
   },
   {
    "file": "level-paper-3.mp3",
-   "title": "Chill Lofi Inspired",
-   "author": "omfgdude",
-   "page": "chill-lofi-inspired"
+   "title": "Peaceful Days",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-4-calm"
   },
   {
    "file": "level-paper-4.mp3",
@@ -255,9 +267,9 @@
   },
   {
    "file": "level-garden-3.mp3",
-   "title": "Meadow Thoughts",
-   "author": "Écrivain",
-   "page": "meadow-thoughts"
+   "title": "Grasslands",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-1-exploration"
   },
   {
    "file": "level-garden-4.mp3",
@@ -285,9 +297,9 @@
   },
   {
    "file": "level-squirrel-4.mp3",
-   "title": "Forest of Hope",
-   "author": "Tarush Singhal",
-   "page": "forest-of-hope"
+   "title": "A Place I Call Home",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-4-calm"
   },
   {
    "file": "level-candy-1.mp3",
@@ -357,9 +369,9 @@
   },
   {
    "file": "level-snow-4.mp3",
-   "title": "Land Of Snow",
-   "author": "haruta",
-   "page": "land-of-snow"
+   "title": "Childhood Friends",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-4-calm"
   },
   {
    "file": "level-rain-1.mp3",
@@ -387,9 +399,9 @@
   },
   {
    "file": "level-sky-1.mp3",
-   "title": "Sleepy Clouds",
-   "author": "Fupi",
-   "page": "sleepy-clouds"
+   "title": "Summer Memories",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-4-calm"
   },
   {
    "file": "level-sky-2.mp3",
@@ -411,9 +423,9 @@
   },
   {
    "file": "level-desert-1.mp3",
-   "title": "Desert Theme",
-   "author": "yd",
-   "page": "desert-theme"
+   "title": "Sand Castles",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-4-calm"
   },
   {
    "file": "level-desert-2.mp3",
@@ -495,9 +507,9 @@
   },
   {
    "file": "level-library-3.mp3",
-   "title": "Haunting Piano",
-   "author": "Emma_MA",
-   "page": "haunting-piano"
+   "title": "Sneaking Around",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-1-exploration"
   },
   {
    "file": "level-library-4.mp3",
@@ -594,6 +606,12 @@
    "title": "Across the Stars",
    "author": "Indieteur",
    "page": "across-the-stars"
+  },
+  {
+   "file": "level-rift-4.mp3",
+   "title": "Innocence",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-4-calm"
   },
   {
    "file": "level-hollow-1.mp3",
@@ -703,8 +721,6 @@
   "Ink and Fury (the Phantom Librarian's second phase)",
   "The Tide King (Poseidon's first phase)",
   "Wrath of the Deep (Poseidon's second phase)",
-  "The Ground Trembles (the Sandworm's first phase)",
-  "Out of the Sand (the Sandworm's second phase)",
   "Swallowed Whole (the Sandworm's third phase)",
   "Magma Rising (the Lava Beast's first phase)",
   "Molten Core (the Lava Beast's second phase)",

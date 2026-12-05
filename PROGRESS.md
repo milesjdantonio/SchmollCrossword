@@ -1081,3 +1081,15 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
   secrets. The four secret worlds playable. 158 JUnit, 14 JS tests pass. Paid calls: still $0.04.
 - 2026-11-25: campaign performance pass, the Rift as a secret world, dock pictures, Everbook page turns, How to Play's
   campaign chapter. JS tests pass (14). Paid calls: still $0.04.
+
+## The saved request: music from the user's links (done 2026-12-04)
+
+- [x] hollow-p2, dunes, dunes-p2 (215+216 joined), atlantis-p3 (stage 9), 8 level songs (rift-4 now has its own).
+      Built by `boss-music/drafts/build_oga.py`; sources in `boss-music/drafts/oga-2026-12-04/` (local only).
+- Supercharged Glitch's boss uses **Great Boss** (Spring Spring, opengameart.org/content/great-boss): kept in
+  `boss-music/drafts/oga-2026-12-04/for-supercharged-glitch/` (also `git show 9ad6682a:web/audio/music/atlantis-p3.mp3`).
+  Its credit line and songs.json entry have to come back with it. Don't rerun compose_secret.py as it is: it would
+  overwrite dunes.mp3 and dunes-p2.mp3 with the old composed songs.
+- [ ] Next: compose Sandworm 3, Poseidon 1-2, Lava Beast 1-4, and the metal arrangement of 12 Music Loops' first
+      track (006, copied to the sources folder) for Lava Beast 5.
+- [ ] Then Supercharged Glitch and its video. Waiting: the boss background pick (/demo/calm.html).

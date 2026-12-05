@@ -355,12 +355,12 @@
  },
  "hollow-p2": {
   "file": "hollow-p2.mp3",
-  "hit": 6.5,
-  "loopStart": 8.5,
-  "loopEnd": 103.2833,
-  "title": "Fairy Battles",
-  "author": "MintoDog",
-  "page": "fairy-battles"
+  "hit": 6.8817,
+  "loopStart": 7.3817,
+  "loopEnd": 120.9301,
+  "title": "Encounter With The Witches",
+  "author": "Juhani Junkala (SubspaceAudio)",
+  "page": "jrpg-pack-5-action"
  },
  "atlantis": {
   "file": "atlantis.mp3",
@@ -382,30 +382,30 @@
  },
  "atlantis-p3": {
   "file": "atlantis-p3.mp3",
-  "hit": 6.5,
-  "loopStart": 8.5,
-  "loopEnd": 114.914,
-  "title": "Great Boss",
-  "author": "Spring Spring",
-  "page": "great-boss"
+  "hit": 7.0936,
+  "loopStart": 7.5936,
+  "loopEnd": 102.1749,
+  "title": "Super Action Chiptunes, Stage 9",
+  "author": "Juhani Junkala (SubspaceAudio)",
+  "page": "12-music-loops"
  },
  "dunes": {
   "file": "dunes.mp3",
-  "hit": 6.4286,
-  "loopStart": 6.4286,
-  "loopEnd": 75.0,
-  "title": "The Ground Trembles",
-  "author": "Composed for the game",
-  "page": "composed"
+  "hit": 6.8571,
+  "loopStart": 7.3571,
+  "loopEnd": 130.7857,
+  "title": "Epic Boss Battle",
+  "author": "Juhani Junkala (SubspaceAudio)",
+  "page": "boss-battle-music"
  },
  "dunes-p2": {
   "file": "dunes-p2.mp3",
-  "hit": 6.6667,
-  "loopStart": 6.6667,
-  "loopEnd": 77.7778,
-  "title": "Out of the Sand",
-  "author": "Composed for the game",
-  "page": "composed"
+  "hit": 6.7606,
+  "loopStart": 7.2606,
+  "loopEnd": 133.4578,
+  "title": "Super Action Chiptunes, Stages 6 and 7",
+  "author": "Juhani Junkala (SubspaceAudio)",
+  "page": "12-music-loops"
  },
  "dunes-p3": {
   "file": "dunes-p3.mp3",

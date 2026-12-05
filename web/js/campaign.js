@@ -2699,8 +2699,7 @@ const Campaign = (() => {
     // Void's end on its two biggest)
     const PHASE_SONGS = { space: ["space", "space-p4", "space-p5"] };
     const bossSong = (world, phase) => (PHASE_SONGS[world] && PHASE_SONGS[world][phase - 1]) || (phase > 1 ? `${world}-p${phase}` : world);
-    // (the Celestial Rift has no fourth song of its own: its fourth level plays the first again)
-    const songFor = (world, level) => `level-${world}-${world === "rift" && level === 4 ? 1 : level}`;
+    const songFor = (world, level) => `level-${world}-${level}`;
     const musicCtl = U.el("div", { class: "music-ctl", hidden: true, title: "Level Music (also in Settings and the sound menu)" },
         U.el("button", { type: "button", class: "mc-mute", "aria-label": "Level music on or off" }),
         U.el("input", { type: "range", min: "0", max: "100", step: "1", "aria-label": "Level music volume" }),
