@@ -32,7 +32,10 @@ effects  [x] companion text and rewards
   [x] Three options built at /demo/intro.html (src/main/resources/demo/intro.*): A The Torn Page, B Lights Out, C Grid
   Break, plus today's to compare. [ ] The user's pick, then port it into `Bosses.intro` (web/js/bosses.js, same
   `(c, world, {until})`; C also takes `hero`: pass the campaign's `data.hero`), use `U.motion()` "still" for shorter
-  waits, drop the old `.bi-*` CSS.
+  waits, drop the old `.bi-*` CSS. Keep `aria-hidden="true"` on the new root, follow Settings > Effects "Still" (the demo
+  only honours the system's reduce motion), and give `Sound.buildDone` a lead so the big hit lands on the downbeat
+  (`Intros.leads`: A 170 ms, B 250, C 260). At 200% scaling, once warm: 95-110 fps, the same as today's; the first
+  intro after a page load stalls while the lair is first drawn (today's does too), so draw the lair picture ahead.
 
 ## Performance and boss backgrounds (2026-12-04, after usage reset)
 

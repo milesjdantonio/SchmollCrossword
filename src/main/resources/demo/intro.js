@@ -75,7 +75,7 @@ const Intros = (() => {
     async function lights(c, world, { until } = {}) {
         const { b, root } = frame(c, world, "lb");
         const letters = b.name.split(" ").map(w => `<span>${[...w].map(ch => `<i>${U.esc(ch)}</i>`).join("")}</span>`).join(" ");
-        root.innerHTML = `<div class="lb-lair"></div><div class="lb-beam l"></div><div class="lb-beam r"></div><div class="lb-floor"></div>
+        root.innerHTML = `<div class="lb-lair"></div><div class="lb-dark"></div><div class="lb-halo"></div><div class="lb-beam l"></div><div class="lb-beam r"></div><div class="lb-floor"></div>
             <div class="lb-boss">${Bosses.svg(world)}</div><div class="lb-dust">${Array.from({ length: 34 }, (_, i) => `<i style="--x:${(Math.abs(jitter(i)) * 100).toFixed(1)}%;--d:${(-Math.abs(jitter(i, 2)) * 6).toFixed(1)}s;--s:${(2 + Math.abs(jitter(i, 4)) * 5).toFixed(1)}px"></i>`).join("")}</div>
             <div class="lb-title"><b>${letters}</b><em>&ldquo;${U.esc(b.taunt)}&rdquo;</em></div>
             <div class="lb-bar top"><span>Boss Fight</span></div><div class="lb-bar bottom"><span>${U.esc(b.stakes || "")}</span></div>
@@ -139,7 +139,10 @@ const Intros = (() => {
         await hold(c, b.stakes ? 2700 : 1600, until);
         if (c.skipped) return;
         root.classList.add("fight");
-        await c.wait(480);
+        await c.wait(260);                                   // the tiles land: on the beat
+        FX.shake(14, 300);
+        FX.ring({ x: innerWidth / 2, y: innerHeight * 0.34, color: "#ffffff", r1: big() * 0.5, width: 12, dur: 0.5 });
+        await c.wait(340);
         root.classList.add("break");
         FX.shake(20, 480);
         FX.flash("#ffffff", 220, 0.6);
@@ -149,7 +152,9 @@ const Intros = (() => {
         await c.wait(300);
     }
 
-    return { a: torn, b: lights, c: grid, now: (c, world, o) => Bosses.intro(c, world, o) };
+    // how long before the song proper until() should resolve, so each one's big hit lands on the downbeat (ms)
+    const leads = { a: 170, b: 250, c: 260, now: 0 };
+    return { a: torn, b: lights, c: grid, now: (c, world, o) => Bosses.intro(c, world, o), leads };
 })();
 
 // ---- the page ----
@@ -170,7 +175,7 @@ document.querySelectorAll("[data-play]").forEach(button => button.addEventListen
     if (song) {
         song.volume = 0.5;
         await song.play().catch(() => {});
-        until = () => new Promise(done => { const look = () => (song.paused || song.currentTime >= hit - 0.17 ? done() : requestAnimationFrame(look)); look(); });
+        until = () => new Promise(done => { const look = () => (song.paused || song.currentTime >= hit - Intros.leads[button.dataset.play] / 1000 ? done() : requestAnimationFrame(look)); look(); });
     }
     const at = performance.now();
     await FX.cinematic(c => Intros[button.dataset.play](c, world, { until }));
