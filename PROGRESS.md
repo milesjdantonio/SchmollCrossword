@@ -23,7 +23,7 @@ effects  [x] companion text and rewards
 (icons and banners for both, hero gift, achievements, How to Play)  [x] tests and browser pass
 [x] its scene added to showreel/secret-world-reveals.mp4 (last of six, 1:10; recorder: scratchpad
 rec_reveal.mjs + asm_reveal.py)
-[ ] its own video: after the user picks the new boss intro, so the video shows it
+[x] its own video: showreel/supercharged-glitch.mp4 (3:15; recorder gv/rec.mjs + gv/asm.py in the scratchpad)
 
 - [x] Sent during the build (2026-12-05), verbatim: "just dont forget to add the icons and banners for the
   supercharged variants of the companian and the boss" (part of the rewards step) "and great job on the Supercharged
