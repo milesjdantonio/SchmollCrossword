@@ -406,7 +406,7 @@ const Companions = (() => {
             ],
             levels: ["Voltage rising! Finish words before the meter fills.", "The breakers are tripping. Eyes on the board.",
                 "It's wired the whole floor to itself. Keep cutting the power.", "The core's right ahead. I can hear it humming. Badly."],
-            boss: { before: "SUPERCHARGED GLITCH! It's faster than anything, but it cracks like glass. Hit it with words!", win: "IT BLEW A FUSE! Page restored! NEW HIGHEST SCORE!",
+            boss: { before: "SUPERCHARGED GLITCH! It's faster than anything, but it can't take a hit. Hit it with words!", win: "IT BLEW A FUSE! Page restored! NEW HIGHEST SCORE!",
                 lose: "Overloaded. Reboot. It's closer to breaking than it looks. Again!", during: ["Crack!", "Hit it again!", "It's shorting out!"] },
             idle: ["Bzzt. Sorry. Bzzt.", "If I touch the screen it goes ZAP. I've checked eleven times.", "I've never had this much energy. I counted to two. Twice."],
             done: ["Power's back to normal. I'm a calm 1 again.", "Glitch is plugged into one nightlight now. Supervised."]

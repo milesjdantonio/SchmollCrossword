@@ -355,7 +355,12 @@
                 for (let yy = y; yy >= b.top - 30; yy -= 10) ctx.lineTo(x + w / 2 + Math.sin(yy * 0.08 + t * 6 + 1) * 3, yy);
                 ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
                 K.haloAt(ctx, x, y, w, "#ff6a1f", 0.6);
-                if (Math.random() < 0.5) spray({ x: x + rnd(-w / 2, w / 2), y }, 1, { color: LAVA, shape: "ember", speed: [40, 120], angle: -Math.PI / 2, spread: 0.8, size: [2, 3.5], g: -60, life: [0.5, 0.9] });
+                for (let i = 0; i < 4; i++) {                                // crusts of rock riding down inside the pour
+                    const ry = b.top - 30 + ((t * 330 + i * (y - b.top + 30) / 4 + i * 17) % Math.max(1, y - b.top + 30)), rx = x + Math.sin(i * 2.4) * w * 0.24, s = w * (0.1 + (i % 2) * 0.05);
+                    ctx.globalAlpha = k > 0.8 ? (1 - k) / 0.2 : 0.95; ctx.fillStyle = "#6a1c08"; ctx.strokeStyle = "#ffb52e"; ctx.lineWidth = 1.5;
+                    ctx.beginPath(); for (let n = 0; n < 6; n++) { const an = n / 6 * TAU + i, rr = s * (0.8 + ((n * 7 + i) % 3) * 0.22); n ? ctx.lineTo(rx + Math.cos(an) * rr, ry + Math.sin(an) * rr * 1.3) : ctx.moveTo(rx + Math.cos(an) * rr, ry + Math.sin(an) * rr * 1.3); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
+                }
+                if (Math.random() < 0.5) spray({ x: x + rnd(-w / 2, w / 2), y }, 1, { color: LAVA, shape: "ember", speed: [60, 160], angle: Math.PI / 2, spread: 0.5, size: [2, 3.5], g: 500, life: [0.4, 0.7] });
             } });
             await hold(0.25);
         }
@@ -511,15 +516,60 @@
         }, still() ? 0 : i * 300);
         await hold(1.8);
     });
-    // Kelp Forest: kelp shoots up out of the squares the boss is about to write, swaying
+    // Kelp Forest: ribbons of kelp shoot up out of the squares the boss is about to write, and stay swaying
+    function drawKelp(ctx, x, base, h, t, grow, seed) {
+        const H = h * grow;
+        if (H < 4) return;
+        const sway = u => Math.sin(t * 2.2 + seed + u * 3.4) * h * 0.13 * u;
+        ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+        const stem = () => { ctx.beginPath(); ctx.moveTo(x, base); for (let u = 0.1; u <= 1.001; u += 0.1) ctx.lineTo(x + sway(u), base - H * u); };
+        stem(); ctx.strokeStyle = "#17402a"; ctx.lineWidth = 7; ctx.stroke();
+        for (let i = 1; i <= 6; i++) {                                   // long wavy blades, each off a gas bladder
+            const u = i / 6.6, side = i % 2 ? 1 : -1, ox = x + sway(u), oy = base - H * u, len = h * (0.5 - u * 0.17) * grow;
+            const wave = q => Math.sin(t * 3 + seed + i + q * 7) * len * 0.1 * q;
+            ctx.beginPath(); ctx.moveTo(ox, oy);
+            for (let q = 0.1; q <= 1.001; q += 0.1) ctx.lineTo(ox + side * (len * 0.42 * q + Math.sin(q * 3.1) * len * 0.13) + wave(q), oy - len * q);
+            for (let q = 1; q >= -0.001; q -= 0.1) ctx.lineTo(ox + side * (len * 0.42 * q - Math.sin(q * 3.1) * len * 0.1) + wave(q) + side * Math.sin(q * 25) * 1.3, oy - len * q);
+            ctx.closePath(); ctx.fillStyle = i % 3 ? "#5b7f24" : "#7d9a2c"; ctx.strokeStyle = "#23360f"; ctx.lineWidth = 1.3; ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(ox, oy); ctx.quadraticCurveTo(ox + side * len * 0.28, oy - len * 0.45, ox + side * len * 0.42 + wave(1), oy - len * 0.95); ctx.strokeStyle = "rgba(214,232,128,.65)"; ctx.lineWidth = 1; ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(ox + side * 3.5, oy - 3, 3.6, 5, side * 0.7, 0, TAU); ctx.fillStyle = "#c2b03c"; ctx.strokeStyle = "#4c4410"; ctx.fill(); ctx.stroke();
+        }
+        stem(); ctx.strokeStyle = "#4e7a2a"; ctx.lineWidth = 3.6; ctx.stroke();
+        ctx.restore();
+    }
     D("kelp", async c => {
         const kelp = F().boss && F().boss.kelp, els = kelp ? [...kelp].map(k => { const [r, cc] = k.split(",").map(Number); return bossCell(r, cc); }).filter(Boolean) : [];
         els.forEach((el, i) => setTimeout(() => {
-            const r = rect(el), base = { x: r.left + r.width / 2, y: r.bottom + 20 };
-            vine(base, { x: base.x + rnd(-6, 6), y: r.top - 6 }, { color: "#1f7a52", leaf: "#4fc38a", life: 2.4 });
-            spray(base, 5, { color: SEA, shape: "bubble", angle: -Math.PI / 2, spread: 0.4, speed: [20, 60], size: [2, 4], g: -80, life: [0.6, 1.1] });
+            const r = rect(el), x = r.left + r.width / 2, base = r.bottom + 2, h = Math.max(54, r.height * 3.1), seed = rnd(0, 9);
+            add({ life: 2.4, draw(ctx, k, t) {
+                ctx.globalAlpha = k > 0.82 ? (1 - k) / 0.18 : 1;
+                for (const [dx, s, o] of [[-r.width * 0.28, 0.66, 2.1], [r.width * 0.3, 0.76, 4.3], [0, 1, 0]]) drawKelp(ctx, x + dx, base, h * s, t, ease(Math.min(1, k * 2.6)), seed + o);
+                ctx.globalAlpha = 1;
+            } });
+            spray({ x, y: base }, 7, { color: SEA, shape: "bubble", angle: -Math.PI / 2, spread: 0.4, speed: [20, 60], size: [2, 4], g: -80, life: [0.6, 1.1] });
         }, still() ? 0 : i * 120));
-        await hold(1.6);
+        await hold(2.2);
+    });
+    // The boss hacking at the kelp on one square: it thrashes, and torn lengths of kelp drift away
+    D("kelpcut", async c => {
+        const el = c.cells[0] && c.cells[0].el;
+        if (!el) return;
+        const r = rect(el), x = r.left + r.width / 2, base = r.bottom + 2, h = Math.max(48, r.height * 2.8), seed = rnd(0, 9);
+        add({ life: 3, draw(ctx, k, t) {
+            const thrash = (Math.floor(k * 6) !== Math.floor((k - 0.02) * 6) ? 1 : 0) * 3, left = 1 - Math.floor(k * 4) * 0.22;   // shorter after every cut
+            ctx.globalAlpha = k > 0.9 ? (1 - k) / 0.1 : 1;
+            drawKelp(ctx, x - r.width * 0.2 + thrash, base, h * 0.75, t * 2.4, left, seed + 3);
+            drawKelp(ctx, x + r.width * 0.12 - thrash, base, h, t * 2.4, left, seed);
+            ctx.strokeStyle = "rgba(235,255,255,.95)"; ctx.lineWidth = 3; const q = (k * 4) % 1;
+            if (q < 0.3 && k < 0.97) { const y = base - h * left * 0.55; ctx.beginPath(); ctx.moveTo(x - r.width * 0.8 + q * r.width * 4, y - 10 + q * 40); ctx.lineTo(x - r.width * 0.5 + q * r.width * 4, y - 4 + q * 40); ctx.stroke(); }
+            ctx.globalAlpha = 1;
+        } });
+        for (let i = 1; i <= 3; i++) setTimeout(() => {                    // a cut length floats off, tumbling
+            const sx = x + rnd(-8, 8), sy = base - h * (1 - i * 0.22), dir = i % 2 ? 1 : -1, s2 = rnd(0, 9);
+            add({ life: 1.1, draw(ctx, k, t) { ctx.save(); ctx.globalAlpha = 1 - k * k; ctx.translate(sx + dir * k * 50, sy + k * k * 55); ctx.rotate(dir * k * 2.6); drawKelp(ctx, 0, h * 0.12, h * 0.34, t, 1, s2); ctx.restore(); ctx.globalAlpha = 1; } });
+            spray({ x: sx, y: sy }, 6, { color: SEA, shape: "bubble", speed: [30, 90], size: [2, 3.5], g: -70, life: [0.5, 0.9] });
+        }, still() ? 0 : i * 680);
+        await hold(3);
     });
     // Sand Clock: an hourglass appears over the boss and the sand starts to run slow and gold
     D("sandclock", async c => {

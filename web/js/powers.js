@@ -276,7 +276,7 @@ const Powers = (() => {
             { proj: null, aura: ["🌈", "🍀", "✨"], motion: "rise", color: "#ff7b9c", on: "me" }),
         A("sky", "gust", "Gust", "🌬️", "scatter", "A sharp gust across the boss's board.", "Blows one letter out of each of the last 4 words the boss finished.",
             { proj: "🌬️", path: "line", aura: ["💨", "🍃"], motion: "drift", color: "#bfe4ff", on: "boss" }),
-        A("sky", "cloud", "Silver Lining", "☁️", "silver", "Every cloud has a silver lining.", "For 40s, each attack that hits you gives you a right letter.",
+        A("sky", "cloud", "Silver Lining", "☁️", "silver", "Every cloud has a silver lining.", "For 40s, each attack that hits you gives you 2 right letters.",
             { proj: null, aura: ["☁️", "🥈"], motion: "orbit", color: "#d9e2ef", on: "me" }),
         A("sky", "tailwind", "Tailwind", "🪁", "time", "The wind at your back holds your letters in place.", "For 30s, every right letter you type locks in place: the boss's attacks can't erase it.",
             { proj: null, aura: ["🪁", "💨"], motion: "rise", color: "#76c7ff", on: "me" }),
@@ -358,7 +358,7 @@ const Powers = (() => {
             { proj: "🌾", path: "line", aura: ["🌾", "💨"], motion: "drift", color: "#c9a25c", on: "boss" }),
         A("dunes", "bake", "Sun Bake", "☀️", "bake", "The desert sun bakes your word hard.", "Your word's right letters lock in place and its wrong letters crumble away.",
             { proj: null, aura: ["☀️", "✨"], motion: "pop", color: "#ffcf3f", on: "me" }),
-        A("cave", "core", "Magma Core", "🌋", "core", "Heat builds with every right letter.", "For 30s, your 10th right letter erupts on the boss's board and wipes out the word it's on.",
+        A("cave", "core", "Magma Core", "🌋", "core", "Heat builds with every right letter.", "For 30s, your 5th right letter erupts on the boss's board and wipes out the word it's on.",
             { proj: null, aura: ["🌋", "🔥"], motion: "rise", color: "#ff6a1f", on: "me" }),
         A("cave", "embers", "Ember Trail", "🔥", "embers", "Every letter you write is hot enough to burn.", "For 15s, each letter you type burns away the boss's letter in the same square of its board.",
             { proj: null, aura: ["🔥", "✨"], motion: "spark", color: "#ff8a2a", on: "me" }),
@@ -366,7 +366,7 @@ const Powers = (() => {
             { proj: "♨️", path: "line", aura: ["♨️", "💨"], motion: "rise", color: "#ffb02e", on: "boss" }),
         A("cave", "lamp", "Lava Lamp", "🪔", "lamp", "A warm glow over everything you got right.", "Every letter you have right glows for 8 seconds, so you know what to keep.",
             { proj: null, aura: ["🪔", "✨"], motion: "pop", color: "#ffd03e", on: "me" }),
-        // Neon Overdrive: the machine's own current, turned on it. Against Supercharged Glitch (a glass cannon)
+        // Neon Overdrive: the machine's own current, turned on it. Against Supercharged Glitch
         // everything that hits its board hits twice as hard.
         A("overdrive", "fracture", "Fracture", "💥", "fracture", "One crack, right across the glass.", "Knocks a letter out of every row of the boss's board.",
             { proj: "💥", path: "line", aura: ["💥", "✨"], motion: "pop", color: "#23f0ff", on: "boss" }),
@@ -446,7 +446,7 @@ const Powers = (() => {
         carnival: [B("Funhouse Mirror", "🪞", "mirror", 9, "flips your board like a mirror", { proj: "🪞", aura: ["🪞", "✨"], motion: "pop" }),
             B("Confetti Cannon", "🎉", "confetti", 9, "buries half your squares under piles of confetti", { proj: "🎉", aura: ["🎊", "🎉"], motion: "fall" }),
             B("Shell Game", "🥜", "clueswap", 10, "shuffles your clues so they're next to the wrong numbers", { proj: "🥜", aura: ["🔀", "❓"], motion: "swirl" }),
-            B("Cannonball", "💣", "bomb", 8, "fires a bomb onto a square: type its right letter to defuse it", { proj: "💣", aura: ["💥", "🎪"], motion: "pop" }),
+            B("Cannonball", "💣", "bomb", 8, "fires a bomb onto a square that blows a 5×5 area: type the square's right letter to defuse it", { proj: "💣", aura: ["💥", "🎪"], motion: "pop" }),
             B("Ringmaster's Call", "🎩", "taunt", 10, "calls you into the ring: you're stuck on the word it picks", { proj: "🎩", aura: ["🎪", "✨"], motion: "orbit" })],
         arcade: [B("Glitch", "👾", "glitch", 3, "turns 3 of your letters into wrong ones", { proj: "👾", aura: ["▦", "▩"], motion: "spark" }),
             B("Lag Spike", "📶", "lag", 4, "rewinds the last 4 letters you typed", { proj: "📶", aura: ["⏪", "⌛"], motion: "drift" }),
@@ -531,7 +531,7 @@ const Powers = (() => {
             B("False Slag", "🪨", "slag", 1, "casts 3 false letters that look locked in: click each twice to shatter it", { proj: "🪨", aura: ["🔥", "✨"], motion: "pop" }),
             B("Long Fuse", "🔥", "fuse", 14, "lights a fuse along your longest word that burns a letter every 2 seconds: finish a word to snuff it", { proj: "🔥", aura: ["🔥", "✨"], motion: "spark" })],
 
-        // Supercharged Glitch: a glass cannon. Everything it does is fast and hard
+        // Supercharged Glitch: everything it does is fast and hard
         overdrive: [B("Overload Beam", "🎯", "crossbeam", 2, "fires two beams that clear a whole row and a whole column (it shows which while it winds up)", { proj: "🎯", aura: ["⚡", "💥"], motion: "spark" }),
             B("Bit Flip", "🔣", "bitflip", 5, "flips 5 of your right letters into the next letter along", { proj: "🔣", aura: ["0", "1"], motion: "pop" }),
             B("Hard Defrag", "💾", "defrag", 3, "shuffles the letters inside three of your unfinished words", { proj: "💾", aura: ["▦", "▩"], motion: "swirl" }),

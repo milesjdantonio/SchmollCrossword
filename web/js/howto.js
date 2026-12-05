@@ -1737,7 +1737,7 @@ const HowTo = (() => {
         }
         ,
         {
-            title: "Glass Cannon", len: 9500, when: () => Campaign.secretOpen("overdrive"),
+            title: "Supercharged", len: 9500, when: () => Campaign.secretOpen("overdrive"),
             text: "A supercharged boss is fast but fragile. It solves and attacks quicker than any other, but every word you finish knocks 2 letters off its board, and one click stops an attack you can counter.",
             async demo(s) {
                 const b = s.board({ x: 160, y: 80, cell: 40 });

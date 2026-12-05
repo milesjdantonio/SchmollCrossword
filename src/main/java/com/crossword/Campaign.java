@@ -125,7 +125,7 @@ public class Campaign {
             case "rift", "cave" -> { return 5; }
             case "atlantis", "dunes" -> { return 3; }
             case "hollow" -> { return 2; }
-            case "overdrive" -> { return 1; }                    // a glass cannon: one fast, fragile phase
+            case "overdrive" -> { return 1; }                    // one fast, fragile phase
             default -> { }
         }
         int i = SECTIONS.indexOf(section), last = SECTIONS.size() - 1;

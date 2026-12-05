@@ -774,7 +774,7 @@ const Campaign = (() => {
         phases.forEach(([d, size], k) => {
             const t = mine[d + "x" + size];
             if (t) yours = true;
-            total += Math.min(t ? t.reduce((a, b) => a + b, 0) / t.length : par(d, size), botTimeFor(d, size, paceOf(s.world), k + 1) * (glass(s.world) ? GLASS.time : 1));
+            total += Math.min(t ? t.reduce((a, b) => a + b, 0) / t.length : par(d, size), botTimeFor(d, size, paceOf(s.world), k + 1) * (surged(s.world) ? SURGE.time : 1));
         });
         return { phases: phases.length, minutes: Math.max(1, Math.round(total / 60)), yours };
     }
@@ -835,7 +835,7 @@ const Campaign = (() => {
             body.append(U.el("div", { class: "eb-plate dk-boss-plate" }, U.el("div", { class: "dk-vs" },
                 U.el("div", { html: Hero.svg(heroLook()) }), U.el("b", { text: "vs" }), U.el("div", { html: bossSvg(s.world) }))));
             body.append(U.el("p", { class: "dk-taunt", text: `“${b.taunt}”` }));
-            if (glass(s.world)) body.append(U.el("p", { class: "eb-small why" }, icon("bolt"), U.el("span", { text: "Glass cannon: it solves and attacks far faster than any boss, but your words crack its board, its targets take one click and your abilities hit twice as hard." })));
+            if (surged(s.world)) body.append(U.el("p", { class: "eb-small why" }, icon("bolt"), U.el("span", { text: "Supercharged: it solves and attacks far faster than any boss, but your words crack its board, its targets take one click and your abilities hit twice as hard." })));
             if (b.story) body.append(U.el("p", { class: "eb-prose", text: b.story }));
             // its moves: tap one to read what it does
             if (moves.length) {
@@ -2335,11 +2335,11 @@ const Campaign = (() => {
     // ...and faster in every world (world 1: x1.15, world 15: x0.72) and every phase (x0.94 each); on top of that every
     // boss solves 15% faster than it used to
     const BOSS_SPEEDUP = 0.77;
-    // A GLASS CANNON (Supercharged Glitch): it solves in half the time, attacks far more often and with less warning,
+    // SUPERCHARGED (Supercharged Glitch): it solves in half the time, attacks far more often and with less warning,
     // but every word you finish cracks letters off its board, its targets take one click, and your abilities hit twice
     // as hard
-    const GLASS = { time: 0.5, every: 0.6, windup: 0.8, first: 0.6, knock: 2 };
-    const glass = world => world === "overdrive";
+    const SURGE = { time: 0.5, every: 0.6, windup: 0.8, first: 0.6, knock: 2 };
+    const surged = world => world === "overdrive";
     const BOSS_ASSIST = 1.35;         // with Boss Assist on, the boss takes this much longer, to solve and between attacks
     // (the boss's pace is set from the par times levels had before they got 15% longer: bosses didn't change)
     const BOSS_PAR = { easy: 120, medium: 180, hard: 240, challenge: 220, expert: 270 };
@@ -2366,7 +2366,7 @@ const Campaign = (() => {
         bubble: "🫧 Bubbled", dig: "🍂 Digging", quick: "⏳ Sinking", sand: "🏜️ Sandstorm", lava: "🌋 Lava floor", reverse: "⏪ Reversed", worm: "🌀 Wormhole", ghost: "🖊️ Ghost writer",
         haste: "🛩️ Hasted", snowed: "🌨️ Snowed in" };
     // timers on your side (good ones)
-    const MY_BUFFS = { blizzard: "🌨️ Blizzard: keep typing right", sun: "🌱 Words grow letters", tailwind: "🪁 Letters held", lucky: "🌈 Combo locked", fireup: "🔥 Wrong letters burn", hot: "🔥 Words stun", overclock: "⚡ Overclock",
+    const MY_BUFFS = { tide: "🗺️ Wrong letters marked", blizzard: "🌨️ Blizzard: keep typing right", sun: "🌱 Words grow letters", tailwind: "🪁 Letters held", lucky: "🌈 Combo locked", fireup: "🔥 Wrong letters burn", hot: "🔥 Words stun", overclock: "⚡ Overclock",
         cache: "🌰 Acorn cache", hibernate: "💤 Asleep: no mistakes!", conch: "🐚 Conch call", sandclock: "⏳ Sand clock", core: "🌋 Magma core", embers: "🔥 Ember trail", backlash: "⚡ Backlash armed", critical: "🎯 Critical hits",
         armor: "🧊 Frost armor", firewall: "🧱 Firewall", silver: "☁️ Silver lining", calm: "🤫 Boss calmed", chorus: "🎶 Angel chorus" };
     // what each boss move does to you, for the status chips
@@ -2486,11 +2486,11 @@ const Campaign = (() => {
         await fetchMap().catch(() => null);
         const c = current(), d = c && c.difficulty ? c.difficulty : "medium";
         let th = Powers.threat(c ? c.si : 0, MAIN);
-        const cannon = glass(data.playing.world);
-        if (cannon) th = { ...th, every: th.every * GLASS.every, windup: th.windup * GLASS.windup, first: th.first * GLASS.first };
+        const cannon = surged(data.playing.world);
+        if (cannon) th = { ...th, every: th.every * SURGE.every, windup: th.windup * SURGE.windup, first: th.first * SURGE.first };
         // Boss Assist (Settings > Accessibility): campaign bosses solve and attack slower. Not the Boss of the day: its points are ranked.
         const assist = !special() && Settings.get("bossAssist") ? BOSS_ASSIST : 1;
-        const botTime = botTimeFor(d, c ? c.size : 5, c ? paceOf(c.world) : 0) * assist * (cannon ? GLASS.time : 1);
+        const botTime = botTimeFor(d, c ? c.size : 5, c ? paceOf(c.world) : 0) * assist * (cannon ? SURGE.time : 1);
         panel.classList.remove("ko");                    // the last boss you beat stays down; this one starts fresh
         fight = { key, id: Date.now(), world: data.playing.world, th, puzzle: null, letters: null, queue: [], word: null, acc: 0,
             botTime, assist, si: c ? c.si : 0, closest: 0, lead: 0, drips: [], done: [], boss: {}, me: {}, buff: {}, nextMove: th.first, moveIdx: 0, over: false, rate: 1, used: 0,
@@ -2532,7 +2532,7 @@ const Campaign = (() => {
                 mine.intro = false;
                 if (fight !== mine) return;
                 speak(bossOf(mine.world).taunt);
-                if (glass(mine.world)) notice("💥", "Glass Cannon", `It's far faster than any boss, but every word you finish cracks ${GLASS.knock} letters off its board.`, "info", 5600);
+                if (surged(mine.world)) notice("💥", "Supercharged", `It's far faster than any boss, but every word you finish cracks ${SURGE.knock} letters off its board.`, "info", 5600);
                 if (kept) notice("🔒", kept === 1 ? "1 Word Kept" : `${kept} Words Kept`, "Your right words from last time are filled in and locked.", "good", 4200);
             }
             else if (fight && fightOn()) Sound.music(bossSong(fight.world, fight.phase), { v: 0.4, fade: 1.2, fromLoop: true });
@@ -2823,7 +2823,7 @@ const Campaign = (() => {
             setText(wu.querySelector("span"), `${mv.icon} ${mv.name}`);
             name = `⚠ ${mv.icon} ${mv.name} Incoming`;
             time = f.windup.toFixed(1) + "s";
-            how = it && interceptEl ? `Click the ${LOOK_NAME[it.look]}${it.hits > 1 && !glass(f.world) ? ` ${it.hits}×` : ""} to turn it on the boss, or finish a word to block it` : `Finish a word to block it${COUNTER[mv.kind] ? " · if it lands: " + COUNTER[mv.kind] : ""}`;
+            how = it && interceptEl ? `Click the ${LOOK_NAME[it.look]}${it.hits > 1 && !surged(f.world) ? ` ${it.hits}×` : ""} to turn it on the boss, or finish a word to block it` : `Finish a word to block it${COUNTER[mv.kind] ? " · if it lands: " + COUNTER[mv.kind] : ""}`;
             if (warnEl.title !== mv.desc) warnEl.title = mv.desc;
         } else if (noteOn) {
             name = `${note.icon} ${note.title}`;
@@ -2855,6 +2855,7 @@ const Campaign = (() => {
     }
 
     function drawFight() {
+        drawTide();
         if (!fight || panel.hidden) return;
         const f = fight, g = Game.state;
         if (!panel.querySelector(".bp-race")) return;
@@ -2918,7 +2919,7 @@ const Campaign = (() => {
         if (f.thorns) chips.push(["thorns", "", `🌹 Thorns · ${Math.ceil(f.thorns.t)}s · ${COUNTER.thorns}`]);
         if (f.gum) chips.push(["gum", "", `🫧 Gum: click it ${3 - f.gum.hits}× · ${Math.ceil(f.gum.t)}s`]);
         if (f.bombAt) chips.push(["bomb", "", `💣 Bomb! Type the right letter · ${Math.ceil(f.bombAt.t)}s`, f.bombAt.t / 8]);
-        if (f.curse) chips.push(["curse", "", `${glass(f.world) ? "🕰️" : "🦂"} Finish a word · ${Math.ceil(f.curse.t)}s`, f.curse.t / 15]);
+        if (f.curse) chips.push(["curse", "", `${surged(f.world) ? "🕰️" : "🦂"} Finish a word · ${Math.ceil(f.curse.t)}s`, f.curse.t / 15]);
         const now = performance.now(), secs = until => Math.max(0, (until - now) / 1000);
         if (f.barn && f.barn.size) chips.push(["barn", "", `🐚 Barnacles: click each twice · ${f.barn.size} left`]);
         if (f.stash && f.stash.size) chips.push(["stash", "", `🌰 Buried letters: dig up ${f.stash.size}`]);
@@ -3035,7 +3036,7 @@ const Campaign = (() => {
         const cells = Game.cellsOf(f.word), empty = cells.find(([r, c]) => !f.letters[r][c]);
         if (empty && b.kelp && b.kelp.delete(empty[0] + "," + empty[1])) {          // Kelp Forest: 3 seconds to cut through
             b.dig = 3;
-            if (f.cells) Powers.aura(f.cells[empty[0]][empty[1]], ["🌿"], "pop", 3, 700);
+            if (f.cells) Spells.play("kelpcut", { cells: [{ el: f.cells[empty[0]][empty[1]] }], area: bossBoardEl(), from: U.center(boardArea()), to: U.center(f.cells[empty[0]][empty[1]]) });
             return false;
         }
         if (empty) write(empty);
@@ -3138,11 +3139,11 @@ const Campaign = (() => {
         f.combo = f.me.comboban > 0 ? 1 : f.buff.lucky > 0 || now - f.lastWordAt < COMBO_GAP ? f.combo + 1 : 1;
         f.myWords = (f.myWords || 0) + 1;
         f.lastMyWord = cells;
-        if (f.curse) { f.curse = null; bossLose(2); floatText(glass(f.world) ? "Timer stopped! The crash hits the machine 🕰️" : "Cured! The poison flows back into the boss 🦂", true); }
+        if (f.curse) { f.curse = null; bossLose(2); floatText(surged(f.world) ? "Timer stopped! The crash hits the machine 🕰️" : "Cured! The poison flows back into the boss 🦂", true); }
         if (f.wish) { f.wish = false; bossLose(cells.length); floatText(`Wish granted! The boss loses ${cells.length} letters 🌠`, true); Powers.aura(bossBoardEl(), ["🌠", "✨"], "pop", 10, 900); }
         counterOnWord();
-        if (glass(f.world) || f.buff.critical > 0) {
-            const n = (glass(f.world) ? GLASS.knock : 0) + (f.buff.critical > 0 ? (glass(f.world) ? 6 : 3) : 0), had = bossFilled().length;
+        if (surged(f.world) || f.buff.critical > 0) {
+            const n = (surged(f.world) ? SURGE.knock : 0) + (f.buff.critical > 0 ? (surged(f.world) ? 6 : 3) : 0), had = bossFilled().length;
             bossLose(n);
             const lost = had - bossFilled().length;
             if (lost) { floatText(`Crack! The boss loses ${lost} ${lost === 1 ? "letter" : "letters"} 💥`); Powers.aura(bossBoardEl(), ["💥", "✨"], "pop", 5, 700); }
@@ -3338,7 +3339,7 @@ const Campaign = (() => {
         const portrait = portraitEl();
         if (portrait) U.restart(portrait, a.fx.on === "me" ? "buff" : "hit");
         const bossBefore = f.letters.map(r => [...r]), myBefore = Game.state.letters.map(r => [...r]);
-        if (glass(f.world)) hitTwice(a); else applyAbility(a);
+        if (surged(f.world)) hitTwice(a); else applyAbility(a);
         // the big effect (spells.js), aimed at the squares this ability just changed
         if (a.fx.on === "me") Spells.play(a.kind, { cells: myChanges(myBefore), area: document.getElementById("board"), from: U.center(boardArea()), to: U.center(document.getElementById("board")) });
         else Spells.play(a.kind, { cells: bossChanges(bossBefore), area: bossBoardEl(), from: U.center(boardArea()), to: U.center(bossBoardEl()) });
@@ -3346,7 +3347,7 @@ const Campaign = (() => {
         updateHp();
         drawFight();
     }
-    // against a glass cannon an ability hits twice as hard: as many letters again, and its timers on the boss doubled
+    // against a supercharged boss an ability hits twice as hard: as many letters again, and its timers on the boss doubled
     function hitTwice(a) {
         const f = fight, had = bossFilled().length, timers = { ...f.boss };
         applyAbility(a);
@@ -3466,7 +3467,7 @@ const Campaign = (() => {
                 if (best) { Game.fillCells(best[1].slice(0, 5)); floatText(`Every ${best[0]} you needed 🦪`); }
                 break;
             }
-            case "tidechart": showTideChart(); break;            // Tide Chart: how many letters each clue still needs
+            case "tidechart": f.buff.tide = 10; break;           // Tide Chart: see drawTide
             case "conch": f.buff.conch = 15; f.conchAcc = 0; break;            // Conch Call: see the fight's clock
             case "kelp": {                                       // Kelp Forest: 5 empty squares of the boss's next words, 3s each to cut through
                 const ahead = [f.word, ...f.queue.filter(e => e !== f.word && !f.done.includes(e))].filter(Boolean), cells = [];
@@ -3770,7 +3771,7 @@ const Campaign = (() => {
     }
     function spawnIntercept(f, mv) {
         removeIntercept();
-        const it = INTERCEPT[mv.kind] && { ...INTERCEPT[mv.kind], ...(glass(f.world) ? { hits: 1 } : {}) };
+        const it = INTERCEPT[mv.kind] && { ...INTERCEPT[mv.kind], ...(surged(f.world) ? { hits: 1 } : {}) };
         if (!it || f.windup < 1) return;                // Silent Wings: no warning, no target
         let left = it.hits, p = randomSpot(), a = Math.random() * Math.PI * 2, prev = performance.now();
         const speed = 45 + (f.si || 0) * 9;
@@ -4024,8 +4025,8 @@ const Campaign = (() => {
         if (!f.unmarked) Game.markBossChanges(myBefore);    // what it erased or changed stays marked until you fix it (not the trident's)
         Spells.play("m-" + mv.kind, { cells: myChanges(myBefore), area: selfMove ? (portrait || panel) : document.getElementById("board"),
             from: U.center(portrait || panel), to: U.center(selfMove ? (portrait || panel) : document.getElementById("board")) });
-        if (f.buff.silver > 0 && !selfMove) { Game.giveLetters(1); floatText("+1 right letter ☁️"); }           // Silver Lining
-        if (f.buff.backlash > 0 && !selfMove) { const had = bossFilled().length; bossLose(glass(f.world) ? 8 : 4); floatText(`Backlash! The boss loses ${had - bossFilled().length} letters ⚡`); Powers.aura(bossBoardEl(), ["⚡", "💥"], "pop", 8, 800); }
+        if (f.buff.silver > 0 && !selfMove) { Game.giveLetters(2); floatText("+2 right letters ☁️"); }           // Silver Lining
+        if (f.buff.backlash > 0 && !selfMove) { const had = bossFilled().length; bossLose(surged(f.world) ? 8 : 4); floatText(`Backlash! The boss loses ${had - bossFilled().length} letters ⚡`); Powers.aura(bossBoardEl(), ["⚡", "💥"], "pop", 8, 800); }
         speak(U.pick(["Take that!", "Ha! Try writing now!", b.taunt]));
         applyMe();
         updateHp();
@@ -4602,17 +4603,26 @@ const Campaign = (() => {
         const was = cells.map(([r]) => g.letters[r][c]), moved = was.slice(-1).concat(was.slice(0, -1));
         bossWipe(cells.map(([r], i) => [r, c, moved[i]]).filter((x, i) => moved[i] !== was[i]));
     }
-    // Tide Chart: a number on every clue, how many of its letters are still wrong or missing (10 seconds)
-    function showTideChart() {
-        const g = Game.state;
-        document.querySelectorAll(".clues .tide-n").forEach(n => n.remove());
+    // Tide Chart: while it lasts, every wrong letter on your board is marked and every clue shows how many of its
+    // letters are still wrong or missing. Both keep up as you type.
+    function drawTide() {
+        const g = Game.state, on = !!(fight && fight.buff.tide > 0);
+        if (!on && !(fight && fight.tideShown)) return;
+        if (fight) fight.tideShown = on;
+        if (!g.puzzle) return;
+        for (let r = 0; r < g.puzzle.size; r++) for (let c = 0; c < g.puzzle.size; c++) {
+            const el = Game.cellEl(r, c), bad = on && !!g.letters[r][c] && g.letters[r][c] !== g.puzzle.solution[r][c] && !Game.isLocked(r, c);
+            if (el && el.classList.contains("tide-wrong") !== bad) el.classList.toggle("tide-wrong", bad);
+        }
         for (const e of [...g.puzzle.across, ...g.puzzle.down]) {
             const item = g.clueItems.get(e);
             if (!item) continue;
-            const left = Game.cellsOf(e).filter(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]).length;
-            item.append(U.el("span", { class: "tide-n" + (left ? "" : " ok"), "aria-hidden": "true", text: left ? String(left) : "✓" }));
+            let n = item.querySelector(".tide-n");
+            if (!on) { if (n) n.remove(); continue; }
+            const left = Game.cellsOf(e).filter(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]).length, text = left ? String(left) : "✓";
+            if (!n) item.append(n = U.el("span", { class: "tide-n", "aria-hidden": "true" }));
+            if (n.textContent !== text) { n.textContent = text; n.classList.toggle("ok", !left); }
         }
-        setTimeout(() => document.querySelectorAll(".clues .tide-n").forEach(n => n.remove()), 10000);
     }
     function sendBirds(f, art = DOVE) {
         const g = Game.state;
@@ -4915,6 +4925,7 @@ const Campaign = (() => {
             cell.classList.toggle("piled", on("confetti") && !!f.piles && f.piles.has(id));
             cell.classList.toggle("gummed", !!(f && f.gum && f.gum.cells.has(id)));
             cell.classList.toggle("bombed", !!(f && f.bombAt && f.bombAt.r === r && f.bombAt.c === c));
+            cell.classList.toggle("bomb-zone", !!(f && f.bombAt && Math.abs(f.bombAt.r - r) <= 2 && Math.abs(f.bombAt.c - c) <= 2));
             cell.classList.toggle("glitch-open", glitches.has(id));
             cell.classList.toggle("shift-open", !!slid && slid.has(id));
             cell.classList.toggle("ray-target", !!(f && f.pending && ["judgment", "crossbeam"].includes(f.pending.kind) && f.rays && f.rays.includes(r)));
@@ -4946,6 +4957,8 @@ const Campaign = (() => {
         for (const b of [...birds]) if (b.puzzle !== Game.state.puzzle) dropBird(b);
         if (birds.length && !on("ascend") && !on("thieves")) for (const b of [...birds]) if (b.held) flyAway(b);
     }
+    // the Cannonball's blast: a 5x5 area round the square it sits on
+    const blastArea = (r, c) => [-2, -1, 0, 1, 2].flatMap(dr => [-2, -1, 0, 1, 2].map(dc => [r + dr, c + dc]));
     function clearMe(keepShield = false) {
         if (fight && !keepShield) { fight.me = {}; fight.thorns = null; }
         const f = fight, m = f ? f.me : {};
@@ -4974,7 +4987,7 @@ const Campaign = (() => {
         if (fight) fight.rays = null;
         if (board) board.classList.remove("fx-smudge", "fx-frozen");
         flareEl.classList.remove("on");
-        document.querySelectorAll("#board .cell").forEach(n => { n.classList.remove("buried", "crusted", "slagged", "bubbled", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "pillared", "cinder", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered"); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
+        document.querySelectorAll("#board .cell").forEach(n => { n.classList.remove("buried", "crusted", "slagged", "bubbled", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "pillared", "cinder", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong"); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
         document.querySelectorAll("#board .ghost-ltr, #board .mask-ltr").forEach(n => n.remove());
         if (!keepShield) document.querySelectorAll("#board .lamp-lit").forEach(n => n.classList.remove("lamp-lit"));   // (Clear Water leaves your lamp lit)
         if (savedClues) {
@@ -5096,7 +5109,7 @@ const Campaign = (() => {
         // the secret worlds' abilities
         if (f.buff.hibernate > 0 && wrongL) { f.buff.hibernate = 0; f.boss.freeze = 0; floatText("A wrong letter woke it up!", false); }
         if (f.buff.sandclock > 0 && letter) f.sandStreak = rightL ? (f.sandStreak || 0) + 1 : 0;
-        if (f.buff.core > 0 && rightL && (f.coreN = (f.coreN || 0) + 1) >= 10) {      // Magma Core: 10 right letters, then it erupts
+        if (f.buff.core > 0 && rightL && (f.coreN = (f.coreN || 0) + 1) >= 5) {       // Magma Core: 5 right letters, then it erupts
             f.buff.core = 0; f.coreN = 0;
             const e = f.word || f.done[f.done.length - 1];
             if (e) wipe(Game.cellsOf(e), true);
@@ -5308,14 +5321,16 @@ const Campaign = (() => {
         if (f.bombAt && (f.bombAt.t -= dt) <= 0) {                           // the Cannonball goes off
             const { r, c } = f.bombAt, n = g.puzzle.size;
             f.bombAt = null;
-            const hit = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].map(([dr, dc]) => [r + dr, c + dc])
+            const hit = blastArea(r, c)
                 .filter(([r2, c2]) => r2 >= 0 && c2 >= 0 && r2 < n && c2 < n && g.puzzle.solution[r2][c2] !== "." && g.letters[r2][c2] && !Game.isLocked(r2, c2));
             hit.forEach(([r2, c2]) => { const el = Game.cellEl(r2, c2); if (el) U.restart(el, "scorched"); });
             bossWipe(hit.map(([r2, c2]) => [r2, c2, ""]));
             const at = Game.cellEl(r, c);
             if (at) { const p = U.center(at); FX.burst({ x: p.x, y: p.y, n: 50, colors: ["#ff9f1c", "#ff3d00", "#ffd23f", "#2b2233"], shape: "star", speed: [150, 500], gravity: 300, life: [0.5, 1], size: [4, 9] }); }
             Sound.custom(Powers.MOVES.carnival.find(m => m.kind === "bomb").sound);
-            FX.shake(12, 500);
+            if (at) { const p = U.center(at), reach = at.offsetWidth * 2.9; FX.ring({ x: p.x, y: p.y, color: "#ff9f1c", r: reach, life: 0.6 }); FX.ring({ x: p.x, y: p.y, color: "#ffd23f", r: reach * 0.65, life: 0.45 }); }
+            hit.forEach(([r2, c2], i) => { const el = Game.cellEl(r2, c2); if (el) setTimeout(() => { const q = U.center(el); FX.burst({ x: q.x, y: q.y, n: 5, colors: ["#ff9f1c", "#2b2233", "#ffd23f"], speed: [80, 220], gravity: 400, life: [0.35, 0.7], size: [3, 6] }); }, Math.hypot(...[0, 1].map(k => [r2 - r, c2 - c][k])) * 60); });
+            FX.shake(18, 700);
         }
         if (f.curse && (f.curse.t -= dt) <= 0) {                              // Scorpion Sting: no word in time, and the poison wipes yours
             f.curse = null;
@@ -5525,7 +5540,7 @@ const Campaign = (() => {
             case "start": {
                 const own = typeof Companions !== "undefined" ? (boss ? Companions.boss(c.world, "before") : Companions.level(c.world, c.level)) : null;
                 const rule = boss && c.world === "rift" ? `${b.name} wants the whole Everbook. Solve your board before it solves its own, and watch for the rows its rays are aiming at!`
-                    : boss && glass(c.world) ? "It's fast, but it's made of glass. Every word you finish cracks its board, so keep them coming!"
+                    : boss && surged(c.world) ? "It's fast, but it can't take a hit. Every word you finish cracks its board, so keep them coming!"
                     : riftLevel(Game.state.puzzle) ? `${b.name} is watching. Finish words to push the ${Corruption.theme(c.world).label.toLowerCase()} back, and fight off its tricks!`
                     : boss ? `${pageHolder(pageOf(c.world)) === c.world && !pageWon(pageOf(c.world)) ? `${b.name} has the ${pageName(pageOf(c.world))} page.` : `${b.name} wants a rematch.`} Solve your board before it solves its own, and finish a word fast when it winds up an attack!`
                     : lesson ? `Lesson: ${lesson.name}. ${lesson.tip}` : null;

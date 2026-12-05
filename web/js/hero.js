@@ -41,7 +41,7 @@ const Hero = (() => {
     const ITEMS = ["Nothing", "Pencil", "Book", "Star Wand", "Lantern", "Magnifier", "Sword", "Shield", "Balloon", "Umbrella", "Key", "Flag", "Ice Cream", "Fishing Rod", "Trophy",
         "Giant Eraser", "Watering Can", "Owl Plush", "Lollipop", "Trident", "Ice Axe", "Lightning Bolt", "Kite", "Ankh Staff", "Popcorn", "Game Controller", "Ghost Friend", "Wrench", "Torch", "Telescope", "Feather Quill",
         "Giant Acorn", "Conch Shell", "Hourglass", "Pickaxe",
-        "Golden Pencil", "Compass", "Glass Cannon"];
+        "Golden Pencil", "Compass", "Volt Blaster"];
     const PARTS = { body: BODIES, eyes: EYES, mouth: MOUTHS, face: FACES, top: TOPS, outfit: OUTFITS, item: ITEMS };
 
 
@@ -283,7 +283,7 @@ const Hero = (() => {
         outfit: { front: (c, S) => { const y = S.mouthY + 16, w = Math.min(S.w - 4, 50), low = Math.min(198, y + 38);
             return [`M${120 - w} ${y} Q112 ${y + 6} ${120 + w - 6} ${low}`, `M${120 + w} ${y} Q128 ${y + 6} ${120 - w + 6} ${low}`].map(d => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f6ff3a" stroke-width="2.5" stroke-dasharray="6 9" stroke-linecap="round"/>`).join("") +
                 `<g class="bz-glow"><circle cx="120" cy="${y + 17}" r="18" fill="#23f0ff" opacity=".25"/><circle cx="120" cy="${y + 17}" r="11" fill="#23f0ff" ${st(3.5)}/></g><circle cx="117" cy="${y + 14}" r="3.5" fill="#fff"/>`; } },
-        // a little cannon with a glass barrel, a filament burning inside
+        // a little blaster with a clear barrel, a filament burning inside
         item: () => `<g transform="translate(206 106)"><g transform="rotate(-24)"><path d="M-14 -22 L18 -28 Q26 -20 18 -12 L-14 -14Z" fill="#dff3ff" fill-opacity=".55" ${st(3.5)}/><path d="M-10 -18 l5 -5 5 6 5 -7 5 6 4 -4" fill="none" stroke="#ff2a4d" stroke-width="2.5" stroke-linejoin="round"/><rect x="-21" y="-24" width="8" height="12" rx="3" fill="#ff2a4d" ${st(3)}/><path d="M-8 -24 L14 -27" stroke="#fff" stroke-width="2" opacity=".8"/></g>` +
             `<path d="M-14 -6 L10 -10 L14 0 H-16Z" fill="#5a1024" ${st(3)}/><circle cx="-3" cy="2" r="10" fill="#2a0812" ${st(3.5)}/><circle cx="-3" cy="2" r="3" fill="#f6ff3a"/><g class="bz-glow"><path d="${star(22, -44, 9, 3.5)}" fill="#f6ff3a" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/></g></g>`
     };

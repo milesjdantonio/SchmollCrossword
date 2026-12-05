@@ -1342,7 +1342,7 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 :is(#board .cell, #clue-bar .cb-slot).lava-col::after { content: ""; position: absolute; inset: -1px; z-index: 3; border-radius: inherit; pointer-events: none;
     background: linear-gradient(180deg, rgba(255, 210, 90, .85), rgba(255, 90, 20, .85) 55%, rgba(170, 30, 5, .9)); background-size: 100% 200%;
     box-shadow: inset 0 0 12px rgba(255, 240, 160, .8), 0 0 14px rgba(255, 90, 20, .7); animation: lava-flow 1.6s linear infinite; mix-blend-mode: multiply; }
-@keyframes lava-flow { to { background-position: 0 200%; } }
+@keyframes lava-flow { from { background-position: 0 200%; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { :is(#board .cell, #clue-bar .cb-slot).lava-col::after { animation: none; } }
 :is(#board .cell, #clue-bar .cb-slot).thorny::after { content: ""; position: absolute; inset: 0; z-index: 3; background: var(--g-rose) center / 62% no-repeat, rgba(70, 120, 60, .35); border-radius: inherit; }
 #board .cell .ghost-ltr, #board .cell .cheat-ltr { position: absolute; inset: 0; display: grid; place-items: center; font: 800 1.6em var(--font-body); pointer-events: none; }
@@ -1395,6 +1395,7 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
     background: radial-gradient(circle at 20% 30%, #ff5c6c 0 12%, transparent 13%), radial-gradient(circle at 70% 25%, #ffd23f 0 14%, transparent 15%), radial-gradient(circle at 40% 75%, #4fc3f7 0 13%, transparent 14%),
         radial-gradient(circle at 80% 70%, #7be36b 0 12%, transparent 13%), radial-gradient(circle at 55% 50%, #c08bff 0 12%, transparent 13%), #fff3d6; }
 :is(#board .cell, #clue-bar .cb-slot).gummed::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; background: var(--g-bubble) center / 60% no-repeat, rgba(255, 140, 200, .75); cursor: pointer; }
+:is(#board .cell, #clue-bar .cb-slot).bomb-zone:not(.bombed)::before { content: ""; position: absolute; inset: 1px; z-index: 2; border-radius: inherit; pointer-events: none; background: rgba(255, 110, 20, .16); border: 2px dashed rgba(216, 70, 10, .75); }
 :is(#board .cell, #clue-bar .cb-slot).bombed::after { content: ""; position: absolute; inset: 0; z-index: 3; background: var(--g-bomb) center / 64% no-repeat; animation: bp-blink .3s infinite alternate; pointer-events: none; }
 :is(#board .cell, #clue-bar .cb-slot).clouded::after { content: ""; position: absolute; inset: -2px; z-index: 3; border-radius: 40%; background: radial-gradient(circle, #fff 40%, #eef4fb 70%); }
 #board .cell.masked .ltr { color: transparent !important; }
@@ -1799,6 +1800,8 @@ html.boss-fumes .clues li:not(.active) { filter: blur(3.5px); opacity: .55; tran
 /* Tide Chart (an ability): how many letters each clue still needs */
 .clues .tide-n { margin-left: 8px; display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #1f8fb8; color: #fff; font: 800 .78rem var(--font-body); vertical-align: middle; }
 .clues .tide-n.ok { background: var(--good); }
+/* Tide Chart marks the wrong letters: sea water pooling in the square, ringed in teal */
+#board .cell.tide-wrong { box-shadow: inset 0 0 0 3px #12a4b8, inset 0 -9px 0 -2px rgba(18, 164, 184, .45); color: #c2304a; }
 @media (prefers-reduced-motion: reduce) { :is(#board .cell, #clue-bar .cb-slot).sunk::after, :is(#board .cell, #clue-bar .cb-slot).pillared, :is(#board .cell, #clue-bar .cb-slot).cinder::before, :is(#board .cell, #clue-bar .cb-slot).molten .ltr { animation: none; } }
 
 /* a world on the Atlas with its secret world still to find: a gold plate */
@@ -1868,7 +1871,7 @@ html.boss-fumes .clues li:not(.active) { filter: blur(3.5px); opacity: .55; tran
 @keyframes heat-swim { 0%, 100% { transform: translateX(0) skewX(0deg); } 25% { transform: translateX(2px) skewX(-5deg); } 75% { transform: translateX(-2px) skewX(5deg); } }
 @media (prefers-reduced-motion: reduce) { .clues.fx-heatwave li { animation: none; transform: skewX(-5deg); } }
 /* Kelp Forest on the boss's board */
-.bp-cell.kelp { box-shadow: inset 0 0 0 2px #2f9e6a; background-image: linear-gradient(to top, rgba(47, 158, 106, .75), rgba(47, 158, 106, .15)); }
+.bp-cell.kelp { box-shadow: inset 0 0 0 2px #2f9e6a; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M12 42C4 32 18 24 11 14S12 3 12 3M28 42c9-11-6-19 2-28s-2-10-2-10' stroke='%2317402a' stroke-width='6.5'/%3E%3Cpath d='M12 42C4 32 18 24 11 14S12 3 12 3M28 42c9-11-6-19 2-28s-2-10-2-10' stroke='%236d9128' stroke-width='3.6'/%3E%3C/g%3E%3Cg fill='%237d9a2c' stroke='%2323360f'%3E%3Cpath d='M11 31q10-1 12-11q-10 1-12 11zM12 18Q3 16 2 7q9 1 10 11zM29 30q-10-3-10-13q10 3 10 13zM30 15q8-1 9-10q-9 1-9 10z'/%3E%3C/g%3E%3Cg fill='%23c2b03c' stroke='%234c4410'%3E%3Ccircle cx='11' cy='31' r='2.4'/%3E%3Ccircle cx='30' cy='15' r='2.4'/%3E%3C/g%3E%3C/svg%3E") center bottom / 100% 100% no-repeat, linear-gradient(to top, #1d6b62, #8fd4cc); }
 
 /* the secret bosses' later moves: what's on your squares */
 :is(#board .cell, #clue-bar .cb-slot):is(.buried, .crusted, .slagged, .bubbled, .sinking, .fusing) { position: relative; }
