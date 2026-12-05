@@ -6,7 +6,8 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 ## Ready for you
 
 - [ ] **Clues:** the last batch of one-word clues is rewritten (about 3,500). Which ones counted as vague was my
-      judgment; if a campaign clue still feels like a coin toss, report it from the puzzle and I'll fix it.
+      judgment, and a reread after writing them found some that didn't even fit their answer (fixed; the tests can't
+  catch that kind of mistake). If a clue feels wrong or like a coin toss, report it from the puzzle and I'll fix it.
 
 - [ ] **Two speed items I closed without building (say if you want them):** moving the world backgrounds into a
       background thread (a rewrite of all 21 scenes), and bundling the scripts into one file (5% smaller first
