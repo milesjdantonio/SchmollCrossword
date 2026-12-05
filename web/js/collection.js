@@ -1,7 +1,7 @@
 // The Collection: looks for you and your board, won from the quests' boxes (quests.js, boxes.js) or bought with coins.
 //   Player icons and banners: your look on your account and the leaderboard (drawn by cosmetics.js).
 //   Board colours: 100 of them, for any world's board (its squares, the lines between them, the black squares and
-//   the letters), in families, each common, uncommon, rare, epic or legendary. Legendary ones only come from boxes.
+//   the letters), in families, each common, uncommon, rare, epic or legendary. Coins buy only common and uncommon rewards.
 //   Letter styles: the lettering on the board, in the game's own fonts.
 //   Win effects: a burst over the board when you solve. Typing trails: a puff from each letter you type.
 //   Highlights: the colours of the square and the word you're on.
@@ -13,7 +13,7 @@
 const Collection = (() => {
     const RARITY = { c: "common", u: "uncommon", r: "rare", e: "epic", l: "legendary" };
     const RARITIES = ["common", "uncommon", "rare", "epic", "legendary"];
-    const PRICE = { common: 80, uncommon: 130, rare: 200, epic: 450, legendary: null };
+    const PRICE = { common: 80, uncommon: 130, rare: null, epic: null, legendary: null };     // (null: only from boxes)
     const RARITY_NAME = { common: "Common", uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };
     const RARITY_COLOR = { common: "#8a8f98", uncommon: "#3aa860", rare: "#2f7ad8", epic: "#8a4fd0", legendary: "#e0a020" };
     // (the plainer half of the commons are uncommon)

@@ -18,6 +18,7 @@ REVIEW.md not listed here was passed.
 - [ ] A new song for Rainy City level 3 (drop "Giant Steps but Smooth")
 - [ ] Performance (note for later, the user: "put it in progress.md for now"): much more work to keep the page
       efficient and not laggy; may need rewrites, as another of their repos did
+- [x] (sent later) Coins buy only Common and Uncommon rewards; Rare, Epic and Legendary only come from boxes
 
 On hold with the user: clue writing and difficulty review; changelog; Render split and the Chrome bug (at the final
 push); their API key on the host.

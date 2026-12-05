@@ -1018,7 +1018,7 @@ const HowTo = (() => {
             }
         },
         {
-            title: "The Collection", len: 11500, text: "Everything you can win or buy with coins: player icons, banners, board colours, fonts, win effects, typing trails and highlights. Open it from the menu beside your account. Legendary things only come from boxes.",
+            title: "The Collection", len: 11500, text: "Everything you can win or buy with coins: player icons, banners, board colours, fonts, win effects, typing trails and highlights. Open it from the menu beside your account. Coins buy Common and Uncommon things; Rare, Epic and Legendary only come from boxes.",
             async demo(s) {
                 const b = s.board({ x: 40, y: 40, cell: 40 });
                 b.fill(b.entries.filter(e => e.dir === "across").slice(0, 3));
@@ -1032,14 +1032,14 @@ const HowTo = (() => {
                 s.cursor.show(580, 340);
                 s.sub("Dress up your board in the Collection");
                 await s.wait(1200);
-                for (const [i, k] of [[1, 0], [5, 1]]) {
+                for (const [i, k] of [[1, 0], [2, 1]]) {
                     await s.cursor.click(swatches[i]);
                     swatches.forEach(w => w.classList.remove("on")); swatches[i].classList.add("on");
                     paint(picks[i]); s.pop(b.el);
-                    if (k) { coins.textContent = "170 coins"; s.pop(coins, "ht-flash"); s.sub("Buy with coins from the campaign and quests"); }
+                    if (k) { coins.textContent = "170 coins"; s.pop(coins, "ht-flash"); s.sub("Coins buy Common and Uncommon ones"); }
                     await s.wait(1300);
                 }
-                s.sub("Or win them in boxes: the legendary ones only there");
+                s.sub("Rare, Epic and Legendary ones only come from boxes");
                 await s.cursor.click(swatches[6]);
                 swatches.forEach(w => w.classList.remove("on")); swatches[6].classList.add("on");
                 paint(picks[6]); s.pop(b.el);
