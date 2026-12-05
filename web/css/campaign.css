@@ -1774,12 +1774,9 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 :is(#board .cell, #clue-bar .cb-slot).sunk::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
     background: radial-gradient(circle, #2a1a0a 0, #5a3818 45%, #c98a3c 80%, rgba(201, 138, 60, 0) 100%); animation: sink-spin 2.4s linear infinite; }
 @keyframes sink-spin { to { filter: hue-rotate(10deg) brightness(.9); transform: rotate(360deg); } }
-/* Cinders: a wrong letter there burns away */
 /* Molten Letters: melting unless you retype them */
 :is(#board .cell, #clue-bar .cb-slot).molten .ltr { animation: molten-drip 6s linear forwards; color: #e2481a; }
 @keyframes molten-drip { to { transform: translateY(18%) scaleY(1.25); opacity: .25; filter: blur(1px); } }
-/* Sulfur Fumes: every clue but yours lost in smoke */
-/* Lava Lamp (an ability): every right letter glows */
 /* Tide Chart (an ability): how many letters each clue still needs */
 .clues .tide-n { margin-left: 8px; display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #1f8fb8; color: #fff; font: 800 .78rem var(--font-body); vertical-align: middle; }
 .clues .tide-n.ok { background: var(--good); }
@@ -2187,7 +2184,7 @@ html.trident-thrown :is(.bp-portrait, .rb-boss-face, .boss-arena) .bz-trident { 
 @keyframes prism-turn { from { transform: scaleX(1) rotate(-6deg); } to { transform: scaleX(.45) rotate(6deg); } }
 @keyframes prism-chip { to { opacity: .35; } }
 
-.magma-heart { position: absolute; z-index: 27; right: -30px; top: -34px; width: 94px; height: 94px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: opacity .5s, scale .5s; animation: sea-in .6s ease backwards; }
+.magma-heart { position: absolute; z-index: 60; right: -8px; top: -86px; width: 80px; height: 80px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: opacity .5s, scale .5s; animation: sea-in .6s ease backwards; }
 .magma-heart svg { position: relative; display: block; width: 100%; overflow: visible; filter: drop-shadow(0 0 12px rgba(255, 90, 30, .9)); animation: heart-beat var(--beat) ease-out var(--late, 0ms) infinite; }
 .magma-heart .mh-ring { position: absolute; inset: 4px; border: 4px solid #ffe08a; border-radius: 50%; box-shadow: 0 0 10px #ff8a2a; animation: heart-ring var(--beat) linear var(--late, 0ms) infinite; pointer-events: none; }
 .magma-heart b { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); padding: 1px 9px; border-radius: 999px; background: #2a0602; color: #ffe9c8; font: 900 .85rem "Nunito", sans-serif; }
@@ -2197,7 +2194,7 @@ html.trident-thrown :is(.bp-portrait, .rb-boss-face, .boss-arena) .bz-trident { 
 .magma-heart.burst { opacity: 0; scale: 2.2; pointer-events: none; }
 @keyframes heart-beat { 0% { transform: scale(1.22); } 14% { transform: scale(.94); } 24% { transform: scale(1.08); } 40%, 86% { transform: scale(1); } 100% { transform: scale(1.22); } }
 @keyframes heart-ring { 0% { transform: scale(1); opacity: 1; } 6% { opacity: 0; } 22% { transform: scale(2.1); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-@media (max-width: 700px) { .magma-heart { right: -4px; top: -28px; width: 70px; height: 70px; } }
+@media (max-width: 700px) { .magma-heart { right: -4px; top: -62px; width: 60px; height: 60px; } }
 @keyframes cd-heart-no { 25% { translate: -8px 0; } 70% { translate: 7px 0; } }
 #board .cell.waxed { animation: wax-set .9s ease; }
 @keyframes wax-set { 0%, 60% { background: radial-gradient(circle at 40% 35%, #ffe9a8, #ff9a2e 60%, #d9481a); border-radius: 50%; } }

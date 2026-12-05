@@ -374,7 +374,7 @@ const Powers = (() => {
             { proj: null, aura: ["🔥", "✨"], motion: "spark", color: "#ff8a2a", on: "me" }),
         A("cave", "vent", "Vent", "♨️", "vent", "Let all that pressure out at once.", "Spends your combo: the boss's board loses 2 letters for each point of it (up to 10).",
             { proj: "♨️", path: "line", aura: ["♨️", "💨"], motion: "rise", color: "#ffb02e", on: "boss" }),
-        A("cave", "lamp", "Lava Lamp", "🪔", "lamp", "What doesn't belong floats up and finds where it does.", "Up to 8 of your wrong letters float up like wax and settle, locked, into squares that need them; the rest melt away. With nothing wrong, it fills 2 squares.",
+        A("cave", "lamp", "Lava Lamp", "🪔", "lamp", "What doesn't belong floats up and finds where it does.", "Up to 8 of your wrong letters float up their column like wax: one that finds a square above needing it settles there, locked, and the rest melt away. With nothing wrong, it fills 2 squares.",
             { proj: null, aura: ["🪔", "✨"], motion: "pop", color: "#ffd03e", on: "me" }),
         // Neon Overdrive: the machine's own current, turned on it. Against Supercharged Glitch
         // everything that hits its board hits twice as hard.
@@ -631,7 +631,7 @@ const Powers = (() => {
     // caller names only picks WHAT is drawn (fire = embers, leaves = leaves, water = drops...), never the emoji itself.
     const KIT = () => (typeof Spells !== "undefined" && Spells.kit && Spells.kit.spray ? Spells.kit : null);
     const LOOK = {
-        "🔥": ["ember", ["#ffcf3f", "#ff7a1f", "#ff3d00"]], "♨️": ["glow", ["rgba(255,160,90,.7)", "rgba(200,190,190,.6)"]], "🌋": ["ember", ["#ff6a00", "#ffcf3f"]],
+        "🔥": ["ember", ["#ffcf3f", "#ff7a1f", "#ff3d00"]], "♨️": ["glow", ["rgba(255,160,90,.7)", "rgba(200,190,190,.6)"]], "🌋": ["ember", ["#ff6a00", "#ffcf3f"]], "🪨": ["crumb", ["#8d6f60", "#c9ab98", "#57413a"]], "💎": ["star", ["#e0faff", "#7fd8ff"]], "❤️": ["heart", ["#ff5a1f", "#ff9a5a"]], "🟥": ["square", ["#c8301a", "#3a1a14", "#ff7a1f"]], "🫠": ["drop", ["#ff8a2a", "#ffcf6a"]],
         "🍂": ["leaf", ["#e07a2e", "#c4561f", "#f2b53c"]], "🍁": ["leaf", ["#d9542a", "#a8452a"]], "🌱": ["leaf", ["#7be36b", "#3fbf6b"]], "🌿": ["leaf", ["#3f8f3a", "#6fbf4a"]],
         "🌼": ["petal", ["#ffd23f", "#fff3a0"]], "🌸": ["petal", ["#ffc1d9", "#ff8fb8"]], "🌹": ["petal", ["#e2283c", "#a8152a"]], "🥀": ["petal", ["#8a4a4a", "#5a2a2a"]],
         "💧": ["drop", ["#7fb2ff", "#c9e0ff"]], "🌊": ["drop", ["#4fa3e8", "#c9ecff"]], "💦": ["drop", ["#7fd0ff", "#ffffff"]], "🫧": ["bubble", ["#ffffff"]],

@@ -3493,14 +3493,14 @@ const Campaign = (() => {
                 f.combo = 0;
                 break;
             }
-            case "lamp": {                                       // Lava Lamp: wrong letters float up like wax and settle where they belong
+            case "lamp": {                                       // Lava Lamp: wrong letters float up their column like wax and settle where they belong, or melt
                 const shuffle = list => list.sort(() => Math.random() - 0.5), sol = g.puzzle.solution, id = ([r, c]) => r + "," + c;
                 const wrong = shuffle(scopeAll().filter(([r, c]) => g.letters[r][c] && g.letters[r][c] !== sol[r][c] && !Game.isLocked(r, c))).slice(0, 8);
                 const taken = new Set(), gone = [], homes = [];
                 for (const from of wrong) {
                     const letter = g.letters[from[0]][from[1]];
-                    const home = scopeAll().filter(([r, c]) => sol[r][c] === letter && g.letters[r][c] !== letter && !Game.isLocked(r, c) && !taken.has(r + "," + c))
-                        .sort((a, b) => Math.abs(a[1] - from[1]) - Math.abs(b[1] - from[1]) || a[0] - b[0])[0];
+                    const home = scopeAll().filter(([r, c]) => c === from[1] && r < from[0] && sol[r][c] === letter && g.letters[r][c] !== letter && !Game.isLocked(r, c) && !taken.has(r + "," + c))
+                        .sort((a, b) => b[0] - a[0])[0];
                     gone.push([from[0], from[1], ""]);
                     const el = Game.cellEl(from[0], from[1]);
                     if (el) Powers.aura(el, ["🫧", "✨"], "rise", 6, 600);
@@ -3611,7 +3611,7 @@ const Campaign = (() => {
         trident: "Break the trident", tornado: "Click it 4×", sanddive: "Click off the sand", sandball: "Click the ball 3×", lavacols: "Finish a word through it",
         stash: "Click each mound 3×", splinter: "Mind your Backspace", shellgame: "Click a swapped square", nibble: "Click a clue", maelstrom: "Finish 2 words", undertow: "Finish a word the other way",
         drown: "Retype them", quicksand: "Finish words fast", hourglass: "Finish a word", wraps: "Finish words to unwrap",
-        crust: "Click it 5×", boulder: "Drag the rocks off", prism: "Finish 2 words", heart: "Strike it on the beat", faultline: "Click the gauge 2×", slag: "Click each 2×", fuse: "Finish a word", crossbeam: "Click the target", bitflip: "Click a flipped square",
+        crust: "Click it 5×", boulder: "Drag the rocks off", prism: "Finish 2 words", heart: "Strike it on the beat", faultline: "Click the crack 2×", slag: "Click each 2×", fuse: "Finish a word", crossbeam: "Click the target", bitflip: "Click a flipped square",
         defrag: "Click a shuffled square", overvolt: "Click the gauge", rubout: "Click the eraser", crumple: "Click a fold", inkblot: "Click the blot 6×", nobackspace: "Click the cap",
         fakecheck: "Click a marked square", thorns: "Click a thorn 4×", petals: "Click the clues 6×", minion: "Click the aphid", drain: "Finish 2 words", seal: "Click the weeds 7×",
         hoot: "Click a clue", acorns: "Click the branch", darkcreep: "Finish words", ambush: "Catch the feather", steal: "Slap the paw", sour: "Finish words",
@@ -3685,12 +3685,13 @@ const Campaign = (() => {
         umbrella: '<path d="M8 30 Q32 2 56 30 Z" fill="#ff5c6c" stroke="#2b2233" stroke-width="2.5"/><path d="M32 30 L32 52 Q32 58 26 56" stroke="#2b2233" stroke-width="3" fill="none"/>',
         lance: '<path d="M32 4 L40 20 L34 20 L34 60 L30 60 L30 20 L24 20 Z" fill="#fff6d8" stroke="#c9902f" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 24 Q32 30 42 24" stroke="#ffd06b" stroke-width="3" fill="none"/><circle cx="32" cy="12" r="3" fill="#ffffff"/>',
         trumpet: '<path d="M6 30 L30 30 Q44 30 54 16 L58 16 L58 48 L54 48 Q44 34 30 34 L6 34 Z" fill="#ffd06b" stroke="#8a5a1a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="16" cy="32" r="3" fill="#8a5a1a"/><path d="M24 34 L24 42 L34 42" stroke="#8a5a1a" stroke-width="2.5" fill="none"/>',
+        crack: '<path d="M6 14 L30 8 L25 24 L34 32 L23 44 L28 57 L8 50 Z" fill="#6b5146" stroke="#241410" stroke-width="3" stroke-linejoin="round"/><path d="M38 7 L58 15 L56 49 L36 58 L31 44 L43 32 L33 23 Z" fill="#8d6f60" stroke="#241410" stroke-width="3" stroke-linejoin="round"/><path d="M34 5 L29 23 L39 32 L27 44 L32 60" fill="none" stroke="#ff8a2a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 5 L29 23 L39 32 L27 44 L32 60" fill="none" stroke="#fff1b0" stroke-width="1.8" stroke-linejoin="round"/>',
         jaws: '<path d="M6 26 Q32 -2 58 26 L50 24 L45 33 L39 23 L32 33 L25 23 L19 33 L14 24 Z" fill="#c8452a" stroke="#2b120a" stroke-width="2.5" stroke-linejoin="round"/><path d="M6 40 Q32 68 58 40 L50 42 L45 33 L39 43 L32 33 L25 43 L19 33 L14 42 Z" fill="#c8452a" stroke="#2b120a" stroke-width="2.5" stroke-linejoin="round"/>',
         halo: '<ellipse cx="32" cy="30" rx="24" ry="9" fill="none" stroke="#ffd06b" stroke-width="7"/><ellipse cx="32" cy="30" rx="24" ry="9" fill="none" stroke="#fff6d8" stroke-width="2.5"/><path d="M50 24 l4 -4 m-2 8 l6 0" stroke="#2a0f5a" stroke-width="2"/><path d="M22 44 L32 58 L42 44" fill="#ffe7a3" opacity=".7"/>'
     };
     const LOOK_NAME = { sun: "flare", eraser: "eraser", cap: "marker cap", branch: "branch", feather: "feather", paw: "paw", spiral: "whirlpool", icicle: "icicle",
         spark: "spark", swirl: "gust", wings: "wings", jet: "sand jet", wheel: "loading wheel", hand: "ghost hand", bar: "reboot bar", target: "target", gauge: "pressure gauge",
-        jaws: "jaws", gate: "warp gate", star: "collapsing star", umbrella: "umbrella", halo: "halo", lance: "lance", trumpet: "trumpet" };
+        crack: "crack", jaws: "jaws", gate: "warp gate", star: "collapsing star", umbrella: "umbrella", halo: "halo", lance: "lance", trumpet: "trumpet" };
     const INTERCEPT = {
         rubout: { look: "eraser", hits: 2, back: () => { bossLose(3); return "You snatched the eraser: the boss's board loses 3 letters"; } },
         nobackspace: { look: "cap", hits: 1, back: () => { fight.boss.junk = (fight.boss.junk || 0) + 3; return "Capped! Its next 3 letters come out as ink blots"; } },
@@ -3719,7 +3720,7 @@ const Campaign = (() => {
         tornado: { look: "swirl", hits: 2, back: () => { bossLoseWord(); return "You broke up the tornado: it scatters one of the worm's own words"; } },
         sandball: { look: "spiral", hits: 3, back: () => { Game.giveLetters(3); return "You broke the sand ball: its letters are yours (3 right letters)"; } },
         maelstrom: { look: "swirl", hits: 2, back: () => { bossStun(2); return "The whirlpool turns on Poseidon: dizzy for 2s"; } },
-        faultline: { look: "gauge", hits: 2, back: () => { bossStun(2); return "You braced the fault: it splits under the colossus instead (2s)"; } },
+        faultline: { look: "crack", hits: 2, back: () => { bossStun(2); return "You braced the fault: it splits under the Lava Beast instead (2s)"; } },
         crossbeam: { look: "target", hits: 2, back: () => { const n = bossLoseRows(1) + bossLoseCol(); fight.rays = null; fight.lanceCol = null; return `The beams turn on the machine: it loses a row and a column (${n} letters)`; } },
         overvolt: { look: "gauge", hits: 2, back: () => { bossStun(4); return "You blew its fuse: the surge fries it instead (4s)"; } },
         defrag: { look: "wheel", hits: 2, back: () => { bossLoseWord(); return "Defrag cancelled: it loses its own word"; } }

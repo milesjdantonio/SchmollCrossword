@@ -71,8 +71,8 @@ Bosses
 - [x] Lava Beast: Magma Core ability 5th not 10th and the falling Lava Columns (done earlier); moves much
       stronger. Four are new: Boulder Drop (drag the rocks off), Crystal Prism (your typing is copied opposite),
       Magma Heart (strike it on the beat), Fault Line (the halves slide apart). The other six hit harder, and a
-      column still hot at the end now burns. Lava Lamp reworked: up to 8 wrong letters float up like wax and settle,
-      locked, into squares that need them. Checked in the test browser, boulders and heart by emulated touch at
+      column still hot at the end now burns. Lava Lamp reworked: up to 8 wrong letters float up their column like wax;
+      one that finds a square above needing it settles there, locked, and the rest melt. Checked in the test browser, boulders and heart by emulated touch at
       390x667; sounds not listened to or loudness-checked yet
 - [ ] Lava Cave corruption all new (rock, crystal and lava mechanics)
 - [ ] Supercharged Glitch: no "glass cannon" wording anywhere; Feedback Loop replaced; reused moves, effects, sounds
