@@ -284,7 +284,7 @@ const StatsPage = (() => {
                 if (w.locked) return el("div", { class: "st-world unseen secret" }, el("div", { class: "st-boss st-unknown", "aria-hidden": "true", text: "?" }),
                     el("div", { class: "st-world-text" }, el("b", { text: "<Secret>" })));
                 const got = w.levels.reduce((a, l) => a + l.stars, 0), cleared = w.levels.filter(l => l.done).length;
-                return el("div", { class: "st-world" + (w.beaten ? " beaten" : cleared ? " going" : " unseen"), style: { "--wc": w.color } },
+                return el("div", { class: "st-world" + (w.beaten ? " beaten" : cleared ? " going" : " unseen") + (w.glitched ? " glitched-world" : ""), style: { "--wc": w.color } },
                     el("div", { class: "st-boss", html: Campaign.bossSvg(w.world) }),
                     el("div", { class: "st-world-text" },
                         el("b", { text: w.name }), el("small", { text: w.beaten ? `${w.boss} Beaten` : w.boss }),
@@ -292,6 +292,7 @@ const StatsPage = (() => {
                             el("i", { "data-s": l.done ? l.stars : "", title: `${l.level === 5 ? "Boss" : "Level " + l.level}: ${l.done ? l.stars + " of 3 stars" : "not cleared"}` }))),
                         el("span", { text: `${got} of ${w.levels.length * 3} Stars` })));
             }));
+            box.classList.toggle("glitched-counts", !!c.glitched);
             box.replaceChildren(
                 panel("The Campaign", null, el("div", { class: "st-rings" },
                     ring(done.length / (levels.length || 1), `${done.length}/${levels.length}`, "Levels Cleared"),

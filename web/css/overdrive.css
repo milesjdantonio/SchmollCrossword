@@ -1,0 +1,152 @@
+/* Neon Overdrive (js/worlds/overdrive.js): the Neon Arcade past its limit. The arcade's pixel look in hot red,
+   electric yellow and cyan. */
+[data-world="overdrive"] {
+    --bg: #0c0207;
+    --surface: rgba(30, 4, 14, .86);
+    --surface-solid: #1c0510;
+    --surface-2: #340a1a;
+    --ink: #fff6ee;
+    --muted: #e3b3b0;
+    --line: #ff2a4d;
+    --hover: rgba(255, 42, 77, .16);
+    --accent: #ff2a4d;
+    --accent-2: #f6ff3a;
+    --accent-ink: #0c0207;
+    --cell: #12040b;
+    --cell-ink: #f6ff3a;
+    --block: repeating-linear-gradient(45deg, #ff2a4d 0 3px, #22060f 3px 10px);
+    --grid: #f6ff3a;
+    --num: #23f0ff;
+    --word: #5c1013;
+    --sel: #ff2a4d;
+    --solved: #2c2a06;
+    --wrong: #ff2a4d;
+    --revealed: #23f0ff;
+    --good: #3dfc8a;
+    --radius: 0px;
+    --radius-sm: 0px;
+    --cell-radius: 0px;
+    --gap: 3px;
+    --shadow: 4px 4px 0 #f6ff3a;
+    --board-shadow: 7px 7px 0 #ff2a4d, 0 0 34px rgba(246, 255, 58, .35);
+    --font-body: "VT323", monospace;
+    --font-head: "Press Start 2P", monospace;
+    --font-cell: "Press Start 2P", monospace;
+    --head-scale: .5;
+    color-scheme: dark;
+}
+[data-world="overdrive"] body { font-size: 1.28rem; }
+[data-world="overdrive"] .crt {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 890;
+    pointer-events: none;
+    background: repeating-linear-gradient(rgba(0, 0, 0, .2) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .45));
+    animation: crt 3.1s steps(1) infinite;
+}
+[data-world="overdrive"] .btn, [data-world="overdrive"] .tool, [data-world="overdrive"] .modes, [data-world="overdrive"] .bar-group, [data-world="overdrive"] .difficulty, [data-world="overdrive"] .timer-wrap,
+[data-world="overdrive"] .helper-row button, [data-world="overdrive"] .opt span, [data-world="overdrive"] .streak-badge, [data-world="overdrive"] .result-banner,
+[data-world="overdrive"] .res-card, [data-world="overdrive"] .m-bubble, [data-world="overdrive"] .toast, [data-world="overdrive"] .modes a, [data-world="overdrive"] .difficulty button,
+[data-world="overdrive"] .clue-bar, [data-world="overdrive"] .cb-num, [data-world="overdrive"] .wk-day i, [data-world="overdrive"] .switch .track, [data-world="overdrive"] .switch .track::after { border-radius: 0; }
+[data-world="overdrive"] .btn { border: 3px solid var(--accent-2); font: .62rem "Press Start 2P", monospace; text-transform: uppercase; }
+[data-world="overdrive"] .btn.primary { border-color: var(--accent); }
+[data-world="overdrive"] .modes a, [data-world="overdrive"] .difficulty button, [data-world="overdrive"] .helper-row button { font-size: 1.2rem; font-weight: 400; }
+[data-world="overdrive"] .card { border-width: 3px; }
+[data-world="overdrive"] .hero-title, [data-world="overdrive"] .page-head h1, [data-world="overdrive"] .game-titles h1 { line-height: 1.4; text-shadow: 3px 3px 0 #ff2a4d, -2px -2px 0 #f6ff3a; }
+[data-world="overdrive"] .timer { font: 1rem "Press Start 2P", monospace; }
+[data-world="overdrive"] .cell { font-size: clamp(1rem, 5.4vw, 1.65rem); }
+[data-world="overdrive"] .cell .ltr { text-shadow: 2px 0 #ff2a4d, -2px 0 #f6ff3a; }
+[data-world="overdrive"] .cell .num { font: .5rem "Press Start 2P", monospace; }
+[data-world="overdrive"] .cell.selected { animation: od-cursor .7s steps(2) infinite; }
+[data-world="overdrive"] .cell.selected .ltr { color: #0c0207; text-shadow: none; }
+[data-world="overdrive"] .cell.typed .ltr { animation: od-zap .2s steps(3); }
+[data-world="overdrive"] .cell.arc-done:not(.selected) { animation: od-live 1.2s steps(4) infinite; }
+[data-world="overdrive"] .board.solved .cell .ltr { color: #23f0ff; text-shadow: 2px 0 #ff2a4d, 0 0 10px rgba(35, 240, 255, .6); }
+[data-world="overdrive"] .clue-bar { color: #ffffff; }
+[data-world="overdrive"] .cb-num { font: .7rem "Press Start 2P", monospace; padding: 4px 6px; }
+[data-world="overdrive"] .streak-num { font: 1.3rem "Press Start 2P", monospace; }
+[data-world="overdrive"] .res-title { line-height: 1.3; text-shadow: 3px 3px 0 #ff2a4d; }
+[data-world="overdrive"][data-theme="light"] {
+    --bg: #fff6e6;
+    --surface: rgba(255, 250, 236, .9);
+    --surface-solid: #fffaec;
+    --surface-2: #ffe8c4;
+    --ink: #3a0610;
+    --muted: #8a5248;
+    --line: #e0113a;
+    --hover: rgba(224, 17, 58, .1);
+    --accent: #e0113a;
+    --accent-2: #007f9a;
+    --accent-ink: #ffffff;
+    --cell: #fffdf4;
+    --cell-ink: #3a0610;
+    --block: repeating-linear-gradient(45deg, #e0113a 0 3px, #ffe3b8 3px 10px);
+    --grid: #c98a00;
+    --num: #b8102e;
+    --word: #ffe08a;
+    --sel: #ff9a8a;
+    --solved: #e6fbff;
+    --wrong: #e0115a;
+    --revealed: #8a4fd6;
+    --good: #12a865;
+    --shadow: 4px 4px 0 #c98a00;
+    --board-shadow: 7px 7px 0 #e0113a, 0 0 30px rgba(201, 138, 0, .3);
+    color-scheme: light;
+}
+[data-world="overdrive"][data-theme="light"] .crt { background: repeating-linear-gradient(rgba(120, 20, 0, .05) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 60%, rgba(180, 70, 30, .18)); }
+[data-world="overdrive"][data-theme="light"] .cell .ltr { text-shadow: 2px 0 rgba(224, 17, 58, .55), -2px 0 rgba(201, 138, 0, .55); }
+[data-world="overdrive"][data-theme="light"] .cell.selected .ltr { color: #3a0610; }
+[data-world="overdrive"][data-theme="light"] .board.solved .cell .ltr { color: #b8102e; text-shadow: 2px 0 #c98a00; }
+[data-world="overdrive"][data-theme="light"] .clue-bar { color: var(--ink); }
+@keyframes od-cursor { 50% { background: #8a1020; } }
+@keyframes od-cursor-light { 50% { background: #ffb0a0; } }
+@keyframes od-zap { from { transform: scale(2.3) translateX(4px); } }
+@keyframes od-live { 0% { box-shadow: inset 0 0 0 2px #ff2a4d; } 25% { box-shadow: inset 0 0 0 2px #f6ff3a; } 50% { box-shadow: inset 0 0 0 2px #23f0ff; } 75% { box-shadow: inset 0 0 0 2px #ffffff; } 100% { box-shadow: inset 0 0 0 2px #ff2a4d; } }
+/* the board's marks: a bolt, a chip or a spark in a corner of each typed square, a live circuit along finished words */
+.od-bolt { fill: #f6ff3a; stroke: #7a001e; stroke-width: .006; }
+.od-chip { fill: #23f0ff; }
+.od-pin { fill: none; stroke: #23f0ff; stroke-width: .008; }
+.od-spark { fill: #ffffff; }
+.od-wire { fill: none; stroke: #f6ff3a; stroke-width: .028; stroke-linejoin: miter; }
+.od-wire.thin { stroke: #ff2a4d; stroke-width: .014; }
+.od-node { fill: #23f0ff; }
+[data-theme="light"] .od-bolt { fill: #e0113a; stroke: #fff; }
+[data-theme="light"] .od-wire { stroke: #e0113a; }
+[data-theme="light"] .od-wire.thin { stroke: #007f9a; }
+[data-theme="light"] .od-chip, [data-theme="light"] .od-node, [data-theme="light"] .od-spark { fill: #007f9a; }
+.overdrive-layer .od-wire { stroke-dasharray: 1; animation: od-draw .5s steps(10) backwards; }
+@keyframes od-draw { from { stroke-dashoffset: 1; } }
+/* the title card */
+.tc-overdrive .tca-band { filter: drop-shadow(0 0 26px rgba(255, 42, 77, .8)); }
+.tc-overdrive .tca-title { text-shadow: 3px 3px 0 #ff2a4d, -3px -2px 0 #23f0ff; }
+.tc-overdrive .tca-stage, .tc-overdrive .tca-ready { color: #f6ff3a; }
+/* the win: the overload drains out of the board and it comes back up clean */
+.od-restore { position: fixed; z-index: 830; left: 0; right: 0; top: 12vh; text-align: center; pointer-events: none; }
+.od-restore b { display: block; color: #fff; font: clamp(1.2rem, 4.6vw, 2.8rem) "Press Start 2P", monospace; text-shadow: 4px 4px 0 #ff2a4d, -3px -3px 0 #23f0ff; animation: zoom .5s steps(6) backwards; }
+.od-restore span { display: inline-block; margin-top: 14px; padding: 8px 14px; background: rgba(12, 2, 7, .82); color: #f6ff3a; font: clamp(.6rem, 2vw, .95rem) "Press Start 2P", monospace; }
+.od-restore.out { animation: fade-out .35s steps(3) forwards; }
+
+/* ---- the counts, glitched while Neon Overdrive holds the Arcade's place and its boss is unbeaten ---- */
+#cm-total.glitched b, #cm-total.glitched > span:last-child, .ws-chip.glitched > span:not(.ic), .eb-tally dd.glitched,
+.glitched-counts .st-ring b, .glitched-world .st-world-text > b {
+    display: inline-block;
+    color: #fff;
+    text-shadow: 2px 0 #ff2a4d, -2px 0 #23f0ff;
+    animation: count-glitch 2.6s steps(1) infinite;
+}
+.ws-chip.glitched, .eb-tally dd.glitched { background: #1a0410; }
+.eb-tally dd.glitched { padding: 0 6px; border-radius: 4px; justify-self: start; }
+.ws-chip.glitched { border-color: #ff2a4d; }
+.st-world.glitched-world { border-color: #ff2a4d; border-style: dashed; }
+@keyframes count-glitch {
+    0%, 100% { transform: none; }
+    6% { transform: translate(-2px, 1px) skewX(-9deg); }
+    9% { transform: translate(3px, -1px) skewX(7deg); }
+    12% { transform: none; }
+    54% { transform: translate(2px, 0) scaleX(1.06); }
+    57% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #cm-total.glitched *, .ws-chip.glitched *, .eb-tally dd.glitched, .glitched-counts .st-ring b, .glitched-world .st-world-text > b { animation: none; }
+}

@@ -1891,7 +1891,7 @@ const HowTo = (() => {
     // the part that fits what you're doing: a boss fight, a secret level, or the basics
     function fitting() {
         const p = U.view() === "level" && typeof Campaign !== "undefined" && Campaign.playing;
-        return !p ? "normal" : p.level === 5 ? "boss" : Campaign.isSecretWorld(p.world) ? "secret" : "normal";
+        return !p ? "normal" : p.level === 5 ? "boss" : Campaign.corrupts(p.world) ? "secret" : "normal";
     }
     document.getElementById("howto-btn").addEventListener("click", e => { e.currentTarget.blur(); open(fitting()); });
     return { open, chapters: { normal: NORMAL, boss: BOSS, secret: SECRET } };

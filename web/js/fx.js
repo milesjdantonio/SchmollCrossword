@@ -691,7 +691,8 @@ const FX = (() => {
     // "sandstorm", "shutter" (blast doors), "curtain" (velvet stage curtains), "downpour" (rain, then a wiper), "rift" (a golden tear opens and seals),
     // "knothole" (rings of bark close to a dark heart), "whirlpool" (arms of the sea wind in), "sinksand" (sand fills
     // up, then drains down a funnel), "obsidian" (slabs of black glass slam in over lava),
-    // "pixels" (blocks fill in), "iris" (a closing circle). onCovered runs while all is hidden.
+    // "pixels" (blocks fill in), "surge" (blocks slam in with lightning), "iris" (a closing circle). onCovered runs
+    // while all is hidden.
     function transition(style, onCovered) {
         if (U.motion() === "still") { onCovered && onCovered(); return Promise.resolve(); }
         const IN = 0.5, HOLD = 0.12, OUT = 0.55;
@@ -744,6 +745,22 @@ const FX = (() => {
                         c.fillStyle = C.bg;
                         c.globalAlpha = k;
                         c.fillRect(0, 0, W, H);
+                        c.globalAlpha = 1;
+                    } else if (style === "surge") {
+                        for (const cell of cells) {
+                            if (!(cell.k < k)) continue;
+                            const hot = !leaving && k - cell.k < 0.07;
+                            c.fillStyle = hot ? "#ffffff" : (cell.x + cell.y) % 6 === 0 ? "#ff2a4d" : (cell.x * 3 + cell.y) % 13 === 0 ? "#f6ff3a" : "#0c0207";
+                            c.fillRect(cell.x * SZ, cell.y * SZ, SZ + 1, SZ + 1);
+                        }
+                        c.globalAlpha = k;
+                        for (let i = 0; i < 3; i++) {
+                            let x = W * (0.2 + 0.3 * i) + Math.sin(t * 31 + i) * 60, y = -20;
+                            c.beginPath(); c.moveTo(x, y);
+                            for (let n = 1; y < H; n++) { y += H / 9; x += Math.sin(n * 7.3 + i * 3 + Math.floor(t * 18)) * 70; c.lineTo(x, y); }
+                            c.strokeStyle = "rgba(246,255,58,.35)"; c.lineWidth = 12; c.stroke();
+                            c.strokeStyle = "#ffffff"; c.lineWidth = 3; c.stroke();
+                        }
                         c.globalAlpha = 1;
                     } else if (style === "pixels") {
                         for (const cell of cells) {

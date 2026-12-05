@@ -440,6 +440,7 @@ const AtlasView = (() => {
                 g.lineWidth = Math.max(1.5, 7 * s * (1 - k * 0.6)); g.strokeStyle = `rgba(200, 50, 31, ${(1 - k) * 0.9})`;
                 g.beginPath(); g.ellipse(c.x, c.y, r * (1.1 + k * 0.5) * s, r * (0.6 + k * 0.28) * s, 0, 0, Math.PI * 2); g.stroke();
             }
+            if (d.surge) drawSurge(d, t, c, s, r);
             if (d.boss) drawBoss(d, t);
             if (d.gate) d.box = stand(d.gateKey, d.gate, d.x, d.y - 10, 110, "", 1 + d.hover * 0.1, false);
             if (d.hero && !locked) stand(d.heroKey, d.hero, d.x - 120, d.y + 50, 90);
@@ -449,6 +450,30 @@ const AtlasView = (() => {
                 for (const [dx, dy, rr] of [[-70, -50, 120], [60, -80, 110], [0, 10, 130], [-50, 60, 95], [70, 40, 100]])
                     radial({ x: c.x + (dx + drift) * s, y: c.y + (dy - 40) * s, rx: rr * s, ry: rr * 0.7 * s }, [[0, "rgba(246, 240, 226, .5)"], [1, "rgba(246, 240, 226, 0)"]]);
             }
+        }
+        // an overloading island: a pulsing red burn under it, current arcing off its rim, pixels breaking away
+        const wobble = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+        function drawSurge(d, t, c, s, r) {
+            const clock = still() ? 0 : t, step = Math.floor(clock / 110), pulse = 0.75 + Math.sin(clock / 260) * 0.25;
+            radial({ x: c.x, y: c.y - 30 * s, rx: r * 3.1 * s, ry: r * 2.3 * s }, [[0, `rgba(255, 42, 77, ${0.46 * pulse})`], [1, "rgba(255, 42, 77, 0)"]]);
+            g.save();
+            g.lineJoin = "round";
+            for (let k = 0; k < 4; k++) {
+                const n = step * 7 + k * 13, a = wobble(n) * Math.PI * 2, far = r * (1.7 + wobble(n + 1) * 1.1);
+                const from = [c.x + Math.cos(a) * r * s, c.y + Math.sin(a) * r * 0.55 * s], to = [c.x + Math.cos(a) * far * s, c.y + (Math.sin(a) * far * 0.6 - 60 * wobble(n + 2)) * s];
+                g.beginPath(); g.moveTo(from[0], from[1]);
+                for (let i = 1; i < 5; i++) g.lineTo(from[0] + (to[0] - from[0]) * i / 5 + (wobble(n + 3 + i) - 0.5) * 46 * s, from[1] + (to[1] - from[1]) * i / 5 + (wobble(n + 9 + i) - 0.5) * 46 * s);
+                g.lineTo(to[0], to[1]);
+                g.strokeStyle = k % 2 ? "rgba(35, 240, 255, .5)" : "rgba(246, 255, 58, .55)"; g.lineWidth = Math.max(2, 9 * s); g.stroke();
+                g.strokeStyle = "#fff"; g.lineWidth = Math.max(1, 3 * s); g.stroke();
+            }
+            for (let k = 0; k < 9; k++) {
+                const rise = still() ? wobble(k) : (clock / (1900 + k * 140) + wobble(k)) % 1, q = Math.max(2, (9 + wobble(k + 40) * 9) * s * (1 - rise));
+                g.globalAlpha = 1 - rise;
+                g.fillStyle = ["#ff2a4d", "#f6ff3a", "#23f0ff"][k % 3];
+                g.fillRect(c.x + (wobble(k + 20) - 0.5) * r * 3.2 * s, c.y - rise * 230 * s, q, q);
+            }
+            g.restore();
         }
         function drawBoss(d, t) {
             const look = d.open ? (d.won ? "faded" : "") : "shadow";

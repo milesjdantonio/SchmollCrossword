@@ -110,7 +110,7 @@ test("the worlds quests name are the site's own, without the secret ones", () =>
     }
     const looks = own(q.looks);
     for (const [id, name] of Object.entries(looks)) assert.equal(names[id], name, id);
-    assert.deepEqual(Object.keys(names).filter(id => !looks[id]), ["rift"]);
+    assert.deepEqual(Object.keys(names).filter(id => !looks[id]).sort(), ["overdrive", "rift"]);     // (both hidden until opened)
 });
 
 test("a finished campaign gets no campaign quests", () => {

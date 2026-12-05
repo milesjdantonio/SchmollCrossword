@@ -711,6 +711,45 @@ const Bosses = (() => {
             </g>`;
         } };
 
+    // ---------- remix: Neon Overdrive: Supercharged Glitch ----------
+    // Glitch run far past its limit: a taller pixel body in burning red with a white-hot core, split into red and cyan
+    // ghosts, lightning arcing off it, and a shell of cracked glass around it (it hits hard and breaks easily).
+    const SURGE = ["X.....X......X.....X", ".X....X......X....X.", "..X..XXXXXXXXXX..X..", "...XXXBXXXXXXBXXX...", "...XXEEBXXXXBEEXX...", "..XXXEEEXXXXEEEXXX..",
+        ".XXXXXPEXXXXEPXXXXX.", "XXXXXXXXXXXXXXXXXXXX", "XX.XXTMTMTMTMTMXX.XX", "X..XXMTMTMTMTMTXX..X", "X...XXXXXKKXXXXX...X", "....XXXXKKKKXXXX....",
+        "...XXX.XXKKXX.XXX...", "..XXX..XX..XX..XXX..", "..XX..XXX..XXX..XX.."];
+    function surge(colors, dx = 0, dy = 0, extra = "") {
+        let s = "";
+        SURGE.forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== ".") s += `<rect x="${20 + c * 10 + dx}" y="${48 + r * 11 + dy}" width="10" height="11" fill="${colors[ch] || colors.X}"${extra}/>`; }));
+        return s;
+    }
+    const flat = c => ({ X: c, B: c, E: c, P: c, T: c, M: c, K: c });
+    B.overdrive = { name: "Supercharged Glitch", color: "#ff2a4d", taunt: "M0RE P0WER. M0RE. M0R3!", arena: ["#5a0a1e", "#06020a"], fx: "pixels",
+        art: u => {
+            const bolt = (d, c = "#f6ff3a", w = 4) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 3}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+            return `<defs><pattern id="${u("sl")}" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity=".2"/></pattern>
+            <clipPath id="${u("c1")}"><rect x="0" y="96" width="240" height="18"/></clipPath><clipPath id="${u("c2")}"><rect x="0" y="152" width="240" height="20"/></clipPath>
+            ${rad(u("k"), [[0, "#ffffff"], [0.35, "#f6ff3a"], [0.7, "#ff2a4d", 0.6], [1, "#ff2a4d", 0]], 0.5, 0.5, 0.5)}${glowFilter(u("gl"), 4)}</defs>
+            <g class="bz-float"><ellipse cx="120" cy="222" rx="86" ry="9" fill="#f6ff3a" opacity=".25"/>
+            <g class="bz-glow"><circle cx="120" cy="128" r="104" fill="url(#${u("k")})" opacity=".35"/></g>
+            <g opacity=".7" style="mix-blend-mode:screen">${surge(flat("#23f0ff"), -7, -2)}</g>
+            <g opacity=".65" style="mix-blend-mode:screen">${surge(flat("#f6ff3a"), 7, 2)}</g>
+            <g filter="url(#${u("gl")})">${surge({ X: "#ff2a4d", B: "#4a0014", E: "#f6ff3a", P: "#ffffff", T: "#ffffff", M: "#2a000c", K: "#fff7c2" }, 0, 0, ` stroke="#7a001e" stroke-width="1"`)}</g>
+            <g class="bz-glitch" clip-path="url(#${u("c1")})">${surge({ X: "#ff2a4d", B: "#4a0014", E: "#f6ff3a", P: "#ffffff", T: "#ffffff", M: "#2a000c", K: "#fff7c2" }, 13)}</g>
+            <g class="bz-glitch" style="animation-delay:-.7s" clip-path="url(#${u("c2")})">${surge({ X: "#23f0ff", B: "#06323a", E: "#ffffff", P: "#ffffff", T: "#ffffff", M: "#06323a", K: "#ffffff" }, -12)}</g>
+            <g>${surge(flat(`url(#${u("sl")})`))}</g>
+            <g class="bz-glow"><circle cx="120" cy="170" r="22" fill="url(#${u("k")})"/></g>
+            <path d="M120 24 L196 58 L212 142 L170 206 L70 206 L28 142 L44 58 Z" fill="#bff4ff" opacity=".07"/>
+            <path d="M120 24 L196 58 L212 142 L170 206 L70 206 L28 142 L44 58 Z" fill="none" stroke="#d8faff" stroke-width="2" opacity=".6" stroke-linejoin="round"/>
+            <path d="M120 24 L110 50 L124 62 M196 58 L176 72 L186 92 L170 100 M212 142 L192 140 L184 156 M28 142 L50 150 L46 170 M44 58 L60 76 L54 90 L68 94" fill="none" stroke="#ffffff" stroke-width="1.6" opacity=".75" stroke-linecap="round"/>
+            <g class="bz-glitch">${bolt("M34 66 L12 84 L30 92 L6 124")}</g>
+            <g class="bz-glitch" style="animation-delay:-.45s">${bolt("M206 60 L230 82 L212 90 L234 116")}</g>
+            <g class="bz-glitch" style="animation-delay:-1.1s">${bolt("M70 36 L56 18 L74 20 L62 4", "#23f0ff", 3)}${bolt("M172 36 L188 18 L168 20 L182 4", "#23f0ff", 3)}</g>
+            <rect x="62" y="226" width="116" height="13" rx="3" fill="#12040a" stroke="#ff2a4d" stroke-width="1.5"/>
+            <text x="120" y="236" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="11" fill="#f6ff3a" letter-spacing="1">0VERL0AD 999%</text>
+            ${bits([[14, 28, `<rect width="8" height="8" fill="#f6ff3a"/>`], [218, 26, `<rect width="7" height="7" fill="#23f0ff"/>`], [222, 176, `<path d="M0 0 L12 -4 L7 9 Z" fill="#d8faff" opacity=".7"/>`],
+                [12, 186, `<path d="M0 0 L10 3 L2 12 Z" fill="#d8faff" opacity=".7"/>`], [46, 212, `<rect width="6" height="6" fill="#ff2a4d"/>`]])}</g>`;
+        } };
+
     // =============================================================================================
     // Rendering
     // =============================================================================================
@@ -737,6 +776,7 @@ const Bosses = (() => {
         atlantis: { story: "Far below the reef, Atlantis never really sank: its king pulled it down. Poseidon collects whatever the sea washes past, and lately he has been collecting letters, spearing them on his trident one by one.", stakes: "Take the Coral Reef page back off the king's trident." },
         dunes: { story: "The Sphinx guards the desert, but something older swims under it. The Sandworm swallows whole sentences and spits out sand, and the dunes are slowly burying the old road and every sign along it.", stakes: "Make the Sandworm give back the Desert page." },
         cave: { story: "Under Volcano Island is a cave even the Magma Wyrm won't go near. The Lava Beast was the mountain's heart long before the Wyrm, and it melts down every word that falls into the fire.", stakes: "Pull the Volcano page out of the Lava Beast's fire." },
+        overdrive: { story: "Glitch never stopped drawing power from the page it lost. It plugged itself into every machine in the arcade at once, burned past every limit, and tore the Neon Arcade page straight back out of the Everbook. Supercharged, it hits faster than anything you have fought. It is also coming apart at the seams.", stakes: "Hit it with words before it overloads you. It breaks easily." },
         space: { story: "The Void tore the Everbook apart in the first place. It wants every word in the universe to fall into it and disappear. The last page, and all the pieces you've won back, are what stand in its way.", stakes: "This is it. Put the Everbook back together and close the Void forever." }
     };
     for (const k of Object.keys(LORE)) if (B[k]) Object.assign(B[k], LORE[k]);

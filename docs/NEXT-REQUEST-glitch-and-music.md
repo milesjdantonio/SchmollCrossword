@@ -529,3 +529,20 @@ The boss backgrounds feel like a lot: there's way too much going on.
 
 What that means: the benefit of the older, simpler backgrounds is that the chaos flowed nicely and didn't feel
 overcrowded; now it does. Options to pick from: /demo/calm.html.
+
+## The next music review (2026-12-05, sent while the Supercharged Glitch was being built)
+
+**Start only after the Supercharged Glitch is finished** ("before starting on this, finish Supercharged Glitch").
+Verbatim:
+
+> for poseidon phase 3 i like the intro
+>
+> can you compose something reusing assets from the intro
+>
+> The Sandom Phase 3, your right in saying its calmer it is, reuse assets from the previous two songs and other songs as needed and compose something new
+>
+> Lava Beast Phase 3 and 4 need recomposing using the same strat, use assets from other songs
+> Lava Beast Phase 5, keep the before actually
+
+(The Sandom = the Sandworm. "Keep the before" = Lava Beast phase 5 goes back to the song it had before the composed
+one. The Glitch fight takes Poseidon's phase 3 song as it is **now**, so copy it before changing Poseidon's.)

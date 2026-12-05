@@ -139,7 +139,7 @@
         const col = new Map(regions.map(r => [r.world, r]));
         // each country's colour on the map: a cartographer's palette, not the worlds' own darker colours
         const MAPC = { paper: "#f6f1e2", garden: "#b9d98c", squirrel: "#e2b06a", hollow: "#c98f4e", candy: "#f6c6dc", ocean: "#ecdca8", snow: "#eef3f8",
-            rain: "#c4cdbc", sky: "#cfe2bc", desert: "#ecd08f", dunes: "#e2b66c", carnival: "#c6e09a", arcade: "#cdbbe6", library: "#bcb0a8", robot: "#bfc3ca",
+            rain: "#c4cdbc", sky: "#cfe2bc", desert: "#ecd08f", dunes: "#e2b66c", carnival: "#c6e09a", arcade: "#cdbbe6", overdrive: "#c9808e", library: "#bcb0a8", robot: "#bfc3ca",
             volcano: "#8a6a5a", cave: "#7a5a4a" };
         const ground = w => hexRgb(MAPC[w] || (col.get(w) || {}).ground || "#cfc29a");
         const SKY_EDGE = 352;
@@ -211,7 +211,9 @@
         // smoothed up to full size, which blends the countries softly into each other
         const CELL = 14, gw = Math.ceil(W / CELL), gh = Math.ceil(H / CELL);
         const grid = canvas(gw, gh), gg = grid.getContext("2d"), img = gg.createImageData(gw, gh);
-        const lands = Object.entries(SPOT).filter(([w]) => !["space", "rift", "atlantis"].includes(w)).map(([w, [x, y]]) => ({ w, x, y, c: ground(w), weight: ["hollow", "dunes", "cave"].includes(w) ? 0.55 : 1 }));
+        // (Neon Overdrive stands where the Neon Arcade was: only one of the two is on the map)
+        const surged = col.has("overdrive"), replaced = surged ? "arcade" : "overdrive";
+        const lands = Object.entries(SPOT).filter(([w]) => !["space", "rift", "atlantis", replaced].includes(w)).map(([w, [x, y]]) => ({ w, x, y, c: ground(w), weight: ["hollow", "dunes", "cave"].includes(w) ? 0.55 : 1 }));
         const BASE = [214, 196, 150];
         for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
             const x = (i + 0.5) * CELL, y = (j + 0.5) * CELL, nx = (noise(x / 260, y / 260) - 0.5) * 260, ny = (noise2(x / 260, y / 260) - 0.5) * 260;
@@ -368,8 +370,30 @@
             g.beginPath(); g.moveTo(wx - 40, wy + 90); g.lineTo(wx, wy); g.lineTo(wx + 40, wy + 90); g.stroke();
             near("carnival", 320, 8, 170, (tx, ty) => { g.fillStyle = "#fff"; g.strokeStyle = INK; g.lineWidth = 1.6; g.beginPath(); g.moveTo(tx - 24, ty); g.lineTo(tx, ty - 38); g.lineTo(tx + 24, ty); g.closePath(); g.fill(); g.stroke(); g.fillStyle = ["#3f7fd8", "#e2483c", "#a35fd6"][Math.floor(R() * 3)]; g.beginPath(); g.moveTo(tx, ty - 38); g.lineTo(tx - 8, ty); g.lineTo(tx + 6, ty); g.closePath(); g.fill(); }); }
         // the Arcade: a neon city of glowing towers on a grid
-        { const [x, y] = SPOT.arcade; g.save(); g.clip(land); g.beginPath(); g.ellipse(x, y, 300, 220, 0, 0, TAU); g.clip(); g.fillStyle = "rgba(34,10,72,.42)"; g.fillRect(x - 320, y - 240, 640, 480); g.strokeStyle = "rgba(255,43,214,.45)"; g.lineWidth = 2; for (let k = -320; k <= 320; k += 36) { g.beginPath(); g.moveTo(x + k, y - 240); g.lineTo(x + k, y + 240); g.moveTo(x - 320, y + k); g.lineTo(x + 320, y + k); g.stroke(); } g.restore();
+        if (!surged) { const [x, y] = SPOT.arcade; g.save(); g.clip(land); g.beginPath(); g.ellipse(x, y, 300, 220, 0, 0, TAU); g.clip(); g.fillStyle = "rgba(34,10,72,.42)"; g.fillRect(x - 320, y - 240, 640, 480); g.strokeStyle = "rgba(255,43,214,.45)"; g.lineWidth = 2; for (let k = -320; k <= 320; k += 36) { g.beginPath(); g.moveTo(x + k, y - 240); g.lineTo(x + k, y + 240); g.moveTo(x - 320, y + k); g.lineTo(x + 320, y + k); g.stroke(); } g.restore();
             near("arcade", 280, 22, 140, (tx, ty) => { const h = 40 + R() * 70, w = 22 + R() * 14, c1 = ["#ff2bd6", "#2bf0ff", "#7bff5c"][Math.floor(R() * 3)]; g.fillStyle = "#1a0838"; g.strokeStyle = c1; g.lineWidth = 2; g.fillRect(tx - w / 2, ty - h, w, h); g.strokeRect(tx - w / 2, ty - h, w, h); g.fillStyle = c1; for (let yy = ty - h + 6; yy < ty - 6; yy += 10) for (let xx = tx - w / 2 + 4; xx < tx + w / 2 - 4; xx += 8) if (R() < 0.6) g.fillRect(xx, yy, 4, 5); }); }
+        // Neon Overdrive, where the Arcade was: scorched country, glowing splits running out into the lands around,
+        // towers leaning round the overload
+        if (surged) {
+            const [x, y] = SPOT.overdrive;
+            g.save(); g.clip(land);
+            const burn = g.createRadialGradient(x, y, 40, x, y, 430); burn.addColorStop(0, "rgba(70,0,20,.82)"); burn.addColorStop(0.6, "rgba(110,8,34,.55)"); burn.addColorStop(1, "rgba(110,8,34,0)");
+            g.fillStyle = burn; g.beginPath(); g.ellipse(x, y, 430, 330, 0, 0, TAU); g.fill();
+            g.beginPath(); g.ellipse(x, y, 300, 220, 0, 0, TAU); g.clip(); g.strokeStyle = "rgba(255,42,77,.55)"; g.lineWidth = 2; for (let k = -320; k <= 320; k += 36) { g.beginPath(); g.moveTo(x + k, y - 240); g.lineTo(x + k, y + 240); g.moveTo(x - 320, y + k); g.lineTo(x + 320, y + k); g.stroke(); }
+            g.restore();
+            g.save(); g.clip(land); g.lineJoin = "round";
+            for (let k = 0; k < 11; k++) {
+                let a = k / 11 * TAU + R() * 0.3, px = x + Math.cos(a) * 130, py = y + Math.sin(a) * 100;
+                const pts = [[px, py]], n = 5 + Math.floor(R() * 5);
+                for (let i = 0; i < n; i++) { const b = a + (R() - 0.5) * 1.6; px += Math.cos(b) * 38; py += Math.sin(b) * 30; pts.push([px, py]); }
+                const stroke = (c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); pts.forEach(([u, v], i) => (i ? g.lineTo(u, v) : g.moveTo(u, v))); g.stroke(); };
+                stroke("rgba(255,42,77,.35)", 16); stroke("#20040c", 7); stroke(k % 3 ? "#f6ff3a" : "#23f0ff", 3);
+            }
+            g.restore();
+            near("overdrive", 290, 22, 140, (tx, ty) => { const h = 42 + R() * 72, w = 22 + R() * 14, c1 = ["#ff2a4d", "#f6ff3a", "#23f0ff"][Math.floor(R() * 3)]; g.save(); g.translate(tx, ty); g.rotate((R() - 0.5) * 0.5); g.fillStyle = "#240714"; g.strokeStyle = c1; g.lineWidth = 2; g.beginPath(); g.moveTo(-w / 2, 0); g.lineTo(-w / 2, -h); g.lineTo(-w / 8, -h - 8); g.lineTo(w / 6, -h + 5); g.lineTo(w / 2, -h - 5); g.lineTo(w / 2, 0); g.closePath(); g.fill(); g.stroke(); g.fillStyle = c1; for (let yy = -h + 12; yy < -6; yy += 10) for (let xx = -w / 2 + 4; xx < w / 2 - 4; xx += 8) if (R() < 0.5) g.fillRect(xx, yy, 4, 5); g.restore(); });
+            for (let k = 0; k < 70; k++) { const a = R() * TAU, d = 150 + R() * 230, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * 0.75; if (!onLand(px, py)) continue; const s = 4 + Math.floor(R() * 4) * 3; g.fillStyle = ["#ff2a4d", "#f6ff3a", "#23f0ff", "#20040c"][Math.floor(R() * 4)]; g.fillRect(px, py, s, s); }
+            label(g, "The Overload", x, y - 205, 30, "rgba(150,10,40,.9)", -0.07);
+        }
         // the Haunted Library: gothic towers in a misty dead wood, graves
         { const [x, y] = SPOT.library;
             near("library", 300, 22, 150, (tx, ty) => { g.strokeStyle = "#3a2a3a"; g.lineCap = "round"; const br = (x0, y0, a, l, d) => { if (d > 3) return; const x1 = x0 + Math.cos(a) * l, y1 = y0 + Math.sin(a) * l; g.lineWidth = Math.max(1, 5 - d * 1.2); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); br(x1, y1, a - 0.5, l * 0.65, d + 1); br(x1, y1, a + 0.45, l * 0.6, d + 1); }; br(tx, ty, -Math.PI / 2, 30, 0); });

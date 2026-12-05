@@ -19,7 +19,7 @@ test("every replacement says more than one word", () => {
 });
 
 test("the vague one-word clues stay rewritten", () => {
-    assert.equal(Object.keys(course).length, 20);
+    assert.equal(Object.keys(course).length, 21);
     const vague = new Map(rows.map(([a, old, now]) => [`${a}|${old}`, now]));
     const left = [];
     for (const file of readdirSync(campaign)) {
@@ -41,7 +41,7 @@ test("the vague one-word clues stay rewritten", () => {
 const harder = new Map(readFileSync(new URL("harder-clues.tsv", import.meta.url), "utf8").split(String.fromCharCode(10)).map(l => l.trim()).filter(Boolean)
     .map(l => l.split("|")).map(([a, ...tiers]) => [a, tiers]));
 const plain = new Set(rows.flatMap(([a, old, now]) => [`${a}|${old}`, `${a}|${now}`]));
-const SECRET = ["hollow", "atlantis", "dunes", "cave", "rift"];
+const SECRET = ["hollow", "atlantis", "dunes", "cave", "rift", "overdrive"];
 const daily = new URL("../../main/resources/daily/", import.meta.url);
 
 function stillPlain(folder, wanted) {

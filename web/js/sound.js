@@ -241,7 +241,7 @@ const Sound = (() => {
         space: () => { tone({ t: 0.1, f: 220, f2: 1320, d: 0.5, v: 0.08 }); tone({ t: 0.2, f: 1760, f2: 2640, d: 0.4, v: 0.03 }); },
         rift: () => { [523, 659, 784].forEach(f => tone({ t: 0.1, f, d: 0.9, v: 0.05, a: 0.08 })); tone({ t: 0.12, f: 2093, d: 0.6, v: 0.03 }); }
     };
-    Object.assign(WORLD_SOUND, { hollow: WORLD_SOUND.squirrel, atlantis: WORLD_SOUND.ocean, dunes: WORLD_SOUND.desert, cave: WORLD_SOUND.volcano });
+    Object.assign(WORLD_SOUND, { hollow: WORLD_SOUND.squirrel, atlantis: WORLD_SOUND.ocean, dunes: WORLD_SOUND.desert, cave: WORLD_SOUND.volcano, overdrive: WORLD_SOUND.arcade });
     let recWarm = false;
     function warmRec() {                                           // fetched once, the first time a sound plays
         if (recWarm || !init()) return;

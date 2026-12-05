@@ -7,6 +7,8 @@
 //                      drowned city, where its king rises
 //   The Sunken Dunes   the sand under the page starts to turn; the Sandworm erupts, swallows it whole and dives
 //   The Lava Cave      the ground splits and a hand of black glass bursts up, closes on the page and pulls it under
+//   Neon Overdrive     the arcade's machines feed the beaten Glitch until it bursts out supercharged and tears the
+//                      page out of the hero's hands (Heist.play(c, "overdrive", "arcade", look): campaign.js REMIX)
 //
 //   Heist.play(c, secretWorld, parentWorld, look)    c comes from FX.cinematic (skippable)
 //
@@ -18,7 +20,8 @@ const Heist = (() => {
         hollow: [["#ff9f5c", "#ffe0b4"], ["#3a1e12", "#a85a22"]],
         atlantis: [["#2a93d6", "#0a3a6a"], ["#06304f", "#010a18"]],
         dunes: [["#ff8f45", "#ffdd9c"], ["#5a2430", "#e0803a"]],
-        cave: [["#7a2a24", "#ff9a52"], ["#140605", "#7a1e0a"]]
+        cave: [["#7a2a24", "#ff9a52"], ["#140605", "#7a1e0a"]],
+        overdrive: [["#1a0638", "#c8205e"], ["#10010a", "#8a0a22"]]
     };
     const TITLES = { hollow: "The Great Hollow", atlantis: "Atlantis", dunes: "The Sunken Dunes", cave: "The Lava Cave" };
     const T = 10.5;
@@ -32,17 +35,19 @@ const Heist = (() => {
         const rest = setTimeout(() => Worlds.cover(true), 700);          // (the page's world behind needn't draw meanwhile)
         c.cleanup(() => { clearTimeout(rest); Worlds.cover(was); });
         const inner = scene.frame;
-        scene.T = T;
+        scene.T = scene.T || T;
         scene.cue = "scene/reveal-" + secret;               // its own soundtrack, timed to the picture
         scene.backdrop = backdrop(secret, parent);
         scene.skyAt = t => K.seg(t, 5.6, 7.6);
         scene.frame = (t, s) => {
-            if (t > 0.4 && t < 2.6) s.say(`${info.loser.name} lets go of the ${info.page} page…`);
-            if (t > 7.5) s.say(`${info.thief.name} has the ${info.page} page now.`);
+            if (!scene.ownLines) {
+                if (t > 0.4 && t < 2.6) s.say(`${info.loser.name} lets go of the ${info.page} page…`);
+                if (t > 7.5) s.say(`${info.thief.name} has the ${info.page} page now.`);
+            }
             inner(t, s);
         };
         return Travel.perform(c, scene, { id: "heist-" + secret, from: SKIES[secret][0], to: SKIES[secret][1], look, seed: 90 + Object.keys(SCENES).indexOf(secret),
-            kicker: "A Secret World Has Opened", title: info.title });
+            kicker: scene.kicker || "A Secret World Has Opened", title: info.title });
     }
 
     // ---- the paintings behind: the parent world's own scene, then the secret world's (without its boss, who is acting
@@ -538,6 +543,123 @@ const Heist = (() => {
             else if (t < 7.35) look(s, K, 760, lerp(580, 440, seg(t, 4.35, 4.8)) + seg(t, 5.95, 6.7) * 140, lerp(1.24, 1.08, seg(t, 4.35, 4.7)) + seg(t, 6.8, 7.3) * 0.2);
             else look(s, K, 760, 500, lerp(1.28, 1.02, seg(t, 7.4, 8.1)));
             if (Math.random() < 0.45) s.emit("ember", 1, [rnd(0, 1600), 790]);
+        }
+    });
+
+    // =============================================================================================
+    // Neon Overdrive: Glitch comes back for its page. The hero holds the Neon Arcade page, safe at last, when the
+    // arcade's machines wake and feed their power into the beaten Glitch until it bursts out supercharged.
+    // =============================================================================================
+    const jag = (a, b, seed, amp, n = 9) => {
+        let d = `M${a[0].toFixed(0)} ${a[1].toFixed(0)}`;
+        const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+        for (let i = 1; i < n; i++) {
+            const k = i / n, o = Math.sin(seed * 91.7 + i * 47.3) * amp * Math.sin(k * Math.PI);
+            d += ` L${(a[0] + dx * k - dy / len * o).toFixed(0)} ${(a[1] + dy * k + dx / len * o).toFixed(0)}`;
+        }
+        return d + ` L${b[0].toFixed(0)} ${b[1].toFixed(0)}`;
+    };
+    const CABS = [[250, 1.05, "#ff2bd6"], [420, 0.92, "#2bf0ff"], [1190, 0.92, "#f9c80e"], [1370, 1.05, "#3dfc8a"]];
+    const GLITCH_AT = [800, 860];
+    SCENES.overdrive = (K, info) => ({
+        T: 12, kicker: "Glitch Is Back", ownLines: true,
+        build: (D, R) => {
+            const { glow, st, f } = K;
+            let b = bank(D, K, R, "floor", ridge(846, 5, 7), ["#3a1260", "#1c0834", "#0a0216"], "#ff5ae0", { box: [-500, 830, 2600, 450], stones: 30, strata: 6 });
+            for (let i = -10; i <= 10; i++) b += `<path d="M${800 + i * 60} 848 L${800 + i * 220} 1200" stroke="#2bf0ff" stroke-width="2" opacity=".35"/>`;
+            for (const y of [868, 904, 960, 1050]) b += `<path d="M-500 ${y} H2100" stroke="#2bf0ff" stroke-width="2" opacity=".3"/>`;
+            // the arcade's cabinets, asleep; each one's screen lights when it wakes
+            CABS.forEach(([x, k, c], i) => {
+                b += `<g transform="translate(${x} 852) scale(${k})">` +
+                    `<path d="M-70 0 V-250 L-58 -330 H58 L70 -250 V0Z" fill="${D.lin("cab" + i, [[0, "#3a2458"], [1, "#150a26"]], 0, 0, 1, 0)}" ${st(6)}/>` +
+                    `<rect x="-52" y="-312" width="104" height="34" rx="5" fill="${c}" opacity=".35" ${st(3)}/>` +
+                    `<path d="M-52 -262 H52 L46 -172 H-46Z" fill="#05020c" ${st(4)}/>` +
+                    `<path d="M-66 -160 H66 L74 -128 H-74Z" fill="#241438" ${st(4)}/><circle cx="-26" cy="-146" r="8" fill="#ff2a4d" ${st(2)}/><circle cx="18" cy="-146" r="7" fill="#2bf0ff" ${st(2)}/><circle cx="40" cy="-146" r="7" fill="#f9c80e" ${st(2)}/>` +
+                    `<g data-k="scr${i}" style="opacity:0">${glow(D, "sg" + i, 0, -217, 120, c, 0.8)}<path d="M-46 -256 H46 L41 -178 H-41Z" fill="${c}"/>` +
+                    `<text x="0" y="-208" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="24" fill="#10021c">${["ERR0R", "0V3R", "L0AD", "999%"][i]}</text></g>` +
+                    `<g data-k="mq${i}" style="opacity:0"><rect x="-52" y="-312" width="104" height="34" rx="5" fill="${c}"/></g></g>`;
+            });
+            // cables creeping from the cabinets to Glitch, and the current running along them
+            CABS.forEach(([x, k, c], i) => {
+                const side = x < 800 ? 1 : -1, d = `M${x + side * 60 * k} ${852 - 90 * k} C${x + side * 170} 940 ${800 - side * (120 + i * 12)} ${935 - (i % 2) * 40} ${800 - side * 60} ${790 + (i % 2) * 34}`;
+                b += `<g data-k="cbl${i}" style="opacity:0"><path data-k="cb${i}a" d="${d}" pathLength="100" stroke-dasharray="100" fill="none" stroke="${K.INK}" stroke-width="17" stroke-linecap="round"/>` +
+                    `<path data-k="cb${i}b" d="${d}" pathLength="100" stroke-dasharray="100" fill="none" stroke="#4a2a6a" stroke-width="9" stroke-linecap="round"/>` +
+                    `<path data-k="cb${i}c" d="${d}" pathLength="100" stroke-dasharray="3 14" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" style="opacity:0"/></g>`;
+            });
+            b += glow(D, "charge", 800, 760, 300, "#ff2a4d", 0.75, "charge");
+            b += `<g data-k="old" style="filter:saturate(.3) brightness(.7)">${Bosses.inner("arcade")}</g>`;
+            const bolts = Array.from({ length: 6 }, (_, i) => `<g data-k="bw${i}" style="opacity:0"><path data-k="bl${i}a" fill="none" stroke="${i % 2 ? "#23f0ff" : "#f6ff3a"}" stroke-width="17" opacity=".4" stroke-linejoin="round"/><path data-k="bl${i}b" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/></g>`).join("");
+            const under = bolts + `<g data-k="thief" style="opacity:0">${Bosses.inner("overdrive")}</g>` +
+                `<g data-k="tether" style="opacity:0"><path data-k="tea" fill="none" stroke="#ff2a4d" stroke-width="20" opacity=".5" stroke-linejoin="round"/><path data-k="teb" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/></g>` +
+                page(K, D, info.page, info.loser.color);
+            return { back: b, under, front: "" };
+        },
+        frame(t, s) {
+            const { seg, lerp, rnd } = K;
+            const [gx, gy] = GLITCH_AT, tick = Math.floor(t * 18);
+            if (t > 0.4 && t < 2.4) s.say(`The ${info.page} page is safe. Isn't it?`);
+            if (t > 2.7 && t < 4.6) s.say("The old machines are waking up…");
+            if (t > 4.8 && t < 6.5) s.say(`${info.loser.name} is drinking in all of it.`);
+            if (t > 6.5 && t < 7.9) s.say("");
+            if (t > 9.2) s.say(`${info.thief.name} has taken the ${info.page} page back.`);
+            // the cabinets wake one by one, their cables creep out and start to pump
+            CABS.forEach((c, i) => {
+                const at = 2.2 + [0, 0.45, 0.7, 0.25][i], grow = seg(t, at + 0.25, at + 1.25);
+                s.setStyle("scr" + i, "opacity", t > at ? (t < at + 0.35 ? (tick % 2 ? 1 : 0.2) : t > 7.2 ? 0.25 : 1) : 0);
+                s.setStyle("mq" + i, "opacity", t > at + 0.15 && t < 7.2 ? 1 : 0);
+                s.setStyle("cbl" + i, "opacity", t > at + 0.25 ? 1 : 0);
+                for (const k of ["a", "b"]) s.attr("cb" + i + k, "stroke-dashoffset", (100 - grow * 100).toFixed(1));
+                s.setStyle("cb" + i + "c", "opacity", grow >= 1 && t < 6.5 ? 1 : 0);
+                s.attr("cb" + i + "c", "stroke-dashoffset", (-t * 60 % 17).toFixed(1));
+                if (t > at && !s.once("wake" + i)) { s.emit("spark", 14, [CABS[i][0], 640]); s.shake(4); }
+            });
+            // the old Glitch: dim and slumped, then colour floods back, it swells and shudders
+            const feed = seg(t, 3.4, 6.5), jit = feed * feed * 16;
+            const oldS = lerp(0.95, 1.75, feed * feed);
+            s.set("old", bossAt(gx + (tick % 2 ? jit : -jit), gy, oldS, t < 3.4 ? -14 : lerp(-14, 0, seg(t, 3.4, 4))));
+            s.setStyle("old", "filter", `saturate(${lerp(0.3, 1.8, feed).toFixed(2)}) brightness(${lerp(0.7, 1.35, feed).toFixed(2)})`);
+            s.setStyle("old", "opacity", t < 6.5 ? 1 : 0);
+            s.setStyle("charge", "opacity", t < 6.5 ? feed : lerp(1, 0.55, seg(t, 6.6, 8)));
+            // lightning pours into it from the sky, faster and faster; afterwards it crackles off the new body
+            for (let i = 0; i < 6; i++) {
+                const feeding = t > 4.2 + i * 0.3 && t < 6.5 && (tick + i * 5) % 7 < 3, crackle = t > 6.8 && (tick + i * 3) % 11 < 2;
+                s.setStyle("bw" + i, "opacity", feeding || crackle ? 1 : 0);
+                if (!(feeding || crackle)) continue;
+                const a = i / 6 * Math.PI * 2 + tick;
+                const from = feeding ? [150 + i * 260 + Math.sin(tick + i) * 80, -80] : [gx + Math.cos(a) * 130, 610 + Math.sin(a) * 120];
+                const to = feeding ? [gx + Math.sin(tick * 3 + i) * 50, 700] : [gx + Math.cos(a) * 340, 610 + Math.sin(a) * 280];
+                const d = jag(from, to, tick + i, feeding ? 90 : 55);
+                s.attr("bl" + i + "a", "d", d); s.attr("bl" + i + "b", "d", d);
+            }
+            if (t > 4.2 && t < 6.5) { s.shake(2 + feed * 9); if (Math.random() < feed) s.emit("spark", 3, [gx + rnd(-90, 90), 760 + rnd(-90, 60)]); }
+            // it bursts out supercharged
+            const born = seg(t, 6.5, 7.1, x => 1 - Math.pow(1 - x, 3));
+            s.set("thief", bossAt(gx, lerp(860, 850, born) + (t > 7.1 ? Math.sin(t * 5) * 7 : 0), lerp(1.5, 2.5, born) + (born < 1 ? Math.sin(born * Math.PI) * 0.35 : 0), t > 7.1 && tick % 13 === 0 ? 3 : 0));
+            s.setStyle("thief", "opacity", t >= 6.5 ? 1 : 0);
+            if (t > 6.5 && !s.once("burst")) { s.flash("#ffffff", 1); s.shake(38); s.emit("pixel", 140, [gx, 690]); s.emit("ring", 4, [gx, 720]); s.emit("spark", 80, [gx, 690]); s.emit("smoke", 18, [gx, 820]); }
+            if (t > 7.5 && !s.once("roar")) { s.flash("#ff2a4d", 0.45); s.shake(22); s.emit("ring", 2, [gx, 600]); }
+            // the hero, pleased with the page; shocked; then it's torn out of its hands
+            const walk = seg(t, 0.5, 2.0), shock = seg(t, 6.5, 7.1), pull = seg(t, 8.35, 9.1, x => x * x);
+            const hx = lerp(lerp(lerp(1240, 1030, walk), 1190, shock), 1330, seg(t, 8.5, 9.1));
+            const hy = 872 - Math.sin(shock * Math.PI) * 190 - Math.sin(seg(t, 8.5, 9.15) * Math.PI) * 120 - (walk > 0 && walk < 1 ? Math.abs(Math.sin(t * 11)) * 12 : 0);
+            s.hero(hx, hy, 1.15, t > 6.5 && shock < 1 ? shock * -360 : 0, -1);
+            s.shadow(hx, 874, 1.1, 0.25);
+            // the tether of current that reaches for the page
+            const reach = seg(t, 7.95, 8.35), held = [hx - 100, hy - 150 - Math.sin(t * 3) * 6];
+            const boss = [gx + 120, 560], goal = [1090, 450];
+            const at = t < 8.35 ? held : [lerp(held[0], goal[0], pull), lerp(held[1], goal[1], pull) - Math.sin(pull * Math.PI) * 120];
+            const tip = [lerp(boss[0], at[0], reach), lerp(boss[1], at[1], reach)], on = t > 7.95 && t < 9.6;
+            s.setStyle("tether", "opacity", on ? 1 : 0);
+            if (on) { const d = jag(boss, t < 8.35 ? tip : at, tick, 34); s.attr("tea", "d", d); s.attr("teb", "d", d); }
+            if (t > 8.35 && !s.once("snatch")) { s.emit("spark", 40, held); s.flash("#f6ff3a", 0.35); s.shake(16); }
+            const show = seg(t, 0.2, 0.9);
+            if (t < 9.1) placePage(s, at[0], at[1], lerp(0.85, 0.9, pull), t < 8.35 ? -6 + (t > 4.4 && t < 6.5 ? Math.sin(t * 47) * 5 : 0) : pull * 380, show);
+            else placePage(s, goal[0], goal[1] + Math.sin(t * 3) * 10, 0.95, 14, 1);
+            if (t > 9.1 && !s.once("grab")) { s.emit("pixel", 50, goal); s.shake(10); s.emit("ring", 1, goal); }
+            if (t < 2.4) look(s, K, lerp(1080, 940, seg(t, 0.5, 2.2)), 640, 1.22);
+            else if (t < 6.5) look(s, K, lerp(940, 800, seg(t, 2.4, 3.4)), lerp(640, 600, seg(t, 3.4, 6.4)), lerp(1.22, 1.38, seg(t, 3.8, 6.4)) - (1 - seg(t, 2.4, 3.4)) * 0.2 * seg(t, 2.4, 2.8));
+            else look(s, K, lerp(800, 880, seg(t, 7.9, 9)), lerp(600, 520, seg(t, 6.5, 7.4)), lerp(1.38, 1.03, seg(t, 6.5, 7.3)));
+            if (Math.random() < (t > 6.5 ? 0.7 : 0.2)) s.emit("pixel", 1, [rnd(0, 1600), rnd(200, 860)]);
         }
     });
 

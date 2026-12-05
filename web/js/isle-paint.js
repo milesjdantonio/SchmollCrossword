@@ -218,6 +218,22 @@
             for (let i = 0; i < 26; i++) { const p = T.free(14, 14, 0.9); if (!p) continue; let [x, y] = p; const pts = [[x, y]]; for (let k = 0; k < 3; k++) { if (k % 2) y += (T.R() - 0.5) * 150; else x += (T.R() - 0.5) * 180; pts.push([x, y]); } if (pts.some(([a, b]) => T.roadGap(a, b) < 30)) continue; const c = T.pick(["#2bf0ff", "#ff2bd6", "#ffe066"]); line(g, pts, c, 4); for (const q of [pts[0], pts[pts.length - 1]]) { glow(g, q[0], q[1], 22, c + "aa"); dot(g, q[0], q[1], 6, "#fff"); } }
             T.scatter(110, 24, 24, (x, y) => { g.fillStyle = T.pick(["#2bf0ff", "#ff2bd6", "#ffe066", "#7dff6b"]); const s = 4 + (T.R() * 3 | 0) * 2; g.fillRect(x, y, s, s); });
         },
+        // the Arcade past its limit: a scorched grid, glowing splits running out from the middle, blown tiles, warnings
+        overdrive(g, T) {
+            for (let x = 0; x <= W; x += 52) line(g, [[x, 0], [x, H]], x % 208 ? "rgba(255,42,77,.34)" : "rgba(255,42,77,.8)", x % 208 ? 2 : 4); for (let y = 0; y <= H; y += 52) line(g, [[0, y], [W, y]], y % 208 ? "rgba(246,255,58,.18)" : "rgba(35,240,255,.45)", y % 208 ? 2 : 4);
+            T.scatter(26, 40, 70, (x, y) => rect(g, (x / 52 | 0) * 52 + 3, (y / 52 | 0) * 52 + 3, 46, 46, T.pick(["rgba(6,0,10,.85)", "rgba(255,42,77,.4)", "rgba(6,0,10,.6)", "rgba(35,240,255,.22)"]), null));
+            for (let i = 0; i < 9; i++) {
+                const p = T.free(40, 30); if (!p) continue;
+                const pts = [p]; let [x, y] = p, a = T.R() * TAU;
+                for (let k = 0; k < 7; k++) { a += (T.R() - 0.5) * 1.5; x += Math.cos(a) * 46; y += Math.sin(a) * 34; if (T.roadGap(x, y) < 44) break; pts.push([x, y]); }
+                if (pts.length < 3) continue;
+                const c = T.pick(["#f6ff3a", "#ff2a4d", "#23f0ff"]);
+                for (const q of pts) glow(g, q[0], q[1], 38, c + "44");
+                line(g, pts, INK, 13); line(g, pts, c, 7); line(g, pts, "#ffffff", 2);
+            }
+            for (let i = 0; i < 3; i++) { const p = T.free(70, 46); if (!p) continue; g.save(); g.translate(p[0], p[1]); g.rotate((T.R() - 0.5) * 0.7); rect(g, -66, -24, 132, 48, "#0a0210", "#f6ff3a", 5); g.fillStyle = "#ff2a4d"; g.font = "900 25px monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(["999%", "ERR0R", "0VER"][i], 0, 1); g.restore(); }
+            T.scatter(130, 22, 22, (x, y) => { g.fillStyle = T.pick(["#ff2a4d", "#f6ff3a", "#23f0ff", "#ffffff"]); const s = 4 + (T.R() * 4 | 0) * 2; g.fillRect(x, y, s, T.R() < 0.2 ? s / 2 : s); });
+        },
         robot(g, T) {
             for (let y = 0; y < H; y += 112) for (let x = (y / 112 % 2) * 66; x < W + 132; x += 132) { const j = T.R() * 40 - 20; rect(g, x - 132, y, 130, 110, `rgba(${108 + j | 0},${118 + j | 0},${134 + j | 0},.65)`, "rgba(25,30,40,.55)", 3); for (const [dx, dy] of [[12, 12], [118, 12], [12, 98], [118, 98]]) { dot(g, x - 132 + dx, y + dy, 4.5, "#c9d2de"); dot(g, x - 131 + dx, y + dy + 1.5, 2.2, "#3f4855"); } }
             for (let i = 0; i < 3; i++) { const p = T.free(60, 45); if (!p) continue; g.save(); g.translate(p[0], p[1]); g.rotate((T.R() - 0.5) * 0.6); rect(g, -90, -26, 180, 52, "#ffc43d"); g.save(); g.beginPath(); g.rect(-88, -24, 176, 48); g.clip(); for (let k = -130; k < 120; k += 38) poly(g, [[k, 28], [k + 19, 28], [k + 57, -28], [k + 38, -28]], "#2a2f3a", null); g.restore(); g.restore(); }
@@ -304,7 +320,7 @@
         // painted unevenness and low hills, lit from the north-west
         const CELL = 12, gw = Math.ceil(W / CELL), gh = Math.ceil(H / CELL);
         const grid = canvas(gw, gh), gg = grid.getContext("2d"), img = gg.createImageData(gw, gh);
-        const height = (x, y) => T.noise(x / 230, y / 230, 4), relief = { paper: 0.28, arcade: 0.45, space: 0.5, hollow: 0.55, library: 0.4, robot: 0.45, rain: 0.6 }[job.world] || 0.75;
+        const height = (x, y) => T.noise(x / 230, y / 230, 4), relief = { paper: 0.28, arcade: 0.45, overdrive: 0.45, space: 0.5, hollow: 0.55, library: 0.4, robot: 0.45, rain: 0.6 }[job.world] || 0.75;
         for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
             const x = i * CELL, y = j * CELL, slope = (height(x - CELL, y - CELL) - height(x + CELL, y + CELL)) * 700 + (T.noise(x / 70, y / 70, 3) - 0.5) * 60;
             const k = (j * gw + i) * 4, a = Math.min(92, Math.abs(slope) * 2) * relief, tone = slope > 0 ? white : dark;
@@ -382,7 +398,7 @@
         g.strokeStyle = "rgba(25,10,20,.65)"; g.lineWidth = 4; g.lineJoin = "round"; g.beginPath(); jag.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
         // loose rocks that came away
         for (const [x, drop, r] of [[120, 130, 28], [230, 190, 15], [1240, 150, 34], [1130, 232, 16], [380, 225, 10], [1000, 262, 9]]) { const y = Math.min(DEEP - r * 1.3, arcAt(x) + drop); poly(g, Array.from({ length: 7 }, (_, k) => [x + Math.cos(k / 7 * TAU) * r * (0.7 + T.R() * 0.6), y + Math.sin(k / 7 * TAU) * r * (0.6 + T.R() * 0.55)]), rgba(mid), "rgba(25,10,20,.65)", 3); }
-        const HANG = { paper: "paper", garden: "vine", squirrel: "root", hollow: "root", candy: "drip", ocean: "fall", atlantis: "fall", snow: "ice", sky: "fall", rain: "fall", desert: "sand", dunes: "sand", carnival: "bunting", arcade: "neon", robot: "pipe", library: "chain", rift: "chain", volcano: "lava", cave: "lava", space: "crystal" }[job.world] || "root";
+        const HANG = { paper: "paper", garden: "vine", squirrel: "root", hollow: "root", candy: "drip", ocean: "fall", atlantis: "fall", snow: "ice", sky: "fall", rain: "fall", desert: "sand", dunes: "sand", carnival: "bunting", arcade: "neon", overdrive: "surge", robot: "pipe", library: "chain", rift: "chain", volcano: "lava", cave: "lava", space: "crystal" }[job.world] || "root";
         for (let i = 0; i < 13; i++) {
             const x = 130 + i * 92 + T.R() * 50, rim = arcAt(x), y = rim + 22 + T.R() * 34, len = 50 + T.R() * 110;
             if (HANG === "vine" || HANG === "root") { const pts = []; for (let k = 0; k <= 12; k++) pts.push([x + Math.sin(k / 2 + i) * 11 * (k / 6), y + len * k / 12]); line(g, pts, HANG === "vine" ? "#3f7a34" : "#5a3418", HANG === "vine" ? 6 : 8); if (HANG === "vine") pts.forEach(([a, b], k) => { if (k % 2) oval(g, a + (k % 4 === 1 ? 10 : -10), b, 11, 6, "#6fbf52", "#2f6a2a", 2, k); }); else line(g, [pts[6], [pts[6][0] + 26, pts[6][1] + 30]], "#5a3418", 4); }
@@ -393,6 +409,12 @@
             else if (HANG === "chain") { if (i % 2) continue; for (let k = 0; k < len / 17; k++) oval(g, x + Math.sin(k / 3) * 5, y + k * 17, k % 2 ? 4 : 9, 12, null, "#caa45a", 4); glow(g, x, y + len + 22, 40, "rgba(255,220,130,.75)"); rect(g, x - 11, y + len + 8, 22, 28, "#ffe9a8", "#8a6a2a", 3); }
             else if (HANG === "pipe") { if (i % 2) continue; line(g, [[x, rim + 10], [x, y + len * 0.7]], INK, 22); line(g, [[x, rim + 10], [x, y + len * 0.7]], "#8a96a8", 16); rect(g, x - 15, y + len * 0.7, 30, 14, "#ffc43d"); for (let k = 0; k < 4; k++) dot(g, x + (T.R() - 0.5) * 30, y + len * 0.7 + 34 + k * 22, 9 + k * 3, `rgba(210,220,235,${0.55 - k * 0.12})`); }
             else if (HANG === "neon") { const col = T.pick(["#2bf0ff", "#ff2bd6", "#ffe066"]); line(g, [[x, 0], [x, y + len * 0.7], [x + (i % 2 ? 22 : -22), y + len * 0.7 + 24]], col, 4); glow(g, x + (i % 2 ? 22 : -22), y + len * 0.7 + 24, 26, col + "cc"); dot(g, x + (i % 2 ? 22 : -22), y + len * 0.7 + 24, 6, "#fff"); }
+            else if (HANG === "surge") {                                     // torn cables, arcing
+                const col = T.pick(["#ff2a4d", "#f6ff3a", "#23f0ff"]), ex = x + (i % 2 ? 26 : -26), ey = y + len * 0.72;
+                line(g, [[x, 0], [x + (T.R() - 0.5) * 20, ey * 0.6], [ex, ey]], INK, 11); line(g, [[x, 0], [x + (T.R() - 0.5) * 20, ey * 0.6], [ex, ey]], "#4a1830", 6);
+                const bolt = [[ex, ey]]; for (let k = 1; k <= 4; k++) bolt.push([ex + (T.R() - 0.5) * 44, ey + k * 17]);
+                glow(g, ex, ey + 20, 48, col + "bb"); line(g, bolt, col, 6); line(g, bolt, "#fff", 2); dot(g, ex, ey, 7, "#fff");
+            }
             else if (HANG === "crystal") { if (i % 2) continue; const col = T.pick(["#b18cff", "#6fd6ff", "#ffe066"]); glow(g, x, y + len * 0.6, 55, col + "66"); poly(g, [[x - 17, y], [x + 17, y], [x + 9, y + len * 0.6], [x, y + len * 0.8], [x - 9, y + len * 0.6]], col, INK, 3); poly(g, [[x, y], [x + 17, y], [x + 9, y + len * 0.6], [x, y + len * 0.8]], "rgba(30,10,60,.35)", null); }
             else if (HANG === "bunting") { if (i % 2) continue; const pts = []; for (let k = 0; k <= 8; k++) pts.push([x + k * 20, y + 20 + Math.sin(k / 8 * Math.PI) * 46]); line(g, pts, INK, 3); pts.forEach(([a, b], k) => poly(g, [[a - 9, b], [a + 9, b], [a, b + 23]], ["#e2483c", "#3f7fd8", "#ffd23f", "#a35fd6"][(i + k) % 4], INK, 2)); }
             else { g.save(); g.translate(x, y + len * 0.55); g.rotate((T.R() - 0.5) * 0.9); line(g, [[0, -len * 0.55], [0, -28]], "rgba(70,60,50,.6)", 2); rect(g, -22, -28, 44, 56, "#fffaf0", INK, 2.5); for (let k = -16; k < 24; k += 9) line(g, [[-15, k], [15 - T.R() * 9, k]], "rgba(80,135,215,.8)", 2); g.restore(); }
@@ -466,6 +488,35 @@
             (g) => { glow(g, 0, -180, 200, "rgba(255,43,214,.45)"); poly(g, [[-94, 0], [-94, -300], [-60, -334], [76, -334], [94, -296], [94, 0]], "#2a0e58"); poly(g, [[46, -334], [76, -334], [94, -296], [94, 0], [46, 0]], "rgba(0,0,0,.3)", null); rect(g, -76, -318, 138, 34, "#ff2bd6"); g.fillStyle = "#fff"; g.font = "900 24px monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("WORDS", -7, -300); rect(g, -72, -264, 132, 110, "#06021a", "#2bf0ff", 6); const art = [".X...X.", "..X.X..", ".XXXXX.", "XX.X.XX", "XXXXXXX", "X.X.X.X"]; art.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === "X") { g.fillStyle = "#7dff6b"; g.fillRect(-48 + i * 12, -246 + j * 12, 11, 11); } })); poly(g, [[-104, -118], [74, -118], [94, -140], [-80, -140]], "#4a1a8a"); line(g, [[-48, -130], [-54, -156]], INK, 7); dot(g, -54, -160, 12, "#ff4b4b"); for (const [x, c] of [[6, "#ffe066"], [34, "#2bf0ff"], [60, "#ff2bd6"]]) oval(g, x, -130, 10, 6, c, INK, 2.5); rect(g, -40, -82, 80, 52, "#16063a", "#ffe066", 4); rect(g, -6, -70, 12, 28, "#ffe066", null); },
             (g, T) => { for (const [x, w, h, c] of [[-92, 62, 190, "#ff2bd6"], [-16, 70, 288, "#2bf0ff"], [66, 58, 150, "#7dff6b"], [124, 44, 222, "#ffe066"]]) { glow(g, x, -h, 70, c + "66"); rect(g, x - w / 2, -h, w, h, "#1a0838", c, 5); for (let y = -h + 14; y < -14; y += 22) for (let xx = x - w / 2 + 10; xx < x + w / 2 - 12; xx += 17) if (T.R() < 0.65) { g.fillStyle = c; g.fillRect(xx, y, 9, 11); } line(g, [[x, -h], [x, -h - 26]], c, 4); dot(g, x, -h - 28, 5, "#fff"); } },
             (g) => { glow(g, 0, -150, 160, "rgba(43,240,255,.4)"); line(g, [[0, 0], [0, -112]], "#2bf0ff", 12); oval(g, 0, -178, 82, 82, "#ffe066", INK, 5); g.fillStyle = "#220a48"; g.beginPath(); g.moveTo(0, -178); g.arc(0, -178, 86, -0.55, 0.55); g.closePath(); g.fill(); dot(g, 6, -222, 10, "#220a48"); for (const x of [104, 138]) dot(g, x, -178, 10, "#fff"); oval(g, 0, 0, 62, 16, "#4a1a8a", "#2bf0ff", 4); }
+        ],
+        // the cabinet that blew its top, the coil that feeds it, and the city leaning
+        overdrive: [
+            (g) => {
+                glow(g, 0, -190, 210, "rgba(255,42,77,.55)");
+                poly(g, [[-94, 0], [-100, -290], [-64, -330], [-30, -306], [0, -340], [24, -308], [74, -326], [96, -284], [94, 0]], "#33081c");
+                poly(g, [[46, -310], [74, -326], [96, -284], [94, 0], [46, 0]], "rgba(0,0,0,.34)", null);
+                rect(g, -76, -292, 138, 32, "#f6ff3a"); g.fillStyle = "#14020c"; g.font = "900 22px monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("0VERL0AD", -7, -275);
+                rect(g, -72, -240, 132, 108, "#0a0210", "#ff2a4d", 6); g.fillStyle = "#23f0ff"; g.font = "900 40px monospace"; g.fillText("999%", -8, -186);
+                for (const [x, y, w, c] of [[-72, -222, 70, "#ff2a4d"], [-4, -160, 64, "#f6ff3a"], [-58, -146, 40, "#23f0ff"]]) rect(g, x, y, w, 7, c, null);
+                line(g, [[18, -240], [-4, -204], [20, -190], [-10, -132]], "#ffffff", 4);
+                poly(g, [[-104, -112], [104, -112], [118, -74], [-118, -74]], "#4a1028"); for (const [x, c] of [[-54, "#ff2a4d"], [2, "#23f0ff"], [34, "#f6ff3a"], [66, "#ff2a4d"]]) dot(g, x, -93, 9, c);
+                for (const s of [-1, 1]) { const b = [[s * 28, -318], [s * 62, -362], [s * 44, -366], [s * 96, -398]]; line(g, b, INK, 13); line(g, b, "#f6ff3a", 7); line(g, b, "#fff", 2); }
+            },
+            (g, T) => {
+                glow(g, 0, -262, 120, "rgba(35,240,255,.65)");
+                poly(g, [[-70, 0], [-46, -36], [46, -36], [70, 0]], "#4a1028"); line(g, [[0, -34], [0, -232]], INK, 30); line(g, [[0, -34], [0, -232]], "#8a3a52", 20);
+                for (let y = -58; y > -220; y -= 30) oval(g, 0, y, 34 + (y + 220) * -0.08, 9, "#d9964a", INK, 3.5);
+                oval(g, 0, -256, 46, 34, "#e8ecff", INK, 4); dot(g, -14, -268, 9, "#fff");
+                for (let k = 0; k < 6; k++) { const a = -Math.PI * (0.05 + k * 0.18), b = [[Math.cos(a) * 46, -256 + Math.sin(a) * 34]]; for (let n = 1; n <= 3; n++) b.push([Math.cos(a) * (46 + n * 30) + (T.R() - 0.5) * 28, -256 + Math.sin(a) * (34 + n * 28) + (T.R() - 0.5) * 22]); line(g, b, k % 2 ? "#23f0ff" : "#f6ff3a", 6); line(g, b, "#fff", 2); }
+            },
+            (g, T) => {
+                for (const [x, w, h, c, lean] of [[-80, 60, 184, "#ff2a4d", -0.2], [-4, 70, 256, "#f6ff3a", 0.07], [82, 56, 150, "#23f0ff", 0.24]]) {
+                    g.save(); g.translate(x, 0); g.rotate(lean); glow(g, 0, -h, 70, c + "66"); poly(g, [[-w / 2, 0], [-w / 2, -h], [-w / 6, -h - 20], [0, -h + 6], [w / 4, -h - 24], [w / 2, -h + 4], [w / 2, 0]], "#240714", c, 5);
+                    for (let y = -h + 24; y < -14; y += 24) for (let xx = -w / 2 + 10; xx < w / 2 - 12; xx += 17) if (T.R() < 0.55) { g.fillStyle = T.R() < 0.15 ? "#fff" : c; g.fillRect(xx, y, 9, 11); }
+                    g.restore();
+                }
+                for (let k = 0; k < 8; k++) { g.fillStyle = ["#ff2a4d", "#f6ff3a", "#23f0ff"][k % 3]; g.fillRect(-130 + T.R() * 260, -330 + T.R() * 90, 8 + (k % 2) * 6, 8 + (k % 2) * 6); }
+            }
         ],
         robot: [
             (g) => { smoke(g, -70, -332); smoke(g, 6, -300); for (const [x, h] of [[-72, 308], [4, 276]]) { rect(g, x - 24, -h, 48, h - 90, "#8a5a4a"); for (const y of [-h + 8, -h + 38]) rect(g, x - 28, y, 56, 12, "#e8e2d0"); } poly(g, [[-142, 0], [-142, -112], [-94, -150], [-94, -112], [-46, -150], [-46, -112], [2, -150], [2, -112], [50, -150], [50, -112], [142, -112], [142, 0]], "#8a94a6"); windows(g, -122, -86, 4, 1, 34, 32, 52, 0, "#ffd86a"); rect(g, 88, -62, 38, 62, "#3f4855"); rect(g, -142, -24, 218, 14, "#ffc43d"); for (let x = -132; x < 66; x += 30) poly(g, [[x, -10], [x + 12, -24], [x + 22, -24], [x + 10, -10]], "#2a2f3a", null); },

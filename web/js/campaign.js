@@ -91,11 +91,25 @@ const Campaign = (() => {
     const secretEarned = () => !!(data.betaUnlock || (data.levels && data.levels["space-5"]));
     // secretOpen() with no world asks about the Celestial Rift
     const secretOpen = (world = "rift") => {
+        if (world === REMIX.world) return remixOn();
         if (TEST_SECRET_OPEN || data.betaUnlock) return true;
         const sec = SECRETS.find(x => x.world === world);
         return !!sec && !!(data.levels && data.levels[keyOf(sec.parent, 5)]);
     };
     const isSecretWorld = world => SECRETS.some(x => x.world === world);
+    // The made-over world (the server marks it "remix": the world whose place it takes). Once the next world's level 4
+    // is open (or with Unlock All), Glitch supercharges the next time the Atlas opens, takes the Arcade's page back
+    // (data.heists: the scene has been seen) and Neon Overdrive stands where the Neon Arcade was. Both looks stay in
+    // the world picker. Its 5 levels count instead of the Arcade's, so the totals are 5 short until they're cleared.
+    const REMIX = { world: "overdrive", of: "arcade", after: "library-3" };
+    const remixDue = () => !!(data.betaUnlock || (data.levels && data.levels[REMIX.after]));
+    const remixOn = () => remixDue() && !!(data.heists && data.heists[REMIX.world]);
+    const remixPending = () => !!(full && full.some(s => s.world === REMIX.world) && Worlds.byId[REMIX.world] && remixDue() && !remixOn());
+    const glitched = () => remixOn() && !(data.levels && data.levels[keyOf(REMIX.world, 5)]);     // the counts are short
+    const isRemix = world => world === REMIX.world;
+    // worlds with a corruption meter and four abilities, and worlds that aren't to be shown yet
+    const corrupts = world => isSecretWorld(world) || isRemix(world);
+    const hiddenWorld = world => corrupts(world) && !secretOpen(world);
     // The pages. Every world of the road has one page of the Everbook. Where a secret world hides behind it, its boss
     // takes the page as the world's own boss lets go of it, and only beating that one wins it back.
     //   thiefOf(world)      the secret world whose boss takes world's page (a SECRETS entry), or null
@@ -103,20 +117,23 @@ const Campaign = (() => {
     //   pageHolder(world)   the world whose boss has world's page right now
     //   pageWon(world)      it's back in the book
     const thiefOf = world => SECRETS.find(s => s.parent === world && s.id !== "rift" && built(s)) || null;
-    const parentPage = world => { const s = SECRETS.find(x => x.world === world && x.id !== "rift"); return s ? s.parent : null; };
+    const parentPage = world => { if (isRemix(world)) return REMIX.of; const s = SECRETS.find(x => x.world === world && x.id !== "rift"); return s ? s.parent : null; };
     const beaten = world => !!(data.levels && data.levels[keyOf(world, 5)]);
-    const pageHolder = world => { const t = thiefOf(world); return t && (beaten(world) || beaten(t.world)) ? t.world : world; };
+    const pageHolder = world => { if (world === REMIX.of && remixOn()) return REMIX.world; const t = thiefOf(world); return t && (beaten(world) || beaten(t.world)) ? t.world : world; };
     const pageWon = world => beaten(pageHolder(world));
     const pageOf = world => parentPage(world) || world;                 // whose page a world's boss fight is about
     const pageName = world => (Worlds.byId[world] ? Worlds.byId[world].name : world);
     // what a beaten world is stamped with
     const sealText = world => (world === "rift" ? "Rift Sealed" : pageWon(pageOf(world)) ? "Page Won Back" : "Page Taken");
-    const visibleMap = () => full.filter(s => !s.secret || secretOpen(s.world));
+    const visibleMap = () => {
+        const over = remixOn() && full.find(s => s.remix);
+        return full.filter(s => !s.remix && (!s.secret || secretOpen(s.world))).map(s => (over && s.world === over.remix ? over : s));
+    };
     // the map grows (the Void just fell): the strip of worlds gets its new tile the next time it's drawn
     function refreshMap() {
         if (!full) return false;
         const next = visibleMap();
-        if (map && next.length === map.length) return false;
+        if (map && next.length === map.length && next.every((s, i) => s === map[i])) return false;
         map = next;
         return true;
     }
@@ -180,19 +197,26 @@ const Campaign = (() => {
         if (TEST_SECRET_OPEN && level === 1 && map[si].secret) return true;      // (testing: see TEST_SECRET_OPEN)
         if (level > 1) return cleared(si, prevLevel(si, level) || level - 1);
         if (map[si].secret) return secretOpen(map[si].world);
-        return si > 0 && cleared(si - 1, 5);
+        if (map[si].remix) return true;                            // it only stands on the map once it has appeared
+        return si > 0 && roadCleared(si - 1);
     }
+    // the road goes on past world si: its boss is beaten (a made-over world: the boss that stood there will do)
+    const roadCleared = si => cleared(si, 5) || !!(map[si] && map[si].remix && data.levels[keyOf(map[si].remix, 5)]);
     const sectionOpen = si => unlocked(si, 1);
-    // where the player is: the first level not cleared yet
+    // where the player is: the first level not cleared yet. A made-over world whose old boss was beaten is a trip back:
+    // the road goes on without it, and it comes up once everything else is done
     function frontier() {
-        for (let si = 0; si < map.length; si++) for (const l of LV(si)) if (!cleared(si, l)) return { si, level: l };
-        return { si: map.length - 1, level: 5 };
+        const first = side => { for (let si = 0; si < map.length; si++) if (!!(map[si].remix && roadCleared(si)) === side) for (const l of LV(si)) if (!cleared(si, l)) return { si, level: l }; return null; };
+        return first(false) || first(true) || { si: map.length - 1, level: 5 };
     }
     function totals() {
         let levels = 0, stars = 0;
-        for (const r of Object.values(data.levels)) { levels++; stars += r.stars || 0; }
+        for (const [k, r] of Object.entries(data.levels)) { if (!counts(k.slice(0, k.lastIndexOf("-")))) continue; levels++; stars += r.stars || 0; }
         return { levels, stars, max: map ? map.reduce((n, s, si) => n + LV(si).length, 0) : 75 };
     }
+
+    // does a world's record count toward the totals? (once Neon Overdrive stands there, its levels do, not the Arcade's)
+    const counts = world => (world === REMIX.of ? !remixOn() : isRemix(world) ? remixOn() : true);
 
     // ---------------------------------------------------------------------------------------------
     // The look of each world's island: its ground and sides, its road, its own colour, its scenery
@@ -209,6 +233,7 @@ const Campaign = (() => {
         desert:   { hill: "#df9f55", ground: "#efc27e", path: "#9c5b2e", node: "#2f8f9d", prop: "cactus" },
         carnival: { hill: "#6fbd5c", ground: "#8fd07a", path: "#fff1d0", node: "#e2483c", prop: "tent" },
         arcade:   { hill: "#3a0d6b", ground: "#220a48", path: "#2bf0ff", node: "#ff2bd6", prop: "pixel" },
+        overdrive:{ hill: "#2a0712", ground: "#12040e", path: "#f6ff3a", node: "#ff2a4d", prop: "pixel" },
         robot:    { hill: "#3f4855", ground: "#6a7583", path: "#ffc43d", node: "#ff7a1a", prop: "gear" },
         library:  { hill: "#3d2546", ground: "#5a3a28", path: "#e8c37a", node: "#7fe0c4", prop: "books" },
         volcano:  { hill: "#2e1c1c", ground: "#3d2a26", path: "#ff8a2a", node: "#ffcf3f", prop: "cone" },
@@ -523,6 +548,7 @@ const Campaign = (() => {
         $("#cm-name").textContent = w.name;
         $("#cm-where").textContent = isSecret(si) ? `Secret World · ${bossOf(s.world).name}'s ${s.world === "rift" ? "Prison" : "Lair"}` : `World ${si + 1} of ${MAIN} · ${bossOf(s.world).name}'s World`;
         $("#cm-total").replaceChildren(icon("star"), U.el("b", { text: String(t.stars) }), U.el("span", { text: ` / ${t.max * 3}` }));
+        $("#cm-total").classList.toggle("glitched", glitched());
         $("#cm-coins").replaceChildren(icon("coin"), U.el("b", { text: String(data.coins) }));
         $("#cm-atlas").classList.toggle("gold", map.some((m, i) => secretWaiting(i)));   // (a secret world is waiting somewhere)
         if (atlasOn) drawAtlasHead();
@@ -822,7 +848,7 @@ const Campaign = (() => {
             const lesson = lessonOf(si, l);
             if (lesson) body.append(U.el("h3", { class: "dk-lesson" }, U.el("small", { text: "Lesson" + (lesson.round > 1 ? ` · Round ${lesson.round}` : "") }), lesson.name),
                 U.el("p", { class: "eb-prose", text: lesson.practise }), U.el("p", { class: "eb-tip" }, icon("spark"), U.el("span", { text: lesson.tip })));
-            if (isSecret(si)) body.append(U.el("p", { class: "eb-small why" }, icon("clock"), U.el("span", { text: "The corruption meter rises as you solve. Finished words push it back. If it fills, the level is lost." })));
+            if (corrupts(s.world)) body.append(U.el("p", { class: "eb-small why" }, icon("clock"), U.el("span", { text: "The corruption meter rises as you solve. Finished words push it back. If it fills, the level is lost." })));
         }
         const got = rec ? rec.stars : 0;
         const goals = boss ? ["Win the Race", `Boss Kept Under ${Math.round(STAR_CLOSE[0] * 100)}%`, `Boss Kept Under ${Math.round(STAR_CLOSE[1] * 100)}%`] : ["Solve It", "No Items", starGoal(lessonOf(si, l), d, size)[0]];
@@ -898,6 +924,30 @@ const Campaign = (() => {
         if (stayOn && U.view() !== stayOn) return;
         (data.heists = data.heists || {})[sec.id] = true;
         save();
+    }
+    // Glitch supercharges and takes the Arcade's page back: its scene plays over the Atlas, the first time it opens
+    // once it's due (leaving in the middle: next time). From then on Neon Overdrive stands where the Neon Arcade was.
+    let spawning = false;
+    async function spawnRemix() {
+        if (spawning || !atlasOn || !remixPending()) return;
+        spawning = true;
+        const afterFinale = storyPages().every(p => p.won);            // (the finale doesn't play a second time)
+        try {
+            await U.need("travel").then(() => U.need("heist")).catch(() => null);
+            if (typeof Heist === "undefined" || !atlasOn) return;
+            await FX.cinematic(c => Heist.play(c, REMIX.world, REMIX.of, heroLook()), { stayOn: "campaign" });
+            if (U.view() !== "campaign" || !atlasOn) return;
+            data.remixAfterFinale = afterFinale;
+            (data.heists = data.heists || {})[REMIX.world] = true;
+            refreshMap();
+            const si = map.findIndex(s => s.world === REMIX.world);
+            save();
+            if (data.section === si) { data.sel = restStop(si); showWorld(true); }
+            drawBar(); drawPage();
+            refreshAtlas();
+            atlasFocus(si);
+            Sound.play("reveal");
+        } finally { spawning = false; }
     }
     // The Void has fallen and the Rift's opening hasn't been seen yet
     const riftPending = () => !!(map && map.some(m => m.world === "rift") && data.levels && data.levels["space-5"] && !data.riftArrived && !secretStarted("rift"));
@@ -1071,7 +1121,7 @@ const Campaign = (() => {
     function drawAtlasHead() {
         if (!at) return;
         const main = map.filter(s => !s.secret), won = main.filter(s => pageWon(s.world)).length, found = foundSecrets().length, t = totals();
-        const shelf = U.el("div", { class: "at-pages", role: "group", "aria-label": "Every world's page" }, ...shownOrder().filter(i => !parentPage(map[i].world)).map(i => {
+        const shelf = U.el("div", { class: "at-pages", role: "group", "aria-label": "Every world's page" }, ...shownOrder().filter(i => !(map[i].secret && parentPage(map[i].world))).map(i => {
             const s = map[i], rift = s.world === "rift", got = rift ? cleared(i, 5) : pageWon(s.world), taken = !got && !rift && cleared(i, 5), open = sectionOpen(i), name = Worlds.byId[s.world].name;
             const state = got ? (rift ? "sealed" : "page won back") : taken ? "page taken" : open ? "open" : "locked";
             return U.el("button", { type: "button", class: "at-leaf" + (got ? " won" : taken ? " taken" : open ? " open" : "") + (s.secret ? " secret" : "") + (leafOf(at.focus) === i ? " on" : ""), "data-i": i,
@@ -1083,11 +1133,11 @@ const Campaign = (() => {
                 U.el("button", { type: "button", class: "dk-book-btn", "aria-haspopup": "dialog", onclick: () => openBook("contents") }, icon("book"), "Everbook")),
             shelf,
             U.el("div", { class: "at-status" },
-                U.el("span", { class: "ws-chip", title: "Campaign stars" }, icon("star"), U.el("b", { text: String(t.stars) }), U.el("span", { text: ` / ${t.max * 3}` })),
+                U.el("span", { class: "ws-chip" + (glitched() ? " glitched" : ""), title: "Campaign stars" }, icon("star"), U.el("b", { text: String(t.stars) }), U.el("span", { text: ` / ${t.max * 3}` })),
                 U.el("span", { class: "ws-chip", title: "Coins" }, icon("coin"), U.el("b", { text: String(data.coins) }))));
     }
     // the page on the shelf that belongs to world i (a secret world shows the page its boss holds)
-    const leafOf = i => { const p = map[i] ? parentPage(map[i].world) : null; return p ? map.findIndex(m => m.world === p) : i; };
+    const leafOf = i => { const p = map[i] ? parentPage(map[i].world) : null, j = p ? map.findIndex(m => m.world === p) : -1; return j < 0 ? i : j; };
     // the page of the world you picked: its boss in a painted plate, how far you've got, the road of its levels, and the
     // abilities it gives
     function atlasCard(i) {
@@ -1171,7 +1221,7 @@ const Campaign = (() => {
             }
             const look = i === here && data.hero ? heroLook() : null;
             const waiting = secretWaiting(i), doneHere = LV(i).filter(l => cleared(i, l)).length;
-            islands.push({ i, gold: !!waiting, x: pts[i][0], y: pts[i][1], world: s.world, small: !!s.secret && s.world !== "rift", ground: b.ground, hill: b.hill, path: b.path, open, won, here: i === here, props, boss: bossSvg(s.world),
+            islands.push({ i, gold: !!waiting, surge: !!s.remix, x: pts[i][0], y: pts[i][1], world: s.world, small: !!s.secret && s.world !== "rift", ground: b.ground, hill: b.hill, path: b.path, open, won, here: i === here, props, boss: bossSvg(s.world),
                 hero: look ? Hero.svg(look, "", { still: true }) : null, heroKey: look ? "hero-" + JSON.stringify(look) : "",
                 label: { name: w.name, world: s.world, theme: Worlds.modeFor(w), aria: `${w.name}: ${open ? worldStars(i) + " of " + LV(i).length * 3 + " stars" : "locked"}`,
                     sub: waiting ? [icon("spark"), `${doneHere} of ${LV(i).length + 5} Levels`] : [open ? icon("star") : icon("lock"), open ? `${worldStars(i)} / ${LV(i).length * 3}` : bossOf(s.world).name] } });
@@ -1238,10 +1288,12 @@ const Campaign = (() => {
         Worlds.cover(true);
         const travel = page.querySelector(".ws-play");
         if (travel) travel.focus({ preventScroll: true });
+        if (remixPending()) { const mine = at; setTimeout(() => { if (mine === at) spawnRemix(); }, 700); }
     }
     // (the map and everything on it, made again when something on it changes)
     function makeSea() {
         if (at.view) at.view.destroy();
+        atlasTerrain();                                            // (a map that has changed is painted again)
         at.pts = atlasSpots();
         at.view = AtlasView.create(at.scene, { width: AT_W, height: AT_H, flat: true, locked: true, terrain: atlasTerrain, ...atlasSea(at.pts),
             onPick: (d, quiet) => { if (d.rock || d.i !== at.focus || quiet || !sectionOpen(d.i)) atlasFocus(d.i); else atlasTravel(d.i); } });
@@ -1557,15 +1609,15 @@ const Campaign = (() => {
         // the page this win brings back to the book, if it brings one
         const pageGot = !(firstClear && boss) || c.world === "rift" ? null : parentPage(c.world) || (pageWon(c.world) ? c.world : null);
         if (c.level < 5) next = { world: c.world, level: nextLevel(c.si, c.level) };
-        else if (c.si + 1 < map.length && !map[c.si + 1].secret) next = { world: map[c.si + 1].world, level: 1 };
+        else if (c.si + 1 < map.length && !map[c.si + 1].secret && !isRemix(c.world)) next = { world: map[c.si + 1].world, level: 1 };
         if (next && next.level === 1) { data.section = c.si + 1; data.sel = 1; }
         else if (next) { data.section = c.si; data.sel = next.level; }
         save();
         drawItemBar();
         // (the 15 worlds of the Everbook: the secret world has its own achievements)
-        const main = map.filter(s => !s.secret), bossesBeaten = main.filter(s => data.levels[keyOf(s.world, 5)]).length;
+        const main = map.filter(s => !s.secret), bossesBeaten = main.filter(s => data.levels[keyOf(s.world, 5)] || (s.remix && data.levels[keyOf(s.remix, 5)])).length;
         const stats = {
-            levels: Object.keys(data.levels).filter(k => !isSecretWorld(k.slice(0, k.lastIndexOf("-")))).length, bosses: bossesBeaten, allBosses: main.length, stars: Object.values(data.levels).reduce((n, r) => n + r.stars, 0),
+            levels: Object.keys(data.levels).filter(k => !corrupts(k.slice(0, k.lastIndexOf("-")))).length, bosses: bossesBeaten, allBosses: main.length, stars: Object.values(data.levels).reduce((n, r) => n + r.stars, 0),
             perfectWorld: map.some((s, si) => LV(si).every(l => (data.levels[keyOf(s.world, l)] || {}).stars === 3)),
             worldDone: map.some((s, si) => LV(si).every(l => data.levels[keyOf(s.world, l)])), allLevels: main.length * 5, totalCoins: data.coins,
             boss, difficulty: d, world: c.world, corruptPeak, secret: isSecret(c.si),
@@ -1577,7 +1629,7 @@ const Campaign = (() => {
         return {
             campaignStats: stats,
             campaign: { stars, best: data.levels[key].stars, mastered: mastered ? masteryReward : null, earned, boss, firstClear, next, world: c.world, level: c.level, si: c.si, coins, totalCoins: data.coins,
-                newWorld: boss && firstClear && next && !opened ? Worlds.byId[next.world] : null, finished: !!pageGot && storyPages().every(p => p.won),
+                newWorld: boss && firstClear && next && !opened ? Worlds.byId[next.world] : null, finished: !!pageGot && storyPages().every(p => p.won) && !(isRemix(c.world) && data.remixAfterFinale),   // (the finale plays once)
                 pageGot, theft: theft ? theft.id : null, pageTaken: theft ? pageName(c.world) : null,
                 secret: opened ? Worlds.byId.rift : theft ? Worlds.byId[theft.world] : null, openRift: opened,
                 epilogue: boss && c.world === "rift", heroGifts: boss && firstClear && typeof Hero !== "undefined" && Hero.giftNames ? Hero.giftNames(c.world) : null, newAbility, freeUses: FREE_USES }
@@ -1621,17 +1673,18 @@ const Campaign = (() => {
     // Abilities (boss fights): 3 per world, each one different (no repeats, no stronger copies).
     // What they are, how they look and sound is in powers.js; what each one does is in useAbility below.
     // ---------------------------------------------------------------------------------------------
-    const WORLD_ORDER = ["paper", "garden", "squirrel", "candy", "ocean", "snow", "rain", "sky", "desert", "carnival", "arcade", "library", "robot", "volcano", "space", "rift", "hollow", "atlantis", "dunes", "cave"];   // the map order (Campaign.java)
+    const WORLD_ORDER = ["paper", "garden", "squirrel", "candy", "ocean", "snow", "rain", "sky", "desert", "carnival", "arcade", "library", "robot", "volcano", "space", "rift", "hollow", "atlantis", "dunes", "cave", "overdrive"];   // the map order (Campaign.java)
     const ABILITIES = Powers.ABILITIES.map(a => ({ ...a, price: 30 + WORLD_ORDER.indexOf(a.world) * 8 }));
     // the order the Everbook lists worlds in: each secret world straight after the world it's hidden in
-    const BOOK_ORDER = WORLD_ORDER.filter(w => !SECRETS.some(x => x.world === w)).flatMap(w => [w, ...SECRETS.filter(x => x.parent === w && x.world).map(x => x.world)]);
+    const BOOK_ORDER = WORLD_ORDER.filter(w => !isRemix(w) && !SECRETS.some(x => x.world === w))
+        .flatMap(w => [w, ...(w === REMIX.of ? [REMIX.world] : []), ...SECRETS.filter(x => x.parent === w && x.world).map(x => x.world)]);
     const abilityById = Object.fromEntries(ABILITIES.map(a => [a.id, a]));
 
     // Unlocking: a world's 1st ability unlocks when you clear its level 1, the 2nd at level 3,
     // the 3rd when you beat its boss. The Celestial Rift has four, one per level, all before the angel.
     // Each unlock comes with FREE_USES uses; more cost coins in the shop.
     const FREE_USES = 2;
-    const unlockAt = world => (isSecretWorld(world) ? [1, 2, 3, 4] : [1, 3, 5]);      // (a secret world: one per level)
+    const unlockAt = world => (corrupts(world) ? [1, 2, 3, 4] : [1, 3, 5]);           // (corrupted worlds: one per level)
     const unlockLevel = a => unlockAt(a.world)[ABILITIES.filter(x => x.world === a.world).indexOf(a)];
     // the ability a level unlocks (or null): abilityPrize(0, 3) = Paper's 2nd ability
     function abilityPrize(si, level) {
@@ -1790,8 +1843,8 @@ const Campaign = (() => {
                 U.el("button", { type: "button", class: "eb-ribbon", onclick: () => bookGo(f.si, f.level) }, icon("ribbon"),
                     U.el("span", {}, U.el("small", { text: allDone ? "Every Level Cleared" : t.levels ? "Continue" : "Begin" }), U.el("b", { text: `${Worlds.byId[map[f.si].world].name} ${f.level === 5 ? "Boss" : f.level}` }))),
                 U.el("dl", { class: "eb-tally" },
-                    U.el("div", {}, U.el("dt", { text: "Stars" }), U.el("dd", { text: `${t.stars} / ${t.max * 3}` })),
-                    U.el("div", {}, U.el("dt", { text: "Levels" }), U.el("dd", { text: `${t.levels} / ${t.max}` })),
+                    U.el("div", {}, U.el("dt", { text: "Stars" }), U.el("dd", { class: glitched() ? "glitched" : "", text: `${t.stars} / ${t.max * 3}` })),
+                    U.el("div", {}, U.el("dt", { text: "Levels" }), U.el("dd", { class: glitched() ? "glitched" : "", text: `${t.levels} / ${t.max}` })),
                     U.el("div", {}, U.el("dt", { text: "Abilities" }), U.el("dd", { text: `${unlockedAbilities().length} / ${ABILITIES.filter(a => a.world !== "rift" || secretOpen()).length}` })),
                     U.el("div", {}, U.el("dt", { text: "Skills Mastered" }), U.el("dd", { text: `${course().filter(k => k.mastered).length} / ${course().length}` }))));
             const list = U.el("ol", { class: "eb-toc" });
@@ -1818,7 +1871,7 @@ const Campaign = (() => {
                 "aria-pressed": i === book.page ? "true" : "false", "aria-label": `Page ${i + 1}, ${p.name}: ${p.won ? "won back" : "held by " + p.boss}`,
                 onclick: () => { book.page = i; Sound.play("flip"); drawBook(); } }, U.el("b", { text: String(i + 1) }), p.won ? null : icon("lock")))));
             left.append(list, U.el("button", { type: "button", class: "eb-quiet", onclick: () => { closeBook(); setTimeout(() => U.need("story").then(() => FX.cinematic(c => Story.intro(c, storyPages()))).catch(() => null), 200); } }, icon("replay"), U.el("span", { text: "Watch the Story Again" })));
-            const p = pages[book.page], b = bossOf(p.holder), w = Worlds.byId[p.world], at = p.won ? p.world : p.holder, si = map.findIndex(s => s.world === at);
+            const p = pages[book.page], b = bossOf(p.holder), w = Worlds.byId[p.world], si = map.findIndex(s => s.world === (p.won && map.some(m => m.world === p.world) ? p.world : p.holder));
             right.dataset.world = p.world;
             right.dataset.theme = Worlds.modeFor(w);
             right.append(U.el("h2", { class: "eb-h", text: `Page ${book.page + 1}` }), U.el("h3", { class: "eb-leaf-title", text: p.name }));
@@ -1857,7 +1910,7 @@ const Campaign = (() => {
             const eq = loadout();
             for (const world of BOOK_ORDER) {
                 const w = Worlds.byId[world];
-                if (!w || (isSecretWorld(world) && !secretOpen(world))) continue;        // a secret world stays a secret
+                if (!w || hiddenWorld(world)) continue;                                  // a secret world stays a secret
                 right.append(U.el("h3", { class: "eb-world", "data-world": world, "data-theme": Worlds.modeFor(w) }, U.el("span", { text: w.name }), U.el("small", { text: bossOf(world).name })));
                 right.append(U.el("ul", { class: "eb-list" }, ...ABILITIES.filter(a => a.world === world).map(a => {
                     const on = eq.includes(a.id), open = unlockedAbility(a);
@@ -1970,7 +2023,7 @@ const Campaign = (() => {
             left.classList.add("eb-center");
             left.append(U.el("div", { class: "eb-hero-big", html: Hero.svg(look) }), U.el("h1", { class: "eb-book-title small", text: look.name }),
                 U.el("button", { type: "button", class: "eb-quiet", onclick: () => { closeBook(); setTimeout(async () => { await editHero(false); }, 160); } }, icon("hero"), U.el("span", { text: "Change Your Hero" })));
-            const worlds = (full || map).filter(s => !s.secret || secretOpen()).map(s => s.world).filter(w => Hero.giftNames(w));
+            const worlds = (full || map).filter(s => (s.remix ? remixOn() : !s.secret || secretOpen())).map(s => s.world).filter(w => Hero.giftNames(w));
             right.append(U.el("h2", { class: "eb-h", text: "Gifts" }), U.el("p", { class: "eb-prose", text: "Every boss you beat gives your hero a hat, an outfit and something to hold." }),
                 U.el("ul", { class: "eb-list eb-gifts" }, ...worlds.map(w => {
                     const got = beatenBosses().includes(w);
@@ -2189,8 +2242,8 @@ const Campaign = (() => {
         Sound.play("wrong");
         loseCard({ world, level, kicker: `${Worlds.byId[world].name.toUpperCase()} ${level} · GAVE UP`, title: "Maybe Next Time", note: "Items like Letter Reveal and Clear Wrong (in the shop) can help with a tough one." });
     }
-    // Every secret world's levels (corruption.js): its boss watches and the corruption meter runs while you solve
-    const riftLevel = puzzle => !!(puzzle && puzzle.mode === "campaign" && data.playing && !data.playing.special && isSecretWorld(data.playing.world) && data.playing.level < 5);
+    // Every corrupted world's levels (corruption.js): its boss watches and the corruption meter runs while you solve
+    const riftLevel = puzzle => !!(puzzle && puzzle.mode === "campaign" && data.playing && !data.playing.special && corrupts(data.playing.world) && data.playing.level < 5);
     function riftSync(puzzle) {
         if (riftLevel(puzzle) && U.view() === "level" && !Game.state.solved && map) {
             const c = current();
@@ -2284,6 +2337,7 @@ const Campaign = (() => {
     // Where a world's boss sits on that speed scale: a main world's place among the 15; a secret world, the place after
     // its parent's (the Rift comes after the Void), however many secret worlds you've found
     function paceOf(world) {
+        if (isRemix(world)) world = REMIX.of;                       // it stands where the Arcade stood
         const sec = SECRETS.find(s => s.world === world);
         const i = full ? full.findIndex(s => s.world === (sec ? sec.parent : world)) : -1;
         return i < 0 ? 0 : i + (sec ? 1 : 0);
@@ -5509,17 +5563,17 @@ const Campaign = (() => {
     async function statsRecord() {
         await fetchMap();
         // (a secret world that isn't open yet is only marked as one: nothing about it is given away)
-        return { coins: data.coins || 0, worlds: full.map(s => {
+        return { coins: data.coins || 0, glitched: glitched(), worlds: full.filter(s => (s.remix ? remixOn() : !(s.world === REMIX.of && remixOn()))).map(s => {
             const si = map.indexOf(s);
             if (si < 0) return { secret: true, locked: true, levels: [] };
-            return { world: s.world, name: Worlds.byId[s.world] ? Worlds.byId[s.world].name : s.world, boss: bossOf(s.world).name, color: bossOf(s.world).color,
+            return { world: s.world, glitched: !!s.remix && glitched(), name: Worlds.byId[s.world] ? Worlds.byId[s.world].name : s.world, boss: bossOf(s.world).name, color: bossOf(s.world).color,
                 beaten: !!data.levels[keyOf(s.world, 5)],
                 levels: LV(si).map(level => { const r = data.levels[keyOf(s.world, level)]; return { level, done: !!r, stars: r ? r.stars || 0 : 0 }; }) };
         }) };
     }
     function storyPages() {
-        return (map || []).filter(s => !s.secret).map(s => { const holder = pageHolder(s.world); return { world: s.world, name: pageName(s.world), holder,
-            boss: bossOf(holder).name, color: bossOf(s.world).color, won: pageWon(s.world) }; });
+        return (map || []).filter(s => !s.secret).map(s => { const world = s.remix || s.world, holder = pageHolder(world); return { world, name: pageName(world), holder,
+            boss: bossOf(holder).name, color: bossOf(world).color, won: pageWon(world) }; });
     }
     // after a boss's first defeat: its page flies into the book (and the finale, once every page is back), or a secret
     // world's boss snatches it on the way
@@ -5579,7 +5633,7 @@ const Campaign = (() => {
     phone.addEventListener("change", () => { if (onStage()) { drawStage(); drawPage(); } });
 
     return {
-        statsRecord, onView, complete: () => WORLD_ORDER.every(w => [1, 2, 3, 4, 5].every(L => !!data.levels[keyOf(w, L)])), openRift: () => playRiftArrival(), showMap, warmStage, play, playSpecial, heroLook, hero: () => (data.hero ? heroLook() : null), biome, prop: (world, r) => PROPS[biome(world).prop](r), editHero, secretOpen, secretEarned, beatenBosses, backToMode, ready: fetchMap, storyPages, storyAfterBoss, playIntro: () => FX.cinematic(c => Story.intro(c, storyPages())), isSecretWorld, anySecret: () => SECRETS.some(s => secretOpen(s.world)), nextPhase, next, slotName, apiUrl, titles, cardInfo, onWin, bestLine, bossFinale, drawHomeCard, bossSvg, openShop,
+        statsRecord, onView, complete: () => WORLD_ORDER.every(w => (isRemix(w) && !remixOn()) || [1, 2, 3, 4, 5].every(L => !!data.levels[keyOf(w, L)])), openRift: () => playRiftArrival(), showMap, warmStage, play, playSpecial, heroLook, hero: () => (data.hero ? heroLook() : null), biome, prop: (world, r) => PROPS[biome(world).prop](r), editHero, secretOpen, secretEarned, beatenBosses, backToMode, ready: fetchMap, storyPages, storyAfterBoss, playIntro: () => FX.cinematic(c => Story.intro(c, storyPages())), isSecretWorld, corrupts, glitched, anySecret: () => remixOn() || SECRETS.some(s => secretOpen(s.world)), nextPhase, next, slotName, apiUrl, titles, cardInfo, onWin, bestLine, bossFinale, drawHomeCard, bossSvg, openShop,
         isBossLevel, syncSlots, addCoins: n => { data.coins = (data.coins || 0) + n; save(); }, spendCoins: n => { if ((data.coins || 0) < n) return false; data.coins -= n; save(); return true; }, get coins() { return data.coins || 0; }, get betaUnlocked() { return !!data.betaUnlock; }, mascotLine, dailyTries, pageWon, pageOf, abilities: ABILITIES, items: ITEMS, unlockedAbilities, useItem, useAbility,
         get playing() { return data.playing; }, get fight() { return fight; }
     };
