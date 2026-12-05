@@ -222,6 +222,12 @@
    "page": "12-music-loops"
   },
   {
+   "file": "atlantis-p3.mp3",
+   "title": "Super Action Chiptunes, Stage 9",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "12-music-loops"
+  },
+  {
    "file": "overdrive.mp3",
    "title": "Great Boss",
    "author": "Spring Spring",
@@ -747,28 +753,118 @@
   }
  ],
  "composed": [
-  "Riddle of the Sands (the Sphinx's second phase)",
-  "The Lost Everbook",
-  "A Page Comes Home",
-  "The Everbook Is Whole",
-  "Victory",
-  "Defeat",
-  "The Restless Stacks (the Phantom Librarian's first phase)",
-  "Ink and Fury (the Phantom Librarian's second phase)",
-  "God of the Deep (Poseidon's first phase)",
-  "Wrath of the Tides (Poseidon's second phase)",
-  "The Last Tide (Poseidon's last phase, on Juhani Junkala's Stage 9)",
-  "The Devourer Rises (the Sandworm's last phase, on Juhani Junkala's songs)",
-  "Heart of the Volcano (the Lava Beast's first phase)",
-  "Cataclysmic Eruption (the Lava Beast's second phase)",
-  "Infernal Apocalypse (the Lava Beast's third phase, on recordings by nene and glitchart)",
-  "The End of All Things (the Lava Beast's fourth phase, on recordings by nene and Zane Little Music)",
-  "The Mountain's Heart (the Lava Beast's last phase)",
-  "The Mountain Wakes (finding the Lava Cave)",
-  "Under the Sea Floor (finding Atlantis)",
-  "Something in the Roots (finding the Great Hollow)",
-  "Beneath the Sand (finding the Sunken Dunes)",
-  "The Tear in the Sky (finding the Celestial Rift)",
-  "The secret worlds' reveal soundtracks"
+  {
+   "title": "Riddle of the Sands",
+   "world": "desert",
+   "role": "Phase 2"
+  },
+  {
+   "title": "The Lost Everbook",
+   "world": "",
+   "role": "The story"
+  },
+  {
+   "title": "A Page Comes Home",
+   "world": "",
+   "role": "The story"
+  },
+  {
+   "title": "The Everbook Is Whole",
+   "world": "",
+   "role": "The story"
+  },
+  {
+   "title": "Victory",
+   "world": "",
+   "role": "After a win"
+  },
+  {
+   "title": "Defeat",
+   "world": "",
+   "role": "After a loss"
+  },
+  {
+   "title": "The Restless Stacks",
+   "world": "library",
+   "role": "Phase 1"
+  },
+  {
+   "title": "Ink and Fury",
+   "world": "library",
+   "role": "Phase 2"
+  },
+  {
+   "title": "God of the Deep",
+   "world": "atlantis",
+   "role": "Phase 1"
+  },
+  {
+   "title": "Wrath of the Tides",
+   "world": "atlantis",
+   "role": "Phase 2"
+  },
+  {
+   "title": "The Devourer Rises",
+   "world": "dunes",
+   "role": "Phase 3",
+   "on": "on Juhani Junkala's songs"
+  },
+  {
+   "title": "Heart of the Volcano",
+   "world": "cave",
+   "role": "Phase 1"
+  },
+  {
+   "title": "Cataclysmic Eruption",
+   "world": "cave",
+   "role": "Phase 2"
+  },
+  {
+   "title": "Infernal Apocalypse",
+   "world": "cave",
+   "role": "Phase 3",
+   "on": "on recordings by nene and glitchart"
+  },
+  {
+   "title": "The End of All Things",
+   "world": "cave",
+   "role": "Phase 4",
+   "on": "on recordings by nene and Zane Little Music"
+  },
+  {
+   "title": "The Mountain's Heart",
+   "world": "cave",
+   "role": "Phase 5"
+  },
+  {
+   "title": "The Mountain Wakes",
+   "world": "cave",
+   "role": "Finding it"
+  },
+  {
+   "title": "Under the Sea Floor",
+   "world": "atlantis",
+   "role": "Finding it"
+  },
+  {
+   "title": "Something in the Roots",
+   "world": "hollow",
+   "role": "Finding it"
+  },
+  {
+   "title": "Beneath the Sand",
+   "world": "dunes",
+   "role": "Finding it"
+  },
+  {
+   "title": "The Tear in the Sky",
+   "world": "rift",
+   "role": "Finding it"
+  },
+  {
+   "title": "The secret worlds' reveal soundtracks",
+   "world": "",
+   "role": "Secret scenes"
+  }
  ]
 }

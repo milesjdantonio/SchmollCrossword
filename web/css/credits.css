@@ -31,6 +31,13 @@ html.credits-on, html.credits-on body { overflow: hidden; }
 .cr-songs li { display: grid; gap: 1px; }
 .cr-songs b { font-size: 1.12rem; font-weight: 900; }
 .cr-songs span { font-size: .9rem; font-weight: 700; opacity: .8; }
+/* the music, two worlds to a row (one on a narrow phone) */
+.cr-worlds { display: grid; grid-template-columns: 1fr 1fr; gap: 9vh 40px; width: min(880px, 100vw - 32px); margin: 0 0 9vh 50%; transform: translateX(-50%); align-items: start; }
+.cr-world-card h3 { margin: 0 0 16px; padding-bottom: 8px; border-bottom: 2px solid rgba(255, 227, 154, .55); font: 900 1.3rem "Nunito", system-ui, sans-serif; }
+.cr-songs i { font: 800 .72rem "Nunito", system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #ffe39a; opacity: .85; }
+.cr-songs i:empty { display: none; }
+.cr-songs a, .cr-songs b { overflow-wrap: anywhere; }
+@media (max-width: 560px) { .cr-worlds { grid-template-columns: 1fr; } }
 .cr-end { height: 70vh; }
 
 .cr-bar { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }

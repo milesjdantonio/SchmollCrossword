@@ -15,9 +15,30 @@ const Credits = (() => {
     const note = text => U.el("p", { class: "cr-note", text });
     const link = (text, href) => U.el("a", { href, text, target: "_blank", rel: "noopener" });
 
+    // The music, world by world in the order the worlds come, two worlds to a row. A secret world you haven't found
+    // yet goes unnamed: its songs are still credited, together, under Secret Worlds.
+    function music(data) {
+        const found = id => !Worlds.byId[id].secret || (id === "rift" ? Campaign.secretEarned() : Campaign.secretOpen(id));
+        const worlds = new Map(), card = key => { if (!worlds.has(key)) worlds.set(key, []); return worlds.get(key); };
+        const add = (world, entry) => card(!world ? "" : Worlds.byId[world] && found(world) ? world : "?").push(entry);
+        for (const kind of ["boss", "level"]) for (const s of data[kind] || []) {
+            const level = /^level-(.+)-(\d)\.mp3$/.exec(s.file), boss = /^(.+?)(?:-p(\d))?\.mp3$/.exec(s.file);
+            add(level ? level[1] : boss[1], { ...s, order: level ? 100 + +level[2] : +(boss[2] || 1), role: level ? `Level ${level[2]}` : `Boss, Phase ${boss[2] || 1}` });
+        }
+        for (const s of data.composed || []) {
+            const phase = /^Phase (\d)$/.exec(s.role);
+            add(s.world, { ...s, composed: true, order: phase ? +phase[1] : 200, role: phase ? `Boss, ${s.role}` : s.role });
+        }
+        const item = s => U.el("li", {},
+            U.el("i", { text: s.role }),
+            U.el("b", {}, s.composed ? U.el("span", { text: s.title }) : link(s.title, "https://opengameart.org/content/" + s.page)),
+            U.el("span", { text: s.composed ? "Composed by Claude" + (s.on ? ", " + s.on : "") : s.author + (s.license ? " · " + s.license : "") }));
+        const order = [...Worlds.list.filter(w => worlds.has(w.id)).sort((a, b) => Worlds.place(a.id) - Worlds.place(b.id)).map(w => [w.id, w.name]), ...(worlds.has("?") ? [["?", "Secret Worlds"]] : []), ...(worlds.has("") ? [["", "The Story"]] : [])];
+        return U.el("div", { class: "cr-worlds" }, ...order.map(([key, name]) => U.el("div", { class: "cr-world-card" }, U.el("h3", { text: name }),
+            U.el("ul", { class: "cr-songs" }, ...worlds.get(key).sort((a, b) => (key === "?" ? 0 : a.order - b.order)).map(s => item(key === "?" ? { ...s, role: "" } : s))))));
+    }
+
     function roll(data) {
-        const songs = list => U.el("ul", { class: "cr-songs" }, ...list.map(s => U.el("li", {},
-            U.el("b", {}, link(s.title, "https://opengameart.org/content/" + s.page)), U.el("span", { text: s.author + (s.license ? " · " + s.license : "") }))));
         return U.el("div", { class: "cr-roll" },
             U.el("div", { class: "cr-logo", "aria-hidden": "true" }, ..."SCHMOLL".split("").map(ch => U.el("i", { text: ch }))),
             U.el("h1", { class: "cr-title", text: "Schmoll Crossword" }),
@@ -28,10 +49,8 @@ const Credits = (() => {
                 line("SCOWL", "Kevin Atkinson"),
                 line("Spread the Word(list)", "Brooke Husic and Enrique Henestroza Anguiano"),
                 U.el("p", { class: "cr-note" }, "Adapted and shared under ", link("CC BY-NC-SA 4.0", "https://creativecommons.org/licenses/by-nc-sa/4.0/"), ". The puzzles and clues made from it are shared the same way, so the game stays free and non-commercial. SCOWL's own notice ships with the list.")),
-            section("Boss Music", songs(data.boss)),
-            section("Level Music", songs(data.level)),
-            section("Composed for the Game", ...data.composed.map(t => U.el("p", { class: "cr-line" }, U.el("b", { text: t }))),
-                U.el("p", { class: "cr-note" }, "Composed by Claude and played with the ", link("GeneralUser GS", "https://schristiancollins.com/generaluser.php"), " SoundFont by S. Christian Collins.")),
+            section("Music", music(data),
+                U.el("p", { class: "cr-note" }, "Music composed for the game is played with the ", link("GeneralUser GS", "https://schristiancollins.com/generaluser.php"), " SoundFont by S. Christian Collins.")),
             section("Sound Effects", line("", "Kenney"), note("Impact, Interface, UI Audio, Casino Audio, Sci-fi, RPG Audio and Music Jingles packs."),
                 note("Most other sounds are made live in code.")),
             section("Animation Libraries", line("Rive web runtime", "Rive (MIT)"), line("Motion", "Motion B.V. (MIT)"),

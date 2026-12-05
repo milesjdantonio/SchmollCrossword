@@ -125,6 +125,7 @@ const App = (() => {
     const WORLD_ORDER = ["paper", "garden", "squirrel", "hollow", "candy", "ocean", "atlantis", "snow", "rain", "sky", "desert", "dunes",
         "carnival", "arcade", "overdrive", "library", "robot", "volcano", "cave", "space", "rift"];
     const place = w => { const i = WORLD_ORDER.indexOf(w.id); return i < 0 ? WORLD_ORDER.length : i; };
+    Worlds.place = id => place({ id });                       // (the credits list the music in this order too)
 
     function worldCards(container, { compact = false } = {}) {
         container.innerHTML = "";

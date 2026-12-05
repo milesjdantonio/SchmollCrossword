@@ -9,7 +9,7 @@ Word for word in [docs/NEXT-REQUEST-abilities-and-more.md](docs/NEXT-REQUEST-abi
 The user is editing REVIEW.md while this is done: don't touch or commit REVIEW.md until they say.
 
 General
-- [ ] Music credits area organized by world, two worlds on a row
+- [x] Music credits area organized by world, two worlds on a row
 - [ ] Difficulty ranking of all bosses, all worlds and the standard daily difficulties on one scale, in a file
 - [ ] Boss moves that cover the side clues must cover the top clue bar too (find them all)
 - [ ] All boss ability sounds reviewed: none too harsh; no sound reused between moves
@@ -17,8 +17,8 @@ General
 - [ ] No boss icon clipped in gameplay (Sourgum's staff was; check all)
 - [ ] A board broken by a boss eases back when the effect times out (all moves)
 - [ ] Answer: what is the combo for today?
-- [ ] Silver Lining gives 2 right letters
-- [ ] Ringmaster's cannon: 5x5 area
+- [x] Silver Lining gives 2 right letters
+- [x] Ringmaster's cannon: 5x5 area
 - [ ] Error pages and messages: always a next step (404, dailies can't load, ...)
 
 Bosses
@@ -40,10 +40,10 @@ Bosses
       [ ] Neon Overdrive: futuristic car
 
 Music (nothing we already use; options on /demo to pick)
-- [ ] Poseidon 3: put the "Before" song back (kept)
+- [x] Poseidon 3: put the "Before" song back (kept)
 - [ ] Human-made options: Poseidon 1 and 2, Sandworm 3, Lava Beast 3, 4, 5
 - [x] Good as they are: Lava 1-2, Sandworm 1-2, Squirrel 2, the level songs
-- [ ] Remove the guitar sound option
+- [x] Remove the guitar sound option
 
 Last
 - [ ] Delete the videos in showreel/, then record one video of only the ability changes

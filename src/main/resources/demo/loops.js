@@ -30,9 +30,4 @@ fetch("loops/new.json").then(r => r.json()).then(page => {
     const levels = el("section");
     for (const song of page.levels) songRows(levels, song);
     document.getElementById("levels").append(levels);
-    if (page.plain) {
-        const box = el("section");
-        box.append(row("Built Amp", page.plain.amp, "what's in the game"), row("Plain Samples", page.plain.plain, "the same notes with the sample set's own distortion"));
-        document.getElementById("guitars").append(box);
-    } else document.getElementById("guitar-part").hidden = true;
 }).catch(fail("bosses"));

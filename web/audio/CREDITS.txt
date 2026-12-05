@@ -73,13 +73,15 @@ All from https://opengameart.org/content/<page>
   The Giant Squirrel (the Great Hollow) (a secret world, 2026-11-25):
   hollow.mp3      Fairy Boss Battles                            MintoDog                              fairy-boss-battles
   hollow-p2.mp3   Encounter With The Witches                    Juhani Junkala (SubspaceAudio)        jrpg-pack-5-action
+  Poseidon (Atlantis) (a secret world; phases 1 and 2 are composed, below):
+  atlantis-p3.mp3 Super Action Chiptunes, Stage 9               Juhani Junkala (SubspaceAudio)        12-music-loops
   Supercharged Glitch (Neon Overdrive):
   overdrive.mp3   Great Boss                                    Spring Spring                         great-boss
   The Sandworm (the Sunken Dunes) (a secret world; its third phase is composed, below):
   dunes.mp3       Epic Boss Battle                              Juhani Junkala (SubspaceAudio)        boss-battle-music
   dunes-p2.mp3    Super Action Chiptunes, Stages 6 and 7        Juhani Junkala (SubspaceAudio)        12-music-loops
                   (the two stages of one pack, brought to one tempo and joined)
-  (Poseidon's songs are composed, as is the Sandworm's third: see below.)
+  (Poseidon's first two phases are composed too, as is the Sandworm's third: see below.)
 
 Composed for this game (composed by Claude as MIDI, played with the GeneralUser GS SoundFont by S. Christian Collins,
 https://schristiancollins.com/generaluser.php, whose license allows any use of music made with it, rendered with
@@ -99,8 +101,6 @@ FluidSynth):
                   strings rolling in triplets, harp, wordless choir, war drums, made sea and deep-water sounds
   atlantis-p2.mp3 Wrath of the Tides: its second phase, 156 bpm: the same theme twice as fast with its second note bent
                   down, whirling strings, war drums, a barking choir, struck iron
-  atlantis-p3.mp3 The Last Tide: Poseidon's last phase: cut by the bar from Juhani Junkala's "bgm_stage_9" (Super Action
-                  Chiptunes, 12 Music Loops, CC0), which also makes its build-up, with his theme and the sea over it
   dunes-p3.mp3    The Devourer Rises: the Sandworm's last phase, 165 bpm, on the recordings of its first two songs
                   (Juhani Junkala's Epic Boss Battle and Stages 6 and 7, CC0), brought to one tempo, their tunes taken up
                   by the orchestra over ground drums
