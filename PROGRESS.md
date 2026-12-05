@@ -66,7 +66,8 @@ Bosses
       Corruption (done, seen in the test browser): all in `web/js/corruption-dunes.js` through `Corruption.extend`:
       drag the Letter Thief's ball home, hold the flute for the Cobra, draw the Worm Furrow, repeat the Cartouche,
       type the Sealing Word; four new spells stopped by dragging them into the worm's window; letters pour down
-      columns. The other worlds' corruption can plug in the same way (one file each). Not tried on a real touch screen.
+      columns. The other worlds' corruption can plug in the same way (one file each). Checked by emulated touch at
+      390x667; not on a real phone.
 - [ ] Lava Beast: Magma Core ability 5th not 10th; Lava Lamp reworked; Lava Columns' rocks go down; moves much
       stronger (rock, crystal, lava); corruption all new
 - [ ] Supercharged Glitch: no "glass cannon" wording anywhere; Feedback Loop replaced; reused moves, effects, sounds

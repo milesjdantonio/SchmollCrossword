@@ -779,7 +779,8 @@ const Corruption = (() => {
         const loose = looseCells(), st = g();
         if (!loose.length) return;
         if (SEEPS[T.seep]) {
-            if (SEEPS[T.seep]()) { for (const el of document.querySelectorAll("#board .hit-mark")) tendril(el.closest(".cell")); sfx().seep(); }
+            const changed = SEEPS[T.seep]();
+            if (changed) { for (const [r, c] of changed) tendril(cellAt(r, c)); sfx().seep(); }
             return;
         }
         const before = snapshot(), sets = [];
@@ -926,8 +927,6 @@ const Corruption = (() => {
             own.land(p.targets);
             U.restart(root, "rift-flash");
             FX.shake(10, 420);
-            sfx().seep();
-            Sound.tone({ f: 90, f2: 50, type: "sine", d: 0.6, v: 0.15 });
             add(B().landed, `${sp.name} hit you · Click a marked square to put its letter back`);
             return;
         }
@@ -1012,6 +1011,7 @@ const Corruption = (() => {
         if (w && letter === w.letter) { end(w, false); add(4, "You fell for it"); say(T.lines.listened); return; }
         if (w) end(w, true);                                  // you typed your own letter over it
         s.recent = [...s.recent.slice(-11), [row, col]];
+        for (const t of [...s.tricks]) { const k = KINDS[info(t.kind).type]; if (k && k.typed) k.typed(t, row, col, letter); }
         const stashed = s.tricks.find(t => info(t.kind).type === "stash" && t.r === row && t.c === col);
         if (stashed) dismiss(stashed);                        // a new letter there: nothing left to carry off
         const hot = s.tricks.find(t => info(t.kind).type === "hot" && t.c === col);
@@ -1148,7 +1148,7 @@ const Corruption = (() => {
     // a world's own tricks, spells, seeps and ways of stopping a spell, from its own file (js/corruption-<world>.js)
     const KINDS = {}, SPELLS = {}, SEEPS = {}, OMENS = {};
     function extend(make) {
-        const own = make({ end, burst, note, say, add, cellAt, layer, looseCells, emptyCells, snapshot, currentEntry, blockAt, level: () => (s ? s.level : 1) });
+        const own = make({ end, dismiss, burst, note, say, add, cellAt, layer, looseCells, emptyCells, snapshot, currentEntry, blockAt, level: () => (s ? s.level : 1) });
         for (const [type, k] of Object.entries(own.kinds || {})) { KINDS[type] = k; BEGIN[type] = k.begin; FINISH[type] = k.finish; }
         Object.assign(SPELLS, own.spells);
         Object.assign(SEEPS, own.seeps);

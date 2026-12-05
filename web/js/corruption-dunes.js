@@ -18,15 +18,16 @@ Corruption.extend(kit => {
     const inside = (el, x, y, grow = 0) => { const b = el.getBoundingClientRect(); return x > b.left - grow && x < b.right + grow && y > b.top - grow && y < b.bottom + grow; };
     // press, drag and let go, with the pointer held on the element
     function drag(el, { down, move, up }) {
-        let from = null;
+        let from = null, moved = false;
         el.addEventListener("pointerdown", e => {
+            moved = false;
             e.preventDefault(); e.stopPropagation();
             from = { x: e.clientX, y: e.clientY };
             try { el.setPointerCapture(e.pointerId); } catch (err) { /* a made-up pointer */ }
             if (down) down(e);
         });
-        el.addEventListener("pointermove", e => { if (from && move) move(e, (e.clientX - from.x) / U.zoom(), (e.clientY - from.y) / U.zoom()); });
-        const done = e => { if (!from) return; from = null; if (up) up(e); };
+        el.addEventListener("pointermove", e => { if (!from) return; if (Math.hypot(e.clientX - from.x, e.clientY - from.y) > 8) moved = true; if (move) move(e, (e.clientX - from.x) / U.zoom(), (e.clientY - from.y) / U.zoom()); });
+        const done = e => { if (!from) return; from = null; if (up) up(e, moved); };
         el.addEventListener("pointerup", done);
         el.addEventListener("pointercancel", done);
         el.addEventListener("click", e => e.stopPropagation());
@@ -81,12 +82,13 @@ Corruption.extend(kit => {
                 drag(el, {
                     down: () => { run.pause(); el.classList.add("held"); note(220, 0.1, 0.09); },
                     move: (e, dx, dy) => { el.style.transform = `translate(${dx}px, ${dy}px)`; cell.classList.toggle("over", inside(cell, e.clientX, e.clientY, 12)); },
-                    up: e => {
+                    up: (e, moved) => {
                         el.classList.remove("held");
                         cell.classList.remove("over");
                         if (inside(cell, e.clientX, e.clientY, 12)) { sand(cell, 18); kit.end(t, true); return; }
                         el.style.transform = "";
                         run.play();
+                        if (!moved) { U.restart(el, "nudge"); kit.note(`${i.name} · ${i.tip}`, "bad"); }
                     }
                 });
                 el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); kit.end(t, true); } });
@@ -97,7 +99,11 @@ Corruption.extend(kit => {
                 if (t.cell) t.cell.classList.remove("cd-home", "over");
                 if (g().letters && !g().letters[t.r][t.c]) Game.setLetters([[t.r, t.c, t.letter]]);
             },
-            fail(t) { if (g().letters[t.r][t.c] === t.letter) wipe([[t.r, t.c]]); }
+            fail(t) { if (g().letters[t.r][t.c] === t.letter) wipe([[t.r, t.c]]); },
+            typed(t, row, col, letter) {                                // typed over its square: right letter, thief beaten
+                if (row !== t.r || col !== t.c) return;
+                if (letter === t.letter) kit.end(t, true); else kit.dismiss(t);
+            }
         },
         // The Cobra: it rises from its basket. Hold the flute down until it sleeps; let go and it wakes right up.
         charm: {
@@ -266,7 +272,7 @@ Corruption.extend(kit => {
         gulp: {
             min: 1,
             aim() {
-                const n = g().puzzle.size, loose = looseSet(), wide = kit.level() >= 3 ? 3 : 2;
+                const n = g().puzzle.size, loose = looseSet(), wide = 2;
                 let best = [];
                 for (let r = 0; r <= n - wide; r++) for (let c = 0; c <= n - wide; c++) {
                     const block = [];
@@ -275,7 +281,11 @@ Corruption.extend(kit => {
                 }
                 return best;
             },
-            land: targets => wipe(targets)
+            land(targets) {                                              // a wet gulp
+                Sound.tone({ f: 240, f2: 60, d: 0.35, v: 0.2, type: "sine" });
+                Sound.tone({ t: 0.36, f: 90, f2: 210, d: 0.14, v: 0.14, type: "sine" });
+                wipe(targets);
+            }
         },
         // Shifting Sands: your letters in two rows slide along to each other's places
         slide: {
@@ -294,6 +304,7 @@ Corruption.extend(kit => {
                     const was = cs.map(([r, c]) => g().letters[r][c]);
                     cs.forEach(([r, c], n) => { const ch = was[(n + was.length - 1) % was.length]; if (ch !== was[n]) sets.push([r, c, ch]); });
                 }
+                [0, 0.16, 0.32].forEach((s, n) => Sound.tone({ t: s, f: 330 - n * 40, f2: 440 - n * 40, d: 0.2, v: 0.09, type: "triangle" }));
                 settle(sets);
                 for (const [r, c] of sets) { const el = kit.cellAt(r, c); if (el && !still()) el.animate([{ translate: "-100% 0", opacity: 0.2 }, { translate: "0 0", opacity: 1 }], { duration: 450, easing: "ease-out" }); }
             }
@@ -310,6 +321,8 @@ Corruption.extend(kit => {
                 const loose = looseSet(), cs = looseIn(targets, loose);
                 if (cs.length < 2) return;
                 const was = cs.map(([r, c]) => g().letters[r][c]);
+                Sound.tone({ f: 700, f2: 1250, d: 0.45, v: 0.05, type: "sine", vib: 14 });
+                Sound.tone({ t: 0.3, f: 1100, f2: 520, d: 0.5, v: 0.05, type: "sine", vib: 11 });
                 settle(cs.map(([r, c], n) => [r, c, was[(n + 1) % was.length]]));
                 if (!still()) cs.forEach(([r, c], n) => {
                     const el = kit.cellAt(r, c), from = kit.cellAt(...cs[(n + 1) % cs.length]);
@@ -328,7 +341,10 @@ Corruption.extend(kit => {
                 for (const cs of fullest) cs.forEach(([r, c], n) => { if (n % 2 === 0) out.set(key(r, c), [r, c]); });
                 return [...out.values()];
             },
-            land: targets => wipe(targets)
+            land(targets) {                                              // the comb's teeth, one after another
+                [1568, 1397, 1245, 1109, 988].forEach((f, n) => Sound.tone({ t: n * 0.07, f, d: 0.16, v: 0.055, type: "triangle" }));
+                wipe(targets);
+            }
         }
     };
 
@@ -351,23 +367,25 @@ Corruption.extend(kit => {
                 kit.note("A letter ran off with the sand", "bad");
             }
             sand(from, 14);
-            return true;
+            return fall ? [[x.r, x.c], [x.y, x.c]] : [[x.r, x.c]];
         }
     };
 
     // ---- the omen: drag it back into the worm's window ----
     function omen(el, p, done) {
+        const tip = "Drag it up into the worm's window";
         const eye = () => document.querySelector(".rift-watch");
         el.querySelector("b").textContent = "";
         el.classList.add("cd-feed");
         drag(el, {
             down: () => { el.classList.add("held"); eye().classList.add("cd-hungry"); note(165, 0.2, 0.08); },
             move: (e, dx, dy) => { el.style.transform = `translate(${dx}px, ${dy}px)`; el.classList.toggle("over", inside(eye(), e.clientX, e.clientY, 26)); },
-            up: e => {
+            up: (e, moved) => {
                 el.classList.remove("held", "over");
                 eye().classList.remove("cd-hungry");
-                if (inside(eye(), e.clientX, e.clientY, 26)) done();
-                else el.style.transform = "";
+                if (inside(eye(), e.clientX, e.clientY, 26)) { done(); return; }
+                el.style.transform = "";
+                if (!moved) { U.restart(el, "nudge"); U.restart(eye(), "cd-wants"); kit.note(tip, "bad"); }
             }
         });
         el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); done(); } });

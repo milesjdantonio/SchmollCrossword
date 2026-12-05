@@ -52,3 +52,12 @@ test("every trick type can be started and finished", () => {
         assert.match(finish, new RegExp(`\\n        ${t}\\(`), "FINISH " + t);
     }
 });
+
+// Kinds of trick and spell that more than one world still uses. Take one out when a world gets its own; never add one.
+const SHARED = { tricks: ["chain", "dim", "drift", "glare"], spells: ["corrupt", "erase", "scramble"] };
+for (const what of ["tricks", "spells"]) {
+    test(`no new ${what} are shared between worlds`, () => {
+        const shared = [...new Set(WORLDS.flatMap(w => [...W[w][what]]))].filter(t => WORLDS.filter(w => W[w][what].has(t)).length > 1).sort();
+        assert.deepEqual(shared, [...SHARED[what]].sort());
+    });
+}

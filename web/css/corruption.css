@@ -187,7 +187,6 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 @keyframes cw-chatter { to { transform: translate(2px, -1px); } }
 .clues.cw-ink::after, #clue-bar.cw-ink .cb-text::after { background: radial-gradient(circle at 30% 30%, rgba(8, 10, 24, .96) 0 30%, transparent 46%), radial-gradient(circle at 70% 55%, rgba(8, 10, 24, .96) 0 34%, transparent 50%), radial-gradient(circle at 35% 82%, rgba(8, 10, 24, .95) 0 28%, transparent 44%), rgba(10, 20, 40, .7); animation: cw-ink 3s ease-in-out infinite alternate; }
 @keyframes cw-ink { to { filter: blur(2px); transform: scale(1.03); } }
-.clues.cw-sandstorm::after, #clue-bar.cw-sandstorm .cb-text::after { background: repeating-linear-gradient(170deg, rgba(224, 184, 114, .95) 0 6px, rgba(201, 151, 79, .9) 6px 9px, rgba(242, 211, 154, .92) 9px 16px); background-size: 200% 200%; animation: cw-storm .6s linear infinite; }
 @keyframes cw-storm { to { background-position: -120px 30px; } }
 .clues.cw-smoke::after, #clue-bar.cw-smoke .cb-text::after { background: radial-gradient(ellipse at 30% 40%, rgba(120, 110, 70, .96), transparent 60%), radial-gradient(ellipse at 70% 70%, rgba(90, 80, 60, .96), transparent 60%), rgba(60, 54, 40, .85); animation: cw-smoke 2.4s ease-in-out infinite alternate; }
 @keyframes cw-smoke { to { background-position: 30px -20px, -30px 20px, 0 0; filter: blur(3px); } }
@@ -205,7 +204,6 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
     box-shadow: 0 0 10px rgba(232, 198, 106, .6); }
 .clues li.cw-sap::after, #clue-bar.cw-sap .cb-text::after { background: linear-gradient(180deg, rgba(255, 190, 70, .85), rgba(200, 120, 30, .92)); box-shadow: inset 0 3px 6px rgba(255, 255, 220, .7), 0 4px 0 rgba(160, 90, 20, .6); border-radius: 10px 10px 14px 14px; }
 .clues li.cw-net::after, #clue-bar.cw-net .cb-text::after { background: repeating-linear-gradient(45deg, transparent 0 8px, rgba(240, 230, 200, .95) 8px 10px), repeating-linear-gradient(-45deg, transparent 0 8px, rgba(240, 230, 200, .95) 8px 10px), rgba(20, 70, 100, .45); }
-.clues li.cw-buried::after, #clue-bar.cw-buried .cb-text::after { background: radial-gradient(ellipse at 50% 110%, #c9974f 60%, transparent 62%), linear-gradient(#e0b872, #c9974f); box-shadow: inset 0 -4px 0 rgba(120, 80, 30, .4); border-radius: 50% 50% 10px 10px / 40% 40% 10px 10px; }
 .clues li.cw-soot::after, #clue-bar.cw-soot .cb-text::after { background: radial-gradient(ellipse at 40% 50%, rgba(10, 6, 6, .96), rgba(30, 20, 18, .9) 60%, rgba(30, 20, 18, .6)); }
 .clues li.cw-short::after, #clue-bar.cw-short .cb-text::after { background: linear-gradient(104deg, transparent 0 18%, #f6ff3a 19% 21%, transparent 22% 38%, #23f0ff 39% 40%, transparent 41% 62%, #f6ff3a 63% 65%, transparent 66%), repeating-linear-gradient(90deg, rgba(60, 4, 24, .95) 0 14px, rgba(90, 8, 34, .95) 14px 16px);
     box-shadow: 0 0 10px rgba(255, 42, 77, .8); animation: cw-short .45s steps(2) infinite; }
@@ -273,7 +271,6 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 @keyframes cw-rise-in { from { transform: translateY(100%); opacity: 0; } }
 /* the Dunes: a word under sand (click each square) */
 .rw-block { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; animation: rw-seal-in .4s cubic-bezier(.2, 1.6, .4, 1); }
-.cw-sanded-top { border-radius: 6px; background: radial-gradient(circle at 30% 35%, #fff1c8 0 6%, transparent 8%), radial-gradient(circle at 70% 70%, #a8743a 0 5%, transparent 7%), radial-gradient(ellipse at 50% 100%, #c9974f 55%, #e8c27e 56%, #f2d39a); box-shadow: inset 0 0 0 2px #a8743a; }
 /* the Dunes: three pyramids, only one with a shadow */
 /* the Lava Cave: spreading flames, a molten column, meteor craters */
 .cw-fire { position: absolute; inset: 2%; z-index: 7; filter: drop-shadow(0 0 8px rgba(255, 106, 31, .95)); }
@@ -296,7 +293,7 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
     .cw-down, .cw-up, .cw-across { animation-duration: calc(var(--dur, 9s) * 1.5); }
     .cw-spark svg, .clues.cw-static::after, .clues li.cw-short::after, .board-area.cw-brownout #board { animation: none; }
     .rw-shine, .rw-whisper, .rw-seal svg, .rift-danger .rift-vignette, .rift-watch.danger, .cw-nut svg, .cw-jelly svg, .cw-ember svg, .rw-bub, .cw-bubble,
-    .board-area.cw-riptide #board, .clues.cw-chatter::before, .clues.cw-sandstorm::after, .cw-current::before, .cw-fire svg, .cw-hot::before, .cw-stash-nut { animation: none; }
+    .board-area.cw-riptide #board, .clues.cw-chatter::before, .cw-current::before, .cw-fire svg, .cw-hot::before, .cw-stash-nut { animation: none; }
 }
 
 /* ---- the seep and the spells ---- */
@@ -415,3 +412,13 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 .rw-piece.cd-ball, .rw-piece.cd-cobra { translate: 0 0 44px; }
 .rw-piece.cd-cartouche, .rw-piece.cd-seal-word { translate: -50% 0 44px; }
 .rw-omen.cd-feed { translate: -50% -50% 44px; }
+.rw-omen.cd-feed::after, .cd-ball::after { content: "Drag"; position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); padding: 1px 8px; border: 1.5px solid #ffe08a; border-radius: 999px; background: #4a2a08; color: #fff0cc; font: 900 .66rem "Nunito", sans-serif; pointer-events: none; }
+.rw-omen.cd-feed.held::after, .cd-ball.held::after { opacity: 0; }
+.rw-omen.cd-feed.nudge { animation: cd-nudge .6s ease; }
+.cd-ball.nudge .cd-dung { animation: cd-nudge .6s ease; }
+.rift-watch.cd-wants { animation: cd-wants .7s ease 2; }
+@keyframes cd-nudge { 30% { margin-top: -26px; } 55% { margin-top: 0; } 75% { margin-top: -12px; } }
+@keyframes cd-wants { 50% { box-shadow: 0 0 0 4px #ffc93a, 0 0 28px #ffc93a; } }
+/* phones: the meter (and the worm's window, where spells are dragged) stays in sight while you scroll the board */
+@media (max-width: 700px), (pointer: coarse) { html[data-cw="dunes"].in-rift .rift-watch { position: sticky; top: 4px; z-index: 50; } }
+@media (prefers-reduced-motion: reduce) { .rw-omen.cd-feed.nudge, .cd-ball.nudge .cd-dung, .rift-watch.cd-wants { animation: none; } }
