@@ -2438,13 +2438,14 @@ const Campaign = (() => {
             save();
         }
         const kept = special() && fresh !== false ? applyCarry() : 0;
+        const mine = fight;                               // you can leave, or start another fight, while this one loads
         drawPanel(true);
         try {
             if (!bossFetch || bossFetch.world !== data.playing.world || bossFetch.v !== (special() ? "sp" + data.playing.sid : tryOf(data.playing.world, 5))) prefetchBoss(data.playing.world);
             const pre = bossFetch;
             waiting(true);                                    // cover the board until the boss is ready
             const p = await pre.board;
-            if (!fight || fight.key !== key) return;
+            if (fight !== mine) return;
             waiting(false);
             setBossPuzzle(p, p.seed);
             drawPanel(true);
@@ -2460,15 +2461,17 @@ const Campaign = (() => {
                 // each boss has its own song: it starts with the song's own intro, then loops its fight section (audio/CREDITS.txt)
                 Sound.music(bossSong(fight.world, 1), { v: 0.4, fade: 0.3 });
                 if (fight.phases > 1) setTimeout(() => fight && Sound.preloadMusic(bossSong(fight.world, 2)), 9000);    // phase 2's song, ready in time
-                await FX.cinematic(cc => Bosses.intro(cc, fight.world, { until: () => Sound.buildDone() }));
-                if (fight) fight.intro = false;
-                speak(bossOf(fight.world).taunt);
-                if (kept && fight && fight.key === key) notice("🔒", kept === 1 ? "1 Word Kept" : `${kept} Words Kept`, "Your right words from last time are filled in and locked.", "good", 4200);
+                await FX.cinematic(cc => Bosses.intro(cc, mine.world, { until: () => Sound.buildDone() }));
+                mine.intro = false;
+                if (fight !== mine) return;
+                speak(bossOf(mine.world).taunt);
+                if (kept) notice("🔒", kept === 1 ? "1 Word Kept" : `${kept} Words Kept`, "Your right words from last time are filled in and locked.", "good", 4200);
             }
             else if (fight && fightOn()) Sound.music(bossSong(fight.world, fight.phase), { v: 0.4, fade: 1.2, fromLoop: true });
             // the arena stirs from the first phase; the Daily Boss's, which only has one, starts wilder
             if (fight && fight.key === key && !fight.chaos) setChaos(special() ? 1 : CHAOS_OPENING);
         } catch (err) {
+            if (fight !== mine) return;
             waiting(false, "Couldn't load the boss's puzzle: " + err.message);
             const l = panel.querySelector(".bp-loading");
             if (l) l.textContent = "Couldn't load the boss's puzzle: " + err.message;
