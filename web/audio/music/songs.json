@@ -364,21 +364,21 @@
  },
  "atlantis": {
   "file": "atlantis.mp3",
-  "hit": 7.619,
-  "loopStart": 8.119,
-  "loopEnd": 84.3095,
-  "title": "God of the Deep",
-  "author": "Composed for the game",
-  "page": "composed"
+  "hit": 7.1111,
+  "loopStart": 7.6111,
+  "loopEnd": 78.7222,
+  "title": "Blackmoor Tides",
+  "author": "Matthew Pablo",
+  "page": "https://opengameart.org/content/blackmoor-tides-epic-pirate-battle-theme"
  },
  "atlantis-p2": {
   "file": "atlantis-p2.mp3",
-  "hit": 6.1538,
-  "loopStart": 6.6538,
-  "loopEnd": 80.5,
-  "title": "Wrath of the Tides",
-  "author": "Composed for the game",
-  "page": "composed"
+  "hit": 6.2068,
+  "loopStart": 6.7068,
+  "loopEnd": 109.6747,
+  "title": "Volatile Reaction",
+  "author": "Kevin MacLeod",
+  "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039"
  },
  "atlantis-p3": {
   "file": "atlantis-p3.mp3",
@@ -409,12 +409,12 @@
  },
  "dunes-p3": {
   "file": "dunes-p3.mp3",
-  "hit": 5.8182,
-  "loopStart": 6.3182,
-  "loopEnd": 87.7727,
-  "title": "The Devourer Rises",
-  "author": "Composed for the game",
-  "page": "composed"
+  "hit": 6.0,
+  "loopStart": 6.5,
+  "loopEnd": 90.5,
+  "title": "Corruption",
+  "author": "Kevin MacLeod",
+  "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600004"
  },
  "cave": {
   "file": "cave.mp3",
@@ -436,30 +436,30 @@
  },
  "cave-p3": {
   "file": "cave-p3.mp3",
-  "hit": 6.8182,
-  "loopStart": 7.3182,
-  "loopEnd": 83.6818,
-  "title": "Infernal Apocalypse",
-  "author": "Composed for the game",
-  "page": "composed"
+  "hit": 6.2518,
+  "loopStart": 6.7518,
+  "loopEnd": 90.1093,
+  "title": "Boss Battle 10 (Metal and Retro)",
+  "author": "nene",
+  "page": "https://opengameart.org/content/boss-battle-10-metal"
  },
  "cave-p4": {
   "file": "cave-p4.mp3",
-  "hit": 6.4516,
-  "loopStart": 6.9516,
-  "loopEnd": 89.5322,
-  "title": "The End of All Things",
-  "author": "Composed for the game",
-  "page": "composed"
+  "hit": 6.9903,
+  "loopStart": 7.4903,
+  "loopEnd": 119.335,
+  "title": "Boss Battle #7 (Metal)",
+  "author": "nene",
+  "page": "https://opengameart.org/content/boss-battle-7-metal"
  },
  "cave-p5": {
   "file": "cave-p5.mp3",
-  "hit": 6.6667,
-  "loopStart": 6.6667,
-  "loopEnd": 49.3333,
-  "title": "The Mountain's Heart",
-  "author": "Composed for the game",
-  "page": "composed"
+  "hit": 7.3283,
+  "loopStart": 7.8283,
+  "loopEnd": 59.1263,
+  "title": "The Evil Sacrifice Archenemies",
+  "author": "ISAo",
+  "page": "https://opengameart.org/content/boss-battle-emotional-uplifting-metal-rock"
  },
  "secret-cave": {
   "file": "secret-cave.mp3",

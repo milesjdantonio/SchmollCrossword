@@ -25,7 +25,7 @@ with no ads and no paid features.
 **SCOWL** (Spell Checker Oriented Word Lists) by Kevin Atkinson is the other source of `words.txt`. Its
 permissive license notice, `src/main/resources/SCOWL-Copyright.txt`, must stay with the word list.
 
-## Recorded sounds and music: mostly public domain (CC0 1.0), five boss songs need credit
+## Recorded sounds and music: mostly public domain (CC0 1.0), some songs need credit
 
 Almost every recorded file in `web/audio/` comes from [Kenney](https://kenney.nl/) or from
 artists on [OpenGameArt](https://opengameart.org/) under
@@ -33,7 +33,7 @@ artists on [OpenGameArt](https://opengameart.org/) under
 `web/audio/CREDITS.txt` and on the game's Credits page. The songs were edited for the
 game (cut, looped and mastered). The edits add no new restrictions to the CC0 songs.
 
-Five boss songs are not CC0. They may be shared and changed, but only with credit:
+These songs are not CC0. They may be shared and changed, but only with credit:
 
 | File | Track | Author | License |
 |---|---|---|---|
@@ -41,6 +41,12 @@ Five boss songs are not CC0. They may be shared and changed, but only with credi
 | `audio/music/arcade-p2.mp3` | Orbital Colossus (Space Boss Battle Theme) | Music by Matthew Pablo, www.matthewpablo.com | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `audio/music/rift.mp3` | Boss Theme 2 | Tausdei | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `audio/music/rift-p2.mp3` | Blackmoor Colossus (Colossal Boss Battle Theme) | Music by Matthew Pablo, www.matthewpablo.com | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `audio/music/atlantis.mp3` | Blackmoor Tides | Music by Matthew Pablo, www.matthewpablo.com | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `audio/music/atlantis-p2.mp3` | "Volatile Reaction" | Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `audio/music/dunes-p3.mp3` | "Corruption" | Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `audio/music/cave-p5.mp3` | The Evil Sacrifice Archenemies | SOUND AIRYLUVS by ISAo https://airyluvs.com/ | [OGA-BY 3.0](https://static.opengameart.org/OGA-BY-3.0.txt) |
+| `audio/music/level-rift-4.mp3` | "Frozen Star" | Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `audio/music/level-rain-3.mp3` | "Night on the Docks (Sax)" | Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `audio/music/candy.mp3` | To the Final Step (mix), by glitchart, of To the Final Step by Raymond1206 (CC BY-SA 4.0), two tracks by ISAo (OGA-BY 3.0; SOUND AIRYLUVS by ISAo https://airyluvs.com/) and Maybe Tomorrow is Different by migfus20 (CC BY 4.0) | glitchart, Raymond1206, ISAo, migfus20 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
 Each was changed for the game (cut, looped, mastered, converted to MP3). Our edited `candy.mp3` is shared under

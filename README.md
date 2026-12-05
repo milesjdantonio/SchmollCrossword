@@ -110,7 +110,7 @@ Made by Miles D'Antonio, assisted by Claude (Anthropic). The music composed for 
   Enrique Henestroza Anguiano. It is also built from [SCOWL](http://wordlist.aspell.net/) by Kevin Atkinson
   (`SCOWL-Copyright.txt`). Non-commercial use only, which is why the game stays free.
 - **Music and sounds:** from [Kenney](https://kenney.nl/) and artists on [OpenGameArt](https://opengameart.org/).
-  Almost all are public domain (CC0); five boss songs are CC BY 3.0 or CC BY-SA 4.0. Every track and author is in
+  Almost all are public domain (CC0); some songs need credit (CC BY, CC BY-SA or OGA-BY). Every track and author is in
   `web/audio/CREDITS.txt` and on the game's Credits page.
 - **Fonts:** SIL Open Font License, served from the site (`web/fonts/OFL/`).
 

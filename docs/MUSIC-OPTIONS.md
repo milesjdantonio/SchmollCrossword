@@ -1,8 +1,8 @@
-# Music options waiting for a pick (2026-12-05)
+# Music options, picked 2026-12-05
 
-Human-made songs offered for eight slots; none is in the game yet. Listen at http://localhost:8090/demo/picks.html.
-Licences and authors were read from each source page on 2026-12-05. The downloads are in
-`boss-music/drafts/options-2026-12-05/` (this computer only).
+Picked and now in the game: Poseidon 1 B, Poseidon 2 A, Sandworm 3 A, Lava Beast 3 A, 4 B, 5 C, Celestial Rift
+level 4 B, Rainy City level 3 A. Licences and authors were read from each source page on 2026-12-05. The downloads
+are in `boss-music/drafts/options-2026-12-05/` (this computer only).
 
 ## Poseidon, Phase 1
 

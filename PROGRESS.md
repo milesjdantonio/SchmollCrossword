@@ -97,10 +97,11 @@ Bosses
 
 Music (nothing we already use; options on /demo to pick)
 - [x] Poseidon 3: put the "Before" song back (kept)
-- [ ] Human-made options: Poseidon 1 and 2, Sandworm 3, Lava Beast 3, 4, 5
-      Offered 2026-12-05, waiting on the user's letters: /demo/picks.html, three per slot, also for Celestial Rift 4
-      and Rainy City 3; licences in docs/MUSIC-OPTIONS.md. Nothing is in the game yet. After the pick: build-ups and
-      loops for the winners (build_oga.py), songs.json, CREDITS.txt, credits.json, the About card, NOTICE.md
+- [x] Human-made songs in the game (2026-12-05, the user's letters): Poseidon 1 B, 2 A, Sandworm 3 A, Lava 3 A,
+      4 B, 5 C, Celestial Rift level 4 B, Rainy City level 3 A. Built by boss-music/drafts/build_picks.py (this
+      computer only; the replaced songs are in drafts/replaced-2026-12-05). Lava 3 and 4 are verse, breakdown,
+      chorus like the angel's phase 3 (3 layers the author's 8-bit version; 4 has none, so its chorus is made from
+      its own recording). Measured, not heard: the user to listen, mostly to the level joins and the Lava choruses
 - [x] Good as they are: Lava 1-2, Sandworm 1-2, Squirrel 2, the level songs
 - [x] Remove the guitar sound option
 

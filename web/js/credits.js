@@ -31,7 +31,7 @@ const Credits = (() => {
         }
         const item = s => U.el("li", {},
             U.el("i", { text: s.role }),
-            U.el("b", {}, s.composed ? U.el("span", { text: s.title }) : link(s.title, "https://opengameart.org/content/" + s.page)),
+            U.el("b", {}, s.composed ? U.el("span", { text: s.title }) : link(s.title, /^https:/.test(s.page) ? s.page : "https://opengameart.org/content/" + s.page)),
             U.el("span", { text: s.composed ? "Composed by Claude" + (s.on ? ", " + s.on : "") : s.author + (s.license ? " · " + s.license : "") }));
         const order = [...Worlds.list.filter(w => worlds.has(w.id)).sort((a, b) => Worlds.place(a.id) - Worlds.place(b.id)).map(w => [w.id, w.name]), ...(worlds.has("?") ? [["?", "Secret Worlds"]] : []), ...(worlds.has("") ? [["", "The Story"]] : [])];
         return U.el("div", { class: "cr-worlds" }, ...order.map(([key, name]) => U.el("div", { class: "cr-world-card" }, U.el("h3", { text: name }),
@@ -60,7 +60,7 @@ const Credits = (() => {
             section("Licenses",
                 U.el("p", { class: "cr-note" }, "Code: MIT License, © 2026 Miles D'Antonio. ", link("Source on GitHub", "https://github.com/milesjdantonio/SchmollCrossword"), "."),
                 U.el("p", { class: "cr-note" }, "Word lists, puzzles and clues: ", link("CC BY-NC-SA 4.0", "https://creativecommons.org/licenses/by-nc-sa/4.0/"), ". Fonts: SIL Open Font License."),
-                U.el("p", { class: "cr-note" }, "Music and sound effects: public domain (CC0 1.0), except four boss songs under ", link("CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"), " and one under ", link("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"), ", marked above and credited to their authors. We cut, looped and mastered them for the game. Our edited copy of that one is shared under CC BY-SA 4.0 too. Composed music: MIT."),
+                U.el("p", { class: "cr-note" }, "Music and sound effects: public domain (CC0 1.0), except the songs marked above with their license: ", link("CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"), ", ", link("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"), ", ", link("OGA-BY 3.0", "https://static.opengameart.org/OGA-BY-3.0.txt"), " and one ", link("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"), ". We cut, looped and mastered them for the game. Our edited copy of the CC BY-SA one is shared under CC BY-SA 4.0 too. Composed music: MIT."),
                 note("Schmoll Crossword is an independent project, not affiliated with any newspaper or puzzle publisher.")),
             section("Thank You", note("For playing.")),
             U.el("div", { class: "cr-end" }));

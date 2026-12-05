@@ -232,6 +232,58 @@
    "title": "Great Boss",
    "author": "Spring Spring",
    "page": "great-boss"
+  },
+  {
+   "file": "atlantis.mp3",
+   "title": "Blackmoor Tides",
+   "author": "Matthew Pablo (matthewpablo.com)",
+   "page": "blackmoor-tides-epic-pirate-battle-theme",
+   "license": "CC-BY 3.0",
+   "notes": [
+    "Edited: looped, mastered"
+   ]
+  },
+  {
+   "file": "atlantis-p2.mp3",
+   "title": "Volatile Reaction",
+   "author": "Kevin MacLeod (incompetech.com)",
+   "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039",
+   "license": "CC-BY 4.0",
+   "notes": [
+    "Edited: looped, mastered"
+   ]
+  },
+  {
+   "file": "dunes-p3.mp3",
+   "title": "Corruption",
+   "author": "Kevin MacLeod (incompetech.com)",
+   "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600004",
+   "license": "CC-BY 4.0",
+   "notes": [
+    "Edited: looped, mastered"
+   ]
+  },
+  {
+   "file": "cave-p3.mp3",
+   "title": "Boss Battle 10 (Metal and Retro)",
+   "author": "nene",
+   "page": "boss-battle-10-metal"
+  },
+  {
+   "file": "cave-p4.mp3",
+   "title": "Boss Battle #7 (Metal)",
+   "author": "nene",
+   "page": "boss-battle-7-metal"
+  },
+  {
+   "file": "cave-p5.mp3",
+   "title": "The Evil Sacrifice Archenemies",
+   "author": "ISAo (SOUND AIRYLUVS by ISAo, https://airyluvs.com/)",
+   "page": "boss-battle-emotional-uplifting-metal-rock",
+   "license": "OGA-BY 3.0",
+   "notes": [
+    "Edited: looped, mastered"
+   ]
   }
  ],
  "level": [
@@ -393,9 +445,13 @@
   },
   {
    "file": "level-rain-3.mp3",
-   "title": "Giant Steps but Smooth",
-   "author": "Pro Sensory",
-   "page": "giant-steps-but-smooth"
+   "title": "Night on the Docks (Sax)",
+   "author": "Kevin MacLeod (incompetech.com)",
+   "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100137",
+   "license": "CC-BY 4.0",
+   "notes": [
+    "Edited: looped, mastered"
+   ]
   },
   {
    "file": "level-rain-4.mp3",
@@ -615,9 +671,13 @@
   },
   {
    "file": "level-rift-4.mp3",
-   "title": "Innocence",
-   "author": "Juhani Junkala (SubspaceAudio)",
-   "page": "jrpg-pack-4-calm"
+   "title": "Frozen Star",
+   "author": "Kevin MacLeod (incompetech.com)",
+   "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100356",
+   "license": "CC-BY 4.0",
+   "notes": [
+    "Edited: looped, mastered"
+   ]
   },
   {
    "file": "level-hollow-1.mp3",
@@ -794,22 +854,6 @@
    "role": "Phase 2"
   },
   {
-   "title": "God of the Deep",
-   "world": "atlantis",
-   "role": "Phase 1"
-  },
-  {
-   "title": "Wrath of the Tides",
-   "world": "atlantis",
-   "role": "Phase 2"
-  },
-  {
-   "title": "The Devourer Rises",
-   "world": "dunes",
-   "role": "Phase 3",
-   "on": "on Juhani Junkala's songs"
-  },
-  {
    "title": "Heart of the Volcano",
    "world": "cave",
    "role": "Phase 1"
@@ -818,23 +862,6 @@
    "title": "Cataclysmic Eruption",
    "world": "cave",
    "role": "Phase 2"
-  },
-  {
-   "title": "Infernal Apocalypse",
-   "world": "cave",
-   "role": "Phase 3",
-   "on": "on recordings by nene and glitchart"
-  },
-  {
-   "title": "The End of All Things",
-   "world": "cave",
-   "role": "Phase 4",
-   "on": "on recordings by nene and Zane Little Music"
-  },
-  {
-   "title": "The Mountain's Heart",
-   "world": "cave",
-   "role": "Phase 5"
   },
   {
    "title": "The Mountain Wakes",

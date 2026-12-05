@@ -136,8 +136,8 @@
   "loopEnd": 125.3
  },
  "level-rain-3": {
-  "loopStart": 18.25,
-  "loopEnd": 114.2501
+  "loopStart": 0.5,
+  "loopEnd": 65.299
  },
  "level-rain-4": {
   "loopStart": 4.5,
@@ -157,7 +157,7 @@
  },
  "level-rift-4": {
   "loopStart": 0.5,
-  "loopEnd": 71.6111
+  "loopEnd": 104.1412
  },
  "level-robot-1": {
   "loopStart": 0.5,

@@ -4,10 +4,16 @@ Schmoll Crossword: recorded sounds and music
 Almost every recorded file in this folder is in the public domain (Creative Commons Zero, CC0 1.0):
 https://creativecommons.org/publicdomain/zero/1.0/
 CC0 needs no credit, but the authors are thanked here anyway. Each track's own page on OpenGameArt.org lists its
-license (checked one by one). Five boss songs (added 2026-10-14) are not CC0 and DO need credit; they're marked below:
+license (checked one by one). Some songs are not CC0 and DO need credit; they're marked below:
   CC-BY 3.0     https://creativecommons.org/licenses/by/3.0/        A Boar in the Bushes, Orbital Colossus, Boss Theme 2,
                                                                     Blackmoor Colossus (credit the author; we changed the
                                                                     files: cut, looped, mastered, MP3)
+                                                                    Blackmoor Tides too (Matthew Pablo)
+  CC-BY 4.0     https://creativecommons.org/licenses/by/4.0/        "Volatile Reaction", "Corruption", "Frozen Star" and
+                                                                    "Night on the Docks (Sax)", Kevin MacLeod
+                                                                    (incompetech.com); we cut, looped and mastered them
+  OGA-BY 3.0    https://static.opengameart.org/OGA-BY-3.0.txt       The Evil Sacrifice Archenemies, SOUND AIRYLUVS by ISAo
+                                                                    https://airyluvs.com/
   CC-BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0/     To the Final Step (mix): our edited file (candy.mp3)
                                                                     is shared under CC-BY-SA 4.0 too
   OGA-BY 3.0 and CC-BY 4.0: parts of that mix (credited with it below) For this game the songs were converted to MP3, given the same gentle mastering (a little
@@ -73,15 +79,27 @@ All from https://opengameart.org/content/<page>
   The Giant Squirrel (the Great Hollow) (a secret world, 2026-11-25):
   hollow.mp3      Fairy Boss Battles                            MintoDog                              fairy-boss-battles
   hollow-p2.mp3   Encounter With The Witches                    Juhani Junkala (SubspaceAudio)        jrpg-pack-5-action
-  Poseidon (Atlantis) (a secret world; phases 1 and 2 are composed, below):
+  Poseidon (Atlantis) (a secret world):
+  atlantis.mp3    Blackmoor Tides                               Music by Matthew Pablo, www.matthewpablo.com  blackmoor-tides-epic-pirate-battle-theme
+                  CC-BY 3.0. Changes: cut, looped, mastered, MP3.
+  atlantis-p2.mp3 "Volatile Reaction"                           Kevin MacLeod (incompetech.com), CC-BY 4.0
+                  https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039  Changes: cut, looped, mastered.
   atlantis-p3.mp3 Super Action Chiptunes, Stage 9               Juhani Junkala (SubspaceAudio)        12-music-loops
   Supercharged Glitch (Neon Overdrive):
   overdrive.mp3   Great Boss                                    Spring Spring                         great-boss
-  The Sandworm (the Sunken Dunes) (a secret world; its third phase is composed, below):
+  The Sandworm (the Sunken Dunes) (a secret world):
   dunes.mp3       Epic Boss Battle                              Juhani Junkala (SubspaceAudio)        boss-battle-music
   dunes-p2.mp3    Super Action Chiptunes, Stages 6 and 7        Juhani Junkala (SubspaceAudio)        12-music-loops
                   (the two stages of one pack, brought to one tempo and joined)
-  (Poseidon's first two phases are composed too, as is the Sandworm's third: see below.)
+  dunes-p3.mp3    "Corruption"                                  Kevin MacLeod (incompetech.com), CC-BY 4.0
+                  https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600004  Changes: cut, looped, mastered.
+  The Lava Beast (the Lava Cave) (a secret world; phases 1 and 2 are composed, below):
+  cave-p3.mp3     Boss Battle 10 (Metal)                        nene                       boss-battle-10-metal
+                  (verse, breakdown and chorus, with the author's 8-bit version, CC0: boss-battle-10-retro)
+  cave-p4.mp3     Boss Battle #7 (Metal)                        nene                       boss-battle-7-metal
+                  (verse, breakdown and chorus, all from this recording)
+  cave-p5.mp3     The Evil Sacrifice Archenemies                SOUND AIRYLUVS by ISAo     boss-battle-emotional-uplifting-metal-rock
+                  OGA-BY 3.0, https://airyluvs.com/  Changes: cut, looped, mastered, MP3.
 
 Composed for this game (composed by Claude as MIDI, played with the GeneralUser GS SoundFont by S. Christian Collins,
 https://schristiancollins.com/generaluser.php, whose license allows any use of music made with it, rendered with
@@ -97,23 +115,11 @@ FluidSynth):
                   bassoon, xylophone, bells, organ, choir; no guitar: the user, 2026-10-14)
   library-p2.mp3  Ink and Fury: an organ toccata in C minor (organ, harpsichord, spiccato strings, horns, trombones,
                   trumpets, choir, timpani, orchestral drums)
-  atlantis.mp3    God of the Deep: Poseidon's first phase, 126 bpm in D minor: a rising theme in low brass and horns over
-                  strings rolling in triplets, harp, wordless choir, war drums, made sea and deep-water sounds
-  atlantis-p2.mp3 Wrath of the Tides: its second phase, 156 bpm: the same theme twice as fast with its second note bent
-                  down, whirling strings, war drums, a barking choir, struck iron
-  dunes-p3.mp3    The Devourer Rises: the Sandworm's last phase, 165 bpm, on the recordings of its first two songs
-                  (Juhani Junkala's Epic Boss Battle and Stages 6 and 7, CC0), brought to one tempo, their tunes taken up
-                  by the orchestra over ground drums
   cave.mp3        Heart of the Volcano: the Lava Beast's first phase, heavy rock at 126 bpm in D: its riff on two guitars,
                   bass, drums, brass, low strings, made volcano sounds
   cave-p2.mp3     Cataclysmic Eruption: its second phase, 168 bpm: the riff twice as fast, tremolo picking, blast beats,
                   two guitars in harmony
-  cave-p3.mp3     Infernal Apocalypse: its third phase, 176 bpm, on two recordings (nene's Boss Battle #2, Symphonic
-                  Metal, and glitchart's Carnage, both CC0) with the Beast's riff and themes over them
-  cave-p4.mp3     The End of All Things: its fourth phase, 186 bpm, on two recordings (nene's Boss Battle 8 and Zane
-                  Little Music's Achilles, both CC0): half-pace falls, a short dread, and a last chord in D major
   (Guitars: the sample set's clean guitar run through an amplifier and speaker written for the game.)
-  cave-p5.mp3     The Mountain's Heart: its last phase, 180 bpm in F# minor, a half-time breakdown into blast beats
   secret-<world>.mp3  Played when a secret world is found: a low hit and a swell, then a slow dark loop
                   (contrabass drone, strings, choir, a tolling bell, timpani heartbeats). secret-cave: The Mountain
                   Wakes (C Phrygian, taiko, low brass, bassoon); secret-atlantis: Under the Sea Floor (D minor, harp,
@@ -125,7 +131,7 @@ FluidSynth):
                   FluidSynth, designed impacts and sweeps, and the CC0 sounds in sfx/ listed above)
 
 Level music (audio/music/level-<world>-<1..4>.mp3, added 2026-10-10): a calm song for every campaign level, each one
-different, picked to fit its world. All CC0 from https://opengameart.org/content/<page> (each page checked). For the
+different, picked to fit its world. CC0, except the two by Kevin MacLeod, from https://opengameart.org/content/<page> (each page checked). For the
 game each one got a seamless loop (2026-10-11): the point where the song matches itself best (drums and harmony),
 lined up on the beat with a 60 ms crossfade; the file plays once, then loops between the points in level-loops.json.
 2.5 minutes at most, levelled to the same, quieter loudness. Titles are as listed on OpenGameArt. Rainy City 1-3
@@ -160,7 +166,7 @@ The Junkala packs' songs (2026-12-04, the user's picks) loop whole, from their f
   level-snow-4.mp3         Childhood Friends                            Juhani Junkala (SubspaceAudio)  jrpg-pack-4-calm
   level-rain-1.mp3         Smol Jazzy Beat                              Spring Spring              smol-jazzy-beat
   level-rain-2.mp3         Jazz                                         Umplix                     jazz-2
-  level-rain-3.mp3         Giant Steps but Smooth                       Pro Sensory                giant-steps-but-smooth
+  level-rain-3.mp3         "Night on the Docks (Sax)"                   Kevin MacLeod (incompetech.com)  CC-BY 4.0, isrc=USUAN1100137
   level-rain-4.mp3         Blue Rain                                    Pro Sensory                blue-rain
   level-sky-1.mp3          Summer Memories                              Juhani Junkala (SubspaceAudio)  jrpg-pack-4-calm
   level-sky-2.mp3          Napping On A Cloud                           congusbongus               napping-on-a-cloud
@@ -197,7 +203,7 @@ The Junkala packs' songs (2026-12-04, the user's picks) loop whole, from their f
   level-rift-1.mp3         Heavenly Loop                                isaiah658                  heavenly-loop
   level-rift-2.mp3         The Magnificent Cosmos                       Adiutorium                 the-magnificent-cosmos
   level-rift-3.mp3         Across the Stars                             Indieteur                  across-the-stars
-  level-rift-4.mp3         Innocence                                    Juhani Junkala (SubspaceAudio)  jrpg-pack-4-calm
+  level-rift-4.mp3         "Frozen Star"                                Kevin MacLeod (incompetech.com)  CC-BY 4.0, isrc=USUAN1100356
   level-hollow-1.mp3       The Field Of Dreams                          pauliuw                    the-field-of-dreams
   level-hollow-2.mp3       Beautiful Forest [Orchestra]                 nene                       beautiful-forest-orchestra
   level-hollow-3.mp3       The Winged Forest                            Tsorthan Grove             the-winged-forest
