@@ -689,6 +689,8 @@ const FX = (() => {
     // "tide" (water rises with bubbles), "frosting" (pink frosting drips down over the screen),
     // "pages" (book pages pile up), "lava" (lava rises, then cools), "clouds" (clouds billow in, then part),
     // "sandstorm", "shutter" (blast doors), "curtain" (velvet stage curtains), "downpour" (rain, then a wiper), "rift" (a golden tear opens and seals),
+    // "knothole" (rings of bark close to a dark heart), "whirlpool" (arms of the sea wind in), "sinksand" (sand fills
+    // up, then drains down a funnel), "obsidian" (slabs of black glass slam in over lava),
     // "pixels" (blocks fill in), "iris" (a closing circle). onCovered runs while all is hidden.
     function transition(style, onCovered) {
         if (U.motion() === "still") { onCovered && onCovered(); return Promise.resolve(); }
@@ -1084,6 +1086,93 @@ const FX = (() => {
                         c.globalCompositeOperation = "source-over";
                         const white = Math.max(0, (k - 0.8) / 0.2);
                         if (white > 0) { c.fillStyle = `rgba(255,246,222,${(white * 0.9).toFixed(3)})`; c.fillRect(0, 0, W, H); }
+                    } else if (style === "knothole") {
+                        // the old oak closes over: a ragged hole in rings of bark shrinks to nothing, spores drifting
+                        const R = Math.hypot(W, H) / 2 * 1.08, cx = W / 2, cy = H / 2;
+                        const hole = (r, ph) => { for (let i = 36; i >= 0; i--) { const a = i / 36 * Math.PI * 2, j = 1 + 0.07 * Math.sin(a * 5 + ph) + 0.04 * Math.sin(a * 11 - ph), q = r * j; c[i === 36 ? "moveTo" : "lineTo"](cx + Math.cos(a) * q, cy + Math.sin(a) * q * 0.86); } c.closePath(); };
+                        const rings = ["#7a4c24", "#5e381a", "#46280f", "#2c180a"];
+                        rings.forEach((col, i) => {
+                            const open = R * 1.3 * (1 - Math.min(1, k * (1.34 - i * 0.11)));
+                            c.fillStyle = col;
+                            c.beginPath(); c.rect(0, 0, W, H); hole(Math.max(0.1, open), i * 2 + t * (i % 2 ? 1.2 : -1.2)); c.fill("evenodd");
+                        });
+                        c.globalCompositeOperation = "lighter";
+                        for (let i = 0; i < 80; i++) {
+                            const s = flakes[i], x = s.x * W + Math.sin(t * 2 + s.ph) * 24, y = ((s.y - t * 0.12 * s.sp + 1) % 1) * H;
+                            c.fillStyle = `rgba(125,255,212,${(0.55 * k * (0.5 + 0.5 * Math.sin(t * 5 + s.ph))).toFixed(3)})`;
+                            c.beginPath(); c.arc(x, y, s.r, 0, Math.PI * 2); c.fill();
+                        }
+                        c.globalCompositeOperation = "source-over";
+                    } else if (style === "whirlpool") {
+                        // seven arms of the sea wind in from the edges until the water closes, then unwind
+                        const R = Math.hypot(W, H) / 2 * 1.15, cx = W / 2, cy = H / 2, ARMS = 7, spin = t * 4.2;
+                        for (let arm = 0; arm < ARMS; arm++) {
+                            const a0 = arm / ARMS * Math.PI * 2 + spin, sweep = k * Math.PI * 2 / ARMS * 1.25;
+                            c.fillStyle = ["#0a3a6b", "#0f5a8c", "#1679a8"][arm % 3];
+                            c.beginPath(); c.moveTo(cx, cy);
+                            for (let i = 0; i <= 24; i++) { const u = i / 24, a = a0 + u * 2.6; c.lineTo(cx + Math.cos(a) * u * R, cy + Math.sin(a) * u * R); }
+                            for (let i = 24; i >= 0; i--) { const u = i / 24, a = a0 + u * 2.6 + sweep; c.lineTo(cx + Math.cos(a) * u * R, cy + Math.sin(a) * u * R); }
+                            c.fill();
+                            c.strokeStyle = `rgba(190,236,255,${(0.65 * Math.min(1, k * 2)).toFixed(3)})`;
+                            c.lineWidth = 4;
+                            c.beginPath();
+                            for (let i = 1; i <= 24; i++) { const u = i / 24, a = a0 + u * 2.6 + sweep; c[i === 1 ? "moveTo" : "lineTo"](cx + Math.cos(a) * u * R, cy + Math.sin(a) * u * R); }
+                            c.stroke();
+                        }
+                        c.strokeStyle = `rgba(230,250,255,${(0.8 * k).toFixed(3)})`;
+                        c.lineWidth = 2;
+                        for (let i = 0; i < 90; i++) {
+                            const s = flakes[i], u = (s.y + t * 0.35 * s.sp) % 1, a = s.x * 6.28 + spin + u * 2.6;
+                            c.beginPath(); c.arc(cx + Math.cos(a) * (1 - u) * R * k, cy + Math.sin(a) * (1 - u) * R * k, s.r * 1.3, 0, Math.PI * 2); c.stroke();
+                        }
+                    } else if (style === "sinksand") {
+                        // sand heaps up until it fills the screen, then runs away down a funnel in the middle
+                        const cx = W / 2;
+                        c.fillStyle = "#d6a864";
+                        if (!leaving) {
+                            const level = H * (1.12 - k * 1.3);
+                            c.beginPath(); c.moveTo(0, H);
+                            for (let x = 0; x <= W + 24; x += 24) c.lineTo(x, level + Math.sin(x * 0.008 + 2) * 34 + Math.sin(x * 0.023 + t * 3) * 8 + Math.abs(x - cx) / W * 40);
+                            c.lineTo(W, H); c.fill();
+                        } else {
+                            const gone = 1 - k, top = -40 + gone * H * 1.25;
+                            c.beginPath(); c.moveTo(0, H);
+                            for (let x = 0; x <= W + 24; x += 24) { const d = Math.max(0, 1 - Math.abs(x - cx) / (W * (0.12 + gone * 0.75))); c.lineTo(x, top + d * d * H * (0.25 + gone * 0.9)); }
+                            c.lineTo(W, H); c.fill();
+                        }
+                        for (let i = 0; i < 280; i++) {
+                            const s = flakes[i], y = ((s.y + t * 0.9 * s.sp) % 1) * H, x = leaving ? U.lerp(s.x * W, cx, (y / H) * 0.8) : s.x * W;
+                            c.fillStyle = i % 3 ? `rgba(120,82,40,${(0.7 * k).toFixed(3)})` : `rgba(255,232,180,${k.toFixed(3)})`;
+                            c.fillRect(x, y, s.r, s.r * 1.8);
+                        }
+                    } else if (style === "obsidian") {
+                        // slabs of black glass slam in from both sides, lava showing in the seams between them
+                        const N = 6, h = H / N;
+                        c.fillStyle = `rgba(255,110,30,${(Math.max(0, k - 0.55) * 2.2).toFixed(3)})`;
+                        c.fillRect(0, 0, W, H);
+                        for (let i = 0; i < N; i++) {
+                            const left = i % 2 === 0, q = Math.min(1, k * (1.25 - (i % 3) * 0.1)), w = W * 1.12;
+                            const x = left ? U.lerp(-w - 80, -W * 0.06, q) : U.lerp(W + 80, -W * 0.06, q), y = i * h, gap = 3 + (1 - q) * 6;
+                            c.beginPath();
+                            c.moveTo(x, y + gap);
+                            for (let j = 1; j <= 8; j++) c.lineTo(x + w * j / 8, y + gap + (j % 2 ? 7 : -4));
+                            c.lineTo(x + w + (left ? 46 : 0), y + h * 0.5);
+                            for (let j = 8; j >= 0; j--) c.lineTo(x + w * j / 8, y + h - gap + (j % 2 ? 6 : -5));
+                            c.lineTo(x - (left ? 0 : 46), y + h * 0.5);
+                            c.closePath();
+                            c.fillStyle = i % 2 ? "#1b121d" : "#241826";
+                            c.fill();
+                            c.strokeStyle = "rgba(255,140,40,.85)"; c.lineWidth = 2.5; c.stroke();
+                            c.fillStyle = "rgba(190,160,220,.1)";
+                            c.beginPath(); c.moveTo(x + w * 0.2, y + gap + 8); c.lineTo(x + w * 0.34, y + gap + 8); c.lineTo(x + w * 0.24, y + h - gap - 8); c.lineTo(x + w * 0.1, y + h - gap - 8); c.fill();
+                        }
+                        c.globalCompositeOperation = "lighter";
+                        for (let i = 0; i < 90; i++) {
+                            const s = flakes[i], y = H - ((s.y + t * 0.5 * s.sp) % 1) * H;
+                            c.fillStyle = `rgba(255,${130 + (i % 5) * 22},40,${(0.8 * k).toFixed(3)})`;
+                            c.fillRect(s.x * W + Math.sin(t * 6 + s.ph) * 10, y, s.r, s.r);
+                        }
+                        c.globalCompositeOperation = "source-over";
                     } else {                                            // iris
                         const R = Math.hypot(W, H) / 2 * (1 - k);
                         c.fillStyle = C.bg;

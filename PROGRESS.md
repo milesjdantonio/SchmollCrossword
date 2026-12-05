@@ -927,8 +927,10 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       and unheard (`warmTitleCard`: sounds, bursts and shakes held back for that moment). Nothing is fetched but the
       free map. Measured at 200% scaling: Campaign's first open 0.51-0.67 s of stall down to 0.06-0.09 s (Classic:
       0.61 to 0.12, the rest is building the world's scene), Daily's 0.21 to 0.07-0.1 s.
-- [ ] Still borrowed from the parent world: title card, screen transition, sounds, mascot (by design: the companion
-      is the parent's mascot). 6 boss moves each, not 10. No How to Play chapters yet. (Achievements done
+- [x] Own title cards and screen transitions (2026-12-04): a knot-hole in the oak (rings of bark close), a marble
+      tablet with a trident (a whirlpool), a stone heaving out of a dune (sand fills and drains), a slab of black
+      glass (slabs slam over lava). Sounds stay the shared interface sounds (the user wants standard ones)
+- [ ] 6 boss moves each, not 10. No How to Play chapters yet. (Achievements done
       2026-11-26: four each, hidden like the Rift's until won: a level cleared, a level with its meter never above
       25%, the boss, every level at 3 stars; `hw-`, `at-`, `dn-`, `lc-` in achievements.js, 81 in all.)
 - [ ] For each: world look (scene light/dark, board, win, transition, fonts), lore + an animation explaining why to

@@ -1,6 +1,6 @@
 // The four secret worlds found off the campaign's road (campaign.js SECRETS), each with its own scene in light and
-// dark. Each has its own companion (secret-companions.js) and its own win (secret-wins.js), and borrows its parent
-// world's sounds and title card.
+// dark. Each has its own companion (secret-companions.js), win (secret-wins.js), title card (below) and screen
+// transition (fx.js); its interface sounds are its parent world's.
 //   The Great Hollow (off Acorn Woods): inside a giant hollow oak, glowing fungi, hanging roots, a hoard of acorns
 //   Atlantis (off the Coral Reef): a drowned city that still keeps its lights on, kelp, caustics, a sea king's statue
 //   The Sunken Dunes (off the Desert): dunes swallowing ruins, sand streaming off the crests, something long beneath
@@ -40,11 +40,53 @@
         });
     }
 
+    // The card shown as a puzzle starts: each world's own object (art is its drawing, the styles are .tc-<id> in
+    // worlds.css) arrives, and leaves in a burst of its own bits
+    const card = ({ id, art, burst }) => async function (c, info) {
+        const el = U.el("div", { class: `tc tc-secret tc-${id}`, "aria-hidden": "true", html: `
+            <div class="tcx-thing">${art}<div class="tcx-text"><small>${U.esc(info.kicker)}</small><h2>${U.esc(info.title)}</h2><p>${U.esc(info.sub)}</p></div></div>` });
+        document.getElementById("overlay").appendChild(el);
+        c.cleanup(() => el.remove());
+        Sound.play("title");
+        await c.wait(2100);
+        if (c.skipped) return;
+        const p = U.center(el.querySelector(".tcx-thing"));
+        el.classList.add("out");
+        FX.burst({ x: p.x, y: p.y, n: 28, speed: [140, 400], life: [0.6, 1.1], size: [4, 9], spin: 5, ...burst });
+        Sound.play("pop");
+        await c.wait(520);
+    };
+    const svg = (box, body) => `<svg viewBox="${box}" preserveAspectRatio="none" aria-hidden="true">${body}</svg>`;
+    const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+    // a knot-hole in the old oak: rings of bark around a dark heart, toadstools glowing on the rim
+    const HOLLOW_ART = svg("0 0 400 300", `
+        <ellipse cx="200" cy="150" rx="196" ry="146" fill="#4a2c16"/>
+        ${times(5, i => `<ellipse cx="${200 + (i % 2 ? 4 : -4)}" cy="${150 + i}" rx="${184 - i * 11}" ry="${135 - i * 9}" fill="none" stroke="${i % 2 ? "#8a5a2e" : "#6b4120"}" stroke-width="7" stroke-dasharray="${90 + i * 23} ${14 + i * 3}"/>`)}
+        <ellipse cx="200" cy="152" rx="132" ry="96" fill="#1c0f08"/>
+        ${[[44, 214, 1.2], [72, 244, .8], [338, 222, 1], [362, 196, .7], [60, 78, .7]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><circle r="26" fill="#7dffd4" opacity=".22"/><path d="M-5 18V0H5V18Z" fill="#f4e6c8"/><path d="M-20 4Q0 -30 20 4Z" fill="#7dffd4"/><circle cx="-6" cy="-7" r="3" fill="#fff"/></g>`).join("")}`);
+    // a marble tablet with a golden key-pattern border, crowned by a trident
+    const ATLANTIS_ART = svg("0 0 400 300", `
+        <path d="M30 56Q200 8 370 56V284H30Z" fill="#cfe8e4"/><path d="M46 68Q200 24 354 68V270H46Z" fill="#0c3a56"/>
+        <path d="M30 56Q200 8 370 56V284H30Z" fill="none" stroke="#e8c66a" stroke-width="6"/>
+        ${times(11, i => `<path d="M${50 + i * 28} 280h20v-9h-12v5h6" fill="none" stroke="#b8912f" stroke-width="3"/>`)}
+        <path d="M200 52V6M178 12Q178 34 200 34Q222 34 222 12" fill="none" stroke="#ffd98a" stroke-width="7" stroke-linecap="round"/>
+        <path d="M194 10L200 -2L206 10ZM172 16L178 4L184 16ZM216 16L222 4L228 16Z" fill="#ffd98a"/>`);
+    // a carved stone half sunk in a dune, sand still pouring off its shoulders
+    const DUNES_ART = svg("0 0 400 300", `
+        <path d="M58 270V70Q70 26 200 20Q330 26 342 70V270Z" fill="#b98a55"/><path d="M76 260V80Q88 44 200 38Q312 44 324 80V260Z" fill="#6f4a2a"/>
+        <circle cx="200" cy="48" r="9" fill="none" stroke="#f6d48f" stroke-width="4"/>
+        <path class="tcx-pour" d="M70 72Q62 150 66 262M330 72Q340 150 334 262" fill="none" stroke="#f2d39a" stroke-width="7" stroke-dasharray="3 9" stroke-linecap="round"/>
+        <path d="M0 262Q70 214 150 258T300 250T400 240V300H0Z" fill="#e0b872"/><path d="M0 284Q110 252 220 282T400 270V300H0Z" fill="#c9974f"/>`);
+    // a slab of black glass split by seams of lava
+    const CAVE_ART = svg("0 0 400 300", `
+        <path d="M44 34L190 12L356 40L378 168L344 276L186 290L40 262L20 140Z" fill="#171018" stroke="#3a2a3e" stroke-width="6"/>
+        <path d="M60 52L190 32L338 56L356 166L326 258L186 270L58 244L40 142Z" fill="#241826"/>
+        <path class="tcx-seam" d="M20 140L58 152L78 132L108 138M378 168L338 160L322 188L292 184M190 12L182 44L204 60M186 290L196 252L174 236M356 40L326 66M40 262L72 236" fill="none" stroke="#ff7a1f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`);
     function register(o) {
         const P = Worlds.byId[o.parent] || {}, mate = SecretCompanions[o.id];
         Worlds.register({
             modes: ["dark", "light"], secret: true, board: {},
-            titleCard: P.titleCard, sounds: { ...P.sounds, mascot: mate.voice }, transition: P.transition, mascot: mate.mascot, lines: mate.lines,
+            sounds: { ...P.sounds, mascot: mate.voice }, mascot: mate.mascot, lines: mate.lines,
             ...o
         });
     }
@@ -74,7 +116,8 @@
     });
     register({
         id: "hollow", name: "The Great Hollow", icon: "🌰", tagline: "Inside the Oldest Oak.", parent: "squirrel",
-        scene: SecretScenes.hollow, board: hollowBoard, celebrate: SecretWins.hollow
+        scene: SecretScenes.hollow, board: hollowBoard, celebrate: SecretWins.hollow, transition: "knothole",
+        titleCard: card({ id: "hollow", art: HOLLOW_ART, burst: { colors: ["#7dffd4", "#ffd36b", "#c8681c"], shape: "petal", gravity: 260 } })
     });
 
     // ------------------------------------------------------------------------------------------------------------
@@ -101,7 +144,8 @@
     });
     register({
         id: "atlantis", name: "Atlantis", icon: "🔱", tagline: "The City Below the Reef.", parent: "ocean",
-        scene: SecretScenes.atlantis, board: atlantisBoard, celebrate: SecretWins.atlantis, aside: true
+        scene: SecretScenes.atlantis, board: atlantisBoard, celebrate: SecretWins.atlantis, aside: true, transition: "whirlpool",
+        titleCard: card({ id: "atlantis", art: ATLANTIS_ART, burst: { colors: ["#bfe8ff", "#ffffff", "#7fd4ff"], shape: "circle", gravity: -240, drag: 1.4 } })
     });
 
     // ------------------------------------------------------------------------------------------------------------
@@ -123,7 +167,8 @@
     });
     register({
         id: "dunes", name: "The Sunken Dunes", icon: "🪱", tagline: "Something Swims Beneath the Sand.", parent: "desert",
-        scene: SecretScenes.dunes, board: dunesBoard, celebrate: SecretWins.dunes, aside: true
+        scene: SecretScenes.dunes, board: dunesBoard, celebrate: SecretWins.dunes, aside: true, transition: "sinksand",
+        titleCard: card({ id: "dunes", art: DUNES_ART, burst: { colors: ["#e0b872", "#c9974f", "#f2d39a"], shape: "circle", gravity: 620, size: [2, 6], n: 60 } })
     });
 
     // ------------------------------------------------------------------------------------------------------------
@@ -149,6 +194,7 @@
 
     register({
         id: "cave", name: "The Lava Cave", icon: "🌋", tagline: "Under the Volcano, Something Burns.", parent: "volcano",
-        scene: SecretScenes.cave, board: caveBoard, celebrate: SecretWins.cave, aside: true
+        scene: SecretScenes.cave, board: caveBoard, celebrate: SecretWins.cave, aside: true, transition: "obsidian",
+        titleCard: card({ id: "cave", art: CAVE_ART, burst: { colors: ["#ff6a1f", "#ffb02e", "#fff1a0"], shape: "spark", gravity: 380 } })
     });
 })();
