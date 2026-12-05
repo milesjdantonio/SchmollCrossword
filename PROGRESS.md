@@ -34,6 +34,11 @@ rec_reveal.mjs + asm_reveal.py)
   [x] The user's pick (2026-12-05): "A for normal bosses, B for secret bosses". In the game: `tornPage` and
   `lightsOut` in web/js/bosses.js (secret list includes Supercharged Glitch), css/boss-intro.css; checked at 1400 wide,
   390 wide and with Effects Still. The demo page is gone.
+- [x] Sent 2026-12-05, verbatim: "make the pick a world screen in the main menu follow the same order as the order in
+  which the worlds come in" (`WORLD_ORDER` in app.js, world-order.test.mjs).
+- [ ] Sent 2026-12-05, verbatim: "ima go to bed so just get as much work done for everything as you can, it might just
+  be mainly the videos either start or give progress update on that 2hr video?" Overnight order: Glitch video, the
+  ability video (the long one), music, the Apple Music playlist.
 - [ ] Next, in this order: the Supercharged Glitch video; the music list (docs/NEXT-REQUEST-glitch-and-music.md and
   the later notes: Poseidon phase 3, Sandworm phase 3, Lava Beast 3-5); then, sent 2026-12-05, verbatim: "after the
   music, can you update the apple music playlist" (the songs are copied in docs/secret-boss-music with SONGS.txt).

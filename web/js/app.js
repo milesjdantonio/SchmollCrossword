@@ -120,9 +120,15 @@ const App = (() => {
         if (toSave.length === 1) setTimeout(() => idle(saveNext), 1000);
     }
 
+    // The world cards go in the order the worlds come in the campaign (Campaign.java's course): a secret world right
+    // after the world whose page it takes, Neon Overdrive beside the Arcade it replaces
+    const WORLD_ORDER = ["paper", "garden", "squirrel", "hollow", "candy", "ocean", "atlantis", "snow", "rain", "sky", "desert", "dunes",
+        "carnival", "arcade", "overdrive", "library", "robot", "volcano", "cave", "space", "rift"];
+    const place = w => { const i = WORLD_ORDER.indexOf(w.id); return i < 0 ? WORLD_ORDER.length : i; };
+
     function worldCards(container, { compact = false } = {}) {
         container.innerHTML = "";
-        for (const w of Worlds.list) {
+        for (const w of [...Worlds.list].sort((a, b) => place(a) - place(b))) {
             if (w.plain) continue;                    // Classic isn't a card: it's the plain bar underneath
             if (w.secret && !Campaign.secretOpen(w.id)) continue;   // a secret world: only once it has been found
             const card = U.el("button", { type: "button", class: "world-card" + (w.id === Settings.get("design") ? " on" : "") + (compact ? " compact" : ""), "data-wid": w.id, "aria-label": "Switch to the " + w.name + " world" },
