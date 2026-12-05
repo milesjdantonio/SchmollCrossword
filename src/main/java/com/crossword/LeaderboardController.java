@@ -57,6 +57,14 @@ import jakarta.servlet.http.HttpServletRequest;
  *   GET  /api/leaderboard?date=2026-10-09&player=...   -> the top 50, how many played, and your own place
  *   GET  /api/leaderboard/week?date=...&player=...     -> the same for the week so far (it starts on Sunday)
  *   POST /api/admin/leaderboard/hide { date, name }     -> moderation (X-Admin-Key): takes a name off a day's board
+ *                                                          (date "w-2026-11-29" for a week's Puzzle of the Week)
+ *
+ * The Puzzle of the Week has its own board for each week (Sunday to Saturday), saved as w-<sunday>.tsv:
+ *   POST /api/weekly/start  { date: the week's Sunday }  -> { ticket }
+ *   POST /api/weekly/board  the same fields as a daily's post, with date the week's Sunday
+ *   GET  /api/weekly/board?date=...&player=...           -> the week's top 50 and your own place
+ * Its points are 10 a white square, the time bonus (its bands are longer for the bigger grid) and the same
+ * penalties; the rest of the rules (tickets, names, one entry a player) are the dailies'.
  *
  * Safety (nothing a player types can ever run as code):
  *   - the name is only letters, with an apostrophe or hyphen inside ("O'Neil", "Anne-Marie"), at most 12, plus an
@@ -76,7 +84,7 @@ import jakarta.servlet.http.HttpServletRequest;
  *   - a rate limit per person, and the website shows names with textContent only (never as HTML)
  *
  * Saved as one tab-separated line per entry in $PUZZLE_DIR/leaderboard/<date>.tsv (puzzles/ on your computer):
- * time, player, first, initial, daily, points, seconds, icon, banner (older lines stop after seconds).
+ * time, player, first, initial, daily (or "weekly"), points, seconds, icon, banner (older lines stop after seconds).
  * Tabs are safe there because names can only contain letters, ' and -, and icons and banners only a-z, 0-9 and -. Days older than KEEP_DAYS are deleted.
  */
 @RestController
@@ -188,7 +196,7 @@ public class LeaderboardController {
     synchronized int hide(String date, String name) throws IOException {
         if (date == null || name == null || name.isBlank()) throw bad("date and name, please");
         try {
-            LocalDate.parse(date);
+            LocalDate.parse(date.startsWith(WEEK_FILE) ? date.substring(WEEK_FILE.length()) : date);
         } catch (DateTimeParseException e) {
             throw bad("date must look like 2026-10-08");
         }
@@ -225,7 +233,7 @@ public class LeaderboardController {
         for (Path f : files) {
             String date = f.getFileName().toString().replace(".tsv", "");
             try {
-                if (LocalDate.parse(date).isBefore(cutoff)) {
+                if (LocalDate.parse(date.startsWith(WEEK_FILE) ? date.substring(WEEK_FILE.length()) : date).isBefore(cutoff)) {
                     Files.delete(f);
                     changed(date);
                     removed++;
@@ -380,6 +388,83 @@ public class LeaderboardController {
         return made;
     }
 
+    // ---------------------------------------------------------------------------------------
+    // The Puzzle of the Week's own board: one per week
+    // ---------------------------------------------------------------------------------------
+    static final int WEEKLY_FASTEST = 60;
+    static final String WEEK_FILE = "w-";
+
+    // the week a request names (its Sunday), if that week is on now somewhere in the world
+    static LocalDate openWeek(String date, LocalDate serverToday) {
+        LocalDate sunday;
+        try {
+            sunday = LocalDate.parse(date == null ? "" : date);
+        } catch (DateTimeParseException e) {
+            throw bad("date must look like 2026-11-29");
+        }
+        for (int off = -1; off <= 1; off++)
+            if (WeeklyController.sundayOf(serverToday.plusDays(off)).equals(sunday)) return sunday;
+        throw bad("That week's board has closed.");
+    }
+
+    @PostMapping(value = "/api/weekly/start", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, String> weeklyStart(@RequestBody Start s, HttpServletRequest request) {
+        return Map.of("ticket", weeklyTicket(s == null ? null : s.date(), request.getRemoteAddr(), LocalDate.now(), System.currentTimeMillis()));
+    }
+    String weeklyTicket(String date, String person, LocalDate serverToday, long nowMillis) {
+        LocalDate sunday = openWeek(date, serverToday);
+        if (!starts.allow(person, nowMillis)) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too many requests, try again later");
+        String body = nowMillis + "." + sunday + ".weekly";
+        return body + "." + sign(body);
+    }
+
+    @PostMapping(value = "/api/weekly/board", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public Board weeklyPost(@RequestBody Entry entry, HttpServletRequest request) throws IOException {
+        return weeklyPost(entry, request.getRemoteAddr(), LocalDate.now(), System.currentTimeMillis());
+    }
+    synchronized Board weeklyPost(Entry e, String person, LocalDate serverToday, long nowMillis) throws IOException {
+        if (e == null) throw bad("missing entry");
+        if (e.player() == null || !PLAYER.matcher(e.player()).matches()) throw bad("bad player id");
+        String first = cleanFirst(e.first()), initial = cleanInitial(e.initial());
+        if (isBlocked(first, initial)) throw bad("Please pick a different name.");
+        LocalDate sunday = openWeek(e.date(), serverToday);
+        int[] shape = weeks.of(sunday);
+        if (shape == null) throw bad("there's no puzzle that week");
+        int seconds = range(e.seconds(), 1, UNTIMED, "seconds");
+        int checked = range(e.checked(), 0, 400, "checked");
+        int revealed = range(e.revealed(), 0, 400, "revealed");
+        long elapsed = secondsSinceStart(e.ticket(), sunday, "weekly", nowMillis);
+        if (elapsed >= 0 && seconds > elapsed + TICKET_SLACK) throw bad("That time doesn't match when the puzzle was started.");
+        seconds = elapsed < 0 ? UNTIMED : Math.max(seconds, WEEKLY_FASTEST);
+        if (!limiter.allow(person, nowMillis)) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too many posts, try again later");
+
+        String key = WEEK_FILE + sunday;
+        if (lines(key).stream().noneMatch(l -> l[1].equals(e.player()))) {           // the first solve counts
+            int points = points("weekly", shape[0], shape[1], seconds, checked, revealed, 0, 1);
+            String[] line = { Long.toString(nowMillis), e.player(), first, initial, "weekly", Integer.toString(points), Integer.toString(seconds),
+                    only(ICON, e.icon()), only(BANNER, e.banner()) };
+            Files.createDirectories(folder);
+            Files.writeString(folder.resolve(key + ".tsv"), String.join("\t", line) + "\n", StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            changed(key);
+        }
+        return weekBoard(sunday, e.player());
+    }
+
+    @GetMapping(value = "/api/weekly/board", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Board weeklyBoard(@RequestParam(required = false) String date, @RequestParam(required = false) String player) throws IOException {
+        LocalDate sunday = WeeklyController.sundayOf(PuzzleController.dailyDate(date, LocalDate.now()));
+        return weekBoard(sunday, player != null && PLAYER.matcher(player).matches() ? player : null);
+    }
+    synchronized Board weekBoard(LocalDate sunday, String player) throws IOException {
+        Board b = standings(WEEK_FILE + sunday, player);
+        return new Board(sunday.toString(), b.players(), b.top(), b.you());
+    }
+
+    // Each week's grid size and white squares; the tests hand in their own
+    interface Weeks { int[] of(LocalDate sunday) throws IOException; }
+    Weeks weeks = WeeklyController::shape;
+
     // A day's board worked out once (until its file changes): every player in order, and where each one is
     private record Ranking(long stamp, List<Row> rows, Map<String, Row> byPlayer) {}
 
@@ -466,12 +551,12 @@ public class LeaderboardController {
 
     /*
      * Points, worked out here with the same rules as score.js (the browser's own number is never trusted):
-     *   white squares x points a square (Easy 5, Medium 8, Hard 10, Challenge 8, Boss 8)
+     *   white squares x points a square (Easy 5, Medium 8, Hard 10, Challenge 8, Boss 8, Puzzle of the Week 10)
      *   + a time bonus: 90, then 10 less per time band (a minute on a 5x5 grid, longer in proportion to the area)
      *   - 1 per square checked, - 5 per square revealed
      *   The Daily Boss: + 50 a star instead of the time bonus, - 50 per attempt lost before the win.
      */
-    static final Map<String, Integer> PER_SQUARE = Map.of("easy", 5, "medium", 8, "hard", 10, "challenge", 8, "boss", 8);
+    static final Map<String, Integer> PER_SQUARE = Map.of("easy", 5, "medium", 8, "hard", 10, "challenge", 8, "boss", 8, "weekly", 10);
     static int band(int size) {
         return Math.round(60f * size * size / 25);
     }

@@ -14,7 +14,7 @@
 //   The server works the same numbers out again (LeaderboardController.points): change both together.
 
 const SCORING = {
-    perSquare: { easy: 5, medium: 8, hard: 10, challenge: 8, boss: 8 },
+    perSquare: { easy: 5, medium: 8, hard: 10, challenge: 8, boss: 8, weekly: 10 },
     timeBonusTop: 90,             // inside the first band
     timeBonusStep: 10,            // less for each band after
     bandSeconds: 60,              // a band on a 5x5 grid...
@@ -81,6 +81,12 @@ function scoreKey(puzzle) {
 function todayIsDone(scores, today = new Date()) {
     const day = dayKey(today);
     return Object.keys(scores).some(key => key.slice(0, 8) === day && !scores[key].surrendered);
+}
+
+// The week a day is in, as its Sunday ("2026-11-29"): the Puzzle of the Week changes then
+function weekKey(date) {
+    const s = new Date(date.getFullYear(), date.getMonth(), date.getDate() - date.getDay());
+    return `${s.getFullYear()}-${String(s.getMonth() + 1).padStart(2, "0")}-${String(s.getDate()).padStart(2, "0")}`;
 }
 
 // Today's daily key in the player's own calendar, e.g. "20261007"

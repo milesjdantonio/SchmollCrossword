@@ -299,4 +299,43 @@ class LeaderboardControllerTest {
         filter.doFilter(small, ok, new MockFilterChain());
         assertEquals(200, ok.getStatus());
     }
+
+    @Test
+    void thePuzzleOfTheWeekHasItsOwnBoardEachWeek() throws java.io.IOException {
+        LeaderboardController lb = new LeaderboardController(folder);
+        lb.weeks = sunday -> new int[] { 11, 90 };
+        LocalDate friday = LocalDate.of(2026, 10, 9);
+        String sunday = "2026-10-04";
+        long start = 1_000_000_000_000L;
+        String ticket = lb.weeklyTicket(sunday, "1.1.1.1", friday, start);
+        var entry = new LeaderboardController.Entry(A, "Miles", "D", sunday, "weekly", 600, 2, 1, null, null, ticket);
+        LeaderboardController.Board b = lb.weeklyPost(entry, "1.1.1.1", friday, start + 700_000);
+        assertEquals(sunday, b.date());
+        assertEquals(90 * 10 + 70 - 2 - 5, b.you().points());
+        // the first solve counts, and the daily board is untouched
+        lb.weeklyPost(new LeaderboardController.Entry(A, "Miles", "D", sunday, "weekly", 61, 0, 0, null, null, ticket), "1.1.1.1", friday, start + 800_000);
+        assertEquals(963, lb.weekBoard(LocalDate.parse(sunday), A).you().points());
+        assertEquals(0, lb.standings("2026-10-09", A).players());
+        // no ticket: no speed bonus; a time longer than the ticket's age is refused; a closed week is refused
+        assertEquals(900, lb.weeklyPost(new LeaderboardController.Entry("bbbbbbbbbbbbbbbb", "Ann", "", sunday, "weekly", 600, 0, 0, null, null), "2", friday, start).you().points());
+        assertThrows(ResponseStatusException.class, () -> lb.weeklyPost(new LeaderboardController.Entry("cccccccccccccccc", "Bo", "", sunday, "weekly", 9000, 0, 0, null, null, ticket), "3", friday, start + 700_000));
+        assertThrows(ResponseStatusException.class, () -> lb.weeklyPost(new LeaderboardController.Entry(A, "Miles", "D", "2026-09-27", "weekly", 600, 0, 0, null, null), "1", friday, start));
+        // moderation, removal and clean-up reach the weekly files too
+        assertEquals(1, lb.hide("w-" + sunday, "Ann"));
+        assertEquals(1, lb.forget(A, "1.1.1.1", start));
+        lb.weeklyPost(new LeaderboardController.Entry("bbbbbbbbbbbbbbbb", "Ann", "", sunday, "weekly", 600, 0, 0, null, null), "2", friday, start);
+        assertEquals(1, lb.deleteDaysBefore(LocalDate.of(2026, 10, 5)));
+        assertEquals(0, lb.weekBoard(LocalDate.parse(sunday), A).players());
+    }
+
+    @Test
+    void everyShippedWeekHasAPuzzleOnASunday() throws java.io.IOException {
+        for (LocalDate day = LocalDate.of(2026, 11, 29); !day.isAfter(LocalDate.of(2027, 6, 20)); day = day.plusDays(7)) {
+            assertEquals(java.time.DayOfWeek.SUNDAY, day.getDayOfWeek());
+            int[] shape = WeeklyController.shape(day);
+            assertTrue(shape != null && shape[0] == 11 && shape[1] > 70, "no weekly puzzle for " + day);
+        }
+        String served = new WeeklyController().weekly("2026-12-04", LocalDate.of(2026, 12, 4));
+        assertTrue(served.startsWith("{\"week\":\"2026-11-29\",") && served.contains("\"across\""));
+    }
 }

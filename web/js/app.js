@@ -187,10 +187,10 @@ const App = (() => {
         // is shown made the browser lay the whole page out on the spot)
         scrollTo({ top: 0 });
         const view = U.view();
-        const gameView = view === "daily" || view === "level" || view === "past";
+        const gameView = view === "daily" || view === "level" || view === "past" || view === "weekly";
         if (!Campaign.onView(view)) return;          // campaign screens wear the campaign's worlds (and #level needs a level)
         // a level lights up Campaign, but the Daily Boss belongs to Daily, and so does the Archive
-        const tab = view === "level" ? (Campaign.playing && Campaign.playing.special) || "campaign" : view === "archive" || view === "past" ? "daily" : view;
+        const tab = view === "level" ? (Campaign.playing && Campaign.playing.special) || "campaign" : view === "archive" || view === "past" || view === "weekly" ? "daily" : view;
         document.querySelectorAll(".modes a").forEach(a => a.classList.toggle("active", a.dataset.view === tab));
         for (const [name, el] of Object.entries(screens)) {
             const on = name === view || (name === "game" && gameView);
@@ -221,7 +221,7 @@ const App = (() => {
     // on a phone-sized game screen the mascot and its speech bubble would cover the board
     function mascotInTheWay() {
         const v = U.view();
-        return (v === "daily" || v === "level" || v === "past") && innerWidth < 900 && (U.touch() || innerWidth < 780);
+        return (v === "daily" || v === "level" || v === "past" || v === "weekly") && innerWidth < 900 && (U.touch() || innerWidth < 780);
     }
     addEventListener("resize", U.debounce(() => { if (!root.classList.contains("intro-on")) Mascot.away = mascotInTheWay(); }, 200));
 
@@ -257,6 +257,8 @@ const App = (() => {
         $("#hello-fact").textContent = left <= 0 ? ". All Done for Today" : !solved ? `. ${WORDS[total] || total} Puzzles Today` : `. ${WORDS[left] || left} Left Today`;
         drawCountdown();
         Archive.homeLine($("#home-archive-sub"));
+        const big = Game.weeklyRecords()[weekKey(new Date())];
+        $("#home-weekly-state").textContent = !big ? "Play" : big.surrendered ? "Revealed" : `✓ ${big.points} pts`;
         Quests.draw($("#home-quests"));
         const streaks = calculateStreaks(all);
         $("#home-streak").replaceChildren(
@@ -825,7 +827,7 @@ const App = (() => {
 
     // boot.js moved a damaged save aside: say which part started fresh
     if (window.SCHMOLL_DAMAGED) {
-        const NAMES = { settings: "Your settings", progress: "Puzzles in progress", dailyScores: "Daily scores", achievements: "Achievements",
+        const NAMES = { settings: "Your settings", progress: "Puzzles in progress", dailyScores: "Daily scores", achievements: "Achievements", weekly: "Puzzle of the Week results",
             campaign: "Campaign progress", companions: "Companion stories", leaderboard: "Your leaderboard name" };
         const parts = window.SCHMOLL_DAMAGED.map(k => NAMES[k] || k);
         setTimeout(() => FX.toast({ icon: "⚠️", kicker: "SAVING", title: "A Damaged Save Was Reset", ms: 9000,

@@ -842,7 +842,10 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       the comparison. Nothing is stored on the server. `js/challenge.js`)
 - [ ] Custom puzzle maker (editor, validation on the server, share link, storage and retention, name/content filter,
       reports and the admin switch-off)
-- [ ] Puzzle of the week: 11x11 or 13x13 grids (generator work), made ahead, with its own leaderboard
+- [x] Puzzle of the week (2026-12-04): 30 grids of 11x11 made ahead (weekly/<sunday>.json, Nov 29 2026 to Jun 20
+      2027, clues from the hand-written bank, no API), its own page (#weekly) and Home line, 10 points a square plus
+      the time bonus, a leaderboard per week (Stats > World Leaderboard > Weekly Puzzle). Apart from streaks and
+      daily points. More puzzles are needed before 2027-06-27.
 
 ### Phase 9: Campaign expansion (100 levels)
 - [x] Map: secret branches off Acorn Woods (3), Coral Reef (5), Desert (9) and Volcano (14); unlock after that

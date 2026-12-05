@@ -2,6 +2,7 @@
 // ("Miles" or "Miles D."), ranked by each player's total points for the day.
 //
 //   Leaderboard.after(record, box)   on the results screen: post this daily (asks for a name the first time)
+//   Leaderboard.afterWeek(week, record, box)   the same for the Puzzle of the Week, which has its own board a week
 //   Leaderboard.drawHome(el, count)  the Home card: today's top 50 in two columns, your place, and the player count
 //   Leaderboard.drawFull(el)         the Stats page: today's top 50
 //
@@ -50,21 +51,41 @@ const Leaderboard = (() => {
         }
     }
 
-    // post one saved daily ({ key: "20261009-easy", seconds, checked, revealed, stars, ticket }); resolves to the board
-    async function post(rec) {
-        const n = me(), [day, difficulty] = rec.key.split("-");
-        const r = await fetch("/api/leaderboard", { method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ player: playerId(), first: n.first, initial: n.initial || "", date: dateOf(day), difficulty, seconds: rec.seconds,
-                checked: rec.checked || 0, revealed: rec.revealed || 0, stars: rec.stars || undefined, attempts: rec.attempts || undefined, ticket: rec.ticket || undefined, ...lookIds() }) });
+    async function weekTicket(week) {
+        try {
+            const r = await fetch("/api/weekly/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: week }) });
+            return r.ok ? (await r.json()).ticket || null : null;
+        } catch (err) {
+            return null;
+        }
+    }
+    async function send(url, body) {
+        const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
         if (!r.ok) {
             let msg = r.status === 429 ? "Too many posts. Try again later." : "Couldn't post your score.";
             try { const j = await r.json(); if (j && typeof j.message === "string" && r.status === 400) msg = j.message; } catch (err) { /* not JSON */ }
             throw new Error(msg);
         }
+        return r.json();
+    }
+    // this week's big puzzle, posted to the week's own board
+    async function postWeek(week, rec) {
+        const n = me();
+        const board = await send("/api/weekly/board", { player: playerId(), first: n.first, initial: n.initial || "", date: week, difficulty: "weekly", seconds: Math.max(1, rec.seconds),
+            checked: rec.checked || 0, revealed: rec.revealed || 0, ticket: rec.ticket || undefined, ...lookIds() });
+        saveMe({ postedWeek: week });
+        return board;
+    }
+
+    // post one saved daily ({ key: "20261009-easy", seconds, checked, revealed, stars, ticket }); resolves to the board
+    async function post(rec) {
+        const n = me(), [day, difficulty] = rec.key.split("-");
+        const board = await send("/api/leaderboard", { player: playerId(), first: n.first, initial: n.initial || "", date: dateOf(day), difficulty, seconds: rec.seconds,
+            checked: rec.checked || 0, revealed: rec.revealed || 0, stars: rec.stars || undefined, attempts: rec.attempts || undefined, ticket: rec.ticket || undefined, ...lookIds() });
         const posted = me().posted || {};
         posted[rec.key] = rec.points || true;                // (the Daily Boss can be posted again with a better score)
         saveMe({ posted: Object.fromEntries(Object.entries(posted).filter(([k]) => k.slice(0, 8) >= todayKey().slice(0, 6) + "01")) });   // keep a month
-        return r.json();
+        return board;
     }
     // today's other dailies that weren't posted yet (solved before you picked a name)
     async function postRest(scores) {
@@ -138,16 +159,16 @@ const Leaderboard = (() => {
 
     // the board as a list (names as text only); columns: 2 lays a long list out in two columns, top to bottom
     // (week: each row says how many dailies it adds up instead of which ones)
-    function list(board, max, { columns = 1, week = false } = {}) {
+    function list(board, max, { columns = 1, week = false, puzzle = false } = {}) {
         const rows = (board.top || []).slice(0, max);
         const two = columns === 2 && rows.length > 6;
         const ol = U.el("ol", { class: "lb-list" + (two ? " two" : ""), style: two ? { "--rows": String(Math.ceil(rows.length / 2)) } : null });
         for (const r of rows) ol.appendChild(U.el("li", { class: "lb-row" + (board.you && board.you.rank === r.rank ? " me" : "") },
             U.el("span", { class: "lb-rank", text: String(r.rank) }), who(r, r.rank <= 3 || !!(board.you && board.you.rank === r.rank)),
             U.el("span", { class: "lb-dailies", text: week ? `${(r.dailies || []).length} ${(r.dailies || []).length === 1 ? "Daily" : "Dailies"}`
-                : (r.dailies || []).map(d => ({ easy: "E", medium: "M", hard: "H", challenge: "★", boss: "⚔" })[d] || "").join(" ") }),
+                : puzzle ? "" : (r.dailies || []).map(d => ({ easy: "E", medium: "M", hard: "H", challenge: "★", boss: "⚔" })[d] || "").join(" ") }),
             U.el("b", { class: "lb-points", text: r.points + " pts" })));
-        if (!rows.length) ol.appendChild(U.el("li", { class: "lb-empty", text: week ? "No scores yet this week. Be the first." : "No scores yet today. Be the first." }));
+        if (!rows.length) ol.appendChild(U.el("li", { class: "lb-empty", text: week || puzzle ? "No scores yet this week. Be the first." : "No scores yet today. Be the first." }));
         // your place when it's below the list: its own row underneath (in two columns it runs under both)
         if (board.you && !rows.some(r => r.rank === board.you.rank)) {
             const far = U.el("li", { class: "lb-row me far" },
@@ -158,8 +179,9 @@ const Leaderboard = (() => {
         }
         return ol;
     }
-    async function fetchBoard(week = false) {
-        const r = await fetch(`/api/leaderboard${week ? "/week" : ""}?date=${dateOf(todayKey())}&player=${encodeURIComponent(playerId())}`);
+    async function fetchBoard(span = "today") {
+        const path = { today: "/api/leaderboard", week: "/api/leaderboard/week", puzzle: "/api/weekly/board" }[span];
+        const r = await fetch(`${path}?date=${dateOf(todayKey())}&player=${encodeURIComponent(playerId())}`);
         if (!r.ok) throw new Error("offline");
         return r.json();
     }
@@ -182,6 +204,28 @@ const Leaderboard = (() => {
         }
     }
 
+    function afterWeek(week, rec, box) {
+        const head = () => U.el("small", { class: "lb-kicker", text: "PUZZLE OF THE WEEK BOARD" });
+        const say = text => { box.innerHTML = ""; box.append(head(), U.el("p", { class: "lb-line", text })); };
+        const go = async () => {
+            const board = await postWeek(week, rec), you = board && board.you;
+            say(you ? `${you.name} is #${you.rank} of ${board.players} this week, with ${you.points} pts.` : "Posted.");
+            box.append(U.el("a", { class: "lb-link", href: "#stats", text: "See the Leaderboard ›", onclick: () => { span = "puzzle"; StatsPage.want("leaderboard"); } }));
+        };
+        if (me().first && me().off !== true) {
+            say("Posting…");
+            go().catch(e => say(e.message));
+        } else {
+            box.append(head(), nameForm(go, { note: "Post your score under your first name. A last initial is optional." }));
+        }
+    }
+    // joining from the Stats page: this week's puzzle goes up too, if it was solved before there was a name
+    async function postWaiting() {
+        await postRest(Game.scores());
+        const week = weekKey(new Date()), rec = Game.weeklyRecords()[week];
+        if (rec && !rec.surrendered && me().postedWeek !== week) { try { await postWeek(week, rec); } catch (err) { /* its time has passed */ } }
+    }
+
     // Home: today's top 50 across the bottom of the page
     async function drawHome(el, count) {
         if (!el) return;
@@ -193,12 +237,12 @@ const Leaderboard = (() => {
             if (!me().first) el.appendChild(U.el("p", { class: "lb-hint" }, "Solve a daily to join, or ", U.el("a", { class: "lb-link", href: "#stats", text: "pick your name", onclick: () => StatsPage.want("leaderboard") }), "."));
         } catch (err) { el.textContent = "The leaderboard is offline right now."; if (count) count.textContent = ""; }
     }
-    let span = "today";                                 // which board the Stats tab shows: "today" or "week"
+    let span = "today";                                 // which board the Stats tab shows: "today", "week" or "puzzle"
     async function drawFull(el) {
         if (!el) return;
         el.innerHTML = "";
-        const week = span === "week";
-        const pick = U.el("div", { class: "lb-switch", role: "group", "aria-label": "Which leaderboard" }, ...[["today", "Today"], ["week", "This Week"]].map(([k, label]) =>
+        const week = span === "week", puzzle = span === "puzzle";
+        const pick = U.el("div", { class: "lb-switch", role: "group", "aria-label": "Which leaderboard" }, ...[["today", "Today"], ["week", "This Week"], ["puzzle", "Weekly Puzzle"]].map(([k, label]) =>
             U.el("button", { type: "button", class: span === k ? "on" : "", "aria-pressed": String(span === k), text: label,
                 onclick: () => { if (span === k) return; Sound.play("select"); span = k; drawFull(el); } })));
         const head = U.el("header", { class: "card-head" }, U.el("h2", { text: "World Leaderboard" }), pick);
@@ -206,19 +250,19 @@ const Leaderboard = (() => {
         const body = U.el("div", { class: "lb-body", text: "Loading…" });
         el.appendChild(body);
         try {
-            const board = await fetchBoard(week);
-            if (!body.isConnected) return;                  // the other board was picked meanwhile
+            const shown = span, board = await fetchBoard(shown);
+            if (!body.isConnected || shown !== span) return;  // another board was picked meanwhile
             body.textContent = "";
-            body.appendChild(U.el("p", { class: "lb-count", text: `${board.players} ${board.players === 1 ? "Player" : "Players"} ${week ? "Since Sunday" : "Today"}` }));
-            body.appendChild(list(board, 50, { week }));
+            body.appendChild(U.el("p", { class: "lb-count", text: `${board.players} ${board.players === 1 ? "Player" : "Players"} ${week ? "Since Sunday" : puzzle ? "This Week" : "Today"}` }));
+            body.appendChild(list(board, 50, { week, puzzle }));
             const n = me();
             const edit = U.el("div", { class: "lb-me" });
             edit.appendChild(U.el("span", { text: n.first ? `You post as ${display(n)}` : "Pick a name to post your dailies." }));
-            edit.appendChild(nameForm(async () => { await postRest(Game.scores()); drawFull(el); }, { label: n.first ? "Save" : "Join" }));
+            edit.appendChild(nameForm(async () => { await postWaiting(); drawFull(el); }, { label: n.first ? "Save" : "Join" }));
             if (n.first) edit.appendChild(U.el("button", { type: "button", class: "link-btn lb-forget", text: "Remove My Name", onclick: () => askForget(() => drawFull(el)) }));
             body.appendChild(edit);
         } catch (err) { body.textContent = "The leaderboard is offline right now."; }
     }
 
-    return { after, drawHome, drawFull, myName: () => display(me()), playerId, askForget, eraseAll, ticket, hasName: () => !!me().first };
+    return { after, afterWeek, weekTicket, drawHome, drawFull, myName: () => display(me()), playerId, askForget, eraseAll, ticket, hasName: () => !!me().first };
 })();

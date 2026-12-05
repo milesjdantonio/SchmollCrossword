@@ -83,10 +83,11 @@ public class ReportController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "that report is too long");
         }
         boolean campaign = "campaign".equals(report.mode());          // campaign levels and boss fights can be reported too
-        if (!"daily".equals(report.mode()) && !campaign) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "mode must be daily or campaign");
+        if (!"daily".equals(report.mode()) && !"weekly".equals(report.mode()) && !campaign) {   // (weekly: the Puzzle of the Week)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "mode must be daily, weekly or campaign");
         }
-        if (!PuzzleController.isValidDifficulty(report.difficulty()) && !(campaign && "expert".equalsIgnoreCase(report.difficulty()))) {
+        if (!PuzzleController.isValidDifficulty(report.difficulty()) && !(campaign && "expert".equalsIgnoreCase(report.difficulty()))
+                && !("weekly".equals(report.mode()) && "weekly".equals(report.difficulty()))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "unknown difficulty");
         }
         if (!limiter.allow(person, nowMillis)) {

@@ -5,6 +5,11 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **Puzzle of the Week:** Home > Puzzle of the Week. An 11x11 every Sunday, with its own board under Stats >
+      World Leaderboard > Weekly Puzzle. 30 are made (through the week of June 20, 2027); ask for more before then.
+      Choices I made that you can change: 10 points a square, no streak or daily points, and a finished-late week is
+      practice.
+
 - [ ] **Boss song loops (please listen):** http://localhost:8090/demo/loops.html has, for each song on the list, the
       repeat as it is now and a proposed one. Say which proposals to use; nothing in the game has changed. Two need
       fixing whatever you pick: the Cursed Angel's first song goes almost silent for about three seconds before each

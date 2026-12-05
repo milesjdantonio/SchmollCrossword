@@ -43,7 +43,7 @@ try {
 // from starting, so it's moved aside to "schmoll-damaged.<name>" (kept, not lost) and the game starts that part
 // fresh. app.js tells the player which part was reset.
 try {
-    const OBJECTS = ["settings", "progress", "dailyScores", "achievements", "campaign", "companions", "leaderboard"];
+    const OBJECTS = ["settings", "progress", "dailyScores", "achievements", "campaign", "companions", "leaderboard", "weekly"];
     const damaged = [];
     for (const k of Object.keys(localStorage)) {
         if (!k.startsWith("schmoll.")) continue;
