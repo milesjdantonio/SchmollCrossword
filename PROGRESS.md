@@ -44,8 +44,15 @@ Their words, then the state. Work in this order; commit after each.
 - [ ] "Make it so you can friend people in the account section, see relevant stats, then also add a new leaderboard
       where its friends leaderboard (in the stats page)"
 - [ ] "New How to Play could use a little clean up" (also: match all of the above)
-- [ ] Music review: "heres what didnt pass: Ringmaster, Magma Wyrm Phase 2". The user is getting song ideas ("i had
-      some song idea changes I wanted to share with you, let me get those for you"): wait for them before changing music
+- [ ] "clean up the overlap on the top box in stats"
+- [ ] Music review: "heres what didnt pass: Ringmaster, Magma Wyrm Phase 2". "these song replacements are for the secret
+      bosses" (the song ideas are still coming: don't change secret bosses' music before them). "you can work on the
+      looping ones now": my reading is that the other loop proposals passed (apply them) and these two need new ones
+- [x] "make a folder that has all of the secret boss music in docs just so i can access it quickly": 
+      `docs/secret-boss-music/` (git-ignored copies, 18 songs, SONGS.txt)
+- [ ] "also in docs, this is a really long task make a video that shows every player ability, corruption ability, and
+      boss ability and wait 1 second after the ability animation and visuals are fully over to start the next one"
+      (the video goes in `docs/`, git-ignored)
 
 ## How to pick up after a break
 

@@ -39,3 +39,6 @@ dist/
 
 # song loop previews for the /demo page (made locally; boss-music/drafts)
 src/main/resources/demo/loops/
+
+# copies of the secret bosses' songs, for listening
+docs/secret-boss-music/
