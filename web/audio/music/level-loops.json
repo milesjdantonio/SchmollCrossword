@@ -68,8 +68,8 @@
   "loopEnd": 66.9959
  },
  "level-garden-2": {
-  "loopStart": 43.5,
-  "loopEnd": 148.2276
+  "loopStart": 0.5,
+  "loopEnd": 46.9516
  },
  "level-garden-3": {
   "loopStart": 0.5,
@@ -237,7 +237,7 @@
  },
  "level-squirrel-4": {
   "loopStart": 0.5,
-  "loopEnd": 46.9516
+  "loopEnd": 124.9788
  },
  "level-volcano-1": {
   "loopStart": 0.5,

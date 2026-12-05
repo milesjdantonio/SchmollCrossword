@@ -384,6 +384,6 @@ players on each page. Listen at http://localhost:8090 or in `docs/secret-boss-mu
 - [ ] Sandworm phase 3 is still the old composed song and measures calmer than phase 2 until The Devourer replaces it.
 - [ ] Poseidon phase 3: Stage 9. The old one (Great Boss) is kept for the Supercharged Glitch.
 - [ ] Garden level 3: Grasslands. Library level 3: Sneaking Around.
-- [ ] The calm pack: A Place I Call Home (Acorn Woods 4), Childhood Friends (Snow Day 4), Peaceful Days
+- [ ] The calm pack: A Place I Call Home (Garden 2; Acorn Woods 4 keeps Forest of Hope, your earlier pick), Childhood Friends (Snow Day 4), Peaceful Days
       (Notebook 3), Sand Castles (Desert 1), Summer Memories (Sky 1), Innocence (Celestial Rift 4, which had no song
       of its own). Tell me if any should go somewhere else.

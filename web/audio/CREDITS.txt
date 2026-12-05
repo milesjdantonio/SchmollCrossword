@@ -130,13 +130,13 @@ The Junkala packs' songs (2026-12-04, the user's picks) loop whole, from their f
   level-paper-3.mp3        Peaceful Days                                Juhani Junkala (SubspaceAudio)  jrpg-pack-4-calm
   level-paper-4.mp3        Daisy                                        Kistol                     daisy
   level-garden-1.mp3       Blue Meadow in Green Sky                     yd                         blue-meadow-in-green-sky
-  level-garden-2.mp3       Peaceful Theme                               pebonius                   peaceful-theme
+  level-garden-2.mp3       A Place I Call Home                          Juhani Junkala (SubspaceAudio)  jrpg-pack-4-calm
   level-garden-3.mp3       Grasslands                                   Juhani Junkala (SubspaceAudio)  jrpg-pack-1-exploration
   level-garden-4.mp3       Yellow Flowers And Tall Mossy Trees          Écrivain                   yellow-flowers-and-tall-mossy-trees
   level-squirrel-1.mp3     A Small Fire Will Do Calming Loop            Trex0n                     a-small-fire-will-do-calming-loop
   level-squirrel-2.mp3     Wooden Inn                                   Indieteur                  wooden-inn
   level-squirrel-3.mp3     Autumn Mp3 Free Music                        Duasun                     autumn-mp3-free-music
-  level-squirrel-4.mp3     A Place I Call Home                          Juhani Junkala (SubspaceAudio)  jrpg-pack-4-calm
+  level-squirrel-4.mp3     Forest of Hope                               Tarush Singhal             forest-of-hope
   level-candy-1.mp3        Sugar Sweet                                  iamoneabe                  sugar-sweet
   level-candy-2.mp3        Tuesday Vibraphone                           Pro Sensory                tuesday-vibraphone
   level-candy-3.mp3        Sunset Walk Ambient Quiet Sweet Loop         KiluaBoy                   sunset-walk-ambient-quiet-sweet-loop
