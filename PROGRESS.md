@@ -14,7 +14,7 @@ Design: a new world `overdrive` ("Neon Overdrive", boss "Supercharged Glitch") t
 - 5 levels (corruption on 1-4), 4 abilities (one a level), a one-phase glass-cannon boss with 10 moves (solves and
   attacks faster; every word you finish knocks letters off its board), its song "Great Boss". Companion: Bit.
 
-Order (commit after each): [x] server and puzzles  [ ] world, spawn, counting  [ ] scene, Atlas swap and look
+Order (commit after each): [x] server and puzzles  [x] world, spawn, counting  [x] scene, Atlas swap and look
 [ ] corruption  [ ] boss, moves, abilities, music  [ ] companion text and rewards  [ ] tests and browser pass
 [ ] its own video
 
