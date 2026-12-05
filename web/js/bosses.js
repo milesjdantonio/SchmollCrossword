@@ -497,7 +497,7 @@ const Bosses = (() => {
             <g class="bz-glow"><circle cx="198" cy="128" r="22" fill="#ffe7a3" opacity=".25" filter="url(#${u("gl2")})"/>
                 <path d="M184 124 Q196 118 198 126 Q200 118 212 124 L212 138 Q200 132 198 140 Q196 132 184 138 Z" fill="url(#${u("sig")})" stroke="#c9902f" stroke-width="2" stroke-linejoin="round" filter="url(#${u("gl")})"/>
                 <path d="M188 128 h7 M188 132 h7 M201 128 h7 M201 132 h7" stroke="#c9902f" stroke-width="1.2"/></g>
-            <g class="bz-spin" style="transform-origin:198px 130px"><circle cx="198" cy="130" r="19" fill="none" stroke="#ffe7a3" stroke-width="1.6" stroke-dasharray="3 6" opacity=".8"/></g>
+            <g class="bz-spin" style="transform-box:view-box;transform-origin:198px 130px"><circle cx="198" cy="130" r="19" fill="none" stroke="#ffe7a3" stroke-width="1.6" stroke-dasharray="3 6" opacity=".8"/></g>
             <rect x="113" y="112" width="14" height="12" fill="#fff3e6" ${st(2.5)}/>
             <ellipse cx="120" cy="92" rx="22" ry="25" fill="#fff3e6" ${st(3.5)}/>
             <path d="M98 86 Q102 62 120 60 Q140 62 142 88 Q134 74 122 77 Q108 72 98 86 Z" fill="url(#${u("hair")})" ${st(3)}/>

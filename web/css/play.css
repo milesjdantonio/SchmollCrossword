@@ -366,3 +366,18 @@ html.motion-off *, html.motion-off *::before, html.motion-off *::after { animati
 .key-bind.binding { border-color: var(--accent); }
 .key-bind.binding kbd { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 @media (pointer: coarse) { .keys-card { display: none; } }
+
+/* No boss is ever cut off in a fight: nothing round it clips, there's headroom above and room beneath, and the few
+   who reach further (a pencil, a tail, lightning) are fitted to their places */
+.rb-boss-face.rb-boss-face { overflow: visible; }
+.rb-boss-face.rb-boss-face svg { width: 104%; height: 104%; margin-top: 0; }
+.bp-stage { overflow: visible; }
+html[data-view="game"]:is(.in-boss, .boss-stage) .bp-stage { overflow: visible; height: calc(var(--pw) * 1.13 + 12px); }
+html[data-view="game"]:is(.in-boss, .boss-stage) .bp-portrait { bottom: calc(var(--pw) * .04 + 8px); }
+.bp-portrait .boss-art { scale: .94; transform-origin: 50% 100%; }
+html[data-world="paper"] .bp-portrait .boss-art, html[data-world="paper"] .rb-boss-face svg { scale: .82; translate: -6% 0; }
+html[data-world="dunes"] .bp-portrait .boss-art, html[data-world="dunes"] .rb-boss-face svg { scale: .84; translate: 0 -9%; }
+html[data-world="overdrive"] .bp-portrait .boss-art, html[data-world="overdrive"] .rb-boss-face svg { scale: .88; }
+html[data-world="hollow"] .bp-portrait .boss-art, html[data-world="hollow"] .rb-boss-face svg { scale: .9; translate: -3% 0; }
+html[data-world="space"] .bp-portrait .boss-art, html[data-world="atlantis"] .bp-portrait .boss-art { scale: .9; }
+html[data-world="rain"] .bp-portrait .boss-art, html[data-world="sky"] .bp-portrait .boss-art, html[data-world="squirrel"] .bp-portrait .boss-art { scale: .92; }

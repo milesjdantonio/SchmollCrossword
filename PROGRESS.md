@@ -14,7 +14,7 @@ General
 - [x] Boss moves that cover the side clues must cover the top clue bar too (find them all)
 - [ ] All boss ability sounds reviewed: none too harsh; no sound reused between moves
 - [x] Clean up the extra text every ability shows in gameplay (left and top)
-- [ ] No boss icon clipped in gameplay (Sourgum's staff was; check all)
+- [x] No boss icon clipped in gameplay (Sourgum's staff was; check all)
 - [x] A board broken by a boss eases back when the effect times out (all moves)
 - [ ] Answer: what is the combo for today?
 - [x] Silver Lining gives 2 right letters
