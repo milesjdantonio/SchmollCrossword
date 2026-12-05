@@ -144,3 +144,27 @@ Do not rebalance a boss based only on raw D. Collect attempts across the standar
 A likely balance issue is supported when a boss has a consistently negative effective phase margin or unusually low win rate for the intended skill tier, even with the expected progression loadout. If the unassisted profile struggles but the prepared profile performs well, the issue may be discoverability or resource economy rather than raw boss tuning.
 
 Only after the model predicts held-out attempts reasonably well should an adjusted difficulty score be derived from phase margin and win probability. Until then, publish raw difficulty, phase margin, and encounter burden as separate measurements.
+
+
+## 10. Running the empirical analyzer
+
+A first CSV template is at `docs/boss-attempt-template.csv`. The analyzer is `tools/analyze-boss-difficulty.py`.
+
+Run it from the repository root:
+
+```bash
+python tools/analyze-boss-difficulty.py path/to/boss-attempts.csv
+```
+
+One row represents one player's attempt at one phase. The CSV requires:
+
+- `boss`, `phase`, and `profile`.
+- `player_base_seconds` and `boss_base_seconds`: baseline race times before combat effects.
+- `player_penalty_seconds`: measured time-equivalent cost of attacks/corruption on the player.
+- `player_assist_seconds`: measured time saved by player-side abilities/items.
+- `boss_delay_seconds`: measured time added to the boss by player abilities/items.
+- `actual_win`: whether the player won that phase.
+
+The analyzer calculates the effective margin, observed win rate with a bootstrap confidence interval, modeled win direction, and phase-level breakdown. It also reports how often the sign of the modeled margin disagrees with the actual result.
+
+Important: populate the effect-seconds columns from event measurements or a separately validated conversion model. Do not fill them with guesses just to get output. The current CSV is a template, not a dataset.
