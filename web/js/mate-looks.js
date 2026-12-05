@@ -27,10 +27,11 @@ const MateLooks = (() => {
         hollow: ["#4a8a6a", "#0c1e18", "#c8ff8a", "grow", "glow", "swarm", ["#c8ff8a", "#fff6a0", "#8affc8"], "LIT"],
         atlantis: ["#2ac8b8", "#062e48", "#ffe9a0", "jump", "pearl", "rise", ["#fff4e0", "#bfefff", "#ffe9a0"], "OAR"],
         dunes: ["#f0b860", "#7a3a1a", "#ffe9b0", "dig", "dot", "fountain", ["#f4dca0", "#d8a85a", "#fff0c8"], "DIG"],
-        cave: ["#a8483a", "#1e0c10", "#ff9a3a", "shake", "ember", "splash", ["#ff9a3a", "#ffd23f", "#ff4a1a"], "ORE"]
+        cave: ["#a8483a", "#1e0c10", "#ff9a3a", "shake", "ember", "splash", ["#ff9a3a", "#ffd23f", "#ff4a1a"], "ORE"],
+        overdrive: ["#e8203f", "#1c0209", "#f6ff3a", "shake", "bolt", "arcs", ["#f6ff3a", "#ff6a8a", "#23f0ff"], "ZAP"]
     };
     for (const w in M) { const [a, b, c, move, shape, pattern, colors, word] = M[w]; M[w] = { a, b, c, move, shape, pattern, colors, word }; }
-    const SECRET = { rift: 1, hollow: 1, atlantis: 1, dunes: 1, cave: 1 };
+    const SECRET = { rift: 1, hollow: 1, atlantis: 1, dunes: 1, cave: 1, overdrive: 1 };
     const hidden = world => !!SECRET[world] && !(typeof Campaign !== "undefined" && Campaign.secretOpen && Campaign.secretOpen(world));
 
     // ---- the act's timing ----
@@ -74,6 +75,7 @@ const MateLooks = (() => {
         else if (kind === "feather") { oval(0, 0, .45, 1.35); g.fill(); g.strokeStyle = "rgba(60,80,120,.6)"; g.lineWidth = r * .14; g.beginPath(); g.moveTo(0, -r * 1.2); g.lineTo(0, r * 1.7); g.stroke(); }
         else if (kind === "popcorn") { for (const [a, b, k] of [[-.5, .2, .65], [.5, .2, .65], [0, -.45, .75], [0, .4, .6]]) { oval(a, b, k, k); g.fill(); } g.fillStyle = "#e8a828"; oval(0, .1, .25, .25); g.fill(); }
         else if (kind === "pixel") g.fillRect(-r * .8, -r * .8, r * 1.6, r * 1.6);
+        else if (kind === "bolt") { path([[.2, -1.4], [-.8, .2], [-.1, .2], [-.3, 1.4], [.8, -.3], [.1, -.3]]); g.fill(); }
         else if (kind === "gear") { path(Array.from({ length: 32 }, (_, i) => { const a = i / 32 * TAU, k = i % 4 < 2 ? 1.25 : .9; return [Math.cos(a) * k, Math.sin(a) * k]; })); g.fill(); g.fillStyle = "#222a38"; oval(0, 0, .4, .4); g.fill(); }
         else if (kind === "page") { g.fillRect(-r * .8, -r, r * 1.6, r * 2); g.strokeStyle = "#8a78b0"; g.lineWidth = r * .16; g.beginPath(); for (const b of [-.5, 0, .5]) { g.moveTo(-r * .5, b * r); g.lineTo(r * .5, b * r); } g.stroke(); }
         else if (kind === "glow") { g.globalAlpha *= .28; oval(0, 0, 2.2, 2.2); g.fill(); g.globalAlpha /= .28; oval(0, 0, .75, .75); g.fill(); }

@@ -1735,6 +1735,38 @@ const HowTo = (() => {
                 await s.wait(1600);
             }
         }
+        ,
+        {
+            title: "Glass Cannon", len: 9500, when: () => Campaign.secretOpen("overdrive"),
+            text: "A supercharged boss is fast but fragile. It solves and attacks quicker than any other, but every word you finish knocks 2 letters off its board, and one click stops an attack you can counter.",
+            async demo(s) {
+                const b = s.board({ x: 160, y: 80, cell: 40 });
+                const panel = s.add("ht-bpanel", { x: 430, y: 44, w: 170, h: 188 });
+                const art = s.bossArt("overdrive", "big", panel);
+                const bb = s.bossBoard(panel, { cell: 13 });
+                bb.set(0.3);
+                s.sub("It solves fast. Very fast");
+                await s.wait(600);
+                for (const k of [0.45, 0.6, 0.72]) { bb.set(k); s.pop(panel, "ht-flash"); await s.wait(520); }
+                await s.wait(500);
+                s.sub("But every word you finish cracks it");
+                for (const [row, word, left] of [[0, "KIWI", 0.52], [2, "SNAKE", 0.32]]) {
+                    const at = [...Array(word.length).keys()];
+                    b.select(row, at[0], "across");
+                    for (const i of at) { b.type(row, i, word[i]); await s.key(word[i]); await s.wait(120); }
+                    at.forEach(i => s.later(i * 60, () => U.restart(b.cell(row, i), "ok")));
+                    await s.fly("\u{1F4A5}", s.pos(b.cell(row, 1)), s.pos(art), 480);
+                    bb.set(left);
+                    s.pop(panel, "ht-shake");
+                    const p = s.pos(art);
+                    s.burst(p.x, p.y, "#f6ff3a", 16);
+                    s.float("-2 letters", p.x, p.y - 40);
+                    await s.wait(900);
+                }
+                s.sub("Keep the words coming and it never catches up");
+                await s.wait(1800);
+            }
+        }
     ];
     const TABS = [["normal", "Normal", NORMAL], ["boss", "Boss Fights", BOSS], ["secret", "Secret Worlds", SECRET]];
     // (the secret worlds' tab stays hidden until one has opened)
@@ -1846,7 +1878,7 @@ const HowTo = (() => {
         function load() {
             const found = tabsNow().find(t => t[0] === tab) || TABS[0];
             tab = found[0];
-            chapters = found[2];
+            chapters = found[2].filter(c => !c.when || c.when());
             drawTabs();
             go(0);
         }

@@ -3,6 +3,24 @@
 Everything in the major update that needs your eyes, ears or a decision. When something is ready it moves to
 **Ready for you**, with what to look at and how. Tick it off (or write your answer under it) when you're done.
 
+## Supercharged Glitch (2026-12-05)
+
+- [ ] **Play it:** with the beta's Unlock All (or once Haunted Library level 3 is cleared) open the Campaign: the
+      supercharge scene plays on the Atlas, then Neon Overdrive stands where the Neon Arcade was. Try a level (its
+      corruption meter), the boss (one phase, "glass cannon"), the lair, the island, the rewards (Collection: Supercharged
+      Glitch and Volt Bit icons and banners; the hero's Surge Spikes, Cable Harness and Glass Cannon) and How to Play >
+      Secret Worlds > Glass Cannon.
+- Choices I made, say if you want them different:
+  - "reduce 5 from the players progress count": the totals drop by the Arcade's 5 levels and show glitched until you
+    beat the new boss.
+  - Once it has spawned, the old Neon Arcade levels can't be replayed from the campaign (both looks stay in the world
+    picker). Say if you want a way back in.
+  - Finishing the campaign needs Neon Overdrive beaten once it has spawned.
+  - It spawns when Haunted Library level 4 opens ("the 4th level on the next world"), or with Unlock All.
+  - Its level music is Neon Arcade's four songs "overdriven" (faster, higher, a little distortion); the boss song is
+    "Great Boss". Glass cannon numbers: the boss solves in half the time and attacks 40% sooner, each word you finish
+    takes 2 letters off its board, and its attacks need one click to stop.
+
 ## Performance and boss backgrounds (2026-12-04)
 
 - **Leaderboard banners and icons now move only while a row is pointed at** (before, the top three and your own row

@@ -31,15 +31,17 @@ const Hero = (() => {
         "Pencil Crown", "Thistle Crown", "Acorn Cap", "Gumdrop Crown", "Octopus Hat", "Fur Hat", "Storm Cloud", "Aviator Cap", "Pharaoh Headdress", "Jester Hat", "Pixel Crown", "Candle Crown", "Antenna", "Flame Crown", "Space Helmet", "Cursed Halo",
         "Squirrel Ears", "Coral Crown", "Sand Goggles", "Miner's Helmet",
         // won from quest boxes (QUEST_PARTS below)
-        "Laurel Wreath", "Explorer Hat"];
+        "Laurel Wreath", "Explorer Hat",
+        // Supercharged Glitch's gift (REMIX_GIFT below)
+        "Surge Spikes"];
     const OUTFITS = ["Nothing", "Scarf", "Cape", "Bow Tie", "Backpack", "Medal", "Belt", "Wings", "Overalls", "Necklace", "Tie", "Apron", "Sash",
         "Paper Ruff", "Vine Sash", "Leaf Scarf", "Candy Sash", "Life Ring", "Fur Collar", "Raincoat", "Jetpack", "Broad Collar", "Striped Vest", "Pixel Armor", "Ghost Shroud", "Robo Armor", "Scale Armor", "Planet Ring", "Fallen Wings",
         "Fluffy Tail", "Pearl Necklace", "Desert Wrap", "Ember Cloak",
-        "Star Sash", "Quest Satchel"];
+        "Star Sash", "Quest Satchel", "Cable Harness"];
     const ITEMS = ["Nothing", "Pencil", "Book", "Star Wand", "Lantern", "Magnifier", "Sword", "Shield", "Balloon", "Umbrella", "Key", "Flag", "Ice Cream", "Fishing Rod", "Trophy",
         "Giant Eraser", "Watering Can", "Owl Plush", "Lollipop", "Trident", "Ice Axe", "Lightning Bolt", "Kite", "Ankh Staff", "Popcorn", "Game Controller", "Ghost Friend", "Wrench", "Torch", "Telescope", "Feather Quill",
         "Giant Acorn", "Conch Shell", "Hourglass", "Pickaxe",
-        "Golden Pencil", "Compass"];
+        "Golden Pencil", "Compass", "Glass Cannon"];
     const PARTS = { body: BODIES, eyes: EYES, mouth: MOUTHS, face: FACES, top: TOPS, outfit: OUTFITS, item: ITEMS };
 
 
@@ -272,6 +274,24 @@ const Hero = (() => {
     QUEST_PARTS.forEach(q => { q.name = PARTS[q.key][q.index]; });
     const GIFT = {};
     GIFT_WORLDS.forEach((w, i) => { GIFT[w] = { top: 19 + i, outfit: 13 + i, item: 15 + i }; });
+    // Supercharged Glitch's gift comes after the quests' parts, so every part keeps its number
+    const REMIX_GIFT = {
+        // spikes of raw current, a bolt standing over them
+        top: (t, c, S) => { const w = Math.min(S.hw + 4, 56); return `<path d="M${120 - w} ${t + 16} L${120 - w - 4} ${t - 12} L${120 - w * 0.55} ${t} L${120 - w * 0.4} ${t - 24} L${120 - w * 0.1} ${t - 4} L${120 + w * 0.1} ${t - 4} L${120 + w * 0.4} ${t - 24} L${120 + w * 0.55} ${t} L${120 + w + 4} ${t - 12} L${120 + w} ${t + 16} Q120 ${t + 6} ${120 - w} ${t + 16}Z" fill="${c}" ${st(3.5)}/>` +
+            `<g class="bz-glow"><path d="M122 ${Math.max(6, t - 40)} L110 ${t - 18} H119 L114 ${t - 2} L132 ${t - 24} H122 L128 ${Math.max(8, t - 38)}Z" fill="#f6ff3a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/></g>`; },
+        // two thick cables crossed over a glowing core
+        outfit: { front: (c, S) => { const y = S.mouthY + 16, w = Math.min(S.w - 4, 50), low = Math.min(198, y + 38);
+            return [`M${120 - w} ${y} Q112 ${y + 6} ${120 + w - 6} ${low}`, `M${120 + w} ${y} Q128 ${y + 6} ${120 - w + 6} ${low}`].map(d => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f6ff3a" stroke-width="2.5" stroke-dasharray="6 9" stroke-linecap="round"/>`).join("") +
+                `<g class="bz-glow"><circle cx="120" cy="${y + 17}" r="18" fill="#23f0ff" opacity=".25"/><circle cx="120" cy="${y + 17}" r="11" fill="#23f0ff" ${st(3.5)}/></g><circle cx="117" cy="${y + 14}" r="3.5" fill="#fff"/>`; } },
+        // a little cannon with a glass barrel, a filament burning inside
+        item: () => `<g transform="translate(206 106)"><g transform="rotate(-24)"><path d="M-14 -22 L18 -28 Q26 -20 18 -12 L-14 -14Z" fill="#dff3ff" fill-opacity=".55" ${st(3.5)}/><path d="M-10 -18 l5 -5 5 6 5 -7 5 6 4 -4" fill="none" stroke="#ff2a4d" stroke-width="2.5" stroke-linejoin="round"/><rect x="-21" y="-24" width="8" height="12" rx="3" fill="#ff2a4d" ${st(3)}/><path d="M-8 -24 L14 -27" stroke="#fff" stroke-width="2" opacity=".8"/></g>` +
+            `<path d="M-14 -6 L10 -10 L14 0 H-16Z" fill="#5a1024" ${st(3)}/><circle cx="-3" cy="2" r="10" fill="#2a0812" ${st(3.5)}/><circle cx="-3" cy="2" r="3" fill="#f6ff3a"/><g class="bz-glow"><path d="${star(22, -44, 9, 3.5)}" fill="#f6ff3a" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/></g></g>`
+    };
+    GIFT.overdrive = { top: GIFT_TOPS.length + 19, outfit: GIFT_OUTFITS.length + 13, item: GIFT_ITEMS.length + 15 };
+    GIFT_TOPS.push(REMIX_GIFT.top);
+    GIFT_OUTFITS.push(REMIX_GIFT.outfit);
+    GIFT_ITEMS.push(REMIX_GIFT.item);
+    GIFT_WORLDS.push("overdrive");
     // which parts are still locked: { top: Set, outfit: Set, item: Set } for the bosses you haven't beaten
     function locked(beaten) {
         const out = { top: new Set(), outfit: new Set(), item: new Set() };
@@ -569,7 +589,7 @@ const Hero = (() => {
             // the next part along that isn't locked (bosses not beaten yet keep theirs)
             const step = (key, list, d) => { const lock = lockOf(key); let v = cur[key]; for (let i = 0; i < list.length; i++) { v = (v + d + list.length) % list.length; if (!lock || !lock.has(v)) return v; } return cur[key]; };
             // (a secret world's 3 gifts aren't counted until that world is open: no spoilers)
-            const hiddenSecrets = !beaten ? 0 : ["rift", "hollow", "atlantis", "dunes", "cave"].filter(w => !beaten.includes(w) && !(typeof Campaign !== "undefined" && Campaign.secretOpen(w))).length;
+            const hiddenSecrets = !beaten ? 0 : ["rift", "hollow", "atlantis", "dunes", "cave", "overdrive"].filter(w => !beaten.includes(w) && !(typeof Campaign !== "undefined" && Campaign.secretOpen(w))).length;
             const left = L.top.size + L.outfit.size + L.item.size - hiddenSecrets * 3;
             const swatches = (label, key, list) => U.el("div", { class: "hm-row" }, U.el("small", { text: label }),
                 U.el("div", { class: "hm-swatches" }, ...list.map(c => U.el("button", { type: "button", class: "hm-swatch" + (cur[key] === c ? " on" : ""), style: { background: c }, "aria-label": `${label} ${c}`, onclick: () => set(key, c) }))));

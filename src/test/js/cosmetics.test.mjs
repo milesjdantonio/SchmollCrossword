@@ -50,9 +50,9 @@ test("every companion has an icon and a hideout banner", () => {
     const ctx = load();
     vm.runInContext(read("js/mate-looks.js") + ";this.m = MateLooks;", ctx);
     const worlds = Array.from(ctx.k.MATE_WORLDS, x => x[0]);
-    assert.equal(worlds.length, 20);
+    assert.equal(worlds.length, 21);
     assert.deepEqual(worlds.slice().sort(), Object.keys(ctx.m.MATES).sort());
-    assert.equal(new Set(Array.from(ctx.k.MATE_WORLDS, x => x[2])).size, 20, "no two share a name");
+    assert.equal(new Set(Array.from(ctx.k.MATE_WORLDS, x => x[2])).size, 21, "no two share a name");
     for (const w of worlds) {
         assert.equal(ctx.m.MATES[w].word.length, 3, w);
         for (const kind of ["icon", "banner"]) {

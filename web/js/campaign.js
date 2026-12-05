@@ -1627,7 +1627,7 @@ const Campaign = (() => {
             perfectWorld: map.some((s, si) => LV(si).every(l => (data.levels[keyOf(s.world, l)] || {}).stars === 3)),
             worldDone: map.some((s, si) => LV(si).every(l => data.levels[keyOf(s.world, l)])), allLevels: main.length * 5, totalCoins: data.coins,
             boss, difficulty: d, world: c.world, corruptPeak, secret: isSecret(c.si),
-            riftPerfect: isSecret(c.si) && LV(c.si).every(l => (data.levels[keyOf(c.world, l)] || {}).stars === 3)
+            riftPerfect: corrupts(c.world) && LV(c.si).every(l => (data.levels[keyOf(c.world, l)] || {}).stars === 3)
         };
         if (boss && fight) Object.assign(stats, { hits: fight.hits, blocks: fight.blocks, combo: fight.bestCombo, kinds: fight.kinds.size, used: fight.used + fight.itemsUsed,
             closest: Math.max(fight.closest, bossPct()), lifeUsed: fight.lifeUsed, phase2: fight.phase >= 2, phases: fight.phases,

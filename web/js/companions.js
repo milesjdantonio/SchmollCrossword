@@ -389,6 +389,27 @@ const Companions = (() => {
                 lose: "It took the board. But it hasn't taken the book. Again, together.", during: ["Its wings are shaking!", "Every word is light!", "Keep writing, it can't stand it!"] },
             idle: ["Twinkle. That's a star thing, sorry.", "I used to count the feathers. Then I ran out of numbers.", "If you're stuck, start where two words cross. Light gathers there."],
             done: ["The sky feels lighter without the tear.", "I keep watch now. Nothing bad gets past a star that's paying attention."]
+        },
+        // Bit again, in the arcade after Glitch took it back past every limit
+        overdrive: {
+            intro: "Player 1! It's still me, Bit. Still one bit. It's just that today the 1 is VERY loud.",
+            lore: [
+                "Remember the high scores we saved? Glitch watched them come back. It did not enjoy that.",
+                "It plugged itself into every cabinet at once. Then the claw machine. Then, I think, a toaster.",
+                "That much power doesn't fit in one bug. See the cracks? It's leaking light at the seams.",
+                "It tore our page right back out of the Everbook. In front of me. I yelled in binary.",
+                "Overdrive rule one: it hits fast. Rule two: it breaks fast. Rule two is our favourite.",
+                "Every word you finish knocks pieces off its board. Don't save them up. Throw them.",
+                "I'm picking up static from all this. If I say anything strange, it's the WATERMELON.",
+                "The machine room is overheating. I'm fine. I'm a little bit pink. Pinker.",
+                "When this is over I want a quiet cabinet. One game. No explosions. Maybe one explosion."
+            ],
+            levels: ["Voltage rising! Finish words before the meter fills.", "The breakers are tripping. Eyes on the board.",
+                "It's wired the whole floor to itself. Keep cutting the power.", "The core's right ahead. I can hear it humming. Badly."],
+            boss: { before: "SUPERCHARGED GLITCH! It's faster than anything, but it cracks like glass. Hit it with words!", win: "IT BLEW A FUSE! Page restored! NEW HIGHEST SCORE!",
+                lose: "Overloaded. Reboot. It's closer to breaking than it looks. Again!", during: ["Crack!", "Hit it again!", "It's shorting out!"] },
+            idle: ["Bzzt. Sorry. Bzzt.", "If I touch the screen it goes ZAP. I've checked eleven times.", "I've never had this much energy. I counted to two. Twice."],
+            done: ["Power's back to normal. I'm a calm 1 again.", "Glitch is plugged into one nightlight now. Supervised."]
         }
     };
 

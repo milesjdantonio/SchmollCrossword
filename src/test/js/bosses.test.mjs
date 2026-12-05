@@ -8,7 +8,7 @@ import vm from "node:vm";
 
 const read = path => readFileSync(new URL("../../../web/" + path, import.meta.url), "utf8");
 const WORLDS = ["paper", "garden", "squirrel", "candy", "ocean", "snow", "rain", "sky", "desert", "carnival", "arcade", "robot", "library", "volcano", "space",
-    "rift", "hollow", "atlantis", "dunes", "cave"];
+    "rift", "hollow", "atlantis", "dunes", "cave", "overdrive"];
 
 test("every boss picture is well-formed: no tag says an attribute twice", () => {
     const ctx = { U: { rng: () => () => 0.5, el: () => ({}), motion: () => "full" } };

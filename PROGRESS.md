@@ -19,10 +19,11 @@ Design: a new world `overdrive` ("Neon Overdrive", boss "Supercharged Glitch") t
 Order (commit after each): [x] server and puzzles  [x] world, spawn, counting  [x] scene, Atlas swap and look
 [x] corruption  [x] its own new background and journey scenery
 [x] boss, moves, abilities, music  [x] its lair and arena
-effects  [ ] companion text and rewards  [ ] tests and browser pass
+effects  [x] companion text and rewards
+(icons and banners for both, hero gift, achievements, How to Play)  [x] tests and browser pass
 [ ] its own video, and its scene added to showreel/secret-world-reveals.mp4
 
-- [ ] Sent during the build (2026-12-05), verbatim: "just dont forget to add the icons and banners for the
+- [x] Sent during the build (2026-12-05), verbatim: "just dont forget to add the icons and banners for the
   supercharged variants of the companian and the boss" (part of the rewards step) "and great job on the Supercharged
   Glitch".
 - [ ] Sent during the build (2026-12-05), verbatim: "i think the only other screen thats outdated for our design

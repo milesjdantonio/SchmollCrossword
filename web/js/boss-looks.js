@@ -280,9 +280,23 @@ const BossLooks = (() => {
         puff: `<svg viewBox="-30 -30 60 60">${spray("", 0, 0, 7, 21, () => flame(.7))}${spray("", 0, 0, 6, 13, rock, 30)}</svg>`
     };
 
+    // Supercharged Glitch draws every volt it can reach, fires it all at once and cracks its own glass doing it
+    const zap = (c, w = 5) => `<path d="M-6 -26 L9 -6 -1 -3 8 24 -12 -1 -2 -4Z" fill="${c}" stroke="${INK}" stroke-width="${w / 2}" stroke-linejoin="round"/>`;
+    const shardArt = (c = "#ffd8e8") => `<path d="M-8 -10 L9 -4 3 12 -5 5Z" fill="${c}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`;
+    S.overdrive = {
+        attack: "Overload Cannon", word: "AMP", hit: "burn", throw: "beam", y: 56,
+        back: () => times(8, i => { const a = i / 8 * Math.PI * 2; return bit("g-surge", (120 + Math.cos(a) * 82).toFixed(0), (116 + Math.sin(a) * 76).toFixed(0), zap(i % 2 ? "#23f0ff" : "#f6ff3a"), i); }),
+        front: () => spray("g-in", 120, 128, 16, 96, i => `<rect x="-4" y="-4" width="8" height="8" fill="${["#f6ff3a", "#ff2a4d", "#23f0ff"][i % 3]}"/>`) +
+            bit("g-blast", 120, 132, flare(36, "#ff2a4d")) + times(3, i => bit("g-ring", 120, 132, `<circle r="24" fill="none" stroke="#f6ff3a" stroke-width="7"/>`, i)) +
+            bit("g-glass", 120, 112, `<path d="M0 0 L-34 -42 -30 -66 -54 -88 M0 0 L46 -28 52 -52 82 -62 M0 0 L40 38 70 42 84 66 M0 0 L-48 22 -62 52 -90 60 M-34 -42 L-62 -38 M46 -28 L74 -16 M40 38 L34 70 M-48 22 L-78 10" fill="none" stroke="#fff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>`) +
+            spray("g-out", 120, 128, 12, 100, i => shardArt(i % 3 ? "#ffd8e8" : "#ff6a8a")),
+        ammo: `<svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 10 L12 1 24 14 38 3 52 17 66 4 80 15 100 8 V13 L80 20 66 10 52 20 38 9 24 20 12 8 0 15Z" fill="#f6ff3a"/><rect y="6" width="100" height="8" rx="4" fill="#ff2a4d" opacity=".85"/><rect y="8.5" width="100" height="3" fill="#fff"/></svg>`,
+        puff: `<svg viewBox="-30 -30 60 60"><circle r="14" fill="#ff2a4d"/><circle r="7" fill="#fff6a0"/>${spray("", 0, 0, 9, 23, i => `<g transform="scale(.6)">${shardArt()}</g>`)}</svg>`
+    };
+
     // ---- putting a scene together ----
     const CROP = 'viewBox="26 18 188 188"', WIDE = 'viewBox="10 14 220 200"';
-    const SECRET = ["rift", "hollow", "atlantis", "dunes", "cave"];
+    const SECRET = ["rift", "hollow", "atlantis", "dunes", "cave", "overdrive"];
     // a secret boss stays a shadow until you've found its world, even on someone else's row
     const hidden = world => SECRET.includes(world) && !(typeof Campaign !== "undefined" && Campaign.secretOpen && Campaign.secretOpen(world));
 

@@ -90,7 +90,11 @@ const Achievements = (() => {
         { id: "lc-enter", icon: "\u{1F30B}", name: "Into the Fire", desc: "Clear a level in the Lava Cave.", campaign: true, secret: true },
         { id: "lc-calm", icon: "\u{1F9CA}", name: "Cool Head", desc: "Clear a Lava Cave level with the Heat never above 25%.", campaign: true, secret: true },
         { id: "lc-boss", icon: "\u{1F525}", name: "Heart of the Mountain", desc: "Beat the Lava Beast.", campaign: true, secret: true },
-        { id: "lc-perfect", icon: "\u{1F31F}", name: "Forged", desc: "Get 3 stars on every Lava Cave level, the boss included.", campaign: true, secret: true }
+        { id: "lc-perfect", icon: "\u{1F31F}", name: "Forged", desc: "Get 3 stars on every Lava Cave level, the boss included.", campaign: true, secret: true },
+        { id: "od-enter", icon: "\u{26A1}", name: "Live Wire", desc: "Clear a level in the Neon Overdrive.", campaign: true, secret: true },
+        { id: "od-calm", icon: "\u{1F9CA}", name: "Grounded", desc: "Clear a Neon Overdrive level with the Overload never above 25%.", campaign: true, secret: true },
+        { id: "od-boss", icon: "\u{1F4A5}", name: "Blown Fuse", desc: "Beat Supercharged Glitch.", campaign: true, secret: true },
+        { id: "od-perfect", icon: "\u{1F31F}", name: "Maximum Output", desc: "Get 3 stars on every Neon Overdrive level, the boss included.", campaign: true, secret: true }
     ];
     const blank = () => ({ unlocked: {}, counts: {}, worlds: {} });
     const load = () => ({ ...blank(), ...U.store.get("achievements", {}) });
@@ -221,7 +225,7 @@ const Achievements = (() => {
             if (st.boss) { unlock("rf-angel"); if (st.bossStars === 3) unlock("rf-halo"); }
             if (st.riftPerfect) unlock("rf-perfect");
         }
-        const SECRET = { hollow: "hw", atlantis: "at", dunes: "dn", cave: "lc" }, pre = SECRET[st.world];
+        const SECRET = { hollow: "hw", atlantis: "at", dunes: "dn", cave: "lc", overdrive: "od" }, pre = SECRET[st.world];
         if (pre && !st.special) {
             unlock(pre + "-enter");
             if (st.corruptPeak != null && st.corruptPeak <= 25) unlock(pre + "-calm");

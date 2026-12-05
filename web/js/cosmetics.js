@@ -62,13 +62,13 @@ const Cosmetics = (() => {
     // every boss, as an icon that attacks (boss-looks.js); the secret worlds' show only once you've found them
     const BOSS_WORLDS = [["paper", "e"], ["garden", "e"], ["squirrel", "e"], ["candy", "e"], ["ocean", "e"], ["snow", "e"], ["rain", "e"], ["sky", "e"], ["desert", "e"], ["carnival", "e"],
         ["arcade", "l"], ["robot", "l"], ["library", "l"], ["volcano", "l"], ["space", "l"],
-        ["rift", "l"], ["hollow", "l"], ["atlantis", "l"], ["dunes", "l"], ["cave", "l"]];
+        ["rift", "l"], ["hollow", "l"], ["atlantis", "l"], ["dunes", "l"], ["cave", "l"], ["overdrive", "l"]];
 
     // every world's companion, as an icon that performs (mate-looks.js): world, rarity, name
     const MATE_WORLDS = [["paper", "r", "Pencil Pip"], ["space", "r", "Nova"], ["garden", "r", "Bumble"], ["squirrel", "r", "Hazel"], ["candy", "r", "Gummy"],
         ["ocean", "r", "Otto"], ["snow", "r", "Pebble"], ["rain", "r", "Puddles"], ["sky", "r", "Cloud Pip"], ["desert", "r", "Sandy"],
         ["carnival", "e", "Kernel"], ["arcade", "e", "Bit"], ["robot", "e", "Bolt"], ["library", "e", "Boo"], ["volcano", "e", "Ember"],
-        ["rift", "e", "Vigil"], ["hollow", "e", "Glim"], ["atlantis", "e", "Marlow"], ["dunes", "e", "Kip"], ["cave", "e", "Pumice"]];
+        ["rift", "e", "Vigil"], ["hollow", "e", "Glim"], ["atlantis", "e", "Marlow"], ["dunes", "e", "Kip"], ["cave", "e", "Pumice"], ["overdrive", "e", "Volt Bit"]];
 
     function icon(item, { live = false } = {}) {
         if (!item || !item.id) return U.el("span", { class: "pi pi-none", "aria-hidden": "true" });
