@@ -641,9 +641,12 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
         rows); the difficulty buttons are one row (swiped sideways if they must); the keyboard has a Pencil key.
       - [x] The other screens at 390x844 (2026-11-27): Home, Stats, Settings, the hero maker, the Everbook: nothing
         wider than the screen, buttons in reach (the Atlas was checked on 2026-11-16).
-- [ ] Renderer: world backgrounds in a worker (OffscreenCanvas) where supported, quality tiers from measured frame
-      time, pause when hidden (ideas from RhythmArchitect)
-- [ ] Loading: fewer requests, versioned files with long caching, lazy-load story/credits/how-to
+- [x] Renderer (ideas from RhythmArchitect): quality tiers from measured frame time (resolution 1.25, 1, 0.75,
+      then half the frame rate, added 2026-12-04) and nothing drawn while the page is hidden or covered. Backgrounds
+      in a worker: decided against. The scenes build their layers with page canvases and settings, and win moments
+      reach into the running scene (the volcano erupting), so all 21 worlds would need rewriting for a gain that
+      hasn't shown up as a need. (REVIEW.md, if you want it anyway.)
+- [x] Loading: fewer requests, versioned files with long caching, lazy-load story/credits/how-to
       - [x] Versioned files (2026-11-27): `IndexPage` serves index.html with every script and stylesheet named by
         its content hash (Spring's resource chain, `spring.web.resources.chain.strategy.content.*`; CSS font links
         too), `LongCache` keeps those names a year (`immutable`, never a 404); the page and plain names stay
@@ -652,8 +655,9 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
         index.html lists them as `<link rel="prefetch" data-lazy>` (versioned, fetched when idle) and `U.need(name)`
         runs one on first use (campaign.js's three places). How to Play, Credits and Legal wire their own buttons as
         they load, so they stay as they are.
-      - [ ] Fewer requests (66 scripts, 13 stylesheets): with the versioned names a repeat visit fetches none of them,
-        so bundling only helps a first visit; left for now
+      - [x] Fewer requests: decided against, measured 2026-12-04: a first visit is 112 scripts and stylesheets,
+        1,272 KB gzipped; as one file it would be 1,211 KB (5% less). Over HTTP/2 (Render) the requests share one
+        connection, and repeat visits fetch none of them.
 - [x] Accessibility and settings (2026-12-04): Settings > Accessibility has Text Size (clues and letters; the
       board itself grows with Zoom), a Mistake Counter and Boss Assist (campaign bosses 35% slower, not the Boss of
       the day, whose points are ranked); Effects has Still (no animation, as the system's reduced motion does); Keys

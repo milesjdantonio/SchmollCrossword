@@ -48,6 +48,7 @@ const Worlds = (() => {
         const changed = world !== current;
         if (current && changed && current.board && current.board.clear) current.board.clear();
         current = world;
+        if (changed) { slow = 0; half = false; }       // (a heavy world doesn't slow down the next one)
         document.documentElement.dataset.world = world.id;
         document.documentElement.dataset.theme = modeFor(world);
         build();
@@ -55,8 +56,9 @@ const Worlds = (() => {
     }
 
     // The scene is soft and moving, so it's drawn at 1.25 pixels per CSS pixel at most (1 with Lite effects). If frames
-    // keep coming late (on a high-density screen with a lot else on the page) it steps down to 1, then 0.75.
-    let cap = 1.25, slow = 0;
+    // keep coming late (on a high-density screen with a lot else on the page) it steps down to 1, then 0.75, and if
+    // that isn't enough the scene is drawn at half the rate, leaving the frames to the puzzle.
+    let cap = 1.25, slow = 0, half = false;
     function size() {
         dpr = Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : cap);
         // (the size it's shown at: width 100% leaves out a classic scrollbar, which innerWidth counts, and drawing for
@@ -136,9 +138,13 @@ const Worlds = (() => {
         const dt = U.clamp(gap / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
         last = now;
         t += dt;
-        if (U.motion() === "full" && !covered) {
+        if (U.motion() === "full" && !covered && !half) {
             if (gap > 22 && gap < 250) slow++; else if (slow > 0) slow -= 0.5;
-            if (slow > 90 && cap > 0.75) { cap -= 0.25; slow = 0; size(); if (scene && scene.resize) scene.resize(W, H); }
+            if (slow > 90) {
+                slow = 0;
+                if (cap > 0.75) { cap -= 0.25; size(); if (scene && scene.resize) scene.resize(W, H); }
+                else half = true;
+            }
         }
         input.px += (input.tx - input.px) * Math.min(1, dt * 2.5);
         input.py += (input.ty - input.py) * Math.min(1, dt * 2.5);
@@ -152,7 +158,7 @@ const Worlds = (() => {
         }
         const m = U.motion();
         if (m === "still" || document.hidden || covered || resting()) return;          // a single still frame
-        if (m === "lite") timer = setTimeout(() => { raf = requestAnimationFrame(frame); }, 30);
+        if (m === "lite" || half) timer = setTimeout(() => { raf = requestAnimationFrame(frame); }, 30);
         else raf = requestAnimationFrame(frame);
     }
 

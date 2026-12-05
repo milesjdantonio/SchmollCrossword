@@ -5,6 +5,10 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **Two speed items I closed without building (say if you want them):** moving the world backgrounds into a
+      background thread (a rewrite of all 21 scenes), and bundling the scripts into one file (5% smaller first
+      visit). Instead, a slow machine now also gets the background at half the frame rate.
+
 - [ ] **Puzzle Maker:** Home > Puzzle Maker. Draw a grid, type answers (they needn't be dictionary words), write
       clues, Create Link, and open the link in another window. Reports on one show an "Open the Puzzle" link and a
       switch-off button on the admin page. Choices to change if you like: anyone can make one without signing in (10
