@@ -3,6 +3,51 @@
 Update this file with everything you have to do and every time you complete something, check it off. It will be
 deleted after everything is done.
 
+## The 2026-12-05 request: abilities, rankings, errors, music (START HERE)
+
+Word for word in [docs/NEXT-REQUEST-abilities-and-more.md](docs/NEXT-REQUEST-abilities-and-more.md).
+The user is editing REVIEW.md while this is done: don't touch or commit REVIEW.md until they say.
+
+General
+- [ ] Music credits area organized by world, two worlds on a row
+- [ ] Difficulty ranking of all bosses, all worlds and the standard daily difficulties on one scale, in a file
+- [ ] Boss moves that cover the side clues must cover the top clue bar too (find them all)
+- [ ] All boss ability sounds reviewed: none too harsh; no sound reused between moves
+- [ ] Clean up the extra text every ability shows in gameplay (left and top)
+- [ ] No boss icon clipped in gameplay (Sourgum's staff was; check all)
+- [ ] A board broken by a boss eases back when the effect times out (all moves)
+- [ ] Answer: what is the combo for today?
+- [ ] Silver Lining gives 2 right letters
+- [ ] Ringmaster's cannon: 5x5 area
+- [ ] Error pages and messages: always a next step (404, dailies can't load, ...)
+
+Bosses
+- [ ] Mega Unit X: all moves reworked, more punishing
+- [ ] Magma Wyrm: all moves reworked, more punishing; keep Pressure Build; more moves with a duration
+- [ ] Giant Squirrel: Thieving Squirrels (new running squirrel art, new board mark, scurry away from the mouse,
+      2 clicks); Root Bind animation while active; one acorn move becomes the cluster Acorn Bomb (6 small acorns,
+      click before each blows a 3x3); corruption nearly all new
+- [ ] Poseidon: Tide Chart marks every wrong letter (check which side this is); kelp digging shows kelp; Trident throw
+      (leaves his icon, sticks in the board, chains 5 letters, click to break; no counter circle); Deep Pressure
+      replaced; moves reworked so he uses the ocean like a god
+- [ ] Sandworm: sand tornado looks better, own sound; weak moves replaced; corruption all new
+- [ ] Lava Beast: Magma Core ability 5th not 10th; Lava Lamp reworked; Lava Columns' rocks go down; moves much
+      stronger (rock, crystal, lava); corruption all new
+- [ ] Supercharged Glitch: no "glass cannon" wording anywhere; Feedback Loop replaced; reused moves, effects, sounds
+      replaced, hits more often; corruption fixed (visual bugs) and the reused ones replaced
+- [ ] Every corruption level (all secret worlds): own mechanics and art, same level of visuals, nothing reused
+- Journey vehicles: [ ] Atlantis special vehicle [ ] Sunken Dunes: the hero rides a camera (camel?)
+      [ ] Neon Overdrive: futuristic car
+
+Music (nothing we already use; options on /demo to pick)
+- [ ] Poseidon 3: put the "Before" song back (kept)
+- [ ] Human-made options: Poseidon 1 and 2, Sandworm 3, Lava Beast 3, 4, 5
+- [x] Good as they are: Lava 1-2, Sandworm 1-2, Squirrel 2, the level songs
+- [ ] Remove the guitar sound option
+
+Last
+- [ ] Delete the videos in showreel/, then record one video of only the ability changes
+
 ## Supercharged Glitch (started 2026-12-05)
 
 The request is word for word in [docs/NEXT-REQUEST-glitch-and-music.md](docs/NEXT-REQUEST-glitch-and-music.md).
