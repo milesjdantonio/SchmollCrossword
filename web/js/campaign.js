@@ -4840,13 +4840,46 @@ const Campaign = (() => {
             if (f.fuseAt >= f.fuseCells.length) f.me.fuse = 0;
         }
     }
+    // A boss's mess never snaps away. fxSet turns an effect's class on or off; as it comes off, whatever it drew over
+    // the element (its ::before and ::after) is left behind for a moment as a ghost that fades and lifts away, and a
+    // letter it was hiding settles back in. (Flips, tilts and filters glide back by themselves: campaign.css.)
+    const GHOST_PROPS = ["position", "top", "left", "width", "height", "background", "border", "borderRadius", "boxShadow", "opacity", "transform", "transformOrigin", "filter", "clipPath", "mixBlendMode", "zIndex", "color", "font", "display", "alignItems", "justifyContent", "textAlign", "lineHeight", "padding", "boxSizing", "outline"];
+    function ghostOff(el, host = el) {
+        if (U.motion() === "still" || !el.offsetParent) return;
+        const left = [];
+        for (const p of ["::before", "::after"]) {
+            const cs = getComputedStyle(el, p);
+            if (!cs.content || cs.content === "none" || cs.content === "normal" || cs.display === "none" || +cs.opacity < 0.05) continue;
+            const g = document.createElement("i");
+            g.className = "heal-ghost";
+            g.setAttribute("aria-hidden", "true");
+            for (const k of GHOST_PROPS) g.style[k] = cs[k];
+            const text = /^"(.*)"$/.exec(cs.content);
+            if (text) g.textContent = text[1];
+            left.push(g);
+        }
+        for (const g of left) { host.append(g); setTimeout(() => g.remove(), 750); }
+    }
+    function fxSet(el, cls, on) {
+        on = !!on;
+        if (el.classList.contains(cls) === on) return;
+        const before = !on && [getComputedStyle(el, "::before").content, getComputedStyle(el, "::after").content].join();
+        if (!on) ghostOff(el);
+        el.classList.toggle(cls, on);
+        if (!on && el.classList.contains("cell") && before) U.restart(el, "healed");
+    }
+    // the board's own covers (floods, dark, ink, static...) belong to the wrap round it, drawn by the area's class
+    function areaSet(area, cls, on) {
+        if (!on && area.classList.contains(cls)) { const wrap = area.querySelector(".board-wrap"); if (wrap) ghostOff(wrap); }
+        area.classList.toggle(cls, !!on);
+    }
     function applyMe() {
         const f = fight, m = f ? f.me : {}, on = k => m[k] > 0;
         const area = boardArea(), clues = document.querySelector(".clues"), board = document.getElementById("board");
         if (!area || !board) return;
         area.classList.toggle("fx-blind", on("ink"));
         clues.classList.toggle("fx-blind", on("ink"));
-        for (const k of AREA_FX) area.classList.toggle("fx-" + k, on(k));
+        for (const k of AREA_FX) areaSet(area, "fx-" + k, on(k));
         clues.classList.toggle("fx-numberless", on("numberless"));
         clues.classList.toggle("fx-heatwave", on("heatwave"));
         board.classList.toggle("fx-smudge", on("sour"));
@@ -4891,7 +4924,7 @@ const Campaign = (() => {
         // the clue text tricks end: put the clues back
         if (savedClues && !CLUE_TRICKS.some(on)) {
             if (f) f.fixedClues = null;
-            document.querySelectorAll(".clues .clue-text").forEach((n, i) => { if (savedClues[i] != null) n.textContent = savedClues[i]; });
+            document.querySelectorAll(".clues .clue-text").forEach((n, i) => { if (savedClues[i] != null && n.textContent !== savedClues[i]) { n.textContent = savedClues[i]; U.restart(n, "healed"); } });
             savedClues = null;
             Game.render();
         }
@@ -4905,43 +4938,43 @@ const Campaign = (() => {
             const cell = Game.cellEl(r, c), id = r + "," + c;
             if (!cell) return;
             cell.classList.toggle("safe", safe.has(id));
-            cell.classList.toggle("snowed", (on("whiteout") || on("avalanche")) && !!f.snow && f.snow.has(id));
-            cell.classList.toggle("lava-col", on("lavacols") && !!f.lava && f.lava.has(c));
-            cell.classList.toggle("prickly", on("pinecones") && !!f.prickly && f.prickly.has(id));
-            cell.classList.toggle("barnacled", !!f.barn && f.barn.has(id));
-            cell.classList.toggle("buried", !!f.stash && f.stash.has(id));
-            cell.classList.toggle("crusted", !!f.crust && f.crust.has(id));
+            fxSet(cell, "snowed", (on("whiteout") || on("avalanche")) && !!f.snow && f.snow.has(id));
+            fxSet(cell, "lava-col", on("lavacols") && !!f.lava && f.lava.has(c));
+            fxSet(cell, "prickly", on("pinecones") && !!f.prickly && f.prickly.has(id));
+            fxSet(cell, "barnacled", !!f.barn && f.barn.has(id));
+            fxSet(cell, "buried", !!f.stash && f.stash.has(id));
+            fxSet(cell, "crusted", !!f.crust && f.crust.has(id));
             const slag = f.slag && f.slag.get(id);
-            cell.classList.toggle("slagged", !!slag);
+            fxSet(cell, "slagged", !!slag);
             if (slag) { if (cell.dataset.slag !== slag.ch) cell.dataset.slag = slag.ch; } else if (cell.dataset.slag) delete cell.dataset.slag;
-            cell.classList.toggle("bubbled", on("bubbles") && !!f.bub && f.bub.has(id));
-            cell.classList.toggle("sinking", on("quicksand") && !!f.sands && f.sands.has(id));
-            cell.classList.toggle("fusing", on("fuse") && !!f.fuseCells && f.fuseCells.slice(f.fuseAt).some(([r2, c2]) => r2 === r && c2 === c));
-            cell.classList.toggle("sunk", on("sinkhole") && !!f.sink && f.sink.has(id));
-            cell.classList.toggle("pillared", on("pillar") && f.pillarCol === c);
-            cell.classList.toggle("cinder", on("cinder") && !!f.cinders && f.cinders.has(id));
-            cell.classList.toggle("thorny", !!(f && f.thorns && f.thorns.cells.has(id)));
-            cell.classList.toggle("folded", on("crumple") && !!f.folds && f.folds.has(id));
-            cell.classList.toggle("piled", on("confetti") && !!f.piles && f.piles.has(id));
-            cell.classList.toggle("gummed", !!(f && f.gum && f.gum.cells.has(id)));
-            cell.classList.toggle("bombed", !!(f && f.bombAt && f.bombAt.r === r && f.bombAt.c === c));
-            cell.classList.toggle("bomb-zone", !!(f && f.bombAt && Math.abs(f.bombAt.r - r) <= 2 && Math.abs(f.bombAt.c - c) <= 2));
-            cell.classList.toggle("glitch-open", glitches.has(id));
-            cell.classList.toggle("shift-open", !!slid && slid.has(id));
-            cell.classList.toggle("ray-target", !!(f && f.pending && ["judgment", "crossbeam"].includes(f.pending.kind) && f.rays && f.rays.includes(r)));
-            cell.classList.toggle("lance-target", !!(f && f.pending && ["lance", "crossbeam"].includes(f.pending.kind) && f.lanceCol === c));
+            fxSet(cell, "bubbled", on("bubbles") && !!f.bub && f.bub.has(id));
+            fxSet(cell, "sinking", on("quicksand") && !!f.sands && f.sands.has(id));
+            fxSet(cell, "fusing", on("fuse") && !!f.fuseCells && f.fuseCells.slice(f.fuseAt).some(([r2, c2]) => r2 === r && c2 === c));
+            fxSet(cell, "sunk", on("sinkhole") && !!f.sink && f.sink.has(id));
+            fxSet(cell, "pillared", on("pillar") && f.pillarCol === c);
+            fxSet(cell, "cinder", on("cinder") && !!f.cinders && f.cinders.has(id));
+            fxSet(cell, "thorny", !!(f && f.thorns && f.thorns.cells.has(id)));
+            fxSet(cell, "folded", on("crumple") && !!f.folds && f.folds.has(id));
+            fxSet(cell, "piled", on("confetti") && !!f.piles && f.piles.has(id));
+            fxSet(cell, "gummed", !!(f && f.gum && f.gum.cells.has(id)));
+            fxSet(cell, "bombed", !!(f && f.bombAt && f.bombAt.r === r && f.bombAt.c === c));
+            fxSet(cell, "bomb-zone", !!(f && f.bombAt && Math.abs(f.bombAt.r - r) <= 2 && Math.abs(f.bombAt.c - c) <= 2));
+            fxSet(cell, "glitch-open", glitches.has(id));
+            fxSet(cell, "shift-open", !!slid && slid.has(id));
+            fxSet(cell, "ray-target", !!(f && f.pending && ["judgment", "crossbeam"].includes(f.pending.kind) && f.rays && f.rays.includes(r)));
+            fxSet(cell, "lance-target", !!(f && f.pending && ["lance", "crossbeam"].includes(f.pending.kind) && f.lanceCol === c));
             setVar(cell, "--sx", on("shatter") ? ((r % 2 ? 1 : -1) * (6 + (c % 3) * 3)) + "px" : "0px");
-            cell.classList.toggle("shattered", on("shatter"));
+            fxSet(cell, "shattered", on("shatter"));
             // Haunting: fake letters in empty squares that look exactly like real ones
             const ghost = cell.querySelector(".ghost-ltr");
             if (on("haunting") && !g.letters[r][c] && !(f.banished && f.banished.has(id))) { if (!ghost) cell.appendChild(U.el("span", { class: "ghost-ltr", text: String.fromCharCode(65 + Math.floor(Math.random() * 26)) })); }
-            else if (ghost) ghost.remove();
+            else if (ghost) { ghost.remove(); U.restart(cell, "healed"); }
             // Corrupted Font: your letters show as other letters. Event Horizon: vowels vanish from view
             const ltr = g.letters[r][c], shown = cell.querySelector(".mask-ltr");
             const keep = safe.has(id) || (f && f.decoded && f.decoded.has(id));                // finished words (and decoded letters) show through
             const fake = keep ? null : on("mask") && ltr ? String.fromCharCode(65 + (ltr.charCodeAt(0) - 65 + 7) % 26) : on("vowels") && "AEIOU".includes(ltr) ? " " : null;
             if (fake != null && ltr) { if (!shown) cell.appendChild(U.el("span", { class: "mask-ltr", text: fake })); else if (shown.textContent !== fake) shown.textContent = fake; cell.classList.add("masked"); }
-            else { if (shown) shown.remove(); cell.classList.remove("masked"); }
+            else { if (shown) { shown.remove(); U.restart(cell, "healed"); } cell.classList.remove("masked"); }
         });
         // Lights Out: a small circle of light around your cursor
         if (on("lights") && g.cells) {
@@ -4977,7 +5010,7 @@ const Campaign = (() => {
         removeMinion();
         removeBirds();
         const area = boardArea(), board = document.getElementById("board"), clues = document.querySelector(".clues");
-        if (area) area.className = area.className.split(" ").filter(c => !c.startsWith("fx-")).join(" ");
+        if (area) for (const k of [...area.classList]) if (k.startsWith("fx-")) areaSet(area, k, false);
         if (clues) clues.classList.remove("fx-blind", "fx-petals", "fx-numberless", "fx-heatwave");
         document.querySelectorAll(".clues li.wrapped").forEach(n => n.classList.remove("wrapped"));
         if (area) delete area.dataset.under;
@@ -4987,7 +5020,7 @@ const Campaign = (() => {
         if (fight) fight.rays = null;
         if (board) board.classList.remove("fx-smudge", "fx-frozen");
         flareEl.classList.remove("on");
-        document.querySelectorAll("#board .cell").forEach(n => { n.classList.remove("buried", "crusted", "slagged", "bubbled", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "pillared", "cinder", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong"); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
+        document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["buried", "crusted", "slagged", "bubbled", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "pillared", "cinder", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
         document.querySelectorAll("#board .ghost-ltr, #board .mask-ltr").forEach(n => n.remove());
         if (!keepShield) document.querySelectorAll("#board .lamp-lit").forEach(n => n.classList.remove("lamp-lit"));   // (Clear Water leaves your lamp lit)
         if (savedClues) {

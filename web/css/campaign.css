@@ -1933,3 +1933,18 @@ details.eb-skill summary small { font: 800 .78rem var(--font-body); color: var(-
 .eb-g-stars .ic.on { opacity: 1; color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .eb-ex.shown .eb-ex-boxes i { animation: none; } }
 
+/* A boss's mess eases back: flips, tilts, shrinks and filters glide home, covers leave a fading ghost behind
+   (campaign.js fxSet), and a letter that was hidden settles back in */
+.in-boss #board { transition: transform .6s cubic-bezier(.3, 1.2, .4, 1), filter .55s ease, box-shadow .55s ease, gap .5s ease, opacity .5s ease; }
+.in-boss .board-wrap { transition: transform .6s cubic-bezier(.3, 1.2, .4, 1), filter .55s ease, outline-color .55s ease; }
+.in-boss #board .cell { transition: opacity .45s ease; }
+.in-boss #board .cell .ltr { transition: transform .45s cubic-bezier(.3, 1.4, .4, 1), filter .45s ease; }
+.in-boss .clues, .in-boss .clues .clue-col, .in-boss .clues li, .in-boss .clues .clue-text, .in-boss #clue-bar .cb-text { transition: filter .55s ease, opacity .55s ease, transform .5s ease; }
+.in-boss #clue-bar .cb-slots { transition: transform .6s cubic-bezier(.3, 1.2, .4, 1); }
+.heal-ghost { display: block; margin: 0; pointer-events: none; animation: heal-ghost .7s ease-out forwards !important; }
+@keyframes heal-ghost { to { opacity: 0; translate: 0 -5px; scale: 1.08; } }
+#board .cell.healed .ltr { animation: heal-letter .55s cubic-bezier(.3, 1.5, .4, 1); }
+.clue-text.healed { animation: heal-text .6s ease; }
+@keyframes heal-letter { from { opacity: 0; scale: .55; } }
+@keyframes heal-text { from { opacity: 0; translate: 0 4px; } }
+@media (prefers-reduced-motion: reduce) { .in-boss #board, .in-boss .board-wrap, .in-boss #board .cell .ltr, .in-boss #clue-bar .cb-slots { transition: none; } .heal-ghost { display: none; } }
