@@ -4,7 +4,7 @@
 // keys that light up, subtitles. A chapter plays over and over; Next, the arrow keys or the chapter list go to another.
 // Click the stage (or press Space) to pause.
 //
-//   HowTo.open("normal" | "boss")
+//   HowTo.open("normal" | "boss" | "secret")
 //
 // Opened from the ? in the top bar, the campaign map and a boss's level sheet. Text goes in with textContent only.
 // The animations are in DEMOS below; they're drawn with the game's own CSS classes (.board, .cell, .hit-mark...) on a
@@ -1491,7 +1491,118 @@ const HowTo = (() => {
             }
         }
     ];
-    const TABS = [["normal", "Normal", NORMAL], ["boss", "Boss Fights", BOSS]];
+    // The secret worlds' chapters: their tab only shows once you've opened one (nothing here names a world)
+    const GATE = '<svg viewBox="-38 -86 76 90" aria-hidden="true"><path d="M-32 0V-48a32 32 0 0 1 64 0V0z" fill="var(--accent)" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M-21 0V-46a21 21 0 0 1 42 0V0z" fill="#150a22"/><text y="-18" text-anchor="middle" font-size="32" font-weight="900" fill="#ffd66b" font-family="Georgia, serif">?</text></svg>';
+    function meter(s, o) {
+        const box = s.add("ht-corr", { x: o.x, y: o.y, w: o.w });
+        const pct = s.add("ht-corr-pct", { tag: "b", text: "0%" }, box);
+        const fill = s.add("", { tag: "i" }, s.add("ht-corr-track", {}, box));
+        let v = 0;
+        const show = x => { v = x; fill.style.width = x.toFixed(1) + "%"; pct.textContent = Math.round(x) + "%"; box.classList.toggle("hot", x >= 80); };
+        return { box, get value() { return v; }, set: show, to: (x, ms) => { const a = v; return s.tween(ms, k => show(a + (x - a) * k)); } };
+    }
+    const SECRET = [
+        {
+            title: "Hidden Worlds", len: 10500, text: "Some worlds hide another behind their boss. Once it opens, a gate stands beside that world; go through it. A secret world has four levels and a boss, and each level you clear unlocks one of its abilities.",
+            async demo(s) {
+                const sc = scene();
+                const panel = s.add("ht-bpanel", { x: 120, y: 80, w: 180, h: 190 });
+                const art = s.bossArt(sc.bw, "big", panel);
+                s.sub("Beat a boss, and something may open behind it");
+                await s.wait(900);
+                s.pop(art, "ht-shake");
+                const gate = s.add("ht-gate", { x: 400, y: 90, w: 130, h: 155, html: GATE });
+                s.pop(gate);
+                s.burst(465, 170, "var(--accent)", 16);
+                await s.wait(1500);
+                s.cursor.show(560, 330);
+                s.sub("Click the gate to go through");
+                await s.cursor.click(gate);
+                s.pop(gate, "ht-flash");
+                s.burst(465, 170, "#ffd66b", 20);
+                await s.wait(900);
+                gate.remove(); panel.remove(); s.cursor.hide();
+                s.sub("Four levels, then its boss");
+                for (let i = 0; i < 5; i++) {
+                    const stop = s.add("ht-stop" + (i === 4 ? " boss" : ""), { x: 90 + i * 112, y: 150 - (i % 2) * 36, text: i === 4 ? "!" : String(i + 1) });
+                    s.pop(stop);
+                    await s.wait(260);
+                    if (i < 4) { stop.classList.add("done"); const gem = s.add("ht-gem", { x: 108 + i * 112, y: 214 - (i % 2) * 36, text: "+1 Ability" }); s.pop(gem); }
+                    await s.wait(320);
+                }
+                await s.wait(1800);
+            }
+        },
+        {
+            title: "The Meter", len: 10500, text: "Every secret level has a meter. It climbs while the clock runs and with each wrong letter, and every word you finish pushes it back. At 100% the level is lost.",
+            async demo(s) {
+                const m = meter(s, { x: 120, y: 26, w: 400 });
+                const b = s.board({ x: 200, y: 82, cell: 42 });
+                s.sub("The meter climbs while you solve");
+                await m.to(34, 1800);
+                s.sub("A wrong letter pushes it up");
+                b.select(0, 0, "across");
+                b.type(0, 0, "Q"); b.mark(0, 0, "wrong");
+                await s.key("Q");
+                await m.to(52, 500);
+                await s.wait(700);
+                b.mark(0, 0, "wrong", false);
+                s.sub("A finished word pushes it back");
+                for (let i = 0; i < 4; i++) { b.select(0, i, "across"); b.type(0, i, "KIWI"[i]); await s.key("KIWI"[i]); await s.wait(130); }
+                [0, 1, 2, 3].forEach(i => s.later(i * 70, () => U.restart(b.cell(0, i), "ok")));
+                await m.to(24, 800);
+                await s.wait(800);
+                b.unselect();
+                s.sub("At 100% the level is lost");
+                await m.to(100, 2000);
+                s.banner("Level Lost", "bad", 1400);
+                await s.wait(1700);
+            }
+        },
+        {
+            title: "Tricks and Spells", len: 11500, text: "The boss plays tricks: click them away before they cost you. It also casts spells; click the omen before its countdown ends. Squares it changes are marked, and clicking one puts your letter back.",
+            async demo(s) {
+                const m = meter(s, { x: 120, y: 26, w: 400 });
+                m.set(30);
+                const b = s.board({ x: 200, y: 82, cell: 42 });
+                b.fill([ACROSS(1)(b), ACROSS(5)(b)]);
+                const trick = s.add("ht-target", { x: 110, y: 110 });
+                let tx = 110, ty = 110;
+                const drift = s.add("", { tag: "span" }, trick);
+                s.every(dt => { if (!drift.isConnected) return; tx += 52 * dt / 1000; ty += 30 * dt / 1000; trick.style.left = tx + "px"; trick.style.top = ty + "px"; });
+                s.sub("A trick: click it away");
+                s.cursor.show(560, 330);
+                await s.wait(700);
+                await s.cursor.to({ x: tx + 34, y: ty + 20 }, 650);
+                await s.cursor.click();
+                s.burst(tx, ty, "var(--accent)", 10);
+                trick.remove();
+                await s.wait(700);
+                s.sub("A spell: click the omen before it lands");
+                const omen = s.add("ht-omen", { x: 470, y: 150, text: "3" });
+                s.pop(omen);
+                for (let n = 2; n >= 1; n--) { await s.wait(550); omen.textContent = String(n); s.pop(omen, "ht-flash"); }
+                await s.cursor.click(omen);
+                s.burst(470, 150, "#ffd66b", 12);
+                omen.remove();
+                await s.wait(800);
+                s.sub("A marked square: click it to restore your letter");
+                b.type(1, 2, "Q");
+                const mark = s.add("hit-mark changed", { tag: "span" }, b.cell(1, 2));
+                U.restart(b.cell(1, 2), "shake");
+                await s.wait(900);
+                await s.cursor.click(b.cell(1, 2));
+                mark.remove();
+                b.type(1, 2, GRID[1][2]);
+                U.restart(b.cell(1, 2), "ok");
+                s.cursor.hide();
+                await s.wait(1600);
+            }
+        }
+    ];
+    const TABS = [["normal", "Normal", NORMAL], ["boss", "Boss Fights", BOSS], ["secret", "Secret Worlds", SECRET]];
+    // (the secret worlds' tab stays hidden until one has opened)
+    const tabsNow = () => TABS.filter(t => t[0] !== "secret" || (typeof Campaign !== "undefined" && Campaign.anySecret()));
 
     // ---------------------------------------------------------------------------------------------
     // The player
@@ -1548,7 +1659,7 @@ const HowTo = (() => {
         };
         function drawTabs() {
             tabs.innerHTML = "";
-            for (const [id, text] of TABS) tabs.appendChild(U.el("button", { type: "button", role: "tab", class: "shop-tab" + (tab === id ? " on" : ""), "aria-selected": tab === id ? "true" : "false", text,
+            for (const [id, text] of tabsNow()) tabs.appendChild(U.el("button", { type: "button", role: "tab", class: "shop-tab" + (tab === id ? " on" : ""), "aria-selected": tab === id ? "true" : "false", text,
                 onclick: () => { if (tab === id) return; tab = id; Sound.play("select"); load(); } }));
         }
         function drawList() {
@@ -1584,7 +1695,9 @@ const HowTo = (() => {
             drawPlay();
         }
         function load() {
-            chapters = TABS.find(t => t[0] === tab)[2];
+            const found = tabsNow().find(t => t[0] === tab) || TABS[0];
+            tab = found[0];
+            chapters = found[2];
             drawTabs();
             go(0);
         }
@@ -1626,6 +1739,11 @@ const HowTo = (() => {
         Sound.play("select");
     }
 
-    document.getElementById("howto-btn").addEventListener("click", e => { e.currentTarget.blur(); open(U.view() === "level" && typeof Campaign !== "undefined" && Campaign.playing && Campaign.playing.level === 5 ? "boss" : "normal"); });
-    return { open, chapters: { normal: NORMAL, boss: BOSS } };
+    // the part that fits what you're doing: a boss fight, a secret level, or the basics
+    function fitting() {
+        const p = U.view() === "level" && typeof Campaign !== "undefined" && Campaign.playing;
+        return !p ? "normal" : p.level === 5 ? "boss" : Campaign.isSecretWorld(p.world) ? "secret" : "normal";
+    }
+    document.getElementById("howto-btn").addEventListener("click", e => { e.currentTarget.blur(); open(fitting()); });
+    return { open, chapters: { normal: NORMAL, boss: BOSS, secret: SECRET } };
 })();

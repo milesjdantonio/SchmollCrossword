@@ -449,3 +449,18 @@
 .ht-swatch small { font: 800 11px var(--font-body); }
 .ht-swatch.on { border-color: var(--accent); }
 .ht-coins { padding: 7px 14px; border-radius: 999px; background: var(--surface-solid); border: 2px solid #e0a020; font: 900 14px var(--font-body); }
+
+/* the secret worlds' chapters: a gate, a row of stops, a level meter and a spell's omen */
+.ht-gate svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ht-gate { cursor: pointer; }
+.ht-stop { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font: 800 24px var(--font-head, inherit); background: var(--panel, #fff); color: var(--ink, #222); border: 4px solid var(--accent); box-shadow: 0 6px 14px rgba(0, 0, 0, .25); }
+.ht-stop.done { background: var(--accent); color: #fff; }
+.ht-stop.boss { border-color: #d3344a; color: #d3344a; width: 66px; height: 66px; }
+.ht-gem { font: 700 13px var(--font-ui, inherit); white-space: nowrap; transform: translateX(-30%); padding: 3px 8px; border-radius: 999px; background: var(--panel, #fff); color: var(--ink, #222); box-shadow: 0 3px 8px rgba(0, 0, 0, .2); }
+.ht-corr { display: grid; grid-template-columns: 1fr 52px; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: #1c1230; color: #fff; }
+.ht-corr-pct { grid-column: 2; grid-row: 1; text-align: right; font-variant-numeric: tabular-nums; }
+.ht-corr-track { grid-column: 1; grid-row: 1; height: 14px; border-radius: 999px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+.ht-corr-track i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7a4dff, #d98cff); }
+.ht-corr.hot .ht-corr-track i { background: linear-gradient(90deg, #d3344a, #ff9a5a); }
+.ht-omen { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; display: grid; place-items: center; font: 800 26px var(--font-head, inherit); color: #fff; background: radial-gradient(circle, #5a2fb0, #1c1230); border: 4px solid #ffd66b; box-shadow: 0 0 22px rgba(255, 214, 107, .7); cursor: pointer; }
+

@@ -931,10 +931,10 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       tablet with a trident (a whirlpool), a stone heaving out of a dune (sand fills and drains), a slab of black
       glass (slabs slam over lava). Sounds stay the shared interface sounds (the user wants standard ones)
 - [x] 10 boss moves each (2026-12-04: four more each, with counterplay and staged effects; checked in real fights)
-- [ ] How to Play chapters for the secret worlds. (Achievements done
+- [x] How to Play: a Secret Worlds tab, shown once one has opened (2026-12-04). (Achievements done
       2026-11-26: four each, hidden like the Rift's until won: a level cleared, a level with its meter never above
       25%, the boss, every level at 3 stars; `hw-`, `at-`, `dn-`, `lc-` in achievements.js, 81 in all.)
-- [ ] For each: world look (scene light/dark, board, win, transition, fonts), lore + an animation explaining why to
+- [x] For each: world look (scene light/dark, board, win, transition, fonts), lore + an animation explaining why to
       go, an arrival animation, 4 levels + boss, corruption on every level, 4 player abilities (one per level, like
       the Rift), 10 boss moves with counterplay, arena and chaos, music (per phase + levels), hero gifts,
       achievements, companion lines, How to Play, credits
@@ -976,8 +976,8 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 
 ### Phase 12: Finish
 - [ ] README, NOTICE.md, legal.js (and its date), How to Play match the game
-      (2026-12-04: README brought up to date; privacy notice checked against account.js and the leaderboard. Still:
-      How to Play has no chapter on Quests, boxes, the Collection or the Daily Archive.)
+      (2026-12-04: README brought up to date; privacy notice checked against account.js and the leaderboard; How to
+      Play has the Daily Archive, Quests, boxes, the Collection and the secret worlds. Recheck after Phase 8.)
 - [ ] `mvn test` passes; a full browser pass (every screen, world, phone sizes)
 - [ ] CLAUDE.md updated
 - [ ] With the user's OK: merge `major-update` into `main`, remove the update page, push
