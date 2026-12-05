@@ -129,7 +129,7 @@
 
 /* ---- the counts, glitched while Neon Overdrive holds the Arcade's place and its boss is unbeaten ---- */
 #cm-total.glitched b, #cm-total.glitched > span:last-child, .ws-chip.glitched > span:not(.ic), .eb-tally dd.glitched,
-.glitched-counts .st-ring b, .glitched-world .st-world-text > b {
+.glitched-counts .st-ring b, .glitched-world .st-world-text > b, .hc-line.glitched {
     display: inline-block;
     color: #fff;
     text-shadow: 2px 0 #ff2a4d, -2px 0 #23f0ff;
@@ -138,6 +138,7 @@
 .ws-chip.glitched, .eb-tally dd.glitched { background: #1a0410; }
 .eb-tally dd.glitched { padding: 0 6px; border-radius: 4px; justify-self: start; }
 .ws-chip.glitched { border-color: #ff2a4d; }
+.hc-line.glitched { justify-self: start; align-self: center; width: fit-content; }
 .st-world.glitched-world { border-color: #ff2a4d; border-style: dashed; }
 @keyframes count-glitch {
     0%, 100% { transform: none; }
@@ -148,5 +149,5 @@
     57% { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-    #cm-total.glitched *, .ws-chip.glitched *, .eb-tally dd.glitched, .glitched-counts .st-ring b, .glitched-world .st-world-text > b { animation: none; }
+    #cm-total.glitched *, .ws-chip.glitched *, .eb-tally dd.glitched, .glitched-counts .st-ring b, .glitched-world .st-world-text > b, .hc-line.glitched { animation: none; }
 }

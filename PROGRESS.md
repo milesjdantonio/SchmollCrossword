@@ -21,6 +21,10 @@ Order (commit after each): [x] server and puzzles  [x] world, spawn, counting  [
 [ ] boss, moves, abilities, music  [ ] companion text and rewards  [ ] tests and browser pass
 [ ] its own video, and its scene added to showreel/secret-world-reveals.mp4
 
+- [ ] Sent during the build (2026-12-05), verbatim: "i think the only other screen thats outdated for our design
+  philosophy is the boss intro page". Plan: after the Glitch boss and before the videos (so they show the new one);
+  design options on /demo for the user to pick.
+
 ## Performance and boss backgrounds (2026-12-04, after usage reset)
 
 - [x] Performance (the user: "a major drop in performance recently"): Home's moving leaderboard banners and icons and
