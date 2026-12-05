@@ -96,3 +96,12 @@ test("the shipped dailies have none of the vague one-word clues", () => {
     }
     assert.deepEqual(left.slice(0, 10), []);
 });
+
+test("the Puzzle of the Week has no one-word clues", () => {
+    const weekly = new URL("../../main/resources/weekly/", import.meta.url), left = [];
+    for (const file of readdirSync(weekly)) {
+        const puzzle = JSON.parse(readFileSync(new URL(file, weekly), "utf8"));
+        for (const e of [...puzzle.across, ...puzzle.down]) if (!e.clue.includes(" ")) left.push(`${file} ${e.answer} "${e.clue}"`);
+    }
+    assert.deepEqual(left.slice(0, 10), []);
+});

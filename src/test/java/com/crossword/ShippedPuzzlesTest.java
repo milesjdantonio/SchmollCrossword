@@ -26,6 +26,7 @@ class ShippedPuzzlesTest {
 
     static final Path CAMPAIGN = Path.of("src", "main", "resources", "campaign");
     static final Path DAILY = Path.of("src", "main", "resources", "daily");
+    static final Path WEEKLY = Path.of("src", "main", "resources", "weekly");
     static final ObjectMapper JSON = new ObjectMapper();
 
     static List<Path> files(Path folder) throws IOException {
@@ -38,7 +39,7 @@ class ShippedPuzzlesTest {
     void noClueUsesABlockedWord() throws IOException {
         Set<String> blocked = App.loadBlockedWords();
         List<String> found = new ArrayList<>();
-        for (Path folder : List.of(CAMPAIGN, DAILY)) {
+        for (Path folder : List.of(CAMPAIGN, DAILY, WEEKLY)) {
             for (Path f : files(folder)) {
                 JsonNode p = JSON.readTree(f.toFile());
                 for (String dir : List.of("across", "down")) {
@@ -55,12 +56,14 @@ class ShippedPuzzlesTest {
         assertTrue(found.isEmpty(), "clues with a blocked word: " + found);
     }
 
-    // No answer in the campaign's pool is on the family list (family-words.txt)
+    // No answer in the campaign's pool or the weekly puzzles is on the family list (family-words.txt)
     @Test
     void noCampaignAnswerIsOnTheFamilyList() throws IOException {
         Set<String> family = App.loadFamilyWords();
         List<String> found = new ArrayList<>();
-        for (Path f : files(CAMPAIGN)) {
+        List<Path> all = new ArrayList<>(files(CAMPAIGN));
+        all.addAll(files(WEEKLY));
+        for (Path f : all) {
             JsonNode p = JSON.readTree(f.toFile());
             for (String dir : List.of("across", "down")) {
                 for (JsonNode e : p.path(dir)) {
