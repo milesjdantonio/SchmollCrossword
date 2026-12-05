@@ -4192,7 +4192,7 @@ const Campaign = (() => {
             }
             case "tremor": f.me.tremor = dur; f.trem = { v: 0, max: armor ? 7.5 : 5.5 }; break;   // Tremor Sense: type calmly
             case "excavate": {                                                   // Excavation: letters under sand until brushed clean
-                const picks = some(filled(), armor ? 6 : 11);
+                const picks = some(looseLetters(), armor ? 6 : 11);
                 if (!picks.length) break;
                 f.dig = new Map(picks.map(([r, c]) => [r + "," + c, 0])); f.me.excavate = dur;
                 break;
@@ -5300,7 +5300,9 @@ const Campaign = (() => {
         const g = Game.state, t = f.funnel;
         if (!t.held.length) return;
         const free = scopeAll().filter(([r, c]) => !g.letters[r][c] && !Game.isLocked(r, c) && !t.held.some(h => h.r === r && h.c === c));
-        const h = t.held.shift(), to = free.length ? U.pick(free) : [h.r, h.c];
+        const h = t.held.shift();
+        if (g.letters[h.r][h.c] === h.ch) return;                           // (put back by hand: nothing left to fling)
+        const to = free.length ? U.pick(free) : [h.r, h.c];
         if (!g.letters[to[0]][to[1]]) bossWipe([[to[0], to[1], h.ch]]);
     }
     const sendHome = held => { const back = held.filter(h => !Game.state.letters[h.r][h.c]); if (back.length) Game.setLetters(back.map(h => [h.r, h.c, h.ch])); };
@@ -5323,7 +5325,7 @@ const Campaign = (() => {
         const gone = [...here, ...more].slice(0, armor ? 3 : 6);
         const cell = Game.cellEl(g.row, g.col);
         if (cell) Spells.play("breach", { cells: [{ el: cell }], area: cell });
-        Sound.tone({ f: 70, f2: 32, d: 0.9, v: 0.32, type: "sawtooth", boss: true });
+        Sound.tone({ f: 70, f2: 32, d: 0.9, v: 0.3, type: "triangle", boss: true });
         FX.shake(15, 550);
         bossWipe(gone.map(([r, c]) => [r, c, ""]));
         floatText("The worm felt you!", false);
@@ -5353,9 +5355,9 @@ const Campaign = (() => {
         if (!cell) { brushFrom = null; return; }
         const at = { x: e.clientX, y: e.clientY, cell };
         if (brushFrom && brushFrom.cell === cell) {
-            const far = Math.min(40, Math.hypot(at.x - brushFrom.x, at.y - brushFrom.y)) / Math.max(1, cell.getBoundingClientRect().width);
-            const spot = Game.state.cells.flatMap((row, r) => row.map((el, c) => [el, r, c])).find(([el]) => el === cell);
-            if (spot && far) brush(spot[1], spot[2], far / (f.buff.armor > 0 ? 1.6 : 2.6));
+            const far = Math.min(40, Math.hypot(at.x - brushFrom.x, at.y - brushFrom.y)) / Math.max(1, f.digWide || (f.digWide = cell.offsetWidth * U.zoom()));
+            const spot = [...f.dig.keys()].map(id => id.split(",").map(Number)).find(([r, c]) => Game.cellEl(r, c) === cell);
+            if (spot && far) brush(spot[0], spot[1], far / (f.buff.armor > 0 ? 1.6 : 2.6));
         }
         brushFrom = at;
     }
@@ -5371,8 +5373,8 @@ const Campaign = (() => {
         f.scales = null;
         duneDrop("scales"); duneDrop("split");
         if (Math.abs(l.length - r.length) <= s.tol) { bossStun(2.5); Sound.tone({ f: 880, f2: 1320, d: 0.5, v: 0.09, type: "sine", boss: true }); floatText("Balanced: the worm is stunned (2.5s)"); return; }
-        const heavy = (l.length > r.length ? l : r).filter(([a, b]) => !Game.isLocked(a, b));
-        Sound.tone({ f: 130, f2: 60, d: 1, v: 0.28, type: "square", boss: true });
+        const safe = safeCells(), heavy = (l.length > r.length ? l : r).filter(([a, b]) => !Game.isLocked(a, b) && !safe.has(a + "," + b));
+        Sound.tone({ f: 130, f2: 60, d: 1, v: 0.24, type: "triangle", boss: true });
         FX.shake(12, 450);
         bossWipe(some(heavy, f.buff.armor > 0 ? 3 : 6).map(([a, b]) => [a, b, ""]));
         floatText("Found wanting: the heavy side crumbles", false);

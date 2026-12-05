@@ -2170,3 +2170,4 @@ html.trident-thrown :is(.bp-portrait, .rb-boss-face, .boss-arena) .bz-trident { 
 .dune-split.leaving { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) { .sand-funnel .tf-ring, .sand-funnel .tf-grit, .tf-held i, .dune-tremor.loud > *, #board .cell.sanded::after, .cb-slot.sanded::after { animation: none; } .tf-held i { position: static; display: inline-block; margin: 0 1px; } }
+@media (max-width: 700px) { .pharaoh-scales { width: 38%; bottom: -44px; } .pharaoh-scales p { left: 50%; bottom: -17px; transform: translateX(-50%); } }
