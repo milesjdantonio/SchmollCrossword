@@ -1382,6 +1382,11 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
 .hero-title, .greeting, #game-title, .game-titles .subtitle, .page-head h1, .page-head .subtitle, .hero .subtitle {
     text-shadow: 0 0 2px var(--bg), 0 0 6px var(--bg), 0 0 12px var(--bg), 0 0 20px var(--bg);
 }
+/* (on a puzzle the date, and on small screens the note beside the timer, need more than the halo on a busy scene) */
+html[data-view="game"] .game-titles .subtitle { color: var(--ink); }
+@media (max-width: 980px) { html[data-view="game"] .game-titles .subtitle:not(:empty) { display: inline-block; padding: 2px 9px; border-radius: 9px; background: var(--surface-solid); text-shadow: none; }
+  html[data-view="game"] #puzzle .hud-row .points-today:not(:empty) { padding: 3px 9px; border-radius: 10px; background: var(--surface-solid); color: var(--ink); } }
+
 /* The Daily Boss: a boss race from the Daily page */
 .difficulty .boss-mode-btn { margin-left: 6px; color: #fff; border-color: transparent; background: linear-gradient(135deg, #e2483c, #8a2bbf); box-shadow: 0 3px 0 rgba(43, 34, 51, .35), 0 0 14px rgba(226, 72, 60, .35); font-weight: 900; }
 .difficulty .boss-mode-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
