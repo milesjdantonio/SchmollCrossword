@@ -318,5 +318,21 @@
  "level-cave-4": {
   "loopStart": 2.0,
   "loopEnd": 87.4668
+ },
+ "level-overdrive-1": {
+  "loopStart": 0.5,
+  "loopEnd": 47.3068
+ },
+ "level-overdrive-2": {
+  "loopStart": 0.5,
+  "loopEnd": 26.6651
+ },
+ "level-overdrive-3": {
+  "loopStart": 0.5,
+  "loopEnd": 85.8834
+ },
+ "level-overdrive-4": {
+  "loopStart": 0.5,
+  "loopEnd": 90.0162
  }
 }

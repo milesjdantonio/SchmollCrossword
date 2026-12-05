@@ -232,6 +232,12 @@
    "title": "Super Action Chiptunes, Stage 9",
    "author": "Juhani Junkala (SubspaceAudio)",
    "page": "12-music-loops"
+  },
+  {
+   "file": "overdrive.mp3",
+   "title": "Great Boss",
+   "author": "Spring Spring",
+   "page": "great-boss"
   }
  ],
  "level": [
@@ -714,6 +720,42 @@
    "title": "Fire Level",
    "author": "Spring Spring",
    "page": "fire-level"
+  },
+  {
+   "file": "level-overdrive-1.mp3",
+   "title": "Welcome to the Item Shop",
+   "author": "congusbongus",
+   "page": "welcome-to-the-item-shop",
+   "notes": [
+    "Overdriven edit: faster, two semitones up, soft clipping"
+   ]
+  },
+  {
+   "file": "level-overdrive-2.mp3",
+   "title": "Starter (8 Bit Dub)",
+   "author": "TAD",
+   "page": "starter-8-bit-dub",
+   "notes": [
+    "Overdriven edit: faster, two semitones up, soft clipping"
+   ]
+  },
+  {
+   "file": "level-overdrive-3.mp3",
+   "title": "Shopping Time",
+   "author": "SkyleTheFrench",
+   "page": "shopping-time",
+   "notes": [
+    "Overdriven edit: faster, two semitones up, soft clipping"
+   ]
+  },
+  {
+   "file": "level-overdrive-4.mp3",
+   "title": "Midnight Drive",
+   "author": "congusbongus",
+   "page": "midnight-drive",
+   "notes": [
+    "Overdriven edit: faster, two semitones up, soft clipping"
+   ]
   }
  ],
  "composed": [

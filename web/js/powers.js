@@ -194,13 +194,15 @@ const Powers = (() => {
         eruption: 0.97, fakecheck: 0.48, flare: 0.75, gravity: 0.47, ink: 0.87, itemlock: 0.43, lightning: 0.75,
         lights: 0.58, mask: 0.46, mirror: 0.56, nobackspace: 0.91, numberless: 0.37, quake: 0.47, riddle: 0.41,
         shrink: 0.49, snapfinish: 0.25, static: 0.44, upside: 0.42, vowels: 0.3, ward: 0.44, wordthief: 0.69,
-        judgment: 0.55, wings: 0.6, holylight: 0.6, scripture: 0.7, tithe: 0.65, lance: 0.5, decree: 0.6, ascend: 0.65, trumpet: 0.55, penance: 0.6
+        judgment: 0.55, wings: 0.6, holylight: 0.6, scripture: 0.7, tithe: 0.65, lance: 0.5, decree: 0.6, ascend: 0.65, trumpet: 0.55, penance: 0.6,
+        crossbeam: 0.55, bitflip: 0.65, defrag: 0.65, overvolt: 0.55
     };
     const ABILITY_LEVEL = {
         "arcade-cheat": 0.56, "arcade-chomp": 0.99, "arcade-extralife": 0.57, "candy-rush": 0.94,
         "carnival-cotton": 0.82, "carnival-pie": 0.77, "desert-mirage": 0.57, "garden-sun": 0.71,
         "paper-rub": 0.93, "paper-wall": 0.49, "rain-thunder": 0.53, "robot-firewall": 0.5, "sky-tailwind": 0.48,
-        "space-blackhole": 0.3, "space-wormhole": 0.32, "volcano-lava": 0.53, "rift-constellation": 0.75, "rift-wish": 0.7, "rift-purify": 0.7, "rift-chorus": 0.65
+        "space-blackhole": 0.3, "space-wormhole": 0.32, "volcano-lava": 0.53, "rift-constellation": 0.75, "rift-wish": 0.7, "rift-purify": 0.7, "rift-chorus": 0.65,
+        "overdrive-fracture": 0.7, "overdrive-backlash": 0.7, "overdrive-critical": 0.7, "overdrive-meltdown": 0.6
     };
     // Still too loud: the measure above
     // weighs low notes down (K-weighting), so the rumbles (fire, lava, engines, quakes: low noise and the thruster
@@ -221,6 +223,13 @@ const Powers = (() => {
     // the secret worlds' abilities sound like their nearest cousins
     Object.assign(SND, { rootnet: SND.vines, cache: SND.hint, hibernate: SND.freeze, sapling: SND.sun, diver: SND.autofill, tidechart: SND.check, conch: SND.chorus || SND.lucky,
         kelp: SND.vines, sandclock: SND.time, oasis: SND.cleanse, tumble: SND.scatter, bake: SND.fireup || SND.hot, core: SND.hot, embers: SND.fireup || SND.hot, vent: SND.lava || SND.knock, lamp: SND.check });
+    // Supercharged Glitch's own: a cracking pane, a capacitor snapping back, a rising whine, a core going up
+    Object.assign(SND, {
+        fracture: () => { N(5200, 900, 0, 0.18, 0.18, { q: 3 }); [0.05, 0.11, 0.16].forEach((t, i) => T(2400 - i * 500, 600, "square", t, 0.07, 0.035)); T(160, 60, "sine", 0.05, 0.3, 0.18); },
+        backlash: () => { T(90, 900, "sawtooth", 0, 0.5, 0.045, { filt: { f: 2200 } }); N(900, 4200, 0.4, 0.18, 0.13, { q: 2 }); T(M(81), M(69), "square", 0.5, 0.25, 0.035); },
+        critical: () => { arp([57, 64, 69, 76, 81], 0.07, "square", 0.16, 0.035); T(110, 440, "triangle", 0, 0.5, 0.1); },
+        meltdown: () => { T(60, 700, "sawtooth", 0, 0.8, 0.05, { filt: { f: 1800 }, vib: 14 }); T(100, 30, "sine", 0.75, 1, 0.3); N(3000, 120, 0.75, 1.1, 0.2, { q: 0.7 }); }
+    });
     const A = (world, id, name, icon, kind, flavor, desc, fx) => ({ id: world + "-" + id, world, name, icon, kind, flavor, desc, fx, sound: SND[kind] });
     const ABILITIES = [
         A("paper", "ink", "Ink Splat", "🖋️", "junk", "Flick a fat blot of ink onto the boss's page.", "The boss's next 5 letters come out as ink blots. It has to rub each one out and write it again.",
@@ -356,7 +365,17 @@ const Powers = (() => {
         A("cave", "vent", "Vent", "♨️", "vent", "Let all that pressure out at once.", "Spends your combo: the boss's board loses 2 letters for each point of it (up to 10).",
             { proj: "♨️", path: "line", aura: ["♨️", "💨"], motion: "rise", color: "#ffb02e", on: "boss" }),
         A("cave", "lamp", "Lava Lamp", "🪔", "lamp", "A warm glow over everything you got right.", "Every letter you have right glows for 8 seconds, so you know what to keep.",
-            { proj: null, aura: ["🪔", "✨"], motion: "pop", color: "#ffd03e", on: "me" })
+            { proj: null, aura: ["🪔", "✨"], motion: "pop", color: "#ffd03e", on: "me" }),
+        // Neon Overdrive: the machine's own current, turned on it. Against Supercharged Glitch (a glass cannon)
+        // everything that hits its board hits twice as hard.
+        A("overdrive", "fracture", "Fracture", "💥", "fracture", "One crack, right across the glass.", "Knocks a letter out of every row of the boss's board.",
+            { proj: "💥", path: "line", aura: ["💥", "✨"], motion: "pop", color: "#23f0ff", on: "boss" }),
+        A("overdrive", "backlash", "Backlash", "⚡", "backlash", "Wire its own power back into it.", "For 30s, every attack that hits you costs the boss 4 letters.",
+            { proj: null, aura: ["⚡", "✨"], motion: "orbit", color: "#f6ff3a", on: "me" }),
+        A("overdrive", "critical", "Critical Hit", "🎯", "critical", "Find the weak spot and keep hitting it.", "For 20s, every word you finish knocks 3 more letters off the boss's board.",
+            { proj: null, aura: ["🎯", "✨"], motion: "spark", color: "#ff2a4d", on: "me" }),
+        A("overdrive", "meltdown", "Meltdown", "🔥", "meltdown", "Push its core past the red line, and stand back.", "Wipes out a quarter of the boss's board. The blast takes 2 of your letters with it.",
+            { proj: "🔥", path: "spiral", aura: ["🔥", "💥"], motion: "swirl", color: "#ff7a1f", on: "boss" })
     ];
 
     // ---------------------------------------------------------------------------------------------
@@ -371,6 +390,12 @@ const Powers = (() => {
         stash: BSND.lock, splinter: BSND.thorns, shellgame: BSND.shift, nibble: BSND.hoot, maelstrom: BSND.tidal, undertow: BSND.slowmo, bubbles: BSND.echo,
         drown: BSND.steal, quicksand: BSND.sandblast, scarab: BSND.acorns, hourglass: BSND.lock, wraps: BSND.darkcreep, crust: BSND.lock, geyser: BSND.eruption,
         slag: BSND.heal, fuse: BSND.flare });
+    Object.assign(BSND, {
+        crossbeam: () => { T(2600, 500, "sawtooth", 0, 0.4, 0.04, { filt: { f: 2800 } }); T(2100, 400, "sawtooth", 0.18, 0.4, 0.04, { filt: { f: 2400 } }); T(110, 45, "sine", 0.4, 0.7, 0.28); N(3600, 400, 0.4, 0.6, 0.13, { q: 0.7 }); },
+        bitflip: () => { [0, 1, 2, 3, 4].forEach(i => { T(i % 2 ? 1320 : 660, null, "square", i * 0.08, 0.05, 0.04); T(i % 2 ? 330 : 990, null, "square", i * 0.08 + 0.04, 0.03, 0.03); }); N(6000, 1500, 0.4, 0.2, 0.09, { q: 4 }); },
+        defrag: () => { for (let i = 0; i < 12; i++) T(160 + ((i * 7) % 12) * 90, null, "square", i * 0.055, 0.04, 0.035, { filt: { f: 1800 } }); T(70, 140, "sawtooth", 0, 0.8, 0.04, { filt: { f: 500 } }); },
+        overvolt: () => { T(50, 1200, "sawtooth", 0, 0.9, 0.045, { filt: { f: 2400 } }); N(500, 5000, 0.1, 0.75, 0.1, { q: 1.5 }); T(90, 40, "sine", 0.9, 0.5, 0.22); }
+    });
     const B = (name, icon, kind, d, desc, fx) => ({ name, icon, kind, d, desc, fx, sound: BSND[kind] });
     const MOVES = {
         paper: [B("Rub Out", "🧽", "rubout", 3, "erases 3 of your letters", { proj: "🧽", aura: ["〰️", "✨"], motion: "drift" }),
@@ -504,10 +529,22 @@ const Powers = (() => {
             B("Obsidian Crust", "🟥", "crust", 1, "crusts 4 squares over with black glass: a right letter beside one cracks it, or click it 5 times", { proj: "🟥", aura: ["🔥", "💥"], motion: "fall" }),
             B("Steam Geyser", "💨", "geyser", 1, "blasts your middle row up a row; letters with nowhere to land are lost", { proj: "💨", aura: ["💨", "💧"], motion: "rise" }),
             B("False Slag", "🪨", "slag", 1, "casts 3 false letters that look locked in: click each twice to shatter it", { proj: "🪨", aura: ["🔥", "✨"], motion: "pop" }),
-            B("Long Fuse", "🔥", "fuse", 14, "lights a fuse along your longest word that burns a letter every 2 seconds: finish a word to snuff it", { proj: "🔥", aura: ["🔥", "✨"], motion: "spark" })]
+            B("Long Fuse", "🔥", "fuse", 14, "lights a fuse along your longest word that burns a letter every 2 seconds: finish a word to snuff it", { proj: "🔥", aura: ["🔥", "✨"], motion: "spark" })],
+
+        // Supercharged Glitch: a glass cannon. Everything it does is fast and hard
+        overdrive: [B("Overload Beam", "🎯", "crossbeam", 2, "fires two beams that clear a whole row and a whole column (it shows which while it winds up)", { proj: "🎯", aura: ["⚡", "💥"], motion: "spark" }),
+            B("Bit Flip", "🔣", "bitflip", 5, "flips 5 of your right letters into the next letter along", { proj: "🔣", aura: ["0", "1"], motion: "pop" }),
+            B("Hard Defrag", "💾", "defrag", 3, "shuffles the letters inside three of your unfinished words", { proj: "💾", aura: ["▦", "▩"], motion: "swirl" }),
+            B("Overvolt", "⚡", "overvolt", 7, "writes 7 letters in a flash, then burns out for 3 seconds", { proj: null, aura: ["⚡", "🔥"], motion: "rise" }),
+            B("Buffer Overflow", "📶", "lag", 7, "rewinds the last 7 letters you typed", { proj: "📶", aura: ["⏪", "⌛"], motion: "drift" }),
+            B("Feedback Loop", "🔁", "echo", 8, "every letter you type copies itself into the next square", { proj: "🔁", aura: ["🔁", "▦"], motion: "spark" }),
+            B("Signal Jam", "📺", "static", 8, "fills your board with screaming static", { proj: "📺", aura: ["⚡", "▒"], motion: "spark" }),
+            B("Crash Timer", "🕰️", "curse", 9, "starts a crash timer: finish a word in time, or it wipes the word you're on", { proj: "🕰️", aura: ["⚡", "☠️"], motion: "pop" }),
+            B("Logic Bomb", "💣", "bomb", 6, "plants a bomb on a square: type its right letter to defuse it", { proj: "💣", aura: ["💥", "▩"], motion: "pop" }),
+            B("Short Circuit", "🔥", "fuse", 12, "runs a spark along your longest word that burns a letter every 2 seconds: finish a word to cut the power", { proj: "🔥", aura: ["⚡", "✨"], motion: "spark" })]
 
     };
-    const WORLD_PITCH = { paper: 0, garden: 2, squirrel: -2, candy: 5, ocean: -3, snow: 7, rain: -5, sky: 4, desert: -1, carnival: 3, arcade: 6, robot: -4, library: -6, volcano: -7, space: -8, rift: 9, hollow: -3, atlantis: -4, dunes: -2, cave: -9 };
+    const WORLD_PITCH = { paper: 0, garden: 2, squirrel: -2, candy: 5, ocean: -3, snow: 7, rain: -5, sky: 4, desert: -1, carnival: 3, arcade: 6, robot: -4, library: -6, volcano: -7, space: -8, rift: 9, hollow: -3, atlantis: -4, dunes: -2, cave: -9, overdrive: 8 };
 
     // ---------------------------------------------------------------------------------------------
     // How hard each boss fights.

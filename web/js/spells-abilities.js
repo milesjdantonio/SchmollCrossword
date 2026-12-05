@@ -1078,4 +1078,67 @@
         spray({ x: o.x, y: b.bottom }, 24, { color: ["#fff6d8", "#ffd06b"], shape: "star", angle: -Math.PI / 2, spread: 0.9, speed: [120, 300], size: [2, 4], g: -60, life: [0.8, 1.4], add: true });
         await wait(1800);
     });
+    // Neon Overdrive's abilities
+    // Fracture: a crack runs across the boss's board like breaking glass, and shards of its letters fall out
+    D("fracture", async c => {
+        const b = rect(bossBoard()), o = mid(bossBoard());
+        const cracks = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * TAU + rnd(-0.25, 0.25); return jag(o, { x: o.x + Math.cos(a) * b.width * 0.75, y: o.y + Math.sin(a) * b.height * 0.75 }, 0.2, 4); });
+        K.add({ life: 1.3, draw(ctx, k) {
+            ctx.save(); ctx.beginPath(); ctx.rect(b.left, b.top, b.width, b.height); ctx.clip(); ctx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
+            for (const l of cracks) stroke(ctx, l.slice(0, Math.max(2, Math.ceil(l.length * Math.min(1, k * 5)))), 2.5, "#ffffff", "rgba(35,240,255,.55)");
+            ctx.restore();
+        } });
+        K.ring(o, { color: "#23f0ff", r: b.width * 0.7, width: 4, life: 0.45 });
+        burst(Array.from({ length: 34 }, () => ({ x: o.x + rnd(-b.width, b.width) * 0.4, y: o.y + rnd(-b.height, b.height) * 0.4, vx: rnd(-160, 160), vy: rnd(-200, 40), g: 700, vr: rnd(-9, 9), life: rnd(0.6, 1.1), size: rnd(4, 9), color: pick(["#ffffff", "#bff8ff", "#23f0ff"]), shape: "square" })));
+        await wait(300);
+        await leave(letterGhosts(c.cells), "fall");
+        await wait(400);
+    });
+    // Backlash: a cage of current winds up round your board and stays crackling for a moment
+    D("backlash", async c => {
+        const b = rect(myBoard());
+        const corners = [{ x: b.left - 10, y: b.top - 10 }, { x: b.right + 10, y: b.top - 10 }, { x: b.right + 10, y: b.bottom + 10 }, { x: b.left - 10, y: b.bottom + 10 }];
+        K.add({ life: 1.6, draw(ctx, k) {
+            ctx.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1;
+            const upTo = Math.min(4, k * 9);
+            for (let i = 0; i < upTo; i++) stroke(ctx, jag(corners[i], corners[(i + 1) % 4], 0.05, 4), 2.6, "#ffffff", "rgba(246,255,58,.6)");
+            corners.forEach(p => K.haloAt(ctx, p.x, p.y, 30, "#f6ff3a", 0.9));
+        } });
+        corners.forEach((p, i) => setTimeout(() => burst(Array.from({ length: 8 }, () => ({ x: p.x, y: p.y, vx: rnd(-180, 180), vy: rnd(-180, 180), life: rnd(0.3, 0.7), size: rnd(2, 4), color: pick(["#ffffff", "#f6ff3a"]), shape: "star" }))), K.still() ? 0 : i * 130));
+        await wait(1500);
+    });
+    // Critical Hit: a crosshair swings in over the boss's board and locks on
+    D("critical", async c => {
+        const o = mid(bossBoard()), b = rect(bossBoard()), r = Math.min(b.width, b.height) * 0.42;
+        K.add({ life: 1.4, draw(ctx, k) {
+            const lock = ease(Math.min(1, k * 2)), s = r * (2.4 - 1.4 * lock), a = (1 - lock) * 2.5;
+            ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(a); ctx.globalAlpha = k > 0.8 ? (1 - k) / 0.2 : Math.min(1, k * 4);
+            ctx.strokeStyle = k > 0.5 && Math.floor(k * 20) % 2 ? "#ffffff" : "#ff2a4d"; ctx.lineWidth = 4; ctx.shadowColor = "#ff2a4d"; ctx.shadowBlur = 12;
+            ctx.beginPath(); ctx.arc(0, 0, s, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, s * 0.55, 0, TAU); ctx.stroke();
+            for (let i = 0; i < 4; i++) { ctx.rotate(TAU / 4); ctx.beginPath(); ctx.moveTo(s * 0.3, 0); ctx.lineTo(s * 1.3, 0); ctx.stroke(); }
+            ctx.restore();
+        } });
+        await wait(750);
+        K.ring(o, { color: "#ffffff", r: r * 1.5, width: 5, life: 0.4 });
+        burst(Array.from({ length: 20 }, () => ({ x: o.x, y: o.y, vx: rnd(-260, 260), vy: rnd(-260, 260), life: rnd(0.3, 0.7), size: rnd(2, 5), color: pick(["#ff2a4d", "#f6ff3a", "#ffffff"]), shape: "star" })));
+        await wait(600);
+    });
+    // Meltdown: the boss's board heats from red to white, shakes, and bursts
+    D("meltdown", async c => {
+        const el = bossBoard(), b = rect(el), o = mid(el), heat = K.still() ? 0.05 : 0.9;
+        el.animate([{ transform: "translate(0,0)" }, { transform: "translate(-4px,2px)" }, { transform: "translate(5px,-3px)" }, { transform: "translate(-6px,1px)" }, { transform: "translate(6px,3px)" }, { transform: "translate(0,0)" }], { duration: heat * 1000, iterations: 1 });
+        K.add({ life: heat, draw(ctx, k) {
+            ctx.globalCompositeOperation = "lighter";
+            ctx.globalAlpha = k * 0.65; ctx.fillStyle = k < 0.5 ? "#ff2a4d" : k < 0.8 ? "#ff9f1c" : "#fff3c4"; ctx.fillRect(b.left, b.top, b.width, b.height);
+            K.haloAt(ctx, o.x, o.y, b.width * (0.3 + k), "#ff7a1f", k);
+        } });
+        await wait(heat * 1000);
+        K.ring(o, { color: "#ffffff", r: b.width * 1.3, width: 9, life: 0.55 });
+        K.ring(o, { color: "#ff7a1f", r: b.width, width: 14, life: 0.7 });
+        K.add({ life: 0.5, draw(ctx, k) { ctx.globalCompositeOperation = "lighter"; K.haloAt(ctx, o.x, o.y, b.width * (0.8 + k), "#fff6d0", 1 - k); } });
+        burst(Array.from({ length: 56 }, () => { const a = rnd(0, TAU), v = rnd(120, 560); return { x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 420, drag: 0.8, vr: rnd(-8, 8), life: rnd(0.5, 1.2), size: rnd(3, 9), color: pick(["#ffffff", "#f6ff3a", "#ff7a1f", "#ff2a4d"]), shape: "square" }; }));
+        FX.shake(11, 420);
+        await leave(letterGhosts(c.cells), "fall");
+        await wait(500);
+    });
 })();

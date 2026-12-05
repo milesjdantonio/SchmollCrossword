@@ -75,6 +75,8 @@ All from https://opengameart.org/content/<page>
   hollow-p2.mp3   Encounter With The Witches                    Juhani Junkala (SubspaceAudio)        jrpg-pack-5-action
   Poseidon (Atlantis) (a secret world, 2026-11-25; phases 1 and 2 are composed, below):
   atlantis-p3.mp3 Super Action Chiptunes, Stage 9               Juhani Junkala (SubspaceAudio)        12-music-loops
+  Supercharged Glitch (Neon Overdrive):
+  overdrive.mp3   Great Boss                                    Spring Spring                         great-boss
   The Sandworm (the Sunken Dunes) (a secret world; its third phase is composed, below):
   dunes.mp3       Epic Boss Battle                              Juhani Junkala (SubspaceAudio)        boss-battle-music
   dunes-p2.mp3    Super Action Chiptunes, Stages 6 and 7        Juhani Junkala (SubspaceAudio)        12-music-loops
@@ -213,3 +215,8 @@ The Junkala packs' songs (2026-12-04, the user's picks) loop whole, from their f
   level-cave-2.mp3         Dark Cavern Ambient                          Paul Wortmann              dark-cavern-ambient
   level-cave-3.mp3         Deep Humidity                                TinyWorlds                 deep-humidity
   level-cave-4.mp3         Fire Level                                   Spring Spring              fire-level
+  Neon Overdrive's four are Neon Arcade's level songs overdriven (faster, two semitones up, soft clipping):
+  level-overdrive-1.mp3    Welcome to the Item Shop                     congusbongus               welcome-to-the-item-shop
+  level-overdrive-2.mp3    Starter (8 Bit Dub)                          TAD                        starter-8-bit-dub
+  level-overdrive-3.mp3    Shopping Time                                SkyleTheFrench             shopping-time
+  level-overdrive-4.mp3    Midnight Drive                               congusbongus               midnight-drive

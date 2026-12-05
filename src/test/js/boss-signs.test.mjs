@@ -22,7 +22,7 @@ const list = name => vm.runInNewContext(campaign.match(new RegExp(`const ${name}
 
 // done the moment they land (their effect is the sign; what they changed keeps the boss's mark)
 const AT_ONCE = ["rubout", "acorns", "lightning", "lag", "eruption", "collapse", "snapfinish", "judgment", "lance", "trumpet", "unlock", "wordthief", "heal",
-    "acornroll", "shellgame", "maelstrom", "drown", "scarab", "geyser", "hoardcount", "trident", "backwash", "pearlhoard", "tornado", "sandball", "wormsign", "pyroclast", "steal"];
+    "acornroll", "shellgame", "maelstrom", "drown", "scarab", "geyser", "hoardcount", "trident", "backwash", "pearlhoard", "tornado", "sandball", "wormsign", "pyroclast", "steal", "crossbeam", "bitflip", "defrag", "overvolt"];
 // signs of their own: a chip in drawFight, or a line in the boss's status
 const OWN_SIGN = { thorns: '"thorns", ""', bubble: '"gum", ""', bomb: '"bomb", ""', curse: '"curse", ""', barnacles: '"barn", ""', molten: '"molten", ""', glitch: '"glitched", ""',
     shift: '"shifted", ""', stash: '"stash", ""', crust: '"crust", ""', slag: '"slag", ""', sanddive: '"Buried in sand"', ambush: "Next attack: no warning", powerup: "Next attack ×2", ward: "Umbrella up", haste: "Hasted" };
