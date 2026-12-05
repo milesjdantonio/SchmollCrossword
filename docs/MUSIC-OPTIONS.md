@@ -8,7 +8,7 @@ Licences and authors were read from each source page on 2026-12-05. The download
 
 | | Title | By | Licence | Source |
 |---|---|---|---|---|
-| A | Rynos Theme | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/  (search the title) |
+| A | Rynos Theme | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600016 |
 | B | Blackmoor Tides | Matthew Pablo | CC-BY 3.0 | https://opengameart.org/content/blackmoor-tides-epic-pirate-battle-theme |
 | C | Final Confrontation | tcarisland | CC-BY 4.0 | https://opengameart.org/content/final-confrontation |
 
@@ -16,7 +16,7 @@ Licences and authors were read from each source page on 2026-12-05. The download
 
 | | Title | By | Licence | Source |
 |---|---|---|---|---|
-| A | Volatile Reaction | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/  (search the title) |
+| A | Volatile Reaction | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039 |
 | B | The Final Battle | skrjablin | CC0 | https://opengameart.org/content/the-final-battle |
 | C | Dream Raid, Part I | Matthew Pablo | CC-BY 3.0 | https://opengameart.org/content/dream-raid-cinematic-action-soundtrack |
 
@@ -24,16 +24,16 @@ Licences and authors were read from each source page on 2026-12-05. The download
 
 | | Title | By | Licence | Source |
 |---|---|---|---|---|
-| A | Corruption | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/  (search the title) |
-| B | Clash Defiant | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/  (search the title) |
-| C | Curse of the Scarab | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/  (search the title) |
+| A | Corruption | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600004 |
+| B | Clash Defiant | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600003 |
+| C | Curse of the Scarab | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600014 |
 
 ## The Lava Beast, Phase 3
 
 | | Title | By | Licence | Source |
 |---|---|---|---|---|
 | A | Boss Battle 10 (Metal) | nene | CC0 | https://opengameart.org/content/boss-battle-10-metal |
-| B | Burn The World Waltz | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/  (search the title) |
+| B | Burn The World Waltz | Kevin MacLeod, guitars by Alexander Nakarada | CC-BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2100009 |
 | C | Boss Theme (Rock/Metal) | Gigawowski | CC-BY 4.0 | https://opengameart.org/content/boss-theme-rockmetal |
 
 ## The Lava Beast, Phase 4
@@ -48,7 +48,7 @@ Licences and authors were read from each source page on 2026-12-05. The download
 
 | | Title | By | Licence | Source |
 |---|---|---|---|---|
-| A | Metalmania | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/  (search the title) |
+| A | Metalmania | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700023 |
 | B | The Demon King | congusbongus | CC-BY 4.0 | https://opengameart.org/content/the-demon-king |
 | C | The Evil Sacrifice Archenemies | ISAo | OGA-BY 3.0 | https://opengameart.org/content/boss-battle-emotional-uplifting-metal-rock |
 
@@ -57,15 +57,15 @@ Licences and authors were read from each source page on 2026-12-05. The download
 | | Title | By | Licence | Source |
 |---|---|---|---|---|
 | A | Heavenly Motion | brylie | CC-BY 4.0 | https://opengameart.org/content/heavenly-motion |
-| B | Ambient Relaxing Loop | isaiah658 | CC0 | https://opengameart.org/content/ambient-relaxing-loop |
-| C | Ethereal Relaxation | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/  (search the title) |
+| B | Frozen Star | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100356 |
+| C | Ethereal Relaxation | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2100031 |
 
 ## Rainy City, Level 3
 
 | | Title | By | Licence | Source |
 |---|---|---|---|---|
-| A | Night on the Docks (Sax) | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/  (search the title) |
+| A | Night on the Docks (Sax) | Kevin MacLeod | CC-BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100137 |
 | B | Jazzy Vibes #36 | Tri-Tachyon | CC-BY 4.0 | https://opengameart.org/content/jazzy-vibes-36-loop-smooth-jazz |
 | C | Rainy Jazz & Traffic | StereoPhysics | CC-BY 4.0 | https://opengameart.org/content/rainy-jazz-traffic |
 
-Credit lines the incompetech songs need: "Title" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0.
+The incompetech licence page links CC BY 4.0. Credit lines its songs need (Burn The World Waltz also names Alexander Nakarada): "Title" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0.
