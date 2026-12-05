@@ -44,7 +44,10 @@ Their words, then the state. Work in this order; commit after each.
 - [ ] "Make it so you can friend people in the account section, see relevant stats, then also add a new leaderboard
       where its friends leaderboard (in the stats page)"
 - [ ] "New How to Play could use a little clean up" (also: match all of the above)
-- [ ] "clean up the overlap on the top box in stats"
+- [x] "clean up the overlap on the top box in stats": a worn banner is its own strip along the top of the card (its art
+      sat under your face, name and rank), and three-figure streaks fit the flame
+- [ ] "after openeing a box, make the \"Use it\" buttom and prompt appear like a chat bubble above the reward so that
+      leaves only the open later and continue opening buttons at the bottom"
 - [ ] Music review: "heres what didnt pass: Ringmaster, Magma Wyrm Phase 2". "these song replacements are for the secret
       bosses" (the song ideas are still coming: don't change secret bosses' music before them). "you can work on the
       looping ones now": my reading is that the other loop proposals passed: those 12 are applied; Ringmaster and Magma

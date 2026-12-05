@@ -204,11 +204,6 @@
 .look-card b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 1.15rem var(--font-body); text-shadow: 0 1px 4px rgba(0, 0, 0, .75); }
 .look-card .bn-lair .bn-boss { opacity: .9; }
 .look-card > .look-plain { background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 92%, #fff), color-mix(in srgb, var(--accent) 45%, #120c22)); }
-.st-who.has-banner { position: relative; isolation: isolate; overflow: hidden; padding: 10px 12px; border-radius: 14px; color: #fff; }
-.st-who.has-banner > .bn { position: absolute; inset: 0; z-index: -1; }
-.st-who.has-banner > .bn::after { content: ""; position: absolute; inset: 0; background: rgba(10, 6, 20, .34); }
-.st-who.has-banner :is(h2, .st-rank) { color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
-.st-who.has-banner .st-rank { background: rgba(0, 0, 0, .45); }
 .st-name { display: flex; align-items: center; gap: 10px; }
 .st-name .pi { --pi: 36px; }
 
