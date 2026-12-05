@@ -3,6 +3,17 @@
 Update this file with everything you have to do and every time you complete something, check it off. It will be
 deleted after everything is done.
 
+## Paused here (2026-12-04, usage low)
+
+- [ ] **Next big request:** Supercharged Glitch and the new music, saved word for word in
+      [docs/NEXT-REQUEST-glitch-and-music.md](docs/NEXT-REQUEST-glitch-and-music.md). Not started.
+- [ ] **Ability video** (every player ability, boss move and corruption trick/spell/seep, 245 clips, 1 s of quiet
+      after each, into docs/): recorder written and piloted, full run not started. It's in `tools/ability-video/`
+      (local only): `node rec.mjs all` from a folder holding `ffmpeg.txt` (path to imageio_ffmpeg's ffmpeg); its
+      `S` constant points at the old scratchpad, change it first. Server on 8090. Each run records what's missing for
+      up to 28 minutes, so repeat until nothing is left (about 1.7 hours in all), then join the clips world by world.
+      To fix in the pilot: Hollow's third ability never settles (its notice stays up).
+
 ## Requests of 2026-12-04, evening (the user is away: "keep working until usage is gone ... if you run out of things to do, open progress.md and get as far as you can")
 
 - [x] "make creative new boss backgrounds for every boss fight": a painted lair for all 20 bosses (js/lairs.js and
