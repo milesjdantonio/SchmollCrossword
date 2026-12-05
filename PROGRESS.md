@@ -3,6 +3,21 @@
 Update this file with everything you have to do and every time you complete something, check it off. It will be
 deleted after everything is done.
 
+## Supercharged Glitch (started 2026-12-05)
+
+The request is word for word in [docs/NEXT-REQUEST-glitch-and-music.md](docs/NEXT-REQUEST-glitch-and-music.md).
+Design: a new world `overdrive` ("Neon Overdrive", boss "Supercharged Glitch") that takes the Neon Arcade's place.
+- It spawns once library level 4 is open (library 3 cleared), or with the beta's Unlock All. The next time the Atlas
+  opens, its scene plays: Glitch supercharges and steals the Arcade page back (`data.heists.overdrive` when seen).
+- It sits where the Arcade was on the road and in the Atlas; later worlds stay open. Both looks are in the world
+  picker. Progress counts drop the Arcade's 5 levels (shown glitched) until the new boss is beaten.
+- 5 levels (corruption on 1-4), 4 abilities (one a level), a one-phase glass-cannon boss with 10 moves (solves and
+  attacks faster; every word you finish knocks letters off its board), its song "Great Boss". Companion: Bit.
+
+Order (commit after each): [x] server and puzzles  [ ] world, spawn, counting  [ ] scene, Atlas swap and look
+[ ] corruption  [ ] boss, moves, abilities, music  [ ] companion text and rewards  [ ] tests and browser pass
+[ ] its own video
+
 ## Performance and boss backgrounds (2026-12-04, after usage reset)
 
 - [x] Performance (the user: "a major drop in performance recently"): Home's moving leaderboard banners and icons and

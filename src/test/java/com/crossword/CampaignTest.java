@@ -108,7 +108,8 @@ class CampaignTest {
         String json = Campaign.mapJson();
         assertTrue(json.startsWith("[{\"world\":\"paper\",\"levelList\":[1,2,3,4,5],\"levels\":[\"easy\",\"easy\",\"easy\",\"easy\",\"easy\"],\"sizes\":[5,5,5,5,5],\"lessons\":["));
         assertTrue(json.contains("{\"world\":\"space\",\"levelList\":[1,2,3,4,5],\"levels\":[\"expert\",\"expert\",\"expert\",\"expert\",\"expert\"],\"sizes\":[7,7,7,7,9],\"lessons\":["));
-        assertTrue(json.endsWith("\"phase2\":[\"expert\",9],\"phases\":[[\"expert\",9],[\"expert\",9],[\"expert\",9],[\"expert\",9]]}]"), "the last world (the secret Celestial Rift, after the Void) has 5 phases");
+        assertTrue(json.contains("\"phase2\":[\"expert\",9],\"phases\":[[\"expert\",9],[\"expert\",9],[\"expert\",9],[\"expert\",9]]}"), "the secret bosses with 5 phases");
+        assertTrue(json.endsWith("\"phases\":[]}]"), "the last section (Neon Overdrive) has one phase");
     }
 
     @Test

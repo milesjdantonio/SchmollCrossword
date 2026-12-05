@@ -90,7 +90,7 @@ public class Lesson {
         Map.entry("library", "books and ghost stories"), Map.entry("volcano", "fire and the earth"), Map.entry("space", "outer space"),
         Map.entry("rift", "angels, heaven and the stars"), Map.entry("hollow", "giant trees, nuts and forest animals"),
         Map.entry("atlantis", "sunken cities, sea myths and the deep"), Map.entry("dunes", "sand, deserts and buried things"),
-        Map.entry("cave", "caves, rock and lava"));
+        Map.entry("cave", "caves, rock and lava"), Map.entry("overdrive", "electricity, speed and computers"));
 
     // The course: each world's four lessons (levels 1-4), easiest skills first. Skills come back later, harder,
     // in bigger grids with tougher words. Level 5 (the boss) reviews the world's four.
@@ -115,7 +115,9 @@ public class Lesson {
         Map.entry("hollow",   List.of("theme", "wordplay", "double", "speed")),
         Map.entry("atlantis", List.of("long", "theme", "misdirection", "double")),
         Map.entry("dunes",    List.of("misdirection", "long", "wordplay", "speed")),
-        Map.entry("cave",     List.of("long", "wordplay", "mixed", "clean")));
+        Map.entry("cave",     List.of("long", "wordplay", "mixed", "clean")),
+        // the Neon Arcade made over: its lessons again, harder and faster
+        Map.entry("overdrive", List.of("misdirection", "parts", "wordplay", "speed")));
 
     // A level's lesson. Level 5 is the boss's review: null skill, and the four lessons in `review`.
     record Level(Skill skill, int round, List<Skill> review) {

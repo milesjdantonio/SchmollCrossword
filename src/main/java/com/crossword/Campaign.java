@@ -2,6 +2,7 @@ package com.crossword;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /*
  * Campaign mode: a map of 15 worlds, travelled in order from easy to hard.
@@ -51,14 +52,19 @@ public class Campaign {
     //   atlantis  off the Coral Reef: Atlantis and Poseidon
     //   dunes     off the Desert: the Sunken Dunes and the Sandworm
     //   cave      off Volcano Island: the Lava Cave and the Lava Beast
+    //   overdrive Neon Overdrive and the Supercharged Glitch: not a world off to the side but the Neon Arcade made over
+    //             (REMIX): once it appears it takes the Arcade's place on the road. One phase, no Everbook page of its own.
     // (new ones go at the end: a level's seed comes from its place in ALL)
     static final List<Section> SECRET = List.of(
         new Section("rift",     "expert",    9, "expert",    9),
         new Section("hollow",   "challenge", 6, "challenge", 7),
         new Section("atlantis", "challenge", 7, "expert",    7),
         new Section("dunes",    "expert",    7, "expert",    9),
-        new Section("cave",     "expert",    9, "expert",    9)
+        new Section("cave",     "expert",    9, "expert",    9),
+        new Section("overdrive","expert",    7, "expert",    7)
     );
+    // the made-over worlds, and the world whose place each one takes
+    static final Map<String, String> REMIX = Map.of("overdrive", "arcade");
     // every section, the 15 worlds then the secret one
     static final List<Section> ALL = all();
     private static List<Section> all() {
@@ -119,6 +125,7 @@ public class Campaign {
             case "rift", "cave" -> { return 5; }
             case "atlantis", "dunes" -> { return 3; }
             case "hollow" -> { return 2; }
+            case "overdrive" -> { return 1; }                    // a glass cannon: one fast, fragile phase
             default -> { }
         }
         int i = SECTIONS.indexOf(section), last = SECTIONS.size() - 1;
@@ -164,7 +171,8 @@ public class Campaign {
             Section s = ALL.get(i);
             if (i > 0) sb.append(",");
             sb.append("{\"world\":\"").append(s.world()).append("\"");
-            if (secret(s)) sb.append(",\"secret\":true");
+            if (REMIX.containsKey(s.world())) sb.append(",\"remix\":\"").append(REMIX.get(s.world())).append("\"");
+            else if (secret(s)) sb.append(",\"secret\":true");
             sb.append(",\"levelList\":").append(levels(s).toString().replace(" ", ""));
             sb.append(",\"levels\":[");
             for (int level = 1; level <= LEVELS; level++) {
