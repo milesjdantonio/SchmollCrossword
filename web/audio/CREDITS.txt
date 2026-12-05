@@ -81,9 +81,6 @@ All from https://opengameart.org/content/<page>
   dunes.mp3       Epic Boss Battle                              Juhani Junkala (SubspaceAudio)        boss-battle-music
   dunes-p2.mp3    Super Action Chiptunes, Stages 6 and 7        Juhani Junkala (SubspaceAudio)        12-music-loops
                   (the two stages of one pack, brought to one tempo and joined)
-  The Lava Beast (the Lava Cave) (a secret world; its first four phases are composed, below):
-  cave-p5.mp3     Stage F, Forged in Metal                      Juhani Junkala (SubspaceAudio)        12-music-loops
-                  (his "bgm_stage_F (faster)" read note by note and arranged for metal band and orchestra)
   (Poseidon's first two phases are composed too, as is the Sandworm's third: see below.)
 
 Composed for this game (composed by Claude as MIDI, played with the GeneralUser GS SoundFont by S. Christian Collins,
@@ -115,6 +112,7 @@ FluidSynth):
   cave-p4.mp3     The End of All Things: its fourth phase, 186 bpm: all the earlier themes, half-time breakdowns, a quiet
                   middle, and an ending that resolves in D major before the dread returns
   (Guitars: the sample set's clean guitar run through an amplifier and speaker written for the game.)
+  cave-p5.mp3     The Mountain's Heart: its last phase, 180 bpm in F# minor, a half-time breakdown into blast beats
   secret-<world>.mp3  Played when a secret world is found: a low hit and a swell, then a slow dark loop
                   (contrabass drone, strings, choir, a tolling bell, timpani heartbeats). secret-cave: The Mountain
                   Wakes (C Phrygian, taiko, low brass, bassoon); secret-atlantis: Under the Sea Floor (D minor, harp,

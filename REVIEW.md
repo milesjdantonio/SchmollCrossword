@@ -429,8 +429,9 @@ I built in code, closer to metal but not a real player.
 
 - [ ] **Lava Beast 1-4:** Heart of the Volcano (126 bpm), Cataclysmic Eruption (168), Infernal Apocalypse (178), The
       End of All Things (186). One riff runs through all four, and a melody that starts low in phase 1.
-- [ ] **Lava Beast 5:** Stage F, Forged in Metal: Junkala's track read note by note (it matched the original 0.84 of
-      1 on notes, bar by bar), then arranged for guitars, drums, choir and brass at its own 204 bpm.
+- [x] **Lava Beast 5:** you chose to keep the song from before, so it's back and Stage F, Forged in Metal is out. Its
+      old title, "Heart of the Volcano", now belongs to phase 1, so I renamed it **The Mountain's Heart**. Say if you
+      want another name.
 - [ ] **Poseidon 1 and 2:** God of the Deep (126), Wrath of the Tides (156, the same theme twice as fast and darker).
 - [ ] **Sandworm 3:** The Devourer (155).
 - [ ] **Guitar sound:** the bottom of the page has Lava phase 1 with my built amp (in the game) and with the sample

@@ -454,12 +454,12 @@
  },
  "cave-p5": {
   "file": "cave-p5.mp3",
-  "hit": 7.0588,
-  "loopStart": 7.5588,
-  "loopEnd": 78.1471,
-  "title": "Stage F, Forged in Metal",
-  "author": "Juhani Junkala (SubspaceAudio), arranged for the game",
-  "page": "12-music-loops"
+  "hit": 6.6667,
+  "loopStart": 6.6667,
+  "loopEnd": 49.3333,
+  "title": "The Mountain's Heart",
+  "author": "Composed for the game",
+  "page": "composed"
  },
  "secret-cave": {
   "file": "secret-cave.mp3",

@@ -222,12 +222,6 @@
    "page": "12-music-loops"
   },
   {
-   "file": "cave-p5.mp3",
-   "title": "Stage F, Forged in Metal",
-   "author": "Juhani Junkala (SubspaceAudio), arranged for the game",
-   "page": "12-music-loops"
-  },
-  {
    "file": "atlantis-p3.mp3",
    "title": "Super Action Chiptunes, Stage 9",
    "author": "Juhani Junkala (SubspaceAudio)",
@@ -774,6 +768,7 @@
   "Cataclysmic Eruption (the Lava Beast's second phase)",
   "Infernal Apocalypse (the Lava Beast's third phase)",
   "The End of All Things (the Lava Beast's fourth phase)",
+  "The Mountain's Heart (the Lava Beast's last phase)",
   "The Mountain Wakes (finding the Lava Cave)",
   "Under the Sea Floor (finding Atlantis)",
   "Something in the Roots (finding the Great Hollow)",

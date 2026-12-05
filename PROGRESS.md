@@ -1135,4 +1135,7 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       `boss-music/drafts/composed-2026-12-04/` (studio.py, lava.py, orch.py, stage_f.py; demo_page.py fills
       /demo/loops.html). Don't rerun compose_secret.py: it would overwrite all of these.
 - [x] Magma Wyrm 2 loop B and Ringmaster option D applied (the user's picks).
-- [ ] Then Supercharged Glitch and its video (the boss background pick came: B, done).
+- [x] Then Supercharged Glitch and its video (the boss background pick came: B, done).
+- [x] Lava Beast 5 is the song from before again ("keep the before"), retitled The Mountain's Heart.
+- [ ] Compose anew from recordings: Poseidon 3 (keep Stage 9's intro: `build_oga.build_up`), Sandworm 3 (from dunes and
+      dunes-p2), Lava 3 and 4 (from other songs). Draft first, and not while a video is recording.
