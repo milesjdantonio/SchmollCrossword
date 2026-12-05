@@ -812,21 +812,6 @@
     // =========================================================================================
     // Robot Factory: Mega Unit X
     // =========================================================================================
-    // System Lock: steel clamps slam shut around your word, a red laser grid locks it, a LOCKED hologram flickers on
-    D("m-lock", async c => {
-        await settle();
-        const cells = cellsOf("#board .cell.in-word").map(rect), b = cells.length ? { left: Math.min(...cells.map(r => r.left)), right: Math.max(...cells.map(r => r.right)), top: Math.min(...cells.map(r => r.top)), bottom: Math.max(...cells.map(r => r.bottom)) } : board();
-        add({ life: 1.8, draw(ctx, k, t) {
-            const slam = ease(Math.min(1, k * 4)), a = fade(k, 0.8);
-            ctx.globalAlpha = a; ctx.fillStyle = "#8a95a3"; ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2;
-            ctx.fillRect(b.left - 14 - (1 - slam) * 60, b.top - 6, 12, b.bottom - b.top + 12); ctx.strokeRect(b.left - 14 - (1 - slam) * 60, b.top - 6, 12, b.bottom - b.top + 12);
-            ctx.fillRect(b.right + 2 + (1 - slam) * 60, b.top - 6, 12, b.bottom - b.top + 12); ctx.strokeRect(b.right + 2 + (1 - slam) * 60, b.top - 6, 12, b.bottom - b.top + 12);
-            if (slam >= 1) { ctx.strokeStyle = "rgba(255,60,60,.8)"; ctx.lineWidth = 1.5; for (let y = b.top; y <= b.bottom; y += 8) { ctx.beginPath(); ctx.moveTo(b.left, y); ctx.lineTo(b.right, y); ctx.stroke(); }
-                if (Math.sin(t * 30) > -0.3) { ctx.fillStyle = "#ff3b3b"; ctx.font = "900 16px monospace"; ctx.textAlign = "center"; ctx.fillText("LOCKED", (b.left + b.right) / 2 + 10, b.top - 12); ctx.drawImage(Glyph.sprite("lock", 48), (b.left + b.right) / 2 - 52, b.top - 30, 20, 20); } }
-        } });
-        setTimeout(() => { FX.shake(6, 200); tone({ f: 180, f2: 90, d: 0.12, v: 0.25, type: "square" }); }, K.still() ? 0 : 400);
-        await wait(1400);
-    });
     // Static: a wall of TV static floods your board with scan lines rolling and crackling
     D("m-static", async c => {
         const b = board();
@@ -837,70 +822,79 @@
         } });
         await wait(1500);
     });
-    // Reboot: a power-down: the board blinks to a reboot spinner, sparks fly off your locked letters, two blink out
-    D("m-unlock", async c => {
-        const o = boardMid(), ghosts = letterGhosts(c.cells);
-        add({ life: 1.5, draw(ctx, k, t) {
-            ctx.globalAlpha = Math.sin(k * Math.PI);
-            ctx.strokeStyle = "#7ae0ff"; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(o.x, o.y, 34, t * 6, t * 6 + 4.6); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(o.x, o.y - 50); ctx.lineTo(o.x, o.y - 26); ctx.stroke();
+    // Autocorrect: the robot "helpfully" squiggles under your letters and flings its suggestions at them
+    D("m-autocorrect", async c => {
+        await settle();
+        const f = from(c), cells = els("#board .cell").sort(() => Math.random() - 0.5).slice(0, 7), b = board();
+        cells.forEach((p, i) => setTimeout(() => {
+            bolt(f, p, { color: "#ff5c6c", width: 1.5, life: 0.3, branches: 0 });
+            add({ life: 1.2, draw(ctx, k) { ctx.globalAlpha = fade(k, 0.6); ctx.strokeStyle = "#ff3b5c"; ctx.lineWidth = 2.5; ctx.beginPath();
+                for (let x = -16; x <= 16; x += 2) ctx.lineTo(p.x + x, p.y + 15 + Math.sin(x * 0.8) * 3);
+                ctx.stroke(); } });
+        }, K.still() ? 0 : i * 90));
+        add({ life: 1.7, draw(ctx, k) {
+            const y = b.top - 22 - ease(Math.min(1, k * 3)) * 8; ctx.globalAlpha = fade(k, 0.75);
+            ctx.fillStyle = "#fff"; ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect((b.left + b.right) / 2 - 78, y - 15, 156, 30, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#2b2233"; ctx.font = "800 14px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("Did you mean…?", (b.left + b.right) / 2, y + 1);
         } });
-        flash("#000", 150, 0.35);
-        els("#board .cell").slice(0, 0);
-        pts(c).forEach(p => { bolt({ x: p.x, y: p.y - 30 }, p, { color: "#7ae0ff", width: 2, life: 0.4, branches: 1 }); spray(p, 10, { color: ["#7ae0ff", "#fff"], shape: "streak", speed: [100, 260], size: [1.5, 2.5], g: 300, life: [0.3, 0.6], add: true }); });
+        await wait(1500);
+    });
+    // Laser Grid: two emitters unfold at the board's corners and rake red targeting beams across it
+    D("m-lasers", async c => {
+        const b = board();
+        add({ life: 1.9, draw(ctx, k, t) {
+            const open = ease(Math.min(1, k * 3)), a = fade(k, 0.8); ctx.globalAlpha = a;
+            for (const [ex, ey, dir] of [[b.left - 16, b.top - 16, 1], [b.right + 16, b.top - 16, -1]]) {
+                ctx.fillStyle = "#6d7888"; ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(ex, ey, 14 * open, 0, TAU); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = "#ff2b3b"; ctx.beginPath(); ctx.arc(ex, ey, 5 * open, 0, TAU); ctx.fill();
+                if (open >= 1) { const tx = lerp(b.left, b.right, (Math.sin(t * 4 * dir) + 1) / 2), ty = lerp(b.top, b.bottom, (Math.cos(t * 3.1 * dir) + 1) / 2);
+                    ctx.save(); ctx.globalCompositeOperation = "lighter"; stroke(ctx, [[ex, ey], [tx, ty]], 2, "#ff8a93", "#ff1f33"); ctx.beginPath(); ctx.arc(tx, ty, 6, 0, TAU); ctx.stroke(); ctx.restore(); }
+            }
+        } });
+        tone({ f: 600, f2: 1300, d: 0.5, v: 0.04, type: "triangle" });
+        await wait(1500);
+    });
+    // Captcha: the robot deals a fan of test tiles that slam down over your board
+    D("m-captcha", async c => {
+        const f = from(c), o = boardMid(), b = board(), s = Math.min(b.width, b.height) / 4;
+        await Promise.all(Array.from({ length: 9 }, (_, i) => new Promise(async res => {
+            await wait(i * 55);
+            const p = { x: o.x + (i % 3 - 1) * s, y: o.y + (Math.floor(i / 3) - 1) * s }, ch = String.fromCharCode(65 + Math.floor(rnd(0, 26)));
+            await lob(f, p, { life: 0.4, height: 70, drawFn: (ctx, x, y, k) => { ctx.save(); ctx.translate(x, y); ctx.rotate((1 - k) * 5); ctx.fillStyle = "#eef2f7"; ctx.strokeStyle = "#3f6fd8"; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(-18, -18, 36, 36, 6); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = "#2b2233"; ctx.font = "900 20px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(ch, 0, 1); ctx.restore(); } });
+            ring(p, { color: "#3f6fd8", r: 28, width: 3 });
+            res();
+        })));
+        FX.shake(5, 200);
+        await wait(250);
+    });
+    // Power Drain: the charge is sucked out of your board into the robot, and the light goes with it
+    D("m-powerdrain", async c => {
+        const f = from(c), cells = els("#board .cell").sort(() => Math.random() - 0.5).slice(0, 14);
+        flash("#000", 700, 0.45);
+        await Promise.all(cells.map((p, i) => new Promise(async res => { await wait(i * 55); await shot(p, f, { color: "#8dff6b", size: 5, life: 0.5, trail: 12 }); res(); })));
+        implode(f, { color: "#8dff6b", r: 120, life: 0.5 });
         await wait(400);
-        await leave(ghosts, "zap", { stagger: 80 });
     });
-    // Firewall (the boss's): a red hexagon shield grid locks down over your items, crackling
-    D("m-itemlock", async c => {
-        const bar = rect($(".cm-items") || myBoard());
+    // Factory Reset: a great cog winds down over your board, a progress bar fills, and your finished words are scrapped
+    D("m-factory", async c => {
+        const o = boardMid(), b = board(), ghosts = letterGhosts(c.cells), r = Math.min(b.width, b.height) * 0.28;
         add({ life: 2, draw(ctx, k, t) {
-            const g2 = ease(Math.min(1, k * 2.5)); ctx.globalAlpha = fade(k, 0.8);
-            ctx.strokeStyle = "rgba(255,60,80,.9)"; ctx.lineWidth = 2; ctx.shadowColor = "#ff3b5c"; ctx.shadowBlur = 10;
-            for (let x = bar.left; x < bar.left + bar.width * g2; x += 26) for (let y = bar.top, row = 0; y < bar.bottom; y += 22, row++) { ctx.beginPath(); for (let i = 0; i < 6; i++) ctx.lineTo(x + (row % 2 ? 13 : 0) + Math.cos(i * TAU / 6) * 13, y + Math.sin(i * TAU / 6) * 13); ctx.closePath(); ctx.stroke(); }
-            ctx.fillStyle = `rgba(255,60,80,${0.15 + Math.sin(t * 20) * 0.05})`; ctx.fillRect(bar.left, bar.top, bar.width * g2, bar.height);
+            ctx.globalAlpha = Math.sin(k * Math.PI);
+            ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(-t * 2.4); ctx.fillStyle = "rgba(120,140,165,.92)"; ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 3; ctx.beginPath();
+            for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, d = Math.floor(i / 2) % 2 ? r : r * 1.22; ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d); }
+            ctx.closePath(); ctx.moveTo(r * 0.45, 0); ctx.arc(0, 0, r * 0.45, 0, TAU, true); ctx.fill(); ctx.stroke(); ctx.restore();
+            ctx.fillStyle = "#12161f"; ctx.fillRect(b.left, o.y + r * 1.4, b.width, 12); ctx.fillStyle = "#7ae0ff"; ctx.fillRect(b.left + 2, o.y + r * 1.4 + 2, (b.width - 4) * Math.min(1, k * 1.8), 8);
         } });
-        tone({ f: 200, f2: 400, d: 0.4, v: 0.08, type: "sawtooth" });
-        await wait(1500);
-    });
-    // Data Wipe: a scanner beam sweeps your board and the clue numbers dissolve into floating binary
-    D("m-numberless", async c => {
-        const b = board(), nums = cellsOf("#board .num, #board .cell-num, #board .number").map(mid);
-        add({ life: 1.4, draw(ctx, k) { const y = lerp(b.top - 10, b.bottom + 10, k); ctx.globalCompositeOperation = "lighter"; const g = ctx.createLinearGradient(0, y - 30, 0, y); g.addColorStop(0, "transparent"); g.addColorStop(1, "rgba(80,220,255,.6)"); ctx.fillStyle = g; ctx.fillRect(b.left - 10, y - 30, b.width + 20, 30); ctx.fillStyle = "#bff3ff"; ctx.fillRect(b.left - 10, y, b.width + 20, 2); } });
-        const list = nums.length ? nums : Array.from({ length: 12 }, () => ({ x: rnd(b.left, b.right), y: rnd(b.top, b.bottom) }));
-        list.forEach(p => setTimeout(() => spray(p, 4, { color: "#7ae0ff", shape: "text", text: ["0", "1"], font: "monospace", speed: [20, 60], angle: -Math.PI / 2, spread: 0.6, size: [10, 14], g: -60, life: [0.8, 1.2] }), K.still() ? 0 : ((p.y - b.top) / b.height) * 1200));
-        await wait(1500);
+        await wait(1000);
+        FX.shake(9, 300); flash("#bfefff", 180, 0.5);
+        pts(c).forEach(p => spray(p, 8, { color: ["#9aa7b8", "#7ae0ff"], shape: "crumb", speed: [120, 300], size: [3, 5], g: 700, life: [0.5, 0.9] }));
+        await leave(ghosts, "zap", { stagger: 50 });
     });
 
     // =========================================================================================
     // Volcano Island: Magma Wyrm
     // =========================================================================================
-    // Eruption: the wyrm erupts: glowing lava bombs arc high and smash down on two spots of your board
-    D("m-eruption", async c => {
-        const ghosts = letterGhosts(c.cells), ps = pts(c), f = from(c), b = board();
-        const spots = ps.length ? [ps[0], ps[Math.floor(ps.length / 2)] || ps[0]] : [{ x: rnd(b.left, b.right), y: rnd(b.top, b.bottom) }, { x: rnd(b.left, b.right), y: rnd(b.top, b.bottom) }];
-        spray(f, 30, { color: ["#ffcf3f", "#ff6a00", "#ff3d00"], shape: "ember", speed: [200, 500], angle: -Math.PI / 2, spread: 0.6, size: [2, 4], g: 600, life: [0.6, 1.1] });
-        await Promise.all(spots.map((p, i) => new Promise(async res => {
-            await wait(i * 200);
-            await lob(f, p, { life: 0.7, height: 320, trail: "rgba(255,120,30,.8)", drawFn: (ctx, x, y) => { const g = ctx.createRadialGradient(x - 4, y - 4, 0, x, y, 16); g.addColorStop(0, "#fff3a0"); g.addColorStop(0.4, "#ff9f1c"); g.addColorStop(1, "#7a1f0a"); ctx.fillStyle = g; ctx.shadowColor = "#ff6a00"; ctx.shadowBlur = 24; ctx.beginPath(); ctx.arc(x, y, 14, 0, TAU); ctx.fill(); } });
-            FX.shake(10, 300); glow(p, { color: "#ff6a00", r: 110 }); ring(p, { color: "#ffcf3f", r: 90, width: 8 });
-            spray(p, 30, { color: ["#ffcf3f", "#ff6a00", "#2b2233"], shape: "crumb", speed: [150, 420], size: [3, 6], g: 800, life: [0.5, 1] });
-            tone({ f: 90, f2: 40, d: 0.35, v: 0.3 });
-            res();
-        })));
-        await leave(ghosts, "burn", { stagger: 30 });
-    });
-    // Heatwave: heat haze rises off your Check and Reveal buttons, which glow red-hot and smoke
-    D("m-heatwave", async c => {
-        const hl = rect($("#helpers") || myBoard());
-        add({ life: 2, draw(ctx, k, t) {
-            ctx.globalAlpha = Math.sin(k * Math.PI);
-            const g = ctx.createLinearGradient(0, hl.top, 0, hl.bottom); g.addColorStop(0, "rgba(255,90,31,.15)"); g.addColorStop(1, "rgba(255,40,0,.45)"); ctx.fillStyle = g; ctx.fillRect(hl.left, hl.top, hl.width, hl.height);
-            ctx.strokeStyle = "rgba(255,180,120,.6)"; ctx.lineWidth = 2; for (let i = 0; i < 6; i++) { const x0 = hl.left + (i + 0.5) * hl.width / 6; ctx.beginPath(); for (let y = hl.bottom; y > hl.top - 80; y -= 8) ctx.lineTo(x0 + Math.sin(y / 10 + t * 8 + i) * 6, y); ctx.stroke(); }
-        } });
-        for (let i = 0; i < 6; i++) setTimeout(() => spray({ x: rnd(hl.left, hl.right), y: hl.top }, 3, { color: "rgba(140,130,130,.6)", shape: "glow", speed: [10, 40], angle: -Math.PI / 2, spread: 0.5, size: [6, 10], g: -60, life: [1, 1.4] }), K.still() ? 0 : i * 200);
-        await wait(1500);
-    });
     // Pressure Build: (on the boss) magma pressure builds inside the wyrm: glowing cracks spread, rings close in, it rumbles
     D("m-powerup", async c => {
         const p = from(c), r = rect(portrait() || c.area), cracks = Array.from({ length: 7 }, () => { const a = rnd(0, TAU); return jag(p, { x: p.x + Math.cos(a) * r.width * 0.45, y: p.y + Math.sin(a) * r.height * 0.45 }, 0.3, 4); });
@@ -910,21 +904,71 @@
         await wait(1400);
         glow(p, { color: "#ff6a00", r: 160 });
     });
-    // Fresh Lava: (on the boss's board) the wyrm spits streams of lava that write its letters in a flash
-    D("m-heal", async c => {
-        const f = from(c), bb = rect(bossBoard()), targets = Array.from({ length: 4 }, () => ({ x: rnd(bb.left + 10, bb.right - 10), y: rnd(bb.top + 10, bb.bottom - 10) }));
-        await Promise.all(targets.map((p, i) => new Promise(async res => { await wait(i * 120); await shot(f, p, { color: "#ff6a00", size: 7, life: 0.4 }); glow(p, { color: "#ff9f1c", r: 40, life: 0.4 }); spray(p, 8, { color: ["#ffcf3f", "#ff6a00"], shape: "ember", speed: [40, 140], size: [1.5, 2.5], g: 200, life: [0.3, 0.6] }); res(); })));
-    });
-    // Scorched Earth: fire sweeps around your board's edge and black ash snows down; your words will feed the wyrm
-    D("m-toll", async c => {
-        const b = board(), f = from(c);
-        add({ life: 2, draw(ctx, k, t) {
-            ctx.globalAlpha = fade(k, 0.75); ctx.globalCompositeOperation = "lighter";
-            for (let x = b.left; x <= b.right; x += 12) for (const y of [b.top, b.bottom]) { const h = 10 + Math.abs(Math.sin(t * 10 + x * 0.1)) * 18; const g = ctx.createRadialGradient(x, y, 0, x, y, h); g.addColorStop(0, "rgba(255,200,80,.8)"); g.addColorStop(1, "rgba(255,40,0,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, h, 0, TAU); ctx.fill(); }
+    // Wyrm's Gaze: a vast slit-pupilled eye heaves open over your board and looks straight down at it
+    const wyrmEye = (ctx, x, y, w, open, look) => {
+        const h = w * 0.46 * open;
+        ctx.save(); ctx.translate(x, y);
+        ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.quadraticCurveTo(0, -h, w / 2, 0); ctx.quadraticCurveTo(0, h, -w / 2, 0); ctx.closePath();
+        const g = ctx.createRadialGradient(0, 0, 4, 0, 0, w / 2); g.addColorStop(0, "#fff08a"); g.addColorStop(0.45, "#ff9f1c"); g.addColorStop(1, "#7a1500");
+        ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = "#2b120a"; ctx.stroke(); ctx.clip();
+        ctx.fillStyle = "#120500"; ctx.beginPath(); ctx.ellipse(look, 0, w * 0.045, w * 0.2, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.arc(look + w * 0.07, -w * 0.06, w * 0.018, 0, TAU); ctx.fill();
+        ctx.restore();
+    };
+    D("m-gaze", async c => {
+        const o = boardMid(), b = board();
+        add({ life: 2.1, draw(ctx, k, t) {
+            const open = Math.min(1, ease(Math.min(1, k * 2.4)) * (k > 0.82 ? (1 - k) / 0.18 : 1));
+            ctx.globalAlpha = fade(k, 0.85); wyrmEye(ctx, o.x, o.y, b.width * 1.1, Math.max(0.03, open), Math.sin(t * 3.4) * b.width * 0.09);
         } });
-        burst(Array.from({ length: 40 }, () => ({ x: rnd(b.left, b.right), y: b.top - rnd(0, 80), vx: rnd(-20, 20), vy: rnd(30, 80), life: 2, size: rnd(2, 4), color: pick(["#2b2233", "#4a3a3a", "#6b5a55"]), shape: "crumb", vr: rnd(-3, 3), wob: [3, 40], ph: rnd(0, 6) })));
-        setTimeout(() => shot(boardMid(), f, { color: "#ff7a1f", size: 6, life: 0.6 }), K.still() ? 0 : 900);
-        await wait(1600);
+        setTimeout(() => FX.shake(5, 400), K.still() ? 0 : 500);
+        await wait(1700);
+    });
+    // Wildfire: the wyrm spits sparks that catch on your letters
+    D("m-wildfire", async c => {
+        await settle();
+        const f = from(c), lit = els("#board .cell.wildfire"), ps = lit.length ? lit : [boardMid()];
+        await Promise.all(ps.map((p, i) => new Promise(async res => {
+            await wait(i * 160);
+            await lob(f, p, { life: 0.55, height: 150, trail: "rgba(255,150,40,.8)", drawFn: (ctx, x, y) => { ctx.fillStyle = "#fff3a0"; ctx.beginPath(); ctx.arc(x, y, 7, 0, TAU); ctx.fill(); } });
+            glow(p, { color: "#ff7a1f", r: 70 }); spray(p, 22, { color: ["#ffd23f", "#ff6a00", "#ff3d00"], shape: "ember", speed: [60, 220], angle: -Math.PI / 2, spread: 1.6, size: [2, 4], g: -80, life: [0.5, 1.1] });
+            res();
+        })));
+        await wait(500);
+    });
+    // Wyrm Eggs: scaly eggs arc out of the wyrm and thud down onto your board
+    D("m-eggs", async c => {
+        await settle();
+        const f = from(c), nest = els("#board .cell.egg"), ps = nest.length ? nest : [boardMid()];
+        const egg = (ctx, x, y, a) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = "#c8452a"; ctx.strokeStyle = "#2b120a"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(0, 0, 14, 18, 0, 0, TAU); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = "#ffb04a"; ctx.lineWidth = 2; for (const dy of [-7, 1, 9]) { ctx.beginPath(); ctx.arc(-5, dy, 5, 0, Math.PI); ctx.arc(5, dy, 5, 0, Math.PI); ctx.stroke(); } ctx.restore(); };
+        await Promise.all(ps.map((p, i) => new Promise(async res => {
+            await wait(i * 220);
+            await lob(f, p, { life: 0.75, height: 240, drawFn: (ctx, x, y, k) => egg(ctx, x, y, k * 7) });
+            FX.shake(8, 220); ring(p, { color: "#ff9f1c", r: 48, width: 5 }); spray(p, 14, { color: ["#8a5a3a", "#c9a06a"], shape: "crumb", speed: [80, 220], size: [2, 4], g: 700, life: [0.4, 0.8] });
+            res();
+        })));
+        await wait(300);
+    });
+    // Devour: a pair of jaws opens round your word, hangs a moment, and crashes shut on it
+    D("m-devour", async c => {
+        const ghosts = letterGhosts(c.cells), ps = pts(c), b = board();
+        const xs = ps.map(p => p.x), ys = ps.map(p => p.y), o = ps.length ? { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 } : boardMid();
+        const w = Math.min(b.width * 1.15, Math.max(170, ps.length ? Math.max(...xs) - Math.min(...xs) + 150 : b.width * 0.7));
+        const jaw = (ctx, y, up) => {
+            ctx.save(); ctx.translate(o.x, y); ctx.scale(1, up);
+            ctx.fillStyle = "#b8361c"; ctx.strokeStyle = "#2b120a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.quadraticCurveTo(-w * 0.3, -w * 0.3, 0, -w * 0.32); ctx.quadraticCurveTo(w * 0.3, -w * 0.3, w / 2, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#fff6e0"; ctx.lineWidth = 2; for (let i = 0; i < 9; i++) { const x = -w / 2 + (i + 0.5) * w / 9; ctx.beginPath(); ctx.moveTo(x - w / 22, -2); ctx.lineTo(x, (i % 2 ? 22 : 34)); ctx.lineTo(x + w / 22, -2); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+            ctx.restore();
+        };
+        add({ life: 1.5, draw(ctx, k) {
+            const shut = k < 0.45 ? 0 : Math.min(1, (k - 0.45) / 0.12), gap = lerp(w * 0.38, 4, ease(shut)) + (k < 0.45 ? Math.sin(k * 18) * 4 : 0);
+            ctx.globalAlpha = Math.min(1, k * 5) * fade(k, 0.8); jaw(ctx, o.y - gap, 1); jaw(ctx, o.y + gap, -1);
+        } });
+        await wait(850);
+        FX.shake(14, 450); flash("#ff5a1f", 140, 0.35);
+        spray(o, 34, { color: ["#fff6e0", "#ff6a00", "#2b120a"], shape: "crumb", speed: [180, 460], size: [3, 6], g: 800, life: [0.5, 1] });
+        await leave(ghosts, "burn", { stagger: 25 });
     });
 
     // =========================================================================================

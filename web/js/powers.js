@@ -72,6 +72,17 @@ const Powers = (() => {
     };
     // every boss move's sound, when it lands on you (charge sounds are shared by kind of attack)
     const BSND = {
+        // Mega Unit X
+        autocorrect: () => { [0, 0.09, 0.18].forEach((t, i) => T(M(72 - i * 5), null, "triangle", t, 0.07, 0.09)); T(M(55), M(67), "sine", 0.3, 0.35, 0.14); },
+        lasers: () => { T(300, 1400, "triangle", 0, 0.7, 0.06, { vib: 26 }); T(1400, 200, "sine", 0.7, 0.35, 0.12); T(70, 40, "sine", 0.72, 0.4, 0.25); },
+        captcha: () => { [76, 76, 83].forEach((n, i) => T(M(n), null, "sine", i * 0.13, 0.1, 0.1)); N(500, 500, 0.42, 0.25, 0.08, { q: 6 }); },
+        powerdrain: () => { T(520, 40, "triangle", 0, 1.3, 0.13, { vib: 9 }); N(900, 80, 0.1, 1.1, 0.1, { type: "lowpass" }); },
+        factory: () => { [0, 0.14, 0.28, 0.42].forEach((t, i) => { N(420 - i * 60, 140, t, 0.1, 0.14, { q: 2 }); T(130 - i * 18, 60, "sine", t, 0.16, 0.22); }); T(M(79), M(43), "sine", 0.6, 0.6, 0.09); },
+        // Magma Wyrm
+        gaze: () => { T(52, 62, "sine", 0, 1.5, 0.3, { vib: 4 }); T(M(51), M(50), "triangle", 0.15, 1.2, 0.08, { vib: 6 }); T(M(75), M(76), "sine", 0.5, 0.8, 0.035, { echo: 0.4 }); },
+        wildfire: () => { N(300, 1100, 0, 0.8, 0.16, { type: "lowpass" }); for (let i = 0; i < 9; i++) N(700 + Math.random() * 900, 350, 0.15 + i * 0.09, 0.04, 0.09, { q: 3 }); },
+        eggs: () => { [0, 0.2, 0.4].forEach((t, i) => { T(190 - i * 25, 85, "sine", t, 0.18, 0.28); N(600, 220, t + 0.03, 0.12, 0.1, { q: 2 }); }); },
+        devour: () => { T(95, 38, "triangle", 0, 0.7, 0.2, { vib: 22 }); N(1100, 180, 0.35, 0.2, 0.2, { q: 1 }); T(160, 45, "sine", 0.36, 0.4, 0.35); N(500, 120, 0.55, 0.3, 0.14, { type: "lowpass" }); },
         rubout: () => { for (let i = 0; i < 3; i++) N(700 + i * 300, 300, i * 0.12, 0.3, 0.16, { q: 2 }); T(150, 70, "sine", 0.3, 0.3, 0.3); },
         crumple: () => { for (let i = 0; i < 6; i++) N(1500 + Math.random() * 1500, 600, i * 0.06, 0.3, 0.12, { q: 1.5 }); T(90, 50, "sine", 0.35, 0.3, 0.25); },
         thorns: () => { [0, 0.1, 0.2].forEach(t => T(1400, 300, "sawtooth", t, 0.12, 0.05, { filt: { f: 2000 } })); T(120, 60, "sine", 0.25, 0.4, 0.3); },
@@ -94,12 +105,9 @@ const Powers = (() => {
         confetti: () => { T(100, 50, "sine", 0, 0.3, 0.4); N(500, 3000, 0, 0.5, 0.2, { q: 0.6 }); arp([79, 84, 88], 0.08, "square", 0.1, 0.03); },
         glitch: () => { for (let i = 0; i < 7; i++) T(200 + Math.random() * 1200, null, "square", i * 0.05, 0.05, 0.05, { crush: true }); },
         lag: () => { [76, 74, 72, 69].forEach((n, i) => T(M(n), M(n) * 0.9, "square", i * 0.14, 0.12, 0.04)); T(400, 100, "sawtooth", 0.5, 0.4, 0.04, { filt: { f: 800 } }); },
-        lock: () => { T(M(45), null, "square", 0, 0.12, 0.08, { filt: { f: 900 } }); T(M(45), null, "square", 0.18, 0.12, 0.08, { filt: { f: 900 } }); T(80, 40, "sine", 0.3, 0.3, 0.3); },
         static: () => { N(2500, 2400, 0, 1.2, 0.12, { q: 0.3 }); T(60, 60, "sawtooth", 0, 1.2, 0.04, { filt: { f: 300 } }); },
         haunting: () => { T(300, 600, "sine", 0, 1.4, 0.07, { vib: 30, echo: 0.6 }); T(310, 200, "sine", 0.4, 1.2, 0.05, { vib: 25, echo: 0.6 }); },
         lights: () => { T(M(48), M(36), "sine", 0, 0.6, 0.2); T(1600, 400, "triangle", 0, 0.15, 0.06); },
-        eruption: () => { T(60, 30, "sawtooth", 0, 1.3, 0.2, { filt: { f: 250 } }); N(300, 60, 0, 1.4, 0.4, { type: "lowpass" }); },
-        heatwave: () => { N(200, 2500, 0, 1.2, 0.2, { type: "lowpass" }); T(200, 260, "sawtooth", 0, 1, 0.03, { vib: 12, filt: { f: 700 } }); },
         gravity: () => { T(500, 40, "sine", 0, 1.2, 0.3); T(250, 30, "triangle", 0.1, 1, 0.08); },
         flare: () => { T(400, 3000, "sine", 0, 0.5, 0.06); N(500, 4000, 0, 0.8, 0.2, { q: 0.4 }); T(3000, 300, "triangle", 0.5, 0.8, 0.04, { echo: 0.5 }); },
         collapse: () => { T(200, 30, "sawtooth", 0, 1.1, 0.12, { filt: { f: 400 } }); for (let i = 0; i < 5; i++) T(900 - i * 120, 300, "square", 0.2 + i * 0.12, 0.06, 0.04); },
@@ -137,15 +145,10 @@ const Powers = (() => {
         comboban: () => { T(400, 120, "square", 0, 0.3, 0.08, { crush: true }); T(300, 90, "square", 0.25, 0.3, 0.08, { crush: true }); },
         echo: () => { for (let i = 0; i < 4; i++) T(M(76), null, "square", i * 0.15, 0.08, 0.06 * (1 - i * 0.2), { echo: 0.4 }); },
         mask: () => { for (let i = 0; i < 8; i++) T(200 + Math.random() * 2000, null, "square", i * 0.04, 0.04, 0.04, { crush: true }); },
-        unlock: () => { T(M(48), M(60), "square", 0, 0.4, 0.06, { filt: { f: 1200 } }); T(1500, 800, "triangle", 0.4, 0.15, 0.06); T(1500, 800, "triangle", 0.55, 0.15, 0.06); },
-        itemlock: () => { T(M(43), null, "square", 0, 0.3, 0.06, { filt: { f: 800 } }); N(200, 900, 0, 0.6, 0.15, { q: 2 }); },
-        numberless: () => { for (let i = 0; i < 10; i++) T(i % 2 ? 1800 : 900, null, "square", i * 0.04, 0.03, 0.03); N(1500, 300, 0.2, 0.5, 0.1, { q: 2 }); },
         fakeclue: () => { T(300, 200, "sine", 0, 1, 0.08, { vib: 20, echo: 0.5 }); T(M(73), M(70), "triangle", 0.3, 0.6, 0.05, { echo: 0.5 }); },
         wordthief: () => { N(300, 2000, 0, 0.4, 0.2, { q: 1 }); T(220, 90, "sine", 0.3, 0.3, 0.3); T(1200, 500, "triangle", 0.4, 0.3, 0.05); },
         oneword: () => { for (let i = 0; i < 3; i++) N(2500, 900, i * 0.12, 0.3, 0.15, { q: 2 }); },
         powerup: () => { T(80, 300, "sawtooth", 0, 1.2, 0.08, { filt: { f: 600 } }); N(100, 800, 0, 1.2, 0.2, { type: "lowpass" }); },
-        heal: () => { N(200, 1800, 0, 0.8, 0.2, { type: "lowpass" }); arp([60, 63, 67], 0.1, "sawtooth", 0.3, 0.03, { filt: { f: 1500 } }); },
-        toll: () => { T(M(48), null, "triangle", 0, 1.2, 0.12, { echo: 0.4 }); T(M(55), null, "triangle", 0, 1.2, 0.06, { echo: 0.4 }); },
         snapfinish: () => { T(100, 3000, "sawtooth", 0, 0.4, 0.06, { filt: { f: 3000 } }); T(3000, 200, "sine", 0.4, 0.4, 0.06, { echo: 0.5 }); },
         vowels: () => { T(600, 50, "sine", 0, 1.4, 0.25); N(2500, 80, 0, 1.3, 0.2, { type: "lowpass" }); },
         // the Cursed Angel: a falling choir chord as the rays drop, wings beating, a holy hum, pages snatched, coins taken
@@ -171,15 +174,15 @@ const Powers = (() => {
         constellation: ["chime"], wish: ["lucky", 1.2], purify: ["chime", 1.3], chorus: ["bell", 1.2] };
     const BSMP = { rubout: ["scratch2"], crumple: ["page2"], thorns: ["knife"], petals: ["cloth4"], acorns: ["plank2"], sour: ["goo", 1.3], sticky: ["goo", 0.6],
         ink: ["punch2"], whirl: ["drop3"], freeze: ["ice2"], whiteout: ["snowstep2"], lightning: ["crunch2"], downpour: ["splash", 0.8], gale: ["sand", 1.3], twister: ["switch"],
-        riddle: ["question2"], sandblast: ["step"], mirror: ["glass4"], confetti: ["punch", 1.4], glitch: ["glitch"], lag: ["glitch2"], lock: ["latch"], static: ["noise"],
-        haunting: ["creak3"], lights: ["door"], eruption: ["crunch4"], heatwave: ["thruster4"], gravity: ["engine2"], flare: ["laser3"], collapse: ["metal"],
+        riddle: ["question2"], sandblast: ["step"], mirror: ["glass4"], confetti: ["punch", 1.4], glitch: ["glitch"], lag: ["glitch2"], static: ["noise"],
+        haunting: ["creak3"], lights: ["door"], gravity: ["engine2"], flare: ["laser3"], collapse: ["metal"],
         inkblot: ["ink"], nobackspace: ["scratch"], fakecheck: ["question2"], minion: ["goo", 1.6], drain: ["rewind2", 0.8], seal: ["creak"], darkcreep: ["engine", 0.7],
         ambush: ["punch2"], steal: ["coin"], jitter: ["glitch2", 1.3], bubble: ["bubble", 0.8], fumble: ["goo", 1.1], tidal: ["splash", 0.7], backwards: ["rewind"],
         shrink: ["engine2", 1.3], avalanche: ["rumble"], slowmo: ["ice", 0.6], shatter: ["iceheavy"], halffog: ["splash"], quake: ["rumble2"], ward: ["field"],
         upside: ["rise"], flicker: ["chime", 0.8], haste: ["thruster2", 1.3], mirageclue: ["chime"], shift: ["sand"], curse: ["knife", 0.8], clueswap: ["switch"],
-        bomb: ["latch"], taunt: ["bell", 1.2], comboban: ["glitch"], echo: ["retro2", 0.8], mask: ["noise"], unlock: ["click"], itemlock: ["field2", 0.8],
-        numberless: ["noise", 1.3], fakeclue: ["creak2", 0.8], wordthief: ["punch"], oneword: ["page"], powerup: ["thruster", 0.6], heal: ["thruster4", 1.2],
-        toll: ["bell", 0.7], snapfinish: ["warp", 1.4], vowels: ["engine", 0.5],
+        bomb: ["latch"], taunt: ["bell", 1.2], comboban: ["glitch"], echo: ["retro2", 0.8], mask: ["noise"], 
+        fakeclue: ["creak2", 0.8], wordthief: ["punch"], oneword: ["page"], powerup: ["thruster", 0.6], 
+        snapfinish: ["warp", 1.4], vowels: ["engine", 0.5],
         judgment: ["laser3", 0.7], wings: ["cloth4", 0.6], holylight: ["chime", 0.5], scripture: ["page2"], tithe: ["coin", 0.7],
         lance: ["laser3", 0.5], decree: ["bell", 0.6], ascend: ["rise", 1.3], trumpet: ["bong", 0.8], penance: ["latch", 0.7] };
     const smp = ([name, rate = 1] = [], v = 0.55) => name && Sound.sample(name, { v, rate, boss: true });
@@ -191,8 +194,8 @@ const Powers = (() => {
     // under it: a move to its own world's quietest song, an ability to the typical song. 1 when not listed.
     const MOVE_LEVEL = {
         ambush: 0.5, avalanche: 0.45, bomb: 0.83, confetti: 0.74, curse: 0.67, darkcreep: 0.51, echo: 0.52,
-        eruption: 0.97, fakecheck: 0.48, flare: 0.75, gravity: 0.47, ink: 0.87, itemlock: 0.43, lightning: 0.75,
-        lights: 0.58, mask: 0.46, mirror: 0.56, nobackspace: 0.91, numberless: 0.37, quake: 0.47, riddle: 0.41,
+        fakecheck: 0.48, flare: 0.75, gravity: 0.47, ink: 0.87, lightning: 0.75,
+        lights: 0.58, mask: 0.46, mirror: 0.56, nobackspace: 0.91, quake: 0.47, riddle: 0.41,
         shrink: 0.49, snapfinish: 0.25, static: 0.44, upside: 0.42, vowels: 0.3, ward: 0.44, wordthief: 0.69,
         judgment: 0.55, wings: 0.6, holylight: 0.6, scripture: 0.7, tithe: 0.65, lance: 0.5, decree: 0.6, ascend: 0.65, trumpet: 0.55, penance: 0.6,
         crossbeam: 0.55, bitflip: 0.65, defrag: 0.65, overvolt: 0.55
@@ -208,8 +211,8 @@ const Powers = (() => {
     // weighs low notes down (K-weighting), so the rumbles (fire, lava, engines, quakes: low noise and the thruster
     // and rumble recordings) measured quieter than they sound. Those play at half that level, and everything else
     // at 80% of it.
-    const RUMBLE = new Set(["volcano-hot", "volcano-lava", "volcano-fireup", "space-blackhole", "eruption", "heatwave", "powerup", "heal",
-        "gravity", "vowels", "quake", "avalanche", "collapse", "toll"]);
+    const RUMBLE = new Set(["volcano-hot", "volcano-lava", "volcano-fireup", "space-blackhole", "powerup", 
+        "gravity", "vowels", "quake", "avalanche", "collapse"]);
     const levelOf = (id, table) => (table[id] ?? 1) * (RUMBLE.has(id) ? 0.5 : 0.8);
     // a boss winding up: a rising alarm, pitched to the boss's world
     const charge = (pitch = 0) => { for (let i = 0; i < 3; i++) T(M(57 + pitch + i * 4), M(60 + pitch + i * 4), "sawtooth", i * 0.18, 0.15, 0.04, { filt: { f: 1600 } }); T(M(45 + pitch), M(57 + pitch), "triangle", 0, 0.6, 0.08); };
@@ -453,21 +456,21 @@ const Powers = (() => {
             B("Combo Breaker", "💢", "comboban", 12, "breaks your combo and stops it growing", { proj: "💢", aura: ["💢", "❌"], motion: "pop" }),
             B("Echo Bug", "🔁", "echo", 9, "every letter you type copies itself into the next square", { proj: "🔁", aura: ["🔁", "▦"], motion: "spark" }),
             B("Corrupted Font", "🔣", "mask", 9, "scrambles how your letters look", { proj: "🔣", aura: ["🔣", "▩"], motion: "spark" })],
-        robot: [B("System Lock", "🔒", "lock", 10, "locks you into your current word", { proj: "🔒", aura: ["🔒", "⛓️"], motion: "orbit" }),
-            B("Static", "📺", "static", 8, "fills your board with heavy TV static", { proj: "📺", aura: ["⚡", "▒"], motion: "spark" }),
-            B("Reboot", "🔄", "unlock", 2, "unlocks your locked letters and wipes 2 of them", { proj: "🔄", aura: ["🔓", "⚙️"], motion: "swirl" }),
-            B("Firewall", "🧱", "itemlock", 14, "blocks your items (your abilities, where there are no items)", { proj: "🧱", aura: ["🧱", "🔥"], motion: "orbit" }),
-            B("Data Wipe", "💾", "numberless", 10, "wipes the numbers off your board and clues", { proj: "💾", aura: ["0", "1"], motion: "spark" })],
+        robot: [B("Autocorrect", "🔧", "autocorrect", 14, "\"corrects\" every other letter you type into a wrong one", { proj: "🔧", aura: ["⚙️", "🔣"], motion: "spark" }),
+            B("Laser Grid", "🎯", "lasers", 13, "lasers take aim at your fullest lines and burn the letters off them", { proj: "🎯", aura: ["⚡", "✦"], motion: "spark" }),
+            B("Captcha", "🔍", "captcha", 20, "covers your board until you prove you're human; too slow and 5 letters are gone", { proj: "🔍", aura: ["👾", "❓"], motion: "pop" }),
+            B("Power Drain", "🔋", "powerdrain", 15, "drains the lights: stop typing and your letters die one by one", { proj: "🔋", aura: ["⚡", "·"], motion: "swirl" }),
+            B("Factory Reset", "⚙️", "factory", 2, "unlocks everything and wipes your two longest finished words", { proj: "⚙️", aura: ["💾", "⚙️"], motion: "swirl" })],
         library: [B("Haunting", "👻", "haunting", 10, "fills your empty squares with fake letters that look real", { proj: "👻", aura: ["👻", "🕯️"], motion: "drift" }),
             B("Lights Out", "🕯️", "lights", 8, "blows out the lights: you only see near your cursor", { proj: "🕯️", aura: ["🌑", "💨"], motion: "pop" }),
             B("Possession", "😈", "fakeclue", 12, "possesses one of your clues: it now tells a lie", { proj: "😈", aura: ["👻", "📜"], motion: "swirl" }),
             B("Poltergeist", "🪑", "wordthief", 1, "throws your last finished word off the board", { proj: "🪑", aura: ["📚", "💨"], motion: "pop" }),
             B("Torn Pages", "📜", "oneword", 10, "tears your clues down to their first word", { proj: "📜", aura: ["📄", "✂️"], motion: "fall" })],
-        volcano: [B("Eruption", "🌋", "eruption", 2, "lava bombs smash two spots on your board", { proj: "🪨", aura: ["🔥", "🪨"], motion: "fall" }),
-            B("Heatwave", "🥵", "heatwave", 15, "bakes the page: your clues swim in the haze, and Check and Reveal are too hot to touch", { proj: "☀️", aura: ["🔥", "♨️"], motion: "rise" }),
-            B("Pressure Build", "🔴", "powerup", 1, "builds pressure: its next attack lasts twice as long", { proj: null, aura: ["🔴", "🔥"], motion: "orbit" }),
-            B("Fresh Lava", "🔥", "heal", 4, "the boss writes 4 letters in a flash", { proj: null, aura: ["🔥", "✨"], motion: "rise" }),
-            B("Scorched Earth", "♨️", "toll", 12, "every word you finish feeds it: it writes 2 letters", { proj: "♨️", aura: ["🔥", "💨"], motion: "rise" })],
+        volcano: [B("Wyrm's Gaze", "👀", "gaze", 18, "opens its eye again and again: type while it looks and your letters burn", { proj: "👀", aura: ["🔥", "👀"], motion: "orbit" }),
+            B("Wildfire", "🔥", "wildfire", 18, "sets your letters alight: the fire spreads, and burns them away", { proj: "🔥", aura: ["🔥", "✨"], motion: "rise" }),
+            B("Pressure Build", "🔴", "powerup", 1, "builds pressure: its next attack hits twice as hard", { proj: null, aura: ["🔴", "🔥"], motion: "orbit" }),
+            B("Wyrm Eggs", "🪨", "eggs", 20, "lays eggs on your board that hatch into wyrmlings which eat your letters", { proj: "🪨", aura: ["🪨", "🔥"], motion: "fall" }),
+            B("Devour", "☠️", "devour", 3, "bites clean through your word and the words crossing it", { proj: null, aura: ["🔥", "☠️"], motion: "pop" })],
         space: [B("Gravity Well", "🪐", "gravity", 8, "heavy keys: every letter takes two presses", { proj: "🪐", aura: ["🪐", "·"], motion: "swirl" }),
             B("Solar Flare", "☀️", "flare", 3, "a blinding flash: you can't see anything", { proj: "☀️", aura: ["✴️", "✨"], motion: "spark" }),
             B("Collapse", "💫", "collapse", 6, "pulls one letter out of each of your finished words", { proj: "💫", aura: ["✦", "💫"], motion: "swirl" }),

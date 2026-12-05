@@ -21,7 +21,7 @@ const ME_TEXT = table("ME_TEXT"), MY_BUFFS = table("MY_BUFFS"), BOSS_TIMERS = ta
 const list = name => vm.runInNewContext(campaign.match(new RegExp(`const ${name} = (\\[[\\s\\S]*?\\]);`))[1]);
 
 // done the moment they land (their effect is the sign; what they changed keeps the boss's mark)
-const AT_ONCE = ["rubout", "acorns", "lightning", "lag", "eruption", "collapse", "snapfinish", "judgment", "lance", "trumpet", "unlock", "wordthief", "heal",
+const AT_ONCE = ["rubout", "acorns", "lightning", "lag", "collapse", "snapfinish", "judgment", "lance", "trumpet", "factory", "devour", "wordthief",
     "acornroll", "shellgame", "maelstrom", "drown", "scarab", "geyser", "hoardcount", "trident", "backwash", "pearlhoard", "tornado", "sandball", "wormsign", "pyroclast", "steal", "crossbeam", "bitflip", "defrag", "overvolt"];
 // signs of their own: a chip in drawFight, or a line in the boss's status
 const OWN_SIGN = { thorns: '"thorns", ""', bubble: '"gum", ""', bomb: '"bomb", ""', curse: '"curse", ""', barnacles: '"barn", ""', molten: '"molten", ""', glitch: '"glitched", ""',
@@ -58,7 +58,7 @@ test("an ability that's still working has a chip or a line on the boss", () => {
 
 test("Clear Water and a new phase leave nothing of the boss's behind", () => {
     const body = campaign.slice(campaign.indexOf("function clearMe"), campaign.indexOf("function letterBlocked"));
-    for (const s of ["thorns", "gum", "bombAt", "curse", "snow", "folds", "piles", "lie", "barn", "molten", "glitched", "shifted", "sink", "prickly", "cinders", "lava", "stash", "crust", "slag", "bub", "sands", "hourOn", "wrapped", "fuseCells"])
+    for (const s of ["thorns", "gum", "bombAt", "curse", "snow", "folds", "piles", "lie", "barn", "molten", "glitched", "shifted", "sink", "prickly", "cinders", "lava", "stash", "crust", "slag", "bub", "sands", "hourOn", "wrapped", "fuseCells", "autoFix", "laser", "cap", "gz", "fire", "eggs", "lings"])
         assert.match(body, new RegExp(`f\\.${s} = null`), s);
     assert.match(body, /f\.drips = \[\]/);
     assert.match(body, /if \(!keepShield\) document.*lamp-lit/);

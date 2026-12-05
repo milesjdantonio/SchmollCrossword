@@ -185,37 +185,6 @@
         })));
         await wait(900);
     });
-    // Eruption: a volcano cone heaves up beside the wyrm, rumbles and glows, then blows lava bombs onto your board
-    D("m-eruption", async c => {
-        const ghosts = letterGhosts(c.cells), ps = pts(c), b = rect(myBoard()), { r } = bossSide();
-        const base = { x: r.left + r.width * 0.25, y: r.bottom }, crater = { x: base.x, y: base.y - 90 };
-        const spots = ps.length ? [ps[0], ps[Math.floor(ps.length / 2)] || ps[0]] : [{ x: rnd(b.left, b.right), y: rnd(b.top, b.bottom) }, { x: rnd(b.left, b.right), y: rnd(b.top, b.bottom) }];
-        add({ life: 3, draw(ctx, k, t) {
-            const rise = ease(ph(t, 0, 0.6)), h = 90 * rise, shake = t > 0.6 && t < 1.3 ? Math.sin(t * 60) * 2 : 0, glowK = ph(t, 0.6, 1.3);
-            ctx.globalAlpha = fade(k, 0.85);
-            ctx.save(); ctx.translate(shake, 0);
-            const g = ctx.createLinearGradient(0, base.y - h, 0, base.y); g.addColorStop(0, "#5a3a2a"); g.addColorStop(1, "#2b1d18");
-            ctx.fillStyle = g; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.moveTo(base.x - 80, base.y); ctx.lineTo(base.x - 18, base.y - h); ctx.lineTo(base.x + 18, base.y - h); ctx.lineTo(base.x + 80, base.y); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.strokeStyle = `rgba(255,${120 + glowK * 80},30,${0.3 + glowK * 0.7})`; ctx.lineWidth = 3; ctx.shadowColor = "#ff6a00"; ctx.shadowBlur = 16 * glowK;
-            for (const [dx, len] of [[-30, 40], [10, 55], [40, 30]]) { ctx.beginPath(); ctx.moveTo(base.x + dx * 0.4, base.y - h + 6); ctx.lineTo(base.x + dx, base.y - h + len); ctx.stroke(); }
-            ctx.fillStyle = `rgba(255,${160 + glowK * 60},40,${0.5 + glowK * 0.5})`; ctx.beginPath(); ctx.ellipse(base.x, base.y - h, 18, 5, 0, 0, TAU); ctx.fill();
-            ctx.restore();
-            if (t > 0.5 && Math.random() < 0.4) spray({ x: base.x, y: base.y - h }, 1, { color: ["rgba(90,80,80,.6)", "rgba(130,120,115,.5)"], shape: "glow", speed: [20, 60], angle: -Math.PI / 2, spread: 0.4, size: [10, 18], grow: 1.5, g: -40, life: [1, 1.6] });
-        } });
-        await wait(1300);
-        FX.shake(12, 500);
-        tone({ f: 70, f2: 30, d: 0.8, v: 0.35 });
-        spray(crater, 50, { color: ["#ffcf3f", "#ff6a00", "#ff3d00"], shape: "ember", speed: [250, 600], angle: -Math.PI / 2, spread: 0.5, size: [2, 4], g: 700, life: [0.7, 1.3] });
-        await Promise.all(spots.map((p, i) => new Promise(async res => {
-            await wait(i * 180);
-            await lob(crater, p, { life: 0.8, height: 300, trail: "rgba(255,120,30,.8)", drawFn: (ctx, x, y) => { const g = ctx.createRadialGradient(x - 4, y - 4, 0, x, y, 16); g.addColorStop(0, "#fff3a0"); g.addColorStop(0.4, "#ff9f1c"); g.addColorStop(1, "#7a1f0a"); ctx.fillStyle = g; ctx.shadowColor = "#ff6a00"; ctx.shadowBlur = 24; ctx.beginPath(); ctx.arc(x, y, 14, 0, TAU); ctx.fill(); } });
-            FX.shake(10, 300); K.glow(p, { color: "#ff6a00", r: 110 }); ring(p, { color: "#ffcf3f", r: 90, width: 8 });
-            spray(p, 30, { color: ["#ffcf3f", "#ff6a00", INK], shape: "crumb", speed: [150, 420], size: [3, 6], g: 800, life: [0.5, 1] });
-            res();
-        })));
-        await leave(ghosts, "burn", { stagger: 30 });
-    });
     // Sand Blast: leather bellows unfold on both sides of your board and pump jets of sand across it
     D("m-sandblast", async c => {
         const b = rect(myBoard());

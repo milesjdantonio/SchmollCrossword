@@ -1330,8 +1330,6 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .board-area.fx-gravity #board { box-shadow: 0 0 0 5px #6b4dff, 0 0 26px #6b4dff; }
 .board-area.fx-sticky #board .cell.selected { box-shadow: inset 0 0 0 5px #c98a2b; background: #ffe3a0; }
 .board-area.fx-sandblast #board { box-shadow: 0 0 0 5px #d9a35c; filter: sepia(.35); }
-.board-area.fx-lock #board .cell:not(.in-word) { opacity: .45; }
-.board-area.fx-lock #board { box-shadow: 0 0 0 5px #9aa7b8, 0 0 20px #5d6b80; }
 .clues.fx-petals .clue-text { color: transparent !important; text-shadow: none; background: repeating-radial-gradient(circle at 20% 50%, #ffc1d9 0 4px, #ff8fb8 4px 6px, transparent 6px 11px); border-radius: 6px; }
 .fx-flare-screen { position: fixed; inset: 0; z-index: 9200; pointer-events: none; background: radial-gradient(circle, #fff, #fff6c8 60%, #ffd23f); opacity: 0; transition: opacity .25s; }
 .fx-flare-screen.on { opacity: .97; }
@@ -1412,7 +1410,6 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .board-area.fx-halffog .board-wrap::after { content: ""; position: absolute; left: -6px; right: -6px; bottom: -6px; height: var(--flood, 52%); transition: height .6s ease; z-index: 5; pointer-events: none; border-radius: 0 0 12px 12px;
     background: linear-gradient(180deg, rgba(60, 120, 200, .85), #1f4f8f); box-shadow: 0 -6px 18px rgba(60, 120, 200, .6); animation: cm-bob 1.2s ease-in-out infinite alternate; }
 .board-area.fx-darkcreep .board-wrap::after { content: ""; position: absolute; inset: -8px; z-index: 5; pointer-events: none; border-radius: 12px; background: #05040c; opacity: var(--dark, 0); transition: opacity .3s; }
-.fx-numberless .clue-num, .board-area.fx-numberless #board .num { visibility: hidden; }
 .board-area.fx-shatter #board { gap: 5px; filter: drop-shadow(0 0 2px #9fd8ff); }
 .board-area.fx-nobackspace #board { box-shadow: 0 0 0 5px #2b2233; }
 .board-area.fx-slowmo #board { filter: saturate(.4) brightness(1.05); box-shadow: 0 0 0 5px #9fd8ff; }
@@ -1535,18 +1532,15 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
     box-shadow: inset 0 0 0 2px #3f7a2c; }
 .ab-block.ward { justify-content: flex-start; padding-top: 4px; background: linear-gradient(180deg, rgba(60, 110, 200, .85), rgba(60, 110, 200, .25) 55%, transparent); box-shadow: inset 0 0 0 2px #7fb2ff; }
 .ab-block.ward small { font-size: .58rem; }
-.ab-block.firewall { background: repeating-linear-gradient(90deg, rgba(255, 60, 80, .22) 0 1px, transparent 1px 10px), repeating-linear-gradient(0deg, rgba(255, 60, 80, .22) 0 1px, transparent 1px 10px), rgba(120, 10, 30, .62);
-    box-shadow: inset 0 0 0 2px #ff3b5c, 0 0 12px rgba(255, 60, 80, .5); }
 .cm-item .ab-block b { font-size: .55rem; } .cm-item .ab-block small { font-size: .6rem; }
 .bp-ab.blocked, .cm-item.blocked { filter: saturate(.6); }
 @keyframes ab-block-in { from { transform: scale(1.3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ab-block { animation: none; } }
 .ab-block b, .ab-block small { padding: 1px 5px; border-radius: 5px; background: rgba(20, 30, 15, .82); }
-.ab-block.firewall b, .ab-block.firewall small { background: rgba(90, 10, 25, .85); }
 .ab-block.ward b, .ab-block.ward small { background: rgba(20, 40, 90, .82); }
 
 /* the boss's blocks on your buttons: the Umbrella is a banner above your abilities (still
-   visible); Weed Wrap and Firewall cover the whole row (hidden until they wear off) */
+   visible); Weed Wrap covers the whole row (hidden until they wear off) */
 .ab-ward-banner { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 6px; padding: 5px 10px; border-radius: 999px; color: #fff;
     background: linear-gradient(90deg, #2f6fbf, #4fa3e8); box-shadow: 0 0 0 2px #fff, 0 0 14px rgba(79, 163, 232, .6); animation: ab-block-in .3s cubic-bezier(.2, 1.6, .4, 1), ward-pulse 1.4s ease-in-out .3s infinite alternate; }
 .ab-ward-banner b { font: 900 .78rem var(--font-body); letter-spacing: .08em; }
@@ -1563,9 +1557,6 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
     repeating-linear-gradient(-35deg, transparent 0 11px, #6fbf4a 11px 15px, transparent 15px 24px), #1f3a16;
     box-shadow: inset 0 0 0 3px #3f7a2c, 0 4px 12px rgba(0, 0, 0, .35); }
 .ab-cover.seal b, .ab-cover.seal small { padding: 1px 8px; border-radius: 6px; background: rgba(15, 30, 10, .85); }
-.ab-cover.firewall { background: repeating-linear-gradient(90deg, rgba(255, 90, 110, .35) 0 2px, transparent 2px 12px), repeating-linear-gradient(0deg, rgba(255, 90, 110, .35) 0 2px, transparent 2px 12px), #5a0a1c;
-    box-shadow: inset 0 0 0 3px #ff3b5c, 0 0 16px rgba(255, 60, 80, .55); }
-.ab-cover.firewall b, .ab-cover.firewall small { padding: 1px 8px; border-radius: 6px; background: rgba(60, 5, 18, .85); }
 /* Wilt: your board goes grey and the highlight of the word you're on disappears */
 #board.fx-wilt { filter: grayscale(1) contrast(.9); }
 #board.fx-wilt .cell.in-word, #board.fx-wilt .cell.selected { background: var(--cell, #fff) !important; box-shadow: none !important; }
@@ -1863,13 +1854,6 @@ html.boss-fumes .clues li:not(.active) { filter: blur(3.5px); opacity: .55; tran
 :is(#board .cell, #clue-bar .cb-slot).glitch-open { box-shadow: inset 0 0 0 3px #19e0ff, inset 0 0 0 5px #ff3db5; cursor: pointer; }
 :is(#board .cell, #clue-bar .cb-slot).shift-open { box-shadow: inset 0 0 0 3px #d99a3e; cursor: pointer; }
 :is(#board .cell, #clue-bar .cb-slot).shift-open::after { content: "↩"; position: absolute; right: 4%; bottom: 0; font: 900 .55em/1.2 system-ui, sans-serif; color: #a8641a; pointer-events: none; }
-/* Heatwave: the page bakes */
-.fx-heatwave #board { box-shadow: 0 0 0 3px #ff7a2a, 0 0 30px 6px rgba(255, 90, 20, .55); }
-.clues.fx-heatwave li { animation: heat-swim 1.5s ease-in-out infinite; }
-.clues.fx-heatwave li:nth-child(2n) { animation-delay: -.5s; }
-.clues.fx-heatwave li:nth-child(3n) { animation-delay: -1s; }
-@keyframes heat-swim { 0%, 100% { transform: translateX(0) skewX(0deg); } 25% { transform: translateX(2px) skewX(-5deg); } 75% { transform: translateX(-2px) skewX(5deg); } }
-@media (prefers-reduced-motion: reduce) { .clues.fx-heatwave li { animation: none; transform: skewX(-5deg); } }
 /* Kelp Forest on the boss's board */
 .bp-cell.kelp { box-shadow: inset 0 0 0 2px #2f9e6a; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M12 42C4 32 18 24 11 14S12 3 12 3M28 42c9-11-6-19 2-28s-2-10-2-10' stroke='%2317402a' stroke-width='6.5'/%3E%3Cpath d='M12 42C4 32 18 24 11 14S12 3 12 3M28 42c9-11-6-19 2-28s-2-10-2-10' stroke='%236d9128' stroke-width='3.6'/%3E%3C/g%3E%3Cg fill='%237d9a2c' stroke='%2323360f'%3E%3Cpath d='M11 31q10-1 12-11q-10 1-12 11zM12 18Q3 16 2 7q9 1 10 11zM29 30q-10-3-10-13q10 3 10 13zM30 15q8-1 9-10q-9 1-9 10z'/%3E%3C/g%3E%3Cg fill='%23c2b03c' stroke='%234c4410'%3E%3Ccircle cx='11' cy='31' r='2.4'/%3E%3Ccircle cx='30' cy='15' r='2.4'/%3E%3C/g%3E%3C/svg%3E") center bottom / 100% 100% no-repeat, linear-gradient(to top, #1d6b62, #8fd4cc); }
 
@@ -1952,10 +1936,65 @@ details.eb-skill summary small { font: 800 .78rem var(--font-body); color: var(-
 /* a boss's clue tricks on the bar above the board (the same ones the side lists wear) */
 #clue-bar.fx-blind .cb-text { filter: blur(7px); }
 #clue-bar.fx-petals .cb-text { color: transparent !important; text-shadow: none; background: repeating-radial-gradient(circle at 20% 50%, #ffc1d9 0 4px, #ff8fb8 4px 6px, transparent 6px 11px); border-radius: 6px; }
-#clue-bar.fx-numberless .cb-num { visibility: hidden; }
-#clue-bar.fx-heatwave .cb-text { animation: heat-swim 1.5s ease-in-out infinite; }
 #clue-bar.wrapped .cb-text { position: relative; color: transparent; text-shadow: none; }
 #clue-bar.wrapped .cb-text::after { content: ""; position: absolute; inset: 2px 0; border-radius: 6px; pointer-events: none;
     background: repeating-linear-gradient(-8deg, #e8dcc0 0 9px, #cdbd98 9px 11px, #f3ead4 11px 19px, #b9a880 19px 21px); box-shadow: 0 2px 5px rgba(0, 0, 0, .25); }
-@media (prefers-reduced-motion: reduce) { #clue-bar.fx-heatwave .cb-text { animation: none; } }
 .mw-how:empty { display: none; }
+
+/* Mega Unit X: Autocorrect, Laser Grid, Captcha, Power Drain */
+.board-area.fx-autocorrect #board { box-shadow: 0 0 0 4px #ff5c6c; }
+:is(#board .cell, #clue-bar .cb-slot).autofix { text-decoration: underline wavy #ff1f4a 3px; box-shadow: inset 0 0 0 3px #ff5c6c; }
+.board-area.fx-lasers #board { box-shadow: 0 0 0 4px #6d7888, 0 0 18px #ff2b3b; }
+:is(#board .cell, #clue-bar .cb-slot).laser-aim::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; background: rgba(255, 30, 50, .28); box-shadow: inset 0 0 0 2px #ff2b3b; animation: laser-warn .35s steps(2) infinite; }
+@keyframes laser-warn { 50% { opacity: .35; } }
+#board .cell.zapped { animation: zapped .45s ease-out; }
+@keyframes zapped { 0% { transform: scale(1.14); } 40% { transform: scale(.9); } 100% { transform: none; } }
+.captcha-card { position: absolute; left: 50%; top: 50%; z-index: 8; width: min(100%, 330px); box-sizing: border-box; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 14px 14px; border-radius: 14px;
+    background: #eef2f7; color: #1d2433; border: 4px solid #3f6fd8; box-shadow: 0 14px 40px rgba(0, 0, 0, .55); animation: cc-in .35s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes cc-in { from { transform: translate(-50%, -50%) scale(.4); opacity: 0; } }
+.captcha-card p { margin: 0; font: 800 .8rem var(--font-body); }
+.captcha-card > b { font: 900 2rem/1 monospace; color: #3f6fd8; }
+.captcha-card small { font: 800 .7rem var(--font-body); opacity: .7; }
+.cc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+.cc-tile { aspect-ratio: 1.35; border: 2px solid #b8c3d8; border-radius: 9px; cursor: pointer; font: 900 1.7rem monospace; color: #2b2233; rotate: var(--tilt, 0deg);
+    background: repeating-linear-gradient(115deg, #fff 0 7px, #dde4f0 7px 9px); }
+.cc-tile:hover { border-color: #3f6fd8; }
+.cc-tile.on { background: #3f6fd8; border-color: #1d3f8f; color: #fff; }
+.cc-time { width: 100%; height: 7px; border-radius: 9px; background: #ff3b5c; transform-origin: left; animation: cc-time linear forwards; }
+@keyframes cc-time { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.captcha-card.shake { animation: cc-no .35s; }
+@keyframes cc-no { 25% { transform: translate(-56%, -50%); } 75% { transform: translate(-44%, -50%); } }
+.board-area.fx-powerdrain .board-wrap::before { content: ""; position: absolute; inset: -8px; z-index: 4; border-radius: 12px; pointer-events: none; background: radial-gradient(circle, rgba(5, 12, 8, .55), rgba(2, 6, 4, .96)); opacity: .18; transition: opacity .5s; }
+.board-area.fx-powerdrain.drained .board-wrap::before { opacity: .88; }
+.board-area.fx-powerdrain #board { box-shadow: 0 0 0 4px #3f7a2c; }
+.board-area.fx-powerdrain.drained #board { box-shadow: 0 0 0 4px #ff3b5c; }
+
+/* Magma Wyrm: the Gaze, Wildfire, the eggs and what hatches */
+.board-area.fx-gaze #board { box-shadow: 0 0 0 4px #b8361c; }
+.board-area.fx-gaze.gaze-open #board { box-shadow: 0 0 0 6px #ffb01f, 0 0 34px 10px rgba(255, 90, 20, .8); }
+.board-area.fx-gaze .board-wrap::before { content: ""; position: absolute; inset: -8px; z-index: 4; border-radius: 12px; pointer-events: none; background: radial-gradient(circle at 50% 0, transparent 25%, rgba(255, 70, 0, .45)); opacity: 0; transition: opacity .25s; }
+.board-area.fx-gaze.gaze-open .board-wrap::before { opacity: 1; }
+.wyrm-eye { position: absolute; left: 50%; top: -72px; z-index: 7; width: min(52%, 170px); translate: -50% 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+.wyrm-eye svg { width: 100%; overflow: visible; }
+.wyrm-eye .we-open { transform-origin: 100px 45px; transform: scaleY(.04); opacity: 0; transition: transform .22s, opacity .15s; }
+.wyrm-eye[data-state="stir"] .we-open { transform: scaleY(.34); opacity: 1; }
+.wyrm-eye[data-state="open"] .we-open { transform: none; opacity: 1; }
+.wyrm-eye[data-state="open"] .we-lid { opacity: 0; }
+.wyrm-eye b { margin-top: -6px; padding: 1px 9px; border-radius: 7px; background: #2b120a; color: #ffd23f; font: 900 .78rem var(--font-body); }
+.wyrm-eye b:empty { visibility: hidden; }
+.wyrm-eye.caught svg { animation: cm-bob .12s 4 alternate; }
+:is(#board .cell, #clue-bar .cb-slot).wildfire { cursor: pointer; box-shadow: inset 0 0 0 2px #ff6a00; }
+:is(#board .cell, #clue-bar .cb-slot).wildfire::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; transform-origin: bottom;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M2 40Q1 27 8 22Q8 30 12 30Q9 17 21 8Q18 20 26 25Q27 19 31 17Q40 27 38 40Z' fill='%23ff5a14' opacity='.75'/%3E%3Cpath d='M11 40Q10 31 17 27Q17 33 20 33Q20 26 26 23Q31 31 29 40Z' fill='%23ffd23f' opacity='.85'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat; animation: flame .5s ease-in-out infinite alternate; }
+@keyframes flame { to { transform: scale(.92, 1.14); } }
+:is(#board .cell, #clue-bar .cb-slot).egg { cursor: pointer; }
+:is(#board .cell, #clue-bar .cb-slot).egg::before { content: ""; position: absolute; inset: 4% 12%; z-index: 3; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40'%3E%3Cpath d='M15 2C24 2 29 17 29 25a14 14 0 0 1-28 0C1 17 6 2 15 2Z' fill='%23c8452a' stroke='%232b120a' stroke-width='2'/%3E%3Cpath d='M5 18q5 6 10 0q5 6 10 0M4 28q5 6 11 0q6 6 11 0' fill='none' stroke='%23ffb04a' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat; animation: egg-rock 1.1s ease-in-out infinite; }
+:is(#board .cell, #clue-bar .cb-slot).egg.cracked::after { content: ""; position: absolute; inset: 14% 24%; z-index: 4; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Cpath d='M10 0L6 7l7 5-8 6 5 8M13 12l7-3' fill='none' stroke='%23fff6c0' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat; }
+@keyframes egg-rock { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-12deg); } 84% { transform: rotate(11deg); } 92% { transform: rotate(-6deg); } }
+:is(#board .cell, #clue-bar .cb-slot).wyrmling { cursor: pointer; }
+:is(#board .cell, #clue-bar .cb-slot).wyrmling::before { content: ""; position: absolute; inset: 2%; z-index: 3; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M14 17L2 8q1 10 7 13M26 17l12-9q-1 10-7 13' fill='%23ff8a3d' stroke='%232b120a' stroke-width='2'/%3E%3Cellipse cx='20' cy='27' rx='10' ry='10' fill='%23d8431f' stroke='%232b120a' stroke-width='2'/%3E%3Cpath d='M11 15q-1-9 9-9t9 9q-2 8-9 8t-9-8ZM13 9L10 2l7 5M27 9l3-7-7 5' fill='%23e8582a' stroke='%232b120a' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='14' r='2.6' fill='%23ffe066'/%3E%3Ccircle cx='24' cy='14' r='2.6' fill='%23ffe066'/%3E%3Cpath d='M15 19l2 3 3-3 3 3 2-3' fill='%23fff6e0'/%3E%3C/svg%3E") center / contain no-repeat; animation: ling-hop .42s ease-in-out infinite alternate; }
+@keyframes ling-hop { to { transform: translateY(-9%) scale(1.04, .96); } }
+@media (prefers-reduced-motion: reduce) { :is(.laser-aim, .wildfire, .egg, .wyrmling)::before, .captcha-card { animation: none; } }

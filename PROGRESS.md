@@ -46,8 +46,10 @@ General
 - [ ] Error pages and messages: always a next step (404, dailies can't load, ...)
 
 Bosses
-- [ ] Mega Unit X: all moves reworked, more punishing
-- [ ] Magma Wyrm: all moves reworked, more punishing; keep Pressure Build; more moves with a duration
+- [x] Mega Unit X: all moves reworked, more punishing (Autocorrect, Laser Grid, Captcha, Power Drain, Factory Reset;
+      the old locks, Firewall cover and Data Wipe are gone)
+- [x] Magma Wyrm: all moves reworked, more punishing; keep Pressure Build; more moves with a duration (Wyrm's Gaze,
+      Wildfire, Wyrm Eggs, Devour). Their synth sounds are new; levels get measured in the sound pass
 - [ ] Giant Squirrel: Thieving Squirrels (new running squirrel art, new board mark, scurry away from the mouse,
       2 clicks); Root Bind animation while active; one acorn move becomes the cluster Acorn Bomb (6 small acorns,
       click before each blows a 3x3); corruption nearly all new

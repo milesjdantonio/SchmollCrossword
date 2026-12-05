@@ -2291,7 +2291,6 @@ const Campaign = (() => {
     function useItem(id) {
         const it = itemById[id];
         if (!it || U.view() !== "level" || !Game.state.puzzle || Game.state.solved || (data.items[id] || 0) <= 0) return;
-        if (fight && !fight.over && fight.me.itemlock > 0) { FX.toast({ icon: "🧱", kicker: "BLOCKED", title: it.name, text: "The boss's Firewall blocks your items for a few seconds.", ms: 2200 }); Sound.play("wrong"); return; }
         const boss = data.playing && data.playing.level === 5;
         let n = 0, text = "";
         if (id === "letter") { n = Game.revealFree("square"); text = "The right letter is in."; }
@@ -2370,18 +2369,19 @@ const Campaign = (() => {
         cache: "🌰 Acorn cache", hibernate: "💤 Asleep: no mistakes!", conch: "🐚 Conch call", sandclock: "⏳ Sand clock", core: "🌋 Magma core", embers: "🔥 Ember trail", backlash: "⚡ Backlash armed", critical: "🎯 Critical hits",
         armor: "🧊 Frost armor", firewall: "🧱 Firewall", silver: "☁️ Silver lining", calm: "🤫 Boss calmed", chorus: "🎶 Angel chorus" };
     // what each boss move does to you, for the status chips
-    const ME_TEXT = { splinter: "🌿 Backspace takes the word", nibble: "🐿️ Vowels nibbled", undertow: "🌊 One direction dragged under", bubbles: "🫧 Pop the bubbles",
+    const ME_TEXT = { autocorrect: "🔧 Autocorrect", lasers: "🎯 Laser grid", captcha: "🔍 Captcha", powerdrain: "🔋 Keep typing", gaze: "👀 It's watching", wildfire: "🔥 Wildfire", eggs: "🪨 Wyrm eggs",
+        splinter: "🌿 Backspace takes the word", nibble: "🐿️ Vowels nibbled", undertow: "🌊 One direction dragged under", bubbles: "🫧 Pop the bubbles",
         quicksand: "🟤 Letters sink", hourglass: "🕰️ Finish a word!", wraps: "📜 Clues wrapped", fuse: "🔥 Fuse lit", thieves: "🐿️ Squirrels have your letters", lavacols: "🌋 Lava in your columns", pinecones: "🌲 Prickly squares", sentry: "🐿️ Mistakes feed it",
         rootbind: "🌳 Rooted to your word", pressure: "🫧 Press twice", deepecho: "🔊 Echoes", sinkhole: "🕳️ Sinkhole", pillar: "🏛️ Sliding column",
         heatrise: "♨️ Rising heat", fumes: "💨 Fumes", cinder: "🔥 Cinders", crumple: "🗞️ Board crumpled", petals: "🌸 Clues buried", hoot: "🦉 Clues jumbled", sour: "🍋 Letters invisible", sticky: "🍯 Sticky cursor",
         ink: "🦑 Board blurred", whirl: "🌀 Board spinning", freeze: "🥶 Can't type", whiteout: "🌨️ Snowed in", downpour: "🌧️ Letters running", gale: "🌪️ Cursor blown",
-        twister: "🌀 Direction flipping", riddle: "🐪 Clues backwards", sandblast: "🏜️ Sandy keys", mirror: "🪞 Mirrored", confetti: "🎉 Confetti", lock: "🔒 Word locked",
+        twister: "🌀 Direction flipping", riddle: "🐪 Clues backwards", sandblast: "🏜️ Sandy keys", mirror: "🪞 Mirrored", confetti: "🎉 Confetti",
         static: "📺 Static", haunting: "👻 Fake letters", lights: "🕯️ Lights out", gravity: "🪐 Heavy keys", flare: "☀️ Blinded",
         inkblot: "🖋️ Ink blot", nobackspace: "🖊️ No Backspace", drain: "🥀 Board wilted", fakecheck: "🖍️ Red pen lies", minion: "🐛 Aphid! Click it", seal: "🌿 Abilities sealed",
         darkcreep: "🌑 Nightfall", jitter: "🍭 Shaking", fumble: "🧈 Butterfingers", tidal: "🌊 Washed away", backwards: "↩️ Riptide", shrink: "🐙 Squeezed",
         avalanche: "🏔️ Avalanche", slowmo: "🧤 Numb fingers", shatter: "🧊 Cracked board", halffog: "🌊 Flooded", quake: "🌩️ Letters falling", upside: "✈️ Upside down",
         flicker: "☁️ Cloud cover", mirageclue: "🌅 Clue bar lies", clueswap: "🥜 Clues shuffled", taunt: "🎩 Stuck on its word", comboban: "💢 No combos", echo: "🔁 Echo",
-        mask: "🔣 Corrupted letters", itemlock: "🧱 Items blocked", numberless: "💾 No numbers", fakeclue: "😈 A clue lies", oneword: "📜 Torn clues", toll: "♨️ Words feed it", heatwave: "🥵 Heat haze",
+        mask: "🔣 Corrupted letters", fakeclue: "😈 A clue lies", oneword: "📜 Torn clues",
         vowels: "🕳️ No vowels", wings: "🌑 Wings closing", holylight: "💫 Blinding light", scripture: "📜 Clues stolen", tithe: "🪙 Tithe of light",
         decree: "⚜️ A letter forbidden", ascend: "🕊️ Letters rising", penance: "⛓️ Penance" };
 
@@ -2449,17 +2449,6 @@ const Campaign = (() => {
         }
         return out;
     }
-    // Heatwave: Check and Reveal are too hot to touch
-    document.getElementById("helpers").addEventListener("click", e => {
-        const btn = e.target.closest("button[data-action]");
-        if (!btn || !fightOn() || !(fight.me.heatwave > 0)) return;
-        e.stopPropagation();
-        e.preventDefault();
-        U.restart(btn, "shake");
-        Powers.aura(btn, ["🔥", "♨️"], "rise", 4, 700);
-        FX.toast({ icon: "🥵", kicker: "HEATWAVE", title: "Too Hot to Touch", text: `Check and Reveal cool down in ${Math.ceil(fight.me.heatwave)}s.`, ms: 1800 });
-        Sound.play("wrong");
-    }, true);
     const meStatus = U.el("div", { class: "me-status", "aria-live": "polite" });
     document.querySelector(".hud-row").after(meStatus);
     const warnEl = U.el("div", { class: "me-warn", hidden: true, "aria-live": "polite" });
@@ -2670,11 +2659,11 @@ const Campaign = (() => {
         drawFight();
     }
     // When the boss blocks your abilities or items, the buttons say so for as long as it lasts:
-    // Weed Wrap seals your abilities, its Umbrella bounces your next one, Firewall blocks your items
+    // Weed Wrap seals your abilities, its Umbrella bounces your next one
     function drawBlocks() {
         const f = fight;
         if (!f) return;
-        const ward = !!f.boss.ward, locked = f.me.itemlock > 0, walled = locked && !!special();      // (no items in the Boss: Firewall takes your abilities)
+        const ward = !!f.boss.ward;
         const sealed = f.me.seal > 0;
         const mark = (btn, kind, text) => {
             let m = btn.querySelector(".ab-block");
@@ -2693,11 +2682,8 @@ const Campaign = (() => {
             let banner = box.querySelector(".ab-ward-banner");
             if (ward && !banner) { banner = U.el("div", { class: "ab-ward-banner", html: "<b>UMBRELLA UP</b><span>your next ability bounces off it</span>" }); row.before(banner); }
             else if (!ward && banner) banner.remove();
-            if (walled && !sealed) cover(row, true, "firewall", "ABILITIES BLOCKED", "Firewall · " + Math.ceil(f.me.itemlock) + `s · click ${7 - ((f.taps && f.taps.itemlock) || 0)}× to hack through`);
-            else cover(row, sealed, "seal", "ABILITIES SEALED", sealed ? Math.ceil(f.me.seal) + `s · click ${7 - ((f.taps && f.taps.seal) || 0)}× to tear the weeds off` : "");
+            cover(row, sealed, "seal", "ABILITIES SEALED", sealed ? Math.ceil(f.me.seal) + `s · click ${7 - ((f.taps && f.taps.seal) || 0)}× to tear the weeds off` : "");
         }
-        const items = document.querySelector(".cm-items");
-        if (items) cover(items, locked && fightOn(), "firewall", "ITEMS BLOCKED", locked ? "Firewall · " + Math.ceil(f.me.itemlock) + `s · click ${7 - ((f.taps && f.taps.itemlock) || 0)}× to hack through` : "");
     }
     // a cover over a whole row of buttons, so they can't be seen or used while the boss blocks them
     function cover(row, on, kind, title, text) {
@@ -2913,7 +2899,7 @@ const Campaign = (() => {
         }
         for (const [k, v] of Object.entries(f.me)) if (v > 0 && ME_TEXT[k]) {
             const sand = k === "whiteout" && f.world === "dunes";                // (the Sandworm's Sand Dive covers you in sand, not snow)
-            const text = sand ? "🟫 Buried in sand" : k === "itemlock" && special() ? "🧱 Abilities blocked" : ME_TEXT[k];
+            const text = sand ? "🟫 Buried in sand" : ME_TEXT[k];
             chips.push(["m-" + k, "", `${text} · ${Math.ceil(v)}s`]);
         }
         if (f.thorns) chips.push(["thorns", "", `🌹 Thorns · ${Math.ceil(f.thorns.t)}s`]);
@@ -3148,7 +3134,6 @@ const Campaign = (() => {
             const lost = had - bossFilled().length;
             if (lost) { floatText(`Crack! The boss loses ${lost} ${lost === 1 ? "letter" : "letters"} 💥`); Powers.aura(bossBoardEl(), ["💥", "✨"], "pop", 5, 700); }
         }
-        if (f.me.toll > 0) { bossGain(2); floatText("+2 letters for the boss ♨️", false); }     // Scorched Earth: your words feed it
         f.lastWordAt = now;
         f.bestCombo = Math.max(f.bestCombo, f.combo);
         // Sunny Hour: a right letter grows somewhere else, but only for words YOU finished (a word the sun finished
@@ -3317,7 +3302,7 @@ const Campaign = (() => {
         const a = abilityById[id];
         if (!a || !fightOn() || !fight.puzzle || fight.intro || usesOf(id) <= 0) return;
         if (!loadout(fight.world).includes(id) || !abilityOpen(a)) return;    // only what this fight brings, once unlocked
-        const why = fight.me.seal > 0 ? "Your abilities are wrapped in weeds for a few seconds." : fight.me.itemlock > 0 && special() ? "The boss's Firewall blocks your abilities for a few seconds." : cantUse(a);
+        const why = fight.me.seal > 0 ? "Your abilities are wrapped in weeds for a few seconds." : cantUse(a);
         if (why) { notice(a.icon, `Not Now: ${a.name}`, why, "info", 2400); Sound.play("wrong"); return; }
         spendUse(id);
         save();
@@ -3624,8 +3609,9 @@ const Campaign = (() => {
         riddle: "Click a clue", sandblast: "Click the jet 2×", mirageclue: "Click the clue bar", shift: "Click the slid word", curse: "Finish a word", mirror: "Double-click the board",
         confetti: "Click a pile", clueswap: "Click a clue", bomb: "Type its right letter", taunt: "Finish the word", glitch: "Click a glitched square", lag: "Click the wheel 3×",
         comboban: "Finish 2 words", echo: "Right letters hold", mask: "Click a letter", haunting: "Click ghost letters", lights: "Finish words", fakeclue: "Click the lying clue",
-        wordthief: "Click your word", oneword: "Click a torn clue", lock: "Finish the word", static: "Click the board 5×", unlock: "Hit Cancel", itemlock: "Click the firewall 7×",
-        numberless: "Finish 2 words", eruption: "Click the target 2×", heatwave: "Finish 2 words", powerup: "Click the vent 3×", heal: "Click the lava 2×", toll: "Click the boss 5×",
+        wordthief: "Click your word", oneword: "Click a torn clue", static: "Click the board 5×",
+        autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
+        gaze: "Don't type while it looks", wildfire: "Click the flames", eggs: "Click eggs 3× before they hatch", devour: "Click the jaws 3×", powerup: "Click the vent 3×",
         gravity: "Click the board 6×", flare: "Click the flare", collapse: "Click the star 2×", snapfinish: "Click the gate 2×", vowels: "Finish words", judgment: "Click the halo 2×",
         wings: "Finish words", holylight: "Finish 3 words", scripture: "Click the clues 5×", tithe: "Finish 2 words", lance: "Click the lance 2×", decree: "Type around it",
         ascend: "Click each bird 3×", trumpet: "Click the trumpet 2×", penance: "Type 6 right in a row"
@@ -3681,17 +3667,17 @@ const Campaign = (() => {
         bar: '<rect x="4" y="20" width="56" height="24" rx="6" fill="#3f4855" stroke="#2b2233" stroke-width="2.5"/><rect x="8" y="26" width="26" height="12" rx="3" fill="#7ae0ff"/><text x="47" y="37" font-size="11" font-weight="900" text-anchor="middle" fill="#ff5c6c" font-family="sans-serif">X</text>',
         target: '<circle cx="32" cy="32" r="24" fill="#ff6a00" opacity=".25"/><circle cx="32" cy="32" r="22" fill="none" stroke="#ff3d00" stroke-width="4"/><circle cx="32" cy="32" r="12" fill="none" stroke="#ff3d00" stroke-width="4"/><circle cx="32" cy="32" r="4" fill="#ff3d00"/>',
         gauge: '<circle cx="32" cy="34" r="22" fill="#e8e2d8" stroke="#2b2233" stroke-width="3"/><path d="M14 34 A18 18 0 0 1 50 34" stroke="#ff3d00" stroke-width="5" fill="none"/><line x1="32" y1="34" x2="46" y2="22" stroke="#2b2233" stroke-width="4" stroke-linecap="round"/><rect x="26" y="6" width="12" height="8" fill="#8a95a3" stroke="#2b2233" stroke-width="2"/>',
-        stream: '<path d="M32 4 Q46 26 46 40 A14 14 0 0 1 18 40 Q18 26 32 4 Z" fill="#ff7a1f" stroke="#7a1f0a" stroke-width="2.5"/><path d="M28 30 Q32 22 36 30" stroke="#ffe066" stroke-width="3" fill="none"/>',
         gate: '<ellipse cx="32" cy="32" rx="18" ry="24" fill="#1a0b3a" stroke="#c06bff" stroke-width="5"/><circle cx="28" cy="26" r="1.5" fill="#fff"/><circle cx="36" cy="38" r="1.5" fill="#fff"/><circle cx="32" cy="32" r="1" fill="#fff"/>',
         star: '<circle cx="32" cy="32" r="10" fill="#fff"/><circle cx="32" cy="32" r="18" fill="none" stroke="#c6b8ff" stroke-width="4" stroke-dasharray="6 5"/><circle cx="32" cy="32" r="26" fill="none" stroke="#8a6bff" stroke-width="2"/>',
         umbrella: '<path d="M8 30 Q32 2 56 30 Z" fill="#ff5c6c" stroke="#2b2233" stroke-width="2.5"/><path d="M32 30 L32 52 Q32 58 26 56" stroke="#2b2233" stroke-width="3" fill="none"/>',
         lance: '<path d="M32 4 L40 20 L34 20 L34 60 L30 60 L30 20 L24 20 Z" fill="#fff6d8" stroke="#c9902f" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 24 Q32 30 42 24" stroke="#ffd06b" stroke-width="3" fill="none"/><circle cx="32" cy="12" r="3" fill="#ffffff"/>',
         trumpet: '<path d="M6 30 L30 30 Q44 30 54 16 L58 16 L58 48 L54 48 Q44 34 30 34 L6 34 Z" fill="#ffd06b" stroke="#8a5a1a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="16" cy="32" r="3" fill="#8a5a1a"/><path d="M24 34 L24 42 L34 42" stroke="#8a5a1a" stroke-width="2.5" fill="none"/>',
+        jaws: '<path d="M6 26 Q32 -2 58 26 L50 24 L45 33 L39 23 L32 33 L25 23 L19 33 L14 24 Z" fill="#c8452a" stroke="#2b120a" stroke-width="2.5" stroke-linejoin="round"/><path d="M6 40 Q32 68 58 40 L50 42 L45 33 L39 43 L32 33 L25 43 L19 33 L14 42 Z" fill="#c8452a" stroke="#2b120a" stroke-width="2.5" stroke-linejoin="round"/>',
         halo: '<ellipse cx="32" cy="30" rx="24" ry="9" fill="none" stroke="#ffd06b" stroke-width="7"/><ellipse cx="32" cy="30" rx="24" ry="9" fill="none" stroke="#fff6d8" stroke-width="2.5"/><path d="M50 24 l4 -4 m-2 8 l6 0" stroke="#2a0f5a" stroke-width="2"/><path d="M22 44 L32 58 L42 44" fill="#ffe7a3" opacity=".7"/>'
     };
     const LOOK_NAME = { sun: "flare", eraser: "eraser", cap: "marker cap", branch: "branch", feather: "feather", paw: "paw", spiral: "whirlpool", icicle: "icicle",
         spark: "spark", swirl: "gust", wings: "wings", jet: "sand jet", wheel: "loading wheel", hand: "ghost hand", bar: "reboot bar", target: "target", gauge: "pressure gauge",
-        stream: "lava stream", gate: "warp gate", star: "collapsing star", umbrella: "umbrella", halo: "halo", lance: "lance", trumpet: "trumpet" };
+        jaws: "jaws", gate: "warp gate", star: "collapsing star", umbrella: "umbrella", halo: "halo", lance: "lance", trumpet: "trumpet" };
     const INTERCEPT = {
         rubout: { look: "eraser", hits: 2, back: () => { bossLose(3); return "You snatched the eraser: the boss's board loses 3 letters"; } },
         nobackspace: { look: "cap", hits: 1, back: () => { fight.boss.junk = (fight.boss.junk || 0) + 3; return "Capped! Its next 3 letters come out as ink blots"; } },
@@ -3706,10 +3692,9 @@ const Campaign = (() => {
         sandblast: { look: "jet", hits: 2, back: () => { fight.boss.sand = Math.max(fight.boss.sand || 0, 6); return "The sand blows back: its letters keep blowing away (6s)"; } },
         lag: { look: "wheel", hits: 3, back: () => { bossStun(3); return "The boss lags instead: frozen for 3s"; } },
         wordthief: { look: "hand", hits: 1, back: () => { const f = fight, e = f.done[f.done.length - 1]; if (e) wipe(Game.cellsOf(e), true); refreshDone(); return "You held your word down: the ghost throws the boss's word instead"; } },
-        unlock: { look: "bar", hits: 1, back: () => { bossStun(4); return "Reboot cancelled: the robot reboots itself (4s)"; } },
-        eruption: { look: "target", hits: 2, back: () => { bossLose(2); return "You cooled the lava: it splashes back on the wyrm (-2 letters)"; } },
+        factory: { look: "bar", hits: 2, back: () => { bossStun(4); return "Reset cancelled: the robot reboots itself (4s)"; } },
+        devour: { look: "jaws", hits: 3, back: () => { bossLose(3); return "You pried its jaws apart: the wyrm drops 3 letters"; } },
         powerup: { look: "gauge", hits: 3, back: () => { bossStun(2); return "Pressure let out: the wyrm sputters (2s)"; } },
-        heal: { look: "stream", hits: 2, back: () => { bossLose(2); return "You blocked the lava: it cools on the boss's own board (-2 letters)"; } },
         flare: { look: "sun", hits: 1, back: () => { bossBlind(4); return "The flare is turned back: the Void is blinded for 4s"; } },
         collapse: { look: "star", hits: 2, back: () => { bossLose(3); return "Stabilised! The collapse pulls 3 letters out of the boss instead"; } },
         snapfinish: { look: "gate", hits: 2, back: () => { bossLoseWord(); return "Warp gate closed: the word it was on is lost"; } },
@@ -3800,6 +3785,9 @@ const Campaign = (() => {
         const id = r + "," + c, puff = (el, looks) => el && Powers.aura(el, looks, "pop", 6, 600);
         let hit = false;
         if (r >= 0) {
+            if (f.fire && f.fire.has(id)) { f.fire.delete(id); puff(cellEl, ["💨"]); hit = true; }
+            if (f.eggs && f.eggs.has(id)) { const egg = f.eggs.get(id); if (--egg.hits <= 0) { f.eggs.delete(id); puff(cellEl, ["💥"]); floatText("Egg cracked!"); } else { U.restart(cellEl, "shake"); Sound.tone({ f: 240 - egg.hits * 30, d: 0.08, v: 0.1, type: "sine", boss: true }); } hit = true; }
+            if (f.lings && f.lings.some(l => l.r === r && l.c === c)) { f.lings = f.lings.filter(l => l.r !== r || l.c !== c); puff(cellEl, ["💥", "🔥"]); floatText("Squashed!"); hit = true; }
             if (f.barn && f.barn.has(id)) { const left = f.barn.get(id) - 1; if (left <= 0) { f.barn.delete(id); puff(cellEl, ["🐚"]); floatText("Barnacle knocked off! 🐚"); } else { f.barn.set(id, left); U.restart(cellEl, "shake"); } hit = true; }
             if (f.stash && f.stash.has(id)) { const s = f.stash.get(id); if (--s.hits <= 0) { f.stash.delete(id); Game.setLetters([[r, c, s.ch]]); puff(cellEl, ["🌰"]); floatText("Dug it up!"); } else { U.restart(cellEl, "shake"); puff(cellEl, ["🍂"]); } hit = true; }
             if (f.crust && f.crust.has(id)) { const left = f.crust.get(id) - 1; if (left <= 0) { f.crust.delete(id); puff(cellEl, ["💥"]); floatText("Cracked!"); } else { f.crust.set(id, left); U.restart(cellEl, "shake"); } hit = true; }
@@ -3878,17 +3866,16 @@ const Campaign = (() => {
         const f = fight;
         f.taps = f.taps || {};
         if (f.boss.ward && (f.taps.ward = (f.taps.ward || 0) + 1) >= 5) { f.boss.ward = 0; f.taps.ward = 0; floatText("Umbrella torn! ☂️"); Powers.aura(portraitEl(), ["💧"], "pop", 8, 700); }
-        if (f.me.toll > 0 && (f.taps.toll = (f.taps.toll || 0) + 1) >= 5) { f.me.toll = 0; f.taps.toll = 0; floatText("Fire doused! ♨️"); Powers.aura(portraitEl(), ["💧"], "pop", 8, 700); }
         drawFight();
     }
     function coverClick(e) {
         const cov = e.target.closest(".ab-cover");
         if (!cov || !fightOn()) return;
-        const f = fight, k = cov.classList.contains("seal") ? "seal" : "itemlock";
+        const f = fight, k = "seal";
         f.taps = f.taps || {};
         U.restart(cov, "shake");
         Sound.tone({ f: 300 + (f.taps[k] || 0) * 80, f2: 200, d: 0.07, v: 0.12, type: "square" });
-        if ((f.taps[k] = (f.taps[k] || 0) + 1) >= 7) { f.me[k] = 0; f.taps[k] = 0; floatText(k === "seal" ? "Weeds torn off! 🌿" : "Firewall hacked! 🧱"); }
+        if ((f.taps[k] = (f.taps[k] || 0) + 1) >= 7) { f.me[k] = 0; f.taps[k] = 0; floatText("Weeds torn off! 🌿"); }
         drawFight();
     }
     document.querySelector(".board-wrap").addEventListener("click", boardClick, true);
@@ -3914,11 +3901,11 @@ const Campaign = (() => {
             if (!f.lava.size) f.me.lavacols = 0;
         }
         if (f.me.holylight > 0 && (f.holyShrink = (f.holyShrink || 0) + 1) >= 3) { f.me.holylight = 0; floatText("The light went out! 💫"); }
-        for (const [k, msg] of [["drain", "Board watered! 🌱"], ["heatwave", "Cooled down! ❄️"], ["numberless", "Numbers back! 💾"], ["tithe", "Tithe broken! 🪙"], ["ascend", "Your letters came back down 🕊️"]]) if (f.me[k] > 0) {
+        for (const [k, msg] of [["drain", "Board watered! 🌱"], ["lasers", "Grid shut down! 🎯"], ["tithe", "Tithe broken! 🪙"], ["ascend", "Your letters came back down 🕊️"]]) if (f.me[k] > 0) {
             if ((f.taps["w-" + k] = (f.taps["w-" + k] || 0) + 1) >= 2) { f.me[k] = 0; f.taps["w-" + k] = 0; floatText(msg); }   // two words
             else floatText("1 more word!");
         }
-        if (f.me.lock > 0 || f.me.taunt > 0) { f.me.lock = 0; f.me.taunt = 0; bossStun(2); floatText("Broke free! Boss stunned 2s"); }
+        if (f.me.taunt > 0) { f.me.taunt = 0; bossStun(2); floatText("Broke free! Boss stunned 2s"); }
         if (f.me.darkcreep > 0) f.me.darkcreep = Math.max(0, f.me.darkcreep - 1.5);
         if (f.me.lights > 0) f.lightsBonus = (f.lightsBonus || 0) + 1;
         if (f.me.comboban > 0) { f.banWords = (f.banWords || []).filter(t => now - t < 5000); f.banWords.push(now); if (f.banWords.length >= 2) { f.me.comboban = 0; f.banWords = []; floatText("Combo ban broken! 💢"); } }
@@ -3974,7 +3961,7 @@ const Campaign = (() => {
             return;
         }
         f.hits++;
-        const selfMove = ["ambush", "ward", "haste", "powerup", "heal", "snapfinish", "overvolt"].includes(mv.kind);     // moves that power the boss up
+        const selfMove = ["ambush", "ward", "haste", "powerup", "snapfinish", "overvolt"].includes(mv.kind);     // moves that power the boss up
         notice(mv.icon, selfMove ? `${b.name} Used ${mv.name}` : mv.name, selfMove ? "" : COUNTER[mv.kind] || "", "bad", 3200);
         FX.shake(9, 420);
         FX.flash(b.color, 380, 0.22);
@@ -4009,6 +3996,7 @@ const Campaign = (() => {
         if (COUNTER_STATE[mv.kind]) f[COUNTER_STATE[mv.kind]] = null;
         if (f.taps) { f.taps[mv.kind] = 0; f.taps["w-" + mv.kind] = 0; }
         const dur = mv.d * f.th.power * (armor ? 0.5 : 1) * (f.powerNext ? 2 : 1);
+        const big = !!f.powerNext && mv.kind !== "powerup";
         if (mv.kind !== "powerup") f.powerNext = false;
         const open = () => scopeAll().filter(([r, c]) => !Game.isLocked(r, c));
         const filled = () => open().filter(([r, c]) => g.letters[r][c]);
@@ -4057,18 +4045,6 @@ const Campaign = (() => {
                 Game.setLetters(back);
                 break;
             }
-            case "eruption": {
-                const n = g.puzzle.size, hits = [];
-                for (let k = 0; k < (armor ? 1 : 2); k++) {
-                    const r0 = Math.floor(Math.random() * n), c0 = Math.floor(Math.random() * n);
-                    for (const [dr, dc] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) hits.push([r0 + dr, c0 + dc]);
-                }
-                const ok = hits.filter(([r, c]) => r >= 0 && c >= 0 && r < n && c < n && g.puzzle.solution[r][c] !== "." && g.letters[r][c] && !Game.isLocked(r, c));
-                ok.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) U.restart(el, "scorched"); });
-                Game.setLetters(ok.map(([r, c]) => [r, c, ""]));
-                break;
-            }
-            case "heatwave": f.me.heatwave = dur; break;                           // Check and Reveal are too hot to touch
             case "collapse": {
                 const outs = [];
                 for (const e of wordsOf()) {
@@ -4392,11 +4368,29 @@ const Campaign = (() => {
                 f.me.lavacols = dur;
                 break;
             }
-            case "unlock": {
-                const freed = Game.unlockLetters(), n = armor ? 1 : 2, loose = new Set(freed.map(([r, c]) => r + "," + c));
-                const wiped = [...shuffle([...freed]), ...shuffle(filled().filter(([r, c]) => !loose.has(r + "," + c)))].slice(0, n);     // (nothing locked: it still takes two)
-                Game.setLetters(wiped.map(([r, c]) => [r, c, ""]));
-                floatText(freed.length ? `${freed.length} unlocked` : wiped.length ? `${wiped.length} letters rebooted` : "Nothing to reboot", false);
+            // Mega Unit X
+            case "autocorrect": f.me.autocorrect = dur; f.autoN = 0; f.autoDone = new Set(); f.autoFix = new Set(); break;     // see the typing handler
+            case "lasers": f.me.lasers = dur; f.laser = null; f.laserT = 0.4; break;                          // see forgeTick
+            case "captcha": f.me.captcha = dur; f.cap = { round: 0, rounds: armor ? 1 : 2 }; newRound(f.cap); break;
+            case "powerdrain": f.me.powerdrain = dur; f.drainFrom = performance.now(); f.drainAcc = 0; f.drained = false; break;
+            case "factory": {                                                    // Factory Reset: the locks go, and your longest finished words
+                Game.unlockLetters();
+                const done = wordsOf().filter(e => Game.cellsOf(e).every(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])).sort((a, b) => b.length - a.length).slice(0, armor ? 1 : 2);
+                const wiped = done.length ? done.flatMap(e => Game.cellsOf(e)) : shuffle(filled()).slice(0, armor ? 3 : 5);
+                Game.setLetters(wiped.filter(([r, c]) => !Game.isLocked(r, c)).map(([r, c]) => [r, c, ""]));
+                floatText(done.length ? `${done.length} finished ${done.length === 1 ? "word" : "words"} scrapped` : "Your letters were scrapped", false);
+                break;
+            }
+            // Magma Wyrm
+            case "gaze": f.me.gaze = dur; f.gz = { state: "stir", t: 1.4, caught: false }; break;            // see forgeTick and letterBlocked
+            case "wildfire": f.me.wildfire = dur; f.fire = new Map(); f.fireAcc = 0; ignite(f, armor ? 2 : 3); break;
+            case "eggs": f.me.eggs = dur; f.eggs = new Map(); f.lings = []; f.eggAcc = 0; layEggs(f, armor ? 1 : 2); break;
+            case "devour": {                                                     // Devour: your word, and the fullest words crossing it
+                const e = currentMyEntry() || wordsOf()[0], mine = Game.cellsOf(e), on = new Set(mine.map(String));
+                const loaded = w => Game.cellsOf(w).filter(([r, c]) => g.letters[r][c]).length;
+                const across = wordsOf().filter(w => w !== e && Game.cellsOf(w).some(x => on.has(String(x)))).sort((a, b) => loaded(b) - loaded(a)).slice(0, armor ? 0 : big ? 4 : 2);
+                const bitten = new Map([mine, ...across.map(w => Game.cellsOf(w))].flat().map(x => [String(x), x]));
+                Game.setLetters([...bitten.values()].filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c)).map(([r, c]) => [r, c, ""]));
                 break;
             }
             case "wordthief": {
@@ -4416,7 +4410,6 @@ const Campaign = (() => {
             case "ward": f.boss.ward = 1; break;
             case "haste": f.boss.haste = Math.max(f.boss.haste || 0, dur); break;
             case "powerup": f.powerNext = true; break;
-            case "heal": for (let i = 0; i < Math.round(mv.d * (armor ? 0.5 : 1)); i++) { const empty = bossNextEmpty(); if (!empty) break; write(empty); } refreshDone(); break;
             // Supercharged Glitch's own moves
             case "crossbeam": {                                                   // Overload Beam: a row and a column (finished words hold with Frost Armor)
                 const row = f.rays && f.rays.length ? f.rays[0] : rayRows(1)[0], col = f.lanceCol != null ? f.lanceCol : lanceCol(), keep = armor ? safeCells() : new Set();
@@ -4743,12 +4736,12 @@ const Campaign = (() => {
         } else if (savedClues && list[i]) bar.textContent = list[i].textContent;
     }
     const CLUE_TRICKS = ["hoot", "riddle", "clueswap", "oneword", "fakeclue", "nibble"];
-    const AREA_FX = ["heatwave", "wings", "holylight", "ascend", "decree", "penance", "crumple", "whirl", "mirror", "static", "lights", "confetti", "downpour", "gravity", "sticky", "sandblast", "lock", "taunt",
-        "inkblot", "nobackspace", "jitter", "tidal", "shrink", "shatter", "halffog", "upside", "flicker", "darkcreep", "numberless", "slowmo", "fumble", "backwards", "echo", "mask", "vowels"];
+    const AREA_FX = ["autocorrect", "lasers", "gaze", "powerdrain", "wings", "holylight", "ascend", "decree", "penance", "crumple", "whirl", "mirror", "static", "lights", "confetti", "downpour", "gravity", "sticky", "sandblast", "taunt",
+        "inkblot", "nobackspace", "jitter", "tidal", "shrink", "shatter", "halffog", "upside", "flicker", "darkcreep", "slowmo", "fumble", "backwards", "echo", "mask", "vowels"];
     const FLOOD_HOLD = 5;                                   // seconds Flash Flood stays at its full height
     // The clue bar's slots in a boss fight show what's on their squares: the square effects by the same class (and the
     // same CSS, campaign.css), fake letters as the board shows them, and the board-wide covers where they cover
-    const SLOT_FX = ["buried", "crusted", "slagged", "bubbled", "sinking", "fusing", "glitch-open", "shift-open", "snowed", "prickly", "barnacled", "sunk", "cinder", "thorny", "folded", "piled", "gummed", "bombed", "clouded", "molten", "bird-taken", "lava-col", "pillared"];
+    const SLOT_FX = ["laser-aim", "autofix", "wildfire", "egg", "wyrmling", "buried", "crusted", "slagged", "bubbled", "sinking", "fusing", "glitch-open", "shift-open", "snowed", "prickly", "barnacled", "sunk", "cinder", "thorny", "folded", "piled", "gummed", "bombed", "clouded", "molten", "bird-taken", "lava-col", "pillared"];
     function coverAt(r, c) {
         const f = fight, m = f.me, on = k => m[k] > 0, g = Game.state, n = g.puzzle.size, x = (c + 0.5) / n, y = (r + 0.5) / n, area = boardArea();
         const v = k => parseFloat(area ? area.style.getPropertyValue(k) : "") || 0;
@@ -4812,6 +4805,165 @@ const Campaign = (() => {
         const g = Game.state, all = scopeAll().filter(([r, c]) => !Game.isLocked(r, c)).sort(() => Math.random() - 0.5);
         return new Set(all.sort((a, b) => !!g.letters[b[0]][b[1]] - !!g.letters[a[0]][a[1]]).slice(0, n).map(([r, c]) => r + "," + c));
     }
+    // ---- Mega Unit X and Magma Wyrm: the moves that keep working while they last ----
+    const looseLetters = () => { const g = Game.state, safe = safeCells(); return scopeAll().filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !safe.has(r + "," + c)); };
+    const some = (list, n) => [...list].sort(() => Math.random() - 0.5).slice(0, n);
+    // Captcha: tap every tile showing the letter it asks for
+    function newRound(cap) {
+        const abc = "ABCDEFGHKMNPQRSTUVWXYZ", want = U.pick([...abc]), n = 2 + Math.floor(Math.random() * 3);
+        const tiles = some([...Array.from({ length: n }, () => want), ...Array.from({ length: 9 - n }, () => U.pick([...abc].filter(c => c !== want)))], 9);
+        Object.assign(cap, { want, tiles, picked: new Set(), key: Math.random() });
+    }
+    function captchaTap(i) {
+        const f = fight;
+        if (!fightOn() || !f.cap || !(f.me.captcha > 0) || f.cap.picked.has(i)) return;
+        const cap = f.cap;
+        if (cap.tiles[i] !== cap.want) { bossGain(1); newRound(cap); U.restart(captchaEl, "shake"); Sound.play("wrong"); }
+        else {
+            cap.picked.add(i);
+            Sound.tone({ f: 600 + cap.picked.size * 90, d: 0.08, v: 0.08, type: "sine", boss: true });
+            if (cap.tiles.every((ch, k) => ch !== cap.want || cap.picked.has(k))) {
+                if (++cap.round >= cap.rounds) { f.cap = null; f.me.captcha = 0; bossStun(1.5); floatText("Human! The robot is stumped"); }
+                else newRound(cap);
+            }
+        }
+        applyMe(); drawFight();
+    }
+    let captchaEl = null, gazeEl = null;
+    function drawForge() {
+        const f = fight, m = f ? f.me : {}, wrap = document.querySelector(".board-wrap");
+        const cap = f && m.captcha > 0 ? f.cap : null;
+        if (!cap) { if (captchaEl) { captchaEl.remove(); captchaEl = null; } }
+        else {
+            if (!captchaEl) { captchaEl = U.el("div", { class: "captcha-card", role: "group", "aria-label": "Captcha" }); captchaEl.addEventListener("click", e => e.stopPropagation()); wrap.appendChild(captchaEl); }
+            const sig = cap.key + ":" + cap.picked.size;
+            if (captchaEl.dataset.sig !== sig) {
+                captchaEl.dataset.sig = sig;
+                captchaEl.replaceChildren(U.el("p", { text: "Tap every" }), U.el("b", { text: cap.want }),
+                    U.el("div", { class: "cc-grid" }, ...cap.tiles.map((ch, i) => U.el("button", { type: "button", class: "cc-tile" + (cap.picked.has(i) ? " on" : ""), text: ch,
+                        style: { "--tilt": (((i * 37 + Math.floor(cap.key * 90)) % 31) - 15) + "deg" }, onclick: () => captchaTap(i) }))),
+                    U.el("small", { text: `${cap.round + 1} of ${cap.rounds}` }), U.el("i", { class: "cc-time" }));
+                captchaEl.querySelector(".cc-time").style.animationDelay = "-" + Math.max(0, (f.capMax || 0) - m.captcha).toFixed(1) + "s";
+                captchaEl.querySelector(".cc-time").style.animationDuration = (f.capMax || m.captcha).toFixed(1) + "s";
+            }
+        }
+        const gz = f && m.gaze > 0 ? f.gz : null;
+        if (!gz) { if (gazeEl) { gazeEl.remove(); gazeEl = null; } }
+        else {
+            if (!gazeEl) { gazeEl = U.el("div", { class: "wyrm-eye", "aria-hidden": "true", html: '<svg viewBox="0 0 200 90"><g class="we-open"><path d="M4 45Q100-30 196 45Q100 120 4 45Z" fill="#ff9f1c" stroke="#2b120a" stroke-width="6"/><ellipse cx="100" cy="45" rx="46" ry="34" fill="#ffd23f"/><ellipse cx="100" cy="45" rx="9" ry="33" fill="#120500"/><circle cx="118" cy="31" r="5" fill="#fff"/></g><path class="we-lid" d="M4 45Q100 78 196 45" fill="none" stroke="#2b120a" stroke-width="8" stroke-linecap="round"/></svg><b></b>' }); wrap.appendChild(gazeEl); }
+            if (gazeEl.dataset.state !== gz.state) { gazeEl.dataset.state = gz.state; gazeEl.querySelector("b").textContent = gz.state === "open" ? "Don't Type" : gz.state === "stir" ? "It's Waking" : ""; }
+        }
+        const area = boardArea();
+        if (area) { area.classList.toggle("gaze-open", !!gz && gz.state === "open"); area.classList.toggle("drained", !!f && m.powerdrain > 0 && !!f.drained); }
+        const g = Game.state;
+        if (!g.puzzle) return;
+        const aim = f && m.lasers > 0 ? f.laser : null, lings = new Set(f && m.eggs > 0 && f.lings ? f.lings.map(l => l.r + "," + l.c) : []);
+        scopeAll().forEach(([r, c]) => {
+            const cell = Game.cellEl(r, c), id = r + "," + c;
+            if (!cell) return;
+            fxSet(cell, "laser-aim", !!aim && (aim.row ? r : c) === aim.at);
+            fxSet(cell, "autofix", !!f && m.autocorrect > 0 && !!f.autoFix && f.autoFix.has(id));
+            fxSet(cell, "wildfire", !!f && m.wildfire > 0 && !!f.fire && f.fire.has(id));
+            fxSet(cell, "egg", !!f && m.eggs > 0 && !!f.eggs && f.eggs.has(id));
+            fxSet(cell, "cracked", !!f && !!f.eggs && f.eggs.has(id) && f.eggs.get(id).hits < 3);
+            fxSet(cell, "wyrmling", lings.has(id));
+        });
+    }
+    // Laser Grid: the line (a row or a column) with the most letters it can burn
+    function aimLaser() {
+        const loose = looseLetters(), n = Game.state.puzzle.size, lines = [];
+        for (let at = 0; at < n; at++) for (const row of [true, false]) lines.push({ row, at, score: loose.filter(([r, c]) => (row ? r : c) === at).length + Math.random() * 0.8 });
+        return lines.sort((a, b) => b.score - a.score)[0];
+    }
+    function ignite(f, n) {
+        for (const [r, c] of some(looseLetters().filter(([r, c]) => !f.fire.has(r + "," + c)), n)) f.fire.set(r + "," + c, 0);
+    }
+    function layEggs(f, n) {
+        const g = Game.state, safe = safeCells();
+        const free = some(scopeAll().filter(([r, c]) => !Game.isLocked(r, c) && !safe.has(r + "," + c) && !f.eggs.has(r + "," + c)), 999);
+        free.sort((a, b) => !!g.letters[b[0]][b[1]] - !!g.letters[a[0]][a[1]]);
+        for (const [r, c] of free.slice(0, n)) f.eggs.set(r + "," + c, { t: 7, hits: 3 });
+    }
+    function forgeTick(f, g, dt) {
+        const armor = f.buff.armor > 0;
+        if (f.me.captcha > 0) f.capMax = f.capMax || f.me.captcha;
+        else {
+            f.capMax = 0;
+            if (f.cap) { f.cap = null; bossWipe(some(scopeAll().filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c)), armor ? 3 : 5).map(([r, c]) => [r, c, ""])); floatText("Not human enough", false); FX.shake(10, 400); }
+        }
+        if (!(f.me.autocorrect > 0)) f.autoFix = null;
+        if (f.me.lasers > 0) {
+            f.laserT -= dt;
+            if (f.laserT <= 0) {
+                if (!f.laser) { f.laser = aimLaser(); f.laserT = 1.5; Sound.tone({ f: 500, f2: 1100, d: 0.35, v: 0.04, type: "triangle", boss: true }); }
+                else {
+                    const hit = looseLetters().filter(([r, c]) => (f.laser.row ? r : c) === f.laser.at).slice(0, armor ? 1 : 2);
+                    scopeAll().filter(([r, c]) => (f.laser.row ? r : c) === f.laser.at).forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) U.restart(el, "zapped"); });
+                    Sound.tone({ f: 1300, f2: 180, d: 0.25, v: 0.1, type: "sine", boss: true }); FX.shake(5, 200);
+                    bossWipe(hit.map(([r, c]) => [r, c, ""]));
+                    f.laser = null; f.laserT = 1.2;
+                }
+            }
+        } else f.laser = null;
+        if (f.me.powerdrain > 0) {
+            const idle = (performance.now() - Math.max(lastKeyAt, f.drainFrom || 0)) / 1000;
+            f.drained = idle > (armor ? 4 : 2.5);
+            if (!f.drained) f.drainAcc = 0.6;
+            else if ((f.drainAcc += dt) >= 1) {
+                f.drainAcc = 0;
+                const loose = looseLetters(), any = loose.length ? loose : scopeAll().filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c));
+                if (any.length) { const [r, c] = U.pick(any); bossWipe([[r, c, ""]]); Sound.tone({ f: 300, f2: 70, d: 0.2, v: 0.08, type: "triangle", boss: true }); }
+            }
+        } else f.drained = false;
+        if (f.me.gaze > 0 && f.gz) {
+            const z = f.gz;
+            if ((z.t -= dt) <= 0) {
+                z.state = z.state === "shut" ? "stir" : z.state === "stir" ? "open" : "shut";
+                z.t = z.state === "shut" ? 2.4 : z.state === "stir" ? 1.1 : armor ? 1.2 : 1.9;
+                z.caught = false;
+                if (z.state === "open") Sound.tone({ f: 70, f2: 52, d: 0.8, v: 0.2, type: "sine", boss: true });
+            }
+        } else f.gz = null;
+        if (f.me.wildfire > 0 && f.fire) {
+            if ((f.fireAcc += dt) >= 1) {
+                f.fireAcc = 0;
+                const safe = safeCells(), burnt = [], spread = [];
+                for (const [id, age] of [...f.fire]) {
+                    const [r, c] = id.split(",").map(Number);
+                    if (!g.letters[r][c] || Game.isLocked(r, c) || safe.has(id)) { f.fire.delete(id); continue; }
+                    if (age + 1 >= 5) { f.fire.delete(id); burnt.push([r, c, ""]); continue; }
+                    f.fire.set(id, age + 1);
+                    if (age + 1 === 2) spread.push([r, c]);
+                }
+                for (const [r, c] of spread) {
+                    const next = looseLetters().filter(([r2, c2]) => Math.abs(r - r2) + Math.abs(c - c2) === 1 && !f.fire.has(r2 + "," + c2));
+                    for (const [r2, c2] of some(next, armor ? 1 : 2)) if (f.fire.size < 8) f.fire.set(r2 + "," + c2, 0);
+                }
+                if (burnt.length) bossWipe(burnt);
+                if (!f.fire.size) ignite(f, armor ? 1 : 2);
+            }
+        } else f.fire = null;
+        if (f.me.eggs > 0 && f.eggs) {
+            if ((f.eggAcc += dt) >= 6) { f.eggAcc = 0; layEggs(f, 1); }
+            for (const [id, egg] of [...f.eggs]) {
+                if ((egg.t -= dt) > 0) continue;
+                const [r, c] = id.split(",").map(Number);
+                f.eggs.delete(id);
+                f.lings.push({ r, c, acc: 0 });
+                if (g.letters[r][c] && !Game.isLocked(r, c)) bossWipe([[r, c, ""]]);
+                floatText("An egg hatched!", false);
+            }
+            for (const l of f.lings) {
+                if ((l.acc += dt) < 1.7) continue;
+                l.acc = 0;
+                const near = scopeAll().filter(([r, c]) => Math.abs(l.r - r) + Math.abs(l.c - c) === 1 && !Game.isLocked(r, c));
+                const food = near.filter(([r, c]) => g.letters[r][c]), to = food.length ? U.pick(food) : near.length ? U.pick(near) : null;
+                if (!to) continue;
+                [l.r, l.c] = to;
+                if (g.letters[l.r][l.c]) bossWipe([[l.r, l.c, ""]]);
+            }
+        } else { f.eggs = null; f.lings = null; }
+    }
     // the secret bosses' moves that run on the fight's clock
     function secretTick(f, g, dt) {
         if (f.me.bubbles > 0 && f.bub && (f.bubAcc = (f.bubAcc || 0) + dt) >= 2.5) { f.bubAcc = 0; f.bub = bubbleSpots(f.bub.size); }
@@ -4873,8 +5025,7 @@ const Campaign = (() => {
         area.classList.toggle("fx-blind", on("ink"));
         clues.classList.toggle("fx-blind", on("ink"));
         for (const k of AREA_FX) areaSet(area, "fx-" + k, on(k));
-        clues.classList.toggle("fx-numberless", on("numberless"));
-        clues.classList.toggle("fx-heatwave", on("heatwave"));
+        drawForge();
         board.classList.toggle("fx-smudge", on("sour"));
         board.classList.toggle("fx-frozen", on("freeze"));
         board.classList.toggle("fx-wilt", on("drain"));
@@ -4998,22 +5149,25 @@ const Campaign = (() => {
             const dug = keepShield && f.stash ? [...f.stash].map(([id, s]) => [...id.split(",").map(Number), s.ch]) : [];
             f.stash = null; f.crust = null; f.slag = null; f.bub = null; f.sands = null; f.hourOn = null; f.wrapped = null; f.fuseCells = null; f.underDir = null;
             if (dug.length) Game.setLetters(dug.filter(([r, c]) => !Game.state.letters[r][c]));
+            f.autoFix = null; f.autoDone = null; f.laser = null; f.cap = null; f.capMax = 0; f.drained = false; f.gz = null; f.fire = null; f.eggs = null; f.lings = null;
             if (!keepShield) f.lamp = null;
         }
         removeMinion();
         removeBirds();
+        if (captchaEl) { captchaEl.remove(); captchaEl = null; }
+        if (gazeEl) { gazeEl.remove(); gazeEl = null; }
         const area = boardArea(), board = document.getElementById("board"), clues = document.querySelector(".clues");
         if (area) for (const k of [...area.classList]) if (k.startsWith("fx-")) areaSet(area, k, false);
-        if (clues) clues.classList.remove("fx-blind", "fx-petals", "fx-numberless", "fx-heatwave");
+        if (clues) clues.classList.remove("fx-blind", "fx-petals");
         document.querySelectorAll(".clues li.wrapped").forEach(n => n.classList.remove("wrapped"));
-        if (area) delete area.dataset.under;
+        if (area) { delete area.dataset.under; area.classList.remove("gaze-open", "drained"); }
         document.querySelectorAll(".clues .clue-col.stolen").forEach(n => n.classList.remove("stolen"));
         const cbar = document.getElementById("clue-bar");
         if (cbar) cbar.classList.remove("fx-stolen");
         if (fight) fight.rays = null;
         if (board) board.classList.remove("fx-smudge", "fx-frozen");
         flareEl.classList.remove("on");
-        document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["buried", "crusted", "slagged", "bubbled", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "pillared", "cinder", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
+        document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["laser-aim", "autofix", "wildfire", "egg", "cracked", "wyrmling", "buried", "crusted", "slagged", "bubbled", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "pillared", "cinder", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
         document.querySelectorAll("#board .ghost-ltr, #board .mask-ltr").forEach(n => n.remove());
         if (!keepShield) document.querySelectorAll("#board .lamp-lit").forEach(n => n.classList.remove("lamp-lit"));   // (Clear Water leaves your lamp lit)
         if (savedClues) {
@@ -5029,6 +5183,9 @@ const Campaign = (() => {
         const f = fight, g = Game.state, now = performance.now(), here = g.row + "," + g.col;
         if (f.me.freeze > 0) return "freeze";
         if (f.me.decree > 0 && f.decree === letter) return "decree";
+        if (f.me.captcha > 0 && f.cap) return "captcha";
+        if (f.eggs && f.eggs.has(here)) return "egg";
+        if (f.me.gaze > 0 && f.gz && f.gz.state === "open") return "gaze";
         if (f.me.lavacols > 0 && f.lava && f.lava.has(g.col)) return "lava";
         if (f.me.pinecones > 0 && f.prickly && f.prickly.has(here)) return "thorns";
         if (f.barn && f.barn.has(here)) return "barnacle";
@@ -5076,9 +5233,15 @@ const Campaign = (() => {
         if (why === "sink") floatText("A sinkhole! Click where it started to fill it", false);
         if (why === "pressure") { if (cell) Powers.aura(cell, ["🫧"], "pop", 2, 400); floatText("Deep pressure: press it again", false); }
         if (why === "lava") { if (cell) Powers.aura(cell, ["🔥"], "pop", 3, 600); floatText("Lava! Finish a word through this column to cool it", false); }
+        if (why === "captcha") { if (captchaEl) U.restart(captchaEl, "shake"); floatText("Prove you're human first", false); }
+        if (why === "egg") floatText("An egg! Click it 3 times to crack it", false);
+        if (why === "gaze") {
+            if (gazeEl) U.restart(gazeEl, "caught");
+            if (!fight.gz.caught) { fight.gz.caught = true; bossWipe(some(looseLetters(), fight.buff.armor > 0 ? 2 : 3).map(([r, c]) => [r, c, ""])); FX.shake(10, 350); floatText("It saw you!", false); }
+        }
         if (why === "decree") { if (decreeEl) U.restart(decreeEl, "shake"); floatText(`The angel forbids ${fight.decree}`, false); }
     }
-    const lockedIn = () => fight && (fight.me.lock > 0 || fight.me.taunt > 0 || fight.me.rootbind > 0);
+    const lockedIn = () => fight && (fight.me.taunt > 0 || fight.me.rootbind > 0);
     addEventListener("keydown", e => {
         if (!waitEl.hidden && /^[a-zA-Z]$|^Backspace$/.test(e.key) && U.view() === "level") { e.preventDefault(); e.stopPropagation(); return; }
         if (!fightOn() || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -5109,7 +5272,7 @@ const Campaign = (() => {
             if (why) { e.stopPropagation(); bump(why); }
         } else if (fight.me.freeze > 0 || (key === "⌫" && fight.me.nobackspace > 0) || (key === "⇄" && lockedIn())) { e.stopPropagation(); bump("freeze"); }
     }, true);
-    // System Lock and Ringmaster's Call: clicking another word or clue does nothing. Gum: click it 3 times to pop it
+    // Ringmaster's Call and Root Bind: clicking another word or clue does nothing. Gum: click it 3 times to pop it
     for (const sel of ["#board", ".clues", "#clue-bar"]) document.querySelector(sel).addEventListener("click", e => {
         if (!fightOn()) return;
         const f = fight, cellEl = e.target.closest(".cell");
@@ -5132,6 +5295,16 @@ const Campaign = (() => {
         f.myLog.push([row, col]);
         if (f.myLog.length > 40) f.myLog.shift();
         const rightL = !!letter && letter === g.puzzle.solution[row][col], wrongL = !!letter && !rightL && !Game.isLocked(row, col), here = row + "," + col;
+        // Autocorrect: every other letter you type is "fixed" a moment later (the same square only once)
+        if (f.me.autocorrect > 0 && letter && f.autoDone && !f.autoDone.has(here) && !Game.isLocked(row, col) && ++f.autoN % (f.buff.armor > 0 ? 3 : 2) === 0) {
+            f.autoDone.add(here); f.autoFix.add(here);
+            setTimeout(() => {
+                if (fight !== f || !fightOn() || !(f.me.autocorrect > 0) || g.letters[row][col] !== letter || Game.isLocked(row, col)) return;
+                if (f.autoFix) f.autoFix.delete(here);
+                bossWipe([[row, col, wrongLetter(g.puzzle.solution[row][col])]]);
+                Sound.tone({ f: 620, f2: 420, d: 0.12, v: 0.07, type: "triangle", boss: true });
+            }, 700);
+        }
         // the secret worlds' abilities
         if (f.buff.hibernate > 0 && wrongL) { f.buff.hibernate = 0; f.boss.freeze = 0; floatText("A wrong letter woke it up!", false); }
         if (f.buff.sandclock > 0 && letter) f.sandStreak = rightL ? (f.sandStreak || 0) + 1 : 0;
@@ -5321,6 +5494,7 @@ const Campaign = (() => {
             if (cell) { Game.setLetters([[cell[0], cell[1], g.puzzle.solution[cell[0]][cell[1]]]]); const el = Game.cellEl(cell[0], cell[1]); if (el) { U.restart(el, "flip"); Powers.aura(el, ["🐚"], "pop", 2, 500); } }
         }
         secretTick(f, g, dt);
+        forgeTick(f, g, dt);
         if (f.me.sinkhole > 0 && f.sink && (f.sinkAcc = (f.sinkAcc || 0) + dt) >= 1.5) { f.sinkAcc = 0; spreadSink(f, g); }
         if (f.me.pillar > 0 && f.pillarCol != null && (f.pillAcc = (f.pillAcc || 0) + dt) >= 2) { f.pillAcc = 0; pillarShift(f, g); }
         if (f.me.heatrise > 0 && (f.heatAcc = (f.heatAcc || 0) + dt) >= 1) {   // Rising Heat: it sweeps your board from the top, a letter a second

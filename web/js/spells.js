@@ -790,16 +790,16 @@ const Spells = (() => {
         extralife: c => R.flow(c, ["#4fdf6b", "#ffffff"]), autofill: c => R.flow(c, ["#9aa7b8", "#ffffff"]), overclock: c => R.lightning(c), firewall: c => R.rays(c, "rgba(255, 122, 61, .5)"),
         hot: c => R.rays(c, "rgba(255, 90, 31, .55)"), fireup: c => R.flow(c, ["#ff9f1c", "#ffd23f"]),
         // boss moves, aimed at your board
-        "m-lightning": c => R.lightning(c), "m-rubout": c => R.scrub(c, "🧽", "smear"), "m-acorns": c => R.bounce(c, "🌰"), "m-eruption": c => R.meteors(c, "#ff6a00"),
+        "m-lightning": c => R.lightning(c), "m-rubout": c => R.scrub(c, "🧽", "smear"), "m-acorns": c => R.bounce(c, "🌰"), 
         "m-glitch": c => R.glitch(c), "m-lag": c => R.clock(c, true), "m-collapse": c => R.vortex(c, "#8a6bff"), "m-quake": c => R.meteors(c, "#a0a0a0"), "m-wordthief": c => R.bounce(c, "🪑"),
-        "m-unlock": c => R.glitch(c), "m-shift": c => R.stream(c, ["#d9a35c", "#ecc68e"], "blow", { n: 120 }), "m-ink": c => R.splat(c, "#1a1424", "wash"), "m-sour": c => R.splat(c, "#b8e04a", "wash"),
+        "m-shift": c => R.stream(c, ["#d9a35c", "#ecc68e"], "blow", { n: 120 }), "m-ink": c => R.splat(c, "#1a1424", "wash"), "m-sour": c => R.splat(c, "#b8e04a", "wash"),
         "m-freeze": c => R.frost(c), "m-whiteout": c => R.stream(c, ["#ffffff", "#e8f4ff"], "blow", { n: 220, size: [3, 5], wobble: 2 }), "m-avalanche": c => R.stream(c, ["#ffffff", "#dfeefa"], "wash", { n: 200, size: [4, 7], gravity: 300 }),
         "m-petals": c => R.stream(c, ["#ffc1d9", "#ff8fb8", "#ffffff"], "blow", { n: 90, size: [5, 8], wobble: 3 }), "m-sandblast": c => R.stream(c, ["#d9a35c", "#c48a45"], "blow", { n: 180 }),
         "m-gale": c => R.stream(c, ["#e8f4ff", "#ffffff"], "blow", { n: 80, size: [10, 2] }), "m-downpour": c => R.stream(c, ["#7fb2ff", "#c9e0ff"], "wash", { n: 160, size: [1, 8], gravity: 500 }),
         "m-tidal": c => R.wave(c, false), "m-halffog": c => R.wave(c, true), "m-whirl": c => R.vortex(c, "#2a8fd6"), "m-gravity": c => R.vortex(c, "#6b4dff"), "m-vowels": c => R.vortex(c, "#2b2233"),
-        "m-heatwave": c => R.rays(c, "rgba(255, 90, 31, .5)"), "m-flare": c => R.rays(c, "rgba(255, 245, 200, .8)"), "m-static": c => R.glitch(c), "m-mask": c => R.glitch(c), "m-numberless": c => R.glitch(c),
+        "m-flare": c => R.rays(c, "rgba(255, 245, 200, .8)"), "m-static": c => R.glitch(c), "m-mask": c => R.glitch(c), 
         "m-inkblot": c => R.splat(c, "#1a1424", "wash"), "m-confetti": c => R.stream(c, ["#ff5c6c", "#ffd23f", "#4fc3f7", "#7be36b", "#c08bff"], "blow", { n: 160, size: [4, 7], wobble: 2, gravity: 120 }),
-        "m-bomb": c => R.flow(c, ["#2b2233", "#ff9f1c"]), "m-thorns": c => R.vines(c), "m-minion": c => R.flow(c, ["#7be36b", "#3fbf6b"]), "m-heal": c => R.flow(c, ["#ff6a00", "#ffd23f"]),
+        "m-bomb": c => R.flow(c, ["#2b2233", "#ff9f1c"]), "m-thorns": c => R.vines(c), "m-minion": c => R.flow(c, ["#7be36b", "#3fbf6b"]), 
         "m-darkcreep": c => R.stream(c, ["#1a1530", "#2b2450"], "blow", { n: 120, size: [6, 10] }), "m-shatter": c => R.frost(c), "m-crumple": c => R.scrub(c, "🗞️", "smear"), "m-fakecheck": c => R.scrub(c, "🖍️", "smear")
     };
     // play one: resolves when the effect is done (abilities and moves keep their old flying shot, swarm and banner too)
