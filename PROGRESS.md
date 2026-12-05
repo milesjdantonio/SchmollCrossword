@@ -664,7 +664,8 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 - [x] Volume: default 80 sounds like today's 100; 100 is louder (2026-11-26: Master Volume has its own curve in util.js,
       `masterGainOf`: 80% = full, 1% = 50 dB below, 100% = +6 dB (2x), sound.js's compressor in front of the speakers;
       saved volumes move to the same loudness on it (`soundV: 3`, `masterPosOf`: 96% -> 77%); new players start at 80%)
-- [ ] Loop fixes: previews are ready at /demo/loops.html (2026-12-04; boss-music/drafts/loops-2026-12-04.py; the
+- [ ] Loop fixes (the two silent gaps, Rift 1 and Magma Wyrm 2, were fixed on 2026-12-04; the rest wait for the
+      user's ears): previews are ready at /demo/loops.html (2026-12-04; boss-music/drafts/loops-2026-12-04.py; the
       clips are local and git-ignored). Nothing in the game changed: apply the ones the user picks (songs.json loop
       points, with a short crossfade baked into the file). Rift 1 and Magma Wyrm 2 have a silent gap at the repeat.
       (Void phases 2 and 3 play space-p4 and space-p5.) The list: Old Grumble Owl 1, King Sourgum 1, Kraken 1,

@@ -292,3 +292,10 @@ site on November 29). It isn't needed in the new version, but a plain merge woul
 - Settings > Accessibility: Text Size, Mistake Counter, Boss Assist. Effects > Still. A new Keys card.
 - My choice to check: Boss Assist (35% slower solving and attacks) still gives full stars and rewards, and does
   nothing in the Boss of the day because its points go on the leaderboard.
+
+## Two music loops changed (2026-12-04, please listen)
+
+Cursed Angel phase 1 (rift.mp3) and Magma Wyrm phase 2 (volcano-p2.mp3) faded to silence for 2 to 3 seconds before
+repeating. They now loop on the measured "new" points from /demo/loops.html, with a 60 ms crossfade baked in.
+To go back: songs.json loopStart 6.5, loopEnd 139.3188 (rift) and 168.7512 (volcano-p2), and the two mp3s from the
+commit before this one. The other songs on the loop list are unchanged.
