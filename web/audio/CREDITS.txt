@@ -79,7 +79,10 @@ All from https://opengameart.org/content/<page>
   dunes.mp3       Epic Boss Battle                              Juhani Junkala (SubspaceAudio)        boss-battle-music
   dunes-p2.mp3    Super Action Chiptunes, Stages 6 and 7        Juhani Junkala (SubspaceAudio)        12-music-loops
                   (the two stages of one pack, brought to one tempo and joined)
-  (The Lava Beast's songs, and Poseidon's first two, are composed for the game: see below.)
+  The Lava Beast (the Lava Cave) (a secret world; its first four phases are composed, below):
+  cave-p5.mp3     Stage F, Forged in Metal                      Juhani Junkala (SubspaceAudio)        12-music-loops
+                  (his "bgm_stage_F (faster)" read note by note and arranged for metal band and orchestra)
+  (Poseidon's first two phases are composed too, as is the Sandworm's third: see below.)
 
 Composed for this game (composed by Claude as MIDI, played with the GeneralUser GS SoundFont by S. Christian Collins,
 https://schristiancollins.com/generaluser.php, whose license allows any use of music made with it, rendered with
@@ -95,16 +98,21 @@ FluidSynth):
                   bassoon, xylophone, bells, organ, choir; no guitar: the user, 2026-10-14)
   library-p2.mp3  Ink and Fury: an organ toccata in C minor (organ, harpsichord, spiccato strings, horns, trombones,
                   trumpets, choir, timpani, orchestral drums)
-  atlantis.mp3    The Tide King: Poseidon's first phase, a rolling 6/8 sea epic in D minor (strings in waves, horns, trumpets,
-                  choir, harp, timpani)
-  atlantis-p2.mp3 Wrath of the Deep: Poseidon's second phase, 150 bpm in E minor (spiccato strings, war drums, low brass, choir)
-  dunes-p3.mp3    Swallowed Whole: its third phase, 132 bpm (full orchestra and choir, fanfares)
-  cave.mp3        Magma Rising: the Lava Beast's first phase, symphonic metal at 140 bpm in E minor (distorted guitars, bass,
-                  drums, strings, choir, brass)
-  cave-p2.mp3     Molten Core: its second phase, 150 bpm, galloping
-  cave-p3.mp3     Fire Within the Mountain: its third phase, 160 bpm, brass stabs, choir, a harmonised lead
-  cave-p4.mp3     Eruption: its fourth phase, 170 bpm, tremolo riffs, blast beats, organ, racing strings
-  cave-p5.mp3     Heart of the Volcano: its last phase, 180 bpm in F# minor, a half-time breakdown into blast beats
+  atlantis.mp3    God of the Deep: Poseidon's first phase, 126 bpm in D minor: a rising theme in low brass and horns over
+                  strings rolling in triplets, harp, wordless choir, war drums, made sea and deep-water sounds
+  atlantis-p2.mp3 Wrath of the Tides: its second phase, 156 bpm: the same theme twice as fast with its second note bent
+                  down, whirling strings, war drums, a barking choir, struck iron
+  dunes-p3.mp3    The Devourer: the Sandworm's last phase, 155 bpm in E Phrygian dominant: great drums in 3+3+2, sawing
+                  strings, a theme that climbs from the low brass to trumpets in thirds with choir
+  cave.mp3        Heart of the Volcano: the Lava Beast's first phase, heavy rock at 126 bpm in D: its riff on two guitars,
+                  bass, drums, brass, low strings, made volcano sounds
+  cave-p2.mp3     Cataclysmic Eruption: its second phase, 168 bpm: the riff twice as fast, tremolo picking, blast beats,
+                  two guitars in harmony
+  cave-p3.mp3     Infernal Apocalypse: its third phase, 178 bpm: symphonic extreme metal with a soaring theme in trumpets
+                  and choir, a climbing solo
+  cave-p4.mp3     The End of All Things: its fourth phase, 186 bpm: all the earlier themes, half-time breakdowns, a quiet
+                  middle, and an ending that resolves in D major before the dread returns
+  (Guitars: the sample set's clean guitar run through an amplifier and speaker written for the game.)
   secret-<world>.mp3  Played when a secret world is found: a low hit and a swell, then a slow dark loop
                   (contrabass drone, strings, choir, a tolling bell, timpani heartbeats). secret-cave: The Mountain
                   Wakes (C Phrygian, taiko, low brass, bassoon); secret-atlantis: Under the Sea Floor (D minor, harp,

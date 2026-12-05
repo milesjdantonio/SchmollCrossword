@@ -51,10 +51,11 @@ Everything in the major update that needs your eyes, ears or a decision. When so
       Choices I made that you can change: 10 points a square, no streak or daily points, and a finished-late week is
       practice.
 
-- [ ] **Ringmaster and Magma Wyrm phase 2, new loops (please listen):** http://localhost:8090/demo/loops.html has the
-      loop as it is now and three new ones for each: A and B join on the two best-matching places I measured, C plays
-      nearly the whole song and blends the repeat over a bar (the weakest match on paper; judge it by ear, above all on
-      Magma Wyrm). I can't hear them. Nothing changes in the game for these two until you pick.
+- [ ] **Ringmaster, three new loops (please listen):** none of the first three passed, and I found why. The song's
+      own repeat is exactly 38 bars; the game's loop cuts it 0.4 of a beat short, and none of A, B or C was 38 bars.
+      On http://localhost:8090/demo/loops.html: **D** is the slower version now in the game on its own 38 bars (my
+      pick), **E** the composer's faster original, **F** their softer "build III". Nothing changes until you pick.
+- [x] **Magma Wyrm phase 2:** your pick, Option B, is in the game.
 
 - [ ] **Fairer one-word clues in the campaign (your call on the hard worlds).** About 3,230 vague clues rewritten in
       1,690 puzzles, by hand, no API: REST "Relax" is now "Take a breather"; SEA "Lots" is "Where sharks swim"; TIE
@@ -387,3 +388,25 @@ players on each page. Listen at http://localhost:8090 or in `docs/secret-boss-mu
 - [ ] The calm pack: A Place I Call Home (Garden 2; Acorn Woods 4 keeps Forest of Hope, your earlier pick), Childhood Friends (Snow Day 4), Peaceful Days
       (Notebook 3), Sand Castles (Desert 1), Summer Memories (Sky 1), Innocence (Celestial Rift 4, which had no song
       of its own). Tell me if any should go somewhere else.
+
+## Your composed songs are in (2026-12-05, please listen)
+
+All on http://localhost:8090/demo/loops.html, each with the old song under it. I can't hear them: I checked them by
+measuring loudness, tone and structure only. The orchestra, choir and drums are sampled instruments (a free
+SoundFont), so they won't sound like a recorded orchestra; the guitars are those samples' clean guitar through an amp
+I built in code, closer to metal but not a real player.
+
+- [ ] **Lava Beast 1-4:** Heart of the Volcano (126 bpm), Cataclysmic Eruption (168), Infernal Apocalypse (178), The
+      End of All Things (186). One riff runs through all four, and a melody that starts low in phase 1.
+- [ ] **Lava Beast 5:** Stage F, Forged in Metal: Junkala's track read note by note (it matched the original 0.84 of
+      1 on notes, bar by bar), then arranged for guitars, drums, choir and brass at its own 204 bpm.
+- [ ] **Poseidon 1 and 2:** God of the Deep (126), Wrath of the Tides (156, the same theme twice as fast and darker).
+- [ ] **Sandworm 3:** The Devourer (155).
+- [ ] **Guitar sound:** the bottom of the page has Lava phase 1 with my built amp (in the game) and with the sample
+      set's own distortion. Say which.
+- [ ] **Intensity, measured (hits a second, a rough guide):** the Sandworm's phase 3 measures calmer than its
+      chiptune phase 2, and Lava 3 and 4 have fewer separate hits than Lava 2 (dense choir and, in 4, the quiet
+      middle you asked for). If one feels like a step down, say which.
+- Choices: "Heart of the Volcano" is now phase 1's title, as you wrote it (it was phase 5's). Your descriptions call
+  phases 2 and 3 final; the game keeps all five. Phase 4 resolves in D major and then sinks back into dread before it
+  repeats, since a boss song has to loop. Loud impacts are drums, timpani and low booms.

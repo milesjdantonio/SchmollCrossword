@@ -1090,6 +1090,9 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
   `boss-music/drafts/oga-2026-12-04/for-supercharged-glitch/` (also `git show 9ad6682a:web/audio/music/atlantis-p3.mp3`).
   Its credit line and songs.json entry have to come back with it. Don't rerun compose_secret.py as it is: it would
   overwrite dunes.mp3 and dunes-p2.mp3 with the old composed songs.
-- [ ] Next: compose Sandworm 3, Poseidon 1-2, Lava Beast 1-4, and the metal arrangement of 12 Music Loops' first
-      track (006, copied to the sources folder) for Lava Beast 5.
+- [x] Composed (2026-12-05): Sandworm 3, Poseidon 1-2, Lava 1-4, and Lava 5 arranged from 006. Scripts in
+      `boss-music/drafts/composed-2026-12-04/` (studio.py, lava.py, orch.py, stage_f.py; demo_page.py fills
+      /demo/loops.html). Don't rerun compose_secret.py: it would overwrite all of these.
+- [x] Magma Wyrm 2: the user picked loop B (applied). Ringmaster: A-C didn't pass; D, E, F on /demo/loops.html are
+      built on the song's real 38-bar repeat. Apply with `python boss-music/drafts/ringmaster.py use d|e|f`.
 - [ ] Then Supercharged Glitch and its video. Waiting: the boss background pick (/demo/calm.html).
