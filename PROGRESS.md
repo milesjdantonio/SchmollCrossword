@@ -50,9 +50,9 @@ Bosses
       the old locks, Firewall cover and Data Wipe are gone)
 - [x] Magma Wyrm: all moves reworked, more punishing; keep Pressure Build; more moves with a duration (Wyrm's Gaze,
       Wildfire, Wyrm Eggs, Devour). Their synth sounds are new; levels get measured in the sound pass
-- [ ] Giant Squirrel: Thieving Squirrels (new running squirrel art, new board mark, scurry away from the mouse,
+- [x] Giant Squirrel (corruption levels still to do): Thieving Squirrels (new running squirrel art, new board mark, scurry away from the mouse,
       2 clicks); Root Bind animation while active; one acorn move becomes the cluster Acorn Bomb (6 small acorns,
-      click before each blows a 3x3); corruption nearly all new
+      click before each blows a 3x3; it replaced Acorn Roll); corruption nearly all new (with the other corruptions)
 - [ ] Poseidon: Tide Chart marks every wrong letter (check which side this is); kelp digging shows kelp; Trident throw
       (leaves his icon, sticks in the board, chains 5 letters, click to break; no counter circle); Deep Pressure
       replaced; moves reworked so he uses the ocean like a god

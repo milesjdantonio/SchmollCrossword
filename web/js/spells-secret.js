@@ -112,22 +112,32 @@
     // =========================================================================================
     // The Great Hollow: the Giant Squirrel
     // =========================================================================================
-    // Acorn Roll: a giant acorn rolls along each row it clears, flattening the letters, leaves kicked up behind it
-    D("m-acornroll", async c => {
-        const f = F(), rows = f.raysHit || [], b = board(), n = size();
-        const ghosts = letterGhosts(c.cells), h = b.height / n;
-        for (const [i, r] of rows.entries()) {
-            const y = b.top + h * (r + 0.5), s = h * 0.42, dir = i % 2 ? -1 : 1;
-            add({ life: 0.75, draw(ctx, k) {
-                const q = ease(k), x = dir > 0 ? lerp(b.left - 60, b.right + 60, q) : lerp(b.right + 60, b.left - 60, q);
-                ctx.globalAlpha = 0.25 * (1 - k); ctx.fillStyle = "#3a2410"; ctx.beginPath(); ctx.ellipse(x, y + s * 0.95, s * 0.9, s * 0.2, 0, 0, TAU); ctx.fill();
-                ctx.globalAlpha = 1; drawAcorn(ctx, x, y, s, q * dir * 14);
-                if (Math.random() < 0.5) spray({ x: x - dir * s, y: y + s * 0.6 }, 2, { color: ["#c8681c", "#e3a35a", "#8a5a2b", "#d9b04a"], shape: "leaf", angle: dir > 0 ? Math.PI * 1.2 : -Math.PI * 0.2, spread: 0.6, speed: [80, 220], size: [4, 7], g: 260, life: [0.6, 1] });
-            } });
-            setTimeout(() => leave(ghosts.filter(gh => Math.abs(gh.r.top + gh.r.height / 2 - y) < h / 2), "blow", { stagger: 30 }), still() ? 0 : 200);
-            await hold(0.32);
-        }
+    // Acorn Bomb: one enormous acorn drops on the middle of your board and bursts, throwing six little ones across it
+    D("m-cluster", async c => {
+        const o = boardMid(), b = board(), s = b.width * 0.17;
+        add({ life: 0.62, draw(ctx, k) {
+            const y = lerp(-s * 2, o.y, k * k);
+            ctx.globalAlpha = 0.35 * k; ctx.fillStyle = "#241406"; ctx.beginPath(); ctx.ellipse(o.x, o.y + s * 0.9, s * (0.4 + k * 0.7), s * 0.22 * (0.4 + k), 0, 0, TAU); ctx.fill();
+            ctx.globalAlpha = 1; drawAcorn(ctx, o.x, y, s, Math.sin(k * 9) * 0.25);
+        } });
         await hold(0.6);
+        FX.shake(14, 450); flash("#ffd98a", 150, 0.4);
+        ring(o, { color: "#e3a35a", r: b.width * 0.5, width: 9, life: 0.55 });
+        spray(o, 46, { color: ["#c8681c", "#e3a35a", "#8a5a2b", "#5a3a18"], shape: "crumb", speed: [180, 520], size: [4, 8], g: 650, life: [0.5, 1.1] });
+        const to = idEls(((F().nuts) || []).map(n => n.r + "," + n.c)).map(mid);
+        await Promise.all(to.map(p => lob(o, p, { life: 0.45, height: 130, drawFn: (ctx, x, y, k) => drawAcorn(ctx, x, y, 10 * Spells.unit(), k * 12) })));
+        to.forEach(p => ring(p, { color: "#ffb04a", r: 30, width: 4, life: 0.3 }));
+        await hold(0.2);
+    });
+    // one of the little ones going off: a 3×3 bang of bark and fire
+    D("nutblast", async c => {
+        const p = pts(c)[0] || mid(c.area), r = (rect(myBoard()).width / size()) * 1.7;
+        FX.shake(11, 350);
+        ring(p, { color: "#ff9f1c", r, width: 8, life: 0.4 });
+        flash("#ffb04a", 110, 0.22);
+        spray(p, 34, { color: ["#ffcf3f", "#ff7a1f", "#8a5a2b", "#3a2410"], shape: "crumb", speed: [160, 420], size: [3, 7], g: 600, life: [0.4, 0.9] });
+        spray(p, 14, { color: ["rgba(120,90,60,.6)", "rgba(180,150,110,.5)"], shape: "glow", speed: [30, 100], size: [10, 18], g: -50, life: [0.6, 1] });
+        await hold(0.4);
     });
     // Thieving Squirrels: a gust of leaves and acorn shells sweeps out of the boss toward your board, the thieves inside it
     D("m-thieves", async c => {

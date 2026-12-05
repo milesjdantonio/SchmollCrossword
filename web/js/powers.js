@@ -385,14 +385,27 @@ const Powers = (() => {
     // The bosses' moves: what they do to you. d = how long it lasts (seconds) or how strong it is.
     // ---------------------------------------------------------------------------------------------
     // the secret bosses' own moves sound like their nearest cousins
-    Object.assign(BSND, { acornroll: BSND.judgment || BSND.acorns, thieves: BSND.ascend || BSND.steal, trident: BSND.lance || BSND.lightning,
+    Object.assign(BSND, { trident: BSND.lance || BSND.lightning,
         tornado: BSND.trumpet || BSND.gale, sanddive: BSND.sandblast, sandball: BSND.sandblast, lavacols: BSND.eruption,
-        pinecones: BSND.acorns, hoardcount: BSND.steal, sentry: BSND.hoot, rootbind: BSND.thorns, barnacles: BSND.lock, pressure: BSND.slowmo, backwash: BSND.tidal,
+        barnacles: BSND.lock, pressure: BSND.slowmo, backwash: BSND.tidal,
         deepecho: BSND.echo, pearlhoard: BSND.steal, sinkhole: BSND.quake, wormsign: BSND.shift, pillar: BSND.sandblast, heatrise: BSND.heatwave,
         pyroclast: BSND.eruption, molten: BSND.heal, fumes: BSND.darkcreep, cinder: BSND.flare,
-        stash: BSND.lock, splinter: BSND.thorns, shellgame: BSND.shift, nibble: BSND.hoot, maelstrom: BSND.tidal, undertow: BSND.slowmo, bubbles: BSND.echo,
+        maelstrom: BSND.tidal, undertow: BSND.slowmo, bubbles: BSND.echo,
         drown: BSND.steal, quicksand: BSND.sandblast, scarab: BSND.acorns, hourglass: BSND.lock, wraps: BSND.darkcreep, crust: BSND.lock, geyser: BSND.eruption,
         slag: BSND.heal, fuse: BSND.flare });
+    // the Giant Squirrel's
+    Object.assign(BSND, {
+        cluster: () => { T(1500, 320, "sine", 0, 0.5, 0.07); T(120, 45, "sine", 0.5, 0.35, 0.32); N(900, 250, 0.5, 0.25, 0.14, { q: 1 }); [0, 1, 2, 3, 4, 5].forEach(i => T(520 + i * 95, 300 + i * 60, "triangle", 0.62 + i * 0.05, 0.07, 0.06)); },
+        thieves: () => { for (let i = 0; i < 10; i++) N(1600 + (i % 3) * 300, 900, i * 0.055 + (i > 4 ? 0.2 : 0), 0.025, 0.08, { q: 4 }); [0.15, 0.62, 0.74].forEach(t => T(1250, 1750, "triangle", t, 0.07, 0.055)); },
+        pinecones: () => { [0, 0.13, 0.27, 0.38].forEach((t, i) => { N(2400 - i * 250, 800, t, 0.07, 0.09, { q: 2.5 }); T(230 - i * 18, 110, "sine", t + 0.02, 0.11, 0.2); }); },
+        hoardcount: () => { [67, 69, 71, 72, 74, 76].forEach((n, i) => { T(M(n), null, "triangle", i * 0.11, 0.05, 0.08); N(1900, 1500, i * 0.11, 0.025, 0.05, { q: 8 }); }); },
+        sentry: () => { T(M(81), null, "sine", 0, 0.12, 0.08); T(M(86), M(87), "sine", 0.16, 0.45, 0.08, { vib: 7 }); },
+        rootbind: () => { T(95, 140, "sawtooth", 0, 0.9, 0.07, { vib: 19, filt: { f: 520 } }); for (let i = 0; i < 6; i++) N(480 + i * 70, 300, 0.1 + i * 0.12, 0.06, 0.09, { q: 5 }); T(70, 48, "sine", 0.75, 0.4, 0.22); },
+        stash: () => { [0, 0.2, 0.4].forEach(t => { N(1100, 500, t, 0.16, 0.12, { q: 0.8 }); T(150, 80, "sine", t + 0.1, 0.12, 0.18); }); },
+        splinter: () => { N(2600, 1200, 0, 0.05, 0.14, { q: 2 }); T(900, 240, "triangle", 0.01, 0.09, 0.08); N(1800, 900, 0.14, 0.04, 0.1, { q: 3 }); N(2200, 700, 0.23, 0.04, 0.09, { q: 3 }); },
+        shellgame: () => { [0, 0.16, 0.32, 0.46, 0.58].forEach((t, i) => { N(700, 1500, t, 0.09, 0.07, { q: 2 }); T(i % 2 ? 340 : 410, null, "sine", t + 0.09, 0.05, 0.12); }); },
+        nibble: () => { for (let i = 0; i < 8; i++) { N(1400 + (i % 2) * 500, 700, i * 0.075, 0.03, 0.1, { q: 3 }); } T(900, 1300, "triangle", 0.68, 0.09, 0.05); }
+    });
     Object.assign(BSND, {
         crossbeam: () => { T(2600, 500, "sawtooth", 0, 0.4, 0.04, { filt: { f: 2800 } }); T(2100, 400, "sawtooth", 0.18, 0.4, 0.04, { filt: { f: 2400 } }); T(110, 45, "sine", 0.4, 0.7, 0.28); N(3600, 400, 0.4, 0.6, 0.13, { q: 0.7 }); },
         bitflip: () => { [0, 1, 2, 3, 4].forEach(i => { T(i % 2 ? 1320 : 660, null, "square", i * 0.08, 0.05, 0.04); T(i % 2 ? 330 : 990, null, "square", i * 0.08 + 0.04, 0.03, 0.03); }); N(6000, 1500, 0.4, 0.2, 0.09, { q: 4 }); },
@@ -488,10 +501,10 @@ const Powers = (() => {
             B("Ascension", "🕊️", "ascend", 10, "sends angel birds to carry off 5 of your letters (click a bird to get its letter back), and every 2 seconds another floats up", { proj: null, aura: ["🕊️", "✨"], motion: "rise" }),
             B("Trumpet Blast", "📯", "trumpet", 1, "blows a trumpet that scrambles the letters inside two of your unfinished words", { proj: "📯", aura: ["🎵", "✨"], motion: "spark" }),
             B("Penance", "⛓️", "penance", 12, "makes every wrong letter you type cost you one of your right ones", { proj: "⛓️", aura: ["⛓️", "✨"], motion: "orbit" })],
-        // the secret worlds' bosses: each has its own signature moves (acornroll, thieves, trident, tornado, sanddive,
+        // the secret worlds' bosses: each has its own signature moves (cluster, thieves, trident, tornado, sanddive,
         // sandball, lavacols: see campaign.js hitMe) and borrows the rest
-        hollow: [B("Acorn Roll", "🌰", "acornroll", 3, "rolls a giant acorn across your board that clears three whole rows (it shows which ones first)", { proj: "🌰", aura: ["🌰", "🍂"], motion: "fall" }),
-            B("Thieving Squirrels", "🐿️", "thieves", 14, "sends squirrels to carry off 5 of your letters: click a squirrel three times to get its letter back", { proj: null, aura: ["🐿️", "🌰"], motion: "drift" }),
+        hollow: [B("Acorn Bomb", "💣", "cluster", 8, "drops a giant acorn that bursts into 6 small ones: click each before it blows a 3×3 hole", { proj: "🌰", aura: ["🌰", "💥"], motion: "fall" }),
+            B("Thieving Squirrels", "🐿️", "thieves", 14, "sends squirrels running off with 5 of your letters: chase one down and click it twice", { proj: null, aura: ["🐿️", "🌰"], motion: "drift" }),
             B("Pinecone Barrage", "🌲", "pinecones", 6, "knocks a letter out of 4 different words, and the squares stay too prickly to type in for a while", { proj: "🌲", aura: ["🌲", "💥"], motion: "fall" }),
             B("Hoard Count", "🧮", "hoardcount", 1, "counts your unfinished words and adds that many letters to its own board (up to 6)", { proj: null, aura: ["🌰", "🧮"], motion: "orbit" }),
             B("Squirrel Sentry", "👀", "sentry", 12, "posts a sentry: every wrong letter you type gives it a letter", { proj: "🐿️", aura: ["👀", "🌰"], motion: "drift" }),

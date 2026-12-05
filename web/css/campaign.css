@@ -1998,3 +1998,32 @@ details.eb-skill summary small { font: 800 .78rem var(--font-body); color: var(-
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M14 17L2 8q1 10 7 13M26 17l12-9q-1 10-7 13' fill='%23ff8a3d' stroke='%232b120a' stroke-width='2'/%3E%3Cellipse cx='20' cy='27' rx='10' ry='10' fill='%23d8431f' stroke='%232b120a' stroke-width='2'/%3E%3Cpath d='M11 15q-1-9 9-9t9 9q-2 8-9 8t-9-8ZM13 9L10 2l7 5M27 9l3-7-7 5' fill='%23e8582a' stroke='%232b120a' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='14' r='2.6' fill='%23ffe066'/%3E%3Ccircle cx='24' cy='14' r='2.6' fill='%23ffe066'/%3E%3Cpath d='M15 19l2 3 3-3 3 3 2-3' fill='%23fff6e0'/%3E%3C/svg%3E") center / contain no-repeat; animation: ling-hop .42s ease-in-out infinite alternate; }
 @keyframes ling-hop { to { transform: translateY(-9%) scale(1.04, .96); } }
 @media (prefers-reduced-motion: reduce) { :is(.laser-aim, .wildfire, .egg, .wyrmling)::before, .captcha-card { animation: none; } }
+
+/* the Giant Squirrel: thieves on the run, what they leave behind, the cluster of acorns, and Root Bind's roots */
+.angel-bird.thief { width: 86px; height: 54px; }
+.angel-bird.thief .sq-leg { transform-box: view-box; }
+.angel-bird.thief .sq-leg.a { animation: sq-run .2s linear infinite alternate; }
+.angel-bird.thief .sq-leg.b { animation: sq-run .2s linear infinite alternate-reverse; }
+.angel-bird.thief .sq-leg.front { transform-origin: 58px 40px; }
+.angel-bird.thief .sq-leg.back { transform-origin: 40px 40px; }
+.angel-bird.thief .sq-body { animation: sq-bob .2s ease-in-out infinite alternate; }
+.angel-bird.thief .sq-tail { transform-box: view-box; transform-origin: 34px 36px; animation: sq-tail .4s ease-in-out infinite alternate; }
+.angel-bird.thief.looking .sq-leg, .angel-bird.thief.looking .sq-body { animation: none; }
+.angel-bird.thief.looking .sq-tail { animation-duration: .14s; }
+.angel-bird.thief:hover { filter: drop-shadow(0 0 10px #ffd9a0) brightness(1.06); }
+@keyframes sq-run { from { transform: rotate(-38deg); } to { transform: rotate(38deg); } }
+@keyframes sq-bob { from { transform: translateY(1px); } to { transform: translateY(-4px); } }
+@keyframes sq-tail { from { transform: rotate(-9deg); } to { transform: rotate(11deg); } }
+:is(#board .cell, #clue-bar .cb-slot).nut-taken { box-shadow: inset 0 0 0 2px #8a5a2b; background-color: color-mix(in srgb, #8a5a2b 18%, transparent); cursor: not-allowed; }
+:is(#board .cell, #clue-bar .cb-slot).cluster-nut { cursor: pointer; }
+:is(#board .cell, #clue-bar .cb-slot).cluster-nut::before { content: ""; position: absolute; inset: 6%; z-index: 3; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M8 17q0 16 12 22q12-6 12-22Z' fill='%23d9893a' stroke='%232b1608' stroke-width='2.5'/%3E%3Cpath d='M5 18Q5 7 20 7t15 11q-15 5-30 0Z' fill='%237a4a1c' stroke='%232b1608' stroke-width='2.5'/%3E%3Cpath d='M20 7q0-5 6-6' fill='none' stroke='%232b1608' stroke-width='3'/%3E%3Cpath d='M12 11l5 7M20 9l6 8M28 11l3 4' stroke='%23c98a3a' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat; animation: nut-throb .4s ease-in-out infinite alternate; }
+:is(#board .cell, #clue-bar .cb-slot).cluster-nut::after { content: ""; position: absolute; inset: 2%; z-index: 4; pointer-events: none; border-radius: 50%; border: 3px solid #ff3d1f; animation: nut-fuse var(--fuse, 5s) linear forwards; }
+@keyframes nut-throb { to { transform: scale(1.12) rotate(7deg); } }
+@keyframes nut-fuse { from { transform: scale(1.5); opacity: .15; } to { transform: scale(.35); opacity: 1; } }
+:is(#board .cell, #clue-bar .cb-slot).rooted { box-shadow: inset 0 0 0 2px #5a3a1c; }
+:is(#board .cell, #clue-bar .cb-slot).rooted::before { content: ""; position: absolute; inset: -5% -6%; z-index: 3; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke-linecap='round'%3E%3Cpath d='M-2 42C8 34 14 46 24 41S40 33 50 40M4 50C10 38 0 28 5 18S4 6 8-2M50 8C40 12 34 2 24 6' stroke='%232b1608' stroke-width='6'/%3E%3Cpath d='M-2 42C8 34 14 46 24 41S40 33 50 40M4 50C10 38 0 28 5 18S4 6 8-2M50 8C40 12 34 2 24 6' stroke='%238a5a2b' stroke-width='3'/%3E%3Cpath d='M24 41q4-10 12-8q-3 9-12 8ZM5 18q9-3 10-11q-9 1-10 11Z' fill='%236b9f3a' stroke='%23254014' stroke-width='1.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    animation: root-creep 1.3s ease-in-out calc(var(--creep, 0) * -.22s) infinite alternate; }
+@keyframes root-creep { 0% { transform: scale(1.12) rotate(-3deg); } 60% { transform: scale(.94) rotate(1deg); } 100% { transform: scale(.9) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { :is(.rooted, .cluster-nut)::before, .angel-bird.thief * { animation: none !important; } }

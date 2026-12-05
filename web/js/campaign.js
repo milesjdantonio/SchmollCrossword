@@ -2371,7 +2371,7 @@ const Campaign = (() => {
     // what each boss move does to you, for the status chips
     const ME_TEXT = { autocorrect: "🔧 Autocorrect", lasers: "🎯 Laser grid", captcha: "🔍 Captcha", powerdrain: "🔋 Keep typing", gaze: "👀 It's watching", wildfire: "🔥 Wildfire", eggs: "🪨 Wyrm eggs",
         splinter: "🌿 Backspace takes the word", nibble: "🐿️ Vowels nibbled", undertow: "🌊 One direction dragged under", bubbles: "🫧 Pop the bubbles",
-        quicksand: "🟤 Letters sink", hourglass: "🕰️ Finish a word!", wraps: "📜 Clues wrapped", fuse: "🔥 Fuse lit", thieves: "🐿️ Squirrels have your letters", lavacols: "🌋 Lava in your columns", pinecones: "🌲 Prickly squares", sentry: "🐿️ Mistakes feed it",
+        quicksand: "🟤 Letters sink", hourglass: "🕰️ Finish a word!", wraps: "📜 Clues wrapped", fuse: "🔥 Fuse lit", thieves: "🐿️ Squirrels have your letters", cluster: "💣 Live acorns", lavacols: "🌋 Lava in your columns", pinecones: "🌲 Prickly squares", sentry: "🐿️ Mistakes feed it",
         rootbind: "🌳 Rooted to your word", pressure: "🫧 Press twice", deepecho: "🔊 Echoes", sinkhole: "🕳️ Sinkhole", pillar: "🏛️ Sliding column",
         heatrise: "♨️ Rising heat", fumes: "💨 Fumes", cinder: "🔥 Cinders", crumple: "🗞️ Board crumpled", petals: "🌸 Clues buried", hoot: "🦉 Clues jumbled", sour: "🍋 Letters invisible", sticky: "🍯 Sticky cursor",
         ink: "🦑 Board blurred", whirl: "🌀 Board spinning", freeze: "🥶 Can't type", whiteout: "🌨️ Snowed in", downpour: "🌧️ Letters running", gale: "🌪️ Cursor blown",
@@ -3592,7 +3592,7 @@ const Campaign = (() => {
     // ---------------------------------------------------------------------------------------------
     // the few words said in a fight about how to get out of each move
     const COUNTER = {
-        acornroll: "Click the branch 2×", thieves: "Click each squirrel", pinecones: "Wait it out", hoardcount: "Finish more words", sentry: "Type carefully", rootbind: "Type 2 right letters",
+        cluster: "Click every acorn", thieves: "Catch each squirrel 2×", pinecones: "Wait it out", hoardcount: "Finish more words", sentry: "Type carefully", rootbind: "Type 2 right letters",
         barnacles: "Click each one 2×", pressure: "Press keys twice", backwash: "Retype the word", deepecho: "Clear the echoes", pearlhoard: "Retype them", sinkhole: "Click where it started",
         wormsign: "Retype the diagonal", pillar: "Lock it with words", heatrise: "Finish the top rows", pyroclast: "Retype the letters", molten: "Retype before it melts", fumes: "Stick to your clue",
         cinder: "Type it right first", trident: "Click it 3×", tornado: "Click it 2×", sanddive: "Click off the sand", sandball: "Click the ball 3×", lavacols: "Finish a word through it",
@@ -3703,7 +3703,6 @@ const Campaign = (() => {
         lance: { look: "lance", hits: 2, back: () => { const n = bossLoseCol(); fight.lanceCol = null; return `The lance turns on the angel: its own board loses a column (${n} letters)`; } },
         trumpet: { look: "trumpet", hits: 2, back: () => { bossLoseWord(); bossStun(1.5); return "You muffled the trumpet: the blast blows away the angel's own word"; } },
         // the secret worlds' bosses
-        acornroll: { look: "branch", hits: 2, back: () => { const n = bossLoseRows(1); fight.rays = null; return `The acorn rolls back: the squirrel's own board loses a row (${n} letters)`; } },
         trident: { look: "lance", hits: 3, back: () => { bossStun(2); return "You snapped the trident: Poseidon is stunned (2s)"; } },
         tornado: { look: "swirl", hits: 2, back: () => { bossLoseWord(); return "You broke up the tornado: it scatters one of the worm's own words"; } },
         sandball: { look: "spiral", hits: 3, back: () => { Game.giveLetters(3); return "You broke the sand ball: its letters are yours (3 right letters)"; } },
@@ -3785,6 +3784,7 @@ const Campaign = (() => {
         const id = r + "," + c, puff = (el, looks) => el && Powers.aura(el, looks, "pop", 6, 600);
         let hit = false;
         if (r >= 0) {
+            if (f.nuts && f.nuts.some(n => n.r === r && n.c === c)) { f.nuts = f.nuts.filter(n => n.r !== r || n.c !== c); puff(cellEl, ["🌰", "✨"]); Sound.tone({ f: 500 + (6 - f.nuts.length) * 90, f2: 900, d: 0.09, v: 0.07, type: "triangle", boss: true }); if (!f.nuts.length) { f.me.cluster = 0; bossStun(2); floatText("All defused! The squirrel is stumped"); } hit = true; }
             if (f.fire && f.fire.has(id)) { f.fire.delete(id); puff(cellEl, ["💨"]); hit = true; }
             if (f.eggs && f.eggs.has(id)) { const egg = f.eggs.get(id); if (--egg.hits <= 0) { f.eggs.delete(id); puff(cellEl, ["💥"]); floatText("Egg cracked!"); } else { U.restart(cellEl, "shake"); Sound.tone({ f: 240 - egg.hits * 30, d: 0.08, v: 0.1, type: "sine", boss: true }); } hit = true; }
             if (f.lings && f.lings.some(l => l.r === r && l.c === c)) { f.lings = f.lings.filter(l => l.r !== r || l.c !== c); puff(cellEl, ["💥", "🔥"]); floatText("Squashed!"); hit = true; }
@@ -3923,7 +3923,7 @@ const Campaign = (() => {
         f.ambush = false;
         f.windupMax = f.windup;
         const kind = f.pending.kind;
-        f.rays = kind === "judgment" ? rayRows() : kind === "acornroll" ? rayRows(3) : kind === "crossbeam" ? rayRows(1) : null;   // Judgment Rays, Acorn Roll, Overload Beam: the rows light up
+        f.rays = kind === "judgment" ? rayRows() : kind === "crossbeam" ? rayRows(1) : null;   // Judgment Rays, Overload Beam: the rows light up
         f.lanceCol = kind === "lance" || kind === "crossbeam" ? lanceCol() : null;    // Seraph's Lance, Overload Beam: so does the column
         const portrait = portraitEl();
         if (portrait) U.restart(portrait, "charge");
@@ -4171,11 +4171,14 @@ const Campaign = (() => {
             }
             case "penance": f.me.penance = dur; f.penStreak = 0; break;          // Penance: see the typing handler
             // the secret worlds' bosses
-            case "acornroll": {                                                  // Acorn Roll: three whole rows (two with Frost Armor)
-                const rows = (f.rays && f.rays.length ? f.rays : rayRows(3)).slice(0, armor ? 2 : 3);
-                f.raysHit = rows;
-                Game.setLetters(scopeAll().filter(([r, c]) => rows.includes(r) && g.letters[r][c] && !Game.isLocked(r, c)).map(([r, c]) => [r, c, ""]));
-                f.rays = null;
+            case "cluster": {                                                    // Acorn Bomb: six little acorns, each on its own fuse
+                const picks = [], count = armor ? 4 : 6, near = ([r, c]) => picks.some(([r2, c2]) => Math.abs(r - r2) + Math.abs(c - c2) < 3);
+                const spots = shuffle(scopeAll());
+                for (const p of spots) if (picks.length < count && !near(p)) picks.push(p);
+                for (const p of spots) if (picks.length < count && !picks.includes(p)) picks.push(p);
+                const fuse = 4.5 * (armor ? 1.4 : 1);
+                f.nuts = picks.map(([r, c], i) => ({ r, c, t: fuse + i * 0.75, fuse: fuse + i * 0.75 }));
+                f.me.cluster = fuse + count * 0.75 + 0.3;
                 break;
             }
             case "thieves": f.me.thieves = dur; setTimeout(() => sendBirds(f, SQUIRREL), U.motion() === "still" ? 0 : 900); break;   // Thieving Squirrels
@@ -4531,10 +4534,18 @@ const Campaign = (() => {
     // between clicks. Its square is sealed with a halo lock: no typing there, and clicking it does nothing. When
     // Ascension ends, the doves still flying take their letters to the angel, and the squares open again, empty.
     let birds = [];
-    // a thieving squirrel (the Giant Squirrel's Thieving Squirrels use the angel birds' code)
-    const SQUIRREL = `<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M44 40 C62 40 64 18 54 10 C46 4 36 10 40 18 C46 18 50 24 48 30 C46 36 44 38 44 40Z" fill="#c8681c" stroke="#2b2233" stroke-width="2.5" stroke-linejoin="round"/>` +
-        `<ellipse cx="28" cy="34" rx="14" ry="12" fill="#e0883a" stroke="#2b2233" stroke-width="2.5"/><circle cx="20" cy="22" r="10" fill="#e0883a" stroke="#2b2233" stroke-width="2.5"/>` +
-        `<path d="M14 14 L12 6 L19 12Z M24 12 L26 5 L28 13Z" fill="#a8521a" stroke="#2b2233" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="21" r="2.2" fill="#2b2233"/><circle cx="12" cy="25" r="1.6" fill="#2b2233"/></svg>`;
+    // a thieving squirrel (the Giant Squirrel's Thieving Squirrels): side on, legs going, tail streaming
+    const leg = (cls, d) => `<g class="sq-leg ${cls}"><path d="${d}" fill="none" stroke="#2b2233" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#b96422" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    const SQUIRREL = `<svg viewBox="0 0 96 60" aria-hidden="true">` +
+        `<g class="sq-tail"><path d="M33 38 C10 42 -1 30 4 17 C9 3 28 2 31 14 C33 22 23 26 20 20 C17 27 26 31 38 29Z" fill="#c8681c" stroke="#2b2233" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 20 C13 10 22 9 26 13 M8 27 C13 33 22 35 29 33" fill="none" stroke="#f0a050" stroke-width="2.2" stroke-linecap="round"/></g>` +
+        leg("b back", "M38 40 L31 47 L36 53") + leg("a front", "M60 40 L63 48 L70 52") +
+        `<g class="sq-body"><path d="M29 37 C30 23 52 19 64 27 C71 33 66 45 52 46 C40 47 29 45 29 37Z" fill="#e0883a" stroke="#2b2233" stroke-width="2.5"/><path d="M42 43 C50 46 61 42 64 36 C58 39 49 39 42 43Z" fill="#ffe2b8"/>` +
+        `<path d="M66 14 L67 4 L74 12Z M75 13 L81 5 L81 16Z" fill="#a8521a" stroke="#2b2233" stroke-width="2" stroke-linejoin="round"/><path d="M61 26 C60 13 74 9 82 16 C86 19 93 23 91 28 C88 33 80 35 72 34 C65 34 61 31 61 26Z" fill="#e0883a" stroke="#2b2233" stroke-width="2.5"/>` +
+        `<circle cx="77" cy="21" r="3.4" fill="#fff" stroke="#2b2233" stroke-width="1.4"/><circle cx="78.4" cy="21" r="1.8" fill="#2b2233"/><circle cx="91" cy="26" r="2.2" fill="#2b2233"/><path d="M83 31 L85 31 L84 35Z" fill="#fff" stroke="#2b2233" stroke-width="1"/></g>` +
+        leg("a back", "M42 42 L38 50 L45 53") + leg("b front", "M56 42 L56 50 L63 54") + `</svg>`;
+    // what it leaves where your letter was: muddy paw prints and a bit of shell
+    const PAWS = `<svg viewBox="0 0 40 40" aria-hidden="true">` + [[13, 28, -25], [27, 14, 20]].map(([x, y, a]) => `<g transform="translate(${x} ${y}) rotate(${a})" fill="#8a5a2b" stroke="#4a2c10" stroke-width=".8"><ellipse cx="0" cy="2.5" rx="5" ry="4"/><circle cx="-5.5" cy="-3" r="2"/><circle cx="-1.8" cy="-5.5" r="2"/><circle cx="2.4" cy="-5.4" r="2"/><circle cx="5.8" cy="-2.6" r="2"/></g>`).join("") +
+        `<path d="M30 33 q5 -6 8 0 q-4 4 -8 0Z" fill="#c8681c" stroke="#4a2c10" stroke-width="1"/></svg>`;
     const DOVE = `<svg viewBox="0 0 64 52" aria-hidden="true"><ellipse cx="32" cy="9" rx="13" ry="3.6" fill="none" stroke="#ffd06b" stroke-width="3"/>` +
         `<g class="ab-wing l"><path d="M30 27 Q12 4 2 13 Q9 27 30 33Z" fill="#fff" stroke="#c9b8ff" stroke-width="2"/><path d="M26 27 Q15 16 8 16 M24 30 Q14 23 7 23" fill="none" stroke="#e3d8ff" stroke-width="1.5"/></g>` +
         `<g class="ab-wing r"><path d="M34 27 Q52 4 62 13 Q55 27 34 33Z" fill="#fff" stroke="#c9b8ff" stroke-width="2"/><path d="M38 27 Q49 16 56 16 M40 30 Q50 23 57 23" fill="none" stroke="#e3d8ff" stroke-width="1.5"/></g>` +
@@ -4587,16 +4598,16 @@ const Campaign = (() => {
         }
     }
     function sendBirds(f, art = DOVE) {
-        const g = Game.state;
+        const g = Game.state, thief = art === SQUIRREL, need = thief ? 2 : 3;
         if (fight !== f || f.over || !g.puzzle) return;
         const safe = safeCells(), shuffle = list => list.sort(() => Math.random() - 0.5);
         const loose = scopeAll().filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !safe.has(r + "," + c) && !takenBy(r, c));
         const right = loose.filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c]);
         const picks = [...shuffle(right), ...shuffle(loose.filter(x => !right.includes(x)))].slice(0, (f.buff.armor > 0) ? 3 : 5);
         picks.forEach(([r, c], i) => {
-            const el = U.el("button", { type: "button", class: "angel-bird", "aria-label": "An angel bird carrying one of your letters: click it to bring the letter back",
-                html: art + `<b class="ab-letter"></b><i class="ab-count">×3</i>` });
-            const b = { r, c, ch: null, el, held: false, puzzle: g.puzzle, f, hits: 0 };
+            const el = U.el("button", { type: "button", class: "angel-bird" + (thief ? " thief" : ""), "aria-label": thief ? "A squirrel running off with one of your letters: click it twice" : "An angel bird carrying one of your letters: click it to bring the letter back",
+                html: art + `<b class="ab-letter"></b><i class="ab-count">×${need}</i>` });
+            const b = { r, c, ch: null, el, held: false, puzzle: g.puzzle, f, hits: 0, thief, need };
             document.body.appendChild(el);
             placeBird(el, innerWidth * (0.15 + Math.random() * 0.7), -70);
             el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); hitBird(b); });
@@ -4609,7 +4620,7 @@ const Campaign = (() => {
                 setTimeout(() => grabLetter(b), U.motion() === "still" ? 0 : 640);
             }, U.motion() === "still" ? 0 : 60 + i * 220);
         });
-        if (picks.length) floatText("Angel birds took your letters! Click a bird 3 times to get its letter back 🕊️", false);
+        if (picks.length) floatText(thief ? "Squirrels are making off with your letters!" : "Angel birds took your letters! Click a bird 3 times to get its letter back 🕊️", false);
     }
     function grabLetter(b) {
         const g = Game.state, f = b.f;
@@ -4619,13 +4630,49 @@ const Campaign = (() => {
         b.ch = ch; b.held = true;
         Game.setLetters([[b.r, b.c, ""]]);
         const cell = Game.cellEl(b.r, b.c);
-        if (cell) { cell.classList.add("bird-taken"); if (!cell.querySelector(".taken-mark")) cell.appendChild(U.el("span", { class: "taken-mark", "aria-hidden": "true", html: LOCK })); U.restart(cell, "shake"); }
+        if (cell) { cell.classList.add(b.thief ? "nut-taken" : "bird-taken"); if (!cell.querySelector(".taken-mark")) cell.appendChild(U.el("span", { class: "taken-mark", "aria-hidden": "true", html: b.thief ? PAWS : LOCK })); U.restart(cell, "shake"); }
         b.el.querySelector(".ab-letter").textContent = ch;
         b.el.classList.add("holding");
         const p = U.center(b.el);
-        FX.burst({ x: p.x, y: p.y, n: 10, colors: ["#ffffff", "#fff6d8", "#ffd06b"], shape: "petal", speed: [60, 180], gravity: 40, life: [0.6, 1], size: [4, 7], spin: 2 });
-        Sound.tone({ f: 1400, f2: 2100, type: "sine", d: 0.18, v: 0.04, boss: true });
-        flyBird(b);
+        FX.burst({ x: p.x, y: p.y, n: 10, colors: b.thief ? ["#c8681c", "#e3a35a", "#d9b04a"] : ["#ffffff", "#fff6d8", "#ffd06b"], shape: b.thief ? "leaf" : "petal", speed: [60, 180], gravity: 40, life: [0.6, 1], size: [4, 7], spin: 2 });
+        Sound.tone(b.thief ? { f: 900, f2: 1500, type: "triangle", d: 0.09, v: 0.05, boss: true } : { f: 1400, f2: 2100, type: "sine", d: 0.18, v: 0.04, boss: true });
+        (b.thief ? runSquirrel : flyBird)(b);
+    }
+    // A thieving squirrel doesn't glide: it sprints in short, crooked dashes, freezes to look about, and bolts away from
+    // the mouse (it tires near it, so it can still be caught)
+    let pointer = { x: -999, y: -999 };
+    addEventListener("pointermove", e => { pointer = { x: e.clientX, y: e.clientY }; }, { passive: true });
+    function runSquirrel(b) {
+        if (!b.el.isConnected) return;
+        const q = U.center(b.el), m = 46, pos = { x: q.x, y: q.y };
+        let a = Math.random() * Math.PI * 2, prev = performance.now(), state = "dash", left = 0.5, speed = 320, scared = 0;
+        b.el.classList.remove("swoop"); b.el.classList.add("flying");
+        b.bolt = () => { state = "dash"; left = 0.4; speed = 520; a = Math.atan2(pos.y - pointer.y, pos.x - pointer.x) + (Math.random() - 0.5) * 2.4; };
+        const step = now => {
+            if (!b.held || !b.el.isConnected) return;
+            const dt = Math.min(0.05, (now - prev) / 1000);
+            prev = now;
+            const dx = pos.x - pointer.x, dy = pos.y - pointer.y, near = Math.hypot(dx, dy) < 160;
+            scared = near ? scared + dt : Math.max(0, scared - dt * 2);
+            if ((left -= dt) <= 0) {
+                if (state === "dash" && !near) { state = "look"; left = 0.2 + Math.random() * 0.45; }
+                else { state = "dash"; left = 0.18 + Math.random() * 0.4; speed = 230 + Math.random() * 170; a = near ? Math.atan2(dy, dx) + (Math.random() - 0.5) * 2.2 : Math.random() * Math.PI * 2; }
+            }
+            if (near && state === "look") { state = "dash"; left = 0.3; a = Math.atan2(dy, dx) + (Math.random() - 0.5) * 1.8; speed = 360; }
+            if (state === "dash") {
+                const tired = Math.max(0.45, 1 - scared * 0.4), v = speed * tired * (b.f.buff.armor > 0 ? 0.7 : 1);
+                a += (Math.random() - 0.5) * 9 * dt;
+                pos.x += Math.cos(a) * v * dt; pos.y += Math.sin(a) * v * dt;
+                if (pos.x < m || pos.x > innerWidth - m) { a = Math.PI - a + (Math.random() - 0.5); pos.x = U.clamp(pos.x, m, innerWidth - m); }
+                if (pos.y < 64 + m || pos.y > innerHeight - m) { a = -a + (Math.random() - 0.5); pos.y = U.clamp(pos.y, 64 + m, innerHeight - m); }
+                placeBird(b.el, pos.x, pos.y);
+                const west = Math.cos(a) < 0;
+                if (b.el.classList.contains("left") !== west) b.el.classList.toggle("left", west);
+            }
+            if (b.el.classList.contains("looking") !== (state === "look")) b.el.classList.toggle("looking", state === "look");
+            requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
     }
     // off it goes, round the whole screen, bouncing off the edges (3/4 of the speed of the boss's click targets)
     function flyBird(b) {
@@ -4648,14 +4695,15 @@ const Campaign = (() => {
         };
         requestAnimationFrame(step);
     }
-    // a click on a dove: three bring its letter back (it doesn't jump away between them)
+    // a click on a dove (3 bring its letter back) or a squirrel (2; the first sends it bolting)
     function hitBird(b) {
         if (!b.held || !fightOn()) return;
         b.hits++;
         const p = U.center(b.el);
-        FX.burst({ x: p.x, y: p.y, n: 6, colors: ["#ffffff", "#fff6d8"], shape: "petal", speed: [40, 140], gravity: 60, life: [0.4, 0.8], size: [4, 6], spin: 2 });
-        if (b.hits < 3) {
-            b.el.querySelector(".ab-count").textContent = "×" + (3 - b.hits);
+        FX.burst({ x: p.x, y: p.y, n: 6, colors: b.thief ? ["#c8681c", "#e3a35a"] : ["#ffffff", "#fff6d8"], shape: b.thief ? "leaf" : "petal", speed: [40, 140], gravity: 60, life: [0.4, 0.8], size: [4, 6], spin: 2 });
+        if (b.hits < b.need) {
+            b.el.querySelector(".ab-count").textContent = "×" + (b.need - b.hits);
+            if (b.bolt) b.bolt();
             U.restart(b.el, "ab-hit");
             Sound.tone({ f: 700 + b.hits * 220, type: "sine", d: 0.12, v: 0.06 });
             return;
@@ -4666,7 +4714,7 @@ const Campaign = (() => {
         if (!b.held || !fightOn()) return;
         const g = Game.state, cell = Game.cellEl(b.r, b.c);
         b.held = false;
-        b.el.classList.remove("flying"); b.el.classList.add("swoop");
+        b.el.classList.remove("flying", "looking"); b.el.classList.add("swoop");
         if (cell) { const p = U.center(cell); placeBird(b.el, p.x, p.y - 8); }
         Sound.tone({ f: 1046, f2: 1568, type: "sine", d: 0.3, v: 0.05, echo: 0.3 });
         setTimeout(() => {
@@ -4675,11 +4723,11 @@ const Campaign = (() => {
             const el = Game.cellEl(b.r, b.c);
             if (el) { U.restart(el, "flip"); const p = U.center(el); FX.burst({ x: p.x, y: p.y, n: 12, colors: ["#fff6d8", "#ffd06b", "#ffffff"], shape: "star", speed: [60, 200], gravity: 40, life: [0.4, 0.8], size: [2, 4], glow: true }); }
             b.el.remove(); birds = birds.filter(x => x !== b);
-            floatText("Letter brought back 🕊️");
+            floatText(b.thief ? "Got it back! 🐿️" : "Letter brought back 🕊️");
             if (fight) drawFight();
         }, U.motion() === "still" ? 0 : 520);
     }
-    function unmarkTaken(b) { const cell = Game.cellEl(b.r, b.c); if (cell) { cell.classList.remove("bird-taken"); const m = cell.querySelector(".taken-mark"); if (m) m.remove(); } }
+    function unmarkTaken(b) { const cell = Game.cellEl(b.r, b.c); if (cell) { cell.classList.remove("bird-taken", "nut-taken"); const m = cell.querySelector(".taken-mark"); if (m) m.remove(); } }
     // off to the angel, letter and all (the square opens again, empty)
     function flyAway(b) {
         b.held = false; unmarkTaken(b);
@@ -4741,7 +4789,7 @@ const Campaign = (() => {
     const FLOOD_HOLD = 5;                                   // seconds Flash Flood stays at its full height
     // The clue bar's slots in a boss fight show what's on their squares: the square effects by the same class (and the
     // same CSS, campaign.css), fake letters as the board shows them, and the board-wide covers where they cover
-    const SLOT_FX = ["laser-aim", "autofix", "wildfire", "egg", "wyrmling", "buried", "crusted", "slagged", "bubbled", "sinking", "fusing", "glitch-open", "shift-open", "snowed", "prickly", "barnacled", "sunk", "cinder", "thorny", "folded", "piled", "gummed", "bombed", "clouded", "molten", "bird-taken", "lava-col", "pillared"];
+    const SLOT_FX = ["nut-taken", "cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "wyrmling", "buried", "crusted", "slagged", "bubbled", "sinking", "fusing", "glitch-open", "shift-open", "snowed", "prickly", "barnacled", "sunk", "cinder", "thorny", "folded", "piled", "gummed", "bombed", "clouded", "molten", "bird-taken", "lava-col", "pillared"];
     function coverAt(r, c) {
         const f = fight, m = f.me, on = k => m[k] > 0, g = Game.state, n = g.puzzle.size, x = (c + 0.5) / n, y = (r + 0.5) / n, area = boardArea();
         const v = k => parseFloat(area ? area.style.getPropertyValue(k) : "") || 0;
@@ -4867,6 +4915,12 @@ const Campaign = (() => {
             fxSet(cell, "egg", !!f && m.eggs > 0 && !!f.eggs && f.eggs.has(id));
             fxSet(cell, "cracked", !!f && !!f.eggs && f.eggs.has(id) && f.eggs.get(id).hits < 3);
             fxSet(cell, "wyrmling", lings.has(id));
+            const nut = !!f && m.cluster > 0 && f.nuts && f.nuts.find(n => n.r === r && n.c === c);
+            if (nut && !cell.classList.contains("cluster-nut")) cell.style.setProperty("--fuse", nut.t.toFixed(2) + "s");
+            fxSet(cell, "cluster-nut", !!nut);
+            const rooted = !!f && m.rootbind > 0 && !!f.rootWord ? Game.cellsOf(f.rootWord).findIndex(([r2, c2]) => r2 === r && c2 === c) : -1;
+            if (rooted >= 0 && !cell.classList.contains("rooted")) cell.style.setProperty("--creep", rooted);
+            fxSet(cell, "rooted", rooted >= 0);
         });
     }
     // Laser Grid: the line (a row or a column) with the most letters it can burn
@@ -4943,6 +4997,17 @@ const Campaign = (() => {
                 if (!f.fire.size) ignite(f, armor ? 1 : 2);
             }
         } else f.fire = null;
+        if (f.me.cluster > 0 && f.nuts) {                                    // Acorn Bomb: a fuse runs out, a 3×3 goes
+            for (const nut of [...f.nuts]) {
+                if ((nut.t -= dt) > 0) continue;
+                f.nuts = f.nuts.filter(n => n !== nut);
+                const cell = Game.cellEl(nut.r, nut.c);
+                if (cell) Spells.play("nutblast", { cells: [{ el: cell }], area: cell });
+                Sound.tone({ f: 130, f2: 40, d: 0.4, v: 0.3, type: "sine", boss: true }); Sound.sample("crunch2", { v: 0.4, boss: true });
+                bossWipe(scopeAll().filter(([r, c]) => Math.abs(r - nut.r) <= 1 && Math.abs(c - nut.c) <= 1 && g.letters[r][c] && !Game.isLocked(r, c)).map(([r, c]) => [r, c, ""]));
+            }
+            if (!f.nuts.length) f.me.cluster = 0;
+        } else f.nuts = null;
         if (f.me.eggs > 0 && f.eggs) {
             if ((f.eggAcc += dt) >= 6) { f.eggAcc = 0; layEggs(f, 1); }
             for (const [id, egg] of [...f.eggs]) {
@@ -5149,7 +5214,7 @@ const Campaign = (() => {
             const dug = keepShield && f.stash ? [...f.stash].map(([id, s]) => [...id.split(",").map(Number), s.ch]) : [];
             f.stash = null; f.crust = null; f.slag = null; f.bub = null; f.sands = null; f.hourOn = null; f.wrapped = null; f.fuseCells = null; f.underDir = null;
             if (dug.length) Game.setLetters(dug.filter(([r, c]) => !Game.state.letters[r][c]));
-            f.autoFix = null; f.autoDone = null; f.laser = null; f.cap = null; f.capMax = 0; f.drained = false; f.gz = null; f.fire = null; f.eggs = null; f.lings = null;
+            f.nuts = null; f.autoFix = null; f.autoDone = null; f.laser = null; f.cap = null; f.capMax = 0; f.drained = false; f.gz = null; f.fire = null; f.eggs = null; f.lings = null;
             if (!keepShield) f.lamp = null;
         }
         removeMinion();
@@ -5167,7 +5232,7 @@ const Campaign = (() => {
         if (fight) fight.rays = null;
         if (board) board.classList.remove("fx-smudge", "fx-frozen");
         flareEl.classList.remove("on");
-        document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["laser-aim", "autofix", "wildfire", "egg", "cracked", "wyrmling", "buried", "crusted", "slagged", "bubbled", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "pillared", "cinder", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
+        document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "cracked", "wyrmling", "buried", "crusted", "slagged", "bubbled", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "pillared", "cinder", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
         document.querySelectorAll("#board .ghost-ltr, #board .mask-ltr").forEach(n => n.remove());
         if (!keepShield) document.querySelectorAll("#board .lamp-lit").forEach(n => n.classList.remove("lamp-lit"));   // (Clear Water leaves your lamp lit)
         if (savedClues) {
@@ -5224,7 +5289,7 @@ const Campaign = (() => {
         if (why === "thorns") Powers.aura(cell, ["🌹"], "pop", 2, 600);
         if (why === "gum") Powers.aura(cell, ["🩷"], "pop", 2, 600);
         if (why === "slow") Powers.aura(cell, ["🧤"], "pop", 1, 500);
-        if (why === "taken") floatText(fight.me.thieves > 0 ? "A squirrel has this letter: click it 3 times to get it back" : "An angel bird has this letter: click the bird 3 times to get it back", false);
+        if (why === "taken") floatText(fight.me.thieves > 0 ? "A squirrel has this letter: catch it and click it twice" : "An angel bird has this letter: click the bird 3 times to get it back", false);
         if (why === "barnacle") floatText("A barnacle! Click it twice to knock it off", false);
         if (why === "buried") floatText("Buried! Click the mound to dig", false);
         if (why === "crust") floatText("Black glass! Type a right letter beside it, or click it", false);
