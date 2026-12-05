@@ -3,7 +3,7 @@
 //     crystal with a quick stroke (Crystal Growth), match pairs of runes (the Rune Stones), turn three rings until
 //     their cracks line up (the Cave Lock), pump a bellows handle up and down (the Bellows)
 //   - spells: stopped by keeping the pointer on a wandering omen until it cools to stone
-//   - seep: a crystal bud copies a letter into the square beside it
+//   - seep: the heat warps a letter into one shaped like it
 // It plugs into the engine in corruption.js through Corruption.extend.
 Corruption.extend(kit => {
     const g = () => Game.state;
@@ -306,6 +306,33 @@ Corruption.extend(kit => {
         const a = U.center(was), b = U.center(el);
         el.animate([{ translate: `${(a.x - b.x) / U.zoom()}px ${(a.y - b.y) / U.zoom()}px`, zIndex: 6 }, { translate: "0 0", zIndex: 6 }], { duration: ms, easing: "cubic-bezier(.5, 0, .3, 1.3)" });
     };
+    // the vein itself: a crooked seam of magma that runs down through the squares it burns, forking as it goes
+    function crack(targets) {
+        const at = targets.map(([r, c]) => kit.cellAt(r, c)).filter(Boolean).map(el => U.center(el));
+        if (!at.length || still() || !Spells.kit) return;
+        const board = document.getElementById("board").getBoundingClientRect(), path = [], forks = [];
+        const stops = [{ x: at[0].x + U.rand(-30, 30), y: board.top - 6 }, ...at, { x: at[at.length - 1].x + U.rand(-30, 30), y: board.bottom + 6 }];
+        stops.slice(1).forEach((to, n) => {
+            const from = stops[n];
+            for (let k = 0; k < 6; k++) {
+                const q = k / 6, bend = k ? U.rand(-11, 11) : 0, spot = { x: from.x + (to.x - from.x) * q + bend, y: from.y + (to.y - from.y) * q + bend * 0.4 };
+                path.push(spot);
+                if (k === 3) forks.push([spot, { x: spot.x + U.pick([-1, 1]) * U.rand(18, 40), y: spot.y + U.rand(6, 30) }]);
+            }
+        });
+        path.push(stops[stops.length - 1]);
+        Spells.kit.add({ life: 1.5, draw(ctx, k) {
+            const upto = Math.max(2, Math.ceil(Math.min(1, k * 2.6) * path.length));
+            ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.globalAlpha = k > 0.65 ? (1 - k) / 0.35 : 1;
+            for (const [colour, wide] of [["rgba(255,90,31,.35)", 22], ["#5a1404", 11], ["#ff7a1f", 6.5], ["#fff1b0", 2]]) {
+                ctx.strokeStyle = colour; ctx.lineWidth = wide;
+                ctx.beginPath(); path.slice(0, upto).forEach((p, n) => (n ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke();
+                ctx.lineWidth = wide * 0.45;
+                forks.slice(0, Math.floor(upto / 6)).forEach(([a, z]) => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(z.x, z.y); ctx.stroke(); });
+            }
+            ctx.globalAlpha = 1;
+        } });
+    }
     const spells = {
         // Tremor: a three-by-three block of the page grinds round
         tremble: {
@@ -340,6 +367,7 @@ Corruption.extend(kit => {
             land(targets) {
                 targets.forEach((c, n) => Sound.tone({ t: n * 0.09, f: 900 - n * 130, f2: 300 - n * 30, d: 0.16, v: 0.06, type: "triangle" }));
                 thud(0.18, targets.length * 0.09);
+                crack(targets);
                 wipe(targets);
             }
         },
@@ -356,18 +384,18 @@ Corruption.extend(kit => {
                 cs.forEach((to, n) => glide(to, cs[cs.length - 1 - n], 750));
             }
         },
-        // Crystal Bloom: one letter flowers into the squares around it
+        // Crystal Bloom: one letter flowers over the letters around it
         bloom: {
             min: 2,
             aim() {
-                const p = g().puzzle, open = new Set([...kit.looseCells(), ...kit.emptyCells().filter(([r, c]) => !kit.blockAt(r, c))].map(([r, c]) => key(r, c)));
+                const p = g().puzzle, open = looseSet();
                 let best = [];
                 for (const [r, c] of kit.looseCells()) {
                     const ch = g().letters[r][c];
                     const round = [[r - 1, c], [r, c + 1], [r + 1, c], [r, c - 1]].filter(([y, x]) => open.has(key(y, x)) && g().letters[y][x] !== ch && p.solution[y][x] !== ch);
-                    if (round.length + 1 > best.length || (round.length + 1 === best.length && Math.random() < 0.3)) best = [[r, c], ...round];
+                    if (round.length && (round.length + 1 > best.length || (round.length + 1 === best.length && Math.random() < 0.3))) best = [[r, c], ...round];
                 }
-                return best.length >= 2 ? best : [];
+                return best;
             },
             land(targets) {
                 const [heart, ...round] = targets, ch = g().letters[heart[0]][heart[1]];
@@ -380,20 +408,22 @@ Corruption.extend(kit => {
         }
     };
 
-    // ---- the seep: a crystal bud copies a letter into the square beside it ----
+    // ---- the seep: the heat warps a letter into one shaped like it (an E loses a foot, a C closes up) ----
+    const WARP = { A: "H", B: "R", C: "O", D: "O", E: "F", F: "E", G: "C", H: "N", I: "T", J: "U", K: "X", L: "I", M: "W", N: "M", O: "Q", P: "B", Q: "O", R: "P", S: "Z", T: "I", U: "V", V: "Y", W: "M", X: "K", Y: "V", Z: "S" };
     const seeps = {
-        bud() {
-            const p = g().puzzle, empty = new Set(kit.emptyCells().filter(([r, c]) => !kit.blockAt(r, c)).map(([r, c]) => key(r, c)));
-            const buds = kit.looseCells().flatMap(([r, c]) => [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]
-                .filter(([y, x]) => empty.has(key(y, x)) && p.solution[y][x] !== g().letters[r][c]).map(to => [[r, c], to]));
-            if (!buds.length) return false;
-            const [[r, c], [y, x]] = U.pick(buds);
-            settle([[y, x, g().letters[r][c]]]);
-            glide([y, x], [r, c], 700);
-            const el = kit.cellAt(y, x);
-            if (el) shards(el, 10);
-            kit.note("A crystal bud copied a letter next door", "bad");
-            return [[y, x]];
+        warp() {
+            const p = g().puzzle, ripe = kit.looseCells().filter(([r, c]) => { const to = WARP[g().letters[r][c]]; return to && to !== p.solution[r][c]; });
+            if (!ripe.length) return false;
+            const [r, c] = U.pick(ripe);
+            settle([[r, c, WARP[g().letters[r][c]]]]);
+            const el = kit.cellAt(r, c);
+            if (el) {
+                embers(el, 9);
+                const ltr = el.querySelector(".ltr");
+                if (ltr && !still()) ltr.animate([{ transform: "scale(1, 1)", color: "#ff5a1f" }, { transform: "translateY(14%) scale(.8, 1.45) skewX(14deg)", color: "#ff5a1f" }, { transform: "scale(1.2, .75) skewX(-9deg)", color: "#ff8a2a" }, { transform: "none" }], { duration: 850, easing: "ease-in-out" });
+            }
+            kit.note("The heat warped a letter out of shape", "bad");
+            return [[r, c]];
         }
     };
 

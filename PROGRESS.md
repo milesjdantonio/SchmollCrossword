@@ -76,8 +76,8 @@ Bosses
       390x667; sounds not listened to or loudness-checked yet
 - [x] Lava Cave corruption all new, in js/corruption-cave.js: slide a bucket under Lava Drips, wind the Pressure
       Valve, slash the Crystal Growth, match the Rune Stones, line up the Cave Lock, pump the Bellows; four new spells
-      (Tremor, Magma Vein, Cave Echo, Crystal Bloom) stopped by resting the pointer on them; crystal buds copy
-      letters. Checked in the test browser, and by emulated touch at 390x667; not on a real phone, sounds not heard
+      (Tremor, Magma Vein, Cave Echo, Crystal Bloom) stopped by resting the pointer on them; the heat warps
+      letters into look-alikes. Checked in the test browser, and by emulated touch at 390x667; not on a real phone, sounds not heard
 - [ ] Supercharged Glitch: no "glass cannon" wording anywhere; Feedback Loop replaced; reused moves, effects, sounds
       replaced, hits more often; corruption fixed (visual bugs) and the reused ones replaced
 - [ ] Every corruption level (all secret worlds): own mechanics and art, same level of visuals, nothing reused

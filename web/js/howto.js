@@ -1696,7 +1696,7 @@ const HowTo = (() => {
             }
         },
         {
-            title: "Tricks and Spells", len: 11500, text: "The boss plays tricks: click them away before they cost you. It also casts spells; click the omen before its countdown ends. Squares it changes are marked, and clicking one puts your letter back.",
+            title: "Tricks and Spells", len: 11500, text: "The boss plays tricks, and each one says how to beat it. It also casts spells: stop the omen before its countdown ends, the way the meter tells you. Squares it changes are marked, and clicking one puts your letter back.",
             async demo(s) {
                 const m = meter(s, { x: 120, y: 26, w: 400 });
                 m.set(30);
@@ -1714,7 +1714,7 @@ const HowTo = (() => {
                 s.burst(tx, ty, "var(--accent)", 10);
                 trick.remove();
                 await s.wait(700);
-                s.sub("A spell: click the omen before it lands");
+                s.sub("A spell: stop the omen before it lands");
                 const omen = s.add("ht-omen", { x: 470, y: 150, text: "3" });
                 s.pop(omen);
                 for (let n = 2; n >= 1; n--) { await s.wait(550); omen.textContent = String(n); s.pop(omen, "ht-flash"); }

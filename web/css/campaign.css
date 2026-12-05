@@ -2194,7 +2194,7 @@ html.trident-thrown :is(.bp-portrait, .rb-boss-face, .boss-arena) .bz-trident { 
 .magma-heart.burst { opacity: 0; scale: 2.2; pointer-events: none; }
 @keyframes heart-beat { 0% { transform: scale(1.22); } 14% { transform: scale(.94); } 24% { transform: scale(1.08); } 40%, 86% { transform: scale(1); } 100% { transform: scale(1.22); } }
 @keyframes heart-ring { 0% { transform: scale(1); opacity: 1; } 6% { opacity: 0; } 22% { transform: scale(2.1); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-@media (max-width: 700px) { .magma-heart { right: -4px; top: -62px; width: 60px; height: 60px; } }
+@media (max-width: 700px) { .magma-heart { right: 2px; top: 3px; width: 56px; height: 56px; } }
 @keyframes cd-heart-no { 25% { translate: -8px 0; } 70% { translate: 7px 0; } }
 #board .cell.waxed { animation: wax-set .9s ease; }
 @keyframes wax-set { 0%, 60% { background: radial-gradient(circle at 40% 35%, #ffe9a8, #ff9a2e 60%, #d9481a); border-radius: 50%; } }

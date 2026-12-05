@@ -109,7 +109,7 @@ const Corruption = (() => {
     //               go under water: no typing there); seep swap
     //     dunes     all its own, in js/corruption-dunes.js: drag, hold, draw, repeat and type; seep pour
     //     cave      all its own, in js/corruption-cave.js: slide, wind, slash, match, turn and pump; spells cooled by
-    //               keeping the pointer on them; seep bud
+    //               keeping the pointer on them; seep warp
     //     overdrive breaker (three switches to throw in order); spell cross (a row and a column at once); seep bitflip
     //               (a letter slips to the next one in the alphabet)
     // ---------------------------------------------------------------------------------------------------------
@@ -264,13 +264,13 @@ const Corruption = (() => {
                 caveecho: { type: "echo", name: "Cave Echo", tip: "Rest your pointer on the horn: it says a word back to front", omen: `<path d="M8 26C8 8 40 6 44 26L40 48C28 46 24 34 28 28C18 24 12 30 8 26Z" fill="#c9ab98" stroke="#2a160e" stroke-width="3" stroke-linejoin="round"/><path d="M48 22Q56 32 48 44M55 16Q68 32 55 52" fill="none" stroke="#ffe08a" stroke-width="4" stroke-linecap="round"/>` },
                 crystal: { type: "bloom", name: "Crystal Bloom", tip: "Rest your pointer on the flower: it copies one letter all around itself", omen: `${[0, 72, 144, 216, 288].map(a => `<path d="M32 32L24 18L32 3L40 18Z" fill="#b48cff" stroke="#2a1458" stroke-width="2.4" stroke-linejoin="round" transform="rotate(${a} 32 32)"/>`).join("")}<circle cx="32" cy="32" r="7" fill="#fff1a0" stroke="#2a1458" stroke-width="2.4"/>` }
             },
-            seep: "bud",
+            seep: "warp",
             fx: { burst: ["#ffb02e", "#ff6a1f", "#fff1a0"], dark: ["#8a1e08", "#ff6a1f", "#1a0804"], shape: "spark", tendril: ["rgba(200,64,26,.4)", "#ff6a1f", "#ffe08a"], shaft: "255,200,120", shaftEdge: "255,106,31", flash: "#ff5a1f" },
             sfx: "cave",
             lines: {
                 start: ["You've come too deep, little spark.", "Everything down here burns.", "Feel the heat rise."], back: "Back to the fire? Good.",
-                taunt: ["Hotter. Hotter.", "Your words are kindling.", "The rock remembers fire.", "Breathe in the smoke.", "I am the mountain's heart.", "Burn."],
-                beaten: ["Grrrh.", "A spark goes out. More will come.", "You're sweating.", "Hssss."], spell: ["ERUPT!", "Melt!", "Let it flow!", "Burn it all!"],
+                taunt: ["Hotter. Hotter.", "Your words are kindling.", "The rock remembers fire.", "Feel the stone grind.", "I am the mountain's heart.", "Burn."],
+                beaten: ["Grrrh.", "A spark goes out. More will come.", "You're sweating.", "Hssss."], spell: ["ERUPT!", "Shake!", "Let it flow!", "Burn it all!"],
                 stopped: ["RAAAH!", "The fire waits.", "You can't cool me forever."], warn: "The rock is glowing. Almost there.", lose: "Everything burns.", win: ["The fire... dims...", "Cooled. For now.", "The mountain will wake again."],
                 eye: ["Staring into the fire?", "The heat is rising.", "Closer..."], listened: "Branded. Ha!"
             }
