@@ -9,7 +9,7 @@ ADEPT|Skilled|Highly skilled|Having a sure touch
 ADORE|Worship|Love dearly|Think the world of
 ADVISED|Counseled|Gave a recommendation to|Offered counsel to
 AFFLICT|Trouble|Cause suffering to|Visit, as a plague might
-AFTER|Following|In second place or later, ___ the winner|Chasing, as a dog does a car
+AFTER|Following|Later in line than|Chasing, as a dog does a car
 AGELESS|Timeless|Never seeming to grow old|Like a classic that never dates
 AGENT|Spy|James Bond, for one|Go-between for an actor
 AGILE|Nimble|Quick and light on one's feet|Able to dodge like a cat
@@ -49,7 +49,7 @@ AWAKE|Up|Not asleep|"Wide ___"
 AWARD|Prize|Blue ribbon, say|Oscar or Emmy
 AWARE|Woke|Conscious of what's going on|In the know
 AWL|Punch|Leatherworker's hole punch|Cobbler's pointed tool
-BAAS|Bleats|Treat like an infant|Pamper to excess
+BAAS|Bleats|What a flock says|Replies from the sheep pen
 BAG|Sack|Grocery carrier|What a vacuum cleaner fills
 BANS|Forbids|Rules out officially|Forbids by law
 BARB|Dig|Hook on a fence wire|Cutting remark
@@ -74,8 +74,8 @@ BIAS|Slant|Unfair leaning|Diagonal cut in sewing
 BIG|Large|Not small|"___ deal!"
 BLANK|Empty|Like a page with no writing|What you draw when memory fails
 BLOWS|Punches|Hits with a fist|"It ___ my mind" verb
-BLUR|Smudge|Dull, like an old pencil|Frank to the point of rudeness
-BOAST|Brag|Plank of wood|Get on a plane
+BLUR|Smudge|Smear that spoils a photo|Scenery from a speeding train, say
+BOAST|Brag|Talk big about oneself|Take pride in having
 BODY|Corpus|What a soul is said to leave|Police find one in a mystery
 BOMB|Flop|Total flop|Thing a squad defuses
 BONDS|Ties|Savings certificates|Glue and trust create these
@@ -86,11 +86,11 @@ BREAK|Recess|Time-out from work|"Give me a ___!"
 BREW|Coffee|Make coffee or tea|Storm that's about to ___
 BRIEF|Short|Not long|Lawyer's written argument
 BRIGHT|Shiny|Full of light|Quick to learn
-BUD|Pal|Flower before it opens|"___, nip it in the"
+BUD|Pal|Flower before it opens|"Nip it in the ___"
 BURNT|Overcooked|Left in the toaster too long|Sienna that artists call ___
 BURST|Pop|Pop like a balloon|"___ into tears"
 BUSH|Shrub|Low leafy plant|"Beat around the ___"
-BYGONE|Past|"Hail a ___"|Where a truck driver sits
+BYGONE|Past|From days gone by|Like an era long over
 CAGE|Pen|Bird's barred home|What a zoo keeps lions in
 CAME|Arrived|"I ___, I saw, I conquered"|Showed up
 CANON|Rules|Accepted body of great works|Church law
@@ -111,16 +111,16 @@ CLAD|Dressed|Dressed, in old writing|"Scantily ___"
 CLASS|Style|Group of students|Style and elegance
 CLEAR|Acquit|Free of clouds|Find not guilty
 CLOAK|Cape|Loose sleeveless outer garment|"___ and dagger"
-COAST|Shoreline|Shake hands with, as ___ friends|Like old friends, not distant
+COAST|Shoreline|Where land meets sea|Roll along without pedaling
 COLD|Chilly|Not hot|What you catch in winter
 COME|Arrive|"___ here!"|"First ___, first served"
-COUGH|Ahem|Where a judge sits|Try to win the heart of
+COUGH|Ahem|What a cold may cause|Polite way to interrupt
 CRAFT|Handiwork|Skilled trade made by hand|Boat or spaceship
 CRATES|Boxes|Wooden boxes for shipping|Packs into wooden boxes
 CRAWL|Creep|Move on hands and knees|Swimming stroke done face down
 CREATE|Make|Make something new|Dream up and bring into being
 CRIME|Felony|Burglary or theft|"___ doesn't pay"
-CRUCIAL|Vital|Large gathering of people|"Three's a ___"
+CRUCIAL|Vital|Make-or-break important|Like a deciding vote
 CRY|Call|Shed tears|"A far ___ from"
 CURVE|Bend|Bend in a road|Pitch that breaks
 CYCLE|Bike|Bicycle, for short|Washer's spin, for one
@@ -128,14 +128,14 @@ DANK|Musty|Musty and damp, as a cellar|Cold and wet, like a cave
 DARK|Unlit|With the lights off|"Keep me in the ___"
 DARTING|Dashing|"___ across the room" (rushing)|Zipping off suddenly
 DAWN|Sunrise|First light of day|"It began to ___ on me"
-DEAR|Beloved|What a dealer does with cards|"Big ___!"
+DEAR|Beloved|How a letter often begins|Pricey, to a Londoner
 DEBASED|Degraded|Lowered in value, as coins|Brought down in dignity
 DEFY|Resist|"___ gravity" (seem to float)|Refuse to obey openly
 DELAY|Postpone|Make wait|Put off to later
 DENSE|Thick|Hard to see through, as fog|Slow to understand
 DENY|Refuse|Say it isn't true|"___ it all you like"
 DIRT|Soil|What a gardener gets under the nails|Scandal that gets dug up
-DISGUST|Revulsion|"Satellite ___"|What ran away with the spoon
+DISGUST|Revulsion|What a rotten smell stirs up|Feeling behind a "Yuck!"
 DISHED|Gossiped|Served, with "out"|Shared the latest gossip
 DISPLAY|Exhibit|What goes in a museum case|"On ___" like a prize
 DISPLAY|Show|Put where all can see|What a peacock puts on
@@ -155,7 +155,7 @@ DROVE|Herd|Large group of cattle on the move|Went by car
 DUSTY|Dirty|Needing a wipe with a cloth|Like old attic boxes
 DWARF|Overshadow|One of Snow White's seven friends|Make look tiny by comparison
 DWELT|Lived|Made one's home|"___ on the past"
-EACH|Per|"A dollar ___ pound"|Word on a price-by-weight tag
+EACH|Per|"They cost a dollar ___"|To every single one
 EASE|Facility|"At ___" like a relaxed soldier|Lack of any strain
 EAT|Bother|"What's ___ing you?" word|Dine, or gnaw at
 EATS|Bugs|Snacks, in slang|Diner fare, slangily
@@ -221,7 +221,7 @@ GOOEY|Sticky|Like a warm brownie's center|Like melted caramel
 GOT|Received|"I've ___ it!"|Understood, in slang
 GRAVE|Serious|Where a body is buried|Weighty and solemn
 GREAT|Fantastic|Really wonderful|"Alexander the ___"
-GREAT|Super|Really wonderful|Building manager, for short
+GREAT|Super|Really wonderful|"The ___ Gatsby"
 GREW|Became|Got taller|Raised, as tomatoes
 GREW|Sprouted|Sent up shoots|Got bigger
 GRIME|Dirt|Dirt that needs scrubbing|Ground-in filth
@@ -399,10 +399,10 @@ NOVEL|Book|Long made-up story in print|New and unlike anything before
 NOVEL|Fresh|New and unusual|Book-length work of fiction
 NUB|Gist|Heart of the issue|Small knob or stump
 NUB|Stub|Short leftover end of a pencil|Core of the matter
-NUMBS|Dulls|Makes feel nothing|Does a dentist's shot's job
+NUMBS|Dulls|Makes feel nothing|What a dentist's shot does
 OATH|Pledge|Solemn promise|What a witness swears
 OATHS|Curses|Promises sworn in court|Swear words
-OBOE|Reed|What horses munch|"Sow wild ___"
+OBOE|Reed|Woodwind with a double reed|It sounds the note an orchestra tunes to
 OBTAIN|Get|Get hold of|Come by with some effort
 OCEAN|Sea|"A drop in the ___"|Home of the blue whale
 ODDS|Chances|"What are the ___?"|Bookmaker's figures
@@ -410,7 +410,7 @@ OFFER|Bid|Put forward at an auction|"Make me an ___"
 OKAY|Approve|Give the green light to|"Is that ___?"
 OKAY|Fine|"Doing just ___"|Word with a thumbs-up
 OLDER|Elder|"Respect your ___ brother"|"Age before beauty" winner
-OMEN|Sign|What a fortune teller looks for|"Stop" on a post, for one
+OMEN|Sign|Hint of things to come|A black cat, to some
 ONCE|Formerly|"___ upon a time"|A single time
 ONE|Single|"___ for the road"|Loneliest number, in a song
 ONSET|Start|"From the ___"|First signs of a cold
@@ -472,7 +472,7 @@ PRESSES|Irons|Smooths with an iron|Wine-making machines
 PREY|Quarry|Hawk's target|What a hunter stalks
 PRICE|Cost|What a tag shows|"Name your ___"
 PRIME|Main|"___ rib"|Like 2, 3, 5 or 7
-PRISONS|Pens|Jails for the long term|Pig enclosures
+PRISONS|Pens|Jails for the long term|Places run by wardens
 PRIZE|Treasure|Award for the winner|Hold very dear
 PROD|Nudge|Poke to get moving|Cattle driver's tool
 PROTEST|Object|Speak out against|"The lady doth ___ too much"
@@ -705,7 +705,7 @@ THOUGHT|Idea|"It's the ___ that counts"|"On second ___"
 THREW|Pitched|Hurled a ball|"___ in the towel"
 THREW|Tossed|Flung through the air|Lost on purpose, as a game
 THROB|Pulse|Beat painfully|Ache in pulses
-THROW|Pitch|"___ a party"|Sales talk, or a baseball hurl
+THROW|Pitch|"___ a party"|What a judo expert scores with
 THROW|Toss|"A stone's ___"|Small blanket for a couch
 THRUST|Gist|Push hard|Force that lifts a rocket off
 THUNDER|Rumble|What follows lightning|"Steal one's ___"
@@ -808,7 +808,7 @@ WOUND|Injury|Cut that needs a bandage|Twisted tight, as a clock spring
 WOWED|Amazed|Impressed enormously|Left speechless with delight
 YAPPED|Yammered|Talked on and on in a high voice|Barked like a small dog
 YAWN|Bore|Sign of being sleepy|Open wide at bedtime
-YEARN|Long|"___ for" the old days|"Before ___"
+YEARN|Long|"___ for" the old days|Pine with all one's heart
 YEARS|Ages|"It's been ___!"|What birthdays count
 YELP|Squeal|Cry of a stepped-on puppy|Sharp little cry
 YEN|Craving|Japan's money|Sudden hankering
