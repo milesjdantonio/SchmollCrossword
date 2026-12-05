@@ -962,7 +962,7 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 - [x] Rewrite the bare-synonym clues in every campaign puzzle (2026-12-04). First the 600 commonest one-word clues
       (about 3,230 clues; `vague-clues.tsv`, `harder-clues.tsv`), then the 3,559 rarer pairs judged one by one: 820
       were vague and got a plain and a harder rewrite (about 3,500 clues in the campaign and dailies;
-      `rare-clues.tsv`; a reread then fixed 19 of those pairs whose new clue didn't fit its answer). The fair one-word clues stay (one answer each), as do the lesson levels for trick, double,
+      `rare-clues.tsv`; a reread then fixed 21 of those pairs whose new clue was wrong or awkward). The fair one-word clues stay (one answer each), as do the lesson levels for trick, double,
       wordplay and synonym clues. All three lists are tested in `clues.test.mjs`. Rule for new clues: a one-word
       synonym only when it points to one answer; otherwise a specific definition, an example or a fill-in-the-blank
 
