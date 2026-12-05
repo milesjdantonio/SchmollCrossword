@@ -811,7 +811,7 @@ const HowTo = (() => {
             }
         },
         {
-            title: "Weekly and Friends", len: 12000, text: "The Puzzle of the Week, under the Daily card on Home, is a big 11×11 grid that's new every Sunday, with a leaderboard of its own. After a daily, Challenge a Friend sends them a link to the same puzzle: fewer reveals wins, then fewer checks, then the faster time.",
+            title: "Weekly and Friends", len: 11400, text: "The Puzzle of the Week, under the Daily card on Home, is a big 11×11 grid that's new every Sunday, with a leaderboard of its own. After a daily, Challenge a Friend sends them a link to the same puzzle: fewer reveals wins, then fewer checks, then the faster time.",
             async demo(s) {
                 const big = Array.from({ length: 11 }, (_, r) => Array.from({ length: 11 }, (_, c) =>
                     ((r === 3 || r === 7) && (c < 2 || c > 8)) || (r === 5 && c === 5) || ((c === 3 || c === 7) && (r < 2 || r > 8)) || (r === 4 && c === 7) || (r === 6 && c === 3) ? "#" : "A").join(""));
@@ -860,7 +860,7 @@ const HowTo = (() => {
             }
         },
         {
-            title: "Puzzle Maker", len: 11500, text: "Home has the Puzzle Maker: draw a grid of your own, type any answers, write the clues and create a link to send to anyone. Puzzles you make give no points or quests, and they're deleted after 90 days without being opened.",
+            title: "Puzzle Maker", len: 13700, text: "Home has the Puzzle Maker: draw a grid of your own, type any answers, write the clues and create a link to send to anyone. Puzzles you make give no points or quests, and they're deleted after 90 days without being opened.",
             async demo(s) {
                 const b = s.board({ x: 34, y: 40, cell: 44 });
                 const blacks = [b.cell(0, 4), b.cell(4, 0)];
