@@ -5003,7 +5003,7 @@ const Campaign = (() => {
                 f.nuts = f.nuts.filter(n => n !== nut);
                 const cell = Game.cellEl(nut.r, nut.c);
                 if (cell) Spells.play("nutblast", { cells: [{ el: cell }], area: cell });
-                Sound.tone({ f: 130, f2: 40, d: 0.4, v: 0.3, type: "sine", boss: true }); Sound.sample("crunch2", { v: 0.4, boss: true });
+                Sound.tone({ f: 130, f2: 40, d: 0.4, v: 0.3, type: "sine", boss: true });
                 bossWipe(scopeAll().filter(([r, c]) => Math.abs(r - nut.r) <= 1 && Math.abs(c - nut.c) <= 1 && g.letters[r][c] && !Game.isLocked(r, c)).map(([r, c]) => [r, c, ""]));
             }
             if (!f.nuts.length) f.me.cluster = 0;

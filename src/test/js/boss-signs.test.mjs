@@ -81,3 +81,28 @@ test("every icon of a move or ability is one of the game's drawn icons (no emoji
     assert.deepEqual([...new Set(missing)], []);
 });
 
+
+// Sounds. Every move and ability has one, and no two share it. SHARED lists what still does: take a line out as each is
+// given its own, and never add one.
+const SHARED = [
+    "acorns scarab", "autofill diver", "bomb bomb", "check tidechart lamp", "chorus conch",
+    "cleanse oasis", "curse curse", "darkcreep wraps fumes", "echo deepecho bubbles echo", "fireup bake embers",
+    "flare cinder fuse fuse", "freeze hibernate", "hint cache", "hot core", "knock vent",
+    "lag lag", "lance trident", "quake sinkhole", "sandblast sanddive sandball pillar quicksand", "scatter tumble",
+    "shift wormsign", "slowmo pressure undertow", "steal pearlhoard drown", "sun sapling", "tidal backwash maelstrom",
+    "time sandclock", "trumpet tornado", "vines rootnet kelp",
+];
+const groups = key => {
+    const by = new Map();
+    for (const m of [...MOVES, ...ABILITIES]) by.set(key(m), [...(by.get(key(m)) || []), m.kind]);
+    return [...by.values()].filter(g => g.length > 1).map(g => g.join(" ")).sort();
+};
+
+test("every boss move and ability makes a sound", () => {
+    assert.equal([...MOVES, ...ABILITIES].filter(m => typeof m.sound !== "function").map(m => m.kind).join(" "), "");
+});
+
+test("no two moves or abilities share a sound", () => {
+    assert.deepEqual(groups(m => m.sound.toString()).filter(g => !SHARED.includes(g)), []);
+    assert.deepEqual(SHARED.filter(g => !groups(m => m.sound.toString()).includes(g)), []);
+});

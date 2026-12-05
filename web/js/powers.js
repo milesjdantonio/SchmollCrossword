@@ -386,13 +386,24 @@ const Powers = (() => {
     // ---------------------------------------------------------------------------------------------
     // the secret bosses' own moves sound like their nearest cousins
     Object.assign(BSND, { trident: BSND.lance || BSND.lightning,
-        tornado: BSND.trumpet || BSND.gale, sanddive: BSND.sandblast, sandball: BSND.sandblast, lavacols: BSND.eruption,
-        barnacles: BSND.lock, pressure: BSND.slowmo, backwash: BSND.tidal,
-        deepecho: BSND.echo, pearlhoard: BSND.steal, sinkhole: BSND.quake, wormsign: BSND.shift, pillar: BSND.sandblast, heatrise: BSND.heatwave,
-        pyroclast: BSND.eruption, molten: BSND.heal, fumes: BSND.darkcreep, cinder: BSND.flare,
+        tornado: BSND.trumpet || BSND.gale, sanddive: BSND.sandblast, sandball: BSND.sandblast,
+        pressure: BSND.slowmo, backwash: BSND.tidal,
+        deepecho: BSND.echo, pearlhoard: BSND.steal, sinkhole: BSND.quake, wormsign: BSND.shift, pillar: BSND.sandblast,
+        fumes: BSND.darkcreep, cinder: BSND.flare,
         maelstrom: BSND.tidal, undertow: BSND.slowmo, bubbles: BSND.echo,
-        drown: BSND.steal, quicksand: BSND.sandblast, scarab: BSND.acorns, hourglass: BSND.lock, wraps: BSND.darkcreep, crust: BSND.lock, geyser: BSND.eruption,
-        slag: BSND.heal, fuse: BSND.flare });
+        drown: BSND.steal, quicksand: BSND.sandblast, scarab: BSND.acorns, wraps: BSND.darkcreep,
+        fuse: BSND.flare });
+    Object.assign(BSND, {
+        lavacols: () => { N(240, 900, 0, 1.1, 0.2, { type: "lowpass" }); T(62, 92, "sine", 0, 1.1, 0.22, { vib: 8 }); [0.45, 0.75].forEach(t => T(210, 90, "triangle", t, 0.16, 0.12)); },
+        pyroclast: () => { [0, 0.16, 0.3, 0.47].forEach((t, i) => { T(900 - i * 130, 160, "triangle", t, 0.2, 0.07); T(110 - i * 12, 45, "sine", t + 0.2, 0.22, 0.25); N(700, 200, t + 0.2, 0.14, 0.1, { q: 1 }); }); },
+        geyser: () => { N(200, 1900, 0, 0.55, 0.11, { q: 0.8 }); N(1900, 600, 0.55, 0.7, 0.13, { q: 0.6 }); T(85, 190, "sine", 0, 0.55, 0.18); },
+        heatrise: () => { T(150, 520, "sine", 0, 1.5, 0.11, { vib: 13 }); T(225, 780, "triangle", 0.2, 1.3, 0.04, { vib: 17 }); },
+        molten: () => { for (let i = 0; i < 7; i++) T(150 + (i * 37) % 130, 300 + (i * 53) % 200, "sine", i * 0.12, 0.09, 0.15); T(70, 55, "sine", 0, 0.95, 0.14); },
+        slag: () => { [0, 0.22].forEach(t => { T(1680, 1640, "sine", t, 0.3, 0.05); T(2510, 2480, "sine", t, 0.18, 0.03); T(180, 80, "sine", t, 0.2, 0.22); }); },
+        crust: () => { N(1300, 400, 0, 0.1, 0.16, { q: 2 }); T(2090, 2060, "triangle", 0.08, 0.55, 0.045); T(3140, 3110, "sine", 0.1, 0.4, 0.025); T(130, 70, "sine", 0, 0.3, 0.26); },
+        barnacles: () => { [0, 0.1, 0.17, 0.31, 0.36, 0.5].forEach((t, i) => { N(900 + (i % 3) * 350, 500, t, 0.035, 0.11, { q: 5 }); T(260 + i * 18, 420 + i * 24, "sine", t + 0.01, 0.06, 0.09); }); },
+        hourglass: () => { [0, 0.28, 0.56, 0.84].forEach((t, i) => T(i % 2 ? 880 : 1175, null, "triangle", t, 0.04, 0.08)); N(2600, 1800, 0, 1.1, 0.035, { q: 1.5 }); }
+    });
     // the Giant Squirrel's
     Object.assign(BSND, {
         cluster: () => { T(1500, 320, "sine", 0, 0.5, 0.07); T(120, 45, "sine", 0.5, 0.35, 0.32); N(900, 250, 0.5, 0.25, 0.14, { q: 1 }); [0, 1, 2, 3, 4, 5].forEach(i => T(520 + i * 95, 300 + i * 60, "triangle", 0.62 + i * 0.05, 0.07, 0.06)); },
