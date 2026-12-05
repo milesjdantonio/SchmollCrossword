@@ -53,6 +53,7 @@ const Campaign = (() => {
         }
         if (mine.arrived != null || theirs.arrived != null) out.arrived = Math.max(mine.arrived ?? -1, theirs.arrived ?? -1);
         if (mine.storySeen || theirs.storySeen) out.storySeen = true;
+        if (mine.mastered || theirs.mastered) out.mastered = { ...(mine.mastered || {}), ...(theirs.mastered || {}) };
         if (mine.heists || theirs.heists) out.heists = { ...(mine.heists || {}), ...(theirs.heists || {}) };
         if (mine.visited || theirs.visited) out.visited = { ...(mine.visited || {}), ...(theirs.visited || {}) };
         if (mine.specials || theirs.specials) {                                       // attempts only ever go up
@@ -427,6 +428,30 @@ const Campaign = (() => {
     const starRow = (n, cls = "") => { const box = U.el("span", { class: "ws-stars " + cls, role: "img", "aria-label": `${n} of 3 stars` }); for (let i = 0; i < 3; i++) box.append(icon("star", i < n ? "on" : "off")); return box; };
     const worldStars = si => LV(si).reduce((n, l) => n + ((record(si, l) || {}).stars || 0), 0);
     const levelName = (si, l) => (l === 5 ? bossOf(map[si].world).name : (lessonOf(si, l) ? lessonOf(si, l).name : label(map[si].levels[l - 1], sizeOf(map[si], l))));
+
+    // A world mastered (three stars on every level) pays out once: coins and reward boxes. Also catches worlds
+    // mastered before this existed (the next time the campaign is on screen).
+    const MASTERY = { coins: 150, boxes: 2 };
+    const masteryReward = `${MASTERY.coins} Coins and ${MASTERY.boxes} Reward Boxes`;
+    function claimMastery() {
+        if (!map || typeof Boxes === "undefined") return [];
+        const got = [];
+        map.forEach((s, si) => {
+            if ((data.mastered && data.mastered[s.world]) || worldStars(si) < LV(si).length * 3) return;
+            (data.mastered = data.mastered || {})[s.world] = true;
+            data.coins = (data.coins || 0) + MASTERY.coins;
+            for (let i = 0; i < MASTERY.boxes; i++) Boxes.add("general", `${Worlds.byId[s.world].name} Mastered`);
+            got.push(s.world);
+        });
+        if (got.length) save();
+        return got;
+    }
+    function announceMastery(got) {
+        if (!got.length) return;
+        FX.toast({ icon: "⭐", kicker: "WORLD MASTERED", title: got.length === 1 ? Worlds.byId[got[0]].name : `${got.length} Worlds`,
+            text: got.length === 1 ? `${masteryReward} are yours.` : `Each pays ${masteryReward.toLowerCase()}.`, ms: 4200 });
+        Sound.play("sparkle");
+    }
 
     // hold: this stop is drawn as still locked (it's about to open, with its own little show: see openStop)
     function drawStage({ deal = false, hold = null } = {}) {
@@ -1314,6 +1339,7 @@ const Campaign = (() => {
             return;
         }
         // (a stop that just opened, and a world waiting to be arrived at, are shown on the island)
+        announceMastery(claimMastery());
         const arriving = !data.hero || riftPending() || SECRETS.some(revealPending) || (data.arrived != null && f.si > data.arrived && !map[f.si].secret);
         if (!toIsland && !fresh && !arriving) { drawHero(); openAtlas(); }
         else setTimeout(() => heroOnMap(fresh), fresh ? 700 : 450);
@@ -1516,6 +1542,7 @@ const Campaign = (() => {
         const coins = (boss ? 25 : 7) * stars + (firstClear ? (boss ? 100 : 30) : 0);
         data.coins = (data.coins || 0) + coins;
         data.levels[key] = { stars: Math.max(stars, old ? old.stars : 0), seconds: Math.min(game.seconds, old && old.seconds ? old.seconds : Infinity) };
+        const mastered = claimMastery().includes(c.world);
         // a new ability, the first time this level is cleared (level 1, level 3 and the boss each have one)
         const prize = abilityPrize(c.si, c.level), newAbility = firstClear && prize ? prize : null;
         if (newAbility) data.owned[prize.id] = (data.owned[prize.id] || 0) + FREE_USES;
@@ -1547,7 +1574,7 @@ const Campaign = (() => {
             phaseReached: fight.phase, counters: fight.counters || 0, bossStars: stars });
         return {
             campaignStats: stats,
-            campaign: { stars, best: data.levels[key].stars, earned, boss, firstClear, next, world: c.world, level: c.level, si: c.si, coins, totalCoins: data.coins,
+            campaign: { stars, best: data.levels[key].stars, mastered: mastered ? masteryReward : null, earned, boss, firstClear, next, world: c.world, level: c.level, si: c.si, coins, totalCoins: data.coins,
                 newWorld: boss && firstClear && next && !opened ? Worlds.byId[next.world] : null, finished: !!pageGot && storyPages().every(p => p.won),
                 pageGot, theft: theft ? theft.id : null, pageTaken: theft ? pageName(c.world) : null,
                 secret: opened ? Worlds.byId.rift : theft ? Worlds.byId[theft.world] : null, openRift: opened,
@@ -1718,7 +1745,7 @@ const Campaign = (() => {
     // Contents (the whole journey), Pages (the story you've won back), Shop, Skills, Hero and Help.
     // From inside a level it opens at the Shop, with only the Shop and Help.
     // ---------------------------------------------------------------------------------------------
-    const BOOK_TABS = [["contents", "Contents", "list"], ["pages", "Pages", "ribbon"], ["shop", "Shop", "bag"], ["skills", "Skills", "bolt"], ["hero", "Hero", "hero"], ["help", "Help", "help"]];
+    const BOOK_TABS = [["contents", "Contents", "list"], ["pages", "Pages", "ribbon"], ["shop", "Shop", "bag"], ["skills", "Skills", "bolt"], ["gallery", "Gallery", "star"], ["hero", "Hero", "hero"], ["help", "Help", "help"]];
     let book = null;                            // the open book: { layer, tab, shopTab, slot, page, focus }
     const bookOn = () => !!book;
     const onStage = () => U.view() === "campaign" && !!map && staged;
@@ -1879,6 +1906,36 @@ const Campaign = (() => {
             }
             if (!any) right.append(U.el("p", { class: "eb-prose", text: "No abilities yet. Clear a world's Level 1 to unlock its first one." }));
         },
+        // everything you've found: the worlds, who lives in them, the bosses you've beaten, and your collection
+        gallery(left, right) {
+            const worlds = shownOrder().map(i => ({ s: map[i], i }));
+            const met = worlds.filter(({ s, i }) => Worlds.byId[s.world].mascot && sectionOpen(i));
+            const beat = worlds.filter(({ s }) => beaten(s.world)), done = worlds.filter(({ i }) => worldStars(i) >= LV(i).length * 3);
+            const all = typeof Collection !== "undefined" ? Collection.everything().length : 0;
+            const have = all ? all - Collection.unowned().length : 0;
+            const row = (dt, dd) => U.el("div", {}, U.el("dt", { text: dt }), U.el("dd", { text: dd }));
+            left.append(U.el("h1", { class: "eb-book-title small", text: "Gallery" }),
+                U.el("div", { class: "eb-owner" }, U.el("div", { class: "eb-owner-hero", html: Hero.svg(heroLook()) }), U.el("div", {}, U.el("b", { text: heroLook().name }), U.el("p", { text: "Your Hero" }))),
+                U.el("dl", { class: "eb-tally" }, row("Worlds Reached", `${worlds.filter(({ i }) => sectionOpen(i)).length} / ${worlds.length}`),
+                    row("Companions Met", `${met.length} / ${worlds.length}`), row("Bosses Beaten", `${beat.length} / ${worlds.length}`), row("Worlds Mastered", `${done.length} / ${worlds.length}`),
+                    all ? row("Collection", `${have} / ${all}`) : null),
+                all ? U.el("button", { type: "button", class: "eb-quiet", onclick: () => { closeBook(); setTimeout(() => Collection.open(), 160); } }, icon("next"), U.el("span", { text: "Open the Collection" })) : null,
+                U.el("p", { class: "eb-prose", text: `Three stars on every level masters a world: ${masteryReward.toLowerCase()}.` }));
+            right.append(U.el("h2", { class: "eb-h", text: "Worlds" }));
+            const grid = U.el("ul", { class: "eb-gallery" });
+            for (const { s, i } of worlds) {
+                const w = Worlds.byId[s.world], open = sectionOpen(i), stars = worldStars(i), max = LV(i).length * 3, full = stars >= max;
+                if (!open) { grid.append(U.el("li", { class: "shut" }, icon("lock"), U.el("b", { text: w.name }), U.el("small", { text: "Not Reached Yet" }))); continue; }
+                const boss = bossOf(s.world), won = beaten(s.world);
+                grid.append(U.el("li", { class: full ? "mastered" : "", "data-world": s.world, "data-theme": Worlds.modeFor(w) },
+                    U.el("button", { type: "button", "aria-label": `Go to ${w.name}`, onclick: () => bookGo(i) },
+                        U.el("span", { class: "eb-g-art" }, U.el("span", { class: "eb-g-boss" + (won ? " won" : ""), html: bossSvg(s.world) }), w.mascot ? portrait(s.world, 46) : null),
+                        U.el("b", { text: w.name }),
+                        U.el("small", { text: `${w.mascot ? w.mascot.name + " · " : ""}${won ? boss.name + " Beaten" : boss.name}` }),
+                        U.el("span", { class: "eb-g-stars" }, icon("star", full ? "on" : ""), U.el("span", { text: full ? "Mastered" : `${stars} / ${max}` })))));
+            }
+            right.append(grid);
+        },
         // the course: every skill, where it's taught, and how well you've done (3 stars everywhere = mastered)
         skills(left, right) {
             const list = course(), mastered = list.filter(k => k.mastered).length;
@@ -1888,11 +1945,22 @@ const Campaign = (() => {
                 U.el("div", { class: "eb-meter", role: "img", "aria-label": `${mastered} of ${list.length} skills mastered` }, ...list.map(k => U.el("i", { class: k.mastered ? "on" : k.stars.some(n => n > 0) ? "some" : "" }))));
             right.append(U.el("h2", { class: "eb-h", text: "The Course" }));
             for (const k of list) {
-                right.append(U.el("section", { class: "eb-skill" + (k.mastered ? " mastered" : "") },
-                    U.el("header", {}, U.el("b", { text: k.lesson.name.replace(/ I+$/, "") }), U.el("small", { text: k.mastered ? "Mastered" : `${k.stars.filter(n => n === 3).length} of ${k.levels.length} Perfect` })),
+                // where to practise: the first open level of this skill short of three stars, else any open one again
+                const openAt = k.levels.map((x, n) => ({ x, n })).filter(({ x }) => unlocked(x.si, x.level));
+                const next = openAt.find(({ n }) => k.stars[n] < 3) || openAt[openAt.length - 1];
+                const ex = SKILL_EXAMPLES[k.lesson.id];
+                const entry = U.el("details", { class: "eb-skill" + (k.mastered ? " mastered" : "") },
+                    U.el("summary", {}, U.el("b", { text: k.lesson.name.replace(/ I+$/, "") }), U.el("small", { text: k.mastered ? "Mastered" : `${k.stars.filter(n => n === 3).length} of ${k.levels.length} Perfect` })),
                     U.el("p", { text: k.lesson.practise }),
+                    k.lesson.tip ? U.el("p", { class: "eb-tip" }, U.el("b", { text: "Tip " }), k.lesson.tip) : null,
+                    ex ? skillExample(...ex) : null,
+                    next ? U.el("button", { type: "button", class: "eb-btn eb-practise", text: k.mastered ? "Play Again" : "Practise", onclick: () => bookGo(next.x.si, next.x.level) })
+                        : U.el("p", { class: "eb-small" }, icon("lock"), U.el("span", { text: `First taught in ${Worlds.byId[k.levels[0].world].name}.` })),
                     U.el("div", { class: "eb-chips" }, ...k.levels.map((x, n) => U.el("button", { type: "button", class: "eb-chip", "aria-label": `${Worlds.byId[x.world].name} ${x.level}, ${k.stars[n]} of 3 stars`,
-                        onclick: () => bookGo(x.si, x.level) }, U.el("span", { text: `${Worlds.byId[x.world].name} ${x.level}` }), ...[0, 1, 2].map(i => icon("star", i < k.stars[n] ? "on" : "off"))))) ));
+                        onclick: () => bookGo(x.si, x.level) }, U.el("span", { text: `${Worlds.byId[x.world].name} ${x.level}` }), ...[0, 1, 2].map(i => icon("star", i < k.stars[n] ? "on" : "off"))))) );
+                entry.open = book.skill === k.lesson.id;
+                entry.addEventListener("toggle", () => { if (entry.open && book) book.skill = k.lesson.id; });
+                right.append(entry);
             }
         },
         hero(left, right) {
@@ -1919,6 +1987,28 @@ const Campaign = (() => {
                 ...[["← →", "Change World"], ["1 – 5", "Pick a Stop"], ["Enter", "Play"], ["B", "Open the Everbook"], ["Esc", "Close"]].map(([k, v]) => U.el("div", {}, U.el("dt", { text: k }), U.el("dd", { text: v })))));
         }
     };
+    // one worked example a skill (written for the book; none comes from a puzzle)
+    const SKILL_EXAMPLES = {
+        definitions: ["Frozen water", "ICE"], blanks: ["Salt and ___", "PEPPER"], plurals: ["They bark", "DOGS"], tense: ["Moved fast on foot", "RAN"],
+        crossings: ["Pet that purrs (you have C and T from the Downs)", "CAT"], synonyms: ["Huge", "GIANT"], categories: ["Oak, for one", "TREE"],
+        speech: ["\"Me too!\"", "SAME"], speed: ["Opposite of hot", "COLD"], wordplay: ["It has many keys but opens no doors?", "PIANO"],
+        double: ["Where a river meets land, or your money", "BANK"], misdirection: ["Polish, say", "SHINE"], parts: ["To run very quickly", "DASH"],
+        theme: ["In an ocean puzzle: eight-armed swimmer", "OCTOPUS"], long: ["Meal on a blanket outdoors", "PICNIC"],
+        clean: ["Sweet gift from bees (check each letter both ways)", "HONEY"], mixed: ["Time to retire?", "BEDTIME"]
+    };
+    function skillExample(clue, answer) {
+        const boxes = U.el("span", { class: "eb-ex-boxes", "aria-hidden": "true" }, ...[...answer].map(() => U.el("i")));
+        const b = U.el("button", { type: "button", class: "eb-ex", "aria-label": `Example: ${clue}, ${answer.length} letters. Show the answer` },
+            U.el("small", { text: "Example" }), U.el("span", { text: `${clue} (${answer.length})` }), boxes);
+        b.addEventListener("click", () => {
+            if (b.classList.contains("shown")) return;
+            b.classList.add("shown");
+            [...boxes.children].forEach((box, i) => { box.textContent = answer[i]; box.style.setProperty("--i", i); });
+            b.setAttribute("aria-label", `Example: ${clue}. The answer is ${answer}`);
+            Sound.play("select");
+        });
+        return b;
+    }
     // every skill in the course: its lesson, the levels that teach it, your stars on each
     function course() {
         const skills = new Map();

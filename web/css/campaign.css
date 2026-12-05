@@ -1937,3 +1937,37 @@ html.boss-fumes .clues li:not(.active) { filter: blur(3.5px); opacity: .55; tran
 .board-area.fx-undertow { position: relative; }
 .board-area.fx-undertow::before { content: "No " attr(data-under) " Words"; position: absolute; top: -6px; left: 50%; z-index: 20; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: #0a3a6b; color: #dff6ff; font: 900 .75rem "Nunito", sans-serif; white-space: nowrap; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { :is(#board .cell, #clue-bar .cb-slot):is(.bubbled, .fusing)::after { animation: none; } }
+
+/* the skill book's entries open to a tip, an example and a Practise button */
+details.eb-skill summary { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; cursor: pointer; list-style: none; }
+details.eb-skill summary::-webkit-details-marker { display: none; }
+details.eb-skill summary b::after { content: " +"; opacity: .55; }
+details.eb-skill[open] summary b::after { content: " \2212"; }
+details.eb-skill summary small { font: 800 .78rem var(--font-body); color: var(--page-soft); white-space: nowrap; }
+.eb-tip b { font-weight: 800; }
+.eb-ex { display: grid; gap: 6px; width: 100%; text-align: left; margin: 6px 0; padding: 10px 12px; border: 1.5px dashed rgba(90, 68, 38, .4); border-radius: 10px; background: rgba(255, 255, 255, .55); color: var(--page-ink); font: 700 .9rem var(--font-body); cursor: pointer; }
+.eb-ex small { font-weight: 800; color: var(--page-soft); }
+.eb-ex-boxes { display: flex; gap: 3px; }
+.eb-ex-boxes i { width: 26px; height: 28px; display: grid; place-items: center; border: 1.5px solid var(--page-ink); border-radius: 4px; background: #fff; color: #2b2233; font: 800 .95rem var(--font-body); font-style: normal; }
+.eb-ex.shown { cursor: default; }
+.eb-ex.shown .eb-ex-boxes i { animation: eb-ex-in .3s calc(var(--i) * 60ms) both; }
+@keyframes eb-ex-in { from { transform: scale(.5); } 60% { transform: scale(1.15); } }
+.eb-practise { margin: 2px 0 6px; }
+
+/* the gallery: a card a world */
+.eb-gallery { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.eb-gallery li { border-radius: 12px; overflow: hidden; background: var(--panel, #fff); color: var(--ink, #222); border: 2px solid var(--accent, #c9a25a); }
+.eb-gallery li.mastered { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.eb-gallery li.shut { display: grid; place-items: center; gap: 4px; min-height: 150px; padding: 10px; text-align: center; background: rgba(255, 255, 255, .35); color: var(--page-soft); border: 2px dashed rgba(90, 68, 38, .35); }
+.eb-gallery button { display: grid; justify-items: center; gap: 3px; width: 100%; height: 100%; align-content: start; padding: 8px; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.eb-gallery button:hover { background: color-mix(in srgb, var(--accent, #c9a25a) 12%, transparent); }
+.eb-g-art { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 76px; }
+.eb-g-boss { width: 76px; height: 76px; filter: brightness(0) opacity(.45); }
+.eb-g-boss.won { filter: none; }
+.eb-g-boss svg { width: 100%; height: 100%; }
+.eb-gallery small { font: 700 .74rem var(--font-body); opacity: .8; line-height: 1.3; }
+.eb-g-stars { display: flex; align-items: center; gap: 4px; font: 800 .8rem var(--font-body); }
+.eb-g-stars .ic { width: 15px; height: 15px; opacity: .5; }
+.eb-g-stars .ic.on { opacity: 1; color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .eb-ex.shown .eb-ex-boxes i { animation: none; } }
+

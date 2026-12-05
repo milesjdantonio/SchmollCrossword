@@ -312,3 +312,9 @@ Every secret boss now has 10 moves, like the Cursed Angel.
   Long Fuse (finish a word before it burns on)
 Their strength and timing are my guesses: say if a fight now feels too hard.
 
+## Gallery, skill book and world rewards (2026-12-04)
+
+- Everbook > Gallery is new; Everbook > Skills now opens each skill (tip, example, Practise).
+- A world with three stars on every level pays 150 coins and 2 reward boxes, once (worlds already mastered pay on
+  the next campaign visit). The amounts are my choice.
+

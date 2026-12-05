@@ -1109,6 +1109,10 @@ const Game = (() => {
                 U.el("span", {}, U.el("small", { text: "NEW ABILITY UNLOCKED" }), U.el("b", { text: `${c.newAbility.name} · ${c.freeUses} Free Uses` }))));
             setTimeout(() => { if (card.isConnected) Sound.play("sparkle"); }, 1400);
         }
+        if (c.mastered) {
+            card.appendChild(U.el("div", { class: "res-ability" }, U.el("span", { class: "ra-icon", text: "⭐" }),
+                U.el("span", {}, U.el("small", { text: "WORLD MASTERED" }), U.el("b", { text: c.mastered }))));
+        }
         // a boss beaten for the first time gives your hero new parts (hero.js), said on the results
         if (c.heroGifts && c.heroGifts.length) {
             card.appendChild(U.el("div", { class: "res-ability res-hero" }, U.el("span", { class: "ra-icon", text: "🎁" }),

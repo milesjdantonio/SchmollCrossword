@@ -940,9 +940,10 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       achievements, companion lines, How to Play, credits
 - [x] Puzzles: 25 per level, a step harder than the parent world, unique boards, hand-written clues (no API); plain
       clues rather than lesson-styled ones
-- [ ] Collection gallery (heroes, companions, worlds, cosmetics)
-- [ ] Skill encyclopedia (the Skill book, with practice links)
-- [ ] World-completion rewards
+- [x] Collection gallery (2026-12-04: a Gallery tab in the Everbook: hero, a card a world with boss and companion,
+      counts, a way into the Collection)
+- [x] Skill encyclopedia (2026-12-04: each skill opens to a tip, a worked example and a Practise button)
+- [x] World-completion rewards (2026-12-04: three stars on every level pays 150 coins and 2 reward boxes, once)
 
 ### Phase 10: Clue rewrite
 - [ ] Rewrite the bare-synonym clues in every campaign puzzle. Two batches (2026-12-04): the 600 commonest one-word
