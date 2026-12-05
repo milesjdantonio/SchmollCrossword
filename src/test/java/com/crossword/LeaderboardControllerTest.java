@@ -28,7 +28,7 @@ class LeaderboardControllerTest {
     static final String A = "aaaaaaaa-1111-2222-3333-444444444444", B = "bbbbbbbb-1111-2222-3333-444444444444";
 
     static LeaderboardController.Entry entry(String player, String first, String initial, String difficulty, int seconds, int checked, int revealed, Integer stars) {
-        return new LeaderboardController.Entry(player, first, initial, "2026-10-09", difficulty, seconds, checked, revealed, stars, null);
+        return new LeaderboardController.Entry(player, LeaderboardController.displayName(first, initial), "2026-10-09", difficulty, seconds, checked, revealed, stars, null);
     }
     // a leaderboard whose dailies are all 5x5 with 21 white squares (Challenge 7x7 with 40), whatever is on disk
     static LeaderboardController make(Path folder) {
@@ -39,7 +39,7 @@ class LeaderboardControllerTest {
     // the same entry with a start ticket from long ago, so its time counts
     static LeaderboardController.Entry timed(LeaderboardController lb, LeaderboardController.Entry e) {
         String t = lb.ticket(new LeaderboardController.Start(e.date(), e.difficulty()), "ticket", DAY, -10_000_000L);
-        return new LeaderboardController.Entry(e.player(), e.first(), e.initial(), e.date(), e.difficulty(), e.seconds(), e.checked(), e.revealed(), e.stars(), e.attempts(), t);
+        return new LeaderboardController.Entry(e.player(), e.name(), e.date(), e.difficulty(), e.seconds(), e.checked(), e.revealed(), e.stars(), e.attempts(), t);
     }
 
     @Test
@@ -58,34 +58,47 @@ class LeaderboardControllerTest {
     }
 
     @Test
-    void namesAreOnlyLetters() {
-        assertEquals("Miles", LeaderboardController.cleanFirst("miles"));
-        assertEquals("O'neil", LeaderboardController.cleanFirst(" o'neil "));
-        assertEquals("Anne-Marie", LeaderboardController.cleanFirst("Anne-Marie"));
-        assertEquals("José", LeaderboardController.cleanFirst("José"));
-        assertEquals("D", LeaderboardController.cleanInitial("d."));
-        assertEquals("", LeaderboardController.cleanInitial(""), "the initial is optional");
-        assertEquals("", LeaderboardController.cleanInitial(" "));
-        assertEquals("", LeaderboardController.cleanInitial(null));
-        for (String bad : List.of("", "<script>", "<b>x</b>", "Miles1", "Mi les", "'quote", "dash-", "a\"b", "abcdefghijklm", "x;y", "&amp;")) {
-            assertThrows(ResponseStatusException.class, () -> LeaderboardController.cleanFirst(bad), bad);
+    void namesAreOnlyLettersAndSpaces() {
+        assertEquals("Miles", LeaderboardController.cleanName("miles"));
+        assertEquals("O'neil", LeaderboardController.cleanName(" o'neil "));
+        assertEquals("Anne-Marie", LeaderboardController.cleanName("Anne-Marie"));
+        assertEquals("José", LeaderboardController.cleanName("José"));
+        assertEquals("Miles D.", LeaderboardController.cleanName("Miles D."));
+        assertEquals("Mary Jo van Dyke", LeaderboardController.cleanName("Mary Jo van Dyke"));        // 16
+        for (String bad : List.of("", "<script>", "<b>x</b>", "Miles1", "Mi  les", "Mi\tles", "Mi\nles", "'quote", "dash-", "a\"b", "abcdefghijklmnopq", ".Miles", "Miles ..", "x;y", "&amp;")) {
+            assertThrows(ResponseStatusException.class, () -> LeaderboardController.cleanName(bad), bad);
         }
-        for (String bad : List.of("DD", "1", "<", "x y")) {
-            assertThrows(ResponseStatusException.class, () -> LeaderboardController.cleanInitial(bad), bad);
-        }
-        assertEquals("Miles D.", LeaderboardController.displayName("Miles", "D"));
+        assertThrows(ResponseStatusException.class, () -> LeaderboardController.cleanName(null));
+        assertEquals("Miles D.", LeaderboardController.displayName("Miles", "D"));       // (lines saved with an initial)
         assertEquals("Miles", LeaderboardController.displayName("Miles", ""));
+    }
+
+    // A new name goes on every score the player still has up, and nobody else's
+    @Test
+    void aNewNameGoesOnEveryScore() throws Exception {
+        Files.createDirectories(folder);
+        Files.writeString(folder.resolve("2026-10-08.tsv"), "1\t" + A + "\tMiles\tD\teasy\t100\t90\n2\t" + B + "\tAnn\tB\teasy\t150\t90\n");
+        LeaderboardController lb = make(folder);
+        lb.post(entry(A, "Miles", "D", "easy", 90, 0, 0, null), "1.1.1.1", DAY, 0);
+        assertEquals(2, lb.rename(new LeaderboardController.Rename(A, "schmoll king"), "1.1.1.1", 1).get("renamed"));
+        assertEquals("Schmoll king", lb.standings("2026-10-09", A).you().name());
+        assertEquals("Schmoll king", lb.standings("2026-10-08", A).you().name());
+        assertEquals("Ann B.", lb.standings("2026-10-08", B).you().name());
+        assertEquals(0, lb.rename(new LeaderboardController.Rename(A, "Schmoll king"), "1.1.1.1", 2).get("renamed"));
+        for (String bad : List.of("Shitty", "<b>", "Hit ler"))
+            assertThrows(ResponseStatusException.class, () -> lb.rename(new LeaderboardController.Rename(A, bad), "1.1.1.1", 3), bad);
+        assertThrows(ResponseStatusException.class, () -> lb.rename(new LeaderboardController.Rename("short", "Ann"), "1.1.1.1", 4));
     }
 
     // Hate figures, family-list words and look-alike spellings are refused; real names still work
     @Test
     void theNameFilterSeesThroughAccentsAndLookAlikes() throws Exception {
         LeaderboardController lb = make(folder);
-        for (String bad : List.of("Hitler", "Hítlér", "Nаzi", "Moron", "Sexy")) {   // (an accented i and e; a Cyrillic a)
-            assertTrue(lb.isBlocked(LeaderboardController.cleanFirst(bad), ""), bad);
+        for (String bad : List.of("Hitler", "Hítlér", "Nаzi", "Moron", "Sexy", "Big Moron", "H itler", "F u c k")) {   // (an accented i and e; a Cyrillic a)
+            assertTrue(lb.isBlocked(LeaderboardController.cleanName(bad)), bad);
         }
-        for (String fine : List.of("Annalise", "Peter", "Nazira", "Cassie")) {
-            assertFalse(lb.isBlocked(LeaderboardController.cleanFirst(fine), ""), fine);
+        for (String fine : List.of("Annalise", "Peter", "Nazira", "Cassie", "Mary Jane", "Dickens W.")) {
+            assertFalse(lb.isBlocked(LeaderboardController.cleanName(fine)), fine);
         }
         assertEquals("hitler", LeaderboardController.plain("Hítlér"));
     }
@@ -109,7 +122,7 @@ class LeaderboardControllerTest {
         Files.createDirectories(folder);
         Files.writeString(folder.resolve("2026-10-09.tsv"), "1\t" + B + "\tAnn\tB\teasy\t100\t90\n");     // saved before looks
         LeaderboardController lb = make(folder);
-        lb.post(new LeaderboardController.Entry(A, "Miles", "D", "2026-10-09", "medium", 90, 0, 0, null, null, null, "icon-gold-star", "<script>"), "1.1.1.1", DAY, 5);
+        lb.post(new LeaderboardController.Entry(A, "Miles D.", "2026-10-09", "medium", 90, 0, 0, null, null, null, "icon-gold-star", "<script>"), "1.1.1.1", DAY, 5);
         var board = lb.standings("2026-10-09", A);
         assertEquals(2, board.players());
         assertEquals("icon-gold-star", board.you().icon());
@@ -222,10 +235,10 @@ class LeaderboardControllerTest {
     @Test
     void theDailyBossKeepsYourBestAttempt() throws Exception {
         LeaderboardController lb = make(folder);
-        lb.post(new LeaderboardController.Entry(A, "Miles", "D", "2026-10-09", "boss", 200, 0, 0, 1, 2), "1.1.1.1", DAY, 0);    // 168 + 50 - 50 = 168
-        lb.post(new LeaderboardController.Entry(A, "Miles", "D", "2026-10-09", "boss", 200, 0, 0, 1, 3), "1.1.1.1", DAY, 1);    // 168 + 50 - 100 = 118: lower, ignored
+        lb.post(new LeaderboardController.Entry(A, "Miles D.", "2026-10-09", "boss", 200, 0, 0, 1, 2), "1.1.1.1", DAY, 0);    // 168 + 50 - 50 = 168
+        lb.post(new LeaderboardController.Entry(A, "Miles D.", "2026-10-09", "boss", 200, 0, 0, 1, 3), "1.1.1.1", DAY, 1);    // 168 + 50 - 100 = 118: lower, ignored
         assertEquals(168, lb.standings("2026-10-09", A).you().points());
-        lb.post(new LeaderboardController.Entry(A, "Miles", "D", "2026-10-09", "boss", 200, 0, 0, 3, 3), "1.1.1.1", DAY, 2);    // 168 + 150 - 100 = 218: better
+        lb.post(new LeaderboardController.Entry(A, "Miles D.", "2026-10-09", "boss", 200, 0, 0, 3, 3), "1.1.1.1", DAY, 2);    // 168 + 150 - 100 = 218: better
         LeaderboardController.Board b = lb.standings("2026-10-09", A);
         assertEquals(218, b.you().points());
         assertEquals(List.of("boss"), b.you().dailies());
@@ -248,10 +261,10 @@ class LeaderboardControllerTest {
         assertEquals(30, new LeaderboardController(folder).secondsSinceStart(ticket, DAY, "easy", started + 30_000));
 
         // 3 minutes after the start, claiming 10 minutes is impossible
-        LeaderboardController.Entry slow = new LeaderboardController.Entry(A, "Miles", "D", "2026-10-09", "easy", 600, 0, 0, null, null, ticket);
+        LeaderboardController.Entry slow = new LeaderboardController.Entry(A, "Miles D.", "2026-10-09", "easy", 600, 0, 0, null, null, ticket);
         assertThrows(ResponseStatusException.class, () -> lb.post(slow, "1.1.1.1", DAY, started + 180_000));
         // claiming 50 s after 3 minutes is fine (the clock stops while the page is hidden): full speed bonus
-        LeaderboardController.Entry ok = new LeaderboardController.Entry(A, "Miles", "D", "2026-10-09", "easy", 50, 0, 0, null, null, ticket);
+        LeaderboardController.Entry ok = new LeaderboardController.Entry(A, "Miles D.", "2026-10-09", "easy", 50, 0, 0, null, null, ticket);
         assertEquals(105 + 90, lb.post(ok, "1.1.1.1", DAY, started + 180_000).you().points());
         // no ticket: it counts, without the time bonus
         assertEquals(105, lb.post(entry(B, "Ann", "", "easy", 50, 0, 0, null), "2.2.2.2", DAY, started + 1000).you().points());
@@ -266,7 +279,7 @@ class LeaderboardControllerTest {
         assertThrows(ResponseStatusException.class, () -> lb.post(entry(A, "Miles", "D", "easy", 0, 0, 0, null), "1", DAY, 0));
         assertThrows(ResponseStatusException.class, () -> lb.post(entry(A, "Miles", "D", "easy", 50, -1, 0, null), "1", DAY, 0));
         assertThrows(ResponseStatusException.class, () -> lb.post(entry(A, "Miles", "D", "boss", 50, 0, 0, 4), "1", DAY, 0));
-        assertThrows(ResponseStatusException.class, () -> lb.post(new LeaderboardController.Entry(A, "Miles", "D", "2026-10-20", "easy", 50, 0, 0, null, null), "1", DAY, 0));
+        assertThrows(ResponseStatusException.class, () -> lb.post(new LeaderboardController.Entry(A, "Miles D.", "2026-10-20", "easy", 50, 0, 0, null, null), "1", DAY, 0));
     }
 
     @Test
@@ -308,22 +321,22 @@ class LeaderboardControllerTest {
         String sunday = "2026-10-04";
         long start = 1_000_000_000_000L;
         String ticket = lb.weeklyTicket(sunday, "1.1.1.1", friday, start);
-        var entry = new LeaderboardController.Entry(A, "Miles", "D", sunday, "weekly", 600, 2, 1, null, null, ticket);
+        var entry = new LeaderboardController.Entry(A, "Miles D.", sunday, "weekly", 600, 2, 1, null, null, ticket);
         LeaderboardController.Board b = lb.weeklyPost(entry, "1.1.1.1", friday, start + 700_000);
         assertEquals(sunday, b.date());
         assertEquals(90 * 10 + 70 - 2 - 5, b.you().points());
         // the first solve counts, and the daily board is untouched
-        lb.weeklyPost(new LeaderboardController.Entry(A, "Miles", "D", sunday, "weekly", 61, 0, 0, null, null, ticket), "1.1.1.1", friday, start + 800_000);
+        lb.weeklyPost(new LeaderboardController.Entry(A, "Miles D.", sunday, "weekly", 61, 0, 0, null, null, ticket), "1.1.1.1", friday, start + 800_000);
         assertEquals(963, lb.weekBoard(LocalDate.parse(sunday), A).you().points());
         assertEquals(0, lb.standings("2026-10-09", A).players());
         // no ticket: no speed bonus; a time longer than the ticket's age is refused; a closed week is refused
-        assertEquals(900, lb.weeklyPost(new LeaderboardController.Entry("bbbbbbbbbbbbbbbb", "Ann", "", sunday, "weekly", 600, 0, 0, null, null), "2", friday, start).you().points());
-        assertThrows(ResponseStatusException.class, () -> lb.weeklyPost(new LeaderboardController.Entry("cccccccccccccccc", "Bo", "", sunday, "weekly", 9000, 0, 0, null, null, ticket), "3", friday, start + 700_000));
-        assertThrows(ResponseStatusException.class, () -> lb.weeklyPost(new LeaderboardController.Entry(A, "Miles", "D", "2026-09-27", "weekly", 600, 0, 0, null, null), "1", friday, start));
+        assertEquals(900, lb.weeklyPost(new LeaderboardController.Entry("bbbbbbbbbbbbbbbb", "Ann", sunday, "weekly", 600, 0, 0, null, null), "2", friday, start).you().points());
+        assertThrows(ResponseStatusException.class, () -> lb.weeklyPost(new LeaderboardController.Entry("cccccccccccccccc", "Bo", sunday, "weekly", 9000, 0, 0, null, null, ticket), "3", friday, start + 700_000));
+        assertThrows(ResponseStatusException.class, () -> lb.weeklyPost(new LeaderboardController.Entry(A, "Miles D.", "2026-09-27", "weekly", 600, 0, 0, null, null), "1", friday, start));
         // moderation, removal and clean-up reach the weekly files too
         assertEquals(1, lb.hide("w-" + sunday, "Ann"));
         assertEquals(1, lb.forget(A, "1.1.1.1", start));
-        lb.weeklyPost(new LeaderboardController.Entry("bbbbbbbbbbbbbbbb", "Ann", "", sunday, "weekly", 600, 0, 0, null, null), "2", friday, start);
+        lb.weeklyPost(new LeaderboardController.Entry("bbbbbbbbbbbbbbbb", "Ann", sunday, "weekly", 600, 0, 0, null, null), "2", friday, start);
         assertEquals(1, lb.deleteDaysBefore(LocalDate.of(2026, 10, 5)));
         assertEquals(0, lb.weekBoard(LocalDate.parse(sunday), A).players());
     }

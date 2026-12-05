@@ -242,7 +242,7 @@ public class CustomController {
         fit(title, "The title");
         if (!by.isEmpty()) {
             if (!BY.matcher(by).matches()) throw bad("Your name can only have letters.");
-            if (new LeaderboardController(folder).isBlocked(by.replace(" ", "").replace(".", ""), "")) throw bad("Please pick a different name.");
+            if (new LeaderboardController(folder).isBlocked(by)) throw bad("Please pick a different name.");
             fit(by, "Your name");
         }
         return Puzzle.create(black, grid, new ClueWriter.ClueSet(clues), "custom", seed, "custom");

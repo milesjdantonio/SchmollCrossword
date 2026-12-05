@@ -26,3 +26,13 @@ html[data-view="account"] .mascot { display: none; }
 .account-look .me-icon .logo-mark i { font-size: 14px; }
 .account-look .look-card b { color: #fff; }
 .account-look .look-card .me-icon { color: var(--ink); }
+
+/* your name: one box and Save */
+.name-card { display: grid; gap: 6px; width: 100%; text-align: left; }
+.name-card label { font-weight: 800; }
+.name-row { display: flex; gap: 8px; }
+.name-row input { flex: 1; min-width: 0; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: var(--radius-sm, 10px); background: var(--surface-2); color: var(--ink); font: 700 1.05rem var(--font-body); }
+.name-row input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.name-row .btn { flex: none; }
+.name-note { margin: 0; color: var(--muted); font-size: .86rem; font-weight: 600; }
+.name-note.bad { color: var(--bad, #c8323c); }

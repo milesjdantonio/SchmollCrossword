@@ -48,13 +48,14 @@ const Account = (() => {
 
     const nameOf = u => (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || u.email || "Player";
 
-    // the card in the top bar: your icon on your banner (the game's logo for now), and your first name once signed in
+    // the card in the top bar: your icon on your banner (the game's logo for now), and your name (or your Google first name once signed in)
     function drawButton() {
         const b = document.getElementById("account-btn");
         if (!b) return;
-        b.title = user ? "Account: " + nameOf(user) : "Sign In";
+        const mine = Leaderboard.myName();
+        b.title = user ? "Account: " + nameOf(user) : mine ? "Account: " + mine : "Account";
         b.setAttribute("aria-label", b.title);
-        const name = b.querySelector(".me-name"), text = user ? nameOf(user).trim().split(/[\s@]+/)[0] : "Sign In";
+        const name = b.querySelector(".me-name"), text = mine || (user ? nameOf(user).trim().split(/[\s@]+/)[0] : "Sign In");
         if (name.textContent !== text) name.textContent = text;
     }
 
@@ -76,6 +77,28 @@ const Account = (() => {
                 U.el("button", { type: "button", class: "btn small", text: "Change Banner", onclick: () => { Sound.play("select"); Collection.open("banner"); } })));
     }
     document.addEventListener("schmoll:look", () => { if (U.view() === "account") draw(); });
+    document.addEventListener("schmoll:name", () => { draft = null; drawButton(); });
+
+    // your name: one box, set here and used by the leaderboard. (draft: what's typed survives a redraw)
+    let draft = null, nameNote = null;
+    function nameCard() {
+        const input = U.el("input", { type: "text", id: "account-name", maxlength: Leaderboard.NAME_MAX, autocomplete: "nickname", placeholder: "Your name", value: draft ?? Leaderboard.myName() });
+        const note = U.el("p", { class: "name-note" + (nameNote && nameNote.bad ? " bad" : ""), "aria-live": "polite", text: nameNote ? nameNote.text : Leaderboard.myName() ? "Shown on the leaderboard." : "Set a name to post your dailies to the leaderboard." });
+        const save = U.el("button", { type: "submit", class: "btn primary", text: "Save" });
+        const form = U.el("form", { class: "name-card" }, U.el("label", { for: "account-name", text: "Name" }), U.el("div", { class: "name-row" }, input, save), note);
+        input.addEventListener("input", () => { draft = input.value; });
+        form.addEventListener("keydown", e => e.stopPropagation());
+        form.addEventListener("submit", async e => {
+            e.preventDefault();
+            if (!input.value.trim()) { input.focus(); return; }
+            save.disabled = true; note.classList.remove("bad"); note.textContent = "Saving…";
+            try { await Leaderboard.setName(input.value); nameNote = { text: "Saved. Your scores post under this name." }; draft = null; Sound.play("select"); }
+            catch (err) { nameNote = { text: err.message, bad: true }; }
+            draw();
+            nameNote = null;
+        });
+        return form;
+    }
 
     function draw() {
         const card = document.getElementById("account-card");
@@ -86,6 +109,7 @@ const Account = (() => {
             fill(card,
                 U.el("h1", { text: nameOf(user) }),
                 user.email ? U.el("p", { class: "account-mail", text: user.email }) : null,
+                nameCard(),
                 lookCard(Leaderboard.myName() || nameOf(user)),
                 U.el("p", { class: "account-line", text: "Your progress is still saved in this browser. Cloud saves aren't on yet." }),
                 note,
@@ -100,11 +124,12 @@ const Account = (() => {
         const status = state === "off" ? "Sign-in isn't set up yet." : state === "loading" ? "Checking" : "";
         fill(card,
             U.el("span", { class: "logo-mark account-logo", "aria-hidden": "true" }, U.el("i", { text: "S" }), U.el("i", { text: "C" }), U.el("i", { class: "b" }), U.el("i", { text: "R" })),
-            U.el("h1", { text: "Sign In" }),
-            U.el("p", { class: "account-line", text: "Optional. Every puzzle works without an account." }),
+            U.el("h1", { text: "Your Account" }),
+            nameCard(),
+            lookCard(Leaderboard.myName()),
+            U.el("p", { class: "account-line", text: "Signing in is optional. Every puzzle works without it." }),
             google,
             status ? U.el("p", { class: "account-small", text: status }) : null,
-            lookCard(Leaderboard.myName()),
             note,
             state === "error" ? U.el("button", { type: "button", class: "btn", text: "Try Again", onclick: show }) : null,
             U.el("p", { class: "account-small" }, privacy));
@@ -178,6 +203,7 @@ const Account = (() => {
 
     // after the page has started: finish a sign-in, or quietly wake the session this browser already has
     addEventListener("load", async () => {
+        drawButton();
         if (await comeBack()) return;
         if (saved(KEY)) (window.requestIdleCallback || (f => setTimeout(f, 800)))(() => connect().then(drawButton).catch(() => {}));
     });

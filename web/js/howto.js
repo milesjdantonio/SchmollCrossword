@@ -723,30 +723,26 @@ const HowTo = (() => {
             }
         },
         {
-            title: "World Leaderboard", len: 8400, text: "Post your day's total under your first name. Everyone's ranked by their total for the day.",
+            title: "World Leaderboard", len: 8400, text: "Set your name on your account page and your dailies post under it. Everyone's ranked by their total for the day.",
             async demo(s) {
                 const list = s.add("ht-lb", { x: 150, y: 14, w: 340 });
                 const people = [["Ava R.", 640], ["Ben K.", 590], ["Cleo M.", 505], ["Dev S.", 470], ["Eli T.", 410]];
                 const rowOf = (rank, name, pts, me) => { const r = s.add("ht-lbrow" + (me ? " me" : ""), {}, list); r.append(U.el("i", { text: String(rank) }), U.el("span", { text: name }), U.el("b", { text: pts + " pts" })); return r; };
                 const rows = people.map(([n, p], i) => rowOf(i + 1, n, p));
                 const form = s.add("ht-lbform", { x: 150, y: 232, w: 340 });
-                const first = s.add("ht-input", { text: "" }, form), init = s.add("ht-input small", { text: "" }, form), post = s.add("ht-post", { tag: "button", text: "Post", attrs: { type: "button", tabindex: "-1" } }, form);
-                first.dataset.ph = "First name"; init.dataset.ph = "L";
+                const box = s.add("ht-input", { text: "" }, form), save = s.add("ht-post", { tag: "button", text: "Save", attrs: { type: "button", tabindex: "-1" } }, form);
+                box.dataset.ph = "Your name";
                 s.cursor.show(560, 320);
                 await s.wait(300);
-                s.sub("Post your day's total to the World Leaderboard");
-                await s.cursor.click(first);
-                first.classList.add("on");
-                for (const ch of "Sam") { first.textContent += ch; await s.wait(150); }
-                first.classList.remove("on");
-                await s.cursor.click(init);
-                init.classList.add("on");
-                init.textContent = "P";
-                await s.wait(400);
-                init.classList.remove("on");
-                s.sub("Just your first name, and a last initial if you like");
-                await s.cursor.click(post);
-                s.pop(post, "ht-flash");
+                s.sub("Set your name once, on your account page");
+                await s.cursor.click(box);
+                box.classList.add("on");
+                for (const ch of "Sam P.") { box.textContent += ch; await s.wait(130); }
+                box.classList.remove("on");
+                await s.wait(300);
+                s.sub("Your dailies post under it from then on");
+                await s.cursor.click(save);
+                s.pop(save, "ht-flash");
                 await s.wait(400);
                 // your row slides in at third
                 const mine = rowOf(3, "Sam P.", 530, true);

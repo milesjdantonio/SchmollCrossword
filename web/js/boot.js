@@ -32,7 +32,7 @@ try {
             if (!k.startsWith("schmoll.") || KEEP.includes(k)) continue;
             if (k === "schmoll.leaderboard") {                       // keep the name, forget what was posted
                 const n = JSON.parse(localStorage.getItem(k)) || {};
-                localStorage.setItem(k, JSON.stringify(n.first ? { first: n.first, initial: n.initial } : {}));
+                localStorage.setItem(k, JSON.stringify({ name: n.name, first: n.first, initial: n.initial }));
             } else localStorage.removeItem(k);
         }
         localStorage.setItem("schmoll.fresh", FRESH);

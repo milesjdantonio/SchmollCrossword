@@ -1469,11 +1469,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .lb-dailies { color: var(--muted); font-size: .8rem; letter-spacing: .08em; }
 .lb-points { font-variant-numeric: tabular-nums; }
 .lb-empty, .lb-hint, .lb-count { color: var(--muted); font-weight: 600; margin: 6px 0 0; }
-.lb-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
-.lb-form input { padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface-solid); color: var(--ink); font: 700 .95rem var(--font-body); }
-.lb-form .lb-first { width: 11em; } .lb-form .lb-init { width: 5.5em; text-align: center; text-transform: uppercase; }
-.lb-note, .lb-err { flex-basis: 100%; color: var(--muted); font-weight: 600; } .lb-err { color: var(--wrong); }
-.lb-me { margin-top: 14px; padding-top: 12px; border-top: 1.5px solid var(--line); font-weight: 700; }
+.lb-me { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; margin-top: 14px; padding-top: 12px; border-top: 1.5px solid var(--line); font-weight: 700; }
 .res-leader { margin: 14px 0 4px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--surface-2); text-align: left; }
 .lb-kicker { display: block; font-weight: 800; font-size: .72rem; letter-spacing: .1em; color: var(--muted); }
 .lb-line { margin: 4px 0; font-weight: 700; }

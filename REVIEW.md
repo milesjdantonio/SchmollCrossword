@@ -5,6 +5,9 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **One name, set in your account:** open your account (top right), type a name and Save. Home's leaderboard and
+      Stats > World Leaderboard post under it, and renaming changes your old scores too. A name saved the old way
+      reads as "Miles D.". Letters and spaces, 16 at most.
 - [ ] **Top bar and Home, from your review:** Builder replaced the Stats tab; the arrow beside your account opens
       Stats, Daily Archive and Collection; Home's Daily card has no extra links, and the Collection left Settings and
       the Quests card. Streak card > All Stats stays. Links I kept because they're part of what you're doing: the

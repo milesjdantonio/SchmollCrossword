@@ -47,12 +47,13 @@ import jakarta.servlet.http.HttpServletRequest;
  * ===== The World Leaderboard =====
  *
  * Every day's dailies (Easy, Medium, Hard, Challenge and the Daily Boss) can be posted to a leaderboard for that
- * day, under a first name and, if the player likes, a last initial ("Miles" or "Miles D."). A player's points for
- * the day are added up across the dailies they posted, and the board ranks everyone by that total.
+ * day, under the name the player sets on their account page. A player's points for the day are added up across the
+ * dailies they posted, and the board ranks everyone by that total.
  *
  *   POST /api/leaderboard/start  { date, difficulty }   -> { ticket }: when a daily starts (see "solve times" below)
- *   POST /api/leaderboard   { player, first, initial, date, difficulty, seconds, checked, revealed, stars, attempts, ticket,
+ *   POST /api/leaderboard   { player, name, date, difficulty, seconds, checked, revealed, stars, attempts, ticket,
  *                             icon, banner }
+ *   POST /api/leaderboard/name  { player, name }: a new name, put on every score this player has up
  *   POST /api/leaderboard/look  { player, date, icon, banner }: a player changed how they look on that day's board
  *   GET  /api/leaderboard?date=2026-10-09&player=...   -> the top 50, how many played, and your own place
  *   GET  /api/leaderboard/week?date=...&player=...     -> the same for the week so far (it starts on Sunday)
@@ -67,9 +68,10 @@ import jakarta.servlet.http.HttpServletRequest;
  * penalties; the rest of the rules (tickets, names, one entry a player) are the dailies'.
  *
  * Safety (nothing a player types can ever run as code):
- *   - the name is only letters, with an apostrophe or hyphen inside ("O'Neil", "Anne-Marie"), at most 12, plus an
- *     optional one-letter initial; anything else is refused. Names with a blocked word in them are refused too,
- *     after accents are taken off and look-alike letters from other alphabets are read as Latin ones.
+ *   - the name is only letters, with an apostrophe or hyphen inside a word ("O'Neil", "Anne-Marie"), single spaces
+ *     between words and a full stop after one ("Miles D."), at most 16; anything else is refused. Names with a
+ *     blocked word in them are refused too, after accents are taken off and look-alike letters from other alphabets
+ *     are read as Latin ones.
  *   - an icon or banner is only an id ("icon-...", "banner-..."): anything else is dropped, and the website draws
  *     only the ids it knows
  *   - the server works the points out itself from the daily's own grid, the time, Checks, Reveals and stars (the
@@ -84,8 +86,9 @@ import jakarta.servlet.http.HttpServletRequest;
  *   - a rate limit per person, and the website shows names with textContent only (never as HTML)
  *
  * Saved as one tab-separated line per entry in $PUZZLE_DIR/leaderboard/<date>.tsv (puzzles/ on your computer):
- * time, player, first, initial, daily (or "weekly"), points, seconds, icon, banner (older lines stop after seconds).
- * Tabs are safe there because names can only contain letters, ' and -, and icons and banners only a-z, 0-9 and -. Days older than KEEP_DAYS are deleted.
+ * time, player, name, initial (empty; older lines kept a last initial there), daily (or "weekly"), points, seconds,
+ * icon, banner (older lines stop after seconds).
+ * Tabs are safe there because names can only contain letters, spaces, full stops, ' and -, and icons and banners only a-z, 0-9 and -. Days older than KEEP_DAYS are deleted.
  */
 @RestController
 public class LeaderboardController {
@@ -97,24 +100,25 @@ public class LeaderboardController {
     static final int KEEP_DAYS = 30;
     static final int KEPT_DAYS = 10;            // days held in memory: a whole week and a few more            // a day's board is deleted after this many days
     static final List<String> DAILIES = List.of("easy", "medium", "hard", "challenge", "boss");
-    static final Pattern FIRST = Pattern.compile("^\\p{L}(?:[\\p{L}]|['\\-](?=\\p{L})){0,11}$");
-    static final Pattern INITIAL = Pattern.compile("^\\p{L}$");
+    static final int NAME_MAX = 16;
+    private static final String NAME_WORD = "\\p{L}(?:\\p{L}|['\\-](?=\\p{L}))*\\.?";
+    static final Pattern NAME = Pattern.compile("^" + NAME_WORD + "(?: " + NAME_WORD + ")*$");
     static final Pattern PLAYER = Pattern.compile("^[a-zA-Z0-9-]{16,64}$");
     static final Pattern ICON = Pattern.compile("^icon-[a-z0-9-]{1,40}$");
     static final Pattern BANNER = Pattern.compile("^banner-[a-z0-9-]{1,40}$");
     static final int COLUMNS = 9;
 
     // What the website sends (Spring turns the JSON body into this record; unknown fields are ignored)
-    public record Entry(String player, String first, String initial, String date, String difficulty,
+    public record Entry(String player, String name, String date, String difficulty,
                         Integer seconds, Integer checked, Integer revealed, Integer stars, Integer attempts, String ticket,
                         String icon, String banner) {
-        Entry(String player, String first, String initial, String date, String difficulty,
+        Entry(String player, String name, String date, String difficulty,
               Integer seconds, Integer checked, Integer revealed, Integer stars, Integer attempts, String ticket) {
-            this(player, first, initial, date, difficulty, seconds, checked, revealed, stars, attempts, ticket, null, null);
+            this(player, name, date, difficulty, seconds, checked, revealed, stars, attempts, ticket, null, null);
         }
-        Entry(String player, String first, String initial, String date, String difficulty,
+        Entry(String player, String name, String date, String difficulty,
               Integer seconds, Integer checked, Integer revealed, Integer stars, Integer attempts) {
-            this(player, first, initial, date, difficulty, seconds, checked, revealed, stars, attempts, null);
+            this(player, name, date, difficulty, seconds, checked, revealed, stars, attempts, null);
         }
     }
     // What the board shows: no ids, just names and points
@@ -249,8 +253,7 @@ public class LeaderboardController {
     synchronized Board post(Entry e, String person, LocalDate serverToday, long nowMillis) throws IOException {
         if (e == null) throw bad("missing entry");
         if (e.player() == null || !PLAYER.matcher(e.player()).matches()) throw bad("bad player id");
-        String first = cleanFirst(e.first()), initial = cleanInitial(e.initial());
-        if (isBlocked(first, initial)) throw bad("Please pick a different name.");
+        String name = allowedName(e.name());
         LocalDate day = PuzzleController.dailyDate(e.date(), serverToday);
         String difficulty = e.difficulty() == null ? "" : e.difficulty().toLowerCase(Locale.ROOT);
         if (!DAILIES.contains(difficulty)) throw bad("unknown daily");
@@ -273,7 +276,7 @@ public class LeaderboardController {
         int best = lines.stream().filter(l -> l[1].equals(e.player()) && l[4].equals(difficulty)).mapToInt(l -> Integer.parseInt(l[5])).max().orElse(-1);
         boolean already = best >= 0 && !(difficulty.equals("boss") && points > best);
         if (!already) {
-            String[] line = { Long.toString(nowMillis), e.player(), first, initial, difficulty, Integer.toString(points), Integer.toString(seconds),
+            String[] line = { Long.toString(nowMillis), e.player(), name, "", difficulty, Integer.toString(points), Integer.toString(seconds),
                     only(ICON, e.icon()), only(BANNER, e.banner()) };
             Files.createDirectories(folder);
             Files.writeString(folder.resolve(day + ".tsv"), String.join("\t", line) + "\n", StandardCharsets.UTF_8,
@@ -311,6 +314,41 @@ public class LeaderboardController {
             changed(day.toString());
         }
         return standings(day.toString(), l.player());
+    }
+    // A new name (set on the account page): every score this player still has up, on every board, takes it
+    public record Rename(String player, String name) {}
+    @PostMapping(value = "/api/leaderboard/name", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> rename(@RequestBody Rename r, HttpServletRequest request) throws IOException {
+        return rename(r, request.getRemoteAddr(), System.currentTimeMillis());
+    }
+    synchronized Map<String, Object> rename(Rename r, String person, long nowMillis) throws IOException {
+        if (r == null || r.player() == null || !PLAYER.matcher(r.player()).matches()) throw bad("bad player id");
+        String name = allowedName(r.name());
+        if (!looks.allow(person, nowMillis)) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too many requests, try again later");
+        int renamed = 0;
+        if (Files.isDirectory(folder)) {
+            List<Path> files;
+            try (var list = Files.list(folder)) { files = list.filter(f -> f.getFileName().toString().endsWith(".tsv")).toList(); }
+            for (Path f : files) {
+                List<String> out = new ArrayList<>();
+                int here = 0;
+                for (String line : Files.readAllLines(f, StandardCharsets.UTF_8)) {
+                    String[] c = line.split("\t", -1);
+                    if (c.length >= 4 && c[1].equals(r.player()) && !(c[2].equals(name) && c[3].isEmpty())) {
+                        c[2] = name;
+                        c[3] = "";
+                        line = String.join("\t", c);
+                        here++;
+                    }
+                    out.add(line);
+                }
+                if (here == 0) continue;
+                renamed += here;
+                Files.writeString(f, String.join("\n", out) + "\n", StandardCharsets.UTF_8);
+                changed(f.getFileName().toString().replace(".tsv", ""));
+            }
+        }
+        return Map.of("name", name, "renamed", renamed);
     }
     private static String only(Pattern shape, String id) {
         return id != null && shape.matcher(id).matches() ? id : "";
@@ -425,8 +463,7 @@ public class LeaderboardController {
     synchronized Board weeklyPost(Entry e, String person, LocalDate serverToday, long nowMillis) throws IOException {
         if (e == null) throw bad("missing entry");
         if (e.player() == null || !PLAYER.matcher(e.player()).matches()) throw bad("bad player id");
-        String first = cleanFirst(e.first()), initial = cleanInitial(e.initial());
-        if (isBlocked(first, initial)) throw bad("Please pick a different name.");
+        String name = allowedName(e.name());
         LocalDate sunday = openWeek(e.date(), serverToday);
         int[] shape = weeks.of(sunday);
         if (shape == null) throw bad("there's no puzzle that week");
@@ -441,7 +478,7 @@ public class LeaderboardController {
         String key = WEEK_FILE + sunday;
         if (lines(key).stream().noneMatch(l -> l[1].equals(e.player()))) {           // the first solve counts
             int points = points("weekly", shape[0], shape[1], seconds, checked, revealed, 0, 1);
-            String[] line = { Long.toString(nowMillis), e.player(), first, initial, "weekly", Integer.toString(points), Integer.toString(seconds),
+            String[] line = { Long.toString(nowMillis), e.player(), name, "", "weekly", Integer.toString(points), Integer.toString(seconds),
                     only(ICON, e.icon()), only(BANNER, e.banner()) };
             Files.createDirectories(folder);
             Files.writeString(folder.resolve(key + ".tsv"), String.join("\t", line) + "\n", StandardCharsets.UTF_8,
@@ -577,24 +614,24 @@ public class LeaderboardController {
         return kind.equals("challenge") ? new int[] { 7, 38 } : new int[] { 5, 21 };
     }
 
-    // "miles" -> "Miles"; refused unless it's letters (with ' or - between letters), 1 to 12 of them
-    static String cleanFirst(String first) {
-        String s = first == null ? "" : first.strip();
-        if (!FIRST.matcher(s).matches()) throw bad("Your first name can only have letters (up to 12).");
+    // "miles d." -> "Miles d."; refused unless it's words of letters (with ' or - between letters, a full stop after)
+    // with single spaces between them, NAME_MAX characters at most
+    static String cleanName(String name) {
+        String s = name == null ? "" : name.strip();
+        if (s.length() > NAME_MAX || !NAME.matcher(s).matches()) throw bad("Your name can only have letters and spaces (up to " + NAME_MAX + ").");
         return s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
     }
-    // The initial is optional: "" means none
-    static String cleanInitial(String initial) {
-        String s = initial == null ? "" : initial.strip().replace(".", "");
-        if (s.isEmpty()) return "";
-        if (!INITIAL.matcher(s).matches()) throw bad("The initial is one letter.");
-        return s.toUpperCase(Locale.ROOT);
+    // a name that can go on the board
+    private String allowedName(String name) throws IOException {
+        String clean = cleanName(name);
+        if (isBlocked(clean)) throw bad("Please pick a different name.");
+        return clean;
     }
     // A name made of a word on the game's lists (offensive words, family words, and names of hate figures and
     // symbols) is refused, and so is one with a longer listed word inside it. Short words only count on their own,
     // so real names that happen to contain them still work (Cassie, Dickens); a few explicit ones are refused anywhere.
     static final Set<String> ALWAYS = Set.of("fuck", "shit", "cunt", "slut");
-    boolean isBlocked(String first, String initial) throws IOException {
+    boolean isBlocked(String name) throws IOException {
         if (blocked == null) {
             Set<String> all = new HashSet<>();
             for (String w : App.loadBlockedWords()) all.add(w.toLowerCase(Locale.ROOT));
@@ -602,9 +639,10 @@ public class LeaderboardController {
             for (String w : App.loadWordSet("name-blocklist.txt")) all.add(w.toLowerCase(Locale.ROOT));
             blocked = all;
         }
-        String f = plain(first), whole = f + plain(initial);
+        List<String> words = Arrays.stream(name.split("[ .]+")).map(LeaderboardController::plain).toList();
+        String whole = plain(name);                        // (all run together, so spacing a word out doesn't hide it)
         return blocked.stream().anyMatch(w ->
-                f.equals(w) || whole.equals(w) || (w.length() >= 5 && whole.contains(w)) || (ALWAYS.contains(w) && whole.contains(w)));
+                words.contains(w) || whole.equals(w) || (w.length() >= 5 && whole.contains(w)) || (ALWAYS.contains(w) && whole.contains(w)));
     }
 
     // A name as plain Latin letters: lowercase, accents taken off, and look-alike letters from other alphabets read

@@ -39,8 +39,9 @@ Their words, then the state. Work in this order; commit after each.
 - [x] "move puzzle maker to one of the options on the top bar, call it the \"Builder\" and change every refernce to that"
 - [x] "move the weekly puzzle to the bottom as a weekly quests, but make it as wide as 4 quests boxes and make" (the
       sentence broke off: built as a full-width tile that gives two boxes; the question is in REVIEW.md)
-- [ ] "make name inputs one bar rather than first name last initial, and you must set it in account which auto sets for
-      the leaderboard"
+- [x] "make name inputs one bar rather than first name last initial, and you must set it in account which auto sets for
+      the leaderboard": one Name box on the account page (letters and spaces, 16 at most, checked by the server);
+      the leaderboard posts under it by itself, and changing it renames every score already posted
 - [ ] "Make it so you can friend people in the account section, see relevant stats, then also add a new leaderboard
       where its friends leaderboard (in the stats page)"
 - [ ] "New How to Play could use a little clean up" (also: match all of the above)

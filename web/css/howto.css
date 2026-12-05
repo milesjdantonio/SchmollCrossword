@@ -234,7 +234,6 @@
 .ht-lbform { display: flex; gap: 8px; align-items: center; }
 .ht-input { flex: 1; height: 38px; display: flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--surface-solid); border: 1.5px solid var(--line); font: 700 15px var(--font-body); }
 .ht-input:empty::before { content: attr(data-ph); color: var(--muted); font-weight: 600; }
-.ht-input.small { flex: 0 0 52px; justify-content: center; }
 .ht-input.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
 .ht-post, .ht-btn { height: 38px; padding: 0 18px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--ink); font: 800 14px var(--font-body); pointer-events: none; }
 .ht-post, .ht-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
