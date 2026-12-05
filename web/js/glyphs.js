@@ -112,6 +112,7 @@ const Glyph = (() => {
         sleep: [line("M6 9H14L6 19H14", "#7f9fd8", 2.6), line("M17 15H24L17 24H24", "#9fb8e8", 2.2), line("M24 5H28L24 10H28", "#bfd0f0", 1.8)],
         warning: [f(P([16, 3], [30, 28], [2, 28]), "#ffcf3f"), f(RR(14.5, 11, 3, 9, 1.4), INK, 0), f(C(16, 24, 1.8), INK, 0)],
         candle: [f(RR(11, 14, 10, 15, 2), "#fff6e0"), line("M16 14V11", INK, 1.6), f("M16 3C19 7 19 10 16 11C13 10 13 7 16 3Z", "#ffb02e"), f(E(16, 13.5, 6, 1.6), "#f0e0c0", 0)],
+        gem: [f(P([10, 4], [22, 4], [29, 13], [16, 29], [3, 13]), "#7fd8ff"), f(P([10, 4], [16, 13], [3, 13]), "#e0faff", 0), f(P([22, 4], [29, 13], [16, 13]), "#4fb4e8", 0), line("M3 13H29M16 13V29M10 4L16 13L22 4", INK, 1.4)],
         lamp: [f("M4 20Q16 30 28 20Q16 24 4 20Z", "#c8843f"), f("M24 19C27 15 27 12 25 10C23 13 22 16 24 19Z", "#ffb02e"), f(E(16, 21, 10, 3), "#e0a050", 1.4)],
         bug: [f(E(16, 18, 7, 9), "#7bbf4a"), f(C(16, 8, 4), "#4a8a3a"), line("M9 14L4 11M9 19L3 19M9 24L4 27M23 14L28 11M23 19L29 19M23 24L28 27M14 5L12 2M18 5L20 2", INK, 1.6), line("M16 10V27", "#4a8a3a", 1.4)],
         worm: [line("M4 22C8 14 12 14 14 18C16 22 20 22 22 16C23 13 26 12 28 14", "#e88aa0", 5), f(C(27.5, 13.5, 2.6), "#e88aa0", 1.4), f(C(28, 12.5, 0.8), INK, 0)],
@@ -272,7 +273,7 @@ const Glyph = (() => {
         "🤹": "juggle", "🛡": "shield", "🎁": "gift", "🟨": "sq-yellow", "🟦": "sq-blue", "🟩": "sq-green", "🟥": "sq-red", "🟧": "sq-orange", "⬛": "sq-black", "⬜": "sq-white",
         "🔴": "dot-red", "🟡": "dot-yellow", "🟣": "dot-purple", "🔵": "dot-blue", "🟢": "dot-green", "🗺": "map", "🚀": "rocket", "📯": "horn", "🧮": "abacus", "👀": "eyes",
         "🫠": "melt", "🏆": "trophy", "🥈": "medal", "🔧": "wrench", "🔩": "bolt2", "⚙": "gear", "🦾": "robotArm", "🔋": "battery", "💡": "bulb", "🎲": "die", "🎯": "target",
-        "🛒": "cart", "⚔": "swords", "⛄": "snowman", "🌈": "rainbow", "⌘": "knot", "😈": "devil", "😡": "angry", "🤬": "angry", "🥵": "hot", "🤧": "sneeze", "🪨": "rock",
+        "🛒": "cart", "⚔": "swords", "⛄": "snowman", "🌈": "rainbow", "⌘": "knot", "😈": "devil", "😡": "angry", "🤬": "angry", "🥵": "hot", "🤧": "sneeze", "🪨": "rock", "💎": "gem", "❤": "heart", "⛰": "mountain",
         "🍂": "leafAutumn", "🍁": "maple", "🌠": "shooting", "🏛️": "temple", "🔺": "warning", "🍦": "cupcake", "🧸": "squirrel", "🎪": "party", "🎈": "party",
         "→": "arrowR", "➡": "arrowR", "←": "arrowL", "↓": "arrowD", "↕": "arrowUD", "↔": "arrowLR", "↩": "undo", "⏪": "rewind", "⏩": "fastForward", "⏭": "fastForward", "⏸": "pause",
         "✕": "cross", "❌": "cross", "✖": "cross", "☾": "moon", "🌙": "moon", "🌞": "sun"

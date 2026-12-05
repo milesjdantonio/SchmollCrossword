@@ -68,8 +68,13 @@ Bosses
       type the Sealing Word; four new spells stopped by dragging them into the worm's window; letters pour down
       columns. The other worlds' corruption can plug in the same way (one file each). Checked by emulated touch at
       390x667; not on a real phone.
-- [ ] Lava Beast: Magma Core ability 5th not 10th; Lava Lamp reworked; Lava Columns' rocks go down; moves much
-      stronger (rock, crystal, lava); corruption all new
+- [x] Lava Beast: Magma Core ability 5th not 10th and the falling Lava Columns (done earlier); moves much
+      stronger. Four are new: Boulder Drop (drag the rocks off), Crystal Prism (your typing is copied opposite),
+      Magma Heart (strike it on the beat), Fault Line (the halves slide apart). The other six hit harder, and a
+      column still hot at the end now burns. Lava Lamp reworked: up to 8 wrong letters float up like wax and settle,
+      locked, into squares that need them. Checked in the test browser, boulders and heart by emulated touch at
+      390x667; sounds not listened to or loudness-checked yet
+- [ ] Lava Cave corruption all new (rock, crystal and lava mechanics)
 - [ ] Supercharged Glitch: no "glass cannon" wording anywhere; Feedback Loop replaced; reused moves, effects, sounds
       replaced, hits more often; corruption fixed (visual bugs) and the reused ones replaced
 - [ ] Every corruption level (all secret worlds): own mechanics and art, same level of visuals, nothing reused

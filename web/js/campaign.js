@@ -2373,7 +2373,7 @@ const Campaign = (() => {
         splinter: "🌿 Backspace takes the word", nibble: "🐿️ Vowels nibbled", undertow: "🌊 One direction dragged under", trident: "🔱 Trident stuck", breath: "🫧 Holding your breath", tsunami: "🌊 Tsunami coming", stormeye: "🌀 Eye of the storm", clam: "🦪 Giant clam", siren: "🎵 Siren song", maelstrom: "🌀 Maelstrom",
         quicksand: "🟤 Letters sink", hourglass: "🕰️ Finish a word!", wraps: "📜 Clues wrapped", fuse: "🔥 Fuse lit", thieves: "🐿️ Squirrels have your letters", cluster: "💣 Live acorns", lavacols: "🌋 Lava in your columns", pinecones: "🌲 Prickly squares", sentry: "🐿️ Mistakes feed it",
         rootbind: "🌳 Rooted to your word", sinkhole: "🕳️ Sinkhole", tornado: "🌪️ Tornado loose", tremor: "〰️ It's listening", excavate: "🔍 Letters buried", scales: "🏛️ Being weighed",
-        heatrise: "♨️ Rising heat", fumes: "💨 Fumes", cinder: "🔥 Cinders", crumple: "🗞️ Board crumpled", petals: "🌸 Clues buried", hoot: "🦉 Clues jumbled", sour: "🍋 Letters invisible", sticky: "🍯 Sticky cursor",
+        heatrise: "♨️ Rising heat", boulder: "🪨 Boulders", prism: "💎 Prism up", heart: "❤️ Heart beating", crumple: "🗞️ Board crumpled", petals: "🌸 Clues buried", hoot: "🦉 Clues jumbled", sour: "🍋 Letters invisible", sticky: "🍯 Sticky cursor",
         ink: "🦑 Board blurred", whirl: "🌀 Board spinning", freeze: "🥶 Can't type", whiteout: "🌨️ Snowed in", downpour: "🌧️ Letters running", gale: "🌪️ Cursor blown",
         twister: "🌀 Direction flipping", riddle: "🐪 Clues backwards", sandblast: "🏜️ Sandy keys", mirror: "🪞 Mirrored", confetti: "🎉 Confetti",
         static: "📺 Static", haunting: "👻 Fake letters", lights: "🕯️ Lights out", gravity: "🪐 Heavy keys", flare: "☀️ Blinded",
@@ -2911,14 +2911,13 @@ const Campaign = (() => {
         if (f.stash && f.stash.size) chips.push(["stash", "", `🌰 Buried ×${f.stash.size}`]);
         if (f.crust && f.crust.size) chips.push(["crust", "", `🟥 Obsidian ×${f.crust.size}`]);
         if (f.slag && f.slag.size) chips.push(["slag", "", `🪨 False Letters ×${f.slag.size}`]);
-        if (f.molten && f.molten.size) { const s = secs(Math.min(...f.molten.values())); chips.push(["molten", "", `🌋 Melting ×${f.molten.size} · ${Math.ceil(s)}s`, s / 6]); }
+        if (f.molten && f.molten.size) { const s = secs(Math.min(...f.molten.values())); chips.push(["molten", "", `🌋 Melting ×${f.molten.size} · ${Math.ceil(s)}s`, s / 7]); }
         const glitches = openGlitches();
         if (glitches.size) { const s = secs(Math.max(...[...glitches.values()].map(x => x.until))); chips.push(["glitched", "", `👾 Glitched · ${Math.ceil(s)}s`, s / 8]); }
         if (shiftOpen()) { const s = secs(f.shifted.until); chips.push(["shifted", "", `🐪 Slid Word · ${Math.ceil(s)}s`, s / 6]); }
         // what you've set going that hasn't happened yet
         if (f.wish) chips.push(["wish", "good", "🌠 Wish Ready"]);
         if (f.sapling && f.sapling.puzzle === g.puzzle && f.sapling.until > now) { const s = secs(f.sapling.until); chips.push(["sapling", "good", `🌱 Sapling · ${Math.ceil(s)}s`, 1 - s / 6]); }
-        if (f.lamp && f.lamp.puzzle === g.puzzle && f.lamp.until > now) { const s = secs(f.lamp.until); chips.push(["lamp", "good", `🪔 Lava Lamp · ${Math.ceil(s)}s`, s / 8]); }
         drawChips(chips);
     }
     // Glitch and Dune Shift can be taken back for a few seconds: the squares still waiting to be
@@ -3494,10 +3493,24 @@ const Campaign = (() => {
                 f.combo = 0;
                 break;
             }
-            case "lamp": {                                       // Lava Lamp: every letter you have right glows for 8s
-                scopeAll().filter(([r, c]) => g.letters[r][c] && g.letters[r][c] === g.puzzle.solution[r][c]).forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) el.classList.add("lamp-lit"); });
-                const lamp = f.lamp = { puzzle: g.puzzle, until: performance.now() + 8000 };
-                setTimeout(() => { if (!fight || fight.lamp === lamp) document.querySelectorAll("#board .lamp-lit").forEach(n => n.classList.remove("lamp-lit")); }, 8000);
+            case "lamp": {                                       // Lava Lamp: wrong letters float up like wax and settle where they belong
+                const shuffle = list => list.sort(() => Math.random() - 0.5), sol = g.puzzle.solution, id = ([r, c]) => r + "," + c;
+                const wrong = shuffle(scopeAll().filter(([r, c]) => g.letters[r][c] && g.letters[r][c] !== sol[r][c] && !Game.isLocked(r, c))).slice(0, 8);
+                const taken = new Set(), gone = [], homes = [];
+                for (const from of wrong) {
+                    const letter = g.letters[from[0]][from[1]];
+                    const home = scopeAll().filter(([r, c]) => sol[r][c] === letter && g.letters[r][c] !== letter && !Game.isLocked(r, c) && !taken.has(r + "," + c))
+                        .sort((a, b) => Math.abs(a[1] - from[1]) - Math.abs(b[1] - from[1]) || a[0] - b[0])[0];
+                    gone.push([from[0], from[1], ""]);
+                    const el = Game.cellEl(from[0], from[1]);
+                    if (el) Powers.aura(el, ["🫧", "✨"], "rise", 6, 600);
+                    if (home) { taken.add(id(home)); homes.push(home); }
+                }
+                if (!wrong.length) homes.push(...shuffle(scopeAll().filter(([r, c]) => !g.letters[r][c])).slice(0, 2));
+                if (gone.length) Game.setLetters(gone);
+                if (homes.length) Game.fillCells(homes);
+                homes.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) U.restart(el, "waxed"); });
+                floatText(!wrong.length ? "Nothing to melt: the wax fills in" : homes.length ? `${homes.length} settled into place` : "The wrong letters melted away");
                 break;
             }
             case "ghost": max("ghost", 12); f.ghostN = 0; break;
@@ -3594,11 +3607,11 @@ const Campaign = (() => {
     const COUNTER = {
         cluster: "Click every acorn", thieves: "Catch each squirrel 2×", pinecones: "Wait it out", hoardcount: "Finish more words", sentry: "Type carefully", rootbind: "Type 2 right letters",
         barnacles: "Click each one 2×", breath: "Catch the bubbles", tsunami: "Click letters to anchor", stormeye: "Type inside the eye", clam: "Click it while open", siren: "Finish 2 words", sinkhole: "Click where it started",
-        tremor: "Type calmly", excavate: "Brush the sand off", scales: "Even up the two halves", heatrise: "Finish the top rows", pyroclast: "Retype the letters", molten: "Retype before it melts", fumes: "Stick to your clue",
-        cinder: "Type it right first", trident: "Break the trident", tornado: "Click it 4×", sanddive: "Click off the sand", sandball: "Click the ball 3×", lavacols: "Finish a word through it",
+        tremor: "Type calmly", excavate: "Brush the sand off", scales: "Even up the two halves", heatrise: "Finish the top rows", molten: "Retype before it melts", 
+        trident: "Break the trident", tornado: "Click it 4×", sanddive: "Click off the sand", sandball: "Click the ball 3×", lavacols: "Finish a word through it",
         stash: "Click each mound 3×", splinter: "Mind your Backspace", shellgame: "Click a swapped square", nibble: "Click a clue", maelstrom: "Finish 2 words", undertow: "Finish a word the other way",
         drown: "Retype them", quicksand: "Finish words fast", hourglass: "Finish a word", wraps: "Finish words to unwrap",
-        crust: "Click it 5×", geyser: "Click the vent 2×", slag: "Click each 2×", fuse: "Finish a word", crossbeam: "Click the target", bitflip: "Click a flipped square",
+        crust: "Click it 5×", boulder: "Drag the rocks off", prism: "Finish 2 words", heart: "Strike it on the beat", faultline: "Click the gauge 2×", slag: "Click each 2×", fuse: "Finish a word", crossbeam: "Click the target", bitflip: "Click a flipped square",
         defrag: "Click a shuffled square", overvolt: "Click the gauge", rubout: "Click the eraser", crumple: "Click a fold", inkblot: "Click the blot 6×", nobackspace: "Click the cap",
         fakecheck: "Click a marked square", thorns: "Click a thorn 4×", petals: "Click the clues 6×", minion: "Click the aphid", drain: "Finish 2 words", seal: "Click the weeds 7×",
         hoot: "Click a clue", acorns: "Click the branch", darkcreep: "Finish words", ambush: "Catch the feather", steal: "Slap the paw", sour: "Finish words",
@@ -3706,7 +3719,7 @@ const Campaign = (() => {
         tornado: { look: "swirl", hits: 2, back: () => { bossLoseWord(); return "You broke up the tornado: it scatters one of the worm's own words"; } },
         sandball: { look: "spiral", hits: 3, back: () => { Game.giveLetters(3); return "You broke the sand ball: its letters are yours (3 right letters)"; } },
         maelstrom: { look: "swirl", hits: 2, back: () => { bossStun(2); return "The whirlpool turns on Poseidon: dizzy for 2s"; } },
-        geyser: { look: "jet", hits: 2, back: () => { bossStun(2); return "You capped the vent: it blows under the colossus (2s)"; } },
+        faultline: { look: "gauge", hits: 2, back: () => { bossStun(2); return "You braced the fault: it splits under the colossus instead (2s)"; } },
         crossbeam: { look: "target", hits: 2, back: () => { const n = bossLoseRows(1) + bossLoseCol(); fight.rays = null; fight.lanceCol = null; return `The beams turn on the machine: it loses a row and a column (${n} letters)`; } },
         overvolt: { look: "gauge", hits: 2, back: () => { bossStun(4); return "You blew its fuse: the surge fries it instead (4s)"; } },
         defrag: { look: "wheel", hits: 2, back: () => { bossLoseWord(); return "Defrag cancelled: it loses its own word"; } }
@@ -3900,7 +3913,7 @@ const Campaign = (() => {
             if (!f.lava.size) f.me.lavacols = 0;
         }
         if (f.me.holylight > 0 && (f.holyShrink = (f.holyShrink || 0) + 1) >= 3) { f.me.holylight = 0; floatText("The light went out! 💫"); }
-        for (const [k, msg] of [["drain", "Board watered! 🌱"], ["lasers", "Grid shut down! 🎯"], ["siren", "The sirens fall silent 🐚"], ["maelstrom", "The whirlpool stills 🌊"], ["tithe", "Tithe broken! 🪙"], ["ascend", "Your letters came back down 🕊️"]]) if (f.me[k] > 0) {
+        for (const [k, msg] of [["drain", "Board watered! 🌱"], ["lasers", "Grid shut down! 🎯"], ["siren", "The sirens fall silent 🐚"], ["maelstrom", "The whirlpool stills 🌊"], ["prism", "The prism shatters 💎"], ["tithe", "Tithe broken! 🪙"], ["ascend", "Your letters came back down 🕊️"]]) if (f.me[k] > 0) {
             if ((f.taps["w-" + k] = (f.taps["w-" + k] || 0) + 1) >= 2) { f.me[k] = 0; f.taps["w-" + k] = 0; floatText(msg); }   // two words
             else floatText("1 more word!");
         }
@@ -4246,20 +4259,16 @@ const Campaign = (() => {
                 break;
             }
             case "heatrise": f.me.heatrise = dur; f.heatAcc = 0; break;           // Rising Heat: see the fight's clock
-            case "pyroclast": {                                                  // Pyroclast: letters beside the black squares burn
-                const n = g.puzzle.size, black = (r, c) => r >= 0 && c >= 0 && r < n && c < n && g.puzzle.solution[r][c] === ".";
-                const hot = filled().filter(([r, c]) => black(r - 1, c) || black(r + 1, c) || black(r, c - 1) || black(r, c + 1));
-                Game.setLetters(shuffle(hot).slice(0, armor ? 3 : 6).map(([r, c]) => [r, c, ""]));
-                break;
-            }
-            case "molten": {                                                     // Molten Letters: 4 right letters melt unless you retype them in 6s
-                const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])).slice(0, armor ? 2 : 4), until = performance.now() + 6000;
+            case "boulder": f.boulders = dropRocks(armor ? 1 : big ? 3 : 2); f.me.boulder = dur; break;   // Boulder Drop: see caveTick
+            case "prism": f.me.prism = dur; break;                               // Crystal Prism: see the typing handler
+            case "heart": f.heart = { t0: performance.now(), beat: 0, hits: armor ? 3 : 4, last: 0 }; f.me.heart = dur; break;   // Magma Heart
+            case "faultline": fault(big ? 2 : 1, armor); break;                  // Fault Line: the halves slide apart
+            case "molten": {                                                     // Molten Letters: 6 right letters melt unless you retype them in 7s
+                const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])).slice(0, armor ? 3 : 6), until = performance.now() + 7000;
                 f.molten = new Map(right.map(([r, c]) => [r + "," + c, until]));
                 right.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) el.classList.add("molten"); });
                 break;
             }
-            case "fumes": f.me.fumes = dur; break;                               // Sulfur Fumes: every clue but yours is lost in smoke (CSS)
-            case "cinder": f.cinders = ids(shuffle(open().filter(([r, c]) => !g.letters[r][c])).slice(0, armor ? 2 : 3)); f.me.cinder = dur; break;   // Cinders
             case "stash": {                                                      // Winter Stash: right letters buried under mounds
                 const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])).slice(0, armor ? 2 : 3);
                 f.stash = new Map(right.map(([r, c]) => [r + "," + c, { ch: g.letters[r][c], hits: 3 }]));
@@ -4303,21 +4312,12 @@ const Campaign = (() => {
             }
             case "crust": {                                                      // Obsidian Crust: squares you can't type in
                 const need = shuffle(open().filter(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]));
-                f.crust = new Map(need.slice(0, armor ? 2 : 4).map(([r, c]) => [r + "," + c, 5]));
-                break;
-            }
-            case "geyser": {                                                     // Steam Geyser: the middle row is blown up a row
-                const mid = Math.floor(g.puzzle.size / 2), sets = [];
-                filled().filter(([r]) => r === mid).slice(0, armor ? 3 : 99).forEach(([r, c]) => {
-                    sets.push([r, c, ""]);
-                    if (g.puzzle.solution[r - 1] && g.puzzle.solution[r - 1][c] !== "." && !g.letters[r - 1][c] && !Game.isLocked(r - 1, c)) sets.push([r - 1, c, g.letters[r][c]]);
-                });
-                Game.setLetters(sets);
+                f.crust = new Map(need.slice(0, armor ? 4 : 7).map(([r, c]) => [r + "," + c, 5]));
                 break;
             }
             case "slag": {                                                       // False Slag: fakes that look locked in
                 const empty = shuffle(open().filter(([r, c]) => !g.letters[r][c]));
-                f.slag = new Map(empty.slice(0, armor ? 2 : 3).map(([r, c]) => [r + "," + c, { ch: wrongLetter(g.puzzle.solution[r][c]), hits: 2 }]));
+                f.slag = new Map(empty.slice(0, armor ? 3 : 6).map(([r, c]) => [r + "," + c, { ch: wrongLetter(g.puzzle.solution[r][c]), hits: 2 }]));
                 break;
             }
             case "fuse": {                                                       // Long Fuse: it burns along your longest word
@@ -4326,10 +4326,10 @@ const Campaign = (() => {
                 if (best) { f.fuseCells = Game.cellsOf(best); f.fuseAt = 0; f.fuseAcc = 0; f.me.fuse = dur; }
                 break;
             }
-            case "lavacols": {                                                   // Lava Columns: the two columns you still need most
+            case "lavacols": {                                                   // Lava Columns: the three columns you still need most
                 const need = {};
                 scopeAll().forEach(([r, c]) => { if (g.letters[r][c] !== g.puzzle.solution[r][c] && !Game.isLocked(r, c)) need[c] = (need[c] || 0) + 1 + Math.random() * 0.3; });
-                f.lava = new Set(Object.entries(need).sort((a, b) => b[1] - a[1]).slice(0, armor ? 1 : 2).map(([c]) => +c));
+                f.lava = new Set(Object.entries(need).sort((a, b) => b[1] - a[1]).slice(0, armor ? 2 : 3).map(([c]) => +c));
                 f.me.lavacols = dur;
                 break;
             }
@@ -4744,7 +4744,7 @@ const Campaign = (() => {
     const FLOOD_HOLD = 5;                                   // seconds Flash Flood stays at its full height
     // The clue bar's slots in a boss fight show what's on their squares: the square effects by the same class (and the
     // same CSS, campaign.css), fake letters as the board shows them, and the board-wide covers where they cover
-    const SLOT_FX = ["nut-taken", "cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "wyrmling", "buried", "crusted", "slagged", "anchored", "stormed", "sinking", "fusing", "glitch-open", "shift-open", "snowed", "prickly", "barnacled", "sunk", "cinder", "thorny", "folded", "piled", "gummed", "bombed", "clouded", "molten", "bird-taken", "lava-col", "sanded"];
+    const SLOT_FX = ["nut-taken", "cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "wyrmling", "buried", "crusted", "slagged", "under-rock", "anchored", "stormed", "sinking", "fusing", "glitch-open", "shift-open", "snowed", "prickly", "barnacled", "sunk", "thorny", "folded", "piled", "gummed", "bombed", "clouded", "molten", "bird-taken", "lava-col", "sanded"];
     function coverAt(r, c) {
         const f = fight, m = f.me, on = k => m[k] > 0, g = Game.state, n = g.puzzle.size, x = (c + 0.5) / n, y = (r + 0.5) / n, area = boardArea();
         const v = k => parseFloat(area ? area.style.getPropertyValue(k) : "") || 0;
@@ -5464,6 +5464,167 @@ const Campaign = (() => {
         });
     }
     function duneClear() { for (const k of Object.keys(duneEls)) duneDrop(k); }
+    // ---- The Lava Beast: rock, crystal and fire ----
+    // Boulders dropped on your board that you drag off, a prism that copies your typing into the opposite square, a
+    // magma heart to strike on its beat, and a fault that slides the two halves of the board apart.
+    const BOULDER = '<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="52" cy="88" rx="40" ry="9" fill="rgba(20,4,0,.45)"/><path d="M14 36L32 11L63 7L87 25L95 55L82 81L53 93L22 86L6 62Z" fill="#6b5146" stroke="#241410" stroke-width="3.5" stroke-linejoin="round"/>'
+        + '<path d="M32 11L46 34L14 36ZM63 7L72 30L46 34ZM87 25L72 30L80 58L95 55Z" fill="#8d6f60"/><path d="M14 36L46 34L36 62L6 62ZM36 62L58 66L53 93L22 86Z" fill="#57413a"/>'
+        + '<path class="bd-vein" d="M46 34L55 50L48 56L58 66L72 72L82 81M55 50L72 45L80 58M36 62L24 70" fill="none" stroke="#ff8a2a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 22L44 18M66 17L77 25" stroke="#c9ab98" stroke-width="3" stroke-linecap="round"/></svg>';
+    const PRISM = '<svg viewBox="0 0 100 100" aria-hidden="true"><g class="pz-turn"><path d="M50 4L74 30L50 96L26 30Z" fill="rgba(120,220,255,.72)" stroke="#0e5a7a" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 4L60 30L50 96L40 30Z" fill="rgba(224,250,255,.85)"/><path d="M26 30H74" stroke="#0e5a7a" stroke-width="2"/></g>'
+        + [[10, 54, -34], [90, 54, 34], [18, 18, -52], [82, 18, 52]].map(([x, y, a]) => `<path class="pz-chip" d="M${x} ${y - 11}l5 11-5 11-5-11Z" fill="#9fe8ff" stroke="#0e5a7a" stroke-width="1.5" transform="rotate(${a} ${x} ${y})"/>`).join("") + "</svg>";
+    const HEART = '<i class="mh-ring"></i><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 92C14 68 4 46 14 28C24 11 43 14 50 28C57 14 76 11 86 28C96 46 86 68 50 92Z" fill="#8a1c0c" stroke="#2a0602" stroke-width="4" stroke-linejoin="round"/>'
+        + '<path d="M50 82C24 64 16 46 22 34C29 22 43 25 50 38C57 25 71 22 78 34C84 46 76 64 50 82Z" fill="#ff5a1f"/><path class="mh-vein" d="M50 38L40 52L54 58L44 72M50 38L66 46L62 60M40 52L26 48" fill="none" stroke="#ffe08a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b></b>';
+    const BEAT = 1400;                                                       // the Magma Heart's beat, in milliseconds
+    const squaresOf = rock => [[0, 0], [0, 1], [1, 0], [1, 1]].map(([y, x]) => [rock.r + y, rock.c + x]).filter(([r, c]) => Game.state.puzzle.solution[r][c] !== ".");
+    const underRock = id => !!(fight && fight.boulders && fight.boulders.some(rock => squaresOf(rock).some(([r, c]) => r + "," + c === id)));
+    // where the rocks come down: the two-by-two patches with the most of your letters, clear of each other
+    function dropRocks(count) {
+        const g = Game.state, n = g.puzzle.size, loose = new Set(looseLetters().map(([r, c]) => r + "," + c)), spots = [];
+        for (let r = 0; r < n - 1; r++) for (let c = 0; c < n - 1; c++) {
+            const rock = { r, c }, cells = squaresOf(rock);
+            if (cells.length >= 2) spots.push({ r, c, worth: cells.filter(([y, x]) => loose.has(y + "," + x)).length + cells.length * 0.1 + Math.random() * 0.4 });
+        }
+        const out = [];
+        for (const s of spots.sort((a, b) => b.worth - a.worth)) if (out.length < count && out.every(o => Math.abs(o.r - s.r) > 1 || Math.abs(o.c - s.c) > 1)) out.push({ r: s.r, c: s.c, id: "rock" + out.length });
+        return out;
+    }
+    function rollAway(rock, el, dx, dy) {
+        const f = fight;
+        if (!fightOn() || !f.boulders || !f.boulders.includes(rock)) return;
+        f.boulders = f.boulders.filter(x => x !== rock);
+        delete duneEls[rock.id];
+        const far = 420, len = Math.max(1, Math.hypot(dx, dy));
+        el.style.pointerEvents = "none";
+        if (U.motion() === "still") el.remove();
+        else el.animate([{ transform: `translate(${dx}px, ${dy}px)`, opacity: 1 }, { transform: `translate(${dx + dx / len * far}px, ${dy + dy / len * far + 160}px) rotate(${dx < 0 ? -420 : 420}deg)`, opacity: 0 }], { duration: 700, easing: "cubic-bezier(.3, .1, .7, 1)", fill: "forwards" }).onfinish = () => el.remove();
+        Sound.tone({ f: 130, f2: 55, d: 0.5, v: 0.16, type: "triangle", boss: true });
+        if (!f.boulders.length) { f.boulders = null; f.me.boulder = 0; floatText("Boulders rolled clear 🪨"); }
+        applyMe(); drawFight();
+    }
+    function makeRock(rock) {
+        const el = U.el("button", { type: "button", class: "lava-boulder", "aria-label": "A boulder: drag it off your board", html: BOULDER + "<span>Drag Off</span>" });
+        let from = null;
+        el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); from = { x: e.clientX, y: e.clientY }; try { el.setPointerCapture(e.pointerId); } catch (err) { /* a made-up pointer */ } el.classList.add("held"); Sound.tone({ f: 75, f2: 60, d: 0.2, v: 0.12, type: "triangle", boss: true }); });
+        el.addEventListener("pointermove", e => { if (from) el.style.transform = `translate(${(e.clientX - from.x) / U.zoom()}px, ${(e.clientY - from.y) / U.zoom()}px)`; });
+        const drop = e => {
+            if (!from) return;
+            const dx = (e.clientX - from.x) / U.zoom(), dy = (e.clientY - from.y) / U.zoom(), b = document.getElementById("board").getBoundingClientRect();
+            from = null;
+            el.classList.remove("held");
+            if (e.type === "pointerup" && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)) rollAway(rock, el, dx, dy);
+            else el.style.transform = "";
+        };
+        el.addEventListener("pointerup", drop);
+        el.addEventListener("pointercancel", drop);
+        el.addEventListener("click", e => e.stopPropagation());
+        el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); rollAway(rock, el, 200, 40); } });
+        return el;
+    }
+    // Crystal Prism: what you type lands in the square opposite too
+    function refract(row, col, letter) {
+        const g = Game.state, n = g.puzzle.size, r = n - 1 - row, c = n - 1 - col, safe = safeCells();
+        if ((r === row && c === col) || g.puzzle.solution[r][c] === "." || Game.isLocked(r, c) || safe.has(r + "," + c) || g.letters[r][c] === letter) return;
+        bossWipe([[r, c, letter]]);
+        const a = Game.cellEl(row, col), b = Game.cellEl(r, c);
+        if (a && b) Spells.play("prismbeam", { cells: [{ el: a }, { el: b }], area: b });
+        Sound.tone({ f: 1760, f2: 2350, d: 0.12, v: 0.035, type: "sine", boss: true });
+    }
+    // Magma Heart: struck on the beat it cracks; struck off the beat it burns you; left alone it burns you anyway
+    const offBeat = h => { const into = (performance.now() - h.t0) % BEAT; return Math.min(into, BEAT - into); };
+    function burnSome(count) {
+        const gone = some(looseLetters(), count);
+        if (!gone.length) return;
+        bossWipe(gone.map(([r, c]) => [r, c, ""]));
+        gone.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) Powers.aura(el, ["🔥", "✨"], "rise", 5, 500); });
+    }
+    function strikeHeart() {
+        const f = fight, h = f && f.heart;
+        if (!fightOn() || !h) return;
+        if (performance.now() - h.last < 500) return;
+        h.last = performance.now();
+        if (offBeat(h) > (f.buff.armor > 0 ? 360 : 270)) {
+            if (duneEls.heart) U.restart(duneEls.heart, "missed");
+            Sound.tone({ f: 150, f2: 90, d: 0.25, v: 0.14, type: "triangle", boss: true });
+            burnSome(1);
+            floatText("Off the beat!", false);
+            return;
+        }
+        if (duneEls.heart) U.restart(duneEls.heart, "cracked");
+        Sound.tone({ f: 988, f2: 740, d: 0.2, v: 0.1, type: "triangle", boss: true });
+        if (--h.hits > 0) { drawCave(); return; }
+        f.heart = null; f.me.heart = 0;
+        duneDrop("heart", "burst");
+        bossStun(2.5);
+        floatText("The magma heart shattered (2.5s stun)");
+        applyMe(); drawFight();
+    }
+    // Fault Line: the ground splits across the middle. The rows above slide one way, the rows below the other, and
+    // whatever is pushed off the edge is gone
+    function fault(step, lowerOnly) {
+        const g = Game.state, n = g.puzzle.size, safe = safeCells(), mid = Math.floor(n / 2), sets = [];
+        for (let r = lowerOnly ? mid : 0; r < n; r++) {
+            const lane = [...Array(n).keys()].filter(c => g.puzzle.solution[r][c] !== "." && !Game.isLocked(r, c) && !safe.has(r + "," + c));
+            const was = lane.map(c => g.letters[r][c]), way = r < mid ? -step : step;
+            lane.forEach((c, i) => { const ch = was[i - way] || ""; if (ch !== was[i]) sets.push([r, c, ch]); });
+        }
+        bossWipe(sets);
+        if (U.motion() !== "still") for (const [r, c] of sets) { const el = Game.cellEl(r, c); if (el) el.animate([{ translate: `${r < mid ? 60 : -60}% 0` }, { translate: "0 0" }], { duration: 480, easing: "cubic-bezier(.2, 1.5, .4, 1)" }); }
+    }
+    function caveTick(f, g) {
+        if (f.lava && f.lava.size && !(f.me.lavacols > 0)) {                 // Lava Columns: a column still hot at the end burns
+            const safe = safeCells(), hot = looseLetters().filter(([r, c]) => f.lava.has(c) && !safe.has(r + "," + c));
+            f.lava = null;
+            if (hot.length) {
+                bossWipe(hot.map(([r, c]) => [r, c, ""]));
+                hot.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) U.restart(el, "scorched"); });
+                FX.shake(9, 320);
+                floatText("The hot columns burned your letters", false);
+            }
+        }
+        if (f.boulders && !(f.me.boulder > 0)) {                             // still sitting there: what's under is crushed
+            const crushed = f.boulders.flatMap(squaresOf).filter(([r, c]) => !Game.isLocked(r, c) && !safeCells().has(r + "," + c));
+            f.boulders.forEach(rock => duneDrop(rock.id, "sunk-in"));
+            f.boulders = null;
+            bossWipe(crushed.map(([r, c]) => [r, c, ""]));
+            FX.shake(12, 420);
+            Sound.tone({ f: 80, f2: 35, d: 0.7, v: 0.3, type: "triangle", boss: true });
+        }
+        const h = f.heart;
+        if (h && !(f.me.heart > 0)) { f.heart = null; duneDrop("heart"); }
+        else if (h) {
+            const beat = Math.floor((performance.now() - h.t0) / BEAT);
+            if (beat > h.beat) {
+                h.beat = beat;
+                [0, 0.13].forEach((t, i) => Sound.tone({ t, f: 70 - i * 12, f2: 40, d: 0.16, v: 0.2 - i * 0.07, type: "sine", boss: true }));
+                if (beat % 3 === 0) { burnSome(f.buff.armor > 0 ? 1 : 2); FX.shake(5, 200); }
+            }
+        }
+    }
+    function drawCave() {
+        const f = fight, g = Game.state;
+        const rocks = f && f.boulders && g.cells ? f.boulders : [];
+        for (const rock of rocks) {
+            const el = duneEl(rock.id, () => makeRock(rock));
+            if (!el) continue;
+            const a = onWrap(el.parentNode, Game.cellEl(rock.r, rock.c)), z = onWrap(el.parentNode, Game.cellEl(rock.r + 1, rock.c + 1)), sig = [a.x, a.y, z.x, z.w].map(v => v.toFixed(3)).join();
+            if (el.dataset.at !== sig) { el.dataset.at = sig; Object.assign(el.style, { left: (a.x - a.w / 2) * 100 + "%", top: (a.y - a.h / 2) * 100 + "%", width: (z.x + z.w / 2 - a.x + a.w / 2) * 100 + "%", height: (z.y + z.h / 2 - a.y + a.h / 2) * 100 + "%" }); }
+        }
+        for (const key of Object.keys(duneEls)) if (key.startsWith("rock") && !rocks.some(x => x.id === key)) duneDrop(key);
+        if (f && f.me.prism > 0) duneEl("prism", () => U.el("div", { class: "lava-prism", "aria-hidden": "true", html: PRISM }));
+        else duneDrop("prism", "burst");
+        if (f && f.heart) {
+            const el = duneEl("heart", () => {
+                const b = pressable(U.el("button", { type: "button", class: "magma-heart", html: HEART }), strikeHeart);
+                b.style.setProperty("--beat", BEAT + "ms");
+                b.style.setProperty("--late", -((performance.now() - f.heart.t0) % BEAT) + "ms");
+                return b;
+            });
+            if (el) { const say = "×" + f.heart.hits, tag = el.querySelector("b"); if (tag.textContent !== say) { tag.textContent = say; el.setAttribute("aria-label", `Magma heart: strike it on the beat ${f.heart.hits} times`); } }
+        } else duneDrop("heart");
+        if (!g.puzzle || !g.cells) return;
+        scopeAll().forEach(([r, c]) => { const cell = Game.cellEl(r, c); if (cell) fxSet(cell, "under-rock", !!(f && f.boulders && underRock(r + "," + c))); });
+    }
+
     // the secret bosses' moves that run on the fight's clock
     function secretTick(f, g, dt) {
         if (f.me.quicksand > 0 && f.sands && f.sands.size) {
@@ -5475,7 +5636,7 @@ const Campaign = (() => {
             }
         }
         if (f.hourOn && !(f.me.hourglass > 0)) { f.hourOn = false; bossGain(f.buff.armor > 0 ? 3 : 6); floatText("The sand ran out", false); }
-        if (f.me.fuse > 0 && f.fuseCells && (f.fuseAcc = (f.fuseAcc || 0) + dt) >= 2) {
+        if (f.me.fuse > 0 && f.fuseCells && (f.fuseAcc = (f.fuseAcc || 0) + dt) >= (f.world === "cave" ? 1 : 2)) {
             f.fuseAcc = 0;
             while (f.fuseAt < f.fuseCells.length) {
                 const [r, c] = f.fuseCells[f.fuseAt++];
@@ -5527,6 +5688,7 @@ const Campaign = (() => {
         drawForge();
         drawSea();
         drawDunes();
+        drawCave();
         board.classList.toggle("fx-smudge", on("sour"));
         board.classList.toggle("fx-frozen", on("freeze"));
         board.classList.toggle("fx-wilt", on("drain"));
@@ -5577,7 +5739,6 @@ const Campaign = (() => {
         else if (f) f.mirage = null;
         // squares: snow, thorns, folds, confetti, gum, ghost and masked letters, the bomb
         const glitches = openGlitches(), slid = shiftOpen() ? new Set(f.shifted.cells.map(([r, c]) => r + "," + c)) : null;
-        document.documentElement.classList.toggle("boss-fumes", !!f && on("fumes"));
         const g = Game.state;
         if (g.puzzle && g.cells) scopeAll().forEach(([r, c]) => {
             const cell = Game.cellEl(r, c), id = r + "," + c;
@@ -5595,7 +5756,6 @@ const Campaign = (() => {
             fxSet(cell, "sinking", on("quicksand") && !!f.sands && f.sands.has(id));
             fxSet(cell, "fusing", on("fuse") && !!f.fuseCells && f.fuseCells.slice(f.fuseAt).some(([r2, c2]) => r2 === r && c2 === c));
             fxSet(cell, "sunk", on("sinkhole") && !!f.sink && f.sink.has(id));
-            fxSet(cell, "cinder", on("cinder") && !!f.cinders && f.cinders.has(id));
             fxSet(cell, "thorny", !!(f && f.thorns && f.thorns.cells.has(id)));
             fxSet(cell, "folded", on("crumple") && !!f.folds && f.folds.has(id));
             fxSet(cell, "piled", on("confetti") && !!f.piles && f.piles.has(id));
@@ -5643,7 +5803,7 @@ const Campaign = (() => {
             if (f.redPen) { Game.markCells(f.redPen, false); f.redPen = null; }
             f.gum = null; f.bombAt = null; f.curse = null; f.snow = null; f.folds = null; f.piles = null; f.lie = null; f.mirage = null;
             f.thorns = null; f.barn = null; f.molten = null; f.glitched = null; f.shifted = null; f.drips = [];
-            f.sink = null; f.prickly = null; f.cinders = null; f.lava = null; f.rootWord = null; f.holy = null;
+            f.sink = null; f.prickly = null; f.lava = null; f.rootWord = null; f.holy = null;
             // (Clear Water digs your buried letters back up)
             if (keepShield && f.clam) Game.setLetters(f.clam.pearls.filter(([r, c]) => !Game.state.letters[r][c]));      // (and pearls come home)
             if (keepShield && f.funnel) sendHome(f.funnel.held);
@@ -5651,8 +5811,7 @@ const Campaign = (() => {
             const dug = keepShield && f.stash ? [...f.stash].map(([id, s]) => [...id.split(",").map(Number), s.ch]) : [];
             f.stash = null; f.crust = null; f.slag = null; f.trident = null; f.air = null; f.gasp = null; f.wave = null; f.eye = null; f.clam = null; f.sands = null; f.hourOn = null; f.wrapped = null; f.fuseCells = null; f.underDir = null;
             if (dug.length) Game.setLetters(dug.filter(([r, c]) => !Game.state.letters[r][c]));
-            f.nuts = null; f.autoFix = null; f.autoDone = null; f.laser = null; f.cap = null; f.capMax = 0; f.drained = false; f.gz = null; f.fire = null; f.eggs = null; f.lings = null;
-            if (!keepShield) f.lamp = null;
+            f.boulders = null; f.heart = null; f.nuts = null; f.autoFix = null; f.autoDone = null; f.laser = null; f.cap = null; f.capMax = 0; f.drained = false; f.gz = null; f.fire = null; f.eggs = null; f.lings = null;
         }
         removeMinion();
         removeBirds();
@@ -5671,9 +5830,8 @@ const Campaign = (() => {
         if (fight) fight.rays = null;
         if (board) board.classList.remove("fx-smudge", "fx-frozen");
         flareEl.classList.remove("on");
-        document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "cracked", "wyrmling", "buried", "crusted", "slagged", "anchored", "stormed", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "sanded", "cinder", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
+        document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "cracked", "wyrmling", "buried", "crusted", "slagged", "anchored", "stormed", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "sanded", "under-rock", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
         document.querySelectorAll("#board .ghost-ltr, #board .mask-ltr").forEach(n => n.remove());
-        if (!keepShield) document.querySelectorAll("#board .lamp-lit").forEach(n => n.classList.remove("lamp-lit"));   // (Clear Water leaves your lamp lit)
         if (savedClues) {
             document.querySelectorAll(".clues .clue-text").forEach((n, i) => { if (savedClues[i] != null) n.textContent = savedClues[i]; });
             savedClues = null;
@@ -5692,6 +5850,7 @@ const Campaign = (() => {
         if (f.me.gaze > 0 && f.gz && f.gz.state === "open") return "gaze";
         if (f.me.lavacols > 0 && f.lava && f.lava.has(g.col)) return "lava";
         if (f.me.pinecones > 0 && f.prickly && f.prickly.has(here)) return "thorns";
+        if (underRock(here)) return "rock";
         if (f.barn && f.barn.has(here)) return "barnacle";
         if (f.stash && f.stash.has(here)) return "buried";
         if (f.crust && f.crust.has(here)) return "crust";
@@ -5733,6 +5892,7 @@ const Campaign = (() => {
         if (why === "taken") floatText(fight.me.thieves > 0 ? "A squirrel has this letter: catch it and click it twice" : "An angel bird has this letter: click the bird 3 times to get it back", false);
         if (why === "barnacle") floatText("A barnacle! Click it twice to knock it off", false);
         if (why === "buried") floatText("Buried! Click the mound to dig", false);
+        if (why === "rock") floatText("A boulder is on it! Drag it off the board", false);
         if (why === "crust") floatText("Black glass! Type a right letter beside it, or click it", false);
         if (why === "slag") floatText("A false letter! Click it twice to shatter it", false);
         if (why === "undertow") floatText(`Dragged under! Type ${fight.underDir === "across" ? "Down" : "Across"} words`, false);
@@ -5837,10 +5997,7 @@ const Campaign = (() => {
             setTimeout(() => { if (fightOn()) { bossWipe(some(looseLetters(), f.buff.armor > 0 ? 1 : 2).map(([r, c]) => [r, c, ""])); floatText("You gasped: letters float away", false); } }, 250);
         }
         if (f.molten && f.molten.has(here) && rightL) { f.molten.delete(here); const el = Game.cellEl(row, col); if (el) el.classList.remove("molten"); floatText("Cooled! 🧊"); }
-        if (f.me.cinder > 0 && f.cinders && f.cinders.has(here) && letter) {    // Cinders: a wrong letter burns away, a right one puts it out
-            if (rightL) f.cinders.delete(here);
-            else setTimeout(() => { if (fightOn() && g.letters[row][col] === letter && !Game.isLocked(row, col)) { Game.setLetters([[row, col, ""]]); const el = Game.cellEl(row, col); if (el) U.restart(el, "scorched"); } }, 600);
-        }
+        if (f.me.prism > 0 && letter) setTimeout(() => { if (fightOn() && fight.me.prism > 0 && g.letters[row][col] === letter) refract(row, col, letter); }, 0);   // Crystal Prism
         if (f.buff.tailwind > 0 && letter === g.puzzle.solution[row][col]) setTimeout(() => { if (fightOn() && g.letters[row][col] === letter) Game.fillCells([[row, col]]); }, 0);
         if (f.buff.fireup > 0 && letter && letter !== g.puzzle.solution[row][col]) setTimeout(() => {              // Fire Up: a wrong letter burns away
             if (!fightOn() || g.letters[row][col] !== letter || Game.isLocked(row, col)) return;
@@ -6007,11 +6164,12 @@ const Campaign = (() => {
         forgeTick(f, g, dt);
         seaTick(f, g, dt);
         duneTick(f, g, dt);
+        caveTick(f, g);
         if (f.me.sinkhole > 0 && f.sink && (f.sinkAcc = (f.sinkAcc || 0) + dt) >= 1.5) { f.sinkAcc = 0; spreadSink(f, g); }
-        if (f.me.heatrise > 0 && (f.heatAcc = (f.heatAcc || 0) + dt) >= 1) {   // Rising Heat: it sweeps your board from the top, a letter a second
+        if (f.me.heatrise > 0 && (f.heatAcc = (f.heatAcc || 0) + dt) >= 1) {   // Rising Heat: it sweeps your board from the top, two letters a second
             f.heatAcc = 0;
-            const safe = safeCells(), next = scopeAll().filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !safe.has(r + "," + c)).sort((x, y) => x[0] - y[0] || x[1] - y[1])[0];
-            if (next) bossWipe([[next[0], next[1], ""]]);
+            const safe = safeCells(), next = scopeAll().filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !safe.has(r + "," + c)).sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(0, f.buff.armor > 0 ? 1 : 2);
+            if (next.length) bossWipe(next.map(([r, c]) => [r, c, ""]));
         }
         if (f.molten && f.molten.size) {                                    // Molten Letters: not retyped in time, they melt away
             const now = performance.now();

@@ -212,7 +212,7 @@ const Powers = (() => {
     // and rumble recordings) measured quieter than they sound. Those play at half that level, and everything else
     // at 80% of it.
     const RUMBLE = new Set(["volcano-hot", "volcano-lava", "volcano-fireup", "space-blackhole", "powerup", 
-        "gravity", "vowels", "quake", "avalanche", "collapse"]);
+        "gravity", "vowels", "quake", "avalanche", "collapse", "boulder", "faultline"]);
     const levelOf = (id, table) => (table[id] ?? 1) * (RUMBLE.has(id) ? 0.5 : 0.8);
     // a boss winding up: a rising alarm, pitched to the boss's world
     const charge = (pitch = 0) => { for (let i = 0; i < 3; i++) T(M(57 + pitch + i * 4), M(60 + pitch + i * 4), "sawtooth", i * 0.18, 0.15, 0.04, { filt: { f: 1600 } }); T(M(45 + pitch), M(57 + pitch), "triangle", 0, 0.6, 0.08); };
@@ -225,7 +225,14 @@ const Powers = (() => {
     // ---------------------------------------------------------------------------------------------
     // the secret worlds' abilities sound like their nearest cousins
     Object.assign(SND, { rootnet: SND.vines, cache: SND.hint, hibernate: SND.freeze, sapling: SND.sun, diver: SND.autofill, tidechart: SND.check, conch: SND.chorus || SND.lucky,
-        kelp: SND.vines, sandclock: SND.time, oasis: SND.cleanse, tumble: SND.scatter, bake: SND.fireup || SND.hot, core: SND.hot, embers: SND.fireup || SND.hot, vent: SND.lava || SND.knock, lamp: SND.check });
+        kelp: SND.vines, sandclock: SND.time, oasis: SND.cleanse, tumble: SND.scatter, bake: SND.fireup || SND.hot });
+    // the Lava Cave hero's own
+    Object.assign(SND, {
+        core: () => { [48, 55, 60, 64].forEach((n, i) => T(M(n), M(n) * 1.01, "triangle", i * 0.13, 0.5, 0.07 + i * 0.012)); T(55, 110, "sine", 0, 0.8, 0.16); },
+        embers: () => { for (let i = 0; i < 9; i++) T(M(81 + (i * 5) % 14), M(79 + (i * 5) % 14), "sine", i * 0.07, 0.12, 0.03, { echo: 0.25 }); N(2600, 4200, 0, 0.6, 0.025, { q: 1.8 }); },
+        vent: () => { N(300, 2600, 0, 0.35, 0.1, { q: 0.7 }); N(2600, 700, 0.35, 0.65, 0.09, { q: 0.6 }); [0.4, 0.55, 0.72].forEach((t, i) => T(260 + i * 90, 540 + i * 90, "sine", t, 0.1, 0.06)); },
+        lamp: () => { [0, 0.22, 0.4, 0.62, 0.78].forEach((t, i) => T(M(55 + [0, 7, 4, 12, 9][i]), M(62 + [0, 7, 4, 12, 9][i]), "sine", t, 0.34, 0.09, { echo: 0.3 })); }
+    });
     // Supercharged Glitch's own: a cracking pane, a capacitor snapping back, a rising whine, a core going up
     Object.assign(SND, {
         fracture: () => { N(5200, 900, 0, 0.18, 0.18, { q: 3 }); [0.05, 0.11, 0.16].forEach((t, i) => T(2400 - i * 500, 600, "square", t, 0.07, 0.035)); T(160, 60, "sine", 0.05, 0.3, 0.18); },
@@ -367,7 +374,7 @@ const Powers = (() => {
             { proj: null, aura: ["🔥", "✨"], motion: "spark", color: "#ff8a2a", on: "me" }),
         A("cave", "vent", "Vent", "♨️", "vent", "Let all that pressure out at once.", "Spends your combo: the boss's board loses 2 letters for each point of it (up to 10).",
             { proj: "♨️", path: "line", aura: ["♨️", "💨"], motion: "rise", color: "#ffb02e", on: "boss" }),
-        A("cave", "lamp", "Lava Lamp", "🪔", "lamp", "A warm glow over everything you got right.", "Every letter you have right glows for 8 seconds, so you know what to keep.",
+        A("cave", "lamp", "Lava Lamp", "🪔", "lamp", "What doesn't belong floats up and finds where it does.", "Up to 8 of your wrong letters float up like wax and settle, locked, into squares that need them; the rest melt away. With nothing wrong, it fills 2 squares.",
             { proj: null, aura: ["🪔", "✨"], motion: "pop", color: "#ffd03e", on: "me" }),
         // Neon Overdrive: the machine's own current, turned on it. Against Supercharged Glitch
         // everything that hits its board hits twice as hard.
@@ -385,16 +392,9 @@ const Powers = (() => {
     // The bosses' moves: what they do to you. d = how long it lasts (seconds) or how strong it is.
     // ---------------------------------------------------------------------------------------------
     // the secret bosses' own moves sound like their nearest cousins
-    Object.assign(BSND, { 
-        
-        
-        sinkhole: BSND.quake,         fumes: BSND.darkcreep, cinder: BSND.flare,
-        
-                fuse: BSND.flare });
+    Object.assign(BSND, { sinkhole: BSND.quake });
     Object.assign(BSND, {
         lavacols: () => { N(240, 900, 0, 1.1, 0.2, { type: "lowpass" }); T(62, 92, "sine", 0, 1.1, 0.22, { vib: 8 }); [0.45, 0.75].forEach(t => T(210, 90, "triangle", t, 0.16, 0.12)); },
-        pyroclast: () => { [0, 0.16, 0.3, 0.47].forEach((t, i) => { T(900 - i * 130, 160, "triangle", t, 0.2, 0.07); T(110 - i * 12, 45, "sine", t + 0.2, 0.22, 0.25); N(700, 200, t + 0.2, 0.14, 0.1, { q: 1 }); }); },
-        geyser: () => { N(200, 1900, 0, 0.55, 0.11, { q: 0.8 }); N(1900, 600, 0.55, 0.7, 0.13, { q: 0.6 }); T(85, 190, "sine", 0, 0.55, 0.18); },
         heatrise: () => { T(150, 520, "sine", 0, 1.5, 0.11, { vib: 13 }); T(225, 780, "triangle", 0.2, 1.3, 0.04, { vib: 17 }); },
         molten: () => { for (let i = 0; i < 7; i++) T(150 + (i * 37) % 130, 300 + (i * 53) % 200, "sine", i * 0.12, 0.09, 0.15); T(70, 55, "sine", 0, 0.95, 0.14); },
         slag: () => { [0, 0.22].forEach(t => { T(1680, 1640, "sine", t, 0.3, 0.05); T(2510, 2480, "sine", t, 0.18, 0.03); T(180, 80, "sine", t, 0.2, 0.22); }); },
@@ -445,6 +445,14 @@ const Powers = (() => {
         overvolt: () => { T(50, 1200, "sawtooth", 0, 0.9, 0.045, { filt: { f: 2400 } }); N(500, 5000, 0.1, 0.75, 0.1, { q: 1.5 }); T(90, 40, "sine", 0.9, 0.5, 0.22); }
     });
     const B = (name, icon, kind, d, desc, fx) => ({ name, icon, kind, d, desc, fx, sound: BSND[kind] });
+    // the Lava Beast's
+    Object.assign(BSND, {
+        boulder: () => { [0, 0.28].forEach((t, i) => { N(700, 200, t, 0.22, 0.06, { q: 1.2 }); T(95 - i * 18, 34, "sine", t + 0.18, 0.34, 0.3); N(220, 90, t + 0.2, 0.3, 0.1, { q: 1 }); }); },
+        prism: () => { [76, 83, 88, 95].forEach((n, i) => { T(M(n), null, "sine", i * 0.12, 0.7, 0.05, { echo: 0.45 }); T(M(n) * 2.01, null, "sine", i * 0.12 + 0.02, 0.25, 0.015); }); },
+        heart: () => { [0, 0.16, 0.7, 0.86].forEach((t, i) => T(i % 2 ? 52 : 68, 36, "sine", t, 0.2, i % 2 ? 0.2 : 0.3)); N(180, 520, 0.9, 0.7, 0.05, { q: 1.5 }); },
+        faultline: () => { [0, 0.07, 0.12, 0.22, 0.27].forEach((t, i) => N(1400 - i * 180, 300, t, 0.07, 0.09, { q: 3 })); T(46, 30, "triangle", 0.15, 1.1, 0.28, { vib: 9 }); N(130, 70, 0.2, 1, 0.1, { q: 0.9 }); },
+        fuse: () => { for (let i = 0; i < 12; i++) N(3400 + (i % 3) * 700, 2600, i * 0.085, 0.045, 0.045, { q: 3 }); T(180, 300, "sine", 0.1, 0.9, 0.05); }
+    });
     const MOVES = {
         paper: [B("Rub Out", "🧽", "rubout", 3, "erases 3 of your letters", { proj: "🧽", aura: ["〰️", "✨"], motion: "drift" }),
             B("Crumple", "🗞️", "crumple", 8, "crumples your board: some squares vanish into the folds", { proj: "🗞️", aura: ["📃", "〰️"], motion: "pop" }),
@@ -568,16 +576,16 @@ const Powers = (() => {
             B("The Hourglass", "🕰️", "hourglass", 12, "turns an hourglass: finish a word before it runs out or the worm gains 6 letters", { proj: "🕰️", aura: ["🟫", "✨"], motion: "orbit" }),
             B("Mummy Wraps", "📜", "wraps", 16, "wraps 3 of your clues in old linen: each word you finish unwraps one", { proj: "📜", aura: ["📜", "💨"], motion: "swirl" })],
 
-        cave: [B("Lava Columns", "🌋", "lavacols", 14, "pours lava down two columns of your board: you can't type or click there (finish a word through one to cool it)", { proj: "🌋", aura: ["🔥", "🟥"], motion: "fall" }),
-            B("Rising Heat", "♨️", "heatrise", 8, "heat rises through your board from the top, burning away a letter every second", { proj: null, aura: ["♨️", "🔥"], motion: "rise" }),
-            B("Pyroclast", "🌋", "pyroclast", 1, "burns the letters next to your black squares (up to 6)", { proj: "🌋", aura: ["🔥", "💥"], motion: "fall" }),
-            B("Molten Letters", "🫠", "molten", 1, "melts 4 of your right letters: retype each within 6 seconds or it's gone", { proj: "🫠", aura: ["🔥", "💧"], motion: "pop" }),
-            B("Sulfur Fumes", "💨", "fumes", 10, "fills the cave with fumes: every clue but the one you're on is lost in the smoke", { proj: null, aura: ["💨", "🌫️"], motion: "drift" }),
-            B("Cinders", "🔥", "cinder", 10, "drops cinders on 3 empty squares: a wrong letter typed there burns away", { proj: "🔥", aura: ["🔥", "✨"], motion: "fall" }),
-            B("Obsidian Crust", "🟥", "crust", 1, "crusts 4 squares over with black glass: a right letter beside one cracks it, or click it 5 times", { proj: "🟥", aura: ["🔥", "💥"], motion: "fall" }),
-            B("Steam Geyser", "💨", "geyser", 1, "blasts your middle row up a row; letters with nowhere to land are lost", { proj: "💨", aura: ["💨", "💧"], motion: "rise" }),
-            B("False Slag", "🪨", "slag", 1, "casts 3 false letters that look locked in: click each twice to shatter it", { proj: "🪨", aura: ["🔥", "✨"], motion: "pop" }),
-            B("Long Fuse", "🔥", "fuse", 14, "lights a fuse along your longest word that burns a letter every 2 seconds: finish a word to snuff it", { proj: "🔥", aura: ["🔥", "✨"], motion: "spark" })],
+        cave: [B("Lava Columns", "🌋", "lavacols", 14, "pours lava down three columns of your board: you can't type or click there, and any column still hot when it ends burns your letters (finish a word through one to cool it)", { proj: "🌋", aura: ["🔥", "🟥"], motion: "fall" }),
+            B("Rising Heat", "♨️", "heatrise", 8, "heat rises through your board from the top, burning away two letters every second", { proj: null, aura: ["♨️", "🔥"], motion: "rise" }),
+            B("Boulder Drop", "🪨", "boulder", 13, "drops boulders on your board: drag them off before they crush what's under them", { proj: "🪨", aura: ["🪨", "💥"], motion: "fall" }),
+            B("Molten Letters", "🫠", "molten", 1, "melts 6 of your right letters: retype each within 7 seconds or it's gone", { proj: "🫠", aura: ["🔥", "💧"], motion: "pop" }),
+            B("Crystal Prism", "💎", "prism", 18, "raises a prism: every letter you type is copied into the opposite square too (finish 2 words to shatter it)", { proj: "💎", aura: ["💎", "✨"], motion: "spark" }),
+            B("Magma Heart", "❤️", "heart", 18, "hangs a magma heart over your board that burns letters as it beats: strike it on the beat to shatter it", { proj: null, aura: ["🔥", "❤️"], motion: "pop" }),
+            B("Obsidian Crust", "🟥", "crust", 1, "crusts 7 squares over with black glass: a right letter beside one cracks it, or click it 5 times", { proj: "🟥", aura: ["🔥", "💥"], motion: "fall" }),
+            B("Fault Line", "⛰️", "faultline", 1, "splits your board across the middle: the two halves slide apart, and letters pushed off the edge are lost", { proj: null, aura: ["🪨", "💥"], motion: "pop" }),
+            B("False Slag", "🪨", "slag", 1, "casts 6 false letters that look locked in: click each twice to shatter it", { proj: "🪨", aura: ["🔥", "✨"], motion: "pop" }),
+            B("Long Fuse", "🔥", "fuse", 14, "lights a fuse along your longest word that burns a letter every second: finish a word to snuff it", { proj: "🔥", aura: ["🔥", "✨"], motion: "spark" })],
 
         // Supercharged Glitch: everything it does is fast and hard
         overdrive: [B("Overload Beam", "🎯", "crossbeam", 2, "fires two beams that clear a whole row and a whole column (it shows which while it winds up)", { proj: "🎯", aura: ["⚡", "💥"], motion: "spark" }),

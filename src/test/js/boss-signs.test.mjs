@@ -22,7 +22,7 @@ const list = name => vm.runInNewContext(campaign.match(new RegExp(`const ${name}
 
 // done the moment they land (their effect is the sign; what they changed keeps the boss's mark)
 const AT_ONCE = ["rubout", "acorns", "lightning", "lag", "collapse", "snapfinish", "judgment", "lance", "trumpet", "factory", "devour", "wordthief",
-    "shellgame", "drown", "geyser", "hoardcount", "sandball", "pyroclast", "steal", "crossbeam", "bitflip", "defrag", "overvolt"];
+    "shellgame", "drown", "faultline", "hoardcount", "sandball", "steal", "crossbeam", "bitflip", "defrag", "overvolt"];
 // signs of their own: a chip in drawFight, or a line in the boss's status
 const OWN_SIGN = { thorns: '"thorns", ""', bubble: '"gum", ""', bomb: '"bomb", ""', curse: '"curse", ""', barnacles: '"barn", ""', molten: '"molten", ""', glitch: '"glitched", ""',
     shift: '"shifted", ""', stash: '"stash", ""', crust: '"crust", ""', slag: '"slag", ""', sanddive: '"Buried in sand"', ambush: "Next attack: no warning", powerup: "Next attack ×2", ward: "Umbrella up", haste: "Hasted" };
@@ -52,16 +52,15 @@ test("an ability that's still working has a chip or a line on the boss", () => {
     const body = campaign.slice(campaign.indexOf("function applyAbility"), campaign.indexOf("function crossings"));
     for (const [, k] of body.matchAll(/f\.buff\.(\w+) = /g)) assert.ok(MY_BUFFS[k], `buff ${k}`);
     for (const [, k] of body.matchAll(/max\("(\w+)"/g)) assert.ok(BOSS_TIMERS[k], `boss timer ${k}`);
-    for (const chip of ['"wish", "good"', '"sapling", "good"', '"lamp", "good"', '"shield", "good"', '"reflect", "good"', '"life", "good"']) assert.ok(campaign.includes(chip), chip);
+    for (const chip of ['"wish", "good"', '"sapling", "good"', '"shield", "good"', '"reflect", "good"', '"life", "good"']) assert.ok(campaign.includes(chip), chip);
     assert.ok(campaign.includes("🌿 Kelp in"));
 });
 
 test("Clear Water and a new phase leave nothing of the boss's behind", () => {
     const body = campaign.slice(campaign.indexOf("function clearMe"), campaign.indexOf("function letterBlocked"));
-    for (const s of ["thorns", "gum", "bombAt", "curse", "snow", "folds", "piles", "lie", "barn", "molten", "glitched", "shifted", "sink", "prickly", "cinders", "lava", "stash", "crust", "slag", "sands", "hourOn", "wrapped", "fuseCells", "trident", "air", "gasp", "wave", "eye", "clam", "funnel", "trem", "dig", "scales", "nuts", "autoFix", "laser", "cap", "gz", "fire", "eggs", "lings"])
+    for (const s of ["thorns", "gum", "bombAt", "curse", "snow", "folds", "piles", "lie", "barn", "molten", "glitched", "shifted", "sink", "prickly", "boulders", "heart", "lava", "stash", "crust", "slag", "sands", "hourOn", "wrapped", "fuseCells", "trident", "air", "gasp", "wave", "eye", "clam", "funnel", "trem", "dig", "scales", "nuts", "autoFix", "laser", "cap", "gz", "fire", "eggs", "lings"])
         assert.match(body, new RegExp(`f\\.${s} = null`), s);
     assert.match(body, /f\.drips = \[\]/);
-    assert.match(body, /if \(!keepShield\) document.*lamp-lit/);
 });
 
 test("each secret world's reveal has its own soundtrack, in place of beeps", async () => {
@@ -85,9 +84,9 @@ test("every icon of a move or ability is one of the game's drawn icons (no emoji
 // Sounds. Every move and ability has one, and no two share it. SHARED lists what still does: take a line out as each is
 // given its own, and never add one.
 const SHARED = [
-    "autofill diver", "bomb bomb", "check tidechart lamp", "chorus conch",
-    "cleanse oasis", "curse curse", "darkcreep fumes", "echo echo", "fireup bake embers",
-    "flare cinder fuse fuse", "freeze hibernate", "hint cache", "hot core", "knock vent",
+    "autofill diver", "bomb bomb", "check tidechart", "chorus conch",
+    "cleanse oasis", "curse curse", "echo echo", "fireup bake",
+    "fuse fuse", "freeze hibernate", "hint cache",
     "lag lag", "quake sinkhole", "scatter tumble",
     "sun sapling",
     "time sandclock", "vines rootnet kelp",

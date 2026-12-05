@@ -442,17 +442,6 @@
         spray({ x: b.left + b.width / 2, y: b.bottom }, 30, { color: LAVA, shape: "ember", angle: -Math.PI / 2, spread: 0.3, speed: [60, 160], size: [2, 3.5], g: -40, life: [0.8, 1.6], jitter: b.width / 2, delay: 1 });
         await hold(2.2);
     });
-    // Pyroclast: burning rocks rain down beside the black squares and the letters there catch fire
-    D("m-pyroclast", async c => {
-        const ghosts = letterGhosts(c.cells), a = from(c);
-        pts(c).forEach((p, i) => setTimeout(async () => {
-            await lob(a, p, { life: 0.55, height: 200, drawFn: (ctx, x, y, k) => drawRock(ctx, x, y, 10 * Spells.unit(), k * 10) });
-            ring(p, { color: "#ff6a1f", r: 40, width: 6, life: 0.4 });
-            spray(p, 14, { color: LAVA, shape: "ember", speed: [100, 280], size: [2, 4], g: 500, life: [0.4, 0.8] });
-            if (ghosts[i]) leave([ghosts[i]], "burn");
-        }, still() ? 0 : i * 110));
-        await hold(1.4);
-    });
     // Molten Letters: four right letters glow red-hot and start to drip
     D("m-molten", async c => {
         const els = cellsOf("#board .cell.molten");
@@ -461,30 +450,6 @@
         } });
         els.forEach((el, i) => { const r = rect(el); for (let j = 0; j < 3; j++) setTimeout(() => spray({ x: r.left + rnd(r.width * 0.2, r.width * 0.8), y: r.bottom - 2 }, 1, { color: LAVA, shape: "drop", angle: Math.PI / 2, spread: 0.1, speed: [20, 50], size: [2.5, 4], g: 400, life: [0.6, 0.9] }), still() ? 0 : i * 100 + j * 600); });
         await hold(2.4);
-    });
-    // Sulfur Fumes: yellow smoke rolls in over the clue lists
-    D("m-fumes", async c => {
-        const cl = $(".clues"), r = cl ? rect(cl) : board();
-        for (let i = 0; i < (K.lite() ? 14 : 28); i++) {
-            const x = rnd(r.left, r.right), y = rnd(r.top, r.bottom), s = rnd(30, 70), life = rnd(1.6, 2.4), dx = rnd(-30, 30);
-            add({ life, draw(ctx, k) {
-                ctx.globalAlpha = 0.32 * Math.sin(k * Math.PI);
-                const g = ctx.createRadialGradient(x + dx * k, y - 20 * k, 0, x + dx * k, y - 20 * k, s * (0.6 + k * 0.6));
-                g.addColorStop(0, "rgba(214,206,96,.9)"); g.addColorStop(1, "rgba(160,150,70,0)");
-                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x + dx * k, y - 20 * k, s * (0.6 + k * 0.6), 0, TAU); ctx.fill();
-            } });
-        }
-        await hold(2);
-    });
-    // Cinders: glowing cinders drift down onto three empty squares and smoulder there
-    D("m-cinder", async c => {
-        const els = idEls(F().cinders);
-        els.forEach((el, i) => setTimeout(() => {
-            const p = mid(el), x0 = p.x + rnd(-80, 80);
-            add({ life: 0.9, draw(ctx, k) { const x = lerp(x0, p.x, k) + Math.sin(k * 12) * 8, y = lerp(p.y - 220, p.y, k); K.haloAt(ctx, x, y, 14, "#ff8a2a", 0.9); ctx.fillStyle = "#fff0c0"; ctx.beginPath(); ctx.arc(x, y, 3, 0, TAU); ctx.fill(); } });
-            setTimeout(() => { ring(p, { color: "#ff8a2a", r: 30, width: 4, life: 0.4 }); spray(p, 8, { color: LAVA, shape: "ember", angle: -Math.PI / 2, spread: 0.6, speed: [30, 90], size: [1.5, 3], g: -30, life: [0.6, 1.1] }); }, still() ? 0 : 900);
-        }, still() ? 0 : i * 200));
-        await hold(1.6);
     });
 
     // =========================================================================================
@@ -731,17 +696,25 @@
         ring(to, { color: "#ffb02e", r: 120, width: 8 });
         await leave(ghosts, "burn", { stagger: 40 });
     });
-    // Lava Lamp: warm blobs of light rise slowly over every letter you have right
+    // Lava Lamp: blobs of wax swell up off the board, drift, and drop into the squares they belong in
     D("lamp", async c => {
-        const els = cellsOf("#board .cell.lamp-lit").map(rect);
-        add({ life: 2.4, draw(ctx, k, t) {
-            const a = Math.sin(k * Math.PI);
-            els.forEach((r, i) => {
-                const x = r.left + r.width / 2 + Math.sin(t * 2 + i) * r.width * 0.15, y = r.bottom - ((t * 30 + i * 13) % r.height);
-                K.haloAt(ctx, x, y, r.width * 0.35, i % 2 ? "#ff6a8a" : "#ffd03e", 0.7 * a);
+        const b = board(), homes = cellsOf("#board .cell.waxed").map(rect);
+        const blobs = Array.from({ length: Math.max(6, homes.length) }, (_, i) => ({ x: b.left + rnd(0.08, 0.92) * b.width, y: b.top + rnd(0.7, 1) * b.height, top: b.top + rnd(0.05, 0.4) * b.height, home: homes[i], r: rnd(13, 22), phase: rnd(0, TAU) }));
+        add({ life: 2, draw(ctx, k, t) {
+            blobs.forEach((q, i) => {
+                const up = ease(Math.min(1, k * 1.7)), down = ease(Math.max(0, (k - 0.6) / 0.4));
+                let x = q.x + Math.sin(t * 2.6 + q.phase) * 14, y = lerp(q.y, q.top, up);
+                if (q.home) { x = lerp(x, q.home.left + q.home.width / 2, down); y = lerp(y, q.home.top + q.home.height / 2, down); }
+                const size = q.r * (q.home ? 1 : 1 - down), squash = 1 + Math.sin(t * 7 + q.phase) * 0.16;
+                if (size < 1) return;
+                K.haloAt(ctx, x, y, size * 2, i % 2 ? "#ff6a8a" : "#ffb02e", 0.45);
+                ctx.fillStyle = i % 2 ? "#ff7a5f" : "#ffc03e"; ctx.beginPath(); ctx.ellipse(x, y, size / squash, size * squash, 0, 0, TAU); ctx.fill();
+                ctx.fillStyle = "rgba(255,246,200,.85)"; ctx.beginPath(); ctx.ellipse(x - size * 0.3, y - size * 0.35, size * 0.24, size * 0.16, -0.6, 0, TAU); ctx.fill();
             });
         } });
-        await hold(2.4);
+        await hold(1.9);
+        homes.forEach(r => spray({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, 8, { color: ["#ffd03e", "#ff9a5a"], shape: "dot", speed: [40, 140], size: [2, 4], g: 160, life: [0.3, 0.6] }));
+        await hold(0.4);
     });
     // ---- the secret bosses' second set of moves ----
     // (one thing thrown from the boss to each spot, then what it does when it gets there)
@@ -880,18 +853,6 @@
             p => { burst(p, LAVA, "spark", 16, 400); ring(p, { color: "#3a2a3e", r: 36, width: 8, life: 0.4 }); }, { gap: 160, height: 190 });
         await hold(0.6);
     });
-    // Steam Geyser: the middle row splits and steam throws the letters upward
-    D("m-geyser", async c => {
-        const b = board(), n = size(), y = b.top + b.height / n * (Math.floor(n / 2) + 0.8), ghosts = letterGhosts(c.cells);
-        for (let i = 0; i < n; i++) {
-            const p = { x: b.left + b.width / n * (i + 0.5), y };
-            for (let j = 0; j < 4; j++) setTimeout(() => spray(p, 9, { color: ["#ffffff", "#e8eef2", "#cfd8de"], shape: "bubble", angle: -Math.PI / 2, spread: 0.22, speed: [220, 420], size: [4, 10], g: -60, drag: 1.2, life: [0.5, 0.9] }), still() ? 0 : i * 40 + j * 110);
-        }
-        FX.shake(8, 500);
-        await hold(0.2);
-        await leave(ghosts, "pop", { stagger: 40 });
-        await hold(0.8);
-    });
     // False Slag: cooling lumps drop into empty squares and each takes the shape of a letter
     D("m-slag", async c => {
         await volley(c, marked(c, "slagged"), (ctx, x, y, k) => drawRock(ctx, x, y, 9 * Spells.unit(), -k * 12),
@@ -904,6 +865,72 @@
         await volley(c, ps.slice(0, 1), (ctx, x, y) => K.haloAt(ctx, x, y, 18, "#ffb02e", 1), p => burst(p, LAVA, "spark", 18, 300));
         for (const p of ps) { burst({ x: p.x, y: p.y + 14 }, LAVA, "spark", 10, 260); ring(p, { color: "#ff7a1f", r: 26, width: 3, life: 0.35 }); await hold(0.13); }
         await hold(0.6);
+    });
+
+    // Boulder Drop: grit and shadows fall ahead of the rocks
+    D("m-boulder", async c => {
+        const b = board();
+        for (let i = 0; i < 3; i++) setTimeout(() => {
+            spray({ x: b.left + rnd(0.15, 0.85) * b.width, y: b.top - 20 }, 16, { color: ["#8d6f60", "#c9ab98", "#57413a"], shape: "crumb", angle: Math.PI / 2, spread: 0.35, speed: [200, 420], size: [2, 5], g: 700, life: [0.5, 0.9] });
+        }, still() ? 0 : i * 180);
+        await hold(0.7);
+        FX.shake(14, 450);
+        ring({ x: b.left + b.width / 2, y: b.top + b.height / 2 }, { color: "#c9ab98", r: b.width * 0.55, width: 10, life: 0.55 });
+        await hold(0.6);
+    });
+    // Crystal Prism: shards fly in from the corners and knit together over the board
+    D("m-prism", async c => {
+        const b = board(), mid = { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+        add({ life: 1.2, draw(ctx, k) {
+            for (let i = 0; i < 12; i++) {
+                const a = i * TAU / 12 + k * 1.4, far = (1 - ease(Math.min(1, k * 1.5))) * b.width * 0.8 + 18;
+                ctx.save(); ctx.translate(mid.x + Math.cos(a) * far, mid.y + Math.sin(a) * far); ctx.rotate(a);
+                ctx.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1; ctx.fillStyle = i % 2 ? "#e0faff" : "#7fd8ff"; ctx.strokeStyle = "#0e5a7a"; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(0, 5); ctx.lineTo(-16, 0); ctx.lineTo(0, -5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+            }
+            ctx.globalAlpha = 1;
+        } });
+        await hold(0.85);
+        spray(mid, 30, { color: ["#e0faff", "#7fd8ff"], shape: "star", speed: [100, 300], size: [2, 5], g: 60, life: [0.4, 0.9] });
+        await hold(0.5);
+    });
+    // the line of light from the square you typed in to its opposite
+    D("prismbeam", async c => {
+        const p = pts(c);
+        if (p.length < 2) return;
+        add({ life: 0.45, draw(ctx, k) {
+            ctx.lineCap = "round"; ctx.globalAlpha = 1 - k;
+            [["#ff9ad0", -4], ["#fff7b0", 0], ["#8fe8ff", 4]].forEach(([col, off]) => { ctx.strokeStyle = col; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(p[0].x, p[0].y + off); ctx.lineTo(lerp(p[0].x, p[1].x, ease(Math.min(1, k * 2.4))), lerp(p[0].y, p[1].y, ease(Math.min(1, k * 2.4))) + off); ctx.stroke(); });
+            ctx.globalAlpha = 1;
+        } });
+        await hold(0.35);
+        spray(p[1], 10, { color: ["#e0faff", "#7fd8ff"], shape: "star", speed: [50, 160], size: [2, 4], g: 80, life: [0.3, 0.6] });
+    });
+    // Magma Heart: lava is drawn up out of the board into one beating knot
+    D("m-heart", async c => {
+        const b = board(), to = { x: b.right - 20, y: b.top + 14 };
+        for (let i = 0; i < 22; i++) setTimeout(() => {
+            const from = { x: b.left + rnd(0, b.width), y: b.top + rnd(b.height * 0.4, b.height) }, bend = rnd(-70, 70);
+            add({ life: 0.7, draw(ctx, k) { const q = ease(k); K.haloAt(ctx, lerp(from.x, to.x, q) + Math.sin(q * Math.PI) * bend, lerp(from.y, to.y, q), 20 * (1 - k * 0.5), i % 2 ? "#ff5a1f" : "#ffb02e", 0.9); } });
+        }, still() ? 0 : i * 35);
+        await hold(1.3);
+        ring(to, { color: "#ff5a1f", r: 90, width: 10, life: 0.5 });
+        FX.shake(8, 260);
+        await hold(0.4);
+    });
+    // Fault Line: a glowing crack tears across the middle, and rock flies out of it both ways
+    D("m-faultline", async c => {
+        const b = board(), y = b.top + b.height / 2, zig = Array.from({ length: 15 }, (_, i) => ({ x: b.left - 20 + i * (b.width + 40) / 14, y: y + (i % 2 ? 9 : -9) + rnd(-5, 5) }));
+        add({ life: 1.3, draw(ctx, k) {
+            const upto = Math.max(2, Math.ceil(Math.min(1, k * 3.4) * zig.length));
+            ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
+            [["#2a0e06", 20], ["#ff6a1f", 11], ["#fff1b0", 3.5]].forEach(([col, w]) => { ctx.strokeStyle = col; ctx.lineWidth = w * (1 - Math.max(0, k - 0.5)); ctx.beginPath(); zig.slice(0, upto).forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); });
+            ctx.globalAlpha = 1;
+        } });
+        await hold(0.4);
+        FX.shake(18, 520);
+        zig.forEach((p, i) => { if (i % 2) spray(p, 6, { color: ["#8d6f60", "#ff8a2a", "#57413a"], shape: "crumb", angle: i % 4 === 1 ? -Math.PI / 2 : Math.PI / 2, spread: 1, speed: [100, 300], size: [2, 5], g: 600, life: [0.4, 0.9] }); });
+        await hold(0.8);
     });
 
 })();
