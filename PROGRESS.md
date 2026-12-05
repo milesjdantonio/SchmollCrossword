@@ -1247,3 +1247,4 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 - [x] Apple Music playlist rebuilt: `boss-music/Schmoll Crossword Boss Music 2/` (49 songs, secret worlds too), by
       `boss-music/drafts/playlist.py` (new covers: `playlist-covers.mjs`, run from a scratchpad with tlib.mjs). The user
       imports the .m3u; run both again if songs change after their review.
+      Rebuilt 2026-12-05 with the newly picked boss songs (49 songs); waiting to hear back.
