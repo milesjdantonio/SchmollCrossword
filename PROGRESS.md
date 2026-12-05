@@ -3,6 +3,30 @@
 Update this file with everything you have to do and every time you complete something, check it off. It will be
 deleted after everything is done.
 
+## Review notes sent mid-task, 2026-12-05 (do after the request below)
+
+Word for word in [docs/NEXT-REQUEST-review-2026-12-05.md](docs/NEXT-REQUEST-review-2026-12-05.md). Everything in
+REVIEW.md not listed here was passed.
+
+- [ ] Campaign Atlas: the gray lines that go across are too much
+- [ ] Islands: raise the resolution of the path
+- [ ] Supercharged Glitch: its levels may need whole new intense tracks; the main menu's bar shows glitched for its 5 levels
+- [ ] Friends: just a friends list where you can remove friends, plus cycling your friend code
+- [ ] Puzzle of the Week: the Claude API takes over past June 20, 2027
+- [ ] Icons and banners: check each movement's axis (a spinning star turns on its own centre)
+- [ ] A new song for Celestial Rift level 4
+- [ ] A new song for Rainy City level 3 (drop "Giant Steps but Smooth")
+- [ ] Performance (note for later, the user: "put it in progress.md for now"): much more work to keep the page
+      efficient and not laggy; may need rewrites, as another of their repos did
+
+On hold with the user: clue writing and difficulty review; changelog; Render split and the Chrome bug (at the final
+push); their API key on the host.
+
+Reminders for the user
+- Once the music is final: start Google sign-in (they do it), and the Apple Music playlist import (they import)
+- Remind them to test offline
+- Right before merging to main, last of all: walk them through the daily email and Google sign-in
+
 ## The 2026-12-05 request: abilities, rankings, errors, music (START HERE)
 
 Word for word in [docs/NEXT-REQUEST-abilities-and-more.md](docs/NEXT-REQUEST-abilities-and-more.md).
