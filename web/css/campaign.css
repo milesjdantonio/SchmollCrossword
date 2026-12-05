@@ -976,43 +976,13 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .ba-giant { position: absolute; right: 2vw; top: 3vh; width: min(70vh, 56vw); transform-origin: 50% 35%; opacity: .2; filter: blur(1.5px) saturate(.8); animation: ba-breathe 5s ease-in-out infinite alternate; }
 .ba-giant .boss-art { width: 100%; height: auto; display: block; overflow: visible; }
 @keyframes ba-breathe { to { transform: scale(1.05) translateY(10px); } }
-.ba-fx { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ba-fx { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .75; }       /* (the weather stays light over a lair) */
 .ba-tint { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 30%, rgba(255, 30, 30, .45)); opacity: 0; transition: opacity .8s; }
 .boss-arena.enraged .ba-tint { opacity: 1; animation: ba-pulse 1.1s ease-in-out infinite alternate; }
 @keyframes ba-pulse { from { opacity: .55; } to { opacity: 1; } }
 .ba-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .45)); }
 .in-boss main { max-width: 1500px; }
 .in-boss .game-head :is(#game-title, h1, .subtitle) { color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
-
-/* the boss's own lair (lairs.js): painted layers under the weather and the chaos */
-.ba-lair { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .6s ease; }
-.ba-lair.ready { opacity: 1; }
-.ba-lair.ready.gone { opacity: 0; transition-duration: 1.6s; }
-.ba-lair canvas { position: absolute; display: block; }
-.ba-lair::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(10, 6, 22, .55), transparent 25%); }   /* (the title stays readable) */
-.ba-lair .ba-air { transform-origin: var(--px) var(--py); }
-.ba-lair[data-move="drift"] .ba-air { animation: la-drift 15s ease-in-out infinite alternate; }
-.ba-lair[data-move="bob"] .ba-air { animation: la-bob 7s ease-in-out infinite alternate; }
-.ba-lair[data-move="sway"] .ba-air { animation: la-sway 8s ease-in-out infinite alternate; }
-.ba-lair[data-move="pulse"] .ba-air { animation: la-pulse 6s ease-in-out infinite alternate; }
-.ba-lair[data-move="turn"] .ba-air { animation: la-turn 150s linear infinite; transform-origin: 50% 50%; }
-@keyframes la-drift { from { transform: translate(-1.5%, .4%); } to { transform: translate(1.5%, -.4%); } }
-@keyframes la-bob { from { transform: translateY(-1.1%); } to { transform: translateY(1.1%); } }
-@keyframes la-sway { from { transform: rotate(-.8deg); } to { transform: rotate(.8deg); } }
-@keyframes la-pulse { from { transform: scale(.985); } to { transform: scale(1.03); } }
-@keyframes la-turn { to { transform: rotate(360deg); } }
-.ba-lair .ba-light { animation: la-light 3.4s ease-in-out infinite alternate; }
-@keyframes la-light { from { opacity: .55; } to { opacity: 1; } }
-.ba-lair .ba-wild { opacity: 0; transition: opacity 1.4s ease; }
-.boss-arena:is(.phase2, .enraged, .wild) .ba-lair .ba-wild { opacity: 1; animation: la-wild 1.7s ease-in-out infinite alternate; transform-origin: 50% 50%; }
-@keyframes la-wild { from { opacity: .78; transform: scale(1); } to { opacity: 1; transform: scale(1.022); } }
-.boss-arena.enraged .ba-lair .ba-air { animation-duration: 4s; }
-.boss-arena.enraged .ba-lair[data-move="turn"] .ba-air { animation-duration: 50s; }
-.boss-arena.enraged .ba-lair .ba-light { animation-duration: .9s; }
-html.in-boss.lair-up:not(.credits-on) #world-bg { visibility: hidden; }
-[data-motion="lite"] .ba-lair :is(.ba-air, .ba-light) { animation: none !important; }
-[data-motion="still"] .ba-lair canvas { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { .ba-lair canvas { animation: none !important; } }
 
 /* while a fight is on, the world's own scene is behind the lair (and shows again once the boss is beaten). The giant
    faded boss is only for the credits roll: in a fight the boss itself stands above its panel */

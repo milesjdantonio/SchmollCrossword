@@ -1,21 +1,22 @@
-// Boss lairs: every boss is fought in its own painted place. A lair is a few SVG paintings on one 1600 x 900 stage,
-// each painted once onto its own canvas in the boss arena and then only moved (transforms and opacity):
-//   back    the place itself
-//   air     what moves in it (drifting, swaying, bobbing, turning: `move`)
-//   light   its glows, breathing
-//   wild    what breaks loose in the later phases, when the boss is enraged or the arena has surged
+// Boss lairs: every boss is fought in its own painted place. A lair is one still SVG painting on a 1600 x 900 stage
+// (`back`) and a few `parts`: the things in it that move as such a thing would (sails and gears turn, hung things
+// swing, flames flicker, floating things bob). The painting is dimmed in the arena so the fight's own chaos stands out.
+// Each is painted once onto its own canvas and then only moved (transforms and opacity).
 // The puzzle covers the middle of the screen, so the interest sits along the edges, the top, the floor, and behind the
 // boss's side on the right. The boss itself is never painted: it stands above its panel.
-//   Lairs.register(world, lair)   Lairs.has(world)   Lairs.svg(world, layer, box)   Lairs.mount(arena, world)
+// A part: { move, at: [x, y] (what it turns about), box: [x0, y0, x1, y1] round that, t: seconds, a: how far (degrees
+// for swing and tumble, stage units for the rest), delay, soft (half the pixels), paint(k) drawn about (0, 0) }.
+// The moves are in lairs.css. A spin with a negative t turns the other way.
+//   Lairs.register(world, lair)   Lairs.has(world)   Lairs.svg(world, "back" | "still" | part number, box)
+//   Lairs.mount(arena, world)     Lairs.hang(host, world)
 const Lairs = (() => {
     const W = 1600, H = 900;
-    const LAYERS = ["back", "air", "light", "wild"];
     const lairs = {};
 
     // ---------------------------------------------------------------------------------------------
     // The brushes. A painting is one function that is handed a kit k, calls its brushes, and the SVG builds up.
     // ---------------------------------------------------------------------------------------------
-    function kit(seed) {
+    function kit(seed, prefix = "") {
         let s = seed % 2147483647 || 7, ids = 0;
         const defs = [], out = [];
         const k = {};
@@ -26,8 +27,8 @@ const Lairs = (() => {
         const add = k.add = text => { out.push(text); return k; };
 
         const stops = list => list.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a === undefined ? "" : ` stop-opacity="${a}"`}/>`).join("");
-        k.lin = (list, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => { const id = "g" + ++ids; defs.push(`<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops(list)}</linearGradient>`); return `url(#${id})`; };
-        k.rad = (list, cx = 0.5, cy = 0.5, rr = 0.5) => { const id = "g" + ++ids; defs.push(`<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${rr}">${stops(list)}</radialGradient>`); return `url(#${id})`; };
+        k.lin = (list, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => { const id = prefix + "g" + ++ids; defs.push(`<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops(list)}</linearGradient>`); return `url(#${id})`; };
+        k.rad = (list, cx = 0.5, cy = 0.5, rr = 0.5) => { const id = prefix + "g" + ++ids; defs.push(`<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${rr}">${stops(list)}</radialGradient>`); return `url(#${id})`; };
 
         k.path = (d, fill, o = {}) => add(`<path d="${d}" fill="${fill || "none"}"${attrs(o)}/>`);
         k.line = (d, color, width, o = {}) => k.path(d, "none", { stroke: color, "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round", ...o });
@@ -116,17 +117,29 @@ const Lairs = (() => {
         return k;
     }
 
-    function register(world, lair) { lairs[world] = lair; }
+    function register(world, lair) { lairs[world] = { parts: [], ...lair }; }
     const has = world => !!lairs[world];
-    // One layer of a lair as a whole SVG picture. box: the part of the stage shown, and the picture's size in pixels.
-    function svg(world, layer = "back", box = { x: 0, y: 0, w: W, h: H, pw: W, ph: H }) {
+    // one painting of a lair: "back", or the part with that number, each always the same picture
+    function painted(world, layer, prefix = "") {
         const lair = lairs[world];
-        if (!lair || !lair[layer]) return null;
-        let seed = 11 + LAYERS.indexOf(layer) * 977;
+        let seed = 11 + (layer === "back" ? 0 : (layer + 1) * 977);
         for (const c of world) seed = (seed * 31 + c.charCodeAt(0)) % 2147483647;
-        const k = kit(seed);
-        lair[layer](k);
-        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.x} ${box.y} ${box.w} ${box.h}" width="${box.pw}" height="${box.ph}">${k.body()}</svg>`;
+        const k = kit(seed, prefix);
+        if (layer === "back") lair.back(k);
+        else { const p = lair.parts[layer]; k.at(p.at[0], p.at[1], () => p.paint(k)); }
+        return k.body();
+    }
+    const partBox = p => ({ x: p.at[0] + p.box[0], y: p.at[1] + p.box[1], w: p.box[2] - p.box[0], h: p.box[3] - p.box[1] });
+    // A painting as a whole SVG picture. layer: "back", a part's number, or "still" (the place with every part where it
+    // rests: the boss's intro and the gallery). box: the part of the stage shown, and the picture's size in pixels.
+    function svg(world, layer = "back", box) {
+        const lair = lairs[world];
+        if (!lair || (typeof layer === "number" && !lair.parts[layer])) return null;
+        if (!box) { const b = typeof layer === "number" ? partBox(lair.parts[layer]) : { x: 0, y: 0, w: W, h: H }; box = { ...b, pw: b.w, ph: b.h }; }
+        const body = layer === "still"
+            ? painted(world, "back") + lair.parts.map((p, i) => (p.move === "flash" || p.move === "glitch" ? "" : painted(world, i, "p" + i))).join("")
+            : painted(world, layer);
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.x} ${box.y} ${box.w} ${box.h}" width="${box.pw}" height="${box.ph}">${body}</svg>`;
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -138,14 +151,23 @@ const Lairs = (() => {
         const s = Math.max(w / W, h / H), ox = (w - W * s) * FOCUS, oy = (h - H * s) / 2, r4 = v => Math.round(v * 1e4) / 1e4;
         return { x: r4(-(ox + pad) / s), y: r4(-(oy + pad) / s), w: r4((w + pad * 2) / s), h: r4((h + pad * 2) / s), pw: Math.round((w + pad * 2) * ratio), ph: Math.round((h + pad * 2) * ratio) };
     }
-    // a layer that turns is painted on a square round its pivot (reach: how far from it the painting goes), so the
-    // screen never turns past the paint's edge
-    function wheel(canvas, w, h, lair, ratio) {
-        const s = Math.max(w / W, h / H), [x, y] = lair.pivot, R = lair.reach;
-        const px = (w - W * s) * FOCUS + x * s, py = (h - H * s) / 2 + y * s;
-        Object.assign(canvas.style, { left: `${px - R * s}px`, top: `${py - R * s}px`, width: `${2 * R * s}px`, height: `${2 * R * s}px` });
-        const size = Math.round(2 * R * s * ratio);
-        return { x: x - R, y: y - R, w: 2 * R, h: 2 * R, pw: size, ph: size };
+    const TURNS = ["swing", "tumble"], TRAVELS = ["cross", "march"], DROPS = ["fall", "drip", "rise"];
+    // where a part's canvas goes on a screen of w x h (null: none of it, wherever it moves to, is ever on this screen)
+    function place(part, w, h) {
+        const s = Math.max(w / W, h / H), ox = (w - W * s) * FOCUS, oy = (h - H * s) / 2, b = partBox(part);
+        const left = ox + b.x * s, top = oy + b.y * s, width = b.w * s, height = b.h * s, a = Math.abs(part.a || 0) * s;
+        const spread = TURNS.includes(part.move) ? Math.max(width, height) * 0.3 : 0;
+        const across = TRAVELS.includes(part.move) ? a : spread, down = DROPS.includes(part.move) ? a : spread;
+        if (left > w + across || left + width < -across || top > h + down || top + height < -down) return null;
+        return { s, left, top, width, height };
+    }
+    function style(canvas, part, at) {
+        const set = (name, value) => canvas.style.setProperty(name, value);
+        Object.assign(canvas.style, { left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px`, height: `${at.height}px`,
+            transformOrigin: `${-part.box[0] * at.s}px ${-part.box[1] * at.s}px` });
+        set("--t", `${Math.abs(part.t)}s`);
+        set("--dl", `${part.delay || 0}s`);
+        set("--a", TURNS.includes(part.move) ? `${part.a}deg` : `${(part.a || 0) * at.s}px`);
     }
     // a painting as a picture the browser can draw (kept: the intro and a repaint ask again)
     const urls = new Map();
@@ -157,7 +179,7 @@ const Lairs = (() => {
         if (!text) return null;
         u = URL.createObjectURL(new Blob([text], { type: "image/svg+xml" }));
         urls.set(key, u);
-        while (urls.size > 12) { const [old, gone] = urls.entries().next().value; urls.delete(old); URL.revokeObjectURL(gone); }
+        while (urls.size > 60) { const [old, gone] = urls.entries().next().value; urls.delete(old); URL.revokeObjectURL(gone); }
         return u;
     }
     function paint(canvas, world, layer, box) {
@@ -170,28 +192,59 @@ const Lairs = (() => {
             canvas.getContext("2d").drawImage(img, 0, 0, box.pw, box.ph);
         });
     }
+    // a lair's canvases, in a new element
+    function build(world) {
+        const lair = lairs[world];
+        const host = document.createElement("div");
+        host.className = "ba-lair";
+        host.dataset.world = world;
+        const back = document.createElement("canvas");
+        back.className = "ba-back";
+        host.appendChild(back);
+        lair.parts.forEach((part, i) => {
+            const c = document.createElement("canvas");
+            c.dataset.part = i;
+            c.className = `ba-part m-${part.move}` + (part.t < 0 ? " m-back" : "") + (part.across ? " m-across" : "");
+            host.appendChild(c);
+        });
+        return host;
+    }
+    // paints a built lair for a space of w x h
+    function lay(host, world, w, h) {
+        const lair = lairs[world], lite = typeof U !== "undefined" && U.motion() === "lite";
+        const ratio = Math.min(lite ? 1 : 1.25, devicePixelRatio || 1);
+        const back = host.querySelector(".ba-back");
+        Object.assign(back.style, { left: "0px", top: "0px", width: `${w}px`, height: `${h}px` });         // (a canvas isn't sized by inset)
+        const jobs = [paint(back, world, "back", view(w, h, 0, ratio))];
+        for (const c of host.querySelectorAll("canvas[data-part]")) {
+            const i = Number(c.dataset.part), part = lair.parts[i], at = place(part, w, h);
+            c.hidden = !at;                                         // (off this screen: no canvas, no animation)
+            if (!at) continue;
+            style(c, part, at);
+            const sharp = Math.min(ratio, 1) * (part.soft ? 0.5 : 1);
+            jobs.push(paint(c, world, i, { ...partBox(part), pw: Math.max(1, Math.round(at.width * sharp)), ph: Math.max(1, Math.round(at.height * sharp)) }));
+        }
+        return Promise.all(jobs);
+    }
+    // a lair in an element of its own, sized to it (the gallery)
+    function hang(host, world) {
+        if (!lairs[world]) return Promise.resolve(null);
+        const el = build(world);
+        host.append(el);
+        return lay(el, world, host.clientWidth, host.clientHeight).then(() => { el.classList.add("ready"); return el; });
+    }
     let up = null;                                                  // { host, world, size }
     function draw() {
         if (!up || !up.host.isConnected || up.host.classList.contains("gone")) return;
-        const w = innerWidth, h = innerHeight, lite = U.motion() === "lite";
-        const ratio = Math.min(lite ? 1 : 1.25, devicePixelRatio || 1), size = `${w}x${h}@${ratio}`;
+        const w = innerWidth, h = innerHeight, size = `${w}x${h}@${devicePixelRatio || 1}${U.motion()}`;
         if (up.size === size) return;
         up.size = size;
-        const jobs = [...up.host.querySelectorAll("canvas[data-layer]")].map(c => {
-            const pad = c.dataset.layer === "back" || c.dataset.layer === "wild" ? 0 : Math.round(Math.max(w, h) * 0.035);
-            Object.assign(c.style, { left: `${-pad}px`, top: `${-pad}px`, width: `${w + pad * 2}px`, height: `${h + pad * 2}px` });   // (a canvas isn't sized by inset)
-            // (lights and the wild layer are soft: half the pixels do)
-            const soft = c.dataset.layer === "light" ? 0.5 : 1;
-            const lair = lairs[up.world];
-            if (c.dataset.layer === "air" && lair.move === "turn") return paint(c, up.world, "air", wheel(c, w, h, lair, ratio * 0.6));
-            return paint(c, up.world, c.dataset.layer, view(w, h, pad, ratio * soft));
-        });
         const mine = up;
-        Promise.all(jobs).then(() => {
+        lay(up.host, up.world, w, h).then(() => {
             if (up !== mine) return;
             mine.host.classList.add("ready");
             document.documentElement.classList.add("lair-up");      // (the world's own scene behind can rest now)
-        }).catch(err => { up.size = ""; console.error("lair", err); });
+        }).catch(err => { mine.size = ""; console.error("lair", err); });
     }
     // puts a world's lair into the arena, under its weather and chaos
     function mount(arena, world) {
@@ -200,22 +253,8 @@ const Lairs = (() => {
         if (old) old.remove();
         document.documentElement.classList.remove("lair-up");
         up = null;
-        const lair = lairs[world];
-        if (!lair) return null;
-        const host = document.createElement("div");
-        host.className = "ba-lair";
-        host.dataset.world = world;
-        host.dataset.move = lair.move || "drift";
-        const at = lair.pivot || [W / 2, H / 2];
-        host.style.setProperty("--px", `${(at[0] / W) * 100}%`);
-        host.style.setProperty("--py", `${(at[1] / H) * 100}%`);
-        for (const layer of LAYERS) {
-            if (!lair[layer]) continue;
-            const c = document.createElement("canvas");
-            c.dataset.layer = layer;
-            c.className = "ba-" + layer;
-            host.appendChild(c);
-        }
+        if (!lairs[world]) return null;
+        const host = build(world);
         arena.insertBefore(host, arena.firstChild);
         up = { host, world, size: "" };
         draw();
@@ -238,5 +277,18 @@ const Lairs = (() => {
         addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => { if (up && up.host.offsetParent !== null) draw(); }, 250); });
     }
 
-    return { W, H, LAYERS, register, has, svg, url, mount, draw, free, restore, view, get worlds() { return Object.keys(lairs); } };
+    const parts = world => (lairs[world] ? lairs[world].parts : []);
+    return { W, H, register, has, parts, svg, url, mount, hang, draw, free, restore, view, place, get worlds() { return Object.keys(lairs); } };
 })();
+
+// ---------------------------------------------------------------------------------------------
+// Parts many lairs share
+// ---------------------------------------------------------------------------------------------
+// a light that breathes
+const lairFlicker = (x, y, rr, color, a, t, delay = 0) => ({ move: "flicker", at: [x, y], box: [-rr, -rr, rr, rr], t, delay, soft: true, paint: k => k.glow(0, 0, rr, color, a) });
+// sparkles catching the light, about their middle
+const lairTwinkle = (points, t, delay) => {
+    const xs = points.map(p => p[0]), ys = points.map(p => p[1]), x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2;
+    return { move: "twinkle", at: [x, y], box: [Math.min(...xs) - x - 22, Math.min(...ys) - y - 22, Math.max(...xs) - x + 22, Math.max(...ys) - y + 22], t, delay,
+        paint: k => points.forEach(([px, py]) => k.glint(px - x, py - y, k.r(10, 19), "#fff")) };
+};

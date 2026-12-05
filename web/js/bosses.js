@@ -814,7 +814,7 @@ const Bosses = (() => {
         const cv = arenaEl.querySelector(".ba-fx"), ctx = cv.getContext("2d");
         let parts = [], last = performance.now();
         const pace = U.pacer();
-        const N = { rain: 140, wind: 22, sand: 120, stars: 160, dust: 60, snow: 110 }[kind] || 60;
+        const N = { rain: 75, wind: 12, sand: 60, stars: 85, dust: 28, snow: 55 }[kind] || 30;
         const loop = now => {
             if (!arenaEl.isConnected || !(document.documentElement.classList.contains("in-boss") || arenaEl.classList.contains("cr-show"))) { arenaRAF = 0; return; }   // (cr-show: behind the credits)
             arenaRAF = requestAnimationFrame(loop);
@@ -875,7 +875,7 @@ const Bosses = (() => {
         const el = U.el("div", { class: "bfx-intro", style: { "--boss": b.color, "--a1": b.arena[0], "--a2": b.arena[1] }, "aria-hidden": "true",
             html: `<div class="bi-bg"></div><div class="bi-band"></div><div class="bi-boss">${svg(world)}</div>
                 <div class="bi-text"><small>BOSS BATTLE</small><b>${U.esc(b.name)}</b><em>"${U.esc(b.taunt)}"</em>${b.stakes ? `<p class="bi-stakes">${U.esc(b.stakes)}</p>` : ""}</div><div class="bi-fight">FIGHT!</div>` });
-        const home = typeof Lairs !== "undefined" && Lairs.url(world);            // the boss comes forward out of its lair
+        const home = typeof Lairs !== "undefined" && Lairs.url(world, "still");            // the boss comes forward out of its lair
         if (home) el.querySelector(".bi-bg").style.backgroundImage = `linear-gradient(rgba(8, 4, 18, .18), rgba(8, 4, 18, .5)), url("${home}")`;
         document.getElementById("overlay").appendChild(el);
         c.cleanup(() => el.remove());

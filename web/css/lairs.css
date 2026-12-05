@@ -1,0 +1,65 @@
+/* The bosses' lairs (js/lairs.js): a still painting under the weather and the chaos, dimmed so they stand out, and the
+   few things in it that move */
+.ba-lair { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .6s ease; }
+.ba-lair.ready { opacity: 1; }
+.ba-lair.ready.gone { opacity: 0; transition-duration: 1.6s; }
+.ba-lair canvas { position: absolute; display: block; }
+.ba-lair canvas[hidden] { display: none; }
+/* the dimming, and a darker top so the title stays readable */
+.ba-lair::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(10, 6, 22, .55), transparent 25%), color-mix(in srgb, var(--a1, #140c28) 52%, transparent); }
+html.in-boss.lair-up:not(.credits-on) #world-bg { visibility: hidden; }
+
+.ba-lair .ba-part { animation-duration: var(--t); animation-delay: var(--dl, 0s); animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+.ba-lair .m-spin { animation-name: lm-spin; animation-timing-function: linear; }
+.ba-lair .m-back { animation-direction: reverse; }
+.ba-lair .m-swing { animation-name: lm-swing; animation-direction: alternate; }
+.ba-lair .m-tumble { animation-name: lm-tumble; animation-direction: alternate; }
+.ba-lair .m-bob { animation-name: lm-bob; animation-direction: alternate; }
+.ba-lair .m-flame { animation-name: lm-flame; animation-direction: alternate; }
+.ba-lair .m-flutter { animation-name: lm-flutter; animation-direction: alternate; }
+.ba-lair .m-flap { animation-name: lm-flap; animation-direction: alternate; }
+.ba-lair .m-flicker { animation-name: lm-flicker; animation-direction: alternate; }
+.ba-lair .m-twinkle { animation-name: lm-twinkle; animation-direction: alternate; }
+.ba-lair .m-blink { animation-name: lm-blink; }
+.ba-lair .m-blink2 { animation-name: lm-blink2; animation-timing-function: steps(1); }
+.ba-lair .m-beat { animation-name: lm-beat; }
+.ba-lair .m-pop { animation-name: lm-pop; }
+.ba-lair .m-pour { animation-name: lm-pour; animation-timing-function: linear; }
+.ba-lair .m-pour.m-across { animation-name: lm-pour-across; }
+.ba-lair .m-drip { animation-name: lm-drip; animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+.ba-lair .m-rise { animation-name: lm-rise; animation-timing-function: linear; }
+.ba-lair .m-fall { animation-name: lm-fall; animation-timing-function: linear; }
+.ba-lair .m-cross { animation-name: lm-cross; animation-timing-function: linear; }
+.ba-lair .m-march { animation-name: lm-march; animation-timing-function: steps(6); animation-direction: alternate; }
+.ba-lair .m-slam { animation-name: lm-slam; }
+.ba-lair .m-flash { opacity: 0; animation-name: lm-flash; animation-timing-function: linear; }
+.ba-lair .m-glitch { opacity: 0; animation-name: lm-glitch; animation-timing-function: steps(1); }
+
+@keyframes lm-spin { to { transform: rotate(360deg); } }
+@keyframes lm-swing { from { transform: rotate(calc(var(--a) * -1)); } to { transform: rotate(var(--a)); } }
+@keyframes lm-tumble { from { transform: translateY(-5px) rotate(calc(var(--a) * -1)); } to { transform: translateY(7px) rotate(var(--a)); } }
+@keyframes lm-bob { from { transform: translateY(calc(var(--a) * -1)); } to { transform: translateY(var(--a)); } }
+@keyframes lm-flame { from { transform: scale(1.04, .88); opacity: .82; } to { transform: scale(.95, 1.12); opacity: 1; } }
+@keyframes lm-flutter { from { transform: skewY(-5deg) scaleX(1); } to { transform: skewY(6deg) scaleX(.86); } }
+@keyframes lm-flap { from { transform: translateY(calc(var(--a) * -1)) scaleY(1); } to { transform: translateY(var(--a)) scaleY(.72); } }
+@keyframes lm-flicker { from { opacity: .35; } to { opacity: 1; } }
+@keyframes lm-twinkle { from { opacity: .1; } to { opacity: 1; } }
+@keyframes lm-blink { 0%, 91%, 97%, 100% { opacity: 1; } 93%, 95% { opacity: 0; } }
+@keyframes lm-blink2 { 0% { opacity: 1; } 50% { opacity: .3; } }
+@keyframes lm-beat { 0%, 100% { transform: scale(1); opacity: .5; } 12% { transform: scale(1.09); opacity: 1; } 24% { transform: scale(1); opacity: .6; } 36% { transform: scale(1.05); opacity: .9; } }
+@keyframes lm-pop { 0% { transform: scale(.2); opacity: 0; } 20% { opacity: 1; } 70% { transform: scale(1); opacity: 1; } 82% { transform: scale(1.3); opacity: 0; } 100% { transform: scale(1.3); opacity: 0; } }
+@keyframes lm-pour { to { transform: translateY(var(--a)); } }
+@keyframes lm-pour-across { to { transform: translateX(var(--a)); } }
+@keyframes lm-drip { 0% { transform: translateY(0) scale(.3); opacity: 0; } 18% { transform: translateY(0) scale(1); opacity: 1; } 88% { opacity: 1; } 100% { transform: translateY(var(--a)); opacity: 0; } }
+@keyframes lm-rise { 0% { transform: translateY(0) scale(.8); opacity: 0; } 20% { opacity: 1; } 75% { opacity: .8; } 100% { transform: translateY(calc(var(--a) * -1)) scale(1.12); opacity: 0; } }
+@keyframes lm-fall { 0% { transform: translate(0, 0) rotate(0deg); opacity: 0; } 12% { opacity: 1; } 50% { transform: translate(34px, calc(var(--a) * .5)) rotate(70deg); } 85% { opacity: 1; } 100% { transform: translate(-6px, var(--a)) rotate(-20deg); opacity: 0; } }
+@keyframes lm-cross { 0% { transform: translateX(0); opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(var(--a)); opacity: 0; } }
+@keyframes lm-march { to { transform: translateX(var(--a)); } }
+@keyframes lm-slam { 0%, 52% { transform: translateY(0); } 60%, 70% { transform: translateY(var(--a)); } 100% { transform: translateY(0); } }
+@keyframes lm-flash { 0%, 84%, 100% { opacity: 0; } 86% { opacity: 1; } 88% { opacity: .15; } 90% { opacity: .9; } 96% { opacity: 0; } }
+@keyframes lm-glitch { 0% { opacity: 0; } 78% { opacity: 1; transform: translateX(-9px); } 82% { opacity: 1; transform: translateX(11px); } 85% { opacity: 0; } 94% { opacity: 1; transform: translate(4px, 7px); } 96% { opacity: 0; } }
+
+/* an angry boss's place works harder */
+.boss-arena.enraged .ba-lair .ba-part { animation-duration: calc(var(--t) * .55); }
+[data-motion="lite"] .ba-lair .ba-part, [data-motion="still"] .ba-lair .ba-part { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .ba-lair .ba-part { animation: none !important; } }

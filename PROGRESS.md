@@ -8,9 +8,10 @@ deleted after everything is done.
 - [x] Performance (the user: "a major drop in performance recently"): Home's moving leaderboard banners and icons and
       the sparkling quest boxes were about half its main-thread work (88% busy to 29%); world scenes, boss weather and
       chaos now paint at 60 a second at most (`U.pacer`), and arena particles no longer use canvas shadows.
-- [ ] Boss backgrounds feel overcrowded: three options at /demo/calm.html, waiting for the pick.
-- [ ] Ability video: paused at 38 of 245 clips for the above. Its boss clips (and the 38 done) show the busy
-      backgrounds, so record again after the pick. To fix first: the typing in Sunny Hour solves the board (the clip
+- [x] Boss backgrounds calmer (2026-12-05, the user's pick B, "but do movement where it makes sense"): each lair is
+      the still painting, dimmed, with a few moving parts; drifting layers gone, fewer weather particles. All 20 fought
+      in the test browser at 200%: no errors, 79-119 fps.
+- [ ] Ability video: paused at 38 of 245 clips; unblocked now (record again from the start). To fix first: the typing in Sunny Hour solves the board (the clip
       caps), and Leaf Pile needs longer than the 48 s cap.
 
 ## Paused here (2026-12-04, usage low)
@@ -1094,4 +1095,4 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       `boss-music/drafts/composed-2026-12-04/` (studio.py, lava.py, orch.py, stage_f.py; demo_page.py fills
       /demo/loops.html). Don't rerun compose_secret.py: it would overwrite all of these.
 - [x] Magma Wyrm 2 loop B and Ringmaster option D applied (the user's picks).
-- [ ] Then Supercharged Glitch and its video. Waiting: the boss background pick (/demo/calm.html).
+- [ ] Then Supercharged Glitch and its video (the boss background pick came: B, done).

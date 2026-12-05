@@ -8,7 +8,18 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 - **Leaderboard banners and icons now move only while a row is pointed at** (before, the top three and your own row
   always moved). Quest boxes twinkle only when pointed at or being opened. Say if you want any of that back.
 - Does the game feel faster now? If something is still slow, which screen?
-- **Pick the boss backgrounds:** http://localhost:8090/demo/calm.html (A now, B calm lair, my pick, C before the lairs).
+- [x] **Boss backgrounds:** you picked B, with movement where it makes sense.
+- [ ] **Calmer boss backgrounds (2026-12-05):** fight a few bosses, or watch them all at
+  http://localhost:8090/demo/lairs.html (the gallery moves now). What moves: Eraser, its desk lamp; Thistle, vines,
+  thistle heads; Grumbleowl, hung clues, lanterns, blinking eyes; Sourgum, lollipops, syrup drops, the vat's glow;
+  Kraken, two arms, weed, bubbles; Yeti, glints on the ice; Thunderhead, signs, umbrellas, far lightning; Sir Squall,
+  **the windmill** (moved onto the big left isle, because the puzzle hid it where it was), pennants, floating isles;
+  Sphinx, fires, riddle tablets, the hourglass; Ringmaster, trapezes, balloons, spotlights, bulbs; Glitch, invaders,
+  screens; Mega Unit X, gears, belt, crushers, gauge needles, lamps; Librarian, candles, flying books; Magma Wyrm, lava
+  falls, smoke, lava bubbles; Void, a slow wheel of letters, rocks; Angel, isles, chains, three feathers; Squirrel,
+  hanging roots, leaves; Poseidon, fish, weed, bubbles; Sandworm, the far worm, blowing sand; Lava Beast, shards,
+  embers, lava falls, the heart beating. Say what to still or add. On a laptop-size window the puzzle covers the
+  middle of each painting, so wide screens show more.
 
 ## Ready for you
 
