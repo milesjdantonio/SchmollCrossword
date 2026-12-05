@@ -1,7 +1,8 @@
 // Reward boxes: every finished quest gives a box (quests.js), and opening one is a little show.
 //   1. The box drops in and shakes harder and harder, then bursts open in a flash of light.
 //   2. A reel of rewards spins past a marker, ticking as each one goes by, slows down and lands.
-//   3. The reward is revealed in its rarity's colour, with Use It and Open the Next One.
+//   3. The reward is revealed in its rarity's colour. A speech bubble over it offers to use it; underneath are
+//      Continue Opening and Open Later.
 // What a box gives is decided before the spin, by its odds, from the things you don't own yet: never a repeat.
 //   General Box (most of them): coins, or anything at all from the Collection, now and then something grand
 //   A box for one kind of reward (Icon, Banner, Colour, Font, Highlight, Effect): always that kind, never coins, better odds.
@@ -238,18 +239,29 @@ const Boxes = (() => {
         const color = Collection.RARITY_COLOR[item.rarity];
         const canUse = !!Collection.KIND[item.kind];
         const left = list().length;
+        // using it is asked in a speech bubble over the reward; the row underneath is only about the other boxes
+        let bubble = null;
+        if (canUse) {
+            const ask = U.el("span", { text: "Use it now?" });
+            const use = U.el("button", { type: "button", class: "btn primary", text: "Use It", onclick: () => {
+                Collection.equip(item.kind, item.id); Sound.play("select");
+                ask.textContent = "It's on."; use.textContent = "In Use"; use.disabled = true;
+                const next = actions.querySelector("button");
+                if (next) next.focus({ preventScroll: true });
+            } });
+            bubble = U.el("div", { class: "bx-bubble" }, ask, use);
+        }
         const actions = U.el("div", { class: "res-actions" },
-            canUse ? U.el("button", { type: "button", class: "btn primary", text: "Use It", onclick: () => { Collection.equip(item.kind, item.id); Sound.play("select"); useBtnDone(); } }) : null,
-            left ? U.el("button", { type: "button", class: canUse ? "btn" : "btn primary", text: `Open the Next One (${left})`, onclick: () => { Sound.play("select"); openNext(stage, close); } }) : null,
-            U.el("button", { type: "button", class: "btn ghost", text: left ? "Later" : "Done", onclick: () => close() }));
+            left ? U.el("button", { type: "button", class: "btn primary", text: `Continue Opening (${left})`, onclick: () => { Sound.play("select"); openNext(stage, close); } }) : null,
+            U.el("button", { type: "button", class: "btn ghost", text: left ? "Open Later" : "Done", onclick: () => close() }));
         const grand = item.rarity === "epic" || item.rarity === "legendary";
         const title = U.el("h2", { text: label(item) });
         const reveal = U.el("div", { class: "bx-reveal r-" + item.rarity, style: { "--rc": color } },
             U.el("small", { class: "bx-rarity", text: Collection.RARITY_NAME[item.rarity] || "" }),
+            bubble,
             U.el("div", { class: "bx-show" }, U.el("i", { class: "bx-rays", "aria-hidden": "true" }), U.el("div", { class: "bx-prize" }, picture(item))),
             title,
             actions);
-        function useBtnDone() { const u = actions.querySelector(".btn.primary"); if (u) { u.textContent = "In Use"; u.disabled = true; } }
         stage.appendChild(reveal);
         layer.classList.add("can-close");
         if (grand) Sound.play("win"); else Sound.play("achievement");
@@ -284,7 +296,7 @@ const Boxes = (() => {
             FX.ring({ x, y, color, r1: Math.max(innerWidth, innerHeight) * 0.55, dur: 0.9, width: 14 });
             FX.burst({ x, y, n: 36, colors: [color, "#ffffff"], shape: "star", speed: [260, 620], gravity: 200, delay: 0.25, life: [0.8, 1.5], size: [4, 10] });
         }
-        const first = actions.querySelector("button");
+        const first = reveal.querySelector("button");
         if (first) first.focus({ preventScroll: true });
     }
 

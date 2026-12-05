@@ -968,7 +968,9 @@ const HowTo = (() => {
                 s.burst(320, 125, R.epic, 18);
                 s.sub("And lands on something you don't have yet");
                 await s.wait(1500);
-                s.add("ht-post ht-use", { tag: "button", text: "Use It", x: 272, y: 215, w: 96, attrs: { type: "button", tabindex: "-1" } });
+                const say = s.add("ht-bubble", { x: 205, y: 6, w: 230 });
+                say.append(U.el("span", { text: "Use it now?" }), U.el("button", { type: "button", class: "ht-post ht-use", text: "Use It", tabindex: "-1" }));
+                s.sub("A bubble over it offers to use it straight away");
                 await s.wait(1900);
             }
         },

@@ -238,6 +238,9 @@
 .ht-input.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
 .ht-post, .ht-btn { height: 38px; padding: 0 18px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--ink); font: 800 14px var(--font-body); pointer-events: none; }
 .ht-post, .ht-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.ht-bubble { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 50px; padding: 0 6px 0 16px; border-radius: 22px; background: #fffdf8; color: #1d1828; font: 900 14px var(--font-body); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); animation: ht-bubble .4s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.ht-bubble::after { content: ""; position: absolute; left: 50%; top: 100%; translate: -50% 0; border: solid transparent; border-width: 11px 10px 0; border-top-color: #fffdf8; }
+@keyframes ht-bubble { from { opacity: 0; transform: scale(.4); } }
 
 /* the campaign map */
 .ht-map { background: linear-gradient(160deg, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 60%); }
