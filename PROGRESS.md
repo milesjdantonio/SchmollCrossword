@@ -22,8 +22,9 @@ deleted after everything is done.
   harder replacement (src/test/js/harder-clues.tsv: one for the challenge-size secret worlds, one for expert, one
   for the Rift), and the 117 shipped dailies lose their vague one-word clues (harder ones in the Hard dailies).
   Tests in clues.test.mjs. Lesson levels for trick, double, wordplay and synonym clues are as before.
-- [ ] "finish the entire progress.md execpt merging": everything below that doesn't need the user (their ears, a
-  deploy or the merge).
+- [x] "finish the entire progress.md execpt merging": done 2026-12-04. What's still open below needs the user: the
+  Render deploy and its checks, the loop picks and "Giant Steps but Smooth" (their ears), and the merge into `main`
+  (then deleting this file).
 
 ## How to pick up after a break
 
@@ -988,11 +989,17 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 - [ ] The zip's other leftovers: licences ("Giant Steps but Smooth" is the user's to listen to; CC BY credits done)
 
 ### Phase 12: Finish
-- [ ] README, NOTICE.md, legal.js (and its date), How to Play match the game
+- [x] README, NOTICE.md, legal.js (and its date), How to Play match the game
       (2026-12-04: README brought up to date; privacy notice checked against account.js and the leaderboard; How to
-      Play has the Daily Archive, Quests, boxes, the Collection and the secret worlds. Recheck after Phase 8.)
-- [ ] `mvn test` passes; a full browser pass (every screen, world, phone sizes)
-- [ ] CLAUDE.md updated
+      Play now also shows the Puzzle of the Week, friend challenges and the Puzzle Maker; NOTICE.md lists the weekly
+      puzzles; the Candy Hills song credits ISAo, not "LSAo")
+- [x] `mvn test` passes; a full browser pass (every screen, world, phone sizes) (2026-12-04: every screen and book
+      tab at 1366 and 390 wide, every world in light and dark, a level and a boss fight in all 20 campaign worlds at
+      both sizes; no script errors. Fixed what it found: phones scrolled sideways in Neon Arcade and in Arcade and
+      Acorn Woods levels, the level's lesson label was squeezed to a sliver, the date over a puzzle was hard to read
+      on busy scenes, and leaving a boss intro put an error over the next level. Not covered: today's Daily and Daily
+      Boss, which would pay for a new puzzle)
+- [x] CLAUDE.md updated
 - [ ] With the user's OK: merge `major-update` into `main`, remove the update page, push
 - [ ] Delete this file
 
