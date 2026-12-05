@@ -1,6 +1,5 @@
 // NEON OVERDRIVE: the Neon Arcade past its limit, once Glitch has supercharged (campaign.js REMIX).
-//   Background: the arcade's night drive in red and electric yellow (ArcadeScene with surge), lightning forking down
-//   behind the mountains, arcs crawling round the sun, cracks in the glass of the screen and slices of it jumping.
+//   Background: its own, the reactor chamber inside the machine (overdrive-scene.js).
 //   Board: a bolt, a chip or a spark in each typed square; a live circuit runs along every finished word.
 //   Win: the overload is pulled out of the board square by square, the screen's glass bursts, SYSTEM RESTORED.
 //   Mascot: Bit, still. Sounds: the arcade's.
@@ -22,75 +21,6 @@
             g.globalAlpha /= a;
         }
         return pts;
-    }
-
-    function scene(W, H, opts) {
-        const base = ArcadeScene(W, H, { ...opts, surge: true });
-        const day = opts.theme === "light", preview = !!opts.preview;
-        let cracks = null, w = W, h = H, next = 1.2, strikes = [], jumps = [];
-        // the cracked screen: painted once
-        function paintCracks() {
-            const c = Worlds.canvas(w, h), g = c.getContext("2d"), R = U.rng(404);
-            for (const [cx, cy, size] of [[w * 0.06, h * 0.1, 1], [w * 0.95, h * 0.78, 0.8], [w * 0.9, h * 0.08, 0.5]]) {
-                const reach = Math.min(w, h) * 0.34 * size, arms = [];
-                for (let i = 0; i < 11; i++) {
-                    let a = i / 11 * TAU + R() * 0.4, x = cx, y = cy;
-                    const pts = [[x, y]];
-                    for (let k = 0; k < 4; k++) { a += (R() - 0.5) * 0.5; x += Math.cos(a) * reach * (0.18 + R() * 0.12); y += Math.sin(a) * reach * (0.18 + R() * 0.12); pts.push([x, y]); }
-                    arms.push(pts);
-                }
-                g.lineCap = "round";
-                for (const [col, lw, off] of [[day ? "rgba(90,0,20,.22)" : "rgba(0,0,0,.45)", 3, 1.5], [day ? "rgba(255,255,255,.75)" : "rgba(220,250,255,.35)", 1.1, 0]]) {
-                    g.strokeStyle = col; g.lineWidth = lw;
-                    for (const pts of arms) { g.beginPath(); pts.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](x + off, y + off)); g.stroke(); }
-                    for (let ring = 1; ring < 4; ring++) { g.beginPath(); arms.forEach((pts, i) => { const p = pts[ring]; g[i ? "lineTo" : "moveTo"](p[0] + off, p[1] + off); }); g.closePath(); g.stroke(); }
-                }
-            }
-            return c;
-        }
-        return {
-            resize(nw, nh) { w = nw; h = nh; cracks = null; if (base.resize) base.resize(nw, nh); },
-            draw(g, t, dt, input) {
-                base.draw(g, t, dt, input);
-                const hz = h * 0.6, sr = Math.min(w, h) * (preview ? 0.3 : 0.2), still = U.motion() === "still";
-                g.save();
-                // arcs crawling round the sun, changing a few times a second
-                g.globalCompositeOperation = day ? "source-over" : "lighter";
-                const step = Math.floor(t * (still ? 0 : 9));
-                for (let i = 0; i < 3; i++) {
-                    const a = Math.PI + ((i * 1.13 + step * 0.37) % Math.PI), b = a + 0.35 + (i % 2) * 0.2;
-                    g.globalAlpha = 0.65;
-                    bolt(g, [w / 2 + Math.cos(a) * sr, hz - sr * 0.45 + Math.sin(a) * sr], [w / 2 + Math.cos(b) * sr * 1.12, hz - sr * 0.45 + Math.sin(b) * sr * 1.12], step * 7 + i, sr * 0.16, preview ? 0.8 : 1.6, i % 2 ? "#23f0ff" : "#f6ff3a");
-                }
-                // lightning forking down behind the mountains
-                next -= dt;
-                if (next <= 0 && !still) {
-                    next = preview ? 2.4 : U.rand(1.6, 4.2);
-                    const x = Math.random() * w;
-                    strikes.push({ t: 0, from: [x, -20], to: [x + U.rand(-0.16, 0.16) * w, hz * U.rand(0.55, 0.9)], seed: Math.floor(Math.random() * 1e6) });
-                }
-                strikes = strikes.filter(s => (s.t += dt) < 0.42);
-                for (const s of strikes) {
-                    const on = s.t < 0.09 || (s.t > 0.14 && s.t < 0.2) ? 1 : Math.max(0, 1 - (s.t - 0.2) / 0.22) * 0.5;
-                    g.globalAlpha = on * 0.9;
-                    const pts = bolt(g, s.from, s.to, s.seed, w * 0.04, preview ? 1 : 2.2, "#f6ff3a");
-                    bolt(g, pts[5], [pts[5][0] + (s.seed % 2 ? 1 : -1) * w * 0.09, pts[5][1] + hz * 0.2], s.seed + 1, w * 0.02, preview ? 0.6 : 1.2, "#ff2a4d");
-                    Worlds.glow(g, s.to[0], s.to[1], Math.min(w, h) * 0.12, "#ff2a4d", on * 0.4);
-                }
-                g.globalCompositeOperation = "source-over";
-                g.globalAlpha = 1;
-                // slices of the screen jumping sideways
-                if (!still && !preview && Math.random() < dt * 1.5) jumps.push({ t: 0, y: Math.random() * h, h: U.rand(3, 22), c: U.pick(HOT) });
-                jumps = jumps.filter(j => (j.t += dt) < 0.16);
-                for (const j of jumps) {
-                    g.globalAlpha = 0.16; g.fillStyle = j.c; g.fillRect(0, j.y, w, j.h);
-                    g.globalAlpha = 0.55; g.fillRect((j.y * 7.3) % w, j.y + j.h * 0.4, w * 0.18, 2);
-                }
-                g.globalAlpha = 1;
-                if (!preview) { if (!cracks) cracks = paintCracks(); g.drawImage(cracks, 0, 0, w, h); }
-                g.restore();
-            }
-        };
     }
 
     // ---- the board ----
@@ -230,7 +160,7 @@
     Worlds.register({
         id: "overdrive", name: "Neon Overdrive", icon: "⚡", tagline: "The Arcade, Past Its Limit.",
         modes: ["dark", "light"], secret: true,
-        scene, board, celebrate, titleCard, sounds: A.sounds, keepSynth: true, transition: "surge",
+        scene: OverdriveScene, board, celebrate, titleCard, sounds: A.sounds, keepSynth: true, transition: "surge",
         mascot: { name: A.mascot.name, draw: drawBit },
         lines: {
             hello: ["Bit here. Everything is VERY bright right now.", "Player 1, the voltage is up. Pick a stage!", "I'm running at 300 percent. Is that bad?"],

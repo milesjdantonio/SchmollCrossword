@@ -8,15 +8,7 @@
 //   ArcadeScene(W, H, opts)
 function ArcadeScene(W, H, opts) {
     const day = opts.theme === "light", preview = !!opts.preview, TAU = Math.PI * 2;
-    // opts.surge: the same drive past its limit (overdrive.js): red and electric yellow
-    const SURGE = day
-        ? { sky: ["#ffe27a", "#ffbe7a", "#ff8a80", "#d2305e"], neb: ["255,230,120", "255,140,120", "255,250,200"], floor: ["#ffd9c4", "#ffc0b0", "#f2a89e"],
-            far: ["#f0a89a", "#dd8a84", "#c86c70"], near: ["#d97a78", "#b85a62", "#9c4452"], edge: "214,20,60", edge2: "180,120,0", grid: "214,20,60", road: "#f2b0a4",
-            city: ["#c4606a", "#a84a58"], win: ["#fff4c0", "#ffffff", "#c8faff"], palm: "#5c0f22", rimA: "#ff2a4d", rimB: "#e0a400", sun: ["#ffffff", "#fff06a", "#ff4a3a"], glow: "255,170,120" }
-        : { sky: ["#060002", "#22020e", "#5c0616", "#d4183a"], neb: ["255,42,77", "246,255,58", "35,240,255"], floor: ["#22030c", "#100105", "#050002"],
-            far: ["#3a0614", "#28040e", "#1a0209"], near: ["#26030d", "#1a0209", "#100105"], edge: "255,42,77", edge2: "246,255,58", grid: "255,42,77", road: "#100104",
-            city: ["#1e040b", "#120207"], win: ["#f6ff3a", "#23f0ff", "#ff6a7a"], palm: "#0a0002", rimA: "#ff2a4d", rimB: "#f6ff3a", sun: ["#ffffff", "#f6ff3a", "#ff2a4d"], glow: "255,60,60" };
-    const P = opts.surge ? SURGE : day
+    const P = day
         ? { sky: ["#7fd6ff", "#b9c4ff", "#f6c4f0", "#ffbe9a"], neb: ["255,200,240", "200,220,255", "255,230,200"], floor: ["#ffd6f0", "#f0c0f4", "#e2b2f0"],
             far: ["#e9b6f0", "#d49ae6", "#c286dc"], near: ["#d59ae8", "#b878d8", "#a466cc"], edge: "255,90,190", edge2: "60,170,230", grid: "255,70,180", road: "#e8a8e8",
             city: ["#c48ae0", "#b07ad2"], win: ["#fff4c0", "#ffffff", "#a8f0ff"], palm: "#5a2a7e", rimA: "#ff6ac8", rimB: "#4ad8ff", sun: ["#fff2a0", "#ffb07a", "#ff6aa8"], glow: "255,170,210" }

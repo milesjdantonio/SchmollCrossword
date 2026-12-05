@@ -51,6 +51,7 @@ const Journey = (() => {
         desert: { ground: "none", fly: "low", ride: RIDES.carpet },
         carnival: { ground: "rail", ride: cart("#e2483c", "#ffd23f") },
         arcade: { ground: "grid", fly: "low", ride: RIDES.board },
+        overdrive: { ground: "rail", ride: cart("#7a0c2a", "#f6ff3a") },
         library: { ground: "none", fly: "high", ride: RIDES.book },
         robot: { ground: "rail", ride: cart("#8a95a3", "#ff7a1a") },
         volcano: { ground: "lava", ride: cart("#5a3a34", "#ff8a2a") },

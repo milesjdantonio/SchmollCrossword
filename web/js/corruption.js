@@ -51,6 +51,9 @@ const Corruption = (() => {
     const ANCHOR = `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#e6fbff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="8" r="4"/><path d="M20 12 V34 M12 18 H28"/><path d="M7 25 Q9 34 20 34 Q31 34 33 25"/><path d="M5 29 L7 24 L12 27 M35 29 L33 24 L28 27"/></g></svg>`;
     const FLAME = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 Q34 15 34 25 Q33 38 20 38 Q6 38 6 26 Q6 18 13 13 Q13 21 17 22 Q24 15 20 2Z" fill="#ff6a1f" stroke="#8a1e08" stroke-width="2"/><path d="M20 18 Q28 26 25 33 Q15 37 14 29 Q15 24 20 18Z" fill="#ffe08a"/></svg>`;
 
+    const SPARK = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="7" width="26" height="26" rx="4" fill="#2a0612" stroke="#ff2a4d" stroke-width="2.5"/>${[11, 20, 29].map(v => `<path d="M${v} 7 V1 M${v} 33 V39 M7 ${v} H1 M33 ${v} H39" stroke="#23f0ff" stroke-width="2.5"/>`).join("")}<path d="M23 9 L13 23 H19 L16 33 L28 17 H21Z" fill="#f6ff3a" stroke="#8a6a00" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+    const SWITCH = `<svg viewBox="0 0 40 48" aria-hidden="true"><rect x="3" y="3" width="34" height="42" rx="6" fill="#1c0812" stroke="#f6ff3a" stroke-width="2.5"/><rect x="12" y="10" width="16" height="28" rx="4" fill="#06020a"/><rect class="cw-lever" x="14" y="23" width="12" height="13" rx="3" fill="#ff2a4d" stroke="#fff" stroke-width="1.2"/><circle cx="8" cy="8" r="1.6" fill="#fff"/><circle cx="32" cy="40" r="1.6" fill="#fff"/></svg>`;
+
     // The window each boss watches through: what's behind it, its opening (the boss shows inside), and its rim
     const FRAMES = {
         rift: { shape: "M4 36 L22 22 L34 30 L52 10 L66 26 L84 8 L98 28 L116 34 L98 44 L84 62 L66 46 L52 62 L34 42 L22 50Z", inside: "#14062e", boss: "translate(-48 -46) scale(.9)" },
@@ -81,6 +84,13 @@ const Corruption = (() => {
             back: `<path d="M1 12 L18 1 L56 5 L98 0 L119 14 L118 56 L96 70 L30 69 L3 60Z" fill="#2a1a18" stroke="#0e0605" stroke-width="2"/>
                 ${["M6 30 L16 34 L14 44", "M104 20 L110 30 L106 40", "M20 62 L30 56", "M92 64 L100 56"].map(d => `<path d="${d}" fill="none" stroke="#ff6a1f" stroke-width="1.4" opacity=".55"/>`).join("")}`,
             shape: "M56 2 L73 12 L68 22 L85 32 L73 44 L81 56 L60 68 L45 58 L37 46 L48 34 L35 22 L50 12Z", inside: "#3a0a02", boss: "translate(-3 -14) scale(.52)"
+        },
+        overdrive: {
+            back: `<rect x="4" y="3" width="112" height="65" rx="9" fill="#33081c" stroke="#0a0206" stroke-width="2.5"/>
+                ${["M10 16 H22 L28 24", "M110 52 H98 L92 60", "M10 54 H20", "M100 12 H112"].map(d => `<path d="${d}" fill="none" stroke="#23f0ff" stroke-width="1.6" opacity=".8"/>`).join("")}
+                ${[[11, 34, "#ff2a4d"], [11, 43, "#f6ff3a"], [109, 30, "#23f0ff"], [109, 39, "#ff2a4d"]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/>`).join("")}`,
+            shape: "M26 9 L94 9 L98 20 L94 62 L72 62 L66 56 L56 66 L52 62 L26 62 L22 40 L28 34 L22 28Z", inside: "#2a0410", boss: "translate(-3 -14) scale(.52)",
+            front: `<path d="M26 22 L44 28 L38 36 L56 46" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1"/><path d="M94 40 L80 38 L84 30" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1"/>`
         }
     };
     function frameHtml(world) {
@@ -106,6 +116,8 @@ const Corruption = (() => {
     //               brush off each square); seep take (a letter is swallowed)
     //     cave      fire (flames that spread), hot (a column not to type in); spells meteor (craters to clear) and
     //               row; seep recent (your newest letter melts wrong)
+    //     overdrive breaker (three switches to throw in order); spell cross (a row and a column at once); seep bitflip
+    //               (a letter slips to the next one in the alphabet)
     // ---------------------------------------------------------------------------------------------------------
     const THEMES = {
         rift: {
@@ -267,6 +279,38 @@ const Corruption = (() => {
                 stopped: ["RAAAH!", "The fire waits.", "You can't cool me forever."], warn: "The rock is glowing. Almost there.", lose: "Everything burns.", win: ["The fire... dims...", "Cooled. For now.", "The mountain will wake again."],
                 eye: ["Staring into the fire?", "The heat is rising.", "Closer..."], listened: "Branded. Ha!"
             }
+        },
+        overdrive: {
+            label: "Overload", loseTitle: "System Overload", loseKicker: "0VERL0ADED", lossText: "Glitch overloaded the page. Try again with a new puzzle.",
+            loseNote: "Finish words to bleed off the charge, and fight Glitch's tricks: catch the loose chip, throw the three breakers in order, clear the short circuit off a clue, and click the cracked screen when static covers the clues.",
+            eyeLabel: "Supercharged Glitch watches from a cracked screen. Click it to clear the static",
+            balance: { rate: 62, words: 84, wrong: 0.9, cast: 1.5, counter: 3.5, landed: 3.2, every: [18, 16, 14, 13], spellEvery: [28, 25, 22, 20], windup: [3.1, 2.8, 2.6, 2.4], hits: [1, 1, 2, 2], seep: [16, 5.5] },
+            levels: [["chip", "static", "breaker", "short"], ["chip", "static", "breaker", "short", "chip2"], ["chip", "static", "breaker", "short", "chip2", "brownout"], ["chip", "static", "breaker", "short", "chip2", "brownout"]],
+            tricks: {
+                chip: { type: "drift", dir: "down", sting: true, cls: "cw-spark", art: SPARK, name: "A Live Chip", tip: "Click the chip before it fries a letter", cost: 4, ms: 6000, colors: ["#f6ff3a", "#ff2a4d", "#23f0ff"] },
+                chip2: { type: "drift", dir: "across", sting: true, cls: "cw-spark side", art: SPARK, name: "A Runaway Chip", tip: "Click the chip before it fries a letter", cost: 4, ms: 6500, colors: ["#23f0ff", "#ffffff", "#ff2a4d"] },
+                static: { type: "glare", cls: "cw-static", name: "Static", tip: "Click the cracked screen to clear it", cost: 4, ms: 6500 },
+                short: { type: "chain", cls: "cw-short", hits: 2, name: "A Short Circuit", tip: "Click the sparking clue twice to reset it", cost: 4, ms: 9000 },
+                breaker: { type: "breaker", cls: "cw-breaker", art: SWITCH, name: "Tripped Breakers", tip: "Throw the switches in order: 1, 2, 3", cost: 5, ms: 9500 },
+                brownout: { type: "dim", cls: "cw-brownout", name: "Brownout", tip: "Finish a word to restore the power", cost: 5, ms: 8000 }
+            },
+            spellLevels: [["zap", "crossfire"], ["zap", "crossfire", "defrag"], ["zap", "crossfire", "defrag", "rot"], ["zap", "crossfire", "defrag", "rot"]],
+            spells: {
+                zap: { type: "erase", name: "Zap", tip: "Click the bolt to stop it: it fries 3 letters", omen: `<path d="M38 3 L14 36 H29 L22 61 L52 24 H35 L48 3Z" fill="#f6ff3a" stroke="#8a1030" stroke-width="3" stroke-linejoin="round"/>` },
+                defrag: { type: "scramble", name: "Defrag", tip: "Click the blocks to stop it: it reshuffles a word", omen: `${[[6, 8, "#ff2a4d"], [26, 8, "#23f0ff"], [46, 18, "#f6ff3a"], [14, 28, "#f6ff3a"], [34, 34, "#ff2a4d"], [6, 46, "#23f0ff"], [26, 48, "#ff2a4d"], [46, 44, "#23f0ff"]].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="13" height="13" fill="${c}" stroke="#14020c" stroke-width="2"/>`).join("")}` },
+                rot: { type: "corrupt", name: "Bit Rot", tip: "Click the bug to stop it: it turns 3 right letters wrong", omen: `${[18, 32, 46].map(y => `<path d="M32 ${y} L8 ${y + (y - 32) * 0.6 - 3} M32 ${y} L56 ${y + (y - 32) * 0.6 - 3}" stroke="#23f0ff" stroke-width="3" stroke-linecap="round"/>`).join("")}<ellipse cx="32" cy="36" rx="14" ry="18" fill="#ff2a4d" stroke="#14020c" stroke-width="2.5"/><circle cx="32" cy="15" r="8" fill="#8a1030" stroke="#14020c" stroke-width="2.5"/><rect x="24" y="30" width="6" height="6" fill="#f6ff3a"/><rect x="35" y="41" width="6" height="6" fill="#f6ff3a"/>` },
+                crossfire: { type: "cross", name: "Crossfire", tip: "Click the crosshair to stop it: it wipes a row and a column", omen: `<rect x="26" y="2" width="12" height="60" fill="#ff2a4d" opacity=".85"/><rect x="2" y="26" width="60" height="12" fill="#ff2a4d" opacity=".85"/><circle cx="32" cy="32" r="18" fill="none" stroke="#f6ff3a" stroke-width="4"/><circle cx="32" cy="32" r="6" fill="#fff"/>` }
+            },
+            seep: "bitflip", seepSays: ["A bit flipped: one letter slipped along the alphabet", "A bit flipped: one letter slipped along the alphabet"],
+            fx: { burst: ["#f6ff3a", "#ffffff", "#23f0ff"], dark: ["#ff2a4d", "#8a1030", "#14020c"], shape: "pixel", tendril: ["rgba(255,42,77,.4)", "#23f0ff", "#f6ff3a"], shaft: "246,255,160", shaftEdge: "255,42,77", flash: "#ff2a4d" },
+            sfx: "overdrive",
+            lines: {
+                start: ["M0RE P0WER. Y0UR TURN T0 CRASH.", "I REMEMBER Y0U. THIS TIME I'M FASTER.", "L0ADING... Y0UR DEFEAT."], back: "REL0ADED? SO AM I.",
+                taunt: ["T00 SL0W.", "999% AND CLIMBING.", "Y0UR W0RDS ARE LAGGING.", "I D0N'T NEED A C00LDOWN.", "BZZZT.", "INSERT C0IN T0 SURVIVE."],
+                beaten: ["HEY!", "THAT C0ST ME P0WER.", "LAG. JUST LAG.", "ERR0R."], spell: ["FULL P0WER!", "ZAP!", "WIPE THE DRIVE!", "CRITICAL HIT!"],
+                stopped: ["N0!", "SHE'S G0NNA BL0W...", "MY CIRCUITS!"], warn: "Y0U'RE AB0UT T0 BL0W A FUSE.", lose: "SYSTEM OVERL0AD. I WIN.", win: ["T00... MUCH... P0WER...", "CRASHING... CRASHING...", "REB00T... FAILED."],
+                eye: ["ST0P P0KING THE SCREEN.", "I SEE Y0UR CURS0R.", "SMILE F0R THE SCAN."], listened: "G0TCHA."
+            }
         }
     };
     const themeOf = world => THEMES[world] || THEMES.rift;
@@ -314,6 +358,13 @@ const Corruption = (() => {
             windup(d) { Sound.tone({ f: 40, f2: 110, type: "sawtooth", d, v: 0.06, filt: { f: 500 } }); Sound.tone({ f: 80, f2: 160, type: "sine", d, v: 0.05 }); },
             seep() { Sound.tone({ f: 900, f2: 300, type: "sawtooth", d: 0.3, v: 0.02, filt: { f: 1500 } }); Sound.tone({ f: 120, f2: 70, type: "sine", d: 0.3, v: 0.06 }); },
             warn() { Sound.tone({ f: 41, f2: 37, type: "sawtooth", d: 1.6, v: 0.08, filt: { f: 300 } }); Sound.tone({ f: 82, type: "sine", d: 1.6, v: 0.05 }); }
+        },
+        overdrive: {
+            cast() { [0, 0.05, 0.1].forEach((t, i) => Sound.tone({ t, f: 880 * (i + 1), f2: 440, type: "square", d: 0.06, v: 0.025 })); Sound.tone({ f: 110, f2: 55, type: "sawtooth", d: 0.4, v: 0.04, filt: { f: 700 } }); },
+            good() { [659, 988, 1319, 1976].forEach((f, i) => Sound.tone({ t: i * 0.06, f, type: "square", d: 0.09, v: 0.03 })); },
+            windup(d) { Sound.tone({ f: 110, f2: 1760, type: "square", d, v: 0.018, filt: { f: 2600 } }); Sound.tone({ f: 55, f2: 220, type: "sawtooth", d, v: 0.035, vib: 18, filt: { f: 900 } }); },
+            seep() { [1760, 440, 1320].forEach((f, i) => Sound.tone({ t: i * 0.05, f, type: "square", d: 0.045, v: 0.025, crush: true })); },
+            warn() { [0, 0.3, 0.6, 0.9].forEach(t => Sound.tone({ t, f: 233, f2: 220, type: "square", d: 0.18, v: 0.045, filt: { f: 1400 } })); }
         }
     };
     const sfx = () => SFX[T.sfx] || SFX.rift;
@@ -536,6 +587,30 @@ const Corruption = (() => {
         el.setAttribute("aria-label", label);
     }
     const BEGIN = {
+        breaker(t, i) {
+            const spots = [[4, 10], [76, 14], [8, 68], [72, 66], [40, 38]].sort(() => Math.random() - 0.5).slice(0, 3);
+            t.step = 0;
+            t.els = spots.map(([x, y], n) => {
+                const el = piece(i.cls, i.art + `<b>${n + 1}</b>`);
+                el.setAttribute("aria-label", `Breaker ${n + 1}`);
+                el.style.left = x + "%";
+                el.style.top = y + "%";
+                tap(el, () => {
+                    if (el.classList.contains("on")) return;
+                    if (n !== t.step) {                                 // out of order: they all trip again
+                        t.step = 0;
+                        t.els.forEach(x2 => { x2.classList.remove("on"); U.restart(x2, "rw-shake"); });
+                        Sound.tone({ f: 180, f2: 90, type: "square", d: 0.18, v: 0.06 });
+                        return;
+                    }
+                    el.classList.add("on");
+                    burst(el, T.fx.burst);
+                    Sound.tone({ f: 520 + n * 260, type: "square", d: 0.1, v: 0.05 });
+                    if (++t.step === t.els.length) end(t, true);
+                });
+                return el;
+            });
+        },
         drift(t, i) {
             const el = piece(`rw-drift cw-${i.dir} ${i.cls}`, i.art);
             el.setAttribute("aria-label", `${i.name}: click it`);
@@ -671,7 +746,8 @@ const Corruption = (() => {
         current(t) { if (t.el) t.el.remove(); if (t.band) t.band.remove(); },
         mirage(t) { (t.els || []).forEach(el => el.remove()); },
         fire(t) { (t.flames || []).forEach(f => f.el.remove()); t.flames = []; },
-        hot(t) { if (t.band) t.band.remove(); }
+        hot(t) { if (t.band) t.band.remove(); },
+        breaker(t) { (t.els || []).forEach(el => el.remove()); }
     };
     function burst(el, colors) {
         const p = U.center(el);
@@ -745,6 +821,12 @@ const Corruption = (() => {
             const cs = U.pick(words), [a] = cs.splice(Math.floor(Math.random() * cs.length), 1), b = U.pick(cs.filter(([r, c]) => st.letters[r][c] !== st.letters[a[0]][a[1]]));
             sets.push([a[0], a[1], st.letters[b[0]][b[1]]], [b[0], b[1], st.letters[a[0]][a[1]]]);
             note(T.seepSays[1], "bad");
+        } else if (T.seep === "bitflip") {
+            const [r, c] = U.pick(loose), now = st.letters[r][c], right = st.puzzle.solution[r][c];
+            let code = (now.charCodeAt(0) - 64) % 26;                  // the next letter along (Z slips to A)
+            if (String.fromCharCode(65 + code) === right) code = (code + 1) % 26;
+            sets.push([r, c, String.fromCharCode(65 + code)]);
+            note(T.seepSays[0], "bad");
         } else if (T.seep === "take" || T.seep === "hop") {
             const [r, c] = U.pick(loose);
             sets.push([r, c, ""]);
@@ -780,8 +862,12 @@ const Corruption = (() => {
             const words = [...st.puzzle.across, ...st.puzzle.down].map(e => open(Game.cellsOf(e).filter(([r, c]) => loose.some(([r2, c2]) => r2 === r && c2 === c))));
             return words.filter(cs => cs.length >= 2).sort((a, b) => b.length - a.length + Math.random() - 0.5)[0] || [];
         }
-        // a line: the row or column (or either) with the most of your loose letters
         const n = st.puzzle.size, lines = [];
+        if (type === "cross") {                                    // the row and column that between them hold the most
+            for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) lines.push(loose.filter(([y, x]) => y === r || x === c));
+            return lines.sort((a, b) => b.length - a.length + Math.random() - 0.5)[0] || [];
+        }
+        // a line: the row or column (or either) with the most of your loose letters
         for (let i = 0; i < n; i++) {
             if (type !== "col") lines.push(loose.filter(([r]) => r === i));
             if (type !== "row") lines.push(loose.filter(([, c]) => c === i));
@@ -857,7 +943,7 @@ const Corruption = (() => {
         }
     };
     function land() {
-        const p = s.pending, st = g(), sp = T.spells[p.kind], type = sp.type, line = type === "line" || type === "row" || type === "col";
+        const p = s.pending, st = g(), sp = T.spells[p.kind], type = sp.type, line = type === "line" || type === "row" || type === "col" || type === "cross";
         fizzle(false);
         if (SPECIAL[type]) {
             SPECIAL[type](p.targets);

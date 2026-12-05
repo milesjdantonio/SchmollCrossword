@@ -13,10 +13,13 @@ Design: a new world `overdrive` ("Neon Overdrive", boss "Supercharged Glitch") t
   picker. Progress counts drop the Arcade's 5 levels (shown glitched) until the new boss is beaten.
 - 5 levels (corruption on 1-4), 4 abilities (one a level), a one-phase glass-cannon boss with 10 moves (solves and
   attacks faster; every word you finish knocks letters off its board), its song "Great Boss". Companion: Bit.
+- Added while building: "make a whole new background page for the Supercharged Glitch, not just a supercharged neon
+  overdrive" (done: `worlds/overdrive-scene.js`) and "also add the overcharge to the secret world reveal".
 
 Order (commit after each): [x] server and puzzles  [x] world, spawn, counting  [x] scene, Atlas swap and look
-[ ] corruption  [ ] boss, moves, abilities, music  [ ] companion text and rewards  [ ] tests and browser pass
-[ ] its own video
+[x] corruption  [x] its own new background and journey scenery
+[ ] boss, moves, abilities, music  [ ] companion text and rewards  [ ] tests and browser pass
+[ ] its own video, and its scene added to showreel/secret-world-reveals.mp4
 
 ## Performance and boss backgrounds (2026-12-04, after usage reset)
 

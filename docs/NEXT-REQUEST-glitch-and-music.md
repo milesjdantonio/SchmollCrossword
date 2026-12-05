@@ -545,4 +545,16 @@ Verbatim:
 > Lava Beast Phase 5, keep the before actually
 
 (The Sandom = the Sandworm. "Keep the before" = Lava Beast phase 5 goes back to the song it had before the composed
-one. The Glitch fight takes Poseidon's phase 3 song as it is **now**, so copy it before changing Poseidon's.)
+one. The Glitch fight takes the song that was Poseidon's phase 3 when it was asked for, "Great Boss"; it's saved in
+`boss-music/drafts/oga-2026-12-04/for-supercharged-glitch/`, so Poseidon's songs can change freely.)
+
+## Also sent during the Glitch build (2026-12-05), verbatim
+
+> make a whole new background page for the Supercharged Glitch, not just a supercharged neon overdrive
+>
+> otherwise, i like what you've done so far
+
+> also add the overcharge to the secret world reveal
+
+(Read as: Neon Overdrive gets a background of its own, not the recoloured Arcade; and the supercharge scene joins
+showreel/secret-world-reveals.mp4.)

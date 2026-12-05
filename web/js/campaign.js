@@ -233,7 +233,7 @@ const Campaign = (() => {
         desert:   { hill: "#df9f55", ground: "#efc27e", path: "#9c5b2e", node: "#2f8f9d", prop: "cactus" },
         carnival: { hill: "#6fbd5c", ground: "#8fd07a", path: "#fff1d0", node: "#e2483c", prop: "tent" },
         arcade:   { hill: "#3a0d6b", ground: "#220a48", path: "#2bf0ff", node: "#ff2bd6", prop: "pixel" },
-        overdrive:{ hill: "#2a0712", ground: "#12040e", path: "#f6ff3a", node: "#ff2a4d", prop: "pixel" },
+        overdrive:{ hill: "#2a0712", ground: "#12040e", path: "#f6ff3a", node: "#ff2a4d", prop: "surge" },
         robot:    { hill: "#3f4855", ground: "#6a7583", path: "#ffc43d", node: "#ff7a1a", prop: "gear" },
         library:  { hill: "#3d2546", ground: "#5a3a28", path: "#e8c37a", node: "#7fe0c4", prop: "books" },
         volcano:  { hill: "#2e1c1c", ground: "#3d2a26", path: "#ff8a2a", node: "#ffcf3f", prop: "cone" },
@@ -302,6 +302,11 @@ const Campaign = (() => {
         cone: r => r() < 0.55
             ? `<path d="M-34 0L-10-40h20L34 0z" fill="#4a2f2a"/><path d="M-10-40h20l-4 8h-12z" fill="#ff8a2a"/><circle cx="4" cy="-52" r="8" fill="#6d5a58" opacity=".7"/><circle cx="-4" cy="-64" r="10" fill="#6d5a58" opacity=".5"/>`
             : `<path d="M-16 0l4-16 12-6 14 8 2 14z" fill="#2a1d1b"/><ellipse cx="20" cy="2" rx="14" ry="4" fill="#ff7a1f" opacity=".85"/>`,
+        // Neon Overdrive: sparking coils, blown screens and snapped cables
+        surge: r => pick3(r, [
+            `<rect x="-5" y="-40" width="10" height="40" fill="#3a1636"/><path d="M-9-8h18M-8-18h16M-7-28h14" stroke="#f6c832" stroke-width="4"/><circle cy="-48" r="9" fill="#a83a6a"/><path d="M0-57l-9-9 6-2-5-10M7-53l11-5-2-6 10-4" fill="none" stroke="#f6ff3a" stroke-width="2.5"/>`,
+            `<g transform="rotate(${(r() * 24 - 12).toFixed(0)})"><rect x="-18" y="-46" width="36" height="46" rx="4" fill="#24102a" stroke="#ff2a4d" stroke-width="2.5"/><rect x="-12" y="-39" width="24" height="18" fill="#3a0a1c"/><path d="M-12-30l7-4 4 8 6-10 7 5" fill="none" stroke="#23f0ff" stroke-width="2"/><path d="M-12-13h24M-12-8h24" stroke="#f6c832" stroke-width="2"/></g>`,
+            `<path d="M-30 0C-24-26-8 4 2-22S18-34 20-44" fill="none" stroke="#6a2450" stroke-width="7" stroke-linecap="round"/><path d="M20-44l8-9-3 11 11-3" fill="none" stroke="#23f0ff" stroke-width="2.5"/><circle cx="20" cy="-44" r="4" fill="#f6ff3a"/>`]),
         // the Celestial Rift: broken marble columns with gold, and black and white feathers
         ruin: r => r() < 0.6
             ? `<rect x="-9" y="-58" width="18" height="58" fill="#cfc4e6"/><path d="M-9 -58 L-3 -66 L3 -60 L9 -68 L9 -58Z" fill="#cfc4e6"/><path d="M-4 -56V-2M2 -56V-2" stroke="#8a7cae" stroke-width="1.4"/><rect x="-13" y="-4" width="26" height="6" fill="#e8c66a"/>`
