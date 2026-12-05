@@ -1360,38 +1360,46 @@
     // =========================================================================================
     // Neon Overdrive: Supercharged Glitch
     // =========================================================================================
-    // Overload Beam: it charges at the left and the top of your board, then a beam fires along the row and another down
-    // the column, white hot, with arcs crackling along them; where they cross, the board goes white
-    D("m-crossbeam", async c => {
-        const ghosts = letterGhosts(c.cells), f = Campaign.fight, hit = (f && f.beamHit) || { row: 0, col: 0 };
-        const cell = Game.cellEl(hit.row, 0) || Game.cellEl(hit.row, hit.col), top = Game.cellEl(0, hit.col) || cell;
-        const b = board(), y = cell ? mid(cell).y : b.top + b.height / 2, x = top ? mid(top).x : b.left + b.width / 2, w = cell ? rect(cell).height : 50;
-        const left = { x: b.left - 46, y }, up = { x, y: b.top - 46 }, charge = K.still() ? 0.02 : 0.45;
-        [left, up].forEach(p => implode(p, { color: "#f6ff3a", r: 90, life: charge, width: 4 }));
-        add({ life: charge, draw(ctx, k) { for (const p of [left, up]) K.haloAt(ctx, p.x, p.y, 20 + 44 * k, "#ff2a4d", k); } });
+    // Overload Cross: it charges at the four corners of your board, then two beams cross it corner to corner, white
+    // hot, with arcs crackling along them; where they meet, the board goes white
+    D("m-overload", async c => {
+        const ghosts = letterGhosts(c.cells), b = board(), ps = pts(c);
+        // the square both diagonals ran through: the one that lines up best with what was hit
+        const size = Game.state.puzzle ? Game.state.puzzle.size : 9, w = b.width / size;
+        let at = { x: b.left + b.width / 2, y: b.top + b.height / 2 }, best = -1;
+        for (let r = 0; r < size; r++) for (let col = 0; col < size; col++) {
+            const el = Game.cellEl(r, col);
+            if (!el) continue;
+            const p = mid(el), n = ps.filter(q => Math.abs(Math.abs(q.x - p.x) - Math.abs(q.y - p.y)) < w * 0.45).length;
+            if (n > best) { best = n; at = p; }
+        }
+        const reach = b.width + 50, lines = [[{ x: at.x - reach, y: at.y - reach }, { x: at.x + reach, y: at.y + reach }], [{ x: at.x + reach, y: at.y - reach }, { x: at.x - reach, y: at.y + reach }]];
+        const clip = ctx => { ctx.beginPath(); ctx.rect(b.left - 34, b.top - 34, b.width + 68, b.height + 68); ctx.clip(); };
+        const corners = [[b.left - 24, b.top - 24], [b.right + 24, b.top - 24], [b.left - 24, b.bottom + 24], [b.right + 24, b.bottom + 24]].map(([x, y]) => ({ x, y })), charge = K.still() ? 0.02 : 0.45;
+        corners.forEach(p => implode(p, { color: "#f6ff3a", r: 70, life: charge, width: 4 }));
+        add({ life: charge, draw(ctx, k) { for (const p of corners) K.haloAt(ctx, p.x, p.y, 16 + 34 * k, "#ff2a4d", k); } });
         await wait(charge * 1000);
         flash("#fff6d0", 220, 0.4);
         FX.shake(12, 380);
-        tone({ f: 2400, f2: 300, type: "sawtooth", d: 0.35, v: 0.04 });
-        const lines = [[left, { x: b.right + 60, y }], [up, { x, y: b.bottom + 60 }]];
         add({ life: 1, draw(ctx, k, t) {
-            const grow = Math.min(1, k * 7), out = k > 0.45 ? (1 - k) / 0.55 : 1;
+            ctx.save(); clip(ctx);
+            const grow = Math.min(1, k * 6), out = k > 0.45 ? (1 - k) / 0.55 : 1;
             ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
             for (const [p, q] of lines) {
                 const e = { x: lerp(p.x, q.x, grow), y: lerp(p.y, q.y, grow) };
-                for (const [lw, col, a] of [[w * 0.95, "#ff2a4d", 0.35], [w * 0.52, "#f6ff3a", 0.75], [w * 0.2, "#ffffff", 1]]) {
-                    ctx.globalAlpha = a * out; ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, lw * out * (1 + 0.12 * Math.sin(t * 60)));
+                for (const [lw, col, al] of [[w * 0.9, "#ff2a4d", 0.35], [w * 0.48, "#f6ff3a", 0.75], [w * 0.18, "#ffffff", 1]]) {
+                    ctx.globalAlpha = al * out; ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, lw * out * (1 + 0.12 * Math.sin(t * 60)));
                     ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(e.x, e.y); ctx.stroke();
                 }
                 ctx.globalAlpha = out;
-                stroke(ctx, jag(p, e, 0.07, 4), 1.6, "#23f0ff", "rgba(35,240,255,.4)");
-                K.haloAt(ctx, p.x, p.y, w * 0.9, "#ffffff", out);
+                stroke(ctx, jag(p, e, 0.05, 5), 1.6, "#23f0ff", "rgba(35,240,255,.4)");
             }
-            K.haloAt(ctx, x, y, w * 2 * out, "#ffffff", out);
+            K.haloAt(ctx, at.x, at.y, w * 2.4 * out, "#ffffff", out);
+            ctx.restore();
         } });
-        spray({ x, y }, 44, { color: ["#ffffff", "#f6ff3a", "#ff2a4d", "#23f0ff"], shape: "square", speed: [140, 520], size: [2, 6], g: 260, life: [0.45, 1] });
+        spray(at, 44, { color: ["#ffffff", "#f6ff3a", "#ff2a4d", "#23f0ff"], shape: "square", speed: [140, 520], size: [2, 6], g: 260, life: [0.45, 1] });
         await wait(300);
-        await leave(ghosts, "smear");
+        await leave(ghosts, "zap");
         await wait(350);
     });
     // Bit Flip: packets of ones and zeroes stream from the machine into the squares; each square flickers through
@@ -1415,25 +1423,6 @@
             })));
         await wait(650);
     });
-    // Hard Defrag: a progress bar fills under the board while blocks of memory fly from square to square
-    D("m-defrag", async c => {
-        await settle();
-        const b = board(), cells = c.cells.filter(x => x.el), life = K.still() ? 0.05 : 1.4;
-        add({ life, draw(ctx, k) {
-            ctx.globalAlpha = fade(k, 0.9);
-            const y = b.bottom + 14, wide = b.width * 0.8, x = b.left + b.width * 0.1;
-            ctx.fillStyle = "#14040c"; ctx.fillRect(x - 3, y - 3, wide + 6, 18);
-            for (let i = 0; i < 24; i++) { if (i / 24 > k * 1.1) break; ctx.fillStyle = i % 5 === 4 ? "#f6ff3a" : "#ff2a4d"; ctx.fillRect(x + i * wide / 24, y, wide / 24 - 2, 12); }
-        } });
-        for (let i = 0; i < 18 && cells.length > 1; i++) {
-            const a = pick(cells).el, z = pick(cells).el;
-            if (a !== z) shot(mid(a), mid(z), { color: pick(["#23f0ff", "#f6ff3a", "#ff2a4d"]), size: 5, life: 0.3, trail: 10 });
-            tone({ f: 200 + (i * 97) % 800, type: "square", d: 0.04, v: 0.02 });
-            await wait(70);
-        }
-        cells.forEach(({ el }) => el.animate([{ transform: "translate(0,0)" }, { transform: "translate(6px,-4px)" }, { transform: "translate(-5px,3px)" }, { transform: "translate(0,0)" }], { duration: 260 }));
-        await wait(350);
-    });
     // Overvolt (on itself): arcs crawl in from all round, the machine swells white, then smoke pours off it
     D("m-overvolt", async c => {
         const o = from(c), life = K.still() ? 0.05 : 0.9;
@@ -1450,5 +1439,116 @@
         await wait(300);
         cloud(o, { colors: ["rgba(90,70,90,.8)", "rgba(40,20,40,.8)"], n: 22, r: 70, life: 1.6, rise: 60 });
         await wait(700);
+    });
+    // Hard Defrag: the letters crack like panes; their pieces tumble out and drift apart
+    D("m-frags", async c => {
+        const ghosts = letterGhosts(c.cells), life = K.still() ? 0.05 : 1.1;
+        for (const { r } of ghosts) {
+            const p = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+            const bits = Array.from({ length: 6 }, (_, i) => ({ a: i / 6 * TAU + rnd(-0.4, 0.4), v: rnd(26, 70), spin: rnd(-7, 7), s: r.width * rnd(0.18, 0.34), col: pick(["#23f0ff", "#f6ff3a", "#ff2a4d"]) }));
+            add({ life, draw(ctx, k) {
+                ctx.globalAlpha = fade(k, 0.6);
+                if (k < 0.18) stroke(ctx, jag({ x: r.left, y: r.top }, { x: r.right, y: r.bottom }, 0.35, 3), 3, "#ffffff", "rgba(35,240,255,.6)");
+                for (const q of bits) {
+                    const d = ease(k) * q.v;
+                    ctx.save(); ctx.translate(p.x + Math.cos(q.a) * d, p.y + Math.sin(q.a) * d + k * k * 20); ctx.rotate(q.spin * k);
+                    ctx.fillStyle = q.col; ctx.strokeStyle = "#14020c"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-q.s / 2, -q.s / 3); ctx.lineTo(q.s / 2, -q.s / 6); ctx.lineTo(-q.s / 8, q.s / 2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+                }
+            } });
+        }
+        FX.shake(7, 260);
+        await leave(ghosts, "pixel", { stagger: 50 });
+        await wait(500);
+    });
+    // Remote Access: a cable snakes from the machine to your board and a second pointer rides down it
+    D("m-remote", async c => {
+        const a = from(c), z = boardMid(), life = K.still() ? 0.05 : 1.3;
+        const path = k => { const q = ease(k); return { x: lerp(a.x, z.x, q) + Math.sin(q * Math.PI * 3) * 46 * (1 - q), y: lerp(a.y, z.y, q) - Math.sin(q * Math.PI) * 90 }; };
+        add({ life, draw(ctx, k) {
+            const upto = Math.min(1, k * 1.5);
+            ctx.globalAlpha = fade(k, 0.75); ctx.lineCap = "round"; ctx.lineJoin = "round";
+            for (const [lw, col] of [[9, "#14020c"], [5, "#ff2a4d"], [1.6, "#ffd8e0"]]) {
+                ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+                for (let i = 0; i <= 40; i++) { const p = path(upto * i / 40); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }
+                ctx.stroke();
+            }
+            const p = path(upto), s = 1.3 + (k > 0.66 ? Math.sin((k - 0.66) * 18) * 0.3 : 0);
+            ctx.save(); ctx.translate(p.x, p.y); ctx.scale(s, s); ctx.fillStyle = "#fff"; ctx.strokeStyle = "#14020c"; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 30); ctx.lineTo(8, 23); ctx.lineTo(13, 35); ctx.lineTo(19, 32); ctx.lineTo(14, 21); ctx.lineTo(24, 20); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+        } });
+        await wait(life * 640);
+        ring(z, { color: "#ff2a4d", r: 150, width: 5, life: 0.6 });
+        spray(z, 20, { color: ["#ffffff", "#ff2a4d"], shape: "square", speed: [90, 280], size: [2, 4], g: 200, life: [0.3, 0.7] });
+        await wait(600);
+    });
+    // Key Swap: keycaps pop off a keyboard under your board and trade places in pairs, over each other
+    D("m-keyswap", async c => {
+        const b = board(), f = Campaign.fight, pairs = Object.entries((f && f.swap) || { E: "R", R: "E", T: "A", A: "T" }).filter(([x, y]) => x < y), life = K.still() ? 0.05 : 1.7;
+        const wide = Math.min(110, b.width / pairs.length), y = b.top + b.height * 0.55;
+        const cap = (ctx, x, yy, ch, col) => { ctx.fillStyle = "#14020c"; ctx.fillRect(x - 23, yy - 20, 46, 46); ctx.fillStyle = col; ctx.fillRect(x - 21, yy - 22, 42, 40); ctx.fillStyle = "#14020c"; ctx.font = "800 24px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(ch, x, yy - 1); };
+        add({ life, draw(ctx, k) {
+            ctx.globalAlpha = fade(k, 0.8);
+            pairs.forEach(([p, q], i) => {
+                const cx = b.left + b.width / 2 + (i - (pairs.length - 1) / 2) * wide, turn = ease(Math.min(1, Math.max(0, (k - 0.2 - i * 0.07) * 2.4))) * Math.PI, rise = Math.min(1, k * 5);
+                const yy = y + (1 - rise) * 120;
+                cap(ctx, cx - Math.cos(turn) * 25, yy - Math.sin(turn) * 56, p, "#f6ff3a");
+                cap(ctx, cx + Math.cos(turn) * 25, yy + Math.sin(turn) * 56, q, "#23f0ff");
+            });
+        } });
+        await wait(life * 450);
+        tone({ f: 523, f2: 784, type: "triangle", d: 0.12, v: 0.05 });
+        FX.shake(6, 220);
+        await wait(life * 450);
+    });
+    // Virus Scan: bugs crawl down both sides of your board and string the scan line between them
+    D("m-sweep", async c => {
+        const b = board(), life = K.still() ? 0.05 : 1.4;
+        add({ life, draw(ctx, k, t) {
+            ctx.globalAlpha = fade(k, 0.8);
+            const y = b.top + ease(Math.min(1, k * 1.4)) * 6;
+            for (const side of [-1, 1]) {
+                const x = side < 0 ? b.left - 20 : b.right + 20, yy = lerp(b.bottom, y, ease(Math.min(1, k * 1.6)));
+                ctx.save(); ctx.translate(x, yy); ctx.strokeStyle = "#14020c"; ctx.lineWidth = 3;
+                for (let i = -1; i <= 1; i++) { const sw = Math.sin(t * 30 + i * 2) * 4; ctx.beginPath(); ctx.moveTo(-18, i * 10 - sw); ctx.lineTo(18, i * 10 + sw); ctx.stroke(); }
+                ctx.fillStyle = "#7be36b"; ctx.beginPath(); ctx.ellipse(0, 0, 12, 16, 0, 0, TAU); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = "#4fbf4a"; ctx.beginPath(); ctx.arc(0, -18, 8, 0, TAU); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = "#ff2a4d"; for (const e of [-3.5, 3.5]) { ctx.beginPath(); ctx.arc(e, -20, 2.4, 0, TAU); ctx.fill(); }
+                ctx.restore();
+            }
+            if (k > 0.65) { ctx.globalCompositeOperation = "lighter"; stroke(ctx, jag({ x: b.left - 14, y }, { x: b.right + 14, y }, 0.015, 5), 3, "#ffffff", "rgba(123,227,107,.7)"); }
+        } });
+        await wait(life * 850);
+    });
+    // Forced Download: packets lift out of your board in a long line and file into the machine
+    D("m-download", async c => {
+        const b = board(), to = from(c), life = K.still() ? 0.02 : 0.7;
+        for (let i = 0; i < 12; i++) {
+            const a = { x: b.left + rnd(0.1, 0.9) * b.width, y: b.top + rnd(0.15, 0.85) * b.height }, col = i % 3 ? "#23f0ff" : "#f6ff3a";
+            setTimeout(() => add({ life, draw(ctx, k) {
+                const q = k * k, x = lerp(a.x, to.x, q), y = lerp(a.y, to.y, q) - Math.sin(k * Math.PI) * 70, s = 9 * (1 - k * 0.5);
+                ctx.globalAlpha = fade(k, 0.85); ctx.fillStyle = col; ctx.strokeStyle = "#14020c"; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.rect(x - s, y - s, s * 2, s * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = "#14020c"; ctx.beginPath(); ctx.moveTo(x - s * 0.55, y - s * 0.1); ctx.lineTo(x + s * 0.55, y - s * 0.1); ctx.lineTo(x, y + s * 0.6); ctx.fill(); ctx.fillRect(x - s * 0.18, y - s * 0.65, s * 0.36, s * 0.6);
+            } }), K.still() ? 0 : i * 65);
+        }
+        await wait(1100);
+        ring(to, { color: "#23f0ff", r: 90, width: 5, life: 0.5 });
+        await wait(400);
+    });
+    // Slot Reels: a lever on the board's side is yanked and coins of light burst from the squares that start to spin
+    D("m-reels", async c => {
+        await settle();
+        const b = board(), life = K.still() ? 0.05 : 1.2, cells = c.cells.filter(x => x.el);
+        add({ life, draw(ctx, k) {
+            const pull = k < 0.35 ? ease(k / 0.35) : 1 - ease(Math.min(1, (k - 0.35) * 2.2)), x = b.right + 24, y = b.top + b.height * 0.5, a = -1.15 + pull * 2.1;
+            ctx.globalAlpha = fade(k, 0.8); ctx.lineCap = "round";
+            const tip = { x: x + Math.cos(a) * 62, y: y + Math.sin(a) * 62 };
+            for (const [lw, col] of [[11, "#14020c"], [6, "#c8d4e4"]]) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tip.x, tip.y); ctx.stroke(); }
+            ctx.fillStyle = "#ff2a4d"; ctx.strokeStyle = "#14020c"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tip.x, tip.y, 13, 0, TAU); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#f6ff3a"; ctx.beginPath(); ctx.arc(x, y, 12, 0, TAU); ctx.fill(); ctx.stroke();
+        } });
+        await wait(life * 380);
+        cells.forEach(({ el }, i) => setTimeout(() => spray(mid(el), 12, { color: ["#f6ff3a", "#ffffff", "#ff2a4d"], shape: "star", speed: [80, 230], size: [3, 6], g: 380, life: [0.4, 0.8] }), K.still() ? 0 : i * 110));
+        await wait(life * 620);
     });
 })();

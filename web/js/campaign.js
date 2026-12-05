@@ -2337,7 +2337,7 @@ const Campaign = (() => {
     // SUPERCHARGED (Supercharged Glitch): it solves in half the time, attacks far more often and with less warning,
     // but every word you finish cracks letters off its board, its targets take one click, and your abilities hit twice
     // as hard
-    const SURGE = { time: 0.5, every: 0.6, windup: 0.8, first: 0.6, knock: 2 };
+    const SURGE = { time: 0.5, every: 0.5, windup: 0.8, first: 0.5, knock: 2 };
     const surged = world => world === "overdrive";
     const BOSS_ASSIST = 1.35;         // with Boss Assist on, the boss takes this much longer, to solve and between attacks
     // (the boss's pace is set from the par times levels had before they got 15% longer: bosses didn't change)
@@ -2371,7 +2371,7 @@ const Campaign = (() => {
     // what each boss move does to you, for the status chips
     const ME_TEXT = { autocorrect: "🔧 Autocorrect", lasers: "🎯 Laser grid", captcha: "🔍 Captcha", powerdrain: "🔋 Keep typing", gaze: "👀 It's watching", wildfire: "🔥 Wildfire", eggs: "🪨 Wyrm eggs",
         splinter: "🌿 Backspace takes the word", nibble: "🐿️ Vowels nibbled", undertow: "🌊 One direction dragged under", trident: "🔱 Trident stuck", breath: "🫧 Holding your breath", tsunami: "🌊 Tsunami coming", stormeye: "🌀 Eye of the storm", clam: "🦪 Giant clam", siren: "🎵 Siren song", maelstrom: "🌀 Maelstrom",
-        quicksand: "🟤 Letters sink", hourglass: "🕰️ Finish a word!", wraps: "📜 Clues wrapped", fuse: "🔥 Fuse lit", thieves: "🐿️ Squirrels have your letters", cluster: "💣 Live acorns", lavacols: "🌋 Lava in your columns", pinecones: "🌲 Prickly squares", sentry: "🐿️ Mistakes feed it",
+        remote: "🖱️ Remote cursor", keyswap: "⌨️ Keys swapped", sweep: "🦠 Virus scan", download: "📥 Downloading", reels: "🎰 Reels spinning", frags: "🧩 Shards loose", quicksand: "🟤 Letters sink", hourglass: "🕰️ Finish a word!", wraps: "📜 Clues wrapped", fuse: "🔥 Fuse lit", thieves: "🐿️ Squirrels have your letters", cluster: "💣 Live acorns", lavacols: "🌋 Lava in your columns", pinecones: "🌲 Prickly squares", sentry: "🐿️ Mistakes feed it",
         rootbind: "🌳 Rooted to your word", sinkhole: "🕳️ Sinkhole", tornado: "🌪️ Tornado loose", tremor: "〰️ It's listening", excavate: "🔍 Letters buried", scales: "🏛️ Being weighed",
         heatrise: "♨️ Rising heat", boulder: "🪨 Boulders", prism: "💎 Prism up", heart: "❤️ Heart beating", crumple: "🗞️ Board crumpled", petals: "🌸 Clues buried", hoot: "🦉 Clues jumbled", sour: "🍋 Letters invisible", sticky: "🍯 Sticky cursor",
         ink: "🦑 Board blurred", whirl: "🌀 Board spinning", freeze: "🥶 Can't type", whiteout: "🌨️ Snowed in", downpour: "🌧️ Letters running", gale: "🌪️ Cursor blown",
@@ -2899,13 +2899,14 @@ const Campaign = (() => {
         }
         for (const [k, v] of Object.entries(f.me)) if (v > 0 && ME_TEXT[k]) {
             const sand = k === "whiteout" && f.world === "dunes";                // (the Sandworm's Sand Dive covers you in sand, not snow)
-            const text = sand ? "🟫 Buried in sand" : ME_TEXT[k];
+            let text = sand ? "🟫 Buried in sand" : ME_TEXT[k];
+            if (k === "keyswap" && f.swap) text = "⌨️ " + Object.entries(f.swap).filter(([a, b]) => a < b).map(([a, b]) => `${a}⇄${b}`).join(", ");
             chips.push(["m-" + k, "", `${text} · ${Math.ceil(v)}s`]);
         }
         if (f.thorns) chips.push(["thorns", "", `🌹 Thorns · ${Math.ceil(f.thorns.t)}s`]);
         if (f.gum) chips.push(["gum", "", `🫧 Gum ×${3 - f.gum.hits} · ${Math.ceil(f.gum.t)}s`]);
         if (f.bombAt) chips.push(["bomb", "", `💣 Bomb · ${Math.ceil(f.bombAt.t)}s`, f.bombAt.t / 8]);
-        if (f.curse) chips.push(["curse", "", `${surged(f.world) ? "🕰️ Crash Timer" : "🦂 Poisoned"} · ${Math.ceil(f.curse.t)}s`, f.curse.t / 15]);
+        if (f.curse) chips.push(["curse", "", `🦂 Poisoned · ${Math.ceil(f.curse.t)}s`, f.curse.t / 15]);
         const now = performance.now(), secs = until => Math.max(0, (until - now) / 1000);
         if (f.barn && f.barn.size) chips.push(["barn", "", `🐚 Barnacles ×${f.barn.size}`]);
         if (f.stash && f.stash.size) chips.push(["stash", "", `🌰 Buried ×${f.stash.size}`]);
@@ -3124,7 +3125,7 @@ const Campaign = (() => {
         f.combo = f.me.comboban > 0 ? 1 : f.buff.lucky > 0 || now - f.lastWordAt < COMBO_GAP ? f.combo + 1 : 1;
         f.myWords = (f.myWords || 0) + 1;
         f.lastMyWord = cells;
-        if (f.curse) { f.curse = null; bossLose(2); floatText(surged(f.world) ? "Timer stopped! The crash hits the machine 🕰️" : "Cured! The poison flows back into the boss 🦂", true); }
+        if (f.curse) { f.curse = null; bossLose(2); floatText("Cured! The poison flows back into the boss 🦂", true); }
         if (f.wish) { f.wish = false; bossLose(cells.length); floatText(`Wish granted! The boss loses ${cells.length} letters 🌠`, true); Powers.aura(bossBoardEl(), ["🌠", "✨"], "pop", 10, 900); }
         counterOnWord();
         if (surged(f.world) || f.buff.critical > 0) {
@@ -3611,8 +3612,8 @@ const Campaign = (() => {
         trident: "Break the trident", tornado: "Click it 4×", sanddive: "Click off the sand", sandball: "Click the ball 3×", lavacols: "Finish a word through it",
         stash: "Click each mound 3×", splinter: "Mind your Backspace", shellgame: "Click a swapped square", nibble: "Click a clue", maelstrom: "Finish 2 words", undertow: "Finish a word the other way",
         drown: "Retype them", quicksand: "Finish words fast", hourglass: "Finish a word", wraps: "Finish words to unwrap",
-        crust: "Click it 5×", boulder: "Drag the rocks off", prism: "Finish 2 words", heart: "Strike it on the beat", faultline: "Click the crack 2×", slag: "Click each 2×", fuse: "Finish a word", crossbeam: "Click the target", bitflip: "Click a flipped square",
-        defrag: "Click a shuffled square", overvolt: "Click the gauge", rubout: "Click the eraser", crumple: "Click a fold", inkblot: "Click the blot 6×", nobackspace: "Click the cap",
+        crust: "Click it 5×", boulder: "Drag the rocks off", prism: "Finish 2 words", heart: "Strike it on the beat", faultline: "Click the crack 2×", slag: "Click each 2×", fuse: "Finish a word", overload: "Click the target", remote: "Switch words before it locks", keyswap: "Finish 2 words", sweep: "Type ahead of the line", download: "Type right letters", reels: "Stop each on its letter", frags: "Drag the shards home", bitflip: "Click a flipped square",
+        overvolt: "Click the gauge", rubout: "Click the eraser", crumple: "Click a fold", inkblot: "Click the blot 6×", nobackspace: "Click the cap",
         fakecheck: "Click a marked square", thorns: "Click a thorn 4×", petals: "Click the clues 6×", minion: "Click the aphid", drain: "Finish 2 words", seal: "Click the weeds 7×",
         hoot: "Click a clue", acorns: "Click the branch", darkcreep: "Finish words", ambush: "Catch the feather", steal: "Slap the paw", sour: "Finish words",
         sticky: "Double-click the board 2×", jitter: "Keep solving", bubble: "Click the gum 3×", fumble: "Finish words", ink: "Click the board", whirl: "Click the whirlpool",
@@ -3721,9 +3722,8 @@ const Campaign = (() => {
         sandball: { look: "spiral", hits: 3, back: () => { Game.giveLetters(3); return "You broke the sand ball: its letters are yours (3 right letters)"; } },
         maelstrom: { look: "swirl", hits: 2, back: () => { bossStun(2); return "The whirlpool turns on Poseidon: dizzy for 2s"; } },
         faultline: { look: "crack", hits: 2, back: () => { bossStun(2); return "You braced the fault: it splits under the Lava Beast instead (2s)"; } },
-        crossbeam: { look: "target", hits: 2, back: () => { const n = bossLoseRows(1) + bossLoseCol(); fight.rays = null; fight.lanceCol = null; return `The beams turn on the machine: it loses a row and a column (${n} letters)`; } },
-        overvolt: { look: "gauge", hits: 2, back: () => { bossStun(4); return "You blew its fuse: the surge fries it instead (4s)"; } },
-        defrag: { look: "wheel", hits: 2, back: () => { bossLoseWord(); return "Defrag cancelled: it loses its own word"; } }
+        overload: { look: "target", hits: 2, back: () => { const n = bossLoseDiagonals(); fight.xbeam = null; return `The beams turn on the machine: it loses both its diagonals (${n} letters)`; } },
+        overvolt: { look: "gauge", hits: 2, back: () => { bossStun(4); return "You blew its fuse: the surge fries it instead (4s)"; } }
     };
     let interceptEl = null;
     // the target turns up somewhere random on the screen, drifts about, and jumps somewhere new after every hit
@@ -3914,7 +3914,7 @@ const Campaign = (() => {
             if (!f.lava.size) f.me.lavacols = 0;
         }
         if (f.me.holylight > 0 && (f.holyShrink = (f.holyShrink || 0) + 1) >= 3) { f.me.holylight = 0; floatText("The light went out! 💫"); }
-        for (const [k, msg] of [["drain", "Board watered! 🌱"], ["lasers", "Grid shut down! 🎯"], ["siren", "The sirens fall silent 🐚"], ["maelstrom", "The whirlpool stills 🌊"], ["prism", "The prism shatters 💎"], ["tithe", "Tithe broken! 🪙"], ["ascend", "Your letters came back down 🕊️"]]) if (f.me[k] > 0) {
+        for (const [k, msg] of [["drain", "Board watered! 🌱"], ["lasers", "Grid shut down! 🎯"], ["keyswap", "Your keys are back ⌨️"], ["siren", "The sirens fall silent 🐚"], ["maelstrom", "The whirlpool stills 🌊"], ["prism", "The prism shatters 💎"], ["tithe", "Tithe broken! 🪙"], ["ascend", "Your letters came back down 🕊️"]]) if (f.me[k] > 0) {
             if ((f.taps["w-" + k] = (f.taps["w-" + k] || 0) + 1) >= 2) { f.me[k] = 0; f.taps["w-" + k] = 0; floatText(msg); }   // two words
             else floatText("1 more word!");
         }
@@ -3936,8 +3936,9 @@ const Campaign = (() => {
         f.ambush = false;
         f.windupMax = f.windup;
         const kind = f.pending.kind;
-        f.rays = kind === "judgment" ? rayRows() : kind === "crossbeam" ? rayRows(1) : null;   // Judgment Rays, Overload Beam: the rows light up
-        f.lanceCol = kind === "lance" || kind === "crossbeam" ? lanceCol() : null;    // Seraph's Lance, Overload Beam: so does the column
+        f.rays = kind === "judgment" ? rayRows() : null;             // Judgment Rays: the rows light up
+        f.xbeam = kind === "overload" ? crossSpot() : null;          // Overload Cross: both diagonals light up
+        f.lanceCol = kind === "lance" ? lanceCol() : null;           // Seraph's Lance: so does the column
         const portrait = portraitEl();
         if (portrait) U.restart(portrait, "charge");
         Powers.chargeSound(f.world);
@@ -4377,11 +4378,10 @@ const Campaign = (() => {
             case "haste": f.boss.haste = Math.max(f.boss.haste || 0, dur); break;
             case "powerup": f.powerNext = true; break;
             // Supercharged Glitch's own moves
-            case "crossbeam": {                                                   // Overload Beam: a row and a column (finished words hold with Frost Armor)
-                const row = f.rays && f.rays.length ? f.rays[0] : rayRows(1)[0], col = f.lanceCol != null ? f.lanceCol : lanceCol(), keep = armor ? safeCells() : new Set();
-                f.beamHit = { row, col };
-                Game.setLetters(scopeAll().filter(([r, c]) => (r === row || c === col) && g.letters[r][c] && !Game.isLocked(r, c) && !keep.has(r + "," + c)).map(([r, c]) => [r, c, ""]));
-                f.rays = null; f.lanceCol = null;
+            case "overload": {                                                   // Overload Cross: both diagonals through a square (finished words hold with Frost Armor)
+                const at = f.xbeam || crossSpot(), keep = armor ? safeCells() : new Set();
+                Game.setLetters(diagonals(at).filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !keep.has(r + "," + c)).map(([r, c]) => [r, c, ""]));
+                f.xbeam = null;
                 break;
             }
             case "bitflip": {                                                     // Bit Flip: right letters slip to the next letter along
@@ -4390,21 +4390,12 @@ const Campaign = (() => {
                 Game.setLetters([...loose, ...(armor ? [] : held)].slice(0, armor ? Math.ceil(mv.d / 2) : mv.d).map(([r, c]) => [r, c, String.fromCharCode(65 + (g.letters[r][c].charCodeAt(0) - 64) % 26)]));
                 break;
             }
-            case "defrag": {                                                      // Hard Defrag: the letters inside three unfinished words, out of order
-                const safe = safeCells(), loose = ([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !safe.has(r + "," + c), used = new Set(), sets = [];
-                let n = 0;
-                for (const w of shuffle(wordsOf())) {
-                    const cells = Game.cellsOf(w).filter(x => loose(x) && !used.has(x[0] + "," + x[1]));
-                    const was = cells.map(([r, c]) => g.letters[r][c]);
-                    if (new Set(was).size < 2) continue;
-                    let mixed = shuffle([...was]);
-                    if (mixed.every((ch, i) => ch === was[i])) mixed = was.slice(1).concat(was[0]);
-                    cells.forEach(([r, c], i) => { used.add(r + "," + c); if (mixed[i] !== was[i]) sets.push([r, c, mixed[i]]); });
-                    if (++n >= (armor ? 1 : mv.d)) break;
-                }
-                Game.setLetters(sets);
-                break;
-            }
+            case "remote": f.me.remote = dur; f.rc = { entry: null, wait: 0.5, t: 0, len: armor ? 4.6 : 3.2 }; break;      // see glitchTick
+            case "keyswap": f.me.keyswap = dur; f.swap = swapPairs(armor ? 2 : 3); break;
+            case "sweep": f.me.sweep = dur; f.scan = { pos: -0.7, row: -1, safe: new Set(), rate: g.puzzle.size / 6.5, bite: armor ? 1 : 2 }; break;
+            case "download": f.me.download = dur; f.dl = { v: 0, rate: 1 / (dur * (armor ? 0.9 : 0.72)) }; break;
+            case "reels": startReels(f, armor ? 3 : 4); if (f.reels) f.me.reels = dur; break;
+            case "frags": startFrags(f, armor ? 3 : 5); if (f.frags) f.me.frags = dur; break;
             case "overvolt":                                                      // Overvolt: a burst of letters, then it burns out
                 for (let i = 0; i < Math.round(mv.d * (armor ? 0.5 : 1)); i++) { const empty = bossNextEmpty(); if (!empty) break; write(empty); }
                 refreshDone();
@@ -5690,6 +5681,7 @@ const Campaign = (() => {
         drawSea();
         drawDunes();
         drawCave();
+        drawGlitch();
         board.classList.toggle("fx-smudge", on("sour"));
         board.classList.toggle("fx-frozen", on("freeze"));
         board.classList.toggle("fx-wilt", on("drain"));
@@ -5765,8 +5757,12 @@ const Campaign = (() => {
             fxSet(cell, "bomb-zone", !!(f && f.bombAt && Math.abs(f.bombAt.r - r) <= 2 && Math.abs(f.bombAt.c - c) <= 2));
             fxSet(cell, "glitch-open", glitches.has(id));
             fxSet(cell, "shift-open", !!slid && slid.has(id));
-            fxSet(cell, "ray-target", !!(f && f.pending && ["judgment", "crossbeam"].includes(f.pending.kind) && f.rays && f.rays.includes(r)));
-            fxSet(cell, "lance-target", !!(f && f.pending && ["lance", "crossbeam"].includes(f.pending.kind) && f.lanceCol === c));
+            fxSet(cell, "ray-target", !!(f && f.pending && f.pending.kind === "judgment" && f.rays && f.rays.includes(r)));
+            fxSet(cell, "x-target", !!(f && f.pending && f.pending.kind === "overload" && f.xbeam && Math.abs(r - f.xbeam[0]) === Math.abs(c - f.xbeam[1])));
+            fxSet(cell, "lance-target", !!(f && f.pending && f.pending.kind === "lance" && f.lanceCol === c));
+            fxSet(cell, "scan-safe", on("sweep") && !!f.scan && f.scan.safe.has(r) && r > f.scan.row);
+            fxSet(cell, "reel-held", !!f && !!f.reels && f.reels.has(id));
+            fxSet(cell, "frag-home", !!f && !!f.frags && f.frags.some(s => s.r === r && s.c === c));
             setVar(cell, "--sx", on("shatter") ? ((r % 2 ? 1 : -1) * (6 + (c % 3) * 3)) + "px" : "0px");
             fxSet(cell, "shattered", on("shatter"));
             // Haunting: fake letters in empty squares that look exactly like real ones
@@ -5794,6 +5790,244 @@ const Campaign = (() => {
         for (const b of [...birds]) if (b.puzzle !== Game.state.puzzle) dropBird(b);
         if (birds.length && !on("ascend") && !on("thieves")) for (const b of [...birds]) if (b.held) flyAway(b);
     }
+    // ---- Supercharged Glitch: the machine's own tricks ----
+    // A hijacked cursor that locks onto your word, keys swapped in pairs, a scan line that deletes from rows you haven't
+    // vouched for, a download of your letters, letters set spinning like reels, and letters torn into shards.
+    const glitchSound = (f, f2, d = 0.16, v = 0.09, type = "sine", t = 0) => Sound.tone({ t, f, f2, d, v, type, boss: true });
+    const rightLoose = () => looseLetters().filter(([r, c]) => Game.state.letters[r][c] === Game.state.puzzle.solution[r][c]);
+    // letters worth taking, unfinished words first
+    function prize(count) {
+        const safe = safeCells(), open = rightLoose(), free = open.filter(([r, c]) => !safe.has(r + "," + c)), held = open.filter(([r, c]) => safe.has(r + "," + c));
+        return [...some(free, count), ...some(held, count)].slice(0, count);
+    }
+    const diagonals = ([row, col]) => scopeAll().filter(([r, c]) => Math.abs(r - row) === Math.abs(c - col));
+    // the square whose two diagonals hold the most of your letters
+    function crossSpot() {
+        const g = Game.state;
+        let best = null, most = -1;
+        for (const at of scopeAll()) {
+            const n = diagonals(at).filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c)).length + Math.random() * 0.6;
+            if (n > most) { most = n; best = at; }
+        }
+        return best;
+    }
+    function bossLoseDiagonals() {
+        const n = fight.letters.length, hit = bossFilled().filter(([r, c]) => r === c || r + c === n - 1);
+        wipe(hit, true); refreshDone();
+        return hit.length;
+    }
+    // Key Swap: pairs made from the letters you still need most
+    function swapPairs(count) {
+        const g = Game.state, need = {};
+        scopeAll().forEach(([r, c]) => { if (g.letters[r][c] !== g.puzzle.solution[r][c]) need[g.puzzle.solution[r][c]] = (need[g.puzzle.solution[r][c]] || 0) + 1 + Math.random(); });
+        const ranked = [...Object.keys(need).sort((a, b) => need[b] - need[a]), ...some([..."EAOTRSLNIC"], 10)];
+        const picked = [...new Set(ranked)].slice(0, count * 2), pairs = {};
+        for (let i = 0; i + 1 < picked.length; i += 2) { pairs[picked[i]] = picked[i + 1]; pairs[picked[i + 1]] = picked[i]; }
+        return pairs;
+    }
+    const swapped = key => (fight && fight.me.keyswap > 0 && fight.swap ? fight.swap[key] || null : null);
+    function startReels(f, count) {
+        const g = Game.state;
+        const empties = scopeAll().filter(([r, c]) => !g.letters[r][c] && !Game.isLocked(r, c));
+        const spots = [...prize(count), ...some(empties, count)].slice(0, count);
+        if (!spots.length) return;
+        f.reels = new Map(spots.map(([r, c]) => {
+            const ch = g.puzzle.solution[r][c], others = some([..."ABCDEFGHIKLMNOPRSTUWY"].filter(x => x !== ch), 2);
+            return [r + "," + c, { r, c, faces: some([ch, ...others], 3), i: Math.floor(Math.random() * 3), acc: Math.random() * 0.4, every: f.buff.armor > 0 ? 0.85 : 0.6 }];
+        }));
+        Game.setLetters(spots.map(([r, c]) => [r, c, ""]));
+        f.unmarked = true;                                                   // (no clicking them back: stop the reel)
+    }
+    function stopReel(id) {
+        const f = fight, reel = f && f.reels && f.reels.get(id);
+        if (!fightOn() || !reel) return;
+        const face = reel.faces[reel.i % 3], good = face === Game.state.puzzle.solution[reel.r][reel.c];
+        f.reels.delete(id);
+        duneDrop("reel" + id, good ? "burst" : "leaving");
+        if (good) { Game.fillCells([[reel.r, reel.c]]); glitchSound(1175, 1568, 0.22, 0.1); }
+        else { Game.setLetters([[reel.r, reel.c, face]]); glitchSound(220, 150, 0.25, 0.12, "triangle"); floatText(`It stopped on ${face}`, false); }
+        if (!f.reels.size) { f.reels = null; f.me.reels = 0; }
+        applyMe(); drawFight();
+    }
+    // Hard Defrag: shards of your letters scattered over the board, each to be dragged back to its own square
+    function startFrags(f, count) {
+        const g = Game.state, spots = prize(count);
+        if (!spots.length) return;
+        const cells = some(scopeAll().filter(([r, c]) => !spots.some(([y, x]) => y === r && x === c)), spots.length), n = g.puzzle.size;
+        f.frags = spots.map(([r, c], i) => {
+            const [y, x] = cells[i] || [i, n - 1 - i];
+            return { key: "frag" + r + "-" + c, r, c, ch: g.letters[r][c], x: (x + 0.5) / n, y: (y + 0.5) / n, tilt: Math.round(U.rand(-28, 28)), cut: i % 4 };
+        });
+        Game.setLetters(spots.map(([r, c]) => [r, c, ""]));
+        f.unmarked = true;
+    }
+    function makeShard(s) {
+        const el = U.el("button", { type: "button", class: "gl-shard cut" + s.cut, "aria-label": `Shard of the letter ${s.ch}: drag it back to its square`, html: `<i></i><b>${s.ch}</b>` });
+        Object.assign(el.style, { left: s.x * 100 + "%", top: s.y * 100 + "%" });
+        el.style.setProperty("--tilt", s.tilt + "deg");
+        let held = false, last = null, rolling = 0;
+        const spot = e => { last = { clientX: e.clientX, clientY: e.clientY }; const w = el.parentNode.getBoundingClientRect(); s.x = U.clamp((e.clientX - w.left) / w.width, 0.04, 0.96); s.y = U.clamp((e.clientY - w.top) / w.height, 0.02, 0.98); Object.assign(el.style, { left: s.x * 100 + "%", top: s.y * 100 + "%" }); };
+        // on a small screen the shard's home may be under the keyboard: dragging it down onto the keyboard scrolls the page
+        const roll = () => {
+            if (!held || !el.isConnected) return;
+            const keys = document.getElementById("keyboard").getBoundingClientRect(), floor = keys.height ? keys.top : innerHeight;
+            const way = !last ? 0 : last.clientY > floor - 6 ? 5 : last.clientY < 46 ? -5 : 0;
+            if (way) { const was = scrollY; scrollBy(0, way); if (scrollY !== was) spot(last); }
+            rolling = requestAnimationFrame(roll);
+        };
+        el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); held = true; last = null; el.classList.add("held"); try { el.setPointerCapture(e.pointerId); } catch (err) { /* a made-up pointer */ } glitchSound(660, 880, 0.08, 0.05); cancelAnimationFrame(rolling); roll(); });
+        el.addEventListener("pointermove", e => { if (held) spot(e); });
+        const drop = e => {
+            if (!held) return;
+            held = false; el.classList.remove("held");
+            homeShard(e.clientX, e.clientY, s);
+        };
+        el.addEventListener("pointerup", drop);
+        el.addEventListener("pointercancel", () => { held = false; el.classList.remove("held"); });
+        el.addEventListener("click", e => e.stopPropagation());
+        // by keyboard: Enter sends it home
+        el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); homeShard(null, null, s); } });
+        return el;
+    }
+    function homeShard(x, y, s) {
+        const f = fight;
+        if (!fightOn() || !f.frags) return;
+        const under = h => { const el = Game.cellEl(h.r, h.c); if (!el) return false; const b = el.getBoundingClientRect(), m = b.width * 0.3; return x >= b.left - m && x <= b.right + m && y >= b.top - m && y <= b.bottom + m; };
+        const home = x == null ? s : f.frags.find(h => h.ch === s.ch && under(h));
+        if (!home) { if (f.frags.some(under)) { floatText("That shard belongs somewhere else", false); glitchSound(240, 170, 0.18, 0.09, "triangle"); } return; }
+        if (home !== s) { const spare = { r: s.r, c: s.c }; Object.assign(s, { r: home.r, c: home.c }); Object.assign(home, spare); }
+        f.frags = f.frags.filter(h => h !== s);
+        duneDrop(s.key, "burst");
+        Game.setLetters([[s.r, s.c, s.ch]]);
+        glitchSound(784, 1175, 0.18, 0.09);
+        if (!f.frags.length) { f.frags = null; f.me.frags = 0; floatText("Defragged! 🧩"); }
+        applyMe(); drawFight();
+        Game.checkWin();
+    }
+    function remoteFire(f, g) {
+        const rc = f.rc, e = rc.entry;
+        rc.entry = null; rc.wait = 0.9;
+        if (currentMyEntry() !== e) { bossLose(1); floatText("Dodged! It hits itself"); glitchSound(523, 1047, 0.2, 0.08); duneDrop("remote", "missed"); return; }
+        const cells = Game.cellsOf(e).filter(([r, c]) => !Game.isLocked(r, c));
+        const held = cells.filter(([r, c]) => g.letters[r][c]), count = f.buff.armor > 0 ? 1 : 3;
+        const sets = held.length ? some(held, count).map(([r, c]) => [r, c, ""]) : some(cells, 2).map(([r, c]) => [r, c, wrongLetter(g.puzzle.solution[r][c])]);
+        bossWipe(sets);
+        sets.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) Powers.aura(el, ["⚡", "▩"], "pop", 5, 500); });
+        duneDrop("remote", "burst");
+        FX.shake(8, 260);
+        glitchSound(150, 55, 0.35, 0.22, "triangle");
+        floatText("Remote hit your word", false);
+    }
+    function glitchTick(f, g, dt) {
+        if (f.rc && !(f.me.remote > 0)) { f.rc = null; duneDrop("remote"); }
+        else if (f.rc) {
+            const rc = f.rc;
+            if (!rc.entry) { if ((rc.wait -= dt) <= 0) { rc.entry = currentMyEntry(); rc.t = rc.len; glitchSound(740, 988, 0.1, 0.07); } }
+            else { const was = Math.ceil(rc.t); if ((rc.t -= dt) <= 0) remoteFire(f, g); else if (Math.ceil(rc.t) !== was) glitchSound(740 + (3 - was) * 140, null, 0.06, 0.07); }
+        }
+        if (f.swap && !(f.me.keyswap > 0)) f.swap = null;
+        if (f.scan && !(f.me.sweep > 0)) f.scan = null;
+        else if (f.scan) {
+            const sc = f.scan, n = g.puzzle.size;
+            sc.pos += sc.rate * dt;
+            while (sc.row < Math.min(n - 1, Math.floor(sc.pos))) {
+                const r = ++sc.row;
+                if (sc.safe.has(r)) continue;
+                const safe = safeCells(), here = looseLetters().filter(([y, x]) => y === r && !safe.has(y + "," + x)), gone = some(here, sc.bite);
+                if (!gone.length) continue;
+                bossWipe(gone.map(([y, x]) => [y, x, ""]));
+                gone.forEach(([y, x]) => { const el = Game.cellEl(y, x); if (el) Powers.aura(el, ["▩", "✨"], "rise", 4, 500); });
+                glitchSound(196, 98, 0.18, 0.13, "triangle");
+            }
+            if (sc.pos >= n + 0.3) { sc.pos = -0.7; sc.row = -1; sc.safe.clear(); glitchSound(1568, null, 0.2, 0.05); }
+        }
+        if (f.dl && !(f.me.download > 0)) { f.dl = null; duneDrop("download", "failed"); bossLose(2); floatText("Download failed! The boss loses 2"); }
+        else if (f.dl) {
+            if ((f.dl.v += f.dl.rate * dt) >= 1) {
+                const taken = prize(f.buff.armor > 0 ? 3 : 6);
+                f.dl = null; f.me.download = 0;
+                duneDrop("download", "burst");
+                bossWipe(taken.map(([r, c]) => [r, c, ""]));
+                taken.forEach(([r, c], i) => { const el = Game.cellEl(r, c), to = bossBoardEl(); if (el && to) setTimeout(() => Powers.fly(U.center(el), U.center(to), "▒", "arc", 600, "#23f0ff"), i * 70); });
+                for (let i = 0; i < taken.length; i++) { const empty = bossNextEmpty(); if (!empty) break; write(empty); }
+                refreshDone();
+                FX.shake(10, 340);
+                floatText(`Downloaded: ${taken.length} letters are the boss's now`, false);
+            }
+        }
+        if (f.reels && !(f.me.reels > 0)) { for (const id of f.reels.keys()) duneDrop("reel" + id); f.reels = null; floatText("The reels went blank", false); }
+        else if (f.reels) {
+            for (const [id, reel] of f.reels) {
+                if (g.letters[reel.r][reel.c]) { f.reels.delete(id); duneDrop("reel" + id); continue; }
+                if ((reel.acc += dt) >= reel.every) { reel.acc -= reel.every; reel.i++; }
+            }
+            if (!f.reels.size) { f.reels = null; f.me.reels = 0; }
+        }
+        if (f.frags && !(f.me.frags > 0)) { f.frags.forEach(s => duneDrop(s.key)); f.frags = null; floatText("The shards are gone", false); }
+        else if (f.frags) {
+            for (const s of f.frags.filter(s => g.letters[s.r][s.c])) duneDrop(s.key);
+            f.frags = f.frags.filter(s => !g.letters[s.r][s.c]);
+            if (!f.frags.length) { f.frags = null; f.me.frags = 0; }
+        }
+    }
+    let keysMarked = false;
+    function drawGlitch() {
+        const f = fight, g = Game.state, live = !!(f && g.cells && g.puzzle);
+        const box = (el, cells) => {                                         // lay an overlay over some squares
+            const spots = cells.map(([r, c]) => onWrap(el.parentNode, Game.cellEl(r, c)));
+            const l = Math.min(...spots.map(p => p.x - p.w / 2)), r = Math.max(...spots.map(p => p.x + p.w / 2)), t = Math.min(...spots.map(p => p.y - p.h / 2)), b = Math.max(...spots.map(p => p.y + p.h / 2));
+            const sig = [l, t, r, b].map(v => v.toFixed(3)).join();
+            if (el.dataset.at !== sig) { el.dataset.at = sig; Object.assign(el.style, { left: l * 100 + "%", top: t * 100 + "%", width: (r - l) * 100 + "%", height: (b - t) * 100 + "%" }); }
+        };
+        if (live && f.rc && f.rc.entry) {
+            const el = duneEl("remote", () => U.el("div", { class: "gl-remote", "aria-hidden": "true", html: '<i></i><i></i><i></i><i></i><b></b><svg viewBox="0 0 32 32"><path d="M8 3V25L14 19L18 29L23 27L19 18L27 17Z" fill="#fff" stroke="#14020c" stroke-width="2.5" stroke-linejoin="round"/></svg>' }));
+            if (el) {
+                box(el, Game.cellsOf(f.rc.entry));
+                const say = String(Math.max(1, Math.ceil(f.rc.t))), tag = el.querySelector("b");
+                if (tag.textContent !== say) tag.textContent = say;
+                el.classList.toggle("late", f.rc.t < 1.1);
+            }
+        } else duneDrop("remote");
+        if (live && f.swap && f.me.keyswap > 0) {
+            duneEl("keys", () => U.el("div", { class: "gl-keys", role: "status", "aria-label": "Keys swapped in pairs" }, ...Object.entries(f.swap).filter(([a, b]) => a < b).map(([a, b]) => U.el("span", {}, U.el("kbd", { text: a }), U.el("i", { text: "⇄" }), U.el("kbd", { text: b })))));
+        } else duneDrop("keys");
+        // the on-screen keyboard says what each swapped key now types
+        const swaps = live && f.swap && f.me.keyswap > 0 ? f.swap : null;
+        if (swaps || keysMarked) {
+            keysMarked = !!swaps;
+            for (const k of document.querySelectorAll("#keyboard .key[data-key]")) {
+                const to = (swaps && swaps[k.dataset.key]) || "";
+                if ((k.dataset.swap || "") !== to) { if (to) k.dataset.swap = to; else delete k.dataset.swap; }
+            }
+        }
+        if (live && f.scan) {
+            const el = duneEl("scan", () => U.el("div", { class: "gl-scan", "aria-hidden": "true", html: "<i></i><b>SCANNING</b>" }));
+            if (el) { const a = onWrap(el.parentNode, Game.cellEl(0, 0)), z = onWrap(el.parentNode, Game.cellEl(g.puzzle.size - 1, 0)), k = (f.scan.pos + 0.5) / g.puzzle.size; el.style.top = ((a.y - a.h / 2) + (z.y + z.h / 2 - a.y + a.h / 2) * U.clamp(k, -0.02, 1.02)) * 100 + "%"; }
+        } else duneDrop("scan");
+        if (live && f.dl) {
+            const el = duneEl("download", () => U.el("div", { class: "gl-download", role: "meter", "aria-label": "Forced download", html: "<b></b><span><i></i></span>" }));
+            if (el) {
+                const k = U.clamp(f.dl.v, 0, 1), say = `Downloading Your Letters ${Math.floor(k * 100)}%`, head = el.querySelector("b");
+                if (head.textContent !== say) head.textContent = say;
+                el.querySelector("i").style.transform = `scaleX(${k.toFixed(3)})`;
+                el.classList.toggle("late", k > 0.72);
+            }
+        } else duneDrop("download");
+        if (live && f.reels) for (const [id, reel] of f.reels) {
+            const el = duneEl("reel" + id, () => pressable(U.el("button", { type: "button", class: "gl-reel", html: "<i></i><b></b><i></i>" }), () => stopReel(id)));
+            if (!el) continue;
+            box(el, [[reel.r, reel.c]]);
+            const face = reel.faces[reel.i % 3];
+            if (el.dataset.face !== face + reel.i) {
+                el.dataset.face = face + reel.i;
+                const [up, mid, down] = el.children;
+                up.textContent = reel.faces[(reel.i + 1) % 3]; mid.textContent = face; down.textContent = reel.faces[(reel.i + 2) % 3];
+                el.setAttribute("aria-label", `Spinning reel showing ${face}: click to stop it`);
+                U.restart(el, "tick");
+            }
+        }
+        if (live && f.frags) for (const s of f.frags) duneEl(s.key, () => makeShard(s));
+    }
     // the Cannonball's blast: a 5x5 area round the square it sits on
     const blastArea = (r, c) => [-2, -1, 0, 1, 2].flatMap(dr => [-2, -1, 0, 1, 2].map(dc => [r + dr, c + dc]));
     function clearMe(keepShield = false) {
@@ -5812,6 +6046,10 @@ const Campaign = (() => {
             const dug = keepShield && f.stash ? [...f.stash].map(([id, s]) => [...id.split(",").map(Number), s.ch]) : [];
             f.stash = null; f.crust = null; f.slag = null; f.trident = null; f.air = null; f.gasp = null; f.wave = null; f.eye = null; f.clam = null; f.sands = null; f.hourOn = null; f.wrapped = null; f.fuseCells = null; f.underDir = null;
             if (dug.length) Game.setLetters(dug.filter(([r, c]) => !Game.state.letters[r][c]));
+            // (Clear Water gives back what's spinning or in shards)
+            const loose = keepShield ? [...(f.reels ? [...f.reels.keys()].map(id => id.split(",").map(Number)) : []), ...(f.frags || []).map(s => [s.r, s.c])] : [];
+            f.rc = null; f.swap = null; f.scan = null; f.dl = null; f.reels = null; f.frags = null; f.xbeam = null;
+            if (loose.length) Game.setLetters(loose.filter(([r, c]) => !Game.state.letters[r][c]).map(([r, c]) => [r, c, Game.state.puzzle.solution[r][c]]));
             f.boulders = null; f.heart = null; f.nuts = null; f.autoFix = null; f.autoDone = null; f.laser = null; f.cap = null; f.capMax = 0; f.drained = false; f.gz = null; f.fire = null; f.eggs = null; f.lings = null;
         }
         removeMinion();
@@ -5831,7 +6069,7 @@ const Campaign = (() => {
         if (fight) fight.rays = null;
         if (board) board.classList.remove("fx-smudge", "fx-frozen");
         flareEl.classList.remove("on");
-        document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "cracked", "wyrmling", "buried", "crusted", "slagged", "anchored", "stormed", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "sanded", "under-rock", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
+        document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "cracked", "wyrmling", "buried", "crusted", "slagged", "anchored", "stormed", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "sanded", "under-rock", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong", "x-target", "scan-safe", "reel-held", "frag-home"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
         document.querySelectorAll("#board .ghost-ltr, #board .mask-ltr").forEach(n => n.remove());
         if (savedClues) {
             document.querySelectorAll(".clues .clue-text").forEach((n, i) => { if (savedClues[i] != null) n.textContent = savedClues[i]; });
@@ -5852,6 +6090,8 @@ const Campaign = (() => {
         if (f.me.lavacols > 0 && f.lava && f.lava.has(g.col)) return "lava";
         if (f.me.pinecones > 0 && f.prickly && f.prickly.has(here)) return "thorns";
         if (underRock(here)) return "rock";
+        if (f.reels && f.reels.has(here)) return "reel";
+        if (f.frags && f.frags.some(s => s.r + "," + s.c === here)) return "shard";
         if (f.barn && f.barn.has(here)) return "barnacle";
         if (f.stash && f.stash.has(here)) return "buried";
         if (f.crust && f.crust.has(here)) return "crust";
@@ -5893,6 +6133,8 @@ const Campaign = (() => {
         if (why === "taken") floatText(fight.me.thieves > 0 ? "A squirrel has this letter: catch it and click it twice" : "An angel bird has this letter: click the bird 3 times to get it back", false);
         if (why === "barnacle") floatText("A barnacle! Click it twice to knock it off", false);
         if (why === "buried") floatText("Buried! Click the mound to dig", false);
+        if (why === "reel") floatText("It's still spinning! Click it to stop it", false);
+        if (why === "shard") floatText("That letter is in shards: drag it home", false);
         if (why === "rock") floatText("A boulder is on it! Drag it off the board", false);
         if (why === "crust") floatText("Black glass! Type a right letter beside it, or click it", false);
         if (why === "slag") floatText("A false letter! Click it twice to shatter it", false);
@@ -5921,8 +6163,9 @@ const Campaign = (() => {
         const f = fight;
         if (/^[a-zA-Z]$/.test(e.key)) {
             lastKeyAt = performance.now();
-            const why = letterBlocked(e.key.toUpperCase());
+            const to = swapped(e.key.toUpperCase()), why = letterBlocked(to || e.key.toUpperCase());
             if (why) { e.preventDefault(); e.stopPropagation(); bump(why); }
+            else if (to) { e.preventDefault(); e.stopPropagation(); Game.press(to, e.shiftKey && !e.getModifierState("CapsLock")); }
             return;
         }
         if ((f.me.freeze > 0 || f.me.nobackspace > 0) && (e.key === "Backspace" || e.key === "Delete")) { e.preventDefault(); e.stopPropagation(); bump("freeze"); return; }
@@ -5937,8 +6180,9 @@ const Campaign = (() => {
         const key = k.dataset.key;
         if (/^[A-Z]$/.test(key)) {
             lastKeyAt = performance.now();
-            const why = letterBlocked(key);
+            const to = swapped(key), why = letterBlocked(to || key);
             if (why) { e.stopPropagation(); bump(why); }
+            else if (to) { e.stopPropagation(); Game.press(to); }
         } else if (fight.me.freeze > 0 || (key === "⌫" && fight.me.nobackspace > 0) || (key === "⇄" && lockedIn())) { e.stopPropagation(); bump("freeze"); }
     }, true);
     // Ringmaster's Call and Root Bind: clicking another word or clue does nothing. Gum: click it 3 times to pop it
@@ -5986,6 +6230,9 @@ const Campaign = (() => {
             floatText("Magma Core erupted! 🌋");
         }
         if (f.buff.embers > 0 && letter && f.letters[row] && f.letters[row][col] && f.letters[row][col] !== ".") wipe([[row, col]], true);   // Ember Trail
+        // Supercharged Glitch: a right letter pushes the download back, and clears its row ahead of the scan
+        if (f.me.download > 0 && f.dl && rightL) f.dl.v = Math.max(0, f.dl.v - 0.075);
+        if (f.me.sweep > 0 && f.scan && rightL && row > f.scan.row && !f.scan.safe.has(row)) { f.scan.safe.add(row); Sound.tone({ f: 1047, f2: 1568, d: 0.14, v: 0.06, type: "sine", boss: true }); }
         // the secret bosses' moves
         if (f.me.quicksand > 0 && letter && f.sands) f.sands.set(here, { ch: letter, until: performance.now() + 5000 });
         if (f.crust && f.crust.size && rightL) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (f.crust.delete((row + dr) + "," + (col + dc))) { const el = Game.cellEl(row + dr, col + dc); if (el) Powers.aura(el, ["💥"], "pop", 5, 500); floatText("The glass cracked!"); }
@@ -6166,6 +6413,7 @@ const Campaign = (() => {
         seaTick(f, g, dt);
         duneTick(f, g, dt);
         caveTick(f, g);
+        glitchTick(f, g, dt);
         if (f.me.sinkhole > 0 && f.sink && (f.sinkAcc = (f.sinkAcc || 0) + dt) >= 1.5) { f.sinkAcc = 0; spreadSink(f, g); }
         if (f.me.heatrise > 0 && (f.heatAcc = (f.heatAcc || 0) + dt) >= 1) {   // Rising Heat: it sweeps your board from the top, two letters a second
             f.heatAcc = 0;

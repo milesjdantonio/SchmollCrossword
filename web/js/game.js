@@ -1989,6 +1989,7 @@ const Game = (() => {
     document.addEventListener("visibilitychange", () => { if (document.hidden && saveTimer) flushProgress(); });
 
     return {
+        press: (letter, pencil = false) => { if (!blocked() && !game.solved) typeLetter(letter, pencil); },
         restartSlot, forgetSlot, endLoss, selectEntry, stopSaving, checkWin: checkForWin, markBossChanges, restoreAllHits, hitCount, giveLetters, eraseLetters, setLetters, fillCells, wrongCells, markWrong, isLocked, unlockLetters, markCells, startPhase, revealFree, clearWrong, lockRight, stopClock, holdClock, clockStopped, progress,
         openReport,
         keys, bindable, DEFAULT_KEYS,

@@ -198,7 +198,7 @@ const Powers = (() => {
         lights: 0.58, mask: 0.46, mirror: 0.56, nobackspace: 0.91, quake: 0.47, riddle: 0.41,
         shrink: 0.49, snapfinish: 0.25, static: 0.44, upside: 0.42, vowels: 0.3, ward: 0.44, wordthief: 0.69,
         judgment: 0.55, wings: 0.6, holylight: 0.6, scripture: 0.7, tithe: 0.65, lance: 0.5, decree: 0.6, ascend: 0.65, trumpet: 0.55, penance: 0.6,
-        crossbeam: 0.55, bitflip: 0.65, defrag: 0.65, overvolt: 0.55
+        overload: 0.7, bitflip: 0.65, overvolt: 0.55, remote: 0.7, keyswap: 0.7, sweep: 0.7, download: 0.65, reels: 0.65, frags: 0.65
     };
     const ABILITY_LEVEL = {
         "arcade-cheat": 0.56, "arcade-chomp": 0.99, "arcade-extralife": 0.57, "candy-rush": 0.94,
@@ -378,7 +378,7 @@ const Powers = (() => {
             { proj: null, aura: ["🪔", "✨"], motion: "pop", color: "#ffd03e", on: "me" }),
         // Neon Overdrive: the machine's own current, turned on it. Against Supercharged Glitch
         // everything that hits its board hits twice as hard.
-        A("overdrive", "fracture", "Fracture", "💥", "fracture", "One crack, right across the glass.", "Knocks a letter out of every row of the boss's board.",
+        A("overdrive", "fracture", "Fracture", "💥", "fracture", "One crack, right across the screen.", "Knocks a letter out of every row of the boss's board.",
             { proj: "💥", path: "line", aura: ["💥", "✨"], motion: "pop", color: "#23f0ff", on: "boss" }),
         A("overdrive", "backlash", "Backlash", "⚡", "backlash", "Wire its own power back into it.", "For 30s, every attack that hits you costs the boss 4 letters.",
             { proj: null, aura: ["⚡", "✨"], motion: "orbit", color: "#f6ff3a", on: "me" }),
@@ -439,9 +439,14 @@ const Powers = (() => {
         nibble: () => { for (let i = 0; i < 8; i++) { N(1400 + (i % 2) * 500, 700, i * 0.075, 0.03, 0.1, { q: 3 }); } T(900, 1300, "triangle", 0.68, 0.09, 0.05); }
     });
     Object.assign(BSND, {
-        crossbeam: () => { T(2600, 500, "sawtooth", 0, 0.4, 0.04, { filt: { f: 2800 } }); T(2100, 400, "sawtooth", 0.18, 0.4, 0.04, { filt: { f: 2400 } }); T(110, 45, "sine", 0.4, 0.7, 0.28); N(3600, 400, 0.4, 0.6, 0.13, { q: 0.7 }); },
+        overload: () => { T(330, 1320, "triangle", 0, 0.34, 0.06); T(1320, 330, "triangle", 0.12, 0.34, 0.06); N(2400, 500, 0.4, 0.3, 0.09, { q: 1.2 }); T(98, 41, "sine", 0.42, 0.55, 0.28); },
+        remote: () => { [0, 0.2, 0.36, 0.48, 0.57].forEach((s, i) => T(740 + i * 70, null, "sine", s, 0.06, 0.1)); T(180, 360, "triangle", 0.64, 0.4, 0.07, { vib: 14 }); N(1500, 2600, 0.64, 0.25, 0.04, { q: 6 }); },
+        keyswap: () => { [0, 0.09, 0.3, 0.39].forEach((s, i) => { N(i % 2 ? 2100 : 1300, 800, s, 0.04, 0.11, { q: 4 }); T(i % 2 ? 392 : 587, null, "triangle", s + 0.02, 0.09, 0.07); }); T(587, 392, "sine", 0.55, 0.3, 0.07); T(392, 587, "sine", 0.55, 0.3, 0.07); },
+        sweep: () => { T(220, 880, "sine", 0, 1.1, 0.09, { vib: 5 }); [0.15, 0.55, 0.95].forEach((s, i) => { T(1568, null, "sine", s, 0.22, 0.06 - i * 0.014); T(1568, null, "sine", s + 0.13, 0.18, 0.022); }); },
+        download: () => { let s = 0; for (let i = 0; i < 9; i++) { T(330 + i * 74, null, "sine", s, 0.07, 0.09); s += 0.15 - i * 0.012; } T(1047, 523, "triangle", s + 0.04, 0.4, 0.07); T(110, 55, "sine", s + 0.04, 0.4, 0.2); },
+        reels: () => { let s = 0; for (let i = 0; i < 11; i++) { N(1700, 1100, s, 0.025, 0.09, { q: 5 }); s += 0.045 + i * 0.008; } [784, 1175].forEach((f, i) => T(f, f * 0.996, "sine", s + 0.05 + i * 0.09, 0.45, 0.06)); },
+        frags: () => { N(3400, 900, 0, 0.16, 0.12, { q: 1.6 }); [1568, 1244, 988, 784, 622].forEach((f, i) => { T(f, f * 0.97, "triangle", 0.1 + i * 0.1, 0.16, 0.065); N(f * 2, f, 0.1 + i * 0.1, 0.03, 0.05, { q: 7 }); }); T(82, 46, "sine", 0.62, 0.45, 0.2); },
         bitflip: () => { [0, 1, 2, 3, 4].forEach(i => { T(i % 2 ? 1320 : 660, null, "square", i * 0.08, 0.05, 0.04); T(i % 2 ? 330 : 990, null, "square", i * 0.08 + 0.04, 0.03, 0.03); }); N(6000, 1500, 0.4, 0.2, 0.09, { q: 4 }); },
-        defrag: () => { for (let i = 0; i < 12; i++) T(160 + ((i * 7) % 12) * 90, null, "square", i * 0.055, 0.04, 0.035, { filt: { f: 1800 } }); T(70, 140, "sawtooth", 0, 0.8, 0.04, { filt: { f: 500 } }); },
         overvolt: () => { T(50, 1200, "sawtooth", 0, 0.9, 0.045, { filt: { f: 2400 } }); N(500, 5000, 0.1, 0.75, 0.1, { q: 1.5 }); T(90, 40, "sine", 0.9, 0.5, 0.22); }
     });
     const B = (name, icon, kind, d, desc, fx) => ({ name, icon, kind, d, desc, fx, sound: BSND[kind] });
@@ -588,17 +593,16 @@ const Powers = (() => {
             B("Long Fuse", "🔥", "fuse", 14, "lights a fuse along your longest word that burns a letter every second: finish a word to snuff it", { proj: "🔥", aura: ["🔥", "✨"], motion: "spark" })],
 
         // Supercharged Glitch: everything it does is fast and hard
-        overdrive: [B("Overload Beam", "🎯", "crossbeam", 2, "fires two beams that clear a whole row and a whole column (it shows which while it winds up)", { proj: "🎯", aura: ["⚡", "💥"], motion: "spark" }),
+        overdrive: [B("Overload Cross", "🎯", "overload", 2, "fires two crossing beams that wipe both diagonals through a square (it shows them while it winds up)", { proj: "🎯", aura: ["⚡", "💥"], motion: "spark" }),
             B("Bit Flip", "🔣", "bitflip", 5, "flips 5 of your right letters into the next letter along", { proj: "🔣", aura: ["0", "1"], motion: "pop" }),
-            B("Hard Defrag", "💾", "defrag", 3, "shuffles the letters inside three of your unfinished words", { proj: "💾", aura: ["▦", "▩"], motion: "swirl" }),
+            B("Hard Defrag", "🧩", "frags", 14, "tears 5 of your right letters into shards: drag each one back onto its square", { proj: "🧩", aura: ["▦", "▩"], motion: "swirl" }),
             B("Overvolt", "⚡", "overvolt", 7, "writes 7 letters in a flash, then burns out for 3 seconds", { proj: null, aura: ["⚡", "🔥"], motion: "rise" }),
-            B("Buffer Overflow", "📶", "lag", 7, "rewinds the last 7 letters you typed", { proj: "📶", aura: ["⏪", "⌛"], motion: "drift" }),
-            B("Feedback Loop", "🔁", "echo", 8, "every letter you type copies itself into the next square", { proj: "🔁", aura: ["🔁", "▦"], motion: "spark" }),
-            B("Signal Jam", "📺", "static", 8, "fills your board with screaming static", { proj: "📺", aura: ["⚡", "▒"], motion: "spark" }),
-            B("Crash Timer", "🕰️", "curse", 9, "starts a crash timer: finish a word in time, or it wipes the word you're on", { proj: "🕰️", aura: ["⚡", "☠️"], motion: "pop" }),
-            B("Logic Bomb", "💣", "bomb", 6, "plants a bomb on a square: type its right letter to defuse it", { proj: "💣", aura: ["💥", "▩"], motion: "pop" }),
-            B("Short Circuit", "🔥", "fuse", 12, "runs a spark along your longest word that burns a letter every 2 seconds: finish a word to cut the power", { proj: "🔥", aura: ["⚡", "✨"], motion: "spark" })]
-
+            B("Remote Access", "🖱️", "remote", 15, "takes over a second cursor that locks onto your word: switch words before it fires", { proj: "🖱️", aura: ["⚡", "▦"], motion: "drift" }),
+            B("Key Swap", "⌨️", "keyswap", 14, "swaps keys on your keyboard in pairs: finish 2 words to get them back", { proj: "⌨️", aura: ["▦", "✨"], motion: "orbit" }),
+            B("Virus Scan", "🦠", "sweep", 14, "sweeps a scan line down your board: type a right letter in a row before the line gets there, or it deletes from that row", { proj: "🦠", aura: ["▩", "✨"], motion: "drift" }),
+            B("Forced Download", "📥", "download", 12, "starts downloading your letters to itself: every right letter you type pushes the bar back", { proj: "📥", aura: ["▦", "⚡"], motion: "rise" }),
+            B("Slot Reels", "🎰", "reels", 12, "sets 4 of your letters spinning: click each one while it shows the right letter", { proj: "🎰", aura: ["✨", "▩"], motion: "pop" }),
+            B("Signal Jam", "📺", "static", 8, "fills your board with screaming static", { proj: "📺", aura: ["⚡", "▒"], motion: "spark" })]
     };
     const WORLD_PITCH = { paper: 0, garden: 2, squirrel: -2, candy: 5, ocean: -3, snow: 7, rain: -5, sky: 4, desert: -1, carnival: 3, arcade: 6, robot: -4, library: -6, volcano: -7, space: -8, rift: 9, hollow: -3, atlantis: -4, dunes: -2, cave: -9, overdrive: 8 };
 

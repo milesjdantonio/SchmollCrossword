@@ -80,6 +80,10 @@ Bosses
       letters into look-alikes. Checked in the test browser, and by emulated touch at 390x667; not on a real phone, sounds not heard
 - [ ] Supercharged Glitch: no "glass cannon" wording anywhere; Feedback Loop replaced; reused moves, effects, sounds
       replaced, hits more often; corruption fixed (visual bugs) and the reused ones replaced
+      [x] Boss: the copied or look-alike moves are all new (Remote Access, Key Swap, Virus Scan, Forced Download,
+      Slot Reels, Hard Defrag's draggable shards, Overload Cross on the diagonals), each with its own effect and
+      sound; attacks about 17% more often. Checked in the test browser and by emulated touch; sounds not heard.
+      [ ] Corruption  [ ] a balance run with a scripted typist (Glitch and Lava Beast)
 - [ ] Every corruption level (all secret worlds): own mechanics and art, same level of visuals, nothing reused
 - Journey vehicles: [ ] Atlantis special vehicle [ ] Sunken Dunes: the hero rides a camera (camel?)
       [ ] Neon Overdrive: futuristic car
@@ -101,7 +105,7 @@ Design: a new world `overdrive` ("Neon Overdrive", boss "Supercharged Glitch") t
   opens, its scene plays: Glitch supercharges and steals the Arcade page back (`data.heists.overdrive` when seen).
 - It sits where the Arcade was on the road and in the Atlas; later worlds stay open. Both looks are in the world
   picker. Progress counts drop the Arcade's 5 levels (shown glitched) until the new boss is beaten.
-- 5 levels (corruption on 1-4), 4 abilities (one a level), a one-phase glass-cannon boss with 10 moves (solves and
+- 5 levels (corruption on 1-4), 4 abilities (one a level), a one-phase boss with 10 moves (solves and
   attacks faster; every word you finish knocks letters off its board), its song "Great Boss". Companion: Bit.
 - Added while building: "make a whole new background page for the Supercharged Glitch, not just a supercharged neon
   overdrive" (done: `worlds/overdrive-scene.js`) and "also add the overcharge to the secret world reveal".
