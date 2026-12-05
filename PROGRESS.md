@@ -83,7 +83,11 @@ Bosses
       [x] Boss: the copied or look-alike moves are all new (Remote Access, Key Swap, Virus Scan, Forced Download,
       Slot Reels, Hard Defrag's draggable shards, Overload Cross on the diagonals), each with its own effect and
       sound; attacks about 17% more often. Checked in the test browser and by emulated touch; sounds not heard.
-      [ ] Corruption  [ ] a balance run with a scripted typist (Glitch and Lava Beast)
+      [x] Corruption, all new in js/corruption-overdrive.js: close the Pop-Up Storm, vent at Redline, light the Short
+      Grid, hammer the coolant at Overclock, swap Crossed Wires; spells Rollback, Interlace, Pixel Sort and
+      Copy-Paste, stopped by ending the busiest process; a stuck key types a letter twice. The omen that hid behind
+      the raised word is fixed (all worlds). Checked in the test browser and by emulated touch; sounds not heard
+      [ ] a balance run with a scripted typist (Glitch and Lava Beast)
 - [ ] Every corruption level (all secret worlds): own mechanics and art, same level of visuals, nothing reused
 - Journey vehicles: [ ] Atlantis special vehicle [ ] Sunken Dunes: the hero rides a camera (camel?)
       [ ] Neon Overdrive: futuristic car
