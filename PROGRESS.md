@@ -1139,3 +1139,11 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 - [x] Lava Beast 5 is the song from before again ("keep the before"), retitled The Mountain's Heart.
 - [ ] Compose anew from recordings: Poseidon 3 (keep Stage 9's intro: `build_oga.build_up`), Sandworm 3 (from dunes and
       dunes-p2), Lava 3 and 4 (from other songs). Draft first, and not while a video is recording.
+      Scripts written, nothing rendered yet: `boss-music/drafts/composed-2026-12-05/` (poseidon3.py, sandworm3.py,
+      lava34.py; each builds to its `out/` and only touches the game with `--game`). Sources: Poseidon 3 = Stage 9;
+      Sandworm 3 = dunes + Stages 6/7; Lava 3 = rift-p4 + volcano-p3; Lava 4 = rift-p5 + volcano-p2.
+      Intensity (`onsets`) must climb: dunes-p3 above dunes-p2; cave p3 between p2 and p4, p4 between p3 and p5.
+      Then: /demo/loops.html with Before rows, credits (say which recordings), REVIEW.md.
+- [ ] Apple Music playlist: `boss-music/drafts/playlist.py` rebuilds it (49 songs, secret worlds too) into
+      `boss-music/Schmoll Crossword Boss Music 2/`. First draw the new covers: scratchpad covers.mjs (browser). Don't
+      touch the user's Apple Music library: they import the .m3u.
