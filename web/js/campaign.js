@@ -2528,7 +2528,7 @@ const Campaign = (() => {
                 // each boss has its own song: it starts with the song's own intro, then loops its fight section (audio/CREDITS.txt)
                 Sound.music(bossSong(fight.world, 1), { v: 0.4, fade: 0.3 });
                 if (fight.phases > 1) setTimeout(() => fight && Sound.preloadMusic(bossSong(fight.world, 2)), 9000);    // phase 2's song, ready in time
-                await FX.cinematic(cc => Bosses.intro(cc, mine.world, { until: () => Sound.buildDone() }));
+                await FX.cinematic(cc => Bosses.intro(cc, mine.world, { until: lead => Sound.buildDone(12000, lead) }));
                 mine.intro = false;
                 if (fight !== mine) return;
                 speak(bossOf(mine.world).taunt);

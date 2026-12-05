@@ -909,34 +909,114 @@ const Bosses = (() => {
     // ---------------------------------------------------------------------------------------------
     // Full-screen moments
     // ---------------------------------------------------------------------------------------------
-    // The intro: the boss fills the screen, its name slams in, FIGHT! The music is the boss song's own build-up
-    // (no sound effects): FIGHT! lands on the beat where the song proper starts (until = Sound.buildDone)
-    async function intro(c, world, { until = null } = {}) {
+    // The intro, between pressing Fight and the fight. The music is the boss song's own build-up (no sound effects):
+    // the last big hit lands on the beat where the song proper starts (until(lead) resolves lead ms before it:
+    // Sound.buildDone). A boss with a page of the Everbook bursts through it; a secret boss gets a film opening.
+    const SECRET_BOSSES = ["rift", "hollow", "atlantis", "dunes", "cave", "overdrive"];
+    const scatter = (i, n = 1) => Math.sin(i * 127.1 + n * 311.7) * 43758.5453 % 1;     // the same "random" every time
+    const bigSide = () => Math.max(innerWidth, innerHeight);
+    async function introStage(c, world, kind) {
         const b = info(world), still = U.motion() === "still";
-        const el = U.el("div", { class: "bfx-intro", style: { "--boss": b.color, "--a1": b.arena[0], "--a2": b.arena[1] }, "aria-hidden": "true",
-            html: `<div class="bi-bg"></div><div class="bi-band"></div><div class="bi-boss">${svg(world)}</div>
-                <div class="bi-text"><small>BOSS BATTLE</small><b>${U.esc(b.name)}</b><em>"${U.esc(b.taunt)}"</em>${b.stakes ? `<p class="bi-stakes">${U.esc(b.stakes)}</p>` : ""}</div><div class="bi-fight">FIGHT!</div>` });
+        const root = U.el("div", { class: `bfx-intro ${kind}${still ? " still" : ""}`, style: { "--boss": b.color, "--a1": b.arena[0], "--a2": b.arena[1] }, "aria-hidden": "true" });
+        document.getElementById("overlay").appendChild(root);
+        c.cleanup(() => root.remove());
         const home = typeof Lairs !== "undefined" && Lairs.url(world, "still");            // the boss comes forward out of its lair
-        if (home) el.querySelector(".bi-bg").style.backgroundImage = `linear-gradient(rgba(8, 4, 18, .18), rgba(8, 4, 18, .5)), url("${home}")`;
-        document.getElementById("overlay").appendChild(el);
-        c.cleanup(() => el.remove());
-        requestAnimationFrame(() => el.classList.add("in"));
-        await c.wait(still ? 900 : 650);
-        FX.shake(10, 400);
-        el.classList.add("slam");
-        FX.ring({ x: innerWidth / 2, y: innerHeight * 0.45, color: b.color, r1: Math.max(innerWidth, innerHeight) * 0.5, width: 16, dur: 0.8 });
-        FX.burst({ x: innerWidth / 2, y: innerHeight * 0.52, n: 40, colors: ["#ffffff", b.color, "#ffd23f"], shape: "spark", glow: true, speed: [300, 800], gravity: 400, drag: 1.2, life: [0.5, 1], size: [2, 3.5] });
-        await c.wait(b.stakes ? 2700 : 1500);                  // time to read why you're fighting
-        if (until) await Promise.race([until(), c.wait(12000)]);   // ...and the build-up runs into the song
-        if (c.skipped) return;
-        el.classList.add("fight");
-        FX.flash(b.color, 300, 0.35);
-        FX.ring({ x: innerWidth / 2, y: innerHeight * 0.5, color: "#ffffff", r1: Math.max(innerWidth, innerHeight) * 0.6, width: 10, dur: 0.6 });
-        FX.burst({ x: innerWidth / 2, y: innerHeight * 0.5, n: 60, colors: ["#ffffff", b.color, "#ffd23f"], shape: "star", glow: true, speed: [250, 650], gravity: 160, life: [0.6, 1.2], size: [3, 7] });
-        await c.wait(700);
-        el.classList.add("out");
-        await c.wait(320);
+        if (home) {
+            root.style.setProperty("--lair", `url("${home}")`);
+            const picture = new Image();                    // drawn before anything moves, so the opening doesn't hitch
+            picture.src = home;
+            await Promise.race([picture.decode().catch(() => null), c.wait(700)]);
+        }
+        return { b, root, still };
     }
+    // the wait both share: time to read why you're fighting, then the song's build-up runs out
+    async function introHold(c, ms, until, lead) {
+        await c.wait(ms);
+        if (until) await Promise.race([until(lead), c.wait(12000)]);
+    }
+
+    // The stolen page of the Everbook strains, rips down the middle and the boss comes through; FIGHT is a wax seal
+    async function tornPage(c, world, { until }) {
+        const { b, root, still } = await introStage(c, world, "torn");
+        // the ragged line of the rip, shared by the two halves so they fit until they part
+        const rip = Array.from({ length: 23 }, (_, i) => [50 + (i % 2 ? 1 : -1) * (2.2 + Math.abs(scatter(i)) * 4.5) + (i - 11) * -0.45, (i / 22) * 100]);
+        const line = rip.map(([x, y]) => `${x.toFixed(1)}% ${y.toFixed(1)}%`).join(",");
+        const sheet = `<div class="bt-sheet"><small>The Everbook</small><h3>${U.esc(b.name)}</h3><p class="bt-lines">${U.esc(b.story || b.stakes || "")}</p><div class="bt-art">${svg(world)}</div></div>`;
+        root.innerHTML = `<div class="bt-lair"></div><div class="bt-shade"></div><div class="bt-boss">${svg(world)}</div>
+            <div class="bt-page"><div class="bt-half l" style="clip-path:polygon(0 0,${line},0 100%)">${sheet}</div><div class="bt-half r" style="clip-path:polygon(100% 0,${line},100% 100%)">${sheet}</div>
+                <svg class="bt-seam" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${rip.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}"/></svg></div>
+            <div class="bt-scrap"><small>Holds a Page of the Everbook</small><b>${U.esc(b.name)}</b><em>&ldquo;${U.esc(b.taunt)}&rdquo;</em>${b.stakes ? `<p>${U.esc(b.stakes)}</p>` : ""}</div>
+            <div class="bt-seal"><span>FIGHT</span></div>`;
+        requestAnimationFrame(() => root.classList.add("on"));
+        await c.wait(850);
+        if (!still) {
+            root.classList.add("strain");                       // something pushes from behind
+            FX.shake(5, 500);
+            await c.wait(650);
+        }
+        if (c.skipped) return;
+        root.classList.add("rip");
+        FX.shake(16, 520);
+        FX.flash("#fff3d0", 260, 0.7);
+        FX.burst({ x: innerWidth / 2, y: innerHeight / 2, n: 70, colors: ["#f3e6c4", "#e4d0a0", "#fff8e6"], shape: "rect", speed: [200, 900], gravity: 420, drag: 1.1, life: [0.8, 1.8], size: [4, 10] });
+        for (let i = 0; i < 26 && !still; i++) {                // the page's letters fly out
+            const a = (i / 26) * Math.PI * 2, d = 35 + Math.abs(scatter(i, 3)) * 35;
+            root.appendChild(U.el("i", { class: "bt-letter", text: "SCHMOLLWORDS"[i % 12], style: { "--dx": (Math.cos(a) * d).toFixed(1) + "vmax", "--dy": (Math.sin(a) * d).toFixed(1) + "vmax", "--r": Math.round(scatter(i, 5) * 540) + "deg", animationDelay: (i % 5) * 30 + "ms" } }));
+        }
+        await c.wait(700);
+        root.classList.add("name");
+        await introHold(c, b.stakes ? 2500 : 1500, until, 170);
+        if (c.skipped) return;
+        root.classList.add("fight");
+        await c.wait(170);                                      // the seal lands: the downbeat
+        FX.shake(18, 420);
+        FX.ring({ x: innerWidth / 2, y: innerHeight / 2, color: "#c8202f", r1: bigSide() * 0.6, width: 22, dur: 0.7 });
+        FX.burst({ x: innerWidth / 2, y: innerHeight / 2, n: 60, colors: ["#c8202f", "#8a0f1c", "#ffd9a0"], shape: "dot", speed: [300, 900], gravity: 500, drag: 1.4, life: [0.5, 1.1], size: [4, 11] });
+        await c.wait(780);
+        root.classList.add("out");
+        await c.wait(340);
+    }
+
+    // A film opening: the lair in darkness and the boss a shadow, the lights slam on, its name drops in, and the black
+    // bars crash shut on FIGHT
+    async function lightsOut(c, world, { until }) {
+        const { b, root, still } = await introStage(c, world, "dark");
+        const letters = b.name.split(" ").map(w => `<span>${[...w].map(ch => `<i>${U.esc(ch)}</i>`).join("")}</span>`).join(" ");
+        const dust = Array.from({ length: 34 }, (_, i) => `<i style="--x:${(Math.abs(scatter(i)) * 100).toFixed(1)}%;--d:${(-Math.abs(scatter(i, 2)) * 6).toFixed(1)}s;--s:${(2 + Math.abs(scatter(i, 4)) * 5).toFixed(1)}px"></i>`).join("");
+        root.innerHTML = `<div class="bd-lair"></div><div class="bd-dark"></div><div class="bd-halo"></div><div class="bd-beam l"></div><div class="bd-beam r"></div><div class="bd-floor"></div>
+            <div class="bd-boss">${svg(world)}</div><div class="bd-dust">${dust}</div>
+            <div class="bd-title"><b>${letters}</b><em>&ldquo;${U.esc(b.taunt)}&rdquo;</em></div>
+            <div class="bd-bar top"><span>Boss Fight</span></div><div class="bd-bar bottom"><span>${U.esc(b.stakes || "")}</span></div>
+            <div class="bd-fight">FIGHT</div>`;
+        root.style.setProperty("--len", b.name.length);          // a long name is lettered smaller
+        root.style.setProperty("--word", Math.max(...b.name.split(" ").map(w => w.length)));
+        root.querySelectorAll(".bd-title i").forEach((i, n) => i.style.setProperty("--n", n));
+        requestAnimationFrame(() => root.classList.add("on"));
+        await c.wait(1500);                                     // the shadow rises
+        for (const [lit, ms] of still ? [] : [[true, 90], [false, 130], [true, 70], [false, 220]]) {      // the lamps stutter
+            root.classList.toggle("lit", lit);
+            await c.wait(ms);
+        }
+        if (c.skipped) return;
+        root.classList.add("lit", "full");
+        FX.shake(14, 460);
+        FX.flash(b.color, 300, 0.55);
+        FX.ring({ x: innerWidth / 2, y: innerHeight * 0.55, color: b.color, r1: bigSide() * 0.6, width: 18, dur: 0.9 });
+        await c.wait(350);
+        root.classList.add("name");
+        await introHold(c, b.stakes ? 2700 : 1600, until, 250);
+        if (c.skipped) return;
+        root.classList.add("shut");
+        await c.wait(250);                                      // the bars meet: the downbeat
+        FX.shake(20, 380);
+        FX.burst({ x: innerWidth / 2, y: innerHeight / 2, n: 90, colors: ["#ffffff", b.color, "#ffd23f"], shape: "spark", glow: true, speed: [400, 1200], gravity: 120, drag: 1.6, life: [0.4, 0.9], size: [2, 4] });
+        root.classList.add("fight");
+        await c.wait(760);
+        root.classList.add("out");
+        await c.wait(340);
+    }
+
+    const intro = (c, world, { until = null } = {}) => (SECRET_BOSSES.includes(world) ? lightsOut : tornPage)(c, world, { until });
 
     // A new phase: the boss powers up full screen (bigger, glowing, the arena turns), then the new puzzle is announced.
     // The phase's own song builds up underneath; the burst lands where the song proper starts (until = Sound.buildDone)

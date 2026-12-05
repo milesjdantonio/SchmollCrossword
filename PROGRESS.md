@@ -31,13 +31,12 @@ rec_reveal.mjs + asm_reveal.py)
 - [ ] Sent during the build (2026-12-05), verbatim: "i think the only other screen thats outdated for our design
   philosophy is the boss intro page". Plan: after the Glitch boss and before the videos (so they show the new one);
   design options on /demo for the user to pick.
-  [x] Three options built at /demo/intro.html (src/main/resources/demo/intro.*): A The Torn Page, B Lights Out, C Grid
-  Break, plus today's to compare. [ ] The user's pick, then port it into `Bosses.intro` (web/js/bosses.js, same
-  `(c, world, {until})`; C also takes `hero`: pass the campaign's `data.hero`), use `U.motion()` "still" for shorter
-  waits, drop the old `.bi-*` CSS. Keep `aria-hidden="true"` on the new root, follow Settings > Effects "Still" (the demo
-  only honours the system's reduce motion), and give `Sound.buildDone` a lead so the big hit lands on the downbeat
-  (`Intros.leads`: A 170 ms, B 250, C 260). At 200% scaling, once warm: 95-110 fps, the same as today's; the first
-  intro after a page load stalls while the lair is first drawn (today's does too), so draw the lair picture ahead.
+  [x] The user's pick (2026-12-05): "A for normal bosses, B for secret bosses". In the game: `tornPage` and
+  `lightsOut` in web/js/bosses.js (secret list includes Supercharged Glitch), css/boss-intro.css; checked at 1400 wide,
+  390 wide and with Effects Still. The demo page is gone.
+- [ ] Next, in this order: the Supercharged Glitch video; the music list (docs/NEXT-REQUEST-glitch-and-music.md and
+  the later notes: Poseidon phase 3, Sandworm phase 3, Lava Beast 3-5); then, sent 2026-12-05, verbatim: "after the
+  music, can you update the apple music playlist" (the songs are copied in docs/secret-boss-music with SONGS.txt).
 
 ## Performance and boss backgrounds (2026-12-04, after usage reset)
 

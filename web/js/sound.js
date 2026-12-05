@@ -391,13 +391,14 @@ const Sound = (() => {
         started(true);
     }
     // Resolves when the playing song's build-up reaches the song proper (its "hit"), so a cinematic's big moment can
-    // land on the downbeat. Right away when there's no music (or it's off); never later than max ms.
-    async function buildDone(max = 12000) {
+    // land on the downbeat (lead ms before it, for a moment that takes that long to strike). Right away when there's
+    // no music (or it's off); never later than max ms.
+    async function buildDone(max = 12000, lead = 0) {
         const me = track;
         if (!me || !musicOn()) return;
         const ok = await Promise.race([me.ready, new Promise(r => setTimeout(() => r(false), 4000))]);
         if (!ok || track !== me || !me.hit) return;
-        const pos = me.offset + (ctx.currentTime - me.t0) * me.rate, wait = (me.hit - pos) / me.rate;
+        const pos = me.offset + (ctx.currentTime - me.t0) * me.rate, wait = (me.hit - pos) / me.rate - lead / 1000;
         if (wait > 0) await new Promise(r => setTimeout(r, Math.min(max, wait * 1000)));
     }
     function stopMusic(fade = 0.8) {

@@ -1127,23 +1127,9 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 
 /* ---- full-screen moments (js/bosses.js) ---- */
 .bfx-intro, .bfx-ko { position: fixed; inset: 0; z-index: 2; overflow: hidden; display: grid; place-items: center; }
-.bi-bg, .bk-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 60% 40%, var(--a1), var(--a2)); opacity: 0; transition: opacity .35s; }
-.bi-bg::after, .bk-bg::after { content: ""; position: absolute; left: 60%; top: 45%; width: 260vmax; height: 260vmax; transform: translate(-50%, -50%); background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .14) 0deg 6deg, transparent 6deg 16deg); animation: ba-turn 18s linear infinite; }
-.bfx-intro.in .bi-bg, .bfx-ko.in .bk-bg { opacity: 1; }
-.bi-band { position: absolute; left: -10%; right: -10%; top: 58%; height: 30vh; background: var(--boss); transform: rotate(-6deg) scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.2, .9, .3, 1); box-shadow: 0 0 0 10px #2b2233, 0 0 60px rgba(0, 0, 0, .5); }
-.bfx-intro.in .bi-band { transform: rotate(-6deg) scaleX(1); }
-.bi-boss { position: absolute; right: 4vw; bottom: 6vh; width: min(72vh, 62vw); transform: translateX(80vw) rotate(10deg); transition: transform .6s cubic-bezier(.2, 1.2, .4, 1); filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .5)); }
-.bi-boss .boss-art { width: 100%; height: auto; display: block; }
-.bfx-intro.in .bi-boss { transform: none; }
-.bi-text { position: absolute; left: 5vw; top: 54%; max-width: 50vw; color: #fff; transform: translateX(-90vw); transition: transform .5s .15s cubic-bezier(.2, 1.3, .4, 1); }
-.bi-text small { display: block; font: 900 clamp(.9rem, 2vw, 1.3rem) var(--font-body); letter-spacing: .4em; color: #ffd23f; text-shadow: 0 2px 0 #2b2233; }
-.bi-text b { display: block; font: 900 clamp(2.4rem, 7vw, 5.6rem)/1 var(--font-head, var(--font-body)); -webkit-text-stroke: 3px #2b2233; text-shadow: 0 6px 0 #2b2233; }
-.bi-text em { display: block; margin-top: 8px; font: 800 clamp(1rem, 2.2vw, 1.5rem) var(--font-body); font-style: italic; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); opacity: 0; transition: opacity .4s .5s; }
-.bfx-intro.slam .bi-text { transform: none; }
-.bfx-intro.slam .bi-text em { opacity: 1; }
-.bi-fight { position: absolute; inset: 0; display: grid; place-items: center; font: 900 clamp(5rem, 18vw, 13rem)/1 var(--font-body); color: #fff; -webkit-text-stroke: 5px #2b2233; text-shadow: 0 10px 0 #2b2233; opacity: 0; transform: scale(2.5); }
-.bfx-intro.fight .bi-fight { opacity: 1; transform: scale(1); transition: all .3s cubic-bezier(.2, 1.6, .4, 1); }
-.bfx-intro.fight .bi-text { opacity: 0; transition: opacity .2s; }
+.bk-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 60% 40%, var(--a1), var(--a2)); opacity: 0; transition: opacity .35s; }
+.bk-bg::after { content: ""; position: absolute; left: 60%; top: 45%; width: 260vmax; height: 260vmax; transform: translate(-50%, -50%); background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .14) 0deg 6deg, transparent 6deg 16deg); animation: ba-turn 18s linear infinite; }
+.bfx-ko.in .bk-bg { opacity: 1; }
 .bfx-intro.out, .bfx-ko.out { opacity: 0; transition: opacity .3s; }
 .bk-boss, .bk-shards { position: absolute; left: 50%; top: 45%; width: min(70vh, 80vw); aspect-ratio: 1; transform: translate(-50%, -50%) scale(.6); }
 .bk-boss { transition: transform .5s cubic-bezier(.2, 1.4, .4, 1); }
@@ -1443,7 +1429,6 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .spell-tool { position: fixed; left: 0; top: 0; z-index: 9380; font-size: 40px; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); }
 .spell-dot { position: fixed; left: -5px; top: -5px; z-index: 9365; width: 10px; height: 10px; border-radius: 50%; pointer-events: none; }
 
-.bi-stakes { margin: 10px auto 0; max-width: 520px; font: 800 1.05rem/1.35 var(--font-body); color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, .7); }
 
 /* the shop: your equipped abilities at the top */
 .shop-equipped { padding: 8px 16px 10px; border-bottom: 1.5px solid var(--line); background: color-mix(in srgb, var(--accent) 6%, var(--surface-solid)); }
