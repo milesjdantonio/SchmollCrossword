@@ -5,6 +5,15 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## Ready for you
 
+- [ ] **Top bar and Home, from your review:** Builder replaced the Stats tab; the arrow beside your account opens
+      Stats, Daily Archive and Collection; Home's Daily card has no extra links, and the Collection left Settings and
+      the Quests card. Streak card > All Stats stays. Links I kept because they're part of what you're doing: the
+      results' Archive button (in the archive) and See the Leaderboard, the Everbook's Collection link, and Account's
+      Change Icon and Change Banner. Say if any of those should go too.
+- [ ] **Puzzle of the Week as a weekly quest:** it's the last tile of This Week, the width of four quests. I gave it
+      two boxes for solving it (like a weekly quest; it isn't one of the eight for the badge). **Your sentence stopped
+      at "make it as wide as 4 quests boxes and make": what came next?**
+
 - [ ] **Clues:** the last batch of one-word clues is rewritten (about 3,500). Which ones counted as vague was my
       judgment, and a reread after writing them found some that didn't even fit their answer (fixed; the tests can't
   catch that kind of mistake). If a clue feels wrong or like a coin toss, report it from the puzzle and I'll fix it.
@@ -13,13 +22,13 @@ Everything in the major update that needs your eyes, ears or a decision. When so
       background thread (a rewrite of all 21 scenes), and bundling the scripts into one file (5% smaller first
       visit). Instead, a slow machine now also gets the background at half the frame rate.
 
-- [ ] **Puzzle Maker:** Home > Puzzle Maker. Draw a grid, type answers (they needn't be dictionary words), write
+- [ ] **Builder** (the Puzzle Maker, now a tab in the top bar): Draw a grid, type answers (they needn't be dictionary words), write
       clues, Create Link, and open the link in another window. Reports on one show an "Open the Puzzle" link and a
       switch-off button on the admin page. Choices to change if you like: anyone can make one without signing in (10
       an hour), they last 90 days from the last time anyone opened them, and solving one gives nothing. The word
       filter catches listed words only, so rude clues in ordinary words can get through; that's what Report is for.
 
-- [ ] **Puzzle of the Week:** Home > Puzzle of the Week. An 11x11 every Sunday, with its own board under Stats >
+- [ ] **Puzzle of the Week:** the wide tile under Home's weekly quests. An 11x11 every Sunday, with its own board under Stats >
       World Leaderboard > Weekly Puzzle. 30 are made (through the week of June 20, 2027); ask for more before then.
       Choices I made that you can change: 10 points a square, no streak or daily points, and a finished-late week is
       practice.

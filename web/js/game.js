@@ -1076,7 +1076,7 @@ const Game = (() => {
         const actions = U.el("div", { class: "res-actions" });
         card.appendChild(actions);
         if (info.custom) {
-            actions.appendChild(U.el("button", { type: "button", class: "btn primary", text: "Make Your Own", onclick: () => { closeResults(); location.hash = "#make"; } }));
+            actions.appendChild(U.el("button", { type: "button", class: "btn primary", text: "Open the Builder", onclick: () => { closeResults(); location.hash = "#builder"; } }));
         } else if (info.week) {
             actions.appendChild(U.el("button", { type: "button", class: "btn primary", text: "Home", onclick: () => { closeResults(); location.hash = "#"; } }));
         } else if (info.campaign && info.campaign.special) {
@@ -1737,7 +1737,7 @@ const Game = (() => {
     function show(view, opts) {
         const level = view === "level" ? Campaign.titles() : null;
         if (view === "past" && !pastDate) { location.hash = "#archive"; return; }      // (a reload on #past: pick a day first)
-        if (view === "custom" && !customId) { location.hash = "#make"; return; }
+        if (view === "custom" && !customId) { location.hash = "#builder"; return; }
         $("#game-title").textContent = level ? level.title : view === "custom" ? "Custom Puzzle" : view === "past" ? "Daily Archive" : view === "weekly" ? "Puzzle of the Week" : "Daily Puzzle";
         $("#game-subtitle").textContent = level ? level.sub : view === "custom" ? "" : view === "weekly" ? "Week of " + weekName(thisWeek())
             : (view === "past" ? new Date(pastDate + "T12:00") : new Date()).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + (view === "past" ? " · Practice" : "");

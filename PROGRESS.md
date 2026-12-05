@@ -34,11 +34,11 @@ deleted after everything is done.
 
 Their words, then the state. Work in this order; commit after each.
 
-- [ ] "make it so to the right of the account button, theres a drop down arrow that opens a menu thats holds stats(leave
+- [x] "make it so to the right of the account button, theres a drop down arrow that opens a menu thats holds stats(leave
       the access at the streak page), daily archive, and collection, remove the other places to access these"
-- [ ] "move puzzle maker to one of the options on the top bar, call it the \"Builder\" and change every refernce to that"
-- [ ] "move the weekly puzzle to the bottom as a weekly quests, but make it as wide as 4 quests boxes and make" (the
-      sentence broke off: ask what came next)
+- [x] "move puzzle maker to one of the options on the top bar, call it the \"Builder\" and change every refernce to that"
+- [x] "move the weekly puzzle to the bottom as a weekly quests, but make it as wide as 4 quests boxes and make" (the
+      sentence broke off: built as a full-width tile that gives two boxes; the question is in REVIEW.md)
 - [ ] "make name inputs one bar rather than first name last initial, and you must set it in account which auto sets for
       the leaderboard"
 - [ ] "Make it so you can friend people in the account section, see relevant stats, then also add a new leaderboard

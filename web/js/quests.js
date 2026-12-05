@@ -401,6 +401,11 @@ const Quests = (() => {
             if (!r.badges.includes(s.week)) { r.badges.push(s.week); Collection.save(r); }
             moved.push({ id: "badge", scope: "This Week", text: "All Eight This Week", n: COUNT, target: COUNT, done: true, reward: `${WEEK_BONUS_BOXES} Boxes and the Badge`, badge: s.week });
         }
+        if (info.mode === "weekly" && info.counted && !s.puzzle) {
+            s.puzzle = true;
+            for (const kind of puzzleBoxes(s)) boxes.push([kind, PUZZLE]);
+            moved.push({ id: "puzzle", scope: "This Week", text: PUZZLE, n: 1, target: 1, done: true, reward: `${nameOf(puzzleBoxes(s)[0])} +1` });
+        }
         if (level) { retireDay(d); retireWeek(s); }
         // the quests' state (with "given") is saved before the boxes are added
         U.store.set("dayquests", d);
@@ -436,6 +441,19 @@ const Quests = (() => {
             title: done ? `${names}: yours` : `Reward: a ${names}` },
             U.el("span", { html: Boxes.boxSvg(kind, 24) }), U.el("b", { text: nameOf(kind) + (kinds.length > 1 ? " +1" : "") }));
     }
+    // the Puzzle of the Week: the last tile of the week, as wide as four quests. Solving it gives two boxes, like a
+    // weekly quest (it isn't one of the badge's eight)
+    const PUZZLE = "Solve the Puzzle of the Week";
+    const puzzleBoxes = s => [weekKinds(s)[COUNT % weekKinds(s).length], "general"];
+    function puzzleTile(s) {
+        const record = Game.weeklyRecords()[weekKey(new Date())], done = !!record && !record.surrendered;
+        return U.el("li", { class: "qx qx-puzzle" + (done ? " done" : "") },
+            U.el("a", { href: "#weekly" },
+                U.el("span", { class: "qx-grid", "aria-hidden": "true" }, ...Array.from({ length: 25 }, (_, i) => U.el("i", { class: [4, 7, 12, 17, 20].includes(i) ? "b" : "" }))),
+                U.el("span", { class: "qx-text" }, U.el("b", { text: "Puzzle of the Week" }), U.el("small", { text: "A Big 11\u00d711, New Every Sunday" })),
+                boxChip(puzzleBoxes(s), done || !!s.puzzle),
+                U.el("span", { class: "chip-state", text: !record ? "Play" : record.surrendered ? "Revealed" : `✓ ${record.points} pts` })));
+    }
     function draw(el) {
         if (!el) return;
         const s = state(), r = Collection.store(), waiting = Boxes.count();
@@ -470,15 +488,9 @@ const Quests = (() => {
                 U.el("div", { class: "qx-goal-steps", "aria-hidden": "true" }, ...s.picks.map((id, i) => U.el("i", { class: i < finished ? "on" : "" }))),
                 U.el("p", { text: all ? "Three boxes and this week's badge are yours." : `${WEEK_BONUS_BOXES} Special Boxes and this week's badge` })),
             U.el("span", { class: "qx-goal-boxes", "aria-hidden": "true" }, ...weekBonus(s).map(k => U.el("span", { html: Boxes.boxSvg(k, 62), title: nameOf(k) }))));
-        const colour = Collection.ITEMS[Collection.equipped("colour")], letters = Collection.ITEMS[Collection.equipped("letters")];
-        const looks = U.el("button", { type: "button", class: "qx-look", onclick: () => { Sound.play("select"); Collection.open("colour"); } },
-            U.el("span", { class: "qx-look-pic", html: Collection.colourPreview(colour || { cell: "#ffffff", grid: "#c8ccd4", ink: "#2b2233" }) }),
-            U.el("span", { class: "qx-look-text" }, U.el("b", { text: "Collection" }),
-                U.el("small", { text: `${colour ? colour.name : "World's Own"} Board · ${letters ? letters.name : "World's Own"} Font` })),
-            U.el("span", { class: "chip-state", text: "Open" }));
         const badges = r.badges.length ? U.el("div", { class: "qx-badges" }, U.el("small", { text: `${r.badges.length} ${r.badges.length === 1 ? "Badge" : "Badges"}` }),
             ...r.badges.slice(-8).map(w => U.el("span", { class: "qx-medal small", title: "Week of " + w, html: badgeSvg(w) }))) : null;
-        el.replaceChildren(head, todayEl, weekHead, U.el("ol", { class: "qx-list" }, ...rows), U.el("div", { class: "qx-won" }, looks, badges), goal);
+        el.replaceChildren(head, todayEl, weekHead, U.el("ol", { class: "qx-list" }, ...rows, puzzleTile(s)), ...(badges ? [U.el("div", { class: "qx-won" }, badges)] : []), goal);
     }
     Bus.on("collection", () => { const el = document.getElementById("home-quests"); if (el && !el.closest("[hidden]")) draw(el); });
 

@@ -142,9 +142,9 @@ const U = (() => {
     const touch = () => matchMedia("(pointer: coarse)").matches;
 
     // The screen from the part of the URL after "#": "", "daily", "campaign" (the map), "level" (a campaign level), "stats", "settings"
-    const VIEWS = ["daily", "campaign", "level", "stats", "settings", "archive", "past", "account", "weekly", "custom", "make"];
+    const VIEWS = ["daily", "campaign", "level", "stats", "settings", "archive", "past", "account", "weekly", "custom", "builder"];
     function view() {
-        const v = location.hash.replace("#", "");
+        const v = location.hash.replace("#", "").replace(/^make$/, "builder");     // (#make: the Builder's old address)
         return VIEWS.includes(v) ? v : "home";
     }
 

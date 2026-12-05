@@ -1,4 +1,4 @@
-/* The Puzzle Maker (js/maker.js) */
+/* The Builder (js/maker.js) */
 .mk { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--pg-gap, 16px); align-items: start; }
 .mk-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .mk-seg { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--panel); }

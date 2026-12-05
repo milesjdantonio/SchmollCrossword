@@ -1,4 +1,4 @@
-// The Puzzle Maker (#make): draw a grid, type the answers, write the clues, and get a link to send.
+// The Builder (#builder): draw a grid, type the answers, write the clues, and get a link to send.
 //
 //   Maker.show()        draws the page from the draft saved in this browser
 //   Maker.deleteAll()   takes down every puzzle made in this browser (Settings > Reset)
@@ -283,7 +283,7 @@ const Maker = (() => {
             del.addEventListener("click", async () => {
                 if (!(await U.ask({ title: "Delete This Puzzle?", text: "Its link stops working for everyone.", yes: "Delete", no: "Keep" }))) return;
                 try { await takeDown(m.id, m.key); drawMine(); doneEl.hidden = true; }
-                catch (err) { FX.toast({ icon: "⚠️", kicker: "PUZZLE MAKER", title: "Not Deleted", text: err.message, ms: 3200 }); }
+                catch (err) { FX.toast({ icon: "⚠️", kicker: "BUILDER", title: "Not Deleted", text: err.message, ms: 3200 }); }
             });
             return U.el("li", {}, U.el("b", { text: m.title || "Untitled" }),
                 U.el("small", { text: new Date(m.at || Date.now()).toLocaleDateString(undefined, { month: "short", day: "numeric" }) }),
@@ -354,8 +354,6 @@ const Maker = (() => {
         drawMine();
     }
     function show() {
-        const back = document.getElementById("mk-back");
-        if (!back.firstChild) back.append(U.icon("back"));
         root = document.getElementById("maker");
         draft = loadDraft();
         draw();

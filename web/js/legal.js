@@ -56,7 +56,7 @@ const Legal = (() => {
             p("You can remove all of it at any time:"),
             U.el("p", {}, U.el("button", { type: "button", class: "btn", id: "lg-forget", text: "Remove My Name", onclick: () => Leaderboard.askForget() })),
             h("Puzzles You Make (Optional)"),
-            p("When you create a link in the Puzzle Maker, we store the grid, answers, clues, title and the name you give (if any). Anyone with the link can see them, so don't put anything private in a puzzle. It's deleted after 90 days without being opened. You can delete it sooner from the Puzzle Maker on the device that made it; Settings > Reset > Erase All Data deletes them too."),
+            p("When you create a link in the Builder, we store the grid, answers, clues, title and the name you give (if any). Anyone with the link can see them, so don't put anything private in a puzzle. It's deleted after 90 days without being opened. You can delete it sooner from the Builder on the device that made it; Settings > Reset > Erase All Data deletes them too."),
             h("Signing In (Optional)"),
             p("You can sign in with Google. Sign-in is run by Supabase: Google tells it your name, email address and profile picture address, and it keeps them with an account ID. We use them only to know it's you. We never see your Google password. Your browser keeps the signed-in session in its own storage until you sign out or erase the site's data."),
             p("Delete Account, on the sign-in page, removes the account and anything saved to it. Google and Supabase handle your data under their own privacy policies."),

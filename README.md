@@ -11,7 +11,7 @@ a bigger Challenge grid (6×6 up to 9×9), and the Daily Boss. Scores count towa
 Every earlier day's dailies stay in the **Daily Archive**, a calendar of past puzzles to replay for practice.
 The **Puzzle of the Week** is a big 11×11 grid, new every Sunday, with a leaderboard of its own, and you can send
 any daily to a friend as a challenge: they play the same puzzle and see both results side by side.
-The **Puzzle Maker** lets you draw a grid, write your own answers and clues, and share it with a link.
+The **Builder** lets you draw a grid, write your own answers and clues, and share it with a link.
 
 **Campaign.** Fifteen worlds, each a floating island with five levels, from the Notebook to Deep Space, plus five
 harder secret worlds hidden along the way. The Atlas shows every island at once on a twilight sea, and the

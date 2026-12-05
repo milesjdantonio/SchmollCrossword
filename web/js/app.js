@@ -58,8 +58,7 @@ const App = (() => {
         }, 300);
     })();
 
-    $("#open-collection").addEventListener("click", () => { Sound.play("select"); Collection.open("colour"); });
-    const screens = { home: $("#home-view"), game: $("#game-view"), campaign: $("#campaign-view"), stats: $("#stats-view"), settings: $("#settings-view"), archive: $("#archive-view"), account: $("#account-view"), make: $("#make-view") };
+    const screens = { home: $("#home-view"), game: $("#game-view"), campaign: $("#campaign-view"), stats: $("#stats-view"), settings: $("#settings-view"), archive: $("#archive-view"), account: $("#account-view"), builder: $("#make-view") };
     const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
     // ---------------------------------------------------------------------------------------------
@@ -195,9 +194,11 @@ const App = (() => {
         const view = U.view();
         const gameView = view === "daily" || view === "level" || view === "past" || view === "weekly" || view === "custom";
         if (!Campaign.onView(view)) return;          // campaign screens wear the campaign's worlds (and #level needs a level)
-        // a level lights up Campaign, but the Daily Boss belongs to Daily, and so does the Archive
-        const tab = view === "level" ? (Campaign.playing && Campaign.playing.special) || "campaign" : view === "archive" || view === "past" || view === "weekly" ? "daily" : view === "custom" || view === "make" ? "home" : view;
-        document.querySelectorAll(".modes a").forEach(a => a.classList.toggle("active", a.dataset.view === tab));
+        // a level lights up Campaign, but the Daily Boss belongs to Daily; the Puzzle of the Week and a shared puzzle are
+        // Home's, and Stats and the Archive (in the menu by your account) light its arrow
+        const tab = view === "level" ? (Campaign.playing && Campaign.playing.special) || "campaign" : view === "weekly" || view === "custom" ? "home" : view === "past" ? "archive" : view;
+        document.querySelectorAll(".modes a, .me-pop a").forEach(a => a.classList.toggle("active", a.dataset.view === tab));
+        $("#me-more").classList.toggle("active", tab === "stats" || tab === "archive");
         for (const [name, el] of Object.entries(screens)) {
             const on = name === view || (name === "game" && gameView);
             if (on && el.hidden) U.restart(el, "enter");
@@ -214,10 +215,10 @@ const App = (() => {
         else if (view === "settings") drawSettings();
         else if (view === "archive") Archive.show();
         else if (view === "account") Account.show();
-        else if (view === "make") Maker.show();
+        else if (view === "builder") Maker.show();
         // a campaign level needs the map first (which world it is, its difficulty); after a reload it isn't loaded yet
         else if (view === "level") Campaign.ready().then(() => { if (U.view() === "level") Game.show(view); }, () => Game.show(view));
-        else if (view !== "campaign" && view !== "archive" && view !== "account" && view !== "make") Game.show(view);
+        else if (view !== "campaign" && view !== "archive" && view !== "account" && view !== "builder") Game.show(view);
         if (!warmQueued && (view === "home" || view === "stats" || view === "settings")) {
             // once the page has settled, draw the campaign's stage and the play stage unseen so their first openings don't stall
             warmQueued = true;
@@ -228,7 +229,7 @@ const App = (() => {
     // on a phone-sized game screen the mascot and its speech bubble would cover the board
     function mascotInTheWay() {
         const v = U.view();
-        if (v === "make") return innerWidth < 900;                 // (it would sit on the editor's boxes)
+        if (v === "builder") return innerWidth < 900;                 // (it would sit on the editor's boxes)
         return (v === "daily" || v === "level" || v === "past" || v === "weekly" || v === "custom") && innerWidth < 900 && (U.touch() || innerWidth < 780);
     }
     addEventListener("resize", U.debounce(() => { if (!root.classList.contains("intro-on")) Mascot.away = mascotInTheWay(); }, 200));
@@ -264,9 +265,6 @@ const App = (() => {
         const WORDS = ["None", "One", "Two", "Three", "Four", "Five"], left = total - solved;
         $("#hello-fact").textContent = left <= 0 ? ". All Done for Today" : !solved ? `. ${WORDS[total] || total} Puzzles Today` : `. ${WORDS[left] || left} Left Today`;
         drawCountdown();
-        Archive.homeLine($("#home-archive-sub"));
-        const big = Game.weeklyRecords()[weekKey(new Date())];
-        $("#home-weekly-state").textContent = !big ? "Play" : big.surrendered ? "Revealed" : `✓ ${big.points} pts`;
         Quests.draw($("#home-quests"));
         const streaks = calculateStreaks(all);
         $("#home-streak").replaceChildren(
@@ -425,10 +423,10 @@ const App = (() => {
     // Your account card stays on the top row, at the right. Some worlds' letters are much wider than others', so the
     // bar measures itself and, while the card doesn't fit beside the logo, makes room to its left one step at a time
     // (app.css, "data-tight")
-    const topBar = $(".top-bar"), meCard = $("#account-btn"), barLogo = $(".top-bar .logo");
+    const topBar = $(".top-bar"), meGroup = $(".me-group"), barLogo = $(".top-bar .logo");
     const TIGHT = 6;
-    const barFits = () => Math.abs(meCard.offsetTop + meCard.offsetHeight / 2 - barLogo.offsetTop - barLogo.offsetHeight / 2) < 20 &&
-        meCard.offsetLeft + meCard.offsetWidth <= topBar.clientWidth + 1;
+    const barFits = () => Math.abs(meGroup.offsetTop + meGroup.offsetHeight / 2 - barLogo.offsetTop - barLogo.offsetHeight / 2) < 20 &&
+        meGroup.offsetLeft + meGroup.offsetWidth <= topBar.clientWidth + 1;
     function fitBar() {
         if (!topBar.offsetWidth) return;                              // hidden (a game is on)
         const steps = [];
@@ -436,7 +434,7 @@ const App = (() => {
         while (!barFits() && steps.length < TIGHT) { steps.push(steps.length + 1); topBar.dataset.tight = steps.join(" "); }
     }
     const barWatch = new ResizeObserver(fitBar);
-    for (const el of [topBar, barLogo, meCard, $(".bar-group .modes")]) barWatch.observe(el);
+    for (const el of [topBar, barLogo, meGroup, $(".bar-group .modes")]) barWatch.observe(el);
     new MutationObserver(fitBar).observe(document.documentElement, { attributes: true, attributeFilter: ["data-world"] });
     document.fonts.addEventListener("loadingdone", fitBar);
     addEventListener("resize", fitBar);
@@ -458,7 +456,7 @@ const App = (() => {
         if (!(await U.ask({ title: "Erase All Data?", text: "Your saved progress, daily scores, streaks, achievements and settings. This can't be undone.", yes: "Erase", no: "Cancel" }))) return;
         // the puzzles made here come down too: their delete keys are about to be erased
         try { await Maker.deleteAll(); }
-        catch (err) { FX.toast({ icon: "⚠️", kicker: "PUZZLE MAKER", title: "Not Erased", text: err.message, ms: 3600 }); return; }
+        catch (err) { FX.toast({ icon: "⚠️", kicker: "BUILDER", title: "Not Erased", text: err.message, ms: 3600 }); return; }
         eraseAndReload(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("schmoll.")) localStorage.removeItem(k); });
     });
     $("#reset-campaign").addEventListener("click", async () => {
@@ -591,6 +589,12 @@ const App = (() => {
     const pop = $("#world-pop");
     popMenu($("#world-toggle"), pop, () => worldCards($("#world-pop-cards"), { compact: true }));
     popMenu($("#sound-toggle"), $("#sound-pop"), syncSound);
+    popMenu($("#me-more"), $("#me-pop"));
+    $("#me-pop").addEventListener("click", e => {
+        if (!e.target.closest("a, button")) return;
+        closePops();
+        if (e.target.closest("#me-collection")) Collection.open("colour");
+    });
     pop.addEventListener("click", e => { if (e.target.closest(".world-card")) closePops(); });
     // Light / dark, right in the world menu (the same setting as Settings > Mode)
     const drawPopMode = () => pop.querySelectorAll(".pop-mode button").forEach(b => {
@@ -764,7 +768,7 @@ const App = (() => {
     // Set UPDATE_NOTICE to false to turn it off.
     // ---------------------------------------------------------------------------------------------
     const UPDATE_NOTICE = true;
-    const NOTICE_TICKER = ["A New Look", "Four Secret Worlds", "A Daily Archive", "Weekly Quests", "A Puzzle of the Week", "Friend Challenges", "Make Your Own Puzzles"];
+    const NOTICE_TICKER = ["A New Look", "Four Secret Worlds", "A Daily Archive", "Weekly Quests", "A Puzzle of the Week", "Friend Challenges", "Build Your Own Puzzles"];
     const NOTICE_SEEN = "schmoll.noticeSeen";
 
     // resolves to false (not shown), "intro" (the intro's logo should follow) or "done" (the game is showing)
@@ -838,7 +842,7 @@ const App = (() => {
 
     // boot.js moved a damaged save aside: say which part started fresh
     if (window.SCHMOLL_DAMAGED) {
-        const NAMES = { settings: "Your settings", progress: "Puzzles in progress", dailyScores: "Daily scores", achievements: "Achievements", weekly: "Puzzle of the Week results", maker: "The Puzzle Maker's draft",
+        const NAMES = { settings: "Your settings", progress: "Puzzles in progress", dailyScores: "Daily scores", achievements: "Achievements", weekly: "Puzzle of the Week results", maker: "The Builder's draft",
             campaign: "Campaign progress", companions: "Companion stories", leaderboard: "Your leaderboard name" };
         const parts = window.SCHMOLL_DAMAGED.map(k => NAMES[k] || k);
         setTimeout(() => FX.toast({ icon: "⚠️", kicker: "SAVING", title: "A Damaged Save Was Reset", ms: 9000,

@@ -155,13 +155,5 @@ const Archive = (() => {
         if (btn) btn.focus();
     });
 
-    // the Home card's line: how much of the archive is solved
-    async function homeLine(el) {
-        try { await load(); } catch (err) { return; }
-        let done = 0, total = 0;
-        for (const d of days) for (const k of d.kinds) { total++; if (stateOf(d.date, k).done) done++; }
-        el.textContent = total ? `${days.length} Days · ${done} of ${total} Solved` : "Opens After Today";
-    }
-
-    return { show, homeLine };
+    return { show };
 })();
