@@ -36,10 +36,10 @@ rec_reveal.mjs + asm_reveal.py)
   390 wide and with Effects Still. The demo page is gone.
 - [x] Sent 2026-12-05, verbatim: "make the pick a world screen in the main menu follow the same order as the order in
   which the worlds come in" (`WORLD_ORDER` in app.js, world-order.test.mjs).
-- [ ] Sent 2026-12-05, verbatim: "ima go to bed so just get as much work done for everything as you can, it might just
+- [x] Sent 2026-12-05, verbatim: "ima go to bed so just get as much work done for everything as you can, it might just
   be mainly the videos either start or give progress update on that 2hr video?" Overnight order: Glitch video, the
   ability video (the long one), music, the Apple Music playlist.
-- [ ] Next, in this order: the Supercharged Glitch video; the music list (docs/NEXT-REQUEST-glitch-and-music.md and
+- [x] Next, in this order: the Supercharged Glitch video; the music list (docs/NEXT-REQUEST-glitch-and-music.md and
   the later notes: Poseidon phase 3, Sandworm phase 3, Lava Beast 3-5); then, sent 2026-12-05, verbatim: "after the
   music, can you update the apple music playlist" (the songs are copied in docs/secret-boss-music with SONGS.txt).
 
@@ -55,8 +55,7 @@ rec_reveal.mjs + asm_reveal.py)
 
 ## Paused here (2026-12-04, usage low)
 
-- [ ] **Next big request:** Supercharged Glitch and the new music, saved word for word in
-      [docs/NEXT-REQUEST-glitch-and-music.md](docs/NEXT-REQUEST-glitch-and-music.md). Not started.
+- [x] **Next big request:** Supercharged Glitch and the new music (docs/NEXT-REQUEST-glitch-and-music.md): done.
 - [x] **Ability video** (every player ability, boss move and corruption trick/spell/seep): done 2026-12-05,
       `showreel/ability-video.mp4` (270 clips, 78:50, 874 MB) with `ability-video-contents.txt`. Recorder in
       `tools/ability-video/` (local; its `S` constant names the scratchpad it ran in).
@@ -1140,6 +1139,6 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       Sandworm 3 = dunes + Stages 6/7; Lava 3 = rift-p4 + volcano-p3; Lava 4 = rift-p5 + volcano-p2.
       Intensity (`onsets`) must climb: dunes-p3 above dunes-p2; cave p3 between p2 and p4, p4 between p3 and p5.
       Then: /demo/loops.html with Before rows, credits (say which recordings), REVIEW.md.
-- [ ] Apple Music playlist: `boss-music/drafts/playlist.py` rebuilds it (49 songs, secret worlds too) into
-      `boss-music/Schmoll Crossword Boss Music 2/`. First draw the new covers: scratchpad covers.mjs (browser). Don't
-      touch the user's Apple Music library: they import the .m3u.
+- [x] Apple Music playlist rebuilt: `boss-music/Schmoll Crossword Boss Music 2/` (49 songs, secret worlds too), by
+      `boss-music/drafts/playlist.py` (new covers: `playlist-covers.mjs`, run from a scratchpad with tlib.mjs). The user
+      imports the .m3u; run both again if songs change after their review.

@@ -27,6 +27,12 @@ hear them, so all I have is measurements.
       though brighter and louder. Thick layers hide hits from that measure, so your ears decide.
 - Your phase 5 pick (the earlier song) measures the calmest of the five (2.2). It's your choice and it's in.
 
+## Apple Music playlist (2026-12-05)
+
+- [ ] **Import it:** the new one is in `boss-music/Schmoll Crossword Boss Music 2/` (49 songs, secret worlds and
+      Supercharged Glitch included); the steps are in the text file inside. I didn't touch your Apple Music library, and
+      the old folder is still there. If a song changes after your review, I'll rebuild it.
+
 ## New boss intros (2026-12-05)
 
 - [ ] **See them in a fight, with sound:** a normal boss opens with the Torn Page, a secret boss with Lights Out. I
