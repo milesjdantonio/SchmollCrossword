@@ -51,4 +51,14 @@ class ShareControllerTest {
         assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class, () -> ShareController.parse("2026-11-02", "easy", -5, 0, 0, 0, 0)).getStatusCode());
         assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class, () -> ShareController.parse("yesterday", "easy", 1, 0, 0, 0, 0)).getStatusCode());
     }
+
+    @Test
+    void aChallengeLinkAsksToBeBeatenAndHandsTheResultOn() {
+        ShareController.Result res = ShareController.parse("2026-11-20", "medium", 125, 2, 0, 0, 0);
+        String page = ShareController.page(res, "https://example.test", true);
+        assertTrue(page.contains("Can You Beat 2:05?"));
+        assertTrue(page.contains("/?play=daily&amp;d=medium&amp;date=2026-11-20&amp;vs=125.2.0"));
+        assertFalse(ShareController.page(res, "https://example.test").contains("vs="));
+        assertFalse(ShareController.page(ShareController.parse("2026-11-20", "boss", 125, 0, 0, 3, 0), "https://example.test", true).contains("vs="));
+    }
 }

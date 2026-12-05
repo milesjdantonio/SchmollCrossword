@@ -953,6 +953,8 @@ const Game = (() => {
             setTimeout(() => { if (card.isConnected) Sound.play("achievement"); }, 700);
         }
         if (!info.campaign && (p.mode === "daily" || p.mode === "archive")) card.appendChild(howItWent(info, p));
+        const versus = !info.campaign && typeof Challenge !== "undefined" && Challenge.result(info, p);
+        if (versus) card.appendChild(versus);
         const tally = U.el("div", { class: "res-tally" });
         card.appendChild(tally);
         if (info.breakdown && (info.counted || info.daily)) {           // (a Daily Boss rematch shows what it scored even when it isn't a new best)
@@ -1203,6 +1205,8 @@ const Game = (() => {
         linkBtn.addEventListener("click", () => copy(link, linkBtn, "Copy Link"));
         const textBtn = U.el("button", { type: "button", class: "btn", text: "Copy Result" });
         textBtn.addEventListener("click", () => copy(text, textBtn, "Copy Result"));
+        const dare = typeof Challenge !== "undefined" && Challenge.button(link);
+        if (dare) buttons.append(dare);
         buttons.append(linkBtn, textBtn, U.el("button", { type: "button", class: "btn ghost", text: "Close", onclick: () => close() }));
         const modal = U.el("div", { class: "results ask-modal share-modal in", role: "dialog", "aria-modal": "true", "aria-labelledby": "share-title" },
             U.el("div", { class: "res-card ask-card" }, U.el("h2", { id: "share-title", class: "res-title ask-title", text: "Share Your Result" }),

@@ -47,7 +47,8 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
  *
  * Everything on them comes from the link's numbers and the puzzle's shape: no answers, no names, nothing typed by a
  * player. Only saved or shipped dailies are read (a share never makes a puzzle). t = seconds, c = squares checked,
- * r = squares revealed, s = the Daily Boss's stars, p = 1 for practice (the Daily Archive).
+ * r = squares revealed, s = the Daily Boss's stars, p = 1 for practice (the Daily Archive), vs = 1 for a challenge
+ * to a friend (the page then hands the numbers on, and the website shows both results side by side).
  */
 @RestController
 public class ShareController {
@@ -103,19 +104,28 @@ public class ShareController {
     @GetMapping(value = "/r/{date}/{kind}", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> page(@PathVariable String date, @PathVariable String kind,
                                        @RequestParam(defaultValue = "0") int t, @RequestParam(defaultValue = "0") int c, @RequestParam(defaultValue = "0") int r,
-                                       @RequestParam(defaultValue = "0") int s, @RequestParam(defaultValue = "0") int p) {
+                                       @RequestParam(defaultValue = "0") int s, @RequestParam(defaultValue = "0") int p,
+                                       @RequestParam(defaultValue = "0") int vs) {
         Result res = parse(date, kind, t, c, r, s, p);
         String base = base(siteUrl, ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString());
-        return ResponseEntity.ok().cacheControl(CacheControl.noCache()).contentType(MediaType.TEXT_HTML).body(page(res, base));
+        return ResponseEntity.ok().cacheControl(CacheControl.noCache()).contentType(MediaType.TEXT_HTML).body(page(res, base, vs == 1));
     }
 
-    static String page(Result res, String base) {
+    static String page(Result res, String base) { return page(res, base, false); }
+
+    static String page(Result res, String base, boolean challenge) {
+        challenge = challenge && !res.kind.equals("boss");          // (the Boss is attempts and stars, not one result)
         String day = res.date.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.US));
         String title = (res.kind.equals("boss") ? "Daily Boss" : "Daily " + res.kindName()) + " · " + res.date.format(DateTimeFormatter.ofPattern("MMM d", Locale.US)) + " · Solved in " + res.timeText();
         String desc = res.hintsText() + (res.practice ? " (practice, from the Daily Archive)" : "") + ". " + day + "'s puzzle on Schmoll Crossword, free every day. Can you beat it?";
+        if (challenge) {
+            title = "Can You Beat " + res.timeText() + "? · Daily " + res.kindName() + " · " + res.date.format(DateTimeFormatter.ofPattern("MMM d", Locale.US));
+            desc = "A friend solved " + day + "'s puzzle in " + res.timeText() + " (" + res.hintsText() + "). Take the challenge on Schmoll Crossword.";
+        }
         String query = "t=" + res.seconds + "&c=" + res.checked + "&r=" + res.revealed + "&s=" + res.stars + (res.practice ? "&p=1" : "");
         String image = base + "/r/" + res.date + "/" + res.kind + "/card.png?" + query;
-        String open = "/?play=" + (res.kind.equals("boss") ? "boss" : "daily") + "&d=" + res.kind + "&date=" + res.date;
+        String open = "/?play=" + (res.kind.equals("boss") ? "boss" : "daily") + "&d=" + res.kind + "&date=" + res.date
+                + (challenge ? "&vs=" + res.seconds + "." + res.checked + "." + res.revealed : "");
         return "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
                 + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
                 + "<title>" + esc(title) + "</title>"

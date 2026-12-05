@@ -837,7 +837,9 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       The results card's Share opens a sheet with the picture, Share (phones), Copy Link and Copy Result (the
       emoji grid + the link). Campaign levels keep the plain text. Tests: `ShareControllerTest`.
 - [x] Leaderboard: weekly rankings (Stats > World Leaderboard: Today / This Week, Sunday to Saturday)
-- [ ] Friend challenges (a link to the same puzzle and rules; compare after both finish)
+- [x] Friend challenges (2026-12-04: Share > Challenge a Friend makes a link with your result; it opens the same
+      daily with "beat this", shows both side by side when finished, and sending a link back gives the first player
+      the comparison. Nothing is stored on the server. `js/challenge.js`)
 - [ ] Custom puzzle maker (editor, validation on the server, share link, storage and retention, name/content filter,
       reports and the admin switch-off)
 - [ ] Puzzle of the week: 11x11 or 13x13 grids (generator work), made ahead, with its own leaderboard

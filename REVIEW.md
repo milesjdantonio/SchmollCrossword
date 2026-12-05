@@ -318,3 +318,9 @@ Their strength and timing are my guesses: say if a fight now feels too hard.
 - A world with three stars on every level pays 150 coins and 2 reward boxes, once (worlds already mastered pay on
   the next campaign visit). The amounts are my choice.
 
+## Friend challenges (2026-12-04)
+
+- On a daily or Archive result: Share > Challenge a Friend. The link carries your time and hints (no name).
+- Winner rule (my choice): fewer reveals, then fewer checks, then the faster time. The Boss has no challenge.
+- Times in a link can be edited by hand; it's a friendly comparison, not a leaderboard.
+

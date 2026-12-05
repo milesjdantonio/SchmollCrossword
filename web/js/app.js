@@ -38,14 +38,17 @@ const App = (() => {
     (() => {
         const q = new URLSearchParams(location.search), play = q.get("play"), d = q.get("d"), date = q.get("date");
         if (!play) return;
+        const vs = q.get("vs");
         history.replaceState(null, "", location.pathname + location.hash);
         const today = dayKey(new Date()), iso = `${today.slice(0, 4)}-${today.slice(4, 6)}-${today.slice(6)}`;
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return;
         setTimeout(() => {
             if (play === "boss") { location.hash = "#daily"; return; }
             if (!["easy", "medium", "hard", "challenge"].includes(d)) return;
+            const dared = vs && date <= iso && Challenge.accept(date, d, vs);                // a friend's challenge: their result to beat
             if (date === iso) { Game.difficultyFor.daily = d; if (U.view() === "daily") Game.show("daily"); else location.hash = "#daily"; }
             else Game.playPast(date, d);
+            if (dared) setTimeout(() => Challenge.opened(date, d), 900);
         }, 300);
     })();
 
