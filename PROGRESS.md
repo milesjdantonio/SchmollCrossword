@@ -30,6 +30,23 @@ deleted after everything is done.
       (`js/quests.js`: 751 daily and 803 weekly quests from families, picked by date in turns; simulated two years:
       no quest back within 17 days, or 17 weeks)
 
+## The user's first review (2026-12-04)
+
+Their words, then the state. Work in this order; commit after each.
+
+- [ ] "make it so to the right of the account button, theres a drop down arrow that opens a menu thats holds stats(leave
+      the access at the streak page), daily archive, and collection, remove the other places to access these"
+- [ ] "move puzzle maker to one of the options on the top bar, call it the \"Builder\" and change every refernce to that"
+- [ ] "move the weekly puzzle to the bottom as a weekly quests, but make it as wide as 4 quests boxes and make" (the
+      sentence broke off: ask what came next)
+- [ ] "make name inputs one bar rather than first name last initial, and you must set it in account which auto sets for
+      the leaderboard"
+- [ ] "Make it so you can friend people in the account section, see relevant stats, then also add a new leaderboard
+      where its friends leaderboard (in the stats page)"
+- [ ] "New How to Play could use a little clean up" (also: match all of the above)
+- [ ] Music review: "heres what didnt pass: Ringmaster, Magma Wyrm Phase 2". The user is getting song ideas ("i had
+      some song idea changes I wanted to share with you, let me get those for you"): wait for them before changing music
+
 ## How to pick up after a break
 
 - The work happens on the git branch **`major-update`** (`git checkout major-update`). `main` only has the
