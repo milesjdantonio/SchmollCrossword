@@ -105,3 +105,37 @@ test("the Puzzle of the Week has no one-word clues", () => {
     }
     assert.deepEqual(left.slice(0, 10), []);
 });
+
+// The rarer vague ones: rare-clues.tsv is answer | the old clue | the plain replacement | the harder one (expert and
+// secret-world puzzles, and the Hard dailies). A puzzle keeps the old clue only where neither would fit.
+const rare = new Map(readFileSync(new URL("rare-clues.tsv", import.meta.url), "utf8").split(/\r?\n/).filter(Boolean)
+    .map(l => l.split("|")).map(([a, old, ...now]) => [`${a}|${old}`, now]));
+
+test("the rarer vague one-word clues stay rewritten", () => {
+    assert.ok(rare.size > 800);
+    for (const [key, now] of rare) {
+        const answer = key.split("|")[0];
+        for (const clue of now) {
+            assert.ok(clue.includes(" "), `${key}: ${clue}`);
+            assert.ok(!(clue.toUpperCase().match(/[A-Z]+/g) || []).includes(answer), `${key}: ${clue}`);
+        }
+    }
+    const left = [];
+    for (const [folder, isCampaign] of [[campaign, true], [daily, false]]) {
+        for (const file of readdirSync(folder)) {
+            if (!file.endsWith(".json") || (isCampaign && styled(file))) continue;
+            const puzzle = JSON.parse(readFileSync(new URL(file, folder), "utf8"));
+            if (!puzzle.across) continue;
+            const entries = [...puzzle.across, ...puzzle.down];
+            const clues = new Set(entries.map(e => e.clue.toLowerCase()));
+            const answers = new Set(entries.map(e => e.answer));
+            const defining = isCampaign && (([, w, level]) => level <= 4 && course[w][level - 1].startsWith("defin"))(file.match(/^(\w+?)-(\d)/));
+            for (const e of entries) {
+                const now = rare.get(`${e.answer}|${e.clue}`);
+                if (now && now.some(c => !clues.has(c.toLowerCase()) && !(c.toUpperCase().match(/[A-Z]+/g) || []).some(w => answers.has(w))
+                    && !(defining && (c.includes("___") || c.endsWith("?"))))) left.push(`${file} ${e.answer} "${e.clue}"`);
+            }
+        }
+    }
+    assert.deepEqual(left.slice(0, 10), []);
+});
