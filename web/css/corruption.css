@@ -178,39 +178,39 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 
 /* something over the clue lists: a glare, chatter, an ink cloud, a sandstorm, smoke (click the boss's window) */
 .clues.cw-cover { position: relative; }
-.clues.cw-cover::after { content: ""; position: absolute; inset: 0; z-index: 8; border-radius: inherit; pointer-events: none; }
-.clues.rw-glare::after {
+.clues.cw-cover::after, #clue-bar.cw-cover .cb-text::after { content: ""; position: absolute; inset: 0; z-index: 8; border-radius: inherit; pointer-events: none; }
+.clues.rw-glare::after, #clue-bar.rw-glare .cb-text::after {
     background: linear-gradient(100deg, transparent 0%, rgba(255, 250, 230, .96) 30%, rgba(255, 246, 216, .98) 50%, rgba(255, 250, 230, .96) 70%, transparent 100%);
     background-size: 240% 100%; animation: rw-glare 2.4s ease-in-out infinite; }
 @keyframes rw-glare { from { background-position: 140% 0; } to { background-position: -40% 0; } }
-.clues.cw-chatter::after { background: repeating-linear-gradient(135deg, rgba(84, 52, 22, .94) 0 22px, rgba(98, 62, 28, .94) 22px 44px); }
+.clues.cw-chatter::after, #clue-bar.cw-chatter .cb-text::after { background: repeating-linear-gradient(135deg, rgba(84, 52, 22, .94) 0 22px, rgba(98, 62, 28, .94) 22px 44px); }
 .clues.cw-chatter::before { content: "CHK! CHK-CHK! MINE! CHK! ALL MINE! CHK-CHK! MINE! CHK! CHK-CHK! HOARD! CHK! MINE! CHK-CHK! CHK! MINE! CHK-CHK! ALL MINE!";
     position: absolute; inset: 0; z-index: 9; overflow: hidden; padding: 18px 22px; color: #ffe3b0; font: 1.25rem/2.1 "Patua One", serif; letter-spacing: .04em; word-spacing: .5em; text-align: center;
     text-shadow: 0 2px 0 #3a2210; pointer-events: none; rotate: -4deg; animation: cw-chatter .3s steps(2) infinite; }
 @keyframes cw-chatter { to { transform: translate(2px, -1px); } }
-.clues.cw-ink::after { background: radial-gradient(circle at 30% 30%, rgba(8, 10, 24, .96) 0 30%, transparent 46%), radial-gradient(circle at 70% 55%, rgba(8, 10, 24, .96) 0 34%, transparent 50%), radial-gradient(circle at 35% 82%, rgba(8, 10, 24, .95) 0 28%, transparent 44%), rgba(10, 20, 40, .7); animation: cw-ink 3s ease-in-out infinite alternate; }
+.clues.cw-ink::after, #clue-bar.cw-ink .cb-text::after { background: radial-gradient(circle at 30% 30%, rgba(8, 10, 24, .96) 0 30%, transparent 46%), radial-gradient(circle at 70% 55%, rgba(8, 10, 24, .96) 0 34%, transparent 50%), radial-gradient(circle at 35% 82%, rgba(8, 10, 24, .95) 0 28%, transparent 44%), rgba(10, 20, 40, .7); animation: cw-ink 3s ease-in-out infinite alternate; }
 @keyframes cw-ink { to { filter: blur(2px); transform: scale(1.03); } }
-.clues.cw-sandstorm::after { background: repeating-linear-gradient(170deg, rgba(224, 184, 114, .95) 0 6px, rgba(201, 151, 79, .9) 6px 9px, rgba(242, 211, 154, .92) 9px 16px); background-size: 200% 200%; animation: cw-storm .6s linear infinite; }
+.clues.cw-sandstorm::after, #clue-bar.cw-sandstorm .cb-text::after { background: repeating-linear-gradient(170deg, rgba(224, 184, 114, .95) 0 6px, rgba(201, 151, 79, .9) 6px 9px, rgba(242, 211, 154, .92) 9px 16px); background-size: 200% 200%; animation: cw-storm .6s linear infinite; }
 @keyframes cw-storm { to { background-position: -120px 30px; } }
-.clues.cw-smoke::after { background: radial-gradient(ellipse at 30% 40%, rgba(120, 110, 70, .96), transparent 60%), radial-gradient(ellipse at 70% 70%, rgba(90, 80, 60, .96), transparent 60%), rgba(60, 54, 40, .85); animation: cw-smoke 2.4s ease-in-out infinite alternate; }
+.clues.cw-smoke::after, #clue-bar.cw-smoke .cb-text::after { background: radial-gradient(ellipse at 30% 40%, rgba(120, 110, 70, .96), transparent 60%), radial-gradient(ellipse at 70% 70%, rgba(90, 80, 60, .96), transparent 60%), rgba(60, 54, 40, .85); animation: cw-smoke 2.4s ease-in-out infinite alternate; }
 @keyframes cw-smoke { to { background-position: 30px -20px, -30px 20px, 0 0; filter: blur(3px); } }
 
-.clues.cw-static::after { background: repeating-linear-gradient(0deg, rgba(10, 2, 8, .95) 0 3px, rgba(90, 80, 96, .92) 3px 5px, rgba(255, 42, 77, .8) 5px 6px, rgba(20, 8, 18, .94) 6px 11px, rgba(35, 240, 255, .75) 11px 12px, rgba(40, 30, 44, .94) 12px 17px);
+.clues.cw-static::after, #clue-bar.cw-static .cb-text::after { background: repeating-linear-gradient(0deg, rgba(10, 2, 8, .95) 0 3px, rgba(90, 80, 96, .92) 3px 5px, rgba(255, 42, 77, .8) 5px 6px, rgba(20, 8, 18, .94) 6px 11px, rgba(35, 240, 255, .75) 11px 12px, rgba(40, 30, 44, .94) 12px 17px);
     background-size: 100% 170px; animation: cw-static .5s steps(7) infinite; }
 @keyframes cw-static { to { background-position: 0 170px; } }
 
 /* something over one clue: chains, sap, a net, sand, soot (click it) */
 .clues li.cw-bound { position: relative; }
 .clues li.cw-bound .clue-text { filter: blur(5px); }
-.clues li.cw-bound::after { content: ""; position: absolute; inset: 2px 0; border-radius: 8px; pointer-events: none; }
-.clues li.rw-chained::after {
+.clues li.cw-bound::after, #clue-bar.cw-bound .cb-text::after { content: ""; position: absolute; inset: 2px 0; border-radius: 8px; pointer-events: none; }
+.clues li.rw-chained::after, #clue-bar.rw-chained .cb-text::after {
     background: repeating-linear-gradient(28deg, transparent 0 7px, rgba(232, 198, 106, .95) 7px 10px, transparent 10px 15px), repeating-linear-gradient(-28deg, transparent 0 7px, rgba(201, 144, 47, .9) 7px 10px, transparent 10px 15px);
     box-shadow: 0 0 10px rgba(232, 198, 106, .6); }
-.clues li.cw-sap::after { background: linear-gradient(180deg, rgba(255, 190, 70, .85), rgba(200, 120, 30, .92)); box-shadow: inset 0 3px 6px rgba(255, 255, 220, .7), 0 4px 0 rgba(160, 90, 20, .6); border-radius: 10px 10px 14px 14px; }
-.clues li.cw-net::after { background: repeating-linear-gradient(45deg, transparent 0 8px, rgba(240, 230, 200, .95) 8px 10px), repeating-linear-gradient(-45deg, transparent 0 8px, rgba(240, 230, 200, .95) 8px 10px), rgba(20, 70, 100, .45); }
-.clues li.cw-buried::after { background: radial-gradient(ellipse at 50% 110%, #c9974f 60%, transparent 62%), linear-gradient(#e0b872, #c9974f); box-shadow: inset 0 -4px 0 rgba(120, 80, 30, .4); border-radius: 50% 50% 10px 10px / 40% 40% 10px 10px; }
-.clues li.cw-soot::after { background: radial-gradient(ellipse at 40% 50%, rgba(10, 6, 6, .96), rgba(30, 20, 18, .9) 60%, rgba(30, 20, 18, .6)); }
-.clues li.cw-short::after { background: linear-gradient(104deg, transparent 0 18%, #f6ff3a 19% 21%, transparent 22% 38%, #23f0ff 39% 40%, transparent 41% 62%, #f6ff3a 63% 65%, transparent 66%), repeating-linear-gradient(90deg, rgba(60, 4, 24, .95) 0 14px, rgba(90, 8, 34, .95) 14px 16px);
+.clues li.cw-sap::after, #clue-bar.cw-sap .cb-text::after { background: linear-gradient(180deg, rgba(255, 190, 70, .85), rgba(200, 120, 30, .92)); box-shadow: inset 0 3px 6px rgba(255, 255, 220, .7), 0 4px 0 rgba(160, 90, 20, .6); border-radius: 10px 10px 14px 14px; }
+.clues li.cw-net::after, #clue-bar.cw-net .cb-text::after { background: repeating-linear-gradient(45deg, transparent 0 8px, rgba(240, 230, 200, .95) 8px 10px), repeating-linear-gradient(-45deg, transparent 0 8px, rgba(240, 230, 200, .95) 8px 10px), rgba(20, 70, 100, .45); }
+.clues li.cw-buried::after, #clue-bar.cw-buried .cb-text::after { background: radial-gradient(ellipse at 50% 110%, #c9974f 60%, transparent 62%), linear-gradient(#e0b872, #c9974f); box-shadow: inset 0 -4px 0 rgba(120, 80, 30, .4); border-radius: 50% 50% 10px 10px / 40% 40% 10px 10px; }
+.clues li.cw-soot::after, #clue-bar.cw-soot .cb-text::after { background: radial-gradient(ellipse at 40% 50%, rgba(10, 6, 6, .96), rgba(30, 20, 18, .9) 60%, rgba(30, 20, 18, .6)); }
+.clues li.cw-short::after, #clue-bar.cw-short .cb-text::after { background: linear-gradient(104deg, transparent 0 18%, #f6ff3a 19% 21%, transparent 22% 38%, #23f0ff 39% 40%, transparent 41% 62%, #f6ff3a 63% 65%, transparent 66%), repeating-linear-gradient(90deg, rgba(60, 4, 24, .95) 0 14px, rgba(90, 8, 34, .95) 14px 16px);
     box-shadow: 0 0 10px rgba(255, 42, 77, .8); animation: cw-short .45s steps(2) infinite; }
 @keyframes cw-short { to { transform: translateX(2px); } }
 .cw-breaker.rw-shake,
@@ -338,3 +338,9 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 @keyframes rw-omen-bob { to { transform: translateY(-5px) scale(1.04); } }
 /* the window flares while it casts */
 .rift-watch.casting .rw-eye { animation: rw-cast .5s ease-in-out infinite; filter: drop-shadow(0 0 10px var(--cw-aim)); }
+
+/* the same covers on the clue bar above the board */
+#clue-bar:is(.cw-cover, .cw-bound) .cb-text { position: relative; min-height: 2.4em; }
+#clue-bar.cw-cover .cb-text::after, #clue-bar.cw-bound .cb-text::after { content: ""; position: absolute; inset: 0; z-index: 8; border-radius: 8px; pointer-events: none; }
+#clue-bar.cw-bound .cb-text { color: transparent; text-shadow: 0 0 9px var(--ink, #333); cursor: pointer; }
+#clue-bar.cw-chatter .cb-text::after { content: "CHK! CHK-CHK! MINE! CHK!"; display: grid; place-items: center; overflow: hidden; color: #ffe3b0; font: 1.1rem "Patua One", serif; text-shadow: 0 2px 0 #3a2210; }

@@ -3926,6 +3926,7 @@ const Campaign = (() => {
     document.querySelector(".board-wrap").addEventListener("click", boardClick, true);
     document.querySelector(".board-wrap").addEventListener("dblclick", boardDoubleClick, true);
     document.querySelector(".clues").addEventListener("click", clueClick, true);
+    mirrorClues();
     document.getElementById("clue-bar").addEventListener("click", () => { if (fightOn() && fight.me.mirageclue > 0) { fight.me.mirageclue = 0; fight.mirage = null; floatText("Mirage dispelled! 🌅"); applyMe(); } }, true);
     document.addEventListener("click", e => { if (e.target.closest(".bp-portrait")) portraitClick(); else if (e.target.closest(".ab-cover")) coverClick(e); }, true);
     // a right word finished: some moves can't stand that
@@ -4813,6 +4814,30 @@ const Campaign = (() => {
             const cv = live ? coverAt(r, c) : "";
             if ((slot.dataset.cv || "") !== cv) slot.dataset.cv = cv;
         });
+    }
+    // Whatever covers a clue at the side covers it in the bar above the board too: the bar wears the same classes as
+    // the clue lists and as the current clue's line (their looks are shared: campaign.css, corruption.css), and a
+    // click on a covered bar counts as a click on that clue
+    function mirrorClues() {
+        const clues = document.querySelector(".clues"), bar = document.getElementById("clue-bar");
+        if (!clues || !bar) return;
+        const covers = /^(fx-|cw-|rw-(?!shake)|wrapped$)/;
+        let worn = [];
+        const sync = () => {
+            const li = clues.querySelector("li.active");
+            const now = [...new Set([...clues.classList, ...(li ? li.classList : [])].filter(k => covers.test(k) && k !== "cw-shake"))];
+            for (const k of worn) if (!now.includes(k)) bar.classList.remove(k);
+            for (const k of now) bar.classList.add(k);
+            worn = now;
+        };
+        new MutationObserver(sync).observe(clues, { attributes: true, attributeFilter: ["class"], subtree: true, childList: true });
+        bar.addEventListener("click", e => {
+            const li = clues.querySelector("li.active.cw-bound");
+            if (!li || !e.target.closest(".cb-text")) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            li.click();
+        }, true);
     }
     // Air Bubbles: where they float now (squares with letters first, so they're in the way)
     function bubbleSpots(n) {

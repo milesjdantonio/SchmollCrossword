@@ -1948,3 +1948,13 @@ details.eb-skill summary small { font: 800 .78rem var(--font-body); color: var(-
 @keyframes heal-letter { from { opacity: 0; scale: .55; } }
 @keyframes heal-text { from { opacity: 0; translate: 0 4px; } }
 @media (prefers-reduced-motion: reduce) { .in-boss #board, .in-boss .board-wrap, .in-boss #board .cell .ltr, .in-boss #clue-bar .cb-slots { transition: none; } .heal-ghost { display: none; } }
+
+/* a boss's clue tricks on the bar above the board (the same ones the side lists wear) */
+#clue-bar.fx-blind .cb-text { filter: blur(7px); }
+#clue-bar.fx-petals .cb-text { color: transparent !important; text-shadow: none; background: repeating-radial-gradient(circle at 20% 50%, #ffc1d9 0 4px, #ff8fb8 4px 6px, transparent 6px 11px); border-radius: 6px; }
+#clue-bar.fx-numberless .cb-num { visibility: hidden; }
+#clue-bar.fx-heatwave .cb-text { animation: heat-swim 1.5s ease-in-out infinite; }
+#clue-bar.wrapped .cb-text { position: relative; color: transparent; text-shadow: none; }
+#clue-bar.wrapped .cb-text::after { content: ""; position: absolute; inset: 2px 0; border-radius: 6px; pointer-events: none;
+    background: repeating-linear-gradient(-8deg, #e8dcc0 0 9px, #cdbd98 9px 11px, #f3ead4 11px 19px, #b9a880 19px 21px); box-shadow: 0 2px 5px rgba(0, 0, 0, .25); }
+@media (prefers-reduced-motion: reduce) { #clue-bar.fx-heatwave .cb-text { animation: none; } }
