@@ -55,7 +55,7 @@ const FX = (() => {
         last = performance.now();
         stopFrame = U.frames.add(loop, U.motion() === "lite" ? 30 : 60, 0, "effects");
     }
-    document.addEventListener("visibilitychange", () => {
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
             if (stopFrame) { stopFrame(); stopFrame = null; }
         } else if (parts.length || effects.length || born.length) kick();
