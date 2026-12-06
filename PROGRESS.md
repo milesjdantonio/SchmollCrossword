@@ -1299,14 +1299,15 @@ The user wants all six options, in this order. Goal: 120 fps in menus, levels an
 - [x] 1. The overlay: `web/js/perf.js` (add `?perf` to the address; `?perf=0` turns it off; no cost otherwise). Shows fps, the
       slowest 1%, JS time per animation loop (named file:line), elements, listeners, timers, memory; `Perf.report()` and
       `Perf.history` (one row a second) for tests.
-- [ ] 4. Find what grows in a long session (the user noticed the drop): record a long boss fight with the overlay.
-- [ ] 2. One shared animation loop with a time budget per system (decorative layers at 30-60 fps).
+- [ ] 4. Find what grows in a long session (the user noticed the drop): record a long boss fight with the overlay. Code inspection found and fixed a Rive follow-animation listener leak; the actual long-session browser recording is still pending.
+- [x] 2. One shared animation loop for the canvas systems: a single `requestAnimationFrame` clock, 6 ms shared budget, gameplay FX ahead of decorative Worlds, per-task 60/30 fps, and a one-frame deferral limit so decoration is never starved.
 - [x] 3. Automatic quality: Worlds already adapts scene resolution/frame rate; FX now also steps down its full-screen canvas resolution and future particle counts after sustained slow frames. Lite uses a 1x FX canvas and 45% particle count; Still suppresses effects/scene animation.
-- [ ] 5. Cut repaint work (per-letter repaints, shadows/blurs, hidden layers).
+- [ ] 5. Cut repaint work (per-letter repaints, shadows/blurs, hidden layers). The measured Void star repaint regression was already fixed in 7409a6e; FX canvas resizing now avoids reallocating an unchanged surface. Continue the broader repaint audit after a real browser trace.
 - [ ] 6. Heaviest canvases to a worker (only if the measurements say the main thread is the limit).
 The user explicitly approved browser measurements on 2026-12-06. This session has GitHub and CI access but no browser automation/browser-test tool, so a real boss-fight recording still needs to be made on the user's machine (or in a future browser-enabled session).
 - 2026-12-06: fixed a Rive follow-animation leak: stopping an animation now removes its scroll/resize listeners immediately and clears its duration timer.
 - 2026-12-06: improved `?perf` listener accounting (deduplicates by target/type/listener/capture; handles once and AbortSignal), added long-task totals, and made storage access safe when blocked.
 - 2026-12-06: added `src/test/js/perf.test.mjs` for listener counting, capture mode, once/abort cleanup, and the disabled-overlay path.
 - 2026-12-06: FX now adapts its own full-screen canvas resolution and future burst sizes after 46 consecutive slow frames; Lite uses a 1x canvas, and resizing no longer reallocates an unchanged canvas.
+- 2026-12-06: added `U.frames`, a shared 6 ms frame-budget scheduler; migrated Worlds and FX to it, with FX priority over the decorative world scene and fair deferral at a 30 fps floor.
 - The prior measured Void repaint fix (7409a6e) changed per-star twinkling to two fading SVG layers; the recorded result was about 105 fps instead of falling from about 105 to 66 over a phase.
