@@ -816,8 +816,8 @@ const Campaign = (() => {
         }
     }
     function stopPortraits() { if (portraitRaf) cancelAnimationFrame(portraitRaf); portraitRaf = 0; }
-    document.addEventListener("visibilitychange", () => { if (document.hidden) stopPortraits(); else wakePortraits(); });
-    Settings.on(key => { if (key === "effects") { if (U.motion() === "still") stopPortraits(); else wakePortraits(); } });
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden) stopPortraits(); else wakePortraits(); });
+    if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => { if (key === "effects") { if (U.motion() === "still") stopPortraits(); else wakePortraits(); } });
     function portrait(worldId, size = 52) {
         const cv = U.el("canvas", { class: "dk-companion", width: size * 2, height: size * 2, style: { width: size + "px", height: size + "px" }, "aria-hidden": "true" });
         const w = Worlds.byId[worldId];
