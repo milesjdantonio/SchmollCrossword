@@ -128,7 +128,7 @@ const Worlds = (() => {
     function loop() {
         if (stopLoop) stopLoop();
         last = performance.now();
-        stopLoop = U.frames.add(frame, U.motion() === "lite" ? 30 : 60, 2);
+        stopLoop = U.frames.add(frame, U.motion() === "lite" || half ? 30 : 60, 2);
     }
 
     function frame(now) {
@@ -142,7 +142,7 @@ const Worlds = (() => {
             if (slow > 90) {
                 slow = 0;
                 if (cap > 0.75) { cap -= 0.25; size(); if (scene && scene.resize) scene.resize(W, H); }
-                else half = true;
+                else { half = true; loop(); return false; }
             }
         }
         input.px += (input.tx - input.px) * Math.min(1, dt * 2.5);
