@@ -137,16 +137,18 @@ public class ClueWriter {
         StringBuilder sb = new StringBuilder();
         sb.append("Write one original crossword clue for each answer below.\n\n");
 
+        String clueTier = difficulty.equalsIgnoreCase("expert") || difficulty.equalsIgnoreCase("hard") ? "hard"
+                : difficulty.equalsIgnoreCase("challenge") ? "medium" : difficulty.toLowerCase();
         sb.append("Difficulty: ").append(difficulty).append(" - ");
-        if (difficulty.equalsIgnoreCase("easy")) {
+        if (clueTier.equals("easy")) {
             sb.append("plain and exact. Clue the word's most common, everyday meaning, so most people get it right away "
                     + "without any crossing letters. No puns, no misdirection, no '?' clues, and nothing that needs "
                     + "special knowledge (sports rules, brand names, science, trivia).\n\n");
-        } else if (difficulty.equalsIgnoreCase("medium")) {
+        } else if (clueTier.equals("medium")) {
             sb.append("mostly straightforward, with a little play: some clues use an association, an example, "
                     + "or a common second meaning, so most solvers get them after a moment's thought. The play must "
                     + "use meanings most adults know: no internet or niche slang.\n\n");
-        } else if (difficulty.equalsIgnoreCase("hard")) {
+        } else if (clueTier.equals("hard")) {
             sb.append("clever but fair. Use less obvious meanings or light misdirection, with a pun now and then "
                     + "(end punny clues with '?'). An experienced solver should still get most clues without crossings.\n\n");
         } else {
@@ -193,9 +195,17 @@ public class ClueWriter {
         sb.append("- Put a clue in quotation marks when the answer is something people say out loud.\n");
         sb.append("- Keep the tone lively and modern: everyday life, food, tech, pop culture.\n");
         sb.append("- Mix clue types across the puzzle (exact definitions, a famous phrase, an example, something people say), "
-                + "but never force a type in.\n\n");
+                + "but never force a type in.\n");
+        sb.append("- The world's theme is optional context, never a quota. Use a theme reference only when it is true, natural, and genuinely helps identify this answer. "
+                + "If it is decorative, misleading, or makes another same-length answer fit, leave it out and clue plainly. "
+                + "Never force themed clues, including theme-focused puzzles or boss-review boards; fewer is better than a forced one.\n\n");
 
         if (focus != null && !focus.isBlank()) {
+            if (focus.toLowerCase().startsWith("this is a review of four skills")) {
+                sb.append("BOSS REVIEW: This board reviews four skills. Represent each listed skill where it can naturally be demonstrated in clue text. "
+                        + "The themed-puzzles skill does not require a themed clue: the shared topic belongs to the answer set, not forced clue wording. "
+                        + "Do not force any style. Preserve the overall difficulty tier, and keep every clue uniquely fair.\n");
+            }
             sb.append("This puzzle is a lesson in a crossword-solving course: each level trains one skill, so the solver "
                     + "keeps improving until they solve like a professional. All the rules above still apply. For this puzzle:\n");
             sb.append(focus.strip()).append("\n\n");
@@ -243,6 +253,17 @@ public class ClueWriter {
 
     // A list of problems with the structure; empty means every check passed.
     static List<String> findProblems(ClueSet clueSet, List<String> answers) {
+        return findProblems(clueSet, answers, "");
+    }
+
+    static List<String> findProblems(ClueSet clueSet, List<String> answers, String focus) {
+        List<String> problems = findStructuralProblems(clueSet, answers);
+        problems.addAll(ClueQuality.lessonProblems(clueSet, focus));
+        return problems;
+    }
+
+    // Structural validity is mandatory. Lesson style is a quality target, not a reason to lose a puzzle.
+    static List<String> findStructuralProblems(ClueSet clueSet, List<String> answers) {
         List<String> problems = new ArrayList<>();
         Set<String> cluedAnswers = new HashSet<>();
         if (clueSet == null || clueSet.clues() == null) {
@@ -350,20 +371,53 @@ public class ClueWriter {
     }
 
     // strong = true for a Challenge/Expert grid or a boss puzzle (see draftModel).
-    // Throws CluesFailed when two drafts in a row fail the structural checks.
+    // Structural failures are never saved. Lesson-style misses are logged, but must not prevent a usable
+    // puzzle from being generated: retain the best structurally valid, reviewed draft after two attempts.
     static ClueSet writeClues(List<String> answers, String difficulty, String focus, boolean strong) {
         String model = draftModel(difficulty, strong);
-        ClueSet clues = null;
+        ClueSet bestReviewed = null;
+        List<String> bestLessonProblems = List.of();
+        ClueSet previous = null;
         for (int attempt = 1; attempt <= 2; attempt++) {
             String prompt = attempt == 1 ? buildPrompt(answers, difficulty, focus)
-                    : buildRetryPrompt(answers, difficulty, focus, findProblems(clues, answers), clues);
-            clues = tidy(ask(prompt, ClueSet.class, model));
-            if (findProblems(clues, answers).isEmpty()) {
-                return qualityControl(clues, answers, difficulty, focus, model);
+                    : buildRetryPrompt(answers, difficulty, focus, findProblems(previous, answers, focus), previous);
+            ClueSet draft = tidy(ask(prompt, ClueSet.class, model));
+            List<String> structuralProblems = findStructuralProblems(draft, answers);
+            if (!structuralProblems.isEmpty()) {
+                LOG.warn("Clue draft {} for {} answers failed structural checks: {}", attempt, answers.size(), structuralProblems);
+                previous = draft;
+                continue;
             }
-            LOG.warn("Clue draft {} for {} answers failed the checks: {}", attempt, answers.size(), findProblems(clues, answers));
+
+            ClueSet reviewed = qualityControl(draft, answers, difficulty, focus, model);
+            List<String> finalStructuralProblems = findStructuralProblems(reviewed, answers);
+            if (!finalStructuralProblems.isEmpty()) {
+                LOG.warn("Editorial rewrite failed structural checks: {}", finalStructuralProblems);
+                previous = draft;
+                continue;
+            }
+
+            List<String> lessonProblems = ClueQuality.lessonProblems(reviewed, focus);
+            if (lessonProblems.isEmpty()) {
+                LOG.info("Accepted {}", ClueQuality.summary(ClueQuality.analyze(reviewed)));
+                return reviewed;
+            }
+            LOG.warn("Clue draft {} meets structural and editorial checks but misses lesson style: {}",
+                    attempt, lessonProblems);
+            if (bestReviewed == null || lessonProblems.size() < bestLessonProblems.size()
+                    || (lessonProblems.size() == bestLessonProblems.size()
+                    && ClueQuality.analyze(reviewed).score() > ClueQuality.analyze(bestReviewed).score())) {
+                bestReviewed = reviewed;
+                bestLessonProblems = lessonProblems;
+            }
+            previous = reviewed;
         }
-        throw new CluesFailed("clues failed the checks twice: " + findProblems(clues, answers));
+        if (bestReviewed != null) {
+            LOG.warn("Using best reviewed clue draft despite lesson-style misses: {}", bestLessonProblems);
+            LOG.info("Accepted {}", ClueQuality.summary(ClueQuality.analyze(bestReviewed)));
+            return bestReviewed;
+        }
+        throw new CluesFailed("both clue drafts failed structural checks: " + findStructuralProblems(previous, answers));
     }
 
     // One call, falling back to the fast model when the stronger one is overloaded, rate-limited, down or
@@ -440,8 +494,24 @@ public class ClueWriter {
             return clues;
         }
         ClueSet merged = merge(clues, fixes, flagged);
-        // keep the rewrite only if the whole set still passes; otherwise the first clues are better than nothing
-        return findProblems(merged, answers).isEmpty() ? merged : clues;
+        // Only structural failures block a rewrite. Lesson-style misses are logged by writeClues.
+        if (!findStructuralProblems(merged, answers).isEmpty()) return clues;
+
+        // Re-review the merged set. Keep rewrites the second editor approved and revert only the
+        // individual rewrites it rejected, rather than throwing away every successful rewrite.
+        try {
+            ReviewSet secondReview = ask(buildReviewPrompt(merged, difficulty, focus), ReviewSet.class, REVIEW_MODEL);
+            List<String> secondProblems = reviewProblems(secondReview, answers);
+            if (!secondProblems.isEmpty()) {
+                List<String> rejected = flaggedAnswers(secondReview, answers);
+                LOG.warn("Rewritten clues failed second editorial review; reverting only {}: {}", rejected, secondProblems);
+                return merge(merged, clues, rejected);
+            }
+        } catch (RuntimeException e) {
+            LOG.warn("Second clue review failed; keeping original draft ({})", e.getClass().getSimpleName());
+            return clues;
+        }
+        return merged;
     }
 
     // The draft with the rewritten clues swapped in (only for flagged answers, and only usable ones)
@@ -477,7 +547,13 @@ public class ClueWriter {
         sb.append("- Its grammar matches the answer: plural with plural, past tense with past tense, and so on.\n");
         sb.append("- A fill-in-the-blank (___) is a well-known phrase that only the answer completes.\n");
         sb.append("- It doesn't contain the answer or a form of it, and has 10 words or fewer.\n");
-        sb.append("- It is clean enough for a family puzzle.\n\n");
+        sb.append("- It is clean enough for a family puzzle.\n");
+        sb.append("- A world-theme reference must be factually true, natural, and genuinely useful for identifying this answer. "
+                + "If the theme word is decoration, creates ambiguity, or a plain clue is clearer, flag it. There is no minimum share of themed clues.\n");
+        if (focus != null && focus.toLowerCase().startsWith("this is a review of four skills")) {
+            sb.append("- This is a BOSS REVIEW: check that the clue set visibly practises each of the four listed skills, where the skill can be demonstrated in text. Do not demand that every clue use every skill. Flag a missing skill representation.\n");
+        }
+        sb.append("\n");
         sb.append("For each answer, return ok = true if its clue passes. If it fails, return ok = false and, in problem, "
                 + "one short sentence that starts with the answer and says what's wrong "
                 + "(\"TEA: tea isn't only drunk in London\"). Only flag real problems: a plain clue is fine, but a vague or "

@@ -774,7 +774,7 @@ const Campaign = (() => {
         phases.forEach(([d, size], k) => {
             const t = mine[d + "x" + size];
             if (t) yours = true;
-            total += Math.min(t ? t.reduce((a, b) => a + b, 0) / t.length : par(d, size), botTimeFor(d, size, paceOf(s.world), k + 1) * (surged(s.world) ? SURGE.time : 1));
+            total += Math.min(t ? t.reduce((a, b) => a + b, 0) / t.length : par(d, size), botTimeFor(d, size, paceOf(s.world), k + 1, s.world) * (surged(s.world) ? SURGE.time : 1));
         });
         return { phases: phases.length, minutes: Math.max(1, Math.round(total / 60)), yours };
     }
@@ -2331,9 +2331,12 @@ const Campaign = (() => {
     const BLOT = "✱";                // an ink blot on the boss's board (Ink Splat)
     // how long the boss takes to solve its puzzle: the level's par time times this, by difficulty...
     const BOT_PACE = { easy: 1.15, medium: 1.05, hard: 0.95, challenge: 1, expert: 0.95 };
-    // ...and faster in every world (world 1: x1.15, world 15: x0.72) and every phase (x0.94 each); on top of that every
-    // boss solves 15% faster than it used to
+    // ...and faster in every world (world 1: x1.15, world 15: x0.72); on top of that every
+    // boss solves 15% faster than it used to. Phase-specific solve pacing is handled below.
     const BOSS_SPEEDUP = 0.77;
+    // Campaign Void only: preserve the tested phase-1 pace, with the original acceleration
+    // on later phases. Special fights explicitly bypass campaign world pacing.
+    const phaseSolveFactor = (world, phase, specialFight = false) => BossPace.factor(world, phase, specialFight);
     // SUPERCHARGED (Supercharged Glitch): it solves in half the time, attacks far more often and with less warning,
     // but every word you finish cracks letters off its board, its targets take one click, and your abilities hit twice
     // as hard
@@ -2343,7 +2346,7 @@ const Campaign = (() => {
     // (the boss's pace is set from the par times levels had before they got 15% longer: bosses didn't change)
     const BOSS_PAR = { easy: 120, medium: 180, hard: 240, challenge: 220, expert: 270 };
     const bossPar = (d, size) => Math.round((BOSS_PAR[d] || 180) * Math.max(1, (size * size) / 25) / 10) * 10;
-    const botTimeFor = (d, size, pace, phase = 1) => bossPar(d, size) * (BOT_PACE[d] || 1) * (1.15 - 0.43 * Math.max(0, pace) / 14) * Math.pow(0.94, phase - 1) * BOSS_SPEEDUP;
+    const botTimeFor = (d, size, pace, phase = 1, world = null, specialFight = false) => bossPar(d, size) * (BOT_PACE[d] || 1) * (1.15 - 0.43 * Math.max(0, pace) / 14) * phaseSolveFactor(world, phase, specialFight) * BOSS_SPEEDUP;
     // Where a world's boss sits on that speed scale: a main world's place among the 15; a secret world, the place after
     // its parent's (the Rift comes after the Void), however many secret worlds you've found
     function paceOf(world) {
@@ -2479,7 +2482,7 @@ const Campaign = (() => {
         if (cannon) th = { ...th, every: th.every * SURGE.every, windup: th.windup * SURGE.windup, first: th.first * SURGE.first };
         // Boss Assist (Settings > Accessibility): campaign bosses solve and attack slower. Not the Boss of the day: its points are ranked.
         const assist = !special() && Settings.get("bossAssist") ? BOSS_ASSIST : 1;
-        const botTime = botTimeFor(d, c ? c.size : 5, c ? paceOf(c.world) : 0) * assist * (cannon ? SURGE.time : 1);
+        const botTime = botTimeFor(d, c ? c.size : 5, c ? paceOf(c.world) : 0, 1, c ? c.world : data.playing.world, !!special()) * assist * (cannon ? SURGE.time : 1);
         panel.classList.remove("ko");                    // the last boss you beat stays down; this one starts fresh
         fight = { key, id: Date.now(), world: data.playing.world, th, puzzle: null, letters: null, queue: [], word: null, acc: 0,
             botTime, assist, si: c ? c.si : 0, closest: 0, lead: 0, drips: [], done: [], boss: {}, me: {}, buff: {}, nextMove: th.first, moveIdx: 0, over: false, rate: 1, used: 0,
@@ -6587,7 +6590,7 @@ const Campaign = (() => {
         setBossPuzzle(p1, p1.seed + 7);                 // the boss's new board: the one you just solved
         f.boss = {};
         f.myLog = [];
-        f.botTime = botTimeFor(d2, s2, c ? paceOf(c.world) : 0, k) * f.assist;
+        f.botTime = botTimeFor(d2, s2, c ? paceOf(c.world) : 0, k, c ? c.world : f.world) * f.assist;
         f.drips = [];
         if (f.enraged) setEnraged(false);
         f.nextMove = Math.max(6, f.th.first * 0.6);
