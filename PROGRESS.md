@@ -1267,3 +1267,29 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 - World-themed clues that misled were rewritten by hand in the saved campaign puzzles (answers and grids unchanged); retired clues are listed in `ShippedPuzzlesTest`. The clue writer's prompts, editor and lesson checks (`ClueQuality`) now treat a theme as optional context.
 - `tools/difficulty-rank.py` still has the old phase curve: update it before regenerating the ranking.
 - Boss Assist (the Settings > Accessibility switch that slowed campaign bosses 35%) was removed at the user's request (2026-12-05). The docs under docs/DIFFICULTY-*.md still mention it as history.
+
+## The user's planning answers (2026-12-05): details only, NOT a work order
+The user: "dont work on all of these i just know you needed these details". Do these only when they ask.
+- **Done now:** the Void is back to 5 phases (`Campaign.phases`; its p4/p5 puzzles and songs already existed; `RiftTest`,
+  tools/difficulty-rank.py). Phase pace stays 1.4474 x 0.94^(phase-1); phases 2-5 are untested.
+- **Checkpoints for the 5-phase fights (Void, Lava Beast, Cursed Angel):** the user likes the idea (a loss on phase 4
+  restarts at phase 4) and wants good visuals to support it. Not built.
+- **Performance drops the longer a game lasts** (the user noticed; where it happens is not yet known): investigate with
+  a long-session measurement (frame time, DOM nodes, listeners, timers, canvases) in boss fights and the campaign.
+  Needs the user's OK for browser tests (tools/browser-test). Long 5-phase fights will make it worse.
+- **Boss difficulty order:** Lava Beast only slightly harder than the Void; the Cursed Angel clearly harder.
+  (Retune after the Void's later phases are played.)
+- **Corruption rebuilds (Giant Squirrel, Atlantis):** the user answered "no" to my question about proposing mechanics for
+  them to pick; ask what the "no" meant (don't rebuild, or just decide) before starting.
+- **Journey vehicles:** a camel for the Sunken Dunes and a car for Neon Overdrive (Atlantis still needs the user's picture).
+- **Supercharged Glitch:** the main menu bar must NOT really glitch (no real glitch of the menu).
+- **Friends:** removing a friend removes both people from each other's lists (needs a server-side record or a signal,
+  because the list lives only in the browser today: update legal.js and the privacy text if that changes). "Cycle code"
+  gives a new code and the old stops working; for people who don't want to be saved by others.
+- **Error pages and messages:** surprisingly silly and interactive, but informative, with next steps.
+- **Weekly puzzles after 2027-06-20:** the paid API makes them (rate-limited, saved once like the dailies).
+- **Before merging into `main` (everything except the Render deploy):** daily email setup, Google sign-in, the offline
+  test, the "Update 0.8" changelog; remind the user.
+- **Videos:** yes, delete the old showreel videos and record one of the ability changes only.
+- **Boss sounds:** the user will say which are harsh. **Remove the secret doors on the parent islands** (asked later;
+  which thing this is still needs checking: the gold ring that marks a world with a secret to find, or the warp gate).

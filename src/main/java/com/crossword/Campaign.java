@@ -118,7 +118,7 @@ public class Campaign {
     }
 
     // How many phases (puzzles) a boss fight has: the first five bosses have just
-    // one, the final boss (the Void) has 3, the rest have 2. Each new phase starts when you finish a board.
+    // one, the final boss (the Void) has 5, the rest have 2. Each new phase starts when you finish a board.
     static final int SINGLE_PHASE_BOSSES = 5;
     static int phases(Section section) {
         switch (section.world()) {                               // the secret bosses (the design: 2, 3, 3, 5)
@@ -129,7 +129,7 @@ public class Campaign {
             default -> { }
         }
         int i = SECTIONS.indexOf(section), last = SECTIONS.size() - 1;
-        if (i == last) return 3;
+        if (i == last) return 5;
         return i < SINGLE_PHASE_BOSSES ? 1 : 2;
     }
     // Phase 1 is the boss level itself; phase 2 is bigger; later phases are the biggest Expert grid (9x9)
