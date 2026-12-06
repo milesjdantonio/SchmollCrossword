@@ -53,6 +53,7 @@ const Mascot = (() => {
     // ---- the animation loop (paused when the mascot is hidden) ----
     function frame(now) {
         raf = 0;
+        if (document.hidden || root.classList.contains("away") || U.motion() === "still") return;
         const dt = U.clamp((now - last) / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
         last = now;
         st.t += dt;
@@ -70,7 +71,13 @@ const Mascot = (() => {
         if (w && w.mascot) { try { w.mascot.draw(g, st); } catch (err) { console.error("mascot", err); } }
         if (!root.classList.contains("away") && !document.hidden && U.motion() !== "still") raf = requestAnimationFrame(frame);
     }
-    function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    function wake() {
+        if (!raf && !document.hidden && !root.classList.contains("away") && U.motion() !== "still") {
+            last = performance.now(); raf = requestAnimationFrame(frame);
+        }
+    }
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
+    Settings.on(key => { if (key === "effects") { if (U.motion() === "still") { cancelAnimationFrame(raf); raf = 0; } else wake(); } });
 
     // ---- talking ----
     let typeTimer = 0;
