@@ -31,5 +31,6 @@ public class DemoPages implements WebMvcConfigurer {
         if (!on) return;
         registry.addRedirectViewController("/demo", "/demo/");
         registry.addViewController("/demo/").setViewName("forward:/demo/index.html");
+        registry.addViewController("/demo/cluetest").setViewName("forward:/demo/cluetest.html");
     }
 }

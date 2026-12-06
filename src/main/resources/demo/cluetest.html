@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Clue Test</title>
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/demo/cluetest.css">
+</head>
+<body>
+    <header>
+        <h1>Clue Test</h1>
+        <p class="note">A mimic: nothing is generated and Claude isn't called. The grids, answers and Before clues are saved puzzles from the
+            game. The After clues were written by hand to follow the new rules, and the steps and waits are acted out.</p>
+        <div class="bar">
+            <div class="switch" role="group" aria-label="Clue writer">
+                <button type="button" data-side="before">Before</button>
+                <button type="button" data-side="after">After</button>
+            </div>
+            <div class="picks" id="picks" role="group" aria-label="Puzzle"></div>
+        </div>
+    </header>
+    <main>
+        <section class="left">
+            <h2 id="title"></h2>
+            <p id="ask" class="ask"></p>
+            <div id="board" class="board"></div>
+            <div class="buttons">
+                <button type="button" id="go" class="go">Generate Clues</button>
+                <button type="button" id="answers">Hide Answers</button>
+            </div>
+            <ol id="steps" class="steps" aria-live="polite"></ol>
+        </section>
+        <section class="right">
+            <div id="score" class="score"></div>
+            <div class="lists">
+                <div><h3>Across</h3><ul id="across"></ul></div>
+                <div><h3>Down</h3><ul id="down"></ul></div>
+            </div>
+        </section>
+    </main>
+    <script src="/demo/cluetest.js"></script>
+</body>
+</html>
