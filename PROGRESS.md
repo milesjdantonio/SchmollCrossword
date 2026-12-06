@@ -1335,3 +1335,5 @@ The user explicitly approved browser measurements on 2026-12-06. This session ha
 - Campaign stage pointer tilt now uses the shared 60 fps task instead of repeatedly requesting RAF callbacks and discarding every other frame on high-refresh displays.
 - Migrated the active Spells, Mascot, Chaos boss-arena, and Journey animation loops to `U.frames`. Their existing 60 fps Full / 30 fps Lite cadence and visibility / reduced-motion behavior are preserved; gameplay effects and boss chaos are scheduled ahead of decorative mascot/Journey work.
 - These are code-level scheduling optimizations. The browser's real frame pacing, paint/composite cost, and long-session behavior still require actual browser traces; this session has no browser automation tool. Do not mark the browser-validation, broader repaint, or conditional worker items complete without those measurements.
+
+- Also moved the hover-only world-card previews and their 30 fps lazy preview-build queue onto the shared clock; campaign hero walks, road reveals, and visible companion portraits now use shared scheduled tasks rather than per-display-refresh RAF loops.
