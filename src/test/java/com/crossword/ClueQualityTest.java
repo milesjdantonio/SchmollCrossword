@@ -66,6 +66,23 @@ class ClueQualityTest {
     }
 
     @Test
+    void bossReviewRequiresVisibleExamplesWithoutStackingFullLessonQuotas() {
+        String focus = Lesson.clueFocus("candy", 5);
+        var valid = set("CAKE", "Piece of ___", "DOG", "Best friend with a bark?",
+                "OWL", "Bird of the night", "SAME", "\"Me too!\"", "TREE", "Oak, for one",
+                "FAST", "Quick", "BOOK", "Pages bound together");
+        assertTrue(ClueQuality.lessonProblems(valid, focus).isEmpty(),
+                ClueQuality.lessonProblems(valid, focus).toString());
+
+        var missing = set("CAKE", "Dessert with frosting", "DOG", "Friendly pet",
+                "OWL", "Bird of the night", "SAME", "Agreement", "TREE", "Tall plant",
+                "FAST", "Quick", "BOOK", "Pages bound together");
+        var problems = ClueQuality.lessonProblems(missing, focus);
+        assertTrue(problems.stream().anyMatch(p -> p.contains("fill-in-the-blank")));
+        assertTrue(problems.stream().anyMatch(p -> p.contains("wordplay")));
+    }
+
+    @Test
     void categoryLessonLooksForExplicitCategoryFraming() {
         String focus = Lesson.clueFocus("garden", 3);
         var invalid = set("TREE", "A tall plant", "ROSE", "A flower", "OAK", "A woody plant", "PINE", "An evergreen plant");
