@@ -14,6 +14,7 @@ const FX = (() => {
     document.body.appendChild(cv);
     const g = cv.getContext("2d");
     let W = 0, H = 0, dpr = 1, raf = 0, last = 0, slow = 0, qualityCap = 1.5, particleScale = 1;
+    let pace = U.pacer(U.motion() === "lite" ? 30 : 60);
     let parts = [], effects = [];
 
     function size() {
@@ -27,7 +28,13 @@ const FX = (() => {
     size();
     addEventListener("resize", size);
     if (typeof ResizeObserver === "function") new ResizeObserver(() => { if (W !== document.documentElement.clientWidth || H !== document.documentElement.clientHeight) size(); }).observe(document.documentElement);
-    Settings.on(key => { if (key === "effects") { slow = 0; size(); } });
+    Settings.on(key => {
+        if (key === "effects") {
+            slow = 0;
+            pace = U.pacer(U.motion() === "lite" ? 30 : 60);
+            size();
+        }
+    });
 
     // (the canvas is hidden while nothing is on it: a full-screen layer costs the graphics chip every frame even when
     // it's empty)
@@ -80,8 +87,10 @@ const FX = (() => {
     // the rest of the visit. Now a particle
     // that throws is dropped, and the loop always carries on.
     function loop(now) {
-        try { frame(now); }
-        catch (err) { console.error(err); parts = []; born = []; }
+        if (pace(now)) {
+            try { frame(now); }
+            catch (err) { console.error(err); parts = []; born = []; }
+        }
         if (parts.length || effects.length) raf = requestAnimationFrame(loop);
         else { raf = 0; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); cv.style.visibility = "hidden"; }
     }
