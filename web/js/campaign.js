@@ -2342,7 +2342,6 @@ const Campaign = (() => {
     // as hard
     const SURGE = { time: 0.5, every: 0.5, windup: 0.8, first: 0.5, knock: 2 };
     const surged = world => world === "overdrive";
-    const BOSS_ASSIST = 1.35;         // with Boss Assist on, the boss takes this much longer, to solve and between attacks
     // (the boss's pace is set from the par times levels had before they got 15% longer: bosses didn't change)
     const BOSS_PAR = { easy: 120, medium: 180, hard: 240, challenge: 220, expert: 270 };
     const bossPar = (d, size) => Math.round((BOSS_PAR[d] || 180) * Math.max(1, (size * size) / 25) / 10) * 10;
@@ -2480,12 +2479,10 @@ const Campaign = (() => {
         let th = Powers.threat(c ? c.si : 0, MAIN);
         const cannon = surged(data.playing.world);
         if (cannon) th = { ...th, every: th.every * SURGE.every, windup: th.windup * SURGE.windup, first: th.first * SURGE.first };
-        // Boss Assist (Settings > Accessibility): campaign bosses solve and attack slower. Not the Boss of the day: its points are ranked.
-        const assist = !special() && Settings.get("bossAssist") ? BOSS_ASSIST : 1;
-        const botTime = botTimeFor(d, c ? c.size : 5, c ? paceOf(c.world) : 0, 1, c ? c.world : data.playing.world, !!special()) * assist * (cannon ? SURGE.time : 1);
+        const botTime = botTimeFor(d, c ? c.size : 5, c ? paceOf(c.world) : 0, 1, c ? c.world : data.playing.world, !!special()) * (cannon ? SURGE.time : 1);
         panel.classList.remove("ko");                    // the last boss you beat stays down; this one starts fresh
         fight = { key, id: Date.now(), world: data.playing.world, th, puzzle: null, letters: null, queue: [], word: null, acc: 0,
-            botTime, assist, si: c ? c.si : 0, closest: 0, lead: 0, drips: [], done: [], boss: {}, me: {}, buff: {}, nextMove: th.first, moveIdx: 0, over: false, rate: 1, used: 0,
+            botTime, si: c ? c.si : 0, closest: 0, lead: 0, drips: [], done: [], boss: {}, me: {}, buff: {}, nextMove: th.first, moveIdx: 0, over: false, rate: 1, used: 0,
             combo: 0, bestCombo: 0, lastWordAt: -1e9, pending: null, windup: 0, windupMax: 1, enraged: false, intro: false, phase: 1, phases: special() ? 1 : 1 + laterPhases(c && map ? map[c.si] : null).length, next: {}, switching: false,
             log: [], myLog: [], hits: 0, blocks: 0, itemsUsed: 0, kinds: new Set(), extraLife: false, lifeUsed: false, thorns: null, snow: null,
             uses: special() ? Object.fromEntries(ABILITIES.filter(a => a.world === data.playing.world).map(a => [a.id, DAILY_USES])) : null };
@@ -6466,7 +6463,7 @@ const Campaign = (() => {
             f.windup -= dt;
             if (f.windup <= 0) attack();
         } else if (f.puzzle) {
-            f.nextMove -= dt / (f.enraged ? RAGE_COOLDOWN : 1) / f.assist;            // enraged: the cooldown runs 35% shorter, from the moment it gets angry
+            f.nextMove -= dt / (f.enraged ? RAGE_COOLDOWN : 1);            // enraged: the cooldown runs 35% shorter, from the moment it gets angry
             if (f.nextMove <= 0) { f.nextMove = f.th.every * (0.8 + Math.random() * 0.4); windUp(); }
         }
         applyMe();
@@ -6590,7 +6587,7 @@ const Campaign = (() => {
         setBossPuzzle(p1, p1.seed + 7);                 // the boss's new board: the one you just solved
         f.boss = {};
         f.myLog = [];
-        f.botTime = botTimeFor(d2, s2, c ? paceOf(c.world) : 0, k, c ? c.world : f.world) * f.assist;
+        f.botTime = botTimeFor(d2, s2, c ? paceOf(c.world) : 0, k, c ? c.world : f.world);
         f.drips = [];
         if (f.enraged) setEnraged(false);
         f.nextMove = Math.max(6, f.th.first * 0.6);

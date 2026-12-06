@@ -328,7 +328,6 @@ const App = (() => {
         for (const input of f.effects) input.checked = input.value === s.effects;
         f.showTimer.checked = s.showTimer;
         f.mistakes.checked = s.mistakes;
-        f.bossAssist.checked = s.bossAssist;
         for (const input of f.textSize) input.checked = input.value === s.textSize;
         drawKeys();
         f.intro.checked = s.intro;
