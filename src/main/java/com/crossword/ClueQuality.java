@@ -119,7 +119,7 @@ final class ClueQuality {
             String c = clue.clue().trim().toLowerCase(Locale.ROOT);
             if (wordCount(c) <= 2) shortClues++;
             if (c.contains("?")) questions++;
-            if (c.contains("\\\"") || c.contains("“") || c.contains("”")) quotes++;
+            if (c.contains("\"") || c.contains("“") || c.contains("”")) quotes++;
             if (c.contains("___")) blanks++;
             if (c.contains("e.g.") || c.contains("for one") || c.startsWith("kind of ")
                     || c.startsWith("one of ") || c.startsWith("type of ")) categories++;
