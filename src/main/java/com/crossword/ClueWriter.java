@@ -199,7 +199,7 @@ public class ClueWriter {
 
         if (focus != null && !focus.isBlank()) {
             if (focus.toLowerCase().startsWith("this is a review of four skills")) {
-                sb.append("BOSS REVIEW: This board reviews four skills. Represent each listed skill at least once where it can be demonstrated in clue text. Do not force incompatible styles onto every clue. Preserve the overall difficulty tier, and keep every clue uniquely fair.\\n");
+                sb.append("BOSS REVIEW: This board reviews four skills. Represent each listed skill at least once where it can be demonstrated in clue text. Do not force incompatible styles onto every clue. Preserve the overall difficulty tier, and keep every clue uniquely fair.\n");
             }
             sb.append("This puzzle is a lesson in a crossword-solving course: each level trains one skill, so the solver "
                     + "keeps improving until they solve like a professional. All the rules above still apply. For this puzzle:\n");
@@ -510,7 +510,11 @@ public class ClueWriter {
         sb.append("- Its grammar matches the answer: plural with plural, past tense with past tense, and so on.\n");
         sb.append("- A fill-in-the-blank (___) is a well-known phrase that only the answer completes.\n");
         sb.append("- It doesn't contain the answer or a form of it, and has 10 words or fewer.\n");
-        sb.append("- It is clean enough for a family puzzle.\n\n");
+        sb.append("- It is clean enough for a family puzzle.\\n");
+        if (focus != null && focus.toLowerCase().startsWith("this is a review of four skills")) {
+            sb.append("- This is a BOSS REVIEW: check that the clue set visibly practises each of the four listed skills, where the skill can be demonstrated in text. Do not demand that every clue use every skill. Flag a missing skill representation.\\n");
+        }
+        sb.append("\\n");
         sb.append("For each answer, return ok = true if its clue passes. If it fails, return ok = false and, in problem, "
                 + "one short sentence that starts with the answer and says what's wrong "
                 + "(\"TEA: tea isn't only drunk in London\"). Only flag real problems: a plain clue is fine, but a vague or "
