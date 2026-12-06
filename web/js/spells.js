@@ -14,7 +14,7 @@
 const Spells = (() => {
     const still = () => U.motion() === "still";
     const lite = () => U.motion() === "lite";
-    let canvas = null, g = null, effects = [], running = false, last = 0, dpr = 1, raf = 0;
+    let canvas = null, g = null, effects = [], running = false, last = 0, dpr = 1, raf = 0, pace = U.pacer(60);
     function ensure() {
         if (canvas) return;
         canvas = U.el("canvas", { class: "spells-canvas", "aria-hidden": "true" });
@@ -58,6 +58,7 @@ const Spells = (() => {
             canvas.style.visibility = "hidden";
             return;
         }
+        if (!pace(now)) { raf = requestAnimationFrame(loop); return; }
         const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));      // a frame can be stamped just before "last": never step back
         last = now;
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -84,6 +85,7 @@ const Spells = (() => {
     });
     Settings.on(key => {
         if (key !== "effects") return;
+        pace = U.pacer(lite() ? 30 : 60);
         if (still()) {
             if (raf) cancelAnimationFrame(raf);
             raf = 0; effects = []; running = false;
