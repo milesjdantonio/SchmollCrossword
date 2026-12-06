@@ -312,15 +312,31 @@ const MateLooks = (() => {
     }
     // it watches the pointer and leans toward it
     function follow(host) {
+        const el = host.querySelector(".mate");
+        if (!el) return;
+        let rect = null, lastX = "", lastY = "", observer = null;
+        const measure = () => { const r = host.getBoundingClientRect(); rect = { left: r.left, top: r.top, width: r.width, height: r.height }; };
+        host.addEventListener("pointerenter", () => {
+            measure();
+            if (!observer && typeof ResizeObserver === "function") { observer = new ResizeObserver(measure); observer.observe(host); }
+        }, { passive: true });
         host.addEventListener("pointermove", e => {
-            const el = host.querySelector(".mate");
-            if (!el || !el._mate) return;
-            const r = host.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+            if (!el._mate) return;
+            if (!rect || !rect.width || !rect.height) measure();
+            if (!rect || !rect.width || !rect.height) return;
+            const x = (e.clientX - rect.left) / rect.width - .5, y = (e.clientY - rect.top) / rect.height - .5;
+            const sx = x.toFixed(2), sy = y.toFixed(2);
+            if (sx === lastX && sy === lastY) return;
+            lastX = sx; lastY = sy;
             el._mate.lx = x;
-            el.style.setProperty("--lx", x.toFixed(2)); el.style.setProperty("--ly", y.toFixed(2));
+            el.style.setProperty("--lx", sx); el.style.setProperty("--ly", sy);
             wake();
+        }, { passive: true });
+        host.addEventListener("pointerleave", () => {
+            if (observer) { observer.disconnect(); observer = null; }
+            rect = null; lastX = lastY = "";
+            if (el._mate) { el._mate.lx = null; el.style.removeProperty("--lx"); el.style.removeProperty("--ly"); }
         });
-        host.addEventListener("pointerleave", () => { const el = host.querySelector(".mate"); if (el && el._mate) { el._mate.lx = null; el.style.removeProperty("--lx"); el.style.removeProperty("--ly"); } });
     }
 
     return { MATES: M, icon, banner, burst, follow, hidden, wake, paint };
