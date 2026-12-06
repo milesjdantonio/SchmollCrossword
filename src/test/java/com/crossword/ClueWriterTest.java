@@ -117,6 +117,21 @@ class ClueWriterTest {
     }
 
     @Test
+    void lessonFailuresAreIncludedInTheRetryPrompt() {
+        String focus = Lesson.clueFocus("candy", 1);
+        script.add(clues(new ClueWriter.Clue("DESK", "Office furniture with drawers"),
+                new ClueWriter.Clue("CATS", "Some purring pets")));
+        script.add(clues(new ClueWriter.Clue("DESK", "Office furniture with drawers?"),
+                new ClueWriter.Clue("CATS", "Some purring pets?"),
+                new ClueWriter.Clue("OWL", "Night bird?")));
+        // Both drafts fail because the focus requires about one-third wordplay; the second prompt must say so.
+        assertThrows(ClueWriter.CluesFailed.class,
+                () -> ClueWriter.writeClues(List.of("DESK", "CATS"), "medium", focus));
+        assertTrue(promptsSent.get(1).contains("lesson requirement: '?' wordplay clues"),
+                "retry includes the lesson-specific failure");
+    }
+
+    @Test
     void aFailedReviewKeepsTheDraft() {
         script.add(clues(new ClueWriter.Clue("DESK", "Office furniture with drawers."), new ClueWriter.Clue("CATS", "Some purring pets")));
         script.add(new AnthropicIoException("timed out"));                  // the review times out
