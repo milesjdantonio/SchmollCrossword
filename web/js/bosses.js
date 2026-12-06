@@ -918,8 +918,8 @@ const Bosses = (() => {
     });
     Settings.on(key => {
         if (key !== "effects") return;
-        if (U.motion() === "still") { cancelAnimationFrame(arenaRAF); arenaRAF = 0; }
-        else resumeArena();
+        cancelAnimationFrame(arenaRAF); arenaRAF = 0;
+        if (U.motion() !== "still") resumeArena();
     });
     const enrage = on => arenaEl && arenaEl.classList.toggle("enraged", on);
 
