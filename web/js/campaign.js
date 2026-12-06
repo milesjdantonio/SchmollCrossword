@@ -6852,8 +6852,7 @@ const Campaign = (() => {
     });
     // The island leans toward the pointer. Keep the changing transform on the plane itself:
     // changing inherited --rx/--rz variables on the stage restyled every stop, prop, gate and hero.
-    const lean = { x: 0, y: 0, tx: 0, ty: 0, raf: 0 };
-    const leanPace = U.pacer(60);
+    const lean = { x: 0, y: 0, tx: 0, ty: 0, stopFrame: null };
     const leanPlane = document.getElementById("cm-plane");
     let stageRect = null;
     function measureStage() {
@@ -6862,18 +6861,22 @@ const Campaign = (() => {
     }
     function resetLean() {
         lean.x = lean.y = lean.tx = lean.ty = 0;
-        if (lean.raf) cancelAnimationFrame(lean.raf);
-        lean.raf = 0;
+        if (lean.stopFrame) lean.stopFrame();
+        lean.stopFrame = null;
         if (leanPlane) leanPlane.style.removeProperty("transform");
     }
-    function leanStep(now) {
-        if (U.view() !== "campaign" || U.motion() === "still") { resetLean(); return; }
-        if (!leanPace(now)) { lean.raf = requestAnimationFrame(leanStep); return; }
+    function leanStep() {
+        if (U.view() !== "campaign" || U.motion() === "still") { lean.stopFrame = null; resetLean(); return false; }
         lean.x += (lean.tx - lean.x) * 0.09; lean.y += (lean.ty - lean.y) * 0.09;
         if (leanPlane) leanPlane.style.transform = `rotateX(${(57 - lean.y * 5).toFixed(3)}deg) rotateZ(${(-lean.x * 8).toFixed(3)}deg)`;
-        lean.raf = Math.abs(lean.tx - lean.x) + Math.abs(lean.ty - lean.y) > 0.002 ? requestAnimationFrame(leanStep) : 0;
+        const keep = Math.abs(lean.tx - lean.x) + Math.abs(lean.ty - lean.y) > 0.002;
+        if (!keep) lean.stopFrame = null;
+        return keep;
     }
-    const leanTo = (x, y) => { lean.tx = x; lean.ty = y; if (!lean.raf) lean.raf = requestAnimationFrame(leanStep); };
+    const leanTo = (x, y) => {
+        lean.tx = x; lean.ty = y;
+        if (!lean.stopFrame) lean.stopFrame = U.frames.add(leanStep, 60, 1, "campaign-tilt");
+    };
     stage.addEventListener("pointerenter", measureStage, { passive: true });
     stage.addEventListener("pointermove", e => {
         if (e.pointerType !== "mouse" || U.motion() !== "full") return;
