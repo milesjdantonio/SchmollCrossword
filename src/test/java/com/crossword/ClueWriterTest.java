@@ -32,6 +32,24 @@ class ClueWriterTest {
     }
 
     @Test
+    void expertDifficultyUsesHardClueGuidance() {
+        String prompt = ClueWriter.buildPrompt(twoAnswers, "expert");
+        assertTrue(prompt.contains("clever but fair"));
+        assertFalse(prompt.contains("use your judgment"));
+    }
+
+    @Test
+    void bossReviewPromptRequestsCoverageOfAllFourSkills() {
+        String focus = Lesson.clueFocus("candy", 5);
+        String prompt = ClueWriter.buildPrompt(twoAnswers, "expert", focus);
+        String review = ClueWriter.buildReviewPrompt(clues(
+                new ClueWriter.Clue("DESK", "Office furniture with drawers"),
+                new ClueWriter.Clue("CATS", "Some purring pets")), "expert", focus);
+        assertTrue(prompt.contains("BOSS REVIEW"));
+        assertTrue(review.contains("visibly practises each of the four listed skills"));
+    }
+
+    @Test
     void promptMentionsTheAnswersAndDifficulty() {
         String prompt = ClueWriter.buildPrompt(twoAnswers, "hard");
         assertTrue(prompt.contains("DESK"));
