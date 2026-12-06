@@ -249,6 +249,18 @@ Their words, then the state. Work in this order; commit after each.
 - [x] **Boss fight backgrounds:** fights are staged in the world's own painted scene (boss-colour veil, weather and
       chaos on top); also fixed a pale box behind the fight title and a sideways scrollbar in the boss panel.
 - [x] **Prepare to split Render into a static site and a web service** (below; what's left needs a real deploy).
+- [ ] **Rebalance the combo (the user, 2026-12-05; do it after the next Void play test, so it doesn't blur that test).**
+      Today the combo (boss fights only; `onWord`, `COMBO_GAP` in campaign.js) is almost cosmetic: a chip, a bigger burst,
+      a best-combo line, Combo King (x5) and the Vent ability. The plan the user chose:
+      - Each right word that extends a combo pushes the boss's next attack back (`f.nextMove`): about +1 s per combo
+        step, at most about 5 s per word. It only removes pressure: no change to the boss's solve speed, damage or
+        attack frequency, and it stacks with blocking.
+      - Widen the combo window on big boards (15 s now; words on a 9x9 come about every 20 s or more, so a combo above x2
+        or x3 hardly happens there and Combo King is nearly out of reach): scale `COMBO_GAP` by board size/word count,
+        to about 25-30 s on 9x9.
+      - Show the delay on the combo chip (it already counts down) and in How to Play; keep Vent, Lucky Rainbow and
+        Combo Breaker working; add a test for the delay and the window; re-run the node and Java tests.
+      - Not chosen: boss damage (skilled players would snowball) and freezing the boss (too close to abilities).
 
 ## Icons and banners move like the real thing (the user, 2026-12-04)
 
