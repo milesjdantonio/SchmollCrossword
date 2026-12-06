@@ -1875,6 +1875,7 @@ const HowTo = (() => {
             me.len = ch.len || 12000;                                  // (each chapter's measured length, for its progress bar)
             ch.demo(s).then(() => { if (run === me) { me.done = true; me.doneAt = me.t; } }, err => { if (err !== STOP) console.error(err); });
             drawPlay();
+            wakeFrame();
         }
         function load() {
             const found = tabsNow().find(t => t[0] === tab) || TABS[0];
@@ -1883,11 +1884,15 @@ const HowTo = (() => {
             drawTabs();
             go(0);
         }
-        // the clock: runs the animation while playing; when a chapter ends it starts again
+        // the clock: runs only while playing; when a chapter ends it starts again
+        const pace = U.pacer(60);
         function frame(t) {
+            raf = 0;
+            if (document.hidden || !modal.isConnected || paused) return;
+            if (!pace(t)) { raf = requestAnimationFrame(frame); return; }
             const dt = Math.min(50, t - (last || t));
             last = t;
-            if (run && !paused) {
+            if (run) {
                 run.step(dt);
                 const k = run.done ? 1 : Math.min(0.97, run.t / run.len);
                 const seg = segs.children[idx], bar = list.querySelector(".ht-ch.on .ht-chbar");
@@ -1895,15 +1900,22 @@ const HowTo = (() => {
                 if (bar) bar.style.width = (k * 100).toFixed(1) + "%";
                 if (run.done && run.t >= run.doneAt + REPLAY_GAP) go(idx);
             }
-            raf = requestAnimationFrame(frame);
+            if (!paused) raf = requestAnimationFrame(frame);
+        }
+        function wakeFrame() {
+            if (!raf && !paused && !document.hidden && modal.isConnected) {
+                last = performance.now(); raf = requestAnimationFrame(frame);
+            }
         }
         const onVisibility = () => {
             if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
-            else if (modal.isConnected && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+            else wakeFrame();
         };
         document.addEventListener("visibilitychange", onVisibility);
         const toggle = () => {
             paused = !paused;
+            if (paused) { cancelAnimationFrame(raf); raf = 0; }
+            else wakeFrame();
             drawPlay();
         };
         playBtn.addEventListener("click", toggle);
@@ -1921,7 +1933,7 @@ const HowTo = (() => {
         });
         document.getElementById("overlay").appendChild(modal);
         load();
-        raf = requestAnimationFrame(frame);
+        wakeFrame();
         requestAnimationFrame(() => { modal.classList.add("in"); stage.focus({ preventScroll: true }); });
         Sound.play("select");
     }
