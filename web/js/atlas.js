@@ -146,8 +146,7 @@ const AtlasView = (() => {
         tags.className = "at-tags";
         host.append(canvas, tags);
         const cam = { x: W / 2, y: H / 2, z: 1, tx: W / 2, ty: H / 2, tz: 1 };
-        let vw = 1, vh = 1, dpr = 1, raf = 0, alive = true, focusI = -1, hoverI = -1, born = performance.now();
-        const pace = U.pacer(60);
+        let vw = 1, vh = 1, dpr = 1, stopFrame = null, alive = true, focusI = -1, hoverI = -1, born = performance.now();
         const islands = opts.islands.map((d, n) => {
             const hillRGB = hex(d.hill), groundRGB = hex(d.ground);
             const things = [];
@@ -654,9 +653,7 @@ const AtlasView = (() => {
         }
         // one frame: ease the camera toward its target, draw, and keep going while something moves
         function step(t) {
-            raf = 0;
-            if (!alive || document.hidden) return;
-            if (!pace(t)) { raf = requestAnimationFrame(step); return; }
+            if (!alive || document.hidden) { stopFrame = null; return false; }
             if (hoverPending && !drag && !pinch) {
                 hoverPending = false;
                 const d = hit(hoverClientX - hostRect.left, hoverClientY - hostRect.top);
@@ -695,8 +692,12 @@ const AtlasView = (() => {
                 drawnAt = t;
                 draw(t);
             }
-            if (busy || rising || U.motion() === "full") raf = requestAnimationFrame(step);
+            const keep = busy || rising || U.motion() === "full";
+            if (!keep) stopFrame = null;
+            return keep;
         }
+        // The shared clock invokes the Atlas at 60 fps instead of asking the browser for a new RAF callback on every
+        // display refresh. The canvas itself still paints its ambient scene at 30 fps when nothing is moving.
         // If moving frames come slower than about 45 a second, the canvas drops to fewer pixels (it starts at 1.25 per
         // CSS pixel at most: the plates are real text, so the canvas needn't be sharper than that)
         let drawnAt = 0, slow = 0, quality = 1.25;
@@ -704,7 +705,9 @@ const AtlasView = (() => {
             if (dt > 22 && dt < 200) slow++; else slow = Math.max(0, slow - 1);
             if (slow > 12 && quality > 0.75) { quality -= 0.25; slow = 0; resize(); }
         }
-        function wake() { if (!raf && alive) raf = requestAnimationFrame(step); }
+        function wake() {
+            if (!stopFrame && alive && !document.hidden) stopFrame = U.frames.add(step, 60, 1, "atlas");
+        }
 
         function resize() {
             const r = host.getBoundingClientRect();
@@ -831,7 +834,10 @@ const AtlasView = (() => {
         }, { passive: false });
 
         onReady = () => wake();
-        const onVisibility = () => { if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = 0; } else wake(); };
+        const onVisibility = () => {
+            if (document.hidden) { if (stopFrame) stopFrame(); stopFrame = null; }
+            else wake();
+        };
         document.addEventListener("visibilitychange", onVisibility);
         resize();
         return {
@@ -844,7 +850,7 @@ const AtlasView = (() => {
             },
             spot(i) { const d = islands.find(x => x.i === i && !x.rock); return d ? [d.x, d.y] : null; },
             plate(i) { const n = islands.findIndex(d => d.i === i && !d.rock); return n >= 0 && plates[n] ? plates[n].el : null; },
-            destroy() { alive = false; cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", onVisibility); ro.disconnect(); onReady = null; canvas.remove(); tags.remove(); }
+            destroy() { alive = false; if (stopFrame) stopFrame(); stopFrame = null; document.removeEventListener("visibilitychange", onVisibility); ro.disconnect(); onReady = null; canvas.remove(); tags.remove(); }
         };
     }
     return { create, warm };
