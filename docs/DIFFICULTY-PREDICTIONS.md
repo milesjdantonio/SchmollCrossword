@@ -129,6 +129,44 @@ Instead, test this targeted change:
 
 This isolates one variable: whether making the boss solve faster every phase is necessary when attacks already become more frequent. Re-run the same prediction table after the change before touching attack frequency.
 
+## 5A. Applied phase-pace experiment (code change: `ff17d502`)
+
+The experiment is now applied in `web/js/campaign.js`. It changes only boss solve-time pacing:
+
+- The first five bosses and all two-phase bosses retain the existing phase factor.
+- Poseidon and the Sandworm use `0.97^(phase-1)` instead of `0.94^(phase-1)`.
+- The Void uses phase factors calibrated to the proposed 1.10x / 1.15x / 1.25x player-pace targets.
+- The Lava Beast and Cursed Angel use explicit phase factors calibrated to their proposed targets.
+- `PHASE_PACE`, attack intervals, wind-up, attack power, `BOSS_SPEEDUP`, and Boss Assist are unchanged.
+
+The times below are the ranking document's estimates, rounded to 0.1 minutes. "Pace" is boss solve time divided by the estimated player's time for that phase. These are model outputs, not measured outcomes.
+
+| Boss | Phase | Player estimate | Boss before | Boss after | Pace before | Pace after |
+|---|---:|---:|---:|---:|---:|---:|
+| The Void | 1 | 10.0m | 7.6m | 11.0m | 0.76x | 1.10x |
+| The Void | 2 | 10.0m | 7.2m | 11.5m | 0.72x | 1.15x |
+| The Void | 3 | 10.0m | 6.7m | 12.5m | 0.67x | 1.25x |
+| Poseidon | 1 | 6.7m | 6.4m | 6.4m | 0.96x | 0.96x |
+| Poseidon | 2 | 11.0m | 9.9m | 10.2m | 0.90x | 0.93x |
+| Poseidon | 3 | 11.0m | 9.3m | 9.9m | 0.85x | 0.90x |
+| The Sandworm | 1 | 11.0m | 9.3m | 9.3m | 0.85x | 0.85x |
+| The Sandworm | 2 | 11.0m | 8.7m | 9.0m | 0.79x | 0.82x |
+| The Sandworm | 3 | 11.0m | 8.2m | 8.7m | 0.75x | 0.79x |
+| The Lava Beast | 1 | 11.0m | 7.6m | 11.0m | 0.69x | 1.00x |
+| The Lava Beast | 2 | 11.0m | 7.2m | 11.8m | 0.65x | 1.07x |
+| The Lava Beast | 3 | 11.0m | 6.7m | 12.5m | 0.61x | 1.14x |
+| The Lava Beast | 4 | 11.0m | 6.3m | 13.3m | 0.57x | 1.21x |
+| The Lava Beast | 5 | 11.0m | 6.0m | 14.2m | 0.55x | 1.29x |
+| The Cursed Angel | 1 | 11.0m | 7.3m | 11.8m | 0.66x | 1.07x |
+| The Cursed Angel | 2 | 11.0m | 6.9m | 12.5m | 0.63x | 1.14x |
+| The Cursed Angel | 3 | 11.0m | 6.5m | 13.3m | 0.59x | 1.21x |
+| The Cursed Angel | 4 | 11.0m | 6.1m | 14.2m | 0.55x | 1.29x |
+| The Cursed Angel | 5 | 11.0m | 5.7m | 15.0m | 0.52x | 1.36x |
+
+The phase factors for the Void and the two five-phase bosses are calibrated against the ranking document's estimated player times and current phase-1 boss time. That makes them explicit targets rather than a generic exponent. If the player-time estimates are wrong, the target calibration is wrong too; this is why real telemetry is the next priority.
+
+This change makes the five-phase fights longer on the boss's clock, while leaving their attack cadence untouched. It is a deliberate race-balance experiment, not a claim that the full 54-minute player encounter becomes shorter. The ability kit and actual attack interruptions still need to be evaluated separately.
+
 ## 6. Ability-aware prediction: how to interpret the race margins
 
 The table is intentionally a baseline without ability credit. It is not a claim that the player literally loses every negative-margin phase.
@@ -140,6 +178,24 @@ A useful way to think about ability value is in three bands:
 - **Conditional effects:** e.g. counters, combo-dependent effects, and buffs that trigger on correct letters. Give them a low/typical/high estimate based on how often their trigger condition is met.
 
 The local ability kit on Lava Beast and Cursed Angel is strong enough that it deserves a dedicated high/typical/low scenario before changing those bosses' raw solve speed. The current race-only model is most reliable for identifying pressure hotspots, not for assigning an exact adjusted difficulty number.
+
+
+## 8. Replacing estimates with real phase data
+
+Record one compact result event per boss phase, not every keystroke. The client already knows when a phase starts, when the player completes their board, when the boss completes its board, and which abilities/attacks occur. Capture:
+
+- A random attempt ID, world ID, phase number, puzzle/seed ID, board size, difficulty/clue tier, and answer count.
+- Boss Assist setting and the player's equipped ability IDs.
+- Monotonic timestamps for phase start, player completion, boss completion (if it occurs), and phase end. Store both elapsed wall time and foreground-active time; pause or mark intervals while the tab is hidden.
+- Player outcome and progress at phase end. If the player wins before the boss finishes, record the boss's progress and elapsed time as a right-censored observation, not as a completed boss solve time.
+- Ability IDs and use counts, item uses, attacks started/landed/blocked/countered, and the duration of boss effects such as freeze or stun.
+- Whether the phase ended in a win, loss, quit, or disconnect.
+
+Send the event once at phase end to a small authenticated server endpoint and persist it in a table such as `boss_phase_attempts`. Do not include names, email addresses, or puzzle answers. Use a random install/session identifier only if needed to group phases from one attempt; make collection disclosed and opt-in if it is not already covered by the game's analytics consent.
+
+For balance analysis, calculate median and 25th/75th percentile player active solve time by boss, phase, board size, and a player-speed tier derived from their recent non-boss solves. Keep attempts with abilities separate from no-ability baselines; compare loadouts and count finite uses across the entire fight. Report win rate and phase abandonment alongside solve times so a slow but winnable fight is not mistaken for a fair one.
+
+The first useful sample is not "all players average together." Aim for at least 30 completed phase observations per boss phase, with a spread of player-speed tiers and both assisted/unassisted attempts. Until then, show sample size and confidence intervals and keep the prediction table labelled as provisional.
 
 ## 7. Decision
 
