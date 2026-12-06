@@ -912,11 +912,11 @@ const Bosses = (() => {
         if (arenaEl && arenaKind && arenaEl.isConnected && !arenaRAF && !document.hidden && U.motion() !== "still" &&
             (document.documentElement.classList.contains("in-boss") || arenaEl.classList.contains("cr-show"))) startParticles(arenaKind);
     }
-    document.addEventListener("visibilitychange", () => {
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
         if (document.hidden) { cancelAnimationFrame(arenaRAF); arenaRAF = 0; }
         else resumeArena();
     });
-    Settings.on(key => {
+    if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => {
         if (key !== "effects") return;
         cancelAnimationFrame(arenaRAF); arenaRAF = 0;
         if (U.motion() !== "still") resumeArena();
