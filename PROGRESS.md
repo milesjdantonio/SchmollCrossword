@@ -1249,3 +1249,8 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       `boss-music/drafts/playlist.py` (new covers: `playlist-covers.mjs`, run from a scratchpad with tlib.mjs). The user
       imports the .m3u; run both again if songs change after their review.
       Rebuilt 2026-12-05 with the newly picked boss songs (49 songs); waiting to hear back.
+
+## Merged `difficulty-model` (2026-12-05)
+- The Void's campaign boss solves at x1.4474 in phase 1 (the owner's play test: lost at 43%, "fair, just hard"), then the old x0.94 per phase; every other boss and the Daily/Unlimited Boss are unchanged (`web/js/boss-pace.js`). Phases 2-3 of the Void are untested.
+- World-themed clues that misled were rewritten by hand in the saved campaign puzzles (answers and grids unchanged); retired clues are listed in `ShippedPuzzlesTest`. The clue writer's prompts, editor and lesson checks (`ClueQuality`) now treat a theme as optional context.
+- `tools/difficulty-rank.py` still has the old phase curve: update it before regenerating the ranking.
