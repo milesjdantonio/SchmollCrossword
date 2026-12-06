@@ -189,9 +189,11 @@ const App = (() => {
         // only cards on (or near) the screen are painted, one per frame (a detailed scene takes a while to build)
         const queue = [];
         let busy = false;
-        const next = () => {
+        const queuePace = U.pacer(30);
+        const next = now => {
             busy = false;
             if (!container.isConnected || Settings.get("theme") !== theme) return;
+            if (!queuePace(now)) { busy = true; requestAnimationFrame(next); return; }
             const card = queue.shift();
             if (card) paint(card);
             if (queue.length) { busy = true; requestAnimationFrame(next); }
