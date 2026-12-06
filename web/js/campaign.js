@@ -1554,6 +1554,7 @@ const Campaign = (() => {
         root.classList.toggle("in-level", view === "level");
         if (view !== "level") { hidePanel(); Corruption.pause(); Sound.levelSong(null, { fade: 1 }); musicCtl.hidden = true; }
         if (view !== "campaign") closeAtlas(true);
+        if (view !== "campaign") resetLean();
         if (view === "campaign") showMap();
         else if (view === "level") {
             if (!data.playing) { location.replace("#campaign"); return false; }
@@ -6829,21 +6830,38 @@ const Campaign = (() => {
     pageEl.addEventListener("click", e => {
         if (phone.matches && (e.target === pageEl || e.target.closest(".dk-title, .dk-folio, .dk-kicker, .dk-facts"))) pageEl.classList.toggle("up");
     });
-    // the island turns a little with the pointer (eased, so it glides)
+    // The island leans toward the pointer. Keep the changing transform on the plane itself:
+    // changing inherited --rx/--rz variables on the stage restyled every stop, prop, gate and hero.
     const lean = { x: 0, y: 0, tx: 0, ty: 0, raf: 0 };
+    const leanPlane = document.getElementById("cm-plane");
+    let stageRect = null;
+    function measureStage() {
+        const r = stage.getBoundingClientRect();
+        stageRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+    }
+    function resetLean() {
+        lean.x = lean.y = lean.tx = lean.ty = 0;
+        if (lean.raf) cancelAnimationFrame(lean.raf);
+        lean.raf = 0;
+        if (leanPlane) leanPlane.style.removeProperty("transform");
+    }
     function leanStep() {
+        if (U.view() !== "campaign") { resetLean(); return; }
         lean.x += (lean.tx - lean.x) * 0.09; lean.y += (lean.ty - lean.y) * 0.09;
-        stage.style.setProperty("--lx", lean.x.toFixed(4));
-        stage.style.setProperty("--ly", lean.y.toFixed(4));
-        lean.raf = Math.abs(lean.tx - lean.x) + Math.abs(lean.ty - lean.y) > 0.002 && U.view() === "campaign" ? requestAnimationFrame(leanStep) : 0;
+        if (leanPlane) leanPlane.style.transform = `rotateX(${(57 - lean.y * 5).toFixed(3)}deg) rotateZ(${(-lean.x * 8).toFixed(3)}deg)`;
+        lean.raf = Math.abs(lean.tx - lean.x) + Math.abs(lean.ty - lean.y) > 0.002 ? requestAnimationFrame(leanStep) : 0;
     }
     const leanTo = (x, y) => { lean.tx = x; lean.ty = y; if (!lean.raf) lean.raf = requestAnimationFrame(leanStep); };
+    stage.addEventListener("pointerenter", measureStage, { passive: true });
     stage.addEventListener("pointermove", e => {
         if (e.pointerType !== "mouse" || U.motion() !== "full") return;
-        const r = stage.getBoundingClientRect();
-        leanTo((e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5);
-    });
+        if (!stageRect || !stageRect.width || !stageRect.height) measureStage();
+        if (!stageRect || !stageRect.width || !stageRect.height) return;
+        leanTo((e.clientX - stageRect.left) / stageRect.width - 0.5, (e.clientY - stageRect.top) / stageRect.height - 0.5);
+    }, { passive: true });
     stage.addEventListener("pointerleave", () => leanTo(0, 0));
+    if (typeof ResizeObserver === "function") new ResizeObserver(measureStage).observe(stage);
+    addEventListener("resize", measureStage, { passive: true });
     // the page is a sheet on a phone
     phone.addEventListener("change", () => { if (onStage()) { drawStage(); drawPage(); } });
 
