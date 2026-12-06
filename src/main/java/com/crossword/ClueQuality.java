@@ -63,10 +63,11 @@ final class ClueQuality {
         List<String> problems = new ArrayList<>();
         if (focus == null || focus.isBlank() || set == null || set.clues() == null || set.clues().isEmpty()) return problems;
         String f = focus.toLowerCase(Locale.ROOT);
-        // A boss reviews four skills at once; applying every lesson's numeric quota to the whole
-        // board would incorrectly require mutually incompatible styles on every entry.
-        if (f.startsWith("this is a review of four skills")) return problems;
         Metrics m = analyze(set);
+        if (f.startsWith("this is a review of four skills")) {
+            bossReviewProblems(set, f, problems);
+            return problems;
+        }
         if (f.contains("at least half of the clues are fill-in-the-blanks")) {
             if (m.blankRate() < 0.50) problems.add(String.format(Locale.ROOT,
                     "lesson requirement: fill-in-the-blank clues are %.0f%%; at least 50%% are required", m.blankRate() * 100));
@@ -104,6 +105,35 @@ final class ClueQuality {
                     100.0 * marked / m.entries()));
         }
         return problems;
+    }
+
+
+    /**
+     * Boss boards review four lessons at once. Require one visible example for each skill
+     * with a reliable text proxy; semantic review handles grammar- and direction-dependent skills.
+     */
+    private static void bossReviewProblems(ClueWriter.ClueSet set, String focus, List<String> problems) {
+        int shortClues = 0, questions = 0, quotes = 0, blanks = 0, categories = 0;
+        for (ClueWriter.Clue clue : set.clues()) {
+            if (clue == null || clue.clue() == null) continue;
+            String c = clue.clue().trim().toLowerCase(Locale.ROOT);
+            if (wordCount(c) <= 2) shortClues++;
+            if (c.contains("?")) questions++;
+            if (c.contains("\\\"") || c.contains("“") || c.contains("”")) quotes++;
+            if (c.contains("___")) blanks++;
+            if (c.contains("e.g.") || c.contains("for one") || c.startsWith("kind of ")
+                    || c.startsWith("one of ") || c.startsWith("type of ")) categories++;
+        }
+        if (focus.contains("fill-in-the-blanks") && blanks == 0)
+            problems.add("boss review requirement: include at least one fair fill-in-the-blank clue");
+        if (focus.contains("puns or wordplay") && questions == 0)
+            problems.add("boss review requirement: include at least one fair '?' wordplay clue");
+        if (focus.contains("one or two words long") && shortClues == 0)
+            problems.add("boss review requirement: include at least one short synonym clue");
+        if (focus.contains("quotation marks") && quotes == 0)
+            problems.add("boss review requirement: include at least one spoken-answer clue in quotation marks");
+        if (focus.contains("example and category clues") && categories == 0)
+            problems.add("boss review requirement: include at least one example/category clue");
     }
 
     static String summary(Metrics m) {
