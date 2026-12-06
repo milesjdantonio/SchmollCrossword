@@ -352,10 +352,11 @@ const App = (() => {
 
     // Text size and "Still" motion are classes on the page; the styles are at the end of play.css
     function applyAccess() {
-        const root = document.documentElement.classList, size = Settings.get("textSize");
+        const html = document.documentElement, root = html.classList, size = Settings.get("textSize"), effects = Settings.get("effects");
         root.toggle("read-big", size === "large" || size === "larger");
         root.toggle("read-bigger", size === "larger");
-        root.toggle("motion-off", Settings.get("effects") === "still");
+        html.dataset.motion = effects;
+        root.toggle("motion-off", effects === "still");
     }
     Settings.on(key => { if (key === "textSize" || key === "effects") applyAccess(); });
     applyAccess();
