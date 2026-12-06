@@ -943,7 +943,7 @@ const Chaos = (() => {
     }
 
     const dpr = () => Math.min(1.5, devicePixelRatio || 1);        // (a full-screen canvas: more pixels than this cost frames)
-    const pace = U.pacer();                                          // (60 a second, on faster screens too)
+    let pace = U.pacer(60);                                          // (60 a second, on faster screens too)
     function frame(now) {
         // (a boss fight, or a boss arena shown behind the credits: credits.js)
         if (!cv || !cv.isConnected || !(document.documentElement.classList.contains("in-boss") || cv.closest(".boss-arena.cr-show"))) { stop(); return; }
@@ -973,6 +973,7 @@ const Chaos = (() => {
         stop();
         if (!canvas || U.motion() === "still" || !WORLDS[w]) return;
         cv = canvas; ctx = cv.getContext("2d"); world = w; level = Math.max(0.4, lvl);
+        pace = U.pacer(U.motion() === "lite" ? 30 : 60);
         const rate = 0.7 + 0.45 * level;
         // showcase: set piece i first goes off at about 0.3 + 0.7i seconds (then on its own clock as usual)
         clocks = WORLDS[w].map(([fn, every], i) => ({ fn, every, acc: showcase ? Math.max(0, every - (0.3 + i * 0.7) * rate) : every * Math.random() }));
@@ -998,8 +999,8 @@ const Chaos = (() => {
     });
     Settings.on(key => {
         if (key !== "effects") return;
-        if (U.motion() === "still") { cancelAnimationFrame(raf); raf = 0; }
-        else resume();
+        cancelAnimationFrame(raf); raf = 0;
+        if (U.motion() !== "still") { pace = U.pacer(U.motion() === "lite" ? 30 : 60); resume(); }
     });
     return { start, stop, get level() { return level; }, worlds: Object.keys(WORLDS) };
 })();
