@@ -376,7 +376,7 @@ const U = (() => {
             const start = performance.now();
             for (const task of due) {
                 if (!tasks.has(task.id)) continue;
-                if (performance.now() - start >= 6 && task.skips < 2) {
+                if (performance.now() - start >= 6 && task.skips < 1) {
                     task.skips++;
                     task.next = now + task.step;
                     continue;                 // don't let a busy gameplay frame starve decoration forever
