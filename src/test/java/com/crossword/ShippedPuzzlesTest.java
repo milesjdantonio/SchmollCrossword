@@ -182,10 +182,9 @@ class ShippedPuzzlesTest {
             "USUAL|Like a regular commute flight",
             "WRAP|In-flight sandwich, maybe",
             "YEP|Pilot's casual \"affirmative\""
-        );;
+        );
         List<String> found = new ArrayList<>();
         for (Path f : files(CAMPAIGN)) {
-            String world = f.getFileName().toString().split("-")[0];
             JsonNode puzzle = JSON.readTree(f.toFile());
             for (String dir : List.of("across", "down")) {
                 for (JsonNode entry : puzzle.path(dir)) {
