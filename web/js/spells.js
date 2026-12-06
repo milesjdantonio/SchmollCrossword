@@ -14,7 +14,7 @@
 const Spells = (() => {
     const still = () => U.motion() === "still";
     const lite = () => U.motion() === "lite";
-    let canvas = null, g = null, effects = [], running = false, last = 0, dpr = 1, raf = 0, pace = U.pacer(60);
+    let canvas = null, g = null, effects = [], running = false, last = 0, dpr = 1, stopFrame = null;
     function ensure() {
         if (canvas) return;
         canvas = U.el("canvas", { class: "spells-canvas", "aria-hidden": "true" });
@@ -45,20 +45,24 @@ const Spells = (() => {
         // (hidden between effects: an empty full-screen canvas still costs the graphics chip every frame)
         if (!running) {
             running = true; canvas.style.visibility = document.hidden ? "hidden" : "";
-            last = performance.now();
-            if (!document.hidden) raf = requestAnimationFrame(loop);
+            startLoop();
         }
     }
+    function startLoop() {
+        if (stopFrame || !running || !effects.length || document.hidden || still()) return;
+        last = performance.now();
+        canvas.style.visibility = "";
+        stopFrame = U.frames.add(loop, lite() ? 30 : 60, 0, "spells");
+    }
     function loop(now) {
-        raf = 0;
-        if (document.hidden) return;
+        if (document.hidden) { stopFrame = null; return false; }
         if (still()) {
             effects = []; running = false;
             g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height);
             canvas.style.visibility = "hidden";
-            return;
+            stopFrame = null;
+            return false;
         }
-        if (!pace(now)) { raf = requestAnimationFrame(loop); return; }
         const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));      // a frame can be stamped just before "last": never step back
         last = now;
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -76,23 +80,24 @@ const Spells = (() => {
         effects = [];
         const kept = now_.filter(fx => { fx.t += dt; const alive = fx.t < fx.life; if (alive) { g.save(); if (fx.anchor) follow(fx.anchor); else if (!fx.fixed) g.translate(fx.sx - sx, fx.sy - sy); try { fx.draw(g, fx.t / fx.life, fx.t); } catch (err) { console.error("spell", err); fx.life = 0; } g.restore(); } return alive; });
         effects = kept.concat(effects);
-        if (effects.length) raf = requestAnimationFrame(loop);
-        else { running = false; g.clearRect(0, 0, innerWidth, innerHeight); canvas.style.visibility = "hidden"; }
+        if (effects.length) return true;
+        running = false;
+        g.clearRect(0, 0, innerWidth, innerHeight);
+        canvas.style.visibility = "hidden";
+        stopFrame = null;
+        return false;
     }
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
-        if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = 0; }
-        else if (running && effects.length && !raf && !still()) { last = performance.now(); canvas.style.visibility = ""; raf = requestAnimationFrame(loop); }
+        if (document.hidden) { if (stopFrame) stopFrame(); stopFrame = null; }
+        else startLoop();
     });
     if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => {
         if (key !== "effects") return;
-        pace = U.pacer(lite() ? 30 : 60);
         if (still()) {
-            if (raf) cancelAnimationFrame(raf);
-            raf = 0; effects = []; running = false;
+            if (stopFrame) stopFrame();
+            stopFrame = null; effects = []; running = false;
             if (g && canvas) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); canvas.style.visibility = "hidden"; }
-        } else if (running && effects.length && !document.hidden && !raf) {
-            last = performance.now(); canvas.style.visibility = ""; raf = requestAnimationFrame(loop);
-        }
+        } else startLoop();
     });
     const wait = ms => new Promise(r => setTimeout(r, still() ? 0 : ms));
     const rect = el => el.getBoundingClientRect();
