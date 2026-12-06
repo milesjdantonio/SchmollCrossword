@@ -1309,5 +1309,6 @@ The user explicitly approved browser measurements on 2026-12-06. This session ha
 - 2026-12-06: improved `?perf` listener accounting (deduplicates by target/type/listener/capture; handles once and AbortSignal), added long-task totals, and made storage access safe when blocked.
 - 2026-12-06: added `src/test/js/perf.test.mjs` for listener counting, capture mode, once/abort cleanup, and the disabled-overlay path.
 - 2026-12-06: FX now adapts its own full-screen canvas resolution and future burst sizes after 46 consecutive slow frames; Lite uses a 1x canvas, and resizing no longer reallocates an unchanged canvas.
-- 2026-12-06: added `U.frames`, a shared 6 ms frame-budget scheduler; migrated Worlds and FX to it, with FX priority over the decorative world scene and fair deferral at a 30 fps floor.
+- 2026-12-06: added `U.frames`, a shared 6 ms frame-budget scheduler; migrated Worlds and FX to it, with FX priority over the decorative world scene and fair deferral at a 30 fps floor. Rive still uses its runtime's internal animation loop.
+- 2026-12-06: added `src/test/js/frames.test.mjs` for 60/30 fps cadence, budget deferral/fairness, the 30 fps floor, cancellation, and self-finishing tasks.
 - The prior measured Void repaint fix (7409a6e) changed per-star twinkling to two fading SVG layers; the recorded result was about 105 fps instead of falling from about 105 to 66 over a phase.
