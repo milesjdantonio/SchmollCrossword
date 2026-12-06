@@ -1875,7 +1875,7 @@ const HowTo = (() => {
             me.len = ch.len || 12000;                                  // (each chapter's measured length, for its progress bar)
             ch.demo(s).then(() => { if (run === me) { me.done = true; me.doneAt = me.t; } }, err => { if (err !== STOP) console.error(err); });
             drawPlay();
-            wakeFrame();
+            if (user) wakeFrame();
         }
         function load() {
             const found = tabsNow().find(t => t[0] === tab) || TABS[0];
