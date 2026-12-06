@@ -124,3 +124,23 @@ Add deterministic, lesson-aware quality checks to puzzle generation:
 - Re-run the semantic review after any rewrite.
 
 Do not change campaign word lists or boss timing based on this report alone. The next stronger prediction pass should analyze every shipped variant and then use future clue-level telemetry (solve time, wrong attempts, skips, and hint/reveal use) to calibrate the estimates.
+
+
+## Implemented on `difficulty-model`
+
+The branch now includes deterministic clue-shape diagnostics and lesson guardrails:
+
+- `ClueQuality` reports average clue length, one-word rate, 1–2-word rate, question-mark rate, quote rate, blank rate and a transparent 0–100 *shape score*.
+- The score is a comparative warning signal, not a prediction of actual solve time or human fairness.
+- Fill-in-the-blank lessons require at least 50% blank clues.
+- Wordplay lessons require 25–40% question-mark clues (the intended "about a third").
+- Straight-definition lessons reject question-mark and blank clue forms.
+- Synonym lessons require at least 60% of clues to be one or two words.
+- Speed lessons target an average of four words or fewer.
+- Speech lessons target quotation marks on at least 40% of clues.
+- Category lessons require recognizable example/category framing on at least 25% of clues.
+- Boss review boards are exempt from stacking all four lesson quotas across the entire board; their existing semantic prompt still asks for a spread of the four skills.
+
+Failed deterministic lesson checks feed into the existing one-retry draft loop with a specific reason. After the semantic editor flags and rewrites clues, the complete merged clue set must pass structural and lesson checks and receive a second semantic review. If that second review fails or cannot run, the original draft is kept rather than silently accepting an unreviewed rewrite.
+
+The thresholds are intentionally conservative first-pass guardrails. In particular, punctuation is only a proxy for wordplay, quote marks are only a proxy for spoken-answer clue style, and category phrasing is only a proxy for category clues. These should be calibrated after inspecting generated puzzles and collecting player data. The checks do not attempt to infer semantic ambiguity, validate Across-vs-Down difficulty, or guarantee that a long answer has a sufficiently direct clue; those still rely on the semantic editor and should be expanded with direction-aware puzzle context.
