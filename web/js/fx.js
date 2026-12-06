@@ -53,7 +53,7 @@ const FX = (() => {
         cv.style.visibility = "";
         lastSX = scrollX; lastSY = scrollY;
         last = performance.now();
-        stopFrame = U.frames.add(loop, U.motion() === "lite" ? 30 : 60, 0);
+        stopFrame = U.frames.add(loop, U.motion() === "lite" ? 30 : 60, 0, "effects");
     }
     // Particles and effects stay on what they were aimed at when the page scrolls (the snow inside the snow globe...):
     // particles are moved by the scroll, effects drawn shifted by however far the page moved since they started
