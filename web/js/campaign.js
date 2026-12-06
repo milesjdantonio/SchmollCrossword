@@ -4588,8 +4588,8 @@ const Campaign = (() => {
     }
     // A thieving squirrel doesn't glide: it sprints in short, crooked dashes, freezes to look about, and bolts away from
     // the mouse (it tires near it, so it can still be caught)
-    let pointer = { x: -999, y: -999 };
-    addEventListener("pointermove", e => { pointer = { x: e.clientX, y: e.clientY }; }, { passive: true });
+    const pointer = { x: -999, y: -999 };
+    addEventListener("pointermove", e => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
     function runSquirrel(b) {
         if (!b.el.isConnected) return;
         const q = U.center(b.el), m = 46, pos = { x: q.x, y: q.y };
