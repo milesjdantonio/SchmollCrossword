@@ -12,10 +12,12 @@ assert.ok(start >= 0 && end > start, "shared frame scheduler is present");
 function boot() {
     let id = 0, clock = 0;
     const pending = new Map();
+    const measurements = [];
     const context = {
         requestAnimationFrame(fn) { const key = ++id; pending.set(key, fn); return key; },
         cancelAnimationFrame(key) { pending.delete(key); },
         performance: { now: () => clock },
+        window: { Perf: { measure: (who, ms) => measurements.push({ who, ms }) } },
         console
     };
     vm.runInNewContext(source.slice(start, end) + "\nglobalThis.scheduler = frames;", context);
@@ -28,6 +30,7 @@ function boot() {
             for (const fn of batch) fn(time);
         },
         pending,
+        measurements,
         stepClock(delta) { clock += delta; }
     };
 }
@@ -59,6 +62,14 @@ test("shared frame budget defers low-priority work but does not starve it", () =
     assert.equal(decoration, 1);
     h.step(51);
     assert.equal(decoration, 2);
+});
+
+test("frame tasks expose their individual execution time", () => {
+    const h = boot();
+    h.scheduler.add(() => false, 60, 0, "worlds");
+    h.step(0);
+    assert.equal(h.measurements.length, 1);
+    assert.equal(h.measurements[0].who, "frame worlds");
 });
 
 test("cancelling the last frame task stops the shared animation frame", () => {
