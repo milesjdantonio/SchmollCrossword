@@ -993,11 +993,11 @@ const Chaos = (() => {
             last = performance.now(); raf = requestAnimationFrame(frame);
         }
     }
-    document.addEventListener("visibilitychange", () => {
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
         if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
         else resume();
     });
-    Settings.on(key => {
+    if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => {
         if (key !== "effects") return;
         cancelAnimationFrame(raf); raf = 0;
         if (U.motion() !== "still") { pace = U.pacer(U.motion() === "lite" ? 30 : 60); resume(); }
