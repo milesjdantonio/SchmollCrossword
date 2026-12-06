@@ -198,7 +198,7 @@ public class ClueWriter {
                 + "but never force a type in.\n");
         sb.append("- The world's theme is optional context, never a quota. Use a theme reference only when it is true, natural, and genuinely helps identify this answer. "
                 + "If it is decorative, misleading, or makes another same-length answer fit, leave it out and clue plainly. "
-                + "Never force themed clues, including themed lessons or boss reviews; fewer is better than a forced one.\n\n");
+                + "Never force themed clues, including theme-focused puzzles or boss-review boards; fewer is better than a forced one.\n\n");
 
         if (focus != null && !focus.isBlank()) {
             if (focus.toLowerCase().startsWith("this is a review of four skills")) {
