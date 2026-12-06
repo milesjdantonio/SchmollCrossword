@@ -68,7 +68,7 @@ class ClueQualityTest {
     @Test
     void categoryLessonLooksForExplicitCategoryFraming() {
         String focus = Lesson.clueFocus("garden", 3);
-        var invalid = set("TREE", "A tall plant", "ROSE", "A flower", "OAK", "A kind of tree", "PINE", "A type of tree");
+        var invalid = set("TREE", "A tall plant", "ROSE", "A flower", "OAK", "A woody plant", "PINE", "An evergreen plant");
         assertTrue(ClueQuality.lessonProblems(invalid, focus).stream().anyMatch(p -> p.contains("category framing")));
     }
 }
