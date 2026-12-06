@@ -140,9 +140,11 @@ const Journey = (() => {
         if (now - shownAt > 500) { shownAt = now; shownCss = getComputedStyle(el).display !== "none"; }
         return shownCss;
     };
+    const pace = U.pacer(60);
     function frame(now) {
         raf = 0;
-        if (!showing() || document.hidden) return;
+        if (!showing() || document.hidden || U.motion() === "still") return;
+        if (!pace(now)) { raf = requestAnimationFrame(frame); return; }
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         boost *= Math.exp(-dt * 1.5);
@@ -248,6 +250,11 @@ const Journey = (() => {
     Bus.on("win", () => { if (el.hidden) return; el.classList.add("arrived"); boost = 600; wake(); startSurge(); });
     addEventListener("hashchange", () => setTimeout(wake, 60));
     document.addEventListener("visibilitychange", wake);
+    Settings.on(key => {
+        if (key !== "effects") return;
+        if (U.motion() === "still") { cancelAnimationFrame(raf); raf = 0; }
+        else wake();
+    });
 
     return { sync };
 })();
