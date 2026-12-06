@@ -13,8 +13,7 @@ const FX = (() => {
     const cv = U.el("canvas", { class: "fx-layer", "aria-hidden": "true" });
     document.body.appendChild(cv);
     const g = cv.getContext("2d");
-    let W = 0, H = 0, dpr = 1, raf = 0, last = 0, slow = 0, qualityCap = 1.5, particleScale = 1;
-    let pace = U.pacer(U.motion() === "lite" ? 30 : 60);
+    let W = 0, H = 0, dpr = 1, stopFrame = null, last = 0, slow = 0, qualityCap = 1.5, particleScale = 1;
     let parts = [], effects = [];
 
     function size() {
@@ -31,8 +30,12 @@ const FX = (() => {
     Settings.on(key => {
         if (key === "effects") {
             slow = 0;
-            pace = U.pacer(U.motion() === "lite" ? 30 : 60);
             size();
+            if (stopFrame) {
+                stopFrame();
+                stopFrame = null;
+                if (parts.length || effects.length) kick();
+            }
         }
     });
 
@@ -40,11 +43,11 @@ const FX = (() => {
     // it's empty)
     cv.style.visibility = "hidden";
     function kick() {
-        if (raf) return;
+        if (stopFrame) return;
         cv.style.visibility = "";
         lastSX = scrollX; lastSY = scrollY;
         last = performance.now();
-        raf = requestAnimationFrame(loop);
+        stopFrame = U.frames.add(loop, U.motion() === "lite" ? 30 : 60, 0);
     }
     // Particles and effects stay on what they were aimed at when the page scrolls (the snow inside the snow globe...):
     // particles are moved by the scroll, effects drawn shifted by however far the page moved since they started
@@ -87,12 +90,14 @@ const FX = (() => {
     // the rest of the visit. Now a particle
     // that throws is dropped, and the loop always carries on.
     function loop(now) {
-        if (pace(now)) {
-            try { frame(now); }
-            catch (err) { console.error(err); parts = []; born = []; }
-        }
-        if (parts.length || effects.length) raf = requestAnimationFrame(loop);
-        else { raf = 0; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); cv.style.visibility = "hidden"; }
+        try { frame(now); }
+        catch (err) { console.error(err); parts = []; born = []; }
+        if (parts.length || effects.length) return true;
+        stopFrame = null;
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.clearRect(0, 0, cv.width, cv.height);
+        cv.style.visibility = "hidden";
+        return false;
     }
     const safeStep = (p, dt) => { try { return stepParticle(p, dt); } catch (err) { return false; } };
     function frame(now) {
