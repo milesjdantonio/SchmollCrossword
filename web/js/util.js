@@ -376,6 +376,12 @@ const U = (() => {
             const start = performance.now();
             for (const task of due) {
                 if (!tasks.has(task.id)) continue;
+                if (performance.now() - start >= 6 && task.skips < 2) {
+                    task.skips++;
+                    task.next = now + task.step;
+                    continue;                 // don't let a busy gameplay frame starve decoration forever
+                }
+                task.skips = 0;
                 const gap = task.last ? now - task.last : 0;
                 task.last = now;
                 task.next = now + task.step;
@@ -389,7 +395,7 @@ const U = (() => {
         }
         function add(fn, fps = 60, priority = 0) {
             const id = ++nextId;
-            tasks.set(id, { id, fn, step: 1000 / Math.max(1, Math.min(120, fps)), priority, next: 0, last: 0 });
+            tasks.set(id, { id, fn, step: 1000 / Math.max(1, Math.min(120, fps)), priority, next: 0, last: 0, skips: 0 });
             schedule();
             let active = true;
             return () => {
