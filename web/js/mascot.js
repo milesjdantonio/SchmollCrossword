@@ -78,8 +78,8 @@ const Mascot = (() => {
             last = performance.now(); raf = requestAnimationFrame(frame);
         }
     }
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
-    Settings.on(key => { if (key === "effects") { if (U.motion() === "still") { cancelAnimationFrame(raf); raf = 0; } else wake(); } });
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
+    if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => { if (key === "effects") { if (U.motion() === "still") { cancelAnimationFrame(raf); raf = 0; } else wake(); } });
 
     // ---- talking ----
     let typeTimer = 0;
