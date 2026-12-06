@@ -1304,4 +1304,7 @@ The user wants all six options, in this order. Goal: 120 fps in menus, levels an
 - [ ] 3. Automatic quality: watch frame times, lower particles and canvas resolution; make Lite/Still cut far more.
 - [ ] 5. Cut repaint work (per-letter repaints, shadows/blurs, hidden layers).
 - [ ] 6. Heaviest canvases to a worker (only if the measurements say the main thread is the limit).
-Browser measurements need the user's explicit OK (tools/browser-test); the first attempt was refused by the permission check.
+The user explicitly approved browser measurements on 2026-12-06. This session has GitHub and CI access but no browser automation/browser-test tool, so a real boss-fight recording still needs to be made on the user's machine (or in a future browser-enabled session).
+- 2026-12-06: fixed a Rive follow-animation leak: stopping an animation now removes its scroll/resize listeners immediately and clears its duration timer.
+- 2026-12-06: improved `?perf` listener accounting (deduplicates by target/type/listener/capture; handles once and AbortSignal), added long-task totals, and made storage access safe when blocked.
+- 2026-12-06: added `src/test/js/perf.test.mjs` for listener counting, capture mode, once/abort cleanup, and the disabled-overlay path.
