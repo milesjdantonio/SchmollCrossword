@@ -45,3 +45,12 @@ li.clue del { display: block; font-size: 13px; color: #8d8677; }
 li.clue.waiting .t { color: transparent; background: #ece8df; border-radius: 4px; }
 li.clue.waiting del { visibility: hidden; }
 .hide-answers li.clue .a { visibility: hidden; }
+.bar { margin-bottom: 12px; }
+.bar b { min-width: 104px; }
+main { margin-top: 22px; }
+.why { margin: 0 0 14px; padding: 10px 12px; background: #fff3d6; border-radius: 8px; font-weight: 700; font-size: 14px; }
+.across-levels { margin-top: 36px; overflow-x: auto; }
+table { margin-top: 10px; border-collapse: collapse; background: #fff; border-radius: 10px; font-size: 15px; }
+th, td { padding: 8px 14px; text-align: left; border-bottom: 1px solid #ece8df; }
+th { color: #6b665c; font-size: 14px; }
+tr:first-child td { font-weight: 800; }
