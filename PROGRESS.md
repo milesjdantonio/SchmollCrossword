@@ -1293,3 +1293,15 @@ The user: "dont work on all of these i just know you needed these details". Do t
 - **Videos:** yes, delete the old showreel videos and record one of the ability changes only.
 - **Boss sounds:** the user will say which are harsh. **Remove the secret doors on the parent islands** (asked later;
   which thing this is still needs checking: the gold ring that marks a world with a secret to find, or the warp gate).
+
+## Performance branch (`performance`, from major-update; the user, 2026-12-05: "constantly running at 120 fps, on my computer")
+The user wants all six options, in this order. Goal: 120 fps in menus, levels and the Atlas; 90-120 in boss fights; no stutters.
+- [x] 1. The overlay: `web/js/perf.js` (add `?perf` to the address; `?perf=0` turns it off; no cost otherwise). Shows fps, the
+      slowest 1%, JS time per animation loop (named file:line), elements, listeners, timers, memory; `Perf.report()` and
+      `Perf.history` (one row a second) for tests.
+- [ ] 4. Find what grows in a long session (the user noticed the drop): record a long boss fight with the overlay.
+- [ ] 2. One shared animation loop with a time budget per system (decorative layers at 30-60 fps).
+- [ ] 3. Automatic quality: watch frame times, lower particles and canvas resolution; make Lite/Still cut far more.
+- [ ] 5. Cut repaint work (per-letter repaints, shadows/blurs, hidden layers).
+- [ ] 6. Heaviest canvases to a worker (only if the measurements say the main thread is the limit).
+Browser measurements need the user's explicit OK (tools/browser-test); the first attempt was refused by the permission check.
