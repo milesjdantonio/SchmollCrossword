@@ -31,7 +31,13 @@ const FX = (() => {
         if (key === "effects") {
             slow = 0;
             size();
-            if (stopFrame) {
+            if (U.motion() === "still") {
+                parts = []; effects = []; born = [];
+                if (stopFrame) { stopFrame(); stopFrame = null; }
+                g.setTransform(1, 0, 0, 1, 0, 0);
+                g.clearRect(0, 0, cv.width, cv.height);
+                cv.style.visibility = "hidden";
+            } else if (stopFrame) {
                 stopFrame();
                 stopFrame = null;
                 if (parts.length || effects.length) kick();
@@ -101,6 +107,7 @@ const FX = (() => {
     }
     const safeStep = (p, dt) => { try { return stepParticle(p, dt); } catch (err) { return false; } };
     function frame(now) {
+        if (U.motion() === "still") { parts = []; effects = []; born = []; return; }
         const gap = now - last;
         const dt = U.clamp(gap / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
         last = now;
