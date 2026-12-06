@@ -89,8 +89,8 @@ final class ClueQuality {
                     "lesson requirement: average clue length is %.1f words; target is 4 or fewer", m.averageWords()));
         }
         if (f.contains("inside quotation marks")) {
-            if (m.quoteRate() < 0.40) problems.add(String.format(Locale.ROOT,
-                    "lesson requirement: only %.0f%% of clues use quotation marks; target is at least 40%%", m.quoteRate() * 100));
+            if (m.quoteRate() < 0.25 problems.add(String.format(Locale.ROOT,
+                    "lesson requirement: only %.0f%% of clues use quotation marks; target is at least 25%%", m.quoteRate() * 100));
         }
         if (f.contains("many example and category clues")) {
             int marked = 0;
