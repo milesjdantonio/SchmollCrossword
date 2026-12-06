@@ -252,6 +252,13 @@ public class ClueWriter {
     }
 
     static List<String> findProblems(ClueSet clueSet, List<String> answers, String focus) {
+        List<String> problems = findStructuralProblems(clueSet, answers);
+        problems.addAll(ClueQuality.lessonProblems(clueSet, focus));
+        return problems;
+    }
+
+    // Structural validity is mandatory. Lesson style is a quality target, not a reason to lose a puzzle.
+    static List<String> findStructuralProblems(ClueSet clueSet, List<String> answers) {
         List<String> problems = new ArrayList<>();
         Set<String> cluedAnswers = new HashSet<>();
         if (clueSet == null || clueSet.clues() == null) {
@@ -274,7 +281,6 @@ public class ClueWriter {
         for (String answer : answers) {
             if (!cluedAnswers.contains(answer)) problems.add("missing clue for " + answer);
         }
-        problems.addAll(ClueQuality.lessonProblems(clueSet, focus));
         return problems;
     }
 
@@ -360,28 +366,53 @@ public class ClueWriter {
     }
 
     // strong = true for a Challenge/Expert grid or a boss puzzle (see draftModel).
-    // Throws CluesFailed when two drafts in a row fail the structural checks.
+    // Structural failures are never saved. Lesson-style misses are logged, but must not prevent a usable
+    // puzzle from being generated: retain the best structurally valid, reviewed draft after two attempts.
     static ClueSet writeClues(List<String> answers, String difficulty, String focus, boolean strong) {
         String model = draftModel(difficulty, strong);
-        ClueSet clues = null;
+        ClueSet bestReviewed = null;
+        List<String> bestLessonProblems = List.of();
+        ClueSet previous = null;
         for (int attempt = 1; attempt <= 2; attempt++) {
             String prompt = attempt == 1 ? buildPrompt(answers, difficulty, focus)
-                    : buildRetryPrompt(answers, difficulty, focus, findProblems(clues, answers, focus), clues);
-            clues = tidy(ask(prompt, ClueSet.class, model));
-            List<String> problems = findProblems(clues, answers, focus);
-            if (problems.isEmpty()) {
-                ClueSet reviewed = qualityControl(clues, answers, difficulty, focus, model);
-                List<String> finalProblems = findProblems(reviewed, answers, focus);
-                if (finalProblems.isEmpty()) {
-                    LOG.info("Accepted {}", ClueQuality.summary(ClueQuality.analyze(reviewed)));
-                    return reviewed;
-                }
-                LOG.warn("Editorial rewrite failed final checks: {}", finalProblems);
-                clues = reviewed;
+                    : buildRetryPrompt(answers, difficulty, focus, findProblems(previous, answers, focus), previous);
+            ClueSet draft = tidy(ask(prompt, ClueSet.class, model));
+            List<String> structuralProblems = findStructuralProblems(draft, answers);
+            if (!structuralProblems.isEmpty()) {
+                LOG.warn("Clue draft {} for {} answers failed structural checks: {}", attempt, answers.size(), structuralProblems);
+                previous = draft;
+                continue;
             }
-            LOG.warn("Clue draft {} for {} answers failed the checks: {}", attempt, answers.size(), problems);
+
+            ClueSet reviewed = qualityControl(draft, answers, difficulty, focus, model);
+            List<String> finalStructuralProblems = findStructuralProblems(reviewed, answers);
+            if (!finalStructuralProblems.isEmpty()) {
+                LOG.warn("Editorial rewrite failed structural checks: {}", finalStructuralProblems);
+                previous = draft;
+                continue;
+            }
+
+            List<String> lessonProblems = ClueQuality.lessonProblems(reviewed, focus);
+            if (lessonProblems.isEmpty()) {
+                LOG.info("Accepted {}", ClueQuality.summary(ClueQuality.analyze(reviewed)));
+                return reviewed;
+            }
+            LOG.warn("Clue draft {} meets structural and editorial checks but misses lesson style: {}",
+                    attempt, lessonProblems);
+            if (bestReviewed == null || lessonProblems.size() < bestLessonProblems.size()
+                    || (lessonProblems.size() == bestLessonProblems.size()
+                    && ClueQuality.analyze(reviewed).score() > ClueQuality.analyze(bestReviewed).score())) {
+                bestReviewed = reviewed;
+                bestLessonProblems = lessonProblems;
+            }
+            previous = reviewed;
         }
-        throw new CluesFailed("clues failed the checks twice: " + findProblems(clues, answers, focus));
+        if (bestReviewed != null) {
+            LOG.warn("Using best reviewed clue draft despite lesson-style misses: {}", bestLessonProblems);
+            LOG.info("Accepted {}", ClueQuality.summary(ClueQuality.analyze(bestReviewed)));
+            return bestReviewed;
+        }
+        throw new CluesFailed("both clue drafts failed structural checks: " + findStructuralProblems(previous, answers));
     }
 
     // One call, falling back to the fast model when the stronger one is overloaded, rate-limited, down or
@@ -458,20 +489,21 @@ public class ClueWriter {
             return clues;
         }
         ClueSet merged = merge(clues, fixes, flagged);
-        // Structural and deterministic lesson checks run before spending another review call.
-        if (!findProblems(merged, answers, focus).isEmpty()) return clues;
+        // Only structural failures block a rewrite. Lesson-style misses are logged by writeClues.
+        if (!findStructuralProblems(merged, answers).isEmpty()) return clues;
 
-        // Re-review the complete merged set. A rewritten clue is never accepted solely because it passed
-        // structural checks; the same semantic editor must approve the final text.
+        // Re-review the merged set. Keep rewrites the second editor approved and revert only the
+        // individual rewrites it rejected, rather than throwing away every successful rewrite.
         try {
             ReviewSet secondReview = ask(buildReviewPrompt(merged, difficulty, focus), ReviewSet.class, REVIEW_MODEL);
             List<String> secondProblems = reviewProblems(secondReview, answers);
             if (!secondProblems.isEmpty()) {
-                LOG.warn("Rewritten clues failed second editorial review: {}", secondProblems);
-                return clues;
+                List<String> rejected = flaggedAnswers(secondReview, answers);
+                LOG.warn("Rewritten clues failed second editorial review; reverting only {}: {}", rejected, secondProblems);
+                return merge(merged, clues, rejected);
             }
         } catch (RuntimeException e) {
-            LOG.warn("Second clue review failed; keeping the original draft ({})", e.getClass().getSimpleName());
+            LOG.warn("Second clue review failed; keeping original draft ({})", e.getClass().getSimpleName());
             return clues;
         }
         return merged;
