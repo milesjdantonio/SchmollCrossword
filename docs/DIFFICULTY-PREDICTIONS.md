@@ -129,17 +129,25 @@ Instead, test this targeted change:
 
 This isolates one variable: whether making the boss solve faster every phase is necessary when attacks already become more frequent. Re-run the same prediction table after the change before touching attack frequency.
 
-## 5A. Phase-pace experiment withdrawn pending play test
+## 5A. Void pace: phase 1 play-tested; later phases provisional
 
-The experimental factors introduced in commit `ff17d502` have been withdrawn. The original `0.94^(phase-1)` boss solve-time curve is restored for multi-phase campaign fights.
+The owner's one-attempt play test used the earlier `ff17d502` pace, before its rollback. The player lost phase 1 at approximately 43% completion. The boss did not enrage, and all Void abilities were equipped. The owner's verdict was: "it felt fair just hard, like I would need to practice some to get there."
 
-The earlier experiment misread the proposed targets as boss-time-to-player-time ratios. That made the boss dramatically slower than its previous solve time (and progressively easier in later phases). The intended factors—approximately 1.10 for the Void, 1.00 for the Lava Beast, and 1.07 for the Cursed Angel—were intended as multipliers on the existing boss solve-time curve, not as targets calibrated against estimated player time.
+The test did not measure player solve time, boss solve time, or attack cost. Phases 2 and 3 have not been played. The result supports retaining the tested phase-1 boss pace, but it does not establish the correct full-fight balance.
 
-Those corrected factors are **not being applied yet**. Both the original curve and the proposed alternatives omit attack costs, and the assumed cost per attack is too uncertain to select a replacement responsibly. Wait for the owner's Void play test before changing boss solve pacing.
+**Applied to the campaign Void only:** multiply the existing boss solve time by `1.4474 × 0.94^(phase - 1)`. This yields approximately:
 
-The rollback also prevents phase scaling from affecting single-phase special fights. Their phase is 1, so their solve-time factor remains exactly 1; this includes the Daily Boss and Unlimited Boss even when they use the Void, Lava Cave, or Rift world theme.
+| Phase | Solve-time factor | Status |
+|---|---:|---|
+| 1 | 1.4474 | <badge color="success">Play-tested</badge> |
+| 2 | 1.3606 | <badge color="warning">Provisional</badge> |
+| 3 | 1.2789 | <badge color="warning">Provisional</badge> |
 
-No attack cadence, wind-up, attack power, Boss Assist, catch-up, or rage behavior is changed by this rollback.
+The original phase acceleration remains on top of the tested phase-1 multiplier, so later phases do not become progressively easier. Every other campaign boss retains the original `0.94^(phase - 1)` curve.
+
+Daily Boss and Unlimited Boss fights explicitly bypass campaign world pacing. Their factor remains 1 even when they use the Void theme. No attack cadence, wind-up, catch-up, rage, or Boss Assist behavior is changed.
+
+The factors are solve-time multipliers only. The prediction tables exclude attacks, abilities, items, attack blocks/counters, and the boss's catch-up and rage speed-ups. Attack costs remain unmeasured; do not infer a complete phase difficulty from these factors alone.
 ## 6. Ability-aware prediction: how to interpret the race margins
 
 The table is intentionally a baseline without ability credit. It is not a claim that the player literally loses every negative-margin phase.
