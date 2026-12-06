@@ -196,10 +196,13 @@
 .space-const { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 3px rgba(127, 251, 255, .9)); }
 .const-line { fill: none; stroke: rgba(150, 245, 255, .6); stroke-width: .028; stroke-linecap: round; stroke-linejoin: round; }
 .const.grow .const-line { stroke-dasharray: 1; animation: draw .8s ease-out backwards; }
-.const-star { fill: #ffffff; transform-box: fill-box; transform-origin: center; animation: twinkle 2.6s ease-in-out infinite; }
-.const.grow .const-star { animation: star-pop .55s cubic-bezier(.2, 1.8, .4, 1) backwards, twinkle 2.6s ease-in-out infinite; }
+.const-star { fill: #ffffff; transform-box: fill-box; transform-origin: center; }
+.const.grow .const-star { animation: star-pop .55s cubic-bezier(.2, 1.8, .4, 1) backwards; }
+.space-const { animation: tw-layer 2.6s ease-in-out infinite; }
+.space-const.tw1 { animation-delay: -1.3s; }
 @keyframes star-pop { from { transform: scale(0) rotate(-90deg); } }
 @keyframes twinkle { 50% { transform: scale(.55) rotate(45deg); opacity: .7; } }
+@keyframes tw-layer { 50% { opacity: .55; } }
 .tc-space { background: radial-gradient(circle, rgba(10, 8, 40, .5), rgba(2, 0, 10, .85)); }
 .tcs-frame {
     position: relative;
