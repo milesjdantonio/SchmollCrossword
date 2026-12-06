@@ -614,18 +614,18 @@ const Campaign = (() => {
         heroLayer.append(node);
         Sound.play("select");
         return new Promise(done => {
-            const t0 = performance.now(), pace = U.pacer(60);
+            const t0 = performance.now();
             const step = now => {
-                if (!pace(now)) { requestAnimationFrame(step); return; }
                 const k = Math.min(1, (now - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
                 const u = a + (b - a) * e, at = roadPoint(pts, u), ahead = roadPoint(pts, U.clamp(u + (b > a ? 0.05 : -0.05), 0, pts.length - 1));
                 node.classList.toggle("left", ahead[0] < at[0] - 0.01);
                 node.classList.toggle("at-boss", level === 5 && e > 0.8);
                 placeHero(node, at);
-                if (k < 1 && node.isConnected && U.view() === "campaign") requestAnimationFrame(step);
-                else { heroWalking = false; drawHero(); done(); }
+                if (k < 1 && node.isConnected && U.view() === "campaign") return true;
+                heroWalking = false; drawHero(); done();
+                return false;
             };
-            requestAnimationFrame(step);
+            U.frames.add(step, 60, 1, "campaign-hero-walk");
         });
     }
     // the bosses you've beaten: each one gives your hero new parts (hero.js)
@@ -680,15 +680,15 @@ const Campaign = (() => {
         if (i < 1 || U.motion() === "still") { drawStage(); return; }
         const walk = walkHero(si, level), t0 = performance.now(), ms = 900;
         await new Promise(done => {
-            const pace = U.pacer(60);
             const step = now => {
-                if (!pace(now)) { requestAnimationFrame(step); return; }
                 const k = Math.min(1, (now - t0) / ms), d = roadPath(pts, i - 1 + (1 - Math.pow(1 - k, 3)));
                 $("#cm-road-done").setAttribute("d", d);
                 $("#cm-road-flow").setAttribute("d", d);
-                if (k < 1 && U.view() === "campaign" && data.section === si) requestAnimationFrame(step); else done();
+                if (k < 1 && U.view() === "campaign" && data.section === si) return true;
+                done();
+                return false;
             };
-            requestAnimationFrame(step);
+            U.frames.add(step, 60, 1, "campaign-road-reveal");
         });
         await walk;
         if (U.view() !== "campaign" || data.section !== si) return;
@@ -783,8 +783,7 @@ const Campaign = (() => {
     }
     // a small live portrait of a world's companion (it blinks and breathes while it's on the page)
     const portraits = new Set();
-    let portraitRaf = 0, portraitLast = 0;
-    const portraitPace = U.pacer(60);
+    let portraitStop = null, portraitLast = 0;
     const paintPortrait = (p, dt) => {
         const g = p.cv.getContext("2d"), st = p.st, k = (p.size * 2) / 160;
         st.t += dt; st.blinkIn -= dt;
@@ -795,9 +794,7 @@ const Campaign = (() => {
         try { p.w.mascot.draw(g, st); } catch (err) { /* a world without a drawable companion */ }
     };
     function portraitFrame(now) {
-        portraitRaf = 0;
-        if (document.hidden || U.motion() === "still") return;
-        if (!portraitPace(now)) { portraitRaf = requestAnimationFrame(portraitFrame); return; }
+        if (document.hidden || U.motion() === "still") { portraitStop = null; return false; }
         const dt = Math.min(0.05, (now - portraitLast) / 1000);
         portraitLast = now;
         let seen = 0;
@@ -807,15 +804,17 @@ const Campaign = (() => {
             seen++;
             paintPortrait(p, dt);
         }
-        if (seen) portraitRaf = requestAnimationFrame(portraitFrame);
+        if (seen) return true;
+        portraitStop = null;
+        return false;
     }
     function wakePortraits() {
-        if (!portraitRaf && !document.hidden && U.motion() !== "still") {
+        if (!portraitStop && !document.hidden && U.motion() !== "still") {
             portraitLast = performance.now();
-            portraitRaf = requestAnimationFrame(portraitFrame);
+            portraitStop = U.frames.add(portraitFrame, 60, 2, "campaign-portraits");
         }
     }
-    function stopPortraits() { if (portraitRaf) cancelAnimationFrame(portraitRaf); portraitRaf = 0; }
+    function stopPortraits() { if (portraitStop) portraitStop(); portraitStop = null; }
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden) stopPortraits(); else wakePortraits(); });
     if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => { if (key === "effects") { if (U.motion() === "still") stopPortraits(); else wakePortraits(); } });
     function portrait(worldId, size = 52) {
