@@ -1800,6 +1800,7 @@ const HowTo = (() => {
         const list = U.el("ol", { class: "ht-list" });
         const close = () => {
             cancelAnimationFrame(raf);
+            document.removeEventListener("visibilitychange", onVisibility);
             if (run) run.kill();
             ro.disconnect();
             modal.classList.remove("in"); modal.classList.add("out");
@@ -1896,6 +1897,11 @@ const HowTo = (() => {
             }
             raf = requestAnimationFrame(frame);
         }
+        const onVisibility = () => {
+            if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+            else if (modal.isConnected && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+        };
+        document.addEventListener("visibilitychange", onVisibility);
         const toggle = () => {
             paused = !paused;
             drawPlay();
