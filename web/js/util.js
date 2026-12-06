@@ -263,20 +263,31 @@ const U = (() => {
     // ---------------------------------------------------------------------------------------------
     const CONTACT = "schmollcrossword@gmail.com";
     async function fetchJson(url, opts) {
+        const perf = typeof window !== "undefined" && window.Perf;
+        const endpoint = perf ? String(url).split("?")[0] : "";
+        const started = perf ? performance.now() : 0;
         let r;
         try {
             r = await fetch(url, opts);
         } catch (e) {
+            if (perf) perf.measure("fetch " + endpoint, performance.now() - started);
             throw Object.assign(new Error(navigator.onLine === false ? "offline" : "network"), { offline: navigator.onLine === false, network: true });
         }
+        if (perf) perf.measure("fetch " + endpoint, performance.now() - started);
         if (!r.ok) {
             const err = Object.assign(new Error("the server answered " + r.status), { status: r.status, retryAfter: parseInt(r.headers.get("Retry-After"), 10) || 0 });
+            const bodyAt = perf ? performance.now() : 0;
             try { const j = await r.json(); err.reason = j.error || j.message || ""; } catch (e) { /* not JSON */ }
+            if (perf) perf.measure("response " + endpoint, performance.now() - bodyAt);
             throw err;
         }
+        const bodyAt = perf ? performance.now() : 0;
         try {
-            return await r.json();
+            const json = await r.json();
+            if (perf) perf.measure("response " + endpoint, performance.now() - bodyAt);
+            return json;
         } catch (e) {
+            if (perf) perf.measure("response " + endpoint, performance.now() - bodyAt);
             throw Object.assign(new Error("a damaged answer"), { status: 0 });
         }
     }
