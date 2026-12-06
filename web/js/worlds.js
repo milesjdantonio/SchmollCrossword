@@ -128,7 +128,7 @@ const Worlds = (() => {
     function loop() {
         if (stopLoop) stopLoop();
         last = performance.now();
-        stopLoop = U.frames.add(frame, U.motion() === "lite" || half ? 30 : 60, 2);
+        stopLoop = U.frames.add(frame, U.motion() === "lite" || half ? 30 : 60, 2, "worlds");
     }
 
     function frame(now) {
