@@ -147,6 +147,7 @@ const AtlasView = (() => {
         host.append(canvas, tags);
         const cam = { x: W / 2, y: H / 2, z: 1, tx: W / 2, ty: H / 2, tz: 1 };
         let vw = 1, vh = 1, dpr = 1, raf = 0, alive = true, focusI = -1, hoverI = -1, born = performance.now();
+        const pace = U.pacer(60);
         const islands = opts.islands.map((d, n) => {
             const hillRGB = hex(d.hill), groundRGB = hex(d.ground);
             const things = [];
@@ -655,6 +656,7 @@ const AtlasView = (() => {
         function step(t) {
             raf = 0;
             if (!alive || document.hidden) return;
+            if (!pace(t)) { raf = requestAnimationFrame(step); return; }
             if (hoverPending && !drag && !pinch) {
                 hoverPending = false;
                 const d = hit(hoverClientX - hostRect.left, hoverClientY - hostRect.top);
