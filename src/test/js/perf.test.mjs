@@ -76,6 +76,16 @@ test("performance overlay tracks once listeners and AbortSignal cleanup", () => 
     assert.equal(window.Perf.report().listeners, 0);
 });
 
+test("performance overlay measures event handler execution", () => {
+    const { window, Target } = boot();
+    const target = new Target();
+    target.addEventListener("pointermove", () => {});
+    target.dispatch("pointermove");
+    const event = window.Perf.report().callers.find(x => x.who.startsWith("event pointermove "));
+    assert.ok(event, "pointermove handler is attributed to its registering file");
+    assert.ok(event.perSec > 0);
+});
+
 test("performance overlay distinguishes capture and bubble registrations", () => {
     const { window, Target } = boot();
     const target = new Target(), listener = () => {};
