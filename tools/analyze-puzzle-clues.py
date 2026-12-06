@@ -6,7 +6,8 @@ Run from the repository root:
     python tools/analyze-puzzle-clues.py --json
     python tools/analyze-puzzle-clues.py --out puzzle-clue-analysis.csv
 
-The script reads shipped puzzle JSON files; it does not call Claude or modify puzzles.
+Reads playable campaign levels (including every shipped variant) and daily puzzles.
+It does not call Claude or modify puzzle files.
 """
 from __future__ import annotations
 
@@ -21,6 +22,32 @@ CAMPAIGN_FILE = re.compile(r"^([a-z]+)-([1-5])-v(\d+)\.json$")
 DAILY_FILE = re.compile(r"^(\d{4}-\d{2}-\d{2})-(easy|medium|hard|challenge)\.json$")
 WORD = re.compile(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*")
 
+# Secret sections have four playable levels; their level-5 files are not player puzzles.
+SECRET_WORLDS = {"rift", "hollow", "atlantis", "dunes", "cave", "overdrive"}
+COURSE = {
+    "paper": ["definitions", "blanks", "plurals", "speed"],
+    "garden": ["synonyms", "tense", "categories", "crossings"],
+    "squirrel": ["speech", "theme", "double", "speed"],
+    "candy": ["wordplay", "parts", "blanks", "clean"],
+    "ocean": ["long", "crossings", "theme", "double"],
+    "snow": ["misdirection", "synonyms", "tense", "speed"],
+    "rain": ["wordplay", "categories", "long", "clean"],
+    "sky": ["double", "speech", "theme", "parts"],
+    "desert": ["misdirection", "crossings", "long", "speed"],
+    "carnival": ["wordplay", "double", "theme", "clean"],
+    "arcade": ["misdirection", "speech", "parts", "speed"],
+    "library": ["long", "crossings", "wordplay", "clean"],
+    "robot": ["theme", "misdirection", "double", "mixed"],
+    "volcano": ["long", "wordplay", "speed", "clean"],
+    "space": ["mixed", "misdirection", "theme", "clean"],
+    "rift": ["double", "misdirection", "long", "mixed"],
+    "hollow": ["theme", "wordplay", "double", "speed"],
+    "atlantis": ["long", "theme", "misdirection", "double"],
+    "dunes": ["misdirection", "long", "wordplay", "speed"],
+    "cave": ["long", "wordplay", "mixed", "clean"],
+    "overdrive": ["misdirection", "parts", "wordplay", "speed"],
+}
+
 
 def load_word_set(path: Path) -> set[str]:
     if not path.exists():
@@ -30,14 +57,18 @@ def load_word_set(path: Path) -> set[str]:
 
 
 def puzzle_identity(path: Path, root: Path) -> dict | None:
-    rel = path.relative_to(root).as_posix()
     match = CAMPAIGN_FILE.match(path.name)
     if match and path.parent.name == "campaign":
+        world, level, variant = match.group(1), int(match.group(2)), int(match.group(3))
+        if world in SECRET_WORLDS and level == 5:
+            return None
+        skill = "boss_review" if level == 5 else COURSE.get(world, ["unknown"] * 4)[level - 1]
         return {
             "mode": "campaign",
-            "world": match.group(1),
-            "level": int(match.group(2)),
-            "variant": int(match.group(3)),
+            "world": world,
+            "level": level,
+            "variant": variant,
+            "lesson_skill": skill,
             "date": "",
             "daily_difficulty": "",
         }
@@ -48,6 +79,7 @@ def puzzle_identity(path: Path, root: Path) -> dict | None:
             "world": "",
             "level": "",
             "variant": "",
+            "lesson_skill": "",
             "date": match.group(1),
             "daily_difficulty": match.group(2),
         }
@@ -150,8 +182,12 @@ def main() -> None:
 
     summaries = {
         "mode_and_difficulty": summarize(rows, ("mode", "difficulty")),
-        "campaign_world_and_level": summarize(
-            [row for row in rows if row["mode"] == "campaign"], ("world", "level", "difficulty")),
+        "campaign_world_level_and_skill": summarize(
+            [row for row in rows if row["mode"] == "campaign"],
+            ("world", "level", "lesson_skill", "difficulty")),
+        "campaign_lesson_skill": summarize(
+            [row for row in rows if row["mode"] == "campaign" and row["level"] != 5],
+            ("lesson_skill",)),
         "daily_difficulty": summarize(
             [row for row in rows if row["mode"] == "daily"], ("daily_difficulty",)),
     }
@@ -169,7 +205,7 @@ def main() -> None:
     if args.json:
         print(json.dumps(result, indent=2))
     else:
-        print(f"Analyzed {len(rows)} shipped player puzzles.")
+        print(f"Analyzed {len(rows)} playable shipped puzzles.")
         print("\nBy mode and difficulty:")
         for row in summaries["mode_and_difficulty"]:
             print(
@@ -179,11 +215,11 @@ def main() -> None:
                 f"{row['puzzles_over_25pct_one_word']:3} puzzles over 25% | "
                 f"{row['question_mark_clues']:4} '?' clues"
             )
-        print("\nCampaign outliers (>25% one-word clues):")
+        print("\nCampaign lesson outliers (>25% one-word clues):")
         for row in rows:
-            if row["mode"] == "campaign" and row["one_word_over_25pct"]:
+            if row["mode"] == "campaign" and row["level"] != 5 and row["one_word_over_25pct"]:
                 print(
-                    f"  {row['world']:10} L{row['level']} "
+                    f"  {row['world']:10} L{row['level']} {row['lesson_skill']:12} "
                     f"{row['one_word_clues']}/{row['entries']} "
                     f"({100 * row['one_word_rate']:.1f}%)"
                 )
