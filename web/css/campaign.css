@@ -523,7 +523,7 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 /* Each world is a floating island seen from just above: its top is a tilted plane (the road lies on it), and
    everything on it (stops, scenery, your hero, the boss at the far end) stands upright, turned back to face you.
    --rx and --rz are the plane's tilt; --lx and --ly (from -.5 to .5) follow the pointer, so the island turns a little. */
-.ws-stage { --tilt: 57deg; --rx: calc(var(--tilt) + var(--ly, 0) * -5deg); --rz: calc(var(--lx, 0) * -8deg); overflow: hidden; }
+.ws-stage { --tilt: 57deg; --rx: var(--tilt); --rz: 0deg; overflow: hidden; }
 .ws-isle { position: absolute; inset: 0; perspective: 1400px; perspective-origin: 50% 8%; animation: ws-float 7s ease-in-out infinite; }
 @keyframes ws-float { 50% { translate: 0 -9px; } }
 .ws-isle.sail-out { animation: ws-sail-out .3s cubic-bezier(.5, 0, .9, .4) forwards; }
