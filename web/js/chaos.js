@@ -971,7 +971,7 @@ const Chaos = (() => {
     }
     function start(canvas, w, lvl, { showcase = false } = {}) {
         stop();
-        if (!canvas || U.motion() === "still" || !WORLDS[w]) return;
+        if (!canvas || !WORLDS[w]) return;
         cv = canvas; ctx = cv.getContext("2d"); world = w; level = Math.max(0.4, lvl);
         pace = U.pacer(U.motion() === "lite" ? 30 : 60);
         const rate = 0.7 + 0.45 * level;
@@ -979,7 +979,7 @@ const Chaos = (() => {
         clocks = WORLDS[w].map(([fn, every], i) => ({ fn, every, acc: showcase ? Math.max(0, every - (0.3 + i * 0.7) * rate) : every * Math.random() }));
         actors = []; flash = 0; shake = 0;
         last = performance.now();
-        raf = requestAnimationFrame(frame);
+        if (U.motion() !== "still" && !document.hidden) raf = requestAnimationFrame(frame);
     }
     function stop() {
         cancelAnimationFrame(raf);
