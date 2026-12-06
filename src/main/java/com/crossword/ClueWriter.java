@@ -137,16 +137,18 @@ public class ClueWriter {
         StringBuilder sb = new StringBuilder();
         sb.append("Write one original crossword clue for each answer below.\n\n");
 
+        String clueTier = difficulty.equalsIgnoreCase("expert") || difficulty.equalsIgnoreCase("hard") ? "hard"
+                : difficulty.equalsIgnoreCase("challenge") ? "medium" : difficulty.toLowerCase();
         sb.append("Difficulty: ").append(difficulty).append(" - ");
-        if (difficulty.equalsIgnoreCase("easy")) {
+        if (clueTier.equals("easy")) {
             sb.append("plain and exact. Clue the word's most common, everyday meaning, so most people get it right away "
                     + "without any crossing letters. No puns, no misdirection, no '?' clues, and nothing that needs "
                     + "special knowledge (sports rules, brand names, science, trivia).\n\n");
-        } else if (difficulty.equalsIgnoreCase("medium")) {
+        } else if (clueTier.equals("medium")) {
             sb.append("mostly straightforward, with a little play: some clues use an association, an example, "
                     + "or a common second meaning, so most solvers get them after a moment's thought. The play must "
                     + "use meanings most adults know: no internet or niche slang.\n\n");
-        } else if (difficulty.equalsIgnoreCase("hard")) {
+        } else if (clueTier.equals("hard")) {
             sb.append("clever but fair. Use less obvious meanings or light misdirection, with a pun now and then "
                     + "(end punny clues with '?'). An experienced solver should still get most clues without crossings.\n\n");
         } else {
@@ -196,6 +198,9 @@ public class ClueWriter {
                 + "but never force a type in.\n\n");
 
         if (focus != null && !focus.isBlank()) {
+            if (focus.toLowerCase().startsWith("this is a review of four skills")) {
+                sb.append("BOSS REVIEW: This board reviews four skills. Represent each listed skill at least once where it can be demonstrated in clue text. Do not force incompatible styles onto every clue. Preserve the overall difficulty tier, and keep every clue uniquely fair.\\n");
+            }
             sb.append("This puzzle is a lesson in a crossword-solving course: each level trains one skill, so the solver "
                     + "keeps improving until they solve like a professional. All the rules above still apply. For this puzzle:\n");
             sb.append(focus.strip()).append("\n\n");
@@ -361,7 +366,7 @@ public class ClueWriter {
         ClueSet clues = null;
         for (int attempt = 1; attempt <= 2; attempt++) {
             String prompt = attempt == 1 ? buildPrompt(answers, difficulty, focus)
-                    : buildRetryPrompt(answers, difficulty, focus, findProblems(clues, answers), clues);
+                    : buildRetryPrompt(answers, difficulty, focus, findProblems(clues, answers, focus), clues);
             clues = tidy(ask(prompt, ClueSet.class, model));
             List<String> problems = findProblems(clues, answers, focus);
             if (problems.isEmpty()) {
