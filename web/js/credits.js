@@ -122,8 +122,12 @@ const Credits = (() => {
         // the player left it. Only real input pauses it (a world change used to shift the text, which looked like the
         // player scrolling, so it stopped for a moment at every new world).
         let raf = 0, last = performance.now(), pausedUntil = 0, pos = 0, ending = false;
+        const pace = U.pacer(60);
         const hold = () => { pausedUntil = performance.now() + 2500; };
         const step = now => {
+            raf = 0;
+            if (document.hidden || !open) return;
+            if (!pace(now)) { raf = requestAnimationFrame(step); return; }
             raf = requestAnimationFrame(step);
             const dt = Math.min(0.25, Math.max(0, (now - last) / 1000)); last = now;     // a slow frame catches up instead of stalling
             if (now < pausedUntil) { pos = scroller.scrollTop; return; }
@@ -131,7 +135,12 @@ const Credits = (() => {
             scroller.scrollTop = pos;
             if (!ending && pos >= scroller.scrollHeight - scroller.clientHeight - 2) { ending = true; cancelAnimationFrame(raf); setTimeout(() => { if (open) done(); }, 4000); }
         };
-        if (!still) raf = requestAnimationFrame(step);
+        const onVisibility = () => {
+            if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+            else if (open && !ending && !still && !raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+        };
+        document.addEventListener("visibilitychange", onVisibility);
+        if (!still && !document.hidden) raf = requestAnimationFrame(step);
         scroller.addEventListener("wheel", hold, { passive: true });
         scroller.addEventListener("pointerdown", hold);
         scroller.addEventListener("touchmove", hold, { passive: true });
@@ -149,6 +158,7 @@ const Credits = (() => {
             clearInterval(worldTimer);
             removeEventListener("keydown", onKey, true);
             removeEventListener("hashchange", done);
+            document.removeEventListener("visibilitychange", onVisibility);
             Sound.levelSong(null, { fade: 1.2 });
             arenaOff();
             stage.classList.remove("in");
