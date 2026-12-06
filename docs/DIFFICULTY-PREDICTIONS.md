@@ -14,7 +14,7 @@ For each phase:
 - Negative: the estimated boss finishes first.
 - **Assist off**: the current default. `Settings.DEFAULTS.bossAssist = false`.
 - **Assist on**: multiply boss solve time by `BOSS_ASSIST = 1.35`. The same setting also multiplies the time between attacks by 1.35.
-- Margins are shown in minutes and are calculated before ability effects, items, attacks that land, attack blocks, and counter-target success.
+- Margins are shown in minutes and are calculated before ability effects, items, attacks that land, attack blocks, counter-target success, and the boss's catch-up and rage speed-ups.
 
 The times are estimates in `DIFFICULTY-RANKING.md`, not measured player or boss runs. The margin is therefore a useful race-pressure indicator, not a literal predicted win probability.
 
@@ -129,44 +129,17 @@ Instead, test this targeted change:
 
 This isolates one variable: whether making the boss solve faster every phase is necessary when attacks already become more frequent. Re-run the same prediction table after the change before touching attack frequency.
 
-## 5A. Applied phase-pace experiment (code change: `ff17d502`)
+## 5A. Phase-pace experiment withdrawn pending play test
 
-The experiment is now applied in `web/js/campaign.js`. It changes only boss solve-time pacing:
+The experimental factors introduced in commit `ff17d502` have been withdrawn. The original `0.94^(phase-1)` boss solve-time curve is restored for multi-phase campaign fights.
 
-- The first five bosses and all two-phase bosses retain the existing phase factor.
-- Poseidon and the Sandworm use `0.97^(phase-1)` instead of `0.94^(phase-1)`.
-- The Void uses phase factors calibrated to the proposed 1.10x / 1.15x / 1.25x player-pace targets.
-- The Lava Beast and Cursed Angel use explicit phase factors calibrated to their proposed targets.
-- `PHASE_PACE`, attack intervals, wind-up, attack power, `BOSS_SPEEDUP`, and Boss Assist are unchanged.
+The earlier experiment misread the proposed targets as boss-time-to-player-time ratios. That made the boss dramatically slower than its previous solve time (and progressively easier in later phases). The intended factors—approximately 1.10 for the Void, 1.00 for the Lava Beast, and 1.07 for the Cursed Angel—were intended as multipliers on the existing boss solve-time curve, not as targets calibrated against estimated player time.
 
-The times below are the ranking document's estimates, rounded to 0.1 minutes. "Pace" is boss solve time divided by the estimated player's time for that phase. These are model outputs, not measured outcomes.
+Those corrected factors are **not being applied yet**. Both the original curve and the proposed alternatives omit attack costs, and the assumed cost per attack is too uncertain to select a replacement responsibly. Wait for the owner's Void play test before changing boss solve pacing.
 
-| Boss | Phase | Player estimate | Boss before | Boss after | Pace before | Pace after |
-|---|---:|---:|---:|---:|---:|---:|
-| The Void | 1 | 10.0m | 7.6m | 11.0m | 0.76x | 1.10x |
-| The Void | 2 | 10.0m | 7.2m | 11.5m | 0.72x | 1.15x |
-| The Void | 3 | 10.0m | 6.7m | 12.5m | 0.67x | 1.25x |
-| Poseidon | 1 | 6.7m | 6.4m | 6.4m | 0.96x | 0.96x |
-| Poseidon | 2 | 11.0m | 9.9m | 10.2m | 0.90x | 0.93x |
-| Poseidon | 3 | 11.0m | 9.3m | 9.9m | 0.85x | 0.90x |
-| The Sandworm | 1 | 11.0m | 9.3m | 9.3m | 0.85x | 0.85x |
-| The Sandworm | 2 | 11.0m | 8.7m | 9.0m | 0.79x | 0.82x |
-| The Sandworm | 3 | 11.0m | 8.2m | 8.7m | 0.75x | 0.79x |
-| The Lava Beast | 1 | 11.0m | 7.6m | 11.0m | 0.69x | 1.00x |
-| The Lava Beast | 2 | 11.0m | 7.2m | 11.8m | 0.65x | 1.07x |
-| The Lava Beast | 3 | 11.0m | 6.7m | 12.5m | 0.61x | 1.14x |
-| The Lava Beast | 4 | 11.0m | 6.3m | 13.3m | 0.57x | 1.21x |
-| The Lava Beast | 5 | 11.0m | 6.0m | 14.2m | 0.55x | 1.29x |
-| The Cursed Angel | 1 | 11.0m | 7.3m | 11.8m | 0.66x | 1.07x |
-| The Cursed Angel | 2 | 11.0m | 6.9m | 12.5m | 0.63x | 1.14x |
-| The Cursed Angel | 3 | 11.0m | 6.5m | 13.3m | 0.59x | 1.21x |
-| The Cursed Angel | 4 | 11.0m | 6.1m | 14.2m | 0.55x | 1.29x |
-| The Cursed Angel | 5 | 11.0m | 5.7m | 15.0m | 0.52x | 1.36x |
+The rollback also prevents phase scaling from affecting single-phase special fights. Their phase is 1, so their solve-time factor remains exactly 1; this includes the Daily Boss and Unlimited Boss even when they use the Void, Lava Cave, or Rift world theme.
 
-The phase factors for the Void and the two five-phase bosses are calibrated against the ranking document's estimated player times and current phase-1 boss time. That makes them explicit targets rather than a generic exponent. If the player-time estimates are wrong, the target calibration is wrong too; this is why real telemetry is the next priority.
-
-This change makes the five-phase fights longer on the boss's clock, while leaving their attack cadence untouched. It is a deliberate race-balance experiment, not a claim that the full 54-minute player encounter becomes shorter. The ability kit and actual attack interruptions still need to be evaluated separately.
-
+No attack cadence, wind-up, attack power, Boss Assist, catch-up, or rage behavior is changed by this rollback.
 ## 6. Ability-aware prediction: how to interpret the race margins
 
 The table is intentionally a baseline without ability credit. It is not a claim that the player literally loses every negative-margin phase.
