@@ -6867,7 +6867,7 @@ const Campaign = (() => {
         if (leanPlane) leanPlane.style.removeProperty("transform");
     }
     function leanStep(now) {
-        if (U.view() !== "campaign") { resetLean(); return; }
+        if (U.view() !== "campaign" || U.motion() === "still") { resetLean(); return; }
         if (!leanPace(now)) { lean.raf = requestAnimationFrame(leanStep); return; }
         lean.x += (lean.tx - lean.x) * 0.09; lean.y += (lean.ty - lean.y) * 0.09;
         if (leanPlane) leanPlane.style.transform = `rotateX(${(57 - lean.y * 5).toFixed(3)}deg) rotateZ(${(-lean.x * 8).toFixed(3)}deg)`;
