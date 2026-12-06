@@ -947,11 +947,11 @@ const Chaos = (() => {
     function frame(now) {
         // (a boss fight, or a boss arena shown behind the credits: credits.js)
         if (!cv || !cv.isConnected || !(document.documentElement.classList.contains("in-boss") || cv.closest(".boss-arena.cr-show"))) { stop(); return; }
+        if (document.hidden || U.motion() === "still") { raf = 0; return; }
         raf = requestAnimationFrame(frame);
         if (!pace(now)) return;
         const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));      // a frame can be stamped just before "last": never step back
         last = now;
-        if (document.hidden) return;
         const d = dpr(), w = innerWidth, h = innerHeight;
         if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
         W = w; H = h;
@@ -987,5 +987,19 @@ const Chaos = (() => {
         if (ctx && cv) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
         cv = null;
     }
+    function resume() {
+        if (cv && cv.isConnected && !document.hidden && U.motion() !== "still" && (document.documentElement.classList.contains("in-boss") || cv.closest(".boss-arena.cr-show")) && !raf) {
+            last = performance.now(); raf = requestAnimationFrame(frame);
+        }
+    }
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+        else resume();
+    });
+    Settings.on(key => {
+        if (key !== "effects") return;
+        if (U.motion() === "still") { cancelAnimationFrame(raf); raf = 0; }
+        else resume();
+    });
     return { start, stop, get level() { return level; }, worlds: Object.keys(WORLDS) };
 })();
