@@ -18,7 +18,7 @@ class ClueQualityTest {
                 "CAT", "Furry pet", "DOG", "Barks at strangers",
                 "OWL", "Night bird", "FOX", "Clever animal"));
         assertEquals(4, metrics.entries());
-        assertEquals(2.0, metrics.averageWords(), 0.001);
+        assertEquals(2.25, metrics.averageWords(), 0.001);
         assertEquals(0.0, metrics.oneWordRate(), 0.001);
         assertTrue(metrics.score() <= 100 && metrics.score() >= 0);
     }
