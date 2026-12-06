@@ -121,10 +121,9 @@ class ClueWriterTest {
         String focus = Lesson.clueFocus("candy", 1);
         script.add(clues(new ClueWriter.Clue("DESK", "Office furniture with drawers"),
                 new ClueWriter.Clue("CATS", "Some purring pets")));
-        script.add(clues(new ClueWriter.Clue("DESK", "Office furniture with drawers?"),
-                new ClueWriter.Clue("CATS", "Some purring pets?"),
-                new ClueWriter.Clue("OWL", "Night bird?")));
         script.add(allGood()); // review first draft
+        script.add(clues(new ClueWriter.Clue("DESK", "Office furniture with drawers?"),
+                new ClueWriter.Clue("CATS", "Some purring pets?")));
         script.add(allGood()); // review retry
         // Both drafts miss the style quota, but remain structurally valid and editor-reviewed.
         ClueWriter.ClueSet result = ClueWriter.writeClues(twoAnswers, "medium", focus);
