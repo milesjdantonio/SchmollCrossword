@@ -364,7 +364,45 @@ const U = (() => {
         };
     }
 
-    return { pacer, $, $$, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, view, debounce, center, ask, pin, zoom, dialog,
+    // One requestAnimationFrame clock for the app's canvas systems. Each task has its own frame rate and
+    // priority; decorative work is deferred when the shared 6 ms frame budget is used up.
+    const frames = (() => {
+        const tasks = new Map();
+        let nextId = 0, raf = 0;
+        const schedule = () => { if (!raf && tasks.size) raf = requestAnimationFrame(tick); };
+        function tick(now) {
+            raf = 0;
+            const due = [...tasks.values()].filter(task => now + 1 >= task.next).sort((a, b) => a.priority - b.priority);
+            const start = performance.now();
+            for (const task of due) {
+                if (!tasks.has(task.id)) continue;
+                const gap = task.last ? now - task.last : 0;
+                task.last = now;
+                task.next = now + task.step;
+                let keep = false;
+                try { keep = task.fn(now, gap) !== false; }
+                catch (err) { console.error("frame task", err); }
+                if (!keep) tasks.delete(task.id);
+                if (performance.now() - start >= 6) break;
+            }
+            schedule();
+        }
+        function add(fn, fps = 60, priority = 0) {
+            const id = ++nextId;
+            tasks.set(id, { id, fn, step: 1000 / Math.max(1, Math.min(120, fps)), priority, next: 0, last: 0 });
+            schedule();
+            let active = true;
+            return () => {
+                if (!active) return;
+                active = false;
+                tasks.delete(id);
+                if (!tasks.size && raf) { cancelAnimationFrame(raf); raf = 0; }
+            };
+        }
+        return { add, get size() { return tasks.size; } };
+    })();
+
+    return { pacer, frames, $, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, view, debounce, center, ask, pin, zoom, dialog,
         CONTACT, fetchJson, describe, failCard, icon, need };
 })();
 
