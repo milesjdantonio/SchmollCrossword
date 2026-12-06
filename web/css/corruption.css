@@ -268,6 +268,13 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 /* the squares a spell is aimed at glow while it winds up */
 #board .cell.rw-aim { box-shadow: inset 0 0 0 2px var(--cw-aim), 0 0 14px rgba(var(--cw-aim-rgb), .85); animation: rw-aim .4s ease-in-out infinite alternate; }
 @keyframes rw-aim { to { box-shadow: inset 0 0 0 3px var(--cw-aim-hi), 0 0 24px rgba(var(--cw-aim-rgb), 1); background-color: rgba(var(--cw-aim-rgb), .3); } }
+/* Lite preserves the warning/aim states without continuously repainting their glow and sheen. */
+html[data-motion="lite"] .rw-shine,
+html[data-motion="lite"] .rw-glare,
+html[data-motion="lite"] .rw-tear-glow,
+html[data-motion="lite"] .rift-watch.danger,
+html[data-motion="lite"] #board .cell.rw-aim,
+html[data-motion="lite"] .cw-roll { animation: none !important; }
 /* the omen: click it before its ring runs out */
 .rw-omen { position: absolute; z-index: 46; width: 68px; height: 68px; translate: -50% -50% 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
     background: radial-gradient(circle, rgba(var(--cw-omen-bg), .92) 0 55%, rgba(var(--cw-omen-bg), 0) 72%); filter: drop-shadow(0 0 12px rgba(var(--cw-aim-rgb), .9));
