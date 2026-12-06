@@ -654,7 +654,7 @@ const AtlasView = (() => {
         // one frame: ease the camera toward its target, draw, and keep going while something moves
         function step(t) {
             raf = 0;
-            if (!alive) return;
+            if (!alive || document.hidden) return;
             if (hoverPending && !drag && !pinch) {
                 hoverPending = false;
                 const d = hit(hoverClientX - hostRect.left, hoverClientY - hostRect.top);
@@ -829,6 +829,8 @@ const AtlasView = (() => {
         }, { passive: false });
 
         onReady = () => wake();
+        const onVisibility = () => { if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = 0; } else wake(); };
+        document.addEventListener("visibilitychange", onVisibility);
         resize();
         return {
             cam, look, fit, fitZ, zoomBy, wake, dive, reveal, locate,
@@ -840,7 +842,7 @@ const AtlasView = (() => {
             },
             spot(i) { const d = islands.find(x => x.i === i && !x.rock); return d ? [d.x, d.y] : null; },
             plate(i) { const n = islands.findIndex(d => d.i === i && !d.rock); return n >= 0 && plates[n] ? plates[n].el : null; },
-            destroy() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); onReady = null; canvas.remove(); tags.remove(); }
+            destroy() { alive = false; cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", onVisibility); ro.disconnect(); onReady = null; canvas.remove(); tags.remove(); }
         };
     }
     return { create, warm };
