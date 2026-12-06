@@ -1301,10 +1301,12 @@ The user wants all six options, in this order. Goal: 120 fps in menus, levels an
       `Perf.history` (one row a second) for tests.
 - [ ] 4. Find what grows in a long session (the user noticed the drop): record a long boss fight with the overlay.
 - [ ] 2. One shared animation loop with a time budget per system (decorative layers at 30-60 fps).
-- [ ] 3. Automatic quality: watch frame times, lower particles and canvas resolution; make Lite/Still cut far more.
+- [x] 3. Automatic quality: Worlds already adapts scene resolution/frame rate; FX now also steps down its full-screen canvas resolution and future particle counts after sustained slow frames. Lite uses a 1x FX canvas and 45% particle count; Still suppresses effects/scene animation.
 - [ ] 5. Cut repaint work (per-letter repaints, shadows/blurs, hidden layers).
 - [ ] 6. Heaviest canvases to a worker (only if the measurements say the main thread is the limit).
 The user explicitly approved browser measurements on 2026-12-06. This session has GitHub and CI access but no browser automation/browser-test tool, so a real boss-fight recording still needs to be made on the user's machine (or in a future browser-enabled session).
 - 2026-12-06: fixed a Rive follow-animation leak: stopping an animation now removes its scroll/resize listeners immediately and clears its duration timer.
 - 2026-12-06: improved `?perf` listener accounting (deduplicates by target/type/listener/capture; handles once and AbortSignal), added long-task totals, and made storage access safe when blocked.
 - 2026-12-06: added `src/test/js/perf.test.mjs` for listener counting, capture mode, once/abort cleanup, and the disabled-overlay path.
+- 2026-12-06: FX now adapts its own full-screen canvas resolution and future burst sizes after 46 consecutive slow frames; Lite uses a 1x canvas, and resizing no longer reallocates an unchanged canvas.
+- The prior measured Void repaint fix (7409a6e) changed per-star twinkling to two fading SVG layers; the recorded result was about 105 fps instead of falling from about 105 to 66 over a phase.
