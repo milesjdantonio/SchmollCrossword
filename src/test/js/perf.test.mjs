@@ -26,6 +26,11 @@ function boot(search = "?perf") {
     }
     const window = new Target();
     window.requestAnimationFrame = () => 1;
+    let timerId = 0;
+    window.setInterval = () => ++timerId;
+    window.clearInterval = () => {};
+    window.setTimeout = () => ++timerId;
+    window.clearTimeout = () => {};
     const body = { appendChild() {} };
     const document = {
         body,
@@ -33,7 +38,6 @@ function boot(search = "?perf") {
         createElement: () => ({ style: {}, appendChild() {} }),
         createTextNode: () => ({ nodeValue: "" })
     };
-    let timerId = 0;
     const context = {
         window, document, location: { search },
         localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
