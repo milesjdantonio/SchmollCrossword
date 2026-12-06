@@ -367,12 +367,18 @@ const U = (() => {
     // One requestAnimationFrame clock for the app's canvas systems. Each task has its own frame rate and
     // priority; decorative work is deferred when the shared 6 ms frame budget is used up.
     const frames = (() => {
-        const tasks = new Map();
+        const tasks = new Map(), ordered = [], due = [];
         let nextId = 0, raf = 0;
+        const remove = task => {
+            tasks.delete(task.id);
+            const i = ordered.indexOf(task);
+            if (i >= 0) ordered.splice(i, 1);
+        };
         const schedule = () => { if (!raf && tasks.size) raf = requestAnimationFrame(tick); };
         function tick(now) {
             raf = 0;
-            const due = [...tasks.values()].filter(task => now + 1 >= task.next).sort((a, b) => a.priority - b.priority);
+            due.length = 0;
+            for (const task of ordered) if (tasks.has(task.id) && now + 1 >= task.next) due.push(task);
             const start = performance.now();
             for (const task of due) {
                 if (!tasks.has(task.id)) continue;
@@ -385,22 +391,30 @@ const U = (() => {
                 const gap = task.last ? now - task.last : 0;
                 task.last = now;
                 task.next = now + task.step;
+                const taskStart = performance.now();
                 let keep = false;
                 try { keep = task.fn(now, gap) !== false; }
                 catch (err) { console.error("frame task", err); }
-                if (!keep) tasks.delete(task.id);
+                finally {
+                    const perf = typeof window !== "undefined" && window.Perf;
+                    if (perf && typeof perf.measure === "function") perf.measure("frame " + task.label, performance.now() - taskStart);
+                }
+                if (!keep) remove(task);
             }
             schedule();
         }
-        function add(fn, fps = 60, priority = 0) {
+        function add(fn, fps = 60, priority = 0, label = "task") {
             const id = ++nextId;
-            tasks.set(id, { id, fn, step: 1000 / Math.max(1, Math.min(120, fps)), priority, next: 0, last: 0, skips: 0 });
+            const task = { id, fn, step: 1000 / Math.max(1, Math.min(120, fps)), priority, label, next: 0, last: 0, skips: 0 };
+            tasks.set(id, task);
+            ordered.push(task);
+            ordered.sort((a, b) => a.priority - b.priority);
             schedule();
             let active = true;
             return () => {
                 if (!active) return;
                 active = false;
-                tasks.delete(id);
+                remove(task);
                 if (!tasks.size && raf) { cancelAnimationFrame(raf); raf = 0; }
             };
         }
