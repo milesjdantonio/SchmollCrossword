@@ -512,9 +512,9 @@ public class ClueWriter {
         sb.append("- It doesn't contain the answer or a form of it, and has 10 words or fewer.\n");
         sb.append("- It is clean enough for a family puzzle.\\n");
         if (focus != null && focus.toLowerCase().startsWith("this is a review of four skills")) {
-            sb.append("- This is a BOSS REVIEW: check that the clue set visibly practises each of the four listed skills, where the skill can be demonstrated in text. Do not demand that every clue use every skill. Flag a missing skill representation.\\n");
+            sb.append("- This is a BOSS REVIEW: check that the clue set visibly practises each of the four listed skills, where the skill can be demonstrated in text. Do not demand that every clue use every skill. Flag a missing skill representation.\n");
         }
-        sb.append("\\n");
+        sb.append("\n");
         sb.append("For each answer, return ok = true if its clue passes. If it fails, return ok = false and, in problem, "
                 + "one short sentence that starts with the answer and says what's wrong "
                 + "(\"TEA: tea isn't only drunk in London\"). Only flag real problems: a plain clue is fine, but a vague or "
