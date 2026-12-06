@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -100,6 +101,11 @@ public class PuzzleStore {
     static final long FAILURE_PAUSE_MS = 120_000;
     private static final ConcurrentHashMap<Path, Object> LOCKS = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<Path, Long> FAILED_UNTIL = new ConcurrentHashMap<>();
+    // Recently read JSON is kept by file stamp; generated puzzle responses otherwise hit disk on every replay.
+    private record SavedPuzzle(FileTime modified, long size, String json) {}
+    private static final ConcurrentHashMap<Path, SavedPuzzle> SAVED = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, String> CAMPAIGN_POOL = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, String> SHIPPED_DAILIES = new ConcurrentHashMap<>();
     // puzzles made while their file couldn't be written: kept here so this server still serves the same one
     private static final ConcurrentHashMap<Path, String> UNSAVED = new ConcurrentHashMap<>();
 
@@ -148,9 +154,19 @@ public class PuzzleStore {
     static String readSaved(Path file) throws IOException {
         String kept = UNSAVED.get(file);
         if (kept != null) return kept;
-        if (!Files.exists(file)) return null;
+        Path key = file.toAbsolutePath().normalize();
+        if (!Files.exists(file)) { SAVED.remove(key); return null; }
+        FileTime modified = Files.getLastModifiedTime(file);
+        long size = Files.size(file);
+        SavedPuzzle cached = SAVED.get(key);
+        if (cached != null && cached.modified().equals(modified) && cached.size() == size) return cached.json();
         String json = Files.readString(file);
-        if (looksLikePuzzle(json)) return json;
+        if (looksLikePuzzle(json)) {
+            if (SAVED.size() > 512) SAVED.clear();             // keep the cache bounded on a long-running server
+            SAVED.put(key, new SavedPuzzle(modified, size, json));
+            return json;
+        }
+        SAVED.remove(key);
         Path aside = file.resolveSibling(file.getFileName() + ".damaged");
         LOG.error("{} is damaged; moving it to {}", file.getFileName(), aside.getFileName());
         Files.move(file, aside, StandardCopyOption.REPLACE_EXISTING);
@@ -175,6 +191,9 @@ public class PuzzleStore {
             } catch (AtomicMoveNotSupportedException e) {
                 Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
             }
+            Path key = file.toAbsolutePath().normalize();
+            if (SAVED.size() > 512) SAVED.clear();
+            SAVED.put(key, new SavedPuzzle(Files.getLastModifiedTime(file), Files.size(file), json));
         } finally {
             Files.deleteIfExists(tmp);
         }
@@ -184,6 +203,9 @@ public class PuzzleStore {
     static void resetForTests() {
         FAILED_UNTIL.clear();
         UNSAVED.clear();
+        SAVED.clear();
+        CAMPAIGN_POOL.clear();
+        SHIPPED_DAILIES.clear();
         disabled = null;
     }
 
@@ -476,14 +498,25 @@ public class PuzzleStore {
     // settings and shipped inside the app (src/main/resources/campaign/<world>-<level>[-boss|-pN]-v<k>.json), so
     // nothing has to be generated (or paid for) while people play. null when a puzzle isn't in the pool.
     static String poolPuzzle(String name, int variant) throws IOException {
-        try (InputStream in = PuzzleStore.class.getResourceAsStream("/campaign/" + name + "-v" + variant + ".json")) {
-            return in == null ? null : new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        String key = name + "-v" + variant + ".json";
+        String cached = CAMPAIGN_POOL.get(key);
+        if (cached != null) return cached;
+        try (InputStream in = PuzzleStore.class.getResourceAsStream("/campaign/" + key)) {
+            if (in == null) return null;
+            String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            String previous = CAMPAIGN_POOL.putIfAbsent(key, json);
+            return previous == null ? json : previous;
         }
     }
     // a daily made ahead of time and shipped in the app (src/main/resources/daily/<date>-<kind>.json)
     static String shippedDaily(String fileName) throws IOException {
+        String cached = SHIPPED_DAILIES.get(fileName);
+        if (cached != null) return cached;
         try (InputStream in = PuzzleStore.class.getResourceAsStream("/daily/" + fileName)) {
-            return in == null ? null : new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            if (in == null) return null;
+            String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            String previous = SHIPPED_DAILIES.putIfAbsent(fileName, json);
+            return previous == null ? json : previous;
         }
     }
     static String poolName(Campaign.Section section, int level, boolean boss) {
