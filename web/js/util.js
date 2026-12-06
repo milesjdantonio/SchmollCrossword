@@ -412,6 +412,7 @@ const U = (() => {
                 }
                 if (!keep) remove(task);
             }
+            due.length = 0;                         // release finished task closures if the clock becomes idle
             schedule();
         }
         function add(fn, fps = 60, priority = 0, label = "task") {
