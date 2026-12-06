@@ -124,6 +124,28 @@ class ShippedPuzzlesTest {
         assertTrue(found.isEmpty(), "repeating dailies: " + found);
     }
 
+    // A clue must not reveal the answer as the beginning of a longer word (e.g. EMO in "emotionally").
+    @Test
+    void cluesDoNotGiveAwayAnswersAsWordRoots() throws IOException {
+        List<String> found = new ArrayList<>();
+        for (Path f : files(CAMPAIGN)) {
+            JsonNode puzzle = JSON.readTree(f.toFile());
+            for (String dir : List.of("across", "down")) {
+                for (JsonNode entry : puzzle.path(dir)) {
+                    String answer = entry.path("answer").asText().toLowerCase();
+                    if (answer.length() < 3) continue;
+                    String clue = entry.path("clue").asText().toLowerCase();
+                    for (String word : clue.split("[^a-z]+")) {
+                        if (word.length() > answer.length() && word.startsWith(answer)) {
+                            found.add(f.getFileName() + ": " + answer.toUpperCase() + " = " + clue);
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue(found.isEmpty(), "clues reveal answers as word roots: " + found);
+    }
+
     // Exact world/answer/clue combinations reviewed and removed from saved campaign boards.
     // Keep these out of future shipped content; a world theme is never a reason to make a clue vague or false.
     @Test
@@ -147,7 +169,6 @@ class ShippedPuzzlesTest {
             "ocean|TUNA|Sushi fish",
             "ocean|TUNAS|Sushi fish",
             "rift|DIVA|Temperamental star",
-            "rift|GEM|Rock star?",
             "robot|URN|Coffee machine at the office",
             "sky|ATE|Had an in-flight meal",
             "sky|AUDIO|Headphone plug-in on a flight",
@@ -179,11 +200,7 @@ class ShippedPuzzlesTest {
             "space|RAY|Cosmic ___",
             "space|TEA|Astronaut's drink in a pouch",
             "volcano|EMO|Moody rock style",
-            "volcano|EMO|Moody rock subgenre",
-            "volcano|GEM|Rock star?",
-            "volcano|GEMS|Rock stars?",
-            "volcano|LAVA|Hot rock band?",
-            "volcano|ORE|Rock you can bank on?"
+            "volcano|EMO|Moody rock subgenre"
         );
         List<String> found = new ArrayList<>();
         for (Path f : files(CAMPAIGN)) {
