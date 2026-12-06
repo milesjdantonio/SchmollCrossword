@@ -48,10 +48,13 @@
         }
         return "?";
     }
-    function charge(who, ms) {
+    function record(who, ms) {
         const r = by.get(who) || { ms: 0, n: 0, max: 0 };
         r.ms += ms; r.n++; if (ms > r.max) r.max = ms;
         by.set(who, r);
+    }
+    function charge(who, ms) {
+        record(who, ms);
         jsThisFrame += ms;
     }
 
@@ -104,10 +107,14 @@
         // The DOM ignores a second registration of the same listener and capture mode.
         if (recordFor(this, type, fn, capture)) return;
         const rec = { wrapper: null, signal: options.signal || null, abort: null };
+        const who = caller();
         rec.wrapper = function (...args) {
             if (options.once) forget(this, type, fn, capture, rec);
-            if (typeof fn === "function") return fn.apply(this, args);
-            return fn.handleEvent.apply(fn, args);
+            const t = now();
+            try {
+                if (typeof fn === "function") return fn.apply(this, args);
+                return fn.handleEvent.apply(fn, args);
+            } finally { charge("event " + type + " " + who, now() - t); }
         };
         const result = add.call(this, type, rec.wrapper, opt);
         let types = listenerRecords.get(this);
@@ -193,5 +200,5 @@
     const start = () => { build(); si(paint, 250); si(sample, 1000); };
     if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 
-    window.Perf = { report, reset, history, show: () => { if (box) box.hidden = false; }, hide: () => { if (box) box.hidden = true; } };
+    window.Perf = { report, reset, history, measure: (who, ms) => record(who, ms), show: () => { if (box) box.hidden = false; }, hide: () => { if (box) box.hidden = true; } };
 })();
