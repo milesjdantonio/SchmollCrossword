@@ -250,7 +250,7 @@ const Journey = (() => {
     Bus.on("win", () => { if (el.hidden) return; el.classList.add("arrived"); boost = 600; wake(); startSurge(); });
     addEventListener("hashchange", () => setTimeout(wake, 60));
     document.addEventListener("visibilitychange", wake);
-    Settings.on(key => {
+    if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => {
         if (key !== "effects") return;
         if (U.motion() === "still") { cancelAnimationFrame(raf); raf = 0; }
         else wake();
