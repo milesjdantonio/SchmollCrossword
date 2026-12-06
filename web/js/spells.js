@@ -79,11 +79,11 @@ const Spells = (() => {
         if (effects.length) raf = requestAnimationFrame(loop);
         else { running = false; g.clearRect(0, 0, innerWidth, innerHeight); canvas.style.visibility = "hidden"; }
     }
-    document.addEventListener("visibilitychange", () => {
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
         if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = 0; }
         else if (running && effects.length && !raf && !still()) { last = performance.now(); canvas.style.visibility = ""; raf = requestAnimationFrame(loop); }
     });
-    Settings.on(key => {
+    if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => {
         if (key !== "effects") return;
         pace = U.pacer(lite() ? 30 : 60);
         if (still()) {
