@@ -55,6 +55,12 @@ const FX = (() => {
         last = performance.now();
         stopFrame = U.frames.add(loop, U.motion() === "lite" ? 30 : 60, 0, "effects");
     }
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+            if (stopFrame) { stopFrame(); stopFrame = null; }
+        } else if (parts.length || effects.length || born.length) kick();
+    });
+
     // Particles and effects stay on what they were aimed at when the page scrolls (the snow inside the snow globe...):
     // particles are moved by the scroll, effects drawn shifted by however far the page moved since they started
     // (fixed: true for a full-screen one)
