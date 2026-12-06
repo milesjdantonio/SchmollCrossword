@@ -946,6 +946,9 @@ svg.sq-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 10
 [data-world="ocean"] .cell.oc-done { background-image: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, .45) 35%, transparent 50%, rgba(255, 255, 255, .3) 65%, transparent 80%); background-size: 220% 100%; animation: caustic 4s linear infinite; }
 [data-world="ocean"][data-theme="dark"] .cell.oc-done { background-image: linear-gradient(115deg, transparent 20%, rgba(94, 240, 208, .16) 35%, transparent 50%, rgba(180, 140, 255, .14) 65%, transparent 80%); }
 @keyframes caustic { from { background-position: 0 0; } to { background-position: -220% 0; } }
+/* Lite keeps the solved sheen, but stops per-cell paint animations. */
+html[data-motion="lite"] [data-world="ocean"] .cell.oc-done,
+html[data-motion="lite"] [data-world="space"] .cell.selected { animation: none; }
 .board.oc-solved { box-shadow: 0 0 0 3px #ffd166, 0 0 36px rgba(255, 209, 102, .55), var(--board-shadow); }
 svg.oc-layer, svg.cd-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .oc-item-in { transform-box: fill-box; transform-origin: center; filter: drop-shadow(.005px .012px .008px rgba(0, 40, 80, .3)); }
