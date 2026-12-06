@@ -180,10 +180,11 @@
     z-index: 3;
     height: 35%;
     background: linear-gradient(transparent, rgba(41, 230, 255, .1), transparent);
+    transform: translateY(0);
     animation: scan 5s linear infinite;
     pointer-events: none;
 }
-@keyframes scan { to { top: 110%; } }
+@keyframes scan { to { transform: translateY(429%); } }
 [data-world="space"] .cell { font-size: clamp(1.3rem, 7vw, 2.2rem); box-shadow: inset 0 0 0 1px rgba(41, 230, 255, .16); }
 [data-world="space"] .cell .ltr { text-shadow: 0 0 10px rgba(127, 251, 255, .85); }
 [data-world="space"] .cell.selected { box-shadow: inset 0 0 0 2px #29e6ff, 0 0 18px rgba(41, 230, 255, .6); animation: sp-pulse 1.4s ease-in-out infinite; }
