@@ -51,9 +51,11 @@ const Mascot = (() => {
     }
 
     // ---- the animation loop (paused when the mascot is hidden) ----
+    const pace = U.pacer(60);
     function frame(now) {
         raf = 0;
         if (document.hidden || root.classList.contains("away") || U.motion() === "still") return;
+        if (!pace(now)) { raf = requestAnimationFrame(frame); return; }
         const dt = U.clamp((now - last) / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
         last = now;
         st.t += dt;
