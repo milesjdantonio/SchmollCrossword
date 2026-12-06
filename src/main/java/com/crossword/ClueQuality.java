@@ -33,7 +33,7 @@ final class ClueQuality {
             if (words == 1) one++;
             if (words <= 2) shortClues++;
             if (text.contains("?")) questions++;
-            if (text.contains("\"") || text.contains("“") || text.contains("”") || text.contains("‘") || text.contains("’")) quotes++;
+            if (text.contains("\"") || text.contains("“") || text.contains("”")) quotes++;
             if (text.contains("___")) blanks++;
         }
         if (count == 0) return new Metrics(0, 0, 0, 0, 0, 0, 0, 0);
@@ -63,6 +63,9 @@ final class ClueQuality {
         List<String> problems = new ArrayList<>();
         if (focus == null || focus.isBlank() || set == null || set.clues() == null || set.clues().isEmpty()) return problems;
         String f = focus.toLowerCase(Locale.ROOT);
+        // A boss reviews four skills at once; applying every lesson's numeric quota to the whole
+        // board would incorrectly require mutually incompatible styles on every entry.
+        if (f.startsWith("this is a review of four skills")) return problems;
         Metrics m = analyze(set);
         if (f.contains("at least half of the clues are fill-in-the-blanks")) {
             if (m.blankRate() < 0.50) problems.add(String.format(Locale.ROOT,
