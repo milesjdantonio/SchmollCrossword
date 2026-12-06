@@ -2334,20 +2334,10 @@ const Campaign = (() => {
     // ...and faster in every world (world 1: x1.15, world 15: x0.72); on top of that every
     // boss solves 15% faster than it used to. Phase-specific solve pacing is handled below.
     const BOSS_SPEEDUP = 0.77;
-    // Three-phase fights use a gentler phase curve. The Void and the two five-phase endurance
-    // bosses use explicit factors calibrated to the estimated player pace in DIFFICULTY-RANKING.md.
-    // These factors replace (not multiply) the old 0.94^(phase-1) curve.
-    const THREE_PHASE_BOSSES = new Set(["atlantis", "dunes"]);
-    const BOSS_PHASE_TIME = {
-        space: [1.4474, 1.5132, 1.6447],                         // Void: target 1.10x / 1.15x / 1.25x
-        cave:  [1.4474, 1.5487, 1.6500, 1.7513, 1.8671],       // Lava Beast: 1.00x -> 1.29x
-        rift:  [1.6123, 1.7178, 1.8233, 1.9438, 2.0493]        // Cursed Angel: 1.07x -> 1.36x
-    };
-    const phaseSolveFactor = (world, phase) => {
-        const target = BOSS_PHASE_TIME[world];
-        if (target) return target[Math.min(target.length - 1, Math.max(0, phase - 1))];
-        return Math.pow(THREE_PHASE_BOSSES.has(world) ? 0.97 : 0.94, phase - 1);
-    };
+    // Boss solve time keeps its original phase acceleration for now. Revisit after
+    // the owner's Void play test, when attack costs can be estimated from real play.
+    // Phase 1 (including every single-phase special fight) always has a factor of 1.
+    const phaseSolveFactor = (world, phase) => phase <= 1 ? 1 : Math.pow(0.94, phase - 1);
     // SUPERCHARGED (Supercharged Glitch): it solves in half the time, attacks far more often and with less warning,
     // but every word you finish cracks letters off its board, its targets take one click, and your abilities hit twice
     // as hard
