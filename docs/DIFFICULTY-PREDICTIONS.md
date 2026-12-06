@@ -180,6 +180,18 @@ A useful way to think about ability value is in three bands:
 The local ability kit on Lava Beast and Cursed Angel is strong enough that it deserves a dedicated high/typical/low scenario before changing those bosses' raw solve speed. The current race-only model is most reliable for identifying pressure hotspots, not for assigning an exact adjusted difficulty number.
 
 
+## 7. Decision
+
+My current prediction-based recommendation is:
+
+1. Leave the first five main bosses alone.
+2. Keep the middle campaign's overall direction, but watch the increasingly negative phase margins from Thunderhead onward.
+3. Make The Void's final phase a little less aggressive.
+4. Remove the extra phase-by-phase boss solve acceleration from the five-phase secret bosses before reducing their attack pressure.
+5. Do not lower the Lava Beast or Cursed Angel's raw difficulty score blindly. Their local abilities may be designed to counter their large race deficit; evaluate those ability effects with a bounded scenario first.
+
+This is a defensible first balance pass from the available code and estimates. It is not a substitute for play testing, but it is much more informative than comparing raw boss scores alone.
+
 ## 8. Replacing estimates with real phase data
 
 Record one compact result event per boss phase, not every keystroke. The client already knows when a phase starts, when the player completes their board, when the boss completes its board, and which abilities/attacks occur. Capture:
@@ -196,15 +208,3 @@ Send the event once at phase end to a small authenticated server endpoint and pe
 For balance analysis, calculate median and 25th/75th percentile player active solve time by boss, phase, board size, and a player-speed tier derived from their recent non-boss solves. Keep attempts with abilities separate from no-ability baselines; compare loadouts and count finite uses across the entire fight. Report win rate and phase abandonment alongside solve times so a slow but winnable fight is not mistaken for a fair one.
 
 The first useful sample is not "all players average together." Aim for at least 30 completed phase observations per boss phase, with a spread of player-speed tiers and both assisted/unassisted attempts. Until then, show sample size and confidence intervals and keep the prediction table labelled as provisional.
-
-## 7. Decision
-
-My current prediction-based recommendation is:
-
-1. Leave the first five main bosses alone.
-2. Keep the middle campaign's overall direction, but watch the increasingly negative phase margins from Thunderhead onward.
-3. Make The Void's final phase a little less aggressive.
-4. Remove the extra phase-by-phase boss solve acceleration from the five-phase secret bosses before reducing their attack pressure.
-5. Do not lower the Lava Beast or Cursed Angel's raw difficulty score blindly. Their local abilities may be designed to counter their large race deficit; evaluate those ability effects with a bounded scenario first.
-
-This is a defensible first balance pass from the available code and estimates. It is not a substitute for play testing, but it is much more informative than comparing raw boss scores alone.
