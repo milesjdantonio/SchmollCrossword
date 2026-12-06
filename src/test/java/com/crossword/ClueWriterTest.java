@@ -124,11 +124,41 @@ class ClueWriterTest {
         script.add(clues(new ClueWriter.Clue("DESK", "Office furniture with drawers?"),
                 new ClueWriter.Clue("CATS", "Some purring pets?"),
                 new ClueWriter.Clue("OWL", "Night bird?")));
-        // Both drafts fail because the focus requires about one-third wordplay; the second prompt must say so.
-        assertThrows(ClueWriter.CluesFailed.class,
-                () -> ClueWriter.writeClues(List.of("DESK", "CATS"), "medium", focus));
-        assertTrue(promptsSent.get(1).contains("lesson requirement: '?' wordplay clues"),
+        script.add(allGood()); // review first draft
+        script.add(allGood()); // review retry
+        // Both drafts miss the style quota, but remain structurally valid and editor-reviewed.
+        ClueWriter.ClueSet result = ClueWriter.writeClues(twoAnswers, "medium", focus);
+        assertEquals(2, result.clues().size());
+        assertTrue(promptsSent.get(2).contains("lesson requirement: '?' wordplay clues"),
                 "retry includes the lesson-specific failure");
+        assertEquals(4, promptsSent.size(), "two drafts and two editor reviews; no extra API calls");
+    }
+
+    @Test
+    void secondReviewKeepsApprovedRewritesAndRevertsOnlyRejectedOnes() {
+        script.add(clues(new ClueWriter.Clue("DESK", "Office furniture with drawers"),
+                new ClueWriter.Clue("CATS", "Pets"), new ClueWriter.Clue("DOGS", "Animals")));
+        script.add(new ClueWriter.ReviewSet(List.of(
+                new ClueWriter.Review("DESK", true, ""),
+                new ClueWriter.Review("CATS", false, "CATS: fits other animals"),
+                new ClueWriter.Review("DOGS", false, "DOGS: too vague"))));
+        script.add(clues(new ClueWriter.Clue("CATS", "Purring pets that chase yarn"),
+                new ClueWriter.Clue("DOGS", "Four-legged companions")));
+        script.add(new ClueWriter.ReviewSet(List.of(
+                new ClueWriter.Review("DESK", true, ""),
+                new ClueWriter.Review("CATS", true, ""),
+                new ClueWriter.Review("DOGS", false, "DOGS: still fits other animals"))));
+        ClueWriter.ClueSet result = ClueWriter.writeClues(List.of("DESK", "CATS", "DOGS"), "easy");
+        assertEquals("Purring pets that chase yarn", result.clues().get(1).clue());
+        assertEquals("Animals", result.clues().get(2).clue());
+    }
+
+    @Test
+    void reviewPromptUsesARealNewlineForTheFamilyRule() {
+        String prompt = ClueWriter.buildReviewPrompt(clues(
+                new ClueWriter.Clue("DESK", "Office furniture with drawers")), "easy", "");
+        assertTrue(prompt.contains("family puzzle.\n"));
+        assertFalse(prompt.contains("family puzzle.\\n"));
     }
 
     @Test
