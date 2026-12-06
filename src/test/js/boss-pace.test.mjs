@@ -11,8 +11,8 @@ const factor = (world, phase, special = false) => context.pace.factor(world, pha
 
 test("campaign Void keeps the tested phase-one pace and original later-phase acceleration", () => {
     assert.equal(factor("space", 1), 1.4474);
-    assert.ok(Math.abs(factor("space", 2) - 1.361556) < 0.000001);
-    assert.ok(Math.abs(factor("space", 3) - 1.27986264) < 0.000001);
+    assert.ok(Math.abs(factor("space", 2) - 1.360556) < 0.000001);
+    assert.ok(Math.abs(factor("space", 3) - 1.27892264) < 0.000001);
 });
 
 test("Void special fights keep the unmodified solve-time factor", () => {

@@ -140,8 +140,8 @@ The test did not measure player solve time, boss solve time, or attack cost. Pha
 | Phase | Solve-time factor | Status |
 |---|---:|---|
 | 1 | 1.4474 | <badge color="success">Play-tested</badge> |
-| 2 | 1.3616 | <badge color="warning">Provisional</badge> |
-| 3 | 1.2799 | <badge color="warning">Provisional</badge> |
+| 2 | 1.3606 | <badge color="warning">Provisional</badge> |
+| 3 | 1.2789 | <badge color="warning">Provisional</badge> |
 
 The original phase acceleration remains on top of the tested phase-1 multiplier, so later phases do not become progressively easier. Every other campaign boss retains the original `0.94^(phase - 1)` curve.
 
