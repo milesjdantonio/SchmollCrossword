@@ -780,37 +780,47 @@ const Campaign = (() => {
     }
     // a small live portrait of a world's companion (it blinks and breathes while it's on the page)
     const portraits = new Set();
-    let portraitRaf = 0;
+    let portraitRaf = 0, portraitLast = 0;
+    const paintPortrait = (p, dt) => {
+        const g = p.cv.getContext("2d"), st = p.st, k = (p.size * 2) / 160;
+        st.t += dt; st.blinkIn -= dt;
+        if (st.blinkIn < 0) { st.blink = 1; st.blinkIn = 2.2 + Math.random() * 3; }
+        st.blink = Math.max(0, st.blink - dt * 7);
+        g.setTransform(k, 0, 0, k, 0, 0);
+        g.clearRect(0, 0, 160, 160);
+        try { p.w.mascot.draw(g, st); } catch (err) { /* a world without a drawable companion */ }
+    };
+    function portraitFrame(now) {
+        portraitRaf = 0;
+        if (document.hidden || U.motion() === "still") return;
+        const dt = Math.min(0.05, (now - portraitLast) / 1000);
+        portraitLast = now;
+        let seen = 0;
+        for (const p of portraits) {
+            if (!p.cv.isConnected && p.st.t > 1) { portraits.delete(p); continue; }
+            if (view.hidden && view.contains(p.cv)) continue;       // on the map's page, and the map isn't showing
+            seen++;
+            paintPortrait(p, dt);
+        }
+        if (seen) portraitRaf = requestAnimationFrame(portraitFrame);
+    }
+    function wakePortraits() {
+        if (!portraitRaf && !document.hidden && U.motion() !== "still") {
+            portraitLast = performance.now();
+            portraitRaf = requestAnimationFrame(portraitFrame);
+        }
+    }
+    function stopPortraits() { if (portraitRaf) cancelAnimationFrame(portraitRaf); portraitRaf = 0; }
+    document.addEventListener("visibilitychange", () => { if (document.hidden) stopPortraits(); else wakePortraits(); });
+    Settings.on(key => { if (key === "effects") { if (U.motion() === "still") stopPortraits(); else wakePortraits(); } });
     function portrait(worldId, size = 52) {
         const cv = U.el("canvas", { class: "dk-companion", width: size * 2, height: size * 2, style: { width: size + "px", height: size + "px" }, "aria-hidden": "true" });
         const w = Worlds.byId[worldId];
         if (!w || !w.mascot) return cv;
-        portraits.add({ cv, w, size, st: { t: Math.random() * 3, blink: 0, mood: "happy", look: 0, talk: 0, excite: 0, hop: 0, blinkIn: 1 + Math.random() * 3 } });
-        const paint = (p, dt) => {
-            const g = p.cv.getContext("2d"), st = p.st, k = (p.size * 2) / 160;
-            st.t += dt; st.blinkIn -= dt;
-            if (st.blinkIn < 0) { st.blink = 1; st.blinkIn = 2.2 + Math.random() * 3; }
-            st.blink = Math.max(0, st.blink - dt * 7);
-            g.setTransform(k, 0, 0, k, 0, 0);
-            g.clearRect(0, 0, 160, 160);
-            try { p.w.mascot.draw(g, st); } catch (err) { /* a world without a drawable companion */ }
-        };
-        for (const p of portraits) if (p.cv === cv) paint(p, 0);
-        if (!portraitRaf && U.motion() !== "still") {
-            let last = performance.now();
-            portraitRaf = requestAnimationFrame(function loop(now) {
-                const dt = Math.min(0.05, (now - last) / 1000);
-                last = now;
-                let seen = 0;
-                for (const p of portraits) {
-                    if (!p.cv.isConnected && p.st.t > 1) { portraits.delete(p); continue; }
-                    if (view.hidden && view.contains(p.cv)) continue;       // on the map's page, and the map isn't showing
-                    seen++;
-                    paint(p, dt);
-                }
-                portraitRaf = seen ? requestAnimationFrame(loop) : 0;       // (the next portrait made starts it again)
-            });
-        }
+        const p = { cv, w, size, st: { t: Math.random() * 3, blink: 0, mood: "happy", look: 0, talk: 0, excite: 0, hop: 0, blinkIn: 1 + Math.random() * 3 } };
+        portraits.add(p);
+        paintPortrait(p, 0);
+        wakePortraits();
         return cv;
     }
     const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
