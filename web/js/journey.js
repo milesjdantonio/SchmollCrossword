@@ -18,7 +18,7 @@ const Journey = (() => {
     const el = U.el("div", { class: "jr", "aria-hidden": "true", hidden: true });
     view.prepend(el);
     let world = "", mode = null, layers = [], goal = null, hero = null, rider = null, zoom = null, streaks = null, sg = null;
-    let raf = 0, last = 0, x = 0, boost = 0, surge = 0, lines = [], halfSaid = false, heroFor = "";
+    let stopFrame = null, last = 0, x = 0, boost = 0, surge = 0, lines = [], halfSaid = false, heroFor = "";
     const TAU = Math.PI * 2, INK = "#2b2233";
 
     // How each world is travelled. ride: what the hero travels in or on (drawn over the hero, in units where the hero
@@ -140,11 +140,8 @@ const Journey = (() => {
         if (now - shownAt > 500) { shownAt = now; shownCss = getComputedStyle(el).display !== "none"; }
         return shownCss;
     };
-    const pace = U.pacer(60);
     function frame(now) {
-        raf = 0;
-        if (!showing() || document.hidden || U.motion() === "still") return;
-        if (!pace(now)) { raf = requestAnimationFrame(frame); return; }
+        if (!showing() || document.hidden || U.motion() === "still") { stopFrame = null; return false; }
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         boost *= Math.exp(-dt * 1.5);
@@ -152,12 +149,12 @@ const Journey = (() => {
         for (const l of layers) l.run.style.transform = `translate3d(${(-((x * l.k) % TILE)).toFixed(1)}px,0,0)`;
         hero.classList.toggle("run", boost > 70);
         if (surge > 0) drawSurge(dt);
-        raf = requestAnimationFrame(frame);
+        return true;
     }
     function wake() {
-        if (raf || U.motion() === "still" || !showing()) return;
+        if (stopFrame || U.motion() === "still" || !showing()) return;
         last = performance.now();
-        raf = requestAnimationFrame(frame);
+        stopFrame = U.frames.add(frame, 60, 2, "journey");
     }
     const goalSpot = () => { const r = goal.querySelector(".ws-leaf").getBoundingClientRect(), b = el.getBoundingClientRect(); return { x: r.left + r.width / 2 - b.left, y: r.top + r.height / 2 - b.top, sx: r.left + r.width / 2, sy: r.top + r.height / 2 }; };
 
@@ -249,10 +246,10 @@ const Journey = (() => {
     });
     Bus.on("win", () => { if (el.hidden) return; el.classList.add("arrived"); boost = 600; wake(); startSurge(); });
     addEventListener("hashchange", () => setTimeout(wake, 60));
-    document.addEventListener("visibilitychange", wake);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { if (stopFrame) stopFrame(); stopFrame = null; } else wake(); });
     if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => {
         if (key !== "effects") return;
-        if (U.motion() === "still") { cancelAnimationFrame(raf); raf = 0; }
+        if (U.motion() === "still") { if (stopFrame) stopFrame(); stopFrame = null; }
         else wake();
     });
 
