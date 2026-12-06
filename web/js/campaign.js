@@ -781,6 +781,7 @@ const Campaign = (() => {
     // a small live portrait of a world's companion (it blinks and breathes while it's on the page)
     const portraits = new Set();
     let portraitRaf = 0, portraitLast = 0;
+    const portraitPace = U.pacer(60);
     const paintPortrait = (p, dt) => {
         const g = p.cv.getContext("2d"), st = p.st, k = (p.size * 2) / 160;
         st.t += dt; st.blinkIn -= dt;
@@ -793,6 +794,7 @@ const Campaign = (() => {
     function portraitFrame(now) {
         portraitRaf = 0;
         if (document.hidden || U.motion() === "still") return;
+        if (!portraitPace(now)) { portraitRaf = requestAnimationFrame(portraitFrame); return; }
         const dt = Math.min(0.05, (now - portraitLast) / 1000);
         portraitLast = now;
         let seen = 0;
@@ -6843,6 +6845,7 @@ const Campaign = (() => {
     // The island leans toward the pointer. Keep the changing transform on the plane itself:
     // changing inherited --rx/--rz variables on the stage restyled every stop, prop, gate and hero.
     const lean = { x: 0, y: 0, tx: 0, ty: 0, raf: 0 };
+    const leanPace = U.pacer(60);
     const leanPlane = document.getElementById("cm-plane");
     let stageRect = null;
     function measureStage() {
@@ -6855,8 +6858,9 @@ const Campaign = (() => {
         lean.raf = 0;
         if (leanPlane) leanPlane.style.removeProperty("transform");
     }
-    function leanStep() {
+    function leanStep(now) {
         if (U.view() !== "campaign") { resetLean(); return; }
+        if (!leanPace(now)) { lean.raf = requestAnimationFrame(leanStep); return; }
         lean.x += (lean.tx - lean.x) * 0.09; lean.y += (lean.ty - lean.y) * 0.09;
         if (leanPlane) leanPlane.style.transform = `rotateX(${(57 - lean.y * 5).toFixed(3)}deg) rotateZ(${(-lean.x * 8).toFixed(3)}deg)`;
         lean.raf = Math.abs(lean.tx - lean.x) + Math.abs(lean.ty - lean.y) > 0.002 ? requestAnimationFrame(leanStep) : 0;
