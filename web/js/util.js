@@ -389,7 +389,6 @@ const U = (() => {
                 try { keep = task.fn(now, gap) !== false; }
                 catch (err) { console.error("frame task", err); }
                 if (!keep) tasks.delete(task.id);
-                if (performance.now() - start >= 6) break;
             }
             schedule();
         }
