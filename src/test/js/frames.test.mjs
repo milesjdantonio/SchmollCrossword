@@ -77,3 +77,12 @@ test("a task can finish itself without keeping the clock alive", () => {
     assert.equal(h.scheduler.size, 0);
     assert.equal(h.pending.size, 0);
 });
+
+test("the shared budget never pushes a 30 fps task below its floor", () => {
+    const h = boot();
+    let decoration = 0;
+    h.scheduler.add(() => { h.stepClock(7); return true; }, 60, 0);
+    h.scheduler.add(() => { decoration++; return true; }, 30, 2);
+    h.step(0);
+    assert.equal(decoration, 1);
+});
