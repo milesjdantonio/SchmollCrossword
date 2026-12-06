@@ -165,13 +165,26 @@ const App = (() => {
                 previewCache.set(key, copy);
                 storePreview(key, copy);
             } catch (err) { console.error(err); }
-            const loop = now => { const dt = U.clamp((now - last) / 1000, 0, 0.05); last = now; anim.step(dt); raf = requestAnimationFrame(loop); };
+            const pace = U.pacer(60);
+            const loop = now => {
+                raf = 0;
+                if (document.hidden || U.motion() === "still") return;
+                if (!pace(now)) { raf = requestAnimationFrame(loop); return; }
+                const dt = U.clamp((now - last) / 1000, 0, 0.05); last = now;
+                anim.step(dt); raf = requestAnimationFrame(loop);
+            };
+            const resume = () => {
+                if (raf || !anim || !card.matches(":hover") || document.hidden || U.motion() === "still") return;
+                last = performance.now(); raf = requestAnimationFrame(loop);
+            };
             card.addEventListener("pointerenter", () => {
                 if (raf || U.motion() === "still") return;
                 if (!anim) try { anim = Worlds.preview(cv, card.dataset.wid, theme); } catch (err) { return; }
                 last = performance.now(); raf = requestAnimationFrame(loop);
             });
             card.addEventListener("pointerleave", () => { cancelAnimationFrame(raf); raf = 0; });
+            document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else resume(); });
+            Settings.on(key => { if (key === "effects") { if (U.motion() === "still") { cancelAnimationFrame(raf); raf = 0; } else resume(); } });
         };
         // only cards on (or near) the screen are painted, one per frame (a detailed scene takes a while to build)
         const queue = [];
