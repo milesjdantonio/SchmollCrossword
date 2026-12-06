@@ -13,19 +13,21 @@ const FX = (() => {
     const cv = U.el("canvas", { class: "fx-layer", "aria-hidden": "true" });
     document.body.appendChild(cv);
     const g = cv.getContext("2d");
-    let W = 0, H = 0, dpr = 1, raf = 0, last = 0;
+    let W = 0, H = 0, dpr = 1, raf = 0, last = 0, slow = 0, qualityCap = 1.5, particleScale = 1;
     let parts = [], effects = [];
 
     function size() {
-        dpr = Math.min(devicePixelRatio || 1, 1.5);          // (sparks and bursts don't need more, and it's a full-screen canvas)
+        // Lite uses a 1x canvas; Full starts at 1.5x and steps down if effects keep missing frames.
+        dpr = Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : qualityCap);
         W = document.documentElement.clientWidth || innerWidth;     // (the size it's shown at: see worlds.js size())
         H = document.documentElement.clientHeight || innerHeight;
-        cv.width = W * dpr;
-        cv.height = H * dpr;
+        const w = Math.round(W * dpr), h = Math.round(H * dpr);
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     }
     size();
     addEventListener("resize", size);
     if (typeof ResizeObserver === "function") new ResizeObserver(() => { if (W !== document.documentElement.clientWidth || H !== document.documentElement.clientHeight) size(); }).observe(document.documentElement);
+    Settings.on(key => { if (key === "effects") { slow = 0; size(); } });
 
     // (the canvas is hidden while nothing is on it: a full-screen layer costs the graphics chip every frame even when
     // it's empty)
@@ -85,8 +87,21 @@ const FX = (() => {
     }
     const safeStep = (p, dt) => { try { return stepParticle(p, dt); } catch (err) { return false; } };
     function frame(now) {
-        const dt = U.clamp((now - last) / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
+        const gap = now - last;
+        const dt = U.clamp(gap / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
         last = now;
+        // Sustained slow frames lower both the full-screen canvas resolution and the size of future bursts.
+        // Ignore tab-resume gaps: they aren't evidence that the effects are too expensive.
+        if (U.motion() === "full" && gap > 22 && gap < 250) slow++;
+        else if (slow > 0) slow = Math.max(0, slow - 0.5);
+        if (slow > 45) {
+            slow = 0;
+            if (qualityCap > 0.75) {
+                qualityCap = Math.max(0.75, qualityCap - 0.25);
+                particleScale = Math.max(0.5, particleScale * 0.8);
+                size();
+            }
+        }
         const sx = scrollX, sy = scrollY, mx = lastSX - sx, my = lastSY - sy;
         lastSX = sx; lastSY = sy;
         fno++;
@@ -512,7 +527,7 @@ const FX = (() => {
     function burst(o) {
         const lite = U.motion() === "lite";
         if (U.motion() === "still") return;
-        const n = Math.round((o.n || 30) * (lite ? 0.45 : 1));
+        const n = Math.round((o.n || 30) * (lite ? 0.45 : 1) * particleScale);
         const colors = o.colors || ["#ffffff"];
         const shape = o.shape || "rect";
         // fast, bright things leave a trail (not in Lite effects)
