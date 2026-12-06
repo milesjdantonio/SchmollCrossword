@@ -614,8 +614,9 @@ const Campaign = (() => {
         heroLayer.append(node);
         Sound.play("select");
         return new Promise(done => {
-            const t0 = performance.now();
+            const t0 = performance.now(), pace = U.pacer(60);
             const step = now => {
+                if (!pace(now)) { requestAnimationFrame(step); return; }
                 const k = Math.min(1, (now - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
                 const u = a + (b - a) * e, at = roadPoint(pts, u), ahead = roadPoint(pts, U.clamp(u + (b > a ? 0.05 : -0.05), 0, pts.length - 1));
                 node.classList.toggle("left", ahead[0] < at[0] - 0.01);
@@ -679,7 +680,9 @@ const Campaign = (() => {
         if (i < 1 || U.motion() === "still") { drawStage(); return; }
         const walk = walkHero(si, level), t0 = performance.now(), ms = 900;
         await new Promise(done => {
+            const pace = U.pacer(60);
             const step = now => {
+                if (!pace(now)) { requestAnimationFrame(step); return; }
                 const k = Math.min(1, (now - t0) / ms), d = roadPath(pts, i - 1 + (1 - Math.pow(1 - k, 3)));
                 $("#cm-road-done").setAttribute("d", d);
                 $("#cm-road-flow").setAttribute("d", d);
@@ -3751,13 +3754,14 @@ const Campaign = (() => {
         const it = INTERCEPT[mv.kind] && { ...INTERCEPT[mv.kind], ...(surged(f.world) ? { hits: 1 } : {}) };
         if (!it || f.windup < 1) return;                // Silent Wings: no warning, no target
         let left = it.hits, p = randomSpot(), a = Math.random() * Math.PI * 2, prev = performance.now();
-        const speed = 45 + (f.si || 0) * 9;
+        const speed = 45 + (f.si || 0) * 9, pace = U.pacer(60);
         const el = U.el("button", { type: "button", class: "counter-target look-" + it.look, "aria-label": "Counter: click the " + LOOK_NAME[it.look], title: "Click the " + LOOK_NAME[it.look],
             style: { "--c": bossOf(f.world).color },
             html: `<svg viewBox="0 0 64 64" aria-hidden="true">${ICON[it.look] || ICON.target}</svg><span class="ct-label">${it.hits > 1 ? `×${it.hits}` : "Click!"}</span><i class="ct-ring"></i>` });
         const place = () => { el.style.left = p.x.toFixed(1) + "px"; el.style.top = p.y.toFixed(1) + "px"; };
         const drift = now => {
             if (!el.isConnected) return;
+            if (!pace(now)) { requestAnimationFrame(drift); return; }
             const dt = Math.min(0.05, (now - prev) / 1000), m = 20 + TARGET / 2;
             prev = now;
             a += (Math.random() - 0.5) * 3 * dt;
@@ -4606,10 +4610,12 @@ const Campaign = (() => {
         if (!b.el.isConnected) return;
         const q = U.center(b.el), m = 46, pos = { x: q.x, y: q.y };
         let a = Math.random() * Math.PI * 2, prev = performance.now(), state = "dash", left = 0.5, speed = 320, scared = 0;
+        const pace = U.pacer(60);
         b.el.classList.remove("swoop"); b.el.classList.add("flying");
         b.bolt = () => { state = "dash"; left = 0.4; speed = 520; a = Math.atan2(pos.y - pointer.y, pos.x - pointer.x) + (Math.random() - 0.5) * 2.4; };
         const step = now => {
             if (!b.held || !b.el.isConnected) return;
+            if (!pace(now)) { requestAnimationFrame(step); return; }
             const dt = Math.min(0.05, (now - prev) / 1000);
             prev = now;
             const dx = pos.x - pointer.x, dy = pos.y - pointer.y, near = Math.hypot(dx, dy) < 160;
@@ -4640,9 +4646,11 @@ const Campaign = (() => {
         const q = U.center(b.el), m = 46;
         const pos = { x: q.x, y: q.y }, speed = 0.75 * (45 + (b.f.si || 0) * 9);
         let a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, prev = performance.now();
+        const pace = U.pacer(60);
         b.el.classList.remove("swoop"); b.el.classList.add("flying");
         const step = now => {
             if (!b.held || !b.el.isConnected) return;
+            if (!pace(now)) { requestAnimationFrame(step); return; }
             const dt = Math.min(0.05, (now - prev) / 1000);
             prev = now;
             a += (Math.random() - 0.5) * 2.6 * dt;                     // a lazy, wandering course
