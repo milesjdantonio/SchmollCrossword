@@ -52,10 +52,13 @@ test("shared frame budget defers low-priority work but does not starve it", () =
     h.scheduler.add(() => { h.stepClock(7); return true; }, 60, 0);
     h.scheduler.add(() => { decoration++; return true; }, 60, 2);
     h.step(0);
-    h.step(17);
     assert.equal(decoration, 0);
+    h.step(17);
+    assert.equal(decoration, 1);
     h.step(34);
     assert.equal(decoration, 1);
+    h.step(51);
+    assert.equal(decoration, 2);
 });
 
 test("cancelling the last frame task stops the shared animation frame", () => {
