@@ -195,11 +195,16 @@ public class ClueWriter {
         sb.append("- Put a clue in quotation marks when the answer is something people say out loud.\n");
         sb.append("- Keep the tone lively and modern: everyday life, food, tech, pop culture.\n");
         sb.append("- Mix clue types across the puzzle (exact definitions, a famous phrase, an example, something people say), "
-                + "but never force a type in.\n\n");
+                + "but never force a type in.\n");
+        sb.append("- The world's theme is optional context, never a quota. Use a theme reference only when it is true, natural, and genuinely helps identify this answer. "
+                + "If it is decorative, misleading, or makes another same-length answer fit, leave it out and clue plainly. "
+                + "Never force themed clues, including theme-focused puzzles or boss-review boards; fewer is better than a forced one.\n\n");
 
         if (focus != null && !focus.isBlank()) {
             if (focus.toLowerCase().startsWith("this is a review of four skills")) {
-                sb.append("BOSS REVIEW: This board reviews four skills. Represent each listed skill at least once where it can be demonstrated in clue text. Do not force incompatible styles onto every clue. Preserve the overall difficulty tier, and keep every clue uniquely fair.\n");
+                sb.append("BOSS REVIEW: This board reviews four skills. Represent each listed skill where it can naturally be demonstrated in clue text. "
+                        + "The themed-puzzles skill does not require a themed clue: the shared topic belongs to the answer set, not forced clue wording. "
+                        + "Do not force any style. Preserve the overall difficulty tier, and keep every clue uniquely fair.\n");
             }
             sb.append("This puzzle is a lesson in a crossword-solving course: each level trains one skill, so the solver "
                     + "keeps improving until they solve like a professional. All the rules above still apply. For this puzzle:\n");
@@ -543,6 +548,8 @@ public class ClueWriter {
         sb.append("- A fill-in-the-blank (___) is a well-known phrase that only the answer completes.\n");
         sb.append("- It doesn't contain the answer or a form of it, and has 10 words or fewer.\n");
         sb.append("- It is clean enough for a family puzzle.\n");
+        sb.append("- A world-theme reference must be factually true, natural, and genuinely useful for identifying this answer. "
+                + "If the theme word is decoration, creates ambiguity, or a plain clue is clearer, flag it. There is no minimum share of themed clues.\n");
         if (focus != null && focus.toLowerCase().startsWith("this is a review of four skills")) {
             sb.append("- This is a BOSS REVIEW: check that the clue set visibly practises each of the four listed skills, where the skill can be demonstrated in text. Do not demand that every clue use every skill. Flag a missing skill representation.\n");
         }

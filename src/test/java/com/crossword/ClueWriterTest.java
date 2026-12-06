@@ -50,6 +50,18 @@ class ClueWriterTest {
     }
 
     @Test
+    void themeReferencesAreOptionalInLessonsAndBossReviews() {
+        String themeFocus = Lesson.clueFocus("space", 3);
+        String prompt = ClueWriter.buildPrompt(twoAnswers, "medium", themeFocus);
+        String review = ClueWriter.buildReviewPrompt(clues(
+                new ClueWriter.Clue("DESK", "Office furniture with drawers")), "medium", themeFocus);
+        String boss = ClueWriter.buildPrompt(twoAnswers, "expert", Lesson.clueFocus("space", 5));
+        assertTrue(prompt.contains("The world's theme is optional context, never a quota"));
+        assertTrue(review.contains("There is no minimum share of themed clues"));
+        assertTrue(boss.contains("does not require a themed clue"));
+    }
+
+    @Test
     void promptMentionsTheAnswersAndDifficulty() {
         String prompt = ClueWriter.buildPrompt(twoAnswers, "hard");
         assertTrue(prompt.contains("DESK"));

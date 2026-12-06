@@ -67,9 +67,9 @@ public class Lesson {
         skill("parts", "Parts of speech", "Reading the clue's grammar: verb, noun or describing word.",
             "Swap the answer into the clue's sentence. 'To run quickly' wants a verb; 'Quick' wants a describing word.",
             "Mix verbs, nouns and adjectives, and make each clue's grammar show the answer's part of speech clearly.", "", "brisk");
-        skill("theme", "Themed puzzles", "Using a shared topic to guess faster.",
-            "Themed puzzles share a topic. Once you spot it, think of words from that topic.",
-            "Connect as many clues as you naturally can to the world's theme (THEME), without forcing any.", "", "par");
+        skill("theme", "Themed puzzles", "Spotting a shared topic among the answers.",
+            "Notice related answers; use the shared topic as a hint, but let each clue stand on its own.",
+            "The world's theme (THEME) is context for the answer set, not a clue quota. A clue may mention it only when the connection is true, natural and genuinely helps identify the answer. If the theme is decoration, creates ambiguity, or plain wording is clearer, clue it plainly. Do not force themed clues.", "", "par");
         skill("long", "Long answers", "Cracking the long answers that hold a big grid together.",
             "Get a few letters into a long answer from the short words crossing it. Long words often show themselves early.",
             "Give the long answers (6 letters or more) clear clues: they are the key to the grid.", "long", "par");
