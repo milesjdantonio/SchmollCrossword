@@ -124,6 +124,81 @@ class ShippedPuzzlesTest {
         assertTrue(found.isEmpty(), "repeating dailies: " + found);
     }
 
+    // Exact world/answer/clue combinations reviewed and removed from saved campaign boards.
+    // Keep these out of future shipped content; a world theme is never a reason to make a clue vague or false.
+    @Test
+    void misleadingWorldThemeCluesAreNotShipped() throws IOException {
+        Set<String> retired = Set.of(
+            "atlantis|SEA|Ocean's smaller cousin",
+            "carnival|AGE|What a carnival guesser tries to name",
+            "carnival|ALIEN|Green prize on a midway shelf",
+            "carnival|ANT|Flea circus cousin",
+            "carnival|APE|Circus chimp's cousin",
+            "cave|EMO|Moody rock subgenre",
+            "garden|PEST|Annoying bug",
+            "ocean|ANIMALS|Sea life",
+            "ocean|BASS|Striped fish",
+            "ocean|EEL|Slippery fish",
+            "ocean|EVERY|Each wave that hits the shore",
+            "ocean|SAD|How a stranded whale might look",
+            "ocean|SHIN|Leg part scraped on coral",
+            "ocean|SHINY|Like a fish's scales",
+            "ocean|THIRSTY|How you feel after salt water",
+            "ocean|TUNA|Sushi fish",
+            "ocean|TUNAS|Sushi fish",
+            "rift|DIVA|Temperamental star",
+            "rift|GEM|Rock star?",
+            "robot|URN|Coffee machine at the office",
+            "sky|ATE|Had an in-flight meal",
+            "sky|AUDIO|Headphone plug-in on a flight",
+            "sky|BED|River ___ seen from a plane window",
+            "sky|EAST|Way a plane flies to catch the sunrise",
+            "sky|EATEN|Like in-flight peanuts",
+            "sky|EXPRESS|Kind of flight with no stops",
+            "sky|FILE|Flight plan paperwork, so to speak",
+            "sky|MUG|Coffee for the night pilot",
+            "sky|PAN|Camera move across a sky full of jets",
+            "sky|PRO|Ace pilot, say",
+            "sky|TARDY|Late, like a delayed flight",
+            "sky|TEA|In-flight drink order",
+            "sky|TOY|Paper airplane, for one",
+            "sky|UGH|Groan at a flight delay",
+            "sky|USUAL|Like a regular commute flight",
+            "sky|WRAP|In-flight sandwich, maybe",
+            "sky|YEP|Pilot's casual \"affirmative\"",
+            "space|ACE|Top astronaut, say",
+            "space|ACRE|Plot of moon land, as sold in novelty deeds",
+            "space|AGE|Space ___",
+            "space|APE|Space chimp's cousin",
+            "space|ERA|Space ___",
+            "space|FOIL|Space blanket material",
+            "space|LAB|Space ___",
+            "space|LAW|Kepler's ___ of planetary motion",
+            "space|MAR|Scar, as craters do a moon",
+            "space|PEA|Tiny planet, in a scale model",
+            "space|RAY|Cosmic ___",
+            "space|TEA|Astronaut's drink in a pouch",
+            "volcano|EMO|Moody rock style",
+            "volcano|EMO|Moody rock subgenre",
+            "volcano|GEM|Rock star?",
+            "volcano|GEMS|Rock stars?",
+            "volcano|LAVA|Hot rock band?",
+            "volcano|ORE|Rock you can bank on?"
+        );
+        List<String> found = new ArrayList<>();
+        for (Path f : files(CAMPAIGN)) {
+            String world = f.getFileName().toString().split("-")[0];
+            JsonNode puzzle = JSON.readTree(f.toFile());
+            for (String dir : List.of("across", "down")) {
+                for (JsonNode entry : puzzle.path(dir)) {
+                    String key = world + "|" + entry.path("answer").asText() + "|" + entry.path("clue").asText();
+                    if (retired.contains(key)) found.add(f.getFileName() + ": " + key);
+                }
+            }
+        }
+        assertTrue(found.isEmpty(), "misleading world-themed clues returned: " + found);
+    }
+
     @Test
     void noTwoCampaignLevelsShareAPuzzle() throws IOException {
         Map<String, String> levelOf = new HashMap<>();

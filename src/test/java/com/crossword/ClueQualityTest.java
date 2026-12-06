@@ -24,6 +24,15 @@ class ClueQualityTest {
     }
 
     @Test
+    void themedLessonDoesNotRequireThemedClues() {
+        String focus = Lesson.clueFocus("space", 3);
+        ClueWriter.ClueSet plain = set(
+                "APE", "Tailless primate such as a gorilla",
+                "LAB", "Place where scientists run experiments");
+        assertTrue(ClueQuality.lessonProblems(plain, focus).isEmpty());
+    }
+
+    @Test
     void wordplayLessonRequiresRoughlyOneThirdQuestionClues() {
         String focus = Lesson.clueFocus("candy", 1);
         var valid = set("CAT", "Pet that says meow?", "DOG", "Best friend with a bark?",

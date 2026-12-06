@@ -58,7 +58,10 @@ final class ClueQuality {
         return count;
     }
 
-    /** Deterministic checks for lesson requirements that can be measured from clue text alone. */
+    /**
+     * Deterministic checks for lesson requirements that can be measured from clue text alone.
+     * Deliberately no theme quota/check: the shared topic is context for the answer set, not a required clue style.
+     */
     static List<String> lessonProblems(ClueWriter.ClueSet set, String focus) {
         List<String> problems = new ArrayList<>();
         if (focus == null || focus.isBlank() || set == null || set.clues() == null || set.clues().isEmpty()) return problems;
