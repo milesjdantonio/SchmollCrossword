@@ -82,12 +82,14 @@ const Anim = (() => {
             if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; if (inst) inst.resizeDrawingSurfaceToCanvas(d); }
         };
         let dpr = 1;
-        let inst = null, stopped = false, raf = 0, finish;
+        let inst = null, stopped = false, raf = 0, lifeTimer = 0, finish, untrack = () => {};
         const done = new Promise(res => { finish = res; });
         const stop = (ok = true) => {
             if (stopped) return;
             stopped = true;
             cancelAnimationFrame(raf);
+            clearTimeout(lifeTimer);
+            untrack();                         // stopping also removes the follow listeners; the cancelled RAF cannot do it later
             cv.style.opacity = "0";
             setTimeout(() => { try { inst && inst.cleanup(); } catch (err) { /* already gone */ } release(cv); finish(ok); }, fadeMs);
         };
@@ -100,8 +102,13 @@ const Anim = (() => {
             const now = () => { jolt = true; };
             addEventListener("scroll", now, { passive: true, capture: true });
             addEventListener("resize", now);
+            untrack = () => {
+                removeEventListener("scroll", now, { capture: true });
+                removeEventListener("resize", now);
+                untrack = () => {};
+            };
             const track = () => {
-                if (stopped) { removeEventListener("scroll", now, { capture: true }); removeEventListener("resize", now); return; }
+                if (stopped) { untrack(); return; }
                 if (jolt || ++n % 4 === 0) { jolt = false; place(); }
                 raf = requestAnimationFrame(track);
             };
@@ -117,7 +124,7 @@ const Anim = (() => {
                     inst.resizeDrawingSurfaceToCanvas(dpr);
                     for (const [k, v] of Object.entries(inputs)) handle.set(k, v);
                     cv.style.opacity = "1";
-                    setTimeout(() => stop(true), ms);
+                    lifeTimer = setTimeout(() => stop(true), ms);
                 },
                 onLoadError: () => stop(false)
             });
