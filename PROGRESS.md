@@ -1312,3 +1312,19 @@ The user explicitly approved browser measurements on 2026-12-06. This session ha
 - 2026-12-06: added `U.frames`, a shared 6 ms frame-budget scheduler; migrated Worlds and FX to it, with FX priority over the decorative world scene and fair deferral at a 30 fps floor. Rive still uses its runtime's internal animation loop.
 - 2026-12-06: added `src/test/js/frames.test.mjs` for 60/30 fps cadence, budget deferral/fairness, the 30 fps floor, cancellation, and self-finishing tasks.
 - The prior measured Void repaint fix (7409a6e) changed per-star twinkling to two fading SVG layers; the recorded result was about 105 fps instead of falling from about 105 to 66 over a phase.
+
+
+### 2026-12-06 full-codebase performance pass
+- [x] Campaign page: removed per-pointer-event `getBoundingClientRect()` reads and inherited CSS-variable updates across the large 3D stage; pointer tilt now updates the plane transform only, at up to 60 fps.
+- [x] Atlas: precomputed island hit-test order, cached host bounds and projected tag positions, and capped interaction/render updates at 60 fps. The map now pauses its RAF when the tab is hidden.
+- [x] Animation lifecycle: capped decorative canvas/DOM loops at 60 fps (Lite uses 30 fps where appropriate), paused hidden-tab work, resumed active effects on visibility changes, and stopped the How-To/Credits clocks while idle or paused.
+- [x] Companion rendering: `MateLooks` now iterates only visible companion icons when IntersectionObserver is available, rather than scanning every `.mate` element on each frame; its canvas loop is capped at 60 fps.
+- [x] Motion settings: `html[data-motion]` now reflects the effective setting (including OS reduced-motion preference), so existing Lite/Still CSS rules actually apply. Lite suppresses selected paint-heavy Ocean/Space and corruption effects.
+- [x] CSS: converted the Space scanline from `top` animation to compositor-friendly `transform`.
+- [x] Instrumentation: `?perf` now times event handlers (including pointer handlers), named shared-frame tasks, and API fetch/header plus response-body/JSON time. This fixes the earlier blind spot where `jsMs` did not include ordinary pointer event handlers.
+- [x] API responses: cached immutable shipped daily/campaign puzzle JSON and recently read generated puzzle JSON (validated by file timestamp and size, with a bounded saved-file cache). Existing leaderboard ranking and static-page caches remain in place.
+- [x] Added a saved-puzzle cache invalidation test. Latest CI run 47688620356 passed.
+- [ ] Browser validation after these changes: the 20-second campaign sample before the pointer fix fell from 119.5 to 47.8 fps while the mouse moved; JavaScript callback timing was only ~0.60 ms/frame because pointer handlers were not yet instrumented. Re-run on the updated branch and compare pointer-event time, frame p95/p99, and the `frame worlds` / `frame effects` / `raf atlas` callers.
+- [ ] Repeat the same controlled trace on the main menu, representative puzzle worlds, Atlas, collection, and a boss fight. Do not remove visual effects or move work to workers until the trace identifies a remaining bottleneck.
+- [ ] The site still loads many individual JS files up front; page-level code splitting/bundling is a separate startup optimization, not yet justified as a steady-state FPS fix.
+- WebGPU is not currently justified: there are still ordinary CSS/DOM/canvas and animation-lifecycle optimizations to measure first. Revisit only if browser traces show a sustained GPU/compositing bottleneck after these fixes.
