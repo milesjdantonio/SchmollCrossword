@@ -66,7 +66,9 @@ update the fingerprint there.
 
 ## Still old script
 
-Split between two sessions. Here (art): the Atlas's painters (atlas-paint, isle-paint: web workers).
+Both sessions' parts are merged and checked. The Atlas's painters (atlas-paint, isle-paint) are typed plain
+scripts in `src/plain`, still run as web workers under their old names. All 104 scripts in `web/js` now have a
+TypeScript version (many only loosely typed). Not started: GSAP, PixiJS, Howler, performance measurements.
 The other session (branch `claude/frontend-rewrite-b`, merged here on 2026-12-08; its notes are in
 REWRITE_PROGRESS_B.md) moved FX, spells, powers, chaos, corruption, the world scripts, changelog, credits,
 leaderboard, How to Play, story and hero.
