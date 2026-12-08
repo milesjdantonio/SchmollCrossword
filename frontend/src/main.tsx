@@ -14,14 +14,16 @@ import { quests, startQuests } from "./game/quests";
 import { changelog, startChangelog } from "./features/changelog/changelog";
 import { credits, startCredits } from "./features/credits/Credits";
 import { leaderboard, startLeaderboard } from "./features/leaderboard/leaderboard";
+import { howto, startHowTo } from "./features/howto/howto";
 
-Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker, Friends: friends, Account: account, Legal: legal, Quests: quests, Changelog: changelog, Credits: credits, Leaderboard: leaderboard });
+Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker, Friends: friends, Account: account, Legal: legal, Quests: quests, Changelog: changelog, Credits: credits, Leaderboard: leaderboard, HowTo: howto });
 // the old scripts call these by name
 Object.assign(window, score);
 startFriends();
 startAccount();
 startCredits();
 startLeaderboard();
+startHowTo();
 // once the old scripts have run, and with them the event bus
 addEventListener("DOMContentLoaded", startQuests);
 addEventListener("DOMContentLoaded", startChangelog);

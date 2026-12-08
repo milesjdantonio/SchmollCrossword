@@ -104,6 +104,9 @@ const SCREENS = [
     ["account", "#account", "#account-view"],
     ["builder", "#builder", "#make-view"],
     ...["faq", "privacy", "terms", "changelog"].map(doc => [`legal-${doc}`, "#settings", ".lg-modal", click(`[data-open="${doc}"]`)]),
+    // How to Play, opened from the ? (with reduced motion it opens paused, on the first frame)
+    ["howto-normal", "", ".howto-page", click("#howto-btn")],
+    ["howto-boss", "", ".howto-page", click("#howto-btn") + `;setTimeout(() => document.querySelectorAll(".howto-page .shop-tab")[1]?.click(), 700)`],
     // the roll only: the world behind it is picked at random
     // (scrolled down, or the picture shows only the space above the roll)
     ["credits", "#settings", ".cr-roll", click(`[data-open="credits"]`) + `;setTimeout(() => { document.querySelector(".cr-scroll").scrollTop = 1100 }, 900)`],
