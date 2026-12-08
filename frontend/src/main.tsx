@@ -10,12 +10,14 @@ import { legal } from "./features/legal/Legal";
 import { startPixiIfWanted } from "./rendering/particles/switch";
 import * as score from "./game/score";
 import { quests, startQuests } from "./game/quests";
+import { changelog, startChangelog } from "./features/changelog/changelog";
 
-Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker, Friends: friends, Account: account, Legal: legal, Quests: quests });
+Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker, Friends: friends, Account: account, Legal: legal, Quests: quests, Changelog: changelog });
 // the old scripts call these by name
 Object.assign(window, score);
 startFriends();
 startAccount();
 // once the old scripts have run, and with them the event bus
 addEventListener("DOMContentLoaded", startQuests);
+addEventListener("DOMContentLoaded", startChangelog);
 startPixiIfWanted();

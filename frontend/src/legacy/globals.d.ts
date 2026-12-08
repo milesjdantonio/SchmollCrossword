@@ -65,7 +65,7 @@ declare global {
     esc(text: string): string;
     el(tag: string, attrs?: object, ...kids: unknown[]): HTMLElement;
     dialog: { open(el: Element): void; close(el: Element): void; top(el: Element): boolean };
-    ask(options: { title: string; text: string; yes: string; no: string }): Promise<boolean>;
+    ask(options: { title: string; text?: string; yes: string; no: string; foot?: string }): Promise<boolean>;
     store: {
       get<T = unknown>(key: string, fallback: T): T;
       set(key: string, value: unknown): void;
@@ -133,7 +133,9 @@ declare global {
     boxSvg(kind: string, size: number): string;
     openAll(): void;
   };
+  // from src/features/changelog (boot.js says whether this browser has played before)
   const Changelog: { body(): Element[] };
+  interface Window { SCHMOLL_RETURNING?: boolean }
   const Cosmetics: {
     banner(item: CosmeticItem, options?: { live?: boolean }): Node;
     icon(item: CosmeticItem, options?: { live?: boolean }): ChildNode;
