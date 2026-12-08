@@ -51,7 +51,12 @@ export interface SavedSlot {
 }
 
 declare global {
+  const Glyph: { shapes(key: string): import("../rewards/icon-acts").Shape[] };
   const U: {
+    describe(...args: any[]): any;
+    need(...args: any[]): any;
+    pacer(...args: any[]): any;
+    zoom(...args: any[]): any;
     view(): string;
     fmtTime(seconds: number): string;
     motion(): "full" | "lite" | "still";
@@ -85,6 +90,15 @@ declare global {
   /** The puzzle screen (src/game/game.ts). */
   const Game: ReturnType<typeof import("../game/game").startPuzzleScreen>;
   const Sound: {
+    buildDone(...args: any[]): any;
+    levelSong(...args: any[]): any;
+    levelSongName: string | null;
+    music(...args: any[]): any;
+    musicPlaying: string | null;
+    preload(...args: any[]): any;
+    preloadMusic(...args: any[]): any;
+    sample(...args: any[]): any;
+    stopMusic(...args: any[]): any;
     play(name: string, option?: unknown): void;
     init(): void;
     custom(make: () => void): void;
@@ -93,7 +107,7 @@ declare global {
   const FX: {
     playing: boolean;
     anchor(el: Element): () => void;
-    cinematic(play: (c: Cinematic) => unknown): Promise<unknown>;
+    cinematic(play: (c: Cinematic) => unknown, options?: object): Promise<unknown>;
     flash(...args: unknown[]): void;
     transition(kind: string, swap: () => void): Promise<void>;
     ring(options: object): void;
@@ -111,7 +125,7 @@ declare global {
       text(text: string, color: string): HTMLCanvasElement;
     };
   };
-  const Achievements: { LIST: Achievement[]; load(): { unlocked: Record<string, string> }; onWin(info: object, world: string): Achievement[] };
+  const Achievements: { announce(...args: any[]): any; campaign(...args: any[]): any; LIST: Achievement[]; load(): { unlocked: Record<string, string> }; onWin(info: object, world: string): Achievement[] };
   const Campaign: {
     hero(): { name?: string } | null | undefined;
     statsRecord(): Promise<CampaignRecord>;
@@ -139,7 +153,7 @@ declare global {
     warmStage(): Promise<void>;
     drawHomeCard(): void;
   };
-  const Hero: { svg(look: object): string };
+  const Hero: { svg(look: object, ...more: any[]): string; fix(...args: any[]): any; giftNames(...args: any[]): any; maker(...args: any[]): any };
   const Leaderboard: {
     myName(): string;
     hasName(): boolean;
@@ -157,10 +171,13 @@ declare global {
     drawFull(card: HTMLElement, options?: { friends?: boolean }): void;
   };
   const Collection: {
+    apply(...args: any[]): any;
+    everything(...args: any[]): any;
+    unowned(...args: any[]): any;
     look(): { banner: CosmeticItem | null; icon: CosmeticItem | null };
-    open(kind: "icon" | "banner" | "colour"): void;
+    open(kind?: "icon" | "banner" | "colour"): void;
     owns(id: string): boolean;
-    store(): { badges: string[]; boxes: { kind: string }[] };
+    store(): { badges: string[]; boxes: { kind: string }[]; mastered?: any };
     save(rewards: object): void;
   };
   const Legal: { open(page: string): void };
@@ -173,10 +190,13 @@ declare global {
     id: string; name: string; icon: string; modes: string[]; transition: string;
     plain?: boolean; secret?: boolean; introFlourish?(logo: Element): void;
     rive?: unknown;
+    mascot?: any;
     titleCard?(c: Cinematic, info: object): unknown;
     celebrate?(c: Cinematic, options: object): unknown;
   }
   const Worlds: {
+    cover(...args: any[]): any;
+    modeFor(...args: any[]): any;
     current: World;
     list: World[];
     byId: Record<string, World>;
@@ -191,7 +211,7 @@ declare global {
     all(): Record<string, any>;
     on(listener: (key: string) => void): void;
   };
-  const Mascot: { away: boolean; react(event: string, how?: object): void; hush(): void };
+  const Mascot: { say(...args: any[]): any; away: boolean; react(event: string, how?: object): void; hush(): void };
   const StatsPage: { draw(): void };
   const Archive: { show(): void };
   const Account: { show(): void };

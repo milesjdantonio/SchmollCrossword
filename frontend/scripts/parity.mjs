@@ -28,7 +28,7 @@ const seed = () => {
     localStorage.clear();
     set("fresh", "1");
     set("introSeen", "1");
-    set("player", "parity-test-player-0000000000");
+    set("player", JSON.stringify("parity-test-player-0000000000"));
     set("leaderboard", { name: "Pat T.", joined: true });
     const scores = {};
     for (const [day, kind, points, seconds] of [[20261120, "easy", 190, 65], [20261121, "medium", 240, 130], [20261122, "hard", 270, 260],
@@ -36,6 +36,8 @@ const seed = () => {
         scores[`${day}-${kind}`] = { points, seconds, checked: 0, revealed: 0 };
     }
     set("dailyScores", scores);
+    // a campaign already under way, so it opens straight onto the stage (no story or hero maker first)
+    set("campaign", { levels: { "paper-1": { stars: 3, seconds: 80 }, "paper-2": { stars: 2, seconds: 120 } }, section: 0, sel: 3, coins: 240, storySeen: true, arrived: 0, hero: {}, heroAt: { si: 0, level: 3 } });
     set("friends", [{ code: "ABCDEFGH", name: "Sam R." }]);
 };
 
@@ -55,6 +57,10 @@ const SCREENS = [
     ["used-key", "#settings", "#key-binds", click('#key-binds [data-action="next"]') + `; dispatchEvent(new KeyboardEvent("keydown", { key: "." }))`],
     ["used-zoom", "#settings", "#settings-view", `{ const z = document.querySelector('[name="zoom"]'); z.value = 80; z.dispatchEvent(new Event("input", { bubbles: true })); z.dispatchEvent(new Event("change", { bubbles: true })); }`],
     ["used-tab", "", "#stats-view", `location.hash = "#stats"`],
+    // the campaign: its stage, and each tab of the Everbook
+    ["stage", "#campaign", "#campaign-view"],
+    ...[0, 1, 2, 3, 4, 5, 6].map(n => [`everbook-${n}`, "#campaign", ".eb-book",
+        `document.querySelector("#cm-book").click(); setTimeout(() => document.querySelectorAll(".eb-tabs button")[${n}]?.click(), 700)`]),
     // the update notice (the only run that leaves it unseen)
     ["notice", "?parity=notice", "#intro"],
     ["home-quests", "", "#home-quests"],
@@ -156,6 +162,11 @@ for (const a of results.filter(r => r.site === "old")) {
     console.log(`DIFFERS ${a.name} (${a.size}), line ${i + 1} of ${x.length}/${y.length}\n   old: ${(x[i] ?? "(end)").slice(0, 200)}\n   new: ${(y[i] ?? "(end)").slice(0, 200)}`);
 }
 console.log(`\n${compared} screen sizes compared, ${differ} differ`);
-for (const site of ["old", "new"]) console.log(`\nerrors on the ${site} site: ${problems[site].size}\n` + [...problems[site]].slice(0, 20).join("\n"));
+// today's dailies answer 503 on a test server with no API key: counted, and everything else listed
+for (const site of ["old", "new"]) {
+    const all = [...problems[site]], other = all.filter(p => !p.includes("status of 503"));
+    console.log(`\n${site} site: ${all.length - other.length} expected 503s, ${other.length} other errors`);
+    if (other.length) console.log(other.map(p => p.replace(/localhost:[0-9]+/, "site").replace(/[(](Bad Request)?[)]/, "")).sort().join("\n"));
+}
 if (missing.size) console.log("\nfiles the new build didn't have:\n" + [...missing].slice(0, 20).join("\n"));
 process.exit(differ ? 1 : 0);

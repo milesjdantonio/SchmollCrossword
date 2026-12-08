@@ -12,8 +12,11 @@ hand yet. To look: `PORT=8090 mvn spring-boot:run`, then in `frontend/`
 - [ ] **Daily Archive, Stats, Builder, Account/Friends and the FAQ/Privacy/Terms pages** are now React, and **quests (with Home's
       card), scoring, streaks, Home, Settings, the top bar and the puzzle screen** are now TypeScript. All of it should look and behave exactly
       as before. Worth trying: the sound menu's sliders, the zoom, changing keys, the intro (Settings > Play Intro on Open).
-- [ ] **Play a puzzle and a boss fight on the new build.** The scripted play matched the old site, but it doesn't fight a
-      boss, and typing feel, sound and touch need a person.
+- [ ] **The campaign, boss art and reward pictures** are now TypeScript too (not React). Worth trying: the Atlas, each tab
+      of the Everbook, a boss fight with sound on (the intro's last hit should land on the song), and the Collection's
+      icons and banners (they should still move when pointed at).
+- [ ] **Play a puzzle and a boss fight on the new build.** Scripted play and boss fights matched the old site, with sound
+      off; typing feel, sound and touch need a person.
 - [ ] **GPU particles:** open with `?pixi&perf`, play a heavy boss fight and a win, then again with `?pixi=off&perf`.
       Do they look the same, and is the frame time better? If yes to both, they can become the default.
 

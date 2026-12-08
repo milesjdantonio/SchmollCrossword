@@ -1,0 +1,6891 @@
+// The campaign: the island stage, the Atlas, the Everbook, the secret worlds, levels and the boss fights.
+// Until the new app ships, web/js/campaign.js does the same: change both.
+// Checked without strict mode for now (tsconfig.translated.json).
+//
+//   #campaign   the stage: one world at a time on its own scene, with its road of five stops, that world's page of the
+//               Everbook beside it. The Everbook holds the rest: contents, pages, shop, skills, your hero and help.
+//   #level      playing a level, on the normal game screen, dressed as that level's world
+//
+// Saved in this browser as schmoll.campaign:
+//   { levels: { "garden-3": { stars: 2, seconds: 95 } }, section, sel, playing: { world, level }, coins, owned, items, loadout, v }
+
+/** Starts the campaign. Called where web/js/campaign.js used to run (scripts/page.mjs SLOTS). */
+export function startCampaign() {
+    const $ = U.$;
+    const root = document.documentElement;
+
+    // Par times (seconds) for the "quick" star, for a 5x5 board; bigger boards get more time, by their area
+    // ("challenge" = a Challenge grid with medium clues, "expert" = hard words and clues; see Campaign.java)
+    // (15% more time than they used to be)
+    const PAR_BASE = { easy: 140, medium: 210, hard: 280, challenge: 255, expert: 310 };
+    const par = (d, size = 5) => Math.round((PAR_BASE[d] || 180) * Math.max(1, (size * size) / 25) / 10) * 10;
+    const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+    // "Easy", "Challenge 6×6", "Expert 9×9"
+    const label = (d, size = 5) => cap(d) + (d === "challenge" || d === "expert" ? ` ${size}×${size}` : "");
+
+    // ---------------------------------------------------------------------------------------------
+    // Saved progress and the map from the server
+    // ---------------------------------------------------------------------------------------------
+    let data: Record<string, any> = { levels: {}, section: 0, sel: 1, playing: null, ...U.store.get<object>("campaign", {}) };
+    const save = () => U.store.set("campaign", data);
+
+    // Another tab of the game saved the campaign: take its copy in, so this tab never writes an older copy back over
+    // it, keeping what only this tab has (a better result on a level, further along, a secret found) and this tab's
+    // own place (the fight it's in, the world it's looking at). If the mix holds anything theirs didn't, it's saved,
+    // and the other tab takes that in the same way. (Coins, items and uses follow the newest save: they go down as
+    // well as up, so a mix could hand some back.)
+    const OWN = ["playing", "section", "sel"];
+    function mergeCampaign(mine, theirs) {
+        const out = { ...mine, ...theirs };
+        out.levels = { ...(theirs.levels || {}) };
+        for (const [k, r] of Object.entries<any>(mine.levels || {})) {
+            const o = out.levels[k];
+            if (!o) { out.levels[k] = r; continue; }
+            const secs = Math.min(o.seconds || Infinity, r.seconds || Infinity);
+            out.levels[k] = { ...o, ...r, stars: Math.max(o.stars || 0, r.stars || 0) };
+            if (isFinite(secs)) out.levels[k].seconds = secs; else delete out.levels[k].seconds;
+        }
+        if (mine.arrived != null || theirs.arrived != null) out.arrived = Math.max(mine.arrived ?? -1, theirs.arrived ?? -1);
+        if (mine.storySeen || theirs.storySeen) out.storySeen = true;
+        if (mine.heists || theirs.heists) out.heists = { ...(mine.heists || {}), ...(theirs.heists || {}) };
+        if (mine.visited || theirs.visited) out.visited = { ...(mine.visited || {}), ...(theirs.visited || {}) };
+        if (mine.specials || theirs.specials) {                                       // attempts only ever go up
+            out.specials = { ...(mine.specials || {}), ...(theirs.specials || {}) };
+            for (const [k, v] of Object.entries<any>(mine.specials || {})) if (typeof v === "number" && typeof out.specials[k] === "number") out.specials[k] = Math.max(v, out.specials[k]);
+        }
+        for (const k of OWN) { if (k in mine) out[k] = mine[k]; else delete out[k]; }
+        return out;
+    }
+    const canon = v => (Array.isArray(v) ? `[${v.map(canon).join(",")}]` : v && typeof v === "object" ? `{${Object.keys(v).sort().map(k => JSON.stringify(k) + ":" + canon(v[k])).join(",")}}` : JSON.stringify(v));
+    const shared = d => { const c = { ...d }; for (const k of OWN) delete c[k]; return canon(c); };
+    addEventListener("storage", e => {
+        if (e.key !== "schmoll.campaign" || e.newValue == null) return;
+        let theirs;
+        try { theirs = JSON.parse(e.newValue); } catch (err) { return; }
+        if (!theirs || typeof theirs !== "object") return;
+        const merged = mergeCampaign(data, theirs);
+        for (const k of Object.keys(data)) if (!(k in merged)) delete data[k];
+        Object.assign(data, merged);
+        if (shared(merged) !== shared(theirs)) save();
+    });
+    const keyOf = (world, level) => world + "-" + level;
+    data.coins = data.coins || 0;
+    data.owned = data.owned || {};
+    data.items = data.items || {};
+
+    let map = null, full = null, loading = null;
+    // A secret world (SECRETS) opens by itself once its parent world's boss is beaten (or with Unlock All): the Rift
+    // with its arrival scene (playRiftArrival), the others with the scene of their boss taking that world's page
+    // (heist.js). Until then it isn't on the map. map is what's shown; full has them all.
+    // TEST_SECRET_OPEN: true puts every secret world on the map and opens its first level (for testing;
+    // false for everyone else).
+    const TEST_SECRET_OPEN = false;
+    // the Void beaten (or Unlock All), ignoring TEST_SECRET_OPEN: what the credits
+    // go by, so they never give the rift or the angel away
+    const secretEarned = () => !!(data.betaUnlock || (data.levels && data.levels["space-5"]));
+    // secretOpen() with no world asks about the Celestial Rift
+    const secretOpen = (world = "rift") => {
+        if (world === REMIX.world) return remixOn();
+        if (TEST_SECRET_OPEN || data.betaUnlock) return true;
+        const sec = SECRETS.find(x => x.world === world);
+        return !!sec && !!(data.levels && data.levels[keyOf(sec.parent, 5)]);
+    };
+    const isSecretWorld = world => SECRETS.some(x => x.world === world);
+    // The made-over world (the server marks it "remix": the world whose place it takes). Once the next world's level 4
+    // is open (or with Unlock All), Glitch supercharges the next time the Atlas opens, takes the Arcade's page back
+    // (data.heists: the scene has been seen) and Neon Overdrive stands where the Neon Arcade was. Both looks stay in
+    // the world picker. Its 5 levels count instead of the Arcade's, so the totals are 5 short until they're cleared.
+    const REMIX = { world: "overdrive", of: "arcade", after: "library-3" };
+    const remixDue = () => !!(data.betaUnlock || (data.levels && data.levels[REMIX.after]));
+    const remixOn = () => remixDue() && !!(data.heists && data.heists[REMIX.world]);
+    const remixPending = () => !!(full && full.some(s => s.world === REMIX.world) && Worlds.byId[REMIX.world] && remixDue() && !remixOn());
+    const glitched = () => remixOn() && !(data.levels && data.levels[keyOf(REMIX.world, 5)]);     // the counts are short
+    const isRemix = world => world === REMIX.world;
+    // worlds with a corruption meter and four abilities, and worlds that aren't to be shown yet
+    const corrupts = world => isSecretWorld(world) || isRemix(world);
+    const hiddenWorld = world => corrupts(world) && !secretOpen(world);
+    // The pages. Every world of the road has one page of the Everbook. Where a secret world hides behind it, its boss
+    // takes the page as the world's own boss lets go of it, and only beating that one wins it back.
+    //   thiefOf(world)      the secret world whose boss takes world's page (a SECRETS entry), or null
+    //   parentPage(world)   the page a secret world's boss holds (the id of the world it's from), or null
+    //   pageHolder(world)   the world whose boss has world's page right now
+    //   pageWon(world)      it's back in the book
+    const thiefOf = world => SECRETS.find(s => s.parent === world && s.id !== "rift" && built(s)) || null;
+    const parentPage = world => { if (isRemix(world)) return REMIX.of; const s = SECRETS.find(x => x.world === world && x.id !== "rift"); return s ? s.parent : null; };
+    const beaten = world => !!(data.levels && data.levels[keyOf(world, 5)]);
+    const pageHolder = world => { if (world === REMIX.of && remixOn()) return REMIX.world; const t = thiefOf(world); return t && (beaten(world) || beaten(t.world)) ? t.world : world; };
+    const pageWon = world => beaten(pageHolder(world));
+    const pageOf = world => parentPage(world) || world;                 // whose page a world's boss fight is about
+    const pageName = world => (Worlds.byId[world] ? Worlds.byId[world].name : world);
+    // what a beaten world is stamped with
+    const sealText = world => (world === "rift" ? "Rift Sealed" : pageWon(pageOf(world)) ? "Page Won Back" : "Page Taken");
+    const visibleMap = () => {
+        const over = remixOn() && full.find(s => s.remix);
+        return full.filter(s => !s.remix && (!s.secret || secretOpen(s.world))).map(s => (over && s.world === over.remix ? over : s));
+    };
+    // the map grows (the Void just fell): the strip of worlds gets its new tile the next time it's drawn
+    function refreshMap() {
+        if (!full) return false;
+        const next = visibleMap();
+        if (map && next.length === map.length && next.every((s, i) => s === map[i])) return false;
+        map = next;
+        return true;
+    }
+    function fetchMap() {
+        if (map) return Promise.resolve(map);
+        if (!loading) {
+            loading = U.fetchJson<any>("/api/campaign/map")
+                .then(list => { full = list.filter(s => Worlds.byId[s.world]); map = visibleMap(); migrate(); return map; })
+                .catch(err => { loading = null; throw err; });
+        }
+        return loading;
+    }
+
+    const sizeOf = (s, level) => (s.sizes ? s.sizes[level - 1] : 5);
+    // a world's levels: 1-4 and the boss (5); the secret world has only 1-3 and the boss (Campaign.java levelList)
+    const LV = si => (map && map[si] && map[si].levelList) || [1, 2, 3, 4, 5];
+    const prevLevel = (si, l) => { const list = LV(si), i = list.indexOf(l); return i > 0 ? list[i - 1] : null; };
+    const nextLevel = (si, l) => { const list = LV(si), i = list.indexOf(l); return i >= 0 && i < list.length - 1 ? list[i + 1] : null; };
+    const MAIN = 15;                          // the Everbook's 15 worlds: boss difficulty is measured along these
+    const isSecret = si => !!(map && map[si] && map[si].secret);
+    const worldTag = si => (isSecret(si) ? "SECRET WORLD" : `WORLD ${si + 1}`);
+    const phase2Of = s => (s && s.phase2 ? s.phase2 : ["challenge", 6]);          // a boss's second puzzle: [difficulty, size]
+    // every puzzle after a boss's first: [[difficulty, size], ...] (how many phases each boss has: Campaign.phases)
+    const laterPhases = s => (s && s.phases ? s.phases : [phase2Of(s)]);
+    // The puzzle pool: every level has
+    // POOL ready-made puzzles with the same settings (Campaign.VARIANTS, PuzzleBatch.java), and every fresh start of a
+    // level picks one at random, never one of the last RECENT you played there (so losing or replaying always brings a
+    // new board and new clues). data.picks: each level's current one; data.recent: the last few.
+    const POOL = 25, RECENT = 6;
+    function newPick(world, level) {
+        const k = keyOf(world, level), recent = ((data.recent = data.recent || {})[k]) || [];
+        const all = [...Array(POOL).keys()], choices = all.filter(v => !recent.includes(v));
+        const v = U.pick(choices.length ? choices : all);
+        (data.picks = data.picks || {})[k] = v;
+        data.recent[k] = [...recent, v].slice(-RECENT);
+        save();
+        return v;
+    }
+    const tryOf = (world, level) => { const v = (data.picks || {})[keyOf(world, level)]; return v == null ? newPick(world, level) : v; };
+    const playedBefore = (world, level) => (((data.recent || {})[keyOf(world, level)]) || []).length > 1;
+    // Lessons. Every level teaches one skill (Lesson.java on the server): its clues train it, and its
+    // third star is a goal that fits it.
+    const lessonOf = (si, level) => (map && map[si] && map[si].lessons ? map[si].lessons[level - 1] : null);
+    // the third star's goal: [text, check(game, puzzle)]
+    function starGoal(lesson, d, size) {
+        const p = par(d, size), t = k => Math.round(p * k / 5) * 5;
+        switch (lesson && lesson.star) {
+            case "brisk": return [`Finish Under ${U.fmtTime(t(0.75))}`, g => g.seconds <= t(0.75)];
+            case "fast": return [`Finish Under ${U.fmtTime(t(0.6))} (Speed)`, g => g.seconds <= t(0.6)];
+            // the campaign has no Check or Reveal, so these count wrong letters typed instead
+            case "nocheck": return ["4 Wrong Letters or Fewer", g => (g.typos || 0) <= 4];
+            case "clean": return ["A Clean Solve: 1 Wrong Letter at Most", g => (g.typos || 0) <= 1];
+            default: return [`Finish Under ${U.fmtTime(p)}`, g => g.seconds <= p];
+        }
+    }
+    const record = (si, level) => data.levels[keyOf(map[si].world, level)];
+    const cleared = (si, level) => !!(map && map[si] && record(si, level));
+    function unlocked(si, level) {
+        if (data.betaUnlock) return true;                          // the beta's Unlock All button (see BETA below)
+        if (si === 0 && level === 1) return true;
+        if (TEST_SECRET_OPEN && level === 1 && map[si].secret) return true;      // (testing: see TEST_SECRET_OPEN)
+        if (level > 1) return cleared(si, prevLevel(si, level) || level - 1);
+        if (map[si].secret) return secretOpen(map[si].world);
+        if (map[si].remix) return true;                            // it only stands on the map once it has appeared
+        return si > 0 && roadCleared(si - 1);
+    }
+    // the road goes on past world si: its boss is beaten (a made-over world: the boss that stood there will do)
+    const roadCleared = si => cleared(si, 5) || !!(map[si] && map[si].remix && data.levels[keyOf(map[si].remix, 5)]);
+    const sectionOpen = si => unlocked(si, 1);
+    // where the player is: the first level not cleared yet. A made-over world whose old boss was beaten is a trip back:
+    // the road goes on without it, and it comes up once everything else is done
+    function frontier() {
+        const first = side => { for (let si = 0; si < map.length; si++) if (!!(map[si].remix && roadCleared(si)) === side) for (const l of LV(si)) if (!cleared(si, l)) return { si, level: l }; return null; };
+        return first(false) || first(true) || { si: map.length - 1, level: 5 };
+    }
+    function totals() {
+        let levels = 0, stars = 0;
+        for (const [k, r] of Object.entries<any>(data.levels)) { if (!counts(k.slice(0, k.lastIndexOf("-")))) continue; levels++; stars += r.stars || 0; }
+        return { levels, stars, max: map ? map.reduce((n, s, si) => n + LV(si).length, 0) : 75 };
+    }
+
+    // does a world's record count toward the totals? (once Neon Overdrive stands there, its levels do, not the Arcade's)
+    const counts = world => (world === REMIX.of ? !remixOn() : isRemix(world) ? remixOn() : true);
+
+    // ---------------------------------------------------------------------------------------------
+    // The look of each world's island: its ground and sides, its road, its own colour, its scenery
+    // ---------------------------------------------------------------------------------------------
+    const BIOMES = {
+        paper:    { hill: "#e8dcc0", ground: "#fffaf0", path: "#2f6fd6", node: "#e2483c", prop: "doodle" },
+        garden:   { hill: "#78c267", ground: "#9bd67f", path: "#e0bb83", node: "#ff5f98", prop: "flower" },
+        squirrel: { hill: "#c26b33", ground: "#d99a55", path: "#f6e3bd", node: "#b5521f", prop: "oak" },
+        candy:    { hill: "#ff9ccf", ground: "#ffc4e3", path: "#ffffff", node: "#ff3f9a", prop: "lolly" },
+        ocean:    { hill: "#2f9fc7", ground: "#47b4d4", path: "#ffe7a8", node: "#ff7a59", prop: "coral" },
+        snow:     { hill: "#b4cdea", ground: "#f2f7ff", path: "#8fb3dc", node: "#3f7fd8", prop: "pine" },
+        rain:     { hill: "#6d7d91", ground: "#8493a5", path: "#ffd34d", node: "#ffc93a", prop: "umbrella" },
+        sky:      { hill: "#cfe6f7", ground: "#f4fbff", path: "#ffb04d", node: "#ff7a59", prop: "cloud" },
+        desert:   { hill: "#df9f55", ground: "#efc27e", path: "#9c5b2e", node: "#2f8f9d", prop: "cactus" },
+        carnival: { hill: "#6fbd5c", ground: "#8fd07a", path: "#fff1d0", node: "#e2483c", prop: "tent" },
+        arcade:   { hill: "#3a0d6b", ground: "#220a48", path: "#2bf0ff", node: "#ff2bd6", prop: "pixel" },
+        overdrive:{ hill: "#2a0712", ground: "#12040e", path: "#f6ff3a", node: "#ff2a4d", prop: "surge" },
+        robot:    { hill: "#3f4855", ground: "#6a7583", path: "#ffc43d", node: "#ff7a1a", prop: "gear" },
+        library:  { hill: "#3d2546", ground: "#5a3a28", path: "#e8c37a", node: "#7fe0c4", prop: "books" },
+        volcano:  { hill: "#2e1c1c", ground: "#3d2a26", path: "#ff8a2a", node: "#ffcf3f", prop: "cone" },
+        space:    { hill: "#151b40", ground: "#0e1230", path: "#b18cff", node: "#ffe066", prop: "planet" },
+        rift:     { hill: "#2a1050", ground: "#170a36", path: "#ffd06b", node: "#e8c66a", prop: "ruin" },
+        hollow:   { hill: "#4e2c14", ground: "#7a4a24", path: "#ffd27a", node: "#2f9e7a", prop: "fungus" },
+        atlantis: { hill: "#12466a", ground: "#d9e6ee", path: "#d9a93a", node: "#1f8fb8", prop: "column" },
+        dunes:    { hill: "#b0753a", ground: "#e8b66d", path: "#8a5424", node: "#2f8f9d", prop: "relic" },
+        cave:     { hill: "#1a0e10", ground: "#2a1612", path: "#ff6a1f", node: "#ffb02e", prop: "crystal" }
+    };
+    const biome = world => BIOMES[world] || BIOMES.paper;
+    const INK = "#2b2233";
+    // little pictures for each world's scenery, standing on 0,0
+    const pick3 = (r, list) => list[Math.floor(r() * list.length)];
+    function flower(r) {
+        const c = pick3(r, ["#ff6fa0", "#ffd23f", "#ffffff", "#b98cff"]);
+        return `<path d="M0 0v-26" stroke="#3f8a34" stroke-width="3"/>` + [0, 72, 144, 216, 288].map(a => `<circle cx="${(Math.cos(a * Math.PI / 180) * 7).toFixed(1)}" cy="${(-30 + Math.sin(a * Math.PI / 180) * 7).toFixed(1)}" r="6" fill="${c}"/>`).join("") + `<circle cy="-30" r="4.5" fill="#ffb21e"/>`;
+    }
+    function starPath(cx, cy, r1, r2, n) {
+        let d = "";
+        for (let i = 0; i < n * 2; i++) {
+            const a = -Math.PI / 2 + (i * Math.PI) / n, rr = i % 2 ? r2 : r1;
+            d += (i ? "L" : "M") + (cx + Math.cos(a) * rr).toFixed(1) + " " + (cy + Math.sin(a) * rr).toFixed(1);
+        }
+        return d + "z";
+    }
+    const PROPS = {
+        doodle: r => pick3(r, [
+            `<g transform="rotate(${(r() * 50 - 25).toFixed(0)})"><rect x="-5" y="-62" width="10" height="46" fill="#ffd23f" stroke="${INK}" stroke-width="1.5"/><path d="M-5-16L0 0 5-16z" fill="#f2d2a2" stroke="${INK}" stroke-width="1.5"/><rect x="-5" y="-69" width="10" height="7" fill="#ff8fa3" stroke="${INK}" stroke-width="1.5"/></g>`,
+            `<path d="${starPath(0, -22, 18, 8, 5)}" fill="none" stroke="#e2483c" stroke-width="2.5" stroke-linejoin="round"/>`,
+            `<circle cy="-12" r="12" fill="#fff" stroke="#9aa3b5" stroke-width="1.5"/><path d="M-7-16l6 4 5-7M-4-6l8-3" stroke="#9aa3b5" stroke-width="1.2" fill="none"/>`]),
+        flower: r => r() < 0.6 ? flower(r) : `<g fill="#5fae4c"><circle cx="-12" cy="-12" r="13"/><circle cx="10" cy="-14" r="15"/><circle cy="-24" r="13"/></g><circle cx="4" cy="-20" r="3" fill="#ff5f98"/>`,
+        oak: r => r() < 0.75
+            ? `<rect x="-5" y="-34" width="10" height="34" rx="3" fill="#7a4a2a"/><g fill="${pick3(r, ["#e8792b", "#d9542a", "#f2a93b"])}"><circle cx="-15" cy="-44" r="18"/><circle cx="13" cy="-46" r="18"/><circle cy="-62" r="20"/></g>`
+            : `<ellipse cy="-9" rx="8" ry="10" fill="#b9773e"/><path d="M-10-14a10 7 0 0 1 20 0z" fill="#6e4429"/><path d="M0-21v-4" stroke="#6e4429" stroke-width="2"/>`,
+        lolly: r => r() < 0.55
+            ? `<rect x="-2" y="-46" width="4" height="46" fill="#fff" stroke="#e7c9d8"/><circle cy="-56" r="16" fill="${pick3(r, ["#ff6fb4", "#7ad7ff", "#ffd23f"])}"/><path d="M0-56m-10 0a10 10 0 1 0 10-10" stroke="#fff" stroke-width="4" fill="none"/>`
+            : `<path d="M0 0V-44a10 10 0 0 1 20 0" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M0 0V-44a10 10 0 0 1 20 0" stroke="#ff4b6e" stroke-width="8" fill="none" stroke-dasharray="7 7" stroke-linecap="butt"/>`,
+        coral: r => r() < 0.6
+            ? `<path d="M0 0V-30M0-16L-13-34M0-22L12-42M12-42v-8M-13-34l-4-8" stroke="${pick3(r, ["#ff7a8a", "#ff9f45", "#c86bff"])}" stroke-width="6" stroke-linecap="round" fill="none"/>`
+            : `<path d="M0 0c-8-12 8-22 0-34s8-20 2-28" stroke="#2f9e6b" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="10" cy="-40" r="3" fill="none" stroke="#fff" opacity=".7"/><circle cx="14" cy="-52" r="2" fill="none" stroke="#fff" opacity=".7"/>`,
+        pine: r => r() < 0.8
+            ? `<rect x="-4" y="-14" width="8" height="14" fill="#6b4a3a"/><path d="M0-72L-19-38H19zM0-54L-25-14H25z" fill="#2f6f5a"/><path d="M0-72l-8 14h16zM0-54l-9 14h18z" fill="#fff"/>`
+            : `<circle cy="-12" r="13" fill="#fff" stroke="#c6d6ea" stroke-width="2"/><circle cy="-33" r="10" fill="#fff" stroke="#c6d6ea" stroke-width="2"/><path d="M0-32l7 2-7 2z" fill="#ff9f2e"/><circle cx="-3" cy="-36" r="1.5" fill="${INK}"/><circle cx="3" cy="-36" r="1.5" fill="${INK}"/>`,
+        umbrella: r => r() < 0.5
+            ? `<rect x="-3" y="-70" width="6" height="70" fill="#3b4250"/><circle cy="-74" r="9" fill="#ffe28a"/><circle cy="-74" r="20" fill="#ffe28a" opacity=".25"/>`
+            : `<path d="M0 0v-40" stroke="${INK}" stroke-width="2.5"/><path d="M-24-40a24 18 0 0 1 48 0z" fill="${pick3(r, ["#ffc93a", "#ff5c6c", "#4fa3e8"])}"/><ellipse cx="0" cy="2" rx="20" ry="4" fill="#5b6a7c" opacity=".6"/>`,
+        cloud: r => r() < 0.6
+            ? `<g fill="#fff"><circle cx="-16" cy="-10" r="13"/><circle cx="2" cy="-18" r="17"/><circle cx="20" cy="-9" r="12"/><rect x="-28" y="-12" width="58" height="12" rx="6"/></g>`
+            : `<ellipse cy="-58" rx="16" ry="19" fill="${pick3(r, ["#ff5c6c", "#ffc93a", "#7a5cff"])}"/><path d="M-10-44l6 16M10-44l-6 16" stroke="#7a4a2a" stroke-width="1.5"/><rect x="-6" y="-28" width="12" height="9" rx="2" fill="#9c6a3c"/>`,
+        cactus: r => r() < 0.7
+            ? `<path d="M0 0v-56M0-30h-14v-14M0-38h12v-14" stroke="#4f9a4a" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+            : `<path d="M-36 0L0-42 36 0z" fill="#d9a35a"/><path d="M0-42L36 0H10z" fill="#b9823f"/>`,
+        tent: r => r() < 0.65
+            ? `<path d="M-28 0L0-46 28 0z" fill="#fff"/><path d="M0-46L-16 0h10L0-46 6 0h10z" fill="#e2483c"/><path d="M0-46v-12" stroke="${INK}" stroke-width="2"/><path d="M0-58l12 4-12 4z" fill="#ffd23f"/>`
+            : `<path d="M0 0v-36" stroke="#9aa3b5" stroke-width="1.5"/><ellipse cy="-46" rx="10" ry="12" fill="${pick3(r, ["#ff5c6c", "#4fa3e8", "#ffd23f"])}"/>`,
+        pixel: r => r() < 0.5
+            ? `<g fill="none" stroke="${pick3(r, ["#2bf0ff", "#ff2bd6", "#ffe066"])}" stroke-width="3"><rect x="-16" y="-32" width="32" height="32"/><rect x="-8" y="-52" width="16" height="16"/></g>`
+            : `<g fill="#7dff6b"><rect x="-12" y="-24" width="24" height="12"/><rect x="-16" y="-20" width="4" height="12"/><rect x="12" y="-20" width="4" height="12"/><rect x="-8" y="-30" width="4" height="6"/><rect x="4" y="-30" width="4" height="6"/><rect x="-10" y="-12" width="6" height="6"/><rect x="4" y="-12" width="6" height="6"/></g><g fill="#220a48"><rect x="-6" y="-21" width="4" height="4"/><rect x="2" y="-21" width="4" height="4"/></g>`,
+        gear: r => r() < 0.6
+            ? `<g transform="translate(0 -22)"><circle r="17" fill="none" stroke="#a7b2c0" stroke-width="9" stroke-dasharray="6.5 5"/><circle r="13" fill="#a7b2c0"/><circle r="5" fill="#3f4855"/></g>`
+            : `<path d="M-30 0v-26h26v-18" stroke="#b07a3a" stroke-width="9" fill="none" stroke-linejoin="round"/><circle cx="-4" cy="-44" r="6" fill="#d9a05a"/>`,
+        books: r => r() < 0.65
+            ? [0, 1, 2, 3].slice(0, 2 + Math.floor(r() * 3)).map(i => `<rect x="${-18 + (r() - 0.5) * 6}" y="${-12 * (i + 1)}" width="36" height="11" rx="2" fill="${pick3(r, ["#b8483a", "#3f6fb3", "#4f9a5a", "#c9902f", "#7a4fa3"])}"/>`).join("")
+            : `<rect x="-5" y="-26" width="10" height="26" fill="#f4ead2"/><ellipse cy="-32" rx="4" ry="7" fill="#ffcf3f"/><circle cy="-30" r="14" fill="#ffcf3f" opacity=".2"/>`,
+        cone: r => r() < 0.55
+            ? `<path d="M-34 0L-10-40h20L34 0z" fill="#4a2f2a"/><path d="M-10-40h20l-4 8h-12z" fill="#ff8a2a"/><circle cx="4" cy="-52" r="8" fill="#6d5a58" opacity=".7"/><circle cx="-4" cy="-64" r="10" fill="#6d5a58" opacity=".5"/>`
+            : `<path d="M-16 0l4-16 12-6 14 8 2 14z" fill="#2a1d1b"/><ellipse cx="20" cy="2" rx="14" ry="4" fill="#ff7a1f" opacity=".85"/>`,
+        // Neon Overdrive: sparking coils, blown screens and snapped cables
+        surge: r => pick3(r, [
+            `<rect x="-5" y="-40" width="10" height="40" fill="#3a1636"/><path d="M-9-8h18M-8-18h16M-7-28h14" stroke="#f6c832" stroke-width="4"/><circle cy="-48" r="9" fill="#a83a6a"/><path d="M0-57l-9-9 6-2-5-10M7-53l11-5-2-6 10-4" fill="none" stroke="#f6ff3a" stroke-width="2.5"/>`,
+            `<g transform="rotate(${(r() * 24 - 12).toFixed(0)})"><rect x="-18" y="-46" width="36" height="46" rx="4" fill="#24102a" stroke="#ff2a4d" stroke-width="2.5"/><rect x="-12" y="-39" width="24" height="18" fill="#3a0a1c"/><path d="M-12-30l7-4 4 8 6-10 7 5" fill="none" stroke="#23f0ff" stroke-width="2"/><path d="M-12-13h24M-12-8h24" stroke="#f6c832" stroke-width="2"/></g>`,
+            `<path d="M-30 0C-24-26-8 4 2-22S18-34 20-44" fill="none" stroke="#6a2450" stroke-width="7" stroke-linecap="round"/><path d="M20-44l8-9-3 11 11-3" fill="none" stroke="#23f0ff" stroke-width="2.5"/><circle cx="20" cy="-44" r="4" fill="#f6ff3a"/>`]),
+        // the Celestial Rift: broken marble columns with gold, and black and white feathers
+        ruin: r => r() < 0.6
+            ? `<rect x="-9" y="-58" width="18" height="58" fill="#cfc4e6"/><path d="M-9 -58 L-3 -66 L3 -60 L9 -68 L9 -58Z" fill="#cfc4e6"/><path d="M-4 -56V-2M2 -56V-2" stroke="#8a7cae" stroke-width="1.4"/><rect x="-13" y="-4" width="26" height="6" fill="#e8c66a"/>`
+            : `<path d="M0 -26 Q9 -12 4 6 L0 10 L-4 6 Q-9 -12 0 -26Z" fill="${pick3(r, ["#ffffff", "#1c1230"])}" stroke="#9b6bff" stroke-width="1.5"/><path d="M0 -22V9" stroke="#9b6bff" stroke-width="1"/>`,
+        // the secret worlds: glowing mushrooms, marble columns, sunken relics, obsidian crystals
+        fungus: r => r() < 0.65
+            ? `<path d="M-2 0v-16h4V0z" fill="#e8dcc8"/><path d="M-16-14a16 13 0 0 1 32 0z" fill="${pick3(r, ["#7dffd4", "#ffd36b", "#9ff0ff"])}"/><circle cx="-6" cy="-20" r="2.5" fill="#fff" opacity=".7"/><circle cx="5" cy="-18" r="2" fill="#fff" opacity=".6"/>`
+            : `<ellipse cy="-9" rx="8" ry="10" fill="#b9773e"/><path d="M-10-14a10 7 0 0 1 20 0z" fill="#6e4429"/>`,
+        column: r => r() < 0.6
+            ? `<rect x="-8" y="-${50 + Math.floor(r() * 16)}" width="16" height="66" fill="#eef4f8" stroke="#9bb8c8" stroke-width="1.5"/><rect x="-12" y="-4" width="24" height="5" fill="#d9a93a"/><path d="M-3-44V-4M3-44V-4" stroke="#b6ccd8" stroke-width="1.4"/>`
+            : `<path d="M0 0c-6-12 6-22 0-34s6-20 2-28" stroke="#2f9e6b" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+        relic: r => r() < 0.55
+            ? `<rect x="-9" y="-40" width="18" height="40" fill="#b0753a"/><rect x="-13" y="-46" width="26" height="7" fill="#9a6530"/><path d="M-13 0h26" stroke="#e8b66d" stroke-width="6"/>`
+            : `<path d="M-30 0L0-30 30 0z" fill="#d9a35a"/><path d="M0-30L30 0H10z" fill="#b9823f"/>`,
+        crystal: r => r() < 0.6
+            ? `<path d="M0-46L10-14 0 0-10-14z" fill="#3a2a5a" stroke="#ff8a4a" stroke-width="1.5"/><path d="M12-30L18-10 12 0 6-10z" fill="#2a1e44" stroke="#ff8a4a" stroke-width="1"/>`
+            : `<path d="M-16 0l4-16 12-6 14 8 2 14z" fill="#2a1d1b"/><ellipse cx="16" cy="2" rx="12" ry="3.5" fill="#ff7a1f" opacity=".85"/>`,
+        planet: r => r() < 0.5
+            ? `<circle cy="-30" r="16" fill="${pick3(r, ["#ff9f6b", "#6bd0ff", "#b18cff"])}"/><ellipse cy="-30" rx="28" ry="6" fill="none" stroke="#ffe066" stroke-width="2.5" transform="rotate(-15 0 -30)"/>`
+            : `<path d="${starPath(0, -20, 9, 3, 4)}" fill="#fff"/>`
+    };
+
+    const bossOf = world => Bosses.info(world);
+    const bossSvg = (world, cls = "") => Bosses.svg(world, cls);
+
+    // ---------------------------------------------------------------------------------------------
+    // The stage: one world at a time on its own scene (the page's background), with its road of five stops.
+    // data.section is the world on stage, data.sel the stop whose page is open beside it.
+    // ---------------------------------------------------------------------------------------------
+    const view = $("#campaign-view"), stage = $("#cm-stage"), stopsEl = $("#cm-stops"), heroLayer = $("#cm-hero-layer");
+    const pageEl = $("#cm-detail"), medalEl = $("#cm-medal");
+    const phone = matchMedia("(max-width: 760px)");
+    const icon = U.icon;
+    let staged = false;                         // the stage has been drawn at least once
+    // Where the five stops stand, in % of the island's top: the road starts at the near edge and winds back to the
+    // boss at the far end. Every other world winds the other way, and each has its own small bends.
+    const CLIMB = [[22, 90], [72, 73], [27, 55], [71, 38], [50, 14]];
+    function spots(si) {
+        const r = U.rng(si * 31 + 5);
+        return CLIMB.map(([x, y], i) => [(si % 2 ? 100 - x : x) + (i < 4 ? (r() - 0.5) * 9 : 0), y + (i < 4 ? (r() - 0.5) * 5 : 0)]);
+    }
+    // the island's slab: its top and the layers of its side
+    const slab = $("#cm-slab"), isle = $("#cm-isle"), plane = $("#cm-plane");
+    slab.append(...Array.from({ length: 8 }, (_, n) => U.el("i", { class: n === 0 ? "top" : "", style: { "--n": n } })));
+    isle.addEventListener("animationend", e => { if (e.target === isle) isle.classList.remove("sail-in"); });
+    // The island is painted like the Atlas (isle-paint.js, in a worker): its ground, the rock hanging under it, and the
+    // landmarks standing on it. Small scenery stands among them, away from the road (the same for a world every time).
+    const groundEl = U.el("canvas", { class: "ws-ground", width: 1200, height: 1000, "aria-hidden": "true" });
+    const underEl = U.el("canvas", { class: "ws-under", width: 1400, height: 790, "aria-hidden": "true" });
+    slab.firstElementChild.append(groundEl);
+    plane.insertBefore(underEl, plane.firstChild);
+    // The rock stands upright from the slab's widest line, and the slab's front rim is drawn 490 of its 790 rows down.
+    // Where that rim falls on screen depends on the island's size, so the rock's height is worked out from the tilt
+    // and the perspective (the numbers match .ws-isle, .ws-plane and .ws-slab).
+    function fitUnder() {
+        const h = plane.offsetHeight;
+        if (!h) return;
+        const tilt = 57 * Math.PI / 180, far = 1400, eye = isle.clientHeight * 0.08, middle = plane.offsetTop + h / 2;
+        const seen = (y, z) => { const depth = far / (far - (y * Math.sin(tilt) + z * Math.cos(tilt))); return [eye + (middle + y * Math.cos(tilt) - z * Math.sin(tilt) - eye) * depth, depth]; };
+        const [line, scale] = seen(-0.06 * h, -56), [rim] = seen(0.5 * h, -56);
+        underEl.style.height = Math.round((rim - line) / scale * 790 / 490) + "px";
+    }
+    new ResizeObserver(fitUnder).observe(plane);
+    function isleJob(si) {
+        const b = biome(map[si].world), pts = spots(si), road = [];
+        for (let i = 0; i <= (pts.length - 1) * 16; i++) { const [x, y] = roadPoint(pts, i / 16); road.push([10 + x * 0.8, 9 + y * 0.82]); }       // (in % of the top)
+        return { world: map[si].world, seed: si + 1, ground: b.ground, hill: b.hill, path: b.path, road, ...IslePaint.layout(si + 1, road) };
+    }
+    const isleArt = new Map<any, any>();                  // world -> a promise of its pictures; the last few are kept
+    let painter = null, painterBroken = false, paintId = 0;
+    const paintWaiting = new Map<any, any>();
+    function paintInPage(job) { return new Promise<any>((resolve, reject) => setTimeout(() => { try { resolve(IslePaint.paint(job)); } catch (err) { reject(err); } }, 30)); }
+    function paintInWorker(job) {
+        if (painterBroken || typeof Worker !== "function" || typeof OffscreenCanvas !== "function") return paintInPage(job);
+        if (!painter) {
+            const broke = () => { painterBroken = true; if (painter) painter.terminate(); painter = null; paintWaiting.forEach(w => paintInPage(w.job).then(w.resolve, w.reject)); paintWaiting.clear(); };
+            try { painter = new Worker("js/isle-paint.js"); } catch (err) { painterBroken = true; return paintInPage(job); }
+            painter.onerror = broke;
+            painter.onmessage = e => {
+                const w = paintWaiting.get(e.data.id);
+                if (!w) return;
+                paintWaiting.delete(e.data.id);
+                if (e.data.error) { console.error("island", e.data.error); paintInPage(w.job).then(w.resolve, w.reject); } else w.resolve(e.data);
+            };
+        }
+        return new Promise<any>((resolve, reject) => { const id = ++paintId; paintWaiting.set(id, { job, resolve, reject }); painter.postMessage({ id, ...job }); });
+    }
+    function isleArtFor(si, job = isleJob(si)) {
+        const key = map[si].world;
+        let art = isleArt.get(key);
+        if (art) isleArt.delete(key);
+        else { art = paintInWorker(job); art.catch(() => isleArt.delete(key)); }
+        isleArt.set(key, art);
+        while (isleArt.size > 5) {
+            const [old, pictures] = isleArt.entries().next().value;
+            isleArt.delete(old);
+            pictures.then(p => [p.top, p.under, ...p.marks].forEach(b => b.close && b.close()), () => {});
+        }
+        return art;
+    }
+    function putPicture(el, picture) { const g = el.getContext("2d"); g.clearRect(0, 0, el.width, el.height); g.drawImage(picture, 0, 0); }
+    function drawProps(si) {
+        const box = $("#cm-props"), world = map[si].world, b = biome(world);
+        for (const k of ["ground", "hill", "path"]) plane.style.setProperty("--" + k, b[k]);
+        if (box.dataset.for === world) return;
+        box.dataset.for = world;
+        plane.classList.remove("painted");
+        const r = U.rng(si * 131 + 17), job = isleJob(si);
+        // (the scenery's box is the road's: 80% of the top across and 82% down, from 10% and 9%)
+        const place = (p, k) => ({ "--x": ((p.x - 10) / 0.8).toFixed(1) + "%", "--y": ((p.y - 9) / 0.82).toFixed(1) + "%", "--k": k.toFixed(2) });
+        const marks = job.marks.map(m => U.el("canvas", { class: "ws-prop ws-mark", width: 400, height: 440, "aria-hidden": "true", style: place(m, m.k) }));
+        box.replaceChildren(...marks, ...job.props.map(p => U.el("div", { class: "ws-prop", style: place(p, p.k), html: `<svg viewBox="-40 -84 80 88" aria-hidden="true">${PROPS[b.prop](r)}</svg>` })));
+        isleArtFor(si, job).then(art => {
+            if (box.dataset.for !== world || !marks.every(m => m.isConnected)) return;
+            putPicture(groundEl, art.top);
+            putPicture(underEl, art.under);
+            marks.forEach((m, i) => putPicture(m, art.marks[i]));
+            plane.classList.add("painted");
+            // the islands either side are painted next, ready for the trip
+            const idle = window.requestIdleCallback || (f => setTimeout(f, 500));
+            idle(() => { if (box.dataset.for !== world || U.view() !== "campaign") return; for (const k of [1, -1]) { const n = neighbour(si, k); if (map[n] && sectionOpen(n)) isleArtFor(n); } });
+        }, err => console.error("island", err));
+    }
+    // The road is a smooth curve through the stops (Catmull-Rom, as cubic Béziers). u counts stops along it: 0 is the
+    // first stop, 1.5 is halfway between the second and the third.
+    function roadPoint(pts, u) {
+        const i = U.clamp(Math.floor(u), 0, pts.length - 2), t = U.clamp(u - i, 0, 1), k = 1 - t;
+        const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+        const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+        return [0, 1].map(a => k * k * k * p1[a] + 3 * k * k * t * c1[a] + 3 * k * t * t * c2[a] + t * t * t * p2[a]);
+    }
+    function roadPath(pts, upTo = pts.length - 1) {
+        if (upTo <= 0) return "";
+        let d = "";
+        for (let u = 0; u < upTo; u += 0.04) { const [x, y] = roadPoint(pts, u); d += (d ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2); }
+        const [x, y] = roadPoint(pts, upTo);
+        return d + "L" + x.toFixed(2) + " " + y.toFixed(2);
+    }
+    const reachedIn = si => LV(si).filter(l => unlocked(si, l)).length;        // how many of a world's stops are open
+    function setRoad(si, reached) {
+        const pts = spots(si), whole = roadPath(pts);
+        $("#cm-road-bed").setAttribute("d", whole);
+        $("#cm-road-ahead").setAttribute("d", whole);
+        const done = sectionOpen(si) ? roadPath(pts, reached - 1) : "";
+        $("#cm-road-done").setAttribute("d", done);
+        $("#cm-road-flow").setAttribute("d", done);
+    }
+    const starRow = (n, cls = "") => { const box = U.el("span", { class: "ws-stars " + cls, role: "img", "aria-label": `${n} of 3 stars` }); for (let i = 0; i < 3; i++) box.append(icon("star", i < n ? "on" : "off")); return box; };
+    const worldStars = si => LV(si).reduce((n, l) => n + ((record(si, l) || {}).stars || 0), 0);
+    const levelName = (si, l) => (l === 5 ? bossOf(map[si].world).name : (lessonOf(si, l) ? lessonOf(si, l).name : label(map[si].levels[l - 1], sizeOf(map[si], l))));
+
+    // A world mastered (three stars on every level) pays out once: coins and reward boxes. Also catches worlds
+    // mastered before this existed (the next time the campaign is on screen).
+    const MASTERY = { coins: 150, boxes: 2 };
+    const masteryReward = `${MASTERY.coins} Coins and ${MASTERY.boxes} Reward Boxes`;
+    function claimMastery() {
+        if (!map || typeof Boxes === "undefined") return [];
+        const got = [];
+        map.forEach((s, si) => {
+            if (worldStars(si) < LV(si).length * 3) return;
+            const r = Collection.store();                       // read fresh: another tab may have claimed it
+            if (r.mastered.includes(s.world)) return;
+            r.mastered.push(s.world);
+            Collection.save(r);
+            data.coins = (data.coins || 0) + MASTERY.coins;
+            for (let i = 0; i < MASTERY.boxes; i++) Boxes.add("general", `${Worlds.byId[s.world].name} Mastered`);
+            got.push(s.world);
+        });
+        if (got.length) save();
+        return got;
+    }
+    function announceMastery(got) {
+        if (!got.length) return;
+        FX.toast({ icon: "⭐", kicker: "WORLD MASTERED", title: got.length === 1 ? Worlds.byId[got[0]].name : `${got.length} Worlds`,
+            text: got.length === 1 ? `${masteryReward} are yours.` : `Each pays ${masteryReward.toLowerCase()}.`, ms: 4200 });
+        Sound.play("sparkle");
+    }
+
+    // hold: this stop is drawn as still locked (it's about to open, with its own little show: see openStop)
+    function drawStage({ deal = false, hold = null } = {}) {
+        const si = data.section, s = map[si], pts = spots(si), open = sectionOpen(si), f = frontier();
+        const list = LV(si);
+        setRoad(si, reachedIn(si) - (hold ? 1 : 0));
+        stage.classList.toggle("is-locked", !open);
+        drawProps(si);
+        $("#cm-sky").replaceChildren(U.el("b", { text: Worlds.byId[s.world].name }), U.el("span", { text: isSecret(si) ? "Secret World" : `World ${si + 1} of ${MAIN} · ${bossOf(s.world).name}` }));
+        stopsEl.replaceChildren();
+        list.forEach((l, i) => {
+            const rec = record(si, l), boss = l === 5, isOpen = unlocked(si, l) && l !== hold, isNext = isOpen && !rec && f.si === si && f.level === l;
+            const state = rec ? "done" : isOpen ? "open" : "locked", [x, y] = pts[i], name = levelName(si, l);
+            const stop = U.el("button", { type: "button", class: `ws-stop ${state}${boss ? " boss" : ""}${isNext ? " next" : ""}${l === data.sel ? " sel" : ""}`,
+                style: { "--x": x + "%", "--y": y + "%", "--i": i + 1 }, "data-level": l, "aria-pressed": l === data.sel ? "true" : "false",
+                "aria-label": `${boss ? "Boss: " + name : "Level " + l + ": " + name}, ${rec ? rec.stars + " of 3 stars" : isOpen ? "not played yet" : "locked"}`,
+                onclick: () => pickLevel(l, true) });
+            const disc = U.el("span", { class: "ws-disc" }, boss ? U.el("span", { class: "ws-boss-art", html: bossSvg(s.world) }) : U.el("b", { text: String(l) }));
+            if (state === "locked" && !boss) disc.append(icon("lock", "ws-lock"));
+            // the boss holds its page of the Everbook over its head until you win it back
+            if (boss) disc.append(rec ? U.el("span", { class: "ws-wonmark", title: sealText(s.world) }, icon("check"))
+                : U.el("span", { class: "ws-leaf", title: parentPage(s.world) ? `The ${pageName(parentPage(s.world))} page` : "Its page of the Everbook" }));
+            stopsEl.append(U.el("i", { class: `ws-pad ${state}${boss ? " boss" : ""}${isNext ? " next" : ""}${l === data.sel ? " sel" : ""}`, style: { "--x": x + "%", "--y": y + "%" }, "data-level": l }));
+            if (abilityPrize(si, l)) disc.append(U.el("span", { class: "ws-prize", title: `${rec ? "Unlocked" : "Unlocks"}: ${abilityPrize(si, l).name}` }, icon("bolt")));
+            const tag = U.el("span", { class: "ws-tag" }, U.el("b", { text: name }));
+            tag.append(rec ? starRow(rec.stars) : U.el("small", { text: isNext ? "Next" : boss ? "Boss" : label(s.levels[l - 1], sizeOf(s, l)) }));
+            stop.append(disc, tag);
+            stopsEl.append(stop);
+        });
+        // the world's own stars, and its seal once every one is won
+        const got = worldStars(si), all = list.length * 3;
+        const medal = medalEl;
+        medal.hidden = !open;
+        medal.classList.toggle("full", got >= all);
+        medal.replaceChildren(icon("star"), U.el("b", { text: String(got) }), U.el("span", { text: ` / ${all}` }));
+        if (got >= all || cleared(si, 5)) medal.append(U.el("em", { text: got >= all ? "World Mastered" : sealText(s.world) }));
+        $("#cm-sky").append(medal);
+        // a locked world: what opens it
+        const lockedNote = $("#cm-locked");
+        lockedNote.hidden = open;
+        if (!open) lockedNote.replaceChildren(icon("lock"), U.el("p", { text: `Beat ${bossOf(map[si - 1].world).name} in ${Worlds.byId[map[si - 1].world].name} to open ${Worlds.byId[s.world].name}.` }));
+        for (const [id, k] of [["#cm-prev", -1], ["#cm-next", 1]] as [string, number][]) {
+            const b = $<any>(id), to = neighbour(si, k), there = map[to];
+            b.hidden = !there;
+            if (!there) continue;
+            const name = Worlds.byId[there.world].name, shut = !sectionOpen(to);
+            // (the way to a locked world shows where the road goes, and can't be taken yet)
+            b.disabled = shut;
+            b.replaceChildren(miniIsle(to), U.el("span", { class: "ws-edge-name" }, icon(shut ? "lock" : k < 0 ? "back" : "next"), U.el("span", { text: name })));
+            b.setAttribute("aria-label", `${k < 0 ? "Previous" : "Next"} world: ${name}${shut ? ", locked" : ""}`);
+            b.title = shut ? "Locked" : "";
+        }
+        drawHero();
+        drawGate();
+        if (deal && U.motion() !== "still") U.restart(stage, "deal");
+        staged = true;
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // The bar along the top: Exit, the Atlas (every world), the world on stage, stars, coins, the Everbook
+    // ---------------------------------------------------------------------------------------------
+    $("#cm-exit").prepend(icon("home"));
+    $("#cm-book").prepend(icon("book"));
+    $("#cm-atlas").prepend(icon("map"));
+    function drawBar() {
+        const si = data.section, s = map[si], w = Worlds.byId[s.world], t = totals();
+        $("#cm-name").textContent = w.name;
+        $("#cm-where").textContent = isSecret(si) ? `Secret World · ${bossOf(s.world).name}'s ${s.world === "rift" ? "Prison" : "Lair"}` : `World ${si + 1} of ${MAIN} · ${bossOf(s.world).name}'s World`;
+        $("#cm-total").replaceChildren(icon("star"), U.el("b", { text: String(t.stars) }), U.el("span", { text: ` / ${t.max * 3}` }));
+        $("#cm-total").classList.toggle("glitched", glitched());
+        $("#cm-coins").replaceChildren(icon("coin"), U.el("b", { text: String(data.coins) }));
+        $("#cm-atlas").classList.toggle("gold", map.some((m, i) => secretWaiting(i)));   // (a secret world is waiting somewhere)
+        if (atlasOn) drawAtlasHead();
+    }
+    // the worlds in the order they're shown (the Everbook's contents): the road, with each secret world
+    // right after the world it branches off (map keeps them at the end, where Campaign.java puts them)
+    function shownOrder() {
+        const out = [];
+        map.forEach((s, i) => {
+            if (s.secret) return;
+            out.push(i);
+            for (const sec of SECRETS.filter(x => x.parent === s.world)) { const j = map.findIndex(m => m.world === sec.world); if (j >= 0 && secretStarted(sec.world)) out.push(j); }
+        });
+        return out;
+    }
+    // ---------------------------------------------------------------------------------------------
+    // Your hero (hero.js): made the first time the campaign opens, changed in the Everbook,
+    // standing on the stage at the level it's at and walking the road to the next one. data.hero is its look,
+    // data.heroAt the level it stands on ({ si, level }), data.arrived the furthest world it has arrived in (each new
+    // world plays its arrival scene once, see travel.js)
+    // ---------------------------------------------------------------------------------------------
+    const heroLook = () => Hero.fix(data.hero);
+    let heroWalking = false, heroArt = "", heroArtFor = "";
+    function heroSpot() {
+        const at = data.heroAt, f = frontier();
+        if (at && map && map[at.si] && LV(at.si).includes(at.level) && unlocked(at.si, at.level)) return at;
+        return { si: f.si, level: f.level };
+    }
+    function heroNode() {
+        const key = JSON.stringify(heroLook());
+        if (key !== heroArtFor) { heroArtFor = key; heroArt = Hero.svg(heroLook(), "", { still: true }); }
+        return U.el("div", { class: "ws-hero" }, U.el("div", { html: heroArt }));
+    }
+    const placeHero = (node, [x, y]: any) => { node.style.setProperty("--x", x.toFixed(2) + "%"); node.style.setProperty("--y", y.toFixed(2) + "%"); };
+    // the hero stands on the stage only while its own world is the one on stage
+    function drawHero() {
+        if (heroWalking || !map) return;
+        heroLayer.replaceChildren();
+        const at = heroSpot();
+        if (!data.hero || at.si !== data.section) return;
+        const node = heroNode(), i = LV(at.si).indexOf(at.level);
+        placeHero(node, spots(at.si)[i]);
+        node.classList.toggle("at-boss", at.level === 5);
+        heroLayer.append(node);
+    }
+    // walk the road from where the hero stands to a level of the world on stage (from another world it just appears)
+    function walkHero(si, level) {
+        if (!map || heroWalking) return Promise.resolve();
+        const from = heroSpot();
+        data.heroAt = { si, level };
+        save();
+        if (si !== data.section || from.si !== si || from.level === level || U.motion() === "still" || !data.hero) { drawHero(); return Promise.resolve(); }
+        const pts = spots(si), a = LV(si).indexOf(from.level), b = LV(si).indexOf(level), ms = U.clamp(Math.abs(a - b) * 520, 600, 1900);
+        heroWalking = true;
+        heroLayer.replaceChildren();
+        const node = heroNode();
+        node.classList.add("walking");
+        heroLayer.append(node);
+        Sound.play("select");
+        return new Promise<any>(done => {
+            const t0 = performance.now();
+            const step = now => {
+                const k = Math.min(1, (now - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+                const u = a + (b - a) * e, at = roadPoint(pts, u), ahead = roadPoint(pts, U.clamp(u + (b > a ? 0.05 : -0.05), 0, pts.length - 1));
+                node.classList.toggle("left", ahead[0] < at[0] - 0.01);
+                node.classList.toggle("at-boss", level === 5 && e > 0.8);
+                placeHero(node, at);
+                if (k < 1 && node.isConnected && U.view() === "campaign") return true;
+                heroWalking = false; drawHero(); done();
+                return false;
+            };
+            U.frames.add(step, 60, 1, "campaign-hero-walk");
+        });
+    }
+    // the bosses you've beaten: each one gives your hero new parts (hero.js)
+    const beatenBosses = () => (data.betaUnlock ? Bosses.list : (full || map || []).map(s => s.world).filter(w => data.levels[keyOf(w, 5)]));
+    async function editHero(first = false) {
+        const look = await Hero.maker({ look: data.hero || null, first, beaten: beatenBosses() });
+        if (!look) return false;
+        data.hero = look;
+        save();
+        if (map && staged && U.view() === "campaign") { drawHero(); drawPage(); }
+        return true;
+    }
+    // Coming back to the stage: a world reached for the first time plays its arrival scene, then the hero walks on
+    async function heroOnMap(fresh = null) {
+        if (!map || U.view() !== "campaign") return;
+        const f = frontier();
+        if (data.arrived == null) { data.arrived = data.storySeen && data.hero ? f.si : -1; save(); }
+        if (!data.hero) {
+            if (!(await editHero(true))) return;
+        }
+        // the Void has fallen: the Rift opens (if it wasn't watched right after the fight)
+        if (riftPending()) { if (await playRiftArrival("campaign")) { showWorld(true); drawHero(); } return; }
+        // a page that was taken without its scene being seen (a boss beaten before the secret worlds took pages)
+        const theft = SECRETS.find(revealPending);
+        if (theft) {
+            await FX.cinematic(c => theftScene(c, theft, "campaign"), { stayOn: "campaign" });
+            if (U.view() !== "campaign") return;
+            drawBar(); drawStage(); drawPage(); drawHero();
+        }
+        // (a secret world is arrived at through its gate, never on the way: enterSecret)
+        if (data.arrived >= MAIN && !beaten("space")) data.arrived = f.si;       // (a gate once counted as an arrival)
+        if (f.si > data.arrived && !map[f.si].secret && U.view() === "campaign") {
+            const from = data.arrived >= 0 ? map[data.arrived].world : null, to = map[f.si].world, before = data.arrived;
+            data.arrived = f.si;
+            data.heroAt = { si: f.si, level: 1 };
+            save();
+            if (data.section !== f.si) { data.section = f.si; data.sel = 1; save(); showWorld(true); }
+            await U.need("travel").catch(() => null);
+            if (typeof Travel !== "undefined") await FX.cinematic(c => Travel.arrive(c, from, to, heroLook(), { index: f.si, total: MAIN }), { stayOn: "campaign" });
+            if (U.view() !== "campaign") { data.arrived = before; save(); return; }    // left the map: it plays next time
+            drawHero();
+            return;
+        }
+        if (fresh) { openStop(fresh); return; }
+        const at = heroSpot();
+        if (at.si === f.si && at.si === data.section && at.level < f.level && !data.betaUnlock) setTimeout(() => { if (U.view() === "campaign") walkHero(f.si, f.level); }, 500);
+        else drawHero();
+    }
+    // A stop that has just opened: the road runs on to it, the hero walks along, and the stop wakes up
+    async function openStop(level) {
+        const si = data.section, pts = spots(si), i = LV(si).indexOf(level);
+        if (i < 1 || U.motion() === "still") { drawStage(); return; }
+        const walk = walkHero(si, level), t0 = performance.now(), ms = 900;
+        await new Promise<any>(done => {
+            const step = now => {
+                const k = Math.min(1, (now - t0) / ms), d = roadPath(pts, i - 1 + (1 - Math.pow(1 - k, 3)));
+                $("#cm-road-done").setAttribute("d", d);
+                $("#cm-road-flow").setAttribute("d", d);
+                if (k < 1 && U.view() === "campaign" && data.section === si) return true;
+                done();
+                return false;
+            };
+            U.frames.add(step, 60, 1, "campaign-road-reveal");
+        });
+        await walk;
+        if (U.view() !== "campaign" || data.section !== si) return;
+        drawStage();
+        const stop = stopsEl.querySelector(`.ws-stop[data-level="${level}"]`);
+        if (!stop) return;
+        U.restart(stop, "fresh");
+        Sound.play("sparkle");
+        const r = stop.querySelector(".ws-disc").getBoundingClientRect(), css = getComputedStyle(root);
+        FX.ring({ x: r.left + r.width / 2, y: r.top + r.height / 2, color: css.getPropertyValue("--accent").trim() || "#ffd23f", r0: r.width / 2, r1: r.width * 1.5, dur: 0.6, width: 6 });
+        FX.burst({ x: r.left + r.width / 2, y: r.top + r.height / 2, n: 18, shape: "star", colors: ["#ffd23f", "#fff4c9", css.getPropertyValue("--accent").trim() || "#ffd23f"], speed: 240 });
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Changing the world on stage: the page's background (and with it every colour and face) becomes that world
+    // ---------------------------------------------------------------------------------------------
+    let fadeTimer: any = 0, greetTimer: any = 0, switching = false;
+    // a world's companion says hello when the stage reaches it (its whole introduction the first time)
+    function greetCompanion(id) {
+        clearTimeout(greetTimer);
+        greetTimer = setTimeout(() => {
+            if (U.view() !== "campaign" || bookOn() || !Worlds.current || Worlds.current.id !== id || typeof Companions === "undefined") return;
+            const line = Companions.greet(id);
+            if (line) Mascot.say(line, { mood: "happy", hold: 6500 });
+        }, 900);
+    }
+    function swapWorld(si, instant = false) {
+        const id = map[si].world, bg = document.getElementById("world-bg");
+        clearTimeout(fadeTimer);
+        if (Worlds.current && Worlds.current.id === id) { bg.style.opacity = ""; return; }
+        if (instant) { bg.style.opacity = ""; Worlds.use(id); greetCompanion(id); return; }
+        bg.style.opacity = "0";
+        fadeTimer = setTimeout(() => { if (U.view() === "campaign") { Worlds.use(id); greetCompanion(id); } bg.style.opacity = ""; }, 260);
+    }
+    // the stop a world opens on: the next one to play there, or its boss once it's all done
+    function restStop(si) {
+        const f = frontier();
+        if (f.si === si) return f.level;
+        return sectionOpen(si) && LV(si).every(l => cleared(si, l)) ? 5 : 1;
+    }
+    function showWorld(instant = false) {
+        swapWorld(data.section, instant);
+        drawBar(); drawStage({ deal: true }); drawPage();
+    }
+    // go to world si (and a stop there): the road slides away, the world changes behind it, the new road is dealt in
+    function go(si, level?) {
+        if (!map || !map[si] || switching) return;
+        if (atlasOn) closeAtlas(true);
+        if (si === data.section) { if (level) pickLevel(level); return; }
+        // the world you're about to reach for the first time: its arrival plays (and brings you there) instead
+        const f = frontier();
+        if (si === f.si && data.arrived != null && si > data.arrived && !map[si].secret && U.view() === "campaign") { heroOnMap(); return; }
+        const dir = si > data.section ? 1 : -1;
+        const land = () => {
+            data.section = si;
+            data.sel = level || restStop(si);
+            save();
+            Mascot.hush();
+            pageEl.classList.remove("up");
+            showWorld(U.motion() === "still");
+        };
+        if (U.motion() === "still") { land(); return; }
+        // the island sails off one way and the next one sails in from the other
+        switching = true;
+        isle.style.setProperty("--dir", dir as any);
+        isle.classList.remove("sail-in");
+        isle.classList.add("sail-out");
+        $("#cm-sky").classList.add("out");
+        Sound.play("worldSwap", map[si].world);
+        setTimeout(() => { land(); isle.classList.remove("sail-out"); isle.classList.add("sail-in"); $("#cm-sky").classList.remove("out"); U.restart(pageEl, "turn"); switching = false; }, 300);
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // The page beside the road: the Everbook's page for the world on stage, open at the stop you picked
+    // ---------------------------------------------------------------------------------------------
+    // About how long a boss fight takes: each phase's puzzle at your own average on levels like it (same difficulty
+    // and size), or its par time if you haven't played one, but never longer than the boss itself takes
+    function fightEstimate(si) {
+        const s = map[si], phases = [[s.levels[4], sizeOf(s, 5)], ...laterPhases(s)];
+        const mine = {};
+        map.forEach((sec, i) => LV(i).forEach(L => {
+            const r = L < 5 && record(i, L);
+            if (r && r.seconds > 0) (mine[sec.levels[L - 1] + "x" + sizeOf(sec, L)] = mine[sec.levels[L - 1] + "x" + sizeOf(sec, L)] || []).push(r.seconds);
+        }));
+        let total = 0, yours = false;
+        phases.forEach(([d, size], k) => {
+            const t = mine[d + "x" + size];
+            if (t) yours = true;
+            total += Math.min(t ? t.reduce((a, b) => a + b, 0) / t.length : par(d, size), botTimeFor(d, size, paceOf(s.world), k + 1, s.world) * (surged(s.world) ? SURGE.time : 1));
+        });
+        return { phases: phases.length, minutes: Math.max(1, Math.round(total / 60)), yours };
+    }
+    // a small live portrait of a world's companion (it blinks and breathes while it's on the page)
+    const portraits = new Set<any>();
+    let portraitStop = null, portraitLast = 0;
+    const paintPortrait = (p, dt) => {
+        const g = p.cv.getContext("2d"), st = p.st, k = (p.size * 2) / 160;
+        st.t += dt; st.blinkIn -= dt;
+        if (st.blinkIn < 0) { st.blink = 1; st.blinkIn = 2.2 + Math.random() * 3; }
+        st.blink = Math.max(0, st.blink - dt * 7);
+        g.setTransform(k, 0, 0, k, 0, 0);
+        g.clearRect(0, 0, 160, 160);
+        try { p.w.mascot.draw(g, st); } catch (err) { /* a world without a drawable companion */ }
+    };
+    function portraitFrame(now) {
+        if (document.hidden || U.motion() === "still") { portraitStop = null; return false; }
+        const dt = Math.min(0.05, (now - portraitLast) / 1000);
+        portraitLast = now;
+        let seen = 0;
+        for (const p of portraits) {
+            if (!p.cv.isConnected && p.st.t > 1) { portraits.delete(p); continue; }
+            if (view.hidden && view.contains(p.cv)) continue;       // on the map's page, and the map isn't showing
+            seen++;
+            paintPortrait(p, dt);
+        }
+        if (seen) return true;
+        portraitStop = null;
+        return false;
+    }
+    function wakePortraits() {
+        if (!portraitStop && !document.hidden && U.motion() !== "still") {
+            portraitLast = performance.now();
+            portraitStop = U.frames.add(portraitFrame, 60, 2, "campaign-portraits");
+        }
+    }
+    function stopPortraits() { if (portraitStop) portraitStop(); portraitStop = null; }
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden) stopPortraits(); else wakePortraits(); });
+    if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => { if (key === "effects") { if (U.motion() === "still") stopPortraits(); else wakePortraits(); } });
+    function portrait(worldId, size = 52) {
+        const cv = U.el("canvas", { class: "dk-companion", width: size * 2, height: size * 2, style: { width: size + "px", height: size + "px" }, "aria-hidden": "true" });
+        const w = Worlds.byId[worldId];
+        if (!w || !w.mascot) return cv;
+        const p = { cv, w, size, st: { t: Math.random() * 3, blink: 0, mood: "happy", look: 0, talk: 0, excite: 0, hop: 0, blinkIn: 1 + Math.random() * 3 } };
+        portraits.add(p);
+        paintPortrait(p, 0);
+        wakePortraits();
+        return cv;
+    }
+    const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+    let moveShown = 0;                          // which of a boss's moves is explained on its page
+    function drawPage() {
+        const si = data.section, s = map[si], w = Worlds.byId[s.world], l = data.sel, boss = l === 5, rec = record(si, l), open = unlocked(si, l);
+        const d = s.levels[l - 1], size = sizeOf(s, l), b = bossOf(s.world), won = cleared(si, 5);
+        const keep = pageEl.querySelector(".ws-p-body"), keepTop = keep && keep.dataset.for === si + "-" + l ? keep.scrollTop : 0;
+        const body = U.el("div", { class: "ws-p-body", "data-for": si + "-" + l });
+        body.append(U.el("div", { class: "dk-folio" },
+            U.el("span", { class: "eb-ch-n", text: isSecret(si) ? "?" : String(si + 1) }),
+            won ? U.el("span", { class: "dk-seal" }, icon("check"), U.el("span", { text: sealText(s.world) }))
+                : U.el("span", { class: "dk-held", text: parentPage(s.world) ? `Holds the ${pageName(parentPage(s.world))} Page` : `Held by ${b.name}` })));
+        const thief = won && !isSecret(si) && !pageWon(s.world) ? thiefOf(s.world) : null;
+        if (thief) body.append(U.el("p", { class: "eb-small why" }, icon("spark"), U.el("span", { text: `${thief.boss} has this world's page. Win it back in ${thief.name}.` })));
+        body.append(U.el("span", { class: "dk-kicker", text: boss ? "Boss" : `Level ${l} of ${LV(si).length - 1}` }),
+            U.el("h2", { class: "dk-title", text: boss ? b.name : `${w.name} ${l}` }));
+        if (boss) {
+            const th = Powers.threat(si, MAIN), est = fightEstimate(si), moves = Powers.MOVES[s.world] || [];
+            body.append(U.el("p", { class: "dk-facts", title: est.yours ? "From your own times on levels like these" : "A typical time" },
+                `${plural(est.phases, "Phase")} · About ${plural(est.minutes, "Minute")} · Threat `, U.el("span", { class: "dk-threat", role: "img", "aria-label": `${th.stars} of 5` }, ...[1, 2, 3, 4, 5].map(k => U.el("i", { class: k <= th.stars ? "on" : "" })))));
+            body.append(U.el("div", { class: "eb-plate dk-boss-plate" }, U.el("div", { class: "dk-vs" },
+                U.el("div", { html: Hero.svg(heroLook()) }), U.el("b", { text: "vs" }), U.el("div", { html: bossSvg(s.world) }))));
+            body.append(U.el("p", { class: "dk-taunt", text: `“${b.taunt}”` }));
+            if (surged(s.world)) body.append(U.el("p", { class: "eb-small why" }, icon("bolt"), U.el("span", { text: "Supercharged: it solves and attacks far faster than any boss, but your words crack its board, its targets take one click and your abilities hit twice as hard." })));
+            if (b.story) body.append(U.el("p", { class: "eb-prose", text: b.story }));
+            // its moves: tap one to read what it does
+            if (moves.length) {
+                moveShown = U.clamp(moveShown, 0, moves.length - 1);
+                const what = U.el("p", { class: "dk-move-what", "aria-live": "polite" });
+                const grid = U.el("div", { class: "dk-move-grid", role: "group", "aria-label": "Its moves" });
+                const show = k => { moveShown = k; [...grid.children].forEach((c, n) => c.setAttribute("aria-pressed", n === k ? "true" : "false")); what.replaceChildren(U.el("b", { text: moves[k].name + ". " }), "It " + moves[k].desc); };
+                moves.forEach((m, k) => grid.append(U.el("button", { type: "button", class: "dk-move", onclick: () => { Sound.play("select"); show(k); } }, U.el("span", { text: m.icon, "aria-hidden": "true" }), U.el("b", { text: m.name }))));
+                show(moveShown);
+                body.append(U.el("h3", { class: "dk-sub", text: "Its Moves" }), grid, what);
+            }
+            const lesson = lessonOf(si, l);
+            if (lesson) body.append(U.el("h3", { class: "dk-sub", text: "Boss Review" }), U.el("p", { class: "eb-prose", text: lesson.practise }));
+        } else {
+            body.append(U.el("p", { class: "dk-facts", text: `${label(d, size)} · Par ${U.fmtTime(par(d, size))}` }));
+            const lesson = lessonOf(si, l);
+            if (lesson) body.append(U.el("h3", { class: "dk-lesson" }, U.el("small", { text: "Lesson" + (lesson.round > 1 ? ` · Round ${lesson.round}` : "") }), lesson.name),
+                U.el("p", { class: "eb-prose", text: lesson.practise }), U.el("p", { class: "eb-tip" }, icon("spark"), U.el("span", { text: lesson.tip })));
+            if (corrupts(s.world)) body.append(U.el("p", { class: "eb-small why" }, icon("clock"), U.el("span", { text: "The corruption meter rises as you solve. Finished words push it back. If it fills, the level is lost." })));
+        }
+        const got = rec ? rec.stars : 0;
+        const goals = boss ? ["Win the Race", `Boss Kept Under ${Math.round(STAR_CLOSE[0] * 100)}%`, `Boss Kept Under ${Math.round(STAR_CLOSE[1] * 100)}%`] : ["Solve It", "No Items", starGoal(lessonOf(si, l), d, size)[0]];
+        body.append(U.el("ul", { class: "eb-goals", "aria-label": "Stars" }, ...goals.map((g, i) => U.el("li", { class: i < got ? "got" : "" }, icon("star"), U.el("span", { text: g })))));
+        const prize = abilityPrize(si, l);
+        if (prize) body.append(U.el("p", { class: "eb-small" }, icon("bolt"), U.el("span", { text: rec ? `You unlocked ${prize.name} here.` : `Clear it to unlock ${prize.name}.` })));
+        if (rec) body.append(U.el("p", { class: "eb-small" }, icon("check"), U.el("span", { text: `Best: ${U.fmtTime(rec.seconds || 0)}` })));
+        if (boss && !rec && Hero.giftNames && Hero.giftNames(s.world)) body.append(U.el("p", { class: "eb-small" }, icon("hero"), U.el("span", { text: `Win for your hero: ${Hero.giftNames(s.world).join(", ")}.` })));
+        // the companion's note in the margin
+        const line = typeof Companions !== "undefined" && (boss ? Companions.boss(s.world, "before") : Companions.level(s.world, l));
+        if (w.mascot && line) body.append(U.el("figure", { class: "dk-note" }, portrait(s.world), U.el("figcaption", {}, U.el("b", { text: w.mascot.name }), U.el("q", { text: line }))));
+
+        const foot = U.el("div", { class: "ws-p-go" });
+        if (boss && open) foot.append(loadoutBox(s.world, drawPage));
+        const why = !open ? (!sectionOpen(si) ? `Beat ${bossOf(map[si - 1].world).name} First` : `Clear Level ${prevLevel(si, l)} First`) : "";
+        foot.append(U.el("button", { type: "button", class: "ws-play", disabled: !open, onclick: () => dive(l) },
+            icon(open ? "play" : "lock"), U.el("span", { text: !open ? why : boss ? (rec ? "Fight Again" : "Fight") : rec ? "Play Again" : "Play" })));
+        foot.append(U.el("div", { class: "ws-p-links" },
+            U.el("button", { type: "button", class: "ws-link", text: "Shop", onclick: () => openBook("shop", { shopTab: boss ? "abilities" : "items" }) }),
+            boss ? U.el("button", { type: "button", class: "ws-link", text: "How It Works", onclick: () => HowTo.open("boss") }) : U.el("button", { type: "button", class: "ws-link", text: "Skills", onclick: () => openBook("skills") })));
+        pageEl.replaceChildren(body, foot);
+        pageEl.classList.toggle("is-boss", boss);
+        body.scrollTop = keepTop;
+    }
+    // pick a stop of the world on stage; picking the one that's already open plays it
+    function pickLevel(l, fromStage = false) {
+        const si = data.section;
+        if (fromStage && data.sel === l && unlocked(si, l) && !phone.matches) { dive(l); return; }
+        if (fromStage && phone.matches && data.sel === l) pageEl.classList.toggle("up");
+        data.sel = l;
+        save();
+        Sound.play("select");
+        stopsEl.querySelectorAll(".ws-stop").forEach(b => { const on = +b.dataset.level === l; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on ? "true" : "false"); if (on) U.restart(b, "bump"); });
+        stopsEl.querySelectorAll(".ws-pad").forEach(p => p.classList.toggle("sel", +p.dataset.level === l));
+        if (U.motion() !== "still") U.restart(pageEl, "turn");
+        moveShown = 0;
+        drawPage();
+        if (l === 5) bossSay();
+        if (fromStage && unlocked(si, l) && data.hero) walkHero(si, l);
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // The secret worlds: five hidden places, each branching off a world, opened by beating that world's boss.
+    // Nothing says they exist before that. The Celestial Rift (off Deep Space) tears open the moment the Void falls.
+    // In the other four, the beaten boss's page never reaches the book: the secret world's boss takes it (the scenes
+    // are in heist.js) and holds it until beaten. A gate to the secret world then stands on the parent island, and it
+    // has an island of its own in the Atlas. data.heists: { id: true } the theft has been seen;
+    // data.visited: { world: true } its arrival scene has been.
+    // ---------------------------------------------------------------------------------------------
+    const SECRETS = [
+        { id: "hollow", parent: "squirrel", world: "hollow", name: "The Great Hollow", boss: "The Giant Squirrel", color: "#8a5a2b", },
+        { id: "atlantis", parent: "ocean", world: "atlantis", name: "Atlantis", boss: "Poseidon", color: "#1f8fb8", },
+        { id: "dunes", parent: "desert", world: "dunes", name: "The Sunken Dunes", boss: "The Sandworm", color: "#c98a3c", },
+        { id: "cave", parent: "volcano", world: "cave", name: "The Lava Cave", boss: "The Lava Beast", color: "#d9481f", },
+        { id: "rift", parent: "space", world: "rift", name: "The Celestial Rift", boss: "The Cursed Angel", color: "#9b6bff", }
+    ];
+    const INK2 = "#2b2233";
+    const gateArt = sec => `<svg viewBox="-38 -86 76 90"><path d="M-32 0V-48a32 32 0 0 1 64 0V0z" fill="${sec.color}" stroke="${INK2}" stroke-width="3" stroke-linejoin="round"/><path d="M-21 0V-46a21 21 0 0 1 42 0V0z" fill="#150a22"/><text y="-18" text-anchor="middle" font-size="32" font-weight="900" fill="#ffd66b" font-family="Georgia, serif">?</text></svg>`;
+    const built = sec => !!(sec.world && Worlds.byId[sec.world] && full && full.some(s => s.world === sec.world));
+    const secretOf = si => (map && map[si] ? SECRETS.find(s => s.parent === map[si].world && built(s)) || null : null);
+    // a world whose boss is beaten but whose secret world hasn't been started yet: the Atlas shows it in gold, its
+    // count with the secret world's 5 levels still to go
+    const secretStarted = world => [1, 2, 3, 4, 5].some(l => data.levels[keyOf(world, l)]) || !!(data.playing && data.playing.world === world);
+    const secretWaiting = si => { const sec = secretOf(si); return sec && cleared(si, 5) && !secretStarted(sec.world) ? sec : null; };
+    // a page that has changed hands and whose scene is still to be seen
+    const revealPending = sec => !!(sec.id !== "rift" && built(sec) && beaten(sec.parent) && !(data.heists && data.heists[sec.id])
+        && !(data.secrets && data.secrets[sec.id] === "found") && !secretStarted(sec.world));
+    // The theft, inside a cinematic c. From the map (stayOn) it's dropped if the player leaves, and plays next time.
+    async function theftScene(c, sec, stayOn?) {
+        await U.need("travel").then(() => U.need("heist")).catch(() => null);
+        if (typeof Heist === "undefined" || (stayOn && U.view() !== stayOn)) return;
+        await Heist.play(c, sec.world, sec.parent, heroLook());
+        if (stayOn && U.view() !== stayOn) return;
+        (data.heists = data.heists || {})[sec.id] = true;
+        save();
+    }
+    // Glitch supercharges and takes the Arcade's page back: its scene plays over the Atlas, the first time it opens
+    // once it's due (leaving in the middle: next time). From then on Neon Overdrive stands where the Neon Arcade was.
+    let spawning = false;
+    async function spawnRemix() {
+        if (spawning || !atlasOn || !remixPending()) return;
+        spawning = true;
+        const afterFinale = storyPages().every(p => p.won);            // (the finale doesn't play a second time)
+        try {
+            await U.need("travel").then(() => U.need("heist")).catch(() => null);
+            if (typeof Heist === "undefined" || !atlasOn) return;
+            await FX.cinematic(c => Heist.play(c, REMIX.world, REMIX.of, heroLook()), { stayOn: "campaign" });
+            if (U.view() !== "campaign" || !atlasOn) return;
+            data.remixAfterFinale = afterFinale;
+            (data.heists = data.heists || {})[REMIX.world] = true;
+            refreshMap();
+            const si = map.findIndex(s => s.world === REMIX.world);
+            save();
+            if (data.section === si) { data.sel = restStop(si); showWorld(true); }
+            drawBar(); drawPage();
+            refreshAtlas();
+            atlasFocus(si);
+            Sound.play("reveal");
+        } finally { spawning = false; }
+    }
+    // The Void has fallen and the Rift's opening hasn't been seen yet
+    const riftPending = () => !!(map && map.some(m => m.world === "rift") && data.levels && data.levels["space-5"] && !data.riftArrived && !secretStarted("rift"));
+    // The Rift tears open: its arrival scene, and the hero is there afterwards. Right after the Void's fight it plays
+    // over the level (stayOn left out); from the map it's dropped if the player leaves. Resolves true once seen.
+    async function playRiftArrival(stayOn?) {
+        refreshMap();
+        const si = map.findIndex(m => m.world === "rift");
+        if (si < 0) return false;
+        await U.need("travel").catch(() => null);
+        if (typeof Travel !== "undefined") await FX.cinematic(c => Travel.arrive(c, "space", "rift", heroLook(), { index: si, total: MAIN }), stayOn ? { stayOn } : {});
+        if (stayOn && U.view() !== stayOn) return false;
+        data.riftArrived = true;
+        data.arrived = Math.max(data.arrived == null ? -1 : data.arrived, si);
+        data.section = si; data.sel = restStop(si); data.heroAt = { si, level: 1 };
+        save();
+        return true;
+    }
+    const foundSecrets = () => SECRETS.filter(s => built(s) && secretOpen(s.world) && map && map.some(m => m.world === s.parent));
+    const gatesEl = U.el("div", { class: "ws-stops ws-gates" });
+    plane.append(gatesEl);
+    // a place on the island away from the road
+    function freeSpot(si) {
+        const r = U.rng(si * 977 + 3), pts = spots(si), road = [];
+        for (let u = 0; u <= pts.length - 1; u += 0.1) road.push(roadPoint(pts, u));
+        for (let tries = 0; tries < 300; tries++) {
+            const x = 8 + r() * 84, y = 18 + r() * 70;
+            if (Math.hypot(x - 50, y - 50) < 44 && !road.some(p => Math.hypot(p[0] - x, p[1] - y) < 19)) return [x, y];
+        }
+        return [84, 60];
+    }
+    const placeAt = (node, [x, y]: any) => { node.style.setProperty("--x", x.toFixed(1) + "%"); node.style.setProperty("--y", y.toFixed(1) + "%"); };
+    // the gate to this island's secret world, once it's open
+    function drawGate() {
+        gatesEl.replaceChildren();
+        const si = data.section, sec = secretOf(si);
+        if (!sec || !secretOpen(sec.world)) return;
+        const gate = U.el("button", { type: "button", class: "ws-gate", "aria-label": `Enter ${sec.name}`, html: gateArt(sec), onclick: () => enterSecret(sec) });
+        gate.append(U.el("span", { class: "ws-gate-name", text: sec.name }));
+        placeAt(gate, freeSpot(si));
+        gatesEl.append(gate);
+    }
+    // through a secret world's gate: to its island (the first time, its arrival scene plays on the way)
+    async function enterSecret(sec) {
+        refreshMap();
+        if (sec.id === "rift" && riftPending()) { if (await playRiftArrival("campaign")) { showWorld(true); drawHero(); } return; }
+        const si = map.findIndex(s => s.world === sec.world);
+        if (si < 0) return;
+        if (!(data.visited && data.visited[sec.world]) && !(sec.id === "rift" && data.riftArrived) && !secretStarted(sec.world)) {
+            data.section = si; data.sel = restStop(si); data.heroAt = { si, level: 1 };
+            save();
+            await U.need("travel").catch(() => null);
+            if (typeof Travel !== "undefined") await FX.cinematic(c => Travel.arrive(c, sec.parent, sec.world, heroLook(), { index: si, total: MAIN }), { stayOn: "campaign" });
+            if (U.view() !== "campaign") return;                                // left the map: it plays next time
+            (data.visited = data.visited || {})[sec.world] = true;
+            save();
+            showWorld(true);
+            drawHero();
+            return;
+        }
+        go(si);
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // The wider world: small islands (the neighbours in the distance, and the Atlas), mist drifting past,
+    // the boss answering back, and the dive into a level
+    // ---------------------------------------------------------------------------------------------
+    // a world as a small island with its boss standing on it (a shadow of it while the world is locked)
+    // the world beside this one along the road (k = -1 back, 1 on): the road skips the secret worlds, and a secret
+    // world's only neighbour is the world it branches off (-1 if there's none)
+    function neighbour(si, k) {
+        const s = map[si];
+        if (s && s.secret) {
+            const sec = SECRETS.find(x => x.world === s.world);
+            return k < 0 && sec ? map.findIndex(m => m.world === sec.parent) : -1;
+        }
+        let j = si + k;
+        while (map[j] && map[j].secret) j += k;
+        return map[j] ? j : -1;
+    }
+    function miniIsle(si, withHero = false) {
+        const s = map[si], b = biome(s.world);
+        return U.el("span", { class: "ws-mini" + (sectionOpen(si) ? "" : " shut") + (cleared(si, 5) ? " won" : ""), style: { "--ground": b.ground, "--hill": b.hill, "--path": b.path } },
+            U.el("i", { class: "ws-mini-slab" }), U.el("span", { class: "ws-mini-boss", html: bossSvg(s.world) }),
+            withHero && data.hero ? U.el("span", { class: "ws-mini-hero", html: Hero.svg(heroLook(), "", { still: true }) }) : null);
+    }
+    // mist: two banks behind the island and one in front of it
+    stage.prepend(U.el("i", { class: "ws-cloud", style: { "--t": "12%", "--w": "46%", "--d": "95s", "--dl": "-30s", "--o": ".5" } }),
+        U.el("i", { class: "ws-cloud", style: { "--t": "40%", "--w": "34%", "--d": "70s", "--dl": "-55s", "--o": ".4" } }));
+    isle.after(U.el("i", { class: "ws-cloud front", style: { "--t": "78%", "--w": "52%", "--d": "120s", "--dl": "-80s", "--o": ".34" } }));
+    // pick the boss and it has something to say
+    // (the bubble is placed on the stage, not inside the boss: the boss stands at the stage's far edge, and a bubble
+    // above it was cut off by the stage's top. It goes above the boss if it fits, else beside it, else below it.)
+    function bossSay() {
+        const stop = stopsEl.querySelector(".ws-stop.boss"), si = data.section;
+        if (!stop || !sectionOpen(si)) return;
+        stage.querySelectorAll(".ws-taunt").forEach(n => n.remove());
+        const say = U.el("span", { class: "ws-taunt", "aria-hidden": "true", text: cleared(si, 5) ? U.pick(["You again?", "Haven't you won enough?", "Back for another round?"]) : bossOf(map[si].world).taunt });
+        say.style.visibility = "hidden";
+        stage.append(say);
+        const z = U.zoom(), box = stage.getBoundingClientRect(), art = (stop.querySelector(".ws-boss-art") || stop).getBoundingClientRect(), me = say.getBoundingClientRect();
+        const bx = (art.left + art.width / 2 - box.left) / z, top = (art.top - box.top) / z, bottom = (art.bottom - box.top) / z, w = me.width / z, h = me.height / z, gap = 14;
+        let x, y, side;
+        if (top - h - gap > 8) { side = "up"; x = bx - w / 2; y = top - h - gap; }
+        else if ((art.right - box.left) / z + gap + w < box.width / z - 8) { side = "right"; x = (art.right - box.left) / z + gap; y = top + art.height / z * 0.25; }
+        else if ((art.left - box.left) / z - gap - w > 8) { side = "left"; x = (art.left - box.left) / z - gap - w; y = top + art.height / z * 0.25; }
+        else { side = "down"; x = bx - w / 2; y = bottom + gap; }
+        x = U.clamp(x, 8, box.width / z - w - 8); y = U.clamp(y, 8, box.height / z - h - 8);
+        Object.assign(say.style, { left: x + "px", top: y + "px", visibility: "" });
+        say.dataset.side = side;
+        setTimeout(() => say.remove(), 3400);
+    }
+    // Play: the view dives into the stop you picked, then the level begins
+    let diving = false;
+    function dive(l) {
+        const si = data.section, world = map[si].world, disc = stopsEl.querySelector(`.ws-stop[data-level="${l}"] .ws-disc`);
+        if (!unlocked(si, l) || diving) return;
+        if (!onStage() || !disc || U.motion() !== "full") { play(world, l); return; }
+        diving = true;
+        const r = disc.getBoundingClientRect(), box = isle.getBoundingClientRect();
+        isle.style.transformOrigin = `${(r.left + r.width / 2 - box.left).toFixed(0)}px ${(r.top + r.height / 2 - box.top).toFixed(0)}px`;
+        isle.classList.remove("sail-in");
+        isle.classList.add("dive");
+        view.classList.add("diving");
+        setTimeout(() => {
+            play(world, l);
+            setTimeout(() => { isle.classList.remove("dive"); view.classList.remove("diving"); isle.style.transformOrigin = ""; diving = false; }, 450);
+        }, 560);
+    }
+    // The Atlas: where you choose a world. The campaign opens on it: the painted map of every world fills the screen,
+    // with the page of the atlas docked down the right (along the bottom on a phone): your stars and coins, the
+    // Everbook, and the world you've picked with its stops. The map is drawn by atlas.js on one canvas.
+    //   the map stays fully zoomed out: drag or scroll to look around, the arrow keys step from world to world, and
+    //   Where Am I (or W) scrolls to you and lights you up
+    //   pick a world and its page opens; pick it again (or Travel, or Enter) to go to its island, or pick one of its
+    //   stops to go straight there
+    let atlasOn = false, at = null;
+    const AT_W = AtlasMap.W, AT_H = AtlasMap.H, AT_COLS = 4;
+    const atlasEl = U.el("div", { class: "at", role: "dialog", "aria-modal": "true", "aria-label": "The atlas of every world", hidden: true });
+    view.append(atlasEl);
+    // where each island lies on the sea: the worlds of the road four to a row, each row further away and running the
+    // other way; a secret world off to the side of the island it branches from (where its gate's rock would be)
+    const branchSpot = (p, i) => [p[0] + (i % 2 ? -250 : 250), p[1] + 190];
+    function atlasSpots() {
+        const pts = [];
+        // every world has its own place on the map (AtlasMap.SPOT); only a world the map doesn't know falls back below
+        if (map.every(s => AtlasMap.SPOT[s.world])) return map.map(s => AtlasMap.SPOT[s.world].slice());
+        let n = 0;
+        map.forEach((s, i) => {
+            if (s.secret) return;
+            const row = Math.floor(n / AT_COLS), c = n % AT_COLS, k = row % 2 ? AT_COLS - 1 - c : c, r = U.rng(n * 53 + 7);
+            pts[i] = [360 + k * 660 + (r() - 0.5) * 150, AT_H - 340 - row * 640 + (r() - 0.5) * 120];
+            n++;
+        });
+        map.forEach((s, i) => {
+            if (!s.secret) return;
+            const sec = SECRETS.find(x => x.world === s.world), pi = sec ? map.findIndex(m => m.world === sec.parent) : -1;
+            // (the Rift, off the last world, lies further out toward the horizon; the others are smaller islands off
+            // their parent's side, where a gate's rock would be)
+            if (pi < 0) { pts[i] = [AT_W / 2, 200]; return; }
+            if (s.world === "rift") { pts[i] = [pts[pi][0] + 140, pts[pi][1] - 470]; return; }
+            const [px, py] = pts[pi], taken = pts.filter((p, j) => p && j !== i);
+            const cands = [[250, 190], [-250, 190], [250, -190], [-250, -190], [0, 330], [0, -330], [330, 0], [-330, 0]].map(([dx, dy]) => [px + dx, py + dy])
+                .filter(([x, y]) => x > 120 && x < AT_W - 120 && y > 120 && y < AT_H - 120);
+            pts[i] = cands.sort((a, b) => Math.min(...taken.map(p => Math.hypot(p[0] - b[0], p[1] - b[1]))) - Math.min(...taken.map(p => Math.hypot(p[0] - a[0], p[1] - a[1]))))[0] || branchSpot(pts[pi], pi);
+        });
+        return pts;
+    }
+    // the top of the page of the atlas: the story so far (a page for every world: tap one to look it up), your stars
+    // and coins, the Everbook
+    function drawAtlasHead() {
+        if (!at) return;
+        const main = map.filter(s => !s.secret), won = main.filter(s => pageWon(s.world)).length, found = foundSecrets().length, t = totals();
+        const shelf = U.el("div", { class: "at-pages", role: "group", "aria-label": "Every world's page" }, ...shownOrder().filter(i => !(map[i].secret && parentPage(map[i].world))).map(i => {
+            const s = map[i], rift = s.world === "rift", got = rift ? cleared(i, 5) : pageWon(s.world), taken = !got && !rift && cleared(i, 5), open = sectionOpen(i), name = Worlds.byId[s.world].name;
+            const state = got ? (rift ? "sealed" : "page won back") : taken ? "page taken" : open ? "open" : "locked";
+            return U.el("button", { type: "button", class: "at-leaf" + (got ? " won" : taken ? " taken" : open ? " open" : "") + (s.secret ? " secret" : "") + (leafOf(at.focus) === i ? " on" : ""), "data-i": i,
+                title: taken ? `${name}: page taken` : name, "aria-label": `${name}: ${state}`, "aria-pressed": String(leafOf(at.focus) === i), onclick: () => atlasFocus(i) });
+        }));
+        at.head.replaceChildren(
+            U.el("div", { class: "at-title" },
+                U.el("div", {}, U.el("h2", { text: "The Atlas" }), U.el("p", { text: `${won} of ${main.length} Pages Won Back` + (found ? ` · ${plural(found, "Secret World")} Found` : "") })),
+                U.el("button", { type: "button", class: "dk-book-btn", "aria-haspopup": "dialog", onclick: () => openBook("contents") }, icon("book"), "Everbook")),
+            shelf,
+            U.el("div", { class: "at-status" },
+                U.el("span", { class: "ws-chip" + (glitched() ? " glitched" : ""), title: "Campaign stars" }, icon("star"), U.el("b", { text: String(t.stars) }), U.el("span", { text: ` / ${t.max * 3}` })),
+                U.el("span", { class: "ws-chip", title: "Coins" }, icon("coin"), U.el("b", { text: String(data.coins) }))));
+    }
+    // the page on the shelf that belongs to world i (a secret world shows the page its boss holds)
+    const leafOf = i => { const p = map[i] ? parentPage(map[i].world) : null, j = p ? map.findIndex(m => m.world === p) : -1; return j < 0 ? i : j; };
+    // the page of the world you picked: its boss in a painted plate, how far you've got, the road of its levels, and the
+    // abilities it gives
+    function atlasCard(i) {
+        const s = map[i], w = Worlds.byId[s.world], b = bossOf(s.world), land = biome(s.world), open = sectionOpen(i), won = cleared(i, 5), sec = secretOf(i);
+        const order = shownOrder(), pos = order.indexOf(i), here = heroSpot();
+        for (const leaf of at.head.querySelectorAll(".at-leaf")) { const on = +leaf.dataset.i === leafOf(i); leaf.classList.toggle("on", on); leaf.setAttribute("aria-pressed", String(on)); }
+        const turn = (k, name) => { const to = order[pos + k]; return U.el("button", { type: "button", class: "at-turn " + (k < 0 ? "prev" : "next"), disabled: to === undefined, "aria-label": name, onclick: () => atlasFocus(to) }, icon(k < 0 ? "back" : "next")); };
+        const plate = U.el("figure", { class: "at-plate" + (open ? "" : " shut") + (won ? " won" : ""), style: { "--g": land.ground, "--h": land.hill, "--p": land.path, "--a": b.arena[0], "--b": b.arena[1] } },
+            U.el("i", { class: "at-sun", "aria-hidden": "true" }), U.el("i", { class: "at-hill far", "aria-hidden": "true" }), U.el("i", { class: "at-hill", "aria-hidden": "true" }),
+            U.el("div", { class: "at-boss", html: bossSvg(s.world) }),
+            U.el("span", { class: "at-num", text: s.secret ? "?" : String(i + 1) }),
+            U.el("span", { class: "at-flag" }, icon(won ? "check" : open ? "bolt" : "lock"),
+                U.el("span", { text: won ? sealText(s.world) : !open ? "Locked" : parentPage(s.world) ? `Holds the ${pageName(parentPage(s.world))} Page` : `Held by ${b.name}` })),
+            turn(-1, "The world before"), turn(1, "The next world"),
+            U.el("figcaption", {}, U.el("h3", { text: w.name })));
+        const done = LV(i).filter(l => cleared(i, l)).length, all = LV(i).length + (secretWaiting(i) ? 5 : 0), stars = worldStars(i), max = LV(i).length * 3;
+        const meter = U.el("div", { class: "at-meter" },
+            U.el("span", {}, icon("star"), U.el("b", { text: `${stars} / ${max}` })),
+            U.el("i", { class: "at-bar", "aria-hidden": "true" }, U.el("i", { style: { width: (stars / max * 100) + "%" } })),
+            U.el("small", { text: `${done} of ${all} Cleared` }));
+        const body = U.el("div", { class: "at-card-body", "data-world": s.world, "data-theme": Worlds.modeFor(w) }, plate, meter);
+        const waits = secretWaiting(i);
+        if (waits) body.append(U.el("p", { class: "eb-small at-gold-note" }, icon("spark"),
+            U.el("span", { text: waits.id === "rift" ? "5 more levels are hidden in this world." : `${waits.boss} has this world's page. Follow it into ${waits.name}.` })));
+        if (open) body.append(U.el("ol", { class: "at-road" }, ...LV(i).map(l => {
+            const rec = record(i, l), can = unlocked(i, l), boss = l === 5, next = can && !rec, mine = !!data.hero && here.si === i && here.level === l;
+            return U.el("li", { class: (rec ? "done" : can ? "next" : "shut") + (boss ? " boss" : "") },
+                U.el("button", { type: "button", disabled: !can, onclick: () => atlasTravel(i, l), "aria-label": `${boss ? "Boss: " : "Level " + l + ": "}${levelName(i, l)}, ${rec ? rec.stars + " of 3 stars" : can ? "ready to play" : "locked"}${mine ? ", you are here" : ""}` },
+                    boss ? U.el("span", { class: "at-node face", html: bossSvg(s.world) }) : U.el("b", { class: "at-node", text: String(l) }),
+                    U.el("span", { class: "at-what" }, U.el("strong", { text: levelName(i, l) }), U.el("small", {}, (boss ? "Boss Race · " : "") + label(s.levels[l - 1], sizeOf(s, l)), mine ? U.el("span", { class: "at-here", text: " · You Are Here" }) : null)),
+                    rec ? starRow(rec.stars) : can ? U.el("em", { text: "Play" }) : icon("lock")));
+        })));
+        const prizes = LV(i).map(l => abilityPrize(i, l)).filter(Boolean);
+        if (open && prizes.length) body.append(U.el("section", { class: "at-prizes" }, U.el("h4", { text: "Abilities Won Here" }),
+            U.el("ul", {}, ...prizes.map(p => U.el("li", { class: unlockedAbility(p) ? "got" : "", style: { "--c": p.fx.color }, title: unlockedAbility(p) ? p.name : `${p.name}: ${unlockText(p)}` },
+                U.el("span", { text: p.icon }), U.el("b", { text: p.name }))))));
+        if (!won) body.append(U.el("blockquote", { class: "at-quote" }, U.el("p", { text: open ? b.taunt : b.stakes || `${b.name} holds this page.` }), U.el("cite", { text: b.name })));
+        if (sec && !waits && secretOpen(sec.world)) body.append(U.el("p", { class: "eb-small" }, icon("lock"), U.el("span", { text: `Secret world: ${sec.name}.` })));
+        const travel = U.el("button", { type: "button", class: "ws-play", disabled: !open, onclick: () => atlasTravel(i) }, icon(open ? "play" : "lock"),
+            U.el("span", { text: !open ? (i && !s.secret ? `Beat ${bossOf(map[i - 1].world).name} First` : "Locked") : i === data.section ? "Go to the Island" : "Travel Here" }));
+        at.page.replaceChildren(body, U.el("div", { class: "ws-p-go", "data-world": s.world, "data-theme": Worlds.modeFor(w) }, travel));
+        if (U.motion() !== "still") U.restart(at.page, "turn");
+    }
+    function atlasFocus(i, glide = true, quiet = false) {
+        if (!map[i]) return;
+        at.focus = i;
+        at.view.focus(i);
+        if (glide) at.view.reveal(i);
+        atlasCard(i);
+        if (!quiet) Sound.play("select");
+    }
+    // fly down into a world, and the Atlas gives way to its island (at a stop, if one was picked)
+    function atlasTravel(i, level?) {
+        if (!at || !sectionOpen(i) || at.leaving) return;
+        // a world reached for the first time: its arrival scene is the way there
+        const f = frontier();
+        if (i === f.si && data.arrived != null && i > data.arrived && !map[i].secret) { closeAtlas(true); heroOnMap(); return; }
+        const mine = at;
+        mine.leaving = true;
+        const [x, y] = mine.pts[i];
+        mine.view.dive(x, y - 40, 2.3);
+        atlasEl.classList.add("diving");
+        setTimeout(() => {
+            if (!atlasOn || at !== mine) return;
+            closeAtlas(true);
+            if (i !== data.section) { data.section = i; data.sel = level || restStop(i); save(); pageEl.classList.remove("up"); showWorld(true); }
+            else if (level) pickLevel(level);
+            if (U.motion() !== "still") U.restart(isle, "sail-in");
+        }, U.motion() === "still" ? 0 : 420);
+    }
+    // what the sea holds: every island, the road through them, and the branches to the secret worlds' islands
+    function atlasSea(pts) {
+        const here = heroSpot().si, islands = [], branches = [];
+        map.forEach((s, i) => {
+            const w = Worlds.byId[s.world], b = biome(s.world), open = sectionOpen(i), won = cleared(i, 5), r = U.rng(i * 71 + 3), props = [];
+            if (open) for (let k = 0; k < 5; k++) {
+                const a = (k / 5 + r() * 0.12) * Math.PI * 2, rx = 118 + r() * 26, ry = 96 + r() * 22;
+                if (Math.sin(a) < -0.55 && Math.abs(Math.cos(a)) < 0.6) continue;                    // (not where the boss stands)
+                const sm = s.secret && s.world !== "rift" ? 0.65 : 1;
+                props.push({ ox: Math.cos(a) * rx * sm, oy: Math.sin(a) * ry * sm, k: (0.8 + r() * 0.5) * sm, key: `prop-${i}-${k}`, svg: `<svg viewBox="-40 -84 80 88">${PROPS[b.prop](r)}</svg>` });
+            }
+            const look = i === here && data.hero ? heroLook() : null;
+            const waiting = secretWaiting(i), doneHere = LV(i).filter(l => cleared(i, l)).length;
+            islands.push({ i, gold: !!waiting, surge: !!s.remix, x: pts[i][0], y: pts[i][1], world: s.world, small: !!s.secret && s.world !== "rift", ground: b.ground, hill: b.hill, path: b.path, open, won, here: i === here, props, boss: bossSvg(s.world),
+                hero: look ? Hero.svg(look, "", { still: true }) : null, heroKey: look ? "hero-" + JSON.stringify(look) : "",
+                label: { name: w.name, world: s.world, theme: Worlds.modeFor(w), aria: `${w.name}: ${open ? worldStars(i) + " of " + LV(i).length * 3 + " stars" : "locked"}`,
+                    sub: waiting ? [icon("spark"), `${doneHere} of ${LV(i).length + 5} Levels`] : [open ? icon("star") : icon("lock"), open ? `${worldStars(i)} / ${LV(i).length * 3}` : bossOf(s.world).name] } });
+            // a branch of the road runs out to its secret world
+            const sec = secretOf(i), wi = sec ? map.findIndex(m => m.world === sec.world) : -1;
+            if (wi < 0 || !pts[wi]) return;
+            const [sx, sy] = pts[wi], bend = [(pts[i][0] + sx) / 2, sy + 56];
+            branches.push(Array.from({ length: 21 }, (_, n) => { const t = n / 20, k = 1 - t; return [k * k * pts[i][0] + 2 * k * t * bend[0] + t * t * sx, k * k * pts[i][1] + 2 * k * t * bend[1] + t * t * sy]; }));
+        });
+        const road = pts.filter((p, i) => !map[i].secret), reached = map.filter((s, i) => !s.secret && sectionOpen(i)).length;
+        const along = upTo => { const out = []; for (let u = 0; u < upTo; u += 0.04) out.push(roadPoint(road, u)); if (upTo > 0) out.push(roadPoint(road, upTo)); return out; };
+        return { islands, branches, road: { all: along(road.length - 1), done: along(reached - 1) } };
+    }
+    // the Atlas's pictures (bosses, scenery, the hero, gates) are made while you look at the island, at the sizes the
+    // Atlas opens at, so it opens at once (atlas.js keeps them for the rest of the visit)
+    let warmed = "";
+    // the painted map (made once, the first time it's needed or while the island is open and the page is idle)
+    const atlasTerrain = () => AtlasMap.texture(map.map(s => ({ world: s.world, ...biome(s.world) })));
+    function warmAtlas() {
+        if (!map) return;
+        if (!AtlasMap.ready()) (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => { if (map) atlasTerrain(); }, { timeout: 4000 });
+        const sea = atlasSea(atlasSpots()), dpr = Math.min(2, devicePixelRatio || 1), list = [];
+        const sig = sea.islands.map(d => (d.open ? 1 : 0) + (d.won ? 2 : 0)).join("") + (sea.islands.find(d => d.hero) || {}).heroKey;
+        if (sig === warmed) return;
+        warmed = sig;
+        for (const d of sea.islands) {
+            if (d.boss) for (const px of [70, 110]) list.push({ key: "boss-" + d.world, svg: d.boss, px: px * dpr, look: d.open ? (d.won ? "faded" : "") : "shadow" });
+            for (const p of d.props || []) list.push({ key: p.key, svg: p.svg, px: 74 * p.k * 0.6 * dpr });
+            if (d.hero) list.push({ key: d.heroKey, svg: d.hero, px: 60 * dpr });
+            if (d.gate) list.push({ key: d.gateKey, svg: d.gate, px: 60 * dpr });
+        }
+        AtlasView.warm(list);
+        // the name plates' fonts (each world's own) load now too: a hidden row of plates, gone once they're in
+        const fonts = U.el("div", { class: "at-tags", "aria-hidden": "true", style: { position: "fixed", left: "-9999px", top: "0", visibility: "hidden" } },
+            ...map.map(s => U.el("span", { class: "at-label", "data-world": s.world, "data-theme": Worlds.modeFor(Worlds.byId[s.world]) }, U.el("b", { text: Worlds.byId[s.world].name }))),
+            U.el("span", { class: "at-head" }, U.el("h2", { text: "The Atlas" })));
+        document.body.append(fonts);
+        const done = () => fonts.remove();
+        (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(done, 1500));
+    }
+    function openAtlas() {
+        if (!onStage() || atlasOn || switching || diving || bookOn()) return;
+        atlasOn = true;
+        Mascot.hush();
+        const scene = U.el("div", { class: "at-scene" });
+        const head = U.el("header", { class: "at-book-head" }), page = U.el("div", { class: "at-page", "aria-live": "polite" });
+        const tools = U.el("div", { class: "at-tools", role: "group", "aria-label": "The atlas" },
+            U.el("a", { class: "wide", href: "#" }, icon("home"), "Return to Main Menu"),
+            U.el("button", { type: "button", class: "wide", onclick: () => whereAmI() }, icon("locate"), "Where Am I"));
+        atlasEl.replaceChildren(scene, tools, U.el("aside", { class: "at-card" }, head, page));
+        atlasEl.hidden = false;
+        atlasEl.classList.remove("out", "diving");
+        view.classList.add("atlas-on");
+        root.classList.add("cm-atlas-on");
+        at = { scene, head, page, pts: null, focus: data.section, leaving: false, view: null };
+        drawAtlasHead();
+        makeSea();
+        // it opens scrolled to the world you're on
+        const [hx, hy] = at.pts[data.section];
+        atlasFocus(data.section, false, true);
+        at.view.look(hx, hy - 60);
+        Object.assign(at.view.cam, { x: at.view.cam.tx, y: at.view.cam.ty });
+        at.view.redraw();
+        Worlds.cover(true);
+        const travel = page.querySelector(".ws-play");
+        if (travel) travel.focus({ preventScroll: true });
+        if (remixPending()) { const mine = at; setTimeout(() => { if (mine === at) spawnRemix(); }, 700); }
+    }
+    // (the map and everything on it, made again when something on it changes)
+    function makeSea() {
+        if (at.view) at.view.destroy();
+        atlasTerrain();                                            // (a map that has changed is painted again)
+        at.pts = atlasSpots();
+        at.view = AtlasView.create(at.scene, { width: AT_W, height: AT_H, flat: true, locked: true, terrain: atlasTerrain, ...atlasSea(at.pts),
+            onPick: (d, quiet) => { if (d.rock || d.i !== at.focus || quiet || !sectionOpen(d.i)) atlasFocus(d.i); else atlasTravel(d.i); } });
+        const mine = at;
+        if (!AtlasMap.ready()) AtlasMap.onReady(() => { if (mine === at && mine.view) mine.view.redraw(); });
+    }
+    // scroll the Atlas to the world you're on, open its page, and light up the spot
+    function whereAmI() {
+        const si = heroSpot().si;
+        at.focus = si;
+        at.view.focus(si);
+        atlasCard(si);
+        at.view.locate();
+        Sound.play("reveal");
+    }
+    function refreshAtlas() {
+        if (!atlasOn) return;
+        const cam = { ...at.view.cam };
+        makeSea();
+        Object.assign(at.view.cam, cam);
+        atlasFocus(U.clamp(at.focus, 0, map.length - 1), false, true);
+        drawAtlasHead();
+    }
+    function closeAtlas(now = false) {
+        if (!atlasOn) { if (now) atlasEl.hidden = true; return; }
+        atlasOn = false;
+        view.classList.remove("atlas-on");
+        root.classList.remove("cm-atlas-on");
+        Worlds.cover(false);
+        const old = at;
+        const gone = () => { if (old.view) { old.view.destroy(); old.view = null; } if (atlasOn) return; atlasEl.hidden = true; atlasEl.replaceChildren(); };
+        if (now) { gone(); return; }
+        atlasEl.classList.add("out");
+        setTimeout(gone, 300);
+    }
+    // keys in the Atlas: the arrows step along the journey, Enter travels, W is Where Am I, Escape or M goes back to
+    // the island
+    function atlasKey(e) {
+        if (e.key === "Escape" || e.key === "m" || e.key === "M") closeAtlas();
+        else if (e.key === "ArrowRight" || e.key === "ArrowUp") atlasFocus(Math.min(map.length - 1, at.focus + 1));
+        else if (e.key === "ArrowLeft" || e.key === "ArrowDown") atlasFocus(Math.max(0, at.focus - 1));
+        else if (e.key === "Enter" && !(e.target as any).closest("button, a")) atlasTravel(at.focus);
+        else if (e.key === "w" || e.key === "W") whereAmI();
+        else return;
+        e.preventDefault();
+    }
+    // on the island, the wheel steps back to the Atlas
+    let wheelAt = 0;
+    stage.addEventListener("wheel", e => {
+        if (!onStage() || atlasOn || e.ctrlKey || e.deltaY < 20 || performance.now() - wheelAt < 600) return;
+        wheelAt = performance.now();
+        openAtlas();
+    }, { passive: true });
+
+    // ---------------------------------------------------------------------------------------------
+    // Showing the stage (#campaign) and playing a level (#level)
+    // ---------------------------------------------------------------------------------------------
+    async function showMap() {
+        const loadingEl = $("#cm-loading");
+        try {
+            await fetchMap();
+        } catch (err) {
+            loadingEl.hidden = false;
+            U.failCard(loadingEl, err, { retry: () => { if (U.view() === "campaign") showMap(); } });
+            return;
+        }
+        if (U.view() !== "campaign") return;
+        const toIsland = wantIsland || cameFrom === "level";
+        wantIsland = false;
+        loadingEl.hidden = true;
+        data = { ...data, ...U.store.get("campaign", {}) };
+        const f = frontier(), key = f.si + "-" + f.level;
+        data.section = U.clamp(data.section || 0, 0, map.length - 1);
+        if (!LV(data.section).includes(data.sel)) data.sel = restStop(data.section);
+        // a stop that opened since the stage was last seen gets its own little show (not a new world's first stop:
+        // the arrival scene is that world's show)
+        const fresh = data.shown && data.shown !== key && f.si === data.section && f.level > 1 && !cleared(f.si, f.level) && !data.betaUnlock ? f.level : null;
+        data.shown = key;
+        if (fresh) data.sel = fresh;
+        save();
+        pageEl.classList.remove("up");
+        swapWorld(data.section, true);
+        drawBar(); drawStage({ deal: true, hold: fresh }); drawPage();
+        warmAtlas();
+        // the first time you open the campaign: the story so far (the Everbook replays it)
+        if (!data.storySeen) {
+            data.storySeen = true;
+            data.arrived = -1;
+            save();
+            setTimeout(async () => {
+                if (U.view() !== "campaign") return;
+                await U.need("story").catch(() => null);
+                if (typeof Story !== "undefined") await FX.cinematic(c => Story.intro(c, storyPages()), { stayOn: "campaign" });
+                if (U.view() === "campaign") heroOnMap();
+                else { data.storySeen = false; save(); }            // left the map during it: it plays next time
+            }, 400);
+            return;
+        }
+        // (a stop that just opened, and a world waiting to be arrived at, are shown on the island)
+        announceMastery(claimMastery());
+        const arriving = !data.hero || riftPending() || SECRETS.some(revealPending) || (data.arrived != null && f.si > data.arrived && !map[f.si].secret);
+        if (!toIsland && !fresh && !arriving) { drawHero(); openAtlas(); }
+        else setTimeout(() => heroOnMap(fresh), fresh ? 700 : 450);
+    }
+
+    // The first time a page is drawn, the browser builds the GPU programs for everything on it (its gradients,
+    // shadows, 3D and filters), which stalls that first frame for about half a second. While Home sits idle the stage
+    // is drawn once at near-zero opacity, so opening the campaign later finds them ready. Nothing is fetched but the
+    // free map, and the world doesn't change.
+    let stageWarmed = false;
+    async function warmStage() {
+        const idle = () => ["home", "stats", "settings"].includes(U.view());
+        if (stageWarmed || !idle()) return;
+        try { await fetchMap(); } catch (err) { return; }
+        if (stageWarmed || !idle() || !map) return;
+        stageWarmed = true;
+        const view = $("#campaign-view");
+        data = { ...data, ...U.store.get("campaign", {}) };
+        data.section = U.clamp(data.section || 0, 0, map.length - 1);
+        if (!LV(data.section).includes(data.sel)) data.sel = restStop(data.section);
+        view.classList.add("warming");
+        view.hidden = false;
+        try {
+            drawBar(); drawStage({ deal: true }); drawPage(); drawHero();
+            await new Promise<any>(res => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(res))));
+            await U.wait(700);
+        } catch (err) { console.error("warm stage", err); }
+        view.classList.remove("warming");
+        if (U.view() !== "campaign") view.hidden = true;
+        warmAtlas();                       // (and the Atlas's pictures, which the first opening would otherwise start)
+    }
+
+    function play(world, level) {
+        data.playing = { world, level };
+        // (the stage comes back to this level's world, with the hero standing on it)
+        if (map && map.some(s => s.world === world)) { data.section = map.findIndex(s => s.world === world); data.sel = level; data.heroAt = { si: data.section, level }; }
+        save();
+        closeBook(true);
+        // a level that was finished (or given up), and every boss fight, starts again from scratch with a new puzzle from
+        // its pool; a level you're in the middle of carries on with the one it has
+        if (Game.restartSlot(slotName())) { newPick(world, level); Game.forgetSlot(slotName()); }
+        if (level === 5) { fight = null; prefetchBoss(world); }   // a boss fight always starts from the beginning
+        else { fight = null; hidePanel(); }                        // straight from a boss to a level: the boss panel goes
+        Sound.play("start");
+        enterLevel();
+    }
+
+    // Into the level view. From inside a level (a rematch from a lose card, the next level) the hash
+    // doesn't change, so onView doesn't run: put on the level's world here, or the last one's scene, board and win stay
+    function enterLevel() {
+        syncHelp();
+        if (U.view() === "level") { Worlds.use(data.playing.world); Game.show("level"); }
+        else location.hash = "#level";
+    }
+    const slotName = () => !data.playing ? "campaign-none" : data.playing.special ? "special-" + data.playing.special : "campaign-" + keyOf(data.playing.world, data.playing.level);
+    // The Daily Boss: a boss fight outside the campaign (data.playing.special = "daily"). It's that boss's own race
+    // (its moves, music and arena) at its campaign boss puzzle, one phase.
+    // Nothing in the campaign changes: no stars or records, no rerolls, no pages for the book.
+    const special = () => (data.playing && data.playing.special) || null;
+    const dayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    async function playSpecial(kind = "daily", { rematch = false } = {}) {
+        // a fight that's still going (you went back to the Daily page): carry on with it, so starting
+        // over can't skip an attempt or refill the abilities. Giving up ends it.
+        if (!rematch && fight && !fight.over && !fight.attemptCounted && special() === kind && fight.key === "sp-" + data.playing.sid && data.playing.date === dayStr()) {
+            enterLevel();
+            return;
+        }
+        const problem = err => { const d = U.describe(err); FX.toast({ icon: "⚠️", kicker: "BOSS", title: d.title, text: d.text, ms: 4000 }); };
+        try { await fetchMap(); } catch (err) { problem(err); return; }
+        let world = null;
+        try { world = (await U.fetchJson<any>(`/api/boss/daily?date=${dayStr()}`)).world; } catch (err) { problem(err); return; }
+        if (!world || !map.some(s => s.world === world)) { FX.toast({ icon: "⚠️", kicker: "BOSS", title: "Couldn't Find Today's Boss", text: "Reload the page and try again.", ms: 4000 }); return; }
+        data.playing = { world, level: 5, special: "daily", date: dayStr(), sid: Date.now() };
+        save();
+        fight = null;
+        prefetchBoss(world);
+        Sound.play("start");
+        Game.forgetSlot(slotName());                      // today's boss, fetched again: a new copy of its puzzle
+        enterLevel();
+    }
+    const specialUrl = () => `/api/boss?kind=daily&date=${data.playing.date || dayStr()}`;
+    const backToMode = () => { location.hash = special() ? "#daily" : "#campaign"; };
+    // A boss fight needs three puzzles: yours, the boss's own board and phase 2. New ones take a while (Claude writes
+    // their clues, one at a time on the server), so they're asked for the moment you press Fight, not after your
+    // puzzle has arrived (the intro used to start ~10 seconds late, after you could already type).
+    let bossFetch = null;
+    function prefetchBoss(world) {
+        const sp = special(), v = sp ? "sp" + data.playing.sid : tryOf(world, 5), base = sp ? specialUrl() : `/api/campaign?world=${encodeURIComponent(world)}&level=5` + (v ? `&v=${v}` : "");
+        const get = url => fetch(url).then(r => (r.ok ? r.json() : Promise.reject(new Error("the server answered " + r.status))));
+        const si = map ? map.findIndex(s => s.world === world) : -1, n = sp ? 1 : 1 + laterPhases(si >= 0 ? map[si] : null).length;
+        bossFetch = { world, v, board: get(base + "&boss=true"), phases: {} };
+        bossFetch.board.catch(() => null);
+        // the later phases one after another (phase 2 is needed first), each ready long before you get there
+        let chain = bossFetch.board.catch(() => null);
+        for (let k = 2; k <= n; k++) {
+            const mine = chain.then(() => get(base + "&phase=" + k));
+            bossFetch.phases[k] = mine;
+            mine.catch(() => null);
+            chain = mine.catch(() => null);
+        }
+    }
+    function apiUrl() {
+        const p = data.playing, v = tryOf(p.world, p.level);
+        if (p.special) return specialUrl();
+        return `/api/campaign?world=${encodeURIComponent(p.world)}&level=${p.level}` + (v ? `&v=${v}` : "");
+    }
+    function current() {
+        if (!data.playing) return null;
+        const si = map ? map.findIndex(s => s.world === data.playing.world) : -1;
+        return { ...data.playing, si, difficulty: si >= 0 ? map[si].levels[data.playing.level - 1] : null, size: si >= 0 ? sizeOf(map[si], data.playing.level) : 5 };
+    }
+    // the words on the game screen for a level
+    function titles() {
+        const c = current(), w = c && Worlds.byId[c.world];
+        if (!w) return { title: "Campaign", sub: "" };
+        if (c.special) return { title: `Boss: ${bossOf(c.world).name}`, sub: w.name };       // the Daily Boss
+        const where = isSecret(c.si) ? "Secret World" : `World ${c.si + 1}`;
+        if (c.level === 5) return { title: "Boss: " + bossOf(c.world).name, sub: `${where} · ${w.name}` };
+        return { title: `${w.name} · Level ${c.level}`, sub: (isSecret(c.si) ? where : `${where} of ${MAIN}`) + (c.difficulty ? ` · ${label(c.difficulty, c.size)}` : "") };
+    }
+    function cardInfo(puzzle) {
+        const c = current(), w = c && Worlds.byId[c.world];
+        if (!w) return null;
+        const boss = c.level === 5;
+        return {
+            mode: "campaign", difficulty: puzzle.difficulty, stage: `WORLD ${c.si + 1}-${c.level}`,
+            kicker: c.special ? "BOSS" : boss ? `${worldTag(c.si)} · BOSS BATTLE` : `${worldTag(c.si)} · LEVEL ${c.level}`,
+            title: boss ? bossOf(c.world).name : w.name,
+            sub: boss ? bossOf(c.world).taunt : (lessonOf(c.si, c.level) ? `Lesson: ${lessonOf(c.si, c.level).name} · ★ ${starGoal(lessonOf(c.si, c.level), puzzle.difficulty, puzzle.size)[0]}` : label(puzzle.difficulty, puzzle.size)),
+            stardate: `SECTOR ${c.si + 1}.${c.level}`
+        };
+    }
+
+    // Called by app.js for every screen: campaign screens wear the campaign's world; the rest wear the player's own
+    // Check and Reveal: never in the campaign (levels and bosses alike), always on the Daily Boss and
+    // everywhere else. ONE class decides it, set whenever the screen or the puzzle changes, so it
+    // can't be left over from an earlier screen or wait for a fight's panel (it used to be three classes set at
+    // different moments, so Check and Reveal sometimes showed and sometimes didn't)
+    function syncHelp() {
+        root.classList.toggle("no-help", U.view() === "level" && !!data.playing && !data.playing.special);
+        root.classList.toggle("boss-stage", U.view() === "level" && !!data.playing && data.playing.level === 5);     // (a boss fight has its own layout)
+    }
+    Bus.on("puzzle", syncHelp);
+    let lastView = null, cameFrom = null, wantIsland = false;
+    function onView(view) {
+        cameFrom = lastView;
+        lastView = view;
+        root.classList.toggle("no-help", view === "level" && !!data.playing && !data.playing.special);
+        root.classList.toggle("boss-stage", view === "level" && !!data.playing && data.playing.level === 5);
+        root.classList.toggle("in-campaign", view === "campaign" || view === "level");
+        root.classList.toggle("in-map", view === "campaign");
+        root.classList.toggle("in-level", view === "level");
+        if (view !== "level") { hidePanel(); Corruption.pause(); Sound.levelSong(null, { fade: 1 }); musicCtl.hidden = true; }
+        if (view !== "campaign") closeAtlas(true);
+        if (view !== "campaign") resetLean();
+        if (view === "campaign") showMap();
+        else if (view === "level") {
+            if (!data.playing) { location.replace("#campaign"); return false; }
+            document.getElementById("world-bg").style.opacity = "";
+            Worlds.use(data.playing.world);
+        } else {
+            document.getElementById("world-bg").style.opacity = "";
+            if (Worlds.current && Worlds.current.id !== Settings.get("design")) Worlds.use(Settings.get("design"));
+        }
+        drawItemBar();
+        return true;
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Winning a level: stars, saving, what's next
+    // ---------------------------------------------------------------------------------------------
+    let skipping = false;
+    function onWin(game, puzzle) {
+        const c = current();
+        if (!c || !map) return {};
+        if (c.special) return specialWin(game, c);
+        const boss = c.level === 5, d = puzzle.difficulty;
+        const earned = [];
+        let stars, corruptPeak = null;
+        if (skipping) {
+            stars = 1;
+            earned.push(["Cleared With a Level Clear", true]);
+        } else if (boss) {
+            stars = bossStars();
+            const close = fight ? Math.round(Math.max(fight.closest, bossPct()) * 100) : 0;
+            earned.push(["Won the Race", true], [`Boss Kept Under ${Math.round(STAR_CLOSE[0] * 100)}%`, stars >= 2], [`Boss Kept Under ${Math.round(STAR_CLOSE[1] * 100)}%`, stars >= 3], [`Closest It Got: ${close}%`, true]);
+            if (fight && fight.phases > 1) earned.push([fight.phases === 2 ? "Beat Both Phases" : `Beat All ${fight.phases} Phases`, fight.phase === fight.phases]);
+            if (fight && fight.bestCombo > 1) earned.push([`Best Combo: ×${fight.bestCombo}`, true]);
+        } else {
+            const lesson = lessonOf(c.si, c.level), [goal, check] = starGoal(lesson, d, puzzle.size) as any;
+            const noItems = !game.itemsUsed && !game.squaresRevealed, met = check(game, puzzle);
+            stars = 1 + (noItems ? 1 : 0) + (met ? 1 : 0);
+            earned.push(["Solved It", true], ["No Items Used", noItems], [goal, met]);
+            if (lesson) earned.push([`Skill Practised: ${lesson.name}`, true]);
+            if (riftLevel(puzzle)) { corruptPeak = Corruption.win(); earned.push([`${Corruption.theme(c.world).label} Peak: ${corruptPeak}%`, corruptPeak < 50]); }
+        }
+        skipping = false;
+        const key = keyOf(c.world, c.level), old = data.levels[key];
+        const firstClear = !old;
+        // coins: more for a first clear, and for bosses 
+        const coins = (boss ? 25 : 7) * stars + (firstClear ? (boss ? 100 : 30) : 0);
+        data.coins = (data.coins || 0) + coins;
+        data.levels[key] = { stars: Math.max(stars, old ? old.stars : 0), seconds: Math.min(game.seconds, old && old.seconds ? old.seconds : Infinity) };
+        const mastered = claimMastery().includes(c.world);
+        // a new ability, the first time this level is cleared (level 1, level 3 and the boss each have one)
+        const prize = abilityPrize(c.si, c.level), newAbility = firstClear && prize ? prize : null;
+        if (newAbility) data.owned[prize.id] = (data.owned[prize.id] || 0) + FREE_USES;
+        let next = null;
+        // the Void beaten for the first time: the Celestial Rift opens (its scene plays before the results, openRift)
+        const opened = firstClear && boss && c.world === "space" && refreshMap();
+        // a boss whose page is snatched away as it lets go (its scene plays after the win: storyAfterBoss)
+        const thief = firstClear && boss ? thiefOf(c.world) : null, theft = thief && revealPending(thief) ? thief : null;
+        if (theft) refreshMap();
+        // the page this win brings back to the book, if it brings one
+        const pageGot = !(firstClear && boss) || c.world === "rift" ? null : parentPage(c.world) || (pageWon(c.world) ? c.world : null);
+        if (c.level < 5) next = { world: c.world, level: nextLevel(c.si, c.level) };
+        else if (c.si + 1 < map.length && !map[c.si + 1].secret && !isRemix(c.world)) next = { world: map[c.si + 1].world, level: 1 };
+        if (next && next.level === 1) { data.section = c.si + 1; data.sel = 1; }
+        else if (next) { data.section = c.si; data.sel = next.level; }
+        save();
+        drawItemBar();
+        // (the 15 worlds of the Everbook: the secret world has its own achievements)
+        const main = map.filter(s => !s.secret), bossesBeaten = main.filter(s => data.levels[keyOf(s.world, 5)] || (s.remix && data.levels[keyOf(s.remix, 5)])).length;
+        const stats = {
+            levels: Object.keys(data.levels).filter(k => !corrupts(k.slice(0, k.lastIndexOf("-")))).length, bosses: bossesBeaten, allBosses: main.length, stars: Object.values<any>(data.levels).reduce((n, r) => n + r.stars, 0),
+            perfectWorld: map.some((s, si) => LV(si).every(l => (data.levels[keyOf(s.world, l)] || {}).stars === 3)),
+            worldDone: map.some((s, si) => LV(si).every(l => data.levels[keyOf(s.world, l)])), allLevels: main.length * 5, totalCoins: data.coins,
+            boss, difficulty: d, world: c.world, corruptPeak, secret: isSecret(c.si),
+            riftPerfect: corrupts(c.world) && LV(c.si).every(l => (data.levels[keyOf(c.world, l)] || {}).stars === 3)
+        };
+        if (boss && fight) Object.assign(stats, { hits: fight.hits, blocks: fight.blocks, combo: fight.bestCombo, kinds: fight.kinds.size, used: fight.used + fight.itemsUsed,
+            closest: Math.max(fight.closest, bossPct()), lifeUsed: fight.lifeUsed, phase2: fight.phase >= 2, phases: fight.phases,
+            phaseReached: fight.phase, counters: fight.counters || 0, bossStars: stars });
+        return {
+            campaignStats: stats,
+            campaign: { stars, best: data.levels[key].stars, mastered: mastered ? masteryReward : null, earned, boss, firstClear, next, world: c.world, level: c.level, si: c.si, coins, totalCoins: data.coins,
+                newWorld: boss && firstClear && next && !opened ? Worlds.byId[next.world] : null, finished: !!pageGot && storyPages().every(p => p.won) && !(isRemix(c.world) && data.remixAfterFinale),   // (the finale plays once)
+                pageGot, theft: theft ? theft.id : null, pageTaken: theft ? pageName(c.world) : null,
+                secret: opened ? Worlds.byId.rift : theft ? Worlds.byId[theft.world] : null, openRift: opened,
+                epilogue: boss && c.world === "rift", heroGifts: boss && firstClear && typeof Hero !== "undefined" && Hero.giftNames ? Hero.giftNames(c.world) : null, newAbility, freeUses: FREE_USES }
+        };
+    }
+    // the Daily Boss beaten: stars and coins, nothing else (the first win each day pays the most)
+    function specialWin(game, c) {
+        const stars = bossStars(), close = fight ? Math.round(Math.max(fight.closest, bossPct()) * 100) : 0;
+        const earned = [["Won the Race", true], [`Boss Kept Under ${Math.round(STAR_CLOSE[0] * 100)}%`, stars >= 2], [`Boss Kept Under ${Math.round(STAR_CLOSE[1] * 100)}%`, stars >= 3], [`Closest It Got: ${close}%`, true]];
+        data.specials = data.specials || {};
+        const dailyKey = "daily-" + (data.playing.date || dayStr()), firstToday = c.special === "daily" && !data.specials[dailyKey];
+        if (c.special === "daily") data.specials[dailyKey] = Math.max(stars, data.specials[dailyKey] || 0);
+        data.specials.wins = (data.specials.wins || 0) + 1;
+        const priorTries = triesNow();                  // the attempts before this one (each costs points, see score.js)
+        countAttempt(true);
+        const coins = (firstToday ? 60 : 10) + stars * 5;
+        data.coins = (data.coins || 0) + coins;
+        if (firstToday) earned.push(["Today's Boss Beaten", true]);
+        save();
+        drawItemBar();
+        // the boss achievements count here too (Untouchable, Turnabout, Flawless Race...), and Boss of the Day
+        const campaignStats = { special: c.special, boss: true, world: c.world, totalCoins: data.coins, bossStars: stars, difficulty: game.puzzle && game.puzzle.difficulty };
+        if (fight) Object.assign(campaignStats, { hits: fight.hits, blocks: fight.blocks, combo: fight.bestCombo, kinds: fight.kinds.size, used: fight.used + fight.itemsUsed,
+            closest: Math.max(fight.closest, bossPct()), lifeUsed: fight.lifeUsed, phases: 1, phaseReached: 1, counters: fight.counters || 0 });
+        return { campaignStats, campaign: { stars, best: stars, earned, boss: true, firstClear: false, next: null, world: c.world, level: 5, si: c.si, coins, totalCoins: data.coins, special: c.special, priorTries } };
+    }
+    function bestLine() {
+        const c = current();
+        if (!c) return "";
+        const rec = data.levels[keyOf(c.world, c.level)];
+        const lesson = lessonOf(c.si, c.level), what = lesson && c.level < 5 ? `📘 ${lesson.name}` : `${isSecret(c.si) ? "Secret World" : "World " + (c.si + 1)} · ${c.level === 5 ? "Boss" : "Level " + c.level}`;
+        return rec ? `${what} · Best: ${"★".repeat(rec.stars)}${"☆".repeat(3 - rec.stars)}` : what;
+    }
+    function next(n) {
+        if (!n) { location.hash = "#campaign"; return; }
+        if (n.level === 1) { data.playing = { world: n.world, level: 1 }; save(); location.hash = "#campaign"; return; }   // a new world: see it on the map first
+        play(n.world, n.level);
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Abilities (boss fights): 3 per world, each one different (no repeats, no stronger copies).
+    // What they are, how they look and sound is in powers.js; what each one does is in useAbility below.
+    // ---------------------------------------------------------------------------------------------
+    const WORLD_ORDER = ["paper", "garden", "squirrel", "candy", "ocean", "snow", "rain", "sky", "desert", "carnival", "arcade", "library", "robot", "volcano", "space", "rift", "hollow", "atlantis", "dunes", "cave", "overdrive"];   // the map order (Campaign.java)
+    const ABILITIES = Powers.ABILITIES.map(a => ({ ...a, price: 30 + WORLD_ORDER.indexOf(a.world) * 8 }));
+    // the order the Everbook lists worlds in: each secret world straight after the world it's hidden in
+    const BOOK_ORDER = WORLD_ORDER.filter(w => !isRemix(w) && !SECRETS.some(x => x.world === w))
+        .flatMap(w => [w, ...(w === REMIX.of ? [REMIX.world] : []), ...SECRETS.filter(x => x.parent === w && x.world).map(x => x.world)]);
+    const abilityById = Object.fromEntries(ABILITIES.map(a => [a.id, a]));
+
+    // Unlocking: a world's 1st ability unlocks when you clear its level 1, the 2nd at level 3,
+    // the 3rd when you beat its boss. The Celestial Rift has four, one per level, all before the angel.
+    // Each unlock comes with FREE_USES uses; more cost coins in the shop.
+    const FREE_USES = 2;
+    const unlockAt = world => (corrupts(world) ? [1, 2, 3, 4] : [1, 3, 5]);           // (corrupted worlds: one per level)
+    const unlockLevel = a => unlockAt(a.world)[ABILITIES.filter(x => x.world === a.world).indexOf(a)];
+    // the ability a level unlocks (or null): abilityPrize(0, 3) = Paper's 2nd ability
+    function abilityPrize(si, level) {
+        if (!map || !map[si]) return null;
+        const i = unlockAt(map[si].world).indexOf(level);
+        return i < 0 ? null : ABILITIES.filter(a => a.world === map[si].world)[i] || null;
+    }
+    function earnedAbility(a) {
+        if (!map) return false;
+        const si = map.findIndex(s => s.world === a.world);
+        return si >= 0 && cleared(si, unlockLevel(a));
+    }
+    const unlockedAbility = a => !!data.betaUnlock || earnedAbility(a);     // (the beta's Unlock All opens them all)
+    const unlockedAbilities = () => ABILITIES.filter(unlockedAbility);
+    const unlockText = a => (unlockLevel(a) === 5 ? `Beat ${bossOf(a.world).name}` : `Clear ${Worlds.byId[a.world] ? Worlds.byId[a.world].name : a.world} ${unlockLevel(a)}`);
+
+    // ---- items: one-use helpers for any campaign level, bought in the shop ----
+    const ITEMS = [
+        { id: "letter", icon: "🔍", name: "Letter Reveal", price: 15, desc: "Shows the right letter in the selected square. It doesn't count as using Reveal, so you keep that star." },
+        { id: "word", icon: "📖", name: "Word Reveal", price: 45, desc: "Fills in the whole selected word, with no Reveal penalty." },
+        { id: "clear", icon: "🧽", name: "Clear Wrong", price: 12, desc: "Wipes every wrong letter off your board, so you can see what's left to fix." },
+        { id: "lock", icon: "🔒", name: "Lock Right", price: 20, desc: "Locks every right letter in place. Boss attacks can't erase locked letters." },
+        { id: "pause", icon: "⏸️", name: "Time Stop", price: 35, desc: "Stops your clock for 30 seconds. In a boss fight it stops the boss instead, for 10 seconds." },
+        { id: "skip", icon: "⏭️", name: "Level Clear", price: 150, desc: "Clears a normal level for you, with 1 star. Doesn't work on bosses." }
+    ];
+    const itemById = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+
+    // Saves from the beta (5000 coins and 3 of every ability) start over with the unlock rules
+    function migrate() {
+        if (!(data.v >= 2)) {
+            data.v = 2;
+            data.coins = 50;
+            data.owned = {};
+            data.loadout = [];
+            for (const a of ABILITIES.filter(earnedAbility)) data.owned[a.id] = FREE_USES;
+        }
+        save();
+    }
+    // Which abilities a boss fight brings, on keys 1-3:
+    //   - campaign bosses: any 3 you've unlocked, from any world, picked on the boss's sheet or in the shop (data.loadout). Empty slots fill
+    //     with this world's unlocked ones first, then the newest you've unlocked.
+    //   - the Daily Boss: its own world's three, all unlocked, 3 uses each every attempt (fight.uses;
+    //     the campaign's uses aren't touched)
+    // (shopWorld: in a level, that level's world; on the map, the world in view)
+    const shopWorld = () => (U.view() === "level" && data.playing ? data.playing.world : map && map[data.section || 0] ? map[data.section || 0].world : data.playing ? data.playing.world : "paper");
+    const worldAbilities = world => ABILITIES.filter(a => a.world === world).map(a => a.id);
+    const ownUses = () => !!(U.view() === "level" && special() && fight && fight.uses);      // a Daily Boss fight
+    function loadout(world = shopWorld()) {
+        if (U.view() === "level" && special()) return worldAbilities(data.playing.world);
+        const list = [...new Set<any>((data.loadout || []).filter(id => abilityById[id] && unlockedAbility(abilityById[id])))].slice(0, 3);
+        for (const a of [...ABILITIES.filter(x => x.world === world && unlockedAbility(x)), ...unlockedAbilities().reverse()]) if (list.length < 3 && !list.includes(a.id)) list.push(a.id);
+        return list;
+    }
+    function equip(list) { data.loadout = list.filter(Boolean).slice(0, 3); save(); }
+    const readyAbilities = (world) => loadout(world).filter(id => abilityOpen(abilityById[id]));
+    const DAILY_USES = 3, DAILY_TRY_COST = 50;   // 50 points per earlier attempt
+    const abilityOpen = a => (ownUses() ? a.world === fight.world : unlockedAbility(a));
+    const usesOf = id => (ownUses() ? fight.uses[id] || 0 : data.owned[id] || 0);
+    function spendUse(id) { if (ownUses()) fight.uses[id] = Math.max(0, (fight.uses[id] || 0) - 1); else { data.owned[id] = Math.max(0, (data.owned[id] || 0) - 1); save(); } }
+    // Attempts: every finished fight (a loss, giving up, Reveal puzzle, or a win) counts. The Daily Boss saves them
+    // per day and each earlier one costs points when you win (see score.js; your best of the day is kept).
+    const triesKey = () => "daily-" + ((data.playing && data.playing.date) || dayStr()) + "-tries";
+    const dailyTries = () => ((data.specials || {})[triesKey()]) || 0;
+    const liveKey = () => triesKey().replace(/-tries$/, "-live");     // a Daily Boss fight under way (cleared when it ends)
+    const triesNow = () => (special() === "daily" ? dailyTries() : 0);
+    function countAttempt(won = false) {
+        if (!fight || fight.attemptCounted || !special()) return;
+        fight.attemptCounted = true;
+        data.specials = data.specials || {};
+        data.specials[triesKey()] = dailyTries() + 1;
+        delete data.specials[liveKey()];
+        saveCarry(won);
+        save();
+    }
+    // The words you got right carry over to your next attempt, filled in and locked. Only words you finished right yourself count
+    // (fight.credited: Reveal Puzzle's letters never do), saved per day with the puzzle's seed. A win clears them,
+    // so a rematch after a win starts empty.
+    const carryKey = () => "daily-" + ((data.playing && data.playing.date) || dayStr()) + "-carry";
+    function getCarry() {
+        return special() === "daily" ? (data.specials || {})[carryKey()] || null : null;
+    }
+    function setCarry(v) {
+        if (special() !== "daily") return;
+        data.specials = data.specials || {};
+        if (v) data.specials[carryKey()] = v; else delete data.specials[carryKey()];
+    }
+    function saveCarry(won) {
+        const p = Game.state.puzzle;
+        if (won || !p) { setCarry(null); return; }
+        const pre = p.seed + ":", words = [...(fight.credited || [])].filter(id => id.startsWith(pre)).map(id => id.slice(pre.length));
+        setCarry(words.length ? { seed: p.seed, words } : null);
+    }
+    // a fresh attempt: fill the carried words in (never the whole board: that would win before the race starts)
+    function applyCarry() {
+        const carry = getCarry(), p = Game.state.puzzle;
+        if (!carry || !p || String(carry.seed) !== String(p.seed) || Game.state.solved) return 0;
+        const all = [...p.across, ...p.down], id = e => e.direction + e.number;
+        const keep = all.filter(e => carry.words.includes(id(e)));
+        const open = new Set<any>(all.flatMap(e => Game.cellsOf(e).map(([r, c]) => r + "," + c)));
+        const cellsOf = list => [...new Map<any, any>(list.flatMap(e => Game.cellsOf(e)).map(([r, c]) => [r + "," + c, [r, c]])).values()];
+        while (keep.length && cellsOf(keep).length >= open.size) keep.pop();
+        if (!keep.length) return 0;
+        const cells = cellsOf(keep), filled = new Set<any>(cells.map(([r, c]) => r + "," + c));
+        // every word those letters finish counts as already done (no combo or block for words you didn't type now)
+        fight.credited = new Set<any>(all.filter(e => Game.cellsOf(e).every(([r, c]) => filled.has(r + "," + c))).map(e => p.seed + ":" + id(e)));
+        Game.fillCells(cells);
+        fight.headStart = myPct();          // a real head start: the boss doesn't rage or rush to catch up over it
+        return keep.length;
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // The Everbook: the campaign's book, open over the stage. Its bookmarks are everything that isn't a level:
+    // Contents (the whole journey), Pages (the story you've won back), Shop, Skills, Hero and Help.
+    // From inside a level it opens at the Shop, with only the Shop and Help.
+    // ---------------------------------------------------------------------------------------------
+    const BOOK_TABS = [["contents", "Contents", "list"], ["pages", "Pages", "ribbon"], ["shop", "Shop", "bag"], ["skills", "Skills", "bolt"], ["gallery", "Gallery", "star"], ["hero", "Hero", "hero"], ["help", "Help", "help"]];
+    let book = null;                            // the open book: { layer, tab, shopTab, slot, page, focus }
+    const bookOn = () => !!book;
+    const onStage = () => U.view() === "campaign" && !!map && staged;
+    function buy(price, give) {
+        if (data.coins < price) return;
+        data.coins -= price;
+        data.bought = (data.bought || 0) + 1;
+        data.spent = (data.spent || 0) + price;
+        give(); save(); Sound.play("coin"); drawBook();
+        Achievements.announce(Achievements.campaign({ bought: data.bought, spent: data.spent }));
+    }
+    const price = n => U.el("button", { type: "button", class: "eb-buy" }, icon("coin"), U.el("span", { text: String(n) }));
+    const pips = i => U.el("span", { class: "eb-pips", "aria-hidden": "true" }, ...LV(i).map(l => U.el("i", { class: cleared(i, l) ? "on" : "" })));
+    // leave the book for a place on the stage
+    const bookGo = (si, level?) => { closeBook(); if (U.view() !== "campaign") { data.section = si; data.sel = level || restStop(si); save(); wantIsland = true; location.hash = "#campaign"; } else setTimeout(() => go(si, level), 140); };
+    // the three abilities a boss fight brings, as the book shows them (swap one, or buy another use)
+    function kitList(world?) {
+        const eq = loadout(world);
+        return U.el("ol", { class: "eb-kit" }, ...[0, 1, 2].map(i => {
+            const a = abilityById[eq[i]];
+            if (!a) return U.el("li", { class: "empty" }, U.el("small", { text: `Key ${i + 1}` }), U.el("b", { text: "Empty" }));
+            const more = price(a.price);
+            more.disabled = data.coins < a.price;
+            more.title = `Buy one more use of ${a.name}`;
+            more.prepend("+1 ");
+            more.addEventListener("click", () => buy(a.price, () => { data.owned[a.id] = (data.owned[a.id] || 0) + 1; }));
+            return U.el("li", { style: { "--c": a.fx.color } }, U.el("small", { text: `Key ${i + 1} · ${plural(data.owned[a.id] || 0, "Use")}` }), U.el("b", { text: `${a.icon} ${a.name}` }),
+                U.el("button", { type: "button", class: "eb-btn", text: "Swap", onclick: () => { book.slot = i; book.tab = "pick"; turnBook(); } }), more);
+        }));
+    }
+    const BOOK_VIEWS = {
+        contents(left, right) {
+            const t = totals(), f = frontier(), main = map.filter(s => !s.secret), pagesWon = main.filter(s => pageWon(s.world)).length;
+            const bar = U.el("span", { class: "eb-pagesbar", role: "img", "aria-label": `${pagesWon} of ${main.length} pages won back` }, ...main.map(s => U.el("i", { class: pageWon(s.world) ? "on" : "" })));
+            const allDone = t.levels >= t.max;
+            left.append(U.el("h1", { class: "eb-book-title", text: "The Everbook" }),
+                U.el("p", { class: "eb-prose", text: "Every word there is, in one book. The Void tore it into fifteen pages and gave one to each boss. Win them back." }),
+                U.el("div", { class: "eb-owner" }, U.el("div", { class: "eb-owner-hero", html: Hero.svg(heroLook()) }),
+                    U.el("div", {}, U.el("b", { text: heroLook().name }), U.el("p", { text: `${pagesWon} of ${main.length} Pages Won Back` }), bar)),
+                U.el("button", { type: "button", class: "eb-ribbon", onclick: () => bookGo(f.si, f.level) }, icon("ribbon"),
+                    U.el("span", {}, U.el("small", { text: allDone ? "Every Level Cleared" : t.levels ? "Continue" : "Begin" }), U.el("b", { text: `${Worlds.byId[map[f.si].world].name} ${f.level === 5 ? "Boss" : f.level}` }))),
+                U.el("dl", { class: "eb-tally" },
+                    U.el("div", {}, U.el("dt", { text: "Stars" }), U.el("dd", { class: glitched() ? "glitched" : "", text: `${t.stars} / ${t.max * 3}` })),
+                    U.el("div", {}, U.el("dt", { text: "Levels" }), U.el("dd", { class: glitched() ? "glitched" : "", text: `${t.levels} / ${t.max}` })),
+                    U.el("div", {}, U.el("dt", { text: "Abilities" }), U.el("dd", { text: `${unlockedAbilities().length} / ${ABILITIES.filter(a => !hiddenWorld(a.world)).length}` })),
+                    U.el("div", {}, U.el("dt", { text: "Skills Mastered" }), U.el("dd", { text: `${course().filter(k => k.mastered).length} / ${course().length}` }))));
+            const list = U.el("ol", { class: "eb-toc" });
+            shownOrder().forEach(i => {
+                const s = map[i], open = sectionOpen(i), w = Worlds.byId[s.world], full = worldStars(i) >= LV(i).length * 3;
+                list.append(U.el("li", { "data-world": s.world, "data-theme": Worlds.modeFor(w), class: (open ? "" : "shut") + (i === data.section ? " here" : "") + (s.secret ? " branch" : "") },
+                    U.el("button", { type: "button", onclick: () => bookGo(i), "aria-label": `${w.name}, ${LV(i).filter(l => cleared(i, l)).length} of ${LV(i).length} cleared${open ? "" : ", locked"}` },
+                        U.el("span", { class: "eb-toc-n", text: s.secret ? "?" : String(i + 1) }), U.el("span", { class: "eb-toc-name", text: w.name }),
+                        U.el("span", { class: "eb-toc-dots", "aria-hidden": "true" }), !open ? icon("lock") : full ? icon("check") : pips(i))));
+            });
+            right.append(U.el("h2", { class: "eb-h", text: "Contents" }), list);
+            if (foundSecrets().length) right.append(U.el("h2", { class: "eb-h gap", text: "Secret Places" }), U.el("ul", { class: "eb-list" }, ...foundSecrets().map(sec =>
+                U.el("li", { style: { "--c": sec.color } }, icon("lock"), U.el("div", {}, U.el("b", { text: sec.name }), U.el("p", { text: `Off ${pageName(sec.parent)}. ${sec.id === "rift" ? (beaten("rift") ? "The rift is sealed." : `${sec.boss} is waiting.`) : pageWon(sec.parent) ? "Its page is back." : `${sec.boss} has its page.`}` })),
+                    U.el("button", { type: "button", class: "eb-btn", text: "Go", onclick: () => bookGo(map.findIndex(m => m.world === sec.parent)) })))));
+        },
+        // the story: one page per world, readable once its boss has given it back
+        pages(left, right) {
+            const pages = storyPages(), wonN = pages.filter(p => p.won).length;
+            if (book.page == null || !pages[book.page]) book.page = Math.max(0, pages.map(p => p.won).lastIndexOf(true));
+            left.append(U.el("h1", { class: "eb-book-title small", text: "The Pages" }),
+                U.el("p", { class: "eb-prose", text: wonN ? `${wonN} of ${pages.length} are back in the book.` : "None are back yet. Win them from the bosses who hold them." }));
+            const list = U.el("ol", { class: "eb-leaves" });
+            pages.forEach((p, i) => list.append(U.el("li", {}, U.el("button", { type: "button", class: "eb-leaf" + (p.won ? " won" : "") + (i === book.page ? " on" : ""), style: { "--c": p.color },
+                "aria-pressed": i === book.page ? "true" : "false", "aria-label": `Page ${i + 1}, ${p.name}: ${p.won ? "won back" : "held by " + p.boss}`,
+                onclick: () => { book.page = i; Sound.play("flip"); drawBook(); } }, U.el("b", { text: String(i + 1) }), p.won ? null : icon("lock")))));
+            left.append(list, U.el("button", { type: "button", class: "eb-quiet", onclick: () => { closeBook(); setTimeout(() => U.need("story").then(() => FX.cinematic(c => Story.intro(c, storyPages()))).catch(() => null), 200); } }, icon("replay"), U.el("span", { text: "Watch the Story Again" })));
+            const p = pages[book.page], b = bossOf(p.holder), w = Worlds.byId[p.world], si = map.findIndex(s => s.world === (p.won && map.some(m => m.world === p.world) ? p.world : p.holder));
+            right.dataset.world = p.world;
+            right.dataset.theme = Worlds.modeFor(w);
+            right.append(U.el("h2", { class: "eb-h", text: `Page ${book.page + 1}` }), U.el("h3", { class: "eb-leaf-title", text: p.name }));
+            if (p.won) {
+                right.append(U.el("div", { class: "eb-plate eb-leaf-plate" }, U.el("div", { class: "dk-vs", html: bossSvg(p.holder) })),
+                    U.el("p", { class: "eb-prose", text: b.story || "" }),
+                    U.el("p", { class: "eb-small" }, icon("check"), U.el("span", { text: `Won back from ${b.name}.` })));
+                const c = w.mascot && typeof Companions !== "undefined" && Companions.has(p.world) ? Companions.loreLeft(p.world) : 0;
+                if (w.mascot) right.append(U.el("figure", { class: "dk-note" }, portrait(p.world), U.el("figcaption", {}, U.el("b", { text: w.mascot.name }),
+                    U.el("q", { text: c ? `I have ${c === 1 ? "one more story" : c + " more stories"} to tell you. Come and find me in ${p.name}.` : "You know all my stories now." }))));
+            } else {
+                right.append(U.el("p", { class: "eb-prose", text: `This page is missing. ${b.name} holds it in ${pageName(p.holder)}.` }),
+                    b.stakes ? U.el("p", { class: "eb-small" }, icon("spark"), U.el("span", { text: b.stakes })) : null);
+            }
+            if (si >= 0) right.append(U.el("button", { type: "button", class: "eb-quiet", onclick: () => bookGo(si, p.won ? undefined : 5) }, icon("next"), U.el("span", { text: `Go to ${pageName(at)}` })));
+        },
+        shop(left, right) {
+            const tab = book.shopTab || "items";
+            left.append(U.el("h1", { class: "eb-book-title small", text: "The Shop" }),
+                U.el("p", { class: "eb-purse" }, icon("coin"), U.el("b", { text: String(data.coins) }), U.el("span", { text: data.coins === 1 ? "Coin" : "Coins" })),
+                U.el("p", { class: "eb-prose", text: "Coins come from stars and first clears. Items work in any level. A boss fight takes abilities instead." }));
+            if (!special()) left.append(U.el("h2", { class: "eb-h gap", text: "Your Abilities" }), kitList());
+            right.append(U.el("div", { class: "eb-switch", role: "group", "aria-label": "What to show", "data-on": book.shopFrom || tab }, ...[["items", "Items"], ["abilities", "Abilities"]].map(([id, text]) =>
+                U.el("button", { type: "button", "aria-pressed": tab === id ? "true" : "false", text, onclick: () => shopSwitch(id) }))));
+            if (tab === "items") {
+                right.append(U.el("ul", { class: "eb-list" }, ...ITEMS.map(it => {
+                    const b = price(it.price);
+                    b.disabled = data.coins < it.price;
+                    b.setAttribute("aria-label", `Buy ${it.name} for ${it.price} coins`);
+                    b.addEventListener("click", () => buy(it.price, () => { data.items[it.id] = (data.items[it.id] || 0) + 1; }));
+                    return U.el("li", {}, U.el("span", { class: "eb-icon", text: it.icon, "aria-hidden": "true" }),
+                        U.el("div", {}, U.el("b", { text: it.name }), U.el("p", { text: it.desc }), U.el("small", { text: `You Have ${data.items[it.id] || 0}` })), b);
+                })));
+                return;
+            }
+            const eq = loadout();
+            for (const world of BOOK_ORDER) {
+                const w = Worlds.byId[world];
+                if (!w || hiddenWorld(world)) continue;                                  // a secret world stays a secret
+                right.append(U.el("h3", { class: "eb-world", "data-world": world, "data-theme": Worlds.modeFor(w) }, U.el("span", { text: w.name }), U.el("small", { text: bossOf(world).name })));
+                right.append(U.el("ul", { class: "eb-list" }, ...ABILITIES.filter(a => a.world === world).map(a => {
+                    const on = eq.includes(a.id), open = unlockedAbility(a);
+                    const acts = U.el("div", { class: "eb-acts" });
+                    if (open) {
+                        const b = price(a.price);
+                        b.disabled = data.coins < a.price;
+                        b.setAttribute("aria-label", `Buy a use of ${a.name} for ${a.price} coins`);
+                        b.addEventListener("click", () => buy(a.price, () => { data.owned[a.id] = (data.owned[a.id] || 0) + 1; }));
+                        acts.append(U.el("button", { type: "button", class: "eb-btn" + (on ? " on" : ""), text: on ? "Equipped" : "Equip", "aria-pressed": on ? "true" : "false", onclick: () => {
+                            let l = loadout().filter(id => id !== a.id);           // equipping a 4th drops the one on key 1
+                            if (!on) { l.push(a.id); if (l.length > 3) l = l.slice(-3); }
+                            equip(l); Sound.play("select"); drawBook(); } }), b);
+                    }
+                    return U.el("li", { class: (open ? "" : "locked") + (on ? " on" : ""), style: { "--c": a.fx.color } }, U.el("span", { class: "eb-icon", text: open ? a.icon : "", "aria-hidden": "true" }, open ? null : icon("lock")),
+                        U.el("div", {}, U.el("b", { text: a.name }), U.el("p", { text: a.desc }), U.el("small", { text: open ? plural(data.owned[a.id] || 0, "Use") : unlockText(a) })), acts);
+                })));
+            }
+        },
+        // choosing the ability for one key (from Swap, or a slot on a boss's page)
+        pick(left, right) {
+            const slot = book.slot || 0, eq = loadout(book.world), now = abilityById[eq[slot]];
+            left.append(U.el("h1", { class: "eb-book-title small", text: `Key ${slot + 1}` }),
+                U.el("p", { class: "eb-prose", text: "Any ability you've unlocked works in any campaign boss fight." }),
+                now ? U.el("ul", { class: "eb-list" }, U.el("li", { class: "on", style: { "--c": now.fx.color } }, U.el("span", { class: "eb-icon", text: now.icon, "aria-hidden": "true" }),
+                    U.el("div", {}, U.el("b", { text: now.name }), U.el("p", { text: now.desc }), U.el("small", { text: "On This Key Now" })))) : null,
+                U.el("button", { type: "button", class: "eb-quiet", onclick: () => pickDone() }, icon("back"), U.el("span", { text: "Back" })));
+            right.append(U.el("h2", { class: "eb-h", text: "Choose an Ability" }));
+            let any = false;
+            for (const world of BOOK_ORDER) {
+                const list = ABILITIES.filter(a => a.world === world && unlockedAbility(a)), w = Worlds.byId[world];
+                if (!list.length || !w) continue;
+                any = true;
+                right.append(U.el("h3", { class: "eb-world", "data-world": world, "data-theme": Worlds.modeFor(w) }, U.el("span", { text: w.name })));
+                right.append(U.el("ul", { class: "eb-list" }, ...list.map(a => {
+                    const at = eq.indexOf(a.id);
+                    return U.el("li", { class: at === slot ? "on" : "", style: { "--c": a.fx.color } }, U.el("span", { class: "eb-icon", text: a.icon, "aria-hidden": "true" }),
+                        U.el("div", {}, U.el("b", { text: a.name }), U.el("p", { text: a.desc }), U.el("small", { text: plural(data.owned[a.id] || 0, "Use") + (at >= 0 ? ` · On Key ${at + 1}` : "") })),
+                        U.el("button", { type: "button", class: "eb-btn" + (at === slot ? " on" : ""), text: at === slot ? "Chosen" : "Choose", onclick: () => {
+                            const l = eq.slice(0, 3);
+                            while (l.length < 3) l.push(null);
+                            const was = l.indexOf(a.id);
+                            if (was >= 0) l[was] = l[slot];                 // already on another key: the two swap
+                            l[slot] = a.id;
+                            equip(l); Sound.play("select"); drawAbilityBar(); pickDone();
+                        } }));
+                })));
+            }
+            if (!any) right.append(U.el("p", { class: "eb-prose", text: "No abilities yet. Clear a world's Level 1 to unlock its first one." }));
+        },
+        // everything you've found: the worlds, who lives in them, the bosses you've beaten, and your collection
+        gallery(left, right) {
+            const worlds = shownOrder().map(i => ({ s: map[i], i }));
+            const met = worlds.filter(({ s, i }) => Worlds.byId[s.world].mascot && sectionOpen(i));
+            const beat = worlds.filter(({ s }) => beaten(s.world)), done = worlds.filter(({ i }) => worldStars(i) >= LV(i).length * 3);
+            const all = typeof Collection !== "undefined" ? Collection.everything().length : 0;
+            const have = all ? all - Collection.unowned().length : 0;
+            const row = (dt, dd) => U.el("div", {}, U.el("dt", { text: dt }), U.el("dd", { text: dd }));
+            left.append(U.el("h1", { class: "eb-book-title small", text: "Gallery" }),
+                U.el("div", { class: "eb-owner" }, U.el("div", { class: "eb-owner-hero", html: Hero.svg(heroLook()) }), U.el("div", {}, U.el("b", { text: heroLook().name }), U.el("p", { text: "Your Hero" }))),
+                U.el("dl", { class: "eb-tally" }, row("Worlds Reached", `${worlds.filter(({ i }) => sectionOpen(i)).length} / ${worlds.length}`),
+                    row("Companions Met", `${met.length} / ${worlds.length}`), row("Bosses Beaten", `${beat.length} / ${worlds.length}`), row("Worlds Mastered", `${done.length} / ${worlds.length}`),
+                    all ? row("Collection", `${have} / ${all}`) : null),
+                all ? U.el("button", { type: "button", class: "eb-quiet", onclick: () => { closeBook(); setTimeout(() => Collection.open(), 160); } }, icon("next"), U.el("span", { text: "Open the Collection" })) : null,
+                U.el("p", { class: "eb-prose", text: `Three stars on every level masters a world: ${masteryReward.toLowerCase()}.` }));
+            right.append(U.el("h2", { class: "eb-h", text: "Worlds" }));
+            const grid = U.el("ul", { class: "eb-gallery" });
+            for (const { s, i } of worlds) {
+                const w = Worlds.byId[s.world], open = sectionOpen(i), stars = worldStars(i), max = LV(i).length * 3, full = stars >= max;
+                if (!open) { grid.append(U.el("li", { class: "shut" }, icon("lock"), U.el("b", { text: w.name }), U.el("small", { text: "Not Reached Yet" }))); continue; }
+                const boss = bossOf(s.world), won = beaten(s.world);
+                grid.append(U.el("li", { class: full ? "mastered" : "", "data-world": s.world, "data-theme": Worlds.modeFor(w) },
+                    U.el("button", { type: "button", "aria-label": `Go to ${w.name}`, onclick: () => bookGo(i) },
+                        U.el("span", { class: "eb-g-art" }, U.el("span", { class: "eb-g-boss" + (won ? " won" : ""), html: bossSvg(s.world) }), w.mascot ? portrait(s.world, 46) : null),
+                        U.el("b", { text: w.name }),
+                        U.el("small", { text: `${w.mascot ? w.mascot.name + " · " : ""}${won ? boss.name + " Beaten" : boss.name}` }),
+                        U.el("span", { class: "eb-g-stars" }, icon("star", full ? "on" : ""), U.el("span", { text: full ? "Mastered" : `${stars} / ${max}` })))));
+            }
+            right.append(grid);
+        },
+        // the course: every skill, where it's taught, and how well you've done (3 stars everywhere = mastered)
+        skills(left, right) {
+            const list = course(), mastered = list.filter(k => k.mastered).length;
+            left.append(U.el("h1", { class: "eb-book-title small", text: "Skills" }),
+                U.el("p", { class: "eb-prose", text: "Every level practises one crossword skill, and the skills come back harder further on. Three stars on every level of a skill masters it." }),
+                U.el("p", { class: "eb-purse" }, icon("check"), U.el("b", { text: `${mastered} / ${list.length}` }), U.el("span", { text: "Mastered" })),
+                U.el("div", { class: "eb-meter", role: "img", "aria-label": `${mastered} of ${list.length} skills mastered` }, ...list.map(k => U.el("i", { class: k.mastered ? "on" : k.stars.some(n => n > 0) ? "some" : "" }))));
+            right.append(U.el("h2", { class: "eb-h", text: "The Course" }));
+            for (const k of list) {
+                // where to practise: the first open level of this skill short of three stars, else any open one again
+                const openAt = k.levels.map((x, n) => ({ x, n })).filter(({ x }) => unlocked(x.si, x.level));
+                const next = openAt.find(({ n }) => k.stars[n] < 3) || openAt[openAt.length - 1];
+                const ex = SKILL_EXAMPLES[k.lesson.id];
+                const entry = U.el("details", { class: "eb-skill" + (k.mastered ? " mastered" : "") },
+                    U.el("summary", {}, U.el("b", { text: k.lesson.name.replace(/ I+$/, "") }), U.el("small", { text: k.mastered ? "Mastered" : `${k.stars.filter(n => n === 3).length} of ${k.levels.length} Perfect` })),
+                    U.el("p", { text: k.lesson.practise }),
+                    k.lesson.tip ? U.el("p", { class: "eb-tip" }, U.el("b", { text: "Tip " }), k.lesson.tip) : null,
+                    ex ? skillExample(...(ex as [any, any])) : null,
+                    next ? U.el("button", { type: "button", class: "eb-btn eb-practise", text: k.mastered ? "Play Again" : "Practise", onclick: () => bookGo(next.x.si, next.x.level) })
+                        : U.el("p", { class: "eb-small" }, icon("lock"), U.el("span", { text: `First taught in ${Worlds.byId[k.levels[0].world].name}.` })),
+                    U.el("div", { class: "eb-chips" }, ...k.levels.map((x, n) => U.el("button", { type: "button", class: "eb-chip", "aria-label": `${Worlds.byId[x.world].name} ${x.level}, ${k.stars[n]} of 3 stars`,
+                        onclick: () => bookGo(x.si, x.level) }, U.el("span", { text: `${Worlds.byId[x.world].name} ${x.level}` }), ...[0, 1, 2].map(i => icon("star", i < k.stars[n] ? "on" : "off"))))) );
+                entry.open = book.skill === k.lesson.id;
+                entry.addEventListener("toggle", () => { if (entry.open && book) book.skill = k.lesson.id; });
+                right.append(entry);
+            }
+        },
+        hero(left, right) {
+            const look = heroLook();
+            left.classList.add("eb-center");
+            left.append(U.el("div", { class: "eb-hero-big", html: Hero.svg(look) }), U.el("h1", { class: "eb-book-title small", text: look.name }),
+                U.el("button", { type: "button", class: "eb-quiet", onclick: () => { closeBook(); setTimeout(async () => { await editHero(false); }, 160); } }, icon("hero"), U.el("span", { text: "Change Your Hero" })));
+            const worlds = (full || map).filter(s => (s.remix ? remixOn() : !s.secret || secretOpen())).map(s => s.world).filter(w => Hero.giftNames(w));
+            right.append(U.el("h2", { class: "eb-h", text: "Gifts" }), U.el("p", { class: "eb-prose", text: "Every boss you beat gives your hero a hat, an outfit and something to hold." }),
+                U.el("ul", { class: "eb-list eb-gifts" }, ...worlds.map(w => {
+                    const got = beatenBosses().includes(w);
+                    return U.el("li", { class: got ? "" : "locked" }, got ? icon("check") : icon("lock"), U.el("div", {}, U.el("b", { text: bossOf(w).name }), U.el("p", { text: got ? Hero.giftNames(w).join(", ") : "Three parts to win" })));
+                })));
+        },
+        help(left, right) {
+            left.append(U.el("h1", { class: "eb-book-title small", text: "How to Play" }),
+                U.el("p", { class: "eb-prose", text: "Each level practises one crossword skill and earns up to three stars. The fifth is the world's boss: a race to finish your puzzle before it finishes its own." }),
+                U.el("p", { class: "eb-prose", text: "Pick a stop on the road to open its page, then press Play. Pick it again to start straight away." }));
+            const row = (name, sub, fn) => U.el("li", {}, U.el("button", { type: "button", onclick: fn }, U.el("span", {}, name, U.el("small", { text: sub })), icon("next")));
+            right.append(U.el("h2", { class: "eb-h", text: "Guides" }), U.el("ul", { class: "eb-chapters" },
+                row("Levels, Stars and Items", `${HowTo.chapters.normal.length} short animated chapters`, () => { closeBook(); HowTo.open("normal"); }),
+                row("Boss Fights", "The race, attacks, counters and abilities", () => { closeBook(); HowTo.open("boss"); }),
+                SECRETS.some(s => secretOpen(s.world)) ? row("Secret Worlds", "The meter, tricks and spells", () => { closeBook(); HowTo.open("secret"); }) : ""));
+            if (onStage()) right.append(U.el("h2", { class: "eb-h gap", text: "Keys" }), U.el("dl", { class: "eb-keys" },
+                ...[["← →", "Change World"], ["1 – 5", "Pick a Stop"], ["Enter", "Play"], ["B", "Open the Everbook"], ["Esc", "Close"]].map(([k, v]) => U.el("div", {}, U.el("dt", { text: k }), U.el("dd", { text: v })))));
+        }
+    };
+    // one worked example a skill (written for the book; none comes from a puzzle)
+    const SKILL_EXAMPLES = {
+        definitions: ["Frozen water", "ICE"], blanks: ["Salt and ___", "PEPPER"], plurals: ["They bark", "DOGS"], tense: ["Moved fast on foot", "RAN"],
+        crossings: ["Pet that purrs (you have C and T from the Downs)", "CAT"], synonyms: ["Huge", "GIANT"], categories: ["Oak, for one", "TREE"],
+        speech: ["\"Me too!\"", "SAME"], speed: ["Opposite of hot", "COLD"], wordplay: ["It has many keys but opens no doors?", "PIANO"],
+        double: ["Where a river meets land, or your money", "BANK"], misdirection: ["Polish, say", "SHINE"], parts: ["To run very quickly", "DASH"],
+        theme: ["In an ocean puzzle: eight-armed swimmer", "OCTOPUS"], long: ["Meal on a blanket outdoors", "PICNIC"],
+        clean: ["Sweet gift from bees (check each letter both ways)", "HONEY"], mixed: ["Time to retire?", "BEDTIME"]
+    };
+    function skillExample(clue, answer) {
+        const boxes = U.el("span", { class: "eb-ex-boxes", "aria-hidden": "true" }, ...[...answer].map(() => U.el("i")));
+        const b = U.el("button", { type: "button", class: "eb-ex", "aria-label": `Example: ${clue}, ${answer.length} letters. Show the answer` },
+            U.el("small", { text: "Example" }), U.el("span", { text: `${clue} (${answer.length})` }), boxes);
+        b.addEventListener("click", () => {
+            if (b.classList.contains("shown")) return;
+            b.classList.add("shown");
+            ([...boxes.children] as any[]).forEach((box, i) => { box.textContent = answer[i]; box.style.setProperty("--i", i); });
+            b.setAttribute("aria-label", `Example: ${clue}. The answer is ${answer}`);
+            Sound.play("select");
+        });
+        return b;
+    }
+    // every skill in the course: its lesson, the levels that teach it, your stars on each
+    function course() {
+        const skills = new Map<any, any>();
+        map.forEach((s, si) => (s.lessons || []).forEach((lesson, i) => {
+            if (!lesson || lesson.id === "review") return;
+            if (!skills.has(lesson.id)) skills.set(lesson.id, { lesson, levels: [] });
+            skills.get(lesson.id).levels.push({ si, level: i + 1, world: s.world });
+        }));
+        return [...skills.values()].map(k => { const stars = k.levels.map(x => (record(x.si, x.level) || {}).stars || 0); return { ...k, stars, mastered: stars.every(n => n === 3) }; });
+    }
+    const bookTabs = () => (onStage() ? BOOK_TABS : BOOK_TABS.filter(([id]) => id === "shop" || id === "help"));
+    function drawBook() {
+        if (!book) return;
+        const left = book.layer.querySelector(".eb-left"), right = book.layer.querySelector(".eb-right");
+        const keep = right.dataset.tab === book.tab ? right.scrollTop : 0;
+        for (const p of [left, right]) { p.replaceChildren(); p.className = "eb-page " + (p === left ? "eb-left" : "eb-right"); delete p.dataset.world; delete p.dataset.theme; }
+        right.dataset.tab = book.tab;
+        BOOK_VIEWS[book.tab](left, right);
+        right.scrollTop = keep;
+        const on = book.tab === "pick" ? "shop" : book.tab;
+        book.layer.querySelector(".eb-tabs").replaceChildren(...bookTabs().map(([id, name, ic]) => U.el("button", { type: "button", class: "eb-tab" + (on === id ? " on" : ""), "aria-current": on === id ? "page" : "false",
+            onclick: () => {
+                if (book.tab === id) return;
+                const order = bookTabs().map(t => t[0]), was = order.indexOf(book.tab === "pick" ? "shop" : book.tab);
+                book.tab = id; book.direct = false;
+                turnBook(order.indexOf(id) >= was ? 1 : -1);
+            } }, icon(ic), U.el("span", { text: name }))));
+        if (U.view() === "campaign" && map && staged) drawBar();
+    }
+    // Turn to another section: a leaf lifts off one page and turns over the spine. Forward, the right-hand page turns
+    // to the left (its back is the new left page); back, the left-hand page turns to the right. Copies of the old pages
+    // stand in on top of the new ones until the leaf has passed over them.
+    function turnBook(dir = 1) {
+        const el = book.layer.querySelector(".eb-book");
+        Sound.play("flip");
+        el.querySelectorAll(".eb-flip").forEach(n => n.remove());
+        if (U.motion() === "still") { drawBook(); return; }
+        const L = el.querySelector(".eb-left"), R = el.querySelector(".eb-right");
+        const copy = (page, scroll) => { const c = page.cloneNode(true); c.dataset.scroll = scroll; return c; };
+        const oldL = copy(L, L.scrollTop), oldR = copy(R, R.scrollTop);
+        drawBook();
+        const newL = copy(L, 0), newR = copy(R, 0);
+        const fwd = dir >= 0, still = fwd ? L : R, moving = fwd ? R : L;
+        const box = (n, extra = {}) => ({ left: n.offsetLeft + "px", top: n.offsetTop + "px", width: n.offsetWidth + "px", height: n.offsetHeight + "px", ...extra });
+        const gap = R.offsetLeft - (L.offsetLeft + L.offsetWidth);              // the spine's width
+        const under = fwd ? oldL : oldR, front = fwd ? oldR : oldL, back = fwd ? newL : newR;
+        const leaf = U.el("div", { class: "eb-leaf", style: box(moving, { "transform-origin": fwd ? `${-gap / 2}px 50%` : `calc(100% + ${gap / 2}px) 50%` }) },
+            U.el("div", { class: "eb-face front" }, front), U.el("div", { class: "eb-face back" }, back), U.el("i", { class: "eb-shade" }));
+        const flip = U.el("div", { class: "eb-flip " + (fwd ? "fwd" : "back"), "aria-hidden": "true" }, U.el("div", { class: "eb-under-box", style: box(still) }, under), leaf);
+        flip.inert = true;
+        el.append(flip);
+        for (const c of [under, front]) c.scrollTop = +c.dataset.scroll;
+        leaf.addEventListener("animationend", e => { if (e.target === leaf) flip.remove(); });
+        setTimeout(() => flip.remove(), 1200);
+    }
+    // the shop's Items / Abilities switch: the marker slides across and only the list slides in
+    function shopSwitch(id) {
+        if (!book || book.shopTab === id) return;
+        const from = book.shopTab || "items";
+        book.shopTab = id;
+        book.shopFrom = from;
+        Sound.play("select");
+        // (only the right-hand page is drawn again: the left one doesn't change)
+        const right = book.layer.querySelector(".eb-right");
+        right.replaceChildren();
+        BOOK_VIEWS.shop(document.createElement("section"), right);
+        book.shopFrom = null;
+        const sw = right.querySelector(".eb-switch");
+        if (!sw) return;
+        requestAnimationFrame(() => requestAnimationFrame(() => { sw.dataset.on = id; }));
+        right.scrollTop = 0;
+        if (U.motion() === "still") return;
+        const dir = id === "abilities" ? 1 : -1;
+        [...right.children].filter(n => n !== sw).forEach((n, k) => { n.style.setProperty("--d", dir); n.style.setProperty("--k", Math.min(k, 8)); n.classList.add("eb-slide"); });
+    }
+    // an ability was chosen (or Back): to the shop, or straight back to the boss's page it was opened from
+    function pickDone() {
+        if (book.direct) { closeBook(); return; }
+        book.tab = "shop"; book.shopTab = "abilities";
+        turnBook(-1);
+    }
+    function openBook(tab = "contents", opts = {}) {
+        if (book || !map) return;
+        if (!bookTabs().some(([id]) => id === tab) && tab !== "pick") tab = "shop";
+        const layer = U.el("div", { class: "results in cm-book-layer", role: "dialog", "aria-modal": "true", "aria-label": "The Everbook" },
+            U.el("div", { class: "eb-book" },
+                U.el("nav", { class: "eb-tabs", "aria-label": "The book's sections" }),
+                U.el("button", { type: "button", class: "dk-book-close", "aria-label": "Close the Everbook", onclick: () => closeBook() }, icon("close"), U.el("span", { text: "Close" })),
+                U.el("section", { class: "eb-page eb-left" }), U.el("div", { class: "eb-spine", "aria-hidden": "true" }), U.el("section", { class: "eb-page eb-right" })));
+        book = { layer, tab, focus: document.activeElement, ...opts };
+        layer.addEventListener("pointerdown", e => { if (e.target === layer) closeBook(); });
+        layer.addEventListener("keydown", e => {
+            if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); if (book.tab === "pick" && !book.direct) pickDone(); else closeBook(); return; }
+            if (e.key !== "Tab") return;                               // Tab stays inside the book
+            const list = [...layer.querySelectorAll("button:not(:disabled), [href]")].filter(n => n.offsetParent), first = list[0], last = list[list.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        });
+        drawBook();
+        document.getElementById("overlay").appendChild(layer);
+        root.classList.add("cm-book-on");
+        Worlds.cover(true);
+        Mascot.hush();
+        Sound.play("flip");
+        layer.querySelector(".dk-book-close").focus({ preventScroll: true });
+    }
+    function closeBook(quiet = false) {
+        if (!book) return;
+        const { layer, focus } = book;
+        book = null;
+        layer.remove();
+        root.classList.remove("cm-book-on");
+        Worlds.cover(atlasOn);
+        if (onStage()) { drawBar(); drawPage(); }
+        drawAbilityBar(); drawItemBar();
+        if (!quiet && focus && focus.isConnected && focus.focus) focus.focus({ preventScroll: true });
+    }
+    // (the item bar's shop button, and anything else that asks for the shop)
+    const openShop = (tab = "items") => openBook("shop", { shopTab: tab });
+
+    // ---- a boss's page: your 3 abilities, click a slot to pick what goes in it ----
+    function loadoutBox(world, redraw) {
+        const eq = loadout(world);
+        const box = U.el("div", { class: "cm-loadout" }, U.el("small", { text: "Your Abilities · Keys 1-3" }));
+        const row = U.el("div", { class: "lo-row" });
+        for (let i = 0; i < 3; i++) {
+            const a = abilityById[eq[i]];
+            row.appendChild(U.el("button", { type: "button", class: "lo-slot" + (a ? "" : " empty"), style: a ? { "--c": a.fx.color } : {}, title: a ? `${a.name}: ${a.desc}` : "Pick an ability",
+                onclick: () => openBook("pick", { slot: i, world, direct: true }) },
+                U.el("span", { class: "lo-icon", text: a ? a.icon : "+" }), U.el("b", { text: a ? a.name : "Empty" }),
+                U.el("small", { text: a ? `×${data.owned[a.id] || 0} · Key ${i + 1}` : `Key ${i + 1}` })));
+        }
+        box.appendChild(row);
+        return box;
+    }
+
+    // ---- the item bar under the board, in campaign levels ----
+    const itemBar = U.el("div", { class: "cm-items", "aria-label": "Items" });
+    document.getElementById("helpers").before(itemBar);
+    function drawItemBar() {
+        itemBar.hidden = U.view() !== "level";
+        if (itemBar.hidden) return;
+        itemBar.innerHTML = "";
+        const noItems = !!special();                           // the Daily Boss: no items, just Give Up
+        itemBar.classList.toggle("only-giveup", noItems);
+        // every item on one row, then the shop
+        // and Give Up under it
+        const row = U.el("div", { class: "cm-item-row" });
+        if (!noItems) { row.appendChild(U.el("span", { class: "helper-label", text: "Items" })); itemBar.appendChild(row); }
+        const boss = data.playing && data.playing.level === 5;
+        for (const it of noItems ? [] : ITEMS) {
+            const n = data.items[it.id] || 0;
+            if (it.id === "skip" && boss) continue;
+            const b = U.el("button", { type: "button", class: "cm-item", disabled: n <= 0, title: `${it.name}: ${it.desc}` },
+                U.el("span", { class: "cm-item-icon", text: it.icon }), U.el("b", { text: "×" + n }));
+            b.addEventListener("click", () => { b.blur(); useItem(it.id); });
+            row.appendChild(b);
+        }
+        if (!noItems) itemBar.appendChild(U.el("button", { type: "button", class: "cm-item shop", title: "Open the shop", text: "🛒", onclick: () => openShop("items") }));
+        itemBar.appendChild(U.el("button", { type: "button", class: "cm-item giveup", title: "Give up this level", text: "Give Up", onclick: e => { (e.currentTarget as any).blur(); giveUp(); } }));
+    }
+    // Give up: ends the level without revealing the answers.
+    // Nothing is saved, so you can try it again straight away.
+    async function giveUp() {
+        const g = Game.state;
+        if (U.view() !== "level" || !g.puzzle || g.solved || !data.playing) return;
+        const boss = data.playing.level === 5;
+        const ok = await U.ask({ title: boss ? "Give Up This Fight?" : "Give Up This Level?", text: boss ? "The boss wins this round. You can ask for a rematch right away." : "The level won't be cleared. You can try it again right away.", yes: "Give Up", no: "Keep Playing" });
+        if (!ok || g.solved) return;
+        if (boss && fight && !fight.over) { lose("surrender"); return; }
+        const { world, level } = data.playing;
+        Game.endLoss({ title: "Gave Up", text: "Level not cleared. Try it again whenever you like." });
+        Corruption.stop();
+        levelMusic();
+        Sound.play("wrong");
+        loseCard({ world, level, kicker: `${Worlds.byId[world].name.toUpperCase()} ${level} · GAVE UP`, title: "Maybe Next Time", note: "Items like Letter Reveal and Clear Wrong (in the shop) can help with a tough one." });
+    }
+    // Every corrupted world's levels (corruption.js): its boss watches and the corruption meter runs while you solve
+    const riftLevel = puzzle => !!(puzzle && puzzle.mode === "campaign" && data.playing && !data.playing.special && corrupts(data.playing.world) && data.playing.level < 5);
+    function riftSync(puzzle) {
+        if (riftLevel(puzzle) && U.view() === "level" && !Game.state.solved && map) {
+            const c = current();
+            Corruption.start({ key: keyOf(c.world, c.level), seed: puzzle.seed, level: Math.max(1, LV(c.si).indexOf(c.level) + 1), par: par(puzzle.difficulty, puzzle.size),
+                entries: puzzle.across.length + puzzle.down.length, onLose: corruptLose, world: c.world });
+        } else Corruption.stop();
+    }
+    Bus.on("puzzle", ({ puzzle }) => riftSync(puzzle));
+    Bus.on("resume", ({ puzzle }) => riftSync(puzzle));
+    // the meter filled: the level is lost (the next try is a new puzzle from its pool)
+    function corruptLose() {
+        const g = Game.state;
+        if (U.view() !== "level" || !g.puzzle || g.solved || !data.playing) return;
+        const { world, level } = data.playing, th = Corruption.theme(world);
+        Game.endLoss({ title: th.loseTitle, text: th.lossText });
+        Corruption.stop();
+        levelMusic();
+        Sound.play("wrong");
+        FX.flash(th.flash, 500, 0.35);
+        loseCard({ world, level, kicker: `${Worlds.byId[world].name.toUpperCase()} ${level} · ${th.loseKicker}`, title: th.loseTitle, note: th.loseNote, art: bossSvg(world) });
+    }
+    // the "you lost" card with Retry / Shop / Map
+    function loseCard({ world, level, kicker, title, note, art }: any) {
+        const modal = U.el("div", { class: "results", role: "dialog", "aria-modal": "true" });
+        const card = U.el("div", { class: "res-card lose-card", style: { "--boss": level === 5 ? bossOf(world).color : biome(world).node } },
+            art ? U.el("div", { class: "lose-art", html: art }) : null,
+            U.el("small", { class: "res-kicker", text: kicker }),
+            U.el("h2", { class: "res-title", text: title }),
+            U.el("p", { class: "res-note", text: note }),
+            U.el("div", { class: "res-actions" },
+                special() ? U.el("button", { type: "button", class: "btn primary", text: "Rematch", onclick: () => { modal.remove(); playSpecial(special(), { rematch: true }); } })
+                    : U.el("button", { type: "button", class: "btn primary", text: level === 5 ? "Rematch" : "Try Again", onclick: () => { modal.remove(); play(world, level); } }),
+                special() ? null : U.el("button", { type: "button", class: "btn", text: "Shop", onclick: () => openShop(level === 5 ? "abilities" : "items") }),
+                U.el("button", { type: "button", class: special() ? "btn" : "btn ghost", text: special() ? "Return" : "Map", onclick: () => { modal.remove(); if (special()) backToMode(); else location.hash = "#campaign"; } })));
+        modal.appendChild(card);
+        document.getElementById("overlay").appendChild(modal);
+        requestAnimationFrame(() => modal.classList.add("in"));
+    }
+    function useItem(id) {
+        const it = itemById[id];
+        if (!it || U.view() !== "level" || !Game.state.puzzle || Game.state.solved || (data.items[id] || 0) <= 0) return;
+        const boss = data.playing && data.playing.level === 5;
+        let n = 0, text = "";
+        if (id === "letter") { n = Game.revealFree("square"); text = "The right letter is in."; }
+        if (id === "word") { n = Game.revealFree("word"); text = `${n} letter${n === 1 ? "" : "s"} filled in.`; }
+        if (id === "clear") { n = Game.clearWrong(); text = `${n} wrong letter${n === 1 ? "" : "s"} wiped.`; }
+        if (id === "lock") { n = Game.lockRight(); text = `${n} letter${n === 1 ? "" : "s"} locked in.`; }
+        if (id === "pause" && fightOn() && fight.puzzle) { fight.boss.freeze = Math.max(fight.boss.freeze || 0, 10); n = 1; text = "The boss is frozen in time for 10 seconds."; }
+        else if (id === "pause") { Game.stopClock(30); n = 1; text = "Your clock stops for 30 seconds."; }
+        if (id === "skip") {
+            if (boss) { FX.toast({ icon: it.icon, kicker: "NOT HERE", title: it.name, text: "Level Clear doesn't work on bosses.", ms: 2200 }); return; }
+            skipping = true; data.items[id]--; save();
+            Game.revealFree("puzzle");
+            return;
+        }
+        if (!n) { FX.toast({ icon: it.icon, kicker: "NOTHING TO DO", title: it.name, text: id === "clear" ? "No wrong letters on the board." : id === "lock" ? "No unlocked right letters yet." : id === "word" ? "That word is already right." : "That square is already right.", ms: 2200 }); return; }
+        data.items[id]--;
+        Game.state.itemsUsed = (Game.state.itemsUsed || 0) + 1;
+        if (fight && !fight.over) fight.itemsUsed++;
+        save();
+        Sound.play("sparkle");
+        FX.toast({ icon: it.icon, kicker: "ITEM USED", title: it.name, text, ms: 2000 });
+        drawItemBar();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Boss fights: a pure RACE against a bot that solves its own puzzle next to
+    // yours. No HP and no clock: whoever finishes their board first wins the phase. Win the last phase to win.
+    //   - the race bar at the top shows who's ahead: it pushes right when you lead, left when the boss does
+    //   - you and the boss use abilities on each other to slow each other down
+    //   - words finished close together build a COMBO
+    //   - the boss WINDS UP its attacks for a few seconds: finish a (right) word in time to BLOCK it
+    //   - fall behind and the boss pushes harder; get far ahead and it gets ENRAGED: faster, and the arena turns red
+    //   - each boss is faster and fights harder than the one before (Powers.threat, racePace): quicker solving,
+    //     more frequent attacks, shorter wind-ups, longer effects, and late bosses chain two moves when enraged
+    // The boss's moves (Powers.MOVES) each do their own thing to you; see attack() and applyMe().
+    // ---------------------------------------------------------------------------------------------
+    const COMBO_GAP = 15000;          // ms between words to keep a combo going
+    const BLOT = "✱";                // an ink blot on the boss's board (Ink Splat)
+    // how long the boss takes to solve its puzzle: the level's par time times this, by difficulty...
+    const BOT_PACE = { easy: 1.15, medium: 1.05, hard: 0.95, challenge: 1, expert: 0.95 };
+    // ...and faster in every world (world 1: x1.15, world 15: x0.72); on top of that every
+    // boss solves 15% faster than it used to. Phase-specific solve pacing is handled below.
+    const BOSS_SPEEDUP = 0.77;
+    // Campaign Void only: preserve the tested phase-1 pace, with the original acceleration
+    // on later phases. Special fights explicitly bypass campaign world pacing.
+    const phaseSolveFactor = (world, phase, specialFight = false) => BossPace.factor(world, phase, specialFight);
+    // SUPERCHARGED (Supercharged Glitch): it solves in half the time, attacks far more often and with less warning,
+    // but every word you finish cracks letters off its board, its targets take one click, and your abilities hit twice
+    // as hard
+    const SURGE = { time: 0.5, every: 0.5, windup: 0.8, first: 0.5, knock: 2 };
+    const surged = world => world === "overdrive";
+    // (the boss's pace is set from the par times levels had before they got 15% longer: bosses didn't change)
+    const BOSS_PAR = { easy: 120, medium: 180, hard: 240, challenge: 220, expert: 270 };
+    const bossPar = (d, size) => Math.round((BOSS_PAR[d] || 180) * Math.max(1, (size * size) / 25) / 10) * 10;
+    const botTimeFor = (d, size, pace, phase = 1, world = null, specialFight = false) => bossPar(d, size) * (BOT_PACE[d] || 1) * (1.15 - 0.43 * Math.max(0, pace) / 14) * phaseSolveFactor(world, phase, specialFight) * BOSS_SPEEDUP;
+    // Where a world's boss sits on that speed scale: a main world's place among the 15; a secret world, the place after
+    // its parent's (the Rift comes after the Void), however many secret worlds you've found
+    function paceOf(world) {
+        if (isRemix(world)) world = REMIX.of;                       // it stands where the Arcade stood
+        const sec = SECRETS.find(s => s.world === world);
+        const i = full ? full.findIndex(s => s.world === (sec ? sec.parent : world)) : -1;
+        return i < 0 ? 0 : i + (sec ? 1 : 0);
+    }
+    // the boss pushes harder when it's behind: up to +45% speed when you lead by 35% of the board
+    const CATCH_UP = lead => 1 + Math.min(0.45, Math.max(0, lead - 0.08) * 1.6);
+    // the boss gets ENRAGED when you've done 2.5 times as much of your board as it has of its own (once you've done at
+    // least 15%, so the first few letters don't set it off)
+    const RAGE_RATIO = 2.5, RAGE_FLOOR = 0.15;
+    const RAGE_COOLDOWN = 0.65;                    // an enraged boss's attack cooldown: 35% shorter
+    // the time between attacks in each phase, against phase 1 (the Void's 5th phase: about 8 s, 5.5 s enraged)
+    const PHASE_PACE = [1, 1, 0.86, 0.74, 0.64, 0.56];
+    // timers on the boss (seconds left), and what the status line calls them
+    const BOSS_TIMERS = { freeze: "❄️ Frozen", slow: "🍬 Sticky", blind: "🥧 Can't see", stutter: "🤧 Sneezing", hypno: "🤹 Hypnotized", crash: "🍡 Sugar crash",
+        bubble: "🫧 Bubbled", dig: "🍂 Digging", quick: "⏳ Sinking", sand: "🏜️ Sandstorm", lava: "🌋 Lava floor", reverse: "⏪ Reversed", worm: "🌀 Wormhole", ghost: "🖊️ Ghost writer",
+        haste: "🛩️ Hasted", snowed: "🌨️ Snowed in" };
+    // timers on your side (good ones)
+    const MY_BUFFS = { tide: "🗺️ Wrong letters marked", blizzard: "🌨️ Blizzard: keep typing right", sun: "🌱 Words grow letters", tailwind: "🪁 Letters held", lucky: "🌈 Combo locked", fireup: "🔥 Wrong letters burn", hot: "🔥 Words stun", overclock: "⚡ Overclock",
+        cache: "🌰 Acorn cache", hibernate: "💤 Asleep: no mistakes!", conch: "🐚 Conch call", sandclock: "⏳ Sand clock", core: "🌋 Magma core", embers: "🔥 Ember trail", backlash: "⚡ Backlash armed", critical: "🎯 Critical hits",
+        armor: "🧊 Frost armor", firewall: "🧱 Firewall", silver: "☁️ Silver lining", calm: "🤫 Boss calmed", chorus: "🎶 Angel chorus" };
+    // what each boss move does to you, for the status chips
+    const ME_TEXT = { autocorrect: "🔧 Autocorrect", lasers: "🎯 Laser grid", captcha: "🔍 Captcha", powerdrain: "🔋 Keep typing", gaze: "👀 It's watching", wildfire: "🔥 Wildfire", eggs: "🪨 Wyrm eggs",
+        splinter: "🌿 Backspace takes the word", nibble: "🐿️ Vowels nibbled", undertow: "🌊 One direction dragged under", trident: "🔱 Trident stuck", breath: "🫧 Holding your breath", tsunami: "🌊 Tsunami coming", stormeye: "🌀 Eye of the storm", clam: "🦪 Giant clam", siren: "🎵 Siren song", maelstrom: "🌀 Maelstrom",
+        remote: "🖱️ Remote cursor", keyswap: "⌨️ Keys swapped", sweep: "🦠 Virus scan", download: "📥 Downloading", reels: "🎰 Reels spinning", frags: "🧩 Shards loose", quicksand: "🟤 Letters sink", hourglass: "🕰️ Finish a word!", wraps: "📜 Clues wrapped", fuse: "🔥 Fuse lit", thieves: "🐿️ Squirrels have your letters", cluster: "💣 Live acorns", lavacols: "🌋 Lava in your columns", pinecones: "🌲 Prickly squares", sentry: "🐿️ Mistakes feed it",
+        rootbind: "🌳 Rooted to your word", sinkhole: "🕳️ Sinkhole", tornado: "🌪️ Tornado loose", tremor: "〰️ It's listening", excavate: "🔍 Letters buried", scales: "🏛️ Being weighed",
+        heatrise: "♨️ Rising heat", boulder: "🪨 Boulders", prism: "💎 Prism up", heart: "❤️ Heart beating", crumple: "🗞️ Board crumpled", petals: "🌸 Clues buried", hoot: "🦉 Clues jumbled", sour: "🍋 Letters invisible", sticky: "🍯 Sticky cursor",
+        ink: "🦑 Board blurred", whirl: "🌀 Board spinning", freeze: "🥶 Can't type", whiteout: "🌨️ Snowed in", downpour: "🌧️ Letters running", gale: "🌪️ Cursor blown",
+        twister: "🌀 Direction flipping", riddle: "🐪 Clues backwards", sandblast: "🏜️ Sandy keys", mirror: "🪞 Mirrored", confetti: "🎉 Confetti",
+        static: "📺 Static", haunting: "👻 Fake letters", lights: "🕯️ Lights out", gravity: "🪐 Heavy keys", flare: "☀️ Blinded",
+        inkblot: "🖋️ Ink blot", nobackspace: "🖊️ No Backspace", drain: "🥀 Board wilted", fakecheck: "🖍️ Red pen lies", minion: "🐛 Aphid! Click it", seal: "🌿 Abilities sealed",
+        darkcreep: "🌑 Nightfall", jitter: "🍭 Shaking", fumble: "🧈 Butterfingers", tidal: "🌊 Washed away", backwards: "↩️ Riptide", shrink: "🐙 Squeezed",
+        avalanche: "🏔️ Avalanche", slowmo: "🧤 Numb fingers", shatter: "🧊 Cracked board", halffog: "🌊 Flooded", quake: "🌩️ Letters falling", upside: "✈️ Upside down",
+        flicker: "☁️ Cloud cover", mirageclue: "🌅 Clue bar lies", clueswap: "🥜 Clues shuffled", taunt: "🎩 Stuck on its word", comboban: "💢 No combos", echo: "🔁 Echo",
+        mask: "🔣 Corrupted letters", fakeclue: "😈 A clue lies", oneword: "📜 Torn clues",
+        vowels: "🕳️ No vowels", wings: "🌑 Wings closing", holylight: "💫 Blinding light", scripture: "📜 Clues stolen", tithe: "🪙 Tithe of light",
+        decree: "⚜️ A letter forbidden", ascend: "🕊️ Letters rising", penance: "⛓️ Penance" };
+
+    let fight = null, lastKeyAt = 0;
+    const panel = U.el("aside", { class: "boss-panel", hidden: true, "aria-label": "The boss" });
+    document.getElementById("puzzle").appendChild(panel);
+    // your abilities sit right under your board (keys 1-3), not in the boss's panel
+    const abDock = U.el("div", { class: "bp-abilities", hidden: true, role: "group", "aria-label": "Your abilities" }, U.el("small", { text: "Your Moves" }), U.el("div", { class: "bp-ab-row" }));
+    document.querySelector(".board-wrap").after(abDock);
+    // The race bar: at the top, the level's friend on the left and the boss on the right. The
+    // middle is pushed right when you're ahead and left when the boss is (how far = how much more of the board).
+    const raceEl = U.el("div", { class: "race-bar", hidden: true, role: "img", "aria-label": "Who's ahead in the race",
+        html: `<div class="rb-side rb-me"><canvas class="rb-face" width="112" height="112"></canvas><div class="rb-who"><small>YOU</small><b class="rb-pct">0%</b></div></div>
+            <div class="rb-track"><div class="rb-fill-me"></div><div class="rb-fill-boss"></div><div class="rb-ticks"></div><div class="rb-knot"><i></i></div><div class="rb-lead"></div><div class="rb-phase"></div></div>
+            <div class="rb-side rb-boss"><div class="rb-who"><small>BOSS</small><b class="rb-pct">0%</b></div><div class="rb-face rb-boss-face"></div></div>` });
+    document.getElementById("puzzle").before(raceEl);
+    let raceShown = -1, raceFaceFor = "";
+    // Write to the page only when something changed: the fight redraws ten times a second, and every write (even of
+    // the same value) makes the browser redo styles and layout for the part of the page it touches
+    const setText = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
+    const setVar = (el, k, v) => { if (!el) return; const c = el._vars || (el._vars = {}); if (c[k] !== v) { c[k] = v; el.style.setProperty(k, v); } };
+    function drawRace() {
+        const f = fight;
+        if (!f || raceEl.hidden) return;
+        const me = myPct(), boss = bossPct(), lead = me - boss;
+        // the knot: 50% when level, pushed most of the way to the boss's end when you're a whole board ahead
+        const x = 50 + Math.max(-1, Math.min(1, lead)) * 44;
+        setVar(raceEl, "--x", x.toFixed(1) + "%");
+        setText(raceEl.querySelector(".rb-me .rb-pct"), Math.round(me * 100) + "%");
+        setText(raceEl.querySelector(".rb-boss .rb-pct"), Math.round(boss * 100) + "%");
+        const k = Math.round(lead * 100);
+        const text = Math.abs(k) < 3 ? "Neck and Neck" : k > 0 ? `You're Ahead by ${k}%` : `${bossOf(f.world).name} Is Ahead by ${-k}%`;
+        const leadEl = raceEl.querySelector(".rb-lead");
+        if (leadEl.textContent !== text) { leadEl.textContent = text; raceEl.setAttribute("aria-label", `Race: you ${Math.round(me * 100)}%, the boss ${Math.round(boss * 100)}%. ${text}`); }
+        raceEl.classList.toggle("ahead", k >= 3);
+        raceEl.classList.toggle("behind", k <= -3);
+        raceEl.classList.toggle("danger", !!f.close);
+        raceEl.classList.toggle("enraged", f.enraged);
+        const ph = f.phases > 1 ? (f.phase === f.phases && f.phases > 2 ? `FINAL PHASE · ${f.phase}/${f.phases}` : `PHASE ${f.phase}/${f.phases}`) : "";
+        const phEl = raceEl.querySelector(".rb-phase");
+        if (phEl.textContent !== ph) phEl.textContent = ph;
+        // the friend's face: happy when you're ahead, worried when you're behind (redrawn only when that changes)
+        const mood = k >= 3 ? "happy" : k <= -10 ? "sad" : "idle";
+        if (raceFaceFor !== f.world + mood) {
+            raceFaceFor = f.world + mood;
+            const w = Worlds.byId[f.world], cv = raceEl.querySelector("canvas.rb-face"), g = cv.getContext("2d");
+            g.setTransform(1, 0, 0, 1, 0, 0);
+            g.clearRect(0, 0, cv.width, cv.height);
+            g.setTransform(cv.width / 160, 0, 0, cv.height / 160, 0, 0);
+            if (w && w.mascot) { try { w.mascot.draw(g, { t: 0.4, blink: 0, mood, talk: 0, excite: mood === "happy" ? 0.6 : 0, hop: 0, look: 0.4 }); } catch (err) { console.error(err); } }
+            raceEl.querySelector(".rb-me small").textContent = w && w.mascot ? `YOU & ${w.mascot.name}` : "YOU";
+        }
+        if (raceShown !== f.phase + f.world) {
+            raceShown = f.phase + f.world;
+            raceEl.querySelector(".rb-boss-face").innerHTML = bossSvg(f.world);
+            raceEl.style.setProperty("--boss", bossOf(f.world).color);
+        }
+    }
+    // squares in words you've got completely right (Downpour leaves those alone)
+    function doneCells() {
+        const g = Game.state, out = new Set<any>();
+        for (const e of [...g.puzzle.across, ...g.puzzle.down]) {
+            const cells = Game.cellsOf(e);
+            if (cells.every(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])) cells.forEach(([r, c]) => out.add(r + "," + c));
+        }
+        return out;
+    }
+    const meStatus = U.el("div", { class: "me-status", "aria-live": "polite" });
+    document.querySelector(".hud-row").after(meStatus);
+    const warnEl = U.el("div", { class: "me-warn", hidden: true, "aria-live": "polite" });
+    // a notice ("It Hit You", "Enraged"...) closes when clicked or tapped; an incoming attack's warning doesn't
+    warnEl.addEventListener("pointerdown", e => {
+        if (!warnEl.classList.contains("can-close") || !fight || fight.pending) return;
+        e.stopPropagation();
+        note = null;
+        drawWarn();
+    });
+    raceEl.querySelector(".rb-track").appendChild(warnEl);           // right under the race bar's "who's ahead" label
+    document.body.appendChild(U.el("div", { class: "close-edge", "aria-hidden": "true" }));   // red edges when the boss is almost done (.boss-close)
+    const flareEl = U.el("div", { class: "fx-flare-screen", "aria-hidden": "true" });
+    document.body.appendChild(flareEl);
+    const isBossLevel = puzzle => !!(puzzle && puzzle.mode === "campaign" && data.playing && data.playing.level === 5);
+    const fightOn = () => !!(fight && !fight.over && U.view() === "level" && isBossLevel(Game.state.puzzle) && !Game.state.solved);
+    const boardArea = () => document.querySelector(".board-area");
+    const portraitEl = () => panel.querySelector(".bp-portrait");
+    const bossBoardEl = () => panel.querySelector(".bp-board-wrap");
+
+    async function startFight(fresh) {
+        const key = data.playing.special ? "sp-" + data.playing.sid : keyOf(data.playing.world, data.playing.level);
+        if (!fresh && fight && fight.key === key) { resumeFight(); return; }
+        await fetchMap().catch(() => null);
+        const c = current(), d = c && c.difficulty ? c.difficulty : "medium";
+        let th = Powers.threat(c ? c.si : 0, MAIN);
+        const cannon = surged(data.playing.world);
+        if (cannon) th = { ...th, every: th.every * SURGE.every, windup: th.windup * SURGE.windup, first: th.first * SURGE.first };
+        const botTime = botTimeFor(d, c ? c.size : 5, c ? paceOf(c.world) : 0, 1, c ? c.world : data.playing.world, !!special()) * (cannon ? SURGE.time : 1);
+        panel.classList.remove("ko");                    // the last boss you beat stays down; this one starts fresh
+        fight = { key, id: Date.now(), world: data.playing.world, th, puzzle: null, letters: null, queue: [], word: null, acc: 0,
+            botTime, si: c ? c.si : 0, closest: 0, lead: 0, drips: [], done: [], boss: {}, me: {}, buff: {}, nextMove: th.first, moveIdx: 0, over: false, rate: 1, used: 0,
+            combo: 0, bestCombo: 0, lastWordAt: -1e9, pending: null, windup: 0, windupMax: 1, enraged: false, intro: false, phase: 1, phases: special() ? 1 : 1 + laterPhases(c && map ? map[c.si] : null).length, next: {}, switching: false,
+            log: [], myLog: [], hits: 0, blocks: 0, itemsUsed: 0, kinds: new Set<any>(), extraLife: false, lifeUsed: false, thorns: null, snow: null,
+            uses: special() ? Object.fromEntries(ABILITIES.filter(a => a.world === data.playing.world).map(a => [a.id, DAILY_USES])) : null };
+        if (special() === "daily") {
+            // a fight left without an ending (the page reloaded in the middle of it) is an attempt lost, like giving up
+            data.specials = data.specials || {};
+            if (data.specials[liveKey()]) data.specials[triesKey()] = dailyTries() + 1;
+            data.specials[liveKey()] = true;
+            save();
+        }
+        const kept = special() && fresh !== false ? applyCarry() : 0;
+        const mine = fight;                               // you can leave, or start another fight, while this one loads
+        drawPanel(true);
+        try {
+            if (!bossFetch || bossFetch.world !== data.playing.world || bossFetch.v !== (special() ? "sp" + data.playing.sid : tryOf(data.playing.world, 5))) prefetchBoss(data.playing.world);
+            const pre = bossFetch;
+            waiting(true);                                    // cover the board until the boss is ready
+            const p = await pre.board;
+            if (fight !== mine) return;
+            waiting(false);
+            setBossPuzzle(p, p.seed);
+            drawPanel(true);
+            // the later phases' puzzles, fetched now so each is ready when the one before is solved
+            const myFight = fight, world = data.playing.world;
+            fight.fetches = pre.phases;
+            for (const [k, pr] of Object.entries<any>(pre.phases)) {
+                pr.then(pz => { if (fight === myFight) myFight.next[k] = Object.assign(pz, { mode: "campaign", world, level: 5, phase: +k }); }).catch(() => null);
+            }
+            Sound.preload(Powers.ALL_SAMPLES);
+            if (fresh !== false && U.view() === "level" && !Game.state.solved) {
+                fight.intro = true;
+                // each boss has its own song: it starts with the song's own intro, then loops its fight section (audio/CREDITS.txt)
+                Sound.music(bossSong(fight.world, 1), { v: 0.4, fade: 0.3 });
+                if (fight.phases > 1) setTimeout(() => fight && Sound.preloadMusic(bossSong(fight.world, 2)), 9000);    // phase 2's song, ready in time
+                await FX.cinematic(cc => Bosses.intro(cc, mine.world, { until: lead => Sound.buildDone(12000, lead) }));
+                mine.intro = false;
+                if (fight !== mine) return;
+                speak(bossOf(mine.world).taunt);
+                if (surged(mine.world)) notice("💥", "Supercharged", "Your words crack its board", "info", 4000);
+                if (kept) notice("🔒", kept === 1 ? "1 Word Kept" : `${kept} Words Kept`, "", "good", 3200);
+            }
+            else if (fight && fightOn()) Sound.music(bossSong(fight.world, fight.phase), { v: 0.4, fade: 1.2, fromLoop: true });
+            // the arena stirs from the first phase; the Daily Boss's, which only has one, starts wilder
+            if (fight && fight.key === key && !fight.chaos) setChaos(special() ? 1 : CHAOS_OPENING);
+        } catch (err) {
+            if (fight !== mine) return;
+            waiting(false, "Couldn't load the boss's puzzle: " + err.message);
+            const l = panel.querySelector(".bp-loading");
+            if (l) l.textContent = "Couldn't load the boss's puzzle: " + err.message;
+        }
+    }
+    // Back to a fight that's still going (you left for another screen and came back): leaving took down the panel, the
+    // arena's chaos, the rage and the music, so put them all back
+    function resumeFight() {
+        const f = fight;
+        if (!f) return;
+        drawPanel(true);                                         // the panel, its board and your abilities
+        if (!f.puzzle && !f.over) waiting(true);                 // its board is still on the way: cover yours again
+        if (f.phase > 1) Bosses.arena(f.world, f.id).classList.add("phase2");
+        if (f.chaos) Bosses.chaos(f.world, f.chaos);
+        if (f.enraged) setEnraged(true);
+        if (fightOn() && !f.intro && !f.switching) Sound.music(bossSong(f.world, f.phase), { v: 0.4, fade: 1.2, fromLoop: true });
+        drawItemBar();
+    }
+    // how wild the arena is (chaos.js); remembered so a resumed fight gets it back
+    const CHAOS_OPENING = 0.4, CHAOS_SURGE = 0.8, CHAOS_MAX = 4.5;
+    // the last three worlds' arenas reach this level by their last phase, bigger steps than one a phase
+    const CHAOS_FINALE = { robot: 2, volcano: 2, space: 4 };
+    // the boss is nearly done: the arena surges, once in each phase
+    function surgeChaos() {
+        const f = fight;
+        if (!f || f.surged === f.phase) return;
+        f.surged = f.phase;
+        setChaos(Math.min(CHAOS_MAX, (f.chaos || CHAOS_OPENING) + (special() ? 1 : CHAOS_SURGE)));
+    }
+    function setChaos(level) {
+        if (!fight) return;
+        fight.chaos = level;
+        Bosses.chaos(fight.world, level);
+    }
+    // While the boss's puzzle is still coming: a cover over your board, no typing, and your clock waits
+    const waitEl = U.el("div", { class: "boss-wait", hidden: true, html: `<span class="spinner" aria-hidden="true"></span><b>The boss is preparing its puzzle…</b><small>The fight starts as soon as it's ready.</small>` });
+    document.querySelector(".board-wrap").appendChild(waitEl);
+    function waiting(on, error?) {
+        waitEl.hidden = !on && !error;
+        waitEl.classList.toggle("error", !!error);
+        if (error) waitEl.querySelector("b").textContent = error;
+        else waitEl.querySelector("b").textContent = "The boss is preparing its puzzle…";
+        Game.holdClock(on);
+    }
+    // the boss's board: a fresh copy of a puzzle, its words in a random order
+    function setBossPuzzle(p, seed) {
+        const f = fight;
+        f.puzzle = p;
+        f.letters = p.solution.map(row => Array.from(row, ch => (ch === "." ? "." : "")));
+        f.letterCount = p.solution.join("").replace(/\./g, "").length;
+        const r2 = U.rng(seed);
+        f.queue = [...p.across, ...p.down].map(e => ({ e, k: r2() })).sort((a, b) => a.k - b.k).map(x => x.e);
+        f.done = [];
+        f.word = null;
+        f.acc = 0;
+        f.log = [];
+    }
+    function showPanel() {
+        panel.hidden = false;
+        root.classList.toggle("special-boss", !!special());                 // the Daily Boss keeps Check and Reveal
+        raceEl.hidden = false;
+        abDock.hidden = false;
+        raceShown = -1;
+        raceFaceFor = "";
+        document.getElementById("puzzle").classList.add("boss-mode");
+        root.classList.add("in-boss");
+        CoverArt.use(document.getElementById("puzzle"));
+        syncHelp();
+        if (data.playing) Bosses.arena(data.playing.world, fight ? fight.id : data.playing.world);
+    }
+    function hidePanel() {
+        panel.hidden = true;
+        panel.classList.remove("ko");
+        raceEl.hidden = true;
+        abDock.hidden = true;
+        if (!waitEl.hidden) waiting(false);
+        meStatus.innerHTML = "";
+        document.querySelectorAll(".bh-combo").forEach(el => el.remove());
+        clearWarn();
+        document.getElementById("puzzle").classList.remove("boss-mode");
+        root.classList.remove("in-boss", "boss-enraged", "special-boss", "boss-close");
+        note = null;
+        Bosses.enrage(false);
+        clearMe();
+    }
+
+    function drawPanel(full) {
+        if (!fight) return;
+        showPanel();
+        const b = bossOf(fight.world);
+        panel.style.setProperty("--boss", b.color);
+        if (full) {
+            panel.innerHTML = `
+                <div class="bp-stage"><div class="bp-portrait">${bossSvg(fight.world)}</div><div class="bp-speech" hidden></div><div class="bp-windup" hidden><i></i><span></span></div></div>
+                <div class="bp-who"><small>BOSS · ${U.esc(Worlds.byId[fight.world].name.toUpperCase())} · ${"💀".repeat(fight.th.stars)}</small><b></b><div class="bp-status"></div></div>
+                <div class="bp-bar bp-race" title="The boss's progress on its own board"><i></i><span></span></div>
+                <div class="bp-volume" title="Boss Music (also in Settings)"><button type="button" class="bp-vol-mute" aria-label="Boss music on or off"></button><input type="range" min="0" max="100" step="1" aria-label="Boss music volume"><output></output></div>
+                <div class="bp-board-wrap"><div class="bp-board"></div><div class="bp-fog" aria-hidden="true"></div><p class="bp-loading">The boss is getting ready…</p></div>`;
+            // (the boss's clues aren't shown, or even written, so its board costs nothing)
+            panel.querySelector(".bp-who b").textContent = b.name;
+            if (fight.phase >= 2) panel.querySelector(".bp-who b").appendChild(U.el("span", { class: "bp-phase", text: fight.phase === fight.phases && fight.phases > 2 ? "FINAL PHASE" : "PHASE " + fight.phase }));
+            panel.classList.toggle("phase2", fight.phase >= 2);
+            drawAbilityBar();
+            wireVolume();
+            if (fight.puzzle) {
+                const p = fight.puzzle, board = panel.querySelector(".bp-board");
+                panel.querySelector(".bp-loading").remove();
+                board.style.setProperty("--size", p.size);
+                fight.cells = p.solution.map((row, r) => Array.from(row, (ch, c) => {
+                    const cell = U.el("div", { class: "bp-cell" + (ch === "." ? " block" : "") });
+                    if (ch !== "." && p.numbers[r][c]) cell.appendChild(U.el("span", { class: "bp-num", text: p.numbers[r][c] }));
+                    cell.appendChild(U.el("span", { class: "bp-ltr" }));
+                    board.appendChild(cell);
+                    return cell;
+                }));
+                fight.items = new Map<any, any>();
+                for (const [list, entries] of [[".bp-across", p.across], [".bp-down", p.down]]) {
+                    const ol = panel.querySelector(list);
+                    if (!ol) continue;
+                    for (const e of entries) {
+                        const li = U.el("li", {}, U.el("b", { text: e.number }), U.el("span", { text: e.clue }));
+                        ol.appendChild(li);
+                        fight.items.set(e, li);
+                    }
+                }
+            }
+        }
+        drawFight();
+    }
+    // When the boss blocks your abilities or items, the buttons say so for as long as it lasts:
+    // Weed Wrap seals your abilities, its Umbrella bounces your next one
+    function drawBlocks() {
+        const f = fight;
+        if (!f) return;
+        const ward = !!f.boss.ward;
+        const sealed = f.me.seal > 0;
+        const mark = (btn, kind, text?) => {
+            let m = btn.querySelector(".ab-block");
+            if (!kind) { if (m) m.remove(); btn.classList.remove("blocked", "warded"); return; }
+            if (!m) { m = U.el("span", { class: "ab-block", "aria-hidden": "true" }, U.el("b"), U.el("small")); btn.appendChild(m); }
+            m.className = "ab-block " + kind;
+            btn.classList.toggle("blocked", kind !== "ward");
+            btn.classList.toggle("warded", kind === "ward");
+            const [t1, t2] = text;
+            if (m.firstChild.textContent !== t1) m.firstChild.textContent = t1;
+            if (m.lastChild.textContent !== t2) m.lastChild.textContent = t2;
+        };
+        abDock.querySelectorAll(".bp-ab").forEach(btn => mark(btn, null));
+        const box = abDock, row = abDock.querySelector(".bp-ab-row");
+        if (box && row) {
+            let banner = box.querySelector(".ab-ward-banner");
+            if (ward && !banner) { banner = U.el("div", { class: "ab-ward-banner", html: "<b>UMBRELLA UP</b><span>your next ability bounces off it</span>" }); row.before(banner); }
+            else if (!ward && banner) banner.remove();
+            cover(row, sealed, "seal", "ABILITIES SEALED", sealed ? Math.ceil(f.me.seal) + `s · click ${7 - ((f.taps && f.taps.seal) || 0)}× to tear the weeds off` : "");
+        }
+    }
+    // a cover over a whole row of buttons, so they can't be seen or used while the boss blocks them
+    function cover(row, on, kind, title, text) {
+        let c = row.querySelector(":scope > .ab-cover");
+        if (!on) { if (c) c.remove(); row.classList.remove("covered"); return; }
+        if (!c) { c = U.el("div", { class: "ab-cover " + kind, "aria-live": "polite" }, U.el("b", { text: title }), U.el("small")); row.appendChild(c); }
+        row.classList.add("covered");
+        if (c.lastChild.textContent !== text) c.lastChild.textContent = text;
+    }
+    function drawAbilityBar() {
+        const row = abDock.querySelector(".bp-ab-row");
+        if (!row || !fight) return;
+        row.innerHTML = "";
+        const ids = loadout(fight.world);
+        if (!ids.length) row.appendChild(U.el("p", { class: "bp-ab-none", text: "No abilities yet. Clear a world's Level 1 to unlock its first one." }));
+        ids.forEach((id, i) => {
+            const a = abilityById[id], open = abilityOpen(a), n = open ? usesOf(id) : 0;
+            const btn = U.el("button", { type: "button", class: "bp-ab" + (open ? "" : " locked"), disabled: n <= 0, title: open ? `${a.name}: ${a.desc} (key ${i + 1})` : `${a.name}. Unlock: ${unlockText(a)}`, style: { "--c": a.fx.color } },
+                U.el("span", { class: "bp-ab-icon", text: open ? a.icon : "🔒" }), U.el("b", { text: a.name }), U.el("small", { text: open ? `×${n} · key ${i + 1}` : "locked" }));
+            btn.addEventListener("click", () => { btn.blur(); useAbility(id); });
+            row.appendChild(btn);
+        });
+
+    }
+    const real = (r, c) => { const ch = fight.letters[r][c]; return !!ch && ch !== "." && ch !== BLOT; };
+    // A music slider right in the game: Boss Music in a boss fight, Level Music by the timer in a level. The same settings as in Settings > Sound; 1% steps, no
+    // mouse wheel. The button mutes that music (the slider goes to 0) and brings it back to
+    // where it was.
+    const lastMusic = {};
+    const musicPct = key => Math.round(U.clamp(Settings.get(key) ?? 1, 0, 1) * 100);
+    const musicIcon = (on, v) => (!on || v === 0 ? "🔇" : v < 35 ? "🔈" : v < 70 ? "🔉" : "🔊");
+    function setMusic(key, v) {
+        v = U.clamp(Math.round(v), 0, 100);
+        if (v > 0) lastMusic[key] = v;
+        Settings.set(key, v / 100);
+        if (v > 0 && !Settings.get("sound")) Settings.set("sound", true);              // turning it up unmutes
+    }
+    function toggleMusic(key) {
+        const on = Settings.get("sound") && musicPct(key) > 0;
+        if (on) { lastMusic[key] = musicPct(key); setMusic(key, 0); }
+        else setMusic(key, lastMusic[key] || 80);
+    }
+    function drawVolume() {
+        const box = panel.querySelector(".bp-volume");
+        if (!box) return;
+        const v = musicPct("bossMusicVolume"), on = Settings.get("sound") && v > 0;
+        const range = box.querySelector("input");
+        if (document.activeElement !== range) range.value = v;
+        box.querySelector("output").textContent = on ? v + "%" : "Off";
+        box.querySelector(".bp-vol-mute").textContent = musicIcon(on, v);
+        box.classList.toggle("off", !on);
+    }
+    function wireVolume() {
+        const box = panel.querySelector(".bp-volume");
+        if (!box) return;
+        const range = box.querySelector("input");
+        range.addEventListener("input", () => { setMusic("bossMusicVolume", Number(range.value)); drawVolume(); });
+        range.addEventListener("change", () => range.blur());                                   // back to typing on the board
+        box.querySelector(".bp-vol-mute").addEventListener("click", e => { toggleMusic("bossMusicVolume"); drawVolume(); (e.currentTarget as any).blur(); });
+        drawVolume();
+    }
+    Settings.on(key => { if (key === "bossMusicVolume" || key === "sound") drawVolume(); });
+
+    // ---- the level's own song, and a music control by the
+    // timer to change it quickly ("add a music slider to the levels"). Songs: audio/music/level-<world>-<1..4>.mp3
+    // a phase's song is <world>-p<phase>, except where a boss's phases take their songs from further up its list (the
+    // Void's end on its two biggest)
+    const PHASE_SONGS = { space: ["space", "space-p4", "space-p5"] };
+    const bossSong = (world, phase) => (PHASE_SONGS[world] && PHASE_SONGS[world][phase - 1]) || (phase > 1 ? `${world}-p${phase}` : world);
+    const songFor = (world, level) => `level-${world}-${level}`;
+    const musicCtl = U.el("div", { class: "music-ctl", hidden: true, title: "Level Music (also in Settings and the sound menu)" },
+        U.el("button", { type: "button", class: "mc-mute", "aria-label": "Level music on or off" }),
+        U.el("input", { type: "range", min: "0", max: "100", step: "1", "aria-label": "Level music volume" }),
+        U.el("output"));
+    document.querySelector(".hud-row").appendChild(musicCtl);
+    const levelOn = () => U.view() === "level" && data.playing && !data.playing.special && data.playing.level < 5;
+    function drawMusicCtl() {
+        musicCtl.hidden = !levelOn();
+        if (musicCtl.hidden) return;
+        const v = musicPct("levelMusicVolume"), on = Settings.get("sound") && v > 0;
+        const range = musicCtl.querySelector("input");
+        if (document.activeElement !== range) range.value = v;
+        musicCtl.querySelector("output").textContent = on ? v + "%" : "Off";
+        const mute = musicCtl.querySelector(".mc-mute");
+        mute.textContent = musicIcon(on, v);
+        mute.title = on ? `Level Music ${v}%: click to mute it` : "Level Music off: click to turn it on";
+        musicCtl.classList.toggle("off", !on);
+    }
+    {
+        const range = musicCtl.querySelector("input");
+        range.addEventListener("input", () => { setMusic("levelMusicVolume", Number(range.value)); drawMusicCtl(); });
+        range.addEventListener("change", () => range.blur());                                   // back to typing on the board
+        musicCtl.querySelector(".mc-mute").addEventListener("click", e => { toggleMusic("levelMusicVolume"); drawMusicCtl(); (e.currentTarget as any).blur(); });
+    }
+    Settings.on(key => { if (["levelMusicVolume", "sound"].includes(key)) drawMusicCtl(); });
+    // which song should be playing: the level's, while it's being played (not once it's solved or given up)
+    function levelMusic() {
+        drawMusicCtl();
+        const g = Game.state;
+        if (levelOn() && g.puzzle && g.puzzle.mode === "campaign" && !g.solved) Sound.levelSong(songFor(data.playing.world, data.playing.level));
+        else if (Sound.levelSongName) Sound.levelSong(null, { fade: 2 });
+    }
+    Bus.on("puzzle", () => levelMusic());
+    Bus.on("win", () => levelMusic());
+    Bus.on("surrender", () => levelMusic());
+    // The warning box under the race bar: an attack winding up comes first, then what just happened (notice), then
+    // the boss being almost done (85%)
+    let warnKey = "";
+    function drawWarn() {
+        const f = fight, wu = panel.querySelector(".bp-windup");
+        if (!f || !wu) return;
+        const now = performance.now(), noteOn = note && now - note.at < note.ms;
+        const mode = f.pending ? "incoming" : noteOn ? note.tone : f.close && !f.over ? "close" : null;
+        if (!f.pending && !wu.hidden) wu.hidden = true;
+        if (!mode) { if (!warnEl.hidden) warnEl.hidden = true; warnKey = ""; return; }
+        if (!warnEl.firstChild) warnEl.innerHTML = `<b><span class="mw-name"></span> <em></em></b><span class="mw-how"></span><i></i>`;   // built once, then only its parts change
+        let name, time = "", how, k;
+        if (f.pending) {
+            const mv = f.pending, it = INTERCEPT[mv.kind];
+            k = f.windup / f.windupMax;
+            if (wu.hidden) wu.hidden = false;
+            setVar(wu.querySelector("i"), "width", (k * 100).toFixed(1) + "%");
+            setText(wu.querySelector("span"), `${mv.icon} ${mv.name}`);
+            name = `⚠ ${mv.icon} ${mv.name} Incoming`;
+            time = f.windup.toFixed(1) + "s";
+            how = it && interceptEl ? `Click the ${LOOK_NAME[it.look]}${it.hits > 1 && !surged(f.world) ? ` ${it.hits}×` : ""}` : "Finish a word to block";
+            if (warnEl.title !== mv.desc) warnEl.title = mv.desc;
+        } else if (noteOn) {
+            name = `${note.icon} ${note.title}`;
+            how = note.sub;
+            k = 1 - (now - note.at) / note.ms;
+            if (warnEl.title) warnEl.title = "";
+        } else {
+            const p = Math.round(bossPct() * 100);
+            name = `⚠ ${bossOf(f.world).name} Is ${p}% Done`;
+            how = "";
+            k = bossPct();
+            if (warnEl.title) warnEl.title = "";
+        }
+        // a new message pops in again (its animation restarts); the same one only updates its numbers
+        const key = mode + "|" + (f.pending ? f.pending.kind : noteOn ? note.at : "");
+        if (key !== warnKey) { warnKey = key; warnEl.dataset.tone = mode; warnEl.hidden = true; void warnEl.offsetWidth; warnEl.classList.toggle("can-close", !f.pending && noteOn); }
+        if (warnEl.hidden) warnEl.hidden = false;
+        setText(warnEl.querySelector(".mw-name"), name);
+        setText(warnEl.querySelector("em"), time);
+        setText(warnEl.querySelector(".mw-how"), how);
+        setVar(warnEl.querySelector("i"), "width", (Math.max(0, k) * 100).toFixed(1) + "%");
+    }
+    function clearWarn() {
+        note = null;
+        warnKey = "";
+        warnEl.hidden = true;
+        root.classList.remove("boss-close");
+        if (fight) fight.close = false;
+    }
+
+    function drawFight() {
+        drawTide();
+        if (!fight || panel.hidden) return;
+        const f = fight, g = Game.state;
+        if (!panel.querySelector(".bp-race")) return;
+        drawRace();
+        const filled = f.letters ? f.letters.flat().filter(ch => ch && ch !== "." && ch !== BLOT).length : 0, pct = f.letterCount ? filled / f.letterCount : 0;
+        setVar(panel.querySelector(".bp-race i"), "width", (pct * 100).toFixed(1) + "%");
+        setText(panel.querySelector(".bp-race span"), `✎ Boss's Board: ${Math.round(pct * 100)}% Done`);
+        const st = [];
+        for (const [k, lbl] of Object.entries<any>(BOSS_TIMERS)) {
+            if (f.boss[k] > 0) st.push(`${lbl} ${Math.ceil(k === "crash" && f.boss.crash > 12 ? f.boss.crash - 12 : f.boss[k])}s`);
+            panel.classList.toggle("st-" + k, f.boss[k] > 0);
+        }
+        if (f.boss.vines) st.push(`🌿 Vines ${Math.ceil(f.boss.vines.t)}s`);
+        if (f.boss.buryN > 0) st.push(`🍂 ${f.boss.buryN} buried`);
+        if (f.boss.junk > 0) st.push(`🖋️ ${f.boss.junk} blots`);
+        if (f.boss.haunt) st.push("👻 Haunted page");
+        if (f.boss.kelp && f.boss.kelp.size) st.push(`🌿 Kelp in ${f.boss.kelp.size}`);
+        if (f.boss.ward) st.push("☂️ Umbrella up");
+        if (f.powerNext) st.push("🔴 Next attack ×2");
+        if (f.ambush) st.push("🪶 Next attack: no warning");
+        panel.classList.toggle("st-haunt", !!f.boss.haunt);
+        panel.classList.toggle("st-calm", f.buff.calm > 0);
+        if (f.enraged) st.push("😡 ENRAGED");
+        setText(panel.querySelector(".bp-status"), st.join(" · ") || (f.puzzle ? "Solving…" : ""));
+        panel.querySelector(".bp-fog").classList.toggle("on", f.boss.blind > 0);
+        panel.classList.toggle("frozen", f.boss.freeze > 0);
+        panel.classList.toggle("enraged", f.enraged);
+        drawBlocks();
+        drawWarn();
+        if (!f.pending && interceptEl) removeIntercept();
+        if (f.cells) {
+            const vines = f.boss.vines ? f.boss.vines.cells : null, cur = f.word;
+            const curCells = new Set<any>(cur ? Game.cellsOf(cur).map(([r, c]) => r + "," + c) : []);
+            f.letters.forEach((row, r) => row.forEach((ch, c) => {
+                if (ch === ".") return;
+                const cell = f.cells[r][c], id = r + "," + c;
+                setText(cell._ltr || (cell._ltr = cell.querySelector(".bp-ltr")), ch);
+                cell.classList.toggle("blot", ch === BLOT);
+                cell.classList.toggle("vine", !!vines && vines.has(id));
+                cell.classList.toggle("kelp", !!f.boss.kelp && f.boss.kelp.has(id));
+                cell.classList.toggle("cur", curCells.has(id));
+            }));
+            for (const [e, li] of f.items) { li.classList.toggle("done", f.done.includes(e)); li.classList.toggle("active", e === cur); }
+        }
+        // your side: what helps you, what the boss is doing to you. The chips are kept (not rebuilt) while they stay,
+        // so their pop-in animation plays once instead of restarting ten times a second
+        const chips = [];
+        if (f.me.shield) chips.push(["shield", "good", "📄 Shield up"]);
+        if (f.me.reflect) chips.push(["reflect", "good", "🧁 Bounce ready"]);
+        if (f.extraLife) chips.push(["life", "good", "🕹️ Extra life"]);
+        for (const [k, lbl] of Object.entries<any>(MY_BUFFS)) if (f.buff[k] > 0) chips.push(["b-" + k, "good", `${lbl} · ${Math.ceil(f.buff[k])}s`]);
+        if (f.combo > 1) {
+            const left = f.buff.lucky > 0 ? null : Math.max(0, (COMBO_GAP - (performance.now() - f.lastWordAt)) / 1000);
+            chips.push(["combo", "combo", `🔥 Combo ×${f.combo}` + (left == null ? " · locked" : ` · ${Math.ceil(left)}s`), left == null ? 1 : left / (COMBO_GAP / 1000)]);
+        }
+        for (const [k, v] of Object.entries<any>(f.me)) if (v > 0 && ME_TEXT[k]) {
+            const sand = k === "whiteout" && f.world === "dunes";                // (the Sandworm's Sand Dive covers you in sand, not snow)
+            let text = sand ? "🟫 Buried in sand" : ME_TEXT[k];
+            if (k === "keyswap" && f.swap) text = "⌨️ " + Object.entries<any>(f.swap).filter(([a, b]) => a < b).map(([a, b]) => `${a}⇄${b}`).join(", ");
+            chips.push(["m-" + k, "", `${text} · ${Math.ceil(v)}s`]);
+        }
+        if (f.thorns) chips.push(["thorns", "", `🌹 Thorns · ${Math.ceil(f.thorns.t)}s`]);
+        if (f.gum) chips.push(["gum", "", `🫧 Gum ×${3 - f.gum.hits} · ${Math.ceil(f.gum.t)}s`]);
+        if (f.bombAt) chips.push(["bomb", "", `💣 Bomb · ${Math.ceil(f.bombAt.t)}s`, f.bombAt.t / 8]);
+        if (f.curse) chips.push(["curse", "", `🦂 Poisoned · ${Math.ceil(f.curse.t)}s`, f.curse.t / 15]);
+        const now = performance.now(), secs = until => Math.max(0, (until - now) / 1000);
+        if (f.barn && f.barn.size) chips.push(["barn", "", `🐚 Barnacles ×${f.barn.size}`]);
+        if (f.stash && f.stash.size) chips.push(["stash", "", `🌰 Buried ×${f.stash.size}`]);
+        if (f.crust && f.crust.size) chips.push(["crust", "", `🟥 Obsidian ×${f.crust.size}`]);
+        if (f.slag && f.slag.size) chips.push(["slag", "", `🪨 False Letters ×${f.slag.size}`]);
+        if (f.molten && f.molten.size) { const s = secs(Math.min(...f.molten.values())); chips.push(["molten", "", `🌋 Melting ×${f.molten.size} · ${Math.ceil(s)}s`, s / 7]); }
+        const glitches = openGlitches();
+        if (glitches.size) { const s = secs(Math.max(...[...glitches.values()].map(x => x.until))); chips.push(["glitched", "", `👾 Glitched · ${Math.ceil(s)}s`, s / 8]); }
+        if (shiftOpen()) { const s = secs(f.shifted.until); chips.push(["shifted", "", `🐪 Slid Word · ${Math.ceil(s)}s`, s / 6]); }
+        // what you've set going that hasn't happened yet
+        if (f.wish) chips.push(["wish", "good", "🌠 Wish Ready"]);
+        if (f.sapling && f.sapling.puzzle === g.puzzle && f.sapling.until > now) { const s = secs(f.sapling.until); chips.push(["sapling", "good", `🌱 Sapling · ${Math.ceil(s)}s`, 1 - s / 6]); }
+        drawChips(chips);
+    }
+    // Glitch and Dune Shift can be taken back for a few seconds: the squares still waiting to be
+    function openGlitches() {
+        const f = fight, g = Game.state, out = new Map<any, any>();
+        if (!f || !f.glitched || !g.letters) return out;
+        const now = performance.now();
+        for (const [id, x] of f.glitched) { const [r, c] = id.split(",").map(Number); if (now < x.until && g.letters[r] && g.letters[r][c] !== x.ch) out.set(id, x); }
+        return out;
+    }
+    function shiftOpen() {
+        const f = fight, g = Game.state, s = f && f.shifted;
+        return !!s && performance.now() < s.until && s.cells.some(([r, c], i) => g.letters[r] && g.letters[r][c] !== s.letters[i]);
+    }
+    function drawChips(chips) {
+        const keep = new Set<any>(chips.map(c => c[0]));
+        for (const node of ([...meStatus.children] as any[])) if (!keep.has(node.dataset.k)) node.remove();
+        chips.forEach(([k, cls, text, bar], i) => {
+            let node = meStatus.querySelector(`[data-k="${k}"]`);
+            if (!node) { node = U.el("span", { class: "ms-chip " + cls, "data-k": k }, U.el("span", { class: "ms-text" }), U.el("i", { class: "ms-bar" })); }
+            if (meStatus.children[i] !== node) meStatus.insertBefore(node, meStatus.children[i] || null);
+            const t = node.querySelector(".ms-text");
+            if (t.textContent !== text) t.textContent = text;
+            setVar(node.querySelector(".ms-bar"), "width", bar == null ? "0" : (bar * 100).toFixed(1) + "%");
+        });
+    }
+    // the boss says something, in a speech bubble by its portrait
+    let speechTimer: any = 0;
+    function speak(text, ms = 2600) {
+        const el = panel.querySelector(".bp-speech");
+        if (!el) return;
+        el.textContent = text;
+        el.hidden = false;
+        U.restart(el, "pop");
+        clearTimeout(speechTimer);
+        speechTimer = setTimeout(() => { el.hidden = true; }, ms);
+    }
+    // What just happened in the fight: it's said in the warning box under the race bar for a few seconds. A wind-up there comes first.
+    //   tone: "good" (you blocked or countered), "bad" (it hit you), "mine" (your ability), "rage", "info"
+    let note = null;
+    function notice(icon, title, sub = "", tone = "info", ms = 2800) {
+        note = { icon, title, sub, tone, at: performance.now(), ms };
+        drawWarn();
+    }
+    // a little "Defused!" (or "+2 letters") that floats up from the middle of the race bar
+    function floatText(text, good = true) {
+        const knot = raceEl.querySelector(".rb-knot"), at = !raceEl.hidden && knot ? U.center(knot) : U.center(boardArea());
+        const el = U.el("div", { class: "bh-dmg small" + (good ? " good" : ""), text, style: { left: at.x + "px", top: at.y + "px" } });
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1100);
+    }
+
+    // ---- the boss writes: one letter at a time, word by word, at a steady (slightly wobbly) pace ----
+    function bossSpeed(f) {
+        const b = f.boss;
+        if (b.freeze > 0 || b.blind > 0 || b.bubble > 0 || b.dig > 0 || b.snowed > 0) return 0;
+        if (b.crash > 0) return b.crash > 12 ? 2 : 0;                       // Sugar Crash: 3s at double speed, then nothing
+        if (b.stutter > 0 && b.stutter % 3 > 1.9) return 0;                   // Pollen Puff: a sneeze every 3 seconds
+        if (b.hypno > 0 && performance.now() - lastKeyAt < 1000) return 0;   // Juggling Act: it watches you type
+        let s = f.rate * (f.enraged ? f.th.rageSpeed : CATCH_UP(f.lead)) * (b.haste > 0 ? 2 : 1);
+        if (b.slow > 0) s *= 0.33;
+        if (b.quick > 0) s /= 1 + 0.18 * (f.quickN || 0);                    // Quicksand: slower with every letter
+        if (f.buff.sandclock > 0) s *= 1 - Math.min(0.6, 0.1 * (f.sandStreak || 0));   // Sand Clock: your streak slows it
+        return s;
+    }
+    function botStep(dt) {
+        const f = fight;
+        if (!f.puzzle) return;
+        const b = f.boss;
+        for (const k of Object.keys(BOSS_TIMERS)) if (b[k] > 0) { b[k] = Math.max(0, b[k] - dt); if (b[k] === 0) bossTimerEnded(k); }
+        if (b.vines && (b.vines.t -= dt) <= 0) b.vines = null;
+        if (b.reverse > 0) {                                                   // Time Reversal: it un-writes instead
+            f.revAcc = (f.revAcc || 0) + dt;
+            while (f.revAcc >= 1) { f.revAcc -= 1; unwriteOne(); }
+            return;
+        }
+        const speed = bossSpeed(f);
+        if (!speed) return;
+        f.acc += f.letterCount / f.botTime * speed * dt;
+        while (f.acc >= 1) {
+            f.acc -= 1;
+            if (bossTick()) return;
+        }
+    }
+    const vineBlocked = e => { const v = fight.boss.vines; return !!v && Game.cellsOf(e).some(([r, c]) => v.cells.has(r + "," + c) && !real(r, c)); };
+    // one letter's worth of work; true when the boss has finished its board
+    function bossTick() {
+        const f = fight, b = f.boss;
+        if (!f.word) {
+            f.word = f.queue.find(e => !f.done.includes(e) && !vineBlocked(e)) || null;
+            f.rate = 0.75 + Math.random() * 0.5;
+            if (!f.word) return false;
+            if (b.buryN > 0) {                                                   // Leaf Pile: dig the clue out first
+                b.buryN--;
+                b.dig = 4;
+                Powers.aura(bossBoardEl(), ["🍂", "🍁"], "fall", 8, 1400);
+                return false;
+            }
+        }
+        if (vineBlocked(f.word)) { f.word = null; return false; }
+        const cells = Game.cellsOf(f.word), empty = cells.find(([r, c]) => !f.letters[r][c]);
+        if (empty && b.kelp && b.kelp.delete(empty[0] + "," + empty[1])) {          // Kelp Forest: 3 seconds to cut through
+            b.dig = 3;
+            if (f.cells) Spells.play("kelpcut", { cells: [{ el: f.cells[empty[0]][empty[1]] }], area: bossBoardEl(), from: U.center(boardArea()), to: U.center(f.cells[empty[0]][empty[1]]) });
+            return false;
+        }
+        if (empty) write(empty);
+        else {
+            const blot = cells.find(([r, c]) => f.letters[r][c] === BLOT);
+            if (blot) {                                                          // rub an ink blot out (it writes the letter next time)
+                f.letters[blot[0]][blot[1]] = "";
+                if (f.cells) U.restart(f.cells[blot[0]][blot[1]], "shake");
+                return false;
+            }
+        }
+        if (cells.every(([r, c]) => real(r, c))) {
+            const e = f.word;
+            f.word = null;
+            refreshDone();
+            finishedWord(e);
+            if (f.done.length === f.puzzle.across.length + f.puzzle.down.length) { lose("boss"); return true; }
+        }
+        return false;
+    }
+    function write([r, c]) {
+        const f = fight, b = f.boss, cell = f.cells && f.cells[r][c];
+        if (b.junk > 0) { b.junk--; f.letters[r][c] = BLOT; if (cell) U.restart(cell, "pop"); return; }
+        if (b.sand > 0 && Math.random() < 0.5) { if (cell) U.restart(cell, "blown"); return; }            // written, then blown away
+        f.letters[r][c] = f.puzzle.solution[r][c];
+        f.log.push([r, c]);
+        if (cell) U.restart(cell, "pop");
+        if (b.quick > 0) f.quickN = (f.quickN || 0) + 1;
+        if (b.ghost > 0 && (f.ghostN || 0) < 6) { f.ghostN = (f.ghostN || 0) + 1; Game.giveLetters(1); Powers.aura(boardArea(), ["👻"], "drift", 2, 1000); }
+    }
+    // a word on the boss's board was just finished: traps go off
+    function finishedWord(e) {
+        const f = fight, b = f.boss;
+        if (b.haunt) {
+            b.haunt = false;
+            wipe(Game.cellsOf(e), true);
+            Powers.aura(bossBoardEl(), ["👻", "💨"], "drift", 10, 1400);
+            Sound.custom(Powers.ABILITIES.find(a => a.kind === "haunt").sound);
+            speak("My word! Where did it go?!", 2200);
+            return;
+        }
+        if (b.lava > 0) {
+            wipe([Game.cellsOf(e)[0]], true);
+            Powers.aura(bossBoardEl(), ["🔥"], "rise", 6, 1000);
+            return;
+        }
+        if (Math.random() < 0.35) speak(U.pick(["Ha! Another one!", "Too easy.", "Catch up, if you can!", "Done. Next!"]), 1800);
+    }
+    // the boss's finished words, in the order it finished them
+    function refreshDone() {
+        const f = fight, full = e => Game.cellsOf(e).every(([r, c]) => real(r, c));
+        f.done = f.done.filter(full);
+        for (const e of [...f.puzzle.across, ...f.puzzle.down]) if (!f.done.includes(e) && full(e)) f.done.push(e);
+    }
+    // wipe letters on the boss's board. force: even letters of other finished words (they stop being finished);
+    // own: the finished word being wiped, which doesn't protect its own letters
+    function wipe(cells, force = false, own = null) {
+        const f = fight;
+        let n = 0;
+        for (const [r, c] of cells) {
+            if (!f.letters[r][c] || f.letters[r][c] === ".") continue;
+            if (!force && f.done.some(e => e !== own && Game.cellsOf(e).some(([r2, c2]) => r2 === r && c2 === c))) continue;
+            f.letters[r][c] = "";
+            n++;
+            if (f.cells) { f.cells[r][c].querySelector(".bp-ltr").textContent = ""; U.restart(f.cells[r][c], "shake"); }
+        }
+        refreshDone();
+        if (f.word && !Game.cellsOf(f.word).some(([r, c]) => f.letters[r][c])) f.word = null;
+        return n;
+    }
+    function unwriteOne() {
+        const f = fight;
+        while (f.log.length) {
+            const [r, c] = f.log.pop();
+            if (real(r, c)) { wipe([[r, c]], true); return; }
+        }
+    }
+    const bossFilled = () => fight.letters.flatMap((row, r) => row.map((ch, c) => [r, c])).filter(([r, c]) => real(r, c));
+    function bossTimerEnded(k) {
+        const f = fight;
+        if (k === "worm") {                                                     // the wormhole closes: what went in is gone
+            const cells = f.log.slice(f.wormFrom || 0);
+            const n = wipe(cells, true);
+            Powers.aura(bossBoardEl(), ["🌀", "✨"], "swirl", 12, 1400);
+            if (n) speak(`${n} letters... sucked away!`, 2000);
+        }
+        if (k === "bubble") Powers.aura(bossBoardEl(), ["💥", "🫧"], "pop", 8, 900);
+        if (k === "crash") speak("Ugh... I need a nap...", 1800);
+    }
+
+    // ---- your right words push the race: a glowing shot from the word into the race bar, combos, Super ----
+    function onWord({ entry, cells, right }) {
+        if (!fightOn() || !fight.puzzle) return;
+        const f = fight, now = performance.now();
+        // A word only hits the boss when it's RIGHT, and only the first time (no combos from typing random letters,
+        // or from erasing a right word and typing it again)
+        const id = Game.state.puzzle.seed + ":" + entry.direction + entry.number;
+        if (!right || (f.credited || (f.credited = new Set<any>())).has(id)) return;
+        f.credited.add(id);
+        f.combo = f.me.comboban > 0 ? 1 : f.buff.lucky > 0 || now - f.lastWordAt < COMBO_GAP ? f.combo + 1 : 1;
+        f.myWords = (f.myWords || 0) + 1;
+        f.lastMyWord = cells;
+        if (f.curse) { f.curse = null; bossLose(2); floatText("Cured! The poison flows back into the boss 🦂", true); }
+        if (f.wish) { f.wish = false; bossLose(cells.length); floatText(`Wish granted! The boss loses ${cells.length} letters 🌠`, true); Powers.aura(bossBoardEl(), ["🌠", "✨"], "pop", 10, 900); }
+        counterOnWord();
+        if (surged(f.world) || f.buff.critical > 0) {
+            const n = (surged(f.world) ? SURGE.knock : 0) + (f.buff.critical > 0 ? (surged(f.world) ? 6 : 3) : 0), had = bossFilled().length;
+            bossLose(n);
+            const lost = had - bossFilled().length;
+            if (lost) { floatText(`Crack! The boss loses ${lost} ${lost === 1 ? "letter" : "letters"} 💥`); Powers.aura(bossBoardEl(), ["💥", "✨"], "pop", 5, 700); }
+        }
+        f.lastWordAt = now;
+        f.bestCombo = Math.max(f.bestCombo, f.combo);
+        // Sunny Hour: a right letter grows somewhere else, but only for words YOU finished (a word the sun finished
+        // doesn't grow another letter, or one sunny word sets off the next and they all fill in at once)
+        if (f.buff.sun > 0 && !f.growing) growLetter(cells);
+        if (f.buff.hot > 0) { f.boss.freeze = Math.max(f.boss.freeze || 0, 2); Powers.aura(portraitEl(), ["🔥"], "rise", 6, 900); }
+        if (f.boss.bubble > 0) { f.boss.bubble = 0; bossTimerEnded("bubble"); speak("My bubble popped!", 1600); }
+        // blocked an attack that was winding up?
+        if (f.pending) {
+            const mv = f.pending;
+            f.pending = null;
+            f.windup = 0;
+            f.blocks++;
+            notice("🛡️", "Blocked", "", "good", 2000);
+            Sound.sample("jingle-block", { v: 0.45 });
+            speak(U.pick(["What?! Blocked?", "Grr... lucky!", "Not fair!"]));
+        }
+        const els = cells.map(([r, c]) => Game.cellEl(r, c)).filter(Boolean);
+        const pts = els.map(el => U.center(el));
+        const from = pts.length ? { x: pts.reduce((s, p) => s + p.x, 0) / pts.length, y: pts.reduce((s, p) => s + p.y, 0) / pts.length } : U.center(boardArea());
+        // your word flies up into the race bar and pushes it along
+        const knot = raceEl.querySelector(".rb-knot"), portrait = portraitEl();
+        const to = !raceEl.hidden && knot ? U.center(knot) : portrait ? U.center(portrait) : from;
+        const land = () => {
+            if (knot) U.restart(knot, "push");
+            if (portrait) U.restart(portrait, "hit");
+            FX.burst({ x: to.x, y: to.y, n: 16 + f.combo * 4, colors: ["#fff", "#ffd23f", bossOf(f.world).color], shape: "star", speed: [120, 340], gravity: 260, life: [0.4, 0.8], size: [3, 6] });
+            Sound.play("thud");
+            Sound.sample("hit", { v: 0.45 + Math.min(0.3, f.combo * 0.05), rate: 1 + Math.min(0.3, (f.combo - 1) * 0.06) });
+        };
+        if (U.motion() === "still") land();
+        else {
+            const shot = U.el("div", { class: "bh-orb" + (f.combo > 2 ? " big" : "") });
+            document.body.appendChild(shot);
+            shot.animate([{ transform: `translate(${from.x}px, ${from.y}px) scale(.5)` }, { transform: `translate(${(from.x + to.x) / 2}px, ${Math.min(from.y, to.y) - 120}px) scale(1.3)` }, { transform: `translate(${to.x}px, ${to.y}px) scale(1)` }],
+                { duration: 480, easing: "cubic-bezier(.5,0,.8,.6)" }).onfinish = () => { shot.remove(); land(); };
+        }
+        if (f.combo > 1) comboPop(f.combo);
+        updateHp();
+        drawFight();
+    }
+    // Sugar Rush: the first letter of n of your unfinished words (the ones that are still wrong or empty there)
+    function firstLetters(n) {
+        const g = Game.state, picks = [];
+        for (const e of [...g.puzzle.across, ...g.puzzle.down].sort(() => Math.random() - 0.5)) {
+            const cells = Game.cellsOf(e), [r, c] = cells[0];
+            if (cells.every(([r2, c2]) => g.letters[r2][c2] === g.puzzle.solution[r2][c2])) continue;
+            if (g.letters[r][c] === g.puzzle.solution[r][c] || picks.some(([r2, c2]) => r2 === r && c2 === c)) continue;
+            picks.push([r, c]);
+            if (picks.length >= n) break;
+        }
+        return picks;
+    }
+    // Sunny Hour: a right letter grows in an empty square that isn't in the word you just finished, and if it can,
+    // one that doesn't finish a word by itself (the letter is a helping hand, not a free word)
+    function growLetter(skip) {
+        const g = Game.state, not = new Set<any>((skip || []).map(([r, c]) => r + "," + c));
+        const empty = scopeAll().filter(([r, c]) => !g.letters[r][c] && !not.has(r + "," + c));
+        if (!empty.length) return;
+        const finishes = ([r, c]) => [...g.puzzle.across, ...g.puzzle.down].some(e => {
+            const cells = Game.cellsOf(e);
+            return cells.some(([r2, c2]) => r2 === r && c2 === c) && cells.every(([r2, c2]) => (r2 === r && c2 === c) || g.letters[r2][c2]);
+        });
+        const calm = empty.filter(p => !finishes(p));
+        const [r, c] = U.pick(calm.length ? calm : empty);
+        setTimeout(() => {
+            if (!fightOn() || g.letters[r][c]) return;
+            const f = fight;
+            f.growing = true;                       // a word this letter finishes doesn't grow another one
+            try { Game.fillCells([[r, c]]); } finally { f.growing = false; }
+            Powers.aura(Game.cellEl(r, c), ["🌱", "🌼"], "rise", 4, 900);
+        }, 350);
+    }
+    // the boss writes n letters at once (it can win that way)
+    function bossGain(n) {
+        const f = fight;
+        for (let i = 0; i < n; i++) { const empty = bossNextEmpty(); if (!empty) break; write(empty); }
+        refreshDone();
+        if (f.done.length === f.puzzle.across.length + f.puzzle.down.length) lose("boss");
+    }
+    // how far along each side is, 0 to 1: you = right letters on your board, the boss = letters on its board
+    const myPct = () => { const { right, total } = Game.progress(); return total ? right / total : 0; };
+    const bossPct = () => fight && fight.letterCount ? fight.letters.flat().filter(ch => ch && ch !== "." && ch !== BLOT).length / fight.letterCount : 0;
+    // the combo pop: next to the timer, never over the board (one at a time: two words finished by one letter show the final count)
+    function comboPop(n) {
+        document.querySelectorAll(".bh-combo").forEach(el => el.remove());
+        const el = U.el("div", { class: "bh-combo" + (n >= 5 ? " hot" : ""), html: `<small>COMBO</small><b>×${n}</b>` });
+        document.querySelector(".hud-row").appendChild(el);
+        Sound.play("tile", Math.min(8, n + 2));
+        setTimeout(() => el.remove(), 1200);
+    }
+    // who's ahead in the race; far behind, the boss gets angry (not while it's calmed)
+    // the boss is almost done: red edges, the warning box, an alarm; off again below 80%
+    const CLOSE_AT = 0.85, CLOSE_OFF = 0.8;
+    function updateHp() {
+        const f = fight;
+        if (!f || !f.puzzle) return;
+        f.lead = myPct() - bossPct() - (f.headStart || 0);          // (words carried over from your last attempt don't count)
+        const bp = bossPct(), close = !f.over && !Game.state.solved && !f.switching && bp >= (f.close ? CLOSE_OFF : CLOSE_AT);
+        if (close !== !!f.close) {
+            f.close = close;
+            root.classList.toggle("boss-close", close);
+            if (close) {
+                surgeChaos();
+                Sound.custom(() => { for (const t of [0, 0.24]) Sound.tone({ f: 988, f2: 740, type: "triangle", t, d: 0.2, v: 0.045 }); });
+                FX.shake(5, 300);
+                speak(U.pick(["Almost done...", "Nearly there!", "Too slow!"]), 2200);
+                Mascot.say(U.pick(["It's almost done! Hurry!", "Quick, it's nearly finished!"]), { mood: "wow", hold: 2600 });
+                drawWarn();
+            }
+        }
+        const mine = myPct() - (f.headStart || 0);
+        if (!f.enraged && !(f.buff.calm > 0) && mine >= RAGE_FLOOR && mine >= RAGE_RATIO * bp && !Game.state.solved && !f.switching) {
+            f.enraged = true;
+            root.classList.add("boss-enraged");
+            Bosses.enrage(true);
+            notice("😡", "Enraged", "", "rage", 2600);
+            Sound.play("boom");
+            FX.shake(10, 500);
+            speak("ENOUGH! Now I'm angry!", 3000);
+            f.nextMove = Math.min(f.nextMove, 6);
+        }
+    }
+    function setEnraged(on) {
+        fight.enraged = on;
+        root.classList.toggle("boss-enraged", on);
+        Bosses.enrage(on);
+    }
+
+    // ---- your abilities ----
+    // why an ability can't be used right now (null: it can)
+    function cantUse(a) {
+        const f = fight, g = Game.state;
+        const myBad = Object.entries<any>(f.me).some(([k, v]) => k !== "decree" && k !== "shield" && k !== "reflect" && v > 0 && v !== true)
+            || f.thorns || f.gum || f.bombAt || f.curse || (f.barn && f.barn.size) || (f.molten && f.molten.size) || openGlitches().size || shiftOpen();   // (the angel's decree can't be washed off)
+        switch (a.kind) {
+            case "erase": case "scatter": return f.done.length ? null : "The boss hasn't finished a word yet.";
+            case "knock": case "undo": case "chomp": case "blackhole": return bossFilled().length ? null : "The boss's board is still empty.";
+            case "cleanse": return myBad ? null : "The boss isn't doing anything to you right now.";
+            case "shield": return f.me.shield ? "Your shield is already up." : null;
+            case "reflect": return f.me.reflect ? "Your bounce is already ready." : null;
+            case "extralife": return f.extraLife ? "You already have an extra life." : null;
+            case "haunt": return f.boss.haunt ? "The boss's next page is already haunted." : null;
+            case "calm": return f.buff.calm > 0 ? "The boss is already calm." : null;
+            case "delay": return f.buff.blizzard > 0 ? "The blizzard is already blowing." : null;
+            case "check": return Game.wrongCells().length ? null : "No wrong letters on your board.";
+            case "autofill": return autoFillCells().length ? null : "No word is just one letter from done.";
+            case "cheat": { const e = currentMyEntry(); return e && Game.cellsOf(e).some(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]) ? null : "Your selected word is already right."; }
+            case "constellation": return crossings().length ? null : "No crossings left to light up.";
+            case "wish": return f.wish ? "Your wish is already waiting for your next word." : null;
+            case "purify": return wrongMine().length ? null : "You don't have any wrong letters to purify.";
+            case "chorus": return f.buff.chorus > 0 ? "The chorus is already singing." : null;
+            default: return null;
+        }
+    }
+    const currentMyEntry = () => { const g = Game.state; if (!g.acrossAt) return null; const a = g.acrossAt[g.row][g.col], d = g.downAt[g.row][g.col]; return g.direction === "across" ? a || d : d || a; };
+    function autoFillCells() {
+        const g = Game.state, out = [];
+        for (const e of [...g.puzzle.across, ...g.puzzle.down]) {
+            const wrong = Game.cellsOf(e).filter(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]);
+            if (wrong.length === 1 && !out.some(([r, c]) => r === wrong[0][0] && c === wrong[0][1])) out.push(wrong[0]);
+        }
+        return out.slice(0, 4);
+    }
+    async function useAbility(id) {
+        const a = abilityById[id];
+        if (!a || !fightOn() || !fight.puzzle || fight.intro || usesOf(id) <= 0) return;
+        if (!loadout(fight.world).includes(id) || !abilityOpen(a)) return;    // only what this fight brings, once unlocked
+        const why = fight.me.seal > 0 ? "Your abilities are wrapped in weeds for a few seconds." : cantUse(a);
+        if (why) { notice(a.icon, `Not Now: ${a.name}`, why, "info", 2400); Sound.play("wrong"); return; }
+        spendUse(id);
+        save();
+        const f = fight;
+        f.used++;
+        f.kinds.add(a.kind);
+        drawAbilityBar();
+        notice(a.icon, a.name, "", "mine", 2000);
+        const castP = Powers.cast(a, { fromEl: boardArea(), bossEl: portraitEl(), bossBoard: bossBoardEl() });
+        if (a.fx.on !== "me") await castP;                       // effects on the boss happen when the shot lands
+        if (fight !== f || f.over) return;
+        if (f.boss.ward && a.fx.on !== "me") {                   // Umbrella: this one bounces off
+            f.boss.ward = 0;
+            notice("☂️", "Bounced Off", "", "bad");
+            speak("Ha! Nice try.", 1800);
+            drawFight();
+            return;
+        }
+        const portrait = portraitEl();
+        if (portrait) U.restart(portrait, a.fx.on === "me" ? "buff" : "hit");
+        const bossBefore = f.letters.map(r => [...r]), myBefore = Game.state.letters.map(r => [...r]);
+        if (surged(f.world)) hitTwice(a); else applyAbility(a);
+        // the big effect (spells.js), aimed at the squares this ability just changed
+        if (a.fx.on === "me") Spells.play(a.kind, { cells: myChanges(myBefore), area: document.getElementById("board"), from: U.center(boardArea()), to: U.center(document.getElementById("board")) });
+        else Spells.play(a.kind, { cells: bossChanges(bossBefore), area: bossBoardEl(), from: U.center(boardArea()), to: U.center(bossBoardEl()) });
+        if (a.fx.on !== "me" && Math.random() < 0.7) speak(U.pick(["Ow!", "Hey! Cut that out!", "Argh!", "My board!", "You'll pay for that!"]), 1800);
+        updateHp();
+        drawFight();
+    }
+    // against a supercharged boss an ability hits twice as hard: as many letters again, and its timers on the boss doubled
+    function hitTwice(a) {
+        const f = fight, had = bossFilled().length, timers = { ...f.boss };
+        applyAbility(a);
+        const lost = had - bossFilled().length;
+        if (lost > 0) bossLose(lost);
+        for (const k of Object.keys(BOSS_TIMERS)) if (f.boss[k] > (timers[k] || 0)) f.boss[k] *= 2;
+    }
+    function applyAbility(a) {
+        const f = fight, b = f.boss, g = Game.state;
+        const max = (k, v) => { b[k] = Math.max(b[k] || 0, v); };
+        switch (a.kind) {
+            case "junk": b.junk = (b.junk || 0) + 5; break;
+            case "erase": { const last = f.done[f.done.length - 1]; if (last && !wipe(Game.cellsOf(last), false, last)) wipe(Game.cellsOf(last), true); break; }   // (every letter shared with another finished word: it goes anyway)
+            case "shield": f.me.shield = 1; break;
+            case "stutter": max("stutter", 15); break;
+            case "vines": {
+                const open = f.letters.flatMap((row, r) => row.map((ch, c) => [r, c, ch])).filter(([, , ch]) => ch === "").map(([r, c]) => r + "," + c);
+                const pick = open.sort(() => Math.random() - 0.5).slice(0, 4);
+                b.vines = { cells: new Set<any>(pick), t: 20 };
+                if (f.word && vineBlocked(f.word)) f.word = null;
+                break;
+            }
+            case "sun": f.buff.sun = 30; break;
+            case "knock": wipe(bossFilled().sort(() => Math.random() - 0.5).slice(0, 3), true); break;
+            case "bury": b.buryN = (b.buryN || 0) + 3; break;
+            case "hint": Game.giveLetters(2); break;
+            case "slow": max("slow", 10); break;
+            case "super": Game.fillCells(firstLetters(3)); break;                  // Sugar Rush: the first letters of 3 words
+            case "reflect": f.me.reflect = 1; break;
+            case "cleanse": { const decree = f.me.decree; f.me = { shield: f.me.shield, reflect: f.me.reflect }; f.thorns = null; clearMe(true); if (decree > 0) f.me.decree = decree; break; }   // (not the angel's decree)
+            case "bubble": max("bubble", 15); break;
+            case "undo": { let n = 0; while (f.log.length && n < 4) { const [r, c] = f.log.pop(); if (real(r, c)) { wipe([[r, c]], true); n++; } } break; }
+            case "freeze": max("freeze", 6); break;
+            case "delay": f.buff.blizzard = 15; f.blizGiven = 0; break;          // Blizzard (it used to push the next attack back)
+            case "armor": f.buff.armor = 40; break;
+            case "wash": {                                      // the unfinished words' letters, up to 6 (newest first)
+                const inDone = new Set<any>(f.done.flatMap(e => Game.cellsOf(e).map(([r, c]) => r + "," + c)));
+                const loose = f.log.filter(([r, c]) => real(r, c) && !inDone.has(r + "," + c)).reverse().slice(0, 6);
+                wipe(loose);
+                f.word = null;
+                break;
+            }
+            case "counter":
+                if (f.pending) { notice("✋", "Countered", "", "good", 2000); f.pending = null; f.windup = 0; max("freeze", 4); }
+                else max("freeze", 2);
+                break;
+            case "lucky": f.buff.lucky = 30; f.combo += 2; f.bestCombo = Math.max(f.bestCombo, f.combo); f.lastWordAt = performance.now(); comboPop(f.combo); break;
+            case "scatter": wipe(f.done.slice(-4).map(e => U.pick(Game.cellsOf(e))), true); break;
+            case "silver": f.buff.silver = 40; break;
+            case "time": f.buff.tailwind = 30; break;                        // Tailwind: right letters you type are held in place
+            case "sand": max("sand", 12); break;
+            case "quicksand": max("quick", 20); f.quickN = 0; break;
+            case "check": Game.markWrong(); break;
+            case "blind": {
+                max("blind", 8);
+                if (f.word) { wipe(Game.cellsOf(f.word)); f.word = null; }
+                break;
+            }
+            case "hypno": max("hypno", 12); break;
+            case "crash": max("crash", 15); break;
+            case "chomp": chomp(); break;
+            case "cheat": flashAnswer(currentMyEntry()); break;
+            case "extralife": f.extraLife = true; break;
+            case "autofill": Game.fillCells(autoFillCells()); break;
+            case "overclock": f.buff.overclock = 15; f.ocN = 0; break;      // up to 5 letters
+            case "firewall": f.buff.firewall = 30; if (f.pending) { f.windup *= 2; f.windupMax *= 2; } break;
+            case "calm": f.buff.calm = 30; if (f.enraged) { setEnraged(false); speak("...fine. I'll be quiet.", 2000); } break;
+            case "haunt": b.haunt = true; break;
+            // Neon Overdrive's abilities
+            case "fracture": wipe(f.letters.map((row, r) => U.pick(bossFilled().filter(([y]) => y === r))).filter(Boolean), true); break;   // a letter from every row
+            case "backlash": f.buff.backlash = 30; break;           // see attack()
+            case "critical": f.buff.critical = 20; break;           // see onWord()
+            case "meltdown": {                                      // a third of its board, and 2 of yours
+                bossLose(Math.ceil(bossFilled().length / 4));
+                const mine = scopeAll().filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !safeCells().has(r + "," + c)).sort(() => Math.random() - 0.5).slice(0, 2);
+                const before = g.letters.map(row => [...row]);
+                Game.setLetters(mine.map(([r, c]) => [r, c, ""]));
+                Game.markBossChanges(before);
+                break;
+            }
+            // the secret worlds' abilities (each does something no other ability does)
+            case "rootnet": {                                    // Root Network: the right letters of every word crossing yours lock
+                const cur = currentMyEntry();
+                if (!cur) break;
+                const mine = new Set<any>(Game.cellsOf(cur).map(([r, c]) => r + "," + c)), seen = new Set<any>(), right = [];
+                for (const e of [...g.puzzle.across, ...g.puzzle.down]) {
+                    if (e === cur || !Game.cellsOf(e).some(([r, c]) => mine.has(r + "," + c))) continue;
+                    for (const [r, c] of Game.cellsOf(e)) { const id = r + "," + c; if (!seen.has(id) && g.letters[r][c] === g.puzzle.solution[r][c] && !Game.isLocked(r, c)) { seen.add(id); right.push([r, c]); } }
+                }
+                Game.fillCells(right);
+                floatText(right.length ? `${right.length} letters rooted 🌳` : "Nothing to root yet 🌳", !!right.length);
+                break;
+            }
+            case "cache": f.buff.cache = 30; f.cacheN = 4; break;               // Acorn Cache: see attack()
+            case "hibernate": max("freeze", 15); f.buff.hibernate = 15; break;  // Hibernate: asleep until you type a wrong letter
+            case "sapling": {                                    // Sapling: your word grows in 6 seconds
+                const cur = currentMyEntry();
+                if (!cur) break;
+                floatText("A seed is planted 🌱");
+                const board = g.puzzle;
+                f.sapling = { puzzle: board, until: performance.now() + 6000 };
+                setTimeout(() => {
+                    if (fight !== f || f.over || g.solved || g.puzzle !== board) return;
+                    const cells = Game.cellsOf(cur).filter(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c] && !Game.isLocked(r, c)).slice(0, 4);
+                    if (!cells.length) return;
+                    Game.fillCells(cells);
+                    Powers.aura(boardArea(), ["🌱", "🌿"], "rise", 8, 1200);
+                    floatText(`The sapling grew ${cells.length} letters 🌿`);
+                    drawFight();
+                }, U.motion() === "still" ? 0 : 6000);
+                break;
+            }
+            case "diver": {                                      // Pearl Diver: the letter you need most, everywhere it's needed (up to 5)
+                const need = {};
+                scopeAll().forEach(([r, c]) => { const ch = g.puzzle.solution[r][c]; if (g.letters[r][c] !== ch && !Game.isLocked(r, c)) (need[ch] = need[ch] || []).push([r, c]); });
+                const best = Object.entries<any>(need).sort((x, y) => y[1].length - x[1].length)[0];
+                if (best) { Game.fillCells(best[1].slice(0, 5)); floatText(`Every ${best[0]} you needed 🦪`); }
+                break;
+            }
+            case "tidechart": f.buff.tide = 10; break;           // Tide Chart: see drawTide
+            case "conch": f.buff.conch = 15; f.conchAcc = 0; break;            // Conch Call: see the fight's clock
+            case "kelp": {                                       // Kelp Forest: 5 empty squares of the boss's next words, 3s each to cut through
+                const ahead = [f.word, ...f.queue.filter(e => e !== f.word && !f.done.includes(e))].filter(Boolean), cells = [];
+                for (const e of ahead) for (const [r, c] of Game.cellsOf(e)) if (cells.length < 5 && !f.letters[r][c] && !cells.some(([r2, c2]) => r2 === r && c2 === c)) cells.push([r, c]);
+                b.kelp = new Set<any>(cells.map(([r, c]) => r + "," + c));
+                break;
+            }
+            case "sandclock": f.buff.sandclock = 20; f.sandStreak = 0; break;  // Sand Clock: your streak of right letters slows it (bossSpeed)
+            case "oasis": {                                      // Oasis: the last attack that hit you, undone
+                const h = f.lastHit, back = [];
+                if (h && h.puzzle === g.puzzle) for (let r = 0; r < h.before.length; r++) for (let c = 0; c < h.before[r].length; c++)
+                    if (h.before[r][c] && g.letters[r][c] !== h.before[r][c] && g.letters[r][c] === h.after[r][c] && !Game.isLocked(r, c)) back.push([r, c, h.before[r][c]]);
+                Game.setLetters(back);
+                f.lastHit = null;
+                floatText(back.length ? `${back.length} letters back 🌴` : "Nothing to undo 🌴", !!back.length);
+                break;
+            }
+            case "tumble": {                                     // Tumbleweed: the fullest row of the boss's board
+                let best = -1, most = 0;
+                f.letters.forEach((row, r) => { const k = row.filter(ch => ch && ch !== ".").length; if (k > most) { most = k; best = r; } });
+                if (best >= 0) wipe(f.letters[best].map((ch, c) => [best, c]), true);
+                f.word = null;
+                break;
+            }
+            case "bake": {                                       // Sun Bake: your word's right letters set hard, its wrong ones crumble
+                const cur = currentMyEntry();
+                if (!cur) break;
+                const cells = Game.cellsOf(cur).filter(([r, c]) => !Game.isLocked(r, c) && g.letters[r][c]);
+                Game.setLetters(cells.filter(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]).map(([r, c]) => [r, c, ""]));
+                Game.fillCells(cells.filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c]));
+                break;
+            }
+            case "core": f.buff.core = 30; f.coreN = 0; break;                  // Magma Core: see the typing handler
+            case "embers": f.buff.embers = 15; break;                          // Ember Trail: see the typing handler
+            case "vent": {                                       // Vent: your combo, spent as heat on the boss's board
+                const k = Math.min(10, Math.max(1, f.combo || 0) * 2);
+                wipe(bossFilled().sort(() => Math.random() - 0.5).slice(0, k), true);
+                floatText(`Vented ${k} letters off its board 🌋`);
+                f.combo = 0;
+                break;
+            }
+            case "lamp": {                                       // Lava Lamp: wrong letters float up their column like wax and settle where they belong, or melt
+                const shuffle = list => list.sort(() => Math.random() - 0.5), sol = g.puzzle.solution, id = ([r, c]) => r + "," + c;
+                const wrong = shuffle(scopeAll().filter(([r, c]) => g.letters[r][c] && g.letters[r][c] !== sol[r][c] && !Game.isLocked(r, c))).slice(0, 8);
+                const taken = new Set<any>(), gone = [], homes = [];
+                for (const from of wrong) {
+                    const letter = g.letters[from[0]][from[1]];
+                    const home = scopeAll().filter(([r, c]) => c === from[1] && r < from[0] && sol[r][c] === letter && g.letters[r][c] !== letter && !Game.isLocked(r, c) && !taken.has(r + "," + c))
+                        .sort((a, b) => b[0] - a[0])[0];
+                    gone.push([from[0], from[1], ""]);
+                    const el = Game.cellEl(from[0], from[1]);
+                    if (el) Powers.aura(el, ["🫧", "✨"], "rise", 6, 600);
+                    if (home) { taken.add(id(home)); homes.push(home); }
+                }
+                if (!wrong.length) homes.push(...shuffle(scopeAll().filter(([r, c]) => !g.letters[r][c])).slice(0, 2));
+                if (gone.length) Game.setLetters(gone);
+                if (homes.length) Game.fillCells(homes);
+                homes.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) U.restart(el, "waxed"); });
+                floatText(!wrong.length ? "Nothing to melt: the wax fills in" : homes.length ? `${homes.length} settled into place` : "The wrong letters melted away");
+                break;
+            }
+            case "ghost": max("ghost", 12); f.ghostN = 0; break;
+            case "hot": f.buff.hot = 20; break;
+            case "lavafloor": max("lava", 15); break;
+            case "fireup": f.buff.fireup = 20; break;                               // Fire Up: wrong letters burn away as you type
+            case "blackhole": {                                 // the 5 letters nearest the middle
+                const m = (f.puzzle.size - 1) / 2;
+                wipe(bossFilled().sort((a, b2) => Math.hypot(a[0] - m, a[1] - m) - Math.hypot(b2[0] - m, b2[1] - m)).slice(0, 5), true);
+                break;
+            }
+            case "reverse": max("reverse", 6); f.revAcc = 0; break;
+            case "wormhole": max("worm", 10); f.wormFrom = f.log.length; break;
+            // the Celestial Rift
+            case "constellation": Game.fillCells(crossings().slice(0, 4)); break;
+            case "wish": f.wish = true; break;
+            case "purify": {                                             // Purifying Light: up to 3 of your wrong letters turn right
+                const cells = wrongMine().sort(() => Math.random() - 0.5).slice(0, 3);
+                Game.setLetters(cells.map(([r, c]) => [r, c, g.puzzle.solution[r][c]]));
+                cells.forEach(([r, c], i) => setTimeout(() => { const el = Game.cellEl(r, c); if (el) U.restart(el, "flip"); }, i * 120));
+                floatText(`${cells.length} wrong letter${cells.length === 1 ? "" : "s"} made right ✨`);
+                break;
+            }
+            case "chorus": f.buff.chorus = 20; f.chorusN = 0; floatText("The chorus sings along: right letters echo 🎶"); break;   // Angel Chorus: see the typing handler
+        }
+        if (g.solved) return;
+    }
+    // Constellation: squares where two unfinished words cross (and the letter there isn't right yet)
+    function crossings() {
+        const g = Game.state, out = [];
+        const open = e => e && Game.cellsOf(e).some(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]);
+        scopeAll().forEach(([r, c]) => {
+            if (Game.isLocked(r, c) || g.letters[r][c] === g.puzzle.solution[r][c]) return;
+            if (open(g.acrossAt[r][c]) && open(g.downAt[r][c])) out.push([r, c]);
+        });
+        return out.sort(() => Math.random() - 0.5);
+    }
+    // the squares that changed since a snapshot, with their old letters (for the spells)
+    function bossChanges(before) {
+        const f = fight, out = [];
+        before.forEach((row, r) => row.forEach((ch, c) => { if (ch && ch !== "." && ch !== BLOT && f.letters[r][c] !== ch && f.cells) out.push({ el: f.cells[r][c], ch }); }));
+        return out;
+    }
+    function myChanges(before) {
+        const g = Game.state, out = [];
+        before.forEach((row, r) => row.forEach((ch, c) => { if (g.letters[r][c] !== ch) out.push({ el: Game.cellEl(r, c), ch: ch || g.letters[r][c] }); }));
+        return out;
+    }
+    // Chomper: a pixel monster eats along the boss's board in a zigzag, one square at a time
+    function chomp() {
+        const f = fight, n = f.puzzle.size, path = [];
+        const startTop = Math.random() < 0.5;
+        for (let i = 0; i < n; i++) {
+            const r = startTop ? i : n - 1 - i;
+            for (let j = 0; j < n; j++) path.push([r, i % 2 ? n - 1 - j : j]);
+        }
+        let eaten = 0, step = 0;
+        const t = setInterval(() => {
+            if (fight !== f || f.over || eaten >= 5 || step >= path.length) { clearInterval(t); return; }
+            const [r, c] = path[step++];
+            const cell = f.cells && f.cells[r][c];
+            if (cell && !cell.classList.contains("block")) {
+                cell.classList.add("chomped");
+                setTimeout(() => cell.classList.remove("chomped"), 250);
+            }
+            if (real(r, c)) { wipe([[r, c]], true); eaten++; Sound.tone({ f: eaten % 2 ? 300 : 500, f2: 200, type: "square", d: 0.07, v: 0.04 }); }
+            drawFight();
+        }, 70);
+    }
+    // Cheat Code: the answer appears over your selected word for a moment
+    function flashAnswer(e) {
+        const g = Game.state;
+        if (!e) return;
+        for (const [r, c] of Game.cellsOf(e)) {
+            const cell = Game.cellEl(r, c);
+            if (!cell || g.letters[r][c] === g.puzzle.solution[r][c]) continue;
+            const ghost = U.el("span", { class: "cheat-ltr", text: g.puzzle.solution[r][c] });
+            cell.appendChild(ghost);
+            setTimeout(() => ghost.remove(), 2500);
+        }
+    }
+    // ---- the boss's turn to be mean: first a wind-up (finish a word to block it), then the attack lands ----
+    // Each boss has 5 moves, the Cursed Angel 10; it picks one at
+    // random, never the same one twice in a row.
+
+    // ---------------------------------------------------------------------------------------------
+    // Counterplay. Besides blocking with a word, every move has its own way to fight back:
+    //   - INTERCEPTS: during the wind-up a drawn target appears; click it in time and the move is cancelled and
+    //     turned back on the boss
+    //   - your progress protects you: finished (right) words resist the move
+    //   - once it lands, you can break it: brush snow off, cut thorns, wipe ink, repair glitched letters...
+    // ---------------------------------------------------------------------------------------------
+    // the few words said in a fight about how to get out of each move
+    const COUNTER = {
+        cluster: "Click every acorn", thieves: "Catch each squirrel 2×", pinecones: "Wait it out", hoardcount: "Finish more words", sentry: "Type carefully", rootbind: "Type 2 right letters",
+        barnacles: "Click each one 2×", breath: "Catch the bubbles", tsunami: "Click letters to anchor", stormeye: "Type inside the eye", clam: "Click it while open", siren: "Finish 2 words", sinkhole: "Click where it started",
+        tremor: "Type calmly", excavate: "Brush the sand off", scales: "Even up the two halves", heatrise: "Finish the top rows", molten: "Retype before it melts", 
+        trident: "Break the trident", tornado: "Click it 4×", sanddive: "Click off the sand", sandball: "Click the ball 3×", lavacols: "Finish a word through it",
+        stash: "Click each mound 3×", splinter: "Mind your Backspace", shellgame: "Click a swapped square", nibble: "Click a clue", maelstrom: "Finish 2 words", undertow: "Finish a word the other way",
+        drown: "Retype them", quicksand: "Finish words fast", hourglass: "Finish a word", wraps: "Finish words to unwrap",
+        crust: "Click it 5×", boulder: "Drag the rocks off", prism: "Finish 2 words", heart: "Strike it on the beat", faultline: "Click the crack 2×", slag: "Click each 2×", fuse: "Finish a word", overload: "Click the target", remote: "Switch words before it locks", keyswap: "Finish 2 words", sweep: "Type ahead of the line", download: "Type right letters", reels: "Stop each on its letter", frags: "Drag the shards home", bitflip: "Click a flipped square",
+        overvolt: "Click the gauge", rubout: "Click the eraser", crumple: "Click a fold", inkblot: "Click the blot 6×", nobackspace: "Click the cap",
+        fakecheck: "Click a marked square", thorns: "Click a thorn 4×", petals: "Click the clues 6×", minion: "Click the aphid", drain: "Finish 2 words", seal: "Click the weeds 7×",
+        hoot: "Click a clue", acorns: "Click the branch", darkcreep: "Finish words", ambush: "Catch the feather", steal: "Slap the paw", sour: "Finish words",
+        sticky: "Double-click the board 2×", jitter: "Keep solving", bubble: "Click the gum 3×", fumble: "Finish words", ink: "Click the board", whirl: "Click the whirlpool",
+        tidal: "Finish Across words", backwards: "Finish words", shrink: "Click the board 6×", freeze: "Click the icicle 3×", whiteout: "Click the snow", avalanche: "Finish words",
+        slowmo: "Type right letters", shatter: "Click the board", lightning: "Click the spark", downpour: "Click running letters", halffog: "Finish bottom Across words", quake: "Finish words",
+        ward: "Click the boss 5×", gale: "Click the gust", twister: "Half-solve your word", upside: "Double-click the board 2×", flicker: "Click a cloud", haste: "Click the wings",
+        riddle: "Click a clue", sandblast: "Click the jet 2×", mirageclue: "Click the clue bar", shift: "Click the slid word", curse: "Finish a word", mirror: "Double-click the board",
+        confetti: "Click a pile", clueswap: "Click a clue", bomb: "Type its right letter", taunt: "Finish the word", glitch: "Click a glitched square", lag: "Click the wheel 3×",
+        comboban: "Finish 2 words", echo: "Right letters hold", mask: "Click a letter", haunting: "Click ghost letters", lights: "Finish words", fakeclue: "Click the lying clue",
+        wordthief: "Click your word", oneword: "Click a torn clue", static: "Click the board 5×",
+        autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
+        gaze: "Don't type while it looks", wildfire: "Click the flames", eggs: "Click eggs 3× before they hatch", devour: "Click the jaws 3×", powerup: "Click the vent 3×",
+        gravity: "Click the board 6×", flare: "Click the flare", collapse: "Click the star 2×", snapfinish: "Click the gate 2×", vowels: "Finish words", judgment: "Click the halo 2×",
+        wings: "Finish words", holylight: "Finish 3 words", scripture: "Click the clues 5×", tithe: "Finish 2 words", lance: "Click the lance 2×", decree: "Type around it",
+        ascend: "Click each bird 3×", trumpet: "Click the trumpet 2×", penance: "Type 6 right in a row"
+    };
+    // the boss gets a taste of its own move
+    const bossBlind = s => { fight.boss.blind = Math.max(fight.boss.blind || 0, s); };
+    const bossStun = s => { fight.boss.freeze = Math.max(fight.boss.freeze || 0, s); };
+    const bossSlow = s => { fight.boss.slow = Math.max(fight.boss.slow || 0, s); };
+    const bossLose = n => { wipe(bossFilled().sort(() => Math.random() - 0.5).slice(0, n), true); refreshDone(); };
+    // Judgment Rays turned back: the boss's fullest row(s) go
+    function bossLoseRows(k) {
+        const f = fight, rows = f.letters.map((row, r) => [r, row.filter(ch => ch && ch !== "." && ch !== BLOT).length]).sort((a, b) => b[1] - a[1]).slice(0, k).map(([r]) => r);
+        const cells = bossFilled().filter(([r]) => rows.includes(r));
+        wipe(cells, true);
+        refreshDone();
+        return cells.length;
+    }
+    // Seraph's Lance turned back: the boss's fullest column goes
+    function bossLoseCol() {
+        const f = fight, n = f.letters.length, counts = [];
+        for (let c = 0; c < n; c++) counts.push([c, f.letters.filter(row => row[c] && row[c] !== "." && row[c] !== BLOT).length]);
+        const col = counts.sort((a, b) => b[1] - a[1])[0][0], cells = bossFilled().filter(([, c]) => c === col);
+        wipe(cells, true);
+        refreshDone();
+        return cells.length;
+    }
+    const bossLoseWord = () => { const f = fight, e = f.word || f.done[f.done.length - 1]; if (e) wipe(Game.cellsOf(e), true); f.word = null; refreshDone(); };
+    // squares in words you've got right (they resist some moves)
+    const safeCells = () => (Game.state.puzzle ? doneCells() : new Set<any>());
+    // the rows that have a finished (right) Across word
+    function doneAcrossRows() {
+        const g = Game.state, rows = new Set<any>();
+        if (!g.puzzle) return rows;
+        for (const e of g.puzzle.across) if (Game.cellsOf(e).every(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])) rows.add(e.row);
+        return rows;
+    }
+    // INTERCEPTS: where the target appears (a container and a spot in it, in %), what it looks like, how many clicks, the payback
+    const ICON = {
+        sun: '<circle cx="32" cy="32" r="14" fill="#fff6c0"/><g stroke="#ffd23f" stroke-width="5" stroke-linecap="round">' + Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<line x1="${32 + Math.cos(a) * 20}" y1="${32 + Math.sin(a) * 20}" x2="${32 + Math.cos(a) * 28}" y2="${32 + Math.sin(a) * 28}"/>`; }).join("") + '</g>',
+        eraser: '<rect x="8" y="20" width="30" height="24" rx="5" fill="#ff9fb4" stroke="#2b2233" stroke-width="3"/><rect x="36" y="20" width="20" height="24" rx="3" fill="#4f86d9" stroke="#2b2233" stroke-width="3"/>',
+        cap: '<rect x="20" y="10" width="24" height="40" rx="8" fill="#2b2233"/><rect x="24" y="14" width="6" height="30" rx="3" fill="#5a5070"/><rect x="18" y="46" width="28" height="8" rx="3" fill="#151020"/>',
+        branch: '<path d="M4 20 Q32 12 60 22" stroke="#6b4219" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="22" cy="34" rx="7" ry="9" fill="#b5732e" stroke="#2b2233" stroke-width="2"/><path d="M14 28 Q22 20 30 28 Z" fill="#6b4219"/><ellipse cx="42" cy="36" rx="7" ry="9" fill="#b5732e" stroke="#2b2233" stroke-width="2"/><path d="M34 30 Q42 22 50 30 Z" fill="#6b4219"/>',
+        feather: '<path d="M14 54 Q20 20 50 8 Q44 36 14 54 Z" fill="#f2ece4" stroke="#8a7a8a" stroke-width="2"/><path d="M14 54 L44 16" stroke="#8a7a8a" stroke-width="2"/>',
+        paw: '<ellipse cx="32" cy="40" rx="14" ry="11" fill="#8a5a2b"/><circle cx="18" cy="24" r="6" fill="#8a5a2b"/><circle cx="28" cy="18" r="6" fill="#8a5a2b"/><circle cx="38" cy="18" r="6" fill="#8a5a2b"/><circle cx="47" cy="24" r="6" fill="#8a5a2b"/>',
+        spiral: '<path d="M32 32 m0 -4 a4 4 0 1 1 -4 4 a8 8 0 1 1 8 8 a12 12 0 1 1 -12 -12 a16 16 0 1 1 16 16" stroke="#2a8fd6" stroke-width="5" fill="none" stroke-linecap="round"/>',
+        icicle: '<path d="M14 8 L50 8 L44 16 L38 52 L32 18 L26 44 L20 16 Z" fill="#cfeeff" stroke="#7fbfe8" stroke-width="2"/>',
+        spark: '<path d="M36 4 L14 36 L30 36 L24 60 L50 24 L34 24 Z" fill="#ffe066" stroke="#2b2233" stroke-width="2.5" stroke-linejoin="round"/>',
+        swirl: '<path d="M8 24 Q28 8 48 20 Q60 28 48 34 Q38 38 40 30" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M6 42 Q26 32 44 42" stroke="#dfeaff" stroke-width="4" fill="none" stroke-linecap="round"/>',
+        wings: '<path d="M32 32 Q14 10 4 18 Q8 30 32 36 Z" fill="#fff" stroke="#9aa3b5" stroke-width="2"/><path d="M32 32 Q50 10 60 18 Q56 30 32 36 Z" fill="#fff" stroke="#9aa3b5" stroke-width="2"/>',
+        jet: '<rect x="6" y="22" width="30" height="20" rx="4" fill="#a8743a" stroke="#2b2233" stroke-width="2.5"/><rect x="34" y="26" width="16" height="12" fill="#c9a43a" stroke="#2b2233" stroke-width="2.5"/><circle cx="56" cy="28" r="2.5" fill="#d9a35c"/><circle cx="59" cy="34" r="2" fill="#d9a35c"/><circle cx="55" cy="38" r="2.5" fill="#ecc68e"/>',
+        wheel: Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<circle cx="${32 + Math.cos(a) * 18}" cy="${32 + Math.sin(a) * 18}" r="5" fill="#2bf0ff" opacity="${0.25 + i * 0.1}"/>`; }).join(""),
+        hand: '<path d="M18 56 L18 28 Q18 22 23 22 Q27 22 27 28 L27 14 Q27 9 31 9 Q35 9 35 14 L35 24 Q35 19 39 19 Q43 19 43 25 L43 30 Q43 26 47 26 Q51 26 51 32 L50 46 Q48 56 38 58 Z" fill="#effffa" stroke="#7fd8c0" stroke-width="2.5"/>',
+        bar: '<rect x="4" y="20" width="56" height="24" rx="6" fill="#3f4855" stroke="#2b2233" stroke-width="2.5"/><rect x="8" y="26" width="26" height="12" rx="3" fill="#7ae0ff"/><text x="47" y="37" font-size="11" font-weight="900" text-anchor="middle" fill="#ff5c6c" font-family="sans-serif">X</text>',
+        target: '<circle cx="32" cy="32" r="24" fill="#ff6a00" opacity=".25"/><circle cx="32" cy="32" r="22" fill="none" stroke="#ff3d00" stroke-width="4"/><circle cx="32" cy="32" r="12" fill="none" stroke="#ff3d00" stroke-width="4"/><circle cx="32" cy="32" r="4" fill="#ff3d00"/>',
+        gauge: '<circle cx="32" cy="34" r="22" fill="#e8e2d8" stroke="#2b2233" stroke-width="3"/><path d="M14 34 A18 18 0 0 1 50 34" stroke="#ff3d00" stroke-width="5" fill="none"/><line x1="32" y1="34" x2="46" y2="22" stroke="#2b2233" stroke-width="4" stroke-linecap="round"/><rect x="26" y="6" width="12" height="8" fill="#8a95a3" stroke="#2b2233" stroke-width="2"/>',
+        gate: '<ellipse cx="32" cy="32" rx="18" ry="24" fill="#1a0b3a" stroke="#c06bff" stroke-width="5"/><circle cx="28" cy="26" r="1.5" fill="#fff"/><circle cx="36" cy="38" r="1.5" fill="#fff"/><circle cx="32" cy="32" r="1" fill="#fff"/>',
+        star: '<circle cx="32" cy="32" r="10" fill="#fff"/><circle cx="32" cy="32" r="18" fill="none" stroke="#c6b8ff" stroke-width="4" stroke-dasharray="6 5"/><circle cx="32" cy="32" r="26" fill="none" stroke="#8a6bff" stroke-width="2"/>',
+        umbrella: '<path d="M8 30 Q32 2 56 30 Z" fill="#ff5c6c" stroke="#2b2233" stroke-width="2.5"/><path d="M32 30 L32 52 Q32 58 26 56" stroke="#2b2233" stroke-width="3" fill="none"/>',
+        lance: '<path d="M32 4 L40 20 L34 20 L34 60 L30 60 L30 20 L24 20 Z" fill="#fff6d8" stroke="#c9902f" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 24 Q32 30 42 24" stroke="#ffd06b" stroke-width="3" fill="none"/><circle cx="32" cy="12" r="3" fill="#ffffff"/>',
+        trumpet: '<path d="M6 30 L30 30 Q44 30 54 16 L58 16 L58 48 L54 48 Q44 34 30 34 L6 34 Z" fill="#ffd06b" stroke="#8a5a1a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="16" cy="32" r="3" fill="#8a5a1a"/><path d="M24 34 L24 42 L34 42" stroke="#8a5a1a" stroke-width="2.5" fill="none"/>',
+        crack: '<path d="M6 14 L30 8 L25 24 L34 32 L23 44 L28 57 L8 50 Z" fill="#6b5146" stroke="#241410" stroke-width="3" stroke-linejoin="round"/><path d="M38 7 L58 15 L56 49 L36 58 L31 44 L43 32 L33 23 Z" fill="#8d6f60" stroke="#241410" stroke-width="3" stroke-linejoin="round"/><path d="M34 5 L29 23 L39 32 L27 44 L32 60" fill="none" stroke="#ff8a2a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 5 L29 23 L39 32 L27 44 L32 60" fill="none" stroke="#fff1b0" stroke-width="1.8" stroke-linejoin="round"/>',
+        jaws: '<path d="M6 26 Q32 -2 58 26 L50 24 L45 33 L39 23 L32 33 L25 23 L19 33 L14 24 Z" fill="#c8452a" stroke="#2b120a" stroke-width="2.5" stroke-linejoin="round"/><path d="M6 40 Q32 68 58 40 L50 42 L45 33 L39 43 L32 33 L25 43 L19 33 L14 42 Z" fill="#c8452a" stroke="#2b120a" stroke-width="2.5" stroke-linejoin="round"/>',
+        halo: '<ellipse cx="32" cy="30" rx="24" ry="9" fill="none" stroke="#ffd06b" stroke-width="7"/><ellipse cx="32" cy="30" rx="24" ry="9" fill="none" stroke="#fff6d8" stroke-width="2.5"/><path d="M50 24 l4 -4 m-2 8 l6 0" stroke="#2a0f5a" stroke-width="2"/><path d="M22 44 L32 58 L42 44" fill="#ffe7a3" opacity=".7"/>'
+    };
+    const LOOK_NAME = { sun: "flare", eraser: "eraser", cap: "marker cap", branch: "branch", feather: "feather", paw: "paw", spiral: "whirlpool", icicle: "icicle",
+        spark: "spark", swirl: "gust", wings: "wings", jet: "sand jet", wheel: "loading wheel", hand: "ghost hand", bar: "reboot bar", target: "target", gauge: "pressure gauge",
+        crack: "crack", jaws: "jaws", gate: "warp gate", star: "collapsing star", umbrella: "umbrella", halo: "halo", lance: "lance", trumpet: "trumpet" };
+    const INTERCEPT = {
+        rubout: { look: "eraser", hits: 2, back: () => { bossLose(3); return "You snatched the eraser: the boss's board loses 3 letters"; } },
+        nobackspace: { look: "cap", hits: 1, back: () => { fight.boss.junk = (fight.boss.junk || 0) + 3; return "Capped! Its next 3 letters come out as ink blots"; } },
+        acorns: { look: "branch", hits: 2, back: () => { bossStun(3); return "The acorns land on the owl: stunned for 3s"; } },
+        ambush: { look: "feather", hits: 1, back: () => { bossStun(1.5); return "Caught the feather: no sneak attack"; } },
+        steal: { look: "paw", hits: 1, back: () => { bossLose(2); return "Slapped away! The boss drops 2 of its letters"; } },
+        whirl: { look: "spiral", hits: 2, back: () => { bossLoseWord(); return "You plugged the whirlpool: it swallows the Kraken's own word"; } },
+        freeze: { look: "icicle", hits: 3, back: () => { bossStun(3); return "Icicle smashed: the Yeti is frozen instead (3s)"; } },
+        lightning: { look: "spark", hits: 1, back: () => { bossLoseWord(); return "Grounded! The lightning strikes the boss's own word"; } },
+        gale: { look: "swirl", hits: 2, back: () => { bossBlind(3); return "Gust broken: the dust blows into the knight's eyes (3s)"; } },
+        haste: { look: "wings", hits: 2, back: () => { bossSlow(5); return "Wings clipped: it writes at a third of its speed for 5s"; } },
+        sandblast: { look: "jet", hits: 2, back: () => { fight.boss.sand = Math.max(fight.boss.sand || 0, 6); return "The sand blows back: its letters keep blowing away (6s)"; } },
+        lag: { look: "wheel", hits: 3, back: () => { bossStun(3); return "The boss lags instead: frozen for 3s"; } },
+        wordthief: { look: "hand", hits: 1, back: () => { const f = fight, e = f.done[f.done.length - 1]; if (e) wipe(Game.cellsOf(e), true); refreshDone(); return "You held your word down: the ghost throws the boss's word instead"; } },
+        factory: { look: "bar", hits: 2, back: () => { bossStun(4); return "Reset cancelled: the robot reboots itself (4s)"; } },
+        devour: { look: "jaws", hits: 3, back: () => { bossLose(3); return "You pried its jaws apart: the wyrm drops 3 letters"; } },
+        powerup: { look: "gauge", hits: 3, back: () => { bossStun(2); return "Pressure let out: the wyrm sputters (2s)"; } },
+        flare: { look: "sun", hits: 1, back: () => { bossBlind(4); return "The flare is turned back: the Void is blinded for 4s"; } },
+        collapse: { look: "star", hits: 2, back: () => { bossLose(3); return "Stabilised! The collapse pulls 3 letters out of the boss instead"; } },
+        snapfinish: { look: "gate", hits: 2, back: () => { bossLoseWord(); return "Warp gate closed: the word it was on is lost"; } },
+        ward: { look: "umbrella", hits: 2, back: () => { bossStun(1.5); return "You knocked the umbrella out of its hands"; } },
+        judgment: { look: "halo", hits: 2, back: () => { const n = bossLoseRows(1); fight.rays = null; return `The rays turn on the angel: its own board loses a row (${n} letters)`; } },
+        lance: { look: "lance", hits: 2, back: () => { const n = bossLoseCol(); fight.lanceCol = null; return `The lance turns on the angel: its own board loses a column (${n} letters)`; } },
+        trumpet: { look: "trumpet", hits: 2, back: () => { bossLoseWord(); bossStun(1.5); return "You muffled the trumpet: the blast blows away the angel's own word"; } },
+        // the secret worlds' bosses
+        tornado: { look: "swirl", hits: 2, back: () => { bossLoseWord(); return "You broke up the tornado: it scatters one of the worm's own words"; } },
+        sandball: { look: "spiral", hits: 3, back: () => { Game.giveLetters(3); return "You broke the sand ball: its letters are yours (3 right letters)"; } },
+        maelstrom: { look: "swirl", hits: 2, back: () => { bossStun(2); return "The whirlpool turns on Poseidon: dizzy for 2s"; } },
+        faultline: { look: "crack", hits: 2, back: () => { bossStun(2); return "You braced the fault: it splits under the Lava Beast instead (2s)"; } },
+        overload: { look: "target", hits: 2, back: () => { const n = bossLoseDiagonals(); fight.xbeam = null; return `The beams turn on the machine: it loses both its diagonals (${n} letters)`; } },
+        overvolt: { look: "gauge", hits: 2, back: () => { bossStun(4); return "You blew its fuse: the surge fries it instead (4s)"; } }
+    };
+    let interceptEl = null;
+    // the target turns up somewhere random on the screen, drifts about, and jumps somewhere new after every hit
+    //; later bosses' targets move faster
+    const TARGET = 58;
+    function randomSpot() {
+        const m = 20 + TARGET / 2, top = 64;
+        return { x: m + Math.random() * Math.max(1, innerWidth - 2 * m), y: top + m + Math.random() * Math.max(1, innerHeight - top - 2 * m) };
+    }
+    function spawnIntercept(f, mv) {
+        removeIntercept();
+        const it = INTERCEPT[mv.kind] && { ...INTERCEPT[mv.kind], ...(surged(f.world) ? { hits: 1 } : {}) };
+        if (!it || f.windup < 1) return;                // Silent Wings: no warning, no target
+        let left = it.hits, p = randomSpot(), a = Math.random() * Math.PI * 2, prev = performance.now();
+        const speed = 45 + (f.si || 0) * 9, pace = U.pacer(60);
+        const el = U.el("button", { type: "button", class: "counter-target look-" + it.look, "aria-label": "Counter: click the " + LOOK_NAME[it.look], title: "Click the " + LOOK_NAME[it.look],
+            style: { "--c": bossOf(f.world).color },
+            html: `<svg viewBox="0 0 64 64" aria-hidden="true">${ICON[it.look] || ICON.target}</svg><span class="ct-label">${it.hits > 1 ? `×${it.hits}` : "Click!"}</span><i class="ct-ring"></i>` });
+        const place = () => { el.style.left = p.x.toFixed(1) + "px"; el.style.top = p.y.toFixed(1) + "px"; };
+        const drift = now => {
+            if (!el.isConnected) return;
+            if (!pace(now)) { requestAnimationFrame(drift); return; }
+            const dt = Math.min(0.05, (now - prev) / 1000), m = 20 + TARGET / 2;
+            prev = now;
+            a += (Math.random() - 0.5) * 3 * dt;
+            p.x += Math.cos(a) * speed * dt; p.y += Math.sin(a) * speed * dt;
+            if (p.x < m || p.x > innerWidth - m) { a = Math.PI - a; p.x = U.clamp(p.x, m, innerWidth - m); }
+            if (p.y < 64 + m || p.y > innerHeight - m) { a = -a; p.y = U.clamp(p.y, 64 + m, innerHeight - m); }
+            place();
+            requestAnimationFrame(drift);
+        };
+        place();
+        el.addEventListener("pointerdown", e => {
+            e.preventDefault(); e.stopPropagation();
+            if (fight !== f || f.pending !== mv) return;
+            left--;
+            Sound.tone({ f: 500 + (it.hits - left) * 160, f2: 900, d: 0.08, v: 0.12, type: "triangle" });
+            const at = U.center(el);
+            FX.burst({ x: at.x, y: at.y, n: 10, colors: ["#fff", bossOf(f.world).color], shape: "star", speed: [80, 220], gravity: 200, life: [0.3, 0.6], size: [2, 5] });
+            if (left <= 0) { countered(f, mv, it); return; }
+            el.querySelector(".ct-label").textContent = `×${left}`;
+            p = randomSpot(); a = Math.random() * Math.PI * 2;         // it jumps away
+            place();
+            U.restart(el, "hop");
+        });
+        document.body.appendChild(el);
+        if (U.motion() !== "still") requestAnimationFrame(drift);
+        interceptEl = el;
+    }
+    function removeIntercept() { if (interceptEl) { interceptEl.remove(); interceptEl = null; } }
+    function countered(f, mv, it) {
+        const p = interceptEl ? U.center(interceptEl) : U.center(boardArea());
+        removeIntercept();
+        f.pending = null;
+        f.windup = 0;
+        f.counters = (f.counters || 0) + 1;
+        const text = it.back();
+        notice("🎯", "Countered", text, "good", 3000);
+        Sound.sample("jingle-block", { v: 0.5 });
+        FX.burst({ x: p.x, y: p.y, n: 40, colors: ["#fff", "#ffd23f", bossOf(f.world).color], shape: "star", speed: [150, 420], gravity: 200, life: [0.5, 1], size: [3, 7] });
+        if (f.cells) Powers.aura(bossBoardEl(), ["💥", "✨"], "pop", 8, 900);
+        speak(U.pick(["What?! My own move?!", "You... countered that?!", "Grr! Not fair!", "How did you see that coming?!"]), 2400);
+        drawFight();
+    }
+    // breaking a move that's already landed: clicks on your board, your clues, the clue bar, the boss, the covers
+    function boardClick(e) {
+        if (!fightOn()) return;
+        const f = fight, g = Game.state, cellEl = (e.target as any).closest(".cell");
+        let r = -1, c = -1;
+        if (cellEl && g.cells) g.cells.forEach((row, rr) => row.forEach((el, cc) => { if (el === cellEl) { r = rr; c = cc; } }));
+        const id = r + "," + c, puff = (el, looks) => el && Powers.aura(el, looks, "pop", 6, 600);
+        let hit = false;
+        if (r >= 0) {
+            if (f.nuts && f.nuts.some(n => n.r === r && n.c === c)) { f.nuts = f.nuts.filter(n => n.r !== r || n.c !== c); puff(cellEl, ["🌰", "✨"]); Sound.tone({ f: 500 + (6 - f.nuts.length) * 90, f2: 900, d: 0.09, v: 0.07, type: "triangle", boss: true }); if (!f.nuts.length) { f.me.cluster = 0; bossStun(2); floatText("All defused! The squirrel is stumped"); } hit = true; }
+            if (f.fire && f.fire.has(id)) { f.fire.delete(id); puff(cellEl, ["💨"]); hit = true; }
+            if (f.eggs && f.eggs.has(id)) { const egg = f.eggs.get(id); if (--egg.hits <= 0) { f.eggs.delete(id); puff(cellEl, ["💥"]); floatText("Egg cracked!"); } else { U.restart(cellEl, "shake"); Sound.tone({ f: 240 - egg.hits * 30, d: 0.08, v: 0.1, type: "sine", boss: true }); } hit = true; }
+            if (f.lings && f.lings.some(l => l.r === r && l.c === c)) { f.lings = f.lings.filter(l => l.r !== r || l.c !== c); puff(cellEl, ["💥", "🔥"]); floatText("Squashed!"); hit = true; }
+            if (f.barn && f.barn.has(id)) { const left = f.barn.get(id) - 1; if (left <= 0) { f.barn.delete(id); puff(cellEl, ["🐚"]); floatText("Barnacle knocked off! 🐚"); } else { f.barn.set(id, left); U.restart(cellEl, "shake"); } hit = true; }
+            if (f.stash && f.stash.has(id)) { const s = f.stash.get(id); if (--s.hits <= 0) { f.stash.delete(id); Game.setLetters([[r, c, s.ch]]); puff(cellEl, ["🌰"]); floatText("Dug it up!"); } else { U.restart(cellEl, "shake"); puff(cellEl, ["🍂"]); } hit = true; }
+            if (f.crust && f.crust.has(id)) { const left = f.crust.get(id) - 1; if (left <= 0) { f.crust.delete(id); puff(cellEl, ["💥"]); floatText("Cracked!"); } else { f.crust.set(id, left); U.restart(cellEl, "shake"); } hit = true; }
+            if (f.slag && f.slag.has(id)) { const s = f.slag.get(id); if (--s.hits <= 0) { f.slag.delete(id); puff(cellEl, ["✨"]); floatText("Shattered!"); } else U.restart(cellEl, "shake"); hit = true; }
+            if (f.wave && anchorTap(r, c)) hit = true;
+            if (f.dig && f.dig.has(id)) { brush(r, c, 0.2); hit = true; }
+            if (f.me.sinkhole > 0 && f.sinkCenter === id) { f.me.sinkhole = 0; f.sink = null; puff(cellEl, ["🟫"]); floatText("Sinkhole filled! 🟫"); hit = true; }
+            if (f.snow && f.snow.has(id) && (f.me.whiteout > 0 || f.me.avalanche > 0)) { f.snow.delete(id); f.cleared = f.cleared || new Set<any>(); f.cleared.add(id); puff(cellEl, ["❄️"]); hit = true; }
+            if (f.thorns && f.thorns.cells.has(id)) { f.thornHits = f.thornHits || {}; if ((f.thornHits[id] = (f.thornHits[id] || 0) + 1) >= 4) { f.thorns.cells.delete(id); puff(cellEl, ["🍂", "✂️"]); floatText("Thorn cut! ✂️"); } else U.restart(cellEl, "shake"); hit = true; }
+            if (f.me.confetti > 0 && f.piles && f.piles.has(id)) { f.piles.delete(id); (f.swept = f.swept || new Set<any>()).add(id); puff(cellEl, ["🎉"]); hit = true; }
+            if (f.me.flicker > 0 && cellEl.classList.contains("clouded")) { (f.clearSky = f.clearSky || new Set<any>()).add(id); cellEl.classList.remove("clouded"); puff(cellEl, ["☁️"]); hit = true; }
+            if (f.me.mask > 0 && cellEl.classList.contains("masked")) { (f.decoded = f.decoded || new Set<any>()).add(id); puff(cellEl, ["✨"]); hit = true; }
+            if (f.me.haunting > 0 && cellEl.querySelector(".ghost-ltr")) { (f.banished = f.banished || new Set<any>()).add(id); puff(cellEl, ["👻"]); hit = true; }
+            if (f.me.crumple > 0 && f.folds && f.folds.has(id)) { f.folds.delete(id); puff(cellEl, ["✨"]); hit = true; }
+            if (f.drips && f.drips.some(d => d.r === r && d.c === c)) { f.drips = f.drips.filter(d => d.r !== r || d.c !== c); puff(cellEl, ["💧"]); hit = true; }
+            if (f.redPen && f.redPen.some(([r2, c2]) => r2 === r && c2 === c)) {
+                f.redPen = f.redPen.filter(([r2, c2]) => r2 !== r || c2 !== c);
+                Game.markCells([[r, c]], false);
+                f.exposed = (f.exposed || 0) + 1;
+                puff(cellEl, ["✨"]);
+                if (f.exposed === 2) { bossStun(2); floatText("Caught lying! Boss stunned 2s"); }
+                hit = true;
+            }
+            if (f.glitched && f.glitched.has(id) && performance.now() < f.glitched.get(id).until) {
+                const fix = f.glitched.get(id); f.glitched.delete(id);
+                if (!Game.isLocked(r, c)) Game.setLetters([[r, c, fix.ch]]);
+                puff(cellEl, ["✨"]); floatText("Repaired! 🔧"); hit = true;
+            }
+            if (f.shifted && performance.now() < f.shifted.until && f.shifted.cells.some(([r2, c2]) => r2 === r && c2 === c)) {
+                Game.setLetters(f.shifted.cells.filter(([r2, c2]) => !Game.isLocked(r2, c2)).map(([r2, c2], i) => [r2, c2, f.shifted.letters[i]]));
+                f.shifted = null; puff(cellEl, ["🟫"]); floatText("Slid back! 🐪"); hit = true;
+            }
+        }
+        // the moves you break by working at the whole board
+        const tap = (k, n, msg) => { if (f.me[k] > 0) { f.taps = f.taps || {}; if ((f.taps[k] = (f.taps[k] || 0) + 1) >= n) { f.me[k] = 0; f.taps[k] = 0; floatText(msg); applyMe(); } hit = true; } };
+        tap("inkblot", 6, "Blot wiped! 🧽");
+        tap("static", 5, "Static cleared! 📺");
+        tap("shrink", 6, "Pressure pushed back! 🌊");
+        tap("gravity", 6, "Gravity well broken! 🪐");
+        if (f.me.ink > 0) { f.me.ink = Math.max(0, f.me.ink - 0.8); hit = true; }
+        if (f.me.shatter > 0) { f.me.shatter = Math.max(0, f.me.shatter - 1); hit = true; }
+        if (hit) { applyMe(); drawFight(); }
+    }
+    function boardDoubleClick() {
+        if (!fightOn()) return;
+        const f = fight;
+        f.taps = f.taps || {};
+        for (const [k, msg] of [["mirror", "Mirror broken! 🪞"], ["upside", "Flipped back! ✈️"], ["sticky", "Unstuck! 🍯"]]) if (f.me[k] > 0) {
+            if ((f.taps[k] = (f.taps[k] || 0) + 1) >= 2) { f.me[k] = 0; f.taps[k] = 0; floatText(msg); }     // two double-clicks
+            else floatText("Once more!");
+        }
+        applyMe(); drawFight();
+    }
+    function clueClick(e) {
+        if (!fightOn()) return;
+        const f = fight, li = (e.target as any).closest(".clues li");
+        if (f.me.scripture > 0 && (e.target as any).closest(".clue-col.stolen")) {
+            e.preventDefault(); e.stopPropagation();
+            f.taps = f.taps || {};
+            const col = (e.target as any).closest(".clue-col.stolen");
+            U.restart(col, "shake");
+            Sound.tone({ f: 420 + (f.taps.scripture || 0) * 90, f2: 300, d: 0.08, v: 0.1, type: "triangle" });
+            if ((f.taps.scripture = (f.taps.scripture || 0) + 1) >= 5) { f.me.scripture = 0; f.taps.scripture = 0; bossStun(2); floatText("Scripture taken back! The angel is stunned 2s 📜"); }
+            applyMe(); drawFight();
+            return;
+        }
+        if (f.me.petals > 0) { f.taps = f.taps || {}; if ((f.taps.petals = (f.taps.petals || 0) + 1) >= 6) { f.me.petals = 0; f.taps.petals = 0; floatText("Petals swept away! 🌸"); } }
+        if (!li) { applyMe(); return; }
+        const items = [...document.querySelectorAll(".clues li")], i = items.indexOf(li);
+        if (f.me.fakeclue > 0 && f.lie && Game.state.clueItems.get(f.lie.entry) === li) { f.lie = null; f.me.fakeclue = 0; bossStun(2); floatText("Lie exposed! Boss stunned 2s 😈"); }
+        if (CLUE_TRICKS.some(k => f.me[k] > 0) && i >= 0) { (f.fixedClues = f.fixedClues || new Set<any>()).add(i); Powers.aura(li, ["✨"], "pop", 4, 500); }
+        rewriteClues();
+        applyMe();
+    }
+    function portraitClick() {
+        if (!fightOn()) return;
+        const f = fight;
+        f.taps = f.taps || {};
+        if (f.boss.ward && (f.taps.ward = (f.taps.ward || 0) + 1) >= 5) { f.boss.ward = 0; f.taps.ward = 0; floatText("Umbrella torn! ☂️"); Powers.aura(portraitEl(), ["💧"], "pop", 8, 700); }
+        drawFight();
+    }
+    function coverClick(e) {
+        const cov = (e.target as any).closest(".ab-cover");
+        if (!cov || !fightOn()) return;
+        const f = fight, k = "seal";
+        f.taps = f.taps || {};
+        U.restart(cov, "shake");
+        Sound.tone({ f: 300 + (f.taps[k] || 0) * 80, f2: 200, d: 0.07, v: 0.12, type: "square" });
+        if ((f.taps[k] = (f.taps[k] || 0) + 1) >= 7) { f.me[k] = 0; f.taps[k] = 0; floatText("Weeds torn off! 🌿"); }
+        drawFight();
+    }
+    document.querySelector(".board-wrap").addEventListener("click", boardClick, true);
+    document.querySelector(".board-wrap").addEventListener("dblclick", boardDoubleClick, true);
+    document.querySelector(".clues").addEventListener("click", clueClick, true);
+    mirrorClues();
+    document.getElementById("clue-bar").addEventListener("click", () => { if (fightOn() && fight.me.mirageclue > 0) { fight.me.mirageclue = 0; fight.mirage = null; floatText("Mirage dispelled! 🌅"); applyMe(); } }, true);
+    document.addEventListener("click", e => { if ((e.target as any).closest(".bp-portrait")) portraitClick(); else if ((e.target as any).closest(".ab-cover")) coverClick(e); }, true);
+    // a right word finished: some moves can't stand that
+    function counterOnWord() {
+        const f = fight, now = performance.now();
+        f.taps = f.taps || {};
+        if (f.me.nibble > 0) { f.me.nibble = 0; floatText("The squirrel scampered off!"); }
+        if (f.me.undertow > 0 && f.lastMyWord && f.lastMyWord.length > 1) { const way = f.lastMyWord[0][0] === f.lastMyWord[1][0] ? "across" : "down"; if (way !== f.underDir) { f.me.undertow = 0; floatText("Pulled free of the undertow!"); } }
+        if (f.me.hourglass > 0) { f.me.hourglass = 0; f.hourOn = false; floatText("Beat the hourglass!"); }
+        if (f.me.wraps > 0 && f.wrapped) { f.wrapped = f.wrapped.filter(e => Game.cellsOf(e).some(([r, c]) => Game.state.letters[r][c] !== Game.state.puzzle.solution[r][c])).slice(1); if (!f.wrapped.length) f.me.wraps = 0; floatText("A clue unwrapped!"); }
+        if (f.me.fuse > 0) { f.me.fuse = 0; f.fuseCells = null; floatText("Fuse snuffed!"); }
+        if (f.me.wings > 0) { f.wingsBack = (f.wingsBack || 0) + 1; floatText("The wings pull back 🌑"); }
+        if (f.me.lavacols > 0 && f.lava && f.lastMyWord) {                     // Lava Columns: a word through a column cools it
+            const cooled = [...new Set<any>(f.lastMyWord.map(([, c]) => c))].filter(c => f.lava.has(c));
+            cooled.forEach(c => f.lava.delete(c));
+            if (cooled.length) floatText(f.lava.size ? "A column cooled! 🧊" : "The lava cooled! 🧊");
+            if (!f.lava.size) f.me.lavacols = 0;
+        }
+        if (f.me.holylight > 0 && (f.holyShrink = (f.holyShrink || 0) + 1) >= 3) { f.me.holylight = 0; floatText("The light went out! 💫"); }
+        for (const [k, msg] of [["drain", "Board watered! 🌱"], ["lasers", "Grid shut down! 🎯"], ["keyswap", "Your keys are back ⌨️"], ["siren", "The sirens fall silent 🐚"], ["maelstrom", "The whirlpool stills 🌊"], ["prism", "The prism shatters 💎"], ["tithe", "Tithe broken! 🪙"], ["ascend", "Your letters came back down 🕊️"]]) if (f.me[k] > 0) {
+            if ((f.taps["w-" + k] = (f.taps["w-" + k] || 0) + 1) >= 2) { f.me[k] = 0; f.taps["w-" + k] = 0; floatText(msg); }   // two words
+            else floatText("1 more word!");
+        }
+        if (f.me.taunt > 0) { f.me.taunt = 0; bossStun(2); floatText("Broke free! Boss stunned 2s"); }
+        if (f.me.darkcreep > 0) f.me.darkcreep = Math.max(0, f.me.darkcreep - 1.5);
+        if (f.me.lights > 0) f.lightsBonus = (f.lightsBonus || 0) + 1;
+        if (f.me.comboban > 0) { f.banWords = (f.banWords || []).filter(t => now - t < 5000); f.banWords.push(now); if (f.banWords.length >= 2) { f.me.comboban = 0; f.banWords = []; floatText("Combo ban broken! 💢"); } }
+    }
+
+    function windUp(chained = false, forced = null) {
+        const f = fight, moves = Powers.MOVES[f.world] || Powers.MOVES.paper;
+        let i = forced ? Math.max(0, moves.indexOf(forced)) : Math.floor(Math.random() * moves.length);
+        if (moves.length > 1 && i === f.lastMove) i = (i + 1 + Math.floor(Math.random() * (moves.length - 1))) % moves.length;
+        f.lastMove = i;
+        f.pending = forced || moves[i];
+        f.pendingChained = chained;
+        // Silent Wings: the next attack comes with (almost) no warning
+        f.windup = f.ambush ? 0.4 : f.th.windup * (chained ? 0.7 : 1) * (f.buff.firewall > 0 ? 2 : 1);
+        f.ambush = false;
+        f.windupMax = f.windup;
+        const kind = f.pending.kind;
+        f.rays = kind === "judgment" ? rayRows() : null;             // Judgment Rays: the rows light up
+        f.xbeam = kind === "overload" ? crossSpot() : null;          // Overload Cross: both diagonals light up
+        f.lanceCol = kind === "lance" ? lanceCol() : null;           // Seraph's Lance: so does the column
+        const portrait = portraitEl();
+        if (portrait) U.restart(portrait, "charge");
+        Powers.chargeSound(f.world);
+        Powers.aura(portrait, [f.pending.icon], "orbit", 4, f.windup * 1000, bossOf(f.world).color);
+        speak(chained ? `And ${f.pending.name}, too!` : `${f.pending.name}... get ready!`, 2400);
+        if (Math.random() < 0.4) Mascot.say(U.pick([`${f.pending.name} is coming! Finish a word to block it!`, "Quick, finish a word!", "Block it! Any word will do!"]), { mood: "wow", hold: 2500 });
+        spawnIntercept(f, f.pending);                          // its counter target, if it has one
+        drawFight();
+    }
+    async function attack() {
+        const f = fight, mv = f.pending, b = bossOf(f.world);
+        f.pending = null;
+        removeIntercept();
+        const portrait = portraitEl();
+        if (portrait) U.restart(portrait, "attack");
+        const chain = () => { if (f.th.double && f.enraged && !f.pendingChained && !f.over) setTimeout(() => { if (fight === f && fightOn() && !f.pending) windUp(true); }, 900); };
+        if (f.me.shield) {
+            f.me.shield = 0;
+            notice("📄", "Shielded", "", "good", 2000);
+            Sound.play("right");
+            drawFight();
+            chain();
+            return;
+        }
+        if (f.me.reflect) {
+            f.me.reflect = 0;
+            f.boss.freeze = Math.max(f.boss.freeze || 0, Math.max(4, mv.d * f.th.power));
+            notice("🪞", "Bounced Back", "", "good", 2200);
+            Sound.custom(Powers.ABILITIES.find(a => a.kind === "reflect").sound);
+            Powers.aura(portrait, ["🧁", mv.icon], "pop", 10, 1200);
+            speak("Wha-? It came BACK?!", 2000);
+            drawFight();
+            chain();
+            return;
+        }
+        f.hits++;
+        const selfMove = ["ambush", "ward", "haste", "powerup", "snapfinish", "overvolt"].includes(mv.kind);     // moves that power the boss up
+        notice(mv.icon, selfMove ? `${b.name} Used ${mv.name}` : mv.name, selfMove ? "" : COUNTER[mv.kind] || "", "bad", 3200);
+        FX.shake(9, 420);
+        FX.flash(b.color, 380, 0.22);
+        await U.wait(U.motion() === "still" ? 0 : 250);
+        if (fight !== f || f.over || !fightOn()) return;
+        await Powers.strike(f.world, mv, { fromEl: portrait || panel, toEl: selfMove ? (portrait || panel) : boardArea() });
+        if (fight !== f || f.over || !fightOn()) return;
+        const myBefore = Game.state.letters.map(r => [...r]);
+        f.unmarked = false;
+        hitMe(mv);
+        if (f.buff.cache > 0 && f.cacheN > 0) {                  // Acorn Cache: what it just took snaps back
+            const back = [], now = Game.state.letters;
+            myBefore.forEach((row, r) => row.forEach((ch, c) => { if (ch && now[r][c] !== ch && back.length < f.cacheN && !Game.isLocked(r, c)) back.push([r, c, ch]); }));
+            if (back.length) { Game.setLetters(back); f.cacheN -= back.length; floatText(`The cache gave back ${back.length} 🌰`); if (f.cacheN <= 0) f.buff.cache = 0; }
+        }
+        f.lastHit = { puzzle: Game.state.puzzle, before: myBefore, after: Game.state.letters.map(r => [...r]) };
+        if (!f.unmarked) Game.markBossChanges(myBefore);    // what it erased or changed stays marked until you fix it (not buried or hoarded letters)
+        Spells.play("m-" + mv.kind, { cells: myChanges(myBefore), area: selfMove ? (portrait || panel) : document.getElementById("board"),
+            from: U.center(portrait || panel), to: U.center(selfMove ? (portrait || panel) : document.getElementById("board")) });
+        if (f.buff.silver > 0 && !selfMove) { Game.giveLetters(2); floatText("+2 right letters ☁️"); }           // Silver Lining
+        if (f.buff.backlash > 0 && !selfMove) { const had = bossFilled().length; bossLose(surged(f.world) ? 8 : 4); floatText(`Backlash! The boss loses ${had - bossFilled().length} letters ⚡`); Powers.aura(bossBoardEl(), ["⚡", "💥"], "pop", 8, 800); }
+        speak(U.pick(["Take that!", "Ha! Try writing now!", b.taunt]));
+        applyMe();
+        updateHp();
+        drawFight();
+        chain();
+    }
+    // what a boss move does to you (durations get longer with each boss, Frost Armor halves them, Pressure Build doubles one)
+    const COUNTER_STATE = { confetti: "swept", flicker: "clearSky", mask: "decoded", haunting: "banished", lights: "lightsBonus", fakecheck: "exposed", comboban: "banWords" };
+    function hitMe(mv) {
+        const f = fight, g = Game.state, armor = f.buff.armor > 0;
+        if (COUNTER_STATE[mv.kind]) f[COUNTER_STATE[mv.kind]] = null;
+        if (f.taps) { f.taps[mv.kind] = 0; f.taps["w-" + mv.kind] = 0; }
+        const dur = mv.d * f.th.power * (armor ? 0.5 : 1) * (f.powerNext ? 2 : 1);
+        const big = !!f.powerNext && mv.kind !== "powerup";
+        if (mv.kind !== "powerup") f.powerNext = false;
+        const open = () => scopeAll().filter(([r, c]) => !Game.isLocked(r, c));
+        const filled = () => open().filter(([r, c]) => g.letters[r][c]);
+        const shuffle = list => list.sort(() => Math.random() - 0.5);
+        const ids = list => new Set<any>(list.map(([r, c]) => r + "," + c));
+        const wordsOf = () => [...g.puzzle.across, ...g.puzzle.down];
+        switch (mv.kind) {
+            case "rubout": Game.eraseLetters(armor ? 2 : 3); break;
+            case "thorns": {
+                const cells = shuffle(open().filter(([r, c]) => !g.letters[r][c])).slice(0, armor ? 2 : 3);
+                f.thorns = { cells: ids(cells), t: dur };
+                break;
+            }
+            case "acorns": {                                                     // swap pairs of your letters around
+                const list = shuffle(filled());
+                const sets = [];
+                for (let i = 0; i + 1 < list.length && sets.length < (armor ? 1 : 2) * 2; i += 2) {
+                    const [a, b2] = [list[i], list[i + 1]];
+                    if (g.letters[a[0]][a[1]] === g.letters[b2[0]][b2[1]]) continue;
+                    sets.push([a[0], a[1], g.letters[b2[0]][b2[1]]], [b2[0], b2[1], g.letters[a[0]][a[1]]]);
+                }
+                Game.setLetters(sets);
+                break;
+            }
+            case "lightning": {                                                  // the word with the most of your letters in it
+                let best = null, most = 0;
+                for (const e of wordsOf()) {
+                    const n = Game.cellsOf(e).filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c)).length;
+                    if (n > most) { most = n; best = e; }
+                }
+                if (best) Game.setLetters(Game.cellsOf(best).filter(([r, c]) => !Game.isLocked(r, c)).slice(0, armor ? 2 : 99).map(([r, c]) => [r, c, ""]));
+                break;
+            }
+            case "glitch": {
+                const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])).slice(0, armor ? 2 : 3);
+                f.glitched = new Map<any, any>(right.map(([r, c]) => [r + "," + c, { ch: g.puzzle.solution[r][c], until: performance.now() + 8000 }]));   // click one in time to repair it
+                Game.setLetters(right.map(([r, c]) => [r, c, wrongLetter(g.puzzle.solution[r][c])]));
+                break;
+            }
+            case "lag": {
+                const back = [];
+                for (let i = f.myLog.length - 1; i >= 0 && back.length < (armor ? 2 : 4); i--) {
+                    const [r, c] = f.myLog[i];
+                    if (g.letters[r][c] && !Game.isLocked(r, c) && !back.some(([r2, c2]) => r2 === r && c2 === c)) back.push([r, c, ""]);
+                }
+                Game.setLetters(back);
+                break;
+            }
+            case "collapse": {
+                const outs = [];
+                for (const e of wordsOf()) {
+                    const cells = Game.cellsOf(e);
+                    if (!cells.every(([r, c]) => g.letters[r][c])) continue;
+                    const loose = cells.filter(([r, c]) => !Game.isLocked(r, c) && !outs.some(([r2, c2]) => r2 === r && c2 === c));
+                    if (loose.length) outs.push(U.pick(loose));
+                    if (outs.length >= (armor ? 3 : 6)) break;
+                }
+                Game.setLetters(outs.map(([r, c]) => [r, c, ""]));
+                break;
+            }
+            case "whiteout": f.snow = ids(shuffle(scopeAll()).slice(0, Math.ceil(scopeAll().length / 2))); f.me.whiteout = dur; break;
+            case "avalanche": f.snow = new Set<any>(); f.me.avalanche = dur; break;                     // grows every second (see the clock)
+            case "crumple": { const safe = safeCells(); f.folds = ids(shuffle(scopeAll().filter(([r, c]) => !safe.has(r + "," + c))).slice(0, Math.ceil(scopeAll().length * 0.35))); f.me.crumple = dur; break; }   // finished words don't fold
+            case "confetti": f.piles = ids(shuffle(scopeAll()).slice(0, Math.ceil(scopeAll().length * 0.5))); f.me.confetti = dur; break;
+            case "fakecheck": {                                                  // Red Pen: right letters marked wrong
+                const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])).slice(0, armor ? 2 : 4);
+                f.redPen = right;
+                Game.markCells(right, true);
+                f.me.fakecheck = dur;
+                break;
+            }
+            case "minion": {                                                     // Aphid: eats letters until you click it
+                f.me.minion = dur;
+                spawnMinion();
+                break;
+            }
+            case "drain": f.me.drain = dur; f.combo = 0; floatText("Your board wilted! 🥀", false); break;     // Wilt: you can't see which word you're on
+            case "steal": {
+                const ids2 = readyAbilities(f.world).filter(id => usesOf(id) > 0);
+                if (ids2.length) {
+                    const id = U.pick(ids2);
+                    spendUse(id);
+                    save();
+                    drawAbilityBar();
+                    FX.toast({ icon: "🐿️", kicker: "STOLEN", title: abilityById[id as string].name, text: "The boss stole one use.", ms: 2400 });
+                } else floatText("Nothing in the stash to steal 🐿️");
+                break;
+            }
+            case "ambush": f.ambush = true; break;
+            case "bubble": {                                                     // Gum Bubble: your word is sealed in gum
+                const e = currentMyEntry();
+                if (e) f.gum = { cells: ids(Game.cellsOf(e)), hits: 0, t: dur };
+                break;
+            }
+            case "shift": {                                                      // Dune Shift: a word's letters slide over by one
+                let best = null;
+                for (const e of wordsOf()) {
+                    const cells = Game.cellsOf(e);
+                    if (cells.every(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c)) && (!best || cells.length > Game.cellsOf(best).length)) best = e;
+                }
+                if (!best) best = wordsOf().find(e => Game.cellsOf(e).filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c)).length >= 2);
+                if (best) {
+                    const cells = Game.cellsOf(best).filter(([r, c]) => !Game.isLocked(r, c));
+                    const letters = cells.map(([r, c]) => g.letters[r][c]);
+                    f.shifted = { cells, letters, until: performance.now() + 6000 };          // click it in time to slide it back
+                    Game.setLetters(cells.map(([r, c], i) => [r, c, letters[(i + letters.length - 1) % letters.length]]));
+                }
+                break;
+            }
+            case "curse": f.curse = { t: dur, words: f.myWords || 0 }; break;
+            case "bomb": {                                                       // Cannonball: defuse it with the right letter
+                const spots = shuffle(open().filter(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]));
+                if (spots.length) f.bombAt = { r: spots[0][0], c: spots[0][1], t: dur };
+                break;
+            }
+            case "taunt": {                                                      // Ringmaster's Call: stuck on its word
+                const e = U.pick(wordsOf().filter(w => Game.cellsOf(w).some(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]))) || currentMyEntry();
+                if (e) {
+                    const item = g.clueItems.get(e);
+                    if (item) item.click();
+                }
+                f.me.taunt = dur;
+                break;
+            }
+            case "comboban": f.combo = 0; f.me.comboban = dur; break;
+            // the Cursed Angel
+            case "judgment": {                                                   // Judgment Rays: whole rows cleared (one with Frost Armor)
+                const rows = (f.rays && f.rays.length ? f.rays : rayRows()).slice(0, armor ? 1 : 2);
+                f.raysHit = rows;
+                Game.setLetters(scopeAll().filter(([r, c]) => rows.includes(r) && g.letters[r][c] && !Game.isLocked(r, c)).map(([r, c]) => [r, c, ""]));
+                f.rays = null;
+                break;
+            }
+            case "wings": f.me.wings = dur; f.wingsMax = dur; f.wingsBack = 0; break;                 // Wings of Night: they close in from both sides
+            case "holylight": f.me.holylight = dur; f.holyShrink = 0; f.holy = { x: 0.3 + Math.random() * 0.4, y: 0.3 + Math.random() * 0.4, a: Math.random() * 6.283 }; break;
+            case "scripture": {                                                  // Stolen Scripture: the direction with more left to solve
+                const left = dir => g.puzzle[dir].filter(e => Game.cellsOf(e).some(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c])).length;
+                f.stolenDir = left("down") > left("across") ? "down" : "across";
+                f.me.scripture = dur;
+                break;
+            }
+            case "tithe": f.me.tithe = dur; f.titheN = 0; break;
+            case "lance": {                                                      // Seraph's Lance: a whole column (finished words hold with Frost Armor)
+                const col = f.lanceCol != null ? f.lanceCol : lanceCol(), keep = armor ? safeCells() : new Set<any>();
+                f.lanceHit = col;
+                Game.setLetters(scopeAll().filter(([r, c]) => c === col && g.letters[r][c] && !Game.isLocked(r, c) && !keep.has(r + "," + c)).map(([r, c]) => [r, c, ""]));
+                f.lanceCol = null;
+                break;
+            }
+            case "decree": {                                                     // Divine Decree: the letter you still need most
+                const need = {};
+                scopeAll().forEach(([r, c]) => { const ch = g.puzzle.solution[r][c]; if (g.letters[r][c] !== ch && !Game.isLocked(r, c)) need[ch] = (need[ch] || 0) + 1; });
+                const best = Object.entries<any>(need).sort((a, b) => b[1] - a[1])[0];
+                if (best) { f.decree = best[0]; f.me.decree = DECREE_SECONDS * (armor ? 0.5 : 1); }   // always 10 s: no breaking it, you sit it out
+                break;
+            }
+            case "ascend": f.me.ascend = dur; f.ascAcc = 0; setTimeout(() => sendBirds(f), U.motion() === "still" ? 0 : 900); break;   // Ascension: angel birds, then see the fight's tick
+            case "trumpet": {                                                    // Trumpet Blast: the letters inside two words, out of order
+                const safe = safeCells(), loose = ([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !safe.has(r + "," + c), used = new Set<any>(), sets = [];
+                let n = 0;
+                for (const w of shuffle(wordsOf())) {
+                    const cells = Game.cellsOf(w).filter(x => loose(x) && !used.has(x[0] + "," + x[1]));
+                    const was = cells.map(([r, c]) => g.letters[r][c]);
+                    if (new Set<any>(was).size < 2) continue;
+                    let mixed = shuffle([...was]);
+                    if (mixed.every((ch, i) => ch === was[i])) mixed = was.slice(1).concat(was[0]);
+                    cells.forEach(([r, c], i) => { used.add(r + "," + c); if (mixed[i] !== was[i]) sets.push([r, c, mixed[i]]); });
+                    if (++n >= (armor ? 1 : 2)) break;
+                }
+                Game.setLetters(sets);
+                break;
+            }
+            case "penance": f.me.penance = dur; f.penStreak = 0; break;          // Penance: see the typing handler
+            // the secret worlds' bosses
+            case "cluster": {                                                    // Acorn Bomb: six little acorns, each on its own fuse
+                const picks = [], count = armor ? 4 : 6, near = ([r, c]) => picks.some(([r2, c2]) => Math.abs(r - r2) + Math.abs(c - c2) < 3);
+                const spots = shuffle(scopeAll());
+                for (const p of spots) if (picks.length < count && !near(p)) picks.push(p);
+                for (const p of spots) if (picks.length < count && !picks.includes(p)) picks.push(p);
+                const fuse = 4.5 * (armor ? 1.4 : 1);
+                f.nuts = picks.map(([r, c], i) => ({ r, c, t: fuse + i * 0.75, fuse: fuse + i * 0.75 }));
+                f.me.cluster = fuse + count * 0.75 + 0.3;
+                break;
+            }
+            case "thieves": f.me.thieves = dur; setTimeout(() => sendBirds(f, SQUIRREL), U.motion() === "still" ? 0 : 900); break;   // Thieving Squirrels
+            case "trident": {                                                    // The Trident: stuck in your board, charging 5 letters (see seaTick)
+                const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])), has = ids(right);
+                const held = [...right, ...shuffle(filled().filter(([r, c]) => !has.has(r + "," + c)))].slice(0, armor ? 3 : 5);
+                if (!held.length) break;
+                const time = (armor ? 8 : 6) - (big ? 1.5 : 0);
+                f.trident = { cells: held.map(([r, c]) => r + "," + c), hits: surged(f.world) ? 1 : big ? 4 : 3, time };
+                f.me.trident = time;
+                break;
+            }
+            case "tremor": f.me.tremor = dur; f.trem = { v: 0, max: armor ? 7.5 : 5.5 }; break;   // Tremor Sense: type calmly
+            case "excavate": {                                                   // Excavation: letters under sand until brushed clean
+                const picks = some(looseLetters(), armor ? 6 : 11);
+                if (!picks.length) break;
+                f.dig = new Map<any, any>(picks.map(([r, c]) => [r + "," + c, 0])); f.me.excavate = dur;
+                break;
+            }
+            case "scales": f.scales = { tol: armor ? 3 : 1 }; f.me.scales = armor ? 15 : 12; break;   // The Pharaoh's Scales
+            case "tornado":                                                      // Sand Tornado: loose on the board until clicked apart (see duneTick)
+                f.funnel = { r: Math.floor(g.puzzle.size / 2), c: 0, held: [], hits: surged(f.world) ? 1 : big ? 5 : 4, step: 0.4, fling: 0 };
+                f.me.tornado = dur;
+                break;
+            case "sanddive": {                                                   // Sand Dive: sand over half the board, and the worm takes 4 letters under it
+                f.snow = ids(shuffle(scopeAll()).slice(0, Math.ceil(scopeAll().length / 2)));
+                f.me.whiteout = dur;
+                Game.setLetters(shuffle(filled().filter(([r, c]) => f.snow.has(r + "," + c))).slice(0, armor ? 2 : 4).map(([r, c]) => [r, c, ""]));
+                break;
+            }
+            case "sandball": bossGain(armor ? 3 : 5); break;                      // Sand Ball: it wasn't broken in time
+            case "pinecones": {                                                  // Pinecone Barrage: 4 letters in different words knocked out, the squares prickly
+                const safe = safeCells(), used = new Set<any>(), picks = [];
+                for (const [r, c] of shuffle(filled().filter(([r, c]) => !safe.has(r + "," + c)))) {
+                    const e = wordsOf().find(w => Game.cellsOf(w).some(([r2, c2]) => r2 === r && c2 === c)), k = e ? e.direction + e.number : r + "," + c;
+                    if (used.has(k)) continue;
+                    used.add(k); picks.push([r, c]);
+                    if (picks.length >= (armor ? 2 : 4)) break;
+                }
+                Game.setLetters(picks.map(([r, c]) => [r, c, ""]));
+                f.prickly = ids(picks); f.me.pinecones = dur;
+                break;
+            }
+            case "hoardcount": bossGain(Math.min(armor ? 3 : 6, wordsOf().filter(w => Game.cellsOf(w).some(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c])).length)); break;   // Hoard Count
+            case "sentry": f.me.sentry = dur; break;                               // Squirrel Sentry: see the typing handler
+            case "rootbind": f.me.rootbind = dur; f.rootWord = currentMyEntry(); f.rootN = 0; break;   // Root Bind: 2 right letters in your word to break free
+            case "barnacles": f.barn = new Map<any, any>(shuffle(filled()).slice(0, armor ? 2 : 4).map(([r, c]) => [r + "," + c, 2])); f.barnAcc = 0; break;   // Barnacle Reef: click each twice; it spreads
+            case "breath": f.me.breath = dur; f.air = { left: armor ? 12 : 8, max: armor ? 12 : 8, acc: 0.8 }; f.gasp = 0; break;   // Hold Your Breath
+            case "tsunami": f.wave = { anchors: new Set<any>(), max: armor ? 6 : 4 }; f.me.tsunami = armor ? 9 : 7; break;   // Tsunami: anchor what you can
+            case "stormeye": f.me.stormeye = dur; f.eye = { r: 1, c: 1, reach: 1, t: 0 }; moveEye(f); break;   // Eye of the Storm
+            case "clam": {                                                       // Giant Clam: your best letters become its pearls
+                const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])), has = ids(right);
+                const pearls = [...right, ...shuffle(filled().filter(([r, c]) => !has.has(r + "," + c)))].slice(0, armor ? 2 : 4).map(([r, c]) => [r, c, g.letters[r][c]]);
+                if (!pearls.length) break;
+                f.clam = { pearls, open: false, t: 1.6 }; f.me.clam = 16;
+                Game.setLetters(pearls.map(([r, c]) => [r, c, ""]));
+                f.unmarked = true;                                               // (no clicking them back: they're in the clam)
+                break;
+            }
+            case "sinkhole": {                                                   // Sinkhole: it spreads a square every 1.5s; click where it started
+                const start = U.pick(filled()) || U.pick(open());
+                if (start) {
+                    f.sink = new Set<any>([start[0] + "," + start[1]]); f.sinkCenter = start[0] + "," + start[1]; f.me.sinkhole = dur; f.sinkAcc = 0;
+                    if (g.letters[start[0]][start[1]]) Game.setLetters([[start[0], start[1], ""]]);
+                }
+                break;
+            }
+            case "heatrise": f.me.heatrise = dur; f.heatAcc = 0; break;           // Rising Heat: see the fight's clock
+            case "boulder": f.boulders = dropRocks(armor ? 1 : big ? 3 : 2); f.me.boulder = dur; break;   // Boulder Drop: see caveTick
+            case "prism": f.me.prism = dur; break;                               // Crystal Prism: see the typing handler
+            case "heart": f.heart = { t0: performance.now(), beat: 0, hits: armor ? 3 : 4, last: 0 }; f.me.heart = dur; break;   // Magma Heart
+            case "faultline": fault(big ? 2 : 1, armor); break;                  // Fault Line: the halves slide apart
+            case "molten": {                                                     // Molten Letters: 6 right letters melt unless you retype them in 7s
+                const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])).slice(0, armor ? 3 : 6), until = performance.now() + 7000;
+                f.molten = new Map<any, any>(right.map(([r, c]) => [r + "," + c, until]));
+                right.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) el.classList.add("molten"); });
+                break;
+            }
+            case "stash": {                                                      // Winter Stash: right letters buried under mounds
+                const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])).slice(0, armor ? 2 : 3);
+                f.stash = new Map<any, any>(right.map(([r, c]) => [r + "," + c, { ch: g.letters[r][c], hits: 3 }]));
+                Game.setLetters(right.map(([r, c]) => [r, c, ""]));
+                f.unmarked = true;
+                break;
+            }
+            case "splinter": f.me.splinter = dur; break;                          // Splinters: see the Backspace handlers
+            case "shellgame": {                                                  // Shell Game: two unfinished words trade letters
+                const loose = e => Game.cellsOf(e).filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c));
+                const open2 = wordsOf().filter(e => Game.cellsOf(e).some(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]) && loose(e).length).sort((a, b) => loose(b).length - loose(a).length);
+                if (!open2.length) break;
+                const left = loose(open2[0]), used = new Set<any>(left.map(String));
+                const other = open2.slice(1).map(e => loose(e).filter(x => !used.has(String(x)))).sort((a, b) => b.length - a.length)[0] || [];
+                const sets = [];
+                for (let i = 0; i < Math.min(armor ? 2 : 4, left.length, other.length); i++) {
+                    const [r1, c1] = left[i], [r2, c2] = other[i];
+                    if (g.letters[r1][c1] !== g.letters[r2][c2]) sets.push([r1, c1, g.letters[r2][c2]], [r2, c2, g.letters[r1][c1]]);
+                }
+                if (!sets.length) left.slice(0, armor ? 1 : 2).forEach(([r, c]) => sets.push([r, c, ""]));
+                Game.setLetters(sets);
+                break;
+            }
+            case "nibble": f.me.nibble = dur; break;                              // Nibbled Clues: no vowels (rewriteClues)
+            case "maelstrom": f.me.maelstrom = dur; f.whirlAcc = 1.8; break;       // Maelstrom: the rim keeps turning (see seaTick)
+            case "undertow": f.me.undertow = dur; f.underDir = g.direction; break;   // Undertow: that way is shut (see letterBlocked)
+            case "siren": f.me.siren = dur; f.sirenAcc = 2.6; break;               // Siren Song (see seaTick)
+            case "drown": {                                                      // Drowned Words: your longest finished word goes under whole
+                const safe = safeCells(), done = wordsOf().filter(e => Game.cellsOf(e).every(([r, c]) => safe.has(r + "," + c)));
+                done.sort((a, b) => Game.cellsOf(b).length - Game.cellsOf(a).length);
+                const gone = done.length ? Game.cellsOf(done[0]).filter(([r, c]) => !Game.isLocked(r, c)) : shuffle(filled()).slice(0, 4);
+                Game.setLetters(gone.slice(0, armor ? 3 : 99).map(([r, c]) => [r, c, ""]));
+                break;
+            }
+            case "quicksand": f.me.quicksand = dur; f.sands = new Map<any, any>(); break;      // Quicksand: see the typing handler and the clock
+            case "hourglass": f.me.hourglass = dur; f.hourOn = true; break;          // The Hourglass: see the clock
+            case "wraps": {                                                      // Mummy Wraps: unfinished clues bound up
+                const unfinished = wordsOf().filter(e => Game.cellsOf(e).some(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]));
+                f.wrapped = shuffle(unfinished).slice(0, armor ? 2 : 3); f.me.wraps = dur;
+                break;
+            }
+            case "crust": {                                                      // Obsidian Crust: squares you can't type in
+                const need = shuffle(open().filter(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]));
+                f.crust = new Map<any, any>(need.slice(0, armor ? 4 : 7).map(([r, c]) => [r + "," + c, 5]));
+                break;
+            }
+            case "slag": {                                                       // False Slag: fakes that look locked in
+                const empty = shuffle(open().filter(([r, c]) => !g.letters[r][c]));
+                f.slag = new Map<any, any>(empty.slice(0, armor ? 3 : 6).map(([r, c]) => [r + "," + c, { ch: wrongLetter(g.puzzle.solution[r][c]), hits: 2 }]));
+                break;
+            }
+            case "fuse": {                                                       // Long Fuse: it burns along your longest word
+                const loose = e => Game.cellsOf(e).filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c)).length;
+                const best = wordsOf().filter(e => Game.cellsOf(e).some(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c])).sort((a, b) => loose(b) - loose(a))[0];
+                if (best) { f.fuseCells = Game.cellsOf(best); f.fuseAt = 0; f.fuseAcc = 0; f.me.fuse = dur; }
+                break;
+            }
+            case "lavacols": {                                                   // Lava Columns: the three columns you still need most
+                const need = {};
+                scopeAll().forEach(([r, c]) => { if (g.letters[r][c] !== g.puzzle.solution[r][c] && !Game.isLocked(r, c)) need[c] = (need[c] || 0) + 1 + Math.random() * 0.3; });
+                f.lava = new Set<any>(Object.entries<any>(need).sort((a, b) => b[1] - a[1]).slice(0, armor ? 2 : 3).map(([c]) => +c));
+                f.me.lavacols = dur;
+                break;
+            }
+            // Mega Unit X
+            case "autocorrect": f.me.autocorrect = dur; f.autoN = 0; f.autoDone = new Set<any>(); f.autoFix = new Set<any>(); break;     // see the typing handler
+            case "lasers": f.me.lasers = dur; f.laser = null; f.laserT = 0.4; break;                          // see forgeTick
+            case "captcha": f.me.captcha = dur; f.cap = { round: 0, rounds: armor ? 1 : 2 }; newRound(f.cap); break;
+            case "powerdrain": f.me.powerdrain = dur; f.drainFrom = performance.now(); f.drainAcc = 0; f.drained = false; break;
+            case "factory": {                                                    // Factory Reset: the locks go, and your longest finished words
+                Game.unlockLetters();
+                const done = wordsOf().filter(e => Game.cellsOf(e).every(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])).sort((a, b) => b.length - a.length).slice(0, armor ? 1 : 2);
+                const wiped = done.length ? done.flatMap(e => Game.cellsOf(e)) : shuffle(filled()).slice(0, armor ? 3 : 5);
+                Game.setLetters(wiped.filter(([r, c]) => !Game.isLocked(r, c)).map(([r, c]) => [r, c, ""]));
+                floatText(done.length ? `${done.length} finished ${done.length === 1 ? "word" : "words"} scrapped` : "Your letters were scrapped", false);
+                break;
+            }
+            // Magma Wyrm
+            case "gaze": f.me.gaze = dur; f.gz = { state: "stir", t: 1.4, caught: false }; break;            // see forgeTick and letterBlocked
+            case "wildfire": f.me.wildfire = dur; f.fire = new Map<any, any>(); f.fireAcc = 0; ignite(f, armor ? 2 : 3); break;
+            case "eggs": f.me.eggs = dur; f.eggs = new Map<any, any>(); f.lings = []; f.eggAcc = 0; layEggs(f, armor ? 1 : 2); break;
+            case "devour": {                                                     // Devour: your word, and the fullest words crossing it
+                const e = currentMyEntry() || wordsOf()[0], mine = Game.cellsOf(e), on = new Set<any>(mine.map(String));
+                const loaded = w => Game.cellsOf(w).filter(([r, c]) => g.letters[r][c]).length;
+                const across = wordsOf().filter(w => w !== e && Game.cellsOf(w).some(x => on.has(String(x)))).sort((a, b) => loaded(b) - loaded(a)).slice(0, armor ? 0 : big ? 4 : 2);
+                const bitten = new Map<any, any>([mine, ...across.map(w => Game.cellsOf(w))].flat().map(x => [String(x), x]));
+                Game.setLetters([...bitten.values()].filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c)).map(([r, c]) => [r, c, ""]));
+                break;
+            }
+            case "wordthief": {
+                const cells = (f.lastMyWord || []).filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c));
+                Game.setLetters(cells.map(([r, c]) => [r, c, ""]));
+                break;
+            }
+            case "fakeclue": {                                                   // Possession: one clue tells a lie
+                const mine = wordsOf().filter(w => Game.cellsOf(w).some(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]));
+                const target = U.pick(mine), others = f.puzzle ? [...f.puzzle.across, ...f.puzzle.down] : [];
+                const lie = others.find(o => target && o.length === target.length && o.clue !== target.clue) || U.pick(others);
+                if (target && lie) f.lie = { entry: target, text: lie.clue };
+                f.me.fakeclue = dur;
+                break;
+            }
+            // moves that power the boss up
+            case "ward": f.boss.ward = 1; break;
+            case "haste": f.boss.haste = Math.max(f.boss.haste || 0, dur); break;
+            case "powerup": f.powerNext = true; break;
+            // Supercharged Glitch's own moves
+            case "overload": {                                                   // Overload Cross: both diagonals through a square (finished words hold with Frost Armor)
+                const at = f.xbeam || crossSpot(), keep = armor ? safeCells() : new Set<any>();
+                Game.setLetters(diagonals(at).filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !keep.has(r + "," + c)).map(([r, c]) => [r, c, ""]));
+                f.xbeam = null;
+                break;
+            }
+            case "bitflip": {                                                     // Bit Flip: right letters slip to the next letter along
+                const safe = safeCells(), right = ([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c] && !Game.isLocked(r, c);
+                const loose = shuffle(scopeAll().filter(x => right(x) && !safe.has(x[0] + "," + x[1]))), held = shuffle(scopeAll().filter(x => right(x) && safe.has(x[0] + "," + x[1])));
+                Game.setLetters([...loose, ...(armor ? [] : held)].slice(0, armor ? Math.ceil(mv.d / 2) : mv.d).map(([r, c]) => [r, c, String.fromCharCode(65 + (g.letters[r][c].charCodeAt(0) - 64) % 26)]));
+                break;
+            }
+            case "remote": f.me.remote = dur; f.rc = { entry: null, wait: 0.5, t: 0, len: armor ? 4.6 : 3.2 }; break;      // see glitchTick
+            case "keyswap": f.me.keyswap = dur; f.swap = swapPairs(armor ? 2 : 3); break;
+            case "sweep": f.me.sweep = dur; f.scan = { pos: -0.7, row: -1, safe: new Set<any>(), rate: g.puzzle.size / 6.5, bite: armor ? 1 : 2 }; break;
+            case "download": f.me.download = dur; f.dl = { v: 0, rate: 1 / (dur * (armor ? 0.9 : 0.72)) }; break;
+            case "reels": startReels(f, armor ? 3 : 4); if (f.reels) f.me.reels = dur; break;
+            case "frags": startFrags(f, armor ? 3 : 5); if (f.frags) f.me.frags = dur; break;
+            case "overvolt":                                                      // Overvolt: a burst of letters, then it burns out
+                for (let i = 0; i < Math.round(mv.d * (armor ? 0.5 : 1)); i++) { const empty = bossNextEmpty(); if (!empty) break; write(empty); }
+                refreshDone();
+                f.boss.freeze = Math.max(f.boss.freeze || 0, 3);
+                break;
+            case "snapfinish": {
+                if (!f.word) f.word = f.queue.find(e => !f.done.includes(e)) || null;
+                if (f.word) { for (const cell of Game.cellsOf(f.word)) if (!real(cell[0], cell[1])) { f.letters[cell[0]][cell[1]] = f.puzzle.solution[cell[0]][cell[1]]; f.log.push(cell); } refreshDone(); f.word = null; }
+                if (f.done.length === f.puzzle.across.length + f.puzzle.down.length) lose("boss");
+                break;
+            }
+            default: f.me[mv.kind] = dur;
+        }
+        if (CLUE_TRICKS.includes(mv.kind)) rewriteClues();
+    }
+    // the rows Judgment Rays aims at: the two with the most of your letters in them (that it can take)
+    function rayRows(k = 2) {
+        const g = Game.state, n = g.puzzle ? g.puzzle.size : 0, score = [];
+        for (let r = 0; r < n; r++) score.push([r, scopeAll().filter(([r2, c]) => r2 === r && g.letters[r2][c] && !Game.isLocked(r2, c)).length + Math.random() * 0.5]);
+        return score.sort((a, b) => b[1] - a[1]).slice(0, k).map(([r]) => r);
+    }
+    // the column Seraph's Lance aims at: the one with the most of your letters in it (that it can take)
+    function lanceCol() {
+        const g = Game.state, n = g.puzzle ? g.puzzle.size : 0, score = [];
+        for (let c = 0; c < n; c++) score.push([c, scopeAll().filter(([r, c2]) => c2 === c && g.letters[r][c2] && !Game.isLocked(r, c2)).length + Math.random() * 0.5]);
+        return score.sort((a, b) => b[1] - a[1])[0][0];
+    }
+    // Ascension: one of your loose letters floats up into the empty square above it, or off the top of its column
+    function ascendOne(f, g) {
+        const safe = safeCells(), open = (r, c) => r >= 0 && g.puzzle.solution[r][c] !== ".";
+        const loose = scopeAll().filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !safe.has(r + "," + c));
+        if (!loose.length) return;
+        // letters with an empty square above them go first: they look like they're drifting up
+        const up = loose.filter(([r, c]) => open(r - 1, c) && !g.letters[r - 1][c] && !Game.isLocked(r - 1, c) && !takenBy(r - 1, c));
+        const [r, c] = U.pick(up.length ? up : loose), ch = g.letters[r][c], before = g.letters.map(x => [...x]);
+        const to = up.length ? [r - 1, c] : null, from = U.center(Game.cellEl(r, c));
+        Game.setLetters(to ? [[r, c, ""], [to[0], to[1], ch]] : [[r, c, ""]]);
+        Game.markBossChanges(before);
+        const el = Game.cellEl(r, c);
+        if (el) U.restart(el, "ascended");
+        if (to) { const t = Game.cellEl(to[0], to[1]); if (t) U.restart(t, "ascended-in"); }
+        FX.burst({ x: from.x, y: from.y, n: 7, colors: ["#fff6d8", "#ffd06b", "#ffffff"], shape: "petal", angle: -Math.PI / 2, spread: 0.8, speed: [60, 160], gravity: -60, life: [0.6, 1], size: [4, 7], spin: 2 });
+        Sound.tone({ f: 900, f2: 1700, d: 0.25, v: 0.035, type: "sine", boss: true });
+    }
+    // Divine Decree: a golden tablet over your board names the forbidden letter for 10 seconds. It can't be clicked
+    // away: it counts down, and you type around the letter until it lifts.
+    const DECREE_SECONDS = 10;
+    let decreeEl = null;
+    function drawDecree(letter, f) {
+        const area = document.querySelector(".board-wrap");                // on the board's top edge
+        if (!letter) { if (decreeEl) decreeEl.hidden = true; return; }
+        if (!decreeEl) decreeEl = U.el("div", { class: "decree-tablet", role: "status", html: `<small>Forbidden</small><b></b><em></em>` });
+        if (area && decreeEl.parentNode !== area) area.appendChild(decreeEl);
+        decreeEl.hidden = false;
+        const b = decreeEl.querySelector("b"), left = Math.max(0, Math.ceil(f.me.decree || 0)) + "s";
+        if (b.textContent !== letter) b.textContent = letter;
+        if (decreeEl.lastChild.textContent !== left) { decreeEl.lastChild.textContent = left; decreeEl.setAttribute("aria-label", `The angel forbids ${letter} for ${left}`); }
+    }
+    // a boss effect on a timer wiping your letters: they get the ✕ mark like any hit, so clicking puts them back
+    //
+    const bossWipe = list => { const before = Game.state.letters.map(r => [...r]); Game.setLetters(list); Game.markBossChanges(before); };
+    // your wrong letters (that aren't locked): what Purifying Light fixes
+    const wrongMine = () => { const g = Game.state; return scopeAll().filter(([r, c]) => g.letters[r][c] && g.letters[r][c] !== g.puzzle.solution[r][c] && !Game.isLocked(r, c)); };
+    const scopeAll = () => { const g = Game.state, out = []; g.puzzle.solution.forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== ".") out.push([r, c]); })); return out; };
+    const wrongLetter = right => String.fromCharCode(65 + ((right.charCodeAt(0) - 65 + 1 + Math.floor(Math.random() * 24)) % 26));
+    const bossNextEmpty = () => { const f = fight; for (const e of f.queue) { if (f.done.includes(e)) continue; const empty = Game.cellsOf(e).find(([r, c]) => !f.letters[r][c]); if (empty) return empty; } return null; };
+
+    // Aphid Swarm: a bug sits on one of your letters, eats it, and hops to the next one, until you click it
+    let minionEl = null;
+    function spawnMinion() {
+        removeMinion();
+        minionEl = U.el("button", { type: "button", class: "minion", "aria-label": "An aphid! Click it", text: "🐛" });
+        minionEl.addEventListener("click", e => {
+            e.stopPropagation();
+            if (!fight) return;
+            fight.me.minion = 0;
+            Powers.aura(minionEl, ["💥", "✨"], "pop", 8, 700);
+            Sound.custom(Powers.ABILITIES.find(a => a.kind === "knock").sound);
+            bossLose(2);
+            floatText("Sent back! The aphid eats 2 of the boss's letters 🐛", true);
+            removeMinion();
+        });
+        document.querySelector(".board-wrap").appendChild(minionEl);
+        fight.minionAcc = 2;
+    }
+    function removeMinion() { if (minionEl) { minionEl.remove(); minionEl = null; } }
+    // Ascension's angel birds. Five doves swoop down, each carries one of your letters off
+    // (right ones first) and flies around the screen with it: 3/4
+    // of the speed of the boss's click targets, bouncing off the edges; 3 clicks bring it back, and it keeps its course
+    // between clicks. Its square is sealed with a halo lock: no typing there, and clicking it does nothing. When
+    // Ascension ends, the doves still flying take their letters to the angel, and the squares open again, empty.
+    let birds = [];
+    // a thieving squirrel (the Giant Squirrel's Thieving Squirrels): side on, legs going, tail streaming
+    const leg = (cls, d) => `<g class="sq-leg ${cls}"><path d="${d}" fill="none" stroke="#2b2233" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#b96422" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    const SQUIRREL = `<svg viewBox="0 0 96 60" aria-hidden="true">` +
+        `<g class="sq-tail"><path d="M33 38 C10 42 -1 30 4 17 C9 3 28 2 31 14 C33 22 23 26 20 20 C17 27 26 31 38 29Z" fill="#c8681c" stroke="#2b2233" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 20 C13 10 22 9 26 13 M8 27 C13 33 22 35 29 33" fill="none" stroke="#f0a050" stroke-width="2.2" stroke-linecap="round"/></g>` +
+        leg("b back", "M38 40 L31 47 L36 53") + leg("a front", "M60 40 L63 48 L70 52") +
+        `<g class="sq-body"><path d="M29 37 C30 23 52 19 64 27 C71 33 66 45 52 46 C40 47 29 45 29 37Z" fill="#e0883a" stroke="#2b2233" stroke-width="2.5"/><path d="M42 43 C50 46 61 42 64 36 C58 39 49 39 42 43Z" fill="#ffe2b8"/>` +
+        `<path d="M66 14 L67 4 L74 12Z M75 13 L81 5 L81 16Z" fill="#a8521a" stroke="#2b2233" stroke-width="2" stroke-linejoin="round"/><path d="M61 26 C60 13 74 9 82 16 C86 19 93 23 91 28 C88 33 80 35 72 34 C65 34 61 31 61 26Z" fill="#e0883a" stroke="#2b2233" stroke-width="2.5"/>` +
+        `<circle cx="77" cy="21" r="3.4" fill="#fff" stroke="#2b2233" stroke-width="1.4"/><circle cx="78.4" cy="21" r="1.8" fill="#2b2233"/><circle cx="91" cy="26" r="2.2" fill="#2b2233"/><path d="M83 31 L85 31 L84 35Z" fill="#fff" stroke="#2b2233" stroke-width="1"/></g>` +
+        leg("a back", "M42 42 L38 50 L45 53") + leg("b front", "M56 42 L56 50 L63 54") + `</svg>`;
+    // what it leaves where your letter was: muddy paw prints and a bit of shell
+    const PAWS = `<svg viewBox="0 0 40 40" aria-hidden="true">` + [[13, 28, -25], [27, 14, 20]].map(([x, y, a]) => `<g transform="translate(${x} ${y}) rotate(${a})" fill="#8a5a2b" stroke="#4a2c10" stroke-width=".8"><ellipse cx="0" cy="2.5" rx="5" ry="4"/><circle cx="-5.5" cy="-3" r="2"/><circle cx="-1.8" cy="-5.5" r="2"/><circle cx="2.4" cy="-5.4" r="2"/><circle cx="5.8" cy="-2.6" r="2"/></g>`).join("") +
+        `<path d="M30 33 q5 -6 8 0 q-4 4 -8 0Z" fill="#c8681c" stroke="#4a2c10" stroke-width="1"/></svg>`;
+    const DOVE = `<svg viewBox="0 0 64 52" aria-hidden="true"><ellipse cx="32" cy="9" rx="13" ry="3.6" fill="none" stroke="#ffd06b" stroke-width="3"/>` +
+        `<g class="ab-wing l"><path d="M30 27 Q12 4 2 13 Q9 27 30 33Z" fill="#fff" stroke="#c9b8ff" stroke-width="2"/><path d="M26 27 Q15 16 8 16 M24 30 Q14 23 7 23" fill="none" stroke="#e3d8ff" stroke-width="1.5"/></g>` +
+        `<g class="ab-wing r"><path d="M34 27 Q52 4 62 13 Q55 27 34 33Z" fill="#fff" stroke="#c9b8ff" stroke-width="2"/><path d="M38 27 Q49 16 56 16 M40 30 Q50 23 57 23" fill="none" stroke="#e3d8ff" stroke-width="1.5"/></g>` +
+        `<path d="M22 31 Q32 22 42 30 Q40 40 32 41 Q24 40 22 31Z" fill="#fff" stroke="#c9b8ff" stroke-width="2"/><path d="M27 40 L24 47 L30 42 L32 48 L34 42 L40 47 L37 40Z" fill="#fff" stroke="#c9b8ff" stroke-width="1.5"/>` +
+        `<circle cx="38" cy="25" r="5.5" fill="#fff" stroke="#c9b8ff" stroke-width="2"/><circle cx="39.6" cy="24" r="1.3" fill="#2b2233"/><path d="M43.5 25 l4.5 1 l-4.5 1.6Z" fill="#ffb84d"/></svg>`;
+    const LOCK = `<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="6.5" rx="10.5" ry="3.2" fill="none" stroke="#ffd06b" stroke-width="2.4"/>` +
+        `<path d="M13 21 Q4 12 1 18 Q5 25 13 25Z M27 21 Q36 12 39 18 Q35 25 27 25Z" fill="#fff" stroke="#c9b8ff" stroke-width="1.4"/>` +
+        `<path d="M15.5 18 v-3.5 a4.5 4.5 0 0 1 9 0 V18" fill="none" stroke="#8a5a1a" stroke-width="2.2"/><rect x="12.5" y="17.5" width="15" height="13" rx="3" fill="#ffd06b" stroke="#8a5a1a" stroke-width="1.5"/>` +
+        `<circle cx="20" cy="22.5" r="1.8" fill="#5a3a10"/><path d="M20 23.5 v3.5" stroke="#5a3a10" stroke-width="1.6"/></svg>`;
+    const takenBy = (r, c) => birds.find(b => b.r === r && b.c === c && b.held);
+    const placeBird = (el, x, y) => { el.style.left = x.toFixed(0) + "px"; el.style.top = y.toFixed(0) + "px"; };
+    // Sinkhole: it spreads to a neighbouring square, taking the letter there
+    function spreadSink(f, g) {
+        const n = g.puzzle.size, opts = [];
+        for (const id of f.sink) {
+            const [r, c] = id.split(",").map(Number);
+            for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const rr = r + dr, cc = c + dc; if (rr >= 0 && cc >= 0 && rr < n && cc < n && g.puzzle.solution[rr][cc] !== "." && !f.sink.has(rr + "," + cc)) opts.push([rr, cc]); }
+        }
+        const p = U.pick(opts);
+        if (!p) return;
+        f.sink.add(p[0] + "," + p[1]);
+        if (g.letters[p[0]][p[1]] && !Game.isLocked(p[0], p[1])) bossWipe([[p[0], p[1], ""]]);
+    }
+    // Tide Chart: while it lasts, every wrong letter on your board is marked and every clue shows how many of its
+    // letters are still wrong or missing. Both keep up as you type.
+    function drawTide() {
+        const g = Game.state, on = !!(fight && fight.buff.tide > 0);
+        if (!on && !(fight && fight.tideShown)) return;
+        if (fight) fight.tideShown = on;
+        if (!g.puzzle) return;
+        for (let r = 0; r < g.puzzle.size; r++) for (let c = 0; c < g.puzzle.size; c++) {
+            const el = Game.cellEl(r, c), bad = on && !!g.letters[r][c] && g.letters[r][c] !== g.puzzle.solution[r][c] && !Game.isLocked(r, c);
+            if (el && el.classList.contains("tide-wrong") !== bad) el.classList.toggle("tide-wrong", bad);
+        }
+        for (const e of [...g.puzzle.across, ...g.puzzle.down]) {
+            const item = g.clueItems.get(e);
+            if (!item) continue;
+            let n = item.querySelector(".tide-n");
+            if (!on) { if (n) n.remove(); continue; }
+            const left = Game.cellsOf(e).filter(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]).length, text = left ? String(left) : "✓";
+            if (!n) item.append(n = U.el("span", { class: "tide-n", "aria-hidden": "true" }));
+            if (n.textContent !== text) { n.textContent = text; n.classList.toggle("ok", !left); }
+        }
+    }
+    function sendBirds(f, art = DOVE) {
+        const g = Game.state, thief = art === SQUIRREL, need = thief ? 2 : 3;
+        if (fight !== f || f.over || !g.puzzle) return;
+        const safe = safeCells(), shuffle = list => list.sort(() => Math.random() - 0.5);
+        const loose = scopeAll().filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !safe.has(r + "," + c) && !takenBy(r, c));
+        const right = loose.filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c]);
+        const picks = [...shuffle(right), ...shuffle(loose.filter(x => !right.includes(x)))].slice(0, (f.buff.armor > 0) ? 3 : 5);
+        picks.forEach(([r, c], i) => {
+            const el = U.el("button", { type: "button", class: "angel-bird" + (thief ? " thief" : ""), "aria-label": thief ? "A squirrel running off with one of your letters: click it twice" : "An angel bird carrying one of your letters: click it to bring the letter back",
+                html: art + `<b class="ab-letter"></b><i class="ab-count">×${need}</i>` });
+            const b = { r, c, ch: null, el, held: false, puzzle: g.puzzle, f, hits: 0, thief, need };
+            document.body.appendChild(el);
+            placeBird(el, innerWidth * (0.15 + Math.random() * 0.7), -70);
+            el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); hitBird(b); });
+            birds.push(b);
+            setTimeout(() => {                                          // down onto the square
+                const cell = Game.cellEl(r, c);
+                if (!el.isConnected || !cell) return;
+                const p = U.center(cell);
+                el.classList.add("swoop"); placeBird(el, p.x, p.y - 8);
+                setTimeout(() => grabLetter(b), U.motion() === "still" ? 0 : 640);
+            }, U.motion() === "still" ? 0 : 60 + i * 220);
+        });
+        if (picks.length) floatText(thief ? "Squirrels are making off with your letters!" : "Angel birds took your letters! Click a bird 3 times to get its letter back 🕊️", false);
+    }
+    function grabLetter(b) {
+        const g = Game.state, f = b.f;
+        if (fight !== f || f.over || g.puzzle !== b.puzzle || !b.el.isConnected) return dropBird(b);
+        const ch = g.letters[b.r][b.c];
+        if (!ch || Game.isLocked(b.r, b.c)) return flyAway(b);       // nothing to take any more
+        b.ch = ch; b.held = true;
+        Game.setLetters([[b.r, b.c, ""]]);
+        const cell = Game.cellEl(b.r, b.c);
+        if (cell) { cell.classList.add(b.thief ? "nut-taken" : "bird-taken"); if (!cell.querySelector(".taken-mark")) cell.appendChild(U.el("span", { class: "taken-mark", "aria-hidden": "true", html: b.thief ? PAWS : LOCK })); U.restart(cell, "shake"); }
+        b.el.querySelector(".ab-letter").textContent = ch;
+        b.el.classList.add("holding");
+        const p = U.center(b.el);
+        FX.burst({ x: p.x, y: p.y, n: 10, colors: b.thief ? ["#c8681c", "#e3a35a", "#d9b04a"] : ["#ffffff", "#fff6d8", "#ffd06b"], shape: b.thief ? "leaf" : "petal", speed: [60, 180], gravity: 40, life: [0.6, 1], size: [4, 7], spin: 2 });
+        Sound.tone(b.thief ? { f: 900, f2: 1500, type: "triangle", d: 0.09, v: 0.05, boss: true } : { f: 1400, f2: 2100, type: "sine", d: 0.18, v: 0.04, boss: true });
+        (b.thief ? runSquirrel : flyBird)(b);
+    }
+    // A thieving squirrel doesn't glide: it sprints in short, crooked dashes, freezes to look about, and bolts away from
+    // the mouse (it tires near it, so it can still be caught)
+    const pointer = { x: -999, y: -999 };
+    addEventListener("pointermove", e => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+    function runSquirrel(b) {
+        if (!b.el.isConnected) return;
+        const q = U.center(b.el), m = 46, pos = { x: q.x, y: q.y };
+        let a = Math.random() * Math.PI * 2, prev = performance.now(), state = "dash", left = 0.5, speed = 320, scared = 0;
+        const pace = U.pacer(60);
+        b.el.classList.remove("swoop"); b.el.classList.add("flying");
+        b.bolt = () => { state = "dash"; left = 0.4; speed = 520; a = Math.atan2(pos.y - pointer.y, pos.x - pointer.x) + (Math.random() - 0.5) * 2.4; };
+        const step = now => {
+            if (!b.held || !b.el.isConnected) return;
+            if (!pace(now)) { requestAnimationFrame(step); return; }
+            const dt = Math.min(0.05, (now - prev) / 1000);
+            prev = now;
+            const dx = pos.x - pointer.x, dy = pos.y - pointer.y, near = Math.hypot(dx, dy) < 160;
+            scared = near ? scared + dt : Math.max(0, scared - dt * 2);
+            if ((left -= dt) <= 0) {
+                if (state === "dash" && !near) { state = "look"; left = 0.2 + Math.random() * 0.45; }
+                else { state = "dash"; left = 0.18 + Math.random() * 0.4; speed = 230 + Math.random() * 170; a = near ? Math.atan2(dy, dx) + (Math.random() - 0.5) * 2.2 : Math.random() * Math.PI * 2; }
+            }
+            if (near && state === "look") { state = "dash"; left = 0.3; a = Math.atan2(dy, dx) + (Math.random() - 0.5) * 1.8; speed = 360; }
+            if (state === "dash") {
+                const tired = Math.max(0.45, 1 - scared * 0.4), v = speed * tired * (b.f.buff.armor > 0 ? 0.7 : 1);
+                a += (Math.random() - 0.5) * 9 * dt;
+                pos.x += Math.cos(a) * v * dt; pos.y += Math.sin(a) * v * dt;
+                if (pos.x < m || pos.x > innerWidth - m) { a = Math.PI - a + (Math.random() - 0.5); pos.x = U.clamp(pos.x, m, innerWidth - m); }
+                if (pos.y < 64 + m || pos.y > innerHeight - m) { a = -a + (Math.random() - 0.5); pos.y = U.clamp(pos.y, 64 + m, innerHeight - m); }
+                placeBird(b.el, pos.x, pos.y);
+                const west = Math.cos(a) < 0;
+                if (b.el.classList.contains("left") !== west) b.el.classList.toggle("left", west);
+            }
+            if (b.el.classList.contains("looking") !== (state === "look")) b.el.classList.toggle("looking", state === "look");
+            requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    }
+    // off it goes, round the whole screen, bouncing off the edges (3/4 of the speed of the boss's click targets)
+    function flyBird(b) {
+        if (!b.el.isConnected) return;
+        const q = U.center(b.el), m = 46;
+        const pos = { x: q.x, y: q.y }, speed = 0.75 * (45 + (b.f.si || 0) * 9);
+        let a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, prev = performance.now();
+        const pace = U.pacer(60);
+        b.el.classList.remove("swoop"); b.el.classList.add("flying");
+        const step = now => {
+            if (!b.held || !b.el.isConnected) return;
+            if (!pace(now)) { requestAnimationFrame(step); return; }
+            const dt = Math.min(0.05, (now - prev) / 1000);
+            prev = now;
+            a += (Math.random() - 0.5) * 2.6 * dt;                     // a lazy, wandering course
+            pos.x += Math.cos(a) * speed * dt; pos.y += Math.sin(a) * speed * dt;
+            if (pos.x < m || pos.x > innerWidth - m) { a = Math.PI - a; pos.x = U.clamp(pos.x, m, innerWidth - m); }
+            if (pos.y < 64 + m || pos.y > innerHeight - m) { a = -a; pos.y = U.clamp(pos.y, 64 + m, innerHeight - m); }
+            placeBird(b.el, pos.x, pos.y);
+            b.el.classList.toggle("left", Math.cos(a) < 0);              // it faces the way it flies
+            requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    }
+    // a click on a dove (3 bring its letter back) or a squirrel (2; the first sends it bolting)
+    function hitBird(b) {
+        if (!b.held || !fightOn()) return;
+        b.hits++;
+        const p = U.center(b.el);
+        FX.burst({ x: p.x, y: p.y, n: 6, colors: b.thief ? ["#c8681c", "#e3a35a"] : ["#ffffff", "#fff6d8"], shape: b.thief ? "leaf" : "petal", speed: [40, 140], gravity: 60, life: [0.4, 0.8], size: [4, 6], spin: 2 });
+        if (b.hits < b.need) {
+            b.el.querySelector(".ab-count").textContent = "×" + (b.need - b.hits);
+            if (b.bolt) b.bolt();
+            U.restart(b.el, "ab-hit");
+            Sound.tone({ f: 700 + b.hits * 220, type: "sine", d: 0.12, v: 0.06 });
+            return;
+        }
+        rescueBird(b);
+    }
+    function rescueBird(b) {
+        if (!b.held || !fightOn()) return;
+        const g = Game.state, cell = Game.cellEl(b.r, b.c);
+        b.held = false;
+        b.el.classList.remove("flying", "looking"); b.el.classList.add("swoop");
+        if (cell) { const p = U.center(cell); placeBird(b.el, p.x, p.y - 8); }
+        Sound.tone({ f: 1046, f2: 1568, type: "sine", d: 0.3, v: 0.05, echo: 0.3 });
+        setTimeout(() => {
+            if (fight === b.f && !b.f.over && g.puzzle === b.puzzle && !g.letters[b.r][b.c] && !Game.isLocked(b.r, b.c)) Game.setLetters([[b.r, b.c, b.ch]]);
+            unmarkTaken(b);
+            const el = Game.cellEl(b.r, b.c);
+            if (el) { U.restart(el, "flip"); const p = U.center(el); FX.burst({ x: p.x, y: p.y, n: 12, colors: ["#fff6d8", "#ffd06b", "#ffffff"], shape: "star", speed: [60, 200], gravity: 40, life: [0.4, 0.8], size: [2, 4], glow: true }); }
+            b.el.remove(); birds = birds.filter(x => x !== b);
+            floatText(b.thief ? "Got it back! 🐿️" : "Letter brought back 🕊️");
+            if (fight) drawFight();
+        }, U.motion() === "still" ? 0 : 520);
+    }
+    function unmarkTaken(b) { const cell = Game.cellEl(b.r, b.c); if (cell) { cell.classList.remove("bird-taken", "nut-taken"); const m = cell.querySelector(".taken-mark"); if (m) m.remove(); } }
+    // off to the angel, letter and all (the square opens again, empty)
+    function flyAway(b) {
+        b.held = false; unmarkTaken(b);
+        const to = portraitEl() ? U.center(portraitEl()) : { x: innerWidth + 80, y: 60 };
+        b.el.classList.remove("flying", "swoop"); b.el.classList.add("away"); placeBird(b.el, to.x, to.y);
+        setTimeout(() => b.el.remove(), 950);
+        birds = birds.filter(x => x !== b);
+    }
+    function dropBird(b) { unmarkTaken(b); b.el.remove(); birds = birds.filter(x => x !== b); }
+    const removeBirds = () => { for (const b of [...birds]) dropBird(b); };
+
+    function moveMinion() {
+        const g = Game.state, wrap = document.querySelector(".board-wrap");
+        const targets = scopeAll().filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c));
+        const [r, c] = targets.length ? U.pick(targets) : U.pick(scopeAll());
+        const cell = Game.cellEl(r, c);
+        if (!cell || !minionEl || !wrap) return;
+        const a = cell.getBoundingClientRect(), w = wrap.getBoundingClientRect(), z = U.zoom();   // (on screen -> CSS inside the zoomed page)
+        minionEl.style.left = (a.left - w.left + a.width / 2) / z + "px";
+        minionEl.style.top = (a.top - w.top + a.height / 2) / z + "px";
+        if (g.letters[r][c] && !Game.isLocked(r, c)) setTimeout(() => { if (minionEl && fight && fight.me.minion > 0 && g.letters[r][c] && !Game.isLocked(r, c)) { bossWipe([[r, c, ""]]); U.restart(cell, "scorched"); } }, 600);
+    }
+
+    // ---- the boss's effects on you, shown on the page ----
+    let savedClues = null;
+    function rewriteClues() {
+        const f = fight, m = f ? f.me : {};
+        const items = [...document.querySelectorAll(".clues .clue-text")];
+        if (!savedClues) savedClues = items.map(n => n.textContent);
+        const jumble = t => t.split(" ").map(w => (w.length > 3 ? w[0] + [...w.slice(1, -1)].sort(() => Math.random() - 0.5).join("") + w.slice(-1) : w)).join(" ");
+        const mirror = t => [...t].reverse().join("");
+        const order = m.clueswap > 0 ? savedClues.map((t, i) => i).sort(() => Math.random() - 0.5) : null;
+        const lieAt = m.fakeclue > 0 && f.lie ? [...Game.state.clueItems.keys()].indexOf(f.lie.entry) : -1;
+        items.forEach((n, i) => {
+            if (f && f.fixedClues && f.fixedClues.has(i)) { n.textContent = savedClues[i]; return; }      // you put this one back
+            let t = order ? savedClues[order[i]] : savedClues[i];
+            if (i === lieAt) t = f.lie.text;
+            if (m.hoot > 0) t = jumble(t);
+            else if (m.riddle > 0) t = mirror(t);
+            else if (m.oneword > 0) t = t.split(" ")[0] + " …";
+            if (m.nibble > 0) t = t.replace(/[aeiou]/gi, "·");
+            n.textContent = t;
+        });
+        fixClueBar();
+    }
+    // the clue bar follows the same tricks (and Mirage puts a different clue there)
+    function fixClueBar() {
+        const f = fight, m = f ? f.me : {}, bar = document.querySelector("#clue-bar .cb-text"), e = currentMyEntry();
+        if (!bar || !e) return;
+        const items = [...Game.state.clueItems.keys()], i = items.indexOf(e), list = [...document.querySelectorAll(".clues .clue-text")];
+        if (m.mirageclue > 0) {
+            if (!f.mirage || f.mirage.entry !== e) f.mirage = { entry: e, text: U.pick(items.filter(x => x !== e)).clue };
+            bar.textContent = f.mirage.text;
+        } else if (savedClues && list[i]) bar.textContent = list[i].textContent;
+    }
+    const CLUE_TRICKS = ["hoot", "riddle", "clueswap", "oneword", "fakeclue", "nibble"];
+    const AREA_FX = ["autocorrect", "lasers", "gaze", "powerdrain", "wings", "holylight", "ascend", "decree", "penance", "crumple", "whirl", "mirror", "static", "lights", "confetti", "downpour", "gravity", "sticky", "sandblast", "taunt",
+        "inkblot", "nobackspace", "jitter", "tidal", "shrink", "shatter", "halffog", "upside", "flicker", "darkcreep", "slowmo", "fumble", "backwards", "echo", "mask", "vowels"];
+    const FLOOD_HOLD = 5;                                   // seconds Flash Flood stays at its full height
+    // The clue bar's slots in a boss fight show what's on their squares: the square effects by the same class (and the
+    // same CSS, campaign.css), fake letters as the board shows them, and the board-wide covers where they cover
+    const SLOT_FX = ["nut-taken", "cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "wyrmling", "buried", "crusted", "slagged", "under-rock", "anchored", "stormed", "sinking", "fusing", "glitch-open", "shift-open", "snowed", "prickly", "barnacled", "sunk", "thorny", "folded", "piled", "gummed", "bombed", "clouded", "molten", "bird-taken", "lava-col", "sanded"];
+    function coverAt(r, c) {
+        const f = fight, m = f.me, on = k => m[k] > 0, g = Game.state, n = g.puzzle.size, x = (c + 0.5) / n, y = (r + 0.5) / n, area = boardArea();
+        const v = k => parseFloat(area ? area.style.getPropertyValue(k) : "") || 0;
+        if (on("ink")) return "blind";
+        if (on("darkcreep") && 1 - m.darkcreep / Math.max(1, f.darkMax || m.darkcreep) >= 0.6) return "dark";
+        if (on("halffog") && (1 - y) * 100 < (v("--flood") || 52)) return "flood";
+        if (on("wings")) { const w = v("--wing"); if (x * 100 < w || x * 100 > 100 - w) return "wings"; }
+        if (on("inkblot") && Math.abs(x - 0.5) < 0.28 && Math.abs(y - 0.5) < 0.26) return "ink";
+        if (on("holylight") && f.holy && Math.hypot(x - f.holy.x, y - f.holy.y) < (v("--hr") || 30) / 100) return "light";
+        if (on("lights")) {
+            const board = document.getElementById("board"), px = board ? board.getBoundingClientRect().width / n : 60;
+            if (Math.hypot(r - g.row, c - g.col) * px > (v("--lr") || 46)) return "dark";
+        }
+        if (on("static")) return "static";
+        return "";
+    }
+    function syncSlots() {
+        const bar = document.getElementById("clue-bar"), row = bar && bar.querySelector(".cb-slots");
+        if (!row) return;
+        const live = fightOn(), m = live ? fight.me : {}, g = Game.state;
+        row.classList.toggle("fx-mirror", m.mirror > 0);
+        row.classList.toggle("fx-upside", m.upside > 0);
+        row.classList.toggle("fx-wilt", m.drain > 0);
+        row.querySelectorAll(".cb-slot[data-rc]").forEach(slot => {
+            const [r, c] = slot.dataset.rc.split(",").map(Number), cell = Game.cellEl(r, c);
+            for (const k of SLOT_FX) slot.classList.toggle(k, live && !!cell && cell.classList.contains(k));
+            const mask = cell && cell.querySelector(".mask-ltr"), ghost = cell && cell.querySelector(".ghost-ltr"), real = (g.letters[r] && g.letters[r][c]) || "";
+            const shown = live && mask ? mask.textContent : live && !real && ghost ? ghost.textContent : real;
+            const ltr = slot.querySelector(".ltr");
+            if (ltr && ltr.textContent !== shown) ltr.textContent = shown;
+            const cv = live ? coverAt(r, c) : "";
+            if ((slot.dataset.cv || "") !== cv) slot.dataset.cv = cv;
+        });
+    }
+    // Whatever covers a clue at the side covers it in the bar above the board too: the bar wears the same classes as
+    // the clue lists and as the current clue's line (their looks are shared: campaign.css, corruption.css), and a
+    // click on a covered bar counts as a click on that clue
+    function mirrorClues() {
+        const clues = document.querySelector(".clues"), bar = document.getElementById("clue-bar");
+        if (!clues || !bar) return;
+        const covers = /^(fx-|cw-|rw-(?!shake)|wrapped$)/;
+        let worn = [];
+        const sync = () => {
+            const li = clues.querySelector("li.active");
+            const now = [...new Set<any>([...clues.classList, ...(li ? li.classList : [])].filter(k => covers.test(k) && k !== "cw-shake"))];
+            for (const k of worn) if (!now.includes(k)) bar.classList.remove(k);
+            for (const k of now) bar.classList.add(k);
+            worn = now;
+        };
+        new MutationObserver(sync).observe(clues, { attributes: true, attributeFilter: ["class"], subtree: true, childList: true });
+        bar.addEventListener("click", e => {
+            const li = clues.querySelector("li.active.cw-bound");
+            if (!li || !(e.target as any).closest(".cb-text")) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            li.click();
+        }, true);
+    }
+    // Air Bubbles: where they float now (squares with letters first, so they're in the way)
+    // ---- Mega Unit X and Magma Wyrm: the moves that keep working while they last ----
+    const looseLetters = () => { const g = Game.state, safe = safeCells(); return scopeAll().filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !safe.has(r + "," + c)); };
+    const some = (list, n) => [...list].sort(() => Math.random() - 0.5).slice(0, n);
+    // Captcha: tap every tile showing the letter it asks for
+    function newRound(cap) {
+        const abc = "ABCDEFGHKMNPQRSTUVWXYZ", want = U.pick([...abc]), n = 2 + Math.floor(Math.random() * 3);
+        const tiles = some([...Array.from({ length: n }, () => want), ...Array.from({ length: 9 - n }, () => U.pick([...abc].filter(c => c !== want)))], 9);
+        Object.assign(cap, { want, tiles, picked: new Set<any>(), key: Math.random() });
+    }
+    function captchaTap(i) {
+        const f = fight;
+        if (!fightOn() || !f.cap || !(f.me.captcha > 0) || f.cap.picked.has(i)) return;
+        const cap = f.cap;
+        if (cap.tiles[i] !== cap.want) { bossGain(1); newRound(cap); U.restart(captchaEl, "shake"); Sound.play("wrong"); }
+        else {
+            cap.picked.add(i);
+            Sound.tone({ f: 600 + cap.picked.size * 90, d: 0.08, v: 0.08, type: "sine", boss: true });
+            if (cap.tiles.every((ch, k) => ch !== cap.want || cap.picked.has(k))) {
+                if (++cap.round >= cap.rounds) { f.cap = null; f.me.captcha = 0; bossStun(1.5); floatText("Human! The robot is stumped"); }
+                else newRound(cap);
+            }
+        }
+        applyMe(); drawFight();
+    }
+    let captchaEl = null, gazeEl = null;
+    function drawForge() {
+        const f = fight, m = f ? f.me : {}, wrap = document.querySelector(".board-wrap");
+        const cap = f && m.captcha > 0 ? f.cap : null;
+        if (!cap) { if (captchaEl) { captchaEl.remove(); captchaEl = null; } }
+        else {
+            if (!captchaEl) { captchaEl = U.el("div", { class: "captcha-card", role: "group", "aria-label": "Captcha" }); captchaEl.addEventListener("click", e => e.stopPropagation()); wrap.appendChild(captchaEl); }
+            const sig = cap.key + ":" + cap.picked.size;
+            if (captchaEl.dataset.sig !== sig) {
+                captchaEl.dataset.sig = sig;
+                captchaEl.replaceChildren(U.el("p", { text: "Tap every" }), U.el("b", { text: cap.want }),
+                    U.el("div", { class: "cc-grid" }, ...cap.tiles.map((ch, i) => U.el("button", { type: "button", class: "cc-tile" + (cap.picked.has(i) ? " on" : ""), text: ch,
+                        style: { "--tilt": (((i * 37 + Math.floor(cap.key * 90)) % 31) - 15) + "deg" }, onclick: () => captchaTap(i) }))),
+                    U.el("small", { text: `${cap.round + 1} of ${cap.rounds}` }), U.el("i", { class: "cc-time" }));
+                captchaEl.querySelector(".cc-time").style.animationDelay = "-" + Math.max(0, (f.capMax || 0) - m.captcha).toFixed(1) + "s";
+                captchaEl.querySelector(".cc-time").style.animationDuration = (f.capMax || m.captcha).toFixed(1) + "s";
+            }
+        }
+        const gz = f && m.gaze > 0 ? f.gz : null;
+        if (!gz) { if (gazeEl) { gazeEl.remove(); gazeEl = null; } }
+        else {
+            if (!gazeEl) { gazeEl = U.el("div", { class: "wyrm-eye", "aria-hidden": "true", html: '<svg viewBox="0 0 200 90"><g class="we-open"><path d="M4 45Q100-30 196 45Q100 120 4 45Z" fill="#ff9f1c" stroke="#2b120a" stroke-width="6"/><ellipse cx="100" cy="45" rx="46" ry="34" fill="#ffd23f"/><ellipse cx="100" cy="45" rx="9" ry="33" fill="#120500"/><circle cx="118" cy="31" r="5" fill="#fff"/></g><path class="we-lid" d="M4 45Q100 78 196 45" fill="none" stroke="#2b120a" stroke-width="8" stroke-linecap="round"/></svg><b></b>' }); wrap.appendChild(gazeEl); }
+            if (gazeEl.dataset.state !== gz.state) { gazeEl.dataset.state = gz.state; gazeEl.querySelector("b").textContent = gz.state === "open" ? "Don't Type" : gz.state === "stir" ? "It's Waking" : ""; }
+        }
+        const area = boardArea();
+        if (area) { area.classList.toggle("gaze-open", !!gz && gz.state === "open"); area.classList.toggle("drained", !!f && m.powerdrain > 0 && !!f.drained); }
+        const g = Game.state;
+        if (!g.puzzle) return;
+        const aim = f && m.lasers > 0 ? f.laser : null, lings = new Set<any>(f && m.eggs > 0 && f.lings ? f.lings.map(l => l.r + "," + l.c) : []);
+        scopeAll().forEach(([r, c]) => {
+            const cell = Game.cellEl(r, c), id = r + "," + c;
+            if (!cell) return;
+            fxSet(cell, "laser-aim", !!aim && (aim.row ? r : c) === aim.at);
+            fxSet(cell, "autofix", !!f && m.autocorrect > 0 && !!f.autoFix && f.autoFix.has(id));
+            fxSet(cell, "wildfire", !!f && m.wildfire > 0 && !!f.fire && f.fire.has(id));
+            fxSet(cell, "egg", !!f && m.eggs > 0 && !!f.eggs && f.eggs.has(id));
+            fxSet(cell, "cracked", !!f && !!f.eggs && f.eggs.has(id) && f.eggs.get(id).hits < 3);
+            fxSet(cell, "wyrmling", lings.has(id));
+            const nut = !!f && m.cluster > 0 && f.nuts && f.nuts.find(n => n.r === r && n.c === c);
+            if (nut && !cell.classList.contains("cluster-nut")) cell.style.setProperty("--fuse", nut.t.toFixed(2) + "s");
+            fxSet(cell, "cluster-nut", !!nut);
+            const rooted = !!f && m.rootbind > 0 && !!f.rootWord ? Game.cellsOf(f.rootWord).findIndex(([r2, c2]) => r2 === r && c2 === c) : -1;
+            if (rooted >= 0 && !cell.classList.contains("rooted")) cell.style.setProperty("--creep", rooted as any);
+            fxSet(cell, "rooted", rooted >= 0);
+        });
+    }
+    // Laser Grid: the line (a row or a column) with the most letters it can burn
+    function aimLaser() {
+        const loose = looseLetters(), n = Game.state.puzzle.size, lines = [];
+        for (let at = 0; at < n; at++) for (const row of [true, false]) lines.push({ row, at, score: loose.filter(([r, c]) => (row ? r : c) === at).length + Math.random() * 0.8 });
+        return lines.sort((a, b) => b.score - a.score)[0];
+    }
+    function ignite(f, n) {
+        for (const [r, c] of some(looseLetters().filter(([r, c]) => !f.fire.has(r + "," + c)), n)) f.fire.set(r + "," + c, 0);
+    }
+    function layEggs(f, n) {
+        const g = Game.state, safe = safeCells();
+        const free = some(scopeAll().filter(([r, c]) => !Game.isLocked(r, c) && !safe.has(r + "," + c) && !f.eggs.has(r + "," + c)), 999);
+        free.sort((a, b) => (!!g.letters[b[0]][b[1]] as any) - (!!g.letters[a[0]][a[1]] as any));
+        for (const [r, c] of free.slice(0, n)) f.eggs.set(r + "," + c, { t: 7, hits: 3 });
+    }
+    function forgeTick(f, g, dt) {
+        const armor = f.buff.armor > 0;
+        if (f.me.captcha > 0) f.capMax = f.capMax || f.me.captcha;
+        else {
+            f.capMax = 0;
+            if (f.cap) { f.cap = null; bossWipe(some(scopeAll().filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c)), armor ? 3 : 5).map(([r, c]) => [r, c, ""])); floatText("Not human enough", false); FX.shake(10, 400); }
+        }
+        if (!(f.me.autocorrect > 0)) f.autoFix = null;
+        if (f.me.lasers > 0) {
+            f.laserT -= dt;
+            if (f.laserT <= 0) {
+                if (!f.laser) { f.laser = aimLaser(); f.laserT = 1.5; Sound.tone({ f: 500, f2: 1100, d: 0.35, v: 0.04, type: "triangle", boss: true }); }
+                else {
+                    const hit = looseLetters().filter(([r, c]) => (f.laser.row ? r : c) === f.laser.at).slice(0, armor ? 1 : 2);
+                    scopeAll().filter(([r, c]) => (f.laser.row ? r : c) === f.laser.at).forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) U.restart(el, "zapped"); });
+                    Sound.tone({ f: 1300, f2: 180, d: 0.25, v: 0.1, type: "sine", boss: true }); FX.shake(5, 200);
+                    bossWipe(hit.map(([r, c]) => [r, c, ""]));
+                    f.laser = null; f.laserT = 1.2;
+                }
+            }
+        } else f.laser = null;
+        if (f.me.powerdrain > 0) {
+            const idle = (performance.now() - Math.max(lastKeyAt, f.drainFrom || 0)) / 1000;
+            f.drained = idle > (armor ? 4 : 2.5);
+            if (!f.drained) f.drainAcc = 0.6;
+            else if ((f.drainAcc += dt) >= 1) {
+                f.drainAcc = 0;
+                const loose = looseLetters(), any = loose.length ? loose : scopeAll().filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c));
+                if (any.length) { const [r, c] = U.pick(any); bossWipe([[r, c, ""]]); Sound.tone({ f: 300, f2: 70, d: 0.2, v: 0.08, type: "triangle", boss: true }); }
+            }
+        } else f.drained = false;
+        if (f.me.gaze > 0 && f.gz) {
+            const z = f.gz;
+            if ((z.t -= dt) <= 0) {
+                z.state = z.state === "shut" ? "stir" : z.state === "stir" ? "open" : "shut";
+                z.t = z.state === "shut" ? 2.4 : z.state === "stir" ? 1.1 : armor ? 1.2 : 1.9;
+                z.caught = false;
+                if (z.state === "open") Sound.tone({ f: 70, f2: 52, d: 0.8, v: 0.2, type: "sine", boss: true });
+            }
+        } else f.gz = null;
+        if (f.me.wildfire > 0 && f.fire) {
+            if ((f.fireAcc += dt) >= 1) {
+                f.fireAcc = 0;
+                const safe = safeCells(), burnt = [], spread = [];
+                for (const [id, age] of [...f.fire]) {
+                    const [r, c] = id.split(",").map(Number);
+                    if (!g.letters[r][c] || Game.isLocked(r, c) || safe.has(id)) { f.fire.delete(id); continue; }
+                    if (age + 1 >= 5) { f.fire.delete(id); burnt.push([r, c, ""]); continue; }
+                    f.fire.set(id, age + 1);
+                    if (age + 1 === 2) spread.push([r, c]);
+                }
+                for (const [r, c] of spread) {
+                    const next = looseLetters().filter(([r2, c2]) => Math.abs(r - r2) + Math.abs(c - c2) === 1 && !f.fire.has(r2 + "," + c2));
+                    for (const [r2, c2] of some(next, armor ? 1 : 2)) if (f.fire.size < 8) f.fire.set(r2 + "," + c2, 0);
+                }
+                if (burnt.length) bossWipe(burnt);
+                if (!f.fire.size) ignite(f, armor ? 1 : 2);
+            }
+        } else f.fire = null;
+        if (f.me.cluster > 0 && f.nuts) {                                    // Acorn Bomb: a fuse runs out, a 3×3 goes
+            for (const nut of [...f.nuts]) {
+                if ((nut.t -= dt) > 0) continue;
+                f.nuts = f.nuts.filter(n => n !== nut);
+                const cell = Game.cellEl(nut.r, nut.c);
+                if (cell) Spells.play("nutblast", { cells: [{ el: cell }], area: cell });
+                Sound.tone({ f: 130, f2: 40, d: 0.4, v: 0.3, type: "sine", boss: true });
+                bossWipe(scopeAll().filter(([r, c]) => Math.abs(r - nut.r) <= 1 && Math.abs(c - nut.c) <= 1 && g.letters[r][c] && !Game.isLocked(r, c)).map(([r, c]) => [r, c, ""]));
+            }
+            if (!f.nuts.length) f.me.cluster = 0;
+        } else f.nuts = null;
+        if (f.me.eggs > 0 && f.eggs) {
+            if ((f.eggAcc += dt) >= 6) { f.eggAcc = 0; layEggs(f, 1); }
+            for (const [id, egg] of [...f.eggs]) {
+                if ((egg.t -= dt) > 0) continue;
+                const [r, c] = id.split(",").map(Number);
+                f.eggs.delete(id);
+                f.lings.push({ r, c, acc: 0 });
+                if (g.letters[r][c] && !Game.isLocked(r, c)) bossWipe([[r, c, ""]]);
+                floatText("An egg hatched!", false);
+            }
+            for (const l of f.lings) {
+                if ((l.acc += dt) < 1.7) continue;
+                l.acc = 0;
+                const near = scopeAll().filter(([r, c]) => Math.abs(l.r - r) + Math.abs(l.c - c) === 1 && !Game.isLocked(r, c));
+                const food = near.filter(([r, c]) => g.letters[r][c]), to = food.length ? U.pick(food) : near.length ? U.pick(near) : null;
+                if (!to) continue;
+                [l.r, l.c] = to;
+                if (g.letters[l.r][l.c]) bossWipe([[l.r, l.c, ""]]);
+            }
+        } else { f.eggs = null; f.lings = null; }
+    }
+    // ---- Poseidon: the sea turned on you ----
+    // His trident, thrown into your board; a breath to hold; a wave to anchor against; the one calm eye of his storm;
+    // a giant clam hoarding pearls; sirens that drag your cursor off; a whirlpool that keeps turning the rim.
+    const seaEls: Record<string, any> = {};
+    function seaEl(key, make) {
+        const wrap = document.querySelector(".board-wrap");
+        if (seaEls[key] && seaEls[key].parentNode !== wrap) { seaEls[key].remove(); delete seaEls[key]; }
+        if (!seaEls[key] && wrap) { seaEls[key] = make(wrap); wrap.appendChild(seaEls[key]); }
+        return seaEls[key];
+    }
+    // it never snaps away: it plays its leaving and then goes
+    function seaDrop(key, how = "leaving") {
+        const el = seaEls[key];
+        if (!el) return;
+        delete seaEls[key];
+        el.classList.add(how);
+        setTimeout(() => el.remove(), U.motion() === "still" ? 0 : 750);
+    }
+    // a square's middle and size, as parts of the board's wrap
+    function onWrap(wrap, el) {
+        const w = wrap.getBoundingClientRect(), r = el.getBoundingClientRect();
+        return { x: (r.left + r.width / 2 - w.left) / w.width, y: (r.top + r.height / 2 - w.top) / w.height, w: r.width / w.width, h: r.height / w.height };
+    }
+    const FORK_LINES = "M30 4V122M10 128H50M11 128V150L7 164L18 154V128M30 122V168M49 128V150L53 164L42 154V128";
+    const FORK = `<svg viewBox="0 0 60 170" aria-hidden="true"><path d="${FORK_LINES}" fill="none" stroke="#2b2233" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>`
+        + `<path d="${FORK_LINES}" fill="none" stroke="#f2c24e" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>`
+        + '<path d="M28 10V116" stroke="#fff1a0" stroke-width="2"/><circle cx="30" cy="8" r="7" fill="#5fe8f4" stroke="#2b2233" stroke-width="3"/></svg>';
+    // lightning from the prongs to each of the squares: three shapes of it, shown in turn
+    function boltsFrom(wrap, tip, targets) {
+        const box = wrap.getBoundingClientRect(), W = box.width, H = box.height;
+        const bolt = (a, b) => {
+            const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, n = 6;
+            return "M" + Array.from({ length: n + 1 }, (_, i) => {
+                const k = i / n, j = i && i < n ? (Math.random() - 0.5) * Math.min(26, len * 0.16) : 0;
+                return `${(a.x + dx * k - dy / len * j).toFixed(1)} ${(a.y + dy * k + dx / len * j).toFixed(1)}`;
+            }).join("L");
+        };
+        const from = { x: tip.x * W, y: tip.y * H };
+        const frames = [0, 1, 2].map(i => {
+            const d = targets.map(t => bolt(from, { x: t.x * W, y: t.y * H })).join("");
+            return `<g class="st-frame f${i}"><path d="${d}" class="st-glow"/><path d="${d}" class="st-core"/></g>`;
+        }).join("");
+        const marks = targets.map(t => `<rect class="st-mark" x="${((t.x - t.w / 2) * W + 2).toFixed(1)}" y="${((t.y - t.h / 2) * H + 2).toFixed(1)}" width="${(t.w * W - 4).toFixed(1)}" height="${(t.h * H - 4).toFixed(1)}" rx="4"/>`).join("");
+        return `<svg class="st-bolts" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" preserveAspectRatio="none" aria-hidden="true">${marks}${frames}</svg>`;
+    }
+    // a thing of the sea you press: once for the pointer, and for the keyboard
+    function pressable(el, act) {
+        el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); act(); });
+        el.addEventListener("click", e => { e.stopPropagation(); if (!e.detail) act(); });
+        return el;
+    }
+    function hitTrident() {
+        const f = fight;
+        if (!fightOn() || !f.trident) return;
+        const t = f.trident;
+        Sound.tone({ f: 1500 - t.hits * 260, f2: 600, d: 0.12, v: 0.11, type: "square", boss: true });
+        if (--t.hits > 0) {
+            const fork = seaEls.trident && seaEls.trident.querySelector(".st-fork");
+            if (fork) { fork.querySelector("b").textContent = "×" + t.hits; U.restart(fork, "struck"); Powers.aura(fork, ["⚡", "✨"], "pop", 5, 500); }
+            return;
+        }
+        f.trident = null; f.me.trident = 0;
+        seaDrop("trident", "broken");
+        FX.shake(8, 300);
+        Sound.sample("jingle-block", { v: 0.5 });
+        bossStun(2);
+        floatText("You broke his trident: Poseidon is stunned (2s)");
+        applyMe(); drawFight();
+    }
+    // it wasn't broken in time: the letters it holds go down to his own board
+    function strikeTrident(f) {
+        const g = Game.state, t = f.trident;
+        f.trident = null;
+        const took = t.cells.map(id => id.split(",").map(Number)).filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c));
+        seaDrop("trident", "struck-home");
+        Sound.tone({ f: 180, f2: 40, d: 0.7, v: 0.28, type: "sawtooth", boss: true });
+        Sound.tone({ f: 2400, f2: 300, d: 0.25, v: 0.07, type: "square", boss: true });
+        if (!took.length) return;
+        for (const [r, c] of took) { const cell = Game.cellEl(r, c); if (cell) { U.restart(cell, "zapped"); Powers.aura(cell, ["⚡", "🫧"], "pop", 4, 600); } }
+        Game.setLetters(took.map(([r, c]) => [r, c, ""]));
+        bossGain(took.length);
+        FX.shake(12, 450);
+        floatText(`The trident drags ${took.length} ${took.length === 1 ? "letter" : "letters"} to Poseidon`, false);
+    }
+    // Hold Your Breath: a bubble rises beside the board; catch it for air
+    function riseBubble(f) {
+        const holder = seaEls.air;
+        if (!holder) return;
+        const b = U.el("button", { type: "button", class: "sea-bubble", "aria-label": "Air bubble", style: { left: (6 + Math.random() * 86) + "%" } });
+        pressable(b, () => {
+            if (fight !== f || !f.air || b.classList.contains("popped")) return;
+            f.air.left = Math.min(f.air.max, f.air.left + 3);
+            f.gasp = 0;
+            b.classList.add("popped");
+            Sound.tone({ f: 380, f2: 1150, d: 0.12, v: 0.09, type: "sine", boss: true });
+            setTimeout(() => b.remove(), 300);
+            drawSea();
+        });
+        b.addEventListener("animationend", e => { if (e.animationName === "bubble-rise") b.remove(); });
+        holder.querySelector(".sa-sea").appendChild(b);
+    }
+    // The Tsunami: it breaks over the board and takes the letters you didn't anchor
+    function breakWave(f) {
+        const wave = f.wave;
+        f.wave = null;
+        const lost = some(looseLetters().filter(([r, c]) => !wave.anchors.has(r + "," + c)), f.buff.armor > 0 ? 5 : 9);
+        seaDrop("wave", "crash");
+        FX.shake(14, 600);
+        Sound.tone({ f: 120, f2: 36, d: 1.1, v: 0.3, type: "sawtooth", boss: true });
+        if (lost.length) setTimeout(() => { if (fight === f && !f.over) bossWipe(lost.map(([r, c]) => [r, c, ""])); }, U.motion() === "still" ? 0 : 320);
+        else floatText("Your anchors held");
+    }
+    function anchorTap(r, c) {
+        const f = fight, id = r + "," + c, w = f.wave;
+        if (!Game.state.letters[r][c]) return false;
+        if (w.anchors.has(id)) w.anchors.delete(id);
+        else if (w.anchors.size < w.max) { w.anchors.add(id); Sound.tone({ f: 210, f2: 150, d: 0.12, v: 0.13, type: "triangle", boss: true }); }
+        else { floatText("No anchors left: click one to move it", false); return true; }
+        drawSea();
+        return true;
+    }
+    // Eye of the Storm: the calm moves on to somewhere with squares still to fill
+    const inEye = (eye, r, c) => Math.abs(r - eye.r) <= eye.reach && Math.abs(c - eye.c) <= eye.reach;
+    const seaWords = () => [...Game.state.puzzle.across, ...Game.state.puzzle.down];
+    const unsolved = ([r, c]) => Game.state.letters[r][c] !== Game.state.puzzle.solution[r][c];
+    function moveEye(f) {
+        const g = Game.state, n = g.puzzle.size, reach = 1, todo = scopeAll().filter(unsolved);
+        const [r, c] = U.pick(todo.length ? todo : scopeAll()), at = v => U.clamp(v, reach, n - 1 - reach);
+        f.eye = { r: at(r), c: at(c), reach, t: 3.4 };
+        const inside = todo.filter(([r2, c2]) => inEye(f.eye, r2, c2));
+        if (!inside.length || inEye(f.eye, g.row, g.col)) return;
+        const e = seaWords().find(w => Game.cellsOf(w).some(([r2, c2]) => r2 === inside[0][0] && c2 === inside[0][1]));
+        if (e) { Game.selectEntry(e); [g.row, g.col] = inside[0]; Game.render(); }
+    }
+    // The Giant Clam: it opens now and then; a pearl taken while it's open is your letter back
+    function tapClam() {
+        const f = fight, g = Game.state, k = f && f.clam;
+        if (!fightOn() || !k) return;
+        const el = seaEls.clam;
+        if (!k.open) { if (el) U.restart(el, "snap"); Sound.tone({ f: 150, f2: 90, d: 0.09, v: 0.14, type: "square", boss: true }); floatText("Wait until it opens", false); return; }
+        const i = k.pearls.findIndex(([r, c]) => !g.letters[r][c]);
+        const [r, c, ch] = k.pearls.splice(i < 0 ? 0 : i, 1)[0];
+        if (!g.letters[r][c]) { Game.setLetters([[r, c, ch]]); const cell = Game.cellEl(r, c); if (cell) { U.restart(cell, "flip"); Powers.aura(cell, ["🦪", "✨"], "pop", 4, 600); } }
+        k.open = false; k.t = 1.4;
+        Sound.tone({ f: 880, f2: 1320, d: 0.16, v: 0.09, type: "sine", boss: true });
+        if (!k.pearls.length) { f.clam = null; f.me.clam = 0; bossStun(1.5); floatText("Every pearl taken back"); }
+        applyMe(); drawFight();
+    }
+    // Siren Song: your cursor is called away to another word
+    function siren(f) {
+        const g = Game.state, here = currentMyEntry();
+        const others = seaWords().filter(e => e !== here && Game.cellsOf(e).some(unsolved));
+        if (!others.length) return;
+        Game.selectEntry(U.pick(others));
+        if (seaEls.siren) U.restart(seaEls.siren, "sings");
+        Sound.tone({ f: 660, f2: 990, d: 0.45, v: 0.06, type: "sine", boss: true });
+        const cell = Game.cellEl(g.row, g.col);
+        if (cell) Powers.aura(cell, ["🎵", "🎶"], "rise", 4, 700);
+    }
+    // Maelstrom: the rim turns one square along (and on a big board, the ring inside it turns back)
+    function turnRings() {
+        const g = Game.state, n = g.puzzle.size, safe = safeCells(), sets = [];
+        for (let d = 0; d < (n >= 7 ? 2 : 1); d++) {
+            const lo = d, hi = n - 1 - d, ring = [];
+            for (let c = lo; c <= hi; c++) ring.push([lo, c]);
+            for (let r = lo + 1; r <= hi; r++) ring.push([r, hi]);
+            for (let c = hi - 1; c >= lo; c--) ring.push([hi, c]);
+            for (let r = hi - 1; r > lo; r--) ring.push([r, lo]);
+            const loose = ring.filter(([r, c]) => g.puzzle.solution[r][c] !== "." && !Game.isLocked(r, c) && !safe.has(r + "," + c));
+            const was = loose.map(([r, c]) => g.letters[r][c]);
+            loose.forEach(([r, c], i) => {
+                const next = was[(i + (d ? 1 : was.length - 1)) % was.length];
+                if (next !== was[i]) sets.push([r, c, next]);
+            });
+        }
+        if (sets.length) bossWipe(sets);
+        Sound.tone({ f: 190, f2: 330, d: 0.5, v: 0.08, type: "triangle", boss: true });
+    }
+    function seaTick(f, g, dt) {
+        const armor = f.buff.armor > 0;
+        if (f.trident && !(f.me.trident > 0)) strikeTrident(f);
+        if (f.me.breath > 0 && f.air) {
+            if ((f.air.acc += dt) >= 1.3) { f.air.acc = 0; riseBubble(f); }
+            if (f.gasp > 0 && (f.gasp -= dt) <= 0) { f.gasp = 0; f.air.left = Math.max(f.air.left, 4); }
+        } else { f.air = null; f.gasp = 0; }
+        if (f.wave && !(f.me.tsunami > 0)) breakWave(f);
+        if (f.me.stormeye > 0 && f.eye) { if ((f.eye.t -= dt) <= 0) moveEye(f); }
+        else f.eye = null;
+        if (f.clam) {
+            if (!(f.me.clam > 0)) {
+                const n = f.clam.pearls.length;
+                f.clam = null;
+                bossGain(n);
+                floatText(`The clam sinks with ${n} ${n === 1 ? "pearl" : "pearls"}: Poseidon's now`, false);
+            } else if ((f.clam.t -= dt) <= 0) {
+                f.clam.open = !f.clam.open;
+                f.clam.t = f.clam.open ? (armor ? 1.9 : 1.2) : 2.2;
+                if (f.clam.open) Sound.tone({ f: 320, f2: 520, d: 0.18, v: 0.06, type: "triangle", boss: true });
+            }
+        }
+        if (f.me.siren > 0) { if ((f.sirenAcc += dt) >= (armor ? 5 : 3.5)) { f.sirenAcc = 0; siren(f); } }
+        if (f.me.maelstrom > 0) { if ((f.whirlAcc += dt) >= (armor ? 3.6 : 2.6)) { f.whirlAcc = 0; turnRings(); } }
+        // the barnacles creep onto the squares beside them while any are left
+        if (f.barn && f.barn.size && f.barn.size < 7 && (f.barnAcc = (f.barnAcc || 0) + dt) >= (armor ? 7 : 4.5)) {
+            f.barnAcc = 0;
+            const near = looseLetters().filter(([r, c]) => !f.barn.has(r + "," + c) && [...f.barn.keys()].some(id => { const [r2, c2] = id.split(",").map(Number); return Math.abs(r - r2) + Math.abs(c - c2) === 1; }));
+            if (near.length) { const [r, c] = U.pick(near); f.barn.set(r + "," + c, 2); Sound.tone({ f: 340, f2: 520, d: 0.07, v: 0.07, type: "triangle", boss: true }); applyMe(); drawFight(); }
+        }
+    }
+    const CLAM = '<svg viewBox="0 0 120 80" aria-hidden="true"><g><path d="M6 46Q60 90 114 46L104 42Q60 56 16 42Z" fill="#7d6f9e" stroke="#2b2233" stroke-width="3"/><path d="M30 56L60 48M90 56L60 48M60 72V48" stroke="#4c4268" stroke-width="2"/></g>'
+        + '<g class="gc-pearl"><circle cx="60" cy="42" r="13" fill="#fff6ee" stroke="#c9a9b8" stroke-width="2"/><circle cx="55" cy="37" r="4" fill="#fff"/></g>'
+        + '<g class="gc-lid"><path d="M6 46Q12 4 60 4Q108 4 114 46L99 40L88 49L74 40L60 49L46 40L32 49L21 40Z" fill="#a191c4" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M60 8V38M38 12L46 36M82 12L74 36M20 24L32 40M100 24L88 40" stroke="#6a5a8e" stroke-width="2"/></g></svg><b></b>';
+    const SIREN = '<svg viewBox="0 0 90 110"><path d="M20 100Q46 84 74 100Z" fill="#46607a" stroke="#14202e" stroke-width="3"/><path d="M44 58C34 72 36 84 52 90C66 94 76 86 82 76L84 94L70 90C62 102 38 100 30 86C24 74 28 62 36 54Z" fill="#3fc8a8" stroke="#14303a" stroke-width="3" stroke-linejoin="round"/>'
+        + '<path d="M34 38Q46 30 52 40L46 60L35 55Z" fill="#a8e6dc" stroke="#14303a" stroke-width="3"/><path d="M50 14C68 14 70 38 76 54C64 52 58 44 56 34Z" fill="#8a3fa8" stroke="#2b1236" stroke-width="3"/><circle cx="42" cy="24" r="13" fill="#bdeee4" stroke="#14303a" stroke-width="3"/>'
+        + '<path d="M30 20C32 6 52 4 56 20C48 14 38 14 30 20Z" fill="#8a3fa8" stroke="#2b1236" stroke-width="2.5"/><path d="M34 22h6M45 22h4" stroke="#14303a" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="37" cy="31" rx="3" ry="4" fill="#5a1a3a"/></svg><b>♪</b><b>♫</b><b>♪</b>';
+    const WHIRL = '<svg viewBox="-100 -100 200 200">' + [0, 90, 180, 270].map(a => `<path transform="rotate(${a})" d="M8 0C20 -30 62 -34 70 4C76 40 46 76 4 82" fill="none" stroke="#e8fbff" stroke-width="5" stroke-linecap="round"/><path transform="rotate(${a + 45})" d="M30 8C40 -18 78 -18 88 14" fill="none" stroke="#7fd4ff" stroke-width="3" stroke-linecap="round"/>`).join("") + "</svg>";
+    const WAVE = '<svg viewBox="0 0 120 400" preserveAspectRatio="none"><path class="sw-back" d="M0 0H62C96 40 118 74 96 112C82 134 58 128 60 108C40 130 52 168 84 172C104 214 62 250 90 292C104 330 76 366 96 400H0Z"/><path class="sw-front" d="M0 36H34C70 66 90 104 68 136C54 154 34 146 38 130C18 156 34 192 62 196C80 236 40 274 66 316C80 350 56 380 70 400H0Z"/><path class="sw-foam" d="M62 0C96 40 118 74 96 112C82 134 58 128 60 108M34 36C70 66 90 104 68 136C54 154 34 146 38 130M84 172C104 214 62 250 90 292C104 330 76 366 96 400"/></svg><p></p>';
+    function drawSea() {
+        const f = fight, m = f ? f.me : {}, g = Game.state;
+        document.documentElement.classList.toggle("trident-thrown", !!(f && f.trident));
+        if (f && f.trident && g.cells) {
+            const t = f.trident;
+            seaEl("trident", wrap => {
+                const el = U.el("div", { class: "sea-trident" });
+                const tip = { x: 0.035, y: 0.42 }, targets = t.cells.map(id => { const [r, c] = id.split(",").map(Number); return onWrap(wrap, Game.cellEl(r, c)); });
+                el.innerHTML = boltsFrom(wrap, tip, targets);
+                const fork = pressable(U.el("button", { type: "button", class: "st-fork", "aria-label": "Break the trident", html: FORK + "<b></b><i></i>", style: { left: tip.x * 100 + "%", top: tip.y * 100 + "%" } }), hitTrident);
+                fork.querySelector("b").textContent = "×" + t.hits;
+                fork.querySelector("i").style.animationDuration = t.time + "s";
+                fork.querySelector("i").style.animationDelay = "-" + Math.max(0, t.time - m.trident).toFixed(2) + "s";
+                el.appendChild(fork);
+                return el;
+            });
+        } else seaDrop("trident");
+        if (f && m.breath > 0 && f.air) {
+            const el = seaEl("air", () => U.el("div", { class: "sea-air", html: '<div class="sa-gauge" role="img"></div><div class="sa-sea"></div><p>Out of Air</p>' }));
+            if (el) {
+                const gauge = el.querySelector(".sa-gauge"), sig = f.air.left + "/" + f.air.max;
+                if (gauge.dataset.sig !== sig) {
+                    gauge.dataset.sig = sig;
+                    gauge.setAttribute("aria-label", `Air ${f.air.left} of ${f.air.max}`);
+                    gauge.replaceChildren(...Array.from({ length: f.air.max }, (_, i) => U.el("i", { class: i < f.air.left ? "full" : "" })));
+                }
+                el.classList.toggle("empty", f.gasp > 0);
+            }
+        } else seaDrop("air");
+        if (f && f.wave) {
+            const el = seaEl("wave", () => { const w = U.el("div", { class: "sea-wave", "aria-hidden": "true", html: WAVE }); w.style.setProperty("--in", m.tsunami.toFixed(1) + "s"); return w; });
+            if (el) {
+                const left = f.wave.max - f.wave.anchors.size, say = left ? `Anchor ${left} ${left === 1 ? "Letter" : "Letters"}` : "Anchored", p = el.querySelector("p");
+                if (p.textContent !== say) p.textContent = say;
+            }
+        } else seaDrop("wave");
+        if (f && f.eye && g.cells) {
+            const el = seaEl("eye", () => U.el("div", { class: "sea-eye", "aria-hidden": "true", html: "<i></i><i></i>" }));
+            const e = f.eye, sig = e.r + "," + e.c;
+            if (el && el.dataset.at !== sig) {
+                const a = Game.cellEl(e.r - e.reach, e.c - e.reach), b = Game.cellEl(e.r + e.reach, e.c + e.reach);
+                if (a && b) {
+                    el.dataset.at = sig;
+                    const p = onWrap(el.parentNode, a), q = onWrap(el.parentNode, b);
+                    Object.assign(el.style, { left: (p.x - p.w / 2) * 100 + "%", top: (p.y - p.h / 2) * 100 + "%", width: (q.x - p.x + p.w) * 100 + "%", height: (q.y - p.y + p.h) * 100 + "%" });
+                }
+            }
+        } else seaDrop("eye");
+        if (f && f.clam) {
+            const el = seaEl("clam", () => pressable(U.el("button", { type: "button", class: "sea-clam", html: CLAM }), tapClam));
+            if (el) {
+                el.classList.toggle("open", f.clam.open);
+                const n = String(f.clam.pearls.length), tag = el.querySelector("b"), label = `Giant clam, ${n} pearls, ${f.clam.open ? "open" : "shut"}`;
+                if (tag.textContent !== n) tag.textContent = n;
+                if (el.getAttribute("aria-label") !== label) el.setAttribute("aria-label", label);
+            }
+        } else seaDrop("clam");
+        if (f && m.siren > 0) seaEl("siren", () => U.el("div", { class: "sea-siren", "aria-hidden": "true", html: SIREN }));
+        else seaDrop("siren");
+        if (f && m.maelstrom > 0) seaEl("whirl", () => U.el("div", { class: "sea-whirl", "aria-hidden": "true", html: WHIRL }));
+        else seaDrop("whirl");
+        if (!g.puzzle || !g.cells) return;
+        scopeAll().forEach(([r, c]) => {
+            const cell = Game.cellEl(r, c);
+            if (!cell) return;
+            fxSet(cell, "anchored", !!(f && f.wave && f.wave.anchors.has(r + "," + c)));
+            fxSet(cell, "stormed", !!(f && f.eye && !inEye(f.eye, r, c)));
+        });
+    }
+    function seaClear() {
+        for (const k of Object.keys(seaEls)) seaDrop(k);
+        document.documentElement.classList.remove("trident-thrown");
+    }
+    // ---- The Sandworm: the desert working on your board ----
+    // A tornado that wanders and carries letters off; a worm that hunts fast typing; your letters buried until you
+    // brush them clean; and the pharaoh's scales, weighing one half of the board against the other.
+    const FUNNEL = '<svg viewBox="0 0 100 130" aria-hidden="true"><ellipse class="tf-shadow" cx="50" cy="122" rx="30" ry="6" fill="rgba(60,30,6,.4)"/>'
+        + [[14, 46, 11, "#e8c486"], [28, 40, 10, "#d6a862"], [43, 34, 9, "#f2d39a"], [58, 28, 8, "#c9974f"], [73, 22, 7, "#e0b872"], [88, 16, 6, "#b8803a"], [102, 10, 5, "#e8c486"], [115, 6, 3.5, "#a8702e"]]
+            .map(([y, rx, ry, fill]: any[], i) => `<g class="tf-ring" style="--i:${i}"><ellipse cx="50" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" fill-opacity=".86" stroke="#6a3e14" stroke-width="2"/><path d="M${50 - rx * 0.8} ${y + 1}q${rx * 0.8} ${ry} ${rx * 1.6} 0" fill="none" stroke="#fff0d0" stroke-width="2" stroke-linecap="round"/></g>`).join("")
+        + '<g class="tf-grit" fill="#8a5424"><circle cx="6" cy="30" r="3"/><circle cx="94" cy="48" r="2.5"/><circle cx="14" cy="72" r="2"/><circle cx="84" cy="86" r="3"/><circle cx="26" cy="104" r="2"/></g></svg><span class="tf-held"></span><b></b>';
+    const SCALES = '<svg viewBox="0 0 200 74" aria-hidden="true"><path d="M100 14V66M78 68H122" stroke="#5a3a0c" stroke-width="7" stroke-linecap="round"/><path d="M100 14V66M80 68H120" stroke="#f2c24e" stroke-width="3" stroke-linecap="round"/>'
+        + '<g class="ps-beam"><path d="M30 14H170" stroke="#5a3a0c" stroke-width="8" stroke-linecap="round"/><path d="M30 14H170" stroke="#ffe08a" stroke-width="3.5" stroke-linecap="round"/>'
+        + [30, 170].map((x, i) => `<g class="ps-pan p${i}" style="transform-origin:${x}px 14px"><path d="M${x} 14L${x - 22} 44M${x} 14L${x + 22} 44" stroke="#8a6414" stroke-width="2"/><path d="M${x - 27} 44H${x + 27}Q${x + 22} 60 ${x} 60Q${x - 22} 60 ${x - 27} 44Z" fill="#d9a53a" stroke="#5a3a0c" stroke-width="3" stroke-linejoin="round"/><text x="${x}" y="57" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="14" fill="#2b1c04">0</text></g>`).join("")
+        + '</g><circle cx="100" cy="14" r="8" fill="#5fe8c4" stroke="#5a3a0c" stroke-width="3"/></svg><p></p>';
+    const duneWords = () => [...Game.state.puzzle.across, ...Game.state.puzzle.down];
+    // the wandering tornado: one square a step, toward your letters
+    function stepFunnel(f) {
+        const g = Game.state, n = g.puzzle.size, t = f.funnel, safe = safeCells();
+        const around = [-1, 0, 1].flatMap(dr => [-1, 0, 1].map(dc => [t.r + dr, t.c + dc])).filter(([r, c]) => (r !== t.r || c !== t.c) && r >= 0 && c >= 0 && r < n && c < n);
+        const loose = ([r, c]) => !!g.letters[r][c] && !Game.isLocked(r, c) && !safe.has(r + "," + c);
+        const food = around.filter(loose);
+        [t.r, t.c] = food.length && Math.random() < 0.8 ? U.pick(food) : U.pick(around);
+        if (t.held.length < (f.buff.armor > 0 ? 2 : 4) && loose([t.r, t.c])) {
+            t.held.push({ r: t.r, c: t.c, ch: g.letters[t.r][t.c] });
+            Game.setLetters([[t.r, t.c, ""]]);
+            Sound.tone({ f: 300, f2: 900, d: 0.18, v: 0.07, type: "triangle", boss: true });
+        }
+    }
+    // it flings one of the letters it carries into some other empty square
+    function flingHeld(f) {
+        const g = Game.state, t = f.funnel;
+        if (!t.held.length) return;
+        const free = scopeAll().filter(([r, c]) => !g.letters[r][c] && !Game.isLocked(r, c) && !t.held.some(h => h.r === r && h.c === c));
+        const h = t.held.shift();
+        if (g.letters[h.r][h.c] === h.ch) return;                           // (put back by hand: nothing left to fling)
+        const to = free.length ? U.pick(free) : [h.r, h.c];
+        if (!g.letters[to[0]][to[1]]) bossWipe([[to[0], to[1], h.ch]]);
+    }
+    const sendHome = held => { const back = held.filter(h => !Game.state.letters[h.r][h.c]); if (back.length) Game.setLetters(back.map(h => [h.r, h.c, h.ch])); };
+    function hitFunnel() {
+        const f = fight, t = f && f.funnel;
+        if (!fightOn() || !t) return;
+        Sound.tone({ f: 520 + (4 - t.hits) * 130, f2: 240, d: 0.1, v: 0.1, type: "triangle", boss: true });
+        if (--t.hits > 0) { if (duneEls.funnel) U.restart(duneEls.funnel, "struck"); drawDunes(); return; }
+        sendHome(t.held);
+        f.funnel = null; f.me.tornado = 0;
+        duneDrop("funnel", "burst");
+        floatText("The tornado blew itself out: your letters came back 🌪️");
+        applyMe(); drawFight();
+    }
+    // Tremor Sense: it hunts what shakes the sand
+    function breach(f) {
+        const g = Game.state, e = currentMyEntry(), armor = f.buff.armor > 0;
+        const loose = looseLetters(), here = e ? loose.filter(([r, c]) => Game.cellsOf(e).some(([r2, c2]) => r2 === r && c2 === c)) : [];
+        const more = some(loose.filter(x => !here.includes(x)), Math.max(0, 4 - here.length));
+        const gone = [...here, ...more].slice(0, armor ? 3 : 6);
+        const cell = Game.cellEl(g.row, g.col);
+        if (cell) Spells.play("breach", { cells: [{ el: cell }], area: cell });
+        Sound.tone({ f: 70, f2: 32, d: 0.9, v: 0.3, type: "triangle", boss: true });
+        FX.shake(15, 550);
+        bossWipe(gone.map(([r, c]) => [r, c, ""]));
+        floatText("The worm felt you!", false);
+    }
+    // Excavation: brush the sand off a square by sweeping the pointer back and forth over it
+    function brush(r, c, much) {
+        const f = fight, id = r + "," + c;
+        if (!fightOn() || !f.dig || !f.dig.has(id)) return;
+        const done = f.dig.get(id) + much, cell = Game.cellEl(r, c);
+        if (done < 1) {
+            f.dig.set(id, done);
+            if (cell) cell.style.setProperty("--brush", done.toFixed(2));
+            if ((f.brushAt || 0) < performance.now() - 120) { f.brushAt = performance.now(); Sound.tone({ f: 2400 + Math.random() * 900, f2: 1500, d: 0.05, v: 0.018, type: "triangle", boss: true }); }
+            return;
+        }
+        f.dig.delete(id);
+        if (cell) Powers.aura(cell, ["🟫", "✨"], "pop", 5, 500);
+        Sound.tone({ f: 740, f2: 1100, d: 0.12, v: 0.07, type: "sine", boss: true });
+        if (!f.dig.size) { f.dig = null; f.me.excavate = 0; bossStun(1.5); floatText("Every letter dug out"); }
+        applyMe(); drawFight();
+    }
+    let brushFrom = null;
+    function brushMove(e) {
+        const f = fight;
+        if (!f || !f.dig) { brushFrom = null; return; }
+        const cell = (e.target as any).closest && (e.target as any).closest("#board .cell.sanded");
+        if (!cell) { brushFrom = null; return; }
+        const at = { x: e.clientX, y: e.clientY, cell };
+        if (brushFrom && brushFrom.cell === cell) {
+            const far = Math.min(40, Math.hypot(at.x - brushFrom.x, at.y - brushFrom.y)) / Math.max(1, f.digWide || (f.digWide = (cell as any).offsetWidth * U.zoom()));
+            const spot = [...f.dig.keys()].map(id => id.split(",").map(Number)).find(([r, c]) => Game.cellEl(r, c) === cell);
+            if (spot && far) brush(spot[0], spot[1], far / (f.buff.armor > 0 ? 1.6 : 2.6));
+        }
+        brushFrom = at;
+    }
+    document.addEventListener("pointermove", brushMove, { passive: true });
+    // The Pharaoh's Scales: the two halves of your board, weighed
+    function weigh() {
+        const g = Game.state, n = g.puzzle.size, half = Math.floor(n / 2);
+        const side = keep => scopeAll().filter(([r, c]) => keep(c) && g.letters[r][c]);
+        return [side(c => c < half), side(c => c >= n - half)];
+    }
+    function judge(f) {
+        const s = f.scales, [l, r] = weigh();
+        f.scales = null;
+        duneDrop("scales"); duneDrop("split");
+        if (Math.abs(l.length - r.length) <= s.tol) { bossStun(2.5); Sound.tone({ f: 880, f2: 1320, d: 0.5, v: 0.09, type: "sine", boss: true }); floatText("Balanced: the worm is stunned (2.5s)"); return; }
+        const safe = safeCells(), heavy = (l.length > r.length ? l : r).filter(([a, b]) => !Game.isLocked(a, b) && !safe.has(a + "," + b));
+        Sound.tone({ f: 130, f2: 60, d: 1, v: 0.24, type: "triangle", boss: true });
+        FX.shake(12, 450);
+        bossWipe(some(heavy, f.buff.armor > 0 ? 3 : 6).map(([a, b]) => [a, b, ""]));
+        floatText("Found wanting: the heavy side crumbles", false);
+    }
+    function duneTick(f, g, dt) {
+        if (f.funnel) {
+            const t = f.funnel;
+            if (!(f.me.tornado > 0)) { while (t.held.length) flingHeld(f); f.funnel = null; duneDrop("funnel"); }
+            else {
+                if ((t.step += dt) >= 0.75) { t.step = 0; stepFunnel(f); }
+                if ((t.fling += dt) >= 2.6) { t.fling = 0; flingHeld(f); }
+            }
+        }
+        if (f.me.tremor > 0 && f.trem) {
+            f.trem.v = Math.max(0, f.trem.v - dt * 1.25);
+        } else f.trem = null;
+        if (f.dig && !(f.me.excavate > 0)) {
+            const lost = [...f.dig.keys()].map(id => id.split(",").map(Number)).filter(([r, c]) => !Game.isLocked(r, c));
+            f.dig = null;
+            bossWipe(lost.map(([r, c]) => [r, c, ""]));
+            if (lost.length) floatText(`${lost.length} ${lost.length === 1 ? "letter stays" : "letters stay"} buried`, false);
+        }
+        if (f.scales && !(f.me.scales > 0)) judge(f);
+    }
+    const duneEls: Record<string, any> = {};
+    function duneEl(key, make) {
+        const wrap = document.querySelector(".board-wrap");
+        if (duneEls[key] && duneEls[key].parentNode !== wrap) { duneEls[key].remove(); delete duneEls[key]; }
+        if (!duneEls[key] && wrap) { duneEls[key] = make(wrap); wrap.appendChild(duneEls[key]); }
+        return duneEls[key];
+    }
+    function duneDrop(key, how = "leaving") {
+        const el = duneEls[key];
+        if (!el) return;
+        delete duneEls[key];
+        el.classList.add(how);
+        setTimeout(() => el.remove(), U.motion() === "still" ? 0 : 750);
+    }
+    function drawDunes() {
+        const f = fight, g = Game.state;
+        if (f && f.funnel && g.cells) {
+            const el = duneEl("funnel", () => pressable(U.el("button", { type: "button", class: "sand-funnel", html: FUNNEL }), hitFunnel));
+            if (el) {
+                const t = f.funnel, sig = t.r + "," + t.c, cell = Game.cellEl(t.r, t.c);
+                if (cell && el.dataset.at !== sig) { el.dataset.at = sig; const p = onWrap(el.parentNode, cell); Object.assign(el.style, { left: p.x * 100 + "%", top: (p.y + p.h * 0.45) * 100 + "%", width: p.w * 165 + "%" }); }
+                const held = t.held.map(h => h.ch).join(""), holder = el.querySelector(".tf-held"), hits = "×" + t.hits, tag = el.querySelector("b");
+                if (holder.dataset.held !== held) { holder.dataset.held = held; holder.replaceChildren(...[...held].map((ch, i) => U.el("i", { text: ch, style: { "--i": i } }))); }
+                if (tag.textContent !== hits) tag.textContent = hits;
+                el.setAttribute("aria-label", `Sand tornado carrying ${held.length} letters: click ${t.hits} times`);
+            }
+        } else duneDrop("funnel");
+        if (f && f.trem) {
+            const el = duneEl("tremor", () => U.el("div", { class: "dune-tremor", role: "meter", "aria-label": "Tremor", html: '<b>Type Calmly</b><span><i></i></span>' }));
+            if (el) {
+                const k = Math.min(1, f.trem.v / f.trem.max), say = k > 0.7 ? "It Hears You" : "Type Calmly", head = el.querySelector("b");
+                el.querySelector("i").style.transform = `scaleX(${k.toFixed(2)})`;
+                el.classList.toggle("loud", k > 0.7);
+                if (head.textContent !== say) head.textContent = say;
+            }
+        } else duneDrop("tremor");
+        if (f && f.scales && g.cells) {
+            const el = duneEl("scales", () => U.el("div", { class: "pharaoh-scales", role: "status", html: SCALES }));
+            const mid = duneEl("split", () => U.el("div", { class: "dune-split", "aria-hidden": "true" }));
+            if (mid) {                                                       // the two edges of the ground neither pan counts
+                const n = g.puzzle.size, half = Math.floor(n / 2), a = onWrap(mid.parentNode, Game.cellEl(0, half)), z = onWrap(mid.parentNode, Game.cellEl(0, n - half - 1));
+                const lo = a.x - a.w / 2, hi = z.x + z.w / 2, x = Math.min(lo, hi) * 100, w = Math.abs(hi - lo) * 100, sig = x.toFixed(2) + "," + w.toFixed(2);
+                if (mid.dataset.sig !== sig) { mid.dataset.sig = sig; mid.style.left = x + "%"; mid.style.width = w + "%"; }
+            }
+            if (el) {
+                const [l, r] = weigh(), d = r.length - l.length, tilt = U.clamp(d * 3, -15, 15), fine = Math.abs(d) <= f.scales.tol, sig = l.length + "/" + r.length;
+                if (el.dataset.sig !== sig) {
+                    el.dataset.sig = sig;
+                    el.querySelector(".ps-beam").style.transform = `rotate(${tilt}deg)`;
+                    el.querySelectorAll(".ps-pan").forEach((p, i) => { p.style.transform = `rotate(${-tilt}deg)`; p.querySelector("text").textContent = String(i ? r.length : l.length); });
+                    el.classList.toggle("fine", fine);
+                    el.querySelector("p").textContent = fine ? "Balanced" : `Add to the ${d > 0 ? "Left" : "Right"}`;
+                }
+            }
+        } else { duneDrop("scales"); duneDrop("split"); }
+        if (!g.puzzle || !g.cells) return;
+        scopeAll().forEach(([r, c]) => {
+            const cell = Game.cellEl(r, c), id = r + "," + c;
+            if (!cell) return;
+            const under = !!(f && f.dig && f.dig.has(id));
+            if (under && !cell.classList.contains("sanded")) cell.style.setProperty("--brush", f.dig.get(id).toFixed(2));
+            fxSet(cell, "sanded", under);
+        });
+    }
+    function duneClear() { for (const k of Object.keys(duneEls)) duneDrop(k); }
+    // ---- The Lava Beast: rock, crystal and fire ----
+    // Boulders dropped on your board that you drag off, a prism that copies your typing into the opposite square, a
+    // magma heart to strike on its beat, and a fault that slides the two halves of the board apart.
+    const BOULDER = '<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="52" cy="88" rx="40" ry="9" fill="rgba(20,4,0,.45)"/><path d="M14 36L32 11L63 7L87 25L95 55L82 81L53 93L22 86L6 62Z" fill="#6b5146" stroke="#241410" stroke-width="3.5" stroke-linejoin="round"/>'
+        + '<path d="M32 11L46 34L14 36ZM63 7L72 30L46 34ZM87 25L72 30L80 58L95 55Z" fill="#8d6f60"/><path d="M14 36L46 34L36 62L6 62ZM36 62L58 66L53 93L22 86Z" fill="#57413a"/>'
+        + '<path class="bd-vein" d="M46 34L55 50L48 56L58 66L72 72L82 81M55 50L72 45L80 58M36 62L24 70" fill="none" stroke="#ff8a2a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 22L44 18M66 17L77 25" stroke="#c9ab98" stroke-width="3" stroke-linecap="round"/></svg>';
+    const PRISM = '<svg viewBox="0 0 100 100" aria-hidden="true"><g class="pz-turn"><path d="M50 4L74 30L50 96L26 30Z" fill="rgba(120,220,255,.72)" stroke="#0e5a7a" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 4L60 30L50 96L40 30Z" fill="rgba(224,250,255,.85)"/><path d="M26 30H74" stroke="#0e5a7a" stroke-width="2"/></g>'
+        + [[10, 54, -34], [90, 54, 34], [18, 18, -52], [82, 18, 52]].map(([x, y, a]) => `<path class="pz-chip" d="M${x} ${y - 11}l5 11-5 11-5-11Z" fill="#9fe8ff" stroke="#0e5a7a" stroke-width="1.5" transform="rotate(${a} ${x} ${y})"/>`).join("") + "</svg>";
+    const HEART = '<i class="mh-ring"></i><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 92C14 68 4 46 14 28C24 11 43 14 50 28C57 14 76 11 86 28C96 46 86 68 50 92Z" fill="#8a1c0c" stroke="#2a0602" stroke-width="4" stroke-linejoin="round"/>'
+        + '<path d="M50 82C24 64 16 46 22 34C29 22 43 25 50 38C57 25 71 22 78 34C84 46 76 64 50 82Z" fill="#ff5a1f"/><path class="mh-vein" d="M50 38L40 52L54 58L44 72M50 38L66 46L62 60M40 52L26 48" fill="none" stroke="#ffe08a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b></b>';
+    const BEAT = 1400;                                                       // the Magma Heart's beat, in milliseconds
+    const squaresOf = rock => [[0, 0], [0, 1], [1, 0], [1, 1]].map(([y, x]) => [rock.r + y, rock.c + x]).filter(([r, c]) => Game.state.puzzle.solution[r][c] !== ".");
+    const underRock = id => !!(fight && fight.boulders && fight.boulders.some(rock => squaresOf(rock).some(([r, c]) => r + "," + c === id)));
+    // where the rocks come down: the two-by-two patches with the most of your letters, clear of each other
+    function dropRocks(count) {
+        const g = Game.state, n = g.puzzle.size, loose = new Set<any>(looseLetters().map(([r, c]) => r + "," + c)), spots = [];
+        for (let r = 0; r < n - 1; r++) for (let c = 0; c < n - 1; c++) {
+            const rock = { r, c }, cells = squaresOf(rock);
+            if (cells.length >= 2) spots.push({ r, c, worth: cells.filter(([y, x]) => loose.has(y + "," + x)).length + cells.length * 0.1 + Math.random() * 0.4 });
+        }
+        const out = [];
+        for (const s of spots.sort((a, b) => b.worth - a.worth)) if (out.length < count && out.every(o => Math.abs(o.r - s.r) > 1 || Math.abs(o.c - s.c) > 1)) out.push({ r: s.r, c: s.c, id: "rock" + out.length });
+        return out;
+    }
+    function rollAway(rock, el, dx, dy) {
+        const f = fight;
+        if (!fightOn() || !f.boulders || !f.boulders.includes(rock)) return;
+        f.boulders = f.boulders.filter(x => x !== rock);
+        delete duneEls[rock.id];
+        const far = 420, len = Math.max(1, Math.hypot(dx, dy));
+        el.style.pointerEvents = "none";
+        if (U.motion() === "still") el.remove();
+        else el.animate([{ transform: `translate(${dx}px, ${dy}px)`, opacity: 1 }, { transform: `translate(${dx + dx / len * far}px, ${dy + dy / len * far + 160}px) rotate(${dx < 0 ? -420 : 420}deg)`, opacity: 0 }], { duration: 700, easing: "cubic-bezier(.3, .1, .7, 1)", fill: "forwards" }).onfinish = () => el.remove();
+        Sound.tone({ f: 130, f2: 55, d: 0.5, v: 0.16, type: "triangle", boss: true });
+        if (!f.boulders.length) { f.boulders = null; f.me.boulder = 0; floatText("Boulders rolled clear 🪨"); }
+        applyMe(); drawFight();
+    }
+    function makeRock(rock) {
+        const el = U.el("button", { type: "button", class: "lava-boulder", "aria-label": "A boulder: drag it off your board", html: BOULDER + "<span>Drag Off</span>" });
+        let from = null;
+        el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); from = { x: e.clientX, y: e.clientY }; try { el.setPointerCapture(e.pointerId); } catch (err) { /* a made-up pointer */ } el.classList.add("held"); Sound.tone({ f: 75, f2: 60, d: 0.2, v: 0.12, type: "triangle", boss: true }); });
+        el.addEventListener("pointermove", e => { if (from) el.style.transform = `translate(${(e.clientX - from.x) / U.zoom()}px, ${(e.clientY - from.y) / U.zoom()}px)`; });
+        const drop = e => {
+            if (!from) return;
+            const dx = (e.clientX - from.x) / U.zoom(), dy = (e.clientY - from.y) / U.zoom(), b = document.getElementById("board").getBoundingClientRect();
+            from = null;
+            el.classList.remove("held");
+            if (e.type === "pointerup" && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)) rollAway(rock, el, dx, dy);
+            else el.style.transform = "";
+        };
+        el.addEventListener("pointerup", drop);
+        el.addEventListener("pointercancel", drop);
+        el.addEventListener("click", e => e.stopPropagation());
+        el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); rollAway(rock, el, 200, 40); } });
+        return el;
+    }
+    // Crystal Prism: what you type lands in the square opposite too
+    function refract(row, col, letter) {
+        const g = Game.state, n = g.puzzle.size, r = n - 1 - row, c = n - 1 - col, safe = safeCells();
+        if ((r === row && c === col) || g.puzzle.solution[r][c] === "." || Game.isLocked(r, c) || safe.has(r + "," + c) || g.letters[r][c] === letter) return;
+        bossWipe([[r, c, letter]]);
+        const a = Game.cellEl(row, col), b = Game.cellEl(r, c);
+        if (a && b) Spells.play("prismbeam", { cells: [{ el: a }, { el: b }], area: b });
+        Sound.tone({ f: 1760, f2: 2350, d: 0.12, v: 0.035, type: "sine", boss: true });
+    }
+    // Magma Heart: struck on the beat it cracks; struck off the beat it burns you; left alone it burns you anyway
+    const offBeat = h => { const into = (performance.now() - h.t0) % BEAT; return Math.min(into, BEAT - into); };
+    function burnSome(count) {
+        const gone = some(looseLetters(), count);
+        if (!gone.length) return;
+        bossWipe(gone.map(([r, c]) => [r, c, ""]));
+        gone.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) Powers.aura(el, ["🔥", "✨"], "rise", 5, 500); });
+    }
+    function strikeHeart() {
+        const f = fight, h = f && f.heart;
+        if (!fightOn() || !h) return;
+        if (performance.now() - h.last < 500) return;
+        h.last = performance.now();
+        if (offBeat(h) > (f.buff.armor > 0 ? 360 : 270)) {
+            if (duneEls.heart) U.restart(duneEls.heart, "missed");
+            Sound.tone({ f: 150, f2: 90, d: 0.25, v: 0.14, type: "triangle", boss: true });
+            burnSome(1);
+            floatText("Off the beat!", false);
+            return;
+        }
+        if (duneEls.heart) U.restart(duneEls.heart, "cracked");
+        Sound.tone({ f: 988, f2: 740, d: 0.2, v: 0.1, type: "triangle", boss: true });
+        if (--h.hits > 0) { drawCave(); return; }
+        f.heart = null; f.me.heart = 0;
+        duneDrop("heart", "burst");
+        bossStun(2.5);
+        floatText("The magma heart shattered (2.5s stun)");
+        applyMe(); drawFight();
+    }
+    // Fault Line: the ground splits across the middle. The rows above slide one way, the rows below the other, and
+    // whatever is pushed off the edge is gone
+    function fault(step, lowerOnly) {
+        const g = Game.state, n = g.puzzle.size, safe = safeCells(), mid = Math.floor(n / 2), sets = [];
+        for (let r = lowerOnly ? mid : 0; r < n; r++) {
+            const lane = [...Array(n).keys()].filter(c => g.puzzle.solution[r][c] !== "." && !Game.isLocked(r, c) && !safe.has(r + "," + c));
+            const was = lane.map(c => g.letters[r][c]), way = r < mid ? -step : step;
+            lane.forEach((c, i) => { const ch = was[i - way] || ""; if (ch !== was[i]) sets.push([r, c, ch]); });
+        }
+        bossWipe(sets);
+        if (U.motion() !== "still") for (const [r, c] of sets) { const el = Game.cellEl(r, c); if (el) el.animate([{ translate: `${r < mid ? 60 : -60}% 0` }, { translate: "0 0" }], { duration: 480, easing: "cubic-bezier(.2, 1.5, .4, 1)" }); }
+    }
+    function caveTick(f, g) {
+        if (f.lava && f.lava.size && !(f.me.lavacols > 0)) {                 // Lava Columns: a column still hot at the end burns
+            const safe = safeCells(), hot = looseLetters().filter(([r, c]) => f.lava.has(c) && !safe.has(r + "," + c));
+            f.lava = null;
+            if (hot.length) {
+                bossWipe(hot.map(([r, c]) => [r, c, ""]));
+                hot.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) U.restart(el, "scorched"); });
+                FX.shake(9, 320);
+                floatText("The hot columns burned your letters", false);
+            }
+        }
+        if (f.boulders && !(f.me.boulder > 0)) {                             // still sitting there: what's under is crushed
+            const crushed = f.boulders.flatMap(squaresOf).filter(([r, c]) => !Game.isLocked(r, c) && !safeCells().has(r + "," + c));
+            f.boulders.forEach(rock => duneDrop(rock.id, "sunk-in"));
+            f.boulders = null;
+            bossWipe(crushed.map(([r, c]) => [r, c, ""]));
+            FX.shake(12, 420);
+            Sound.tone({ f: 80, f2: 35, d: 0.7, v: 0.3, type: "triangle", boss: true });
+        }
+        const h = f.heart;
+        if (h && !(f.me.heart > 0)) { f.heart = null; duneDrop("heart"); }
+        else if (h) {
+            const beat = Math.floor((performance.now() - h.t0) / BEAT);
+            if (beat > h.beat) {
+                h.beat = beat;
+                [0, 0.13].forEach((t, i) => Sound.tone({ t, f: 70 - i * 12, f2: 40, d: 0.16, v: 0.2 - i * 0.07, type: "sine", boss: true }));
+                if (beat % 3 === 0) { burnSome(f.buff.armor > 0 ? 1 : 2); FX.shake(5, 200); }
+            }
+        }
+    }
+    function drawCave() {
+        const f = fight, g = Game.state;
+        const rocks = f && f.boulders && g.cells ? f.boulders : [];
+        for (const rock of rocks) {
+            const el = duneEl(rock.id, () => makeRock(rock));
+            if (!el) continue;
+            const a = onWrap(el.parentNode, Game.cellEl(rock.r, rock.c)), z = onWrap(el.parentNode, Game.cellEl(rock.r + 1, rock.c + 1)), sig = [a.x, a.y, z.x, z.w].map(v => v.toFixed(3)).join();
+            if (el.dataset.at !== sig) { el.dataset.at = sig; Object.assign(el.style, { left: (a.x - a.w / 2) * 100 + "%", top: (a.y - a.h / 2) * 100 + "%", width: (z.x + z.w / 2 - a.x + a.w / 2) * 100 + "%", height: (z.y + z.h / 2 - a.y + a.h / 2) * 100 + "%" }); }
+        }
+        for (const key of Object.keys(duneEls)) if (key.startsWith("rock") && !rocks.some(x => x.id === key)) duneDrop(key);
+        if (f && f.me.prism > 0) duneEl("prism", () => U.el("div", { class: "lava-prism", "aria-hidden": "true", html: PRISM }));
+        else duneDrop("prism", "burst");
+        if (f && f.heart) {
+            const el = duneEl("heart", () => {
+                const b = pressable(U.el("button", { type: "button", class: "magma-heart", html: HEART }), strikeHeart);
+                b.style.setProperty("--beat", BEAT + "ms");
+                b.style.setProperty("--late", -((performance.now() - f.heart.t0) % BEAT) + "ms");
+                return b;
+            });
+            if (el) { const say = "×" + f.heart.hits, tag = el.querySelector("b"); if (tag.textContent !== say) { tag.textContent = say; el.setAttribute("aria-label", `Magma heart: strike it on the beat ${f.heart.hits} times`); } }
+        } else duneDrop("heart");
+        if (!g.puzzle || !g.cells) return;
+        scopeAll().forEach(([r, c]) => { const cell = Game.cellEl(r, c); if (cell) fxSet(cell, "under-rock", !!(f && f.boulders && underRock(r + "," + c))); });
+    }
+
+    // the secret bosses' moves that run on the fight's clock
+    function secretTick(f, g, dt) {
+        if (f.me.quicksand > 0 && f.sands && f.sands.size) {
+            const now = performance.now(), safe = safeCells();
+            for (const [id, s] of [...f.sands]) {
+                const [r, c] = id.split(",").map(Number);
+                if (safe.has(id) || Game.isLocked(r, c) || g.letters[r][c] !== s.ch) f.sands.delete(id);
+                else if (now > s.until) { f.sands.delete(id); bossWipe([[r, c, ""]]); }
+            }
+        }
+        if (f.hourOn && !(f.me.hourglass > 0)) { f.hourOn = false; bossGain(f.buff.armor > 0 ? 3 : 6); floatText("The sand ran out", false); }
+        if (f.me.fuse > 0 && f.fuseCells && (f.fuseAcc = (f.fuseAcc || 0) + dt) >= (f.world === "cave" ? 1 : 2)) {
+            f.fuseAcc = 0;
+            while (f.fuseAt < f.fuseCells.length) {
+                const [r, c] = f.fuseCells[f.fuseAt++];
+                if (g.letters[r][c] && !Game.isLocked(r, c)) { bossWipe([[r, c, ""]]); break; }
+            }
+            if (f.fuseAt >= f.fuseCells.length) f.me.fuse = 0;
+        }
+    }
+    // A boss's mess never snaps away. fxSet turns an effect's class on or off; as it comes off, whatever it drew over
+    // the element (its ::before and ::after) is left behind for a moment as a ghost that fades and lifts away, and a
+    // letter it was hiding settles back in. (Flips, tilts and filters glide back by themselves: campaign.css.)
+    const GHOST_PROPS = ["position", "top", "left", "width", "height", "background", "border", "borderRadius", "boxShadow", "opacity", "transform", "transformOrigin", "filter", "clipPath", "mixBlendMode", "zIndex", "color", "font", "display", "alignItems", "justifyContent", "textAlign", "lineHeight", "padding", "boxSizing", "outline"];
+    function ghostOff(el, host = el) {
+        if (U.motion() === "still" || !el.offsetParent) return;
+        const left = [];
+        for (const p of ["::before", "::after"]) {
+            const cs = getComputedStyle(el, p);
+            if (!cs.content || cs.content === "none" || cs.content === "normal" || cs.display === "none" || +cs.opacity < 0.05) continue;
+            const g = document.createElement("i");
+            g.className = "heal-ghost";
+            g.setAttribute("aria-hidden", "true");
+            for (const k of GHOST_PROPS) g.style[k] = cs[k];
+            const text = /^"(.*)"$/.exec(cs.content);
+            if (text) g.textContent = text[1];
+            left.push(g);
+        }
+        for (const g of left) { host.append(g); setTimeout(() => g.remove(), 750); }
+    }
+    function fxSet(el, cls, on) {
+        on = !!on;
+        if (el.classList.contains(cls) === on) return;
+        const before = !on && [getComputedStyle(el, "::before").content, getComputedStyle(el, "::after").content].join();
+        if (!on) ghostOff(el);
+        el.classList.toggle(cls, on);
+        if (!on && el.classList.contains("cell") && before) U.restart(el, "healed");
+    }
+    // the board's own covers (floods, dark, ink, static...) belong to the wrap round it, drawn by the area's class
+    function areaSet(area, cls, on) {
+        if (!on && area.classList.contains(cls)) { const wrap = area.querySelector(".board-wrap"); if (wrap) ghostOff(wrap); }
+        area.classList.toggle(cls, !!on);
+    }
+    function applyMe() {
+        const f = fight, m = f ? f.me : {}, on = k => m[k] > 0;
+        const area = boardArea(), clues = document.querySelector(".clues"), board = document.getElementById("board");
+        if (!area || !board) return;
+        area.classList.toggle("fx-blind", on("ink"));
+        clues.classList.toggle("fx-blind", on("ink"));
+        for (const k of AREA_FX) areaSet(area, "fx-" + k, on(k));
+        drawForge();
+        drawSea();
+        drawDunes();
+        drawCave();
+        drawGlitch();
+        board.classList.toggle("fx-smudge", on("sour"));
+        board.classList.toggle("fx-frozen", on("freeze"));
+        board.classList.toggle("fx-wilt", on("drain"));
+        // progress protects you: the flood stops at your finished words, the shaking and the tide ease off as you solve
+        const safe = safeCells(), pct = myPct(), size = Game.state.puzzle ? Game.state.puzzle.size : 5, rows = doneAcrossRows();
+        // Flash Flood rises over its whole duration and can cover the entire board. Each finished Across word in the
+        // bottom half holds it back by a third
+        if (on("halffog")) {
+            f.floodMax = Math.max(f.floodMax || 0, m.halffog);
+            const low = [...rows].filter(r => r >= size - Math.ceil(size / 2)).length;
+            // it rises until 5 seconds are left, then stays at its height for those 5 seconds
+            const rise = 25 + 75 * Math.min(1, (f.floodMax - m.halffog) / Math.max(1.5, f.floodMax - FLOOD_HOLD)), dammed = Math.max(0, 100 - 34 * low);
+            setVar(area, "--flood", Math.min(rise, dammed).toFixed(1) + "%");
+            area.classList.toggle("flood-dammed", dammed < rise);
+        } else if (f) { f.floodMax = 0; area.classList.remove("flood-dammed"); }
+        setVar(area, "--jit", Math.max(0.45, 1 - 0.55 * pct).toFixed(2));
+        setVar(area, "--tide", (46 * Math.max(0, 1 - rows.size / 3)).toFixed(1) + "%");     // 3 finished rows hold it still
+        setVar(area, "--lr", (46 + 12 * ((f && f.lightsBonus) || 0)) + "px");
+        if (f && !on("lights")) f.lightsBonus = 0;
+        clues.classList.toggle("fx-petals", on("petals"));
+        if (Game.state.clueItems) for (const [entry, li] of Game.state.clueItems) li.classList.toggle("wrapped", on("wraps") && !!f.wrapped && f.wrapped.includes(entry));
+        area.classList.toggle("fx-undertow", on("undertow"));
+        if (on("undertow")) area.dataset.under = f.underDir === "across" ? "Across" : "Down"; else if (area.dataset.under) delete area.dataset.under;
+        flareEl.classList.toggle("on", on("flare"));
+        if (on("darkcreep")) setVar(area, "--dark", Math.min(0.97, 1 - m.darkcreep / Math.max(1, f.darkMax || m.darkcreep)).toFixed(2));
+        // the Cursed Angel: wings closing over the sides, the drifting light, the stolen clues, the rows its rays aim at
+        if (on("wings")) {
+            const n = Game.state.puzzle ? Game.state.puzzle.size : 5, closed = Math.min(Math.floor((n - 1) / 2), 1 + Math.floor((f.wingsMax - m.wings) / 3.5));
+            setVar(area, "--wing", (Math.max(0, closed - (f.wingsBack || 0)) / n * 100).toFixed(1) + "%");
+        }
+        if (on("holylight") && f.holy) {
+            setVar(area, "--hx", (f.holy.x * 100).toFixed(1) + "%");
+            setVar(area, "--hy", (f.holy.y * 100).toFixed(1) + "%");
+            setVar(area, "--hr", (46 * (1 - (f.holyShrink || 0) / 3) + 8).toFixed(1) + "%");
+        }
+        drawDecree(on("decree") ? f.decree : null, f);
+        document.querySelectorAll(".clues .clue-col").forEach((col, i) => col.classList.toggle("stolen", on("scripture") && f.stolenDir === (i === 0 ? "across" : "down")));
+        const cb = document.getElementById("clue-bar");
+        if (cb) cb.classList.toggle("fx-stolen", on("scripture") && Game.state.direction === f.stolenDir);
+        // the clue text tricks end: put the clues back
+        if (savedClues && !CLUE_TRICKS.some(on)) {
+            if (f) f.fixedClues = null;
+            document.querySelectorAll(".clues .clue-text").forEach((n, i) => { if (savedClues[i] != null && n.textContent !== savedClues[i]) { n.textContent = savedClues[i]; U.restart(n, "healed"); } });
+            savedClues = null;
+            Game.render();
+        }
+        if (on("mirageclue") || savedClues) fixClueBar();
+        else if (f) f.mirage = null;
+        // squares: snow, thorns, folds, confetti, gum, ghost and masked letters, the bomb
+        const glitches = openGlitches(), slid = shiftOpen() ? new Set<any>(f.shifted.cells.map(([r, c]) => r + "," + c)) : null;
+        const g = Game.state;
+        if (g.puzzle && g.cells) scopeAll().forEach(([r, c]) => {
+            const cell = Game.cellEl(r, c), id = r + "," + c;
+            if (!cell) return;
+            cell.classList.toggle("safe", safe.has(id));
+            fxSet(cell, "snowed", (on("whiteout") || on("avalanche")) && !!f.snow && f.snow.has(id));
+            fxSet(cell, "lava-col", on("lavacols") && !!f.lava && f.lava.has(c));
+            fxSet(cell, "prickly", on("pinecones") && !!f.prickly && f.prickly.has(id));
+            fxSet(cell, "barnacled", !!f.barn && f.barn.has(id));
+            fxSet(cell, "buried", !!f.stash && f.stash.has(id));
+            fxSet(cell, "crusted", !!f.crust && f.crust.has(id));
+            const slag = f.slag && f.slag.get(id);
+            fxSet(cell, "slagged", !!slag);
+            if (slag) { if (cell.dataset.slag !== slag.ch) cell.dataset.slag = slag.ch; } else if (cell.dataset.slag) delete cell.dataset.slag;
+            fxSet(cell, "sinking", on("quicksand") && !!f.sands && f.sands.has(id));
+            fxSet(cell, "fusing", on("fuse") && !!f.fuseCells && f.fuseCells.slice(f.fuseAt).some(([r2, c2]) => r2 === r && c2 === c));
+            fxSet(cell, "sunk", on("sinkhole") && !!f.sink && f.sink.has(id));
+            fxSet(cell, "thorny", !!(f && f.thorns && f.thorns.cells.has(id)));
+            fxSet(cell, "folded", on("crumple") && !!f.folds && f.folds.has(id));
+            fxSet(cell, "piled", on("confetti") && !!f.piles && f.piles.has(id));
+            fxSet(cell, "gummed", !!(f && f.gum && f.gum.cells.has(id)));
+            fxSet(cell, "bombed", !!(f && f.bombAt && f.bombAt.r === r && f.bombAt.c === c));
+            fxSet(cell, "bomb-zone", !!(f && f.bombAt && Math.abs(f.bombAt.r - r) <= 2 && Math.abs(f.bombAt.c - c) <= 2));
+            fxSet(cell, "glitch-open", glitches.has(id));
+            fxSet(cell, "shift-open", !!slid && slid.has(id));
+            fxSet(cell, "ray-target", !!(f && f.pending && f.pending.kind === "judgment" && f.rays && f.rays.includes(r)));
+            fxSet(cell, "x-target", !!(f && f.pending && f.pending.kind === "overload" && f.xbeam && Math.abs(r - f.xbeam[0]) === Math.abs(c - f.xbeam[1])));
+            fxSet(cell, "lance-target", !!(f && f.pending && f.pending.kind === "lance" && f.lanceCol === c));
+            fxSet(cell, "scan-safe", on("sweep") && !!f.scan && f.scan.safe.has(r) && r > f.scan.row);
+            fxSet(cell, "reel-held", !!f && !!f.reels && f.reels.has(id));
+            fxSet(cell, "frag-home", !!f && !!f.frags && f.frags.some(s => s.r === r && s.c === c));
+            setVar(cell, "--sx", on("shatter") ? ((r % 2 ? 1 : -1) * (6 + (c % 3) * 3)) + "px" : "0px");
+            fxSet(cell, "shattered", on("shatter"));
+            // Haunting: fake letters in empty squares that look exactly like real ones
+            const ghost = cell.querySelector(".ghost-ltr");
+            if (on("haunting") && !g.letters[r][c] && !(f.banished && f.banished.has(id))) { if (!ghost) cell.appendChild(U.el("span", { class: "ghost-ltr", text: String.fromCharCode(65 + Math.floor(Math.random() * 26)) })); }
+            else if (ghost) { ghost.remove(); U.restart(cell, "healed"); }
+            // Corrupted Font: your letters show as other letters. Event Horizon: vowels vanish from view
+            const ltr = g.letters[r][c], shown = cell.querySelector(".mask-ltr");
+            const keep = safe.has(id) || (f && f.decoded && f.decoded.has(id));                // finished words (and decoded letters) show through
+            const fake = keep ? null : on("mask") && ltr ? String.fromCharCode(65 + (ltr.charCodeAt(0) - 65 + 7) % 26) : on("vowels") && "AEIOU".includes(ltr) ? " " : null;
+            if (fake != null && ltr) { if (!shown) cell.appendChild(U.el("span", { class: "mask-ltr", text: fake })); else if (shown.textContent !== fake) shown.textContent = fake; cell.classList.add("masked"); }
+            else { if (shown) { shown.remove(); U.restart(cell, "healed"); } cell.classList.remove("masked"); }
+        });
+        // Lights Out: a small circle of light around your cursor
+        if (on("lights") && g.cells) {
+            const cell = Game.cellEl(g.row, g.col), wrap = document.querySelector(".board-wrap");
+            if (cell && wrap) {
+                const a = cell.getBoundingClientRect(), w = wrap.getBoundingClientRect(), z = U.zoom();
+                setVar(area, "--lx", Math.round((a.left + a.width / 2 - w.left) / z) + "px");
+                setVar(area, "--ly", Math.round((a.top + a.height / 2 - w.top) / z) + "px");
+            }
+        }
+        syncSlots();
+        if (!on("minion")) removeMinion();
+        for (const b of [...birds]) if (b.puzzle !== Game.state.puzzle) dropBird(b);
+        if (birds.length && !on("ascend") && !on("thieves")) for (const b of [...birds]) if (b.held) flyAway(b);
+    }
+    // ---- Supercharged Glitch: the machine's own tricks ----
+    // A hijacked cursor that locks onto your word, keys swapped in pairs, a scan line that deletes from rows you haven't
+    // vouched for, a download of your letters, letters set spinning like reels, and letters torn into shards.
+    const glitchSound = (f, f2, d = 0.16, v = 0.09, type = "sine", t = 0) => Sound.tone({ t, f, f2, d, v, type, boss: true });
+    const rightLoose = () => looseLetters().filter(([r, c]) => Game.state.letters[r][c] === Game.state.puzzle.solution[r][c]);
+    // letters worth taking, unfinished words first
+    function prize(count) {
+        const safe = safeCells(), open = rightLoose(), free = open.filter(([r, c]) => !safe.has(r + "," + c)), held = open.filter(([r, c]) => safe.has(r + "," + c));
+        return [...some(free, count), ...some(held, count)].slice(0, count);
+    }
+    const diagonals = ([row, col]) => scopeAll().filter(([r, c]) => Math.abs(r - row) === Math.abs(c - col));
+    // the square whose two diagonals hold the most of your letters
+    function crossSpot() {
+        const g = Game.state;
+        let best = null, most = -1;
+        for (const at of scopeAll()) {
+            const n = diagonals(at).filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c)).length + Math.random() * 0.6;
+            if (n > most) { most = n; best = at; }
+        }
+        return best;
+    }
+    function bossLoseDiagonals() {
+        const n = fight.letters.length, hit = bossFilled().filter(([r, c]) => r === c || r + c === n - 1);
+        wipe(hit, true); refreshDone();
+        return hit.length;
+    }
+    // Key Swap: pairs made from the letters you still need most
+    function swapPairs(count) {
+        const g = Game.state, need = {};
+        scopeAll().forEach(([r, c]) => { if (g.letters[r][c] !== g.puzzle.solution[r][c]) need[g.puzzle.solution[r][c]] = (need[g.puzzle.solution[r][c]] || 0) + 1 + Math.random(); });
+        const ranked = [...Object.keys(need).sort((a, b) => need[b] - need[a]), ...some([..."EAOTRSLNIC"], 10)];
+        const picked = [...new Set<any>(ranked)].slice(0, count * 2), pairs = {};
+        for (let i = 0; i + 1 < picked.length; i += 2) { pairs[picked[i]] = picked[i + 1]; pairs[picked[i + 1]] = picked[i]; }
+        return pairs;
+    }
+    const swapped = key => (fight && fight.me.keyswap > 0 && fight.swap ? fight.swap[key] || null : null);
+    function startReels(f, count) {
+        const g = Game.state;
+        const empties = scopeAll().filter(([r, c]) => !g.letters[r][c] && !Game.isLocked(r, c));
+        const spots = [...prize(count), ...some(empties, count)].slice(0, count);
+        if (!spots.length) return;
+        f.reels = new Map<any, any>(spots.map(([r, c]) => {
+            const ch = g.puzzle.solution[r][c], others = some([..."ABCDEFGHIKLMNOPRSTUWY"].filter(x => x !== ch), 2);
+            return [r + "," + c, { r, c, faces: some([ch, ...others], 3), i: Math.floor(Math.random() * 3), acc: Math.random() * 0.4, every: f.buff.armor > 0 ? 0.85 : 0.6 }];
+        }));
+        Game.setLetters(spots.map(([r, c]) => [r, c, ""]));
+        f.unmarked = true;                                                   // (no clicking them back: stop the reel)
+    }
+    function stopReel(id) {
+        const f = fight, reel = f && f.reels && f.reels.get(id);
+        if (!fightOn() || !reel) return;
+        const face = reel.faces[reel.i % 3], good = face === Game.state.puzzle.solution[reel.r][reel.c];
+        f.reels.delete(id);
+        duneDrop("reel" + id, good ? "burst" : "leaving");
+        if (good) { Game.fillCells([[reel.r, reel.c]]); glitchSound(1175, 1568, 0.22, 0.1); }
+        else { Game.setLetters([[reel.r, reel.c, face]]); glitchSound(220, 150, 0.25, 0.12, "triangle"); floatText(`It stopped on ${face}`, false); }
+        if (!f.reels.size) { f.reels = null; f.me.reels = 0; }
+        applyMe(); drawFight();
+    }
+    // Hard Defrag: shards of your letters scattered over the board, each to be dragged back to its own square
+    function startFrags(f, count) {
+        const g = Game.state, spots = prize(count);
+        if (!spots.length) return;
+        const cells = some(scopeAll().filter(([r, c]) => !spots.some(([y, x]) => y === r && x === c)), spots.length), n = g.puzzle.size;
+        f.frags = spots.map(([r, c], i) => {
+            const [y, x] = cells[i] || [i, n - 1 - i];
+            return { key: "frag" + r + "-" + c, r, c, ch: g.letters[r][c], x: (x + 0.5) / n, y: (y + 0.5) / n, tilt: Math.round(U.rand(-28, 28)), cut: i % 4 };
+        });
+        Game.setLetters(spots.map(([r, c]) => [r, c, ""]));
+        f.unmarked = true;
+    }
+    function makeShard(s) {
+        const el = U.el("button", { type: "button", class: "gl-shard cut" + s.cut, "aria-label": `Shard of the letter ${s.ch}: drag it back to its square`, html: `<i></i><b>${s.ch}</b>` });
+        Object.assign(el.style, { left: s.x * 100 + "%", top: s.y * 100 + "%" });
+        el.style.setProperty("--tilt", s.tilt + "deg");
+        let held = false, last = null, rolling = 0;
+        const spot = e => { last = { clientX: e.clientX, clientY: e.clientY }; const w = (el.parentNode as Element).getBoundingClientRect(); s.x = U.clamp((e.clientX - w.left) / w.width, 0.04, 0.96); s.y = U.clamp((e.clientY - w.top) / w.height, 0.02, 0.98); Object.assign(el.style, { left: s.x * 100 + "%", top: s.y * 100 + "%" }); };
+        // on a small screen the shard's home may be under the keyboard: dragging it down onto the keyboard scrolls the page
+        const roll = () => {
+            if (!held || !el.isConnected) return;
+            const keys = document.getElementById("keyboard").getBoundingClientRect(), floor = keys.height ? keys.top : innerHeight;
+            const way = !last ? 0 : last.clientY > floor - 6 ? 5 : last.clientY < 46 ? -5 : 0;
+            if (way) { const was = scrollY; scrollBy(0, way); if (scrollY !== was) spot(last); }
+            rolling = requestAnimationFrame(roll);
+        };
+        el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); held = true; last = null; el.classList.add("held"); try { el.setPointerCapture(e.pointerId); } catch (err) { /* a made-up pointer */ } glitchSound(660, 880, 0.08, 0.05); cancelAnimationFrame(rolling); roll(); });
+        el.addEventListener("pointermove", e => { if (held) spot(e); });
+        const drop = e => {
+            if (!held) return;
+            held = false; el.classList.remove("held");
+            homeShard(e.clientX, e.clientY, s);
+        };
+        el.addEventListener("pointerup", drop);
+        el.addEventListener("pointercancel", () => { held = false; el.classList.remove("held"); });
+        el.addEventListener("click", e => e.stopPropagation());
+        // by keyboard: Enter sends it home
+        el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); homeShard(null, null, s); } });
+        return el;
+    }
+    function homeShard(x, y, s) {
+        const f = fight;
+        if (!fightOn() || !f.frags) return;
+        const under = h => { const el = Game.cellEl(h.r, h.c); if (!el) return false; const b = el.getBoundingClientRect(), m = b.width * 0.3; return x >= b.left - m && x <= b.right + m && y >= b.top - m && y <= b.bottom + m; };
+        const home = x == null ? s : f.frags.find(h => h.ch === s.ch && under(h));
+        if (!home) { if (f.frags.some(under)) { floatText("That shard belongs somewhere else", false); glitchSound(240, 170, 0.18, 0.09, "triangle"); } return; }
+        if (home !== s) { const spare = { r: s.r, c: s.c }; Object.assign(s, { r: home.r, c: home.c }); Object.assign(home, spare); }
+        f.frags = f.frags.filter(h => h !== s);
+        duneDrop(s.key, "burst");
+        Game.setLetters([[s.r, s.c, s.ch]]);
+        glitchSound(784, 1175, 0.18, 0.09);
+        if (!f.frags.length) { f.frags = null; f.me.frags = 0; floatText("Defragged! 🧩"); }
+        applyMe(); drawFight();
+        Game.checkWin();
+    }
+    function remoteFire(f, g) {
+        const rc = f.rc, e = rc.entry;
+        rc.entry = null; rc.wait = 0.9;
+        if (currentMyEntry() !== e) { bossLose(1); floatText("Dodged! It hits itself"); glitchSound(523, 1047, 0.2, 0.08); duneDrop("remote", "missed"); return; }
+        const cells = Game.cellsOf(e).filter(([r, c]) => !Game.isLocked(r, c));
+        const held = cells.filter(([r, c]) => g.letters[r][c]), count = f.buff.armor > 0 ? 1 : 3;
+        const sets = held.length ? some(held, count).map(([r, c]) => [r, c, ""]) : some(cells, 2).map(([r, c]) => [r, c, wrongLetter(g.puzzle.solution[r][c])]);
+        bossWipe(sets);
+        sets.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) Powers.aura(el, ["⚡", "▩"], "pop", 5, 500); });
+        duneDrop("remote", "burst");
+        FX.shake(8, 260);
+        glitchSound(150, 55, 0.35, 0.22, "triangle");
+        floatText("Remote hit your word", false);
+    }
+    function glitchTick(f, g, dt) {
+        if (f.rc && !(f.me.remote > 0)) { f.rc = null; duneDrop("remote"); }
+        else if (f.rc) {
+            const rc = f.rc;
+            if (!rc.entry) { if ((rc.wait -= dt) <= 0) { rc.entry = currentMyEntry(); rc.t = rc.len; glitchSound(740, 988, 0.1, 0.07); } }
+            else { const was = Math.ceil(rc.t); if ((rc.t -= dt) <= 0) remoteFire(f, g); else if (Math.ceil(rc.t) !== was) glitchSound(740 + (3 - was) * 140, null, 0.06, 0.07); }
+        }
+        if (f.swap && !(f.me.keyswap > 0)) f.swap = null;
+        if (f.scan && !(f.me.sweep > 0)) f.scan = null;
+        else if (f.scan) {
+            const sc = f.scan, n = g.puzzle.size;
+            sc.pos += sc.rate * dt;
+            while (sc.row < Math.min(n - 1, Math.floor(sc.pos))) {
+                const r = ++sc.row;
+                if (sc.safe.has(r)) continue;
+                const safe = safeCells(), here = looseLetters().filter(([y, x]) => y === r && !safe.has(y + "," + x)), gone = some(here, sc.bite);
+                if (!gone.length) continue;
+                bossWipe(gone.map(([y, x]) => [y, x, ""]));
+                gone.forEach(([y, x]) => { const el = Game.cellEl(y, x); if (el) Powers.aura(el, ["▩", "✨"], "rise", 4, 500); });
+                glitchSound(196, 98, 0.18, 0.13, "triangle");
+            }
+            if (sc.pos >= n + 0.3) { sc.pos = -0.7; sc.row = -1; sc.safe.clear(); glitchSound(1568, null, 0.2, 0.05); }
+        }
+        if (f.dl && !(f.me.download > 0)) { f.dl = null; duneDrop("download", "failed"); bossLose(2); floatText("Download failed! The boss loses 2"); }
+        else if (f.dl) {
+            if ((f.dl.v += f.dl.rate * dt) >= 1) {
+                const taken = prize(f.buff.armor > 0 ? 3 : 6);
+                f.dl = null; f.me.download = 0;
+                duneDrop("download", "burst");
+                bossWipe(taken.map(([r, c]) => [r, c, ""]));
+                taken.forEach(([r, c], i) => { const el = Game.cellEl(r, c), to = bossBoardEl(); if (el && to) setTimeout(() => Powers.fly(U.center(el), U.center(to), "▒", "arc", 600, "#23f0ff"), i * 70); });
+                for (let i = 0; i < taken.length; i++) { const empty = bossNextEmpty(); if (!empty) break; write(empty); }
+                refreshDone();
+                FX.shake(10, 340);
+                floatText(`Downloaded: ${taken.length} letters are the boss's now`, false);
+            }
+        }
+        if (f.reels && !(f.me.reels > 0)) { for (const id of f.reels.keys()) duneDrop("reel" + id); f.reels = null; floatText("The reels went blank", false); }
+        else if (f.reels) {
+            for (const [id, reel] of f.reels) {
+                if (g.letters[reel.r][reel.c]) { f.reels.delete(id); duneDrop("reel" + id); continue; }
+                if ((reel.acc += dt) >= reel.every) { reel.acc -= reel.every; reel.i++; }
+            }
+            if (!f.reels.size) { f.reels = null; f.me.reels = 0; }
+        }
+        if (f.frags && !(f.me.frags > 0)) { f.frags.forEach(s => duneDrop(s.key)); f.frags = null; floatText("The shards are gone", false); }
+        else if (f.frags) {
+            for (const s of f.frags.filter(s => g.letters[s.r][s.c])) duneDrop(s.key);
+            f.frags = f.frags.filter(s => !g.letters[s.r][s.c]);
+            if (!f.frags.length) { f.frags = null; f.me.frags = 0; }
+        }
+    }
+    let keysMarked = false;
+    function drawGlitch() {
+        const f = fight, g = Game.state, live = !!(f && g.cells && g.puzzle);
+        const box = (el, cells) => {                                         // lay an overlay over some squares
+            const spots = cells.map(([r, c]) => onWrap(el.parentNode, Game.cellEl(r, c)));
+            const l = Math.min(...spots.map(p => p.x - p.w / 2)), r = Math.max(...spots.map(p => p.x + p.w / 2)), t = Math.min(...spots.map(p => p.y - p.h / 2)), b = Math.max(...spots.map(p => p.y + p.h / 2));
+            const sig = [l, t, r, b].map(v => v.toFixed(3)).join();
+            if (el.dataset.at !== sig) { el.dataset.at = sig; Object.assign(el.style, { left: l * 100 + "%", top: t * 100 + "%", width: (r - l) * 100 + "%", height: (b - t) * 100 + "%" }); }
+        };
+        if (live && f.rc && f.rc.entry) {
+            const el = duneEl("remote", () => U.el("div", { class: "gl-remote", "aria-hidden": "true", html: '<i></i><i></i><i></i><i></i><b></b><svg viewBox="0 0 32 32"><path d="M8 3V25L14 19L18 29L23 27L19 18L27 17Z" fill="#fff" stroke="#14020c" stroke-width="2.5" stroke-linejoin="round"/></svg>' }));
+            if (el) {
+                box(el, Game.cellsOf(f.rc.entry));
+                const say = String(Math.max(1, Math.ceil(f.rc.t))), tag = el.querySelector("b");
+                if (tag.textContent !== say) tag.textContent = say;
+                el.classList.toggle("late", f.rc.t < 1.1);
+            }
+        } else duneDrop("remote");
+        if (live && f.swap && f.me.keyswap > 0) {
+            duneEl("keys", () => U.el("div", { class: "gl-keys", role: "status", "aria-label": "Keys swapped in pairs" }, ...Object.entries<any>(f.swap).filter(([a, b]) => a < b).map(([a, b]) => U.el("span", {}, U.el("kbd", { text: a }), U.el("i", { text: "⇄" }), U.el("kbd", { text: b })))));
+        } else duneDrop("keys");
+        // the on-screen keyboard says what each swapped key now types
+        const swaps = live && f.swap && f.me.keyswap > 0 ? f.swap : null;
+        if (swaps || keysMarked) {
+            keysMarked = !!swaps;
+            for (const k of document.querySelectorAll("#keyboard .key[data-key]")) {
+                const to = (swaps && swaps[k.dataset.key]) || "";
+                if ((k.dataset.swap || "") !== to) { if (to) k.dataset.swap = to; else delete k.dataset.swap; }
+            }
+        }
+        if (live && f.scan) {
+            const el = duneEl("scan", () => U.el("div", { class: "gl-scan", "aria-hidden": "true", html: "<i></i><b>SCANNING</b>" }));
+            if (el) { const a = onWrap(el.parentNode, Game.cellEl(0, 0)), z = onWrap(el.parentNode, Game.cellEl(g.puzzle.size - 1, 0)), k = (f.scan.pos + 0.5) / g.puzzle.size; el.style.top = ((a.y - a.h / 2) + (z.y + z.h / 2 - a.y + a.h / 2) * U.clamp(k, -0.02, 1.02)) * 100 + "%"; }
+        } else duneDrop("scan");
+        if (live && f.dl) {
+            const el = duneEl("download", () => U.el("div", { class: "gl-download", role: "meter", "aria-label": "Forced download", html: "<b></b><span><i></i></span>" }));
+            if (el) {
+                const k = U.clamp(f.dl.v, 0, 1), say = `Downloading Your Letters ${Math.floor(k * 100)}%`, head = el.querySelector("b");
+                if (head.textContent !== say) head.textContent = say;
+                el.querySelector("i").style.transform = `scaleX(${k.toFixed(3)})`;
+                el.classList.toggle("late", k > 0.72);
+            }
+        } else duneDrop("download");
+        if (live && f.reels) for (const [id, reel] of f.reels) {
+            const el = duneEl("reel" + id, () => pressable(U.el("button", { type: "button", class: "gl-reel", html: "<i></i><b></b><i></i>" }), () => stopReel(id)));
+            if (!el) continue;
+            box(el, [[reel.r, reel.c]]);
+            const face = reel.faces[reel.i % 3];
+            if (el.dataset.face !== face + reel.i) {
+                el.dataset.face = face + reel.i;
+                const [up, mid, down] = el.children;
+                up.textContent = reel.faces[(reel.i + 1) % 3]; mid.textContent = face; down.textContent = reel.faces[(reel.i + 2) % 3];
+                el.setAttribute("aria-label", `Spinning reel showing ${face}: click to stop it`);
+                U.restart(el, "tick");
+            }
+        }
+        if (live && f.frags) for (const s of f.frags) duneEl(s.key, () => makeShard(s));
+    }
+    // the Cannonball's blast: a 5x5 area round the square it sits on
+    const blastArea = (r, c) => [-2, -1, 0, 1, 2].flatMap(dr => [-2, -1, 0, 1, 2].map(dc => [r + dr, c + dc]));
+    function clearMe(keepShield = false) {
+        if (fight && !keepShield) { fight.me = {}; fight.thorns = null; }
+        const f = fight, m = f ? f.me : {};
+        f && Object.keys(m).forEach(k => { if (typeof m[k] === "number" && k !== "shield" && k !== "reflect") m[k] = 0; });
+        if (f) {
+            if (f.redPen) { Game.markCells(f.redPen, false); f.redPen = null; }
+            f.gum = null; f.bombAt = null; f.curse = null; f.snow = null; f.folds = null; f.piles = null; f.lie = null; f.mirage = null;
+            f.thorns = null; f.barn = null; f.molten = null; f.glitched = null; f.shifted = null; f.drips = [];
+            f.sink = null; f.prickly = null; f.lava = null; f.rootWord = null; f.holy = null;
+            // (Clear Water digs your buried letters back up)
+            if (keepShield && f.clam) Game.setLetters(f.clam.pearls.filter(([r, c]) => !Game.state.letters[r][c]));      // (and pearls come home)
+            if (keepShield && f.funnel) sendHome(f.funnel.held);
+            f.funnel = null; f.trem = null; f.dig = null; f.scales = null;
+            const dug = keepShield && f.stash ? [...f.stash].map(([id, s]) => [...id.split(",").map(Number), s.ch]) : [];
+            f.stash = null; f.crust = null; f.slag = null; f.trident = null; f.air = null; f.gasp = null; f.wave = null; f.eye = null; f.clam = null; f.sands = null; f.hourOn = null; f.wrapped = null; f.fuseCells = null; f.underDir = null;
+            if (dug.length) Game.setLetters(dug.filter(([r, c]) => !Game.state.letters[r][c]) as any);
+            // (Clear Water gives back what's spinning or in shards)
+            const loose = keepShield ? [...(f.reels ? [...f.reels.keys()].map(id => id.split(",").map(Number)) : []), ...(f.frags || []).map(s => [s.r, s.c])] : [];
+            f.rc = null; f.swap = null; f.scan = null; f.dl = null; f.reels = null; f.frags = null; f.xbeam = null;
+            if (loose.length) Game.setLetters(loose.filter(([r, c]) => !Game.state.letters[r][c]).map(([r, c]) => [r, c, Game.state.puzzle.solution[r][c]]));
+            f.boulders = null; f.heart = null; f.nuts = null; f.autoFix = null; f.autoDone = null; f.laser = null; f.cap = null; f.capMax = 0; f.drained = false; f.gz = null; f.fire = null; f.eggs = null; f.lings = null;
+        }
+        removeMinion();
+        removeBirds();
+        seaClear();
+        duneClear();
+        if (captchaEl) { captchaEl.remove(); captchaEl = null; }
+        if (gazeEl) { gazeEl.remove(); gazeEl = null; }
+        const area = boardArea(), board = document.getElementById("board"), clues = document.querySelector(".clues");
+        if (area) for (const k of [...area.classList]) if (k.startsWith("fx-")) areaSet(area, k, false);
+        if (clues) clues.classList.remove("fx-blind", "fx-petals");
+        document.querySelectorAll(".clues li.wrapped").forEach(n => n.classList.remove("wrapped"));
+        if (area) { delete area.dataset.under; area.classList.remove("gaze-open", "drained"); }
+        document.querySelectorAll(".clues .clue-col.stolen").forEach(n => n.classList.remove("stolen"));
+        const cbar = document.getElementById("clue-bar");
+        if (cbar) cbar.classList.remove("fx-stolen");
+        if (fight) fight.rays = null;
+        if (board) board.classList.remove("fx-smudge", "fx-frozen");
+        flareEl.classList.remove("on");
+        document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "cracked", "wyrmling", "buried", "crusted", "slagged", "anchored", "stormed", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "sanded", "under-rock", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong", "x-target", "scan-safe", "reel-held", "frag-home"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
+        document.querySelectorAll("#board .ghost-ltr, #board .mask-ltr").forEach(n => n.remove());
+        if (savedClues) {
+            document.querySelectorAll(".clues .clue-text").forEach((n, i) => { if (savedClues[i] != null) n.textContent = savedClues[i]; });
+            savedClues = null;
+            if (Game.state.puzzle) Game.render();
+        }
+    }
+
+    // ---- keys: 1-3 abilities; and the boss's tricks that mess with your typing ----
+    let heavy = null, lastLetterAt = 0;
+    function letterBlocked(letter) {
+        const f = fight, g = Game.state, now = performance.now(), here = g.row + "," + g.col;
+        if (f.me.freeze > 0) return "freeze";
+        if (f.me.decree > 0 && f.decree === letter) return "decree";
+        if (f.me.captcha > 0 && f.cap) return "captcha";
+        if (f.eggs && f.eggs.has(here)) return "egg";
+        if (f.me.gaze > 0 && f.gz && f.gz.state === "open") return "gaze";
+        if (f.me.lavacols > 0 && f.lava && f.lava.has(g.col)) return "lava";
+        if (f.me.pinecones > 0 && f.prickly && f.prickly.has(here)) return "thorns";
+        if (underRock(here)) return "rock";
+        if (f.reels && f.reels.has(here)) return "reel";
+        if (f.frags && f.frags.some(s => s.r + "," + s.c === here)) return "shard";
+        if (f.barn && f.barn.has(here)) return "barnacle";
+        if (f.stash && f.stash.has(here)) return "buried";
+        if (f.crust && f.crust.has(here)) return "crust";
+        if (f.slag && f.slag.has(here)) return "slag";
+        if (f.me.undertow > 0 && g.direction === f.underDir) return "undertow";
+        if (f.me.sinkhole > 0 && f.sink && f.sink.has(here)) return "sink";
+        if (f.me.breath > 0 && f.gasp > 0) return "breath";
+        if (f.dig && f.dig.has(here)) return "sanded";
+        if (f.eye && !inEye(f.eye, g.row, g.col)) return "storm";
+        if (takenBy(g.row, g.col)) return "taken";
+        if (f.thorns && f.thorns.cells.has(here)) return "thorns";
+        if (f.gum && f.gum.cells.has(here)) return "gum";
+        if (f.me.sandblast > 0 && Math.random() < 0.35) return "sand";
+        if (f.me.slowmo > 0 && now - lastLetterAt < 700) return "slow";
+        if (f.me.gravity > 0) {
+            if (!heavy || heavy.key !== letter || now - heavy.at > 1500) { heavy = { key: letter, at: now }; return "heavy"; }
+            heavy = null;
+        }
+        lastLetterAt = now;
+        return null;
+    }
+    // Splinters: Backspace tears out the whole word you're on
+    function splinterErase() {
+        const e = currentMyEntry();
+        if (!e) return;
+        Game.setLetters(Game.cellsOf(e).filter(([r, c]) => Game.state.letters[r][c] && !Game.isLocked(r, c)).map(([r, c]) => [r, c, ""]));
+        U.restart(document.getElementById("board"), "shake");
+        floatText("Splinters! The whole word came out", false);
+    }
+    function bump(why) {
+        const board = document.getElementById("board");
+        U.restart(board, "shake");
+        const cell = Game.cellEl(Game.state.row, Game.state.col);
+        if (cell) U.restart(cell, why === "heavy" ? "heavy" : "shake");
+        if (why === "sand") Powers.aura(cell, ["🟫"], "pop", 3, 600);
+        if (why === "thorns") Powers.aura(cell, ["🌹"], "pop", 2, 600);
+        if (why === "gum") Powers.aura(cell, ["🩷"], "pop", 2, 600);
+        if (why === "slow") Powers.aura(cell, ["🧤"], "pop", 1, 500);
+        if (why === "taken") floatText(fight.me.thieves > 0 ? "A squirrel has this letter: catch it and click it twice" : "An angel bird has this letter: click the bird 3 times to get it back", false);
+        if (why === "barnacle") floatText("A barnacle! Click it twice to knock it off", false);
+        if (why === "buried") floatText("Buried! Click the mound to dig", false);
+        if (why === "reel") floatText("It's still spinning! Click it to stop it", false);
+        if (why === "shard") floatText("That letter is in shards: drag it home", false);
+        if (why === "rock") floatText("A boulder is on it! Drag it off the board", false);
+        if (why === "crust") floatText("Black glass! Type a right letter beside it, or click it", false);
+        if (why === "slag") floatText("A false letter! Click it twice to shatter it", false);
+        if (why === "undertow") floatText(`Dragged under! Type ${fight.underDir === "across" ? "Down" : "Across"} words`, false);
+        if (why === "sink") floatText("A sinkhole! Click where it started to fill it", false);
+        if (why === "sanded") floatText("Buried! Sweep back and forth over it to brush it clean", false);
+        if (why === "breath") { if (seaEls.air) U.restart(seaEls.air, "choke"); floatText("Out of air! Catch a bubble", false); }
+        if (why === "storm") { if (seaEls.eye) U.restart(seaEls.eye, "flare"); floatText("The storm! Type inside the eye", false); }
+        if (why === "lava") { if (cell) Powers.aura(cell, ["🔥"], "pop", 3, 600); floatText("Lava! Finish a word through this column to cool it", false); }
+        if (why === "captcha") { if (captchaEl) U.restart(captchaEl, "shake"); floatText("Prove you're human first", false); }
+        if (why === "egg") floatText("An egg! Click it 3 times to crack it", false);
+        if (why === "gaze") {
+            if (gazeEl) U.restart(gazeEl, "caught");
+            if (!fight.gz.caught) { fight.gz.caught = true; bossWipe(some(looseLetters(), fight.buff.armor > 0 ? 2 : 3).map(([r, c]) => [r, c, ""])); FX.shake(10, 350); floatText("It saw you!", false); }
+        }
+        if (why === "decree") { if (decreeEl) U.restart(decreeEl, "shake"); floatText(`The angel forbids ${fight.decree}`, false); }
+    }
+    const lockedIn = () => fight && (fight.me.taunt > 0 || fight.me.rootbind > 0);
+    addEventListener("keydown", e => {
+        if (!waitEl.hidden && /^[a-zA-Z]$|^Backspace$/.test(e.key) && U.view() === "level") { e.preventDefault(); e.stopPropagation(); return; }
+        if (!fightOn() || e.ctrlKey || e.metaKey || e.altKey) return;
+        if ((e.target as any).closest && (e.target as any).closest("input, select, textarea")) return;
+        if (document.querySelector("#overlay .results")) return;
+        // (4 too, for a loadout of four abilities)
+        if (/^[1-4]$/.test(e.key)) { const id = loadout(fight && fight.world)[+e.key - 1]; if (id && abilityOpen(abilityById[id])) { e.preventDefault(); useAbility(id); } return; }
+        const f = fight;
+        if (/^[a-zA-Z]$/.test(e.key)) {
+            lastKeyAt = performance.now();
+            const to = swapped(e.key.toUpperCase()), why = letterBlocked(to || e.key.toUpperCase());
+            if (why) { e.preventDefault(); e.stopPropagation(); bump(why); }
+            else if (to) { e.preventDefault(); e.stopPropagation(); Game.press(to, e.shiftKey && !e.getModifierState("CapsLock")); }
+            return;
+        }
+        if ((f.me.freeze > 0 || f.me.nobackspace > 0) && (e.key === "Backspace" || e.key === "Delete")) { e.preventDefault(); e.stopPropagation(); bump("freeze"); return; }
+        if (f.me.splinter > 0 && (e.key === "Backspace" || e.key === "Delete")) { e.preventDefault(); e.stopPropagation(); splinterErase(); return; }
+        if (lockedIn() && ["Tab", "Enter", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) { e.preventDefault(); e.stopPropagation(); bump("lock"); }
+    }, true);
+    document.getElementById("keyboard").addEventListener("click", e => {
+        if (!fightOn()) return;
+        const k = (e.target as any).closest(".key");
+        if (!k) return;
+        if (fight.me.splinter > 0 && k.dataset.key === "⌫") { e.preventDefault(); e.stopPropagation(); splinterErase(); return; }
+        const key = k.dataset.key;
+        if (/^[A-Z]$/.test(key)) {
+            lastKeyAt = performance.now();
+            const to = swapped(key), why = letterBlocked(to || key);
+            if (why) { e.stopPropagation(); bump(why); }
+            else if (to) { e.stopPropagation(); Game.press(to); }
+        } else if (fight.me.freeze > 0 || (key === "⌫" && fight.me.nobackspace > 0) || (key === "⇄" && lockedIn())) { e.stopPropagation(); bump("freeze"); }
+    }, true);
+    // Ringmaster's Call and Root Bind: clicking another word or clue does nothing. Gum: click it 3 times to pop it
+    for (const sel of ["#board", ".clues", "#clue-bar"]) document.querySelector(sel).addEventListener("click", e => {
+        if (!fightOn()) return;
+        const f = fight, cellEl = (e.target as any).closest(".cell");
+        if (f.gum && cellEl && cellEl.classList.contains("gummed")) {
+            if (++f.gum.hits >= 3) { f.gum = null; Powers.aura(cellEl, ["💥", "🩷"], "pop", 6, 700); bossBlind(2); floatText("Popped! It splats in the boss's face 🫧", true); }
+            else U.restart(cellEl, "heavy");
+            applyMe();
+        }
+        if (!lockedIn()) return;
+        const cur = currentMyEntry();
+        if (cellEl && cur && Game.cellsOf(cur).some(([r, c]) => Game.cellEl(r, c) === cellEl)) return;
+        e.stopPropagation();
+        bump("lock");
+    }, true);
+    // your letters: Overclock zaps, Sticky Floor holds the cursor, Lag Spike remembers what you typed,
+    // Butterfingers fumbles, Echo Bug copies, Riptide pulls you backwards, the bomb gets defused
+    Bus.on("type", ({ row, col, letter }) => {
+        if (!fightOn()) return;
+        const f = fight, g = Game.state;
+        f.myLog.push([row, col]);
+        if (f.myLog.length > 40) f.myLog.shift();
+        const rightL = !!letter && letter === g.puzzle.solution[row][col], wrongL = !!letter && !rightL && !Game.isLocked(row, col), here = row + "," + col;
+        // Autocorrect: every other letter you type is "fixed" a moment later (the same square only once)
+        if (f.me.autocorrect > 0 && letter && f.autoDone && !f.autoDone.has(here) && !Game.isLocked(row, col) && ++f.autoN % (f.buff.armor > 0 ? 3 : 2) === 0) {
+            f.autoDone.add(here); f.autoFix.add(here);
+            setTimeout(() => {
+                if (fight !== f || !fightOn() || !(f.me.autocorrect > 0) || g.letters[row][col] !== letter || Game.isLocked(row, col)) return;
+                if (f.autoFix) f.autoFix.delete(here);
+                bossWipe([[row, col, wrongLetter(g.puzzle.solution[row][col])]]);
+                Sound.tone({ f: 620, f2: 420, d: 0.12, v: 0.07, type: "triangle", boss: true });
+            }, 700);
+        }
+        // the secret worlds' abilities
+        if (f.buff.hibernate > 0 && wrongL) { f.buff.hibernate = 0; f.boss.freeze = 0; floatText("A wrong letter woke it up!", false); }
+        if (f.buff.sandclock > 0 && letter) f.sandStreak = rightL ? (f.sandStreak || 0) + 1 : 0;
+        if (f.buff.core > 0 && rightL && (f.coreN = (f.coreN || 0) + 1) >= 5) {       // Magma Core: 5 right letters, then it erupts
+            f.buff.core = 0; f.coreN = 0;
+            const e = f.word || f.done[f.done.length - 1];
+            if (e) wipe(Game.cellsOf(e), true);
+            f.word = null; refreshDone();
+            Powers.aura(bossBoardEl(), ["🌋", "🔥"], "rise", 12, 1400);
+            floatText("Magma Core erupted! 🌋");
+        }
+        if (f.buff.embers > 0 && letter && f.letters[row] && f.letters[row][col] && f.letters[row][col] !== ".") wipe([[row, col]], true);   // Ember Trail
+        // Supercharged Glitch: a right letter pushes the download back, and clears its row ahead of the scan
+        if (f.me.download > 0 && f.dl && rightL) f.dl.v = Math.max(0, f.dl.v - 0.075);
+        if (f.me.sweep > 0 && f.scan && rightL && row > f.scan.row && !f.scan.safe.has(row)) { f.scan.safe.add(row); Sound.tone({ f: 1047, f2: 1568, d: 0.14, v: 0.06, type: "sine", boss: true }); }
+        // the secret bosses' moves
+        if (f.me.quicksand > 0 && letter && f.sands) f.sands.set(here, { ch: letter, until: performance.now() + 5000 });
+        if (f.crust && f.crust.size && rightL) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (f.crust.delete((row + dr) + "," + (col + dc))) { const el = Game.cellEl(row + dr, col + dc); if (el) Powers.aura(el, ["💥"], "pop", 5, 500); floatText("The glass cracked!"); }
+        if (f.me.sentry > 0 && wrongL) bossGain(1);                           // Squirrel Sentry: your mistakes feed it
+        if (f.me.rootbind > 0 && rightL && f.rootWord && Game.cellsOf(f.rootWord).some(([r, c]) => r === row && c === col) && ++f.rootN >= 2) { f.me.rootbind = 0; floatText("The roots snapped! 🌳"); }
+        if (f.me.tremor > 0 && f.trem && letter && ++f.trem.v >= f.trem.max) { f.trem.v = 0; setTimeout(() => { if (fightOn()) breach(f); }, 120); }
+        if (f.me.breath > 0 && f.air && letter && !(f.gasp > 0) && --f.air.left <= 0) {   // Hold Your Breath: every letter costs air
+            f.air.left = 0; f.gasp = 2.5;
+            Sound.tone({ f: 420, f2: 120, d: 0.5, v: 0.12, type: "sawtooth", boss: true });
+            setTimeout(() => { if (fightOn()) { bossWipe(some(looseLetters(), f.buff.armor > 0 ? 1 : 2).map(([r, c]) => [r, c, ""])); floatText("You gasped: letters float away", false); } }, 250);
+        }
+        if (f.molten && f.molten.has(here) && rightL) { f.molten.delete(here); const el = Game.cellEl(row, col); if (el) el.classList.remove("molten"); floatText("Cooled! 🧊"); }
+        if (f.me.prism > 0 && letter) setTimeout(() => { if (fightOn() && fight.me.prism > 0 && g.letters[row][col] === letter) refract(row, col, letter); }, 0);   // Crystal Prism
+        if (f.buff.tailwind > 0 && letter === g.puzzle.solution[row][col]) setTimeout(() => { if (fightOn() && g.letters[row][col] === letter) Game.fillCells([[row, col]]); }, 0);
+        if (f.buff.fireup > 0 && letter && letter !== g.puzzle.solution[row][col]) setTimeout(() => {              // Fire Up: a wrong letter burns away
+            if (!fightOn() || g.letters[row][col] !== letter || Game.isLocked(row, col)) return;
+            const el = Game.cellEl(row, col);
+            if (el) { U.restart(el, "scorched"); Powers.aura(el, ["🔥"], "rise", 3, 600); }
+            Game.setLetters([[row, col, ""]]);
+        }, 260);
+        if (f.me.downpour > 0 && letter !== "") f.drips.push({ r: row, c: col, t: 4 });          // Downpour: this letter starts running
+        if (f.buff.blizzard > 0 && letter) {                                  // Blizzard: right letters in a row pile snow on the boss
+            if (letter === g.puzzle.solution[row][col]) {
+                if ((f.blizGiven || 0) < 8) { f.boss.snowed = (f.boss.snowed || 0) + 0.5; f.blizGiven = (f.blizGiven || 0) + 0.5; }
+            } else if (!Game.isLocked(row, col)) { f.buff.blizzard = 0; f.boss.snowed = 0; floatText("A wrong letter melted the snow ❄️", false); }
+        }
+        if (f.buff.overclock > 0 && (f.ocN || 0) < 5 && letter === g.puzzle.solution[row][col]) {
+            const target = U.pick(bossFilled());
+            if (target) {
+                f.ocN = (f.ocN || 0) + 1;
+                const from = U.center(Game.cellEl(row, col)), toCell = f.cells && f.cells[target[0]][target[1]];
+                Powers.fly(from, toCell ? U.center(toCell) : U.center(panel), "⚡", "line", 300).then(() => { if (fight === f && !f.over) { wipe([target], true); drawFight(); } });
+            }
+        }
+        if (f.buff.chorus > 0 && letter && letter === g.puzzle.solution[row][col] && (f.chorusN || 0) < 6) {      // Angel Chorus
+            const mine = Game.cellsOf(currentMyEntry()) || [];
+            const others = scopeAll().filter(([r, c]) => (r !== row || c !== col) && g.puzzle.solution[r][c] === letter && g.letters[r][c] !== letter && !Game.isLocked(r, c));
+            const pickFrom = others.filter(([r, c]) => !mine.some(([r2, c2]) => r2 === r && c2 === c));
+            const to = U.pick(pickFrom.length ? pickFrom : others);
+            if (to) {
+                f.chorusN = (f.chorusN || 0) + 1;
+                const [r, c] = to;
+                Powers.fly(U.center(Game.cellEl(row, col)), U.center(Game.cellEl(r, c)), "🎵", "arc", 360, "#ffd06b").then(() => {
+                    if (fight !== f || f.over || g.solved || g.letters[r][c] === letter || Game.isLocked(r, c)) return;
+                    Game.setLetters([[r, c, letter]]);
+                    const el = Game.cellEl(r, c);
+                    if (el) { U.restart(el, "flip"); const p = U.center(el); FX.burst({ x: p.x, y: p.y, n: 10, colors: ["#fff6d8", "#ffd06b", "#ffffff"], shape: "star", speed: [60, 180], gravity: 60, life: [0.4, 0.8], size: [2, 4], glow: true }); }
+                    Sound.tone({ f: 880 * Math.pow(2, (f.chorusN % 5) * 2 / 12), type: "sine", d: 0.4, v: 0.05, echo: 0.4, boss: true });
+                    drawFight();
+                });
+                if (f.chorusN >= 6) f.buff.chorus = 0;
+            }
+        }
+        if (f.me.penance > 0 && letter && !Game.isLocked(row, col)) {             // Penance: a wrong letter costs a right one; 6 right in a row end it
+            if (letter === g.puzzle.solution[row][col]) {
+                if ((f.penStreak = (f.penStreak || 0) + 1) >= 6) { f.me.penance = 0; f.penStreak = 0; floatText("Penance paid! ⛓️"); Powers.aura(Game.cellEl(row, col), ["✨"], "pop", 6, 600); }
+            } else {
+                f.penStreak = 0;
+                const safe = safeCells(), right = scopeAll().filter(([r, c]) => (r !== row || c !== col) && g.letters[r][c] && g.letters[r][c] === g.puzzle.solution[r][c] && !Game.isLocked(r, c) && !safe.has(r + "," + c));
+                if (right.length) {
+                    const [r, c] = U.pick(right), before = g.letters.map(x => [...x]);
+                    Powers.fly(U.center(Game.cellEl(row, col)), U.center(Game.cellEl(r, c)), "⛓️", "line", 260, "#e8c66a").then(() => {
+                        if (fight !== f || f.over || g.letters[r][c] !== g.puzzle.solution[r][c]) return;
+                        Game.setLetters([[r, c, ""]]);
+                        Game.markBossChanges(before);
+                        const el = Game.cellEl(r, c);
+                        if (el) { U.restart(el, "shake"); const p = U.center(el); FX.burst({ x: p.x, y: p.y, n: 8, colors: ["#e8c66a", "#8a5a1a", "#fff6d8"], shape: "spark", speed: [60, 180], gravity: 200, life: [0.3, 0.6], size: [2, 4] }); }
+                        Sound.tone({ f: 1800, f2: 900, d: 0.12, v: 0.05, type: "square", boss: true });
+                        drawFight();
+                    });
+                    floatText("Penance: a right letter pays for that one ⛓️", false);
+                }
+            }
+        }
+        if (f.me.tithe > 0 && letter && letter === g.puzzle.solution[row][col] && !Game.isLocked(row, col) && (f.titheN = (f.titheN || 0) + 1) % 3 === 0) {
+            const from = U.center(Game.cellEl(row, col));
+            setTimeout(() => {
+                if (!fightOn() || g.letters[row][col] !== letter || Game.isLocked(row, col)) return;
+                const before = g.letters.map(r => [...r]);
+                Game.setLetters([[row, col, ""]]);
+                Game.markBossChanges(before);
+                const empty = bossNextEmpty();
+                Powers.fly(from, U.center(portraitEl() || panel), "🪙", "arc", 420, "#ffd06b").then(() => { if (fight === f && !f.over) { if (empty) write(empty); refreshDone(); drawFight(); } });
+                floatText("Tithe: the angel took that letter 🪙", false);
+            }, 60);
+        }
+        if (f.bombAt && f.bombAt.r === row && f.bombAt.c === col && letter === g.puzzle.solution[row][col]) {
+            Powers.aura(Game.cellEl(row, col), ["✂️", "✨"], "pop", 6, 700);
+            floatText("Defused and thrown back! The boss can't see (3s) 💣", true);
+            f.bombAt = null;
+            bossBlind(3);
+        }
+        // the boss's typing tricks (their changes are marked too)
+        const bossEdit = fn => setTimeout(() => { const before = g.letters.map(r => [...r]); fn(); Game.markBossChanges(before); }, 0);
+        if (f.me.slowmo > 0 && letter === g.puzzle.solution[row][col]) f.me.slowmo = Math.max(0, f.me.slowmo - 0.4);   // right letters warm your fingers
+        if (f.me.fumble > 0 && Math.random() < 0.3 && !safeCells().has(row + "," + col)) bossEdit(() => { if (!g.solved && g.letters[row][col] === letter) Game.setLetters([[row, col, wrongLetter(letter)]]); });
+        const cells = Game.cellsOf(currentMyEntry()), at = cells.findIndex(([r, c]) => r === row && c === col);
+        if (f.me.echo > 0 && at >= 0 && at + 1 < cells.length) { const [r2, c2] = cells[at + 1]; bossEdit(() => { if (!g.solved && !Game.isLocked(r2, c2) && g.letters[r2][c2] !== g.puzzle.solution[r2][c2]) Game.setLetters([[r2, c2, letter]]); }); }
+        if (f.me.backwards > 0 && at > 0 && g.letters[cells[at - 1][0]][cells[at - 1][1]] !== g.puzzle.solution[cells[at - 1][0]][cells[at - 1][1]]) setTimeout(() => { if (!g.solved) { [g.row, g.col] = cells[at - 1]; Game.render(); } }, 0);
+        if (f.me.sticky > 0) setTimeout(() => { if (!g.solved && g.puzzle) { g.row = row; g.col = col; Game.render(); } }, 0);
+        updateHp();
+    });
+
+    // ---- the fight's clock: everything moves only while you're actually playing ----
+    let lastTick = performance.now();
+    setInterval(() => {
+        const now = performance.now(), dt = Math.min(0.5, (now - lastTick) / 1000);
+        lastTick = now;
+        if (Sound.musicPlaying && !["win", "lose"].includes(Sound.musicPlaying) && !Sound.musicPlaying.startsWith("story") && !Sound.musicPlaying.startsWith("secret-") && !fightOn() && !(fight && fight.switching)) Sound.stopMusic(1.5);
+        // (a question or the Report form over the board doesn't stop the race: only the end screen, a cinematic or a hidden tab)
+        if (!fightOn() || document.hidden || FX.playing || $("#puzzle").hidden || document.querySelector("#overlay .results:not(.ask-modal)") || root.classList.contains("intro-on")) return;
+        const f = fight, g = Game.state, tickBefore = g.letters.map(r => [...r]);
+        botStep(dt);
+        if (f.over) return;
+        const before = { ...f.me };
+        for (const k of Object.keys(f.me)) if (typeof f.me[k] === "number" && k !== "shield" && k !== "reflect" && f.me[k] > 0) f.me[k] = Math.max(0, f.me[k] - dt);
+        for (const k of Object.keys(f.buff)) if (f.buff[k] > 0) f.buff[k] = Math.max(0, f.buff[k] - dt);
+        if (f.me.darkcreep > 0 && !(before.darkcreep > 0 && f.darkMax)) f.darkMax = f.me.darkcreep;
+        if (!(f.me.darkcreep > 0)) f.darkMax = 0;
+        if (before.fakecheck > 0 && !(f.me.fakecheck > 0) && f.redPen) { Game.markCells(f.redPen.filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c]), false); f.redPen = null; }
+        if (f.thorns && (f.thorns.t -= dt) <= 0) f.thorns = null;
+        if (f.gum && (f.gum.t -= dt) <= 0) f.gum = null;
+        if (f.drips.length) {                                                // Downpour: letters run away unless their word gets finished
+            const done = doneCells();
+            for (const d of f.drips) d.t -= dt;
+            const gone = f.drips.filter(d => d.t <= 0 && g.letters[d.r][d.c] && !Game.isLocked(d.r, d.c) && !done.has(d.r + "," + d.c));
+            f.drips = f.drips.filter(d => d.t > 0);
+            if (gone.length) { gone.forEach(d => { const el = Game.cellEl(d.r, d.c); if (el) U.restart(el, "drip"); }); bossWipe(gone.map(d => [d.r, d.c, ""])); }
+        }
+        if (f.me.gale > 0 && (f.galeAcc = (f.galeAcc || 0) + dt) >= 2.5) {  // Gale: the cursor is blown somewhere else
+            f.galeAcc = 0;
+            const [r, c] = U.pick(scopeAll());
+            g.row = r; g.col = c;
+            if (g.direction === "across" && !g.acrossAt[r][c]) g.direction = "down";
+            if (g.direction === "down" && !g.downAt[r][c]) g.direction = "across";
+            Game.render();
+            Powers.aura(Game.cellEl(r, c), ["💨"], "drift", 3, 700);
+        }
+        if (f.me.twister > 0 && (f.twAcc = (f.twAcc || 0) + dt) >= 2) {    // Twister: Across and Down keep swapping
+            f.twAcc = 0;
+            const other = g.direction === "across" ? "down" : "across", cur = currentMyEntry();
+            const halfRight = cur && Game.cellsOf(cur).filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c]).length * 2 >= Game.cellsOf(cur).length;
+            if (!halfRight && (other === "across" ? g.acrossAt : g.downAt)[g.row][g.col]) { g.direction = other; Game.render(); }   // not inside a half-solved word
+        }
+        if (f.me.avalanche > 0 && (f.avAcc = (f.avAcc || 0) + dt) >= 1) {  // Avalanche: two more squares buried every second
+            f.avAcc = 0;
+            const safe = safeCells(), free = scopeAll().filter(([r, c]) => !f.snow.has(r + "," + c) && !safe.has(r + "," + c));   // finished words never get buried
+            for (const [r, c] of free.sort(() => Math.random() - 0.5).slice(0, 2)) f.snow.add(r + "," + c);
+        }
+        if (f.me.confetti > 0 && (f.cfAcc = (f.cfAcc || 0) + dt) >= 2.5) {  // Confetti: the piles shift around
+            f.cfAcc = 0;
+            f.piles = new Set<any>(scopeAll().filter(([r, c]) => !(f.swept && f.swept.has(r + "," + c))).sort(() => Math.random() - 0.5).slice(0, Math.ceil(scopeAll().length * 0.5)).map(([r, c]) => r + "," + c));
+        }
+        if (f.me.confetti > 0 && Math.random() < dt * 5) {
+            const a = boardArea().getBoundingClientRect();
+            FX.burst({ x: a.left + Math.random() * a.width, y: a.top, n: 12, colors: ["#ff5c6c", "#ffd23f", "#4fc3f7", "#7be36b", "#c08bff"], shape: "rect", speed: [40, 120], angle: Math.PI / 2, spread: 0.8, gravity: 260, life: [1.4, 2.2], size: [6, 11] });
+        }
+        if (f.me.flicker > 0 && (f.flAcc = (f.flAcc || 0) + dt) >= 0.5) {  // Cloud Cover: clouds drift over random squares
+            f.flAcc = 0;
+            const all = scopeAll();
+            all.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) el.classList.toggle("clouded", Math.random() < 0.45 && !(f.clearSky && f.clearSky.has(r + "," + c))); });
+        } else if (!(f.me.flicker > 0)) document.querySelectorAll("#board .clouded").forEach(n => n.classList.remove("clouded"));
+        if (f.me.quake > 0 && (f.qkAcc = (f.qkAcc || 0) + dt) >= 2) {      // Thunder Roll: a letter falls out every 2 seconds
+            f.qkAcc = 0;
+            const safe = safeCells(), loose = scopeAll().filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !safe.has(r + "," + c));   // finished words hold on
+            if (loose.length) { const [r, c] = U.pick(loose); bossWipe([[r, c, ""]]); FX.shake(6, 300); }
+        }
+        if (f.me.minion > 0 && (f.minionAcc = (f.minionAcc || 0) + dt) >= 2.5) { f.minionAcc = 0; moveMinion(); }
+        if (f.me.ascend > 0 && (f.ascAcc = (f.ascAcc || 0) + dt) >= 2) { f.ascAcc = 0; ascendOne(f, g); }   // Ascension: a letter floats up every 2s
+        if (f.buff.conch > 0 && (f.conchAcc = (f.conchAcc || 0) + dt) >= 3) {      // Conch Call: your companion types a right letter every 3s
+            f.conchAcc = 0;
+            const cur = currentMyEntry(), want = ([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c] && !Game.isLocked(r, c);
+            const cell = (cur && Game.cellsOf(cur).find(want)) || scopeAll().find(want);
+            if (cell) { Game.setLetters([[cell[0], cell[1], g.puzzle.solution[cell[0]][cell[1]]]]); const el = Game.cellEl(cell[0], cell[1]); if (el) { U.restart(el, "flip"); Powers.aura(el, ["🐚"], "pop", 2, 500); } }
+        }
+        secretTick(f, g, dt);
+        forgeTick(f, g, dt);
+        seaTick(f, g, dt);
+        duneTick(f, g, dt);
+        caveTick(f, g);
+        glitchTick(f, g, dt);
+        if (f.me.sinkhole > 0 && f.sink && (f.sinkAcc = (f.sinkAcc || 0) + dt) >= 1.5) { f.sinkAcc = 0; spreadSink(f, g); }
+        if (f.me.heatrise > 0 && (f.heatAcc = (f.heatAcc || 0) + dt) >= 1) {   // Rising Heat: it sweeps your board from the top, two letters a second
+            f.heatAcc = 0;
+            const safe = safeCells(), next = scopeAll().filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !safe.has(r + "," + c)).sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(0, f.buff.armor > 0 ? 1 : 2);
+            if (next.length) bossWipe(next.map(([r, c]) => [r, c, ""]));
+        }
+        if (f.molten && f.molten.size) {                                    // Molten Letters: not retyped in time, they melt away
+            const now = performance.now();
+            for (const [id, until] of [...f.molten]) if (now > until) {
+                f.molten.delete(id);
+                const [r, c] = id.split(",").map(Number), el = Game.cellEl(r, c);
+                if (el) el.classList.remove("molten");
+                if (g.letters[r][c] && !Game.isLocked(r, c)) bossWipe([[r, c, ""]]);
+            }
+        }
+        if (f.me.holylight > 0 && f.holy) {                                  // Holy Light wanders over your board
+            const h = f.holy;
+            h.a += (Math.random() - 0.5) * 2.4 * dt;
+            h.x += Math.cos(h.a) * 0.09 * dt; h.y += Math.sin(h.a) * 0.09 * dt;
+            if (h.x < 0.15 || h.x > 0.85) { h.a = Math.PI - h.a; h.x = U.clamp(h.x, 0.15, 0.85); }
+            if (h.y < 0.15 || h.y > 0.85) { h.a = -h.a; h.y = U.clamp(h.y, 0.15, 0.85); }
+        }
+        if (f.bombAt && (f.bombAt.t -= dt) <= 0) {                           // the Cannonball goes off
+            const { r, c } = f.bombAt, n = g.puzzle.size;
+            f.bombAt = null;
+            const hit = blastArea(r, c)
+                .filter(([r2, c2]) => r2 >= 0 && c2 >= 0 && r2 < n && c2 < n && g.puzzle.solution[r2][c2] !== "." && g.letters[r2][c2] && !Game.isLocked(r2, c2));
+            hit.forEach(([r2, c2]) => { const el = Game.cellEl(r2, c2); if (el) U.restart(el, "scorched"); });
+            bossWipe(hit.map(([r2, c2]) => [r2, c2, ""]));
+            const at = Game.cellEl(r, c);
+            if (at) { const p = U.center(at); FX.burst({ x: p.x, y: p.y, n: 50, colors: ["#ff9f1c", "#ff3d00", "#ffd23f", "#2b2233"], shape: "star", speed: [150, 500], gravity: 300, life: [0.5, 1], size: [4, 9] }); }
+            Sound.custom(Powers.MOVES.carnival.find(m => m.kind === "bomb").sound);
+            if (at) { const p = U.center(at), reach = at.offsetWidth * 2.9; FX.ring({ x: p.x, y: p.y, color: "#ff9f1c", r: reach, life: 0.6 }); FX.ring({ x: p.x, y: p.y, color: "#ffd23f", r: reach * 0.65, life: 0.45 }); }
+            hit.forEach(([r2, c2], i) => { const el = Game.cellEl(r2, c2); if (el) setTimeout(() => { const q = U.center(el); FX.burst({ x: q.x, y: q.y, n: 5, colors: ["#ff9f1c", "#2b2233", "#ffd23f"], speed: [80, 220], gravity: 400, life: [0.35, 0.7], size: [3, 6] }); }, Math.hypot(...[0, 1].map(k => [r2 - r, c2 - c][k])) * 60); });
+            FX.shake(18, 700);
+        }
+        if (f.curse && (f.curse.t -= dt) <= 0) {                              // Scorpion Sting: no word in time, and the poison wipes yours
+            f.curse = null;
+            const cells = Game.cellsOf(currentMyEntry()).filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c));
+            cells.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) U.restart(el, "scorched"); });
+            bossWipe(cells.map(([r, c]) => [r, c, ""]));
+            floatText("The poison wiped your word 🦂", false);
+        }
+        if (f.combo > 1 && !(f.buff.lucky > 0) && now - f.lastWordAt > COMBO_GAP) f.combo = 0;
+        updateHp();
+        if (f.pending) {
+            f.windup -= dt;
+            if (f.windup <= 0) attack();
+        } else if (f.puzzle) {
+            f.nextMove -= dt / (f.enraged ? RAGE_COOLDOWN : 1);            // enraged: the cooldown runs 35% shorter, from the moment it gets angry
+            if (f.nextMove <= 0) { f.nextMove = f.th.every * (0.8 + Math.random() * 0.4); windUp(); }
+        }
+        applyMe();
+        Game.markBossChanges(tickBefore);                   // letters that fell out, ran away, got eaten or blown up this tick
+        drawFight();
+    }, 100);
+
+    function lose(why) {
+        const f = fight;
+        if (!f || f.over) return;
+        // Extra Life: come back once (not when you give up yourself)
+        if (f.extraLife && why === "boss") {
+            f.extraLife = false;
+            f.lifeUsed = true;
+            for (let i = 0; i < 3; i++) { const last = f.done[f.done.length - 1]; if (last) wipe(Game.cellsOf(last), true); }
+            f.word = null;
+            refreshDone();
+            notice("🕹️", "Extra Life", "", "good", 2600);
+            Sound.custom(Powers.ABILITIES.find(a => a.kind === "extralife").sound);
+            speak("WHAT? You're still here?!", 2400);
+            drawFight();
+            return;
+        }
+        f.over = true;
+        f.pending = null;
+        clearMe();
+        clearWarn();
+        countAttempt();
+        const b = bossOf(f.world);
+        const text = { boss: ["The boss finished its puzzle first.", `${b.name} Got There First`, "The boss solved its whole board before you. Block its attacks by finishing words, and save an ability for when it's close."],
+            surrender: ["You gave up this fight.", "Retreat", "Every boss can be beaten. Try a different set of abilities from the shop."],
+            reveal: ["You revealed the puzzle.", "Puzzle Revealed", "Every boss can be beaten. Try a different set of abilities from the shop."] }[why] || [];
+        Game.endLoss({ title: why === "boss" ? `${b.name} Wins` : "Gave Up", text: text[0] });
+        Sound.play("wrong");
+        Sound.music("lose", { loop: false, v: 0.42, fade: 1 });           // game-over music
+        FX.shake(10, 420);
+        const sp = special(), tries = triesNow();
+        const tryNote = sp === "daily" ? `Attempt ${tries} used. Your right words stay locked in for the next one. A win now scores ${tries * DAILY_TRY_COST} fewer points; your best of the day is kept.` : null;
+        loseCard({ world: f.world, level: 5, kicker: sp ? `BOSS · ATTEMPT ${tries}` : why !== "boss" ? "BOSS FIGHT · GAVE UP" : "BOSS FIGHT · LOST", title: text[1], note: tryNote || text[2], art: bossSvg(f.world) });
+        speak(why !== "boss" ? U.pick(["Running away?", "Ha! I knew it!", "Come back when you're ready!"]) : U.pick(["Better luck next time!", "Too slow!", "Ha! Rematch?"]), 5000);
+        drawFight();
+    }
+
+    Bus.on("puzzle", ({ fresh, puzzle, phase }) => {
+        if (phase) { showPanel(); drawItemBar(); return; }               // a boss's phase 2: the same fight goes on
+        if (isBossLevel(puzzle) && U.view() === "level" && !(Game.state.solved && !fresh)) startFight(fresh);
+        else if (isBossLevel(puzzle) && U.view() === "level") showPanel();
+        else { hidePanel(); }
+        drawItemBar();
+    });
+    // back on a boss's board without it being loaded again (Home or Stats and back): the same as a restored board
+    Bus.on("resume", ({ puzzle }) => {
+        if (isBossLevel(puzzle) && U.view() === "level" && !Game.state.solved) startFight(false);
+        else if (isBossLevel(puzzle) && U.view() === "level") showPanel();
+        drawItemBar();
+    });
+    Bus.on("word", onWord);
+    // a lesson's tip, when you start it fresh
+    Bus.on("puzzle", ({ fresh, puzzle }) => {
+        const c = current();
+        if (!fresh || !c || c.level === 5 || !puzzle || puzzle.mode !== "campaign") return;
+        const lesson = lessonOf(c.si, c.level);
+        if (lesson) setTimeout(() => FX.toast({ icon: "📘", kicker: `LESSON · ${lesson.name.toUpperCase()}`, title: lesson.practise, text: `💡 ${lesson.tip}`, ms: 7000 }), 1200);
+    });
+    // a level played before says it's a new puzzle, so a different board doesn't look like a mistake
+    Bus.on("puzzle", ({ fresh, puzzle, phase }) => {
+        const c = current();
+        if (!fresh || phase || !c || c.special || !puzzle || puzzle.mode !== "campaign" || !playedBefore(c.world, c.level)) return;
+        setTimeout(() => FX.toast({ icon: "🎲", kicker: "A FRESH PUZZLE", title: "New Board. New Clues.", ms: 5000 }), c.level === 5 ? 10000 : 300);
+    });
+    Bus.on("surrender", () => {
+        if (fight && !fight.over && isBossLevel(Game.state.puzzle)) lose("reveal");     // Reveal Puzzle = a lost attempt, with the same Rematch / Return / New Boss card
+    });
+
+    // Phase 2: solving the boss's first puzzle doesn't end the fight. The boss powers up full screen,
+    // you get a bigger puzzle (a Challenge grid instead of a normal 5x5, or a bigger Expert grid), and the boss starts
+    // over on the board you just solved: a new race, a little faster and angrier every phase.
+    // The next phase ALWAYS starts the moment you finish a board (if its puzzle is still
+    // being made, the boss powers up and you wait for it; only if it can't be made at all does the fight end there).
+    function nextPhase(game) {
+        if (!fight || fight.over || fight.switching || fight.phase >= fight.phases || !isBossLevel(game.puzzle) || U.view() !== "level") return false;
+        fight.switching = true;
+        fight.closest = Math.max(fight.closest, bossPct());          // how close the boss got (stars)
+        switchPhase();
+        return true;
+    }
+    async function switchPhase() {
+        const f = fight, c = current(), k = f.phase + 1, [d2, s2] = laterPhases(map && c && map[c.si])[k - 2] || ["expert", 9];
+        f.pending = null;
+        f.windup = 0;
+        clearMe();
+        clearWarn();
+        const portrait = portraitEl();
+        // each phase has its own, more intense song (audio/CREDITS.txt); its build-up plays during the power-up
+        Sound.music(bossSong(f.world, k), { v: 0.4, fade: 0.5 });
+        const final = k === f.phases && f.phases > 2;
+        await FX.cinematic(cc => Bosses.phase(cc, f.world, `${label(d2, s2)}!`, final ? "The final phase. Everything it has left." : "A bigger puzzle for you. The boss starts over on the board you just solved.",
+            { phase: k, phases: f.phases, until: () => Sound.buildDone() }));
+        if (fight !== f || f.over) return;
+        if (!f.next[k]) {                                   // still being made: cover the board and wait
+            waiting(true);
+            const pz = await (f.fetches && f.fetches[k] ? f.fetches[k].catch(() => null) : null);
+            waiting(false);
+            if (fight !== f || f.over) return;
+            if (!pz) {                                      // it couldn't be made: the fight ends with the boards you've beaten
+                f.phases = f.phase;
+                f.switching = false;
+                FX.toast({ icon: "⚠️", kicker: "BOSS FIGHT", title: "The Next Phase Couldn't Load", text: "You win this one as it stands.", ms: 4000 });
+                Game.checkWin();
+                return;
+            }
+            f.next[k] = Object.assign(pz, { mode: "campaign", world: f.world, level: 5, phase: k });
+        }
+        const p1 = Game.state.puzzle;
+        Game.startPhase(f.next[k]);
+        f.phase = k;
+        f.switching = false;
+        // every phase is angrier than the one before: it attacks more often (more so in the last phases), winds up
+        // faster and hits harder
+        f.th = { ...f.th, every: f.th.every * PHASE_PACE[k] / PHASE_PACE[k - 1], windup: Math.max(1.6, f.th.windup * 0.92), power: f.th.power * 1.08 };
+        setBossPuzzle(p1, p1.seed + 7);                 // the boss's new board: the one you just solved
+        f.boss = {};
+        f.myLog = [];
+        f.botTime = botTimeFor(d2, s2, c ? paceOf(c.world) : 0, k, c ? c.world : f.world);
+        f.drips = [];
+        if (f.enraged) setEnraged(false);
+        f.nextMove = Math.max(6, f.th.first * 0.6);
+        Bosses.arena(f.world, f.id).classList.add("phase2");
+        setChaos((k - 1) * (CHAOS_FINALE[f.world] ? CHAOS_FINALE[f.world] / (f.phases - 1) : 1));    // the arena goes wilder with every phase
+        if (k < f.phases) setTimeout(() => fight === f && Sound.preloadMusic(bossSong(f.world, k + 1)), 9000);
+        drawPanel(true);
+        updateHp();
+        speak(final ? U.pick(["THIS ENDS NOW!", "You'll never finish this one!", "My final form!"]) : U.pick(["You think that was hard?!", "Now I'm serious!", `Round ${k}!`]), 3000);
+        Sound.play("start");
+    }
+
+    // The boss is beaten: it shatters full screen, then the world's own win animation plays
+    async function bossFinale(c) {
+        if (!fight) return;
+        fight.over = true;
+        fight.pending = null;
+        clearMe();
+        clearWarn();
+        drawFight();
+        panel.classList.add("ko");
+        Sound.music("win", { loop: false, v: 0.45, fade: 0.6 });          // victory music
+        Sound.sample("ko", { v: 0.6 });
+        await c.wait(250);
+        await Bosses.ko(c, fight.world);
+        Lairs.free();                                       // the place is its own again: the world's win plays in it
+    }
+    // stars for a boss: how close it got (its board, the moment you finished each of yours)
+    const STAR_CLOSE = [0.85, 0.6];
+    function bossStars() {
+        if (!fight) return 1;
+        const close = Math.max(fight.closest, bossPct());
+        return close <= STAR_CLOSE[1] ? 3 : close <= STAR_CLOSE[0] ? 2 : 1;
+    }
+
+
+    // ---------------------------------------------------------------------------------------------
+    // The mascot's lines in the campaign: it talks about the lesson you're
+    // on, the boss you're fighting and the Everbook's story. null = use its normal line.
+    // ---------------------------------------------------------------------------------------------
+    const SKILL_WORD = {
+        definitions: ["That's a straight definition, cracked!", "Plain clue, plain answer. Nailed it."], blanks: ["The phrase filled itself in!", "Hum the phrase, fill the blank. Perfect."],
+        plurals: ["Plural clue, plural answer. You spotted it!", "See that S at the end? That's the trick."], tense: ["You matched the tense!", "-ED clue, -ED answer. Nice."],
+        crossings: ["The crossings gave it away. That's the pro move.", "Down helped Across. Exactly right."], synonyms: ["Same meaning, same part of speech. Got it!"],
+        categories: ["Example and category: you read the direction right!"], speech: ["You heard that one out loud!"], speed: ["Keep moving, keep moving!", "Fast! Don't stop now."],
+        wordplay: ["You didn't take the '?' literally. Clever!"], double: ["The OTHER meaning! You saw through it."], misdirection: ["It tried to trick you and you didn't fall for it."],
+        parts: ["You read the grammar. That's how pros do it."], theme: ["That one fits the theme!"], long: ["A long one! That opens the whole grid."],
+        clean: ["Careful and clean. No checking needed."], mixed: ["Every trick in the book!"]
+    };
+    function mascotLine(event, info) {
+        const v = U.view();
+        if (v === "campaign") {
+            if (event === "start" || event === "hello") {
+                const f = map ? frontier() : null;
+                if (!f) return null;
+                const id = map[f.si].world, up = f.level === 5 ? bossOf(id).name : "Level " + f.level;
+                if (id === "rift") return `The Cursed Angel is waiting in the rift. Next up: ${up}.`;
+                if (parentPage(id)) return `${bossOf(id).name} still has the ${pageName(parentPage(id))} page. Next up: ${up}.`;
+                return `${pageName(id)}'s page of the Everbook is waiting. Next up: ${up}.`;
+            }
+            return null;
+        }
+        if (v !== "level" || !data.playing) return null;
+        const c = current();
+        if (!c) return null;
+        const boss = c.level === 5, lesson = lessonOf(c.si, c.level), b = bossOf(c.world);
+        switch (event) {
+            case "start": {
+                const own = typeof Companions !== "undefined" ? (boss ? Companions.boss(c.world, "before") : Companions.level(c.world, c.level)) : null;
+                const rule = boss && c.world === "rift" ? `${b.name} wants the whole Everbook. Solve your board before it solves its own, and watch for the rows its rays are aiming at!`
+                    : boss && surged(c.world) ? "It's fast, but it can't take a hit. Every word you finish cracks its board, so keep them coming!"
+                    : riftLevel(Game.state.puzzle) ? `${b.name} is watching. Finish words to push the ${Corruption.theme(c.world).label.toLowerCase()} back, and fight off its tricks!`
+                    : boss ? `${pageHolder(pageOf(c.world)) === c.world && !pageWon(pageOf(c.world)) ? `${b.name} has the ${pageName(pageOf(c.world))} page.` : `${b.name} wants a rematch.`} Solve your board before it solves its own, and finish a word fast when it winds up an attack!`
+                    : lesson ? `Lesson: ${lesson.name}. ${lesson.tip}` : null;
+                return c.special ? rule : [own, rule];
+            }
+            case "word": return boss ? (typeof Companions !== "undefined" && Math.random() < 0.5 && Companions.boss(c.world, "during")) || U.pick(["Pulling ahead!", "Push, push!", "Keep the combo going!", "It can't keep up!"]) : lesson && SKILL_WORD[lesson.id] ? U.pick(SKILL_WORD[lesson.id]) : null;
+            case "idle": return boss ? U.pick(["Try an ability: keys 1, 2 and 3!", "A word finished fast blocks its next attack!", "Fill the short words first, they cross the long ones."]) : lesson ? `Remember the lesson: ${lesson.tip}` : null;
+            case "wrong": return lesson && lesson.id === "clean" ? "Careful: only trust letters that work across AND down." : null;
+            case "surrender": return boss ? [typeof Companions !== "undefined" && !c.special ? Companions.boss(c.world, "lose") : null, `${b.name} ${pageHolder(pageOf(c.world)) === c.world && !pageWon(pageOf(c.world)) ? "keeps the page" : "takes this one"} for now. Try different abilities from the shop!`]
+                : "Every pro has had a tough level. Try it again with the tip in mind.";
+            case "win": {
+                const cm = info && info.campaign;
+                if (!cm) return null;
+                if (cm.boss && cm.special) return cm.special === "daily" ? U.pick(["Today's boss is down! Nice racing.", "That's today's boss beaten. See you tomorrow!"]) : U.pick(["Boss beaten! Want another?", "Down it goes! Pick a new one?"]);
+                if (cm.boss) {
+                    const own = typeof Companions !== "undefined" ? Companions.boss(c.world, "win") : null;
+                    const on = cm.newWorld ? ` On to ${cm.newWorld.name}.` : "", sky = cm.openRift ? " ...but what's that light in the sky?" : "";
+                    const taken = { hollow: "Did you see that? Squirrels! They took our page into that tree.", atlantis: "A trident! Out of nowhere! Poseidon has our page.",
+                        dunes: "The sand ate the page. The whole page!", cave: "Something under the mountain grabbed it. We're going down there, aren't we?" };
+                    return [own, cm.epilogue ? "The angel is beaten and the rift is closing. The Everbook is safe. For good."
+                        : cm.theft ? taken[cm.theft]
+                        : cm.finished ? `The Everbook is whole again! Every word is back. You did it!${sky}`
+                        : cm.pageGot ? `You won back the ${pageName(cm.pageGot)} page!${on}${sky}` : `${b.name} is beaten.${on}${sky}`];
+                }
+                const next = cm.next && cm.next.world === c.world && cm.next.level < 5 ? lessonOf(c.si, cm.next.level) : null;
+                const stars = cm.stars === 3 ? "Three stars: lesson mastered!" : `${cm.stars} star${cm.stars > 1 ? "s" : ""}. Replay it for the rest.`;
+                return `${stars}${next ? ` Next lesson: ${next.name}.` : cm.next && cm.next.level === 5 ? ` Next: ${b.name}!` : ""}`;
+            }
+            default: return null;
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // The home screen's campaign card
+    // ---------------------------------------------------------------------------------------------
+    // the Home screen: today's boss, under the Challenge in the Daily card
+    async function drawHomeBoss() {
+        const chip = $("#home-daily-boss");
+        if (!chip) return;
+        const world = await fetch(`/api/boss/daily?date=${dayStr()}`).then(r => (r.ok ? r.json() : null)).then(r => r && r.world).catch(() => null);
+        if (!world || !Bosses.info(world)) { chip.hidden = true; return; }
+        const b = bossOf(world), w = Worlds.byId[world], stars = ((data.specials || {})["daily-" + dayStr()]) || 0;
+        chip.hidden = false;
+        chip.style.setProperty("--boss", b.color);
+        chip.querySelector(".bchip-art").innerHTML = bossSvg(world);
+        chip.querySelector(".chip-name").textContent = "Today's Boss: " + b.name;
+        chip.querySelector(".chip-sub").textContent = w ? w.name : "";
+        const rec = Game.scores()[dayStr().replace(/-/g, "") + "-boss"];
+        const tries = ((data.specials || {})["daily-" + dayStr() + "-tries"]) || 0;
+        chip.querySelector(".chip-state").textContent = rec ? `✓ ${rec.points} pts  ·  ${"★".repeat(stars)}${"☆".repeat(3 - stars)}` : tries ? `Fight  ·  Attempt ${tries + 1}` : "Fight";
+        chip.classList.toggle("done", !!stars);
+    }
+    $("#home-daily-boss") && $("#home-daily-boss").addEventListener("click", () => playSpecial("daily"));
+    async function drawHomeCard() {
+        drawHomeBoss();
+        const el = $("#home-campaign");
+        if (!el) return;
+        try {
+            await fetchMap();
+        } catch (err) {
+            el.textContent = U.describe(err).title === "You're Offline" ? "The campaign needs a connection." : "The campaign couldn't be loaded. Trying again…";
+            let fired = false;
+            const again = () => { if (fired) return; fired = true; removeEventListener("online", again); clearTimeout(timer); if (U.view() === "home") drawHomeCard(); };
+            const timer = setTimeout(again, 20000);
+            addEventListener("online", again);
+            return;
+        }
+        const t = totals(), f = frontier(), w = Worlds.byId[map[f.si].world];
+        el.innerHTML = "";
+        const done = t.levels >= t.max;
+        el.append(
+            U.el("div", { class: "hc-bar", style: { "--k": (t.levels / t.max).toFixed(3) } }, U.el("i")),
+            U.el("p", { class: "hc-line" + (glitched() ? " glitched" : ""), text: `${t.levels} of ${t.max} Levels  ·  ${t.stars} ★` }),
+            U.el("a", { class: "btn primary", href: "#campaign", text: done ? "See the Map" : t.levels ? `Continue: ${w.name}, ${f.level === 5 ? "Boss" : "Level " + f.level}` : "Start the Campaign",
+                onclick: () => { wantIsland = !!t.levels && !done; data.section = f.si; data.sel = f.level; data.playing = null; save(); } }));
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Buttons, keys and swipes on the stage
+    // ---------------------------------------------------------------------------------------------
+    // BETA helpers: a small strip on the stage. Unlock All opens every world and level
+    // (data.betaUnlock), and every ability too, and can be switched back. Set BETA to false to hide it (kept for beta testing).
+    const BETA = true;
+    if (BETA) {
+        const give = U.el("button", { type: "button", class: "btn small", text: "+500 Coins" });
+        const open = U.el("button", { type: "button", class: "btn small" });
+        const strip = U.el("div", { class: "cm-beta", role: "group", "aria-label": "Beta tools" }, U.el("b", { text: "Beta" }), give, open);
+        const label = () => { open.textContent = data.betaUnlock ? "Lock Again" : "Unlock All"; open.classList.toggle("primary", !!data.betaUnlock); };
+        const redraw = () => { if (onStage()) { drawBar(); drawStage(); drawPage(); refreshAtlas(); } drawItemBar(); };
+        give.addEventListener("click", () => {
+            data.coins = (data.coins || 0) + 500;
+            save(); redraw(); Sound.play("coin");
+            FX.toast({ icon: "🪙", kicker: "Beta", title: "+500 Coins", text: `You have ${data.coins} now.`, ms: 2200 });
+        });
+        open.addEventListener("click", () => {
+            data.betaUnlock = !data.betaUnlock;
+            // every ability opens too (unlockedAbility), each with its free uses if it has none yet
+            if (data.betaUnlock) for (const a of ABILITIES) if (!(data.owned[a.id] > 0)) data.owned[a.id] = FREE_USES;
+            save(); label();
+            if (typeof Collection !== "undefined") Collection.apply();      // (the Collection opens too, or closes again)
+            if (full) { map = visibleMap(); data.section = U.clamp(data.section || 0, 0, map.length - 1); const f = frontier(); data.shown = f.si + "-" + f.level; save(); }
+            redraw(); Sound.play(data.betaUnlock ? "sparkle" : "select");
+            FX.toast({ icon: data.betaUnlock ? "🔓" : "🔒", kicker: "Beta", title: data.betaUnlock ? "Everything Unlocked" : "Locked Again", text: data.betaUnlock ? "Every level and ability is open." : "Levels and abilities open as you clear them again.", ms: 2400 });
+        });
+        label();
+        // on the page itself, not inside the campaign's view (which is zoomed with the rest of the app)
+        document.body.appendChild(strip);
+    }
+    $("#cm-book").addEventListener("click", () => openBook("contents"));
+    $("#cm-atlas").addEventListener("click", () => openAtlas());
+    // a step along the road (the side islands, the arrow keys, a swipe): only to a world that's open
+    const step = k => { const to = neighbour(data.section, k); if (map[to] && sectionOpen(to)) go(to); };
+    $("#cm-prev").addEventListener("click", () => step(-1));
+    $("#cm-next").addEventListener("click", () => step(1));
+    // The story (story.js): the Everbook's pages, one per world, won back by beating its boss
+    // what the Stats screen shows about the campaign: the worlds you can see (never a secret one you haven't opened)
+    async function statsRecord() {
+        await fetchMap();
+        // (a secret world that isn't open yet is only marked as one: nothing about it is given away)
+        return { coins: data.coins || 0, glitched: glitched(), worlds: full.filter(s => (s.remix ? remixOn() : !(s.world === REMIX.of && remixOn()))).map(s => {
+            const si = map.indexOf(s);
+            if (si < 0) return { secret: true, locked: true, levels: [] };
+            return { world: s.world, glitched: !!s.remix && glitched(), name: Worlds.byId[s.world] ? Worlds.byId[s.world].name : s.world, boss: bossOf(s.world).name, color: bossOf(s.world).color,
+                beaten: !!data.levels[keyOf(s.world, 5)],
+                levels: LV(si).map(level => { const r = data.levels[keyOf(s.world, level)]; return { level, done: !!r, stars: r ? r.stars || 0 : 0 }; }) };
+        }) };
+    }
+    function storyPages() {
+        return (map || []).filter(s => !s.secret).map(s => { const world = s.remix || s.world, holder = pageHolder(world); return { world, name: pageName(world), holder,
+            boss: bossOf(holder).name, color: bossOf(world).color, won: pageWon(world) }; });
+    }
+    // after a boss's first defeat: its page flies into the book (and the finale, once every page is back), or a secret
+    // world's boss snatches it on the way
+    async function storyAfterBoss(c, info) {
+        const cm = info && info.campaign;
+        if (!cm || !cm.boss || !cm.firstClear || !map) return;
+        if (cm.theft) { await theftScene(c, SECRETS.find(s => s.id === cm.theft)); return; }
+        if (!cm.epilogue && !cm.pageGot) return;
+        await U.need("story").catch(() => null);
+        if (typeof Story === "undefined") return;
+        if (cm.epilogue) { await Story.epilogue(c, storyPages(), heroLook()); return; }       // the Cursed Angel: the end of the story
+        const pages = storyPages();
+        await Story.page(c, pages, cm.pageGot);
+        if (!c.skipped && cm.finished) { await c.wait(300); await Story.finale(c, pages); }
+    }
+    // keys: the arrows change world, 1-5 pick a stop, Enter plays it, B opens the book
+    addEventListener("keydown", e => {
+        if (atlasOn) { if (!e.ctrlKey && !e.metaKey && !e.altKey && !bookOn() && !FX.playing && !document.querySelector("#overlay .results, .ask-modal, .hm-modal")) atlasKey(e); return; }
+        if (!onStage() || diving || e.ctrlKey || e.metaKey || e.altKey || FX.playing || document.querySelector("#overlay .results, .ask-modal, .hm-modal") || (e.target as any).closest("input, textarea, select")) return;
+        if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+        else if (/^[1-5]$/.test(e.key) && LV(data.section).includes(+e.key)) pickLevel(+e.key);
+        else if (e.key === "Enter" && !(e.target as any).closest("button, a") && unlocked(data.section, data.sel)) dive(data.sel);
+        else if (e.key === "m" || e.key === "M") openAtlas();
+        else if (e.key === "b" || e.key === "B") openBook("contents");
+        else if (e.key === "Escape") pageEl.classList.remove("up");
+    });
+    // a phone: swipe the stage to change world; tap the page's top to pull it up or let it down
+    let touchAt = null;
+    stage.addEventListener("touchstart", e => { touchAt = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+    stage.addEventListener("touchend", e => {
+        if (!touchAt || !map) return;
+        const dx = e.changedTouches[0].clientX - touchAt[0], dy = e.changedTouches[0].clientY - touchAt[1];
+        touchAt = null;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    });
+    stage.addEventListener("click", e => { if (e.target === stage || e.target === stopsEl) pageEl.classList.remove("up"); });
+    pageEl.addEventListener("click", e => {
+        if (phone.matches && (e.target === pageEl || (e.target as any).closest(".dk-title, .dk-folio, .dk-kicker, .dk-facts"))) pageEl.classList.toggle("up");
+    });
+    // The island leans toward the pointer. Keep the changing transform on the plane itself:
+    // changing inherited --rx/--rz variables on the stage restyled every stop, prop, gate and hero.
+    const lean = { x: 0, y: 0, tx: 0, ty: 0, stopFrame: null };
+    const leanPlane = document.getElementById("cm-plane");
+    let stageRect = null;
+    function measureStage() {
+        const r = stage.getBoundingClientRect();
+        stageRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+    }
+    function resetLean() {
+        lean.x = lean.y = lean.tx = lean.ty = 0;
+        if (lean.stopFrame) lean.stopFrame();
+        lean.stopFrame = null;
+        if (leanPlane) leanPlane.style.removeProperty("transform");
+    }
+    function leanStep() {
+        if (U.view() !== "campaign" || U.motion() === "still") { lean.stopFrame = null; resetLean(); return false; }
+        lean.x += (lean.tx - lean.x) * 0.09; lean.y += (lean.ty - lean.y) * 0.09;
+        if (leanPlane) leanPlane.style.transform = `rotateX(${(57 - lean.y * 5).toFixed(3)}deg) rotateZ(${(-lean.x * 8).toFixed(3)}deg)`;
+        const keep = Math.abs(lean.tx - lean.x) + Math.abs(lean.ty - lean.y) > 0.002;
+        if (!keep) lean.stopFrame = null;
+        return keep;
+    }
+    const leanTo = (x, y) => {
+        lean.tx = x; lean.ty = y;
+        if (!lean.stopFrame) lean.stopFrame = U.frames.add(leanStep, 60, 1, "campaign-tilt");
+    };
+    stage.addEventListener("pointerenter", measureStage, { passive: true });
+    stage.addEventListener("pointermove", e => {
+        if (e.pointerType !== "mouse" || U.motion() !== "full") return;
+        if (!stageRect || !stageRect.width || !stageRect.height) measureStage();
+        if (!stageRect || !stageRect.width || !stageRect.height) return;
+        leanTo((e.clientX - stageRect.left) / stageRect.width - 0.5, (e.clientY - stageRect.top) / stageRect.height - 0.5);
+    }, { passive: true });
+    stage.addEventListener("pointerleave", () => leanTo(0, 0));
+    if (typeof ResizeObserver === "function") new ResizeObserver(measureStage).observe(stage);
+    addEventListener("resize", measureStage, { passive: true });
+    // the page is a sheet on a phone
+    phone.addEventListener("change", () => { if (onStage()) { drawStage(); drawPage(); } });
+
+    return {
+        statsRecord, onView, complete: () => WORLD_ORDER.every(w => (isRemix(w) && !remixOn()) || [1, 2, 3, 4, 5].every(L => !!data.levels[keyOf(w, L)])), openRift: () => playRiftArrival(), showMap, warmStage, play, playSpecial, heroLook, hero: () => (data.hero ? heroLook() : null), biome, prop: (world, r) => PROPS[biome(world).prop](r), editHero, secretOpen, secretEarned, beatenBosses, backToMode, ready: fetchMap, storyPages, storyAfterBoss, playIntro: () => FX.cinematic(c => Story.intro(c, storyPages())), isSecretWorld, corrupts, glitched, anySecret: () => remixOn() || SECRETS.some(s => secretOpen(s.world)), nextPhase, next, slotName, apiUrl, titles, cardInfo, onWin, bestLine, bossFinale, drawHomeCard, bossSvg, openShop,
+        isBossLevel, syncSlots, addCoins: n => { data.coins = (data.coins || 0) + n; save(); }, spendCoins: n => { if ((data.coins || 0) < n) return false; data.coins -= n; save(); return true; }, get coins() { return data.coins || 0; }, get betaUnlocked() { return !!data.betaUnlock; }, mascotLine, dailyTries, pageWon, pageOf, abilities: ABILITIES, items: ITEMS, unlockedAbilities, useItem, useAbility,
+        get playing() { return data.playing; }, get fight() { return fight; }
+    };
+}

@@ -56,6 +56,8 @@ const particles = {
 
 export default defineConfig(({ command, mode }) => ({
   plugins: [react(), gamePage()],
+  // translated files with their own, looser type check (tsconfig.translated.json) are imported by this name
+  resolve: { alias: { "@translated/campaign": resolve(__dirname, "src/campaign/campaign.ts"), "@translated/art": resolve(__dirname, "src/art/index.ts") } },
   // the game's own files; the production build copies and shrinks them itself (scripts/assemble.mjs)
   publicDir: command === "serve" ? web : false,
   build: mode === "particles" ? particles : {

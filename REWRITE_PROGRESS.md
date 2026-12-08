@@ -43,14 +43,27 @@ so `web/css` styles it unchanged.
   `src/app/app.ts`: TypeScript, not yet React). **A change goes in both files** until the new app ships.
 - [x] The puzzle screen (`game.js` -> `src/game/game.ts`, types in `src/game/types.ts`): TypeScript, and the board is
   still drawn by hand on purpose (a keystroke only writes what changed). **A change goes in both files**.
+- [x] The campaign (`campaign.js` -> `src/campaign/campaign.ts`: the stage, Atlas, Everbook, secret worlds and boss
+  fights). Erasing its types gives back the old code exactly. It is **not yet strictly typed**: its own check is
+  `tsconfig.translated.json`, and the strict code imports it as `@translated/campaign`. **A change goes in both
+  files**. Next for it: split it into modules, then tighten each into the strict check.
 
-`src/legacy/drift.test.ts` fails when `web/js/app.js` or `web/js/game.js` changes: make the change in the port, then
+- [x] Reward picture animations (`icon-acts.js` -> `src/rewards/icon-acts.ts`, strictly typed).
+- [x] Boss art: the lairs (`lairs*.js` -> `src/art/lairs/`), boss icons and banners (`boss-looks.js`), the bosses'
+  pictures, intros and arenas (`bosses.js`), companions (`companions.js`, `mate-looks.js`), player icons and banners
+  (`cosmetics.js`), the board covers (`cover-art.js`) and the game's icons (`glyphs.js`), all in `src/art/`. Loosely typed like the campaign (`@translated/art`). **A new or changed painting goes in both**.
+
+These two groups have tests that run the old script beside the port and compare what it draws or says. The tests don't
+reach the animations, listeners and fight scenes, so `src/legacy/drift.test.ts` also records a fingerprint of each such
+file, as it does for `app.js`, `game.js` and `campaign.js`: it fails when one changes; make the change in the port, then
 update the fingerprint there.
 
 ## Still old script
 
-The campaign and everything in it; the worlds and effects. A second session is porting
-changelog, credits, leaderboard, How to Play, story and hero on `claude/frontend-rewrite-b` (to be merged here).
+Split between two sessions. Here (art): the world scene paintings (`worlds/*-scene.js`, `secret-scenes-*`), the Atlas (atlas, atlas-paint, atlas-map, isle-paint), journey, heist and travel.
+The other session (effects, branch `claude/frontend-rewrite-b`, to be merged here): FX, spells, powers, chaos,
+corruption, the world scripts; it has already moved changelog, credits, leaderboard, How to Play, story and hero.
+Not taken yet: sound, util, collection, mascot, achievements, challenge, perf, afk, admin, boot, boss-pace.
 
 ## The canvas engines, PixiJS and GSAP
 
@@ -87,7 +100,11 @@ site and the new build side by side in the hidden test browser, under the produc
 
 `node scripts/play.mjs <folder>` plays an archive daily and a campaign level on both: the same keys, clicks, Check,
 Reveal, report, win, share, reload and give-up, comparing the game state, the screen and what's saved after each
-step. 68 steps at both sizes, no differences. It does not cover boss fights, today's daily or the weekly puzzle.
+step. 68 steps at both sizes, no differences. It does not cover today's daily or the weekly puzzle.
+
+`node scripts/boss.mjs <folder> [worlds]` fights the same boss on both, on a clock the test steps by hand (sound off:
+the intro waits on the real audio clock), comparing the fight's numbers and the screen after every second.
+`--old-twice` compares the old site with itself, to show whether a difference is the test's own.
 
 ## Not verified
 

@@ -1,0 +1,23 @@
+// The old scripts campaign.ts calls that nothing else typed yet. Loose on purpose, and only for the translated files
+// (tsconfig.translated.json). Replace each with real types as its script is moved.
+declare const Powers: any;
+declare const Companions: any;
+declare const Bosses: any;
+declare const Corruption: any;
+declare const Story: any;
+declare const AtlasMap: any;
+declare const Spells: any;
+declare const Travel: any;
+declare const HowTo: any;
+declare const Heist: any;
+declare const IslePaint: any;
+declare const AtlasView: any;
+declare const Lairs: any;
+declare const CoverArt: any;
+declare const BossPace: any;
+
+// what the page's own searches find is used as whatever it is
+interface ParentNode {
+  querySelector(selectors: string): any;
+  querySelectorAll(selectors: string): any;
+}

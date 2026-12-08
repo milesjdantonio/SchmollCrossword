@@ -11,12 +11,13 @@ const scores = {
 };
 
 const drawFull = vi.fn();
+const hero = vi.fn(() => null);
 vi.stubGlobal("U", { fmtTime: (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, restart: () => {}, view: () => "stats" });
 vi.stubGlobal("Game", { scores: () => scores, archiveRecords: () => ({}), playPast: () => {} });
 vi.stubGlobal("Sound", { play: () => {} });
 vi.stubGlobal("FX", { countUp: (node: Element, to: number) => { node.textContent = String(to); } });
 vi.stubGlobal("Achievements", { LIST: [{ id: "first", icon: "*", name: "First", desc: "d" }, { id: "t-fast", icon: "!", name: "Fast", desc: "d" }], load: () => ({ unlocked: { first: "2026-11-27" } }) });
-vi.stubGlobal("Campaign", { hero: () => null, statsRecord: () => Promise.resolve({ coins: 5, worlds: [{ world: "paper", name: "Notebook", boss: "Smudge", color: "#000", levels: [{ level: 1, stars: 3, done: true }] }, { locked: true, levels: [] }] }), bossSvg: () => "<svg></svg>" });
+vi.stubGlobal("Campaign", { hero, statsRecord: () => Promise.resolve({ coins: 5, worlds: [{ world: "paper", name: "Notebook", boss: "Smudge", color: "#000", levels: [{ level: 1, stars: 3, done: true }] }, { locked: true, levels: [] }] }), bossSvg: () => "<svg></svg>" });
 vi.stubGlobal("Leaderboard", { myName: () => "Miles D.", drawFull });
 vi.stubGlobal("Collection", { look: () => ({}) });
 vi.stubGlobal("calculateStreaks", () => ({ current: 3, best: 5 }));
@@ -61,6 +62,7 @@ describe("the screen", () => {
     expect(document.querySelectorAll(".st-today .st-slot")).toHaveLength(5);
     expect(document.querySelectorAll(".st-heat-col").length).toBeGreaterThan(11);
 
+    const drawn = hero.mock.calls.length;
     open("times");
     expect(document.querySelectorAll(".st-dot")).toHaveLength(3);
     act(() => { fireEvent.click([...document.querySelectorAll(".st-pick button")].find(b => b.textContent === "Hard")!); });
@@ -79,6 +81,7 @@ describe("the screen", () => {
     expect(document.querySelectorAll(".st-badge.got")).toHaveLength(2);
     open("history");
     expect(document.querySelectorAll(".st-past")).toHaveLength(3);
+    expect(hero).toHaveBeenCalledTimes(drawn);          // no tab redrew the player card
 
     // the next visit reopens the same tab
     act(() => { statsPage.draw(); });

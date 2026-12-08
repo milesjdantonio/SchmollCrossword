@@ -1,6 +1,6 @@
 // The Stats screen: a player card (your hero, streak, points and rank) over seven tabs. Everything comes from what
 // this browser has saved; only the leaderboard tabs ask the server. Looks come from web/css/stats.css.
-import { type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
+import { type KeyboardEvent, memo, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { screen } from "../../legacy/screen";
 import { type Diff, dayOf, gather, type Gathered, num, rankFor, summary } from "./model";
@@ -102,7 +102,8 @@ function Stats({ data }: { data: PageData }) {
   );
 }
 
-function PlayerCard({ d }: { d: PageData }) {
+// drawn once a visit, as before: changing tabs leaves it (and your hero's movement) alone
+const PlayerCard = memo(function PlayerCard({ d }: { d: PageData }) {
   const look = Campaign.hero();
   const name = Leaderboard.myName() || look?.name || "Your Record";
   const rank = rankFor(d.points);
@@ -167,4 +168,4 @@ function PlayerCard({ d }: { d: PageData }) {
       </div>
     </article>
   );
-}
+});

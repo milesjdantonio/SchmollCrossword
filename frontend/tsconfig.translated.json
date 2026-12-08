@@ -1,0 +1,7 @@
+// Very large scripts translated as they were: their names and calls are checked, but not yet every value's type
+// (no strict mode). Tighten file by file and move each into tsconfig.json's check when it passes.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "strict": false, "noImplicitAny": false, "noUnusedLocals": false, "noUnusedParameters": false },
+  "include": ["src/campaign", "src/art", "src/legacy/globals.d.ts"]
+}
