@@ -10,3 +10,4 @@ export { CoverArt } from "./cover-art";
 export { AtlasMap } from "./atlas-map";
 export { AtlasView } from "./atlas";
 export { startJourney } from "./journey";
+export * as scenes from "./scenes";

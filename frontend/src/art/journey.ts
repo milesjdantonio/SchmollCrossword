@@ -109,7 +109,7 @@ export function startJourney() {
         hero = U.el("div", { class: "jr-hero" }, rider);
         if (mode.ride) hero.insertAdjacentHTML("beforeend", `<svg class="jr-ride" viewBox="0 0 180 205" aria-hidden="true">${mode.ride}</svg>`);
         if (mode.bubbles) for (let i = 0; i < 5; i++) hero.append(U.el("i", { class: "jr-bubble", style: { "--dl": (-i * 0.5) + "s", "--x": (i * 9 - 10) + "px" } }));
-        const land = (base, amp, seed, fill, opacity) => (mode.open ? "" : hills(base, amp, seed, fill, opacity));
+        const land = (base, amp, seed, fill, opacity?) => (mode.open ? "" : hills(base, amp, seed, fill, opacity));
         heroFor = "";
         zoom = U.el("div", { class: "jr-zoom" },
             layer("far", 0.1, land(120, 70, 1.3, b.hill, 0.42) + (mode.open ? stars(r, 90) : "")),
@@ -224,7 +224,7 @@ export function startJourney() {
         view.classList.remove("jr-on");
     }
     // which puzzles have a journey: a campaign level that isn't a boss fight
-    function sync({ puzzle } = {}) {
+    function sync({ puzzle }: any = {}) {
         const p = puzzle || Game.state.puzzle;
         if (p && p.mode === "campaign" && !p.special && !Campaign.isBossLevel(p) && p.world && Worlds.byId[p.world]) show(p.world);
         else hide();

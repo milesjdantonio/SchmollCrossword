@@ -217,7 +217,7 @@ Lairs.register("robot", {
         const belt = "M-100 372L560 372L892 440";
         k.line(belt, "#0a0e16", 40); k.line(belt, "#5a687e", 24);
         [[40, 372], [250, 372], [460, 372], [720, 405]].forEach(([x, y]) => { k.circle(x, y + 30, 19, "#8a98ac", { stroke: "#0a0e16", "stroke-width": 5 }); k.line(`M${x} ${y + 48}V720`, "#2a3244", 15); });
-        [[110, 0, "W"], [300, 0, "O"], [488, 0, "R"], [700, 36, "D"]].forEach(([x, dy, ch]) => k.at(x, 322 + dy, () => { k.rect(-36, -34, 72, 68, "#f0ead8", { stroke: "#6a7690", "stroke-width": 4 }); k.text(0, 19, ch, 54, "#222a38"); }, { r: dy ? 12 : r(-4, 4) }));
+        ([[110, 0, "W"], [300, 0, "O"], [488, 0, "R"], [700, 36, "D"]] as any[]).forEach(([x, dy, ch]) => k.at(x, 322 + dy, () => { k.rect(-36, -34, 72, 68, "#f0ead8", { stroke: "#6a7690", "stroke-width": 4 }); k.text(0, 19, ch, 54, "#222a38"); }, { r: dy ? 12 : r(-4, 4) }));
         // the floor, hazard striped, strewn with bolts and shreds
         k.rect(-120, 796, 1840, 220, k.lin([[0, "#384256"], [1, "#10141c"]])); k.rect(-120, 796, 1840, 26, "#ffc22a"); for (let x = -120; x < 1720; x += 64) k.poly([[x, 796], [x + 32, 796], [x + 12, 822], [x - 20, 822]], "#10141c");
         k.each(150, () => k.at(1170 + r(-420, 420) * r(0.2, 1), r(832, 896), () => k.rect(-4, -16, 7, r(14, 40), "#e8e2d0", { opacity: 0.9 }), { r: r(-100, 100) }));

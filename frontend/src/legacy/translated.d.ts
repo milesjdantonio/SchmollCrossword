@@ -11,6 +11,7 @@ declare module "@translated/art" {
   export const AtlasMap: object;
   export const AtlasView: object;
   export function startJourney(): object;
+  export const scenes: Record<string, unknown>;
 }
 declare module "@translated/campaign" {
   export function startCampaign(): object;

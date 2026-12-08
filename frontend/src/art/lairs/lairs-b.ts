@@ -165,7 +165,7 @@ Lairs.register("rain", {
 // (the windmill's sails, a pennant on a spire, an isle of stone adrift)
 const lairSails = k => { for (let i = 0; i < 4; i++) k.group(`rotate(${i * 90 + 24})`, () => { k.line("M0 0L0 -146", "#6a4a38", 8); k.path("M5 -34L46 -40L52 -140L5 -144Z", "#f8f0e0", { stroke: "#6a4a38", "stroke-width": 4, opacity: 0.95 }); k.line("M5 -70L48 -74M5 -108L50 -110", "#6a4a38", 3); }); k.circle(0, 0, 18, "#ffd23f", { stroke: "#6a4a38", "stroke-width": 5 }); };
 const lairPennant = (x, y, t, delay) => ({ move: "flutter", at: [x, y], box: [-148, -22, 6, 42], t, delay, paint: k => k.path("M0 0Q-50 -12 -132 8L-100 16L-138 32Q-56 16 0 32Z", "#e8505a", { stroke: "#3a2c5c", "stroke-width": 3 }) });
-const lairIsle = (k, x, y, s, tree) => k.at(x, y, () => { k.path("M-80 0H84L50 36L28 34L12 90L-6 52L-24 66L-46 24Z", k.lin([[0, "#8a6a8c"], [1, "#4a3668"]])); k.path("M-86 2Q-40 -20 0 -14Q50 -22 90 2Q40 16 -86 2Z", "#78b060"); if (tree) { k.line("M30 -14V-50", "#6a4a38", 7); k.circle(30, -60, 26, "#4f9058"); k.circle(12, -50, 17, "#68aa68"); } }, { s });
+const lairIsle = (k, x, y, s, tree?) => k.at(x, y, () => { k.path("M-80 0H84L50 36L28 34L12 90L-6 52L-24 66L-46 24Z", k.lin([[0, "#8a6a8c"], [1, "#4a3668"]])); k.path("M-86 2Q-40 -20 0 -14Q50 -22 90 2Q40 16 -86 2Z", "#78b060"); if (tree) { k.line("M30 -14V-50", "#6a4a38", 7); k.circle(30, -60, 26, "#4f9058"); k.circle(12, -50, 17, "#68aa68"); } }, { s });
 const lairAdrift = (x, y, s, t, delay) => ({ move: "bob", at: [x, y], box: [-96 * s, -96 * s, 100 * s, 98 * s], t, a: 14 * s, delay, paint: k => lairIsle(k, 0, 0, s, true) });
 Lairs.register("sky", {
     back(k) {

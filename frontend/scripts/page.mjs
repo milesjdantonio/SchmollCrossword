@@ -12,7 +12,8 @@ export const PORTED = ["js/archive.js", "js/stats.js", "js/maker.js", "js/friend
     "js/app.js", "js/game.js", "js/changelog.js", "js/credits.js", "js/leaderboard.js", "js/howto.js", "js/hero.js",
     "js/campaign.js", "js/icon-acts.js", "js/lairs.js", "js/lairs-a.js", "js/lairs-b.js", "js/lairs-c.js", "js/lairs-d.js",
     "js/boss-looks.js", "js/companions.js", "js/cover-art.js", "js/bosses.js", "js/cosmetics.js", "js/mate-looks.js", "js/glyphs.js",
-    "js/atlas-map.js", "js/journey.js", "js/atlas.js"];
+    "js/atlas-map.js", "js/journey.js", "js/atlas.js",
+    "js/worlds/arcade-scene.js", "js/worlds/candy-scene.js", "js/worlds/carnival-scene.js", "js/worlds/desert-scene.js", "js/worlds/garden-scene.js", "js/worlds/library-scene.js", "js/worlds/ocean-scene.js", "js/worlds/overdrive-scene.js", "js/worlds/paper-scene.js", "js/worlds/rain-scene.js", "js/worlds/robot-scene.js", "js/worlds/sky-scene.js", "js/worlds/snow-scene.js", "js/worlds/squirrel-scene.js", "js/worlds/volcano-scene.js", "js/worlds/secret-scenes-a.js", "js/worlds/secret-scenes-b.js"];
 
 /**
  * Ported scripts the page only loads when wanted (U.need). Each is built on its own into the .islands file named here,

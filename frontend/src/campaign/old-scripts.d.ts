@@ -22,3 +22,11 @@ interface ParentNode {
   querySelector(selectors: string): any;
   querySelectorAll(selectors: string): any;
 }
+
+// more of what the old scripts use. (only the translated files' check reads this one; the strict code keeps the exact shapes)
+declare const BossLooks: any;
+declare const MateLooks: any;
+declare const IconActs: any;
+interface WorldsApi { [more: string]: any }
+interface GlyphApi { [more: string]: any }
+interface CampaignApi { [more: string]: any }

@@ -238,7 +238,7 @@ export function startMateLooks() {
         if (v.popAt != null) return true;
         return !v.hidden && (el.classList.contains("live") || !!el.closest(HOVER));
     };
-    function paint(el, now) {
+    function paint(el, now?) {
         const v = el._mate, cv = v && v.cv;
         if (!v || !v.w) return;
         const dpr = Math.min(1.5, window.devicePixelRatio || 1), bw = Math.round(v.w * dpr), bh = Math.round(v.h * dpr);
@@ -257,7 +257,7 @@ export function startMateLooks() {
         (v.banner ? drawBanner : drawIcon)(g, v, v.w, v.h, u, t, pop);
     }
     let raf = 0, idle = 0;
-    const visible = new Set(), pace = typeof U !== "undefined" && U.pacer ? U.pacer(60) : () => true;
+    const visible = new Set<any>(), pace = typeof U !== "undefined" && U.pacer ? U.pacer(60) : () => true;
     function frame(now) {
         if (!pace(now)) { raf = requestAnimationFrame(frame); return; }
         let busy = 0;
@@ -277,16 +277,16 @@ export function startMateLooks() {
     // a picture is painted when it gets a size, and watched while it's on screen
     const sizes = typeof ResizeObserver !== "undefined" ? new ResizeObserver(list => {
         for (const e of list) {
-            const el = e.target, v = el._mate;
+            const el = e.target as any, v = el._mate;
             v.w = e.contentRect.width; v.h = e.contentRect.height;
             if (v.w && v.h) { paint(el); wake(); }
         }
     }) : null;
     const sights = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(list => {
         for (const e of list) {
-            e.target._mate.seen = e.isIntersecting;
+            (e.target as any)._mate.seen = e.isIntersecting;
             if (e.isIntersecting) { visible.add(e.target); wake(); }
-            else { visible.delete(e.target); if (e.target._mate.moving) { e.target._mate.moving = false; paint(e.target); } }
+            else { visible.delete(e.target); if ((e.target as any)._mate.moving) { (e.target as any)._mate.moving = false; paint(e.target); } }
         }
     }) : null;
     if (typeof document !== "undefined" && document.addEventListener) {
@@ -311,8 +311,8 @@ export function startMateLooks() {
         const cv = U.el("canvas", { class: "mt-cv" });
         const el = U.el("span", { class: (banner ? `bn bn-mate` : `pi pi-mate`) + ` mate mt-${world} r-${rarity}` + (secret ? " mt-secret" : ""), "aria-hidden": "true", style: { "--a": m.a, "--b": m.b, "--c": m.c } }, cv);
         let seed = 0; for (const c of world) seed = (seed * 31 + c.charCodeAt(0)) % 997;
-        el._mate = { world, banner, cv, hidden: secret, offset: seed / 997 * LOOP, w: 0, h: 0, seen: !sights, popAt: null, lx: null };
-        if (sizes) sizes.observe(cv.parentNode);
+        (el as any)._mate = { world, banner, cv, hidden: secret, offset: seed / 997 * LOOP, w: 0, h: 0, seen: !sights, popAt: null, lx: null };
+        if (sizes) sizes.observe(cv.parentNode as Element);
         if (sights) sights.observe(el);
         return el;
     }

@@ -10,7 +10,7 @@ import { legal } from "./features/legal/Legal";
 import { startApp } from "./app/app";
 import { startPuzzleScreen } from "./game/game";
 import { startCampaign } from "@translated/campaign";
-import { BossLooks, Companions, Cosmetics, AtlasMap, AtlasView, CoverArt, Lairs, startBosses, startGlyphs, startJourney, startMateLooks } from "@translated/art";
+import { BossLooks, Companions, Cosmetics, AtlasMap, AtlasView, CoverArt, Lairs, startBosses, startGlyphs, startJourney, startMateLooks, scenes } from "@translated/art";
 import { startPixiIfWanted } from "./rendering/particles/switch";
 import * as effects from "@translated/effects";
 import * as score from "./game/score";
@@ -24,6 +24,8 @@ import { hero } from "./features/hero/hero";
 
 Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker, Friends: friends, Account: account, Legal: legal, Quests: quests, Changelog: changelog, Credits: credits, Leaderboard: leaderboard, HowTo: howto, Hero: hero,
   IconActs: iconActs, Lairs, BossLooks, Companions, CoverArt, Cosmetics, AtlasMap, AtlasView });
+// the world backgrounds, under the names the world scripts use
+Object.assign(window, scenes);
 // the old scripts call these by name
 Object.assign(window, score);
 startFriends();

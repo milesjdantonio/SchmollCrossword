@@ -69,7 +69,7 @@ export function startBosses() {
     // =============================================================================================
     // The bosses
     // =============================================================================================
-    const B = {};
+    const B: Record<string, any> = {};
 
     // ---------- 1. Notebook: The Big Eraser ----------
     B.paper = { name: "The Big Eraser", color: "#ff7f98", taunt: "I'll rub out every letter you write!", arena: ["#5a7fd0", "#203566"], fx: "crumbs",
@@ -199,7 +199,7 @@ export function startBosses() {
     B.ocean = { name: "The Kraken", color: "#8a4fd1", taunt: "Down to the deep with your puzzle!", arena: ["#1f7fb0", "#06243f"], fx: "bubbles",
         art: u => {
             const T = ["M86 142 C42 140 18 172 28 198 C36 216 60 212 58 198 C56 188 46 190 48 197", "M98 148 C82 182 60 196 70 220 C76 232 96 228 92 214", "M110 150 C106 184 98 206 110 222 C118 230 130 220 122 212"];
-            const tent = (d, back) => `<g class="bz-sway" style="transform-origin:120px 150px;animation-delay:${(-d.length % 7) / 3}s"><path d="${d}" fill="none" ${st(22)}/><path d="${d}" fill="none" stroke="${back ? "#6d37b3" : "#9a5fe0"}" stroke-width="14" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f3d2ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 12"/></g>`;
+            const tent = (d, back?) => `<g class="bz-sway" style="transform-origin:120px 150px;animation-delay:${(-d.length % 7) / 3}s"><path d="${d}" fill="none" ${st(22)}/><path d="${d}" fill="none" stroke="${back ? "#6d37b3" : "#9a5fe0"}" stroke-width="14" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f3d2ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 12"/></g>`;
             return `<defs>${lin(u("m"), [[0, "#cfa6ff"], [1, "#6d37b3"]])}</defs>
             <g class="bz-float"><ellipse cx="120" cy="228" rx="90" ry="8" fill="#000" opacity=".18"/>
             ${tent(T[1], true)}${tent(mirror(T[1]), true)}${tent(T[0])}${tent(mirror(T[0]))}${tent(T[2])}${tent(mirror(T[2]))}
@@ -841,14 +841,14 @@ export function startBosses() {
         return arenaEl;
     }
     // Later phases go wild (chaos.js): level 1 = phase 2 ... level 4 = the Void's phase 5. 0 = calm again.
-    function chaos(world, level, opts) {
+    function chaos(world, level, opts?) {
         if (!arenaEl) return;
         arenaEl.dataset.chaos = level || "";
         arenaEl.classList.toggle("wild", level > 1);        // (the lair breaks loose: lairs.js)
         let cv = arenaEl.querySelector(".ba-chaos");
-        if (!level) { if (typeof Chaos !== "undefined") Chaos.stop(); if (cv) cv.remove(); return; }
+        if (!level) { if (typeof Chaos !== "undefined") (Chaos as any).stop(); if (cv) cv.remove(); return; }
         if (!cv) { cv = U.el("canvas", { class: "ba-chaos" }); arenaEl.querySelector(".ba-fx").after(cv); }
-        if (typeof Chaos !== "undefined") Chaos.start(cv, world, level, opts);
+        if (typeof Chaos !== "undefined") (Chaos as any).start(cv, world, level, opts);
     }
     function startParticles(kind) {
         cancelAnimationFrame(arenaRAF);
@@ -1006,12 +1006,12 @@ export function startBosses() {
             <div class="bd-bar top"><span>Boss Fight</span></div><div class="bd-bar bottom"><span>${U.esc(b.stakes || "")}</span></div>
             <div class="bd-fight">FIGHT</div>`;
         root.style.setProperty("--len", b.name.length);          // a long name is lettered smaller
-        root.style.setProperty("--word", Math.max(...b.name.split(" ").map(w => w.length)));
+        root.style.setProperty("--word", Math.max(...b.name.split(" ").map(w => w.length)) as any);
         root.querySelectorAll(".bd-title i").forEach((i, n) => i.style.setProperty("--n", n));
         requestAnimationFrame(() => root.classList.add("on"));
         await c.wait(1500);                                     // the shadow rises
         for (const [lit, ms] of still ? [] : [[true, 90], [false, 130], [true, 70], [false, 220]]) {      // the lamps stutter
-            root.classList.toggle("lit", lit);
+            root.classList.toggle("lit", lit as any);
             await c.wait(ms);
         }
         if (c.skipped) return;

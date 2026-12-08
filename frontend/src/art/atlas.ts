@@ -61,7 +61,7 @@ export const AtlasView = (() => {
         const off = typeof OffscreenCanvas === "function";
         const c = off ? new OffscreenCanvas(w, h) : document.createElement("canvas");
         if (!off) { c.width = w; c.height = h; }
-        const g = c.getContext("2d");
+        const g = c.getContext("2d") as any;
         if (look === "faded" && "filter" in g) g.filter = "saturate(.5)";
         g.drawImage(src.img, 0, 0, w, h);
         if (look === "shadow") {
@@ -70,7 +70,7 @@ export const AtlasView = (() => {
             g.fillStyle = "#120a1e";
             g.fillRect(0, 0, w, h);
         }
-        return off && c.transferToImageBitmap ? c.transferToImageBitmap() : c;
+        return off && (c as any).transferToImageBitmap ? (c as any).transferToImageBitmap() : c;
     }
     // Turning a picture into a bitmap takes a few milliseconds (a boss at its biggest, tens), so it's never done while
     // a frame is being drawn: it goes in a queue, and the queue is worked through a few milliseconds a frame. Until
@@ -116,7 +116,7 @@ export const AtlasView = (() => {
     // make pictures ahead of time, when the browser has nothing else to do: [{ key, svg, px, look }]
     // (a couple of pictures start loading per quiet moment: each one is a small SVG document the browser has to read)
     function warm(list) {
-        const idle = window.requestIdleCallback || (fn => setTimeout(() => fn({ timeRemaining: () => 8 }), 120));
+        const idle = window.requestIdleCallback || (fn => setTimeout(() => fn({ timeRemaining: () => 8 } as any), 120));
         let waiting = 0;
         const next = deadline => {
             let started = 0;
@@ -220,7 +220,7 @@ export const AtlasView = (() => {
             const ins = opts.insets ? opts.insets() : { right: 0, bottom: 0 }, mid = middle();
             let lo = 0.05, hi = 2;
             for (let k = 0; k < 22; k++) {
-                const z = (lo + hi) / 2, c = { x: mid[0], y: mid[1], z };
+                const z = (lo + hi) / 2, c: any = { x: mid[0], y: mid[1], z };
                 const fits = islands.every(d => {
                     const top = project(d.x, d.y, 260, c), bot = project(d.x, d.y + 200, 0, c);
                     return top && bot && top.y > 90 && bot.y < vh - ins.bottom - (ins.bottom ? 20 : 80) && project(d.x - 230, d.y, 0, c).x > 20 && project(d.x + 230, d.y, 0, c).x < vw - ins.right - 20;
@@ -326,7 +326,7 @@ export const AtlasView = (() => {
                 g.stroke();
             }
         }
-        function line(pts, width, color, dash) {
+        function line(pts, width, color, dash?) {
             g.beginPath();
             let on = false;
             for (const [x, y] of pts) { const p = project(x, y); if (!p) { on = false; continue; } on ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); on = true; }
