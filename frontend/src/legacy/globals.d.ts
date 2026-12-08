@@ -9,6 +9,35 @@ export interface ScoreRecord {
   points?: number;
   surrendered?: boolean;
   difficulty?: string;
+  checked?: number;
+  revealed?: number;
+  mistakes?: number;
+}
+
+export interface Achievement {
+  id: string;
+  icon: string;
+  name: string;
+  desc: string;
+  campaign?: boolean;
+  secret?: boolean;
+}
+
+export interface CampaignWorld {
+  world: string;
+  name: string;
+  boss: string;
+  color: string;
+  locked?: boolean;
+  beaten?: boolean;
+  glitched?: boolean;
+  levels: { level: number; stars: number; done: boolean }[];
+}
+
+export interface CampaignRecord {
+  worlds: CampaignWorld[];
+  coins: number;
+  glitched?: boolean;
 }
 
 export interface SavedSlot {
@@ -23,6 +52,7 @@ declare global {
     motion(): "full" | "lite" | "still";
     pick<T>(list: T[]): T;
     icon(name: string, cls?: string): HTMLElement;
+    restart(node: Element, cls: string): void;
     fetchJson<T = unknown>(url: string, opts?: RequestInit): Promise<T>;
     failCard(box: HTMLElement, err: unknown, options?: { retry?: () => void; home?: boolean }): void;
   };
@@ -33,5 +63,27 @@ declare global {
     playPast(date: string, kind: string, kinds?: string[]): void;
   };
   const Sound: { play(name: string): void };
-  const FX: { toast(options: { icon: string; kicker: string; title: string; text: string; ms: number }): void };
+  const FX: {
+    toast(options: { icon: string; kicker: string; title: string; text: string; ms: number }): void;
+    countUp(node: Element, to: number, options: { dur: number; fmt: (n: number) => string }): void;
+  };
+  const Achievements: { LIST: Achievement[]; load(): { unlocked: Record<string, string> } };
+  const Campaign: {
+    hero(): { name?: string } | null | undefined;
+    statsRecord(): Promise<CampaignRecord>;
+    bossSvg(world: string): string;
+  };
+  const Hero: { svg(look: object): string };
+  const Leaderboard: {
+    myName(): string;
+    drawFull(card: HTMLElement, options?: { friends?: boolean }): void;
+  };
+  const Collection: { look(): { banner?: string | null; icon?: string | null } };
+  const Cosmetics: {
+    banner(id: string, options?: { live?: boolean }): Node;
+    icon(id: string, options?: { live?: boolean }): ChildNode;
+  };
+  // top-level functions in web/js/score.js
+  function calculateStreaks(scores: Record<string, ScoreRecord>, today?: Date): { current: number; best: number };
+  function dayKey(date: Date): string;
 }

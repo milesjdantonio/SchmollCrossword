@@ -2,5 +2,6 @@
 // rewritten one is replaced here by a module with the same name and methods (listed in scripts/page.mjs PORTED).
 // This runs before the old scripts, so nothing here may use them yet: only once they call in.
 import { archive } from "./features/archive/Archive";
+import { statsPage } from "./features/stats/Stats";
 
-Object.assign(window, { Archive: archive });
+Object.assign(window, { Archive: archive, StatsPage: statsPage });
