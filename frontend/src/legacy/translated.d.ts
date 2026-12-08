@@ -1,0 +1,42 @@
+// What the strictly checked code sees of the translated folders (imported by alias, so the strict check doesn't follow).
+declare module "@translated/effects" {
+  export function startFx(): unknown;
+  export function startAnim(): unknown;
+  export function startBoxes(): unknown;
+  export function startSpells(): unknown;
+  export function startSpellsAbilities(): unknown;
+  export function startSpellsMoves(): unknown;
+  export function startSpellsMachines(): unknown;
+  export function startSpellsSecret(): unknown;
+  export function startPowers(): unknown;
+  export function startChaos(): unknown;
+  export function startChaosArt(): unknown;
+  export function startTrailActs(): unknown;
+  export function startBoardShows(): unknown;
+  export function startCorruption(): unknown;
+  export function startCorruptionDunes(): unknown;
+  export function startCorruptionCave(): unknown;
+  export function startCorruptionOverdrive(): unknown;
+  export function startWorlds(): unknown;
+  export function startWorldArcade(): unknown;
+  export function startWorldCandy(): unknown;
+  export function startWorldCarnival(): unknown;
+  export function startWorldClassic(): unknown;
+  export function startWorldDesert(): unknown;
+  export function startWorldGarden(): unknown;
+  export function startWorldLibrary(): unknown;
+  export function startWorldOcean(): unknown;
+  export function startWorldOverdrive(): unknown;
+  export function startWorldPaper(): unknown;
+  export function startWorldRain(): unknown;
+  export function startWorldRift(): unknown;
+  export function startWorldRobot(): unknown;
+  export function startWorldSecretCompanions(): unknown;
+  export function startWorldSecretWins(): unknown;
+  export function startWorldSecretWorlds(): unknown;
+  export function startWorldSky(): unknown;
+  export function startWorldSnow(): unknown;
+  export function startWorldSpace(): unknown;
+  export function startWorldSquirrel(): unknown;
+  export function startWorldVolcano(): unknown;
+}

@@ -19,5 +19,6 @@
     "noUnusedParameters": true
   },
   "include": ["src"],
+  "exclude": ["src/effects"],
   "references": []
 }

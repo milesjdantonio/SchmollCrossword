@@ -18,6 +18,21 @@ to the old file makes the test fail until the port has it too. **Until the new a
 
 `howto.ts`, `story.ts` and `hero.ts` are also fingerprinted in `src/legacy/drift.test.ts`.
 
+## Effects and worlds
+
+`fx`, `anim`, `boxes`, the five `spells` files, `powers`, `chaos`, `chaos-art`, `trail-acts`, `board-shows`,
+`corruption` and its three worlds, `worlds` and the world scripts (not the scene files): 39 files, about 19,000 lines,
+now in `frontend/src/effects/`.
+
+- **Translated, not rebuilt.** Each file is the old script's body inside one start function, which runs from a slot
+  where the file was. With types removed they compile to the same code. Nothing moved to PixiJS or GSAP.
+- **Loosely typed** (`tsconfig.effects.json`: names and calls are checked, most values are `any`). The rest of the app
+  imports them only as `@translated/effects`, so the strict check doesn't follow them in.
+- `src/test/effects.test.ts` loads the old scripts and the new ones in page order on the same clock and dice, plays
+  every world, spell, arena and corruption level, and compares every drawing call, sound and page change. The rest of
+  the game is stood in for, so it shows the two agree, not that they look right.
+- A change goes in both places; `drift.test.ts` fails until it does.
+
 ## Where things start
 
 `changelog`, `credits`, `leaderboard` and `howto` did something as they loaded, so each starts from a one-line script

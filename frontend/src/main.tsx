@@ -10,6 +10,7 @@ import { legal } from "./features/legal/Legal";
 import { startApp } from "./app/app";
 import { startPuzzleScreen } from "./game/game";
 import { startPixiIfWanted } from "./rendering/particles/switch";
+import * as effects from "@translated/effects";
 import * as score from "./game/score";
 import { quests, startQuests } from "./game/quests";
 import { changelog, startChangelog } from "./features/changelog/changelog";
@@ -25,5 +26,6 @@ startFriends();
 startAccount();
 // started from a one-line script where each old file was (scripts/page.mjs SLOTS), so listeners keep their order
 Object.assign(window, { __slots: { game: startPuzzleScreen, quests: startQuests, app: startApp,
-  leaderboard: startLeaderboard, howto: startHowTo, credits: startCredits, changelog: startChangelog } });
+  leaderboard: startLeaderboard, howto: startHowTo, credits: startCredits, changelog: startChangelog,
+  ...effects } });
 startPixiIfWanted();

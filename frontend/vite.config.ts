@@ -86,6 +86,7 @@ function lazyScripts(): Plugin {
 }
 
 export default defineConfig(({ command, mode }) => ({
+  resolve: { alias: { "@translated/effects": resolve(__dirname, "src/effects/index.ts") } },
   plugins: [react(), gamePage(), lazyScripts()],
   // the game's own files; the production build copies and shrinks them itself (scripts/assemble.mjs)
   publicDir: command === "serve" ? web : false,
