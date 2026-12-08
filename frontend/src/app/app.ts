@@ -1,5 +1,6 @@
 // The screens around the game: Home, Settings, the top bar and its menus, switching screens (#daily, #stats...), the
 // start-up intro and the update notice. Until the new app ships, web/js/app.js does the same: change both.
+import { homeScreen } from "../features/home/Home";
 import { settingsPage } from "../features/settings/Settings";
 import { calculateStreaks, dayKey } from "../game/score";
 
@@ -277,9 +278,9 @@ export function startApp() {
           chip.classList.toggle("done", !!record && !record.surrendered);
           chip.classList.toggle("given-up", !!record && !!record.surrendered);
           chip.style.setProperty("--i", String(i));
-          if (!record) state.textContent = "Play";
-          else if (record.surrendered) state.textContent = "Revealed";
-          else { state.textContent = `✓ ${record.points} pts · ${U.fmtTime(record.seconds || 0)}`; solved++; }
+          if (!record) homeScreen.chip(state, "Play");
+          else if (record.surrendered) homeScreen.chip(state, "Revealed");
+          else { homeScreen.chip(state, `✓ ${record.points} pts · ${U.fmtTime(record.seconds || 0)}`); solved++; }
       });
       if (all[today + "-boss"] && !all[today + "-boss"]!.surrendered) solved++;          // the Daily Boss is the 5th daily
       const total = document.querySelectorAll(".daily-chip").length + 1;
@@ -290,28 +291,19 @@ export function startApp() {
       drawCountdown();
       Quests.draw($("#home-quests"));
       const streaks = calculateStreaks(all as Record<string, { surrendered?: boolean }>);
-      $("#home-streak").replaceChildren(
-          U.el("b", { class: "sf-num", text: String(streaks.current) }),
-          U.el("span", { class: "sf-label", text: "Day Streak" }),
-          U.el("span", { class: "sf-best", text: `Best ${streaks.best}` }));
+      homeScreen.streak(streaks);
       // this week, Sunday to Saturday
-      const week = $("#home-week");
-      week.innerHTML = "";
       const now = new Date(), sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
-      for (let i = 0; i < 7; i++) {
+      homeScreen.week(Array.from({ length: 7 }, (_, i) => {
           const d = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + i), key = dayKey(d);
           const n = ["easy", "medium", "hard", "challenge", "boss"].filter(x => all[key + "-" + x] && !all[key + "-" + x]!.surrendered).length + (all[key] && !all[key]!.surrendered ? 1 : 0);
-          week.appendChild(U.el("div", { class: "wk-day" + (key === today ? " today" : "") + (d > now ? " future" : ""), "data-n": Math.min(5, n), title: d.toDateString() + (n ? ` · ${n} solved` : "") },
-              U.el("span", { text: d.toLocaleDateString(undefined, { weekday: "narrow" }) }),
-              U.el("i", { text: n ? String(Math.min(5, n)) : "" })));
-      }
+          return { key, today: key === today, future: d > now, solved: Math.min(5, n), title: d.toDateString() + (n ? ` · ${n} solved` : ""), letter: d.toLocaleDateString(undefined, { weekday: "narrow" }) };
+      }));
       const ach = Achievements.load(), got = Object.keys(ach.unlocked);
       // the latest three achievements won, or (before any) the next three to win
       const won = Achievements.LIST.filter(a => ach.unlocked[a.id]).sort((x, y) => String(ach.unlocked[y.id]).localeCompare(String(ach.unlocked[x.id])));
       const shown = won.length ? won.slice(0, 3) : Achievements.LIST.filter(a => !a.secret).slice(0, 3);
-      $("#home-ach").replaceChildren(
-          U.el("p", { class: "ha-head" }, U.el("span", { text: won.length ? "Latest Achievements" : "Next Achievements" }), U.el("span", { class: "ha-count", text: `${got.length} of ${Achievements.LIST.length}` })),
-          U.el("ul", { class: "ha-list" }, ...shown.map(a => U.el("li", { class: won.length ? "got" : "" }, U.el("b", { text: a.name }), U.el("small", { text: a.desc })))));
+      homeScreen.achievements(won.length > 0, shown, `${got.length} of ${Achievements.LIST.length}`);
       Campaign.drawHomeCard();
       Leaderboard.drawHome($("#home-leaderboard"), $("#home-lb-count"));
   }
@@ -320,7 +312,7 @@ export function startApp() {
       const now = new Date(), midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
       const total = Math.max(0, Math.floor((midnight.getTime() - now.getTime()) / 1000));
       const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
-      $("#countdown").innerHTML = `New Puzzles in <b>${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s</b>`;
+      homeScreen.countdown(`${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`);
       // the greeting follows the clock without a reload (Good Morning turns into Good Afternoon at noon), and a new
       // day redraws everything (checked by date: a tab in the background can miss the exact second of midnight)
       const g = $("#greeting"), hello = greeting();
