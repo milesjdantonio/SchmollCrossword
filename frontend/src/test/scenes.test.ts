@@ -1,7 +1,7 @@
 // The ported world backgrounds against the old scripts: run side by side on a canvas that writes down everything asked
 // of it, with the same random numbers, every scene gives the same instructions frame after frame.
 import { readFileSync } from "node:fs";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { scenes } from "@translated/art";
 
 const read = (name: string) => readFileSync("../web/js/" + name + ".js", "utf8");
@@ -49,6 +49,8 @@ const worlds = Object.fromEntries(["glow", "glint", "twinkle"].map(name => [name
 vi.stubGlobal("Worlds", { canvas, ...worlds });
 vi.stubGlobal("Path2D", class { constructor() { return recorder(`path${made++}`); } });
 afterAll(() => vi.unstubAllGlobals());
+// these tests never wait for anything, so pause between them or the test runner goes unheard and gives up
+afterEach(() => new Promise<void>(done => setTimeout(done, 20)));
 
 // ---- the old scripts, all in one place as the page has them ----
 const names = ["paper", "garden", "arcade", "overdrive", "snow", "squirrel", "ocean", "candy", "library", "volcano", "sky", "desert", "robot", "carnival", "rain"];

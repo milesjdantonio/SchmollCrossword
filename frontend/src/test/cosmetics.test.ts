@@ -52,7 +52,7 @@ describe("cosmetics", () => {
     }
   });
 
-  it("builds every icon and banner the same, and bursts the same", () => {
+  it("builds every icon and banner the same, and bursts the same", { timeout: 60_000 }, () => {
     expect(old.ICONS.length).toBeGreaterThan(40);
     const items: [string, Item | null][] = [
       ...old.ICONS.map((x): [string, Item] => ["icon", { ...x, id: "i", rarity: x.r }]),

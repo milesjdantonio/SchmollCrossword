@@ -33,10 +33,27 @@ now in `frontend/src/effects/`.
   the game is stood in for, so it shows the two agree, not that they look right.
 - A change goes in both places; `drift.test.ts` fails until it does.
 
+## Shared scripts
+
+| Old script | Now in `frontend/src/` | Notes |
+|---|---|---|
+| `util.js`, `sound.js`, `mascot.js`, `achievements.js`, `boss-pace.js`, `collection.js`, `challenge.js`, `afk.js` | `core/` | The old body inside a start function, run from a slot where the file was. `util.js` hands out `U`, `Bus` and `Settings`; its export list named `$` twice, now once. |
+| `boot.js`, `perf.js`, `admin.js` | `plain/` | Still plain scripts: they run before the app (the page's head) or on `admin.html`. Only their types are stripped, into the same file name, so they don't turn strict. |
+
+Loosely typed, like the effects, and read by `tsconfig.effects.json`. The page's entries are in `scripts/core-pages.mjs`;
+the rest of the app imports them only as `@translated/core`. `src/test/core.test.ts` compares each with the old script.
+The node tests in `src/test/js/` still read `web/js`, so for the new app these are covered by `core.test.ts` and the
+fingerprints in `drift.test.ts`.
+
 ## Where things start
 
 `changelog`, `credits`, `leaderboard` and `howto` did something as they loaded, so each starts from a one-line script
 where the old file was (`SLOTS` in `scripts/page.mjs`).
+
+## Next: timelines
+
+[GSAP_PLAN.md](GSAP_PLAN.md) plans moving the boss intros, win scenes and story onto GSAP timelines. Nothing is built.
+`src/test/cinematic-beats.test.ts` records today's timing for the intros and story, as what a timeline must match.
 
 ## The story stays a lazy script
 

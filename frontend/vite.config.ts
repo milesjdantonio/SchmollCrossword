@@ -3,8 +3,8 @@ import react from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
-import { build as bundle } from "esbuild";
-import { SLOTS, rewritePage, slotName } from "./scripts/page.mjs";
+import { build as bundle, transform } from "esbuild";
+import { PLAIN_PORTED, SLOTS, rewritePage, slotName } from "./scripts/page.mjs";
 
 const web = resolve(__dirname, "..", "web");
 
@@ -78,7 +78,19 @@ function lazyScripts(): Plugin {
     apply: "serve",
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        const name = /^[/]js[/](\w+)[.]js$/.exec((req.url ?? "").split("?")[0] ?? "")?.[1];
+        const path = (req.url ?? "").split("?")[0] ?? "";
+        const plain = (PLAIN_PORTED as Record<string, string>)[path.slice(1)];
+        if (plain) {
+          try {
+            const made = await transform(readFileSync(resolve(__dirname, plain), "utf8"), { loader: "ts", tsconfigRaw: "{}" });
+            res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+            res.end(made.code);
+          } catch (err) {
+            next(err);
+          }
+          return;
+        }
+        const name = /^[/]js[/](\w+)[.]js$/.exec(path)?.[1];
         if (!name || !Object.hasOwn(LAZY, name)) return next();
         try {
           const built = await bundle({ entryPoints: [resolve(__dirname, LAZY[name]!)], bundle: true, format: "iife", write: false });
@@ -100,6 +112,7 @@ export default defineConfig(({ command, mode }) => ({
     "@translated/art": resolve(__dirname, "src/art/index.ts"),
     "@translated/lazy": resolve(__dirname, "src/art/lazy/index.ts"),
     "@translated/effects": resolve(__dirname, "src/effects/index.ts"),
+    "@translated/core": resolve(__dirname, "src/core/index.ts"),
   } },
   // the game's own files; the production build copies and shrinks them itself (scripts/assemble.mjs)
   publicDir: command === "serve" ? web : false,

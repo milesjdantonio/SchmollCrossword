@@ -13,6 +13,7 @@ import { startCampaign } from "@translated/campaign";
 import { BossLooks, Companions, Cosmetics, AtlasMap, AtlasView, CoverArt, Lairs, startBosses, startGlyphs, startJourney, startMateLooks, scenes } from "@translated/art";
 import { startPixiIfWanted } from "./rendering/particles/switch";
 import * as effects from "@translated/effects";
+import * as core from "@translated/core";
 import * as score from "./game/score";
 import { iconActs } from "./rewards/icon-acts";
 import { quests, startQuests } from "./game/quests";
@@ -33,5 +34,5 @@ startAccount();
 // started from a one-line script where each old file was (scripts/page.mjs SLOTS), so listeners keep their order
 Object.assign(window, { __slots: { glyphs: startGlyphs, bosses: startBosses, mateLooks: startMateLooks, game: startPuzzleScreen, campaign: startCampaign, journey: startJourney, quests: startQuests, app: startApp,
   leaderboard: startLeaderboard, howto: startHowTo, credits: startCredits, changelog: startChangelog,
-  ...effects } });
+  ...core, ...effects } });
 startPixiIfWanted();

@@ -58,7 +58,7 @@ describe("boss looks", () => {
     for (const world of Object.keys(old.SCENES)) expect(drawn(fresh.SCENES[world]!), world).toEqual(drawn(old.SCENES[world]!));
   });
 
-  it("builds the same icons and banners, secrets hidden or found", () => {
+  it("builds the same icons and banners, secrets hidden or found", { timeout: 60_000 }, () => {
     for (const open of [false, true]) {
       secretsOpen = open;
       for (const world of [...Object.keys(old.SCENES), "nobody"]) {

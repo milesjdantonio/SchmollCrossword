@@ -38,6 +38,13 @@ export const SLOTS = {
 };
 export const slotName = src => src.replace(/[^/]+$/, "slot-$&");
 
+import { CORE, PLAIN_PORTED } from "./core-pages.mjs";
+export { PLAIN_PORTED };
+
+// the shared scripts (src/core): every one starts where its script was
+PORTED.push(...Object.keys(CORE));
+Object.assign(SLOTS, CORE);
+
 // the effects and worlds (src/effects): every one starts where its script was
 const EFFECTS = {
     "js/fx.js": "window.FX = window.__slots.startFx();",

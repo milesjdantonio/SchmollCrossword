@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "../../web-build/build.mjs";
-import { LAZY_PORTED, PORTED, SLOTS, rewritePage, slotName, stylesheets } from "./page.mjs";
+import { LAZY_PORTED, PLAIN_PORTED, PORTED, SLOTS, rewritePage, slotName, stylesheets } from "./page.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FRONTEND = resolve(HERE, "..");
@@ -37,6 +37,12 @@ try {
     cpSync(WEB, stage, { recursive: true, filter: src => !(noMedia && basename(src) === "audio" && dirname(src) === WEB) });
     for (const path of PORTED) rmSync(join(stage, path));
     for (const [src, line] of Object.entries(SLOTS)) writeFileSync(join(stage, slotName(src)), line);
+
+    // typed, but still plain scripts: only the types come off (no tsconfig, so nothing turns them strict)
+    for (const [path, from] of Object.entries(PLAIN_PORTED)) {
+        const made = await transform(readFileSync(join(FRONTEND, from), "utf8"), { loader: "ts", tsconfigRaw: "{}", charset: "utf8", legalComments: "inline" });
+        writeFileSync(join(stage, path), made.code);
+    }
 
     let before = 0, after = 0;
     for (const file of [...scriptsUnder(join(stage, "js")), join(stage, "sw.js")]) {

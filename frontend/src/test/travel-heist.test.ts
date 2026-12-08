@@ -73,6 +73,7 @@ async function play(which: { Travel: any; Heist: any }, start: (w: typeof which,
   }
   await playing;
   seen.push(document.getElementById("overlay")!.innerHTML + log);
+  cleanups.forEach(fn => fn());          // a scene's own timers must not outlive the pretend page
   random.mockRestore();
   clock.mockRestore();
   errors.mockRestore();
