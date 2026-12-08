@@ -78,6 +78,9 @@ const SCREENS = [
     // the story is a script of its own, fetched when wanted: this also shows it arrives under the site's rules
     ["story-book", "", ".lx-modal", `U.need("story").then(() => Story.openBook(${JSON.stringify(
         ["paper", "garden", "squirrel", "candy", "ocean"].map((world, i) => ({ world, name: world, holder: world, boss: "Boss " + i, color: "#8855aa", won: i < 2 })))}))`],
+    // the hero maker (not waited on: it only answers once it's closed), with parts drawn locked and unlocked
+    ["hero-maker", "", ".hero-maker", `void Hero.maker({ look: { name: "Pat", body: 1, top: 6, outfit: 2, item: 3 }, beaten: ["paper", "garden"] })`],
+    ["hero-fruit", "", ".hero-maker", `void Hero.maker({ look: { name: "Pat", body: 6, top: 21, outfit: 14, item: 15, face: 3 }, first: true })`],
 ];
 const SIZES = [["wide", 1366, 860, false], ["phone", 390, 667, true]];
 

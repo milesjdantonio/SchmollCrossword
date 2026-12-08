@@ -11,6 +11,7 @@ const web = (file: string) => readFileSync(new URL("../../../web/" + file, impor
 const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/game.js": { port: "src/game/game.ts", made: "5a407b103de2d1a1" },
   "js/app.js": { port: "src/app/app.ts", made: "db5d34cf7c3babf6" },
+  "js/hero.js": { port: "src/features/hero/hero.ts", made: "47e49e0b9eacb77c" },
   "js/howto.js": { port: "src/features/howto/howto.ts", made: "6babb11ba973b563" },
   "js/story.js": { port: "src/features/story/story.ts", made: "a167f84594f191d0" },
 };

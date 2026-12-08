@@ -9,7 +9,7 @@
 
 /** Legacy scripts that React/TypeScript has replaced. */
 export const PORTED = ["js/archive.js", "js/stats.js", "js/maker.js", "js/friends.js", "js/account.js", "js/legal.js", "js/score.js", "js/quests.js",
-    "js/app.js", "js/game.js", "js/changelog.js", "js/credits.js", "js/leaderboard.js", "js/howto.js"];
+    "js/app.js", "js/game.js", "js/changelog.js", "js/credits.js", "js/leaderboard.js", "js/howto.js", "js/hero.js"];
 
 /**
  * Ported scripts the page only loads when wanted (U.need). Each is built on its own into the .islands file named here,

@@ -16,8 +16,9 @@ import { changelog, startChangelog } from "./features/changelog/changelog";
 import { credits, startCredits } from "./features/credits/Credits";
 import { leaderboard, startLeaderboard } from "./features/leaderboard/leaderboard";
 import { howto, startHowTo } from "./features/howto/howto";
+import { hero } from "./features/hero/hero";
 
-Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker, Friends: friends, Account: account, Legal: legal, Quests: quests, Changelog: changelog, Credits: credits, Leaderboard: leaderboard, HowTo: howto });
+Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker, Friends: friends, Account: account, Legal: legal, Quests: quests, Changelog: changelog, Credits: credits, Leaderboard: leaderboard, HowTo: howto, Hero: hero });
 // the old scripts call these by name
 Object.assign(window, score);
 startFriends();
