@@ -144,7 +144,14 @@ export const credits = { show };
 
 /** Settings > Help & Legal: its buttons open the credits, FAQ, Privacy, Terms and the changelog. */
 export function startCredits(): void {
-  for (const b of document.querySelectorAll<HTMLButtonElement>(".help-legal [data-open]")) {
-    b.addEventListener("click", () => { b.blur(); Sound.play("select"); if (b.dataset.open === "credits") show(); else Legal.open(b.dataset.open!); });
-  }
+  // heard on the document: the Settings screen is drawn after this runs, with buttons of its own
+  document.addEventListener("click", helpButton);
+}
+
+function helpButton(e: MouseEvent): void {
+  const b = (e.target as Element).closest?.<HTMLButtonElement>(".help-legal [data-open]");
+  if (!b) return;
+  b.blur();
+  Sound.play("select");
+  if (b.dataset.open === "credits") show(); else Legal.open(b.dataset.open!);
 }

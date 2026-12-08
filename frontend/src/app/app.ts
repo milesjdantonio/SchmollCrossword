@@ -1,5 +1,6 @@
 // The screens around the game: Home, Settings, the top bar and its menus, switching screens (#daily, #stats...), the
 // start-up intro and the update notice. Until the new app ships, web/js/app.js does the same: change both.
+import { settingsPage } from "../features/settings/Settings";
 import { calculateStreaks, dayKey } from "../game/score";
 
 /** Starts the page. Call once every old script has run. */
@@ -57,6 +58,7 @@ export function startApp() {
       }, 300);
   })();
 
+  settingsPage.mount();                    // the Settings form (React), before anything looks for its elements
   const screens = { home: $("#home-view"), game: $("#game-view"), campaign: $("#campaign-view"), stats: $("#stats-view"), settings: $("#settings-view"), archive: $("#archive-view"), account: $("#account-view"), builder: $("#make-view") };
 
   // ---------------------------------------------------------------------------------------------
@@ -335,28 +337,13 @@ export function startApp() {
   const field = (name: string) => form.elements.namedItem(name) as unknown as HTMLInputElement & Iterable<HTMLInputElement>;
   function drawSettings() {
       worldCards($("#world-cards"));
-      const s = Settings.all();
-      for (const input of field("difficulty")) input.checked = input.value === s.difficulty;
-      // Deep Space and Neon Arcade only come in dark: show that, without changing the saved choice
-      const w = Worlds.current, locked = w.modes.length < 2;
-      for (const input of field("theme")) { input.checked = input.value === (locked ? w.modes[0] : s.theme); input.disabled = locked; }
-      for (const input of field("effects")) input.checked = input.value === s.effects;
-      field("showTimer").checked = s.showTimer;
-      field("mistakes").checked = s.mistakes;
-      for (const input of field("textSize")) input.checked = input.value === s.textSize;
-      drawKeys();
-      field("intro").checked = s.intro;
+      drawKeys();                           // (draws the whole form)
       syncSound();
-      $("#mode-note").hidden = !locked;
-      $("#mode-note").textContent = `${w.name} is always ${w.modes[0]}.`;
   }
-  form.addEventListener("submit", e => e.preventDefault());      // (was an inline onsubmit: the CSP forbids those)
+  // the choices and switches save themselves (Settings.tsx); a slider saves when it's let go, which React can't hear
   form.addEventListener("change", e => {
       const input = e.target as HTMLInputElement;
-    if (!input.name) return;
-      if (input.type === "checkbox") { Settings.set(input.name, input.checked); Sound.play("toggle", input.checked); }
-      else if (input.type === "range") Settings.set(input.name, Number(input.value) / 100);
-      else { Settings.set(input.name, input.value); Sound.play("select"); }
+      if (input.name && input.type === "range") Settings.set(input.name, Number(input.value) / 100);
   });
   // About & credits: report a problem with the puzzle you're playing (or go play one first)
   $("#about-report").addEventListener("click", () => {
@@ -377,18 +364,10 @@ export function startApp() {
   applyAccess();
 
   // Keys: press a row's button, then the key it should use
-  const KEY_ACTIONS = [["switch", "Switch Direction"], ["next", "Next Word"], ["prev", "Previous Word"], ["pencil", "Pencil"]];
   const keyHint = $("#key-hint"), KEY_HINT = keyHint.textContent;
   let binding: string | null = null;
-  const keyName = (k: string | undefined) => (k === " " ? "Space" : !k ? "None" : k.length === 1 ? k : k.replace(/([a-z])([A-Z])/g, "$1 $2"));
   function drawKeys() {
-      const keys = Game.keys();
-      $("#key-binds").replaceChildren(...KEY_ACTIONS.map(([id, label]) => {
-          const b = U.el("button", { type: "button", class: "key-bind", "data-action": id, "aria-label": `${label}: ${keyName(keys[id])}. Change` },
-              [U.el("span", { text: label }), U.el("kbd", { text: binding === id ? "Press a Key" : keyName(keys[id]) })]);
-          b.classList.toggle("binding", binding === id);
-          return b;
-      }));
+      settingsPage.draw(binding);
   }
   function stopBinding() { binding = null; keyHint.textContent = KEY_HINT; drawKeys(); }
   $("#key-binds").addEventListener("click", e => {
