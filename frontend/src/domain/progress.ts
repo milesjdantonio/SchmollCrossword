@@ -38,12 +38,16 @@ export function loadGame(slot: string, p: Puzzle): GameState | null {
   const parsed = savedSchema.safeParse(load("progress", progressSchema)[slot]);
   if (!parsed.success) return null;
   const s = parsed.data.state, n = p.size;
-  const ok = s.letters.length === n && s.letters.every((r) => r.length === n) && (s.print == null || s.print === fingerprint(p));
-  return ok ? s : null;
+  const square = (g: unknown[][] | undefined) => !!g && g.length === n && g.every((r) => Array.isArray(r) && r.length === n);
+  const print = s.print ?? fingerprint(parsed.data.puzzle);
+  if (!square(s.letters) || !square(s.wrong) || !square(s.revealed) || print !== fingerprint(p)) return null;
+  const blank = () => p.solution.map((r) => [...r].map(() => false));
+  return { ...s, locked: square(s.locked) ? s.locked : blank(), pencil: square(s.pencil) ? s.pencil : blank() };
 }
 
 export function saveGame(slot: string, p: Puzzle, state: GameState) {
   const all = load("progress", progressSchema);
-  all[slot] = { puzzle: p, state: { ...state, print: fingerprint(p) }, difficulty: p.difficulty, at: Date.now() };
+  const prev = (all[slot] as { state?: object } | undefined)?.state;
+  all[slot] = { puzzle: p, state: { ...prev, ...state, print: fingerprint(p) }, difficulty: p.difficulty, at: Date.now() };
   save("progress", all);
 }

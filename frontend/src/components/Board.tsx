@@ -36,15 +36,15 @@ export default function Board() {
   const select = useGame((s) => s.select);
   const fx = useGame((s) => s.fx);
   useEffect(() => {
-    if (!fx || !motionOn()) return;
+    if (!fx) return;
+    playSfx(({ win: "win", shake: "wrong", wave: "word", lock: "right", flip: "word" } as const)[fx.kind]);
+    if (!motionOn()) return;
     const stop = playCellFx(fx, (r, c) => els.current.get(`${r},${c}`));
     let stopBurst = () => {};
     if (fx.kind === "win") {
-      playSfx("win");
       const b = els.current.get("0,0")?.closest(".board")?.getBoundingClientRect();
       if (b) stopBurst = burst({ x: b.left + b.width / 2, y: b.top + b.height * 0.3 });
-    } else if (fx.kind === "shake") playSfx("wrong");
-    else if (fx.kind === "wave") playSfx("word");
+    }
     return () => { stop(); stopBurst(); };
   }, [fx]);
 

@@ -65,6 +65,16 @@ done. Nothing in the new app replaces it yet.
 
 Performance numbers (frame times) not measured: no scene work is ported yet. Nothing animates while idle in the new app.
 
+## Opus review (once, before finishing)
+
+Fixed: save keeps fields the old site wrote (merged over the previous state) and counts checks; old saves without a
+fingerprint are fingerprinted before restore; all saved grids are shape-checked; a bad score entry no longer quarantines the
+whole `dailyScores` (fields are lenient); sounds play even with motion off; repeated wrong letter no longer counts a typo.
+**Still open** (old-site behaviours not yet ported): old sound-settings migration (`soundV`), typing cursor rules (next empty
+square / next unfinished word, advance over locked squares), Backspace on locked squares, clue click goes to first empty
+square, click switches to the crossing word when this one is full, the Reveal sound, keyboard typing into the previous puzzle
+while the next one loads. `mvn -q -B test` was run online once and printed no failures (exit status not captured).
+
 ## Next step
 
 Port the campaign map/level flow next (`web/js/campaign.js` first 1,000 lines: `/api/campaign/map`, `/api/campaign`), reusing

@@ -17,7 +17,7 @@ interface Game {
   letters: Letters; wrong: Flags; revealed: Flags; locked: Flags; pencil: Flags;
   row: number; col: number; dir: Direction;
   seconds: number; solved: boolean; surrendered: boolean; pencilMode: boolean;
-  checked: number; revealedCount: number; typos: number;
+  checks: number; checked: number; revealedCount: number; typos: number;
   points: number | null;
   fx: BoardFx | null;
   open(slot: string, p: Puzzle): void;
@@ -65,7 +65,7 @@ export const useGame = create<Game>()((set, get) => {
     const g = get();
     if (!g.puzzle) return;
     saveGame(g.slot, g.puzzle, { letters: g.letters, wrong: g.wrong, revealed: g.revealed, locked: g.locked, pencil: g.pencil, seconds: g.seconds, solved: g.solved,
-      surrendered: g.surrendered, squaresChecked: g.checked, squaresRevealed: g.revealedCount, checks: 0, typos: g.typos, row: g.row, col: g.col, direction: g.dir });
+      surrendered: g.surrendered, squaresChecked: g.checked, squaresRevealed: g.revealedCount, checks: g.checks, typos: g.typos, row: g.row, col: g.col, direction: g.dir });
   };
   const checkWin = () => { const g = get(); if (!g.solved && isSolved(g.puzzle!, g.letters)) finish(false); };
   const scopeCells = (scope: Scope): [number, number][] => {
@@ -82,7 +82,7 @@ export const useGame = create<Game>()((set, get) => {
   return {
     slot: "", puzzle: null, at: null, letters: [], wrong: [], revealed: [], locked: [], pencil: [],
     row: 0, col: 0, dir: "across", seconds: 0, solved: false, surrendered: false, pencilMode: false,
-    checked: 0, revealedCount: 0, typos: 0, points: null, fx: null,
+    checks: 0, checked: 0, revealedCount: 0, typos: 0, points: null, fx: null,
 
     open(slot, p) {
       flush();
@@ -91,10 +91,10 @@ export const useGame = create<Game>()((set, get) => {
       if (saved) {
         set({ ...base, letters: saved.letters, wrong: saved.wrong, revealed: saved.revealed, locked: saved.locked ?? flags(p), pencil: saved.pencil ?? flags(p),
           row: saved.row, col: saved.col, dir: saved.direction, seconds: saved.seconds, solved: saved.solved, surrendered: saved.surrendered,
-          checked: saved.squaresChecked, revealedCount: saved.squaresRevealed, typos: saved.typos });
+          checks: saved.checks, checked: saved.squaresChecked, revealedCount: saved.squaresRevealed, typos: saved.typos });
       } else {
         const c = first(p, at);
-        set({ ...base, letters: emptyLetters(p), wrong: flags(p), revealed: flags(p), locked: flags(p), pencil: flags(p), ...c, seconds: 0, solved: false, surrendered: false, checked: 0, revealedCount: 0, typos: 0 });
+        set({ ...base, letters: emptyLetters(p), wrong: flags(p), revealed: flags(p), locked: flags(p), pencil: flags(p), ...c, seconds: 0, solved: false, surrendered: false, checks: 0, checked: 0, revealedCount: 0, typos: 0 });
       }
     },
     select(row, col) {
@@ -118,7 +118,7 @@ export const useGame = create<Game>()((set, get) => {
       if (g.solved || g.revealed[row][col] || g.locked[row][col]) return;
       const letters = g.letters.map((r) => [...r]), wrong = g.wrong.map((r) => [...r]), pencil = g.pencil.map((r) => [...r]);
       letters[row][col] = ch; wrong[row][col] = false; pencil[row][col] = g.pencilMode;
-      const typos = ch !== g.puzzle!.solution[row][col] ? g.typos + 1 : g.typos;
+      const typos = ch !== g.puzzle!.solution[row][col] && ch !== g.letters[row][col] ? g.typos + 1 : g.typos;
       const filledWord = (() => { const e = entryAt(g.at!, g); return !!e && cellsOf(e).every(([r, c]) => letters[r][c]); })();
       const next = advance(g.puzzle!, g, 1);
       set({ letters, wrong, pencil, typos, row: next.row, col: next.col });
@@ -144,7 +144,7 @@ export const useGame = create<Game>()((set, get) => {
         wrong[r][c] = letter !== "" && letter !== g.puzzle!.solution[r][c];
         if (wrong[r][c]) bad.push([r, c]); else if (letter) { locked[r][c] = true; good.push([r, c]); }
       }
-      set({ wrong, locked, checked: g.checked + cells.length });
+      set({ wrong, locked, checks: g.checks + 1, checked: g.checked + cells.length });
       emit(bad.length ? "shake" : "lock", bad.length ? bad : good); persist();
     },
     reveal(scope) {
