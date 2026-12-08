@@ -138,7 +138,7 @@ export function startGlyphs() {
         speaker: [f(P([4, 12], [10, 12], [17, 6], [17, 26], [10, 20], [4, 20]), "#4f86d9"), line("M21 11C24 14 24 18 21 21M24 7C29 12 29 20 24 25", INK, 2.2)],
         mute: [f(P([4, 12], [10, 12], [17, 6], [17, 26], [10, 20], [4, 20]), "#8a8aa0"), line("M21 12L28 20M28 12L21 20", "#e2483c", 2.6)],
         party: [f(P([4, 28], [10, 12], [20, 22]), "#ffcf3f"), line("M10 12L20 22", INK, 1.6), ...[[20, 6, "#e2483c"], [26, 10, "#4f86d9"], [24, 16, "#7be36b"], [16, 4, "#ff5fa2"]].map(([x, y, c]) => f(C(x, y, 2), c, 1))],
-        confetti: [f(C(16, 20, 9), "#ffcf3f"), ...[[8, 6, "#e2483c"], [16, 4, "#4f86d9"], [24, 7, "#7be36b"], [28, 14, "#ff5fa2"], [4, 13, "#a35fd6"]].map(([x, y, c]) => f(RR(x - 1.5, y - 1.5, 3, 3, 1), c, 1))],
+        confetti: [f(C(16, 20, 9), "#ffcf3f"), ...([[8, 6, "#e2483c"], [16, 4, "#4f86d9"], [24, 7, "#7be36b"], [28, 14, "#ff5fa2"], [4, 13, "#a35fd6"]] as any[]).map(([x, y, c]) => f(RR(x - 1.5, y - 1.5, 3, 3, 1), c, 1))],
         firecracker: [f(P([5, 22], [18, 9], [24, 15], [11, 28]), "#e2483c"), line("M9 18L15 24M14 13L20 19", "#ffd23f", 2.6), f(E(21, 12, 4.4, 2.6), "#ff8a7a", 0),
             line("M21.5 11.5C23 9 22 7 25 6", INK, 1.8), f(ST(26, 5.5, 5, 1.8, 7), "#ffd23f", 1.2), shine(10.5, 21.5, 1.3, 2.4)],
         firework: [...Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2 - Math.PI / 2, x = k => 18 + Math.cos(a) * k, y = k => 12.5 + Math.sin(a) * k, d = L([x(4.5), y(4.5)], [x(9.5), y(9.5)]), c = ["#ffd23f", "#ff5fa2", "#5fd8ff", "#8dff7a"][i % 4]; return [line(d, INK, 4.4), line(d, c, 2.4), f(C(x(11.6), y(11.6), 1.3), c, 0.8)]; }).flat(),
@@ -191,6 +191,7 @@ export function startGlyphs() {
         keycaps: [f(RR(2, 8, 17, 17, 4), "#f6ff3a"), f(RR(14, 14, 16, 16, 4), "#23f0ff"), line("M7 20L10.500 12L14 20M8.500 17H12.500", INK, 1.8), line("M19 26V18H22.500C26 18 26 22 22.500 22H19M22.500 22L26 26", INK, 1.8)],
         tray: [f(P([3, 18], [10, 18], [12, 22], [20, 22], [22, 18], [29, 18], [29, 29], [3, 29]), "#23f0ff"), f(P([12, 3], [20, 3], [20, 11], [25, 11], [16, 19], [7, 11], [12, 11]), "#f6ff3a")],
         slots: [f(RR(2, 6, 28, 21, 4), "#ff2a4d"), f(RR(5, 10, 6, 13, 1.500), "#ffffff", 1.2), f(RR(13, 10, 6, 13, 1.500), "#ffffff", 1.2), f(RR(21, 10, 6, 13, 1.500), "#ffffff", 1.2), line("M6 16H10M14 13.500H18L15 20M22 16H26", INK, 1.8)],
+        // @ts-ignore: named twice in this list, as it was; the later one wins
         bug: [line("M9 13L3 9M9 18H2M10 23L4 28M23 13L29 9M23 18H30M22 23L28 28M13 6L10 2M19 6L22 2", INK, 2), f(E(16, 19, 8, 10), "#7be36b"), f(C(16, 8, 5), "#4fbf4a"), line("M16 13V29", INK, 1.500), f(C(12.500, 18, 1.800), "#f6ff3a", 0.8), f(C(19.500, 23, 1.800), "#f6ff3a", 0.8)],
         shards: [f(P([3, 4], [15, 3], [12, 11], [16, 15], [4, 17]), "#23f0ff"), f(P([19, 5], [29, 4], [28, 16], [19, 13], [22, 9]), "#f6ff3a"), f(P([5, 21], [14, 19], [13, 29], [4, 28]), "#ff7a1f"), f(P([19, 18], [29, 21], [27, 29], [17, 28], [21, 23]), "#ff2a4d")],
         mountain: [f(P([2, 28], [14, 6], [22, 18], [25, 13], [30, 28]), "#8a8aa0"), f(P([14, 6], [18, 13], [15, 12], [12, 14], [10, 12]), "#ffffff", 1.2)],
@@ -242,7 +243,7 @@ export function startGlyphs() {
             line(L([m(6.5), 17], [m(15), 25.5]), INK, 5.6), line(L([m(6.5), 17], [m(15), 25.5]), "#ffc83d", 3),
             f(C(m(4.4), 27.6, 2.2), "#ffc83d", 1.4)])],
         snowman: [f(C(16, 22, 8), "#fff"), f(C(16, 10, 6), "#fff"), f(C(14, 9, 1), INK, 0), f(C(18, 9, 1), INK, 0), f(P([16, 11], [21, 12], [16, 12.5]), "#ff8a2a", 0)],
-        rainbow: [...[["#e2483c", 13], ["#ffb02e", 10.5], ["#ffe14a", 8], ["#7be36b", 5.5]].map(([c, r]) => line(`M${16 - r} 26A${r} ${r} 0 0 1 ${16 + r} 26`, c, 3))],
+        rainbow: [...([["#e2483c", 13], ["#ffb02e", 10.5], ["#ffe14a", 8], ["#7be36b", 5.5]] as any[]).map(([c, r]) => line(`M${16 - r} 26A${r} ${r} 0 0 1 ${16 + r} 26`, c, 3))],
         knot: [line("M12 12V8A4 4 0 1 0 8 12H24A4 4 0 1 0 20 8V24A4 4 0 1 0 24 20H8A4 4 0 1 0 12 24Z", INK, 2.2)],
         asterisk: [line("M16 4V28M5.6 10L26.4 22M5.6 22L26.4 10", "#a35fd6", 3.2)],
         devil: face("#a35fd6", "M10 21Q16 26 22 21", [f(P([6, 8], [8, 2], [11, 7]), "#a35fd6", 1.4), f(P([26, 8], [24, 2], [21, 7]), "#a35fd6", 1.4)]),
@@ -282,6 +283,7 @@ export function startGlyphs() {
         "🛒": "cart", "⚔": "swords", "⛄": "snowman", "🌈": "rainbow", "⌘": "knot", "😈": "devil", "😡": "angry", "🤬": "angry", "🥵": "hot", "🤧": "sneeze", "🪨": "rock", "💎": "gem", "❤": "heart", "⛰": "mountain", "🖱": "mouse", "⌨": "keycaps", "📥": "tray", "🎰": "slots", "🦠": "bug", "🧩": "shards",
         "🍂": "leafAutumn", "🍁": "maple", "🌠": "shooting", "🏛️": "temple", "🔺": "warning", "🍦": "cupcake", "🧸": "squirrel", "🎪": "party", "🎈": "party",
         "→": "arrowR", "➡": "arrowR", "←": "arrowL", "↓": "arrowD", "↕": "arrowUD", "↔": "arrowLR", "↩": "undo", "⏪": "rewind", "⏩": "fastForward", "⏭": "fastForward", "⏸": "pause",
+        // @ts-ignore: named twice in this list, as it was; the later one wins
         "✕": "cross", "❌": "cross", "✖": "cross", "☾": "moon", "🌙": "moon", "🌞": "sun"
     };
     // the emoji we look for (anything pictographic, plus the arrows and symbols the game used as icons)

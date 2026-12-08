@@ -61,9 +61,12 @@ reach the animations, listeners and fight scenes, so `src/legacy/drift.test.ts` 
 file, as it does for `app.js`, `game.js` and `campaign.js`: it fails when one changes; make the change in the port, then
 update the fingerprint there.
 
+- [x] The world backgrounds (`src/art/scenes/`) and the arrival and theft scenes (`travel.ts`, `heist.ts`, each its own
+  script fetched when wanted). Their tests run the old scripts beside the ports and compare every frame.
+
 ## Still old script
 
-Split between two sessions. Here (art): the world scene paintings (`worlds/*-scene.js`, `secret-scenes-*`), the Atlas's painters (atlas-paint, isle-paint: web workers), heist and travel.
+Split between two sessions. Here (art): the Atlas's painters (atlas-paint, isle-paint: web workers).
 The other session (branch `claude/frontend-rewrite-b`, merged here on 2026-12-08; its notes are in
 REWRITE_PROGRESS_B.md) moved FX, spells, powers, chaos, corruption, the world scripts, changelog, credits,
 leaderboard, How to Play, story and hero.

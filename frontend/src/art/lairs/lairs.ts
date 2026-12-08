@@ -273,7 +273,7 @@ export const Lairs = (() => {
         else draw();
     }
     if (typeof addEventListener === "function") {
-        let wait = 0;
+        let wait: any = 0;
         addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => { if (up && up.host.offsetParent !== null) draw(); }, 250); });
     }
 

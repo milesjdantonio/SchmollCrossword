@@ -55,17 +55,23 @@ const particles = {
   },
 };
 
-// `vite build --mode story`: the story's scenes, a plain script of their own that U.need("story") runs
-const story = {
+// The scripts the page only fetches when wanted (U.need): each is a plain script of its own, built with
+// `vite build --mode <name>`.
+const LAZY: Record<string, string> = {
+  story: "src/features/story/entry.ts",
+  travel: "src/art/lazy/travel.ts",
+  heist: "src/art/lazy/heist.ts",
+};
+const lazyBuild = (name: string) => ({
   outDir: ".islands",
   emptyOutDir: false,
   rollupOptions: {
-    input: resolve(__dirname, "src/features/story/entry.ts"),
-    output: { format: "iife" as const, entryFileNames: "story.js" },
+    input: resolve(__dirname, LAZY[name]!),
+    output: { format: "iife" as const, entryFileNames: name + ".js" },
   },
-};
+});
 
-// While developing, the same script is bundled when it's asked for (in place of web/js/story.js)
+// While developing, the same scripts are bundled when they're asked for (in place of the ones in web/js)
 function lazyScripts(): Plugin {
   return {
     name: "schmoll-lazy-scripts",
@@ -84,9 +90,10 @@ function lazyScripts(): Plugin {
           }
           return;
         }
-        if (path !== "/js/story.js") return next();
+        const name = /^[/]js[/](\w+)[.]js$/.exec(path)?.[1];
+        if (!name || !Object.hasOwn(LAZY, name)) return next();
         try {
-          const built = await bundle({ entryPoints: [resolve(__dirname, "src/features/story/entry.ts")], bundle: true, format: "iife", write: false });
+          const built = await bundle({ entryPoints: [resolve(__dirname, LAZY[name]!)], bundle: true, format: "iife", write: false });
           res.setHeader("Content-Type", "text/javascript; charset=utf-8");
           res.end(built.outputFiles[0]!.text);
         } catch (err) {
@@ -103,12 +110,13 @@ export default defineConfig(({ command, mode }) => ({
   resolve: { alias: {
     "@translated/campaign": resolve(__dirname, "src/campaign/campaign.ts"),
     "@translated/art": resolve(__dirname, "src/art/index.ts"),
+    "@translated/lazy": resolve(__dirname, "src/art/lazy/index.ts"),
     "@translated/effects": resolve(__dirname, "src/effects/index.ts"),
     "@translated/core": resolve(__dirname, "src/core/index.ts"),
   } },
   // the game's own files; the production build copies and shrinks them itself (scripts/assemble.mjs)
   publicDir: command === "serve" ? web : false,
-  build: mode === "particles" ? particles : mode === "story" ? story : {
+  build: mode === "particles" ? particles : Object.hasOwn(LAZY, mode) ? lazyBuild(mode) : {
     outDir: ".islands",
     modulePreload: false,
     rollupOptions: {

@@ -82,7 +82,20 @@ async function run(site, base, size, width, height, mobile) {
         await b.sleep(1500);
         await record("opened", { surface: await b.ev(`${P}surface()`) });
         for (const step of [...TYPING, ...HELP]) await act(step);
-        for (let i = 0; i < 40 && await b.ev(`${P}solveOne()`); i++) await record("solve letter " + (i + 1));
+        await until(b, `!document.querySelector(".report-card")`);
+        // a letter now and then doesn't register (seen on the old site too): say what was up, and type it again
+        const filled = `Game.state.letters.flat().join(",")`;
+        for (let i = 0, lost = 0; i < 40; ) {
+            const before = await b.ev(filled);
+            if (!await b.ev(`${P}solveOne()`)) break;
+            if (await b.ev(filled) === before && lost++ < 5) {
+                const up = await b.ev(`JSON.stringify({ overlay: [...document.querySelectorAll("#overlay > *, .ask-modal, .results")].map(e => e.className), focus: document.activeElement?.tagName + "#" + document.activeElement?.id, row: Game.state.row, col: Game.state.col, solved: Game.state.solved })`);
+                console.log(`  a letter didn't register (${site} ${size}, letter ${i + 1}): ${up}`);
+                await b.sleep(500);
+                continue;
+            }
+            await record("solve letter " + (++i));
+        }
         await until(b, `!!document.querySelector("#overlay .results.in")`);
         await b.sleep(3500);
         await record("results", { results: await b.ev(`${P}outline("#overlay .results")`), saved: await b.ev(`${P}saved()`) });

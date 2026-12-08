@@ -3,5 +3,7 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "strict": false, "noImplicitAny": false, "noUnusedLocals": false, "noUnusedParameters": false },
-  "include": ["src/campaign", "src/art", "src/legacy/globals.d.ts"]
+  "include": ["src/campaign", "src/art", "src/legacy/globals.d.ts"],
+  // (without this, tsconfig.json's own exclude applies here too and leaves nothing to check)
+  "exclude": []
 }

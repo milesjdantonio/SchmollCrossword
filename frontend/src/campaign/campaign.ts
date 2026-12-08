@@ -607,7 +607,7 @@ export function startCampaign() {
         node.classList.add("walking");
         heroLayer.append(node);
         Sound.play("select");
-        return new Promise<any>(done => {
+        return new Promise<any>((done: any) => {
             const t0 = performance.now();
             const step = now => {
                 const k = Math.min(1, (now - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
@@ -673,7 +673,7 @@ export function startCampaign() {
         const si = data.section, pts = spots(si), i = LV(si).indexOf(level);
         if (i < 1 || U.motion() === "still") { drawStage(); return; }
         const walk = walkHero(si, level), t0 = performance.now(), ms = 900;
-        await new Promise<any>(done => {
+        await new Promise<any>((done: any) => {
             const step = now => {
                 const k = Math.min(1, (now - t0) / ms), d = roadPath(pts, i - 1 + (1 - Math.pow(1 - k, 3)));
                 $("#cm-road-done").setAttribute("d", d);

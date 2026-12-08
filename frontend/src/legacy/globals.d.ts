@@ -51,7 +51,8 @@ export interface SavedSlot {
 }
 
 declare global {
-  const Glyph: { shapes(key: string): import("../rewards/icon-acts").Shape[] };
+  interface GlyphApi { shapes(key: string): import("../rewards/icon-acts").Shape[] }
+  const Glyph: GlyphApi;
   const U: {
     describe(...args: any[]): any;
     need(...args: any[]): any;
@@ -146,7 +147,7 @@ declare global {
     };
   };
   const Achievements: { announce(...args: any[]): any; campaign(...args: any[]): any; LIST: Achievement[]; load(): { unlocked: Record<string, string> }; onWin(info: object, world: string): Achievement[] };
-  const Campaign: {
+  interface CampaignApi {
     hero(): { name?: string } | null | undefined;
     statsRecord(): Promise<CampaignRecord>;
     bossSvg(world: string): string;
@@ -176,7 +177,8 @@ declare global {
     ready(): Promise<void>;
     warmStage(): Promise<void>;
     drawHomeCard(): void;
-  };
+  }
+  const Campaign: CampaignApi;
   const Hero: { svg(look: object, ...more: any[]): string; fix(...args: any[]): any; giftNames(...args: any[]): any; maker(...args: any[]): any };
   const Powers: { ABILITIES: { world: string; name: string; icon: string; desc: string; fx?: { on?: string } }[] } & Record<string, any>;
   const Leaderboard: {
@@ -223,7 +225,7 @@ declare global {
     titleCard?(c: Cinematic, info: object): unknown;
     celebrate?(c: Cinematic, options: object): unknown;
   }
-  const Worlds: {
+  interface WorldsApi {
     cover(...args: any[]): any;
     modeFor(...args: any[]): any;
     current: World;
@@ -233,7 +235,8 @@ declare global {
     preview(canvas: HTMLCanvasElement, id: string, theme: string): { step(dt: number): void };
     place(id: string): number;
     board(what: string, ...args: unknown[]): void;
-  };
+  }
+  const Worlds: WorldsApi;
   const Settings: {
     get(key: string): any;
     set(key: string, value: unknown): void;

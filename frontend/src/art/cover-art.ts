@@ -181,7 +181,7 @@ export const CoverArt = (() => {
     // live coals: black lumps split with fire, and the flame standing off them
     const coal = () => paint(128, 128, 101, (g, R) => {
         dot(g, 64, 72, 62, rad(g, 64, 78, 4, 62, [[0, "rgba(255,220,100,.95)"], [0.45, "rgba(255,104,20,.55)"], [1, "rgba(255,70,10,0)"]]));
-        for (const [x, w, h, c] of [[64, 24, 66, "rgba(255,120,26,.9)"], [48, 14, 40, "rgba(255,160,40,.85)"], [82, 14, 46, "rgba(255,150,36,.85)"], [64, 12, 38, "rgba(255,236,130,.95)"]]) {
+        for (const [x, w, h, c] of [[64, 24, 66, "rgba(255,120,26,.9)"], [48, 14, 40, "rgba(255,160,40,.85)"], [82, 14, 46, "rgba(255,150,36,.85)"], [64, 12, 38, "rgba(255,236,130,.95)"]] as any[]) {
             g.beginPath(); g.moveTo(x - w, 90); g.bezierCurveTo(x - w * 1.2, 66, x + w * 0.2, 90 - h * 0.65, x - w * 0.1, 90 - h); g.bezierCurveTo(x + w * 0.5, 90 - h * 0.6, x + w * 1.4, 68, x + w, 90); g.closePath(); g.fillStyle = c; g.fill();
         }
         for (const [x, y, r] of [[42, 96, 18], [84, 98, 17], [64, 106, 20]]) {
