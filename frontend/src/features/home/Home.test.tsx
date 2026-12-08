@@ -2,10 +2,27 @@
 import { describe, expect, it } from "vitest";
 import { homeScreen } from "./Home";
 
-document.body.innerHTML = `<p id="countdown"></p><span class="chip-state">Play</span><div id="home-streak"></div><div id="home-week"></div><div id="home-ach"></div>`;
+document.body.innerHTML = `<h1><span id="greeting"></span><span id="hello-fact"></span></h1><p id="today-date"></p><p id="daily-status" hidden></p><p id="countdown"></p><span class="chip-state">Play</span><div id="home-streak"></div><div id="home-week"></div><div id="home-ach"></div>`;
 const html = (id: string) => document.getElementById(id)!.innerHTML;
 
 describe("Home's parts", () => {
+  it("writes the lines of text, and nothing when they haven't changed", () => {
+    homeScreen.line("greeting", "Good Morning");
+    homeScreen.line("hello-fact", ". Five Puzzles Today");
+    homeScreen.line("today-date", "Tuesday, December 8, 2026");
+    homeScreen.line("daily-status", "");
+    const written = document.getElementById("greeting")!.firstChild;
+    homeScreen.line("greeting", "Good Morning");
+    expect(document.getElementById("greeting")!.firstChild).toBe(written);
+    expect(html("greeting")).toBe("Good Morning");
+    expect(html("hello-fact")).toBe(". Five Puzzles Today");
+    expect(html("today-date")).toBe("Tuesday, December 8, 2026");
+    expect(html("daily-status")).toBe("");
+    expect(document.getElementById("daily-status")!.hidden).toBe(true);
+    homeScreen.line("greeting", "Good Afternoon");
+    expect(html("greeting")).toBe("Good Afternoon");
+  });
+
   it("draws the countdown", () => {
     homeScreen.countdown("3h 05m 09s");
     homeScreen.countdown("3h 05m 08s");

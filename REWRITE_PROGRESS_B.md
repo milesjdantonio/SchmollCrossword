@@ -57,7 +57,7 @@ Written while nothing could be executed: no test, type check, build or browser h
 | Screen | In `frontend/src/features/` | What React draws |
 |---|---|---|
 | Settings | `settings/Settings.tsx` | The whole form. World cards, sound sliders and zoom are still filled by `app.ts`. A change to `#settings-view` in `web/index.html` goes here too. |
-| Home | `home/Home.tsx` | The countdown, each daily's state, the streak, week and achievements. The cards and headline are the page's own; campaign, boss, quests and leaderboard draw themselves as before. |
+| Home | `home/Home.tsx` | The greeting, headline fact, date and status lines, the countdown, each daily's state, the streak, week and achievements. Still not React: the card frames (page markup) and the daily buttons themselves with their done / given-up classes (the page's own links, which hold click listeners beside the boss button campaign listens to); campaign, boss, quests and leaderboard draw themselves as before. |
 | Collection | `collection/Menu.tsx` | The menu. `main.tsx` swaps it in for the one in `core/collection.ts`, which is unchanged (so its old menu code is now unused in the new app). A change to the menu in `web/js/collection.js` goes here too. |
 
 The Help & Legal buttons are now heard on the document (`Credits.tsx`), since the Settings form is drawn after it starts.

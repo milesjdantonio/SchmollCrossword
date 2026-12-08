@@ -1,5 +1,5 @@
-// The parts of Home that app.ts fills, drawn with React: the countdown, each daily's state, the streak, the week and
-// the latest achievements. Home's cards are the page's own markup (web/index.html), and the others in it are drawn by
+// The parts of Home that app.ts fills, drawn with React: the greeting, headline fact, date and status lines, the
+// countdown, each daily's state, the streak, the week and the latest achievements. Home's cards are the page's own markup (web/index.html), and the others in it are drawn by
 // their own scripts (campaign, boss, quests, leaderboard), so each part here is a root of its own.
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
@@ -11,10 +11,20 @@ const streak = screen("home-streak");
 const week = screen("home-week");
 const achievements = screen("home-ach");
 const chips = new WeakMap<Element, Root>();
+const lines = {
+  "greeting": screen("greeting"),
+  "hello-fact": screen("hello-fact"),
+  "today-date": screen("today-date"),
+  "daily-status": screen("daily-status"),
+};
 
 export interface WeekDay { key: string; today: boolean; future: boolean; solved: number; title: string; letter: string }
 
 export const homeScreen = {
+  /** One of the lines of text. Saying the same thing again writes nothing to the page. */
+  line(id: keyof typeof lines, text: string): void {
+    lines[id](text);
+  },
   countdown(left: string): void {
     countdown(<>New Puzzles in <b>{left}</b></>);
   },

@@ -268,8 +268,8 @@ export function startApp() {
   }
   function drawHome() {
       homeDay = dayKey(new Date());
-      $("#greeting").textContent = greeting();
-      $("#today-date").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+      homeScreen.line("greeting", greeting());
+      homeScreen.line("today-date", new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }));
       const all = Game.scores(), today = dayKey(new Date());
       let solved = 0;
       document.querySelectorAll<HTMLElement>(".daily-chip").forEach((chip, i) => {
@@ -284,10 +284,10 @@ export function startApp() {
       });
       if (all[today + "-boss"] && !all[today + "-boss"]!.surrendered) solved++;          // the Daily Boss is the 5th daily
       const total = document.querySelectorAll(".daily-chip").length + 1;
-      $("#daily-status").textContent = solved === total ? "All Done for Today" : solved ? `${solved} of ${total} Done Today` : "";
+      homeScreen.line("daily-status", solved === total ? "All Done for Today" : solved ? `${solved} of ${total} Done Today` : "");
       // the title says what's left of today's puzzles
       const WORDS = ["None", "One", "Two", "Three", "Four", "Five"], left = total - solved;
-      $("#hello-fact").textContent = left <= 0 ? ". All Done for Today" : !solved ? `. ${WORDS[total] || total} Puzzles Today` : `. ${WORDS[left] || left} Left Today`;
+      homeScreen.line("hello-fact", left <= 0 ? ". All Done for Today" : !solved ? `. ${WORDS[total] || total} Puzzles Today` : `. ${WORDS[left] || left} Left Today`);
       drawCountdown();
       Quests.draw($("#home-quests"));
       const streaks = calculateStreaks(all as Record<string, { surrendered?: boolean }>);
@@ -315,8 +315,7 @@ export function startApp() {
       homeScreen.countdown(`${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`);
       // the greeting follows the clock without a reload (Good Morning turns into Good Afternoon at noon), and a new
       // day redraws everything (checked by date: a tab in the background can miss the exact second of midnight)
-      const g = $("#greeting"), hello = greeting();
-      if (g.textContent !== hello) g.textContent = hello;
+      homeScreen.line("greeting", greeting());
       if (homeDay !== dayKey(now)) drawHome();
   }
   setInterval(drawCountdown, 1000);
