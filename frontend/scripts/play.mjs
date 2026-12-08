@@ -63,7 +63,12 @@ async function run(site, base, size, width, height, mobile) {
         steps.push({ label, ...(await b.ev(`${P}screen()`)), ...extra });
         for (const e of b.errors.splice(0)) problems.push(`${label}: ${e.slice(0, 300)}`);
     };
-    const act = async ([label, code]) => { await b.ev(code); await record(label); };
+    const act = async ([label, code]) => {
+        // Report fades in a frame after it opens: closed before that, it still counts as open while it fades out
+        if (label === "close report") await until(b, `!!document.querySelector("#overlay .ask-modal.in")`);
+        await b.ev(code);
+        await record(label);
+    };
     try {
         await b.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${seed})(); addEventListener("DOMContentLoaded", ${helpers});` });
         await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
