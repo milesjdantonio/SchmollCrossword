@@ -37,6 +37,7 @@ window.Worker = class { postMessage() {} terminate() {} addEventListener() {} };
 window.Element.prototype.scrollIntoView = () => {};
 window.Element.prototype.animate = () => ({ cancel() {}, finish() {}, addEventListener() {}, finished: Promise.resolve() });
 window.scrollTo = () => {};
+if (window.CSSStyleSheet) window.CSSStyleSheet.prototype.replaceSync ??= () => {};
 window.CSS = { supports: () => false, escape: s => s };
 window.document.fonts = { addEventListener() {}, ready: Promise.resolve(), load: async () => [] };
 window.addEventListener("error", e => errors.push(e.error?.stack ?? e.message));

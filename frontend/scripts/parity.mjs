@@ -69,6 +69,10 @@ const SCREENS = [
     // the update notice (the only run that leaves it unseen)
     ["notice", "?parity=notice", "#intro"],
     ["home-quests", "", "#home-quests"],
+    // (scores to compare have to be posted to the game server first)
+    ["home-leaderboard", "", "#home-leaderboard"],
+    ...[[2, "week"], [3, "puzzle"]].map(([n, board]) => [`board-${board}`, "#stats", "#stats-view",
+        click(`[data-tab="leaderboard"]`) + `;setTimeout(() => document.querySelector(".lb-switch button:nth-child(${n})")?.click(), 700)`]),
     ["archive", "#archive", "#archive-view"],
     ["stats-overview", "#stats", "#stats-view"],
     ...["times", "history", "achievements", "campaign", "leaderboard", "friends"].map(tab =>
@@ -76,6 +80,18 @@ const SCREENS = [
     ["account", "#account", "#account-view"],
     ["builder", "#builder", "#make-view"],
     ...["faq", "privacy", "terms", "changelog"].map(doc => [`legal-${doc}`, "#settings", ".lg-modal", click(`[data-open="${doc}"]`)]),
+    // How to Play, opened from the ? (with reduced motion it opens paused, on the first frame)
+    ["howto-normal", "", ".howto-page", click("#howto-btn")],
+    ["howto-boss", "", ".howto-page", click("#howto-btn") + `;setTimeout(() => document.querySelectorAll(".howto-page .shop-tab")[1]?.click(), 700)`],
+    // the roll only: the world behind it is picked at random
+    // (scrolled down, or the picture shows only the space above the roll)
+    ["credits", "#settings", ".cr-roll", click(`[data-open="credits"]`) + `;setTimeout(() => { document.querySelector(".cr-scroll").scrollTop = 1100 }, 900)`],
+    // the story is a script of its own, fetched when wanted: this also shows it arrives under the site's rules
+    ["story-book", "", ".lx-modal", `U.need("story").then(() => Story.openBook(${JSON.stringify(
+        ["paper", "garden", "squirrel", "candy", "ocean"].map((world, i) => ({ world, name: world, holder: world, boss: "Boss " + i, color: "#8855aa", won: i < 2 })))}))`],
+    // the hero maker (not waited on: it only answers once it's closed), with parts drawn locked and unlocked
+    ["hero-maker", "", ".hero-maker", `void Hero.maker({ look: { name: "Pat", body: 1, top: 6, outfit: 2, item: 3 }, beaten: ["paper", "garden"] })`],
+    ["hero-fruit", "", ".hero-maker", `void Hero.maker({ look: { name: "Pat", body: 6, top: 21, outfit: 14, item: 15, face: 3 }, first: true })`],
 ];
 const SIZES = [["wide", 1366, 860, false], ["phone", 390, 667, true]];
 

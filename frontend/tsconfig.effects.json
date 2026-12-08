@@ -1,0 +1,7 @@
+// translated as they were: names and calls checked, not every value's type
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "strict": false, "noImplicitAny": false, "noUnusedLocals": false, "noUnusedParameters": false, "types": [] },
+  "include": ["src/effects"],
+  "exclude": []
+}

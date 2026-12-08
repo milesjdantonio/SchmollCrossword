@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
+import { build as bundle } from "esbuild";
 import { SLOTS, rewritePage, slotName } from "./scripts/page.mjs";
 
 const web = resolve(__dirname, "..", "web");
@@ -54,13 +55,47 @@ const particles = {
   },
 };
 
+// `vite build --mode story`: the story's scenes, a plain script of their own that U.need("story") runs
+const story = {
+  outDir: ".islands",
+  emptyOutDir: false,
+  rollupOptions: {
+    input: resolve(__dirname, "src/features/story/entry.ts"),
+    output: { format: "iife" as const, entryFileNames: "story.js" },
+  },
+};
+
+// While developing, the same script is bundled when it's asked for (in place of web/js/story.js)
+function lazyScripts(): Plugin {
+  return {
+    name: "schmoll-lazy-scripts",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if ((req.url ?? "").split("?")[0] !== "/js/story.js") return next();
+        try {
+          const built = await bundle({ entryPoints: [resolve(__dirname, "src/features/story/entry.ts")], bundle: true, format: "iife", write: false });
+          res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+          res.end(built.outputFiles[0]!.text);
+        } catch (err) {
+          next(err);
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig(({ command, mode }) => ({
-  plugins: [react(), gamePage()],
-  // translated files with their own, looser type check (tsconfig.translated.json) are imported by this name
-  resolve: { alias: { "@translated/campaign": resolve(__dirname, "src/campaign/campaign.ts"), "@translated/art": resolve(__dirname, "src/art/index.ts") } },
+  plugins: [react(), gamePage(), lazyScripts()],
+  // translated files with their own, looser type checks (tsconfig.translated.json, tsconfig.effects.json) are imported by these names
+  resolve: { alias: {
+    "@translated/campaign": resolve(__dirname, "src/campaign/campaign.ts"),
+    "@translated/art": resolve(__dirname, "src/art/index.ts"),
+    "@translated/effects": resolve(__dirname, "src/effects/index.ts"),
+  } },
   // the game's own files; the production build copies and shrinks them itself (scripts/assemble.mjs)
   publicDir: command === "serve" ? web : false,
-  build: mode === "particles" ? particles : {
+  build: mode === "particles" ? particles : mode === "story" ? story : {
     outDir: ".islands",
     modulePreload: false,
     rollupOptions: {

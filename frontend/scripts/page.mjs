@@ -8,10 +8,17 @@
 // Used by the dev server (vite.config.ts) and the production build (assemble.mjs).
 
 /** Legacy scripts that React/TypeScript has replaced. */
-export const PORTED = ["js/archive.js", "js/stats.js", "js/maker.js", "js/friends.js", "js/account.js", "js/legal.js", "js/score.js", "js/quests.js", "js/app.js", "js/game.js", "js/campaign.js", "js/icon-acts.js",
-    "js/lairs.js", "js/lairs-a.js", "js/lairs-b.js", "js/lairs-c.js", "js/lairs-d.js",
+export const PORTED = ["js/archive.js", "js/stats.js", "js/maker.js", "js/friends.js", "js/account.js", "js/legal.js", "js/score.js", "js/quests.js",
+    "js/app.js", "js/game.js", "js/changelog.js", "js/credits.js", "js/leaderboard.js", "js/howto.js", "js/hero.js",
+    "js/campaign.js", "js/icon-acts.js", "js/lairs.js", "js/lairs-a.js", "js/lairs-b.js", "js/lairs-c.js", "js/lairs-d.js",
     "js/boss-looks.js", "js/companions.js", "js/cover-art.js", "js/bosses.js", "js/cosmetics.js", "js/mate-looks.js", "js/glyphs.js",
     "js/atlas-map.js", "js/journey.js", "js/atlas.js"];
+
+/**
+ * Ported scripts the page only loads when wanted (U.need). Each is built on its own into the .islands file named here,
+ * which takes the old script's place under the same name, so the page and util.js don't change.
+ */
+export const LAZY_PORTED = { "js/story.js": "story.js" };
 
 /** Ported scripts whose replacement must start where they used to: the line left in their place. */
 export const SLOTS = {
@@ -20,11 +27,60 @@ export const SLOTS = {
     "js/bosses.js": "window.Bosses = window.__slots.bosses();",
     "js/campaign.js": "window.Campaign = window.__slots.campaign();",
     "js/journey.js": "window.Journey = window.__slots.journey();",
+    "js/leaderboard.js": "window.__slots.leaderboard();",
     "js/game.js": "window.Game = window.__slots.game();",
     "js/quests.js": "window.__slots.quests();",
+    "js/howto.js": "window.__slots.howto();",
+    "js/credits.js": "window.__slots.credits();",
+    "js/changelog.js": "window.__slots.changelog();",
     "js/app.js": "window.App = window.__slots.app();",
 };
-export const slotName = src => src.replace("js/", "js/slot-");
+export const slotName = src => src.replace(/[^/]+$/, "slot-$&");
+
+// the effects and worlds (src/effects): every one starts where its script was
+const EFFECTS = {
+    "js/fx.js": "window.FX = window.__slots.startFx();",
+    "js/anim.js": "window.Anim = window.__slots.startAnim();",
+    "js/boxes.js": "window.Boxes = window.__slots.startBoxes();",
+    "js/spells.js": "window.Spells = window.__slots.startSpells();",
+    "js/spells-abilities.js": "window.__slots.startSpellsAbilities();",
+    "js/spells-moves.js": "window.__slots.startSpellsMoves();",
+    "js/spells-machines.js": "window.__slots.startSpellsMachines();",
+    "js/spells-secret.js": "window.__slots.startSpellsSecret();",
+    "js/powers.js": "window.Powers = window.__slots.startPowers();",
+    "js/chaos.js": "window.Chaos = window.__slots.startChaos();",
+    "js/chaos-art.js": "window.ChaosArt = window.__slots.startChaosArt();",
+    "js/trail-acts.js": "window.TrailActs = window.__slots.startTrailActs();",
+    "js/board-shows.js": "window.BoardShows = window.__slots.startBoardShows();",
+    "js/corruption.js": "window.Corruption = window.__slots.startCorruption();",
+    "js/corruption-dunes.js": "window.__slots.startCorruptionDunes();",
+    "js/corruption-cave.js": "window.__slots.startCorruptionCave();",
+    "js/corruption-overdrive.js": "window.__slots.startCorruptionOverdrive();",
+    "js/worlds.js": "window.Worlds = window.__slots.startWorlds();",
+    "js/worlds/arcade.js": "window.__slots.startWorldArcade();",
+    "js/worlds/candy.js": "window.__slots.startWorldCandy();",
+    "js/worlds/carnival.js": "window.__slots.startWorldCarnival();",
+    "js/worlds/classic.js": "window.__slots.startWorldClassic();",
+    "js/worlds/desert.js": "window.__slots.startWorldDesert();",
+    "js/worlds/garden.js": "window.__slots.startWorldGarden();",
+    "js/worlds/library.js": "window.__slots.startWorldLibrary();",
+    "js/worlds/ocean.js": "window.__slots.startWorldOcean();",
+    "js/worlds/overdrive.js": "window.__slots.startWorldOverdrive();",
+    "js/worlds/paper.js": "window.__slots.startWorldPaper();",
+    "js/worlds/rain.js": "window.__slots.startWorldRain();",
+    "js/worlds/rift.js": "window.__slots.startWorldRift();",
+    "js/worlds/robot.js": "window.__slots.startWorldRobot();",
+    "js/worlds/secret-companions.js": "window.SecretCompanions = window.__slots.startWorldSecretCompanions();",
+    "js/worlds/secret-wins.js": "window.SecretWins = window.__slots.startWorldSecretWins();",
+    "js/worlds/secret-worlds.js": "window.__slots.startWorldSecretWorlds();",
+    "js/worlds/sky.js": "window.__slots.startWorldSky();",
+    "js/worlds/snow.js": "window.__slots.startWorldSnow();",
+    "js/worlds/space.js": "window.__slots.startWorldSpace();",
+    "js/worlds/squirrel.js": "window.__slots.startWorldSquirrel();",
+    "js/worlds/volcano.js": "window.__slots.startWorldVolcano();",
+};
+PORTED.push(...Object.keys(EFFECTS));
+Object.assign(SLOTS, EFFECTS);
 
 const BODY_SCRIPT = /^[ \t]*<script src="(js\/[^"]+)"><\/script>[ \t]*\r?\n/gm;
 const STYLESHEET = /^[ \t]*<link rel="stylesheet" href="(css\/[^"]+)">[ \t]*\r?\n/gm;

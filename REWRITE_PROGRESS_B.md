@@ -1,0 +1,64 @@
+# Frontend rewrite: the second session
+
+Branch `claude/frontend-rewrite-b`. How the rewrite works: [REWRITE_PROGRESS.md](REWRITE_PROGRESS.md).
+
+Every port below has a test that runs the old script and the new module side by side on the same stand-ins, so a change
+to the old file makes the test fail until the port has it too. **Until the new app ships, a change goes in both files.**
+
+## Ported
+
+| Old script | Now in `frontend/src/features/` | Notes |
+|---|---|---|
+| `changelog.js` | `changelog/changelog.ts` | TypeScript. The one empty "Update 0.8" entry is unchanged. |
+| `credits.js` | `credits/` | The roll is React (`Roll.tsx`); opening and scrolling are TypeScript. `startCredits` also binds the Help & Legal buttons. |
+| `leaderboard.js` | `leaderboard/leaderboard.ts` | TypeScript building the same elements, not React. Posts the same requests and keeps the same saved data. |
+| `howto.js` | `howto/` | The old code with types added, not React: it's a scripted animation player. |
+| `story.js` | `story/` | The old code with types added. Still loaded only when wanted: see below. |
+| `hero.js` | `hero/hero.ts` | The old code with types added. Parts are still picked by number, in the same order, so saved heroes keep their look. |
+
+`howto.ts`, `story.ts` and `hero.ts` are also fingerprinted in `src/legacy/drift.test.ts`.
+
+## Effects and worlds
+
+`fx`, `anim`, `boxes`, the five `spells` files, `powers`, `chaos`, `chaos-art`, `trail-acts`, `board-shows`,
+`corruption` and its three worlds, `worlds` and the world scripts (not the scene files): 39 files, about 19,000 lines,
+now in `frontend/src/effects/`.
+
+- **Translated, not rebuilt.** Each file is the old script's body inside one start function, which runs from a slot
+  where the file was. With types removed they compile to the same code. Nothing moved to PixiJS or GSAP.
+- **Loosely typed** (`tsconfig.effects.json`: names and calls are checked, most values are `any`). The rest of the app
+  imports them only as `@translated/effects`, so the strict check doesn't follow them in.
+- `src/test/effects.test.ts` loads the old scripts and the new ones in page order on the same clock and dice, plays
+  every world, spell, arena and corruption level, and compares every drawing call, sound and page change. The rest of
+  the game is stood in for, so it shows the two agree, not that they look right.
+- A change goes in both places; `drift.test.ts` fails until it does.
+
+## Where things start
+
+`changelog`, `credits`, `leaderboard` and `howto` did something as they loaded, so each starts from a one-line script
+where the old file was (`SLOTS` in `scripts/page.mjs`).
+
+## The story stays a lazy script
+
+`U.need("story")` runs the page's `js/story.js` the first time a scene is wanted. `LAZY_PORTED` in `scripts/page.mjs`
+names it: `vite build --mode story` builds `features/story/entry.ts` into a plain script, and `assemble.mjs` puts it at
+`js/story.js`. `npm run dev` bundles the same entry when the file is asked for. `index.html` and `util.js` are unchanged.
+
+## Checked
+
+- Each port against its old script (Vitest), including every hero part on every body and every How to Play chapter.
+- With types removed, `hero.ts` and `story.ts` compile to the same code as the originals.
+- Screens old against new at 1366x860 and 390x667 under the production headers (`scripts/parity.mjs`): no differences.
+- The built page's `data-lazy="story"` link points at the new story script, and `npm run dev` serves it.
+- The new leaderboard module against a real local server: name, post, start ticket, both boards, rename, erase.
+
+## Not checked
+
+The comparisons run with reduced motion and no sound, in a hidden browser. Still to be seen or heard by a person:
+
+- the moving parts: the credits roll, How to Play's chapters, the story's scenes, the hero's animations
+- sound anywhere
+- real touch on a phone
+- posting from a real results screen in a browser, and the weekly puzzle's board against a real server
+- the story and the hero from inside a campaign run (opening, a boss's page, the finale, the epilogue)
+- `story.js` through the service worker or a deployed host
