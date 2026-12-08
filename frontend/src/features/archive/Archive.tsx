@@ -134,7 +134,9 @@ function Archive() {
         <p className="status" id="arc-status"><span className="spinner" aria-hidden="true" />Opening the Archive…</p>
       ) : !days.length ? (
         <p className="status" id="arc-status">The Archive fills up as the days go by. Come back tomorrow.</p>
-      ) : null}
+      ) : (
+        <p className="status" id="arc-status" hidden><span className="spinner" aria-hidden="true" />Opening the Archive…</p>
+      )}
 
       <div className="arc-grid" id="arc-grid" hidden={!ready}>
         <article className="card arc-cal-card">
