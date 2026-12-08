@@ -3,6 +3,16 @@
 Everything in the major update that needs your eyes, ears or a decision. When something is ready it moves to
 **Ready for you**, with what to look at and how. Tick it off (or write your answer under it) when you're done.
 
+## The frontend rewrite (branch claude/frontend-rewrite, 2026-12-08)
+
+Nobody has seen this build in a real browser yet. To look: `PORT=8090 mvn spring-boot:run`, then in `frontend/`
+`npm run dev` and open the address it prints.
+
+- [ ] **Daily Archive, Stats (every tab) and Builder** are now React. They should look and behave exactly as before.
+- [ ] **GPU particles:** open with `?pixi&perf`, play a heavy boss fight and a win, then again with `?pixi=off&perf`.
+      Do they look the same, and is the frame time better? If yes to both, they can become the default.
+- [ ] May I use the safe headless test browser (`tools/browser-test/cdp.mjs`) for screenshots and timings?
+
 ## Videos made overnight (2026-12-05)
 
 - [ ] **showreel/ability-video.mp4** (79 minutes): every ability, boss move and corruption trick, a second of quiet

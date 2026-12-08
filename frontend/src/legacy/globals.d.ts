@@ -40,6 +40,11 @@ export interface CampaignRecord {
   glitched?: boolean;
 }
 
+/** An entry of Collection.ITEMS. */
+export interface CosmeticItem {
+  id: string;
+}
+
 export interface SavedSlot {
   solved?: boolean;
   letters?: string[][];
@@ -74,6 +79,15 @@ declare global {
   const FX: {
     toast(options: { icon: string; kicker: string; title: string; text: string; ms: number }): void;
     countUp(node: Element, to: number, options: { dur: number; fmt: (n: number) => string }): void;
+    setParticleRenderer(renderer: import("../rendering/particles/renderer").ParticleRenderer | null): void;
+    art: {
+      halo(color: string): HTMLCanvasElement;
+      ball(color: string): HTMLCanvasElement;
+      starImg(color: string, light: string, glow: boolean): HTMLCanvasElement;
+      flake(color: string): HTMLCanvasElement;
+      acorn(color: string, back: string): HTMLCanvasElement;
+      text(text: string, color: string): HTMLCanvasElement;
+    };
   };
   const Achievements: { LIST: Achievement[]; load(): { unlocked: Record<string, string> } };
   const Campaign: {
@@ -86,10 +100,10 @@ declare global {
     myName(): string;
     drawFull(card: HTMLElement, options?: { friends?: boolean }): void;
   };
-  const Collection: { look(): { banner?: string | null; icon?: string | null } };
+  const Collection: { look(): { banner: CosmeticItem | null; icon: CosmeticItem | null } };
   const Cosmetics: {
-    banner(id: string, options?: { live?: boolean }): Node;
-    icon(id: string, options?: { live?: boolean }): ChildNode;
+    banner(item: CosmeticItem, options?: { live?: boolean }): Node;
+    icon(item: CosmeticItem, options?: { live?: boolean }): ChildNode;
   };
   // top-level functions in web/js/score.js
   function calculateStreaks(scores: Record<string, ScoreRecord>, today?: Date): { current: number; best: number };

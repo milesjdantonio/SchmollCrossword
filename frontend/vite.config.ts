@@ -32,11 +32,27 @@ function gamePage(): Plugin {
   };
 }
 
-export default defineConfig(({ command }) => ({
+// `vite build --mode particles`: the GPU renderer on its own, so nobody downloads PixiJS unless it's switched on
+const particles = {
+  outDir: ".islands",
+  emptyOutDir: false,
+  modulePreload: false,
+  rollupOptions: {
+    input: resolve(__dirname, "src/rendering/particles/renderer.ts"),
+    preserveEntrySignatures: "strict" as const,
+    output: {
+      entryFileNames: "particles-pixi.js",
+      inlineDynamicImports: true,
+      banner: "/*! Includes PixiJS (c) Mathew Groves, Chad Engler. MIT License. */",
+    },
+  },
+};
+
+export default defineConfig(({ command, mode }) => ({
   plugins: [react(), gamePage()],
   // the game's own files; the production build copies and shrinks them itself (scripts/assemble.mjs)
   publicDir: command === "serve" ? web : false,
-  build: {
+  build: mode === "particles" ? particles : {
     outDir: ".islands",
     modulePreload: false,
     rollupOptions: {

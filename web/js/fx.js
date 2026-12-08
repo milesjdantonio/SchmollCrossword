@@ -15,6 +15,8 @@ const FX = (() => {
     const g = cv.getContext("2d");
     let W = 0, H = 0, dpr = 1, stopFrame = null, last = 0, slow = 0, qualityCap = 1.5, particleScale = 1;
     let parts = [], effects = [];
+    // another way to draw the particles (the new frontend's GPU renderer); null draws them here
+    let particleRenderer = null;
 
     function size() {
         // Lite uses a 1x canvas; Full starts at 1.5x and steps down if effects keep missing frames.
@@ -33,6 +35,7 @@ const FX = (() => {
             size();
             if (U.motion() === "still") {
                 parts = []; effects = []; born = [];
+                particleRenderer?.clear();
                 if (stopFrame) { stopFrame(); stopFrame = null; }
                 g.setTransform(1, 0, 0, 1, 0, 0);
                 g.clearRect(0, 0, cv.width, cv.height);
@@ -109,6 +112,7 @@ const FX = (() => {
         g.setTransform(1, 0, 0, 1, 0, 0);
         g.clearRect(0, 0, cv.width, cv.height);
         cv.style.visibility = "hidden";
+        particleRenderer?.clear();
         return false;
     }
     const safeStep = (p, dt) => { try { return stepParticle(p, dt); } catch (err) { return false; } };
@@ -157,6 +161,16 @@ const FX = (() => {
         g.globalCompositeOperation = "source-over";
         parts = parts.filter(p => safeStep(p, dt));
         if (born.length) { parts = parts.concat(born); born = []; }
+        if (particleRenderer) {
+            try {
+                if (particleRenderer.draw(parts, W, H, dpr)) { g.globalAlpha = 1; return; }
+                particleRenderer.clear();                    // it can't just now: drawn here instead
+            } catch (err) {
+                console.error(err);
+                particleRenderer.clear();
+                particleRenderer = null;
+            }
+        }
         let bad = null;
         for (const p of parts) {
             g.save();
@@ -1280,13 +1294,14 @@ const FX = (() => {
         c.cleanup(() => { cancelAnimationFrame(raf); removeEventListener("scroll", now, { capture: true }); removeEventListener("resize", now); });
     }
 
-    function clear() { parts = []; effects = []; }
+    function clear() { parts = []; effects = []; particleRenderer?.clear(); }
 
     return {
+        setParticleRenderer: r => { particleRenderer = r; },
         burst, add, ring, flash, shake, toast, countUp, cinematic, transition, follow, anchor, clear, star,
         // the shared sprites and colour helpers, for the other particle systems (spells, powers): halo(color) is a soft
         // glow, ball(color) a shaded ball, starImg(color, light, glow) and flake(color) are 4 radii across
-        art: { halo: haloSprite, ball: ballSprite, starImg: starSprite, flake: flakeSprite, text: textSprite, tint, fade: (c, a) => css(rgba(c), a), rgba },
+        art: { halo: haloSprite, ball: ballSprite, starImg: starSprite, flake: flakeSprite, acorn: acornSprite, text: textSprite, tint, fade: (c, a) => css(rgba(c), a), rgba },
         get playing() { return playing > 0; }, get W() { return W; }, get H() { return H; }
     };
 })();

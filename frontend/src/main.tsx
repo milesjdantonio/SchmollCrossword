@@ -4,5 +4,7 @@
 import { maker } from "./features/builder/Builder";
 import { archive } from "./features/archive/Archive";
 import { statsPage } from "./features/stats/Stats";
+import { startPixiIfWanted } from "./rendering/particles/switch";
 
 Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker });
+startPixiIfWanted();

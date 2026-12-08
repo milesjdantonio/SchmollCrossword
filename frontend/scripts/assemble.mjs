@@ -55,6 +55,8 @@ try {
     if (existsSync(islandCss)) parts.push(readFileSync(islandCss, "utf8"));
     writeFileSync(join(stage, "css", "site.css"), parts.join("\n"));
     cpSync(join(ISLANDS, "islands.js"), join(stage, "js", "islands.js"));
+    // loaded by this plain name, only when switched on (src/rendering/particles/switch.ts)
+    cpSync(join(ISLANDS, "particles-pixi.js"), join(stage, "js", "particles-pixi.js"));
     writeFileSync(join(stage, "index.html"), rewritePage(page, { entry: "js/islands.js", css: "css/site.css" }));
 
     const names = build(stage, OUT);

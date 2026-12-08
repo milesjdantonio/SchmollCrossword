@@ -36,12 +36,23 @@ so `web/css` styles it unchanged.
 Legal, changelog, credits, friends, account, leaderboard; Home, Settings and the top bar
 (`app.js`); the puzzle screen (`game.js`); the campaign and everything in it; the worlds and effects.
 
-The canvas engines (worlds, FX, spells, bosses, atlas) are deliberately last: they were just tuned on a shared frame
-clock, and moving them to PixiJS/GSAP risks the look for no measured gain yet.
+## The canvas engines, PixiJS and GSAP
+
+Asked for while this was being built: use the new stack's rendering and physics, for performance.
+
+- **Particles on PixiJS (built, on trial).** `frontend/src/rendering/particles/`: `FX` in `web/js/fx.js` still makes and
+  moves every particle and runs the shared frame clock; with `?pixi` PixiJS draws them on the GPU instead of the 2D
+  canvas (`?pixi=off` to go back; remembered). Off by default **until it has been looked at and timed in a real
+  browser**. Rings, flashes, spells and other `FX.add` effects still use the 2D canvas.
+- **No second animation clock.** Anything new on PixiJS or GSAP is driven from `U.frames`, so Lite, Still and
+  hidden-tab pausing keep working.
+- **GSAP physics** (`Physics2DPlugin`, free since GSAP 3.13) suits things thrown once on the page. It is not for the
+  particle field: one tween per particle would cost more than the single loop FX already runs.
+- Next candidates, after the particle trial: the spell effects' particles, boss arena chaos, world scenes.
 
 ## Dependencies
 
-Used: React, Zustand. Installed for later steps and not bundled until imported: TanStack Query, Zod, GSAP, PixiJS,
+Used: React, Zustand, PixiJS (its own file, only with `?pixi`). Installed for later steps: TanStack Query, Zod, GSAP,
 Howler, React Router (the game still routes by `#hash`; the old addresses must keep working).
 
 ## Review of the 2026-12-08 cloud run
