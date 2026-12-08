@@ -98,6 +98,7 @@ export default defineConfig(({ command, mode }) => ({
   resolve: { alias: {
     "@translated/campaign": resolve(__dirname, "src/campaign/campaign.ts"),
     "@translated/art": resolve(__dirname, "src/art/index.ts"),
+    "@translated/lazy": resolve(__dirname, "src/art/lazy/index.ts"),
     "@translated/effects": resolve(__dirname, "src/effects/index.ts"),
   } },
   // the game's own files; the production build copies and shrinks them itself (scripts/assemble.mjs)

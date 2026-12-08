@@ -13,6 +13,10 @@ declare module "@translated/art" {
   export function startJourney(): object;
   export const scenes: Record<string, unknown>;
 }
+declare module "@translated/lazy" {
+  export const Travel: object;
+  export const Heist: object;
+}
 declare module "@translated/campaign" {
   export function startCampaign(): object;
 }

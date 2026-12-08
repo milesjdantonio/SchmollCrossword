@@ -4,8 +4,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { Heist } from "../art/heist";
-import { Travel } from "../art/travel";
+import { Heist, Travel } from "@translated/lazy";
 
 const read = (name: string) => readFileSync("../web/js/" + name + ".js", "utf8");
 window.matchMedia = (() => ({ matches: false, addEventListener: () => {} })) as never;

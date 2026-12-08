@@ -89,6 +89,10 @@ const SCREENS = [
     // the story is a script of its own, fetched when wanted: this also shows it arrives under the site's rules
     ["story-book", "", ".lx-modal", `U.need("story").then(() => Story.openBook(${JSON.stringify(
         ["paper", "garden", "squirrel", "candy", "ocean"].map((world, i) => ({ world, name: world, holder: world, boss: "Boss " + i, color: "#8855aa", won: i < 2 })))}))`],
+    // the arrival and theft scenes, scripts of their own: held on screen (with reduced motion, their last picture)
+    ...[["travel", `Travel.arrive(held, "paper", "garden", look)`], ["theft", `Heist.play(held, "hollow", "squirrel", look)`]].map(([what, run]) =>
+        [`scene-${what}`, "", ".tv-stage", `U.need("travel").then(() => U.need("heist")).then(() => { const look = Hero.fix({ name: "Pat" }),
+            held = { skipped: false, wait: () => new Promise(() => {}), cleanup() {}, later() {} }; void ${run}; })`]),
     // the hero maker (not waited on: it only answers once it's closed), with parts drawn locked and unlocked
     ["hero-maker", "", ".hero-maker", `void Hero.maker({ look: { name: "Pat", body: 1, top: 6, outfit: 2, item: 3 }, beaten: ["paper", "garden"] })`],
     ["hero-fruit", "", ".hero-maker", `void Hero.maker({ look: { name: "Pat", body: 6, top: 21, outfit: 14, item: 15, face: 3 }, first: true })`],
