@@ -64,8 +64,9 @@ update the fingerprint there.
 ## Still old script
 
 Split between two sessions. Here (art): the world scene paintings (`worlds/*-scene.js`, `secret-scenes-*`), the Atlas's painters (atlas-paint, isle-paint: web workers), heist and travel.
-The other session (effects, branch `claude/frontend-rewrite-b`, to be merged here): FX, spells, powers, chaos,
-corruption, the world scripts; it has already moved changelog, credits, leaderboard, How to Play, story and hero.
+The other session (branch `claude/frontend-rewrite-b`, merged here on 2026-12-08; its notes are in
+REWRITE_PROGRESS_B.md) moved FX, spells, powers, chaos, corruption, the world scripts, changelog, credits,
+leaderboard, How to Play, story and hero.
 Also given to the other session: sound, util, collection, mascot, achievements, challenge, perf, afk, admin, boot, boss-pace.
 
 ## The canvas engines, PixiJS and GSAP

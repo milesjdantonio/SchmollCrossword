@@ -156,7 +156,9 @@ for (const [site, base] of [["old", OLD], ["new", NEW]]) {
                 await b.send("Page.navigate", { url: `${base}/${hash}` });
                 await settled(b, act ? "body" : selector);
                 if (act) { await b.ev(act); await settled(b, selector); }
-                const markup = await b.ev(outline(selector));
+                let markup = await b.ev(outline(selector));
+                // the old Account page builds your look twice as it opens, the new one once: only the picture's id counter differs
+                if (markup && name === "account") markup = markup.replace(/bz[0-9]+-/g, "bz-");
                 await b.shot(`${name}-${size}-${site}`);
                 results.push({ name, size, site, markup: markup ?? null });
                 console.log(`  ${site} ${size} ${name}` + (name === "settings" ? `: ${await b.ev('document.querySelectorAll("canvas.wc-preview[height]").length')} previews painted` : ""));
