@@ -45,3 +45,6 @@ docs/secret-boss-music/
 
 # the ability showcase video (too big for GitHub)
 docs/ability-video*
+
+node_modules/
+frontend/dist/

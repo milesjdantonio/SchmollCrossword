@@ -88,3 +88,10 @@ clues, as references.
 `web/vendor/supabase/supabase.js` is `@supabase/supabase-js` 2.120.0 (its UMD build), used for
 Sign in with Google. © Supabase, MIT License (`vendor/supabase/LICENSE`). The Google "G" mark on the sign-in button is
 Google's trademark, shown as their sign-in branding rules ask.
+
+## The new frontend's libraries (`frontend/`)
+
+All MIT unless noted: React, React DOM and React Router (© Meta / Remix Software), Vite, Vitest, Zustand, Zod,
+TanStack Query (© Tanner Linsley), PixiJS (© Mathew Groves, Chad Engler), Howler.js (© James Simpson, GoldFire
+Studios). GSAP's core (© GreenSock) is used under its standard no-charge licence, which allows free projects like
+this one; only the core is used, no Club plugins.
