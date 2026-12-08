@@ -72,12 +72,13 @@ names it: `vite build --mode story` builds `features/story/entry.ts` into a plai
 ### The effects and shared scripts in the browser
 
 - Screens: 102 screen sizes, 99 the same. The three others were timing in the capture, not the page: the old Archive was
-  still loading (rerun still to do); in the story book and collection icons only a boss picture's id counter differed,
+  still loading (rerun: the same at both sizes); in the story book and collection icons only a boss picture's id counter differed,
   because the old page had not yet drawn its 15 map pictures (both draw the same ones from the same places).
 - Playing a daily and a campaign level (`scripts/play.mjs`): 68 steps at each size, no differences.
 - Boss fights in lockstep (`scripts/boss.mjs`: paper, volcano, dunes, space, rift): no differences.
 - Motion on: 72 spells and 21 arenas with no errors. Win pictures matched in 15 of 19 worlds; space, robot and carnival
-  were caught at different moments and dunes showed another praise word. Robot and carnival win timing is not measured.
+  were caught at different moments and dunes showed another praise word. Time from the last letter to the
+  results card, old / new: robot 5.6 / 5.6 s, carnival 5.1-5.2 / 4.8 s (one new reading), space 5.7 / 5.6 s.
 
 ### A flaw in both the old and new code, not fixed
 
