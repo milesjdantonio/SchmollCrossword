@@ -92,8 +92,6 @@ const SCENES: [string, (c: any) => Promise<unknown>][] = [
   ["epilogue", c => g.Story.epilogue(c, pages, { name: "Pat" })],
 ];
 
-const SILENT = ["story opening", "a page won", "all pages", "epilogue"];
-
 describe("cinematic beat sheets", () => {
   for (const [name, scene] of SCENES) {
     it(`${name}: in full`, async () => {
@@ -115,13 +113,13 @@ describe("cinematic beat sheets", () => {
     it(`${name}: skipped after 1.2 seconds`, async () => {
       const r = await sheet(scene, { skipAt: 1200 });
       expect(r.result).toBe(true);
-      // what a skip still lets through today is part of the reference, so a timeline can't change it unnoticed
+      // where a skip leaves things is part of the reference, so a timeline can't change it unnoticed
       expect(r.beats.slice(r.beats.findIndex(b => b.includes("(the player skips)")))).toMatchSnapshot();
     });
   }
 
   // a skip means "get me to the end": nothing sounds, bursts or moves on the way, whenever it comes
-  for (const [name, scene] of SCENES.filter(([n]) => SILENT.includes(n))) {
+  for (const [name, scene] of SCENES) {
     it(`${name}: a skip at any moment is silent`, async () => {
       for (const score of [false, true]) {
         const full = await sheet(scene, { score });
@@ -140,6 +138,13 @@ describe("cinematic beat sheets", () => {
       }
     }, 120000);
   }
+
+  it("a skipped new phase still turns the arena", async () => {
+    for (const skipAt of [300, 600, 1500, 2500]) {
+      await sheet(c => { document.getElementById("app")!.append(g.Bosses.arena("space")); return g.Bosses.phase(c, "space", "T", "S", { phase: 2, phases: 3 }); }, { skipAt });
+      expect(document.querySelector(".phase2"), `skipped at ${skipAt}`).not.toBeNull();
+    }
+  });
 
   it("the story waits for its score before the first scene", async () => {
     const r = await sheet(c => g.Story.intro(c, pages), { score: true });

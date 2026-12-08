@@ -54,12 +54,15 @@ where the old file was (`SLOTS` in `scripts/page.mjs`).
 
 A skip now goes to the end with no sound or burst on the way, in both `web/js` and the new copies.
 
-- Done: the four story scenes (they end at once; the flying page no longer outlives a skip) and the Arcade and Ocean
-  wins. `cinematic-beats.test.ts` skips each story scene at many moments; `win-skips.test.ts` does every world's title
-  card and win.
-- To do: the boss's new phase and knock-out (`bosses.js` and `src/art/bosses.ts`), then typecheck, build and smoke.
-- Not covered: arrival and theft scenes, and what `campaign.js` does around a boss's end. Notes already queued with the
-  audio clock (a chime's later notes, with Boss Music off) still sound.
+- Done: the four story scenes (they end at once; the flying page no longer outlives a skip), the boss intros, new
+  phase and knock-out (a skipped new phase still turns the arena), and the Arcade and Ocean wins.
+  `cinematic-beats.test.ts` skips each story and boss scene at many moments; `win-skips.test.ts` does every world's
+  title card and win.
+- Checked on the merged branch: typecheck, all Vitest and node tests, build and smoke. Not run in a real browser, and
+  nobody has watched or listened to a skip.
+- Arrival and theft scenes and the campaign's boss finale: the other session read them and found no sound starting
+  after a skip (the finale's win music and knock-out sample begin before a skip is possible). Not covered by a test.
+- Notes already queued with the audio clock (a chime's later notes, with Boss Music off) still sound.
 
 ## Next: timelines
 

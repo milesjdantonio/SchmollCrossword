@@ -966,6 +966,7 @@ const Bosses = (() => {
             <div class="bt-seal"><span>FIGHT</span></div>`;
         requestAnimationFrame(() => root.classList.add("on"));
         await c.wait(850);
+        if (c.skipped) return;
         if (!still) {
             root.classList.add("strain");                       // something pushes from behind
             FX.shake(5, 500);
@@ -986,6 +987,7 @@ const Bosses = (() => {
         if (c.skipped) return;
         root.classList.add("fight");
         await c.wait(170);                                      // the seal lands: the downbeat
+        if (c.skipped) return;
         FX.shake(18, 420);
         FX.ring({ x: innerWidth / 2, y: innerHeight / 2, color: "#c8202f", r1: bigSide() * 0.6, width: 22, dur: 0.7 });
         FX.burst({ x: innerWidth / 2, y: innerHeight / 2, n: 60, colors: ["#c8202f", "#8a0f1c", "#ffd9a0"], shape: "dot", speed: [300, 900], gravity: 500, drag: 1.4, life: [0.5, 1.1], size: [4, 11] });
@@ -1010,6 +1012,7 @@ const Bosses = (() => {
         root.querySelectorAll(".bd-title i").forEach((i, n) => i.style.setProperty("--n", n));
         requestAnimationFrame(() => root.classList.add("on"));
         await c.wait(1500);                                     // the shadow rises
+        if (c.skipped) return;
         for (const [lit, ms] of still ? [] : [[true, 90], [false, 130], [true, 70], [false, 220]]) {      // the lamps stutter
             root.classList.toggle("lit", lit);
             await c.wait(ms);
@@ -1025,6 +1028,7 @@ const Bosses = (() => {
         if (c.skipped) return;
         root.classList.add("shut");
         await c.wait(250);                                      // the bars meet: the downbeat
+        if (c.skipped) return;
         FX.shake(20, 380);
         FX.burst({ x: innerWidth / 2, y: innerHeight / 2, n: 90, colors: ["#ffffff", b.color, "#ffd23f"], shape: "spark", glow: true, speed: [400, 1200], gravity: 120, drag: 1.6, life: [0.4, 0.9], size: [2, 4] });
         root.classList.add("fight");
@@ -1047,11 +1051,14 @@ const Bosses = (() => {
         c.cleanup(() => el.remove());
         requestAnimationFrame(() => el.classList.add("in"));
         await c.wait(500);
+        if (c.skipped) { if (arenaEl) arenaEl.classList.add("phase2"); return; }
         el.classList.add("charge");
         FX.shake(6, 900);
         for (let i = 0; i < 4; i++) c.later(() => FX.burst({ x: innerWidth / 2, y: innerHeight * 0.42, n: 16, jitter: 60, colors: [b.color, "#ffffff"], shape: "spark", glow: true, speed: [150, 350], gravity: 0, drag: 2, life: [0.3, 0.5], size: [1.5, 2.5] }), i * 220);     // energy crackling round it
         await c.wait(900);
+        if (c.skipped) { if (arenaEl) arenaEl.classList.add("phase2"); return; }
         if (until) await Promise.race([until(), c.wait(12000)]);   // the charge holds until the song's build-up peaks
+        if (c.skipped) { if (arenaEl) arenaEl.classList.add("phase2"); return; }
         el.classList.add("burst");
         FX.flash(b.color, 400, 0.55);
         FX.burst({ x: innerWidth / 2, y: innerHeight * 0.42, n: 80, colors: ["#fff", b.color, "#ffd23f"], shape: "star", speed: [250, 700], gravity: 200, life: [0.6, 1.3], size: [3, 8] });
@@ -1085,10 +1092,12 @@ const Bosses = (() => {
         Sound.play("boom");
         FX.shake(12, 500);
         await c.wait(700);
+        if (c.skipped) return;
         el.classList.add("crack");
         Sound.play("thud");
         FX.burst({ x: innerWidth / 2, y: innerHeight * 0.45, n: 24, colors: ["#ffffff", "#ffd23f"], shape: "spark", glow: true, speed: [200, 500], gravity: 300, drag: 1.3, life: [0.3, 0.6], size: [1.5, 3] });
         await c.wait(600);
+        if (c.skipped) return;
         el.classList.add("shatter");
         FX.flash("#fff", 400, 0.8);
         Sound.play("boom");
