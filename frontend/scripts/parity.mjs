@@ -39,6 +39,8 @@ const seed = () => {
     // a campaign already under way, so it opens straight onto the stage (no story or hero maker first)
     set("campaign", { levels: { "paper-1": { stars: 3, seconds: 80 }, "paper-2": { stars: 2, seconds: 120 } }, section: 0, sel: 3, coins: 240, storySeen: true, arrived: 0, hero: {}, heroAt: { si: 0, level: 3 } });
     set("friends", [{ code: "ABCDEFGH", name: "Sam R." }]);
+    // something worn, so the account card, Stats and the Collection draw a companion icon and a boss banner
+    set("rewards", { owned: ["icon-mate-garden", "banner-boss-volcano"], icon: "icon-mate-garden", banner: "banner-boss-volcano" });
 };
 
 // ---- the screens that have been moved: what to open, and which part to compare ----
@@ -61,6 +63,9 @@ const SCREENS = [
     ["stage", "#campaign", "#campaign-view"],
     ...[0, 1, 2, 3, 4, 5, 6].map(n => [`everbook-${n}`, "#campaign", ".eb-book",
         `document.querySelector("#cm-book").click(); setTimeout(() => document.querySelectorAll(".eb-tabs button")[${n}]?.click(), 700)`]),
+    // the Collection: its icons and its banners
+    ...[["icons", 0], ["banners", 1]].map(([what, n]) => [`collection-${what}`, "", ".coll-card",
+        click("#me-more") + "; " + click("#me-collection") + `; document.querySelectorAll(".coll-tabs button")[${n}]?.click()`]),
     // the update notice (the only run that leaves it unseen)
     ["notice", "?parity=notice", "#intro"],
     ["home-quests", "", "#home-quests"],
