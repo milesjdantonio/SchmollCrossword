@@ -59,6 +59,7 @@ declare global {
     icon(name: string, cls?: string): HTMLElement;
     restart(node: Element, cls: string): void;
     touch(): boolean;
+    CONTACT: string;
     ask(options: { title: string; text: string; yes: string; no: string }): Promise<boolean>;
     store: {
       get<T = unknown>(key: string, fallback: T): T;
@@ -77,7 +78,7 @@ declare global {
   };
   const Sound: { play(name: string): void };
   const FX: {
-    toast(options: { icon: string; kicker: string; title: string; text: string; ms: number }): void;
+    toast(options: { icon: string; kicker: string; title: string; text?: string; ms: number }): void;
     countUp(node: Element, to: number, options: { dur: number; fmt: (n: number) => string }): void;
     setParticleRenderer(renderer: import("../rendering/particles/renderer").ParticleRenderer | null): void;
     art: {
@@ -98,9 +99,18 @@ declare global {
   const Hero: { svg(look: object): string };
   const Leaderboard: {
     myName(): string;
+    hasName(): boolean;
+    playerId(): string;
+    setName(name: string): Promise<string>;
+    NAME_MAX: number;
+    who(row: { name: string; icon?: string; banner?: string }, live: boolean): HTMLElement;
     drawFull(card: HTMLElement, options?: { friends?: boolean }): void;
   };
-  const Collection: { look(): { banner: CosmeticItem | null; icon: CosmeticItem | null } };
+  const Collection: {
+    look(): { banner: CosmeticItem | null; icon: CosmeticItem | null };
+    open(kind: "icon" | "banner"): void;
+  };
+  const Legal: { open(page: string): void };
   const Cosmetics: {
     banner(item: CosmeticItem, options?: { live?: boolean }): Node;
     icon(item: CosmeticItem, options?: { live?: boolean }): ChildNode;

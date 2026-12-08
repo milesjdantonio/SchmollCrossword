@@ -1,0 +1,151 @@
+{
+  "hash": "524add6a",
+  "configHash": "17abd181",
+  "lockfileHash": "4bccd9d0",
+  "browserHash": "5d25a3c7",
+  "optimized": {
+    "react/jsx-dev-runtime": {
+      "src": "../../node_modules/react/jsx-dev-runtime.js",
+      "file": "react_jsx-dev-runtime.js",
+      "fileHash": "e77ee677",
+      "needsInterop": true
+    },
+    "react": {
+      "src": "../../node_modules/react/index.js",
+      "file": "react.js",
+      "fileHash": "df19bc43",
+      "needsInterop": true
+    },
+    "react-dom": {
+      "src": "../../node_modules/react-dom/index.js",
+      "file": "react-dom.js",
+      "fileHash": "473e96c8",
+      "needsInterop": true
+    },
+    "zustand": {
+      "src": "../../node_modules/zustand/esm/index.mjs",
+      "file": "zustand.js",
+      "fileHash": "57dc01e5",
+      "needsInterop": false
+    },
+    "react-dom/client": {
+      "src": "../../node_modules/react-dom/client.js",
+      "file": "react-dom_client.js",
+      "fileHash": "c5ff58d2",
+      "needsInterop": true
+    },
+    "pixi.js/unsafe-eval": {
+      "src": "../../node_modules/pixi.js/lib/unsafe-eval/init.mjs",
+      "file": "pixi__js_unsafe-eval.js",
+      "fileHash": "e3542c0d",
+      "needsInterop": false
+    },
+    "pixi.js": {
+      "src": "../../node_modules/pixi.js/lib/index.mjs",
+      "file": "pixi__js.js",
+      "fileHash": "364d0a92",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "webworkerAll-5UQDWCLP": {
+      "file": "webworkerAll-5UQDWCLP.js"
+    },
+    "WebGPURenderer-C3QAWCXW": {
+      "file": "WebGPURenderer-C3QAWCXW.js"
+    },
+    "WebGLRenderer-GPBFL6HN": {
+      "file": "WebGLRenderer-GPBFL6HN.js"
+    },
+    "CanvasRenderer-WTGBOUH4": {
+      "file": "CanvasRenderer-WTGBOUH4.js"
+    },
+    "BitmapFont-PCECBDZS": {
+      "file": "BitmapFont-PCECBDZS.js"
+    },
+    "chunk-PPFKBMUF": {
+      "file": "chunk-PPFKBMUF.js"
+    },
+    "chunk-ZDXYSYSB": {
+      "file": "chunk-ZDXYSYSB.js"
+    },
+    "chunk-ZSU2KHHK": {
+      "file": "chunk-ZSU2KHHK.js"
+    },
+    "chunk-5YQABOC7": {
+      "file": "chunk-5YQABOC7.js"
+    },
+    "chunk-7KZA24VC": {
+      "file": "chunk-7KZA24VC.js"
+    },
+    "chunk-XWDU2PTV": {
+      "file": "chunk-XWDU2PTV.js"
+    },
+    "chunk-VR4BG277": {
+      "file": "chunk-VR4BG277.js"
+    },
+    "chunk-TAQ4HNAH": {
+      "file": "chunk-TAQ4HNAH.js"
+    },
+    "chunk-RMH4JOIY": {
+      "file": "chunk-RMH4JOIY.js"
+    },
+    "chunk-NSMTEPNM": {
+      "file": "chunk-NSMTEPNM.js"
+    },
+    "chunk-C7NLVMZZ": {
+      "file": "chunk-C7NLVMZZ.js"
+    },
+    "chunk-MXVHVIEY": {
+      "file": "chunk-MXVHVIEY.js"
+    },
+    "chunk-7QJIEYLF": {
+      "file": "chunk-7QJIEYLF.js"
+    },
+    "chunk-ZPGIAJAY": {
+      "file": "chunk-ZPGIAJAY.js"
+    },
+    "chunk-6NJKJSL7": {
+      "file": "chunk-6NJKJSL7.js"
+    },
+    "chunk-V24JDCWI": {
+      "file": "chunk-V24JDCWI.js"
+    },
+    "chunk-WHLXC7GQ": {
+      "file": "chunk-WHLXC7GQ.js"
+    },
+    "browserAll-XX6UXL6B": {
+      "file": "browserAll-XX6UXL6B.js"
+    },
+    "chunk-OJWGAVGN": {
+      "file": "chunk-OJWGAVGN.js"
+    },
+    "chunk-XMZLTCWU": {
+      "file": "chunk-XMZLTCWU.js"
+    },
+    "chunk-AKFUZNIA": {
+      "file": "chunk-AKFUZNIA.js"
+    },
+    "chunk-XMWZV7WO": {
+      "file": "chunk-XMWZV7WO.js"
+    },
+    "chunk-YR2K5HHF": {
+      "file": "chunk-YR2K5HHF.js"
+    },
+    "chunk-WFTXXT3R": {
+      "file": "chunk-WFTXXT3R.js"
+    },
+    "chunk-AV6K535R": {
+      "file": "chunk-AV6K535R.js"
+    },
+    "chunk-MVSYIVTZ": {
+      "file": "chunk-MVSYIVTZ.js"
+    },
+    "chunk-FXOSCR33": {
+      "file": "chunk-FXOSCR33.js"
+    },
+    "chunk-5WRI5ZAA": {
+      "file": "chunk-5WRI5ZAA.js"
+    }
+  }
+}

@@ -8,7 +8,7 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 Nobody has seen this build in a real browser yet. To look: `PORT=8090 mvn spring-boot:run`, then in `frontend/`
 `npm run dev` and open the address it prints.
 
-- [ ] **Daily Archive, Stats (every tab) and Builder** are now React. They should look and behave exactly as before.
+- [ ] **Daily Archive, Stats, Builder and Account/Friends** are now React. They should look and behave exactly as before.
 - [ ] **GPU particles:** open with `?pixi&perf`, play a heavy boss fight and a win, then again with `?pixi=off&perf`.
       Do they look the same, and is the frame time better? If yes to both, they can become the default.
 - [ ] May I use the safe headless test browser (`tools/browser-test/cdp.mjs`) for screenshots and timings?

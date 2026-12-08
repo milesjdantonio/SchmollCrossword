@@ -1,10 +1,14 @@
 // The new frontend's way in. The game's page still loads the scripts in web/js that haven't been rewritten; each
 // rewritten one is replaced here by a module with the same name and methods (listed in scripts/page.mjs PORTED).
 // This runs before the old scripts, so nothing here may use them yet: only once they call in.
+import { account, startAccount } from "./features/account/Account";
+import { friends, startFriends } from "./features/account/FriendsCard";
 import { maker } from "./features/builder/Builder";
 import { archive } from "./features/archive/Archive";
 import { statsPage } from "./features/stats/Stats";
 import { startPixiIfWanted } from "./rendering/particles/switch";
 
-Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker });
+Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker, Friends: friends, Account: account });
+startFriends();
+startAccount();
 startPixiIfWanted();

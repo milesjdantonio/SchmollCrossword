@@ -30,10 +30,11 @@ so `web/css` styles it unchanged.
 - [x] Daily Archive (`archive.js`)
 - [x] Stats, all seven tabs (`stats.js`; the leaderboard tables inside are still drawn by `leaderboard.js`)
 - [x] Builder (`maker.js`)
+- [x] Account and Friends (`account.js`, `friends.js`)
 
 ## Still old script
 
-Legal, changelog, credits, friends, account, leaderboard; Home, Settings and the top bar
+Legal, changelog, credits, leaderboard; Home, Settings and the top bar
 (`app.js`); the puzzle screen (`game.js`); the campaign and everything in it; the worlds and effects.
 
 ## The canvas engines, PixiJS and GSAP
