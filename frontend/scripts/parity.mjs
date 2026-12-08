@@ -76,6 +76,10 @@ const seed = () => {
 const click = selector => `document.querySelector(${JSON.stringify(selector)})?.click()`;
 const SCREENS = [
     ["home-quests", "", "#home-quests"],
+    // (scores to compare have to be posted to the game server first)
+    ["home-leaderboard", "", "#home-leaderboard"],
+    ...[[2, "week"], [3, "puzzle"]].map(([n, board]) => [`board-${board}`, "#stats", "#stats-view",
+        click(`[data-tab="leaderboard"]`) + `;setTimeout(() => document.querySelector(".lb-switch button:nth-child(${n})")?.click(), 700)`]),
     ["archive", "#archive", "#archive-view"],
     ["stats-overview", "#stats", "#stats-view"],
     ...["times", "history", "achievements", "campaign", "leaderboard", "friends"].map(tab =>

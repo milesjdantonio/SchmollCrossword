@@ -132,10 +132,13 @@ declare global {
     look(): { banner: CosmeticItem | null; icon: CosmeticItem | null };
     open(kind: "icon" | "banner"): void;
     owns(id: string): boolean;
+    ITEMS: Record<string, CosmeticItem & { kind: string }>;
     store(): { badges: string[]; boxes: { kind: string }[] };
     save(rewards: object): void;
   };
   const Legal: { open(page: string): void };
+  const Friends: { codes(): string[] };
+  const StatsPage: { want(tab: string): void };
   const Bus: { on(name: string, handler: (info: any) => void): void };
   interface WorldInfo { id: string; name: string; plain?: boolean; secret?: boolean }
   const Worlds: {
