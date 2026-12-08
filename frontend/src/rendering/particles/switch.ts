@@ -21,8 +21,9 @@ export function startPixiIfWanted(): void {
   if (!wantsPixi(location.search, localStorage)) return;
   addEventListener("load", async () => {
     try {
-      const url = "/js/particles-pixi.js";
-      const module = (await import(/* @vite-ignore */ import.meta.env.DEV ? "/src/rendering/particles/renderer.ts" : url)) as typeof import("./renderer");
+      // an address the bundler leaves alone: the source while developing, its own file when built
+      const url: string = import.meta.env.DEV ? "/src/rendering/particles/renderer.ts" : "/js/particles-pixi.js";
+      const module = (await import(/* @vite-ignore */ url)) as typeof import("./renderer");
       const layer = document.querySelector("canvas.fx-layer");
       if (layer) FX.setParticleRenderer(await module.createRenderer(layer));
     } catch (err) {
