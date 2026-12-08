@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Knock-out Comparison</title>
+    <link rel="stylesheet" href="/demo/ko.css">
+</head>
+<body class="ko-compare">
+    <header>
+        <h1>Boss Knock-out</h1>
+        <label>Boss
+            <select id="world">
+                <option value="paper">Notebook</option>
+                <option value="ocean">Coral Reef</option>
+                <option value="volcano">Volcano Island</option>
+                <option value="space">Deep Space</option>
+                <option value="dunes">Dunes</option>
+                <option value="rift">Celestial Rift</option>
+            </select>
+        </label>
+        <button type="button" id="both">Play Both Without Sound</button>
+        <p>The button inside a picture plays that one with sound. Click a picture while it plays to skip.</p>
+    </header>
+    <main>
+        <figure><figcaption>Current</figcaption><iframe src="ko-frame.html?v=old" title="Current knock-out"></iframe></figure>
+        <figure><figcaption>New (GSAP)</figcaption><iframe src="ko-frame.html?v=new" title="New knock-out"></iframe></figure>
+    </main>
+    <script type="module">
+        const frames = [...document.querySelectorAll("iframe")];
+        const world = document.getElementById("world");
+        const tell = data => frames.forEach(f => f.contentWindow.postMessage(data, location.origin));
+        const pick = () => tell({ world: world.value });
+        world.addEventListener("change", pick);
+        frames.forEach(f => f.addEventListener("load", pick));
+        document.getElementById("both").addEventListener("click", () => tell({ world: world.value, play: true }));
+    </script>
+</body>
+</html>
