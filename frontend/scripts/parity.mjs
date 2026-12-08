@@ -163,6 +163,10 @@ for (const [site, base] of [["old", OLD], ["new", NEW]]) {
                 let markup = await b.ev(outline(selector));
                 // the old Account page builds your look twice as it opens, the new one once: only the picture's id counter differs
                 if (markup && name === "account") markup = markup.replace(/bz[0-9]+-/g, "bz-");
+                // Home readies the campaign when idle, so how many boss pictures were drawn before the book opens is a matter of timing
+                if (markup && name === "story-book") markup = markup.replace(/bz[0-9]+-/g, "bz-");
+                // a held scene keeps its last landing's jolt: the camera sits a few random pixels off
+                if (markup && name.startsWith("scene-")) markup = markup.replace(/(data-k=cam .*) translate\([^)]*\)$/m, "$1 translate(shaken)");
                 await b.shot(`${name}-${size}-${site}`);
                 results.push({ name, size, site, markup: markup ?? null });
                 console.log(`  ${site} ${size} ${name}` + (name === "settings" ? `: ${await b.ev('document.querySelectorAll("canvas.wc-preview[height]").length')} previews painted` : ""));
