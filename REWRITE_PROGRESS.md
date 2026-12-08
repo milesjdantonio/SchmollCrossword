@@ -37,11 +37,13 @@ so `web/css` styles it unchanged.
   `LeaderboardController.points` still has to change with them)
 - [x] Quests and Home's quest card (`quests.js` -> `src/game/quests.ts`; the card still builds its elements the old way,
   not in React). **A new quest goes in both files** until the new app ships; `quests.test.ts` fails until it does.
+- [x] Home, Settings, the top bar and its menus, screen switching, the intro and the update notice (`app.js` ->
+  `src/app/app.ts`: TypeScript, not yet React). **A change goes in both files** until the new app ships.
 
 ## Still old script
 
-Changelog, credits, leaderboard; Home, Settings and the top bar
-(`app.js`); the puzzle screen (`game.js`); the campaign and everything in it; the worlds and effects.
+The puzzle screen (`game.js`); the campaign and everything in it; the worlds and effects. A second session is porting
+changelog, credits, leaderboard, How to Play, story and hero on `claude/frontend-rewrite-b` (to be merged here).
 
 ## The canvas engines, PixiJS and GSAP
 
@@ -70,7 +72,13 @@ Howler, React Router (the game still routes by `#hash`; the old addresses must k
   kept**, but it has never been played in a real browser on this branch.
 - Kept: the CI job, the lockfile, and untracking the committed `node_modules` binaries.
 
+## Checked in a browser
+
+`node scripts/parity.mjs <folder> [screen names]` (after `npm run build`, with the game server on 8090) opens the old
+site and the new build side by side in the hidden test browser, under the production headers (CSP), at 1366x860 and
+390x667, and compares the markup of each moved screen, menu and a few used controls. All of them matched.
+
 ## Not verified
 
-No browser has run this build (jsdom only): looks, layout, canvas, sound and touch are unchecked. Not deployed; the
-production headers (CSP) haven't been exercised against it.
+Sound, real touch, animation (the comparison runs with reduced motion), a few small pixel differences on the legal
+pages and Home's quest card on a phone, `?pixi` under the CSP. Not deployed.

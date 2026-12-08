@@ -7,6 +7,7 @@ import { maker } from "./features/builder/Builder";
 import { archive } from "./features/archive/Archive";
 import { statsPage } from "./features/stats/Stats";
 import { legal } from "./features/legal/Legal";
+import { startApp } from "./app/app";
 import { startPixiIfWanted } from "./rendering/particles/switch";
 import * as score from "./game/score";
 import { quests, startQuests } from "./game/quests";
@@ -18,4 +19,6 @@ startFriends();
 startAccount();
 // once the old scripts have run, and with them the event bus
 addEventListener("DOMContentLoaded", startQuests);
+// Home, Settings, the top bar and screen switching, as the last old script used to start them
+addEventListener("DOMContentLoaded", () => Object.assign(window, { App: startApp() }));
 startPixiIfWanted();

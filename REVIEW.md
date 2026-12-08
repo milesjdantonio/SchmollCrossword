@@ -5,14 +5,15 @@ Everything in the major update that needs your eyes, ears or a decision. When so
 
 ## The frontend rewrite (branch claude/frontend-rewrite, 2026-12-08)
 
-Nobody has seen this build in a real browser yet. To look: `PORT=8090 mvn spring-boot:run`, then in `frontend/`
+The moved screens' markup matches the old site's in the hidden test browser (wide and phone). Nobody has used it by
+hand yet. To look: `PORT=8090 mvn spring-boot:run`, then in `frontend/`
 `npm run dev` and open the address it prints.
 
 - [ ] **Daily Archive, Stats, Builder, Account/Friends and the FAQ/Privacy/Terms pages** are now React, and **quests (with Home's
-      card), scoring and streaks** are now TypeScript. All of it should look and behave exactly as before.
+      card), scoring, streaks, Home, Settings and the top bar** are now TypeScript. All of it should look and behave exactly
+      as before. Worth trying: the sound menu's sliders, the zoom, changing keys, the intro (Settings > Play Intro on Open).
 - [ ] **GPU particles:** open with `?pixi&perf`, play a heavy boss fight and a win, then again with `?pixi=off&perf`.
       Do they look the same, and is the frame time better? If yes to both, they can become the default.
-- [ ] May I use the safe headless test browser (`tools/browser-test/cdp.mjs`) for screenshots and timings?
 
 ## Videos made overnight (2026-12-05)
 

@@ -55,7 +55,9 @@ const NEW = `http://localhost:${server.address().port}`;
 const seed = () => {
     if (location.protocol === "about:") return;      // the blank page between screens has no storage
     const set = (key, value) => localStorage.setItem("schmoll." + key, typeof value === "string" ? value : JSON.stringify(value));
-    sessionStorage.setItem("schmoll.noticeSeen", "1");      // or the Under Development page covers everything
+    if (!location.search.includes("parity=notice")) sessionStorage.setItem("schmoll.noticeSeen", "1");   // or the Under Development page covers everything
+    else sessionStorage.removeItem("schmoll.noticeSeen");
+    localStorage.removeItem("schmoll.settings");
     if (sessionStorage.getItem("seeded")) return;
     sessionStorage.setItem("seeded", "1");
     localStorage.clear();
@@ -75,6 +77,21 @@ const seed = () => {
 // ---- the screens that have been moved: what to open, and which part to compare ----
 const click = selector => `document.querySelector(${JSON.stringify(selector)})?.click()`;
 const SCREENS = [
+    ["home", "", "#home-view"],
+    ["settings", "#settings", "#settings-view"],
+    ["menu-world", "", "#world-pop", click("#world-toggle")],
+    ["menu-sound", "", "#sound-pop", click("#sound-toggle")],
+    ["menu-me", "", "#me-pop", click("#me-more")],
+    ["top-bar", "#settings", ".top-bar"],
+    // controls used: the same clicks on both, then the same part compared
+    ["used-world", "#settings", "#settings-view", click('#world-cards [data-wid="garden"]')],
+    ["used-bar", "#settings", ".top-bar", click('#world-cards [data-wid="garden"]')],
+    ["used-mute", "#settings", "#sound-controls", click("#sound-controls [data-smute]")],
+    ["used-key", "#settings", "#key-binds", click('#key-binds [data-action="next"]') + `; dispatchEvent(new KeyboardEvent("keydown", { key: "." }))`],
+    ["used-zoom", "#settings", "#settings-view", `{ const z = document.querySelector('[name="zoom"]'); z.value = 80; z.dispatchEvent(new Event("input", { bubbles: true })); z.dispatchEvent(new Event("change", { bubbles: true })); }`],
+    ["used-tab", "", "#stats-view", `location.hash = "#stats"`],
+    // the update notice (the only run that leaves it unseen)
+    ["notice", "?parity=notice", "#intro"],
     ["home-quests", "", "#home-quests"],
     ["archive", "#archive", "#archive-view"],
     ["stats-overview", "#stats", "#stats-view"],
@@ -109,7 +126,7 @@ const outline = selector => `(() => {
     if (!root) return null;
     walk(root, 0);
     // countdowns move on between the two runs
-    return lines.join("\\n").replace(/[0-9]+h [0-9]+m|[0-9]+d [0-9]+h/g, "(time left)");
+    return lines.join("\\n").replace(/[0-9]+h [0-9]+m|[0-9]+d [0-9]+h/g, "(time left)").replace(/[(]time left[)] [0-9]+s/g, "(time left)");
 })()`;
 
 // the first load of a site is slow: wait until the page has run and drawn
@@ -119,6 +136,15 @@ async function settled(b, selector) {
         if (await b.ev(`document.readyState === "complete" && !!document.querySelector(${JSON.stringify(selector)})?.firstElementChild`)) break;
     }
     await b.sleep(1000);
+    // pictures painted a few at a time (the world previews): wait until no more arrive
+    let painted = -1;
+    for (let i = 0; i < 20; i++) {
+        const now = await b.ev(`document.querySelectorAll("canvas.wc-preview[height]").length`);
+        if (now === painted) break;
+        painted = now;
+        await b.sleep(1500);
+    }
+    return painted;
 }
 
 const results = [];
@@ -141,7 +167,7 @@ for (const [site, base] of [["old", OLD], ["new", NEW]]) {
                 const markup = await b.ev(outline(selector));
                 await b.shot(`${name}-${size}-${site}`);
                 results.push({ name, size, site, markup: markup ?? null });
-                console.log(`  ${site} ${size} ${name}`);
+                console.log(`  ${site} ${size} ${name}` + (name === "settings" ? `: ${await b.ev('document.querySelectorAll("canvas.wc-preview[height]").length')} previews painted` : ""));
                 for (const e of b.errors.splice(0)) problems[site].add(`${name}: ${e.slice(0, 300)}`);
             }
         }

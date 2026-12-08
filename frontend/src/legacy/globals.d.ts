@@ -60,6 +60,13 @@ declare global {
     restart(node: Element, cls: string): void;
     touch(): boolean;
     CONTACT: string;
+    $<T extends Element = HTMLElement>(selector: string): T;
+    clamp(v: number, a: number, b: number): number;
+    rand(a: number, b: number): number;
+    wait(ms: number): Promise<void>;
+    debounce<A extends unknown[]>(fn: (...args: A) => void, ms: number): (...args: A) => void;
+    center(node: Element): { x: number; y: number };
+    frames: { add(step: (now: number) => boolean, fps: number, priority: number, name: string): () => void };
     rng(seed: number): () => number;
     hash(text: string): number;
     esc(text: string): string;
@@ -81,9 +88,29 @@ declare global {
     playPast(date: string, kind: string, kinds?: string[]): void;
     playCustom(id: string): void;
     weeklyRecords(): Record<string, ScoreRecord | undefined>;
+    playTitleCard(): void;
+    closeResults(): void;
+    show(view: string): void;
+    warmStage(): unknown;
+    state: { puzzle: unknown };
+    openReport(): void;
+    difficultyFor: Record<string, string>;
+    keys(): Record<string, string>;
+    bindable(key: string): boolean;
+    DEFAULT_KEYS: Record<string, string>;
+    stopSaving(): void;
   };
-  const Sound: { play(name: string): void };
+  const Sound: {
+    play(name: string, option?: unknown): void;
+    init(): void;
+    custom(make: () => void): void;
+    tone(note: object): void;
+  };
   const FX: {
+    transition(kind: string, swap: () => void): Promise<void>;
+    ring(options: object): void;
+    burst(options: object): void;
+    shake(strength: number, ms: number): void;
     toast(options: { icon: string; kicker: string; title: string; text?: string; ms: number }): void;
     countUp(node: Element, to: number, options: { dur: number; fmt: (n: number) => string }): void;
     setParticleRenderer(renderer: import("../rendering/particles/renderer").ParticleRenderer | null): void;
@@ -102,12 +129,20 @@ declare global {
     statsRecord(): Promise<CampaignRecord>;
     bossSvg(world: string): string;
     complete(): boolean;
+    secretOpen(world: string): boolean;
+    onView(view: string): boolean;
+    playing: { special?: string } | null;
+    ready(): Promise<void>;
+    warmStage(): Promise<void>;
+    drawHomeCard(): void;
   };
   const Hero: { svg(look: object): string };
   const Leaderboard: {
     myName(): string;
     hasName(): boolean;
     askForget(): void;
+    drawHome(box: HTMLElement, count: HTMLElement): void;
+    eraseAll(): Promise<void>;
     playerId(): string;
     setName(name: string): Promise<string>;
     NAME_MAX: number;
@@ -116,14 +151,39 @@ declare global {
   };
   const Collection: {
     look(): { banner: CosmeticItem | null; icon: CosmeticItem | null };
-    open(kind: "icon" | "banner"): void;
+    open(kind: "icon" | "banner" | "colour"): void;
     owns(id: string): boolean;
     store(): { badges: string[]; boxes: { kind: string }[] };
     save(rewards: object): void;
   };
   const Legal: { open(page: string): void };
   const Bus: { on(name: string, handler: (info: any) => void): void };
-  const Worlds: { current: { id: string } | null };
+  interface World {
+    id: string; name: string; icon: string; modes: string[]; transition: string;
+    plain?: boolean; secret?: boolean; introFlourish?(logo: Element): void;
+  }
+  const Worlds: {
+    current: World;
+    list: World[];
+    byId: Record<string, World>;
+    use(id: string): void;
+    preview(canvas: HTMLCanvasElement, id: string, theme: string): { step(dt: number): void };
+    place(id: string): number;
+  };
+  const Settings: {
+    get(key: string): any;
+    set(key: string, value: unknown): void;
+    all(): Record<string, any>;
+    on(listener: (key: string) => void): void;
+  };
+  const Mascot: { away: boolean; react(event: string, how?: object): void; hush(): void };
+  const StatsPage: { draw(): void };
+  const Archive: { show(): void };
+  const Account: { show(): void };
+  const Maker: { show(): void; deleteAll(): Promise<unknown> };
+  const Challenge: { accept(date: string, difficulty: string, against: string): boolean; opened(date: string, difficulty: string): void };
+  const Quests: { draw(card: HTMLElement): void };
+  interface Window { SCHMOLL_DAMAGED?: string[] }
   const Boxes: {
     SPECIAL: string[];
     KINDS: Record<string, { name: string; colors: string[] }>;
@@ -133,7 +193,7 @@ declare global {
     boxSvg(kind: string, size: number): string;
     openAll(): void;
   };
-  const Changelog: { body(): Element[] };
+  const Changelog: { body(): Element[]; offer(): void };
   const Cosmetics: {
     banner(item: CosmeticItem, options?: { live?: boolean }): Node;
     icon(item: CosmeticItem, options?: { live?: boolean }): ChildNode;
