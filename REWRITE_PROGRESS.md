@@ -33,6 +33,8 @@ so `web/css` styles it unchanged.
 - [x] Account and Friends (`account.js`, `friends.js`)
 - [x] FAQ, Privacy Notice and Terms (`legal.js`). **A change to their wording goes in both `web/js/legal.js` and
   `frontend/src/features/legal/documents.ts`** until the new app ships; `Legal.test.tsx` fails if they differ.
+- [x] Scoring and streak rules (`score.js` -> `src/game/score.ts`, with a test comparing the two; the server's copy in
+  `LeaderboardController.points` still has to change with them)
 
 ## Still old script
 

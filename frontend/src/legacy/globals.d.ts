@@ -118,7 +118,7 @@ declare global {
     banner(item: CosmeticItem, options?: { live?: boolean }): Node;
     icon(item: CosmeticItem, options?: { live?: boolean }): ChildNode;
   };
-  // top-level functions in web/js/score.js
+  // from src/game/score.ts (the old scripts call these by name)
   function calculateStreaks(scores: Record<string, ScoreRecord>, today?: Date): { current: number; best: number };
   function dayKey(date: Date): string;
 }

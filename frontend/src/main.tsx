@@ -8,8 +8,11 @@ import { archive } from "./features/archive/Archive";
 import { statsPage } from "./features/stats/Stats";
 import { legal } from "./features/legal/Legal";
 import { startPixiIfWanted } from "./rendering/particles/switch";
+import * as score from "./game/score";
 
 Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker, Friends: friends, Account: account, Legal: legal });
+// the old scripts call these by name
+Object.assign(window, score);
 startFriends();
 startAccount();
 startPixiIfWanted();
