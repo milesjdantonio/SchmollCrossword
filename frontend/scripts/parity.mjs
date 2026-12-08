@@ -66,6 +66,23 @@ const SCREENS = [
     // the Collection: its icons and its banners
     ...[["icons", 0], ["banners", 1]].map(([what, n]) => [`collection-${what}`, "", ".coll-card",
         click("#me-more") + "; " + click("#me-collection") + `; document.querySelectorAll(".coll-tabs button")[${n}]?.click()`]),
+    // Settings after each kind of control, and while a shortcut waits for its key
+    ["set-choices", "#settings", "#settings-view", ['[name="theme"][value="dark"]', '[name="effects"][value="lite"]', '[name="textSize"][value="larger"]', '[name="difficulty"][value="hard"]', '[name="mistakes"]', '[name="showTimer"]', '[name="intro"]'].map(click).join("; ")],
+    ["set-binding", "#settings", "#settings-view", click('#key-binds [data-action="switch"]')],
+    ["set-taken-key", "#settings", ".keys-card", click('#key-binds [data-action="next"]') + `; dispatchEvent(new KeyboardEvent("keydown", { key: "a" }))`],
+    // Home with some of today's dailies done (saved, then drawn again by leaving and coming back), and its date line
+    ["home-today", "", "#home-view", `{ const d = new Date(), day = "" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+        const scores = JSON.parse(localStorage.getItem("schmoll.dailyScores") || "{}");
+        scores[day + "-easy"] = { points: 190, seconds: 65, checked: 0, revealed: 0 };
+        scores[day + "-hard"] = { points: 0, seconds: 90, checked: 0, revealed: 5, surrendered: true };
+        localStorage.setItem("schmoll.dailyScores", JSON.stringify(scores));
+        location.hash = "#settings"; setTimeout(() => { location.hash = ""; }, 700); }`],
+    // the rest of the Collection: every other tab, its two filters and a letter colour
+    ...[["colours", 2], ["fonts", 3], ["effects", 4], ["trails", 5], ["highlights", 6]].map(([what, n]) => [`collection-${what}`, "", ".coll-card",
+        click("#me-more") + "; " + click("#me-collection") + `; document.querySelectorAll(".coll-tabs button")[${n}]?.click()`]),
+    ["collection-owned", "", ".coll-card", click("#me-more") + "; " + click("#me-collection") + "; " + click(".coll-chip:last-child")],
+    ["collection-rarity", "", ".coll-card", click("#me-more") + "; " + click("#me-collection") + "; " + click(".coll-rarity:nth-child(3)")],
+    ["collection-ink", "", ".coll-card", click("#me-more") + "; " + click("#me-collection") + `; document.querySelectorAll(".coll-tabs button")[6]?.click(); ` + click(".ink-swatch:nth-of-type(3)")],
     // the update notice (the only run that leaves it unseen)
     ["notice", "?parity=notice", "#intro"],
     ["home-quests", "", "#home-quests"],
