@@ -10,7 +10,8 @@
 /** Legacy scripts that React/TypeScript has replaced. */
 export const PORTED = ["js/archive.js", "js/stats.js", "js/maker.js", "js/friends.js", "js/account.js", "js/legal.js", "js/score.js", "js/quests.js", "js/app.js", "js/game.js", "js/campaign.js", "js/icon-acts.js",
     "js/lairs.js", "js/lairs-a.js", "js/lairs-b.js", "js/lairs-c.js", "js/lairs-d.js",
-    "js/boss-looks.js", "js/companions.js", "js/cover-art.js", "js/bosses.js", "js/cosmetics.js", "js/mate-looks.js", "js/glyphs.js"];
+    "js/boss-looks.js", "js/companions.js", "js/cover-art.js", "js/bosses.js", "js/cosmetics.js", "js/mate-looks.js", "js/glyphs.js",
+    "js/atlas-map.js", "js/journey.js", "js/atlas.js"];
 
 /** Ported scripts whose replacement must start where they used to: the line left in their place. */
 export const SLOTS = {
@@ -18,6 +19,7 @@ export const SLOTS = {
     "js/mate-looks.js": "window.MateLooks = window.__slots.mateLooks();",
     "js/bosses.js": "window.Bosses = window.__slots.bosses();",
     "js/campaign.js": "window.Campaign = window.__slots.campaign();",
+    "js/journey.js": "window.Journey = window.__slots.journey();",
     "js/game.js": "window.Game = window.__slots.game();",
     "js/quests.js": "window.__slots.quests();",
     "js/app.js": "window.App = window.__slots.app();",

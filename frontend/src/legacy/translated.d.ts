@@ -8,6 +8,9 @@ declare module "@translated/art" {
   export function startGlyphs(): object;
   export function startMateLooks(): object;
   export const CoverArt: object;
+  export const AtlasMap: object;
+  export const AtlasView: object;
+  export function startJourney(): object;
 }
 declare module "@translated/campaign" {
   export function startCampaign(): object;

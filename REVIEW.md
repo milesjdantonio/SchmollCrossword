@@ -14,7 +14,8 @@ hand yet. To look: `PORT=8090 mvn spring-boot:run`, then in `frontend/`
       as before. Worth trying: the sound menu's sliders, the zoom, changing keys, the intro (Settings > Play Intro on Open).
 - [ ] **The campaign, boss art and reward pictures** are now TypeScript too (not React). Worth trying: the Atlas, each tab
       of the Everbook, a boss fight with sound on (the intro's last hit should land on the song), and the Collection's
-      icons and banners (they should still move when pointed at).
+      icons and banners (they should still move when pointed at). Also the scene behind a campaign
+      level: the land should scroll, speed up as you type and surge on a finished word.
 - [ ] **Play a puzzle and a boss fight on the new build.** Scripted play and boss fights matched the old site, with sound
       off; typing feel, sound and touch need a person.
 - [ ] **GPU particles:** open with `?pixi&perf`, play a heavy boss fight and a win, then again with `?pixi=off&perf`.

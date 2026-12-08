@@ -6,6 +6,7 @@ declare const Bosses: any;
 declare const Corruption: any;
 declare const Story: any;
 declare const AtlasMap: any;
+declare const AtlasPaint: any;
 declare const Spells: any;
 declare const Travel: any;
 declare const HowTo: any;

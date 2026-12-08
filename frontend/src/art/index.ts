@@ -7,3 +7,6 @@ export { Cosmetics } from "./cosmetics";
 export { startGlyphs } from "./glyphs";
 export { startMateLooks } from "./mate-looks";
 export { CoverArt } from "./cover-art";
+export { AtlasMap } from "./atlas-map";
+export { AtlasView } from "./atlas";
+export { startJourney } from "./journey";

@@ -10,17 +10,17 @@ import { legal } from "./features/legal/Legal";
 import { startApp } from "./app/app";
 import { startPuzzleScreen } from "./game/game";
 import { startCampaign } from "@translated/campaign";
-import { BossLooks, Companions, Cosmetics, CoverArt, Lairs, startBosses, startGlyphs, startMateLooks } from "@translated/art";
+import { BossLooks, Companions, Cosmetics, AtlasMap, AtlasView, CoverArt, Lairs, startBosses, startGlyphs, startJourney, startMateLooks } from "@translated/art";
 import { startPixiIfWanted } from "./rendering/particles/switch";
 import * as score from "./game/score";
 import { iconActs } from "./rewards/icon-acts";
 import { quests, startQuests } from "./game/quests";
 
-Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker, Friends: friends, Account: account, Legal: legal, Quests: quests, IconActs: iconActs, Lairs, BossLooks, Companions, CoverArt, Cosmetics });
+Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker, Friends: friends, Account: account, Legal: legal, Quests: quests, IconActs: iconActs, Lairs, BossLooks, Companions, CoverArt, Cosmetics, AtlasMap, AtlasView });
 // the old scripts call these by name
 Object.assign(window, score);
 startFriends();
 startAccount();
 // started from a one-line script where each old file was (scripts/page.mjs SLOTS), so listeners keep their order
-Object.assign(window, { __slots: { glyphs: startGlyphs, bosses: startBosses, mateLooks: startMateLooks, game: startPuzzleScreen, campaign: startCampaign, quests: startQuests, app: startApp } });
+Object.assign(window, { __slots: { glyphs: startGlyphs, bosses: startBosses, mateLooks: startMateLooks, game: startPuzzleScreen, campaign: startCampaign, journey: startJourney, quests: startQuests, app: startApp } });
 startPixiIfWanted();

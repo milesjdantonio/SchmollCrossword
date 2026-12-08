@@ -52,6 +52,9 @@ so `web/css` styles it unchanged.
 - [x] Boss art: the lairs (`lairs*.js` -> `src/art/lairs/`), boss icons and banners (`boss-looks.js`), the bosses'
   pictures, intros and arenas (`bosses.js`), companions (`companions.js`, `mate-looks.js`), player icons and banners
   (`cosmetics.js`), the board covers (`cover-art.js`) and the game's icons (`glyphs.js`), all in `src/art/`. Loosely typed like the campaign (`@translated/art`). **A new or changed painting goes in both**.
+- [x] The Atlas (`atlas.js`), its list of places (`atlas-map.js`) and the scene behind a campaign level (`journey.js`),
+  in `src/art/`. Screens and a play-through match in the test browser; the Atlas has no unit comparison (canvas only),
+  and the journey's movement isn't compared by anything (its fingerprint is in the drift test).
 
 These two groups have tests that run the old script beside the port and compare what it draws or says. The tests don't
 reach the animations, listeners and fight scenes, so `src/legacy/drift.test.ts` also records a fingerprint of each such
@@ -60,10 +63,10 @@ update the fingerprint there.
 
 ## Still old script
 
-Split between two sessions. Here (art): the world scene paintings (`worlds/*-scene.js`, `secret-scenes-*`), the Atlas (atlas, atlas-paint, atlas-map, isle-paint), journey, heist and travel.
+Split between two sessions. Here (art): the world scene paintings (`worlds/*-scene.js`, `secret-scenes-*`), the Atlas's painters (atlas-paint, isle-paint: web workers), heist and travel.
 The other session (effects, branch `claude/frontend-rewrite-b`, to be merged here): FX, spells, powers, chaos,
 corruption, the world scripts; it has already moved changelog, credits, leaderboard, How to Play, story and hero.
-Not taken yet: sound, util, collection, mascot, achievements, challenge, perf, afk, admin, boot, boss-pace.
+Also given to the other session: sound, util, collection, mascot, achievements, challenge, perf, afk, admin, boot, boss-pace.
 
 ## The canvas engines, PixiJS and GSAP
 
