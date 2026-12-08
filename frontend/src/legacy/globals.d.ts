@@ -53,6 +53,13 @@ declare global {
     pick<T>(list: T[]): T;
     icon(name: string, cls?: string): HTMLElement;
     restart(node: Element, cls: string): void;
+    touch(): boolean;
+    ask(options: { title: string; text: string; yes: string; no: string }): Promise<boolean>;
+    store: {
+      get<T = unknown>(key: string, fallback: T): T;
+      set(key: string, value: unknown): void;
+      remove(key: string): void;
+    };
     fetchJson<T = unknown>(url: string, opts?: RequestInit): Promise<T>;
     failCard(box: HTMLElement, err: unknown, options?: { retry?: () => void; home?: boolean }): void;
   };
@@ -61,6 +68,7 @@ declare global {
     archiveRecords(): Record<string, ScoreRecord | undefined>;
     savedSlot(slot: string): SavedSlot | null | undefined;
     playPast(date: string, kind: string, kinds?: string[]): void;
+    playCustom(id: string): void;
   };
   const Sound: { play(name: string): void };
   const FX: {
