@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PORTED, rewritePage, stylesheets } from "../../scripts/page.mjs";
+import { LAZY_PORTED, PORTED, rewritePage, stylesheets } from "../../scripts/page.mjs";
 
 const web = resolve(__dirname, "../../../web");
 const original = readFileSync(resolve(web, "index.html"), "utf8");
@@ -32,6 +32,14 @@ describe("the new app's page", () => {
   it("links one stylesheet in place of them all", () => {
     expect(stylesheets(original).length).toBeGreaterThan(10);
     expect(stylesheets(page)).toEqual(["css/site.css"]);
+  });
+
+  it("keeps a lazily loaded script's name, for the new one to take its place", () => {
+    for (const path of Object.keys(LAZY_PORTED)) {
+      expect(existsSync(resolve(web, path))).toBe(true);
+      expect(PORTED).not.toContain(path);
+      expect(page).toContain(`href="${path}" data-lazy=`);
+    }
   });
 
   it("only replaces files that exist", () => {

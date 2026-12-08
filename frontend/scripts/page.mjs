@@ -9,6 +9,12 @@
 export const PORTED = ["js/archive.js", "js/stats.js", "js/maker.js", "js/friends.js", "js/account.js", "js/legal.js", "js/score.js", "js/quests.js",
     "js/app.js", "js/changelog.js", "js/credits.js", "js/leaderboard.js", "js/howto.js"];
 
+/**
+ * Ported scripts the page only loads when wanted (U.need). Each is built on its own into the .islands file named here,
+ * which takes the old script's place under the same name, so the page and util.js don't change.
+ */
+export const LAZY_PORTED = { "js/story.js": "story.js" };
+
 const BODY_SCRIPT = /^[ \t]*<script src="(js\/[^"]+)"><\/script>[ \t]*\r?\n/gm;
 const STYLESHEET = /^[ \t]*<link rel="stylesheet" href="(css\/[^"]+)">[ \t]*\r?\n/gm;
 const HEAD_END = "</head>";

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && vite build --mode particles && node scripts/assemble.mjs",
+    "build": "tsc --noEmit && vite build && vite build --mode particles && vite build --mode story && node scripts/assemble.mjs",
     "preview": "vite preview --outDir dist",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

@@ -110,6 +110,11 @@ declare global {
     init(): void;
     custom(make: () => void): void;
     tone(note: object): void;
+    midi(note: number): number;
+    music(name: string, options?: { loop?: boolean; v?: number; fade?: number }): Promise<unknown>;
+    stopMusic(fade?: number): void;
+    musicPlaying: string | null;
+    bossMusicOn: boolean;
     levelSong(name: string | null, options?: { v?: number; fade?: number }): void;
   };
   const Chaos: { worlds: string[] };
@@ -125,6 +130,7 @@ declare global {
     ring(options: object): void;
     burst(options: object): void;
     shake(strength: number, ms: number): void;
+    flash(color: string, ms: number, strength: number): void;
     toast(options: { icon: string; kicker: string; title: string; text?: string; ms: number }): void;
     countUp(node: Element, to: number, options: { dur: number; fmt: (n: number) => string }): void;
     setParticleRenderer(renderer: import("../rendering/particles/renderer").ParticleRenderer | null): void;
@@ -206,7 +212,7 @@ declare global {
   const Account: { show(): void };
   const Maker: { show(): void; deleteAll(): Promise<unknown> };
   const Challenge: { accept(date: string, difficulty: string, against: string): boolean; opened(date: string, difficulty: string): void };
-  const Quests: { draw(card: HTMLElement): void };
+  const Quests: { draw(card: HTMLElement): void; owns(id: string): boolean };
   interface Window { SCHMOLL_DAMAGED?: string[] }
   const Boxes: {
     SPECIAL: string[];

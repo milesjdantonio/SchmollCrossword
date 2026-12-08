@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "../../web-build/build.mjs";
-import { PORTED, rewritePage, stylesheets } from "./page.mjs";
+import { LAZY_PORTED, PORTED, rewritePage, stylesheets } from "./page.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FRONTEND = resolve(HERE, "..");
@@ -55,6 +55,7 @@ try {
     if (existsSync(islandCss)) parts.push(readFileSync(islandCss, "utf8"));
     writeFileSync(join(stage, "css", "site.css"), parts.join("\n"));
     cpSync(join(ISLANDS, "islands.js"), join(stage, "js", "islands.js"));
+    for (const [path, built] of Object.entries(LAZY_PORTED)) cpSync(join(ISLANDS, built), join(stage, path));
     // loaded by this plain name, only when switched on (src/rendering/particles/switch.ts)
     cpSync(join(ISLANDS, "particles-pixi.js"), join(stage, "js", "particles-pixi.js"));
     writeFileSync(join(stage, "index.html"), rewritePage(page, { entry: "js/islands.js", css: "css/site.css" }));

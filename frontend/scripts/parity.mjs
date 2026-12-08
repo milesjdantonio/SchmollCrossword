@@ -63,7 +63,7 @@ const seed = () => {
     localStorage.clear();
     set("fresh", "1");
     set("introSeen", "1");
-    set("player", "parity-test-player-0000000000");
+    set("player", '"parity-test-player-0000000000"');
     set("leaderboard", { name: "Pat T.", joined: true });
     const scores = {};
     for (const [day, kind, points, seconds] of [[20261120, "easy", 190, 65], [20261121, "medium", 240, 130], [20261122, "hard", 270, 260],
@@ -110,6 +110,9 @@ const SCREENS = [
     // the roll only: the world behind it is picked at random
     // (scrolled down, or the picture shows only the space above the roll)
     ["credits", "#settings", ".cr-roll", click(`[data-open="credits"]`) + `;setTimeout(() => { document.querySelector(".cr-scroll").scrollTop = 1100 }, 900)`],
+    // the story is a script of its own, fetched when wanted: this also shows it arrives under the site's rules
+    ["story-book", "", ".lx-modal", `U.need("story").then(() => Story.openBook(${JSON.stringify(
+        ["paper", "garden", "squirrel", "candy", "ocean"].map((world, i) => ({ world, name: world, holder: world, boss: "Boss " + i, color: "#8855aa", won: i < 2 })))}))`],
 ];
 const SIZES = [["wide", 1366, 860, false], ["phone", 390, 667, true]];
 
