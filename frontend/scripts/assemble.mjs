@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "../../web-build/build.mjs";
-import { PORTED, rewritePage, stylesheets } from "./page.mjs";
+import { PORTED, SLOTS, rewritePage, slotName, stylesheets } from "./page.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FRONTEND = resolve(HERE, "..");
@@ -36,6 +36,7 @@ const stage = mkdtempSync(join(tmpdir(), "schmoll-stage-"));
 try {
     cpSync(WEB, stage, { recursive: true, filter: src => !(noMedia && basename(src) === "audio" && dirname(src) === WEB) });
     for (const path of PORTED) rmSync(join(stage, path));
+    for (const [src, line] of Object.entries(SLOTS)) writeFileSync(join(stage, slotName(src)), line);
 
     let before = 0, after = 0;
     for (const file of [...scriptsUnder(join(stage, "js")), join(stage, "sw.js")]) {

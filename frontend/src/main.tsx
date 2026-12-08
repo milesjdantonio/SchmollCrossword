@@ -17,8 +17,6 @@ Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker, Fr
 Object.assign(window, score);
 startFriends();
 startAccount();
-// once the old scripts have run, and with them the event bus
-addEventListener("DOMContentLoaded", startQuests);
-// Home, Settings, the top bar and screen switching, as the last old script used to start them
-addEventListener("DOMContentLoaded", () => Object.assign(window, { App: startApp() }));
+// started from a one-line script where each old file was (scripts/page.mjs SLOTS), so listeners keep their order
+Object.assign(window, { __slots: { quests: startQuests, app: startApp } });
 startPixiIfWanted();

@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PORTED, rewritePage, stylesheets } from "../../scripts/page.mjs";
+import { PORTED, SLOTS, rewritePage, slotName, stylesheets } from "../../scripts/page.mjs";
 
 const web = resolve(__dirname, "../../../web");
 const original = readFileSync(resolve(web, "index.html"), "utf8");
@@ -12,7 +12,8 @@ describe("the new app's page", () => {
   const page = rewritePage(original, { entry: "js/islands.js", css: "css/site.css" });
 
   it("keeps every script that hasn't been ported, in the old order, behind the module", () => {
-    const before = scripts(original).filter(s => !PORTED.includes(s));
+    // a ported script is gone, or leaves its one-line stand-in in the same place
+    const before = scripts(original).flatMap(s => !PORTED.includes(s) ? [s] : s in SLOTS ? [slotName(s)] : []);
     const after = scripts(page);
     expect(after.filter(s => s !== "js/islands.js")).toEqual(before);
     // boot.js and perf.js stay in the head and run first; the module comes before every body script
@@ -36,5 +37,6 @@ describe("the new app's page", () => {
 
   it("only replaces files that exist", () => {
     for (const path of PORTED) expect(existsSync(resolve(web, path))).toBe(true);
+    for (const path of Object.keys(SLOTS)) expect(PORTED).toContain(path);
   });
 });

@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
-import { rewritePage } from "./scripts/page.mjs";
+import { SLOTS, rewritePage, slotName } from "./scripts/page.mjs";
 
 const web = resolve(__dirname, "..", "web");
 
@@ -19,6 +19,12 @@ function gamePage(): Plugin {
       });
       server.middlewares.use(async (req, res, next) => {
         const path = (req.url ?? "").split("?")[0];
+        const slot = Object.keys(SLOTS).find(src => path === "/" + slotName(src));
+        if (slot) {
+          res.setHeader("Content-Type", "text/javascript");
+          res.end(SLOTS[slot as keyof typeof SLOTS]);
+          return;
+        }
         if (path !== "/" && path !== "/index.html") return next();
         try {
           const page = rewritePage(readFileSync(resolve(web, "index.html"), "utf8"), { entry: "/src/main.tsx" });
