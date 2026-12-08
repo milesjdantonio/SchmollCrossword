@@ -50,6 +50,18 @@ fingerprints in `drift.test.ts`.
 `changelog`, `credits`, `leaderboard` and `howto` did something as they loaded, so each starts from a one-line script
 where the old file was (`SLOTS` in `scripts/page.mjs`).
 
+## Settings, Home and the Collection in React (written, not yet run)
+
+Written while nothing could be executed: no test, type check, build or browser has seen them.
+
+| Screen | In `frontend/src/features/` | What React draws |
+|---|---|---|
+| Settings | `settings/Settings.tsx` | The whole form. World cards, sound sliders and zoom are still filled by `app.ts`. A change to `#settings-view` in `web/index.html` goes here too. |
+| Home | `home/Home.tsx` | The countdown, each daily's state, the streak, week and achievements. The cards and headline are the page's own; campaign, boss, quests and leaderboard draw themselves as before. |
+| Collection | `collection/Menu.tsx` | The menu. `main.tsx` swaps it in for the one in `core/collection.ts`, which is unchanged (so its old menu code is now unused in the new app). A change to the menu in `web/js/collection.js` goes here too. |
+
+The Help & Legal buttons are now heard on the document (`Credits.tsx`), since the Settings form is drawn after it starts.
+
 ## Skipping a scene
 
 A skip now goes to the end with no sound or burst on the way, in both `web/js` and the new copies.
