@@ -75,7 +75,8 @@ declare global {
     rng(seed: number): () => number;
     hash(text: string): number;
     esc(text: string): string;
-    el(tag: string, attrs?: object, ...kids: unknown[]): HTMLElement;
+    el<K extends string>(tag: K, attrs?: object, ...kids: unknown[]): K extends keyof HTMLElementTagNameMap ? HTMLElementTagNameMap[K] : HTMLElement;
+    saveRaw(key: string, value: string): void;
     dialog: { open(el: Element): void; close(el: Element): void; top(el: Element): boolean };
     ask(options: { title: string; text?: string; yes: string; no: string; foot?: string }): Promise<boolean>;
     store: {
@@ -86,25 +87,8 @@ declare global {
     fetchJson<T = unknown>(url: string, opts?: RequestInit): Promise<T>;
     failCard(box: HTMLElement, err: unknown, options?: { retry?: () => void; home?: boolean }): void;
   };
-  const Game: {
-    scores(): Record<string, ScoreRecord | undefined>;
-    archiveRecords(): Record<string, ScoreRecord | undefined>;
-    savedSlot(slot: string): SavedSlot | null | undefined;
-    playPast(date: string, kind: string, kinds?: string[]): void;
-    playCustom(id: string): void;
-    weeklyRecords(): Record<string, ScoreRecord | undefined>;
-    playTitleCard(): void;
-    closeResults(): void;
-    show(view: string): void;
-    warmStage(): unknown;
-    state: { puzzle: unknown };
-    openReport(): void;
-    difficultyFor: Record<string, string>;
-    keys(): Record<string, string>;
-    bindable(key: string): boolean;
-    DEFAULT_KEYS: Record<string, string>;
-    stopSaving(): void;
-  };
+  /** The puzzle screen (src/game/game.ts). */
+  const Game: ReturnType<typeof import("../game/game").startPuzzleScreen>;
   const Sound: {
     play(name: string, option?: unknown): void;
     init(): void;
@@ -126,13 +110,17 @@ declare global {
     chaos(world: string, level: number, options?: { showcase?: boolean }): void;
   };
   const FX: {
+    playing: boolean;
+    anchor(el: Element): () => void;
+    cinematic(play: (c: Cinematic) => unknown): Promise<unknown>;
+    flash(...args: unknown[]): void;
     transition(kind: string, swap: () => void): Promise<void>;
     ring(options: object): void;
     burst(options: object): void;
     shake(strength: number, ms: number): void;
     flash(color: string, ms: number, strength: number): void;
-    toast(options: { icon: string; kicker: string; title: string; text?: string; ms: number }): void;
-    countUp(node: Element, to: number, options: { dur: number; fmt: (n: number) => string }): void;
+    toast(options: { icon: string; kicker: string; title: string; text?: string; cls?: string; ms?: number }): void;
+    countUp(node: Element, to: number, options: { dur: number; fmt?: (n: number) => string }): void;
     setParticleRenderer(renderer: import("../rendering/particles/renderer").ParticleRenderer | null): void;
     art: {
       halo(color: string): HTMLCanvasElement;
@@ -143,7 +131,7 @@ declare global {
       text(text: string, color: string): HTMLCanvasElement;
     };
   };
-  const Achievements: { LIST: Achievement[]; load(): { unlocked: Record<string, string> } };
+  const Achievements: { LIST: Achievement[]; load(): { unlocked: Record<string, string> }; onWin(info: object, world: string): Achievement[] };
   const Campaign: {
     hero(): { name?: string } | null | undefined;
     statsRecord(): Promise<CampaignRecord>;
@@ -152,10 +140,25 @@ declare global {
     secretEarned(): boolean;
     secretOpen(world: string): boolean;
     onView(view: string): boolean;
-    playing: { special?: string; level?: number; world?: string } | null;
+    playing: { special?: string; date?: string; world?: string; level?: number } | null;
     biome(world: string): { ground: string; hill: string; path: string };
     anySecret(): boolean;
     corrupts(world: string): boolean;
+    apiUrl(): string;
+    slotName(): string;
+    isBossLevel(puzzle: unknown): boolean;
+    cardInfo(puzzle: unknown): object | null;
+    bestLine(puzzle: unknown): string;
+    titles(): { title: string; sub: string };
+    nextPhase(game: unknown): boolean;
+    onWin(game: unknown, puzzle: unknown): object;
+    bossFinale(c: Cinematic, game: unknown): unknown;
+    storyAfterBoss(c: Cinematic, info: unknown): unknown;
+    openRift(): unknown;
+    next(level: unknown): void;
+    backToMode(): void;
+    playSpecial(kind: string): void;
+    syncSlots(): void;
     ready(): Promise<void>;
     warmStage(): Promise<void>;
     drawHomeCard(): void;
@@ -166,6 +169,10 @@ declare global {
     myName(): string;
     hasName(): boolean;
     askForget(): void;
+    ticket(day: string, difficulty: string): Promise<string | null>;
+    weekTicket(week: string): Promise<string | null>;
+    after(score: object, box: HTMLElement): void;
+    afterWeek(week: string, record: unknown, box: HTMLElement): void;
     drawHome(box: HTMLElement, count: HTMLElement): void;
     eraseAll(): Promise<void>;
     playerId(): string;
@@ -186,11 +193,18 @@ declare global {
   };
   const Legal: { open(page: string): void };
   const Friends: { codes(): string[] };
-  const Bus: { on(name: string, handler: (info: any) => void): void };
+  const Bus: { on(name: string, handler: (info: any) => void): void; emit(name: string, info?: unknown): void };
+  /** What a title card or win animation is given (FX.cinematic). */
+  interface Cinematic { skipped: boolean; wait(ms: number): Promise<void>; cleanup(fn: () => void): void; later(fn: () => void, ms?: number): void }
+  const Anim: { warm(pieces: unknown[]): void };
+  const Credits: { show(options: { ending: boolean }): Promise<unknown> };
   interface World {
     id: string; name: string; icon: string; modes: string[]; transition: string;
     plain?: boolean; secret?: boolean; introFlourish?(logo: Element): void;
     mascot?: { draw(g: CanvasRenderingContext2D, pose: object): void };
+    rive?: unknown;
+    titleCard?(c: Cinematic, info: object): unknown;
+    celebrate?(c: Cinematic, options: object): unknown;
   }
   const Worlds: {
     current: World;
@@ -199,6 +213,7 @@ declare global {
     use(id: string): void;
     preview(canvas: HTMLCanvasElement, id: string, theme: string): { step(dt: number): void };
     place(id: string): number;
+    board(what: string, ...args: unknown[]): void;
   };
   const Settings: {
     get(key: string): any;
@@ -211,12 +226,12 @@ declare global {
   const Archive: { show(): void };
   const Account: { show(): void };
   const Maker: { show(): void; deleteAll(): Promise<unknown> };
-  const Challenge: { accept(date: string, difficulty: string, against: string): boolean; opened(date: string, difficulty: string): void };
-  const Quests: { draw(card: HTMLElement): void; owns(id: string): boolean };
+  const Challenge: { accept(date: string, difficulty: string, against: string): boolean; opened(date: string, difficulty: string): void; result(info: object, puzzle: object): Node | null | false; button(link: string): Node | null };
+  const Quests: { draw(card: HTMLElement): void; badgeSvg(badge: unknown): string; owns(id: string): boolean };
   interface Window { SCHMOLL_DAMAGED?: string[] }
   const Boxes: {
     SPECIAL: string[];
-    KINDS: Record<string, { name: string; colors: string[] }>;
+    KINDS: Record<string, { name: string; colors: string[]; holds: string }>;
     kindFor(seed: string, chance: number): string;
     add(kind: string, from: string): void;
     count(): number;

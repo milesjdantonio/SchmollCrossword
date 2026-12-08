@@ -3,53 +3,18 @@
 // The built dist/ is served from here with the headers it would be deployed with; /api, /r and /audio go to the game
 // server. For each screen both sites' markup is compared and a picture of each is saved in <out>.
 // Needs the local test-browser helper (tools/browser-test, not in git).
-import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { createServer, request } from "node:http";
-import { extname, join, normalize } from "node:path";
-import { fileURLToPath } from "node:url";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { OLD, missing, serveNew } from "./serve-dist.mjs";
 
-const repo = fileURLToPath(new URL("../../", import.meta.url));
-const dist = join(repo, "frontend", "dist");
-const OLD = process.env.OLD_SITE || "http://localhost:8090";
 const out = process.argv[2];
 if (!out) throw new Error("say where the pictures go: node scripts/parity.mjs <folder>");
 const only = process.argv.slice(3);
 
 const { launch } = await import(new URL("../../tools/browser-test/cdp.mjs", import.meta.url).href);
 
-// ---- the new build, served as it would be deployed ----
-const csp = readFileSync(join(repo, "render.yaml"), "utf8").match(/Content-Security-Policy\s*\r?\n\s*value:\s*"([^"]+)"/)[1];
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
-    ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".ttf": "font/ttf", ".mp3": "audio/mpeg",
-    ".webmanifest": "application/manifest+json", ".riv": "application/octet-stream", ".wasm": "application/wasm" };
-const missing = new Set();
-
-const server = createServer((req, res) => {
-    const path = decodeURIComponent(req.url.split("?")[0]);
-    if (/^\/(api|r|audio)\//.test(path)) {
-        const target = new URL(req.url, OLD);
-        const pass = request(target, { method: req.method, headers: { ...req.headers, host: target.host } }, answer => {
-            res.writeHead(answer.statusCode, answer.headers);
-            answer.pipe(res);
-        });
-        pass.on("error", () => { res.writeHead(502); res.end(); });
-        req.pipe(pass);
-        return;
-    }
-    let file = join(dist, normalize(path));
-    if (path === "/") file = join(dist, "index.html");
-    if (!file.startsWith(dist) || !existsSync(file) || !statSync(file).isFile()) {
-        missing.add(path);
-        res.writeHead(404);
-        res.end();
-        return;
-    }
-    res.writeHead(200, { "Content-Type": TYPES[extname(file)] || "application/octet-stream",
-        "Content-Security-Policy": csp, "X-Content-Type-Options": "nosniff" });
-    createReadStream(file).pipe(res);
-});
-await new Promise(ok => server.listen(0, "127.0.0.1", ok));
-const NEW = `http://localhost:${server.address().port}`;
+const server = await serveNew();
+const NEW = server.url;
 
 // ---- the same browser data on both, in place before any script runs ----
 const seed = () => {

@@ -1,19 +1,33 @@
 // How the game's page (web/index.html) becomes the new app's page. The old page is the single source of markup while
 // screens move to React one at a time:
 //   - a script that has been ported is left out (its React replacement is in the module bundle),
+//   - one that did things as it loaded (listeners, drawing) leaves a one-line script in its place, so its
+//     replacement starts at the same point among the old scripts (SLOTS),
 //   - the module bundle goes before the game's scripts, so the names it defines exist when they run,
 //   - every game script gets `defer`, which keeps them in document order together with the module.
 // Used by the dev server (vite.config.ts) and the production build (assemble.mjs).
 
 /** Legacy scripts that React/TypeScript has replaced. */
 export const PORTED = ["js/archive.js", "js/stats.js", "js/maker.js", "js/friends.js", "js/account.js", "js/legal.js", "js/score.js", "js/quests.js",
-    "js/app.js", "js/changelog.js", "js/credits.js", "js/leaderboard.js", "js/howto.js"];
+    "js/app.js", "js/game.js", "js/changelog.js", "js/credits.js", "js/leaderboard.js", "js/howto.js"];
 
 /**
  * Ported scripts the page only loads when wanted (U.need). Each is built on its own into the .islands file named here,
  * which takes the old script's place under the same name, so the page and util.js don't change.
  */
 export const LAZY_PORTED = { "js/story.js": "story.js" };
+
+/** Ported scripts whose replacement must start where they used to: the line left in their place. */
+export const SLOTS = {
+    "js/leaderboard.js": "window.__slots.leaderboard();",
+    "js/game.js": "window.Game = window.__slots.game();",
+    "js/quests.js": "window.__slots.quests();",
+    "js/howto.js": "window.__slots.howto();",
+    "js/credits.js": "window.__slots.credits();",
+    "js/changelog.js": "window.__slots.changelog();",
+    "js/app.js": "window.App = window.__slots.app();",
+};
+export const slotName = src => src.replace("js/", "js/slot-");
 
 const BODY_SCRIPT = /^[ \t]*<script src="(js\/[^"]+)"><\/script>[ \t]*\r?\n/gm;
 const STYLESHEET = /^[ \t]*<link rel="stylesheet" href="(css\/[^"]+)">[ \t]*\r?\n/gm;
@@ -49,7 +63,7 @@ export function rewritePage(html, { entry, css }) {
     body = body.replace(BODY_SCRIPT, (_all, src) => {
         const module = first ? `    <script type="module" src="${entry}"></script>\n` : "";
         first = false;
-        if (left.delete(src)) return module;
+        if (left.delete(src)) return src in SLOTS ? `${module}    <script defer src="${slotName(src)}"></script>` + String.fromCharCode(10) : module;
         return `${module}    <script defer src="${src}"></script>\n`;
     });
     if (first) throw new Error("the page has no game scripts");
