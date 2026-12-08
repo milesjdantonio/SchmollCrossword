@@ -77,7 +77,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/admin.js": { port: "src/plain/admin.ts", made: "c495c1158152306c" },
   "js/hero.js": { port: "src/features/hero/hero.ts", made: "47e49e0b9eacb77c" },
   "js/howto.js": { port: "src/features/howto/howto.ts", made: "6babb11ba973b563" },
-  "js/story.js": { port: "src/features/story/story.ts", made: "a167f84594f191d0" },
+  "js/story.js": { port: "src/features/story/story.ts", made: "7c8dddb5c788a08e" },
 };
 
 describe("translated scripts", () => {

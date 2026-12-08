@@ -71,6 +71,7 @@ async function run(api: Api, scene: (api: Api, c: Cinematic) => Promise<void>, s
       await vi.advanceTimersByTimeAsync(ms);
     },
     cleanup: fn => cleanups.push(fn),
+    later: (fn, ms) => { setTimeout(() => { if (!c.skipped) fn(); }, ms); },
   };
   await scene(api, c);
   await vi.advanceTimersByTimeAsync(5000);

@@ -92,6 +92,8 @@ const SCENES: [string, (c: any) => Promise<unknown>][] = [
   ["epilogue", c => g.Story.epilogue(c, pages, { name: "Pat" })],
 ];
 
+const SILENT = ["story opening", "a page won", "all pages", "epilogue"];
+
 describe("cinematic beat sheets", () => {
   for (const [name, scene] of SCENES) {
     it(`${name}: in full`, async () => {
@@ -116,6 +118,27 @@ describe("cinematic beat sheets", () => {
       // what a skip still lets through today is part of the reference, so a timeline can't change it unnoticed
       expect(r.beats.slice(r.beats.findIndex(b => b.includes("(the player skips)")))).toMatchSnapshot();
     });
+  }
+
+  // a skip means "get me to the end": nothing sounds, bursts or moves on the way, whenever it comes
+  for (const [name, scene] of SCENES.filter(([n]) => SILENT.includes(n))) {
+    it(`${name}: a skip at any moment is silent`, async () => {
+      for (const score of [false, true]) {
+        const full = await sheet(scene, { score });
+        const length = Number(full.beats.find(b => b.includes("END"))!.trim().split(" ")[0]);
+        let tried = 0;
+        // (a skip is listened for after 250 ms)
+        for (let skipAt = 300; skipAt < length - 20; skipAt += 370) {
+          const r = await sheet(scene, { skipAt, score });
+          expect(r.result, `skipped at ${skipAt}`).toBe(true);
+          const after = r.beats.slice(r.beats.findIndex(b => b.includes("(the player skips)")) + 1);
+          expect(after.filter(b => /^ *d+ (shake|flash|ring|burst|toast|sound|animate|shows|class)/.test(b)), `skipped at ${skipAt}`).toEqual([]);
+          expect(document.getElementById("overlay")!.innerHTML, `skipped at ${skipAt}`).toBe("");
+          tried++;
+        }
+        expect(tried).toBeGreaterThan(5);
+      }
+    }, 120000);
   }
 
   it("the story waits for its score before the first scene", async () => {
