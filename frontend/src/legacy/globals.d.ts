@@ -60,6 +60,10 @@ declare global {
     restart(node: Element, cls: string): void;
     touch(): boolean;
     CONTACT: string;
+    rng(seed: number): () => number;
+    hash(text: string): number;
+    esc(text: string): string;
+    el(tag: string, attrs?: object, ...kids: unknown[]): HTMLElement;
     dialog: { open(el: Element): void; close(el: Element): void; top(el: Element): boolean };
     ask(options: { title: string; text: string; yes: string; no: string }): Promise<boolean>;
     store: {
@@ -76,6 +80,7 @@ declare global {
     savedSlot(slot: string): SavedSlot | null | undefined;
     playPast(date: string, kind: string, kinds?: string[]): void;
     playCustom(id: string): void;
+    weeklyRecords(): Record<string, ScoreRecord | undefined>;
   };
   const Sound: { play(name: string): void };
   const FX: {
@@ -96,6 +101,7 @@ declare global {
     hero(): { name?: string } | null | undefined;
     statsRecord(): Promise<CampaignRecord>;
     bossSvg(world: string): string;
+    complete(): boolean;
   };
   const Hero: { svg(look: object): string };
   const Leaderboard: {
@@ -111,8 +117,22 @@ declare global {
   const Collection: {
     look(): { banner: CosmeticItem | null; icon: CosmeticItem | null };
     open(kind: "icon" | "banner"): void;
+    owns(id: string): boolean;
+    store(): { badges: string[]; boxes: { kind: string }[] };
+    save(rewards: object): void;
   };
   const Legal: { open(page: string): void };
+  const Bus: { on(name: string, handler: (info: any) => void): void };
+  const Worlds: { current: { id: string } | null };
+  const Boxes: {
+    SPECIAL: string[];
+    KINDS: Record<string, { name: string; colors: string[] }>;
+    kindFor(seed: string, chance: number): string;
+    add(kind: string, from: string): void;
+    count(): number;
+    boxSvg(kind: string, size: number): string;
+    openAll(): void;
+  };
   const Changelog: { body(): Element[] };
   const Cosmetics: {
     banner(item: CosmeticItem, options?: { live?: boolean }): Node;

@@ -66,7 +66,7 @@ window.dispatchEvent(new window.Event("load"));
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const $ = s => window.document.querySelector(s);
 const checks = [
-    ["", "#home-view", () => $("#greeting").textContent],
+    ["", "#home-view", () => $("#greeting").textContent && $("#home-quests .qx-day-list li")],
     ["#settings", "#settings-view", () => $("#world-cards").children.length],
     ["#stats", "#stats-view", () => $("#stats-view .st-tabs")],
     ["#archive", "#archive-view", () => $("#arc-chips .arc-chip") && $("#arc-cal [data-date]")],

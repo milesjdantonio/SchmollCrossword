@@ -35,6 +35,8 @@ so `web/css` styles it unchanged.
   `frontend/src/features/legal/documents.ts`** until the new app ships; `Legal.test.tsx` fails if they differ.
 - [x] Scoring and streak rules (`score.js` -> `src/game/score.ts`, with a test comparing the two; the server's copy in
   `LeaderboardController.points` still has to change with them)
+- [x] Quests and Home's quest card (`quests.js` -> `src/game/quests.ts`; the card still builds its elements the old way,
+  not in React). **A new quest goes in both files** until the new app ships; `quests.test.ts` fails until it does.
 
 ## Still old script
 
