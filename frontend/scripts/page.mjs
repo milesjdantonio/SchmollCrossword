@@ -19,7 +19,7 @@ export const PORTED = ["js/archive.js", "js/stats.js", "js/maker.js", "js/friend
  * Ported scripts the page only loads when wanted (U.need). Each is built on its own into the .islands file named here,
  * which takes the old script's place under the same name, so the page and util.js don't change.
  */
-export const LAZY_PORTED = { "js/story.js": "story.js" };
+export const LAZY_PORTED = { "js/story.js": "story.js", "js/travel.js": "travel.js", "js/heist.js": "heist.js" };
 
 /** Ported scripts whose replacement must start where they used to: the line left in their place. */
 export const SLOTS = {
