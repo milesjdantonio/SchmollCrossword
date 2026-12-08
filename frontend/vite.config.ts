@@ -1,11 +1,49 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import type { Plugin } from "vite";
+import { rewritePage } from "./scripts/page.mjs";
 
-export default defineConfig({
-  plugins: [react()],
+const web = resolve(__dirname, "..", "web");
+
+// While developing: "/" is the game's page rewritten for the new app, and everything else in web/ is served as it is.
+function gamePage(): Plugin {
+  return {
+    name: "schmoll-game-page",
+    apply: "serve",
+    configureServer(server) {
+      server.watcher.add(web);
+      server.watcher.on("change", file => {
+        if (file.startsWith(web)) server.ws.send({ type: "full-reload" });
+      });
+      server.middlewares.use(async (req, res, next) => {
+        const path = (req.url ?? "").split("?")[0];
+        if (path !== "/" && path !== "/index.html") return next();
+        try {
+          const page = rewritePage(readFileSync(resolve(web, "index.html"), "utf8"), { entry: "/src/main.tsx" });
+          res.setHeader("Content-Type", "text/html; charset=utf-8");
+          res.end(await server.transformIndexHtml(req.url ?? "/", page));
+        } catch (err) {
+          next(err);
+        }
+      });
+    },
+  };
+}
+
+export default defineConfig(({ command }) => ({
+  plugins: [react(), gamePage()],
+  // the game's own files; the production build copies and shrinks them itself (scripts/assemble.mjs)
+  publicDir: command === "serve" ? web : false,
   build: {
-    rollupOptions: { output: { manualChunks: { pixi: ["pixi.js"], gsap: ["gsap"], vendor: ["react", "react-dom", "react-router-dom", "@tanstack/react-query", "zustand", "zod", "howler"] } } },
+    outDir: ".islands",
+    modulePreload: false,
+    rollupOptions: {
+      input: resolve(__dirname, "src/main.tsx"),
+      output: { entryFileNames: "islands.js", assetFileNames: "islands[extname]", inlineDynamicImports: true },
+    },
   },
-  server: { proxy: { "/api": "http://localhost:8090" } },
+  server: { proxy: { "/api": "http://localhost:8090", "/r": "http://localhost:8090" } },
   test: { environment: "jsdom", setupFiles: "./src/test/setup.ts" },
-});
+}));

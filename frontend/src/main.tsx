@@ -1,5 +1,6 @@
-import ReactDOM from "react-dom/client";
-import App from "./app/App";
-import "./styles/global.css";
+// The new frontend's way in. The game's page still loads the scripts in web/js that haven't been rewritten; each
+// rewritten one is replaced here by a module with the same name and methods (listed in scripts/page.mjs PORTED).
+// This runs before the old scripts, so nothing here may use them yet: only once they call in.
+import { archive } from "./features/archive/Archive";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(<App />);
+Object.assign(window, { Archive: archive });

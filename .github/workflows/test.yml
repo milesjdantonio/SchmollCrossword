@@ -57,3 +57,5 @@ jobs:
         run: npm test
       - name: Production build
         run: npm run build
+      - name: Boot the built site
+        run: npm run smoke

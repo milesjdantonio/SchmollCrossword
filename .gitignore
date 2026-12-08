@@ -48,3 +48,6 @@ docs/ability-video*
 
 node_modules/
 frontend/dist/
+
+# the React bundle on its way into dist/
+frontend/.islands/

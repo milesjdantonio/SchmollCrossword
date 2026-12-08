@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const source = readFileSync(new URL("../../../web/js/util.js", import.meta.url), "utf8");
+// (a Windows checkout has CRLF line endings; the markers below are looked for with plain newlines)
+const source = readFileSync(new URL("../../../web/js/util.js", import.meta.url), "utf8").split(String.fromCharCode(13)).join("");
 const start = source.indexOf("    const frames = (() => {");
 const end = source.indexOf("\n\n    return { pacer, frames,", start);
 assert.ok(start >= 0 && end > start, "shared frame scheduler is present");
