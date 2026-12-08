@@ -119,3 +119,17 @@ the intro waits on the real audio clock), comparing the fight's numbers and the 
 
 Sound, real touch, animation (the comparison runs with reduced motion), a few small pixel differences on the legal
 pages and Home's quest card on a phone, `?pixi` under the CSP. Not deployed.
+
+## Where things stand (2026-12-08, about 18:50)
+
+- **Performance measurements** running (plan: PERF_PLAN.md on `claude/frontend-rewrite-b`; script
+  `frontend/scripts/perf.mjs`; results in this session's scratchpad `perf/results.jsonl`, read with
+  `node scripts/perf.mjs report <folder>`). Desktop first; the phone runs can be done any time with nothing else busy.
+- **Early finding:** typing on a big campaign board stalls on the old site and the new one (95th percentile frame
+  about 0.1 s, style and layout about 400 ms a second). Next: switch off one suspect at a time (world colour filter,
+  `--solve`, journey scene, board glow, 3D board, clue bar), then fix in both `web/` and `frontend/`.
+- **Libraries (the user):** remove react-router-dom, @tanstack/react-query, zod, howler, @types/howler and
+  user-event (NOTICE.md and TECHSTACK.md too). New ones may be added without asking when they help.
+- **`claude/frontend-rewrite-b`:** skip and dialog fixes, GSAP trial, Settings, Home and Collection in React, all
+  untested; LIBRARIES.md and HOWLER_PLAN.md. Test, then merge.
+- **A third session** tightens types in `src/art` and `src/effects` on `claude/frontend-rewrite-c`, once told to go.
