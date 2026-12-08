@@ -84,6 +84,17 @@ for (const [hash, view, drawn] of checks) {
     else if (!drawn()) errors.push(`${hash || "home"}: nothing was drawn`);
 }
 
+// Settings > Help & Legal: each page opens over the screen
+window.location.hash = "#settings";
+await wait(150);
+for (const doc of ["faq", "privacy", "terms", "changelog"]) {
+    const button = $(`[data-open="${doc}"]`);
+    if (!button) { errors.push(`settings: no button for ${doc}`); continue; }
+    button.click();
+    await wait(50);
+    if (!$(".lg-modal .lg-body")?.children.length) errors.push(`${doc}: the page didn't open`);
+}
+
 console.log(`${sources.length} scripts, ${checks.length} screen visits`);
 if (errors.length) {
     console.error([...new Set(errors)].slice(0, 15).join("\n---\n"));

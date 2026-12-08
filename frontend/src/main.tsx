@@ -6,9 +6,10 @@ import { friends, startFriends } from "./features/account/FriendsCard";
 import { maker } from "./features/builder/Builder";
 import { archive } from "./features/archive/Archive";
 import { statsPage } from "./features/stats/Stats";
+import { legal } from "./features/legal/Legal";
 import { startPixiIfWanted } from "./rendering/particles/switch";
 
-Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker, Friends: friends, Account: account });
+Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker, Friends: friends, Account: account, Legal: legal });
 startFriends();
 startAccount();
 startPixiIfWanted();

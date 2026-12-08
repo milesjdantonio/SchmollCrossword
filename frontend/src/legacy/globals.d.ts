@@ -60,6 +60,7 @@ declare global {
     restart(node: Element, cls: string): void;
     touch(): boolean;
     CONTACT: string;
+    dialog: { open(el: Element): void; close(el: Element): void; top(el: Element): boolean };
     ask(options: { title: string; text: string; yes: string; no: string }): Promise<boolean>;
     store: {
       get<T = unknown>(key: string, fallback: T): T;
@@ -100,6 +101,7 @@ declare global {
   const Leaderboard: {
     myName(): string;
     hasName(): boolean;
+    askForget(): void;
     playerId(): string;
     setName(name: string): Promise<string>;
     NAME_MAX: number;
@@ -111,6 +113,7 @@ declare global {
     open(kind: "icon" | "banner"): void;
   };
   const Legal: { open(page: string): void };
+  const Changelog: { body(): Element[] };
   const Cosmetics: {
     banner(item: CosmeticItem, options?: { live?: boolean }): Node;
     icon(item: CosmeticItem, options?: { live?: boolean }): ChildNode;

@@ -31,10 +31,12 @@ so `web/css` styles it unchanged.
 - [x] Stats, all seven tabs (`stats.js`; the leaderboard tables inside are still drawn by `leaderboard.js`)
 - [x] Builder (`maker.js`)
 - [x] Account and Friends (`account.js`, `friends.js`)
+- [x] FAQ, Privacy Notice and Terms (`legal.js`). **A change to their wording goes in both `web/js/legal.js` and
+  `frontend/src/features/legal/documents.ts`** until the new app ships; `Legal.test.tsx` fails if they differ.
 
 ## Still old script
 
-Legal, changelog, credits, leaderboard; Home, Settings and the top bar
+Changelog, credits, leaderboard; Home, Settings and the top bar
 (`app.js`); the puzzle screen (`game.js`); the campaign and everything in it; the worlds and effects.
 
 ## The canvas engines, PixiJS and GSAP
