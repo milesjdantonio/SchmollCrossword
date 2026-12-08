@@ -50,6 +50,27 @@ fingerprints in `drift.test.ts`.
 `changelog`, `credits`, `leaderboard` and `howto` did something as they loaded, so each starts from a one-line script
 where the old file was (`SLOTS` in `scripts/page.mjs`).
 
+## Where things stand (2026-12-08, 18:47): tested and not tested
+
+**Tested:** everything up to commit `576cf5b5` (the ports, effects, shared scripts and silent skips), as the sections
+below say.
+
+**Not tested: nothing after it has been run** (held while the other session measured performance). No type check,
+Vitest, node test, build, smoke, screen comparison or browser.
+
+| Commit | What |
+|---|---|
+| `60534396` | A skip stops sounds; a box closed before it appeared stays closed (old and new) |
+| `077983d1` | GSAP knock-out trial (`/demo/ko.html` under `npm run dev`) |
+| `d1f722ae` | Settings in React; Help & Legal buttons heard on the document |
+| `eead3659`, and the later Home commit | Home in React |
+| `1830446e` | Collection menu in React |
+| after them | More screen comparisons in `parity.mjs`. `HOWLER_PLAN.md` and `LIBRARIES.md` are reading only. |
+
+**To pick up:** merge `origin/claude/frontend-rewrite`, then `npm run typecheck`, `npm test`,
+`node --test src/test/js/*.mjs` (from the root), the build and `scripts/smoke.mjs`, `scripts/parity.mjs`, then the
+trial page in the test browser. Delete `frontend/dist` after builds.
+
 ## Settings, Home and the Collection in React (written, not yet run)
 
 Written while nothing could be executed: no test, type check, build or browser has seen them.
