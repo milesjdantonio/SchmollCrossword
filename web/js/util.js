@@ -208,7 +208,7 @@ const U = (() => {
             addEventListener("keydown", onKey, true);
             dialog.open(modal);
             (document.getElementById("overlay") || document.body).appendChild(modal);
-            requestAnimationFrame(() => modal.classList.add("in"));
+            requestAnimationFrame(() => { if (!modal.classList.contains("out")) modal.classList.add("in"); });
             setTimeout(() => noBtn.focus({ preventScroll: true }), 60);
         });
     }

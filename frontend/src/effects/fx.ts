@@ -712,6 +712,8 @@ export function startFx() {
                 c.skipped = true;
                 for (const [id, r] of timers) { clearTimeout(id); r(); }
                 parts = [];
+                // what was already playing or queued stops with it
+                if (typeof Sound !== "undefined" && Sound.hush) Sound.hush();
             };
             const onKey = e => { if (!e.ctrlKey && !e.metaKey && !e.altKey) skip(); };
             const onLeave = () => { if (U.view() !== stayOn) skip(); };

@@ -1934,7 +1934,7 @@ const HowTo = (() => {
         document.getElementById("overlay").appendChild(modal);
         load();
         wakeFrame();
-        requestAnimationFrame(() => { modal.classList.add("in"); stage.focus({ preventScroll: true }); });
+        requestAnimationFrame(() => { if (modal.classList.contains("out")) return; modal.classList.add("in"); stage.focus({ preventScroll: true }); });
         Sound.play("select");
     }
 

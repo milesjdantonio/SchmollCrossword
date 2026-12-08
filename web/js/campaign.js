@@ -2301,7 +2301,7 @@ const Campaign = (() => {
                 U.el("button", { type: "button", class: special() ? "btn" : "btn ghost", text: special() ? "Return" : "Map", onclick: () => { modal.remove(); if (special()) backToMode(); else location.hash = "#campaign"; } })));
         modal.appendChild(card);
         document.getElementById("overlay").appendChild(modal);
-        requestAnimationFrame(() => modal.classList.add("in"));
+        requestAnimationFrame(() => { if (!modal.classList.contains("out")) modal.classList.add("in"); });
     }
     function useItem(id) {
         const it = itemById[id];

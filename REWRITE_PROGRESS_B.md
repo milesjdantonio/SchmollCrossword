@@ -62,8 +62,9 @@ A skip now goes to the end with no sound or burst on the way, in both `web/js` a
   nobody has watched or listened to a skip.
 - Arrival and theft scenes and the campaign's boss finale: the other session read them and found no sound starting
   after a skip (the finale's win music and knock-out sample begin before a skip is possible). Not covered by a test.
-- A sound already started or queued on the audio clock plays out after a skip (a boom is about a second long, some
-  named sounds queue notes a fraction of a second ahead). The tests record what is asked for, not what is still heard.
+- A skip also stops sounds already playing or queued (`Sound.hush`: playing ones fade in 0.05 s, queued ones are
+  cancelled, the echo is cut). Music, level songs and scene cues are left alone. `skip-and-boxes.test.ts` checks this
+  against a stand-in audio system; nobody has heard it.
 - The new copy of the boss scenes got the same added lines as the old one and type-checks, but no test plays it.
 
 ## Next: timelines
@@ -96,10 +97,10 @@ names it: `vite build --mode story` builds `features/story/entry.ts` into a plai
   were caught at different moments and dunes showed another praise word. Time from the last letter to the
   results card, old / new: robot 5.6 / 5.6 s, carnival 5.1-5.2 / 4.8 s (robot and carnival have one new reading each, unconfirmed), space 5.7 / 5.6 s.
 
-### A flaw in both the old and new code, not fixed
+### A box closed before it appeared (fixed in old and new)
 
-A dialog that fades in (Report, among others) is marked visible on the next frame. Closed before that frame, it gets the
-mark back while fading out, and the board ignores input for about 0.3 s. `play.mjs` now waits for the mark.
+A dialog that fades in (Report, among others) is marked visible on the next frame. Closed before that frame, it got the
+mark back while fading out, and the board ignored input for about 0.3 s. A closing box now stays unmarked.
 
 ## Not checked
 

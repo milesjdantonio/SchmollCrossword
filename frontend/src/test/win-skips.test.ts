@@ -41,7 +41,7 @@ function stubs(): Record<string, unknown> {
   const settings: Record<string, unknown> = { theme: "light", effects: "full", sound: true, design: "paper" };
   return {
     Settings: deep("Settings", { get: (k: string) => settings[k], on: () => {}, gain: () => 1, set: (k: string, v: unknown) => { settings[k] = v; } }),
-    Sound: deep("Sound", { midi: (n: number) => 440 * 2 ** ((n - 69) / 12), bossMusicOn: false, now: () => now / 1000, musicPlaying: null }, true),
+    Sound: deep("Sound", { midi: (n: number) => 440 * 2 ** ((n - 69) / 12), bossMusicOn: false, now: () => now / 1000, musicPlaying: null, hush: () => {} }, true),
     Bus: { on: () => {}, emit: () => {} },
     Game: deep("Game", { cellEl: (r: number, c: number) => cells()[r * 5 + c] ?? null, cellsOf: () => squares().slice(0, 5), openCells: () => cells(), isLocked: () => false, state: game }),
     Collection: deep("Collection", { KIND: {}, RARITIES: [], store: () => ({ boxes: [], coins: 0 }) }),
