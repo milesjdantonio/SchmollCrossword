@@ -15,4 +15,4 @@ export const useSettings = create<Store>()((set, get) => ({
 
 /** Whether per-letter and burst effects should run at all. */
 export const motionOn = () =>
-  useSettings.getState().settings.effects !== "still" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  useSettings.getState().settings.effects !== "still" && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;

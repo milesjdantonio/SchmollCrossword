@@ -1,8 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import Board from "../components/Board";
 import { ClueBar, ClueLists } from "../components/Clues";
-import { useKeyboard } from "../components/useKeyboard";
+import { mobileInputProps, useKeyboard } from "../components/useKeyboard";
 import { useDaily } from "../api/queries";
 import { errorText } from "../api/client";
 import { useGame } from "../stores/game";
@@ -57,6 +57,7 @@ export default function Play() {
   const open = useGame((s) => s.open), ready = useGame((s) => s.puzzle?.seed === data?.seed && s.slot === `daily-${difficulty}`);
   const pct = useGame((s) => (s.puzzle ? progressPct(s.puzzle, s.letters) : 0));
   useKeyboard();
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { if (data) open(`daily-${difficulty}`, data); }, [data, difficulty, open]);
   // A pending save is written when the page is hidden or the screen is left.
@@ -77,7 +78,8 @@ export default function Play() {
         <span className="pct">{pct}%</span>
       </header>
       <ClueBar />
-      <div className="board-wrap"><Board /></div>
+      <div className="board-wrap" onPointerUp={(e) => e.pointerType === "touch" && inputRef.current?.focus()}><Board /></div>
+      <input ref={inputRef} {...mobileInputProps()} />
       <Helpers />
       <Result />
       <ClueLists />

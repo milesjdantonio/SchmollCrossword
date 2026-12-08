@@ -28,3 +28,15 @@ export function useKeyboard() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 }
+
+/** Props for the hidden text input that raises the on-screen keyboard on touch devices. */
+export function mobileInputProps() {
+  return {
+    className: "sr-input", autoCapitalize: "characters", autoCorrect: "off", autoComplete: "off", spellCheck: false, "aria-label": "Type letters", value: "",
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+      const g = useGame.getState();
+      for (const ch of e.target.value.toUpperCase()) if (/[A-Z]/.test(ch)) g.type(ch);
+    },
+    onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Backspace") useGame.getState().erase(); },
+  };
+}

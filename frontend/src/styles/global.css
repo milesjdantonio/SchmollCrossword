@@ -60,6 +60,7 @@ html[data-theme="dark"] {
     color-scheme: dark;
 }
 
+:root { --gap: 2px; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--font-body); }
@@ -121,3 +122,4 @@ button, select, input { font: inherit; color: inherit; }
 html[data-text="large"] .clue-col, html[data-text="large"] .clue-bar { font-size: 1.15rem; }
 html[data-text="larger"] .clue-col, html[data-text="larger"] .clue-bar { font-size: 1.3rem; }
 @media (max-width: 640px) { .clues { grid-template-columns: 1fr; } }
+.sr-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
