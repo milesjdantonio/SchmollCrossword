@@ -19,6 +19,6 @@
     "noUnusedParameters": true
   },
   "include": ["src"],
-  "exclude": ["src/campaign", "src/art", "src/effects"],
+  "exclude": ["src/campaign", "src/art", "src/effects", "src/core", "src/plain"],
   "references": []
 }

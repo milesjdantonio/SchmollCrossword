@@ -39,3 +39,6 @@ declare const TrailActs: any;
 declare const U: any;
 declare const VolcanoScene: any;
 declare const Worlds: any;
+declare const BossLooks: any;
+declare const Companions: any;
+declare const SCORING: any;

@@ -122,7 +122,7 @@ function stubs(): Record<string, unknown> {
 // ---- one side's page, loaded the way the browser would ----
 const page = source("index.html");
 const scripts = [...page.matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map(m => m[1]!);
-const mine = Object.keys(SLOTS).filter(p => /^window\.(\w+ = window\.)?__slots\.start/.test((SLOTS as Record<string, string>)[p]!));
+const mine = Object.keys(SLOTS).filter(p => ((SLOTS as Record<string, string>)[p]!.match(/__slots\.(start\w+)\(\)/)?.[1] ?? "") in effects);
 const support = (p: string) => p === "js/util.js" || p === "js/glyphs.js" || /worlds\/[\w-]*scene[\w-]*\.js$/.test(p);
 const topNames = (text: string) => [...text.matchAll(/^(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1]!);
 

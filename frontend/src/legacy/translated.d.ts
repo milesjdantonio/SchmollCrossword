@@ -16,6 +16,16 @@ declare module "@translated/campaign" {
   export function startCampaign(): object;
 }
 // What the strictly checked code sees of the translated folders (imported by alias, so the strict check doesn't follow).
+declare module "@translated/core" {
+  export function startUtil(): unknown;
+  export function startSound(): unknown;
+  export function startMascot(): unknown;
+  export function startAchievements(): unknown;
+  export function startBossPace(): unknown;
+  export function startCollection(): unknown;
+  export function startChallenge(): unknown;
+  export function startAfk(): unknown;
+}
 declare module "@translated/effects" {
   export function startFx(): unknown;
   export function startAnim(): unknown;

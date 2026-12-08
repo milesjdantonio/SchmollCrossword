@@ -2,6 +2,6 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "strict": false, "noImplicitAny": false, "noUnusedLocals": false, "noUnusedParameters": false, "types": [] },
-  "include": ["src/effects"],
+  "include": ["src/effects", "src/core", "src/plain"],
   "exclude": []
 }
