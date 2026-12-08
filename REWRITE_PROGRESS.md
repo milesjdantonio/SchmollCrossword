@@ -23,7 +23,9 @@ so `web/css` styles it unchanged.
 1. Write it under `frontend/src/features/<name>/` (rules in a plain `.ts`, drawing in `.tsx`).
 2. Declare what it calls in `src/legacy/globals.d.ts`.
 3. Add the file to `PORTED` and the `window` name to `main.tsx`.
-4. Test it, run `npm run build && npm run smoke`.
+4. If the old script did anything as it loaded (listeners, Bus handlers, drawing), add it to `SLOTS` in `page.mjs`, so
+   the replacement starts in the same place.
+5. Test it, run `npm run build && npm run smoke`.
 
 ## Ported
 
@@ -39,10 +41,15 @@ so `web/css` styles it unchanged.
   not in React). **A new quest goes in both files** until the new app ships; `quests.test.ts` fails until it does.
 - [x] Home, Settings, the top bar and its menus, screen switching, the intro and the update notice (`app.js` ->
   `src/app/app.ts`: TypeScript, not yet React). **A change goes in both files** until the new app ships.
+- [x] The puzzle screen (`game.js` -> `src/game/game.ts`, types in `src/game/types.ts`): TypeScript, and the board is
+  still drawn by hand on purpose (a keystroke only writes what changed). **A change goes in both files**.
+
+`src/legacy/drift.test.ts` fails when `web/js/app.js` or `web/js/game.js` changes: make the change in the port, then
+update the fingerprint there.
 
 ## Still old script
 
-The puzzle screen (`game.js`); the campaign and everything in it; the worlds and effects. A second session is porting
+The campaign and everything in it; the worlds and effects. A second session is porting
 changelog, credits, leaderboard, How to Play, story and hero on `claude/frontend-rewrite-b` (to be merged here).
 
 ## The canvas engines, PixiJS and GSAP
@@ -77,6 +84,10 @@ Howler, React Router (the game still routes by `#hash`; the old addresses must k
 `node scripts/parity.mjs <folder> [screen names]` (after `npm run build`, with the game server on 8090) opens the old
 site and the new build side by side in the hidden test browser, under the production headers (CSP), at 1366x860 and
 390x667, and compares the markup of each moved screen, menu and a few used controls. All of them matched.
+
+`node scripts/play.mjs <folder>` plays an archive daily and a campaign level on both: the same keys, clicks, Check,
+Reveal, report, win, share, reload and give-up, comparing the game state, the screen and what's saved after each
+step. 68 steps at both sizes, no differences. It does not cover boss fights, today's daily or the weekly puzzle.
 
 ## Not verified
 

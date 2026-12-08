@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 const web = (file: string) => readFileSync(new URL("../../../web/" + file, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
 const TRANSLATED: Record<string, { port: string; made: string }> = {
+  "js/game.js": { port: "src/game/game.ts", made: "5a407b103de2d1a1" },
   "js/app.js": { port: "src/app/app.ts", made: "db5d34cf7c3babf6" },
 };
 

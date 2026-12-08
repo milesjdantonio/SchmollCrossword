@@ -8,10 +8,11 @@
 // Used by the dev server (vite.config.ts) and the production build (assemble.mjs).
 
 /** Legacy scripts that React/TypeScript has replaced. */
-export const PORTED = ["js/archive.js", "js/stats.js", "js/maker.js", "js/friends.js", "js/account.js", "js/legal.js", "js/score.js", "js/quests.js", "js/app.js"];
+export const PORTED = ["js/archive.js", "js/stats.js", "js/maker.js", "js/friends.js", "js/account.js", "js/legal.js", "js/score.js", "js/quests.js", "js/app.js", "js/game.js"];
 
 /** Ported scripts whose replacement must start where they used to: the line left in their place. */
 export const SLOTS = {
+    "js/game.js": "window.Game = window.__slots.game();",
     "js/quests.js": "window.__slots.quests();",
     "js/app.js": "window.App = window.__slots.app();",
 };

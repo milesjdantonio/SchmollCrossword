@@ -8,6 +8,7 @@ import { archive } from "./features/archive/Archive";
 import { statsPage } from "./features/stats/Stats";
 import { legal } from "./features/legal/Legal";
 import { startApp } from "./app/app";
+import { startPuzzleScreen } from "./game/game";
 import { startPixiIfWanted } from "./rendering/particles/switch";
 import * as score from "./game/score";
 import { quests, startQuests } from "./game/quests";
@@ -18,5 +19,5 @@ Object.assign(window, score);
 startFriends();
 startAccount();
 // started from a one-line script where each old file was (scripts/page.mjs SLOTS), so listeners keep their order
-Object.assign(window, { __slots: { quests: startQuests, app: startApp } });
+Object.assign(window, { __slots: { game: startPuzzleScreen, quests: startQuests, app: startApp } });
 startPixiIfWanted();
