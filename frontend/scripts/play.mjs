@@ -220,7 +220,7 @@ for (const [size, width, height, mobile] of [["wide", 1366, 860, false], ["phone
     console.log(`${size}: ${old.steps.length} steps compared, ${differ} differences`);
     console.log(`last step: ${old.steps.at(-1)?.label} / ${fresh.steps.at(-1)?.label}`);
     for (const [site, r] of [["old", old], ["new", fresh]]) {
-        const real = r.problems.filter(p => !p.includes("503 (Service Unavailable)"));
+        const real = r.problems.filter(p => !p.includes("status of 503"));
         console.log(`errors on the ${site} site (${size}): ${real.length}\n` + real.slice(0, 12).join("\n"));
     }
     if (differ || old.steps.length !== fresh.steps.length) failed++;
