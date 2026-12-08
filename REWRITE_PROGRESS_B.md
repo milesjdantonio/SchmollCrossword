@@ -50,6 +50,17 @@ fingerprints in `drift.test.ts`.
 `changelog`, `credits`, `leaderboard` and `howto` did something as they loaded, so each starts from a one-line script
 where the old file was (`SLOTS` in `scripts/page.mjs`).
 
+## Skipping a scene
+
+A skip now goes to the end with no sound or burst on the way, in both `web/js` and the new copies.
+
+- Done: the four story scenes (they end at once; the flying page no longer outlives a skip) and the Arcade and Ocean
+  wins. `cinematic-beats.test.ts` skips each story scene at many moments; `win-skips.test.ts` does every world's title
+  card and win.
+- To do: the boss's new phase and knock-out (`bosses.js` and `src/art/bosses.ts`), then typecheck, build and smoke.
+- Not covered: arrival and theft scenes, and what `campaign.js` does around a boss's end. Notes already queued with the
+  audio clock (a chime's later notes, with Boss Music off) still sound.
+
 ## Next: timelines
 
 [GSAP_PLAN.md](GSAP_PLAN.md) plans moving the boss intros, win scenes and story onto GSAP timelines. Nothing is built.
@@ -78,7 +89,7 @@ names it: `vite build --mode story` builds `features/story/entry.ts` into a plai
 - Boss fights in lockstep (`scripts/boss.mjs`: paper, volcano, dunes, space, rift): no differences.
 - Motion on: 72 spells and 21 arenas with no errors. Win pictures matched in 15 of 19 worlds; space, robot and carnival
   were caught at different moments and dunes showed another praise word. Time from the last letter to the
-  results card, old / new: robot 5.6 / 5.6 s, carnival 5.1-5.2 / 4.8 s (one new reading), space 5.7 / 5.6 s.
+  results card, old / new: robot 5.6 / 5.6 s, carnival 5.1-5.2 / 4.8 s (robot and carnival have one new reading each, unconfirmed), space 5.7 / 5.6 s.
 
 ### A flaw in both the old and new code, not fixed
 
