@@ -1,6 +1,7 @@
 # Moving boss intros, win scenes and the story to GSAP timelines
 
-A plan only: nothing here is built. The rule of the rewrite still holds: the look and behaviour must not change.
+A plan: nothing here is built yet. The rule of the rewrite still holds, the look and behaviour must not change, except
+for the two skip fixes below, which the owner has approved.
 
 ## How the scenes are timed today
 
@@ -57,35 +58,48 @@ cap runs out, whichever is first.
 leave out in Still, as now.
 
 **Skipping.** A skip kills the timeline. It must never jump to the end (`progress(1)` would fire every remaining beat).
-Where the table shows something still firing after a skip today, the scene runs those beats itself after
-`c.play` returns, so the behaviour stays.
+No sound, burst, ring, flash or shake happens after a skip (see Decided).
 
 **Who moves what.** In phase 1, GSAP only schedules. CSS keeps every transition and keyframe, and the story's two Web
 Animations (`flyLeaf`, the scattered pages) stay. Nothing is animated by two systems, and screen comparisons still hold.
-Moving movement itself into GSAP is a separate phase that would need the owner's approval, since it can change the look.
+Moving the movement itself into GSAP is phase 2 (see Decided).
 
 ## Order
 
+0. Skips: silent, and no delayed effect survives one (below). This needs no timelines, so it comes first.
 1. `c.timeline()` / `c.play()` and the clock, with tests for: completes, skip, hidden tab, pause and resume, cap.
 2. The Classic win (three waits, no stray timers): the proof that the adapter works in the game.
 3. The other worlds' wins, one world a commit.
 4. The story.
 5. The boss intros, phase and knock-out. These are in `src/art/bosses.ts`, which the other session owns: agree who
    does it first.
+6. Phase 2, the movement.
 
 ## Checking each scene
 
-- Beat sheet: identical in full, Still and skipped.
+- Beat sheet: identical in full and Still. The skipped sheets change once, in step 0, to show nothing after the skip;
+  from then on they stay identical too.
 - `scripts/boss.mjs` steps `requestAnimationFrame` and `performance.now` as well as timers, so a timeline driven this
   way moves in its lockstep fights. Run it for the boss scenes.
 - A look in a real browser by a person: tests can't judge whether it feels the same.
 
-## Questions for the owner (nothing changes without an answer)
+## Decided (the owner's answers)
 
-- Some scenes still fire sounds and bursts after a skip (table above). Keep that, or make a skip silent everywhere?
-- Win scenes and the story finale use plain `setTimeout`s that a skip doesn't cancel (for example garden, ocean,
-  squirrel, space and arcade wins). A timeline would cancel them. Keep or fix?
-- Is a movement phase (GSAP animating transforms instead of CSS) wanted at all?
+**A skip is silent.** It means "get me to the end". The scene still lands on its final picture and still saves or
+awards what it normally would, with no sound or burst on the way. The cause: a skip releases every pending wait at
+once, so a scene that doesn't check `c.skipped` runs all its remaining beats together.
+- Before changing a scene, list what it saves or awards (and any final class it puts on) and test that a skipped run
+  still does each one.
+- The same goes into `web/js` while the old site is what ships.
+
+**Delayed effects that survive a skip are bugs, to be fixed.** The project already says anything on a timer that makes
+sound or animates must stop when its screen is left. Plain `setTimeout`s in scenes (the story finale and epilogue, the
+garden, ocean, squirrel, space and arcade wins among them) become `c.later` first, and timeline beats later.
+
+**GSAP doing the movement: yes, as a later phase (phase 2).**
+- One scene at a time, starting with a boss intro or the knock-out.
+- Old and new side by side on a demo page, so the owner chooses before anything is replaced.
+- Timing kept wherever music is involved: boss intros land on the song's downbeat.
 
 ## Not decided
 
