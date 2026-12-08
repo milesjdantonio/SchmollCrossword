@@ -152,7 +152,7 @@ const App = (() => {
         const cards = [...container.querySelectorAll(".world-card")], theme = Settings.get("theme");
         const paint = card => {
             const cv = card.querySelector("canvas"), key = `${card.dataset.wid}|${theme}|${cv.clientWidth}x${cv.clientHeight}`;
-            let anim = null, raf = 0, last = 0;
+            let anim = null, stopAnim = null, last = 0;
             const kept = previewCache.get(key), stored = !kept && storedPreview(key);
             if (kept) { cv.width = kept.width; cv.height = kept.height; cv.getContext("2d").drawImage(kept, 0, 0); }
             else if (stored) {                                  // drawn on an earlier visit: just the picture
@@ -165,27 +165,43 @@ const App = (() => {
                 previewCache.set(key, copy);
                 storePreview(key, copy);
             } catch (err) { console.error(err); }
-            const loop = now => { const dt = U.clamp((now - last) / 1000, 0, 0.05); last = now; anim.step(dt); raf = requestAnimationFrame(loop); };
+            const loop = now => {
+                if (document.hidden || U.motion() === "still" || !card.matches(":hover")) { stopAnim = null; return false; }
+                const dt = U.clamp((now - last) / 1000, 0, 0.05); last = now;
+                anim.step(dt);
+                return true;
+            };
+            const resume = () => {
+                if (stopAnim || !anim || !card.matches(":hover") || document.hidden || U.motion() === "still") return;
+                last = performance.now();
+                stopAnim = U.frames.add(loop, 60, 2, "world-preview");
+            };
             card.addEventListener("pointerenter", () => {
-                if (raf || U.motion() === "still") return;
+                if (stopAnim || U.motion() === "still") return;
                 if (!anim) try { anim = Worlds.preview(cv, card.dataset.wid, theme); } catch (err) { return; }
-                last = performance.now(); raf = requestAnimationFrame(loop);
+                resume();
             });
-            card.addEventListener("pointerleave", () => { cancelAnimationFrame(raf); raf = 0; });
+            card.addEventListener("pointerleave", () => { if (stopAnim) stopAnim(); stopAnim = null; });
+            document.addEventListener("visibilitychange", () => { if (document.hidden) { if (stopAnim) stopAnim(); stopAnim = null; } else resume(); });
+            Settings.on(key => { if (key === "effects") { if (U.motion() === "still") { if (stopAnim) stopAnim(); stopAnim = null; } else resume(); } });
         };
         // only cards on (or near) the screen are painted, one per frame (a detailed scene takes a while to build)
         const queue = [];
-        let busy = false;
+        let stopQueue = null;
         const next = () => {
-            busy = false;
-            if (!container.isConnected || Settings.get("theme") !== theme) return;
+            if (!container.isConnected || Settings.get("theme") !== theme) { stopQueue = null; return false; }
             const card = queue.shift();
             if (card) paint(card);
-            if (queue.length) { busy = true; requestAnimationFrame(next); }
+            if (queue.length) return true;
+            stopQueue = null;
+            return false;
+        };
+        const scheduleNext = () => {
+            if (!stopQueue && queue.length) stopQueue = U.frames.add(next, 30, 2, "world-preview-build");
         };
         const seen = new IntersectionObserver(entries => {
             for (const e of entries) if (e.isIntersecting) { seen.unobserve(e.target); queue.push(e.target); }
-            if (queue.length && !busy) { busy = true; requestAnimationFrame(next); }
+            scheduleNext();
         }, { rootMargin: "300px" });
         cards.forEach(card => seen.observe(card));
     }
@@ -352,10 +368,11 @@ const App = (() => {
 
     // Text size and "Still" motion are classes on the page; the styles are at the end of play.css
     function applyAccess() {
-        const root = document.documentElement.classList, size = Settings.get("textSize");
+        const html = document.documentElement, root = html.classList, size = Settings.get("textSize"), motion = U.motion();
         root.toggle("read-big", size === "large" || size === "larger");
         root.toggle("read-bigger", size === "larger");
-        root.toggle("motion-off", Settings.get("effects") === "still");
+        html.dataset.motion = motion;
+        root.toggle("motion-off", motion === "still");
     }
     Settings.on(key => { if (key === "textSize" || key === "effects") applyAccess(); });
     applyAccess();

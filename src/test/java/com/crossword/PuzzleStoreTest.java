@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.time.LocalDate;
 import java.util.Set;
 import java.util.concurrent.Callable;
@@ -122,6 +123,17 @@ class PuzzleStoreTest {
             pool.shutdownNow();
         }
         assertEquals(1, calls.get());
+    }
+
+    @Test
+    void savedFileCacheNoticesAnExternalReplacement(@TempDir Path tempFolder) throws Exception {
+        Path file = tempFolder.resolve("2031-01-02-medium.json");
+        Files.writeString(file, PUZZLE);
+        assertEquals(PUZZLE, PuzzleStore.readSaved(file));
+        String replacement = PUZZLE.replace("true", "false");
+        Files.writeString(file, replacement);
+        Files.setLastModifiedTime(file, FileTime.fromMillis(System.currentTimeMillis() + 2_000));
+        assertEquals(replacement, PuzzleStore.readSaved(file));
     }
 
     // Saving leaves the whole file and no temporary file behind

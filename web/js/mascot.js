@@ -14,7 +14,7 @@ const Mascot = (() => {
 
     // the state each world's draw function gets
     const st = { t: 0, blink: 0, mood: "idle", look: 0, talk: 0, excite: 0, hop: 0 };
-    let blinkIn = 2.5, moodFor = 0, typing = 0, hideTimer = 0, raf = 0, last = 0, lastSaid = "", tipIdx = 0, lastWordLine = 0;
+    let blinkIn = 2.5, moodFor = 0, typing = 0, hideTimer = 0, stopFrame = null, last = 0, lastSaid = "", tipIdx = 0, lastWordLine = 0;
 
     const SHARED = {
         tips: [
@@ -52,7 +52,7 @@ const Mascot = (() => {
 
     // ---- the animation loop (paused when the mascot is hidden) ----
     function frame(now) {
-        raf = 0;
+        if (document.hidden || root.classList.contains("away") || U.motion() === "still") { stopFrame = null; return false; }
         const dt = U.clamp((now - last) / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
         last = now;
         st.t += dt;
@@ -68,9 +68,17 @@ const Mascot = (() => {
         g.clearRect(0, 0, 160, 160);
         const w = world();
         if (w && w.mascot) { try { w.mascot.draw(g, st); } catch (err) { console.error("mascot", err); } }
-        if (!root.classList.contains("away") && !document.hidden && U.motion() !== "still") raf = requestAnimationFrame(frame);
+        const keep = !root.classList.contains("away") && !document.hidden && U.motion() !== "still";
+        if (!keep) stopFrame = null;
+        return keep;
     }
-    function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    function wake() {
+        if (!stopFrame && !document.hidden && !root.classList.contains("away") && U.motion() !== "still") {
+            last = performance.now(); stopFrame = U.frames.add(frame, 60, 2, "mascot");
+        }
+    }
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); else { if (stopFrame) stopFrame(); stopFrame = null; } });
+    if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => { if (key === "effects") { if (U.motion() === "still") { if (stopFrame) stopFrame(); stopFrame = null; } else wake(); } });
 
     // ---- talking ----
     let typeTimer = 0;

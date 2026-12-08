@@ -11,7 +11,7 @@ const Chaos = (() => {
     const TAU = Math.PI * 2;
     const rand = (a, b) => a + Math.random() * (b - a);
     const pick = list => list[Math.floor(Math.random() * list.length)];
-    let cv = null, ctx = null, raf = 0, last = 0, actors = [], world = "", level = 0, clocks = [], W = 0, H = 0, flash = 0, flashColor = "#fff", shake = 0;
+    let cv = null, ctx = null, stopFrame = null, last = 0, actors = [], world = "", level = 0, clocks = [], W = 0, H = 0, flash = 0, flashColor = "#fff", shake = 0;
 
     // ---- drawing helpers ----
     function glow(color, blur) { ctx.shadowColor = color; ctx.shadowBlur = blur; }
@@ -943,15 +943,12 @@ const Chaos = (() => {
     }
 
     const dpr = () => Math.min(1.5, devicePixelRatio || 1);        // (a full-screen canvas: more pixels than this cost frames)
-    const pace = U.pacer();                                          // (60 a second, on faster screens too)
     function frame(now) {
         // (a boss fight, or a boss arena shown behind the credits: credits.js)
-        if (!cv || !cv.isConnected || !(document.documentElement.classList.contains("in-boss") || cv.closest(".boss-arena.cr-show"))) { stop(); return; }
-        raf = requestAnimationFrame(frame);
-        if (!pace(now)) return;
+        if (!cv || !cv.isConnected || !(document.documentElement.classList.contains("in-boss") || cv.closest(".boss-arena.cr-show"))) { stop(); return false; }
+        if (document.hidden || U.motion() === "still") { stopFrame = null; return false; }
         const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));      // a frame can be stamped just before "last": never step back
         last = now;
-        if (document.hidden) return;
         const d = dpr(), w = innerWidth, h = innerHeight;
         if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
         W = w; H = h;
@@ -968,24 +965,40 @@ const Chaos = (() => {
         actors = actors.filter(a => !a.dead);
         for (const a of actors) { ctx.save(); try { a.draw(); } catch (err) { a.dead = true; } ctx.restore(); }
         if (flash > 0.01) { ctx.setTransform(d, 0, 0, d, 0, 0); ctx.globalAlpha = flash; ctx.fillStyle = flashColor; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; flash *= 0.86; }
+        return true;
     }
     function start(canvas, w, lvl, { showcase = false } = {}) {
         stop();
-        if (!canvas || U.motion() === "still" || !WORLDS[w]) return;
+        if (!canvas || !WORLDS[w]) return;
         cv = canvas; ctx = cv.getContext("2d"); world = w; level = Math.max(0.4, lvl);
         const rate = 0.7 + 0.45 * level;
         // showcase: set piece i first goes off at about 0.3 + 0.7i seconds (then on its own clock as usual)
         clocks = WORLDS[w].map(([fn, every], i) => ({ fn, every, acc: showcase ? Math.max(0, every - (0.3 + i * 0.7) * rate) : every * Math.random() }));
         actors = []; flash = 0; shake = 0;
         last = performance.now();
-        raf = requestAnimationFrame(frame);
+        resume();
     }
     function stop() {
-        cancelAnimationFrame(raf);
-        raf = 0;
+        if (stopFrame) stopFrame();
+        stopFrame = null;
         actors = [];
         if (ctx && cv) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
         cv = null;
     }
+    function resume() {
+        if (cv && cv.isConnected && !document.hidden && U.motion() !== "still" && (document.documentElement.classList.contains("in-boss") || cv.closest(".boss-arena.cr-show")) && !stopFrame) {
+            last = performance.now(); stopFrame = U.frames.add(frame, U.motion() === "lite" ? 30 : 60, 0, "chaos");
+        }
+    }
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { if (stopFrame) stopFrame(); stopFrame = null; }
+        else resume();
+    });
+    if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => {
+        if (key !== "effects") return;
+        if (stopFrame) stopFrame();
+        stopFrame = null;
+        if (U.motion() !== "still") resume();
+    });
     return { start, stop, get level() { return level; }, worlds: Object.keys(WORLDS) };
 })();

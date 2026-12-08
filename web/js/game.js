@@ -1630,21 +1630,7 @@ const Game = (() => {
     const exitBtn = $("#game-exit");
     exitBtn.append(U.icon("back"));
     exitBtn.addEventListener("click", () => { location.hash = U.view() === "level" && Campaign.playing && !Campaign.playing.special ? "#campaign" : U.view() === "past" ? "#archive" : "#"; });
-    // the board leans a little toward the pointer (the full-screen layout, with a mouse)
-    const tilt = { x: 0, y: 0, tx: 0, ty: 0, raf: 0 };
-    function tiltStep() {
-        tilt.x += (tilt.tx - tilt.x) * 0.08; tilt.y += (tilt.ty - tilt.y) * 0.08;
-        const wrap = boardEl.parentElement;
-        wrap.style.setProperty("--tx", tilt.x.toFixed(4));
-        wrap.style.setProperty("--ty", tilt.y.toFixed(4));
-        tilt.raf = Math.abs(tilt.tx - tilt.x) + Math.abs(tilt.ty - tilt.y) > 0.002 && !gameViewEl.hidden ? requestAnimationFrame(tiltStep) : 0;
-    }
-    const tiltTo = (x, y) => { tilt.tx = x; tilt.ty = y; if (!tilt.raf) tilt.raf = requestAnimationFrame(tiltStep); };
-    gameViewEl.addEventListener("pointermove", e => {
-        if (e.pointerType !== "mouse" || U.motion() !== "full" || !game.puzzle) return;
-        tiltTo(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5);
-    });
-    gameViewEl.addEventListener("pointerleave", () => tiltTo(0, 0));
+    // The old pointer-tilt loop only wrote --tx/--ty, which no stylesheet consumes; keep it out of the hot path.
     document.querySelectorAll(".clue-step").forEach(b => b.addEventListener("click", () => {
         if (game.puzzle && !game.solved && !blocked()) moveToEntry(Number(b.dataset.step));
     }));

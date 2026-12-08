@@ -116,22 +116,44 @@ const Credits = (() => {
         };
         arenaOff();
         nextWorld();
-        const worldTimer = still ? 0 : setInterval(nextWorld, WORLD_MS);
+        let worldTimer = 0;
+        const startWorldTimer = () => { if (!still && !document.hidden && !worldTimer) worldTimer = setInterval(nextWorld, WORLD_MS); };
+        const stopWorldTimer = () => { if (worldTimer) clearInterval(worldTimer); worldTimer = 0; };
+        startWorldTimer();
 
         // the roll scrolls itself; a wheel, drag, touch or key takes over for a moment, then it carries on from where
         // the player left it. Only real input pauses it (a world change used to shift the text, which looked like the
         // player scrolling, so it stopped for a moment at every new world).
-        let raf = 0, last = performance.now(), pausedUntil = 0, pos = 0, ending = false;
-        const hold = () => { pausedUntil = performance.now() + 2500; };
+        let raf = 0, resumeTimer = 0, last = performance.now(), pausedUntil = 0, pos = 0, ending = false;
+        const pace = U.pacer(60);
+        const resume = () => {
+            if (!open || ending || still || document.hidden || raf) return;
+            const wait = pausedUntil - performance.now();
+            if (wait > 0) { clearTimeout(resumeTimer); resumeTimer = setTimeout(resume, wait); return; }
+            resumeTimer = 0; last = performance.now(); raf = requestAnimationFrame(step);
+        };
+        const hold = () => {
+            pausedUntil = performance.now() + 2500;
+            if (raf) { cancelAnimationFrame(raf); raf = 0; }
+            clearTimeout(resumeTimer);
+            if (!still) resumeTimer = setTimeout(resume, 2500);
+        };
         const step = now => {
+            raf = 0;
+            if (document.hidden || !open || ending) return;
+            if (!pace(now)) { raf = requestAnimationFrame(step); return; }
             raf = requestAnimationFrame(step);
             const dt = Math.min(0.25, Math.max(0, (now - last) / 1000)); last = now;     // a slow frame catches up instead of stalling
-            if (now < pausedUntil) { pos = scroller.scrollTop; return; }
             pos += SPEED * dt;
             scroller.scrollTop = pos;
             if (!ending && pos >= scroller.scrollHeight - scroller.clientHeight - 2) { ending = true; cancelAnimationFrame(raf); setTimeout(() => { if (open) done(); }, 4000); }
         };
-        if (!still) raf = requestAnimationFrame(step);
+        const onVisibility = () => {
+            if (document.hidden) { cancelAnimationFrame(raf); raf = 0; clearTimeout(resumeTimer); stopWorldTimer(); }
+            else { startWorldTimer(); resume(); }
+        };
+        document.addEventListener("visibilitychange", onVisibility);
+        if (!still && !document.hidden) raf = requestAnimationFrame(step);
         scroller.addEventListener("wheel", hold, { passive: true });
         scroller.addEventListener("pointerdown", hold);
         scroller.addEventListener("touchmove", hold, { passive: true });
@@ -146,9 +168,11 @@ const Credits = (() => {
             if (!open) return;
             open = false;
             cancelAnimationFrame(raf);
-            clearInterval(worldTimer);
+            clearTimeout(resumeTimer);
+            stopWorldTimer();
             removeEventListener("keydown", onKey, true);
             removeEventListener("hashchange", done);
+            document.removeEventListener("visibilitychange", onVisibility);
             Sound.levelSong(null, { fade: 1.2 });
             arenaOff();
             stage.classList.remove("in");

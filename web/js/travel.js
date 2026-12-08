@@ -2008,9 +2008,11 @@ const Travel = (() => {
             return;
         }
         let last = t0;
+        const pace = U.pacer(60);
         await new Promise(done => {
             const tick = now => {
                 if (c.skipped || !el.isConnected) return done();
+                if (!pace(now)) { requestAnimationFrame(tick); return; }
                 const t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000);
                 last = now;
                 k.sky.style.opacity = String(scene.skyAt ? scene.skyAt(t) : seg(t, 0.2, 2.6));

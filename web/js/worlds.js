@@ -18,7 +18,7 @@ const Worlds = (() => {
     const list = [], byId = {};
     let current = null, scene = null;
     const cv = document.getElementById("world-bg"), g = cv.getContext("2d");
-    let W = 0, H = 0, dpr = 1, raf = 0, timer = 0, last = 0, t = 0;
+    let W = 0, H = 0, dpr = 1, stopLoop = null, last = 0, t = 0;
     let covered = false;                       // something opaque fills the screen (the Atlas): the scene waits
     const input = { px: 0, py: 0, tx: 0, ty: 0, W: 0, H: 0, scroll: 0, stage: 0 };
 
@@ -124,20 +124,15 @@ const Worlds = (() => {
     const resting = () => { const c = document.documentElement.classList; return c.contains("lair-up") && c.contains("in-boss") && !c.contains("credits-on"); };
     let wasResting = false;
 
+    // The shared frame clock caps this decorative scene at 60 fps (30 in Lite) and yields to gameplay effects.
     function loop() {
-        cancelAnimationFrame(raf);
-        clearTimeout(timer);
+        if (stopLoop) stopLoop();
         last = performance.now();
-        raf = requestAnimationFrame(frame);
+        stopLoop = U.frames.add(frame, U.motion() === "lite" || half ? 30 : 60, 2, "worlds");
     }
 
-    // Painted at 60 frames a second at most: a 120 or 144 Hz screen would otherwise paint the whole scene twice as
-    // often for nothing anyone can see
-    const pace = U.pacer();
     function frame(now) {
-        raf = 0;
-        if (!scene) return;
-        if (!pace(now)) { raf = requestAnimationFrame(frame); return; }
+        if (!scene) { stopLoop = null; return false; }
         const gap = now - last;
         const dt = U.clamp(gap / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
         last = now;
@@ -147,7 +142,7 @@ const Worlds = (() => {
             if (slow > 90) {
                 slow = 0;
                 if (cap > 0.75) { cap -= 0.25; size(); if (scene && scene.resize) scene.resize(W, H); }
-                else half = true;
+                else { half = true; loop(); return false; }
             }
         }
         input.px += (input.tx - input.px) * Math.min(1, dt * 2.5);
@@ -158,12 +153,12 @@ const Worlds = (() => {
             finish(g);
         } catch (err) {
             console.error("scene draw", err);
-            return;
+            stopLoop = null;
+            return false;
         }
         const m = U.motion();
-        if (m === "still" || document.hidden || covered || resting()) return;          // a single still frame
-        if (m === "lite" || half) timer = setTimeout(() => { raf = requestAnimationFrame(frame); }, 30);
-        else raf = requestAnimationFrame(frame);
+        if (m === "still" || document.hidden || covered || resting()) { stopLoop = null; return false; } // a single still frame
+        return true;
     }
 
     document.addEventListener("visibilitychange", () => { if (!document.hidden) loop(); });

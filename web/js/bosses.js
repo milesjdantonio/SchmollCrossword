@@ -812,7 +812,7 @@ const Bosses = (() => {
         }
         return p;
     }
-    let arenaEl = null, arenaRAF = 0;
+    let arenaEl = null, arenaRAF = 0, arenaKind = null;
     // fight: which fight this is; the arena only calms down (no rage, no phase chaos) when a new fight starts
     function arena(world, fight = world) {
         const b = info(world);
@@ -823,7 +823,7 @@ const Bosses = (() => {
         if (arenaEl.dataset.world !== world) {
             arenaEl.dataset.world = world;
             cancelAnimationFrame(arenaRAF);
-            arenaRAF = 0;                                       // this world's own weather (started below)
+            arenaRAF = 0; arenaKind = null;                     // this world's own weather (started below)
             arenaEl.style.setProperty("--a1", b.arena[0]);
             arenaEl.style.setProperty("--a2", b.arena[1]);
             arenaEl.style.setProperty("--boss", b.color);
@@ -852,12 +852,16 @@ const Bosses = (() => {
     }
     function startParticles(kind) {
         cancelAnimationFrame(arenaRAF);
+        arenaRAF = 0; arenaKind = kind;
+        if (!arenaEl || !arenaEl.isConnected || document.hidden || U.motion() === "still") return;
         const cv = arenaEl.querySelector(".ba-fx"), ctx = cv.getContext("2d");
         let parts = [], last = performance.now();
-        const pace = U.pacer();
-        const N = { rain: 75, wind: 12, sand: 60, stars: 85, dust: 28, snow: 55 }[kind] || 30;
+        const lite = U.motion() === "lite", pace = U.pacer(lite ? 30 : 60);
+        const baseN = { rain: 75, wind: 12, sand: 60, stars: 85, dust: 28, snow: 55 }[kind] || 30;
+        const N = lite ? Math.max(8, Math.round(baseN * 0.6)) : baseN;
         const loop = now => {
-            if (!arenaEl.isConnected || !(document.documentElement.classList.contains("in-boss") || arenaEl.classList.contains("cr-show"))) { arenaRAF = 0; return; }   // (cr-show: behind the credits)
+            if (!arenaEl.isConnected || !(document.documentElement.classList.contains("in-boss") || arenaEl.classList.contains("cr-show"))) { arenaRAF = 0; return; }
+            if (document.hidden || U.motion() === "still") { arenaRAF = 0; return; }
             arenaRAF = requestAnimationFrame(loop);
             if (!pace(now)) return;
             const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));      // a frame can be stamped just before "last": never step back
@@ -904,6 +908,19 @@ const Bosses = (() => {
         };
         arenaRAF = requestAnimationFrame(loop);
     }
+    function resumeArena() {
+        if (arenaEl && arenaKind && arenaEl.isConnected && !arenaRAF && !document.hidden && U.motion() !== "still" &&
+            (document.documentElement.classList.contains("in-boss") || arenaEl.classList.contains("cr-show"))) startParticles(arenaKind);
+    }
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { cancelAnimationFrame(arenaRAF); arenaRAF = 0; }
+        else resumeArena();
+    });
+    if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => {
+        if (key !== "effects") return;
+        cancelAnimationFrame(arenaRAF); arenaRAF = 0;
+        if (U.motion() !== "still") resumeArena();
+    });
     const enrage = on => arenaEl && arenaEl.classList.toggle("enraged", on);
 
     // ---------------------------------------------------------------------------------------------

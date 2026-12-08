@@ -1293,3 +1293,47 @@ The user: "dont work on all of these i just know you needed these details". Do t
 - **Videos:** yes, delete the old showreel videos and record one of the ability changes only.
 - **Boss sounds:** the user will say which are harsh. **Remove the secret doors on the parent islands** (asked later;
   which thing this is still needs checking: the gold ring that marks a world with a secret to find, or the warp gate).
+
+## Performance branch (`performance`, from major-update; the user, 2026-12-05: "constantly running at 120 fps, on my computer")
+The user wants all six options, in this order. Goal: 120 fps in menus, levels and the Atlas; 90-120 in boss fights; no stutters.
+- [x] 1. The overlay: `web/js/perf.js` (add `?perf` to the address; `?perf=0` turns it off; no cost otherwise). Shows fps, the
+      slowest 1%, JS time per animation loop (named file:line), elements, listeners, timers, memory; `Perf.report()` and
+      `Perf.history` (one row a second) for tests.
+- [ ] 4. Find what grows in a long session (the user noticed the drop): record a long boss fight with the overlay. Code inspection found and fixed a Rive follow-animation listener leak; the actual long-session browser recording is still pending.
+- [x] 2. One shared animation loop for the canvas systems: a single `requestAnimationFrame` clock, 6 ms shared budget, gameplay FX ahead of decorative Worlds, per-task 60/30 fps, and a one-frame deferral limit so decoration is never starved.
+- [x] 3. Automatic quality: Worlds already adapts scene resolution/frame rate; FX now also steps down its full-screen canvas resolution and future particle counts after sustained slow frames. Lite uses a 1x FX canvas and 45% particle count; Still suppresses effects/scene animation.
+- [ ] 5. Cut repaint work (per-letter repaints, shadows/blurs, hidden layers). The measured Void star repaint regression was already fixed in 7409a6e; FX canvas resizing now avoids reallocating an unchanged surface. Continue the broader repaint audit after a real browser trace.
+- [ ] 6. Heaviest canvases to a worker (only if the measurements say the main thread is the limit).
+The user explicitly approved browser measurements on 2026-12-06. This session has GitHub and CI access but no browser automation/browser-test tool, so a real boss-fight recording still needs to be made on the user's machine (or in a future browser-enabled session).
+- 2026-12-06: fixed a Rive follow-animation leak: stopping an animation now removes its scroll/resize listeners immediately and clears its duration timer.
+- 2026-12-06: improved `?perf` listener accounting (deduplicates by target/type/listener/capture; handles once and AbortSignal), added long-task totals, and made storage access safe when blocked.
+- 2026-12-06: added `src/test/js/perf.test.mjs` for listener counting, capture mode, once/abort cleanup, and the disabled-overlay path.
+- 2026-12-06: FX now adapts its own full-screen canvas resolution and future burst sizes after 46 consecutive slow frames; Lite uses a 1x canvas, and resizing no longer reallocates an unchanged canvas.
+- 2026-12-06: added `U.frames`, a shared 6 ms frame-budget scheduler; migrated Worlds and FX to it, with FX priority over the decorative world scene and fair deferral at a 30 fps floor. Rive still uses its runtime's internal animation loop.
+- 2026-12-06: added `src/test/js/frames.test.mjs` for 60/30 fps cadence, budget deferral/fairness, the 30 fps floor, cancellation, and self-finishing tasks.
+- The prior measured Void repaint fix (7409a6e) changed per-star twinkling to two fading SVG layers; the recorded result was about 105 fps instead of falling from about 105 to 66 over a phase.
+
+
+### 2026-12-06 full-codebase performance pass
+- [x] Campaign page: removed per-pointer-event `getBoundingClientRect()` reads and inherited CSS-variable updates across the large 3D stage; pointer tilt now updates the plane transform only, at up to 60 fps.
+- [x] Atlas: precomputed island hit-test order, cached host bounds and projected tag positions, and capped interaction/render updates at 60 fps. The map now pauses its RAF when the tab is hidden.
+- [x] Animation lifecycle: capped decorative canvas/DOM loops at 60 fps (Lite uses 30 fps where appropriate), paused hidden-tab work, resumed active effects on visibility changes, and stopped the How-To/Credits clocks while idle or paused.
+- [x] Companion rendering: `MateLooks` now iterates only visible companion icons when IntersectionObserver is available, rather than scanning every `.mate` element on each frame; its canvas loop is capped at 60 fps.
+- [x] Motion settings: `html[data-motion]` now reflects the effective setting (including OS reduced-motion preference), so existing Lite/Still CSS rules actually apply. Lite suppresses selected paint-heavy Ocean/Space and corruption effects.
+- [x] CSS: converted the Space scanline from `top` animation to compositor-friendly `transform`.
+- [x] Instrumentation: `?perf` now times event handlers (including pointer handlers), named shared-frame tasks, and API fetch/header plus response-body/JSON time. This fixes the earlier blind spot where `jsMs` did not include ordinary pointer event handlers.
+- [x] API responses: cached immutable shipped daily/campaign puzzle JSON and recently read generated puzzle JSON (validated by file timestamp and size, with a bounded saved-file cache). Existing leaderboard ranking and static-page caches remain in place.
+- [x] Added a saved-puzzle cache invalidation test. Latest CI run 47688620356 passed.
+- [ ] Browser validation after these changes: the 20-second campaign sample before the pointer fix fell from 119.5 to 47.8 fps while the mouse moved; JavaScript callback timing was only ~0.60 ms/frame because pointer handlers were not yet instrumented. Re-run on the updated branch and compare pointer-event time, frame p95/p99, and the `frame worlds` / `frame effects` / `raf atlas` callers.
+- [ ] Repeat the same controlled trace on the main menu, representative puzzle worlds, Atlas, collection, and a boss fight. Do not remove visual effects or move work to workers until the trace identifies a remaining bottleneck.
+- [ ] The site still loads many individual JS files up front; page-level code splitting/bundling is a separate startup optimization, not yet justified as a steady-state FPS fix.
+- WebGPU is not currently justified: there are still ordinary CSS/DOM/canvas and animation-lifecycle optimizations to measure first. Revisit only if browser traces show a sustained GPU/compositing bottleneck after these fixes.
+
+
+### 2026-12-06 additional shared-clock migration
+- Atlas no longer asks for a browser RAF callback on every display refresh: its 60 fps update task now uses `U.frames`, while the canvas retains its 30 fps ambient paint cadence. Hidden-tab and destroy cleanup cancel the shared task.
+- Campaign stage pointer tilt now uses the shared 60 fps task instead of repeatedly requesting RAF callbacks and discarding every other frame on high-refresh displays.
+- Migrated the active Spells, Mascot, Chaos boss-arena, and Journey animation loops to `U.frames`. Their existing 60 fps Full / 30 fps Lite cadence and visibility / reduced-motion behavior are preserved; gameplay effects and boss chaos are scheduled ahead of decorative mascot/Journey work.
+- These are code-level scheduling optimizations. The browser's real frame pacing, paint/composite cost, and long-session behavior still require actual browser traces; this session has no browser automation tool. Do not mark the browser-validation, broader repaint, or conditional worker items complete without those measurements.
+
+- Also moved the hover-only world-card previews and their 30 fps lazy preview-build queue onto the shared clock; campaign hero walks, road reveals, and visible companion portraits now use shared scheduled tasks rather than per-display-refresh RAF loops.

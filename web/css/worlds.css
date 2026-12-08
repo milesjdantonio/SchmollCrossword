@@ -180,10 +180,11 @@
     z-index: 3;
     height: 35%;
     background: linear-gradient(transparent, rgba(41, 230, 255, .1), transparent);
+    transform: translateY(0);
     animation: scan 5s linear infinite;
     pointer-events: none;
 }
-@keyframes scan { to { top: 110%; } }
+@keyframes scan { to { transform: translateY(429%); } }
 [data-world="space"] .cell { font-size: clamp(1.3rem, 7vw, 2.2rem); box-shadow: inset 0 0 0 1px rgba(41, 230, 255, .16); }
 [data-world="space"] .cell .ltr { text-shadow: 0 0 10px rgba(127, 251, 255, .85); }
 [data-world="space"] .cell.selected { box-shadow: inset 0 0 0 2px #29e6ff, 0 0 18px rgba(41, 230, 255, .6); animation: sp-pulse 1.4s ease-in-out infinite; }
@@ -196,10 +197,13 @@
 .space-const { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 3px rgba(127, 251, 255, .9)); }
 .const-line { fill: none; stroke: rgba(150, 245, 255, .6); stroke-width: .028; stroke-linecap: round; stroke-linejoin: round; }
 .const.grow .const-line { stroke-dasharray: 1; animation: draw .8s ease-out backwards; }
-.const-star { fill: #ffffff; transform-box: fill-box; transform-origin: center; animation: twinkle 2.6s ease-in-out infinite; }
-.const.grow .const-star { animation: star-pop .55s cubic-bezier(.2, 1.8, .4, 1) backwards, twinkle 2.6s ease-in-out infinite; }
+.const-star { fill: #ffffff; transform-box: fill-box; transform-origin: center; }
+.const.grow .const-star { animation: star-pop .55s cubic-bezier(.2, 1.8, .4, 1) backwards; }
+.space-const { animation: tw-layer 2.6s ease-in-out infinite; }
+.space-const.tw1 { animation-delay: -1.3s; }
 @keyframes star-pop { from { transform: scale(0) rotate(-90deg); } }
 @keyframes twinkle { 50% { transform: scale(.55) rotate(45deg); opacity: .7; } }
+@keyframes tw-layer { 50% { opacity: .55; } }
 .tc-space { background: radial-gradient(circle, rgba(10, 8, 40, .5), rgba(2, 0, 10, .85)); }
 .tcs-frame {
     position: relative;
@@ -942,6 +946,9 @@ svg.sq-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 10
 [data-world="ocean"] .cell.oc-done { background-image: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, .45) 35%, transparent 50%, rgba(255, 255, 255, .3) 65%, transparent 80%); background-size: 220% 100%; animation: caustic 4s linear infinite; }
 [data-world="ocean"][data-theme="dark"] .cell.oc-done { background-image: linear-gradient(115deg, transparent 20%, rgba(94, 240, 208, .16) 35%, transparent 50%, rgba(180, 140, 255, .14) 65%, transparent 80%); }
 @keyframes caustic { from { background-position: 0 0; } to { background-position: -220% 0; } }
+/* Lite keeps the solved sheen, but stops per-cell paint animations. */
+html[data-motion="lite"] [data-world="ocean"] .cell.oc-done,
+html[data-motion="lite"] [data-world="space"] .cell.selected { animation: none; }
 .board.oc-solved { box-shadow: 0 0 0 3px #ffd166, 0 0 36px rgba(255, 209, 102, .55), var(--board-shadow); }
 svg.oc-layer, svg.cd-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .oc-item-in { transform-box: fill-box; transform-origin: center; filter: drop-shadow(.005px .012px .008px rgba(0, 40, 80, .3)); }

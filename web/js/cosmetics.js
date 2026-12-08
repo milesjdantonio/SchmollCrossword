@@ -147,14 +147,28 @@ const Cosmetics = (() => {
         const el = lookIn(host);
         if (el && el.classList.contains("bl")) return BossLooks.follow(host);
         if (el && el.classList.contains("mate")) return MateLooks.follow(host);
+        const x = lookIn(host);
+        if (!x) return;
+        let rect = null, lastX = "", lastY = "", observer = null;
+        const measure = () => { const r = host.getBoundingClientRect(); rect = { left: r.left, top: r.top, width: r.width, height: r.height }; };
+        host.addEventListener("pointerenter", () => {
+            measure();
+            if (!observer && typeof ResizeObserver === "function") { observer = new ResizeObserver(measure); observer.observe(host); }
+        }, { passive: true });
         host.addEventListener("pointermove", e => {
-            const x = lookIn(host);
-            if (!x) return;
-            const r = host.getBoundingClientRect();
-            x.style.setProperty("--lx", ((e.clientX - r.left) / r.width - 0.5).toFixed(2));
-            x.style.setProperty("--ly", ((e.clientY - r.top) / r.height - 0.5).toFixed(2));
+            if (!rect || !rect.width || !rect.height) measure();
+            if (!rect || !rect.width || !rect.height) return;
+            const sx = ((e.clientX - rect.left) / rect.width - .5).toFixed(2);
+            const sy = ((e.clientY - rect.top) / rect.height - .5).toFixed(2);
+            if (sx === lastX && sy === lastY) return;
+            lastX = sx; lastY = sy;
+            x.style.setProperty("--lx", sx); x.style.setProperty("--ly", sy);
+        }, { passive: true });
+        host.addEventListener("pointerleave", () => {
+            if (observer) { observer.disconnect(); observer = null; }
+            rect = null; lastX = lastY = "";
+            x.style.removeProperty("--lx"); x.style.removeProperty("--ly");
         });
-        host.addEventListener("pointerleave", () => { const x = lookIn(host); if (x) { x.style.removeProperty("--lx"); x.style.removeProperty("--ly"); } });
     }
 
     // ---- letter treatments: name, font, weight, size, treatment (cosmetics.css .lfx-…), rarity ----

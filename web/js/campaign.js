@@ -621,10 +621,11 @@ const Campaign = (() => {
                 node.classList.toggle("left", ahead[0] < at[0] - 0.01);
                 node.classList.toggle("at-boss", level === 5 && e > 0.8);
                 placeHero(node, at);
-                if (k < 1 && node.isConnected && U.view() === "campaign") requestAnimationFrame(step);
-                else { heroWalking = false; drawHero(); done(); }
+                if (k < 1 && node.isConnected && U.view() === "campaign") return true;
+                heroWalking = false; drawHero(); done();
+                return false;
             };
-            requestAnimationFrame(step);
+            U.frames.add(step, 60, 1, "campaign-hero-walk");
         });
     }
     // the bosses you've beaten: each one gives your hero new parts (hero.js)
@@ -683,9 +684,11 @@ const Campaign = (() => {
                 const k = Math.min(1, (now - t0) / ms), d = roadPath(pts, i - 1 + (1 - Math.pow(1 - k, 3)));
                 $("#cm-road-done").setAttribute("d", d);
                 $("#cm-road-flow").setAttribute("d", d);
-                if (k < 1 && U.view() === "campaign" && data.section === si) requestAnimationFrame(step); else done();
+                if (k < 1 && U.view() === "campaign" && data.section === si) return true;
+                done();
+                return false;
             };
-            requestAnimationFrame(step);
+            U.frames.add(step, 60, 1, "campaign-road-reveal");
         });
         await walk;
         if (U.view() !== "campaign" || data.section !== si) return;
@@ -780,37 +783,48 @@ const Campaign = (() => {
     }
     // a small live portrait of a world's companion (it blinks and breathes while it's on the page)
     const portraits = new Set();
-    let portraitRaf = 0;
+    let portraitStop = null, portraitLast = 0;
+    const paintPortrait = (p, dt) => {
+        const g = p.cv.getContext("2d"), st = p.st, k = (p.size * 2) / 160;
+        st.t += dt; st.blinkIn -= dt;
+        if (st.blinkIn < 0) { st.blink = 1; st.blinkIn = 2.2 + Math.random() * 3; }
+        st.blink = Math.max(0, st.blink - dt * 7);
+        g.setTransform(k, 0, 0, k, 0, 0);
+        g.clearRect(0, 0, 160, 160);
+        try { p.w.mascot.draw(g, st); } catch (err) { /* a world without a drawable companion */ }
+    };
+    function portraitFrame(now) {
+        if (document.hidden || U.motion() === "still") { portraitStop = null; return false; }
+        const dt = Math.min(0.05, (now - portraitLast) / 1000);
+        portraitLast = now;
+        let seen = 0;
+        for (const p of portraits) {
+            if (!p.cv.isConnected && p.st.t > 1) { portraits.delete(p); continue; }
+            if (view.hidden && view.contains(p.cv)) continue;       // on the map's page, and the map isn't showing
+            seen++;
+            paintPortrait(p, dt);
+        }
+        if (seen) return true;
+        portraitStop = null;
+        return false;
+    }
+    function wakePortraits() {
+        if (!portraitStop && !document.hidden && U.motion() !== "still") {
+            portraitLast = performance.now();
+            portraitStop = U.frames.add(portraitFrame, 60, 2, "campaign-portraits");
+        }
+    }
+    function stopPortraits() { if (portraitStop) portraitStop(); portraitStop = null; }
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden) stopPortraits(); else wakePortraits(); });
+    if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => { if (key === "effects") { if (U.motion() === "still") stopPortraits(); else wakePortraits(); } });
     function portrait(worldId, size = 52) {
         const cv = U.el("canvas", { class: "dk-companion", width: size * 2, height: size * 2, style: { width: size + "px", height: size + "px" }, "aria-hidden": "true" });
         const w = Worlds.byId[worldId];
         if (!w || !w.mascot) return cv;
-        portraits.add({ cv, w, size, st: { t: Math.random() * 3, blink: 0, mood: "happy", look: 0, talk: 0, excite: 0, hop: 0, blinkIn: 1 + Math.random() * 3 } });
-        const paint = (p, dt) => {
-            const g = p.cv.getContext("2d"), st = p.st, k = (p.size * 2) / 160;
-            st.t += dt; st.blinkIn -= dt;
-            if (st.blinkIn < 0) { st.blink = 1; st.blinkIn = 2.2 + Math.random() * 3; }
-            st.blink = Math.max(0, st.blink - dt * 7);
-            g.setTransform(k, 0, 0, k, 0, 0);
-            g.clearRect(0, 0, 160, 160);
-            try { p.w.mascot.draw(g, st); } catch (err) { /* a world without a drawable companion */ }
-        };
-        for (const p of portraits) if (p.cv === cv) paint(p, 0);
-        if (!portraitRaf && U.motion() !== "still") {
-            let last = performance.now();
-            portraitRaf = requestAnimationFrame(function loop(now) {
-                const dt = Math.min(0.05, (now - last) / 1000);
-                last = now;
-                let seen = 0;
-                for (const p of portraits) {
-                    if (!p.cv.isConnected && p.st.t > 1) { portraits.delete(p); continue; }
-                    if (view.hidden && view.contains(p.cv)) continue;       // on the map's page, and the map isn't showing
-                    seen++;
-                    paint(p, dt);
-                }
-                portraitRaf = seen ? requestAnimationFrame(loop) : 0;       // (the next portrait made starts it again)
-            });
-        }
+        const p = { cv, w, size, st: { t: Math.random() * 3, blink: 0, mood: "happy", look: 0, talk: 0, excite: 0, hop: 0, blinkIn: 1 + Math.random() * 3 } };
+        portraits.add(p);
+        paintPortrait(p, 0);
+        wakePortraits();
         return cv;
     }
     const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -1554,6 +1568,7 @@ const Campaign = (() => {
         root.classList.toggle("in-level", view === "level");
         if (view !== "level") { hidePanel(); Corruption.pause(); Sound.levelSong(null, { fade: 1 }); musicCtl.hidden = true; }
         if (view !== "campaign") closeAtlas(true);
+        if (view !== "campaign") resetLean();
         if (view === "campaign") showMap();
         else if (view === "level") {
             if (!data.playing) { location.replace("#campaign"); return false; }
@@ -3738,13 +3753,14 @@ const Campaign = (() => {
         const it = INTERCEPT[mv.kind] && { ...INTERCEPT[mv.kind], ...(surged(f.world) ? { hits: 1 } : {}) };
         if (!it || f.windup < 1) return;                // Silent Wings: no warning, no target
         let left = it.hits, p = randomSpot(), a = Math.random() * Math.PI * 2, prev = performance.now();
-        const speed = 45 + (f.si || 0) * 9;
+        const speed = 45 + (f.si || 0) * 9, pace = U.pacer(60);
         const el = U.el("button", { type: "button", class: "counter-target look-" + it.look, "aria-label": "Counter: click the " + LOOK_NAME[it.look], title: "Click the " + LOOK_NAME[it.look],
             style: { "--c": bossOf(f.world).color },
             html: `<svg viewBox="0 0 64 64" aria-hidden="true">${ICON[it.look] || ICON.target}</svg><span class="ct-label">${it.hits > 1 ? `×${it.hits}` : "Click!"}</span><i class="ct-ring"></i>` });
         const place = () => { el.style.left = p.x.toFixed(1) + "px"; el.style.top = p.y.toFixed(1) + "px"; };
         const drift = now => {
             if (!el.isConnected) return;
+            if (!pace(now)) { requestAnimationFrame(drift); return; }
             const dt = Math.min(0.05, (now - prev) / 1000), m = 20 + TARGET / 2;
             prev = now;
             a += (Math.random() - 0.5) * 3 * dt;
@@ -4587,16 +4603,18 @@ const Campaign = (() => {
     }
     // A thieving squirrel doesn't glide: it sprints in short, crooked dashes, freezes to look about, and bolts away from
     // the mouse (it tires near it, so it can still be caught)
-    let pointer = { x: -999, y: -999 };
-    addEventListener("pointermove", e => { pointer = { x: e.clientX, y: e.clientY }; }, { passive: true });
+    const pointer = { x: -999, y: -999 };
+    addEventListener("pointermove", e => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
     function runSquirrel(b) {
         if (!b.el.isConnected) return;
         const q = U.center(b.el), m = 46, pos = { x: q.x, y: q.y };
         let a = Math.random() * Math.PI * 2, prev = performance.now(), state = "dash", left = 0.5, speed = 320, scared = 0;
+        const pace = U.pacer(60);
         b.el.classList.remove("swoop"); b.el.classList.add("flying");
         b.bolt = () => { state = "dash"; left = 0.4; speed = 520; a = Math.atan2(pos.y - pointer.y, pos.x - pointer.x) + (Math.random() - 0.5) * 2.4; };
         const step = now => {
             if (!b.held || !b.el.isConnected) return;
+            if (!pace(now)) { requestAnimationFrame(step); return; }
             const dt = Math.min(0.05, (now - prev) / 1000);
             prev = now;
             const dx = pos.x - pointer.x, dy = pos.y - pointer.y, near = Math.hypot(dx, dy) < 160;
@@ -4627,9 +4645,11 @@ const Campaign = (() => {
         const q = U.center(b.el), m = 46;
         const pos = { x: q.x, y: q.y }, speed = 0.75 * (45 + (b.f.si || 0) * 9);
         let a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, prev = performance.now();
+        const pace = U.pacer(60);
         b.el.classList.remove("swoop"); b.el.classList.add("flying");
         const step = now => {
             if (!b.held || !b.el.isConnected) return;
+            if (!pace(now)) { requestAnimationFrame(step); return; }
             const dt = Math.min(0.05, (now - prev) / 1000);
             prev = now;
             a += (Math.random() - 0.5) * 2.6 * dt;                     // a lazy, wandering course
@@ -6829,21 +6849,43 @@ const Campaign = (() => {
     pageEl.addEventListener("click", e => {
         if (phone.matches && (e.target === pageEl || e.target.closest(".dk-title, .dk-folio, .dk-kicker, .dk-facts"))) pageEl.classList.toggle("up");
     });
-    // the island turns a little with the pointer (eased, so it glides)
-    const lean = { x: 0, y: 0, tx: 0, ty: 0, raf: 0 };
-    function leanStep() {
-        lean.x += (lean.tx - lean.x) * 0.09; lean.y += (lean.ty - lean.y) * 0.09;
-        stage.style.setProperty("--lx", lean.x.toFixed(4));
-        stage.style.setProperty("--ly", lean.y.toFixed(4));
-        lean.raf = Math.abs(lean.tx - lean.x) + Math.abs(lean.ty - lean.y) > 0.002 && U.view() === "campaign" ? requestAnimationFrame(leanStep) : 0;
+    // The island leans toward the pointer. Keep the changing transform on the plane itself:
+    // changing inherited --rx/--rz variables on the stage restyled every stop, prop, gate and hero.
+    const lean = { x: 0, y: 0, tx: 0, ty: 0, stopFrame: null };
+    const leanPlane = document.getElementById("cm-plane");
+    let stageRect = null;
+    function measureStage() {
+        const r = stage.getBoundingClientRect();
+        stageRect = { left: r.left, top: r.top, width: r.width, height: r.height };
     }
-    const leanTo = (x, y) => { lean.tx = x; lean.ty = y; if (!lean.raf) lean.raf = requestAnimationFrame(leanStep); };
+    function resetLean() {
+        lean.x = lean.y = lean.tx = lean.ty = 0;
+        if (lean.stopFrame) lean.stopFrame();
+        lean.stopFrame = null;
+        if (leanPlane) leanPlane.style.removeProperty("transform");
+    }
+    function leanStep() {
+        if (U.view() !== "campaign" || U.motion() === "still") { lean.stopFrame = null; resetLean(); return false; }
+        lean.x += (lean.tx - lean.x) * 0.09; lean.y += (lean.ty - lean.y) * 0.09;
+        if (leanPlane) leanPlane.style.transform = `rotateX(${(57 - lean.y * 5).toFixed(3)}deg) rotateZ(${(-lean.x * 8).toFixed(3)}deg)`;
+        const keep = Math.abs(lean.tx - lean.x) + Math.abs(lean.ty - lean.y) > 0.002;
+        if (!keep) lean.stopFrame = null;
+        return keep;
+    }
+    const leanTo = (x, y) => {
+        lean.tx = x; lean.ty = y;
+        if (!lean.stopFrame) lean.stopFrame = U.frames.add(leanStep, 60, 1, "campaign-tilt");
+    };
+    stage.addEventListener("pointerenter", measureStage, { passive: true });
     stage.addEventListener("pointermove", e => {
         if (e.pointerType !== "mouse" || U.motion() !== "full") return;
-        const r = stage.getBoundingClientRect();
-        leanTo((e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5);
-    });
+        if (!stageRect || !stageRect.width || !stageRect.height) measureStage();
+        if (!stageRect || !stageRect.width || !stageRect.height) return;
+        leanTo((e.clientX - stageRect.left) / stageRect.width - 0.5, (e.clientY - stageRect.top) / stageRect.height - 0.5);
+    }, { passive: true });
     stage.addEventListener("pointerleave", () => leanTo(0, 0));
+    if (typeof ResizeObserver === "function") new ResizeObserver(measureStage).observe(stage);
+    addEventListener("resize", measureStage, { passive: true });
     // the page is a sheet on a phone
     phone.addEventListener("change", () => { if (onStage()) { drawStage(); drawPage(); } });
 

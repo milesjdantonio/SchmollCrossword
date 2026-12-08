@@ -52,8 +52,11 @@ const Story = (() => {
         fit();
         for (let i = 0; i < 70; i++) dots.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, v: 8 + Math.random() * 20, s: 1 + Math.random() * 2, ch: letters && Math.random() < 0.45 ? String.fromCharCode(65 + Math.floor(Math.random() * 26)) : null, ph: Math.random() * 6 });
         let raf = 0, last = performance.now();
+        const pace = U.pacer(60);
         const loop = now => {
-            if (!el.isConnected) return;
+            raf = 0;
+            if (!el.isConnected || document.hidden || still()) return;
+            if (!pace(now)) { raf = requestAnimationFrame(loop); return; }
             raf = requestAnimationFrame(loop);
             const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
             ctx.clearRect(0, 0, cv.width, cv.height);
@@ -66,8 +69,13 @@ const Story = (() => {
                 else { ctx.beginPath(); ctx.arc(d.x, d.y, d.s, 0, 7); ctx.fill(); }
             }
         };
-        if (!still()) raf = requestAnimationFrame(loop);
-        return () => cancelAnimationFrame(raf);
+        const visibility = () => {
+            if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+            else if (el.isConnected && !still() && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
+        };
+        document.addEventListener("visibilitychange", visibility);
+        if (!still() && !document.hidden) raf = requestAnimationFrame(loop);
+        return () => { cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", visibility); };
     }
     // a leaf flying from one point to another, flipping over as it goes (Web Animations)
     function flyLeaf(leaf, from, to, ms = 1200, spin = 1) {

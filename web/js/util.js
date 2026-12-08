@@ -263,20 +263,31 @@ const U = (() => {
     // ---------------------------------------------------------------------------------------------
     const CONTACT = "schmollcrossword@gmail.com";
     async function fetchJson(url, opts) {
+        const perf = typeof window !== "undefined" && window.Perf;
+        const endpoint = perf ? String(url).split("?")[0] : "";
+        const started = perf ? performance.now() : 0;
         let r;
         try {
             r = await fetch(url, opts);
         } catch (e) {
+            if (perf) perf.measure("fetch " + endpoint, performance.now() - started);
             throw Object.assign(new Error(navigator.onLine === false ? "offline" : "network"), { offline: navigator.onLine === false, network: true });
         }
+        if (perf) perf.measure("fetch " + endpoint, performance.now() - started);
         if (!r.ok) {
             const err = Object.assign(new Error("the server answered " + r.status), { status: r.status, retryAfter: parseInt(r.headers.get("Retry-After"), 10) || 0 });
+            const bodyAt = perf ? performance.now() : 0;
             try { const j = await r.json(); err.reason = j.error || j.message || ""; } catch (e) { /* not JSON */ }
+            if (perf) perf.measure("response " + endpoint, performance.now() - bodyAt);
             throw err;
         }
+        const bodyAt = perf ? performance.now() : 0;
         try {
-            return await r.json();
+            const json = await r.json();
+            if (perf) perf.measure("response " + endpoint, performance.now() - bodyAt);
+            return json;
         } catch (e) {
+            if (perf) perf.measure("response " + endpoint, performance.now() - bodyAt);
             throw Object.assign(new Error("a damaged answer"), { status: 0 });
         }
     }
@@ -364,7 +375,65 @@ const U = (() => {
         };
     }
 
-    return { pacer, $, $$, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, view, debounce, center, ask, pin, zoom, dialog,
+    // One requestAnimationFrame clock for the app's canvas systems. Each task has its own frame rate and
+    // priority; decorative work is deferred when the shared 6 ms frame budget is used up.
+    const frames = (() => {
+        const tasks = new Map(), ordered = [], due = [];
+        let nextId = 0, raf = 0;
+        const remove = task => {
+            tasks.delete(task.id);
+            const i = ordered.indexOf(task);
+            if (i >= 0) ordered.splice(i, 1);
+        };
+        const schedule = () => { if (!raf && tasks.size) raf = requestAnimationFrame(tick); };
+        function tick(now) {
+            raf = 0;
+            due.length = 0;
+            for (const task of ordered) if (tasks.has(task.id) && now + 1 >= task.next) due.push(task);
+            const start = performance.now();
+            for (const task of due) {
+                if (!tasks.has(task.id)) continue;
+                if (performance.now() - start >= 6 && task.step < 1000 / 30 - 0.1 && task.skips < 1) {
+                    task.skips++;
+                    task.next = now + task.step;
+                    continue;                 // don't let a busy gameplay frame starve decoration forever
+                }
+                task.skips = 0;
+                const gap = task.last ? now - task.last : 0;
+                task.last = now;
+                task.next = now + task.step;
+                const taskStart = performance.now();
+                let keep = false;
+                try { keep = task.fn(now, gap) !== false; }
+                catch (err) { console.error("frame task", err); }
+                finally {
+                    const perf = typeof window !== "undefined" && window.Perf;
+                    if (perf && typeof perf.measure === "function") perf.measure("frame " + task.label, performance.now() - taskStart);
+                }
+                if (!keep) remove(task);
+            }
+            due.length = 0;                         // release finished task closures if the clock becomes idle
+            schedule();
+        }
+        function add(fn, fps = 60, priority = 0, label = "task") {
+            const id = ++nextId;
+            const task = { id, fn, step: 1000 / Math.max(1, Math.min(120, fps)), priority, label, next: 0, last: 0, skips: 0 };
+            tasks.set(id, task);
+            ordered.push(task);
+            ordered.sort((a, b) => a.priority - b.priority);
+            schedule();
+            let active = true;
+            return () => {
+                if (!active) return;
+                active = false;
+                remove(task);
+                if (!tasks.size && raf) { cancelAnimationFrame(raf); raf = 0; }
+            };
+        }
+        return { add, get size() { return tasks.size; } };
+    })();
+
+    return { pacer, frames, $, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, view, debounce, center, ask, pin, zoom, dialog,
         CONTACT, fetchJson, describe, failCard, icon, need };
 })();
 

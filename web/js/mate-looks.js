@@ -234,9 +234,9 @@ const MateLooks = (() => {
     const still = () => typeof U !== "undefined" && U.motion && U.motion() === "still";
     const wants = el => {
         const v = el._mate;
-        if (!v || !v.seen) return false;
+        if (!v || !v.seen || still() || (typeof document !== "undefined" && document.hidden)) return false;
         if (v.popAt != null) return true;
-        return !v.hidden && !still() && !document.hidden && (el.classList.contains("live") || !!el.closest(HOVER));
+        return !v.hidden && (el.classList.contains("live") || !!el.closest(HOVER));
     };
     function paint(el, now) {
         const v = el._mate, cv = v && v.cv;
@@ -257,16 +257,23 @@ const MateLooks = (() => {
         (v.banner ? drawBanner : drawIcon)(g, v, v.w, v.h, u, t, pop);
     }
     let raf = 0, idle = 0;
+    const visible = new Set(), pace = typeof U !== "undefined" && U.pacer ? U.pacer(60) : () => true;
     function frame(now) {
+        if (!pace(now)) { raf = requestAnimationFrame(frame); return; }
         let busy = 0;
-        for (const el of document.getElementsByClassName("mate")) {
+        const items = sights ? visible : document.getElementsByClassName("mate");
+        for (const el of items) {
+            if (!el.isConnected) { visible.delete(el); continue; }
             if (wants(el)) { busy++; el._mate.moving = true; paint(el, now); }
             else if (el._mate && el._mate.moving) { el._mate.moving = false; paint(el); }
         }
         idle = busy ? 0 : idle + 1;
         raf = idle < 20 ? requestAnimationFrame(frame) : 0;
     }
-    function wake() { idle = 0; if (!raf) raf = requestAnimationFrame(frame); }
+    function wake() {
+        if (still() || (typeof document !== "undefined" && document.hidden)) return;
+        idle = 0; if (!raf) raf = requestAnimationFrame(frame);
+    }
     // a picture is painted when it gets a size, and watched while it's on screen
     const sizes = typeof ResizeObserver !== "undefined" ? new ResizeObserver(list => {
         for (const e of list) {
@@ -276,13 +283,25 @@ const MateLooks = (() => {
         }
     }) : null;
     const sights = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(list => {
-        for (const e of list) { e.target._mate.seen = e.isIntersecting; if (e.isIntersecting) wake(); }
+        for (const e of list) {
+            e.target._mate.seen = e.isIntersecting;
+            if (e.isIntersecting) { visible.add(e.target); wake(); }
+            else { visible.delete(e.target); if (e.target._mate.moving) { e.target._mate.moving = false; paint(e.target); } }
+        }
     }) : null;
     if (typeof document !== "undefined" && document.addEventListener) {
         const over = e => { if (e.target instanceof Element && e.target.closest(HOVER)) wake(); };
         document.addEventListener("pointerover", over, { passive: true });
         document.addEventListener("focusin", over);
-        document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+            else wake();
+        });
+        if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => {
+            if (key !== "effects") return;
+            if (still()) { cancelAnimationFrame(raf); raf = 0; }
+            else wake();
+        });
         // companions drawn before their fonts and worlds were ready are painted again
         document.addEventListener("schmoll:look", () => wake());
     }
@@ -312,15 +331,31 @@ const MateLooks = (() => {
     }
     // it watches the pointer and leans toward it
     function follow(host) {
+        const el = host.querySelector(".mate");
+        if (!el) return;
+        let rect = null, lastX = "", lastY = "", observer = null;
+        const measure = () => { const r = host.getBoundingClientRect(); rect = { left: r.left, top: r.top, width: r.width, height: r.height }; };
+        host.addEventListener("pointerenter", () => {
+            measure();
+            if (!observer && typeof ResizeObserver === "function") { observer = new ResizeObserver(measure); observer.observe(host); }
+        }, { passive: true });
         host.addEventListener("pointermove", e => {
-            const el = host.querySelector(".mate");
-            if (!el || !el._mate) return;
-            const r = host.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+            if (!el._mate) return;
+            if (!rect || !rect.width || !rect.height) measure();
+            if (!rect || !rect.width || !rect.height) return;
+            const x = (e.clientX - rect.left) / rect.width - .5, y = (e.clientY - rect.top) / rect.height - .5;
+            const sx = x.toFixed(2), sy = y.toFixed(2);
+            if (sx === lastX && sy === lastY) return;
+            lastX = sx; lastY = sy;
             el._mate.lx = x;
-            el.style.setProperty("--lx", x.toFixed(2)); el.style.setProperty("--ly", y.toFixed(2));
+            el.style.setProperty("--lx", sx); el.style.setProperty("--ly", sy);
             wake();
+        }, { passive: true });
+        host.addEventListener("pointerleave", () => {
+            if (observer) { observer.disconnect(); observer = null; }
+            rect = null; lastX = lastY = "";
+            if (el._mate) { el._mate.lx = null; el.style.removeProperty("--lx"); el.style.removeProperty("--ly"); }
         });
-        host.addEventListener("pointerleave", () => { const el = host.querySelector(".mate"); if (el && el._mate) { el._mate.lx = null; el.style.removeProperty("--lx"); el.style.removeProperty("--ly"); } });
     }
 
     return { MATES: M, icon, banner, burst, follow, hidden, wake, paint };

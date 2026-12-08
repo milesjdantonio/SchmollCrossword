@@ -699,7 +699,9 @@
     // The board: holographic squares; finished words become constellations
     // ---------------------------------------------------------------------------------------------
     const board = (() => {
-        let layer = null, stars = new Map(), seed = 1;
+        // Two SVG layers, so the stars can twinkle in two alternating groups by fading the whole layer: an animation on
+        // every star repainted the glowing layer (a drop-shadow) every frame, slower the more words were done.
+        let layers = null, stars = new Map(), seed = 1;
         const rnd = (...k) => { let h = seed; for (const v of k) { h = Math.imul(h ^ v, 2654435761); h ^= h >>> 13; } return (h >>> 0) / 4294967296; };
         // each square's star sits at a random (but fixed) spot around its letter
         function spot(r, c) {
@@ -708,9 +710,12 @@
         }
         function update(game, boardEl) {
             const size = game.puzzle.size;
-            if (!layer || !boardEl.contains(layer)) {
-                layer = U.svg("svg", { class: "space-const", viewBox: `0 0 ${size} ${size}`, preserveAspectRatio: "none", "aria-hidden": "true" });
-                boardEl.appendChild(layer);
+            if (!layers || !boardEl.contains(layers[0])) {
+                layers = [0, 1].map(k => {
+                    const l = U.svg("svg", { class: "space-const tw" + k, viewBox: `0 0 ${size} ${size}`, preserveAspectRatio: "none", "aria-hidden": "true" });
+                    boardEl.appendChild(l);
+                    return l;
+                });
                 stars = new Map();
                 seed = U.hash(game.puzzle.seed + game.puzzle.mode);
             }
@@ -723,7 +728,7 @@
                 full.add(key);
                 if (stars.has(key)) continue;
                 const pts = cells.map(([r, c]) => spot(r, c));
-                const gEl = U.svg("g", { class: "const grow" }, layer);
+                const gEl = U.svg("g", { class: "const grow" }, layers[stars.size % 2]);
                 U.svg("polyline", { points: pts.map(p => p.join(",")).join(" "), pathLength: 1, class: "const-line" }, gEl);
                 pts.forEach(([x, y], i) => {
                     const st = U.svg("g", { transform: `translate(${x} ${y})` }, gEl);
@@ -745,7 +750,7 @@
                 FX.ring({ x: p.x, y: p.y, color: "#7ffbff", r0: 4, r1: p.w * 0.7, dur: 0.5, width: 3 });
             }, i * 55));
         }
-        function clear() { if (layer) layer.remove(); layer = null; stars = new Map(); }
+        function clear() { if (layers) layers.forEach(l => l.remove()); layers = null; stars = new Map(); }
         return { update, type, wordDone, clear };
     })();
 

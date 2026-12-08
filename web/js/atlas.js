@@ -24,6 +24,7 @@ const AtlasView = (() => {
     const TILT = 54 * Math.PI / 180, COS = Math.cos(TILT), SIN = Math.sin(TILT), PERSP = 2600;
     const ZMAX = 2.3;
     const SIZES = [48, 96, 160, 256, 400, 640];          // the widths (in device pixels) a picture is cached at
+    const FOG_PUFFS = [[-70, -50, 120], [60, -80, 110], [0, 10, 130], [-50, 60, 95], [70, 40, 100]];
 
     // ---- colours ----
     const hex = h => { const n = parseInt(h.slice(1), 16); return h.length === 4 ? [((n >> 8) & 15) * 17, ((n >> 4) & 15) * 17, (n & 15) * 17] : [n >> 16, (n >> 8) & 255, n & 255]; };
@@ -145,8 +146,24 @@ const AtlasView = (() => {
         tags.className = "at-tags";
         host.append(canvas, tags);
         const cam = { x: W / 2, y: H / 2, z: 1, tx: W / 2, ty: H / 2, tz: 1 };
-        let vw = 1, vh = 1, dpr = 1, raf = 0, alive = true, focusI = -1, hoverI = -1, born = performance.now();
-        const islands = opts.islands.map((d, n) => ({ ...d, n, hover: 0, outline: blob(d.seed ?? n, d.rock ? 0.06 : 0.1) }));
+        let vw = 1, vh = 1, dpr = 1, stopFrame = null, alive = true, focusI = -1, hoverI = -1, born = performance.now();
+        const islands = opts.islands.map((d, n) => {
+            const hillRGB = hex(d.hill), groundRGB = hex(d.ground);
+            const things = [];
+            for (const p of d.props || []) things.push({ y: p.oy, type: "prop", value: p });
+            if (d.boss) things.push({ y: -40, type: "boss" });
+            if (d.gate) things.push({ y: -10, type: "gate" });
+            if (d.hero) things.push({ y: 60, type: "hero" });
+            things.sort((a, b) => a.y - b.y);
+            return {
+                ...d, n, hover: 0, outline: blob(d.seed ?? n, d.rock ? 0.06 : 0.1),
+                hillRGB, groundRGB, hillDull: dull(hillRGB), groundDull: dull(groundRGB),
+                pathRGB: d.path ? hex(d.path) : null, things
+            };
+        });
+        // The islands never change their sea-coordinate order; don't allocate and sort on every paint or pointer event.
+        const drawOrder = islands.slice().sort((a, b) => a.y - b.y);
+        const hitOrder = islands.slice().sort((a, b) => b.y - a.y);
 
         // ---- the camera ----
         // the middle of the view (where the camera's point is drawn) and the point the sea vanishes toward
@@ -347,8 +364,8 @@ const AtlasView = (() => {
             g.translate(0, (1 - e) * 60 * cam.z);
             if (flat) { drawPlace(d, t); g.restore(); return; }
             const RX = d.rock ? 90 : d.small ? 125 : 190, RY = d.rock ? 76 : d.small ? 105 : 160;
-            const hill = hex(d.hill), ground = hex(d.ground), shut = !d.open && !d.rock;
-            const h2 = shut ? dull(hill) : hill, g2 = shut ? dull(ground) : ground;
+            const hill = d.hillRGB, ground = d.groundRGB, shut = !d.open && !d.rock;
+            const h2 = shut ? d.hillDull : hill, g2 = shut ? d.groundDull : ground;
             // its glow on the water
             if (!shut) radial(ellipseAt(d.x, d.y, RX * 1.8, RY * 1.8, -70), [[0, css(mix(ground, [0, 0, 0], 0), 0.35)], [1, css(ground, 0)]]);
             if (d.n === focusI) radial(ellipseAt(d.x, d.y, RX * 1.45, RY * 1.45), [[0.55, "rgba(255, 236, 170, .55)"], [1, "rgba(255, 236, 170, 0)"]]);
@@ -377,7 +394,7 @@ const AtlasView = (() => {
                 if (d.n === focusI) { g.lineWidth = Math.max(1.5, 10 * top.s); g.strokeStyle = "rgba(255, 255, 255, .5)"; trace(d, RX * 1.06, RY * 1.06); g.stroke(); }
             }
             // a bit of road across its top
-            if (!d.rock) line([[d.x - 106, d.y + 22], [d.x - 10, d.y + 14], [d.x + 91, d.y - 6]], Math.max(1, 12 * (top ? top.s : 1)), css(hex(d.path), shut ? 0.35 : 0.9));
+            if (!d.rock) line([[d.x - 106, d.y + 22], [d.x - 10, d.y + 14], [d.x + 91, d.y - 6]], Math.max(1, 12 * (top ? top.s : 1)), css(d.pathRGB, shut ? 0.35 : 0.9));
             // where you are: a ring that keeps spreading
             if (d.here && top) {
                 const k = still() ? 0.5 : ((t / 2000) % 1);
@@ -391,19 +408,21 @@ const AtlasView = (() => {
                 radial(ellipseAt(d.x + drift, d.y - Math.abs(drift) * 0.35, 260, 200, 26), [[0, "rgba(220, 215, 240, .5)"], [1, "rgba(220, 215, 240, 0)"]], 0.9);
             }
             // what stands on it, back to front: scenery behind the boss, the boss (and its page), the rest, the hero
-            const things = [];
-            for (const p of d.props || []) things.push({ y: p.oy, draw: () => stand(p.key, p.svg, d.x + p.ox, d.y + p.oy, 74 * p.k) });
-            if (d.boss) things.push({ y: -40, draw: () => drawBoss(d, t) });
-            if (d.gate) things.push({ y: -10, draw: () => { d.box = stand(d.gateKey, d.gate, d.x, d.y - 10, 110, "", 1 + d.hover * 0.1, false); } });
-            if (d.hero) things.push({ y: 60, draw: () => stand(d.heroKey, d.hero, d.x - 130, d.y + 60, 100) });
-            things.sort((a, b) => a.y - b.y).forEach(x => x.draw());
+            for (const thing of d.things) {
+                if (thing.type === "prop") {
+                    const p = thing.value;
+                    stand(p.key, p.svg, d.x + p.ox, d.y + p.oy, 74 * p.k);
+                } else if (thing.type === "boss") drawBoss(d, t);
+                else if (thing.type === "gate") d.box = stand(d.gateKey, d.gate, d.x, d.y - 10, 110, "", 1 + d.hover * 0.1, false);
+                else if (thing.type === "hero") stand(d.heroKey, d.hero, d.x - 130, d.y + 60, 100);
+            }
             g.restore();
         }
         // a place on the map: a marker under it, a ring where you are, fog over somewhere not reached yet
         function drawPlace(d, t) {
             const shut = !d.open && !d.rock, r = d.rock ? 46 : d.small ? 60 : 80, c = project(d.x, d.y);
             if (!c) return;
-            const s = c.s, ground = hex(d.ground);
+            const s = c.s, ground = d.groundRGB;
             radial({ x: c.x, y: c.y, rx: r * 1.9 * s, ry: r * 1.9 * s }, [[0, css(ground, shut ? 0.15 : 0.55)], [1, css(ground, 0)]]);
             // a world with a secret still to find: its country glows gold, a solid gold ring round its base with a bright
             // shine sweeping round it, sparkles circling, and a ring that keeps spreading out
@@ -447,7 +466,7 @@ const AtlasView = (() => {
             // fog over a land you haven't reached: soft cloud you can just see through
             if (shut) {
                 const drift = still() ? 0 : Math.sin(t / 7000 * Math.PI + d.n) * 20;
-                for (const [dx, dy, rr] of [[-70, -50, 120], [60, -80, 110], [0, 10, 130], [-50, 60, 95], [70, 40, 100]])
+                for (const [dx, dy, rr] of FOG_PUFFS)
                     radial({ x: c.x + (dx + drift) * s, y: c.y + (dy - 40) * s, rx: rr * s, ry: rr * 0.7 * s }, [[0, "rgba(246, 240, 226, .5)"], [1, "rgba(246, 240, 226, 0)"]]);
             }
         }
@@ -518,8 +537,11 @@ const AtlasView = (() => {
             return { el: b, last: "" };
         });
         // (a plate behind the page of the atlas is hidden: it couldn't be pressed there)
+        let tagsCamX = NaN, tagsCamY = NaN, tagsCamZ = NaN, tagsW = 0, tagsH = 0, tagsRight = NaN, tagsBottom = NaN;
         function placeTags() {
             const ins = opts.insets ? opts.insets() : { right: 0, bottom: 0 };
+            if (cam.x === tagsCamX && cam.y === tagsCamY && cam.z === tagsCamZ && vw === tagsW && vh === tagsH && ins.right === tagsRight && ins.bottom === tagsBottom) return false;
+            tagsCamX = cam.x; tagsCamY = cam.y; tagsCamZ = cam.z; tagsW = vw; tagsH = vh; tagsRight = ins.right; tagsBottom = ins.bottom;
             islands.forEach((d, n) => {
                 const t = plates[n];
                 if (!t) return;
@@ -534,6 +556,7 @@ const AtlasView = (() => {
                 t.el.style.zIndex = String(Math.round(p.y));
                 t.el.classList.toggle("far", p.s < 0.42);
             });
+            return true;
         }
 
         // ---- where you are: a pin with your hero's face that stays the same size at any width, and the spotlight ----
@@ -624,16 +647,19 @@ const AtlasView = (() => {
             F = frame();
             drawSea(still() ? 0 : t);
             drawRoad(t);
-            const order = islands.map(d => d).sort((a, b) => a.y - b.y);
-            for (const d of order) drawIsland(d, t);
-            placeTags();
-            placePin();
+            for (const d of drawOrder) drawIsland(d, t);
+            if (placeTags()) placePin();
             drawSpot(t);
         }
         // one frame: ease the camera toward its target, draw, and keep going while something moves
         function step(t) {
-            raf = 0;
-            if (!alive) return;
+            if (!alive || document.hidden) { stopFrame = null; return false; }
+            if (hoverPending && !drag && !pinch) {
+                hoverPending = false;
+                const d = hit(hoverClientX - hostRect.left, hoverClientY - hostRect.top);
+                const i = d ? d.n : -1;
+                if (i !== hoverI) { hoverI = i; host.classList.toggle("over", i >= 0); }
+            }
             const k = still() ? 1 : drag ? 1 : 0.14;
             cam.x += (cam.tx - cam.x) * k; cam.y += (cam.ty - cam.y) * k; cam.z += (cam.tz - cam.z) * k;
             let busy = Math.abs(cam.tx - cam.x) + Math.abs(cam.ty - cam.y) > 0.3 || Math.abs(cam.tz - cam.z) > 0.0015;
@@ -666,8 +692,12 @@ const AtlasView = (() => {
                 drawnAt = t;
                 draw(t);
             }
-            if (busy || rising || U.motion() === "full") raf = requestAnimationFrame(step);
+            const keep = busy || rising || U.motion() === "full";
+            if (!keep) stopFrame = null;
+            return keep;
         }
+        // The shared clock invokes the Atlas at 60 fps instead of asking the browser for a new RAF callback on every
+        // display refresh. The canvas itself still paints its ambient scene at 30 fps when nothing is moving.
         // If moving frames come slower than about 45 a second, the canvas drops to fewer pixels (it starts at 1.25 per
         // CSS pixel at most: the plates are real text, so the canvas needn't be sharper than that)
         let drawnAt = 0, slow = 0, quality = 1.25;
@@ -675,12 +705,16 @@ const AtlasView = (() => {
             if (dt > 22 && dt < 200) slow++; else slow = Math.max(0, slow - 1);
             if (slow > 12 && quality > 0.75) { quality -= 0.25; slow = 0; resize(); }
         }
-        function wake() { if (!raf && alive) raf = requestAnimationFrame(step); }
+        function wake() {
+            if (!stopFrame && alive && !document.hidden) stopFrame = U.frames.add(step, 60, 1, "atlas");
+        }
 
         function resize() {
             const r = host.getBoundingClientRect();
+            hostRect = { left: r.left, top: r.top };
             const changed = vw > 1 && (Math.abs(r.width - vw) > 40 || Math.abs(r.height - vh) > 40);
             vw = Math.max(1, r.width); vh = Math.max(1, r.height);
+            tagsCamX = NaN;
             dpr = Math.min(quality, window.devicePixelRatio || 1);
             canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
             fitCache = null;
@@ -698,17 +732,17 @@ const AtlasView = (() => {
 
         // ---- the pointer: drag to look around (pinch or wheel to zoom), a press that doesn't move picks ----
         function hit(sx, sy) {
-            const order = islands.slice().sort((a, b) => b.y - a.y);
-            for (const d of order) {
+            for (const d of hitOrder) {
                 if (d.box && sx >= d.box.x && sx <= d.box.x + d.box.w && sy >= d.box.y && sy <= d.box.y + d.box.h) return d;
                 const e = ellipseAt(d.x, d.y, d.rock ? 90 : d.small ? 125 : 190, d.rock ? 76 : d.small ? 105 : 160);
                 if (e && ((sx - e.x) / e.rx) ** 2 + ((sy - e.y) / e.ry) ** 2 <= 1.1) return d;
             }
             return null;
         }
-        const local = e => { const r = host.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+        let hostRect = { left: 0, top: 0 };
+        const local = e => [e.clientX - hostRect.left, e.clientY - hostRect.top];
         const pointers = new Map();
-        let drag = null, pinch = null, inertia = null;
+        let drag = null, pinch = null, inertia = null, hoverPending = false, hoverClientX = 0, hoverClientY = 0;
         host.addEventListener("pointerdown", e => {
             if (e.button) return;
             const [x, y] = local(e);
@@ -725,6 +759,13 @@ const AtlasView = (() => {
             drag = { x, y, moved: false, onTag: e.target.closest(".at-label"), sea: u ? [cam.tx + u.dx / cam.tz, cam.ty + u.dy / cam.tz] : null, last: [x, y, performance.now()], v: [0, 0] };
         });
         host.addEventListener("pointermove", e => {
+            if (!drag && !pinch && !pointers.has(e.pointerId)) {
+                if (e.pointerType === "mouse") {
+                    hoverClientX = e.clientX; hoverClientY = e.clientY; hoverPending = true;
+                    wake();
+                }
+                return;
+            }
             const [x, y] = local(e);
             if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x, y });
             if (pinch && pointers.size === 2) {
@@ -733,10 +774,7 @@ const AtlasView = (() => {
                 zoomBy(want / cam.tz, (a.x + b.x) / 2, (a.y + b.y) / 2);
                 return;
             }
-            if (!drag) {
-                if (e.pointerType === "mouse") { const d = hit(x, y); const i = d ? d.n : -1; if (i !== hoverI) { hoverI = i; host.classList.toggle("over", i >= 0); wake(); } }
-                return;
-            }
+            if (!drag) return;
             if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) < 8) return;
             if (!drag.moved) { drag.moved = true; host.classList.add("dragging"); try { host.setPointerCapture(e.pointerId); } catch (err) { /* the drag works without it */ } }
             const u = unproject(x, y);
@@ -770,7 +808,10 @@ const AtlasView = (() => {
         };
         host.addEventListener("pointerup", drop);
         host.addEventListener("pointercancel", drop);
-        host.addEventListener("pointerleave", () => { if (hoverI >= 0 && !drag) { hoverI = -1; host.classList.remove("over"); wake(); } });
+        host.addEventListener("pointerleave", () => {
+            hoverPending = false;
+            if (hoverI >= 0 && !drag) { hoverI = -1; host.classList.remove("over"); wake(); }
+        });
         // the wheel zooms around the pointer; turning it on toward you once fully zoomed in travels to the island
         let pushIn = 0;
         host.addEventListener("wheel", e => {
@@ -793,6 +834,11 @@ const AtlasView = (() => {
         }, { passive: false });
 
         onReady = () => wake();
+        const onVisibility = () => {
+            if (document.hidden) { if (stopFrame) stopFrame(); stopFrame = null; }
+            else wake();
+        };
+        document.addEventListener("visibilitychange", onVisibility);
         resize();
         return {
             cam, look, fit, fitZ, zoomBy, wake, dive, reveal, locate,
@@ -804,7 +850,7 @@ const AtlasView = (() => {
             },
             spot(i) { const d = islands.find(x => x.i === i && !x.rock); return d ? [d.x, d.y] : null; },
             plate(i) { const n = islands.findIndex(d => d.i === i && !d.rock); return n >= 0 && plates[n] ? plates[n].el : null; },
-            destroy() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); onReady = null; canvas.remove(); tags.remove(); }
+            destroy() { alive = false; if (stopFrame) stopFrame(); stopFrame = null; document.removeEventListener("visibilitychange", onVisibility); ro.disconnect(); onReady = null; canvas.remove(); tags.remove(); }
         };
     }
     return { create, warm };
