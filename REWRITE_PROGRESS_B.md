@@ -62,7 +62,9 @@ A skip now goes to the end with no sound or burst on the way, in both `web/js` a
   nobody has watched or listened to a skip.
 - Arrival and theft scenes and the campaign's boss finale: the other session read them and found no sound starting
   after a skip (the finale's win music and knock-out sample begin before a skip is possible). Not covered by a test.
-- Notes already queued with the audio clock (a chime's later notes, with Boss Music off) still sound.
+- A sound already started or queued on the audio clock plays out after a skip (a boom is about a second long, some
+  named sounds queue notes a fraction of a second ahead). The tests record what is asked for, not what is still heard.
+- The new copy of the boss scenes got the same added lines as the old one and type-checks, but no test plays it.
 
 ## Next: timelines
 
