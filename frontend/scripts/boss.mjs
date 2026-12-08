@@ -85,7 +85,9 @@ const snapshot = () => {
         seen.delete(value);
         return result;
     };
-    return JSON.stringify(plain(Campaign.fight), null, 1) || "(no fight)";
+    const state = plain(Campaign.fight);
+    if (state) state.id = "(when it started)";          // the clock at the start, a fraction of a second apart
+    return JSON.stringify(state, null, 1) || "(no fight)";
 };
 
 const surface = () => Object.keys(Campaign).sort().map(k => k + ":" + (Object.getOwnPropertyDescriptor(Campaign, k).get ? "get" : typeof Campaign[k])).join(" ");
