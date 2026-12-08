@@ -7,7 +7,7 @@
 
 /** Legacy scripts that React/TypeScript has replaced. */
 export const PORTED = ["js/archive.js", "js/stats.js", "js/maker.js", "js/friends.js", "js/account.js", "js/legal.js", "js/score.js", "js/quests.js",
-    "js/changelog.js"];
+    "js/changelog.js", "js/credits.js"];
 
 const BODY_SCRIPT = /^[ \t]*<script src="(js\/[^"]+)"><\/script>[ \t]*\r?\n/gm;
 const STYLESHEET = /^[ \t]*<link rel="stylesheet" href="(css\/[^"]+)">[ \t]*\r?\n/gm;

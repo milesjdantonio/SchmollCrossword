@@ -55,6 +55,7 @@ declare global {
     view(): string;
     fmtTime(seconds: number): string;
     motion(): "full" | "lite" | "still";
+    pacer(fps?: number): (now: number) => boolean;
     pick<T>(list: T[]): T;
     icon(name: string, cls?: string): HTMLElement;
     restart(node: Element, cls: string): void;
@@ -82,7 +83,18 @@ declare global {
     playCustom(id: string): void;
     weeklyRecords(): Record<string, ScoreRecord | undefined>;
   };
-  const Sound: { play(name: string): void };
+  const Sound: {
+    play(name: string): void;
+    levelSong(name: string | null, options?: { v?: number; fade?: number }): void;
+  };
+  const Settings: { get(key: string): string };
+  const Mascot: { away: boolean };
+  const Chaos: { worlds: string[] };
+  const Bosses: {
+    info(world: string): { name: string } | null | undefined;
+    arena(world: string, key: string): HTMLElement;
+    chaos(world: string, level: number, options?: { showcase?: boolean }): void;
+  };
   const FX: {
     toast(options: { icon: string; kicker: string; title: string; text?: string; ms: number }): void;
     countUp(node: Element, to: number, options: { dur: number; fmt: (n: number) => string }): void;
@@ -102,6 +114,8 @@ declare global {
     statsRecord(): Promise<CampaignRecord>;
     bossSvg(world: string): string;
     complete(): boolean;
+    secretEarned(): boolean;
+    secretOpen(world: string): boolean;
   };
   const Hero: { svg(look: object): string };
   const Leaderboard: {
@@ -123,7 +137,14 @@ declare global {
   };
   const Legal: { open(page: string): void };
   const Bus: { on(name: string, handler: (info: any) => void): void };
-  const Worlds: { current: { id: string } | null };
+  interface WorldInfo { id: string; name: string; plain?: boolean; secret?: boolean }
+  const Worlds: {
+    current: { id: string } | null;
+    list: WorldInfo[];
+    byId: Record<string, WorldInfo | undefined>;
+    place(id: string): number;
+    use(id: string): void;
+  };
   const Boxes: {
     SPECIAL: string[];
     KINDS: Record<string, { name: string; colors: string[] }>;

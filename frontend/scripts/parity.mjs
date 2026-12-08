@@ -83,6 +83,9 @@ const SCREENS = [
     ["account", "#account", "#account-view"],
     ["builder", "#builder", "#make-view"],
     ...["faq", "privacy", "terms", "changelog"].map(doc => [`legal-${doc}`, "#settings", ".lg-modal", click(`[data-open="${doc}"]`)]),
+    // the roll only: the world behind it is picked at random
+    // (scrolled down, or the picture shows only the space above the roll)
+    ["credits", "#settings", ".cr-roll", click(`[data-open="credits"]`) + `;setTimeout(() => { document.querySelector(".cr-scroll").scrollTop = 1100 }, 900)`],
 ];
 const SIZES = [["wide", 1366, 860, false], ["phone", 390, 667, true]];
 
