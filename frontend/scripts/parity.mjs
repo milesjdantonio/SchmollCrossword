@@ -92,6 +92,12 @@ const SCREENS = [
     // the hero maker (not waited on: it only answers once it's closed), with parts drawn locked and unlocked
     ["hero-maker", "", ".hero-maker", `void Hero.maker({ look: { name: "Pat", body: 1, top: 6, outfit: 2, item: 3 }, beaten: ["paper", "garden"] })`],
     ["hero-fruit", "", ".hero-maker", `void Hero.maker({ look: { name: "Pat", body: 6, top: 21, outfit: 14, item: 15, face: 3 }, first: true })`],
+    // AFK on: the root class and the button, copied somewhere they can be compared
+    ["afk", "", "#probe", click("#afk-btn") + `; document.body.insertAdjacentHTML("beforeend", '<div id="probe"><i>' + document.documentElement.classList.contains("afk") + "</i>" + document.querySelector("#afk-btn").outerHTML + "</div>")`],
+    // a friend's challenge: the strip over the puzzle, and the card for one already solved
+    ["challenge-strip", "", ".ch-strip", `Challenge.accept("2026-11-29", "easy", "125.0.0"); Game.playPast("2026-11-29", "easy")`],
+    ["challenge-card", "", ".share-modal", `Challenge.accept("2026-11-20", "easy", "125.0.0"); Challenge.opened("2026-11-20", "easy")`],
+    ["admin", "admin.html", "main"],
 ];
 const SIZES = [["wide", 1366, 860, false], ["phone", 390, 667, true]];
 
