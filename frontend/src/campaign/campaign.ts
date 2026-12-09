@@ -348,7 +348,7 @@ export function startCampaign() {
     isle.addEventListener("animationend", e => { if (e.target === isle) isle.classList.remove("sail-in"); });
     // The island is painted like the Atlas (isle-paint.js, in a worker): its ground, the rock hanging under it, and the
     // landmarks standing on it. Small scenery stands among them, away from the road (the same for a world every time).
-    const groundEl = U.el("canvas", { class: "ws-ground", width: 1200, height: 1000, "aria-hidden": "true" });
+    const groundEl = U.el("canvas", { class: "ws-ground", width: 1800, height: 1500, "aria-hidden": "true" });
     const underEl = U.el("canvas", { class: "ws-under", width: 1400, height: 790, "aria-hidden": "true" });
     slab.firstElementChild.append(groundEl);
     plane.insertBefore(underEl, plane.firstChild);
