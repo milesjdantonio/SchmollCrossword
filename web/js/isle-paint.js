@@ -9,6 +9,7 @@
     if (worker && !self.AtlasKit) importScripts("atlas-paint.js");
     const TAU = Math.PI * 2, INK = "#3e2e1e", INK_SOFT = "rgba(62,46,30,.5)";
     const W = 1200, H = 1000;                       // the ground's picture; x and y in % of the island become W and H
+    const SHARP = 1.5;                              // pixels painted per unit of it, so the road stays crisp when stretched
     const kit = () => (worker ? self : window).AtlasKit;
 
     // ---------------------------------------------------------------------------------------------------------
@@ -312,7 +313,8 @@
     // ---------------------------------------------------------------------------------------------------------
     function ground(job) {
         const T = tools(job), { hexRgb, rgba, mixC, canvas } = T;
-        const c = canvas(W, H), g = c.getContext("2d");
+        const c = canvas(W * SHARP, H * SHARP), g = c.getContext("2d");
+        g.scale(SHARP, SHARP);
         const base = hexRgb(job.ground), side = hexRgb(job.hill), white = [255, 253, 240], dark = [26, 14, 34];
         const gr = g.createRadialGradient(W * 0.46, H * 0.36, 40, W / 2, H / 2, W * 0.62);
         gr.addColorStop(0, rgba(mixC(base, white, 0.2))); gr.addColorStop(0.55, rgba(base)); gr.addColorStop(1, rgba(mixC(base, side, 0.62)));
