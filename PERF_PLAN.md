@@ -442,3 +442,9 @@ Round 2: `render()` skips a square whose state (letter, pencil, in-word, selecte
 time, so a key touches the two or three squares that changed instead of every square's seven class toggles and its label;
 the boss hit-mark lookup is skipped when there are no hits. On the DOM side this is what a phone pays for per key.
 Same 3 runs, garden 2, interleaved, busier machine than round 1: before 89 / 153 ms (p50 / p95), after 64 / 130 ms.
+
+## Collection and Everbook tab builds (2026-12-09)
+
+**Collection:** a tab click rebuilt every tile's picture at once (a tab can hold a hundred). The grid now fills in 6 ms slices (`fill` in `collection.ts` `draw()`), the first tile at once, and stops if the tab changes or the menu closes. `content-visibility` on the tiles was already there. Not yet re-measured in the browser.
+**Everbook, per-tab click cost** (loaded machine, one run, sync handler time and the page's nodes): Contents 144 ms (first click, 350 nodes), Pages 43 (178), Shop 47 (237), Skills 58 (1258), Gallery 246 (2008), Hero 126 (244), Help 54 (98). A repeat pass: 53, 58, 49, 49, 168, 104, 29, 59, 52, 37, 44, 151, 102, 23 ms. So Gallery (2008 nodes, built and then cloned twice for the page-turn leaf) and Hero are the heavy ones. Next: build Gallery in slices like the Collection; look at what Hero builds.
+**Stats scroll (251 ms):** not looked at yet.
