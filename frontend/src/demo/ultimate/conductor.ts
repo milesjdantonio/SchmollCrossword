@@ -148,7 +148,7 @@ export function conductor(stage: Stage, layer: Layer, clock: Clock, sound: Sound
     sound("burst");
     stage.status(rows === SIZE ? "Clean Sheet. Finish a word ahead of the eraser to stop it." : `Weakened: ${rows} rows. Finish a word ahead of the eraser to stop it.`);
     tl!.to(stage.title, { autoAlpha: 0, duration: 0.25 }, BEATS.landed);
-    tl!.to(stage.dim, { autoAlpha: 0, duration: 0.5 }, BEATS.landed + 0.2);
+    tl!.to(stage.dim, { autoAlpha: 0, duration: 0.5 }, BEATS.landed + 0.8);      // (after the burst, so it shows)
     // the boss leaves its place: from here it is the eraser itself, drawn huge by the layer
     tl!.to(stage.boss, still ? { autoAlpha: 0, duration: 0.01 } : { autoAlpha: 0, scale: 1.8, duration: 0.45, ease: "power3.in" }, BEATS.landed);
     if (!still) tl!.to(pose, { alpha: 0, duration: 0.15 }, BEATS.landed);

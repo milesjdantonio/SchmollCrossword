@@ -13,7 +13,8 @@ body.ult .game-head { display: flex; align-items: center; gap: 12px; }
 .ult-canvas { position: fixed; inset: 0; z-index: 62; pointer-events: none; }
 .ult-dim { inset: 0; z-index: 58; background: radial-gradient(circle at 50% 30%, rgba(60, 20, 55, .55), rgba(12, 6, 22, .86) 75%); }
 .ult-boss { z-index: 59; right: -3vw; top: 2vh; width: min(46vw, 62vh); aspect-ratio: 1; transform-origin: 60% 60%; }
-.ult-boss .boss-art { width: 100%; height: 100%; filter: drop-shadow(0 0 34px rgba(255, 90, 140, .75)); }
+.ult-boss::before { content: ""; position: absolute; inset: -8%; background: radial-gradient(closest-side, rgba(255, 90, 140, .6), rgba(255, 90, 140, 0)); }
+.ult-boss .boss-art { position: relative; width: 100%; height: 100%; }
 .ult-title { z-index: 64; left: 12px; right: 12px; bottom: 150px; text-align: center; color: #fff; font-family: var(--font-display, "Lilita One", sans-serif); text-shadow: 0 3px 0 #5c1830, 0 0 26px rgba(255, 80, 130, .9); }
 .ult-title small { display: block; font-size: clamp(1.1rem, 3.4vw, 2.1rem); }
 .ult-title b { display: block; font-size: clamp(2.4rem, 9vw, 5.6rem); line-height: 1; }

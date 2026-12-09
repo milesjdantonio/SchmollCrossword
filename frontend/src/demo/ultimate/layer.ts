@@ -3,7 +3,8 @@
 // of crumbs and letters. It draws only when told to (the demo's clock), so PixiJS runs no loop of its own.
 // "pixi.js/unsafe-eval" is what lets PixiJS work under the site's security policy, which forbids eval.
 import "pixi.js/unsafe-eval";
-import { Container, MeshPlane, Particle, ParticleContainer, Rectangle, RenderTexture, Sprite, Texture, WebGLRenderer } from "pixi.js";
+import { Container, MeshPlane, Particle, ParticleContainer, Rectangle, RenderTexture, Sprite, Texture, Ticker, WebGLRenderer } from "pixi.js";
+import { quietPixi } from "../../rendering/particles/quiet";
 import { type Layer, LINES, type PagePose } from "./conductor";
 
 const PAGE_W = 340;
@@ -184,7 +185,8 @@ class Pool {
 
 interface Strip { mesh: MeshPlane; ctx: CanvasRenderingContext2D; top: number; torn: number; vx: number; vy: number; spin: number; shown: number }
 
-export async function createLayer(parent: HTMLElement, bossSvg: string): Promise<Layer & { destroy(): void }> {
+export async function createLayer(parent: HTMLElement, bossSvg: string): Promise<Layer & { destroy(): void; warm(): void }> {
+  quietPixi();                              // before the renderer adds its housekeeping
   const renderer = new WebGLRenderer();
   const resolution = Math.min(window.devicePixelRatio || 1, 1.5);
   await renderer.init({ backgroundAlpha: 0, antialias: true, autoDensity: true, resolution, width: innerWidth, height: innerHeight });
@@ -221,22 +223,31 @@ export async function createLayer(parent: HTMLElement, bossSvg: string): Promise
   stage.addChild(eraser);
 
   const small = innerWidth < 700;
-  const [crumbCanvas, crumbCtx] = canvas(14, 9);
+  const [crumbCanvas, crumbCtx] = canvas(16, 11);
   crumbCtx.fillStyle = "#fff";
+  crumbCtx.strokeStyle = "#5a2440";              // an edge that stays dark under any tint
+  crumbCtx.lineWidth = 2;
   crumbCtx.beginPath();
-  crumbCtx.roundRect(0, 0, 14, 9, 4);
+  crumbCtx.roundRect(1, 1, 14, 9, 4);
   crumbCtx.fill();
+  crumbCtx.stroke();
   const crumbs = new Pool(small ? 900 : 2600, Texture.from(crumbCanvas));
   stage.addChild(crumbs.container);
 
   // letters thrown off the squares and the page: one picture of the alphabet, cut into 26
-  const [abc, abcCtx] = canvas(26 * 32, 40);
+  const [abc, abcCtx] = canvas(26 * 40, 44);
   abcCtx.fillStyle = "#fff";
-  abcCtx.font = "800 32px Nunito, sans-serif";
+  abcCtx.strokeStyle = "#3a1030";
+  abcCtx.lineWidth = 6;
+  abcCtx.lineJoin = "round";
+  abcCtx.font = "900 32px Nunito, sans-serif";
   abcCtx.textAlign = "center";
-  for (let i = 0; i < 26; i++) abcCtx.fillText(String.fromCharCode(65 + i), i * 32 + 16, 32);
+  for (let i = 0; i < 26; i++) {
+    abcCtx.strokeText(String.fromCharCode(65 + i), i * 40 + 20, 34);
+    abcCtx.fillText(String.fromCharCode(65 + i), i * 40 + 20, 34);
+  }
   const abcSource = Texture.from(abc).source;
-  const glyphs = Array.from({ length: 26 }, (_, i) => new Texture({ source: abcSource, frame: new Rectangle(i * 32, 0, 32, 40) }));
+  const glyphs = Array.from({ length: 26 }, (_, i) => new Texture({ source: abcSource, frame: new Rectangle(i * 40, 0, 40, 44) }));
   const letters = new Pool(small ? 160 : 420, glyphs[0]!);
   stage.addChild(letters.container);
 
@@ -335,10 +346,10 @@ export async function createLayer(parent: HTMLElement, bossSvg: string): Promise
       for (let i = 0; i < (small ? 260 : 700); i++) {
         const x = pose.x + (Math.random() - 0.5) * PAGE_W * pose.scale, y = pose.y + (Math.random() - 0.5) * PAGE_H * pose.scale;
         const dx = x - pose.x, dy = y - pose.y;
-        crumbs.spawn(x, y, dx * 4 + (Math.random() - 0.5) * 300, dy * 3 - Math.random() * 380, 0.6 + Math.random() * 1.2, 0.4 + Math.random() * 1.3, i % 4 ? 0xf6e9c4 : 0xf4a3b4);
+        crumbs.spawn(x, y, dx * 4 + (Math.random() - 0.5) * 300, dy * 3 - Math.random() * 380, 0.6 + Math.random() * 1.2, 0.6 + Math.random() * 1.6, [0xfff0b8, 0xff6f93, 0xffc23c, 0xffffff][i % 4]!);
       }
       for (let i = 0; i < (small ? 60 : 140); i++) {
-        letters.spawn(pose.x, pose.y, (Math.random() - 0.5) * 900, -Math.random() * 700 + 100, 0.9 + Math.random(), 0.4 + Math.random() * 0.8, 0xfff2d8, 700, glyphs[i % 26]);
+        letters.spawn(pose.x, pose.y, (Math.random() - 0.5) * 900, -Math.random() * 700 + 100, 0.9 + Math.random(), 0.7 + Math.random() * 1.3, [0xffffff, 0xffe27a, 0xff9db6][i % 3]!, 700, glyphs[i % 26]);
       }
     },
     eraser(x, y, size, turn, shown) {
@@ -364,7 +375,7 @@ export async function createLayer(parent: HTMLElement, bossSvg: string): Promise
     letter(x, y, char) {
       const glyph = glyphs[char.toUpperCase().charCodeAt(0) - 65];
       if (still || !glyph) return;
-      letters.spawn(x, y, (Math.random() - 0.5) * 260, -360 - Math.random() * 180, 1.3, 1.4, 0x33263c, 900, glyph);
+      letters.spawn(x, y, (Math.random() - 0.5) * 260, -360 - Math.random() * 180, 1.3, 1.5, 0xffe27a, 900, glyph);
     },
     wipeAlpha(alpha) { wiped.alpha = alpha; },
     frame(time, dt) {
@@ -393,6 +404,7 @@ export async function createLayer(parent: HTMLElement, bossSvg: string): Promise
       });
       crumbs.step(dt);
       letters.step(dt);
+      Ticker.system.update();
       renderer.render(stage);
     },
     end() {
@@ -400,6 +412,26 @@ export async function createLayer(parent: HTMLElement, bossSvg: string): Promise
       crumbs.clear();
       letters.clear();
       view.style.visibility = "hidden";
+    },
+    // Draws everything once while the canvas is hidden, so the shaders and pictures are ready before the first click
+    // (building them then held the first run up for about a third of a second).
+    warm() {
+      pose = { x: innerWidth / 2, y: innerHeight / 2, scale: 1, turn: 0, curl: 0.5, alpha: 1 };
+      strips.forEach((strip, band) => shape(strip, band, 0));
+      page.visible = true;
+      eraser.visible = true;
+      eraser.position.set(innerWidth / 2, innerHeight / 2);
+      eraser.width = eraser.height = 200;
+      for (const pool of [crumbs, letters]) { pool.spawn(10, 10, 0, 0, 1, 1, 0xffffff); pool.step(0); }
+      dab.position.set(0, 0);
+      renderer.render({ container: stamp, target: wipe, clear: false });
+      renderer.render(stage);
+      eraser.visible = false;
+      page.visible = false;
+      crumbs.clear();
+      letters.clear();
+      clearWipe();
+      renderer.render(stage);
     },
     destroy() {
       removeEventListener("resize", resize);

@@ -4,9 +4,10 @@
 // Its own file in the build, downloaded only when switched on. "pixi.js/unsafe-eval" is what lets PixiJS work under
 // the site's security policy, which forbids eval (despite the name, it replaces PixiJS's use of it).
 import "pixi.js/unsafe-eval";
-import { Container, Sprite, Texture, WebGLRenderer } from "pixi.js";
+import { Container, Sprite, Texture, Ticker, WebGLRenderer } from "pixi.js";
 import { compose, type Particle, type Quad } from "./compose";
 import { pictureSource } from "./pictures";
+import { quietPixi } from "./quiet";
 
 const MAX_TEXTURES = 600;
 
@@ -18,6 +19,7 @@ export interface ParticleRenderer {
 }
 
 export async function createRenderer(after: Element): Promise<ParticleRenderer> {
+  quietPixi();                    // or PixiJS asks for frames for ever, whether or not anything is on screen
   const gl = new WebGLRenderer();
   await gl.init({ backgroundAlpha: 0, antialias: false, autoDensity: false, width: 1, height: 1 });
   const canvas = gl.canvas as HTMLCanvasElement;
@@ -84,6 +86,7 @@ export async function createRenderer(after: Element): Promise<ParticleRenderer> 
       for (const particle of particles) compose(particle, emit);
       for (let i = used; i < pool.length; i++) pool[i]!.visible = false;
       canvas.style.visibility = "";
+      Ticker.system.update();     // PixiJS's housekeeping, only while there is something to draw
       gl.render(stage);
       return true;
     },
