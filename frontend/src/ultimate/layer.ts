@@ -259,7 +259,7 @@ export async function createLayer(parent: HTMLElement): Promise<Layer> {
   const leaves = new Pool(small ? 50 : 120, Texture.from(leaf));
   stage.addChild(leaves.container);
 
-  let still = false;
+  let still = false, lite = false;
   let swept = false;
   let pose: PagePose = { x: 0, y: 0, scale: 1, turn: 0, curl: 0, alpha: 0 };
 
@@ -344,6 +344,7 @@ export async function createLayer(parent: HTMLElement): Promise<Layer> {
     },
     begin(reduce) {
       still = reduce;
+      lite = (window as unknown as { U?: { motion(): string } }).U?.motion() === "lite";
       view.style.visibility = "";
       clearWipe();
       wiped.alpha = 1;
@@ -392,7 +393,7 @@ export async function createLayer(parent: HTMLElement): Promise<Layer> {
         letters.spawn(pose.x, pose.y, (Math.random() - 0.5) * 900, -Math.random() * 700 + 100, 0.9 + Math.random(), 0.7 + Math.random() * 1.3, [0xffffff, 0xffe27a, hex(theme.glow)][i % 3]!, 700, glyphs[i % LETTERS]);
       }
     },
-    flecks(x, y, amount, colors, speed, gravity) { if (!still) flecks(x, y, amount, colors, speed, gravity); },
+    flecks(x, y, amount, colors, speed, gravity) { if (!still) flecks(x, y, lite ? Math.ceil(amount / 2) : amount, colors, speed, gravity); },
     letter(x, y, char, tint) {
       const glyph = glyphs[char.toUpperCase().charCodeAt(0) - 65];
       if (still || !glyph) return;

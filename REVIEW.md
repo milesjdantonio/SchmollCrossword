@@ -30,18 +30,20 @@ State of the work. Done and pushed:
   Factory, Volcano Island, Sky Kingdom, Carnival, Desert, Coral Reef, Notebook, Garden, Acorn Woods, Candy Hills, Atlantis), one style
   sheet in a comment block there. The Hollow-to-Candy road and the sea off the reef were decluttered.
 - Arrival scenes (travel.js, art/travel.ts): parallax atmosphere layers (far ranges, light shafts, foreground silhouettes, drifting
-  motes) for garden, squirrel, candy, ocean, snow, rain, sky, desert, volcano, hollow, atlantis, dunes, cave. The other arrivals
-  (paper, carnival, arcade, library, robot, space, rift, overdrive) are unchanged.
+  motes) for garden, squirrel, candy, ocean, snow, rain, sky, desert, volcano, hollow, atlantis, dunes, cave, plus matching
+  heist-<secret> layers for the secret-world reveals. Scene art reworked: snow (shaded peaks, caps, far ridge), volcano (gradient
+  cone, glowing crater), desert (shaded mesas), dunes (face on the buried head), cave (rock, stalagmites), garden (barn, fields),
+  squirrel (leaves, mushrooms), arcade (skyline), robot (wall panels, hazard stripe), space (bright stars). Paper, carnival, library,
+  rift and overdrive already read well and are unchanged.
+- Island scene frame cost: measured with scripts/budget.mjs, home, atlas and island are all on budget (p95 9 ms).
+- UX checks of the island, campaign level, Everbook and boss start at both sizes found nothing to fix.
+- Story scenes: painted library backdrop (CSS only, end of web/css/story.css).
 
-In progress or not started:
-- Story scenes: a painted library backdrop (CSS only, end of web/css/story.css) is being checked.
-- Not started: reworking each arrival scene's own art (volcano cone, snow peaks, desert dunes, dunes, cave are still flat shapes).
-  Bosses.ko and the heist reveals belong to another session (branch claude/boss-ultimates).
-- Not done: the island scene frame cost (frontend/scripts/budget.mjs), the island, campaign level, Everbook and boss-start UX
-  checks, and the "Giant Steps but Smooth" music replacement (skipped on request).
+Not done: the "Giant Steps but Smooth" music replacement (skipped on request). Bosses.ko and the heist art belong to another session
+(branch claude/boss-ultimates).
 
 Tools (scratch folder C:\Users\miles\AppData\Local\Temp\claude\s\556118205712\scratchpad): nc\render.mjs and nc\isles.mjs paint the Atlas
-and the islands to PNG without a browser; cutscenes.mjs, storyshots.mjs and atlaspan.mjs use the test browser.
+and the islands to PNG without a browser; cutscenes.mjs, storyshots.mjs, uxshots.mjs and atlaspan.mjs use the test browser.
 
 ## Videos made overnight (2026-12-05)
 

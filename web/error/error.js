@@ -61,6 +61,7 @@
     };
     tiles.forEach((t, i) => {
         t.addEventListener("input", () => {
+            dispatchEvent(new Event("tiles-busy"));
             t.value = t.value.replace(/[^a-z]/gi, "").slice(-1).toUpperCase();
             if (t.value && tiles[i + 1]) tiles[i + 1].focus();
             check();
@@ -86,8 +87,10 @@
         let left = TOTAL, paused = false;
         const draw = () => { if (label) label.textContent = paused ? "Try Again" : `Try Again (${left})`; if (fg) fg.style.strokeDashoffset = C * (1 - left / TOTAL); };
         draw();
-        setInterval(() => { if (paused || solved === "x") return; left--; draw(); if (left <= 0) location.reload(); }, 1000);
+        setInterval(() => { if (paused) return; left--; draw(); if (left <= 0) location.reload(); }, 1000);
         retry.addEventListener("click", () => location.reload());
+        // typing in the tiles holds the countdown so the page never reloads mid-word
+        addEventListener("tiles-busy", () => { if (paused) return; paused = true; const p = $(".pause"); if (p) p.textContent = "Resume Auto-Retry"; draw(); }, { once: true });
         $(".pause")?.addEventListener("click", e => { paused = !paused; e.currentTarget.textContent = paused ? "Resume Auto-Retry" : "Pause Auto-Retry"; draw(); });
     }
 
