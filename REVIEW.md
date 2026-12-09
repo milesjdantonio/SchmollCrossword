@@ -545,3 +545,11 @@ I built in code, closer to metal but not a real player.
   like Wrath for IRE), and the same short clues come back often (Wrath for IRE appears 32 times in the Lava Cave's
   puzzles, "Absolutely" for YES 31 times). Players of one world will meet them again and again. More variety would
   need new clues written; nothing here measures how hard the worlds feel.
+
+**Cutscenes (decisions):**
+- Arrivals (`travel.js`): Neon Overdrive had no arrival and fell back to the Notebook scene; it now has its own (a neon car down a night highway toward the Overload's gate, with pylons, arcs and the hero hopping out), plus a sky. It plays once, right after Glitch's remix heist (the made-over world takes the Arcade's slot, so it never counted as a normal arrival); `data.visited.overdrive` marks it seen.
+- The thin secret-world arrivals (Great Hollow, Atlantis, Sunken Dunes, Lava Cave) got extra layers via `enrich()`: far scenery that moves less than the camera and near scenery that moves more (parallax), plus small life and particles (caravan and vultures, bats and lava falls, whales, fish schools and jellyfish, a beam from the knothole and a treasure chest). Checked by rendering frames in node, not in a browser.
+- Sound timing on every arrival and theft scene: the scene's own big beats (a shake, a flash, a burst of particles) now play a quiet matching sound (splash, rumble, coin, bubble...) as they happen, debounced, off in Still motion. Before, only the Rift had real timing; the others got one chime at the end.
+- Boss defeat finale (`Bosses.ko`): every boss now gets last words and a flourish made of what it is (petals, leaves, sprinkles, snow, sparks, embers, feathers, pixels...) plus an echo ring and bell. The two knock-out beat-sheet snapshots were updated (only those).
+- Secret-world reveals (`heist.js`) and story scenes (`story.js`) already have their own soundtracks, per-scene timing and effects (all five reveal cues exist); left as they were.
+- Every world change already played its arrival in `heroOnMap` (new world on the map, after a boss win and "next world") and through the gates (secret worlds, the Rift); the only gap was the Overdrive remix above.

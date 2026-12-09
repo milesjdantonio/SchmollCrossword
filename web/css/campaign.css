@@ -1198,6 +1198,7 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .bk-text { position: absolute; left: 50%; top: 76%; transform: translate(-50%, -50%) scale(0); text-align: center; color: #fff; transition: transform .45s cubic-bezier(.2, 1.7, .4, 1); }
 .bfx-ko.shatter .bk-text { transform: translate(-50%, -50%) scale(1); }
 .bk-text small { display: block; font: 900 clamp(.9rem, 2vw, 1.3rem) var(--font-body); letter-spacing: .3em; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
+.bk-text em { display: block; margin-top: .6rem; font: italic 700 clamp(1rem, 2.6vw, 1.6rem) var(--font-body); color: #fff; opacity: .9; text-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
 .bk-text b { display: block; font: 900 clamp(3rem, 10vw, 6.5rem)/1 var(--font-head, var(--font-body)); color: #ffd23f; -webkit-text-stroke: 3px #2b2233; text-shadow: 0 7px 0 #2b2233; }
 
 /* ======================= the shop: one page for everything ======================= */

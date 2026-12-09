@@ -42,7 +42,7 @@ export const Travel = (() => {
     const seg = (t: number, a: number, b: number, e = smooth) => e(clamp((t - a) / (b - a)));
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
     const f = (v: number) => (Math.round(v * 10) / 10).toString();
-    const WORLDS = ["paper", "garden", "squirrel", "candy", "ocean", "snow", "rain", "sky", "desert", "carnival", "arcade", "library", "robot", "volcano", "space", "rift", "hollow", "atlantis", "dunes", "cave"];
+    const WORLDS = ["paper", "garden", "squirrel", "candy", "ocean", "snow", "rain", "sky", "desert", "carnival", "arcade", "library", "robot", "volcano", "space", "rift", "hollow", "atlantis", "dunes", "cave", "overdrive"];
     // a seeded random for building the scenery (the same scene every time)
     const seeded = (seed: number) => { let s = (seed * 2654435761) >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
     function shade(c: string, k: number) {
@@ -1914,6 +1914,162 @@ export const Travel = (() => {
     // Playing a scene
     // ---------------------------------------------------------------------------------------------
     // a secret world without a scene of its own yet goes in by its parent world's (the way into it starts there)
+    // ---------------------------------------------------------------------------------------------
+    // Extra layers for the scenes that were thin: far scenery that moves less than the camera, near scenery that moves
+    // more, small life, and extra particles. enrich(name, { far, under, front, frame }) wraps the scene: far goes behind
+    // everything, under after the scene's own inside, front over the hero. frame(t, s, cam) moves them; cam is where the
+    // scene put the camera this frame ({ x, y }), which is what the parallax follows.
+    // ---------------------------------------------------------------------------------------------
+    function enrich(name, more) {
+        const base = S[name];
+        S[name] = {
+            ...base,
+            build: (D, R) => {
+                const b = base.build(D, R), m = more.build(D, seeded(name.length * 977 + 5));
+                return { ...b, back: (m.far || "") + b.back, under: (b.under || "") + (m.under || ""), front: (b.front || "") + (m.front || "") };
+            },
+            frame(t, s) {
+                const at = { x: 800, y: 450 }, s2 = Object.create(s);
+                s2.cam = (x, y, z, r) => { at.x = x; at.y = y; return s.cam(x, y, z, r); };
+                base.frame(t, s2);
+                more.frame(t, s, at);
+            }
+        };
+    }
+    // a group that follows the camera at some fraction of its movement (far < 1 < near), set from frame()
+    const par = (s, key, at, kx, ky = kx * 0.5, extra = "") => s.set(key, `translate(${f((at.x - 800) * kx)} ${f((at.y - 450) * ky)})${extra}`);
+    const batShape = (k, x, y, sc = 1) => `<g data-k="${k}" transform="translate(${x} ${y}) scale(${sc})"><path d="M0 0 q-20 -22 -44 -10 q10 4 14 12 q-8 -4 -16 0 q10 6 14 14 q10 -12 32 -16Z M0 0 q20 -22 44 -10 q-10 4 -14 12 q8 -4 16 0 q-10 6 -14 14 q-10 -12 -32 -16Z" fill="#1a0e12"/><ellipse rx="9" ry="12" fill="#2a1a20"/></g>`;
+
+    // the Great Hollow: a far tree line and sun shafts outside; inside, dark fungus towers, a beam from the knothole, hanging roots, a chest
+    enrich("hollow", {
+        build: (D, R) => {
+            let far = glow(D, "hsun", 260, 150, 380, "#fff0c0", 0.7);
+            far = `<g data-k="hfar">${far}${hills(500, 26, "#f0a868", 41, 1.4, { rim: false, line: 3 })}${[90, 260, 430, 1180, 1350, 1500].map((x, i) => tree(x, 520, 0.5 + (i % 3) * 0.08, i % 2 ? "#f08a3b" : "#e2603a")).join("")}</g>`;
+            let under = `<g data-k="hin2" style="opacity:0">`;
+            under += `<g data-k="hmid">` + Array.from({ length: 7 }, (_, i) => { const x = 60 + i * 250 + R() * 60, h = 260 + R() * 220; return `<path d="M${f(x - 34)} 900 Q${f(x - 20)} ${f(900 - h * 0.6)} ${f(x - 70)} ${f(900 - h)} Q${f(x)} ${f(900 - h - 70)} ${f(x + 70)} ${f(900 - h)} Q${f(x + 20)} ${f(900 - h * 0.6)} ${f(x + 34)} 900Z" fill="#241208" opacity=".85"/><path d="M${f(x - 60)} ${f(900 - h + 6)} Q${f(x)} ${f(900 - h - 50)} ${f(x + 60)} ${f(900 - h + 6)}" fill="none" stroke="#7dffd4" stroke-width="3" opacity=".35"/>`; }).join("") + `</g>`;
+            under += `<path d="M700 -40 H900 L1090 900 H500Z" fill="${D.lin("hbeam", [[0, "#ffd9a0", 0.34], [1, "#ffd9a0", 0]])}"/>`;
+            under += `<g data-k="hroot">` + [200, 520, 1080, 1390].map((x, i) => `<path d="M${x} -40 C${x + 24} 120 ${x - 30} 260 ${x + 10} ${300 + i * 40}" stroke="#4a2810" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="${x + 10}" cy="${300 + i * 40}" r="9" fill="#7dffd4" opacity=".9"/>${glow(D, "hrg" + i, x + 10, 300 + i * 40, 60, "#7dffd4", 0.5)}`).join("") + `</g>`;
+            under += `<g transform="translate(1230 862)"><rect x="-70" y="-56" width="140" height="56" rx="8" fill="#7a4a24" ${st(5)}/><path d="M-70 -56 q70 -40 140 0Z" fill="#9a6232" ${st(5)}/><rect x="-10" y="-48" width="20" height="26" rx="4" fill="#ffd23f" ${st(3)}/>${glow(D, "hchest", 0, -60, 90, "#ffd23f", 0.5)}</g>`;
+            for (let i = 0; i < 16; i++) under += `<circle cx="${f(1120 + R() * 220)}" cy="${f(866 + R() * 24)}" r="${f(7 + R() * 3)}" fill="#ffd23f" ${st(2.5)}/>`;
+            return { far, under: under + `</g>`, front: "" };
+        },
+        frame(t, s, at) {
+            par(s, "hfar", at, 0.55, 0.3); par(s, "hmid", at, 0.3, 0.15);
+            s.setStyle("hin2", "opacity", t >= 4.0 ? 1 : 0);
+            s.set("hroot", `rotate(${f(Math.sin(t * 1.3) * 1.4)} 800 -40)`);
+            if (t < 2.6 && Math.random() < 0.18) s.emit("sparkle", 1, [rnd(0, W), rnd(100, 500)]);
+            if (t > 4.3 && Math.random() < 0.55) s.emit("mote", 1, [rnd(100, 1500), rnd(120, 860)]);
+            if (t > 4.3 && Math.random() < 0.08) s.emit("gold", 1, [rnd(1120, 1340), 850]);
+        }
+    });
+
+    // the Sunken Dunes: heat haze and far pyramids, a camel caravan and circling vultures, bones and a fallen column up close
+    enrich("dunes", {
+        build: (D, R) => {
+            let far = `<g data-k="dfar">${hills(420, 60, "#f3d8a0", 51, 1.6, { rim: false, line: 3 })}<path d="M180 470 L300 330 L420 470Z M470 470 L540 380 L610 470Z" fill="#ecc884" stroke="${INK}" stroke-width="4" opacity=".8"/>`;
+            far += `<g data-k="dcar" opacity=".75">` + [0, 1, 2, 3].map(i => `<g transform="translate(${i * 70} ${i % 2 * 4})"><path d="M0 0 q4 -18 12 -18 q4 -14 14 -6 l4 8 q8 -2 8 6 q-6 4 -8 12 h-6 l-2 -10 h-14 l-2 10 h-6Z" fill="#7a4a1c"/></g>`).join("") + `</g>`;
+            far += `<g data-k="dvul" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round">` + [0, 1, 2].map(i => `<path transform="translate(${i * 90} ${i * 26})" d="M-26 0 Q-12 -14 0 0 Q12 -14 26 0"/>`).join("") + `</g>`;
+            far += `<g opacity=".16">` + Array.from({ length: 5 }, (_, i) => `<path d="M-100 ${600 + i * 24} q200 -14 400 0 t400 0 t400 0 t400 0" stroke="#fff" stroke-width="6" fill="none"/>`).join("") + `</g></g>`;
+            let front = `<g data-k="dnear">`;
+            for (let i = 0; i < 5; i++) front += `<path d="M${f(1240 + i * 46)} 900 q-10 -90 ${f(50 - i * 6)} -${f(110 - i * 12)}" stroke="#f6efe0" stroke-width="12" fill="none" stroke-linecap="round" opacity=".95"/>`;
+            front += `<g transform="translate(300 890)"><rect x="-90" y="-46" width="180" height="40" rx="8" fill="#d9a35c" ${st(5)}/><rect x="-80" y="-62" width="62" height="20" fill="#e8b66d" ${st(4)}/></g><g transform="translate(150 900) rotate(-8)"><rect x="-28" y="-130" width="56" height="130" fill="#d9a35c" ${st(5)}/><path d="M-34 -130 h68 l-6 -16 h-56Z" fill="#e8b66d" ${st(4)}/></g>`;
+            front += Array.from({ length: 10 }, (_, i) => grass(60 + i * 160 + R() * 60, 896, "#b88a4a", 0.7)).join("") + `</g>`;
+            return { far, under: "", front };
+        },
+        frame(t, s, at) {
+            par(s, "dfar", at, 0.5, 0.25); par(s, "dnear", at, -0.25, -0.1);
+            s.set("dcar", `translate(${f(900 + t * 14)} 438)`);
+            s.set("dvul", `translate(${f(1180 + Math.sin(t * 0.7) * 70)} ${f(150 + Math.cos(t * 0.9) * 22)})`);
+            if (Math.random() < 0.25) s.emit("dust", 1, [rnd(0, W), rnd(620, 880)]);
+            if (t > 3.6 && t < 5.2 && Math.random() < 0.7) s.emit("sandpuff", 1, [lerp(760, 1020, seg(t, 3.6, 5)) - 40, 836]);
+        }
+    });
+
+    // the Lava Cave: distant lava falls and glowing crystal clusters, bats, rock teeth in front, a plume over the volcano
+    enrich("cave", {
+        build: (D, R) => {
+            let far = `<g data-k="cplume" opacity=".7">${[0, 1, 2, 3, 4].map(i => `<circle cx="${800 + i * 20 - 40}" cy="${250 - i * 54}" r="${40 + i * 16}" fill="#5a3a36" ${st(4)}/>`).join("")}</g>`;
+            let under = `<g data-k="cin2" style="opacity:0"><g data-k="cmid">`;
+            under += [240, 760, 1180].map((x, i) => `<path d="M${x} 760 L${x + 20} 120 L${x + 44} 760Z" fill="${D.lin("cfall" + i, [[0, "#ffd04a", 0.7], [1, "#ff4a1a", 0.9]])}" opacity=".55"/>`).join("");
+            under += [[120, 700, 1], [1460, 680, 1.2], [660, 720, 0.8]].map(([x, y, s], i) => `<g transform="translate(${x} ${y}) scale(${s})" data-k="cc${i}">${[[-40, 0, 40, -110, "#b18cff"], [0, 0, 36, -160, "#6fe0ff"], [38, 0, 34, -90, "#ff7ae6"]].map(([ox, , w, h, c]) => `<path d="M${ox - w / 2} 0 L${ox} ${h} L${ox + w / 2} 0Z" fill="${c}" opacity=".85" ${st(3)}/>`).join("")}${glow(D, "ccg" + i, 0, -70, 150, "#b18cff", 0.35)}</g>`).join("");
+            under += `</g>${batShape("cb0", 300, 220, 0.9)}${batShape("cb1", 900, 160, 0.7)}${batShape("cb2", 1300, 280, 1)}</g>`;
+            let front = `<g data-k="cnear" opacity=".95">` + [0, 1, 2, 3, 4].map(i => `<path d="M${i * 420 - 80} 900 L${i * 420 - 40 + (i % 2) * 30} ${790 - (i % 3) * 30} L${i * 420 + 6} 900Z" fill="#12080a"/>`).join("") + `</g>`;
+            return { far, under, front };
+        },
+        frame(t, s, at) {
+            par(s, "cmid", at, 0.35, 0.1); par(s, "cnear", at, -0.28, 0);
+            s.setStyle("cin2", "opacity", t >= 3 ? 1 : 0);
+            s.set("cplume", `translate(${f(Math.sin(t) * 18)} ${f(-t * 6)})`);
+            for (let i = 0; i < 3; i++) { const x = (300 + i * 420 + t * (60 + i * 25)) % 1700 - 50, y = 200 + Math.sin(t * 2.2 + i) * 60 + i * 30; s.set("cb" + i, `translate(${f(x)} ${f(y)}) scale(${f(0.8 + i * 0.12)} ${f((0.8 + i * 0.12) * (0.8 + Math.sin(t * 14 + i) * 0.25))})`); }
+            for (let i = 0; i < 3; i++) s.setStyle("cc" + i, "opacity", 0.7 + Math.sin(t * 3 + i * 2) * 0.3);
+            if (t >= 3.1 && Math.random() < 0.3) s.emit("ember", 1, [rnd(0, W), 790]);
+            if (t >= 3.1 && Math.random() < 0.06) { s.emit("spark", 6, [rnd(200, 1400), 800]); }
+            if (t < 3 && Math.random() < 0.3) s.emit("ember", 1, [rnd(500, 1100), 330]);
+        }
+    });
+
+    // Atlantis: whales, schools of fish and jellyfish far off, and sea-grass close to the camera
+    enrich("atlantis", {
+        build: (D, R) => {
+            let far = `<g data-k="afar" opacity=".55"><path d="M-300 300 q120 -60 260 -20 q60 -40 120 -10 l50 -30 l-10 50 q-60 50 -190 36 q-130 20 -230 -26Z" fill="#17517a" data-k="awhale"/></g>`;
+            far += `<g data-k="aschool0" fill="#bfefff" opacity=".7">${Array.from({ length: 16 }, (_, i) => `<path transform="translate(${f(R() * 160)} ${f(R() * 90)})" d="M0 0 q10 -8 20 0 q-10 8 -20 0Z M20 0 l10 -6 v12Z"/>`).join("")}</g>`;
+            far += `<g data-k="aschool1" fill="#ffd98a" opacity=".65">${Array.from({ length: 12 }, (_, i) => `<path transform="translate(${f(R() * 140)} ${f(R() * 70)})" d="M0 0 q8 -6 16 0 q-8 6 -16 0Z M16 0 l8 -5 v10Z"/>`).join("")}</g>`;
+            far += [0, 1, 2].map(i => `<g data-k="ajel${i}"><path d="M-26 0 a26 22 0 0 1 52 0z" fill="#ff9ad0" opacity=".8" ${st(3)}/>${[-16, -5, 6, 17].map(x => `<path d="M${x} 0 q-6 20 2 38" stroke="#ff9ad0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>`).join("")}</g>`).join("");
+            let front = `<g data-k="anear">` + Array.from({ length: 9 }, (_, i) => `<path d="M${i * 190 + 20} 920 c-16 -60 14 -100 0 -170 s14 -70 4 -120" stroke="#1f7a55" stroke-width="14" fill="none" stroke-linecap="round" opacity=".9"/>`).join("") + `</g>`;
+            return { far, under: "", front };
+        },
+        frame(t, s, at) {
+            par(s, "afar", at, 0.45, 0.2);
+            s.set("awhale", `translate(${f(((t * 38) % 2200) - 200)} ${f(Math.sin(t * 0.6) * 14)})`);
+            s.set("aschool0", `translate(${f(((t * 90 + 200) % 1900) - 200)} ${f(520 + Math.sin(t * 1.4) * 30)})`);
+            s.set("aschool1", `translate(${f(1700 - ((t * 70 + 300) % 1900))} ${f(300 + Math.sin(t * 1.1) * 26)})`);
+            for (let i = 0; i < 3; i++) s.set("ajel" + i, `translate(${f(260 + i * 520 + Math.sin(t * 0.8 + i) * 30)} ${f(260 + i * 110 + Math.sin(t * 1.5 + i * 2) * 36)}) scale(${f(1 + Math.sin(t * 3 + i) * 0.08)} ${f(1 - Math.sin(t * 3 + i) * 0.08)})`);
+            s.set("anear", `translate(${f((at.x - 800) * -0.2)} 0) skewX(${f(Math.sin(t * 1.6) * 3)})`);
+            if (Math.random() < 0.15) s.emit("sparkle", 1, [rnd(0, W), rnd(100, 700)]);
+        }
+    });
+
+    // ---- Neon Overdrive: a neon car down a night highway toward the Overload's gate ----
+    SKY.overdrive = ["#12040e", "#4a0a24"];
+    S.overdrive = {
+        T: 7.6,
+        build: (D, R) => {
+            let b = glow(D, "ovmoon", 1220, 190, 330, "#ff2a4d", 0.5) + `<circle cx="1220" cy="190" r="86" fill="${D.lin("ovsun", [[0, "#f6ff3a"], [1, "#ff2a4d"]])}"/>` + [0, 1, 2, 3].map(i => `<rect x="1130" y="${230 - i * 4 - 30 + i * 22}" width="180" height="${5 + i * 3}" fill="#12040e"/>`).join("");
+            // far skyline of dark towers with red windows (it slides slower than the road)
+            b += `<g data-k="ovfar">` + Array.from({ length: 20 }, (_, i) => { const x = i * 120 - 60, h = 140 + R() * 260; return `<rect x="${x}" y="${f(640 - h)}" width="96" height="${f(h)}" fill="#1a0614" stroke="#ff2a4d" stroke-width="3" opacity=".9"/>` + Array.from({ length: 6 }, () => `<rect x="${f(x + 10 + R() * 70)}" y="${f(650 - h + R() * (h - 30))}" width="8" height="10" fill="#ff5c7a"/>`).join(""); }).join("") + `</g>`;
+            // pylons with arcs of electricity between them
+            b += `<g data-k="ovpyl">` + Array.from({ length: 8 }, (_, i) => `<path d="M${i * 300} 700 L${i * 300 + 12} 380 L${i * 300 + 24} 700 M${i * 300 - 40} 410 H${i * 300 + 76}" stroke="#ff2a4d" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="${i * 300 + 18}" cy="380" r="12" fill="#f6ff3a" ${st(3)}/>`).join("") + `</g>`;
+            b += `<g data-k="ovarc" fill="none" stroke="#f6ff3a" stroke-width="4" stroke-linecap="round" opacity=".9"><path d="M18 380 q150 -50 300 0 t300 0 t300 0 t300 0 t300 0 t300 0 t300 0 t300 0"/></g>`;
+            b += `<rect x="-100" y="640" width="${W + 200}" height="400" fill="#0b0210" ${st(5)}/><rect x="-100" y="700" width="${W + 200}" height="150" fill="#1a0a24"/><g data-k="ovroad">` + Array.from({ length: 16 }, (_, i) => `<rect x="${i * 160}" y="772" width="80" height="10" rx="4" fill="#f6ff3a"/>`).join("") + `</g><path d="M-100 700 H1700 M-100 850 H1700" stroke="#2bf0ff" stroke-width="5"/>`;
+            b += glow(D, "ovroadglow", 800, 780, 900, "#ff2a4d", 0.25);
+            // the Overload's gate, far down the road: two towers and a red ring
+            const gate = `<g data-k="ovgate" transform="translate(1240 690)">${glow(D, "ovgateg", 0, -200, 360, "#ff2a4d", 0.5)}<rect x="-170" y="-420" width="60" height="420" fill="#1a0614" stroke="#ff2a4d" stroke-width="5"/><rect x="110" y="-420" width="60" height="420" fill="#1a0614" stroke="#ff2a4d" stroke-width="5"/><circle cx="0" cy="-300" r="120" fill="none" stroke="#f6ff3a" stroke-width="12"/><circle cx="0" cy="-300" r="96" fill="none" stroke="#ff2a4d" stroke-width="8" opacity=".9"/><path d="M-12 -380 L6 -310 H-6 L12 -220" stroke="#f6ff3a" stroke-width="8" fill="none" stroke-linejoin="round"/></g>`;
+            const car = `<g data-k="ovcar"><ellipse cx="0" cy="8" rx="130" ry="12" fill="#000" opacity=".35"/><g transform="translate(-92 -196)"><path d="M14 168L2 144l36 14z" fill="#ff2a4d" ${st(3)}/><path d="M12 186v-18q30-8 60-10l62-6q34 4 44 26l2 8z" fill="#7a0c2a" ${st(3)}/><path d="M20 176q70-12 150 0" fill="none" stroke="#f6ff3a" stroke-width="4" stroke-linecap="round"/>` +
+                [48, 142].map(cx => `<circle cx="${cx}" cy="187" r="15" fill="#12040e" stroke="#2bf0ff" stroke-width="4"/><g data-k="ovw${cx}" style="transform-origin:${cx}px 187px"><path d="M${cx - 10} 187h20M${cx} 177v20" stroke="#f6ff3a" stroke-width="3" stroke-linecap="round"/></g>`).join("") +
+                `<path d="M120 154l16-24 6 24z" fill="rgba(160,240,255,.5)" stroke="#2bf0ff" stroke-width="2.5"/><ellipse cx="178" cy="176" rx="6" ry="4" fill="#f6ff3a" ${st(2)}/><path d="M178 170l60-14v40l-60-14z" fill="#f6ff3a" opacity=".25"/></g></g>`;
+            return { back: b + gate, under: "", front: car };
+        },
+        frame(t, s) {
+            const drive = seg(t, 0, 4.2, x => 1 - Math.pow(1 - x, 2)), brake = seg(t, 4.2, 5.0), out = seg(t, 5.2, 6.0);
+            const speed = (1 - brake) * 700;
+            s.set("ovfar", `translate(${f(-(t * speed * 0.12) % 120)} 0)`);
+            s.set("ovpyl", `translate(${f(-(t * speed * 0.7) % 300)} 0)`);
+            s.set("ovroad", `translate(${f(-(t * speed * 1.6) % 160)} 0)`);
+            s.set("ovarc", `translate(${f(-(t * speed * 0.7) % 300)} ${f(Math.sin(t * 40) * 3)})`);
+            s.attr("ovarc", "opacity", Math.sin(t * 31) > -0.2 ? 0.95 : 0.25);
+            const x = lerp(-240, 640, drive) + brake * 40, y = 772;
+            s.set("ovcar", `translate(${f(x)} ${y}) scale(1.7) rotate(${f(-brake * 3 + Math.sin(t * 30) * (1 - brake) * 0.4)})`);
+            for (const cx of [48, 142]) s.set("ovw" + cx, `rotate(${f(t * 900 * (1 - brake * 0.9))})`);
+            if (out < 1) s.hero(x + 14, y - 56 - Math.abs(Math.sin(t * 24)) * 3 * (1 - brake), 1.2, 0, 1);
+            else s.hero(lerp(x + 14, x + 330, out), lerp(y - 56, y - 6, out) - Math.sin(out * Math.PI) * 150, 1.2, 0, 1);
+            if (t < 4.2 && Math.random() < 0.7) s.emit("spark", 1, [x - 200, y - 10]);
+            if (t < 4.2 && Math.random() < 0.5) s.emit("streak", 1, [rnd(0, W), -40]);
+            if (t >= 4.2 && !s.once("brake")) { s.emit("spark", 40, [x - 20, y + 4]); s.emit("smoke", 20, [x - 80, y]); s.shake(10); s.flash("#ff2a4d", 0.4); }
+            if (t >= 5.2 && !s.once("out")) { s.emit("gold", 24, [x + 40, y - 40]); s.emit("ring", 1, [x + 40, y]); }
+            s.cam(clamp(x + 160, 700, 900), 560, lerp(1.08, 1.3, seg(t, 4.2, 6.4)), 0);
+        }
+    };
+
     const KIN = { hollow: "squirrel", atlantis: "ocean", dunes: "desert", cave: "volcano" };
     function arrive(c, from: number, to, look, { index = WORLDS.indexOf(to), total = 15 } = {}) {
         const as = S[to] ? to : KIN[to] || "paper", w = typeof Worlds !== "undefined" && Worlds.byId[to];
@@ -1944,6 +2100,17 @@ export const Travel = (() => {
         const fx = particles(cv);
         const backdrop = scene.backdrop ? scene.backdrop(el.querySelector(".tv-back")) : null;
         const seen = new Set(), stillMode = U.motion() === "still";
+        // sound on the scene's own big beats (a shake, a flash, a burst of particles), so it lands when the picture does
+        const lastBeat = {};
+        const beat = (name, v, rate = 1, gap = 0.25) => {
+            if (stillMode || typeof Sound === "undefined" || !Sound.sample) return;
+            const now = performance.now();
+            if (now - (lastBeat[name] || -1e9) < gap * 1000) return;
+            lastBeat[name] = now; Sound.sample(name, { v, rate });
+        };
+        const BURST = { drop: ["splash", 0.32, 10], bubble: ["bubble", 0.4, 12], sandpuff: ["sand", 0.32, 18], smoke: ["rumble", 0.3, 18], spark: ["crunch", 0.28, 22], gold: ["coin", 0.34, 20],
+            confetti: ["lucky", 0.3, 10], sprinkle: ["lucky", 0.3, 10], leafpuff: ["cloth", 0.34, 10], shard: ["glass4", 0.4, 6], firework: ["lucky", 0.4, 1], shock: ["rumble2", 0.4, 1], sparkle: ["chime", 0.3, 12], pixel: ["glitch", 0.3, 30] };
+        if (!stillMode && typeof Sound !== "undefined" && Sound.preload) Sound.preload([...new Set(Object.values(BURST).map(b => b[0]).concat(["hit", "zap", "rumble2"]))]);
         const cam = { x: 800, y: 450, z: 1, r: 0 };
         let shake = 0, flash = 0, flashC = "#fff";
         let sketched = null;
@@ -1957,9 +2124,9 @@ export const Travel = (() => {
             },
             shadow: (x: number, y: number, size = 1, a = 0.25) => { k.hshadow.setAttribute("transform", `translate(${f(x)} ${f(y)}) scale(${Math.max(0.05, size).toFixed(3)})`); k.hshadow.style.opacity = String(Math.max(0, a)); },
             cam: (x, y, z = 1, r = 0) => Object.assign(cam, { x, y, z, r }),
-            shake: px => { shake = Math.max(shake, px); },
-            flash: (col: string, a) => { flashC = col; flash = Math.max(flash, a); },
-            emit: (kind: string, n: number, at) => fx.emit(kind, n, at),
+            shake: px => { if (px >= 10) beat("hit", 0.4, 0.8, 0.4); shake = Math.max(shake, px); },
+            flash: (col: string, a) => { if (a >= 0.5) beat("zap", 0.28, 1, 0.5); flashC = col; flash = Math.max(flash, a); },
+            emit: (kind: string, n: number, at) => { const b = BURST[kind]; if (b && n >= b[2]) beat(b[0], b[1]); return fx.emit(kind, n, at); },
             once: (key) => (seen.has(key) ? true : (seen.add(key), false)),
             hole: (r: number) => fx.setHole(r),
             say: (text: string) => { if (cap.textContent === text) return; cap.classList.remove("in"); cap.textContent = text; if (text) { void cap.offsetWidth; cap.classList.add("in"); } },

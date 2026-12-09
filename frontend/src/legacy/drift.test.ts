@@ -10,7 +10,7 @@ const web = (file: string) => readFileSync(new URL("../../../web/" + file, impor
 
 const TRANSLATED: Record<string, { port: string; made: string }> = {
   // art with tests that compare only part of what it does (not the animations and listeners)
-  "js/bosses.js": { port: "src/art/bosses.ts", made: "99f63330b9c7c9b8" },
+  "js/bosses.js": { port: "src/art/bosses.ts", made: "8da456347750fd45" },
   "js/glyphs.js": { port: "src/art/glyphs.ts", made: "415de5fd74d9a578" },
   "js/mate-looks.js": { port: "src/art/mate-looks.ts", made: "1cac9c374a589774" },
   "js/cosmetics.js": { port: "src/art/cosmetics.ts", made: "6737775979f9c8b8" },
@@ -22,7 +22,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/lairs-d.js": { port: "src/art/lairs/lairs-d.ts", made: "e39c4d7eaaa406b5" },
   "js/atlas.js": { port: "src/art/atlas.ts", made: "21cc3d973b5c3272" },
   "js/journey.js": { port: "src/art/journey.ts", made: "bad5ca3fbeeef00a" },
-  "js/campaign.js": { port: "src/campaign/campaign.ts", made: "303b8ec2bf003287" },
+  "js/campaign.js": { port: "src/campaign/campaign.ts", made: "c0b32550d24dc273" },
   "js/game.js": { port: "src/game/game.ts", made: "a67ded85b8dc790f" },
   "js/app.js": { port: "src/app/app.ts", made: "c1d80be691b4514d" },
   "js/fx.js": { port: "src/effects/fx.ts", made: "c4f73db23d513de0" },

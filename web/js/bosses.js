@@ -1071,6 +1071,22 @@ const Bosses = (() => {
         await c.wait(320);
     }
 
+    // the knock-out's last flourish, by what the boss is made of (its fx), and its last words
+    const LAST = { paper: "Ink... too... smudged...", garden: "My garden... will... bloom again...", squirrel: "Hoo... who... wins?", candy: "Too... sweet... to lose...", ocean: "Back... to the deep...",
+        snow: "Brrr... melting...", rain: "The storm... passes...", sky: "The wind... carries me...", desert: "A riddle... solved...", carnival: "The show... must... end...",
+        arcade: "GAME... OVER...", robot: "System... shutting down...", library: "Shhh... the book is closed...", volcano: "I... cool... at last...", space: "The Void... lets go...",
+        rift: "The Everbook... is yours...", hollow: "My acorns...", atlantis: "The sea... forgives...", dunes: "The sand... remembers...", cave: "The fire... sleeps...", overdrive: "OVERLOAD... complete..." };
+    const FINISH = {
+        crumbs: { shape: "rect", colors: ["#ffd1dc", "#fff", "#ff7f98"], speed: [150, 500], gravity: 700, n: 70 }, petals: { shape: "petal", colors: ["#c28bff", "#ff9ad0", "#fff"], speed: [150, 450], gravity: 120, n: 60, spin: 4 },
+        leaves: { shape: "leaf", colors: ["#e8792b", "#d9542a", "#f2b84a"], speed: [150, 450], gravity: 160, n: 60, spin: 4 }, sprinkles: { shape: "rect", colors: ["#ff5fa3", "#ffd23f", "#6fd0ff", "#7ad04a", "#fff"], speed: [250, 700], gravity: 500, n: 110 },
+        bubbles: { shape: "bubble", colors: ["#bfefff", "#fff"], speed: [80, 300], gravity: -120, n: 40 }, snow: { shape: "flake", colors: ["#fff", "#cfe6ff"], speed: [100, 380], gravity: 90, n: 60, spin: 3 },
+        rain: { shape: "spark", colors: ["#9fd0ff", "#fff"], speed: [200, 600], gravity: 1200, n: 80 }, wind: { shape: "spark", colors: ["#fff", "#cfe6ff"], speed: [400, 900], gravity: 0, n: 70 },
+        sand: { shape: "circle", colors: ["#e8b66d", "#f2d9a0"], speed: [150, 500], gravity: 200, n: 60, drag: 1.4, size: [4, 9] }, confetti: { shape: "rect", colors: ["#ff5c6c", "#ffd23f", "#3f9ef0", "#7ad04a", "#ff6fb5"], speed: [250, 750], gravity: 450, n: 120 },
+        pixels: { shape: "pixel", colors: ["#2bf0ff", "#ff2bd6", "#ffe066", "#7dff6b"], speed: [200, 700], gravity: 600, n: 80, spin: 8 }, sparks: { shape: "spark", colors: ["#ffb21e", "#ff7a1a", "#fff"], speed: [250, 800], gravity: 700, n: 80, glow: true },
+        dust: { shape: "rect", colors: ["#f6efe0", "#d8cdb6"], speed: [100, 380], gravity: 80, n: 50, spin: 5 }, embers: { shape: "spark", colors: ["#ffcf3f", "#ff7a1a", "#ff3a1a"], speed: [150, 500], gravity: -60, n: 90, glow: true },
+        stars: { shape: "star", colors: ["#fff", "#cfc4ff", "#ffe066"], speed: [250, 800], gravity: 0, n: 90 }, feathers: { shape: "petal", colors: ["#fff", "#ffe9a8"], speed: [150, 450], gravity: 60, n: 70, spin: 3 },
+        surge: { shape: "spark", colors: ["#f6ff3a", "#ff2a4d", "#fff"], speed: [300, 900], gravity: 100, n: 110, glow: true }
+    };
     // The knock-out: the boss fills the screen, cracks, and shatters into pieces
     async function ko(c, world) {
         const b = info(world), art = svg(world);
@@ -1085,7 +1101,7 @@ const Bosses = (() => {
         }
         const el = U.el("div", { class: "bfx-ko", style: { "--boss": b.color, "--a1": b.arena[0], "--a2": b.arena[1] }, "aria-hidden": "true",
             html: `<div class="bk-bg"></div><div class="bk-boss">${art}<svg class="bk-cracks" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 50 L30 10 M50 50 L80 20 M50 50 L90 60 M50 50 L60 95 M50 50 L10 70 M30 10 L20 0 M80 20 L95 8 M10 70 L0 76" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div>
-                <div class="bk-shards">${pieces.join("")}</div><div class="bk-text"><small>${U.esc(b.name.toUpperCase())}</small><b>DEFEATED!</b></div>` });
+                <div class="bk-shards">${pieces.join("")}</div><div class="bk-text"><small>${U.esc(b.name.toUpperCase())}</small><b>DEFEATED!</b>${LAST[world] ? `<em>${U.esc(LAST[world])}</em>` : ""}</div>` });
         document.getElementById("overlay").appendChild(el);
         c.cleanup(() => el.remove());
         requestAnimationFrame(() => el.classList.add("in"));
@@ -1107,6 +1123,10 @@ const Bosses = (() => {
         FX.ring({ x: center.x, y: center.y, color: "#ffffff", r1: Math.max(innerWidth, innerHeight) * 0.4, width: 9, dur: 0.6 });
         FX.burst({ x: center.x, y: center.y, n: 40, colors: [b.color, "#ffffff"], shape: "pixel", speed: [200, 650], gravity: 700, life: [0.8, 1.4], size: [5, 10], spin: 10 });
         FX.burst({ x: center.x, y: center.y, n: 10, colors: ["rgba(60,50,60,.45)", "rgba(110,100,110,.4)"], shape: "circle", speed: [40, 120], gravity: -40, drag: 1.5, life: [1, 1.6], size: [14, 26] });
+        // the world's own flourish, then an echo: a second ring and a bell as the last words settle
+        const fin = FINISH[b.fx];
+        if (fin) { const { n, ...o } = fin; FX.burst({ x: center.x, y: center.y, n, size: [3, 8], life: [0.8, 1.6], ...o }); }
+        c.later(() => { FX.ring({ x: center.x, y: center.y, color: "#ffd23f", r1: Math.max(innerWidth, innerHeight) * 0.3, width: 6, dur: 0.8 }); Sound.play("reveal"); }, 650);
         await c.wait(1700);
         el.classList.add("out");
         await c.wait(350);
