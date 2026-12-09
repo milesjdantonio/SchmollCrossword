@@ -253,6 +253,49 @@ export function createView(screen: Screen): View {
     moved = new Map();
   }
 
+  // ---- Fork Bomb: windows over the board; a click shuts one ----
+  let wins: HTMLElement | null = null;
+  function windows(effect: Effect) {
+    const list = effect.windows?.();
+    if (!list) return;
+    const a = host.cell(0, 0)?.getBoundingClientRect(), b = host.cell(host.size - 1, host.size - 1)?.getBoundingClientRect();
+    if (!a || !b || !b.width) return;
+    if (!wins) {
+      wins = el("div", "ult-wins");
+      document.body.append(wins);
+    }
+    const ids = new Set(list.map(w => w.id));
+    for (const node of [...wins.children] as HTMLElement[]) if (!ids.has(node.dataset.id!)) node.remove();
+    const wide = Math.min(132, (b.right - a.left) * 0.4), tall = wide * 0.62;
+    for (const w of list) {
+      let node = wins.querySelector<HTMLElement>(`[data-id="${w.id}"]`);
+      if (!node) {
+        node = el("div", "ult-win c" + w.colour);
+        node.dataset.id = w.id;
+        node.append(Object.assign(el("b", ""), { textContent: "Error" }));
+        const shut = node.appendChild(document.createElement("button"));
+        shut.type = "button";
+        shut.textContent = "×";
+        shut.setAttribute("aria-label", "Close the window");
+        shut.addEventListener("pointerdown", e => { e.preventDefault(); close(w.id); });
+        shut.addEventListener("click", () => close(w.id));
+        wins.append(node);
+        screen.tone(300 + w.colour * 120, 200, 0.12, "square", 0, 0.04);
+      }
+      node.style.width = wide + "px";
+      node.style.height = tall + "px";
+      const x = a.left + w.x * Math.max(0, b.right - a.left - wide), y = a.top + w.y * Math.max(0, b.bottom - a.top - tall);
+      const at = `${x.toFixed(0)}px ${y.toFixed(0)}px`;
+      if (node.style.translate !== at) node.style.translate = at;
+    }
+  }
+  function close(id: string) {
+    if (!showing) return;
+    showing.click?.(id);
+    screen.tone(900, 300, 0.1, "square", 0, 0.05);
+    windows(showing);
+  }
+
   // ---- Continue?: the seconds, large ----
   function countdown(left: number) {
     if (entry.kind !== "continue") return;
@@ -333,7 +376,8 @@ export function createView(screen: Screen): View {
     uncover();
     planes?.remove();
     count?.remove();
-    planes = count = null;
+    wins?.remove();
+    planes = count = wins = null;
     showing = null;
     layer.sweeper(0, 0, 0, 0, false);
     layer.wipeAlpha(0);
@@ -453,6 +497,7 @@ export function createView(screen: Screen): View {
       mark(effect);
       move(effect);
       cover(effect);
+      windows(effect);
       countdown(left);
       if (tome) clasps(effect.left());
     },

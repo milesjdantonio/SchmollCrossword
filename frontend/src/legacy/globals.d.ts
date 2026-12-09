@@ -134,7 +134,7 @@ declare global {
     burst(options: object): void;
     shake(strength: number, ms: number): void;
     flash(color: string, ms: number, strength: number): void;
-    toast(options: { icon: string; kicker: string; title: string; text?: string; cls?: string; ms?: number }): void;
+    toast(options: { icon: string; kicker: string; title: string; text?: string; cls?: string; ms?: number; action?: { label: string; run(): void } }): void;
     countUp(node: Element, to: number, options: { dur: number; fmt?: (n: number) => string }): void;
     art: {
       halo(color: string): HTMLCanvasElement;
