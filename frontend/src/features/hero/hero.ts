@@ -584,7 +584,14 @@ export const hero = (() => {
     // be closed without a hero; later it's Settings-like (Escape or Close keeps the old one).
     // ---------------------------------------------------------------------------------------------
     const chev = (d: number) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${d > 0 ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    function maker({ look, first = false, beaten = null }: { look?: unknown; first?: boolean; beaten?: string[] | null } = {}): Promise<Look | null> {
+    // one editor at a time: asking again while it is open gives back the open one (no stacked modals)
+    let openMaker: Promise<Look | null> | null = null;
+    function maker(opts: { look?: unknown; first?: boolean; beaten?: string[] | null } = {}): Promise<Look | null> {
+        if (openMaker) return openMaker;
+        const p: Promise<Look | null> = makeHero(opts).finally(() => { if (openMaker === p) openMaker = null; });
+        return openMaker = p;
+    }
+    function makeHero({ look, first = false, beaten = null }: { look?: unknown; first?: boolean; beaten?: string[] | null } = {}): Promise<Look | null> {
         return new Promise<Look | null>(done => {
             const L = locked(beaten), lockOf = (key: string) => (L as Partial<Record<string, Set<number>>>)[key] || null;
             let cur = fix(look || random("Hero", beaten));

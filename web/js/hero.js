@@ -568,7 +568,14 @@ const Hero = (() => {
     // be closed without a hero; later it's Settings-like (Escape or Close keeps the old one).
     // ---------------------------------------------------------------------------------------------
     const chev = d => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${d > 0 ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    function maker({ look, first = false, beaten = null } = {}) {
+    // one editor at a time: asking again while it is open gives back the open one (no stacked modals)
+    let openMaker = null;
+    function maker(opts = {}) {
+        if (openMaker) return openMaker;
+        const p = makeHero(opts).finally(() => { if (openMaker === p) openMaker = null; });
+        return openMaker = p;
+    }
+    function makeHero({ look, first = false, beaten = null } = {}) {
         return new Promise(done => {
             const L = locked(beaten), lockOf = key => L[key] || null;
             let cur = fix(look || random("Hero", beaten));
