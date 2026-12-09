@@ -131,13 +131,18 @@ export function startWorlds() {
         stopLoop = U.frames.add(frame, U.motion() === "lite" || half ? 30 : 60, 2, "worlds");
     }
 
+    // While someone is typing, the decorative scene draws at 30 fps so the keystroke's style work has the frame.
+    let lastKey = 0;
+    if (typeof window !== "undefined") window.addEventListener("keydown", () => { lastKey = performance.now(); }, { passive: true, capture: true });
+
     function frame(now: number) {
         if (!scene) { stopLoop = null; return false; }
+        if (now - last < 30 && now - lastKey < 1500 && U.motion() !== "still") return true;
         const gap = now - last;
         const dt = U.clamp(gap / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
         last = now;
         t += dt;
-        if (U.motion() === "full" && !covered && !half) {
+        if (U.motion() === "full" && !covered && !half && now - lastKey > 1500) {
             if (gap > 22 && gap < 250) slow++; else if (slow > 0) slow -= 0.5;
             if (slow > 90) {
                 slow = 0;
