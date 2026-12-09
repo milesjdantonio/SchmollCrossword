@@ -320,19 +320,19 @@
   "loopEnd": 87.4668
  },
  "level-overdrive-1": {
-  "loopStart": 0.5,
-  "loopEnd": 47.3068
+  "loopStart": 0,
+  "loopEnd": 46.829
  },
  "level-overdrive-2": {
-  "loopStart": 0.5,
-  "loopEnd": 26.6651
+  "loopStart": 0,
+  "loopEnd": 144
  },
  "level-overdrive-3": {
-  "loopStart": 0.5,
-  "loopEnd": 85.8834
+  "loopStart": 0,
+  "loopEnd": 32
  },
  "level-overdrive-4": {
-  "loopStart": 0.5,
-  "loopEnd": 90.0162
+  "loopStart": 0,
+  "loopEnd": 72
  }
 }

@@ -221,8 +221,8 @@ The Junkala packs' songs (2026-12-04, the user's picks) loop whole, from their f
   level-cave-2.mp3         Dark Cavern Ambient                          Paul Wortmann              dark-cavern-ambient
   level-cave-3.mp3         Deep Humidity                                TinyWorlds                 deep-humidity
   level-cave-4.mp3         Fire Level                                   Spring Spring              fire-level
-  Neon Overdrive's four are Neon Arcade's level songs overdriven (faster, two semitones up, soft clipping):
-  level-overdrive-1.mp3    Welcome to the Item Shop                     congusbongus               welcome-to-the-item-shop
-  level-overdrive-2.mp3    Starter (8 Bit Dub)                          TAD                        starter-8-bit-dub
-  level-overdrive-3.mp3    Shopping Time                                SkyleTheFrench             shopping-time
-  level-overdrive-4.mp3    Midnight Drive                               congusbongus               midnight-drive
+  Supercharged Glitch's four (cut, looped, mastered, MP3):
+  level-overdrive-1.mp3    As Fast as you Can (Drums and Bass)          Centurion_of_war           as-fast-as-you-can-drums-and-bass
+  level-overdrive-2.mp3    Space Synth Wave                             Pro Sensory                space-synth-wave
+  level-overdrive-3.mp3    Charge!                                      Centurion_of_war           charge
+  level-overdrive-4.mp3    Hard Boss Battle 1                           MintoDog                   hard-boss-battle-1
