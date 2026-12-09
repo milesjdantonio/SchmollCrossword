@@ -584,3 +584,19 @@ I built in code, closer to metal but not a real player.
   the same in web/js/campaign.js (drift fingerprint updated).
 - Not checked: **not tried in a browser**. It needs the Java server with real boss boards; only a human run (lose in
   phase 3, press Restart Phase 3) can say how it looks and plays. The unit test covers the logic only.
+
+### Clue variety, round 2 (secret worlds)
+- 5,323 of 24,164 secret-world clues were one word (22%). The 60 most-repeated one-word clues (GEE "Golly!" 39×, RUE Regret 35×, WEE Tiny 32×, …) now rotate through 3-5 multi-word alternatives each plus the original, so about 800 were swapped across 544 puzzles; roughly 4,500 one-word clues remain.
+- Left alone on purpose: one-word clues in vague/rare/harder-clues.tsv (the harder tier for expert and secret worlds is meant to be short and oblique, e.g. Scull, Schuss, Wapiti), "?" clues, and anything outside the top 60.
+- Dropped by the tests: "Went into hiding" (HID), "Go with, as an option" (OPT), "Gooey mess" (GOO) reveal the answer as a word root.
+- Green: `node --test src/test/js/`, ShippedPuzzlesTest, ClueQualityTest, ClueWriterTest.
+
+## Boss fairness read-through (campaign.ts, powers.ts, phase-restart.ts; numbers, not played)
+Worked out for the 15th-world boss (k = 1) in phase 5, the harshest case:
+- Attack gap: 15 s x PHASE_PACE 0.56 = 8.4 s; enraged, x0.65 = 5.5 s. Wind-up: 2.2 s shrinks 8% a phase, floored at 1.6 s. Effect power: 1.35 x 1.08^4 = 1.84.
+- **Unfair spot 1 (fixed):** enraged late bosses chain a second move 0.9 s after the first at 70% of the wind-up, which in phases 3-5 is only 1.1-1.2 s, less time than finishing a word takes, so that block was luck. A new floor `CHAIN_WINDUP_MIN = 1.4` s applies to chained moves only (campaign.ts). Earlier phases and worlds already give 1.5 s or more, so nothing else changes; the first move's warning is untouched.
+- **Spot 2 (proposed, not applied):** enraged boss speed is `rageSpeed` 1.4 at world 15, but the calm (not enraged) catch-up is capped at 1.27 in phases 4-5. Being far ahead is therefore punished more than being a little ahead. Suggest rageSpeed 1.4 -> 1.3 for phases 4-5 only, once someone has played them.
+- **Spot 3 (proposed):** effect power compounds to 1.84x by phase 5 on top of the 15th world's 1.35x, so a stun or freeze lasts nearly twice the world-1 length. Suggest capping `power` at 1.6 in `phaseThreat`.
+- **Spot 4 (noted):** Supercharged (Overdrive) halves solve time and attack gap and cuts wind-up to 0.8 s by design; with enraged x0.65 the gap is under 5 s from the start of the fight. That is the point of the fight, but the Calm needs 2 words in 20 s; with a short gap that is the main way out, so a first-time player may not see it. Suggest a one-line hint on the Enraged notice for Overdrive only.
+- Phase restart stays unbuilt; see "Fairness in the 5-phase bosses" above.
+- Verified by reading and arithmetic plus `tsc` and the 431 frontend tests; not by playing. The numbers above need a human run of the Void's phases 4-5 and the Overdrive boss.
