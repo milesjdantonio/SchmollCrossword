@@ -52,6 +52,38 @@ try {
     await b.sleep(3500);
     await measure("island idle", idle(4000));
     await measure("island mouse", wiggle(180));
+    // the screens around the game: the Everbook (open, then through its tabs), Collection and Stats
+    await open("#campaign");
+    for (let i = 0; i < 60 && !(await b.ev(`typeof Campaign !== "undefined" && !!Campaign.openShop`)); i++) await b.sleep(250);
+    const clickThrough = (scope, n) => async () => {
+        for (let k = 0; k < n; k++) {
+            await b.ev(`(() => { const tabs = [...document.querySelectorAll(${JSON.stringify(scope)})].filter(x => x.offsetParent); const t = tabs[${k} % Math.max(1, tabs.length)]; if (t) t.click(); })()`);
+            await b.sleep(900);
+        }
+    };
+    await measure("everbook open", async () => { await b.ev(`Campaign.openShop("items")`); await b.sleep(2500); });
+    await measure("everbook tabs", clickThrough(".eb-tabs button", 8));
+    await b.key("Escape"); await b.sleep(600);
+    await open("#home");
+    await measure("collection open", async () => { await b.ev(`Collection.open("colour")`); await b.sleep(2500); });
+    await measure("collection tabs", clickThrough(".results nav button, .results [role=tab]", 6));
+    await b.key("Escape"); await b.sleep(600);
+    await open("#stats");
+    await measure("stats idle", idle(3000));
+    await measure("stats scroll", async () => { for (let k = 0; k < 40; k++) { await b.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 700, y: 400, deltaX: 0, deltaY: k < 20 ? 120 : -120 }); await b.sleep(40); } });
+    // typing: a campaign level, a key every ~60 ms, and how long each takes to reach a drawn frame
+    await b.send("Page.addScriptToEvaluateOnNewDocument", { source: `addEventListener("DOMContentLoaded", ${helpers});` });
+    await b.ev(`localStorage.setItem("schmoll.campaign", JSON.stringify({ levels: {}, betaUnlock: true, storySeen: true, arrived: 30, coins: 500 }))`);
+    await open("#campaign");
+    for (let i = 0; i < 60 && !(await b.ev(`!!window.__play`)); i++) await b.sleep(250);
+    await b.ev(`Campaign.ready(); Campaign.play("paper", 1)`);
+    for (let i = 0; i < 80 && !(await b.ev(`!!(Game.state && Game.state.puzzle)`)); i++) await b.sleep(500);
+    await b.sleep(2500);
+    await b.ev(`window.__lag = []; addEventListener("keydown", e => { const t = e.timeStamp; requestAnimationFrame(() => setTimeout(() => window.__lag.push(performance.now() - t), 0)); }, true); 1`);
+    await measure("typing", async () => { for (let k = 0; k < 60; k++) { await b.key("ABCDEFGHIJKLMNOPQRSTUVWXYZ"[k % 26]); await b.sleep(50); } await b.sleep(400); });
+    const lag = JSON.parse(await b.ev(`JSON.stringify(window.__lag.slice().sort((a, c) => a - c))`));
+    const q = f => lag.length ? lag[Math.min(lag.length - 1, Math.floor(lag.length * f))] : NaN;
+    rows[rows.length - 1] += `  key-to-frame p50 ${q(0.5).toFixed(0)} ms, p95 ${q(0.95).toFixed(0)} ms (${lag.length} keys)`;
     // a boss fight with its arena up and no boss move in flight (the game server's campaign puzzles are needed)
     if (bossWorlds.length) {
         await b.send("Page.addScriptToEvaluateOnNewDocument", { source: `addEventListener("DOMContentLoaded", ${helpers});` });

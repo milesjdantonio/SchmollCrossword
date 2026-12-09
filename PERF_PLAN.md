@@ -417,3 +417,28 @@ Round 2: `render()` skips a square whose state (letter, pencil, in-word, selecte
 time, so a key touches the two or three squares that changed instead of every square's seven class toggles and its label;
 the boss hit-mark lookup is skipped when there are no hits. On the DOM side this is what a phone pays for per key.
 Same 3 runs, garden 2, interleaved, busier machine than round 1: before 89 / 153 ms (p50 / p95), after 64 / 130 ms.
+
+## Leaving mid-trick (frontend/scripts/leave-check.mjs)
+
+`node scripts/leave-check.mjs <out> corr:<world> heist:<world>:<parent> ...` counts live intervals, window/document listeners and rAF calls a second at home, with a trick or a heist cinematic up, and after leaving. Every run so far is clean (0 trick pieces and no overlay afterwards, 5 intervals and 69-70 listeners as at home, rAF back to about 120/s):
+
+- corruption: hollow, cave, overdrive, atlantis, dunes, rift
+- heists (skipped with Escape about 5 s in): hollow, cave, atlantis, dunes, overdrive
+
+The only listener that stays is a library's one-time `gamepadconnected` (added on first use, never again); the script ignores it.
+
+## Screens not measured before (budget.mjs, 2026-12-09, machine loaded: home idle read 19 fps)
+
+New rows in `node scripts/budget.mjs <out>`: Everbook (open, through its tabs), Collection (open, through its tabs), Stats (idle, scroll) and typing in a campaign level (60 keys, key-to-frame p50/p95).
+
+| Row | fps | p95 | p99 | worst | long | top callers |
+|---|---|---|---|---|---|---|
+| everbook open | 55 | 26 | 42 | 117 | 1 | raf, mascot |
+| everbook tabs | 48 | 42 | 108 | 276 | 6 | event click 74 ms/s (building a tab's page) |
+| collection open | 86 | 18 | 26 | 150 | 2 | |
+| collection tabs | 55 | 25 | 208 | 834 | 10 | event click 88 ms/s |
+| stats idle | 120 | 9 | 9 | 9 | 0 | |
+| stats scroll | 95 | 10 | 59 | 251 | 2 | |
+| typing | 41 | 66 | 100 | 167 | 6 | frame effects 140 ms/s, keydown 75 ms/s, raf 170 ms/s |
+
+Typing: key-to-frame p50 53 ms, p95 140 ms over 60 keys. The island rows (42 and 39 fps) and home idle (19 fps, 2 long tasks on first load) were over in the same run, so every absolute number here is inflated by load; the ranking is what to trust. Worst first: typing (FX effects plus the keydown handler), collection tabs, everbook tabs, stats scroll.
