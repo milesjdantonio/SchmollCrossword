@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import type { Plugin } from "vite";
 import { build as bundle, transform } from "esbuild";
 import { PLAIN_PORTED, SLOTS, rewritePage, slotName } from "./scripts/page.mjs";
+import { packageFolder } from "./scripts/licences.mjs";
 
 const web = resolve(__dirname, "..", "web");
 
@@ -104,8 +105,27 @@ function lazyScripts(): Plugin {
   };
 }
 
+// Each build notes which libraries it put in its files, for the notices the site carries (scripts/assemble.mjs).
+function bundledLibraries(mode: string): Plugin {
+  return {
+    name: "schmoll-bundled-libraries",
+    apply: "build",
+    generateBundle(_, bundle) {
+      const folders = new Set<string>();
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== "chunk") continue;
+        for (const [id, module] of Object.entries(chunk.modules)) {
+          const folder = module.renderedLength > 0 ? packageFolder(id) : null;
+          if (folder) folders.add(folder);
+        }
+      }
+      this.emitFile({ type: "asset", fileName: `libraries-${mode}.json`, source: JSON.stringify([...folders]) });
+    },
+  };
+}
+
 export default defineConfig(({ command, mode }) => ({
-  plugins: [react(), gamePage(), lazyScripts()],
+  plugins: [react(), gamePage(), lazyScripts(), bundledLibraries(mode)],
   // translated files with their own, looser type checks (tsconfig.translated.json, tsconfig.effects.json) are imported by these names
   resolve: { alias: {
     "@translated/campaign": resolve(__dirname, "src/campaign/campaign.ts"),

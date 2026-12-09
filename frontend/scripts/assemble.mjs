@@ -1,7 +1,7 @@
 // Puts the production site together (after `vite build` has made .islands/):
 //   - the game's files from web/, with every script minified (top-level names are kept, so they still see each other),
 //   - one minified stylesheet in place of the page's two dozen,
-//   - the React bundle,
+//   - the React bundle, and the licence notices of the libraries inside the bundles (third-party-licences.txt),
 //   - then web-build/build.mjs names everything by its content, as for the old site (the service worker and the
 //     host's caching rules rely on that).
 // Usage: node scripts/assemble.mjs [--no-media]   (--no-media skips the audio, for quick checks)
@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "../../web-build/build.mjs";
+import { notices } from "./licences.mjs";
 import { LAZY_PORTED, PLAIN_PORTED, PORTED, SLOTS, rewritePage, slotName, stylesheets } from "./page.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -66,6 +67,11 @@ try {
     // loaded by this plain name, only when switched on (src/rendering/particles/switch.ts)
     cpSync(join(ISLANDS, "particles-pixi.js"), join(stage, "js", "particles-pixi.js"));
     writeFileSync(join(stage, "index.html"), rewritePage(page, { entry: "js/islands.js", css: "css/site.css" }));
+
+    // one list from each of the builds in package.json's "build"
+    const libraries = ["production", "particles", "story", "travel", "heist"]
+        .flatMap(mode => JSON.parse(readFileSync(join(ISLANDS, `libraries-${mode}.json`), "utf8")));
+    writeFileSync(join(stage, "third-party-licences.txt"), notices(libraries));
 
     const names = build(stage, OUT);
     console.log(`assembled ${names.size} files into dist/ (${sheets.length} stylesheets in one; scripts ${kb(before)} -> ${kb(after)})${noMedia ? ", without audio" : ""}`);
