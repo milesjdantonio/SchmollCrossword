@@ -40,28 +40,13 @@ function gamePage(): Plugin {
   };
 }
 
-// `vite build --mode particles`: the GPU renderer on its own, so nobody downloads PixiJS unless it's switched on
-const particles = {
-  outDir: ".islands",
-  emptyOutDir: false,
-  modulePreload: false,
-  rollupOptions: {
-    input: resolve(__dirname, "src/rendering/particles/renderer.ts"),
-    preserveEntrySignatures: "strict" as const,
-    output: {
-      entryFileNames: "particles-pixi.js",
-      inlineDynamicImports: true,
-      banner: "/*! Includes PixiJS (c) Mathew Groves, Chad Engler. MIT License. */",
-    },
-  },
-};
-
 // The scripts the page only fetches when wanted (U.need): each is a plain script of its own, built with
 // `vite build --mode <name>`.
 const LAZY: Record<string, string> = {
   story: "src/features/story/entry.ts",
   travel: "src/art/lazy/travel.ts",
   heist: "src/art/lazy/heist.ts",
+  ultimate: "src/ultimate/entry.ts",
 };
 const lazyBuild = (name: string) => ({
   outDir: ".islands",
@@ -136,7 +121,7 @@ export default defineConfig(({ command, mode }) => ({
   } },
   // the game's own files; the production build copies and shrinks them itself (scripts/assemble.mjs)
   publicDir: command === "serve" ? web : false,
-  build: mode === "particles" ? particles : Object.hasOwn(LAZY, mode) ? lazyBuild(mode) : {
+  build: Object.hasOwn(LAZY, mode) ? lazyBuild(mode) : {
     outDir: ".islands",
     modulePreload: false,
     rollupOptions: {

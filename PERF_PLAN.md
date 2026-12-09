@@ -9,7 +9,6 @@ world scenes, GSAP movement) is kept.
 |---|---|
 | Old | the current site (`web/`) |
 | New | the rewrite as it stands. Its effects are the old code translated, so it should measure the same as Old |
-| New + GPU | New with `?pixi` (particles drawn by PixiJS; the one rendering change already built) |
 
 Later steps add a column each, measured against New.
 
@@ -58,7 +57,7 @@ Two passes, because they answer different questions.
   worthless** and only pass 2 can judge the GPU renderer.
 
 **2. A real browser on a real machine** (you, about 15 minutes).
-- Open the site with `?perf`, and for the GPU column also `?pixi` (`?pixi=off` goes back).
+- Open the site with `?perf`.
 - Play the Spells, Boss arena and Win rows, and copy `Perf.report()` from the console after each.
 - On a phone if possible: it is where the difference would matter.
 - Also look: particles must appear the same, which numbers cannot tell.

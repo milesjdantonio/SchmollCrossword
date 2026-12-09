@@ -66,6 +66,7 @@ export function startAchievements() {
         { id: "cm-flawless", icon: "✨", name: "Flawless Race", desc: "Beat a boss with 3 stars.", campaign: true },
         { id: "cm-phase", icon: "\u{1F300}", name: "Phase Breaker", desc: "Beat a boss with 3 or more phases.", campaign: true },
         { id: "cm-void", icon: "\u{1F30C}", name: "Into the Void", desc: "Beat the Void, the final boss.", campaign: true },
+        { id: "cm-tear", icon: "\u{1F4C3}", name: "Torn Out", desc: "Tear all three lines out of a boss's page.", campaign: true },
         { id: "cm-coins", icon: "\u{1FA99}", name: "Treasure Hoard", desc: "Have 1,000 coins at once.", campaign: true },
         { id: "cm-75", icon: "\u{1F3C5}", name: "Completionist", desc: "Clear all 75 campaign levels.", campaign: true },
         // the secret world, the Celestial Rift: hidden until they're unlocked
@@ -203,6 +204,7 @@ export function startAchievements() {
         if (st.bought >= 10) unlock("cm-shop");
         if (st.worldDone) unlock("cm-world");
         if (st.allLevels && st.levels >= st.allLevels) unlock("cm-75");
+        if (st.toreAPage) unlock("cm-tear");
         if (st.totalCoins >= 1000) unlock("cm-coins");
         if (st.special === "daily") unlock("cm-dailyboss");
         if (st.boss && st.hits != null) {

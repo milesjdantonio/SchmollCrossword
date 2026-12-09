@@ -49,7 +49,7 @@ and names files by content with the same `web-build/build.mjs` as today.
 
 ### Headers and security policy
 
-- The policy needs no change. The built page has no inline scripts, and the particle renderer imports PixiJS's
+- The policy needs no change. The built page has no inline scripts, and the ultimates import PixiJS's
   `unsafe-eval` replacement, so the site still forbids `eval`.
 - When sign-in is on, the Supabase address in `connect-src` works as today.
 
@@ -59,7 +59,7 @@ and names files by content with the same `web-build/build.mjs` as today.
 - `story.js`, `travel.js` and `heist.js` are fetched later but under hashed names too: the page lists them as links,
   the build renames them, and `U.need` runs what the link says (`src/test/lazy-names.test.ts`).
 - Files loaded by plain name stay `no-cache`: the two map painters (`js/atlas-paint.js`, `js/isle-paint.js`, started
-  as workers), `js/particles-pixi.js`, the vendor libraries, audio and Rive files.
+  as workers), the vendor libraries, audio and Rive files.
 
 ## Service worker
 
@@ -93,4 +93,4 @@ switching, and checking streaks, stats, the collection and campaign progress.
 
 - Is a second static site for trying it acceptable?
 - Which day is quiet enough to switch? Avoid just before midnight Eastern, when the daily changes.
-- Keep the `?pixi` trial in the first release, or leave it out of the build until it is measured?
+

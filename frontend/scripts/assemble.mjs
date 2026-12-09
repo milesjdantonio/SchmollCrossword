@@ -12,7 +12,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "../../web-build/build.mjs";
 import { notices } from "./licences.mjs";
-import { LAZY_PORTED, PLAIN_PORTED, PORTED, joinSlots, rewritePage, stylesheets } from "./page.mjs";
+import { LAZY_NEW, LAZY_PORTED, PLAIN_PORTED, PORTED, joinSlots, rewritePage, stylesheets } from "./page.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FRONTEND = resolve(HERE, "..");
@@ -65,13 +65,11 @@ try {
     if (existsSync(islandCss)) parts.push(readFileSync(islandCss, "utf8"));
     writeFileSync(join(stage, "css", "site.css"), parts.join("\n"));
     cpSync(join(ISLANDS, "islands.js"), join(stage, "js", "islands.js"));
-    for (const [path, built] of Object.entries(LAZY_PORTED)) cpSync(join(ISLANDS, built), join(stage, path));
-    // loaded by this plain name, only when switched on (src/rendering/particles/switch.ts)
-    cpSync(join(ISLANDS, "particles-pixi.js"), join(stage, "js", "particles-pixi.js"));
+    for (const [path, built] of Object.entries({ ...LAZY_PORTED, ...LAZY_NEW })) cpSync(join(ISLANDS, built), join(stage, path));
     writeFileSync(join(stage, "index.html"), slots.page);
 
     // one list from each of the builds in package.json's "build"
-    const libraries = ["production", "particles", "story", "travel", "heist"]
+    const libraries = ["production", "story", "travel", "heist", "ultimate"]
         .flatMap(mode => JSON.parse(readFileSync(join(ISLANDS, `libraries-${mode}.json`), "utf8")));
     writeFileSync(join(stage, "third-party-licences.txt"), notices(libraries));
 

@@ -1,9 +1,32 @@
 # Boss ultimates: "The Boss Is Using the Page"
 
-A design to react to. No game code has been written. **Every choice below is a proposal**; only the request itself is
-decided (`PROGRESS.md`, 2026-12-08): each boss builds an ultimate meter, releases something much stronger and cooler
-than its other moves, and looks like it is using its page of the Everbook to do it. The numbers are starting points
-and have not been played.
+**Being built (approved 2026-12-08)**, in the new frontend only (`frontend/src/ultimate/`). What was decided overrides
+the proposals below:
+
+- 16 ultimates: none for the first five bosses (Notebook, Garden, Acorn Woods, Candy Hills, Coral Reef).
+- The meter, the call and three lines over 7 s; three finished words stop it, one or two shorten it by a third each.
+  It lasts 12 to 15 s, and nothing stretches one past 15 s. Locked squares are never touched.
+- A replay (a boss already beaten) has none, unless switched on from that boss's level sheet. The Daily Boss never.
+- The Cursed Angel holds the whole Everbook: it opens, the seven seals are its clasps, and it closes as they break.
+- The Void's Unwritten takes the whole screen, as the demo did.
+- One achievement for tearing a page out. One shared drawing layer (GSAP and PixiJS), downloaded only when needed.
+- Built so far: the shared parts, Glacier, Unwritten and Seven Seals.
+
+Choices made while building, to check by playing: any right word finished tears a line or serves as the way out; a
+seal does not stop typing (a sealed square that couldn't be typed could make its word impossible); letters Unwritten
+takes are marked like any boss hit, so a click puts one back; a word during the 2 s call tears nothing; Clear Water
+doesn't remove an ultimate; leaving a fight ends one in progress.
+
+## Where it stands (2026-12-08, stopped to save usage)
+
+- **In the game (11):** Yeti, Void, Cursed Angel and the eight other main bosses. Unit tests only: **none of it has
+  been seen in a browser.**
+- **Not drawn yet (5):** Burrows, The King's Court, Swallowed Whole, Cast in Iron, Fork Bomb. Rules and tests are
+  done (`effects.ts`); they need marks or windows in `view.ts` and `styles.ts`, then `ready: true` in `list.ts`.
+- **Next:** the main session's browser look; check clue covers, moved squares and planes at desktop and 390x667; the
+  five above; sounds per boss. Paper planes circle in a rough ellipse; no lighter phone art beyond sizes.
+- **Last run:** types clean, root tests 100/100, build and build test pass, frontend 411/412 (journey-map "builds
+  every world's scene the same" timed out at 5 s under load; not re-run).
 
 ## The meter (proposal)
 
@@ -46,7 +69,7 @@ move's mechanic.
 | Sir Squall | **Scattered Leaves** | The clue lists blow off as paper planes that circle the screen. | Click a plane to bring its clue back; a word calls back two. | The planes, empty lines |
 | The Sphinx | **The Buried Half** | Every Across clue sinks under sand. | Each finished Down word digs up the Across clues it crosses. | Sand over the clues |
 | The Ringmaster | **Under the Big Top** | The board's four quarters trade places on screen. Typing follows the squares. | Each finished word sends one quarter home. | Numbered quarter flags |
-| Glitch | **Continue?** | A 12 s countdown. At zero your loose letters are lost. | Finish one word to end it; each right letter adds a second. | The countdown |
+| Glitch | **Continue?** | A 12 s countdown. At zero your loose letters are lost. | Finish one word to end it; each right letter adds a second, up to 15 s in all. | The countdown |
 | Mega Unit X | **Production Line** | The rows ride a conveyor, sliding one square sideways every 3 s and wrapping round. | A finished word jams the belt for 6 s and returns its row. | Moving belt under the rows |
 | The Phantom Librarian | **Overdue** | Unfinished clues get due dates; one is stamped shut every 3 s. | A word crossing a shut one reopens it. | Red stamps |
 | Magma Wyrm | **Eruption** | Six squares are marked; rocks fall on them one by one. | Fill a marked square with its right letter first: it holds, and shields its neighbours. | Glowing marks |
@@ -55,7 +78,7 @@ move's mechanic.
 | Secret boss | Page it uses | Ultimate | What it does | Way out while it lasts | Sign |
 |---|---|---|---|---|---|
 | The Giant Squirrel | Acorn Woods', stolen | **Burrows** | Five holes open in the board and move every 4 s; a letter typed into one goes to the boss. | A finished word fills in the holes on it. | The holes |
-| Poseidon | Coral Reef's, stolen | **The King's Court** | Three words go on trial: finish one within 15 s or all three are sealed for 10 s. | That is the way out. | A trident over each, a timer |
+| Poseidon | Coral Reef's, stolen | **The King's Court** | Three words go on trial: finish one within 9 s or all three are sealed for 6 s (4 or 2 if lines were torn). | That is the way out. | A trident over each, a timer |
 | The Sandworm | The Desert's, stolen | **Swallowed Whole** | The worm takes a 3 by 3 block of squares and swims under the board with it. | Two words touching the gap: it spits the block back, letters and all. | The moving mound, the gap |
 | The Lava Beast | Volcano Island's, stolen | **Cast in Iron** | The next eight letters you type set for good, right or wrong. | Go carefully; each finished word melts two wrong castings. | Iron squares, a count |
 | Supercharged Glitch | The Neon Arcade's | **Fork Bomb** | Windows open over the board, one more every 2 s. | Click them shut; a finished word closes all of one colour. | The windows |
@@ -70,17 +93,15 @@ Page needs a rule for touch (the last square tapped).
 that this note didn't have: words you finish against the ultimate are safe from it, and a weakened sweep takes three
 rows of five (one line torn) or two (two torn).
 
-## How it looks, and what would draw it (proposal)
+## How it looks, and what draws it
 
 The same four beats for every boss, so players learn them: the page rises out of the Everbook, the boss's colour ink
 writes it, the page bursts, the effect arrives. Each boss's page has its own paper, ink and seal.
 
-- **GSAP:** one timeline per ultimate for the call, writing and burst: the page's flight and unfold, the lines
-  appearing in step with the countdown, tearing out a line when you finish a word (jump the timeline), the title.
-  Timelines can pause, resume and be killed with the fight. Check GSAP's licence terms before shipping it.
-- **PixiJS:** the heavy particles only: ink streams, page scraps, glyphs pouring off the page, each boss's matter
-  (shavings, petals, sand, embers). One canvas, reused, hidden when empty. PixiJS is on trial behind `?pixi` today,
-  so each ultimate needs a lighter version on the existing 2D effects until that is settled.
+- **GSAP:** the page's flight, the lines tearing out and the title, on timelines moved by the game's own frame clock,
+  so they stop with the fight. Check GSAP's licence terms before shipping it.
+- **PixiJS:** the particles only (ink, page scraps, each boss's matter). One canvas, reused, hidden when empty. There
+  is no second 2D version.
 - **Sound:** a cue per boss for the writing, with the burst on its last beat, through `Sound.bossLevel` so it sits
   just under the music. New cues, rendered like the reveal soundtracks.
 
@@ -102,14 +123,3 @@ writes it, the page bursts, the effect arrives. Each boss's page has its own pap
 - How to Play gets a chapter; each boss's level sheet names its ultimate.
 - Build three first (Clean Sheet, Eight Arms, Unwritten), play them, then decide the rest.
 - `boss-signs.test.mjs` should also require an ultimate, a sign and a reset for every boss.
-
-## Questions for you
-
-1. Should an ultimate be stoppable entirely with three words, or only ever weakened?
-2. Should the first five, gentler bosses have ultimates at all, or shorter ones?
-3. A secret boss stole its page: should its ultimate disappear once you have the page back, or stay for replays?
-4. The Cursed Angel's world holds no page of the Everbook. Does it cast from what it remembers as the book's old
-   guardian, as written here, or from something else?
-5. After you beat a boss you have its page. On a replay, is it still "using the page"?
-6. Should losing to an ultimate be worth anything (a hint on the lose card, an achievement for tearing one out)?
-7. Is 12 to 18 seconds too long in the later worlds, where the boss is already close to finishing?

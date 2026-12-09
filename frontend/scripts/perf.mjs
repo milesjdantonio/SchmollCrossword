@@ -1,7 +1,7 @@
 // Performance of the old site and the new build, measured in the hidden test browser (the plan is PERF_PLAN.md).
 // Needs the game server on localhost:8090, `npm run build`, the old site built with web-build/build.mjs, and the local
 // test-browser helper. Run it with nothing else busy on the computer.
-//     node scripts/perf.mjs run <folder> <old|old2|new|pixi> <wide|phone> <old site's folder>
+//     node scripts/perf.mjs run <folder> <old|old2|new> <wide|phone> <old site's folder>
 //     node scripts/perf.mjs report <folder>
 import { appendFileSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -47,7 +47,7 @@ async function run() {
         note(name);
     };
     const press = () => b.ev(`dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
-    const query = variant === "pixi" ? "?perf&pixi" : "?perf";
+    const query = "?perf";
 
     // what the network sent, by kind
     const types = new Map(), sent = [];
@@ -161,7 +161,7 @@ function report() {
     const median = xs => { const s = xs.filter(x => x != null).sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : NaN; };
     for (const size of Object.keys(SIZES)) {
         const of = v => runs.filter(r => r.size === size && r.variant === v && !r.errors.some(e => e.startsWith("STOPPED")));
-        const variants = ["old", "old2", "new", "pixi"].filter(v => of(v).length);
+        const variants = ["old", "old2", "new"].filter(v => of(v).length);
         if (!variants.length) continue;
         console.log(`\n=== ${size} (runs: ${variants.map(v => v + " " + of(v).length).join(", ")})`);
         const row = (label, pick) => console.log(label.padEnd(28) + variants.map(v => median(of(v).map(pick)).toFixed(1).padStart(10)).join(""));
