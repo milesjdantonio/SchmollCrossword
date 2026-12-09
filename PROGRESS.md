@@ -63,7 +63,7 @@ General
 - [x] Answer: what is the combo for today? (answered at the end of REVIEW.md)
 - [x] Silver Lining gives 2 right letters
 - [x] Ringmaster's cannon: 5x5 area
-- [ ] Error pages and messages: always a next step (404, dailies can't load, ...)
+- [x] Error pages and messages: always a next step (404, dailies can't load, ...) (see REVIEW.md; not seen in a browser)
 
 Bosses
 - [x] Mega Unit X: all moves reworked, more punishing (Autocorrect, Laser Grid, Captcha, Power Drain, Factory Reset;

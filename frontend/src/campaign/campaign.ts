@@ -1570,11 +1570,11 @@ export function startCampaign() {
             enterLevel();
             return;
         }
-        const problem = err => { const d = U.describe(err); FX.toast({ icon: "⚠️", kicker: "BOSS", title: d.title, text: d.text, ms: 4000 }); };
+        const problem = err => { const d = U.describe(err); FX.toast({ icon: "⚠️", kicker: "BOSS", title: d.title, text: d.text, ms: 9000, action: { label: "Try Again", run: () => playSpecial(kind, { rematch }) } }); };
         try { await fetchMap(); } catch (err) { problem(err); return; }
         let world = null;
         try { world = (await U.fetchJson<any>(`/api/boss/daily?date=${dayStr()}`)).world; } catch (err) { problem(err); return; }
-        if (!world || !map.some(s => s.world === world)) { FX.toast({ icon: "⚠️", kicker: "BOSS", title: "Couldn't Find Today's Boss", text: "Reload the page and try again.", ms: 4000 }); return; }
+        if (!world || !map.some(s => s.world === world)) { FX.toast({ icon: "⚠️", kicker: "BOSS", title: "Couldn't Find Today's Boss", text: "Its world isn't on the map yet.", ms: 9000, action: { label: "Try Again", run: () => playSpecial(kind, { rematch }) } }); return; }
         data.playing = { world, level: 5, special: "daily", date: dayStr(), sid: Date.now() };
         save();
         fight = null;
@@ -2634,9 +2634,14 @@ export function startCampaign() {
             if (fight && fight.key === key && !fight.chaos) setChaos(special() ? 1 : CHAOS_OPENING);
         } catch (err) {
             if (fight !== mine) return;
-            waiting(false, "Couldn't load the boss's puzzle: " + err.message);
+            const d = U.describe(err);
+            waiting(false, d.title + ". " + d.text, () => {
+                // a failed load isn't a lost attempt: take back the "fight begun" mark before trying again
+                if (special() === "daily" && data.specials) { delete data.specials[liveKey()]; save(); }
+                startFight(true);
+            });
             const l = panel.querySelector(".bp-loading");
-            if (l) l.textContent = "Couldn't load the boss's puzzle: " + err.message;
+            if (l) l.textContent = d.title + ". " + d.text;
         }
     }
     // Back to a fight that's still going (you left for another screen and came back): leaving took down the panel, the
@@ -2671,9 +2676,16 @@ export function startCampaign() {
     // While the boss's puzzle is still coming: a cover over your board, no typing, and your clock waits
     const waitEl = U.el("div", { class: "boss-wait", hidden: true, html: `<span class="spinner" aria-hidden="true"></span><b>The boss is preparing its puzzle…</b><small>The fight starts as soon as it's ready.</small>` });
     document.querySelector(".board-wrap").appendChild(waitEl);
-    function waiting(on, error?) {
+    function waiting(on, error?, retry?) {
         waitEl.hidden = !on && !error;
         waitEl.classList.toggle("error", !!error);
+        waitEl.querySelectorAll(".cm-wait-actions").forEach(n => n.remove());
+        if (error && retry) {
+            // an error always gets a way out: try the puzzle again, or go back
+            waitEl.append(U.el("div", { class: "cm-wait-actions" },
+                U.el("button", { type: "button", class: "btn", text: "Try Again", onclick: () => { waiting(true); retry(); } }),
+                U.el("button", { type: "button", class: "btn", text: special() ? "Back" : "Back to the Map", onclick: () => { waiting(false); backToMode(); } })));
+        }
         if (error) waitEl.querySelector("b").textContent = error;
         else waitEl.querySelector("b").textContent = "The boss is preparing its puzzle…";
         Game.holdClock(on);
