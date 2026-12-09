@@ -10,14 +10,21 @@ export function packageFolder(id) {
     return /^(.*\/node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(path)?.[1] ?? null;
 }
 
-/** One text with every library's name, version and licence. A library without a licence file stops the build. */
+// For a library that ships no licence file: the notice its own source carries.
+const BY_HAND = {
+    gsap: ["Copyright 2008-2026, GreenSock. All rights reserved.", "Subject to the terms at https://gsap.com/standard-license", "Author: Jack Doyle, jack@greensock.com"],
+};
+
+/** One text with every library's name, version and licence. A library with no licence to show stops the build. */
 export function notices(folders) {
     const found = new Map();
     for (const folder of folders) {
         const { name, version, license } = JSON.parse(readFileSync(join(folder, "package.json"), "utf8"));
         const files = readdirSync(folder).filter(f => /^(licen[cs]e|copying|notice)/i.test(f)).sort();
-        if (!files.length) throw new Error(`${name} ${version} is in the build but has no licence file (${license}): add its notice by hand`);
-        const text = files.map(f => readFileSync(join(folder, f), "utf8").replace(/\r\n/g, "\n").trim()).join("\n\n");
+        if (!files.length && !Object.hasOwn(BY_HAND, name)) throw new Error(`${name} ${version} is in the build but has no licence file (${license}): add its notice by hand`);
+        const text = files.length
+            ? files.map(f => readFileSync(join(folder, f), "utf8").replace(/\r\n/g, "\n").trim()).join("\n\n")
+            : BY_HAND[name].join("\n");
         found.set(`${name} ${version}`, `${name} ${version} (${license})\n\n${text}\n`);
     }
     const head = "Libraries inside this site's scripts, and their licences.\n"

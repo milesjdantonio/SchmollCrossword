@@ -30,3 +30,6 @@ declare const IconActs: any;
 interface WorldsApi { [more: string]: any }
 interface GlyphApi { [more: string]: any }
 interface CampaignApi { [more: string]: any }
+declare const Ultimates: any;
+declare const UltimateKit: any;
+declare const Achievements: any;

@@ -136,7 +136,6 @@ declare global {
     flash(color: string, ms: number, strength: number): void;
     toast(options: { icon: string; kicker: string; title: string; text?: string; cls?: string; ms?: number }): void;
     countUp(node: Element, to: number, options: { dur: number; fmt?: (n: number) => string }): void;
-    setParticleRenderer(renderer: import("../rendering/particles/renderer").ParticleRenderer | null): void;
     art: {
       halo(color: string): HTMLCanvasElement;
       ball(color: string): HTMLCanvasElement;
@@ -179,6 +178,8 @@ declare global {
     drawHomeCard(): void;
   }
   const Campaign: CampaignApi;
+  /** Which bosses have an ultimate (src/ultimate/list.ts). */
+  const Ultimates: typeof import("../ultimate/list").Ultimates;
   const Hero: { svg(look: object, ...more: any[]): string; fix(...args: any[]): any; giftNames(...args: any[]): any; maker(...args: any[]): any };
   const Powers: { ABILITIES: { world: string; name: string; icon: string; desc: string; fx?: { on?: string } }[] } & Record<string, any>;
   const Leaderboard: {

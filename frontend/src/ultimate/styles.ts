@@ -1,0 +1,80 @@
+// The ultimates' styles, added to the page by their own script (so a fight without one loads none of it).
+// Marks on squares move only by transform and opacity, once; nothing here loops.
+export const CSS = `
+.ult-meter { position: relative; flex: 0 0 auto; width: 22px; height: 34px; border: 2.5px solid #2b2233; border-radius: 3px 9px 3px 3px;
+  background: #fbf1d4; overflow: hidden; }
+.ult-meter i { position: absolute; inset: 0; background: var(--ult, #7a3a8a); transform-origin: bottom; transform: scaleY(0); transition: transform .12s linear; }
+.ult-meter::after { content: ""; position: absolute; left: 4px; right: 4px; top: 8px; height: 17px;
+  background: repeating-linear-gradient(rgba(43,34,51,.35) 0 1.5px, transparent 1.5px 6px); }
+.ult-meter.near { animation: ult-flutter .5s ease-in-out infinite alternate; }
+@keyframes ult-flutter { from { transform: rotate(-9deg); } to { transform: rotate(9deg) scale(1.12); } }
+.ult-canvas { position: fixed; inset: 0; z-index: 640; pointer-events: none; }
+.ult-dim { position: fixed; inset: 0; z-index: 630; pointer-events: none; visibility: hidden; opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(10, 4, 24, .72) 100%); }
+.ult-title { position: fixed; left: 50%; top: 8px; z-index: 650; pointer-events: none; visibility: hidden; opacity: 0;
+  translate: -50% 0; width: max-content; max-width: calc(100vw - 20px); text-align: center; padding: 8px 18px; border-radius: 16px;
+  background: #1c1030; border: 2.5px solid var(--ult-glow, #ffd23f); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.ult-title b { display: block; font: 900 clamp(1rem, 3.4vw, 1.7rem)/1.15 var(--font-body); }
+.ult-title span { display: block; font: 800 clamp(.95rem, 3vw, 1.35rem)/1.2 var(--font-display, var(--font-body)); color: var(--ult-glow, #ffd23f); }
+.ult-title small { display: block; font: 800 .8rem/1.4 var(--font-body); }
+.cell .ult-mark { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; transform: translateZ(1px);
+  animation: ult-in .35s ease-out; }
+@keyframes ult-in { from { opacity: 0; transform: translateZ(1px) scale(1.6); } }
+.ult-mark.ult-ice { background: repeating-linear-gradient(125deg, rgba(190,232,255,.62) 0 7px, rgba(120,196,240,.42) 7px 11px);
+  box-shadow: inset 0 0 0 2px #eaf9ff, inset 0 0 12px #5fb8ee; }
+.ult-mark.ult-gone { border: 2px dashed #8f6cf0; background: radial-gradient(circle at 30% 28%, #fff 0 1px, transparent 2px),
+  radial-gradient(circle at 72% 64%, #fff 0 1px, transparent 2px), rgba(30, 16, 64, .38); }
+.ult-mark.ult-seal::after { content: "✦"; position: absolute; right: 0; bottom: 0; width: 46%; height: 46%; display: grid; place-items: center;
+  border-radius: 50%; background: #ffd964; border: 1.5px solid #6b4508; color: #6b4508; font: 900 .6em/1 serif; }
+.ult-mark.ult-seal { box-shadow: inset 0 0 0 3px #e8b227; }
+.ult-book { position: fixed; z-index: 635; pointer-events: none; visibility: hidden; width: 260px; height: 190px; margin: -95px 0 0 -130px; }
+.ult-book svg { width: 100%; height: 100%; overflow: visible; }
+.ult-book .leaf-l, .ult-book .leaf-r { transform-origin: 130px 95px; transition: transform .5s cubic-bezier(.3,1.4,.5,1); }
+.ult-book .clasp { transition: opacity .3s; }
+.ult-book .clasp.broken { opacity: .16; }
+.ult-mark.ult-bolt { border-radius: 50%; border: 3px solid #ffe45c; box-shadow: 0 0 10px #ffe45c, inset 0 0 8px #2c3350; }
+.ult-mark.ult-rock { box-shadow: inset 0 0 0 3px #ff7a2b, inset 0 0 14px #ff3d00; }
+.ult-mark.ult-rock::after, .ult-mark.ult-held::after { content: ""; position: absolute; right: 6%; top: 6%; width: 26%; height: 26%; border-radius: 45% 55% 40% 60%; background: #ff7a2b; }
+.ult-mark.ult-held { box-shadow: inset 0 0 0 3px #6f6a66; }
+.ult-mark.ult-held::after { background: #6f6a66; }
+.ult-mark.ult-belt { top: auto; height: 14%; background: repeating-linear-gradient(115deg, #26303a 0 4px, #ffb02e 4px 8px); animation: none; }
+.ult-mark[class*="ult-flag"]::after { position: absolute; right: 0; bottom: 0; width: 44%; height: 44%; display: grid; place-items: center;
+  background: #ff8fb0; border: 1.5px solid #7a1f3d; border-radius: 3px; color: #3a0a1c; font: 900 .6em/1 var(--font-body); }
+.ult-mark.ult-flag1::after { content: "1"; }
+.ult-mark.ult-flag2::after { content: "2"; }
+.ult-mark.ult-flag3::after { content: "3"; }
+.ult-mark.ult-flag4::after { content: "4"; }
+.cell.ult-moving { transition: translate .45s cubic-bezier(.3,1.2,.5,1); }
+.clues li.ult-covered .clue-text, #clue-bar.ult-covered .cb-text { color: transparent; text-shadow: none; position: relative; }
+.clues li.ult-covered .clue-text::after, #clue-bar.ult-covered .cb-text::after { position: absolute; inset: 0; border-radius: 6px; pointer-events: none;
+  display: grid; place-items: center; font: 900 .8rem/1 var(--font-body); overflow: hidden; white-space: nowrap; }
+.clues li.ult-cover-leaves .clue-text::after, #clue-bar.ult-cover-leaves .cb-text::after { content: "Blown Away"; border: 2px dashed #245a52; color: #245a52; background: #e4f7f0; }
+.clues li.ult-cover-sand .clue-text::after, #clue-bar.ult-cover-sand .cb-text::after { content: ""; background: repeating-linear-gradient(172deg, #e7bd6a 0 5px, #d29f45 5px 8px); }
+.clues li.ult-cover-overdue .clue-text::after, #clue-bar.ult-cover-overdue .cb-text::after { content: "OVERDUE"; color: #a3121f; background: #f6ecd8; border: 3px double #a3121f; letter-spacing: .2em; }
+.ult-planes { position: fixed; left: 50%; top: 46%; width: 0; height: 0; z-index: 620; --rx: min(43vw, 760px); --ry: 36vh; }
+.ult-plane { position: absolute; transform: translateX(calc(var(--rx) * -1)); animation: ult-across 6s ease-in-out infinite alternate; animation-delay: var(--d); }
+.ult-plane > span { display: block; animation: ult-updown 6s ease-in-out infinite alternate; animation-delay: calc(var(--d) - 3s); }
+@keyframes ult-across { from { transform: translateX(calc(var(--rx) * -1)); } to { transform: translateX(var(--rx)); } }
+@keyframes ult-updown { from { transform: translateY(calc(var(--ry) * -1)); } to { transform: translateY(var(--ry)); } }
+.ult-plane button { display: block; width: 66px; height: 44px; margin: -22px 0 0 -33px; padding: 0 0 0 4px; border: 0; cursor: pointer; background: #fbfdff;
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 14% 50%); filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); color: #14403a; font: 900 .8rem/1 var(--font-body); }
+.ult-planes.still .ult-plane { animation: none; transform: translate(calc(var(--rx) * var(--x)), calc(var(--ry) * var(--y))); }
+.ult-planes.still .ult-plane > span { animation: none; }
+.ult-count { position: fixed; z-index: 615; pointer-events: none; right: 3vw; top: 34%; font: 900 clamp(3rem, 9vw, 7rem)/1 var(--font-display, var(--font-body));
+  color: #4dfcff; text-shadow: 0 0 14px #3b1670, 3px 3px 0 #3b1670; }
+.ult-count.low { color: #ff5c8a; }
+@media (max-width: 760px) {
+  .ult-planes { top: 30%; --rx: 40vw; --ry: 19vh; }
+  .ult-count { top: 92px; right: 8px; font-size: 2.4rem; }
+  .ult-meter { width: 15px; height: 26px; }
+  .ult-meter::after { top: 5px; height: 14px; }
+  .ult-title { padding: 5px 10px; top: 4px; }
+  .ult-title small { font-size: .7rem; }
+  .ult-book { scale: .5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ult-meter.near, .cell .ult-mark, .ult-plane, .ult-plane > span { animation: none; }
+  .cell.ult-moving { transition: none; }
+  .ult-plane { transform: translate(calc(var(--rx) * var(--x)), calc(var(--ry) * var(--y))); }
+}
+`;
