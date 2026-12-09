@@ -18,20 +18,18 @@ const click = sel => b.ev(`(()=>{const e=document.querySelector(${JSON.stringify
 const closeAll = () => b.ev(`(()=>{document.querySelectorAll("dialog[open] .close, .modal .close, [data-close]").forEach(x=>x.click()); dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));})()`);
 try {
     await b.send("Page.addScriptToEvaluateOnNewDocument", { source: seed });
-    for (const [tag, vp] of [["w", [1366, 768, 1, false]], ["p", [390, 667, 2, true]]]) {
+    for (const [tag, vp] of [["w", [1366, 768, 1, false]]]) {
         await b.send("Emulation.setDeviceMetricsOverride", { width: vp[0], height: vp[1], deviceScaleFactor: vp[2], mobile: vp[3] });
-        await b.send("Page.navigate", { url: `${site.url}/` });
-        await b.sleep(3500);
-        await b.shot(`g-home-${tag}`); console.log(tag, "home", await audit());
-        await b.ev(`location.hash="#campaign"`); await b.sleep(3500);
-        await b.ev(`(()=>{const e=[...document.querySelectorAll("button")].find(x=>x.offsetParent&&/^Let.s Go/.test(x.textContent.trim()));if(e)e.click()})()`); await b.sleep(800);
-        await b.shot(`g-campaign-${tag}`); console.log(tag, "campaign", await audit());
-        console.log(tag, "glitched nodes", await b.ev(`document.querySelectorAll(".glitched").length`));
-        await b.ev(`location.hash="#stats"`); await b.sleep(2200); await b.shot(`g-stats-${tag}`);
-        await b.ev(`location.hash="#account"`); await b.sleep(2200);
-        await b.ev(`(()=>{const e=[...document.querySelectorAll("#view-account *, main *")].find(x=>/Friends/.test(x.textContent||"")&&x.children.length<4);if(e)e.scrollIntoView({block:"center"})})()`); await b.sleep(800);
-        await b.shot(`g-account-${tag}`);
-        console.log(tag, "newcode", await b.ev(`JSON.stringify([...document.querySelectorAll("button")].filter(x=>/code/i.test(x.textContent)).map(x=>({t:x.textContent.trim().slice(0,24),w:Math.round(x.getBoundingClientRect().width),h:Math.round(x.getBoundingClientRect().height),vis:!!x.offsetParent})))`));
+        await b.send("Page.navigate", { url: `${site.url}/#campaign` });
+        await b.sleep(4000);
+        await b.ev(`(()=>{const e=[...document.querySelectorAll("button")].find(x=>x.offsetParent&&/^Let.s Go/.test(x.textContent.trim()));if(e)e.click()})()`); await b.sleep(2500);
+        await b.ev(`(()=>{const e=[...document.querySelectorAll("button,a")].find(x=>x.offsetParent&&/Atlas/.test(x.textContent.trim()));if(e)e.click()})()`); await b.sleep(3500);
+        await b.shot("g-atlas-w");
+        await b.ev(`location.hash="#account"`); await b.sleep(2000);
+        await b.ev(`(()=>{const i=document.querySelector("#view-account input, input[placeholder=\\"Your name\\"]");if(i){i.value="Tester";i.dispatchEvent(new Event("input",{bubbles:true}));const s=[...document.querySelectorAll("button")].find(x=>x.offsetParent&&x.textContent.trim()==="Save");if(s)s.click()}})()`); await b.sleep(2500);
+        await b.ev(`(()=>{const e=[...document.querySelectorAll("*")].find(x=>x.children.length<3&&/^Friends$/.test((x.textContent||"").trim()));if(e)e.scrollIntoView({block:"start"})})()`); await b.sleep(800);
+        await b.shot("g-friends-w");
+        console.log("buttons", await b.ev(`JSON.stringify([...document.querySelectorAll("button")].filter(x=>x.offsetParent&&/code|copy|invite|remove/i.test(x.textContent)).map(x=>x.textContent.trim().slice(0,24)+" "+Math.round(x.getBoundingClientRect().width)+"x"+Math.round(x.getBoundingClientRect().height)))`));
     }
     console.log("errors", JSON.stringify(b.errors.slice(0, 8)));
 } finally { await b.close(); site.close(); }

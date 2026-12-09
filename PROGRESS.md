@@ -23,16 +23,21 @@ Needs the user (decisions, ears, outward-facing)
 - The Apple Music playlist import and Google sign-in setup (the user does them, once the music is final).
 
 Needs a browser (built or measured, never looked at)
-- The boss ultimates (Yeti, Void, Angel and the other 13), the Great Hollow, Atlantis and Rift corruption, the Atlas lines, island sharpness, the main menu glitch bar and the Friends New Code button: built, not seen in a browser, or seen on the old site only.
+- The Great Hollow, Atlantis and Rift corruption levels: built, not seen in a browser (the ultimates are; see Closed below). The Friends New Code button: only appears once a name is saved and the saving did not take in the test run (needs a name saved against the server), so not seen.
 - Error pages (`web/error/`, 404/5xx) and error cards: built, not seen in a browser.
 - Boss-fight frame audit with `frontend/scripts/budget.mjs` (every boss, wide and phone); the worker and page medians exist for the worlds only.
 - Typing cost: key-to-frame is now about 40-60 ms (p50) on a busy machine, down from 65-90; the 30 ms p95 target is not reached or verified on a quiet machine (PERF_PLAN.md). Phone at 4x CPU after the latest render change: not re-measured.
 - Performance items 5 and 6 above: the broad repaint audit continues (journey layers and the world canvas filter are the biggest left); the worker covers 20 worlds, paper and Classic stay on the page. Repeat the controlled trace on the main menu, the Atlas, the collection and a boss fight.
 - Long-session recording in a real boss fight (5 and 10 minute runs were flat; a full boss-fight recording is still to do).
-- Everbook later pages (contents, pages, shop, skills, gallery, hero, help) at 390 wide: code-read only (a long world name in the contents now wraps); screenshots still to take.
 - Touch input on a real phone for the corruption games and boss moves (checked by emulated touch at 390x667 only).
 - Cutscene visual rework ("major visuals reworks"): started by other sessions; see REVIEW.md "state of my work".
 - Today's Daily and Daily Boss in the full browser pass (not covered, they would pay for a new puzzle).
+
+Closed 2026-12-09 (seen in the test browser at 1366x768, and 390x667 where noted)
+- Everbook, every tab at 1366 and 390: no sideways overflow; fixed the Abilities count (read 69 / 65) and the 28-30 px shop and skill buttons on phones. (frontend/scripts/everbook.mjs)
+- The boss ultimates: all 16 fired once at 1366 (frontend/scripts/ultimates.mjs): each shows its banner ("The Boss Is Using the Page"), its page with art, a chip with a countdown and a board effect. Nothing blank or broken. Not shown at the frames taken: Library ("Shut x0": no word shut yet) and Cave ("8 to cast": shows once you type); Space (Unwritten) dims the board heavily while it works. Overdrive logged one 400 for a resource. The ultimates were not played through (tearing one out, the achievement).
+- The main menu glitch bar: the star count glitches while Neon Overdrive holds the Arcade's place (g-campaign-w.png).
+- The Atlas at full size: compass lines faint, islands and roads sharp (g-atlas-w.png).
 
 Not built, or only partly
 - Checkpoints for the 5-phase fights: built and tested in a browser once; the visuals to support them are still wanted.
