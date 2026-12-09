@@ -156,3 +156,11 @@ pages and Home's quest card on a phone, `?pixi` under the CSP. Not deployed.
   a name served pages don't have (`play-<md5>.css`, or `site.css` in the new build).
 - **The user:** "make sure the rewrite was actually worth it". So far the measured gain is a smaller first download.
   Best candidates: redraw the journey scene (slow typing), then GSAP/PixiJS where they visibly improve (boss ultimates).
+
+## Fix before merging `claude/frontend-rewrite-b` (review, read only, unconfirmed)
+
+- **Home overwrites the Archive's chips:** `drawHome` (app.ts about lines 275, 286, 322) selects every `.daily-chip`,
+  so after Archive > Home > Archive, solved days read "Play". Select `#home-view .daily-chip`. The old app.js also
+  counts those chips in Home's total: fix both.
+- **`Sound.hush` (sound.js and sound.ts):** pressing Back during a scene may blip the `nav` sound at full volume;
+  treat `start >= now` as not started yet.
