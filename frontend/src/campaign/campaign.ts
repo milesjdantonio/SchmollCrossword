@@ -845,6 +845,17 @@ export function startCampaign() {
             body.append(U.el("p", { class: "dk-taunt", text: `“${b.taunt}”` }));
             if (surged(s.world)) body.append(U.el("p", { class: "eb-small why" }, icon("bolt"), U.el("span", { text: "Supercharged: it solves and attacks far faster than any boss, but your words crack its board, its targets take one click and your abilities hit twice as hard." })));
             if (b.story) body.append(U.el("p", { class: "eb-prose", text: b.story }));
+            // its page of the Everbook: what it does with it, and for a boss you've beaten, whether it still may
+            const ult = typeof Ultimates !== "undefined" ? Ultimates.of(s.world) : null;
+            if (ult) {
+                body.append(U.el("h3", { class: "dk-sub", text: "Its Page" }), U.el("p", { class: "eb-prose" }, U.el("b", { text: ult.name + ". " }), ult.tells));
+                if (beaten(s.world)) {
+                    const on = ultimateOn(s.world);
+                    body.append(U.el("p", { class: "eb-small" }, icon("check"), U.el("span", { text: "You hold its page, so it can't use it unless you let it." })),
+                        U.el("button", { type: "button", class: "ws-link", "aria-pressed": on ? "true" : "false", text: `Let It Use Its Page: ${on ? "On" : "Off"}`,
+                            onclick: () => { Sound.play("select"); data.ultReplay = { ...data.ultReplay, [s.world]: !on }; save(); drawPage(); } }));
+                }
+            }
             // its moves: tap one to read what it does
             if (moves.length) {
                 moveShown = U.clamp(moveShown, 0, moves.length - 1);
@@ -2503,6 +2514,7 @@ export function startCampaign() {
             save();
         }
         const kept = special() && fresh !== false ? applyCarry() : 0;
+        if (liveUlt) { liveUlt.stop(); liveUlt = null; }
         const mine = fight;                               // you can leave, or start another fight, while this one loads
         drawPanel(true);
         try {
@@ -2513,6 +2525,7 @@ export function startCampaign() {
             if (fight !== mine) return;
             waiting(false);
             setBossPuzzle(p, p.seed);
+            loadUltimate(mine);
             drawPanel(true);
             // the later phases' puzzles, fetched now so each is ready when the one before is solved
             const myFight = fight, world = data.playing.world;
@@ -2543,6 +2556,41 @@ export function startCampaign() {
             if (l) l.textContent = "Couldn't load the boss's puzzle: " + err.message;
         }
     }
+    // ---- "The Boss Is Using the Page" (src/ultimate): on a first meeting, or on a replay with its switch on, the boss
+    // can use its page of the Everbook. Without that, f.ult stays unset and none of this touches the fight.
+    let liveUlt = null;
+    const ultimateOn = world => !!(data.ultReplay && data.ultReplay[world]);
+    function loadUltimate(f) {
+        if (typeof Ultimates === "undefined" || !Ultimates.possible({ world: f.world, special: !!special(), beaten: beaten(f.world), replayOn: ultimateOn(f.world) })) return;
+        U.need("ultimate").then(() => {
+            if (fight !== f || f.over) return;
+            f.ult = liveUlt = UltimateKit.create(ultimateHost(f), bossSvg(f.world));
+        }).catch(() => null);
+    }
+    const ultimateHost = f => ({
+        world: f.world,
+        get size() { return Game.state.puzzle.size; },
+        solution: () => Game.state.puzzle.solution,
+        letters: () => Game.state.letters,
+        words: () => [...Game.state.puzzle.across, ...Game.state.puzzle.down].map(e => ({ id: e.direction + e.number, cells: Game.cellsOf(e) })),
+        locked: (r, c) => Game.isLocked(r, c),
+        set: list => { if (list.length) Game.setLetters(list); },
+        cell: (r, c) => Game.cellEl(r, c),
+        bossLose: n => { bossLose(n); drawFight(); },
+        say: text => speak(text),
+        notice: (icon, title, sub, tone) => notice(icon, title, sub, tone, 3200),
+        tore: () => Achievements.announce(Achievements.campaign({ toreAPage: true }))
+    });
+    // Backspace takes the letter under the cursor, or if that square is empty, the one before it
+    function ultimateKeeps(f) {
+        const g = Game.state;
+        if (!f.ult) return false;
+        if (g.letters[g.row][g.col]) return f.ult.blocks(g.row, g.col);
+        const e = currentMyEntry();
+        if (!e) return false;
+        const cells = Game.cellsOf(e), i = cells.findIndex(([r, c]) => r === g.row && c === g.col);
+        return i > 0 && f.ult.blocks(cells[i - 1][0], cells[i - 1][1]);
+    }
     // Back to a fight that's still going (you left for another screen and came back): leaving took down the panel, the
     // arena's chaos, the rage and the music, so put them all back
     function resumeFight() {
@@ -2553,6 +2601,7 @@ export function startCampaign() {
         if (f.phase > 1) Bosses.arena(f.world, f.id).classList.add("phase2");
         if (f.chaos) Bosses.chaos(f.world, f.chaos);
         if (f.enraged) setEnraged(true);
+        if (f.ult) { liveUlt = f.ult; f.ult.show(); }
         if (fightOn() && !f.intro && !f.switching) Sound.music(bossSong(f.world, f.phase), { v: 0.4, fade: 1.2, fromLoop: true });
         drawItemBar();
     }
@@ -2928,6 +2977,8 @@ export function startCampaign() {
         // what you've set going that hasn't happened yet
         if (f.wish) chips.push(["wish", "good", "🌠 Wish Ready"]);
         if (f.sapling && f.sapling.puzzle === g.puzzle && f.sapling.until > now) { const s = secs(f.sapling.until); chips.push(["sapling", "good", `🌱 Sapling · ${Math.ceil(s)}s`, 1 - s / 6]); }
+        const page = f.ult && f.ult.chip();
+        if (page) chips.push(page);
         drawChips(chips);
     }
     // Glitch and Dune Shift can be taken back for a few seconds: the squares still waiting to be
@@ -2991,6 +3042,7 @@ export function startCampaign() {
         if (b.slow > 0) s *= 0.33;
         if (b.quick > 0) s /= 1 + 0.18 * (f.quickN || 0);                    // Quicksand: slower with every letter
         if (f.buff.sandclock > 0) s *= 1 - Math.min(0.6, 0.1 * (f.sandStreak || 0));   // Sand Clock: your streak slows it
+        if (f.ult) s *= f.ult.speed();
         return s;
     }
     function botStep(dt) {
@@ -3131,6 +3183,7 @@ export function startCampaign() {
         const id = Game.state.puzzle.seed + ":" + entry.direction + entry.number;
         if (!right || (f.credited || (f.credited = new Set<any>())).has(id)) return;
         f.credited.add(id);
+        if (f.ult) f.ult.word(cells);
         f.combo = f.me.comboban > 0 ? 1 : f.buff.lucky > 0 || now - f.lastWordAt < COMBO_GAP ? f.combo + 1 : 1;
         f.myWords = (f.myWords || 0) + 1;
         f.lastMyWord = cells;
@@ -3964,7 +4017,7 @@ export function startCampaign() {
         removeIntercept();
         const portrait = portraitEl();
         if (portrait) U.restart(portrait, "attack");
-        const chain = () => { if (f.th.double && f.enraged && !f.pendingChained && !f.over) setTimeout(() => { if (fight === f && fightOn() && !f.pending) windUp(true); }, 900); };
+        const chain = () => { if (f.th.double && f.enraged && !f.pendingChained && !f.over) setTimeout(() => { if (fight === f && fightOn() && !f.pending && !(f.ult && f.ult.holding())) windUp(true); }, 900); };
         if (f.me.shield) {
             f.me.shield = 0;
             notice("📄", "Shielded", "", "good", 2000);
@@ -6045,6 +6098,7 @@ export function startCampaign() {
     // the Cannonball's blast: a 5x5 area round the square it sits on
     const blastArea = (r, c) => [-2, -1, 0, 1, 2].flatMap(dr => [-2, -1, 0, 1, 2].map(dc => [r + dr, c + dc]));
     function clearMe(keepShield = false) {
+        if (liveUlt && !keepShield) liveUlt.stop();
         if (fight && !keepShield) { fight.me = {}; fight.thorns = null; }
         const f = fight, m = f ? f.me : {};
         f && Object.keys(m).forEach(k => { if (typeof m[k] === "number" && k !== "shield" && k !== "reflect") m[k] = 0; });
@@ -6097,6 +6151,7 @@ export function startCampaign() {
     function letterBlocked(letter) {
         const f = fight, g = Game.state, now = performance.now(), here = g.row + "," + g.col;
         if (f.me.freeze > 0) return "freeze";
+        if (f.ult && f.ult.blocks(g.row, g.col)) return "ice";
         if (f.me.decree > 0 && f.decree === letter) return "decree";
         if (f.me.captcha > 0 && f.cap) return "captcha";
         if (f.eggs && f.eggs.has(here)) return "egg";
@@ -6160,6 +6215,7 @@ export function startCampaign() {
         if (why === "lava") { if (cell) Powers.aura(cell, ["🔥"], "pop", 3, 600); floatText("Lava! Finish a word through this column to cool it", false); }
         if (why === "captcha") { if (captchaEl) U.restart(captchaEl, "shake"); floatText("Prove you're human first", false); }
         if (why === "egg") floatText("An egg! Click it 3 times to crack it", false);
+        if (why === "ice") floatText("Frozen! Finish a word on the free side to break the ice", false);
         if (why === "gaze") {
             if (gazeEl) U.restart(gazeEl, "caught");
             if (!fight.gz.caught) { fight.gz.caught = true; bossWipe(some(looseLetters(), fight.buff.armor > 0 ? 2 : 3).map(([r, c]) => [r, c, ""])); FX.shake(10, 350); floatText("It saw you!", false); }
@@ -6183,6 +6239,7 @@ export function startCampaign() {
             return;
         }
         if ((f.me.freeze > 0 || f.me.nobackspace > 0) && (e.key === "Backspace" || e.key === "Delete")) { e.preventDefault(); e.stopPropagation(); bump("freeze"); return; }
+        if ((e.key === "Backspace" || e.key === "Delete") && ultimateKeeps(f)) { e.preventDefault(); e.stopPropagation(); bump("ice"); return; }
         if (f.me.splinter > 0 && (e.key === "Backspace" || e.key === "Delete")) { e.preventDefault(); e.stopPropagation(); splinterErase(); return; }
         if (lockedIn() && ["Tab", "Enter", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) { e.preventDefault(); e.stopPropagation(); bump("lock"); }
     }, true);
@@ -6192,6 +6249,7 @@ export function startCampaign() {
         if (!k) return;
         if (fight.me.splinter > 0 && k.dataset.key === "⌫") { e.preventDefault(); e.stopPropagation(); splinterErase(); return; }
         const key = k.dataset.key;
+        if (key === "⌫" && ultimateKeeps(fight)) { e.stopPropagation(); bump("ice"); return; }
         if (/^[A-Z]$/.test(key)) {
             lastKeyAt = performance.now();
             const to = swapped(key), why = letterBlocked(to || key);
@@ -6476,10 +6534,11 @@ export function startCampaign() {
         if (f.pending) {
             f.windup -= dt;
             if (f.windup <= 0) attack();
-        } else if (f.puzzle) {
+        } else if (f.puzzle && !(f.ult && f.ult.holding())) {
             f.nextMove -= dt / (f.enraged ? RAGE_COOLDOWN : 1);            // enraged: the cooldown runs 35% shorter, from the moment it gets angry
             if (f.nextMove <= 0) { f.nextMove = f.th.every * (0.8 + Math.random() * 0.4); windUp(); }
         }
+        if (f.ult && f.puzzle && !f.switching) f.ult.step(dt, { botTime: f.botTime, enraged: f.enraged, pending: !!f.pending });
         applyMe();
         Game.markBossChanges(tickBefore);                   // letters that fell out, ran away, got eaten or blown up this tick
         drawFight();
@@ -6599,6 +6658,7 @@ export function startCampaign() {
         // faster and hits harder
         f.th = { ...f.th, every: f.th.every * PHASE_PACE[k] / PHASE_PACE[k - 1], windup: Math.max(1.6, f.th.windup * 0.92), power: f.th.power * 1.08 };
         setBossPuzzle(p1, p1.seed + 7);                 // the boss's new board: the one you just solved
+        if (f.ult) f.ult.phase();                       // its meter starts empty again
         f.boss = {};
         f.myLog = [];
         f.botTime = botTimeFor(d2, s2, c ? paceOf(c.world) : 0, k, c ? c.world : f.world);

@@ -1,0 +1,355 @@
+// What a fight's ultimate looks and sounds like. GSAP holds the movement on paused tweens that are moved on from the
+// game's shared frame clock, which runs only while something is moving; PixiJS (layer.ts) draws the page and the
+// particles; the rest is a few elements of the page. Nothing here changes the board's letters.
+import { gsap } from "gsap";
+import type { Effect, Happening } from "./effects";
+import { type Host, key, openSquares, type Square } from "./host";
+import { type Layer, noLayer, type PagePose } from "./layer";
+import type { Entry } from "./list";
+import { LINES, type View } from "./run";
+
+export interface Screen {
+  host: Host;
+  entry: Entry;
+  bossSvg: string;
+  /** The shared drawing layer, once it's ready. */
+  layer(): Layer;
+  /** Reduce motion: nothing flies or bursts. */
+  still(): boolean;
+  /** Calls step every frame until it returns false; returns a stop. */
+  frames(step: (now: number) => boolean | void): () => void;
+  /** A boss sound. */
+  tone(f: number, f2: number, d: number, type: OscillatorType, t?: number, v?: number): void;
+}
+
+const el = (tag: string, className: string) => {
+  const node = document.createElement(tag);
+  node.className = className;
+  return node;
+};
+
+// the Everbook, held open, with seven clasps down its edges
+function book(): string {
+  const page = (x: number) => `<path d="M130 40 Q ${x} 18 ${x < 130 ? 22 : 238} 36 L ${x < 130 ? 22 : 238} 156 Q ${x} 138 130 160 Z" fill="#fbf1d4" stroke="#6b4508" stroke-width="3"/>`
+    + [62, 78, 94, 110, 126].map(y => `<path d="M${x < 130 ? 40 : 148} ${y} h72" stroke="#c9ad72" stroke-width="3"/>`).join("");
+  const clasp = (x: number, y: number) => `<g class="clasp"><circle cx="${x}" cy="${y}" r="11" fill="#ffd964" stroke="#6b4508" stroke-width="3"/><path d="M${x} ${y - 5}v10M${x - 5} ${y}h10" stroke="#6b4508" stroke-width="2.5"/></g>`;
+  return `<svg viewBox="0 0 260 190" aria-hidden="true"><g class="leaf-l"><path d="M130 30 Q 70 4 8 26 V172 Q 70 150 130 176 Z" fill="#7a2536" stroke="#2b1020" stroke-width="4"/>${page(76)}${[[14, 46], [14, 84], [14, 122], [14, 158]].map(([x, y]) => clasp(x!, y!)).join("")}</g>`
+    + `<g class="leaf-r"><path d="M130 30 Q 190 4 252 26 V172 Q 190 150 130 176 Z" fill="#7a2536" stroke="#2b1020" stroke-width="4"/>${page(184)}${[[246, 60], [246, 100], [246, 140]].map(([x, y]) => clasp(x!, y!)).join("")}</g></svg>`;
+}
+
+const SWEEP = 2.2, FADE = 0.9;
+
+export function createView(screen: Screen): View {
+  const { host, entry } = screen;
+  const meter = el("span", "ult-meter");
+  meter.setAttribute("role", "img");
+  meter.style.setProperty("--ult", entry.ink);
+  const fillBar = meter.appendChild(document.createElement("i"));
+  const dim = el("div", "ult-dim");
+  dim.setAttribute("aria-hidden", "true");
+  const title = el("div", "ult-title");
+  title.setAttribute("role", "status");
+  title.style.setProperty("--ult-glow", entry.glow);
+  const heading = title.appendChild(document.createElement("b"));
+  const name = title.appendChild(document.createElement("span"));
+  const note = title.appendChild(document.createElement("small"));
+  const tome = entry.kind === "seals" ? el("div", "ult-book") : null;
+  if (tome) tome.innerHTML = book();
+
+  let layer: Layer = noLayer;
+  const pose: PagePose = { x: 0, y: 0, scale: 1, turn: 0, curl: 0, alpha: 0 };
+  const written = [0, 0, 0], shown = [0, 0, 0];
+  let tweens: gsap.core.Timeline[] = [];
+  let stop: (() => void) | null = null;
+  let last = 0, time = 0, sweeping = -1, row = -1, rubbedTo = 0, whirling = 0, percent = -1;
+  let marked = new Map<string, string>();
+
+  const write = (node: HTMLElement, text: string) => { if (node.textContent !== text) node.textContent = text; };
+
+  // ---- the frame clock: runs while a tween, the page, a sweep or a particle is still going ----
+  function wake() {
+    if (stop) return;
+    last = 0;
+    stop = screen.frames(step);
+  }
+  function step(now: number): boolean {
+    const dt = last ? Math.min(0.05, Math.max(0, (now - last) / 1000)) : 0;
+    last = now;
+    time += dt;
+    for (const tl of tweens) tl.totalTime(tl.totalTime() + dt, false);
+    tweens = tweens.filter(tl => tl.totalProgress() < 1);
+    for (let i = 0; i < LINES; i++) {
+      if (shown[i] === written[i]) continue;
+      shown[i] = screen.still() ? written[i]! : Math.min(written[i]!, shown[i]! + dt * 0.8);
+      layer.write(i, shown[i]!);
+    }
+    if (sweeping >= 0) sweepStep(dt);
+    if (whirling > 0) {
+      whirling -= dt;
+      const at = home();
+      layer.whirl(at.x, at.y, 150 * at.scale, 2);
+    }
+    layer.page(pose);
+    const busy = layer.frame(time, dt);
+    if (busy || tweens.length || sweeping >= 0 || whirling > 0) return true;
+    sleep();
+    return false;
+  }
+  function sleep() {
+    stop?.();
+    stop = null;
+    layer.end();
+    gsap.ticker.sleep();
+  }
+  function tween(make: (tl: gsap.core.Timeline) => void) {
+    const tl = gsap.timeline({ paused: true });
+    make(tl);
+    tweens.push(tl);
+    tl.totalTime(0.001);
+    wake();
+  }
+
+  /** What was still moving stops where it is (the page's slow strain, above all). */
+  function settle() {
+    tweens.forEach(tl => tl.kill());
+    tweens = [];
+  }
+
+  // ---- where things are ----
+  function middle(node: Element | null, x: number, y: number) {
+    const r = node?.getBoundingClientRect();
+    return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, width: r.width, height: r.height } : { x, y, width: 0, height: 0 };
+  }
+  // the page is held beside your board, never over it: over the boss's panel, or on a narrow screen in the top corner
+  function home() {
+    const panel = middle(document.querySelector(".boss-panel .bp-stage"), innerWidth * 0.84, innerHeight * 0.4);
+    if (innerWidth < 760) return { x: innerWidth - 62, y: 150, scale: 0.34 };
+    const scale = Math.min(1, Math.max(0.5, (panel.width || 300) / 340));
+    return { x: Math.min(panel.x, innerWidth - 175 * scale), y: Math.max(panel.y + 60, 190 * scale), scale };
+  }
+  const squares = (cells: Square[]) => cells.map(([r, c]) => middle(host.cell(r, c), -99, -99)).filter(p => p.width);
+
+  function mark(effect: Effect) {
+    const next = new Map<string, string>();
+    for (const { kind, cells } of effect.marks()) for (const [r, c] of cells) next.set(key(r, c), kind);
+    for (const [r, c] of openSquares(host)) {
+      const cell = host.cell(r, c);
+      if (!cell) continue;
+      const want = next.get(key(r, c)), have = cell.querySelector(":scope > .ult-mark");
+      if (have && have.classList.contains("ult-" + want)) continue;
+      have?.remove();
+      if (want) cell.appendChild(el("span", "ult-mark ult-" + want)).setAttribute("aria-hidden", "true");
+    }
+    marked = next;
+  }
+  function unmark() {
+    for (const [r, c] of marked.size ? openSquares(host) : []) host.cell(r, c)?.querySelector(":scope > .ult-mark")?.remove();
+    marked = new Map();
+  }
+
+  // ---- the Everbook's clasps (the angel) ----
+  function clasps(standing: number) {
+    if (!tome) return;
+    const all = [...tome.querySelectorAll(".clasp")];
+    const left = Math.round(standing * all.length);
+    all.forEach((c, i) => c.classList.toggle("broken", i >= left));
+    // each broken seal closes it further
+    const open = 0.34 + 0.66 * standing;
+    for (const [side, node] of [["leaf-l", tome.querySelector(".leaf-l")], ["leaf-r", tome.querySelector(".leaf-r")]] as const) {
+      if (node) (node as SVGElement).style.transform = `scaleX(${open.toFixed(3)}) skewY(${((1 - open) * (side === "leaf-l" ? 14 : -14)).toFixed(1)}deg)`;
+    }
+  }
+
+  // ---- the Void: it takes the whole screen, a row at a time ----
+  const ROWS = 5;
+  function sweepStep(dt: number) {
+    sweeping += dt;
+    if (sweeping >= SWEEP + FADE) {
+      sweeping = -1;
+      layer.sweeper(0, 0, 0, 0, false);
+      layer.wipeAlpha(0);
+      return;
+    }
+    if (sweeping >= SWEEP) {
+      layer.sweeper(0, 0, 0, 0, false);
+      layer.wipeAlpha(0.85 * (1 - (sweeping - SWEEP) / FADE));
+      return;
+    }
+    const height = innerHeight / ROWS, each = SWEEP / ROWS;
+    const index = Math.floor(sweeping / each), k = sweeping / each - index;
+    const leftward = index % 2 === 1;
+    const size = Math.max(180, Math.min(420, innerWidth * 0.36));
+    const x = leftward ? innerWidth + size * 0.3 - k * (innerWidth + size * 0.6) : -size * 0.3 + k * (innerWidth + size * 0.6);
+    if (index !== row) {
+      row = index;
+      rubbedTo = leftward ? innerWidth : 0;
+      screen.tone(150 - index * 14, 40, 0.4, "sawtooth", 0, 0.07);
+    }
+    layer.wipeAlpha(0.85);
+    layer.sweep(rubbedTo, x, index * height, height);
+    layer.sweeper(x, (index + 0.5) * height, size, (leftward ? -1 : 1) * 0.2, true);
+    layer.flecks(x, (index + 0.5) * height, 8, [0xffffff, 0xa98bff, 0x6a4de0], 220, 0);
+    rubbedTo = x;
+  }
+
+  function say(first: string, second: string, third: string) {
+    write(heading, first);
+    write(name, second);
+    write(note, third);
+  }
+  const hideCall = (after = 0) => tween(tl => {
+    tl.to([title, dim], { autoAlpha: 0, duration: screen.still() ? 0.01 : 0.35 }, after);
+  });
+
+  // everything it put up comes down; the particles already in the air finish falling
+  function finish() {
+    settle();
+    sweeping = -1;
+    whirling = 0;
+    pose.alpha = 0;
+    gsap.set([dim, title], { autoAlpha: 0 });
+    if (tome) gsap.set(tome, { autoAlpha: 0 });
+    for (const node of [title, dim, tome]) node?.remove();
+    unmark();
+    layer.sweeper(0, 0, 0, 0, false);
+    layer.wipeAlpha(0);
+  }
+  /** Off the screen at once: nothing left moving. */
+  function clear() {
+    finish();
+    meter.remove();
+    sleep();
+  }
+
+  return {
+    meter(fill, near) {
+      if (!meter.isConnected) {
+        const side = document.querySelector(".race-bar .rb-boss");
+        side?.prepend(meter);
+        percent = -1;
+      }
+      const now = Math.round(fill * 100);
+      if (now !== percent) {
+        percent = now;
+        fillBar.style.transform = `scaleY(${now / 100})`;
+        meter.setAttribute("aria-label", `The boss's page: ${now}% ready`);
+        meter.title = `${entry.name}: ${now}%`;
+      }
+      meter.classList.toggle("near", near);
+    },
+
+    call() {
+      meter.classList.remove("near");
+      document.body.append(dim, title);
+      if (tome) document.body.append(tome);
+      layer = screen.layer();
+      layer.theme({ name: entry.name, lines: entry.lines, ink: entry.ink, glow: entry.glow }, screen.bossSvg);
+      const still = screen.still();
+      layer.begin(still);
+      written.fill(0);
+      shown.fill(0);
+      say("The Boss Is Using the Page", entry.name, "Finish 3 Words to Tear It Out");
+      const from = middle(document.querySelector(".race-bar .rb-boss-face"), innerWidth * 0.8, 90), to = home();
+      Object.assign(pose, still ? { ...to, turn: 0, curl: 0, alpha: 1 } : { x: from.x, y: from.y, scale: to.scale * 0.15, turn: 1.4, curl: 1, alpha: 1 });
+      if (tome) {
+        tome.style.left = to.x + "px";
+        tome.style.top = to.y + "px";
+        clasps(1);
+      }
+      tween(tl => {
+        tl.to(dim, { autoAlpha: 1, duration: still ? 0.01 : 0.45 }, 0);
+        tl.fromTo(title, still ? { autoAlpha: 0 } : { autoAlpha: 0, scale: 2, rotation: -5 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: still ? 0.01 : 0.35, ease: "power4.in" }, 0.1);
+        if (tome) tl.fromTo(tome, still ? { autoAlpha: 0 } : { autoAlpha: 0, scale: 0.15, rotation: 30 }, { autoAlpha: 1, scale: 1.25, rotation: 0, duration: still ? 0.01 : 1, ease: "back.out(1.5)" }, 0.1);
+        if (!still) {
+          tl.to(pose, { x: to.x, y: to.y, scale: to.scale, turn: -0.04, duration: 1.1, ease: "power3.out" }, 0.1);
+          tl.to(pose, { curl: 0.22, duration: 1.4, ease: "power2.out" }, 0.1);
+          // while it writes, the page breathes and strains harder
+          tl.to(pose, { curl: 0.6, turn: 0.03, scale: to.scale * 1.06, duration: 6.5, ease: "power2.in" }, 2.3);
+        }
+      });
+      if (tome) whirling = 2;
+      screen.tone(220, 110, 0.7, "sawtooth", 0, 0.1);
+      screen.tone(440, 880, 0.6, "triangle", 0.25, 0.07);
+    },
+
+    write(line, done) {
+      if (written[line] === 0 && done > 0) screen.tone(300 + line * 90, 520 + line * 90, 0.35, "triangle", 0, 0.05);
+      written[line] = done;
+      wake();
+    },
+
+    tear(line, left) {
+      layer.tear(line);
+      written[LINES - 1 - line] = shown[LINES - 1 - line]!;
+      write(note, left ? `${left} More ${left === 1 ? "Word" : "Words"} to Tear It Out` : "Page Torn Out");
+      screen.tone(900, 220, 0.18, "square", 0, 0.05);
+      wake();
+    },
+
+    stopped() {
+      say("Page Torn Out", entry.name, "The Boss Loses 4 Letters");
+      settle();
+      gsap.set([dim, title], { autoAlpha: 1, scale: 1, rotation: 0 });      // (torn fast, they may not have arrived yet)
+      const still = screen.still();
+      tween(tl => {
+        if (!still) tl.to(pose, { alpha: 0, curl: 1.4, y: pose.y + 130, turn: 0.6, duration: 0.9, ease: "power2.in" }, 0);
+        else tl.set(pose, { alpha: 0 }, 0.01);
+        tl.to([title, dim], { autoAlpha: 0, duration: 0.35 }, 1.5);
+        if (tome) tl.to(tome, { autoAlpha: 0, scale: 0.2, duration: still ? 0.01 : 0.5 }, 0.3);
+      });
+      screen.tone(523, 1046, 0.5, "triangle", 0, 0.1);
+      screen.tone(659, 1318, 0.5, "triangle", 0.12, 0.08);
+    },
+
+    land(effect) {
+      settle();
+      const still = screen.still();
+      layer.burst();
+      tween(tl => {
+        tl.set(pose, { alpha: 0 }, still ? 0.01 : 0.12);
+        if (tome) tl.to(tome, { scale: 0.8, duration: still ? 0.01 : 0.6, ease: "back.out(2)" }, 0);
+      });
+      hideCall(0.9);
+      screen.tone(110, 30, 0.9, "sawtooth", 0, 0.14);
+      screen.tone(1500, 200, 0.4, "square", 0.05, 0.04);
+      if (entry.kind === "unwritten" && !still) {
+        sweeping = 0;
+        row = -1;
+      }
+      if (entry.kind === "glacier") for (const p of squares(effect.marks()[0]?.cells ?? [])) layer.flecks(p.x, p.y, 8, [0xffffff, 0xbfe9ff, 0x7fd4ff], 150, 240);
+      if (tome) {
+        whirling = 3;
+        clasps(effect.left());
+      }
+      wake();
+    },
+
+    draw(effect) {
+      mark(effect);
+      if (tome) clasps(effect.left());
+    },
+
+    happened(h: Happening) {
+      const letters = host.solution();
+      h.cells.forEach(([r, c]) => {
+        const [p] = squares([[r, c]]);
+        if (!p) return;
+        if (h.type === "broke") layer.flecks(p.x, p.y, 18, entry.kind === "seals" ? [0xfff0b8, 0xffd964, 0xffffff] : [0xffffff, 0xbfe9ff, 0x7fd4ff], 260, 600);
+        else {
+          layer.flecks(p.x, p.y, 12, [0xffffff, 0xa98bff, 0xffe27a], 130, h.type === "took" ? -80 : 80);
+          if (h.type === "took") layer.letter(p.x, p.y, letters[r]![c]!, 0xc9b6ff);
+        }
+      });
+      if (tome && h.type === "broke") whirling = 1;
+      screen.tone(h.type === "took" ? 520 : 660, h.type === "took" ? 90 : 1320, 0.3, h.type === "took" ? "sine" : "triangle", 0, 0.07);
+      wake();
+    },
+
+    end() {
+      finish();
+      wake();
+    },
+
+    hide: clear,
+  };
+}

@@ -178,6 +178,8 @@ declare global {
     drawHomeCard(): void;
   }
   const Campaign: CampaignApi;
+  /** Which bosses have an ultimate (src/ultimate/list.ts). */
+  const Ultimates: typeof import("../ultimate/list").Ultimates;
   const Hero: { svg(look: object, ...more: any[]): string; fix(...args: any[]): any; giftNames(...args: any[]): any; maker(...args: any[]): any };
   const Powers: { ABILITIES: { world: string; name: string; icon: string; desc: string; fx?: { on?: string } }[] } & Record<string, any>;
   const Leaderboard: {

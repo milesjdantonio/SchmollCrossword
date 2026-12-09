@@ -1,0 +1,174 @@
+// One fight's ultimate: the meter, the call, the page writing its three lines, the effect, and the quiet after it.
+// It moves only when the fight does (step), so it pauses with the fight. The View draws; it decides nothing.
+import { type Effect, EFFECTS, type Happening } from "./effects";
+import type { Host, Square, Word } from "./host";
+import type { Entry } from "./list";
+
+export const TIMES = {
+  call: 2, writing: 7, after: 4,
+  /** The meter is full after this share of the time the boss needs for its board. */
+  fill: 0.6, enraged: 4 / 3, drain: 0.03, near: 0.8,
+};
+export const LINES = 3;
+/** Letters the boss loses when its page is torn from it. */
+export const TORN_COST = 4;
+
+export interface View {
+  /** The gauge beside the boss. near: it flutters. */
+  meter(fill: number, near: boolean): void;
+  /** The meter is full and the page is out. */
+  call(): void;
+  /** Where each line has got to, 0 to 1. */
+  write(line: number, done: number): void;
+  tear(line: number, left: number): void;
+  /** All three torn out: it never lands. */
+  stopped(): void;
+  land(effect: Effect): void;
+  /** While it lasts: the marks, and how much of it stands. */
+  draw(effect: Effect): void;
+  happened(h: Happening): void;
+  /** It's over; what it drew goes. */
+  end(): void;
+  /** Taken off the screen altogether (leaving the fight), or put back. */
+  hide(): void;
+}
+
+export interface Info {
+  /** Seconds the boss needs for its board. */
+  botTime: number;
+  enraged: boolean;
+  /** A normal move is winding up: the page waits. */
+  pending: boolean;
+}
+
+export type State = "filling" | "call" | "writing" | "active" | "after" | "spent";
+
+export function createRun(entry: Entry, host: Host, view: View, random: () => number = Math.random) {
+  let state: State = "filling";
+  let fill = 0, t = 0, torn = 0, lasts = 0, near = false;
+  let effect: Effect | null = null;
+  const history: Word[] = [];
+
+  const go = (next: State) => { state = next; t = 0; };
+
+  function quiet() {
+    effect = null;
+    view.end();
+    go("after");
+  }
+
+  function land() {
+    const make = EFFECTS[entry.kind]!;
+    // each torn line took a third of it
+    lasts = entry.seconds * (LINES - torn) / LINES;
+    effect = make({ host, history, random, happened: h => view.happened(h) });
+    go("active");
+    effect.start();
+    view.land(effect);
+    host.notice(entry.icon, entry.name, torn ? "Weakened" : "", "bad");
+    view.draw(effect);
+  }
+
+  return {
+    get state() { return state; },
+    get fill() { return fill; },
+    get torn() { return torn; },
+    /** While it's coming, here or just gone, the boss starts no other move. */
+    holding: () => state === "call" || state === "writing" || state === "active" || state === "after",
+
+    step(dt: number, info: Info) {
+      if (state === "spent") return;
+      if (state === "filling") {
+        fill = Math.min(1, fill + dt / (TIMES.fill * info.botTime) * (info.enraged ? TIMES.enraged : 1));
+        if (!near && fill >= TIMES.near) {
+          near = true;
+          host.say("My page is nearly ready...");
+        }
+        view.meter(fill, near);
+        if (fill >= 1 && !info.pending) {
+          go("call");
+          view.call();
+        }
+        return;
+      }
+      t += dt;
+      if (state === "call") {
+        if (t >= TIMES.call) go("writing");
+      } else if (state === "writing") {
+        const each = TIMES.writing / LINES;
+        for (let line = 0; line < LINES - torn; line++) view.write(line, Math.max(0, Math.min(1, (t - line * each) / (each * 0.85))));
+        if (t >= TIMES.writing) land();
+      } else if (state === "active") {
+        effect!.step(dt);
+        if (t >= lasts || effect!.over()) quiet();
+        else view.draw(effect!);
+      } else if (t >= TIMES.after) {
+        go("spent");
+      }
+    },
+
+    /** You finished a right word. */
+    word(cells: Square[]) {
+      const word: Word = { id: host.words().find(w => w.cells.join() === cells.join())?.id ?? cells.join(), cells };
+      history.push(word);
+      if (state === "filling") {
+        fill = Math.max(0, fill - TIMES.drain);
+        view.meter(fill, near);
+      } else if (state === "writing") {
+        torn++;
+        view.tear(torn - 1, LINES - torn);
+        if (torn === LINES) {
+          view.stopped();
+          host.bossLose(TORN_COST);
+          host.notice("📃", "Page Torn Out", "", "good");
+          host.say("My page! Give it back!");
+          host.tore();
+          go("after");
+        }
+      } else if (state === "active") {
+        effect!.word(word);
+        if (effect!.over()) quiet();
+        else view.draw(effect!);
+      }
+    },
+
+    blocks: (r: number, c: number) => state === "active" && effect!.blocks(r, c),
+    speed: () => (state === "active" ? effect!.speed() : 1),
+    chip(): [string, string, string, number?] | null {
+      if (state === "call") return ["ult", "", `📃 The Boss Is Using the Page`];
+      if (state === "writing") return ["ult", "", `📃 ${entry.name} · ${LINES - torn} ${LINES - torn === 1 ? "Line" : "Lines"} to Tear`, 1 - t / TIMES.writing];
+      if (state === "active") return ["ult", "", `${effect!.chip()} · ${Math.ceil(lasts - t)}s`, 1 - t / lasts];
+      return null;
+    },
+
+    /** Skips to a full meter. */
+    fillNow() { if (state === "filling") fill = 1; },
+
+    /** A new phase: the meter starts empty again. */
+    phase() {
+      this.stop();
+      state = "filling";
+      fill = 0;
+      torn = 0;
+      near = false;
+      history.length = 0;
+    },
+
+    /** The fight was left, lost or won, or the phase ended: whatever is running is over, and used up. */
+    stop() {
+      if (state === "call" || state === "writing" || state === "active" || state === "after") {
+        effect = null;
+        view.end();
+        go("spent");
+      }
+      view.hide();
+    },
+
+    /** Back in the fight: the gauge again, if the page is still to come. */
+    show() {
+      if (state === "filling") view.meter(fill, near);
+    },
+  };
+}
+
+export type Run = ReturnType<typeof createRun>;

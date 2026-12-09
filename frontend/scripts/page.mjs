@@ -21,6 +21,9 @@ export const PORTED = ["js/archive.js", "js/stats.js", "js/maker.js", "js/friend
  */
 export const LAZY_PORTED = { "js/story.js": "story.js", "js/travel.js": "travel.js", "js/heist.js": "heist.js" };
 
+/** New scripts the page only loads when wanted (U.need), with no old script before them: path -> .islands file. */
+export const LAZY_NEW = { "js/ultimate.js": "ultimate.js" };
+
 /** Ported scripts whose replacement must start where they used to: the line left in their place. */
 export const SLOTS = {
     "js/glyphs.js": "window.Glyph = window.__slots.glyphs();",
@@ -126,6 +129,10 @@ export function rewritePage(html, { entry, css }) {
         });
         if (!placed) throw new Error("the page links no stylesheets");
     }
+
+    // a link that fetches nothing: only so the build can give the script its content's name, and U.need can find it
+    const lazy = Object.keys(LAZY_NEW).map(src => `    <link rel="lazy-script" href="${src}" data-lazy="${src.slice(3, -3)}">\n`).join("");
+    head += lazy;
 
     const left = new Set(PORTED);
     let first = true;

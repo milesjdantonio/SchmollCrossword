@@ -16,7 +16,7 @@ test("the built site's links all lead somewhere", () => {
         const names = build(SITE, out);
         const page = readFileSync(join(out, "index.html"), "utf8");
         const links = [...page.matchAll(/(?:src|href)="((?:v\/)?(?:js|css|vendor|fonts)\/[^"?#]+)"/g)].map(m => m[1]);
-        assert.ok(links.length > 40);
+        assert.ok(links.length > (process.env.SITE_DIR ? 15 : 40), links.length + " links");   // (the new frontend joins its scripts)
         for (const link of links) { assert.match(link, /^v\/.*-[0-9a-f]{32}\.\w+$/); assert.ok(existsSync(join(out, link)), link); }
         for (const [path, name] of names) {
             assert.ok(existsSync(join(out, path)), "the plain name stays: " + path);

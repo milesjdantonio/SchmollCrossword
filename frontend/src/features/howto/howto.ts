@@ -1636,6 +1636,33 @@ export const howto = (() => {
             }
         }
     ];
+    // The bosses' pages of the Everbook (src/ultimate): the last chapter of Boss Fights
+    const PAGE: Chapter = {
+        title: "The Boss's Page", len: 11500, text: "Later bosses can use their page of the Everbook. Watch the little page beside the boss fill. When it's full the page writes three lines: each right word you finish tears one out, and three stop it. A boss you've beaten can't, unless you switch it on from its level sheet.",
+        async demo(s) {
+            const race = s.race(), warn = s.warn();
+            const b = s.board({ x: 224, y: 112, cell: 36 });
+            b.fill([ACROSS(1)(b), ACROSS(5)(b)]);
+            race.set(b.pct(), 0.5);
+            await s.wait(300);
+            s.sub("The page beside the boss fills");
+            warn.show("📃 The Boss Is Using the Page", "Finish 3 words to tear it out", "bad");
+            await s.wait(1700);
+            const words = [ACROSS(7)(b), ACROSS(8)(b), ACROSS(9)(b)];
+            for (let i = 0; i < words.length; i++) {
+                s.sub(i === 0 ? "Each right word tears out a line" : "Keep going");
+                await b.typeWord(words[i], { ms: 110, keys: false });
+                const left = 2 - i;
+                warn.show(left ? `📃 ${left} More ${left === 1 ? "Word" : "Words"}` : "📃 Page Torn Out", left ? "Finish words to tear it out" : "The boss loses letters", left ? "bad" : "good");
+                const p = s.pos(warn.el);
+                s.burst(p.x, p.y, "var(--accent)", 10);
+                await s.wait(600);
+            }
+            race.set(b.pct(), 0.4);
+            s.sub("Three words stop it completely");
+            await s.wait(2200);
+        }
+    };
     // The secret worlds' chapters: their tab only shows once you've opened one (nothing here names a world)
     const GATE = '<svg viewBox="-38 -86 76 90" aria-hidden="true"><path d="M-32 0V-48a32 32 0 0 1 64 0V0z" fill="var(--accent)" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M-21 0V-46a21 21 0 0 1 42 0V0z" fill="#150a22"/><text y="-18" text-anchor="middle" font-size="32" font-weight="900" fill="#ffd66b" font-family="Georgia, serif">?</text></svg>';
     function meter(s: Stage, o: { x: number; y: number; w: number }) {
@@ -1889,7 +1916,8 @@ export const howto = (() => {
         function load() {
             const found = tabsNow().find(t => t[0] === tab) || TABS[0];
             tab = found[0];
-            chapters = found[2].filter(c => !c.when || c.when());
+            const extra = found[0] === "boss" && typeof Ultimates !== "undefined" ? [PAGE] : [];
+            chapters = [...found[2], ...extra].filter(c => !c.when || c.when());
             drawTabs();
             go(0);
         }
@@ -1952,7 +1980,7 @@ export const howto = (() => {
         const p = U.view() === "level" && typeof Campaign !== "undefined" && Campaign.playing;
         return !p ? "normal" : p.level === 5 ? "boss" : Campaign.corrupts(p.world!) ? "secret" : "normal";
     }
-    return { open, fitting, chapters: { normal: NORMAL, boss: BOSS, secret: SECRET } };
+    return { open, fitting, chapters: { normal: NORMAL, boss: BOSS, secret: SECRET }, pageChapter: PAGE };
 })();
 
 /** The ? in the top bar. */

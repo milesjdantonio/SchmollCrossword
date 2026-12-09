@@ -1,9 +1,21 @@
 # Boss ultimates: "The Boss Is Using the Page"
 
-A design to react to. No game code has been written. **Every choice below is a proposal**; only the request itself is
-decided (`PROGRESS.md`, 2026-12-08): each boss builds an ultimate meter, releases something much stronger and cooler
-than its other moves, and looks like it is using its page of the Everbook to do it. The numbers are starting points
-and have not been played.
+**Being built (approved 2026-12-08)**, in the new frontend only (`frontend/src/ultimate/`). What was decided overrides
+the proposals below:
+
+- 16 ultimates: none for the first five bosses (Notebook, Garden, Acorn Woods, Candy Hills, Coral Reef).
+- The meter, the call and three lines over 7 s; three finished words stop it, one or two shorten it by a third each.
+  It lasts 12 to 15 s. Locked squares are never touched.
+- A replay (a boss already beaten) has none, unless switched on from that boss's level sheet. The Daily Boss never.
+- The Cursed Angel holds the whole Everbook: it opens, the seven seals are its clasps, and it closes as they break.
+- The Void's Unwritten takes the whole screen, as the demo did.
+- One achievement for tearing a page out. One shared drawing layer (GSAP and PixiJS), downloaded only when needed.
+- Built so far: the shared parts, Glacier, Unwritten and Seven Seals.
+
+Choices made while building, to check by playing: any right word finished tears a line or serves as the way out; a
+seal does not stop typing (a sealed square that couldn't be typed could make its word impossible); letters Unwritten
+takes are marked like any boss hit, so a click puts one back; a word during the 2 s call tears nothing; Clear Water
+doesn't remove an ultimate; leaving a fight ends one in progress.
 
 ## The meter (proposal)
 
@@ -102,14 +114,3 @@ writes it, the page bursts, the effect arrives. Each boss's page has its own pap
 - How to Play gets a chapter; each boss's level sheet names its ultimate.
 - Build three first (Clean Sheet, Eight Arms, Unwritten), play them, then decide the rest.
 - `boss-signs.test.mjs` should also require an ultimate, a sign and a reset for every boss.
-
-## Questions for you
-
-1. Should an ultimate be stoppable entirely with three words, or only ever weakened?
-2. Should the first five, gentler bosses have ultimates at all, or shorter ones?
-3. A secret boss stole its page: should its ultimate disappear once you have the page back, or stay for replays?
-4. The Cursed Angel's world holds no page of the Everbook. Does it cast from what it remembers as the book's old
-   guardian, as written here, or from something else?
-5. After you beat a boss you have its page. On a replay, is it still "using the page"?
-6. Should losing to an ultimate be worth anything (a hint on the lose card, an achievement for tearing one out)?
-7. Is 12 to 18 seconds too long in the later worlds, where the boss is already close to finishing?
