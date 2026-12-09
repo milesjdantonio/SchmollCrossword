@@ -44,6 +44,18 @@ export const CSS = `
 .ult-mark.ult-flag2::after { content: "2"; }
 .ult-mark.ult-flag3::after { content: "3"; }
 .ult-mark.ult-flag4::after { content: "4"; }
+.ult-mark.ult-hole { background: radial-gradient(ellipse at 50% 55%, #120a04 0 48%, #6b4423 52% 68%, transparent 72%); }
+.ult-mark.ult-trial { box-shadow: inset 0 0 0 3px #4fe3d0, inset 0 0 12px #4fe3d0; }
+.ult-mark.ult-trial::after, .ult-mark.ult-sealed::after { content: "🔱"; position: absolute; right: 0; bottom: 0; font-size: .7em; line-height: 1; }
+.ult-mark.ult-sealed { background: repeating-linear-gradient(45deg, rgba(8,58,78,.7) 0 5px, rgba(79,227,208,.5) 5px 8px); box-shadow: inset 0 0 0 3px #083a4e; }
+.ult-mark.ult-swallowed { background: repeating-linear-gradient(172deg, #d9ad5e 0 5px, #c08f3e 5px 8px); box-shadow: inset 0 0 0 2px #7a521c; }
+.ult-mark.ult-iron { background: linear-gradient(145deg, #5b5f66, #2d3036); box-shadow: inset 0 0 0 2px #ff7a2b, inset 0 0 10px #ff3d00; }
+.ult-wins { position: fixed; inset: 0; z-index: 625; pointer-events: none; }
+.ult-win { position: absolute; left: 0; top: 0; pointer-events: auto; border: 2px solid #1b1b2e; border-radius: 6px; background: #fff; box-shadow: 3px 4px 0 rgba(0,0,0,.35); overflow: hidden; }
+.ult-win b { display: block; padding: 2px 6px; font: 800 .7rem/1.3 var(--font-body); color: #fff; background: var(--w, #3b1670); }
+.ult-win button { position: absolute; right: 2px; top: 1px; width: 22px; height: 18px; padding: 0; border: 0; border-radius: 3px; cursor: pointer; background: #ff5c8a; color: #fff; font: 900 .8rem/1 var(--font-body); }
+.ult-win::after { content: "!"; position: absolute; left: 50%; top: 58%; translate: -50% -50%; font: 900 1.6rem/1 var(--font-body); color: var(--w, #3b1670); }
+.ult-win.c0 { --w: #3b1670; } .ult-win.c1 { --w: #0b7285; } .ult-win.c2 { --w: #a3121f; }
 .cell.ult-moving { transition: translate .45s cubic-bezier(.3,1.2,.5,1); }
 .clues li.ult-covered .clue-text, #clue-bar.ult-covered .cb-text { color: transparent; text-shadow: none; position: relative; }
 .clues li.ult-covered .clue-text::after, #clue-bar.ult-covered .cb-text::after { position: absolute; inset: 0; border-radius: 6px; pointer-events: none;
