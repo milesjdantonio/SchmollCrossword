@@ -55,6 +55,7 @@ async function main() {
   let layer: Layer = noLayer;
   try {
     const made = await createLayer(document.body, bossSvg);
+    made.warm();
     layer = made;
     addEventListener("pagehide", () => made.destroy(), { once: true });
   } catch (err) {
@@ -91,6 +92,11 @@ async function main() {
     show.start(mode, still.checked);
   };
   audio.preload(SAMPLES);
+  // the big boss and the title are painted once, all but invisibly, so the first run doesn't wait for them
+  const shown = ["ult-boss", "ult-title", "ult-torn", "ult-dim"].map(id => byId(id));
+  for (const el of shown) Object.assign(el.style, { visibility: "visible", opacity: "0.004" });
+  await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+  for (const el of shown) Object.assign(el.style, { visibility: "", opacity: "" });
   buttons[0]!.addEventListener("click", () => run("land"));
   buttons[1]!.addEventListener("click", () => run("counter"));
   byId("ult-replay").addEventListener("click", () => run(mode));
