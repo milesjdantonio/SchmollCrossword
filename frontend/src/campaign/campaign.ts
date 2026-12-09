@@ -6744,7 +6744,9 @@ export function startCampaign() {
         el.innerHTML = "";
         const done = t.levels >= t.max;
         el.append(
-            U.el("div", { class: "hc-bar", style: { "--k": (t.levels / t.max).toFixed(3) } }, U.el("i")),
+            U.el("div", { class: "hc-bar", style: { "--k": (t.levels / t.max).toFixed(3) } }, U.el("i"),
+                // the made-over world's uncleared levels, glitched, after what's filled
+                ...(glitched() ? [U.el("b", { style: { "--n": ([1, 2, 3, 4, 5].filter(L => !data.levels[keyOf(REMIX.world, L)]).length / t.max).toFixed(3) } })] : [])),
             U.el("p", { class: "hc-line" + (glitched() ? " glitched" : ""), text: `${t.levels} of ${t.max} Levels  ·  ${t.stars} ★` }),
             U.el("a", { class: "btn primary", href: "#campaign", text: done ? "See the Map" : t.levels ? `Continue: ${w.name}, ${f.level === 5 ? "Boss" : "Level " + f.level}` : "Start the Campaign",
                 onclick: () => { wantIsland = !!t.levels && !done; data.section = f.si; data.sel = f.level; data.playing = null; save(); } }));

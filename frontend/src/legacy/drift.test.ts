@@ -22,7 +22,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/lairs-d.js": { port: "src/art/lairs/lairs-d.ts", made: "e39c4d7eaaa406b5" },
   "js/atlas.js": { port: "src/art/atlas.ts", made: "eadbd8ae59c6598b" },
   "js/journey.js": { port: "src/art/journey.ts", made: "0e869dbbcd0b7415" },
-  "js/campaign.js": { port: "src/campaign/campaign.ts", made: "36787c2dc0d046f3" },
+  "js/campaign.js": { port: "src/campaign/campaign.ts", made: "770c5ec7eaf3ce9a" },
   "js/game.js": { port: "src/game/game.ts", made: "71367934abe50b3d" },
   "js/app.js": { port: "src/app/app.ts", made: "db5d34cf7c3babf6" },
   "js/fx.js": { port: "src/effects/fx.ts", made: "af60e38b3c265a96" },

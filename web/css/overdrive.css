@@ -140,6 +140,10 @@
 .ws-chip.glitched { border-color: #ff2a4d; }
 .hc-line.glitched { justify-self: start; align-self: center; width: fit-content; }
 .st-world.glitched-world { border-color: #ff2a4d; border-style: dashed; }
+/* the Main Menu's bar: the 5 levels, broken, after the filled part */
+.hc-bar:has(> b) { position: relative; }
+.hc-bar b { position: absolute; top: 0; bottom: 0; left: min(calc(var(--k) * 100%), calc(100% - var(--n) * 100%)); width: calc(var(--n) * 100%);
+    background: repeating-linear-gradient(90deg, #ff2a4d 0 5px, #23f0ff 5px 8px, #1a0410 8px 13px); animation: count-glitch 2.6s steps(1) infinite; }
 @keyframes count-glitch {
     0%, 100% { transform: none; }
     6% { transform: translate(-2px, 1px) skewX(-9deg); }
@@ -149,5 +153,5 @@
     57% { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-    #cm-total.glitched *, .ws-chip.glitched *, .eb-tally dd.glitched, .glitched-counts .st-ring b, .glitched-world .st-world-text > b, .hc-line.glitched { animation: none; }
+    #cm-total.glitched *, .ws-chip.glitched *, .eb-tally dd.glitched, .glitched-counts .st-ring b, .glitched-world .st-world-text > b, .hc-line.glitched, .hc-bar b { animation: none; }
 }
