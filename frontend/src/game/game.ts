@@ -772,7 +772,9 @@ export function startPuzzleScreen() {
       const inWord = new Set(from.map(([r, c]) => r + "," + c));
       game.cells.forEach((row, r) => row.forEach((cell, c) => {
           if (inWord.has(r + "," + c)) return;
-          cell.style.setProperty("--rd", Math.hypot(r - cr, c - cc).toFixed(2));
+          const d = Math.hypot(r - cr, c - cc);
+          if (d > 5) return;                         // far squares are past the wave's reach on big boards
+          cell.style.setProperty("--rd", d.toFixed(2));
           U.restart(cell, "ripple");
       }));
   }
