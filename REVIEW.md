@@ -502,3 +502,8 @@ I built in code, closer to metal but not a real player.
 - Java: added `web/error/404.html` and `5xx.html` (Spring Boot serves these from `static/error/` by itself): message plus Home, Campaign and (5xx) Try Again. `render.yaml` gets a no-cache header for `/error/*` (a test requires one per web/ folder).
 - Service worker: any page address opened with no connection now shows the kept game page instead of the browser's own offline page.
 - Left alone on purpose: inline form messages in Account/Maker/Friends (the form is right there to resubmit) and Home/app-shell screens (coordinator's pass).
+
+**Boss ability sounds (decisions):**
+- Every move and ability already has its own synthesized sound (one per kind in `SND`/`BSND`), and each has a measured level cap in `MOVE_LEVEL`/`ABILITY_LEVEL` (browser-measured earlier, then scaled 0.8, or 0.5 for rumbles). I left those numbers alone.
+- The recorded layer was shared by 7 pairs at the same pitch: crumple/scripture, ambush/ink, clueswap/twister, fakecheck/riddle, comboban/glitch, mask/static, and the abilities constellation/silver. The second of each pair now has its own recording (grass, plank, click, question@0.8, pluck@0.7, cloth@0.7, glass@1.5), all gentle ones that no other move used. No recorded sound is shared between moves now.
+- Not measured: there is no ffmpeg here and no browser, so the loudness of those seven swaps against the boss songs is untested. They go through the same level caps, and all are soft recordings, but a human should listen to those seven once (ambush and comboban first).
