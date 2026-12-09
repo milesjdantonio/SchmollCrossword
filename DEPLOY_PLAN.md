@@ -18,12 +18,10 @@ and names files by content with the same `web-build/build.mjs` as today.
 
 1. **Finish the checks on the new frontend:** full tests, smoke test, screen comparisons, and a play-through on a
    phone. `REWRITE_PROGRESS.md` and `REWRITE_PROGRESS_B.md` list what is unproven.
-2. **Join the placeholder scripts.** The built page loads 64 scripts; 59 are one-line `slot-*` files that start a
-   ported module. They sit in 2 unbroken runs, so `assemble.mjs` can write each run as one file and keep the order.
-   They can't be inlined: the security policy forbids inline scripts. Each is a request on a first visit and an entry
-   the service worker saves.
-3. **Separate the old file cache** (see "Service worker").
-4. **Measure** first load and slow typing against the old site built the same way (`scripts/perf.mjs`).
+2. **Placeholder scripts: done.** The build joins the one-line `slot-*` files that follow each other, ending a file
+   wherever a start leaves queued work: 59 files are now 12 (`joinSlots` in `scripts/page.mjs`). Not yet watched in a
+   browser.
+3. **Measure** first load and slow typing against the old site built the same way (`scripts/perf.mjs`).
 
 ## Changes at the switch
 
@@ -58,21 +56,21 @@ and names files by content with the same `web-build/build.mjs` as today.
 ## Caching
 
 - Files under `v/` have the content hash in their names: kept for a year.
-- Files loaded by plain name stay `no-cache`: `js/story.js`, `js/travel.js`, `js/heist.js`,
-  `js/particles-pixi.js`, workers, audio, Rive files.
-- After a deploy, a tab left open can ask for a plain-name script from the new version. These lazy scripts call the
-  page's globals, so keep those names stable between releases.
+- `story.js`, `travel.js` and `heist.js` are fetched later but under hashed names too: the page lists them as links,
+  the build renames them, and `U.need` runs what the link says (`src/test/lazy-names.test.ts`).
+- Files loaded by plain name stay `no-cache`: the two map painters (`js/atlas-paint.js`, `js/isle-paint.js`, started
+  as workers), `js/particles-pixi.js`, the vendor libraries, audio and Rive files.
 
 ## Service worker
 
 - Players already have a worker with the page and files saved. The new `sw.js` differs byte for byte (it is
   minified), so it installs; the page is fetched from the network first, and old hashed files are pruned. The cache
   naming scheme is the same.
-- **The risk:** plain-name files are served from the saved copy first and refreshed afterwards. On the first visit
-  after the switch, a player could get the old `story.js`, `travel.js` or `heist.js` inside the new app.
-- **Proposal:** give the file cache a new name in `web/sw.js` (change `FILES` only). Don't bump `VERSION`: it also
-  names the saved puzzles, and players would lose their offline ones. Rolling back needs the same care, so change the
-  name again rather than restoring the old one.
+- No change is needed for the scripts fetched later: their hashed names are new to the old worker, so it goes to the
+  network for them. (An earlier draft of this plan said otherwise; it was wrong.)
+- Plain-name files are served from the saved copy first and refreshed afterwards, so the first visit after any release
+  can run the previous map painters. That is already so today; it only matters in a release that changes what the
+  painters are sent or send back.
 - Test it: load the old site, go offline and back, switch, reload; then offline again.
 
 ## Saved data
