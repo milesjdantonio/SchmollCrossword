@@ -532,3 +532,12 @@ I built in code, closer to metal but not a real player.
 - World islands (`isle-paint.js`, also painted once): every world got its own small life (ladybugs and butterflies in the Garden, penguins in Snow Day, crabs and starfish on Coral Reef, ducks and puddle rings in Rainy City, coins and pixel invaders in the Arcade, and so on, one set each for all 21), and a fourth, smaller landmark (scarecrow, sandcastle, ice spires, carousel, trident, observatory...). The fourth only appears where there is clear room (about half the islands).
 - Not touched: the live animated sea in `atlas.js` (the per-frame canvas), so 60 fps is unchanged. Everything above is baked into the pictures.
 - Verified by painting the map and all islands to PNG in node (not in a browser or the worker path) and looking at them. A human should look at the real Atlas once, in particular the dolphins and boats near the coast labels.
+## Clues in the secret worlds (2026-12-09, a light automatic check)
+
+- Checked every player puzzle (not boss boards) of hollow, atlantis, dunes, cave, rift and overdrive (about 24,000
+  clues): none blank or over 70 characters; no clue gives its answer (the few matches are substrings, like "walnut"
+  for NUT). Two puzzles had one clue for two answers and were fixed (hollow-4-v0, cave-2-v15).
+- Left as is, for you to judge: about a quarter of the clues are one word (the existing tests allow the standard ones,
+  like Wrath for IRE), and the same short clues come back often (Wrath for IRE appears 32 times in the Lava Cave's
+  puzzles, "Absolutely" for YES 31 times). Players of one world will meet them again and again. More variety would
+  need new clues written; nothing here measures how hard the worlds feel.
