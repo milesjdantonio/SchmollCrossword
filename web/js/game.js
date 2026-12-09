@@ -617,11 +617,26 @@ const Game = (() => {
         if (chip.hidden === on) chip.hidden = !on;
         if (on && chip.textContent !== text) chip.textContent = text;
     }
+    // A boss move can hold you to one word (the function says which): however the cursor was moved, it's put back
+    let hold = null;
+    const setHold = fn => { hold = fn; };
+    function heldWord() {
+        const word = hold && !game.solved && hold();
+        return word && (game.puzzle.across.includes(word) || game.puzzle.down.includes(word)) ? word : null;
+    }
+    function keepHeld() {
+        const word = heldWord();
+        if (!word) return;
+        const cells = cellsOf(word);
+        game.direction = word.direction;
+        if (!cells.some(([r, c]) => r === game.row && c === game.col)) [game.row, game.col] = cells.find(([r, c]) => game.letters[r][c] === "") || cells[cells.length - 1];
+    }
     function render() {
         if (!game.puzzle) return;
         drawMistakes();
         const hk = game.puzzle.mode + ":" + game.puzzle.seed;
         if (hitsFor !== hk) { hits.clear(); hitsFor = hk; }
+        keepHeld();
         const current = currentEntry(), size = game.puzzle.size;
         if (!game.pencil || game.pencil.length !== size) game.pencil = game.puzzle.solution.map(row => Array.from(row, () => false));
         let filled = 0, open = 0;
@@ -1465,7 +1480,7 @@ const Game = (() => {
     }
     function toggleDirection() {
         const other = game.direction === "across" ? "down" : "across";
-        if ((other === "across" ? game.acrossAt : game.downAt)[game.row][game.col]) { game.direction = other; Sound.play("flip"); }
+        if (!heldWord() && (other === "across" ? game.acrossAt : game.downAt)[game.row][game.col]) { game.direction = other; Sound.play("flip"); }
         render();
     }
     function selectEntry(entry) {
@@ -1980,7 +1995,7 @@ const Game = (() => {
         openReport,
         keys, bindable, DEFAULT_KEYS,
         state: game, difficultyFor, scores, archiveRecords, weeklyRecords, playPast, playCustom, savedSlot: slot => savedGames[slot] || null, show, showPuzzleFor, loadPuzzle, warmStage, drawDifficultyMarks, streakBadge, render,
-        cellsOf, cellEl: (r, c) => (game.cells[r] ? game.cells[r][c] : null),
+        setHold, cellsOf, cellEl: (r, c) => (game.cells[r] ? game.cells[r][c] : null),
         openCells: () => game.cells.flat().filter(c => !c.classList.contains("block")),
         closeResults, playTitleCard
     };
