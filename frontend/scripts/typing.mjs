@@ -21,6 +21,7 @@ const seed = `if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("s
  localStorage.setItem("schmoll.campaign", JSON.stringify({levels:{}, betaUnlock:true, storySeen:true, arrived:30, coins:500})); }`;
 const median = xs => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : NaN; };
 const site = await serveNew();
+const siteBefore = process.env.DIST_BEFORE ? await serveNew({ root: (await import("node:path")).resolve(process.env.DIST_BEFORE) }) : null;      // variant "before": that build, for an interleaved before/after
 const b = await launch(out, { maxMinutes: 9, url: "about:blank", timeoutMs: 30000 });
 const res = {};
 try {
@@ -30,7 +31,7 @@ try {
     const until = async (test, tries = 100) => { for (let i = 0; i < tries; i++) { if (await b.ev(test)) return true; await b.sleep(250); } return false; };
     for (let run = 0; run < runs; run++) for (const [world, level] of levels) for (const v of variants) {
         await b.ev(`sessionStorage.removeItem("seeded")`).catch(() => {});      // a fresh save every run (a level half solved by the last run would end at once)
-        await b.send("Page.navigate", { url: `${site.url}/?perf${v === "noworker" ? "&noworker" : ""}` });
+        await b.send("Page.navigate", { url: `${(v === "before" ? siteBefore : site).url}/?perf${v === "noworker" ? "&noworker" : ""}` });
         await until(`document.readyState==="complete" && typeof Perf!=="undefined" && typeof Campaign!=="undefined"`);
         await b.sleep(2500);
         if (CSS[v]) await b.ev(`(() => { const s = document.createElement("style"); s.textContent = ${JSON.stringify(CSS[v])}; document.head.append(s); })()`);
@@ -59,5 +60,5 @@ try {
         r.lat = JSON.parse(await b.ev(`JSON.stringify(window.__lat)`));
         r.lat = r.lat || []; if (process.env.CALLERS && run === 0) console.log("callers", world, v, r.callers.slice(0, 14).map(c => `${c.who} ${c.msPerSec.toFixed(1)}ms/s ${c.perSec.toFixed(0)}/s avg${c.avg.toFixed(2)}`).join(" | ")); console.log("run", world, v, "frames", r.fps && r.fps.toFixed(0), "keys", r.lat.length); (res[`${world}:${level} ${v}`] ||= []).push(r);
     }
-} finally { await b.close(); site.close(); }
+} finally { await b.close(); site.close(); if (siteBefore) siteBefore.close(); }
 for (const [k, rs] of Object.entries(res)) console.log(k.padEnd(20), `runs ${rs.length}`, "fps", median(rs.map(r => r.fps)).toFixed(0), "p95", median(rs.map(r => r.p95)).toFixed(0), "p99", median(rs.map(r => r.p99)).toFixed(0), "long", median(rs.map(r => r.longTasks)), "| key-to-frame ms p50", median(rs.map(r => median(r.lat))).toFixed(0), "p95", median(rs.map(r => [...r.lat].sort((a, b) => a - b)[Math.floor(r.lat.length * 0.95)] || 0)).toFixed(0), "| fps by run", rs.map(r => r.fps.toFixed(0)).join("/"));

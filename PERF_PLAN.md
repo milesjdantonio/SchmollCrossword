@@ -310,3 +310,30 @@ not the background: it is the page itself (DOM, cell animations, the throttled m
 loaded desktop is harsher than a real phone. The worker stays on by default (coordinator decision); the off switch is
 `WORKER_WORLDS = []`. Next lever for phones is the page's own work per keypress, not world drawing.
 Paper and Classic stay on the page: the worker needs the doodle kit copied across, about 13 ms/s saved, not cheap.
+
+## Per-keypress cost (round 1)
+
+Found with `typing.mjs` (`CALLERS=1`, `PROFILE=1` for a CPU profile, `DIST_BEFORE=<older dist>` with variant `before` for an
+interleaved before/after in one browser session). The keydown handler itself was ~19 ms avg; most of the rest was the
+browser's style/layout/paint work caused by what a key changes.
+
+Cut:
+- The clue bar was rebuilt (innerHTML) on every key: now rebuilt only when the clue changes, otherwise its letter boxes are updated in place.
+- `--flow` (the glow, set on the board-wrap every key) was inherited by every square: now `@property` non-inherited, the board takes it from its parent.
+- `--solve` changed with every letter (and restarted the 1 s filter transition on the world canvas and the journey's scale/slide): now in steps of 0.05.
+- Journey word effects (`startSurge`, `wisps`) and the clue-list scroll read rects in the middle of the keypress (forced layout, 135 ms of a 25 s sample): now in the next frame.
+- The journey boss slid with a transition on `right` (layout every frame): now `translate`.
+- Progress save was a 400 ms timer from the first key (a whole-save JSON.stringify mid-word): now on a pause (700 ms), at most every 5 s.
+- Hit-mark lookup per square per key: cached.
+
+Same 3 runs, interleaved, 1366x768 on a busy machine (so absolute numbers are well above a quiet one; compare the pair):
+
+| level | build | fps | frame p95 | key-to-frame p50 / p95 |
+|---|---|---|---|---|
+| garden 2 | before | 41 | 67 | 65 / 134 ms |
+| garden 2 | after | 50 | 42 | 42 / 83 ms |
+| space 2 | before | 24 | 99 | 77 / 131 ms |
+| space 2 | after | 30 | 83 | 58 / 109 ms |
+
+Still to do: what is left is mostly the journey (hiding it took the key-to-frame p50 from about 90 to 40 ms in a CSS bisect;
+its infinite animations and layers), the world canvas filter, and the cell animations. Not yet at p95 < 30 ms; the machine was never quiet.
