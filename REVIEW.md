@@ -38,6 +38,17 @@ State of the work. Done and pushed:
 - Island scene frame cost: measured with scripts/budget.mjs, home, atlas and island are all on budget (p95 9 ms).
 - UX checks of the island, campaign level, Everbook and boss start at both sizes found nothing to fix.
 - Story scenes: painted library backdrop (CSS only, end of web/css/story.css).
+- Error pages (web/error/*, the in-app error card): checked at 1366 and 390 wide (404, 5xx, /#nonsense, a forced 503): Pip's eyes,
+  buttons, retry ring and mini game work; typing in the tiles now holds the 5xx auto-retry. (Rift has no heist scene: heist.js has
+  hollow, atlantis, dunes, cave and overdrive only.)
+- Phone pass (390x667): Home, Daily, Settings, Builder, level, results and the Atlas have no horizontal overflow. Small text links
+  and the difficulty tabs got 44 px tap areas (web/css/app.css, phone block). The compact tool buttons stay as designed.
+- Home load hitch (fresh #home load, worst frame about 1.7 s under load): the top-bar fit (app.js fitBar) ran from every observer and
+  forced layout each time; it now runs once a frame and skips when nothing changes. The Atlas warm-up's ~500 ms native task right
+  after the painted map lands is only partly handled: the map now comes back from the worker in 8 strips (atlas-paint.js,
+  atlas-map.js), its first draw (campaign.js) waits for idle and no pending input, and the worker is ended in an idle callback.
+  Check with a quiet machine: `OLD_SITE=... node scratchpad/homehitch2.mjs` prints worker message times next to the long tasks.
+  Measurements swing a lot while other sessions run browsers.
 
 Not done: the "Giant Steps but Smooth" music replacement (skipped on request). Bosses.ko and the heist art belong to another session
 (branch claude/boss-ultimates).

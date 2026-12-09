@@ -1095,7 +1095,19 @@
     // the brushes, shared with the world islands (isle-paint.js)
     ((typeof window === "undefined" ? self : window) as any).AtlasKit = { rng, noiseMaker, rough, pathOf, offset, hexRgb, rgba, mixC, canvas, peak, hill, crown, pine, house };
     if (typeof window === "undefined") {
-        self.onmessage = e => { try { const c = paint(e.data); const bmp = (c as any).transferToImageBitmap(); (self as any).postMessage(bmp, [bmp]); } catch (err) { self.postMessage({ error: String(err && err.stack || err) }); } };
+        // (the finished map goes back in strips with a pause between them: one 30 MB message would stall the page for half a second)
+        self.onmessage = async (e: any) => {
+            try {
+                const c: any = paint(e.data), n = 8, sh = Math.ceil(c.height / n);
+                for (let i = 0; i < n; i++) {
+                    const y = i * sh, h = Math.min(sh, c.height - y), s = new OffscreenCanvas(c.width, h);
+                    s.getContext("2d").drawImage(c, 0, -y);
+                    const bmp = s.transferToImageBitmap();
+                    (self as any).postMessage({ strip: i, n, y, width: c.width, height: c.height, bitmap: bmp }, [bmp]);
+                    if (i < n - 1) await new Promise(r => setTimeout(r, 40));
+                }
+            } catch (err: any) { (self as any).postMessage({ error: String(err && err.stack || err) }); }
+        };
     } else {
         (window as any).AtlasPaint = { paint };
     }

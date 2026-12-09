@@ -34,7 +34,20 @@ const AtlasMap = (() => {
         if (typeof Worker !== "function" || typeof OffscreenCanvas !== "function") return inPage(regions, key);
         try {
             const w = new Worker("js/atlas-paint.js");
-            w.onmessage = e => { w.terminate(); if (e.data && e.data.error) { console.error("atlas map", e.data.error); inPage(regions, key); } else done(e.data, key); };
+            let sheet = null, got = 0;
+            w.onmessage = e => {
+                const d = e.data;
+                if (d && d.error) { w.terminate(); console.error("atlas map", d.error); return inPage(regions, key); }
+                if (!(d && d.bitmap)) { w.terminate(); return done(d, key); }          // (a whole picture at once)
+                if (!sheet) sheet = Object.assign(document.createElement("canvas"), { width: d.width, height: d.height });
+                sheet.getContext("2d").drawImage(d.bitmap, 0, d.y);
+                d.bitmap.close();
+                if (++got === d.n) {
+                    done(sheet, key);
+                    // (ending the worker frees its big canvases, which takes a moment: it waits for an idle one)
+                    (window.requestIdleCallback || ((f) => setTimeout(f, 1000)))(() => w.terminate(), { timeout: 8000 });
+                }
+            };
             w.onerror = () => { w.terminate(); inPage(regions, key); };
             w.postMessage({ W, H, SPOT, regions, scale: 1 });
         } catch (err) { inPage(regions, key); }

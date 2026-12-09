@@ -1419,7 +1419,14 @@ const Campaign = (() => {
         at.view = AtlasView.create(at.scene, { width: AT_W, height: AT_H, flat: true, locked: true, terrain: atlasTerrain, ...atlasSea(at.pts),
             onPick: (d, quiet) => { if (d.rock || d.i !== at.focus || quiet || !sectionOpen(d.i)) atlasFocus(d.i); else atlasTravel(d.i); } });
         const mine = at;
-        if (!AtlasMap.ready()) AtlasMap.onReady(() => { if (mine === at && mine.view) mine.view.redraw(); });
+        // (the painted map's first draw is the heaviest single frame, so it waits for an idle moment with no input pending)
+        const drawWhenQuiet = () => {
+            if (mine !== at || !mine.view) return;
+            const sched = navigator.scheduling;
+            if (sched && sched.isInputPending && sched.isInputPending()) { setTimeout(drawWhenQuiet, 300); return; }
+            (window.requestIdleCallback || ((f) => setTimeout(f, 50)))(() => { if (mine === at && mine.view) mine.view.redraw(); }, { timeout: 2500 });
+        };
+        if (!AtlasMap.ready()) AtlasMap.onReady(drawWhenQuiet);
     }
     // scroll the Atlas to the world you're on, open its page, and light up the spot
     function whereAmI() {
