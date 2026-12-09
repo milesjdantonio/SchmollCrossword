@@ -1,6 +1,7 @@
 package com.crossword;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -63,6 +64,7 @@ import jakarta.servlet.http.HttpServletRequest;
  * Friends: every player has a friend code. Adding a code shows that player's name, look and posted scores. The list
  * of codes is kept in the browser that added them; the server stores nothing about who follows whom.
  *   POST /api/friends        { player, date, codes }        -> your own code, and each friend's posted stats
+ *   POST /api/friends/new-code { player }                  -> a new code for you; the old one stops working
  *   POST /api/friends/board  { player, date, codes, span }  -> a board of just you and them ("today", "week", "puzzle")
  * A code is a signature of the player id made with the server's secret, so it can be shared safely: it can't be
  * turned back into the id (which is what posts, renames and removes scores). Its last letter is a check letter, so a
@@ -183,6 +185,12 @@ public class LeaderboardController {
         if (player == null || !PLAYER.matcher(player).matches()) throw bad("bad player id");
         if (!limiter.allow(person, nowMillis)) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too many requests, try again later");
         if (!Files.isDirectory(folder)) return 0;
+        if (turns().containsKey(player)) {                 // their count of new codes goes too
+            Map<String, Integer> next = new LinkedHashMap<>(turns());
+            next.remove(player);
+            saveTurns(next);
+            codes.remove(player);
+        }
         int removed = 0;
         List<Path> files;
         try (var list = Files.list(folder)) { files = list.filter(f -> f.getFileName().toString().endsWith(".tsv")).toList(); }
@@ -685,13 +693,61 @@ public class LeaderboardController {
     synchronized String friendCode(String player) {
         String code = codes.get(player);
         if (code != null) return code;
-        String hex = sign("friend." + player);
+        int turn = turns().getOrDefault(player, 0);
+        String hex = sign("friend." + player + (turn == 0 ? "" : "." + turn));
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < CODE_LENGTH - 1; i++) b.append(CODE_LETTERS.charAt(Integer.parseInt(hex.substring(i * 4, i * 4 + 4), 16) % CODE_LETTERS.length()));
         code = b.append(checkLetter(b)).toString();
         if (codes.size() > 20_000) codes.clear();
         codes.put(player, code);
         return code;
+    }
+
+    // ---- a new code ----
+    public record NewCode(String player) {}
+    @PostMapping(value = "/api/friends/new-code", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, String> newCode(@RequestBody NewCode n, HttpServletRequest request) throws IOException {
+        return Map.of("code", newCode(n == null ? null : n.player(), request.getRemoteAddr(), System.currentTimeMillis()));
+    }
+    // retires a player's friend code and gives the next one
+    synchronized String newCode(String player, String person, long nowMillis) throws IOException {
+        if (player == null || !PLAYER.matcher(player).matches()) throw bad("bad player id");
+        if (!limiter.allow(person, nowMillis)) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too many requests, try again later");
+        Map<String, Integer> next = new LinkedHashMap<>(turns());
+        if (next.size() >= TURNS_MAX && !next.containsKey(player)) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "try again later");
+        next.merge(player, 1, Integer::sum);
+        saveTurns(next);
+        codes.remove(player);
+        return friendCode(player);
+    }
+
+    // How many times each player has changed their code, one "player<tab>times" line each (not a .tsv: those are
+    // the boards). Read once; a file that can't be read is an error, so that a retired code never comes back.
+    static final int TURNS_MAX = 50_000;
+    private static final String TURNS_FILE = "friend-codes.txt";
+    private Map<String, Integer> turns;
+
+    private Map<String, Integer> turns() {
+        if (turns != null) return turns;
+        Path file = folder.resolve(TURNS_FILE);
+        Map<String, Integer> read = new LinkedHashMap<>();
+        try {
+            if (Files.exists(file)) for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+                String[] parts = line.split("\t");
+                if (parts.length == 2 && parts[1].matches("[0-9]{1,6}")) read.put(parts[0], Integer.parseInt(parts[1]));
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return turns = read;
+    }
+
+    private void saveTurns(Map<String, Integer> next) throws IOException {
+        StringBuilder text = new StringBuilder();
+        next.forEach((player, times) -> text.append(player).append('\t').append(times).append('\n'));
+        Files.createDirectories(folder);
+        PuzzleStore.save(folder.resolve(TURNS_FILE), text.toString());
+        turns = next;
     }
 
     private static Ranking rank(List<String[]> lines, long stamp) {

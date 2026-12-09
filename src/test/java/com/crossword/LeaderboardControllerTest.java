@@ -98,6 +98,25 @@ class LeaderboardControllerTest {
         assertThrows(ResponseStatusException.class, () -> lb.friends(ask(A, null, tooMany), "1.1.1.1", DAY, 0));
     }
 
+    // A new code replaces the old one for good, and Erase Leaderboard Data drops the count of changes
+    @Test
+    void newFriendCode() throws Exception {
+        LeaderboardController lb = make(folder);
+        String first = lb.friendCode(A);
+        String second = lb.newCode(A, "1.1.1.1", 0);
+        assertFalse(first.equals(second));
+        assertEquals(second, LeaderboardController.tidyCode(second));
+        assertEquals(second, lb.friendCode(A));
+        assertEquals(second, make(folder).friendCode(A));                                   // after a restart too
+        String third = lb.newCode(A, "1.1.1.1", 0);
+        assertFalse(third.equals(first) || third.equals(second));
+        assertEquals(lb.friendCode(B), make(folder).friendCode(B));                          // others keep theirs
+        assertThrows(ResponseStatusException.class, () -> lb.newCode("not an id", "1.1.1.1", 0));
+        lb.forget(A, "1.1.1.1", 0);
+        assertEquals(first, make(folder).friendCode(A));
+        assertFalse(java.nio.file.Files.readString(folder.resolve("friend-codes.txt")).contains(A));
+    }
+
     // A friend shows their posted scores, and the friends board places just you and them among yourselves
     @Test
     void friendsAndTheirBoard() throws Exception {

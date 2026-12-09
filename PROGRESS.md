@@ -11,7 +11,8 @@ REVIEW.md not listed here was passed.
 - [ ] Campaign Atlas: the gray lines that go across are too much
 - [ ] Islands: raise the resolution of the path
 - [ ] Supercharged Glitch: its levels may need whole new intense tracks; the main menu's bar shows glitched for its 5 levels
-- [ ] Friends: just a friends list where you can remove friends, plus cycling your friend code
+- [x] Friends: just a friends list where you can remove friends, plus cycling your friend code (removing was there;
+      New Code is new; not seen in a browser)
 - [x] Puzzle of the Week: the Claude API takes over past June 20, 2027 (`WeeklyMaker`; tested with a pretend maker, no
       paid call made)
 - [ ] Icons and banners: check each movement's axis (a spinning star turns on its own centre)
