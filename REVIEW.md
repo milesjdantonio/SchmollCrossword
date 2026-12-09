@@ -553,3 +553,22 @@ I built in code, closer to metal but not a real player.
 - Boss defeat finale (`Bosses.ko`): every boss now gets last words and a flourish made of what it is (petals, leaves, sprinkles, snow, sparks, embers, feathers, pixels...) plus an echo ring and bell. The two knock-out beat-sheet snapshots were updated (only those).
 - Secret-world reveals (`heist.js`) and story scenes (`story.js`) already have their own soundtracks, per-scene timing and effects (all five reveal cues exist); left as they were.
 - Every world change already played its arrival in `heroOnMap` (new world on the map, after a boss win and "next world") and through the gates (secret worlds, the Rift); the only gap was the Overdrive remix above.
+
+## A lost boss phase restarts only that phase (2026-12-09, decided overnight, branch claude/music)
+
+- Done: in a 5-phase (or 2-/3-/4-phase) campaign boss, losing, giving up or revealing in phase 2 to 5 makes the
+  rematch start at that phase. No checkpoint at phase 3: it is always the phase you were in. The rematch keeps the same
+  boards (the pick is not rerolled), puts that phase's board in front of you with the right words you finished yourself
+  already in (like the Daily Boss carry; never the whole board), and the boss starts on the board you solved before it
+  with an empty meter and the moves that phase has. Its phase song plays; the long intro is skipped. A notice says
+  "Phase N Again" and how many words were kept.
+- The lose card says so ("Phase 3 starts again on the same board, not the whole fight. 4 right words stay in.") and its
+  button reads "Restart Phase 3". A win after a restart adds "Fought On From Phase 3 After a Loss" to the results.
+- Not changed: phase 1 losses, one-phase bosses and the Daily Boss (which has its own carry) still start over. Leaving a
+  fight by the Map button or closing the page is not a loss, so it keeps no restart. If a phase's board can't be loaded,
+  the fight starts from phase 1 as before.
+- Code: pure logic in `frontend/src/campaign/phase-restart.ts` (unit test `src/test/phase-restart.test.ts`); campaign.ts
+  `lose`, `play`, `startFight`, `resumePhase`, `enterPhase` (the phase set-up, shared with `switchPhase`) and `loseCard`;
+  the same in web/js/campaign.js (drift fingerprint updated).
+- Not checked: **not tried in a browser**. It needs the Java server with real boss boards; only a human run (lose in
+  phase 3, press Restart Phase 3) can say how it looks and plays. The unit test covers the logic only.
