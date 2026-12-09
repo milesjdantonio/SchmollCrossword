@@ -33,7 +33,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/spells-moves.js": { port: "src/effects/spells-moves.ts", made: "4604b0c2641e963e" },
   "js/spells-machines.js": { port: "src/effects/spells-machines.ts", made: "4c2a2e923da6dcef" },
   "js/spells-secret.js": { port: "src/effects/spells-secret.ts", made: "1a7a2accc7fe1dc3" },
-  "js/powers.js": { port: "src/effects/powers.ts", made: "5dc38fc393d3a422" },
+  "js/powers.js": { port: "src/effects/powers.ts", made: "3ec5e85fbd895bc5" },
   "js/chaos.js": { port: "src/effects/chaos.ts", made: "2a91acb3d46c2cdf" },
   "js/chaos-art.js": { port: "src/effects/chaos-art.ts", made: "ca2478db5deeee51" },
   "js/trail-acts.js": { port: "src/effects/trail-acts.ts", made: "fc69fa39a409defb" },

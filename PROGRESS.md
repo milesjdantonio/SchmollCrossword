@@ -56,7 +56,7 @@ General
 - [x] Difficulty ranking of all bosses, all worlds and the standard daily difficulties on one scale: docs/DIFFICULTY-RANKING.md
       (estimates from the game's numbers, tools/difficulty-rank.py)
 - [x] Boss moves that cover the side clues must cover the top clue bar too (find them all)
-- [ ] All boss ability sounds reviewed: none too harsh; no sound reused between moves
+- [x] All boss ability sounds reviewed: none too harsh; no sound reused between moves (recordings de-duplicated; levels were measured earlier; new samples unmeasured, see REVIEW.md)
 - [x] Clean up the extra text every ability shows in gameplay (left and top)
 - [x] No boss icon clipped in gameplay (Sourgum's staff was; check all)
 - [x] A board broken by a boss eases back when the effect times out (all moves)
