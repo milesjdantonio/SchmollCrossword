@@ -127,3 +127,53 @@ the page's first sound, not Penance. In a real fight music and the intro have al
 first-cast numbers from the one-move-at-a-time run are mostly that start-up. No warm-up for individual moves is needed;
 the remaining cost per first cast is the emoji glyph (about 20 ms). If a real fight still hitches on a first cast,
 trace it inside that fight rather than adding a warm-up.
+
+## Long sessions, repaint and phone (2026-12-09, new build, hidden test browser)
+
+How: `npm run build`, `dist/` served by `serve-dist.mjs` on a free port, `?perf`, real time (nothing stepped), sound off, a
+saved game with a hero (without one every visit to the campaign opens another hero maker over the page and the numbers are
+meaningless), headless software drawing, other programs on the PC running at about 35% CPU. After each sample the heap was
+collected first. Wide = 1366x860; phone = 390x667 with the CPU slowed 4 times. Scripts were in the session scratchpad
+(`long.mjs`, `diag.mjs`), not in git.
+
+**Idle, 5 minutes on Home (wide):** nothing moves. Elements 2,263, canvases 10, listeners 1,480 (browser's own count 1,702),
+intervals 5, heap 11-13 MB with no trend, 119.9 fps, 95th percentile 8.4 ms, no long tasks. Phone (2 minutes): the same
+flat numbers, 87-100 fps at 4x slowdown.
+
+**Busy, 10 minutes (wide):** six rounds of Home, Archive, Stats, Settings, the Campaign, all seven Everbook tabs, the Atlas,
+a campaign level (40 letters typed), a boss fight (35 s, one ability) and back Home.
+
+| | round 1 | round 3 | round 6 |
+|---|---|---|---|
+| heap after collection (MB) | 23.6 | 27.9 | 28.4 |
+| elements at Home | 4,922 | 4,565 | 4,757 |
+| canvases | 42 | 48 | 45 |
+| fps at Home (3 s after arriving) | 97 | 107 | 107 |
+| fps in the boss fight | 109 | 114 | 120 |
+
+- The heap climbs for the first three rounds (each world visited keeps its arena and canvases: bounded by the 21 worlds, not
+  by time) and is flat after: 28.5 MB at 10 minutes. Elements and canvases do not grow with rounds.
+- Home at the end of the session: 119.9 fps, main thread 320 ms/s (layout 9, style 40), a fresh Home is 255 ms/s (layout 11,
+  style 22). So nothing keeps running once you leave a level or a boss.
+- The slow spots are levels, not bosses: the Garden level while typing 40 letters (7,000 elements) 41-44 fps, 95th percentile
+  42 ms; Candy and Rainy City 75 fps; Paper 117 fps. This is software drawing with 40 letters typed in 10 s: the lead for
+  "typing lag on big campaign boards" is the Garden world scene plus its board, not a leak.
+- Listeners: the page's own count rises about 550 a round, but it counts adds minus explicit removes, and elements thrown away
+  without a remove are counted until forever. The browser's `JSEventListeners` rises about 90 a round, and a trace of every
+  listener on an element still in the page shows the SAME list in rounds 1, 2 and 3 (and every `window`/`document` listener
+  exactly once); the elements collected by the garbage collector rose 53, 229, 460. So the growth is garbage waiting to be
+  collected, not a leak. Not a bug, but `?perf`'s listener count over-reports: read the browser's number.
+- Baseline worth knowing: the page runs 1,278 React roots (one per small island), and each registers about 140 event types
+  on its own container, hence about 1,480 listeners on a fresh Home.
+- A first run, with no hero saved, showed Home falling to 51 fps and layout 98 ms/s at the end. The cause was two hero
+  makers stacked over Home (the campaign opens one on every visit when there is no hero and it was never answered), not the
+  game. Opening the campaign again while a hero maker is open adds another instead of reusing it: harmless, but cheap to fix.
+
+**Phone (4x slower CPU, 5 minutes busy, 3 rounds):** heap 18-23 MB and flat after round 1; elements at Home 4,636 / 4,605 /
+4,651; the Garden level 12 fps (95th percentile 300 ms) and the boss fight 22-24 fps (10 fps in Rainy City, where the arena
+is heaviest), Home 7-18 fps right after a boss and 24 fps settled. A real phone is not a CPU slowed 4x on software drawing, so
+these only rank the screens: Garden level and Rainy City boss worst.
+
+**Not done:** the repaint audit proper (per-letter repaints, shadows and blurs) needs a trace of the Garden level; `Performance.getMetrics`
+shows only that Home is cheap. Moving canvases to a worker is not supported by these numbers (script time is 20-30 ms/s even
+in the busy states, the rest is drawing).

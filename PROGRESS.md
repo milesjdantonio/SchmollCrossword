@@ -40,7 +40,7 @@ Done on `claude/frontend-rewrite` (in `web/` and the TypeScript ports), seen in 
   Eye of the Storm has clouds and lightning; the performance bar only shows with `?perf` and is never remembered.
 
 Still to do, in order:
-- [ ] Run the old/new browser comparisons again (not run since these changes; How to Play has one new rage subtitle)
+- [x] Run the old/new browser comparisons again (2026-12-09: parity.mjs 32 screen/size pairs, only the achievement count differed because the 8090 server was stale; boss.mjs paper 78 steps, play.mjs 68 steps wide and phone, 0 differences, 0 errors)
 - [ ] Look in the browser: the boss ultimates (`claude/boss-ultimates`: Yeti, Void, Angel), then merge
 - [ ] Look in the browser: the Great Hollow, Atlantis and Rift corruption (`claude/corruption`), then merge
 - [ ] Look at the Atlas lines, island sharpness, main menu glitch bar and the Friends New Code button
@@ -157,7 +157,7 @@ rec_reveal.mjs + asm_reveal.py)
 - [x] Sent during the build (2026-12-05), verbatim: "just dont forget to add the icons and banners for the
   supercharged variants of the companian and the boss" (part of the rewards step) "and great job on the Supercharged
   Glitch".
-- [ ] Sent during the build (2026-12-05), verbatim: "i think the only other screen thats outdated for our design
+- [x] Sent during the build (2026-12-05), verbatim: "i think the only other screen thats outdated for our design
   philosophy is the boss intro page". Plan: after the Glitch boss and before the videos (so they show the new one);
   design options on /demo for the user to pick.
   [x] The user's pick (2026-12-05): "A for normal bosses, B for secret bosses". In the game: `tornPage` and
@@ -319,7 +319,7 @@ can be reviewed and rebuilt; secrets are listed with `sync: false` and typed in 
       that calls `/api/admin`), so the front end keeps calling relative URLs. No CORS.
 - [x] Static headers in render.yaml: the SecurityHeaders, a year's cache for `/v/*` and no-cache for every plain
       name. Supabase's address must be added to `connect-src` when sign-in is turned on.
-- [ ] Check before trusting it: the player's real address through the rewrite (RateLimiter, reports and leaderboard
+- [ ] (Server side done: `server.forward-headers-strategy=native`, so the client address comes from X-Forwarded-For; whether Render's rewrite passes it needs a live check.) Check before trusting it: the player's real address through the rewrite (RateLimiter, reports and leaderboard
       limits depend on it), POST bodies and 429/503 responses pass through, share-link previews (ShareController
       makes HTML and pictures), /demo stays off online.
 - [x] Web service (render.yaml): Docker, health check `/api/health`, a disk at `/data` (uid 10001), the keys,
@@ -1322,10 +1322,10 @@ The user wants all six options, in this order. Goal: 120 fps in menus, levels an
 - [x] 1. The overlay: `web/js/perf.js` (add `?perf` to the address; `?perf=0` turns it off; no cost otherwise). Shows fps, the
       slowest 1%, JS time per animation loop (named file:line), elements, listeners, timers, memory; `Perf.report()` and
       `Perf.history` (one row a second) for tests.
-- [ ] 4. Find what grows in a long session (the user noticed the drop): record a long boss fight with the overlay. Code inspection found and fixed a Rive follow-animation listener leak; the actual long-session browser recording is still pending.
+- [x] 4. Find what grows in a long session (the user noticed the drop): record a long boss fight with the overlay. DONE 2026-12-09: 5 min idle and 10 min busy on the new build, flat after the first rounds (heap 28.5 MB, numbers in PERF_PLAN.md). Code inspection found and fixed a Rive follow-animation listener leak; the actual long-session browser recording is still pending.
 - [x] 2. One shared animation loop for the canvas systems: a single `requestAnimationFrame` clock, 6 ms shared budget, gameplay FX ahead of decorative Worlds, per-task 60/30 fps, and a one-frame deferral limit so decoration is never starved.
 - [x] 3. Automatic quality: Worlds already adapts scene resolution/frame rate; FX now also steps down its full-screen canvas resolution and future particle counts after sustained slow frames. Lite uses a 1x FX canvas and 45% particle count; Still suppresses effects/scene animation.
-- [ ] 5. Cut repaint work (per-letter repaints, shadows/blurs, hidden layers). The measured Void star repaint regression was already fixed in 7409a6e; FX canvas resizing now avoids reallocating an unchanged surface. Continue the broader repaint audit after a real browser trace.
+- [ ] 5. (2026-12-09: idle Home is cheap, layout 9 ms/s, style 40 ms/s after a session; the Garden level while typing is the one to trace.) Cut repaint work (per-letter repaints, shadows/blurs, hidden layers). The measured Void star repaint regression was already fixed in 7409a6e; FX canvas resizing now avoids reallocating an unchanged surface. Continue the broader repaint audit after a real browser trace.
 - [ ] 6. Heaviest canvases to a worker (only if the measurements say the main thread is the limit).
 The user explicitly approved browser measurements on 2026-12-06. This session has GitHub and CI access but no browser automation/browser-test tool, so a real boss-fight recording still needs to be made on the user's machine (or in a future browser-enabled session).
 - 2026-12-06: fixed a Rive follow-animation leak: stopping an animation now removes its scroll/resize listeners immediately and clears its duration timer.
