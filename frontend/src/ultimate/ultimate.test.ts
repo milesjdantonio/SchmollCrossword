@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 // The ultimates without a screen: who may use one, the meter, the three lines, and each effect's way out. Also that
 // every boss past the first five has an entry, and every effect built so far marks the board and can be undone.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { EFFECTS, SEAL_HASTE, SEALS, UNWRITE } from "./effects";
 import { type Host, key, openSquares, type Square, type Word } from "./host";
@@ -67,6 +69,14 @@ describe("who may use a page", () => {
       expect(u.seconds).toBeGreaterThanOrEqual(12);
       expect(u.seconds).toBeLessThanOrEqual(15);
     }
+  });
+
+  // icons are drawn by the game (js/glyphs.js), not left to the system's emoji
+  it("uses only icons the game draws", () => {
+    const glyphs = readFileSync(resolve(__dirname, "../art/glyphs.ts"), "utf8");
+    const drawn = (icon: string) => glyphs.includes(`"${icon.split(String.fromCharCode(0xfe0f)).join("")}"`);
+    for (const u of Object.values(ULTIMATES)) expect(drawn(u.icon), u.name + " " + u.icon).toBe(true);
+    for (const icon of ["📃", "🧊", "🌠", "🌟"]) expect(drawn(icon), icon).toBe(true);
   });
 
   it("each one in the game has its effect", () => {

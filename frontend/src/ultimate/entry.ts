@@ -19,8 +19,10 @@ function ready() {
   asked = true;
   const style = document.head.appendChild(document.createElement("style"));
   style.textContent = CSS;
-  // without a graphics card the words, marks and chip still say everything
-  createLayer(document.body).then(made => { layer = made; }).catch(err => console.warn("no graphics layer for the ultimates", err));
+  // the graphics card is set up when the page has a moment; without one the words, marks and chip still say everything
+  const start = () => { createLayer(document.body).then(made => { layer = made; }).catch(err => console.warn("no graphics layer for the ultimates", err)); };
+  if (typeof requestIdleCallback === "function") requestIdleCallback(start, { timeout: 4000 });
+  else setTimeout(start, 500);
 }
 
 export const UltimateKit = {

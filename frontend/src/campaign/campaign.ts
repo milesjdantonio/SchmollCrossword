@@ -2525,7 +2525,6 @@ export function startCampaign() {
             if (fight !== mine) return;
             waiting(false);
             setBossPuzzle(p, p.seed);
-            loadUltimate(mine);
             drawPanel(true);
             // the later phases' puzzles, fetched now so each is ready when the one before is solved
             const myFight = fight, world = data.playing.world;
@@ -2547,6 +2546,7 @@ export function startCampaign() {
                 if (kept) notice("🔒", kept === 1 ? "1 Word Kept" : `${kept} Words Kept`, "", "good", 3200);
             }
             else if (fight && fightOn()) Sound.music(bossSong(fight.world, fight.phase), { v: 0.4, fade: 1.2, fromLoop: true });
+            if (fight === mine) loadUltimate(mine);      // after the intro: loading it must not stutter the music's scene
             // the arena stirs from the first phase; the Daily Boss's, which only has one, starts wilder
             if (fight && fight.key === key && !fight.chaos) setChaos(special() ? 1 : CHAOS_OPENING);
         } catch (err) {

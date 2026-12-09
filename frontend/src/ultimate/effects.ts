@@ -129,7 +129,7 @@ function unwritten({ host, history, happened }: Setup): Effect {
       happened({ type: "gave", cells: empty.map(([r, c]) => [r, c] as Square) });
     },
     marks: () => [{ kind: "gone", cells: [...fading].map(squareOf).filter(([r, c]) => !host.letters()[r]![c]) }],
-    chip: () => `🌌 Unwritten · Next in ${Math.max(1, Math.ceil(wait))}s`,
+    chip: () => `🌠 Unwritten · Next in ${Math.max(1, Math.ceil(wait))}s`,
   };
 }
 
@@ -154,7 +154,7 @@ function seals({ host, random, happened }: Setup): Effect {
     over: () => sealed.size === 0,
     left: () => (whole ? sealed.size / whole : 0),
     marks: () => [{ kind: "seal", cells: [...sealed].map(squareOf) }],
-    chip: () => `🔱 Seals ×${sealed.size}`,
+    chip: () => `🌟 Seals ×${sealed.size}`,
   };
 }
 
