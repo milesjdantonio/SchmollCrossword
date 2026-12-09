@@ -210,6 +210,18 @@
    "page": "jrpg-pack-5-action"
   },
   {
+   "file": "library.mp3",
+   "title": "Spooky Loop and bomba32 (loopable mix)",
+   "author": "glitchart (wipics vs StumpyStrust)",
+   "page": "spooky-loop-bomba32-wipicks-vs-stumpystrust"
+  },
+  {
+   "file": "library-p2.mp3",
+   "title": "Battle RPG Theme (variation)",
+   "author": "CleytonKauffman",
+   "page": "boss-battle-theme"
+  },
+  {
    "file": "dunes.mp3",
    "title": "Epic Boss Battle",
    "author": "Juhani Junkala (SubspaceAudio)",
@@ -838,16 +850,6 @@
    "title": "Defeat",
    "world": "",
    "role": "After a loss"
-  },
-  {
-   "title": "The Restless Stacks",
-   "world": "library",
-   "role": "Phase 1"
-  },
-  {
-   "title": "Ink and Fury",
-   "world": "library",
-   "role": "Phase 2"
   },
   {
    "title": "Heart of the Volcano",

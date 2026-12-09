@@ -87,6 +87,11 @@ All from https://opengameart.org/content/<page>
   atlantis-p3.mp3 Super Action Chiptunes, Stage 9               Juhani Junkala (SubspaceAudio)        12-music-loops
   Supercharged Glitch (Neon Overdrive):
   overdrive.mp3   Great Boss                                    Spring Spring                         great-boss
+  The Phantom Librarian (the Haunted Library):
+  library.mp3     Spooky Loop and bomba32 (loopable mix)       glitchart (wipics vs StumpyStrust)   spooky-loop-bomba32-wipicks-vs-stumpystrust
+                  Spooky loop by wipics and bomba32 by StumpyStrust, both CC0. Changes: looped, mastered, MP3.
+  library-p2.mp3  Battle RPG Theme (variation)                  CleytonKauffman                      boss-battle-theme
+                  CC0. Changes: cut, looped, mastered, MP3.
   The Sandworm (the Sunken Dunes) (a secret world):
   dunes.mp3       Epic Boss Battle                              Juhani Junkala (SubspaceAudio)        boss-battle-music
   dunes-p2.mp3    Super Action Chiptunes, Stages 6 and 7        Juhani Junkala (SubspaceAudio)        12-music-loops
@@ -111,10 +116,6 @@ FluidSynth):
                   C major, the Void's tear in C minor) (19.8 seconds)
   story-page.mp3  A Page Comes Home: a page won back (6.4 seconds)
   story-finale.mp3 The Everbook Is Whole: the ending (14.4 seconds)
-  library.mp3     The Restless Stacks: a danse macabre waltz in D minor (harpsichord, celesta, pizzicato, solo violin,
-                  bassoon, xylophone, bells, organ, choir; no guitar: the user, 2026-10-14)
-  library-p2.mp3  Ink and Fury: an organ toccata in C minor (organ, harpsichord, spiccato strings, horns, trombones,
-                  trumpets, choir, timpani, orchestral drums)
   cave.mp3        Heart of the Volcano: the Lava Beast's first phase, heavy rock at 126 bpm in D: its riff on two guitars,
                   bass, drums, brass, low strings, made volcano sounds
   cave-p2.mp3     Cataclysmic Eruption: its second phase, 168 bpm: the riff twice as fast, tremolo picking, blast beats,
