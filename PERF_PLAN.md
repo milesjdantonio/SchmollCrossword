@@ -213,3 +213,10 @@ added an element, for every letter). It now reads every position first and write
 ripple was already limited to squares within 5 of the word. The ripple's 3D lift (`translate: 0 -4px 20px`) and the Garden's
 grow animations remain the suspects for the rest of the typing drop; this PC's run-to-run spread (30 fps) is too wide to
 prove a swap helps, so the look was kept. Worth a re-trace on a quiet machine or real GPU.
+
+## ultimate.js split (PixiJS loaded only when a meter is half full)
+
+- Before: `ultimate.js` 539,481 B raw / 162,707 B gzip (GSAP + PixiJS + the ultimates).
+- After: `ultimate.js` 110,234 B raw / 42,489 B gzip (-74% gzip). PixiJS and the page/sweep layer moved to `ultimate-art.js`: 428,856 B raw / 120,269 B gzip, fetched through `U.need` the first time an ultimate's meter reaches half (`art()` in `entry.ts`), so a fight that never gets that far never downloads it.
+- If the art script fails to load, `noLayer` is used and the ultimates still run (DOM view only).
+- Not yet looked at in a browser after the split; unit tests (68), typecheck, build and build.test pass.
