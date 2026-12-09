@@ -2313,3 +2313,5 @@ html[data-motion="still"] .se-bolts g:nth-child(odd) { opacity: 1; }
 @media (max-width: 700px) { .gl-keys { display: none; } .gl-download { top: -27px; padding: 2px 8px 4px; } .gl-download b { font-size: 10px; } .gl-download span { height: 5px; margin-top: 2px; } .gl-remote > svg { right: -4px; } .gl-remote > b { left: -4px; top: -12px; } }
 html[data-motion="still"] :is(.gl-remote, .gl-remote > svg, .gl-keys, .gl-download, .gl-reel, .gl-shard, .gl-reel b, .gl-reel i) { animation: none; }
 .boss-wait .cm-wait-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.at-base { position: absolute; display: block; pointer-events: none; will-change: transform; }
+.at-scene .at-label { will-change: transform; }
