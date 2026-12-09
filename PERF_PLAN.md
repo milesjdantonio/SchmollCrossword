@@ -199,6 +199,8 @@ words so the win celebration does not count (my first runs finished the puzzle a
   the same on screen and not worse, but was not shown to be better, so it was left alone. To settle it, step the clock by hand
   (`frames.step`) or measure on a quiet machine.
 
+- Measured (2026-12-09, `frontend/scripts/typing.mjs`, built dist, Garden level 2, a word every ~0.3 s up to 60% of the board, headless, medians of 6-7 runs): the ripple is NOT the cost. Normal CPU: flat lift 119 fps / p95 17 ms, old 3D lift 120 fps / p95 8 ms (spread 0-122 either way, first run after launch often 30-60). 4x CPU slowdown: flat 18 fps / p95 58 ms, 3D 20 fps / p95 50 ms (runs 2-24 and 14-24). The two are the same within the noise, so the flat lift stays (it looks the same, since nothing has a perspective, and does no harm) but it fixed nothing. The Garden typing cost is elsewhere: the next suspects are the grow animations and the journey strip's surge (see the trace above).
+
 **Rainy City boss (wide, 24 s, ability used):** 114 fps, 95th percentile 16 ms, style 109 ms/s, layout 39 ms/s, 25 canvases, 3,000
 elements. Paper boss 120 fps (style 59, layout 24, 15 canvases), Garden boss 120 fps (style 91, layout 49, 22 canvases). So
 Rainy City is the heaviest of the three but fine on a wide screen; the 10 fps at 4x slowdown on the phone run is the arena's 25
@@ -211,3 +213,10 @@ added an element, for every letter). It now reads every position first and write
 ripple was already limited to squares within 5 of the word. The ripple's 3D lift (`translate: 0 -4px 20px`) and the Garden's
 grow animations remain the suspects for the rest of the typing drop; this PC's run-to-run spread (30 fps) is too wide to
 prove a swap helps, so the look was kept. Worth a re-trace on a quiet machine or real GPU.
+
+## ultimate.js split (PixiJS loaded only when a meter is half full)
+
+- Before: `ultimate.js` 539,481 B raw / 162,707 B gzip (GSAP + PixiJS + the ultimates).
+- After: `ultimate.js` 110,234 B raw / 42,489 B gzip (-74% gzip). PixiJS and the page/sweep layer moved to `ultimate-art.js`: 428,856 B raw / 120,269 B gzip, fetched through `U.need` the first time an ultimate's meter reaches half (`art()` in `entry.ts`), so a fight that never gets that far never downloads it.
+- If the art script fails to load, `noLayer` is used and the ultimates still run (DOM view only).
+- Not yet looked at in a browser after the split; unit tests (68), typecheck, build and build.test pass.

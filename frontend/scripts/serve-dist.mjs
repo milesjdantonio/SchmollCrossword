@@ -18,7 +18,7 @@ export const missing = new Set();
 
 /** Starts serving the build; returns its address and a way to stop. */
 // For measuring: another folder (the old site, built the same way), compressed and cached as the host would.
-export async function serveNew({ root = dist, deployed = false } = {}) {
+export async function serveNew({ root = dist, deployed = false, port = 0 } = {}) {
     const zipped = new Map();
     const server = createServer((req, res) => {
         const path = decodeURIComponent(req.url.split("?")[0]);
@@ -58,6 +58,6 @@ export async function serveNew({ root = dist, deployed = false } = {}) {
             "Content-Security-Policy": csp, "X-Content-Type-Options": "nosniff" });
         createReadStream(file).pipe(res);
     });
-    await new Promise(ok => server.listen(0, "127.0.0.1", ok));
+    await new Promise(ok => server.listen(port, "127.0.0.1", ok));
     return { url: `http://localhost:${server.address().port}`, close: () => server.close() };
 }

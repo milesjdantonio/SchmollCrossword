@@ -1,0 +1,52 @@
+// Frame budget check: serves the built dist (API from the game server on 8090) and measures frame time on the main
+// screens while idle, while the mouse moves and while the map is panned, through the test browser.
+//   node scripts/budget.mjs [out folder]
+import { serveNew } from "./serve-dist.mjs";
+import { fileURLToPath } from "node:url";
+const repo = fileURLToPath(new URL("../../", import.meta.url));
+const { launch } = await import("file:///" + repo.replaceAll(" ", "%20") + "tools/browser-test/cdp.mjs");
+const out = process.argv[2] || process.env.TEMP;
+const BUDGET = { p95: 20, p99: 33, longTasks: 0 };       // ms per frame at 60 fps (a 17 ms frame is on budget)
+
+const seed = `if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded","1"); sessionStorage.setItem("schmoll.noticeSeen","1");
+ localStorage.clear(); localStorage.setItem("schmoll.fresh","1"); localStorage.setItem("schmoll.introSeen","1");
+ localStorage.setItem("schmoll.settings", JSON.stringify({sound:false,bossMusicVolume:0,levelMusicVolume:0,soundV:2}));
+ const levels={}; for (let i=1;i<=5;i++) levels["paper-"+i]={stars:3,seconds:90};
+ localStorage.setItem("schmoll.campaign", JSON.stringify({levels, storySeen:true, arrived:1, coins:50, hero:{}, section:1, sel:1, heroAt:{si:1,level:1}})); }`;
+
+const site = await serveNew();
+const b = await launch(out, { maxMinutes: 8, url: "about:blank", timeoutMs: 30000 });
+const rows = [];
+try {
+    await b.send("Page.addScriptToEvaluateOnNewDocument", { source: seed });
+    await b.send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 768, deviceScaleFactor: 2, mobile: false });
+    const open = async hash => {
+        await b.send("Page.navigate", { url: `${site.url}/?perf${hash}` });
+        for (let i = 0; i < 80; i++) { await b.sleep(250); if (await b.ev(`document.readyState==="complete" && typeof Perf!=="undefined"`)) break; }
+        await b.sleep(3500);
+    };
+    const measure = async (name, act) => {
+        await b.ev(`Perf.reset()`);
+        await act();
+        const r = JSON.parse(await b.ev(`JSON.stringify(Perf.report())`));
+        const top = (r.callers || []).slice(0, 3).map(c => `${c.who} ${c.msPerSec.toFixed(0)}ms/s`).join(", ");
+        const ok = r.p95 <= BUDGET.p95 && r.p99 <= BUDGET.p99 && r.longTasks <= BUDGET.longTasks;
+        rows.push(`${ok ? "OK  " : "OVER"} ${name.padEnd(26)} fps ${r.fps.toFixed(0).padStart(3)}  p95 ${r.p95.toFixed(0).padStart(3)}  p99 ${r.p99.toFixed(0).padStart(3)}  worst ${r.worst.toFixed(0).padStart(3)}  long ${r.longTasks}  [${top}]`);
+    };
+    const idle = ms => () => b.sleep(ms);
+    const wiggle = n => async () => { for (let k = 0; k < n; k++) { await b.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 300 + (k * 37) % 700, y: 200 + (k * 53) % 400 }); await b.sleep(16); } };
+    const pan = n => async () => { for (let k = 0; k < n; k++) { await b.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 600 + (k % 2) * 200, y: 400, deltaX: (k % 2 ? -1 : 1) * 60, deltaY: k % 4 < 2 ? -60 : 60 }); await b.sleep(33); } };
+
+    await open("#home");
+    await measure("home idle", idle(4000));
+    await measure("home mouse", wiggle(180));
+    await open("#campaign");
+    await measure("atlas idle", idle(4000));
+    await measure("atlas mouse", wiggle(180));
+    await measure("atlas pan", pan(90));
+    await b.ev(`(() => { const go = [...document.querySelectorAll("button")].find(x => /Go to the Island/.test(x.textContent) && x.offsetParent); if (go) go.click(); })()`);
+    await b.sleep(3500);
+    await measure("island idle", idle(4000));
+    await measure("island mouse", wiggle(180));
+} finally { await b.close(); site.close(); }
+console.log(rows.join("\n"));

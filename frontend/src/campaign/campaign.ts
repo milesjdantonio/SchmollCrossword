@@ -2487,6 +2487,8 @@ export function startCampaign() {
     // least 15%, so the first few letters don't set it off)
     const RAGE_RATIO = 2.5, RAGE_FLOOR = 0.15;
     const CALM_WORDS = 2, CALM_SECONDS = 20;
+    // an enraged late boss's second, chained move never warns for less than this (phases 3-5 of a 15th-world boss would give 1.1 s, less than a word takes)
+    const CHAIN_WINDUP_MIN = 1.4;
     const RAGE_COOLDOWN = 0.65;                    // an enraged boss's attack cooldown: 35% shorter
     // the time between attacks in each phase, against phase 1 (the Void's 5th phase: about 8 s, 5.5 s enraged)
     const PHASE_PACE = [1, 1, 0.86, 0.74, 0.64, 0.56];
@@ -3187,7 +3189,7 @@ export function startCampaign() {
         if (b.crash > 0) return b.crash > 12 ? 2 : 0;                       // Sugar Crash: 3s at double speed, then nothing
         if (b.stutter > 0 && b.stutter % 3 > 1.9) return 0;                   // Pollen Puff: a sneeze every 3 seconds
         if (b.hypno > 0 && performance.now() - lastKeyAt < 1000) return 0;   // Juggling Act: it watches you type
-        let s = f.rate * (f.enraged ? f.th.rageSpeed : CATCH_UP(f.lead, f.phase)) * (b.haste > 0 ? 2 : 1);
+        let s = f.rate * (f.enraged ? (f.phase >= 4 ? Math.min(f.th.rageSpeed, 1.3) : f.th.rageSpeed) : CATCH_UP(f.lead, f.phase)) * (b.haste > 0 ? 2 : 1);
         if (b.slow > 0) s *= 0.33;
         if (b.quick > 0) s /= 1 + 0.18 * (f.quickN || 0);                    // Quicksand: slower with every letter
         if (f.buff.sandclock > 0) s *= 1 - Math.min(0.6, 0.1 * (f.sandStreak || 0));   // Sand Clock: your streak slows it
@@ -3469,7 +3471,7 @@ export function startCampaign() {
             f.cooled = 0;
             root.classList.add("boss-enraged");
             Bosses.enrage(true);
-            notice("😡", "Enraged", `Finish ${CALM_WORDS} Words to Calm It`, "rage", 2600);
+            notice("😡", "Enraged", surged(f.world) ? `Finish ${CALM_WORDS} Words in ${CALM_SECONDS} Seconds to Calm It` : `Finish ${CALM_WORDS} Words to Calm It`, "rage", 2600);
             Sound.play("boom");
             FX.shake(10, 500);
             speak("ENOUGH! Now I'm angry!", 3000);
@@ -4152,7 +4154,7 @@ export function startCampaign() {
         f.pending = forced || moves[i];
         f.pendingChained = chained;
         // Silent Wings: the next attack comes with (almost) no warning
-        f.windup = f.ambush ? 0.4 : f.th.windup * (chained ? 0.7 : 1) * (f.buff.firewall > 0 ? 2 : 1);
+        f.windup = f.ambush ? 0.4 : Math.max(f.th.windup * (chained ? 0.7 : 1), chained ? CHAIN_WINDUP_MIN : 0) * (f.buff.firewall > 0 ? 2 : 1);
         f.ambush = false;
         f.windupMax = f.windup;
         const kind = f.pending.kind;

@@ -23,7 +23,7 @@ export function restartFor(r: Restart | null | undefined, key: string, phases: n
 
 /** the boss's moves from phase `from` to phase `to`: each phase attacks more often, winds up faster and hits harder */
 export function phaseThreat<T extends Threat>(th: T, from: number, to: number, pace: number[]): T {
-    for (let k = from + 1; k <= to; k++) th = { ...th, every: th.every * pace[k]! / pace[k - 1]!, windup: Math.max(1.6, th.windup * 0.92), power: th.power * 1.08 };
+    for (let k = from + 1; k <= to; k++) th = { ...th, every: th.every * pace[k]! / pace[k - 1]!, windup: Math.max(1.6, th.windup * 0.92), power: Math.min(1.6, th.power * 1.08) };
     return th;
 }
 
