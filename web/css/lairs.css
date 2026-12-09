@@ -7,7 +7,7 @@
 .ba-lair canvas[hidden] { display: none; }
 /* the dimming, and a darker top so the title stays readable */
 .ba-lair::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(10, 6, 22, .55), transparent 25%), color-mix(in srgb, var(--a1, #140c28) 52%, transparent); }
-html.in-boss.lair-up:not(.credits-on) #world-bg { visibility: hidden; }
+html.in-boss.lair-up:not(.credits-on) #world-bg, html.in-boss.lair-up:not(.credits-on) #world-bg-w { visibility: hidden; }
 
 .ba-lair .ba-part { animation-duration: var(--t); animation-delay: var(--dl, 0s); animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
 .ba-lair .m-spin { animation-name: lm-spin; animation-timing-function: linear; }

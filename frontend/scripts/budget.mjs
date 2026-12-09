@@ -4,7 +4,8 @@
 import { serveNew } from "./serve-dist.mjs";
 import { fileURLToPath } from "node:url";
 const repo = fileURLToPath(new URL("../../", import.meta.url));
-const { launch } = await import("file:///" + repo.replaceAll(" ", "%20") + "tools/browser-test/cdp.mjs");
+const cdp = process.env.CDP_MJS || (repo + "tools/browser-test/cdp.mjs");     // a worktree may not have tools/: set CDP_MJS to the main checkout's
+const { launch } = await import("file:///" + cdp.replaceAll(" ", "%20"));
 const out = process.argv[2] || process.env.TEMP;
 const BUDGET = { p95: 20, p99: 33, longTasks: 0 };       // ms per frame at 60 fps (a 17 ms frame is on budget)
 
@@ -20,8 +21,9 @@ const rows = [];
 try {
     await b.send("Page.addScriptToEvaluateOnNewDocument", { source: seed });
     await b.send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 768, deviceScaleFactor: 2, mobile: false });
+    if (process.env.SLOW) await b.send("Emulation.setCPUThrottlingRate", { rate: +process.env.SLOW });     // SLOW=4: a phone-ish CPU
     const open = async hash => {
-        await b.send("Page.navigate", { url: `${site.url}/?perf${hash}` });
+        await b.send("Page.navigate", { url: `${site.url}/?perf${process.env.BQ || ""}${hash}` });
         for (let i = 0; i < 80; i++) { await b.sleep(250); if (await b.ev(`document.readyState==="complete" && typeof Perf!=="undefined"`)) break; }
         await b.sleep(3500);
     };

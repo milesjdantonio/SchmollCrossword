@@ -22,7 +22,7 @@ export const PORTED = ["js/archive.js", "js/stats.js", "js/maker.js", "js/friend
 export const LAZY_PORTED = { "js/story.js": "story.js", "js/travel.js": "travel.js", "js/heist.js": "heist.js" };
 
 /** New scripts the page only loads when wanted (U.need), with no old script before them: path -> .islands file. */
-export const LAZY_NEW = { "js/ultimate.js": "ultimate.js", "js/ultimate-art.js": "ultimate-art.js" };
+export const LAZY_NEW = { "js/ultimate.js": "ultimate.js", "js/ultimate-art.js": "ultimate-art.js", "js/scene-worker.js": "scene-worker.js" };
 
 /** Ported scripts whose replacement must start where they used to: the line left in their place. */
 export const SLOTS = {

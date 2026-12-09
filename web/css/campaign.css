@@ -10,7 +10,7 @@
 /* the campaign screens have no world toggle, and levels have no difficulty buttons */
 .in-campaign #world-toggle { display: none; }
 .in-level .difficulty { display: none; }
-#world-bg { transition: opacity .38s ease; }
+#world-bg, #world-bg-w { transition: opacity .38s ease; }
 
 /* ======================= the map: one world on its own stage ======================= */
 /* The whole screen: the bar, the world's stage (its road of five stops on its own scene) with that world's page of
@@ -1036,7 +1036,7 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 
 /* while a fight is on, the world's own scene is behind the lair (and shows again once the boss is beaten). The giant
    faded boss is only for the credits roll: in a fight the boss itself stands above its panel */
-.in-boss:not(.credits-on) #world-bg { filter: saturate(1.1) brightness(.82) !important; }
+.in-boss:not(.credits-on) #world-bg, .in-boss:not(.credits-on) #world-bg-w { filter: saturate(1.1) brightness(.82) !important; }
 .credits-on .boss-arena:not(.cr-show) { display: none; }   /* (the credits after the last boss: its arena steps aside) */
 .boss-arena:not(.cr-show) .ba-giant { display: none; }
 

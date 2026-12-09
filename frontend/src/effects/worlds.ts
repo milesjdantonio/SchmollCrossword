@@ -14,17 +14,25 @@
 //
 // Worlds.use(id) switches worlds; the background canvas behind the page draws the current world's scene.
 
+import { startRemote } from "./world-remote";
+
 export function startWorlds() {
     const list = [], byId = {};
     let current = null, scene = null;
     const cv = document.getElementById("world-bg"), g = (cv as any).getContext("2d");
     let W = 0, H = 0, dpr = 1, stopLoop = null, last = 0, t = 0;
+    // some worlds draw in a worker (world-remote.ts) on a canvas of their own; this canvas rests while one does
+    const remote = startRemote(cv as HTMLCanvasElement, () => { if (current) build(); });
+    let remoteSend = 0;
+    const sendInput = () => { remoteSend = 0; remote.input(input as any); };
+    const askInput = () => { if (remote.active && !remoteSend) remoteSend = window.setTimeout(sendInput, 33); };
     let covered = false;                       // something opaque fills the screen (the Atlas): the scene waits
     const input = { px: 0, py: 0, tx: 0, ty: 0, W: 0, H: 0, scroll: 0, stage: 0 };
 
     addEventListener("pointermove", e => {
         input.tx = e.clientX / innerWidth * 2 - 1;
         input.ty = e.clientY / innerHeight * 2 - 1;
+        askInput();
     }, { passive: true });
 
     function register(world) {
@@ -66,7 +74,7 @@ export function startWorlds() {
         W = document.documentElement.clientWidth || innerWidth;
         H = document.documentElement.clientHeight || innerHeight;
         const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
-        if ((cv as any).width !== cw || (cv as any).height !== ch) { (cv as any).width = cw; (cv as any).height = ch; }       // (setting them again reallocates it)
+        if (!remote.active && ((cv as any).width !== cw || (cv as any).height !== ch)) { (cv as any).width = cw; (cv as any).height = ch; }       // (setting them again reallocates it)
         input.W = W;
         input.H = H;
     }
@@ -74,8 +82,18 @@ export function startWorlds() {
     // Built scenes are kept (the last few worlds and modes at this size), so going back to one, or flipping light and
     // dark, is instant: building a detailed scene paints all its still layers and takes up to a few hundred ms.
     const KEEP = 3, kept = new Map();
+    // the worker draws while the page is shown, uncovered and not resting
+    const syncRemote = () => remote.run(!document.hidden && !covered && !resting());
     function build() {
+        const toWorker = !!current && remote.wants(current.id);
+        if (!toWorker) remote.hide();               // (before size(): the page canvas takes its size back)
         size();
+        if (toWorker) {
+            if (stopLoop) { stopLoop(); stopLoop = null; }
+            scene = null;
+            if (remote.use(current.id, { theme: document.documentElement.dataset.theme, motion: U.motion(), W, H, dpr: Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : 1.25), plain: !!current.plain })) { remote.input(input as any); syncRemote(); return; }
+        }
+        if (toWorker) { remote.hide(); size(); }        // (the worker failed: the page draws it)
         const theme = document.documentElement.dataset.theme, key = `${current.id}|${theme}|${W}x${H}|${U.motion()}`;
         const old = kept.get(key);
         if (old) { kept.delete(key); kept.set(key, old); scene = old.scene; t = old.t; loop(); return; }
@@ -133,7 +151,7 @@ export function startWorlds() {
 
     // While someone is typing, the decorative scene draws at 30 fps so the keystroke's style work has the frame.
     let lastKey = 0;
-    if (typeof window !== "undefined") window.addEventListener("keydown", () => { lastKey = performance.now(); }, { passive: true, capture: true });
+    if (typeof window !== "undefined") window.addEventListener("keydown", () => { lastKey = performance.now(); remote.typing(); }, { passive: true, capture: true });
 
     function frame(now: number) {
         if (!scene) { stopLoop = null; return false; }
@@ -166,9 +184,10 @@ export function startWorlds() {
         return true;
     }
 
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) loop(); });
+    document.addEventListener("visibilitychange", () => { if (remote.active) syncRemote(); else if (!document.hidden) loop(); });
     const resized = U.debounce(() => {
         const de = document.documentElement;
+        if (remote.active) { size(); remote.size(W, H, Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : 1.25)); return; }
         if (scene && W === (de.clientWidth || innerWidth) && H === (de.clientHeight || innerHeight) && dpr === Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : cap)) return;
         size();
         if (scene && scene.resize) scene.resize(W, H);
@@ -190,6 +209,7 @@ export function startWorlds() {
     let asidePending = 0, wasBare = false;
     function placeAside() {
         asidePending = 0;
+        if (remote.active) syncRemote();
         if (wasResting && !resting() && scene) loop();                // (the lair is gone: the scene wakes)
         wasResting = resting();
         const de = document.documentElement, area = document.querySelector("#puzzle > .board-area");
@@ -202,6 +222,7 @@ export function startWorlds() {
         wasBare = (input as any).bare;
         if (changed && !(on && box && !box.width)) input.stage = room;
         if (changed && scene && U.motion() === "still") loop();
+        if (changed) askInput();
     }
     const askAside = () => { if (!asidePending) asidePending = requestAnimationFrame(placeAside); };
     new MutationObserver(askAside).observe(document.documentElement, { attributeFilter: ["data-view", "data-world", "class"] });
@@ -353,6 +374,7 @@ export function startWorlds() {
     function cover(on) {
         if (covered === !!on) return;
         covered = !!on;
+        if (remote.active) syncRemote();
         if (!covered && scene) loop();
     }
 
@@ -360,6 +382,9 @@ export function startWorlds() {
         register, use, cover, board, preview, modeFor, list, byId, decoBoard, canvas, glow, glint, twinkle,
         get current() { return current; },
         get covered() { return covered; },
+        /** true while the scene draws in the worker (world-remote.ts) */
+        get inWorker() { return remote.active; },
+        wantsWorker: (id: string) => remote.wants(id),
         get time() { return t; }
     };
 }

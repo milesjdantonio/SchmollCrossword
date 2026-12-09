@@ -713,7 +713,7 @@ export function startCampaign() {
         }, 900);
     }
     function swapWorld(si, instant = false) {
-        const id = map[si].world, bg = document.getElementById("world-bg");
+        const id = map[si].world, bg = { style: { set opacity(v: string) { document.querySelectorAll<HTMLElement>("#world-bg, #world-bg-w").forEach(n => { n.style.opacity = v; }); } } };
         clearTimeout(fadeTimer);
         if (Worlds.current && Worlds.current.id === id) { bg.style.opacity = ""; return; }
         if (instant) { bg.style.opacity = ""; Worlds.use(id); greetCompanion(id); return; }
@@ -1681,10 +1681,10 @@ export function startCampaign() {
         if (view === "campaign") showMap();
         else if (view === "level") {
             if (!data.playing) { location.replace("#campaign"); return false; }
-            document.getElementById("world-bg").style.opacity = "";
+            document.querySelectorAll<HTMLElement>("#world-bg, #world-bg-w").forEach(n => { n.style.opacity = ""; });
             Worlds.use(data.playing.world);
         } else {
-            document.getElementById("world-bg").style.opacity = "";
+            document.querySelectorAll<HTMLElement>("#world-bg, #world-bg-w").forEach(n => { n.style.opacity = ""; });
             if (Worlds.current && Worlds.current.id !== Settings.get("design")) Worlds.use(Settings.get("design"));
         }
         drawItemBar();

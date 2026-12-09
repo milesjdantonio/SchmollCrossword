@@ -48,6 +48,7 @@ const LAZY: Record<string, string> = {
   heist: "src/art/lazy/heist.ts",
   ultimate: "src/ultimate/entry.ts",
   "ultimate-art": "src/ultimate/art.ts",
+  "scene-worker": "src/art/lazy/scene-worker.ts",
 };
 const lazyBuild = (name: string) => ({
   outDir: ".islands",

@@ -562,7 +562,7 @@ I built in code, closer to metal but not a real player.
 - Not done: the other ~25% one-word secret-world clues outside the top 40.
 
 ## UX pass (code only, no browser)
-- Not checked in a browser: the user's OK for browser use never reached this session, so this pass read the CSS only. A browser check at 1366x768 and 390x667 is still owed.
+- Browser OK arrived later in the session. A first tour (Daily, Builder, Settings, Campaign) at 1366x768 and 390x667 found no horizontal overflow and showed the Daily difficulty tabs cut off on a phone (now fading at the edge) and 29px screen tabs (bigger tap area). The tour clicked by text and stayed on the game view for the wide pass, so Stats, Account, Collection, Everbook, Archive and Credits were NOT captured, and the two phone CSS tweaks were not screenshot-checked.
 - Tap sizes: the top-bar "more" arrow (24-30px wide), the mute buttons (32px) and the Daily/Normal mode toggle now have 44px-ish hit areas via invisible padding, so the layout doesn't change.
 - Left alone on purpose: the 31-36px top-bar tools (the bar squeezes them with `data-tight`; widening would push other buttons off a 390px screen) and the stats calendar cells (display only).
 - Not reviewed: focus order, empty and loading states, and copy for each screen. Those need a browser to judge fairly.

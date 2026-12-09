@@ -731,7 +731,7 @@ export function startPuzzleScreen() {
       // set only on what uses it, the world's background and the journey: on the page's root it restyled every
       // element on the page with every letter.)
       const solve = (game.solved || U.motion() !== "full" ? 1 : k).toFixed(3);
-      if (solve !== solveWas) { solveWas = solve; for (const n of document.querySelectorAll<HTMLElement>("#world-bg, .jr")) n.style.setProperty("--solve", solve); }
+      if (solve !== solveWas) { solveWas = solve; for (const n of document.querySelectorAll<HTMLElement>("#world-bg, #world-bg-w, .jr")) n.style.setProperty("--solve", solve); }
       drawBanner();
       // every square filled and it isn't solved: something is wrong somewhere (said once each time the board fills up)
       const fullNow = open > 0 && filled === open && !game.solved && !isSolved();

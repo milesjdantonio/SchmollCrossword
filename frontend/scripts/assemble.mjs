@@ -69,7 +69,7 @@ try {
     writeFileSync(join(stage, "index.html"), slots.page);
 
     // one list from each of the builds in package.json's "build"
-    const libraries = ["production", "story", "travel", "heist", "ultimate", "ultimate-art"]
+    const libraries = ["production", "story", "travel", "heist", "ultimate", "ultimate-art", "scene-worker"]
         .flatMap(mode => JSON.parse(readFileSync(join(ISLANDS, `libraries-${mode}.json`), "utf8")));
     writeFileSync(join(stage, "third-party-licences.txt"), notices(libraries));
 

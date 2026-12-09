@@ -220,3 +220,21 @@ prove a swap helps, so the look was kept. Worth a re-trace on a quiet machine or
 - After: `ultimate.js` 110,234 B raw / 42,489 B gzip (-74% gzip). PixiJS and the page/sweep layer moved to `ultimate-art.js`: 428,856 B raw / 120,269 B gzip, fetched through `U.need` the first time an ultimate's meter reaches half (`art()` in `entry.ts`), so a fight that never gets that far never downloads it.
 - If the art script fails to load, `noLayer` is used and the ultimates still run (DOM view only).
 - Not yet looked at in a browser after the split; unit tests (68), typecheck, build and build.test pass.
+
+## World backgrounds in a worker (2026-12-09)
+
+The page's world scene (the sky, meadow, ocean... behind everything) used to be drawn on the main thread by `frame worlds`. The island
+page needs it (a screenshot with `#world-bg` hidden loses the sky and meadow), so `Worlds.cover()` there is not a free fix.
+- Now 16 worlds (arcade, candy, carnival, desert, garden, library, ocean, overdrive, rain, robot, sky, snow, and the four secret worlds)
+  are drawn by `js/scene-worker.js` (`art/lazy/scene-worker.ts`) on an OffscreenCanvas, with its own rAF loop, grain and vignette, scene
+  cache and adaptive resolution. The page (`effects/world-remote.ts`, hooks in `worlds.ts`) only sends the pointer, resize, theme/motion,
+  hidden/covered/resting and typing. Squirrel, volcano, paper, space, rift and the plain Classic still draw on the page (their scene needs
+  page state or lives in the world's file). Without Worker/OffscreenCanvas, or with `?noworker`, everything draws on the page as before.
+- Measured: `frontend/scripts/worlds-cost.mjs` (headless, 1366x768, 3 s per world on Home, one pass, `frame worlds` ms/s of the main thread):
+  garden 38 -> 0 (p95 58 -> 17 ms), ocean 102 -> 0, dunes 74 -> 0, snow 48 -> 0, rain 45 -> 0, candy 34 -> 0, overdrive 34 -> 0, sky 20 -> 0,
+  desert 14 -> 0; space (still on the page) 62 -> 57 as the control.
+- NOT valid: my first "with and without the worker" budget.mjs medians (island idle 88 -> 97 fps, and the 4x-slowed runs): `?noworker` did not
+  work in that build (a stray backspace character had got into its regular expression), so both columns were the worker. Fixed; budget.mjs
+  runs with `BQ="&noworker"` and `SLOW=4` are the comparison to repeat. Each world's own screen and the island rows have not been re-measured.
+- Checked by script (`scripts/worlds-smoke.mjs`): every world switches without errors; Lite, Still, Full, dark theme and a resize work in
+  the worker; screenshots of Garden, Dunes and Overdrive look as before. Not checked: a real Safari/Firefox, and the Credits roll cycling worlds.
