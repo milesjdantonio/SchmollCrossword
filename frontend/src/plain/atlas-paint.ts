@@ -178,6 +178,41 @@
             if (onLand(x, y) || onLand(x, y - 40) || onLand(x - 50, y) || onLand(x + 50, y) || onLand(x, y + 40)) continue;
             const s = 9 + R() * 8; g.beginPath(); g.moveTo(x - s, y); g.quadraticCurveTo(x - s / 2, y - s * 0.6, x, y); g.quadraticCurveTo(x + s / 2, y - s * 0.6, x + s, y); g.stroke();
         }
+        // depth: the far sea darkens, a bright shelf of shallows hugs every shore, with sandbars and reefs just off it
+        {
+            const R2 = rng(515), SC = 48;
+            const far = canvas(Math.ceil(W / SC), Math.ceil(H / SC)), fgx = far.getContext("2d");
+            fgx.scale(1 / SC, 1 / SC); fgx.fillStyle = "#fff"; for (const p of allLand) fgx.fill(p);
+            const fb = canvas(far.width, far.height), fbg = fb.getContext("2d"); fbg.filter = "blur(2.2px)"; fbg.drawImage(far, 0, 0);
+            const dark = canvas(far.width, far.height), dg = dark.getContext("2d");
+            dg.fillStyle = "rgba(6,28,58,.55)"; dg.fillRect(0, 0, dark.width, dark.height);
+            dg.globalCompositeOperation = "destination-out"; for (let k = 0; k < 3; k++) dg.drawImage(fb, 0, 0);
+            g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(dark, 0, 0, W, H); g.restore();
+            const sh = canvas(Math.ceil(W / 12), Math.ceil(H / 12)), shg = sh.getContext("2d");
+            shg.scale(1 / 12, 1 / 12); shg.fillStyle = "#fff"; for (const p of allLand) shg.fill(p);
+            const sb = canvas(sh.width, sh.height), sbg = sb.getContext("2d"); sbg.filter = "blur(1.7px)"; sbg.drawImage(sh, 0, 0);
+            sbg.globalCompositeOperation = "source-in"; sbg.fillStyle = "#b8f0e0"; sbg.fillRect(0, 0, sb.width, sb.height);
+            g.save(); g.globalAlpha = 0.55; g.imageSmoothingEnabled = true; g.drawImage(sb, 0, 0, W, H); g.restore();
+            // sandbars and reefs: out beyond the shore, never over the sunken city or a boat's lane
+            const near = (x, y, d) => Object.values(SPOT).some(([sx, sy]) => Math.hypot(x - sx, y - sy) < d);
+            const spots = [];
+            for (let i = 0; i < coastPts.length; i += 3) {
+                const p = coastPts[i], q = coastPts[(i + 2) % coastPts.length], tx = q[0] - p[0], ty = q[1] - p[1], l = Math.hypot(tx, ty) || 1;
+                for (const d of [70 + R2() * 70, -(70 + R2() * 70)]) { const x = p[0] + ty / l * d, y = p[1] - tx / l * d; if (y > SKY_EDGE + 30 && x > 40 && x < W - 40 && y < H - 40 && !onLand(x, y) && !near(x, y, 160)) spots.push([x, y]); }
+            }
+            spots.forEach(([x, y], i) => {
+                if (i % 3 === 0) {                                                     // a sandbar with a ripple ring
+                    g.fillStyle = "rgba(240,224,160,.7)"; g.beginPath(); g.ellipse(x, y, 26 + R2() * 20, 8 + R2() * 5, R2() * 0.6 - 0.3, 0, TAU); g.fill();
+                    g.strokeStyle = "rgba(235,250,250,.45)"; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x, y, 40, 14, 0, 0, TAU); g.stroke();
+                } else if (i % 3 === 1) {                                              // a coral reef: dark water, bright heads
+                    g.fillStyle = "rgba(20,90,100,.35)"; g.beginPath(); g.ellipse(x, y, 40, 17, 0, 0, TAU); g.fill();
+                    for (let k = 0; k < 7; k++) { g.fillStyle = ["#f08aa0", "#f6b05a", "#d487e0", "#ff9a7a"][k % 4]; g.beginPath(); g.arc(x + (R2() - 0.5) * 56, y + (R2() - 0.5) * 18, 3 + R2() * 4, 0, TAU); g.fill(); }
+                } else {                                                               // kelp: swaying dark fronds
+                    g.strokeStyle = "rgba(20,90,60,.55)"; g.lineWidth = 2.4; g.lineCap = "round";
+                    for (let k = 0; k < 5; k++) { const bx = x + (k - 2) * 7; g.beginPath(); g.moveTo(bx, y + 8); g.quadraticCurveTo(bx + 7, y - 4, bx - 2, y - 14 - R2() * 6); g.stroke(); }
+                }
+            });
+        }
         // the sky above the world's edge: stars, a moon, nebulae, constellations, planets
         const sky = g.createLinearGradient(0, 0, 0, SKY_EDGE + 40);
         sky.addColorStop(0, "#07061a"); sky.addColorStop(0.7, "#1d1748"); sky.addColorStop(1, "#33306a");
@@ -263,9 +298,36 @@
             g.strokeStyle = r.choc ? "rgba(255,220,180,.4)" : "rgba(255,255,255,.45)"; g.lineWidth = r.w * 0.25; g.stroke(p);
             if (r.name) textAlong(g, r.name, r.pts, 26, "rgba(30,70,100,.8)", 0.45);
         }
+        // the beaches: a strip of pale sand, then wet sand, just inside the shore (snow and ice countries stay white)
+        g.save(); g.clip(land); g.lineJoin = "round";
+        g.strokeStyle = "rgba(246,228,172,.8)"; g.lineWidth = 34; g.stroke(land);
+        g.strokeStyle = "rgba(200,170,110,.55)"; g.lineWidth = 14; g.stroke(land);
+        g.restore();
         // the coast: a heavy ink line, a fine inner line
         g.strokeStyle = INK; g.lineWidth = 4.5; for (const p of allLand) g.stroke(p);
         g.save(); g.clip(land); g.strokeStyle = "rgba(255,250,230,.55)"; g.lineWidth = 9; g.stroke(land); g.restore();
+        // surf: broken white foam along every shore, and rocks just off it
+        {
+            const R3 = rng(808);
+            g.save(); g.lineCap = "round";
+            for (const [d, w, a, dash] of [[7, 3.4, 0.85, [16, 7, 4, 9]], [16, 2, 0.5, [8, 14, 3, 12]]]) {
+                g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = w; g.setLineDash(dash);
+                for (const pts of [coastPts, islePts, ...islets.map(i => i.pts)]) g.stroke(pathOf(offset(pts, d)));
+            }
+            g.setLineDash([]); g.restore();
+            const stacks = [];
+            for (let i = 1; i < coastPts.length; i += 5) {
+                const p = coastPts[i], q = coastPts[(i + 2) % coastPts.length], tx = q[0] - p[0], ty = q[1] - p[1], l = Math.hypot(tx, ty) || 1, d = 34 + R3() * 40;
+                const x = p[0] + ty / l * d, y = p[1] - tx / l * d;
+                if (y > SKY_EDGE + 40 && x > 50 && x < W - 50 && y < H - 50 && !onLand(x, y) && !Object.values(SPOT).some(([sx, sy]) => Math.hypot(x - sx, y - sy) < 150)) stacks.push([x, y]);
+            }
+            for (const [x, y] of stacks) {
+                g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 2.4; g.beginPath(); g.ellipse(x, y + 4, 24, 8, 0, 0, TAU); g.stroke();
+                for (let k = 0; k < 2 + (R3() * 2 | 0); k++) { const rx = x + (k - 0.5) * 11, rh = 14 + R3() * 18; g.fillStyle = k % 2 ? "#7c7468" : "#9a9084"; g.strokeStyle = INK; g.lineWidth = 2;
+                    g.beginPath(); g.moveTo(rx - 9, y + 4); g.lineTo(rx - 5, y - rh); g.lineTo(rx + 3, y - rh - 5); g.lineTo(rx + 9, y + 4); g.closePath(); g.fill(); g.stroke(); }
+                g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.ellipse(x - 12, y + 3, 8, 3, 0, 0, TAU); g.fill();
+            }
+        }
 
         // ---- the open country between the worlds: rolling hills, grass, copses, hamlets ----
         {
@@ -287,6 +349,29 @@
                 else { for (let q = 0; q < 4; q++) house(g, x + q * 22 - 30, y + (q % 2) * 10, 20, "#efe6d0", ["#a8492a", "#5a6a80", "#7a4a4a"][q % 3], R);
                     if (R() < 0.5) { g.fillStyle = "#d9d0c0"; g.strokeStyle = INK; g.lineWidth = 1.5; g.fillRect(x + 60, y - 50, 16, 50); g.strokeRect(x + 60, y - 50, 16, 50); g.beginPath(); g.moveTo(x + 58, y - 50); g.lineTo(x + 68, y - 66); g.lineTo(x + 78, y - 50); g.closePath(); g.fillStyle = "#5a6a80"; g.fill(); g.stroke(); } }
             });
+        }
+
+        // life on the land: ponds, grazing flocks, deer, and birds going over
+        {
+            const R5 = rng(3131), spots = Object.values(SPOT), free = (x, y, d) => spots.every(([sx, sy]) => Math.hypot(x - sx, y - sy) > d);
+            const place = (n, d, fn) => { let got = 0, tries = 0; while (got < n && tries++ < 3000) { const x = 120 + R5() * (W - 240), y = SKY_EDGE + 140 + R5() * (H - SKY_EDGE - 260); if (onMain(x, y) && onMain(x + 40, y) && onMain(x - 40, y) && onMain(x, y + 30) && onMain(x, y - 30) && free(x, y, d)) { fn(x, y); got++; } } };
+            place(14, 260, (x, y) => { g.fillStyle = "rgba(60,40,20,.35)"; g.beginPath(); g.ellipse(x + 2, y + 3, 34, 15, 0, 0, TAU); g.fill();
+                g.fillStyle = "#79bcd0"; g.strokeStyle = INK; g.lineWidth = 2.2; g.beginPath(); g.ellipse(x, y, 32, 13, 0.1, 0, TAU); g.fill(); g.stroke();
+                g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x - 5, y - 2, 14, 4, 0, 3.4, 5.6); g.stroke();
+                g.strokeStyle = "rgba(70,100,50,.8)"; g.lineWidth = 1.8; for (const dx of [-30, 26]) { g.beginPath(); g.moveTo(x + dx, y + 8); g.lineTo(x + dx + 1, y - 6); g.stroke(); } });
+            place(13, 300, (x, y) => { for (let k = 0; k < 6; k++) { const sx = x + (R5() - 0.5) * 70, sy = y + (R5() - 0.5) * 30;                    // a flock of sheep
+                g.fillStyle = "#fbf8ee"; g.strokeStyle = INK; g.lineWidth = 1.4; g.beginPath(); g.ellipse(sx, sy, 6.5, 4.6, 0, 0, TAU); g.fill(); g.stroke();
+                g.fillStyle = "#3e2e1e"; g.beginPath(); g.arc(sx + 6, sy - 1, 2.4, 0, TAU); g.fill(); } });
+            place(8, 300, (x, y) => { for (let k = 0; k < 3; k++) { const dx = x + k * 22 + (R5() - 0.5) * 8, dy = y + (R5() - 0.5) * 12;                  // deer at the wood's edge
+                g.fillStyle = "#a8683a"; g.strokeStyle = INK; g.lineWidth = 1.4; g.beginPath(); g.ellipse(dx, dy, 7, 4, 0, 0, TAU); g.fill(); g.stroke();
+                g.beginPath(); g.moveTo(dx + 5, dy - 2); g.lineTo(dx + 9, dy - 9); g.lineTo(dx + 12, dy - 8); g.stroke(); g.beginPath(); g.moveTo(dx - 4, dy + 3); g.lineTo(dx - 4, dy + 9); g.moveTo(dx + 3, dy + 3); g.lineTo(dx + 3, dy + 9); g.stroke();
+                g.strokeStyle = "#6a4020"; g.beginPath(); g.moveTo(dx + 10, dy - 8); g.lineTo(dx + 12, dy - 14); g.moveTo(dx + 11, dy - 11); g.lineTo(dx + 15, dy - 13); g.stroke(); } });
+            place(10, 240, (x, y) => { g.fillStyle = "rgba(60,40,20,.4)"; g.beginPath(); g.ellipse(x, y + 4, 12, 4, 0, 0, TAU); g.fill(); g.fillStyle = "#e2602a"; g.strokeStyle = INK; g.lineWidth = 1.6;    // a campfire with its tent
+                g.beginPath(); g.moveTo(x - 4, y + 2); g.quadraticCurveTo(x - 6, y - 10, x, y - 14); g.quadraticCurveTo(x + 6, y - 8, x + 4, y + 2); g.closePath(); g.fill(); g.stroke();
+                g.fillStyle = "#e8d8b0"; g.beginPath(); g.moveTo(x + 14, y + 4); g.lineTo(x + 28, y - 18); g.lineTo(x + 42, y + 4); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#3e2e1e"; g.beginPath(); g.moveTo(x + 24, y + 4); g.lineTo(x + 28, y - 8); g.lineTo(x + 32, y + 4); g.fill(); });
+            g.strokeStyle = "rgba(50,40,30,.8)"; g.lineWidth = 2; g.lineCap = "round";                                                                      // birds going over
+            for (let f = 0; f < 9; f++) { const bx = 160 + R5() * (W - 320), by = SKY_EDGE + 200 + R5() * (H - SKY_EDGE - 400); if (!onMain(bx, by)) continue;
+                for (let k = 0; k < 5; k++) { const x = bx + k * 16, y = by + Math.abs(k - 2) * 7; g.beginPath(); g.moveTo(x - 6, y - 2); g.quadraticCurveTo(x - 3, y - 6, x, y); g.quadraticCurveTo(x + 3, y - 6, x + 6, y - 2); g.stroke(); } }
         }
 
         // ---- 4. each country's own landmarks ----
@@ -434,6 +519,35 @@
             g.fillStyle = "#fffaf0"; for (const [mx, h] of [[-14, 80], [18, 96]]) { g.beginPath(); g.moveTo(mx, -6); g.lineTo(mx, -h); g.stroke(); g.beginPath(); g.moveTo(mx - 26, -h + 14); g.quadraticCurveTo(mx, -h + 30, mx + 26, -h + 14); g.lineTo(mx + 24, -16); g.quadraticCurveTo(mx, -6, mx - 24, -16); g.closePath(); g.fill(); g.stroke(); }
             g.fillStyle = "#e2483c"; g.beginPath(); g.moveTo(18, -96); g.lineTo(40, -90); g.lineTo(18, -84); g.fill(); g.restore(); };
         ship(2590, 1960, 0.8, true); ship(230, 640, 0.8, false); ship(1960, 490, 0.75, true);
+        // small life on the water: fishing boats, dolphins, shoals under the surface, a whirlpool, gulls over the shore
+        {
+            const R4 = rng(1717), clear = (x, y, r) => y > SKY_EDGE + 50 && x > 50 && x < W - 50 && y < H - 50 && ![[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([dx, dy]) => onLand(x + dx, y + dy));
+            const free = (x, y, d) => Object.values(SPOT).every(([sx, sy]) => Math.hypot(x - sx, y - sy) > d);
+            const water = (n, r, d, fn) => { let got = 0, tries = 0; while (got < n && tries++ < 4000) { const x = 60 + R4() * (W - 120), y = SKY_EDGE + 60 + R4() * (H - SKY_EDGE - 110); if (clear(x, y, r) && free(x, y, d)) { fn(x, y); got++; } } };
+            water(16, 50, 190, (x, y) => {                                              // a shoal: dark fish shapes just under the surface
+                for (let k = 0; k < 9; k++) { const fx = x + (R4() - 0.5) * 60, fy = y + (R4() - 0.5) * 26; g.fillStyle = "rgba(10,50,80,.33)"; g.beginPath(); g.ellipse(fx, fy, 6, 2.4, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(fx - 5, fy); g.lineTo(fx - 10, fy - 3); g.lineTo(fx - 10, fy + 3); g.fill(); }
+            });
+            water(7, 60, 230, (x, y) => {                                              // a small sailing boat with a wake
+                const f = R4() < 0.5 ? -1 : 1; g.save(); g.translate(x, y); g.scale(f * 0.5, 0.5);
+                g.strokeStyle = "rgba(255,255,255,.65)"; g.lineWidth = 3; for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(-34 - k * 22, 10 + k * 5); g.quadraticCurveTo(-26 - k * 14, 6, -28, 8); g.stroke(); }
+                g.fillStyle = "#b5732f"; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(-32, -2); g.lineTo(34, -2); g.lineTo(22, 12); g.lineTo(-22, 12); g.closePath(); g.fill(); g.stroke();
+                g.beginPath(); g.moveTo(0, -2); g.lineTo(0, -58); g.stroke(); g.fillStyle = ["#fffaf0", "#f4d36a", "#f0a08a"][(R4() * 3) | 0]; g.beginPath(); g.moveTo(3, -56); g.quadraticCurveTo(26, -34, 22, -6); g.lineTo(3, -6); g.closePath(); g.fill(); g.stroke(); g.restore();
+            });
+            water(6, 40, 200, (x, y) => {                                              // dolphins arcing out of the water
+                for (let k = 0; k < 2; k++) { const dx = x + k * 38, f = k ? -1 : 1; g.save(); g.translate(dx, y + k * 8); g.rotate(-0.4 * f);
+                    g.fillStyle = "#6f8fa8"; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(-16, 4); g.quadraticCurveTo(-4, -16, 16, -4); g.quadraticCurveTo(20, -2, 24, -8); g.quadraticCurveTo(22, 2, 17, 2); g.quadraticCurveTo(0, 6, -16, 4); g.fill(); g.stroke();
+                    g.beginPath(); g.moveTo(-2, -10); g.lineTo(2, -18); g.lineTo(6, -8); g.fill(); g.stroke(); g.restore();
+                    g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 2; g.beginPath(); g.ellipse(dx, y + k * 8 + 8, 18, 5, 0, 0, TAU); g.stroke(); }
+            });
+            water(1, 150, 260, (x, y) => {                                             // a whirlpool
+                for (let k = 0; k < 4; k++) { g.strokeStyle = `rgba(235,250,255,${0.55 - k * 0.1})`; g.lineWidth = 3.2 - k * 0.5; g.beginPath(); for (let s = 0; s <= 60; s++) { const t = s / 60, a = t * TAU * 2.4 + k * 1.5, r = 8 + t * 56; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.55); } g.stroke(); }
+                g.fillStyle = "rgba(6,28,58,.7)"; g.beginPath(); g.ellipse(x, y, 11, 6, 0, 0, TAU); g.fill();
+            });
+            // gulls: little white vees over the coast
+            g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 2.4; g.lineCap = "round";
+            for (let i = 0; i < coastPts.length; i += 2) { const p = coastPts[i]; if (p[1] < SKY_EDGE + 60 || R4() < 0.45) continue;
+                for (let k = 0; k < 3; k++) { const x = p[0] + (R4() - 0.5) * 120, y = p[1] + (R4() - 0.5) * 80; if (onLand(x, y) && R4() < 0.5) continue; g.beginPath(); g.moveTo(x - 7, y - 2); g.quadraticCurveTo(x - 3, y - 6, x, y); g.quadraticCurveTo(x + 3, y - 6, x + 7, y - 2); g.stroke(); } }
+        }
         // the compass rose
         { const x = 2470, y = 2560, r = 130; g.save(); g.translate(x, y);
             const disc = g.createRadialGradient(0, 0, 0, 0, 0, r); disc.addColorStop(0, "rgba(246,236,210,.95)"); disc.addColorStop(1, "rgba(230,214,176,.95)");

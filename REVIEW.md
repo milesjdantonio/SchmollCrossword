@@ -526,3 +526,9 @@ I built in code, closer to metal but not a real player.
   checkpoint after phase 3 is wrong; restart at the phase you lost on, keep that phase's right words (like the Daily
   Boss), start with an empty meter. Needs your say before it is built.
 - Not checked: how the new cap plays. Only a human run of the Void's phases 4 and 5 can say.
+
+**Atlas (decisions):**
+- Painted map (`atlas-paint.js`, painted once, so no cost per frame): the far sea now darkens with distance from land; a bright shelf of shallows hugs every shore; sandbars, coral reefs and kelp sit just off the coast; the coast gets a sand beach, wet-sand edge, broken white surf and sea-stack rocks; the water has fishing boats with wakes, dolphins, fish shoals, a whirlpool and gulls; the land has ponds, sheep flocks, deer, campfires with tents and flocks of birds. All use their own random streams, so the existing art did not move.
+- World islands (`isle-paint.js`, also painted once): every world got its own small life (ladybugs and butterflies in the Garden, penguins in Snow Day, crabs and starfish on Coral Reef, ducks and puddle rings in Rainy City, coins and pixel invaders in the Arcade, and so on, one set each for all 21), and a fourth, smaller landmark (scarecrow, sandcastle, ice spires, carousel, trident, observatory...). The fourth only appears where there is clear room (about half the islands).
+- Not touched: the live animated sea in `atlas.js` (the per-frame canvas), so 60 fps is unchanged. Everything above is baked into the pictures.
+- Verified by painting the map and all islands to PNG in node (not in a browser or the worker path) and looking at them. A human should look at the real Atlas once, in particular the dolphins and boats near the coast labels.
