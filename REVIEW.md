@@ -494,3 +494,20 @@ I built in code, closer to metal but not a real player.
 - A erased square never shows the right letter in the effect (it would give the answer away).
 - To check by eye: each ultimate on a phone, at 200%, with reduce motion, and leaving mid-ultimate. Whether the
   ultimates feel strong enough is the human's call.
+
+## Overnight answers (added by the corruption session)
+
+**"What is the combo for today?"** There is no combo for today; the combo is a boss-fight thing, not a daily. Rules, from `onWord` / `COMBO_GAP` in campaign.js:
+- It counts RIGHT words you finish in a boss fight, once per word (retyping an erased right word does not count again).
+- A word extends the combo if it comes within 15 seconds of your last right word; after 15 seconds the combo starts again at 1 (the chip counts the seconds down).
+- Lucky Rainbow keeps it going (+2 and no time limit for 30 s); Combo Breaker (a boss move) resets it to 1 and stops it for its duration; Wilt and Vent reset it to 0.
+- What it does today: a bigger burst and hit sound per step, the chip, a best-combo line in the results, the Combo King achievement (x5) and the Vent ability (spends the combo as heat: up to 10 letters off the boss board). It does not change damage. A plan to make it delay the boss attacks, and widen the window on big boards, is in PROGRESS.md and is not built.
+
+**Error pages and messages (decisions):**
+- The shared error card (`U.failCard`: Try Again, Home, Report, auto-retry, retry when back online) already covered the archive, the campaign map and puzzle loading; left as is.
+- Boss puzzle failed to load (fight screen): was a raw message with no button. Now the real message from `U.describe` plus Try Again and Back (to the map, or the Daily page). Retrying a Daily Boss doesn't count as a lost attempt.
+- Daily Boss toasts ("Couldn't Find Today's Boss", offline/503/etc.): toasts can now carry one button (`action: { label, run }` in `FX.toast`); these get Try Again and stay up 9 s.
+- World Leaderboard (Home card + Stats tab): "offline right now" now says offline vs unreachable and has Try Again; also retries by itself when the browser comes back online.
+- Java: added `web/error/404.html` and `5xx.html` (Spring Boot serves these from `static/error/` by itself): message plus Home, Campaign and (5xx) Try Again. `render.yaml` gets a no-cache header for `/error/*` (a test requires one per web/ folder).
+- Service worker: any page address opened with no connection now shows the kept game page instead of the browser's own offline page.
+- Left alone on purpose: inline form messages in Account/Maker/Friends (the form is right there to resubmit) and Home/app-shell screens (coordinator's pass).

@@ -646,18 +646,20 @@ export function startFx() {
     // ---- toasts ----
     const toasts = U.el("div", { class: "toasts", "aria-live": "polite" });
     document.body.appendChild(toasts);
-    function toast({ icon = "★", kicker = "", title = "", text = "", cls = "", ms = 4200 }) {
+    function toast({ icon = "★", kicker = "", title = "", text = "", cls = "", ms = 4200, action = null }) {
         const node = U.el("div", { class: "toast " + cls },
             U.el("span", { class: "toast-icon", text: icon }),
             U.el("div", { class: "toast-body" },
                 kicker ? U.el("small", { text: kicker }) : null,
                 U.el("b", { text: title }),
-                text ? U.el("span", { text }) : null));
+                text ? U.el("span", { text }) : null,
+                // a button for what to do next ({ label, run }): an error toast always says where to go from here
+                action ? U.el("button", { type: "button", class: "btn toast-action", text: action.label, onclick: () => { close(); action.run(); } }) : null));
         toasts.appendChild(node);
         requestAnimationFrame(() => node.classList.add("in"));
         let gone = false;
         const close = () => { if (gone) return; gone = true; node.classList.remove("in"); node.classList.add("out"); setTimeout(() => node.remove(), 500); };
-        setTimeout(close, ms);
+        setTimeout(close, action ? Math.max(ms, 9000) : ms);
         // a click or tap closes it at once (and doesn't reach what's underneath)
         node.addEventListener("pointerdown", e => { e.stopPropagation(); close(); });
         return node;
