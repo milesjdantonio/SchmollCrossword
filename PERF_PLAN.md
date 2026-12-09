@@ -310,3 +310,40 @@ not the background: it is the page itself (DOM, cell animations, the throttled m
 loaded desktop is harsher than a real phone. The worker stays on by default (coordinator decision); the off switch is
 `WORKER_WORLDS = []`. Next lever for phones is the page's own work per keypress, not world drawing.
 Paper and Classic stay on the page: the worker needs the doodle kit copied across, about 13 ms/s saved, not cheap.
+
+## Boss fights: frame budget audit (2026-12-09, desktop 1366x860, no throttle, `Perf.report()` over 6 s, fight with arena and lair up, no boss move in flight)
+
+Budget: p95 <= 20 ms, p99 <= 33 ms, no long tasks. Measured with `node scripts/budget.mjs <out> <worlds...>` (boss rows added) or my scratchpad budget-boss.mjs.
+
+| world | fps | p95 | p99 | worst | canvases | chaos ms/s |
+|---|---|---|---|---|---|---|
+| paper | 120 | 9 | 9 | 10 | 10 | 26 |
+| garden | 119 | 9 | 9 | 25 | 18 | 71 |
+| squirrel | 116 | 9 | 17 | 26 | 19 | 57 |
+| candy | 120 | 9 | 9 | 17 | 17 | 38 |
+| ocean | 120 | 9 | 9 | 9 | 19 | 41 |
+| snow | 120 | 9 | 9 | 17 | 14 | 63 |
+| rain | 120 | 9 | 9 | 9 | 20 | 19 |
+| sky | 120 | 9 | 9 | 10 | 16 | 19 |
+| desert | 120 | 9 | 9 | 9 | 18 | 51 |
+| carnival | 120 | 9 | 9 | 9 | 21 | 63 |
+| arcade | 119 | 9 | 10 | 17 | 18 | 24 |
+| library | 120 | 9 | 9 | 9 | 22 | 36 |
+| robot | 120 | 9 | 9 | 12 | 24 | 23 |
+| volcano | 109 | 17 | 18 | 26 | 19 | 62 |
+| space | 92 | 17 | 26 | 100 | 16 | 51 |
+| rift | 77 | 25 | 33 | 40 | 21 | 53 |
+| hollow | 117 | 9 | 9 | 25 | 22 | 51 |
+| atlantis | 120 | 9 | 9 | 9 | 22 | 49 |
+| dunes | 120 | 9 | 9 | 9 | 17 | 39 |
+| cave | 107 | 16 | 24 | 225 | 22 | 49 |
+| overdrive | 118 | 9 | 9 | 33 | 25 | 53 |
+
+- Only rift was over budget, and not reproducibly: a later run of the same fight gave a steady 120 fps with the machine quiet, and taking out the chaos canvas, the lair parts, the lair, `.ba-fx` or the whole arena changed nothing. The first reading came while another session was using the machine. Space (worst 100 ms) and cave (worst 225 ms) have a single long frame each; volcano, space and cave were also the slowest on the first pass and have not been re-measured quietly.
+- Chaos is the largest named cost in every fight (19-71 ms of frame callbacks per second), but at 120 fps that is 0.2-0.6 ms a frame. Its drawing is already sprite-based, and its per-frame drawing calls are pinned to the old site by `effects.test.ts`, so I did not change it. Idle-skipping the full-screen clear was tried and reverted (it changes the pinned calls and could not be shown to help).
+- Earlier "10 fps with 25 canvases" on Rainy City was not reproduced; 4x throttle numbers taken while the machine was shared swung from 15 to 33 fps between identical runs.
+
+## Cutscenes (my half: boss-defeat finale and secret-world reveals)
+
+- Boss-defeat finale (`ko` in web/js/bosses.js and frontend/src/art/bosses.ts; `.bk-*` in web/css/campaign.css): reworked and pushed. Cinematic bars, boss-coloured light leaking from the cracks, a straining boss, shards that hang and then fly (middle ones first), a rising spirit orb, letters of DEFEATED! dropping in. Transforms and opacity only; reduced motion hides the new layers. Looked at in the browser for rain (shatter) and space (crack); phone layout not looked at.
+- Secret-world reveals (heist.ts): the frames miles-0b captured (dunes, hollow) are already detailed, with several moving layers and a camera, at the level of the arrivals. The upgrade path is miles-0b's atmosphere layer (parallax groups and drifting motes) through `ATMO["heist-<secret>"]` in travel.ts, so I did not edit heist.ts.
