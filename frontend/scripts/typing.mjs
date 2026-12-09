@@ -13,7 +13,7 @@ const out = process.argv[2] || process.env.TEMP;
 const levels = (process.argv[3] || "garden:2,space:2").split(",").map(s => s.split(":"));
 const runs = +(process.argv[4] || 5);
 const variants = (process.argv[5] || "now").split(",");
-const CSS = { now: "", worker: "", noworker: "", ripple3d: "@keyframes cell-ripple { 40% { translate: 0 -4px 20px; } }" };      // (worker / noworker: the scene worker on or off)
+const CSS = { now: "", worker: "", noworker: "", nogoal: ".jr-goal{display:none!important}", nosky: ".jr-sky,.jr-page,.jr-letter{display:none!important}", noshadow: ".jr-shadow{display:none!important}", jranim: ".jr *{animation:none!important;transition:none!important}", jrtrans: ".jr *{transition:none!important}", nojr: ".jr{display:none!important}", nobg: "#world-bg,#world-bg-w{display:none!important}", noanim: "*,*::before,*::after{animation:none!important;transition:none!important}", noclues: ".clues,#clue-bar{display:none!important}", ripple3d: "@keyframes cell-ripple { 40% { translate: 0 -4px 20px; } }" };      // (worker / noworker: the scene worker on or off)
 const PHONE = process.env.SIZE === "phone";
 const seed = `if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded","1"); sessionStorage.setItem("schmoll.noticeSeen","1");
  localStorage.clear(); localStorage.setItem("schmoll.fresh","1"); localStorage.setItem("schmoll.introSeen","1");
@@ -21,6 +21,7 @@ const seed = `if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("s
  localStorage.setItem("schmoll.campaign", JSON.stringify({levels:{}, betaUnlock:true, storySeen:true, arrived:30, coins:500})); }`;
 const median = xs => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : NaN; };
 const site = await serveNew();
+const siteBefore = process.env.DIST_BEFORE ? await serveNew({ root: (await import("node:path")).resolve(process.env.DIST_BEFORE) }) : null;      // variant "before": that build, for an interleaved before/after
 const b = await launch(out, { maxMinutes: 9, url: "about:blank", timeoutMs: 30000 });
 const res = {};
 try {
@@ -30,7 +31,7 @@ try {
     const until = async (test, tries = 100) => { for (let i = 0; i < tries; i++) { if (await b.ev(test)) return true; await b.sleep(250); } return false; };
     for (let run = 0; run < runs; run++) for (const [world, level] of levels) for (const v of variants) {
         await b.ev(`sessionStorage.removeItem("seeded")`).catch(() => {});      // a fresh save every run (a level half solved by the last run would end at once)
-        await b.send("Page.navigate", { url: `${site.url}/?perf${v === "noworker" ? "&noworker" : ""}` });
+        await b.send("Page.navigate", { url: `${(v === "before" ? siteBefore : site).url}/?perf${v === "noworker" ? "&noworker" : ""}` });
         await until(`document.readyState==="complete" && typeof Perf!=="undefined" && typeof Campaign!=="undefined"`);
         await b.sleep(2500);
         if (CSS[v]) await b.ev(`(() => { const s = document.createElement("style"); s.textContent = ${JSON.stringify(CSS[v])}; document.head.append(s); })()`);
@@ -40,6 +41,7 @@ try {
         await b.ev(`dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
         await b.sleep(2500);
         await b.ev(`window.__lat = []; Perf.reset()`);
+        if (process.env.PROFILE) { await b.send("Profiler.enable"); await b.send("Profiler.setSamplingInterval", { interval: 200 }); await b.send("Profiler.start"); }
         for (let i = 0; i < 200; i++) {
             const done = await b.ev(`(() => { const g = Game.state; let total = 0, have = 0; for (let r = 0; r < g.puzzle.size; r++) for (let c = 0; c < g.puzzle.size; c++) { const want = g.puzzle.solution[r][c]; if (want === ".") continue; total++; if (g.letters[r][c] === want) have++; }
                 if (have / total >= 0.6) return true;
@@ -52,9 +54,11 @@ try {
             if (done) break;
             await b.sleep(120);
         }
+        if (process.env.PROFILE) { const stopped = await b.send("Profiler.stop"); const profile = (stopped.result || stopped).profile || (console.log("stop gave", JSON.stringify(stopped).slice(0, 200)), { nodes: [], samples: [], timeDeltas: [] }); const self = new Map(), byId = new Map(profile.nodes.map(n => [n.id, n])); const dt = profile.timeDeltas; profile.samples.forEach((id, i) => { const n = byId.get(id), k = `${n.callFrame.functionName || "(anon)"} ${n.callFrame.url.split("/").pop()}:${n.callFrame.lineNumber}`; self.set(k, (self.get(k) || 0) + (dt[i] || 0) / 1000); }); { const par = new Map(); profile.nodes.forEach(n => (n.children || []).forEach(c => par.set(c, n.id))); const hot = new Map(); profile.samples.forEach((id, i) => { const n = byId.get(id); if (!["getBoundingClientRect", "querySelectorAll", "(program)"].includes(n.callFrame.functionName)) return; let chain = [], p = par.get(id); for (let d = 0; p && d < 4; d++, p = par.get(p)) { const f = byId.get(p).callFrame; chain.push((f.functionName || "anon") + ":" + f.lineNumber + ":" + f.columnNumber); } const k = n.callFrame.functionName + " <- " + chain.join(" < "); hot.set(k, (hot.get(k) || 0) + (dt[i] || 0) / 1000); }); console.log("CHAINS" + String.fromCharCode(10) + [...hot.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => v.toFixed(0).padStart(6) + "  " + k).join(String.fromCharCode(10))); }
+        console.log("PROFILE self ms" + String.fromCharCode(10) + [...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => v.toFixed(0).padStart(6) + "  " + k).join(String.fromCharCode(10))); }
         const r = JSON.parse(await b.ev(`JSON.stringify(Perf.report())`));
         r.lat = JSON.parse(await b.ev(`JSON.stringify(window.__lat)`));
-        r.lat = r.lat || []; console.log("run", world, v, "frames", r.fps && r.fps.toFixed(0), "keys", r.lat.length); (res[`${world}:${level} ${v}`] ||= []).push(r);
+        r.lat = r.lat || []; if (process.env.CALLERS && run === 0) console.log("callers", world, v, r.callers.slice(0, 14).map(c => `${c.who} ${c.msPerSec.toFixed(1)}ms/s ${c.perSec.toFixed(0)}/s avg${c.avg.toFixed(2)}`).join(" | ")); console.log("run", world, v, "frames", r.fps && r.fps.toFixed(0), "keys", r.lat.length); (res[`${world}:${level} ${v}`] ||= []).push(r);
     }
-} finally { await b.close(); site.close(); }
+} finally { await b.close(); site.close(); if (siteBefore) siteBefore.close(); }
 for (const [k, rs] of Object.entries(res)) console.log(k.padEnd(20), `runs ${rs.length}`, "fps", median(rs.map(r => r.fps)).toFixed(0), "p95", median(rs.map(r => r.p95)).toFixed(0), "p99", median(rs.map(r => r.p99)).toFixed(0), "long", median(rs.map(r => r.longTasks)), "| key-to-frame ms p50", median(rs.map(r => median(r.lat))).toFixed(0), "p95", median(rs.map(r => [...r.lat].sort((a, b) => a - b)[Math.floor(r.lat.length * 0.95)] || 0)).toFixed(0), "| fps by run", rs.map(r => r.fps.toFixed(0)).join("/"));

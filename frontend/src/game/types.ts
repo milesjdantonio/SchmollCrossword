@@ -81,7 +81,7 @@ export interface SavedGame {
 }
 
 /** A square on the board, with what was last written to it. */
-export type CellEl = HTMLDivElement & { _ltr?: HTMLElement; _say?: string };
+export type CellEl = HTMLDivElement & { _ltr?: HTMLElement; _say?: string; _mark?: HTMLElement | null };
 export type ClueEl = HTMLLIElement & { _k?: string };
 
 /** Everything about the game being played. Other scripts read and change it through Game.state. */

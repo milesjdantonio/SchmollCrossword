@@ -19,7 +19,7 @@ import type {
 export function startPuzzleScreen() {
   const $ = U.$;
   const statusEl = $("#status"), puzzleEl = $("#puzzle"), boardEl = $("#board"), gameViewEl = $("#game-view");
-  const acrossEl = $("#across-clues"), downEl = $("#down-clues"), clueBarEl = $("#clue-bar"), timerEl = $("#timer");
+  const acrossEl = $("#across-clues"), downEl = $("#down-clues"), clueBarEl = $("#clue-bar") as HTMLElement & { _for?: Entry; _dir?: string }, timerEl = $("#timer");
   const ringEl = $("#progress-ring"), pctEl = $("#progress-pct"), pointsTodayEl = $("#points-today"), bannerEl = $("#result-banner");
   const overlay = $("#overlay");
 
@@ -141,10 +141,12 @@ export function startPuzzleScreen() {
   // Settings > Reset: nothing is saved again before the page reloads (the reload's own save used to put the
   // puzzle you were playing straight back)
   function stopSaving() { savingOff = true; clearTimeout(saveTimer || undefined); saveTimer = 0; }
-  function saveProgress() { if (!saveTimer) saveTimer = setTimeout(flushProgress, 400); }
+  // (saved when typing pauses, and at the latest every 5 s: the whole save is written as one JSON string, which is a hitch mid-word)
+  let saveFirst = 0;
+  function saveProgress() { const now = performance.now(); if (!saveFirst) saveFirst = now; clearTimeout(saveTimer || undefined); saveTimer = setTimeout(flushProgress, now - saveFirst > 5000 ? 0 : 700); }
   function flushProgress() {
       clearTimeout(saveTimer || undefined);
-      saveTimer = 0;
+      saveTimer = 0; saveFirst = 0;
       if (!game.puzzle || savingOff) return;
       const all = loadProgress();
       const mine = slotOf(game.puzzle);
@@ -676,12 +678,12 @@ export function startPuzzleScreen() {
               // the boss's marks: gone as soon as the square's letter changes again (you typed, or a letter came back)
               const hk = row + "," + col, hit = hits.get(hk);
               if (hit && letter !== hit.ch) hits.delete(hk);
-              const shown = hits.get(hk), mark = cell.querySelector(".hit-mark");
+              const shown = hits.get(hk), mark = cell._mark || null;
               if (shown && !game.solved) {
-                  const m = mark || cell.appendChild(U.el("span", { class: "hit-mark", "aria-hidden": "true" }));
+                  const m = mark || (cell._mark = cell.appendChild(U.el("span", { class: "hit-mark", "aria-hidden": "true" })));
                   m.className = "hit-mark " + shown.kind;
                   cell.title = shown.kind === "erased" ? "The boss erased this letter. Click to bring it back." : "The boss changed this letter. Click to bring yours back.";
-              } else if (mark) { mark.remove(); cell.removeAttribute("title"); }
+              } else if (mark) { mark.remove(); cell._mark = null; cell.removeAttribute("title"); }
           }
       }
       boardEl.classList.toggle("solved", game.solved && !game.surrendered);
@@ -710,18 +712,23 @@ export function startPuzzleScreen() {
       // keep the active clue in view in its list
       if (current && current !== lastClue) {
           const item = game.clueItems.get(current);
-          if (item && !U.touch()) scrollClueIntoList(item);
+          if (item && !U.touch()) requestAnimationFrame(() => scrollClueIntoList(item));
           U.restart(clueBarEl, "slide");
       }
       if (current && current !== lastClue) announce(current);
       lastClue = current;
       if (current) {
-          clueBarEl.innerHTML = "";
-          clueBarEl.append(
-              U.el("span", { class: "cb-num", text: current.number + (current.direction === "across" ? "A" : "D") }),
-              U.el("span", { class: "cb-dir", "aria-hidden": "true", text: current.direction === "across" ? "→" : "↓" }),
-              U.el("span", { class: "cb-text", text: current.clue }));
-          drawSpotlight(current);
+          // (the bar is rebuilt only when the clue changes; a letter typed in the same word just updates its boxes)
+          const text = clueBarEl.querySelector(".cb-text");
+          if (clueBarEl._for !== current || !text || text.className !== "cb-text" || text.textContent !== current.clue || clueBarEl._dir !== current.direction) {
+              clueBarEl.innerHTML = "";
+              clueBarEl.append(
+                  U.el("span", { class: "cb-num", text: current.number + (current.direction === "across" ? "A" : "D") }),
+                  U.el("span", { class: "cb-dir", "aria-hidden": "true", text: current.direction === "across" ? "→" : "↓" }),
+                  U.el("span", { class: "cb-text", text: current.clue }));
+              clueBarEl._for = current; clueBarEl._dir = current.direction;
+              drawSpotlight(current);
+          } else drawSpotlight(current, true);
       }
       // the progress ring
       const k = open ? filled / open : 0;
@@ -730,7 +737,8 @@ export function startPuzzleScreen() {
       // the world behind the puzzle starts faded and gets its colour back as the squares fill (play.css). (--solve is
       // set only on what uses it, the world's background and the journey: on the page's root it restyled every
       // element on the page with every letter.)
-      const solve = (game.solved || U.motion() !== "full" ? 1 : k).toFixed(3);
+      // (in steps of 0.05: the colour and the journey ease between steps, and a change restarts their transitions, which with every letter kept the page repainting)
+      const solve = (game.solved || U.motion() !== "full" ? 1 : Math.round(k * 20) / 20).toFixed(2);
       if (solve !== solveWas) { solveWas = solve; for (const n of document.querySelectorAll<HTMLElement>("#world-bg, #world-bg-w, .jr")) n.style.setProperty("--solve", solve); }
       drawBanner();
       // every square filled and it isn't solved: something is wrong somewhere (said once each time the board fills up)
@@ -754,12 +762,31 @@ export function startPuzzleScreen() {
   // Under the active clue: the answer so far, one large box a letter (the square you're on is ringed). In a boss
   // fight each box shows what's on its square (snow, ink, a fake letter, a boss's mark...): Campaign.syncSlots keeps
   // them in step.
-  function drawSpotlight(current: Entry) {
+  function slotClass(r: number, c: number, boss: boolean) {
+      const hit = boss && hits.get(r + "," + c);
+      return "cb-slot" + (r === game.row && c === game.col ? " cur" : "") + (game.pencil[r]![c] ? " pen" : "") + (isLocked(r, c) ? " lock" : "") + (hit ? " hit-" + hit.kind : "");
+  }
+  function drawSpotlight(current: Entry, update = false) {
       const boss = Campaign.isBossLevel(game.puzzle), cells = cellsOf(current);
+      const have = update ? clueBarEl.querySelectorAll<HTMLElement>(".cb-slot[data-rc]") : null;
+      if (have && have.length === cells.length) {
+          // same word: only the boxes that changed are touched (classes set one by one: the boss code wears its own on them)
+          have.forEach((slot, i) => {
+              const [r, c] = cells[i]!, want = slotClass(r, c, boss).split(" "), s = slot as any;
+              const key = want.join(" ");
+              if (s._cls !== key) {
+                  for (const k of ["cur", "pen", "lock", "hit-erased", "hit-changed"]) slot.classList.toggle(k, want.includes(k));
+                  s._cls = key;
+              }
+              const ltr = slot.firstElementChild as HTMLElement | null, l = game.letters[r]![c]!;
+              if (ltr && ltr.textContent !== l) ltr.textContent = l;
+          });
+          if (boss) Campaign.syncSlots();
+          return;
+      }
       clueBarEl.append(U.el("span", { class: "cb-slots", "aria-hidden": "true" },
           ...cells.map(([r, c]) => {
-              const hit = boss && hits.get(r + "," + c);
-              return U.el("i", { class: "cb-slot" + (r === game.row && c === game.col ? " cur" : "") + (game.pencil[r]![c] ? " pen" : "") + (isLocked(r, c) ? " lock" : "") + (hit ? " hit-" + hit.kind : ""), "data-rc": r + "," + c },
+              return U.el("i", { class: slotClass(r, c, boss), "data-rc": r + "," + c },
                   U.el("span", { class: "ltr", text: game.letters[r]![c] }));
           }),
           U.el("small", { text: `${cells.length} Letters` })));
@@ -802,14 +829,14 @@ export function startPuzzleScreen() {
       FX.toast({ icon: "!", kicker: "ALMOST", title: "Something's Not Right", text: "Every square is filled, but at least one letter is wrong.", cls: "nope-toast", ms: 3400 });
   }
   // Flow: letters typed one after another without a long pause. Only for the feel of it: the board glows.
-  let flow = 0, flowAt = 0, flowTimer: ReturnType<typeof setTimeout> | undefined;
+  let flowGlow = "", flow = 0, flowAt = 0, flowTimer: ReturnType<typeof setTimeout> | undefined;
   function setFlow(n: number) {
       flow = n;
-      const chip = $("#flow-chip"), wrap = boardEl.parentElement!;
+      const chip = $("#flow-chip"), wrap = boardEl.parentElement!, glow = Math.min(1, n / 16).toFixed(2);
       wrap.classList.toggle("flowing", n >= 6);
-      wrap.style.setProperty("--flow", Math.min(1, n / 16).toFixed(2));
+      if (flowGlow !== glow) { flowGlow = glow; wrap.style.setProperty("--flow", glow); }      // (not inherited by the squares: play.css)
       chip.hidden = n < 6;
-      if (n >= 6) { chip.textContent = `Flow ×${n}`; if (n === 6 || n % 5 === 0) U.restart(chip, "pop"); }
+      if (n >= 6) { const text = `Flow ×${n}`; if (chip.textContent !== text) chip.textContent = text; if (n === 6 || n % 5 === 0) U.restart(chip, "pop"); }
   }
   function flowType() {
       const now = performance.now();
