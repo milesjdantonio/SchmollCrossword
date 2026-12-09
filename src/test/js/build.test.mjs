@@ -1,4 +1,5 @@
 // The static build: every link in the built page and its stylesheets leads to a file that's there.
+// SITE_DIR checks another folder the same way (the new frontend's frontend/dist, after its build).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -7,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "../../../web-build/build.mjs";
 
-const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "web");
+const SITE = process.env.SITE_DIR || join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "web");
 
 test("the built site's links all lead somewhere", () => {
     const out = mkdtempSync(join(tmpdir(), "schmoll-build-"));

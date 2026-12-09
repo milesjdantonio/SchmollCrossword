@@ -1347,3 +1347,15 @@ Not started. Build it when this is merged with the major update, unless taken on
 - Called out as **"The Boss Is Using the Page"**.
 - Existing rules apply: a lasting effect needs a chip or mark and a reset (`boss-signs.test.mjs`), and some way to
   fight back. A good first showcase for GSAP and PixiJS.
+
+**Their answers (2026-12-08), to the questions in BOSS_ULTIMATES.md and DEPLOY_PLAN.md:**
+- Three finished words stop an ultimate completely.
+- The first five bosses (Eraser, Thistle, Grumbleowl, Sourgum, Kraken) have **no** ultimate.
+- On a replay no boss uses it (you hold its page), unless the player turns it on in the boss's own menu before the
+  fight; off by default.
+- The Cursed Angel holds the whole book: show that.
+- One achievement for tearing one out. Ultimates last 12 to 15 seconds.
+- "Tell me your plan for all of them, then I'll approve and you build all." **Approved (2026-12-08):** all 16, new
+  frontend only, on `claude/boss-ultimates` (the Daily Boss never uses one).
+- Libraries: "keep whatever is more code efficient". The `?pixi` particle trial stays out of the first release.
+- Render is prepared later. The site switches to the new frontend once review is done and it's merged into `main`.
