@@ -10,7 +10,7 @@
 //     your letters, in the world's own way. The square is marked like a boss's hit, so clicking it puts the letter back
 //   - the boss casts SPELLS: it winds up (the squares it aims at glow, an omen appears over the board) and unless you
 //     click the omen in time it lands: it erases letters, turns right ones wrong, scrambles a word, or does the world's own
-//     thing (wipes a line, scatters false letters, floods or buries squares, burns lines)
+//     thing (wipes a line, floods or buries squares, burns lines)
 //   - at 100% the level is lost (try again with a new puzzle)
 // Each world has its own window, colours, tricks, spells, lines and balance (THEMES); later worlds are harder.
 //   Corruption.start({ key, seed, level, par, entries, onLose, world })   .stop()   .pause()   .win() -> the highest it got
@@ -37,11 +37,6 @@ export function startCorruption() {
     // ---------------------------------------------------------------------------------------------------------
     const FEATHER = `<svg viewBox="0 0 40 120" aria-hidden="true"><path d="M20 4 Q34 30 30 70 Q28 96 20 116 Q12 96 10 70 Q6 30 20 4Z" fill="#1c1230" stroke="#9b6bff" stroke-width="2"/><path d="M20 10 V114" stroke="#b48cff" stroke-width="2"/>${Array.from({ length: 9 }, (_, i) => `<path d="M20 ${22 + i * 9} L${30 - i * 0.4} ${16 + i * 9} M20 ${22 + i * 9} L${10 + i * 0.4} ${16 + i * 9}" stroke="#6b3fd6" stroke-width="1.4"/>`).join("")}</svg>`;
     const SEAL = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#e8c66a" stroke="#8a5a1a" stroke-width="2"/><circle cx="20" cy="20" r="11" fill="none" stroke="#8a5a1a" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M20 10 L22.5 17.5 L30 20 L22.5 22.5 L20 30 L17.5 22.5 L10 20 L17.5 17.5Z" fill="#fff6d8" stroke="#8a5a1a" stroke-width="1.2"/></svg>`;
-    const NUT = `<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="23" rx="12" ry="14" fill="#b9773e" stroke="#4a2e14" stroke-width="2"/><path d="M6 18 Q20 2 34 18 Q20 22 6 18Z" fill="#6e4429" stroke="#4a2e14" stroke-width="2"/><path d="M9 16 L31 16 M12 12 L28 12" stroke="#8a5a32" stroke-width="1.2"/><rect x="18.5" y="4" width="3" height="7" rx="1.5" fill="#4a2e14"/><ellipse cx="15" cy="25" rx="2.5" ry="5" fill="rgba(255,255,255,.3)"/></svg>`;
-    const ACORN = `<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="23" rx="14" ry="15" fill="#c8843f" stroke="#4a2e14" stroke-width="2"/><path d="M4 18 Q20 0 36 18 Q20 23 4 18Z" fill="#6e4429" stroke="#4a2e14" stroke-width="2"/><path d="M8 15 H32 M11 11 H29" stroke="#8a5a32" stroke-width="1.2"/><path d="M20 24 L17 30 L21 33" fill="none" stroke="#4a2e14" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-    const LEAVES = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => {
-        const x = (i * 37) % 100, y = (i * 53) % 100, r = (i * 47) % 360, c = ["#c8681c", "#e3a35a", "#8a5a2b", "#d9b04a", "#a8492a"][i % 5];
-        return `<path transform="translate(${x} ${y}) rotate(${r}) scale(1.6)" d="M-9 0 Q0 -6 9 0 Q0 6 -9 0Z" fill="${c}" stroke="rgba(60,30,10,.5)" stroke-width=".6"/>`; }).join("")}</svg>`;
     const JELLY = `<svg viewBox="0 0 40 64" aria-hidden="true"><path d="M4 24 Q4 4 20 4 Q36 4 36 24 Q28 28 20 26 Q12 28 4 24Z" fill="rgba(240,150,255,.75)" stroke="#c060e0" stroke-width="2"/><ellipse cx="14" cy="13" rx="4" ry="3" fill="rgba(255,255,255,.6)"/>${[8, 14, 20, 26, 32].map(x => `<path d="M${x} 25 Q${x - 4} 38 ${x} 48 Q${x + 4} 56 ${x} 62" fill="none" stroke="rgba(220,120,240,.8)" stroke-width="1.8" stroke-linecap="round"/>`).join("")}</svg>`;
 
     const ANCHOR = `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#e6fbff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="8" r="4"/><path d="M20 12 V34 M12 18 H28"/><path d="M7 25 Q9 34 20 34 Q31 34 33 25"/><path d="M5 29 L7 24 L12 27 M35 29 L33 24 L28 27"/></g></svg>`;
@@ -101,8 +96,8 @@ export function startCorruption() {
     //   Each world also has tricks, a spell and a seep that are its alone (corruption.test.mjs checks it):
     //     rift      whisper (a false letter in an empty square), seal (blocks a square); spell line (wipes a row or
     //               column); seep corrupt (a letter turns wrong)
-    //     hollow    pile (leaves over a quarter of the board), stash (a letter carried off in an acorn); spell scatter
-    //               (false letters in empty squares); seep hop (a letter jumps to the next square)
+    //     hollow    all its own, in js/corruption-hollow.js: shoot, rub, balance, follow and hold still; spells flicked
+    //               away; seep tumble
     //     atlantis  bubbles (pop each), current (anchor a row or its letters drift along); spell flood (the bottom rows
     //               go under water: no typing there); seep swap
     //     dunes     all its own, in js/corruption-dunes.js: drag, hold, draw, repeat and type; seep pour
@@ -146,26 +141,26 @@ export function startCorruption() {
         },
         hollow: {
             label: "Hoard", loseTitle: "The Squirrel Took It All", loseKicker: "HOARDED", lossText: "The Giant Squirrel hoarded your letters. Try again with a new puzzle.",
-            loseNote: "Finish words to win back the hoard, and spoil the squirrel's tricks: stop the rolling acorn, catch the one carrying your letter, blow the leaves away, wipe off the sap, and click the knothole to shush its chatter.",
-            eyeLabel: "The Giant Squirrel peeks out of its knothole. Click it to shush its chatter",
-            balance: { rate: 44, words: 78, wrong: 0.6, cast: 1.2, counter: 3, landed: 2.5, every: [25, 23, 21, 19], spellEvery: [40, 36, 32, 29], windup: [4.2, 4, 3.8, 3.6], hits: [1, 1, 2, 2], seep: [22, 8] },
-            levels: [["nut", "chatter", "stash", "leaves"], ["nut", "chatter", "stash", "leaves", "sap"], ["nut", "chatter", "stash", "leaves", "sap", "dusk"], ["nut", "chatter", "stash", "leaves", "sap", "dusk"]],
+            loseNote: "Finish words to win back the hoard, and see off the forest's tricks: shoot the magpie with your slingshot, rub the moss away, keep the branch level, follow the silk to your letter, hold still while the owl watches, and flick spells away.",
+            eyeLabel: "The Giant Squirrel peeks out of its knothole",
+            balance: { rate: 44, words: 78, wrong: 0.6, cast: 1.2, counter: 3, landed: 2.5, every: [25, 23, 21, 19], spellEvery: [40, 36, 32, 29], windup: [4.2, 4, 3.8, 3.6], hits: [1, 1, 1, 1], seep: [22, 8] },
+            stopBy: "flick",
+            levels: [["magpie", "moss", "silk", "owl"], ["magpie", "moss", "silk", "owl", "branch"], ["magpie", "moss", "silk", "owl", "branch"], ["magpie", "moss", "silk", "owl", "branch"]],
             tricks: {
-                nut: { type: "drift", dir: "roll", cls: "cw-nut", art: NUT, name: "A Rolling Acorn", tip: "Click the acorn to stop it rolling over your letters", cost: 4, ms: 9000, colors: ["#b9773e", "#6e4429", "#e3a35a"] },
-                chatter: { type: "glare", cls: "cw-chatter", name: "Squirrel Chatter", tip: "Click the knothole to shush it", cost: 3, ms: 7000 },
-                sap: { type: "chain", cls: "cw-sap", hits: 2, name: "Sticky Sap", tip: "Click the sappy clue twice to wipe it", cost: 3, ms: 10000 },
-                stash: { type: "stash", cls: "cw-stash", art: ACORN, hits: 2, name: "A Stashed Letter", tip: "Click the hopping acorn twice to get your letter back", cost: 4, ms: 10000 },
-                leaves: { type: "pile", cls: "cw-leaves", art: LEAVES, hits: 3, name: "A Pile of Leaves", tip: "Click the leaves 3 times to blow them away", cost: 4, ms: 11000 },
-                dusk: { type: "dim", cls: "cw-dusk", name: "The Fireflies Go Out", tip: "Finish a word to bring them back", cost: 3, ms: 9000 }
+                magpie: { type: "sling", name: "A Thieving Magpie", tip: "Pull the slingshot back and let go to hit it", cost: 4, ms: 13000 },
+                moss: { type: "moss", name: "Creeping Moss", tip: "Rub the moss off your squares", cost: 4, ms: 12000 },
+                branch: { type: "branch", name: "The Tipping Branch", tip: "Slide the stone to keep the branch level", cost: 4, ms: 13000 },
+                silk: { type: "silk", name: "A Silk Tangle", tip: "Tap the thread end that leads to your letter", cost: 4, ms: 12000 },
+                owl: { type: "owl", name: "The Owl Wakes", tip: "Don't type or touch the board while its eyes are open", cost: 4, ms: 11000 }
             },
-            spellLevels: [["pinch", "scatter"], ["pinch", "scatter", "shuffle"], ["pinch", "scatter", "shuffle", "swap"], ["pinch", "scatter", "shuffle", "swap"]],
+            spellLevels: [["filch", "nibble"], ["filch", "nibble", "gnaw"], ["filch", "nibble", "gnaw", "mirror"], ["filch", "nibble", "gnaw", "mirror"]],
             spells: {
-                pinch: { type: "erase", name: "Grabby Paws", tip: "Click the paw to stop it: it grabs 3 letters", omen: `<ellipse cx="32" cy="38" rx="16" ry="14" fill="#c8843f" stroke="#4a2e14" stroke-width="2.5"/>${[[16, 20], [26, 14], [38, 14], [48, 20]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="5.5" ry="7" fill="#c8843f" stroke="#4a2e14" stroke-width="2.5"/>`).join("")}<ellipse cx="32" cy="40" rx="8" ry="6" fill="#f0c89a"/>` },
-                shuffle: { type: "scramble", name: "Shuffle the Stash", tip: "Click the acorns to stop it: it shuffles a word", omen: `${[[18, 34, -0.4], [34, 22, 0.3], [44, 42, 0.9]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r * 57})"><ellipse cy="3" rx="8" ry="9" fill="#b9773e" stroke="#4a2e14" stroke-width="2"/><path d="M-9 0 Q0 -11 9 0Z" fill="#6e4429" stroke="#4a2e14" stroke-width="2"/></g>`).join("")}<path d="M10 52 Q32 62 54 50" fill="none" stroke="#fff6d8" stroke-width="2.5" stroke-dasharray="4 4"/>` },
-                swap: { type: "corrupt", name: "Bad Nuts", tip: "Click the nut to stop it: it swaps 3 right letters for wrong ones", omen: `<ellipse cx="32" cy="36" rx="16" ry="18" fill="#5a4a2a" stroke="#2a1a08" stroke-width="2.5"/><path d="M14 28 Q32 6 50 28 Q32 32 14 28Z" fill="#3a2a14" stroke="#2a1a08" stroke-width="2.5"/><path d="M26 34 L22 44 M36 38 L42 46 M30 46 L32 52" stroke="#9dbf4a" stroke-width="2.5" stroke-linecap="round"/>` },
-                scatter: { type: "scatter", name: "Nut Scatter", tip: "Click the acorns to stop it: false letters fill your empty squares", after: "Click a marked square to clear it", omen: `${[[16, 18], [46, 14], [32, 34], [14, 46], [48, 44]].map(([x, y]) => `<g transform="translate(${x} ${y})"><ellipse cy="3" rx="7" ry="8" fill="#b9773e" stroke="#4a2e14" stroke-width="1.8"/><path d="M-8 0 Q0 -10 8 0Z" fill="#6e4429" stroke="#4a2e14" stroke-width="1.8"/></g>`).join("")}` }
+                filch: { type: "filch", name: "Hoarder's Pick", tip: "Flick it away: it takes every copy of one letter", omen: `<path d="M18 22 Q10 38 12 48 Q16 60 32 60 Q48 60 52 48 Q54 38 46 22 Z" fill="#c8a15f" stroke="#4a2e14" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 22 L22 8 L32 14 L42 8 L46 22 Z" fill="#a9834a" stroke="#4a2e14" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 23 H47" stroke="#8a2f1c" stroke-width="4" stroke-linecap="round"/><path d="M24 48 L32 31 L40 48 M27 42 H37" fill="none" stroke="#4a2e14" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>` },
+                nibble: { type: "nibble", name: "Nibble", tip: "Flick it away: it bites the ends off two words", omen: `<path d="M8 14 H38 Q36 22 44 22 Q43 31 52 30 Q50 38 56 39 V52 H8 Z" fill="#f6e7c4" stroke="#4a2e14" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 43 L24 24 L31 43 M20 37 H28" fill="none" stroke="#4a2e14" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><g fill="#c8843f"><circle cx="48" cy="14" r="3.5"/><circle cx="57" cy="22" r="2.5"/><circle cx="55" cy="9" r="2"/></g>` },
+                gnaw: { type: "gnaw", name: "Gnaw", tip: "Flick it away: it chews letters into the next ones", omen: `<path d="M6 16 Q32 2 58 16 Q54 30 32 30 Q10 30 6 16 Z" fill="#c9702f" stroke="#4a2e14" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 28 H31 V54 Q25 58 19 52 Z M33 28 H45 V52 Q39 58 33 54 Z" fill="#fff3c8" stroke="#4a2e14" stroke-width="2.5" stroke-linejoin="round"/><circle cx="22" cy="15" r="3" fill="#fff6e6"/><circle cx="42" cy="15" r="3" fill="#fff6e6"/>` },
+                mirror: { type: "mirror", name: "Looking Glass", tip: "Flick it away: it turns a word back to front", omen: `<ellipse cx="32" cy="34" rx="27" ry="20" fill="#2f6f86" stroke="#c9f0f6" stroke-width="3"/><ellipse cx="32" cy="34" rx="17" ry="11" fill="none" stroke="#8fd0e8" stroke-width="2"/><path d="M12 42 L18 24 L24 42 M14 36 H22 M52 42 L46 24 L40 42 M50 36 H42" fill="none" stroke="#fff6e6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 12 V56" stroke="#ffd36b" stroke-width="2.5" stroke-dasharray="4 4"/>` }
             },
-            seep: "hop", seepSays: ["One of your letters hopped away", "One of your letters hopped away"],
+            seep: "tumble",
             fx: { burst: ["#e3a35a", "#c8681c", "#ffd36b"], dark: ["#6e4429", "#9dbf4a", "#3a2a14"], shape: "leaf", tendril: ["rgba(110,68,41,.4)", "#b9773e", "#ffd36b"], shaft: "255,226,170", shaftEdge: "200,130,60", flash: "#c8681c" },
             sfx: "hollow",
             lines: {
@@ -436,7 +431,7 @@ export function startCorruption() {
         if (!p) return false;
         if (KINDS[type]) return KINDS[type].can ? !!KINDS[type].can() : true;
         if (type === "whisper" || type === "seal") return emptyCells().filter(([r, c]) => !blockAt(r, c)).length > 0;
-        if (type === "bubbles" || type === "stash") return looseCells().length > 0;
+        if (type === "bubbles") return looseCells().length > 0;
         if (type === "current") return !!currentRow();
         return true;
     }
@@ -454,7 +449,6 @@ export function startCorruption() {
             if (Math.random() < 0.5) say(U.pick(T.lines.beaten));
         } else {
             if (i.sting) sting(t);
-            if (i.type === "stash") sinkAway(t);
             if (KINDS[i.type] && KINDS[i.type].fail) KINDS[i.type].fail(t, i);
             if (i.type === "current") drift(t);
             add(i.cost, `${i.name} fed the ${T.label.toLowerCase()}`);
@@ -471,13 +465,6 @@ export function startCorruption() {
         Game.markBossChanges(before);
         const el = cellAt(r, c);
         if (el) { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n: 10, colors: info(t.kind).colors, shape: T.fx.shape, speed: [60, 200], gravity: 200, life: [0.4, 0.8], size: [2, 5] }); U.restart(el, "shake"); }
-    }
-    // a sinking letter that wasn't pulled out is gone
-    function sinkAway(t) {
-        if (g().letters[t.r][t.c] !== t.letter) return;
-        const before = snapshot();
-        Game.setLetters([[t.r, t.c, ""]]);
-        Game.markBossChanges(before);
     }
     // ignored: the current carries the row's loose letters one along
     function drift(t) {
@@ -597,13 +584,6 @@ export function startCorruption() {
             Object.assign(t, { el, r, c });
         },
         dim(t, i) { document.querySelector(".board-area").classList.add(i.cls, "cw-dimmed"); t.from = performance.now(); },
-        pile(t, i) {
-            const el = piece("cw-pile " + i.cls, i.art + `<b>${i.hits}</b>`);
-            el.style.left = Math.random() < 0.5 ? "0" : "50%";
-            el.style.top = Math.random() < 0.5 ? "0" : "50%";
-            clicker(t, i, el, `${i.name}: click it ${i.hits} times`, () => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n: 8, colors: ["#c8681c", "#e3a35a", "#8a5a2b"], shape: "leaf", speed: [80, 220], gravity: 200, life: [0.5, 0.9], size: [4, 7] }); });
-            t.el = el;
-        },
         bubbles(t, i) {
             const spots = looseCells().sort(() => Math.random() - 0.5).slice(0, i.n);
             t.els = spots.map(([r, c]) => {
@@ -617,15 +597,6 @@ export function startCorruption() {
                 });
                 return el;
             });
-        },
-        stash(t, i) {
-            const [r, c] = U.pick(looseCells()), cell = cellAt(r, c), letter = g().letters[r][c];
-            cell.classList.add("cw-stashed");
-            const el = piece("cw-stash-nut " + i.cls, i.art + `<em>${letter}</em><b>${i.hits}</b>`);
-            const hop = () => { el.style.left = U.rand(6, 72).toFixed(0) + "%"; el.style.top = U.rand(6, 72).toFixed(0) + "%"; };
-            hop();
-            clicker(t, i, el, `${i.name}: click it ${i.hits} times to get your letter back`, hop);
-            Object.assign(t, { el, r, c, cell, letter });
         },
         current(t, i) {
             const { r } = currentRow(), n = g().puzzle.size;
@@ -643,9 +614,7 @@ export function startCorruption() {
         chain(t, i) { if (t.li) { t.li.classList.remove(i.cls, "cw-bound"); t.li.removeEventListener("click", t.click, true); } },
         seal(t) { if (t.el) t.el.remove(); },
         dim(t, i) { const a = document.querySelector(".board-area"); a.classList.remove(i.cls, "cw-dimmed"); (a as any).style.removeProperty("--dim"); },
-        pile(t) { if (t.el) t.el.remove(); },
         bubbles(t) { (t.els || []).forEach((el: HTMLElement) => el.remove()); },
-        stash(t) { if (t.el) t.el.remove(); if (t.cell) t.cell.classList.remove("cw-stashed"); },
         current(t) { if (t.el) t.el.remove(); if (t.band) t.band.remove(); },
     };
     function burst(el, colors) {
@@ -714,21 +683,10 @@ export function startCorruption() {
         const before = snapshot(), sets = [];
         const words = [...st.puzzle.across, ...st.puzzle.down].map(e => Game.cellsOf(e).filter(([r, c]) => loose.some(([r2, c2]) => r2 === r && c2 === c))).filter(cs => new Set(cs.map(([r, c]) => st.letters[r][c])).size >= 2);
         const swap = T.seep === "swap" ? words.length > 0 : T.seep === "corrupt" && words.length && Math.random() < 0.35;
-        // hop: a letter jumps to an empty square beside it
-        const blank = new Set(emptyCells().filter(([r, c]) => !blockAt(r, c)).map(([r, c]) => r + "," + c));
-        const hops = T.seep !== "hop" ? [] : loose.flatMap(([r, c]) => [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]].filter(([y, x]) => blank.has(y + "," + x)).map(to => [[r, c], to]));
-        if (hops.length) {
-            const [[r, c], [y, x]] = U.pick(hops);
-            sets.push([y, x, st.letters[r][c]], [r, c, ""]);
-            note(T.seepSays[0], "bad");
-        } else if (swap) {
+        if (swap) {
             const cs = U.pick(words), [a] = cs.splice(Math.floor(Math.random() * cs.length), 1), b = U.pick(cs.filter(([r, c]) => st.letters[r][c] !== st.letters[a[0]][a[1]]));
             sets.push([a[0], a[1], st.letters[b[0]][b[1]]], [b[0], b[1], st.letters[a[0]][a[1]]]);
             note(T.seepSays[1], "bad");
-        } else if (T.seep === "take" || T.seep === "hop") {
-            const [r, c] = U.pick(loose);
-            sets.push([r, c, ""]);
-            note(T.seepSays[0], "bad");
         } else {
             const [r, c] = U.pick(loose), now = st.letters[r][c], right = st.puzzle.solution[r][c];
             let ch = wrongFor(right);
@@ -753,7 +711,6 @@ export function startCorruption() {
             return opts.length ? opts.sort((a, b) => b.length - a.length + Math.random() - 0.5)[0] : [];
         }
         const open = list => list.filter(([r, c]) => !Game.isLocked(r, c) && !blockAt(r, c)).sort(() => Math.random() - 0.5);
-        if (type === "scatter") return open(emptyCells()).slice(0, 4);
         if (type === "flood") return open(allCells().filter(([r]) => r >= st.puzzle.size - Math.ceil(st.puzzle.size / 3)));
         const n = st.puzzle.size, lines = [];
         // a line: the row or column (or either) with the most of your loose letters
@@ -764,7 +721,7 @@ export function startCorruption() {
         return lines.sort((a, b) => b.length - a.length)[0] || [];
     }
     function windUp() {
-        const options = lvl(T.spellLevels).filter((k) => k !== s.lastSpell).map((k: number) => [k, aim(T.spells[k].type)]).filter(([k, t]) => t.length >= (SPELLS[T.spells[k].type] ? SPELLS[T.spells[k].type].min : ["scramble", "scatter"].includes(T.spells[k].type) ? 2 : 1));
+        const options = lvl(T.spellLevels).filter((k) => k !== s.lastSpell).map((k: number) => [k, aim(T.spells[k].type)]).filter(([k, t]) => t.length >= (SPELLS[T.spells[k].type] ? SPELLS[T.spells[k].type].min : T.spells[k].type === "scramble" ? 2 : 1));
         if (!options.length) return;
         const [kind, targets] = U.pick(options), sp = T.spells[kind];
         s.lastSpell = kind;
@@ -817,11 +774,6 @@ export function startCorruption() {
     }
     // the spells that do more than change letters: each gets the squares it aimed at
     const SPECIAL = {
-        scatter(targets) {
-            const st = g(), before = snapshot();
-            Game.setLetters(targets.filter(([r, c]) => !st.letters[r][c]).map(([r, c]) => [r, c, wrongFor(st.puzzle.solution[r][c])]));
-            Game.markBossChanges(before);
-        },
         flood(targets) {
             drain();
             for (const [r, c] of targets) block(r, c, "cw-flooded", "Under water until it drains: finish a word to drain it", 0);
@@ -919,8 +871,6 @@ export function startCorruption() {
         if (w && letter === w.letter) { end(w, false); add(4, "You fell for it"); say(T.lines.listened); return; }
         if (w) end(w, true);                                  // you typed your own letter over it
         for (const t of [...s.tricks]) { const k = KINDS[info(t.kind).type]; if (k && k.typed) k.typed(t, row, col, letter); }
-        const stashed = s.tricks.find(t => info(t.kind).type === "stash" && t.r === row && t.c === col);
-        if (stashed) dismiss(stashed);                        // a new letter there: nothing left to carry off
         if (letter !== p.solution[row][col]) add(B().wrong);
     });
     // a word that's just become all right (typed, corrected or filled by an item) pushes the meter back, once

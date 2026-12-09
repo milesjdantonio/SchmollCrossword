@@ -148,17 +148,12 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 .cw-down { top: -22%; animation: rw-fall var(--dur, 9s) linear forwards; }
 .cw-up { top: 105%; animation: cw-rise var(--dur, 9s) linear forwards; }
 .cw-across { left: -18%; translate: 0 -50% 44px; animation: cw-cross var(--dur, 9s) linear forwards; }
-.cw-roll { left: 0; translate: 0 -50% 44px; animation: cw-roll calc(var(--dur, 9s) / 3) ease-in-out infinite alternate; }
 @keyframes rw-fall { to { top: 105%; } }
 @keyframes cw-rise { to { top: -30%; } }
 @keyframes cw-cross { to { left: 105%; } }
-@keyframes cw-roll { to { left: calc(100% - var(--cell, 20%)); } }
 .rw-feather { width: 26%; aspect-ratio: 1 / 2.6; filter: drop-shadow(0 6px 10px rgba(20, 6, 46, .6)) drop-shadow(0 0 6px rgba(155, 107, 255, .6)); }
 .rw-feather svg { animation: rw-sway 2.2s ease-in-out infinite alternate; transform-origin: 50% 10%; }
 @keyframes rw-sway { from { transform: rotate(-24deg) translateX(-12%); } to { transform: rotate(20deg) translateX(14%); } }
-.cw-nut { width: var(--cell, 20%); aspect-ratio: 1; filter: drop-shadow(0 4px 4px rgba(40, 20, 4, .55)); }
-.cw-nut svg { animation: cw-spin .9s linear infinite; }
-@keyframes cw-spin { to { transform: rotate(360deg); } }
 .cw-jelly { width: 16%; aspect-ratio: 40 / 64; filter: drop-shadow(0 0 10px rgba(240, 150, 255, .8)); }
 .cw-jelly svg { animation: cw-pulse 1s ease-in-out infinite alternate; transform-origin: 50% 20%; }
 @keyframes cw-pulse { from { transform: scale(1, 1); } to { transform: scale(1.12, .86); } }
@@ -168,33 +163,27 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 .rw-whisper { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; color: #b48cff; font: italic 700 1em var(--font-cell, serif); text-shadow: 0 0 10px rgba(155, 107, 255, .9); animation: rw-whisper 1.6s ease-in-out infinite; }
 @keyframes rw-whisper { 50% { opacity: .45; transform: scale(.94); } }
 
-/* something over the clue lists: a glare, chatter, an ink cloud, a sandstorm, smoke (click the boss's window) */
+/* something over the clue lists: a glare, an ink cloud, a sandstorm, smoke (click the boss's window) */
 .clues.cw-cover { position: relative; }
 .clues.cw-cover::after, #clue-bar.cw-cover .cb-text::after { content: ""; position: absolute; inset: 0; z-index: 8; border-radius: inherit; pointer-events: none; }
 .clues.rw-glare::after, #clue-bar.rw-glare .cb-text::after {
     background: linear-gradient(100deg, transparent 0%, rgba(255, 250, 230, .96) 30%, rgba(255, 246, 216, .98) 50%, rgba(255, 250, 230, .96) 70%, transparent 100%);
     background-size: 240% 100%; animation: rw-glare 2.4s ease-in-out infinite; }
 @keyframes rw-glare { from { background-position: 140% 0; } to { background-position: -40% 0; } }
-.clues.cw-chatter::after, #clue-bar.cw-chatter .cb-text::after { background: repeating-linear-gradient(135deg, rgba(84, 52, 22, .94) 0 22px, rgba(98, 62, 28, .94) 22px 44px); }
-.clues.cw-chatter::before { content: "CHK! CHK-CHK! MINE! CHK! ALL MINE! CHK-CHK! MINE! CHK! CHK-CHK! HOARD! CHK! MINE! CHK-CHK! CHK! MINE! CHK-CHK! ALL MINE!";
-    position: absolute; inset: 0; z-index: 9; overflow: hidden; padding: 18px 22px; color: #ffe3b0; font: 1.25rem/2.1 "Patua One", serif; letter-spacing: .04em; word-spacing: .5em; text-align: center;
-    text-shadow: 0 2px 0 #3a2210; pointer-events: none; rotate: -4deg; animation: cw-chatter .3s steps(2) infinite; }
-@keyframes cw-chatter { to { transform: translate(2px, -1px); } }
 .clues.cw-ink::after, #clue-bar.cw-ink .cb-text::after { background: radial-gradient(circle at 30% 30%, rgba(8, 10, 24, .96) 0 30%, transparent 46%), radial-gradient(circle at 70% 55%, rgba(8, 10, 24, .96) 0 34%, transparent 50%), radial-gradient(circle at 35% 82%, rgba(8, 10, 24, .95) 0 28%, transparent 44%), rgba(10, 20, 40, .7); animation: cw-ink 3s ease-in-out infinite alternate; }
 @keyframes cw-ink { to { filter: blur(2px); transform: scale(1.03); } }
 @keyframes cw-storm { to { background-position: -120px 30px; } }
 
 
-/* something over one clue: chains, sap, a net, sand, soot (click it) */
+/* something over one clue: chains, a net, sand, soot (click it) */
 .clues li.cw-bound { position: relative; }
 .clues li.cw-bound .clue-text { filter: blur(5px); }
 .clues li.cw-bound::after, #clue-bar.cw-bound .cb-text::after { content: ""; position: absolute; inset: 2px 0; border-radius: 8px; pointer-events: none; }
 .clues li.rw-chained::after, #clue-bar.rw-chained .cb-text::after {
     background: repeating-linear-gradient(28deg, transparent 0 7px, rgba(232, 198, 106, .95) 7px 10px, transparent 10px 15px), repeating-linear-gradient(-28deg, transparent 0 7px, rgba(201, 144, 47, .9) 7px 10px, transparent 10px 15px);
     box-shadow: 0 0 10px rgba(232, 198, 106, .6); }
-.clues li.cw-sap::after, #clue-bar.cw-sap .cb-text::after { background: linear-gradient(180deg, rgba(255, 190, 70, .85), rgba(200, 120, 30, .92)); box-shadow: inset 0 3px 6px rgba(255, 255, 220, .7), 0 4px 0 rgba(160, 90, 20, .6); border-radius: 10px 10px 14px 14px; }
 .clues li.cw-net::after, #clue-bar.cw-net .cb-text::after { background: repeating-linear-gradient(45deg, transparent 0 8px, rgba(240, 230, 200, .95) 8px 10px), repeating-linear-gradient(-45deg, transparent 0 8px, rgba(240, 230, 200, .95) 8px 10px), rgba(20, 70, 100, .45); }
-.clues li.rw-shake, .rw-seal.rw-shake, .cw-pile.rw-shake, .rw-block.rw-shake, .cw-anchor.rw-shake, .cw-stash-nut.rw-shake { animation: shake .35s; }
+.clues li.rw-shake, .rw-seal.rw-shake, .rw-block.rw-shake, .cw-anchor.rw-shake { animation: shake .35s; }
 
 /* a sealed square (click it; you can't type there) */
 .rw-seal { position: absolute; inset: 6%; z-index: 7; display: grid; place-items: center; animation: rw-seal-in .5s cubic-bezier(.2, 1.6, .4, 1); filter: drop-shadow(0 0 8px var(--cw-trim-b)); }
@@ -205,16 +194,10 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 
 /* the board dims, sways, shimmers or floods (finish a word) */
 .board-area.rw-dim #board { filter: brightness(calc(1 - var(--dim, 0) * .82)) saturate(calc(1 - var(--dim, 0) * .7)); transition: filter .3s; }
-.board-area.cw-dusk #board { filter: brightness(calc(1 - var(--dim, 0) * .8)) sepia(calc(var(--dim, 0) * .6)); transition: filter .3s; }
 .board-area.cw-riptide #board { animation: cw-sway 1.8s ease-in-out infinite; }
 @keyframes cw-sway { 25% { transform: translateX(calc(var(--dim, 0) * -16px)) rotate(calc(var(--dim, 0) * -2.5deg)); } 75% { transform: translateX(calc(var(--dim, 0) * 16px)) rotate(calc(var(--dim, 0) * 2.5deg)); } }
 
 
-/* a pile over a quarter of the board (click it) */
-.cw-pile { position: absolute; z-index: 20; width: 50%; height: 50%; display: grid; place-items: center; animation: cw-pile-in .5s cubic-bezier(.2, 1.4, .4, 1); filter: drop-shadow(0 6px 8px rgba(40, 20, 4, .45)); }
-.cw-pile svg { position: absolute; inset: -6%; width: 112%; height: 112%; }
-.cw-pile b { position: relative; padding: 2px 9px; border-radius: 12px; background: rgba(58, 34, 14, .85); color: #fff3e0; font: 900 .9rem "Patua One", serif; }
-@keyframes cw-pile-in { from { transform: translateY(-40%) scale(.6); opacity: 0; } }
 /* bubbles over your letters (pop each one) */
 .cw-bubble { position: absolute; inset: 4%; z-index: 7; border-radius: 50%; background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, .95) 0 10%, rgba(200, 240, 255, .55) 22%, rgba(95, 208, 232, .45) 60%, rgba(42, 143, 214, .6));
     box-shadow: inset 0 0 0 2px rgba(220, 250, 255, .9), 0 0 10px rgba(95, 208, 232, .7); animation: cw-bubble 1.6s ease-in-out var(--d, 0s) infinite alternate; }
@@ -224,18 +207,12 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 #board .cell.cw-tug .ltr { animation: none; }
 
 /* ---- each world's own tricks ---- */
-/* the Hollow: a letter carried off in an acorn that hops about the board */
-#board .cell.cw-stashed .ltr { opacity: .08; }
-#board .cell.cw-stashed { box-shadow: inset 0 0 0 3px #b9773e; }
-.cw-stash-nut { position: absolute; z-index: 25; width: 22%; max-width: 92px; aspect-ratio: 1; display: grid; place-items: center; transition: left .25s, top .25s; filter: drop-shadow(0 6px 6px rgba(40, 20, 4, .55)); animation: rw-omen-bob .7s ease-in-out infinite alternate; }
-.cw-stash-nut svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cw-stash-nut em { position: relative; margin-top: 18%; color: #fff6e6; font: normal 900 1.5rem "Patua One", serif; text-shadow: 0 2px 2px #3a2210; }
-.cw-stash-nut b, .cw-anchor b { position: absolute; right: -2px; bottom: -2px; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #2a1d10; color: #fff6e6; font: 800 .75rem "Nunito", sans-serif; }
 /* Atlantis: a current along a row, held by an anchor */
 .rw-band { position: absolute; z-index: 8; overflow: hidden; pointer-events: none; border-radius: 8px; }
 .rw-band::before { content: ""; position: absolute; }
 .cw-current { box-shadow: inset 0 0 0 2px rgba(191, 232, 255, .95), 0 0 14px rgba(95, 208, 232, .8); background: rgba(42, 143, 214, .18); }
 .cw-current::before { top: 0; bottom: 0; left: -60px; right: 0; background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(220, 248, 255, .5) 22px 28px, transparent 28px 33px); animation: cw-flow .7s linear infinite; }
+.cw-anchor b { position: absolute; right: -2px; bottom: -2px; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #2a1d10; color: #fff6e6; font: 800 .75rem "Nunito", sans-serif; }
 @keyframes cw-flow { to { transform: translateX(60px); } }
 .cw-anchor { position: absolute; z-index: 26; left: -48px; translate: 0 -50%; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #0b3d5e; box-shadow: 0 0 0 3px #bfe8ff, 0 4px 10px rgba(0, 20, 40, .6); }
 .cw-anchor svg { width: 74%; height: 74%; }
@@ -257,8 +234,8 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 }
 @media (prefers-reduced-motion: reduce) {
     .cw-down, .cw-up, .cw-across { animation-duration: calc(var(--dur, 9s) * 1.5); }
-    .rw-shine, .rw-whisper, .rw-seal svg, .rift-danger .rift-vignette, .rift-watch.danger, .cw-nut svg, .cw-jelly svg, .rw-bub, .cw-bubble,
-    .board-area.cw-riptide #board, .clues.cw-chatter::before, .cw-current::before, .cw-stash-nut { animation: none; }
+    .rw-shine, .rw-whisper, .rw-seal svg, .rift-danger .rift-vignette, .rift-watch.danger, .cw-jelly svg, .rw-bub, .cw-bubble,
+    .board-area.cw-riptide #board, .cw-current::before { animation: none; }
 }
 
 /* ---- the seep and the spells ---- */
@@ -273,8 +250,7 @@ html[data-motion="lite"] .rw-shine,
 html[data-motion="lite"] .rw-glare,
 html[data-motion="lite"] .rw-tear-glow,
 html[data-motion="lite"] .rift-watch.danger,
-html[data-motion="lite"] #board .cell.rw-aim,
-html[data-motion="lite"] .cw-roll { animation: none !important; }
+html[data-motion="lite"] #board .cell.rw-aim { animation: none !important; }
 /* the omen: click it before its ring runs out */
 .rw-omen { position: absolute; z-index: 46; width: 68px; height: 68px; translate: -50% -50% 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
     background: radial-gradient(circle, rgba(var(--cw-omen-bg), .92) 0 55%, rgba(var(--cw-omen-bg), 0) 72%); filter: drop-shadow(0 0 12px rgba(var(--cw-aim-rgb), .9));
@@ -298,7 +274,89 @@ html[data-motion="lite"] .cw-roll { animation: none !important; }
 #clue-bar:is(.cw-cover, .cw-bound) .cb-text { position: relative; min-height: 2.4em; }
 #clue-bar.cw-cover .cb-text::after, #clue-bar.cw-bound .cb-text::after { content: ""; position: absolute; inset: 0; z-index: 8; border-radius: 8px; pointer-events: none; }
 #clue-bar.cw-bound .cb-text { color: transparent; text-shadow: 0 0 9px var(--ink, #333); cursor: pointer; }
-#clue-bar.cw-chatter .cb-text::after { content: "CHK! CHK-CHK! MINE! CHK!"; display: grid; place-items: center; overflow: hidden; color: #ffe3b0; font: 1.1rem "Patua One", serif; text-shadow: 0 2px 0 #3a2210; }
+
+/* ---- The Great Hollow's own tricks (js/corruption-hollow.js) ---- */
+/* (the level's board is a 3D stack with the typed word lifted: these sit above it) */
+.rw-piece[class*="ch-"] { translate: 0 0 44px; touch-action: none; -webkit-user-select: none; user-select: none; }
+#board .cell.ch-home { box-shadow: inset 0 0 0 3px #e3a35a; }
+/* the magpie and the slingshot */
+.ch-hunt { position: absolute; inset: 0; z-index: 44; pointer-events: none; cursor: default; }
+.ch-bird { position: absolute; left: 0; top: 3%; width: clamp(66px, 23%, 106px); filter: drop-shadow(0 7px 7px rgba(24, 12, 2, .5)); }
+.ch-bird .ch-flip { display: block; }
+.ch-bird svg { display: block; width: 100%; overflow: visible; }
+.ch-bird .ch-wing { transform-origin: 42px 27px; animation: ch-flap .26s ease-in-out infinite alternate; }
+@keyframes ch-flap { from { transform: rotate(14deg); } to { transform: rotate(-30deg) scaleY(.75); } }
+.ch-bird b { position: absolute; left: 50%; top: 82%; margin-left: -13px; width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; background: #fff3d6; color: #3a2210; box-shadow: 0 0 0 2px #4a2e14; font: 900 1rem "Patua One", serif; rotate: -8deg; }
+.ch-sling { position: absolute; left: 50%; bottom: 0; width: 80px; height: 96px; margin-left: -40px; padding: 0; border: 0; background: none; pointer-events: auto; cursor: grab; touch-action: none; filter: drop-shadow(0 5px 6px rgba(24, 12, 2, .5)); animation: ch-pop .45s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+.ch-sling > svg { position: absolute; inset: 0; width: 80px; height: 96px; overflow: visible; }
+.ch-bands path { fill: none; stroke: #b4372a; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ch-pouch { position: absolute; left: 20px; top: 4px; width: 40px; }
+.ch-pouch svg { display: block; width: 100%; overflow: visible; }
+.ch-sling small { position: absolute; left: 50%; bottom: -2px; translate: -50% 0; padding: 1px 8px; border-radius: 999px; background: #3a2210; color: #ffe3b0; box-shadow: 0 0 0 1.5px #e3a35a; font: 800 .65rem "Nunito", sans-serif; }
+.ch-aim { position: absolute; left: 40px; top: 14px; width: 130px; border-top: 3px dashed rgba(255, 240, 200, .95); transform-origin: 0 50%; filter: drop-shadow(0 0 3px #3a2210); pointer-events: none; }
+.ch-shot { position: absolute; left: 33px; top: 7px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #eef3f6, #6f7981 70%); box-shadow: 0 0 0 2px #2f363d; pointer-events: none; }
+.ch-aim[hidden], .ch-shot[hidden] { display: none; }
+@keyframes ch-pop { from { transform: translateY(60%) scale(.4); opacity: 0; } }
+/* moss over your squares */
+.ch-moss { position: absolute; inset: -3%; z-index: 7; cursor: grab; animation: ch-grow .5s cubic-bezier(.2, 1.5, .4, 1) backwards; filter: drop-shadow(0 3px 3px rgba(20, 30, 4, .55)); }
+.ch-moss svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes ch-grow { from { transform: scale(0) rotate(-70deg); } }
+/* the branch */
+.ch-perch { position: absolute; left: 3%; right: 3%; bottom: 3%; z-index: 44; height: 112px; border-radius: 16px; background: linear-gradient(rgba(40, 24, 8, .9), rgba(58, 36, 12, .94)); box-shadow: 0 0 0 2px #c08a52, 0 8px 18px rgba(20, 10, 0, .5); animation: ch-pop .45s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.ch-perch p { position: absolute; left: 0; right: 0; top: 4px; margin: 0; text-align: center; color: #ffe3b0; font: .8rem "Patua One", serif; letter-spacing: .04em; }
+.ch-limb { position: absolute; left: 0; right: 0; top: 50px; height: 24px; transition: transform .12s linear; }
+.ch-limb > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ch-mouse { position: absolute; bottom: 16px; width: 46px; margin-left: -23px; }
+.ch-mouse svg { display: block; width: 100%; overflow: visible; animation: ch-scurry .3s ease-in-out infinite alternate; }
+@keyframes ch-scurry { to { transform: translateY(-3px) rotate(3deg); } }
+.ch-stone { position: absolute; top: 8px; width: 46px; height: 46px; margin-left: -23px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+.ch-stone svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ch-trunk { position: absolute; left: 50%; top: 66px; width: 14px; height: 36px; margin-left: -7px; border-radius: 4px; background: linear-gradient(90deg, #4a2e14, #8a5a2b, #4a2e14); pointer-events: none; z-index: -1; }
+.ch-level { position: absolute; left: 12px; right: 12px; bottom: 5px; height: 5px; border-radius: 3px; overflow: hidden; background: rgba(0, 0, 0, .45); }
+.ch-level i { display: block; height: 100%; background: linear-gradient(90deg, #9dbf4a, #eaff9a); transform-origin: 0 50%; transform: scaleX(0); }
+.ch-perch.steady { box-shadow: 0 0 0 3px #bff59a, 0 0 18px rgba(191, 245, 154, .7); }
+/* the silk tangle */
+.ch-web { position: absolute; left: 6%; right: 6%; top: 5%; z-index: 44; padding: 6px 0 8px; cursor: default; border-radius: 16px; background: radial-gradient(circle at 50% 40%, rgba(66, 46, 80, .97), rgba(30, 20, 38, .97)); box-shadow: 0 0 0 2px #c9b8dc, 0 10px 22px rgba(10, 4, 16, .55); animation: ch-pop .45s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.ch-web p { margin: 0 0 5px; text-align: center; color: #f3ecff; font: .85rem "Patua One", serif; }
+.ch-web p b { color: #ffe08a; font-size: 1.15em; }
+.ch-strands { position: relative; height: clamp(140px, 26vh, 200px); }
+.ch-strands svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ch-strands path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ch-shade { stroke: rgba(14, 6, 20, .9); stroke-width: 7; }
+.ch-thread { stroke: #eef0fa; stroke-width: 2.5; }
+.ch-thread.right { stroke: #bff59a; stroke-width: 4.5; }
+.ch-thread.wrong { stroke: #ff8a7a; stroke-width: 4.5; }
+.ch-tag { position: absolute; top: 0; width: 30px; height: 30px; margin-left: -15px; border-radius: 8px; display: grid; place-items: center; background: #fff3d6; color: #3a2210; box-shadow: 0 0 0 2px #b9773e; font: 900 1.05rem "Patua One", serif; }
+.ch-knots { display: flex; }
+.ch-knots button { flex: none; width: 46px; height: 46px; margin: 0 calc(100% / 6 - 23px); padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: radial-gradient(circle, #fff 0 20%, #c9c2dc 22% 38%, #8f80a8 40% 52%, #e9e4f6 54% 64%, rgba(255, 255, 255, 0) 66%); }
+.ch-knots button.right { box-shadow: 0 0 0 3px #bff59a, 0 0 14px #bff59a; }
+.ch-knots button.wrong { box-shadow: 0 0 0 3px #ff8a7a; }
+.ch-spider { position: absolute; right: -8px; top: -16px; width: 44px; pointer-events: none; animation: ch-dangle 1.4s ease-in-out infinite alternate; transform-origin: 50% -30px; }
+.ch-spider svg { display: block; width: 100%; overflow: visible; }
+@keyframes ch-dangle { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+/* the owl */
+.ch-owl { position: absolute; right: -3%; top: -5%; z-index: 44; width: clamp(90px, 25%, 138px); display: flex; flex-direction: column; align-items: center; pointer-events: none; cursor: default; animation: ch-swoop .6s cubic-bezier(.2, 1.4, .4, 1) backwards; filter: drop-shadow(0 8px 10px rgba(16, 8, 0, .6)); }
+@keyframes ch-swoop { from { transform: translate(60%, -80%) rotate(24deg); opacity: 0; } }
+.ch-owl-pic { display: block; width: 100%; transition: transform .25s cubic-bezier(.2, 1.6, .4, 1); }
+.ch-owl-pic svg { display: block; width: 100%; overflow: visible; }
+.ch-owl .ch-open { opacity: 0; }
+.ch-owl small { margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: rgba(40, 24, 8, .94); color: #ffe3b0; box-shadow: 0 0 0 1.5px #c08a52; font: .75rem "Patua One", serif; white-space: nowrap; }
+.ch-owl[data-state="stirring"] .ch-owl-pic { animation: ch-stir .28s ease-in-out infinite alternate; }
+@keyframes ch-stir { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.ch-owl[data-state="watching"] .ch-open { opacity: 1; }
+.ch-owl[data-state="watching"] .ch-shut-eyes { opacity: 0; }
+.ch-owl[data-state="watching"] .ch-owl-pic { transform: scale(1.2); }
+.ch-owl[data-state="watching"] small { background: #8a1e10; color: #fff; box-shadow: 0 0 0 2px #ffb81f; }
+html.ch-watched #board { outline: 4px solid #ffb81f; outline-offset: 3px; }
+/* the omen: flick it away */
+.rw-omen.ch-flick { touch-action: none; cursor: grab; transition: none; }
+.rw-omen.ch-flick::after { content: "Flick"; position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); padding: 1px 8px; border: 1.5px solid #ffe08a; border-radius: 999px; background: #3a2210; color: #ffe08a; font: 800 .65rem "Nunito", sans-serif; }
+.rw-omen.ch-flick.held, .rw-omen.ch-flick.ch-gone { animation: none; }
+.rw-omen.ch-flick.held::after, .rw-omen.ch-flick.ch-gone::after { opacity: 0; }
+.rw-omen.ch-flick.nudge { animation: shake .35s; }
+.rw-omen.ch-gone { pointer-events: none; }
+html[data-motion="lite"] .ch-mouse svg, html[data-motion="lite"] .ch-spider { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ch-bird .ch-wing, .ch-sling, .ch-moss, .ch-perch, .ch-web, .ch-owl, .ch-owl[data-state="stirring"] .ch-owl-pic, .ch-mouse svg, .ch-spider, .rw-omen.ch-flick.nudge { animation: none; } }
 
 /* ---- The Sunken Dunes' own tricks (js/corruption-dunes.js) ---- */
 .cd-ball { position: absolute; z-index: 43; aspect-ratio: 1; translate: 0 0; margin: 0; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
