@@ -436,6 +436,8 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
     .eb-kit { grid-template-columns: minmax(0, 1fr); }
     .eb-owner-hero { width: 84px; height: 84px; }
     .eb-list li { flex-wrap: wrap; }
+    .eb-btn, .eb-buy { min-height: 38px; }      /* (a finger: the shop buttons were 30 px, the skill chips 28) */
+    .eb-chip { min-height: 34px; display: inline-flex; align-items: center; }
 }
 @media (prefers-reduced-motion: reduce) {
     .ws-stop.next .ws-disc::after, .ws-hero > div, .ws-stage.deal .ws-stop, .ws-stage.deal .ws-road-done, .eb-book { animation: none; }
