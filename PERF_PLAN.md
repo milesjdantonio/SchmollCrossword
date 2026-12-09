@@ -412,3 +412,12 @@ All five are inside the budget (p95 <= 20, p99 <= 33). Garden and volcano read a
 | garden | 75 | 25 | 33 | 77 | 0 | 23 | over (p95) |
 
 The same run measured home idle at 28 fps and the island at 39 fps, so the machine was loaded: these fights read 5-6 ms worse at p95 than in my quieter runs (rift 17, cave 17, volcano and garden inside budget). All five have 0 long tasks. Run again on a quiet machine before treating the p95 overs as real.
+
+## Leaving mid-trick (frontend/scripts/leave-check.mjs)
+
+`node scripts/leave-check.mjs <out> corr:<world> heist:<world>:<parent> ...` counts live intervals, window/document listeners and rAF calls a second at home, with a trick or a heist cinematic up, and after leaving. Every run so far is clean (0 trick pieces and no overlay afterwards, 5 intervals and 69-70 listeners as at home, rAF back to about 120/s):
+
+- corruption: hollow, cave, overdrive, atlantis, dunes, rift
+- heists (skipped with Escape about 5 s in): hollow, cave, atlantis, dunes, overdrive
+
+The only listener that stays is a library's one-time `gamepadconnected` (added on first use, never again); the script ignores it.
