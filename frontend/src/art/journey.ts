@@ -225,10 +225,11 @@ export function startJourney() {
     function wisps(cells) {
         if (U.motion() !== "full") return;
         const g = goalSpot(), letters = Game.state.letters;
+        // read every square's position first, then write: reading between writes forces a layout per letter
+        const spots = cells.map(([r, c]) => { const cell = Game.cellEl(r, c); if (!cell || !letters[r] || !letters[r][c]) return null; const from = cell.getBoundingClientRect(); return [from.left + from.width / 2, from.top + from.height / 2]; });
         cells.forEach(([r, c], i) => {
-            const cell = Game.cellEl(r, c);
-            if (!cell || !letters[r] || !letters[r][c]) return;
-            const from = cell.getBoundingClientRect(), fx = from.left + from.width / 2, fy = from.top + from.height / 2;
+            if (!spots[i]) return;
+            const [fx, fy] = spots[i];
             const w = U.el("span", { class: "jr-wisp", text: letters[r][c], style: { left: fx + "px", top: fy + "px" } });
             document.body.append(w);
             const dx = g.sx - fx, dy = g.sy - fy;

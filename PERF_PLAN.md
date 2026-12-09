@@ -203,3 +203,11 @@ words so the win celebration does not count (my first runs finished the puzzle a
 elements. Paper boss 120 fps (style 59, layout 24, 15 canvases), Garden boss 120 fps (style 91, layout 49, 22 canvases). So
 Rainy City is the heaviest of the three but fine on a wide screen; the 10 fps at 4x slowdown on the phone run is the arena's 25
 canvases. Nothing to fix without a real phone number.
+
+## Garden typing: what was changed (2026-12-09)
+
+From the trace: each finished word forced a layout per letter in `wisps` (journey.js read a square's position, then
+added an element, for every letter). It now reads every position first and writes after (web and port). The finished-word
+ripple was already limited to squares within 5 of the word. The ripple's 3D lift (`translate: 0 -4px 20px`) and the Garden's
+grow animations remain the suspects for the rest of the typing drop; this PC's run-to-run spread (30 fps) is too wide to
+prove a swap helps, so the look was kept. Worth a re-trace on a quiet machine or real GPU.
