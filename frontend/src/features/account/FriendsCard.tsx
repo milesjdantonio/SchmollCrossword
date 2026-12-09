@@ -3,7 +3,7 @@ import { type FormEvent, useLayoutEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { screen } from "../../legacy/screen";
 import { statsPage } from "../stats/Stats";
-import { add, codes, type Friend, list, look, pretty, save } from "./friends";
+import { add, codes, type Friend, list, look, newCode, pretty, save } from "./friends";
 
 interface FriendsStore {
   /** Your own code ("" until the server has said). */
@@ -72,7 +72,7 @@ function FriendsCard() {
   return (
     <>
       <h2>Friends</h2>
-      <Yours code={mine} />
+      <Yours key={mine} code={mine} />
       <AddForm />
       {problem ? <p className="name-note bad" role="alert">{problem}</p> : null}
       {shown.length
@@ -115,7 +115,10 @@ function Yours({ code }: { code: string }) {
       {shared === "manual"
         ? <input className="fr-link" readOnly aria-label="Your invite link" value={link(code)} ref={box} />
         : <button type="button" className="btn small" disabled={!code} onClick={() => void share()}>{shared === "copied" ? "Link Copied" : "Copy Invite Link"}</button>}
-      <p className="fr-small">Anyone with your code can see the scores you post.</p>
+      <p className="fr-small">
+        {"Anyone with your code can see the scores you post. "}
+        {code ? <button type="button" className="link-btn fr-renew" onClick={() => void renew()}>New Code</button> : null}
+      </p>
     </div>
   );
 }
@@ -154,6 +157,18 @@ function AddForm() {
       <p className={"name-note" + (note?.bad ? " bad" : "")} aria-live="polite">{note?.text ?? ""}</p>
     </form>
   );
+}
+
+async function renew() {
+  const ok = await U.ask({ title: "New Friend Code?", text: "Your old code and invite links stop working. People who added you stop seeing your scores until you send them the new one.", yes: "New Code", no: "Keep" });
+  if (!ok) return;
+  try {
+    useFriends.setState({ mine: await newCode() });
+  } catch {
+    FX.toast({ icon: "⚠️", kicker: "FRIENDS", title: "Code Not Changed", text: "Couldn't reach the server. Try again later.", ms: 3600 });
+    return;
+  }
+  void draw();
 }
 
 async function remove(f: Friend) {

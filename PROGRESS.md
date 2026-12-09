@@ -11,8 +11,10 @@ REVIEW.md not listed here was passed.
 - [x] Campaign Atlas: the gray lines that go across are too much (built, not seen in a browser: the compass lines are half as many and much fainter)
 - [x] Islands: raise the resolution of the path (built, not seen in a browser: the island ground is painted at 1.5x)
 - [ ] Supercharged Glitch: its levels may need whole new intense tracks; the main menu's bar shows glitched for its 5 levels (the bar: built, not seen in a browser; the tracks are still to do)
-- [ ] Friends: just a friends list where you can remove friends, plus cycling your friend code
-- [ ] Puzzle of the Week: the Claude API takes over past June 20, 2027
+- [x] Friends: just a friends list where you can remove friends, plus cycling your friend code (removing was there;
+      New Code is new; not seen in a browser)
+- [x] Puzzle of the Week: the Claude API takes over past June 20, 2027 (`WeeklyMaker`; tested with a pretend maker, no
+      paid call made)
 - [x] Icons and banners: check each movement's axis (a spinning star turns on its own centre) (built, not seen in a browser: the star, the shooting star's sparks and the flame's embers)
 - [ ] A new song for Celestial Rift level 4
 - [ ] A new song for Rainy City level 3 (drop "Giant Steps but Smooth")
