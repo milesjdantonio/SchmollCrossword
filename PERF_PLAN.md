@@ -220,3 +220,12 @@ prove a swap helps, so the look was kept. Worth a re-trace on a quiet machine or
 - After: `ultimate.js` 110,234 B raw / 42,489 B gzip (-74% gzip). PixiJS and the page/sweep layer moved to `ultimate-art.js`: 428,856 B raw / 120,269 B gzip, fetched through `U.need` the first time an ultimate's meter reaches half (`art()` in `entry.ts`), so a fight that never gets that far never downloads it.
 - If the art script fails to load, `noLayer` is used and the ultimates still run (DOM view only).
 - Not yet looked at in a browser after the split; unit tests (68), typecheck, build and build.test pass.
+
+## Rainy City arena canvases (measured 2026-12-09, phone 390x667, 4x CPU throttle, test browser)
+
+- Canvases in the page during the Thunderhead fight: 19 (15 visible): world-bg 1, lair back 1, lair parts 10 (3 signs swing, 5 umbrellas tumble, 2 lightning bolts flash), arena fx 1, chaos 1, race-bar face 1, weather 2, fx-layer 1, mascot 1. (The "25" was not reproduced.)
+- fps while the machine was shared with another session's browser runs: 15-33 fps, and the same variant swung from 19 to 33 fps between two runs, so removing layers one by one told nothing reliable (no lair parts 28.8 vs base 17.7 in one run; contain/will-change, hiding the bolts, pausing or removing the lair animations all within noise in another run at ~15 fps).
+- Same protocol with the machine quiet: 120 fps, three runs in a row (120.2, 120.2, 119.9). So the 10 fps figure came from a loaded machine, not from the canvas count.
+- Tried and reverted: skipping the clear of the chaos canvas when no effect is alive. It cannot be shown to help, and it changes the drawing calls that `effects.test.ts` pins to the old site.
+- Not changed: the lair's parts. Each moves on its own clock, so merging them would change the look; they already hide when off-screen (`place()` in lairs.ts).
+- Next, as asked: `budget.mjs` over every boss arena and lair, when the test browser is free of other runs.
