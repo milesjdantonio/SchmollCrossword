@@ -86,7 +86,7 @@ Asked for while this was being built: use the new stack's rendering and physics,
 
 ## Dependencies
 
-Used: React, Zustand, PixiJS (its own file, only with `?pixi`). Installed for later steps: TanStack Query, Zod, GSAP,
+Used: React, Zustand; PixiJS and GSAP for the boss ultimates. Installed for later steps: TanStack Query, Zod,
 Howler, React Router (the game still routes by `#hash`; the old addresses must keep working).
 
 ## Review of the 2026-12-08 cloud run
@@ -114,7 +114,7 @@ the intro waits on the real audio clock), comparing the fight's numbers and the 
 ## Not verified
 
 Sound, real touch, animation (the comparison runs with reduced motion), a few small pixel differences on the legal
-pages and Home's quest card on a phone, `?pixi` under the CSP. Not deployed.
+pages and Home's quest card on a phone. Not deployed.
 
 ## Where things stand (2026-12-08, about 18:50)
 

@@ -18,8 +18,6 @@ hand yet. To look: `PORT=8090 mvn spring-boot:run`, then in `frontend/`
       level: the land should scroll, speed up as you type and surge on a finished word.
 - [ ] **Play a puzzle and a boss fight on the new build.** Scripted play and boss fights matched the old site, with sound
       off; typing feel, sound and touch need a person.
-- [ ] **GPU particles:** open with `?pixi&perf`, play a heavy boss fight and a win, then again with `?pixi=off&perf`.
-      Do they look the same, and is the frame time better? If yes to both, they can become the default.
 
 ## Videos made overnight (2026-12-05)
 

@@ -11,8 +11,8 @@ Checked on 2026-12-08 by reading the code. Nothing was run, installed or timed.
 | Supabase (`web/vendor/supabase`) | Yes: sign-in, loaded only when needed | **Keep.** |
 | React, React DOM | Yes | **Keep.** |
 | Zustand | Yes: 5 screens | **Keep.** |
-| GSAP | Only the knock-out demo page | **Decide after the trial.** Adopt, or remove. |
-| PixiJS | Only particles, only with `?pixi` | **Decide after timing it.** Adopt, or remove. |
+| GSAP | Yes: the boss ultimates | **Keep.** |
+| PixiJS | Yes: the boss ultimates | **Keep.** |
 | React Router | No | **Remove.** |
 | TanStack Query | No | **Remove.** |
 | Zod | No | **Remove.** |
@@ -24,7 +24,7 @@ Checked on 2026-12-08 by reading the code. Nothing was run, installed or timed.
 | Anything new | | **None now.** |
 
 **For animation and graphics:** what players see today is the game's own canvas, SVG and CSS, plus Rive and Motion.
-GSAP and PixiJS are installed but do nothing for players yet.
+GSAP and PixiJS draw the boss ultimates, and are downloaded only for a fight that can have one.
 
 ## Animation and graphics
 
@@ -54,15 +54,10 @@ GSAP and PixiJS are installed but do nothing for players yet.
   for commercial use too, plugins included, and forbids use in tools that compete with Webflow's animation builder.
   Read the page before shipping it. The game's MIT licence doesn't cover GSAP; keep its copyright header.
 
-### PixiJS: decide after timing it
-- **Where:** `rendering/particles/renderer.ts`, behind `?pixi`, off by default.
-- **For the game:** draws FX's particles on the graphics chip. `FX` still makes and moves them, so it can only speed up
-  the drawing.
-- **Download:** its own file, 113 KB gzipped (measured from the last build), only with the switch on.
+### PixiJS: used by the boss ultimates
+- **Where:** the ultimates' own script (`src/ultimate/`), downloaded only for a fight that can have one. The earlier
+  particle trial (`?pixi`) was removed.
 - **Licence:** MIT.
-- **Next step:** compare with `?perf` in a real browser and on a weak phone, during a boss fight and a big win. If it
-  isn't clearly smoother there, remove it. If it is, turn it on for the devices that gain. No such timing exists yet
-  that I have seen.
 
 ## The app
 
