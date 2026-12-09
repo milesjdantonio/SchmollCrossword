@@ -298,3 +298,10 @@ Budget: p95 <= 20 ms, p99 <= 33 ms, no long tasks. Measured with `node scripts/b
 
 - Boss-defeat finale (`ko` in web/js/bosses.js and frontend/src/art/bosses.ts; `.bk-*` in web/css/campaign.css): reworked and pushed. Cinematic bars, boss-coloured light leaking from the cracks, a straining boss, shards that hang and then fly (middle ones first), a rising spirit orb, letters of DEFEATED! dropping in. Transforms and opacity only; reduced motion hides the new layers. Looked at in the browser for rain (shatter) and space (crack); phone layout not looked at.
 - Secret-world reveals (heist.ts): the frames miles-0b captured (dunes, hollow) are already detailed, with several moving layers and a camera, at the level of the arrivals. The upgrade path is miles-0b's atmosphere layer (parallax groups and drifting motes) through `ATMO["heist-<secret>"]` in travel.ts, so I did not edit heist.ts.
+
+### Rift (Cursed Angel) fight bisect, measured with `Perf.report()` (headless, software compositing)
+
+Cumulative, one fight, 1366x860: base 54-57 fps p95 26 ms; chaos canvas hidden 68 fps p95 25; plus the lair's 15 moving parts removed 79 fps p95 17; plus lair and `.ba-fx` removed 77-79; plus the whole arena removed 91 fps p95 17. So the cost is spread evenly: the chaos canvas about 11 fps, the lair's parts about 11 (3 isles, 5 locks, 3 feathers and a glow, all animated canvases), the rest of the arena about 12.
+- Tried: hiding the chaos canvas while no effect is alive (`visibility`, like the FX layer does). The drawing calls are unchanged but `effects.test.ts` "sets off every arena the same" fails for space (its fingerprint changed), so it was reverted; the arena parity test pins this file.
+- Not done (changes the look, the user's call): fewer or lower-resolution rift lair parts (`soft: true` on the locks and isles), merging the five locks into fewer layers.
+- This browser has no GPU compositing, so the numbers overstate what a real GPU does; the p95 over budget (25 ms against 20) holds for rift only, with cave similar on the last run.
