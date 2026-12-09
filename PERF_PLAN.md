@@ -247,3 +247,17 @@ page needs it (a screenshot with `#world-bg` hidden loses the sky and meadow), s
 - Tried and reverted: skipping the clear of the chaos canvas when no effect is alive. It cannot be shown to help, and it changes the drawing calls that `effects.test.ts` pins to the old site.
 - Not changed: the lair's parts. Each moves on its own clock, so merging them would change the look; they already hide when off-screen (`place()` in lairs.ts).
 - Next, as asked: `budget.mjs` over every boss arena and lair, when the test browser is free of other runs.
+
+### State of the worker work (miles-c2, 2026-12-09)
+- Done and pushed: 19 worlds draw in the scene worker: arcade, candy, carnival, desert, garden, library, ocean, overdrive, rain, robot, sky, snow,
+  hollow, atlantis, dunes, cave, space, rift, volcano, squirrel (list: `frontend/src/art/scenes/worker-ids.ts`; paper and Classic stay on the page).
+  Space, rift and squirrel's helpers were moved out of their world files into `art/scenes/space-scene.ts`, `rift-scene.ts`, `squirrel-kit.ts`; the
+  world files import them. The volcano's eruption goes to the worker (`Worlds.toWorker`) and its crater position comes back (`workerLink`).
+- Files: `art/lazy/scene-worker.ts` (the worker), `effects/world-remote.ts` (page side, first-frame wait, 3 s fallback), hooks in `effects/worlds.ts`
+  (`build()`, `size()`, `syncRemote`), CSS `#world-bg-w` beside `#world-bg`, build mode `scene-worker` (vite.config.ts, package.json, page.mjs, assemble.mjs).
+- Checked in the browser (scripts/worlds-edge.mjs, worlds-smoke.mjs): a worker that throws -> page draws, no gap; Credits roll 35 s with the worker:
+  117 fps, p95 9 ms, one worker canvas, heap 40 -> 29 MB, 5 worlds cycled; the volcano erupts from the worker. The first-frame fallback for a worker that
+  starts but never answers FAILED in the first run (the page kept resetting its 3 s timer); fixed in the code, the re-check did not run.
+- Not done: re-running budget.mjs interleaved (BQ="&noworker" vs the worker, SLOW=4) for medians; Lite/Still were only smoke-tested for the first 12 worlds;
+  Safari/Firefox untested; paper moves last (13 ms/s). Typing on Deep Space and Garden levels (scripts/typing.mjs) not re-run with the worker.
+- tsc clean, vitest 433 passed (45 files).
