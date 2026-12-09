@@ -219,6 +219,12 @@ html[data-view="game"] #world-bg { filter: saturate(calc(.4 + var(--solve, 1) * 
     @keyframes jr-flick { to { scale: 1.35 .8; opacity: .8; } }
     .jr-spin { animation: jr-spin .5s linear infinite; }
     @keyframes jr-spin { to { rotate: 360deg; } }
+    .jr-leg { animation: jr-leg .46s ease-in-out infinite alternate; }
+    @keyframes jr-leg { from { rotate: -24deg; } to { rotate: 24deg; } }
+    .jr-nod { animation: jr-nod .92s ease-in-out infinite alternate; }
+    @keyframes jr-nod { from { rotate: -3deg; } to { rotate: 5deg; } }
+    .jr-tail { animation: jr-tail .7s ease-in-out infinite alternate; }
+    @keyframes jr-tail { from { rotate: -12deg; } to { rotate: 14deg; } }
     .jr-bubble { position: absolute; left: calc(8% + var(--x, 0px)); top: 20%; width: 9px; height: 9px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .8); animation: jr-bubble 2.4s ease-in infinite; animation-delay: var(--dl, 0s); }
     @keyframes jr-bubble { from { translate: 0 0; opacity: .9; } to { translate: -70px -150px; opacity: 0; scale: 1.8; } }
     /* what's under the traveller: rails, water, snow tracks, a neon line, rails over lava, or nothing at all */

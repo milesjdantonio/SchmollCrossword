@@ -39,6 +39,39 @@ export function startJourney() {
         book: `<path d="M90 192L34 178v-8l56 12 56-12v8z" fill="#7a3b2e" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M90 182L38 170v-6l52 12 52-12v6z" fill="#f6ecd2" stroke="${INK}" stroke-width="2"/>`,
         rocket: `<g transform="translate(0 16)"><g class="jr-flick" style="transform-origin:24px 158px"><path d="M24 144Q-22 158 24 172Q8 158 24 144Z" fill="#ffb21e"/><path d="M26 150Q0 158 26 166Z" fill="#fff3c4"/></g><path d="M24 138l-14-16h26zM24 178l-14 16h26z" fill="#e2483c" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
             `<path d="M24 136h96q40 6 54 22q-14 16-54 22H24z" fill="#f4f6fb" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M134 138q28 6 40 20q-12 14-40 20z" fill="#e2483c" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M46 136a44 54 0 0 1 88 0z" fill="rgba(190,235,255,.28)" stroke="#e8f8ff" stroke-width="3"/></g>`,
+        // the Sunken Dunes: a camel at a walk, its legs swinging, its neck nodding, its tail swishing
+        camel: (() => {
+            const leg = (x, d) => `<g class="jr-leg" style="transform-origin:${x}px 176px;animation-delay:${d}s"><path d="M${x} 174v28" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M${x} 174v26" stroke="#a8742f" stroke-width="5" stroke-linecap="round"/><ellipse cx="${x + 1}" cy="203" rx="6" ry="3" fill="#6a4420" stroke="${INK}" stroke-width="2"/></g>`;
+            return leg(52, -0.23) + leg(70, 0) + leg(120, -0.23) + leg(138, 0) +
+                `<g class="jr-tail" style="transform-origin:34px 160px"><path d="M36 160q-16 4-20 26" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M16 182q-6 8 0 12q6-4 0-12z" fill="#6a4420" stroke="${INK}" stroke-width="2"/></g>` +
+                `<path d="M70 156q8-24 24-24q16 0 22 24z" fill="#c9964e" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+                `<path d="M30 170q0-24 24-24h70q24 0 26 24q0 18-24 20H54q-24 0-24-20z" fill="#c9964e" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M42 182q40 8 90 0" fill="none" stroke="#a8742f" stroke-width="4" stroke-linecap="round"/>` +
+                `<path d="M72 150q20-10 42 0l-4 26H76z" fill="#c0392b" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M74 160h38M75 168h36" stroke="#ffd23f" stroke-width="3"/>` +
+                `<g class="jr-nod" style="transform-origin:138px 164px"><path d="M138 160q16-6 20-34q2-12 14-12" fill="none" stroke="${INK}" stroke-width="17" stroke-linecap="round"/><path d="M138 160q16-6 20-34q2-12 14-12" fill="none" stroke="#c9964e" stroke-width="11" stroke-linecap="round"/><ellipse cx="176" cy="112" rx="14" ry="9.5" fill="#c9964e" stroke="${INK}" stroke-width="3"/><circle cx="172" cy="108" r="2.4" fill="${INK}"/><circle cx="187" cy="113" r="1.6" fill="${INK}"/><path d="M164 104l-3-9 8 5z" fill="#a8742f" stroke="${INK}" stroke-width="2"/><path d="M158 120q2 6 8 7" fill="none" stroke="#e2573f" stroke-width="3" stroke-linecap="round"/></g>`;
+        })(),
+        // Neon Overdrive: a low neon car, glowing wheels turning, headlights flaring, thrusters flickering
+        car: (() => {
+            const wheel = cx => `<circle cx="${cx}" cy="187" r="15" fill="#12040e" stroke="#2bf0ff" stroke-width="4"/><g class="jr-spin" style="transform-origin:${cx}px 187px"><path d="M${cx - 10} 187h20M${cx} 177v20" stroke="#f6ff3a" stroke-width="3" stroke-linecap="round"/></g><circle cx="${cx}" cy="187" r="3.5" fill="#ff2a4d"/>`;
+            return `<ellipse cx="94" cy="203" rx="82" ry="6" fill="#f6ff3a" opacity=".3"/>` +
+                `<g class="jr-flick" style="transform-origin:10px 176px"><path d="M12 170Q-26 176 12 184Q2 177 12 170z" fill="#ff7a1a"/><path d="M12 173Q-8 177 12 181z" fill="#fff3c4"/></g>` +
+                `<path d="M14 168L2 144l36 14z" fill="#ff2a4d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+                `<path d="M12 186v-18q30-8 60-10l62-6q34 4 44 26l2 8z" fill="#7a0c2a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M20 176q70-12 150 0" fill="none" stroke="#f6ff3a" stroke-width="3.5" stroke-linecap="round"/><path d="M26 184h110" stroke="#2bf0ff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>` +
+                wheel(48) + wheel(142) +
+                `<path d="M120 154l16-24 6 24z" fill="rgba(160,240,255,.5)" stroke="#2bf0ff" stroke-width="2.5" stroke-linejoin="round"/>` +
+                `<g class="jr-flick" style="transform-origin:178px 176px"><path d="M178 170l40-12v36l-40-12z" fill="#f6ff3a" opacity=".3"/></g><ellipse cx="178" cy="176" rx="6" ry="4" fill="#f6ff3a" stroke="${INK}" stroke-width="2"/>`;
+        })(),
+        // Atlantis: a golden shell chariot drawn by a seahorse, its fin fluttering, its tail swishing, a turbine turning behind
+        shell: (() => {
+            const rib = (x) => `<path d="M90 196L${x} 148" stroke="#d9a93a" stroke-width="2.5"/>`;
+            return `<g class="jr-spin" style="transform-origin:22px 172px"><path d="M22 158v28M8 172h28M12 162l20 20M32 162l-20 20" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="172" r="4" fill="#1f8fb8"/></g>` +
+                `<path d="M90 198L26 160q0-22 28-26q14 8 36 0q22 8 36 0q28 4 28 26z" fill="#ffd9e0" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+                [40, 60, 90, 120, 140].map(rib).join("") + `<path d="M28 160q62 14 124 0" fill="none" stroke="#d9a93a" stroke-width="4" stroke-linecap="round"/><circle cx="90" cy="176" r="5" fill="#fff" stroke="${INK}" stroke-width="2"/>` +
+                `<path d="M170 164L148 168" stroke="#d9a93a" stroke-width="2.5"/>` +
+                `<g class="jr-tail" style="transform-origin:176px 198px"><path d="M178 190q-10 12 2 16q8-2 4-10" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M178 190q-10 12 2 16q8-2 4-10" fill="none" stroke="#ff9a3a" stroke-width="7" stroke-linecap="round"/></g>` +
+                `<path d="M176 146q12-6 18 2q2 8-8 10q-6 2-6 10q8 8 6 22" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M176 146q12-6 18 2q2 8-8 10q-6 2-6 10q8 8 6 22" fill="none" stroke="#ff9a3a" stroke-width="8" stroke-linecap="round"/>` +
+                `<path d="M192 146l12 4" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><circle cx="188" cy="146" r="2.4" fill="${INK}"/><path d="M178 144l-4-10 8 4z" fill="#ffd23f" stroke="${INK}" stroke-width="2"/>` +
+                `<g class="jr-flick" style="transform-origin:170px 170px"><path d="M172 160q-14 4-8 24q10-6 8-24z" fill="#ffd23f" stroke="${INK}" stroke-width="2"/></g>`;
+        })(),
         star: `<path d="M62 186H4" stroke="#ffe7a3" stroke-width="7" stroke-linecap="round" opacity=".55"/><path d="M70 196H24" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/><polygon points="${starPts(90, 186, 32, 14)}" fill="#ffd06b" stroke="#fff3c4" stroke-width="3" stroke-linejoin="round"/>`
     };
     const MODES = {
@@ -51,12 +84,14 @@ export function startJourney() {
         desert: { ground: "none", fly: "low", ride: RIDES.carpet },
         carnival: { ground: "rail", ride: cart("#e2483c", "#ffd23f") },
         arcade: { ground: "grid", fly: "low", ride: RIDES.board },
-        overdrive: { ground: "rail", ride: cart("#7a0c2a", "#f6ff3a") },
+        overdrive: { ground: "road", ride: RIDES.car },
         library: { ground: "none", fly: "high", ride: RIDES.book },
         robot: { ground: "rail", ride: cart("#8a95a3", "#ff7a1a") },
         volcano: { ground: "lava", ride: cart("#5a3a34", "#ff8a2a") },
         space: { ground: "none", fly: "high", ride: RIDES.rocket, open: true },
-        rift: { ground: "none", fly: "high", ride: RIDES.star, open: true }
+        rift: { ground: "none", fly: "high", ride: RIDES.star, open: true },
+        dunes: { ground: "road", ride: RIDES.camel },
+        atlantis: { ground: "none", fly: "high", ride: RIDES.shell, bubbles: true }
     };
 
     // a strip of hills that joins up with itself after TILE (so the layer can go round and round)
