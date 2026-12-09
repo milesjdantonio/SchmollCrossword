@@ -275,3 +275,14 @@ Half-done:
 
 Not started:
 - Cutscene rework (agreed with miles-0b): I take the boss-defeat finale (`ko` in frontend/src/art/bosses.ts and web/js/bosses.js, CSS `.bfx-ko`/`.bk-*` in web/css/campaign.css) and the secret-world reveals (frontend/src/art/heist.ts, web/js/heist.js). Any change to web/js needs the same change in the port and a rehashed entry in frontend/src/legacy/drift.test.ts. miles-0b owns travel.ts and the story scenes.
+
+### Worker vs page, budget.mjs medians (2026-12-09, 3 runs each, interleaved, headless, quiet machine)
+Normal CPU: every row is 120 fps / p95 9 ms with and without the worker (home, atlas idle/mouse/pan, island idle/mouse). On a quiet machine the
+page already meets the budget, so the worker shows nothing in these rows; its effect is the main-thread `frame worlds` cost going to 0 (worlds-cost.mjs above).
+SLOW=4 (CPU slowed): no gain, and slightly worse on some rows: island idle 119 -> 111 fps, island mouse 80 -> 60 fps (p95 26 -> 33 ms), atlas idle
+112 -> 94, atlas pan 108 -> 84, home idle 92 -> 90, home mouse 74 -> 76. Likely the slowdown also throttles the worker's thread and the extra canvas costs
+the compositor something; not proven. The large "frame worlds" numbers seen before (island 133 ms/s) came from a machine busy with other work.
+So: the worker is correct and has a safe fallback (checked: a worker that throws or never answers -> the page draws it, no gap), but it has NOT been
+shown to make any measured frame rate better here. Whether to keep it on is a call for someone with a phone or a busy machine to test; the quick off
+switch is `WORKER_WORLDS = []` in `art/scenes/worker-ids.ts`. Typing on Garden/Space levels with the worker was not measured (the script's level
+did not load: "no level"). The Credits roll with the worker (35 s): 117 fps, p95 9 ms.
