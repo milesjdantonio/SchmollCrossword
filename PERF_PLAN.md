@@ -89,3 +89,21 @@ For you to confirm or change:
 - It looks the same to you.
 
 If a step shows no gain, it is not worth carrying: keep the current drawing code.
+
+## Boss moves, one at a time (2026-12-09)
+
+How: a test fight in the hidden browser (1366x860, `?perf`, headless software drawing, so about 17 ms a frame is the
+best it does); each of 104 moves of 15 bosses forced to land (the attack timer stopped), then 5.5 s of frame times
+from `Perf`. One run each, so differences of a few ms are noise.
+
+- Steady cost is fine: the median 95th percentile is 17 ms, and none of the 104 stays above 34 ms.
+- The worst are one-off stalls, not steady cost. Longest single frame: Cursed Angel Penance 600 ms, Mega Unit X
+  Autocorrect 517, Kraken-style Breath (Poseidon) 350, Thunderhead's Half Fog 235, the Void's Gravity 283, Cursed Angel
+  Holy Light 267, Lava Beast Lava Columns 242 (one 76 ms long task), Sphinx Riddle (95th percentile 33 ms, a 52 ms
+  long task).
+- Repeating a move shows they are first-use costs: Penance 509, 383, 33 ms; Autocorrect 351, 50, 25; Breath 250, 25,
+  33; Holy Light 275, 83, 42. So only the first cast of a move in a fight hitches.
+- Not done: a warm-up during the boss intro (drawing each move once off screen, while the intro covers the board).
+  It needs a trace of what the first cast builds (sprites, canvases, code) before choosing what to warm; guessing
+  could add cost to every fight start. Suggested first step: record a performance trace of Penance's first cast.
+- Ultimates: nothing in `ultimate.js` runs unless a fight can use one, and it stops asking for frames afterwards (tested).
