@@ -199,7 +199,7 @@ words so the win celebration does not count (my first runs finished the puzzle a
   the same on screen and not worse, but was not shown to be better, so it was left alone. To settle it, step the clock by hand
   (`frames.step`) or measure on a quiet machine.
 
-- Done (not measured): the ripple's lift is now flat, `translate: 0 -4px` (play.css). No ancestor of the board has a `perspective` (searched all CSS), so the old 20px of depth drew the same as 0; it only made every square its own 3D layer for the 0.55 s wave. The look is unchanged by construction. No fps number was taken, because that needs the browser and no user OK for it reached this session; the earlier runs spread 47-97 fps, so a fair test needs 5+ runs each or `frames.step`. The Garden grow animations were left alone.
+- Measured (2026-12-09, `frontend/scripts/typing.mjs`, built dist, Garden level 2, a word every ~0.3 s up to 60% of the board, headless, medians of 6-7 runs): the ripple is NOT the cost. Normal CPU: flat lift 119 fps / p95 17 ms, old 3D lift 120 fps / p95 8 ms (spread 0-122 either way, first run after launch often 30-60). 4x CPU slowdown: flat 18 fps / p95 58 ms, 3D 20 fps / p95 50 ms (runs 2-24 and 14-24). The two are the same within the noise, so the flat lift stays (it looks the same, since nothing has a perspective, and does no harm) but it fixed nothing. The Garden typing cost is elsewhere: the next suspects are the grow animations and the journey strip's surge (see the trace above).
 
 **Rainy City boss (wide, 24 s, ability used):** 114 fps, 95th percentile 16 ms, style 109 ms/s, layout 39 ms/s, 25 canvases, 3,000
 elements. Paper boss 120 fps (style 59, layout 24, 15 canvases), Garden boss 120 fps (style 91, layout 49, 22 canvases). So
