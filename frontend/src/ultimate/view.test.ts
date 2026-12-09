@@ -1,14 +1,13 @@
 // @vitest-environment jsdom
 // The real view over a stand-in fight, with no graphics card (as when WebGL is refused): the gauge, the call, the
 // lines to tear, the marks on squares, and that nothing stays on screen or keeps asking for frames afterwards.
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { type Host, type Square } from "./host";
-import { noLayer } from "./layer";
+import { noLayer } from "./layer-api";
 import { ultimateOf } from "./list";
 import { createRun, TIMES } from "./run";
 import { createView } from "./view";
 
-vi.mock("./layer", () => ({ noLayer: { theme() {}, begin() {}, page() {}, write() {}, tear() {}, burst() {}, flecks() {}, letter() {}, whirl() {}, sweeper() {}, sweep() {}, wipeAlpha() {}, frame: () => false, end() {} } }));
 
 const SOLUTION = ["CABIN", "AWARE", "BASIC", "IRIEA", "NECAT"];
 

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && tsc --noEmit -p tsconfig.translated.json && tsc --noEmit -p tsconfig.effects.json && vite build && vite build --mode story && vite build --mode travel && vite build --mode heist && vite build --mode ultimate && node scripts/assemble.mjs",
+    "build": "tsc --noEmit && tsc --noEmit -p tsconfig.translated.json && tsc --noEmit -p tsconfig.effects.json && vite build && vite build --mode story && vite build --mode travel && vite build --mode heist && vite build --mode ultimate && vite build --mode ultimate-art && node scripts/assemble.mjs",
     "preview": "vite preview --outDir dist",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.translated.json && tsc --noEmit -p tsconfig.effects.json",
     "test": "vitest run",

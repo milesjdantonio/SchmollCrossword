@@ -4,6 +4,7 @@
 // "pixi.js/unsafe-eval" is what lets PixiJS work under the site's security policy, which forbids eval.
 import "pixi.js/unsafe-eval";
 import { Container, MeshPlane, Particle, ParticleContainer, Rectangle, RenderTexture, Sprite, Texture, Ticker, WebGLRenderer } from "pixi.js";
+import type { Layer, PagePose, Theme } from "./layer-api";
 import { quietPixi } from "./quiet";
 
 const PAGE_W = 340;
@@ -11,40 +12,6 @@ const BANDS = [86, 62, 62, 70];             // the heading, then one strip for e
 const PAGE_H = BANDS.reduce((a, b) => a + b, 0);
 const COLS = 18, ROWS = 5;
 const LETTERS = 26;
-
-export interface PagePose { x: number; y: number; scale: number; turn: number; curl: number; alpha: number }
-
-/** What a boss's page looks like. */
-export interface Theme {
-  name: string;
-  lines: readonly string[];
-  ink: string;
-  glow: string;
-}
-
-export interface Layer {
-  /** A new boss's page. sweeper: its drawing, for a sweep across the screen. */
-  theme(theme: Theme, sweeper: string): void;
-  /** A new run: everything blank, the canvas shown. */
-  begin(still: boolean): void;
-  page(pose: PagePose): void;
-  write(line: number, done: number): void;
-  tear(line: number): void;
-  /** The page comes apart. */
-  burst(): void;
-  flecks(x: number, y: number, amount: number, colors: number[], speed: number, gravity: number): void;
-  letter(x: number, y: number, char: string, tint: number): void;
-  /** Loose pages circling a point. */
-  whirl(x: number, y: number, radius: number, amount: number): void;
-  sweeper(x: number, y: number, size: number, turn: number, shown: boolean): void;
-  /** Sweeps a stretch of the screen away to darkness and stars. */
-  sweep(from: number, to: number, y: number, height: number): void;
-  wipeAlpha(alpha: number): void;
-  /** Moves and draws; false once there's nothing left to show. */
-  frame(seconds: number, dt: number): boolean;
-  /** The canvas is hidden. */
-  end(): void;
-}
 
 function canvas(width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement("canvas");
@@ -507,9 +474,3 @@ export async function createLayer(parent: HTMLElement): Promise<Layer> {
   warm();
   return made;
 }
-
-/** For when the graphics card can't be used: the words, the marks and the chip still say everything. */
-export const noLayer: Layer = {
-  theme() {}, begin() {}, page() {}, write() {}, tear() {}, burst() {}, flecks() {}, letter() {}, whirl() {}, sweeper() {},
-  sweep() {}, wipeAlpha() {}, frame: () => false, end() {},
-};
