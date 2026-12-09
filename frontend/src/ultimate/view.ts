@@ -4,7 +4,7 @@
 import { gsap } from "gsap";
 import { type Effect, type Happening, quarterOf } from "./effects";
 import { type Host, key, openSquares, type Square } from "./host";
-import { type Layer, noLayer, type PagePose } from "./layer";
+import { type Layer, noLayer, type PagePose } from "./layer-api";
 import type { Entry } from "./list";
 import { LINES, type View } from "./run";
 
