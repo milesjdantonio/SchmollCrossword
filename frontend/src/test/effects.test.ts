@@ -250,7 +250,7 @@ const board = () => document.getElementById("board")!;
 describe("the translated effects", () => {
   it("covers every one of them", () => {
     expect(mine.length).toBe(Object.keys(effects).length);
-    expect(mine.length).toBe(39);
+    expect(mine.length).toBe(42);
   });
 
   it("loads the same", async () => {

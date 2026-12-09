@@ -241,7 +241,7 @@ Corruption.extend(kit => {
     function path(long: number) {
         const p = g().puzzle;
         if (!p) return null;
-        const open = (r: number, c: number) => r >= 0 && c >= 0 && r < p.size && c < p.size && p.solution[r][c] !== "." && !kit.blockAt(r, c);
+        const open = (r: number, c: number) => r >= 0 && c >= 0 && r < p.size && c < p.size && p.solution[r][c] !== ".";
         const loose = looseSet();
         let best: number[][] = null, most = -1;
         for (let tries = 0; tries < 60; tries++) {
@@ -352,7 +352,7 @@ Corruption.extend(kit => {
     // ---- the seep: a letter pours down its column, to the lowest empty square under it, or off the page ----
     const seeps = {
         pour() {
-            const p = g().puzzle, empty = new Set(kit.emptyCells().filter(([r, c]) => !kit.blockAt(r, c)).map(([r, c]) => key(r, c)));
+            const p = g().puzzle, empty = new Set(kit.emptyCells().map(([r, c]) => key(r, c)));
             const runs = kit.looseCells().map(([r, c]) => { let y = r; while (empty.has(key(y + 1, c))) y++; return { r, c, y }; });
             const fall = shuffle(runs.filter(x => x.y > x.r))[0], last = shuffle(runs.filter(x => x.r === p.size - 1))[0];
             const x = fall || last || U.pick(runs);

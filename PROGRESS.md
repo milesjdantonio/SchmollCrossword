@@ -110,7 +110,12 @@ Bosses
       sometimes hitting the target, it beat Glitch in 2:51 (boss at 47%) and Lava Beast phase 1 in 3:46 (boss at
       61%); doing neither, it lost both. Glitch corruption (5 s a letter): fought, solved in 3:51; ignored, lost at
       3:41. Only phase 1 of the Lava Beast was played, one run each; no numbers changed
-- [ ] Every corruption level (all secret worlds): own mechanics and art, same level of visuals, nothing reused
+- [x] Every corruption level (all secret worlds): own mechanics and art, same level of visuals, nothing reused.
+      The last three (built, not seen in a browser): js/corruption-hollow.js (slingshot a hornet hive, rub off moss,
+      level a log, follow silk, hold still for a fox; spells flicked away; seep tumbles), js/corruption-atlantis.js
+      (lamp in the dark, count fish, ease off an eel, find the false starfish, steer a contrary crab; spells ringed; seep
+      eddies across), js/corruption-rift.js (keeps feather, whisper, seal and Corrupting Touch; unscramble a word,
+      ring bells that add up, light a constellation; Fallen Star, Confusion of Tongues, Schism)
 - Journey vehicles: [ ] Atlantis special vehicle [ ] Sunken Dunes: the hero rides a camera (camel?)
       [ ] Neon Overdrive: futuristic car
 
@@ -1297,8 +1302,8 @@ The user: "dont work on all of these i just know you needed these details". Do t
   Needs the user's OK for browser tests (tools/browser-test). Long 5-phase fights will make it worse.
 - **Boss difficulty order:** Lava Beast only slightly harder than the Void; the Cursed Angel clearly harder.
   (Retune after the Void's later phases are played.)
-- **Corruption rebuilds (Giant Squirrel, Atlantis):** the user answered "no" to my question about proposing mechanics for
-  them to pick; ask what the "no" meant (don't rebuild, or just decide) before starting.
+- **Corruption rebuilds (Giant Squirrel, Atlantis):** answered 2026-12-08: just decide. The user had answered "no" to proposing mechanics for
+  them to pick, and meant that the designs are ours to choose.
 - **Journey vehicles:** a camel for the Sunken Dunes and a car for Neon Overdrive (Atlantis still needs the user's picture).
 - **Supercharged Glitch:** the main menu bar must NOT really glitch (no real glitch of the menu).
 - **Friends:** removing a friend removes both people from each other's lists (needs a server-side record or a signal,

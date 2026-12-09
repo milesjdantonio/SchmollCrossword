@@ -46,7 +46,10 @@ declare module "@translated/effects" {
   export function startTrailActs(): unknown;
   export function startBoardShows(): unknown;
   export function startCorruption(): unknown;
+  export function startCorruptionRift(): unknown;
   export function startCorruptionDunes(): unknown;
+  export function startCorruptionHollow(): unknown;
+  export function startCorruptionAtlantis(): unknown;
   export function startCorruptionCave(): unknown;
   export function startCorruptionOverdrive(): unknown;
   export function startWorlds(): unknown;
