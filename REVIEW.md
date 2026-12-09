@@ -650,3 +650,8 @@ Wide layouts read fine. Fixed on the phone:
 - Credits: the Close button and the world caption sat on top of the letter tiles as they scrolled in: the bottom bar now has a soft dark fade under it.
 Left as they are: the small round tool buttons (33 px: they sit in a row with room around them), the Everbook tabs (34 px tall, a full-width row).
 The Everbook was only captured at its first-run "Make Your Hero" step on a fresh save, which looks right; its later pages were not checked here.
+
+Everbook later pages at 390 wide (CSS read only): the book is one column with its tabs sliding sideways (34 px tall); the shop grid
+(230 px minimum) and the gallery (150 px) fit one or two columns of the roughly 318 px page. One risk fixed: the contents list's
+world names could not wrap and the phone page no longer clips sideways, so a long name could run off the book; they wrap now.
+Needs a browser to confirm: the contents page with the longest world name, and the skills and shop pages' buttons (30 px tall small buttons).

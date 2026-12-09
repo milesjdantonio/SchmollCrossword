@@ -431,6 +431,8 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
     .eb-tab { flex: none; height: 34px; padding: 0 10px; border-radius: 10px; font-size: .8rem; }
     .dk-book-close { top: 6px; left: auto; right: 8px; z-index: 2; width: 36px; height: 34px; padding: 0; justify-content: center; border-radius: 10px; }
     .eb-toc-name { font-size: calc(1.1rem * var(--head-scale, 1)); }
+    .eb-toc-name { white-space: normal; min-width: 0; overflow-wrap: anywhere; }      /* (the page no longer clips sideways here: a long world name wraps instead of running off the book) */
+    .eb-page { overflow-wrap: anywhere; }
     .eb-kit { grid-template-columns: minmax(0, 1fr); }
     .eb-owner-hero { width: 84px; height: 84px; }
     .eb-list li { flex-wrap: wrap; }
