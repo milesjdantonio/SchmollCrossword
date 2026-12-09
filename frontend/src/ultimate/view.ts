@@ -2,7 +2,7 @@
 // game's shared frame clock, which runs only while something is moving; PixiJS (layer.ts) draws the page and the
 // particles; the rest is a few elements of the page. Nothing here changes the board's letters.
 import { gsap } from "gsap";
-import type { Effect, Happening } from "./effects";
+import { type Effect, type Happening, quarterOf } from "./effects";
 import { type Host, key, openSquares, type Square } from "./host";
 import { type Layer, noLayer, type PagePose } from "./layer";
 import type { Entry } from "./list";
@@ -63,6 +63,11 @@ export function createView(screen: Screen): View {
   let stop: (() => void) | null = null;
   let last = 0, time = 0, sweeping = -1, row = -1, rubbedTo = 0, whirling = 0, percent = -1;
   let marked = new Map<string, string>();
+  let moved = new Map<HTMLElement, string>();            // squares shown away from home, and by how much
+  let shut = new Set<string>();                          // clues that can't be read
+  let barWatch: MutationObserver | null = null;
+  let planes: HTMLElement | null = null, count: HTMLElement | null = null;
+  let showing: Effect | null = null;
 
   const write = (node: HTMLElement, text: string) => { if (node.textContent !== text) node.textContent = text; };
 
@@ -147,6 +152,119 @@ export function createView(screen: Screen): View {
     marked = new Map();
   }
 
+  // ---- clues that can't be read: their lines, and the bar over the board (which is how a phone reads them) ----
+  const covers = ["ult-covered", "ult-cover-" + entry.kind];
+  const coverClasses = (node: Element | null | undefined, on: boolean) => { for (const c of covers) node?.classList.toggle(c, on); };
+  function coverBar() {
+    const id = host.current();
+    coverClasses(host.clueBar(), id !== null && shut.has(id));
+  }
+  function cover(effect: Effect) {
+    if (!effect.hidden) return;
+    shut = new Set(effect.hidden());
+    // (looked up each time: the lists are written afresh on a new phase)
+    for (const word of host.words()) coverClasses(host.clue(word.id), shut.has(word.id));
+    coverBar();
+    const bar = host.clueBar();
+    if (bar && !barWatch) {
+      // the bar is rewritten as you move: covered again before it's painted
+      barWatch = new MutationObserver(coverBar);
+      barWatch.observe(bar, { childList: true });
+    }
+    if (entry.kind === "leaves") fly();
+  }
+  function uncover() {
+    barWatch?.disconnect();
+    barWatch = null;
+    if (!shut.size) return;
+    shut = new Set();
+    for (const word of host.words()) coverClasses(host.clue(word.id), false);
+    coverClasses(host.clueBar(), false);
+  }
+
+  // ---- Scattered Leaves: a paper plane for each clue gone, circling; a click brings it back ----
+  const label = (id: string) => id.replace(/^across(\d+)$/, "$1A").replace(/^down(\d+)$/, "$1D");
+  function fly() {
+    if (!planes) {
+      planes = el("div", "ult-planes" + (screen.still() ? " still" : ""));
+      document.body.append(planes);
+      [...shut].forEach((id, i, all) => {
+        const plane = el("div", "ult-plane");
+        plane.dataset.id = id;
+        // spread round one loop: each starts at its own point of it
+        plane.style.setProperty("--d", `${(-12 * i / all.length).toFixed(2)}s`);
+        plane.style.setProperty("--x", Math.cos(2 * Math.PI * i / all.length).toFixed(3));
+        plane.style.setProperty("--y", Math.sin(2 * Math.PI * i / all.length).toFixed(3));
+        const button = plane.appendChild(document.createElement("span")).appendChild(document.createElement("button"));
+        button.type = "button";
+        button.textContent = label(id);
+        button.setAttribute("aria-label", `Bring back clue ${label(id)}`);
+        button.addEventListener("pointerdown", e => {
+          e.preventDefault();                                 // the board keeps the keys
+          take(id);
+        });
+        button.addEventListener("click", () => take(id));     // (by keyboard)
+        planes!.append(plane);
+      });
+    }
+    for (const plane of [...planes.children] as HTMLElement[]) if (!shut.has(plane.dataset.id!)) plane.remove();
+  }
+  function take(id: string) {
+    if (!showing || !shut.has(id)) return;
+    showing.click?.(id);
+    screen.tone(700, 1200, 0.12, "triangle", 0, 0.06);
+    cover(showing);
+  }
+
+  // ---- squares shown somewhere else (the Big Top's quarters, the belt's rows): moved, never rewritten ----
+  function move(effect: Effect) {
+    const places = effect.places?.(), shifts = effect.shifts?.();
+    if (!places && !shifts) return;
+    const n = host.size, first = host.cell(0, 0) as HTMLElement | null;
+    if (!first) return;
+    // layout distances, which zoom and the board's tilt don't change
+    const px = (host.cell(0, 1) as HTMLElement).offsetLeft - first.offsetLeft;
+    const py = (host.cell(1, 0) as HTMLElement).offsetTop - first.offsetTop;
+    const apart = n - Math.floor(n / 2);                      // from one quarter's place to the next, in squares
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        const cell = host.cell(r, c) as HTMLElement | null;
+        if (!cell) continue;
+        let x = shifts ? ((c + shifts[r]!) % n - c) * px : 0, y = 0;
+        const q = places ? quarterOf(n, r, c) : -1;
+        if (q >= 0) {
+          const p = places![q]!;
+          x = (p % 2 - q % 2) * apart * px;
+          y = (Math.floor(p / 2) - Math.floor(q / 2)) * apart * py;
+        }
+        const want = x || y ? `${x}px ${y}px` : "";
+        if (!moved.has(cell)) cell.classList.add("ult-moving");
+        else if (moved.get(cell) === want) continue;
+        cell.style.translate = want;
+        moved.set(cell, want);
+      }
+    }
+  }
+  function unmove() {
+    for (const cell of moved.keys()) {
+      cell.style.translate = "";
+      cell.classList.remove("ult-moving");
+    }
+    moved = new Map();
+  }
+
+  // ---- Continue?: the seconds, large ----
+  function countdown(left: number) {
+    if (entry.kind !== "continue") return;
+    if (!count) {
+      count = el("div", "ult-count");
+      count.setAttribute("aria-hidden", "true");            // (the chip says the seconds too)
+      document.body.append(count);
+    }
+    write(count, String(left));
+    count.classList.toggle("low", left <= 5);
+  }
+
   // ---- the Everbook's clasps (the angel) ----
   function clasps(standing: number) {
     if (!tome) return;
@@ -211,6 +329,12 @@ export function createView(screen: Screen): View {
     if (tome) gsap.set(tome, { autoAlpha: 0 });
     for (const node of [title, dim, tome]) node?.remove();
     unmark();
+    unmove();
+    uncover();
+    planes?.remove();
+    count?.remove();
+    planes = count = null;
+    showing = null;
     layer.sweeper(0, 0, 0, 0, false);
     layer.wipeAlpha(0);
   }
@@ -324,8 +448,12 @@ export function createView(screen: Screen): View {
       wake();
     },
 
-    draw(effect) {
+    draw(effect, left) {
+      showing = effect;
       mark(effect);
+      move(effect);
+      cover(effect);
+      countdown(left);
       if (tome) clasps(effect.left());
     },
 
@@ -334,10 +462,16 @@ export function createView(screen: Screen): View {
       h.cells.forEach(([r, c]) => {
         const [p] = squares([[r, c]]);
         if (!p) return;
-        if (h.type === "broke") layer.flecks(p.x, p.y, 18, entry.kind === "seals" ? [0xfff0b8, 0xffd964, 0xffffff] : [0xffffff, 0xbfe9ff, 0x7fd4ff], 260, 600);
+        const own = [0xffffff, parseInt(entry.glow.slice(1), 16), parseInt(entry.ink.slice(1), 16)];
+        // what falls on the square: lightning in a jagged line, rock in a streak, both from the top of the screen
+        if (h.type === "took" && (entry.kind === "eye" || entry.kind === "eruption")) {
+          for (let i = 1; i <= 8; i++) layer.flecks(p.x + (entry.kind === "eye" && i < 8 ? (i % 2 ? 16 : -16) : 0), p.y * i / 8, 3, own, 40, 0);
+        }
+        if (h.type === "broke") layer.flecks(p.x, p.y, 18, entry.kind === "seals" ? [0xfff0b8, 0xffd964, 0xffffff] : own, 260, 600);
         else {
-          layer.flecks(p.x, p.y, 12, [0xffffff, 0xa98bff, 0xffe27a], 130, h.type === "took" ? -80 : 80);
-          if (h.type === "took") layer.letter(p.x, p.y, letters[r]![c]!, 0xc9b6ff);
+          layer.flecks(p.x, p.y, 12, entry.kind === "unwritten" ? [0xffffff, 0xa98bff, 0xffe27a] : own, 130, h.type === "took" ? -80 : 80);
+          // only a finished word's letters are known to be the right ones: anywhere else, showing one would give it away
+          if (h.type === "took" && entry.kind === "unwritten") layer.letter(p.x, p.y, letters[r]![c]!, 0xc9b6ff);
         }
       });
       if (tome && h.type === "broke") whirling = 1;

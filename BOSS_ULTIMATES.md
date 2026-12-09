@@ -17,6 +17,17 @@ seal does not stop typing (a sealed square that couldn't be typed could make its
 takes are marked like any boss hit, so a click puts one back; a word during the 2 s call tears nothing; Clear Water
 doesn't remove an ultimate; leaving a fight ends one in progress.
 
+## Where it stands (2026-12-08, stopped to save usage)
+
+- **In the game (11):** Yeti, Void, Cursed Angel and the eight other main bosses. Unit tests only: **none of it has
+  been seen in a browser.**
+- **Not drawn yet (5):** Burrows, The King's Court, Swallowed Whole, Cast in Iron, Fork Bomb. Rules and tests are
+  done (`effects.ts`); they need marks or windows in `view.ts` and `styles.ts`, then `ready: true` in `list.ts`.
+- **Next:** the main session's browser look; check clue covers, moved squares and planes at desktop and 390x667; the
+  five above; sounds per boss. Paper planes circle in a rough ellipse; no lighter phone art beyond sizes.
+- **Last run:** types clean, root tests 100/100, build and build test pass, frontend 411/412 (journey-map "builds
+  every world's scene the same" timed out at 5 s under load; not re-run).
+
 ## The meter (proposal)
 
 - A page-shaped gauge beside the boss's face on the race bar. Ink fills it from the bottom.

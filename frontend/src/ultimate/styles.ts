@@ -32,12 +32,49 @@ export const CSS = `
 .ult-book .leaf-l, .ult-book .leaf-r { transform-origin: 130px 95px; transition: transform .5s cubic-bezier(.3,1.4,.5,1); }
 .ult-book .clasp { transition: opacity .3s; }
 .ult-book .clasp.broken { opacity: .16; }
+.ult-mark.ult-bolt { border-radius: 50%; border: 3px solid #ffe45c; box-shadow: 0 0 10px #ffe45c, inset 0 0 8px #2c3350; }
+.ult-mark.ult-rock { box-shadow: inset 0 0 0 3px #ff7a2b, inset 0 0 14px #ff3d00; }
+.ult-mark.ult-rock::after, .ult-mark.ult-held::after { content: ""; position: absolute; right: 6%; top: 6%; width: 26%; height: 26%; border-radius: 45% 55% 40% 60%; background: #ff7a2b; }
+.ult-mark.ult-held { box-shadow: inset 0 0 0 3px #6f6a66; }
+.ult-mark.ult-held::after { background: #6f6a66; }
+.ult-mark.ult-belt { top: auto; height: 14%; background: repeating-linear-gradient(115deg, #26303a 0 4px, #ffb02e 4px 8px); animation: none; }
+.ult-mark[class*="ult-flag"]::after { position: absolute; right: 0; bottom: 0; width: 44%; height: 44%; display: grid; place-items: center;
+  background: #ff8fb0; border: 1.5px solid #7a1f3d; border-radius: 3px; color: #3a0a1c; font: 900 .6em/1 var(--font-body); }
+.ult-mark.ult-flag1::after { content: "1"; }
+.ult-mark.ult-flag2::after { content: "2"; }
+.ult-mark.ult-flag3::after { content: "3"; }
+.ult-mark.ult-flag4::after { content: "4"; }
+.cell.ult-moving { transition: translate .45s cubic-bezier(.3,1.2,.5,1); }
+.clues li.ult-covered .clue-text, #clue-bar.ult-covered .cb-text { color: transparent; text-shadow: none; position: relative; }
+.clues li.ult-covered .clue-text::after, #clue-bar.ult-covered .cb-text::after { position: absolute; inset: 0; border-radius: 6px; pointer-events: none;
+  display: grid; place-items: center; font: 900 .8rem/1 var(--font-body); overflow: hidden; white-space: nowrap; }
+.clues li.ult-cover-leaves .clue-text::after, #clue-bar.ult-cover-leaves .cb-text::after { content: "Blown Away"; border: 2px dashed #245a52; color: #245a52; background: #e4f7f0; }
+.clues li.ult-cover-sand .clue-text::after, #clue-bar.ult-cover-sand .cb-text::after { content: ""; background: repeating-linear-gradient(172deg, #e7bd6a 0 5px, #d29f45 5px 8px); }
+.clues li.ult-cover-overdue .clue-text::after, #clue-bar.ult-cover-overdue .cb-text::after { content: "OVERDUE"; color: #a3121f; background: #f6ecd8; border: 3px double #a3121f; letter-spacing: .2em; }
+.ult-planes { position: fixed; left: 50%; top: 46%; width: 0; height: 0; z-index: 620; --rx: min(43vw, 760px); --ry: 36vh; }
+.ult-plane { position: absolute; transform: translateX(calc(var(--rx) * -1)); animation: ult-across 6s ease-in-out infinite alternate; animation-delay: var(--d); }
+.ult-plane > span { display: block; animation: ult-updown 6s ease-in-out infinite alternate; animation-delay: calc(var(--d) - 3s); }
+@keyframes ult-across { from { transform: translateX(calc(var(--rx) * -1)); } to { transform: translateX(var(--rx)); } }
+@keyframes ult-updown { from { transform: translateY(calc(var(--ry) * -1)); } to { transform: translateY(var(--ry)); } }
+.ult-plane button { display: block; width: 66px; height: 44px; margin: -22px 0 0 -33px; padding: 0 0 0 4px; border: 0; cursor: pointer; background: #fbfdff;
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 14% 50%); filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); color: #14403a; font: 900 .8rem/1 var(--font-body); }
+.ult-planes.still .ult-plane { animation: none; transform: translate(calc(var(--rx) * var(--x)), calc(var(--ry) * var(--y))); }
+.ult-planes.still .ult-plane > span { animation: none; }
+.ult-count { position: fixed; z-index: 615; pointer-events: none; right: 3vw; top: 34%; font: 900 clamp(3rem, 9vw, 7rem)/1 var(--font-display, var(--font-body));
+  color: #4dfcff; text-shadow: 0 0 14px #3b1670, 3px 3px 0 #3b1670; }
+.ult-count.low { color: #ff5c8a; }
 @media (max-width: 760px) {
+  .ult-planes { top: 30%; --rx: 40vw; --ry: 19vh; }
+  .ult-count { top: 92px; right: 8px; font-size: 2.4rem; }
   .ult-meter { width: 15px; height: 26px; }
   .ult-meter::after { top: 5px; height: 14px; }
   .ult-title { padding: 5px 10px; top: 4px; }
   .ult-title small { font-size: .7rem; }
   .ult-book { scale: .5; }
 }
-@media (prefers-reduced-motion: reduce) { .ult-meter.near, .cell .ult-mark { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ult-meter.near, .cell .ult-mark, .ult-plane, .ult-plane > span { animation: none; }
+  .cell.ult-moving { transition: none; }
+  .ult-plane { transform: translate(calc(var(--rx) * var(--x)), calc(var(--ry) * var(--y))); }
+}
 `;
