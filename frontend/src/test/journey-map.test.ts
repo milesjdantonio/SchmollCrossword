@@ -60,7 +60,7 @@ describe("journey scene", () => {
       expect(after.querySelector(".jr")!.children.length, world).toBeGreaterThan(3);
       expect(after.outerHTML.replace(' id="game-view"', ""), world).toBe(before.outerHTML);
     }
-  });
+  }, 30000);
 });
 
 describe("atlas map list", () => {

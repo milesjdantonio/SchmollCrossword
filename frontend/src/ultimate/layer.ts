@@ -4,6 +4,7 @@
 // "pixi.js/unsafe-eval" is what lets PixiJS work under the site's security policy, which forbids eval.
 import "pixi.js/unsafe-eval";
 import { Container, MeshPlane, Particle, ParticleContainer, Rectangle, RenderTexture, Sprite, Texture, Ticker, WebGLRenderer } from "pixi.js";
+import { fleckCount } from "./layer-api";
 import type { Layer, PagePose, Theme } from "./layer-api";
 import { quietPixi } from "./quiet";
 
@@ -393,7 +394,7 @@ export async function createLayer(parent: HTMLElement): Promise<Layer> {
         letters.spawn(pose.x, pose.y, (Math.random() - 0.5) * 900, -Math.random() * 700 + 100, 0.9 + Math.random(), 0.7 + Math.random() * 1.3, [0xffffff, 0xffe27a, hex(theme.glow)][i % 3]!, 700, glyphs[i % LETTERS]);
       }
     },
-    flecks(x, y, amount, colors, speed, gravity) { if (!still) flecks(x, y, lite ? Math.ceil(amount / 2) : amount, colors, speed, gravity); },
+    flecks(x, y, amount, colors, speed, gravity) { if (!still) flecks(x, y, fleckCount(amount, lite), colors, speed, gravity); },
     letter(x, y, char, tint) {
       const glyph = glyphs[char.toUpperCase().charCodeAt(0) - 65];
       if (still || !glyph) return;

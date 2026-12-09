@@ -453,12 +453,16 @@ const App = (() => {
     const TIGHT = 6;
     const barFits = () => Math.abs(meGroup.offsetTop + meGroup.offsetHeight / 2 - barLogo.offsetTop - barLogo.offsetHeight / 2) < 20 &&
         meGroup.offsetLeft + meGroup.offsetWidth <= topBar.clientWidth + 1;
-    function fitBar() {
+    function fitBarNow() {
         if (!topBar.offsetWidth) return;                              // hidden (a game is on)
+        if (!topBar.hasAttribute("data-tight") && barFits()) return;  // (the usual case: nothing to change, so no restyle)
         const steps = [];
         topBar.removeAttribute("data-tight");
         while (!barFits() && steps.length < TIGHT) { steps.push(steps.length + 1); topBar.dataset.tight = steps.join(" "); }
     }
+    // (the observers, the fonts and a resize can all ask at once: the bar measures itself once a frame)
+    let fitQueued = false;
+    function fitBar() { if (fitQueued) return; fitQueued = true; requestAnimationFrame(() => { fitQueued = false; fitBarNow(); }); }
     const barWatch = new ResizeObserver(fitBar);
     for (const el of [topBar, barLogo, meGroup, $(".bar-group .modes")]) barWatch.observe(el);
     new MutationObserver(fitBar).observe(document.documentElement, { attributes: true, attributeFilter: ["data-world"] });

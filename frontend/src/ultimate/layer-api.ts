@@ -39,3 +39,6 @@ export const noLayer: Layer = {
   theme() {}, begin() {}, page() {}, write() {}, tear() {}, burst() {}, flecks() {}, letter() {}, whirl() {}, sweeper() {},
   sweep() {}, wipeAlpha() {}, frame: () => false, end() {},
 };
+
+/** How many flecks a burst throws: half as many (at least one) in Lite motion. */
+export const fleckCount = (amount: number, lite: boolean): number => (lite ? Math.max(1, Math.ceil(amount / 2)) : amount);
