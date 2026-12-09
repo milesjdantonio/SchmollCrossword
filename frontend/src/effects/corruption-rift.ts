@@ -1,7 +1,7 @@
 // The Celestial Rift's corruption level, beside the engine's own feather, whisper, seal, Corrupting Touch and seep:
-//   - tricks: spell the angel's scrambled word, balance a heart on its scales with feathers, relight a constellation
-//     star by star
-//   - spells: a falling star, a false prophecy, a schism where your words cross
+//   - tricks: spell the angel's scrambled word, ring the bells that add up to its number, relight a constellation star
+//     by star
+//   - spells: a falling star, a confusion of tongues, a schism where your words cross
 // It plugs into the engine in corruption.js through Corruption.extend.
 export function startCorruptionRift() {
 Corruption.extend(kit => {
@@ -36,8 +36,7 @@ Corruption.extend(kit => {
     }
 
     // ---- the pictures ----
-    const FEATHERLET = `<svg viewBox="0 0 30 64" aria-hidden="true"><path d="M15 2Q29 18 26 40Q23 52 15 58Q7 52 4 40Q1 18 15 2Z" fill="#f4ecff" stroke="#4a2a7a" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 8V63" stroke="#7a52b8" stroke-width="2.2" stroke-linecap="round"/><path d="M15 22L7 16M15 32L5 26M15 42L7 37M15 22L23 16M15 32L25 26M15 42L23 37" stroke="#b394e0" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-    const HEART = `<svg viewBox="0 0 40 36" aria-hidden="true"><path d="M20 34Q2 22 2 11Q3 2 11 2Q17 2 20 9Q23 2 29 2Q37 2 38 11Q38 22 20 34Z" fill="#c2334f" stroke="#4a0a1a" stroke-width="2.6" stroke-linejoin="round"/><path d="M8 11Q9 7 13 7" fill="none" stroke="#ffb8c4" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+    const BELL = `<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M24 2V9" stroke="#8a5a1a" stroke-width="4" stroke-linecap="round"/><path d="M24 8Q38 9 39 26Q40 38 46 44H2Q8 38 9 26Q10 9 24 8Z" fill="#f0c95a" stroke="#6a4208" stroke-width="2.6" stroke-linejoin="round"/><path d="M15 18Q17 13 23 12" fill="none" stroke="#fff3c0" stroke-width="3" stroke-linecap="round"/><path d="M6 40H42" stroke="#b9882a" stroke-width="3"/><circle cx="24" cy="49" r="5" fill="#c79a2e" stroke="#6a4208" stroke-width="2.2"/></svg>`;
     const STARLIGHT = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2Q23 16 38 20Q23 24 20 38Q17 24 2 20Q17 16 20 2Z" fill="currentColor" stroke="#2a0f5a" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 
     const kinds = {
@@ -69,38 +68,33 @@ Corruption.extend(kit => {
                 wipe(mine.length ? shuffle(mine).slice(0, 2) : shuffle(kit.looseCells()).slice(0, 2));
             }
         },
-        // The Weighing: the angel puts a heart on its scales. Choose feathers that weigh exactly as much.
-        weigh: {
+        // The Choir of Bells: the angel sets a number in a halo. Ring the bells that add up to it, together.
+        chime: {
             begin(t, i) {
                 const take = kit.level() >= 3 ? 3 : 2;
-                const weights = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 5);
-                const heart = shuffle(weights).slice(0, take).reduce((a, b) => a + b, 0);
-                const el = U.el("div", { class: "rw-piece cx-scales", role: "group", "aria-label": `${i.name}: choose ${take} feathers that add up to ${heart}`, html: `<p>${take} Feathers to Match the Heart</p>
-                    <div class="cx-beam"><span class="cx-pan heart">${HEART}<b>${heart}</b></span><span class="cx-pan mine"><b>0</b></span></div><span class="cx-post"></span>
-                    <div class="cx-feathers">${weights.map(w => `<button type="button" data-w="${w}" aria-pressed="false" aria-label="Feather of weight ${w}">${FEATHERLET}<b>${w}</b></button>`).join("")}</div>` });
+                const tones = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 5);
+                const goal = shuffle(tones).slice(0, take).reduce((a, b) => a + b, 0);
+                const el = U.el("div", { class: "rw-piece cx-choir", role: "group", "aria-label": `${i.name}: choose ${take} bells that add up to ${goal}`, html: `<p>${take} Bells That Add Up To</p><div class="cx-halo"><b>${goal}</b><small>0</small></div>
+                    <div class="cx-bells">${tones.map(w => `<button type="button" data-w="${w}" aria-pressed="false" aria-label="Bell ${w}">${BELL}<b>${w}</b></button>`).join("")}</div>` });
                 kit.layer().appendChild(el);
-                const beam = el.querySelector(".cx-beam"), total = el.querySelector(".cx-pan.mine b"), pans = [...el.querySelectorAll(".cx-pan")];
+                const sum = el.querySelector(".cx-halo small"), buttons = [...el.querySelectorAll("button")];
                 let chosen = [];
-                const draw = () => {
-                    const sum = chosen.reduce((a, b) => a + Number(b.dataset.w), 0), lean = U.clamp((sum - heart) * 2.2, -14, 14);
-                    total.textContent = String(sum);
-                    beam.style.transform = `rotate(${lean}deg)`;
-                    pans.forEach(p => { p.style.transform = `rotate(${-lean}deg)`; });
-                    el.querySelectorAll(".cx-feathers button").forEach(b => b.setAttribute("aria-pressed", String(chosen.includes(b))));
-                    return sum;
-                };
-                el.querySelectorAll(".cx-feathers button").forEach(b => press(b, () => {
+                buttons.forEach(b => press(b, () => {
                     if (t.timer) return;
                     chosen = chosen.includes(b) ? chosen.filter(x => x !== b) : [...chosen, b].slice(-take);
-                    bell(330 + Number(b.dataset.w) * 55, 0.3, 0.045);
-                    if (draw() === heart && chosen.length === take) t.timer = setTimeout(() => kit.end(t, true), 420);
+                    bell(262 * Math.pow(2, Number(b.dataset.w) / 12), 0.6, 0.05);
+                    U.restart(b, "rung");
+                    const total = chosen.reduce((a, x) => a + Number(x.dataset.w), 0);
+                    sum.textContent = String(total);
+                    buttons.forEach(x => x.setAttribute("aria-pressed", String(chosen.includes(x))));
+                    el.classList.toggle("over", total > goal);
+                    if (total === goal && chosen.length === take) { el.classList.add("rings"); t.timer = setTimeout(() => kit.end(t, true), 420); }
                 }));
-                draw();
                 bell(196, 0.8, 0.06);
-                Object.assign(t, { el, heart, take });
+                Object.assign(t, { el, goal, take });
             },
             finish(t) { clearTimeout(t.timer); if (t.el) t.el.remove(); },
-            fail() {                                                     // found wanting: right letters turn wrong
+            fail() {                                                     // out of tune: right letters turn wrong
                 const right = shuffle(kit.looseCells().filter(([r, c]) => g().letters[r][c] === g().puzzle.solution[r][c])).slice(0, 2);
                 if (!right.length) { robs(); return; }
                 settle(right.map(([r, c]) => [r, c, wrongFor(g().puzzle.solution[r][c])]));
@@ -157,21 +151,21 @@ Corruption.extend(kit => {
                 wipe(targets);
             }
         },
-        // False Prophecy: wrong letters write themselves into the empty squares of your fullest words
-        prophecy: {
+        // Confusion of Tongues: two of your letters trade places everywhere on the page
+        babel: {
             min: 2,
             aim() {
-                const empty = new Set(kit.emptyCells().map(([r, c]) => key(r, c)));
-                const started = words().map(cs => ({ gaps: cs.filter(([r, c]) => empty.has(key(r, c))), has: cs.filter(([r, c]) => g().letters[r][c]).length })).filter(w => w.has && w.gaps.length).sort((a, b) => b.has - a.has);
-                const out = new Map();
-                for (const w of started) for (const [r, c] of w.gaps) out.set(key(r, c), [r, c]);
-                return [...out.values()].slice(0, kit.level() >= 3 ? 5 : 3);
+                const groups = new Map();
+                for (const [r, c] of kit.looseCells()) { const ch = g().letters[r][c]; groups.set(ch, [...(groups.get(ch) || []), [r, c]]); }
+                const two = shuffle([...groups.values()]).sort((a, b) => b.length - a.length).slice(0, 2);
+                return two.length < 2 ? [] : two.flat().slice(0, kit.level() >= 3 ? 8 : 6);
             },
-            land(targets) {                                              // a whispering choir
-                [311, 466, 622].forEach((f, n) => Sound.tone({ t: n * 0.09, f, d: 0.55, v: 0.035, type: "triangle", vib: 5 }));
-                const open = targets.filter(([r, c]) => !g().letters[r][c] && !Game.isLocked(r, c));
-                settle(open.map(([r, c]) => [r, c, wrongFor(g().puzzle.solution[r][c])]));
-                for (const [r, c] of open) { const el = kit.cellAt(r, c); if (el && !still()) el.animate([{ opacity: 0, scale: "1.5" }, { opacity: 1, scale: "1" }], { duration: 520 }); }
+            land(targets) {
+                const cs = looseIn(targets, looseSet()), pair = [...new Set(cs.map(([r, c]) => g().letters[r][c]))];
+                if (pair.length !== 2) return;
+                [233, 370, 277, 440].forEach((f, n) => Sound.tone({ t: n * 0.08, f, f2: f * (n % 2 ? 0.8 : 1.25), d: 0.2, v: 0.04, type: "triangle" }));
+                settle(cs.map(([r, c]) => [r, c, g().letters[r][c] === pair[0] ? pair[1] : pair[0]]));
+                if (!still()) for (const [r, c] of cs) { const el = kit.cellAt(r, c); if (el) el.animate([{ scale: "1 1" }, { scale: "0 1" }, { scale: "1 1" }], { duration: 440 }); }
             }
         },
         // Schism: the letters where your words cross are torn out

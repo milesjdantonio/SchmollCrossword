@@ -309,8 +309,8 @@ html[data-cw="atlantis"] .rw-piece[class*="ca-"] { translate: 0 0 44px; touch-ac
 .ca-abyss.near .ca-pearl { filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 22px #5fd0e8); }
 .ca-abyss small { position: absolute; left: 50%; top: 8px; translate: -50% 0; padding: 2px 12px; border-radius: 999px; background: rgba(8, 40, 66, .95); color: #e6fbff; box-shadow: 0 0 0 1.5px #5fd0e8; font: .8rem "Patua One", serif; white-space: nowrap; pointer-events: none; }
 /* the panels */
-.ca-count, .ca-reef, .ca-bell { position: absolute; z-index: 44; left: 7%; right: 7%; top: 8%; padding: 8px 8px 10px; cursor: default; border-radius: 18px; background: linear-gradient(rgba(12, 62, 92, .97), rgba(6, 30, 52, .98)); box-shadow: 0 0 0 3px #c79a2e, 0 0 0 5px #5a3e0c, 0 12px 24px rgba(2, 12, 24, .6); animation: ca-in .4s cubic-bezier(.2, 1.4, .4, 1) backwards; }
-.ca-count p, .ca-reef p, .ca-bell p { margin: 0 0 6px; text-align: center; color: #e6fbff; font: .9rem "Patua One", serif; }
+.ca-count, .ca-reef { position: absolute; z-index: 44; left: 7%; right: 7%; top: 8%; padding: 8px 8px 10px; cursor: default; border-radius: 18px; background: linear-gradient(rgba(12, 62, 92, .97), rgba(6, 30, 52, .98)); box-shadow: 0 0 0 3px #c79a2e, 0 0 0 5px #5a3e0c, 0 12px 24px rgba(2, 12, 24, .6); animation: ca-in .4s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.ca-count p, .ca-reef p { margin: 0 0 6px; text-align: center; color: #e6fbff; font: .9rem "Patua One", serif; }
 .ca-tank { position: relative; height: clamp(120px, 24vh, 180px); overflow: hidden; border-radius: 12px; background: radial-gradient(circle at 50% 0, #2a8fb8, #0b3d5e 70%); }
 .ca-count.asking .ca-tank { display: none; }
 .ca-fish { position: absolute; left: 0; width: 100%; height: 18%; pointer-events: none; transform: translateX(-60px); animation: ca-swim 1.25s linear var(--d) forwards; }
@@ -328,17 +328,21 @@ html[data-cw="atlantis"] .rw-piece[class*="ca-"] { translate: 0 0 44px; touch-ac
 @keyframes ca-wave { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
 .ca-reef button.right { background: rgba(120, 240, 170, .4); box-shadow: 0 0 0 2px #8ff0b8; }
 .ca-reef button.wrong { background: rgba(255, 110, 90, .4); box-shadow: 0 0 0 2px #ff8a7a; }
-.ca-bell { display: flex; flex-direction: column; align-items: center; }
-.ca-bell > svg { width: min(100%, 210px); overflow: visible; }
-.ca-needle { transform-origin: 60px 62px; }
-.ca-bell.ready > svg { filter: drop-shadow(0 0 10px #5fe89a); }
-.ca-wheel { position: relative; width: 76px; height: 76px; margin-top: 8px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; touch-action: none; }
-.ca-wheel span { position: absolute; inset: 0; border-radius: 50%; border: 9px solid #c0392b; box-shadow: 0 0 0 2px #4a0e08, inset 0 0 0 2px #4a0e08; background: linear-gradient(#a82a1e, #a82a1e) center / 100% 8px no-repeat, linear-gradient(#a82a1e, #a82a1e) center / 8px 100% no-repeat; }
-.ca-wheel small { position: relative; padding: 1px 8px; border-radius: 999px; background: #fff3d6; color: #4a0e08; font: 800 .75rem "Nunito", sans-serif; }
-.ca-bell.filling .ca-wheel { scale: .94; }
-.ca-pips { display: flex; gap: 10px; margin-top: 8px; }
-.ca-pips i { width: 13px; height: 13px; border-radius: 50%; background: rgba(0, 0, 0, .45); box-shadow: 0 0 0 2px #c79a2e; }
-.ca-pips i.on { background: #8ff0b8; }
+/* the contrary crab */
+.ca-floor { position: absolute; z-index: 44; left: 5%; right: 5%; top: 3%; padding: 6px 8px 8px; cursor: default; border-radius: 18px; background: linear-gradient(rgba(12, 62, 92, .97), rgba(6, 30, 52, .98)); box-shadow: 0 0 0 3px #c79a2e, 0 0 0 5px #5a3e0c, 0 12px 24px rgba(2, 12, 24, .6); animation: ca-fade .35s ease backwards; }
+@keyframes ca-fade { from { opacity: 0; } }
+.ca-floor p { margin: 0 0 5px; text-align: center; color: #e6fbff; font: .9rem "Patua One", serif; }
+.ca-sand { position: relative; height: clamp(150px, 26vh, 200px); overflow: hidden; border-radius: 12px; background: radial-gradient(circle at 20% 80%, rgba(255, 255, 255, .25) 0 3px, transparent 4px) 0 0 / 34px 28px, linear-gradient(#caa868, #a8854a); }
+.ca-cave { position: absolute; left: 50%; top: 14%; width: 54px; height: 40px; margin: -20px 0 0 -27px; border-radius: 50% 50% 18% 18%; background: radial-gradient(ellipse at 50% 70%, #02080f 0 50%, #3a2a14 72%, #6a4e24); box-shadow: 0 0 14px rgba(95, 232, 232, .85); }
+.ca-urchin { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+.ca-urchin svg { display: block; width: 100%; height: 100%; }
+.ca-crab { position: absolute; left: 50%; top: 84%; width: 48px; height: 36px; margin: -18px 0 0 -24px; filter: drop-shadow(0 4px 3px rgba(40, 20, 0, .5)); }
+.ca-crab svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ca-crab b { position: absolute; left: 50%; top: 16px; margin-left: -10px; width: 20px; height: 18px; border-radius: 5px; display: grid; place-items: center; background: #f6fbff; color: #12304a; font: 900 .85rem "Patua One", serif; }
+.ca-pad { display: block; width: 100%; height: 76px; margin-top: 6px; border: 2px dashed #8ff0e0; border-radius: 12px; background: rgba(143, 240, 224, .12); color: #e6fbff; font: 800 .8rem "Nunito", sans-serif; cursor: grab; touch-action: none; }
+.ca-floor.ouch { animation: shake .35s; }
+.ca-fish.calm { width: auto; transform: none; animation: none; }
+.ca-fish.calm.back { transform: none; animation: none; }
 /* the moray: it hangs into the board from the top */
 .ca-moray { position: absolute; z-index: 44; left: 50%; top: -4%; width: 0; height: 0; cursor: default; }
 .ca-body { position: absolute; left: -30px; top: 0; width: 60px; height: 112px; transform-origin: 50% 0; pointer-events: none; filter: drop-shadow(0 6px 6px rgba(2, 12, 24, .55)); }
@@ -359,14 +363,14 @@ html[data-cw="atlantis"] .rw-piece[class*="ca-"] { translate: 0 0 44px; touch-ac
 .rw-omen.ca-ringed::after { content: "Circle"; position: absolute; left: 50%; bottom: -32px; transform: translateX(-50%); padding: 1px 8px; border: 1.5px solid #8ff0e0; border-radius: 999px; background: #0b3d5e; color: #e6fbff; font: 800 .65rem "Nunito", sans-serif; pointer-events: none; }
 .rw-omen.ca-ringed.nudge { animation: shake .35s; }
 html[data-motion="lite"] .ca-reef button svg { animation: none; }
-@media (prefers-reduced-motion: reduce) { .ca-count, .ca-reef, .ca-bell, .ca-reef button svg, .ca-answers button, .ca-head, .ca-moray.snap, .rw-omen.ca-ringed.nudge { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ca-count, .ca-reef, .ca-floor, .ca-floor.ouch, .ca-reef button svg, .ca-answers button, .ca-head, .ca-moray.snap, .rw-omen.ca-ringed.nudge { animation: none; } }
 
 /* ---- The Celestial Rift's own tricks (js/corruption-rift.js) ---- */
 /* (the level's board is a 3D stack with the typed word lifted: these sit above it) */
 html[data-cw="rift"] .rw-piece[class*="cx-"] { translate: 0 0 44px; touch-action: none; -webkit-user-select: none; user-select: none; cursor: default; }
 @keyframes cx-in { from { transform: scale(.55) rotate(-8deg); opacity: 0; } }
-.cx-verse, .cx-scales { position: absolute; z-index: 44; left: 5%; right: 5%; top: 8%; padding: 8px 8px 12px; border-radius: 16px; background: linear-gradient(rgba(44, 22, 82, .97), rgba(18, 8, 40, .98)); box-shadow: 0 0 0 2px #e8c66a, 0 0 22px rgba(155, 107, 255, .75); animation: cx-in .45s cubic-bezier(.2, 1.4, .4, 1) backwards; }
-.cx-verse p, .cx-scales p { margin: 0 0 8px; text-align: center; color: #fff0c8; font: .9rem "Patua One", serif; }
+.cx-verse, .cx-choir { position: absolute; z-index: 44; left: 5%; right: 5%; top: 8%; padding: 8px 8px 12px; border-radius: 16px; background: linear-gradient(rgba(44, 22, 82, .97), rgba(18, 8, 40, .98)); box-shadow: 0 0 0 2px #e8c66a, 0 0 22px rgba(155, 107, 255, .75); animation: cx-in .45s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.cx-verse p, .cx-choir p { margin: 0 0 8px; text-align: center; color: #fff0c8; font: .9rem "Patua One", serif; }
 .cx-verse ol { display: flex; justify-content: center; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
 .cx-verse li { width: 34px; height: 38px; display: grid; place-items: center; border-bottom: 3px solid #e8c66a; color: #fff6d8; font: 900 1.4rem "Patua One", serif; text-shadow: 0 0 10px #ffd06b; }
 .cx-verse > div { display: flex; justify-content: center; gap: 6px; }
@@ -374,22 +378,19 @@ html[data-cw="rift"] .rw-piece[class*="cx-"] { translate: 0 0 44px; touch-action
 .cx-verse button:disabled { opacity: .22; }
 @keyframes cx-float { to { transform: translateY(-5px) rotate(3deg); } }
 .cx-verse.wrong, .cx-sky.wrong { animation: shake .35s; }
-/* the scales */
-.cx-beam { position: relative; height: 6px; margin: 6px 12% 56px; border-radius: 3px; background: linear-gradient(#fff2c0, #c79a2e); transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
-.cx-pan { position: absolute; top: 3px; width: 56px; margin-left: -28px; height: 48px; display: grid; justify-items: center; align-content: end; transform-origin: 50% 0; transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
-.cx-pan.heart { left: 0; }
-.cx-pan.mine { left: 100%; }
-.cx-pan::before { content: ""; position: absolute; left: 6px; right: 6px; top: 0; bottom: 8px; background: linear-gradient(to bottom right, transparent 48%, #c79a2e 49% 51%, transparent 52%) left / 50% 100% no-repeat, linear-gradient(to bottom left, transparent 48%, #c79a2e 49% 51%, transparent 52%) right / 50% 100% no-repeat; transform: scaleX(-1); }
-.cx-pan::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9px; border-radius: 0 0 28px 28px; background: linear-gradient(#e8c66a, #8a5a1a); }
-.cx-pan svg { position: absolute; left: 11px; bottom: 7px; width: 34px; }
-.cx-pan b { position: relative; margin-bottom: 11px; color: #fff; font: 900 1.05rem "Patua One", serif; text-shadow: 0 0 4px #2a0f5a, 0 1px 2px #2a0f5a; }
-.cx-post { position: absolute; left: 50%; top: 40px; width: 6px; height: 58px; margin-left: -3px; border-radius: 3px; background: #8a5a1a; z-index: -1; }
-.cx-feathers { display: flex; justify-content: center; gap: 4px; }
-.cx-feathers button { position: relative; flex: 1; max-width: 54px; height: 70px; padding: 2px; border: 0; border-radius: 12px; cursor: pointer; background: rgba(255, 255, 255, .08); }
-.cx-feathers button svg { display: block; height: 100%; margin: 0 auto; max-width: 100%; transition: transform .2s; }
-.cx-feathers button b { position: absolute; left: 50%; bottom: 3px; translate: -50% 0; min-width: 22px; border-radius: 11px; background: #2a0f5a; color: #fff6d8; box-shadow: 0 0 0 1.5px #e8c66a; font: 900 .85rem "Nunito", sans-serif; }
-.cx-feathers button[aria-pressed="true"] { background: rgba(255, 224, 138, .3); box-shadow: 0 0 0 2px #ffe08a; }
-.cx-feathers button[aria-pressed="true"] svg { transform: translateY(-6px) rotate(8deg); }
+/* the choir of bells */
+.cx-halo { position: relative; width: 74px; height: 74px; margin: 6px auto 12px; display: grid; place-content: center; justify-items: center; border-radius: 50%; border: 6px solid #ffe08a; box-shadow: 0 0 18px #ffd06b, inset 0 0 14px #ffd06b; }
+.cx-halo b { color: #fff6d8; font: 900 1.9rem/1 "Patua One", serif; }
+.cx-halo small { color: #d9c4ff; font: 800 .75rem "Nunito", sans-serif; }
+.cx-choir.over .cx-halo small { color: #ff9ab0; }
+.cx-choir.rings .cx-halo { box-shadow: 0 0 30px 6px #fff0b8, inset 0 0 22px #fff0b8; }
+.cx-bells { display: flex; justify-content: center; gap: 4px; }
+.cx-bells button { position: relative; flex: 1; max-width: 56px; height: 66px; padding: 2px; border: 0; border-radius: 12px; cursor: pointer; background: rgba(255, 255, 255, .08); }
+.cx-bells button svg { display: block; width: 100%; height: 100%; transform-origin: 50% 6%; }
+.cx-bells button.rung svg { animation: cx-swing .6s ease-out; }
+@keyframes cx-swing { 20% { transform: rotate(18deg); } 45% { transform: rotate(-13deg); } 70% { transform: rotate(7deg); } }
+.cx-bells button b { position: absolute; left: 50%; top: 45%; translate: -50% -50%; color: #3a2004; font: 900 1.15rem "Patua One", serif; }
+.cx-bells button[aria-pressed="true"] { background: rgba(255, 224, 138, .35); box-shadow: 0 0 0 2px #ffe08a; }
 /* the constellation */
 .cx-sky { position: absolute; inset: -3px; z-index: 44; border-radius: 12px; background: radial-gradient(circle at 30% 20%, rgba(78, 44, 140, .9), rgba(10, 4, 28, .94) 70%); animation: cx-dusk .5s ease backwards; }
 @keyframes cx-dusk { from { opacity: 0; } }
@@ -401,7 +402,7 @@ html[data-cw="rift"] .rw-piece[class*="cx-"] { translate: 0 0 44px; touch-action
 .cx-sky button b { position: relative; color: #fff; font: 900 1rem "Patua One", serif; text-shadow: 0 0 4px #14063a, 0 0 4px #14063a; }
 .cx-sky button.lit { color: #ffd86a; filter: drop-shadow(0 0 9px #ffe08a); }
 html[data-motion="lite"] .cx-verse button { animation: none; }
-@media (prefers-reduced-motion: reduce) { .cx-verse, .cx-scales, .cx-verse button, .cx-sky button, .cx-verse.wrong, .cx-sky.wrong { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cx-verse, .cx-choir, .cx-bells button.rung svg, .cx-verse button, .cx-sky button, .cx-verse.wrong, .cx-sky.wrong { animation: none; } }
 
 /* ---- The Sunken Dunes' own tricks (js/corruption-dunes.js) ---- */
 .cd-ball { position: absolute; z-index: 43; aspect-ratio: 1; translate: 0 0; margin: 0; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }

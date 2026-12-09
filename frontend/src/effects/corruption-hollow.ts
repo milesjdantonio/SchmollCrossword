@@ -198,7 +198,7 @@ Corruption.extend(kit => {
                 const el = U.el("div", { class: "rw-piece ch-perch", html: `<p>Keep It Level</p><div class="ch-limb">${LOG}<span class="ch-mouse">${DORMOUSE}</span><button type="button" class="ch-stone" role="slider" aria-valuemin="0" aria-valuemax="100" aria-label="${i.name}: slide the stone to balance the dormouse">${STONE}</button></div><span class="ch-pivot">${TOADSTOOL}</span><i class="ch-level"><i></i></i>` });
                 kit.layer().appendChild(el);
                 const limb = el.querySelector(".ch-limb"), mouse = el.querySelector(".ch-mouse"), stone = el.querySelector(".ch-stone"), bar = el.querySelector(".ch-level i");
-                const half = el.getBoundingClientRect().width / U.zoom() * 0.42;
+                const half = limb.offsetWidth * 0.42;
                 let at = 0.9, time = 0, held = 0, was = false;      // at: the stone's distance from the middle, 0 to 1
                 const walk = () => 0.52 - 0.34 * Math.cos(time / (kit.level() >= 3 ? 900 : 1200));
                 const draw = () => {

@@ -1,6 +1,6 @@
 // Atlantis's corruption level. Its tricks, spells and seep are all its own:
 //   - tricks: search the dark with a diving lamp, count a school of fish, ease an eel off your letter without yanking,
-//     find the starfish that isn't one, hold a valve until the needle sits in the green
+//     find the starfish that isn't one, walk a contrary crab into its cave
 //   - spells: stopped by drawing a ring around the omen
 //   - seep: an eddy carries a letter to the far side of the board
 // It plugs into the engine in corruption.js through Corruption.extend.
@@ -77,14 +77,9 @@ Corruption.extend(kit => {
     const STAR = (odd: boolean) => `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3Q28 12 31 17Q38 17 46 20Q40 26 36 30Q38 37 38 45Q30 42 24 38Q18 42 10 45Q10 37 12 30Q8 26 2 20Q10 17 17 17Q20 12 24 3Z" fill="#ff7a59" stroke="#6a1e0c" stroke-width="2.4" stroke-linejoin="round"/>
         <g fill="#ffd2b0"><circle cx="24" cy="11" r="1.8"/><circle cx="38" cy="21" r="1.8"/><circle cx="10" cy="21" r="1.8"/><circle cx="33" cy="39" r="1.8"/><circle cx="15" cy="39" r="1.8"/></g><circle cx="19" cy="24" r="3.4" fill="#fff"/><circle cx="29" cy="24" r="3.4" fill="#fff"/>
         ${odd ? '<path d="M17 24H22M27 24H32" stroke="#2a0c04" stroke-width="2.4" stroke-linecap="round"/><path d="M19 31H29" stroke="#2a0c04" stroke-width="2.2" stroke-linecap="round"/>' : '<circle cx="19" cy="24" r="1.9" fill="#2a0c04"/><circle cx="29" cy="24" r="1.9" fill="#2a0c04"/><path d="M19 30Q24 34 29 30" fill="none" stroke="#2a0c04" stroke-width="2.2" stroke-linecap="round"/>'}</svg>`;
-    const DIAL = `<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M8 62A52 52 0 0 1 112 62Z" fill="#e8d8a8" stroke="#6a4a0c" stroke-width="5" stroke-linejoin="round"/><path d="M18 62A42 42 0 0 1 102 62" fill="none" stroke="#9a7a3a" stroke-width="2" stroke-dasharray="2 9"/><path class="ca-green" d="" fill="none" stroke="#2fae6a" stroke-width="11"/>
-        <g class="ca-needle"><path d="M60 62L18 62" stroke="#a81e12" stroke-width="4.5" stroke-linecap="round"/></g><circle cx="60" cy="62" r="7" fill="#c79a2e" stroke="#4a3204" stroke-width="2.5"/></svg>`;
-
-    // an arc of the dial between two readings (0 to 100)
-    const arc = (from: number, to: number) => {
-        const at = (v: number) => { const a = Math.PI * (1 - v / 100); return `${(60 + 42 * Math.cos(a)).toFixed(1)} ${(62 - 42 * Math.sin(a)).toFixed(1)}`; };
-        return `M${at(from)}A42 42 0 0 1 ${at(to)}`;
-    };
+    const CRAB = `<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M17 33L5 40M20 38L11 46M47 33L59 40M44 38L53 46" stroke="#7a1e0c" stroke-width="3.6" stroke-linecap="round"/><path d="M16 22Q2 22 3 8Q8 14 11 9Q8 2 16 2Q24 8 20 18Z M48 22Q62 22 61 8Q56 14 53 9Q56 2 48 2Q40 8 44 18Z" fill="#ff6a3d" stroke="#7a1e0c" stroke-width="2.6" stroke-linejoin="round"/>
+        <ellipse cx="32" cy="31" rx="19" ry="14" fill="#ff7a4a" stroke="#7a1e0c" stroke-width="2.8"/><path d="M27 18V12M37 18V12" stroke="#7a1e0c" stroke-width="3"/><circle cx="27" cy="11" r="4.4" fill="#fff" stroke="#7a1e0c" stroke-width="2"/><circle cx="37" cy="11" r="4.4" fill="#fff" stroke="#7a1e0c" stroke-width="2"/><circle cx="27" cy="11" r="1.9" fill="#1a0804"/><circle cx="37" cy="11" r="1.9" fill="#1a0804"/><path d="M26 36Q32 40 38 36" fill="none" stroke="#7a1e0c" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+    const URCHIN = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1L23 12L32 5L28 16L39 15L30 21L39 28L28 26L31 37L23 29L20 39L17 29L9 37L12 26L1 28L10 21L1 15L12 16L8 5L17 12Z" fill="#3a1e5a" stroke="#c9a8ff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="20" cy="21" r="6" fill="#6a3aa0"/></svg>`;
 
     const kinds = {
         // The Midnight Zone: the board goes black and a pearl holding your letter is lost in it. Sweep the lamp to find
@@ -129,6 +124,7 @@ Corruption.extend(kit => {
                 for (let n = 0; n < many; n++) {
                     const fish = U.el("span", { class: "ca-fish" + (n % 3 === 1 ? " back" : ""), html: FISH });
                     fish.style.top = 4 + (lanes[n] % 4) * 22 + "%";
+                    if (still()) { fish.classList.add("calm"); fish.style.top = 4 + (n % 4) * 23 + "%"; fish.style.left = 8 + Math.floor(n / 4) * 31 + (n % 2) * 9 + "%"; }
                     fish.style.setProperty("--d", (n * 0.34 + Math.random() * 0.15).toFixed(2) + "s");
                     tank.appendChild(fish);
                 }
@@ -211,46 +207,49 @@ Corruption.extend(kit => {
             finish(t) { clearTimeout(t.timer); if (t.el) t.el.remove(); },
             fail: robs
         },
-        // The Air Valve: the diving bell is losing air. Hold the wheel to fill it, and let go while the needle is in
-        // the green. Twice.
-        airlock: {
+        // The Contrary Crab: it has your letter, and it walks the opposite way to your finger. Steer it into its cave,
+        // round the urchins.
+        crab: {
+            ...holds,
             begin(t, i) {
-                const el = U.el("div", { class: "rw-piece ca-bell", html: `<p aria-live="polite">Hold, Then Let Go in the Green</p>${DIAL}<button type="button" class="ca-wheel" aria-label="${i.name}: hold to let air in, release while the needle is in the green"><span></span><small>Hold</small></button><i class="ca-pips"><i></i><i></i></i>` });
+                borrow(t);
+                const el = U.el("div", { class: "rw-piece ca-floor", html: `<p>It Walks the Other Way</p><div class="ca-sand"><span class="ca-cave"></span>${[[30, 52], [70, 40]].map(([x, y]) => `<span class="ca-urchin" style="left:${x}%;top:${y}%">${URCHIN}</span>`).join("")}<span class="ca-crab">${CRAB}<b>${t.letter}</b></span></div><button type="button" class="ca-pad" aria-label="${i.name}: drag to walk the crab the opposite way, into the cave">Drag Here</button>` });
                 kit.layer().appendChild(el);
-                const wheel = el.querySelector(".ca-wheel"), needle = el.querySelector(".ca-needle"), green = el.querySelector(".ca-green"), pips = [...el.querySelectorAll(".ca-pips i")];
-                let value = 8, open = false, done = 0, turned = 0, low = 0, high = 0;
-                const band = () => { low = done ? 30 + Math.random() * 12 : 60 + Math.random() * 12; high = low + (kit.level() >= 3 ? 17 : 21); green.setAttribute("d", arc(low, high)); };
-                const draw = () => {
-                    needle.style.transform = `rotate(${(value * 1.8).toFixed(1)}deg)`;
-                    el.classList.toggle("ready", value >= low && value <= high);
-                };
-                const start = () => { if (open) return; open = true; el.classList.add("filling"); note(180, 0.2, 0.05, 0, "triangle", 260); };
-                const stop = () => {
-                    if (!open) return;
-                    open = false;
-                    el.classList.remove("filling");
-                    if (value < low || value > high) { note(150, 0.2, 0.05, 0, "triangle", 100); return; }
-                    pips[done].classList.add("on");
-                    note(660 + done * 330, 0.3, 0.07);
-                    if (++done === 2) { kit.end(t, true); return; }
-                    band();
+                const sand = el.querySelector(".ca-sand"), crab = el.querySelector(".ca-crab"), pad = el.querySelector(".ca-pad");
+                // places are shares of the sand: the cave, the urchins, and where the crab starts
+                const home = { x: 0.5, y: 0.14 }, start = { x: 0.5, y: 0.84 }, urchins = [{ x: 0.3, y: 0.52 }, { x: 0.7, y: 0.4 }];
+                let at = { ...start }, last = null;
+                const draw = () => { crab.style.transform = `translate(${((at.x - start.x) * sand.offsetWidth).toFixed(1)}px, ${((at.y - start.y) * sand.offsetHeight).toFixed(1)}px)`; };
+                const walk = (dx, dy) => {
+                    const w = sand.offsetWidth, h = sand.offsetHeight;
+                    at = { x: U.clamp(at.x - dx / w, 0.08, 0.92), y: U.clamp(at.y - dy / h, 0.12, 0.88) };
+                    if (urchins.some(u => Math.hypot((u.x - at.x) * w, (u.y - at.y) * h) < 30)) {
+                        at = { ...start };
+                        last = null;
+                        U.restart(el, "ouch");
+                        note(740, 0.16, 0.06, 0, "triangle", 220);
+                    }
                     draw();
+                    if (Math.hypot((home.x - at.x) * w, (home.y - at.y) * h) < 24) { foam(crab, 14); note(392, 0.25, 0.07, 0, "sine", 784); kit.end(t, true); }
                 };
-                t.timer = setInterval(() => {
-                    value = U.clamp(value + (open ? 2.1 : -1.1), 0, 100);
-                    if (open) { turned += 14; wheel.firstElementChild.style.transform = `rotate(${turned}deg)`; }
-                    draw();
-                }, 50);
-                grip(wheel, { down: start, up: stop });
-                wheel.addEventListener("keydown", e => { if (enter(e)) { e.preventDefault(); start(); } });
-                wheel.addEventListener("keyup", stop);
-                band();
+                grip(pad, {
+                    down: e => { last = { x: e.clientX, y: e.clientY }; note(247, 0.07, 0.045, 0, "triangle"); },
+                    move: e => {
+                        if (!last) return;
+                        const dx = (e.clientX - last.x) / U.zoom(), dy = (e.clientY - last.y) / U.zoom();
+                        last = { x: e.clientX, y: e.clientY };
+                        // in short steps, so a quick finger cannot carry it through an urchin
+                        const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 8));
+                        for (let n = 0; n < steps && last && !t.done; n++) walk(dx / steps, dy / steps);
+                    },
+                    up: () => { last = null; }
+                });
+                pad.addEventListener("keydown", e => { if (enter(e)) { e.preventDefault(); kit.end(t, true); } });
                 draw();
-                note(700, 0.6, 0.035, 0, "triangle", 300);
+                note(330, 0.06, 0.05, 0, "triangle"); note(294, 0.06, 0.05, 0.09, "triangle"); note(330, 0.06, 0.05, 0.18, "triangle");
                 t.el = el;
             },
-            finish(t) { clearInterval(t.timer); if (t.el) t.el.remove(); },
-            fail: robs
+            finish(t) { if (t.el) t.el.remove(); giveBack(t); }
         }
     };
 
@@ -292,40 +291,26 @@ Corruption.extend(kit => {
                 if (!still()) for (const [r, c] of cs) { const el = kit.cellAt(r, c); if (el) el.animate([{ translate: "-12% 0", opacity: 0.4 }, { translate: "10% 0" }, { translate: "-6% 0" }, { translate: "0 0", opacity: 1 }], { duration: 560 }); }
             }
         },
-        // Buoyancy: the letters in your two lowest columns of writing float to the top of them
-        buoy: {
+        // Ripple: a wave runs along your fullest word and each pair of neighbours trades places
+        ripple: {
             min: 2,
             aim() {
-                const loose = kit.looseCells(), columns = new Map();
-                for (const [r, c] of loose) columns.set(c, [...(columns.get(c) || []), [r, c]]);
-                const sinkable = [...columns.values()].filter(cs => floats(cs).length).sort((a, b) => b.length - a.length);
-                return sinkable.slice(0, 2).flat();
+                const loose = looseSet();
+                const moves = cs => cs.some(([r, c], n) => n % 2 === 0 && n + 1 < cs.length && g().letters[r][c] !== g().letters[cs[n + 1][0]][cs[n + 1][1]]);
+                return [...g().puzzle.across, ...g().puzzle.down].map(e => looseIn(Game.cellsOf(e), loose)).filter(moves).sort((a, b) => b.length - a.length)[0] || [];
             },
             land(targets) {
-                const loose = looseSet(), columns = new Map(), sets = [];
-                for (const [r, c] of looseIn(targets, loose)) columns.set(c, [...(columns.get(c) || []), [r, c]]);
-                for (const cs of columns.values()) sets.push(...floats(cs));
-                [392, 494, 587, 784].forEach((f, n) => note(f, 0.14, 0.05, n * 0.07, "sine", f * 1.3));
+                const cs = looseIn(targets, looseSet()), sets = [];
+                for (let n = 0; n + 1 < cs.length; n += 2) {
+                    const [r, c] = cs[n], [y, x] = cs[n + 1], a = g().letters[r][c], b = g().letters[y][x];
+                    if (a !== b) sets.push([r, c, b], [y, x, a]);
+                }
+                [392, 523, 440, 587, 494].forEach((f, n) => note(f, 0.14, 0.05, n * 0.06));
                 settle(sets);
-                for (const [r, c, ch] of sets) { const el = kit.cellAt(r, c); if (ch && el && !still()) el.animate([{ translate: "0 80%", opacity: 0.2 }, { translate: "0 0", opacity: 1 }], { duration: 480, easing: "ease-out" }); }
+                if (!still()) cs.forEach(([r, c], n) => { const el = kit.cellAt(r, c); if (el) el.animate([{ translate: "0 0" }, { translate: "0 -22%" }, { translate: "0 0" }], { duration: 320, delay: n * 60 }); });
             }
         }
     };
-    // the changes that float one column's loose letters up into the empty squares above them (they stay in order, and
-    // stop under a black square or a letter that can't move)
-    function floats(cells) {
-        const size = g().puzzle.size, c = cells[0][1], mine = new Set<number>(cells.map(([r]) => r)), column = Array.from({ length: size }, (_, r) => g().letters[r][c]), sets = [];
-        const open = r => g().puzzle.solution[r][c] !== "." && !column[r] && !Game.isLocked(r, c);
-        for (const r of [...mine].sort((a, b) => a - b)) {
-            let y = r;
-            while (y > 0 && open(y - 1)) y--;
-            if (y === r) continue;
-            column[y] = column[r];
-            column[r] = "";
-        }
-        for (let r = 0; r < size; r++) if (column[r] !== g().letters[r][c]) sets.push([r, c, column[r]]);
-        return sets;
-    }
 
     // ---- the seep: an eddy carries a letter across to the far side of the board ----
     const seeps = {

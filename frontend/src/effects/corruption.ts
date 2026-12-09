@@ -2,15 +2,12 @@
 // runs (the Rift's Corruption, the Squirrel's Hoard, Poseidon's Pressure, the Sandworm's Quicksand, the Lava Beast's Heat):
 //   - the meter rises slowly while the clock runs (a share of it by the level's par time), and a little for every wrong
 //     letter; every right word you finish pushes it back (all of them together: most of it)
-//   - every so often the boss plays a TRICK: something to click (a feather, a rolling acorn, bubbles, a scarab, an
-//     ember...), a false letter or a stuck square, something over your clues, a covered clue, a trick that is that world's alone, or the board
-//     dimming, swaying, shimmering or flooding with magma until you finish a word. Each can be fought off; ignore it
-//     and it feeds the meter when it runs out (some also take a letter: a scarab's bite)
+//   - every so often the boss plays a TRICK of that world's own: something to beat by hand, by eye or by wits. Beat it
+//     and the meter falls back; ignore it and it feeds the meter when it runs out (some also take a letter)
 //   - the meter SEEPS into your board: every so often (more often the fuller it is) it changes, takes or swaps one of
 //     your letters, in the world's own way. The square is marked like a boss's hit, so clicking it puts the letter back
 //   - the boss casts SPELLS: it winds up (the squares it aims at glow, an omen appears over the board) and unless you
-//     click the omen in time it lands: it erases letters, turns right ones wrong, scrambles a word, or does the world's own
-//     thing
+//     stop the omen in time (each world has its own way) it lands, and does that spell's own harm to your letters
 //   - at 100% the level is lost (try again with a new puzzle)
 // Each world has its own window, colours, tricks, spells, lines and balance (THEMES); later worlds are harder.
 //   Corruption.start({ key, seed, level, par, entries, onLose, world })   .stop()   .pause()   .win() -> the highest it got
@@ -90,10 +87,10 @@ export function startCorruption() {
     // Each world's theme: its meter, tricks (per level), spells (per level), seep, balance, effects and lines
     //   Each world's tricks, spells and seep are its own (corruption.test.mjs checks it):
     //     rift      the engine's feather (drift), whisper and seal, its corrupt spell and seep; and in
-    //               js/corruption-rift.js: unscramble, weigh and connect; spells starfall, prophecy and schism
+    //               js/corruption-rift.js: unscramble, add up and connect; spells starfall, babel and schism
     //     hollow    all its own, in js/corruption-hollow.js: shoot, rub, balance, follow and hold still; spells flicked
     //               away; seep tumble
-    //     atlantis  all its own, in js/corruption-atlantis.js: search, count, ease, spot and fill; spells ringed; seep eddy
+    //     atlantis  all its own, in js/corruption-atlantis.js: search, count, ease, spot and steer; spells ringed; seep eddy
     //     dunes     all its own, in js/corruption-dunes.js: drag, hold, draw, repeat and type; seep pour
     //     cave      all its own, in js/corruption-cave.js: slide, wind, slash, match, turn and pump; spells cooled by
     //               keeping the pointer on them; seep warp
@@ -103,23 +100,23 @@ export function startCorruption() {
     const THEMES = {
         rift: {
             label: "Corruption", loseTitle: "The Rift Took Over", loseKicker: "CORRUPTED", lossText: "The rift took over. Try again with a new puzzle.",
-            loseNote: "Finish words to push the corruption back, and fight off the angel's tricks: catch the feather, click away the whisper, break the seal, unscramble the holy word, weigh the heart, relight the stars, and click each spell's omen.",
+            loseNote: "Finish words to push the corruption back, and fight off the angel's tricks: catch the feather, click away the whisper, break the seal, unscramble the holy word, ring the bells, relight the stars, and click each spell's omen.",
             eyeLabel: "The Cursed Angel is watching",
             balance: { rate: 60, words: 70, wrong: 0.9, cast: 1.5, counter: 2.5, landed: 3, every: [19, 17, 15, 13], spellEvery: [30, 26, 23, 20], windup: [3.4, 3.1, 2.8, 2.6], hits: [1, 2, 2, 2], seep: [16, 5] },
-            levels: [["feather", "whisper", "verse", "weigh"], ["feather", "whisper", "verse", "weigh", "seal"], ["feather", "whisper", "verse", "weigh", "seal", "stars"], ["feather", "whisper", "verse", "weigh", "seal", "stars"]],
+            levels: [["feather", "whisper", "verse", "bells"], ["feather", "whisper", "verse", "bells", "seal"], ["feather", "whisper", "verse", "bells", "seal", "stars"], ["feather", "whisper", "verse", "bells", "seal", "stars"]],
             tricks: {
                 feather: { type: "drift", dir: "down", cls: "rw-feather", art: FEATHER, name: "A Black Feather", tip: "Click the feather", cost: 5, ms: 8000, colors: ["#1c1230", "#9b6bff", "#ffffff"] },
                 whisper: { type: "whisper", cls: "rw-whisper", name: "The Angel Whispers", tip: "Click the false letter", cost: 5, ms: 10000 },
                 verse: { type: "verse", name: "A Scrambled Verse", tip: "Tap the letters in order to set the word right", cost: 4, ms: 11000 },
-                weigh: { type: "weigh", name: "The Weighing", tip: "Choose feathers that weigh as much as the heart", cost: 4, ms: 13000 },
+                bells: { type: "chime", name: "The Choir of Bells", tip: "Ring bells that add up to the number in the halo", cost: 4, ms: 13000 },
                 seal: { type: "seal", cls: "rw-seal", art: SEAL, hits: 3, name: "A Holy Seal", tip: "Click the seal 3×", cost: 5, ms: 12000 },
                 stars: { type: "stars", name: "The Fallen Constellation", tip: "Touch the stars in order", cost: 4, ms: 11000 }
             },
-            spellLevels: [["starfall", "corrupt"], ["starfall", "corrupt", "prophecy"], ["starfall", "corrupt", "prophecy", "schism"], ["starfall", "corrupt", "prophecy", "schism"]],
+            spellLevels: [["starfall", "corrupt"], ["starfall", "corrupt", "babel"], ["starfall", "corrupt", "babel", "schism"], ["starfall", "corrupt", "babel", "schism"]],
             spells: {
                 starfall: { type: "starfall", name: "Fallen Star", tip: "Click the omen: it strikes a square and its four corners", omen: `<path d="M6 6 L30 24 M16 4 L34 20 M4 18 L26 30" stroke="#c9a8ff" stroke-width="3.5" stroke-linecap="round"/><path d="M42 20 L47 34 L61 37 L50 46 L53 60 L41 52 L29 59 L33 46 L23 36 L37 34 Z" fill="#fff0b8" stroke="#8a5a1a" stroke-width="2.5" stroke-linejoin="round"/>` },
                 corrupt: { type: "corrupt", name: "Corrupting Touch", tip: "Click the omen", omen: `<path d="M32 8 C44 20 50 30 44 42 C40 52 24 52 20 42 C14 30 20 20 32 8 Z" fill="#6b3fd6" stroke="#2a0f5a" stroke-width="2.5"/><circle cx="28" cy="36" r="4" fill="#e3c8ff"/><circle cx="38" cy="30" r="2.5" fill="#e3c8ff"/>` },
-                prophecy: { type: "prophecy", name: "False Prophecy", tip: "Click the omen: it writes lies in your empty squares", omen: `<path d="M14 10 H46 Q54 10 54 18 V52 Q54 58 48 58 H18 Q10 58 10 50 V18 Q10 10 18 10 Z" fill="#f4e6c2" stroke="#6a4a14" stroke-width="2.5"/><path d="M18 20 H44 M18 29 H40" stroke="#9a7a3a" stroke-width="2.5" stroke-linecap="round"/><path d="M26 40 Q26 34 32 34 Q39 34 38 40 Q37 43 32 45 V48" fill="none" stroke="#6b3fd6" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="54" r="2.6" fill="#6b3fd6"/>` },
+                babel: { type: "babel", name: "Confusion of Tongues", tip: "Click the omen: two of your letters trade places everywhere", omen: `<path d="M4 8 H34 V30 H18 L10 38 V30 H4 Z" fill="#f4e6c2" stroke="#6a4a14" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 28 H60 V50 H54 V58 L46 50 H30 Z" fill="#6b3fd6" stroke="#e3c8ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 26 L19 13 L26 26 M15 22 H23" fill="none" stroke="#4a2a7a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 34 H52 M45 34 V46" fill="none" stroke="#fff6d8" stroke-width="3.5" stroke-linecap="round"/>` },
                 schism: { type: "schism", name: "Schism", tip: "Click the omen: it tears out letters where words cross", omen: `<path d="M24 4 H40 V24 H60 V40 H40 V60 H24 V40 H4 V24 H24 Z" fill="#e8c66a" stroke="#6a4a14" stroke-width="2.5" stroke-linejoin="round"/><path d="M40 4 L30 22 L40 30 L24 40 L32 48 L26 60" fill="none" stroke="#2a0f5a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>` }
             },
             seep: "corrupt", seepSays: ["The corruption changed one of your letters", "The corruption swapped two of your letters"],
@@ -167,24 +164,24 @@ export function startCorruption() {
         },
         atlantis: {
             label: "Pressure", loseTitle: "The Deep Crushed In", loseKicker: "CRUSHED", lossText: "The pressure of the deep crushed in. Try again with a new puzzle.",
-            loseNote: "Finish words to ease the pressure, and answer the sea: find your pearl with the lamp, count the fish, ease the eel down without yanking, spot the false starfish, fill the diving bell, and draw a ring around spells.",
+            loseNote: "Finish words to ease the pressure, and answer the sea: find your pearl with the lamp, count the fish, ease the eel down without yanking, spot the false starfish, walk the crab into its cave, and draw a ring around spells.",
             eyeLabel: "Poseidon watches through the porthole",
             balance: { rate: 50, words: 75, wrong: 0.7, cast: 1.3, counter: 2.8, landed: 2.8, every: [23, 21, 19, 17], spellEvery: [36, 32, 29, 26], windup: [4.4, 4.2, 3.9, 3.7], hits: [1, 1, 1, 1], seep: [20, 7] },
             stopBy: "ring",
-            levels: [["pearl", "fish", "moray", "star"], ["pearl", "fish", "moray", "star", "bell"], ["pearl", "fish", "moray", "star", "bell"], ["pearl", "fish", "moray", "star", "bell"]],
+            levels: [["pearl", "fish", "moray", "star"], ["pearl", "fish", "moray", "star", "crab"], ["pearl", "fish", "moray", "star", "crab"], ["pearl", "fish", "moray", "star", "crab"]],
             tricks: {
                 pearl: { type: "lantern", name: "The Midnight Zone", tip: "Sweep the lamp and let go on your pearl", cost: 4, ms: 11000 },
                 fish: { type: "school", name: "A Passing School", tip: "Count the fish, then pick the number", cost: 4, ms: 13000 },
                 moray: { type: "eel", name: "A Moray Eel", tip: "Drag it down slowly: a yank makes it snap back", cost: 4, ms: 11000 },
                 star: { type: "mimic", name: "The False Star", tip: "Tap the starfish with narrowed eyes", cost: 4, ms: 9000 },
-                bell: { type: "airlock", name: "A Leaking Diving Bell", tip: "Hold the wheel and let go in the green, twice", cost: 4, ms: 13000 }
+                crab: { type: "crab", name: "The Contrary Crab", tip: "Drag the pad: the crab walks the other way. Get it into the cave", cost: 4, ms: 14000 }
             },
-            spellLevels: [["crush", "salt"], ["crush", "salt", "refract"], ["crush", "salt", "refract", "buoy"], ["crush", "salt", "refract", "buoy"]],
+            spellLevels: [["crush", "salt"], ["crush", "salt", "refract"], ["crush", "salt", "refract", "ripple"], ["crush", "salt", "refract", "ripple"]],
             spells: {
                 crush: { type: "crush", name: "The Crushing Deep", tip: "Draw a ring around it: it crushes letters at the board's edge", omen: `<rect x="18" y="18" width="28" height="28" rx="4" fill="#2a8fd6" stroke="#e6fbff" stroke-width="3"/><path d="M32 2 V14 M27 10 L32 15 L37 10 M32 62 V50 M27 54 L32 49 L37 54 M2 32 H14 M10 27 L15 32 L10 37 M62 32 H50 M54 27 L49 32 L54 37" fill="none" stroke="#bfe8ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 26 L33 33 L29 38 L38 40" fill="none" stroke="#0b3d5e" stroke-width="2.5" stroke-linejoin="round"/>` },
                 salt: { type: "salt", name: "Salt Sting", tip: "Draw a ring around it: it dissolves your vowels", omen: `<path d="M16 22 L30 10 L46 18 L48 36 L32 46 L18 40 Z" fill="#f6fbff" stroke="#4a7a98" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 22 L32 30 L46 18 M32 30 V46" fill="none" stroke="#a8d4ec" stroke-width="2.5"/><g fill="#e6fbff" stroke="#4a7a98" stroke-width="1.5"><circle cx="14" cy="52" r="4"/><circle cx="30" cy="57" r="3"/><circle cx="48" cy="51" r="5"/><circle cx="55" cy="38" r="2.5"/></g>` },
                 refract: { type: "refract", name: "Refraction", tip: "Draw a ring around it: it bends letters into lookalikes", omen: `<path d="M32 8 L58 52 H6 Z" fill="#cdeeff" fill-opacity=".85" stroke="#0b3d5e" stroke-width="3" stroke-linejoin="round"/><path d="M2 30 L24 34" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/><path d="M40 35 L62 26" stroke="#ff8a7a" stroke-width="3" stroke-linecap="round"/><path d="M41 39 L62 38" stroke="#ffe08a" stroke-width="3" stroke-linecap="round"/><path d="M42 43 L62 50" stroke="#8ff0b8" stroke-width="3" stroke-linecap="round"/>` },
-                buoy: { type: "buoy", name: "Buoyancy", tip: "Draw a ring around it: it floats letters up their columns", omen: `<path d="M20 34 H28 V52 H36 V34 H44 L32 14 Z" fill="#8ff0e0" stroke="#0b3d3a" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 58 Q14 52 20 58 T32 58 T44 58 T56 58" fill="none" stroke="#bfe8ff" stroke-width="3" stroke-linecap="round"/><g fill="none" stroke="#e6fbff" stroke-width="2.5"><circle cx="13" cy="28" r="5"/><circle cx="51" cy="22" r="6"/><circle cx="50" cy="44" r="3"/></g>` }
+                ripple: { type: "ripple", name: "Ripple", tip: "Draw a ring around it: neighbouring letters trade places", omen: `<path d="M4 36 Q12 22 20 36 T36 36 T52 36 T62 30" fill="none" stroke="#bfe8ff" stroke-width="5" stroke-linecap="round"/><path d="M18 18 H44 L38 12 M46 52 H20 L26 58" fill="none" stroke="#8ff0e0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` }
             },
             seep: "eddy",
             fx: { burst: ["#bfe8ff", "#ffffff", "#5fd0e8"], dark: ["#0b3d5e", "#3fa98a", "#e6fbff"], shape: "bubble", tendril: ["rgba(42,143,214,.35)", "#5fd0e8", "#e6fbff"], flash: "#1c6a9a" },
