@@ -648,17 +648,17 @@ export function startPowers() {
         "☠️": ["glow", ["rgba(150,255,100,.6)"]], "🕳️": ["ring", ["#2b2233", "#5a4a7a"]], "☂️": ["drop", ["#c9e0ff"]], "☀️": ["star", ["#ffe066", "#fff8d0"]],
         "🌑": ["glow", ["rgba(60,20,110,.75)", "rgba(155,107,255,.6)"]], "💫": ["star", ["#fff6d8", "#ffd06b"]], "📜": ["square", ["#f6ecd2", "#e8c66a"]], "🪙": ["star", ["#ffd06b", "#c9902f"]], "🌠": ["star", ["#fff6d8", "#c49bff"]]
     };
-    const lookOf = (emojis, color) => {
+    const lookOf = (emojis, color: string) => {
         const looks = (emojis || []).map(e => LOOK[e]).filter(Boolean);
         if (looks.length) return looks;
         return [["star", [color || "#ffd23f", "#ffffff"]]];
     };
     // a drawn shot from one point to another along a path (a glowing comet in the power's colour); resolves when it lands
-    function fly(from, to, emoji, path = "arc", ms = 560, color) {
+    function fly(from, to, emoji, path = "arc", ms = 560, color: string) {
         const K = KIT();
         if (still() || !K) return Promise.resolve();
         const [shape, cols] = lookOf([emoji], color)[0], c = color || cols[0], trail = [];
-        K.add({ life: ms / 1000, draw(ctx, k) {
+        K.add({ life: ms / 1000, draw(ctx: CanvasRenderingContext2D, k: number) {
             let x = from.x + (to.x - from.x) * k, y = from.y + (to.y - from.y) * k;
             if (path === "arc") y -= Math.sin(k * Math.PI) * 140;
             if (path === "zig") y += Math.sin(k * Math.PI * 6) * 26 * (1 - k);
@@ -686,7 +686,7 @@ export function startPowers() {
     }
     // a swarm of drawn particles over an element for a while (what they are comes from the emojis named)
     //   motion: pop (burst out), fall (from above), rise (from below), drift (sideways), swirl (spiral in), spark, orbit
-    function aura(target, emojis, motion = "pop", n = 14, ms = 1600, color) {
+    function aura(target, emojis, motion = "pop", n = 14, ms = 1600, color: string) {
         const K = KIT();
         if (still() || !K || !target) return;
         const r = target.getBoundingClientRect();
@@ -695,7 +695,7 @@ export function startPowers() {
         const count = Math.round(n * (U.motion() === "lite" ? 1 : 2));
         if (motion === "orbit") {                            // energy circling something that's charging up
             const cols = color ? [color, "#ffffff"] : looks[0][1], R = Math.max(r.width, r.height) * 0.55;
-            K.add({ life, draw(ctx, k, t) {
+            K.add({ life, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
                 ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = Math.min(1, k * 4) * (k > 0.85 ? (1 - k) / 0.15 : 1);
                 const al = ctx.globalAlpha;
                 for (let i = 0; i < 6; i++) { const a = t * (3 + k * 6) + i * 1.047, rr = R * (1 - k * 0.35), x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr; K.haloAt(ctx, x, y, 14, cols[i % cols.length], 0.9); ctx.globalAlpha = al; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 7); ctx.fill(); }
@@ -719,11 +719,11 @@ export function startPowers() {
         }
     }
     // the drawn charge-up before a cast: energy rushing in to a point in the power's colour, then a flash ring
-    function chargeUp(at, color, ms = 320) {
+    function chargeUp(at, color: string, ms = 320) {
         const K = KIT();
         if (still() || !K) return Promise.resolve();
         const motes = Array.from({ length: U.motion() === "lite" ? 8 : 18 }, () => ({ a: Math.random() * 6.283, d: 90 + Math.random() * 70, s: 2 + Math.random() * 2.5, w: Math.random() }));
-        K.add({ life: ms / 1000, draw(ctx, k) {
+        K.add({ life: ms / 1000, draw(ctx: CanvasRenderingContext2D, k: number) {
             ctx.globalCompositeOperation = "lighter";
             for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + k * 2, rr = 120 * (1 - k); ctx.strokeStyle = color; ctx.globalAlpha = k; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(at.x + Math.cos(a) * rr, at.y + Math.sin(a) * rr); ctx.lineTo(at.x + Math.cos(a) * (rr + 26), at.y + Math.sin(a) * (rr + 26)); ctx.stroke(); }
             for (const m of motes) { const e = Math.min(1, k * (1.1 + m.w * 0.5)), rr = m.d * (1 - e), a = m.a + e * 2.2; ctx.globalAlpha = 1; K.haloAt(ctx, at.x + Math.cos(a) * rr, at.y + Math.sin(a) * rr, m.s * 3, color, 0.8 * (1 - e * 0.5)); }
@@ -738,7 +738,7 @@ export function startPowers() {
         }, ms));
     }
     // a glowing ring that sits on an element while an effect lasts (removed by the caller)
-    function halo(target, cls, ms) {
+    function halo(target, cls, ms: number) {
         if (!target) return null;
         const el = U.el("div", { class: "pw-halo " + cls, "aria-hidden": "true" });
         target.appendChild(el);
@@ -765,7 +765,7 @@ export function startPowers() {
         Sound.custom(move.sound);
         smp(BSMP[move.kind]);
     }
-    const chargeSound = world => Sound.custom(charge, WORLD_PITCH[world] || 0);
+    const chargeSound = (world) => Sound.custom(charge, WORLD_PITCH[world] || 0);
 
     return { ABILITIES, MOVES, threat, cast, strike, aura, halo, fly, chargeSound, ALL_SAMPLES };
 }

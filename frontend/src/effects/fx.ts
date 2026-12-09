@@ -29,7 +29,7 @@ export function startFx() {
     size();
     addEventListener("resize", size);
     if (typeof ResizeObserver === "function") new ResizeObserver(() => { if (W !== document.documentElement.clientWidth || H !== document.documentElement.clientHeight) size(); }).observe(document.documentElement);
-    Settings.on(key => {
+    Settings.on((key: string) => {
         if (key === "effects") {
             slow = 0;
             size();
@@ -72,13 +72,13 @@ export function startFx() {
     // as its anchor), new effects and bursts remember the element, which is measured again every frame. Effects are
     // drawn moved and scaled with it, particles moved with it, so the page shifting, a resize or the zoom setting
     // (and scrolling) don't leave them behind.
-    let aim = null, fno = 0;
-    function anchor(el) {
+    let aim: HTMLElement = null, fno = 0;
+    function anchor(el: HTMLElement) {
         const prev = aim;
         aim = el || null;
         return () => { if (aim === el) aim = prev; };
     }
-    const anchorOf = el => {
+    const anchorOf = (el: HTMLElement) => {
         if (!el || !el.isConnected) return null;
         const r = el.getBoundingClientRect();
         return r.width ? { el, x: r.left, y: r.top, w: r.width, last: r, px: r.left, py: r.top, dx: 0, dy: 0, f: -1 } : null;
@@ -104,7 +104,7 @@ export function startFx() {
     // asked for: raf stayed set, kick() thought it was still running, and every burst after that never showed for
     // the rest of the visit. Now a particle
     // that throws is dropped, and the loop always carries on.
-    function loop(now) {
+    function loop(now: number) {
         try { frame(now); }
         catch (err) { console.error(err); parts = []; born = []; }
         if (parts.length || effects.length) return true;
@@ -115,8 +115,8 @@ export function startFx() {
         particleRenderer?.clear();
         return false;
     }
-    const safeStep = (p, dt) => { try { return stepParticle(p, dt); } catch (err) { return false; } };
-    function frame(now) {
+    const safeStep = (p, dt: number) => { try { return stepParticle(p, dt); } catch (err) { return false; } };
+    function frame(now: number) {
         if (U.motion() === "still") { parts = []; effects = []; born = []; return; }
         const gap = now - last;
         const dt = U.clamp(gap / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
@@ -204,7 +204,7 @@ export function startFx() {
     }
     const css = (v, a = v[3]) => `rgba(${v[0] | 0},${v[1] | 0},${v[2] | 0},${a})`;
     // a colour made lighter (k > 0, toward white) or darker (k < 0, toward black)
-    function tint(color, k: number) {
+    function tint(color: string, k: number) {
         const v = rgba(color);
         return css(k >= 0 ? [v[0] + (255 - v[0]) * k, v[1] + (255 - v[1]) * k, v[2] + (255 - v[2]) * k] : [v[0] * (1 + k), v[1] * (1 + k), v[2] * (1 + k)], v[3]);
     }
@@ -220,14 +220,14 @@ export function startFx() {
         return s;
     }
     // a soft glow: the colour fading out to nothing (fading to the same colour, so there's no dark fringe)
-    const haloSprite = (color: string) => sprite("h" + color, 64, (c, n) => {
+    const haloSprite = (color: string) => sprite("h" + color, 64, (c, n: number) => {
         const v = rgba(color), gr = c.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
         gr.addColorStop(0, css(v, 0.95)); gr.addColorStop(0.2, css(v, 0.6)); gr.addColorStop(0.5, css(v, 0.18)); gr.addColorStop(1, css(v, 0));
         c.fillStyle = gr;
         c.fillRect(0, 0, n, n);
     });
     // a little shaded ball: lit from the top left, darker at the rim, with a white highlight
-    const ballSprite = color => sprite("b" + color, 48, (c, n) => {
+    const ballSprite = (color: string) => sprite("b" + color, 48, (c, n: number) => {
         const gr = c.createRadialGradient(n * 0.37, n * 0.33, 1, n / 2, n / 2, n / 2 - 1);
         gr.addColorStop(0, tint(color, 0.6)); gr.addColorStop(0.45, color); gr.addColorStop(1, tint(color, -0.38));
         c.fillStyle = gr;
@@ -246,7 +246,7 @@ export function startFx() {
         }
         c.closePath();
     }
-    const starSprite = (color, light, glow) => sprite("s" + color + glow, 64, (c, n) => {
+    const starSprite = (color: string, light, glow) => sprite("s" + color + glow, 64, (c, n) => {
         const v = rgba(color), gr = c.createRadialGradient(32, 32, 0, 32, 32, 32);
         gr.addColorStop(0, css(v, glow ? 0.7 : 0.45)); gr.addColorStop(0.35, css(v, glow ? 0.3 : 0.16)); gr.addColorStop(1, css(v, 0));
         c.fillStyle = gr;
@@ -258,7 +258,7 @@ export function startFx() {
         starPath(c, 32, 32, 8, 0);
         c.fill();
     });
-    const flakeSprite = color => sprite("f" + color, 64, c => {
+    const flakeSprite = (color: string) => sprite("f" + color, 64, c => {
         const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32);
         gr.addColorStop(0, "rgba(223,241,255,.4)"); gr.addColorStop(1, "rgba(223,241,255,0)");
         c.fillStyle = gr;
@@ -284,7 +284,7 @@ export function startFx() {
         c.closePath();
         c.fill();
     });
-    const acornSprite = (color, back) => sprite("a" + color, 64, c => {
+    const acornSprite = (color: string, back) => sprite("a" + color, 64, c => {
         c.translate(32, 32);
         const s = 16;
         c.fillStyle = color;
@@ -304,7 +304,7 @@ export function startFx() {
         c.fillRect(-s * 0.08, -s * 0.8, s * 0.16, s * 0.26);
     });
     // place a sprite (4 radii across) at x, y, turned by rot, for a particle of radius r
-    function place(img, x, y, r: number, rot) {
+    function place(img, x: number, y: number, r: number, rot: number) {
         const c = Math.cos(rot), sn = Math.sin(rot);
         g.setTransform(c * dpr, sn * dpr, -sn * dpr, c * dpr, x * dpr, y * dpr);
         g.drawImage(img, -r * 2, -r * 2, r * 4, r * 4);
@@ -319,7 +319,7 @@ export function startFx() {
         return rimGrad;
     }
     // text and emoji, drawn once each (with a soft shadow) and then just placed: drawing an emoji is slow
-    const textSprite = (text, color) => sprite("t" + text + color, 80, (c, n) => {
+    const textSprite = (text, color: string) => sprite("t" + text + color, 80, (c, n: number) => {
         const icon = typeof Glyph !== "undefined" && Glyph.has(text) && Glyph.sprite(text, 64);
         if (icon) { c.shadowColor = "rgba(0,0,0,.3)"; c.shadowBlur = 8; c.shadowOffsetY = 3; c.drawImage(icon, (n - 60) / 2, (n - 60) / 2, 60, 60); return; }
         c.font = "56px sans-serif";
@@ -331,7 +331,7 @@ export function startFx() {
         c.shadowOffsetY = 3;
         c.fillText(text, n / 2, n / 2);
     });
-    function halo(x, y, r: number, color, a: number) {
+    function halo(x: number, y: number, r: number, color: string, a: number) {
         if (a <= 0.01 || r < 1) return;
         const op = g.globalCompositeOperation, ga = g.globalAlpha;
         g.globalCompositeOperation = "lighter";
@@ -341,7 +341,7 @@ export function startFx() {
         g.globalAlpha = ga;
     }
     // a cross-shaped glint (two thin diamonds), like light catching something shiny
-    function flare(x, y, len: number, a: number) {
+    function flare(x: number, y: number, len: number, a: number) {
         if (a <= 0.02) return;
         const op = g.globalCompositeOperation, ga = g.globalAlpha, w = len * 0.09;
         g.globalCompositeOperation = "lighter";
@@ -355,7 +355,7 @@ export function startFx() {
         g.globalAlpha = ga;
     }
     let born = [];                                      // particles made while the others are being stepped (a bubble's droplets)
-    function stepParticle(p, dt) {
+    function stepParticle(p, dt: number) {
         p.age += dt;
         if (p.age >= p.life) { if (p.shape === "bubble" && !p.popped) popBubble(p); return false; }
         if (p.delay > 0) { p.delay -= dt; p.age = 0; return true; }
@@ -380,7 +380,7 @@ export function startFx() {
             born.push({ ...base, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, gravity: 260, drag: 1.5, life: U.rand(0.25, 0.45), size: U.rand(1, 1.8), shape: "circle", shrink: true });
         }
     }
-    function star(x, y, r, rot, points = 5, inner = 0.45) {
+    function star(x: number, y: number, r: number, rot: number, points = 5, inner = 0.45) {
         g.beginPath();
         for (let i = 0; i < points * 2; i++) {
             const rr = i % 2 ? r * inner : r, a = rot + (i / (points * 2)) * Math.PI * 2 - Math.PI / 2;
@@ -609,7 +609,7 @@ export function startFx() {
         let t = 0;
         const glints = Array.from({ length: U.motion() === "lite" ? 0 : 9 }, () => ({ a: Math.random() * Math.PI * 2, d: U.rand(0.9, 1.08), s: U.rand(0.6, 1.2) }));
         add({
-            update: dt => (t += dt) < dur,
+            update: (dt) => (t += dt) < dur,
             draw(c) {
                 const k = t / dur, e = U.ease.outCubic(k), r = U.lerp(r0, r1, e), w = width * (1 - k * 0.7);
                 c.globalCompositeOperation = glow ? "lighter" : "source-over";
@@ -678,7 +678,7 @@ export function startFx() {
     }
 
     // ---- numbers that count up ----
-    function countUp(node, to, { dur = 900, fmt = v => String(Math.round(v)), from = 0, onStep }: any = {}) {
+    function countUp(node: HTMLElement, to: number, { dur = 900, fmt = v => String(Math.round(v)), from = 0, onStep }: any = {}) {
         if (U.motion() === "still") { node.textContent = fmt(to); return Promise.resolve(); }
         return new Promise<void>(resolve => {
             const t0 = performance.now();
@@ -702,10 +702,10 @@ export function startFx() {
             let finished = false;
             const c = {
                 skipped: false,
-                wait: ms => new Promise<void>(r => { if (c.skipped) return r(); const id = setTimeout(r, ms); timers.push([id, r]); }),
+                wait: (ms: number) => new Promise<void>(r => { if (c.skipped) return r(); const id = setTimeout(r, ms); timers.push([id, r]); }),
                 cleanup: fn => cleanups.push(fn),
                 // like setTimeout, but nothing happens if the cinematic was skipped (so no stray sounds after a skip)
-                later: (fn, ms) => { const id = setTimeout(() => { if (!c.skipped) fn(); }, ms); timers.push([id, () => {}]); }
+                later: (fn, ms: number) => { const id = setTimeout(() => { if (!c.skipped) fn(); }, ms); timers.push([id, () => {}]); }
             };
             const skip = () => {
                 if (finished || c.skipped) return;
@@ -1272,7 +1272,7 @@ export function startFx() {
     // again each frame while the win's pieces were moving).
     function follow(c, boardEl, ...els) {
         const start = boardEl.getBoundingClientRect();
-        const items = els.map(el => ({ el, x: el.style.left ? parseFloat(el.style.left) : null, y: el.style.top ? parseFloat(el.style.top) : null }));
+        const items = els.map((el: HTMLElement) => ({ el, x: el.style.left ? parseFloat(el.style.left) : null, y: el.style.top ? parseFloat(el.style.top) : null }));
         let raf = 0, lx = 0, ly = 0, n = 0, jolt = false;
         const now = () => { jolt = true; };
         addEventListener("scroll", now, { passive: true, capture: true });
@@ -1299,7 +1299,7 @@ export function startFx() {
     function clear() { parts = []; effects = []; particleRenderer?.clear(); }
 
     return {
-        setParticleRenderer: r => { particleRenderer = r; },
+        setParticleRenderer: (r) => { particleRenderer = r; },
         burst, add, ring, flash, shake, toast, countUp, cinematic, transition, follow, anchor, clear, star,
         // the shared sprites and colour helpers, for the other particle systems (spells, powers): halo(color) is a soft
         // glow, ball(color) a shaded ball, starImg(color, light, glow) and flake(color) are 4 radii across

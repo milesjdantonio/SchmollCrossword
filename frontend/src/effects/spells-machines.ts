@@ -7,17 +7,17 @@ export function startSpellsMachines() {
     const { add, wait, rect, mid, rnd, splat, letterGhosts, leave, TAU, pick, $, lerp, ease, portrait, myBoard, bossBoard, pts, cellsOf, spray, ring, lob, drawAcorn, drawSnowball, drawPie, drawBottle } = K;
     const D = Spells.define;
     const still = () => K.still();
-    const ms = t => (still() ? 0 : t);
+    const ms = (t) => (still() ? 0 : t);
     const clamp01 = (k: number) => Math.max(0, Math.min(1, k));
     const tone = o => Sound.tone({ ...o, boss: true });           // (at the move's or ability's level: Sound.bossLevel)
     const INK = "#2b2233";
-    const fade = (k, from = 0.85) => (k > from ? (1 - k) / (1 - from) : 1);
+    const fade = (k: number, from = 0.85) => (k > from ? (1 - k) / (1 - from) : 1);
     // a timeline: ph(t, a, b) = how far through [a, b] seconds we are (0..1)
-    const ph = (t, a: number, b: number) => clamp01((t - a) / (b - a));
+    const ph = (t: number, a: number, b: number) => clamp01((t - a) / (b - a));
     const bounceIn = (k: number) => (k < 1 ? 1 - Math.pow(1 - k, 2) * Math.cos(k * 9) : 1);
 
     // ---- drawn parts ----
-    function wheel(ctx, x: number, y: number, r: number, rot, wood = "#8a5a2b") {
+    function wheel(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, rot: number, wood = "#8a5a2b") {
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
         ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.fillStyle = wood;
         ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.stroke();
@@ -28,7 +28,7 @@ export function startSpellsMachines() {
         ctx.restore();
     }
     // a cannon: carriage on two wheels, iron barrel pivoting at (px, py) and pointing along ang
-    function cannonParts(ctx, { x, y, s, wheelX, wheelRot, carriageY, barrelAng, barrelIn, recoil, fuse }) {
+    function cannonParts(ctx: CanvasRenderingContext2D, { x, y, s, wheelX, wheelRot, carriageY, barrelAng, barrelIn, recoil, fuse }) {
         const dirX = Math.cos(barrelAng) >= 0 ? 1 : -1;
         ctx.save(); ctx.translate(x - dirX * recoil, y);
         // carriage (a wooden wedge), dropped in from above
@@ -70,7 +70,7 @@ export function startSpellsMachines() {
             const muzzle = { x: pivot.x + Math.cos(ang) * 66 * s, y: pivot.y + Math.sin(ang) * 66 * s };
             let fired = false;
             if (still()) { resolve({ muzzle, ang }); return; }
-            add({ life, draw(ctx, k, t) {
+            add({ life, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
                 const w = ease(ph(t, 0, T_WHEELS)), c = bounceIn(ph(t, T_WHEELS, T_CARRIAGE)), b = ease(ph(t, T_CARRIAGE, T_BARREL));
                 // the barrel comes down pointing straight up, then turns the short way round to its aim
                 const settle = ease(ph(t, T_CARRIAGE, T_BARREL)), delta = Math.atan2(Math.sin(ang + Math.PI / 2), Math.cos(ang + Math.PI / 2)), aimNow = -Math.PI / 2 + delta * settle;
@@ -97,7 +97,7 @@ export function startSpellsMachines() {
     }
     // a cannonball (or a lit bomb) flying out of a muzzle in a real arc
     function cannonball(from, to, { life = 0.75, bomb = true } = {}) {
-        return lob(from, to, { life, height: Math.max(80, Math.abs(to.x - from.x) * 0.35), drawFn: (ctx, x, y, k) => {
+        return lob(from, to, { life, height: Math.max(80, Math.abs(to.x - from.x) * 0.35), drawFn: (ctx: CanvasRenderingContext2D, x: number, y: number, k) => {
             const g = ctx.createRadialGradient(x - 4, y - 4, 1, x, y, 13); g.addColorStop(0, "#6a7280"); g.addColorStop(1, "#14161c");
             ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 12, 0, TAU); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
             if (bomb) { ctx.strokeStyle = "#8a6a4a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 6, y - 9); ctx.quadraticCurveTo(x + 12, y - 18, x + 9, y - 22); ctx.stroke(); if (Math.random() < 0.8) spray({ x: x + 9, y: y - 22 }, 1, { color: ["#ffcf3f", "#ff7a1f"], shape: "ember", speed: [20, 80], size: [1, 2], g: 0, life: [0.15, 0.3] }); }
@@ -106,7 +106,7 @@ export function startSpellsMachines() {
     }
 
     // a wooden catapult: frame on wheels, a throwing arm that cranks back and snaps forward
-    function catapultParts(ctx, { x, y, s, facing, frameY, armAng, load, wheelRot }) {
+    function catapultParts(ctx: CanvasRenderingContext2D, { x, y, s, facing, frameY, armAng, load, wheelRot }) {
         ctx.save(); ctx.translate(x, y + frameY); ctx.scale(facing, 1);
         ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.fillStyle = "#a8743a";
         ctx.fillRect(-40 * s, -14 * s, 80 * s, 10 * s); ctx.strokeRect(-40 * s, -14 * s, 80 * s, 10 * s);
@@ -133,7 +133,7 @@ export function startSpellsMachines() {
             const life = T_BUILD + cycle * shots + flight + 0.4, rest = 2.7, back = 3.0, fwd = 4.9;
             if (still()) { for (let i = 0; i < shots; i++) onHit && onHit(i, target); resolve(); return; }
             let launched = 0;
-            add({ life, draw(ctx, k, t) {
+            add({ life, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
                 const frameY = lerp(-120, 0, bounceIn(ph(t, 0, T_BUILD)));
                 let armAng = rest, loaded = false;
                 if (t > T_BUILD) {
@@ -188,7 +188,7 @@ export function startSpellsMachines() {
     // Sand Blast: leather bellows unfold on both sides of your board and pump jets of sand across it
     D("m-sandblast", async c => {
         const b = rect(myBoard());
-        const bellows = (ctx, x, y, dir: number, squeeze: number) => {
+        const bellows = (ctx: CanvasRenderingContext2D, x: number, y: number, dir: number, squeeze: number) => {
             ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
             const open = 1 - squeeze * 0.6;
             ctx.fillStyle = "#8a5a2b"; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
@@ -199,7 +199,7 @@ export function startSpellsMachines() {
             ctx.restore();
         };
         const ys = [b.top + b.height * 0.3, b.top + b.height * 0.7];
-        add({ life: 2.2, draw(ctx, k, t) {
+        add({ life: 2.2, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const inK = ease(ph(t, 0, 0.35)), squeeze = t > 0.45 ? (Math.sin((t - 0.45) * 14) + 1) / 2 : 0;
             ctx.globalAlpha = fade(k, 0.8);
             for (const y of ys) { bellows(ctx, lerp(b.left - 160, b.left - 40, inK), y, 1, squeeze); bellows(ctx, lerp(b.right + 160, b.right + 40, inK), y, -1, 1 - squeeze); }
@@ -224,22 +224,22 @@ export function startSpellsMachines() {
     D("knock", async c => {
         const ghosts = letterGhosts(c.cells), ps = pts(c).length ? pts(c) : [mid(c.area)], b = rect(myBoard());
         const at = { x: b.right - 20, y: b.top - 6 }, target = ps.reduce((s, p) => ({ x: s.x + p.x / ps.length, y: s.y + p.y / ps.length }), { x: 0, y: 0 });
-        await catapult(at, target, ({ s: big(1.4, 0.9), shots: ps.length, flight: 0.55, height: 220, drawShot: (ctx, x, y, rot) => drawAcorn(ctx, x, y, 11 * Spells.unit(), rot),
-            onHit: (i, p) => {
+        await catapult(at, target, ({ s: big(1.4, 0.9), shots: ps.length, flight: 0.55, height: 220, drawShot: (ctx: CanvasRenderingContext2D, x, y, rot) => drawAcorn(ctx, x, y, 11 * Spells.unit(), rot),
+            onHit: (i: number, p) => {
                 const hit = ps[i] || p;
                 ring(hit, { color: "#fff3d6", r: 36, width: 5 });
                 spray(hit, 12, { color: ["#c9a07a", "#8a5a2b", "#fff"], shape: "crumb", speed: [100, 260], size: [2, 4], g: 700, life: [0.4, 0.7] });
                 tone({ f: 420 + i * 70, f2: 200, d: 0.08, v: 0.2, type: "square" });
                 if (ghosts[i]) leave([ghosts[i]], "pop");
                 const dir = Math.random() < 0.5 ? -1 : 1;
-                add({ life: 0.9, draw(ctx, k, t) { drawAcorn(ctx, hit.x + dir * 180 * t, hit.y - 330 * t + 600 * t * t, 11 * Spells.unit(), t * 14); } });
+                add({ life: 0.9, draw(ctx: CanvasRenderingContext2D, k, t: number) { drawAcorn(ctx, hit.x + dir * 180 * t, hit.y - 330 * t + 600 * t * t, 11 * Spells.unit(), t * 14); } });
             } } as any));
         await leave(ghosts.slice(ps.length), "pop");
     });
     // Pie in the Face: a catapult winds up and lobs a cream pie, SPLAT, right on the boss's face
     D("blind", async c => {
         const p = mid(portrait()), r = rect(portrait()), b = rect(myBoard());
-        await catapult({ x: b.right - 20, y: b.top - 6 }, p, ({ s: big(1.4, 0.9), shots: 1, flight: 0.65, height: 230, drawShot: (ctx, x, y, rot) => drawPie(ctx, x, y, 20 * Spells.unit(), rot * 0.3),
+        await catapult({ x: b.right - 20, y: b.top - 6 }, p, ({ s: big(1.4, 0.9), shots: 1, flight: 0.65, height: 230, drawShot: (ctx: CanvasRenderingContext2D, x, y, rot: number) => drawPie(ctx, x, y, 20 * Spells.unit(), rot * 0.3),
             onHit: () => {
                 FX.shake(10, 300);
                 tone({ f: 160, f2: 60, d: 0.2, v: 0.3 });
@@ -254,7 +254,7 @@ export function startSpellsMachines() {
     D("freeze", async c => {
         const b = rect(myBoard()), p = mid(portrait()), r = rect(portrait()), y = b.bottom + 4;
         let end = null;
-        await new Promise<void>(res => { if (still()) return res(); add({ life: 1.1, draw(ctx, k) {
+        await new Promise<void>(res => { if (still()) return res(); add({ life: 1.1, draw(ctx: CanvasRenderingContext2D, k) {
             const q = ease(k), x = lerp(b.left + 10, b.right - 10, q), rad = lerp(6, 24, q);
             ctx.globalAlpha = 0.6; ctx.fillStyle = "#ffffff"; ctx.fillRect(b.left + 10, y - 2, x - b.left - 10, 4); ctx.globalAlpha = 1;
             drawSnowball(ctx, x, y - rad, rad, q * 14);
@@ -262,13 +262,13 @@ export function startSpellsMachines() {
             end = { x, y: y - rad };
         } }); setTimeout(res, 1100); });
         const from = end || { x: b.right - 10, y: y - 24 };
-        await lob(from, p, { life: 0.6, height: 200, drawFn: (ctx, x, yy, k) => drawSnowball(ctx, x, yy, 24 * Spells.unit(), k * 10), trail: "rgba(255,255,255,.7)" });
+        await lob(from, p, { life: 0.6, height: 200, drawFn: (ctx: CanvasRenderingContext2D, x, yy, k: number) => drawSnowball(ctx, x, yy, 24 * Spells.unit(), k * 10), trail: "rgba(255,255,255,.7)" });
         K.flash("#e8f8ff", 220, 0.5);
         ring(p, { color: "#cfeeff", r: 160, width: 12 });
         spray(p, 40, { color: ["#ffffff", "#eef7ff", "#cfe8f8"], shape: "dot", speed: [160, 460], size: [3, 8], g: 700, life: [0.5, 1] });
         spray(p, 20, { color: "#ffffff", shape: "flake", speed: [80, 260], size: [5, 9], g: 60, life: [1, 1.6], spin: 3 });
         K.frost(p, r, { life: 1.8 });
-        add({ life: 1.9, draw(ctx, k) {
+        add({ life: 1.9, draw(ctx: CanvasRenderingContext2D, k: number) {
             const grow = ease(Math.min(1, k * 3));
             ctx.globalAlpha = fade(k, 0.8) * 0.75;
             const g = ctx.createLinearGradient(r.left, r.top, r.right, r.bottom); g.addColorStop(0, "rgba(220,245,255,.75)"); g.addColorStop(0.5, "rgba(160,215,245,.45)"); g.addColorStop(1, "rgba(220,245,255,.75)");
@@ -281,7 +281,7 @@ export function startSpellsMachines() {
     // then it shoots the stretched strands over and glues the boss's board down
     D("slow", async c => {
         const b = rect(myBoard()), a = rect(c.area), m = { x: b.right + 30, y: b.top + 40 };
-        await new Promise<void>(res => { if (still()) return res(); add({ life: 1.5, draw(ctx, k, t) {
+        await new Promise<void>(res => { if (still()) return res(); add({ life: 1.5, draw(ctx, k, t: number) {
             const inK = bounceIn(ph(t, 0, 0.35)), spin = t * 7;
             ctx.save(); ctx.translate(m.x, m.y + lerp(-100, 0, inK)); ctx.scale(big(1.5, 1), big(1.5, 1));
             ctx.fillStyle = "#c0c8d0"; ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.fillRect(-6, 0, 12, 60); ctx.strokeRect(-6, 0, 12, 60); ctx.fillRect(-26, 56, 52, 10); ctx.strokeRect(-26, 56, 52, 10);
@@ -293,7 +293,7 @@ export function startSpellsMachines() {
         } }); setTimeout(res, 1400); });
         const from = { x: m.x, y: m.y };
         const anchors = [{ x: a.left + 10, y: a.top + 10 }, { x: a.right - 10, y: a.top + 10 }, { x: a.left + 10, y: a.bottom - 10 }, { x: a.right - 10, y: a.bottom - 10 }, { x: (a.left + a.right) / 2, y: a.top + 6 }];
-        add({ life: 2, draw(ctx, k, t) {
+        add({ life: 2, draw(ctx, k: number, t: number) {
             const shoot = ease(Math.min(1, k * 3));
             ctx.globalAlpha = fade(k, 0.8); ctx.lineCap = "round";
             anchors.forEach((p, i) => {
@@ -310,14 +310,14 @@ export function startSpellsMachines() {
     D("junk", async c => {
         const area = rect(c.area), targets = cellsOf(".bp-cell.cur:not(.block)").slice(0, 5).map(mid), spots = targets.length ? targets : [mid(c.area)];
         const start = c.from, over = { x: area.left + area.width / 2, y: area.top - 50 };
-        await new Promise<void>(res => { if (still()) return res(); add({ life: 0.5, draw(ctx, k) { drawBottle(ctx, start.x, start.y - 20 * ease(k), Math.sin(k * 30) * 0.08); } }); setTimeout(res, 450); });
+        await new Promise<void>(res => { if (still()) return res(); add({ life: 0.5, draw(ctx: CanvasRenderingContext2D, k: number) { drawBottle(ctx, start.x, start.y - 20 * ease(k), Math.sin(k * 30) * 0.08); } }); setTimeout(res, 450); });
         tone({ f: 900, f2: 300, d: 0.08, v: 0.25, type: "square" });
         K.burst([{ x: start.x, y: start.y - 44, vx: rnd(-80, 80), vy: -520, g: 1200, life: 0.9, size: 7, color: "#c9a07a", shape: "square", vr: 14 }]);
         spray({ x: start.x, y: start.y - 40 }, 10, { color: ["#1a1424", "#2e2547"], shape: "drop", speed: [100, 260], angle: -Math.PI / 2, spread: 0.6, size: [2, 4], g: 800, life: [0.3, 0.6] });
-        await lob(start, over, { life: 0.6, height: 200, drawFn: (ctx, x, y, k) => drawBottle(ctx, x, y, k * 2.6) });
+        await lob(start, over, { life: 0.6, height: 200, drawFn: (ctx: CanvasRenderingContext2D, x, y, k: number) => drawBottle(ctx, x, y, k * 2.6) });
         for (let i = 0; i < spots.length; i++) {
             const p = spots[i];
-            add({ life: 0.32, draw(ctx, k) {
+            add({ life: 0.32, draw(ctx: CanvasRenderingContext2D, k: number) {
                 drawBottle(ctx, over.x, over.y, 2.6);
                 ctx.strokeStyle = "#1a1424"; ctx.lineCap = "round"; ctx.lineWidth = 9 * (1 - k * 0.5);
                 ctx.beginPath(); ctx.moveTo(over.x + 18, over.y + 6); ctx.quadraticCurveTo(lerp(over.x, p.x, 0.5) + 30, over.y + 10, lerp(over.x + 18, p.x, Math.min(1, k * 2)), lerp(over.y, p.y, Math.min(1, k * 2))); ctx.stroke();

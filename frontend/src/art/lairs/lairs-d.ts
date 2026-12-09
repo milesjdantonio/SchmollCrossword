@@ -26,7 +26,7 @@ Lairs.register("volcano", {
         for (const [x, y, a] of [[60, 120, 1.4], [200, 330, 1.2], [1540, 160, 1.8], [1390, 350, 2.0], [620, 500, 1.5], [1010, 510, 1.6]]) k.crack(x, y, a, 260, "#ff6a1f", 5, 1);
         // columns of black stone in steps
         const stack = (x0: number, count: number, w: number, tops, tone: string) => { for (let i = 0; i < count; i++) { const x = x0 + i * w, y = tops(i) + r(-30, 30); k.rect(x, y, w - 3, 960 - y, k.lin([[0, tone], [1, "#140406"]])); k.poly([[x, y], [x + w * 0.24, y - 18], [x + w * 0.76, y - 18], [x + w - 3, y], [x + w * 0.76, y + 10], [x + w * 0.24, y + 10]], "#5a2420", { stroke: "#ff8a3a", "stroke-width": 2, "stroke-opacity": 0.6 }); k.rect(x + w * 0.24, y + 10, 4, 900 - y, "#ff8a3a", { opacity: 0.16 }); } };
-        stack(-60, 6, 62, i => 300 + i * 78, "#34121a"); stack(1300, 6, 64, i => 690 - i * 82, "#34121a");
+        stack(-60, 6, 62, (i: number) => 300 + i * 78, "#34121a"); stack(1300, 6, 64, (i: number) => 690 - i * 82, "#34121a");
         // lava falling from the walls
         const fall = (x: number, y: number, w: number) => { k.path(`M${x - w / 2} ${y}C${x - w} ${y + 150} ${x + w * 0.2} ${y + 300} ${x - w * 0.8} 780H${x + w * 0.9}C${x + w * 0.5} ${y + 300} ${x + w} ${y + 140} ${x + w / 2} ${y}Z`, k.lin([[0, "#ffb02e"], [0.5, "#ff6a1a"], [1, "#ffd23f"]])); k.line(`M${x - 4} ${y + 12}C${x - w * 0.4} ${y + 180} ${x + w * 0.2} ${y + 320} ${x - 8} 760`, "#fff0a0", w * 0.22); k.oval(x, 780, w * 1.8, 20, "#ffe27a"); };
         fall(320, 330, 36); fall(1100, 430, 28);
@@ -89,7 +89,7 @@ Lairs.register("space", {
 // ---- The Cursed Angel: the broken prison at the edge of the sky ----
 // (an island of the old cloisters, a broken chain with its lock, a falling feather)
 const lairRuin = (k, x: number, y: number, s: number, turn: number) => k.at(x, y, () => { k.path("M-120 0H124L88 36L62 30L34 110L8 66L-18 92L-40 34L-90 40Z", k.lin([[0, "#7a68a0"], [1, "#241440"]])); k.rect(-130, -14, 262, 18, "#d8cce8"); [[-96, 120], [-50, 78], [34, 134], [86, 56]].forEach(([cx, h]) => { k.rect(cx - 12, -14 - h, 24, h, k.lin([[0, "#f0e8f8"], [1, "#6a5890"]], 0, 0, 1, 0)); k.rect(cx - 18, -24 - h, 36, 12, "#e8dcf4"); k.poly([[cx - 18, -24 - h], [cx - 4, -42 - h], [cx + 4, -28 - h], [cx + 18, -36 - h], [cx + 18, -24 - h]], "#c8b8e0"); }); k.path("M-96 -134Q-70 -184 -30 -164", "none", { stroke: "#d8cce8", "stroke-width": 14 }); }, { s, r: turn });
-const lairIsleRuin = (x: number, y: number, s: number, turn: number, t: number, delay: number) => ({ move: "bob", at: [x, y], box: [-150 * s, -205 * s, 150 * s, 125 * s], t, a: 12, delay, paint: k => lairRuin(k, 0, 0, s, turn) });
+const lairIsleRuin = (x: number, y: number, s: number, turn: number, t: number, delay: number) => ({ move: "bob", at: [x, y], box: [-150 * s, -205 * s, 150 * s, 125 * s], t, a: 12, delay, paint: (k) => lairRuin(k, 0, 0, s, turn) });
 const lairLock = (x: number, l: number, t: number, delay: number) => ({ move: "swing", at: [x, -80], box: [-45, 0, 45, l + 120], t, a: 3.5, delay, paint(k) { k.chain(0, 0, 0, l + 80, "#b8a8d8", 18); k.at(0, l + 108, () => k.path("M-13 -20L13 -20L19 8L0 26L-19 8Z", "#d8a838", { stroke: "#2a1608", "stroke-width": 4 })); } });
 const lairFeather = (x: number, y: number, dark: boolean, fall: number, t: number, delay: number) => ({ move: "fall", at: [x, y], box: [-34, -40, 34, 44], t, a: fall, delay, paint: k => { k.path("M0 -30Q17 -6 7 28Q-14 6 0 -30Z", dark ? "#1c1034" : "#fffaf0", { stroke: dark ? "#8a5ae0" : "#d8c08a", "stroke-width": 1.5 }); k.line("M0 -24L8 40", dark ? "#8a5ae0" : "#c8a86a", 2); } });
 Lairs.register("rift", {
@@ -220,7 +220,7 @@ Lairs.register("atlantis", {
         [[360, 842], [610, 872], [760, 848]].forEach(([x, y]) => { k.path(`M${x - 46} ${y}Q${x} ${y + 34} ${x + 46} ${y}Q${x} ${y + 10} ${x - 46} ${y}Z`, "#ffb8b0"); for (let i = -3; i <= 3; i++) k.path(`M${x} ${y + 4}L${x + i * 15 - 8} ${y - 36 + Math.abs(i) * 5}L${x + i * 15 + 8} ${y - 36 + Math.abs(i) * 5}Z`, "#ffd8c8"); k.circle(x, y - 3, 13, k.rad([[0, "#fff"], [1, "#a8d8e8"]], 0.35, 0.3)); });
         k.at(500, 850, () => { k.rect(-44, -30, 88, 60, "#e8f8e8"); for (let i = -16; i < 22; i += 12) k.line(`M-32 ${i}H${k.n(r(8, 30))}`, "#2e6a7a", 3.5); }, { r: -14 });
         // sea growth on the stones
-        k.each(30, i => { const x = i % 2 ? r(0, 330) : r(1330, 1600), y = r(806, 870), c = k.pick(["#ff7a9a", "#ffb04a", "#c87ae8", "#5ae0a8"]); for (let j = -2; j <= 2; j++) { const l = r(26, 66); k.line(`M${k.n(x)} ${k.n(y)}q${j * 8} ${k.n(-l * 0.5)} ${j * 17} ${k.n(-l)}`, c, r(5, 9)); } });
+        k.each(30, (i: number) => { const x = i % 2 ? r(0, 330) : r(1330, 1600), y = r(806, 870), c = k.pick(["#ff7a9a", "#ffb04a", "#c87ae8", "#5ae0a8"]); for (let j = -2; j <= 2; j++) { const l = r(26, 66); k.line(`M${k.n(x)} ${k.n(y)}q${j * 8} ${k.n(-l * 0.5)} ${j * 17} ${k.n(-l)}`, c, r(5, 9)); } });
     },
     parts: [
         lairShoal(460, 170, "#ffd23f", 1, 420, 16, 0), lairShoal(1180, 90, "#ff8a6a", -1, 460, 19, -9), lairShoal(520, 540, "#e8fff8", 1, 300, 14, -5),
@@ -240,7 +240,7 @@ Lairs.register("dunes", {
         k.sky([[0, "#5a1c38"], [0.25, "#b8402c"], [0.52, "#f2923a"], [0.62, "#ffd478"], [1, "#e8a050"]]);
         // two suns
         k.glow(380, 250, 360, "#ffe9a0", 0.8); k.circle(380, 250, 118, k.lin([[0, "#fffbe0"], [1, "#ffc84a"]])); k.glow(640, 160, 160, "#ffb090", 0.8); k.circle(640, 160, 48, k.lin([[0, "#ffe0c8"], [1, "#ff6a4a"]]));
-        k.each(5, i => k.oval(r(100, 1500), 120 + i * 56, r(140, 300), r(5, 12), "#7a2434", { opacity: 0.45 }));
+        k.each(5, (i: number) => k.oval(r(100, 1500), 120 + i * 56, r(140, 300), r(5, 12), "#7a2434", { opacity: 0.45 }));
         // far mesas and the dunes in their ranks
         [[130, 330, 130], [830, 260, 90], [1330, 400, 180]].forEach(([x, w, h]) => k.poly([[x - w / 2 - 40, 500], [x - w / 2, 500 - h], [x - w / 5, 500 - h - 14], [x, 500 - h + 8], [x + w / 2, 500 - h], [x + w / 2 + 40, 500]], "#8a3a34"));
         k.ridge(486, 24, 8, k.lin([[0, "#d8743a"], [1, "#a84a24"]]), { smooth: true });

@@ -28,7 +28,7 @@ export const Heist = (() => {
     const PAGE_AT = [0.7, 2.0];          // when the beaten boss's page floats free
 
     function play(c, secret, parent, look) {
-        const K = Travel.kit, world = id => (Worlds.byId[id] ? Worlds.byId[id].name : id);
+        const K = Travel.kit, world = (id) => (Worlds.byId[id] ? Worlds.byId[id].name : id);
         const info = { loser: Bosses.info(parent), thief: Bosses.info(secret), parent, secret, page: world(parent), title: Worlds.byId[secret] ? Worlds.byId[secret].name : TITLES[secret] };
         const scene = SCENES[secret](K, info);
         const was = Worlds.covered;                                      // (already so, behind the Atlas)
@@ -38,8 +38,8 @@ export const Heist = (() => {
         scene.T = scene.T || T;
         scene.cue = "scene/reveal-" + secret;               // its own soundtrack, timed to the picture
         scene.backdrop = backdrop(secret, parent);
-        scene.skyAt = t => K.seg(t, 5.6, 7.6);
-        scene.frame = (t, s) => {
+        scene.skyAt = (t) => K.seg(t, 5.6, 7.6);
+        scene.frame = (t: number, s) => {
             if (!scene.ownLines) {
                 if (t > 0.4 && t < 2.6) s.say(`${info.loser.name} lets go of the ${info.page} page…`);
                 if (t > 7.5) s.say(`${info.thief.name} has the ${info.page} page now.`);
@@ -77,7 +77,7 @@ export const Heist = (() => {
             if (dive) host.style.background = "#0a3358";                     // (the deep water between the two paintings)
             const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
             return {
-                draw(t, dt, cam, sky) {
+                draw(t, dt: number, cam, sky) {
                     const k = dive ? clamp((cam.y - 520) / 860, 0, 1) : clamp(sky, 0, 1);
                     // the backdrop follows the camera at a distance
                     const s = 1.1 + (cam.z - 1) * 0.5, room = (s - 1) / 2;
@@ -101,7 +101,7 @@ export const Heist = (() => {
 
     // ---- painted foreground ----
     // a mass of ground or rock in the paintings' manner: shaded from top to bottom, with strata, pebbles, a lit rim
-    function bank(D, K, R, id: string, d: string, [top, mid, low], rim: string, { box = [-500, 700, 2600, 600], stones = 60, strata = 9, line = 5, edge = null } = {}) {
+    function bank(D, K, R: () => number, id: string, d: string, [top, mid, low], rim: string, { box = [-500, 700, 2600, 600], stones = 60, strata = 9, line = 5, edge = null } = {}) {
         const [x0, y0, w, h] = box, f = K.f;
         D.raw(`<clipPath id="heist-${id}"><path d="${d}"/></clipPath>`);
         let s = `<path d="${d}" fill="${D.lin(id, [[0, top], [0.28, mid], [1, low]])}"/><g clip-path="url(#heist-${id})">`;
@@ -127,7 +127,7 @@ export const Heist = (() => {
 
     // ---- shared pieces ----
     // the page of the Everbook: torn parchment with the world's name in its boss's colour, lines and a glow
-    function page(K, D, name, color) {
+    function page(K, D, name: string, color) {
         return `<g data-k="page" style="opacity:0"><g data-k="pageIn">${K.glow(D, "pg", 0, 0, 190, "#ffe9a8", 0.85)}` +
             `<path d="M-58 -78 H60 V78 H-58 L-50 62 L-62 48 L-52 30 L-64 10 L-53 -8 L-63 -28 L-52 -46 L-62 -62Z" fill="#fff3d2" ${K.st(5)}/>` +
             `<rect x="-44" y="-66" width="94" height="26" rx="5" fill="${color}" ${K.st(3)}/>` +
@@ -143,7 +143,7 @@ export const Heist = (() => {
             `<g data-k="loser" transform="${bossAt(x, y, s, -17)}" style="filter:saturate(.35) brightness(.82)">${Bosses.inner(info.parent)}</g>` +
             `<g data-k="dizzy">${[0, 1, 2].map(i => `<g data-k="dz${i}"><path d="${K.star5(0, 0, 15, 6.5)}" fill="#ffd23f" ${K.st(3)}/></g>`).join("")}</g>`;
     }
-    function dizzy(t, s, x: number, y: number) {
+    function dizzy(t: number, s, x: number, y: number) {
         for (let i = 0; i < 3; i++) { const a = t * 3 + i * 2.09; s.set("dz" + i, `translate(${(x + Math.cos(a) * 90).toFixed(1)} ${(y + Math.sin(a) * 24).toFixed(1)}) rotate(${(t * 90).toFixed(0)})`); }
     }
     const placePage = (s, x: number, y: number, sc = 1, rot = 0, alpha = 1) => {
@@ -185,7 +185,7 @@ export const Heist = (() => {
             `<path d="M12 -22 q14 -2 18 -14 M-16 -8 l-6 9 h10 M10 -8 l4 9 h10" fill="none" stroke="${K.INK}" stroke-width="5" stroke-linecap="round"/></g>`;
     };
     SCENES.hollow = (K, info) => ({
-        build: (D, R) => {
+        build: (D, R: () => number) => {
             const { glow, st, f } = K;
             const trunk = "M900 900 C990 780 1010 600 990 420 C975 270 960 160 900 20 L1420 20 C1350 170 1330 300 1320 430 C1305 620 1340 780 1440 900Z";
             let b = glow(D, "sun", 330, 260, 330, "#fff0c0", 0.5);
@@ -225,7 +225,7 @@ export const Heist = (() => {
                 Array.from({ length: 18 }, (_, i) => squirrel(K, i)).join("");
             return { back: b, front };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const { seg, lerp, rnd } = K;
             dizzy(t, s, 285, 520);
             // the page floats free and the hero reaches for it
@@ -233,15 +233,15 @@ export const Heist = (() => {
             let [px, py] = bez([380, 620], [520, 330], [660, 480], free);
             py += Math.sin(t * 4) * 9 * free;
             const path = [[670, 770], [840, 850], [1030, 830], [1070, 720], [1090, 560], [1155, 390]];
-            const mob = seg(t, 3.3, 4.1), run = seg(t, 4.3, 6.0, x => x);
+            const mob = seg(t, 3.3, 4.1), run = seg(t, 4.3, 6.0, (x) => x);
             if (t < 4.3) placePage(s, lerp(px, 670, mob), lerp(py, 690, mob), lerp(0.2, 1, free), Math.sin(t * 3) * 8 - mob * 70, seg(t, 0.7, 0.9));
             else { const [x, y] = along(path, run); placePage(s, x, y - 80 + Math.sin(t * 18) * 6, lerp(1, 0.55, run), -70 + Math.sin(t * 15) * 10, run > 0.99 ? 0 : 1); }
             // (how far along the way squirrel i is: three carry the page, the rest string out behind them)
-            const place = (at, i: number) => Math.max(0, (at - 4.3) / 1.7 - (i < 3 ? 0 : 0.022 * (i - 2)));
+            const place = (at: number, i: number) => Math.max(0, (at - 4.3) / 1.7 - (i < 3 ? 0 : 0.022 * (i - 2)));
             // eighteen squirrels: in from both sides, up in a heap under the page, then off in a line up the trunk
             for (let i = 0; i < 18; i++) {
                 const side = i % 2 ? 1 : -1, tx = 575 + (i * 53) % 200, ty = 790 + (i * 29) % 80, start = 1.9 + (i % 9) * 0.1;
-                const come = seg(t, start, start + 1.15, x => 1 - Math.pow(1 - x, 2));
+                const come = seg(t, start, start + 1.15, (x: number) => 1 - Math.pow(1 - x, 2));
                 let x = lerp(670 + side * (1100 + i * 20), tx, come), y = ty - Math.abs(Math.sin(t * 13 + i)) * (come < 1 ? 28 : 5), flip = -side, rot = 0;
                 const leap = t > 3.2 && t < 4.3 ? Math.max(0, Math.sin((t - 3.2 - (i % 6) * 0.07) * 7)) : 0;
                 y -= leap * (60 + (i % 5) * 30);
@@ -271,7 +271,7 @@ export const Heist = (() => {
             s.tint("#120600", seg(t, 6.3, 7.0) * (1 - seg(t, 7.4, 7.9)) * 0.45);
             s.setStyle("eyes", "opacity", t > 6.7 && t < 7.55 ? 1 : 0);
             s.set("lids", `translate(1155 340) scale(1 ${Math.max(0.05, seg(t, 6.75, 7.0)).toFixed(2)})`);
-            const burst = seg(t, 7.4, 7.85, x => 1 - Math.pow(1 - x, 3));
+            const burst = seg(t, 7.4, 7.85, (x: number) => 1 - Math.pow(1 - x, 3));
             s.set("thief", bossAt(lerp(1155, 1090, burst), lerp(420, 820, burst) + Math.sin(t * 2.5) * 6, lerp(0.35, 2.15, burst), Math.sin(t * 9) * 3 * (1 - seg(t, 8.2, 9))));
             s.setStyle("thief", "opacity", t >= 7.4 ? 1 : 0);
             if (t >= 7.7) placePage(s, 880, 640 + Math.sin(t * 2.5) * 6, 1.05 * seg(t, 7.7, 8.0), -18, 1);
@@ -300,7 +300,7 @@ export const Heist = (() => {
         `<path d="M-100 -70 Q-96 -16 -64 -12 L-30 -12 L0 0 L-30 12 L-64 12 Q-96 16 -100 70 L-76 66 L-34 84 L-66 44 Q-72 30 -62 28 L-62 -28 Q-72 -30 -66 -44 L-34 -84 L-76 -66Z" fill="#f0c24a" ${K.st(5)}/>` +
         `<circle cx="-82" cy="0" r="15" fill="#7ae9ff" ${K.st(4)}/><circle cx="-86" cy="-4" r="4" fill="#fff"/></g>`;
     SCENES.atlantis = (K, info) => ({
-        build: (D, R) => {
+        build: (D, R: () => number) => {
             const { glow, st, f } = K;
             let b = `<g data-k="rays" opacity=".55">${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${i * 300 - 40} -200 L${i * 300 + 70} -200 L${i * 300 + 330} 900 L${i * 300 + 150} 900Z" fill="#cdf6ff" opacity=".17"/>`).join("")}</g>`;
             // the walls of the trench's far side
@@ -329,7 +329,7 @@ export const Heist = (() => {
                 `<g data-k="streak" style="opacity:0"><path d="M-900 0 L-120 -26 L-120 26Z" fill="${D.lin("str", [[0, "#bff6ff", 0], [1, "#ffffff", 0.9]], 0, 0, 1, 0)}"/></g>` + trident(K);
             return { back: b, front };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const { seg, lerp, rnd } = K;
             dizzy(t, s, 295, 500);
             s.set("rays", `translate(${(Math.sin(t * 0.8) * 40).toFixed(1)} 0)`);
@@ -339,7 +339,7 @@ export const Heist = (() => {
             if (t > 2.8 && t < 5) s.say("…but something far below wants it more.");
             // the throw: from off the top corner into the page
             const hit = [690, 455], from = [1900, -190], ang = Math.atan2(hit[1] - from[1], hit[0] - from[0]) * 180 / Math.PI;
-            const thrown = seg(t, 3.45, 3.8, x => x * x);
+            const thrown = seg(t, 3.45, 3.8, (x: number) => x * x);
             if (t > 3.0 && !s.once("glint")) { s.emit("sparkle", 6, [1330, 90]); }
             const drag = seg(t, 4.5, 6.5), way = [hit, [1360, 330], [1270, 1470]];
             let tx = lerp(from[0], hit[0], thrown), ty = lerp(from[1], hit[1], thrown), ta = ang;
@@ -366,7 +366,7 @@ export const Heist = (() => {
             }
             // down there: the city wakes and its king comes up to meet his prize
             if (t > 5.3 && t < 7.3) s.say("");
-            const rise = seg(t, 6.45, 7.45, x => 1 - Math.pow(1 - x, 3));
+            const rise = seg(t, 6.45, 7.45, (x: number) => 1 - Math.pow(1 - x, 3));
             s.set("thief", bossAt(1270, lerp(2150, 1660, rise) + Math.sin(t * 1.9) * 8, 1.95, Math.sin(t * 1.2) * 2));
             s.setStyle("thief", "opacity", t > 6.4 ? 1 : 0);
             if (t >= 6.75) placePage(s, 1030, 1420 + Math.sin(t * 2.2) * 10, lerp(0.75, 1.05, seg(t, 6.75, 7.4)), -12 + Math.sin(t * 1.6) * 5, 1);
@@ -390,7 +390,7 @@ export const Heist = (() => {
     // The Sunken Dunes: the worm
     // =============================================================================================
     SCENES.dunes = (K, info) => ({
-        build: (D, R) => {
+        build: (D, R: () => number) => {
             const { glow, palm, st, f } = K;
             let b = glow(D, "sun", 1240, 230, 360, "#fff1b0", 0.35);
             b += bank(D, K, R, "mid", ridge(704, 30, 42), ["#e8ae62", "#b87436", "#6a3a18"], "#ffe4a8", { box: [-500, 670, 2600, 500], stones: 24, strata: 12, line: 4 });
@@ -414,7 +414,7 @@ export const Heist = (() => {
             for (let i = 0; i < 26; i++) fore += `<path d="M${f(-60 + R() * 1750)} ${f(912 + R() * 120)} q34 -9 68 2" fill="none" stroke="#a8682a" stroke-width="4" stroke-linecap="round"/>`;
             return { back: b, under, front: `<g data-k="fore">${fore}</g>` };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const { seg, lerp, rnd } = K;
             dizzy(t, s, 275, 510);
             const drop = seg(t, ...PAGE_AT);
@@ -427,22 +427,22 @@ export const Heist = (() => {
             const turn = Math.max(0, t - 2.7);
             for (let i = 0; i < 4; i++) s.attr("rg" + i, "stroke-dashoffset", (-(turn * turn * 150 + turn * 80) * (1 + i * 0.25)).toFixed(0));
             // a back circling under the sand, closing in
-            const circ = seg(t, 3.0, 4.75, x => x * x), a = circ * Math.PI * 5.2;
+            const circ = seg(t, 3.0, 4.75, (x: number) => x * x), a = circ * Math.PI * 5.2;
             s.set("mound", `translate(${(700 + Math.cos(a) * lerp(420, 150, circ)).toFixed(1)} ${(848 + Math.sin(a) * lerp(60, 26, circ)).toFixed(1)}) scale(${(Math.sin(a) < 0 ? 0.72 : 0.95).toFixed(2)})`);
             s.setStyle("mound", "opacity", t > 3.0 && t < 4.8 ? 1 : 0);
             if (t > 3.0 && t < 4.75) { s.shake(1 + circ * 6); if (!s.once("rum" + Math.floor(t * 4))) { s.emit("sandpuff", 3, [700 + Math.cos(a) * 280, 856]); } }
             const sink = seg(t, 3.4, 4.8);
             if (t < 4.8) placePage(s, px + Math.cos(turn * 6) * 30 * sink, py + sink * 18, lerp(0.2, 1, drop) * (1 - sink * 0.2), (drop < 1 ? Math.sin(t * 4) * 20 : 12) + turn * turn * 34 * sink, seg(t, 0.7, 0.9));
-            else if (t < 5.4) { const up = seg(t, 4.8, 5.25, x => 1 - (1 - x) * (1 - x)); placePage(s, 700, lerp(830, 190, up) + seg(t, 5.22, 5.4) * 150, 0.82 * (1 - seg(t, 5.24, 5.4)), (t - 4.8) * 900, 1); }
+            else if (t < 5.4) { const up = seg(t, 4.8, 5.25, (x: number) => 1 - (1 - x) * (1 - x)); placePage(s, 700, lerp(830, 190, up) + seg(t, 5.22, 5.4) * 150, 0.82 * (1 - seg(t, 5.24, 5.4)), (t - 4.8) * 900, 1); }
             // the worm: straight up under the page, a gulp, then over in an arc and back under
             if (t > 4.8 && !s.once("boom")) {
                 s.shake(28); s.flash("#ffe3a8", 0.65); s.emit("sandpuff", 80, [700, 850]); s.emit("ring", 3, [700, 860]); s.emit("dust", 40, [700, 850]);
             }
             if (t > 5.38 && !s.once("gulp")) { s.shake(9); }
             let wx = 700, wy = 1500, ws = 2.3, wr = 0, on = false;
-            if (t >= 4.8 && t < 5.7) { on = true; wy = lerp(1500, 800, seg(t, 4.8, 5.32, x => 1 - Math.pow(1 - x, 3))); wr = Math.sin(t * 14) * 2.5; }
-            else if (t >= 5.7 && t < 6.75) { on = true; const k = seg(t, 5.7, 6.75, x => x); const [x, y] = bez([700, 800], [980, 190], [1180, 1500], k); wx = x; wy = y; wr = lerp(0, 112, k); ws = lerp(2.3, 2, k); }
-            else if (t >= 7.35) { on = true; wx = 1130; ws = lerp(1.5, 2.25, seg(t, 7.35, 7.95)); wy = lerp(1480, 930, seg(t, 7.35, 7.95, x => 1 - Math.pow(1 - x, 3))) + Math.sin(t * 2.4) * 8; wr = Math.sin(t * 1.7) * 3; }
+            if (t >= 4.8 && t < 5.7) { on = true; wy = lerp(1500, 800, seg(t, 4.8, 5.32, (x: number) => 1 - Math.pow(1 - x, 3))); wr = Math.sin(t * 14) * 2.5; }
+            else if (t >= 5.7 && t < 6.75) { on = true; const k = seg(t, 5.7, 6.75, (x) => x); const [x, y] = bez([700, 800], [980, 190], [1180, 1500], k); wx = x; wy = y; wr = lerp(0, 112, k); ws = lerp(2.3, 2, k); }
+            else if (t >= 7.35) { on = true; wx = 1130; ws = lerp(1.5, 2.25, seg(t, 7.35, 7.95)); wy = lerp(1480, 930, seg(t, 7.35, 7.95, (x: number) => 1 - Math.pow(1 - x, 3))) + Math.sin(t * 2.4) * 8; wr = Math.sin(t * 1.7) * 3; }
             s.set("thief", bossAt(wx, wy, ws, wr));
             s.setStyle("thief", "opacity", on ? 1 : 0);
             if (t > 6.5 && !s.once("dive")) { s.emit("sandpuff", 70, [1130, 860]); s.emit("ring", 2, [1130, 866]); s.shake(18); }
@@ -471,7 +471,7 @@ export const Heist = (() => {
     const finger = (K, i: number, x: number, len: number) => `<g transform="translate(${x} -70)"><g data-k="fg${i}"><path d="M-27 14 L-31 ${-len * 0.52} L-20 ${-len * 0.62} L-24 ${-len * 0.9} L0 ${-len - 28} L22 ${-len * 0.9} L18 ${-len * 0.62} L30 ${-len * 0.5} L27 14Z" fill="#2a1c26" ${K.st(6)}/>` +
         `<path d="M-14 ${-len * 0.9} L0 ${-len - 14} L-2 ${-len * 0.66}Z M-22 ${-len * 0.45} L-4 ${-len * 0.5} L-16 -4Z" fill="#6a4a6a" opacity=".85"/><path d="M-22 ${-len * 0.56} L4 ${-len * 0.5} L24 ${-len * 0.57} M-4 -2 L8 ${-len * 0.28} L-2 ${-len * 0.5}" fill="none" stroke="#ff8a2a" stroke-width="6" stroke-linecap="round"/></g></g>`;
     SCENES.cave = (K, info) => ({
-        build: (D, R) => {
+        build: (D, R: () => number) => {
             const { glow, st, f } = K;
             let b = glow(D, "mouth", 820, 170, 380, "#ff8a2a", 0.3);
             // the river of lava, bright at its heart, with rafts of crust riding it
@@ -498,7 +498,7 @@ export const Heist = (() => {
             for (let i = 0; i < 16; i++) { const x = -40 + R() * 1700; fore += `<path d="M${f(x)} ${f(938 + R() * 90)} l${f(20 + R() * 30)} ${f(-6 + R() * 14)} l${f(16 + R() * 26)} ${f(-8 + R() * 14)}" fill="none" stroke="#ff6a1f" stroke-width="4" stroke-linecap="round" opacity=".8"/>`; }
             return { back: b, under, front: `<g>${fore}</g>` };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const { seg, lerp, rnd } = K;
             dizzy(t, s, 255, 530);
             const drop = seg(t, ...PAGE_AT);
@@ -509,8 +509,8 @@ export const Heist = (() => {
             s.setStyle("crglow", "opacity", seg(t, 2.8, 4.3) * (0.8 + Math.sin(t * 13) * 0.2));
             if (t > 3.2 && t < 4.35) s.shake(2 + seg(t, 3.2, 4.35) * 7);
             // the page is blown up into the air; the hand follows it, closes, and takes it down
-            const up = seg(t, 4.4, 5.05, x => 1 - Math.pow(1 - x, 2)), grab = seg(t, 5.15, 5.45, x => x * x), down = seg(t, 5.95, 6.7, x => x * x * x);
-            const wrist = lerp(lerp(1400, 700, seg(t, 4.55, 5.2, x => 1 - Math.pow(1 - x, 3))), 1420, down);
+            const up = seg(t, 4.4, 5.05, (x: number) => 1 - Math.pow(1 - x, 2)), grab = seg(t, 5.15, 5.45, (x: number) => x * x), down = seg(t, 5.95, 6.7, (x: number) => x * x * x);
+            const wrist = lerp(lerp(1400, 700, seg(t, 4.55, 5.2, (x: number) => 1 - Math.pow(1 - x, 3))), 1420, down);
             s.set("hand", `translate(${(720 + Math.sin(t * 31) * 5 * grab * (1 - down)).toFixed(1)} ${wrist.toFixed(1)}) scale(1.12)`);
             s.setStyle("hand", "opacity", t > 4.5 && t < 6.75 ? 1 : 0);
             const close = [34, 20, -20, -34], open = [-32, -12, 12, 32];
@@ -527,7 +527,7 @@ export const Heist = (() => {
             s.setStyle("pit", "opacity", t > 4.4 ? 1 : 0);
             s.set("pitIn", `scale(${(seg(t, 4.4, 4.6) * lerp(0.72, 1.16, seg(t, 6.7, 7.4)) * (1 + Math.sin(t * 9) * 0.015)).toFixed(3)})`);
             if (t > 5.9 && t < 7.4) s.say("");
-            const rise = seg(t, 7.35, 8.0, x => 1 - Math.pow(1 - x, 3));
+            const rise = seg(t, 7.35, 8.0, (x: number) => 1 - Math.pow(1 - x, 3));
             s.set("thief", bossAt(720, lerp(1520, 912, rise) + Math.sin(t * 2.2) * 6, lerp(1.7, 2.3, rise), Math.sin(t * 1.5) * 2));
             s.setStyle("thief", "opacity", t >= 7.35 ? 1 : 0);
             if (t >= 7.95) placePage(s, 475, 600 + Math.sin(t * 2.2) * 8, 0.95 * seg(t, 7.95, 8.2), -16, 1);
@@ -563,7 +563,7 @@ export const Heist = (() => {
     const GLITCH_AT = [800, 860];
     SCENES.overdrive = (K, info) => ({
         T: 12, kicker: "Glitch Is Back", ownLines: true,
-        build: (D, R) => {
+        build: (D, R: () => number) => {
             const { glow, st, f } = K;
             let b = bank(D, K, R, "floor", ridge(846, 5, 7), ["#3a1260", "#1c0834", "#0a0216"], "#ff5ae0", { box: [-500, 830, 2600, 450], stones: 30, strata: 6 });
             for (let i = -10; i <= 10; i++) b += `<path d="M${800 + i * 60} 848 L${800 + i * 220} 1200" stroke="#2bf0ff" stroke-width="2" opacity=".35"/>`;
@@ -594,7 +594,7 @@ export const Heist = (() => {
                 page(K, D, info.page, info.loser.color);
             return { back: b, under, front: "" };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const { seg, lerp, rnd } = K;
             const [gx, gy] = GLITCH_AT, tick = Math.floor(t * 18);
             if (t > 0.4 && t < 2.4) s.say(`The ${info.page} page is safe. Isn't it?`);
@@ -633,13 +633,13 @@ export const Heist = (() => {
             }
             if (t > 4.2 && t < 6.5) { s.shake(2 + feed * 9); if (Math.random() < feed) s.emit("spark", 3, [gx + rnd(-90, 90), 760 + rnd(-90, 60)]); }
             // it bursts out supercharged
-            const born = seg(t, 6.5, 7.1, x => 1 - Math.pow(1 - x, 3));
+            const born = seg(t, 6.5, 7.1, (x: number) => 1 - Math.pow(1 - x, 3));
             s.set("thief", bossAt(gx, lerp(860, 850, born) + (t > 7.1 ? Math.sin(t * 5) * 7 : 0), lerp(1.5, 2.5, born) + (born < 1 ? Math.sin(born * Math.PI) * 0.35 : 0), t > 7.1 && tick % 13 === 0 ? 3 : 0));
             s.setStyle("thief", "opacity", t >= 6.5 ? 1 : 0);
             if (t > 6.5 && !s.once("burst")) { s.flash("#ffffff", 1); s.shake(38); s.emit("pixel", 140, [gx, 690]); s.emit("ring", 4, [gx, 720]); s.emit("spark", 80, [gx, 690]); s.emit("smoke", 18, [gx, 820]); }
             if (t > 7.5 && !s.once("roar")) { s.flash("#ff2a4d", 0.45); s.shake(22); s.emit("ring", 2, [gx, 600]); }
             // the hero, pleased with the page; shocked; then it's torn out of its hands
-            const walk = seg(t, 0.5, 2.0), shock = seg(t, 6.5, 7.1), pull = seg(t, 8.35, 9.1, x => x * x);
+            const walk = seg(t, 0.5, 2.0), shock = seg(t, 6.5, 7.1), pull = seg(t, 8.35, 9.1, (x: number) => x * x);
             const hx = lerp(lerp(lerp(1240, 1030, walk), 1190, shock), 1330, seg(t, 8.5, 9.1));
             const hy = 872 - Math.sin(shock * Math.PI) * 190 - Math.sin(seg(t, 8.5, 9.15) * Math.PI) * 120 - (walk > 0 && walk < 1 ? Math.abs(Math.sin(t * 11)) * 12 : 0);
             s.hero(hx, hy, 1.15, t > 6.5 && shock < 1 ? shock * -360 : 0, -1);

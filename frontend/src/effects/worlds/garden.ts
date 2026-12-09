@@ -17,7 +17,7 @@ export function startWorldGarden() {
     let layer = null, vineLayer = null, flowerLayer = null;   // the <svg> over the board and its two layers
     let vineEls = new Map();         // "r,c" -> { parentKey, node }: the vine growing INTO that square (kept between updates)
     let flowerEls = new Map();       // "r,c" -> { stage: "bud" or "bloom", node }
-    let sides = null;                // the side-of-screen garden after a win
+    let sides: HTMLDivElement = null;                // the side-of-screen garden after a win
     let lastGame = null;
     const reduceMotion = () => U.motion() === "still";
 
@@ -33,17 +33,17 @@ export function startWorldGarden() {
     // kept in a hidden <svg> on the page. Any SVG on the page can use it as fill="url(#id)".
     // ---------------------------------------------------------------------------------------------
     let defs = null;
-    const lighten = (hex, amount) => {
+    const lighten = (hex: string, amount: number) => {
         const n = parseInt(hex.slice(1), 16);
-        const mix = (v) => Math.round(v + (255 - v) * amount);
+        const mix = (v: number) => Math.round(v + (255 - v) * amount);
         return "rgb(" + mix(n >> 16) + "," + mix((n >> 8) & 255) + "," + mix(n & 255) + ")";
     };
-    const darken = (hex, amount) => {       // returns "#rrggbb", so the result can be shaded again
+    const darken = (hex: string, amount: number) => {       // returns "#rrggbb", so the result can be shaded again
         const n = parseInt(hex.slice(1), 16);
-        const mix = (v) => Math.round(v * (1 - amount)).toString(16).padStart(2, "0");
+        const mix = (v: number) => Math.round(v * (1 - amount)).toString(16).padStart(2, "0");
         return "#" + mix(n >> 16) + mix((n >> 8) & 255) + mix(n & 255);
     };
-    function shade(color) {
+    function shade(color: string) {
         if (!defs) {
             const holder = el("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute" });
             defs = el("defs", {}, holder);
@@ -63,7 +63,7 @@ export function startWorldGarden() {
     // Flowers. Each is drawn around (0, 0) with a radius of about 1. Every petal sits in its own
     // <g rotate> so CSS can unfold the petals one at a time (class "petal", delay set per petal).
     // ---------------------------------------------------------------------------------------------
-    function petals(g, count, shapeFor, offset = 0, delayStep = 0.045, startDelay = 0) {
+    function petals(g: CanvasRenderingContext2D, count: number, shapeFor, offset = 0, delayStep = 0.045, startDelay = 0) {
         for (let i = 0; i < count; i++) {
             const holder = el("g", { transform: `rotate(${offset + (i * 360) / count})` }, g);
             const petal = shapeFor(i);
@@ -72,7 +72,7 @@ export function startWorldGarden() {
             holder.appendChild(petal);
         }
     }
-    function middle(g, r, fill, stroke, dots = 0, dotColor = "#8a5a1c") {
+    function middle(g: CanvasRenderingContext2D, r: number, fill: string, stroke: string, dots = 0, dotColor = "#8a5a1c") {
         const c = el("g", { class: "flower-middle" }, g);
         el("circle", { r, fill, stroke, "stroke-width": r * 0.18 }, c);
         for (let i = 0; i < dots; i++) {          // seeds in a spiral, like a real sunflower
@@ -83,7 +83,7 @@ export function startWorldGarden() {
     }
 
     const FLOWERS = {
-        cosmos(color) {
+        cosmos(color: string) {
             const g = el("g");
             petals(g, 8, () => el("path", { d: "M0,-0.15 C0.32,-0.3 0.34,-0.85 0.2,-1 L0,-0.9 L-0.2,-1 C-0.34,-0.85 -0.32,-0.3 0,-0.15Z", fill: shade(color) }));
             middle(g, 0.26, "#f7d774", "#e0a93b", 8);
@@ -95,7 +95,7 @@ export function startWorldGarden() {
             middle(g, 0.27, "#f6c933", "#d99a1e", 10);
             return g;
         },
-        poppy(color) {
+        poppy(color: string) {
             const g = el("g");
             const red = color === "#f2c94c" ? "#e85d5d" : color;
             petals(g, 4, () => el("path", { d: "M0,0 C0.6,-0.12 0.66,-0.98 0,-0.98 C-0.66,-0.98 -0.6,-0.12 0,0Z", fill: shade(red) }), 45, 0.08);
@@ -106,7 +106,7 @@ export function startWorldGarden() {
             }
             return g;
         },
-        rose(color) {
+        rose(color: string) {
             const g = el("g");
             petals(g, 5, () => el("circle", { cx: 0, cy: -0.48, r: 0.46, fill: shade(color) }), 0, 0.06);
             petals(g, 5, () => el("circle", { cx: 0, cy: -0.27, r: 0.32, fill: shade(darken(color, 0.12)) }), 36, 0.06, 0.25);
@@ -115,11 +115,11 @@ export function startWorldGarden() {
             el("path", { d: "M0.12,0 A0.12,0.12 0 1 1 0,-0.12 A0.07,0.07 0 1 1 -0.06,0", fill: "none", stroke: lighten(color, 0.3), "stroke-width": 0.04, "stroke-linecap": "round" }, swirl);
             return g;
         },
-        tulip(color) {
+        tulip(color: string) {
             // seen from the side: two back petals, then the front one
             const outer = el("g");
             const g = el("g", { transform: "translate(0,0.2)" }, outer);
-            const back = (side) => el("path", { d: `M0,0.45 C${side * 0.7},0.4 ${side * 0.75},-0.3 ${side * 0.45},-0.8 C${side * 0.3},-0.45 ${side * 0.1},-0.3 0,-0.2Z`, fill: shade(darken(color, 0.1)) });
+            const back = (side: number) => el("path", { d: `M0,0.45 C${side * 0.7},0.4 ${side * 0.75},-0.3 ${side * 0.45},-0.8 C${side * 0.3},-0.45 ${side * 0.1},-0.3 0,-0.2Z`, fill: shade(darken(color, 0.1)) });
             for (const [i, side] of [[0, -1], [1, 1]]) {
                 const p = back(side);
                 p.classList.add("petal");
@@ -138,7 +138,7 @@ export function startWorldGarden() {
             middle(g, 0.4, "#6b3f1d", "#4a2a12", 26, "#c58b3a");
             return g;
         },
-        forgetMeNot(color) {
+        forgetMeNot(color: string) {
             const g = el("g");
             const blue = color === "#7fb4e8" || color === "#b48ad8" ? color : "#7fb4e8";
             petals(g, 5, () => el("circle", { cx: 0, cy: -0.5, r: 0.38, fill: shade(blue) }), 0, 0.05);
@@ -148,12 +148,12 @@ export function startWorldGarden() {
         }
     };
 
-    function flower(type, color) {
+    function flower(type: string, color: string) {
         return (FLOWERS[type] || FLOWERS.cosmos)(color);
     }
 
     // A bud: two veined leaves and a closed bud in the petal color
-    function bud(color) {
+    function bud(color: string) {
         const g = el("g");
         g.appendChild(leaf(-1));
         g.appendChild(leaf(1));
@@ -163,7 +163,7 @@ export function startWorldGarden() {
     }
 
     // A leaf with a vein down the middle. side -1 = pointing left, 1 = right
-    function leaf(side, scale = 0.7) {
+    function leaf(side: number, scale = 0.7) {
         const g = el("g", { transform: `translate(0,0.15) scale(${side * scale},${scale}) rotate(-30)` });
         el("path", { d: "M0,0 C0.3,-0.28 0.75,-0.22 1,0 C0.75,0.22 0.3,0.28 0,0Z", fill: "var(--leaf)" }, g);
         el("path", { d: "M0.05,0 Q0.5,-0.03 0.9,0", fill: "none", stroke: "var(--vine)", "stroke-width": 0.05, opacity: 0.7 }, g);
@@ -198,11 +198,11 @@ export function startWorldGarden() {
         return h;
     };
 
-    const typeFor = (r, c) => FLOWER_TYPES[Math.floor(rand(r, c, 1) * FLOWER_TYPES.length)];
-    const colorFor = (r, c) => PETAL_COLORS[Math.floor(rand(r, c, 2) * PETAL_COLORS.length)];
+    const typeFor = (r: number, c: number) => FLOWER_TYPES[Math.floor(rand(r, c, 1) * FLOWER_TYPES.length)];
+    const colorFor = (r: number, c: number) => PETAL_COLORS[Math.floor(rand(r, c, 2) * PETAL_COLORS.length)];
 
     // Where in square (r, c) its flower grows: around the letter, never on the clue number (top-left)
-    function anchor(r, c) {
+    function anchor(r: number, c) {
         // angles measured like on screen (y points down): -135 degrees is the top-left corner, so skip around it
         const angle = (-100 + rand(r, c, 3) * 290) * Math.PI / 180;
         const dist = 0.33 + rand(r, c, 4) * 0.09;
@@ -212,17 +212,17 @@ export function startWorldGarden() {
     }
 
     // Squares near the frame get a lower rank, so vines start at the edges and spread inward
-    function rank(r, c, size) {
+    function rank(r: number, c: number, size: number) {
         const toEdge = Math.min(r, c, size - 1 - r, size - 1 - c);
         return toEdge + rand(r, c, 5) * 1.6;
     }
 
     // Which square this square's vine grows from: a filled neighbour (including diagonals) with a lower rank.
     // None? Then it grows in from the nearest side of the board ("edge" plus where it enters).
-    function parentOf(r, c, game) {
+    function parentOf(r: number, c: number, game) {
         const size = game.puzzle.size;
         const mine = rank(r, c, size);
-        let best = null, bestRank = Infinity;
+        let best: number[] = null, bestRank = Infinity;
         for (let dr = -1; dr <= 1; dr++) {
             for (let dc = -1; dc <= 1; dc++) {
                 const nr = r + dr, nc = c + dc;
@@ -246,7 +246,7 @@ export function startWorldGarden() {
     }
 
     // A point and direction on a cubic Bezier curve (the same curve SVG draws for "C")
-    function bezier(p0, p1, p2, p3, t) {
+    function bezier(p0, p1, p2, p3, t: number) {
         const u = 1 - t;
         const point = [0, 1].map(i => u * u * u * p0[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t * t * t * p3[i]);
         const tangent = [0, 1].map(i => 3 * u * u * (p1[i] - p0[i]) + 6 * u * t * (p2[i] - p1[i]) + 3 * t * t * (p3[i] - p2[i]));
@@ -259,7 +259,7 @@ export function startWorldGarden() {
         "M0,0 C0.12,-0.32 0.42,-0.46 0.55,-0.24 C0.74,-0.42 1.02,-0.2 0.86,0 C1.02,0.2 0.74,0.42 0.55,0.24 C0.42,0.46 0.12,0.32 0,0Z", // ivy
         "M0,0 C0.2,-0.4 0.8,-0.38 0.95,0 C0.8,0.38 0.2,0.4 0,0Z"                                     // round
     ];
-    function vineLeaf(shape, delay) {
+    function vineLeaf(shape: number, delay: number) {
         const grow = el("g", { class: "leaf-grow", style: `animation-delay:${delay.toFixed(2)}s` });
         el("path", { d: LEAF_SHAPES[shape], fill: "var(--leaf)" }, grow);
         el("path", { d: "M0.04,0 Q0.45,-0.03 0.82,0", fill: "none", stroke: "var(--vine)", "stroke-width": 0.05, opacity: 0.65 }, grow);
@@ -267,7 +267,7 @@ export function startWorldGarden() {
     }
 
     // One vine from `from` to square (r, c)'s flower spot, with its leaves and extras
-    function vine(r, c, parent, size) {
+    function vine(r: number, c: number, parent, size: number) {
         const p0 = parent.from, p3 = anchor(r, c);
         const dx = p3[0] - p0[0], dy = p3[1] - p0[1];
         const len = Math.hypot(dx, dy) || 1;
@@ -319,13 +319,13 @@ export function startWorldGarden() {
     }
 
     // An ivy sprig on the OUTSIDE of the frame where a vine enters the board
-    function frameSprig(r, c, edge, size) {
+    function frameSprig(r: number, c: number, edge, size) {
         const { side, along } = edge;
         // the frame edge point, the direction along the edge, and the direction pointing away from the board
         const point = side === "top" ? [along, 0] : side === "bottom" ? [along, size] : side === "left" ? [0, along] : [size, along];
         const tangent = side === "top" || side === "bottom" ? [1, 0] : [0, 1];
         const out = side === "top" ? [0, -1] : side === "bottom" ? [0, 1] : side === "left" ? [-1, 0] : [1, 0];
-        const at = (t, o) => [point[0] + tangent[0] * t + out[0] * o, point[1] + tangent[1] * t + out[1] * o];
+        const at = (t: number, o: number) => [point[0] + tangent[0] * t + out[0] * o, point[1] + tangent[1] * t + out[1] * o];
         const reach = 0.5 + rand(r, c, 21) * 0.4, dir = rand(r, c, 22) < 0.5 ? -1 : 1;
         const a = at(0, 0.02), b = at(dir * reach * 0.4, 0.22), d = at(dir * reach, 0.1);
         const g = el("g", { class: "vine grow" });
@@ -361,7 +361,7 @@ export function startWorldGarden() {
             frameEls = new Map();
         }
 
-        const filled = (r, c) => game.letters[r][c] !== "";
+        const filled = (r: number, c: number) => game.letters[r][c] !== "";
         const fullWordSquares = new Set();
         for (const entry of [...game.puzzle.across, ...game.puzzle.down]) {
             const cells = Game.cellsOf(entry);
@@ -426,7 +426,7 @@ export function startWorldGarden() {
     // A finished word: a little burst of sparkles over its new flowers
     function wordDone(entry, cells, boardEl) {
         if (reduceMotion() || !layer || lastGame?.surrendered) return;
-        cells.forEach(([r, c], i) => {
+        cells.forEach(([r, c], i: number) => {
             const [x, y] = anchor(r, c);
             const spot = el("g", { transform: `translate(${x.toFixed(3)},${y.toFixed(3)})` }, layer);
             const burst = el("g", { class: "sparkle-burst", style: `animation-delay:${i * 0.07}s` }, spot);
@@ -452,7 +452,7 @@ export function startWorldGarden() {
         return node;
     }
 
-    function butterfly(color) {
+    function butterfly(color: string) {
         const svg = el("svg", { viewBox: "-1.2 -1.2 2.4 2.4", class: "critter butterfly" });
         const body = el("g", {}, svg);
         for (const side of [-1, 1]) {
@@ -485,7 +485,7 @@ export function startWorldGarden() {
     }
 
     // Fly a critter across the screen along a wavy path (the Web Animations API: element.animate(keyframes))
-    function spawnCritter(kind, options = {}) {
+    function spawnCritter(kind: string, options = {}) {
         if (reduceMotion()) return;
         const parent = (options as any).front ? document.querySelector(".garden-celebration") || critterLayer() : critterLayer();
         if (!(options as any).front && parent.childElementCount > 0) return;     // one at a time
@@ -514,7 +514,7 @@ export function startWorldGarden() {
     // ---------------------------------------------------------------------------------------------
 
     // Stems with flowers up both sides of the screen, drawn in screen pixels
-    function buildSides(instant) {
+    function buildSides(instant: boolean) {
         if (sides) sides.remove();
         sides = document.createElement("div");
         sides.className = "garden-sides" + (instant ? " instant" : "");
@@ -567,7 +567,7 @@ export function startWorldGarden() {
         document.body.prepend(sides);
     }
 
-    function bloomWin(game, instant) {
+    function bloomWin(game, instant: boolean) {
         if (game.surrendered) return;
         // (the board measured before anything here changes the page: measured after, it made the browser lay out the
         // whole page on the spot)
@@ -622,7 +622,7 @@ export function startWorldGarden() {
     }
 
     // The side garden is drawn in screen pixels, so redraw it (already grown) when the window changes size
-    let resizeTimer = null;
+    let resizeTimer: number = null;
     window.addEventListener("resize", () => {
         if (!sides) return;
         clearTimeout(resizeTimer);
@@ -648,15 +648,15 @@ export function startWorldGarden() {
             const cells = [...board.querySelectorAll(".cell:not(.block)")];
             const run = animate(cells, { scale: [1, 1.16, 0.96, 1], filter: ["brightness(1)", "brightness(1.25) saturate(1.3)", "brightness(1)"] },
                 { duration: 0.9, delay: stagger(0.035, { from: "center" }), ease: "easeOut" });
-            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach(el => { el.style.transform = ""; el.style.filter = ""; }); });
+            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach((el: HTMLElement) => { el.style.transform = ""; el.style.filter = ""; }); });
         }).catch(() => null);
         const W = innerWidth, H = innerHeight, cx = W / 2, cy = H * 1.08, R = Math.max(W * 0.62, H * 0.75);
         const BOW = ["#ff5d5d", "#ff9f43", "#ffd84d", "#6ad06a", "#5aa9f0", "#6b6be0", "#b06be0"];
         let rt = 0;
         FX.add({
             fixed: true,                                         // the sky's rainbow, not the board's
-            update: dt => (rt += dt) < 6,
-            draw(g) {
+            update: (dt) => (rt += dt) < 6,
+            draw(g: CanvasRenderingContext2D) {
                 const grow = U.ease.outCubic(Math.min(1, rt / 1.6)), fade = rt < 4 ? 1 : 1 - (rt - 4) / 2, w = R * 0.026;
                 const end = Math.PI + Math.PI * grow;
                 g.save();
@@ -711,7 +711,7 @@ export function startWorldGarden() {
     // ---------------------------------------------------------------------------------------------
     // The mascot: Bumble, a bee
     // ---------------------------------------------------------------------------------------------
-    function drawBumble(g, s) {
+    function drawBumble(g: CanvasRenderingContext2D, s) {
         const bob = Math.sin(s.t * 2.6) * 5 - s.hop * 10;
         g.save();
         g.translate(80, 84 + bob);
@@ -788,7 +788,7 @@ export function startWorldGarden() {
         },
         win: () => {},
         title: () => { tone({ f: 200, f2: 120, type: "triangle", d: 0.15, v: 0.2 }); [79, 84, 91].forEach((n, i) => tone({ t: 0.2 + i * 0.1, f: midi(n), type: "sine", d: 0.6, v: 0.05 })); },
-        tile: i => tone({ f: midi(72 + [0, 2, 4, 7, 9, 12, 14][i % 7]), type: "sine", d: 0.3, v: 0.06 }),
+        tile: (i: number) => tone({ f: midi(72 + [0, 2, 4, 7, 9, 12, 14][i % 7]), type: "sine", d: 0.3, v: 0.06 }),
         start: () => { chirp(0); chirp(0.3); [72, 79, 84, 88].forEach((n, i) => tone({ t: 0.4 + i * 0.1, f: midi(n), type: "sine", d: 0.9, v: 0.06, echo: 0.2 })); },
         select: () => tone({ f: midi(91), type: "sine", d: 0.12, v: 0.04 }),
         nav: () => noise({ type: "bandpass", f: 500, f2: 1300, q: 0.7, d: 0.45, v: 0.07 }),

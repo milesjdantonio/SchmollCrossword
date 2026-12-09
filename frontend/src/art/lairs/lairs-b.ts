@@ -36,7 +36,7 @@ Lairs.register("ocean", {
         };
         wall(-1, "#171038", 300); wall(1, "#171038", 280); wall(-1, "#0c0822", 170); wall(1, "#0c0822", 150);
         // coral and anemones glowing on them
-        k.each(38, i => {
+        k.each(38, (i: number) => {
             const left = i % 2 === 0, x = left ? r(0, 190) : r(1420, 1600), y = r(150, 840), c = k.pick(["#ff5fa8", "#3fe0c8", "#a77bff", "#ff9a52"]);
             for (let j = -2; j <= 2; j++) { const a = j * 0.45 + (left ? 0.7 : -0.7), l = r(18, 46); k.line(`M${k.n(x)} ${k.n(y)}q${k.n(Math.sin(a) * l * 0.4)} ${k.n(-l * 0.5)} ${k.n(Math.sin(a) * l)} ${k.n(-Math.cos(a) * l)}`, c, r(3, 7), { opacity: 0.75 }); k.circle(x + Math.sin(a) * l, y - Math.cos(a) * l, r(3, 5), "#fff", { opacity: 0.55 }); }
         });
@@ -63,8 +63,8 @@ Lairs.register("ocean", {
         k.at(842, 852, () => { k.rect(-40, -26, 80, 52, "#cfe4de", { opacity: 0.9 }); for (let y = -14; y < 20; y += 11) k.line(`M-30 ${y}H${k.n(r(8, 30))}`, "#3a6a78", 3); }, { r: 17 });
     },
     parts: [
-        { move: "swing", at: [60, 960], box: [-180, -700, 340, -85], t: 8.5, a: 1.7, paint: k => lairArm(k, [[0, 0], [-100, -340], [270, -400], [130, -630]], 108, "#4c2470", "#b377d8") },
-        { move: "swing", at: [1580, 960], box: [-260, -780, 180, -85], t: 10, a: 1.6, delay: -4, paint: k => lairArm(k, [[0, 0], [120, -320], [-190, -440], [-60, -710]], 96, "#4c2470", "#b377d8") },
+        { move: "swing", at: [60, 960], box: [-180, -700, 340, -85], t: 8.5, a: 1.7, paint: (k) => lairArm(k, [[0, 0], [-100, -340], [270, -400], [130, -630]], 108, "#4c2470", "#b377d8") },
+        { move: "swing", at: [1580, 960], box: [-260, -780, 180, -85], t: 10, a: 1.6, delay: -4, paint: (k) => lairArm(k, [[0, 0], [120, -320], [-190, -440], [-60, -710]], 96, "#4c2470", "#b377d8") },
         lairWeed(150, 330, 6, 0), lairWeed(1470, 300, 7, -3), lairWeed(520, 160, 5, -1), lairWeed(1010, 140, 5.6, -4),
         lairBubbles(230, 760, 300, 9, 0), lairBubbles(1450, 780, 340, 11, -5), lairBubbles(1010, 720, 220, 8, -2)
     ]
@@ -166,7 +166,7 @@ Lairs.register("rain", {
 const lairSails = k => { for (let i = 0; i < 4; i++) k.group(`rotate(${i * 90 + 24})`, () => { k.line("M0 0L0 -146", "#6a4a38", 8); k.path("M5 -34L46 -40L52 -140L5 -144Z", "#f8f0e0", { stroke: "#6a4a38", "stroke-width": 4, opacity: 0.95 }); k.line("M5 -70L48 -74M5 -108L50 -110", "#6a4a38", 3); }); k.circle(0, 0, 18, "#ffd23f", { stroke: "#6a4a38", "stroke-width": 5 }); };
 const lairPennant = (x: number, y: number, t: number, delay: number) => ({ move: "flutter", at: [x, y], box: [-148, -22, 6, 42], t, delay, paint: k => k.path("M0 0Q-50 -12 -132 8L-100 16L-138 32Q-56 16 0 32Z", "#e8505a", { stroke: "#3a2c5c", "stroke-width": 3 }) });
 const lairIsle = (k, x: number, y: number, s: number, tree?: boolean) => k.at(x, y, () => { k.path("M-80 0H84L50 36L28 34L12 90L-6 52L-24 66L-46 24Z", k.lin([[0, "#8a6a8c"], [1, "#4a3668"]])); k.path("M-86 2Q-40 -20 0 -14Q50 -22 90 2Q40 16 -86 2Z", "#78b060"); if (tree) { k.line("M30 -14V-50", "#6a4a38", 7); k.circle(30, -60, 26, "#4f9058"); k.circle(12, -50, 17, "#68aa68"); } }, { s });
-const lairAdrift = (x: number, y: number, s: number, t: number, delay: number) => ({ move: "bob", at: [x, y], box: [-96 * s, -96 * s, 100 * s, 98 * s], t, a: 14 * s, delay, paint: k => lairIsle(k, 0, 0, s, true) });
+const lairAdrift = (x: number, y: number, s: number, t: number, delay: number) => ({ move: "bob", at: [x, y], box: [-96 * s, -96 * s, 100 * s, 98 * s], t, a: 14 * s, delay, paint: (k) => lairIsle(k, 0, 0, s, true) });
 Lairs.register("sky", {
     back(k) {
         const r = k.r;

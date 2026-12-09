@@ -130,7 +130,7 @@ Lairs.register("carnival", {
 // ---- Glitch: inside the broken machine, the picture tearing itself apart ----
 // (an invader, marching; and a row of hearts, one lost)
 const lairBug = (k, x: number, y: number, p: number, c: string) => ["0010000100", "0001001000", "0011111100", "0110110110", "1111111111", "1011111101", "1010000101", "0001001000"].forEach((row, j) => [...row].forEach((b, i) => { if (b === "1") k.rect(x + i * p, y + j * p, p + 0.5, p + 0.5, c); }));
-const lairMarch = (x: number, y: number, p: number, c: string, a: number, t: number, delay: number) => ({ move: "march", at: [x, y], box: [0, 0, p * 11, p * 9], t, a, delay, paint: k => lairBug(k, 0, 0, p, c) });
+const lairMarch = (x: number, y: number, p: number, c: string, a: number, t: number, delay: number) => ({ move: "march", at: [x, y], box: [0, 0, p * 11, p * 9], t, a, delay, paint: (k) => lairBug(k, 0, 0, p, c) });
 const lairHearts = k => [0, 60, 120].forEach(dx => ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"].forEach((row, j) => [...row].forEach((b, i) => { if (b === "1") k.rect(dx + i * 8, j * 8, 8.5, 8.5, dx < 120 ? "#ff3a7a" : "#3a1a4a"); })));
 Lairs.register("arcade", {
     back(k) {
@@ -235,7 +235,7 @@ Lairs.register("robot", {
 // ---- The Phantom Librarian: stacks that bend over you, a page bound into a book read backwards ----
 const LAIR_CANDLES = [[470, 756, 1], [920, 760, 0.9], [1010, 790, 0.7], [300, 790, 0.8], [1480, 640, 0.75], [180, 700, 0.6]];
 // (a candle's flame, and a book flying like a bird)
-const lairCandle = ([x, y, s], i) => ({ move: "flame", at: [x, y - 26 * s], box: [-80 * s, -105 * s, 80 * s, 55 * s], t: 0.8 + (i % 3) * 0.17, delay: -i * 0.3, paint: k => k.at(0, 26 * s, () => { k.glow(0, -44, 78, "#ffb858", 0.7); k.path("M0 -66Q17 -40 0 -28Q-17 -40 0 -66Z", "#ffd23f"); k.path("M0 -52Q8 -38 0 -31Q-8 -38 0 -52Z", "#fff8d8"); }, { s }) });
+const lairCandle = ([x, y, s], i: number) => ({ move: "flame", at: [x, y - 26 * s], box: [-80 * s, -105 * s, 80 * s, 55 * s], t: 0.8 + (i % 3) * 0.17, delay: -i * 0.3, paint: k => k.at(0, 26 * s, () => { k.glow(0, -44, 78, "#ffb858", 0.7); k.path("M0 -66Q17 -40 0 -28Q-17 -40 0 -66Z", "#ffd23f"); k.path("M0 -52Q8 -38 0 -31Q-8 -38 0 -52Z", "#fff8d8"); }, { s }) });
 const lairBook = (x: number, y: number, s: number, turn: number, c: string, t: number, delay: number) => ({ move: "flap", at: [x, y], box: [-110 * s, -75 * s, 110 * s, 65 * s], t, a: 12, delay, paint: k => k.at(0, 0, () => {
     k.path("M0 10Q-46 -50 -96 -22L-84 10Q-44 -8 0 30Q44 -8 84 10L96 -22Q46 -50 0 10Z", c, { stroke: "#0c0714", "stroke-width": 4 }); k.path("M0 6Q-44 -56 -88 -32L-80 -2Q-42 -22 0 20Q42 -22 80 -2L88 -32Q44 -56 0 6Z", "#efe8d4");
     for (let i = 1; i < 4; i++) k.line(`M-70 ${-24 + i * 6}Q-42 ${-36 + i * 8} -12 ${-6 + i * 5}M70 ${-24 + i * 6}Q42 ${-36 + i * 8} 12 ${-6 + i * 5}`, "#7a6a8a", 2);

@@ -14,7 +14,7 @@ export function startWorldSecretWins() {
     const out = (k: number) => 1 - Math.pow(1 - clamp(k), 3);
     const io = (k: number) => { k = clamp(k); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
     const back = (k: number) => { k = clamp(k) - 1; return 1 + k * k * (2.70158 * k + 1.70158); };
-    const span = (t, at: number, d: number) => clamp((t - at) / d);
+    const span = (t: number, at: number, d: number) => clamp((t - at) / d);
     const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
     const rnd = (i: number) => { const s = Math.sin(i * 127.1 + 31.7) * 43758.5453; return s - Math.floor(s); };
 
@@ -32,7 +32,7 @@ export function startWorldSecretWins() {
         FX.add({
             fixed: true,
             update(dt) { t += dt; return alive && t < end + 0.1; },
-            draw(g) {
+            draw(g: CanvasRenderingContext2D) {
                 measure();
                 const fade = t > end - 0.6 ? clamp((end - t) / 0.6) : 1;
                 g.save();
@@ -53,10 +53,10 @@ export function startWorldSecretWins() {
         await c.wait(end * 1000);
     }
     // (draw something behind the board: everywhere but over it)
-    function behind(g, m, fn) {
+    function behind(g: CanvasRenderingContext2D, m, fn) {
         g.save(); g.beginPath(); g.rect(-50, -50, m.W + 100, m.H + 100); g.roundRect(m.l - 3, m.t - 3, m.w + 6, m.h + 6, 11); g.clip("evenodd"); fn(); g.restore();
     }
-    const blob = (g, x: number, y: number, rx: number, ry: number, fill: string, rot = 0) => { g.fillStyle = fill; g.beginPath(); g.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot, 0, TAU); g.fill(); };
+    const blob = (g: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, fill: string, rot = 0) => { g.fillStyle = fill; g.beginPath(); g.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot, 0, TAU); g.fill(); };
     const note = (f: number, d = 0.5, v = 0.04, type = "triangle", t = 0) => Sound.tone && Sound.tone({ t, f, type, d, v, echo: 0.3 });
     const chime = (base: number, steps: number[], gap = 0.07) => steps.forEach((k, i) => note(base * Math.pow(2, k / 12), 0.55, 0.035, "triangle", i * gap));
 
@@ -84,7 +84,7 @@ export function startWorldSecretWins() {
                 }
             }
         };
-        const shroom = (g, x: number, y: number, s: number, k: number, hue: string, t) => {
+        const shroom = (g: CanvasRenderingContext2D, x: number, y: number, s: number, k: number, hue: string, t: number) => {
             if (k <= 0) return;
             const z = s * back(k), pulse = 0.75 + 0.25 * Math.sin(t * 4 + x);
             Worlds.glow(g, x, y - z * 0.8, z * 2.6, hue, 0.55 * pulse * clamp(k));
@@ -94,7 +94,7 @@ export function startWorldSecretWins() {
             for (const [dx, dy, r] of [[-0.3, -1.1, 0.1], [0.12, -1.3, 0.085], [0.38, -0.98, 0.065]]) blob(g, x + dx * z, y + dy * z, r * z, r * z * 0.7, "rgba(255,255,255,.85)");
         };
         // the oak's face: bark brows, two lids that open on amber eyes, a knot of a nose and a mouth that blows
-        const face = (g, x, y: number, s: number, k: number, open: number, blow: number, t) => {
+        const face = (g: CanvasRenderingContext2D, x: number, y: number, s: number, k: number, open: number, blow: number, t: number) => {
             if (k <= 0) return;
             g.save(); g.translate(x, y + (1 - out(k)) * 30); g.scale(s, s); g.globalAlpha *= clamp(k * 1.4);
             g.fillStyle = "#4a2e18"; g.strokeStyle = "#241308"; g.lineWidth = 4;
@@ -125,7 +125,7 @@ export function startWorldSecretWins() {
                 [3.4, () => { Sound.play("rustle"); chime(523, [0, 4, 7, 11, 16], 0.09); }],
                 [5.0, m => { Sound.play("right"); FX.ring({ x: m.x, y: m.y, color: "#ffc04a", r1: m.R * 1.7, width: 12, dur: 1 }); FX.burst({ x: m.x, y: m.t, n: 44, colors: ["#ffd36b", "#7dffd4", "#c8681c"], shape: "leaf", speed: [150, 450], gravity: 180, drag: 1.4, life: [1.2, 2], size: [7, 12], spin: 4 }); }]
             ],
-            draw(g, t, m, fade) {
+            draw(g: CanvasRenderingContext2D, t: number, m, fade) {
                 g.globalAlpha = fade;
                 behind(g, m, () => {
                     const s = Math.max(0.55, Math.min(1.35, m.w / 380));
@@ -156,9 +156,9 @@ export function startWorldSecretWins() {
     // Atlantis: the city rises
     // ------------------------------------------------------------------------------------------------------------
     function atlantis(c, { boardEl }) {
-        const marble = (g, x: number, w: number) => { const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, "#8fb8c8"); gr.addColorStop(0.35, "#f4fbf8"); gr.addColorStop(0.7, "#c8e0e0"); gr.addColorStop(1, "#6a96ac"); return gr; };
-        const slab = (g, x: number, y: number, w: number, h: number, fill?: string) => { g.fillStyle = fill || marble(g, x, w); g.strokeStyle = "#2a5a74"; g.lineWidth = 2; g.beginPath(); g.roundRect(x, y, w, h, 3); g.fill(); g.stroke(); };
-        const column = (g, x: number, top: number, bottom, w: number) => {
+        const marble = (g: CanvasRenderingContext2D, x: number, w: number) => { const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, "#8fb8c8"); gr.addColorStop(0.35, "#f4fbf8"); gr.addColorStop(0.7, "#c8e0e0"); gr.addColorStop(1, "#6a96ac"); return gr; };
+        const slab = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, fill?: string) => { g.fillStyle = fill || marble(g, x, w); g.strokeStyle = "#2a5a74"; g.lineWidth = 2; g.beginPath(); g.roundRect(x, y, w, h, 3); g.fill(); g.stroke(); };
+        const column = (g: CanvasRenderingContext2D, x: number, top: number, bottom: number, w: number) => {
             slab(g, x - w / 2, top + 14, w, bottom - top - 26);
             g.strokeStyle = "rgba(42,90,116,.45)"; g.lineWidth = 1.5;
             for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(x - w / 2 + i * w / 4, top + 20); g.lineTo(x - w / 2 + i * w / 4, bottom - 18); g.stroke(); }
@@ -166,7 +166,7 @@ export function startWorldSecretWins() {
             slab(g, x - w * 0.6, bottom - 14, w * 1.2, 8, "#e0b85a"); slab(g, x - w * 0.75, bottom - 7, w * 1.5, 11);
             for (const [dx, dy] of [[-0.2, 0.7], [0.25, 0.45]]) blob(g, x + dx * w, lerp(top, bottom, dy), w * 0.14, w * 0.22, "rgba(60,150,120,.45)", 0.6);
         };
-        const flame = (g, x: number, y: number, s: number, k: number, t) => {
+        const flame = (g, x: number, y: number, s: number, k: number, t: number) => {
             if (k <= 0) return;
             Worlds.glow(g, x, y - s, s * 4.5, "#5fe0ff", 0.8 * k);
             g.fillStyle = "#e0b85a"; g.strokeStyle = "#7a5a1a"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - s, y - 2); g.quadraticCurveTo(x, y + s, x + s, y - 2); g.closePath(); g.fill(); g.stroke();
@@ -175,7 +175,7 @@ export function startWorldSecretWins() {
                 g.fillStyle = col; g.beginPath(); g.moveTo(x - s * 0.7 * (z as any), y - 3); g.quadraticCurveTo(x - s * 0.8 * (z as any), y - h * 0.6, x + lean, y - h); g.quadraticCurveTo(x + s * 0.8 * (z as any), y - h * 0.6, x + s * 0.7 * (z as any), y - 3); g.fill();
             }
         };
-        const fish = (g, x, y, s: number, a: number, t, i: number) => {
+        const fish = (g: CanvasRenderingContext2D, x: number, y: number, s: number, a: number, t: number, i: number) => {
             g.save(); g.translate(x, y); g.rotate(a); if (Math.cos(a) < 0) g.scale(1, -1);
             const wag = Math.sin(t * 12 + i) * 0.35;
             g.fillStyle = "#ffb82e"; g.strokeStyle = "#8a4a08"; g.lineWidth = 1.2;
@@ -205,7 +205,7 @@ export function startWorldSecretWins() {
                     [0, 1, 2].forEach(i => c.later(() => FX.ring({ x: m.x, y: m.y, color: ["#5fe0ff", "#ffd85a", "#ffffff"][i], r0: 20, r1: m.R * (1.7 + i * 0.55), width: 12 - i * 3, dur: 1.1 }), i * 150));
                     FX.burst({ x: m.x, y: m.t, n: 50, colors: ["#bff4ff", "#ffffff", "#ffd85a"], shape: "bubble", speed: [150, 520], gravity: -120, drag: 1.3, life: [1.2, 2.2], size: [6, 14] }); }]
             ],
-            draw(g, t, m, fade) {
+            draw(g: CanvasRenderingContext2D, t: number, m, fade) {
                 g.globalAlpha = fade;
                 // light from the surface
                 g.save(); g.globalCompositeOperation = "lighter";
@@ -271,7 +271,7 @@ export function startWorldSecretWins() {
             const peak = Math.max(54, m.t - m.h * 0.16), v = 2 * u - 1;
             return { x: lerp(x0, x1, u), y: u < 0 || u > 1 ? ground + (Math.abs(v) - 1) * m.h * 0.5 : ground - (ground - peak) * (1 - v * v * v * v), ground, x0, x1 };
         };
-        const segment = (g, p, a: number, r: number, i: number) => {
+        const segment = (g: CanvasRenderingContext2D, p, a: number, r: number, i: number) => {
             g.save(); g.translate(p.x, p.y); g.rotate(a);
             const gr = g.createLinearGradient(0, -r, 0, r); gr.addColorStop(0, "#f2c98a"); gr.addColorStop(0.45, "#c98a4a"); gr.addColorStop(1, "#6e3f1e");
             g.fillStyle = gr; g.strokeStyle = "#3a1e0c"; g.lineWidth = 2.5; g.beginPath(); g.ellipse(0, 0, r * 0.66, r, 0, 0, TAU); g.fill(); g.stroke();
@@ -280,7 +280,7 @@ export function startWorldSecretWins() {
             g.restore();
         };
         // the head: a round maw opening toward where it's going, three rings of teeth round a hot throat
-        const head = (g, p, a: number, r: number, t) => {
+        const head = (g: CanvasRenderingContext2D, p, a: number, r: number, t: number) => {
             segment(g, p, a, r * 1.1, 0);
             g.save(); g.translate(p.x + Math.cos(a) * r * 0.55, p.y + Math.sin(a) * r * 0.55); g.rotate(a);
             blob(g, 0, 0, r * 0.62, r * 1.04, "#8a3a20"); g.strokeStyle = "#3a1e0c"; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 0, r * 0.62, r * 1.04, 0, 0, TAU); g.stroke();
@@ -305,7 +305,7 @@ export function startWorldSecretWins() {
                 [3.55, m => { Sound.play("treasure"); FX.flash("#ffe8a8", 400, 0.45); FX.ring({ x: m.x, y: m.t, color: "#ffd85a", r1: m.R * 1.6, width: 14, dur: 1.1 }); }],
                 [4.3, () => chime(294, [0, 4, 7, 12, 16, 19], 0.09)]
             ],
-            draw(g, t, m, fade) {
+            draw(g, t: number, m, fade) {
                 g.globalAlpha = fade;
                 // the sun disc the worm was guarding rises behind the board, rays turning
                 const up = back(span(t, 3.2, 0.9)) - io(span(t, 5.5, 0.7));
@@ -380,7 +380,7 @@ export function startWorldSecretWins() {
         const forge = 2.6;
         const HUES = [["#ffb02e", "#ff5a1f", "#fff1a0"], ["#c89cff", "#6a3ad0", "#f4e8ff"], ["#ff7a4a", "#c22a10", "#ffd8b0"]];
         // a faceted crystal standing on (0,0), pointing up
-        const shard = (g, x: number, y, h: number, w: number, a: number, hue: string[], k: number) => {
+        const shard = (g: CanvasRenderingContext2D, x: number, y: number, h: number, w: number, a: number, hue: string[], k: number) => {
             if (k <= 0) return null;
             const H = h * back(k), [lit, dark, tip] = hue;
             g.save(); g.translate(x, y); g.rotate(a);
@@ -406,7 +406,7 @@ export function startWorldSecretWins() {
                     FX.burst({ x: m.x, y, n: lite ? 45 : 100, colors: ["#ffb02e", "#fff1a0", "#ff5a1f", "#c89cff"], shape: "spark", speed: [220, 780], gravity: 420, drag: 0.7, life: [1.1, 2], size: [3, 7], glow: true });
                     FX.burst({ x: m.x, y, n: 18, colors: ["#c89cff", "#ffb02e"], shape: "star", speed: [120, 420], gravity: 240, life: [1.2, 1.9], size: [7, 13], spin: 6 }); }]
             ],
-            draw(g, t, m, fade) {
+            draw(g, t: number, m, fade) {
                 g.globalAlpha = fade;
                 // the lava lake rising at the foot of the screen
                 const lake = out(span(t, 0.2, 1.4)) * (1 - io(span(t, 5.7, 0.7))), level = m.H - lake * Math.max(46, Math.min(m.H - m.b + 10, 120));

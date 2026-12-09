@@ -30,7 +30,7 @@ export function startWorldSpace() {
     // Each ring's gradient depends on its angle (in 5-degree steps) and the glow: made once and kept, because making
     // 44 of them every frame (two halves of 22 rings) was most of what the black hole cost to draw
     const STEPS = 72, ringCache = new Map();
-    function ringGradient(g, i: number, start: number, glow) {
+    function ringGradient(g: CanvasRenderingContext2D, i: number, start: number, glow) {
         const q = ((Math.round(start / TAU * STEPS) % STEPS) + STEPS) % STEPS, key = i * 100000 + q * 1000 + Math.round(glow * 100);
         let cg = ringCache.get(key);
         if (!cg) {
@@ -47,7 +47,7 @@ export function startWorldSpace() {
         }
         return cg;
     }
-    function disk(g, x: number, y: number, r: number, tilt, spin: number, back: boolean, glow) {
+    function disk(g: CanvasRenderingContext2D, x: number, y: number, r: number, tilt, spin: number, back: boolean, glow) {
         g.save();
         g.translate(x, y);
         g.scale(1, tilt);
@@ -117,7 +117,7 @@ export function startWorldSpace() {
             if (d.rad < 1.12) { d.rad = U.rand(4, 6.8); d.a = Math.random() * TAU; }
         }
     }
-    function dustPass(g, x: number, y: number, r: number, tilt, dust, back: boolean) {
+    function dustPass(g: CanvasRenderingContext2D, x: number, y: number, r: number, tilt, dust, back: boolean) {
         for (const d of dust) {
             const sn = Math.sin(d.a);
             if ((sn < 0) !== back) continue;
@@ -131,7 +131,7 @@ export function startWorldSpace() {
     // ---------------------------------------------------------------------------------------------
     // Pre-drawn pieces of the background
     // ---------------------------------------------------------------------------------------------
-    function makeNebula(W, H, seed: number) {
+    function makeNebula(W: number, H: number, seed: number) {
         const c = document.createElement("canvas");
         c.width = Math.max(200, Math.round(W / 2));
         c.height = Math.max(140, Math.round(H / 2));
@@ -189,7 +189,7 @@ export function startWorldSpace() {
         return c;
     }
     // A tumbling asteroid: a lumpy rock lit from one side, pitted with craters
-    function makeAsteroid(r, seed: number) {
+    function makeAsteroid(r: number, seed: number) {
         const c = document.createElement("canvas"); c.width = c.height = Math.ceil(r * 2.4);
         const x = c.getContext("2d"), R = U.rng(seed), m = c.width / 2;
         const pts = Array.from({ length: 22 }, (_, i) => { const a = (i / 22) * TAU, rr = r * (0.75 + R() * 0.3); return [m + Math.cos(a) * rr, m + Math.sin(a) * rr * 0.82]; });
@@ -271,9 +271,9 @@ export function startWorldSpace() {
     // solar flares looping off its edge; planets on their orbits (each lit on the side facing the sun), an
     // asteroid belt, comets whose tails always point away from the sun, and a lens flare across the sky.
     // ---------------------------------------------------------------------------------------------
-    function sunScene(W, H, opts) {
+    function sunScene(W: number, H: number, opts) {
         const preview = !!opts.preview;
-        let sx: number, sy: number, sr, surface: HTMLCanvasElement, glow, bgGrad, stars, belt, planets, ringed: HTMLCanvasElement, giant: HTMLCanvasElement, dustImg: HTMLCanvasElement;
+        let sx: number, sy: number, sr, surface: HTMLCanvasElement, glow: CanvasGradient, bgGrad: CanvasGradient, stars, belt, planets, ringed: HTMLCanvasElement, giant: HTMLCanvasElement, dustImg: HTMLCanvasElement;
         let flares = [], nextFlare = 0.5, comet = null, nextComet = preview ? 999 : U.rand(4, 9);
 
         function setup() {
@@ -339,10 +339,10 @@ export function startWorldSpace() {
         setup();
 
         const orbitY = 0.32;                                  // the orbits are seen from above at a slant
-        function orbitPoint(o, a) { return [sx + Math.cos(a) * sr * o, sy + Math.sin(a) * sr * o * orbitY]; }
+        function orbitPoint(o, a: number) { return [sx + Math.cos(a) * sr * o, sy + Math.sin(a) * sr * o * orbitY]; }
 
         // each planet's own surface: grey and cratered, creamy cloud, blue with land and cloud, rust with an ice cap, pale bands
-        function surfaceFor(i: number, r: number, R) {
+        function surfaceFor(i: number, r: number, R: () => number) {
             const c = document.createElement("canvas"); c.width = c.height = Math.ceil(r * 2);
             const x = c.getContext("2d"); x.beginPath(); x.arc(r, r, r, 0, TAU); x.clip();
             const base = [["#cfc6bc", "#8f8478"], ["#fff0d0", "#e0b888"], ["#5aa8f0", "#1a5ab0"], ["#e8a070", "#b0603a"], ["#c7f1f5", "#6ab8c8"]][i];
@@ -353,7 +353,7 @@ export function startWorldSpace() {
             if (i === 3) { x.fillStyle = "#ffffff"; x.beginPath(); x.ellipse(r, r * 0.12, r * 0.45, r * 0.18, 0, 0, TAU); x.fill(); x.fillStyle = "rgba(120,50,20,.35)"; for (let k = 0; k < 6; k++) { x.beginPath(); x.ellipse(R() * r * 2, R() * r * 2, r * 0.3, r * 0.12, R() * 3, 0, TAU); x.fill(); } }
             return c;
         }
-        function drawPlanet(g, p, x, y) {
+        function drawPlanet(g: CanvasRenderingContext2D, p, x: number, y: number) {
             const r = sr * p.s;
             if (p.rings) { g.drawImage(ringed, x - ringed.width / 2, y - ringed.height / 2); return; }
             g.drawImage(p.img, x - r, y - r, r * 2, r * 2);
@@ -365,8 +365,8 @@ export function startWorldSpace() {
         }
 
         return {
-            resize(w, h) { W = w; H = h; setup(); },
-            draw(g, t, dt, inp) {
+            resize(w: number, h: number) { W = w; H = h; setup(); },
+            draw(g: CanvasRenderingContext2D, t: number, dt: number, inp) {
                 const px = sx - inp.px * 10, py = sy - inp.py * 8;
                 if (!bgGrad) {
                     bgGrad = g.createRadialGradient(sx, sy, sr, sx, sy, Math.hypot(W, H));
@@ -504,10 +504,10 @@ export function startWorldSpace() {
         };
     }
 
-    function scene(W, H, opts) {
+    function scene(W: number, H: number, opts) {
         if (opts.theme === "light") return sunScene(W, H, opts);
         const preview = !!opts.preview;
-        let stars, neb: HTMLCanvasElement, planet: HTMLCanvasElement, pr, pp, bh, dust, bgGrad, moonR: number, galaxy: HTMLCanvasElement, spikes = [], rocks = [];
+        let stars, neb: HTMLCanvasElement, planet: HTMLCanvasElement, pr, pp, bh, dust, bgGrad: CanvasGradient, moonR: number, galaxy: HTMLCanvasElement, spikes = [], rocks = [];
         let shooters = [], nextShoot = 2, sat = null, nextSat = preview ? 999 : U.rand(6, 14);
 
         function setup() {
@@ -538,7 +538,7 @@ export function startWorldSpace() {
         }
         setup();
 
-        function drawMoon(g, x: number, y: number) {
+        function drawMoon(g: CanvasRenderingContext2D, x: number, y: number) {
             const gr = g.createRadialGradient(x - moonR * 0.4, y - moonR * 0.4, moonR * 0.1, x, y, moonR);
             gr.addColorStop(0, "#e9e7f2");
             gr.addColorStop(1, "#5d5a6e");
@@ -553,7 +553,7 @@ export function startWorldSpace() {
             g.fill();
         }
 
-        function drawSatellite(g, s) {
+        function drawSatellite(g: CanvasRenderingContext2D, s) {
             g.save();
             g.translate(s.x, s.y);
             g.rotate(s.rot);
@@ -573,8 +573,8 @@ export function startWorldSpace() {
         }
 
         return {
-            resize(w, h) { W = w; H = h; setup(); },
-            draw(g, t, dt, inp) {
+            resize(w: number, h: number) { W = w; H = h; setup(); },
+            draw(g: CanvasRenderingContext2D, t: number, dt: number, inp) {
                 if (!bgGrad) {
                     bgGrad = g.createLinearGradient(0, 0, 0, H);
                     bgGrad.addColorStop(0, "#04020c");
@@ -704,7 +704,7 @@ export function startWorldSpace() {
         let layers = null, stars = new Map(), seed = 1;
         const rnd = (...k) => { let h = seed; for (const v of k) { h = Math.imul(h ^ v, 2654435761); h ^= h >>> 13; } return (h >>> 0) / 4294967296; };
         // each square's star sits at a random (but fixed) spot around its letter
-        function spot(r, c) {
+        function spot(r: number, c) {
             const a = rnd(r, c, 1) * TAU, d = 0.3 + rnd(r, c, 2) * 0.1;
             return [c + 0.5 + Math.cos(a) * d, r + 0.52 + Math.sin(a) * d];
         }
@@ -719,7 +719,7 @@ export function startWorldSpace() {
                 stars = new Map();
                 seed = U.hash(game.puzzle.seed + game.puzzle.mode);
             }
-            const filled = (r, c) => game.letters[r][c] !== "";
+            const filled = (r: number, c) => game.letters[r][c] !== "";
             const full = new Set();
             for (const entry of [...game.puzzle.across, ...game.puzzle.down]) {
                 const cells = Game.cellsOf(entry);
@@ -730,7 +730,7 @@ export function startWorldSpace() {
                 const pts = cells.map(([r, c]) => spot(r, c));
                 const gEl = U.svg("g", { class: "const grow" }, layers[stars.size % 2]);
                 U.svg("polyline", { points: pts.map(p => p.join(",")).join(" "), pathLength: 1, class: "const-line" }, gEl);
-                pts.forEach(([x, y], i) => {
+                pts.forEach(([x, y], i: number) => {
                     const st = U.svg("g", { transform: `translate(${x} ${y})` }, gEl);
                     U.svg("path", { d: "M0,-.09 L.02,-.02 L.09,0 L.02,.02 L0,.09 L-.02,.02 L-.09,0 L-.02,-.02Z", class: "const-star", style: `animation-delay:${(0.12 + i * 0.07).toFixed(2)}s` }, st);
                 });
@@ -743,7 +743,7 @@ export function startWorldSpace() {
             FX.burst({ x: c.x, y: c.y, n: 10, colors: ["#7ffbff", "#ffffff", "#b48cff"], shape: "spark", speed: [60, 170], gravity: 0, drag: 3, life: [0.25, 0.5], size: [1.2, 2.2], glow: true });
         }
         function wordDone(entry, cells, boardEl) {
-            cells.forEach(([r, c], i) => setTimeout(() => {
+            cells.forEach(([r, c], i: number) => setTimeout(() => {
                 const cell = Game.cellEl(r, c);
                 if (!cell) return;
                 const p = U.center(cell);
@@ -778,7 +778,7 @@ export function startWorldSpace() {
         }
         FX.add({
             fixed: true,                                        // full-screen: the hole sits in the middle of the screen, not on the board
-            update(dt) {
+            update(dt: number) {
                 hole.t += dt;
                 if (hole.phase === "grow") hole.r += (hole.target - hole.r) * Math.min(1, dt * 2.6);
                 if (hole.phase === "collapse") { hole.r *= Math.pow(0.002, dt); if (hole.r < 0.6) return false; }
@@ -790,7 +790,7 @@ export function startWorldSpace() {
                 }
                 return hole.alive;
             },
-            draw(g) {
+            draw(g: CanvasRenderingContext2D) {
                 // space darkens toward the hole: a soft falloff, no edge (the gradient made once, faded in with alpha)
                 const dim = Math.min(0.78, hole.t * 0.7);
                 if (!(hole as any).vg) {
@@ -847,8 +847,8 @@ export function startWorldSpace() {
         let wt = 0;
         FX.add({
             fixed: true,                                        // full-screen warp streaks
-            update: dt => (wt += dt) < 1.8,
-            draw(g) {
+            update: (dt) => (wt += dt) < 1.8,
+            draw(g: CanvasRenderingContext2D) {
                 const k = wt / 1.8, fade = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85, Rr = Math.hypot(W, H) / 2;
                 g.globalCompositeOperation = "lighter";
                 for (const s of streaks) {
@@ -870,7 +870,7 @@ export function startWorldSpace() {
             if (c.skipped) return;
             const cells = Game.openCells();
             const run = animate(cells, { filter: ["brightness(1)", "brightness(2) hue-rotate(40deg)", "brightness(1)"], scale: [1, 1.08, 1] }, { duration: 0.6, delay: stagger(0.025, { from: "center" }), ease: "easeOut" });
-            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach(el => { el.style.transform = ""; el.style.filter = ""; }); });
+            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach((el: HTMLElement) => { el.style.transform = ""; el.style.filter = ""; }); });
         }).catch(() => null);
         boardEl.animate([
             { transform: "scale(.15) rotate(-140deg)", opacity: 0, filter: "brightness(3)" },
@@ -907,7 +907,7 @@ export function startWorldSpace() {
     // ---------------------------------------------------------------------------------------------
     // The mascot: Nova, a little robot astronaut
     // ---------------------------------------------------------------------------------------------
-    function drawNova(g, s) {
+    function drawNova(g: CanvasRenderingContext2D, s) {
         const bob = Math.sin(s.t * 2.1) * 4 - s.hop * 10;
         g.save();
         g.translate(80, 82 + bob);
@@ -1007,7 +1007,7 @@ export function startWorldSpace() {
         streak: () => [72, 79, 84, 91].forEach((n, i) => tone({ t: i * 0.08, f: midi(n), type: "sine", d: 0.6, v: 0.05, echo: 0.5 })),
         achievement: () => { [76, 83, 88].forEach((n, i) => tone({ t: i * 0.09, f: midi(n), type: "sine", d: 0.7, v: 0.06, echo: 0.5 })); noise({ type: "highpass", f: 6000, d: 0.6, v: 0.04 }); },
         title: () => { [0, 0.12, 0.24].forEach((t, i) => tone({ t, f: [1200, 1500, 1800][i], type: "square", d: 0.05, v: 0.025 })); noise({ t: 0.3, f: 300, f2: 4000, d: 0.5, v: 0.08, q: 0.8 }); tone({ t: 0.35, f: midi(69), type: "sine", d: 1.2, v: 0.06, echo: 0.4 }); },
-        tile: i => tone({ f: midi(76 + (i % 6) * 2), type: "sine", d: 0.18, v: 0.05, echo: 0.35 }),
+        tile: (i: number) => tone({ f: midi(76 + (i % 6) * 2), type: "sine", d: 0.18, v: 0.05, echo: 0.35 }),
         start: () => { noise({ f: 200, f2: 7000, d: 0.9, v: 0.12, q: 0.9 }); tone({ f: 80, f2: 900, type: "sawtooth", d: 0.9, v: 0.03, filt: { f: 1800 } }); tone({ t: 0.85, f: 60, f2: 30, d: 0.8, v: 0.5 }); },
         select: () => tone({ f: 1760, f2: 2200, type: "sine", d: 0.06, v: 0.05, echo: 0.2 }),
         nav: () => { noise({ f: 600, f2: 3000, d: 0.25, v: 0.07, q: 1 }); tone({ f: 660, f2: 990, type: "sine", d: 0.18, v: 0.05, echo: 0.3 }); }

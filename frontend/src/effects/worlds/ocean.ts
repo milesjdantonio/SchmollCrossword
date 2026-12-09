@@ -76,17 +76,17 @@ export function startWorldOcean() {
         }
         function wordDone(entry, cells) {
             if (U.motion() === "still") return;
-            const pts = cells.map(([r, c]) => Game.cellEl(r, c)).filter(Boolean).map(el => U.center(el));
+            const pts = cells.map(([r, c]) => Game.cellEl(r, c)).filter(Boolean).map((el: HTMLElement) => U.center(el));
             if (!pts.length) return;
             const down = entry.direction === "down";
             const fishEl = U.el("div", { class: "oc-runner" + (down ? " down" : ""), html: RUNNER });
             document.getElementById("overlay").appendChild(fishEl);
             const first = pts[0], last = pts[pts.length - 1], dur = 140 * pts.length + 250;
-            const frames = pts.map((p, i) => ({ transform: `translate(${p.x - 24}px, ${p.y - 16 + Math.sin(i * 1.6) * 6}px)${down ? " rotate(90deg)" : ""}`, offset: i / Math.max(1, pts.length - 1) }));
+            const frames = pts.map((p, i: number) => ({ transform: `translate(${p.x - 24}px, ${p.y - 16 + Math.sin(i * 1.6) * 6}px)${down ? " rotate(90deg)" : ""}`, offset: i / Math.max(1, pts.length - 1) }));
             if (frames.length === 1) frames.push({ ...frames[0], offset: 1 });
             fishEl.animate(frames, { duration: dur, easing: "ease-in-out", fill: "forwards" });
             fishEl.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: dur + 200 });
-            pts.forEach((p, i) => setTimeout(() => FX.burst({ x: p.x, y: p.y, n: 4, colors: ["#ffffff", "#bff3ff"], shape: "bubble", speed: [10, 40], gravity: -140, life: [0.6, 1], size: [2, 4], wobble: 20 }), (dur / pts.length) * i));
+            pts.forEach((p, i: number) => setTimeout(() => FX.burst({ x: p.x, y: p.y, n: 4, colors: ["#ffffff", "#bff3ff"], shape: "bubble", speed: [10, 40], gravity: -140, life: [0.6, 1], size: [2, 4], wobble: 20 }), (dur / pts.length) * i));
             setTimeout(() => fishEl.remove(), dur + 260);
             void first; void last;
         }
@@ -148,7 +148,7 @@ export function startWorldOcean() {
             if (c.skipped) return;
             const cells = [...boardEl.querySelectorAll(".cell:not(.block)")];
             const run = animate(cells, { y: [0, -10, 4, -2, 0], rotate: [0, -3, 2, 0] }, { duration: 1.2, delay: stagger(0.04, { from: "last" }), ease: "easeInOut" });
-            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach(el => { el.style.transform = ""; }); });
+            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach((el: HTMLElement) => { el.style.transform = ""; }); });
         }).catch(() => null);
         const cp = U.center(chest);
         FX.flash("#fff3c4", 450, 0.5);
@@ -197,7 +197,7 @@ export function startWorldOcean() {
     // ---------------------------------------------------------------------------------------------
     // The mascot: Otto, a friendly octopus
     // ---------------------------------------------------------------------------------------------
-    function drawOtto(g, s) {
+    function drawOtto(g: CanvasRenderingContext2D, s) {
         const happy = s.mood === "happy", wow = s.mood === "wow", sad = s.mood === "sad";
         const bob = Math.sin(s.t * 1.8) * 4 - s.hop * 12;
         g.save();
@@ -275,7 +275,7 @@ export function startWorldOcean() {
         streak: () => harp(0, [67, 72, 76, 79, 84], 0.05, 0.06),
         achievement: () => { harp(0, [76, 79, 83, 88], 0.05, 0.08); bloop(0.35, 900, 0.05); },
         title: () => { noise({ type: "lowpass", f: 300, f2: 1400, d: 0.9, v: 0.1, a: 0.3 }); harp(0.3, [60, 64, 67, 72, 76, 79], 0.04, 0.06); },
-        tile: i => bloop(0, 300 + (i % 8) * 60, 0.07),
+        tile: (i: number) => bloop(0, 300 + (i % 8) * 60, 0.07),
         start: () => { for (let i = 0; i < 8; i++) bloop(i * 0.04, 300 + i * 70, 0.06); harp(0.35, [60, 67, 72, 76, 79, 84], 0.045, 0.07); },
         select: () => bloop(0, 900, 0.05),
         nav: () => { noise({ type: "lowpass", f: 400, f2: 1600, d: 0.3, v: 0.06 }); bloop(0.05, 700, 0.04); },

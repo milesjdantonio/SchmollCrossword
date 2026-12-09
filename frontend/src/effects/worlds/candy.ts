@@ -95,7 +95,7 @@ export function startWorldCandy() {
             FX.burst({ x: p.x, y: p.y, n: 8, colors: SPRINKLES, shape: "rect", speed: [60, 160], gravity: 420, drag: 1.5, life: [0.4, 0.7], size: [5, 7] });
         }
         function wordDone(entry, cells) {
-            cells.forEach(([r, c], i) => setTimeout(() => {
+            cells.forEach(([r, c], i: number) => setTimeout(() => {
                 const cell = Game.cellEl(r, c);
                 if (!cell) return;
                 const p = U.center(cell);
@@ -163,7 +163,7 @@ export function startWorldCandy() {
             if (c.skipped) return;
             const cells = [...boardEl.querySelectorAll(".cell:not(.block)")];
             const run = animate(cells, { scaleX: [1, 1.2, 0.9, 1.05, 1], scaleY: [1, 0.82, 1.12, 0.96, 1] }, { duration: 0.75, delay: stagger(0.02, { from: "center" }), ease: "easeOut" });
-            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach(el => { el.style.transform = ""; }); });
+            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach((el: HTMLElement) => { el.style.transform = ""; }); });
         }).catch(() => null);
         FX.flash("#ffe3f1", 400, 0.6);
         FX.ring({ x: p.x, y: p.y, color: "#ff9ec7", r1: Math.max(W, H) * 0.55, dur: 1, width: 18, glow: false });
@@ -205,7 +205,7 @@ export function startWorldCandy() {
     // ---------------------------------------------------------------------------------------------
     // The mascot: Gummy, a jiggly gummy bear
     // ---------------------------------------------------------------------------------------------
-    function drawGummy(g, s) {
+    function drawGummy(g: CanvasRenderingContext2D, s) {
         const happy = s.mood === "happy", wow = s.mood === "wow", sad = s.mood === "sad";
         const jig = Math.sin(s.t * (happy ? 12 : 3)) * (happy ? 0.05 : 0.02) + s.hop * 0.08;
         g.save();
@@ -273,7 +273,7 @@ export function startWorldCandy() {
         streak: () => [72, 79, 84, 88, 91].forEach((n, i) => glock(i * 0.06, n, 0.05)),
         achievement: () => { [84, 88, 91, 96].forEach((n, i) => glock(i * 0.08, n, 0.05)); tone({ t: 0.4, f: 300, f2: 600, type: "sine", d: 0.3, v: 0.06, vib: 20 }); },
         title: () => { tone({ f: 300, f2: 900, type: "sine", d: 0.35, v: 0.08, vib: 15 }); [79, 84, 88, 91].forEach((n, i) => glock(0.3 + i * 0.07, n, 0.05)); },
-        tile: i => glock(0, 79 + (i % 8) * 2, 0.045),
+        tile: (i: number) => glock(0, 79 + (i % 8) * 2, 0.045),
         start: () => { tone({ f: 200, f2: 800, type: "sine", d: 0.4, v: 0.1, vib: 20 }); [72, 76, 79, 84, 88, 91].forEach((n, i) => glock(0.3 + i * 0.06, n, 0.05)); },
         select: () => glock(0, 96, 0.03),
         nav: () => { tone({ f: 500, f2: 900, type: "sine", d: 0.15, v: 0.05 }); glock(0.08, 91, 0.03); },

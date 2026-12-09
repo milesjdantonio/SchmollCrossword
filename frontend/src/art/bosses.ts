@@ -64,7 +64,7 @@ export function startBosses() {
         }
         return d + "Z";
     }
-    const mirror = (d: string) => d.replace(/(-?\d+(?:\.\d+)?)\s(-?\d+(?:\.\d+)?)/g, (m, x, y) => `${f1(240 - +x)} ${y}`);   // absolute "x y" pairs only
+    const mirror = (d: string) => d.replace(/(-?\d+(?:\.\d+)?)\s(-?\d+(?:\.\d+)?)/g, (m, x: number, y) => `${f1(240 - +x)} ${y}`);   // absolute "x y" pairs only
 
     // =============================================================================================
     // The bosses
@@ -780,15 +780,15 @@ export function startBosses() {
         space: { story: "The Void tore the Everbook apart in the first place. It wants every word in the universe to fall into it and disappear. The last page, and all the pieces you've won back, are what stand in its way.", stakes: "This is it. Put the Everbook back together and close the Void forever." }
     };
     for (const k of Object.keys(LORE)) if (B[k]) Object.assign(B[k], LORE[k]);
-    const info = world => B[world] || B.paper;
-    function inner(world) {
-        const id = "bz" + (++counter) + "-", u = name => id + name;
+    const info = (world: string) => B[world] || B.paper;
+    function inner(world: string) {
+        const id = "bz" + (++counter) + "-", u = (name) => id + name;
         return info(world).art(u);
     }
-    const svg = (world, cls = "") => `<svg class="boss-art ${cls}" viewBox="0 0 240 240" aria-hidden="true">${inner(world)}</svg>`;
+    const svg = (world: string, cls = "") => `<svg class="boss-art ${cls}" viewBox="0 0 240 240" aria-hidden="true">${inner(world)}</svg>`;
 
     // particles: each world's kind of "weather" in the arena
-    function spawn(kind, w: number, h: number, initial: boolean) {
+    function spawn(kind: string, w: number, h: number, initial: boolean) {
         const p = { x: Math.random() * w, y: initial ? Math.random() * h : -20, vx: 0, vy: 0, s: 3, rot: Math.random() * 6, vr: 0, a: 1, shape: "dot", c: "#fff", life: 1e9 };
         const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)];
         switch (kind) {
@@ -812,9 +812,9 @@ export function startBosses() {
         }
         return p;
     }
-    let arenaEl = null, arenaRAF = 0, arenaKind = null;
+    let arenaEl: HTMLDivElement = null, arenaRAF = 0, arenaKind: string = null;
     // fight: which fight this is; the arena only calms down (no rage, no phase chaos) when a new fight starts
-    function arena(world, fight = world) {
+    function arena(world: string, fight = world) {
         const b = info(world);
         if (!arenaEl) {
             arenaEl = U.el("div", { id: "boss-arena", class: "boss-arena", "aria-hidden": "true" });
@@ -841,7 +841,7 @@ export function startBosses() {
         return arenaEl;
     }
     // Later phases go wild (chaos.js): level 1 = phase 2 ... level 4 = the Void's phase 5. 0 = calm again.
-    function chaos(world, level, opts?) {
+    function chaos(world: string, level, opts?) {
         if (!arenaEl) return;
         arenaEl.dataset.chaos = level || "";
         arenaEl.classList.toggle("wild", level > 1);        // (the lair breaks loose: lairs.js)
@@ -850,7 +850,7 @@ export function startBosses() {
         if (!cv) { cv = U.el("canvas", { class: "ba-chaos" }); arenaEl.querySelector(".ba-fx").after(cv); }
         if (typeof Chaos !== "undefined") (Chaos as any).start(cv, world, level, opts);
     }
-    function startParticles(kind) {
+    function startParticles(kind: string) {
         cancelAnimationFrame(arenaRAF);
         arenaRAF = 0; arenaKind = kind;
         if (!arenaEl || !arenaEl.isConnected || document.hidden || U.motion() === "still") return;
@@ -859,7 +859,7 @@ export function startBosses() {
         const lite = U.motion() === "lite", pace = U.pacer(lite ? 30 : 60);
         const baseN = { rain: 75, wind: 12, sand: 60, stars: 85, dust: 28, snow: 55 }[kind] || 30;
         const N = lite ? Math.max(8, Math.round(baseN * 0.6)) : baseN;
-        const loop = now => {
+        const loop = (now: number) => {
             if (!arenaEl.isConnected || !(document.documentElement.classList.contains("in-boss") || arenaEl.classList.contains("cr-show"))) { arenaRAF = 0; return; }
             if (document.hidden || U.motion() === "still") { arenaRAF = 0; return; }
             arenaRAF = requestAnimationFrame(loop);
@@ -921,7 +921,7 @@ export function startBosses() {
         cancelAnimationFrame(arenaRAF); arenaRAF = 0;
         if (U.motion() !== "still") resumeArena();
     });
-    const enrage = on => arenaEl && arenaEl.classList.toggle("enraged", on);
+    const enrage = (on: boolean) => arenaEl && arenaEl.classList.toggle("enraged", on);
 
     // ---------------------------------------------------------------------------------------------
     // Full-screen moments
@@ -932,7 +932,7 @@ export function startBosses() {
     const SECRET_BOSSES = ["rift", "hollow", "atlantis", "dunes", "cave", "overdrive"];
     const scatter = (i: number, n = 1) => Math.sin(i * 127.1 + n * 311.7) * 43758.5453 % 1;     // the same "random" every time
     const bigSide = () => Math.max(innerWidth, innerHeight);
-    async function introStage(c, world, kind: string) {
+    async function introStage(c, world: string, kind: string) {
         const b = info(world), still = U.motion() === "still";
         const root = U.el("div", { class: `bfx-intro ${kind}${still ? " still" : ""}`, style: { "--boss": b.color, "--a1": b.arena[0], "--a2": b.arena[1] }, "aria-hidden": "true" });
         document.getElementById("overlay").appendChild(root);
@@ -947,13 +947,13 @@ export function startBosses() {
         return { b, root, still };
     }
     // the wait both share: time to read why you're fighting, then the song's build-up runs out
-    async function introHold(c, ms: number, until, lead: number) {
+    async function introHold(c, ms, until, lead: number) {
         await c.wait(ms);
         if (until) await Promise.race([until(lead), c.wait(12000)]);
     }
 
     // The stolen page of the Everbook strains, rips down the middle and the boss comes through; FIGHT is a wax seal
-    async function tornPage(c, world, { until }) {
+    async function tornPage(c, world: string, { until }) {
         const { b, root, still } = await introStage(c, world, "torn");
         // the ragged line of the rip, shared by the two halves so they fit until they part
         const rip = Array.from({ length: 23 }, (_, i) => [50 + (i % 2 ? 1 : -1) * (2.2 + Math.abs(scatter(i)) * 4.5) + (i - 11) * -0.45, (i / 22) * 100]);
@@ -998,7 +998,7 @@ export function startBosses() {
 
     // A film opening: the lair in darkness and the boss a shadow, the lights slam on, its name drops in, and the black
     // bars crash shut on FIGHT
-    async function lightsOut(c, world, { until }) {
+    async function lightsOut(c, world: string, { until }) {
         const { b, root, still } = await introStage(c, world, "dark");
         const letters = b.name.split(" ").map(w => `<span>${[...w].map(ch => `<i>${U.esc(ch)}</i>`).join("")}</span>`).join(" ");
         const dust = Array.from({ length: 34 }, (_, i) => `<i style="--x:${(Math.abs(scatter(i)) * 100).toFixed(1)}%;--d:${(-Math.abs(scatter(i, 2)) * 6).toFixed(1)}s;--s:${(2 + Math.abs(scatter(i, 4)) * 5).toFixed(1)}px"></i>`).join("");
@@ -1037,11 +1037,11 @@ export function startBosses() {
         await c.wait(340);
     }
 
-    const intro = (c, world, { until = null } = {}) => (SECRET_BOSSES.includes(world) ? lightsOut : tornPage)(c, world, { until });
+    const intro = (c, world: string, { until = null } = {}) => (SECRET_BOSSES.includes(world) ? lightsOut : tornPage)(c, world, { until });
 
     // A new phase: the boss powers up full screen (bigger, glowing, the arena turns), then the new puzzle is announced.
     // The phase's own song builds up underneath; the burst lands where the song proper starts (until = Sound.buildDone)
-    async function phase(c, world, title, sub, { phase: n = 2, phases = 2, until = null } = {}) {
+    async function phase(c, world: string, title: string, sub, { phase: n = 2, phases = 2, until = null } = {}) {
         const b = info(world), final = n === phases && phases > 2;
         const el = U.el("div", { class: "bfx-phase", style: { "--boss": b.color, "--a1": b.arena[0], "--a2": b.arena[1] }, "aria-hidden": "true",
             html: `<div class="bp2-bg"></div><div class="bp2-ring"></div><div class="bp2-boss">${svg(world)}</div>
@@ -1072,7 +1072,7 @@ export function startBosses() {
     }
 
     // The knock-out: the boss fills the screen, cracks, and shatters into pieces
-    async function ko(c, world) {
+    async function ko(c, world: string) {
         const b = info(world), art = svg(world);
         const pieces = [];
         const cols = 4, rows = 4;

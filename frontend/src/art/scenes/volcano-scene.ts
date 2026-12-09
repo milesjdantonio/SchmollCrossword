@@ -579,7 +579,7 @@ export function VolcanoScene(W: number, H: number, opts, link) {
             for (const b of bombs) {
                 b.life -= dt; b.vy += 110 * s * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.trail.push([b.x, b.y]); if (b.trail.length > 14) b.trail.shift();
                 g.strokeStyle = night ? "rgba(80,40,50,.35)" : "rgba(80,70,70,.3)"; g.lineWidth = 2.5 * s; g.lineCap = "round";
-                g.beginPath(); b.trail.forEach(([x, y], i: number) => g[i ? "lineTo" : "moveTo"](x, y)); g.stroke();
+                g.beginPath(); b.trail.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](x, y)); g.stroke();
                 Worlds.glow(g, b.x, b.y, 9 * s, "#ff7a2a", Math.min(1, b.life)); g.fillStyle = "#fff0a0"; g.beginPath(); g.arc(b.x, b.y, 1.6 * s, 0, TAU); g.fill();
             }
             bombs = bombs.filter(b => b.life > 0 && b.y < V.base);

@@ -9,20 +9,20 @@
 //   Chaos.stop()
 export function startChaos() {
     const TAU = Math.PI * 2;
-    const rand = (a, b) => a + Math.random() * (b - a);
+    const rand = (a: number, b: number) => a + Math.random() * (b - a);
     const pick = list => list[Math.floor(Math.random() * list.length)];
-    let cv = null, ctx = null, stopFrame = null, last = 0, actors = [], world = "", level = 0, clocks = [], W = 0, H = 0, flash = 0, flashColor = "#fff", shake = 0;
+    let cv: HTMLCanvasElement = null, ctx = null, stopFrame = null, last = 0, actors = [], world = "", level = 0, clocks = [], W = 0, H = 0, flash = 0, flashColor = "#fff", shake = 0;
 
     // ---- drawing helpers ----
-    function glow(color, blur) { ctx.shadowColor = color; ctx.shadowBlur = blur; }
+    function glow(color: string, blur: number) { ctx.shadowColor = color; ctx.shadowBlur = blur; }
     function noGlow() { ctx.shadowBlur = 0; }
-    function circle(x, y, r, fill) { ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), 0, TAU); ctx.fillStyle = fill; ctx.fill(); }
-    function radial(x, y, r, stops) {
+    function circle(x: number, y: number, r: number, fill: string) { ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), 0, TAU); ctx.fillStyle = fill; ctx.fill(); }
+    function radial(x: number, y: number, r: number, stops) {
         const g = ctx.createRadialGradient(x, y, 0, x, y, Math.max(1, r));
         stops.forEach(([o, c]) => g.addColorStop(o, c));
         return g;
     }
-    function poly(points, fill, stroke, lw = 2) {
+    function poly(points, fill: string, stroke: string, lw = 2) {
         ctx.beginPath();
         points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
         ctx.closePath();
@@ -30,8 +30,8 @@ export function startChaos() {
         if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
     }
     // a trail behind something moving: fading circles, a ribbon of light thinning toward the tail, and glows along it
-    function halo(x, y, r, color, a = 1) { if (r < 1) return; const ga = ctx.globalAlpha, op = ctx.globalCompositeOperation; ctx.shadowBlur = 0; ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = ga * a; ctx.drawImage(FX.art.halo(color), x - r, y - r, r * 2, r * 2); ctx.globalAlpha = ga; ctx.globalCompositeOperation = op; }
-    function trail(list, color, size) {
+    function halo(x: number, y: number, r: number, color: string, a = 1) { if (r < 1) return; const ga = ctx.globalAlpha, op = ctx.globalCompositeOperation; ctx.shadowBlur = 0; ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = ga * a; ctx.drawImage(FX.art.halo(color), x - r, y - r, r * 2, r * 2); ctx.globalAlpha = ga; ctx.globalCompositeOperation = op; }
+    function trail(list, color: string, size: number) {
         const n = list.length;
         if (n > 2) {
             ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = color;
@@ -40,12 +40,12 @@ export function startChaos() {
                 ctx.beginPath(); list.slice(from).forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
             }
         }
-        list.forEach(([x, y], i) => { ctx.globalAlpha = (i / n) * 0.7; circle(x, y, size * (i / n), color); });
+        list.forEach(([x, y], i: number) => { ctx.globalAlpha = (i / n) * 0.7; circle(x, y, size * (i / n), color); });
         ctx.globalAlpha = 1;
         for (let i = n - 1; i >= 0; i -= 4) halo(list[i][0], list[i][1], size * 2.2 * (i / n), color, (i / n) * 0.5);
     }
     // a branching lightning bolt from (x, y) down to the ground, as a list of segments
-    function bolt(x, y, x2, y2, spread, depth = 0) {
+    function bolt(x: number, y: number, x2: number, y2: number, spread: number, depth = 0) {
         const segs = [], n = 12;
         let px = x, py = y;
         for (let i = 1; i <= n; i++) {
@@ -56,7 +56,7 @@ export function startChaos() {
         }
         return segs;
     }
-    function drawBolt(segs, color, alpha) {
+    function drawBolt(segs, color: string, alpha: number) {
         ctx.lineCap = "round";
         for (const pass of [[14, 0.25], [6, 0.55], [2.2, 1]]) {
             ctx.strokeStyle = pass[1] === 1 ? "#fff" : color;
@@ -66,11 +66,11 @@ export function startChaos() {
         ctx.globalAlpha = 1;
     }
     // little bits flying out of an explosion
-    function debris(x, y, n, colors, speed = [120, 420], size = [2, 6], gravity = 260, life = [0.6, 1.4]) {
+    function debris(x: number, y: number, n: number, colors, speed = [120, 420], size = [2, 6], gravity = 260, life = [0.6, 1.4]) {
         for (let i = 0; i < n; i++) {
             const a = rand(0, TAU), v = (rand as any)(...speed), c = pick(colors), s = (rand as any)(...size), lf = (rand as any)(...life);
             add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: lf, t: 0,
-                step(dt) { this.vy += gravity * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.vx *= 0.99; },
+                step(dt: number) { this.vy += gravity * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.vx *= 0.99; },
                 draw() {
                     const a = Math.max(0, 1 - this.t / this.life);
                     ctx.globalAlpha = a * 0.5; ctx.strokeStyle = c; ctx.lineWidth = s; ctx.lineCap = "round";
@@ -80,7 +80,7 @@ export function startChaos() {
                 } });
         }
     }
-    function ring(x, y, color, maxR, life = 0.8, width = 6) {
+    function ring(x: number, y: number, color: string, maxR: number, life = 0.8, width = 6) {
         add({ t: 0, life, draw() {
             const k = this.t / this.life, r = maxR * Math.pow(k, 0.6), w = width * (1 - k) + 1;
             ctx.strokeStyle = color;
@@ -90,40 +90,40 @@ export function startChaos() {
             ctx.globalAlpha = 1;
         } });
     }
-    function boom(x, y, colors, size = 1) {
+    function boom(x: number, y: number, colors, size = 1) {
         add({ t: 0, life: 0.5, draw() { const k = this.t / this.life; circle(x, y, 70 * size * (0.4 + k), radial(x, y, 70 * size * (0.4 + k), [[0, `rgba(255,255,255,${1 - k})`], [0.4, colors[0] + Math.round((1 - k) * 200).toString(16).padStart(2, "0")], [1, "rgba(0,0,0,0)"]])); } });
         ring(x, y, colors[1] || colors[0], 160 * size);
         ring(x, y, "#ffffff", 90 * size, 0.4, 3);
         debris(x, y, Math.round(26 * size), colors);
         for (let i = 0; i < Math.round(5 * size); i++) {
             const sx = x + rand(-20, 20) * size, sr = rand(10, 22) * size, vx = rand(-20, 20), vy = rand(-50, -25);
-            add({ x: sx, y, t: -0.12 - i * 0.04, life: rand(1, 1.6), step(dt) { this.x += vx * dt; this.y += vy * dt; },
+            add({ x: sx, y, t: -0.12 - i * 0.04, life: rand(1, 1.6), step(dt: number) { this.x += vx * dt; this.y += vy * dt; },
                 draw() { if (this.t < 0) return; const k = this.t / this.life; ctx.globalAlpha = 0.4 * (1 - k); circle(this.x, this.y, sr * (0.5 + k), "#4a3e3e"); ctx.globalAlpha = 1; } });
         }
         flash = Math.max(flash, 0.18 * size); flashColor = colors[0];
         shake = Math.max(shake, 6 * size);
     }
     function add(a) { if (actors.length < 260) actors.push(a); return a; }
-    const art = ChaosArt, put = (sprite, x, y, k, ky?) => art.put(ctx, sprite, x, y, k, ky);
+    const art = ChaosArt, put = (sprite, x: number, y: number, k: number, ky?: number) => art.put(ctx, sprite, x, y, k, ky);
     // a tapered, filled shape along a spine: points and how thick it is at each
-    function ribbon(pts, girth, fill, ink, lw = 2.5) {
+    function ribbon(pts, girth, fill: string, ink: string, lw = 2.5) {
         const left = [], right = [];
-        pts.forEach(([x, y], i) => {
+        pts.forEach(([x, y], i: number) => {
             const [ax, ay] = pts[Math.max(0, i - 1)], [bx, by] = pts[Math.min(pts.length - 1, i + 1)], d = Math.hypot(bx - ax, by - ay) || 1, w = girth(i / (pts.length - 1)) / 2;
             left.push([x - (by - ay) / d * w, y + (bx - ax) / d * w]);
             right.push([x + (by - ay) / d * w, y - (bx - ax) / d * w]);
         });
         poly(left.concat(right.reverse()), fill, ink, lw);
     }
-    const across = (x0, x1, stops) => { const g = ctx.createLinearGradient(x0, 0, x1, 0); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; };
-    const down = (y0, y1, stops) => { const g = ctx.createLinearGradient(0, y0, 0, y1); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; };
+    const across = (x0: number, x1: number, stops: (string | number)[][]) => { const g = ctx.createLinearGradient(x0, 0, x1, 0); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; };
+    const down = (y0: number, y1: number, stops: (string | number)[][]) => { const g = ctx.createLinearGradient(0, y0, 0, y1); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; };
 
     // ---- falling things with a fiery trail (meteors, lava bombs) ----
     function meteor({ colors, size = [10, 24], speed = [380, 620], angle = [0.25, 0.6], burst = true, shape = "rock" }) {
         const fromLeft = Math.random() < 0.5, a = (rand as any)(...angle) * (fromLeft ? 1 : -1), s = (rand as any)(...size) * (1 + level * 0.12), v = (rand as any)(...speed) * (1 + level * 0.1);
         const groundY = H * rand(0.62, 0.95);
         return add({ x: rand(0.05, 0.95) * W - Math.sin(a) * H * 0.4, y: -60, vx: Math.sin(a) * v, vy: Math.cos(a) * v, rot: 0, path: [], t: 0, life: 9,
-            step(dt) { this.x += this.vx * dt; this.y += this.vy * dt; this.rot += dt * 3; this.path.push([this.x, this.y]); if (this.path.length > 22) this.path.shift();
+            step(dt: number) { this.x += this.vx * dt; this.y += this.vy * dt; this.rot += dt * 3; this.path.push([this.x, this.y]); if (this.path.length > 22) this.path.shift();
                 if (this.y >= groundY) { this.dead = true; if (burst) boom(this.x, this.y, colors, s / 18); } },
             draw() {
                 ctx.globalCompositeOperation = "lighter";
@@ -229,7 +229,7 @@ export function startChaos() {
         carnival: [
             [firework, 0.9],
             [() => add(spotlight()), 3],
-            [() => { const left = Math.random() < 0.5, x = left ? 0 : W, y = H * 0.9; for (let i = 0; i < 40; i++) { const a = (left ? -0.9 : -2.24) + rand(-0.3, 0.3), v = rand(400, 800); add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: rand(0, 6), c: pick(["#e2483c", "#ffd23f", "#4fa3e8", "#fff", "#7dff6b"]), t: 0, life: 3, step(dt) { this.vy += 420 * dt; this.vx *= 0.985; this.x += this.vx * dt; this.y += this.vy * dt; this.rot += dt * 8; }, draw() { ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.rot); ctx.fillStyle = this.c; ctx.fillRect(-5, -3, 10, 6); ctx.restore(); } }); } }, 2.5]
+            [() => { const left = Math.random() < 0.5, x = left ? 0 : W, y = H * 0.9; for (let i = 0; i < 40; i++) { const a = (left ? -0.9 : -2.24) + rand(-0.3, 0.3), v = rand(400, 800); add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: rand(0, 6), c: pick(["#e2483c", "#ffd23f", "#4fa3e8", "#fff", "#7dff6b"]), t: 0, life: 3, step(dt: number) { this.vy += 420 * dt; this.vx *= 0.985; this.x += this.vx * dt; this.y += this.vy * dt; this.rot += dt * 8; }, draw() { ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.rot); ctx.fillStyle = this.c; ctx.fillRect(-5, -3, 10, 6); ctx.restore(); } }); } }, 2.5]
         ],
         // Neon Arcade: invaders marching, glitch blocks, neon laser sweeps, screen tears
         arcade: [
@@ -307,15 +307,15 @@ export function startChaos() {
     };
 
     // ---- the four other secret worlds' pieces ----
-    function spore(x, y, c) {
+    function spore(x: number, y: number, c) {
         const s = rand(2, 5);
-        return { x, y, t: 0, life: 7, step(dt) { this.y -= rand(50, 90) * dt; this.x += Math.sin(this.t * 2 + s) * 0.8; if (this.y < -20) this.dead = true; },
+        return { x, y, t: 0, life: 7, step(dt: number) { this.y -= rand(50, 90) * dt; this.x += Math.sin(this.t * 2 + s) * 0.8; if (this.y < -20) this.dead = true; },
             draw() { halo(this.x, this.y, s * 6, c, 0.5); circle(this.x, this.y, s, c); } };
     }
     function tailSweep() {
         const dir = Math.random() < 0.5 ? 1 : -1, y = H * rand(0.62, 0.78), k = H * 0.78 * (1 + level * 0.08) / 600, spr = art.tail(), half = spr.w * k / 2;
         return { x: dir > 0 ? -half - 40 : W + half + 40, t: 0, life: 5,
-            step(dt) { this.x += dir * (W + spr.w * k) / 3.4 * dt; if (this.t > 0.5 && (this.x < -half - 60 || this.x > W + half + 60)) this.dead = true;
+            step(dt: number) { this.x += dir * (W + spr.w * k) / 3.4 * dt; if (this.t > 0.5 && (this.x < -half - 60 || this.x > W + half + 60)) this.dead = true;
                 if (Math.random() < 0.5) debris(this.x - dir * half * 0.4, H - 10, 1, ["#e8792b", "#d9542a", "#f2a93b", "#8a5a2b"], [80, 300], [3, 6], 300, [0.5, 1.1]); },
             draw() {
                 ctx.translate(this.x, y + Math.sin(this.t * 5) * 14);
@@ -339,8 +339,8 @@ export function startChaos() {
     }
     function wormArc() {
         const dir = Math.random() < 0.5 ? 1 : -1, span = W * rand(0.3, 0.46), x0 = dir > 0 ? rand(0.06, 0.5) * W : rand(0.5, 0.94) * W, hgt = H * rand(0.4, 0.6), n = 36, k0 = 1.15 * (1 + level * 0.1);
-        const at = q => [x0 + dir * q * span, H + 60 - Math.sin(q * Math.PI) * (hgt + 60)];
-        const mound = x => { for (let i = -3; i <= 3; i++) circle(x + i * 28 * k0, H + 12, (36 - Math.abs(i) * 7) * k0, i % 2 ? "#a8662a" : "#c98a44"); };
+        const at = (q: number) => [x0 + dir * q * span, H + 60 - Math.sin(q * Math.PI) * (hgt + 60)];
+        const mound = (x: number) => { for (let i = -3; i <= 3; i++) circle(x + i * 28 * k0, H + 12, (36 - Math.abs(i) * 7) * k0, i % 2 ? "#a8662a" : "#c98a44"); };
         debris(x0, H, 24, ["#f6d48f", "#e0a95f", "#8a5424"], [140, 420], [3, 7], 520, [0.6, 1.2]);
         return { t: 0, life: 3.8, draw() {
             const k = this.t / this.life, head = k * 1.9;
@@ -361,7 +361,7 @@ export function startChaos() {
     function stalactite() {
         const x = rand(0.05, 0.95) * W, k = rand(0.5, 0.95) * (1 + level * 0.08), spr = art.stalactite(Math.floor(rand(0, 4))), hang = rand(0.45, 0.7);
         return { x, y: 74 * k, vy: 0, t: 0, life: 5,
-            step(dt) {
+            step(dt: number) {
                 if (this.t < hang) { if (Math.random() < 0.25) debris(x + rand(-14, 14) * k, 6, 1, ["#5a4448", "#8a6a60"], [20, 70], [1.5, 3], 500, [0.5, 0.9]); return; }
                 this.vy += 1300 * dt; this.y += this.vy * dt;
                 if (this.y + 82 * k > H) { this.dead = true; debris(this.x, H - 6, 18, ["#3a2a2e", "#6a5250", "#ff8a2a"], [90, 320], [3, 7], 640, [0.5, 1]); ring(this.x, H - 6, "#ff7a1f", 110 * k, 0.5, 5); shake = Math.max(shake, 4); }
@@ -381,7 +381,7 @@ export function startChaos() {
             ctx.globalAlpha = a;
             ctx.globalCompositeOperation = "lighter"; halo(x, len * 0.55, Math.max(wide * 3, len * 0.32), "#ff5a12", 0.45 * a); ctx.globalCompositeOperation = "source-over";
             const spine = Array.from({ length: 15 }, (_, i) => [x + Math.sin(this.t * 5 - i * 0.75 + seed) * 4 * (i / 14), -16 + (len + 16) * i / 14]);
-            ribbon(spine, u => wide * (1.15 - 0.28 * Math.sin(u * Math.PI) + Math.sin(this.t * 11 - u * 17) * 0.09), across(x - wide / 2, x + wide / 2, [[0, "#a81e06"], [0.24, "#ff5a12"], [0.46, "#ffd23e"], [0.58, "#fff7c4"], [0.78, "#ff7a16"], [1, "#a81e06"]]), "rgba(90,10,2,.8)", 2);
+            ribbon(spine, (u: number) => wide * (1.15 - 0.28 * Math.sin(u * Math.PI) + Math.sin(this.t * 11 - u * 17) * 0.09), across(x - wide / 2, x + wide / 2, [[0, "#a81e06"], [0.24, "#ff5a12"], [0.46, "#ffd23e"], [0.58, "#fff7c4"], [0.78, "#ff7a16"], [1, "#a81e06"]]), "rgba(90,10,2,.8)", 2);
             for (let i = 0; i < 10; i++) {                                     // clots and bright threads running down it
                 const q = (this.t * (0.75 + (i % 3) * 0.2) + i * 0.13 + seed) % 1, yy = q * len, off = Math.sin(i * 12.9 + seed) * wide * 0.3;
                 ctx.fillStyle = i % 3 ? "rgba(255,250,200,.8)" : "rgba(120,16,2,.7)"; ctx.beginPath(); ctx.ellipse(x + off, yy, wide * (i % 3 ? 0.05 : 0.11), wide * (0.28 + q * 0.4), 0, 0, TAU); ctx.fill();
@@ -415,10 +415,10 @@ export function startChaos() {
                 ctx.globalCompositeOperation = "source-over";
             } };
     }
-    function featherFly(y, dir, delay) {
+    function featherFly(y: number, dir: number, delay: number) {
         const dark = Math.random() < 0.5, s = rand(0.8, 1.6), v = rand(380, 620) * (1 + level * 0.1);
         return { x: dir > 0 ? -60 : W + 60, y, vx: dir * v, ph: rand(0, TAU), rot: rand(0, TAU), t: -delay, life: 5,
-            step(dt) { if (this.t < 0) return; this.x += this.vx * dt; this.y += Math.sin(this.t * 6 + this.ph) * 80 * dt; this.rot += dt * 4 * dir; if (this.x < -80 || this.x > W + 80) this.dead = true; },
+            step(dt: number) { if (this.t < 0) return; this.x += this.vx * dt; this.y += Math.sin(this.t * 6 + this.ph) * 80 * dt; this.rot += dt * 4 * dir; if (this.x < -80 || this.x > W + 80) this.dead = true; },
             draw() {
                 if (this.t < 0) return;
                 ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.rot); ctx.scale(s, s * Math.abs(Math.cos(this.t * 5 + this.ph)) * 0.6 + s * 0.4);
@@ -449,7 +449,7 @@ export function startChaos() {
         // a broken halo tumbles down out of the sky, spinning, and shatters into gold
         const r = rand(26, 46) * (1 + level * 0.1), ground = H * rand(0.75, 0.95);
         return { x: rand(0.1, 0.9) * W, y: -60, vy: rand(160, 260), vx: rand(-60, 60), rot: rand(0, TAU), vr: rand(-3, 3), t: 0, life: 7, gap: rand(0.6, 1.3),
-            step(dt) { this.vy += 260 * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.rot += this.vr * dt; if (this.y > ground) { this.dead = true; debris(this.x, this.y, 22, ["#ffd06b", "#fff6d8", "#c9902f"], [140, 420], [2, 4.5], 380); ring(this.x, this.y, "#ffd06b", 110, 0.6, 5); } },
+            step(dt: number) { this.vy += 260 * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.rot += this.vr * dt; if (this.y > ground) { this.dead = true; debris(this.x, this.y, 22, ["#ffd06b", "#fff6d8", "#c9902f"], [140, 420], [2, 4.5], 380); ring(this.x, this.y, "#ffd06b", 110, 0.6, 5); } },
             draw() {
                 ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.rot); ctx.scale(1, 0.35);
                 glow("#ffd06b", 20); ctx.strokeStyle = "#f2c25a"; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 0, r, this.gap, TAU - 0.3); ctx.stroke();
@@ -457,10 +457,10 @@ export function startChaos() {
                 ctx.restore();
             } };
     }
-    function corruptOrb(x, y) {
+    function corruptOrb(x: number, y: number) {
         const r = rand(8, 18), top = H * rand(0.1, 0.5);
         return { x, y, vy: -rand(120, 220), t: 0, life: 8, ph: rand(0, TAU),
-            step(dt) { this.y += this.vy * dt; this.x += Math.sin(this.t * 3 + this.ph) * 40 * dt; if (this.y < top) { this.dead = true; debris(this.x, this.y, 14, ["#9b6bff", "#c49bff", "#2a0f5a"], [80, 260], [2, 4], 60, [0.5, 1]); ring(this.x, this.y, "#9b6bff", 70, 0.5, 4); } },
+            step(dt: number) { this.y += this.vy * dt; this.x += Math.sin(this.t * 3 + this.ph) * 40 * dt; if (this.y < top) { this.dead = true; debris(this.x, this.y, 14, ["#9b6bff", "#c49bff", "#2a0f5a"], [80, 260], [2, 4], 60, [0.5, 1]); ring(this.x, this.y, "#9b6bff", 70, 0.5, 4); } },
             draw() { halo(this.x, this.y, r * 3.2, "#7a3cff", 0.8); circle(this.x, this.y, r, radial(this.x - r * 0.3, this.y - r * 0.3, r * 1.4, [[0, "#e3c8ff"], [0.5, "#7a3cff"], [1, "#1a0640"]])); } };
     }
 
@@ -468,21 +468,21 @@ export function startChaos() {
     function shootingStar() {
         const x = rand(0, W), y = rand(-40, H * 0.3), a = rand(0.35, 0.6), v = rand(900, 1300);
         return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, path: [], t: 0, life: 2,
-            step(dt) { this.x += this.vx * dt; this.y += this.vy * dt; this.path.push([this.x, this.y]); if (this.path.length > 14) this.path.shift(); },
+            step(dt: number) { this.x += this.vx * dt; this.y += this.vy * dt; this.path.push([this.x, this.y]); if (this.path.length > 14) this.path.shift(); },
             draw() { ctx.globalCompositeOperation = "lighter"; trail(this.path, "#cfe9ff", 3); ctx.globalCompositeOperation = "source-over"; circle(this.x, this.y, 2.5, "#fff"); } };
     }
     function planetCrash() {
         const y = rand(0.15, 0.5) * H, mid = rand(0.3, 0.7) * W, r1 = rand(26, 46) * (1 + level * 0.15), r2 = rand(20, 40) * (1 + level * 0.15);
         const colors = [["#ff9f6b", "#c4532c"], ["#7ad7ff", "#2f6fbf"], ["#b48cff", "#5b3a9e"], ["#9be36b", "#3f8f3a"], ["#ffd23f", "#c48a12"]];
         const [c1, c2] = [pick(colors), pick(colors)];
-        const planet = (x, dir, r, c) => add({ x, y, dir, r, t: 0, life: 9, step(dt) { this.x += this.dir * 110 * (1 + level * 0.2) * dt; if (Math.abs(this.x - mid) < this.r * 0.6) this.dead = true; },
+        const planet = (x: number, dir: number, r: number, c) => add({ x, y, dir, r, t: 0, life: 9, step(dt: number) { this.x += this.dir * 110 * (1 + level * 0.2) * dt; if (Math.abs(this.x - mid) < this.r * 0.6) this.dead = true; },
             draw() { glow(c[0], 30); circle(this.x, this.y, this.r, radial(this.x - this.r * 0.35, this.y - this.r * 0.35, this.r * 1.5, [[0, "#fff"], [0.25, c[0]], [1, c[1]]])); noGlow();
                 ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(this.x, this.y, this.r * 1.6, this.r * 0.35, -0.3, 0, TAU); ctx.stroke(); } });
         const a = planet(mid - W * 0.32, 1, r1, c1), b = planet(mid + W * 0.32, -1, r2, c2);
         const watch = add({ t: 0, life: 12, step() { if (a.dead && b.dead) { this.dead = true; boom(mid, y, ["#ffffff", c1[0], c2[0], c1[1], c2[1]], 2.4); ring(mid, y, "#fff", 520, 1.4, 12); } }, draw() {} });
         return watch;
     }
-    function geyser(colors) {
+    function geyser(colors: string[]) {
         const x = rand(0.05, 0.95) * W, h = H * rand(0.35, 0.65) * (1 + level * 0.12), w = rand(20, 30) * (1 + level * 0.1), seed = rand(0, 9);
         add({ t: 0, life: 1.8, draw() {
             const k = this.t / this.life, up = Math.sin(Math.min(1, k * 2.2) * Math.PI / 2) * h * (k < 0.68 ? 1 : 1 - (k - 0.68) / 0.32);
@@ -491,7 +491,7 @@ export function startChaos() {
             ctx.globalCompositeOperation = "source-over";
             if (up < 4) return;
             for (const [ww, tall, ci, wob] of [[1.7, 1, 2, 13], [1.1, 0.96, 1, 11], [0.48, 0.9, 0, 9]]) {
-                const side = (d, i) => { const u = i / 8; return [x + d * w * ww * (1.35 - u * 0.95) * (1 + Math.sin(this.t * wob + i * 2.3 + d) * 0.18), H + 8 - (up * tall + 8) * u]; };
+                const side = (d: number, i: number) => { const u = i / 8; return [x + d * w * ww * (1.35 - u * 0.95) * (1 + Math.sin(this.t * wob + i * 2.3 + d) * 0.18), H + 8 - (up * tall + 8) * u]; };
                 const pts = []; for (let i = 0; i <= 8; i++) pts.push(side(-1, i));
                 pts.push([x + Math.sin(this.t * wob) * 5, H - up * tall - w * ww * 0.8]);
                 for (let i = 8; i >= 0; i--) pts.push(side(1, i));
@@ -509,9 +509,9 @@ export function startChaos() {
         } });
         debris(x, H - h * 0.8, 20, colors, [100, 380], [3, 7], 500, [0.8, 1.6]);
     }
-    function tornado(colors, kind = "wind") {
+    function tornado(colors: string[], kind = "wind") {
         const x0 = Math.random() < 0.5 ? -100 : W + 100, dir = x0 < 0 ? 1 : -1, hgt = H * rand(0.6, 0.9), parts = Array.from({ length: 70 }, () => ({ k: Math.random(), a: rand(0, TAU), c: pick(colors) }));
-        return add({ x: x0, t: 0, life: 9, step(dt) { this.x += dir * W / 7 * dt * (1 + level * 0.15); if (this.x < -200 || this.x > W + 200) this.dead = this.t > 1; },
+        return add({ x: x0, t: 0, life: 9, step(dt: number) { this.x += dir * W / 7 * dt * (1 + level * 0.15); if (this.x < -200 || this.x > W + 200) this.dead = this.t > 1; },
             draw() {
                 for (const p of parts) {
                     p.a += 0.12 + (1 - p.k) * 0.12;
@@ -529,17 +529,17 @@ export function startChaos() {
         add({ t: 0, life: 0.45, draw() { const k = this.t / this.life; drawBolt(segs, "#9fc4ff", k < 0.15 ? 1 : k < 0.3 ? 0.4 : k < 0.45 ? 1 : 1 - k); } });
         if (level >= 2 && Math.random() < 0.5) setTimeout(() => cv && lightning(), 180);
     }
-    function streak(color, speed, slant) {
+    function streak(color: string, speed: number, slant: number) {
         return { x: rand(-100, W + 100), y: rand(-H * 0.2, 0), vx: speed * slant * 0.3, vy: speed, len: rand(14, 28), t: 0, life: 3,
-            step(dt) { this.x += this.vx * dt; this.y += this.vy * dt; if (this.y > H + 30) this.dead = true; },
+            step(dt: number) { this.x += this.vx * dt; this.y += this.vy * dt; if (this.y > H + 30) this.dead = true; },
             draw() { ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(this.x, this.y); ctx.lineTo(this.x - this.vx * 0.03, this.y - this.len); ctx.stroke(); } };
     }
     function floater({ c, s, vx, vy, life, fromLeft }) {
         return { x: fromLeft ? rand(-W * 0.3, 0) : rand(0, W), y: rand(0, H), vx, vy, t: 0, life,
-            step(dt) { this.x += this.vx * dt; this.y += this.vy * dt + Math.sin(this.t * 4) * 0.5; },
+            step(dt: number) { this.x += this.vx * dt; this.y += this.vy * dt + Math.sin(this.t * 4) * 0.5; },
             draw() { ctx.globalAlpha = Math.min(1, (this.life - this.t)); circle(this.x, this.y, s, c); ctx.globalAlpha = 1; } };
     }
-    function scribble(color) {
+    function scribble(color: string) {
         const pts = [], x0 = rand(0.05, 0.8) * W, y0 = rand(0.05, 0.8) * H, n = 26;
         let x = x0, y = y0, a = rand(0, TAU);
         for (let i = 0; i < n; i++) { a += rand(-1.6, 1.6); x += Math.cos(a) * 40; y += Math.sin(a) * 26; pts.push([x, y]); }
@@ -556,10 +556,10 @@ export function startChaos() {
             ctx.restore(); ctx.globalAlpha = 1;
         } });
     }
-    function plane(fill, line) {
+    function plane(fill: string, line: string) {
         const dir = Math.random() < 0.5 ? 1 : -1, y0 = rand(0.1, 0.6) * H;
         return { x: dir > 0 ? -60 : W + 60, y: y0, t: 0, life: 8, path: [],
-            step(dt) { this.x += dir * 300 * (1 + level * 0.15) * dt; this.y = y0 + Math.sin(this.t * 2.5) * 60; this.path.push([this.x, this.y]); if (this.path.length > 30) this.path.shift(); if (this.x < -100 || this.x > W + 100) this.dead = true; },
+            step(dt: number) { this.x += dir * 300 * (1 + level * 0.15) * dt; this.y = y0 + Math.sin(this.t * 2.5) * 60; this.path.push([this.x, this.y]); if (this.path.length > 30) this.path.shift(); if (this.x < -100 || this.x > W + 100) this.dead = true; },
             draw() {
                 ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.setLineDash([6, 8]); ctx.lineWidth = 2; ctx.beginPath(); this.path.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.setLineDash([]);
                 ctx.save(); ctx.translate(this.x, this.y); ctx.scale(dir, 1); ctx.rotate(Math.cos(this.t * 2.5) * 0.4);
@@ -567,7 +567,7 @@ export function startChaos() {
                 ctx.restore();
             } };
     }
-    function splat(x, y, color, r) {
+    function splat(x: number, y: number, color: string, r: number) {
         const blobs = Array.from({ length: 9 }, () => [rand(0, TAU), rand(0.5, 1.4) * r, rand(0.15, 0.35) * r]);
         add({ t: 0, life: 3, draw() {
             const k = Math.min(1, this.t / 0.15);
@@ -577,7 +577,7 @@ export function startChaos() {
             ctx.globalAlpha = 1;
         } });
     }
-    function vine(color) {
+    function vine(color: string) {
         const side = pick(["left", "right", "bottom"]), pts = [];
         let x = side === "left" ? -10 : side === "right" ? W + 10 : rand(0, W), y = side === "bottom" ? H + 10 : rand(0.2, 0.9) * H, a = side === "left" ? 0 : side === "right" ? Math.PI : -Math.PI / 2;
         pts.push([x, y]);
@@ -587,8 +587,8 @@ export function startChaos() {
         add({ t: 0, life: 4.2, draw() {
             const k = Math.min(1, this.t / 1.2), m = Math.max(3, Math.floor(pts.length * k)), grown = pts.slice(0, m);
             ctx.globalAlpha = this.t > 3.2 ? 4.2 - this.t : 1;
-            ribbon(grown, u => thick * (1 - u * 0.82), color, "rgba(14,34,10,.85)", 2.5);
-            (ribbon as any)(grown, u => thick * (1 - u * 0.82) * 0.22, "rgba(230,255,200,.32)");
+            ribbon(grown, (u: number) => thick * (1 - u * 0.82), color, "rgba(14,34,10,.85)", 2.5);
+            (ribbon as any)(grown, (u: number) => thick * (1 - u * 0.82) * 0.22, "rgba(230,255,200,.32)");
             for (let i = 3; i < m - 1; i += 3) {
                 const [px, py] = grown[i], [bx, by] = grown[i + 1], d = Math.atan2(by - py, bx - px), s = i % 6 ? 1 : -1, grow = Math.min(1, (m - i) / 5), len = (24 - i * 0.35) * grow;
                 ctx.save(); ctx.translate(px, py); ctx.rotate(d + s * 1.15 + Math.sin(this.t * 5 + i) * 0.14);
@@ -601,9 +601,9 @@ export function startChaos() {
             ctx.globalAlpha = 1;
         } });
     }
-    function bee(y0, dir, delay) {
+    function bee(y0: number, dir: number, delay: number) {
         return { x: dir > 0 ? -40 - delay * 300 : W + 40 + delay * 300, y: y0, t: 0, life: 9,
-            step(dt) { this.x += dir * 260 * dt; this.y = y0 + Math.sin(this.t * 9 + delay * 20) * 18; if (this.t > 2 && (this.x < -80 || this.x > W + 80)) this.dead = true; },
+            step(dt: number) { this.x += dir * 260 * dt; this.y = y0 + Math.sin(this.t * 9 + delay * 20) * 18; if (this.t > 2 && (this.x < -80 || this.x > W + 80)) this.dead = true; },
             draw() { ctx.translate(this.x, this.y); ctx.scale(dir * 1.15, 1.15); ctx.rotate(Math.cos(this.t * 9 + delay * 20) * 0.2);
                 const beat = Math.abs(Math.sin(this.t * 38 + delay * 50));
                 for (const [wx, a] of [[-9, -0.55], [-1, 0.1]]) { ctx.fillStyle = "rgba(235,248,255,.78)"; ctx.beginPath(); ctx.ellipse(wx, -9 - beat * 5, 6, 5 + beat * 8, a, 0, TAU); ctx.fill(); ctx.strokeStyle = "rgba(60,80,110,.6)"; ctx.lineWidth = 0.9; ctx.stroke(); }
@@ -612,7 +612,7 @@ export function startChaos() {
     function bouncer({ c, cap, s, gum }) {
         const spr = gum ? art.gumball(c) : art.acorn(c, cap), k = s / (gum ? 22 : 23) * 1.12;
         return { x: rand(0, W), y: -30, vx: rand(-80, 80), vy: rand(100, 260), s, t: 0, life: 7, bounces: 0, rot: rand(-0.6, 0.6),
-            step(dt) { this.vy += 900 * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.rot += this.vx * dt * 0.05;
+            step(dt: number) { this.vy += 900 * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.rot += this.vx * dt * 0.05;
                 if (this.y > H - this.s && this.vy > 0) { this.y = H - this.s; this.vy *= -0.55; this.bounces++; if (this.bounces < 3) debris(this.x, H - 3, 4, gum ? [c, "#ffffff"] : ["#c8955a", "#6b4a2a"], [40, 160], [1.5, 3], 400, [0.3, 0.6]); if (this.bounces > 3) this.dead = true; } },
             draw() { const near = U.clamp(1 - (H - this.y) / (H * 0.4), 0, 1);
                 ctx.fillStyle = `rgba(0,0,0,${(near * 0.25).toFixed(2)})`; ctx.beginPath(); ctx.ellipse(this.x, H - 3, this.s * (0.5 + near * 0.6), this.s * 0.18, 0, 0, TAU); ctx.fill();
@@ -621,7 +621,7 @@ export function startChaos() {
     function owl() {
         const dir = Math.random() < 0.5 ? 1 : -1, k = rand(1.15, 1.5) * (1 + level * 0.08);
         return { x: dir > 0 ? -220 : W + 220, t: 0, life: 7,
-            step(dt) { this.x += dir * W / 3.4 * dt; if (this.t > 1 && (this.x < -260 || this.x > W + 260)) this.dead = true; if (Math.random() < 0.12) add(plume(this.x - dir * 40, H * 0.25 + Math.sin(this.x / W * Math.PI) * H * 0.35)); },
+            step(dt: number) { this.x += dir * W / 3.4 * dt; if (this.t > 1 && (this.x < -260 || this.x > W + 260)) this.dead = true; if (Math.random() < 0.12) add(plume(this.x - dir * 40, H * 0.25 + Math.sin(this.x / W * Math.PI) * H * 0.35)); },
             draw() {
                 const y = H * 0.25 + Math.sin(this.x / W * Math.PI) * H * 0.35, flap = Math.sin(this.t * 8.5), tilt = Math.cos(this.x / W * Math.PI) * 0.22 * dir;
                 ctx.translate(this.x, y + flap * 9); ctx.rotate(tilt); ctx.scale(k, k);
@@ -632,15 +632,15 @@ export function startChaos() {
             } };
     }
     // a feather shaken loose, drifting down
-    function plume(x, y) {
+    function plume(x: number, y: number) {
         const ph = rand(0, TAU);
-        return { x, y, t: 0, life: 2.4, step(dt) { this.y += 70 * dt; this.x += Math.sin(this.t * 4 + ph) * 60 * dt; },
+        return { x, y, t: 0, life: 2.4, step(dt: number) { this.y += 70 * dt; this.x += Math.sin(this.t * 4 + ph) * 60 * dt; },
             draw() { ctx.globalAlpha = Math.min(1, (this.life - this.t) * 2); ctx.translate(this.x, this.y); ctx.rotate(Math.sin(this.t * 4 + ph) * 0.8 + 1.4); ctx.fillStyle = "#b9844e"; ctx.beginPath(); ctx.ellipse(0, 0, 13, 4, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = "#f2d8ac"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(12, 0); ctx.stroke(); } };
     }
     function branch() {
         const x = rand(0.05, 0.95) * W, len = rand(80, 160);
         return { x, y: -40, vy: 0, rot: rand(-1, 1), vr: rand(-2, 2), t: 0, life: 4,
-            step(dt) { this.vy += 600 * dt; this.y += this.vy * dt; this.rot += this.vr * dt; if (this.y > H + 80) this.dead = true; },
+            step(dt: number) { this.vy += 600 * dt; this.y += this.vy * dt; this.rot += this.vr * dt; if (this.y > H + 80) this.dead = true; },
             draw() { ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.rot); ctx.strokeStyle = "#5b3a1a"; ctx.lineWidth = 8; ctx.lineCap = "round";
                 ctx.beginPath(); ctx.moveTo(-len / 2, 0); ctx.lineTo(len / 2, 0); ctx.moveTo(0, 0); ctx.lineTo(len * 0.25, -len * 0.25); ctx.stroke();
                 [[-len / 3, -6], [len / 4, 8], [len * 0.25, -len * 0.25]].forEach(([lx, ly]) => { ctx.fillStyle = "#e8792b"; ctx.beginPath(); ctx.ellipse(lx, ly, 12, 6, 0.5, 0, TAU); ctx.fill(); });
@@ -659,7 +659,7 @@ export function startChaos() {
     function cane() {
         const dir = Math.random() < 0.5 ? 1 : -1, k = rand(0.85, 1.25) * (1 + level * 0.06);
         return { x: dir > 0 ? -60 : W + 60, y: rand(0.1, 0.8) * H, rot: 0, t: 0, life: 6, path: [],
-            step(dt) { this.x += dir * 520 * dt; this.y += Math.sin(this.t * 4) * 70 * dt; this.rot += dir * 7 * dt; this.path.push([this.x, this.y]); if (this.path.length > 14) this.path.shift(); if (this.t > 0.5 && (this.x < -100 || this.x > W + 100)) this.dead = true; },
+            step(dt: number) { this.x += dir * 520 * dt; this.y += Math.sin(this.t * 4) * 70 * dt; this.rot += dir * 7 * dt; this.path.push([this.x, this.y]); if (this.path.length > 14) this.path.shift(); if (this.t > 0.5 && (this.x < -100 || this.x > W + 100)) this.dead = true; },
             draw() { ctx.globalCompositeOperation = "lighter"; trail(this.path, "#ff9ccf", 9); ctx.globalCompositeOperation = "source-over";
                 ctx.globalAlpha = 0.3; ctx.save(); ctx.translate(this.x - dir * 22, this.y); ctx.rotate(this.rot - dir * 0.5); put(art.cane(), 0, 0, k); ctx.restore(); ctx.globalAlpha = 1;
                 ctx.translate(this.x, this.y); ctx.rotate(this.rot); put(art.cane(), 0, 0, k); } };
@@ -672,9 +672,9 @@ export function startChaos() {
                 const pts = [[x, H + 30]];
                 let px = x, py = H + 30;
                 for (let i = 1; i <= n; i++) { const q = i / n, a = -Math.PI / 2 + Math.sin(q * 3.4 - this.t * 3 + ph) * 0.55 + side * Math.pow(Math.max(0, q - 0.52), 2) * 17; px += Math.cos(a) * (len * up + 30) / n; py += Math.sin(a) * (len * up + 30) / n; pts.push([px, py]); }
-                const g = u => girth * Math.pow(1 - u, 0.85) + 3;
+                const g = (u: number) => girth * Math.pow(1 - u, 0.85) + 3;
                 ribbon(pts, g, across(x - girth * 1.6, x + girth * 1.6, [[0, "#4a1660"], [0.4, "#a547c2"], [0.6, "#8a34a8"], [1, "#38104e"]]), "rgba(26,6,40,.9)", 3);
-                (ribbon as any)(pts.slice(0, -3), u => g(u * (n - 3) / n) * 0.16, "rgba(240,190,255,.35)");
+                (ribbon as any)(pts.slice(0, -3), (u: number) => g(u * (n - 3) / n) * 0.16, "rgba(240,190,255,.35)");
                 for (let i = 2; i < n - 1; i++) {                               // suckers down the inner side
                     const [ax, ay] = pts[i - 1], [bx, by] = pts[i + 1], d = Math.hypot(bx - ax, by - ay) || 1, w = g(i / n), sx = pts[i][0] - side * (by - ay) / d * w * 0.27, sy = pts[i][1] + side * (bx - ax) / d * w * 0.27, r = w * 0.17;
                     circle(sx, sy, r, "#f2c6ff"); circle(sx, sy, r * 0.52, "#8a3a9e"); circle(sx - r * 0.2, sy - r * 0.2, r * 0.16, "#fff");
@@ -687,7 +687,7 @@ export function startChaos() {
         const dir = Math.random() < 0.5 ? 1 : -1, hgt = H * rand(0.28, 0.42) * (1 + level * 0.1);
         // (drawn rolling to the right, then mirrored for one going left)
         return { x: -W * 0.55, t: 0, life: 7,
-            step(dt) { this.x += W * 0.45 * dt; if (this.x - W * 0.6 > W) this.dead = true; },
+            step(dt: number) { this.x += W * 0.45 * dt; if (this.x - W * 0.6 > W) this.dead = true; },
             draw() {
                 if (dir < 0) { ctx.translate(W, 0); ctx.scale(-1, 1); }
                 const c = this.x, top = H - hgt;
@@ -702,19 +702,19 @@ export function startChaos() {
                 }
                 ctx.restore();
                 body(); ctx.strokeStyle = "rgba(4,30,70,.7)"; ctx.lineWidth = 2.5; ctx.stroke();
-                const crest = u => { const a = 1 - u; return [c - 230 * a * a - 20 * 2 * a * u + 150 * u * u, top + hgt * 0.14 * a * a - hgt * 0.12 * 2 * a * u + hgt * 0.34 * u * u]; };
+                const crest = (u: number) => { const a = 1 - u; return [c - 230 * a * a - 20 * 2 * a * u + 150 * u * u, top + hgt * 0.14 * a * a - hgt * 0.12 * 2 * a * u + hgt * 0.34 * u * u]; };
                 for (let i = 0; i <= 22; i++) { const u = i / 22, [fx, fy] = crest(u), r = (5 + u * 15) * (1 + Math.sin(this.t * 10 + i * 1.7) * 0.2); circle(fx, fy + 2, r, "#bfeeff"); circle(fx - r * 0.2, fy - r * 0.25, r * 0.72, "#ffffff"); }
                 for (let i = 0; i < 7; i++) { const [fx, fy] = crest(0.72 + i * 0.045); circle(fx + 8 - i * 3, fy + 20 + i * 8 + Math.sin(this.t * 12 + i) * 5, 8 - i * 0.7, "#e9faff"); }
                 for (let i = 0; i < 34; i++) { const q = (this.t * 1.3 + i * 0.137) % 1, [fx, fy] = crest((i * 0.31) % 1); ctx.globalAlpha = 1 - q; circle(fx + q * (60 + (i % 5) * 22), fy - Math.sin(q * Math.PI) * (28 + (i % 4) * 18) + q * q * 60, 3.4 - q * 2, "#ffffff"); }
                 ctx.globalAlpha = 1;
             } };
     }
-    function bubble(x, y) {
+    function bubble(x: number, y: number) {
         const s = rand(3, 12);
-        return { x, y, t: 0, life: 6, step(dt) { this.y -= (120 + 40 / s * 10) * dt; this.x += Math.sin(this.t * 4 + s) * 1.2; if (this.y < -20) this.dead = true; },
+        return { x, y, t: 0, life: 6, step(dt: number) { this.y -= (120 + 40 / s * 10) * dt; this.x += Math.sin(this.t * 4 + s) * 1.2; if (this.y < -20) this.dead = true; },
             draw() { ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(this.x, this.y, s, 0, TAU); ctx.stroke(); circle(this.x - s * 0.35, this.y - s * 0.35, s * 0.25, "rgba(255,255,255,.9)"); } };
     }
-    function whirl(color) {
+    function whirl(color: string) {
         const x = rand(0.25, 0.75) * W, y = rand(0.25, 0.6) * H;
         return { t: 0, life: 4, draw() { const k = this.t / this.life, a = Math.sin(k * Math.PI);
             ctx.strokeStyle = color; ctx.globalAlpha = a * 0.7;
@@ -724,7 +724,7 @@ export function startChaos() {
     function snowball() {
         const dir = Math.random() < 0.5 ? 1 : -1, r = rand(44, 82) * (1 + level * 0.12), k = r / 70;
         return { x: dir > 0 ? -r : W + r, rot: 0, t: 0, life: 8, from: dir > 0 ? -r : W + r,
-            step(dt) { this.x += dir * 360 * dt; this.rot += dir * 360 * dt / r; if (Math.random() < 0.7) debris(this.x - dir * r * 0.65, H - 8, 1, ["#ffffff", "#e8f8ff", "#bfdcf2"], [50, 200], [2, 5], 340, [0.4, 0.9]); if (this.t > 1 && (this.x < -2 * r || this.x > W + 2 * r)) this.dead = true; },
+            step(dt: number) { this.x += dir * 360 * dt; this.rot += dir * 360 * dt / r; if (Math.random() < 0.7) debris(this.x - dir * r * 0.65, H - 8, 1, ["#ffffff", "#e8f8ff", "#bfdcf2"], [50, 200], [2, 5], 340, [0.4, 0.9]); if (this.t > 1 && (this.x < -2 * r || this.x > W + 2 * r)) this.dead = true; },
             draw() {
                 const y = H - r + 4 - Math.abs(Math.sin(this.x / r * 0.9)) * r * 0.14;
                 ctx.fillStyle = across(this.x - dir * r * 5, this.x, dir > 0 ? [[0, "rgba(150,190,225,0)"], [1, "rgba(150,190,225,.6)"]] : [[0, "rgba(150,190,225,0)"], [1, "rgba(150,190,225,.6)"]]);
@@ -734,28 +734,28 @@ export function startChaos() {
                 ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.arc(this.x - r * 0.3, y - r * 0.34, r * 0.3, 0, TAU); ctx.fill();
             } };
     }
-    function cloudBank(kind, fast?, high?) {
+    function cloudBank(kind: string, fast?: boolean, high?: boolean) {
         const dir = Math.random() < 0.5 ? 1 : -1, k = (high ? rand(1.7, 2.4) : fast ? rand(0.6, 0.95) : rand(1.2, 1.8)) * (1 + level * 0.06), v = Math.floor(rand(0, 3)), spr = art.cloud(kind, v);
         const y = high ? rand(-0.03, 0.05) * H : fast ? rand(0.05, 0.6) * H : H * rand(0.84, 0.95), half = spr.w * k / 2;
         return { x: dir > 0 ? -half : W + half, t: 0, life: 12,
-            step(dt) { this.x += dir * (fast ? 460 : high ? 150 : 230) * dt; if (this.t > 1 && (this.x < -half - 20 || this.x > W + half + 20)) this.dead = true; },
+            step(dt: number) { this.x += dir * (fast ? 460 : high ? 150 : 230) * dt; if (this.t > 1 && (this.x < -half - 20 || this.x > W + half + 20)) this.dead = true; },
             draw() { ctx.globalAlpha = Math.min(1, this.t * 2) * (kind === "storm" ? 0.92 : 0.88); put(spr, this.x, y + Math.sin(this.t * 1.4 + v) * 6, k, high ? k * 0.75 : k); } };
     }
-    function bird(y0, dir, delay) {
+    function bird(y0: number, dir: number, delay: number) {
         return { x: dir > 0 ? -40 - delay * 400 : W + 40 + delay * 400, t: 0, life: 9,
-            step(dt) { this.x += dir * 380 * dt; if (this.t > 2 && (this.x < -80 || this.x > W + 80)) this.dead = true; },
+            step(dt: number) { this.x += dir * 380 * dt; if (this.t > 2 && (this.x < -80 || this.x > W + 80)) this.dead = true; },
             draw() { const y = y0 + Math.sin(this.t * 3 + delay * 9) * 10, f = Math.sin(this.t * 16 + delay * 30) * 8;
                 ctx.strokeStyle = "rgba(43,34,51,.8)"; ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(this.x - 12, y - f); ctx.quadraticCurveTo(this.x - 5, y - 4, this.x, y); ctx.quadraticCurveTo(this.x + 5, y - 4, this.x + 12, y - f); ctx.stroke(); } };
     }
     function windLine() {
         const y = rand(0, H), len = rand(120, 280);
-        return { x: -len, t: 0, life: 3, step(dt) { this.x += 1400 * dt; if (this.x > W + len) this.dead = true; },
+        return { x: -len, t: 0, life: 3, step(dt: number) { this.x += 1400 * dt; if (this.x > W + len) this.dead = true; },
             draw() { const g = ctx.createLinearGradient(this.x - len, 0, this.x, 0); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(255,255,255,.8)");
                 ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(this.x - len, y); ctx.quadraticCurveTo(this.x - len / 2, y - 14, this.x, y); ctx.stroke(); } };
     }
-    function scarab(y, dir, delay) {
+    function scarab(y: number, dir: number, delay: number) {
         return { x: dir > 0 ? -30 - delay * 300 : W + 30 + delay * 300, t: 0, life: 10,
-            step(dt) { this.x += dir * 200 * dt; if (this.t > 2 && (this.x < -60 || this.x > W + 60)) this.dead = true; if (Math.random() < 0.05) debris(this.x - dir * 26, y + 16, 1, ["#f6d48f", "#c98a3c"], [20, 80], [1.5, 3], 200, [0.3, 0.7]); },
+            step(dt: number) { this.x += dir * 200 * dt; if (this.t > 2 && (this.x < -60 || this.x > W + 60)) this.dead = true; if (Math.random() < 0.05) debris(this.x - dir * 26, y + 16, 1, ["#f6d48f", "#c98a3c"], [20, 80], [1.5, 3], 200, [0.3, 0.7]); },
             draw() { const yy = y + Math.sin(this.t * 12 + delay * 40) * 2.5; ctx.translate(this.x, yy); ctx.scale(dir * 1.15, 1.15);
                 ctx.fillStyle = "rgba(60,30,6,.3)"; ctx.beginPath(); ctx.ellipse(0, 20, 28, 5, 0, 0, TAU); ctx.fill();
                 ctx.strokeStyle = "#08222a"; ctx.lineWidth = 3; ctx.lineCap = "round";
@@ -779,16 +779,16 @@ export function startChaos() {
     function firework() {
         const x = rand(0.1, 0.9) * W, top = rand(0.1, 0.45) * H, c = pick(["#ff5c6c", "#ffd23f", "#4fa3e8", "#7dff6b", "#ff9ccf", "#c08bff"]), c2 = pick(["#ffffff", "#ffd23f", "#7ad7ff", "#ff9ccf"]);
         add({ x, y: H, t: 0, life: 4, path: [],
-            step(dt) { this.y -= 900 * dt; this.x += Math.sin(this.t * 22) * 40 * dt; this.path.push([this.x, this.y]); if (this.path.length > 14) this.path.shift();
+            step(dt: number) { this.y -= 900 * dt; this.x += Math.sin(this.t * 22) * 40 * dt; this.path.push([this.x, this.y]); if (this.path.length > 14) this.path.shift();
                 if (this.y <= top) { this.dead = true; shell(this.x, this.y, c, c2); } },
             draw() { ctx.globalCompositeOperation = "lighter"; trail(this.path, c, 4); halo(this.x, this.y, 18, "#fff0c0", 1); circle(this.x, this.y, 3, "#ffffff"); } });
     }
     // the burst: two shells of comets that droop as they fade, glitter at their tips and a bright heart
-    function shell(x, y, c, c2) {
+    function shell(x: number, y: number, c, c2) {
         const big = (1 + level * 0.12) * rand(0.85, 1.25), n = 34;
         const stars = Array.from({ length: n * 2 }, (_, i) => { const outer = i < n, a = (i % n) / n * TAU + (outer ? 0 : TAU / n / 2) + rand(-0.05, 0.05), v = (outer ? rand(300, 360) : rand(150, 190)) * big; return { vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: outer ? c : c2, ph: rand(0, 9) }; });
         add({ t: 0, life: 1.9, draw() {
-            const t = this.t, fade = Math.max(0, 1 - t / this.life), at = (s, u) => { const d = (1 - Math.exp(-u * 2.4)) / 2.4; return [x + s.vx * d, y + s.vy * d + 90 * u * u]; };
+            const t = this.t, fade = Math.max(0, 1 - t / this.life), at = (s, u: number) => { const d = (1 - Math.exp(-u * 2.4)) / 2.4; return [x + s.vx * d, y + s.vy * d + 90 * u * u]; };
             ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
             halo(x, y, 170 * big, c, Math.max(0, 0.9 - t * 1.4));
             for (const s of stars) {
@@ -819,9 +819,9 @@ export function startChaos() {
             ctx.rotate(a); poly([[-22, -15], [16, -22], [16, 22], [-22, 15]], "#4a3454", "#120a18", 2.5); ctx.fillStyle = c[1]; ctx.beginPath(); ctx.ellipse(17, 0, 7, 21, 0, 0, TAU); ctx.fill(); halo(20, 0, 42, c[1], on);
             ctx.globalAlpha = 1; } };
     }
-    function invader(dx, y, c) {
+    function invader(dx: number, y: number, c) {
         const map = ["0010000100", "0001001000", "0011111100", "0110110110", "1111111111", "1011111101", "1010000101", "0001101100"];
-        return { x: -200 + dx, t: 0, life: 12, step(dt) { this.x += 160 * dt; if (this.x > W + 60) this.dead = true; },
+        return { x: -200 + dx, t: 0, life: 12, step(dt: number) { this.x += 160 * dt; if (this.x > W + 60) this.dead = true; },
             draw() { const s = 4, frame = Math.floor(this.t * 3) % 2, yy = y + Math.floor(this.t * 1.5) * 6;
                 glow(c, 12); ctx.fillStyle = c;
                 map.forEach((row, r) => [...row].forEach((v, q) => { if (v === "1") ctx.fillRect(this.x + q * s, yy + r * s + (r > 5 && frame ? s : 0), s, s); })); noGlow(); } };
@@ -830,7 +830,7 @@ export function startChaos() {
         const x = rand(0, W), y = rand(0, H), w = rand(20, 160), h = rand(4, 22), c = pick(colors);
         return { t: 0, life: rand(0.1, 0.35), draw() { ctx.globalAlpha = 0.7; ctx.fillStyle = c; ctx.fillRect(x + rand(-8, 8), y, w, h); ctx.globalAlpha = 1; } };
     }
-    function laser(c, grid?) {
+    function laser(c, grid?: boolean) {
         const horizontal = Math.random() < 0.5;
         return { t: 0, life: 2, draw() { const k = this.t / this.life, len = horizontal ? W : H, p = 20 + ((horizontal ? H : W) - 40) * k, on = Math.min(1, this.t * 5, (this.life - this.t) * 5);
             if (!horizontal) { ctx.translate(W, 0); ctx.rotate(Math.PI / 2); }       // draw it lying down either way
@@ -856,7 +856,7 @@ export function startChaos() {
     function book() {
         const dir = Math.random() < 0.5 ? 1 : -1, y0 = rand(0.1, 0.7) * H, c = pick(["#8a2e40", "#2e4e8a", "#3f7a42", "#7a522e", "#563092"]), k = rand(1.15, 1.6) * (1 + level * 0.06);
         return { x: dir > 0 ? -60 : W + 60, t: 0, life: 9,
-            step(dt) { this.x += dir * 240 * (1 + level * 0.15) * dt; if (this.t > 1 && (this.x < -100 || this.x > W + 100)) this.dead = true; if (Math.random() < 0.025) add(leafOut(this.x, y0 + Math.sin(this.t * 3) * 40)); },
+            step(dt: number) { this.x += dir * 240 * (1 + level * 0.15) * dt; if (this.t > 1 && (this.x < -100 || this.x > W + 100)) this.dead = true; if (Math.random() < 0.025) add(leafOut(this.x, y0 + Math.sin(this.t * 3) * 40)); },
             draw() { const y = y0 + Math.sin(this.t * 3) * 40, f = Math.abs(Math.sin(this.t * 9)) * 0.85 + 0.15;
                 ctx.translate(this.x, y); ctx.scale(dir * k, k); ctx.rotate(Math.cos(this.t * 3) * 0.18);
                 halo(0, 4, 46, "#ffe2a0", 0.3);
@@ -871,7 +871,7 @@ export function startChaos() {
                 ctx.strokeStyle = "#e2283c"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(1, 22); ctx.quadraticCurveTo(-6, 34, -14 + Math.sin(this.t * 8) * 5, 38); ctx.stroke(); } };
     }
     // a page that slips out of a passing book
-    function leafOut(x, y) { const p = page(); p.x = x; p.y = y; p.vx = rand(-60, 60); p.vy = rand(40, 120); p.life = 2.4; return p; }
+    function leafOut(x: number, y: number) { const p = page(); p.x = x; p.y = y; p.vx = rand(-60, 60); p.vy = rand(40, 120); p.life = 2.4; return p; }
     function ghost() {
         const x0 = rand(0.07, 0.93) * W, k0 = rand(0.75, 1.15) * (1 + level * 0.08), ph = rand(0, 6);
         return { t: 0, life: 4.4, draw() { const k = this.t / this.life, x = x0 + Math.sin(this.t * 2 + ph) * 60, y = H * (1 - k * 0.95) - 20;
@@ -890,20 +890,20 @@ export function startChaos() {
     }
     function page() {
         return { x: rand(-W * 0.2, 0), y: rand(0, H), vx: rand(300, 600), vy: rand(-60, 60), rot: rand(0, 6), vr: rand(-6, 6), t: 0, life: 5,
-            step(dt) { this.x += this.vx * dt; this.y += this.vy * dt + Math.sin(this.t * 5) * 2; this.rot += this.vr * dt; if (this.x > W + 60) this.dead = true; },
+            step(dt: number) { this.x += this.vx * dt; this.y += this.vy * dt + Math.sin(this.t * 5) * 2; this.rot += this.vr * dt; if (this.x > W + 60) this.dead = true; },
             draw() { ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.rot); ctx.scale(1, Math.cos(this.t * 6)); ctx.fillStyle = "#f6ecd2"; ctx.fillRect(-14, -18, 28, 36);
                 ctx.fillStyle = "rgba(43,34,51,.35)"; for (let i = 0; i < 5; i++) ctx.fillRect(-10, -12 + i * 6, 20, 1.5); ctx.restore(); } };
     }
-    function spark(x, y) {
+    function spark(x: number, y: number) {
         const a = -Math.PI / 2 + rand(-0.6, 0.6), v = rand(250, 600);
         return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: rand(0.6, 1.2),
-            step(dt) { this.vy += 900 * dt; this.x += this.vx * dt; this.y += this.vy * dt; },
+            step(dt: number) { this.vy += 900 * dt; this.x += this.vx * dt; this.y += this.vy * dt; },
             draw() { ctx.strokeStyle = pick(["#ffe066", "#ffb21e", "#fff"]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(this.x, this.y); ctx.lineTo(this.x - this.vx * 0.02, this.y - this.vy * 0.02); ctx.stroke(); } };
     }
     function gear() {
         const v = Math.floor(rand(0, 4)), r = rand(24, 56) * (1 + level * 0.06);
         return { x: rand(0, W), y: -70, vx: rand(-120, 120), vy: rand(80, 200), rot: rand(0, 6), vr: rand(-5, 5), t: 0, life: 7, hits: 0,
-            step(dt) { this.vy += 340 * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.rot += this.vr * dt;
+            step(dt: number) { this.vy += 340 * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.rot += this.vr * dt;
                 if (this.y > H - r && this.vy > 0 && this.hits < 2) { this.hits++; this.y = H - r; this.vy *= -0.5; this.vr = this.vx / r; debris(this.x, H - 4, 16, ["#fff6c0", "#ffb21e", "#ffffff"], [150, 420], [1.5, 3], 800, [0.3, 0.7]); shake = Math.max(shake, 2.5); }
                 if (this.y > H + 90) this.dead = true; },
             draw() { ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.arc(this.x + 9, this.y + 12, r * 0.94, 0, TAU); ctx.fill();
@@ -920,7 +920,7 @@ export function startChaos() {
         // a piece of the cracking glass drops, turning, catching the light, and smashes on the floor
         const k = rand(0.8, 1.7) * (1 + level * 0.08), ground = H * rand(0.8, 0.97), pts = [[-14, -24], [13, -13], [17, 15], [-3, 26], [-10, 4]].map(([x, y]) => [x * k, y * k]);
         return { x: rand(0.05, 0.95) * W, y: -50, vy: rand(180, 300), vx: rand(-50, 50), rot: rand(0, TAU), vr: rand(-5, 5), t: 0, life: 6,
-            step(dt) { this.vy += 520 * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.rot += this.vr * dt;
+            step(dt: number) { this.vy += 520 * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.rot += this.vr * dt;
                 if (this.y > ground) { this.dead = true; debris(this.x, this.y, 16, ["#ffffff", "#ffd8e8", "#ff6a8a"], [120, 420], [1.5, 4], 560, [0.4, 0.9]); ring(this.x, this.y, "#ffd8e8", 70 * k, 0.4, 3); } },
             draw() {
                 ctx.translate(this.x, this.y); ctx.rotate(this.rot);
@@ -943,7 +943,7 @@ export function startChaos() {
     }
 
     const dpr = () => Math.min(1.5, devicePixelRatio || 1);        // (a full-screen canvas: more pixels than this cost frames)
-    function frame(now) {
+    function frame(now: number) {
         // (a boss fight, or a boss arena shown behind the credits: credits.js)
         if (!cv || !cv.isConnected || !(document.documentElement.classList.contains("in-boss") || cv.closest(".boss-arena.cr-show"))) { stop(); return false; }
         if (document.hidden || U.motion() === "still") { stopFrame = null; return false; }
@@ -967,13 +967,13 @@ export function startChaos() {
         if (flash > 0.01) { ctx.setTransform(d, 0, 0, d, 0, 0); ctx.globalAlpha = flash; ctx.fillStyle = flashColor; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; flash *= 0.86; }
         return true;
     }
-    function start(canvas, w, lvl, { showcase = false } = {}) {
+    function start(canvas: HTMLCanvasElement, w, lvl, { showcase = false } = {}) {
         stop();
         if (!canvas || !WORLDS[w]) return;
         cv = canvas; ctx = cv.getContext("2d"); world = w; level = Math.max(0.4, lvl);
         const rate = 0.7 + 0.45 * level;
         // showcase: set piece i first goes off at about 0.3 + 0.7i seconds (then on its own clock as usual)
-        clocks = WORLDS[w].map(([fn, every], i) => ({ fn, every, acc: showcase ? Math.max(0, every - (0.3 + i * 0.7) * rate) : every * Math.random() }));
+        clocks = WORLDS[w].map(([fn, every], i: number) => ({ fn, every, acc: showcase ? Math.max(0, every - (0.3 + i * 0.7) * rate) : every * Math.random() }));
         actors = []; flash = 0; shake = 0;
         last = performance.now();
         resume();
@@ -994,7 +994,7 @@ export function startChaos() {
         if (document.hidden) { if (stopFrame) stopFrame(); stopFrame = null; }
         else resume();
     });
-    if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => {
+    if (typeof Settings !== "undefined" && Settings.on) Settings.on((key: string) => {
         if (key !== "effects") return;
         if (stopFrame) stopFrame();
         stopFrame = null;

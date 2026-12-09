@@ -110,13 +110,13 @@ Lairs.register("garden", {
         };
         wilt(250, 260, 80, "#b86a86"); wilt(390, 170, -60, "#c09058"); wilt(720, 120, 50, "#8a6a9c"); wilt(1570, 230, -74, "#b86a86");
         k.ridge(850, 14, 14, k.lin([[0, "#1c3a24"], [1, "#07130c"]]), { smooth: true });
-        k.each(9, i => briar([[420 + i * 20, 900], [600 + i * 50, 830 + r(-20, 30)], [860 + i * 30, 880], [1090 + i * 28, 800]], 20, 7, "#241a1e", "#6e585a", 6));
+        k.each(9, (i: number) => briar([[420 + i * 20, 900], [600 + i * 50, 830 + r(-20, 30)], [860 + i * 30, 880], [1090 + i * 28, 800]], 20, 7, "#241a1e", "#6e585a", 6));
         k.each(80, () => k.at(r(-20, 1620), r(840, 900), () => k.path("M0 0C-12 -10 -12 -26 0 -34C12 -26 12 -10 0 0Z", k.pick(["#8d4fc4", "#6a8f4a", "#b86a86", "#4a7040"]), { opacity: 0.85 }), { r: r(-110, 110) }));
     },
     parts: [
         lairVine(140, 250, 7, 0), lairVine(330, 170, 6, -2), lairVine(720, 90, 5.4, -1), lairVine(1380, 200, 6.6, -3), lairVine(1520, 290, 7.6, -4),
-        { move: "swing", at: [942, 612], box: [-135, -175, 135, 70], t: 8, a: 2.2, delay: -1, paint: k => lairThistle(k, 0, -40, 1.15) },
-        { move: "swing", at: [1470, 598], box: [-150, -200, 150, 80], t: 9, a: 2.2, delay: -5, paint: k => lairThistle(k, 0, -46, 1.3) },
+        { move: "swing", at: [942, 612], box: [-135, -175, 135, 70], t: 8, a: 2.2, delay: -1, paint: (k) => lairThistle(k, 0, -40, 1.15) },
+        { move: "swing", at: [1470, 598], box: [-150, -200, 150, 80], t: 9, a: 2.2, delay: -5, paint: (k) => lairThistle(k, 0, -46, 1.3) },
         lairFlicker(1180, 262, 250, "#e6bcff", 0.4, 6)
     ]
 });
@@ -146,14 +146,14 @@ Lairs.register("squirrel", {
         k.glow(1190, 250, 480, "#ffb865", 0.5);
         k.circle(1190, 250, 196, k.rad([[0, "#fff6d4"], [0.7, "#ffd88a"], [1, "#eaa650"]], 0.4, 0.38, 0.65));
         [[1130, 190, 34], [1252, 290, 48], [1160, 330, 18], [1262, 170, 22], [1105, 262, 14]].forEach(([x, y, s]) => k.blob(x, y, s, 0.2, "#d99a52", { opacity: 0.4 }));
-        k.each(5, i => k.oval(r(900, 1500), 190 + i * 52 + r(-20, 20), r(120, 260), r(7, 15), "#3a2a58", { opacity: 0.65 }));
+        k.each(5, (i: number) => k.oval(r(900, 1500), 190 + i * 52 + r(-20, 20), r(120, 260), r(7, 15), "#3a2a58", { opacity: 0.65 }));
         // the forest far below
-        k.ridge(742, 34, 26, "#241c42", { smooth: true }); k.each(46, i => { const x = i * 38 + r(-20, 20); k.blob(x, 786 + r(-22, 26), r(34, 62), 0.25, "#191432"); });
+        k.ridge(742, 34, 26, "#241c42", { smooth: true }); k.each(46, (i: number) => { const x = i * 38 + r(-20, 20); k.blob(x, 786 + r(-22, 26), r(34, 62), 0.25, "#191432"); });
         const bark = "#1c1016", lit = "#6d4030";
         const limb = (p: number[][], w0: number, w1: number) => { k.limb(p, w0, w1, bark); k.limb(p.map(([x, y]) => [x, y - w0 * 0.2]), w0 * 0.2, 2, lit, { opacity: 0.75 }); };
         // the great trunk on the left, with its knot hole
         k.path("M-120 -60H150C90 160 200 330 120 520C70 660 200 780 250 960H-120Z", bark);
-        k.each(15, i => k.line(`M${-60 + i * 17} -40C${k.n(r(-20, 200))} ${k.n(r(180, 300))} ${k.n(r(-60, 180))} ${k.n(r(480, 640))} ${k.n(-20 + i * 16 + r(-30, 30))} 920`, i % 3 ? "#3d2220" : "#5a342a", r(3, 8), { opacity: 0.8 }));
+        k.each(15, (i: number) => k.line(`M${-60 + i * 17} -40C${k.n(r(-20, 200))} ${k.n(r(180, 300))} ${k.n(r(-60, 180))} ${k.n(r(480, 640))} ${k.n(-20 + i * 16 + r(-30, 30))} 920`, i % 3 ? "#3d2220" : "#5a342a", r(3, 8), { opacity: 0.8 }));
         k.oval(44, 400, 62, 92, "#0a0508", { stroke: "#6d4030", "stroke-width": 11 });
         // the limbs
         limb([[60, 190], [360, 150], [520, 40], [900, -30]], 96, 24);
@@ -176,8 +176,8 @@ Lairs.register("squirrel", {
     parts: [
         lairScroll(300, 150, 190, 6.5, 0), lairScroll(655, 205, 118, 5.2, -2), lairScroll(470, 96, 330, 8.4, -5), lairScroll(1430, 300, 150, 5.8, -1), lairScroll(105, 215, 420, 9, -3),
         lairLantern(760, 52, 5, -1), lairLantern(238, 706, 5.6, -3), lairLantern(1478, 548, 4.8, 0),
-        { move: "blink", at: [245, 86], box: [-22, -10, 22, 10], t: 5.5, paint: k => lairEyes(k, 0, 0) },
-        { move: "blink", at: [1530, 130], box: [-22, -10, 22, 10], t: 7.3, delay: -3, paint: k => lairEyes(k, 0, 0) }
+        { move: "blink", at: [245, 86], box: [-22, -10, 22, 10], t: 5.5, paint: (k) => lairEyes(k, 0, 0) },
+        { move: "blink", at: [1530, 130], box: [-22, -10, 22, 10], t: 7.3, delay: -3, paint: (k) => lairEyes(k, 0, 0) }
     ]
 });
 
@@ -195,7 +195,7 @@ Lairs.register("candy", {
         k.sky([[0, "#381032"], [0.55, "#6b2452"], [1, "#2e0d2a"]]);
         // the factory wall: tall arched windows onto a green night
         [[150, 170], [430, 150], [710, 170]].forEach(([x, y]) => { k.path(`M${x - 90} 600V${y + 90}a90 90 0 0 1 180 0V600Z`, k.lin([[0, "#27504a"], [1, "#552a58"]]), { stroke: "#2a0c28", "stroke-width": 16 }); k.line(`M${x} ${y}V600M${x - 90} ${y + 150}H${x + 90}M${x - 90} ${y + 300}H${x + 90}`, "#2a0c28", 9); });
-        k.each(16, i => k.circle(r(80, 800), r(220, 470), r(6, 17), "#c8ff8a", { opacity: 0.25 }));
+        k.each(16, (i) => k.circle(r(80, 800), r(220, 470), r(6, 17), "#c8ff8a", { opacity: 0.25 }));
         // striped pipes across the ceiling and down the walls
         const pipe = (d: string, w: number) => { k.line(d, "#1e0a1c", w + 12); k.line(d, "#f5e8ee", w); k.line(d, "#e2487e", w, { "stroke-dasharray": `${w * 0.9} ${w * 0.9}`, "stroke-linecap": "butt" }); k.line(d, "#fff", w * 0.18, { opacity: 0.45, transform: `translate(0 ${-w * 0.24})` }); };
         pipe("M-100 76H520Q580 76 580 130V190", 46); pipe("M-100 180H210", 30); pipe("M1700 54H1060Q990 54 990 124V230", 58); pipe("M1700 210H1490Q1430 210 1430 270V356", 38); pipe("M1596 54V900", 34); pipe("M34 -100V620Q34 676 90 676H128", 30);

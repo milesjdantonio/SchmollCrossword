@@ -81,7 +81,7 @@ export const Cosmetics = (() => {
             how === "none" ? null : pieces("pi-bits", Glyph.svg(bit), 6));
     }
     // a drawn icon with its moving parts, where it has them
-    const moving = (key: string) => (typeof IconActs !== "undefined" && IconActs.svg(key)) || Glyph.svg(key);
+    const moving = (key) => (typeof IconActs !== "undefined" && IconActs.svg(key)) || Glyph.svg(key);
     // the Globe icon: a ball whose continents travel across it (two copies of the world side by side, so it never ends)
     const LANDS = ["M4 6C8 3.5 14 6 12.5 9.5C10.500 11.500 9 10.500 10 12.500C12 15 15.500 16 13.500 19.500C12 21.500 12 25 9 28C6.500 25 8 21.500 6.500 19.500C4 18 5 15.500 3.500 13.500C2.500 11 2.500 8 4 6Z",
         "M20 6C24 4 30 5.500 29 9C27 10 29.500 12 30 14C29 17 26.500 16 26 19C25.500 22 23.500 25 21.500 22.500C21.500 19.500 18.500 18 19 15C19.500 12.500 22.500 13 21 11C19 9.500 18.500 7.500 20 6Z",
@@ -129,7 +129,7 @@ export const Cosmetics = (() => {
     // ---- pressing and pointing, for every icon and banner ----
     const lookIn = host => host.querySelector(".pi, .bn");
     // a press: the icon or banner does everything at once (bosses and companions have their own)
-    function burst(el) {
+    function burst(el: HTMLElement) {
         if (!el) return;
         if (el.classList.contains("bl")) return BossLooks.burst(el);
         if (el.classList.contains("mate")) return MateLooks.burst(el);

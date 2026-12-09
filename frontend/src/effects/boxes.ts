@@ -28,7 +28,7 @@ export function startBoxes() {
     const COIN_WEIGHTS = [28, 26, 20, 14, 9, 3];
     // A box of its own kind now and then (chance), otherwise a General Box. The same text always gives the same box,
     // so a quest can show its box before it's done.
-    function kindFor(text: string, chance) {
+    function kindFor(text, chance) {
         const R = U.rng(U.hash(text));
         R();
         return R() < chance ? SPECIAL[Math.floor(R() * SPECIAL.length)] : "general";
@@ -36,7 +36,7 @@ export function startBoxes() {
 
     // ---- the saved boxes ----
     const list = () => Collection.store().boxes;
-    function add(kind: string, from: number) {
+    function add(kind, from) {
         const r = Collection.store();
         r.boxes.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind, from });
         Collection.save(r);

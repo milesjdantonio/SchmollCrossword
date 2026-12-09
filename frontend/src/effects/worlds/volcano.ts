@@ -39,7 +39,7 @@ export function startWorldVolcano() {
     const board = Worlds.decoBoard({
         id: "vc",
         mark: r => TREASURES[Math.floor(r(0) * TREASURES.length)],
-        word(entry, cells, rnd, g, across) {
+        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
             const [r0, c0] = cells[0], len = cells.length;
             let d = "";
             const steps = len * 3;
@@ -55,7 +55,7 @@ export function startWorldVolcano() {
             FX.burst({ x: p.x, y: p.y + p.h * 0.3, n: 7, colors: FIRE, shape: "spark", angle: -Math.PI / 2, spread: 0.7, speed: [80, 200], gravity: -40, drag: 2, life: [0.35, 0.6], size: [2, 3] });
         },
         wordDone(entry, cells) {
-            cells.forEach(([r, c], i) => setTimeout(() => {
+            cells.forEach(([r, c], i: number) => setTimeout(() => {
                 const cell = Game.cellEl(r, c);
                 if (!cell) return;
                 const p = U.center(cell);
@@ -144,7 +144,7 @@ export function startWorldVolcano() {
     // ---------------------------------------------------------------------------------------------
     // The mascot: Ember, a cheerful little lava blob
     // ---------------------------------------------------------------------------------------------
-    function drawEmber(g, s) {
+    function drawEmber(g: CanvasRenderingContext2D, s) {
         const happy = s.mood === "happy", wow = s.mood === "wow", sad = s.mood === "sad";
         const wob = Math.sin(s.t * (happy ? 10 : 3)) * (happy ? 0.05 : 0.025);
         g.save();
@@ -215,7 +215,7 @@ export function startWorldVolcano() {
         streak: () => [67, 72, 76, 79, 84].forEach((n, i) => steel(i * 0.07, n, 0.06)),
         achievement: () => [72, 76, 79, 84, 88].forEach((n, i) => steel(i * 0.08, n, 0.055)),
         title: () => { tone({ f: 60, f2: 45, d: 0.6, v: 0.25 }); [67, 72, 76].forEach((n, i) => steel(0.25 + i * 0.1, n, 0.06)); },
-        tile: i => marimba(0, 72 + (i % 8) * 2, 0.07),
+        tile: (i: number) => marimba(0, 72 + (i % 8) * 2, 0.07),
         start: () => { tone({ f: 70, f2: 40, d: 0.7, v: 0.3 }); [60, 67, 72, 76, 79].forEach((n, i) => steel(0.25 + i * 0.07, n, 0.06)); },
         select: () => marimba(0, 79, 0.05),
         nav: () => { marimba(0, 72, 0.06); marimba(0.07, 79, 0.05); },

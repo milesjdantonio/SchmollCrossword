@@ -34,19 +34,19 @@ export function startWorldPaper() {
     };
     const DOODLE_NAMES = Object.keys(DOODLES);
 
-    function makeDoodle(name, x, y, size, rot) {
+    function makeDoodle(name, x: number, y, size: number, rot) {
         const R = Math.random;
         const strokes = DOODLES[name]().map(st => st.map(([px, py]) => [(px - 0.5) * size + (R() - 0.5) * size * 0.025, (py - 0.5) * size + (R() - 0.5) * size * 0.025]));
         let total = 0;
         const lens = strokes.map(st => { let l = 0; for (let i = 1; i < st.length; i++) l += Math.hypot(st[i][0] - st[i - 1][0], st[i][1] - st[i - 1][1]); total += l; return l; });
         return { strokes, lens, total, x, y, rot, size, prog: 0, dur: U.rand(1.1, 2), fade: 1, dying: false };
     }
-    function drawDoodle(g, d, color: string) {
+    function drawDoodle(g: CanvasRenderingContext2D, d, color: string) {
         // graphite: a soft wide pass first, then the line itself, a hair to one side
         traceDoodle(g, d, color, 3.2, 0.22, 0, 0);
         traceDoodle(g, d, color, 1.4, 1, 0.5, -0.4);
     }
-    function traceDoodle(g, d, color: string, width: number, alpha: number, ox: number, oy: number) {
+    function traceDoodle(g: CanvasRenderingContext2D, d, color: string, width: number, alpha: number, ox: number, oy: number) {
         g.save();
         g.translate(d.x + ox, d.y + oy);
         g.rotate(d.rot);
@@ -81,7 +81,7 @@ export function startWorldPaper() {
     // ---------------------------------------------------------------------------------------------
     // The background: ruled notebook paper, or a blueprint in dark mode
     // ---------------------------------------------------------------------------------------------
-    function scene(W, H, opts) {
+    function scene(W: number, H: number, opts) {
         const dark = opts.theme === "dark", preview = !!opts.preview;
         let doodles = [], next = preview ? 99 : 1.2;
         const ink = dark ? "rgba(235,245,255,.6)" : "rgba(58,56,66,.62)";
@@ -91,7 +91,7 @@ export function startWorldPaper() {
             const content = Math.min(1060, W - 32), side = (W - content) / 2;
             for (let tries = 0; tries < 30; tries++) {
                 const size = U.rand(46, side > 140 ? 110 : 80);
-                let x;
+                let x: number;
                 if (side > 90) x = Math.random() < 0.5 ? U.rand(size * 0.6, side - size * 0.3) : U.rand(W - side + size * 0.3, W - size * 0.6);
                 else x = U.rand(size, W - size);
                 const y = U.rand(90 + size / 2, H - size / 2);
@@ -116,8 +116,8 @@ export function startWorldPaper() {
         const pageScene = PaperScene.page(W, H, opts);
 
         return {
-            resize(w, h) { W = w; H = h; doodles = doodles.filter(d => d.x < W && d.y < H); pageScene.resize(w, h); },
-            draw(g, t, dt) {
+            resize(w: number, h: number) { W = w; H = h; doodles = doodles.filter(d => d.x < W && d.y < H); pageScene.resize(w, h); },
+            draw(g: CanvasRenderingContext2D, t: number, dt: number) {
                 pageScene.draw(g, t, dt);
                 // doodles: a new one every few seconds, drawn stroke by stroke
                 next -= dt;
@@ -136,7 +136,7 @@ export function startWorldPaper() {
     }
 
     // a tiny pencil that follows the line being drawn
-    function pencilAt(g, d, t) {
+    function pencilAt(g: CanvasRenderingContext2D, d, t: number) {
         let left = d.prog * d.total, px = 0, py = 0;
         outer: for (const st of d.strokes) {
             for (let j = 1; j < st.length; j++) {
@@ -182,7 +182,7 @@ export function startWorldPaper() {
                 loops = new Map();
                 stamp = null;
             }
-            const filled = (r, c) => game.letters[r][c] !== "";
+            const filled = (r: number, c) => game.letters[r][c] !== "";
             const full = new Set();
             for (const entry of [...game.puzzle.across, ...game.puzzle.down]) {
                 if (!Game.cellsOf(entry).every(([r, c]) => filled(r, c))) continue;
@@ -291,7 +291,7 @@ export function startWorldPaper() {
     // ---------------------------------------------------------------------------------------------
     // The mascot: Pip, a pencil
     // ---------------------------------------------------------------------------------------------
-    function drawPip(g, s) {
+    function drawPip(g: CanvasRenderingContext2D, s) {
         const bob = Math.sin(s.t * 2.2) * 3 - s.hop * 10;
         const tilt = Math.sin(s.t * 1.1) * 0.06 + (s.mood === "wow" ? -0.1 : 0);
         g.save();
@@ -363,7 +363,7 @@ export function startWorldPaper() {
         crumple: () => { for (let i = 0; i < 10; i++) noise({ t: i * 0.05 + Math.random() * 0.03, f: U.rand(1800, 5000), q: 1.5, d: 0.05, v: 0.07 }); },
         win: () => [60, 64, 67, 72, 76, 79].forEach((n, i) => tone({ t: i * 0.1, f: midi(n), type: "triangle", d: i === 5 ? 1.2 : 0.4, v: 0.08 })),
         title: () => { noise({ f: 1500, f2: 4000, d: 0.3, v: 0.08, q: 1 }); for (let i = 0; i < 6; i++) noise({ t: 0.3 + i * 0.06, f: U.rand(3500, 6000), q: 6, d: 0.04, v: 0.06 }); },
-        tile: i => { noise({ f: 2000, d: 0.04, v: 0.08, q: 2 }); tone({ f: midi(67 + (i % 7) * 2), type: "triangle", d: 0.12, v: 0.05 }); },
+        tile: (i: number) => { noise({ f: 2000, d: 0.04, v: 0.08, q: 2 }); tone({ f: midi(67 + (i % 7) * 2), type: "triangle", d: 0.12, v: 0.05 }); },
         start: () => { noise({ f: 300, f2: 3000, d: 0.5, v: 0.1, q: 0.8 }); [60, 67, 72].forEach((n, i) => tone({ t: 0.2 + i * 0.1, f: midi(n), type: "triangle", d: 0.6, v: 0.07 })); },
         select: () => { noise({ f: 3000, d: 0.03, v: 0.06, q: 4 }); tone({ f: 1400, type: "triangle", d: 0.04, v: 0.04 }); },
         nav: () => noise({ f: 1200, f2: 4000, d: 0.28, v: 0.08, q: 0.9 }),

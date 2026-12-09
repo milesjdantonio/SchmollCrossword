@@ -131,7 +131,7 @@ export function startWorldSnow() {
             FX.burst({ x: p.x, y: p.y + p.h * 0.1, n: 12, colors: ICE, shape: "circle", speed: [40, 130], angle: -Math.PI / 2, spread: 1.4, gravity: 160, drag: 2, life: [0.45, 0.85], size: [1.2, 2.8] });
         }
         function wordDone(entry, cells) {
-            cells.forEach(([r, c], i) => setTimeout(() => {
+            cells.forEach(([r, c], i: number) => setTimeout(() => {
                 const cell = Game.cellEl(r, c);
                 if (!cell) return;
                 const p = U.center(cell);
@@ -182,7 +182,7 @@ export function startWorldSnow() {
         const flakes = Array.from({ length: U.motion() === "lite" ? 70 : 150 }, () => ({ a: Math.random() * TAU, d: Math.sqrt(Math.random()) * (R - 12), va: U.rand(1.6, 3.6) * (Math.random() < 0.5 ? -1 : 1), r: U.rand(1.2, 3.6), x: 0, y: 0, vy: 0 }));
         let phase = "swirl", et = 0, alive = true;
         FX.add({
-            update(dt) {
+            update(dt: number) {
                 et += dt;
                 for (const f of flakes) {
                     if (phase === "swirl") {
@@ -198,7 +198,7 @@ export function startWorldSnow() {
                 }
                 return alive;
             },
-            draw(g) {
+            draw(g: CanvasRenderingContext2D) {
                 g.save();
                 g.beginPath();
                 g.arc(cx, cy, R - 6, 0, TAU);
@@ -248,7 +248,7 @@ export function startWorldSnow() {
             if (c.skipped) return;
             const cells = Game.openCells();
             const run = animate(cells, { x: [0, -2, 2, -1, 0], scale: [1, 1.06, 1] }, { duration: 0.5, delay: stagger(0.025, { from: "center" }), ease: "easeOut" });
-            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach(el => { el.style.transform = ""; }); });
+            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach((el: HTMLElement) => { el.style.transform = ""; }); });
         }).catch(() => null);
         // and a gentle snowfall over everything
         FX.burst({ x: innerWidth / 2, y: -20, jitter: innerWidth / 2, jitterY: 10, n: 70, colors: ["#ffffff", "#eaf6ff"], shape: "flake", speed: [10, 40], angle: Math.PI / 2, spread: 0.5, gravity: 25, drag: 0.2, life: [4, 6], size: [3, 7], spin: 1, wobble: 30, delay: [0, 1.6] });
@@ -286,7 +286,7 @@ export function startWorldSnow() {
     // ---------------------------------------------------------------------------------------------
     // The mascot: Pebble, a penguin in a knit hat and scarf
     // ---------------------------------------------------------------------------------------------
-    function drawPebble(g, s) {
+    function drawPebble(g: CanvasRenderingContext2D, s) {
         const happy = s.mood === "happy", wow = s.mood === "wow", sad = s.mood === "sad";
         const bob = Math.sin(s.t * 2.2) * 2 - s.hop * 12;
         const waddle = Math.sin(s.t * (happy ? 8 : 2.2)) * (happy ? 0.09 : 0.03);
@@ -401,7 +401,7 @@ export function startWorldSnow() {
         streak: () => { bells(0, 8, 0.016, 0.04); chime(0.1, [72, 79, 84, 91]); },
         achievement: () => { bells(0, 10, 0.016, 0.04); chime(0.15, [76, 83, 88, 95], 0.05, 0.09); },
         title: () => { noise({ type: "bandpass", f: 300, f2: 1600, q: 0.6, d: 1.1, v: 0.1, a: 0.4 }); bells(0.4, 6, 0.014); chime(0.45, [72, 76, 79, 84], 0.04, 0.1); },
-        tile: i => tone({ f: midi(79 + (i % 6) * 2), type: "sine", d: 0.35, v: 0.045, echo: 0.35 }),
+        tile: (i: number) => tone({ f: midi(79 + (i % 6) * 2), type: "sine", d: 0.35, v: 0.045, echo: 0.35 }),
         start: () => { noise({ type: "bandpass", f: 200, f2: 3000, q: 0.6, d: 1, v: 0.12, a: 0.3 }); bells(0.3, 12, 0.018, 0.05); chime(0.4, [60, 67, 72, 76, 79], 0.04, 0.08); },
         select: () => tone({ f: 2640, type: "sine", d: 0.07, v: 0.04, echo: 0.2 }),
         nav: () => { noise({ type: "bandpass", f: 500, f2: 2600, q: 0.8, d: 0.25, v: 0.07 }); tone({ f: midi(88), type: "sine", d: 0.3, v: 0.035, echo: 0.3 }); },

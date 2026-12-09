@@ -20,9 +20,9 @@ export function startWorldRift() {
     // ---------------------------------------------------------------------------------------------
     // The background
     // ---------------------------------------------------------------------------------------------
-    function scene(W, H, opts) {
+    function scene(W: number, H: number, opts) {
         const night = opts.theme !== "light", preview = !!opts.preview;
-        let sky, nebula, stars, ruins, shards, feathers, motes, mist, tear, sparks = [], shooters = [], nextShoot = 2;
+        let sky: CanvasGradient, nebula, stars, ruins, shards, feathers, motes, mist, tear, sparks = [], shooters = [], nextShoot = 2;
 
         // the old prison's ruins, drawn once: a broken fluted column, an arch, a tiled floor slab, a stone wing
         const MARBLE = night ? ["#cfc4e6", "#8a7cae", "#5e5286"] : ["#fffaf0", "#e2d6c2", "#bfae94"];
@@ -151,7 +151,7 @@ export function startWorldRift() {
         }
         setup();
 
-        function drawFeather(g, f, x: number, y: number, t) {
+        function drawFeather(g: CanvasRenderingContext2D, f, x: number, y: number, t: number) {
             const a = Math.sin(t * f.sway + f.ph) * 0.9 + f.rot;
             g.save(); g.translate(x, y); g.rotate(a); g.scale(f.s, f.s);
             g.fillStyle = f.dark ? "#2a1d3f" : f.gold ? "#ffe2a0" : "#ffffff";
@@ -167,7 +167,7 @@ export function startWorldRift() {
         // the arch's crown, the wing's lower edge
         const HOOK = { column: [0.25, 1.42], arch: [0.22, -0.74], wing: [-0.2, 0.22], slab: [0, 0.6] };
         // a crystal lantern of starlight hanging off a ruin on a thin golden cord, swaying
-        function drawLantern(g, x: number, y: number, s, t, ph) {
+        function drawLantern(g: CanvasRenderingContext2D, x: number, y: number, s: number, t: number, ph) {
             const sway = Math.sin(t * 0.9 + ph) * 0.18, len = s * 0.8;
             const ex = x + Math.sin(sway) * len, ey = y + Math.cos(sway) * len;
             g.strokeStyle = TRIM; g.lineWidth = Math.max(1, s * 0.02);
@@ -186,8 +186,8 @@ export function startWorldRift() {
         }
 
         return {
-            resize(w, h) { W = w; H = h; setup(); },
-            draw(g, t, dt, inp) {
+            resize(w: number, h: number) { W = w; H = h; setup(); },
+            draw(g: CanvasRenderingContext2D, t: number, dt: number, inp) {
                 if (!sky) {
                     sky = g.createLinearGradient(0, 0, 0, H);
                     if (night) { sky.addColorStop(0, "#04020f"); sky.addColorStop(0.45, "#140834"); sky.addColorStop(0.8, "#28104a"); sky.addColorStop(1, "#3a1a5a"); }
@@ -328,16 +328,16 @@ export function startWorldRift() {
     // The board: a little star, feather or rune in each typed square; a gold halo line along finished words
     // ---------------------------------------------------------------------------------------------
     const MARKS = [
-        r => `<path d="M0 -.06L.014 -.014L.06 0L.014 .014L0 .06L-.014 .014L-.06 0L-.014 -.014Z" fill="#ffd06b"/><circle r=".012" fill="#fff6d8"/>`,
+        (r) => `<path d="M0 -.06L.014 -.014L.06 0L.014 .014L0 .06L-.014 .014L-.06 0L-.014 -.014Z" fill="#ffd06b"/><circle r=".012" fill="#fff6d8"/>`,
         r => `<path d="M-.045 .05Q-.03 -.04 .05 -.055Q.03 .03 -.045 .05Z" fill="${r(1) < 0.5 ? "#ffffff" : "#2a1d3f"}" stroke="#c49bff" stroke-width=".007"/><path d="M-.045 .05L.035 -.035" stroke="#c49bff" stroke-width=".006"/>`,
-        r => `<path d="M-.03 -.045V.045M-.03 -.01L.03 -.045M-.03 .015L.03 .045" stroke="#9b6bff" stroke-width=".012" stroke-linecap="round" fill="none"/>`,
-        r => `<circle r=".03" fill="none" stroke="#ffd06b" stroke-width=".01"/><circle r=".008" fill="#ffd06b"/>`,
-        r => `<path d="M0 -.05L.04 0L0 .05L-.04 0Z" fill="#c49bff" opacity=".9"/><path d="M0 -.05L.04 0H0Z" fill="#ffffff" opacity=".7"/>`
+        (r) => `<path d="M-.03 -.045V.045M-.03 -.01L.03 -.045M-.03 .015L.03 .045" stroke="#9b6bff" stroke-width=".012" stroke-linecap="round" fill="none"/>`,
+        (r) => `<circle r=".03" fill="none" stroke="#ffd06b" stroke-width=".01"/><circle r=".008" fill="#ffd06b"/>`,
+        (r) => `<path d="M0 -.05L.04 0L0 .05L-.04 0Z" fill="#c49bff" opacity=".9"/><path d="M0 -.05L.04 0H0Z" fill="#ffffff" opacity=".7"/>`
     ];
     const board = Worlds.decoBoard({
         id: "rf",
         mark: r => MARKS[Math.floor(r(0) * MARKS.length)](r),
-        word(entry, cells, rnd, g, across) {
+        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
             const [r0, c0] = cells[0], len = cells.length;
             const d = across ? `M${c0 + 0.12} ${r0 + 0.9}L${c0 + len - 0.12} ${r0 + 0.9}` : `M${c0 + 0.9} ${r0 + 0.12}L${c0 + 0.9} ${r0 + len - 0.12}`;
             U.svg("path", { d, class: "rf-halo-glow", pathLength: "1" }, g);
@@ -350,7 +350,7 @@ export function startWorldRift() {
             FX.burst({ x: p.x, y: p.y, n: 5, colors: GOLD, shape: "star", speed: [30, 90], gravity: -20, drag: 2, life: [0.4, 0.7], size: [2, 4], glow: true });
         },
         wordDone(entry, cells) {
-            cells.forEach(([r, c], i) => setTimeout(() => {
+            cells.forEach(([r, c], i: number) => setTimeout(() => {
                 const cell = Game.cellEl(r, c);
                 if (!cell) return;
                 const p = U.center(cell);
@@ -403,7 +403,7 @@ export function startWorldRift() {
         const ups = [];                                                       // feathers shaken loose by the wings (x, y from the board's middle)
         // ---- a wing: the arm curves up and out from the board's shoulder; three rows of broad white feathers hang from
         //      it (long primaries at the back, then secondaries, then short coverts on top), edged in gold ----
-        const feather = (g, len: number, wid: number) => {
+        const feather = (g: CanvasRenderingContext2D, len: number, wid: number) => {
             const fg = g.createLinearGradient(0, 0, len, 0);
             fg.addColorStop(0, "#fffdf6"); fg.addColorStop(0.7, "#fff4d6"); fg.addColorStop(1, "#ffe2a0");
             g.fillStyle = fg;
@@ -414,7 +414,7 @@ export function startWorldRift() {
             g.fill(); g.stroke();
             g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * 0.5, -wid * 0.08, len * 0.95, 0); g.stroke();
         };
-        function wing(g, side: number, open: number, flap: number) {
+        function wing(g: CanvasRenderingContext2D, side: number, open: number, flap: number) {
             const L = R * 1.15;
             g.save();
             g.translate(bx + side * R * 0.78, by - R * 0.42); g.scale(side, 1);
@@ -443,8 +443,8 @@ export function startWorldRift() {
         let fadeOf = () => 1;
         FX.add({
             fixed: true,                                                      // (it tracks the board itself, scroll included)
-            update(dt) { t += dt; for (const f of ups) { f.vy += 30 * dt; f.x += (f.vx + Math.sin(t * 2 + f.ph) * 30) * dt; f.y += f.vy * dt; f.rot += f.vr * dt; } return alive; },
-            draw(g) {
+            update(dt: number) { t += dt; for (const f of ups) { f.vy += 30 * dt; f.x += (f.vx + Math.sin(t * 2 + f.ph) * 30) * dt; f.y += f.vy * dt; f.rot += f.vr * dt; } return alive; },
+            draw(g: CanvasRenderingContext2D) {
                 measure();
                 const fadeAll = t > T.end - 0.6 ? clamp01((T.end - t) / 0.6) : 1;
                 // the sky darkens
@@ -585,7 +585,7 @@ export function startWorldRift() {
     // ---------------------------------------------------------------------------------------------
     // The mascot: Vigil, a little star who was the light that kept the angel's prison shut (it still carries the key)
     // ---------------------------------------------------------------------------------------------
-    function drawVigil(g, s) {
+    function drawVigil(g: CanvasRenderingContext2D, s) {
         const happy = s.mood === "happy", wow = s.mood === "wow", sad = s.mood === "sad";
         const bob = Math.sin(s.t * 2) * 5 - s.hop * 12, spin = Math.sin(s.t * 0.8) * 0.08 + (happy ? Math.sin(s.t * 9) * 0.06 : 0);
         g.save();
@@ -664,7 +664,7 @@ export function startWorldRift() {
         streak: () => [72, 79, 84, 91].forEach((n, i) => harp(i * 0.08, n, 0.05)),
         achievement: () => { choir(0, [67, 71, 74], 0.025, 1.2); [86, 91, 95].forEach((n, i) => bell(0.1 + i * 0.08, n, 0.035)); },
         title: () => { choir(0, [57, 64, 69, 72], 0.03, 1.8); noise({ type: "bandpass", f: 900, f2: 2400, d: 1.2, v: 0.05, q: 0.4 }); bell(0.6, 88, 0.035, 1.2); },
-        tile: i => bell(0, 79 + (i % 8) * 2, 0.03, 0.4),
+        tile: (i: number) => bell(0, 79 + (i % 8) * 2, 0.03, 0.4),
         start: () => { choir(0, [60, 67, 72], 0.03, 1.2); [79, 84, 88, 91].forEach((n, i) => harp(0.3 + i * 0.07, n, 0.045)); },
         select: () => bell(0, 91, 0.022, 0.4),
         nav: () => { noise({ type: "bandpass", f: 1200, f2: 2600, d: 0.3, v: 0.04, q: 0.6 }); harp(0.05, 84, 0.03); },

@@ -29,7 +29,7 @@ export function startWorldDesert() {
     const board = Worlds.decoBoard({
         id: "ds",
         mark: r => GLYPHS[Math.floor(r(0) * GLYPHS.length)],
-        word(entry, cells, rnd, g, across) {
+        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
             const [r0, c0] = cells[0], len = cells.length;
             const line = (off: number) => across ? `M${c0 + 0.06} ${r0 + off}H${c0 + len - 0.06}` : `M${c0 + off} ${r0 + 0.06}V${r0 + len - 0.06}`;
             U.svg("path", { d: line(0.9), class: "ds-border", pathLength: "1" }, g);
@@ -44,7 +44,7 @@ export function startWorldDesert() {
             FX.burst({ x: p.x, y: p.y + p.h * 0.25, n: 7, colors: SAND, shape: "circle", angle: -Math.PI / 2, spread: 1.4, speed: [40, 120], gravity: 300, drag: 1.5, life: [0.35, 0.6], size: [1.5, 3] });
         },
         wordDone(entry, cells) {
-            cells.forEach(([r, c], i) => setTimeout(() => {
+            cells.forEach(([r, c], i: number) => setTimeout(() => {
                 const cell = Game.cellEl(r, c);
                 if (!cell) return;
                 const p = U.center(cell);
@@ -116,7 +116,7 @@ export function startWorldDesert() {
     // ---------------------------------------------------------------------------------------------
     // The mascot: Sandy, a fennec fox with enormous ears
     // ---------------------------------------------------------------------------------------------
-    function drawSandy(g, s) {
+    function drawSandy(g: CanvasRenderingContext2D, s) {
         const happy = s.mood === "happy", wow = s.mood === "wow", sad = s.mood === "sad";
         g.save();
         g.translate(80, 146 - s.hop * 12);
@@ -188,7 +188,7 @@ export function startWorldDesert() {
         streak: () => [62, 65, 69, 74].forEach((n, i) => pluck(i * 0.08, n + 12, 0.06)),
         achievement: () => { drum(0, 100, 0.2); [74, 77, 81, 86].forEach((n, i) => pluck(0.08 + i * 0.08, n, 0.06)); },
         title: () => { noise({ type: "bandpass", f: 300, f2: 900, d: 0.8, v: 0.08, q: 0.6 }); drum(0.1, 90, 0.2); [62, 65, 69].forEach((n, i) => pluck(0.35 + i * 0.12, n + 12, 0.06)); },
-        tile: i => pluck(0, 74 + [0, 3, 5, 7, 10, 12, 15, 17][i % 8], 0.05),
+        tile: (i: number) => pluck(0, 74 + [0, 3, 5, 7, 10, 12, 15, 17][i % 8], 0.05),
         start: () => { [0, 0.15, 0.3].forEach(t => drum(t, 100, 0.2)); [62, 65, 67, 69, 74].forEach((n, i) => pluck(0.45 + i * 0.07, n + 12, 0.06)); },
         select: () => pluck(0, 81, 0.035),
         nav: () => noise({ type: "bandpass", f: 500, f2: 1200, d: 0.3, v: 0.06, q: 0.8 }),

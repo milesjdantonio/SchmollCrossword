@@ -414,7 +414,7 @@ export const Companions = (() => {
     };
 
     const state = (): any => U.store.get("companions", {});
-    const setState = s => U.store.set("companions", s);
+    const setState = (s) => U.store.set("companions", s);
     const pick = list => list[Math.floor(Math.random() * list.length)];
     const has = (world: string) => !!C[world];
     // where a world's companion keeps its place in its story
@@ -439,8 +439,8 @@ export const Companions = (() => {
         if (!s[key]) { s[key] = 1; setState(s); return [C[w].intro, "Click me any time and I'll tell you about this place."]; }
         return Math.random() < 0.35 ? pick(C[w].idle) : null;
     }
-    const level = (w, n) => (has(w) && C[w].levels[n - 1]) || null;
-    const boss = (w, k) => { if (!has(w)) return null; const v = C[w].boss[k]; return Array.isArray(v) ? pick(v) : v || null; };
+    const level = (w, n: number) => (has(w) && C[w].levels[n - 1]) || null;
+    const boss = (w, k: number) => { if (!has(w)) return null; const v = C[w].boss[k]; return Array.isArray(v) ? pick(v) : v || null; };
     const loreLeft = w => (has(w) ? Math.max(0, C[w].lore.length - (state()[slot(w)] || 0)) : 0);
 
     return { click, greet, level, boss, loreLeft, has, list: C };

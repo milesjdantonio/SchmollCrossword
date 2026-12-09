@@ -192,7 +192,7 @@ export const PaperScene = (() => {
         setup();
         return {
             resize(w: number, h: number) { W = w; H = h; setup(); },
-            draw(g: CanvasRenderingContext2D, t: number, dt: number) {
+            draw(g: CanvasRenderingContext2D, t: number, dt) {
                 g.drawImage(base, 0, 0);
                 if (dark) {                                      // the lamp's cool cone, breathing a little
                     const lg = g.createRadialGradient(W * 0.72, -H * 0.15, 0, W * 0.72, -H * 0.15, Math.hypot(W, H) * 0.8);

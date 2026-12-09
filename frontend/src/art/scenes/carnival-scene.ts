@@ -10,7 +10,7 @@
 //   balloon seller, whose balloons now and then slip away. Day: a warm low sun, shaded clouds, birds.
 //   Night: a violet sky and a moon, the fair glowing on the horizon, everything outlined in bulbs that chase,
 //   searchlights sweeping and fireworks bursting over the tent.
-export function CarnivalScene(W, H, opts) {
+export function CarnivalScene(W: number, H: number, opts) {
     const night = opts.theme === "dark", preview = !!opts.preview, TAU = Math.PI * 2, M = 40;
     const P = night
         ? { sky: ["#070418", "#141036", "#2c1a4e", "#5a2458", "#8a3a4a"], hills: ["#2a2048", "#1c1834", "#151428"], trees: "#0f1022",
@@ -23,26 +23,26 @@ export function CarnivalScene(W, H, opts) {
     const k = () => (preview ? 0.5 : U.clamp(Math.min(W, H) / 900, 0.6, 1.15));
 
     // ---- small helpers -------------------------------------------------------------------------
-    function paint(w, h, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
+    function paint(w: number, h: number, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
     const mixed = new Map(), rgbOf = new Map();
-    const rgb = c => { let v = rgbOf.get(c); if (!v) rgbOf.set(c, v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))); return v; };
-    const mix = (a, b, t) => {
+    const rgb = (c: string) => { let v = rgbOf.get(c); if (!v) rgbOf.set(c, v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))); return v; };
+    const mix = (a: string, b: string, t: number) => {
         const q = Math.round(t * 64), key = a + b + q;
         let v = mixed.get(key);
-        if (!v) { const pa = rgb(a), pb = rgb(b); mixed.set(key, v = "#" + pa.map((x, i) => Math.round(x + (pb[i] - x) * q / 64).toString(16).padStart(2, "0")).join("")); }
+        if (!v) { const pa = rgb(a), pb = rgb(b); mixed.set(key, v = "#" + pa.map((x: number, i: number) => Math.round(x + (pb[i] - x) * q / 64).toString(16).padStart(2, "0")).join("")); }
         return v;
     };
-    const dk = (c, t) => mix(c, "#000000", t), lt = (c, t) => mix(c, "#ffffff", t);
+    const dk = (c, t: number) => mix(c, "#000000", t), lt = (c: string, t: number) => mix(c, "#ffffff", t);
     // thousands of specks and blades grouped by colour into one path each, filled or stroked once per colour
     function batch() {
         const fills = new Map(), strokes = new Map();
-        const at = (m, key) => { let p = m.get(key); if (!p) m.set(key, p = new Path2D()); return p; };
+        const at = (m, key: string) => { let p = m.get(key); if (!p) m.set(key, p = new Path2D()); return p; };
         return {
-            rect(col, x, y, w, h) { at(fills, col).rect(x, y, w, h); },
-            dot(col, x, y, r) { const p = at(fills, col); p.moveTo(x + r, y); p.arc(x, y, r, 0, TAU); },
-            line(col, lw, x, y, x2, y2) { const p = at(strokes, col + "|" + lw.toFixed(1)); p.moveTo(x, y); p.lineTo(x2, y2); },
-            curve(col, lw, x, y, cx, cy, ex, ey) { const p = at(strokes, col + "|" + lw.toFixed(1)); p.moveTo(x, y); p.quadraticCurveTo(cx, cy, ex, ey); },
-            flush(g) {
+            rect(col: string, x: number, y: number, w: number, h: number) { at(fills, col).rect(x, y, w, h); },
+            dot(col: string, x: number, y: number, r: number) { const p = at(fills, col); p.moveTo(x + r, y); p.arc(x, y, r, 0, TAU); },
+            line(col: string, lw: number, x: number, y: number, x2: number, y2: number) { const p = at(strokes, col + "|" + lw.toFixed(1)); p.moveTo(x, y); p.lineTo(x2, y2); },
+            curve(col, lw: number, x: number, y: number, cx: number, cy: number, ex: number, ey: number) { const p = at(strokes, col + "|" + lw.toFixed(1)); p.moveTo(x, y); p.quadraticCurveTo(cx, cy, ex, ey); },
+            flush(g: CanvasRenderingContext2D) {
                 for (const [col, p] of fills) { g.fillStyle = col; g.fill(p); }
                 g.lineCap = "round";
                 for (const [key, p] of strokes) { const i = key.lastIndexOf("|"); g.strokeStyle = key.slice(0, i); g.lineWidth = +key.slice(i + 1); g.stroke(p); }
@@ -52,10 +52,10 @@ export function CarnivalScene(W, H, opts) {
     }
     // a soft light (a bulb, a lamp): one cached sprite per colour, stamped
     const glows = new Map();
-    function glowImg(col) {
+    function glowImg(col: string) {
         let c = glows.get(col);
         if (!c) {
-            c = paint(64, 64, g => {
+            c = paint(64, 64, (g: CanvasRenderingContext2D) => {
                 const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
                 gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.12, col); gr.addColorStop(0.35, col + "88"); gr.addColorStop(1, col + "00");
                 g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
@@ -64,10 +64,10 @@ export function CarnivalScene(W, H, opts) {
         }
         return c;
     }
-    function bulb(g, x, y, r, col, a = 1) { if (a <= 0) return; g.globalAlpha = a; g.drawImage(glowImg(col), x - r * 4, y - r * 4, r * 8, r * 8); g.globalAlpha = 1; }
+    function bulb(g: CanvasRenderingContext2D, x: number, y: number, r: number, col: string, a = 1) { if (a <= 0) return; g.globalAlpha = a; g.drawImage(glowImg(col), x - r * 4, y - r * 4, r * 8, r * 8); g.globalAlpha = 1; }
     // a cloud: a lumpy silhouette, lit from the low sun on the left, a flat grey-violet underside and soft creases
-    function cloudImg(R, w, h) {
-        return paint(w + 20, h * 1.7 + 20, g => {
+    function cloudImg(R, w: number, h: number) {
+        return paint(w + 20, h * 1.7 + 20, (g: CanvasRenderingContext2D) => {
             g.translate(0, h * 0.7);
             const blobs = [];
             const n = 7 + Math.floor(R() * 5);
@@ -102,7 +102,7 @@ export function CarnivalScene(W, H, opts) {
         L = { s, LW, X, GY, HZ, bulbs: { mid: [], front: [] } };
 
         // the sky (no parallax)
-        L.sky = paint(W, H, g => {
+        L.sky = paint(W, H, (g: CanvasRenderingContext2D) => {
             const sg = g.createLinearGradient(0, 0, 0, GY);
             P.sky.forEach((c, i) => sg.addColorStop(i / (P.sky.length - 1), c));
             g.fillStyle = sg; g.fillRect(0, 0, W, H);
@@ -148,7 +148,7 @@ export function CarnivalScene(W, H, opts) {
         L.track = TRK;
         L.tower = { x: X(0.255), top: GY - H * 0.52, base: GY - H * 0.03, w: 12 * s };
         L.far = paint(LW, H, g => {
-            const ridge = (x, base, amp, f, ph) => base - (Math.sin(x * f + ph) * 0.5 + 0.5) * amp - Math.sin(x * f * 2.7 + ph * 2) * amp * 0.25;
+            const ridge = (x: number, base, amp, f, ph) => base - (Math.sin(x * f + ph) * 0.5 + 0.5) * amp - Math.sin(x * f * 2.7 + ph * 2) * amp * 0.25;
             [[HZ - H * 0.02, H * 0.07, 0.004, 1.2, P.hills[0]], [HZ + H * 0.03, H * 0.06, 0.006, 3.1, P.hills[1]], [HZ + H * 0.08, H * 0.05, 0.009, 0.4, P.hills[2]]].forEach(([base, amp, f, ph, col], j) => {
                 g.fillStyle = col; g.beginPath(); g.moveTo(0, GY);
                 for (let x = 0; x <= LW; x += 6) g.lineTo(x, ridge(x, base, amp, f, ph));
@@ -234,7 +234,7 @@ export function CarnivalScene(W, H, opts) {
             g.fill();
             g.fillStyle = night ? "#2a2044" : "#6a7488"; for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; g.beginPath(); g.arc(c + Math.cos(a) * r * 0.085, c + Math.sin(a) * r * 0.085, 1.2 * s, 0, TAU); g.fill(); }
         });
-        const legs = (g, ox, oy, front) => {                                      // the A-frame (front legs are heavier)
+        const legs = (g: CanvasRenderingContext2D, ox: number, oy: number, front: boolean) => {                                      // the A-frame (front legs are heavier)
             const st = front ? P.steel : P.steelDark, sd = front ? P.steelDark : dk(P.steelDark, 0.25), spread = r * (front ? 0.62 : 0.5);
             for (const sd2 of [-1, 1]) {
                 const bx = wx + sd2 * spread - ox, by = GY - oy;
@@ -249,8 +249,8 @@ export function CarnivalScene(W, H, opts) {
             g.beginPath(); g.moveTo(U.lerp(wx - spread, wx, 0.45) - ox, yb); g.lineTo(U.lerp(wx + spread, wx, 0.45) - ox, yb); g.stroke();
         };
         const box = { x: wx - r * 0.8, y: wy - 20, w: r * 1.6, h: GY - wy + 40 * s };
-        L.wheelBack = paint(box.w, box.h, g => legs(g, box.x, box.y, false));
-        L.wheelFront = paint(box.w, box.h, g => {
+        L.wheelBack = paint(box.w, box.h, (g: CanvasRenderingContext2D) => legs(g, box.x, box.y, false));
+        L.wheelFront = paint(box.w, box.h, (g: CanvasRenderingContext2D) => {
             legs(g, box.x, box.y, true);
             // the boarding platform and its little ticket kiosk
             const px = wx - box.x, py = GY - box.y;
@@ -266,7 +266,7 @@ export function CarnivalScene(W, H, opts) {
         });
         L.wheelBox = box;
         // a gondola for each colour: a domed roof with a fringe, a body with a window band
-        L.gondolas = FLAGS.map(col => paint(40 * s, 46 * s, g => {
+        L.gondolas = FLAGS.map(col => paint(40 * s, 46 * s, (g: CanvasRenderingContext2D) => {
             const w = 40 * s, c = w / 2, body = night ? dk(col, 0.35) : col;
             g.strokeStyle = night ? P.steel : "#8a93a6"; g.lineWidth = 1.6 * s; g.beginPath(); g.moveTo(c, 0); g.lineTo(c, 10 * s); g.stroke();
             g.fillStyle = night ? dk(col, 0.2) : lt(col, 0.1); g.beginPath(); g.ellipse(c, 13 * s, 15 * s, 6 * s, 0, Math.PI, 0); g.fill();
@@ -287,7 +287,7 @@ export function CarnivalScene(W, H, opts) {
         const C: any = { x: X(0.105), y: GY + 16 * s, rx: Math.min(W * 0.095, 130 * s), h: Math.min(H * 0.22, 190 * s) };
         C.ry = C.rx * 0.22;
         L.carousel = C;
-        L.mid = paint(LW, H, g => {
+        L.mid = paint(LW, H, (g: CanvasRenderingContext2D) => {
             // grass: darker toward the front, mowing bands, blades and clover
             const gg = g.createLinearGradient(0, GY - H * 0.02, 0, H);
             gg.addColorStop(0, P.grass[0]); gg.addColorStop(0.5, P.grass[1]); gg.addColorStop(1, P.grass[2]);
@@ -404,8 +404,8 @@ export function CarnivalScene(W, H, opts) {
 
             // ---- the big top ----
             const { x, y, rx, ry, wallTop, peakY } = T;
-            const stripes = 22, ang = i => Math.PI * (i / stripes);             // the front half of the round, left to right
-            const at = (a, yy) => [x - Math.cos(a) * rx, yy + Math.sin(a) * ry];
+            const stripes = 22, ang = (i: number) => Math.PI * (i / stripes);             // the front half of the round, left to right
+            const at = (a: number, yy: number) => [x - Math.cos(a) * rx, yy + Math.sin(a) * ry];
             // guy ropes behind the tent first (to stakes on either side)
             g.strokeStyle = night ? "rgba(180,170,200,.35)" : "rgba(110,90,70,.55)"; g.lineWidth = 1;
             for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) { const sx = x + sd * (rx * 1.15 + i * 18 * s); g.beginPath(); g.moveTo(x + sd * rx * (0.7 + i * 0.09), wallTop + 2); g.lineTo(sx, y + 4 * s); g.stroke(); g.fillStyle = night ? "#3a2c30" : "#7a5a3a"; g.fillRect(sx - 1.5, y + 1 * s, 3, 5 * s); }
@@ -431,7 +431,7 @@ export function CarnivalScene(W, H, opts) {
             // the roof: stripes from the king pole down to the eaves, sagging between the poles
             for (let i = 0; i < stripes; i++) {
                 const [x0, y0] = at(ang(i), wallTop), [x1, y1] = at(ang(i + 1), wallTop);
-                const sag = (a, ex, ey) => [U.lerp(x, ex, 0.55) + (ex - x) * 0.04, U.lerp(peakY, ey, 0.55) + T.h * 0.05];
+                const sag = (a: number, ex: number, ey: number) => [U.lerp(x, ex, 0.55) + (ex - x) * 0.04, U.lerp(peakY, ey, 0.55) + T.h * 0.05];
                 const c0 = sag(ang(i), x0, y0), c1 = sag(ang(i + 1), x1, y1);
                 g.fillStyle = i % 2 ? P.white : P.red; g.beginPath(); g.moveTo(x, peakY);
                 g.quadraticCurveTo(c0[0], c0[1], x0, y0); g.lineTo(x1, y1); g.quadraticCurveTo(c1[0], c1[1], x, peakY); g.fill();
@@ -507,7 +507,7 @@ export function CarnivalScene(W, H, opts) {
         });
 
         // the carousel's centre column and canopy (drawn over the horses), and its horses
-        L.column = paint(C.rx * 0.5, C.h, g => {
+        L.column = paint(C.rx * 0.5, C.h, (g: CanvasRenderingContext2D) => {
             const w = C.rx * 0.5, cw = w * 0.5, cx = w / 2;
             const cg = g.createLinearGradient(cx - cw / 2, 0, cx + cw / 2, 0);
             cg.addColorStop(0, night ? "#3a2a50" : "#f6e6c0"); cg.addColorStop(0.5, night ? "#6a5a8a" : "#ffffff"); cg.addColorStop(1, night ? "#2a1e3a" : "#c8b088");
@@ -518,7 +518,7 @@ export function CarnivalScene(W, H, opts) {
                 g.strokeStyle = P.gold; g.lineWidth = 1.5; g.strokeRect(cx - cw * 0.32, y, cw * 0.64, C.h * 0.12);
             }
         });
-        L.canopy = paint(C.rx * 2.3, C.h * 0.75, g => {
+        L.canopy = paint(C.rx * 2.3, C.h * 0.75, (g: CanvasRenderingContext2D) => {
             const w = C.rx * 2.3, cx = w / 2, top = 6 * s, eave = C.h * 0.42, n = 16;
             for (let i = 0; i < n; i++) {                                        // the striped cone
                 const a0 = Math.PI * (i / n), a1 = Math.PI * ((i + 1) / n);
@@ -547,7 +547,7 @@ export function CarnivalScene(W, H, opts) {
             g.fillRect(cx - 1 * s, top - 6 * s, 2 * s, 12 * s);
         });
         // a carousel horse (facing right), in four colours
-        L.horses = ["#fbf6ee", "#f2c040", "#c88a5a", "#e8e0f0"].map(col => paint(56 * s, 44 * s, g => {
+        L.horses = ["#fbf6ee", "#f2c040", "#c88a5a", "#e8e0f0"].map(col => paint(56 * s, 44 * s, (g: CanvasRenderingContext2D) => {
             g.save(); g.scale(s, s); g.translate(4, 4);
             const body = night ? dk(col, 0.35) : col, edge = dk(body, 0.3);
             g.fillStyle = body; g.strokeStyle = edge; g.lineWidth = 1.2; g.lineJoin = "round";
@@ -567,7 +567,7 @@ export function CarnivalScene(W, H, opts) {
         }));
 
         // the front (x11): the popcorn cart, lamp posts, hay bales, the balloon seller, grass tufts
-        L.front = paint(LW, H, g => {
+        L.front = paint(LW, H, (g: CanvasRenderingContext2D) => {
             const b = batch();
             for (const [x0, x1] of [[0, X(0.2)], [X(0.85), LW]]) {                             // long grass in the corners
                 for (let i = 0; i < (preview ? 60 : 380); i++) {
@@ -658,12 +658,12 @@ export function CarnivalScene(W, H, opts) {
     setup();
 
     // ---- drawing the live parts --------------------------------------------------------------
-    const sagAt = (p, u, t) => [U.lerp(p.x0, p.x1, u), U.lerp(p.y0, p.y1, u) + Math.sin(u * Math.PI) * (p.sag + Math.sin(t * 1.1 + p.ph) * 3)];
-    function trackAt(x) {
+    const sagAt = (p, u: number, t: number) => [U.lerp(p.x0, p.x1, u), U.lerp(p.y0, p.y1, u) + Math.sin(u * Math.PI) * (p.sag + Math.sin(t * 1.1 + p.ph) * 3)];
+    function trackAt(x: number) {
         const T = L.track, i = U.clamp(Math.round((x - T[0][0]) / 2), 0, T.length - 1);
         return T[i];
     }
-    function drawCoaster(g, dt, ox) {
+    function drawCoaster(g: CanvasRenderingContext2D, dt: number, ox: number) {
         const T = L.track, c = L.coaster, x0 = T[0][0], x1 = T[T.length - 1][0];
         const [, y] = trackAt(U.lerp(x0, x1, c.u)), top = Math.min(...T.slice(0, 40).map(p => p[1]));
         const speed = 30 + Math.sqrt(Math.max(0, y - top)) * 9;                          // faster in the dips
@@ -686,11 +686,11 @@ export function CarnivalScene(W, H, opts) {
             g.restore();
         }
     }
-    function drawDrop(g, dt, ox) {
+    function drawDrop(g: CanvasRenderingContext2D, dt: number, ox: number) {
         const T = L.tower, d = L.drop, s = L.s;
         d.t = (d.t + dt) % 12;
         const span = T.base - T.top - 30 * s, t = d.t;
-        let h;                                                                            // up slowly, wait, fall, bounce, wait
+        let h: number;                                                                            // up slowly, wait, fall, bounce, wait
         if (t < 6) h = U.ease.inOutSine(t / 6);
         else if (t < 7.5) h = 1;
         else if (t < 8.1) h = 1 - ((t - 7.5) / 0.6) ** 2;
@@ -702,7 +702,7 @@ export function CarnivalScene(W, H, opts) {
         for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(x - T.w * 1.2 + i * T.w * 0.6, y - 7 * s, 1.8 * s, 0, TAU); g.fill(); }
         if (night) bulb(g, x, T.top - T.w * 2.2, 3 * s, "#ff4a5a", 0.6 + 0.4 * Math.sin(performance.now() / 300));
     }
-    function drawWheel(g, t, ox) {
+    function drawWheel(g: CanvasRenderingContext2D, t: number, ox: number) {
         const w = L.wheel, s = L.s, rot = t * 0.1, wx = w.x - ox, box = L.wheelBox;
         g.drawImage(L.wheelBack, box.x - ox, box.y);
         g.save(); g.translate(wx, w.y); g.rotate(rot); g.drawImage(L.wheelImg, -L.wheelImg.width / 2, -L.wheelImg.height / 2); g.restore();
@@ -725,9 +725,9 @@ export function CarnivalScene(W, H, opts) {
         }
         g.drawImage(L.wheelFront, box.x - ox, box.y);
     }
-    function drawTentLife(g, t, ox) {
+    function drawTentLife(g: CanvasRenderingContext2D, t: number, ox: number) {
         const T = L.tent, s = L.s;
-        const flag = (fx, fy, len, hgt, col) => {
+        const flag = (fx: number, fy: number, len: number, hgt: number, col: string) => {
             g.fillStyle = col; g.beginPath(); g.moveTo(fx, fy);
             for (let i = 0; i <= 8; i++) g.lineTo(fx + (i / 8) * len, fy + Math.sin(t * 6 - i * 0.8) * 2.5 * s * (i / 8) + (i / 8) * hgt * 0.3);
             for (let i = 8; i >= 0; i--) g.lineTo(fx + (i / 8) * len, fy + hgt + Math.sin(t * 6 - i * 0.8) * 2.5 * s * (i / 8) - (i / 8) * hgt * 0.3);
@@ -737,7 +737,7 @@ export function CarnivalScene(W, H, opts) {
         T.poles.forEach(([px, py], i) => flag(px - ox, py - 4 * s, 18 * s, 9 * s, FLAGS[i ? 2 : 3]));
         Worlds.glow(g, T.x - ox, T.y - T.wallH * 0.3, T.rx * 0.35, "#ffb860", night ? 0.45 + 0.08 * Math.sin(t * 3) : 0.18);
     }
-    function drawCarousel(g, t, ox) {
+    function drawCarousel(g: CanvasRenderingContext2D, t: number, ox: number) {
         const C = L.carousel, s = L.s, cx = C.x - ox, n = 8, top = C.y - C.h, rot = t * 0.35;
         const horses = [];
         for (let i = 0; i < n; i++) {
@@ -763,7 +763,7 @@ export function CarnivalScene(W, H, opts) {
             }
         }
     }
-    function drawPeople(g, t, dt, ox) {
+    function drawPeople(g: CanvasRenderingContext2D, t: number, dt: number, ox: number) {
         const s = L.s;
         for (const p of people) {
             p.x += p.dir * p.sp * dt;
@@ -782,7 +782,7 @@ export function CarnivalScene(W, H, opts) {
             }
         }
     }
-    function drawPennants(g, t) {
+    function drawPennants(g: CanvasRenderingContext2D, t: number) {
         const s = L.s;
         for (const p of L.pennants) {
             g.strokeStyle = night ? "#4a3e60" : "#6a6a72"; g.lineWidth = 1.2;
@@ -801,7 +801,7 @@ export function CarnivalScene(W, H, opts) {
             }
         }
     }
-    function drawFireworks(g, t, dt) {
+    function drawFireworks(g: CanvasRenderingContext2D, t: number, dt: number) {
         const s = L.s;
         nextFw -= dt;
         if (nextFw <= 0 && !preview) {
@@ -832,8 +832,8 @@ export function CarnivalScene(W, H, opts) {
     }
 
     return {
-        resize(w, h) { W = w; H = h; setup(); },
-        draw(g, t, dt, inp) {
+        resize(w: number, h: number) { W = w; H = h; setup(); },
+        draw(g: CanvasRenderingContext2D, t: number, dt: number, inp) {
             const s = L.s, px = inp.px || 0;
             g.drawImage(L.sky, 0, 0);
             for (const st of stars) Worlds.twinkle(g, st.x, st.y, st.r, 0.5 + 0.5 * Math.sin(t * st.sp + st.ph));

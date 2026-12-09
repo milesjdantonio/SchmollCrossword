@@ -48,7 +48,7 @@ export function startBoardShows() {
 
     let playing = 0;
     // play a show over the squares of a grid; returns how long it takes (ms)
-    function run(grid, name: string) {
+    function run(grid, name) {
         const show = SHOWS[name];
         if (!show || !grid || calm()) return 0;
         const cells = [...grid.children].filter(c => c.classList.contains("cell") && c.animate);

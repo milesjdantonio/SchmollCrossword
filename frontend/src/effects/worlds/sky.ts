@@ -18,17 +18,17 @@ export function startWorldSky() {
     // The board: something airy in each typed square; a rainbow ribbon along finished words
     // ---------------------------------------------------------------------------------------------
     const AIRY = [
-        r => `<path d="M-.06 .06Q-.04 -.04 .06 -.07Q.03 .03 -.06 .06Z" fill="#ffffff" stroke="#9ab4d4" stroke-width=".008"/><path d="M-.06 .06L.03 -.04" stroke="#9ab4d4" stroke-width=".008"/>`,
-        r => `<g fill="#ffffff" stroke="#b4c8e4" stroke-width=".008"><circle cx="-.03" cy=".01" r=".028"/><circle cx=".01" cy="-.01" r=".036"/><circle cx=".045" cy=".015" r=".024"/></g>`,
+        (r) => `<path d="M-.06 .06Q-.04 -.04 .06 -.07Q.03 .03 -.06 .06Z" fill="#ffffff" stroke="#9ab4d4" stroke-width=".008"/><path d="M-.06 .06L.03 -.04" stroke="#9ab4d4" stroke-width=".008"/>`,
+        (r) => `<g fill="#ffffff" stroke="#b4c8e4" stroke-width=".008"><circle cx="-.03" cy=".01" r=".028"/><circle cx=".01" cy="-.01" r=".036"/><circle cx=".045" cy=".015" r=".024"/></g>`,
         r => `<path d="M0 -.065L.045 0L0 .055L-.045 0Z" fill="${RAINBOW[Math.floor(r(1) * 6)]}"/><path d="M0 .055Q.02 .08 0 .1" stroke="#7a8aa8" stroke-width=".008" fill="none"/>`,
         r => `<ellipse cy="-.02" rx=".035" ry=".045" fill="${BALLOONS[Math.floor(r(1) * 6)]}"/><path d="M0 .025Q-.012 .05 .005 .08" stroke="#7a8aa8" stroke-width=".007" fill="none"/>`,
-        r => `<path d="M-.065 .01L.07 -.04L-.02 .05Z" fill="#ffffff" stroke="#8aa0c0" stroke-width=".007"/><path d="M-.065 .01L.07 -.04L-.025 .02" fill="#e2ecf8"/>`,
-        r => `<path d="M0 -.055L.014 -.016L.054 -.016L.022 .008L.034 .048L0 .024L-.034 .048L-.022 .008L-.054 -.016L-.014 -.016Z" fill="#ffd84a"/>`
+        (r) => `<path d="M-.065 .01L.07 -.04L-.02 .05Z" fill="#ffffff" stroke="#8aa0c0" stroke-width=".007"/><path d="M-.065 .01L.07 -.04L-.025 .02" fill="#e2ecf8"/>`,
+        (r) => `<path d="M0 -.055L.014 -.016L.054 -.016L.022 .008L.034 .048L0 .024L-.034 .048L-.022 .008L-.054 -.016L-.014 -.016Z" fill="#ffd84a"/>`
     ];
     const board = Worlds.decoBoard({
         id: "sk",
         mark: r => AIRY[Math.floor(r(0) * AIRY.length)](r),
-        word(entry, cells, rnd, g, across) {
+        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
             const [r0, c0] = cells[0], len = cells.length;
             ["#ff5c5c", "#ffd84a", "#4cb3ff"].forEach((col, i) => {
                 const off = 0.9 + i * 0.03;
@@ -42,7 +42,7 @@ export function startWorldSky() {
             FX.burst({ x: p.x, y: p.y, n: 5, colors: ["#ffffff", "#e6f2ff"], shape: "circle", speed: [20, 70], gravity: -30, drag: 2, life: [0.4, 0.7], size: [4, 8] });
         },
         wordDone(entry, cells) {
-            cells.forEach(([r, c], i) => setTimeout(() => {
+            cells.forEach(([r, c], i: number) => setTimeout(() => {
                 const cell = Game.cellEl(r, c);
                 if (!cell) return;
                 const p = U.center(cell);
@@ -139,7 +139,7 @@ export function startWorldSky() {
     // ---------------------------------------------------------------------------------------------
     // The mascot: Pip, a round little bird pilot with goggles and a scarf
     // ---------------------------------------------------------------------------------------------
-    function drawPip(g, s) {
+    function drawPip(g: CanvasRenderingContext2D, s) {
         const happy = s.mood === "happy", wow = s.mood === "wow", sad = s.mood === "sad";
         const flap = Math.sin(s.t * (happy ? 18 : 4)) * (happy ? 0.7 : 0.25);
         g.save();
@@ -207,7 +207,7 @@ export function startWorldSky() {
         streak: () => [72, 79, 84, 88].forEach((n, i) => flute(i * 0.09, n, 0.06, 0.3)),
         achievement: () => [79, 83, 86, 91].forEach((n, i) => chime(i * 0.08, n, 0.05)),
         title: () => { noise({ type: "bandpass", f: 300, f2: 1200, d: 0.9, v: 0.08, q: 0.5 }); tone({ f: 120, f2: 180, type: "sawtooth", d: 0.9, v: 0.02, filt: { f: 500 } }); [72, 76, 79].forEach((n, i) => flute(0.4 + i * 0.12, n, 0.05)); },
-        tile: i => flute(0, 72 + (i % 8) * 2, 0.05, 0.15),
+        tile: (i: number) => flute(0, 72 + (i % 8) * 2, 0.05, 0.15),
         start: () => { noise({ type: "bandpass", f: 400, f2: 1500, d: 0.8, v: 0.1, q: 0.6 }); [67, 72, 76, 79, 84].forEach((n, i) => chime(0.3 + i * 0.08, n, 0.05)); },
         select: () => chime(0, 88, 0.025),
         nav: () => { noise({ type: "bandpass", f: 600, f2: 1800, d: 0.3, v: 0.06, q: 0.7 }); flute(0.05, 84, 0.03, 0.12); },

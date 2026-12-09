@@ -5,17 +5,17 @@
 // that ring with the rain, people under coloured umbrellas going by, and now and then a car with its lights on,
 // throwing up spray. Day: grey and soft, the café the warmest thing in it. Night: windows lit up and going out,
 // neon on the café, lamp cones, the lightning brighter.
-export function RainScene(W, H, opts) {
+export function RainScene(W: number, H: number, opts) {
     const night = opts.theme === "dark", preview = !!opts.preview, TAU = Math.PI * 2;
     const P = night
         ? { sky: ["#070b18", "#121a30", "#1f2640", "#3a2e3a"], cloud: ["rgba(40,46,70,", "rgba(20,24,40,"], far: "#1b2236", mid: ["#141a2a", "#1a2133", "#202638"], near: ["#0f131f", "#141a28"], street: ["#0b0e16", "#151a26"], walk: "#1c2130", haze: "rgba(70,80,120," }
         : { sky: ["#77889c", "#93a2b3", "#b3bdc8", "#c9cfd6"], cloud: ["rgba(120,132,150,", "rgba(90,100,118,"], far: "#a3aebb", mid: ["#7c8796", "#86909e", "#717c8b"], near: ["#59626f", "#636c79"], street: ["#4a5058", "#5c636c"], walk: "#7a8088", haze: "rgba(200,208,218," };
-    let sky = null, layers = null, windows = [], lamps = [], cafe = null, drops = [], ripples = [], walkers = [], car = null, nextCar = 6, flash = 0, nextFlash = 4, bolt: number[][] = null, decks = [];
+    let sky: CanvasGradient = null, layers = null, windows = [], lamps = [], cafe = null, drops = [], ripples = [], walkers = [], car = null, nextCar = 6, flash = 0, nextFlash = 4, bolt: number[][] = null, decks = [];
     const k = () => (preview ? 0.5 : U.clamp(Math.min(W, H) / 900, 0.6, 1.1));
     const STREET = () => H * 0.8;                                    // the kerb line
     function paint(w: number, h: number, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
 
-    function building(g, x: number, w: number, top: number, base: number, col: string, R, { windowsOut = null, detail = 1 } = {}) {
+    function building(g: CanvasRenderingContext2D, x: number, w: number, top: number, base: number, col: string, R, { windowsOut = null, detail = 1 } = {}) {
         g.fillStyle = col; g.fillRect(x, top, w, base - top);
         const sh = g.createLinearGradient(x, 0, x + w, 0);              // the side away from the light a touch darker
         sh.addColorStop(0, "rgba(255,255,255,.04)"); sh.addColorStop(0.7, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,.18)");
@@ -51,7 +51,7 @@ export function RainScene(W, H, opts) {
         // the cloud deck: two layers of heaped, shaded masses
         decks = [0, 1].map(d => {
             const w = W * 1.5, h = H * 0.42;
-            const img = paint(w, h, g => {
+            const img = paint(w, h, (g: CanvasRenderingContext2D) => {
                 // one overcast sheet first, soft along its lower edge, then billows of all sizes on it
                 const ov = g.createLinearGradient(0, 0, 0, h);
                 ov.addColorStop(0, P.cloud[1] + (night ? ".5)" : ".55)")); ov.addColorStop(0.55, P.cloud[0] + (night ? ".35)" : ".4)")); ov.addColorStop(1, P.cloud[0] + "0)");
@@ -67,17 +67,17 @@ export function RainScene(W, H, opts) {
             return { img, x: -R() * W * 0.5, sp: d ? 7 : 4, y: d ? -H * 0.04 : -H * 0.1 };
         });
         layers = {
-            far: paint(W, H, g => {
+            far: paint(W, H, (g: CanvasRenderingContext2D) => {
                 for (let x = -20; x < W; x += 30 + R() * 50) { const w = 30 + R() * 60, top = st - H * (0.28 + R() * 0.2); g.fillStyle = P.far; g.fillRect(x, top, w, st - top); if (R() < 0.3) { g.fillRect(x + w * 0.4, top - 30, 3, 30); } }
                 const hz = g.createLinearGradient(0, H * 0.3, 0, st); hz.addColorStop(0, P.haze + "0)"); hz.addColorStop(1, P.haze + (night ? ".25)" : ".5)"));
                 g.fillStyle = hz; g.fillRect(0, 0, W, st);
             }),
-            mid: paint(W, H, g => {
+            mid: paint(W, H, (g: CanvasRenderingContext2D) => {
                 for (let x = -30; x < W; ) { const w = 50 + R() * 80, top = st - H * (0.18 + R() * 0.24); building(g, x, w, top, st, P.mid[Math.floor(R() * 3)], R, { windowsOut: windows, detail: 0.8 * s + 0.3 }); x += w + R() * 6; }
                 const hz = g.createLinearGradient(0, H * 0.45, 0, st); hz.addColorStop(0, P.haze + "0)"); hz.addColorStop(1, P.haze + (night ? ".12)" : ".28)"));
                 g.fillStyle = hz; g.fillRect(0, 0, W, st);
             }),
-            near: paint(W, H, g => {
+            near: paint(W, H, (g: CanvasRenderingContext2D) => {
                 // tall buildings framing the street at both edges, with fire escapes
                 for (const [x, w] of [[-20, W * 0.13], [W * 0.89, W * 0.14]]) {
                     const top = H * (0.08 + R() * 0.08);
@@ -133,7 +133,7 @@ export function RainScene(W, H, opts) {
     }
     setup();
 
-    function walker(g, w, t) {
+    function walker(g: CanvasRenderingContext2D, w, t: number) {
         const s = w.s, bob = Math.abs(Math.sin(t * 6 + w.ph)) * 2;
         g.save(); g.translate(w.x, w.y - bob);
         g.strokeStyle = night ? "#0c0e14" : "#2e323a"; g.lineWidth = 3 * s; g.lineCap = "round";
@@ -152,8 +152,8 @@ export function RainScene(W, H, opts) {
         g.restore();
     }
     return {
-        resize(w, h) { W = w; H = h; setup(); },
-        draw(g, t, dt, inp) {
+        resize(w: number, h: number) { W = w; H = h; setup(); },
+        draw(g: CanvasRenderingContext2D, t: number, dt: number, inp) {
             const st = STREET(), s = k();
             if (!sky) { sky = g.createLinearGradient(0, 0, 0, st); P.sky.forEach((c, i) => sky.addColorStop(i / (P.sky.length - 1), c)); }
             g.fillStyle = sky; g.fillRect(0, 0, W, H);
@@ -217,7 +217,7 @@ export function RainScene(W, H, opts) {
             }
             // the wet street mirroring the lights: long soft streaks under each light
             g.save(); g.globalCompositeOperation = night ? "lighter" : "source-over";
-            const refl = (x, col, a, wdt) => { const rg = g.createLinearGradient(0, st + 14, 0, H); rg.addColorStop(0, col.replace("A", a)); rg.addColorStop(1, col.replace("A", 0)); g.fillStyle = rg; g.fillRect(x - wdt / 2 + Math.sin(t * 3 + x) * 1.5, st + 14, wdt, H - st); };
+            const refl = (x: number, col, a: number, wdt: number) => { const rg = g.createLinearGradient(0, st + 14, 0, H); rg.addColorStop(0, col.replace("A", a)); rg.addColorStop(1, col.replace("A", 0)); g.fillStyle = rg; g.fillRect(x - wdt / 2 + Math.sin(t * 3 + x) * 1.5, st + 14, wdt, H - st); };
             for (const L of lamps) if (night) refl(L.x - inp.px * 12 + 22 * s, "rgba(255,210,140,A)", 0.35, 14 * s);
             if (cafe) refl(cafe.win.x - inp.px * 12 + cafe.win.w / 2, "rgba(255,190,110,A)", night ? 0.3 : 0.18, cafe.win.w * 0.8);
             if (night && cafe) refl(cafe.x - inp.px * 12 + cafe.w * 0.5, "rgba(255,80,140,A)", 0.25, 40 * s);

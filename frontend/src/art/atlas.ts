@@ -39,11 +39,11 @@ export const AtlasView = (() => {
     const cache = new Map(), loading = new Map();
     let onReady = null;                                   // the open view's redraw, called when a picture arrives
     let calm = true;                                      // the camera is still: new sizes may be made
-    function aspectOf(svg) {
+    function aspectOf(svg: string) {
         const m = /viewBox="([-\d.]+)[ ,]+([-\d.]+)[ ,]+([-\d.]+)[ ,]+([-\d.]+)"/.exec(svg);
         return m ? +m[4] / +m[3] : 1;
     }
-    function source(key, svg) {
+    function source(key, svg: string) {
         if (loading.has(key)) return loading.get(key);
         const img = new Image();
         const text = svg.includes("xmlns=") ? svg : svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
@@ -77,7 +77,7 @@ export const AtlasView = (() => {
     // then the nearest size already made stands in.
     const jobs = [], queued = new Set();
     let pumping = 0;
-    function enqueue(id: string, key: string, svg, size: number, look: string) {
+    function enqueue(id: string, key: string, svg: string, size: number, look: string) {
         if (queued.has(id)) return;
         queued.add(id);
         jobs.push({ id, key, svg, size, look });
@@ -102,7 +102,7 @@ export const AtlasView = (() => {
         if (jobs.length) pumping = requestAnimationFrame(work);
     }
     // the cached bitmap for a picture at (at least) px device pixels wide, or the nearest one already made
-    function picture(key: string, svg, px: number, look = "") {
+    function picture(key: string, svg: string, px: number, look = "") {
         const size = SIZES.find(s => s >= px) || SIZES[SIZES.length - 1];
         const id = key + "|" + look + "|" + size;
         const hit = cache.get(id);
@@ -192,7 +192,7 @@ export const AtlasView = (() => {
         // A painted map fills the view at every zoom: it can't be zoomed out past covering it, or dragged past its edges.
         // (It stays sharp up to about 1 pixel a unit; a very wide screen needs a little more room to zoom than that.)
         const maxZ = () => (locked ? fitZ() : flat ? Math.max(0.9, fitZ() * 1.6) : ZMAX);
-        const within = (v: number, view: number, size, z: number) => (view / z >= size ? size / 2 : Math.min(size - view / 2 / z, Math.max(view / 2 / z, v)));
+        const within = (v: number, view: number, size: number, z: number) => (view / z >= size ? size / 2 : Math.min(size - view / 2 / z, Math.max(view / 2 / z, v)));
         const clampCam = () => {
             cam.tz = Math.min(maxZ(), Math.max(flat ? fitZ() : fitZ() * 0.9, cam.tz));
             if (flat) { cam.tx = within(cam.tx, vw, W, cam.tz); cam.ty = within(cam.ty, vh, H, cam.tz); return; }
@@ -203,9 +203,9 @@ export const AtlasView = (() => {
         const hold = () => { if (!flat) return; cam.z = Math.max(fitZ(), cam.z); cam.x = within(cam.x, vw, W, cam.z); cam.y = within(cam.y, vh, H, cam.z); };
         function look(x: number, y: number, z = cam.tz) { cam.tx = x; cam.ty = y; cam.tz = z; clampCam(); wake(); }
         // (the dive into an island goes closer than a locked zoom allows)
-        function dive(x, y, z) { calmDown(); cam.tx = x; cam.ty = y; cam.tz = z; wake(); }
-        const find = i => islands.find(d => d.i === i && !d.rock);
-        function reveal(i) {
+        function dive(x: number, y: number, z) { calmDown(); cam.tx = x; cam.ty = y; cam.tz = z; wake(); }
+        const find = (i: number) => islands.find(d => d.i === i && !d.rock);
+        function reveal(i: number) {
             const d = find(i);
             if (!d) return;
             const p = project(d.x, d.y), ins = opts.insets ? opts.insets() : { right: 0, bottom: 0 }, w = vw - ins.right, h = vh - ins.bottom;
@@ -247,7 +247,7 @@ export const AtlasView = (() => {
 
         // ---- drawing ----
         // an island's outline: a slightly lumpy oval (the same for an island every time)
-        function blob(seed, wob: number) {
+        function blob(seed: number, wob: number) {
             let s = (seed * 9301 + 49297) % 233280;
             const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
             const a = r() * 6.28, b = r() * 6.28, out = [];
@@ -285,7 +285,7 @@ export const AtlasView = (() => {
             g.restore();
         }
         // a picture standing on the sea at (px, py), w units wide, its feet on the spot
-        function stand(key: string, svg, px: number, py: number, w: number, look = "", scale = 1, shadow = true) {
+        function stand(key: string, svg: string, px: number, py: number, w: number, look = "", scale = 1, shadow = true) {
             const p = project(px, py);
             if (!p) return;
             const ww = w * p.s * scale;
@@ -472,7 +472,7 @@ export const AtlasView = (() => {
         }
         // an overloading island: a pulsing red burn under it, current arcing off its rim, pixels breaking away
         const wobble = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
-        function drawSurge(d, t, c, s: number, r: number) {
+        function drawSurge(d, t: number, c, s: number, r: number) {
             const clock = still() ? 0 : t, step = Math.floor(clock / 110), pulse = 0.75 + Math.sin(clock / 260) * 0.25;
             radial({ x: c.x, y: c.y - 30 * s, rx: r * 3.1 * s, ry: r * 2.3 * s }, [[0, `rgba(255, 42, 77, ${0.46 * pulse})`], [1, "rgba(255, 42, 77, 0)"]]);
             g.save();
@@ -542,7 +542,7 @@ export const AtlasView = (() => {
             const ins = opts.insets ? opts.insets() : { right: 0, bottom: 0 };
             if (cam.x === tagsCamX && cam.y === tagsCamY && cam.z === tagsCamZ && vw === tagsW && vh === tagsH && ins.right === tagsRight && ins.bottom === tagsBottom) return false;
             tagsCamX = cam.x; tagsCamY = cam.y; tagsCamZ = cam.z; tagsW = vw; tagsH = vh; tagsRight = ins.right; tagsBottom = ins.bottom;
-            islands.forEach((d, n) => {
+            islands.forEach((d, n: number) => {
                 const t = plates[n];
                 if (!t) return;
                 const p = project(d.x, d.y + (flat ? (d.rock ? 60 : d.small ? 70 : 90) : d.rock ? 100 : d.small ? 128 : 190));
@@ -652,7 +652,7 @@ export const AtlasView = (() => {
             drawSpot(t);
         }
         // one frame: ease the camera toward its target, draw, and keep going while something moves
-        function step(t) {
+        function step(t: number) {
             if (!alive || document.hidden) { stopFrame = null; return false; }
             if (hoverPending && !drag && !pinch) {
                 hoverPending = false;
@@ -802,7 +802,7 @@ export const AtlasView = (() => {
             }
             if (e.type !== "pointerup") return;
             const [x, y] = local(e);
-            const tag = d0.onTag && islands.find((d, n) => plates[n] && plates[n].el === d0.onTag);
+            const tag = d0.onTag && islands.find((d, n: number) => plates[n] && plates[n].el === d0.onTag);
             const d = tag || hit(x, y);
             if (d) opts.onPick(d);
         };

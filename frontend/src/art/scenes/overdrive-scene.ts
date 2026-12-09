@@ -6,7 +6,7 @@
 //   deck edged in hazard stripes; gauges lie in the red, warning beacons sweep, sparks rise and vents let off steam.
 //   Night: black violet steel lit crimson. Day: the same chamber overheated to white, in cream plate and rose steel.
 //   OverdriveScene(W, H, opts)
-export function OverdriveScene(W: number, H: number, opts) {
+export function OverdriveScene(W, H, opts) {
     const day = opts.theme === "light", preview = !!opts.preview, TAU = Math.PI * 2;
     const P = day
         ? { air: ["#fffaf0", "#ffdccb", "#d9929f"], plate: [[255, 235, 224], [196, 134, 152]], seam: "rgba(120,30,60,.28)", rim: ["214,20,70", "20,120,150"], bolt: "#a85a6e",
@@ -27,7 +27,7 @@ export function OverdriveScene(W: number, H: number, opts) {
         g.closePath();
     };
     // a jagged bolt from a to b, the same one for the same seed
-    function arc(g: CanvasRenderingContext2D, [x0, y0], [x1, y1], seed, jag, wide, color) {
+    function arc(g: CanvasRenderingContext2D, [x0, y0], [x1, y1], seed: number, jag: number, wide: number, color) {
         const Q = U.rng(seed), n = 8, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
         const pts = [[x0, y0]];
         for (let i = 1; i < n; i++) { const k = i / n, o = (Q() - 0.5) * 2 * jag * Math.sin(k * Math.PI); pts.push([x0 + dx * k - dy / len * o, y0 + dy * k + dx / len * o]); }
@@ -183,7 +183,7 @@ export function OverdriveScene(W: number, H: number, opts) {
     // ---- what moves ----
     return {
         resize(nw, nh) { w = nw; h = nh; back = null; strikes = []; },
-        draw(g, t, dt, input) {
+        draw(g, t: number, dt: number, input) {
             if (!back) back = paint();
             const still = U.motion() === "still", T = still ? 0 : t, u = Math.min(w, h);
             g.drawImage(back, 0, 0, w, h);

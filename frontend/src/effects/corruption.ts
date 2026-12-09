@@ -310,7 +310,7 @@ export function startCorruption() {
 
     const g = () => Game.state;
     const on = () => !!(s && !s.over && U.view() === "level" && g().puzzle && !g().solved);
-    const cellAt = (r, c) => Game.cellEl(r, c);
+    const cellAt = (r: number, c) => Game.cellEl(r, c);
     const allCells = () => { const p = g().puzzle, out = []; if (!p) return out; p.solution.forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== ".") out.push([r, c]); })); return out; };
     const B = () => T.balance;
     const lvl = list => list[s.level - 1] || list[list.length - 1];
@@ -412,13 +412,13 @@ export function startCorruption() {
 
     // ---- the tricks ----
     const layer = () => document.querySelector(".board-wrap");
-    const info = kind => T.tricks[kind];
+    const info = (kind: string) => T.tricks[kind];
     function cast() {
         const busy = new Set(s.tricks.map(t => info(t.kind).type));
         const free = lvl(T.levels).filter(k => !busy.has(info(k).type) && can(k));
         if (!free.length) return;
         let kind = U.pick(free);
-        if (free.length > 1 && kind === s.lastKind) kind = U.pick(free.filter(k => k !== kind));
+        if (free.length > 1 && kind === s.lastKind) kind = U.pick(free.filter((k) => k !== kind));
         s.lastKind = kind;
         const i = info(kind), t = { kind, until: performance.now() + i.ms, el: null };
         U.restart(bar.querySelector(".rw-eye"), "cast");
@@ -431,7 +431,7 @@ export function startCorruption() {
         if (Math.random() < 0.6) say(U.pick(T.lines.taunt));
         add(B().cast);
     }
-    function can(kind) {
+    function can(kind: string) {
         const p = g().puzzle, type = info(kind).type;
         if (!p) return false;
         if (KINDS[type]) return KINDS[type].can ? !!KINDS[type].can() : true;
@@ -444,7 +444,7 @@ export function startCorruption() {
     function end(t, beaten: boolean) {
         if (t.done) return;
         t.done = true;
-        s.tricks = s.tricks.filter(x => x !== t);
+        s.tricks = s.tricks.filter((x) => x !== t);
         const i = info(t.kind);
         FINISH[i.type](t, i);
         if (beaten) {
@@ -461,7 +461,7 @@ export function startCorruption() {
         }
     }
     const piece = (cls: string, html: string, parent = layer()) => { const el = U.el("button", { type: "button", class: "rw-piece " + cls, html }); parent.appendChild(el); return el; };
-    const tap = (el, fn) => el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); fn(); });
+    const tap = (el: HTMLElement, fn) => el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); fn(); });
     // a stinging drifter got away: it takes one of your letters on its way out
     function sting(t) {
         const loose = looseCells();
@@ -495,7 +495,7 @@ export function startCorruption() {
         return ok.length ? { r: ok[0][0] } : null;
     }
     // a band over a whole row or column of the board
-    function band(cls, across: boolean, k) {
+    function band(cls, across: boolean, k: number) {
         const n = g().puzzle.size, el = U.el("div", { class: "rw-band " + cls, "aria-hidden": "true" });
         const at = (k / n * 100).toFixed(2) + "%", wide = (100 / n).toFixed(2) + "%";
         Object.assign(el.style, across ? { left: "0", right: "0", top: at, height: wide } : { top: "0", bottom: "0", left: at, width: wide });
@@ -506,13 +506,13 @@ export function startCorruption() {
     function dismiss(t) {
         if (t.done) return;
         t.done = true;
-        s.tricks = s.tricks.filter(x => x !== t);
+        s.tricks = s.tricks.filter((x) => x !== t);
         const i = info(t.kind);
         FINISH[i.type](t, i);
     }
     // ---- squares a spell has taken: under water, under sand. No typing there until it's cleared ----
-    const blockAt = (r, c) => (s ? s.blocks.find(b => b.r === r && b.c === c) : null);
-    function block(r, c, cls: string, tip: string, hits: number) {
+    const blockAt = (r: number, c) => (s ? s.blocks.find(b => b.r === r && b.c === c) : null);
+    function block(r: number, c, cls: string, tip: string, hits: number) {
         const cell = cellAt(r, c);
         if (!cell || blockAt(r, c)) return;
         const b = { r, c, cell, cls, tip, el: null };
@@ -536,7 +536,7 @@ export function startCorruption() {
         s.blocks.push(b);
     }
     function unblock(b) {
-        s.blocks = s.blocks.filter(x => x !== b);
+        s.blocks = s.blocks.filter((x) => x !== b);
         b.cell.classList.remove(b.cls);
         if (b.el) b.el.remove();
     }
@@ -644,11 +644,11 @@ export function startCorruption() {
         seal(t) { if (t.el) t.el.remove(); },
         dim(t, i) { const a = document.querySelector(".board-area"); a.classList.remove(i.cls, "cw-dimmed"); (a as any).style.removeProperty("--dim"); },
         pile(t) { if (t.el) t.el.remove(); },
-        bubbles(t) { (t.els || []).forEach(el => el.remove()); },
+        bubbles(t) { (t.els || []).forEach((el: HTMLElement) => el.remove()); },
         stash(t) { if (t.el) t.el.remove(); if (t.cell) t.cell.classList.remove("cw-stashed"); },
         current(t) { if (t.el) t.el.remove(); if (t.band) t.band.remove(); },
     };
-    function burst(el, colors) {
+    function burst(el: HTMLElement, colors) {
         const p = U.center(el);
         FX.burst({ x: p.x, y: p.y, n: 16, colors, shape: T.fx.shape, speed: [80, 240], gravity: 120, life: [0.4, 0.8], size: [2, 5], glow: true });
     }
@@ -673,10 +673,10 @@ export function startCorruption() {
     const K = () => Spells.kit;
     const eyeAt = () => U.center(bar.querySelector(".rw-eye"));
     // a tendril from the boss's window to a square, in the world's colours
-    function tendril(el) {
+    function tendril(el: HTMLElement) {
         if (!el) return;
         const a = eyeAt(), b = U.center(el), bend = U.rand(-80, 80), cols = T.fx.tendril;
-        K().add({ life: 0.8, draw(ctx, k) {
+        K().add({ life: 0.8, draw(ctx: CanvasRenderingContext2D, k: number) {
             const q = Math.min(1, k / 0.45), fade = k > 0.55 ? (1 - k) / 0.45 : 1;
             const mx = (a.x + b.x) / 2 + bend, my = (a.y + b.y) / 2 - 40;
             ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = fade; ctx.lineCap = "round";
@@ -690,10 +690,10 @@ export function startCorruption() {
         } });
     }
     // a shaft of light (or sand, water) dropping onto a square
-    function shaft(el, wide = 0.38) {
+    function shaft(el: HTMLElement, wide = 0.38) {
         if (!el) return;
         const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, core = T.fx.shaft, edge = T.fx.shaftEdge;
-        K().add({ life: 0.75, draw(ctx, k) {
+        K().add({ life: 0.75, draw(ctx: CanvasRenderingContext2D, k: number) {
             const drop = Math.min(1, k / 0.22), fade = k > 0.3 ? Math.max(0, 1 - (k - 0.3) / 0.7) : 1, bw = r.width * wide * fade;
             ctx.globalCompositeOperation = "lighter";
             const gr = ctx.createLinearGradient(x - bw, 0, x + bw, 0);
@@ -742,7 +742,7 @@ export function startCorruption() {
         sfx().seep();
     }
     // what a spell will hit, chosen when it winds up (so you can see it coming)
-    function aim(type) {
+    function aim(type: string) {
         const loose = looseCells(), st = g();
         if (SPELLS[type]) return SPELLS[type].aim();
         if (type === "erase") return loose.sort(() => Math.random() - 0.5).slice(0, 3);
@@ -764,7 +764,7 @@ export function startCorruption() {
         return lines.sort((a, b) => b.length - a.length)[0] || [];
     }
     function windUp() {
-        const options = lvl(T.spellLevels).filter(k => k !== s.lastSpell).map(k => [k, aim(T.spells[k].type)]).filter(([k, t]) => t.length >= (SPELLS[T.spells[k].type] ? SPELLS[T.spells[k].type].min : ["scramble", "scatter"].includes(T.spells[k].type) ? 2 : 1));
+        const options = lvl(T.spellLevels).filter((k) => k !== s.lastSpell).map((k: number) => [k, aim(T.spells[k].type)]).filter(([k, t]) => t.length >= (SPELLS[T.spells[k].type] ? SPELLS[T.spells[k].type].min : ["scramble", "scatter"].includes(T.spells[k].type) ? 2 : 1));
         if (!options.length) return;
         const [kind, targets] = U.pick(options), sp = T.spells[kind];
         s.lastSpell = kind;
@@ -845,7 +845,7 @@ export function startCorruption() {
             SPECIAL[type](p.targets);
             U.restart(root, "rift-flash");
             FX.shake(9, 400);
-            p.targets.forEach(([r, c], i) => setTimeout(() => {
+            p.targets.forEach(([r, c], i: number) => setTimeout(() => {
                 const el = cellAt(r, c);
                 if (!el) return;
                 const at = U.center(el);
@@ -865,13 +865,13 @@ export function startCorruption() {
             const was = targets.map(([r, c]) => st.letters[r][c]);
             let mixed = [...was].sort(() => Math.random() - 0.5);
             if (mixed.every((ch, i) => ch === was[i])) mixed = was.slice(1).concat(was[0]);
-            sets = targets.map(([r, c], i) => [r, c, mixed[i]]).filter((x, i) => mixed[i] !== was[i]);
+            sets = targets.map(([r, c], i: number) => [r, c, mixed[i]]).filter((x, i: number) => mixed[i] !== was[i]);
         }
         Game.setLetters(sets);
         Game.markBossChanges(before);
         U.restart(root, "rift-flash");
         FX.shake(line ? 12 : 7, 400);
-        targets.forEach(([r, c], i) => {
+        targets.forEach(([r, c], i: number) => {
             const el = cellAt(r, c);
             setTimeout(() => {
                 if (type === "corrupt") tendril(el); else if (type === "scramble") { if (el) el.animate([{ transform: "rotate(0)" }, { transform: "rotate(360deg) scale(.85)" }, { transform: "rotate(720deg)" }], { duration: 600, easing: "ease-in-out" }); } else shaft(el, line ? 0.5 : 0.36);
@@ -1050,6 +1050,6 @@ export function startCorruption() {
             into[name] = v;
         }
     }
-    const theme = world => { const t = themeOf(world); return { label: t.label, loseTitle: t.loseTitle, loseKicker: t.loseKicker, loseNote: t.loseNote, lossText: t.lossText, flash: t.fx.flash }; };
+    const theme = (world: string) => { const t = themeOf(world); return { label: t.label, loseTitle: t.loseTitle, loseKicker: t.loseKicker, loseNote: t.loseNote, lossText: t.lossText, flash: t.fx.flash }; };
     return { start, stop: stopAll, pause, win, theme, extend, get active() { return on(); }, get value() { return s ? s.value : 0 }, get peak() { return s ? s.peak : 0; } };
 }

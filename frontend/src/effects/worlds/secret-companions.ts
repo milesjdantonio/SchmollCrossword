@@ -13,7 +13,7 @@ export function startWorldSecretCompanions() {
     const paint = (g, fill: string | string | number, ink: string, width = 3) => { g.fillStyle = fill; g.fill(); g.lineWidth = width; g.strokeStyle = ink; g.lineJoin = "round"; g.stroke(); };
 
     // two eyes and a mouth that follow the mascot's state
-    function face(g, s, { x = 0, y = 0, gap = 12, r = 5, ink = "#2a1d2f", iris = null, mouthY = 13, mouthW = 5, cheeks = "rgba(255,120,130,.4)" } = {}) {
+    function face(g: CanvasRenderingContext2D, s, { x = 0, y = 0, gap = 12, r = 5, ink = "#2a1d2f", iris = null, mouthY = 13, mouthW = 5, cheeks = "rgba(255,120,130,.4)" } = {}) {
         const happy = s.mood === "happy", wow = s.mood === "wow", sad = s.mood === "sad";
         if (cheeks) { g.fillStyle = cheeks; ball(g, x - gap - 7, y + 8, 5.5, 3.5); g.fill(); ball(g, x + gap + 7, y + 8, 5.5, 3.5); g.fill(); }
         for (const side of [-1, 1]) {
@@ -93,7 +93,7 @@ export function startWorldSecretCompanions() {
     // ---------------------------------------------------------------------------------------------
     // the body runs down from the neck and curls: points with their thickness
     const SPINE = [[76, 66, 15], [70, 80, 18], [68, 94, 19], [71, 108, 16], [79, 119, 13], [90, 126, 10.5], [101, 124, 9], [107, 115, 7.5], [103, 106, 6], [95, 107, 5], [94, 114, 4]];
-    function drawMarlow(g, s) {
+    function drawMarlow(g: CanvasRenderingContext2D, s) {
         const ink = "#4a1c26", t = s.t;
         const bob = Math.sin(t * 1.8) * 5 - s.hop * 14, sway = Math.sin(t * 1.2) * 0.05;
         g.save();
@@ -206,7 +206,7 @@ export function startWorldSecretCompanions() {
     // Pumice, a little stone
     // ---------------------------------------------------------------------------------------------
     const ROCK = [[-6, -50], [20, -44], [40, -24], [44, 6], [34, 32], [8, 42], [-22, 38], [-42, 18], [-44, -14], [-30, -38]];
-    function rock(g, pts: number[][], k = 1) { g.beginPath(); pts.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](x * k, y * k)); g.closePath(); }
+    function rock(g: CanvasRenderingContext2D, pts: number[][], k = 1) { g.beginPath(); pts.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](x * k, y * k)); g.closePath(); }
     function drawPumice(g, s) {
         const ink = "#1c0f12", t = s.t;
         const bob = Math.sin(t * 1.9) * 5 - s.hop * 14, hot = 0.6 + Math.sin(t * 2.8) * 0.2 + s.excite * 0.35;

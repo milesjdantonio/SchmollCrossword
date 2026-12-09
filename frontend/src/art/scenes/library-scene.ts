@@ -8,7 +8,7 @@
 //   flaps across the hall. Night: moonlight through the glass, floating candles, sconces lit on the gallery,
 //   ghostly wisps and a friendly ghost drifting past.
 //   LibraryScene(W, H, opts)
-export function LibraryScene(W, H, opts) {
+export function LibraryScene(W: number, H: number, opts) {
     const night = opts.theme === "dark", preview = !!opts.preview, TAU = Math.PI * 2, M = 30;
     const SPINES = ["#7a1f2b", "#1f4a7a", "#2f6a3a", "#8a5a1a", "#4a2a6a", "#a8442a", "#2a5a5a", "#6a4a2a", "#3a3a5a", "#8a2a4a"];
     const P = night
@@ -22,15 +22,15 @@ export function LibraryScene(W, H, opts) {
     const pr = (X: number, Y: number, z: number) => [VPX + (X * F) / z, VPY - (Y * F) / z];
     function paint(w: number, h: number, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
     const mix = (a: string, b: string, t: number) => { const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
-    function poly(g, pts, fill: string) { g.fillStyle = fill; g.beginPath(); pts.forEach((p, i) => g[i ? "lineTo" : "moveTo"](p[0], p[1])); g.closePath(); g.fill(); }
+    function poly(g: CanvasRenderingContext2D, pts, fill: string) { g.fillStyle = fill; g.beginPath(); pts.forEach((p, i) => g[i ? "lineTo" : "moveTo"](p[0], p[1])); g.closePath(); g.fill(); }
 
     // the back wall's window: a pointed arch of leaded glass with two lancets, a rose and stone tracery
-    function windowPath(g, x0: number, x1: number, yb: number, ys: number) {
+    function windowPath(g: CanvasRenderingContext2D, x0: number, x1: number, yb: number, ys: number) {
         const w = x1 - x0, apex = ys - w * 0.866;
         g.beginPath(); g.moveTo(x0, yb); g.lineTo(x0, ys); g.arc(x1, ys, w, Math.PI, Math.PI * 4 / 3); g.arc(x0, ys, w, Math.PI * 5 / 3, TAU); g.lineTo(x1, yb); g.closePath();
         return apex;
     }
-    function drawWindow(g, x0: number, x1: number, yb: number, ys: number, R) {
+    function drawWindow(g: CanvasRenderingContext2D, x0: number, x1: number, yb: number, ys: number, R) {
         const w = x1 - x0, cx = (x0 + x1) / 2;
         g.save(); windowPath(g, x0 - w * 0.06, x1 + w * 0.06, yb + w * 0.04, ys);         // the stone surround
         const sg = g.createLinearGradient(x0, 0, x1, 0); sg.addColorStop(0, P.stone[0]); sg.addColorStop(1, P.stone[1]);
@@ -78,7 +78,7 @@ export function LibraryScene(W, H, opts) {
     }
 
     // a row of book spines standing on a shelf, in a wall plane (side = -1 left wall, 1 right wall)
-    function shelfOfBooks(g, side: number, X: number, y0, z0: number, z1: number, maxH: number, R) {
+    function shelfOfBooks(g, side: number, X: number, y0: number, z0: number, z1: number, maxH: number, R) {
         let z = z0 + R() * 0.01;
         while (z < z1 - 0.004) {
             const dz = (0.014 + R() * 0.02) * (z / 1.6), h = maxH * (0.62 + R() * 0.36);
@@ -180,7 +180,7 @@ export function LibraryScene(W, H, opts) {
                 for (let b = 0; b < bays; b++) {
                     const z0 = zs[b] + 0.012 * zs[b], z1 = zs[b + 1] - 0.012 * zs[b + 1];
                     poly(g, [pr(sx, FL, z0), pr(sx, FL, z1), pr(sx, CE - 0.1, z1), pr(sx, CE - 0.1, z0)], night ? "#0a0408" : "#24140a");   // the case's dark back
-                    for (const [list, top] of [[shelvesLow, GAL - 0.04], [shelvesHigh, CE - 0.14]] as any[]) list.forEach((y, k) => {
+                    for (const [list, top] of [[shelvesLow, GAL - 0.04], [shelvesHigh, CE - 0.14]] as any[]) list.forEach((y: number, k: number) => {
                         const next = k < list.length - 1 ? list[k + 1] : top;
                         shelfOfBooks(g, side, A - 0.03, y + 0.02, z0, z1, (next - y) * 0.9, R);
                         const fr = [pr(sx - side * DEPTH, y + 0.02, z0), pr(sx - side * DEPTH, y + 0.02, z1), pr(sx - side * DEPTH, y - 0.01, z1), pr(sx - side * DEPTH, y - 0.01, z0)];
@@ -252,7 +252,7 @@ export function LibraryScene(W, H, opts) {
         });
 
         // the front: cobwebs, a stack of old books with a candle, a globe on a stand
-        front = paint(LW, H, g => {
+        front = paint(LW, H, (g: CanvasRenderingContext2D) => {
             const s = U.clamp(Math.min(W, H) / 900, 0.55, 1.15);
             const web = (x: number, y: number, r: number, dir: number) => {
                 g.strokeStyle = night ? "rgba(200,210,255,.28)" : "rgba(255,255,255,.4)"; g.lineWidth = 0.8;
@@ -302,8 +302,8 @@ export function LibraryScene(W, H, opts) {
             g.strokeStyle = P.gilt; g.lineWidth = 3 * s; g.beginPath(); g.arc(gx, gy, gr + 6 * s, Math.PI * 0.75, Math.PI * 2.25); g.stroke();
         });
 
-        glowSprite = paint(64, 64, g => { const gg = g.createRadialGradient(32, 32, 0, 32, 32, 32); gg.addColorStop(0, "rgba(255,210,130,.9)"); gg.addColorStop(0.4, "rgba(255,170,80,.3)"); gg.addColorStop(1, "rgba(255,150,60,0)"); g.fillStyle = gg; g.fillRect(0, 0, 64, 64); });
-        wispImg = paint(128, 64, g => { const gg = g.createRadialGradient(64, 32, 0, 64, 32, 60); gg.addColorStop(0, "rgba(190,255,230,.22)"); gg.addColorStop(1, "rgba(190,255,230,0)"); g.save(); g.scale(1, 0.5); g.fillStyle = gg; g.beginPath(); g.arc(64, 64, 60, 0, TAU); g.fill(); g.restore(); });
+        glowSprite = paint(64, 64, (g: CanvasRenderingContext2D) => { const gg = g.createRadialGradient(32, 32, 0, 32, 32, 32); gg.addColorStop(0, "rgba(255,210,130,.9)"); gg.addColorStop(0.4, "rgba(255,170,80,.3)"); gg.addColorStop(1, "rgba(255,150,60,0)"); g.fillStyle = gg; g.fillRect(0, 0, 64, 64); });
+        wispImg = paint(128, 64, (g: CanvasRenderingContext2D) => { const gg = g.createRadialGradient(64, 32, 0, 64, 32, 60); gg.addColorStop(0, "rgba(190,255,230,.22)"); gg.addColorStop(1, "rgba(190,255,230,0)"); g.save(); g.scale(1, 0.5); g.fillStyle = gg; g.beginPath(); g.arc(64, 64, 60, 0, TAU); g.fill(); g.restore(); });
         candles = night ? Array.from({ length: preview ? 5 : 14 }, () => ({ x: R() * W, y: H * U.lerp(0.1, 0.5, R()), h: U.lerp(14, 28, R()), z: U.lerp(0.5, 1.1, R()), ph: R() * TAU })) : [];
         motes = Array.from({ length: preview ? 15 : 70 }, () => ({ x: W * U.lerp(0.25, 0.75, R()), y: R() * H, sp: U.lerp(4, 14, R()), s: U.lerp(0.6, 1.8, R()), ph: R() * TAU }));
         wisps = night ? Array.from({ length: preview ? 2 : 6 }, () => ({ x: R() * W, y: H * U.lerp(0.3, 0.8, R()), r: U.lerp(60, 140, R()), sp: U.lerp(6, 14, R()), ph: R() * TAU })) : [];
@@ -311,7 +311,7 @@ export function LibraryScene(W, H, opts) {
     const V: any = {};
     setup();
 
-    function flame(g, x: number, y: number, s: number, t, ph: number) {
+    function flame(g: CanvasRenderingContext2D, x: number, y: number, s: number, t: number, ph: number) {
         const fl = 0.85 + 0.15 * Math.sin(t * 13 + ph) * Math.sin(t * 7.3 + ph * 2);
         g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.75 * fl;
         g.drawImage(glowSprite, x - 36 * s, y - 40 * s, 72 * s, 72 * s);
@@ -319,7 +319,7 @@ export function LibraryScene(W, H, opts) {
         g.fillStyle = "#ffb84a"; g.beginPath(); g.ellipse(x + Math.sin(t * 9 + ph) * 0.8 * s, y - 5 * s * fl, 2.8 * s, 6 * s * fl, 0, 0, TAU); g.fill();
         g.fillStyle = "#fff6d8"; g.beginPath(); g.ellipse(x, y - 3.5 * s, 1.2 * s, 2.6 * s, 0, 0, TAU); g.fill();
     }
-    function flyingBook(g, x: number, y, s, t, col) {
+    function flyingBook(g: CanvasRenderingContext2D, x: number, y: number, s: number, t: number, col: string) {
         const flap = Math.sin(t * 9) * 0.9;
         g.save(); g.translate(x, y); g.scale(s, s);
         for (const side of [-1, 1]) {
@@ -333,7 +333,7 @@ export function LibraryScene(W, H, opts) {
         g.fillStyle = mix(col, "#000000", 0.35); g.fillRect(-2, -13, 4, 26);
         g.restore();
     }
-    function ghost(g, x: number, y, s, t, a: number) {
+    function ghost(g: CanvasRenderingContext2D, x: number, y: number, s: number, t: number, a: number) {
         g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = a;
         Worlds.glow(g, 0, 0, 60, "#b6ffe0", 0.35);
         const gg = g.createLinearGradient(0, -34, 0, 26); gg.addColorStop(0, "#f4f6ff"); gg.addColorStop(1, "rgba(220,230,255,.4)");
@@ -349,8 +349,8 @@ export function LibraryScene(W, H, opts) {
     }
 
     return {
-        resize(w, h) { W = w; H = h; setup(); },
-        draw(g, t, dt, inp) {
+        resize(w: number, h: number) { W = w; H = h; setup(); },
+        draw(g: CanvasRenderingContext2D, t: number, dt: number, inp) {
             const px = inp.px || 0, ox = -M - px * 5;
             g.drawImage(room, ox, 0);
             // the clock: its pendulum swinging, its hands

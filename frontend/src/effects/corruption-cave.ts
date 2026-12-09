@@ -14,8 +14,8 @@ Corruption.extend(kit => {
     const note = (f: number, d = 0.2, v = 0.06, t = 0, type = "sine") => Sound.tone({ t, f, d, v, type });
     const thud = (v = 0.14, t = 0) => Sound.tone({ t, f: 110, f2: 45, d: 0.25, v, type: "sine" });
     const clink = (f: number, v = 0.05, t = 0) => { Sound.tone({ t, f, d: 0.3, v, type: "sine" }); Sound.tone({ t, f: f * 2.76, d: 0.1, v: v * 0.4, type: "sine" }); };
-    const embers = (el, n = 14) => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n, colors: ["#fff1a0", "#ff8a2a", "#c8301a"], shape: "spark", speed: [60, 220], gravity: 300, life: [0.4, 0.8], size: [2, 4], glow: true }); };
-    const shards = (el, n = 14) => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n, colors: ["#e0faff", "#7fd8ff", "#b48cff"], shape: "star", speed: [80, 260], gravity: 260, life: [0.4, 0.9], size: [2, 5] }); };
+    const embers = (el: HTMLElement, n = 14) => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n, colors: ["#fff1a0", "#ff8a2a", "#c8301a"], shape: "spark", speed: [60, 220], gravity: 300, life: [0.4, 0.8], size: [2, 4], glow: true }); };
+    const shards = (el: HTMLElement, n = 14) => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n, colors: ["#e0faff", "#7fd8ff", "#b48cff"], shape: "star", speed: [80, 260], gravity: 260, life: [0.4, 0.9], size: [2, 5] }); };
     const looseSet = () => new Set(kit.looseCells().map(([r, c]) => key(r, c)));
     const looseIn = (cells, loose: Set<unknown>) => cells.filter(([r, c]) => loose.has(key(r, c)));
     const words = () => [...g().puzzle.across, ...g().puzzle.down].map(e => Game.cellsOf(e));
@@ -33,7 +33,7 @@ Corruption.extend(kit => {
         for (const [r, c] of hit) { const el = kit.cellAt(r, c); if (el) embers(el, 10); }
     }
     // follow one pointer from press to release
-    function grip(el, { down, move, up }) {
+    function grip(el: HTMLElement, { down, move, up }) {
         let held = false;
         el.addEventListener("pointerdown", e => {
             e.preventDefault(); e.stopPropagation();
@@ -48,7 +48,7 @@ Corruption.extend(kit => {
         el.addEventListener("click", e => e.stopPropagation());
         el.addEventListener("contextmenu", e => e.preventDefault());
     }
-    const keys = (el, fn) => el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); fn(); } });
+    const keys = (el: HTMLElement, fn) => el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); fn(); } });
     const piece = (tag: string, cls: string, props) => { const el = U.el(tag, { class: "rw-piece " + cls, ...props }); kit.layer().appendChild(el); return el; };
 
     // ---- the pictures ----
@@ -309,7 +309,7 @@ Corruption.extend(kit => {
     };
     // the vein itself: a crooked seam of magma that runs down through the squares it burns, forking as it goes
     function crack(targets) {
-        const at = targets.map(([r, c]) => kit.cellAt(r, c)).filter(Boolean).map(el => U.center(el));
+        const at = targets.map(([r, c]) => kit.cellAt(r, c)).filter(Boolean).map((el: HTMLElement) => U.center(el));
         if (!at.length || still() || !Spells.kit) return;
         const board = document.getElementById("board").getBoundingClientRect(), path = [], forks = [];
         const stops = [{ x: at[0].x + U.rand(-30, 30), y: board.top - 6 }, ...at, { x: at[at.length - 1].x + U.rand(-30, 30), y: board.bottom + 6 }];
@@ -322,7 +322,7 @@ Corruption.extend(kit => {
             }
         });
         path.push(stops[stops.length - 1]);
-        Spells.kit.add({ life: 1.5, draw(ctx, k) {
+        Spells.kit.add({ life: 1.5, draw(ctx, k: number) {
             const upto = Math.max(2, Math.ceil(Math.min(1, k * 2.6) * path.length));
             ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.globalAlpha = k > 0.65 ? (1 - k) / 0.35 : 1;
             for (const [colour, wide] of [["rgba(255,90,31,.35)", 22], ["#5a1404", 11], ["#ff7a1f", 6.5], ["#fff1b0", 2]]) {
@@ -366,7 +366,7 @@ Corruption.extend(kit => {
                 return best.slice(0, kit.level() >= 3 ? 5 : 4);
             },
             land(targets) {
-                targets.forEach((c, n) => Sound.tone({ t: n * 0.09, f: 900 - n * 130, f2: 300 - n * 30, d: 0.16, v: 0.06, type: "triangle" }));
+                targets.forEach((c, n: number) => Sound.tone({ t: n * 0.09, f: 900 - n * 130, f2: 300 - n * 30, d: 0.16, v: 0.06, type: "triangle" }));
                 thud(0.18, targets.length * 0.09);
                 crack(targets);
                 wipe(targets);
@@ -375,14 +375,14 @@ Corruption.extend(kit => {
         // Cave Echo: the walls say one of your words back to front
         echo: {
             min: 2,
-            aim() { const loose = looseSet(); return words().map(cs => looseIn(cs, loose)).filter(cs => cs.length >= 2 && cs.some(([r, c], n) => { const [y, x] = cs[cs.length - 1 - n]; return g().letters[r][c] !== g().letters[y][x]; })).sort((a, b) => b.length - a.length)[0] || []; },
+            aim() { const loose = looseSet(); return words().map(cs => looseIn(cs, loose)).filter(cs => cs.length >= 2 && cs.some(([r, c], n: number) => { const [y, x] = cs[cs.length - 1 - n]; return g().letters[r][c] !== g().letters[y][x]; })).sort((a, b) => b.length - a.length)[0] || []; },
             land(targets) {
                 const cs = looseIn(targets, looseSet());
                 if (cs.length < 2) return;
                 const was = cs.map(([r, c]) => g().letters[r][c]);
                 [0, 0.22, 0.44].forEach((t, n) => { clink(587, 0.08 / (n + 1), t); clink(440, 0.07 / (n + 1), t + 0.1); });
-                settle(cs.map(([r, c], n) => [r, c, was[cs.length - 1 - n]]).filter(([, , ch], n) => ch !== was[n]));
-                cs.forEach((to, n) => glide(to, cs[cs.length - 1 - n], 750));
+                settle(cs.map(([r, c], n: number) => [r, c, was[cs.length - 1 - n]]).filter(([, , ch], n: number) => ch !== was[n]));
+                cs.forEach((to, n: number) => glide(to, cs[cs.length - 1 - n], 750));
             }
         },
         // Crystal Bloom: one letter flowers over the letters around it
@@ -429,7 +429,7 @@ Corruption.extend(kit => {
     };
 
     // ---- the omen: it wanders the page. Keep the pointer on it until it cools to stone ----
-    function omen(el, p, done) {
+    function omen(el: HTMLElement, p, done) {
         const need = 1100, tip = "Keep your pointer on it until it turns to stone";
         el.querySelector("b").textContent = "";
         el.classList.add("cc-chill");
@@ -438,7 +438,7 @@ Corruption.extend(kit => {
         const hop = () => `translate(${U.rand(-0.16, 0.16) * wide}px, ${U.rand(-0.14, 0.14) * wide}px)`;
         const wander = still() ? null : el.animate([{ transform: "none" }, { transform: hop() }, { transform: hop() }, { transform: hop() }], { duration: 4200, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
         let at = null, cool = 0, last = performance.now(), on = false;
-        const move = e => { at = { x: e.clientX, y: e.clientY }; };
+        const move = (e: PointerEvent) => { at = { x: e.clientX, y: e.clientY }; };
         const lift = e => { if (e.pointerType !== "mouse") at = null; };
         el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (err) { /* a made-up pointer */ } move(e); });
         el.addEventListener("click", e => { e.stopPropagation(); if (cool < need) kit.note(tip, "bad"); });

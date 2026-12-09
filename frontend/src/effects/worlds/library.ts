@@ -20,17 +20,17 @@ export function startWorldLibrary() {
     // The board: a keepsake in each typed square; finished words underlined in wavy ink
     // ---------------------------------------------------------------------------------------------
     const KEEPSAKES = [
-        r => `<path d="M0 -.07C.05 -.01 .06 .03 .04 .055C.02 .08 -.02 .08 -.04 .055C-.06 .03 -.05 -.01 0 -.07Z" class="lb-ink"/><circle cx="-.015" cy=".035" r=".012" fill="rgba(255,255,255,.5)"/>`,
+        (r) => `<path d="M0 -.07C.05 -.01 .06 .03 .04 .055C.02 .08 -.02 .08 -.04 .055C-.06 .03 -.05 -.01 0 -.07Z" class="lb-ink"/><circle cx="-.015" cy=".035" r=".012" fill="rgba(255,255,255,.5)"/>`,
         r => `<path d="M-.03 -.08H.03V.07L0 .045L-.03 .07Z" fill="${["#c0392b", "#2e6db4", "#2f8a4a"][Math.floor(r(1) * 3)]}"/>`,
-        r => `<circle cx="-.045" r=".028" fill="none" stroke="#c99a2e" stroke-width=".016"/><path d="M-.017 0H.07M.045 0V.025M.06 0V.02" stroke="#c99a2e" stroke-width=".016" fill="none"/>`,
-        r => `<path d="M-.07 .07Q-.02 -.02 .07 -.08Q.04 .01 -.04 .05Z" fill="#f4ead0" stroke="#7a6a50" stroke-width=".008"/><path d="M-.07 .07L.04 -.05" stroke="#7a6a50" stroke-width=".008"/>`,
-        r => `<circle r=".055" fill="#a8222e"/><circle r=".034" fill="none" stroke="rgba(255,200,200,.5)" stroke-width=".008"/><path d="M-.012 -.016L.012 .016M.012 -.016L-.012 .016" stroke="rgba(255,200,200,.6)" stroke-width=".008"/>`,
-        r => `<path d="M0 -.06L.017 -.02L.06 -.018L.027 .01L.037 .052L0 .03L-.037 .052L-.027 .01L-.06 -.018L-.017 -.02Z" fill="#e8b830" stroke="#a87a10" stroke-width=".006"/>`
+        (r) => `<circle cx="-.045" r=".028" fill="none" stroke="#c99a2e" stroke-width=".016"/><path d="M-.017 0H.07M.045 0V.025M.06 0V.02" stroke="#c99a2e" stroke-width=".016" fill="none"/>`,
+        (r) => `<path d="M-.07 .07Q-.02 -.02 .07 -.08Q.04 .01 -.04 .05Z" fill="#f4ead0" stroke="#7a6a50" stroke-width=".008"/><path d="M-.07 .07L.04 -.05" stroke="#7a6a50" stroke-width=".008"/>`,
+        (r) => `<circle r=".055" fill="#a8222e"/><circle r=".034" fill="none" stroke="rgba(255,200,200,.5)" stroke-width=".008"/><path d="M-.012 -.016L.012 .016M.012 -.016L-.012 .016" stroke="rgba(255,200,200,.6)" stroke-width=".008"/>`,
+        (r) => `<path d="M0 -.06L.017 -.02L.06 -.018L.027 .01L.037 .052L0 .03L-.037 .052L-.027 .01L-.06 -.018L-.017 -.02Z" fill="#e8b830" stroke="#a87a10" stroke-width=".006"/>`
     ];
     const board = Worlds.decoBoard({
         id: "lb",
         mark: r => KEEPSAKES[Math.floor(r(0) * KEEPSAKES.length)](r),
-        word(entry, cells, rnd, g, across) {
+        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
             const [r0, c0] = cells[0], len = cells.length;
             let d = "";
             const steps = len * 4;
@@ -46,7 +46,7 @@ export function startWorldLibrary() {
             FX.burst({ x: p.x, y: p.y, n: 6, colors: dark() ? ["#b6ffe0", "#e0d0ff"] : ["#2a1a10", "#4a3020"], shape: "circle", speed: [30, 110], gravity: dark() ? -60 : 260, life: [0.35, 0.6], size: [1.5, 3] });
         },
         wordDone(entry, cells) {
-            cells.forEach(([r, c], i) => setTimeout(() => {
+            cells.forEach(([r, c], i: number) => setTimeout(() => {
                 const cell = Game.cellEl(r, c);
                 if (!cell) return;
                 const p = U.center(cell);
@@ -101,7 +101,7 @@ export function startWorldLibrary() {
             if (c.skipped) return;
             const cells = [...boardEl.querySelectorAll(".cell:not(.block)")];
             const run = animate(cells, { rotateY: [0, 360] }, { duration: 0.7, delay: stagger(0.025), ease: "easeInOut" });
-            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach(el => { el.style.transform = ""; }); });
+            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach((el: HTMLElement) => { el.style.transform = ""; }); });
         }).catch(() => null);
         FX.flash(dark() ? "#d8c8ff" : "#fff6dc", 450, 0.55);
         FX.ring({ x: cx, y: cy, color: dark() ? "#b6ffe0" : "#c99a2e", r1: Math.max(W, H) * 0.6, dur: 1.1, width: 14, glow: dark() });
@@ -137,7 +137,7 @@ export function startWorldLibrary() {
     // ---------------------------------------------------------------------------------------------
     // The mascot: Boo, a ghost librarian in round glasses
     // ---------------------------------------------------------------------------------------------
-    function drawBoo(g, s) {
+    function drawBoo(g: CanvasRenderingContext2D, s) {
         const happy = s.mood === "happy", wow = s.mood === "wow", sad = s.mood === "sad";
         g.save();
         g.translate(80, 78 + Math.sin(s.t * 2) * 5 - s.hop * 10);
@@ -207,7 +207,7 @@ export function startWorldLibrary() {
         streak: () => [69, 74, 77, 81, 86].forEach((n, i) => box(i * 0.07, n, 0.05)),
         achievement: () => { [74, 78, 81, 86].forEach((n, i) => box(i * 0.08, n, 0.05)); tone({ t: 0.35, f: 400, f2: 600, type: "sine", d: 0.6, v: 0.05, vib: 15 }); },
         title: () => { sounds.flutter(); [62, 69, 74, 77].forEach((n, i) => box(0.3 + i * 0.1, n, 0.05)); },
-        tile: i => box(0, 74 + (i % 8) * 2, 0.04),
+        tile: (i: number) => box(0, 74 + (i % 8) * 2, 0.04),
         start: () => { tone({ f: 300, f2: 520, type: "sine", d: 0.9, v: 0.07, vib: 16, echo: 0.3 }); [62, 69, 74, 77, 81].forEach((n, i) => box(0.3 + i * 0.08, n, 0.05)); },
         select: () => box(0, 86, 0.03),
         nav: () => noise({ type: "bandpass", f: 1000, f2: 2200, d: 0.3, v: 0.06, q: 0.9 }),
