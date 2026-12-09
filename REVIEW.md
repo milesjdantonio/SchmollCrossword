@@ -487,3 +487,11 @@ I built in code, closer to metal but not a real player.
 - Choices: "Heart of the Volcano" is now phase 1's title, as you wrote it (it was phase 5's). Your descriptions call
   phases 2 and 3 final; the game keeps all five. Phase 4 resolves in D major and then sinks back into dread before it
   repeats, since a boss song has to loop. Loud impacts are drums, timpani and low booms.
+
+## Overnight answers (added by the corruption session)
+
+**"What is the combo for today?"** There is no combo for today; the combo is a boss-fight thing, not a daily. Rules, from `onWord` / `COMBO_GAP` in campaign.js:
+- It counts RIGHT words you finish in a boss fight, once per word (retyping an erased right word does not count again).
+- A word extends the combo if it comes within 15 seconds of your last right word; after 15 seconds the combo starts again at 1 (the chip counts the seconds down).
+- Lucky Rainbow keeps it going (+2 and no time limit for 30 s); Combo Breaker (a boss move) resets it to 1 and stops it for its duration; Wilt and Vent reset it to 0.
+- What it does today: a bigger burst and hit sound per step, the chip, a best-combo line in the results, the Combo King achievement (x5) and the Vent ability (spends the combo as heat: up to 10 letters off the boss board). It does not change damage. A plan to make it delay the boss attacks, and widen the window on big boards, is in PROGRESS.md and is not built.
