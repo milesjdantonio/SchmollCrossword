@@ -420,7 +420,7 @@ class LeaderboardControllerTest {
             int[] shape = WeeklyController.shape(day);
             assertTrue(shape != null && shape[0] == 11 && shape[1] > 70, "no weekly puzzle for " + day);
         }
-        String served = new WeeklyController().weekly("2026-12-04", LocalDate.of(2026, 12, 4));
+        String served = new WeeklyController(0).weekly("2026-12-04", LocalDate.of(2026, 12, 4));
         assertTrue(served.startsWith("{\"week\":\"2026-11-29\",") && served.contains("\"across\""));
     }
 }

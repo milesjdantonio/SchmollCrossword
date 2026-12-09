@@ -129,7 +129,8 @@ hear them, so all I have is measurements.
       filter catches listed words only, so rude clues in ordinary words can get through; that's what Report is for.
 
 - [ ] **Puzzle of the Week:** the wide tile under Home's weekly quests. An 11x11 every Sunday, with its own board under Stats >
-      World Leaderboard > Weekly Puzzle. 30 are made (through the week of June 20, 2027); ask for more before then.
+      World Leaderboard > Weekly Puzzle. 30 are made (through the week of June 20, 2027). After that the server writes
+      each week's itself with your API key (one paid call a week, a few cents); that part has never run for real.
       Choices I made that you can change: 10 points a square, no streak or daily points, and a finished-late week is
       practice.
 
