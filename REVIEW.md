@@ -584,3 +584,9 @@ I built in code, closer to metal but not a real player.
   the same in web/js/campaign.js (drift fingerprint updated).
 - Not checked: **not tried in a browser**. It needs the Java server with real boss boards; only a human run (lose in
   phase 3, press Restart Phase 3) can say how it looks and plays. The unit test covers the logic only.
+
+### Clue variety, round 2 (secret worlds)
+- 5,323 of 24,164 secret-world clues were one word (22%). The 60 most-repeated one-word clues (GEE "Golly!" 39×, RUE Regret 35×, WEE Tiny 32×, …) now rotate through 3-5 multi-word alternatives each plus the original, so about 800 were swapped across 544 puzzles; roughly 4,500 one-word clues remain.
+- Left alone on purpose: one-word clues in vague/rare/harder-clues.tsv (the harder tier for expert and secret worlds is meant to be short and oblique, e.g. Scull, Schuss, Wapiti), "?" clues, and anything outside the top 60.
+- Dropped by the tests: "Went into hiding" (HID), "Go with, as an option" (OPT), "Gooey mess" (GOO) reveal the answer as a word root.
+- Green: `node --test src/test/js/`, ShippedPuzzlesTest, ClueQualityTest, ClueWriterTest.
