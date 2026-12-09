@@ -511,3 +511,14 @@ I built in code, closer to metal but not a real player.
 - Java: added `web/error/404.html` and `5xx.html` (Spring Boot serves these from `static/error/` by itself): message plus Home, Campaign and (5xx) Try Again. `render.yaml` gets a no-cache header for `/error/*` (a test requires one per web/ folder).
 - Service worker: any page address opened with no connection now shows the kept game page instead of the browser's own offline page.
 - Left alone on purpose: inline form messages in Account/Maker/Friends (the form is right there to resubmit) and Home/app-shell screens (coordinator's pass).
+
+## Fairness in the 5-phase bosses (2026-12-09, decided overnight)
+
+- Done: in phases 4 and 5 the boss's catch-up when you lead is capped at +27% speed (was +45%), so the long fights
+  don't snowball against a player who has come a long way. Phases 1-3 are unchanged. This changes `CATCH_UP` in
+  campaign.ts only (web/js is untouched), so old-against-new comparisons of 5-phase fights now differ on purpose.
+- Not built: a checkpoint or "a lost phase restarts only that phase, right words kept" (PROGRESS.md says not built).
+  It needs the fight to start at a chosen phase, a saved phase, and a results card that says so. Suggested rule:
+  checkpoint after phase 3 is wrong; restart at the phase you lost on, keep that phase's right words (like the Daily
+  Boss), start with an empty meter. Needs your say before it is built.
+- Not checked: how the new cap plays. Only a human run of the Void's phases 4 and 5 can say.

@@ -2470,7 +2470,8 @@ export function startCampaign() {
         return i < 0 ? 0 : i + (sec ? 1 : 0);
     }
     // the boss pushes harder when it's behind: up to +45% speed when you lead by 35% of the board
-    const CATCH_UP = lead => 1 + Math.min(0.45, Math.max(0, lead - 0.08) * 1.6);
+    // (in the last two phases of a long fight it presses less: the player has already come a long way)
+    const CATCH_UP = (lead, phase = 1) => 1 + Math.min(phase >= 4 ? 0.27 : 0.45, Math.max(0, lead - 0.08) * 1.6);
     // the boss gets ENRAGED when you've done 2.5 times as much of your board as it has of its own (once you've done at
     // least 15%, so the first few letters don't set it off)
     const RAGE_RATIO = 2.5, RAGE_FLOOR = 0.15;
@@ -3154,7 +3155,7 @@ export function startCampaign() {
         if (b.crash > 0) return b.crash > 12 ? 2 : 0;                       // Sugar Crash: 3s at double speed, then nothing
         if (b.stutter > 0 && b.stutter % 3 > 1.9) return 0;                   // Pollen Puff: a sneeze every 3 seconds
         if (b.hypno > 0 && performance.now() - lastKeyAt < 1000) return 0;   // Juggling Act: it watches you type
-        let s = f.rate * (f.enraged ? f.th.rageSpeed : CATCH_UP(f.lead)) * (b.haste > 0 ? 2 : 1);
+        let s = f.rate * (f.enraged ? f.th.rageSpeed : CATCH_UP(f.lead, f.phase)) * (b.haste > 0 ? 2 : 1);
         if (b.slow > 0) s *= 0.33;
         if (b.quick > 0) s /= 1 + 0.18 * (f.quickN || 0);                    // Quicksand: slower with every letter
         if (f.buff.sandclock > 0) s *= 1 - Math.min(0.6, 0.1 * (f.sandStreak || 0));   // Sand Clock: your streak slows it

@@ -389,13 +389,14 @@ const crosses = (a: Word, b: Word) => a.cells.some(s => b.cells.some(t => key(..
 const unfinished = (host: Host) => host.words().filter(w => !isComplete(host, w));
 
 // ---- Sir Squall: the clues blow away as paper planes ----
-export const CALLED_BACK = 2;
+export const CALLED_BACK = 2, BLOWN = 8;
 function leaves({ host, random, happened }: Setup): Effect {
   let gone: string[] = [];
   const back = (id: string) => { gone = gone.filter(g => g !== id); };
   return {
     ...base,
-    start() { gone = shuffled(unfinished(host).map(w => w.id), random); },
+    // (only some blow away: sixteen planes would cover the screen)
+    start() { gone = shuffled(unfinished(host).map(w => w.id), random).slice(0, BLOWN); },
     click(id) { back(id); },
     word(word) {
       back(word.id);
