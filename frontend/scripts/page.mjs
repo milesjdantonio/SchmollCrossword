@@ -69,6 +69,7 @@ const EFFECTS = {
     "js/trail-acts.js": "window.TrailActs = window.__slots.startTrailActs();",
     "js/board-shows.js": "window.BoardShows = window.__slots.startBoardShows();",
     "js/corruption.js": "window.Corruption = window.__slots.startCorruption();",
+    "js/corruption-rift.js": "window.__slots.startCorruptionRift();",
     "js/corruption-dunes.js": "window.__slots.startCorruptionDunes();",
     "js/corruption-hollow.js": "window.__slots.startCorruptionHollow();",
     "js/corruption-atlantis.js": "window.__slots.startCorruptionAtlantis();",

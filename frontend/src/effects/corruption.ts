@@ -10,7 +10,7 @@
 //     your letters, in the world's own way. The square is marked like a boss's hit, so clicking it puts the letter back
 //   - the boss casts SPELLS: it winds up (the squares it aims at glow, an omen appears over the board) and unless you
 //     click the omen in time it lands: it erases letters, turns right ones wrong, scrambles a word, or does the world's own
-//     thing (wipes a line, burns lines)
+//     thing
 //   - at 100% the level is lost (try again with a new puzzle)
 // Each world has its own window, colours, tricks, spells, lines and balance (THEMES); later worlds are harder.
 //   Corruption.start({ key, seed, level, par, entries, onLose, world })   .stop()   .pause()   .win() -> the highest it got
@@ -89,8 +89,8 @@ export function startCorruption() {
     // ---------------------------------------------------------------------------------------------------------
     // Each world's theme: its meter, tricks (per level), spells (per level), seep, balance, effects and lines
     //   Each world's tricks, spells and seep are its own (corruption.test.mjs checks it):
-    //     rift      the engine's own: a falling feather, a false letter, a glare, chains, a seal and fading light; spells
-    //               that wipe, corrupt, scramble and strike a line; seep corrupt
+    //     rift      the engine's feather (drift), whisper and seal, its corrupt spell and seep; and in
+    //               js/corruption-rift.js: unscramble, weigh and connect; spells starfall, prophecy and schism
     //     hollow    all its own, in js/corruption-hollow.js: shoot, rub, balance, follow and hold still; spells flicked
     //               away; seep tumble
     //     atlantis  all its own, in js/corruption-atlantis.js: search, count, ease, spot and fill; spells ringed; seep eddy
@@ -103,27 +103,27 @@ export function startCorruption() {
     const THEMES = {
         rift: {
             label: "Corruption", loseTitle: "The Rift Took Over", loseKicker: "CORRUPTED", lossText: "The rift took over. Try again with a new puzzle.",
-            loseNote: "Finish words to push the corruption back, and fight off the angel's tricks: catch the feather, click away the whisper, break the seal and the chains, and click its eye when it glares.",
-            eyeLabel: "The Cursed Angel is watching. Click its eye to shut out a glare",
+            loseNote: "Finish words to push the corruption back, and fight off the angel's tricks: catch the feather, click away the whisper, break the seal, unscramble the holy word, weigh the heart, relight the stars, and click each spell's omen.",
+            eyeLabel: "The Cursed Angel is watching",
             balance: { rate: 60, words: 70, wrong: 0.9, cast: 1.5, counter: 2.5, landed: 3, every: [19, 17, 15, 13], spellEvery: [30, 26, 23, 20], windup: [3.4, 3.1, 2.8, 2.6], hits: [1, 2, 2, 2], seep: [16, 5] },
-            levels: [["feather", "whisper", "glare", "chain"], ["feather", "whisper", "glare", "chain", "seal"], ["feather", "whisper", "glare", "chain", "seal", "dim"], ["feather", "whisper", "glare", "chain", "seal", "dim"]],
+            levels: [["feather", "whisper", "verse", "weigh"], ["feather", "whisper", "verse", "weigh", "seal"], ["feather", "whisper", "verse", "weigh", "seal", "stars"], ["feather", "whisper", "verse", "weigh", "seal", "stars"]],
             tricks: {
                 feather: { type: "drift", dir: "down", cls: "rw-feather", art: FEATHER, name: "A Black Feather", tip: "Click the feather", cost: 5, ms: 8000, colors: ["#1c1230", "#9b6bff", "#ffffff"] },
                 whisper: { type: "whisper", cls: "rw-whisper", name: "The Angel Whispers", tip: "Click the false letter", cost: 5, ms: 10000 },
-                glare: { type: "glare", cls: "rw-glare", name: "Blinding Glare", tip: "Click the eye", cost: 4, ms: 7000 },
-                chain: { type: "chain", cls: "rw-chained", hits: 2, name: "Golden Chains", tip: "Click the clue 2×", cost: 4, ms: 10000 },
+                verse: { type: "verse", name: "A Scrambled Verse", tip: "Tap the letters in order to set the word right", cost: 4, ms: 11000 },
+                weigh: { type: "weigh", name: "The Weighing", tip: "Choose feathers that weigh as much as the heart", cost: 4, ms: 13000 },
                 seal: { type: "seal", cls: "rw-seal", art: SEAL, hits: 3, name: "A Holy Seal", tip: "Click the seal 3×", cost: 5, ms: 12000 },
-                dim: { type: "dim", cls: "rw-dim", name: "The Light Fades", tip: "Finish a word", cost: 4, ms: 9000 }
+                stars: { type: "stars", name: "The Fallen Constellation", tip: "Touch the stars in order", cost: 4, ms: 11000 }
             },
-            spellLevels: [["smite", "corrupt"], ["smite", "corrupt", "scramble"], ["smite", "corrupt", "scramble", "judgment"], ["smite", "corrupt", "scramble", "judgment"]],
+            spellLevels: [["starfall", "corrupt"], ["starfall", "corrupt", "prophecy"], ["starfall", "corrupt", "prophecy", "schism"], ["starfall", "corrupt", "prophecy", "schism"]],
             spells: {
-                smite: { type: "erase", name: "Smite", tip: "Click the omen", omen: `<path d="M36 4 L16 36 L30 36 L24 60 L48 24 L33 24 Z" fill="#fff6d8" stroke="#c9902f" stroke-width="2.5" stroke-linejoin="round"/>` },
+                starfall: { type: "starfall", name: "Fallen Star", tip: "Click the omen: it strikes a square and its four corners", omen: `<path d="M6 6 L30 24 M16 4 L34 20 M4 18 L26 30" stroke="#c9a8ff" stroke-width="3.5" stroke-linecap="round"/><path d="M42 20 L47 34 L61 37 L50 46 L53 60 L41 52 L29 59 L33 46 L23 36 L37 34 Z" fill="#fff0b8" stroke="#8a5a1a" stroke-width="2.5" stroke-linejoin="round"/>` },
                 corrupt: { type: "corrupt", name: "Corrupting Touch", tip: "Click the omen", omen: `<path d="M32 8 C44 20 50 30 44 42 C40 52 24 52 20 42 C14 30 20 20 32 8 Z" fill="#6b3fd6" stroke="#2a0f5a" stroke-width="2.5"/><circle cx="28" cy="36" r="4" fill="#e3c8ff"/><circle cx="38" cy="30" r="2.5" fill="#e3c8ff"/>` },
-                scramble: { type: "scramble", name: "The Trumpet", tip: "Click the omen", omen: `<path d="M6 30 L30 30 Q44 30 54 16 L58 16 L58 48 L54 48 Q44 34 30 34 L6 34 Z" fill="#ffd06b" stroke="#8a5a1a" stroke-width="2.5" stroke-linejoin="round"/>` },
-                judgment: { type: "line", name: "Judgment", tip: "Click the omen", omen: `<path d="M24 22 L14 62 L50 62 L40 22 Z" fill="#fff6d8" opacity=".75"/><path d="M29 22 L26 62 L38 62 L35 22 Z" fill="#ffffff"/><ellipse cx="32" cy="16" rx="20" ry="7" fill="none" stroke="#ffd06b" stroke-width="5"/><ellipse cx="32" cy="16" rx="20" ry="7" fill="none" stroke="#fff6d8" stroke-width="1.5"/>` }
+                prophecy: { type: "prophecy", name: "False Prophecy", tip: "Click the omen: it writes lies in your empty squares", omen: `<path d="M14 10 H46 Q54 10 54 18 V52 Q54 58 48 58 H18 Q10 58 10 50 V18 Q10 10 18 10 Z" fill="#f4e6c2" stroke="#6a4a14" stroke-width="2.5"/><path d="M18 20 H44 M18 29 H40" stroke="#9a7a3a" stroke-width="2.5" stroke-linecap="round"/><path d="M26 40 Q26 34 32 34 Q39 34 38 40 Q37 43 32 45 V48" fill="none" stroke="#6b3fd6" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="54" r="2.6" fill="#6b3fd6"/>` },
+                schism: { type: "schism", name: "Schism", tip: "Click the omen: it tears out letters where words cross", omen: `<path d="M24 4 H40 V24 H60 V40 H40 V60 H24 V40 H4 V24 H24 Z" fill="#e8c66a" stroke="#6a4a14" stroke-width="2.5" stroke-linejoin="round"/><path d="M40 4 L30 22 L40 30 L24 40 L32 48 L26 60" fill="none" stroke="#2a0f5a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>` }
             },
             seep: "corrupt", seepSays: ["The corruption changed one of your letters", "The corruption swapped two of your letters"],
-            fx: { burst: ["#fff6d8", "#ffd06b", "#ffffff"], dark: ["#6b3fd6", "#e3c8ff", "#1c1230"], shape: "star", tendril: ["rgba(107,63,214,.35)", "#9b6bff", "#e3c8ff"], shaft: "255,252,236", shaftEdge: "255,214,120", flash: "#7a3cff" },
+            fx: { burst: ["#fff6d8", "#ffd06b", "#ffffff"], dark: ["#6b3fd6", "#e3c8ff", "#1c1230"], shape: "star", tendril: ["rgba(107,63,214,.35)", "#9b6bff", "#e3c8ff"], flash: "#7a3cff" },
             sfx: "rift",
             lines: {
                 start: ["I'll take your words one by one.", "Let's see how long your light lasts.", "Write, little writer. I'm watching."], back: "Back again? The rift remembers.",
@@ -155,7 +155,7 @@ export function startCorruption() {
                 mirror: { type: "mirror", name: "Looking Glass", tip: "Flick it away: it turns a word back to front", omen: `<ellipse cx="32" cy="34" rx="27" ry="20" fill="#2f6f86" stroke="#c9f0f6" stroke-width="3"/><ellipse cx="32" cy="34" rx="17" ry="11" fill="none" stroke="#8fd0e8" stroke-width="2"/><path d="M12 42 L18 24 L24 42 M14 36 H22 M52 42 L46 24 L40 42 M50 36 H42" fill="none" stroke="#fff6e6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 12 V56" stroke="#ffd36b" stroke-width="2.5" stroke-dasharray="4 4"/>` }
             },
             seep: "tumble",
-            fx: { burst: ["#e3a35a", "#c8681c", "#ffd36b"], dark: ["#6e4429", "#9dbf4a", "#3a2a14"], shape: "leaf", tendril: ["rgba(110,68,41,.4)", "#b9773e", "#ffd36b"], shaft: "255,226,170", shaftEdge: "200,130,60", flash: "#c8681c" },
+            fx: { burst: ["#e3a35a", "#c8681c", "#ffd36b"], dark: ["#6e4429", "#9dbf4a", "#3a2a14"], shape: "leaf", tendril: ["rgba(110,68,41,.4)", "#b9773e", "#ffd36b"], flash: "#c8681c" },
             sfx: "hollow",
             lines: {
                 start: ["Mine. Mine. Those letters are MINE.", "Ooh, shiny words. I'll take those.", "Don't mind me. Just counting my nuts."], back: "You came back? More for the hoard!",
@@ -187,7 +187,7 @@ export function startCorruption() {
                 buoy: { type: "buoy", name: "Buoyancy", tip: "Draw a ring around it: it floats letters up their columns", omen: `<path d="M20 34 H28 V52 H36 V34 H44 L32 14 Z" fill="#8ff0e0" stroke="#0b3d3a" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 58 Q14 52 20 58 T32 58 T44 58 T56 58" fill="none" stroke="#bfe8ff" stroke-width="3" stroke-linecap="round"/><g fill="none" stroke="#e6fbff" stroke-width="2.5"><circle cx="13" cy="28" r="5"/><circle cx="51" cy="22" r="6"/><circle cx="50" cy="44" r="3"/></g>` }
             },
             seep: "eddy",
-            fx: { burst: ["#bfe8ff", "#ffffff", "#5fd0e8"], dark: ["#0b3d5e", "#3fa98a", "#e6fbff"], shape: "bubble", tendril: ["rgba(42,143,214,.35)", "#5fd0e8", "#e6fbff"], shaft: "220,248,255", shaftEdge: "95,208,232", flash: "#1c6a9a" },
+            fx: { burst: ["#bfe8ff", "#ffffff", "#5fd0e8"], dark: ["#0b3d5e", "#3fa98a", "#e6fbff"], shape: "bubble", tendril: ["rgba(42,143,214,.35)", "#5fd0e8", "#e6fbff"], flash: "#1c6a9a" },
             sfx: "atlantis",
             lines: {
                 start: ["Down here, the sea decides.", "Every word you write, the deep will press on.", "Welcome to my kingdom, surface-dweller."], back: "The tide brings you back to me.",
@@ -219,7 +219,7 @@ export function startCorruption() {
                 comb: { type: "comb", name: "The Sun's Comb", tip: "Drag the sun into the worm's window: it burns every other letter", omen: `<circle cx="32" cy="32" r="12" fill="#fff1a0" stroke="#e0a95f" stroke-width="2.5"/>${Array.from({ length: 12 }, (_, i) => { const a = i / 12 * Math.PI * 2; return `<path d="M${(32 + Math.cos(a) * 17).toFixed(1)} ${(32 + Math.sin(a) * 17).toFixed(1)} L${(32 + Math.cos(a) * 27).toFixed(1)} ${(32 + Math.sin(a) * 27).toFixed(1)}" stroke="#f6d48f" stroke-width="3.5" stroke-linecap="round"/>`; }).join("")}` }
             },
             seep: "pour", seepSays: ["A letter poured down its column", "A letter ran off with the sand"],
-            fx: { burst: ["#f6d48f", "#e0a95f", "#fff4c0"], dark: ["#a8743a", "#fff1a0", "#6a3e18"], shape: "circle", tendril: ["rgba(168,116,58,.4)", "#e0a95f", "#fff4c0"], shaft: "255,240,200", shaftEdge: "224,169,95", flash: "#c47f3e" },
+            fx: { burst: ["#f6d48f", "#e0a95f", "#fff4c0"], dark: ["#a8743a", "#fff1a0", "#6a3e18"], shape: "circle", tendril: ["rgba(168,116,58,.4)", "#e0a95f", "#fff4c0"], flash: "#c47f3e" },
             sfx: "dunes",
             lines: {
                 start: ["You walk on my back, little one.", "The sand hears every word you write.", "Sink with me."], back: "The dunes remember your footsteps.",
@@ -252,7 +252,7 @@ export function startCorruption() {
                 crystal: { type: "bloom", name: "Crystal Bloom", tip: "Rest your pointer on the flower: it copies one letter all around itself", omen: `${[0, 72, 144, 216, 288].map(a => `<path d="M32 32L24 18L32 3L40 18Z" fill="#b48cff" stroke="#2a1458" stroke-width="2.4" stroke-linejoin="round" transform="rotate(${a} 32 32)"/>`).join("")}<circle cx="32" cy="32" r="7" fill="#fff1a0" stroke="#2a1458" stroke-width="2.4"/>` }
             },
             seep: "warp",
-            fx: { burst: ["#ffb02e", "#ff6a1f", "#fff1a0"], dark: ["#8a1e08", "#ff6a1f", "#1a0804"], shape: "spark", tendril: ["rgba(200,64,26,.4)", "#ff6a1f", "#ffe08a"], shaft: "255,200,120", shaftEdge: "255,106,31", flash: "#ff5a1f" },
+            fx: { burst: ["#ffb02e", "#ff6a1f", "#fff1a0"], dark: ["#8a1e08", "#ff6a1f", "#1a0804"], shape: "spark", tendril: ["rgba(200,64,26,.4)", "#ff6a1f", "#ffe08a"], flash: "#ff5a1f" },
             sfx: "cave",
             lines: {
                 start: ["You've come too deep, little spark.", "Everything down here burns.", "Feel the heat rise."], back: "Back to the fire? Good.",
@@ -284,7 +284,7 @@ export function startCorruption() {
             },
             stopBy: "endtask",
             seep: "stutter",
-            fx: { burst: ["#f6ff3a", "#ffffff", "#23f0ff"], dark: ["#ff2a4d", "#8a1030", "#14020c"], shape: "pixel", tendril: ["rgba(255,42,77,.4)", "#23f0ff", "#f6ff3a"], shaft: "246,255,160", shaftEdge: "255,42,77", flash: "#ff2a4d" },
+            fx: { burst: ["#f6ff3a", "#ffffff", "#23f0ff"], dark: ["#ff2a4d", "#8a1030", "#14020c"], shape: "pixel", tendril: ["rgba(255,42,77,.4)", "#23f0ff", "#f6ff3a"], flash: "#ff2a4d" },
             sfx: "overdrive",
             lines: {
                 start: ["M0RE P0WER. Y0UR TURN T0 CRASH.", "I REMEMBER Y0U. THIS TIME I'M FASTER.", "L0ADING... Y0UR DEFEAT."], back: "REL0ADED? SO AM I.",
@@ -486,16 +486,6 @@ export function startCorruption() {
             tap(el, () => { burst(el, T.fx.burst); end(t, true); });
             Object.assign(t, { el, r, c, letter: fake });
         },
-        glare(t, i) { document.querySelector(".clues").classList.add(i.cls, "cw-cover"); },
-        chain(t, i) {
-            const items = [...document.querySelectorAll(".clues li")].filter(li => !li.classList.contains("done"));
-            const li = U.pick(items.length ? items : [...document.querySelectorAll(".clues li")]);
-            if (!li) return false;
-            li.classList.add(i.cls, "cw-bound");
-            t.li = li; t.hits = 0;
-            t.click = e => { e.preventDefault(); e.stopPropagation(); if (++t.hits >= (i.hits || 2)) { burst(li, T.fx.burst); end(t, true); } else U.restart(li, "rw-shake"); };
-            li.addEventListener("click", t.click, true);
-        },
         seal(t, i) {
             const mine = (Game.cellsOf(currentEntry()) || []).filter(([r, c]) => !g().letters[r][c]);
             const [r, c] = U.pick(mine.length ? mine : emptyCells());
@@ -504,15 +494,11 @@ export function startCorruption() {
             clicker(t, i, el, `${i.name}: click it ${i.hits} times`);
             Object.assign(t, { el, r, c });
         },
-        dim(t, i) { document.querySelector(".board-area").classList.add(i.cls, "cw-dimmed"); t.from = performance.now(); },
     };
     const FINISH = {
         drift(t) { if (t.el) t.el.remove(); },
         whisper(t) { if (t.el) t.el.remove(); },
-        glare(t, i) { document.querySelector(".clues").classList.remove(i.cls, "cw-cover"); },
-        chain(t, i) { if (t.li) { t.li.classList.remove(i.cls, "cw-bound"); t.li.removeEventListener("click", t.click, true); } },
         seal(t) { if (t.el) t.el.remove(); },
-        dim(t, i) { const a = document.querySelector(".board-area"); a.classList.remove(i.cls, "cw-dimmed"); (a as any).style.removeProperty("--dim"); },
     };
     function burst(el, colors) {
         const p = U.center(el);
@@ -555,19 +541,6 @@ export function startCorruption() {
             if (q >= 1) K().haloAt(ctx, b.x, b.y, 26, cols[1], fade);
         } });
     }
-    // a shaft of light (or sand, water) dropping onto a square
-    function shaft(el: HTMLElement, wide = 0.38) {
-        if (!el) return;
-        const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, core = T.fx.shaft, edge = T.fx.shaftEdge;
-        K().add({ life: 0.75, draw(ctx: CanvasRenderingContext2D, k: number) {
-            const drop = Math.min(1, k / 0.22), fade = k > 0.3 ? Math.max(0, 1 - (k - 0.3) / 0.7) : 1, bw = r.width * wide * fade;
-            ctx.globalCompositeOperation = "lighter";
-            const gr = ctx.createLinearGradient(x - bw, 0, x + bw, 0);
-            gr.addColorStop(0, `rgba(${edge},0)`); gr.addColorStop(0.5, `rgba(${core},${fade})`); gr.addColorStop(1, `rgba(${edge},0)`);
-            ctx.fillStyle = gr; ctx.fillRect(x - bw, 0, bw * 2, y * drop);
-            K().haloAt(ctx, x, y * drop, r.width * 0.9, `rgb(${core})`, fade);
-        } });
-    }
     // the passive seep: changes (or takes, or swaps) one of your letters, the world's way
     function seep() {
         const loose = looseCells(), st = g();
@@ -600,23 +573,11 @@ export function startCorruption() {
     function aim(type: string) {
         const loose = looseCells(), st = g();
         if (SPELLS[type]) return SPELLS[type].aim();
-        if (type === "erase") return loose.sort(() => Math.random() - 0.5).slice(0, 3);
-        if (type === "corrupt") return loose.filter(([r, c]) => st.letters[r][c] === st.puzzle.solution[r][c]).sort(() => Math.random() - 0.5).slice(0, 3);
-        if (type === "scramble") {
-            const opts = [...st.puzzle.across, ...st.puzzle.down].map(e => Game.cellsOf(e).filter(([r, c]) => loose.some(([r2, c2]) => r2 === r && c2 === c)))
-                .filter(cs => new Set(cs.map(([r, c]) => st.letters[r][c])).size >= 2);
-            return opts.length ? opts.sort((a, b) => b.length - a.length + Math.random() - 0.5)[0] : [];
-        }
-        const n = st.puzzle.size, lines = [];
-        // a line: the row or column with the most of your loose letters
-        for (let i = 0; i < n; i++) {
-            lines.push(loose.filter(([r]) => r === i));
-            lines.push(loose.filter(([, c]) => c === i));
-        }
-        return lines.sort((a, b) => b.length - a.length)[0] || [];
+        // corrupt: three of your right letters
+        return loose.filter(([r, c]) => st.letters[r][c] === st.puzzle.solution[r][c]).sort(() => Math.random() - 0.5).slice(0, 3);
     }
     function windUp() {
-        const options = lvl(T.spellLevels).filter((k) => k !== s.lastSpell).map((k: number) => [k, aim(T.spells[k].type)]).filter(([k, t]) => t.length >= (SPELLS[T.spells[k].type] ? SPELLS[T.spells[k].type].min : T.spells[k].type === "scramble" ? 2 : 1));
+        const options = lvl(T.spellLevels).filter((k) => k !== s.lastSpell).map((k: number) => [k, aim(T.spells[k].type)]).filter(([k, t]) => t.length >= (SPELLS[T.spells[k].type] ? SPELLS[T.spells[k].type].min : 1));
         if (!options.length) return;
         const [kind, targets] = U.pick(options), sp = T.spells[kind];
         s.lastSpell = kind;
@@ -678,41 +639,29 @@ export function startCorruption() {
             add(B().landed, `${sp.name} hit you · Click a marked square to put its letter back`);
             return;
         }
-        const p = s.pending, st = g(), sp = T.spells[p.kind], type = sp.type, line = type === "line";
+        // corrupt: right letters turn wrong
+        const p = s.pending, st = g(), sp = T.spells[p.kind];
         fizzle(false);
         const before = snapshot(), loose = new Set(looseCells().map(([r, c]) => r + "," + c));
-        const targets = p.targets.filter(([r, c]) => loose.has(r + "," + c));
-        let sets = [];
-        if (type === "erase" || line) sets = targets.map(([r, c]) => [r, c, ""]);
-        else if (type === "corrupt") sets = targets.filter(([r, c]) => st.letters[r][c] === st.puzzle.solution[r][c]).map(([r, c]) => [r, c, wrongFor(st.puzzle.solution[r][c])]);
-        else if (type === "scramble") {
-            const was = targets.map(([r, c]) => st.letters[r][c]);
-            let mixed = [...was].sort(() => Math.random() - 0.5);
-            if (mixed.every((ch, i) => ch === was[i])) mixed = was.slice(1).concat(was[0]);
-            sets = targets.map(([r, c], i: number) => [r, c, mixed[i]]).filter((x, i: number) => mixed[i] !== was[i]);
-        }
-        Game.setLetters(sets);
+        const targets = p.targets.filter(([r, c]) => loose.has(r + "," + c) && st.letters[r][c] === st.puzzle.solution[r][c]);
+        Game.setLetters(targets.map(([r, c]) => [r, c, wrongFor(st.puzzle.solution[r][c])]));
         Game.markBossChanges(before);
         U.restart(root, "rift-flash");
-        FX.shake(line ? 12 : 7, 400);
-        targets.forEach(([r, c], i: number) => {
+        FX.shake(7, 400);
+        targets.forEach(([r, c], i) => {
             const el = cellAt(r, c);
             setTimeout(() => {
-                if (type === "corrupt") tendril(el); else if (type === "scramble") { if (el) el.animate([{ transform: "rotate(0)" }, { transform: "rotate(360deg) scale(.85)" }, { transform: "rotate(720deg)" }], { duration: 600, easing: "ease-in-out" }); } else shaft(el, line ? 0.5 : 0.36);
-                if (el) { const c2 = U.center(el); FX.burst({ x: c2.x, y: c2.y, n: 8, colors: type === "corrupt" ? T.fx.dark : T.fx.burst, shape: T.fx.shape, speed: [60, 200], gravity: 100, life: [0.4, 0.8], size: [2, 4], glow: true }); }
-            }, U.motion() === "still" ? 0 : i * (line ? 50 : 110));
+                tendril(el);
+                if (el) { const c2 = U.center(el); FX.burst({ x: c2.x, y: c2.y, n: 8, colors: T.fx.dark, shape: T.fx.shape, speed: [60, 200], gravity: 100, life: [0.4, 0.8], size: [2, 4], glow: true }); }
+            }, U.motion() === "still" ? 0 : i * 110);
         });
-        if (type === "scramble") [[67, 0], [72, 0.15], [76, 0.3]].forEach(([n, t]) => Sound.tone({ t, f: 440 * Math.pow(2, (n - 69) / 12), type: "sawtooth", d: 0.25, v: 0.04, filt: { f: 2000 } }));
-        else if (type === "corrupt") Sound.tone({ f: 300, f2: 120, type: "sine", d: 0.7, v: 0.08, vib: 8 });
-        else { Sound.tone({ f: 2400, f2: 600, type: "sine", d: 0.4, v: 0.05 }); Sound.tone({ f: 90, f2: 50, type: "sine", d: 0.6, v: 0.15 }); }
+        Sound.tone({ f: 300, f2: 120, type: "sine", d: 0.7, v: 0.08, vib: 8 });
         add(B().landed, `${sp.name} hit you · Click a marked square to put its letter back`);
     }
-    // the boss's window: clicking it ends whatever is over your clues
+    // the boss's window: poke it and it has something to say
     bar.querySelector(".rw-eye").addEventListener("click", () => {
         if (!on()) return;
-        const t = s.tricks.find(x => info(x.kind).type === "glare");
-        if (t) { U.restart(bar.querySelector(".rw-eye"), "shut"); end(t, true); }
-        else { U.restart(bar.querySelector(".rw-eye"), "cast"); say(U.pick(T.lines.eye)); }
+        U.restart(bar.querySelector(".rw-eye"), "cast"); say(U.pick(T.lines.eye));
     });
     // a sealed square blocks typing there
     const sealAt = (r, c) => (s ? s.tricks.find(t => info(t.kind).type === "seal" && t.r === r && t.c === c) : null);
@@ -755,8 +704,6 @@ export function startCorruption() {
             s.credited.add(id);
             if (!s.ready) continue;                                // (the words already right when the level loads)
             add(-s.perWord);
-            const d = s.tricks.find(t => info(t.kind).type === "dim");
-            if (d) end(d, true);
         }
         s.ready = true;
     }
@@ -783,8 +730,6 @@ export function startCorruption() {
         for (const t of s ? [...s.tricks] : []) {
             if (now >= t.until) end(t, false);
         }
-        const d = s.tricks.find(t => info(t.kind).type === "dim");
-        if (d) (document.querySelector(".board-area") as any).style.setProperty("--dim", Math.min(1, (now - d.from) / info(d.kind).ms).toFixed(3));
         tick++;
     }, 250);
 

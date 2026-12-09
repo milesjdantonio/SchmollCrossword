@@ -14,6 +14,7 @@ export { startChaosArt } from "./chaos-art";
 export { startTrailActs } from "./trail-acts";
 export { startBoardShows } from "./board-shows";
 export { startCorruption } from "./corruption";
+export { startCorruptionRift } from "./corruption-rift";
 export { startCorruptionDunes } from "./corruption-dunes";
 export { startCorruptionHollow } from "./corruption-hollow";
 export { startCorruptionAtlantis } from "./corruption-atlantis";

@@ -94,7 +94,12 @@ Bosses
       sometimes hitting the target, it beat Glitch in 2:51 (boss at 47%) and Lava Beast phase 1 in 3:46 (boss at
       61%); doing neither, it lost both. Glitch corruption (5 s a letter): fought, solved in 3:51; ignored, lost at
       3:41. Only phase 1 of the Lava Beast was played, one run each; no numbers changed
-- [ ] Every corruption level (all secret worlds): own mechanics and art, same level of visuals, nothing reused
+- [x] Every corruption level (all secret worlds): own mechanics and art, same level of visuals, nothing reused.
+      The last three (built, not seen in a browser): js/corruption-hollow.js (slingshot a hornet hive, rub off moss,
+      level a log, follow silk, hold still for a fox; spells flicked away; seep tumbles), js/corruption-atlantis.js
+      (lamp in the dark, count fish, ease off an eel, find the false starfish, fill a diving bell; spells ringed; seep
+      eddies across), js/corruption-rift.js (keeps feather, whisper, seal and Corrupting Touch; unscramble a word,
+      weigh a heart, light a constellation; Fallen Star, False Prophecy, Schism)
 - Journey vehicles: [ ] Atlantis special vehicle [ ] Sunken Dunes: the hero rides a camera (camel?)
       [ ] Neon Overdrive: futuristic car
 

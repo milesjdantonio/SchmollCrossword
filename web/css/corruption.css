@@ -150,45 +150,19 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 .rw-feather { width: 26%; aspect-ratio: 1 / 2.6; filter: drop-shadow(0 6px 10px rgba(20, 6, 46, .6)) drop-shadow(0 0 6px rgba(155, 107, 255, .6)); }
 .rw-feather svg { animation: rw-sway 2.2s ease-in-out infinite alternate; transform-origin: 50% 10%; }
 @keyframes rw-sway { from { transform: rotate(-24deg) translateX(-12%); } to { transform: rotate(20deg) translateX(14%); } }
-@keyframes cw-flicker { to { transform: scale(1.1) rotate(8deg); filter: brightness(1.3); } }
 
 /* a false letter in a square: the angel's whisper */
 .rw-whisper { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; color: #b48cff; font: italic 700 1em var(--font-cell, serif); text-shadow: 0 0 10px rgba(155, 107, 255, .9); animation: rw-whisper 1.6s ease-in-out infinite; }
 @keyframes rw-whisper { 50% { opacity: .45; transform: scale(.94); } }
 
-/* something over the clue lists: a glare, a sandstorm, smoke (click the boss's window) */
-.clues.cw-cover { position: relative; }
-.clues.cw-cover::after, #clue-bar.cw-cover .cb-text::after { content: ""; position: absolute; inset: 0; z-index: 8; border-radius: inherit; pointer-events: none; }
-.clues.rw-glare::after, #clue-bar.rw-glare .cb-text::after {
-    background: linear-gradient(100deg, transparent 0%, rgba(255, 250, 230, .96) 30%, rgba(255, 246, 216, .98) 50%, rgba(255, 250, 230, .96) 70%, transparent 100%);
-    background-size: 240% 100%; animation: rw-glare 2.4s ease-in-out infinite; }
-@keyframes rw-glare { from { background-position: 140% 0; } to { background-position: -40% 0; } }
-@keyframes cw-storm { to { background-position: -120px 30px; } }
-
-
-/* something over one clue: chains, sand, soot (click it) */
-.clues li.cw-bound { position: relative; }
-.clues li.cw-bound .clue-text { filter: blur(5px); }
-.clues li.cw-bound::after, #clue-bar.cw-bound .cb-text::after { content: ""; position: absolute; inset: 2px 0; border-radius: 8px; pointer-events: none; }
-.clues li.rw-chained::after, #clue-bar.rw-chained .cb-text::after {
-    background: repeating-linear-gradient(28deg, transparent 0 7px, rgba(232, 198, 106, .95) 7px 10px, transparent 10px 15px), repeating-linear-gradient(-28deg, transparent 0 7px, rgba(201, 144, 47, .9) 7px 10px, transparent 10px 15px);
-    box-shadow: 0 0 10px rgba(232, 198, 106, .6); }
-.clues li.rw-shake, .rw-seal.rw-shake { animation: shake .35s; }
-
 /* a sealed square (click it; you can't type there) */
+.rw-seal.rw-shake { animation: shake .35s; }
 .rw-seal { position: absolute; inset: 6%; z-index: 7; display: grid; place-items: center; animation: rw-seal-in .5s cubic-bezier(.2, 1.6, .4, 1); filter: drop-shadow(0 0 8px var(--cw-trim-b)); }
 .rw-seal svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: rw-seal-spin 9s linear infinite; }
 .rw-seal b { position: relative; color: #2a1d3f; font: 800 .8em "Nunito", sans-serif; }
 @keyframes rw-seal-in { from { transform: scale(0) rotate(-120deg); } }
 @keyframes rw-seal-spin { to { transform: rotate(360deg); } }
 
-/* the board dims, sways, shimmers or floods (finish a word) */
-.board-area.rw-dim #board { filter: brightness(calc(1 - var(--dim, 0) * .82)) saturate(calc(1 - var(--dim, 0) * .7)); transition: filter .3s; }
-
-
-/* a letter sinking into quicksand (pull it out, or it's gone) */
-@keyframes cw-churn { to { background-position: 0 7px; } }
-#board .cell.cw-tug .ltr { animation: none; }
 
 /* ---- each world's own tricks ---- */
 @media (max-width: 600px) {
@@ -210,7 +184,6 @@ html.rift-flash::after { content: ""; position: fixed; inset: 0; z-index: 900; p
 @keyframes rw-aim { to { box-shadow: inset 0 0 0 3px var(--cw-aim-hi), 0 0 24px rgba(var(--cw-aim-rgb), 1); background-color: rgba(var(--cw-aim-rgb), .3); } }
 /* Lite preserves the warning/aim states without continuously repainting their glow and sheen. */
 html[data-motion="lite"] .rw-shine,
-html[data-motion="lite"] .rw-glare,
 html[data-motion="lite"] .rw-tear-glow,
 html[data-motion="lite"] .rift-watch.danger,
 html[data-motion="lite"] #board .cell.rw-aim { animation: none !important; }
@@ -233,10 +206,6 @@ html[data-motion="lite"] #board .cell.rw-aim { animation: none !important; }
 /* the window flares while it casts */
 .rift-watch.casting .rw-eye { animation: rw-cast .5s ease-in-out infinite; filter: drop-shadow(0 0 10px var(--cw-aim)); }
 
-/* the same covers on the clue bar above the board */
-#clue-bar:is(.cw-cover, .cw-bound) .cb-text { position: relative; min-height: 2.4em; }
-#clue-bar.cw-cover .cb-text::after, #clue-bar.cw-bound .cb-text::after { content: ""; position: absolute; inset: 0; z-index: 8; border-radius: 8px; pointer-events: none; }
-#clue-bar.cw-bound .cb-text { color: transparent; text-shadow: 0 0 9px var(--ink, #333); cursor: pointer; }
 
 /* ---- The Great Hollow's own tricks (js/corruption-hollow.js) ---- */
 /* (the level's board is a 3D stack with the typed word lifted: these sit above it) */
@@ -391,6 +360,48 @@ html[data-cw="atlantis"] .rw-piece[class*="ca-"] { translate: 0 0 44px; touch-ac
 .rw-omen.ca-ringed.nudge { animation: shake .35s; }
 html[data-motion="lite"] .ca-reef button svg { animation: none; }
 @media (prefers-reduced-motion: reduce) { .ca-count, .ca-reef, .ca-bell, .ca-reef button svg, .ca-answers button, .ca-head, .ca-moray.snap, .rw-omen.ca-ringed.nudge { animation: none; } }
+
+/* ---- The Celestial Rift's own tricks (js/corruption-rift.js) ---- */
+/* (the level's board is a 3D stack with the typed word lifted: these sit above it) */
+html[data-cw="rift"] .rw-piece[class*="cx-"] { translate: 0 0 44px; touch-action: none; -webkit-user-select: none; user-select: none; cursor: default; }
+@keyframes cx-in { from { transform: scale(.55) rotate(-8deg); opacity: 0; } }
+.cx-verse, .cx-scales { position: absolute; z-index: 44; left: 5%; right: 5%; top: 8%; padding: 8px 8px 12px; border-radius: 16px; background: linear-gradient(rgba(44, 22, 82, .97), rgba(18, 8, 40, .98)); box-shadow: 0 0 0 2px #e8c66a, 0 0 22px rgba(155, 107, 255, .75); animation: cx-in .45s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.cx-verse p, .cx-scales p { margin: 0 0 8px; text-align: center; color: #fff0c8; font: .9rem "Patua One", serif; }
+.cx-verse ol { display: flex; justify-content: center; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+.cx-verse li { width: 34px; height: 38px; display: grid; place-items: center; border-bottom: 3px solid #e8c66a; color: #fff6d8; font: 900 1.4rem "Patua One", serif; text-shadow: 0 0 10px #ffd06b; }
+.cx-verse > div { display: flex; justify-content: center; gap: 6px; }
+.cx-verse button { width: min(52px, 17%); height: 54px; padding: 0; border: 0; border-radius: 10px; cursor: pointer; color: #2a0f5a; background: linear-gradient(#fff8e0, #e3c88a); box-shadow: 0 4px 0 #8a6a2a; font: 900 1.5rem "Patua One", serif; animation: cx-float 1.8s ease-in-out calc(var(--n) * -.37s) infinite alternate; }
+.cx-verse button:disabled { opacity: .22; }
+@keyframes cx-float { to { transform: translateY(-5px) rotate(3deg); } }
+.cx-verse.wrong, .cx-sky.wrong { animation: shake .35s; }
+/* the scales */
+.cx-beam { position: relative; height: 6px; margin: 6px 12% 56px; border-radius: 3px; background: linear-gradient(#fff2c0, #c79a2e); transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+.cx-pan { position: absolute; top: 3px; width: 56px; margin-left: -28px; height: 48px; display: grid; justify-items: center; align-content: end; transform-origin: 50% 0; transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+.cx-pan.heart { left: 0; }
+.cx-pan.mine { left: 100%; }
+.cx-pan::before { content: ""; position: absolute; left: 6px; right: 6px; top: 0; bottom: 8px; background: linear-gradient(to bottom right, transparent 48%, #c79a2e 49% 51%, transparent 52%) left / 50% 100% no-repeat, linear-gradient(to bottom left, transparent 48%, #c79a2e 49% 51%, transparent 52%) right / 50% 100% no-repeat; transform: scaleX(-1); }
+.cx-pan::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9px; border-radius: 0 0 28px 28px; background: linear-gradient(#e8c66a, #8a5a1a); }
+.cx-pan svg { position: absolute; left: 11px; bottom: 7px; width: 34px; }
+.cx-pan b { position: relative; margin-bottom: 11px; color: #fff; font: 900 1.05rem "Patua One", serif; text-shadow: 0 0 4px #2a0f5a, 0 1px 2px #2a0f5a; }
+.cx-post { position: absolute; left: 50%; top: 40px; width: 6px; height: 58px; margin-left: -3px; border-radius: 3px; background: #8a5a1a; z-index: -1; }
+.cx-feathers { display: flex; justify-content: center; gap: 4px; }
+.cx-feathers button { position: relative; flex: 1; max-width: 54px; height: 70px; padding: 2px; border: 0; border-radius: 12px; cursor: pointer; background: rgba(255, 255, 255, .08); }
+.cx-feathers button svg { display: block; height: 100%; margin: 0 auto; max-width: 100%; transition: transform .2s; }
+.cx-feathers button b { position: absolute; left: 50%; bottom: 3px; translate: -50% 0; min-width: 22px; border-radius: 11px; background: #2a0f5a; color: #fff6d8; box-shadow: 0 0 0 1.5px #e8c66a; font: 900 .85rem "Nunito", sans-serif; }
+.cx-feathers button[aria-pressed="true"] { background: rgba(255, 224, 138, .3); box-shadow: 0 0 0 2px #ffe08a; }
+.cx-feathers button[aria-pressed="true"] svg { transform: translateY(-6px) rotate(8deg); }
+/* the constellation */
+.cx-sky { position: absolute; inset: -3px; z-index: 44; border-radius: 12px; background: radial-gradient(circle at 30% 20%, rgba(78, 44, 140, .9), rgba(10, 4, 28, .94) 70%); animation: cx-dusk .5s ease backwards; }
+@keyframes cx-dusk { from { opacity: 0; } }
+.cx-sky > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cx-sky line { stroke: rgba(200, 170, 255, .16); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 4 6; }
+.cx-sky line.lit { stroke: #fff0b8; stroke-width: 3; stroke-dasharray: none; }
+.cx-sky button { position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; padding: 0; border: 0; background: none; cursor: pointer; color: #6a52a8; animation: cx-in .4s cubic-bezier(.2, 1.6, .4, 1) calc(var(--n) * .06s) backwards; }
+.cx-sky button svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cx-sky button b { position: relative; color: #fff; font: 900 1rem "Patua One", serif; text-shadow: 0 0 4px #14063a, 0 0 4px #14063a; }
+.cx-sky button.lit { color: #ffd86a; filter: drop-shadow(0 0 9px #ffe08a); }
+html[data-motion="lite"] .cx-verse button { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cx-verse, .cx-scales, .cx-verse button, .cx-sky button, .cx-verse.wrong, .cx-sky.wrong { animation: none; } }
 
 /* ---- The Sunken Dunes' own tricks (js/corruption-dunes.js) ---- */
 .cd-ball { position: absolute; z-index: 43; aspect-ratio: 1; translate: 0 0; margin: 0; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
