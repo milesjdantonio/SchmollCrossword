@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-world="paper" data-theme="light" data-view="game">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>The Boss Is Using the Page</title>
+    <script src="/js/perf.js"></script>
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="/css/worlds.css">
+    <link rel="stylesheet" href="/css/campaign.css">
+    <link rel="stylesheet" href="/css/play.css">
+    <link rel="stylesheet" href="/demo/ultimate.css">
+</head>
+<body class="ult">
+    <div id="app">
+        <main>
+            <section id="game-view" class="screen">
+                <header class="game-head">
+                    <div class="ult-face" id="ult-face" aria-hidden="true"></div>
+                    <div class="game-titles"><h1 id="game-title">The Big Eraser</h1></div>
+                </header>
+                <div class="puzzle" id="puzzle">
+                    <div class="board-area">
+                        <div class="board-wrap"><div class="board" id="board" aria-label="Crossword grid"></div></div>
+                    </div>
+                    <section class="clues">
+                        <div class="clue-col"><h2><span>Across</span></h2><ol id="across-clues"></ol></div>
+                    </section>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="ult-dim" id="ult-dim" aria-hidden="true"></div>
+    <div class="ult-boss" id="ult-boss" aria-hidden="true"></div>
+    <div class="ult-title" id="ult-title" aria-hidden="true"><small>The Boss Is Using the Page</small><b>Clean Sheet</b></div>
+    <div class="ult-torn" id="ult-torn" aria-hidden="true"><b>Page Torn</b></div>
+
+    <footer class="ult-bar">
+        <p id="ult-status" role="status">Loading</p>
+        <div class="ult-buttons">
+            <button type="button" class="btn primary" id="ult-land" disabled>Let It Land</button>
+            <button type="button" class="btn" id="ult-counter" disabled>Counter It</button>
+            <button type="button" class="btn" id="ult-word" disabled>Finish a Word</button>
+            <button type="button" class="btn" id="ult-replay" disabled>Replay</button>
+            <button type="button" class="btn" id="ult-mute" aria-pressed="false">Sound On</button>
+            <label><input type="checkbox" id="ult-still"> Reduce Motion</label>
+        </div>
+        <p class="ult-numbers"><span id="ult-stats"></span> <span id="ult-left"></span> <span id="ult-note"></span></p>
+    </footer>
+
+    <script src="/js/glyphs.js"></script>
+    <script src="/js/util.js"></script>
+    <script src="/js/sound.js"></script>
+    <script src="/js/bosses.js"></script>
+    <script type="module" src="/src/demo/ultimate/main.ts"></script>
+</body>
+</html>
