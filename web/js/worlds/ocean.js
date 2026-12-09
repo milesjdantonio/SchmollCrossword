@@ -165,7 +165,7 @@
         FX.follow(c, boardEl, whale);
         c.cleanup(() => whale.remove());
         whale.animate([{ transform: `translateX(${W + 60}px) translateY(0)` }, { transform: `translateX(${W * 0.4}px) translateY(-24px)`, offset: 0.5 }, { transform: "translateX(-420px) translateY(0)" }], { duration: 3600, easing: "linear", fill: "forwards" });
-        for (let i = 0; i < 3; i++) setTimeout(() => FX.burst({ x: W / 2, y: H + 10, jitter: W / 2, n: 14, colors: ["#ffffff", "#bff3ff"], shape: "bubble", speed: [40, 120], angle: -Math.PI / 2, spread: 0.3, gravity: -200, life: [2, 3], size: [3, 9], wobble: 30 }), i * 600);
+        for (let i = 0; i < 3; i++) c.later(() => FX.burst({ x: W / 2, y: H + 10, jitter: W / 2, n: 14, colors: ["#ffffff", "#bff3ff"], shape: "bubble", speed: [40, 120], angle: -Math.PI / 2, spread: 0.3, gravity: -200, life: [2, 3], size: [3, 9], wobble: 30 }), i * 600);
         await c.wait(3300);
         if (c.skipped) return;
         chest.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(40px)" }], { duration: 350, fill: "forwards" });

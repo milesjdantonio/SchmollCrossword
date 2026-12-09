@@ -101,6 +101,13 @@ garden, ocean, squirrel, space and arcade wins among them) become `c.later` firs
 - Old and new side by side on a demo page, so the owner chooses before anything is replaced.
 - Timing kept wherever music is involved: boss intros land on the song's downbeat.
 
+## The first trial: the knock-out
+
+`npm run dev`, then `/demo/ko.html`: the current knock-out and a GSAP one side by side (`frontend/demo/`,
+`frontend/src/demo/`). Same beats, sounds, particles and length; the movement is new. It isn't part of the build, and
+nothing in the game changes until the owner chooses. In Still motion the new one switches pictures without moving, which
+the current one doesn't do.
+
 ## Not decided
 
 - Whether `GSAP`'s physics plugin replaces the one-off thrown pieces in some wins. It is not for the particle field.

@@ -1115,7 +1115,7 @@ export function startPuzzleScreen() {
           modal.addEventListener("pointerdown", e => { if (e.target === modal) closeResults(); });
       } else modal.classList.add("locked");
       overlay.appendChild(modal);
-      requestAnimationFrame(() => modal.classList.add("in"));
+      requestAnimationFrame(() => { if (!modal.classList.contains("out")) modal.classList.add("in"); });
       const first = actions.querySelector("button");
       if (first) setTimeout(() => first.focus({ preventScroll: true }), 300);
       Bus.emit("results", info);
@@ -1324,7 +1324,7 @@ export function startPuzzleScreen() {
       addEventListener("keydown", onKey, true);
       U.dialog.open(modal);
       overlay.appendChild(modal);
-      requestAnimationFrame(() => { modal.classList.add("in"); area.focus(); area.select(); });
+      requestAnimationFrame(() => { if (modal.classList.contains("out")) return; modal.classList.add("in"); area.focus(); area.select(); });
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -1714,7 +1714,7 @@ export function startPuzzleScreen() {
           }
       });
       overlay.appendChild(modal);
-      requestAnimationFrame(() => modal.classList.add("in"));
+      requestAnimationFrame(() => { if (!modal.classList.contains("out")) modal.classList.add("in"); });
       setTimeout(() => text.focus({ preventScroll: true }), 80);
   }
 

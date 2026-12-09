@@ -68,6 +68,23 @@ const SCREENS = [
     // the Collection: its icons and its banners
     ...[["icons", 0], ["banners", 1]].map(([what, n]) => [`collection-${what}`, "", ".coll-card",
         click("#me-more") + "; " + click("#me-collection") + `; document.querySelectorAll(".coll-tabs button")[${n}]?.click()`]),
+    // Settings after each kind of control, and while a shortcut waits for its key
+    ["set-choices", "#settings", "#settings-view", ['[name="theme"][value="dark"]', '[name="effects"][value="lite"]', '[name="textSize"][value="larger"]', '[name="difficulty"][value="hard"]', '[name="mistakes"]', '[name="showTimer"]', '[name="intro"]'].map(click).join("; ")],
+    ["set-binding", "#settings", "#settings-view", click('#key-binds [data-action="switch"]')],
+    ["set-taken-key", "#settings", ".keys-card", click('#key-binds [data-action="next"]') + `; dispatchEvent(new KeyboardEvent("keydown", { key: "a" }))`],
+    // Home with some of today's dailies done (saved, then drawn again by leaving and coming back), and its date line
+    ["home-today", "", "#home-view", `{ const d = new Date(), day = "" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+        const scores = JSON.parse(localStorage.getItem("schmoll.dailyScores") || "{}");
+        scores[day + "-easy"] = { points: 190, seconds: 65, checked: 0, revealed: 0 };
+        scores[day + "-hard"] = { points: 0, seconds: 90, checked: 0, revealed: 5, surrendered: true };
+        localStorage.setItem("schmoll.dailyScores", JSON.stringify(scores));
+        location.hash = "#settings"; setTimeout(() => { location.hash = ""; }, 700); }`],
+    // the rest of the Collection: every other tab, its two filters and a letter colour
+    ...[["colours", 2], ["fonts", 3], ["effects", 4], ["trails", 5], ["highlights", 6]].map(([what, n]) => [`collection-${what}`, "", ".coll-card",
+        click("#me-more") + "; " + click("#me-collection") + `; document.querySelectorAll(".coll-tabs button")[${n}]?.click()`]),
+    ["collection-owned", "", ".coll-card", click("#me-more") + "; " + click("#me-collection") + "; " + click(".coll-chip:last-child")],
+    ["collection-rarity", "", ".coll-card", click("#me-more") + "; " + click("#me-collection") + "; " + click(".coll-rarity:nth-child(3)")],
+    ["collection-ink", "", ".coll-card", click("#me-more") + "; " + click("#me-collection") + `; document.querySelectorAll(".coll-tabs button")[6]?.click(); ` + click(".ink-swatch:nth-of-type(3)")],
     // the update notice (the only run that leaves it unseen)
     ["notice", "?parity=notice", "#intro"],
     ["home-quests", "", "#home-quests"],
@@ -76,6 +93,12 @@ const SCREENS = [
     ...[[2, "week"], [3, "puzzle"]].map(([n, board]) => [`board-${board}`, "#stats", "#stats-view",
         click(`[data-tab="leaderboard"]`) + `;setTimeout(() => document.querySelector(".lb-switch button:nth-child(${n})")?.click(), 700)`]),
     ["archive", "#archive", "#archive-view"],
+    // with the recent days' easy puzzles solved, so a solved day's button is compared too
+    ["archive-solved", "#archive", "#archive-view", `{ const scores = JSON.parse(localStorage.getItem("schmoll.dailyScores") || "{}");
+        for (let back = 1; back <= 60; back++) { const d = new Date(Date.now() - back * 86400000);
+            scores["" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "-easy"] = { points: 190, seconds: 65, checked: 0, revealed: 0 }; }
+        localStorage.setItem("schmoll.dailyScores", JSON.stringify(scores));
+        location.hash = "#settings"; setTimeout(() => { location.hash = "#archive"; }, 700); }`],
     ["stats-overview", "#stats", "#stats-view"],
     ...["times", "history", "achievements", "campaign", "leaderboard", "friends"].map(tab =>
         [`stats-${tab}`, "#stats", "#stats-view", click(`[data-tab="${tab}"]`)]),
@@ -172,7 +195,9 @@ for (const [site, base] of [["old", OLD], ["new", NEW]]) {
                 // the old Account page builds your look twice as it opens, the new one once: only the picture's id counter differs
                 if (markup && name === "account") markup = markup.replace(/bz[0-9]+-/g, "bz-");
                 // Home readies the campaign when idle, so how many boss pictures were drawn before these screens is a matter of timing
-                if (markup && (name === "story-book" || name === "collection-icons")) markup = markup.replace(/bz[0-9]+-/g, "bz-");
+                if (markup && (name === "story-book" || name === "collection-icons" || name === "used-tab")) markup = markup.replace(/bz[0-9]+-/g, "bz-");
+                // the hero pictures are numbered too, by how many were drawn before
+                if (markup && (name === "scene-travel" || name === "used-tab")) markup = markup.replace(/hero[0-9]+/g, "hero");
                 // a held scene keeps its last landing's jolt: the camera sits a few random pixels off
                 if (markup && name.startsWith("scene-")) markup = markup.replace(/(data-k=cam .*) translate\([^)]*\)$/m, "$1 translate(shaken)");
                 await b.shot(`${name}-${size}-${site}`);

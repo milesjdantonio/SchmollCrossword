@@ -11,6 +11,20 @@ export function startSound() {
     let ctx = null, master, fxBus, echoIn, noiseBuf = null, crushCurve = null;
     const gates = {};
 
+    // an echo (a delay that feeds back into itself) for spacey, dreamy sounds
+    let echoOut = null;
+    function makeEcho() {
+        echoIn = ctx.createGain();
+        const delay = ctx.createDelay(1), feedback = ctx.createGain();
+        echoOut = ctx.createGain();
+        delay.delayTime.value = 0.27;
+        feedback.gain.value = 0.38;
+        echoOut.gain.value = 0.55;
+        echoIn.connect(delay);
+        delay.connect(feedback).connect(delay);
+        delay.connect(echoOut).connect(master);
+    }
+
     function init() {
         if (ctx) {
             if (ctx.state === "suspended" && !document.hidden) ctx.resume();
@@ -32,15 +46,7 @@ export function startSound() {
         fxBus = ctx.createGain();
         fxBus.gain.value = fxLevel();
         fxBus.connect(master);
-        // an echo (a delay that feeds back into itself) for spacey, dreamy sounds
-        echoIn = ctx.createGain();
-        const delay = ctx.createDelay(1), feedback = ctx.createGain(), wet = ctx.createGain();
-        delay.delayTime.value = 0.27;
-        feedback.gain.value = 0.38;
-        wet.gain.value = 0.55;
-        echoIn.connect(delay);
-        delay.connect(feedback).connect(delay);
-        delay.connect(wet).connect(master);
+        makeEcho();
         // 1.5 seconds of white noise, reused by every noise() call
         noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 1.5, ctx.sampleRate);
         const data = noiseBuf.getChannelData(0);
@@ -68,6 +74,32 @@ export function startSound() {
     });
 
     const ready = () => ctx && ctx.state === "running";
+
+    // Effects playing or queued, so that skipping a scene can cut them off (hush). Music is left alone.
+    const sounding = new Set<{ src: any; gain: any; start: number }>();
+    function keep(src, gain, start) {
+        const one = { src, gain, start };
+        sounding.add(one);
+        src.onended = () => sounding.delete(one);
+    }
+    function hush() {
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        for (const { src, gain, start } of sounding) {
+            try {
+                if (start >= now) { src.stop(now); continue; }         // not started yet: it never does
+                gain.gain.cancelScheduledValues(now);
+                gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);          // (a short fade: no click)
+                src.stop(now + 0.06);
+            } catch (err) { /* already over */ }
+        }
+        sounding.clear();
+        const old = echoOut;
+        old.gain.setTargetAtTime(0, now, 0.015);
+        setTimeout(() => old.disconnect(), 200);
+        makeEcho();
+    }
 
     // ---- building blocks ----
     // Boss-fight sounds (powers.js and the spells files mark theirs boss: true) play at a level set for each move or
@@ -120,6 +152,7 @@ export function startSound() {
         if (echo) { const send = ctx.createGain(); send.gain.value = echo; gain.connect(send).connect(echoIn); }
         osc.start(start);
         osc.stop(start + d + 0.05);
+        keep(osc, gain, start);
     }
     function noise({ t = 0, d = 0.2, v = 0.2, type = "bandpass", f = 1000, f2, q = 1, a = 0.005, echo = 0, boss = false }) {
         if (!ctx) return;
@@ -145,6 +178,7 @@ export function startSound() {
         if (echo) { const send = ctx.createGain(); send.gain.value = echo; gain.connect(send).connect(echoIn); }
         src.start(start, Math.random());
         src.stop(start + d + 0.05);
+        keep(src, gain, start);
     }
     const midi = n => 440 * 2 ** ((n - 69) / 12);       // MIDI note number -> frequency
     const chord = (t, notes, opts) => notes.forEach(n => tone({ ...opts, t, f: midi(n) }));
@@ -316,6 +350,7 @@ export function startSound() {
         gain.gain.value = v;
         src.connect(gain).connect(fxBus);
         src.start(ctx.currentTime + t);
+        keep(src, gain, ctx.currentTime + t);
     }
     // A scene's soundtrack (audio/sfx/<name>.mp3), on the effects volume. It runs on the scene's clock: if the file
     // arrives late it starts partway in, and a skipped scene stops it.
@@ -500,5 +535,5 @@ export function startSound() {
     }
 
     const hasSong = async name => !!(await songList())[name];
-    return { play, custom, sample, cue, bossLevel, preload, preloadMusic, music, stopMusic, hasSong, buildDone, levelSong, get levelSongName() { return song ? song.name : null; }, get bossMusicOn() { return musicOn(); }, get musicPlaying() { return track ? track.name : null; }, tone, noise, chord, midi, init, LIB, get ctx() { return ctx; } };
+    return { play, hush, custom, sample, cue, bossLevel, preload, preloadMusic, music, stopMusic, hasSong, buildDone, levelSong, get levelSongName() { return song ? song.name : null; }, get bossMusicOn() { return musicOn(); }, get musicPlaying() { return track ? track.name : null; }, tone, noise, chord, midi, init, LIB, get ctx() { return ctx; } };
 }

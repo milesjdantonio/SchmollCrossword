@@ -1,0 +1,92 @@
+# Measuring performance before more PixiJS and GSAP
+
+Nothing here has been run yet. The numbers decide whether each next step (GPU particles, then spells, arena chaos,
+world scenes, GSAP movement) is kept.
+
+## What is compared
+
+| Name | What it is |
+|---|---|
+| Old | the current site (`web/`) |
+| New | the rewrite as it stands. Its effects are the old code translated, so it should measure the same as Old |
+| New + GPU | New with `?pixi` (particles drawn by PixiJS; the one rendering change already built) |
+
+Later steps add a column each, measured against New.
+
+**First, Old against Old.** Run every scenario twice on the same build. The gap between the two is the noise; a
+difference smaller than that is not a result.
+
+## Where to measure
+
+| Scenario | Why | Setup |
+|---|---|---|
+| Typing on a 9x9 board | the most frequent action; letter effects have cost frames before | a worn living board, trail and highlight; type the whole puzzle at a steady 6 letters a second |
+| World scene, idle | runs the whole time a puzzle is open | all worlds once for 5 s, then the 5 slowest for 30 s, light and dark |
+| Spells | the biggest bursts | every ability and boss move once, then the 5 slowest again |
+| Boss arena | the arena, chaos and a spell at once | each boss at its last phase, 30 s: worst case is space and rift |
+| Win scenes | many particles at once | every world's win |
+| Atlas | known to be heavy | open, zoom and pan for 15 s |
+| Long session | leaks | 10 minutes of switching screens and worlds |
+
+## What to record
+
+**While running** (the game's own overlay, `?perf`, read with `Perf.report()` after `Perf.reset()`):
+frame time typical, 95th and 99th percentile and worst; share of slow frames; JavaScript per frame; long tasks (count
+and total); elements, canvases, listeners, timers and memory; the five costliest callers.
+
+The overlay only times the game's own callbacks. Style, layout and drawing are invisible to it, so also take the
+browser's totals before and after each scenario (DevTools `Performance.getMetrics`: `TaskDuration`, `ScriptDuration`,
+`LayoutDuration`, `RecalcStyleDuration`).
+
+**Loading** (first visit with an empty cache, then a second visit): bytes sent over the network, compressed, split into
+script, style, font and other; number of requests; time to the Home screen being usable; script time during load;
+memory after settling. Measure the home page, a daily, and the campaign. The GPU renderer's file is counted on its own.
+
+Both sites must be served the same way (same compression and cache headers), or the load numbers mean nothing.
+Build the old one with `web-build/build.mjs` and the new one with the full build, both with audio left out.
+
+## How
+
+Two passes, because they answer different questions.
+
+**1. Hidden test browser** (`tools/browser-test/cdp.mjs`), for repeatable comparisons.
+- 1366x860 at 2x scale, and 390x667 with the processor slowed 4 times as a stand-in for a phone.
+- Motion on (not reduced). Fixed random numbers and saved data, as `scripts/play.mjs` does.
+- Alternate Old and New, 3 runs each, report the middle one.
+- Nothing else running: no other session's builds or tests.
+- First check what draws the screen there. If it has no real graphics card (likely), **its New + GPU numbers are
+  worthless** and only pass 2 can judge the GPU renderer.
+
+**2. A real browser on a real machine** (you, about 15 minutes).
+- Open the site with `?perf`, and for the GPU column also `?pixi` (`?pixi=off` goes back).
+- Play the Spells, Boss arena and Win rows, and copy `Perf.report()` from the console after each.
+- On a phone if possible: it is where the difference would matter.
+- Also look: particles must appear the same, which numbers cannot tell.
+
+## Before running
+
+- Write `frontend/scripts/perf.mjs` for pass 1. It needs a way to start each effect directly.
+- Caller names in a built page are minified. For the "costliest callers" column, use an unminified build.
+- The overlay counts a frame as slow against a 120 a second screen. Say so beside the number, or use the percentiles.
+
+## Results
+
+One table per scenario, in this shape:
+
+| Measure | Old | Old again | New | New + GPU |
+|---|---|---|---|---|
+| frame time, 95th (ms) | | | | |
+| frame time, 99th (ms) | | | | |
+| main thread busy (ms per second) | | | | |
+| long tasks | | | | |
+| memory (MB) | | | | |
+
+## Proposed bar for keeping a change
+
+For you to confirm or change:
+- It improves the 95th percentile frame time or main thread time in its scenario by clearly more than the noise.
+- No scenario gets worse by more than the noise.
+- The first visit downloads no more than before, unless the extra file is only fetched when the effect is used.
+- It looks the same to you.
+
+If a step shows no gain, it is not worth carrying: keep the current drawing code.

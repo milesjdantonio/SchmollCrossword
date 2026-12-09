@@ -1,0 +1,2 @@
+# Vitest writes its snapshot files with LF: check them out that way too, so a test run doesn't leave them "modified"
+*.snap text eol=lf

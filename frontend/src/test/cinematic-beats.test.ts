@@ -113,10 +113,38 @@ describe("cinematic beat sheets", () => {
     it(`${name}: skipped after 1.2 seconds`, async () => {
       const r = await sheet(scene, { skipAt: 1200 });
       expect(r.result).toBe(true);
-      // what a skip still lets through today is part of the reference, so a timeline can't change it unnoticed
+      // where a skip leaves things is part of the reference, so a timeline can't change it unnoticed
       expect(r.beats.slice(r.beats.findIndex(b => b.includes("(the player skips)")))).toMatchSnapshot();
     });
   }
+
+  // a skip means "get me to the end": nothing sounds, bursts or moves on the way, whenever it comes
+  for (const [name, scene] of SCENES) {
+    it(`${name}: a skip at any moment is silent`, async () => {
+      for (const score of [false, true]) {
+        const full = await sheet(scene, { score });
+        const length = Number(full.beats.find(b => b.includes("END"))!.trim().split(" ")[0]);
+        let tried = 0;
+        // (a skip is listened for after 250 ms)
+        for (let skipAt = 300; skipAt < length - 20; skipAt += 370) {
+          const r = await sheet(scene, { skipAt, score });
+          expect(r.result, `skipped at ${skipAt}`).toBe(true);
+          const after = r.beats.slice(r.beats.findIndex(b => b.includes("(the player skips)")) + 1);
+          expect(after.filter(b => /^ *d+ (shake|flash|ring|burst|toast|sound|animate|shows|class)/.test(b)), `skipped at ${skipAt}`).toEqual([]);
+          expect(document.getElementById("overlay")!.innerHTML, `skipped at ${skipAt}`).toBe("");
+          tried++;
+        }
+        expect(tried).toBeGreaterThan(5);
+      }
+    }, 120000);
+  }
+
+  it("a skipped new phase still turns the arena", async () => {
+    for (const skipAt of [300, 600, 1500, 2500]) {
+      await sheet(c => { document.getElementById("app")!.append(g.Bosses.arena("space")); return g.Bosses.phase(c, "space", "T", "S", { phase: 2, phases: 3 }); }, { skipAt });
+      expect(document.querySelector(".phase2"), `skipped at ${skipAt}`).not.toBeNull();
+    }
+  });
 
   it("the story waits for its score before the first scene", async () => {
     const r = await sheet(c => g.Story.intro(c, pages), { score: true });

@@ -27,6 +27,8 @@ export interface Cinematic {
     skipped: boolean;
     wait(ms: number): Promise<unknown>;
     cleanup(fn: () => void): void;
+    /** Like setTimeout, but nothing happens after a skip. */
+    later(fn: () => void, ms: number): void;
 }
 
 type Spot = { x: number; y: number };
@@ -128,6 +130,7 @@ export const story = (() => {
         const el = stage("lx-intro"), scene = el.querySelector<HTMLElement>(".lx-scene")!, stop = ambience(el, { letters: true });
         c.cleanup(() => { stop(); el.remove(); });
         await storyMusic(c, "story");
+        if (c.skipped) return;
         // 1. the Everbook, whole: all fifteen pages in it, whether or not you've won them back yet
         const whole = pages.map(p => ({ ...p, won: true }));
         scene.innerHTML = `<div class="lx-hero">${bookHtml(whole, { open: false })}</div>`;
@@ -135,6 +138,7 @@ export const story = (() => {
         say(el, "Long ago, every word in every world was kept in one book: the Everbook.");
         sfx(() => chime([60, 64, 67, 72], 0.18, "sine", 0.06));
         await c.wait(3200);
+        if (c.skipped) return;
         // 2. it opens and the words rise out of it
         book.classList.add("open");
         say(el, "As long as it was whole, every word meant something, and every world could speak.");
@@ -151,6 +155,7 @@ export const story = (() => {
         say(el, "Then the Void came, and tore the Everbook apart.");
         sfx(() => Sound.tone({ f: 70, f2: 35, d: 1.6, v: 0.25 }));
         await c.wait(1500);
+        if (c.skipped) return;
         FX.shake(14, 700);
         FX.flash("#e8dcff", 300, 0.5);
         book.classList.add("torn");
@@ -213,16 +218,20 @@ export const story = (() => {
         const p = pages[i], el = stage("lx-pagewin"), scene = el.querySelector<HTMLElement>(".lx-scene")!, stop = ambience(el, { color: p.color });
         c.cleanup(() => { stop(); el.remove(); });
         await storyMusic(c, "story-page");
+        if (c.skipped) return;
         const before = pages.map((q, j) => (j === i ? { ...q, won: false } : q));
         scene.innerHTML = `<div class="lx-boss-gone">${Bosses.svg(p.holder || world)}</div><div class="lx-hero">${bookHtml(before)}</div>`;
         const right = scene.querySelector<HTMLElement>(".lx-right-inner")!, slot = scene.querySelector<HTMLButtonElement>(`.lx-slot[data-i="${i}"]`)!;
         say(el, `${p.boss} lets go of the ${p.name} page…`);
         await c.wait(1100);
+        if (c.skipped) return;
         // the page itself, flying from the boss into the right-hand page
         right.innerHTML = leafHtml(p, i, pages.length);
         const leaf = right.querySelector(".lx-leaf")!, bossBox = scene.querySelector(".lx-boss-gone")!.getBoundingClientRect(), dest = right.getBoundingClientRect();
         sfx(() => Sound.tone({ f: 300, f2: 900, d: 0.5, v: 0.05, type: "sine" }));
-        await flyLeaf(leaf, { x: bossBox.left + bossBox.width / 2, y: bossBox.top + bossBox.height / 2 }, { x: dest.left + dest.width / 2, y: dest.top + dest.height / 2 }, 1300);
+        // (raced against a wait, so a skip ends the flight too)
+        await Promise.race([flyLeaf(leaf, { x: bossBox.left + bossBox.width / 2, y: bossBox.top + bossBox.height / 2 }, { x: dest.left + dest.width / 2, y: dest.top + dest.height / 2 }, 1300), c.wait(1500)]);
+        if (c.skipped) return;
         leaf.classList.add("glow");
         // ...and its slot lights up, the count goes up
         slot.classList.add("won", "just");
@@ -246,10 +255,12 @@ export const story = (() => {
         const el = stage("lx-finale"), scene = el.querySelector<HTMLElement>(".lx-scene")!, stop = ambience(el, { letters: true, color: "#ffe9a8" });
         c.cleanup(() => { stop(); el.remove(); });
         await storyMusic(c, "story-finale");
+        if (c.skipped) return;
         scene.innerHTML = `<div class="lx-hero">${bookHtml(pages)}</div>`;
         const book = scene.querySelector<HTMLElement>(".lx-book")!;
         say(el, "Fifteen pages. Every one of them won back.");
         await c.wait(2200);
+        if (c.skipped) return;
         book.classList.remove("open");
         book.classList.add("whole");
         say(el, "The Everbook is whole again.");
@@ -261,7 +272,7 @@ export const story = (() => {
         const ring = U.el("div", { class: "lx-orbs", html: pages.map((p, i) => `<div class="lx-orb" style="--c:${p.color};--a:${(i / pages.length) * 360}deg"><span>${U.esc(p.name)}</span></div>`).join("") });
         scene.appendChild(ring);
         const r = book.getBoundingClientRect(), o = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-        for (let k = 0; k < 6; k++) setTimeout(() => FX.burst({ x: o.x, y: o.y, n: 40, colors: ["#fff", "#ffe066", ...pages.slice(k * 2, k * 2 + 3).map(p => p.color)], shape: "star", speed: [200, 600], gravity: 80, life: [0.8, 1.6], size: [2, 6] }), still() ? 0 : k * 380);
+        for (let k = 0; k < 6; k++) c.later(() => FX.burst({ x: o.x, y: o.y, n: 40, colors: ["#fff", "#ffe066", ...pages.slice(k * 2, k * 2 + 3).map(p => p.color)], shape: "star", speed: [200, 600], gravity: 80, life: [0.8, 1.6], size: [2, 6] }), still() ? 0 : k * 380);
         say(el, "Every word flies home. The worlds can speak again, and the Void is closed for good.");
         await c.wait(4200);
         if (c.skipped) return;
@@ -272,7 +283,7 @@ export const story = (() => {
         requestAnimationFrame(() => end.classList.add("in"));
         el.querySelector(".lx-caption")!.classList.remove("in");
         sfx(() => chime([67, 72, 76, 79, 84, 88], 0.16, "sine", 0.07));
-        for (let k = 0; k < 4; k++) setTimeout(() => FX.burst({ x: innerWidth * (0.2 + Math.random() * 0.6), y: innerHeight * (0.2 + Math.random() * 0.3), n: 50, colors: ["#ffe066", "#ff5c6c", "#7ad7ff", "#fff"], shape: "star", speed: [150, 450], gravity: 200, life: [0.8, 1.4], size: [2, 5] }), still() ? 0 : 600 + k * 500);
+        for (let k = 0; k < 4; k++) c.later(() => FX.burst({ x: innerWidth * (0.2 + Math.random() * 0.6), y: innerHeight * (0.2 + Math.random() * 0.3), n: 50, colors: ["#ffe066", "#ff5c6c", "#7ad7ff", "#fff"], shape: "star", speed: [150, 450], gravity: 200, life: [0.8, 1.4], size: [2, 5] }), still() ? 0 : 600 + k * 500);
         await c.wait(5000);
         el.classList.add("out");
         await c.wait(500);
@@ -284,6 +295,7 @@ export const story = (() => {
         const el = stage("lx-epilogue"), scene = el.querySelector<HTMLElement>(".lx-scene")!, stop = ambience(el, { letters: true, color: "#ffe7a3" });
         c.cleanup(() => { stop(); el.remove(); });
         await storyMusic(c, "story-finale");
+        if (c.skipped) return;
         scene.innerHTML = `<div class="lx-sky"><div class="lx-tear"></div><div class="lx-angel">${typeof Bosses !== "undefined" ? Bosses.svg("rift") : ""}</div><i class="lx-vigil"></i></div>`;
         say(el, "The Cursed Angel wanted every word for itself.");
         await c.wait(2400);
@@ -292,7 +304,7 @@ export const story = (() => {
         sfx(() => chime([76, 72, 69, 64, 60, 57], 0.13, "sine", 0.06));
         FX.shake(8, 600);
         const a = scene.querySelector(".lx-angel")!.getBoundingClientRect(), ao = { x: a.left + a.width / 2, y: a.top + a.height / 2 };
-        for (let k = 0; k < 4; k++) setTimeout(() => FX.burst({ x: ao.x, y: ao.y + k * 40, n: 30, colors: ["#ffffff", "#1c1230", "#ffe7a3", "#9b6bff"], shape: "petal", speed: [120, 380], gravity: 160, life: [1, 1.8], size: [6, 11], spin: 3 }), still() ? 0 : k * 260);
+        for (let k = 0; k < 4; k++) c.later(() => FX.burst({ x: ao.x, y: ao.y + k * 40, n: 30, colors: ["#ffffff", "#1c1230", "#ffe7a3", "#9b6bff"], shape: "petal", speed: [120, 380], gravity: 160, life: [1, 1.8], size: [6, 11], spin: 3 }), still() ? 0 : k * 260);
         say(el, "Now its light goes out, feather by feather.");
         await c.wait(2600);
         if (c.skipped) return;
@@ -308,6 +320,7 @@ export const story = (() => {
         const book = scene.querySelector(".lx-keeper .lx-book")!;
         book.classList.remove("open"); book.classList.add("whole");
         await c.wait(600);
+        if (c.skipped) return;
         scene.querySelector(".lx-clasp")!.classList.add("lock");
         sfx(() => chime([60, 67, 72, 79], 0.1, "triangle", 0.07));
         const r = book.getBoundingClientRect(), o = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -323,7 +336,7 @@ export const story = (() => {
         requestAnimationFrame(() => end.classList.add("in"));
         el.querySelector(".lx-caption")!.classList.remove("in");
         sfx(() => chime([67, 72, 76, 79, 84, 88, 91], 0.15, "sine", 0.07));
-        for (let k = 0; k < 5; k++) setTimeout(() => FX.burst({ x: innerWidth * (0.15 + Math.random() * 0.7), y: innerHeight * (0.15 + Math.random() * 0.35), n: 50, colors: ["#ffe7a3", "#c49bff", "#ffffff", "#ffd06b"], shape: "star", speed: [150, 450], gravity: 160, life: [0.8, 1.5], size: [2, 5] }), still() ? 0 : 500 + k * 480);
+        for (let k = 0; k < 5; k++) c.later(() => FX.burst({ x: innerWidth * (0.15 + Math.random() * 0.7), y: innerHeight * (0.15 + Math.random() * 0.35), n: 50, colors: ["#ffe7a3", "#c49bff", "#ffffff", "#ffd06b"], shape: "star", speed: [150, 450], gravity: 160, life: [0.8, 1.5], size: [2, 5] }), still() ? 0 : 500 + k * 480);
         await c.wait(5200);
         el.classList.add("out");
         await c.wait(500);

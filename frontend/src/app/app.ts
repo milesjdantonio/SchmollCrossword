@@ -1,5 +1,7 @@
 // The screens around the game: Home, Settings, the top bar and its menus, switching screens (#daily, #stats...), the
 // start-up intro and the update notice. Until the new app ships, web/js/app.js does the same: change both.
+import { homeScreen } from "../features/home/Home";
+import { settingsPage } from "../features/settings/Settings";
 import { calculateStreaks, dayKey } from "../game/score";
 
 /** Starts the page. Call once every old script has run. */
@@ -57,6 +59,7 @@ export function startApp() {
       }, 300);
   })();
 
+  settingsPage.mount();                    // the Settings form (React), before anything looks for its elements
   const screens = { home: $("#home-view"), game: $("#game-view"), campaign: $("#campaign-view"), stats: $("#stats-view"), settings: $("#settings-view"), archive: $("#archive-view"), account: $("#account-view"), builder: $("#make-view") };
 
   // ---------------------------------------------------------------------------------------------
@@ -265,11 +268,11 @@ export function startApp() {
   }
   function drawHome() {
       homeDay = dayKey(new Date());
-      $("#greeting").textContent = greeting();
-      $("#today-date").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+      homeScreen.line("greeting", greeting());
+      homeScreen.line("today-date", new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }));
       const all = Game.scores(), today = dayKey(new Date());
       let solved = 0;
-      document.querySelectorAll<HTMLElement>(".daily-chip").forEach((chip, i) => {
+      document.querySelectorAll<HTMLElement>("#home-view .daily-chip").forEach((chip, i) => {
           const record = all[today + "-" + chip.dataset.difficulty];
           const state = chip.querySelector(".chip-state")!;
           chip.classList.toggle("done", !!record && !record.surrendered);
@@ -280,36 +283,27 @@ export function startApp() {
           else { state.textContent = `✓ ${record.points} pts · ${U.fmtTime(record.seconds || 0)}`; solved++; }
       });
       if (all[today + "-boss"] && !all[today + "-boss"]!.surrendered) solved++;          // the Daily Boss is the 5th daily
-      const total = document.querySelectorAll(".daily-chip").length + 1;
-      $("#daily-status").textContent = solved === total ? "All Done for Today" : solved ? `${solved} of ${total} Done Today` : "";
+      const total = document.querySelectorAll("#home-view .daily-chip").length + 1;
+      homeScreen.line("daily-status", solved === total ? "All Done for Today" : solved ? `${solved} of ${total} Done Today` : "");
       // the title says what's left of today's puzzles
       const WORDS = ["None", "One", "Two", "Three", "Four", "Five"], left = total - solved;
-      $("#hello-fact").textContent = left <= 0 ? ". All Done for Today" : !solved ? `. ${WORDS[total] || total} Puzzles Today` : `. ${WORDS[left] || left} Left Today`;
+      homeScreen.line("hello-fact", left <= 0 ? ". All Done for Today" : !solved ? `. ${WORDS[total] || total} Puzzles Today` : `. ${WORDS[left] || left} Left Today`);
       drawCountdown();
       Quests.draw($("#home-quests"));
       const streaks = calculateStreaks(all as Record<string, { surrendered?: boolean }>);
-      $("#home-streak").replaceChildren(
-          U.el("b", { class: "sf-num", text: String(streaks.current) }),
-          U.el("span", { class: "sf-label", text: "Day Streak" }),
-          U.el("span", { class: "sf-best", text: `Best ${streaks.best}` }));
+      homeScreen.streak(streaks);
       // this week, Sunday to Saturday
-      const week = $("#home-week");
-      week.innerHTML = "";
       const now = new Date(), sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
-      for (let i = 0; i < 7; i++) {
+      homeScreen.week(Array.from({ length: 7 }, (_, i) => {
           const d = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + i), key = dayKey(d);
           const n = ["easy", "medium", "hard", "challenge", "boss"].filter(x => all[key + "-" + x] && !all[key + "-" + x]!.surrendered).length + (all[key] && !all[key]!.surrendered ? 1 : 0);
-          week.appendChild(U.el("div", { class: "wk-day" + (key === today ? " today" : "") + (d > now ? " future" : ""), "data-n": Math.min(5, n), title: d.toDateString() + (n ? ` · ${n} solved` : "") },
-              U.el("span", { text: d.toLocaleDateString(undefined, { weekday: "narrow" }) }),
-              U.el("i", { text: n ? String(Math.min(5, n)) : "" })));
-      }
+          return { key, today: key === today, future: d > now, solved: Math.min(5, n), title: d.toDateString() + (n ? ` · ${n} solved` : ""), letter: d.toLocaleDateString(undefined, { weekday: "narrow" }) };
+      }));
       const ach = Achievements.load(), got = Object.keys(ach.unlocked);
       // the latest three achievements won, or (before any) the next three to win
       const won = Achievements.LIST.filter(a => ach.unlocked[a.id]).sort((x, y) => String(ach.unlocked[y.id]).localeCompare(String(ach.unlocked[x.id])));
       const shown = won.length ? won.slice(0, 3) : Achievements.LIST.filter(a => !a.secret).slice(0, 3);
-      $("#home-ach").replaceChildren(
-          U.el("p", { class: "ha-head" }, U.el("span", { text: won.length ? "Latest Achievements" : "Next Achievements" }), U.el("span", { class: "ha-count", text: `${got.length} of ${Achievements.LIST.length}` })),
-          U.el("ul", { class: "ha-list" }, ...shown.map(a => U.el("li", { class: won.length ? "got" : "" }, U.el("b", { text: a.name }), U.el("small", { text: a.desc })))));
+      homeScreen.achievements(won.length > 0, shown, `${got.length} of ${Achievements.LIST.length}`);
       Campaign.drawHomeCard();
       Leaderboard.drawHome($("#home-leaderboard"), $("#home-lb-count"));
   }
@@ -318,15 +312,14 @@ export function startApp() {
       const now = new Date(), midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
       const total = Math.max(0, Math.floor((midnight.getTime() - now.getTime()) / 1000));
       const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
-      $("#countdown").innerHTML = `New Puzzles in <b>${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s</b>`;
+      homeScreen.countdown(`${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`);
       // the greeting follows the clock without a reload (Good Morning turns into Good Afternoon at noon), and a new
       // day redraws everything (checked by date: a tab in the background can miss the exact second of midnight)
-      const g = $("#greeting"), hello = greeting();
-      if (g.textContent !== hello) g.textContent = hello;
+      homeScreen.line("greeting", greeting());
       if (homeDay !== dayKey(now)) drawHome();
   }
   setInterval(drawCountdown, 1000);
-  document.querySelectorAll<HTMLElement>(".daily-chip").forEach(chip => chip.addEventListener("click", () => { Game.difficultyFor.daily = chip.dataset.difficulty!; }));
+  document.querySelectorAll<HTMLElement>("#home-view .daily-chip").forEach(chip => chip.addEventListener("click", () => { Game.difficultyFor.daily = chip.dataset.difficulty!; }));
 
   // ---------------------------------------------------------------------------------------------
   // Settings
@@ -335,28 +328,13 @@ export function startApp() {
   const field = (name: string) => form.elements.namedItem(name) as unknown as HTMLInputElement & Iterable<HTMLInputElement>;
   function drawSettings() {
       worldCards($("#world-cards"));
-      const s = Settings.all();
-      for (const input of field("difficulty")) input.checked = input.value === s.difficulty;
-      // Deep Space and Neon Arcade only come in dark: show that, without changing the saved choice
-      const w = Worlds.current, locked = w.modes.length < 2;
-      for (const input of field("theme")) { input.checked = input.value === (locked ? w.modes[0] : s.theme); input.disabled = locked; }
-      for (const input of field("effects")) input.checked = input.value === s.effects;
-      field("showTimer").checked = s.showTimer;
-      field("mistakes").checked = s.mistakes;
-      for (const input of field("textSize")) input.checked = input.value === s.textSize;
-      drawKeys();
-      field("intro").checked = s.intro;
+      drawKeys();                           // (draws the whole form)
       syncSound();
-      $("#mode-note").hidden = !locked;
-      $("#mode-note").textContent = `${w.name} is always ${w.modes[0]}.`;
   }
-  form.addEventListener("submit", e => e.preventDefault());      // (was an inline onsubmit: the CSP forbids those)
+  // the choices and switches save themselves (Settings.tsx); a slider saves when it's let go, which React can't hear
   form.addEventListener("change", e => {
       const input = e.target as HTMLInputElement;
-    if (!input.name) return;
-      if (input.type === "checkbox") { Settings.set(input.name, input.checked); Sound.play("toggle", input.checked); }
-      else if (input.type === "range") Settings.set(input.name, Number(input.value) / 100);
-      else { Settings.set(input.name, input.value); Sound.play("select"); }
+      if (input.name && input.type === "range") Settings.set(input.name, Number(input.value) / 100);
   });
   // About & credits: report a problem with the puzzle you're playing (or go play one first)
   $("#about-report").addEventListener("click", () => {
@@ -377,18 +355,10 @@ export function startApp() {
   applyAccess();
 
   // Keys: press a row's button, then the key it should use
-  const KEY_ACTIONS = [["switch", "Switch Direction"], ["next", "Next Word"], ["prev", "Previous Word"], ["pencil", "Pencil"]];
   const keyHint = $("#key-hint"), KEY_HINT = keyHint.textContent;
   let binding: string | null = null;
-  const keyName = (k: string | undefined) => (k === " " ? "Space" : !k ? "None" : k.length === 1 ? k : k.replace(/([a-z])([A-Z])/g, "$1 $2"));
   function drawKeys() {
-      const keys = Game.keys();
-      $("#key-binds").replaceChildren(...KEY_ACTIONS.map(([id, label]) => {
-          const b = U.el("button", { type: "button", class: "key-bind", "data-action": id, "aria-label": `${label}: ${keyName(keys[id])}. Change` },
-              [U.el("span", { text: label }), U.el("kbd", { text: binding === id ? "Press a Key" : keyName(keys[id]) })]);
-          b.classList.toggle("binding", binding === id);
-          return b;
-      }));
+      settingsPage.draw(binding);
   }
   function stopBinding() { binding = null; keyHint.textContent = KEY_HINT; drawKeys(); }
   $("#key-binds").addEventListener("click", e => {

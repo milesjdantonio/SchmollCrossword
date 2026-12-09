@@ -22,6 +22,7 @@ import { credits, startCredits } from "./features/credits/Credits";
 import { leaderboard, startLeaderboard } from "./features/leaderboard/leaderboard";
 import { howto, startHowTo } from "./features/howto/howto";
 import { hero } from "./features/hero/hero";
+import { withMenu } from "./features/collection/Menu";
 
 Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker, Friends: friends, Account: account, Legal: legal, Quests: quests, Changelog: changelog, Credits: credits, Leaderboard: leaderboard, HowTo: howto, Hero: hero,
   IconActs: iconActs, Lairs, BossLooks, Companions, CoverArt, Cosmetics, AtlasMap, AtlasView });
@@ -34,5 +35,7 @@ startAccount();
 // started from a one-line script where each old file was (scripts/page.mjs SLOTS), so listeners keep their order
 Object.assign(window, { __slots: { glyphs: startGlyphs, bosses: startBosses, mateLooks: startMateLooks, game: startPuzzleScreen, campaign: startCampaign, journey: startJourney, quests: startQuests, app: startApp,
   leaderboard: startLeaderboard, howto: startHowTo, credits: startCredits, changelog: startChangelog,
-  ...core, ...effects } });
+  ...core, ...effects,
+  // the collection, with its menu drawn by React
+  startCollection: () => withMenu(core.startCollection()) } });
 startPixiIfWanted();

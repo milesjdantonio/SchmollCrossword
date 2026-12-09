@@ -164,3 +164,11 @@ pages and Home's quest card on a phone, `?pixi` under the CSP. Not deployed.
   counts those chips in Home's total: fix both.
 - **`Sound.hush` (sound.js and sound.ts):** pressing Back during a scene may blip the `nav` sound at full volume;
   treat `start >= now` as not started yet.
+
+## Merged `claude/frontend-rewrite-b` up to c5a9cb13 (2026-12-08, evening)
+
+All browser checks pass on the merged build (play, five boss fights, every screen group). Fixed on the way, old and new
+where both had it: Home's script also rewrote the Daily Archive's buttons; a skip in the same instant as a sound could
+blip it at full volume; the new Home and Archive showed a plain check mark instead of the game's icon (React text
+nodes skip the icon drawing: set such text with `textContent`). Picture-numbering differences are now ignored for
+`used-tab` and `scene-travel` too.

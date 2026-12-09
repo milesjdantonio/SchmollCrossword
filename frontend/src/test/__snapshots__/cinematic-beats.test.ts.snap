@@ -50,16 +50,7 @@ exports[`cinematic beat sheets > a page won: in full 1`] = `
 exports[`cinematic beat sheets > a page won: skipped after 1.2 seconds 1`] = `
 [
   " 1200 (the player skips)",
-  " 2400 burst 30",
-  " 2400 sound tone",
-  " 2400 sound tone",
-  " 2400 sound tone",
-  " 2400 sound tone",
-  " 2400 class lx-leaf +glow",
-  " 2400 class lx-slot +won +just",
-  " 2400 class lx-caption +in",
-  " 2400 class lx-stage +out",
-  " 2400 END skipped=true",
+  " 1200 END skipped=true",
 ]
 `;
 
@@ -154,15 +145,6 @@ exports[`cinematic beat sheets > all pages: in full 1`] = `
 exports[`cinematic beat sheets > all pages: skipped after 1.2 seconds 1`] = `
 [
   " 1200 (the player skips)",
-  " 1200 sound tone",
-  " 1200 sound tone",
-  " 1200 sound tone",
-  " 1200 sound tone",
-  " 1200 sound tone",
-  " 1200 sound tone",
-  " 1200 class lx-book +whole",
-  " 1200 class lx-book +whole",
-  " 1200 class lx-caption +in",
   " 1200 END skipped=true",
 ]
 `;
@@ -343,15 +325,6 @@ exports[`cinematic beat sheets > knock out: in full 1`] = `
 exports[`cinematic beat sheets > knock out: skipped after 1.2 seconds 1`] = `
 [
   " 1200 (the player skips)",
-  " 1200 flash 400ms",
-  " 1200 sound play boom",
-  " 1200 burst 90",
-  " 1200 ring",
-  " 1200 ring",
-  " 1200 burst 40",
-  " 1200 burst 10",
-  " 1200 class bfx-ko +shatter",
-  " 1200 class bfx-ko +out",
   " 1200 END skipped=true",
 ]
 `;
@@ -397,8 +370,6 @@ exports[`cinematic beat sheets > lights out intro: in full 1`] = `
 exports[`cinematic beat sheets > lights out intro: skipped after 1.2 seconds 1`] = `
 [
   " 1200 (the player skips)",
-  " 1200 class bfx-intro +lit",
-  " 1200 class bfx-intro +lit",
   " 1200 END skipped=true",
 ]
 `;
@@ -448,13 +419,6 @@ exports[`cinematic beat sheets > new phase: in full 1`] = `
 exports[`cinematic beat sheets > new phase: skipped after 1.2 seconds 1`] = `
 [
   " 1200 (the player skips)",
-  " 1200 flash 400ms",
-  " 1200 burst 80",
-  " 1200 ring",
-  " 1200 ring",
-  " 1200 burst 50",
-  " 1200 class bfx-phase +burst",
-  " 1200 class bfx-phase +out",
   " 1200 END skipped=true",
 ]
 `;
@@ -612,13 +576,6 @@ exports[`cinematic beat sheets > story opening: in full 1`] = `
 exports[`cinematic beat sheets > story opening: skipped after 1.2 seconds 1`] = `
 [
   " 1200 (the player skips)",
-  " 1200 sound tone",
-  " 1200 sound tone",
-  " 1200 sound tone",
-  " 1200 sound tone",
-  " 1200 class lx-book +open",
-  " 1200 class lx-caption +in",
-  " 1200 shows lx-words",
   " 1200 END skipped=true",
 ]
 `;

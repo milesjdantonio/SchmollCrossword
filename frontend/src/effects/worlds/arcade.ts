@@ -112,7 +112,7 @@ export function startWorldArcade() {
         const s = banner.querySelector(".arc-clear-s");
         s.innerHTML = `<span>TIME ${U.fmtTime(seconds)}</span><span>BONUS <b>0</b></span>`;
         let lastCoin = 0;
-        await FX.countUp(s.querySelector("b"), bonusPts, { dur: 1100, fmt: v => String(Math.round(v / 10) * 10), onStep: () => { const n = performance.now(); if (n - lastCoin > 60) { lastCoin = n; Sound.play("coin"); } } });
+        await Promise.race([FX.countUp(s.querySelector("b"), bonusPts, { dur: 1100, fmt: v => String(Math.round(v / 10) * 10), onStep: () => { const n = performance.now(); if (!c.skipped && n - lastCoin > 60) { lastCoin = n; Sound.play("coin"); } } }), c.wait(1300)]);
         if (c.skipped) return;
         banner.classList.add("blink");
         await c.wait(1500);
