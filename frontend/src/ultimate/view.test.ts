@@ -18,7 +18,10 @@ function fight(world: string) {
   document.body.innerHTML = `<div class="race-bar"><div class="rb-side rb-boss"></div></div><div id="board"></div><div id="clue-bar"></div><ol class="clues">${"<li><span class='clue-text'>a clue</span></li>".repeat(5)}</ol>`;
   const cells = SOLUTION.map(row => Array.from(row, () => document.getElementById("board")!.appendChild(Object.assign(document.createElement("div"), { className: "cell" }))));
   // squares 50 apart, as a laid-out board would have them
-  cells.forEach((row, r) => row.forEach((cell, c) => Object.defineProperties(cell, { offsetLeft: { value: c * 50 }, offsetTop: { value: r * 50 } })));
+  cells.forEach((row, r) => row.forEach((cell, c) => Object.defineProperties(cell, {
+    offsetLeft: { value: c * 50 }, offsetTop: { value: r * 50 },
+    getBoundingClientRect: { value: () => ({ left: c * 50, top: r * 50, right: c * 50 + 50, bottom: r * 50 + 50, width: 50, height: 50 }) },
+  })));
   const letters = SOLUTION.map(row => Array.from(row, () => ""));
   const words = [0, 1, 2, 3, 4].map(r => ({ id: "across" + r, cells: [0, 1, 2, 3, 4].map(c => [r, c] as Square) }));
   const host: Host = {
@@ -83,6 +86,10 @@ describe("on screen", () => {
     library: () => all(".clues li.ult-cover-overdue"),
     robot: () => all(".ult-belt"),
     volcano: () => all(".ult-rock"),
+    hollow: () => all(".ult-hole"),
+    atlantis: () => all(".ult-trial"),
+    dunes: () => all(".ult-swallowed"),
+    overdrive: () => all(".ult-win"),
   };
   for (const [world, sign] of Object.entries(signs)) {
     it(`${ultimateOf(world)!.name} shows itself, and leaves nothing when the fight is left`, () => {
@@ -102,6 +109,18 @@ describe("on screen", () => {
       expect(f.tasks.size).toBe(0);
     });
   }
+
+  it("Cast in Iron marks what you type, and clears it when the fight is left", () => {
+    const f = fight("cave");
+    f.run.fillNow();
+    f.pass(TIMES.call + TIMES.writing + 0.2);
+    f.letters[0]![0] = "Z";
+    f.run.typed(0, 0, "Z");
+    f.pass(0.2);
+    expect(all(".ult-iron")).toBe(1);
+    f.run.stop();
+    expect(all(".ult-mark")).toBe(0);
+  });
 
   it("a click on a plane brings its clue back, and the bar is covered with its clue", () => {
     const f = fight("sky");

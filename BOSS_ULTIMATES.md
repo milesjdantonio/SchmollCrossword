@@ -17,16 +17,16 @@ seal does not stop typing (a sealed square that couldn't be typed could make its
 takes are marked like any boss hit, so a click puts one back; a word during the 2 s call tears nothing; Clear Water
 doesn't remove an ultimate; leaving a fight ends one in progress.
 
-## Where it stands (2026-12-08, stopped to save usage)
+## Where it stands (2026-12-09)
 
-- **In the game (11):** Yeti, Void, Cursed Angel and the eight other main bosses. Unit tests only: **none of it has
-  been seen in a browser.**
-- **Not drawn yet (5):** Burrows, The King's Court, Swallowed Whole, Cast in Iron, Fork Bomb. Rules and tests are
-  done (`effects.ts`); they need marks or windows in `view.ts` and `styles.ts`, then `ready: true` in `list.ts`.
-- **Next:** the main session's browser look; check clue covers, moved squares and planes at desktop and 390x667; the
-  five above; sounds per boss. Paper planes circle in a rough ellipse; no lighter phone art beyond sizes.
-- **Last run:** types clean, root tests 100/100, build and build test pass, frontend 411/412 (journey-map "builds
-  every world's scene the same" timed out at 5 s under load; not re-run).
+- **All 16 are in the game** and each was looked at in the test browser (desktop 1366x860; Sky, Glitch and Supercharged
+  Glitch also at 390x667 by touch): the meter, the call, the effect's signs, and clean-up after 12 s all behaved.
+  Unit tests cover each one's rules, signs and leaving nothing behind.
+- **Not yet looked at in a browser:** 200% scaling, reduce motion, leaving mid-ultimate and coming back, and typing
+  against each one for feel. Swallowed Whole's block sits still (it doesn't swim); Scattered Leaves' planes circle in
+  an ellipse and cover the board's surroundings; Glitch's countdown digits overlap the boss portrait on wide screens.
+- **Next:** those checks; make the effects stronger ("woah") with GSAP/PixiJS where cheap; shrink `ultimate.js`
+  (about 157 KB gzipped, mostly PixiJS); keep "Its Page" fitting the two-column boss page with the longest text.
 
 ## The meter (proposal)
 
