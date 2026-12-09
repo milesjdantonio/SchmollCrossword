@@ -1,6 +1,7 @@
 # Schmoll Crossword on Render, as two services (a "Blueprint": Render reads this file and sets both up).
 #
-#   schmoll-crossword       a static site: the files in web/, built into dist/ by web-build/build.mjs
+#   schmoll-crossword       a static site: the React and TypeScript frontend in frontend/, built into frontend/dist/
+#                           (its own build ends with web-build/build.mjs, which names files by content)
 #   schmoll-crossword-api   the Java server (Dockerfile): puzzles, leaderboard, reports, share links
 #
 # The static site passes /api/* and /r/* on to the server, so the page keeps calling its own address.
@@ -47,8 +48,8 @@ services:
     name: schmoll-crossword
     runtime: static
     branch: main
-    buildCommand: node web-build/build.mjs
-    staticPublishPath: ./dist
+    buildCommand: cd frontend && npm ci --include=dev && npm run build     # the build needs the development packages
+    staticPublishPath: ./frontend/dist
     envVars:
       - key: NODE_VERSION
         value: "22"
@@ -99,6 +100,9 @@ services:
         name: Cache-Control
         value: no-cache
       - path: /preview.png
+        name: Cache-Control
+        value: no-cache
+      - path: /third-party-licences.txt
         name: Cache-Control
         value: no-cache
       - path: /js/*

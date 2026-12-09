@@ -7,3 +7,7 @@ puzzles/
 .claude/
 .env
 *.key
+
+**/node_modules/
+frontend/dist/
+dist/

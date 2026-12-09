@@ -1,6 +1,16 @@
 # How a hosting service builds and runs Schmoll Crossword.
 # A Dockerfile is a recipe for a "container": a small Linux machine with exactly what the app needs.
-# Two stages: the first has Maven and builds the jar, the second only has Java and runs it (smaller, safer).
+# Three stages: one has Node and builds the site (frontend/), one has Maven and builds the jar around it, the last only
+# has Java and runs it (smaller, safer).
+
+# ---- Stage 0: the website ----
+FROM node:22 AS site
+WORKDIR /app
+COPY web ./web
+COPY web-build ./web-build
+COPY NOTICE.md ./NOTICE.md
+COPY frontend ./frontend
+RUN cd frontend && npm ci --include=dev && npm run build
 
 # ---- Stage 1: build ----
 FROM maven:3.9-eclipse-temurin-21 AS build
@@ -8,10 +18,10 @@ WORKDIR /app
 COPY pom.xml .
 RUN mvn -q dependency:go-offline          # download libraries first, so Docker can reuse them when only code changes
 COPY src ./src
-COPY web ./web
+COPY --from=site /app/frontend/dist ./site
 # Tests run on your computer (mvn test) before you push; skipping them here keeps deploys fast and avoids
 # timing tests failing on a slow build machine.
-RUN mvn -q package -DskipTests
+RUN mvn -q package -DskipTests -Dweb.dir=site
 
 # ---- Stage 2: run ----
 FROM eclipse-temurin:21-jre
