@@ -11,7 +11,6 @@ import { startApp } from "./app/app";
 import { startPuzzleScreen } from "./game/game";
 import { startCampaign } from "@translated/campaign";
 import { BossLooks, Companions, Cosmetics, AtlasMap, AtlasView, CoverArt, Lairs, startBosses, startGlyphs, startJourney, startMateLooks, scenes } from "@translated/art";
-import { startPixiIfWanted } from "./rendering/particles/switch";
 import * as effects from "@translated/effects";
 import * as core from "@translated/core";
 import * as score from "./game/score";
@@ -38,4 +37,3 @@ Object.assign(window, { __slots: { glyphs: startGlyphs, bosses: startBosses, mat
   ...core, ...effects,
   // the collection, with its menu drawn by React
   startCollection: () => withMenu(core.startCollection()) } });
-startPixiIfWanted();

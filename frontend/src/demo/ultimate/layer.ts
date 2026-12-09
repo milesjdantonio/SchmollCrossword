@@ -4,7 +4,7 @@
 // "pixi.js/unsafe-eval" is what lets PixiJS work under the site's security policy, which forbids eval.
 import "pixi.js/unsafe-eval";
 import { Container, MeshPlane, Particle, ParticleContainer, Rectangle, RenderTexture, Sprite, Texture, Ticker, WebGLRenderer } from "pixi.js";
-import { quietPixi } from "../../rendering/particles/quiet";
+import { quietPixi } from "../../ultimate/quiet";
 import { type Layer, LINES, type PagePose } from "./conductor";
 
 const PAGE_W = 340;

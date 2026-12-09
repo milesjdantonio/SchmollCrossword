@@ -78,15 +78,11 @@ Also given to the other session: sound, util, collection, mascot, achievements, 
 
 Asked for while this was being built: use the new stack's rendering and physics, for performance.
 
-- **Particles on PixiJS (built, on trial).** `frontend/src/rendering/particles/`: `FX` in `web/js/fx.js` still makes and
-  moves every particle and runs the shared frame clock; with `?pixi` PixiJS draws them on the GPU instead of the 2D
-  canvas (`?pixi=off` to go back; remembered). Off by default **until it has been looked at and timed in a real
-  browser**. Rings, flashes, spells and other `FX.add` effects still use the 2D canvas.
+- **Particles on PixiJS: tried and removed** (not wanted in the first release). PixiJS is for the boss ultimates.
 - **No second animation clock.** Anything new on PixiJS or GSAP is driven from `U.frames`, so Lite, Still and
   hidden-tab pausing keep working.
 - **GSAP physics** (`Physics2DPlugin`, free since GSAP 3.13) suits things thrown once on the page. It is not for the
   particle field: one tween per particle would cost more than the single loop FX already runs.
-- Next candidates, after the particle trial: the spell effects' particles, boss arena chaos, world scenes.
 
 ## Dependencies
 
