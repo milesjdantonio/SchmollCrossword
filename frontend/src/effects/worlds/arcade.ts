@@ -160,7 +160,7 @@ export function startWorldArcade() {
         ".obbbbbbbbbbbbo.",
         "..oooooooooooo.."
     ];
-    function drawBit(g, s) {
+    function drawBit(g: CanvasRenderingContext2D, s) {
         const P = 6, ox = 80 - 8 * P, hop = Math.round((Math.abs(Math.sin(s.t * 3)) * 2 + s.hop * 3)) * P * 0.5;
         const oy = 44 - hop;
         const col = { o: "#05d9e8", b: s.mood === "sad" ? "#7c5cff" : "#ff2a6d", h: "#ffc2d6" };
@@ -211,7 +211,7 @@ export function startWorldArcade() {
         win: () => {},
         go: () => { tone({ f: midi(84), type: "square", d: 0.25, v: 0.05 }); tone({ f: midi(72), type: "triangle", d: 0.3, v: 0.06 }); },
         title: () => [72, 0, 72, 0, 79].forEach((n, i) => n && tone({ t: i * 0.11, f: midi(n), type: "square", d: 0.09, v: 0.04 })),
-        tile: i => tone({ f: midi(72 + (i % 8) * 2), type: "square", d: 0.05, v: 0.035 }),
+        tile: (i: number) => tone({ f: midi(72 + (i % 8) * 2), type: "square", d: 0.05, v: 0.035 }),
         start: () => { sounds.coin(); [60, 64, 67, 72, 76, 79, 84, 88].forEach((n, i) => tone({ t: 0.2 + i * 0.04, f: midi(n), type: "square", d: 0.06, v: 0.03 })); },
         select: () => tone({ f: 1760, type: "square", d: 0.03, v: 0.03 }),
         nav: () => { noise({ type: "highpass", f: 3000, d: 0.05, v: 0.06 }); tone({ f: 880, f2: 1320, type: "square", d: 0.07, v: 0.03 }); },

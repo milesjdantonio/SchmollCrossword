@@ -11,7 +11,7 @@ import { SecretScenes } from "./secret-scenes-a";
     // fire bowls reach toward the beast, a storm wall flickers on the horizon, and ruins, bones and gold lie in the
     // near sand while the whirlpool drags the rest down. Now and then the worm roars.
     // =============================================================================================================
-    SecretScenes.dunes = function (W, H, opts) {
+    SecretScenes.dunes = function (W: number, H: number, opts) {
         const night = opts.theme === "dark", preview = !!opts.preview;
         let aside = 0;                                                  // the clear space beside a puzzle, if any (worlds.js)
         const C = night
@@ -23,15 +23,15 @@ import { SecretScenes } from "./secret-scenes-a";
                 rock: ["#c8783a", "#6e3418"], stone: ["#ecc890", "#a8743e"], glyph: "#2fd0c8", rim: "255,214,130", dune: [["#f0b45a", "#a85e24"], ["#d8903c", "#7a3c16"]], lit: "rgba(255,240,190,.75)",
                 sand: ["#f6cc7a", "#d8963e", "#8a4e1e"], fall: ["#c07a30", "#f2bc62", "#ffe8b0"], skin: ["#e8a05a", "#a85a30", "#4e2214"], plate: ["#ffd290", "#c07a3a"], gum: ["#b02c24", "#52100c"],
                 throat: ["#fffbe0", "#ffc84a", "#ee5a14", "#6a0e08"], tooth: ["#fffdf0", "#e0bc8a"], dust: "246,200,130" };
-        let sky, storm, far, back, mid, front, fs, worm, rings, jaw, disc, vortex, falls, chains, grains, streaks, stars, debris, rocks = [], nextRock = preview ? 1e9 : 4,
+        let sky, storm, far, back, mid, front, fs: number, worm, rings, jaw, disc, vortex, falls, chains, grains, streaks, stars, debris, rocks = [], nextRock = preview ? 1e9 : 4,
             roar = -9, nextRoar = preview ? 1e9 : 3.5, bolt = null, nextBolt = preview ? 1e9 : 2, rise = [];
         const INK = night ? "rgba(16,6,22,.8)" : "rgba(70,28,10,.75)";
         const from = night ? -1 : 1;                                   // which side the stone is lit from
-        const trace = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
-        const shape = (g, pts, fill, ink = 0) => { trace(g, pts); g.closePath(); g.fillStyle = fill; g.fill(); if (ink) { g.strokeStyle = INK; g.lineWidth = ink; g.stroke(); } };
-        const stroke = (g, pts, c, w) => { trace(g, pts); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
-        const blob = (g, x, y, rx, ry, fill, a = 0) => { g.fillStyle = fill; g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, TAU); g.fill(); };
-        function ragged(R, pts, step, rough) {
+        const trace = (g: CanvasRenderingContext2D, pts: number[][]) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
+        const shape = (g: CanvasRenderingContext2D, pts, fill: string, ink = 0) => { trace(g, pts); g.closePath(); g.fillStyle = fill; g.fill(); if (ink) { g.strokeStyle = INK; g.lineWidth = ink; g.stroke(); } };
+        const stroke = (g: CanvasRenderingContext2D, pts, c: string, w: number) => { trace(g, pts); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+        const blob = (g: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, fill: string, a = 0) => { g.fillStyle = fill; g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, TAU); g.fill(); };
+        function ragged(R, pts, step: number, rough: number) {
             const out = [pts[0]];
             for (let i = 1; i < pts.length; i++) {
                 const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / step));
@@ -40,7 +40,7 @@ import { SecretScenes } from "./secret-scenes-a";
             return out;
         }
         // weathering on stone: pits, grains and hairline cracks (inside whatever is clipped)
-        function weather(g, R, x0, y0, w, h, n) {
+        function weather(g: CanvasRenderingContext2D, R, x0: number, y0: number, w: number, h: number, n: number) {
             for (let i = 0; i < n; i++) {
                 const x = x0 + R() * w, y = y0 + R() * h, r = 0.7 + R() * R() * 3.2;
                 blob(g, x, y, r, r, night ? "rgba(10,4,20,.38)" : "rgba(110,60,24,.3)");
@@ -53,7 +53,7 @@ import { SecretScenes } from "./secret-scenes-a";
             }
         }
         // a cliff of banded sandstone: strata, ledges, hollows, and the sky's light along its edge
-        function cliff(g, R, pts, tones, edge = 0.5) {
+        function cliff(g: CanvasRenderingContext2D, R, pts, tones: string[], edge = 0.5) {
             const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), s = Math.min(W, H) * 0.03;
             shape(g, pts, lin(g, 0, y0, 0, y1, [[0, tones[0]], [1, tones[1]]]));
             g.save(); trace(g, pts); g.closePath(); g.clip();
@@ -72,10 +72,10 @@ import { SecretScenes } from "./secret-scenes-a";
             g.lineJoin = "round"; trace(g, pts); g.closePath(); g.strokeStyle = `rgba(${C.rim},${edge})`; g.lineWidth = 1.8; g.stroke();
         }
         // a stone king's head: a striped royal headdress, a face cut in planes, the cobra on its brow
-        function carveFace(g, R, u) {
+        function carveFace(g: CanvasRenderingContext2D, R, u: number) {
             g.translate(u * 1.2, u * 1.4);
             const lit = C.stone[0], dark = C.stone[1];
-            const at = pts => pts.map(([x, y]) => [x * u, y * u]);
+            const at = (pts: number[][]) => pts.map(([x, y]) => [x * u, y * u]);
             const mirror = fn => { for (const k of [-1, 1]) { g.save(); g.scale(k, 1); fn(k === from); g.restore(); } };
             g.lineJoin = g.lineCap = "round";
             mirror(bright => {                                              // the headdress, its lappets falling past the jaw
@@ -117,9 +117,9 @@ import { SecretScenes } from "./secret-scenes-a";
             blob(g, 0, -u * 1.24, u * 0.055, u * 0.07, gold);
         }
         // a seated king, cut whole from the cliff: throne, shoulders, collar, crossed crook and flail, knees
-        function carveKing(g, R, s) {
+        function carveKing(g: CanvasRenderingContext2D, R, s: number) {
             const lit = C.stone[0], dark = C.stone[1];
-            const body = (pts, flip) => { shape(g, pts.map(([x, y]) => [x * s, y * s]), lin(g, -s, 0, s, 0, flip === (from > 0) ? [[0, dark], [1, lit]] : [[0, lit], [1, dark]]), s * 0.03); };
+            const body = (pts: number[][], flip: boolean) => { shape(g, pts.map(([x, y]) => [x * s, y * s]), lin(g, -s, 0, s, 0, flip === (from > 0) ? [[0, dark], [1, lit]] : [[0, lit], [1, dark]]), s * 0.03); };
             g.lineJoin = g.lineCap = "round";
             body([[-1.25, -0.9], [1.25, -0.9], [1.35, 3.4], [-1.35, 3.4]], true);                       // the throne's back
             body([[-0.45, 0.2], [0.45, 0.2], [1.12, 0.62], [1.02, 1.55], [0.55, 1.6], [0.5, 2.1], [-0.5, 2.1], [-0.55, 1.6], [-1.02, 1.55], [-1.12, 0.62]], false);   // shoulders and arms
@@ -135,7 +135,7 @@ import { SecretScenes } from "./secret-scenes-a";
             g.drawImage(head, -s * 1.2, -s * 1.55);
         }
         // the obelisk: a lit face and a shaded face, a gilded point, a column of carved signs
-        function carveObelisk(g, R, w, h) {
+        function carveObelisk(g: CanvasRenderingContext2D, R, w: number, h: number) {
             g.lineJoin = "round";
             shape(g, [[-w / 2, 0], [-w * 0.36, -h], [w * 0.1, -h], [w * 0.14, 0]], from < 0 ? C.stone[0] : C.stone[1]);
             shape(g, [[w * 0.14, 0], [w * 0.1, -h], [w * 0.36, -h], [w / 2, 0]], from < 0 ? C.stone[1] : C.stone[0]);
@@ -152,7 +152,7 @@ import { SecretScenes } from "./secret-scenes-a";
             trace(g, [[-w / 2, 0], [-w * 0.36, -h], [w * 0.36, -h], [w / 2, 0]]); g.strokeStyle = INK; g.lineWidth = 1.8; g.stroke();
         }
         // the bones of something vast: ribs curving up out of the sand
-        function carveBones(g, s, dir) {
+        function carveBones(g: CanvasRenderingContext2D, s: number, dir: number) {
             const bone = night ? ["#e0cac0", "#7a5c6c"] : ["#fff6dc", "#c09a66"];
             g.lineCap = "round";
             for (let i = 4; i >= 0; i--) {
@@ -166,7 +166,7 @@ import { SecretScenes } from "./secret-scenes-a";
             }
         }
         // a heap of gold: coins, a few jewels, a fallen mask
-        function treasure(g, R, x, y, s) {
+        function treasure(g: CanvasRenderingContext2D, R, x: number, y: number, s: number) {
             blob(g, x, y + 4, s * 1.2, s * 0.3, "rgba(40,10,10,.35)");
             for (let i = 0; i < (preview ? 40 : 150); i++) {
                 const a = R() * TAU, d = Math.sqrt(R()), cx = x + Math.cos(a) * d * s, cy = y - Math.max(0, 1 - Math.abs(Math.cos(a) * d)) * s * 0.4 * R() + Math.sin(a) * d * s * 0.16, r = s * (0.045 + R() * 0.035);
@@ -176,7 +176,7 @@ import { SecretScenes } from "./secret-scenes-a";
             for (const [dx, dy, c] of [[-0.35, -0.2, "#e0405a"], [0.28, -0.26, "#2fd0c8"], [0.05, -0.05, "#7a62f0"]] as any[]) shape(g, [[x + dx * s, y + dy * s - s * 0.12], [x + dx * s + s * 0.08, y + dy * s], [x + dx * s, y + dy * s + s * 0.08], [x + dx * s - s * 0.08, y + dy * s]], c, 1.2);
         }
         // one near dune: its body, ripples, its crest lit by the sky
-        function duneBank(g, R, pts, tones) {
+        function duneBank(g: CanvasRenderingContext2D, R, pts: number[][], tones: string[]) {
             const ys = pts.map(p => p[1]), top = Math.min(...ys);
             g.beginPath(); g.moveTo(pts[0][0], H + 30);
             g.lineTo(pts[0][0], pts[0][1]);
@@ -196,9 +196,9 @@ import { SecretScenes } from "./secret-scenes-a";
             g.strokeStyle = C.lit; g.lineWidth = 2.5; g.stroke();
         }
         // ---- the Sandworm: its body (a stack of armoured rings from the whirlpool up to the head) and the head's collar
-        function paintWorm(g, R) {
+        function paintWorm(g: CanvasRenderingContext2D, R) {
             const { s } = worm, base = [0, worm.base - worm.y];
-            const N = 18, at = u => { const v = 1 - u; return [v * v * v * (s * 0.55) + 3 * v * v * u * (s * 1.55) + 3 * v * u * u * (-s * 0.2) + u * u * u * 0, v * v * v * (base[1] + s * 0.35) + 3 * v * v * u * (base[1] * 0.45) + 3 * v * u * u * (s * 1.25) + u * u * u * (s * 0.1)]; };
+            const N = 18, at = (u: number) => { const v = 1 - u; return [v * v * v * (s * 0.55) + 3 * v * v * u * (s * 1.55) + 3 * v * u * u * (-s * 0.2) + u * u * u * 0, v * v * v * (base[1] + s * 0.35) + 3 * v * v * u * (base[1] * 0.45) + 3 * v * u * u * (s * 1.25) + u * u * u * (s * 0.1)]; };
             g.lineJoin = g.lineCap = "round";
             for (let i = 0; i <= N; i++) {                              // from the sand up: each ring overlaps the one below
                 const u = i / N, [x, y] = at(u), [x2, y2] = at(Math.min(1, u + 0.03)), [x1, y1] = at(Math.max(0, u - 0.03)), a = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2, r = s * (0.86 + 0.2 * Math.sin(u * Math.PI) + 0.12 * u);
@@ -228,7 +228,7 @@ import { SecretScenes } from "./secret-scenes-a";
                 shape(g, [[s * 0.98, -s * 0.15], [s * 1.34, -s * 0.03], [s * 1.3, s * 0.08], [s * 0.98, s * 0.15]], lin(g, s, 0, s * 1.34, 0, [[0, C.skin[1]], [1, C.tooth[1]]]), s * 0.016);
                 g.restore();
             }
-            const disc2 = (r, fill, ink) => { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fillStyle = fill; g.fill(); if (ink) { g.strokeStyle = INK; g.lineWidth = s * ink; g.stroke(); } };
+            const disc2 = (r: number, fill: string, ink: number) => { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fillStyle = fill; g.fill(); if (ink) { g.strokeStyle = INK; g.lineWidth = s * ink; g.stroke(); } };
             disc2(s * 1.14, rad(g, -from * s * 0.25, -s * 0.4, s * 0.1, s * 1.35, [[0, C.skin[0]], [0.6, C.skin[1]], [1, C.skin[2]]]), 0.028);
             for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; stroke(g, [[Math.cos(a) * s * 0.93, Math.sin(a) * s * 0.93], [Math.cos(a + 0.05) * s * 1.13, Math.sin(a + 0.05) * s * 1.13]], "rgba(30,4,14,.65)", s * 0.018); }
             for (let i = 0; i < (preview ? 30 : 130); i++) { const a = R() * TAU, d = s * (0.94 + R() * 0.18), q = s * (0.008 + R() * 0.018); blob(g, Math.cos(a) * d, Math.sin(a) * d, q, q, R() < 0.5 ? "rgba(40,8,16,.45)" : `rgba(${C.rim},.55)`); }
@@ -236,7 +236,7 @@ import { SecretScenes } from "./secret-scenes-a";
             g.strokeStyle = `rgba(${C.rim},.8)`; g.lineWidth = s * 0.018; g.beginPath(); g.arc(0, 0, s * 1.15, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
         }
         // a ring of teeth on its gum, to be turned about the middle of the mouth
-        const toothRing = (s, r, n, len, gum) => layer(s * 2, s * 2, g => {
+        const toothRing = (s: number, r: number, n: number, len: number, gum: string) => layer(s * 2, s * 2, (g: CanvasRenderingContext2D) => {
             g.translate(s, s); g.lineJoin = "round";
             g.beginPath(); g.arc(0, 0, r, 0, TAU); g.arc(0, 0, r - s * 0.14, 0, TAU, true);
             g.fillStyle = rad(g, 0, 0, r - s * 0.14, r, [[0, gum], [1, C.gum[1]]]); g.fill();
@@ -250,7 +250,7 @@ import { SecretScenes } from "./secret-scenes-a";
             }
         });
         // one of the four jaws: a hooked petal of hide and bone, hinged at its left edge, toothed along both lips
-        const jawArt = s => layer(s * 1.2, s * 1.2, g => {
+        const jawArt = (s: number) => layer(s * 1.2, s * 1.2, (g: CanvasRenderingContext2D) => {
             g.translate(s * 0.06, s * 0.6); g.lineJoin = "round";
             const out = new Path2D(); out.moveTo(0, -s * 0.5); out.bezierCurveTo(s * 0.5, -s * 0.5, s * 0.82, -s * 0.28, s * 1.06, 0); out.bezierCurveTo(s * 0.82, s * 0.28, s * 0.5, s * 0.5, 0, s * 0.5); out.quadraticCurveTo(s * 0.2, 0, 0, -s * 0.5); out.closePath();
             g.fillStyle = lin(g, 0, -s * 0.5, s * 0.4, s * 0.5, [[0, C.skin[0]], [0.55, C.skin[1]], [1, C.skin[2]]]); g.fill(out);
@@ -272,7 +272,7 @@ import { SecretScenes } from "./secret-scenes-a";
             worm = { x: aside ? aside / 2 : W * 0.5, y: base - (base - Math.max(H * 0.37, full * 2.05)) * (s / full), s, base };
             stars = Array.from({ length: night ? (preview ? 40 : 190) : 0 }, () => ({ x: R() * W, y: R() * H * 0.45, r: 0.5 + R() * 1.4, ph: R() * TAU }));
             // the storm wall rolling along the horizon: heaped billows, lit along their tops
-            storm = layer(W * 1.2, H * 0.62, g => {
+            storm = layer(W * 1.2, H * 0.62, (g: CanvasRenderingContext2D) => {
                 for (let row = 0; row < 3; row++) for (let x = -40; x < W * 1.2 + 40; x += unit * (0.05 + R() * 0.05)) {
                     const edge = Math.pow(Math.abs(x / (W * 1.2) - 0.5) * 2, 1.5), y = H * 0.56 - H * (0.04 + 0.27 * edge) * (1 - row * 0.28) + R() * 20, r = unit * (0.05 + R() * 0.07) * (0.6 + edge);
                     g.fillStyle = rad(g, x - r * 0.2 * from, y - r * 0.45, r * 0.1, r, [[0, C.storm[1]], [0.6, C.storm[0]], [1, C.storm[0] + "00"]]); g.fillRect(x - r, y - r, r * 2, r * 2);
@@ -282,7 +282,7 @@ import { SecretScenes } from "./secret-scenes-a";
             });
             // far off: pyramids and the broken towers of a swallowed city
             const hz = H * 0.6;
-            far = layer(W * 1.1, H, g => {
+            far = layer(W * 1.1, H, (g: CanvasRenderingContext2D) => {
                 g.translate(W * 0.05, 0);
                 for (const [px, ph] of [[0.265, 0.2], [0.325, 0.12], [0.715, 0.17], [0.775, 0.095]]) {
                     const x = W * px, h = H * ph;
@@ -300,11 +300,11 @@ import { SecretScenes } from "./secret-scenes-a";
             // the temple cliffs at both sides, the kings seated in them, the rock the sand pours from; the desert floor
             const ks = Math.min(unit * 0.082, W * 0.052);
             falls = [{ x: W * 0.265, top: H * 0.43, w: unit * 0.022 }, { x: W * 0.74, top: H * 0.38, w: unit * 0.027 }, { x: W * 0.045, top: H * 0.2, w: unit * 0.018 }, { x: W * 0.955, top: H * 0.24, w: unit * 0.02 }];
-            back = layer(W * 1.1, H, g => {
+            back = layer(W * 1.1, H, (g: CanvasRenderingContext2D) => {
                 g.translate(W * 0.05, 0);
                 duneBank(g, R, [[-W * 0.06, H * 0.64], [W * 0.18, H * 0.6], [W * 0.4, H * 0.655], [W * 0.62, H * 0.605], [W * 0.84, H * 0.65], [W * 1.06, H * 0.6]], C.dune[0]);
                 for (const k of [0, 1]) {
-                    const X = u => (k ? W - u * W : u * W);
+                    const X = (u: number) => (k ? W - u * W : u * W);
                     cliff(g, R, ragged(R, [[X(-0.06), H * 0.1], [X(0.035), H * 0.13], [X(0.06), H * 0.22], [X(0.2), H * 0.25], [X(0.215), H * 0.44], [X(0.285), H * 0.43], [X(0.3), H * 0.56], [X(0.265), H * 0.7], [X(0.31), H * 0.78], [X(-0.06), H * 0.82]], 30, 14), C.rock);
                     const x = X(0.128), top = H * 0.345;
                     shape(g, [[x - ks * 1.75, H * 0.74], [x - ks * 1.75, top - ks * 1.35], [x - ks * 1.1, top - ks * 2.05], [x + ks * 1.1, top - ks * 2.05], [x + ks * 1.75, top - ks * 1.35], [x + ks * 1.75, H * 0.74]], lin(g, 0, top - ks * 2, 0, H * 0.74, [[0, "rgba(30,6,24,.85)"], [1, "rgba(60,20,20,.45)"]]), 3);   // the niche
@@ -324,7 +324,7 @@ import { SecretScenes } from "./secret-scenes-a";
             });
             // broken arcades reaching toward the beast, hung with fire bowls
             const bh = H * 0.24;
-            mid = layer(W * 1.1, bh, g => {
+            mid = layer(W * 1.1, bh, (g: CanvasRenderingContext2D) => {
                 g.translate(W * 0.05, 0);
                 const y = bh * 0.14;
                 for (const k of [0, 1]) {
@@ -350,7 +350,7 @@ import { SecretScenes } from "./secret-scenes-a";
             chains = [[worm.x - s * 2.15, H * 0.07, 0], [worm.x + s * 2.2, H * 0.085, 2.4], [W * 0.255, H * 0.045, 4.1], [W * 0.74, H * 0.055, 1.2]].map(([x, len, ph]) => ({ x, len, ph }));
             // the whirlpool of sand, painted as seen from straight above (it is drawn squashed flat, and turns)
             const vr = preview ? 128 : 420;
-            vortex = layer(vr * 2, vr * 2, g => {
+            vortex = layer(vr * 2, vr * 2, (g: CanvasRenderingContext2D) => {
                 g.translate(vr, vr);
                 g.fillStyle = rad(g, 0, 0, 0, vr, [[0, "#14040a"], [0.14, C.sand[2]], [0.42, C.dune[1][0]], [0.8, C.dune[1][0]], [1, C.dune[1][0] + "00"]]); g.beginPath(); g.arc(0, 0, vr, 0, TAU); g.fill();
                 g.lineCap = "round";
@@ -363,13 +363,13 @@ import { SecretScenes } from "./secret-scenes-a";
                 for (let i = 0; i < (preview ? 30 : 160); i++) { const a = R() * TAU, r = vr * (0.12 + R() * 0.8); blob(g, Math.cos(a) * r, Math.sin(a) * r, 1 + R() * 4, 1 + R() * 3, R() < 0.5 ? C.sand[0] : C.sand[2], R() * 3); }
             });
             // the near frame: banks of sand, a leaning obelisk, bones, drums of fallen columns, gold
-            front = layer(W * 1.1, H, g => {
+            front = layer(W * 1.1, H, (g: CanvasRenderingContext2D) => {
                 g.translate(W * 0.05, 0);
                 g.save(); g.translate(W * 0.915, H * 0.925); carveBones(g, unit * 0.2, -1); g.restore();
                 g.save(); g.translate(W * 0.082, H * 0.93); g.rotate(-0.17); carveObelisk(g, R, unit * 0.075, H * 0.44); g.restore();
                 duneBank(g, R, [[-W * 0.06, H * 0.84], [W * 0.09, H * 0.87], [W * 0.2, H * 0.945], [W * 0.34, H * 0.985], [W * 0.4, H * 1.04]], C.dune[1]);
                 duneBank(g, R, [[W * 0.6, H * 1.04], [W * 0.68, H * 0.975], [W * 0.82, H * 0.93], [W * 0.93, H * 0.87], [W * 1.06, H * 0.855]], C.dune[1]);
-                const drum = (x, y, d, a) => {
+                const drum = (x: number, y: number, d: number, a: number) => {
                     g.save(); g.translate(x, y); g.rotate(a);
                     shape(g, [[-d, -d * 0.5], [d, -d * 0.5], [d, d * 0.5], [-d, d * 0.5]], lin(g, 0, -d / 2, 0, d / 2, [[0, C.stone[0]], [1, C.stone[1]]]), 2);
                     for (const f of [-0.28, 0, 0.28]) stroke(g, [[-d, f * d], [d, f * d]], "rgba(60,24,20,.4)", 1.4);
@@ -384,7 +384,7 @@ import { SecretScenes } from "./secret-scenes-a";
             });
             fs = ks;
             const bodyW = s * 6, bodyTop = s * 1.5, bodyH = worm.base - worm.y + bodyTop + s * 1.2;
-            worm.art = layer(bodyW, bodyH, g => { g.translate(bodyW / 2, bodyTop); paintWorm(g, R); });
+            worm.art = layer(bodyW, bodyH, (g: CanvasRenderingContext2D) => { g.translate(bodyW / 2, bodyTop); paintWorm(g, R); });
             worm.ax = bodyW / 2; worm.ay = bodyTop;
             rings = [toothRing(s, s * 0.9, 34, s * 0.25, C.gum[0]), toothRing(s, s * 0.68, 24, s * 0.22, C.gum[0]), toothRing(s, s * 0.47, 16, s * 0.18, C.throat[2])];
             jaw = jawArt(s);
@@ -394,14 +394,14 @@ import { SecretScenes } from "./secret-scenes-a";
             streaks = Array.from({ length: preview ? 6 : lite() ? 12 : 28 }, () => ({ x: R() * W, y: H * (0.35 + R() * 0.65), l: 40 + R() * 120, v: 220 + R() * 320, a: 0.1 + R() * 0.2 }));
         }
         setup();
-        const grain = (x, y, vx, vy, size, life, puff) => grains.push({ x, y, vx, vy, s: size, life, age: 0, puff });
-        function burst(x, y, n, up, spread) {
+        const grain = (x: number, y: number, vx: number, vy: number, size: number, life: number, puff: boolean) => grains.push({ x, y, vx, vy, s: size, life, age: 0, puff });
+        function burst(x: number, y: number, n: number, up: number, spread: number) {
             for (let i = 0; i < n; i++) grain(x + (Math.random() - 0.5) * spread, y, (Math.random() - 0.5) * up * 1.2, -Math.random() * up, 1.5 + Math.random() * 3, 0.9 + Math.random() * 1.4, Math.random() < 0.22);
         }
         // sand pouring from a mouth in the rock down to the desert floor
-        function drawFall(g, t, f, x, top, bottom) {
-            const w = f.w, len = bottom - top, sway = k => Math.sin(t * 1.7 + k * 6 + f.x) * w * 0.1;
-            const edge = (k, u) => [x + k * w * (0.42 + 0.75 * u * u) + sway(u + k), top + len * u];
+        function drawFall(g, t: number, f, x: number, top: number, bottom: number) {
+            const w = f.w, len = bottom - top, sway = (k: number) => Math.sin(t * 1.7 + k * 6 + f.x) * w * 0.1;
+            const edge = (k: number, u: number) => [x + k * w * (0.42 + 0.75 * u * u) + sway(u + k), top + len * u];
             g.beginPath(); g.moveTo(...edge(-1, 0)); for (let i = 1; i <= 8; i++) g.lineTo(...edge(-1, i / 8)); for (let i = 8; i >= 0; i--) g.lineTo(...edge(1, i / 8)); g.closePath();
             g.fillStyle = lin(g, x - w, 0, x + w, 0, [[0, C.fall[0]], [0.4, C.fall[1]], [0.55, C.fall[2]], [0.75, C.fall[1]], [1, C.fall[0]]]); g.fill();
             for (let i = 0; i < 16; i++) {
@@ -411,7 +411,7 @@ import { SecretScenes } from "./secret-scenes-a";
             for (let i = 0; i < 6; i++) { const k = (t * 0.55 + i / 6) % 1; g.globalAlpha = 0.55 * (1 - k); blob(g, x + (i - 2.5) * w * 0.7 * (0.6 + k), bottom - k * w * 1.3, w * (0.5 + k * 1.2), w * (0.34 + k * 0.7), `rgb(${C.dust})`); }
             g.globalAlpha = 1;
         }
-        function drawBolt(g, b) {
+        function drawBolt(g: CanvasRenderingContext2D, b) {
             g.save(); g.globalCompositeOperation = "lighter"; g.lineJoin = "round"; g.lineCap = "round";
             const k = 1 - b.age / 0.45, flick = Math.sin(b.age * 70) > -0.2 ? 1 : 0.3;
             Worlds.glow(g, b.pts[2][0], b.pts[2][1], H * 0.22, night ? "#c8a0ff" : "#fff0c0", 0.55 * k * flick);
@@ -420,8 +420,8 @@ import { SecretScenes } from "./secret-scenes-a";
         }
 
         return {
-            resize(w, h) { W = w; H = h; setup(); },
-            draw(g, t, dt, inp) {
+            resize(w: number, h: number) { W = w; H = h; setup(); },
+            draw(g: CanvasRenderingContext2D, t: number, dt: number, inp) {
                 if ((inp.stage || 0) !== aside) { aside = inp.stage || 0; setup(); }
                 const px = inp.px || 0, py = inp.py || 0, unit = Math.min(W, H), s = worm.s;
                 if (!preview && t > nextRoar) { roar = t; nextRoar = t + 9 + Math.random() * 6; }
@@ -481,7 +481,7 @@ import { SecretScenes } from "./secret-scenes-a";
                 g.save(); g.translate(vx, vy + H * 0.035); g.scale(vrx / (vortex.width / 2), vry / (vortex.height / 2)); g.rotate(-t * 0.16 - ro * 0.3); g.drawImage(vortex, -vortex.width / 2, -vortex.height / 2); g.restore();
                 Worlds.glow(g, vx, vy, s * 2.4, C.halo, 0.28 + ro * 0.2);
                 // what the sand is taking: blocks, jars and drums circling in
-                const piece = (d, front2) => {
+                const piece = (d, front2: boolean) => {
                     const x = vx + Math.cos(d.a) * d.r * vrx, y = vy + H * 0.035 + Math.sin(d.a) * d.r * vry;
                     if ((Math.sin(d.a) > 0.12) !== front2) return;
                     const q = unit * 0.017 * d.s * (0.45 + d.r * 0.75);
@@ -590,7 +590,7 @@ import { SecretScenes } from "./secret-scenes-a";
     // crust. Glowing crystals, stalactites and stalagmites frame it; embers rise, ash falls, bubbles burst, rocks
     // drop in, and now and then the lake erupts. Everything that stands still is painted once into three layers.
     // =============================================================================================================
-    SecretScenes.cave = function (W, H, opts) {
+    SecretScenes.cave = function (W: number, H: number, opts) {
         const night = opts.theme === "dark", preview = !!opts.preview;
         let hidden = !!opts.bare;
         let aside = 0;                                                  // the clear space beside a puzzle, if any (worlds.js)
@@ -600,10 +600,10 @@ import { SecretScenes } from "./secret-scenes-a";
                 lava: ["#fff4b0", "#ffb62a", "#ff5a12", "#a81e06", "#4a0a04"], crust: ["#2c1210", "#160807"], crystal: ["#d4bcff", "#8a62f0", "#35207a"], ash: "190,175,172", haze: .05 }
             : { air: ["#2a0a0a", "#5a160c", "#a83a10", "#ee7a1c"], far: ["#8a3820", "#5c2014"], mid: ["#582216", "#34120d"], near: ["#2e120e", "#160807"], rim: "255,156,60", head: ["#b86c48", "#7a3a28", "#3c1a12"],
                 lava: ["#fffbd8", "#ffd23e", "#ff7a16", "#d2320a", "#7a1806"], crust: ["#4e2016", "#2c100c"], crystal: ["#ecdcff", "#a884ff", "#4c30a0"], ash: "120,80,70", haze: .08 };
-        let back, mid, front, air, lake, plates, plateArt, falls, bubbles = [], embers, ash, drips = [], dripFrom, rocks = [], nextRock = preview ? 1e9 : 3, geyser = null, nextGeyser = preview ? 1e9 : 6, chains, lakeY, head, veins;
+        let back, mid, front, air, lake, plates, plateArt, falls, bubbles = [], embers, ash, drips = [], dripFrom, rocks = [], nextRock = preview ? 1e9 : 3, geyser = null, nextGeyser = preview ? 1e9 : 6, chains, lakeY: number, head, veins;
 
         // a ragged outline through points: each stretch broken into small uneven steps
-        function ragged(R, pts, step, rough) {
+        function ragged(R, pts, step: number, rough: number) {
             const out = [pts[0]];
             for (let i = 1; i < pts.length; i++) {
                 const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / step));
@@ -611,10 +611,10 @@ import { SecretScenes } from "./secret-scenes-a";
             }
             return out;
         }
-        const trace = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
-        const shape = (g, pts, fill) => { trace(g, pts); g.fillStyle = fill; g.fill(); };
+        const trace = (g: CanvasRenderingContext2D, pts: number[][]) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
+        const shape = (g: CanvasRenderingContext2D, pts, fill: string) => { trace(g, pts); g.fillStyle = fill; g.fill(); };
         // a mass of rock: shaded top to bottom, cut into facets and strata, lit from the lake along its lower part
-        function rock(g, R, pts, tones, o: any = {}) {
+        function rock(g: CanvasRenderingContext2D, R, pts, tones: string[], o: any = {}) {
             const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
             shape(g, pts, lin(g, 0, y0, 0, y1, [[0, tones[1]], [1, tones[0]]]));
             g.save(); trace(g, pts); g.clip();
@@ -627,7 +627,7 @@ import { SecretScenes } from "./secret-scenes-a";
             g.lineWidth = 2;
             for (let y = y0 + 14; y < y1; y += s * (1.2 + R() * 1.6)) {
                 const seam = ragged(R, [[x0, y], [(x0 + x1) / 2, y + (R() - 0.5) * s], [x1, y + (R() - 0.5) * s]], 36, 9);
-                const draw = (dy, c) => { g.beginPath(); seam.forEach(([a, b], i) => (i ? g.lineTo(a, b + dy) : g.moveTo(a, b + dy))); g.strokeStyle = c; g.stroke(); };
+                const draw = (dy: number, c: string) => { g.beginPath(); seam.forEach(([a, b], i) => (i ? g.lineTo(a, b + dy) : g.moveTo(a, b + dy))); g.strokeStyle = c; g.stroke(); };
                 draw(0, "rgba(0,0,0,.3)"); draw(2.5, "rgba(255,150,90,.07)");
             }
             if (o.glow !== false) { g.fillStyle = lin(g, 0, lakeY - H * 0.3, 0, lakeY + 8, [[0, `rgba(${C.rim},0)`], [1, `rgba(${C.rim},${o.glow || 0.34})`]]); g.fillRect(x0, lakeY - H * 0.3, x1 - x0, H * 0.3 + 8); }
@@ -635,13 +635,13 @@ import { SecretScenes } from "./secret-scenes-a";
             if (o.edge) { g.lineJoin = "round"; trace(g, pts); g.strokeStyle = `rgba(${C.rim},${o.edge})`; g.lineWidth = 1.6; g.stroke(); }
         }
         // a wall of basalt columns, tallest at the edge of the screen: each with a lit face, a shaded face and a six-sided cap
-        function columns(g, R, from, dir, count) {
+        function columns(g: CanvasRenderingContext2D, R, from: number, dir: number, count: number) {
             const w = Math.min(W, H) * 0.042;
             const list = Array.from({ length: count }, (_, i) => ({ x: from + dir * i * w * 0.82 + (R() - 0.5) * 6, h: H * (0.5 - 0.4 * Math.pow(i / count, 0.75)) * (0.75 + R() * 0.5), d: i % 3, w: w * (0.85 + R() * 0.35) }));
             list.sort((a, b) => b.h - a.h);
             for (const c of list) {
                 const top = lakeY - c.h + c.d * 8, base = lakeY + 14 + c.d * 7, half = c.w / 2, cap = c.w * 0.2;
-                const face = (xa, xb, tone) => { g.fillStyle = lin(g, 0, top, 0, base, [[0, C.near[tone]], [0.62, C.mid[tone]], [1, `rgb(${C.rim})`]]); g.fillRect(xa, top, xb - xa, base - top); };
+                const face = (xa: number, xb: number, tone: number) => { g.fillStyle = lin(g, 0, top, 0, base, [[0, C.near[tone]], [0.62, C.mid[tone]], [1, `rgb(${C.rim})`]]); g.fillRect(xa, top, xb - xa, base - top); };
                 face(c.x - half, c.x - half * 0.1, dir < 0 ? 0 : 1); face(c.x - half * 0.1, c.x + half * 0.55, 0); face(c.x + half * 0.55, c.x + half, dir > 0 ? 0 : 1);
                 g.strokeStyle = "rgba(0,0,0,.5)"; g.lineWidth = 1.5;
                 for (let y = top + c.w * (0.7 + R()); y < base - 20; y += c.w * (0.8 + R() * 1.4)) { g.beginPath(); g.moveTo(c.x - half, y); g.lineTo(c.x - half * 0.1, y + 3); g.lineTo(c.x + half * 0.55, y + 2); g.lineTo(c.x + half, y - 1); g.stroke(); }
@@ -650,12 +650,12 @@ import { SecretScenes } from "./secret-scenes-a";
             }
         }
         // the beast's head, carved from the rock: horns, a heavy brow, burning sockets, a snout, fangs and an open jaw
-        function carveHead(g) {
+        function carveHead(g: CanvasRenderingContext2D) {
             const { x, y, s } = head;
             g.save(); g.translate(x, y);
             const ink = "rgba(10,2,2,.75)";
-            const scaled = pts => pts.map(([a, b]) => [a * s, b * s]);
-            const stone = (pts, tone = 1) => { shape(g, scaled(pts), lin(g, -s * 0.6, -s, s * 0.5, s, [[0, C.head[tone]], [0.55, C.head[1]], [1, C.head[2]]])); g.strokeStyle = ink; g.lineWidth = s * 0.022; g.lineJoin = "round"; g.stroke(); };
+            const scaled = (pts: number[][]) => pts.map(([a, b]) => [a * s, b * s]);
+            const stone = (pts: number[][], tone = 1) => { shape(g, scaled(pts), lin(g, -s * 0.6, -s, s * 0.5, s, [[0, C.head[tone]], [0.55, C.head[1]], [1, C.head[2]]])); g.strokeStyle = ink; g.lineWidth = s * 0.022; g.lineJoin = "round"; g.stroke(); };
             const both = fn => { for (const k of [-1, 1]) { g.save(); g.scale(k, 1); fn(k); g.restore(); } };
             g.fillStyle = rad(g, 0, 0, s * 0.3, s * 1.9, [[0, "rgba(0,0,0,.65)"], [1, "rgba(0,0,0,0)"]]); g.fillRect(-s * 2, -s * 2, s * 4, s * 4);
             both(() => {                                                       // the great ringed horns, the ears, the hinges
@@ -676,7 +676,7 @@ import { SecretScenes } from "./secret-scenes-a";
             both(() => { g.fillStyle = "#0a0202"; g.beginPath(); g.ellipse(s * 0.13, s * 0.24, s * 0.06, s * 0.04, -0.5, 0, TAU); g.fill(); });
             // the mouth, glowing from inside; fangs above and below
             shape(g, scaled([[-0.44, 0.54], [0.44, 0.54], [0.54, 0.82], [0.34, 1.0], [-0.34, 1.0], [-0.54, 0.82]]), rad(g, 0, s * 0.74, 0, s * 0.62, [[0, C.lava[0]], [0.35, C.lava[1]], [0.7, C.lava[3]], [1, "#1a0402"]]));
-            const fang = (fx, fy, w, h) => { shape(g, scaled([[fx - w, fy], [fx, fy + h], [fx + w, fy]]), lin(g, 0, fy * s, 0, (fy + h) * s, [[0, C.head[0]], [1, "#e8c8a0"]])); g.strokeStyle = ink; g.lineWidth = s * 0.014; g.stroke(); };
+            const fang = (fx: number, fy: number, w: number, h: number) => { shape(g, scaled([[fx - w, fy], [fx, fy + h], [fx + w, fy]]), lin(g, 0, fy * s, 0, (fy + h) * s, [[0, C.head[0]], [1, "#e8c8a0"]])); g.strokeStyle = ink; g.lineWidth = s * 0.014; g.stroke(); };
             for (const [fx, w, h] of [[-0.37, 0.065, 0.3], [-0.2, 0.05, 0.16], [0.2, 0.05, 0.16], [0.37, 0.065, 0.3]]) fang(fx, 0.54, w, h);
             stone([[-0.58, 0.86], [-0.36, 1.0], [0.36, 1.0], [0.58, 0.86], [0.44, 1.24], [0.18, 1.34], [-0.18, 1.34], [-0.44, 1.24]], 0);
             for (const [fx, w, h] of [[-0.34, 0.055, -0.24], [0.34, 0.055, -0.24], [-0.19, 0.04, -0.12], [0.19, 0.04, -0.12]]) fang(fx, 1.0, w, h);
@@ -689,12 +689,12 @@ import { SecretScenes } from "./secret-scenes-a";
             g.restore();
         }
         // a rift in the wall that a lava fall comes out of: a jagged mouth in a boss of rock, glowing from inside
-        function rift(g, R, f) {
+        function rift(g: CanvasRenderingContext2D, R, f) {
             const w = f.w;
             rock(g, R, ragged(R, [[f.x - w * 2.2, f.top - w * 0.2], [f.x - w * 0.9, f.top - w * 1.7], [f.x + w * 0.7, f.top - w * 1.4], [f.x + w * 2.3, f.top - w * 0.1], [f.x + w * 1.2, f.top + w * 1.1], [f.x - w * 1.3, f.top + w]], w * 0.6, w * 0.5), C.mid, { glow: false, edge: 0.35 });
             shape(g, ragged(R, [[f.x - w * 1.15, f.top], [f.x - w * 0.3, f.top - w * 0.75], [f.x + w * 1.1, f.top - w * 0.15], [f.x + w * 0.45, f.top + w * 0.38], [f.x - w * 0.5, f.top + w * 0.34]], w * 0.4, w * 0.2), rad(g, f.x, f.top + w * 0.2, 0, w * 1.2, [[0, C.lava[0]], [0.35, C.lava[2]], [1, "#120302"]]));
         }
-        function crystalCluster(g, R, x, y, s) {
+        function crystalCluster(g: CanvasRenderingContext2D, R, x: number, y: number, s: number) {
             for (let i = 0; i < 7; i++) {
                 const a = (i - 3) * 0.27 + (R() - 0.5) * 0.16, l = s * (1.35 - Math.abs(i - 3) * 0.22) * (0.75 + R() * 0.4), w = s * (0.1 + R() * 0.07);
                 g.save(); g.translate(x + (i - 3) * s * 0.11, y); g.rotate(a);
@@ -706,8 +706,8 @@ import { SecretScenes } from "./secret-scenes-a";
             rock(g, R, ragged(R, [[x - s * 0.85, y + 14], [x - s * 0.55, y - s * 0.16], [x - s * 0.1, y - s * 0.06], [x + s * 0.5, y - s * 0.2], [x + s * 0.9, y + 14]], s * 0.2, s * 0.08), C.near, { glow: false, edge: 0.4 });
         }
         // a stalactite (dir 1) or stalagmite (dir -1): knobbly, its flank toward the middle lit
-        function spike(g, R, x, base, w, h, dir, tones) {
-            const flank = k => Array.from({ length: 6 }, (_, i) => { const u = i / 6, ww = w * Math.pow(1 - u, 1.35) * (1 + (R() - 0.5) * 0.45); return [x + k * ww, base + dir * h * u]; });
+        function spike(g: CanvasRenderingContext2D, R, x: number, base: number, w: number, h: number, dir: number, tones: string[]) {
+            const flank = (k: number) => Array.from({ length: 6 }, (_, i) => { const u = i / 6, ww = w * Math.pow(1 - u, 1.35) * (1 + (R() - 0.5) * 0.45); return [x + k * ww, base + dir * h * u]; });
             const left = flank(-1), right = flank(1), tip = [x + (R() - 0.5) * w * 0.4, base + dir * h];
             shape(g, [...left, tip, ...right.slice().reverse()], lin(g, 0, base, 0, base + dir * h, [[0, tones[1]], [1, tones[0]]]));
             const inner = x < W * 0.5 ? right : left;
@@ -728,7 +728,7 @@ import { SecretScenes } from "./secret-scenes-a";
                 veins.push({ p, ph: R() * TAU, w: 0.8 + R() * 1.4 });
             }
             // ---- the back layer: the far wall, tunnels, the head, falls' rifts, the side walls and columns ----
-            back = layer(W * 1.1, H, g => {
+            back = layer(W * 1.1, H, (g: CanvasRenderingContext2D) => {
                 g.translate(W * 0.05, 0);
                 rock(g, R, [[-W * 0.06, -4], [W * 1.06, -4], [W * 1.06, lakeY + 20], [-W * 0.06, lakeY + 20]], C.far, { glow: 0.5 });
                 for (const [cx, rw, rh] of [[0.3, 0.075, 0.2], [0.7, 0.09, 0.25]]) {          // tunnels, each with a far-off fire
@@ -742,7 +742,7 @@ import { SecretScenes } from "./secret-scenes-a";
                 for (const k of [-1, 1]) rock(g, R, ragged(R, [[hx + k * s * 0.35, lakeY + 12], [hx + k * s * 0.55, hy + s * 1.42], [hx + k * s * 1.2, hy + s * 1.38], [hx + k * s * 1.35, hy + s * 1.75], [hx + k * s * 2.0, hy + s * 1.8], [hx + k * s * 2.2, lakeY + 12]], 24, 10), C.mid, { glow: 0.55, edge: 0.4 });
                 rift(g, R, falls[1]); rift(g, R, falls[2]);
                 for (const k of [0, 1]) {                                                     // the side walls closing in
-                    const X = u => (k ? W - u * W : u * W);
+                    const X = (u: number) => (k ? W - u * W : u * W);
                     rock(g, R, ragged(R, [[X(-0.06), -4], [X(0.2), -4], [X(0.13), H * 0.15], [X(0.11), H * 0.34], [X(0.06), H * 0.45], [X(0.085), H * 0.62], [X(0.04), lakeY + 20], [X(-0.06), lakeY + 20]], 30, 20), C.mid, { glow: 0.3, edge: 0.3 });
                 }
                 columns(g, R, W * 0.008, 1, preview ? 7 : 12); columns(g, R, W * 0.992, -1, preview ? 7 : 12);
@@ -751,7 +751,7 @@ import { SecretScenes } from "./secret-scenes-a";
             });
             // ---- the middle layer: a bridge of stone arches, broken where the head looks out ----
             const bh = H * 0.34;
-            mid = layer(W * 1.1, bh, g => {
+            mid = layer(W * 1.1, bh, (g: CanvasRenderingContext2D) => {
                 const y = bh * 0.12, gap0 = head.x - head.s * 1.25 + W * 0.05, gap1 = head.x + head.s * 1.25 + W * 0.05;
                 for (const [a, b] of [[-10, gap0], [gap1, W * 1.1 + 10]]) {
                     const len = b - a, arches = Math.max(1, Math.round(len / (unit * 0.2))), span = len / arches, pier = span * 0.2, pts = [[a, y], [b, y], [b, y + bh * 0.62]];
@@ -774,7 +774,7 @@ import { SecretScenes } from "./secret-scenes-a";
             chains = Array.from({ length: preview ? 4 : 8 }, (_, i) => { const x = i % 2 ? head.x + head.s * 1.45 + R() * Math.max(10, W - head.x - head.s * 1.8) : W * 0.04 + R() * Math.max(10, head.x - head.s * 1.8); return { x, len: H * (0.05 + R() * 0.09), ph: R() * TAU, lamp: i < 4 }; });
             // ---- the front layer: stalactites, crystals on the shores, rocks and stalagmites ----
             dripFrom = [];
-            front = layer(W * 1.1, H, g => {
+            front = layer(W * 1.1, H, (g: CanvasRenderingContext2D) => {
                 g.translate(W * 0.05, 0);
                 for (const [n, maxH, tones, wide] of [[preview ? 10 : 34, 0.16, C.mid, 0.022], [preview ? 6 : 16, 0.25, C.near, 0.034]] as any[]) {
                     for (let i = 0; i < n; i++) {
@@ -789,13 +789,13 @@ import { SecretScenes } from "./secret-scenes-a";
                 crystalCluster(g, R, W * 0.74, H * 0.985, unit * 0.075);
                 crystalCluster(g, R, W * 0.27, H, unit * 0.06);
                 for (const k of [0, 1]) {
-                    const X = u => (k ? W - u * W : u * W);
+                    const X = (u: number) => (k ? W - u * W : u * W);
                     rock(g, R, ragged(R, [[X(-0.06), H * 0.84], [X(0.035), H * 0.88], [X(0.1), H * 0.945], [X(0.2), H * 0.975], [X(0.26), H + 6], [X(-0.06), H + 6]], 22, 14), C.near, { glow: false, edge: 0.55 });
                     for (let i = 0; i < 5; i++) spike(g, R, X(0.015 + i * 0.045 + R() * 0.02), H + 4, unit * (0.018 + R() * 0.022), H * (0.2 - i * 0.026) * (0.7 + R() * 0.5), -1, C.near);
                 }
             });
             // ---- the lake's crust: a few plates painted once, drifting at the size their distance gives them ----
-            plateArt = Array.from({ length: 6 }, () => layer(220, 70, g => {
+            plateArt = Array.from({ length: 6 }, () => layer(220, 70, (g: CanvasRenderingContext2D) => {
                 const pts = Array.from({ length: 11 }, (_, k) => { const a = k / 11 * TAU; return [110 + Math.cos(a) * (70 + R() * 30), 35 + Math.sin(a) * (17 + R() * 11)]; });
                 g.lineJoin = "round"; trace(g, pts); g.strokeStyle = `rgba(${C.rim},.45)`; g.lineWidth = 9; g.stroke(); g.strokeStyle = C.lava[0]; g.lineWidth = 3.5; g.stroke();
                 shape(g, pts, lin(g, 0, 8, 0, 64, [[0, C.crust[1]], [1, C.crust[0]]]));
@@ -811,11 +811,11 @@ import { SecretScenes } from "./secret-scenes-a";
         }
         setup();
 
-        const spark = (x, y, v, vx) => embers.push({ x, y, v, vx, s: 1.4 + Math.random() * 2.2, ph: Math.random() * TAU, splash: true });
-        function drawFall(g, t, f, x, top, bottom) {
-            const w = f.w, len = bottom - top, sway = k => Math.sin(t * 2.2 + k * 7 + f.x) * w * 0.07;
+        const spark = (x: number, y: number, v: number, vx: number) => embers.push({ x, y, v, vx, s: 1.4 + Math.random() * 2.2, ph: Math.random() * TAU, splash: true });
+        function drawFall(g, t: number, f, x: number, top: number, bottom: number) {
+            const w = f.w, len = bottom - top, sway = (k: number) => Math.sin(t * 2.2 + k * 7 + f.x) * w * 0.07;
             Worlds.glow(g, x, (top + bottom) / 2, Math.max(w * 4, len * 0.42), "#ff5a12", 0.34);
-            const edge = (k, u) => [x + k * w * (0.5 + 0.36 * u * u) + sway(u + k), top + len * u];
+            const edge = (k: number, u: number) => [x + k * w * (0.5 + 0.36 * u * u) + sway(u + k), top + len * u];
             g.beginPath(); g.moveTo(...edge(-1, 0)); for (let i = 1; i <= 8; i++) g.lineTo(...edge(-1, i / 8)); for (let i = 8; i >= 0; i--) g.lineTo(...edge(1, i / 8)); g.closePath();
             g.fillStyle = lin(g, x - w, 0, x + w, 0, [[0, C.lava[3]], [0.22, C.lava[2]], [0.45, C.lava[1]], [0.56, C.lava[0]], [0.76, C.lava[2]], [1, C.lava[3]]]); g.fill();
             for (let i = 0; i < 9; i++) {                                     // clots and bright threads running down
@@ -829,10 +829,10 @@ import { SecretScenes } from "./secret-scenes-a";
             if (!preview && Math.random() < 0.3) spark(x + (Math.random() - 0.5) * w * 2, bottom - 2, 70 + Math.random() * 130, (Math.random() - 0.5) * 130);
         }
         // the column of fire the lake throws up: three tongues, one inside another
-        function drawGeyser(g, t, x, y, h, w) {
+        function drawGeyser(g, t: number, x: number, y: number, h: number, w: number) {
             Worlds.glow(g, x, y - h * 0.5, h * 0.75, "#ff7a16", 0.7);
             for (const [ww, tall, col, wobble] of [[1.5, 1, C.lava[2], 13], [1, 0.95, C.lava[1], 11], [0.45, 0.9, C.lava[0], 9]] as any[]) {
-                const side = (k, i) => { const u = i / 7; return [x + k * w * ww * (1.3 - u) + Math.sin(t * wobble + i * 2.3 + k) * w * 0.3, y - h * tall * u]; };
+                const side = (k: number, i: number) => { const u = i / 7; return [x + k * w * ww * (1.3 - u) + Math.sin(t * wobble + i * 2.3 + k) * w * 0.3, y - h * tall * u]; };
                 g.fillStyle = col; g.beginPath(); g.moveTo(...side(-1, 0));
                 for (let i = 1; i <= 7; i++) g.lineTo(...side(-1, i));
                 for (let i = 7; i >= 0; i--) g.lineTo(...side(1, i));
@@ -841,8 +841,8 @@ import { SecretScenes } from "./secret-scenes-a";
         }
 
         return {
-            resize(w, h) { W = w; H = h; setup(); },
-            draw(g, t, dt, inp) {
+            resize(w: number, h: number) { W = w; H = h; setup(); },
+            draw(g: CanvasRenderingContext2D, t: number, dt: number, inp) {
                 if ((inp.stage || 0) !== aside || !!(opts.bare || inp.bare) !== hidden) { aside = inp.stage || 0; hidden = !!(opts.bare || inp.bare); setup(); }
                 const px = inp.px || 0, py = inp.py || 0, unit = Math.min(W, H), pulse = 0.75 + 0.25 * Math.sin(t * 1.2), ly = lakeY - py * 7;
                 if (!air) air = lin(g, 0, 0, 0, H, [[0, C.air[0]], [0.38, C.air[1]], [0.7, C.air[2]], [1, C.air[3]]]);

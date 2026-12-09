@@ -81,14 +81,14 @@ export const Cosmetics = (() => {
             how === "none" ? null : pieces("pi-bits", Glyph.svg(bit), 6));
     }
     // a drawn icon with its moving parts, where it has them
-    const moving = key => (typeof IconActs !== "undefined" && IconActs.svg(key)) || Glyph.svg(key);
+    const moving = (key) => (typeof IconActs !== "undefined" && IconActs.svg(key)) || Glyph.svg(key);
     // the Globe icon: a ball whose continents travel across it (two copies of the world side by side, so it never ends)
     const LANDS = ["M4 6C8 3.5 14 6 12.5 9.5C10.500 11.500 9 10.500 10 12.500C12 15 15.500 16 13.500 19.500C12 21.500 12 25 9 28C6.500 25 8 21.500 6.500 19.500C4 18 5 15.500 3.500 13.500C2.500 11 2.500 8 4 6Z",
         "M20 6C24 4 30 5.500 29 9C27 10 29.500 12 30 14C29 17 26.500 16 26 19C25.500 22 23.500 25 21.500 22.500C21.500 19.500 18.500 18 19 15C19.500 12.500 22.500 13 21 11C19 9.500 18.500 7.500 20 6Z",
         "M14 26.500C16 25 19 25.500 18.500 27C17 28.500 14.500 28.500 14 26.500Z", "M15.500 3.500C17.500 2.500 20 3 19 4.500C17.500 5.500 15.500 5 15.500 3.500Z"].join("");
     const spinningGlobe = () => U.el("span", { class: "pi-art pi-globe" }, U.el("span", { class: "pg-ball" },
         U.el("span", { class: "pg-land", html: `<svg viewBox="0 0 64 32" preserveAspectRatio="none" aria-hidden="true"><path d="${LANDS}"/><path d="${LANDS}" transform="translate(32 0)"/></svg>` })));
-    const pieces = (cls, art, n) => U.el("span", { class: cls }, ...Array.from({ length: n }, (_, i) => U.el("i", { style: { "--i": i }, html: art })));
+    const pieces = (cls: string, art, n: number) => U.el("span", { class: cls }, ...Array.from({ length: n }, (_, i) => U.el("i", { style: { "--i": i }, html: art })));
 
     // ---- banners ----
     // name, pattern or movement (cosmetics.css .bn-…), three colours, rarity
@@ -129,7 +129,7 @@ export const Cosmetics = (() => {
     // ---- pressing and pointing, for every icon and banner ----
     const lookIn = host => host.querySelector(".pi, .bn");
     // a press: the icon or banner does everything at once (bosses and companions have their own)
-    function burst(el) {
+    function burst(el: HTMLElement) {
         if (!el) return;
         if (el.classList.contains("bl")) return BossLooks.burst(el);
         if (el.classList.contains("mate")) return MateLooks.burst(el);
@@ -149,7 +149,7 @@ export const Cosmetics = (() => {
         if (el && el.classList.contains("mate")) return MateLooks.follow(host);
         const x = lookIn(host);
         if (!x) return;
-        let rect = null, lastX = "", lastY = "", observer = null;
+        let rect = null, lastX = "", lastY = "", observer: ResizeObserver = null;
         const measure = () => { const r = host.getBoundingClientRect(); rect = { left: r.left, top: r.top, width: r.width, height: r.height }; };
         host.addEventListener("pointerenter", () => {
             measure();
@@ -218,8 +218,8 @@ export const Cosmetics = (() => {
     // ---- win effects and typing trails ----
     const RAIN7 = ["#ff4a5a", "#ffcf3a", "#3aa0ff", "#3ac47a", "#b06aff", "#ff8a2a"];
     // a particle recipe: a shape, or drawn icons ("text") thrown as particles
-    const bits = (shape, colors, more = {}) => ({ shape, colors, size: [6, 10], ...more });
-    const icons = (text, more = {}) => ({ shape: "text", text, colors: ["#ffffff"], size: [20, 30], spin: 3, n: 16, ...more });
+    const bits = (shape: string, colors: string[], more = {}) => ({ shape, colors, size: [6, 10], ...more });
+    const icons = (text: string[] | string, more = {}) => ({ shape: "text", text, colors: ["#ffffff"], size: [20, 30], spin: 3, n: 16, ...more });
     // the ways an effect can go off: each takes a recipe and gives the bursts (at: where, in board widths from the middle)
     const HOW = {
         burst: p => [{ n: 60, speed: [220, 560], gravity: 360, ...p }],
@@ -235,8 +235,8 @@ export const Cosmetics = (() => {
     };
     // (each burst remembers its motion, so the Collection can draw it)
     for (const [name, make] of Object.entries(HOW)) HOW[name] = p => make(p).map(b => ({ ...b, how: name }));
-    const later = (list, s) => list.map(b => ({ ...b, delay: (b.delay || 0) + s }));
-    const fx = (name, r, ...parts) => [name, r, parts.flat()];
+    const later = (list, s: number) => list.map(b => ({ ...b, delay: (b.delay || 0) + s }));
+    const fx = (name: string, r: string, ...parts) => [name, r, parts.flat()];
     const EFFECTS = [
         fx("Streamers", "c", HOW.cannons(bits("rect", RAIN7, { size: [7, 12] }))), fx("Pop Fountain", "c", HOW.fountain(bits("circle", ["#3ae0ff", "#ffffff", "#ffd23f"]))),
         fx("Leaf Shower", "c", HOW.shower(bits("leaf", ["#6ab84a", "#a8d85a", "#3a8a3a"], { size: [9, 13], wobble: 2 }))), fx("Soap Rise", "c", HOW.rise(bits("bubble", ["#bfe8ff", "#ffffff"], { size: [8, 17] }))),
@@ -286,8 +286,8 @@ export const Cosmetics = (() => {
     ];
 
     // typing trails: one small puff from the square
-    const puff = (shape, colors, more = {}) => ({ shape, colors, n: 6, speed: [60, 160], gravity: 120, size: [3, 6], life: [.45, .7], ...more });
-    const icon1 = (text, more = {}) => puff("text", ["#ffffff"], { text, n: 2, size: [13, 18], spin: 2, ...more });
+    const puff = (shape: string, colors: string[], more = {}) => ({ shape, colors, n: 6, speed: [60, 160], gravity: 120, size: [3, 6], life: [.45, .7], ...more });
+    const icon1 = (text: string | string[], more = {}) => puff("text", ["#ffffff"], { text, n: 2, size: [13, 18], spin: 2, ...more });
     const UP = { angle: -Math.PI / 2, spread: .7, gravity: -90 }, DOWN = { angle: -Math.PI / 2, spread: 1.2, gravity: 420 };
     const TRAILS = [
         ["Leaf Litter", "c", puff("leaf", ["#6ab84a", "#a8d85a"], { size: [5, 8] })], ["Autumn Bits", "c", puff("leaf", ["#e0702a", "#c8401a", "#f0b030"], { size: [5, 8], ...DOWN })],

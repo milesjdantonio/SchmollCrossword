@@ -8,17 +8,17 @@ export function startCorruptionDunes() {
 Corruption.extend(kit => {
     const g = () => Game.state;
     const still = () => U.motion() === "still";
-    const key = (r, c) => r + "," + c;
-    const shuffle = list => [...list].sort(() => Math.random() - 0.5);
-    const note = (f, d = 0.2, v = 0.06, t = 0, type = "triangle") => Sound.tone({ t, f, d, v, type });
+    const key = (r: number, c: number) => r + "," + c;
+    const shuffle = (list: number[][]) => [...list].sort(() => Math.random() - 0.5);
+    const note = (f: number, d = 0.2, v = 0.06, t = 0, type = "triangle") => Sound.tone({ t, f, d, v, type });
     // where an element is, as shares of the board's box
-    function place(el) {
+    function place(el: HTMLElement) {
         const w = kit.layer().getBoundingClientRect(), b = el.getBoundingClientRect();
         return { x: (b.left + b.width / 2 - w.left) / w.width, y: (b.top + b.height / 2 - w.top) / w.height, w: b.width / w.width, h: b.height / w.height };
     }
-    const inside = (el, x, y, grow = 0) => { const b = el.getBoundingClientRect(); return x > b.left - grow && x < b.right + grow && y > b.top - grow && y < b.bottom + grow; };
+    const inside = (el: Element, x: number, y: number, grow = 0) => { const b = el.getBoundingClientRect(); return x > b.left - grow && x < b.right + grow && y > b.top - grow && y < b.bottom + grow; };
     // press, drag and let go, with the pointer held on the element
-    function drag(el, { down, move, up }) {
+    function drag(el: HTMLElement, { down, move, up }) {
         let from = null, moved = false;
         el.addEventListener("pointerdown", e => {
             moved = false;
@@ -44,7 +44,7 @@ Corruption.extend(kit => {
     }
     const sand = (el, n = 12) => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n, colors: ["#f6d48f", "#e0a95f", "#a8743a"], shape: "circle", speed: [50, 190], gravity: 420, life: [0.4, 0.8], size: [1.5, 4] }); };
     const words = () => [...g().puzzle.across, ...g().puzzle.down].map(e => Game.cellsOf(e));
-    const looseIn = (cells, loose) => cells.filter(([r, c]) => loose.has(key(r, c)));
+    const looseIn = (cells: number[][], loose: Set<unknown>) => cells.filter(([r, c]) => loose.has(key(r, c)));
     const looseSet = () => new Set(kit.looseCells().map(([r, c]) => key(r, c)));
 
     // ---- the pictures ----
@@ -63,7 +63,7 @@ Corruption.extend(kit => {
         { name: "Bird", f: 587, d: '<path d="M10 36V30L16 28C8 24 8 10 18 6C25 4 30 8 30 12L38 15L30 17C32 28 24 32 20 28L22 36M25 11h.1"/>' },
         { name: "Water", f: 740, d: '<path d="M3 12l6-5 6 5 6-5 6 5 6-5 4 4M3 23l6-5 6 5 6-5 6 5 6-5 4 4M3 34l6-5 6 5 6-5 6 5 6-5 4 4"/>' }
     ];
-    const glyph = i => `<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${GLYPHS[i].d}</svg>`;
+    const glyph = (i: number) => `<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${GLYPHS[i].d}</svg>`;
 
     const kinds = {
         // The Letter Thief: a scarab rolls one of your letters away. Drag its ball home.
@@ -147,9 +147,9 @@ Corruption.extend(kit => {
                 const run = path(5);
                 if (!run) return false;
                 let at = 0;
-                const paint = () => t.els.forEach((el, n) => el.classList.toggle("on", n < at));
+                const paint = () => t.els.forEach((el: HTMLElement, n: number) => el.classList.toggle("on", n < at));
                 const reset = () => { at = 0; paint(); };
-                const walk = (x, y) => {
+                const walk = (x: number, y: number) => {
                     while (at < run.length) {
                         const cell = kit.cellAt(run[at][0], run[at][1]);
                         if (!inside(cell, x, y, -cell.getBoundingClientRect().width * 0.12)) break;
@@ -176,7 +176,7 @@ Corruption.extend(kit => {
                 head.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); kit.end(t, true); } });
                 t.run = run;
             },
-            finish(t) { (t.els || []).forEach(el => el.remove()); },
+            finish(t) { (t.els || []).forEach((el: HTMLElement) => el.remove()); },
             fail(t) { const loose = looseSet(); wipe(looseIn(t.run, loose)); }
         },
         // The Cartouche: a stone tablet shows glyphs lighting in turn. Press them back in the same order.
@@ -190,21 +190,21 @@ Corruption.extend(kit => {
                 const buttons = [...el.querySelectorAll("button")], dots = [...el.querySelectorAll("li")], head = el.querySelector("p");
                 let at = 0, showing = true;
                 t.timers = [];
-                const later = (ms, fn) => t.timers.push(setTimeout(fn, ms));
-                const light = (n, ms) => { const b = buttons[n]; b.classList.add("lit"); note(GLYPHS[n].f, 0.28, 0.08); later(ms, () => b.classList.remove("lit")); };
-                const show = wait => {
+                const later = (ms: number, fn) => t.timers.push(setTimeout(fn, ms));
+                const light = (n: number, ms: number) => { const b = buttons[n]; b.classList.add("lit"); note(GLYPHS[n].f, 0.28, 0.08); later(ms, () => b.classList.remove("lit")); };
+                const show = (wait: number) => {
                     showing = true; at = 0;
                     el.classList.add("showing");
                     dots.forEach(d => d.classList.remove("on"));
                     head.textContent = "Watch";
-                    order.forEach((n, k) => later(wait + k * 600, () => light(n, 380)));
+                    order.forEach((n: number, k) => later(wait + k * 600, () => light(n, 380)));
                     later(wait + order.length * 600, () => { showing = false; el.classList.remove("showing"); head.textContent = "Your Turn"; });
                 };
                 buttons.forEach((b, n) => {
                     b.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); press(n); });
                     b.addEventListener("click", e => { e.stopPropagation(); if (!e.detail) press(n); });
                 });
-                function press(n) {
+                function press(n: number) {
                     if (showing) return;
                     if (n !== order[at]) { U.restart(el, "wrong"); Sound.tone({ f: 190, f2: 120, d: 0.25, v: 0.1, type: "triangle" }); t.timers.forEach(clearTimeout); t.timers = []; buttons.forEach(x => x.classList.remove("lit")); show(700); return; }
                     light(n, 220);
@@ -238,12 +238,12 @@ Corruption.extend(kit => {
         }
     };
     // a walk of squares for the furrow: side by side, never doubling back, through letters where it can
-    function path(long) {
+    function path(long: number) {
         const p = g().puzzle;
         if (!p) return null;
-        const open = (r, c) => r >= 0 && c >= 0 && r < p.size && c < p.size && p.solution[r][c] !== "." && !kit.blockAt(r, c);
+        const open = (r: number, c: number) => r >= 0 && c >= 0 && r < p.size && c < p.size && p.solution[r][c] !== "." && !kit.blockAt(r, c);
         const loose = looseSet();
-        let best = null, most = -1;
+        let best: number[][] = null, most = -1;
         for (let tries = 0; tries < 60; tries++) {
             let r = Math.floor(Math.random() * p.size), c = Math.floor(Math.random() * p.size);
             if (!open(r, c)) continue;
@@ -303,7 +303,7 @@ Corruption.extend(kit => {
                 for (const cs of rows.values()) {
                     cs.sort((a, b) => a[1] - b[1]);
                     const was = cs.map(([r, c]) => g().letters[r][c]);
-                    cs.forEach(([r, c], n) => { const ch = was[(n + was.length - 1) % was.length]; if (ch !== was[n]) sets.push([r, c, ch]); });
+                    cs.forEach(([r, c], n: number) => { const ch = was[(n + was.length - 1) % was.length]; if (ch !== was[n]) sets.push([r, c, ch]); });
                 }
                 [0, 0.16, 0.32].forEach((s, n) => Sound.tone({ t: s, f: 330 - n * 40, f2: 440 - n * 40, d: 0.2, v: 0.09, type: "triangle" }));
                 settle(sets);
@@ -373,7 +373,7 @@ Corruption.extend(kit => {
     };
 
     // ---- the omen: drag it back into the worm's window ----
-    function omen(el, p, done) {
+    function omen(el: HTMLElement, p, done) {
         const tip = "Drag it up into the worm's window";
         const eye = () => document.querySelector(".rift-watch");
         el.querySelector("b").textContent = "";

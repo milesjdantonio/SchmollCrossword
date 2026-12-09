@@ -15,7 +15,7 @@ export function startWorldRobot() {
     const dark = () => document.documentElement.dataset.theme === "dark";
 
     // a gear with n teeth, radius r, turned by angle a
-    function gear(g, x, y, r, n, a, fill, hole) {
+    function gear(g: CanvasRenderingContext2D, x: number, y: number, r: number, n: number, a: number, fill: string, hole) {
         g.save(); g.translate(x, y); g.rotate(a);
         g.fillStyle = fill;
         g.beginPath();
@@ -60,7 +60,7 @@ export function startWorldRobot() {
             FX.burst({ x: p.x + p.w * 0.3, y: p.y + p.h * 0.3, n: 6, colors: ["#ffe680", "#9ae6ff", "#ffffff"], shape: "spark", speed: [80, 200], gravity: 400, drag: 1, life: [0.25, 0.45], size: [1.5, 2.5] });
         },
         wordDone(entry, cells) {
-            cells.forEach(([r, c], i) => setTimeout(() => {
+            cells.forEach(([r, c], i: number) => setTimeout(() => {
                 const cell = Game.cellEl(r, c);
                 if (!cell) return;
                 const p = U.center(cell);
@@ -146,7 +146,7 @@ export function startWorldRobot() {
     // ---------------------------------------------------------------------------------------------
     // The mascot: Bolt, a boxy little robot with a screen for a face
     // ---------------------------------------------------------------------------------------------
-    function drawBolt(g, s) {
+    function drawBolt(g: CanvasRenderingContext2D, s) {
         const happy = s.mood === "happy", wow = s.mood === "wow", sad = s.mood === "sad";
         g.save();
         g.translate(80, 148);
@@ -183,7 +183,7 @@ export function startWorldRobot() {
         // pixel eyes and mouth in screen green
         const P = 3.4, ink = "#3cff9a", ex = Math.round(s.look * 2) * P;
         g.fillStyle = ink;
-        const px = (x, y) => g.fillRect(x * P + ex, y * P, P - 0.4, P - 0.4);
+        const px = (x: number, y: number) => g.fillRect(x * P + ex, y * P, P - 0.4, P - 0.4);
         for (const side of [-1, 1]) {
             const cx = side * 4;
             if (s.blink > 0.5) { for (let i = -1; i <= 1; i++) px(cx + i, -7); continue; }
@@ -202,7 +202,7 @@ export function startWorldRobot() {
     // ---------------------------------------------------------------------------------------------
     // Sounds: soft beeps and boops, servo whirs and a big stamp
     // ---------------------------------------------------------------------------------------------
-    const beep = (t, n, v = 0.05, d = 0.09) => tone({ t, f: midi(n), type: "square", d, v, filt: { f: 2400 } });
+    const beep = (t: number, n: number, v = 0.05, d = 0.09) => tone({ t, f: midi(n), type: "square", d, v, filt: { f: 2400 } });
     const sounds = {
         type: () => tone({ f: U.pick([620, 680, 740]), type: "square", d: 0.04, v: 0.04, filt: { f: 1600 } }),
         erase: () => tone({ f: 500, f2: 300, type: "square", d: 0.06, v: 0.04, filt: { f: 1400 } }),
@@ -222,7 +222,7 @@ export function startWorldRobot() {
         streak: () => [72, 76, 79, 84].forEach((n, i) => beep(i * 0.07, n, 0.045, 0.12)),
         achievement: () => { [72, 76, 79, 84].forEach((n, i) => beep(i * 0.08, n, 0.04, 0.12)); tone({ t: 0.35, f: midi(88), type: "triangle", d: 0.5, v: 0.06, echo: 0.2 }); },
         title: () => { tone({ f: 60, f2: 120, type: "sawtooth", d: 0.3, v: 0.04, filt: { f: 600 } }); [76, 79, 84].forEach((n, i) => beep(0.3 + i * 0.1, n, 0.04)); },
-        tile: i => beep(0, 72 + (i % 8) * 2, 0.035, 0.07),
+        tile: (i: number) => beep(0, 72 + (i % 8) * 2, 0.035, 0.07),
         start: () => { tone({ f: 100, f2: 900, type: "sawtooth", d: 0.6, v: 0.04, filt: { f: 1600 } }); [72, 76, 79, 84].forEach((n, i) => beep(0.5 + i * 0.07, n, 0.04)); },
         select: () => beep(0, 84, 0.025, 0.04),
         nav: () => { beep(0, 79, 0.03, 0.05); beep(0.06, 86, 0.025, 0.05); },

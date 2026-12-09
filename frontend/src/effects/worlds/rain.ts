@@ -45,7 +45,7 @@ export function startWorldRain() {
             FX.burst({ x: p.x, y: p.y + p.h * 0.2, n: 7, colors: DROPS, shape: "circle", angle: -Math.PI / 2, spread: 1.1, speed: [60, 150], gravity: 520, life: [0.35, 0.6], size: [2, 3.5] });
         },
         wordDone(entry, cells) {
-            cells.forEach(([r, c], i) => setTimeout(() => {
+            cells.forEach(([r, c], i: number) => setTimeout(() => {
                 const cell = Game.cellEl(r, c);
                 if (!cell) return;
                 const p = U.center(cell);
@@ -141,7 +141,7 @@ export function startWorldRain() {
     // ---------------------------------------------------------------------------------------------
     // The mascot: Puddles, a frog in a yellow rain hat
     // ---------------------------------------------------------------------------------------------
-    function drawPuddles(g, s) {
+    function drawPuddles(g: CanvasRenderingContext2D, s) {
         const happy = s.mood === "happy", wow = s.mood === "wow", sad = s.mood === "sad";
         const squash = happy ? Math.abs(Math.sin(s.t * 8)) * 0.06 : 0;
         g.save();
@@ -201,8 +201,8 @@ export function startWorldRain() {
     // ---------------------------------------------------------------------------------------------
     // Sounds: soft electric piano chords, water drips and rain
     // ---------------------------------------------------------------------------------------------
-    const keys = (t, n, v = 0.05, d = 0.7) => { tone({ t, f: midi(n), type: "sine", d, v, detune: 4 }); tone({ t, f: midi(n), type: "triangle", d: d * 0.5, v: v * 0.3, detune: -4, filt: { f: 1500 } }); };
-    const drip = (t, f = 1300, v = 0.07) => tone({ t, f, f2: f * 0.45, type: "sine", d: 0.1, v });
+    const keys = (t: number, n: number, v = 0.05, d = 0.7) => { tone({ t, f: midi(n), type: "sine", d, v, detune: 4 }); tone({ t, f: midi(n), type: "triangle", d: d * 0.5, v: v * 0.3, detune: -4, filt: { f: 1500 } }); };
+    const drip = (t: number, f = 1300, v = 0.07) => tone({ t, f, f2: f * 0.45, type: "sine", d: 0.1, v });
     const sounds = {
         type: () => drip(0, U.pick([1100, 1250, 1400]), 0.07),
         erase: () => drip(0, 800, 0.05),
@@ -214,13 +214,13 @@ export function startWorldRain() {
         flip: () => drip(0, 1600, 0.035),
         downpour: () => { noise({ type: "bandpass", f: 2000, q: 0.4, d: 1.6, v: 0.08, a: 0.3 }); noise({ type: "lowpass", f: 500, d: 1.6, v: 0.08, a: 0.3 }); },
         pop: () => tone({ f: 180, f2: 420, type: "sine", d: 0.12, v: 0.12 }),
-        sunshine: () => [[0, [60, 64, 67, 71]], [0.35, [65, 69, 72, 76]]].forEach(([t, ch]) => (ch as any).forEach((n, i) => keys((t as any) + i * 0.03, n + 12, 0.035, 1))),
+        sunshine: () => [[0, [60, 64, 67, 71]], [0.35, [65, 69, 72, 76]]].forEach(([t, ch]) => (ch as any).forEach((n: number, i: number) => keys((t as any) + i * 0.03, n + 12, 0.035, 1))),
         sparkle: () => [88, 91, 95].forEach((n, i) => drip(i * 0.08, midi(n), 0.04)),
         win: () => {},
         streak: () => [67, 71, 74, 79].forEach((n, i) => keys(i * 0.08, n + 5, 0.05, 0.5)),
         achievement: () => [72, 76, 79, 83, 86].forEach((n, i) => keys(i * 0.07, n, 0.045, 0.6)),
         title: () => { [0, 0.12, 0.2, 0.33].forEach((t, i) => drip(t, [1300, 1000, 1500, 1150][i], 0.05)); [60, 64, 67, 71].forEach((n, i) => keys(0.4 + i * 0.04, n + 12, 0.035, 1)); },
-        tile: i => keys(0, 72 + [0, 2, 4, 7, 9, 11, 12, 14][i % 8], 0.035, 0.3),
+        tile: (i: number) => keys(0, 72 + [0, 2, 4, 7, 9, 11, 12, 14][i % 8], 0.035, 0.3),
         start: () => { [0, 0.1, 0.25].forEach(t => drip(t, 1000 + t * 1600, 0.05)); [60, 64, 67, 71, 74].forEach((n, i) => keys(0.3 + i * 0.05, n + 12, 0.035, 0.9)); },
         select: () => drip(0, 1500, 0.035),
         nav: () => { drip(0, 1100, 0.04); drip(0.07, 1400, 0.035); },

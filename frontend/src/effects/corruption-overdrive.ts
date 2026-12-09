@@ -13,13 +13,13 @@ Corruption.extend(kit => {
     const still = () => U.motion() === "still";
     const key = (r, c) => r + "," + c;
     const shuffle = list => [...list].sort(() => Math.random() - 0.5);
-    const note = (f, d = 0.12, v = 0.05, t = 0, type = "sine") => Sound.tone({ t, f, d, v, type });
-    const blip = (f, v = 0.05, t = 0) => Sound.tone({ t, f, f2: f * 1.5, d: 0.07, v, type: "triangle" });
+    const note = (f: number, d = 0.12, v = 0.05, t = 0, type = "sine") => Sound.tone({ t, f, d, v, type });
+    const blip = (f: number, v = 0.05, t = 0) => Sound.tone({ t, f, f2: f * 1.5, d: 0.07, v, type: "triangle" });
     const buzz = () => { Sound.tone({ f: 150, f2: 110, d: 0.18, v: 0.09, type: "triangle" }); };
     const crash = () => { Sound.tone({ f: 620, f2: 70, d: 0.45, v: 0.08, type: "triangle" }); Sound.tone({ f: 80, f2: 45, d: 0.35, v: 0.13, type: "sine" }); };
     const pixels = (el, n = 12) => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n, colors: ["#f6ff3a", "#23f0ff", "#ff2a4d"], shape: "pixel", speed: [70, 230], gravity: 200, life: [0.35, 0.7], size: [2, 5], glow: true }); };
     const looseSet = () => new Set(kit.looseCells().map(([r, c]) => key(r, c)));
-    const looseIn = (cells, loose) => cells.filter(([r, c]) => loose.has(key(r, c)));
+    const looseIn = (cells, loose: Set<unknown>) => cells.filter(([r, c]) => loose.has(key(r, c)));
     const words = () => [...g().puzzle.across, ...g().puzzle.down].map(e => Game.cellsOf(e));
     function settle(sets) {
         if (!sets.length) return;
@@ -35,20 +35,20 @@ Corruption.extend(kit => {
         for (const [r, c] of hit) { const el = kit.cellAt(r, c); if (el) pixels(el, 10); }
     }
     // a press that answers the finger at once, and still works from the keyboard
-    function press(el, fn) {
+    function press(el: HTMLElement, fn) {
         el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); fn(); });
         el.addEventListener("click", e => { e.stopPropagation(); if (!e.detail) fn(); });
         el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") e.stopPropagation(); });
         el.addEventListener("contextmenu", e => e.preventDefault());
     }
-    function panel(cls, label, html) {
+    function panel(cls: string, label, html: string) {
         const el = U.el("div", { class: "rw-piece " + cls, role: "group", "aria-label": label, html });
         el.addEventListener("click", e => e.stopPropagation());
         el.addEventListener("pointerdown", e => e.stopPropagation());
         kit.layer().appendChild(el);
         return el;
     }
-    const clock = t => { t.timers = []; return (ms, fn) => t.timers.push(setTimeout(fn, ms)); };
+    const clock = t => { t.timers = []; return (ms: number, fn) => t.timers.push(setTimeout(fn, ms)); };
     const tidy = t => { (t.timers || []).forEach(clearTimeout); clearInterval(t.tick); if (t.el) t.el.remove(); };
 
     const WARN = `<svg viewBox="0 0 40 36" aria-hidden="true"><path d="M20 3L37 33H3Z" fill="#f6ff3a" stroke="#14020c" stroke-width="3" stroke-linejoin="round"/><path d="M20 13V23" stroke="#14020c" stroke-width="4.5" stroke-linecap="round"/><circle cx="20" cy="28.5" r="2.6" fill="#14020c"/></svg>`;
@@ -131,7 +131,7 @@ Corruption.extend(kit => {
             begin(t, i) {
                 const el = panel("co-lamps", i.name, `<small>Light All Nine</small><div>${Array.from({ length: 9 }, (_, k) => `<button type="button" aria-label="Lamp ${k + 1}"></button>`).join("")}</div>`);
                 const lamps = [...el.querySelectorAll("button")], lit = Array(9).fill(true);
-                const flip = k => { const r = Math.floor(k / 3), c = k % 3; [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([y, x]) => { if (y >= 0 && y < 3 && x >= 0 && x < 3) lit[y * 3 + x] = !lit[y * 3 + x]; }); };
+                const flip = (k: number) => { const r = Math.floor(k / 3), c = k % 3; [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([y, x]) => { if (y >= 0 && y < 3 && x >= 0 && x < 3) lit[y * 3 + x] = !lit[y * 3 + x]; }); };
                 const show = () => lamps.forEach((b, k) => { b.classList.toggle("on", lit[k]); b.setAttribute("aria-pressed", lit[k]); });
                 shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, kit.level() >= 3 ? 3 : 2).forEach(flip);
                 show();
@@ -186,7 +186,7 @@ Corruption.extend(kit => {
                 do at = shuffle([0, 1, 2, 3]); while (at.some((p, k) => p === k));
                 const el = panel("co-wires", i.name, `<small>Swap Plugs To Match</small><div class="co-sockets">${PLUGS.map(([c, s]) => `<span style="--wire:${c}">${s}</span>`).join("")}</div><div class="co-plugs">${at.map((_, k) => `<button type="button" aria-label="Plug ${k + 1}"></button>`).join("")}</div>`);
                 const plugs = [...el.querySelectorAll(".co-plugs button")];
-                let held = null;
+                let held: number = null;
                 const show = () => plugs.forEach((b, k) => {
                     const [c, s] = PLUGS[at[k]];
                     b.style.setProperty("--wire", c);
@@ -234,10 +234,10 @@ Corruption.extend(kit => {
         if (ltr) ltr.animate([{ transform: "translateX(-22%) skewX(24deg)" }, { transform: "translateX(18%) skewX(-18deg)" }, { transform: "none" }], { duration: ms * 0.7, easing: "steps(5)" });
     };
     // bright scan bands that run across whole rows
-    function bands(rows) {
+    function bands(rows: unknown[]) {
         const boxes = rows.map(r => { const a = kit.cellAt(r, 0), z = kit.cellAt(r, g().puzzle.size - 1); return a && z ? { left: a.getBoundingClientRect().left, right: z.getBoundingClientRect().right, box: a.getBoundingClientRect() } : null; }).filter(Boolean);
         if (!boxes.length || still() || !Spells.kit) return;
-        Spells.kit.add({ life: 0.9, draw(ctx, k) {
+        Spells.kit.add({ life: 0.9, draw(ctx: CanvasRenderingContext2D, k: number) {
             const q = Math.min(1, k / 0.55), fade = k > 0.55 ? (1 - k) / 0.45 : 1;
             ctx.globalCompositeOperation = "lighter";
             ctx.globalAlpha = fade;
@@ -256,8 +256,8 @@ Corruption.extend(kit => {
             land(targets) {
                 const cs = looseIn(targets, looseSet());
                 if (!cs.length) return;
-                cs.forEach((c, n) => Sound.tone({ t: n * 0.13, f: 880 - n * 120, f2: 1100 - n * 120, d: 0.1, v: 0.06, type: "triangle" }));
-                cs.forEach((c, n) => setTimeout(() => {
+                cs.forEach((c, n: number) => Sound.tone({ t: n * 0.13, f: 880 - n * 120, f2: 1100 - n * 120, d: 0.1, v: 0.06, type: "triangle" }));
+                cs.forEach((c, n: number) => setTimeout(() => {
                     const el = kit.cellAt(...c);
                     if (!el || !g().letters[c[0]][c[1]]) return;
                     flicker(c, 420);
@@ -277,10 +277,10 @@ Corruption.extend(kit => {
                 const cs = looseIn(targets, looseSet());
                 if (cs.length < 2) return;
                 const was = cs.map(([r, c]) => g().letters[r][c]);
-                const order = was.map((ch, n) => n).sort((a, b) => was[a].localeCompare(was[b]));
-                order.forEach((from, n) => note(262 * Math.pow(2, n * 3 / 12), 0.16, 0.055, n * 0.09, "triangle"));
-                settle(cs.map(([r, c], n) => [r, c, was[order[n]]]).filter(([, , ch], n) => ch !== was[n]));
-                cs.forEach((to, n) => glide(to, cs[order[n]], 650));
+                const order = was.map((ch, n) => n).sort((a: number, b) => was[a].localeCompare(was[b]));
+                order.forEach((from, n: number) => note(262 * Math.pow(2, n * 3 / 12), 0.16, 0.055, n * 0.09, "triangle"));
+                settle(cs.map(([r, c], n: number) => [r, c, was[order[n]]]).filter(([, , ch], n: number) => ch !== was[n]));
+                cs.forEach((to, n: number) => glide(to, cs[order[n]], 650));
             }
         },
         // Copy-Paste: one of your words gets pasted over another
@@ -294,7 +294,7 @@ Corruption.extend(kit => {
                     for (const into of list) {
                         if (into === source) continue;
                         const hit = [], chars = [], from = [];
-                        into.forEach(([r, c], n) => {
+                        into.forEach(([r, c], n: number) => {
                             const s = source[n];
                             if (!s || !loose.has(key(r, c))) return;
                             const ch = g().letters[s[0]][s[1]];
@@ -308,7 +308,7 @@ Corruption.extend(kit => {
             },
             land(targets) {
                 const loose = looseSet();
-                const sets = targets.map(([r, c], n) => [r, c, targets.chars[n], n]).filter(([r, c]) => loose.has(key(r, c)));
+                const sets = targets.map(([r, c], n: number) => [r, c, targets.chars[n], n]).filter(([r, c]) => loose.has(key(r, c)));
                 if (!sets.length) return;
                 blip(660, 0.08); blip(660, 0.08, 0.14);
                 settle(sets.map(([r, c, ch]) => [r, c, ch]));
@@ -364,7 +364,7 @@ Corruption.extend(kit => {
         el.innerHTML = `<span class="co-title">End The Hog${p.need > 1 ? ` <b>×${p.need}</b>` : ""}</span>${names.map(() => `<span class="co-proc" role="button" tabindex="0"><em></em><b></b></span>`).join("")}<i class="co-time"></i>`;
         const rows = [...el.querySelectorAll(".co-proc")];
         let hog = -1, need = p.need;
-        const roll = move => {
+        const roll = (move: boolean) => {
             if (move) hog = (hog + 1 + Math.floor(Math.random() * 2) + 3) % 3;
             rows.forEach((row, k) => {
                 const load = k === hog ? Math.floor(U.rand(88, 100)) : Math.floor(U.rand(8, 47));

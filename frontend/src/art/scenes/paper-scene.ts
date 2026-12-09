@@ -9,19 +9,19 @@
 //   over it by paper.js)
 export const PaperScene = (() => {
     const TAU = Math.PI * 2;
-    function paint(w, h, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
+    function paint(w: number, h: number, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
     // a soft shadow under a shape: drawn as a blurred dark copy, offset down and right (the lamp is up and left)
-    function shadow(g, fn, blur = 10, off = 6, a = 0.28) {
+    function shadow(g: CanvasRenderingContext2D, fn, blur = 10, off = 6, a = 0.28) {
         g.save(); g.filter = `blur(${blur}px)`; g.globalAlpha = a; g.translate(off * 0.7, off); g.fillStyle = "#2a2018"; fn(g, true); g.restore();
     }
 
-    function page(W, H, opts) {
+    function page(W: number, H: number, opts) {
         const dark = opts.theme === "dark", preview = !!opts.preview;
         let base = null, things = null, steam = [], k = 1;
         function setup() {
             k = preview ? 0.5 : U.clamp(Math.min(W, H) / 900, 0.6, 1.15);
             const R = U.rng(1999);
-            base = paint(W, H, g => {
+            base = paint(W, H, (g: CanvasRenderingContext2D) => {
                 if (dark) {
                     // cyanotype blue, mottled where the chemistry pooled
                     g.fillStyle = "#123a6e"; g.fillRect(0, 0, W, H);
@@ -39,7 +39,7 @@ export const PaperScene = (() => {
                     g.strokeStyle = "rgba(230,240,255,.5)"; g.lineWidth = 2; g.strokeRect(14.5, 14.5, W - 29, H - 29);
                     g.lineWidth = 1; g.strokeRect(20.5, 20.5, W - 41, H - 41);
                     g.strokeStyle = "rgba(230,240,255,.35)"; g.fillStyle = "rgba(230,240,255,.55)"; g.font = "11px 'Share Tech Mono', monospace";
-                    const dim = (x1, y1, x2, y2, label) => {
+                    const dim = (x1: number, y1: number, x2: number, y2: number, label: string) => {
                         g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
                         const a = Math.atan2(y2 - y1, x2 - x1);
                         for (const [x, y, d] of [[x1, y1, 1], [x2, y2, -1]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a + 0.35) * 9 * d, y + Math.sin(a + 0.35) * 9 * d); g.moveTo(x, y); g.lineTo(x + Math.cos(a - 0.35) * 9 * d, y + Math.sin(a - 0.35) * 9 * d); g.stroke(); }
@@ -99,7 +99,7 @@ export const PaperScene = (() => {
                 g.fillStyle = lg; g.fillRect(0, 0, W, H);
             });
             // the things on the page, each painted once with its shadow (the mug's steam moves, drawn live)
-            things = paint(W, H, g => {
+            things = paint(W, H, (g: CanvasRenderingContext2D) => {
                 const s = k;
                 if (dark) {
                     // a drafting compass, legs open, and a steel ruler, in pale line
@@ -117,8 +117,8 @@ export const PaperScene = (() => {
                     return;
                 }
                 // a pencil lying across the lower right corner
-                const pencil = (x, y, rot, len) => {
-                    shadow(g, (gg) => { gg.save(); gg.translate(x, y); gg.rotate(rot); gg.fillRect(-len / 2, -7 * s, len, 14 * s); gg.restore(); }, 6, 7 * s, 0.32);
+                const pencil = (x: number, y: number, rot: number, len: number) => {
+                    shadow(g, (gg: CanvasRenderingContext2D) => { gg.save(); gg.translate(x, y); gg.rotate(rot); gg.fillRect(-len / 2, -7 * s, len, 14 * s); gg.restore(); }, 6, 7 * s, 0.32);
                     g.save(); g.translate(x, y); g.rotate(rot);
                     const body = g.createLinearGradient(0, -7 * s, 0, 7 * s);
                     body.addColorStop(0, "#ffe27a"); body.addColorStop(0.35, "#f5c32a"); body.addColorStop(0.65, "#e0a815"); body.addColorStop(1, "#b98510");
@@ -133,8 +133,8 @@ export const PaperScene = (() => {
                     g.restore();
                 };
                 // the mug, from above: a ring of shadow, the glazed rim, coffee with a highlight, the handle
-                const mug = (x, y, r) => {
-                    shadow(g, gg => { gg.beginPath(); gg.arc(x, y, r * 1.08, 0, TAU); gg.fill(); gg.beginPath(); gg.ellipse(x + r * 1.15, y, r * 0.35, r * 0.22, 0, 0, TAU); gg.fill(); }, 14, 12 * s, 0.35);
+                const mug = (x: number, y: number, r: number) => {
+                    shadow(g, (gg: CanvasRenderingContext2D) => { gg.beginPath(); gg.arc(x, y, r * 1.08, 0, TAU); gg.fill(); gg.beginPath(); gg.ellipse(x + r * 1.15, y, r * 0.35, r * 0.22, 0, 0, TAU); gg.fill(); }, 14, 12 * s, 0.35);
                     g.fillStyle = "#c8503c"; g.beginPath(); g.ellipse(x + r * 1.12, y, r * 0.36, r * 0.24, 0, 0, TAU); g.fill();
                     g.fillStyle = "#f6efe2"; g.beginPath(); g.ellipse(x + r * 1.12, y, r * 0.2, r * 0.1, 0, 0, TAU); g.fill();
                     const rim = g.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.2, x, y, r);
@@ -148,8 +148,8 @@ export const PaperScene = (() => {
                     g.strokeStyle = "rgba(150,95,45,.14)"; g.lineWidth = 4; g.beginPath(); g.arc(x + r * 0.5, y - r * 1.4, r * 0.95, 0.3, TAU - 0.5); g.stroke();
                 };
                 // a sticky note, lifting at its lower right corner
-                const note = (x, y, w, rot) => {
-                    shadow(g, gg => { gg.save(); gg.translate(x, y); gg.rotate(rot); gg.fillRect(0, 0, w, w); gg.restore(); }, 8, 6 * s, 0.25);
+                const note = (x: number, y: number, w: number, rot: number) => {
+                    shadow(g, (gg: CanvasRenderingContext2D) => { gg.save(); gg.translate(x, y); gg.rotate(rot); gg.fillRect(0, 0, w, w); gg.restore(); }, 8, 6 * s, 0.25);
                     g.save(); g.translate(x, y); g.rotate(rot);
                     const ng = g.createLinearGradient(0, 0, w, w);
                     ng.addColorStop(0, "#fff59a"); ng.addColorStop(1, "#f6e05e");
@@ -160,15 +160,15 @@ export const PaperScene = (() => {
                     g.beginPath(); for (let i = 0; i < 3; i++) { const yy = w * (0.32 + i * 0.18); g.moveTo(w * 0.14, yy); for (let xx = w * 0.14; xx < w * (0.72 - i * 0.12); xx += 5) g.lineTo(xx, yy + Math.sin(xx * 0.6) * 1.6); } g.stroke();
                     g.restore();
                 };
-                const clip = (x, y, rot) => {
+                const clip = (x: number, y: number, rot: number) => {
                     g.save(); g.translate(x, y); g.rotate(rot);
                     g.strokeStyle = "rgba(40,30,20,.2)"; g.lineWidth = 3.5 * s; g.beginPath(); g.roundRect(2, 3, 18 * s, 50 * s, 9 * s); g.stroke();
                     const cg = g.createLinearGradient(0, 0, 20 * s, 0); cg.addColorStop(0, "#d9dde2"); cg.addColorStop(0.5, "#8d949c"); cg.addColorStop(1, "#e6e9ec");
                     g.strokeStyle = cg; g.lineWidth = 2.6 * s; g.beginPath(); g.roundRect(0, 0, 18 * s, 50 * s, 9 * s); g.stroke(); g.beginPath(); g.roundRect(4 * s, 8 * s, 10 * s, 36 * s, 5 * s); g.stroke();
                     g.restore();
                 };
-                const eraser = (x, y, rot) => {
-                    shadow(g, gg => { gg.save(); gg.translate(x, y); gg.rotate(rot); gg.fillRect(0, 0, 54 * s, 24 * s); gg.restore(); }, 6, 6 * s, 0.3);
+                const eraser = (x: number, y: number, rot: number) => {
+                    shadow(g, (gg: CanvasRenderingContext2D) => { gg.save(); gg.translate(x, y); gg.rotate(rot); gg.fillRect(0, 0, 54 * s, 24 * s); gg.restore(); }, 6, 6 * s, 0.3);
                     g.save(); g.translate(x, y); g.rotate(rot);
                     g.fillStyle = "#f4a6b4"; g.beginPath(); g.roundRect(0, 0, 54 * s, 24 * s, 5 * s); g.fill();
                     g.fillStyle = "#3f73c8"; g.fillRect(20 * s, 0, 22 * s, 24 * s);
@@ -191,8 +191,8 @@ export const PaperScene = (() => {
         let steamAt = null;
         setup();
         return {
-            resize(w, h) { W = w; H = h; setup(); },
-            draw(g, t, dt) {
+            resize(w: number, h: number) { W = w; H = h; setup(); },
+            draw(g: CanvasRenderingContext2D, t: number, dt) {
                 g.drawImage(base, 0, 0);
                 if (dark) {                                      // the lamp's cool cone, breathing a little
                     const lg = g.createRadialGradient(W * 0.72, -H * 0.15, 0, W * 0.72, -H * 0.15, Math.hypot(W, H) * 0.8);

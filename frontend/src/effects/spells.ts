@@ -14,7 +14,7 @@
 export function startSpells() {
     const still = () => U.motion() === "still";
     const lite = () => U.motion() === "lite";
-    let canvas = null, g = null, effects = [], running = false, last = 0, dpr = 1, stopFrame = null;
+    let canvas: HTMLCanvasElement = null, g: CanvasRenderingContext2D = null, effects = [], running = false, last = 0, dpr = 1, stopFrame = null;
     function ensure() {
         if (canvas) return;
         canvas = U.el("canvas", { class: "spells-canvas", "aria-hidden": "true" });
@@ -30,7 +30,7 @@ export function startSpells() {
     // setting don't leave it behind. With nothing to follow it's shifted by the scroll, as before. fixed: true for
     // one that measures live positions itself.
     let aim = null;
-    const anchorOf = el => {
+    const anchorOf = (el: HTMLElement) => {
         if (!el || !el.isConnected) return null;
         const r = el.getBoundingClientRect();
         return r.width ? { el, x: r.left, y: r.top, w: r.width, last: r } : null;
@@ -54,7 +54,7 @@ export function startSpells() {
         canvas.style.visibility = "";
         stopFrame = U.frames.add(loop, lite() ? 30 : 60, 0, "spells");
     }
-    function loop(now) {
+    function loop(now: number) {
         if (document.hidden) { stopFrame = null; return false; }
         if (still()) {
             effects = []; running = false;
@@ -91,7 +91,7 @@ export function startSpells() {
         if (document.hidden) { if (stopFrame) stopFrame(); stopFrame = null; }
         else startLoop();
     });
-    if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => {
+    if (typeof Settings !== "undefined" && Settings.on) Settings.on((key: string) => {
         if (key !== "effects") return;
         if (still()) {
             if (stopFrame) stopFrame();
@@ -99,19 +99,19 @@ export function startSpells() {
             if (g && canvas) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); canvas.style.visibility = "hidden"; }
         } else startLoop();
     });
-    const wait = ms => new Promise(r => setTimeout(r, still() ? 0 : ms));
-    const rect = el => el.getBoundingClientRect();
-    const mid = el => { const r = rect(el); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-    const rnd = (a, b) => a + Math.random() * (b - a);
+    const wait = (ms: number) => new Promise(r => setTimeout(r, still() ? 0 : ms));
+    const rect = (el: HTMLElement) => el.getBoundingClientRect();
+    const mid = (el) => { const r = rect(el); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
     // ---- drawing helpers ----
     // Every one has light blooms and flares where things hit, afterimages, splatter,
     // shine, foam, bubbles, debris, embers, smoke, tapered stems with thorns and flowers. Glows use the shared cached
     // sprites from fx.js (FX.art), which are much cheaper than shadow blurs.
     const TAU = Math.PI * 2;
-    const tint = (c, k) => FX.art.tint(c, k), fade = (c, a) => FX.art.fade(c, a);
+    const tint = (c: string, k: number) => FX.art.tint(c, k), fade = (c: string, a: number) => FX.art.fade(c, a);
     // a soft glow at a point (lighter blend), for any colour
-    function haloAt(ctx, x, y, r, color, a = 1) {
+    function haloAt(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, a = 1) {
         if (r < 1 || a <= 0.01) return;
         const ga = ctx.globalAlpha, op = ctx.globalCompositeOperation;
         ctx.shadowBlur = 0;
@@ -135,7 +135,7 @@ export function startSpells() {
         }
         return pts;
     }
-    function stroke(ctx, pts, width, color, glow?) {
+    function stroke(ctx: CanvasRenderingContext2D, pts, width: number, color: string, glow?: string) {
         ctx.beginPath();
         ctx.moveTo(pts[0].x, pts[0].y);
         for (const p of pts) ctx.lineTo(p.x, p.y);
@@ -147,7 +147,7 @@ export function startSpells() {
         ctx.shadowBlur = width * 4;
         ctx.stroke();
     }
-    function strokePlain(ctx, pts, width, color) {
+    function strokePlain(ctx: CanvasRenderingContext2D, pts, width: number, color: string) {
         ctx.shadowBlur = 0;
         ctx.beginPath();
         ctx.moveTo(pts[0].x, pts[0].y);
@@ -171,7 +171,7 @@ export function startSpells() {
         };
         makeForks();
         if (!still()) FX.burst({ x: b.x, y: b.y, n: lite() ? 6 : 14, colors: [core, color], shape: "spark", glow: true, speed: [160, 420], gravity: 500, drag: 1.4, life: [0.25, 0.55], size: [1.4, 2.6] });
-        add({ life, draw(ctx, k) {
+        add({ life, draw(ctx: CanvasRenderingContext2D, k: number) {
             if (frame++ % 3 === 0) { prev = pts; pts = jag(a, b); makeForks(); }
             const alpha = k < 0.15 ? 1 : (1 - k) * (0.6 + Math.random() * 0.4);
             ctx.globalCompositeOperation = "lighter";
@@ -190,7 +190,7 @@ export function startSpells() {
     }
     // a glow that pops at a point: wide soft light, a white-hot middle, and a lens streak across the big ones
     function glow(p, { color = "#fff", r = 90, life = 0.5 } = {}) {
-        add({ life, draw(ctx, k) {
+        add({ life, draw(ctx: CanvasRenderingContext2D, k: number) {
             const rad = r * (0.4 + k * 0.8), a = 1 - k;
             haloAt(ctx, p.x, p.y, rad * 1.3, color, a * 0.85);
             haloAt(ctx, p.x, p.y, rad * 0.42, "#ffffff", a * 0.7);
@@ -214,13 +214,13 @@ export function startSpells() {
         const dots = [];
         for (let i = 0; i < (lite() ? 5 : 12); i++) { const a = rnd(0, TAU), d = r * rnd(1.2, 2); dots.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, s: rnd(1.5, r * 0.12 + 2) }); }
         const shine = tint(color, 0.55);
-        add({ life, draw(ctx, k) {
+        add({ life, draw(ctx, k: number) {
             const grow = Math.min(1, k * 6), fly = Math.min(1, k * 8), fd = k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1;
             ctx.globalAlpha = fd;
             ctx.fillStyle = color;
             // a smooth, wet outline: curves through the middle of each side
             const edge = pts.map((v, i) => { const a = (i / n) * TAU, rr = v * grow; return [p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr]; });
-            const half = i => [(edge[i][0] + edge[(i + 1) % n][0]) / 2, (edge[i][1] + edge[(i + 1) % n][1]) / 2];
+            const half = (i: number) => [(edge[i][0] + edge[(i + 1) % n][0]) / 2, (edge[i][1] + edge[(i + 1) % n][1]) / 2];
             ctx.beginPath(); ctx.moveTo(...half(n - 1));
             for (let i = 0; i < n; i++) ctx.quadraticCurveTo(edge[i][0], edge[i][1], ...half(i));
             ctx.fill();
@@ -240,11 +240,11 @@ export function startSpells() {
     // that unfurl as it passes (lit on one half, with a vein), curly tendrils, little thorns, and a flower at the tip
     function vine(a, b, { color = "#2f9e4f", leaf = "#7be36b", life = 1.8 } = {}) {
         const c1 = { x: a.x + (b.x - a.x) * 0.3 + rnd(-60, 60), y: a.y + (b.y - a.y) * 0.3 + rnd(-60, 60) }, c2 = { x: a.x + (b.x - a.x) * 0.7 + rnd(-50, 50), y: a.y + (b.y - a.y) * 0.7 + rnd(-50, 50) };
-        const at = s => { const u = 1 - s; return { x: u * u * u * a.x + 3 * u * u * s * c1.x + 3 * u * s * s * c2.x + s * s * s * b.x, y: u * u * u * a.y + 3 * u * u * s * c1.y + 3 * u * s * s * c2.y + s * s * s * b.y }; };
+        const at = (s: number) => { const u = 1 - s; return { x: u * u * u * a.x + 3 * u * u * s * c1.x + 3 * u * s * s * c2.x + s * s * s * b.x, y: u * u * u * a.y + 3 * u * u * s * c1.y + 3 * u * s * s * c2.y + s * s * s * b.y }; };
         const dark = tint(color, -0.4), light = tint(color, 0.45), leafLight = tint(leaf, 0.4), leafDark = tint(leaf, -0.35);
         const bloom = U.pick(["#ff8fb8", "#ffd23f", "#c08bff", "#ffffff"]);
-        const path = (ctx, upto) => { ctx.beginPath(); for (let s = 0; s <= upto + 0.001; s += 0.02) { const q = at(Math.min(s, upto)); s ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); } };
-        add({ life, draw(ctx, k) {
+        const path = (ctx: CanvasRenderingContext2D, upto: number) => { ctx.beginPath(); for (let s = 0; s <= upto + 0.001; s += 0.02) { const q = at(Math.min(s, upto)); s ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); } };
+        add({ life, draw(ctx: CanvasRenderingContext2D, k: number) {
             const grow = Math.min(1, k * 2.2), fd = k > 0.75 ? 1 - (k - 0.75) / 0.25 : 1;
             ctx.globalAlpha = fd;
             ctx.lineCap = "round";
@@ -300,7 +300,7 @@ export function startSpells() {
     function vortex(p, { color = "#6b4dff", r = 120, life = 1.4, arms = 5 } = {}) {
         const debris = Array.from({ length: lite() ? 14 : 36 }, () => ({ a: rnd(0, TAU), d: Math.random(), sp: rnd(0.6, 1.4), s: rnd(1.2, 3.2), c: Math.random() < 0.45 ? "#ffffff" : tint(color, 0.35) }));
         const ringC = tint(color, 0.55);
-        add({ life, draw(ctx, k, t) {
+        add({ life, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const rad = r * (1 - k * 0.6), env = Math.sin(k * Math.PI);
             haloAt(ctx, p.x, p.y, rad * 1.35, color, env * 0.6);
             ctx.globalCompositeOperation = "lighter";
@@ -334,7 +334,7 @@ export function startSpells() {
     }
     // frost: crystal lines spreading out from a point, ice crystals forming at their tips, glints, and a frosty edge
     // creeping in round the area
-    function frost(p, area, { color = "#cfeeff", life = 1.6 } = {}) {
+    function frost(p, area: DOMRect, { color = "#cfeeff", life = 1.6 } = {}) {
         const lines = [];
         const reach = Math.max(area.width, area.height) * 0.8;
         for (let i = 0; i < 18; i++) {
@@ -342,7 +342,7 @@ export function startSpells() {
             lines.push(jag(p, { x: p.x + Math.cos(a) * len, y: p.y + Math.sin(a) * len }, 0.18, 4));
         }
         const glints = Array.from({ length: lite() ? 4 : 10 }, () => ({ x: rnd(area.left, area.right), y: rnd(area.top, area.bottom), ph: rnd(0, 6) }));
-        add({ life, draw(ctx, k, t) {
+        add({ life, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const grow = Math.min(1, k * 2.5), fd = k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1;
             ctx.save();
             ctx.beginPath(); ctx.rect(area.left - 6, area.top - 6, area.width + 12, area.height + 12); ctx.clip();
@@ -374,15 +374,15 @@ export function startSpells() {
     }
     // a wave of water sweeping across an area (or rising up from the bottom): a darker wave behind, a front wave that's
     // lighter at the top, foam along the crest, bubbles inside and spray flying off the front
-    function wave(area, { color = "rgba(60, 150, 230, .75)", foam = "#e8f7ff", life = 1.2, up = false } = {}) {
+    function wave(area: DOMRect, { color = "rgba(60, 150, 230, .75)", foam = "#e8f7ff", life = 1.2, up = false } = {}) {
         const back = tint(color, -0.3), topC = tint(color, 0.3);
         const bubbles = Array.from({ length: lite() ? 8 : 22 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(1.5, 4.2), sp: rnd(0.4, 1.1) }));
-        add({ life, draw(ctx, k, t) {
+        add({ life, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             ctx.save();
             ctx.beginPath(); ctx.rect(area.left - 10, area.top - 10, area.width + 20, area.height + 20); ctx.clip();
             const e = Math.sin(k * Math.PI);
-            const surf = (x, ph) => Math.sin(x / 22 + t * 9 + ph) * 9 + Math.sin(x / 9 - t * 5 + ph) * 3;
-            const side = (y, ph) => Math.sin(y / 18 + t * 10 + ph) * 14 + Math.sin(y / 7 - t * 6 + ph) * 4;
+            const surf = (x: number, ph: number) => Math.sin(x / 22 + t * 9 + ph) * 9 + Math.sin(x / 9 - t * 5 + ph) * 3;
+            const side = (y: number, ph: number) => Math.sin(y / 18 + t * 10 + ph) * 14 + Math.sin(y / 7 - t * 6 + ph) * 4;
             const crest = [];
             for (const layer of [0, 1]) {
                 ctx.beginPath();
@@ -424,7 +424,7 @@ export function startSpells() {
     }
     // a stream of particles blowing across an area (sand, leaves, pollen, snow, wind): each one stretched by its speed,
     // nearer ones bigger, faster and brighter, with gusts of wind lines sweeping through
-    function stream(area, { colors = ["#d9a35c"], n = 120, life = 1.3, dir = 1, size = [2, 5], wobble = 1, gravity = 0 } = {}) {
+    function stream(area: DOMRect, { colors = ["#d9a35c"], n = 120, life = 1.3, dir = 1, size = [2, 5], wobble = 1, gravity = 0 } = {}) {
         const ps = [];
         for (let i = 0; i < (lite() ? n / 2 : n); i++) {
             const z = rnd(0.55, 1.3);
@@ -432,7 +432,7 @@ export function startSpells() {
         }
         ps.sort((p, q) => p.z - q.z);
         const gusts = Array.from({ length: lite() ? 2 : 5 }, () => ({ y: rnd(area.top, area.bottom), ph: rnd(0, 6), len: rnd(90, 220), v: rnd(700, 1000), x0: rnd(-200, 0) }));
-        add({ life, draw(ctx, k, t) {
+        add({ life, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const fd = k > 0.75 ? (1 - k) / 0.25 : 1;
             ctx.lineCap = "round";
             for (const gu of gusts) {
@@ -460,7 +460,7 @@ export function startSpells() {
         const start = { x: p.x + rnd(-160, 160), y: -40 };
         const embers = [];
         return new Promise<void>(resolve => setTimeout(() => {
-            add({ life, draw(ctx, k) {
+            add({ life, draw(ctx: CanvasRenderingContext2D, k: number) {
                 const x = start.x + (p.x - start.x) * k, y = start.y + (p.y - start.y) * k * k;
                 const tx = x - (p.x - start.x) * 0.38, ty = y - (p.y - start.y) * 0.38 * (0.4 + k);
                 if (!lite() && Math.random() < 0.8) embers.push({ x: x + rnd(-6, 6), y: y + rnd(-6, 6), age: 0, s: rnd(1, 2.6) });
@@ -495,8 +495,8 @@ export function startSpells() {
     // a beam between two points that pulses (taffy strands, lasers, energy): a wide bloom, wavy strands, a white core,
     // bright pulses running along it, and flares at both ends
     function beam(a, b, { color = "#ff6fb5", width = 10, life = 1, wobble = 18, strands = 3 } = {}) {
-        const at = (u, t, s) => { const off = Math.sin(u * Math.PI) * Math.sin(t * 7 + s * 2 + u * 9) * wobble; return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u + off }; };
-        add({ life, draw(ctx, k, t) {
+        const at = (u: number, t: number, s: number) => { const off = Math.sin(u * Math.PI) * Math.sin(t * 7 + s * 2 + u * 9) * wobble; return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u + off }; };
+        add({ life, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const env = Math.sin(k * Math.PI);
             ctx.globalAlpha = env * 0.18;
             ctx.globalCompositeOperation = "lighter";
@@ -518,10 +518,10 @@ export function startSpells() {
     }
     // sun rays turning behind an area: rays that fade toward their ends, a second wider set turning the other way, and a
     // glowing middle
-    function rays(area, { color = "rgba(255, 210, 63, .55)", life = 1.6, n = 14 } = {}) {
+    function rays(area: DOMRect, { color = "rgba(255, 210, 63, .55)", life = 1.6, n = 14 } = {}) {
         const c = { x: area.left + area.width / 2, y: area.top + area.height / 2 }, R = Math.max(area.width, area.height);
-        let gr = null;
-        add({ life, draw(ctx, k, t) {
+        let gr: CanvasGradient = null;
+        add({ life, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const env = Math.sin(k * Math.PI);
             ctx.globalCompositeOperation = "lighter";
             haloAt(ctx, c.x, c.y, R * 0.55, color, env * 0.8);
@@ -541,8 +541,8 @@ export function startSpells() {
         } });
     }
     // glitch: colour-split slices (magenta and cyan pulled apart), scanlines and blocks of noise over an area
-    function glitchBars(area, { life = 0.9 } = {}) {
-        add({ life, draw(ctx) {
+    function glitchBars(area: DOMRect, { life = 0.9 } = {}) {
+        add({ life, draw(ctx: CanvasRenderingContext2D) {
             ctx.globalCompositeOperation = "lighter";
             for (let i = 0; i < 9; i++) {
                 const y = rnd(area.top, area.bottom), h = rnd(4, 18), dx = rnd(-30, 30), split = rnd(3, 9);
@@ -565,9 +565,9 @@ export function startSpells() {
     }
     // a clock face spinning (forwards or backwards) over an area: a glassy face, minute and hour ticks, hands that
     // leave a sweep of light behind them, and a center cap
-    function clockFace(area, { back = true, color = "#58d6ff", life = 1.3 } = {}) {
+    function clockFace(area: DOMRect, { back = true, color = "#58d6ff", life = 1.3 } = {}) {
         const c = { x: area.left + area.width / 2, y: area.top + area.height / 2 }, R = Math.min(area.width, area.height) * 0.45;
-        add({ life, draw(ctx, k, t) {
+        add({ life, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const env = Math.sin(k * Math.PI);
             const face = ctx.createRadialGradient(c.x, c.y - R * 0.3, 0, c.x, c.y, R);
             face.addColorStop(0, fade(color, 0.28)); face.addColorStop(1, fade(color, 0.08));
@@ -624,18 +624,18 @@ export function startSpells() {
         zap: (x, y, o) => { FX.burst({ x, y, n: 12, colors: ["#fff", o.color, "#bfe8ff"], shape: "spark", glow: true, speed: [120, 300], gravity: 200, drag: 1.4, life: [0.25, 0.55], size: [1.4, 2.4] }); FX.burst({ x, y, n: 5, colors: ["#ffffff", "#bfe8ff"], shape: "star", glow: true, speed: [40, 120], gravity: 0, life: [0.3, 0.5], size: [3, 5] }); },
         freeze: (x, y) => { FX.burst({ x, y, n: 8, colors: ["#ffffff", "#dff1ff"], shape: "flake", speed: [70, 200], gravity: 260, life: [0.5, 0.9], size: [3, 6], spin: 4 }); FX.burst({ x, y, n: 10, colors: ["#e8f7ff", "#9fdcff"], shape: "rect", speed: [100, 260], gravity: 500, life: [0.4, 0.7], size: [3, 6] }); },
         pixel: (x, y) => FX.burst({ x, y, n: 14, colors: ["#ff2bd6", "#00f0ff", "#7bff5c"], shape: "pixel", speed: [80, 240], gravity: 200, life: [0.3, 0.7], size: [3, 6] }),
-        burn: (x, y) => {
+        burn: (x, y: number) => {
             FX.burst({ x, y, n: 10, colors: ["#ffb33a", "#ff6a00", "#ffe08a"], shape: "spark", glow: true, angle: -Math.PI / 2, spread: 0.8, speed: [60, 160], gravity: -120, drag: 1, life: [0.5, 0.9], size: [1.2, 2.2] });
             FX.burst({ x, y: y - 6, n: 4, colors: ["rgba(60,50,50,.5)", "rgba(100,90,90,.4)"], shape: "circle", angle: -Math.PI / 2, spread: 0.6, speed: [20, 60], gravity: -50, drag: 1.4, life: [0.8, 1.2], size: [5, 9] });
         },
         blow: (x, y) => FX.burst({ x, y, n: 5, colors: ["rgba(255,255,255,.7)", "rgba(230,235,245,.6)"], shape: "circle", speed: [30, 90], gravity: 0, drag: 2, life: [0.4, 0.6], size: [3, 6] }),
-        wash: (x, y) => FX.burst({ x, y: y + 8, n: 6, colors: ["#7fb2ff", "#c9e0ff"], shape: "circle", angle: Math.PI / 2, spread: 0.6, speed: [60, 140], gravity: 700, life: [0.4, 0.7], size: [1.6, 3], shrink: true }),
-        suck: (x, y, o) => { if (o.to) FX.burst({ x, y, n: 5, colors: ["#ffffff", o.color], shape: "star", glow: true, angle: Math.atan2(o.to.y - y, o.to.x - x), spread: 0.35, speed: [150, 300], gravity: 0, drag: 1, life: [0.3, 0.5], size: [2, 3.5] }); },
-        smear: (x, y) => FX.burst({ x, y: y + 4, n: 5, colors: ["#e7d9df", "#ffb3c1", "#ffffff"], shape: "circle", speed: [30, 100], gravity: 300, life: [0.4, 0.7], size: [1.5, 3] }),
+        wash: (x, y: number) => FX.burst({ x, y: y + 8, n: 6, colors: ["#7fb2ff", "#c9e0ff"], shape: "circle", angle: Math.PI / 2, spread: 0.6, speed: [60, 140], gravity: 700, life: [0.4, 0.7], size: [1.6, 3], shrink: true }),
+        suck: (x: number, y: number, o) => { if (o.to) FX.burst({ x, y, n: 5, colors: ["#ffffff", o.color], shape: "star", glow: true, angle: Math.atan2(o.to.y - y, o.to.x - x), spread: 0.35, speed: [150, 300], gravity: 0, drag: 1, life: [0.3, 0.5], size: [2, 3.5] }); },
+        smear: (x, y: number) => FX.burst({ x, y: y + 4, n: 5, colors: ["#e7d9df", "#ffb3c1", "#ffffff"], shape: "circle", speed: [30, 100], gravity: 300, life: [0.4, 0.7], size: [1.5, 3] }),
         pop: (x, y) => FX.burst({ x, y, n: 7, colors: ["#ffffff", "#ffd23f", "#ff9fb4"], shape: "star", speed: [80, 200], gravity: 300, life: [0.4, 0.7], size: [2, 4] })
     };
-    function leave(ghosts, style, { to, color = "#fff", stagger = 60 }: any = {}) {
-        return Promise.all(ghosts.map(({ ghost, r }, i) => new Promise<void>(resolve => {
+    function leave(ghosts, style: string, { to, color = "#fff", stagger = 60 }: any = {}) {
+        return Promise.all(ghosts.map(({ ghost, r }, i: number) => new Promise<void>(resolve => {
             const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
             const frames = {
                 zap: [{ transform: "none", filter: "none", opacity: 1 }, { transform: "translate(2px,-2px) scale(1.25)", filter: "brightness(5) drop-shadow(0 0 8px #bfe8ff)", opacity: 1, offset: 0.25 },
@@ -660,7 +660,7 @@ export function startSpells() {
 
     // ---- recipes: how each kind of effect plays ----
     // ctx: { cells: [{el, ch}], area: element, from: point, to: point, color }
-    const centerOf = el => mid(el);
+    const centerOf = (el) => mid(el);
     const R = {
         // lightning: a bolt from the sky onto the first square, then arcs jump from square to square, zapping each one
         lightning: async c => {
@@ -692,13 +692,13 @@ export function startSpells() {
             const ghosts = letterGhosts(c.cells), a = rect(c.area);
             const spots = c.cells.length ? c.cells.map(x => mid(x.el)) : [centerOf(c.area)];
             splat({ x: a.left + a.width / 2, y: a.top + a.height / 2 }, { color, r: Math.min(a.width, a.height) * 0.28 });
-            spots.slice(0, 6).forEach((p, i) => setTimeout(() => splat(p, { color, r: rnd(14, 24), drips: 2, life: 1.3 }), i * 70));
+            spots.slice(0, 6).forEach((p, i: number) => setTimeout(() => splat(p, { color, r: rnd(14, 24), drips: 2, life: 1.3 }), i * 70));
             await wait(200);
             await leave(ghosts, style);
         },
         vines: async c => {
             const a = rect(c.area), targets = c.cells.length ? c.cells.map(x => mid(x.el)) : [centerOf(c.area)];
-            targets.forEach((p, i) => { const edge = [{ x: a.left - 10, y: rnd(a.top, a.bottom) }, { x: a.right + 10, y: rnd(a.top, a.bottom) }, { x: rnd(a.left, a.right), y: a.bottom + 10 }][i % 3]; vine(edge, p); });
+            targets.forEach((p, i: number) => { const edge = [{ x: a.left - 10, y: rnd(a.top, a.bottom) }, { x: a.right + 10, y: rnd(a.top, a.bottom) }, { x: rnd(a.left, a.right), y: a.bottom + 10 }][i % 3]; vine(edge, p); });
             await wait(900);
         },
         vortex: async (c, color = "#6b4dff") => {
@@ -720,7 +720,7 @@ export function startSpells() {
             await wait(350);
             await leave(ghosts, "wash", { stagger: 40 });
         },
-        stream: async (c, colors, style = "blow", opts = {}) => {
+        stream: async (c, colors: string[], style = "blow", opts = {}) => {
             const ghosts = letterGhosts(c.cells);
             stream(rect(c.area), { colors, ...opts });
             await wait(300);
@@ -728,7 +728,7 @@ export function startSpells() {
         },
         meteors: async (c, color = "#ff6a00") => {
             const ghosts = letterGhosts(c.cells), spots = c.cells.length ? c.cells.map(x => mid(x.el)) : [centerOf(c.area)];
-            const hits = spots.slice(0, 5).map((p, i) => meteor(p, { color, delay: i * 120 }));
+            const hits = spots.slice(0, 5).map((p, i: number) => meteor(p, { color, delay: i * 120 }));
             await hits[0];
             FX.shake(10, 400);
             await Promise.all([...hits, leave(ghosts, "burn", { stagger: 50 })]);
@@ -737,7 +737,7 @@ export function startSpells() {
             beam(c.from, c.to || centerOf(c.area), { color, life: 1.2 });
             await wait(500);
         },
-        rays: async (c, color) => { rays(rect(c.area), color ? { color } : {}); glow(centerOf(c.area), { color: "#ffd23f", r: 160, life: 0.9 }); await wait(400); },
+        rays: async (c, color: string) => { rays(rect(c.area), color ? { color } : {}); glow(centerOf(c.area), { color: "#ffd23f", r: 160, life: 0.9 }); await wait(400); },
         glitch: async c => {
             const ghosts = letterGhosts(c.cells);
             glitchBars(rect(c.area));
@@ -785,8 +785,8 @@ export function startSpells() {
             // little comets of energy, each curving up and over on its own path with a glowing tail
             const n = lite() ? 14 : 28, dur = 0.65, gap = 0.022;
             const ps = Array.from({ length: n }, (_, i) => ({ t0: i * gap, mx: (from.x + to.x) / 2 + rnd(-140, 140), my: Math.min(from.y, to.y) - rnd(40, 160), c: colors[i % colors.length], s: rnd(3, 5.5) }));
-            const at = (p, q) => { const v = 1 - q; return { x: v * v * from.x + 2 * v * q * p.mx + q * q * to.x, y: v * v * from.y + 2 * v * q * p.my + q * q * to.y }; };
-            add({ life: n * gap + dur + 0.05, draw(ctx, k, t) {
+            const at = (p, q: number) => { const v = 1 - q; return { x: v * v * from.x + 2 * v * q * p.mx + q * q * to.x, y: v * v * from.y + 2 * v * q * p.my + q * q * to.y }; };
+            add({ life: n * gap + dur + 0.05, draw(ctx: CanvasRenderingContext2D, k, t: number) {
                 for (const p of ps) {
                     const u = (t - p.t0) / dur;
                     if (u <= 0 || u >= 1) continue;
@@ -844,7 +844,7 @@ export function startSpells() {
         try { await fn({ cells: [], ...ctx }); } catch (err) { console.error("spell", kind, err); }
         finally { if (aim === ctx.area) aim = prev; }
     }
-    const has = kind => !!PLAYS[kind];
+    const has = (kind) => !!PLAYS[kind];
     // How big your board is next to a 480px one: the drawn props (pens, erasers, acorns...) are sized by it, so they
     // fit a phone's board and a big screen's alike
     function unit() {

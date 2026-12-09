@@ -27,10 +27,10 @@ export const AtlasView = (() => {
     const FOG_PUFFS = [[-70, -50, 120], [60, -80, 110], [0, 10, 130], [-50, 60, 95], [70, 40, 100]];
 
     // ---- colours ----
-    const hex = h => { const n = parseInt(h.slice(1), 16); return h.length === 4 ? [((n >> 8) & 15) * 17, ((n >> 4) & 15) * 17, (n & 15) * 17] : [n >> 16, (n >> 8) & 255, n & 255]; };
-    const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
-    const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
-    const dull = c => { const g = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; return mix(c, [g, g, g], 0.9).map(v => v * 0.55); };
+    const hex = (h: string) => { const n = parseInt(h.slice(1), 16); return h.length === 4 ? [((n >> 8) & 15) * 17, ((n >> 4) & 15) * 17, (n & 15) * 17] : [n >> 16, (n >> 8) & 255, n & 255]; };
+    const css = (c: number[], a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+    const mix = (a: number[], b: number[], k: number) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+    const dull = (c: number[]) => { const g = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; return mix(c, [g, g, g], 0.9).map(v => v * 0.55); };
     const WHITE = [255, 255, 255], NIGHT = hex("#170d24");
 
     // ---- the pictures: an SVG string turned into a bitmap, cached per (key, size, look) ----
@@ -39,11 +39,11 @@ export const AtlasView = (() => {
     const cache = new Map(), loading = new Map();
     let onReady = null;                                   // the open view's redraw, called when a picture arrives
     let calm = true;                                      // the camera is still: new sizes may be made
-    function aspectOf(svg) {
+    function aspectOf(svg: string) {
         const m = /viewBox="([-\d.]+)[ ,]+([-\d.]+)[ ,]+([-\d.]+)[ ,]+([-\d.]+)"/.exec(svg);
         return m ? +m[4] / +m[3] : 1;
     }
-    function source(key, svg) {
+    function source(key, svg: string) {
         if (loading.has(key)) return loading.get(key);
         const img = new Image();
         const text = svg.includes("xmlns=") ? svg : svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
@@ -56,7 +56,7 @@ export const AtlasView = (() => {
     }
     // (drawn on an OffscreenCanvas and kept as an ImageBitmap where the browser has them: a bitmap stays on the GPU,
     // while a canvas used as a picture is sent there again every frame)
-    function render(src, w, look) {
+    function render(src, w: number, look) {
         const h = Math.max(1, Math.round(w * src.aspect));
         const off = typeof OffscreenCanvas === "function";
         const c = off ? new OffscreenCanvas(w, h) : document.createElement("canvas");
@@ -77,7 +77,7 @@ export const AtlasView = (() => {
     // then the nearest size already made stands in.
     const jobs = [], queued = new Set();
     let pumping = 0;
-    function enqueue(id, key, svg, size, look) {
+    function enqueue(id: string, key: string, svg: string, size: number, look: string) {
         if (queued.has(id)) return;
         queued.add(id);
         jobs.push({ id, key, svg, size, look });
@@ -102,7 +102,7 @@ export const AtlasView = (() => {
         if (jobs.length) pumping = requestAnimationFrame(work);
     }
     // the cached bitmap for a picture at (at least) px device pixels wide, or the nearest one already made
-    function picture(key, svg, px, look = "") {
+    function picture(key: string, svg: string, px: number, look = "") {
         const size = SIZES.find(s => s >= px) || SIZES[SIZES.length - 1];
         const id = key + "|" + look + "|" + size;
         const hit = cache.get(id);
@@ -174,7 +174,7 @@ export const AtlasView = (() => {
         }
         let F = { cx: 0, cy: 0, ox: 0, oy: 0 };
         // a point of the sea (and a height above it, in sea units) on the screen, and how much it's scaled there
-        function project(px, py, h = 0, c = cam) {
+        function project(px: number, py: number, h = 0, c = cam) {
             const dx = (px - c.x) * c.z, dy = (py - c.y) * c.z;
             const den = PERSP - dy * SIN;
             if (den < 80) return null;                        // behind the viewer
@@ -182,7 +182,7 @@ export const AtlasView = (() => {
             return { x: F.ox + (F.cx + dx - F.ox) * f, y: F.oy + (F.cy + dy * COS - F.oy) * f - h * s, s };
         }
         // the point of the sea under a point of the screen (relative to the camera's point, in sea units x zoom)
-        function unproject(sx, sy) {
+        function unproject(sx: number, sy: number) {
             const A = sy - F.oy, B = F.cy - F.oy;
             const den = COS * PERSP + A * SIN;
             if (den <= 1) return null;
@@ -192,7 +192,7 @@ export const AtlasView = (() => {
         // A painted map fills the view at every zoom: it can't be zoomed out past covering it, or dragged past its edges.
         // (It stays sharp up to about 1 pixel a unit; a very wide screen needs a little more room to zoom than that.)
         const maxZ = () => (locked ? fitZ() : flat ? Math.max(0.9, fitZ() * 1.6) : ZMAX);
-        const within = (v, view, size, z) => (view / z >= size ? size / 2 : Math.min(size - view / 2 / z, Math.max(view / 2 / z, v)));
+        const within = (v: number, view: number, size: number, z: number) => (view / z >= size ? size / 2 : Math.min(size - view / 2 / z, Math.max(view / 2 / z, v)));
         const clampCam = () => {
             cam.tz = Math.min(maxZ(), Math.max(flat ? fitZ() : fitZ() * 0.9, cam.tz));
             if (flat) { cam.tx = within(cam.tx, vw, W, cam.tz); cam.ty = within(cam.ty, vh, H, cam.tz); return; }
@@ -201,11 +201,11 @@ export const AtlasView = (() => {
         };
         // (the camera on its way somewhere is held to the same edges as where it's going)
         const hold = () => { if (!flat) return; cam.z = Math.max(fitZ(), cam.z); cam.x = within(cam.x, vw, W, cam.z); cam.y = within(cam.y, vh, H, cam.z); };
-        function look(x, y, z = cam.tz) { cam.tx = x; cam.ty = y; cam.tz = z; clampCam(); wake(); }
+        function look(x: number, y: number, z = cam.tz) { cam.tx = x; cam.ty = y; cam.tz = z; clampCam(); wake(); }
         // (the dive into an island goes closer than a locked zoom allows)
-        function dive(x, y, z) { calmDown(); cam.tx = x; cam.ty = y; cam.tz = z; wake(); }
-        const find = i => islands.find(d => d.i === i && !d.rock);
-        function reveal(i) {
+        function dive(x: number, y: number, z) { calmDown(); cam.tx = x; cam.ty = y; cam.tz = z; wake(); }
+        const find = (i: number) => islands.find(d => d.i === i && !d.rock);
+        function reveal(i: number) {
             const d = find(i);
             if (!d) return;
             const p = project(d.x, d.y), ins = opts.insets ? opts.insets() : { right: 0, bottom: 0 }, w = vw - ins.right, h = vh - ins.bottom;
@@ -236,7 +236,7 @@ export const AtlasView = (() => {
         }
         function fit() { const [x, y] = middle(); look(x, y, fitZ()); }
         // zoom by k keeping the point of the sea under (sx, sy) where it is (the middle of the view if not given)
-        function zoomBy(k, sx = F.cx, sy = F.cy) {
+        function zoomBy(k: number, sx = F.cx, sy = F.cy) {
             const u = unproject(sx, sy), z0 = cam.tz;
             cam.tz = z0 * k;
             clampCam();
@@ -247,7 +247,7 @@ export const AtlasView = (() => {
 
         // ---- drawing ----
         // an island's outline: a slightly lumpy oval (the same for an island every time)
-        function blob(seed, wob) {
+        function blob(seed: number, wob: number) {
             let s = (seed * 9301 + 49297) % 233280;
             const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
             const a = r() * 6.28, b = r() * 6.28, out = [];
@@ -255,7 +255,7 @@ export const AtlasView = (() => {
             return out;
         }
         // trace an island's outline at (px, py) on the sea, rx by ry units, dropped by `down` units below the top
-        function trace(d, rx, ry, down = 0) {
+        function trace(d, rx: number, ry: number, down = 0) {
             g.beginPath();
             let any = false;
             for (const [cx, cy, k] of d.outline) {
@@ -267,7 +267,7 @@ export const AtlasView = (() => {
             g.closePath();
             return any;
         }
-        function ellipseAt(px, py, rx, ry, h = 0) {
+        function ellipseAt(px, py: number, rx: number, ry: number, h = 0) {
             const c = project(px, py, h), a = project(px + rx, py, h), b = project(px, py - ry, h), e = project(px, py + ry, h);
             if (!c || !a || !b || !e) return null;
             return { x: c.x, y: (b.y + e.y) / 2, rx: Math.abs(a.x - c.x), ry: Math.abs(e.y - b.y) / 2, s: c.s };
@@ -285,7 +285,7 @@ export const AtlasView = (() => {
             g.restore();
         }
         // a picture standing on the sea at (px, py), w units wide, its feet on the spot
-        function stand(key, svg, px, py, w, look = "", scale = 1, shadow = true) {
+        function stand(key: string, svg: string, px: number, py: number, w: number, look = "", scale = 1, shadow = true) {
             const p = project(px, py);
             if (!p) return;
             const ww = w * p.s * scale;
@@ -301,7 +301,7 @@ export const AtlasView = (() => {
             return { x: p.x - ww / 2, y: p.y - hh, w: ww, h: hh };
         }
 
-        function drawSea(t) {
+        function drawSea(t: number) {
             g.clearRect(0, 0, vw, vh);
             if (flat) {
                 const a = project(0, 0), b = project(W, H), tex = opts.terrain && opts.terrain();
@@ -326,14 +326,14 @@ export const AtlasView = (() => {
                 g.stroke();
             }
         }
-        function line(pts, width, color, dash?) {
+        function line(pts, width: number, color: string, dash?: number[]) {
             g.beginPath();
             let on = false;
             for (const [x, y] of pts) { const p = project(x, y); if (!p) { on = false; continue; } on ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); on = true; }
             g.lineWidth = width; g.strokeStyle = color; g.setLineDash(dash || []);
             g.stroke();
         }
-        function drawRoad(t) {
+        function drawRoad(t: number) {
             const road = opts.road;
             if (!road) return;
             const k = Math.max(0.35, Math.min(1.3, cam.z));
@@ -355,7 +355,7 @@ export const AtlasView = (() => {
             for (const b of opts.branches || []) { line(b, 14 * k, "rgba(201, 166, 255, .25)"); line(b, 8 * k, "#c9a6ff", [3 * k, 20 * k]); }
             g.setLineDash([]);
         }
-        function drawIsland(d, t) {
+        function drawIsland(d, t: number) {
             const age = (t - born - (d.n * 40 + 100)) / 700;
             if (age <= 0 && !still()) return;
             const rise = still() ? 1 : Math.min(1, age), e = 1 - Math.pow(1 - rise, 3);
@@ -419,7 +419,7 @@ export const AtlasView = (() => {
             g.restore();
         }
         // a place on the map: a marker under it, a ring where you are, fog over somewhere not reached yet
-        function drawPlace(d, t) {
+        function drawPlace(d, t: number) {
             const shut = !d.open && !d.rock, r = d.rock ? 46 : d.small ? 60 : 80, c = project(d.x, d.y);
             if (!c) return;
             const s = c.s, ground = d.groundRGB;
@@ -471,8 +471,8 @@ export const AtlasView = (() => {
             }
         }
         // an overloading island: a pulsing red burn under it, current arcing off its rim, pixels breaking away
-        const wobble = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
-        function drawSurge(d, t, c, s, r) {
+        const wobble = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+        function drawSurge(d, t: number, c, s: number, r: number) {
             const clock = still() ? 0 : t, step = Math.floor(clock / 110), pulse = 0.75 + Math.sin(clock / 260) * 0.25;
             radial({ x: c.x, y: c.y - 30 * s, rx: r * 3.1 * s, ry: r * 2.3 * s }, [[0, `rgba(255, 42, 77, ${0.46 * pulse})`], [1, "rgba(255, 42, 77, 0)"]]);
             g.save();
@@ -494,7 +494,7 @@ export const AtlasView = (() => {
             }
             g.restore();
         }
-        function drawBoss(d, t) {
+        function drawBoss(d, t: number) {
             const look = d.open ? (d.won ? "faded" : "") : "shadow";
             const box = stand("boss-" + d.world, d.boss, d.x, d.y - (d.small ? 26 : 40), d.small ? 118 : 170, look, 1 + d.hover * 0.1);
             d.box = box;
@@ -542,7 +542,7 @@ export const AtlasView = (() => {
             const ins = opts.insets ? opts.insets() : { right: 0, bottom: 0 };
             if (cam.x === tagsCamX && cam.y === tagsCamY && cam.z === tagsCamZ && vw === tagsW && vh === tagsH && ins.right === tagsRight && ins.bottom === tagsBottom) return false;
             tagsCamX = cam.x; tagsCamY = cam.y; tagsCamZ = cam.z; tagsW = vw; tagsH = vh; tagsRight = ins.right; tagsBottom = ins.bottom;
-            islands.forEach((d, n) => {
+            islands.forEach((d, n: number) => {
                 const t = plates[n];
                 if (!t) return;
                 const p = project(d.x, d.y + (flat ? (d.rock ? 60 : d.small ? 70 : 90) : d.rock ? 100 : d.small ? 128 : 190));
@@ -561,7 +561,7 @@ export const AtlasView = (() => {
 
         // ---- where you are: a pin with your hero's face that stays the same size at any width, and the spotlight ----
         const home = locked ? islands.find(d => d.here) : null;
-        let pin = null, pinLast = "", pinAt = null, tween = null, spot = null;
+        let pin: HTMLDivElement = null, pinLast = "", pinAt = null, tween = null, spot = null;
         if (home) {
             pin = document.createElement("div");
             pin.className = "at-me";
@@ -596,7 +596,7 @@ export const AtlasView = (() => {
             if (away !== pin.classList.contains("away")) pin.classList.toggle("away", away);
         }
         const SPOT_MS = 2600;
-        function drawSpot(t) {
+        function drawSpot(t: number) {
             if (!spot || !pinAt) return;
             const age = t - spot.t0;
             if (age < 0) return;
@@ -641,7 +641,7 @@ export const AtlasView = (() => {
         }
 
         const still = () => U.motion() === "still";
-        function draw(t) {
+        function draw(t: number) {
             g.setTransform(dpr, 0, 0, dpr, 0, 0);
             hold();
             F = frame();
@@ -652,7 +652,7 @@ export const AtlasView = (() => {
             drawSpot(t);
         }
         // one frame: ease the camera toward its target, draw, and keep going while something moves
-        function step(t) {
+        function step(t: number) {
             if (!alive || document.hidden) { stopFrame = null; return false; }
             if (hoverPending && !drag && !pinch) {
                 hoverPending = false;
@@ -701,7 +701,7 @@ export const AtlasView = (() => {
         // If moving frames come slower than about 45 a second, the canvas drops to fewer pixels (it starts at 1.25 per
         // CSS pixel at most: the plates are real text, so the canvas needn't be sharper than that)
         let drawnAt = 0, slow = 0, quality = 1.25;
-        function settle(dt) {
+        function settle(dt: number) {
             if (dt > 22 && dt < 200) slow++; else slow = Math.max(0, slow - 1);
             if (slow > 12 && quality > 0.75) { quality -= 0.25; slow = 0; resize(); }
         }
@@ -731,7 +731,7 @@ export const AtlasView = (() => {
         ro.observe(host);
 
         // ---- the pointer: drag to look around (pinch or wheel to zoom), a press that doesn't move picks ----
-        function hit(sx, sy) {
+        function hit(sx: number, sy: number) {
             for (const d of hitOrder) {
                 if (d.box && sx >= d.box.x && sx <= d.box.x + d.box.w && sy >= d.box.y && sy <= d.box.y + d.box.h) return d;
                 const e = ellipseAt(d.x, d.y, d.rock ? 90 : d.small ? 125 : 190, d.rock ? 76 : d.small ? 105 : 160);
@@ -802,7 +802,7 @@ export const AtlasView = (() => {
             }
             if (e.type !== "pointerup") return;
             const [x, y] = local(e);
-            const tag = d0.onTag && islands.find((d, n) => plates[n] && plates[n].el === d0.onTag);
+            const tag = d0.onTag && islands.find((d, n: number) => plates[n] && plates[n].el === d0.onTag);
             const d = tag || hit(x, y);
             if (d) opts.onPick(d);
         };

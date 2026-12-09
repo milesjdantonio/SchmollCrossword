@@ -8,7 +8,7 @@
 //   a cupcake balloon floating by. Night: violet sky, a marshmallow moon, stars, lantern strings, sugar crystals
 //   glinting and the castle's windows lit.
 //   CandyScene(W, H, opts)
-export function CandyScene(W, H, opts) {
+export function CandyScene(W: number, H: number, opts) {
     const night = opts.theme === "dark", preview = !!opts.preview, TAU = Math.PI * 2, M = 50;
     const SPRINKLES = ["#ff5c8a", "#ffd23f", "#3ec1d3", "#7cdc5a", "#a26bff", "#ffffff", "#ff9f43"];
     const P = night
@@ -16,14 +16,14 @@ export function CandyScene(W, H, opts) {
             choc: ["#2a140a", "#4a2a16", "#120804"], wafer: ["#8a6a3a", "#6a4a24"], cloud: ["200,170,230", "170,180,240"], gloss: 0.25, haze: "rgba(120,80,160," }
         : { sky: ["#8fd0ff", "#c4dcff", "#ffd1ec", "#ffe9d2"], mtn: ["#f4b8d8", "#d8a8e8"], icing: "#ffffff", hill: ["#ff8ab8", "#7ee0b8", "#ffcf6a", "#b49aff"], meadow: ["#a8f0d0", "#78d8b0"],
             choc: ["#6a3a1e", "#9a5a30", "#3a1a08"], wafer: ["#f0c87a", "#c8964a"], cloud: ["255,214,239", "207,233,255"], gloss: 0.75, haze: "rgba(255,236,250," };
-    let HZ, sky, far, mid, near, front, river = [], clouds = [], lollis = [], sprinkles = [], stars = [], lanterns = [], crystals = [], windows = [], fall = null;
+    let HZ: number, sky, far, mid, near, front, river = [], clouds = [], lollis = [], sprinkles = [], stars = [], lanterns = [], crystals = [], windows = [], fall = null;
     let balloon = null, nextBalloon = preview ? 1e9 : U.rand(6, 14);
-    function paint(w, h, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
-    const mix = (a, b, t) => { const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+    function paint(w: number, h: number, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
+    const mix = (a: string, b: string, t: number) => { const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
     const k = () => (preview ? 0.5 : U.clamp(Math.min(W, H) / 900, 0.6, 1.15));
 
     // a glossy gumdrop: shaded dome, a soft highlight, a rim of light, sugar crystals
-    function gumdrop(g, cx, base, r, col, R) {
+    function gumdrop(g: CanvasRenderingContext2D, cx: number, base: number, r: number, col: string, R) {
         const top = base - r * 1.5;
         const gr = g.createLinearGradient(cx - r, 0, cx + r, 0);
         gr.addColorStop(0, mix(col, "#ffffff", 0.15)); gr.addColorStop(0.55, col); gr.addColorStop(1, mix(col, "#000000", night ? 0.45 : 0.22));
@@ -35,7 +35,7 @@ export function CandyScene(W, H, opts) {
         g.fillStyle = night ? "rgba(255,230,255,.18)" : "rgba(255,255,255,.75)";
         for (let i = 0; i < r * 1.2; i++) { const u = R() * 2 - 1, y = top + r * 0.15 + R() * (base - top - r * 0.15); if (Math.abs(u) * r * 1.05 > r * 1.1 * Math.min(1, (y - top) / (r * 0.6) + 0.2)) continue; g.fillRect(cx + u * r, y, 1.4, 1.4); }
     }
-    function swirl(g, x, y, r, a, c1, c2) {
+    function swirl(g: CanvasRenderingContext2D, x: number, y: number, r: number, a: number, c1, c2) {
         g.save(); g.translate(x, y); g.rotate(a);
         g.fillStyle = c1; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
         g.strokeStyle = c2; g.lineWidth = r * 0.22; g.lineCap = "round";
@@ -50,7 +50,7 @@ export function CandyScene(W, H, opts) {
     function setup() {
         const R = U.rng(1414), s = k(), LW = W + M * 2;
         HZ = H * 0.5;
-        sky = paint(W, H, g => {
+        sky = paint(W, H, (g: CanvasRenderingContext2D) => {
             const sg = g.createLinearGradient(0, 0, 0, HZ + H * 0.1);
             P.sky.forEach((c, i) => sg.addColorStop(i / (P.sky.length - 1), c));
             g.fillStyle = sg; g.fillRect(0, 0, W, H);
@@ -80,8 +80,8 @@ export function CandyScene(W, H, opts) {
             }
         });
         // far: frosted mountains with icing dripping down from their peaks
-        far = paint(LW, H, g => {
-            const ridge = (base, amp, f1, ph, col, icing) => {
+        far = paint(LW, H, (g: CanvasRenderingContext2D) => {
+            const ridge = (base: number, amp: number, f1: number, ph: number, col: string, icing: boolean) => {
                 const pts = []; for (let x = -10; x <= LW + 10; x += 6) pts.push([x, base - Math.abs(Math.sin(x * f1 + ph)) * amp - Math.sin(x * f1 * 2.7 + ph) * amp * 0.15]);
                 g.fillStyle = col; g.beginPath(); g.moveTo(-10, H); pts.forEach(p => g.lineTo(p[0], p[1])); g.lineTo(LW + 10, H); g.fill();
                 if (!icing) return;
@@ -113,11 +113,11 @@ export function CandyScene(W, H, opts) {
             // the candy castle on its hill
             const cx = M + W * 0.74, cb = HZ + H * 0.04, cs = Math.min(W, H) * 0.0009 * (preview ? 0.6 : 1) * 100;
             gumdrop(g, cx, cb + H * 0.04, cs * 1.9, P.hill[1], R);
-            const wall = (x, w, h) => { const wg = g.createLinearGradient(x, 0, x + w, 0); wg.addColorStop(0, P.wafer[0]); wg.addColorStop(1, P.wafer[1]); g.fillStyle = wg; g.fillRect(x, cb - h, w, h); g.strokeStyle = "rgba(120,70,20,.35)"; g.lineWidth = 0.8; for (let yy = cb - h + 4; yy < cb; yy += 5) { g.beginPath(); g.moveTo(x, yy); g.lineTo(x + w, yy); g.stroke(); } for (let xx = x + 4; xx < x + w; xx += 5) { g.beginPath(); g.moveTo(xx, cb - h); g.lineTo(xx, cb); g.stroke(); } };
+            const wall = (x: number, w: number, h: number) => { const wg = g.createLinearGradient(x, 0, x + w, 0); wg.addColorStop(0, P.wafer[0]); wg.addColorStop(1, P.wafer[1]); g.fillStyle = wg; g.fillRect(x, cb - h, w, h); g.strokeStyle = "rgba(120,70,20,.35)"; g.lineWidth = 0.8; for (let yy = cb - h + 4; yy < cb; yy += 5) { g.beginPath(); g.moveTo(x, yy); g.lineTo(x + w, yy); g.stroke(); } for (let xx = x + 4; xx < x + w; xx += 5) { g.beginPath(); g.moveTo(xx, cb - h); g.lineTo(xx, cb); g.stroke(); } };
             wall(cx - cs * 1.6, cs * 3.2, cs * 1.1);
             for (let x = cx - cs * 1.6; x < cx + cs * 1.6; x += cs * 0.4) { g.fillStyle = "#ff8ab8"; g.beginPath(); g.arc(x + cs * 0.2, cb - cs * 1.1, cs * 0.2, Math.PI, TAU); g.fill(); }
             windows = [];
-            const tower = (x, w, h, roof, flag) => {
+            const tower = (x: number, w: number, h: number, roof: string, flag: string) => {
                 wall(x - w / 2, w, h);
                 const rg = g.createLinearGradient(x - w, 0, x + w, 0); rg.addColorStop(0, mix(roof, "#ffffff", 0.3)); rg.addColorStop(1, mix(roof, "#000000", 0.2));
                 g.fillStyle = rg; g.beginPath(); g.moveTo(x - w * 0.7, cb - h); g.lineTo(x, cb - h - w * 1.8); g.lineTo(x + w * 0.7, cb - h); g.fill();
@@ -136,7 +136,7 @@ export function CandyScene(W, H, opts) {
             g.fillStyle = "#6a3a1e"; g.beginPath(); g.moveTo(cx - cs * 0.3, cb); g.lineTo(cx - cs * 0.3, cb - cs * 0.5); g.arc(cx, cb - cs * 0.5, cs * 0.3, Math.PI, 0); g.lineTo(cx + cs * 0.3, cb); g.fill();
         });
         // mid: rows of gumdrop hills, trees, the chocolate river and its bridge
-        mid = paint(LW, H, g => {
+        mid = paint(LW, H, (g: CanvasRenderingContext2D) => {
             for (const [base, r0, n] of [[HZ + H * 0.09, H * 0.07, 9], [HZ + H * 0.15, H * 0.085, 7]]) for (let i = 0; i < n; i++) {
                 const x = ((i + 0.15 + R() * 0.7) / n) * LW, r = r0 * (0.75 + R() * 0.5);
                 gumdrop(g, x, base + r * 0.4, r, P.hill[Math.floor(R() * P.hill.length)], R);
@@ -180,7 +180,7 @@ export function CandyScene(W, H, opts) {
             }
         });
         // the front: frosted ground with sprinkles, stepping stones, candy corn, a donut, the candy-cane fence
-        front = paint(LW, H, g => {
+        front = paint(LW, H, (g: CanvasRenderingContext2D) => {
             const fy = H * 0.84;
             const fg = g.createLinearGradient(0, fy - H * 0.05, 0, H);
             fg.addColorStop(0, night ? "#6a4a7a" : "#ffeef6"); fg.addColorStop(1, night ? "#4a305a" : "#ffd8ea");
@@ -191,14 +191,14 @@ export function CandyScene(W, H, opts) {
             for (let i = 0; i < (preview ? 120 : 600); i++) { const x = R() * LW, y = fy + R() * (H - fy); g.save(); g.translate(x, y); g.rotate(R() * TAU); g.fillStyle = SPRINKLES[Math.floor(R() * SPRINKLES.length)]; g.globalAlpha = night ? 0.5 : 0.9; g.fillRect(-3, -1, 6, 2); g.restore(); }
             g.globalAlpha = 1;
             const s = k();
-            const mint = (x, y, r) => {                                                       // a peppermint stepping stone
+            const mint = (x: number, y: number, r: number) => {                                                       // a peppermint stepping stone
                 g.fillStyle = "rgba(0,0,0,.15)"; g.beginPath(); g.ellipse(x + 3, y + r * 0.3, r, r * 0.35, 0, 0, TAU); g.fill();
                 g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(x, y, r, r * 0.38, 0, 0, TAU); g.fill();
                 g.fillStyle = "#e8344e"; for (let p = 0; p < 8; p += 2) { g.beginPath(); g.moveTo(x, y); g.ellipse(x, y, r * 0.92, r * 0.35, 0, (p / 8) * TAU, ((p + 1) / 8) * TAU); g.closePath(); g.fill(); }
                 g.fillStyle = "rgba(255,255,255,.5)"; g.beginPath(); g.ellipse(x - r * 0.3, y - r * 0.12, r * 0.3, r * 0.08, 0, 0, TAU); g.fill();
             };
             for (const [x, y, r] of [[0.33, 0.92, 26], [0.43, 0.97, 32], [0.58, 0.95, 30], [0.68, 0.9, 24]]) mint(M + W * x, H * y, r * s);
-            const corn = (x, y, h) => { g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(x - h * 0.35, y); g.lineTo(x, y - h); g.lineTo(x + h * 0.35, y); g.closePath(); g.fill(); g.save(); g.clip(); g.fillStyle = "#ffb21a"; g.fillRect(x - h, y - h * 0.68, h * 2, h * 0.36); g.fillStyle = "#ff7a1a"; g.fillRect(x - h, y - h * 0.32, h * 2, h * 0.32); g.restore(); };
+            const corn = (x: number, y: number, h: number) => { g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(x - h * 0.35, y); g.lineTo(x, y - h); g.lineTo(x + h * 0.35, y); g.closePath(); g.fill(); g.save(); g.clip(); g.fillStyle = "#ffb21a"; g.fillRect(x - h, y - h * 0.68, h * 2, h * 0.36); g.fillStyle = "#ff7a1a"; g.fillRect(x - h, y - h * 0.32, h * 2, h * 0.32); g.restore(); };
             for (let i = 0; i < 8; i++) corn(M + W * (R() < 0.5 ? R() * 0.22 : 0.78 + R() * 0.22), fy + R() * (H - fy) * 0.8 + 10, (18 + R() * 10) * s);
             {                                                                                 // a donut, bottom right
                 const dx = M + W * 0.86, dy = H * 0.95, dr = 46 * s;
@@ -227,7 +227,7 @@ export function CandyScene(W, H, opts) {
         });
         clouds = Array.from({ length: preview ? 3 : 6 }, (_, i) => {
             const cw = 160 + R() * 160, ch = cw * 0.42, pad = ch * 0.6, col = P.cloud[i % 2];
-            const img = paint(cw + pad * 2, ch + pad * 2, g => {
+            const img = paint(cw + pad * 2, ch + pad * 2, (g: CanvasRenderingContext2D) => {
                 g.translate(pad, pad);
                 for (let p = 0; p < 30; p++) {                                               // spun sugar: fluffy puffs, then fine strands
                     const u = R(), hump = Math.sin(u * Math.PI), x = cw * (0.08 + u * 0.84), y = ch * 0.75 - hump * ch * (0.2 + R() * 0.4), r = ch * (0.16 + hump * 0.22);
@@ -250,7 +250,7 @@ export function CandyScene(W, H, opts) {
     }
     setup();
 
-    function drawBalloon(g, b, t) {
+    function drawBalloon(g: CanvasRenderingContext2D, b, t: number) {
         g.save(); g.translate(b.x, b.y + Math.sin(t * 0.8) * 10); g.scale(b.s, b.s);
         const bg = g.createRadialGradient(-10, -50, 2, 0, -40, 34); bg.addColorStop(0, night ? "#f08ac8" : "#ffd0e6"); bg.addColorStop(1, night ? "#a04a7a" : "#ff7ab6");
         g.fillStyle = bg; g.beginPath(); g.arc(0, -40, 30, Math.PI, TAU); g.quadraticCurveTo(30, -10, 0, -2); g.quadraticCurveTo(-30, -10, -30, -40); g.fill();
@@ -263,8 +263,8 @@ export function CandyScene(W, H, opts) {
     }
 
     return {
-        resize(w, h) { W = w; H = h; setup(); },
-        draw(g, t, dt, inp) {
+        resize(w: number, h: number) { W = w; H = h; setup(); },
+        draw(g: CanvasRenderingContext2D, t: number, dt: number, inp) {
             const px = inp.px || 0;
             g.drawImage(sky, 0, 0);
             for (const st of stars) Worlds.twinkle(g, st.x - px * 2, st.y, st.r, 0.5 + 0.5 * Math.sin(t * st.sp + st.ph), "#fff0ff");

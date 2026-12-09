@@ -9,7 +9,7 @@ export function startWorldOverdrive() {
     const HOT = ["#ff2a4d", "#f6ff3a", "#23f0ff", "#ffffff"];
 
     // a jagged bolt from a to b: the same one for the same seed
-    function bolt(g, [x0, y0], [x1, y1], seed, jag, wide, color) {
+    function bolt(g: CanvasRenderingContext2D, [x0, y0], [x1, y1], seed: number, jag: number, wide: number, color) {
         const R = U.rng(seed), n = 11, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
         const pts = [[x0, y0]];
         for (let i = 1; i < n; i++) { const k = i / n, o = (R() - 0.5) * 2 * jag * Math.sin(k * Math.PI); pts.push([x0 + dx * k + nx * o, y0 + dy * k + ny * o]); }
@@ -33,9 +33,9 @@ export function startWorldOverdrive() {
         ][Math.floor(r(0) * 3)],
         word(entry, cells, rnd, g, across) {
             const [r0, c0] = cells[0], n = cells.length;
-            const path = off => {
+            const path = (off: number) => {
                 let u = 0.08, v = off, d = "";
-                const at = (a, b) => (across ? (c0 + a).toFixed(3) + " " + (r0 + b).toFixed(3) : (c0 + b).toFixed(3) + " " + (r0 + a).toFixed(3));
+                const at = (a: number, b: number) => (across ? (c0 + a).toFixed(3) + " " + (r0 + b).toFixed(3) : (c0 + b).toFixed(3) + " " + (r0 + a).toFixed(3));
                 d = "M" + at(u, v);
                 for (let i = 0; i < n; i++) {
                     const mid = i + 0.35 + rnd(i) * 0.25, high = off - 0.045 * (rnd(i, 1) < 0.5 ? 1 : -0.6);
@@ -52,7 +52,7 @@ export function startWorldOverdrive() {
             FX.burst({ x: p.x, y: p.y, n: 14, colors: HOT, shape: "pixel", speed: [100, 280], gravity: 420, drag: 1.6, life: [0.25, 0.55], size: [2, 5], fade: false });
         },
         wordDone(entry, cells) {
-            cells.forEach(([r, c], i) => setTimeout(() => {
+            cells.forEach(([r, c], i: number) => setTimeout(() => {
                 const cell = Game.cellEl(r, c);
                 if (!cell) return;
                 const p = U.center(cell);
@@ -71,12 +71,12 @@ export function startWorldOverdrive() {
         FX.add({
             fixed: true,
             update(dt) { t += dt; return alive && t < END; },
-            draw(g) {
+            draw(g: CanvasRenderingContext2D) {
                 const q = boardEl.getBoundingClientRect(), cx = q.left + q.width / 2, core = Math.max(90, q.top - 70), fade = t > END - 0.5 ? Math.max(0, (END - t) / 0.5) : 1;
                 g.save();
                 // the overload gathers into a core above the board: a bolt from each square, one after another
                 const step = Math.floor(t * 24);
-                cells.forEach((el, i) => {
+                cells.forEach((el: HTMLElement, i) => {
                     const k = (t - i / cells.length * DRAIN) / 0.28;
                     if (k < 0 || k > 1) return;
                     const r = el.getBoundingClientRect();
@@ -102,7 +102,7 @@ export function startWorldOverdrive() {
             }
         });
         c.cleanup(() => { alive = false; });
-        const jolts = cells.map((el, i) => el.animate([{ transform: "none" }, { transform: "translate(3px,-2px) scale(1.1)", offset: 0.35 }, { transform: "translate(-2px,1px) scale(.92)", offset: 0.65 }, { transform: "none" }],
+        const jolts = cells.map((el: HTMLElement, i) => el.animate([{ transform: "none" }, { transform: "translate(3px,-2px) scale(1.1)", offset: 0.35 }, { transform: "translate(-2px,1px) scale(.92)", offset: 0.65 }, { transform: "none" }],
             { duration: 280, delay: i / cells.length * DRAIN * 1000 }));
         c.cleanup(() => jolts.forEach(a => a.cancel()));
         for (let i = 0; i < 9; i++) c.later(() => Sound.tone && Sound.tone({ f: 180 + i * 130, f2: 400 + i * 180, type: "sawtooth", d: 0.2, v: 0.025 }), i * DRAIN / 9 * 1000);
@@ -112,7 +112,7 @@ export function startWorldOverdrive() {
         FX.burst({ x, y, n: 140, colors: HOT, shape: "pixel", speed: [180, 720], even: true, gravity: 260, drag: 1.1, life: [0.9, 1.8], size: [3, 8], fade: false });
         FX.burst({ x, y, n: 40, colors: ["#d8faff", "#ffffff"], shape: "confetti", speed: [160, 520], gravity: 520, life: [1, 1.7], size: [5, 11], spin: 8 });
         Sound.play("firework");
-        const wave = cells.map((el, i) => el.animate([{ transform: "none" }, { transform: "scale(1.18)", offset: 0.4 }, { transform: "none" }], { duration: 420, delay: (i % 9 + Math.floor(i / 9)) * 40 }));
+        const wave = cells.map((el: HTMLElement, i) => el.animate([{ transform: "none" }, { transform: "scale(1.18)", offset: 0.4 }, { transform: "none" }], { duration: 420, delay: (i % 9 + Math.floor(i / 9)) * 40 }));
         c.cleanup(() => wave.forEach(a => a.cancel()));
         const banner = U.el("div", { class: "od-restore", "aria-hidden": "true", html: `<b>SYSTEM RESTORED</b><span>TIME ${U.fmtTime(info.seconds || 0)} &nbsp; POWER 100%</span>` });
         document.getElementById("overlay").appendChild(banner);
@@ -145,7 +145,7 @@ export function startWorldOverdrive() {
     }
 
     // Bit, charged up: the same critter with sparks jumping off it
-    function drawBit(g, s) {
+    function drawBit(g: CanvasRenderingContext2D, s) {
         A.mascot.draw(g, s);
         const step = Math.floor(s.t * 10);
         if (step % 3 === 0) return;

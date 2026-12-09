@@ -7,20 +7,20 @@
 //   The Lava Cave (off Volcano Island): a cavern of stalactites over a river of lava, lava falls, embers, obsidian
 export function startWorldSecretWorlds() {
     const TAU = Math.PI * 2;
-    const lerp = (a, b, k) => a + (b - a) * k;
-    const grad = (g, y0, y1, stops) => { const gr = g.createLinearGradient(0, y0, 0, y1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
-    const radial = (g, x, y, r, stops) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
+    const lerp = (a: number, b, k: number) => a + (b - a) * k;
+    const grad = (g: CanvasRenderingContext2D, y0: number, y1: number, stops) => { const gr = g.createLinearGradient(0, y0, 0, y1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
+    const radial = (g: CanvasRenderingContext2D, x: number, y: number, r: number, stops) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
     const lite = () => U.motion() === "lite";
 
     // The board: a mark in each typed square and a trim along each finished word (Worlds.decoBoard), plus a little
     // burst as you type and as a word finishes. line() and wavy() are paths along a word at an offset from its top or left.
-    const line = (cells, across, off, pad = 0.06) => { const [r0, c0] = cells[0], n = cells.length; return across ? `M${c0 + pad} ${r0 + off}H${c0 + n - pad}` : `M${c0 + off} ${r0 + pad}V${r0 + n - pad}`; };
-    const wavy = (cells, across, off, amp, waves) => {
+    const line = (cells, across, off: number, pad = 0.06) => { const [r0, c0] = cells[0], n = cells.length; return across ? `M${c0 + pad} ${r0 + off}H${c0 + n - pad}` : `M${c0 + off} ${r0 + pad}V${r0 + n - pad}`; };
+    const wavy = (cells, across, off: number, amp: number, waves: number) => {
         const [r0, c0] = cells[0], n = cells.length, steps = n * 8, pts = [];
         for (let i = 0; i <= steps; i++) { const u = 0.08 + i / steps * (n - 0.16), w = Math.sin(i / steps * waves * TAU) * amp; pts.push(across ? [c0 + u, r0 + off + w] : [c0 + off + w, r0 + u]); }
         return "M" + pts.map(([x, y]) => x.toFixed(3) + " " + y.toFixed(3)).join("L");
     };
-    function deco(id, { marks, word, typeColors, typeShape = "circle", doneColors, doneShape = "star", rise = false }) {
+    function deco(id: string, { marks, word, typeColors, typeShape = "circle", doneColors, doneShape = "star", rise = false }) {
         return Worlds.decoBoard({
             id,
             mark: r => marks[Math.floor(r(0) * marks.length)],
@@ -30,7 +30,7 @@ export function startWorldSecretWorlds() {
                 FX.burst({ x: p.x, y: p.y + p.h * 0.25, n: 7, colors: typeColors, shape: typeShape, angle: -Math.PI / 2, spread: 1.4, speed: [40, 120], gravity: rise ? -80 : 300, drag: 1.5, life: [0.35, 0.6], size: [1.5, 3] });
             },
             wordDone(entry, cells) {
-                cells.forEach(([r, c], i) => setTimeout(() => {
+                cells.forEach(([r, c], i: number) => setTimeout(() => {
                     const cell = Game.cellEl(r, c);
                     if (!cell) return;
                     const p = U.center(cell);
@@ -56,19 +56,19 @@ export function startWorldSecretWorlds() {
         Sound.play("pop");
         await c.wait(520);
     };
-    const svg = (box, body) => `<svg viewBox="${box}" preserveAspectRatio="none" aria-hidden="true">${body}</svg>`;
-    const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+    const svg = (box: string, body: string) => `<svg viewBox="${box}" preserveAspectRatio="none" aria-hidden="true">${body}</svg>`;
+    const times = (n: number, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
     // a knot-hole in the old oak: rings of bark around a dark heart, toadstools glowing on the rim
     const HOLLOW_ART = svg("0 0 400 300", `
         <ellipse cx="200" cy="150" rx="196" ry="146" fill="#4a2c16"/>
-        ${times(5, i => `<ellipse cx="${200 + (i % 2 ? 4 : -4)}" cy="${150 + i}" rx="${184 - i * 11}" ry="${135 - i * 9}" fill="none" stroke="${i % 2 ? "#8a5a2e" : "#6b4120"}" stroke-width="7" stroke-dasharray="${90 + i * 23} ${14 + i * 3}"/>`)}
+        ${times(5, (i: number) => `<ellipse cx="${200 + (i % 2 ? 4 : -4)}" cy="${150 + i}" rx="${184 - i * 11}" ry="${135 - i * 9}" fill="none" stroke="${i % 2 ? "#8a5a2e" : "#6b4120"}" stroke-width="7" stroke-dasharray="${90 + i * 23} ${14 + i * 3}"/>`)}
         <ellipse cx="200" cy="152" rx="132" ry="96" fill="#1c0f08"/>
         ${[[44, 214, 1.2], [72, 244, .8], [338, 222, 1], [362, 196, .7], [60, 78, .7]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><circle r="26" fill="#7dffd4" opacity=".22"/><path d="M-5 18V0H5V18Z" fill="#f4e6c8"/><path d="M-20 4Q0 -30 20 4Z" fill="#7dffd4"/><circle cx="-6" cy="-7" r="3" fill="#fff"/></g>`).join("")}`);
     // a marble tablet with a golden key-pattern border, crowned by a trident
     const ATLANTIS_ART = svg("0 0 400 300", `
         <path d="M30 56Q200 8 370 56V284H30Z" fill="#cfe8e4"/><path d="M46 68Q200 24 354 68V270H46Z" fill="#0c3a56"/>
         <path d="M30 56Q200 8 370 56V284H30Z" fill="none" stroke="#e8c66a" stroke-width="6"/>
-        ${times(11, i => `<path d="M${50 + i * 28} 280h20v-9h-12v5h6" fill="none" stroke="#b8912f" stroke-width="3"/>`)}
+        ${times(11, (i: number) => `<path d="M${50 + i * 28} 280h20v-9h-12v5h6" fill="none" stroke="#b8912f" stroke-width="3"/>`)}
         <path d="M200 52V6M178 12Q178 34 200 34Q222 34 222 12" fill="none" stroke="#ffd98a" stroke-width="7" stroke-linecap="round"/>
         <path d="M194 10L200 -2L206 10ZM172 16L178 4L184 16ZM216 16L222 4L228 16Z" fill="#ffd98a"/>`);
     // a carved stone half sunk in a dune, sand still pouring off its shoulders
