@@ -61,6 +61,8 @@ const SCREENS = [
     ["used-tab", "", "#stats-view", `location.hash = "#stats"`],
     // the campaign: its stage, and each tab of the Everbook
     ["stage", "#campaign", "#campaign-view"],
+    // the island itself, painted in a worker (isle-paint.js)
+    ["stage-island", "#campaign", "#campaign-view", `[...document.querySelectorAll("button")].find(b => b.textContent.trim() === "Go to the Island")?.click()`],
     ...[0, 1, 2, 3, 4, 5, 6].map(n => [`everbook-${n}`, "#campaign", ".eb-book",
         `document.querySelector("#cm-book").click(); setTimeout(() => document.querySelectorAll(".eb-tabs button")[${n}]?.click(), 700)`]),
     // the Collection: its icons and its banners

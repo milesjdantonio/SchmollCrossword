@@ -3,6 +3,7 @@
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, request } from "node:http";
 import { extname, join, normalize } from "node:path";
+import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
@@ -16,7 +17,9 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 export const missing = new Set();
 
 /** Starts serving the build; returns its address and a way to stop. */
-export async function serveNew() {
+// For measuring: another folder (the old site, built the same way), compressed and cached as the host would.
+export async function serveNew({ root = dist, deployed = false } = {}) {
+    const zipped = new Map();
     const server = createServer((req, res) => {
         const path = decodeURIComponent(req.url.split("?")[0]);
         if (/^\/(api|r|audio)\//.test(path)) {
@@ -29,12 +32,26 @@ export async function serveNew() {
             req.pipe(pass);
             return;
         }
-        let file = join(dist, normalize(path));
-        if (path === "/") file = join(dist, "index.html");
-        if (!file.startsWith(dist) || !existsSync(file) || !statSync(file).isFile()) {
+        let file = join(root, normalize(path));
+        if (path === "/") file = join(root, "index.html");
+        if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) {
             missing.add(path);
             res.writeHead(404);
             res.end();
+            return;
+        }
+        if (deployed) {
+            const type = TYPES[extname(file)] || "application/octet-stream";
+            const headers = { "Content-Type": type, "Content-Security-Policy": csp, "X-Content-Type-Options": "nosniff",
+                "Cache-Control": path.startsWith("/v/") ? "public, max-age=31536000, immutable" : "no-cache" };
+            if (/^(text|application\/(json|javascript|manifest))|svg/.test(type) || extname(file) === ".ttf") {
+                if (!zipped.has(file)) zipped.set(file, gzipSync(readFileSync(file)));
+                res.writeHead(200, { ...headers, "Content-Encoding": "gzip" });
+                res.end(zipped.get(file));
+            } else {
+                res.writeHead(200, headers);
+                createReadStream(file).pipe(res);
+            }
             return;
         }
         res.writeHead(200, { "Content-Type": TYPES[extname(file)] || "application/octet-stream",

@@ -17,4 +17,6 @@ export const CORE = {
  * Their types are stripped into the old file's name (no tsconfig, so nothing turns them strict), and nothing else about
  * the page changes.
  */
-export const PLAIN_PORTED = { "js/boot.js": "src/plain/boot.ts", "js/perf.js": "src/plain/perf.ts", "js/admin.js": "src/plain/admin.ts" };
+export const PLAIN_PORTED = { "js/boot.js": "src/plain/boot.ts", "js/perf.js": "src/plain/perf.ts", "js/admin.js": "src/plain/admin.ts",
+    // the two painters are web workers too, started by their path (isle-paint.js fetches atlas-paint.js itself)
+    "js/atlas-paint.js": "src/plain/atlas-paint.ts", "js/isle-paint.js": "src/plain/isle-paint.ts" };
