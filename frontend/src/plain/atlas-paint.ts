@@ -310,7 +310,7 @@
         {
             const R3 = rng(808);
             g.save(); g.lineCap = "round";
-            for (const [d, w, a, dash] of [[7, 3.4, 0.85, [16, 7, 4, 9]], [16, 2, 0.5, [8, 14, 3, 12]]]) {
+            for (const [d, w, a, dash] of [[7, 3.4, 0.85, [16, 7, 4, 9]], [16, 2, 0.5, [8, 14, 3, 12]]] as [number, number, number, number[]][]) {
                 g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = w; g.setLineDash(dash);
                 for (const pts of [coastPts, islePts, ...islets.map(i => i.pts)]) g.stroke(pathOf(offset(pts, d)));
             }

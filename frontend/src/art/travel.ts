@@ -51,7 +51,7 @@ export const Travel = (() => {
     }
 
     // each world's sky (top, bottom) behind its scene
-    const SKY = {
+    const SKY: Record<string, string[]> = {
         paper: ["#fbf8ef", "#ece4cf"], garden: ["#7cc8ff", "#e6f8ff"], squirrel: ["#ffb36b", "#ffe6bf"], candy: ["#ffb3dc", "#fff0d1"],
         ocean: ["#1f84cf", "#06264d"], snow: ["#1d2b5c", "#7d8fc9"], rain: ["#232a40", "#4b5672"], sky: ["#5cb4ff", "#f1f9ff"],
         desert: ["#ff9a47", "#ffe2a0"], carnival: ["#140c2e", "#5b2463"], arcade: ["#0b0320", "#3b0a5c"], library: ["#120d26", "#2f2148"],
@@ -1991,7 +1991,7 @@ export const Travel = (() => {
             let far = `<g data-k="cplume" opacity=".7">${[0, 1, 2, 3, 4].map(i => `<circle cx="${800 + i * 20 - 40}" cy="${250 - i * 54}" r="${40 + i * 16}" fill="#5a3a36" ${st(4)}/>`).join("")}</g>`;
             let under = `<g data-k="cin2" style="opacity:0"><g data-k="cmid">`;
             under += [240, 760, 1180].map((x, i) => `<path d="M${x} 760 L${x + 20} 120 L${x + 44} 760Z" fill="${D.lin("cfall" + i, [[0, "#ffd04a", 0.7], [1, "#ff4a1a", 0.9]])}" opacity=".55"/>`).join("");
-            under += [[120, 700, 1], [1460, 680, 1.2], [660, 720, 0.8]].map(([x, y, s], i) => `<g transform="translate(${x} ${y}) scale(${s})" data-k="cc${i}">${[[-40, 0, 40, -110, "#b18cff"], [0, 0, 36, -160, "#6fe0ff"], [38, 0, 34, -90, "#ff7ae6"]].map(([ox, , w, h, c]) => `<path d="M${ox - w / 2} 0 L${ox} ${h} L${ox + w / 2} 0Z" fill="${c}" opacity=".85" ${st(3)}/>`).join("")}${glow(D, "ccg" + i, 0, -70, 150, "#b18cff", 0.35)}</g>`).join("");
+            under += [[120, 700, 1], [1460, 680, 1.2], [660, 720, 0.8]].map(([x, y, s], i) => `<g transform="translate(${x} ${y}) scale(${s})" data-k="cc${i}">${[[-40, 0, 40, -110, "#b18cff"], [0, 0, 36, -160, "#6fe0ff"], [38, 0, 34, -90, "#ff7ae6"]].map(([ox, , w, h, c]: any[]) => `<path d="M${ox - w / 2} 0 L${ox} ${h} L${ox + w / 2} 0Z" fill="${c}" opacity=".85" ${st(3)}/>`).join("")}${glow(D, "ccg" + i, 0, -70, 150, "#b18cff", 0.35)}</g>`).join("");
             under += `</g>${batShape("cb0", 300, 220, 0.9)}${batShape("cb1", 900, 160, 0.7)}${batShape("cb2", 1300, 280, 1)}</g>`;
             let front = `<g data-k="cnear" opacity=".95">` + [0, 1, 2, 3, 4].map(i => `<path d="M${i * 420 - 80} 900 L${i * 420 - 40 + (i % 2) * 30} ${790 - (i % 3) * 30} L${i * 420 + 6} 900Z" fill="#12080a"/>`).join("") + `</g>`;
             return { far, under, front };
