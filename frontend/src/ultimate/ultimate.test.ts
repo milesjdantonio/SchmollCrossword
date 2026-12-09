@@ -4,10 +4,10 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { BELT, BOLT, CALLED_BACK, CASTINGS, EFFECTS, HOLES, MELTS, ROCKS, SEAL_HASTE, SEALS, SENTENCE, STAMP, UNWRITE, WINDOWS, quarterOf, type Effect } from "./effects";
+import { BELT, BOLT, CALLED_BACK, CASTINGS, EFFECTS, HOLES, MELTS, ROCKS, SEAL_HASTE, SEALS, SENTENCE, STAMP, TRIAL, UNWRITE, WINDOWS, quarterOf, type Effect } from "./effects";
 import { type Host, key, openSquares, type Square, type Word } from "./host";
 import { possible, ultimateOf, ULTIMATES } from "./list";
-import { createRun, LINES, TIMES, TORN_COST, type View } from "./run";
+import { LONGEST, createRun, LINES, TIMES, TORN_COST, type View } from "./run";
 
 const SOLUTION = ["CABIN", "AWARE", "BASIC", "IRIEA", "NECAT"];
 
@@ -139,7 +139,7 @@ describe("the ultimates still to be drawn", () => {
     sealed.toLand();
     const [a, b] = sealed.marks("trial")[0]!;
     expect(sealed.run.blocks(a, b)).toBe(false);
-    sealed.pass(ULTIMATES.atlantis!.seconds + 0.2);
+    sealed.pass(TRIAL + 0.2);
     expect(sealed.run.blocks(a, b)).toBe(true);
     sealed.pass(SENTENCE);
     expect(sealed.run.blocks(a, b)).toBe(false);
@@ -254,6 +254,18 @@ describe("the ultimates still to be drawn", () => {
 
   it("every boss in the table has its rules", () => {
     for (const [world, entry] of Object.entries(ULTIMATES)) expect(EFFECTS[entry.kind], world).toBeTypeOf("function");
+  });
+
+  it("none of them runs past the longest time, whatever adds to it", () => {
+    for (const world of Object.keys(ULTIMATES)) {
+      const r = trial(world);
+      r.toLand();
+      // right letters in unfinished words: what buys Continue? more seconds
+      for (let a = 0; a < 5; a++) for (let b = 0; b < 4; b++) r.letters[a]![b] = SOLUTION[a]![b]!;
+      r.pass(LONGEST + 0.2);
+      expect(r.run.state, world).not.toBe("active");
+    }
+    expect(TRIAL + SENTENCE).toBeLessThanOrEqual(LONGEST);
   });
 
   it("Eye of the Page leaves a finished word alone", () => {

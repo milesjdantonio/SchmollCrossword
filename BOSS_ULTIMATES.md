@@ -5,7 +5,7 @@ the proposals below:
 
 - 16 ultimates: none for the first five bosses (Notebook, Garden, Acorn Woods, Candy Hills, Coral Reef).
 - The meter, the call and three lines over 7 s; three finished words stop it, one or two shorten it by a third each.
-  It lasts 12 to 15 s. Locked squares are never touched.
+  It lasts 12 to 15 s, and nothing stretches one past 15 s. Locked squares are never touched.
 - A replay (a boss already beaten) has none, unless switched on from that boss's level sheet. The Daily Boss never.
 - The Cursed Angel holds the whole Everbook: it opens, the seven seals are its clasps, and it closes as they break.
 - The Void's Unwritten takes the whole screen, as the demo did.
@@ -58,7 +58,7 @@ move's mechanic.
 | Sir Squall | **Scattered Leaves** | The clue lists blow off as paper planes that circle the screen. | Click a plane to bring its clue back; a word calls back two. | The planes, empty lines |
 | The Sphinx | **The Buried Half** | Every Across clue sinks under sand. | Each finished Down word digs up the Across clues it crosses. | Sand over the clues |
 | The Ringmaster | **Under the Big Top** | The board's four quarters trade places on screen. Typing follows the squares. | Each finished word sends one quarter home. | Numbered quarter flags |
-| Glitch | **Continue?** | A 12 s countdown. At zero your loose letters are lost. | Finish one word to end it; each right letter adds a second. | The countdown |
+| Glitch | **Continue?** | A 12 s countdown. At zero your loose letters are lost. | Finish one word to end it; each right letter adds a second, up to 15 s in all. | The countdown |
 | Mega Unit X | **Production Line** | The rows ride a conveyor, sliding one square sideways every 3 s and wrapping round. | A finished word jams the belt for 6 s and returns its row. | Moving belt under the rows |
 | The Phantom Librarian | **Overdue** | Unfinished clues get due dates; one is stamped shut every 3 s. | A word crossing a shut one reopens it. | Red stamps |
 | Magma Wyrm | **Eruption** | Six squares are marked; rocks fall on them one by one. | Fill a marked square with its right letter first: it holds, and shields its neighbours. | Glowing marks |
@@ -67,7 +67,7 @@ move's mechanic.
 | Secret boss | Page it uses | Ultimate | What it does | Way out while it lasts | Sign |
 |---|---|---|---|---|---|
 | The Giant Squirrel | Acorn Woods', stolen | **Burrows** | Five holes open in the board and move every 4 s; a letter typed into one goes to the boss. | A finished word fills in the holes on it. | The holes |
-| Poseidon | Coral Reef's, stolen | **The King's Court** | Three words go on trial: finish one within 15 s or all three are sealed for 10 s. | That is the way out. | A trident over each, a timer |
+| Poseidon | Coral Reef's, stolen | **The King's Court** | Three words go on trial: finish one within 9 s or all three are sealed for 6 s (4 or 2 if lines were torn). | That is the way out. | A trident over each, a timer |
 | The Sandworm | The Desert's, stolen | **Swallowed Whole** | The worm takes a 3 by 3 block of squares and swims under the board with it. | Two words touching the gap: it spits the block back, letters and all. | The moving mound, the gap |
 | The Lava Beast | Volcano Island's, stolen | **Cast in Iron** | The next eight letters you type set for good, right or wrong. | Go carefully; each finished word melts two wrong castings. | Iron squares, a count |
 | Supercharged Glitch | The Neon Arcade's | **Fork Bomb** | Windows open over the board, one more every 2 s. | Click them shut; a finished word closes all of one colour. | The windows |

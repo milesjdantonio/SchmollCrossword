@@ -12,6 +12,8 @@ export const TIMES = {
 export const LINES = 3;
 /** Letters the boss loses when its page is torn from it. */
 export const TORN_COST = 4;
+/** No ultimate runs longer than this, whatever adds to it. */
+export const LONGEST = 15;
 
 export interface View {
   /** The gauge beside the boss. near: it flutters. */
@@ -60,8 +62,9 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
   function land() {
     const make = EFFECTS[entry.kind]!;
     // each torn line took a third of it
-    lasts = entry.seconds * (LINES - torn) / LINES;
-    effect = make({ host, history, random, happened: h => view.happened(h) });
+    const strength = (LINES - torn) / LINES;
+    effect = make({ host, history, random, strength, happened: h => view.happened(h) });
+    lasts = effect.lasts ?? entry.seconds * strength;
     go("active");
     effect.start();
     view.land(effect);
@@ -100,10 +103,11 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
         if (t >= TIMES.writing) land();
       } else if (state === "active") {
         effect!.step(dt);
-        lasts += effect!.extra?.() ?? 0;
+        const longer = () => { lasts = Math.min(LONGEST, lasts + (effect!.extra?.() ?? 0)); };
+        longer();
         if (!effect!.over() && t >= lasts) {
           effect!.expire?.();
-          lasts += effect!.extra?.() ?? 0;          // (the court's sentence comes after its trial)
+          longer();                                 // (the court's sentence comes after its trial)
         }
         if (t >= lasts || effect!.over()) quiet();
         else view.draw(effect!);

@@ -27,6 +27,8 @@ export interface Effect {
   left(): number;
   /** Its time ran out (not called when it was beaten or the fight was left). */
   expire?(): void;
+  /** Its own time in seconds, for one that torn lines don't simply shorten. */
+  lasts?: number;
   /** What to tell a player who types on a square it blocks. */
   why?: string;
   /** Seconds to add to its time, handed over once. */
@@ -48,6 +50,8 @@ export interface Popup { id: string; colour: number; x: number; y: number }
 
 export interface Setup {
   host: Host;
+  /** 1, less a third for each line torn out. */
+  strength: number;
   /** Words you finished before and during the fight, oldest first. */
   history: Word[];
   random(): number;
@@ -316,14 +320,15 @@ function burrows({ host, random, happened }: Setup): Effect {
 }
 
 // ---- Poseidon: three words on trial ----
-export const SENTENCE = 10;
-function court({ host, random, happened }: Setup): Effect {
+export const TRIAL = 9, SENTENCE = 6;
+function court({ host, random, happened, strength }: Setup): Effect {
   let tried: Word[] = [];
   let freed = false, sealed = false, more = 0;
   const cells = () => [...new Map(tried.flatMap(w => w.cells).map(c => [key(...c), c])).values()]
     .filter(([r, c]) => !host.locked(r, c));
   return {
     ...base,
+    lasts: TRIAL,                                     // torn lines shorten the sentence, never the time to escape it
     start() { tried = shuffled(host.words().filter(w => !isComplete(host, w)), random).slice(0, 3); },
     word(word) {
       if (sealed || !tried.some(w => w.id === word.id)) return;
@@ -333,7 +338,7 @@ function court({ host, random, happened }: Setup): Effect {
     expire() {
       if (sealed) return;
       sealed = true;
-      more = SENTENCE;
+      more = SENTENCE * strength;
       happened({ type: "took", cells: cells() });
     },
     extra() { const seconds = more; more = 0; return seconds; },
