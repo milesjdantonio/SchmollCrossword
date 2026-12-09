@@ -10,7 +10,7 @@ const web = (file: string) => readFileSync(new URL("../../../web/" + file, impor
 
 const TRANSLATED: Record<string, { port: string; made: string }> = {
   // art with tests that compare only part of what it does (not the animations and listeners)
-  "js/bosses.js": { port: "src/art/bosses.ts", made: "8da456347750fd45" },
+  "js/bosses.js": { port: "src/art/bosses.ts", made: "c8426fb60f5630d7" },
   "js/glyphs.js": { port: "src/art/glyphs.ts", made: "415de5fd74d9a578" },
   "js/mate-looks.js": { port: "src/art/mate-looks.ts", made: "1cac9c374a589774" },
   "js/cosmetics.js": { port: "src/art/cosmetics.ts", made: "6737775979f9c8b8" },

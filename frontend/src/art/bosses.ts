@@ -1097,11 +1097,12 @@ export function startBosses() {
             const x0 = q * 100 / cols, x1 = (q + 1) * 100 / cols, y0 = r * 100 / rows, y1 = (r + 1) * 100 / rows;
             const poly = `${j(x0, 1)}% ${j(y0, 2)}%, ${j(x1, 3)}% ${j(y0, 4)}%, ${j(x1, 5)}% ${j(y1, 6)}%, ${j(x0, 7)}% ${j(y1, 8)}%`;
             const ang = Math.atan2((y0 + y1) / 2 - 50, (x0 + x1) / 2 - 50);
-            pieces.push(`<div class="bk-piece" style="clip-path:polygon(${poly});--dx:${(Math.cos(ang) * (300 + r * 40)).toFixed(0)}px;--dy:${(Math.sin(ang) * (300 + q * 40) - 120).toFixed(0)}px;--rot:${((q - 1.5) * 50 + (r - 1.5) * 30).toFixed(0)}deg">${art}</div>`);
+            const near = Math.hypot((x0 + x1) / 2 - 50, (y0 + y1) / 2 - 50);        // (the middle pieces let go first)
+            pieces.push(`<div class="bk-piece" style="clip-path:polygon(${poly});--dx:${(Math.cos(ang) * (300 + r * 40)).toFixed(0)}px;--dy:${(Math.sin(ang) * (300 + q * 40) - 120).toFixed(0)}px;--rot:${((q - 1.5) * 50 + (r - 1.5) * 30).toFixed(0)}deg;--dl:${(near * 4).toFixed(0)}ms">${art}</div>`);
         }
         const el = U.el("div", { class: "bfx-ko", style: { "--boss": b.color, "--a1": b.arena[0], "--a2": b.arena[1] }, "aria-hidden": "true",
-            html: `<div class="bk-bg"></div><div class="bk-boss">${art}<svg class="bk-cracks" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 50 L30 10 M50 50 L80 20 M50 50 L90 60 M50 50 L60 95 M50 50 L10 70 M30 10 L20 0 M80 20 L95 8 M10 70 L0 76" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div>
-                <div class="bk-shards">${pieces.join("")}</div><div class="bk-text"><small>${U.esc(b.name.toUpperCase())}</small><b>DEFEATED!</b>${LAST[world] ? `<em>${U.esc(LAST[world])}</em>` : ""}</div>` });
+            html: `<div class="bk-bg"></div><div class="bk-bars"><i></i><i></i></div><div class="bk-leak"></div><div class="bk-boss">${art}<svg class="bk-cracks" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 50 L30 10 M50 50 L80 20 M50 50 L90 60 M50 50 L60 95 M50 50 L10 70 M30 10 L20 0 M80 20 L95 8 M10 70 L0 76" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div>
+                <div class="bk-shards">${pieces.join("")}</div><div class="bk-orb"></div><div class="bk-text"><small>${U.esc(b.name.toUpperCase())}</small><b>${[..."DEFEATED!"].map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join("")}</b>${LAST[world] ? `<em>${U.esc(LAST[world])}</em>` : ""}</div>` });
         document.getElementById("overlay").appendChild(el);
         c.cleanup(() => el.remove());
         requestAnimationFrame(() => el.classList.add("in"));

@@ -1,12 +1,14 @@
 // Frame budget check: serves the built dist (API from the game server on 8090) and measures frame time on the main
 // screens while idle, while the mouse moves and while the map is panned, through the test browser.
-//   node scripts/budget.mjs [out folder]
+//   node scripts/budget.mjs [out folder] [boss worlds...]   (with worlds: the boss fights of those worlds, arena and all)
 import { serveNew } from "./serve-dist.mjs";
+import { helpers } from "./in-page.mjs";
 import { fileURLToPath } from "node:url";
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const cdp = process.env.CDP_MJS || (repo + "tools/browser-test/cdp.mjs");     // a worktree may not have tools/: set CDP_MJS to the main checkout's
 const { launch } = await import("file:///" + cdp.replaceAll(" ", "%20"));
 const out = process.argv[2] || process.env.TEMP;
+const bossWorlds = process.argv.slice(3);
 const BUDGET = { p95: 20, p99: 33, longTasks: 0 };       // ms per frame at 60 fps (a 17 ms frame is on budget)
 
 const seed = `if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded","1"); sessionStorage.setItem("schmoll.noticeSeen","1");
@@ -50,5 +52,20 @@ try {
     await b.sleep(3500);
     await measure("island idle", idle(4000));
     await measure("island mouse", wiggle(180));
+    // a boss fight with its arena up and no boss move in flight (the game server's campaign puzzles are needed)
+    if (bossWorlds.length) {
+        await b.send("Page.addScriptToEvaluateOnNewDocument", { source: `addEventListener("DOMContentLoaded", ${helpers});` });
+        for (const world of bossWorlds) {
+            await b.ev(`localStorage.setItem("schmoll.campaign", JSON.stringify({ levels: {}, betaUnlock: true, storySeen: true, arrived: 30, coins: 500 }))`);
+            await open("#campaign");
+            for (let i = 0; i < 60 && !(await b.ev(`!!window.__play`)); i++) await b.sleep(250);
+            await b.ev(`Campaign.ready(); Campaign.play(${JSON.stringify(world)}, 5)`);
+            for (let i = 0; i < 160 && !(await b.ev(`!!(Campaign.fight && Game.state.puzzle && document.querySelector(".ba-fx"))`)); i++) await b.sleep(500);
+            await b.sleep(9000);
+            await b.ev(`(() => { const f = Campaign.fight; f.me = {}; f.pending = null; f.nextMove = 9999; })()`);
+            await measure("boss " + world, idle(6000));
+            rows[rows.length - 1] += `  canvases ${await b.ev(`document.querySelectorAll("canvas").length`)}`;
+        }
+    }
 } finally { await b.close(); site.close(); }
 console.log(rows.join("\n"));
