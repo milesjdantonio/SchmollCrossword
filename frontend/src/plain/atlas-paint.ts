@@ -636,7 +636,9 @@
             for (let k = 0; k < 7; k++) { const a = -Math.PI * 0.95 + k * (Math.PI * 0.9 / 6); g.fillStyle = k % 2 ? "#3f9a5a" : "#56b36a"; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + Math.cos(a) * 22 * s, ty + Math.sin(a) * 22 * s - 8 * s, tx + Math.cos(a) * 34 * s, ty + Math.sin(a) * 18 * s + 12 * s); g.quadraticCurveTo(tx + Math.cos(a) * 20 * s, ty + Math.sin(a) * 12 * s, tx, ty); g.fill(); g.strokeStyle = INK; g.lineWidth = 1; g.stroke(); }
             g.fillStyle = "#7a5030"; for (const dx of [-3, 3]) { g.beginPath(); g.arc(tx + dx * s, ty + 4 * s, 3 * s, 0, TAU); g.fill(); }
         };
-        const keepOff = list => (px, py) => onMain(px, py) && list.every(([qx, qy, qr]) => Math.hypot(px - qx, py - qy) > qr);
+        // the road from the Great Hollow to Candy Hills is kept clear of small scenery
+        const offLane = (px, py) => { const [ax, ay] = SPOT.hollow, [bx, by] = SPOT.candy, dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(px - (ax + dx * u), py - (ay + dy * u)) > 80; };
+        const keepOff = list => (px, py) => onMain(px, py) && offLane(px, py) && list.every(([qx, qy, qr]) => Math.hypot(px - qx, py - qy) > qr);
 
         // ---- the Carnival ----
         const bigTop = (bx, by, s) => {
@@ -746,12 +748,10 @@
         const coralCountry = () => {
             const [x, y] = SPOT.ocean; const sea = (px, py) => !onLand(px, py) && px < 2650 && px > 2480;
             hut(x + 36, y + 70, 1); hut(x - 6, y + 132, 0.85); hut(x + 50, y + 156, 0.9);
-            // a pier running out into the shallows
-            { const px0 = x + 98, py0 = y + 96; ink(1.4); g.fillStyle = lit([176, 130, 84], 0.1); g.fillRect(px0, py0 - 5, 150, 10); g.strokeRect(px0, py0 - 5, 150, 10); g.strokeStyle = "#6a4a2a"; g.lineWidth = 2; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(px0 + 10 + k * 26, py0 + 5); g.lineTo(px0 + 10 + k * 26, py0 + 16); g.stroke(); } g.strokeStyle = "rgba(60,40,10,.45)"; g.lineWidth = 1; for (let k = 1; k < 15; k++) { g.beginPath(); g.moveTo(px0 + k * 10, py0 - 5); g.lineTo(px0 + k * 10, py0 + 5); g.stroke(); } }
             [[x - 60, y + 40], [x - 90, y + 104], [x - 20, y + 170]].forEach(([ux, uy], i) => { ink(1.2); g.strokeStyle = "#6a4a2a"; g.lineWidth = 2; g.beginPath(); g.moveTo(ux, uy); g.lineTo(ux + 3, uy - 22); g.stroke(); g.fillStyle = i % 2 ? "#e2483c" : "#3f7fd8"; g.beginPath(); g.moveTo(ux - 18, uy - 20); g.quadraticCurveTo(ux + 3, uy - 40, ux + 24, uy - 20); g.closePath(); g.fill(); ink(1.3); g.stroke(); });
             { const wx = x - 30, wy = y + 214; cast(wx, wy + 4, 40, 7); ink(1.8); poly([[wx - 38, wy - 6], [wx + 40, wy - 14], [wx + 28, wy + 4], [wx - 28, wy + 6]], lit([120, 84, 56], 0.1)); g.strokeStyle = "#6a4a2a"; g.lineWidth = 3; g.beginPath(); g.moveTo(wx + 2, wy - 10); g.lineTo(wx - 6, wy - 54); g.stroke(); ink(1.4); poly([[wx - 4, wy - 50], [wx - 30, wy - 36], [wx - 8, wy - 24]], "#e9dfc4"); }
             const hues = ["#ff7a8a", "#ffa86a", "#d07ae8", "#ffe07a", "#6fd8c8"];
-            for (let k = 0; k < 60; k++) { const px = 2490 + R() * 160, py = y - 220 + R() * 520; if (!sea(px, py)) continue; const c = hues[Math.floor(R() * hues.length)], r = R(); if (r < 0.4) { for (let b = 0; b < 3; b++) staghorn(px + b * 5, py, 16 + R() * 6, -Math.PI / 2 + (b - 1) * 0.5, c); } else if (r < 0.7) brainCoral(px, py, 12 + R() * 6, c); else fanCoral(px, py, 16 + R() * 6, c); }
+            for (let k = 0; k < 16; k++) { const px = 2490 + R() * 160, py = 1790 + R() * 270; if (!sea(px, py) || Math.abs(py - 1976) < 36 || (py < 1850 && px > 2520)) continue; const c = hues[Math.floor(R() * hues.length)], r = R(); if (r < 0.4) { for (let b = 0; b < 3; b++) staghorn(px + b * 5, py, 16 + R() * 6, -Math.PI / 2 + (b - 1) * 0.5, c); } else if (r < 0.7) brainCoral(px, py, 12 + R() * 6, c); else fanCoral(px, py, 16 + R() * 6, c); }
         };
 
         // ---- the Notebook ----
@@ -866,7 +866,7 @@
             g.fillStyle = "rgba(190,236,255,.7)"; g.beginPath(); g.arc(x, y - 132, 36, Math.PI, TAU); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x, y - 168); g.lineTo(x, y - 190); g.stroke(); g.fillStyle = "#ffe9a3"; g.beginPath(); g.arc(x, y - 192, 4, 0, TAU); g.fill();
             for (const [dx, h] of [[-150, 100], [150, 120]]) { g.fillStyle = lit(stone, 0.15); g.fillRect(x + dx - 11, y - h, 22, h + 10); g.strokeRect(x + dx - 11, y - h, 22, h + 10); g.beginPath(); g.moveTo(x + dx - 14, y - h); g.lineTo(x + dx, y - h - 34); g.lineTo(x + dx + 14, y - h); g.closePath(); g.fillStyle = "rgba(150,220,235,.9)"; g.fill(); g.stroke(); windowAt(x + dx, y - h * 0.65, 7, 12, true); }
             g.fillStyle = shade(stone, 0.2); g.fillRect(x - 170, y + 6, 40, 11); g.strokeRect(x - 170, y + 6, 40, 11);
-            g.restore(); g.save(); g.globalAlpha = 0.7; for (let k = 0; k < 8; k++) fanCoral(x - 150 + k * 40 + R() * 20, y + 24 + R() * 8, 9 + R() * 6, ["#ff7a8a", "#d07ae8", "#ffa86a"][k % 3]);
+            g.restore(); g.save(); g.globalAlpha = 0.7; for (let k = 0; k < 4; k++) fanCoral(x - 130 + k * 80 + R() * 20, y + 24 + R() * 8, 9 + R() * 6, ["#ff7a8a", "#d07ae8", "#ffa86a"][k % 3]);
             g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 1.2; for (let k = 0; k < 14; k++) { g.beginPath(); g.arc(x - 90 + R() * 200, y - 150 - R() * 80, 2 + R() * 3.5, 0, TAU); g.stroke(); } g.restore();
             g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 2; for (let k = 1; k < 4; k++) { g.beginPath(); g.ellipse(x, y - 30, 90 * k, 34 * k, 0, 0, TAU); g.stroke(); }
         };
@@ -938,8 +938,8 @@
         acornCountry();
         gardenCountry();
         // Candy Hills: peppermint-striped hills, gumdrops, lollipop trees
-        near("candy", 380, 14, CLEAR, (x, y) => { const w = 90 + R() * 50; g.save(); g.beginPath(); g.moveTo(x - w / 2, y); g.quadraticCurveTo(x, y - w * 0.6, x + w / 2, y); g.closePath(); g.fillStyle = "#ffd6ea"; g.fill(); g.clip(); g.strokeStyle = "#ff5f98"; g.lineWidth = 9; for (let k = -w; k < w; k += 22) { g.beginPath(); g.moveTo(x + k, y); g.lineTo(x + k + w * 0.4, y - w * 0.6); g.stroke(); } g.restore(); g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(x - w / 2, y); g.quadraticCurveTo(x, y - w * 0.6, x + w / 2, y); g.stroke(); });
-        near("candy", 360, 26, CLEAR, (x, y) => { const c1 = ["#ff5fa2", "#7fd4ff", "#ffd23f", "#a6e36b"][Math.floor(R() * 4)]; g.strokeStyle = "#fff"; g.lineWidth = 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 40); g.stroke(); g.fillStyle = c1; g.beginPath(); g.arc(x, y - 44, 15, 0, TAU); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.arc(x, y - 44, 8, 0, 4.6); g.stroke(); g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y - 44, 15, 0, TAU); g.stroke(); });
+        near("candy", 380, 14, CLEAR, (x, y) => { const w = 90 + R() * 50; g.save(); g.beginPath(); g.moveTo(x - w / 2, y); g.quadraticCurveTo(x, y - w * 0.6, x + w / 2, y); g.closePath(); g.fillStyle = "#ffd6ea"; g.fill(); g.clip(); g.strokeStyle = "#ff5f98"; g.lineWidth = 9; for (let k = -w; k < w; k += 22) { g.beginPath(); g.moveTo(x + k, y); g.lineTo(x + k + w * 0.4, y - w * 0.6); g.stroke(); } g.restore(); g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(x - w / 2, y); g.quadraticCurveTo(x, y - w * 0.6, x + w / 2, y); g.stroke(); }, (px, py) => onMain(px, py) && offLane(px, py));
+        near("candy", 360, 26, CLEAR, (x, y) => { const c1 = ["#ff5fa2", "#7fd4ff", "#ffd23f", "#a6e36b"][Math.floor(R() * 4)]; g.strokeStyle = "#fff"; g.lineWidth = 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 40); g.stroke(); g.fillStyle = c1; g.beginPath(); g.arc(x, y - 44, 15, 0, TAU); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.arc(x, y - 44, 8, 0, 4.6); g.stroke(); g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y - 44, 15, 0, TAU); g.stroke(); }, (px, py) => onMain(px, py) && offLane(px, py));
         candyCountry();
         // Coral Reef: a reef in the shallows, palms on the beach, a lighthouse
         { const [x, y] = SPOT.ocean; for (let k = 0; k < 120; k++) { const a = -1.2 + R() * 2.4, d = 190 + R() * 70, cx = x + Math.cos(a) * d, cy = y + Math.sin(a) * d; if (onLand(cx, cy)) continue; g.fillStyle = ["#ff7a8a", "#ffa86a", "#d07ae8", "#ffe07a"][Math.floor(R() * 4)]; g.beginPath(); g.arc(cx, cy, 4 + R() * 5, 0, TAU); g.fill(); }
@@ -1020,7 +1020,7 @@
         textOnArc(g, "The Northern Deep", 1520, 920, 530, -Math.PI / 2, 34, "rgba(225,240,245,.75)");
         label(g, "The Edge of the World", 360, 320, 30, "rgba(255,240,210,.85)");
         label(g, "The Western Shallows", 52, 1600, 32, "rgba(225,240,245,.75)", -Math.PI / 2);
-        label(g, "Inkwell Bay", 2420, 2140, 24, "rgba(225,240,245,.85)", -0.4);
+        label(g, "Inkwell Bay", 2575, 2320, 24, "rgba(225,240,245,.85)", -0.12);
         // a sea serpent off the west coast
         { const x = 2390, y = 1150; g.fillStyle = "#3f8a6a"; g.strokeStyle = INK; g.lineWidth = 2.5; for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(x + 40 + k * 60, y, 24, 34, 0, Math.PI, TAU); g.fill(); g.stroke(); g.fillStyle = "#6fbf9a"; for (let q = 0; q < 3; q++) { g.beginPath(); g.moveTo(x + 30 + k * 60 + q * 8, y - 26); g.lineTo(x + 34 + k * 60 + q * 8, y - 40); g.lineTo(x + 38 + k * 60 + q * 8, y - 26); g.fill(); } g.fillStyle = "#3f8a6a"; }
             g.beginPath(); g.moveTo(x + 210, y); g.quadraticCurveTo(x + 225, y - 70, x + 260, y - 64); g.quadraticCurveTo(x + 280, y - 56, x + 270, y - 40); g.quadraticCurveTo(x + 240, y - 44, x + 236, y); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x + 258, y - 56, 4, 0, TAU); g.fill(); }
@@ -1032,10 +1032,10 @@
             g.fillStyle = "#8a5a2a"; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(-50, -6); g.lineTo(54, -6); g.lineTo(38, 14); g.lineTo(-38, 14); g.closePath(); g.fill(); g.stroke();
             g.fillStyle = "#fffaf0"; for (const [mx, h] of [[-14, 80], [18, 96]]) { g.beginPath(); g.moveTo(mx, -6); g.lineTo(mx, -h); g.stroke(); g.beginPath(); g.moveTo(mx - 26, -h + 14); g.quadraticCurveTo(mx, -h + 30, mx + 26, -h + 14); g.lineTo(mx + 24, -16); g.quadraticCurveTo(mx, -6, mx - 24, -16); g.closePath(); g.fill(); g.stroke(); }
             g.fillStyle = "#e2483c"; g.beginPath(); g.moveTo(18, -96); g.lineTo(40, -90); g.lineTo(18, -84); g.fill(); g.restore(); };
-        ship(2590, 1960, 0.8, true); ship(230, 640, 0.8, false); ship(1960, 490, 0.75, true);
+        ship(230, 640, 0.8, false); ship(1960, 490, 0.75, true);
         // small life on the water: fishing boats, dolphins, shoals under the surface, a whirlpool, gulls over the shore
         {
-            const R4 = rng(1717), clear = (x, y, r) => y > SKY_EDGE + 50 && x > 50 && x < W - 50 && y < H - 50 && ![[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([dx, dy]) => onLand(x + dx, y + dy));
+            const R4 = rng(1717), clear = (x, y, r) => !(x > 2330 && y > 1480 && y < 2300) && y > SKY_EDGE + 50 && x > 50 && x < W - 50 && y < H - 50 && ![[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([dx, dy]) => onLand(x + dx, y + dy));
             const free = (x, y, d) => Object.values(SPOT).every(([sx, sy]) => Math.hypot(x - sx, y - sy) > d);
             const water = (n, r, d, fn) => { let got = 0, tries = 0; while (got < n && tries++ < 4000) { const x = 60 + R4() * (W - 120), y = SKY_EDGE + 60 + R4() * (H - SKY_EDGE - 110); if (clear(x, y, r) && free(x, y, d)) { fn(x, y); got++; } } };
             water(16, 50, 190, (x, y) => {                                              // a shoal: dark fish shapes just under the surface

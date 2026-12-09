@@ -261,3 +261,17 @@ page needs it (a screenshot with `#world-bg` hidden loses the sky and meadow), s
 - Not done: re-running budget.mjs interleaved (BQ="&noworker" vs the worker, SLOW=4) for medians; Lite/Still were only smoke-tested for the first 12 worlds;
   Safari/Firefox untested; paper moves last (13 ms/s). Typing on Deep Space and Garden levels (scripts/typing.mjs) not re-run with the worker.
 - tsc clean, vitest 433 passed (45 files).
+
+## State of my work (miles-0a, 2026-12-09), branch claude/boss-ultimates
+
+Done and pushed:
+- All 16 boss ultimates (frontend/src/ultimate/*), tests, notes in BOSS_ULTIMATES.md and REVIEW.md.
+- ultimate.js split: 162.7 KB -> 42.5 KB gzip; PixiJS in the lazy `ultimate-art.js` (frontend/src/ultimate/art.ts, layer-api.ts; wiring in vite.config.ts, package.json, scripts/page.mjs, scripts/assemble.mjs). Not looked at in a browser after the split.
+- Rainy City arena canvases: measured, no code change (see the section above).
+- Music (human-made CC0, credited in web/audio/CREDITS.txt, credits.json, NOTICE.md): Rainy City level 3 (Coffee House Bump), Phantom Librarian phases 1 and 2 (6.5 s build-ups), Supercharged Glitch level songs 1-4. Built in my scratchpad with build_level.py / build_boss.py (not in the repo); loop points are in web/audio/music/songs.json and level-loops.json. Loudness and intensity were measured, not heard: the user should listen.
+
+Half-done:
+- Boss-fight frame-time audit: scratchpad budget-boss.mjs (not in the repo) is written, but my runs were blocked by the shared browser lock, and the first batch measured the wrong screen (6 canvases, no arena), so there are no valid numbers yet. `frontend/scripts/budget.mjs` only covers home, atlas and island. To redo: start the server on 8091 (no key), `npm run build` + `node scripts/assemble.mjs --no-media`, enter each boss fight with `Campaign.play(world, 5)`, wait for `Campaign.fight`, then use `Perf.reset()` / `Perf.report()` (p95 <= 20 ms, p99 <= 33 ms, no long tasks).
+
+Not started:
+- Cutscene rework (agreed with miles-0b): I take the boss-defeat finale (`ko` in frontend/src/art/bosses.ts and web/js/bosses.js, CSS `.bfx-ko`/`.bk-*` in web/css/campaign.css) and the secret-world reveals (frontend/src/art/heist.ts, web/js/heist.js). Any change to web/js needs the same change in the port and a rehashed entry in frontend/src/legacy/drift.test.ts. miles-0b owns travel.ts and the story scenes.

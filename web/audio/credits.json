@@ -210,6 +210,18 @@
    "page": "jrpg-pack-5-action"
   },
   {
+   "file": "library.mp3",
+   "title": "Spooky Loop and bomba32 (loopable mix)",
+   "author": "glitchart (wipics vs StumpyStrust)",
+   "page": "spooky-loop-bomba32-wipicks-vs-stumpystrust"
+  },
+  {
+   "file": "library-p2.mp3",
+   "title": "Battle RPG Theme (variation)",
+   "author": "CleytonKauffman",
+   "page": "boss-battle-theme"
+  },
+  {
    "file": "dunes.mp3",
    "title": "Epic Boss Battle",
    "author": "Juhani Junkala (SubspaceAudio)",
@@ -445,13 +457,9 @@
   },
   {
    "file": "level-rain-3.mp3",
-   "title": "Night on the Docks (Sax)",
-   "author": "Kevin MacLeod (incompetech.com)",
-   "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100137",
-   "license": "CC-BY 4.0",
-   "notes": [
-    "Edited: looped, mastered"
-   ]
+   "title": "Coffee House Bump",
+   "author": "OatCog",
+   "page": "coffee-house-bump"
   },
   {
    "file": "level-rain-4.mp3",
@@ -777,39 +785,27 @@
   },
   {
    "file": "level-overdrive-1.mp3",
-   "title": "Welcome to the Item Shop",
-   "author": "congusbongus",
-   "page": "welcome-to-the-item-shop",
-   "notes": [
-    "Overdriven edit: faster, two semitones up, soft clipping"
-   ]
+   "title": "As Fast as you Can (Drums and Bass)",
+   "author": "Centurion_of_war",
+   "page": "as-fast-as-you-can-drums-and-bass"
   },
   {
    "file": "level-overdrive-2.mp3",
-   "title": "Starter (8 Bit Dub)",
-   "author": "TAD",
-   "page": "starter-8-bit-dub",
-   "notes": [
-    "Overdriven edit: faster, two semitones up, soft clipping"
-   ]
+   "title": "Space Synth Wave",
+   "author": "Pro Sensory",
+   "page": "space-synth-wave"
   },
   {
    "file": "level-overdrive-3.mp3",
-   "title": "Shopping Time",
-   "author": "SkyleTheFrench",
-   "page": "shopping-time",
-   "notes": [
-    "Overdriven edit: faster, two semitones up, soft clipping"
-   ]
+   "title": "Charge!",
+   "author": "Centurion_of_war",
+   "page": "charge"
   },
   {
    "file": "level-overdrive-4.mp3",
-   "title": "Midnight Drive",
-   "author": "congusbongus",
-   "page": "midnight-drive",
-   "notes": [
-    "Overdriven edit: faster, two semitones up, soft clipping"
-   ]
+   "title": "Hard Boss Battle 1",
+   "author": "MintoDog",
+   "page": "hard-boss-battle-1"
   }
  ],
  "composed": [
@@ -842,16 +838,6 @@
    "title": "Defeat",
    "world": "",
    "role": "After a loss"
-  },
-  {
-   "title": "The Restless Stacks",
-   "world": "library",
-   "role": "Phase 1"
-  },
-  {
-   "title": "Ink and Fury",
-   "world": "library",
-   "role": "Phase 2"
   },
   {
    "title": "Heart of the Volcano",

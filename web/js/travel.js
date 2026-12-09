@@ -2070,6 +2070,115 @@ const Travel = (() => {
         }
     };
 
+    // ---------------------------------------------------------------------------------------------
+    // Atmosphere: layers behind and in front of a scene that the camera moves at their own rates (data-par: 1 is the hero's
+    // plane, less is farther away, more is nearer), so a pan or a push-in shows depth. Behind: ranges of hills, peaks, towers
+    // or clouds fading into haze, and shafts of light. In front: a few dark shapes at the corners, drifting motes (pollen,
+    // snow, embers, bubbles...) and a wash of the world's colour.
+    // ---------------------------------------------------------------------------------------------
+    const ridge = (D, R, id, { y, amp, col, par, mode = "hill", step = 44, haze, cap = "" }) => {
+        const pts = [];
+        const hz = haze || shade(col, 0.22);
+        if (mode === "city") {
+            let d = `M-440 ${H + 80}`, win = "";
+            for (let x = -440; x < W + 440; x += 74) {
+                const h = amp * (0.35 + R() * 0.65), w = 60 + R() * 12, top = y - h;
+                d += ` L${x} ${f(top)} L${x + w} ${f(top)} L${x + w} ${H + 80} L${x + w + 14} ${H + 80}`;
+                for (let wy = top + 18; wy < y - 8; wy += 26) for (let wx = x + 10; wx < x + w - 12; wx += 18) if (R() < 0.3) win += `<rect x="${wx}" y="${f(wy)}" width="8" height="12" fill="#ffd98a" opacity="${f(0.35 + R() * 0.35)}"/>`;
+            }
+            return `<g data-par="${par}"><path d="${d} L${W + 440} ${H + 80}Z" fill="${D.lin(id, [[0, col], [1, hz]])}"/>${win}<rect x="-440" y="${y - amp * 0.2}" width="${W + 880}" height="${amp * 0.9}" fill="${D.lin(id + "m", [[0, hz, 0], [1, hz, 0.5]])}"/></g>`;
+        }
+        if (mode === "clouds") {
+            let g = `<g data-par="${par}">`;
+            for (let x = -300; x < W + 400; x += 330 + R() * 200) {
+                const cy = y + (R() - 0.5) * amp, s = 70 + R() * 60;
+                for (const [dx, dy, r] of [[-0.9, 0.1, 0.5], [-0.3, -0.2, 0.7], [0.4, -0.12, 0.62], [0.95, 0.1, 0.46], [0, 0.14, 0.6]]) g += `<circle cx="${f(x + dx * s)}" cy="${f(cy + dy * s + s * 0.1)}" r="${f(r * s)}" fill="${hz}" opacity=".7"/>`;
+                for (const [dx, dy, r] of [[-0.9, 0.1, 0.5], [-0.3, -0.2, 0.7], [0.4, -0.12, 0.62], [0.95, 0.1, 0.46], [0, 0.14, 0.6]]) g += `<circle cx="${f(x + dx * s)}" cy="${f(cy + dy * s)}" r="${f(r * s)}" fill="${col}" opacity=".92"/>`;
+            }
+            return g + "</g>";
+        }
+        for (let x = -440; x <= W + 440; x += step) pts.push([x, mode === "peak" ? y - amp * (pts.length % 2 ? 0.3 + R() * 0.25 : 0.72 + R() * 0.28) : y - amp * (0.5 + 0.5 * Math.sin(x * 0.0043 + par * 9)) - R() * amp * 0.22]);
+        const last = pts[pts.length - 1];
+        let line = `M${pts[0][0]} ${f(pts[0][1])}`;
+        if (mode === "peak") for (let i = 1; i < pts.length; i++) line += ` L${pts[i][0]} ${f(pts[i][1])}`;
+        else for (let i = 1; i < pts.length; i++) line += ` Q${pts[i - 1][0]} ${f(pts[i - 1][1])} ${f((pts[i - 1][0] + pts[i][0]) / 2)} ${f((pts[i - 1][1] + pts[i][1]) / 2)}`;
+        const area = `M${pts[0][0]} ${H + 80} L${line.slice(1)} L${last[0]} ${H + 80}Z`;
+        let g = `<g data-par="${par}"><path d="${area}" fill="${D.lin(id, [[0, shade(col, 0.16)], [0.55, col], [1, hz]])}" ${st(3)}/>`;
+        if (mode === "peak") {
+            for (let i = 2; i < pts.length - 1; i += 2) {
+                const [px, py] = pts[i];
+                g += `<path d="M${px} ${f(py)} L${f(px + step * 0.95)} ${f(pts[i + 1][1])} L${f(px + step * 0.3)} ${f(py + amp * 0.9)}Z" fill="rgba(25,20,70,.2)"/>`;
+                if (cap) g += `<path d="M${px} ${f(py)} L${f(px - 24)} ${f(py + 30)} L${f(px - 9)} ${f(py + 25)} L${px} ${f(py + 42)} L${f(px + 11)} ${f(py + 25)} L${f(px + 26)} ${f(py + 32)}Z" fill="${cap}" ${st(2)}/>`;
+            }
+        }
+        g += `<path d="${line}" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="5" stroke-linecap="round" transform="translate(0 -3)"/>`;
+        const topY = Math.min(...pts.map(p => p[1]));
+        return g + `<rect x="-440" y="${f(topY + amp * 0.35)}" width="${W + 880}" height="${f(amp * 1.3)}" fill="${D.lin(id + "m", [[0, hz, 0], [1, hz, 0.55]])}"/></g>`;
+    };
+    // shafts of light slanting down from the top of the picture
+    const shafts = (D, id, col, n, par = 0.7) => {
+        let g = `<g data-par="${par}">`;
+        for (let i = 0; i < n; i++) {
+            const x = -100 + i * (W + 200) / n + (i % 2) * 60, w = 70 + (i % 3) * 40;
+            g += `<path d="M${x} -60 L${x + w} -60 L${x + w + 330} ${H + 60} L${x + 150} ${H + 60}Z" fill="${D.lin(id + i, [[0, col, 0.3], [1, col, 0]], 0, 0, 0.35, 1)}"/>`;
+        }
+        return g + "</g>";
+    };
+    // dark shapes framing the bottom (or top) corners, nearer than the hero
+    const FG = {
+        grass: (R, c) => [60, W - 60].map((x, s) => Array.from({ length: 12 }, (_, i) => { const bx = x + (i - 6) * 20 * (s ? -1 : 1) + (R() - 0.5) * 14, h = 90 + R() * 120; return `<path d="M${f(bx - 9)} ${H + 20} Q${f(bx - 2)} ${f(H - h * 0.6)} ${f(bx + (R() - 0.5) * 50)} ${f(H - h)} Q${f(bx + 10)} ${f(H - h * 0.5)} ${f(bx + 12)} ${H + 20}Z" fill="${c}" ${st(3)}/>`; }).join("")).join(""),
+        leaves: (R, c) => [100, W - 100].map((x, s) => Array.from({ length: 7 }, (_, i) => { const bx = x + (i - 3) * 34, by = H - 30 - R() * 70, a = (s ? -1 : 1) * (R() * 60 - 20); return `<ellipse cx="${f(bx)}" cy="${f(by)}" rx="34" ry="14" fill="${c}" ${st(3)} transform="rotate(${f(a)} ${f(bx)} ${f(by)})"/>`; }).join("")).join(""),
+        kelp: (R, c) => [70, W - 70].map(x => Array.from({ length: 5 }, (_, i) => { const bx = x + (i - 2) * 26, h = 200 + R() * 220, sw = (R() - 0.5) * 70; return `<path d="M${f(bx - 7)} ${H + 20} Q${f(bx + sw)} ${f(H - h * 0.5)} ${f(bx - sw * 0.4)} ${f(H - h)} Q${f(bx + sw + 14)} ${f(H - h * 0.5)} ${f(bx + 8)} ${H + 20}Z" fill="${c}" ${st(3)}/>`; }).join("")).join(""),
+        cactus: (R, c) => [90, W - 100].map((x, s) => `<g transform="translate(${x} ${H + 10}) scale(${s ? -1 : 1} 1)"><path d="M-14 0 V-190 a14 14 0 0 1 28 0 V0Z" fill="${c}" ${st(4)}/><path d="M14 -90 H40 a12 12 0 0 0 12 -12 V-150 a12 12 0 0 1 24 0 V-100 a40 40 0 0 1 -40 40 H14Z" fill="${c}" ${st(4)}/></g>`).join("") + `<ellipse cx="260" cy="${H + 14}" rx="120" ry="26" fill="${c}" ${st(3)}/>`,
+        pine: (R, c) => [0, W].map((x, s) => Array.from({ length: 4 }, (_, i) => { const by = 30 + i * 64, len = 240 - i * 28, dir = s ? -1 : 1; return `<path d="M${x} ${by} Q${x + dir * len * 0.5} ${by - 30} ${x + dir * len} ${by + 40} Q${x + dir * len * 0.5} ${by + 12} ${x} ${by + 34}Z" fill="${c}" ${st(3)}/><path d="M${x + dir * 40} ${by + 4} q${dir * 60} -26 ${dir * 120} 8 q${dir * -50} -8 ${dir * -120} -2Z" fill="#fdfeff" opacity=".9"/>`; }).join("")).join(""),
+        palm: (R, c) => Array.from({ length: 6 }, (_, i) => { const a = -2.9 + i * 0.5, len = 260 + (i % 2) * 70; return `<path d="M${W + 20} -20 Q${f(W + 20 + Math.cos(a) * len * 0.5)} ${f(-20 + Math.sin(a) * len * 0.3 + 60)} ${f(W + 20 + Math.cos(a) * len)} ${f(-20 + Math.sin(a) * len * 0.5 + 150)} Q${f(W + 20 + Math.cos(a) * len * 0.5)} ${f(Math.sin(a) * len * 0.3 + 100)} ${W + 20} -20Z" fill="${c}" ${st(3)}/>`; }).join(""),
+        stalag: (R, c) => [40, W - 40].map(x => Array.from({ length: 5 }, (_, i) => { const bx = x + (i - 2) * 46, h = 80 + R() * 170; return `<path d="M${bx - 26} ${H + 20} L${f(bx + (R() - 0.5) * 16)} ${f(H - h)} L${bx + 28} ${H + 20}Z" fill="${c}" ${st(3)}/><path d="M${bx - 26} -20 L${f(bx + (R() - 0.5) * 16)} ${f(30 + h * 0.6)} L${bx + 26} -20Z" fill="${c}" ${st(3)}/>`; }).join("")).join(""),
+        rocks: (R, c) => [120, W - 120].map(x => `<path d="M${x - 150} ${H + 20} Q${x - 120} ${H - 90} ${x - 40} ${H - 100} Q${x + 30} ${H - 150} ${x + 90} ${H - 70} Q${x + 130} ${H - 30} ${x + 150} ${H + 20}Z" fill="${c}" ${st(4)}/>`).join(""),
+        roots: (R, c) => [0, W].map((x, s) => Array.from({ length: 4 }, (_, i) => { const dir = s ? -1 : 1, sy = 60 + i * 120; return `<path d="M${x} ${sy} Q${x + dir * 160} ${sy - 30} ${x + dir * (200 + i * 30)} ${sy + 150} Q${x + dir * 150} ${sy + 40} ${x} ${sy + 60}Z" fill="${c}" ${st(3)}/>`; }).join("")).join(""),
+        puffs: (R, c) => [100, W - 100].map(x => Array.from({ length: 5 }, (_, i) => `<circle cx="${f(x + (i - 2) * 60)}" cy="${f(H - 10 - (i % 2) * 28)}" r="${f(70 + R() * 24)}" fill="${c}" opacity=".95"/>`).join("")).join(""),
+        lamps: (R, c) => [150, W - 150].map(x => `<path d="M${x} ${H + 20} V160 q0 -60 54 -60" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><path d="M${x} ${H + 20} V160 q0 -60 54 -60" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/><circle cx="${x + 54}" cy="112" r="150" fill="rgba(255,225,150,.14)"/><circle cx="${x + 54}" cy="112" r="16" fill="#ffe9a3" ${st(3)}/>`).join("")
+    };
+    // drifting motes: each one wraps round the picture on its own slow path (see the frame loop)
+    const MOTE = {
+        pollen: ["#fff6c0", 4, 14, -8, "c"], snow: ["#ffffff", 5, 14, 90, "c"], ember: ["#ffb347", 4, 12, -70, "c"], bubble: ["#d6efff", 6, 8, -50, "b"], dust: ["#f3d9a0", 4, 70, 6, "c"],
+        leaf: ["#e8873a", 9, -26, 60, "l"], firefly: ["#ffe98a", 4, 10, -8, "c"], ash: ["#9a9aa6", 4, 18, 46, "c"], sprinkle: ["#ff7fb8", 6, 10, 30, "r"]
+    };
+    const motes = (R, kind, n, par = 1.18) => {
+        const [col, size, vx, vy, shape] = MOTE[kind]; let g = `<g data-par="${par}">`;
+        for (let i = 0; i < n; i++) {
+            const x = R() * (W + 200) - 100, y = R() * (H + 200) - 100, sz = size * (0.6 + R() * 0.9), c = kind === "sprinkle" ? ["#ff7fb8", "#7fd4ff", "#ffe36b", "#a6e36b"][i % 4] : col;
+            const body = shape === "b" ? `<circle r="${f(sz)}" fill="rgba(255,255,255,.12)" stroke="${c}" stroke-width="2" opacity=".8"/>` : shape === "l" ? `<ellipse rx="${f(sz)}" ry="${f(sz * 0.5)}" fill="${c}" ${st(2)}/>` : shape === "r" ? `<rect x="${f(-sz)}" y="-2" width="${f(sz * 2)}" height="4" rx="2" fill="${c}"/>` : `<circle r="${f(sz)}" fill="${c}" opacity="${f(0.5 + R() * 0.4)}"/>`;
+            g += `<g data-amb="${f(x)} ${f(y)} ${f(vx * (0.6 + R() * 0.8))} ${f(vy * (0.6 + R() * 0.8))} ${f(R() * 6.28)}">${body}</g>`;
+        }
+        return g + "</g>";
+    };
+    const ATMO = {
+        garden: { far: [{ y: 520, amp: 64, col: "#a9dba4", par: 0.2, haze: "#e0f6ea" }, { y: 560, amp: 46, col: "#8acb7e", par: 0.4, haze: "#cdeed0" }], rays: ["#fff4b0", 3], motes: ["pollen", 24], fg: ["grass", "#2f8f45"], tint: "#fff0a0" },
+        squirrel: { far: [{ y: 500, amp: 70, col: "#eaa766", par: 0.2, haze: "#ffe3bd" }, { y: 540, amp: 54, col: "#cf7a34", par: 0.4, haze: "#f5b97a" }], rays: ["#ffd890", 4], motes: ["leaf", 16], fg: ["leaves", "#8a3a14"], tint: "#ffa860" },
+        candy: { far: [{ y: 500, amp: 74, col: "#f8bbe0", par: 0.2, haze: "#fff0f8" }, { y: 540, amp: 50, col: "#ea9bcb", par: 0.4, haze: "#fbc9e6" }], rays: ["#ffe6f4", 3], motes: ["sprinkle", 26], fg: ["leaves", "#b23b78"], tint: "#ffc0e6" },
+        ocean: { far: [{ y: 640, amp: 130, col: "#1b66a6", par: 0.25, mode: "peak", step: 90, haze: "#3b8fd0" }, { y: 700, amp: 90, col: "#14507f", par: 0.45, mode: "peak", step: 70, haze: "#2a78b4" }], rays: ["#9fd8ff", 5], motes: ["bubble", 20], fg: ["kelp", "#0b3a3a"], tint: "#2a90d0" },
+        snow: { far: [{ y: 560, amp: 260, col: "#8da1d8", par: 0.2, mode: "peak", step: 110, haze: "#c3cff2", cap: "#fdfeff" }, { y: 600, amp: 190, col: "#6a80c0", par: 0.4, mode: "peak", step: 90, haze: "#a9b8e6", cap: "#f3f7ff" }], rays: ["#bfe8ff", 3], motes: ["snow", 40], fg: ["pine", "#17482f"], tint: "#9fb8ff" },
+        rain: { far: [{ y: 600, amp: 360, col: "#2a3150", par: 0.22, mode: "city", haze: "#5a6688" }, { y: 640, amp: 280, col: "#363e5e", par: 0.42, mode: "city", haze: "#6a7698" }], motes: ["ash", 10], fg: ["lamps", "#222836"], tint: "#7080b0" },
+        sky: { far: [{ y: 560, amp: 120, col: "#ffffff", par: 0.25, mode: "clouds", haze: "#b9d8f5" }, { y: 650, amp: 90, col: "#ffffff", par: 0.45, mode: "clouds", haze: "#a8cbee" }], rays: ["#fff6c8", 4], motes: ["pollen", 14], fg: ["puffs", "#ffffff"], tint: "#fff3c0" },
+        desert: { far: [{ y: 560, amp: 60, col: "#f2bd72", par: 0.2, haze: "#ffe3b0" }, { y: 610, amp: 44, col: "#e8a455", par: 0.4, haze: "#fbcf8a" }], motes: ["dust", 26], fg: ["cactus", "#2c6a36"], tint: "#ff9a40" },
+        volcano: { far: [{ y: 560, amp: 70, col: "#a8624a", par: 0.2, haze: "#f2a070" }], rays: ["#ffb060", 3], motes: ["ember", 22], fg: ["palm", "#1f6a34"], tint: "#ff7a40" },
+        hollow: { far: [], rays: ["#ffe3a0", 4], motes: ["firefly", 26], fg: ["leaves", "#4a2a10"], tint: "#c08030" },
+        atlantis: { far: [{ y: 660, amp: 220, col: "#1c6aa0", par: 0.25, mode: "peak", step: 120, haze: "#3a98c8" }, { y: 720, amp: 140, col: "#165580", par: 0.45, mode: "peak", step: 80, haze: "#2a80b0" }], rays: ["#bfeaff", 5], motes: ["bubble", 24], fg: ["kelp", "#06303a"], tint: "#2a90c0" },
+        dunes: { far: [{ y: 560, amp: 70, col: "#ebb96a", par: 0.2, haze: "#ffe2b0" }, { y: 610, amp: 50, col: "#d9a252", par: 0.4, haze: "#f8cb88" }], motes: ["dust", 24], fg: ["rocks", "#6a4a2a"], tint: "#ffb060" },
+        cave: { far: [{ y: 640, amp: 240, col: "#3a1c26", par: 0.2, mode: "peak", step: 100, haze: "#ff6a30" }, { y: 700, amp: 160, col: "#4e2430", par: 0.4, mode: "peak", step: 80, haze: "#ff8040" }], motes: ["ember", 30], fg: ["stalag", "#1a0c10"], tint: "#ff5a20" }
+    };
+    // the layers for one world: behind the scene (far), over it (near), and the motes the frame loop moves
+    function atmosphere(D, world, seed) {
+        const a = ATMO[world]; if (!a) return { far: "", near: "" };
+        const R = seeded(seed * 31 + 5); let far = "", near = "";
+        a.far.forEach((o, i) => { far += ridge(D, R, "rg" + i, o); });
+        if (a.rays) far += shafts(D, "sh", a.rays[0], a.rays[1]);
+        near += `<g data-par="1.3">${FG[a.fg[0]](R, a.fg[1])}</g>`;
+        near += motes(R, a.motes[0], a.motes[1]);
+        near += `<rect x="-800" y="-500" width="${W + 1600}" height="${H + 1000}" fill="${a.tint}" opacity=".07"/>`;
+        return { far, near };
+    }
+
     const KIN = { hollow: "squirrel", atlantis: "ocean", dunes: "desert", cave: "volcano" };
     function arrive(c, from, to, look, { index = WORLDS.indexOf(to), total = 15 } = {}) {
         const as = S[to] ? to : KIN[to] || "paper", w = typeof Worlds !== "undefined" && Worlds.byId[to];
@@ -2078,7 +2187,7 @@ const Travel = (() => {
     }
     // one scene, from its first frame to its last: the arrivals above and the page thefts (heist.js)
     async function perform(c, scene, { id, from, to, look, seed, kicker, title }) {
-        const D = Defs("tv-" + id), built = scene.build(D, seeded(seed));
+        const D = Defs("tv-" + id), built = scene.build(D, seeded(seed)), atmo = atmosphere(D, id, seed);
         const [top, bottom] = to, [ftop, fbottom] = from;
         const el = U.el("div", { class: "tv-stage", "aria-hidden": "true" });
         const sky = scene.backdrop ? ' visibility="hidden"' : "";                 // (a painted backdrop shows through instead)
@@ -2087,7 +2196,7 @@ const Travel = (() => {
             <linearGradient id="tv-to" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>
             <radialGradient id="tv-vig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>${D.list.join("")}</defs>
             <g${sky}><rect x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="url(#tv-from)"/><rect data-k="sky" x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="url(#tv-to)" opacity="0"/></g>
-            <g data-k="cam">${built.back}${built.under || ""}${SHADOW}<g data-k="hero"><g data-k="heroIn">${Hero.inner(look)}</g></g>${built.front || ""}</g>
+            <g data-k="cam">${atmo.far}${built.back}${built.under || ""}${SHADOW}<g data-k="hero"><g data-k="heroIn">${Hero.inner(look)}</g></g>${built.front || ""}${atmo.near}</g>
             <rect data-k="tint" width="${W}" height="${H}" fill="#000" opacity="0"/><rect width="${W}" height="${H}" fill="url(#tv-vig)"/><rect data-k="flash" width="${W}" height="${H}" fill="#fff" opacity="0"/></svg>
             <canvas class="tv-fx"></canvas>
             <div class="tv-card"><small>${U.esc(kicker)}</small><b>${U.esc(title)}</b></div>
@@ -2156,10 +2265,21 @@ const Travel = (() => {
         }
         else c.later(() => [60, 64, 67, 72].forEach((n, i) => Sound.tone({ t: i * 0.13, f: Sound.midi(n + pitch), type: "sine", d: 0.9, v: 0.05 })), (scene.T - 2.2) * 1000);
         const T = scene.T, t0 = performance.now();
+        // the atmosphere's layers: each moves with the camera at its own rate, and the motes drift on their own paths
+        const layers = [...el.querySelectorAll("[data-par]")].map(n => ({ n, p: Number(n.dataset.par) }));
+        const drift = [...el.querySelectorAll("[data-amb]")].map(n => { const [x, y, vx, vy, ph] = n.dataset.amb.split(" ").map(Number); return { n, x, y, vx, vy, ph }; });
+        const ambient = t => {
+            const wrap = (v, m) => ((v % m) + m) % m;
+            for (const m of drift) m.n.setAttribute("transform", `translate(${f(wrap(m.x + 100 + m.vx * t, W + 200) - 100 + Math.sin(t * 1.2 + m.ph) * 10)} ${f(wrap(m.y + 100 + m.vy * t, H + 200) - 100)})`);
+        };
         // the camera, applied to the SVG and (as a matrix) to the particle canvas
         const apply = () => {
             const sx = shake ? rnd(-shake, shake) : 0, sy = shake ? rnd(-shake, shake) : 0;
             k.cam.setAttribute("transform", `translate(800 450) rotate(${f(cam.r)}) scale(${cam.z.toFixed(4)}) translate(${f(-cam.x + sx)} ${f(-cam.y + sy)})`);
+            for (const l of layers) {
+                const lx = 800 + (cam.x - 800) * l.p, ly = 450 + (cam.y - 450) * l.p, lz = 1 + (cam.z - 1) * l.p;
+                l.n.setAttribute("transform", `translate(${f(cam.x)} ${f(cam.y)}) scale(${(lz / cam.z).toFixed(4)}) translate(${f(-lx)} ${f(-ly)})`);
+            }
             const d = cv.width / innerWidth, sc = Math.max(innerWidth / W, innerHeight / H) * d, ox = (cv.width - W * sc) / 2, oy = (cv.height - H * sc) / 2;
             const m = new DOMMatrix().translate(ox, oy).scale(sc).translate(800, 450).rotate(cam.r).scale(cam.z).translate(-cam.x + sx, -cam.y + sy);
             return [m.a, m.b, m.c, m.d, m.e, m.f];
@@ -2168,6 +2288,7 @@ const Travel = (() => {
         if (U.motion() === "still") {
             k.sky.style.opacity = "1";
             scene.frame(T - 1.6, s);
+            ambient(T - 1.6);
             apply();
             if (backdrop) backdrop.draw(T - 1.6, 0.05, cam, 1);
             card.classList.add("in");
@@ -2184,6 +2305,7 @@ const Travel = (() => {
                 last = now;
                 k.sky.style.opacity = String(scene.skyAt ? scene.skyAt(t) : seg(t, 0.2, 2.6));
                 try { scene.frame(Math.min(t, T), s); } catch (err) { console.error("travel", err); return done(); }
+                ambient(t);
                 const M = apply();
                 if (backdrop) backdrop.draw(t, dt, cam, scene.skyAt ? scene.skyAt(t) : seg(t, 0.2, 2.6));
                 shake *= Math.pow(0.02, dt);

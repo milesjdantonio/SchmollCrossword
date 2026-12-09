@@ -87,6 +87,11 @@ All from https://opengameart.org/content/<page>
   atlantis-p3.mp3 Super Action Chiptunes, Stage 9               Juhani Junkala (SubspaceAudio)        12-music-loops
   Supercharged Glitch (Neon Overdrive):
   overdrive.mp3   Great Boss                                    Spring Spring                         great-boss
+  The Phantom Librarian (the Haunted Library):
+  library.mp3     Spooky Loop and bomba32 (loopable mix)       glitchart (wipics vs StumpyStrust)   spooky-loop-bomba32-wipicks-vs-stumpystrust
+                  Spooky loop by wipics and bomba32 by StumpyStrust, both CC0. Changes: looped, mastered, MP3.
+  library-p2.mp3  Battle RPG Theme (variation)                  CleytonKauffman                      boss-battle-theme
+                  CC0. Changes: cut, looped, mastered, MP3.
   The Sandworm (the Sunken Dunes) (a secret world):
   dunes.mp3       Epic Boss Battle                              Juhani Junkala (SubspaceAudio)        boss-battle-music
   dunes-p2.mp3    Super Action Chiptunes, Stages 6 and 7        Juhani Junkala (SubspaceAudio)        12-music-loops
@@ -111,10 +116,6 @@ FluidSynth):
                   C major, the Void's tear in C minor) (19.8 seconds)
   story-page.mp3  A Page Comes Home: a page won back (6.4 seconds)
   story-finale.mp3 The Everbook Is Whole: the ending (14.4 seconds)
-  library.mp3     The Restless Stacks: a danse macabre waltz in D minor (harpsichord, celesta, pizzicato, solo violin,
-                  bassoon, xylophone, bells, organ, choir; no guitar: the user, 2026-10-14)
-  library-p2.mp3  Ink and Fury: an organ toccata in C minor (organ, harpsichord, spiccato strings, horns, trombones,
-                  trumpets, choir, timpani, orchestral drums)
   cave.mp3        Heart of the Volcano: the Lava Beast's first phase, heavy rock at 126 bpm in D: its riff on two guitars,
                   bass, drums, brass, low strings, made volcano sounds
   cave-p2.mp3     Cataclysmic Eruption: its second phase, 168 bpm: the riff twice as fast, tremolo picking, blast beats,
@@ -166,7 +167,7 @@ The Junkala packs' songs (2026-12-04, the user's picks) loop whole, from their f
   level-snow-4.mp3         Childhood Friends                            Juhani Junkala (SubspaceAudio)  jrpg-pack-4-calm
   level-rain-1.mp3         Smol Jazzy Beat                              Spring Spring              smol-jazzy-beat
   level-rain-2.mp3         Jazz                                         Umplix                     jazz-2
-  level-rain-3.mp3         "Night on the Docks (Sax)"                   Kevin MacLeod (incompetech.com)  CC-BY 4.0, isrc=USUAN1100137
+  level-rain-3.mp3         Coffee House Bump                            OatCog                     coffee-house-bump
   level-rain-4.mp3         Blue Rain                                    Pro Sensory                blue-rain
   level-sky-1.mp3          Summer Memories                              Juhani Junkala (SubspaceAudio)  jrpg-pack-4-calm
   level-sky-2.mp3          Napping On A Cloud                           congusbongus               napping-on-a-cloud
@@ -220,8 +221,8 @@ The Junkala packs' songs (2026-12-04, the user's picks) loop whole, from their f
   level-cave-2.mp3         Dark Cavern Ambient                          Paul Wortmann              dark-cavern-ambient
   level-cave-3.mp3         Deep Humidity                                TinyWorlds                 deep-humidity
   level-cave-4.mp3         Fire Level                                   Spring Spring              fire-level
-  Neon Overdrive's four are Neon Arcade's level songs overdriven (faster, two semitones up, soft clipping):
-  level-overdrive-1.mp3    Welcome to the Item Shop                     congusbongus               welcome-to-the-item-shop
-  level-overdrive-2.mp3    Starter (8 Bit Dub)                          TAD                        starter-8-bit-dub
-  level-overdrive-3.mp3    Shopping Time                                SkyleTheFrench             shopping-time
-  level-overdrive-4.mp3    Midnight Drive                               congusbongus               midnight-drive
+  Supercharged Glitch's four (cut, looped, mastered, MP3):
+  level-overdrive-1.mp3    As Fast as you Can (Drums and Bass)          Centurion_of_war           as-fast-as-you-can-drums-and-bass
+  level-overdrive-2.mp3    Space Synth Wave                             Pro Sensory                space-synth-wave
+  level-overdrive-3.mp3    Charge!                                      Centurion_of_war           charge
+  level-overdrive-4.mp3    Hard Boss Battle 1                           MintoDog                   hard-boss-battle-1
