@@ -522,3 +522,13 @@ I built in code, closer to metal but not a real player.
   checkpoint after phase 3 is wrong; restart at the phase you lost on, keep that phase's right words (like the Daily
   Boss), start with an empty meter. Needs your say before it is built.
 - Not checked: how the new cap plays. Only a human run of the Void's phases 4 and 5 can say.
+
+## Clues in the secret worlds (2026-12-09, a light automatic check)
+
+- Checked every player puzzle (not boss boards) of hollow, atlantis, dunes, cave, rift and overdrive (about 24,000
+  clues): none blank or over 70 characters; no clue gives its answer (the few matches are substrings, like "walnut"
+  for NUT). Two puzzles had one clue for two answers and were fixed (hollow-4-v0, cave-2-v15).
+- Left as is, for you to judge: about a quarter of the clues are one word (the existing tests allow the standard ones,
+  like Wrath for IRE), and the same short clues come back often (Wrath for IRE appears 32 times in the Lava Cave's
+  puzzles, "Absolutely" for YES 31 times). Players of one world will meet them again and again. More variety would
+  need new clues written; nothing here measures how hard the worlds feel.
