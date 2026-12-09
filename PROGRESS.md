@@ -1279,8 +1279,8 @@ The user: "dont work on all of these i just know you needed these details". Do t
   Needs the user's OK for browser tests (tools/browser-test). Long 5-phase fights will make it worse.
 - **Boss difficulty order:** Lava Beast only slightly harder than the Void; the Cursed Angel clearly harder.
   (Retune after the Void's later phases are played.)
-- **Corruption rebuilds (Giant Squirrel, Atlantis):** the user answered "no" to my question about proposing mechanics for
-  them to pick; ask what the "no" meant (don't rebuild, or just decide) before starting.
+- **Corruption rebuilds (Giant Squirrel, Atlantis):** answered 2026-12-08: just decide. The user had answered "no" to proposing mechanics for
+  them to pick, and meant that the designs are ours to choose.
 - **Journey vehicles:** a camel for the Sunken Dunes and a car for Neon Overdrive (Atlantis still needs the user's picture).
 - **Supercharged Glitch:** the main menu bar must NOT really glitch (no real glitch of the menu).
 - **Friends:** removing a friend removes both people from each other's lists (needs a server-side record or a signal,
