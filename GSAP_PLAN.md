@@ -112,3 +112,25 @@ the current one doesn't do.
 
 - Whether `GSAP`'s physics plugin replaces the one-off thrown pieces in some wins. It is not for the particle field.
 - The installed GSAP (3.15) already has everything above; no new dependency is needed.
+
+## Decisions per place (2026-12-09)
+
+**Where GSAP is used today** (`grep gsap frontend/src`): `src/ultimate/view.ts` (the boss ultimates: the page's flight,
+the title and the dimming, on paused timelines moved by the game's frame clock), and two demo-only files,
+`src/demo/koGsap.ts` (the knock-out trial) and `src/demo/ultimate/conductor.ts`. Nothing in the main bundle uses it.
+
+**Cost:** `gsap.min.js` is 73 KB minified, 28 KB gzipped (measured). Each lazy script (`story`, `travel`, `heist`,
+`ultimate`) is built on its own as one file with no shared chunk, so every one that imported GSAP would carry its own
+28 KB copy; in the main bundle it would be 28 KB more for every first visit. `ultimate.js` (about 157 KB gzipped) already
+holds one copy, loaded only when a fight can use an ultimate.
+
+| Place | Decision | Reason |
+| --- | --- | --- |
+| Boss ultimates | Use (done) | Needs timelines that pause, kill and follow the frame clock; loaded only with ultimates. |
+| Boss intros, phase and knock-out scenes (`art/bosses.ts`, main bundle) | Skip for now | Phase 1 only swaps `await c.wait(...)` for timeline positions: about the same code, with +28 KB gzipped for every visitor. `cinematic-beats.test.ts` already pins the timing. Revisit with phase 2 (movement) only if the demo knock-out wins by eye. |
+| Win scenes (in the main bundle) | Skip | Same cost, and they move through CSS plus `FX` particles that GSAP wouldn't replace. |
+| Story, arrivals, heist reveals (lazy scripts) | Skip | A copy of GSAP in each script, or a shared one that doesn't exist yet. If ever wanted: one lazy `gsap.js` loaded with `U.need` and used as a global by all of them, so the cost is paid once. |
+| Thrown pieces / physics plugin | Skip | Adds size, and no scene has been measured as needing it; the particle field is not a fit. |
+| Knock-out trial (`koGsap.ts`) | Keep as a demo only | It stays out of the build until the owner chooses it by eye. |
+
+The one thing worth doing first, if this is picked up: skips (step 0 above), because it needs no GSAP at all.
