@@ -33,6 +33,8 @@ export interface Effect {
   why?: string;
   /** Seconds to add to its time, handed over once. */
   extra?(): number;
+  /** The player typed a letter (never one an ability or the boss put there). */
+  typed?(r: number, c: number, letter: string): void;
   /** The player clicked one of the things it put on screen (a plane, a window). */
   click?(id: string): void;
   /** Clues that can't be read, by word id. */
@@ -217,13 +219,14 @@ function eye({ host, happened }: Setup): Effect {
 function countdown({ host, happened }: Setup): Effect {
   let stopped = false, bonus = 0;
   const counted = new Set<string>();
-  const rights = () => openSquares(host).filter(([r, c]) => right(host, r, c)).map(([r, c]) => key(r, c));
   return {
     ...base,
-    start() { rights().forEach(k => counted.add(k)); },
-    step() {
+    start() { for (const [r, c] of openSquares(host)) if (right(host, r, c)) counted.add(key(r, c)); },
+    typed(r, c, letter) {
       // each right letter adds a second, once a square
-      for (const k of rights()) if (!counted.has(k)) { counted.add(k); bonus += 1; }
+      if (letter !== host.solution()[r]![c] || counted.has(key(r, c))) return;
+      counted.add(key(r, c));
+      bonus += 1;
     },
     word() { stopped = true; },
     extra() { const more = bonus; bonus = 0; return more; },
@@ -285,6 +288,7 @@ export const HOLES = { count: 5, every: 4 };
 function burrows({ host, random, happened }: Setup): Effect {
   const holes: Square[] = [];
   let wait = HOLES.every, count = HOLES.count;
+  let dropped: Square[] = [];
   function dig() {
     const done = completeSquares(host);
     const free = openSquares(host).filter(([r, c]) => !host.locked(r, c) && !done.has(key(r, c)) && !host.letters()[r]![c]);
@@ -293,8 +297,13 @@ function burrows({ host, random, happened }: Setup): Effect {
   return {
     ...base,
     start: dig,
+    typed(r, c) {
+      if (holes.some(h => key(...h) === key(r, c)) && !host.locked(r, c)) dropped.push([r, c]);
+    },
     step(dt) {
-      const fed = holes.filter(([r, c]) => host.letters()[r]![c] && !host.locked(r, c));
+      // (taken a moment after the key, not in the middle of it)
+      const fed = dropped.filter(([r, c]) => host.letters()[r]![c] && !host.locked(r, c));
+      dropped = [];
       if (fed.length) {
         host.set(fed.map(([r, c]) => [r, c, ""]));
         host.bossGain(fed.length);
@@ -353,21 +362,15 @@ function court({ host, random, happened, strength }: Setup): Effect {
 // ---- The Lava Beast: what you type next sets ----
 export const CASTINGS = 8, MELTS = 2;
 function iron({ host, happened }: Setup): Effect {
-  let before: string[][] = [];
   const cast = new Map<string, Square>();
   let left = CASTINGS;
   return {
     ...base,
-    start() { before = host.letters().map(row => [...row]); },
-    step() {
-      const letters = host.letters();
-      for (const [r, c] of openSquares(host)) {
-        if (letters[r]![c] && letters[r]![c] !== before[r]![c] && left > 0 && !cast.has(key(r, c)) && !host.locked(r, c)) {
-          cast.set(key(r, c), [r, c]);
-          left--;
-        }
-      }
-      before = letters.map(row => [...row]);
+    start() {},
+    typed(r, c) {
+      if (left <= 0 || cast.has(key(r, c)) || host.locked(r, c)) return;
+      cast.set(key(r, c), [r, c]);
+      left--;
     },
     word() {
       const wrong = [...cast.values()].filter(([r, c]) => !right(host, r, c)).slice(0, MELTS);
@@ -461,7 +464,7 @@ export function quarterOf(size: number, r: number, c: number): number {
   const half = Math.floor(size / 2), side = (n: number) => (n < half ? 0 : n >= size - half ? 1 : -1);
   return side(r) < 0 || side(c) < 0 ? -1 : side(r) * 2 + side(c);
 }
-function bigtop({ random, happened }: Setup): Effect {
+function bigtop({ host, random, happened }: Setup): Effect {
   const places = [0, 1, 2, 3];
   const away = () => places.filter((p, q) => p !== q).length;
   return {
@@ -481,7 +484,11 @@ function bigtop({ random, happened }: Setup): Effect {
     places: () => places,
     over: () => away() === 0,
     left: () => away() / 4,
-    marks: () => [],
+    // a numbered flag on each quarter that's away
+    marks: () => places.flatMap((p, q) => {
+      const flag = p === q ? undefined : openSquares(host).find(([r, c]) => quarterOf(host.size, r, c) === q);
+      return flag ? [{ kind: "flag" + (q + 1), cells: [flag] }] : [];
+    }),
     chip: () => `🎪 Quarters Away ×${away()}`,
   };
 }
@@ -514,7 +521,7 @@ function belt({ host, happened }: Setup): Effect {
     shifts: () => shifts,
     over: () => home.size === host.size,
     left: () => 1 - home.size / host.size,
-    marks: () => [],
+    marks: () => [{ kind: "belt", cells: openSquares(host).filter(([r]) => !home.has(r)) }],
     chip: () => (jammed > 0 ? `⚙️ Belt Jammed ${Math.ceil(jammed)}s` : "⚙️ Belt Running"),
   };
 }

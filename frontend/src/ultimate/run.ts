@@ -27,7 +27,8 @@ export interface View {
   stopped(): void;
   land(effect: Effect): void;
   /** While it lasts: the marks, and how much of it stands. */
-  draw(effect: Effect): void;
+  /** left: whole seconds still to run. */
+  draw(effect: Effect, left: number): void;
   happened(h: Happening): void;
   /** It's over; what it drew goes. */
   end(): void;
@@ -59,6 +60,8 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
     go("after");
   }
 
+  const draw = () => view.draw(effect!, Math.ceil(lasts - t));
+
   function land() {
     const make = EFFECTS[entry.kind]!;
     // each torn line took a third of it
@@ -69,7 +72,7 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
     effect.start();
     view.land(effect);
     host.notice(entry.icon, entry.name, torn ? "Weakened" : "", "bad");
-    view.draw(effect);
+    draw();
   }
 
   return {
@@ -110,7 +113,7 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
           longer();                                 // (the court's sentence comes after its trial)
         }
         if (t >= lasts || effect!.over()) quiet();
-        else view.draw(effect!);
+        else draw();
       } else if (t >= TIMES.after) {
         go("spent");
       }
@@ -137,9 +140,12 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
       } else if (state === "active") {
         effect!.word(word);
         if (effect!.over()) quiet();
-        else view.draw(effect!);
+        else draw();
       }
     },
+
+    /** You typed a letter. */
+    typed(r: number, c: number, letter: string) { if (state === "active") effect!.typed?.(r, c, letter); },
 
     blocks: (r: number, c: number) => state === "active" && effect!.blocks(r, c),
     why: () => effect?.why ?? "",

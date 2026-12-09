@@ -17,6 +17,10 @@ export interface Host {
   /** Puts letters on your board ("" erases). What it takes is marked by the fight, like any boss move. */
   set(list: [number, number, string][]): void;
   cell(r: number, c: number): Element | null;
+  /** A word's line in the clue lists, the bar that shows the clue you're on, and that word's id. */
+  clue(id: string): Element | null;
+  clueBar(): Element | null;
+  current(): string | null;
   /** The square your cursor rests in. */
   cursor(): Square;
   /** The boss writes letters on its own board. */

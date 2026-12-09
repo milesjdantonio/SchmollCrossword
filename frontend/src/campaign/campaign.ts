@@ -2578,6 +2578,9 @@ export function startCampaign() {
         locked: (r, c) => Game.isLocked(r, c),
         set: list => { if (list.length) Game.setLetters(list); },
         cell: (r, c) => Game.cellEl(r, c),
+        clue: id => { for (const [e, li] of Game.state.clueItems) if (e.direction + e.number === id) return li; return null; },
+        clueBar: () => document.getElementById("clue-bar"),
+        current: () => { const e = currentMyEntry(); return e ? e.direction + e.number : null; },
         cursor: () => [Game.state.row, Game.state.col],
         bossGain: n => { bossGain(n); drawFight(); },
         bossLose: n => { bossLose(n); drawFight(); },
@@ -2585,6 +2588,7 @@ export function startCampaign() {
         notice: (icon, title, sub, tone) => notice(icon, title, sub, tone, 3200),
         tore: () => Achievements.announce(Achievements.campaign({ toreAPage: true }))
     });
+    Bus.on("type", ({ row, col, letter }) => { if (fightOn() && fight.ult) fight.ult.typed(row, col, letter); });
     // Backspace takes the letter under the cursor, or if that square is empty, the one before it
     function ultimateKeeps(f) {
         const g = Game.state;

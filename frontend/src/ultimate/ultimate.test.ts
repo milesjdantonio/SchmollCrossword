@@ -35,6 +35,9 @@ function board() {
       }
     },
     cell: (r, c) => cells[r]![c]!,
+    clue: () => null,
+    clueBar: () => null,
+    current: () => null,
     cursor: () => cursor,
     bossGain: n => { bossGot += n; },
     bossLose: n => { bossLost += n; },
@@ -95,6 +98,7 @@ describe("the ultimates still to be drawn", () => {
     lost.toLand();
     lost.letters[1]![1] = "Q";
     lost.letters[0]![0] = "C";                       // right: a second more
+    lost.run.typed(0, 0, "C");
     lost.pass(ULTIMATES.arcade!.seconds + 0.2);
     expect(lost.run.state).toBe("active");
     lost.pass(1);
@@ -128,9 +132,13 @@ describe("the ultimates still to be drawn", () => {
     const holes = r.marks("hole");
     expect(holes).toHaveLength(HOLES.count);
     const [a, b] = holes[0]!;
+    const [d, e] = holes[1]!;
+    r.letters[d]![e] = "Z";                           // not typed (an ability's letter): it stays
     r.letters[a]![b] = "Z";
+    r.run.typed(a, b, "Z");
     r.pass(0.1);
     expect(r.letters[a]![b]).toBe("");
+    expect(r.letters[d]![e]).toBe("Z");
     expect(r.board.bossGot).toBe(1);
   });
 
@@ -154,8 +162,8 @@ describe("the ultimates still to be drawn", () => {
   it("Cast in Iron: the next letters set, and a word melts two wrong ones", () => {
     const r = trial("cave");
     r.toLand();
-    for (let c = 0; c < 5; c++) r.letters[0]![c] = "Z";
-    for (let c = 0; c < 5; c++) r.letters[1]![c] = "Z";
+    r.letters[2]![0] = "Z";                           // put there, not typed: never cast
+    for (const a of [0, 1]) for (let c = 0; c < 5; c++) { r.letters[a]![c] = "Z"; r.run.typed(a, c, "Z"); }
     r.pass(0.1);
     const set = () => openSquares(r.host).filter(([a, b]) => r.run.blocks(a, b)).length;
     expect(set()).toBe(CASTINGS);
