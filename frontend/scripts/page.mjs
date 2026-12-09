@@ -71,6 +71,7 @@ const EFFECTS = {
     "js/corruption.js": "window.Corruption = window.__slots.startCorruption();",
     "js/corruption-dunes.js": "window.__slots.startCorruptionDunes();",
     "js/corruption-hollow.js": "window.__slots.startCorruptionHollow();",
+    "js/corruption-atlantis.js": "window.__slots.startCorruptionAtlantis();",
     "js/corruption-cave.js": "window.__slots.startCorruptionCave();",
     "js/corruption-overdrive.js": "window.__slots.startCorruptionOverdrive();",
     "js/worlds.js": "window.Worlds = window.__slots.startWorlds();",

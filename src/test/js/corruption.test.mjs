@@ -53,8 +53,8 @@ test("every trick type can be started and finished", () => {
     }
 });
 
-// Kinds of trick and spell that more than one world still uses. Take one out when a world gets its own; never add one.
-const SHARED = { tricks: ["chain", "dim", "drift", "glare"], spells: ["corrupt", "erase", "scramble"] };
+// No kind of trick or spell belongs to more than one world.
+const SHARED = { tricks: [], spells: [] };
 for (const what of ["tricks", "spells"]) {
     test(`no new ${what} are shared between worlds`, () => {
         const shared = [...new Set(WORLDS.flatMap(w => [...W[w][what]]))].filter(t => WORLDS.filter(w => W[w][what].has(t)).length > 1).sort();

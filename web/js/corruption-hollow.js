@@ -364,7 +364,7 @@ Corruption.extend(kit => {
     // ---- the seep: a letter tumbles to an empty square diagonally below, or off the bottom of the page ----
     const seeps = {
         tumble() {
-            const size = g().puzzle.size, empty = new Set(kit.emptyCells().filter(([r, c]) => !kit.blockAt(r, c)).map(([r, c]) => key(r, c)));
+            const size = g().puzzle.size, empty = new Set(kit.emptyCells().map(([r, c]) => key(r, c)));
             const falls = kit.looseCells().flatMap(([r, c]) => [-1, 1].filter(d => empty.has(key(r + 1, c + d))).map(d => ({ r, c, y: r + 1, x: c + d })));
             const fall = falls.length ? U.pick(falls) : null;
             const loose = kit.looseCells(), low = loose.filter(([r]) => r === size - 1);

@@ -16,6 +16,7 @@ export { startBoardShows } from "./board-shows";
 export { startCorruption } from "./corruption";
 export { startCorruptionDunes } from "./corruption-dunes";
 export { startCorruptionHollow } from "./corruption-hollow";
+export { startCorruptionAtlantis } from "./corruption-atlantis";
 export { startCorruptionCave } from "./corruption-cave";
 export { startCorruptionOverdrive } from "./corruption-overdrive";
 export { startWorlds } from "./worlds";

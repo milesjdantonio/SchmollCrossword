@@ -338,7 +338,7 @@ Corruption.extend(kit => {
     const seeps = {
         stutter() {
             const p = g().puzzle, loose = kit.looseCells();
-            const empty = new Set(kit.emptyCells().filter(([r, c]) => !kit.blockAt(r, c)).map(([r, c]) => key(r, c)));
+            const empty = new Set(kit.emptyCells().map(([r, c]) => key(r, c)));
             const pairs = loose.flatMap(([r, c]) => [[r, c + 1], [r + 1, c]].filter(([y, x]) => empty.has(key(y, x)) && p.solution[y][x] !== g().letters[r][c]).map(to => [[r, c], to]));
             if (!pairs.length) {                                    // a full page: it types over the next letter instead
                 const mine = new Set(loose.map(([r, c]) => key(r, c)));
