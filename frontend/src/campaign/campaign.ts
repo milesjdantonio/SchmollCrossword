@@ -2487,6 +2487,8 @@ export function startCampaign() {
     // least 15%, so the first few letters don't set it off)
     const RAGE_RATIO = 2.5, RAGE_FLOOR = 0.15;
     const CALM_WORDS = 2, CALM_SECONDS = 20;
+    // an enraged late boss's second, chained move never warns for less than this (phases 3-5 of a 15th-world boss would give 1.1 s, less than a word takes)
+    const CHAIN_WINDUP_MIN = 1.4;
     const RAGE_COOLDOWN = 0.65;                    // an enraged boss's attack cooldown: 35% shorter
     // the time between attacks in each phase, against phase 1 (the Void's 5th phase: about 8 s, 5.5 s enraged)
     const PHASE_PACE = [1, 1, 0.86, 0.74, 0.64, 0.56];
@@ -4152,7 +4154,7 @@ export function startCampaign() {
         f.pending = forced || moves[i];
         f.pendingChained = chained;
         // Silent Wings: the next attack comes with (almost) no warning
-        f.windup = f.ambush ? 0.4 : f.th.windup * (chained ? 0.7 : 1) * (f.buff.firewall > 0 ? 2 : 1);
+        f.windup = f.ambush ? 0.4 : Math.max(f.th.windup * (chained ? 0.7 : 1), chained ? CHAIN_WINDUP_MIN : 0) * (f.buff.firewall > 0 ? 2 : 1);
         f.ambush = false;
         f.windupMax = f.windup;
         const kind = f.pending.kind;
