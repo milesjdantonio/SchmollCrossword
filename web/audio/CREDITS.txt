@@ -166,7 +166,7 @@ The Junkala packs' songs (2026-12-04, the user's picks) loop whole, from their f
   level-snow-4.mp3         Childhood Friends                            Juhani Junkala (SubspaceAudio)  jrpg-pack-4-calm
   level-rain-1.mp3         Smol Jazzy Beat                              Spring Spring              smol-jazzy-beat
   level-rain-2.mp3         Jazz                                         Umplix                     jazz-2
-  level-rain-3.mp3         "Night on the Docks (Sax)"                   Kevin MacLeod (incompetech.com)  CC-BY 4.0, isrc=USUAN1100137
+  level-rain-3.mp3         Coffee House Bump                            OatCog                     coffee-house-bump
   level-rain-4.mp3         Blue Rain                                    Pro Sensory                blue-rain
   level-sky-1.mp3          Summer Memories                              Juhani Junkala (SubspaceAudio)  jrpg-pack-4-calm
   level-sky-2.mp3          Napping On A Cloud                           congusbongus               napping-on-a-cloud
