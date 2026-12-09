@@ -197,7 +197,7 @@ for (const [site, base] of [["old", OLD], ["new", NEW]]) {
                 // Home readies the campaign when idle, so how many boss pictures were drawn before these screens is a matter of timing
                 if (markup && (name === "story-book" || name === "collection-icons" || name === "used-tab")) markup = markup.replace(/bz[0-9]+-/g, "bz-");
                 // the hero pictures are numbered too, by how many were drawn before
-                if (markup && (name === "scene-travel" || name === "used-tab")) markup = markup.replace(/hero[0-9]+/g, "hero");
+                if (markup && (name === "scene-travel" || name === "used-tab" || name.startsWith("hero-"))) markup = markup.replace(/hero[0-9]+/g, "hero");
                 // a held scene keeps its last landing's jolt: the camera sits a few random pixels off
                 if (markup && name.startsWith("scene-")) markup = markup.replace(/(data-k=cam .*) translate\([^)]*\)$/m, "$1 translate(shaken)");
                 await b.shot(`${name}-${size}-${site}`);

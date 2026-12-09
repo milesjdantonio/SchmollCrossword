@@ -333,6 +333,7 @@ export function startCampaign() {
     const view = $("#campaign-view"), stage = $("#cm-stage"), stopsEl = $("#cm-stops"), heroLayer = $("#cm-hero-layer");
     const pageEl = $("#cm-detail"), medalEl = $("#cm-medal");
     const phone = matchMedia("(max-width: 760px)");
+    const wide = matchMedia("(min-width: 1000px)");
     const icon = U.icon;
     let staged = false;                         // the stage has been drawn at least once
     // Where the five stops stand, in % of the island's top: the road starts at the near edge and winds back to the
@@ -823,6 +824,19 @@ export function startCampaign() {
     }
     const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
     let moveShown = 0;                          // which of a boss's moves is explained on its page
+    // what doesn't fit even in two columns is drawn a little smaller
+    function fitPage() {
+        const body = pageEl.querySelector(".ws-p-body"), spread = body && body.querySelector(".dk-spread");
+        if (!spread) return;
+        spread.style.zoom = "";
+        const css = getComputedStyle(body), room = body.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom), need = spread.offsetHeight;
+        if (room <= 0 || need <= room) return;
+        // (smaller letters also mean wider lines and fewer of them, so shrink a step at a time and stop when it fits)
+        for (let z = 0.97; z > 0.64 && body.scrollHeight > body.clientHeight + 1; z -= 0.03) spread.style.zoom = z.toFixed(2);
+    }
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => fitPage()).observe(pageEl);
+    wide.addEventListener("change", () => { if (onStage()) drawPage(); });
+
     function drawPage() {
         const si = data.section, s = map[si], w = Worlds.byId[s.world], l = data.sel, boss = l === 5, rec = record(si, l), open = unlocked(si, l);
         const d = s.levels[l - 1], size = sizeOf(s, l), b = bossOf(s.world), won = cleared(si, 5);
@@ -875,6 +889,20 @@ export function startCampaign() {
         const line = typeof Companions !== "undefined" && (boss ? Companions.boss(s.world, "before") : Companions.level(s.world, l));
         if (w.mascot && line) body.append(U.el("figure", { class: "dk-note" }, portrait(s.world), U.el("figcaption", {}, U.el("b", { text: w.mascot.name }), U.el("q", { text: line }))));
 
+        // a boss's page on a wide screen: two columns side by side, so all of it is there without scrolling
+        const spread = boss && wide.matches;
+        if (spread) {
+            const left = U.el("div", { class: "dk-col" }), right = U.el("div", { class: "dk-col" });
+            let to = left;
+            for (const node of [...body.children]) {
+                if (node.matches(".dk-sub, .eb-goals")) to = right;
+                (node.matches(".dk-note") ? left : to).append(node);
+            }
+            body.append(U.el("div", { class: "dk-spread" }, left, right));
+        }
+        pageEl.classList.toggle("spread", spread);
+        document.documentElement.classList.toggle("cm-spread", spread);
+
         const foot = U.el("div", { class: "ws-p-go" });
         if (boss && open) foot.append(loadoutBox(s.world, drawPage));
         const why = !open ? (!sectionOpen(si) ? `Beat ${bossOf(map[si - 1].world).name} First` : `Clear Level ${prevLevel(si, l)} First`) : "";
@@ -886,6 +914,7 @@ export function startCampaign() {
         pageEl.replaceChildren(body, foot);
         pageEl.classList.toggle("is-boss", boss);
         body.scrollTop = keepTop;
+        fitPage();
     }
     // pick a stop of the world on stage; picking the one that's already open plays it
     function pickLevel(l, fromStage = false) {
@@ -908,7 +937,7 @@ export function startCampaign() {
     // The secret worlds: five hidden places, each branching off a world, opened by beating that world's boss.
     // Nothing says they exist before that. The Celestial Rift (off Deep Space) tears open the moment the Void falls.
     // In the other four, the beaten boss's page never reaches the book: the secret world's boss takes it (the scenes
-    // are in heist.js) and holds it until beaten. A gate to the secret world then stands on the parent island, and it
+    // are in heist.js) and holds it until beaten. A way into the secret world then shows on the parent island, and it
     // has an island of its own in the Atlas. data.heists: { id: true } the theft has been seen;
     // data.visited: { world: true } its arrival scene has been.
     // ---------------------------------------------------------------------------------------------
@@ -919,8 +948,86 @@ export function startCampaign() {
         { id: "cave", parent: "volcano", world: "cave", name: "The Lava Cave", boss: "The Lava Beast", color: "#d9481f", },
         { id: "rift", parent: "space", world: "rift", name: "The Celestial Rift", boss: "The Cursed Angel", color: "#9b6bff", }
     ];
-    const INK2 = "#2b2233";
-    const gateArt = sec => `<svg viewBox="-38 -86 76 90"><path d="M-32 0V-48a32 32 0 0 1 64 0V0z" fill="${sec.color}" stroke="${INK2}" stroke-width="3" stroke-linejoin="round"/><path d="M-21 0V-46a21 21 0 0 1 42 0V0z" fill="#150a22"/><text y="-18" text-anchor="middle" font-size="32" font-weight="900" fill="#ffd66b" font-family="Georgia, serif">?</text></svg>`;
+    // Each secret world's way in, drawn as part of its parent's island. Moving parts carry wy- classes (campaign.css).
+    const WAYS = {
+        hollow: `<svg viewBox="0 0 160 170" aria-hidden="true">
+<defs><radialGradient id="way-hol-in"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#d98a2a"/><stop offset="1" stop-color="#2a1406"/></radialGradient></defs>
+<ellipse cx="80" cy="162" rx="66" ry="7" fill="#000" opacity=".22"/>
+<circle cx="36" cy="52" r="28" fill="#b9621f" stroke="#3a2412" stroke-width="2.5"/><circle cx="122" cy="50" r="30" fill="#a8501c" stroke="#3a2412" stroke-width="2.5"/><circle cx="80" cy="34" r="33" fill="#d1842b" stroke="#3a2412" stroke-width="2.5"/>
+<path d="M44 160 Q58 150 54 116 Q50 82 38 58 L58 66 Q62 46 74 38 L82 60 Q92 42 108 36 L106 64 L128 56 Q108 82 106 118 Q104 150 118 160 L98 156 L92 164 L80 155 L68 164 L62 155Z" fill="#8a5a2b" stroke="#3a2412" stroke-width="3" stroke-linejoin="round"/>
+<path d="M62 78 Q66 100 62 150 M98 76 Q92 96 97 148 M74 66 Q72 74 74 82 M88 144 v10" fill="none" stroke="#5c3a1a" stroke-width="3" stroke-linecap="round"/>
+<path d="M80 86 Q102 90 100 118 Q99 142 80 143 Q60 142 60 118 Q59 90 80 86Z" fill="url(#way-hol-in)" stroke="#3a2412" stroke-width="4"/>
+<path d="M60 112 Q62 82 80 82 Q99 82 101 112" fill="none" stroke="#b98a4e" stroke-width="5" stroke-linecap="round"/>
+<g class="wy-glow" fill="#fff3bd"><path d="M71 108 q5 -5 9 0 q-4 3 -9 0Z M86 108 q5 -5 9 0 q-5 3 -9 0Z"/></g>
+<g stroke="#3a2412" stroke-width="2"><path d="M70 136 q-6 8 0 14 q6 -6 0 -14Z" fill="#c8892f"/><path d="M63 138 q7 -8 14 0Z" fill="#6b4320"/></g>
+<circle cx="22" cy="70" r="15" fill="#d1842b" stroke="#3a2412" stroke-width="2.5"/><circle cx="138" cy="72" r="14" fill="#d1842b" stroke="#3a2412" stroke-width="2.5"/><circle cx="58" cy="26" r="17" fill="#e39b3a" stroke="#3a2412" stroke-width="2.5"/><circle cx="104" cy="28" r="16" fill="#e39b3a" stroke="#3a2412" stroke-width="2.5"/>
+<g class="wy-fall" fill="#e39b3a" stroke="#3a2412" stroke-width="1"><path d="M28 88 q10 0 10 10 q-10 0 -10 -10Z"/><path d="M130 94 q-9 2 -8 11 q10 -1 8 -11Z"/></g>
+<g class="wy-twinkle" fill="#fff6a8"><circle cx="46" cy="104" r="2.4"/><circle cx="116" cy="122" r="2"/><circle cx="108" cy="90" r="1.6"/><circle cx="40" cy="132" r="1.8"/></g>
+</svg>`,
+        atlantis: `<svg viewBox="0 0 200 150" aria-hidden="true">
+<defs><radialGradient id="way-atl-air"><stop offset="0" stop-color="#bff7ff" stop-opacity=".9"/><stop offset="1" stop-color="#1f8fb8" stop-opacity="0"/></radialGradient>
+<linearGradient id="way-atl-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd3de"/><stop offset="1" stop-color="#12557e"/></linearGradient></defs>
+<ellipse class="wy-glow" cx="100" cy="76" rx="96" ry="70" fill="url(#way-atl-air)"/>
+<ellipse cx="100" cy="120" rx="86" ry="24" fill="#1b6f97" stroke="#14455c" stroke-width="2.5"/>
+<g class="wy-city">
+<path d="M40 118 V70 h16 V118Z" fill="#9fd9d2" stroke="#14455c" stroke-width="2"/><path d="M38 71 L48 52 L58 71Z" fill="#f3c64e" stroke="#14455c" stroke-width="2" stroke-linejoin="round"/><rect x="46" y="80" width="4" height="9" rx="2" fill="#fff2a8"/><path d="M144 118 V62 h17 V118Z" fill="#9fd9d2" stroke="#14455c" stroke-width="2"/><path d="M142 63 L152 44 L163 63Z" fill="#f3c64e" stroke="#14455c" stroke-width="2" stroke-linejoin="round"/><rect x="150" y="72" width="4" height="9" rx="2" fill="#fff2a8"/><path d="M58 118 V92 h12 V118Z" fill="#9fd9d2" stroke="#14455c" stroke-width="2"/><path d="M56 93 L64 74 L72 93Z" fill="#f3c64e" stroke="#14455c" stroke-width="2" stroke-linejoin="round"/><rect x="62" y="102" width="4" height="9" rx="2" fill="#fff2a8"/><path d="M128 118 V88 h13 V118Z" fill="#9fd9d2" stroke="#14455c" stroke-width="2"/><path d="M126 89 L134 70 L143 89Z" fill="#f3c64e" stroke="#14455c" stroke-width="2" stroke-linejoin="round"/><rect x="132" y="98" width="4" height="9" rx="2" fill="#fff2a8"/>
+<path d="M70 118 V78 h60 v40Z" fill="#c9efe8" stroke="#14455c" stroke-width="2.5"/>
+<path d="M66 78 Q100 26 134 78Z" fill="#f3c64e" stroke="#14455c" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M82 74 Q92 46 100 52 M100 52 Q112 54 118 74 M100 52 V77" fill="none" stroke="#fff2a8" stroke-width="2"/>
+<path d="M100 52 V30 M91 24 v7 q0 6 9 6 q9 0 9 -6 v-7 M100 22 v14" fill="none" stroke="#14455c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M100 52 V30 M91 24 v7 q0 6 9 6 q9 0 9 -6 v-7 M100 22 v14" fill="none" stroke="#ffe27a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="74" y="86" width="6" height="30" fill="#eafaf6" stroke="#14455c" stroke-width="1.5"/><rect x="86" y="86" width="6" height="30" fill="#eafaf6" stroke="#14455c" stroke-width="1.5"/><rect x="108" y="86" width="6" height="30" fill="#eafaf6" stroke="#14455c" stroke-width="1.5"/><rect x="120" y="86" width="6" height="30" fill="#eafaf6" stroke="#14455c" stroke-width="1.5"/>
+<path d="M93 118 V98 a7 7 0 0 1 14 0 V118Z" fill="#fff2a8" stroke="#14455c" stroke-width="2"/>
+</g>
+<path d="M14 120 Q20 146 100 146 Q180 146 186 120 Q166 130 143 120 Q122 110 100 120 Q78 130 57 120 Q34 110 14 120Z" fill="url(#way-atl-sea)" stroke="#14455c" stroke-width="2.5" stroke-linejoin="round"/>
+<g class="wy-wave" fill="none" stroke="#e6feff" stroke-width="2.4" stroke-linecap="round"><path d="M34 128 q10 -6 20 0 t20 0"/><path d="M112 136 q10 -6 20 0 t20 0"/><path d="M80 126 q8 -5 16 0 t16 0"/></g>
+<g class="wy-rise" fill="none" stroke="#e6feff" stroke-width="1.5"><circle cx="30" cy="104" r="4"/><circle cx="170" cy="96" r="3"/><circle cx="162" cy="112" r="5"/><circle cx="42" cy="88" r="2.4"/></g>
+</svg>`,
+        dunes: `<svg viewBox="0 0 180 150" aria-hidden="true">
+<defs><radialGradient id="way-dun-pit"><stop offset="0" stop-color="#1c0e04"/><stop offset=".45" stop-color="#5a3712"/><stop offset="1" stop-color="#e3ab55"/></radialGradient></defs>
+<ellipse cx="90" cy="116" rx="86" ry="31" fill="#e8b862" stroke="#7a4a18" stroke-width="2.5"/>
+<ellipse cx="90" cy="117" rx="66" ry="23" fill="url(#way-dun-pit)"/>
+<g fill="none" stroke="#fbe0a4" stroke-width="2" stroke-linecap="round" class="wy-twinkle"><path d="M34 116 Q40 134 78 138"/><path d="M146 114 Q138 98 104 95"/><path d="M52 112 Q60 101 82 100"/><path d="M128 122 Q116 132 94 132"/></g>
+<g class="wy-bob" stroke="#7a4a18" stroke-width="2.5" stroke-linejoin="round">
+<path d="M60 118 L88 38 L104 40 L128 116 Q94 128 60 118Z" fill="#d99b45"/>
+<path d="M96 40 L128 116 Q112 121 96 121Z" fill="#b9782c"/>
+<path d="M88 38 L96 22 L104 40Z" fill="#ffd95e"/>
+<path d="M80 62 h31 M73 82 h44 M67 100 h56" fill="none" stroke-width="1.6"/>
+<path d="M85 118 V96 a9 9 0 0 1 18 0 V119Z" fill="#2a1406"/>
+</g>
+<g class="wy-glow" fill="#7ff0e0"><circle cx="94" cy="100" r="3"/><circle cx="96" cy="28" r="3.5" fill="#fff6c0"/></g>
+<g fill="#cf9440" stroke="#7a4a18" stroke-width="2" stroke-linejoin="round"><path d="M24 118 L18 72 L32 68 L34 80 L40 117Z"/><path d="M17 72 l-2 -8 l18 -4 l1 8Z"/><path d="M144 116 L150 84 L160 88 L164 83 L162 118Z"/></g>
+<path d="M4 118 Q20 150 90 148 Q160 150 176 118 Q156 138 90 139 Q24 138 4 118Z" fill="#f0c775" stroke="#7a4a18" stroke-width="2.5" stroke-linejoin="round"/>
+<g class="wy-sink" fill="#fff0c4"><circle cx="58" cy="108" r="1.8"/><circle cx="124" cy="108" r="1.6"/><circle cx="70" cy="126" r="1.5"/><circle cx="112" cy="126" r="1.9"/><circle cx="48" cy="120" r="1.4"/></g>
+</svg>`,
+        cave: `<svg viewBox="0 0 180 150" aria-hidden="true">
+<defs><radialGradient id="way-cav-in" cx=".5" cy=".9" r=".9"><stop offset="0" stop-color="#fff3a0"/><stop offset=".35" stop-color="#ff7a1f"/><stop offset=".75" stop-color="#7a1606"/><stop offset="1" stop-color="#1a0503"/></radialGradient></defs>
+<g class="wy-rise" fill="#8a7a78" opacity=".55"><circle cx="76" cy="30" r="10"/><circle cx="90" cy="18" r="13"/><circle cx="104" cy="32" r="8"/></g>
+<ellipse cx="90" cy="138" rx="82" ry="10" fill="#000" opacity=".25"/>
+<path d="M6 138 L22 92 L34 100 L46 54 L64 62 L82 30 L98 46 L116 36 L130 70 L148 64 L156 104 L170 112 L176 138Z" fill="#4a2c2a" stroke="#1c0c0a" stroke-width="3" stroke-linejoin="round"/>
+<path d="M46 54 L52 90 L22 92 M82 30 L80 62 L64 62 M116 36 L112 66 L130 70 M148 64 L136 100 L156 104" fill="none" stroke="#6e4440" stroke-width="3" stroke-linejoin="round"/>
+<path d="M48 138 Q44 80 90 70 Q136 80 132 138Z" fill="url(#way-cav-in)" stroke="#1c0c0a" stroke-width="3.5"/>
+<path d="M60 92 l6 17 l5 -22 l7 14 l6 -25 l8 22 l7 -19 l6 24 l7 -15 l4 18 L122 92 Q108 72 90 72 Q70 74 60 92Z" fill="#33191a" stroke="#1c0c0a" stroke-width="2" stroke-linejoin="round"/>
+<g class="wy-glow"><path d="M70 138 Q78 122 90 126 Q104 121 112 138 L128 148 Q106 143 100 150 Q90 141 76 149 Q70 142 52 147Z" fill="#ff8a1f"/><path d="M80 137 Q90 129 101 137 Q96 144 88 142Z" fill="#ffe36a"/></g>
+<path class="wy-glow" d="M34 100 l7 13 l-5 9 l8 12 M148 78 l-7 15 l6 8 l-4 14" fill="none" stroke="#ff7a1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wy-embers" fill="#ffd04a"><circle cx="72" cy="118" r="2"/><circle cx="104" cy="124" r="2.4"/><circle cx="90" cy="108" r="1.6"/><circle cx="112" cy="106" r="1.4"/></g>
+</svg>`,
+        rift: `<svg viewBox="0 0 200 150" aria-hidden="true">
+<defs><radialGradient id="way-rift-air"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".45" stop-color="#b58bff" stop-opacity=".6"/><stop offset="1" stop-color="#6b3fd0" stop-opacity="0"/></radialGradient>
+<radialGradient id="way-rift-ray" gradientUnits="userSpaceOnUse" cx="100" cy="74" r="92"><stop offset=".2" stop-color="#ffe9a6" stop-opacity=".6"/><stop offset="1" stop-color="#ffe9a6" stop-opacity="0"/></radialGradient>
+<linearGradient id="way-rift-deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12052e"/><stop offset=".55" stop-color="#3b1670"/><stop offset="1" stop-color="#0b0220"/></linearGradient></defs>
+<ellipse class="wy-glow" cx="100" cy="74" rx="96" ry="74" fill="url(#way-rift-air)"/>
+<g class="wy-rays" fill="url(#way-rift-ray)"><path d="M100 74 L198 69 L198 79Z"/><path d="M100 74 L186 110 L179 118Z"/><path d="M100 74 L147 139 L134 143Z"/><path d="M100 74 L93 148 L79 146Z"/><path d="M100 74 L41 133 L31 126Z"/><path d="M100 74 L8 100 L4 90Z"/><path d="M100 74 L4 58 L8 48Z"/><path d="M100 74 L31 22 L41 15Z"/><path d="M100 74 L79 2 L93 0Z"/><path d="M100 74 L134 5 L147 9Z"/><path d="M100 74 L179 30 L186 38Z"/></g>
+<path d="M128 6 L119 28 L128 36 L115 50 L126 62 L110 72 L116 88 L100 94 L102 112 L88 116 L72 144 L77 118 L72 108 L84 96 L74 84 L90 74 L84 62 L100 52 L96 40 L112 32 Z" fill="url(#way-rift-deep)" stroke="#ffd66b" stroke-width="7" stroke-linejoin="round"/>
+<path d="M128 6 L119 28 L128 36 L115 50 L126 62 L110 72 L116 88 L100 94 L102 112 L88 116 L72 144 L77 118 L72 108 L84 96 L74 84 L90 74 L84 62 L100 52 L96 40 L112 32 Z" fill="none" stroke="#fffaf0" stroke-width="2.4" stroke-linejoin="round"/>
+<g class="wy-twinkle" fill="#fff"><circle cx="98" cy="86" r="1.4"/><circle cx="108" cy="83" r="0.8"/><circle cx="99" cy="80" r="1.4"/><circle cx="101" cy="84" r="1"/><circle cx="102" cy="78" r="1"/><circle cx="106" cy="83" r="0.8"/><circle cx="95" cy="55" r="0.8"/><circle cx="95" cy="64" r="0.8"/><circle cx="108" cy="83" r="1"/><circle cx="94" cy="86" r="1.4"/><circle cx="97" cy="103" r="0.8"/><circle cx="105" cy="90" r="0.8"/></g>
+<g class="wy-glow"><path d="M116 34 Q106 76 82 122 Q96 74 116 34Z" fill="#fff3c4"/><circle cx="101" cy="74" r="4.5" fill="#fffaf0" opacity=".9"/></g>
+<path d="M84 62 L60 52 L46 58 M116 88 L140 96 L152 90 M128 36 L148 30 L156 36 M72 108 L54 114 L48 128" fill="none" stroke="#ffe9a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wy-bob" fill="#d9c4ff" stroke="#fffaf0" stroke-width="1.4" stroke-linejoin="round"><path d="M44 30 L54 22 L52 38Z"/><path d="M154 40 L168 46 L156 56Z"/><path d="M146 116 L158 122 L146 132Z"/></g>
+<g class="wy-bob late" fill="#d9c4ff" stroke="#fffaf0" stroke-width="1.4" stroke-linejoin="round"><path d="M36 92 L48 96 L38 108Z"/><path d="M62 18 L72 14 L70 26Z"/></g>
+<g class="wy-fall"><path d="M52 66 q10 -3 14 8 q-11 2 -14 -8Z" fill="#fff"/><path d="M146 58 q-4 11 -14 10 q3 -11 14 -10Z" fill="#2a1646"/></g>
+</svg>`
+    };
     const built = sec => !!(sec.world && Worlds.byId[sec.world] && full && full.some(s => s.world === sec.world));
     const secretOf = si => (map && map[si] ? SECRETS.find(s => s.parent === map[si].world && built(s)) || null : null);
     // a world whose boss is beaten but whose secret world hasn't been started yet: the Atlas shows it in gold, its
@@ -981,28 +1088,16 @@ export function startCampaign() {
         return true;
     }
     const foundSecrets = () => SECRETS.filter(s => built(s) && secretOpen(s.world) && map && map.some(m => m.world === s.parent));
-    const gatesEl = U.el("div", { class: "ws-stops ws-gates" });
-    plane.append(gatesEl);
-    // a place on the island away from the road
-    function freeSpot(si) {
-        const r = U.rng(si * 977 + 3), pts = spots(si), road = [];
-        for (let u = 0; u <= pts.length - 1; u += 0.1) road.push(roadPoint(pts, u));
-        for (let tries = 0; tries < 300; tries++) {
-            const x = 8 + r() * 84, y = 18 + r() * 70;
-            if (Math.hypot(x - 50, y - 50) < 44 && !road.some(p => Math.hypot(p[0] - x, p[1] - y) < 19)) return [x, y];
-        }
-        return [84, 60];
-    }
-    const placeAt = (node, [x, y]: any) => { node.style.setProperty("--x", x.toFixed(1) + "%"); node.style.setProperty("--y", y.toFixed(1) + "%"); };
-    // the gate to this island's secret world, once it's open
+    const aloftEl = U.el("div", { class: "ws-aloft" });
+    isle.append(aloftEl);
+    // the way into this island's secret world, once it's open
     function drawGate() {
-        gatesEl.replaceChildren();
+        aloftEl.replaceChildren();
         const si = data.section, sec = secretOf(si);
         if (!sec || !secretOpen(sec.world)) return;
-        const gate = U.el("button", { type: "button", class: "ws-gate", "aria-label": `Enter ${sec.name}`, html: gateArt(sec), onclick: () => enterSecret(sec) });
+        const gate = U.el("button", { type: "button", class: `ws-gate ws-way-${sec.id}`, "aria-label": `Enter ${sec.name}`, html: WAYS[sec.id], onclick: () => enterSecret(sec) });
         gate.append(U.el("span", { class: "ws-gate-name", text: sec.name }));
-        placeAt(gate, freeSpot(si));
-        gatesEl.append(gate);
+        aloftEl.append(gate);
     }
     // through a secret world's gate: to its island (the first time, its arrival scene plays on the way)
     async function enterSecret(sec) {
@@ -2368,6 +2463,7 @@ export function startCampaign() {
     // the boss gets ENRAGED when you've done 2.5 times as much of your board as it has of its own (once you've done at
     // least 15%, so the first few letters don't set it off)
     const RAGE_RATIO = 2.5, RAGE_FLOOR = 0.15;
+    const CALM_WORDS = 2, CALM_SECONDS = 20;
     const RAGE_COOLDOWN = 0.65;                    // an enraged boss's attack cooldown: 35% shorter
     // the time between attacks in each phase, against phase 1 (the Void's 5th phase: about 8 s, 5.5 s enraged)
     const PHASE_PACE = [1, 1, 0.86, 0.74, 0.64, 0.56];
@@ -2873,7 +2969,7 @@ export function startCampaign() {
         if (f.ambush) st.push("🪶 Next attack: no warning");
         panel.classList.toggle("st-haunt", !!f.boss.haunt);
         panel.classList.toggle("st-calm", f.buff.calm > 0);
-        if (f.enraged) st.push("😡 ENRAGED");
+        if (f.enraged) st.push(`😡 Enraged: Finish ${CALM_WORDS - (f.cooled || 0) === 1 ? "1 Word" : CALM_WORDS - (f.cooled || 0) + " Words"}`);
         setText(panel.querySelector(".bp-status"), st.join(" · ") || (f.puzzle ? "Solving…" : ""));
         panel.querySelector(".bp-fog").classList.toggle("on", f.boss.blind > 0);
         panel.classList.toggle("frozen", f.boss.freeze > 0);
@@ -3133,6 +3229,13 @@ export function startCampaign() {
         f.credited.add(id);
         f.combo = f.me.comboban > 0 ? 1 : f.buff.lucky > 0 || now - f.lastWordAt < COMBO_GAP ? f.combo + 1 : 1;
         f.myWords = (f.myWords || 0) + 1;
+        // two words finished while it's enraged cool it off, and it can't get angry again for a while
+        if (f.enraged && ++f.cooled >= CALM_WORDS) {
+            setEnraged(false);
+            f.buff.calm = Math.max(f.buff.calm || 0, CALM_SECONDS);
+            notice("😮‍💨", "Calmed Down", "", "good", 2400);
+            speak("Hmph. Fine...", 2000);
+        }
         f.lastMyWord = cells;
         if (f.curse) { f.curse = null; bossLose(2); floatText("Cured! The poison flows back into the boss 🦂", true); }
         if (f.wish) { f.wish = false; bossLose(cells.length); floatText(`Wish granted! The boss loses ${cells.length} letters 🌠`, true); Powers.aura(bossBoardEl(), ["🌠", "✨"], "pop", 10, 900); }
@@ -3257,9 +3360,10 @@ export function startCampaign() {
         const mine = myPct() - (f.headStart || 0);
         if (!f.enraged && !(f.buff.calm > 0) && mine >= RAGE_FLOOR && mine >= RAGE_RATIO * bp && !Game.state.solved && !f.switching) {
             f.enraged = true;
+            f.cooled = 0;
             root.classList.add("boss-enraged");
             Bosses.enrage(true);
-            notice("😡", "Enraged", "", "rage", 2600);
+            notice("😡", "Enraged", `Finish ${CALM_WORDS} Words to Calm It`, "rage", 2600);
             Sound.play("boom");
             FX.shake(10, 500);
             speak("ENOUGH! Now I'm angry!", 3000);
@@ -4142,7 +4246,9 @@ export function startCampaign() {
                     const item = g.clueItems.get(e);
                     if (item) item.click();
                 }
+                f.tauntWord = e;
                 f.me.taunt = dur;
+                Game.render();
                 break;
             }
             case "comboban": f.combo = 0; f.me.comboban = dur; break;
@@ -5107,6 +5213,8 @@ export function startCampaign() {
         drawSea();
         return true;
     }
+    // the storm around the eye: its rings, the clouds and the lightning (campaign.css .sea-eye)
+    const STORM_EYE = '<i></i><i></i><svg class="se-clouds" viewBox="0 0 200 200"><defs><radialGradient id="se-deep"><stop offset="0" stop-color="#1f2a3d"/><stop offset=".6" stop-color="#1f2a3d" stop-opacity=".85"/><stop offset="1" stop-color="#1f2a3d" stop-opacity="0"/></radialGradient><radialGradient id="se-mid"><stop offset="0" stop-color="#455873"/><stop offset=".6" stop-color="#455873" stop-opacity=".85"/><stop offset="1" stop-color="#455873" stop-opacity="0"/></radialGradient><radialGradient id="se-lit"><stop offset="0" stop-color="#a9bdd8"/><stop offset=".6" stop-color="#a9bdd8" stop-opacity=".85"/><stop offset="1" stop-color="#a9bdd8" stop-opacity="0"/></radialGradient></defs><ellipse cx="186" cy="102" rx="28" ry="22" fill="url(#se-deep)"/><ellipse cx="178" cy="135" rx="28" ry="23" fill="url(#se-deep)"/><ellipse cx="168" cy="149" rx="29" ry="23" fill="url(#se-deep)"/><ellipse cx="142" cy="177" rx="23" ry="18" fill="url(#se-deep)"/><ellipse cx="115" cy="181" rx="26" ry="21" fill="url(#se-deep)"/><ellipse cx="85" cy="179" rx="24" ry="19" fill="url(#se-deep)"/><ellipse cx="59" cy="177" rx="27" ry="22" fill="url(#se-deep)"/><ellipse cx="37" cy="159" rx="23" ry="18" fill="url(#se-deep)"/><ellipse cx="23" cy="126" rx="22" ry="18" fill="url(#se-deep)"/><ellipse cx="18" cy="95" rx="24" ry="19" fill="url(#se-deep)"/><ellipse cx="21" cy="64" rx="24" ry="19" fill="url(#se-deep)"/><ellipse cx="40" cy="41" rx="27" ry="21" fill="url(#se-deep)"/><ellipse cx="53" cy="26" rx="27" ry="21" fill="url(#se-deep)"/><ellipse cx="91" cy="13" rx="24" ry="19" fill="url(#se-deep)"/><ellipse cx="112" cy="20" rx="23" ry="18" fill="url(#se-deep)"/><ellipse cx="136" cy="26" rx="26" ry="21" fill="url(#se-deep)"/><ellipse cx="161" cy="40" rx="24" ry="19" fill="url(#se-deep)"/><ellipse cx="180" cy="68" rx="25" ry="20" fill="url(#se-deep)"/><ellipse cx="171" cy="109" rx="18" ry="14" fill="url(#se-mid)"/><ellipse cx="168" cy="130" rx="15" ry="12" fill="url(#se-mid)"/><ellipse cx="159" cy="150" rx="15" ry="12" fill="url(#se-mid)"/><ellipse cx="141" cy="163" rx="20" ry="16" fill="url(#se-mid)"/><ellipse cx="120" cy="166" rx="20" ry="16" fill="url(#se-mid)"/><ellipse cx="101" cy="172" rx="18" ry="15" fill="url(#se-mid)"/><ellipse cx="81" cy="167" rx="15" ry="12" fill="url(#se-mid)"/><ellipse cx="63" cy="160" rx="21" ry="17" fill="url(#se-mid)"/><ellipse cx="47" cy="147" rx="20" ry="16" fill="url(#se-mid)"/><ellipse cx="31" cy="133" rx="21" ry="17" fill="url(#se-mid)"/><ellipse cx="29" cy="111" rx="17" ry="14" fill="url(#se-mid)"/><ellipse cx="27" cy="91" rx="20" ry="16" fill="url(#se-mid)"/><ellipse cx="36" cy="72" rx="19" ry="16" fill="url(#se-mid)"/><ellipse cx="42" cy="51" rx="20" ry="16" fill="url(#se-mid)"/><ellipse cx="62" cy="42" rx="21" ry="17" fill="url(#se-mid)"/><ellipse cx="80" cy="33" rx="17" ry="14" fill="url(#se-mid)"/><ellipse cx="99" cy="26" rx="21" ry="16" fill="url(#se-mid)"/><ellipse cx="119" cy="31" rx="21" ry="16" fill="url(#se-mid)"/><ellipse cx="139" cy="38" rx="17" ry="13" fill="url(#se-mid)"/><ellipse cx="153" cy="52" rx="16" ry="13" fill="url(#se-mid)"/><ellipse cx="163" cy="70" rx="16" ry="13" fill="url(#se-mid)"/><ellipse cx="174" cy="88" rx="21" ry="17" fill="url(#se-mid)"/><ellipse cx="164" cy="120" rx="7" ry="6" fill="url(#se-lit)"/><ellipse cx="154" cy="146" rx="9" ry="7" fill="url(#se-lit)"/><ellipse cx="131" cy="160" rx="8" ry="6" fill="url(#se-lit)"/><ellipse cx="106" cy="169" rx="10" ry="8" fill="url(#se-lit)"/><ellipse cx="79" cy="165" rx="9" ry="7" fill="url(#se-lit)"/><ellipse cx="57" cy="151" rx="11" ry="9" fill="url(#se-lit)"/><ellipse cx="41" cy="130" rx="9" ry="7" fill="url(#se-lit)"/><ellipse cx="30" cy="106" rx="8" ry="6" fill="url(#se-lit)"/><ellipse cx="34" cy="79" rx="11" ry="9" fill="url(#se-lit)"/><ellipse cx="47" cy="55" rx="10" ry="8" fill="url(#se-lit)"/><ellipse cx="70" cy="41" rx="9" ry="7" fill="url(#se-lit)"/><ellipse cx="94" cy="33" rx="10" ry="8" fill="url(#se-lit)"/><ellipse cx="121" cy="36" rx="9" ry="7" fill="url(#se-lit)"/><ellipse cx="146" cy="46" rx="10" ry="8" fill="url(#se-lit)"/><ellipse cx="163" cy="68" rx="9" ry="7" fill="url(#se-lit)"/><ellipse cx="168" cy="94" rx="10" ry="8" fill="url(#se-lit)"/></svg><svg class="se-bolts" viewBox="0 0 200 200"><g><path d="M54 50 L36 44 L44 34 L22 26 L28 18 L6 4" fill="none" stroke="#5cc4ff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".5"/><path d="M54 50 L36 44 L44 34 L22 26 L28 18 L6 4" fill="none" stroke="#fffbe0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><g><path d="M146 50 L158 36 L168 42 L176 24 L196 18" fill="none" stroke="#5cc4ff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".5"/><path d="M146 50 L158 36 L168 42 L176 24 L196 18" fill="none" stroke="#fffbe0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><g><path d="M150 146 L170 150 L164 162 L184 168 L190 192" fill="none" stroke="#5cc4ff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".5"/><path d="M150 146 L170 150 L164 162 L184 168 L190 192" fill="none" stroke="#fffbe0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><g><path d="M52 150 L46 168 L34 162 L28 184 L8 196" fill="none" stroke="#5cc4ff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".5"/><path d="M52 150 L46 168 L34 162 L28 184 L8 196" fill="none" stroke="#fffbe0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><g><path d="M100 38 L90 24 L104 20 L92 4 L100 -10" fill="none" stroke="#5cc4ff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".5"/><path d="M100 38 L90 24 L104 20 L92 4 L100 -10" fill="none" stroke="#fffbe0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><g><path d="M162 100 L176 90 L182 106 L204 98" fill="none" stroke="#5cc4ff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".5"/><path d="M162 100 L176 90 L182 106 L204 98" fill="none" stroke="#fffbe0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><g><path d="M38 102 L22 112 L18 96 L-4 104" fill="none" stroke="#5cc4ff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".5"/><path d="M38 102 L22 112 L18 96 L-4 104" fill="none" stroke="#fffbe0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g></svg>';
     // Eye of the Storm: the calm moves on to somewhere with squares still to fill
     const inEye = (eye, r, c) => Math.abs(r - eye.r) <= eye.reach && Math.abs(c - eye.c) <= eye.reach;
     const seaWords = () => [...Game.state.puzzle.across, ...Game.state.puzzle.down];
@@ -5240,7 +5348,7 @@ export function startCampaign() {
             }
         } else seaDrop("wave");
         if (f && f.eye && g.cells) {
-            const el = seaEl("eye", () => U.el("div", { class: "sea-eye", "aria-hidden": "true", html: "<i></i><i></i>" }));
+            const el = seaEl("eye", () => U.el("div", { class: "sea-eye", "aria-hidden": "true", html: STORM_EYE }));
             const e = f.eye, sig = e.r + "," + e.c;
             if (el && el.dataset.at !== sig) {
                 const a = Game.cellEl(e.r - e.reach, e.c - e.reach), b = Game.cellEl(e.r + e.reach, e.c + e.reach);
@@ -6167,6 +6275,7 @@ export function startCampaign() {
         if (why === "decree") { if (decreeEl) U.restart(decreeEl, "shake"); floatText(`The angel forbids ${fight.decree}`, false); }
     }
     const lockedIn = () => fight && (fight.me.taunt > 0 || fight.me.rootbind > 0);
+    Game.setHold(() => (fightOn() && lockedIn() ? (fight.me.rootbind > 0 ? fight.rootWord : fight.tauntWord) : null));
     addEventListener("keydown", e => {
         if (!waitEl.hidden && /^[a-zA-Z]$|^Backspace$/.test(e.key) && U.view() === "level") { e.preventDefault(); e.stopPropagation(); return; }
         if (!fightOn() || e.ctrlKey || e.metaKey || e.altKey) return;

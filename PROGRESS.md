@@ -30,6 +30,22 @@ Reminders for the user
 - Remind them to test offline
 - Right before merging to main, last of all: walk them through the daily email and Google sign-in
 
+## Where to pick up (2026-12-08, late: saved because usage was running out)
+
+Done on `claude/frontend-rewrite` (in `web/` and the TypeScript ports), seen in the test browser on the old site only:
+- A boss's page in the docked book is two columns and fits without scrolling on wide screens (phones still scroll).
+- The "?" door is gone: each secret world has its own way in (`WAYS` in campaign.js): a rift in the sky, Atlantis rising,
+  a hollow tree, a sand sinkhole, a lava cave mouth. Phone placement measured, not looked at.
+- Root Bind and Ringmaster's Call can't be escaped (`Game.setHold`); 2 finished words calm an enraged boss for 20 s;
+  Eye of the Storm has clouds and lightning; the performance bar only shows with `?perf` and is never remembered.
+
+Still to do, in order:
+- [ ] Run the old/new browser comparisons again (not run since these changes; How to Play has one new rage subtitle)
+- [ ] Look in the browser: the boss ultimates (`claude/boss-ultimates`: Yeti, Void, Angel), then merge
+- [ ] Look in the browser: the Great Hollow, Atlantis and Rift corruption (`claude/corruption`), then merge
+- [ ] Look at the Atlas lines, island sharpness, main menu glitch bar and the Friends New Code button
+- [ ] Finish the other ultimates' visuals; performance (phone measurements, typing lag on big campaign boards)
+
 ## The 2026-12-05 request: abilities, rankings, errors, music (START HERE)
 
 Word for word in [docs/NEXT-REQUEST-abilities-and-more.md](docs/NEXT-REQUEST-abilities-and-more.md).
