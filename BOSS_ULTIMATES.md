@@ -64,6 +64,12 @@ move's mechanic.
 Phones: Sir Squall's planes and Fork Bomb's windows need big targets and must stay clear of the keyboard; Eye of the
 Page needs a rule for touch (the last square tapped).
 
+## The first demo: Clean Sheet (proposal)
+
+`frontend/demo/ultimate.html`, seen with `npm run dev`; nothing of it is in the game. Building it added two rules
+that this note didn't have: words you finish against the ultimate are safe from it, and a weakened sweep takes three
+rows of five (one line torn) or two (two torn).
+
 ## How it looks, and what would draw it (proposal)
 
 The same four beats for every boss, so players learn them: the page rises out of the Everbook, the boss's colour ink
