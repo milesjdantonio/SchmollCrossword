@@ -268,7 +268,7 @@ const Leaderboard = (() => {
                 body.appendChild(edit);
                 return;
             }
-            edit.appendChild(myName() ? U.el("span", {}, `You post as ${myName()}. `, toAccount("Change it in Account"))
+            edit.appendChild(myName() ? U.el("span", {}, `Posting as ${myName()} `, toAccount("Change it in Account"))
                 : U.el("span", {}, "Set your name in ", toAccount("Account"), " to post your dailies."));
             if (myName()) edit.appendChild(U.el("button", { type: "button", class: "link-btn lb-forget", text: "Remove My Name", onclick: () => askForget(() => drawFull(el)) }));
             body.appendChild(edit);

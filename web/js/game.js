@@ -1585,6 +1585,12 @@ const Game = (() => {
         if (!game.puzzle || puzzleEl.hidden || gameViewEl.hidden || blocked()) return;
         if (event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.target.closest && event.target.closest("input, select, textarea")) return;
+        // Tab walks the clues, so Escape hands the keyboard to the controls: the next Tab goes on from there
+        if (event.key === "Escape" && !event.target.closest("button, a[href], [role='button']")) {
+            const control = document.querySelector("#helpers button:not(:disabled)") || document.querySelector(".modes a.active");
+            if (control) { control.focus(); event.preventDefault(); }
+            return;
+        }
         if (game.solved) return;
         const key = event.key;
         if (/^[a-zA-Z]$/.test(key)) typeLetter(key.toUpperCase(), event.shiftKey && !event.getModifierState("CapsLock"));
