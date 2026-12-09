@@ -29,7 +29,20 @@ export interface Effect {
   expire?(): void;
   /** Seconds to add to its time, handed over once. */
   extra?(): number;
+  /** The player clicked one of the things it put on screen (a plane, a window). */
+  click?(id: string): void;
+  /** Clues that can't be read, by word id. */
+  hidden?(): string[];
+  /** Where each quarter of the board is shown: places()[quarter] is the quarter's place on screen. */
+  places?(): number[];
+  /** How many squares to the right each row is shown, wrapping round. */
+  shifts?(): number[];
+  /** The windows open over the board. */
+  windows?(): Popup[];
 }
+
+/** x and y are 0 to 1 across the board. */
+export interface Popup { id: string; colour: number; x: number; y: number }
 
 export interface Setup {
   host: Host;
@@ -358,6 +371,205 @@ function iron({ host, happened }: Setup): Effect {
   };
 }
 
+const isAcross = (word: Word) => word.id.startsWith("across");
+const crosses = (a: Word, b: Word) => a.cells.some(s => b.cells.some(t => key(...s) === key(...t)));
+const unfinished = (host: Host) => host.words().filter(w => !isComplete(host, w));
+
+// ---- Sir Squall: the clues blow away as paper planes ----
+export const CALLED_BACK = 2;
+function leaves({ host, random, happened }: Setup): Effect {
+  let gone: string[] = [];
+  const back = (id: string) => { gone = gone.filter(g => g !== id); };
+  return {
+    ...base,
+    start() { gone = shuffled(unfinished(host).map(w => w.id), random); },
+    click(id) { back(id); },
+    word(word) {
+      back(word.id);
+      const called = gone.slice(0, CALLED_BACK);
+      called.forEach(back);
+      happened({ type: "gave", cells: word.cells });
+    },
+    hidden: () => gone,
+    over: () => gone.length === 0,
+    marks: () => [],
+    chip: () => `🍃 Clues Aloft ×${gone.length}`,
+  };
+}
+
+// ---- The Sphinx: the Across clues are under sand ----
+function sand({ host, happened }: Setup): Effect {
+  let buried: Word[] = [];
+  return {
+    ...base,
+    start() { buried = unfinished(host).filter(isAcross); },
+    word(word) {
+      const dug = buried.filter(w => w.id === word.id || (!isAcross(word) && crosses(w, word)));
+      if (!dug.length) return;
+      buried = buried.filter(w => !dug.includes(w));
+      happened({ type: "broke", cells: word.cells });
+    },
+    hidden: () => buried.map(w => w.id),
+    over: () => buried.length === 0,
+    marks: () => [],
+    chip: () => `⏳ Buried ×${buried.length}`,
+  };
+}
+
+// ---- The Phantom Librarian: clues are stamped shut, one by one ----
+export const STAMP = 3;
+function overdue({ host, random, happened }: Setup): Effect {
+  let due: Word[] = [], shut: Word[] = [];
+  let wait = STAMP;
+  return {
+    ...base,
+    start() { due = shuffled(unfinished(host), random); },
+    step(dt) {
+      wait -= dt;
+      if (wait > 0) return;
+      wait += STAMP;
+      due = due.filter(w => !isComplete(host, w));
+      const next = due.shift();
+      if (next) shut.push(next);
+    },
+    word(word) {
+      const open = shut.filter(w => w.id === word.id || crosses(w, word));
+      shut = shut.filter(w => !open.includes(w));
+      due = due.filter(w => w.id !== word.id);
+      if (open.length) happened({ type: "broke", cells: word.cells });
+    },
+    hidden: () => shut.map(w => w.id),
+    marks: () => [],
+    chip: () => `📚 Shut ×${shut.length}`,
+  };
+}
+
+// ---- The Ringmaster: the board's quarters trade places ----
+function bigtop({ random, happened }: Setup): Effect {
+  const places = [0, 1, 2, 3];
+  const away = () => places.filter((p, q) => p !== q).length;
+  return {
+    ...base,
+    start() {
+      // every quarter away from home: one loop through all four
+      const order = shuffled([0, 1, 2, 3], random);
+      order.forEach((q, i) => { places[q] = order[(i + 1) % 4]!; });
+    },
+    word(word) {
+      const q = places.findIndex((p, i) => p !== i);
+      if (q < 0) return;
+      places[places.indexOf(q)] = places[q]!;       // whoever sat in its home takes its place
+      places[q] = q;
+      happened({ type: "gave", cells: word.cells });
+    },
+    places: () => places,
+    over: () => away() === 0,
+    left: () => away() / 4,
+    marks: () => [],
+    chip: () => `🎪 Quarters Away ×${away()}`,
+  };
+}
+
+// ---- Mega Unit X: the rows ride a belt ----
+export const BELT = { every: 3, jam: 6 };
+function belt({ host, happened }: Setup): Effect {
+  const shifts = Array.from({ length: host.size }, () => 0);
+  const home = new Set<number>();
+  let wait = BELT.every, jammed = 0;
+  return {
+    ...base,
+    start() {},
+    step(dt) {
+      if (jammed > 0) { jammed -= dt; return; }
+      wait -= dt;
+      if (wait > 0) return;
+      wait += BELT.every;
+      shifts.forEach((s, r) => { if (!home.has(r)) shifts[r] = (s + 1) % host.size; });
+    },
+    word(word) {
+      // an Across word frees its own row; a Down word the first of its rows still riding
+      const row = word.cells.map(([r]) => r).find(r => !home.has(r));
+      jammed = BELT.jam;
+      if (row === undefined) return;
+      home.add(row);
+      shifts[row] = 0;
+      happened({ type: "gave", cells: word.cells });
+    },
+    shifts: () => shifts,
+    over: () => home.size === host.size,
+    left: () => 1 - home.size / host.size,
+    marks: () => [],
+    chip: () => (jammed > 0 ? `⚙️ Belt Jammed ${Math.ceil(jammed)}s` : "⚙️ Belt Running"),
+  };
+}
+
+// ---- The Sandworm: a block of squares goes under ----
+export const SPIT = 2;
+function swallow({ host, random, happened }: Setup): Effect {
+  let taken: Square[] = [];
+  let fed = 0;
+  return {
+    ...base,
+    start() {
+      const side = Math.min(3, host.size), open = openSquares(host);
+      const blocks: Square[][] = [];
+      for (let r = 0; r + side <= host.size; r++) {
+        for (let c = 0; c + side <= host.size; c++) {
+          blocks.push(open.filter(([a, b]) => a >= r && a < r + side && b >= c && b < c + side && !host.locked(a, b)));
+        }
+      }
+      const done = completeSquares(host);
+      const unsolved = (block: Square[]) => block.filter(([a, b]) => !done.has(key(a, b))).length;
+      const most = Math.max(...blocks.map(unsolved));
+      taken = most ? shuffled(blocks.filter(b => unsolved(b) === most), random)[0]! : [];
+    },
+    word(word) {
+      const beside = word.cells.some(c => taken.some(t => key(...c) === key(...t) || near(t).some(n => key(...n) === key(...c))));
+      if (beside) fed++;
+      if (fed >= SPIT && taken.length) {
+        happened({ type: "gave", cells: taken });
+        taken = [];
+      }
+    },
+    blocks: (r, c) => taken.some(t => key(...t) === key(r, c)),
+    over: () => taken.length === 0,
+    left: () => 1 - fed / SPIT,
+    marks: () => [{ kind: "swallowed", cells: taken }],
+    chip: () => `🐛 Spit Out in ${SPIT - fed}`,
+  };
+}
+
+// ---- Supercharged Glitch: windows keep opening ----
+export const WINDOWS = { every: 2, colours: 3 };
+function fork({ random, happened }: Setup): Effect {
+  let open: Popup[] = [];
+  let wait = 0, made = 0;
+  return {
+    ...base,
+    start() {},
+    step(dt) {
+      wait -= dt;
+      if (wait > 0) return;
+      wait += WINDOWS.every;
+      open.push({ id: "w" + made, colour: made % WINDOWS.colours, x: random(), y: random() });
+      made++;
+    },
+    click(id) { open = open.filter(w => w.id !== id); },
+    word(word) {
+      // the colour with the most windows open
+      const count = (colour: number) => open.filter(w => w.colour === colour).length;
+      const most = [...open].sort((a, b) => count(b.colour) - count(a.colour))[0];
+      if (!most) return;
+      open = open.filter(w => w.colour !== most.colour);
+      happened({ type: "broke", cells: word.cells });
+    },
+    windows: () => open,
+    marks: () => [],
+    chip: () => `💣 Windows ×${open.length}`,
+  };
+}
+
 export const EFFECTS: Partial<Record<Kind, (setup: Setup) => Effect>> = {
   glacier, unwritten, seals, eye, continue: countdown, eruption, burrows, court, iron,
+  leaves, sand, overdue, bigtop, belt, swallow, fork,
 };

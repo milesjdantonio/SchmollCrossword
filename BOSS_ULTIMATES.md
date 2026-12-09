@@ -82,17 +82,15 @@ Page needs a rule for touch (the last square tapped).
 that this note didn't have: words you finish against the ultimate are safe from it, and a weakened sweep takes three
 rows of five (one line torn) or two (two torn).
 
-## How it looks, and what would draw it (proposal)
+## How it looks, and what draws it
 
 The same four beats for every boss, so players learn them: the page rises out of the Everbook, the boss's colour ink
 writes it, the page bursts, the effect arrives. Each boss's page has its own paper, ink and seal.
 
-- **GSAP:** one timeline per ultimate for the call, writing and burst: the page's flight and unfold, the lines
-  appearing in step with the countdown, tearing out a line when you finish a word (jump the timeline), the title.
-  Timelines can pause, resume and be killed with the fight. Check GSAP's licence terms before shipping it.
-- **PixiJS:** the heavy particles only: ink streams, page scraps, glyphs pouring off the page, each boss's matter
-  (shavings, petals, sand, embers). One canvas, reused, hidden when empty. PixiJS is on trial behind `?pixi` today,
-  so each ultimate needs a lighter version on the existing 2D effects until that is settled.
+- **GSAP:** the page's flight, the lines tearing out and the title, on timelines moved by the game's own frame clock,
+  so they stop with the fight. Check GSAP's licence terms before shipping it.
+- **PixiJS:** the particles only (ink, page scraps, each boss's matter). One canvas, reused, hidden when empty. There
+  is no second 2D version.
 - **Sound:** a cue per boss for the writing, with the burst on its last beat, through `Sound.bossLevel` so it sits
   just under the music. New cues, rendered like the reveal soundtracks.
 

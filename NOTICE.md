@@ -71,7 +71,7 @@ Libraries fetched by Maven (Spring Boot, Jackson, the Anthropic Java SDK and oth
 licenses, mostly Apache 2.0 and MIT. See each library's own notice.
 
 The new frontend's build (`frontend/dist`) writes `third-party-licences.txt` into the site, with the licence of every
-library inside its scripts (React and scheduler, Zustand, PixiJS and the packages PixiJS brings with it). The build
+library inside its scripts (React and scheduler, Zustand, GSAP, PixiJS and the packages PixiJS brings with it). The build
 stops if one of them has no licence file.
 
 Two browser libraries ship with the game, unchanged, in `web/vendor/`, each with its

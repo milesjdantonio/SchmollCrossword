@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { BOLT, CASTINGS, EFFECTS, HOLES, MELTS, ROCKS, SEAL_HASTE, SEALS, SENTENCE, UNWRITE } from "./effects";
+import { BELT, BOLT, CALLED_BACK, CASTINGS, EFFECTS, HOLES, MELTS, ROCKS, SEAL_HASTE, SEALS, SENTENCE, STAMP, UNWRITE, WINDOWS, type Effect } from "./effects";
 import { type Host, key, openSquares, type Square, type Word } from "./host";
 import { possible, ultimateOf, ULTIMATES } from "./list";
 import { createRun, LINES, TIMES, TORN_COST, type View } from "./run";
@@ -67,7 +67,8 @@ function trial(world: string) {
   const pass = (seconds: number) => { for (let t = 0; t < seconds - 1e-9; t += 0.1) run.step(0.1, calm); };
   const toLand = () => { run.fillNow(); run.step(0.1, calm); pass(TIMES.call + TIMES.writing + 0.1); };
   const marks = (kind: string) => (v.draw.mock.calls.at(-1)![0].marks().find((m: { kind: string }) => m.kind === kind)?.cells ?? []) as Square[];
-  return { ...b, board: b, view: v, run, pass, toLand, marks };
+  const effect = () => v.draw.mock.calls.at(-1)![0] as Effect;
+  return { ...b, board: b, view: v, run, pass, toLand, marks, effect };
 }
 
 describe("the ultimates still to be drawn", () => {
@@ -156,8 +157,101 @@ describe("the ultimates still to be drawn", () => {
     expect(set()).toBe(CASTINGS - MELTS);
   });
 
+  it("Scattered Leaves: a click brings one clue back, a word calls back two more", () => {
+    const r = trial("sky");
+    r.toLand();
+    const gone = [...r.effect().hidden!()];
+    expect(gone).toHaveLength(r.words.length);
+    r.effect().click!(gone[0]!);
+    expect(r.effect().hidden!()).toHaveLength(gone.length - 1);
+    const word = r.words.find(w => w.id === gone.at(-1))!;
+    r.run.word(word.cells);
+    r.pass(0.1);
+    expect(r.effect().hidden!()).toHaveLength(gone.length - 2 - CALLED_BACK);
+  });
+
+  it("The Buried Half: a Down word digs up every Across it crosses", () => {
+    const r = trial("desert");
+    r.toLand();
+    expect(r.effect().hidden!()).toEqual([0, 1, 2, 3, 4].map(n => "across" + n));
+    r.run.word(r.words[0]!.cells);
+    r.pass(0.1);
+    expect(r.effect().hidden!()).toHaveLength(4);
+    r.run.word(r.words[5]!.cells);
+    expect(r.run.state).toBe("after");
+  });
+
+  it("Overdue: a clue shuts every few seconds, and a word crossing it reopens it", () => {
+    const r = trial("library");
+    r.toLand();
+    r.pass(STAMP * 2);
+    const shut = [...r.effect().hidden!()];
+    expect(shut).toHaveLength(2);
+    const first = r.words.find(w => w.id === shut[0])!;
+    r.run.word(first.cells);
+    r.pass(0.1);
+    expect(r.effect().hidden!()).not.toContain(shut[0]);
+  });
+
+  it("Under the Big Top: every quarter starts away, and words send them home", () => {
+    const r = trial("carnival");
+    r.toLand();
+    const places = () => r.effect().places!();
+    expect(places().every((p, q) => p !== q)).toBe(true);
+    const effect = r.effect();
+    r.run.word(r.words[0]!.cells);
+    expect(effect.places!()[0]).toBe(0);
+    expect([...effect.places!()].sort()).toEqual([0, 1, 2, 3]);
+    r.run.word(r.words[1]!.cells);
+    r.run.word(r.words[2]!.cells);
+    expect(effect.places!()).toEqual([0, 1, 2, 3]);
+    expect(r.run.state).toBe("after");
+  });
+
+  it("Production Line: the rows slide, and a word jams the belt and returns its row", () => {
+    const r = trial("robot");
+    r.toLand();
+    r.pass(BELT.every);
+    expect(r.effect().shifts!()).toEqual([1, 1, 1, 1, 1]);
+    r.run.word(r.words[1]!.cells);                    // the second row
+    r.pass(BELT.jam - 0.5);
+    expect(r.effect().shifts!()).toEqual([1, 0, 1, 1, 1]);
+  });
+
+  it("Swallowed Whole: nine squares go under with their letters, and two words beside them bring them back", () => {
+    const r = trial("dunes");
+    r.letters[2]![2] = "Q";
+    r.toLand();
+    const taken = [...r.marks("swallowed")];
+    expect(taken).toHaveLength(9);
+    for (const [a, b] of taken) expect(r.run.blocks(a, b)).toBe(true);
+    expect(r.letters[2]![2]).toBe("Q");
+    r.run.word(r.words[2]!.cells);
+    expect(r.run.state).toBe("active");
+    r.run.word(r.words[7]!.cells);
+    expect(r.run.state).toBe("after");
+    for (const [a, b] of taken) expect(r.run.blocks(a, b)).toBe(false);
+  });
+
+  it("Fork Bomb: windows pile up, a click shuts one and a word shuts a colour", () => {
+    const r = trial("overdrive");
+    r.toLand();
+    r.pass(WINDOWS.every * 4 + 0.5);
+    const effect = r.effect();
+    const count = effect.windows!().length;
+    expect(count).toBeGreaterThanOrEqual(4);
+    effect.click!(effect.windows!()[0]!.id);
+    expect(effect.windows!()).toHaveLength(count - 1);
+    r.run.word(r.words[0]!.cells);
+    expect(new Set(effect.windows!().map(w => w.colour)).size).toBeLessThan(WINDOWS.colours);
+  });
+
+  it("every boss in the table has its rules", () => {
+    for (const [world, entry] of Object.entries(ULTIMATES)) expect(EFFECTS[entry.kind], world).toBeTypeOf("function");
+  });
+
   it("none of them touches a locked square", () => {
-    for (const world of ["rain", "arcade", "volcano", "hollow", "atlantis", "cave"]) {
+    for (const world of Object.keys(ULTIMATES)) {
       const r = trial(world);
       for (const word of r.words.slice(0, 1)) r.fill(word);
       for (let c = 0; c < 5; c++) r.locked.add(key(0, c));
