@@ -156,19 +156,19 @@
   "file": "library.mp3",
   "hit": 6.5,
   "loopStart": 6.5,
-  "loopEnd": 83.6429,
-  "title": "The Restless Stacks (danse macabre)",
-  "author": "composed for this game",
-  "page": ""
+  "loopEnd": 38.0062,
+  "title": "Spooky Loop and bomba32 (loopable mix)",
+  "author": "glitchart (wipics vs StumpyStrust)",
+  "page": "spooky-loop-bomba32-wipicks-vs-stumpystrust"
  },
  "library-p2": {
   "file": "library-p2.mp3",
   "hit": 6.5,
   "loopStart": 6.5,
-  "loopEnd": 104.6818,
-  "title": "Ink and Fury (organ toccata)",
-  "author": "composed for this game",
-  "page": ""
+  "loopEnd": 109.3571,
+  "title": "Battle RPG Theme (variation)",
+  "author": "CleytonKauffman",
+  "page": "boss-battle-theme"
  },
  "robot": {
   "file": "robot.mp3",

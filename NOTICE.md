@@ -46,7 +46,6 @@ These songs are not CC0. They may be shared and changed, but only with credit:
 | `audio/music/dunes-p3.mp3` | "Corruption" | Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `audio/music/cave-p5.mp3` | The Evil Sacrifice Archenemies | SOUND AIRYLUVS by ISAo https://airyluvs.com/ | [OGA-BY 3.0](https://static.opengameart.org/OGA-BY-3.0.txt) |
 | `audio/music/level-rift-4.mp3` | "Frozen Star" | Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| `audio/music/level-rain-3.mp3` | "Night on the Docks (Sax)" | Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `audio/music/candy.mp3` | To the Final Step (mix), by glitchart, of To the Final Step by Raymond1206 (CC BY-SA 4.0), two tracks by ISAo (OGA-BY 3.0; SOUND AIRYLUVS by ISAo https://airyluvs.com/) and Maybe Tomorrow is Different by migfus20 (CC BY 4.0) | glitchart, Raymond1206, ISAo, migfus20 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
 Each was changed for the game (cut, looped, mastered, converted to MP3). Our edited `candy.mp3` is shared under
