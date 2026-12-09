@@ -715,23 +715,73 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 }
 @media (prefers-reduced-motion: reduce) { .ws-cloud, .ws-leaf::before, .ws-edge, .ws-taunt { animation: none; } }
 
+/* a boss's page on a wide screen: wider, two columns, everything in view (campaign.js drawPage, fitPage) */
+@media (min-width: 1000px) {
+    .ws-main:has(> .ws-panel.spread) { grid-template-columns: minmax(0, 1fr) minmax(540px, 640px); }
+    .cm-spread .in-map .mascot, .cm-spread.in-map .mascot { right: calc(670px * var(--zoom, 1)); }
+    .ws-panel.spread .ws-p-body { padding: 14px 20px 8px; }
+    .dk-spread { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 18px; align-items: start; }
+    .dk-col > :first-child { margin-top: 0; }
+    .dk-spread .dk-vs .hero-art { width: 68px; height: 68px; }
+    .dk-spread .dk-vs .boss-art { width: 108px; height: 108px; }
+    .dk-spread .dk-title { margin-block: 2px 4px; }
+    .dk-spread .eb-plate { margin-block: 8px; }
+    .dk-spread .dk-taunt, .dk-spread .eb-prose, .dk-spread .eb-small { margin-block: 6px 0; font-size: .84rem; line-height: 1.4; }
+    .dk-spread .dk-sub { margin: 10px 0 5px; font-size: 1.05rem; }
+    .dk-spread .dk-col > .dk-sub:first-child { margin-top: 0; }
+    .dk-spread .dk-move { min-height: 32px; padding: 3px 8px; }
+    .dk-spread .dk-move-what { margin-top: 6px; min-height: 4.2em; font-size: .82rem; line-height: 1.38; }
+    .dk-spread .eb-goals { margin-block: 8px 0; }
+    .dk-spread .dk-note { margin-block: 8px 0; }
+    .ws-panel.spread .ws-p-go { padding: 8px 20px 10px; }
+    .ws-panel.spread .ws-p-go:has(> .cm-loadout) { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: end; column-gap: 14px; }
+    .ws-panel.spread .ws-p-go > .cm-loadout { grid-row: span 2; }
+}
+
 /* ======================= the secret worlds ======================= */
-/* the gate to a secret world, standing on the island it branches from */
-.ws-gates { pointer-events: none; }
-.ws-gate { position: absolute; left: var(--x); top: var(--y); width: 92px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; transform-origin: 50% 100%;
-    transform: translate(-50%, -100%) rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1)); filter: drop-shadow(0 6px 5px rgba(0, 0, 0, .3)); -webkit-tap-highlight-color: transparent; }
+/* the way into a secret world, shown with the island it branches from (campaign.js WAYS): most stand on its front
+   edge, clear of the road and the boss; the Rift is up in the sky */
+.ws-aloft { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.ws-gate { position: absolute; left: 17%; top: 76%; width: 196px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; transform: translate(-50%, -50%); -webkit-tap-highlight-color: transparent; }
 .ws-gate:focus-visible { outline: 3px solid #ffd66b; outline-offset: 4px; border-radius: 8px; }
-.ws-gate svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 60%, #fff)); animation: om-pulse 2s ease-in-out infinite alternate; }
-@keyframes om-pulse { from { opacity: .55; } to { opacity: 1; } }
-.ws-gate-name { display: block; width: max-content; margin: 4px 0 0 50%; translate: -50% 0; padding: 4px 10px; border-radius: 9px; background: #1c1030; color: #ffd66b; font: 800 .78rem var(--font-body); }
+.ws-gate svg { display: block; width: 100%; overflow: visible; transition: scale .2s; }
 .ws-gate:hover svg { scale: 1.08; }
+.ws-gate-name { display: block; width: max-content; margin: 4px 0 0 50%; translate: -50% 0; padding: 4px 10px; border-radius: 9px; background: #1c1030; color: #ffd66b; font: 800 .78rem var(--font-body); }
+.ws-way-rift { left: 76%; top: 17%; width: 220px; }
+.ws-way-atlantis { top: 78%; width: 220px; }
+.ws-way-hollow { width: 168px; }
+.ws-gate-name { position: relative; margin-top: -2px; }
+.ws-way-rift svg, .ws-way-atlantis svg { animation: wy-open .9s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+/* what moves in them */
+.wy-glow, .wy-rays, .wy-twinkle, .wy-bob, .wy-fall, .wy-wave, .wy-rise, .wy-sink, .wy-embers, .wy-city { transform-box: fill-box; transform-origin: 50% 50%; }
+.wy-glow { animation: wy-glow 2.4s ease-in-out infinite alternate; }
+.wy-rays { animation: wy-rays 5s ease-in-out infinite alternate; }
+.wy-twinkle { animation: wy-glow 1.5s steps(8) infinite alternate; }
+.wy-bob { animation: wy-bob 3.2s ease-in-out infinite alternate; }
+.wy-bob.late { animation-delay: -1.8s; }
+.wy-fall { animation: wy-fall 4.2s linear infinite; }
+.wy-wave { animation: wy-wave 2.8s ease-in-out infinite alternate; }
+.wy-rise { animation: wy-rise 3.6s ease-out infinite; }
+.wy-sink { animation: wy-sink 2.4s ease-in infinite; }
+.wy-embers { animation: wy-rise 2.2s ease-out infinite; }
+.wy-city { animation: wy-city 1.6s cubic-bezier(.2, .9, .3, 1) backwards; }
+@keyframes wy-glow { from { opacity: .55; } to { opacity: 1; } }
+@keyframes wy-rays { from { transform: rotate(-7deg) scale(.92); } to { transform: rotate(7deg) scale(1.06); } }
+@keyframes wy-bob { from { transform: translateY(2px); } to { transform: translateY(-4px); } }
+@keyframes wy-fall { 0% { opacity: 0; transform: translateY(-8px) rotate(-20deg); } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(34px) rotate(30deg); } }
+@keyframes wy-wave { from { transform: translateX(-6px); } to { transform: translateX(6px); } }
+@keyframes wy-rise { 0% { opacity: 0; transform: translateY(10px) scale(.85); } 25% { opacity: .9; } 100% { opacity: 0; transform: translateY(-26px) scale(1.12); } }
+@keyframes wy-sink { 0% { opacity: 0; transform: scale(1.15); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(.55) translateY(10px); } }
+@keyframes wy-city { from { opacity: 0; transform: translateY(46px); } to { opacity: 1; transform: none; } }
+@keyframes wy-open { from { opacity: 0; transform: scale(.15, .7); } to { opacity: 1; transform: none; } }
 /* a world whose secret world is waiting: a solid gold border with a shine running round it, and a glow that breathes */
 @property --gold-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 
 @keyframes ws-gold-spin { to { --gold-a: 360deg; } }
 @keyframes ws-gold-glow { from { box-shadow: 0 0 8px 2px rgba(255, 200, 60, .55); } to { box-shadow: 0 0 22px 6px rgba(255, 200, 60, .95); } }
-@media (max-width: 760px) { .ws-gate { width: 66px; } }
-@media (prefers-reduced-motion: reduce) { .ws-gate svg { animation: none !important; } }
+@media (max-width: 760px) { .ws-gate { left: 19%; top: 80%; width: 110px; } .ws-way-rift { left: 76%; top: 12%; width: 128px; } .ws-way-atlantis { top: 82%; width: 128px; } }
+@media (prefers-reduced-motion: reduce) { .ws-gate svg, .ws-gate svg * { animation: none !important; } }
+html[data-motion="still"] .ws-gate svg, html[data-motion="still"] .ws-gate svg * { animation: none !important; }
 
 /* ======================= the Atlas: where you choose a world ======================= */
 /* The painted map fills the screen (campaign.js openAtlas; atlas.js draws it on one canvas and never lets it be
@@ -2079,6 +2129,16 @@ html.trident-thrown :is(.bp-portrait, .rb-boss-face, .boss-arena) .bz-trident { 
 .sea-eye i { position: absolute; inset: -9%; border-radius: 50%; border: 4px dashed #e8fbff; box-shadow: 0 0 16px #7fd4ff; animation: sea-spin 5s linear infinite; }
 .sea-eye i + i { inset: -17%; border: 2px dashed #7fd4ff; box-shadow: none; animation-duration: 3.2s; animation-direction: reverse; }
 .sea-eye.flare i { border-color: #ffd95a; }
+/* the storm round the eye: the clouds turn slowly, each bolt strikes in its turn */
+.sea-eye svg { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; overflow: visible; }
+.se-clouds { opacity: .94; animation: sea-spin 11s linear infinite; }
+.se-bolts g { opacity: 0; animation: se-strike 1.6s steps(1) infinite; }
+.se-bolts g:nth-child(2) { animation-delay: -.23s; } .se-bolts g:nth-child(3) { animation-delay: -.46s; }
+.se-bolts g:nth-child(4) { animation-delay: -.69s; } .se-bolts g:nth-child(5) { animation-delay: -.92s; }
+.se-bolts g:nth-child(6) { animation-delay: -1.15s; } .se-bolts g:nth-child(7) { animation-delay: -1.38s; }
+@keyframes se-strike { 0% { opacity: 1; } 7% { opacity: .2; } 13% { opacity: 1; } 28%, 100% { opacity: 0; } }
+html[data-motion="still"] :is(.se-clouds, .se-bolts g) { animation: none; }
+html[data-motion="still"] .se-bolts g:nth-child(odd) { opacity: 1; }
 .sea-eye.leaving { opacity: 0; }
 @keyframes sea-spin { to { rotate: 360deg; } }
 
@@ -2112,7 +2172,7 @@ html.trident-thrown :is(.bp-portrait, .rb-boss-face, .boss-arena) .bz-trident { 
 
 @media (prefers-reduced-motion: reduce) {
     .st-frame.f0 { opacity: 1; }
-    .st-frame, .st-bolts .st-mark, .sea-eye i, .sea-whirl svg, .sea-siren svg, .sea-siren b { animation: none; }
+    .st-frame, .st-bolts .st-mark, .sea-eye i, .se-clouds, .se-bolts g, .sea-whirl svg, .sea-siren svg, .sea-siren b { animation: none; }
     .sea-bubble { animation-timing-function: steps(5); }
     .sea-wave { animation: none; }
 }

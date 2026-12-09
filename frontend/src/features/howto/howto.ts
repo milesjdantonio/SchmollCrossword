@@ -1485,6 +1485,11 @@ export const howto = (() => {
                 s.sub("Faster, with more attacks");
                 await race.to(0.66, 0.5, 2000);
                 await s.wait(600);
+                s.sub("Finish 2 words to calm it down");
+                await s.wait(1100);
+                race.el.classList.remove("rage");
+                warn.hide();
+                await s.wait(700);
             }
         },
         {

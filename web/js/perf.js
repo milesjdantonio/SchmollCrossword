@@ -1,5 +1,5 @@
-// The performance overlay. Off unless the address has ?perf (or localStorage "schmoll.perf" is "1"; ?perf=0 turns it
-// off again), so a normal visit pays nothing: this file returns at once. When it's on it must load before every other
+// The performance overlay. Off unless the address has ?perf, and never remembered: a visit without it has none
+// (this file returns at once, and forgets the flag older versions saved). When it's on it must load before every other
 // script (it's in the <head>), because it wraps requestAnimationFrame, the timers and addEventListener to learn who
 // is using the frame.
 //
@@ -9,13 +9,8 @@
 //                         long session
 //   Perf.report()         everything as one object (the automated tests read it); Perf.history has one row a second
 (() => {
-    let saved = false;
-    try { saved = localStorage.getItem("schmoll.perf") === "1"; } catch (e) { /* storage may be blocked */ }
-    const on = /[?&]perf(=(?!0)|&|$)/.test(location.search) || (saved && !/[?&]perf=0/.test(location.search));
-    try {
-        if (/[?&]perf=0/.test(location.search)) localStorage.removeItem("schmoll.perf");
-        else if (/[?&]perf/.test(location.search)) localStorage.setItem("schmoll.perf", "1");
-    } catch (e) { /* storage may be blocked */ }
+    const on = /[?&]perf(=(?!0)|&|$)/.test(location.search);
+    try { localStorage.removeItem("schmoll.perf"); } catch (e) { /* storage may be blocked */ }
     if (!on) return;
 
     const now = () => performance.now();
