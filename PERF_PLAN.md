@@ -286,3 +286,27 @@ So: the worker is correct and has a safe fallback (checked: a worker that throws
 shown to make any measured frame rate better here. Whether to keep it on is a call for someone with a phone or a busy machine to test; the quick off
 switch is `WORKER_WORLDS = []` in `art/scenes/worker-ids.ts`. Typing on Garden/Space levels with the worker was not measured (the script's level
 did not load: "no level"). The Credits roll with the worker (35 s): 117 fps, p95 9 ms.
+
+## Typing run: key-to-frame, worker vs page (frontend/scripts/typing.mjs)
+
+Garden 2 and Space 2 loaded with `Campaign.play`, a word solved about every 0.3 s up to 60%, 3 runs per cell, medians.
+Key-to-frame is the time from the keydown to the next frame plus a task turn. The machine was busy with other sessions
+(fps well under the 120 of a quiet run), so read the pairs against each other, not the absolute numbers.
+
+| setup | level | variant | fps | frame p95 | key-to-frame p50 / p95 |
+|---|---|---|---|---|---|
+| 1366x768 | garden 2 | worker | 30 | 92 | 77 / 140 ms |
+| 1366x768 | garden 2 | page (`?noworker`) | 35 | 84 | 81 / 135 ms |
+| 1366x768 | space 2 | worker | 25 | 92 | 71 / 125 ms |
+| 1366x768 | space 2 | page | 25 | 92 | 70 / 114 ms |
+| 390x667 phone, 4x CPU | garden 2 | worker | 3 | 684 | 459 / 990 ms |
+| 390x667 phone, 4x CPU | garden 2 | page | 3 | 600 | 424 / 616 ms |
+| 390x667 phone, 4x CPU | space 2 | worker | 4 | 592 | 394 / 1011 ms |
+| 390x667 phone, 4x CPU | space 2 | page | 5 | 475 | 378 / 894 ms |
+
+Reading: at desktop size the worker and page are the same within noise. At phone size with 4x throttle the worker is
+slightly worse (10 to 20% on key-to-frame), and both are unplayable in this emulation (3 to 5 fps), so the cost there is
+not the background: it is the page itself (DOM, cell animations, the throttled main thread), and the emulation on a
+loaded desktop is harsher than a real phone. The worker stays on by default (coordinator decision); the off switch is
+`WORKER_WORLDS = []`. Next lever for phones is the page's own work per keypress, not world drawing.
+Paper and Classic stay on the page: the worker needs the doodle kit copied across, about 13 ms/s saved, not cheap.
