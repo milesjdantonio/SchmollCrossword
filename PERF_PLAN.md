@@ -448,3 +448,12 @@ Same 3 runs, garden 2, interleaved, busier machine than round 1: before 89 / 153
 **Collection:** a tab click rebuilt every tile's picture at once (a tab can hold a hundred). The grid now fills in 6 ms slices (`fill` in `collection.ts` `draw()`), the first tile at once, and stops if the tab changes or the menu closes. `content-visibility` on the tiles was already there. Not yet re-measured in the browser.
 **Everbook, per-tab click cost** (loaded machine, one run, sync handler time and the page's nodes): Contents 144 ms (first click, 350 nodes), Pages 43 (178), Shop 47 (237), Skills 58 (1258), Gallery 246 (2008), Hero 126 (244), Help 54 (98). A repeat pass: 53, 58, 49, 49, 168, 104, 29, 59, 52, 37, 44, 151, 102, 23 ms. So Gallery (2008 nodes, built and then cloned twice for the page-turn leaf) and Hero are the heavy ones. Next: build Gallery in slices like the Collection; look at what Hero builds.
 **Stats scroll (251 ms):** not looked at yet.
+
+## State of my work at the stop (2026-12-09)
+
+Pushed on `claude/boss-ultimates`:
+- **Collection:** a tab's tiles fill in 6 ms slices (`collection.ts` `draw()`). Unit tests pass; not re-measured in a browser.
+- **Everbook Gallery:** the 16 bosses and companions are drawn two worlds a frame (`campaign.ts`, `gallery`). 166 tests in `src/test` pass; not re-measured in a browser. The last two attempts to re-time the tabs (scratchpad `tabs.mjs`) printed no output, so the before and after comparison is NOT done; the "before" numbers are above (Gallery 246 ms, Hero 126 ms, Contents 144 ms on first click).
+- Not started: Everbook Hero tab (126 ms), Everbook first-click Contents (144 ms), Stats scroll (251 ms worst, cause not looked at).
+- To do on a quiet machine: rerun `node scripts/budget.mjs <out> cave space rift volcano garden` (the five boss rows, plus the Everbook, Collection, Stats and typing rows) and compare with the tables above.
+- Parked by main: the cave stall (one ~250-320 ms frame per fresh browser, no long task, not the lair).
