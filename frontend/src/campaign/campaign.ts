@@ -2117,18 +2117,23 @@ export function startCampaign() {
                 U.el("p", { class: "eb-prose", text: `Three stars on every level masters a world: ${masteryReward.toLowerCase()}.` }));
             right.append(U.el("h2", { class: "eb-h", text: "Worlds" }));
             const grid = U.el("ul", { class: "eb-gallery" });
+            const later: (() => void)[] = [];
             for (const { s, i } of worlds) {
                 const w = Worlds.byId[s.world], open = sectionOpen(i), stars = worldStars(i), max = LV(i).length * 3, full = stars >= max;
                 if (!open) { grid.append(U.el("li", { class: "shut" }, icon("lock"), U.el("b", { text: w.name }), U.el("small", { text: "Not Reached Yet" }))); continue; }
                 const boss = bossOf(s.world), won = beaten(s.world);
+                const art = U.el("span", { class: "eb-g-art" });                       // (drawn a couple a frame below: sixteen bosses and their companions at once froze the page turn)
+                later.push(() => { art.append(U.el("span", { class: "eb-g-boss" + (won ? " won" : ""), html: bossSvg(s.world) })); if (w.mascot) art.append(portrait(s.world, 46)); });
                 grid.append(U.el("li", { class: full ? "mastered" : "", "data-world": s.world, "data-theme": Worlds.modeFor(w) },
                     U.el("button", { type: "button", "aria-label": `Go to ${w.name}`, onclick: () => bookGo(i) },
-                        U.el("span", { class: "eb-g-art" }, U.el("span", { class: "eb-g-boss" + (won ? " won" : ""), html: bossSvg(s.world) }), w.mascot ? portrait(s.world, 46) : null),
+                        art,
                         U.el("b", { text: w.name }),
                         U.el("small", { text: `${w.mascot ? w.mascot.name + " · " : ""}${won ? boss.name + " Beaten" : boss.name}` }),
                         U.el("span", { class: "eb-g-stars" }, icon("star", full ? "on" : ""), U.el("span", { text: full ? "Mastered" : `${stars} / ${max}` })))));
             }
             right.append(grid);
+            const paint = () => { for (let n = 0; n < 2 && later.length; n++) later.shift()!(); if (later.length && grid.isConnected) requestAnimationFrame(paint); };
+            requestAnimationFrame(paint);
         },
         // the course: every skill, where it's taught, and how well you've done (3 stars everywhere = mastered)
         skills(left, right) {
