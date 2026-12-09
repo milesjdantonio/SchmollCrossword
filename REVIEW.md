@@ -553,3 +553,10 @@ I built in code, closer to metal but not a real player.
 - Boss defeat finale (`Bosses.ko`): every boss now gets last words and a flourish made of what it is (petals, leaves, sprinkles, snow, sparks, embers, feathers, pixels...) plus an echo ring and bell. The two knock-out beat-sheet snapshots were updated (only those).
 - Secret-world reveals (`heist.js`) and story scenes (`story.js`) already have their own soundtracks, per-scene timing and effects (all five reveal cues exist); left as they were.
 - Every world change already played its arrival in `heroOnMap` (new world on the map, after a boss win and "next world") and through the gates (secret worlds, the Rift); the only gap was the Overdrive remix above.
+
+## Clue variety
+- The 40 most-repeated answers (ARE, ATE, ERA, EGO, ONE, YES, REST, ADS, ORE, EMO, …) had one clue dominating (Wrath for IRE 104×, "Absolutely" for YES 132×). Each now rotates through 6–10 hand-written clues of the same kind (plain definition or fill-in-the-blank), chosen deterministically per puzzle slot, so nothing is re-rolled on a rebuild.
+- Only the dominant plain clues (15+ uses) were swapped. "?" clues, empty-clue entries, styled lessons and every clue already in vague/rare/harder-clues.tsv were left alone; all new clues are two or more words, so the one-word share fell and the harder tiers stay harder.
+- A new clue is skipped in a puzzle if it repeats another clue there, names an answer, or is on the retired world-theme list. Roots like "Place for an earring" (EAR) were dropped after `ShippedPuzzlesTest` caught them.
+- Checked: `node --test src/test/js/`, Java ShippedPuzzlesTest, ClueQualityTest, ClueWriterTest all green. 1,776 puzzle files changed, one clue-line each.
+- Not done: the other ~25% one-word secret-world clues outside the top 40.
