@@ -78,6 +78,11 @@ self.addEventListener("fetch", event => {
         event.respondWith(networkFirst(req, PAGES, "/"));
         return;
     }
+    // any other page asked for with no connection opens the game (the kept copy of "/"), not the browser's own offline page
+    if (req.mode === "navigate" && !url.pathname.startsWith("/admin") && !url.pathname.startsWith("/demo")) {
+        event.respondWith(fetch(req).catch(async () => (await caches.match("/")) || Response.error()));
+        return;
+    }
     if (url.pathname.startsWith("/api/")) {
         if (PUZZLE_API.test(url.pathname + url.search)) event.respondWith(networkFirst(req, PUZZLES));
         return;                                                   // (the rest of the API needs a connection)

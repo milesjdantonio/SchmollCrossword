@@ -60,10 +60,10 @@ General
 - [x] Clean up the extra text every ability shows in gameplay (left and top)
 - [x] No boss icon clipped in gameplay (Sourgum's staff was; check all)
 - [x] A board broken by a boss eases back when the effect times out (all moves)
-- [ ] Answer: what is the combo for today?
+- [x] Answer: what is the combo for today? (answered at the end of REVIEW.md)
 - [x] Silver Lining gives 2 right letters
 - [x] Ringmaster's cannon: 5x5 area
-- [ ] Error pages and messages: always a next step (404, dailies can't load, ...)
+- [x] Error pages and messages: always a next step (404, dailies can't load, ...) (see REVIEW.md; not seen in a browser)
 
 Bosses
 - [x] Mega Unit X: all moves reworked, more punishing (Autocorrect, Laser Grid, Captcha, Power Drain, Factory Reset;

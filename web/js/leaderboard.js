@@ -221,6 +221,13 @@ const Leaderboard = (() => {
         if (rec && !rec.surrendered && me().postedWeek !== week) { try { await postWeek(week, rec); } catch (err) { /* its time has passed */ } }
     }
 
+    // the board couldn't be loaded: say so, with a button to try again
+    function offline(box, again) {
+        box.innerHTML = "";
+        box.append(U.el("p", { class: "lb-line", text: navigator.onLine === false ? "You're offline, so the leaderboard can't load." : "The leaderboard can't be reached right now." }),
+            U.el("button", { type: "button", class: "btn", text: "Try Again", onclick: again }));
+        addEventListener("online", again, { once: true });
+    }
     // Home: today's top 50 across the bottom of the page
     async function drawHome(el, count) {
         if (!el) return;
@@ -230,7 +237,7 @@ const Leaderboard = (() => {
             el.appendChild(list(board, 50, { columns: 2 }));
             if (count) count.textContent = board.players ? `${board.players} ${board.players === 1 ? "Player" : "Players"} Today` : "";
             if (!myName()) el.appendChild(U.el("p", { class: "lb-hint" }, "To join, set your name in ", toAccount("Account"), "."));
-        } catch (err) { el.textContent = "The leaderboard is offline right now."; if (count) count.textContent = ""; }
+        } catch (err) { offline(el, () => drawHome(el, count)); if (count) count.textContent = ""; }
     }
     let span = "today";                                 // which board the Stats tab shows: "today", "week" or "puzzle"
     async function drawFull(el, { friends = false } = {}) {
@@ -265,7 +272,7 @@ const Leaderboard = (() => {
                 : U.el("span", {}, "Set your name in ", toAccount("Account"), " to post your dailies."));
             if (myName()) edit.appendChild(U.el("button", { type: "button", class: "link-btn lb-forget", text: "Remove My Name", onclick: () => askForget(() => drawFull(el)) }));
             body.appendChild(edit);
-        } catch (err) { body.textContent = "The leaderboard is offline right now."; }
+        } catch (err) { offline(body, () => drawFull(el, { friends })); }
     }
 
     return { after, afterWeek, weekTicket, drawHome, drawFull, who, setName, myName, playerId, askForget, eraseAll, ticket, hasName: () => !!myName(), NAME_MAX };

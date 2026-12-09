@@ -264,6 +264,14 @@ async function postWaiting(): Promise<void> {
   if (rec && !rec.surrendered && me().postedWeek !== week) { try { await postWeek(week, rec); } catch { /* its time has passed */ } }
 }
 
+// the board couldn't be loaded: say so, with a button to try again
+function offline(box: HTMLElement, again: () => void): void {
+  box.innerHTML = "";
+  box.append(U.el("p", { class: "lb-line", text: navigator.onLine === false ? "You're offline, so the leaderboard can't load." : "The leaderboard can't be reached right now." }),
+    U.el("button", { type: "button", class: "btn", text: "Try Again", onclick: again }));
+  addEventListener("online", again, { once: true });
+}
+
 // Home: today's top 50 across the bottom of the page
 async function drawHome(el: HTMLElement | null, count?: HTMLElement | null): Promise<void> {
   if (!el) return;
@@ -273,7 +281,7 @@ async function drawHome(el: HTMLElement | null, count?: HTMLElement | null): Pro
     el.appendChild(list(board, 50, { columns: 2 }));
     if (count) count.textContent = board.players ? `${board.players} ${board.players === 1 ? "Player" : "Players"} Today` : "";
     if (!myName()) el.appendChild(U.el("p", { class: "lb-hint" }, "To join, set your name in ", toAccount("Account"), "."));
-  } catch { el.textContent = "The leaderboard is offline right now."; if (count) count.textContent = ""; }
+  } catch { offline(el, () => void drawHome(el, count)); if (count) count.textContent = ""; }
 }
 
 async function drawFull(el: HTMLElement | null, { friends = false } = {}): Promise<void> {
@@ -309,7 +317,7 @@ async function drawFull(el: HTMLElement | null, { friends = false } = {}): Promi
       : U.el("span", {}, "Set your name in ", toAccount("Account"), " to post your dailies."));
     if (myName()) edit.appendChild(U.el("button", { type: "button", class: "link-btn lb-forget", text: "Remove My Name", onclick: () => askForget(() => drawFull(el)) }));
     body.appendChild(edit);
-  } catch { body.textContent = "The leaderboard is offline right now."; }
+  } catch { offline(body, () => void drawFull(el, { friends })); }
 }
 
 export const leaderboard = { after, afterWeek, weekTicket, drawHome, drawFull, who, setName, myName, playerId, askForget, eraseAll, ticket, hasName, NAME_MAX };

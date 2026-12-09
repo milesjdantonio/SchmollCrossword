@@ -120,6 +120,9 @@ services:
       - path: /rive/*
         name: Cache-Control
         value: no-cache
+      - path: /error/*
+        name: Cache-Control
+        value: no-cache
       - path: /vendor/*
         name: Cache-Control
         value: no-cache
