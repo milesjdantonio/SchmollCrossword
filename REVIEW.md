@@ -485,3 +485,12 @@ I built in code, closer to metal but not a real player.
 - Choices: "Heart of the Volcano" is now phase 1's title, as you wrote it (it was phase 5's). Your descriptions call
   phases 2 and 3 final; the game keeps all five. Phase 4 resolves in D major and then sinks back into dread before it
   repeats, since a boss song has to loop. Loud impacts are drums, timpani and low booms.
+
+## Boss ultimates (2026-12-09, decided overnight without the user)
+
+- All 16 are in. Replay switch is off by default; the Daily Boss and special fights never use one; none runs past
+  15 s (The King's Court is a 9 s trial and a 6 s seal, shorter when lines are torn; Continue? stops adding seconds at
+  15). Cast in Iron and Burrows react only to letters you type, never ability letters.
+- A erased square never shows the right letter in the effect (it would give the answer away).
+- To check by eye: each ultimate on a phone, at 200%, with reduce motion, and leaving mid-ultimate. Whether the
+  ultimates feel strong enough is the human's call.
