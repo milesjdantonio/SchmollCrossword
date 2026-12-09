@@ -1,6 +1,6 @@
 // The Great Hollow's corruption level. Its tricks, spells and seep are all its own:
-//   - tricks: shoot a thieving magpie with a slingshot, rub moss off your squares, keep a branch level while a
-//     dormouse walks along it, follow a tangled silk thread to your letter, hold still while the owl is watching
+//   - tricks: knock down a swinging hornet hive with a slingshot, rub moss off your squares, keep a log level while a
+//     dormouse walks along it, follow a tangled silk thread to your letter, hold still while the fox is looking
 //   - spells: stopped by flicking the omen away
 //   - seep: a letter tumbles to a square diagonally below
 // It plugs into the engine in corruption.js through Corruption.extend.
@@ -74,28 +74,26 @@ Corruption.extend(kit => {
     };
 
     // ---- the pictures ----
-    const MAGPIE = `<svg viewBox="0 0 80 56" aria-hidden="true"><path d="M30 33L2 46L6 36L1 33L28 24Z" fill="#12324a" stroke="#060d14" stroke-width="2.2" stroke-linejoin="round"/>
-        <ellipse cx="42" cy="30" rx="20" ry="13" fill="#151a24" stroke="#060d14" stroke-width="2.4"/><path d="M30 34Q42 46 56 34Q46 40 30 34Z" fill="#f4f1e8"/><circle cx="59" cy="21" r="10" fill="#151a24" stroke="#060d14" stroke-width="2.4"/>
-        <path d="M67 18L79 22L67 25Z" fill="#6a6f78" stroke="#060d14" stroke-width="1.8" stroke-linejoin="round"/><circle cx="62" cy="19" r="3" fill="#ffd23a"/><circle cx="63" cy="19" r="1.4" fill="#060d14"/>
-        <g class="ch-wing"><path d="M44 27Q34 2 14 6Q24 12 20 14Q28 16 25 19Q32 22 31 26Q38 32 44 27Z" fill="#1d5c7a" stroke="#060d14" stroke-width="2.2" stroke-linejoin="round"/><path d="M38 22Q32 12 22 10" fill="none" stroke="#8fd0e8" stroke-width="2" stroke-linecap="round"/></g></svg>`;
+    const HIVE = `<svg viewBox="0 0 64 76" aria-hidden="true"><path d="M32 4C46 6 54 16 55 26C62 32 62 46 55 52C54 64 44 73 32 73C20 73 10 64 9 52C2 46 2 32 9 26C10 16 18 6 32 4Z" fill="#e0a73a" stroke="#4a2c08" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M11 24Q32 34 53 24M6 40Q32 52 58 40M11 56Q32 68 53 56" fill="none" stroke="#9a6414" stroke-width="3.4" stroke-linecap="round"/><path d="M18 17Q24 10 33 9M12 34Q14 32 17 31" fill="none" stroke="#ffe6a0" stroke-width="3" stroke-linecap="round"/><ellipse cx="42" cy="60" rx="7" ry="6" fill="#2e1a04"/></svg>`;
+    const HORNET = `<svg viewBox="0 0 28 22" aria-hidden="true"><ellipse cx="11" cy="6" rx="6" ry="5" fill="#eaf6ff" opacity=".9" stroke="#5a7084" stroke-width="1.4"/><ellipse cx="13" cy="13" rx="9" ry="7" fill="#ffc81f" stroke="#2a1a04" stroke-width="1.8"/><path d="M10 7V19M15 7V19" stroke="#2a1a04" stroke-width="2.6"/><path d="M4 13L0 15L5 16" fill="#2a1a04"/><circle cx="22" cy="11" r="5" fill="#2a1a04"/><circle cx="23.5" cy="10" r="1.4" fill="#ff5a3a"/></svg>`;
     const FORK = `<svg viewBox="0 0 80 96" aria-hidden="true"><path d="M40 92V58C22 52 14 36 14 10M40 58C58 52 66 36 66 10" fill="none" stroke="#4a2e14" stroke-width="13" stroke-linecap="round"/>
         <path d="M40 90V58C23 52 15 36 15 12M40 58C57 52 65 36 65 12" fill="none" stroke="#a96f38" stroke-width="7" stroke-linecap="round"/><path d="M33 70L47 74M33 79L47 83" stroke="#e3b878" stroke-width="3.5" stroke-linecap="round"/></svg>`;
     const POUCH = `<svg viewBox="0 0 40 28" aria-hidden="true"><path d="M3 6Q20 30 37 6Q20 14 3 6Z" fill="#7a4424" stroke="#2e1606" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="20" cy="11" rx="8" ry="7" fill="#a7b0b8" stroke="#2f363d" stroke-width="2.2"/><path d="M16 9Q18 6 22 7" stroke="#eef3f6" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
     const MOSS = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 10Q4 1 13 4Q20 -2 27 4Q37 1 38 11Q43 18 37 24Q41 35 30 37Q23 42 17 36Q6 41 4 31Q-3 25 3 19Q-1 14 2 10Z" fill="#5f8a2c" stroke="#2b4410" stroke-width="2"/>
         ${[[10, 10, 5], [25, 8, 4], [31, 20, 5], [15, 23, 6], [26, 31, 4], [8, 30, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#87b53f"/><circle cx="${x - 1}" cy="${y - 1}" r="${r / 2.4}" fill="#c3e374"/>`).join("")}
         <path d="M20 17V11M33 31V27" stroke="#e7d9a8" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="10" r="2.6" fill="#d9552f"/><circle cx="33" cy="26" r="2.2" fill="#d9552f"/></svg>`;
-    const LIMB = `<svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M3 17Q80 10 150 15Q220 20 297 14L296 25Q220 31 150 27Q80 23 4 28Z" fill="#8a5a2b" stroke="#35200c" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M20 20Q70 17 120 21M170 21Q220 25 280 19" stroke="#c08a52" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M62 14Q58 2 46 4Q50 14 62 14M236 26Q244 38 256 34Q250 25 236 26" fill="#9dbf4a" stroke="#3f5a14" stroke-width="2"/></svg>`;
+    const LOG = `<svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M8 6H286Q298 8 298 20T286 34H8Z" fill="#8a5a2b" stroke="#35200c" stroke-width="3" stroke-linejoin="round"/><path d="M30 13H96M130 27H214M232 14H274M52 26H84" stroke="#5a3814" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M24 9H120M160 10H258" stroke="#c08a52" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="8" cy="20" rx="6" ry="14" fill="#e0b478" stroke="#35200c" stroke-width="3"/><path d="M8 13Q11 20 8 27" stroke="#8a5a2b" stroke-width="1.8" fill="none"/><path d="M104 6Q112 -3 122 6Z M196 34Q204 41 212 34Z" fill="#7ba338" stroke="#3f5a14" stroke-width="1.8"/></svg>`;
+    const TOADSTOOL = `<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M18 20H30L33 38H15Z" fill="#f4e6c8" stroke="#5a3a14" stroke-width="2.4" stroke-linejoin="round"/><path d="M2 22Q6 2 24 2T46 22Q24 28 2 22Z" fill="#d9482f" stroke="#5a1a0c" stroke-width="2.4" stroke-linejoin="round"/><circle cx="14" cy="14" r="4" fill="#fff3e0"/><circle cx="29" cy="9" r="3.2" fill="#fff3e0"/><circle cx="36" cy="18" r="2.8" fill="#fff3e0"/></svg>`;
     const DORMOUSE = `<svg viewBox="0 0 56 40" aria-hidden="true"><path d="M16 30C0 32 -2 12 12 10C6 18 10 24 20 24Z" fill="#c9893f" stroke="#5a3410" stroke-width="2.2" stroke-linejoin="round"/>
         <ellipse cx="28" cy="25" rx="16" ry="12" fill="#e0a75c" stroke="#5a3410" stroke-width="2.4"/><circle cx="42" cy="19" r="10" fill="#e0a75c" stroke="#5a3410" stroke-width="2.4"/><circle cx="38" cy="8" r="5" fill="#e0a75c" stroke="#5a3410" stroke-width="2.2"/><circle cx="38" cy="8" r="2.2" fill="#f2b8a8"/>
         <circle cx="46" cy="17" r="2.6" fill="#1b1008"/><circle cx="47" cy="16" r=".9" fill="#fff"/><circle cx="52" cy="22" r="2" fill="#e8736a"/><path d="M50 24L55 27M48 25L50 30" stroke="#5a3410" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="30" cy="30" rx="8" ry="6" fill="#f6dcae"/></svg>`;
     const STONE = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4V14" stroke="#e7d9a8" stroke-width="3"/><path d="M8 20Q12 11 22 12Q34 13 36 25Q36 36 22 37Q6 37 5 29Q4 24 8 20Z" fill="#8d959c" stroke="#2f363d" stroke-width="2.4"/><path d="M12 21Q17 16 24 17" stroke="#d8dfe4" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`;
-    const OWL = `<svg viewBox="0 0 100 92" aria-hidden="true"><path d="M18 30L14 6L34 18Q50 12 66 18L86 6L82 30Q92 48 82 68Q70 86 50 86Q30 86 18 68Q8 48 18 30Z" fill="#7a5636" stroke="#2c1a0a" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M30 60Q50 50 70 60Q68 80 50 82Q32 80 30 60Z" fill="#d9b887"/><path d="M38 64L42 69L46 64M54 64L58 69L62 64M46 72L50 77L54 72" fill="none" stroke="#8a5a2b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="34" cy="38" r="15" fill="#f0dcb4" stroke="#2c1a0a" stroke-width="2.4"/><circle cx="66" cy="38" r="15" fill="#f0dcb4" stroke="#2c1a0a" stroke-width="2.4"/>
-        <g class="ch-open"><circle cx="34" cy="38" r="10.5" fill="#ffb81f"/><circle cx="66" cy="38" r="10.5" fill="#ffb81f"/><circle cx="34" cy="38" r="5" fill="#140c04"/><circle cx="66" cy="38" r="5" fill="#140c04"/><circle cx="36" cy="35" r="2" fill="#fff"/><circle cx="68" cy="35" r="2" fill="#fff"/></g>
-        <path class="ch-shut-eyes" d="M24 38Q34 47 44 38M56 38Q66 47 76 38" fill="none" stroke="#2c1a0a" stroke-width="3.2" stroke-linecap="round"/><path d="M44 46L50 58L56 46Z" fill="#e8a02c" stroke="#2c1a0a" stroke-width="2.2" stroke-linejoin="round"/>
-        <path d="M20 86H80" stroke="#4a2e14" stroke-width="7" stroke-linecap="round"/><path d="M36 82V89M42 82V89M58 82V89M64 82V89" stroke="#e8a02c" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+    const FOX = `<svg viewBox="0 0 100 92" aria-hidden="true"><path d="M14 44L10 4L38 22Q50 19 62 22L90 4L86 44Q90 56 82 64L50 88L18 64Q10 56 14 44Z" fill="#e2702a" stroke="#4a1c04" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M17 15L30 24L18 34Z M83 15L70 24L82 34Z" fill="#3a1608"/><path d="M18 62Q34 50 50 66Q66 50 82 62L50 87Z" fill="#fff3e0" stroke="#4a1c04" stroke-width="2.4" stroke-linejoin="round"/><path d="M43 74Q50 71 57 74L50 83Z" fill="#241004"/>
+        <g class="ch-open"><path d="M24 46Q33 36 44 47Q33 53 24 46Z M76 46Q67 36 56 47Q67 53 76 46Z" fill="#ffd23a" stroke="#4a1c04" stroke-width="2"/><path d="M34 41V51M66 41V51" stroke="#160a02" stroke-width="3.4" stroke-linecap="round"/></g>
+        <path class="ch-shut-eyes" d="M24 45Q33 52 44 47M56 47Q67 52 76 45" fill="none" stroke="#4a1c04" stroke-width="3.2" stroke-linecap="round"/><path d="M40 30Q50 36 60 30" fill="none" stroke="#a8480f" stroke-width="2.6" stroke-linecap="round"/></svg>`;
     const SPIDER = `<svg viewBox="0 0 48 36" aria-hidden="true"><path d="M20 18L4 8L1 16M20 21L3 22L2 31M28 18L44 8L47 16M28 21L45 22L46 31M21 14L12 2M27 14L36 2" fill="none" stroke="#1c1220" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
         <ellipse cx="24" cy="21" rx="10" ry="11" fill="#4a2f55" stroke="#1c1220" stroke-width="2.4"/><circle cx="24" cy="11" r="6" fill="#4a2f55" stroke="#1c1220" stroke-width="2.2"/><circle cx="21.5" cy="9.5" r="1.7" fill="#ffe08a"/><circle cx="26.5" cy="9.5" r="1.7" fill="#ffe08a"/><path d="M19 20L24 25L29 20" fill="none" stroke="#e8736a" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 
@@ -103,19 +101,18 @@ Corruption.extend(kit => {
     const bands = (x, y) => `M15 12L${(40 + x).toFixed(1)} ${(14 + y).toFixed(1)}L65 12`;
 
     const kinds = {
-        // The Magpie: it flies off with one of your letters. Pull the slingshot back and let go to shoot it down.
+        // The Swinging Hive: hornets haul one of your letters up into their nest. Pull the slingshot back and let go
+        // to knock it down.
         sling: {
             ...holds,
             begin(t, i) {
                 borrow(t);
-                const el = U.el("div", { class: "rw-piece ch-hunt", html: `<span class="ch-bird"><span class="ch-flip">${MAGPIE}</span><b>${t.letter}</b></span>
+                const el = U.el("div", { class: "rw-piece ch-hunt", html: `<span class="ch-swing"><span class="ch-hive">${HIVE}<b>${t.letter}</b><i class="ch-hornet">${HORNET}</i><i class="ch-hornet b">${HORNET}</i></span></span>
                     <button type="button" class="ch-sling" aria-label="${i.name}: pull the slingshot back and let go to get your ${t.letter} back">${FORK}<svg class="ch-bands" viewBox="0 0 80 96" aria-hidden="true"><path d="${bands(0, 0)}"/></svg><i class="ch-aim" hidden></i><span class="ch-pouch">${POUCH}</span><i class="ch-shot" hidden></i><small>Pull</small></button>` });
                 kit.layer().appendChild(el);
-                const bird = el.querySelector(".ch-bird"), sling = el.querySelector(".ch-sling"), pouch = el.querySelector(".ch-pouch"), aim = el.querySelector(".ch-aim"), shot = el.querySelector(".ch-shot"), band = el.querySelector(".ch-bands path");
-                const wide = kit.layer().getBoundingClientRect().width / U.zoom();
-                const fly = bird.animate([{ translate: "0 0" }, { translate: `${wide * 0.76}px ${wide * 0.07}px` }, { translate: `${wide * 0.4}px ${wide * 0.16}px` }, { translate: "0 0" }], { duration: still() ? 9000 : kit.level() >= 3 ? 3600 : 4400, iterations: Infinity, easing: "ease-in-out" });
-                const turn = el.querySelector(".ch-flip").animate([{ scale: "1 1", offset: 0 }, { scale: "1 1", offset: 0.33 }, { scale: "-1 1", offset: 0.34 }, { scale: "-1 1", offset: 0.99 }, { scale: "1 1", offset: 1 }], { duration: still() ? 9000 : kit.level() >= 3 ? 3600 : 4400, iterations: Infinity });
-                const pace = k => { fly.playbackRate = k; turn.playbackRate = k; };
+                const hive = el.querySelector(".ch-hive"), sling = el.querySelector(".ch-sling"), pouch = el.querySelector(".ch-pouch"), aim = el.querySelector(".ch-aim"), shot = el.querySelector(".ch-shot"), band = el.querySelector(".ch-bands path");
+                const swing = el.querySelector(".ch-swing").animate([{ rotate: "40deg" }, { rotate: "-40deg" }], { duration: still() ? 3600 : kit.level() >= 3 ? 1250 : 1550, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
+                const pace = k => { swing.playbackRate = k; };
                 let loading = false;
                 const stretch = (x, y) => { pouch.style.transform = `translate(${x}px, ${y}px)`; band.setAttribute("d", bands(x, y)); };
                 const rest = () => { stretch(0, 0); aim.hidden = true; };
@@ -125,15 +122,15 @@ Corruption.extend(kit => {
                     if (loading || far < 18 || py <= 4) { if (!loading) kit.note(`${i.name} · ${i.tip}`, "bad"); return; }
                     loading = true;
                     const box = sling.getBoundingClientRect(), o = { x: box.left + box.width / 2, y: box.top + box.height * 0.15 }, ux = -px / far, uy = -py / far;
-                    const reach = Math.max(60, o.y - mid(bird).y) / U.zoom() / Math.max(0.2, -uy);
+                    const reach = Math.max(60, o.y - mid(hive).y) / U.zoom() / Math.max(0.2, -uy);
                     shot.hidden = false;
                     shot.animate([{ translate: "0 0" }, { translate: `${ux * reach}px ${uy * reach}px` }], { duration: 260, fill: "forwards" });
                     note(160, 0.14, 0.1, 0, "triangle", 520);
                     t.timer = setTimeout(() => {
                         shot.hidden = true;
                         loading = false;
-                        const b = mid(bird), vx = b.x - o.x, vy = b.y - o.y;
-                        if (vx * ux + vy * uy > 0 && Math.abs(vx * uy - vy * ux) < b.w * 0.6) { leaves(bird, 16); note(1250, 0.2, 0.07, 0, "triangle", 700); kit.end(t, true); return; }
+                        const b = mid(hive), vx = b.x - o.x, vy = b.y - o.y;
+                        if (vx * ux + vy * uy > 0 && Math.abs(vx * uy - vy * ux) < b.w * 0.6) { leaves(hive, 16); note(1250, 0.2, 0.07, 0, "triangle", 700); kit.end(t, true); return; }
                         note(210, 0.12, 0.05, 0, "sine", 120);
                     }, 240);
                 };
@@ -148,10 +145,10 @@ Corruption.extend(kit => {
                     up: (e, dx, dy) => { pace(1); loose(dx, dy); }
                 });
                 sling.addEventListener("keydown", e => { if (enter(e)) { e.preventDefault(); kit.end(t, true); } });
-                note(880, 0.08, 0.07); note(740, 0.08, 0.06, 0.1); note(880, 0.08, 0.06, 0.2);
-                t.el = el;
+                note(233, 0.5, 0.05, 0, "triangle", 262); note(247, 0.5, 0.05, 0.03, "triangle", 220);    // buzzing
+                Object.assign(t, { el, swing });
             },
-            finish(t) { clearTimeout(t.timer); if (t.el) t.el.remove(); giveBack(t); }
+            finish(t) { clearTimeout(t.timer); if (t.swing) t.swing.cancel(); if (t.el) t.el.remove(); giveBack(t); }
         },
         // Creeping Moss: it grows over a few of your letters. Rub each patch away.
         moss: {
@@ -195,18 +192,19 @@ Corruption.extend(kit => {
             finish(t) { (t.patches || []).forEach(p => p.el.remove()); },
             fail(t) { const loose = looseSet(); wipe(looseIn(t.patches.filter(p => !p.done).map(p => [p.r, p.c]), loose)); }
         },
-        // The Tipping Branch: a dormouse wanders along one side. Slide the stone along the other to keep it level.
-        branch: {
+        // The Wobbly Log: a dormouse wanders along one end. Slide the stone along the other to keep it level.
+        seesaw: {
             begin(t, i) {
-                const el = U.el("div", { class: "rw-piece ch-perch", html: `<p>Keep It Level</p><div class="ch-limb">${LIMB}<span class="ch-mouse">${DORMOUSE}</span><button type="button" class="ch-stone" role="slider" aria-valuemin="0" aria-valuemax="100" aria-label="${i.name}: slide the stone to balance the dormouse">${STONE}</button></div><span class="ch-trunk"></span><i class="ch-level"><i></i></i>` });
+                const el = U.el("div", { class: "rw-piece ch-perch", html: `<p>Keep It Level</p><div class="ch-limb">${LOG}<span class="ch-mouse">${DORMOUSE}</span><button type="button" class="ch-stone" role="slider" aria-valuemin="0" aria-valuemax="100" aria-label="${i.name}: slide the stone to balance the dormouse">${STONE}</button></div><span class="ch-pivot">${TOADSTOOL}</span><i class="ch-level"><i></i></i>` });
                 kit.layer().appendChild(el);
                 const limb = el.querySelector(".ch-limb"), mouse = el.querySelector(".ch-mouse"), stone = el.querySelector(".ch-stone"), bar = el.querySelector(".ch-level i");
-                let at = 0.9, time = 0, held = 0, was = false;      // at: the stone's distance from the trunk, 0 to 1
+                const half = el.getBoundingClientRect().width / U.zoom() * 0.42;
+                let at = 0.9, time = 0, held = 0, was = false;      // at: the stone's distance from the middle, 0 to 1
                 const walk = () => 0.52 - 0.34 * Math.cos(time / (kit.level() >= 3 ? 900 : 1200));
                 const draw = () => {
                     const m = walk(), off = m - at, level = Math.abs(off) < 0.13;
-                    mouse.style.left = (50 + m * 42) + "%";
-                    stone.style.left = (50 - at * 42) + "%";
+                    mouse.style.transform = `translateX(${(m * half).toFixed(1)}px)`;
+                    stone.style.transform = `translateX(${(-at * half).toFixed(1)}px)`;
                     stone.setAttribute("aria-valuenow", String(Math.round(at * 100)));
                     limb.style.transform = `rotate(${(off * 17).toFixed(2)}deg)`;
                     bar.style.transform = `scaleX(${Math.min(1, held / 2200).toFixed(3)})`;
@@ -268,10 +266,10 @@ Corruption.extend(kit => {
             },
             finish(t) { clearTimeout(t.timer); if (t.el) t.el.remove(); giveBack(t); }
         },
-        // The Owl: it wakes twice. While its eyes are open, don't type and don't touch the board.
-        owl: {
+        // The Fox: it dozes and looks up twice. While its eyes are open, don't type and don't touch the board.
+        fox: {
             begin(t, i) {
-                const el = U.el("div", { class: "rw-piece ch-owl", role: "status", html: `<span class="ch-owl-pic">${OWL}</span><small>Asleep</small>` });
+                const el = U.el("div", { class: "rw-piece ch-fox", role: "status", html: `<span class="ch-fox-pic">${FOX}</span><small>Asleep</small>` });
                 kit.layer().appendChild(el);
                 const words = el.querySelector("small");
                 let watching = false;
@@ -287,13 +285,13 @@ Corruption.extend(kit => {
                 };
                 addEventListener("keydown", caught, true);
                 addEventListener("pointerdown", caught, true);
-                const hoot = () => { note(392, 0.22, 0.07, 0, "sine", 349); note(330, 0.4, 0.07, 0.3, "sine", 294); };
+                const yip = () => { note(620, 0.09, 0.07, 0, "triangle", 930); note(560, 0.14, 0.07, 0.14, "triangle", 840); };
                 t.timers = [
-                    [600, () => { state("stirring", "Waking..."); note(262, 0.18, 0.05, 0, "sine"); }],
-                    [1700, () => { state("watching", "Hold Still!"); hoot(); }],
+                    [600, () => { state("stirring", "Stirring..."); note(262, 0.18, 0.05, 0, "sine"); }],
+                    [1700, () => { state("watching", "Hold Still!"); yip(); }],
                     [3800, () => state("dozing", "Asleep")],
-                    [5600, () => { state("stirring", "Waking..."); note(262, 0.18, 0.05, 0, "sine"); }],
-                    [6500, () => { state("watching", "Hold Still!"); hoot(); }],
+                    [5600, () => { state("stirring", "Stirring..."); note(262, 0.18, 0.05, 0, "sine"); }],
+                    [6500, () => { state("watching", "Hold Still!"); yip(); }],
                     [8300, () => { state("dozing", "Asleep"); kit.end(t, true); }]
                 ].map(([ms, fn]: [number, () => void]) => setTimeout(fn, ms));
                 state("dozing", "Asleep");

@@ -141,17 +141,17 @@ export function startCorruption() {
         },
         hollow: {
             label: "Hoard", loseTitle: "The Squirrel Took It All", loseKicker: "HOARDED", lossText: "The Giant Squirrel hoarded your letters. Try again with a new puzzle.",
-            loseNote: "Finish words to win back the hoard, and see off the forest's tricks: shoot the magpie with your slingshot, rub the moss away, keep the branch level, follow the silk to your letter, hold still while the owl watches, and flick spells away.",
+            loseNote: "Finish words to win back the hoard, and see off the forest's tricks: knock down the hornet hive with your slingshot, rub the moss away, keep the log level, follow the silk to your letter, hold still while the fox is looking, and flick spells away.",
             eyeLabel: "The Giant Squirrel peeks out of its knothole",
             balance: { rate: 44, words: 78, wrong: 0.6, cast: 1.2, counter: 3, landed: 2.5, every: [25, 23, 21, 19], spellEvery: [40, 36, 32, 29], windup: [4.2, 4, 3.8, 3.6], hits: [1, 1, 1, 1], seep: [22, 8] },
             stopBy: "flick",
-            levels: [["magpie", "moss", "silk", "owl"], ["magpie", "moss", "silk", "owl", "branch"], ["magpie", "moss", "silk", "owl", "branch"], ["magpie", "moss", "silk", "owl", "branch"]],
+            levels: [["hive", "moss", "silk", "fox"], ["hive", "moss", "silk", "fox", "log"], ["hive", "moss", "silk", "fox", "log"], ["hive", "moss", "silk", "fox", "log"]],
             tricks: {
-                magpie: { type: "sling", name: "A Thieving Magpie", tip: "Pull the slingshot back and let go to hit it", cost: 4, ms: 13000 },
+                hive: { type: "sling", name: "A Swinging Hive", tip: "Pull the slingshot back and let go to hit it", cost: 4, ms: 13000 },
                 moss: { type: "moss", name: "Creeping Moss", tip: "Rub the moss off your squares", cost: 4, ms: 12000 },
-                branch: { type: "branch", name: "The Tipping Branch", tip: "Slide the stone to keep the branch level", cost: 4, ms: 13000 },
+                log: { type: "seesaw", name: "The Wobbly Log", tip: "Slide the stone to keep the log level", cost: 4, ms: 13000 },
                 silk: { type: "silk", name: "A Silk Tangle", tip: "Tap the thread end that leads to your letter", cost: 4, ms: 12000 },
-                owl: { type: "owl", name: "The Owl Wakes", tip: "Don't type or touch the board while its eyes are open", cost: 4, ms: 11000 }
+                fox: { type: "fox", name: "A Fox Looks Up", tip: "Don't type or touch the board while its eyes are open", cost: 4, ms: 11000 }
             },
             spellLevels: [["filch", "nibble"], ["filch", "nibble", "gnaw"], ["filch", "nibble", "gnaw", "mirror"], ["filch", "nibble", "gnaw", "mirror"]],
             spells: {
