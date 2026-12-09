@@ -19,6 +19,30 @@ hand yet. To look: `PORT=8090 mvn spring-boot:run`, then in `frontend/`
 - [ ] **Play a puzzle and a boss fight on the new build.** Scripted play and boss fights matched the old site, with sound
       off; typing feel, sound and touch need a person.
 
+## UX, Atlas and cutscene pass (branch claude/ux-pass, 2026-12-09)
+
+State of the work. Done and pushed:
+- UX pass on the non-campaign screens at 1366x768 and 390x667: fixed a double period, an "[object Object]", a keyboard trap on
+  Daily (Escape now returns to the controls) and the phone quest gaps.
+- Atlas pan: the still land, road and markers sit on a base canvas that a pan only moves (atlas.js, art/atlas.ts). Software-raster pan
+  went from 18 to 59 fps at 1366x768@2.
+- Atlas art: its own landmarks for every world in web/js/atlas-paint.js and plain/atlas-paint.ts (Snow Day, Haunted Library, Robot
+  Factory, Volcano Island, Sky Kingdom, Carnival, Desert, Coral Reef, Notebook, Garden, Acorn Woods, Candy Hills, Atlantis), one style
+  sheet in a comment block there. The Hollow-to-Candy road and the sea off the reef were decluttered.
+- Arrival scenes (travel.js, art/travel.ts): parallax atmosphere layers (far ranges, light shafts, foreground silhouettes, drifting
+  motes) for garden, squirrel, candy, ocean, snow, rain, sky, desert, volcano, hollow, atlantis, dunes, cave. The other arrivals
+  (paper, carnival, arcade, library, robot, space, rift, overdrive) are unchanged.
+
+In progress or not started:
+- Story scenes: a painted library backdrop (CSS only, end of web/css/story.css) is being checked.
+- Not started: reworking each arrival scene's own art (volcano cone, snow peaks, desert dunes, dunes, cave are still flat shapes).
+  Bosses.ko and the heist reveals belong to another session (branch claude/boss-ultimates).
+- Not done: the island scene frame cost (frontend/scripts/budget.mjs), the island, campaign level, Everbook and boss-start UX
+  checks, and the "Giant Steps but Smooth" music replacement (skipped on request).
+
+Tools (scratch folder C:\Users\miles\AppData\Local\Temp\claude\s\556118205712\scratchpad): nc\render.mjs and nc\isles.mjs paint the Atlas
+and the islands to PNG without a browser; cutscenes.mjs, storyshots.mjs and atlaspan.mjs use the test browser.
+
 ## Videos made overnight (2026-12-05)
 
 - [ ] **showreel/ability-video.mp4** (79 minutes): every ability, boss move and corruption trick, a second of quiet
