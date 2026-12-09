@@ -1376,7 +1376,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
     .clues { width: min(440px, 92vw); max-width: none; margin-top: 0; flex-direction: column; gap: 14px; }
     .top-bar { padding: 10px 12px 6px; }
     .logo-text span { display: none; }
-    .modes a { padding: 6px 10px; font-size: .9rem; }
+    .modes a { padding: 9px 10px; font-size: .9rem; }      /* (a finger: 36 px tall, was 29) */
     .tool, .bar-group .tool { width: 36px; height: 36px; font-size: 16px; }
     .me-card { width: 112px; height: 44px; padding-left: 5px; border-radius: 13px; }
     .me-group { margin-left: 5px; gap: 3px; }

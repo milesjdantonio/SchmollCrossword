@@ -640,3 +640,13 @@ Worked out for the 15th-world boss (k = 1) in phase 5, the harshest case:
   now live in `/error/error.js`.
 - Not checked in a browser (no browser run yet for these pages): open /error/404.html and /error/5xx.html, and
   /#nonsense, and force a 503 (the Daily on a day with no clue key).
+
+## UX pass: Stats, Archive, Account, Settings, Credits, Collection (wide 1366x768 and phone 390x667)
+
+Captured with `frontend/scripts/screens.mjs` (screenshots plus an overflow and tap-size audit). No sideways overflow on any of them.
+Wide layouts read fine. Fixed on the phone:
+- Top nav links were 29 px tall: now 36 px.
+- Collection: the category and rarity chips took four rows and pushed the items off the first screen: each is now one row that slides sideways.
+- Credits: the Close button and the world caption sat on top of the letter tiles as they scrolled in: the bottom bar now has a soft dark fade under it.
+Left as they are: the small round tool buttons (33 px: they sit in a row with room around them), the Everbook tabs (34 px tall, a full-width row).
+The Everbook was only captured at its first-run "Make Your Hero" step on a fresh save, which looks right; its later pages were not checked here.

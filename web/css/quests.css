@@ -350,3 +350,9 @@
 .bx-prize .cl-burst, .bx-prize .cl-board svg { width: 136px; height: 136px; }
 .bx-prize .cl-burst i { font-size: 1.4em; }
 .coll-tabs { flex-wrap: wrap; }
+/* a phone: the category and rarity chips are one row each that slides sideways, so the things themselves start high on the screen (they were four rows of chips) */
+@media (max-width: 720px) {
+    .coll-tabs, .coll-rail { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .coll-tabs::-webkit-scrollbar, .coll-rail::-webkit-scrollbar { display: none; }
+    .coll-tabs button, .coll-rail .coll-rarity { flex: none; }
+}

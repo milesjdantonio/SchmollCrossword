@@ -40,7 +40,7 @@ html.credits-on, html.credits-on body { overflow: hidden; }
 @media (max-width: 560px) { .cr-worlds { grid-template-columns: 1fr; } }
 .cr-end { height: 70vh; }
 
-.cr-bar { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
+.cr-bar { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 16px; background: linear-gradient(transparent, rgba(0, 0, 0, .55)); display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
 .cr-bar > * { pointer-events: auto; }
 .cr-world { color: #fff; font: 800 .9rem "Nunito", system-ui, sans-serif; text-shadow: 0 2px 8px rgba(0, 0, 0, .6); opacity: 0; }
 .cr-world.in { animation: cr-world 6.5s ease both; }
