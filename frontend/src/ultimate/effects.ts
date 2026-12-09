@@ -25,6 +25,10 @@ export interface Effect {
   chip(): string;
   /** How much of it still stands, 0 to 1. */
   left(): number;
+  /** Its time ran out (not called when it was beaten or the fight was left). */
+  expire?(): void;
+  /** Seconds to add to its time, handed over once. */
+  extra?(): number;
 }
 
 export interface Setup {
@@ -158,4 +162,202 @@ function seals({ host, random, happened }: Setup): Effect {
   };
 }
 
-export const EFFECTS: Partial<Record<Kind, (setup: Setup) => Effect>> = { glacier, unwritten, seals };
+// the squares that can lose a letter: filled, not locked, in no finished word
+function loose(host: Host): Square[] {
+  const done = completeSquares(host), letters = host.letters();
+  return openSquares(host).filter(([r, c]) => letters[r]![c] && !host.locked(r, c) && !done.has(key(r, c)));
+}
+const right = (host: Host, r: number, c: number) => host.letters()[r]![c] === host.solution()[r]![c];
+const near = ([r, c]: Square): Square[] => [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]];
+
+// ---- Thunderhead: a bolt falls where your cursor rests ----
+export const BOLT = { every: 3, grounds: 2 };
+function eye({ host, happened }: Setup): Effect {
+  let wait = BOLT.every, grounded = 0;
+  return {
+    ...base,
+    start() {},
+    step(dt) {
+      wait -= dt;
+      if (wait > 0) return;
+      wait += BOLT.every;
+      if (grounded > 0) { grounded--; return; }
+      const [r, c] = host.cursor();
+      if (!host.letters()[r]?.[c] || host.locked(r, c)) return;
+      host.set([[r, c, ""]]);
+      happened({ type: "took", cells: [[r, c]] });
+    },
+    word() { grounded = BOLT.grounds; },
+    marks: () => [{ kind: "bolt", cells: [host.cursor()] }],
+    chip: () => (grounded ? `🌩️ Grounded ×${grounded}` : `🌩️ Bolt in ${Math.max(1, Math.ceil(wait))}s`),
+  };
+}
+
+// ---- Glitch: at zero your loose letters are lost ----
+function countdown({ host, happened }: Setup): Effect {
+  let stopped = false, bonus = 0;
+  const counted = new Set<string>();
+  const rights = () => openSquares(host).filter(([r, c]) => right(host, r, c)).map(([r, c]) => key(r, c));
+  return {
+    ...base,
+    start() { rights().forEach(k => counted.add(k)); },
+    step() {
+      // each right letter adds a second, once a square
+      for (const k of rights()) if (!counted.has(k)) { counted.add(k); bonus += 1; }
+    },
+    word() { stopped = true; },
+    extra() { const more = bonus; bonus = 0; return more; },
+    expire() {
+      const cells = loose(host);
+      host.set(cells.map(([r, c]) => [r, c, ""]));
+      if (cells.length) happened({ type: "took", cells });
+    },
+    over: () => stopped,
+    marks: () => [],
+    chip: () => "🕹️ Continue?",
+  };
+}
+
+// ---- Magma Wyrm: rocks fall on marked squares ----
+export const ROCKS = 6;
+function eruption({ host, random, happened }: Setup): Effect {
+  let waiting: Square[] = [];
+  const held: Square[] = [];
+  let wait = 0, every = 1.6;
+  const shielded = ([r, c]: Square) => held.some(h => key(...h) === key(r, c) || near(h).some(n => key(...n) === key(r, c)));
+  const holds = () => {
+    for (const [r, c] of [...waiting]) {
+      if (!right(host, r, c)) continue;
+      waiting = waiting.filter(w => key(...w) !== key(r, c));
+      held.push([r, c]);
+      happened({ type: "broke", cells: [[r, c]] });
+    }
+  };
+  return {
+    ...base,
+    start() {
+      const done = completeSquares(host);
+      const free = openSquares(host).filter(([r, c]) => !host.locked(r, c) && !done.has(key(r, c)) && !right(host, r, c));
+      waiting = shuffled(free, random).slice(0, ROCKS);
+      wait = every * 2;                           // time to get to the first ones
+    },
+    step(dt) {
+      holds();
+      wait -= dt;
+      if (wait > 0 || !waiting.length) return;
+      wait += every;
+      const at = waiting.shift()!;
+      const done = completeSquares(host), open = openSquares(host).map(([r, c]) => key(r, c));
+      const hit = [at, ...near(at)].filter(([r, c]) => open.includes(key(r, c)) && host.letters()[r]![c]
+        && !host.locked(r, c) && !done.has(key(r, c)) && !shielded([r, c]));
+      host.set(hit.map(([r, c]) => [r, c, ""]));
+      happened({ type: "took", cells: hit.length ? hit : [at] });
+    },
+    over: () => waiting.length === 0,
+    left: () => waiting.length / ROCKS,
+    marks: () => [{ kind: "rock", cells: waiting }, { kind: "held", cells: held }],
+    chip: () => `🌋 Rocks ×${waiting.length}`,
+  };
+}
+
+// ---- The Giant Squirrel: holes that take what you type ----
+export const HOLES = { count: 5, every: 4 };
+function burrows({ host, random, happened }: Setup): Effect {
+  const holes: Square[] = [];
+  let wait = HOLES.every, count = HOLES.count;
+  function dig() {
+    const done = completeSquares(host);
+    const free = openSquares(host).filter(([r, c]) => !host.locked(r, c) && !done.has(key(r, c)) && !host.letters()[r]![c]);
+    holes.splice(0, holes.length, ...shuffled(free, random).slice(0, count));
+  }
+  return {
+    ...base,
+    start: dig,
+    step(dt) {
+      const fed = holes.filter(([r, c]) => host.letters()[r]![c] && !host.locked(r, c));
+      if (fed.length) {
+        host.set(fed.map(([r, c]) => [r, c, ""]));
+        host.bossGain(fed.length);
+        happened({ type: "took", cells: fed });
+      }
+      wait -= dt;
+      if (wait > 0) return;
+      wait += HOLES.every;
+      dig();
+    },
+    word(word) {
+      const on = holes.filter(h => word.cells.some(c => key(...c) === key(...h)));
+      if (!on.length) return;
+      for (const h of on) holes.splice(holes.indexOf(h), 1);
+      count -= on.length;
+      happened({ type: "broke", cells: on });
+    },
+    over: () => count <= 0,
+    left: () => count / HOLES.count,
+    marks: () => [{ kind: "hole", cells: holes }],
+    chip: () => `🕳️ Holes ×${holes.length}`,
+  };
+}
+
+// ---- Poseidon: three words on trial ----
+export const SENTENCE = 10;
+function court({ host, random, happened }: Setup): Effect {
+  let tried: Word[] = [];
+  let freed = false, sealed = false, more = 0;
+  const cells = () => [...new Map(tried.flatMap(w => w.cells).map(c => [key(...c), c])).values()]
+    .filter(([r, c]) => !host.locked(r, c));
+  return {
+    ...base,
+    start() { tried = shuffled(host.words().filter(w => !isComplete(host, w)), random).slice(0, 3); },
+    word(word) {
+      if (sealed || !tried.some(w => w.id === word.id)) return;
+      freed = true;
+      happened({ type: "broke", cells: word.cells });
+    },
+    expire() {
+      if (sealed) return;
+      sealed = true;
+      more = SENTENCE;
+      happened({ type: "took", cells: cells() });
+    },
+    extra() { const seconds = more; more = 0; return seconds; },
+    blocks: (r, c) => sealed && cells().some(s => key(...s) === key(r, c)),
+    over: () => freed || tried.length === 0,
+    marks: () => [{ kind: sealed ? "sealed" : "trial", cells: cells() }],
+    chip: () => (sealed ? "🔱 Sealed" : "🔱 Finish One Word on Trial"),
+  };
+}
+
+// ---- The Lava Beast: what you type next sets ----
+export const CASTINGS = 8, MELTS = 2;
+function iron({ host, happened }: Setup): Effect {
+  let before: string[][] = [];
+  const cast = new Map<string, Square>();
+  let left = CASTINGS;
+  return {
+    ...base,
+    start() { before = host.letters().map(row => [...row]); },
+    step() {
+      const letters = host.letters();
+      for (const [r, c] of openSquares(host)) {
+        if (letters[r]![c] && letters[r]![c] !== before[r]![c] && left > 0 && !cast.has(key(r, c)) && !host.locked(r, c)) {
+          cast.set(key(r, c), [r, c]);
+          left--;
+        }
+      }
+      before = letters.map(row => [...row]);
+    },
+    word() {
+      const wrong = [...cast.values()].filter(([r, c]) => !right(host, r, c)).slice(0, MELTS);
+      for (const [r, c] of wrong) cast.delete(key(r, c));
+      if (wrong.length) happened({ type: "broke", cells: wrong });
+    },
+    blocks: (r, c) => cast.has(key(r, c)),
+    marks: () => [{ kind: "iron", cells: [...cast.values()] }],
+    chip: () => `🔥 Iron · ${left} to Cast`,
+  };
+}
+
+export const EFFECTS: Partial<Record<Kind, (setup: Setup) => Effect>> = {
+  glacier, unwritten, seals, eye, continue: countdown, eruption, burrows, court, iron,
+};

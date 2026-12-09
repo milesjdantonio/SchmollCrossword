@@ -2561,6 +2561,8 @@ export function startCampaign() {
     let liveUlt = null;
     const ultimateOn = world => !!(data.ultReplay && data.ultReplay[world]);
     function loadUltimate(f) {
+        // (a test comparing screens sets this before the page loads, to fight with no ultimate at all)
+        if ((window as { __noUltimates?: boolean }).__noUltimates) return;
         if (typeof Ultimates === "undefined" || !Ultimates.possible({ world: f.world, special: !!special(), beaten: beaten(f.world), replayOn: ultimateOn(f.world) })) return;
         U.need("ultimate").then(() => {
             if (fight !== f || f.over) return;
@@ -2576,6 +2578,8 @@ export function startCampaign() {
         locked: (r, c) => Game.isLocked(r, c),
         set: list => { if (list.length) Game.setLetters(list); },
         cell: (r, c) => Game.cellEl(r, c),
+        cursor: () => [Game.state.row, Game.state.col],
+        bossGain: n => { bossGain(n); drawFight(); },
         bossLose: n => { bossLose(n); drawFight(); },
         say: text => speak(text),
         notice: (icon, title, sub, tone) => notice(icon, title, sub, tone, 3200),

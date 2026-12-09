@@ -100,6 +100,11 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
         if (t >= TIMES.writing) land();
       } else if (state === "active") {
         effect!.step(dt);
+        lasts += effect!.extra?.() ?? 0;
+        if (!effect!.over() && t >= lasts) {
+          effect!.expire?.();
+          lasts += effect!.extra?.() ?? 0;          // (the court's sentence comes after its trial)
+        }
         if (t >= lasts || effect!.over()) quiet();
         else view.draw(effect!);
       } else if (t >= TIMES.after) {

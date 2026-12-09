@@ -20,7 +20,7 @@ function fight(world: string) {
   const host: Host = {
     world, size: 5, solution: () => SOLUTION, letters: () => letters, words: () => words, locked: () => false,
     set: list => { for (const [r, c, ch] of list) letters[r]![c] = ch; }, cell: (r, c) => cells[r]![c]!,
-    bossLose() {}, say() {}, notice() {}, tore() {},
+    cursor: () => [0, 0], bossGain() {}, bossLose() {}, say() {}, notice() {}, tore() {},
   };
   const tasks = new Set<(now: number) => boolean | void>();
   let now = 1000;

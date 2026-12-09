@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { EFFECTS, SEAL_HASTE, SEALS, UNWRITE } from "./effects";
+import { BOLT, CASTINGS, EFFECTS, HOLES, MELTS, ROCKS, SEAL_HASTE, SEALS, SENTENCE, UNWRITE } from "./effects";
 import { type Host, key, openSquares, type Square, type Word } from "./host";
 import { possible, ultimateOf, ULTIMATES } from "./list";
 import { createRun, LINES, TIMES, TORN_COST, type View } from "./run";
@@ -18,7 +18,8 @@ function board() {
   for (let c = 0; c < 5; c++) words.push({ id: "down" + c, cells: [0, 1, 2, 3, 4].map(r => [r, c] as Square) });
   const locked = new Set<string>();
   const said: string[] = [];
-  let bossLost = 0, tore = 0;
+  let bossLost = 0, bossGot = 0, tore = 0;
+  const cursor: Square = [0, 0];
   const cells = SOLUTION.map(row => Array.from(row, () => document.createElement("div")));
   const host: Host = {
     world: "snow", size: 5,
@@ -28,13 +29,15 @@ function board() {
     locked: (r, c) => locked.has(key(r, c)),
     set: list => { for (const [r, c, ch] of list) if (!locked.has(key(r, c))) letters[r]![c] = ch; },
     cell: (r, c) => cells[r]![c]!,
+    cursor: () => cursor,
+    bossGain: n => { bossGot += n; },
     bossLose: n => { bossLost += n; },
     say: text => said.push(text),
     notice: () => {},
     tore: () => { tore++; },
   };
   const fill = (word: Word) => { for (const [r, c] of word.cells) letters[r]![c] = SOLUTION[r]![c]!; };
-  return { host, letters, words, locked, said, fill, get bossLost() { return bossLost; }, get tore() { return tore; } };
+  return { host, letters, words, locked, said, fill, cursor, get bossLost() { return bossLost; }, get bossGot() { return bossGot; }, get tore() { return tore; } };
 }
 
 const view = () => ({
@@ -55,6 +58,116 @@ function running(world: string) {
 }
 const toWriting = (r: ReturnType<typeof running>) => { r.run.fillNow(); r.run.step(0.1, calm); r.pass(TIMES.call + 0.05); };
 const toActive = (r: ReturnType<typeof running>) => { toWriting(r); r.pass(TIMES.writing + 0.05); };
+
+// the rules of ultimates not yet in the game: each tried by itself, before it has anything to show
+function trial(world: string) {
+  const b = board(), v = view();
+  b.host.world = world;
+  const run = createRun({ ...ULTIMATES[world]!, ready: true }, b.host, v, seeded());
+  const pass = (seconds: number) => { for (let t = 0; t < seconds - 1e-9; t += 0.1) run.step(0.1, calm); };
+  const toLand = () => { run.fillNow(); run.step(0.1, calm); pass(TIMES.call + TIMES.writing + 0.1); };
+  const marks = (kind: string) => (v.draw.mock.calls.at(-1)![0].marks().find((m: { kind: string }) => m.kind === kind)?.cells ?? []) as Square[];
+  return { ...b, board: b, view: v, run, pass, toLand, marks };
+}
+
+describe("the ultimates still to be drawn", () => {
+  it("Eye of the Page: a bolt takes the letter under the cursor, and a word grounds two", () => {
+    const r = trial("rain");
+    r.toLand();
+    r.letters[0]![0] = "X";
+    r.pass(BOLT.every);
+    expect(r.letters[0]![0]).toBe("");
+    r.run.word(r.words[4]!.cells);
+    r.letters[0]![0] = "X";
+    r.pass(BOLT.every * 2);
+    expect(r.letters[0]![0]).toBe("X");
+  });
+
+  it("Continue?: at zero loose letters go, right letters buy seconds, and a word ends it", () => {
+    const lost = trial("arcade");
+    lost.toLand();
+    lost.letters[1]![1] = "Q";
+    lost.letters[0]![0] = "C";                       // right: a second more
+    lost.pass(ULTIMATES.arcade!.seconds + 0.2);
+    expect(lost.run.state).toBe("active");
+    lost.pass(1);
+    expect(lost.letters[1]![1]).toBe("");
+    expect(lost.run.state).toBe("after");
+    const won = trial("arcade");
+    won.toLand();
+    won.letters[1]![1] = "Q";
+    won.run.word(won.words[0]!.cells);
+    expect(won.run.state).toBe("after");
+    expect(won.letters[1]![1]).toBe("Q");
+  });
+
+  it("Eruption: a rock takes what's loose, and a rightly filled mark holds", () => {
+    const r = trial("volcano");
+    r.toLand();
+    const rocks = [...r.marks("rock")];
+    expect(rocks).toHaveLength(ROCKS);
+    const [a, b] = rocks[1]!;
+    r.letters[a]![b] = SOLUTION[a]![b]!;
+    r.pass(0.1);
+    expect(r.marks("held")).toContainEqual([a, b]);
+    r.pass(ULTIMATES.volcano!.seconds);
+    expect(r.letters[a]![b]).toBe(SOLUTION[a]![b]);
+    expect(r.run.state).not.toBe("active");
+  });
+
+  it("Burrows: a letter typed into a hole goes to the boss", () => {
+    const r = trial("hollow");
+    r.toLand();
+    const holes = r.marks("hole");
+    expect(holes).toHaveLength(HOLES.count);
+    const [a, b] = holes[0]!;
+    r.letters[a]![b] = "Z";
+    r.pass(0.1);
+    expect(r.letters[a]![b]).toBe("");
+    expect(r.board.bossGot).toBe(1);
+  });
+
+  it("The King's Court: one word on trial frees them, or all three are sealed for a while", () => {
+    const sealed = trial("atlantis");
+    sealed.toLand();
+    const [a, b] = sealed.marks("trial")[0]!;
+    expect(sealed.run.blocks(a, b)).toBe(false);
+    sealed.pass(ULTIMATES.atlantis!.seconds + 0.2);
+    expect(sealed.run.blocks(a, b)).toBe(true);
+    sealed.pass(SENTENCE);
+    expect(sealed.run.blocks(a, b)).toBe(false);
+    const freed = trial("atlantis");
+    freed.toLand();
+    const marked = freed.marks("trial").map(c => c.join());
+    const word = freed.words.find(w => w.cells.every(c => marked.includes(c.join())))!;
+    freed.run.word(word.cells);
+    expect(freed.run.state).toBe("after");
+  });
+
+  it("Cast in Iron: the next letters set, and a word melts two wrong ones", () => {
+    const r = trial("cave");
+    r.toLand();
+    for (let c = 0; c < 5; c++) r.letters[0]![c] = "Z";
+    for (let c = 0; c < 5; c++) r.letters[1]![c] = "Z";
+    r.pass(0.1);
+    const set = () => openSquares(r.host).filter(([a, b]) => r.run.blocks(a, b)).length;
+    expect(set()).toBe(CASTINGS);
+    r.run.word(r.words[4]!.cells);
+    expect(set()).toBe(CASTINGS - MELTS);
+  });
+
+  it("none of them touches a locked square", () => {
+    for (const world of ["rain", "arcade", "volcano", "hollow", "atlantis", "cave"]) {
+      const r = trial(world);
+      for (const word of r.words.slice(0, 1)) r.fill(word);
+      for (let c = 0; c < 5; c++) r.locked.add(key(0, c));
+      r.toLand();
+      r.pass(30);
+      expect(r.letters[0]!.join(""), world).toBe("CABIN");
+      for (let c = 0; c < 5; c++) expect(r.run.blocks(0, c), world).toBe(false);
+    }
+  });
+});
 
 describe("who may use a page", () => {
   const first = ["paper", "garden", "squirrel", "candy", "ocean"];
