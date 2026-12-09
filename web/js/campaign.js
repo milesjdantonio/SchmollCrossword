@@ -1547,6 +1547,20 @@ const Campaign = (() => {
         warmAtlas();                       // (and the Atlas's pictures, which the first opening would otherwise start)
     }
 
+    // A boss lost or given up in a later phase starts again at that phase (frontend/src/campaign/phase-restart.ts): that
+    // phase's board, the right words you finished kept, the boss's board and meter empty.
+    const restartFor = (r, key, phases) => r && r.key === key && r.phase >= 2 && r.phase <= phases ? r : null;
+    const restartAfter = (f, seed) => {
+        if (f.special || f.phases < 2 || f.phase < 2) return null;
+        const pre = seed + ":";
+        return { key: f.key, phase: f.phase, seed: String(seed), words: [...(f.credited || [])].filter(id => id.startsWith(pre)).map(id => id.slice(pre.length)) };
+    };
+    const phaseThreat = (th, from, to, pace) => {
+        for (let k = from + 1; k <= to; k++) th = { ...th, every: th.every * pace[k] / pace[k - 1], windup: Math.max(1.6, th.windup * 0.92), power: th.power * 1.08 };
+        return th;
+    };
+    const restartLine = (phase, kept) => `Phase ${phase} starts again on the same board, not the whole fight.` + (kept ? ` ${kept === 1 ? "1 right word stays" : `${kept} right words stay`} in.` : "");
+
     function play(world, level) {
         data.playing = { world, level };
         // (the stage comes back to this level's world, with the hero standing on it)
@@ -1555,7 +1569,8 @@ const Campaign = (() => {
         closeBook(true);
         // a level that was finished (or given up), and every boss fight, starts again from scratch with a new puzzle from
         // its pool; a level you're in the middle of carries on with the one it has
-        if (Game.restartSlot(slotName())) { newPick(world, level); Game.forgetSlot(slotName()); }
+        // (a boss lost in a later phase keeps its boards: that phase is played again, data.restart)
+        if (Game.restartSlot(slotName())) { if (!(level === 5 && restartFor(data.restart, keyOf(world, 5), 9))) newPick(world, level); Game.forgetSlot(slotName()); }
         if (level === 5) { fight = null; prefetchBoss(world); }   // a boss fight always starts from the beginning
         else { fight = null; hidePanel(); }                        // straight from a boss to a level: the boss panel goes
         Sound.play("start");
@@ -1703,6 +1718,7 @@ const Campaign = (() => {
             earned.push(["Won the Race", true], [`Boss Kept Under ${Math.round(STAR_CLOSE[0] * 100)}%`, stars >= 2], [`Boss Kept Under ${Math.round(STAR_CLOSE[1] * 100)}%`, stars >= 3], [`Closest It Got: ${close}%`, true]);
             if (fight && fight.phases > 1) earned.push([fight.phases === 2 ? "Beat Both Phases" : `Beat All ${fight.phases} Phases`, fight.phase === fight.phases]);
             if (fight && fight.bestCombo > 1) earned.push([`Best Combo: ×${fight.bestCombo}`, true]);
+            if (fight && fight.restarted) earned.push([`Fought On From Phase ${fight.restarted} After a Loss`, true]);
         } else {
             const lesson = lessonOf(c.si, c.level), [goal, check] = starGoal(lesson, d, puzzle.size);
             const noItems = !game.itemsUsed && !game.squaresRevealed, met = check(game, puzzle);
@@ -1712,6 +1728,7 @@ const Campaign = (() => {
             if (riftLevel(puzzle)) { corruptPeak = Corruption.win(); earned.push([`${Corruption.theme(c.world).label} Peak: ${corruptPeak}%`, corruptPeak < 50]); }
         }
         skipping = false;
+        delete data.restart;
         const key = keyOf(c.world, c.level), old = data.levels[key];
         const firstClear = !old;
         // coins: more for a first clear, and for bosses 
@@ -1900,8 +1917,8 @@ const Campaign = (() => {
         setCarry(words.length ? { seed: p.seed, words } : null);
     }
     // a fresh attempt: fill the carried words in (never the whole board: that would win before the race starts)
-    function applyCarry() {
-        const carry = getCarry(), p = Game.state.puzzle;
+    function applyCarry(carry = getCarry()) {
+        const p = Game.state.puzzle;
         if (!carry || !p || String(carry.seed) !== String(p.seed) || Game.state.solved) return 0;
         const all = [...p.across, ...p.down], id = e => e.direction + e.number;
         const keep = all.filter(e => carry.words.includes(id(e)));
@@ -2388,7 +2405,7 @@ const Campaign = (() => {
         loseCard({ world, level, kicker: `${Worlds.byId[world].name.toUpperCase()} ${level} · ${th.loseKicker}`, title: th.loseTitle, note: th.loseNote, art: bossSvg(world) });
     }
     // the "you lost" card with Retry / Shop / Map
-    function loseCard({ world, level, kicker, title, note, art }) {
+    function loseCard({ world, level, kicker, title, note, art, again }) {
         const modal = U.el("div", { class: "results", role: "dialog", "aria-modal": "true" });
         const card = U.el("div", { class: "res-card lose-card", style: { "--boss": level === 5 ? bossOf(world).color : biome(world).node } },
             art ? U.el("div", { class: "lose-art", html: art }) : null,
@@ -2397,7 +2414,7 @@ const Campaign = (() => {
             U.el("p", { class: "res-note", text: note }),
             U.el("div", { class: "res-actions" },
                 special() ? U.el("button", { type: "button", class: "btn primary", text: "Rematch", onclick: () => { modal.remove(); playSpecial(special(), { rematch: true }); } })
-                    : U.el("button", { type: "button", class: "btn primary", text: level === 5 ? "Rematch" : "Try Again", onclick: () => { modal.remove(); play(world, level); } }),
+                    : U.el("button", { type: "button", class: "btn primary", text: again || (level === 5 ? "Rematch" : "Try Again"), onclick: () => { modal.remove(); play(world, level); } }),
                 special() ? null : U.el("button", { type: "button", class: "btn", text: "Shop", onclick: () => openShop(level === 5 ? "abilities" : "items") }),
                 U.el("button", { type: "button", class: special() ? "btn" : "btn ghost", text: special() ? "Return" : "Map", onclick: () => { modal.remove(); if (special()) backToMode(); else location.hash = "#campaign"; } })));
         modal.appendChild(card);
@@ -2629,7 +2646,14 @@ const Campaign = (() => {
                 pr.then(pz => { if (fight === myFight) myFight.next[k] = Object.assign(pz, { mode: "campaign", world, level: 5, phase: +k }); }).catch(() => null);
             }
             Sound.preload(Powers.ALL_SAMPLES);
-            if (fresh !== false && U.view() === "level" && !Game.state.solved) {
+            const resume = fresh !== false && !special() && U.view() === "level" && !Game.state.solved ? await resumePhase(mine, pre) : null;
+            if (fight !== mine) return;
+            if (resume) {
+                Sound.music(bossSong(mine.world, mine.phase), { v: 0.4, fade: 0.6 });
+                speak(`Round ${mine.phase} again!`, 3000);
+                notice("↩️", `Phase ${mine.phase} Again`, resume.kept ? (resume.kept === 1 ? "1 right word kept" : `${resume.kept} right words kept`) : "", "info", 4200);
+            }
+            else if (fresh !== false && U.view() === "level" && !Game.state.solved) {
                 fight.intro = true;
                 // each boss has its own song: it starts with the song's own intro, then loops its fight section (audio/CREDITS.txt)
                 Sound.music(bossSong(fight.world, 1), { v: 0.4, fade: 0.3 });
@@ -6639,6 +6663,10 @@ const Campaign = (() => {
         clearMe();
         clearWarn();
         countAttempt();
+        // lost or given up in a later phase: the rematch starts at that phase
+        const again = restartAfter({ key: f.key, phase: f.phase, phases: f.phases, special: !!special(), credited: f.credited }, Game.state.puzzle ? Game.state.puzzle.seed : "");
+        if (again) data.restart = again; else delete data.restart;
+        save();
         const b = bossOf(f.world);
         const text = { boss: ["The boss finished its puzzle first.", `${b.name} Got There First`, "The boss solved its whole board before you. Block its attacks by finishing words, and save an ability for when it's close."],
             surrender: ["You gave up this fight.", "Retreat", "Every boss can be beaten. Try a different set of abilities from the shop."],
@@ -6649,7 +6677,8 @@ const Campaign = (() => {
         FX.shake(10, 420);
         const sp = special(), tries = triesNow();
         const tryNote = sp === "daily" ? `Attempt ${tries} used. Your right words stay locked in for the next one. A win now scores ${tries * DAILY_TRY_COST} fewer points; your best of the day is kept.` : null;
-        loseCard({ world: f.world, level: 5, kicker: sp ? `BOSS · ATTEMPT ${tries}` : why !== "boss" ? "BOSS FIGHT · GAVE UP" : "BOSS FIGHT · LOST", title: text[1], note: tryNote || text[2], art: bossSvg(f.world) });
+        loseCard({ world: f.world, level: 5, kicker: sp ? `BOSS · ATTEMPT ${tries}` : why !== "boss" ? "BOSS FIGHT · GAVE UP" : "BOSS FIGHT · LOST", title: text[1], note: tryNote || (again ? text[2] + " " + restartLine(again.phase, again.words.length) : text[2]),
+            again: again ? `Restart Phase ${again.phase}` : null, art: bossSvg(f.world) });
         speak(why !== "boss" ? U.pick(["Running away?", "Ha! I knew it!", "Come back when you're ready!"]) : U.pick(["Better luck next time!", "Too slow!", "Ha! Rematch?"]), 5000);
         drawFight();
     }
@@ -6685,6 +6714,19 @@ const Campaign = (() => {
         if (fight && !fight.over && isBossLevel(Game.state.puzzle)) lose("reveal");     // Reveal Puzzle = a lost attempt, with the same Rematch / Return / New Boss card
     });
 
+    // A boss lost or given up in a later phase starts again at that phase: its board, the right words you finished kept.
+    async function resumePhase(f, pre) {
+        const r = restartFor(data.restart, f.key, f.phases);
+        if (!r) return null;
+        delete data.restart; save();
+        const k = r.phase;
+        const [prev, pz] = await Promise.all([k === 2 ? Game.state.puzzle : pre.phases[k - 1], pre.phases[k]]).catch(() => [null, null]);
+        if (fight !== f || !prev || !pz) return null;          // (the boards couldn't be had: the whole fight, as before)
+        Game.startPhase(Object.assign(pz, { mode: "campaign", world: f.world, level: 5, phase: k }));
+        enterPhase(f, k, prev, 1);
+        f.restarted = k;
+        return { kept: applyCarry({ seed: r.seed, words: r.words }) };
+    }
     // Phase 2: solving the boss's first puzzle doesn't end the fight. The boss powers up full screen,
     // you get a bigger puzzle (a Challenge grid instead of a normal 5x5, or a bigger Expert grid), and the boss starts
     // over on the board you just solved: a new race, a little faster and angrier every phase.
@@ -6726,12 +6768,19 @@ const Campaign = (() => {
         }
         const p1 = Game.state.puzzle;
         Game.startPhase(f.next[k]);
+        enterPhase(f, k, p1, k - 1);
+        speak(final ? U.pick(["THIS ENDS NOW!", "You'll never finish this one!", "My final form!"]) : U.pick(["You think that was hard?!", "Now I'm serious!", `Round ${k}!`]), 3000);
+        Sound.play("start");
+    }
+
+    // The state of phase k: the boss starts over on `bossPz`, the board you solved before it, every phase angrier than the one before
+    // (attacking more often, winding up faster and hitting harder). `from` is the phase its moves were last set for.
+    function enterPhase(f, k, bossPz, from) {
+        const c = current(), [d2, s2] = laterPhases(map && c && map[c.si])[k - 2] || ["expert", 9];
         f.phase = k;
         f.switching = false;
-        // every phase is angrier than the one before: it attacks more often (more so in the last phases), winds up
-        // faster and hits harder
-        f.th = { ...f.th, every: f.th.every * PHASE_PACE[k] / PHASE_PACE[k - 1], windup: Math.max(1.6, f.th.windup * 0.92), power: f.th.power * 1.08 };
-        setBossPuzzle(p1, p1.seed + 7);                 // the boss's new board: the one you just solved
+        f.th = phaseThreat(f.th, from, k, PHASE_PACE);
+        setBossPuzzle(bossPz, bossPz.seed + 7);          // the boss's new board: the one you just solved
         f.boss = {};
         f.myLog = [];
         f.botTime = botTimeFor(d2, s2, c ? paceOf(c.world) : 0, k, c ? c.world : f.world);
@@ -6743,8 +6792,6 @@ const Campaign = (() => {
         if (k < f.phases) setTimeout(() => fight === f && Sound.preloadMusic(bossSong(f.world, k + 1)), 9000);
         drawPanel(true);
         updateHp();
-        speak(final ? U.pick(["THIS ENDS NOW!", "You'll never finish this one!", "My final form!"]) : U.pick(["You think that was hard?!", "Now I'm serious!", `Round ${k}!`]), 3000);
-        Sound.play("start");
     }
 
     // The boss is beaten: it shatters full screen, then the world's own win animation plays
