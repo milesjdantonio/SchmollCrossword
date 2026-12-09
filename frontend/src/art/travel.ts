@@ -2192,7 +2192,6 @@ export const Travel = (() => {
         "heist-hollow": { far: [], rays: ["#ffd890", 5], motes: ["firefly", 34], fg: ["leaves", "#2a1608"], tint: "#c08030" },
         "heist-atlantis": { far: [{ y: 640, amp: 240, col: "#144d7a", par: 0.22, mode: "peak", step: 120, haze: "#3a98c8" }, { y: 710, amp: 150, col: "#0f3c62", par: 0.44, mode: "peak", step: 80, haze: "#2a80b0" }], rays: ["#bfeaff", 6], motes: ["bubble", 30], fg: ["kelp", "#0d5a52"], tint: "#40a0d0" },
         "heist-cave": { far: [{ y: 640, amp: 260, col: "#2a1018", par: 0.2, mode: "peak", step: 100, haze: "#ff6a30" }, { y: 710, amp: 170, col: "#3a1822", par: 0.42, mode: "peak", step: 80, haze: "#ff8040" }], motes: ["ember", 40], fg: ["stalag", "#12080c"], tint: "#ff6a30" },
-        "heist-rift": { far: [{ y: 620, amp: 200, col: "#2a1a5a", par: 0.2, mode: "peak", step: 100, haze: "#9a7aff" }, { y: 690, amp: 130, col: "#3a2478", par: 0.42, mode: "peak", step: 80, haze: "#c49bff" }], motes: ["pollen", 30], fg: ["rocks", "#1a1038"], tint: "#9a6aff" },
         "heist-overdrive": { far: [{ y: 600, amp: 340, col: "#2a1230", par: 0.22, mode: "city", haze: "#ff2b8a" }, { y: 650, amp: 260, col: "#38183c", par: 0.42, mode: "city", haze: "#ff5ab0" }], motes: ["ember", 22], fg: ["lamps", "#1a0c20"], tint: "#ff2b8a" },
     };
     // the layers for one world: behind the scene (far), over it (near), and the motes the frame loop moves
