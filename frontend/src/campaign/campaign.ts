@@ -1984,7 +1984,7 @@ export function startCampaign() {
                 U.el("dl", { class: "eb-tally" },
                     U.el("div", {}, U.el("dt", { text: "Stars" }), U.el("dd", { class: glitched() ? "glitched" : "", text: `${t.stars} / ${t.max * 3}` })),
                     U.el("div", {}, U.el("dt", { text: "Levels" }), U.el("dd", { class: glitched() ? "glitched" : "", text: `${t.levels} / ${t.max}` })),
-                    U.el("div", {}, U.el("dt", { text: "Abilities" }), U.el("dd", { text: `${unlockedAbilities().length} / ${ABILITIES.filter(a => !hiddenWorld(a.world)).length}` })),
+                    U.el("div", {}, U.el("dt", { text: "Abilities" }), U.el("dd", { text: `${unlockedAbilities().filter(a => !hiddenWorld(a.world)).length} / ${ABILITIES.filter(a => !hiddenWorld(a.world)).length}` })      /* (the same abilities on both sides: it read 69 / 65 with a hidden world open) */),
                     U.el("div", {}, U.el("dt", { text: "Skills Mastered" }), U.el("dd", { text: `${course().filter(k => k.mastered).length} / ${course().length}` }))));
             const list = U.el("ol", { class: "eb-toc" });
             shownOrder().forEach(i => {
