@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { BELT, BOLT, CALLED_BACK, CASTINGS, EFFECTS, HOLES, MELTS, ROCKS, SEAL_HASTE, SEALS, SENTENCE, STAMP, TRIAL, UNWRITE, WINDOWS, quarterOf, type Effect } from "./effects";
+import { BELT, BLOWN, BOLT, CALLED_BACK, CASTINGS, EFFECTS, HOLES, MELTS, ROCKS, SEAL_HASTE, SEALS, SENTENCE, STAMP, TRIAL, UNWRITE, WINDOWS, quarterOf, type Effect } from "./effects";
 import { type Host, key, openSquares, type Square, type Word } from "./host";
 import { possible, ultimateOf, ULTIMATES } from "./list";
 import { LONGEST, createRun, LINES, TIMES, TORN_COST, type View } from "./run";
@@ -175,7 +175,7 @@ describe("the ultimates still to be drawn", () => {
     const r = trial("sky");
     r.toLand();
     const gone = [...r.effect().hidden!()];
-    expect(gone).toHaveLength(r.words.length);
+    expect(gone).toHaveLength(BLOWN);
     r.effect().click!(gone[0]!);
     expect(r.effect().hidden!()).toHaveLength(gone.length - 1);
     const word = r.words.find(w => w.id === gone.at(-1))!;

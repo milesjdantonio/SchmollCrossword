@@ -516,6 +516,16 @@ I built in code, closer to metal but not a real player.
 - Every move and ability already has its own synthesized sound (one per kind in `SND`/`BSND`), and each has a measured level cap in `MOVE_LEVEL`/`ABILITY_LEVEL` (browser-measured earlier, then scaled 0.8, or 0.5 for rumbles). I left those numbers alone.
 - The recorded layer was shared by 7 pairs at the same pitch: crumple/scripture, ambush/ink, clueswap/twister, fakecheck/riddle, comboban/glitch, mask/static, and the abilities constellation/silver. The second of each pair now has its own recording (grass, plank, click, question@0.8, pluck@0.7, cloth@0.7, glass@1.5), all gentle ones that no other move used. No recorded sound is shared between moves now.
 - Not measured: there is no ffmpeg here and no browser, so the loudness of those seven swaps against the boss songs is untested. They go through the same level caps, and all are soft recordings, but a human should listen to those seven once (ambush and comboban first).
+## Fairness in the 5-phase bosses (2026-12-09, decided overnight)
+
+- Done: in phases 4 and 5 the boss's catch-up when you lead is capped at +27% speed (was +45%), so the long fights
+  don't snowball against a player who has come a long way. Phases 1-3 are unchanged. This changes `CATCH_UP` in
+  campaign.ts only (web/js is untouched), so old-against-new comparisons of 5-phase fights now differ on purpose.
+- Not built: a checkpoint or "a lost phase restarts only that phase, right words kept" (PROGRESS.md says not built).
+  It needs the fight to start at a chosen phase, a saved phase, and a results card that says so. Suggested rule:
+  checkpoint after phase 3 is wrong; restart at the phase you lost on, keep that phase's right words (like the Daily
+  Boss), start with an empty meter. Needs your say before it is built.
+- Not checked: how the new cap plays. Only a human run of the Void's phases 4 and 5 can say.
 
 **Atlas (decisions):**
 - Painted map (`atlas-paint.js`, painted once, so no cost per frame): the far sea now darkens with distance from land; a bright shelf of shallows hugs every shore; sandbars, coral reefs and kelp sit just off the coast; the coast gets a sand beach, wet-sand edge, broken white surf and sea-stack rocks; the water has fishing boats with wakes, dolphins, fish shoals, a whirlpool and gulls; the land has ponds, sheep flocks, deer, campfires with tents and flocks of birds. All use their own random streams, so the existing art did not move.
@@ -526,3 +536,12 @@ I built in code, closer to metal but not a real player.
 **Journey vehicles (decisions):**
 - Sunken Dunes: a camel at a walk (four legs swinging in pairs, neck nodding, tail swishing), on the road. Atlantis: a golden shell chariot drawn by a seahorse (fin fluttering, tail swishing, turbine turning behind), floating high with bubbles. Neon Overdrive: a low neon car (glowing wheels turning, headlight beam and thruster flaring) on the road, replacing the plain cart. New keyframes `jr-leg`, `jr-nod`, `jr-tail` in play.css. Checked by drawing each over a stand-in hero box; not seen moving in a browser.
 - Known red test not from this work: `src/test/effects.test.ts` ("draws and plays worlds ... the same") fails on the branch because commit 90059582 ("World scenes draw at 30 fps while typing") changed `frontend/src/effects/worlds.ts` but not the old script it is compared with. Whoever owns that should make the same change in web/js (or the test's expectation).
+## Clues in the secret worlds (2026-12-09, a light automatic check)
+
+- Checked every player puzzle (not boss boards) of hollow, atlantis, dunes, cave, rift and overdrive (about 24,000
+  clues): none blank or over 70 characters; no clue gives its answer (the few matches are substrings, like "walnut"
+  for NUT). Two puzzles had one clue for two answers and were fixed (hollow-4-v0, cave-2-v15).
+- Left as is, for you to judge: about a quarter of the clues are one word (the existing tests allow the standard ones,
+  like Wrath for IRE), and the same short clues come back often (Wrath for IRE appears 32 times in the Lava Cave's
+  puzzles, "Absolutely" for YES 31 times). Players of one world will meet them again and again. More variety would
+  need new clues written; nothing here measures how hard the worlds feel.
