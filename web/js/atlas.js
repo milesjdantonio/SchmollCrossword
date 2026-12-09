@@ -140,10 +140,13 @@ const AtlasView = (() => {
         const { width: W, height: H } = opts;
         // (a flat Atlas is a map seen from straight above: its painted land, opts.terrain, lies under the locations)
         const flat = !!opts.flat, locked = flat && !!opts.locked, tilt = (flat ? 0 : 54) * Math.PI / 180, COS = Math.cos(tilt), SIN = Math.sin(tilt);
-        const canvas = document.createElement("canvas"), g = canvas.getContext("2d");
+        const canvas = document.createElement("canvas"), dyn = canvas.getContext("2d");
+        let g = dyn, baseDraw = false;                      // (g: the canvas being drawn on; the base's while the base is painted)
+        const baseCanvas = flat ? document.createElement("canvas") : null, baseG = baseCanvas ? baseCanvas.getContext("2d") : null;
         canvas.className = "at-canvas";
         const tags = document.createElement("div");
         tags.className = "at-tags";
+        if (baseCanvas) { baseCanvas.className = "at-base"; host.append(baseCanvas); }
         host.append(canvas, tags);
         const cam = { x: W / 2, y: H / 2, z: 1, tx: W / 2, ty: H / 2, tz: 1 };
         let vw = 1, vh = 1, dpr = 1, stopFrame = null, alive = true, focusI = -1, hoverI = -1, born = performance.now();
@@ -418,12 +421,22 @@ const AtlasView = (() => {
             }
             g.restore();
         }
+        function placeMarker(c, r, shut, ground) {
+            const s = c.s;
+            g.lineWidth = Math.max(1, 4 * s); g.strokeStyle = "#4a3826"; g.fillStyle = css(mix(ground, WHITE, 0.35), shut ? 0.5 : 0.85);
+            g.beginPath(); g.ellipse(c.x, c.y, r * s, r * 0.55 * s, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+            g.setLineDash([6 * s, 6 * s]); g.beginPath(); g.ellipse(c.x, c.y, r * 0.78 * s, r * 0.42 * s, 0, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+        }
         // a place on the map: a marker under it, a ring where you are, fog over somewhere not reached yet
         function drawPlace(d, t) {
             const shut = !d.open && !d.rock, r = d.rock ? 46 : d.small ? 60 : 80, c = project(d.x, d.y);
             if (!c) return;
             const s = c.s, ground = d.groundRGB;
-            radial({ x: c.x, y: c.y, rx: r * 1.9 * s, ry: r * 1.9 * s }, [[0, css(ground, shut ? 0.15 : 0.55)], [1, css(ground, 0)]]);
+            if (baseDraw) {                                // (the still part: its glow and marker, on the base canvas)
+                radial({ x: c.x, y: c.y, rx: r * 1.9 * s, ry: r * 1.9 * s }, [[0, css(ground, shut ? 0.15 : 0.55)], [1, css(ground, 0)]]);
+                if (!d.gold) placeMarker(c, r, shut, ground);
+                return;
+            }
             // a world with a secret still to find: its country glows gold, a solid gold ring round its base with a bright
             // shine sweeping round it, sparkles circling, and a ring that keeps spreading out
             if (d.gold) {
@@ -450,9 +463,7 @@ const AtlasView = (() => {
                     g.beginPath(); g.moveTo(sx - sr, sy); g.lineTo(sx, sy - sr * 0.3); g.lineTo(sx + sr, sy); g.lineTo(sx, sy + sr * 0.3); g.closePath(); g.fill();
                 }
             }
-            g.lineWidth = Math.max(1, 4 * s); g.strokeStyle = "#4a3826"; g.fillStyle = css(mix(ground, WHITE, 0.35), shut ? 0.5 : 0.85);
-            g.beginPath(); g.ellipse(c.x, c.y, r * s, r * 0.55 * s, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-            g.setLineDash([6 * s, 6 * s]); g.beginPath(); g.ellipse(c.x, c.y, r * 0.78 * s, r * 0.42 * s, 0, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+            if (d.gold) placeMarker(c, r, shut, ground);        // (over the gold; the others are on the base)
             if (d.n === focusI) { g.lineWidth = Math.max(2, 8 * s); g.strokeStyle = "rgba(255, 246, 200, .9)"; g.beginPath(); g.ellipse(c.x, c.y, r * 1.2 * s, r * 0.68 * s, 0, 0, Math.PI * 2); g.stroke(); }
             if (d.here) {
                 const k = still() ? 0.5 : ((t / 2000) % 1);
@@ -553,7 +564,7 @@ const AtlasView = (() => {
                 if (off) { t.el.style.visibility = "hidden"; return; }
                 t.el.style.visibility = "";
                 t.el.style.transform = v;
-                t.el.style.zIndex = String(Math.round(p.y));
+                t.el.style.zIndex = String(Math.round(flat ? d.y : p.y));
                 t.el.classList.toggle("far", p.s < 0.42);
             });
             return true;
@@ -640,14 +651,54 @@ const AtlasView = (() => {
             wake();
         }
 
+        // ---- the still parts of a flat Atlas ----
+        // The painted land, the road and the markers don't change from frame to frame, so they're drawn onto a second
+        // canvas (a margin wider than the view all round) that is only moved with a CSS transform as the camera pans or
+        // zooms: no pixels are painted for a pan. It's painted again when the zoom settles, when the camera nears the edge
+        // of what it holds, or when something it shows has changed.
+        let baseTex, baseState = "", baseAt = null, baseM = 0, baseCss = "";
+        const baseWorld = () => islands.map(d => (d.open ? 1 : 0) + (d.rock ? 2 : 0) + (d.small ? 4 : 0) + (d.gold ? 8 : 0)).join("") + "|"
+            + (opts.road ? opts.road.all.length + "," + opts.road.done.length : "") + "|" + (opts.branches ? opts.branches.length : 0) + "|" + (F.cx | 0) + "," + (F.cy | 0);
+        function paintBase() {
+            const M = Math.round(Math.max(vw, vh) * 0.4), w = Math.round((vw + 2 * M) * dpr), h = Math.round((vh + 2 * M) * dpr);
+            if (baseCanvas.width !== w || baseCanvas.height !== h) {
+                baseCanvas.width = w; baseCanvas.height = h;
+                baseCanvas.style.cssText = `left:-${M}px;top:-${M}px;width:${vw + 2 * M}px;height:${vh + 2 * M}px`;
+            }
+            baseM = M;
+            const saved = g;
+            g = baseG; baseDraw = true;
+            g.setTransform(1, 0, 0, 1, 0, 0);
+            g.clearRect(0, 0, w, h);
+            g.setTransform(dpr, 0, 0, dpr, M * dpr, M * dpr);
+            baseAt = { x: cam.x, y: cam.y, z: cam.z };
+            drawSea(0);
+            drawRoad(0);
+            for (const d of drawOrder) drawPlace(d, 0);
+            g = saved; baseDraw = false;
+            baseCanvas.style.transformOrigin = `${F.cx + M}px ${F.cy + M}px`;
+            baseCss = "";
+        }
+        function syncBase() {
+            const tex = opts.terrain ? opts.terrain() : null, state = baseWorld();
+            let need = tex !== baseTex || state !== baseState || !baseAt;
+            if (!need) {
+                const r = cam.z / baseAt.z, tx = (baseAt.x - cam.x) * cam.z, ty = (baseAt.y - cam.y) * cam.z, M = baseM, lim = M * 0.3;
+                const left = F.cx + (-M - F.cx) * r + tx, right = F.cx + (vw + M - F.cx) * r + tx, top = F.cy + (-M - F.cy) * r + ty, bottom = F.cy + (vh + M - F.cy) * r + ty;
+                need = left > -lim || right < vw + lim || top > -lim || bottom < vh + lim || r < 0.6 || r > 1.6 || (calm && Math.abs(r - 1) > 0.002);
+            }
+            if (need) { baseTex = tex; baseState = state; paintBase(); }
+            const r = cam.z / baseAt.z, snap = v => Math.round(v * dpr) / dpr;
+            const move = `translate3d(${snap((baseAt.x - cam.x) * cam.z)}px, ${snap((baseAt.y - cam.y) * cam.z)}px, 0) scale(${r === 1 ? 1 : r.toFixed(4)})`;
+            if (move !== baseCss) { baseCss = move; baseCanvas.style.transform = move; }
+        }
         const still = () => U.motion() === "still";
         function draw(t) {
             g.setTransform(dpr, 0, 0, dpr, 0, 0);
             hold();
             F = frame();
-            drawSea(still() ? 0 : t);
-            drawRoad(t);
-            for (const d of drawOrder) drawIsland(d, t);
+            if (flat) { syncBase(); g.clearRect(0, 0, vw, vh); for (const d of drawOrder) drawIsland(d, t); }
+            else { drawSea(still() ? 0 : t); drawRoad(t); for (const d of drawOrder) drawIsland(d, t); }
             if (placeTags()) placePin();
             drawSpot(t);
         }
@@ -715,6 +766,7 @@ const AtlasView = (() => {
             const changed = vw > 1 && (Math.abs(r.width - vw) > 40 || Math.abs(r.height - vh) > 40);
             vw = Math.max(1, r.width); vh = Math.max(1, r.height);
             tagsCamX = NaN;
+            baseAt = null;
             dpr = Math.min(quality, window.devicePixelRatio || 1);
             canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
             fitCache = null;
@@ -850,7 +902,7 @@ const AtlasView = (() => {
             },
             spot(i) { const d = islands.find(x => x.i === i && !x.rock); return d ? [d.x, d.y] : null; },
             plate(i) { const n = islands.findIndex(d => d.i === i && !d.rock); return n >= 0 && plates[n] ? plates[n].el : null; },
-            destroy() { alive = false; if (stopFrame) stopFrame(); stopFrame = null; document.removeEventListener("visibilitychange", onVisibility); ro.disconnect(); onReady = null; canvas.remove(); tags.remove(); }
+            destroy() { alive = false; if (stopFrame) stopFrame(); stopFrame = null; document.removeEventListener("visibilitychange", onVisibility); ro.disconnect(); onReady = null; canvas.remove(); if (baseCanvas) baseCanvas.remove(); tags.remove(); }
         };
     }
     return { create, warm };
