@@ -368,3 +368,20 @@ Hidden idle chaos canvas (`chaos.ts`; the arena parity test ignores that canvas'
 | garden | 119 / 9 / 9 | 113 / 16 / 17 |
 
 All five are inside the budget (p95 <= 20, p99 <= 33). Garden and volcano read a little worse than their first run, which is the machine's run-to-run swing (other sessions use it), not a change in the fight. The single long frame in cave (about 275 ms) is still there.
+
+## Cave stall and the repo boss rows (budget.mjs)
+
+**Cave's single long frame is not the lair.** One stall of 250-320 ms shows up once per fresh browser, about 10-13 s into the first cave fight, with no long task logged and no network activity. It stays when I hide `.ba-part`, `.m-rise`, `.m-bob`, `.m-beat`, the whole `.ba-lair`, `.ba-chaos` or `.ba-fx`, so pre-building the lair behind the intro would not remove it. A second cave fight in the same browser is clean, and paper is clean. Cause not found; not fixed. Treat it as a cold-start cost of the software-composited test browser until someone sees it on a real GPU.
+**Space's ~100 ms spike did not reproduce** (two clean runs, p95 17, worst 26); the earlier one looks like machine load.
+
+`node scripts/budget.mjs <out> cave space rift volcano garden` (the repo script, one run, machine busy with other sessions; budget p95 <= 20, p99 <= 33, 0 long tasks):
+
+| Fight | fps | p95 | p99 | worst | long | canvases | |
+|---|---|---|---|---|---|---|---|
+| cave | 67 | 25 | 26 | 267 | 0 | 27 | over (p95, and the stall above) |
+| space | 93 | 17 | 25 | 26 | 0 | 22 | ok |
+| rift | 63 | 26 | 34 | 34 | 0 | 27 | over (just) |
+| volcano | 67 | 25 | 26 | 33 | 0 | 25 | over (p95) |
+| garden | 75 | 25 | 33 | 77 | 0 | 23 | over (p95) |
+
+The same run measured home idle at 28 fps and the island at 39 fps, so the machine was loaded: these fights read 5-6 ms worse at p95 than in my quieter runs (rift 17, cave 17, volcano and garden inside budget). All five have 0 long tasks. Run again on a quiet machine before treating the p95 overs as real.
