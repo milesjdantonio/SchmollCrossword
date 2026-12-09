@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { BELT, BOLT, CALLED_BACK, CASTINGS, EFFECTS, HOLES, MELTS, ROCKS, SEAL_HASTE, SEALS, SENTENCE, STAMP, UNWRITE, WINDOWS, type Effect } from "./effects";
+import { BELT, BOLT, CALLED_BACK, CASTINGS, EFFECTS, HOLES, MELTS, ROCKS, SEAL_HASTE, SEALS, SENTENCE, STAMP, UNWRITE, WINDOWS, quarterOf, type Effect } from "./effects";
 import { type Host, key, openSquares, type Square, type Word } from "./host";
 import { possible, ultimateOf, ULTIMATES } from "./list";
 import { createRun, LINES, TIMES, TORN_COST, type View } from "./run";
@@ -17,6 +17,7 @@ function board() {
   for (let r = 0; r < 5; r++) words.push({ id: "across" + r, cells: [0, 1, 2, 3, 4].map(c => [r, c] as Square) });
   for (let c = 0; c < 5; c++) words.push({ id: "down" + c, cells: [0, 1, 2, 3, 4].map(r => [r, c] as Square) });
   const locked = new Set<string>();
+  const touched: string[] = [];                       // locked squares something tried to write
   const said: string[] = [];
   let bossLost = 0, bossGot = 0, tore = 0;
   const cursor: Square = [0, 0];
@@ -27,7 +28,12 @@ function board() {
     letters: () => letters,
     words: () => words,
     locked: (r, c) => locked.has(key(r, c)),
-    set: list => { for (const [r, c, ch] of list) if (!locked.has(key(r, c))) letters[r]![c] = ch; },
+    set: list => {
+      for (const [r, c, ch] of list) {
+        if (locked.has(key(r, c))) touched.push(key(r, c));
+        else letters[r]![c] = ch;
+      }
+    },
     cell: (r, c) => cells[r]![c]!,
     cursor: () => cursor,
     bossGain: n => { bossGot += n; },
@@ -37,7 +43,7 @@ function board() {
     tore: () => { tore++; },
   };
   const fill = (word: Word) => { for (const [r, c] of word.cells) letters[r]![c] = SOLUTION[r]![c]!; };
-  return { host, letters, words, locked, said, fill, cursor, get bossLost() { return bossLost; }, get bossGot() { return bossGot; }, get tore() { return tore; } };
+  return { host, letters, words, locked, touched, said, fill, cursor, get bossLost() { return bossLost; }, get bossGot() { return bossGot; }, get tore() { return tore; } };
 }
 
 const view = () => ({
@@ -250,15 +256,48 @@ describe("the ultimates still to be drawn", () => {
     for (const [world, entry] of Object.entries(ULTIMATES)) expect(EFFECTS[entry.kind], world).toBeTypeOf("function");
   });
 
+  it("Eye of the Page leaves a finished word alone", () => {
+    const r = trial("rain");
+    r.fill(r.words[0]!);
+    r.toLand();
+    r.pass(BOLT.every * 2);
+    expect(r.letters[0]!.join("")).toBe("CABIN");
+  });
+
+  it("Under the Big Top: an odd board keeps its middle, so the four corners match", () => {
+    for (const size of [5, 7]) {
+      const count = [0, 0, 0, 0, 0];
+      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) count[quarterOf(size, r, c) + 1]!++;
+      const side = Math.floor(size / 2);
+      expect(count, String(size)).toEqual([size * size - 4 * side * side, side * side, side * side, side * side, side * side]);
+    }
+  });
+
   it("none of them touches a locked square", () => {
     for (const world of Object.keys(ULTIMATES)) {
       const r = trial(world);
-      for (const word of r.words.slice(0, 1)) r.fill(word);
-      for (let c = 0; c < 5; c++) r.locked.add(key(0, c));
+      // every square holds a wrong letter, so nothing is finished and anything may take it, except the locked ones
+      for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) r.letters[a]![b] = "Z";
+      const held: Square[] = [[0, 0], [1, 2], [2, 2], [3, 4]];
+      for (const [a, b] of held) r.locked.add(key(a, b));
       r.toLand();
-      r.pass(30);
-      expect(r.letters[0]!.join(""), world).toBe("CABIN");
-      for (let c = 0; c < 5; c++) expect(r.run.blocks(0, c), world).toBe(false);
+      for (let n = 0; n < 60; n++) {
+        const at = held[n % held.length]!;
+        r.cursor[0] = at[0];
+        r.cursor[1] = at[1];
+        r.pass(0.5);
+        for (const [a, b] of held) expect(r.run.blocks(a, b), world).toBe(false);
+      }
+      expect(r.board.touched, world).toEqual([]);
+      for (const [a, b] of held) expect(r.letters[a]![b], world).toBe("Z");
+    }
+  });
+
+  it("says why a square it blocks can't be typed on", () => {
+    for (const world of ["snow", "atlantis", "cave", "dunes"]) {
+      const r = trial(world);
+      r.toLand();
+      expect(r.run.why(), world).toMatch(/!/);
     }
   });
 });

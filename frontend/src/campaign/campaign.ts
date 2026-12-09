@@ -6155,7 +6155,7 @@ export function startCampaign() {
     function letterBlocked(letter) {
         const f = fight, g = Game.state, now = performance.now(), here = g.row + "," + g.col;
         if (f.me.freeze > 0) return "freeze";
-        if (f.ult && f.ult.blocks(g.row, g.col)) return "ice";
+        if (f.ult && f.ult.blocks(g.row, g.col)) return "page";
         if (f.me.decree > 0 && f.decree === letter) return "decree";
         if (f.me.captcha > 0 && f.cap) return "captcha";
         if (f.eggs && f.eggs.has(here)) return "egg";
@@ -6219,7 +6219,7 @@ export function startCampaign() {
         if (why === "lava") { if (cell) Powers.aura(cell, ["🔥"], "pop", 3, 600); floatText("Lava! Finish a word through this column to cool it", false); }
         if (why === "captcha") { if (captchaEl) U.restart(captchaEl, "shake"); floatText("Prove you're human first", false); }
         if (why === "egg") floatText("An egg! Click it 3 times to crack it", false);
-        if (why === "ice") floatText("Frozen! Finish a word on the free side to break the ice", false);
+        if (why === "page") floatText(fight.ult.why(), false);
         if (why === "gaze") {
             if (gazeEl) U.restart(gazeEl, "caught");
             if (!fight.gz.caught) { fight.gz.caught = true; bossWipe(some(looseLetters(), fight.buff.armor > 0 ? 2 : 3).map(([r, c]) => [r, c, ""])); FX.shake(10, 350); floatText("It saw you!", false); }
@@ -6243,7 +6243,7 @@ export function startCampaign() {
             return;
         }
         if ((f.me.freeze > 0 || f.me.nobackspace > 0) && (e.key === "Backspace" || e.key === "Delete")) { e.preventDefault(); e.stopPropagation(); bump("freeze"); return; }
-        if ((e.key === "Backspace" || e.key === "Delete") && ultimateKeeps(f)) { e.preventDefault(); e.stopPropagation(); bump("ice"); return; }
+        if ((e.key === "Backspace" || e.key === "Delete") && ultimateKeeps(f)) { e.preventDefault(); e.stopPropagation(); bump("page"); return; }
         if (f.me.splinter > 0 && (e.key === "Backspace" || e.key === "Delete")) { e.preventDefault(); e.stopPropagation(); splinterErase(); return; }
         if (lockedIn() && ["Tab", "Enter", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) { e.preventDefault(); e.stopPropagation(); bump("lock"); }
     }, true);
@@ -6253,7 +6253,7 @@ export function startCampaign() {
         if (!k) return;
         if (fight.me.splinter > 0 && k.dataset.key === "⌫") { e.preventDefault(); e.stopPropagation(); splinterErase(); return; }
         const key = k.dataset.key;
-        if (key === "⌫" && ultimateKeeps(fight)) { e.stopPropagation(); bump("ice"); return; }
+        if (key === "⌫" && ultimateKeeps(fight)) { e.stopPropagation(); bump("page"); return; }
         if (/^[A-Z]$/.test(key)) {
             lastKeyAt = performance.now();
             const to = swapped(key), why = letterBlocked(to || key);

@@ -27,6 +27,8 @@ export interface Effect {
   left(): number;
   /** Its time ran out (not called when it was beaten or the fight was left). */
   expire?(): void;
+  /** What to tell a player who types on a square it blocks. */
+  why?: string;
   /** Seconds to add to its time, handed over once. */
   extra?(): number;
   /** The player clicked one of the things it put on screen (a plane, a window). */
@@ -91,6 +93,7 @@ function glacier({ host, random, happened }: Setup): Effect {
       const gone = ice.splice(0, Math.ceil(whole / 3));
       if (gone.length) happened({ type: "broke", cells: gone.map(squareOf) });
     },
+    why: "Frozen! Finish a word on the free side to break the ice",
     blocks: (r, c) => ice.includes(key(r, c)),
     over: () => ice.length === 0,
     left: () => (whole ? ice.length / whole : 0),
@@ -196,7 +199,7 @@ function eye({ host, happened }: Setup): Effect {
       wait += BOLT.every;
       if (grounded > 0) { grounded--; return; }
       const [r, c] = host.cursor();
-      if (!host.letters()[r]?.[c] || host.locked(r, c)) return;
+      if (!host.letters()[r]?.[c] || host.locked(r, c) || completeSquares(host).has(key(r, c))) return;
       host.set([[r, c, ""]]);
       happened({ type: "took", cells: [[r, c]] });
     },
@@ -334,6 +337,7 @@ function court({ host, random, happened }: Setup): Effect {
       happened({ type: "took", cells: cells() });
     },
     extra() { const seconds = more; more = 0; return seconds; },
+    why: "Sealed! The King's sentence ends soon",
     blocks: (r, c) => sealed && cells().some(s => key(...s) === key(r, c)),
     over: () => freed || tried.length === 0,
     marks: () => [{ kind: sealed ? "sealed" : "trial", cells: cells() }],
@@ -365,6 +369,7 @@ function iron({ host, happened }: Setup): Effect {
       for (const [r, c] of wrong) cast.delete(key(r, c));
       if (wrong.length) happened({ type: "broke", cells: wrong });
     },
+    why: "Cast in iron! A finished word melts two wrong ones",
     blocks: (r, c) => cast.has(key(r, c)),
     marks: () => [{ kind: "iron", cells: [...cast.values()] }],
     chip: () => `🔥 Iron · ${left} to Cast`,
@@ -445,6 +450,12 @@ function overdue({ host, random, happened }: Setup): Effect {
 }
 
 // ---- The Ringmaster: the board's quarters trade places ----
+/** The corner block a square is in (0 to 3, left to right then down), or -1: an odd board's middle row and column
+ *  belong to none and stay where they are, so the four blocks are the same size. */
+export function quarterOf(size: number, r: number, c: number): number {
+  const half = Math.floor(size / 2), side = (n: number) => (n < half ? 0 : n >= size - half ? 1 : -1);
+  return side(r) < 0 || side(c) < 0 ? -1 : side(r) * 2 + side(c);
+}
 function bigtop({ random, happened }: Setup): Effect {
   const places = [0, 1, 2, 3];
   const away = () => places.filter((p, q) => p !== q).length;
@@ -531,6 +542,7 @@ function swallow({ host, random, happened }: Setup): Effect {
         taken = [];
       }
     },
+    why: "Swallowed! Finish words beside the gap to get it back",
     blocks: (r, c) => taken.some(t => key(...t) === key(r, c)),
     over: () => taken.length === 0,
     left: () => 1 - fed / SPIT,

@@ -138,6 +138,7 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
     },
 
     blocks: (r: number, c: number) => state === "active" && effect!.blocks(r, c),
+    why: () => effect?.why ?? "",
     speed: () => (state === "active" ? effect!.speed() : 1),
     chip(): [string, string, string, number?] | null {
       if (state === "call") return ["ult", "", `📃 The Boss Is Using the Page`];
