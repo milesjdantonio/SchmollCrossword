@@ -177,3 +177,29 @@ these only rank the screens: Garden level and Rainy City boss worst.
 **Not done:** the repaint audit proper (per-letter repaints, shadows and blurs) needs a trace of the Garden level; `Performance.getMetrics`
 shows only that Home is cheap. Moving canvases to a worker is not supported by these numbers (script time is 20-30 ms/s even
 in the busy states, the rest is drawing).
+
+## Garden level typing trace (2026-12-09)
+
+Same set-up as above (new build, `?perf`, sound off, wide, headless software drawing, PC busy with other programs).
+A real trace (`Tracing` + `Profiler` through cdp.mjs) of garden level 2 while a word is solved every 0.3 s, stopped at 60% of the
+words so the win celebration does not count (my first runs finished the puzzle and blamed the typing for the win).
+
+- No typing, same level: 120 fps. Typing: 47-82 fps, 95th percentile 25-40 ms. Main-thread "task" time is the same (about 800
+  ms/s with the trace running) in both, so the loss is drawing, not script: script 130-190 ms/s, style 140-190, layout 20-50.
+- One-time spike: the first key press creates the audio context (`$e` in the sound code, 680 ms in the profile). Already known.
+- Per word, the page reads the position of the leaf (`goalSpot` in `journey.js`) just after the board changed, forcing a layout
+  of 40 ms/s. This is the journey strip's "finished word" surge (80 light lines on a canvas, 12 flying letters).
+- Taking away one thing at a time with injected CSS (each run 9 s, 14 words):
+  all animations off 104 fps, the cell ripple off 93-116, garden grow animations off 116, `.jr` (journey strip) hidden 61-104,
+  the sway loops off no change, vines/leaves/petals alone no change, streaks, scenery, flying letters, wisps no change.
+  The cell ripple (`.cell.ripple`, a finished word's wave, `translate: 0 -4px 20px` inside the board's `preserve-3d`) is the one
+  thing whose removal gave the big gain, but repeat runs of the same change spread from 47 to 97 fps, so one run proves nothing.
+- Not fixed: the numbers on this PC move by 30 fps between identical runs (3 interleaved runs each: base 76/47/59, ripple turned
+  into a flat lift 78/55/55, ripple off 67/56/97). A flat `translate: 0 -4px; scale: 1.02` in place of the 3D lift looked
+  the same on screen and not worse, but was not shown to be better, so it was left alone. To settle it, step the clock by hand
+  (`frames.step`) or measure on a quiet machine.
+
+**Rainy City boss (wide, 24 s, ability used):** 114 fps, 95th percentile 16 ms, style 109 ms/s, layout 39 ms/s, 25 canvases, 3,000
+elements. Paper boss 120 fps (style 59, layout 24, 15 canvases), Garden boss 120 fps (style 91, layout 49, 22 canvases). So
+Rainy City is the heaviest of the three but fine on a wide screen; the 10 fps at 4x slowdown on the phone run is the arena's 25
+canvases. Nothing to fix without a real phone number.
