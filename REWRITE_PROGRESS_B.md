@@ -50,6 +50,14 @@ fingerprints in `drift.test.ts`.
 `changelog`, `credits`, `leaderboard` and `howto` did something as they loaded, so each starts from a one-line script
 where the old file was (`SLOTS` in `scripts/page.mjs`).
 
+## Later on 2026-12-08 (about 20:30)
+
+All 345 Vitest tests pass (so the four Collection comparisons below are now proven), the type check passes, and the
+build assembles. Done since: licence notices in the built site (`scripts/licences.mjs`), the play stage warm-up fix,
+`DEPLOY_PLAN.md`, the old `src/test/js` checks run on the new code (`scripts/old-tests.mjs`,
+`src/test/old-checks.test.ts`) and `BOSS_ULTIMATES.md`. Still no browser check of anything on this branch since
+`c5a9cb13`, including the warm-up fix.
+
 ## Where things stand (2026-12-08, 19:20): tested and not tested
 
 **Run at 19:18, after merging `8192a463`:** `npm run typecheck` passes (one type added in `core/sound.ts`). Vitest: 337
