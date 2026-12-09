@@ -412,3 +412,8 @@ All five are inside the budget (p95 <= 20, p99 <= 33). Garden and volcano read a
 | garden | 75 | 25 | 33 | 77 | 0 | 23 | over (p95) |
 
 The same run measured home idle at 28 fps and the island at 39 fps, so the machine was loaded: these fights read 5-6 ms worse at p95 than in my quieter runs (rift 17, cave 17, volcano and garden inside budget). All five have 0 long tasks. Run again on a quiet machine before treating the p95 overs as real.
+
+Round 2: `render()` skips a square whose state (letter, pencil, in-word, selected, wrong, revealed, locked) is the same as the last
+time, so a key touches the two or three squares that changed instead of every square's seven class toggles and its label;
+the boss hit-mark lookup is skipped when there are no hits. On the DOM side this is what a phone pays for per key.
+Same 3 runs, garden 2, interleaved, busier machine than round 1: before 89 / 153 ms (p50 / p95), after 64 / 130 ms.
