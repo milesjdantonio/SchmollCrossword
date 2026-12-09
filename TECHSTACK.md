@@ -15,15 +15,16 @@
 | UI/game animation | **GSAP** | Sequenced transitions, cinematic moments, boss introductions, board effects and interruptible timelines |
 | 2D rendering | **PixiJS** | GPU-accelerated canvas effects where DOM/CSS are not the right tool: particles, animated scenery, corruption, glows and layered backgrounds |
 | Client state | **Zustand** | Shared application/gameplay state without prop drilling |
-| Routing | **React Router** | Screen navigation and browser history |
-| Server data | **TanStack Query** (use where useful) | API request caching, loading/error states, retries and invalidation |
-| Validation | **Zod** | Runtime validation of API responses, saved data and imported/shared puzzle data |
-| Audio | **Howler.js** | Consistent music and sound playback, volume groups and lifecycle handling |
 | Unit/component tests | **Vitest + React Testing Library** | Fast tests for utilities, state, components and interaction |
 | Browser/E2E tests | **Playwright** | Real browser flows, responsive layouts, persistence and regression coverage |
 | Backend | **Keep Java + Spring Boot** | Puzzle generation, campaign/daily data, clue generation, leaderboard and API |
 | Backend tests | **JUnit / Spring Boot Test** | Preserve and extend existing server-side test suite |
 | Build/deployment | **Maven + Docker + Render** | Keep the current backend build/deployment model; deploy the frontend as a static Vite build |
+
+**Changed 2026-12-08:** React Router, TanStack Query, Zod and Howler.js were removed from the project: nothing used
+them (Howler also can't do the intro-into-loop playback and volume groups the game's sound needs). Sections below
+that mention them are kept as the original plan, not as instructions. A library may be added again, or a new one
+adopted, when it makes the game better, faster or easier to work on.
 
 ### Why this combination
 

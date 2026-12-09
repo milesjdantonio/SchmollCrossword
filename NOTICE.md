@@ -91,7 +91,5 @@ Google's trademark, shown as their sign-in branding rules ask.
 
 ## The new frontend's libraries (`frontend/`)
 
-All MIT unless noted: React, React DOM and React Router (© Meta / Remix Software), Vite, Vitest, Zustand, Zod,
-TanStack Query (© Tanner Linsley), PixiJS (© Mathew Groves, Chad Engler), Howler.js (© James Simpson, GoldFire
-Studios). GSAP's core (© GreenSock) is used under its standard no-charge licence, which allows free projects like
-this one; only the core is used, no Club plugins.
+All MIT unless noted: React and React DOM (© Meta), Vite, Vitest, Zustand, PixiJS (© Mathew Groves, Chad Engler). GSAP (© GreenSock) is listed for the animation work and isn't in the built site yet; if used, only the core, under its
+standard no-charge licence (check its terms before shipping).

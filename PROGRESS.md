@@ -1337,3 +1337,13 @@ The user explicitly approved browser measurements on 2026-12-06. This session ha
 - These are code-level scheduling optimizations. The browser's real frame pacing, paint/composite cost, and long-session behavior still require actual browser traces; this session has no browser automation tool. Do not mark the browser-validation, broader repaint, or conditional worker items complete without those measurements.
 
 - Also moved the hover-only world-card previews and their 30 fps lazy preview-build queue onto the shared clock; campaign hero walks, road reveals, and visible companion portraits now use shared scheduled tasks rather than per-display-refresh RAF loops.
+
+## New request (the user, 2026-12-08): boss ultimates
+
+Not started. Build it when this is merged with the major update, unless taken on sooner.
+- Every boss builds up an **ultimate meter**; when full it releases an ultimate ability.
+- Much stronger and cooler looking than anything else the boss uses.
+- It looks like the boss is **using its page of the Everbook** to cast it.
+- Called out as **"The Boss Is Using the Page"**.
+- Existing rules apply: a lasting effect needs a chip or mark and a reset (`boss-signs.test.mjs`), and some way to
+  fight back. A good first showcase for GSAP and PixiJS.
