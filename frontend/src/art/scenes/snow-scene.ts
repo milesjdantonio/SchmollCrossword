@@ -7,20 +7,20 @@
 //   with gusts, glints on the snow, a fox trotting through leaving prints, a cardinal flying past. Night: stars,
 //   the Milky Way, the northern lights rippling, a moon with a ring, windows glowing, a shooting star.
 //   SnowScene(W, H, opts)
-export function SnowScene(W, H, opts) {
+export function SnowScene(W: number, H: number, opts) {
     const night = opts.theme === "dark", preview = !!opts.preview, TAU = Math.PI * 2, M = 50;
     const P = night
         ? { sky: ["#040a1e", "#0c1a3a", "#1a2c54", "#2a3c64"], snow: ["#c8d4ec", "#8a9cc8", "#5a6c9c"], shade: "40,60,120", rock: "#2a3048", pine: ["#0c1c24", "#14262e"], haze: "60,80,130", lake: ["#1a2c50", "#2a3c64"], wood: ["#3a271d", "#24170f"] }
         : { sky: ["#3a86d8", "#7ab4ea", "#bcdcf4", "#e8f2fa"], snow: ["#ffffff", "#dce8f6", "#b4c8e4"], shade: "90,130,200", rock: "#5a6278", pine: ["#1e4a3a", "#2a5e48"], haze: "200,220,240", lake: ["#9ec4e4", "#c8e0f2"], wood: ["#7d4b2b", "#59331c"] };
-    let HZ, GY, skyImg, farImg, midImg, frontImg, cabins = [], flakes = [], glints = [], stars = [], aur = [], flakeSpr, prints = [], smoke = [];
+    let HZ: number, GY: number, skyImg, farImg, midImg, frontImg, cabins = [], flakes = [], glints = [], stars = [], aur = [], flakeSpr, prints = [], smoke = [];
     let fox = null, nextFox = preview ? 1e9 : U.rand(6, 14), bird = null, nextBird = preview ? 1e9 : U.rand(8, 16), meteor = null, nextMeteor = 5, skater = null;
     let gust = 0, gustLeft = 0, nextGust = 12;
-    function paint(w, h, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
-    const mix = (a, b, t) => { const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+    function paint(w: number, h: number, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
+    const mix = (a: string, b: string, t: number) => { const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
     const k = () => (preview ? 0.5 : U.clamp(Math.min(W, H) / 900, 0.6, 1.15));
 
     // a jagged ridge by midpoint displacement: heights at n+1 points
-    function ridgeLine(n, rough, R, peaks) {
+    function ridgeLine(n: number, rough: number, R, peaks: number[][]) {
         const pts = new Array(n + 1).fill(0);
         let step = n, amp = 1;
         pts[0] = R() * 0.3; pts[n] = R() * 0.3;
@@ -30,8 +30,8 @@ export function SnowScene(W, H, opts) {
     }
     // a mountain range: jagged peaks, a snowcap down to a broken snowline, rock below; each peak split along its
     // spine into a lit face and a shaded one (the sun is on the right by day, the moon by night)
-    function range(g, LW, base, height, R, cols, peaks, rockA) {
-        const n = 256, pts = ridgeLine(n, 0.62, R, peaks), xs = i => (i / n) * LW, ys = i => base - Math.max(0, pts[i]) * height;
+    function range(g: CanvasRenderingContext2D, LW: number, base: number, height: number, R, cols: string[], peaks: number[][], rockA: number) {
+        const n = 256, pts = ridgeLine(n, 0.62, R, peaks), xs = (i: number) => (i / n) * LW, ys = (i: number) => base - Math.max(0, pts[i]) * height;
         const outline = () => { g.beginPath(); g.moveTo(0, base + 4); for (let i = 0; i <= n; i++) g.lineTo(xs(i), ys(i)); g.lineTo(LW, base + 4); g.closePath(); };
         outline(); g.fillStyle = cols[3]; g.fill();
         g.save(); outline(); g.clip();
@@ -40,7 +40,7 @@ export function SnowScene(W, H, opts) {
         g.beginPath(); g.moveTo(xs(0), ys(0)); for (let i = 0; i <= n; i++) g.lineTo(xs(i), ys(i));
         for (let i = n; i >= 0; i -= 2) { const y = Math.max(ys(i) + 6, snowLevel + Math.sin(i * 1.7) * height * 0.05 + (R() - 0.5) * height * 0.08 - (i % 6 === 0 ? height * 0.1 * R() : 0)); g.lineTo(xs(i), y); }
         g.closePath(); g.fill();
-        const sm = i => { let a = 0; for (let k2 = -4; k2 <= 4; k2++) a += pts[Math.min(n, Math.max(0, i + k2))]; return a / 9; };
+        const sm = (i: number) => { let a = 0; for (let k2 = -4; k2 <= 4; k2++) a += pts[Math.min(n, Math.max(0, i + k2))]; return a / 9; };
         const peaksAt = [], valleys = [0];
         for (let i = 6; i < n - 6; i++) { const v = sm(i); if (v > sm(i - 6) && v > sm(i + 6) && v >= sm(i - 1) && v >= sm(i + 1)) peaksAt.push(i); if (v < sm(i - 6) && v < sm(i + 6) && v <= sm(i - 1) && v <= sm(i + 1)) valleys.push(i); }
         valleys.push(n);
@@ -63,7 +63,7 @@ export function SnowScene(W, H, opts) {
         g.restore();
         return pts;
     }
-    function pine(g, x, base, h, body, snow, trunk) {                         // a snowy pine: layered tiers with snow on each
+    function pine(g: CanvasRenderingContext2D, x: number, base: number, h: number, body: string[], snow: string, trunk: string) {                         // a snowy pine: layered tiers with snow on each
         if (trunk) { g.fillStyle = trunk; g.fillRect(x - h * 0.03, base - h * 0.1, h * 0.06, h * 0.12); }
         const tiers = 6;
         for (let i = 0; i < tiers; i++) {
@@ -76,7 +76,7 @@ export function SnowScene(W, H, opts) {
             for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(x + sd * hw * 0.88, yb - dy * 0.06, hw * 0.18, dy * 0.08, sd * 0.3, 0, TAU); g.fill(); }
         }
     }
-    function birch(g, x, base, h, s) {
+    function birch(g: CanvasRenderingContext2D, x: number, base: number, h: number, s: number) {
         g.fillStyle = night ? "#a8b0c8" : "#f4f2ec"; g.fillRect(x - 4 * s, base - h, 8 * s, h);
         g.fillStyle = night ? "#2a2a3a" : "#2a2a2a";
         for (let y = base - h + 10; y < base; y += 12 + Math.sin(y) * 6) { g.fillRect(x - 4 * s, y, 4 + Math.abs(Math.sin(y * 3)) * 5 * s, 2); }
@@ -87,7 +87,7 @@ export function SnowScene(W, H, opts) {
     function setup() {
         const R = U.rng(2121), s = k(), LW = W + M * 2;
         HZ = H * 0.56; GY = H * 0.7;
-        skyImg = paint(W, H, g => {
+        skyImg = paint(W, H, (g: CanvasRenderingContext2D) => {
             const sg = g.createLinearGradient(0, 0, 0, HZ);
             P.sky.forEach((c, i) => sg.addColorStop(i / (P.sky.length - 1), c));
             g.fillStyle = sg; g.fillRect(0, 0, W, H);
@@ -116,7 +116,7 @@ export function SnowScene(W, H, opts) {
             }
         });
         // far: the alpine range, hazy, with a nearer ridge in front
-        farImg = paint(LW, H, g => {
+        farImg = paint(LW, H, (g: CanvasRenderingContext2D) => {
             const far = P.snow.map(c => mix(c, night ? "#2a3c64" : "#c8dcf0", 0.35));
             range(g, LW, HZ, H * 0.3, R, [far[0], far[1], far[2], mix(P.rock, night ? "#2a3c64" : "#c8dcf0", 0.45)], [[0.2, 0.55, 0.07], [0.48, 0.8, 0.05], [0.76, 0.65, 0.06]], 0.5);
             const hz = g.createLinearGradient(0, HZ - H * 0.2, 0, HZ); hz.addColorStop(0, `rgba(${P.haze},0)`); hz.addColorStop(1, `rgba(${P.haze},${night ? 0.35 : 0.6})`);
@@ -132,7 +132,7 @@ export function SnowScene(W, H, opts) {
             g.fillStyle = mh; g.fillRect(0, HZ, LW, H * 0.08);
         });
         // mid: the valley floor, the frozen lake, the village across it
-        midImg = paint(LW, H, g => {
+        midImg = paint(LW, H, (g: CanvasRenderingContext2D) => {
             const vg = g.createLinearGradient(0, HZ + H * 0.04, 0, H);
             vg.addColorStop(0, P.snow[1]); vg.addColorStop(0.3, P.snow[0]); vg.addColorStop(1, P.snow[1]);
             g.fillStyle = vg; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= LW; x += 10) g.lineTo(x, HZ + H * 0.055 + Math.sin(x * 0.004) * H * 0.008); g.lineTo(LW, H); g.fill();
@@ -150,7 +150,7 @@ export function SnowScene(W, H, opts) {
             skater = { x: lx - M, y: ly, rx: lw * 0.6, ry: lh * 0.5, ph: 0 };
             // the village on the far shore: cabins, a chapel, a few pines
             cabins = [];
-            const cab = (x, base, sc, chapel) => {
+            const cab = (x: number, base: number, sc: number, chapel) => {
                 const w = 40 * sc, h = 22 * sc;
                 g.fillStyle = "rgba(0,0,0,.1)"; g.beginPath(); g.ellipse(x, base + 2, w * 0.8, 4 * sc, 0, 0, TAU); g.fill();
                 const wg = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); wg.addColorStop(0, chapel ? (night ? "#8a90a8" : "#f4ece0") : P.wood[0]); wg.addColorStop(1, chapel ? (night ? "#5a6078" : "#c8bca8") : P.wood[1]);
@@ -179,8 +179,8 @@ export function SnowScene(W, H, opts) {
             for (let i = 0; i < (preview ? 4 : 10); i++) { const x = M + W * (0.02 + R() * 0.2), y = vy + R() * H * 0.03; pine(g, x, y, (26 + R() * 24) * s, P.pine, P.snow[0], P.wood[1]); }
         });
         // front: wind-carved drifts, big pines and birches, the fence, the sled, the winterberry bush
-        frontImg = paint(LW, H, g => {
-            const dy = x => GY + H * 0.08 + Math.sin(x * 0.006) * H * 0.02 + Math.sin(x * 0.017 + 1) * H * 0.008;
+        frontImg = paint(LW, H, (g: CanvasRenderingContext2D) => {
+            const dy = (x: number) => GY + H * 0.08 + Math.sin(x * 0.006) * H * 0.02 + Math.sin(x * 0.017 + 1) * H * 0.008;
             const dg = g.createLinearGradient(0, GY, 0, H); dg.addColorStop(0, P.snow[0]); dg.addColorStop(1, P.snow[1]);
             g.fillStyle = dg; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= LW; x += 8) g.lineTo(x, dy(x)); g.lineTo(LW, H); g.fill();
             for (let i = 0; i < 8; i++) {                                                       // blue shadows in the hollows, sastrugi lines
@@ -218,8 +218,8 @@ export function SnowScene(W, H, opts) {
             for (const [x, h] of [[0.02, 0.62], [0.09, 0.48], [0.94, 0.66], [0.99, 0.52]]) pine(g, M + W * x, dy(M + W * x) + 40 * s, H * h, P.pine, P.snow[0], P.wood[1]);
             for (const x of [0.14, 0.9]) birch(g, M + W * x, dy(M + W * x) + 30 * s, H * 0.4, s);
         });
-        flakeSpr = paint(16, 16, g => { const gr = g.createRadialGradient(8, 8, 0, 8, 8, 8); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.45, "rgba(255,255,255,.85)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 16, 16); });
-        aur = [[80, 255, 170], [60, 220, 255], [190, 120, 255]].map(([r, gg, b]) => paint(1, 128, g => { const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, `rgba(${r},${gg},${b},0)`); gr.addColorStop(0.55, `rgba(${r},${gg},${b},.55)`); gr.addColorStop(0.85, `rgba(${r},${gg},${b},.9)`); gr.addColorStop(1, `rgba(${r},${gg},${b},0)`); g.fillStyle = gr; g.fillRect(0, 0, 1, 128); }));
+        flakeSpr = paint(16, 16, (g: CanvasRenderingContext2D) => { const gr = g.createRadialGradient(8, 8, 0, 8, 8, 8); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.45, "rgba(255,255,255,.85)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 16, 16); });
+        aur = [[80, 255, 170], [60, 220, 255], [190, 120, 255]].map(([r, gg, b]) => paint(1, 128, (g: CanvasRenderingContext2D) => { const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, `rgba(${r},${gg},${b},0)`); gr.addColorStop(0.55, `rgba(${r},${gg},${b},.55)`); gr.addColorStop(0.85, `rgba(${r},${gg},${b},.9)`); gr.addColorStop(1, `rgba(${r},${gg},${b},0)`); g.fillStyle = gr; g.fillRect(0, 0, 1, 128); }));
         const per = preview ? [35, 25, 6] : [110, 80, 22];
         flakes = [];
         per.forEach((n, layer) => { for (let i = 0; i < n; i++) flakes.push({ layer, x: R() * W, y: R() * H, r: [0.7, 1.5, 2.8][layer] + R() * [0.6, 0.9, 1.8][layer], sp: [16, 34, 64][layer] * (0.75 + R() * 0.5), ph: R() * TAU }); });
@@ -229,7 +229,7 @@ export function SnowScene(W, H, opts) {
     const V: any = {};
     setup();
 
-    function drawFox(g, f, t) {
+    function drawFox(g: CanvasRenderingContext2D, f, t: number) {
         g.save(); g.translate(f.x, f.y); g.scale(f.dir * f.s, f.s);
         const step = Math.sin(t * 13), bob = Math.abs(step) * 1.5;
         g.translate(0, -bob);
@@ -245,7 +245,7 @@ export function SnowScene(W, H, opts) {
         g.beginPath(); g.arc(30.5, -19.5, 1.6, 0, TAU); g.fill(); g.beginPath(); g.arc(21, -22.5, 1.2, 0, TAU); g.fill();
         g.restore();
     }
-    function drawBird(g, x, y, sc, dir, t, perched) {
+    function drawBird(g: CanvasRenderingContext2D, x: number, y: number, sc: number, dir: number, t: number, perched: boolean) {
         g.save(); g.translate(x, y); g.scale(dir * sc, sc);
         const flap = perched ? 0.05 : Math.sin(t * 22);
         g.fillStyle = night ? "#8a2a30" : "#c8202f";
@@ -259,8 +259,8 @@ export function SnowScene(W, H, opts) {
     }
 
     return {
-        resize(w, h) { W = w; H = h; setup(); },
-        draw(g, t, dt, inp) {
+        resize(w: number, h: number) { W = w; H = h; setup(); },
+        draw(g: CanvasRenderingContext2D, t: number, dt: number, inp) {
             const px = inp.px || 0;
             nextGust -= dt;
             if (nextGust <= 0 && gustLeft <= 0) { gustLeft = 3.2; nextGust = U.rand(18, 32); }

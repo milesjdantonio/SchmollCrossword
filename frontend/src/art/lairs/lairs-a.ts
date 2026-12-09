@@ -46,7 +46,7 @@ Lairs.register("paper", {
         // the desk: shavings heaped like hills, broken pencils standing in them
         k.ridge(790, 26, 16, k.lin([[0, "#a8647e"], [1, "#3c1e34"]]), { smooth: true });
         k.each(150, () => { const x = r(-40, 1640), y = r(786, 900); k.at(x, y, () => k.path("M-12 0q4 -9 14 -6t12 6q-8 2 -13 6t-13 -6Z", k.pick(["#f49ab2", "#ffc4d2", "#c4708c", "#e6e0ec"])), { r: r(-180, 180), s: r(0.5, 1.5) }); });
-        const pencil = (x, y, len, turn, body, shade) => k.at(x, y, () => {
+        const pencil = (x: number, y: number, len: number, turn: number, body: string, shade: string) => k.at(x, y, () => {
             k.rect(-26, -len, 52, len, body); k.rect(-26, -len, 17, len, shade);
             k.path(`M-26 ${-len}L0 ${-len - 66}L26 ${-len}L13 ${-len + 10}L0 ${-len - 4}L-13 ${-len + 10}Z`, "#e8cfa4"); k.path(`M-9 ${-len - 43}L0 ${-len - 66}L9 ${-len - 43}Z`, "#26283c");
         }, { r: turn });
@@ -60,12 +60,12 @@ Lairs.register("paper", {
 
 // ---- Queen Thistle: a throne room woven out of briar ----
 // (a great thistle head, and a vine hanging x, l long, from the vault)
-const lairThistle = (k, x, y, s) => k.at(x, y, () => {
+const lairThistle = (k, x: number, y: number, s: number) => k.at(x, y, () => {
     for (let i = -11; i <= 11; i++) k.at(0, 0, () => k.path("M-7 0Q-9 -52 0 -96Q9 -52 7 0Z", i % 2 ? "#e08cf8" : "#a94ed0"), { r: i * 8 });
     k.path("M-48 -6Q-54 66 0 80Q54 66 48 -6Q0 20 -48 -6Z", k.lin([[0, "#4f8a4c"], [1, "#1f4426"]]));
     for (let row = 0; row < 3; row++) for (let i = -2; i <= 2; i++) k.path(`M${i * 19 - 8} ${14 + row * 19}l8 -17l8 17Z`, "#88b878", { opacity: 0.8 });
 }, { s });
-const lairVine = (x, l, t, delay) => ({ move: "swing", at: [x, -40], box: [-130, 0, 130, l + 90], t, a: 2.4, delay, paint(k) {
+const lairVine = (x: number, l: number, t: number, delay: number) => ({ move: "swing", at: [x, -40], box: [-130, 0, 130, l + 90], t, a: 2.4, delay, paint(k) {
     const r = k.r, p = [[0, 0], [r(-60, 60), (l + 40) * 0.4], [r(-60, 60), (l + 40) * 0.8], [r(-50, 50), l + 40]];
     k.limb(p, 13, 3, "#2f4d30");
     for (let i = 1; i < 8; i++) { const q = k.along(p, i / 8); k.at(q.x, q.y, () => k.path("M0 0C14 -14 34 -12 42 0C30 14 12 14 0 0Z", k.pick(["#47753f", "#5e8f4c"])), { r: (i % 2 ? 20 : 150) + r(-25, 25), s: r(0.5, 1) }); }
@@ -84,7 +84,7 @@ Lairs.register("garden", {
         k.each(26, () => { const x = r(-60, 1660), y = r(560, 800); k.limb([[x, 900], [x + r(-90, 90), y + 130], [x + r(-130, 130), y + 40], [x + r(-90, 90), y - r(0, 140)]], r(16, 30), 3, "#16342a"); });
         k.ridge(720, 40, 12, "#122a20", { smooth: true });
         // a thorny limb: the limb, then its thorns
-        const briar = (p, w0, w1, color, thorn, count) => {
+        const briar = (p, w0: number, w1: number, color: string, thorn: string, count: number) => {
             k.limb(p, w0, w1, color);
             for (let i = 1; i < count; i++) {
                 const t = i / count, q = k.along(p, t), side = i % 2 ? 1 : -1, w = (w0 + (w1 - w0) * t) / 2;
@@ -104,27 +104,27 @@ Lairs.register("garden", {
         briar([[1000, 880], [960, 760], [920, 700], [942, 610]], 24, 16, "#2e5234", "#a4c490", 8);
         briar([[1400, 880], [1450, 760], [1490, 700], [1470, 596]], 24, 16, "#2e5234", "#a4c490", 8);
         // wilted flowers hanging their heads, and the path of roots to the throne
-        const wilt = (x, h, lean, color) => {
+        const wilt = (x: number, h: number, lean: number, color: string) => {
             briar([[x, 880], [x - 10, 880 - h * 0.7], [x + lean * 0.4, 880 - h], [x + lean, 880 - h + 46]], 12, 6, "#4a5c38", "#8a9a70", 5);
             k.at(x + lean, 880 - h + 46, () => { for (let i = -3; i <= 3; i++) k.at(0, 0, () => k.path("M0 0C-26 18 -22 56 0 70C22 56 26 18 0 0Z", color, { stroke: "#2a1a24", "stroke-width": 2 }), { r: i * 20 }); k.circle(0, 0, 15, "#5a4326"); });
         };
         wilt(250, 260, 80, "#b86a86"); wilt(390, 170, -60, "#c09058"); wilt(720, 120, 50, "#8a6a9c"); wilt(1570, 230, -74, "#b86a86");
         k.ridge(850, 14, 14, k.lin([[0, "#1c3a24"], [1, "#07130c"]]), { smooth: true });
-        k.each(9, i => briar([[420 + i * 20, 900], [600 + i * 50, 830 + r(-20, 30)], [860 + i * 30, 880], [1090 + i * 28, 800]], 20, 7, "#241a1e", "#6e585a", 6));
+        k.each(9, (i: number) => briar([[420 + i * 20, 900], [600 + i * 50, 830 + r(-20, 30)], [860 + i * 30, 880], [1090 + i * 28, 800]], 20, 7, "#241a1e", "#6e585a", 6));
         k.each(80, () => k.at(r(-20, 1620), r(840, 900), () => k.path("M0 0C-12 -10 -12 -26 0 -34C12 -26 12 -10 0 0Z", k.pick(["#8d4fc4", "#6a8f4a", "#b86a86", "#4a7040"]), { opacity: 0.85 }), { r: r(-110, 110) }));
     },
     parts: [
         lairVine(140, 250, 7, 0), lairVine(330, 170, 6, -2), lairVine(720, 90, 5.4, -1), lairVine(1380, 200, 6.6, -3), lairVine(1520, 290, 7.6, -4),
-        { move: "swing", at: [942, 612], box: [-135, -175, 135, 70], t: 8, a: 2.2, delay: -1, paint: k => lairThistle(k, 0, -40, 1.15) },
-        { move: "swing", at: [1470, 598], box: [-150, -200, 150, 80], t: 9, a: 2.2, delay: -5, paint: k => lairThistle(k, 0, -46, 1.3) },
+        { move: "swing", at: [942, 612], box: [-135, -175, 135, 70], t: 8, a: 2.2, delay: -1, paint: (k) => lairThistle(k, 0, -40, 1.15) },
+        { move: "swing", at: [1470, 598], box: [-150, -200, 150, 80], t: 9, a: 2.2, delay: -5, paint: (k) => lairThistle(k, 0, -46, 1.3) },
         lairFlicker(1180, 262, 250, "#e6bcff", 0.4, 6)
     ]
 });
 
 // ---- Old Grumbleowl: a perch in the crown of the oldest oak, under a harvest moon ----
 // (a pair of eyes in the leaves, a clue hung up on a string, and a lantern on a limb)
-const lairEyes = (k, x, y) => [-12, 12].forEach(d => { k.circle(x + d, y, 8, "#ffd23f"); k.oval(x + d, y, 2.4, 6, "#1c1016"); });
-const lairScroll = (x, y, len, t, delay) => ({ move: "swing", at: [x, y], box: [-66, -6, 66, len + 112], t, a: 3.2, delay, paint(k) {
+const lairEyes = (k, x: number, y: number) => [-12, 12].forEach(d => { k.circle(x + d, y, 8, "#ffd23f"); k.oval(x + d, y, 2.4, 6, "#1c1016"); });
+const lairScroll = (x: number, y: number, len: number, t: number, delay: number) => ({ move: "swing", at: [x, y], box: [-66, -6, 66, len + 112], t, a: 3.2, delay, paint(k) {
     const r = k.r;
     k.line(`M0 0q${k.n(r(-16, 16))} ${len / 2} 0 ${len}`, "#c9a877", 2.5);
     k.at(0, len, () => {
@@ -134,7 +134,7 @@ const lairScroll = (x, y, len, t, delay) => ({ move: "swing", at: [x, y], box: [
         k.line("M-22 66q9 -9 18 0t18 0", "#4a2c18", 2.5);
     }, { r: r(-5, 5) });
 } });
-const lairLantern = (x, y, t, delay) => ({ move: "swing", at: [x, y], box: [-135, -70, 135, 195], t, a: 4, delay, paint(k) {
+const lairLantern = (x: number, y: number, t: number, delay: number) => ({ move: "swing", at: [x, y], box: [-135, -70, 135, 195], t, a: 4, delay, paint(k) {
     k.glow(0, 62, 130, "#ffb246", 0.7); k.line("M0 0v34", "#d8b070", 3); k.path("M-20 40Q-31 66 -18 90H18Q31 66 20 40Z", "#ffd878", { stroke: "#3a2414", "stroke-width": 4 }); k.line("M0 40v50M-25 65h50", "#3a2414", 3); k.rect(-24, 31, 48, 11, "#3a2414", { rx: 3 });
 } });
 Lairs.register("squirrel", {
@@ -146,14 +146,14 @@ Lairs.register("squirrel", {
         k.glow(1190, 250, 480, "#ffb865", 0.5);
         k.circle(1190, 250, 196, k.rad([[0, "#fff6d4"], [0.7, "#ffd88a"], [1, "#eaa650"]], 0.4, 0.38, 0.65));
         [[1130, 190, 34], [1252, 290, 48], [1160, 330, 18], [1262, 170, 22], [1105, 262, 14]].forEach(([x, y, s]) => k.blob(x, y, s, 0.2, "#d99a52", { opacity: 0.4 }));
-        k.each(5, i => k.oval(r(900, 1500), 190 + i * 52 + r(-20, 20), r(120, 260), r(7, 15), "#3a2a58", { opacity: 0.65 }));
+        k.each(5, (i: number) => k.oval(r(900, 1500), 190 + i * 52 + r(-20, 20), r(120, 260), r(7, 15), "#3a2a58", { opacity: 0.65 }));
         // the forest far below
-        k.ridge(742, 34, 26, "#241c42", { smooth: true }); k.each(46, i => { const x = i * 38 + r(-20, 20); k.blob(x, 786 + r(-22, 26), r(34, 62), 0.25, "#191432"); });
+        k.ridge(742, 34, 26, "#241c42", { smooth: true }); k.each(46, (i: number) => { const x = i * 38 + r(-20, 20); k.blob(x, 786 + r(-22, 26), r(34, 62), 0.25, "#191432"); });
         const bark = "#1c1016", lit = "#6d4030";
-        const limb = (p, w0, w1) => { k.limb(p, w0, w1, bark); k.limb(p.map(([x, y]) => [x, y - w0 * 0.2]), w0 * 0.2, 2, lit, { opacity: 0.75 }); };
+        const limb = (p: number[][], w0: number, w1: number) => { k.limb(p, w0, w1, bark); k.limb(p.map(([x, y]) => [x, y - w0 * 0.2]), w0 * 0.2, 2, lit, { opacity: 0.75 }); };
         // the great trunk on the left, with its knot hole
         k.path("M-120 -60H150C90 160 200 330 120 520C70 660 200 780 250 960H-120Z", bark);
-        k.each(15, i => k.line(`M${-60 + i * 17} -40C${k.n(r(-20, 200))} ${k.n(r(180, 300))} ${k.n(r(-60, 180))} ${k.n(r(480, 640))} ${k.n(-20 + i * 16 + r(-30, 30))} 920`, i % 3 ? "#3d2220" : "#5a342a", r(3, 8), { opacity: 0.8 }));
+        k.each(15, (i: number) => k.line(`M${-60 + i * 17} -40C${k.n(r(-20, 200))} ${k.n(r(180, 300))} ${k.n(r(-60, 180))} ${k.n(r(480, 640))} ${k.n(-20 + i * 16 + r(-30, 30))} 920`, i % 3 ? "#3d2220" : "#5a342a", r(3, 8), { opacity: 0.8 }));
         k.oval(44, 400, 62, 92, "#0a0508", { stroke: "#6d4030", "stroke-width": 11 });
         // the limbs
         limb([[60, 190], [360, 150], [520, 40], [900, -30]], 96, 24);
@@ -168,7 +168,7 @@ Lairs.register("squirrel", {
         });
         // clumps of leaves
         const leaf = ["#2e1c22", "#53301f", "#7d4521", "#a9621f"];
-        const clump = (x, y, s, count) => k.each(count, () => { const a = r(0, 6.28), d = Math.sqrt(r()) * s; k.at(x + Math.cos(a) * d * 1.35, y + Math.sin(a) * d * 0.8, () => k.path("M0 -17C13 -12 15 5 0 18C-15 5 -13 -12 0 -17Z", k.pick(leaf)), { r: r(-180, 180), s: r(0.6, 1.5) }); });
+        const clump = (x: number, y: number, s: number, count: number) => k.each(count, () => { const a = r(0, 6.28), d = Math.sqrt(r()) * s; k.at(x + Math.cos(a) * d * 1.35, y + Math.sin(a) * d * 0.8, () => k.path("M0 -17C13 -12 15 5 0 18C-15 5 -13 -12 0 -17Z", k.pick(leaf)), { r: r(-180, 180), s: r(0.6, 1.5) }); });
         clump(150, 40, 190, 130); clump(520, -20, 150, 90); clump(930, -50, 140, 70); clump(1560, 60, 190, 130); clump(1250, -40, 150, 60); clump(30, 860, 150, 80); clump(1580, 840, 170, 90); clump(1660, 440, 110, 55); clump(640, 900, 130, 45);
         // pairs of eyes in the dark leaves, watching
         [[96, 168], [1592, 468], [90, 828], [560, 22]].forEach(([x, y]) => lairEyes(k, x, y));
@@ -176,34 +176,34 @@ Lairs.register("squirrel", {
     parts: [
         lairScroll(300, 150, 190, 6.5, 0), lairScroll(655, 205, 118, 5.2, -2), lairScroll(470, 96, 330, 8.4, -5), lairScroll(1430, 300, 150, 5.8, -1), lairScroll(105, 215, 420, 9, -3),
         lairLantern(760, 52, 5, -1), lairLantern(238, 706, 5.6, -3), lairLantern(1478, 548, 4.8, 0),
-        { move: "blink", at: [245, 86], box: [-22, -10, 22, 10], t: 5.5, paint: k => lairEyes(k, 0, 0) },
-        { move: "blink", at: [1530, 130], box: [-22, -10, 22, 10], t: 7.3, delay: -3, paint: k => lairEyes(k, 0, 0) }
+        { move: "blink", at: [245, 86], box: [-22, -10, 22, 10], t: 5.5, paint: (k) => lairEyes(k, 0, 0) },
+        { move: "blink", at: [1530, 130], box: [-22, -10, 22, 10], t: 7.3, delay: -3, paint: (k) => lairEyes(k, 0, 0) }
     ]
 });
 
 // ---- King Sourgum: the works where he boils the sour syrup, the page going under in the great vat ----
 // (a lollipop hung from the pipes, and a drop of syrup falling from a tap)
-const lairLolly = (x, y, l, c, t, delay) => ({ move: "swing", at: [x, y], box: [-48, 0, 48, l + 82], t, a: 4.5, delay, paint(k) {
+const lairLolly = (x: number, y: number, l: number, c: string, t: number, delay: number) => ({ move: "swing", at: [x, y], box: [-48, 0, 48, l + 82], t, a: 4.5, delay, paint(k) {
     k.line(`M0 0v${l}`, "#f2e4ea", 5); k.circle(0, l + 36, 38, c, { stroke: "#2a0c28", "stroke-width": 5 });
     let d = `M0 ${l + 36}`; for (let i = 1; i < 44; i++) d += `L${k.n(Math.cos(i / 3) * i * 0.75)} ${k.n(l + 36 + Math.sin(i / 3) * i * 0.75)}`;
     k.line(d, "#fff", 5, { opacity: 0.85 });
 } });
-const lairDrop = (x, y, fall, t, delay) => ({ move: "drip", at: [x, y], box: [-12, -20, 12, 14], t, a: fall, delay, paint(k) { k.path("M0 -18Q12 2 9 5A10 10 0 0 1 -9 5Q-12 2 0 -18Z", "#8ed02a"); k.oval(-3, 3, 2.5, 5, "#eaffb8"); } });
+const lairDrop = (x: number, y: number, fall: number, t: number, delay: number) => ({ move: "drip", at: [x, y], box: [-12, -20, 12, 14], t, a: fall, delay, paint(k) { k.path("M0 -18Q12 2 9 5A10 10 0 0 1 -9 5Q-12 2 0 -18Z", "#8ed02a"); k.oval(-3, 3, 2.5, 5, "#eaffb8"); } });
 Lairs.register("candy", {
     back(k) {
         const r = k.r;
         k.sky([[0, "#381032"], [0.55, "#6b2452"], [1, "#2e0d2a"]]);
         // the factory wall: tall arched windows onto a green night
         [[150, 170], [430, 150], [710, 170]].forEach(([x, y]) => { k.path(`M${x - 90} 600V${y + 90}a90 90 0 0 1 180 0V600Z`, k.lin([[0, "#27504a"], [1, "#552a58"]]), { stroke: "#2a0c28", "stroke-width": 16 }); k.line(`M${x} ${y}V600M${x - 90} ${y + 150}H${x + 90}M${x - 90} ${y + 300}H${x + 90}`, "#2a0c28", 9); });
-        k.each(16, i => k.circle(r(80, 800), r(220, 470), r(6, 17), "#c8ff8a", { opacity: 0.25 }));
+        k.each(16, (i) => k.circle(r(80, 800), r(220, 470), r(6, 17), "#c8ff8a", { opacity: 0.25 }));
         // striped pipes across the ceiling and down the walls
-        const pipe = (d, w) => { k.line(d, "#1e0a1c", w + 12); k.line(d, "#f5e8ee", w); k.line(d, "#e2487e", w, { "stroke-dasharray": `${w * 0.9} ${w * 0.9}`, "stroke-linecap": "butt" }); k.line(d, "#fff", w * 0.18, { opacity: 0.45, transform: `translate(0 ${-w * 0.24})` }); };
+        const pipe = (d: string, w: number) => { k.line(d, "#1e0a1c", w + 12); k.line(d, "#f5e8ee", w); k.line(d, "#e2487e", w, { "stroke-dasharray": `${w * 0.9} ${w * 0.9}`, "stroke-linecap": "butt" }); k.line(d, "#fff", w * 0.18, { opacity: 0.45, transform: `translate(0 ${-w * 0.24})` }); };
         pipe("M-100 76H520Q580 76 580 130V190", 46); pipe("M-100 180H210", 30); pipe("M1700 54H1060Q990 54 990 124V230", 58); pipe("M1700 210H1490Q1430 210 1430 270V356", 38); pipe("M1596 54V900", 34); pipe("M34 -100V620Q34 676 90 676H128", 30);
         // taps drooling green
-        const drip = (x, y, len) => { k.path(`M${x - 17} ${y}Q${x - 7} ${y + len * 0.4} ${x - 9} ${y + len}a12 12 0 0 0 20 0Q${x + 8} ${y + len * 0.4} ${x + 17} ${y}Z`, k.lin([[0, "#b8f04a"], [1, "#4f9a14"]])); k.oval(x - 3, y + len - 5, 3, 8, "#eaffb8"); };
+        const drip = (x: number, y: number, len: number) => { k.path(`M${x - 17} ${y}Q${x - 7} ${y + len * 0.4} ${x - 9} ${y + len}a12 12 0 0 0 20 0Q${x + 8} ${y + len * 0.4} ${x + 17} ${y}Z`, k.lin([[0, "#b8f04a"], [1, "#4f9a14"]])); k.oval(x - 3, y + len - 5, 3, 8, "#eaffb8"); };
         drip(580, 190, 90); drip(990, 230, 150); drip(210, 180, 56); drip(1430, 356, 70);
         // the gumball machines
-        const gum = (x, y, s) => k.at(x, y, () => {
+        const gum = (x: number, y: number, s: number) => k.at(x, y, () => {
             k.path("M-52 160L-36 70H36L52 160Z", "#b8305a", { stroke: "#240a1e", "stroke-width": 6 }); k.rect(-62, 156, 124, 26, "#7a1c40", { rx: 9 }); k.rect(-17, 96, 34, 26, "#ffd0e0", { rx: 5 });
             k.circle(0, 0, 82, "#d8f4ff", { opacity: 0.22 });
             k.each(40, () => { const a = r(0, 3.14), d = Math.sqrt(r()) * 66; k.circle(Math.cos(a) * d * (r() > 0.5 ? 1 : -1), Math.abs(Math.sin(a)) * d - 2 + r(-14, 10), r(12, 15), k.pick(["#ff6fa8", "#ffd23f", "#7ad7ff", "#9be84a", "#c08aff"]), { stroke: "#431636", "stroke-width": 2 }); });
@@ -214,7 +214,7 @@ Lairs.register("candy", {
         k.rect(-120, 780, 1840, 240, "#8c3862");
         for (let row = 0; row < 4; row++) {
             const y0 = 780 + row * row * 8 + row * 12, y1 = 780 + (row + 1) * (row + 1) * 8 + (row + 1) * 12;
-            for (let i = -14; i < 14; i++) if ((i + row) % 2 === 0) { const f = v => 800 + i * 130 * (1 + (v - 780) / 150), f2 = v => 800 + (i + 1) * 130 * (1 + (v - 780) / 150); k.poly([[f(y0), y0], [f2(y0), y0], [f2(y1), y1], [f(y1), y1]], "#f0b6d0", { opacity: 0.5 }); }
+            for (let i = -14; i < 14; i++) if ((i + row) % 2 === 0) { const f = (v: number) => 800 + i * 130 * (1 + (v - 780) / 150), f2 = (v: number) => 800 + (i + 1) * 130 * (1 + (v - 780) / 150); k.poly([[f(y0), y0], [f2(y0), y0], [f2(y1), y1], [f(y1), y1]], "#f0b6d0", { opacity: 0.5 }); }
         }
         k.line("M-100 780H1700", "#2a0c28", 10);
         // the great copper vat, boiling, with the page going under

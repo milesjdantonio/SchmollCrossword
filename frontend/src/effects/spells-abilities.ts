@@ -7,18 +7,18 @@
 export function startSpellsAbilities() {
     const K = Spells.kit, { add, wait, rect, mid, rnd, jag, stroke, bolt, glow, splat, vine, vortex, letterGhosts, leave } = K;
     const TAU = Math.PI * 2;
-    const pick = list => list[Math.floor(Math.random() * list.length)];
-    const $ = sel => document.querySelector(sel);
-    const lerp = (a, b, k) => a + (b - a) * k;
-    const ease = k => 1 - Math.pow(1 - k, 3);
+    const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)];
+    const $ = (sel: string) => document.querySelector(sel);
+    const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+    const ease = (k: number) => 1 - Math.pow(1 - k, 3);
     const portrait = () => $(".bp-portrait") || $(".boss-panel");
     const bossBoard = () => $(".bp-board-wrap") || $(".boss-panel");
     const myBoard = () => $("#board");
     const pts = c => (c.cells.length ? c.cells.filter(x => x.el).map(x => mid(x.el)) : []);
-    const cellsOf = sel => [...document.querySelectorAll(sel)];
+    const cellsOf = (sel: string) => [...document.querySelectorAll(sel)];
 
     // ---- a scene with a real time step (dt), for things that move by physics ----
-    function sim(life, fn) { add({ life, prev: 0, draw(ctx, k, t) { const dt = Math.min(0.05, t - this.prev); this.prev = t; fn(ctx, dt, t, k); } }); }
+    function sim(life: number, fn) { add({ life, prev: 0, draw(ctx, k, t: number) { const dt = Math.min(0.05, t - this.prev); this.prev = t; fn(ctx, dt, t, k); } }); }
 
     // ---- particles: little things with velocity, gravity, drag, spin and a shape ----
     //   shapes: dot glow streak drop leaf petal flake star square crumb ring coin heart text ember bubble
@@ -26,7 +26,7 @@ export function startSpellsAbilities() {
         if (!list.length) return;
         const life = Math.max(...list.map(p => (p.delay || 0) + p.life));
         for (const p of list) Object.assign(p, { age: -(p.delay || 0), rot: p.rot ?? rnd(0, TAU), vr: p.vr ?? 0, g: p.g ?? 0, drag: p.drag ?? 0, alpha: p.alpha ?? 1, grow: p.grow ?? 0 });
-        sim(life, (ctx, dt) => {
+        sim(life, (ctx, dt: number) => {
             for (const p of list) {
                 p.age += dt;
                 if (p.age < 0 || p.age > p.life) continue;
@@ -43,8 +43,8 @@ export function startSpellsAbilities() {
     // tail with a bright head, drops and hearts have a shine, leaves and petals have veins and light, confetti squares
     // show a darker back as they flip, coins spin with a rim and a glint, bubbles have a rainbow rim, dots are shaded.
     const A = () => FX.art;
-    let rimGrad = null;
-    function halo0(ctx, r, color, a = 1) {                  // a glow centred where the particle is (lighter blend)
+    let rimGrad: CanvasGradient = null;
+    function halo0(ctx: CanvasRenderingContext2D, r: number, color, a = 1) {                  // a glow centred where the particle is (lighter blend)
         if (r < 0.8) return;
         const op = ctx.globalCompositeOperation, ga = ctx.globalAlpha;
         ctx.globalCompositeOperation = "lighter";
@@ -53,8 +53,8 @@ export function startSpellsAbilities() {
         ctx.globalCompositeOperation = op;
         ctx.globalAlpha = ga;
     }
-    const shade = (p, key, k) => p[key] || (p[key] = A().tint(p.color, k));
-    function draw(ctx, p, a, s) {
+    const shade = (p, key: string, k: number) => p[key] || (p[key] = A().tint(p.color, k));
+    function draw(ctx: CanvasRenderingContext2D, p, a: number, s: number) {
         if (s <= 0.05 || a <= 0.005) return;
         ctx.save();
         ctx.globalAlpha = Math.max(0, a);
@@ -164,7 +164,7 @@ export function startSpellsAbilities() {
         ctx.restore();
     }
     // n particles from a point (or from a spread around it)
-    function spray(at, n, o) {
+    function spray(at, n: number, o) {
         const list = [];
         for (let i = 0; i < (K.lite() ? Math.ceil(n / 2) : n); i++) {
             const a = (o.angle ?? rnd(0, TAU)) + rnd(-(o.spread ?? Math.PI), o.spread ?? Math.PI), v = rnd(...(o.speed || [80, 260]));
@@ -177,7 +177,7 @@ export function startSpellsAbilities() {
     // a shockwave ring
     // (a soft wide glow, the ring, and a thin bright ring just inside it)
     function ring(p, { color = "#fff", r = 120, life = 0.6, width = 8 } = {}) {
-        add({ life, draw(ctx, k) {
+        add({ life, draw(ctx: CanvasRenderingContext2D, k: number) {
             const rr = r * ease(k), w = width * (1 - k) + 1;
             ctx.globalCompositeOperation = "lighter";
             ctx.strokeStyle = color;
@@ -192,7 +192,7 @@ export function startSpellsAbilities() {
         return new Promise<void>(resolve => {
             if (K.still()) return resolve();
             const path = [];
-            add({ life, draw(ctx, k, t) {
+            add({ life, draw(ctx: CanvasRenderingContext2D, k: number, t) {
                 const x = lerp(a.x, b.x, k), y = lerp(a.y, b.y, k) - Math.sin(k * Math.PI) * height;
                 if (trail) { path.push([x, y]); if (path.length > 14) path.shift(); ctx.globalAlpha = 1; path.forEach(([px, py], i) => K.haloAt(ctx, px, py, 4 + i * 0.7, trail, i / path.length * 0.6)); ctx.globalAlpha = 1; }
                 drawFn(ctx, x, y, k, t);
@@ -200,11 +200,11 @@ export function startSpellsAbilities() {
             setTimeout(resolve, life * 1000);
         });
     }
-    const flash = (color, ms = 220, o = 0.4) => FX.flash(color, ms, o);
+    const flash = (color: string, ms = 220, o = 0.4) => FX.flash(color, ms, o);
     const tone = (o) => Sound.tone({ ...o, boss: true });         // (at the ability's level: Sound.bossLevel)
 
     // ---- drawn props ----
-    function drawEraser(ctx, x, y, ang) {
+    function drawEraser(ctx: CanvasRenderingContext2D, x: number, y: number, ang: number) {
         const u = Spells.unit();
         ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(u, u);
         ctx.fillStyle = "#ff9fb4"; ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2.5;
@@ -213,7 +213,7 @@ export function startSpellsAbilities() {
         ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(-30, -12, 30, 5);
         ctx.restore();
     }
-    function drawBottle(ctx, x, y, ang) {
+    function drawBottle(ctx: CanvasRenderingContext2D, x: number, y: number, ang: number) {
         const u = Spells.unit();
         ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(u, u); ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2.5;
         ctx.fillStyle = "#1d1a2e"; ctx.beginPath(); ctx.roundRect(-16, -14, 32, 34, 7); ctx.fill(); ctx.stroke();
@@ -221,7 +221,7 @@ export function startSpellsAbilities() {
         ctx.fillStyle = "#f6ecd2"; ctx.fillRect(-11, -2, 22, 12); ctx.fillStyle = "#2b2233"; ctx.font = "900 8px sans-serif"; ctx.textAlign = "center"; ctx.fillText("INK", 0, 7);
         ctx.restore();
     }
-    function drawAcorn(ctx, x, y, s, rot) {
+    function drawAcorn(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, rot: number) {
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2;
         ctx.fillStyle = "#b5732e"; ctx.beginPath(); ctx.ellipse(0, s * 0.25, s * 0.75, s * 0.9, 0, 0, TAU); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#6b4219"; ctx.beginPath(); ctx.ellipse(0, -s * 0.35, s * 0.95, s * 0.5, 0, Math.PI, TAU); ctx.lineTo(s * 0.95, -s * 0.35); ctx.fill(); ctx.stroke();
@@ -229,19 +229,19 @@ export function startSpellsAbilities() {
         ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.ellipse(-s * 0.3, s * 0.1, s * 0.15, s * 0.35, 0.3, 0, TAU); ctx.fill();
         ctx.restore();
     }
-    function drawSnowball(ctx, x, y, s, rot) {
+    function drawSnowball(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, rot: number) {
         const g = ctx.createRadialGradient(x - s * 0.3, y - s * 0.3, 0, x, y, s); g.addColorStop(0, "#fff"); g.addColorStop(0.7, "#eef7ff"); g.addColorStop(1, "#b9d8ef");
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, s, 0, TAU); ctx.fill();
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = "rgba(150,190,220,.5)"; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(Math.cos(i * 1.7) * s * 0.5, Math.sin(i * 1.7) * s * 0.5, s * 0.12, 0, TAU); ctx.fill(); } ctx.restore();
     }
-    function drawPie(ctx, x, y, s, rot) {
+    function drawPie(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, rot: number) {
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2;
         ctx.fillStyle = "#d9a35c"; ctx.beginPath(); ctx.ellipse(0, 4, s, s * 0.45, 0, 0, TAU); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#fffaf0"; ctx.beginPath(); for (let i = 0; i <= 12; i++) { const a = Math.PI + i / 12 * Math.PI; ctx.lineTo(Math.cos(a) * s * 0.95, Math.sin(a) * s * 0.75 - (i % 2 ? 6 : 0)); } ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#e2283c"; ctx.beginPath(); ctx.arc(0, -s * 0.6, s * 0.16, 0, TAU); ctx.fill();
         ctx.restore();
     }
-    function drawGumdrop(ctx, x, y, w, h, wob, color) {
+    function drawGumdrop(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, wob: number, color: string) {
         ctx.save(); ctx.translate(x, y); ctx.scale(1 + wob, 1 - wob);
         const g = ctx.createLinearGradient(0, -h, 0, 0); g.addColorStop(0, "rgba(255,255,255,.55)"); g.addColorStop(0.25, color); g.addColorStop(1, color);
         ctx.fillStyle = g; ctx.globalAlpha *= 0.55; ctx.beginPath(); ctx.moveTo(-w, 0); ctx.bezierCurveTo(-w, -h * 1.2, w, -h * 1.2, w, 0); ctx.closePath(); ctx.fill();
@@ -266,10 +266,10 @@ export function startSpellsAbilities() {
         const area = rect(c.area), targets = cellsOf(".bp-cell.cur:not(.block)").slice(0, 5).map(mid);
         const spots = targets.length ? targets : [mid(c.area)];
         const over = { x: area.left + area.width / 2, y: area.top - 50 };
-        await lob(c.from, over, ({ life: 0.6, height: 200, drawFn: (ctx, x, y, k) => drawBottle(ctx, x, y, k * 2.6) } as any));
+        await lob(c.from, over, ({ life: 0.6, height: 200, drawFn: (ctx, x: number, y: number, k: number) => drawBottle(ctx, x, y, k * 2.6) } as any));
         for (let i = 0; i < spots.length; i++) {
             const p = spots[i];
-            add({ life: 0.32, draw(ctx, k) {
+            add({ life: 0.32, draw(ctx: CanvasRenderingContext2D, k: number) {
                 drawBottle(ctx, over.x, over.y, 2.6);
                 ctx.strokeStyle = "#1a1424"; ctx.lineCap = "round"; ctx.lineWidth = 9 * (1 - k * 0.5);
                 ctx.beginPath(); ctx.moveTo(over.x + 18, over.y + 6); ctx.quadraticCurveTo(lerp(over.x, p.x, 0.5) + 30, over.y + 10, lerp(over.x + 18, p.x, Math.min(1, k * 2)), lerp(over.y, p.y, Math.min(1, k * 2))); ctx.stroke();
@@ -285,7 +285,7 @@ export function startSpellsAbilities() {
     D("erase", async c => {
         const ghosts = letterGhosts(c.cells), ps = pts(c).length ? pts(c) : [mid(c.area)];
         const a = ps[0], b = ps[ps.length - 1], n = 7;
-        await new Promise(res => { add({ life: 1.1, draw(ctx, k, t) {
+        await new Promise(res => { add({ life: 1.1, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const sweep = (Math.sin(k * n * Math.PI) + 1) / 2, x = lerp(a.x - 20, b.x + 20, sweep), y = lerp(a.y, b.y, sweep) - 6;
             ctx.globalAlpha = 0.35; ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(Math.min(a.x, b.x) - 24, Math.min(a.y, b.y) - 18, Math.abs(b.x - a.x) + 48, Math.abs(b.y - a.y) + 36);
             ctx.globalAlpha = 1; drawEraser(ctx, x, y, Math.sin(t * 30) * 0.12 - 0.15);
@@ -298,7 +298,7 @@ export function startSpellsAbilities() {
         const b = rect(myBoard()), sheets = 9;
         for (let i = 0; i < sheets; i++) {
             const tx = b.left + b.width * ((i % 3) + 0.5) / 3, ty = b.top + b.height * (Math.floor(i / 3) + 0.5) / 3, from = { x: i % 2 ? -60 : innerWidth + 60, y: rnd(0, innerHeight) };
-            setTimeout(() => add({ life: 1.7, draw(ctx, k) {
+            setTimeout(() => add({ life: 1.7, draw(ctx: CanvasRenderingContext2D, k: number) {
                 const m = ease(Math.min(1, k * 2.2)), x = lerp(from.x, tx, m), y = lerp(from.y, ty, m), w = b.width / 3 + 4, h = b.height / 3 + 4, rot = (1 - m) * (i % 2 ? 3 : -3);
                 ctx.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 0.92;
                 ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = "#fffdf6"; ctx.strokeStyle = "#c6d6ea"; ctx.lineWidth = 1;
@@ -334,7 +334,7 @@ export function startSpellsAbilities() {
         list.forEach((p, i) => {
             const edge = [{ x: a.left - 10, y: rnd(a.top, a.bottom) }, { x: a.right + 10, y: rnd(a.top, a.bottom) }, { x: rnd(a.left, a.right), y: a.bottom + 10 }, { x: rnd(a.left, a.right), y: a.top - 10 }][i % 4];
             vine(edge, p, { color: "#2f7a2c", leaf: "#7be36b", life: 2.2 });
-            setTimeout(() => add({ life: 1.6, draw(ctx, k) {
+            setTimeout(() => add({ life: 1.6, draw(ctx: CanvasRenderingContext2D, k: number) {
                 const grow = ease(Math.min(1, k * 2)), r = 16;
                 ctx.globalAlpha = k > 0.8 ? (1 - k) / 0.2 : 1;
                 ctx.strokeStyle = "#2f7a2c"; ctx.lineWidth = 3.5; ctx.beginPath();
@@ -350,7 +350,7 @@ export function startSpellsAbilities() {
     // Sunny Hour: a sun rises behind your board, god-rays sweep across it, and little sprouts pop up
     D("sun", async c => {
         const b = rect(myBoard()), sunAt = { x: b.right - b.width * 0.1, y: b.top - 20 };
-        add({ life: 2.2, draw(ctx, k, t) {
+        add({ life: 2.2, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const rise = ease(Math.min(1, k * 2.5)), y = lerp(b.top + 40, sunAt.y, rise), fade = k > 0.75 ? (1 - k) / 0.25 : 1;
             ctx.globalAlpha = fade; ctx.globalCompositeOperation = "lighter";
             for (let i = 0; i < 9; i++) {
@@ -373,15 +373,15 @@ export function startSpellsAbilities() {
     // Acorn Toss: real acorns lobbed in arcs, one per target letter: it clonks, the letter pops off, the acorn bounces away
     D("knock", async c => {
         const ghosts = letterGhosts(c.cells), ps = pts(c).length ? pts(c) : [mid(c.area)];
-        await Promise.all(ps.map((p, i) => new Promise<void>(async res => {
+        await Promise.all(ps.map((p, i: number) => new Promise<void>(async res => {
             await wait(i * 150);
-            await lob(c.from, p, ({ life: 0.55, height: 220, drawFn: (ctx, x, y, k) => drawAcorn(ctx, x, y, 12 * Spells.unit(), k * 12) } as any));
+            await lob(c.from, p, ({ life: 0.55, height: 220, drawFn: (ctx, x: number, y: number, k: number) => drawAcorn(ctx, x, y, 12 * Spells.unit(), k * 12) } as any));
             ring(p, { color: "#fff3d6", r: 40, width: 6 });
             spray(p, 12, { color: ["#c9a07a", "#8a5a2b", "#fff"], shape: "crumb", speed: [100, 260], size: [2, 4], g: 700, life: [0.4, 0.7] });
             tone({ f: 420 + i * 70, f2: 200, d: 0.08, v: 0.2, type: "square" });
             if (ghosts[i]) leave([ghosts[i]], "pop");
             const dir = Math.random() < 0.5 ? -1 : 1;
-            add({ life: 0.9, draw(ctx, k, t) { drawAcorn(ctx, p.x + dir * 180 * t, p.y - 330 * t + 600 * t * t, 12 * Spells.unit(), t * 14); } });
+            add({ life: 0.9, draw(ctx, k, t: number) { drawAcorn(ctx, p.x + dir * 180 * t, p.y - 330 * t + 600 * t * t, 12 * Spells.unit(), t * 14); } });
             res();
         })));
         await wait(300);
@@ -392,7 +392,7 @@ export function startSpellsAbilities() {
         for (let i = 0; i < (K.lite() ? 45 : 90); i++) list.push({ x: rnd(a.left - 60, a.right + 60), y: a.top - rnd(40, 260), vx: rnd(-40, 40), vy: rnd(120, 260), g: 120, drag: 0.8, life: 2.4, size: rnd(6, 11),
             color: pick(["#e07a2e", "#c4561f", "#f2b53c", "#a8452a", "#d9782b"]), shape: "leaf", vr: rnd(-5, 5), wob: [rnd(3, 6), 160], ph: rnd(0, 6), floor: rnd(a.top + a.height * 0.35, a.bottom) });
         const settle = list.map(p => p.floor);
-        sim(2.6, (ctx, dt, t, k) => {
+        sim(2.6, (ctx, dt: number, t: number, k: number) => {
             list.forEach((p, i) => {
                 if (p.y < settle[i]) { p.vy += p.g * dt; p.vy *= 1 - p.drag * dt; p.vx += Math.sin(t * p.wob[0] + p.ph) * p.wob[1] * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot = (p.rot || 0) + p.vr * dt; }
                 draw(ctx, p, k > 0.8 ? (1 - k) / 0.2 : 1, p.size);
@@ -403,7 +403,7 @@ export function startSpellsAbilities() {
     // Stash Peek: a little treasure stash bursts open on your board; glowing acorns fly to the squares it reveals
     D("hint", async c => {
         const b = rect(myBoard()), chest = { x: (b.left + b.right) / 2, y: b.bottom - 20 }, ps = pts(c);
-        add({ life: 1.6, draw(ctx, k, t) {
+        add({ life: 1.6, draw(ctx: CanvasRenderingContext2D, k: number, t) {
             const open = ease(Math.min(1, k * 4)), fade = k > 0.8 ? (1 - k) / 0.2 : 1;
             ctx.globalAlpha = fade;
             const g = ctx.createRadialGradient(chest.x, chest.y - 10, 0, chest.x, chest.y - 10, 120 * open); g.addColorStop(0, "rgba(255,230,120,.9)"); g.addColorStop(1, "rgba(255,200,60,0)");
@@ -414,7 +414,7 @@ export function startSpellsAbilities() {
         } });
         await wait(350);
         spray({ x: chest.x, y: chest.y - 20 }, 30, { color: ["#ffe066", "#fff8d0"], shape: "star", speed: [120, 320], angle: -Math.PI / 2, spread: 0.9, size: [2, 5], g: 400, life: [0.6, 1], add: true });
-        await Promise.all((ps.length ? ps : [mid(myBoard())]).map((p, i) => lob({ x: chest.x, y: chest.y - 20 }, p, ({ life: 0.6, height: 140, trail: "rgba(255,220,100,.8)", drawFn: (ctx, x, y, k) => { ctx.shadowColor = "#ffd23f"; ctx.shadowBlur = 20; drawAcorn(ctx, x, y, 10 * Spells.unit(), k * 8); } } as any))
+        await Promise.all((ps.length ? ps : [mid(myBoard())]).map((p, i) => lob({ x: chest.x, y: chest.y - 20 }, p, ({ life: 0.6, height: 140, trail: "rgba(255,220,100,.8)", drawFn: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => { ctx.shadowColor = "#ffd23f"; ctx.shadowBlur = 20; drawAcorn(ctx, x, y, 10 * Spells.unit(), k * 8); } } as any))
             .then(() => { glow(p, { color: "#ffe066", r: 50 }); spray(p, 10, { color: "#fff8d0", shape: "star", speed: [60, 160], size: [2, 4], g: 100, life: [0.4, 0.7], add: true }); })));
         await wait(300);
     });
@@ -424,7 +424,7 @@ export function startSpellsAbilities() {
     D("slow", async c => {
         const a = rect(c.area), from = c.from;
         const anchors = [{ x: a.left + 10, y: a.top + 10 }, { x: a.right - 10, y: a.top + 10 }, { x: a.left + 10, y: a.bottom - 10 }, { x: a.right - 10, y: a.bottom - 10 }, { x: (a.left + a.right) / 2, y: a.top + 6 }];
-        add({ life: 2.2, draw(ctx, k, t) {
+        add({ life: 2.2, draw(ctx, k: number, t: number) {
             const shoot = ease(Math.min(1, k * 3)), fade = k > 0.8 ? (1 - k) / 0.2 : 1;
             ctx.globalAlpha = fade; ctx.lineCap = "round";
             anchors.forEach((p, i) => {
@@ -442,7 +442,7 @@ export function startSpellsAbilities() {
         const ps = pts(c), to = ps.length ? ps[0] : mid(myBoard());
         const list = [];
         for (let i = 0; i < (K.lite() ? 30 : 60); i++) { const a = rnd(0, TAU), r = rnd(160, 320); list.push({ a, r, c: pick(["#ff5fa2", "#7ad7ff", "#ffd23f", "#7dff6b", "#c08bff", "#fff"]), s: rnd(3, 6), d: rnd(0, 0.5) }); }
-        add({ life: 1.5, draw(ctx, k, t) {
+        add({ life: 1.5, draw(ctx: CanvasRenderingContext2D, k: number, t) {
             ctx.globalCompositeOperation = "lighter";
             for (const p of list) { const q = Math.max(0, Math.min(1, (k * 1.5 - p.d))), r = p.r * (1 - ease(q)), a = p.a + q * 7;
                 if (q <= 0 || q >= 1) continue; ctx.fillStyle = p.c; ctx.shadowColor = p.c; ctx.shadowBlur = 10; ctx.save(); ctx.translate(to.x + Math.cos(a) * r, to.y + Math.sin(a) * r); ctx.rotate(a * 2); ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s); ctx.restore(); }
@@ -453,7 +453,7 @@ export function startSpellsAbilities() {
     // Gumdrop Bounce: a giant wobbling jelly gumdrop drops over your board and settles there, ready to bounce
     D("reflect", async c => {
         const b = rect(myBoard()), x = (b.left + b.right) / 2, y = b.bottom + 6, w = b.width * 0.62, h = b.height * 0.95;
-        sim(1.8, (ctx, dt, t, k) => {
+        sim(1.8, (ctx: CanvasRenderingContext2D, dt, t: number, k: number) => {
             const drop = Math.min(1, t / 0.35), yy = lerp(b.top - h, y, drop * drop), wob = drop < 1 ? 0 : Math.sin((t - 0.35) * 22) * 0.12 * Math.exp(-(t - 0.35) * 4);
             ctx.globalAlpha = k > 0.8 ? (1 - k) / 0.2 : 1;
             drawGumdrop(ctx, x, yy, w, h, wob, "rgba(180,108,255,.8)");
@@ -468,7 +468,7 @@ export function startSpellsAbilities() {
     // Clear Water: a curtain of clear water pours down your board with light rippling through it; grime washes away
     D("cleanse", async c => {
         const b = rect(myBoard());
-        add({ life: 1.8, draw(ctx, k, t) {
+        add({ life: 1.8, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const fall = ease(Math.min(1, k * 2)), fade = k > 0.7 ? (1 - k) / 0.3 : 1, bottom = b.top - 20 + (b.height + 60) * fall;
             ctx.save(); ctx.globalAlpha = fade;
             const g = ctx.createLinearGradient(0, b.top, 0, bottom); g.addColorStop(0, "rgba(140,220,255,.15)"); g.addColorStop(1, "rgba(140,220,255,.5)");
@@ -487,7 +487,7 @@ export function startSpellsAbilities() {
     // Bubble Trap: a big rainbow-skinned bubble grows around the boss and seals it in
     D("bubble", async c => {
         const p = mid(portrait()), r = Math.max(90, rect(portrait()).width * 0.62);
-        add({ life: 2.1, draw(ctx, k, t) {
+        add({ life: 2.1, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const grow = ease(Math.min(1, k * 2.5)), rr = r * grow * (1 + Math.sin(t * 6) * 0.02), fade = k > 0.85 ? (1 - k) / 0.15 : 1;
             ctx.globalAlpha = fade;
             const g = ctx.createRadialGradient(p.x, p.y, rr * 0.7, p.x, p.y, rr); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.85, "rgba(190,240,255,.25)"); g.addColorStop(1, "rgba(255,255,255,.6)");
@@ -504,7 +504,7 @@ export function startSpellsAbilities() {
     // Tide Pull: the tide rolls back across the boss's board (right to left) and drags its newest letters out with it
     D("undo", async c => {
         const a = rect(c.area), ghosts = letterGhosts(c.cells);
-        add({ life: 1.4, draw(ctx, k, t) {
+        add({ life: 1.4, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const front = a.right + 40 - (a.width + 120) * ease(Math.min(1, k * 1.4)), fade = k > 0.75 ? (1 - k) / 0.25 : 1;
             ctx.save(); ctx.beginPath(); ctx.rect(a.left - 20, a.top - 20, a.width + 40, a.height + 40); ctx.clip(); ctx.globalAlpha = fade;
             const g = ctx.createLinearGradient(front, 0, a.right + 40, 0); g.addColorStop(0, "rgba(40,140,220,.85)"); g.addColorStop(1, "rgba(20,90,170,.4)");
@@ -515,7 +515,7 @@ export function startSpellsAbilities() {
             ctx.restore();
         } });
         await wait(300);
-        await Promise.all(ghosts.map(({ ghost }, i) => new Promise<void>(res => setTimeout(() => {
+        await Promise.all(ghosts.map(({ ghost }, i: number) => new Promise<void>(res => setTimeout(() => {
             const anim = ghost.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${-a.width * 0.7}px, ${rnd(-10, 10)}px) rotate(-30deg) scale(.6)`, opacity: 0, filter: "blur(2px)" }], { duration: 700, easing: "ease-in", fill: "forwards" });
             anim.onfinish = () => { ghost.remove(); res(); };
         }, K.still() ? 0 : i * 60))));
@@ -526,13 +526,13 @@ export function startSpellsAbilities() {
     // Snowball: a big snowball sails at the boss and bursts into chunks; ice creeps over it and it freezes solid
     D("freeze", async c => {
         const p = mid(portrait()), r = rect(portrait());
-        await lob(c.from, p, ({ life: 0.6, height: 180, drawFn: (ctx, x, y, k) => drawSnowball(ctx, x, y, 22 * Spells.unit(), k * 10), trail: "rgba(255,255,255,.7)" } as any));
+        await lob(c.from, p, ({ life: 0.6, height: 180, drawFn: (ctx, x: number, y: number, k: number) => drawSnowball(ctx, x, y, 22 * Spells.unit(), k * 10), trail: "rgba(255,255,255,.7)" } as any));
         flash("#e8f8ff", 220, 0.5);
         ring(p, { color: "#cfeeff", r: 160, width: 12 });
         spray(p, 40, { color: ["#ffffff", "#eef7ff", "#cfe8f8"], shape: "dot", speed: [160, 460], size: [3, 8], g: 700, life: [0.5, 1] });
         spray(p, 20, { color: "#ffffff", shape: "flake", speed: [80, 260], size: [5, 9], g: 60, life: [1, 1.6], spin: 3 });
         K.frost(p, r, { life: 1.8 });
-        add({ life: 1.9, draw(ctx, k) {
+        add({ life: 1.9, draw(ctx: CanvasRenderingContext2D, k: number) {
             const grow = ease(Math.min(1, k * 3)), fade = k > 0.8 ? (1 - k) / 0.2 : 1;
             ctx.globalAlpha = fade * 0.75;
             const g = ctx.createLinearGradient(r.left, r.top, r.right, r.bottom); g.addColorStop(0, "rgba(220,245,255,.75)"); g.addColorStop(0.5, "rgba(160,215,245,.45)"); g.addColorStop(1, "rgba(220,245,255,.75)");
@@ -556,7 +556,7 @@ export function startSpellsAbilities() {
     // Frost Armor: plates of ice grow inward from your board's edges, hexagon frost spreading, with a cold glint
     D("armor", async c => {
         const b = rect(myBoard());
-        add({ life: 2, draw(ctx, k, t) {
+        add({ life: 2, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const grow = ease(Math.min(1, k * 2.2)), fade = k > 0.8 ? (1 - k) / 0.2 : 1, d = 26 * grow;
             ctx.globalAlpha = fade;
             const g = ctx.createLinearGradient(b.left, b.top, b.right, b.bottom); g.addColorStop(0, "rgba(200,240,255,.85)"); g.addColorStop(1, "rgba(140,200,240,.85)");
@@ -574,8 +574,8 @@ export function startSpellsAbilities() {
     // Puddle Splash: a giant crown splash erupts out of each unfinished word on the boss's board, then ripples settle
     D("wash", async c => {
         const ghosts = letterGhosts(c.cells), ps = pts(c).length ? pts(c) : [mid(c.area)];
-        const centers = ps.filter((_, i) => i % 3 === 0).slice(0, 4);
-        centers.forEach((p, i) => setTimeout(() => {
+        const centers = ps.filter((_, i: number) => i % 3 === 0).slice(0, 4);
+        centers.forEach((p, i: number) => setTimeout(() => {
             spray(p, 34, { color: ["#7fb2ff", "#c9e0ff", "#ffffff"], shape: "drop", speed: [260, 520], angle: -Math.PI / 2, spread: 0.7, size: [3, 6], g: 1200, life: [0.5, 0.9] });
             for (let j = 0; j < 3; j++) setTimeout(() => ring(p, { color: "rgba(160,200,255,.9)", r: 60 + j * 25, width: 4, life: 0.8 }), j * 120);
             tone({ f: 500 - i * 60, f2: 120, d: 0.14, v: 0.16 });
@@ -598,7 +598,7 @@ export function startSpellsAbilities() {
     D("lucky", async c => {
         const from = mid(myBoard()), chip = $('.ms-chip[data-k="combo"]') || $(".hud-row"), to = chip ? mid(chip) : { x: from.x + 200, y: from.y - 100 };
         const cols = ["#ff5c6c", "#ff9f2e", "#ffd23f", "#7be36b", "#4fa3e8", "#9b6bff"];
-        add({ life: 2, draw(ctx, k) {
+        add({ life: 2, draw(ctx: CanvasRenderingContext2D, k: number) {
             const grow = ease(Math.min(1, k * 2)), fade = k > 0.8 ? (1 - k) / 0.2 : 1, cx = (from.x + to.x) / 2, cy = Math.max(from.y, to.y), rx = Math.abs(to.x - from.x) / 2 + 40, ry = Math.abs(cy - Math.min(from.y, to.y)) + 120;
             ctx.globalAlpha = fade * 0.85;
             cols.forEach((col, i) => { ctx.strokeStyle = col; ctx.lineWidth = 9; ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(1, rx - i * 9), Math.max(1, ry - i * 9), 0, Math.PI, Math.PI + Math.PI * grow); ctx.stroke(); });
@@ -615,14 +615,14 @@ export function startSpellsAbilities() {
         const a = rect(c.area), ghosts = letterGhosts(c.cells);
         for (let i = 0; i < 7; i++) {
             const y = a.top + a.height * (i + 0.5) / 7, len = rnd(80, 160), curl = rnd(14, 26);
-            setTimeout(() => add({ life: 0.9, draw(ctx, k) {
+            setTimeout(() => add({ life: 0.9, draw(ctx: CanvasRenderingContext2D, k: number) {
                 const x = lerp(a.left - 100, a.right + 120, k);
                 const g = ctx.createLinearGradient(x - len, 0, x, 0); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(255,255,255,.9)");
                 ctx.strokeStyle = g; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - len, y); ctx.bezierCurveTo(x - len / 2, y - curl, x - 20, y + curl, x, y); ctx.arc(x - curl * 0.5, y - curl * 0.5, curl * 0.6, Math.PI * 0.5, Math.PI * 2.2); ctx.stroke();
             } }), K.still() ? 0 : i * 70);
         }
         await wait(300);
-        await Promise.all(ghosts.map(({ ghost }, i) => new Promise<void>(res => setTimeout(() => {
+        await Promise.all(ghosts.map(({ ghost }, i: number) => new Promise<void>(res => setTimeout(() => {
             const dx = rnd(200, 360), dy = rnd(-120, 40);
             const anim = ghost.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx * 0.4}px, ${dy - 50}px) rotate(200deg)`, opacity: 1, offset: 0.5 }, { transform: `translate(${dx}px, ${dy}px) rotate(560deg) scale(.5)`, opacity: 0 }], { duration: 900, easing: "ease-out", fill: "forwards" });
             anim.onfinish = () => { ghost.remove(); res(); };
@@ -631,7 +631,7 @@ export function startSpellsAbilities() {
     // Silver Lining: a storm cloud rolls over your board and its edge lights up silver, beams shining down through it
     D("silver", async c => {
         const b = rect(myBoard()), cx = (b.left + b.right) / 2, cy = b.top - 30;
-        add({ life: 2.1, draw(ctx, k, t) {
+        add({ life: 2.1, draw(ctx: CanvasRenderingContext2D, k: number, t) {
             const in_ = ease(Math.min(1, k * 2.5)), fade = k > 0.8 ? (1 - k) / 0.2 : 1, x = lerp(b.left - 200, cx, in_);
             ctx.globalAlpha = fade;
             if (k > 0.35) { ctx.globalCompositeOperation = "lighter"; for (let i = 0; i < 6; i++) { const bx = x - 90 + i * 36; const g = ctx.createLinearGradient(bx, cy, bx, b.bottom); g.addColorStop(0, "rgba(230,240,255,.6)"); g.addColorStop(1, "rgba(230,240,255,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(bx - 6, cy + 20); ctx.lineTo(bx + 6, cy + 20); ctx.lineTo(bx + 26, b.bottom); ctx.lineTo(bx - 14, b.bottom); ctx.fill(); } ctx.globalCompositeOperation = "source-over"; }
@@ -648,7 +648,7 @@ export function startSpellsAbilities() {
     // Tailwind: a kite swoops across your board trailing ribbons of wind; they wrap around the board and hold it
     D("time", async c => {
         const b = rect(myBoard()), path = [];
-        add({ life: 2, draw(ctx, k, t) {
+        add({ life: 2, draw(ctx, k: number, t: number) {
             const q = Math.min(1, k * 1.25), x = lerp(b.left - 60, b.right + 60, q), y = b.top + b.height * 0.5 + Math.sin(q * TAU * 1.5) * b.height * 0.42;
             path.push([x, y]); if (path.length > 40) path.shift();
             const fade = k > 0.8 ? (1 - k) / 0.2 : 1; ctx.globalAlpha = fade;
@@ -663,7 +663,7 @@ export function startSpellsAbilities() {
     // Sandstorm: a towering wall of sand rolls over the boss's board, grains whipping in curls
     D("sand", async c => {
         const a = rect(c.area), ghosts = letterGhosts(c.cells);
-        add({ life: 1.8, draw(ctx, k, t) {
+        add({ life: 1.8, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const front = lerp(a.left - 120, a.right + 200, ease(Math.min(1, k * 1.2))), fade = k > 0.8 ? (1 - k) / 0.2 : 1;
             ctx.globalAlpha = fade * 0.8;
             const g = ctx.createLinearGradient(front - 260, 0, front, 0); g.addColorStop(0, "rgba(217,163,92,0)"); g.addColorStop(0.6, "rgba(217,163,92,.75)"); g.addColorStop(1, "rgba(236,198,142,.9)");
@@ -680,7 +680,7 @@ export function startSpellsAbilities() {
     // Quicksand: the sand under the boss's board starts to turn; a funnel opens and grains spiral down into it
     D("quicksand", async c => {
         const a = rect(c.area), p = { x: (a.left + a.right) / 2, y: a.bottom - a.height * 0.15 };
-        add({ life: 2, draw(ctx, k, t) {
+        add({ life: 2, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const fade = Math.sin(k * Math.PI);
             ctx.globalAlpha = fade;
             for (let i = 6; i >= 0; i--) { const r = 20 + i * 22; ctx.fillStyle = i % 2 ? "rgba(185,130,62,.55)" : "rgba(217,163,92,.55)"; ctx.beginPath(); ctx.ellipse(p.x, p.y, r * 1.6, r * 0.45, 0, 0, TAU); ctx.fill(); }
@@ -695,7 +695,7 @@ export function startSpellsAbilities() {
     // Truth Mirage: a heat-shimmer wave passes over your board; an eye opens above it and your wrong letters burn red
     D("check", async c => {
         const b = rect(myBoard()), eye = { x: (b.left + b.right) / 2, y: b.top - 40 }, wrong = cellsOf("#board .cell.wrong").map(mid);
-        add({ life: 1.9, draw(ctx, k, t) {
+        add({ life: 1.9, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const fade = Math.sin(k * Math.PI), open = ease(Math.min(1, k * 3));
             ctx.globalAlpha = fade;
             ctx.strokeStyle = "rgba(255,210,140,.5)"; ctx.lineWidth = 2;
@@ -713,7 +713,7 @@ export function startSpellsAbilities() {
     // Pie in the Face: a cream pie flies, SPLAT on the boss's face, cream splatters everywhere and drips down
     D("blind", async c => {
         const p = mid(portrait()), r = rect(portrait());
-        await lob(c.from, p, ({ life: 0.6, height: 200, drawFn: (ctx, x, y, k) => drawPie(ctx, x, y, 26 * Spells.unit(), k * 8) } as any));
+        await lob(c.from, p, ({ life: 0.6, height: 200, drawFn: (ctx, x: number, y: number, k: number) => drawPie(ctx, x, y, 26 * Spells.unit(), k * 8) } as any));
         FX.shake(10, 300);
         tone({ f: 160, f2: 60, d: 0.2, v: 0.3 });
         splat(p, { color: "#fffaf0", r: r.width * 0.32, drips: 6, life: 2.2 });
@@ -725,7 +725,7 @@ export function startSpellsAbilities() {
     // Juggling Act: the boss can't look away: balls and clubs fly in a juggling cascade above it, hypnotic spirals behind
     D("hypno", async c => {
         const p = mid(portrait()), top = rect(portrait()).top + 10;
-        add({ life: 2.4, draw(ctx, k, t) {
+        add({ life: 2.4, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const fade = Math.sin(k * Math.PI);
             ctx.globalAlpha = fade * 0.5; ctx.strokeStyle = "#ff4d6d"; ctx.lineWidth = 4;
             ctx.beginPath(); for (let s = 0; s < 1; s += 0.01) { const a = s * 26 + t * 5, r = s * 120; ctx.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); } ctx.stroke();
@@ -741,7 +741,7 @@ export function startSpellsAbilities() {
     // Sugar Crash: candy floss whirls the boss into a frenzy (pink speed lines)... then a crash: it slumps, Zs float up
     D("crash", async c => {
         const p = mid(portrait());
-        add({ life: 1, draw(ctx, k, t) { ctx.globalAlpha = Math.sin(k * Math.PI); ctx.strokeStyle = "#ff9ed2"; ctx.lineWidth = 3; for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + t * 4, r1 = 60, r2 = 130 + Math.sin(t * 20 + i) * 20; ctx.beginPath(); ctx.moveTo(p.x + Math.cos(a) * r1, p.y + Math.sin(a) * r1); ctx.lineTo(p.x + Math.cos(a) * r2, p.y + Math.sin(a) * r2); ctx.stroke(); } } });
+        add({ life: 1, draw(ctx: CanvasRenderingContext2D, k: number, t: number) { ctx.globalAlpha = Math.sin(k * Math.PI); ctx.strokeStyle = "#ff9ed2"; ctx.lineWidth = 3; for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + t * 4, r1 = 60, r2 = 130 + Math.sin(t * 20 + i) * 20; ctx.beginPath(); ctx.moveTo(p.x + Math.cos(a) * r1, p.y + Math.sin(a) * r1); ctx.lineTo(p.x + Math.cos(a) * r2, p.y + Math.sin(a) * r2); ctx.stroke(); } } });
         spray(p, 30, { color: ["#ff9ed2", "#ffffff", "#ffd1ea"], shape: "glow", speed: [100, 300], size: [6, 12], g: 0, drag: 1.5, life: [0.6, 1], add: true });
         await wait(1000);
         portrait().animate([{ transform: "none" }, { transform: "translateY(14px) rotate(-8deg) scale(.95)" }, { transform: "translateY(10px) rotate(-6deg) scale(.96)" }], { duration: 600, fill: "none" });
@@ -755,7 +755,7 @@ export function startSpellsAbilities() {
     // Chomper: a pixel chomper races along the boss's board, mouth flapping, gobbling letters and leaving pellets behind
     D("chomp", async c => {
         let last = null;
-        add({ life: 2.6, fixed: true, draw(ctx, k, t) {           // follows the live squares itself
+        add({ life: 2.6, fixed: true, draw(ctx: CanvasRenderingContext2D, k, t: number) {           // follows the live squares itself
             const eaten = cellsOf(".bp-cell.chomped");
             if (eaten.length) last = mid(eaten[eaten.length - 1]);
             if (!last) return;
@@ -772,7 +772,7 @@ export function startSpellsAbilities() {
         const cells = cellsOf("#board .cell.in-word"), b = cells.length ? cells.map(rect) : [rect(myBoard())];
         const left = Math.min(...b.map(r => r.left)), right = Math.max(...b.map(r => r.right)), top = Math.min(...b.map(r => r.top)), bottom = Math.max(...b.map(r => r.bottom));
         const cols = Array.from({ length: Math.ceil((right - left + 40) / 14) }, (_, i) => ({ x: left - 20 + i * 14, y: top - rnd(0, 200), v: rnd(220, 420) }));
-        add({ life: 1.4, draw(ctx, k, t) {
+        add({ life: 1.4, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             ctx.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1; ctx.font = "700 14px monospace"; ctx.textAlign = "center";
             for (const col of cols) { const y = col.y + col.v * t; for (let j = 0; j < 8; j++) { ctx.fillStyle = j === 0 ? "#d6ffd6" : `rgba(80,255,120,${1 - j / 8})`; ctx.fillText(String.fromCharCode(0x30a0 + ((col.x + j * 7 + Math.floor(t * 20)) % 90)), col.x, y - j * 14); } }
             ctx.globalAlpha = 0.25 * Math.sin(k * Math.PI); ctx.fillStyle = "#50ff78"; ctx.fillRect(left - 6, top - 6, right - left + 12, bottom - top + 12);
@@ -784,7 +784,7 @@ export function startSpellsAbilities() {
     D("extralife", async c => {
         const b = rect(myBoard()), x = (b.left + b.right) / 2;
         const heart = ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"];
-        add({ life: 2, draw(ctx, k, t) {
+        add({ life: 2, draw(ctx: CanvasRenderingContext2D, k: number, t) {
             const y = lerp(b.bottom, b.top + b.height * 0.35, ease(Math.min(1, k * 2))), s = 9, fade = k > 0.8 ? (1 - k) / 0.2 : 1;
             ctx.globalAlpha = fade; ctx.shadowColor = "#ff3b5c"; ctx.shadowBlur = 20;
             heart.forEach((row, r) => [...row].forEach((v, q) => { if (v === "1") { ctx.fillStyle = r === 1 && q === 1 ? "#fff" : "#ff3b5c"; ctx.fillRect(x - 3.5 * s + q * s, y - 3 * s + r * s, s, s); } }));
@@ -799,7 +799,7 @@ export function startSpellsAbilities() {
     // Shush!: a giant finger hushes the boss: soft lavender rings ripple out, its rage melts and Zs drift up
     D("calm", async c => {
         const p = mid(portrait());
-        add({ life: 1.6, draw(ctx, k) {
+        add({ life: 1.6, draw(ctx: CanvasRenderingContext2D, k: number) {
             const fade = Math.sin(k * Math.PI);
             ctx.globalAlpha = fade; ctx.fillStyle = "#f2d2b6"; ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.roundRect(p.x - 11, p.y - 70 + (1 - fade) * 30, 22, 74, 11); ctx.fill(); ctx.stroke();
@@ -812,7 +812,7 @@ export function startSpellsAbilities() {
     // Haunted Page: a ghost peels out of your board, swoops across with a wailing wisp trail and dives into the boss's board
     D("haunt", async c => {
         const a = c.from, b = mid(bossBoard()), trail = [];
-        add({ life: 1.6, draw(ctx, k, t) {
+        add({ life: 1.6, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const q = ease(Math.min(1, k * 1.2)), x = lerp(a.x, b.x, q) + Math.sin(q * 9) * 40, y = lerp(a.y, b.y, q) - Math.sin(q * Math.PI) * 140;
             trail.push([x, y]); if (trail.length > 24) trail.shift();
             ctx.globalAlpha = k > 0.85 ? (1 - k) / 0.15 : 1;
@@ -831,7 +831,7 @@ export function startSpellsAbilities() {
         const b = rect(myBoard()), pts2 = [];
         let x = b.left + 10, y = b.top + b.height * 0.3;
         for (let i = 0; i < 60; i++) { x += (b.width - 20) / 60; y = b.top + b.height * 0.3 + Math.sin(i * 0.9) * 22 + Math.sin(i * 0.31) * 30; pts2.push([x, y]); }
-        add({ life: 2, draw(ctx, k) {
+        add({ life: 2, draw(ctx: CanvasRenderingContext2D, k: number) {
             const n = Math.max(2, Math.floor(pts2.length * Math.min(1, k * 1.4))), fade = k > 0.8 ? (1 - k) / 0.2 : 1;
             ctx.globalAlpha = fade; ctx.strokeStyle = "#a99bff"; ctx.lineWidth = 3; ctx.shadowColor = "#a99bff"; ctx.shadowBlur = 14; ctx.lineCap = "round";
             ctx.beginPath(); pts2.slice(0, n).forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.stroke();
@@ -846,7 +846,7 @@ export function startSpellsAbilities() {
     // Auto-Fill: a robot printer head scans across your board on a laser line, printing the missing letters as it passes
     D("autofill", async c => {
         const b = rect(myBoard()), ps = pts(c);
-        add({ life: 1.6, draw(ctx, k) {
+        add({ life: 1.6, draw(ctx: CanvasRenderingContext2D, k: number) {
             const x = lerp(b.left - 20, b.right + 20, Math.min(1, k * 1.2)), fade = k > 0.85 ? (1 - k) / 0.15 : 1;
             ctx.globalAlpha = fade; ctx.globalCompositeOperation = "lighter";
             const g = ctx.createLinearGradient(x - 30, 0, x + 4, 0); g.addColorStop(0, "transparent"); g.addColorStop(1, "rgba(80,220,255,.6)");
@@ -861,7 +861,7 @@ export function startSpellsAbilities() {
     D("overclock", async c => {
         const b = rect(myBoard()), o = mid(myBoard()), traces = [];
         for (let i = 0; i < 14; i++) { let x = o.x, y = o.y; const path = [[x, y]]; for (let j = 0; j < 6; j++) { if (j % 2) x += rnd(-1, 1) * b.width * 0.18; else y += rnd(-1, 1) * b.height * 0.18; x = Math.max(b.left, Math.min(b.right, x)); y = Math.max(b.top, Math.min(b.bottom, y)); path.push([x, y]); } traces.push(path); }
-        add({ life: 1.7, draw(ctx, k, t) {
+        add({ life: 1.7, draw(ctx: CanvasRenderingContext2D, k: number, t) {
             const grow = Math.min(1, k * 2), fade = k > 0.75 ? (1 - k) / 0.25 : 1;
             ctx.globalAlpha = fade; ctx.globalCompositeOperation = "lighter"; ctx.lineWidth = 2.5; ctx.strokeStyle = `rgba(${255},${200 - k * 120},${60},.9)`; ctx.shadowColor = "#ffcf3f"; ctx.shadowBlur = 12;
             for (const path of traces) { const n = Math.max(2, Math.floor(path.length * grow)); ctx.beginPath(); path.slice(0, n).forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.stroke(); const [ex, ey] = path[n - 1]; ctx.fillStyle = "#fff6c0"; ctx.beginPath(); ctx.arc(ex, ey, 3.5, 0, TAU); ctx.fill(); }
@@ -874,7 +874,7 @@ export function startSpellsAbilities() {
     // Firewall: a wall of digital fire bricks stacks up between you and the boss, flickering pixel flames on top
     D("firewall", async c => {
         const a = rect($(".board-area") || myBoard()), p = rect($(".boss-panel") || c.area), x = (a.right + p.left) / 2 || a.right + 20, top = Math.min(a.top, p.top), bottom = Math.max(a.bottom, p.bottom);
-        add({ life: 2.2, draw(ctx, k, t) {
+        add({ life: 2.2, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const h = (bottom - top) * ease(Math.min(1, k * 2)), fade = k > 0.8 ? (1 - k) / 0.2 : 1, bw = 34, bh = 18;
             ctx.globalAlpha = fade;
             for (let y = bottom - bh, row = 0; y > bottom - h; y -= bh, row++) for (let i = -1; i <= 1; i++) { const bx = x - bw * 1.5 + (i + 1) * bw + (row % 2 ? bw / 2 : 0) - bw / 2; ctx.fillStyle = row % 3 ? "#c4361b" : "#e2552c"; ctx.fillRect(bx, y, bw - 3, bh - 3); }
@@ -888,8 +888,8 @@ export function startSpellsAbilities() {
     // ---- Volcano Island ----
     // Hot Streak: flames race around the edge of your board and keep licking upward, embers flying off
     D("hot", async c => {
-        const b = rect(myBoard()), per = 2 * (b.width + b.height), at = s => { s = ((s % per) + per) % per; if (s < b.width) return [b.left + s, b.top]; s -= b.width; if (s < b.height) return [b.right, b.top + s]; s -= b.height; if (s < b.width) return [b.right - s, b.bottom]; return [b.left, b.bottom - (s - b.width)]; };
-        add({ life: 2, draw(ctx, k, t) {
+        const b = rect(myBoard()), per = 2 * (b.width + b.height), at = (s: number) => { s = ((s % per) + per) % per; if (s < b.width) return [b.left + s, b.top]; s -= b.width; if (s < b.height) return [b.right, b.top + s]; s -= b.height; if (s < b.width) return [b.right - s, b.bottom]; return [b.left, b.bottom - (s - b.width)]; };
+        add({ life: 2, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const run = Math.min(1, k * 1.6), fade = k > 0.8 ? (1 - k) / 0.2 : 1;
             ctx.globalAlpha = fade; ctx.globalCompositeOperation = "lighter";
             for (let s = 0; s < per * run; s += 10) { const [x, y] = at(s), h = 14 + Math.abs(Math.sin(t * 12 + s * 0.13)) * 20; const g = ctx.createRadialGradient(x, y - h * 0.3, 0, x, y - h * 0.3, h); g.addColorStop(0, "rgba(255,240,180,.9)"); g.addColorStop(0.4, "rgba(255,130,30,.7)"); g.addColorStop(1, "rgba(255,40,0,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - h * 0.3, h, 0, TAU); ctx.fill(); }
@@ -900,7 +900,7 @@ export function startSpellsAbilities() {
     // Lava Floor: lava wells up under the boss's board, glowing and bubbling, and splashes up its sides
     D("lavafloor", async c => {
         const a = rect(c.area);
-        add({ life: 2.2, draw(ctx, k, t) {
+        add({ life: 2.2, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const rise = ease(Math.min(1, k * 2)) * a.height * 0.34, fade = k > 0.8 ? (1 - k) / 0.2 : 1, top = a.bottom - rise;
             ctx.save(); ctx.globalAlpha = fade; ctx.beginPath(); ctx.rect(a.left - 10, a.top - 40, a.width + 20, a.height + 60); ctx.clip();
             const g = ctx.createLinearGradient(0, top, 0, a.bottom); g.addColorStop(0, "#ffcf3f"); g.addColorStop(0.3, "#ff6a00"); g.addColorStop(1, "#a8200e");
@@ -917,7 +917,7 @@ export function startSpellsAbilities() {
     D("fireup", async c => {
         const to = mid(myBoard()), list = [];
         for (let i = 0; i < (K.lite() ? 30 : 60); i++) list.push({ a: rnd(0, TAU), d: rnd(0, 0.6), r: rnd(30, 60), c: pick(["#ffcf3f", "#ff7a1f", "#ff3d00", "#fff3a0"]) });
-        add({ life: 1.6, draw(ctx, k, t) {
+        add({ life: 1.6, draw(ctx: CanvasRenderingContext2D, k: number, t) {
             ctx.globalCompositeOperation = "lighter";
             for (const p of list) { const q = Math.max(0, Math.min(1, k * 1.6 - p.d)); if (q <= 0 || q >= 1) continue; const y = lerp(to.y + 200, to.y, ease(q)), a = p.a + q * 14, r = p.r * (1 - q); const x = to.x + Math.cos(a) * r; const g = ctx.createRadialGradient(x, y, 0, x, y, 9); g.addColorStop(0, "#fff"); g.addColorStop(0.3, p.c); g.addColorStop(1, "transparent"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill(); }
         } });
@@ -931,7 +931,7 @@ export function startSpellsAbilities() {
     // and the letters stretched into spaghetti as they spiral in
     D("blackhole", async c => {
         const a = rect(c.area), p = { x: (a.left + a.right) / 2, y: (a.top + a.bottom) / 2 }, ghosts = letterGhosts(c.cells), R0 = Math.max(70, Math.min(a.width, a.height) * 0.42);
-        add({ life: 2.2, draw(ctx, k, t) {
+        add({ life: 2.2, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const open = ease(Math.min(1, k * 3)), fade = k > 0.82 ? (1 - k) / 0.18 : 1, R1 = R0 * open;
             ctx.globalAlpha = fade;
             ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, 0.38);
@@ -943,7 +943,7 @@ export function startSpellsAbilities() {
         } });
         burst(Array.from({ length: K.lite() ? 30 : 60 }, () => { const ang = rnd(0, TAU), r = rnd(R0 * 1.2, R0 * 2.4); return { x: p.x + Math.cos(ang) * r, y: p.y + Math.sin(ang) * r * 0.6, vx: -Math.cos(ang) * r * 0.9 - Math.sin(ang) * 120, vy: -Math.sin(ang) * r * 0.5 + Math.cos(ang) * 60, life: 1.3, size: rnd(1, 2.5), color: pick(["#ffffff", "#ffd8a8", "#c6b8ff"]), shape: "streak", add: true }; }));
         await wait(400);
-        await Promise.all(ghosts.map(({ ghost, r }, i) => new Promise<void>(res => setTimeout(() => {
+        await Promise.all(ghosts.map(({ ghost, r }, i: number) => new Promise<void>(res => setTimeout(() => {
             const dx = p.x - (r.left + r.width / 2), dy = p.y - (r.top + r.height / 2), ang = Math.atan2(dy, dx) * 180 / Math.PI;
             const anim = ghost.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx * 0.5}px, ${dy * 0.5}px) rotate(${ang}deg) scaleX(2.6) scaleY(.4)`, opacity: 0.9, offset: 0.6 }, { transform: `translate(${dx}px, ${dy}px) rotate(${ang + 200}deg) scaleX(4) scaleY(.05)`, opacity: 0 }], { duration: 850, easing: "ease-in", fill: "forwards" });
             anim.onfinish = () => { ghost.remove(); res(); };
@@ -954,7 +954,7 @@ export function startSpellsAbilities() {
     // and the letters fly back up into the boss's quill
     D("reverse", async c => {
         const a = rect(c.area), o = { x: (a.left + a.right) / 2, y: (a.top + a.bottom) / 2 }, R0 = Math.min(a.width, a.height) * 0.45, ghosts = letterGhosts(c.cells), quill = mid(portrait());
-        add({ life: 2, draw(ctx, k, t) {
+        add({ life: 2, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const fade = Math.sin(k * Math.PI);
             ctx.globalAlpha = fade * 0.85; ctx.strokeStyle = "#58d6ff"; ctx.shadowColor = "#58d6ff"; ctx.shadowBlur = 16; ctx.lineWidth = 4;
             ctx.beginPath(); ctx.arc(o.x, o.y, R0, 0, TAU); ctx.stroke();
@@ -965,7 +965,7 @@ export function startSpellsAbilities() {
             ctx.globalCompositeOperation = "lighter"; ctx.lineWidth = 2; for (let i = 0; i < 8; i++) { const q = -t * 6 + i * 0.8; ctx.beginPath(); ctx.arc(o.x, o.y, R0 * (1.1 + i * 0.05), q, q + 0.6); ctx.stroke(); }
         } });
         await wait(500);
-        await Promise.all(ghosts.map(({ ghost, r }, i) => new Promise<void>(res => setTimeout(() => {
+        await Promise.all(ghosts.map(({ ghost, r }, i: number) => new Promise<void>(res => setTimeout(() => {
             const dx = quill.x - (r.left + r.width / 2), dy = quill.y - (r.top + r.height / 2);
             const anim = ghost.animate([{ transform: "none", opacity: 1, filter: "none" }, { transform: `translate(${dx}px, ${dy}px) rotate(-540deg) scale(.3)`, opacity: 0, filter: "hue-rotate(160deg) blur(1px)" }], { duration: 800, easing: "ease-in", fill: "forwards" });
             anim.onfinish = () => { ghost.remove(); res(); };
@@ -974,7 +974,7 @@ export function startSpellsAbilities() {
     // Wormhole: a pair of glowing portals opens on the boss's board, a starfield swirling inside, pulling at everything
     D("wormhole", async c => {
         const a = rect(c.area), p1 = { x: a.left + a.width * 0.3, y: a.top + a.height * 0.5 }, p2 = { x: a.left + a.width * 0.72, y: a.top + a.height * 0.45 }, stars = Array.from({ length: 30 }, () => ({ a: rnd(0, TAU), r: rnd(0, 1) }));
-        add({ life: 2.2, draw(ctx, k, t) {
+        add({ life: 2.2, draw(ctx, k: number, t: number) {
             const open = ease(Math.min(1, k * 2.5)), fade = k > 0.8 ? (1 - k) / 0.2 : 1;
             ctx.globalAlpha = fade;
             for (const [p, col] of [[p1, "#c06bff"], [p2, "#4fd2ff"]]) {
@@ -994,7 +994,7 @@ export function startSpellsAbilities() {
     // The Celestial Rift
     // =========================================================================================
     // a five-pointed star of gold with an ink edge, solid over whatever it lands on
-    function goldStar(ctx, x, y, r, rot, alpha = 1) {
+    function goldStar(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, rot: number, alpha = 1) {
         ctx.save(); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.shadowBlur = 0;
         ctx.beginPath(); for (let i = 0; i < 10; i++) { const q = (i / 10) * TAU - TAU / 4, k = i % 2 ? r * 0.46 : r; ctx.lineTo(Math.cos(q) * k, Math.sin(q) * k); } ctx.closePath();
         const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.05, 0, 0, r * 1.1); g.addColorStop(0, "#fffbea"); g.addColorStop(0.45, "#ffd35c"); g.addColorStop(1, "#d98a12");
@@ -1005,15 +1005,15 @@ export function startSpellsAbilities() {
     D("constellation", async c => {
         const ps = pts(c).length ? pts(c) : [mid(myBoard())];
         const order = ps.slice().sort((a, b) => a.x - b.x);
-        add({ life: 2, draw(ctx, k, t) {
+        add({ life: 2, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const fade = k > 0.8 ? (1 - k) / 0.2 : 1, n = Math.min(order.length, Math.floor(k * 1.6 * order.length) + 1);
             ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = fade;
             ctx.beginPath(); order.slice(0, n).forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
             ctx.strokeStyle = "rgba(255,196,90,.35)"; ctx.lineWidth = 9; ctx.stroke(); ctx.strokeStyle = "rgba(255,236,180,.95)"; ctx.lineWidth = 2.5; ctx.stroke();
             ctx.shadowBlur = 0;
-            order.slice(0, n).forEach((p, i) => { const tw = 0.7 + 0.3 * Math.sin(t * 9 + i); K.haloAt(ctx, p.x, p.y, 44 * tw, "#fff6d8", fade); goldStar(ctx, p.x, p.y, 17 * Spells.unit() * (0.85 + 0.15 * tw), Math.sin(t * 2 + i) * 0.3, fade); });
+            order.slice(0, n).forEach((p, i: number) => { const tw = 0.7 + 0.3 * Math.sin(t * 9 + i); K.haloAt(ctx, p.x, p.y, 44 * tw, "#fff6d8", fade); goldStar(ctx, p.x, p.y, 17 * Spells.unit() * (0.85 + 0.15 * tw), Math.sin(t * 2 + i) * 0.3, fade); });
         } });
-        order.forEach((p, i) => setTimeout(() => { glow(p, { color: "#ffd06b", r: 50, life: 0.5 }); Sound.tone({ f: Sound.midi(84 + i * 4), type: "sine", d: 0.6, v: 0.03, echo: 0.4 }); }, K.still() ? 0 : i * 260));
+        order.forEach((p, i: number) => setTimeout(() => { glow(p, { color: "#ffd06b", r: 50, life: 0.5 }); Sound.tone({ f: Sound.midi(84 + i * 4), type: "sine", d: 0.6, v: 0.03, echo: 0.4 }); }, K.still() ? 0 : i * 260));
         await wait(1600);
         order.forEach(p => burst(Array.from({ length: 10 }, () => { const a = rnd(0, TAU), v = rnd(60, 200); return { x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(0.4, 0.8), size: rnd(2, 4), color: pick(["#fff6d8", "#ffd06b", "#ffffff"]), shape: "star", add: true }; })));
         await wait(400);
@@ -1022,7 +1022,7 @@ export function startSpellsAbilities() {
     // until your next word makes the wish come true
     D("wish", async c => {
         const o = mid(myBoard()), s0 = { x: o.x - innerWidth * 0.5, y: -40 }, path = [];
-        add({ life: 1, draw(ctx, k) {
+        add({ life: 1, draw(ctx: CanvasRenderingContext2D, k: number) {
             const q = ease(Math.min(1, k * 1.15)), x = lerp(s0.x, o.x, q), y = lerp(s0.y, o.y, q);
             path.push([x, y]); if (path.length > 26) path.shift();
             ctx.globalCompositeOperation = "lighter";
@@ -1032,7 +1032,7 @@ export function startSpellsAbilities() {
         } });
         await wait(900);
         // it settles on the board, big and bright, pulsing while it waits
-        add({ life: 1.5, draw(ctx, k, t) {
+        add({ life: 1.5, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const pop = Math.min(1, k * 6), fd = k > 0.7 ? (1 - k) / 0.3 : 1, r = 52 * Spells.unit() * (pop + Math.sin(pop * Math.PI) * 0.35) * (1 + Math.sin(t * 8) * 0.05);
             K.haloAt(ctx, o.x, o.y, r * 2.6, "#c49bff", 0.7 * fd);
             ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.55 * fd; ctx.strokeStyle = "#fff6d8"; ctx.lineWidth = 3;
@@ -1048,8 +1048,8 @@ export function startSpellsAbilities() {
     // Purifying Light: a shaft of clean light comes down on each wrong letter, which flares white and comes back right
     D("purify", async c => {
         const ps = pts(c);
-        ps.forEach((p, i) => setTimeout(() => {
-            add({ life: 0.9, draw(ctx, k) {
+        ps.forEach((p, i: number) => setTimeout(() => {
+            add({ life: 0.9, draw(ctx: CanvasRenderingContext2D, k: number) {
                 const drop = Math.min(1, k / 0.25), f = k > 0.4 ? (1 - k) / 0.6 : 1, w = 26 * f;
                 ctx.globalCompositeOperation = "lighter";
                 const g = ctx.createLinearGradient(p.x - w, 0, p.x + w, 0);
@@ -1064,7 +1064,7 @@ export function startSpellsAbilities() {
     // Angel Chorus: a ring of golden notes circles your board and a choir of light rises behind it
     D("chorus", async c => {
         const b = rect(myBoard()), o = mid(myBoard());
-        add({ life: 1.8, draw(ctx, k, t) {
+        add({ life: 1.8, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const a = Math.sin(Math.min(1, k * 1.4) * Math.PI);
             ctx.globalCompositeOperation = "lighter";
             K.haloAt(ctx, o.x, o.y, Math.max(b.width, b.height) * 0.7, "#ffe9a8", a * 0.5);
@@ -1083,7 +1083,7 @@ export function startSpellsAbilities() {
     D("fracture", async c => {
         const b = rect(bossBoard()), o = mid(bossBoard());
         const cracks = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * TAU + rnd(-0.25, 0.25); return jag(o, { x: o.x + Math.cos(a) * b.width * 0.75, y: o.y + Math.sin(a) * b.height * 0.75 }, 0.2, 4); });
-        K.add({ life: 1.3, draw(ctx, k) {
+        K.add({ life: 1.3, draw(ctx: CanvasRenderingContext2D, k: number) {
             ctx.save(); ctx.beginPath(); ctx.rect(b.left, b.top, b.width, b.height); ctx.clip(); ctx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
             for (const l of cracks) stroke(ctx, l.slice(0, Math.max(2, Math.ceil(l.length * Math.min(1, k * 5)))), 2.5, "#ffffff", "rgba(35,240,255,.55)");
             ctx.restore();
@@ -1098,7 +1098,7 @@ export function startSpellsAbilities() {
     D("backlash", async c => {
         const b = rect(myBoard());
         const corners = [{ x: b.left - 10, y: b.top - 10 }, { x: b.right + 10, y: b.top - 10 }, { x: b.right + 10, y: b.bottom + 10 }, { x: b.left - 10, y: b.bottom + 10 }];
-        K.add({ life: 1.6, draw(ctx, k) {
+        K.add({ life: 1.6, draw(ctx: CanvasRenderingContext2D, k: number) {
             ctx.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1;
             const upTo = Math.min(4, k * 9);
             for (let i = 0; i < upTo; i++) stroke(ctx, jag(corners[i], corners[(i + 1) % 4], 0.05, 4), 2.6, "#ffffff", "rgba(246,255,58,.6)");
@@ -1110,7 +1110,7 @@ export function startSpellsAbilities() {
     // Critical Hit: a crosshair swings in over the boss's board and locks on
     D("critical", async c => {
         const o = mid(bossBoard()), b = rect(bossBoard()), r = Math.min(b.width, b.height) * 0.42;
-        K.add({ life: 1.4, draw(ctx, k) {
+        K.add({ life: 1.4, draw(ctx: CanvasRenderingContext2D, k: number) {
             const lock = ease(Math.min(1, k * 2)), s = r * (2.4 - 1.4 * lock), a = (1 - lock) * 2.5;
             ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(a); ctx.globalAlpha = k > 0.8 ? (1 - k) / 0.2 : Math.min(1, k * 4);
             ctx.strokeStyle = k > 0.5 && Math.floor(k * 20) % 2 ? "#ffffff" : "#ff2a4d"; ctx.lineWidth = 4; ctx.shadowColor = "#ff2a4d"; ctx.shadowBlur = 12;
@@ -1127,7 +1127,7 @@ export function startSpellsAbilities() {
     D("meltdown", async c => {
         const el = bossBoard(), b = rect(el), o = mid(el), heat = K.still() ? 0.05 : 0.9;
         el.animate([{ transform: "translate(0,0)" }, { transform: "translate(-4px,2px)" }, { transform: "translate(5px,-3px)" }, { transform: "translate(-6px,1px)" }, { transform: "translate(6px,3px)" }, { transform: "translate(0,0)" }], { duration: heat * 1000, iterations: 1 });
-        K.add({ life: heat, draw(ctx, k) {
+        K.add({ life: heat, draw(ctx: CanvasRenderingContext2D, k: number) {
             ctx.globalCompositeOperation = "lighter";
             ctx.globalAlpha = k * 0.65; ctx.fillStyle = k < 0.5 ? "#ff2a4d" : k < 0.8 ? "#ff9f1c" : "#fff3c4"; ctx.fillRect(b.left, b.top, b.width, b.height);
             K.haloAt(ctx, o.x, o.y, b.width * (0.3 + k), "#ff7a1f", k);
@@ -1135,7 +1135,7 @@ export function startSpellsAbilities() {
         await wait(heat * 1000);
         K.ring(o, { color: "#ffffff", r: b.width * 1.3, width: 9, life: 0.55 });
         K.ring(o, { color: "#ff7a1f", r: b.width, width: 14, life: 0.7 });
-        K.add({ life: 0.5, draw(ctx, k) { ctx.globalCompositeOperation = "lighter"; K.haloAt(ctx, o.x, o.y, b.width * (0.8 + k), "#fff6d0", 1 - k); } });
+        K.add({ life: 0.5, draw(ctx: CanvasRenderingContext2D, k: number) { ctx.globalCompositeOperation = "lighter"; K.haloAt(ctx, o.x, o.y, b.width * (0.8 + k), "#fff6d0", 1 - k); } });
         burst(Array.from({ length: 56 }, () => { const a = rnd(0, TAU), v = rnd(120, 560); return { x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 420, drag: 0.8, vr: rnd(-8, 8), life: rnd(0.5, 1.2), size: rnd(3, 9), color: pick(["#ffffff", "#f6ff3a", "#ff7a1f", "#ff2a4d"]), shape: "square" }; }));
         FX.shake(11, 420);
         await leave(letterGhosts(c.cells), "fall");

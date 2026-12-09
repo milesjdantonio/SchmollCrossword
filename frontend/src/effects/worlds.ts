@@ -39,7 +39,7 @@ export function startWorlds() {
     }
 
     // a 1x1 canvas for warming scenes up: they draw into it, so their particles move on without anything being painted
-    let scratchCtx = null;
+    let scratchCtx: CanvasRenderingContext2D = null;
     const scratch = () => { if (!scratchCtx) { const c = document.createElement("canvas"); c.width = c.height = 1; scratchCtx = c.getContext("2d"); } scratchCtx.setTransform(1, 0, 0, 1, 0, 0); return scratchCtx; };
 
     function use(id, { force = false } = {}) {
@@ -95,8 +95,8 @@ export function startWorlds() {
 
     // The finish every scene gets: a fine grain and a soft falloff toward the edges, so flat fills read as paint and
     // light instead of plastic. Both are made once (a small noise tile, a gradient per screen size) and laid over each frame.
-    let grain = null, vig = null, vigFor = "";
-    function finish(g) {
+    let grain: CanvasPattern = null, vig: CanvasGradient = null, vigFor = "";
+    function finish(g: CanvasRenderingContext2D) {
         if (!current || current.plain || U.motion() === "lite") return;
         const dark = document.documentElement.dataset.theme === "dark";
         if (!grain) {
@@ -131,7 +131,7 @@ export function startWorlds() {
         stopLoop = U.frames.add(frame, U.motion() === "lite" || half ? 30 : 60, 2, "worlds");
     }
 
-    function frame(now) {
+    function frame(now: number) {
         if (!scene) { stopLoop = null; return false; }
         const gap = now - last;
         const dt = U.clamp(gap / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
@@ -173,7 +173,7 @@ export function startWorlds() {
     addEventListener("resize", resized);
     // (a scrollbar coming or going changes the page's width without resizing the window)
     if (typeof ResizeObserver === "function") new ResizeObserver(resized).observe(document.documentElement);
-    Settings.on(key => {
+    Settings.on((key: string) => {
         if (key === "design") use(Settings.get("design"));
         if (key === "theme" && current) use(current.id, { force: true });
         if (key === "effects" && current) build();
@@ -212,7 +212,7 @@ export function startWorlds() {
     }
 
     // Draw one still frame of a world's scene onto a small canvas (the world picker's previews)
-    function preview(canvas, id, theme) {
+    function preview(canvas: HTMLCanvasElement, id, theme) {
         const world = byId[id];
         if (!world) return null;
         const c = canvas.getContext("2d"), r = window.devicePixelRatio > 1 ? 2 : 1;
@@ -254,11 +254,11 @@ export function startWorlds() {
             marks = new Map();
             words = new Map();
         }
-        function addMark(r, c, grow) {
+        function addMark(r: number, c: number, grow: boolean) {
             const [ox, oy] = corners[Math.floor(rnd(r, c, 2) * corners.length)];
             const x = c + ox + (rnd(r, c, 3) - 0.5) * 0.05, y = r + oy + (rnd(r, c, 4) - 0.5) * 0.05, rot = (rnd(r, c, 5) - 0.5) * 40;
             const outer = U.svg("g", { transform: `translate(${x.toFixed(3)} ${y.toFixed(3)}) rotate(${rot.toFixed(1)})`, class: "deco-mark" + (grow ? " pop" : "") }, gM);
-            U.svg("g", { class: "deco-mark-in" }, outer).innerHTML = mark(k => rnd(r, c, 10 + k));
+            U.svg("g", { class: "deco-mark-in" }, outer).innerHTML = mark((k: number) => rnd(r, c, 10 + k));
             return outer;
         }
         function update(game, boardEl) {
@@ -312,11 +312,11 @@ export function startWorlds() {
     }
 
     // An offscreen canvas (for drawing a scene's still parts once)
-    const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+    const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
 
     // Shared touches for the scenes' particles: glow() is a soft light round something (the cached sprite from fx.js, much cheaper than a shadow
     // blur), glint() a cross-shaped sparkle for the brightest stars, sparks and crystals at the top of a twinkle.
-    function glow(g, x, y, r, color, a = 1) {
+    function glow(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, a = 1) {
         if (r < 1 || a <= 0.01) return;
         const op = g.globalCompositeOperation, ga = g.globalAlpha;
         g.globalCompositeOperation = "lighter";
@@ -325,7 +325,7 @@ export function startWorlds() {
         g.globalCompositeOperation = op;
         g.globalAlpha = ga;
     }
-    function glint(g, x, y, len, a = 1, color = "#ffffff") {
+    function glint(g: CanvasRenderingContext2D, x: number, y: number, len: number, a = 1, color = "#ffffff") {
         if (a <= 0.02 || len < 1) return;
         const op = g.globalCompositeOperation, ga = g.globalAlpha, w = Math.max(0.5, len * 0.09);
         g.globalCompositeOperation = "lighter";
@@ -339,7 +339,7 @@ export function startWorlds() {
         g.globalAlpha = ga;
     }
     // a field of stars twinkling: the brightest ones glow and flash a glint at the top of each twinkle
-    function twinkle(g, x, y, r, k, color = "#ffffff") {
+    function twinkle(g, x: number, y: number, r: number, k: number, color = "#ffffff") {
         if (k > 0.86) { glow(g, x, y, r * 6, color, (k - 0.86) * 4); glint(g, x, y, r * 5 * (k - 0.6), (k - 0.86) * 6, color); }
     }
 

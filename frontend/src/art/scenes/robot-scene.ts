@@ -5,7 +5,7 @@
 // parts, two articulated robot arms (one welding, throwing sparks), a drone with spinning rotors, and a grated
 // floor that catches the light. Day: a bright clean lab. Night: the night shift in dark steel, orange beacons
 // sweeping the walls.
-export function RobotScene(W, H, opts) {
+export function RobotScene(W: number, H: number, opts) {
     const night = opts.theme === "dark", preview = !!opts.preview, TAU = Math.PI * 2;
     const P = night
         ? { wall: ["#1a2028", "#141920", "#202832"], rivet: "#2e3844", beam: ["#2a3038", "#1a1e24"], floor: ["#14181e", "#0c0f13"], pipe: ["#3a4450", "#1e242c"], gear: ["#3a4450", "#22282f", "#58646f"], hazard: ["#c89a1a", "#1a1a1a"], lampLight: "rgba(160,210,255,", screen: "#0a1a24", glow: "#4ad8ff" }
@@ -13,13 +13,13 @@ export function RobotScene(W, H, opts) {
     let layers = null, gears = [], steams = [], crates = [], sparks = [], drone = null, waves = [], beacons = [], lamps = [];
     const k = () => (preview ? 0.5 : U.clamp(Math.min(W, H) / 900, 0.6, 1.1));
     const FLOOR = () => H * 0.78, BELT = () => H * 0.86;
-    function paint(w, h, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
-    function metal(g, x, y, w, h, cols, vertical = false) {
+    function paint(w: number, h: number, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
+    function metal(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, cols: string[], vertical = false) {
         const mg = vertical ? g.createLinearGradient(x, 0, x + w, 0) : g.createLinearGradient(0, y, 0, y + h);
         mg.addColorStop(0, cols[2] || cols[0]); mg.addColorStop(0.5, cols[0]); mg.addColorStop(1, cols[1]);
         g.fillStyle = mg; g.fillRect(x, y, w, h);
     }
-    function gearShape(g, x, y, r, n, a, cols) {
+    function gearShape(g: CanvasRenderingContext2D, x: number, y: number, r: number, n: number, a: number, cols: string[]) {
         g.save(); g.translate(x, y); g.rotate(a);
         g.beginPath();
         for (let i = 0; i < n * 2; i++) { const ang = (i / (n * 2)) * TAU, rr = i % 2 ? r * 0.82 : r; g.lineTo(Math.cos(ang - 0.08) * rr, Math.sin(ang - 0.08) * rr); g.lineTo(Math.cos(ang + 0.08) * rr, Math.sin(ang + 0.08) * rr); }
@@ -36,7 +36,7 @@ export function RobotScene(W, H, opts) {
     function setup() {
         const R = U.rng(2024), s = k(), fl = FLOOR();
         layers = {
-            wall: paint(W, H, g => {
+            wall: paint(W, H, (g: CanvasRenderingContext2D) => {
                 // brushed steel panels, rivets at their corners, a seam of shadow between them
                 const pw = 160 * s + 40, ph = 110 * s + 30;
                 for (let y = 0; y < fl; y += ph) for (let x = 0; x < W; x += pw) {
@@ -75,7 +75,7 @@ export function RobotScene(W, H, opts) {
                 for (let x = 0; x < W; x += 9) { g.beginPath(); g.moveTo(x, fl); g.lineTo(x + (x - W / 2) * 0.3, H); g.stroke(); }
                 g.fillStyle = P.hazard[0]; for (let x = 0; x < W; x += 28) g.fillRect(x, fl, 14, 6);
             }),
-            pipes: paint(W, H, g => {
+            pipes: paint(W, H, (g: CanvasRenderingContext2D) => {
                 // pipes along the top: shaded cylinders, flanges, valves with red wheels
                 for (const [y, r] of [[H * 0.08, 14 * s], [H * 0.14, 9 * s], [H * 0.19, 11 * s]]) {
                     metal(g, 0, y - r, W, r * 2, P.pipe);
@@ -101,11 +101,11 @@ export function RobotScene(W, H, opts) {
     }
     setup();
 
-    function arm(g, bx, by, t, ph, s, welding) {
+    function arm(g: CanvasRenderingContext2D, bx: number, by: number, t: number, ph: number, s: number, welding: boolean) {
         // a base, two segments and a gripper; each joint drawn as a shaded disc, cables along the arm
         const a1 = -1.9 + Math.sin(t * 0.8 + ph) * 0.35, a2 = 1.3 + Math.sin(t * 1.1 + ph) * 0.45, L1 = 110 * s0(), L2 = 90 * s0();
         const jx = bx + Math.cos(a1) * L1, jy = by + Math.sin(a1) * L1, ex = jx + Math.cos(a1 + a2) * L2, ey = jy + Math.sin(a1 + a2) * L2;
-        const seg = (x0, y0, x1, y1, w) => {
+        const seg = (x0: number, y0: number, x1: number, y1: number, w: number) => {
             g.strokeStyle = night ? "#c8781a" : "#f28a1a"; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
             g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = w * 0.25; g.beginPath(); g.moveTo(x0, y0 - w * 0.25); g.lineTo(x1, y1 - w * 0.25); g.stroke();
         };
@@ -122,8 +122,8 @@ export function RobotScene(W, H, opts) {
     }
     const s0 = () => k();
     return {
-        resize(w, h) { W = w; H = h; setup(); },
-        draw(g, t, dt, inp) {
+        resize(w: number, h: number) { W = w; H = h; setup(); },
+        draw(g: CanvasRenderingContext2D, t: number, dt: number, inp) {
             const s = k(), fl = FLOOR(), bl = BELT();
             g.drawImage(layers.wall, -inp.px * 3, 0);
             // the wall's gears, meshing (each turns at a speed set by its size)

@@ -1,0 +1,115 @@
+# Boss ultimates: "The Boss Is Using the Page"
+
+A design to react to. No game code has been written. **Every choice below is a proposal**; only the request itself is
+decided (`PROGRESS.md`, 2026-12-08): each boss builds an ultimate meter, releases something much stronger and cooler
+than its other moves, and looks like it is using its page of the Everbook to do it. The numbers are starting points
+and have not been played.
+
+## The meter (proposal)
+
+- A page-shaped gauge beside the boss's face on the race bar. Ink fills it from the bottom.
+- It fills with time, tied to the boss's own pace (`botTimeFor`): full at about 60% of the time the boss needs for
+  its board, so a close race always sees it and a very fast player may not.
+- Enraged: it fills a third faster. Each right word you finish drains 3%, so playing well delays it.
+- Once per phase, at most. It starts empty each phase. Daily and Unlimited Boss: once per attempt.
+- It waits if a normal move is winding up or the game is paused; the two never overlap.
+- Not in levels 1 to 4 or the corruption levels.
+- At 80% the page flutters and your companion says so.
+
+## Warning and fighting back (proposal)
+
+1. **The call (2 s).** The screen edges darken, the boss holds up its page, and **The Boss Is Using the Page** is
+   written across the top with the ultimate's name under it. Typing keeps working.
+2. **The writing (7 s).** The page writes itself, line by line, three lines. **Each right word you finish tears one
+   line out.** Three words: the ultimate is stopped, the page is torn from the boss's hand and it loses a few letters
+   of its own board. One or two: it still comes, shorter (two thirds, then one third).
+3. **While it lasts (12 to 18 s).** Every ultimate has its own way out, below.
+4. **After.** The page falls blank; no new boss move for 4 s.
+
+One normal block (a single word) does not stop an ultimate. Frost Armor and the like shorten it, never cancel it.
+Locked squares (checked right or revealed) are never touched.
+
+## One for each boss (proposal)
+
+Each needs a chip or mark while it lasts and a line in `clearMe` (`boss-signs.test.mjs`). None repeats an existing
+move's mechanic.
+
+| Boss | Ultimate | What it does | Way out while it lasts | Sign |
+|---|---|---|---|---|
+| The Big Eraser | **Clean Sheet** | A white edge sweeps down the board over 12 s, erasing loose letters row by row. | Finish a word on the row it is about to reach: it stops there. | The edge itself, marked squares |
+| Queen Thistle | **Overgrowth** | A hedge closes in from the edges, one ring of squares every 4 s; covered squares can't be typed. | A finished word cuts back every ring it passes through. | Hedge over squares |
+| Old Grumbleowl | **Parliament** | Owls land on six clues and pass the clues round among themselves every 5 s. | Finish an owl's word and it leaves; its clue stays put. | An owl on each clue |
+| King Sourgum | **Set in Syrup** | What you type is hidden under amber until the whole word is filled. | Two finished words crack the syrup. | Amber squares, chip |
+| The Kraken | **Eight Arms** | Eight arms each pin one square; a pinned square can't be typed. | Finish a word that crosses an arm: that arm lets go. | The arms |
+| The Yeti | **Glacier** | Ice slides over half the board; letters show through but nothing there can change. | Each word finished on the free half breaks off a third. | The ice sheet |
+| Thunderhead | **Eye of the Page** | A bolt falls every 3 s on the square your cursor rests in, erasing it. | Keep moving; a finished word grounds the next two bolts. | A target ring on your square |
+| Sir Squall | **Scattered Leaves** | The clue lists blow off as paper planes that circle the screen. | Click a plane to bring its clue back; a word calls back two. | The planes, empty lines |
+| The Sphinx | **The Buried Half** | Every Across clue sinks under sand. | Each finished Down word digs up the Across clues it crosses. | Sand over the clues |
+| The Ringmaster | **Under the Big Top** | The board's four quarters trade places on screen. Typing follows the squares. | Each finished word sends one quarter home. | Numbered quarter flags |
+| Glitch | **Continue?** | A 12 s countdown. At zero your loose letters are lost. | Finish one word to end it; each right letter adds a second. | The countdown |
+| Mega Unit X | **Production Line** | The rows ride a conveyor, sliding one square sideways every 3 s and wrapping round. | A finished word jams the belt for 6 s and returns its row. | Moving belt under the rows |
+| The Phantom Librarian | **Overdue** | Unfinished clues get due dates; one is stamped shut every 3 s. | A word crossing a shut one reopens it. | Red stamps |
+| Magma Wyrm | **Eruption** | Six squares are marked; rocks fall on them one by one. | Fill a marked square with its right letter first: it holds, and shields its neighbours. | Glowing marks |
+| The Void | **Unwritten** | Your finished words begin to unwrite, newest first, one every 4 s. | Each new word you finish stops it and gives one back. | Words fading to stars |
+
+| Secret boss | Page it uses | Ultimate | What it does | Way out while it lasts | Sign |
+|---|---|---|---|---|---|
+| The Giant Squirrel | Acorn Woods', stolen | **Burrows** | Five holes open in the board and move every 4 s; a letter typed into one goes to the boss. | A finished word fills in the holes on it. | The holes |
+| Poseidon | Coral Reef's, stolen | **The King's Court** | Three words go on trial: finish one within 15 s or all three are sealed for 10 s. | That is the way out. | A trident over each, a timer |
+| The Sandworm | The Desert's, stolen | **Swallowed Whole** | The worm takes a 3 by 3 block of squares and swims under the board with it. | Two words touching the gap: it spits the block back, letters and all. | The moving mound, the gap |
+| The Lava Beast | Volcano Island's, stolen | **Cast in Iron** | The next eight letters you type set for good, right or wrong. | Go carefully; each finished word melts two wrong castings. | Iron squares, a count |
+| Supercharged Glitch | The Neon Arcade's | **Fork Bomb** | Windows open over the board, one more every 2 s. | Click them shut; a finished word closes all of one colour. | The windows |
+| The Cursed Angel | The whole Everbook's memory (see questions) | **Seven Seals** | Seven squares are sealed and the boss writes faster while any seal stands. | Finishing a word through a seal breaks it. | Seals, a count on the chip |
+
+Phones: Sir Squall's planes and Fork Bomb's windows need big targets and must stay clear of the keyboard; Eye of the
+Page needs a rule for touch (the last square tapped).
+
+## The first demo: Clean Sheet (proposal)
+
+`frontend/demo/ultimate.html`, seen with `npm run dev`; nothing of it is in the game. Building it added two rules
+that this note didn't have: words you finish against the ultimate are safe from it, and a weakened sweep takes three
+rows of five (one line torn) or two (two torn).
+
+## How it looks, and what would draw it (proposal)
+
+The same four beats for every boss, so players learn them: the page rises out of the Everbook, the boss's colour ink
+writes it, the page bursts, the effect arrives. Each boss's page has its own paper, ink and seal.
+
+- **GSAP:** one timeline per ultimate for the call, writing and burst: the page's flight and unfold, the lines
+  appearing in step with the countdown, tearing out a line when you finish a word (jump the timeline), the title.
+  Timelines can pause, resume and be killed with the fight. Check GSAP's licence terms before shipping it.
+- **PixiJS:** the heavy particles only: ink streams, page scraps, glyphs pouring off the page, each boss's matter
+  (shavings, petals, sand, embers). One canvas, reused, hidden when empty. PixiJS is on trial behind `?pixi` today,
+  so each ultimate needs a lighter version on the existing 2D effects until that is settled.
+- **Sound:** a cue per boss for the writing, with the burst on its last beat, through `Sound.bossLevel` so it sits
+  just under the music. New cues, rendered like the reveal soundtracks.
+
+## Performance rules (from CLAUDE.md; these are requirements)
+
+- On the board, animate only transforms and opacity for anything on every letter.
+- Anything not playing has `animation: none`; a paused CSS animation still costs a layer.
+- Never set a CSS variable on `:root` or `html` per keystroke; never write unchanged text.
+- No `backdrop-filter` over animated scenes; full-screen canvases at most 1.25 to 1.5 pixels per CSS pixel.
+- No container queries on the board; `U.restart` must not force a reflow.
+- Everything on a timer stops when the fight is left, and `resumeFight` redraws it; after any wait, check it is still
+  the same fight.
+- Measure at 200% scaling, on a 9 by 9 board with the effect running.
+
+## Before building (proposal)
+
+- Reduce motion: no flight or burst; the title and the effect appear at once, and moving ultimates move in steps.
+- Players who can't tell colours apart: every sign has a shape.
+- How to Play gets a chapter; each boss's level sheet names its ultimate.
+- Build three first (Clean Sheet, Eight Arms, Unwritten), play them, then decide the rest.
+- `boss-signs.test.mjs` should also require an ultimate, a sign and a reset for every boss.
+
+## Questions for you
+
+1. Should an ultimate be stoppable entirely with three words, or only ever weakened?
+2. Should the first five, gentler bosses have ultimates at all, or shorter ones?
+3. A secret boss stole its page: should its ultimate disappear once you have the page back, or stay for replays?
+4. The Cursed Angel's world holds no page of the Everbook. Does it cast from what it remembers as the book's old
+   guardian, as written here, or from something else?
+5. After you beat a boss you have its page. On a replay, is it still "using the page"?
+6. Should losing to an ultimate be worth anything (a hint on the lose card, an achievement for tearing one out)?
+7. Is 12 to 18 seconds too long in the later worlds, where the boss is already close to finishing?

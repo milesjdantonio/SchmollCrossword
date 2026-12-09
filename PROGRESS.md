@@ -8,12 +8,14 @@ deleted after everything is done.
 Word for word in [docs/NEXT-REQUEST-review-2026-12-05.md](docs/NEXT-REQUEST-review-2026-12-05.md). Everything in
 REVIEW.md not listed here was passed.
 
-- [ ] Campaign Atlas: the gray lines that go across are too much
-- [ ] Islands: raise the resolution of the path
-- [ ] Supercharged Glitch: its levels may need whole new intense tracks; the main menu's bar shows glitched for its 5 levels
-- [ ] Friends: just a friends list where you can remove friends, plus cycling your friend code
-- [ ] Puzzle of the Week: the Claude API takes over past June 20, 2027
-- [ ] Icons and banners: check each movement's axis (a spinning star turns on its own centre)
+- [x] Campaign Atlas: the gray lines that go across are too much (built, not seen in a browser: the compass lines are half as many and much fainter)
+- [x] Islands: raise the resolution of the path (built, not seen in a browser: the island ground is painted at 1.5x)
+- [ ] Supercharged Glitch: its levels may need whole new intense tracks; the main menu's bar shows glitched for its 5 levels (the bar: built, not seen in a browser; the tracks are still to do)
+- [x] Friends: just a friends list where you can remove friends, plus cycling your friend code (removing was there;
+      New Code is new; not seen in a browser)
+- [x] Puzzle of the Week: the Claude API takes over past June 20, 2027 (`WeeklyMaker`; tested with a pretend maker, no
+      paid call made)
+- [x] Icons and banners: check each movement's axis (a spinning star turns on its own centre) (built, not seen in a browser: the star, the shooting star's sparks and the flame's embers)
 - [ ] A new song for Celestial Rift level 4
 - [ ] A new song for Rainy City level 3 (drop "Giant Steps but Smooth")
 - [ ] Performance (note for later, the user: "put it in progress.md for now"): much more work to keep the page
@@ -1347,3 +1349,15 @@ Not started. Build it when this is merged with the major update, unless taken on
 - Called out as **"The Boss Is Using the Page"**.
 - Existing rules apply: a lasting effect needs a chip or mark and a reset (`boss-signs.test.mjs`), and some way to
   fight back. A good first showcase for GSAP and PixiJS.
+
+**Their answers (2026-12-08), to the questions in BOSS_ULTIMATES.md and DEPLOY_PLAN.md:**
+- Three finished words stop an ultimate completely.
+- The first five bosses (Eraser, Thistle, Grumbleowl, Sourgum, Kraken) have **no** ultimate.
+- On a replay no boss uses it (you hold its page), unless the player turns it on in the boss's own menu before the
+  fight; off by default.
+- The Cursed Angel holds the whole book: show that.
+- One achievement for tearing one out. Ultimates last 12 to 15 seconds.
+- "Tell me your plan for all of them, then I'll approve and you build all." **Approved (2026-12-08):** all 16, new
+  frontend only, on `claude/boss-ultimates` (the Daily Boss never uses one).
+- Libraries: "keep whatever is more code efficient". The `?pixi` particle trial stays out of the first release.
+- Render is prepared later. The site switches to the new frontend once review is done and it's merged into `main`.

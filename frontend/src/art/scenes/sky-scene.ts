@@ -4,19 +4,19 @@
 // another, a rope bridge slung between them; cloud banks drifting past in layers below; an airship idling along;
 // hot-air balloons rising (striped envelopes, baskets, ropes) and birds. Night: stars, a crescent moon, the
 // sunset still glowing along the horizon, lit windows, and paper lanterns floating up.
-export function SkyScene(W, H, opts) {
+export function SkyScene(W: number, H: number, opts) {
     const night = opts.theme === "dark", preview = !!opts.preview, TAU = Math.PI * 2;
     const P = night
         ? { sky: ["#0a0a2a", "#1c1a4a", "#4a2a5e", "#c2605a"], cloud: ["rgba(120,110,170,", "rgba(70,60,120,"], grass: ["#2a4a3a", "#1e3a2c"], rock: ["#3a3048", "#241e30", "#4a3e5a"], far: "#4a3e6a", water: "rgba(150,170,230,", stone: ["#8a86a8", "#5a5674"], roof: "#4a2a4a" }
         : { sky: ["#3a8ee6", "#6fb2f0", "#a8d4f6", "#e8f4fd"], cloud: ["rgba(255,255,255,", "rgba(210,225,242,"], grass: ["#7cc35a", "#5aa844"], rock: ["#a88a6a", "#7a5e44", "#c8a882"], far: "#9ec0e0", water: "rgba(230,246,255,", stone: ["#f2ece2", "#c8bea8"], roof: "#4a6ad0" };
-    let sky = null, islands = [], banks = [], balloons = [], lanterns = [], birds = [], stars = [], ship = null, nextBalloon = preview ? 999 : 2, nextBirds = preview ? 999 : 4;
+    let sky: CanvasGradient = null, islands = [], banks = [], balloons = [], lanterns = [], birds = [], stars = [], ship = null, nextBalloon = preview ? 999 : 2, nextBirds = preview ? 999 : 4;
     const k = () => (preview ? 0.5 : U.clamp(Math.min(W, H) / 900, 0.6, 1.1));
-    function paint(w, h, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
+    function paint(w: number, h: number, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
 
     // one floating island painted once: top, cliff with strata, roots, crystals, and its buildings
-    function island(w, kind, R) {
+    function island(w: number, kind: string, R) {
         const h = w * 0.9, cw = Math.ceil(w * 1.2), head = kind === "castle" ? w * 1.05 : h * 0.38, ch = Math.ceil(head + h * 0.9), cx = cw / 2, top = head;
-        const pic = paint(cw, ch, g => {
+        const pic = paint(cw, ch, (g: CanvasRenderingContext2D) => {
             // the rocky underside: a tapering wedge with ledges
             const pts = [];
             for (let i = 0; i <= 20; i++) { const u = i / 20, x = cx - w / 2 + u * w; const depth = Math.sin(u * Math.PI) ** 0.8 * h * (0.75 + R() * 0.15); pts.push([x, top + depth]); }
@@ -37,10 +37,10 @@ export function SkyScene(W, H, opts) {
             g.fillStyle = P.grass[0]; g.beginPath(); g.ellipse(cx, top, w / 2, 14, 0, 0, TAU); g.fill();
             for (let x = cx - w / 2; x < cx + w / 2; x += 6) { g.beginPath(); g.moveTo(x, top + 8); g.lineTo(x + 3, top + 16 + R() * 8); g.lineTo(x + 6, top + 8); g.fill(); }
             g.fillStyle = night ? "rgba(150,180,255,.1)" : "rgba(230,255,180,.45)"; g.beginPath(); g.ellipse(cx - w * 0.1, top - 4, w * 0.35, 5, 0, 0, TAU); g.fill();
-            const tree = (x, s) => { g.fillStyle = night ? "#2a1e18" : "#6a4a2a"; g.fillRect(x - 2, top - s * 1.2, 4, s * 1.2); g.fillStyle = P.grass[1]; g.beginPath(); g.arc(x, top - s * 1.4, s * 0.7, 0, TAU); g.fill(); g.fillStyle = P.grass[0]; g.beginPath(); g.arc(x - s * 0.2, top - s * 1.55, s * 0.5, 0, TAU); g.fill(); };
+            const tree = (x: number, s: number) => { g.fillStyle = night ? "#2a1e18" : "#6a4a2a"; g.fillRect(x - 2, top - s * 1.2, 4, s * 1.2); g.fillStyle = P.grass[1]; g.beginPath(); g.arc(x, top - s * 1.4, s * 0.7, 0, TAU); g.fill(); g.fillStyle = P.grass[0]; g.beginPath(); g.arc(x - s * 0.2, top - s * 1.55, s * 0.5, 0, TAU); g.fill(); };
             if (kind === "castle") {
-                const s = w * 0.05, stoneG = (x, wd) => { const sg = g.createLinearGradient(x - wd / 2, 0, x + wd / 2, 0); sg.addColorStop(0, P.stone[0]); sg.addColorStop(0.6, P.stone[0]); sg.addColorStop(1, P.stone[1]); return sg; };
-                const tower = (dx, tw, th) => {
+                const s = w * 0.05, stoneG = (x: number, wd: number) => { const sg = g.createLinearGradient(x - wd / 2, 0, x + wd / 2, 0); sg.addColorStop(0, P.stone[0]); sg.addColorStop(0.6, P.stone[0]); sg.addColorStop(1, P.stone[1]); return sg; };
+                const tower = (dx: number, tw: number, th: number) => {
                     const x = cx + dx * w, wd = tw * w, hh = th * w;
                     g.fillStyle = stoneG(x, wd); g.fillRect(x - wd / 2, top - hh, wd, hh);
                     g.fillStyle = P.roof; g.beginPath(); g.moveTo(x - wd * 0.7, top - hh); g.lineTo(x, top - hh - wd * 1.6); g.lineTo(x + wd * 0.7, top - hh); g.fill();
@@ -67,7 +67,7 @@ export function SkyScene(W, H, opts) {
     }
     // a far island: the same picture washed with the air's colour (only where the island is)
     function hazed(img) {
-        const c = paint(img.width, img.height, g => { g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = night ? "rgba(74,62,106,.5)" : "rgba(170,205,240,.5)"; g.fillRect(0, 0, img.width, img.height); });
+        const c = paint(img.width, img.height, (g: CanvasRenderingContext2D) => { g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = night ? "rgba(74,62,106,.5)" : "rgba(170,205,240,.5)"; g.fillRect(0, 0, img.width, img.height); });
         c.topY = img.topY;
         return c;
     }
@@ -81,7 +81,7 @@ export function SkyScene(W, H, opts) {
         ];
         banks = [0, 1, 2].map(d => {
             const w = W * 1.6, h = H * 0.35;
-            const img = paint(w, h, g => {
+            const img = paint(w, h, (g: CanvasRenderingContext2D) => {
                 const base = g.createLinearGradient(0, h * 0.35, 0, h);
                 base.addColorStop(0, P.cloud[1] + "0)"); base.addColorStop(0.5, P.cloud[1] + (night ? ".35)" : ".85)")); base.addColorStop(1, P.cloud[1] + (night ? ".45)" : "1)"));
                 g.fillStyle = base; g.fillRect(0, h * 0.35, w, h * 0.65);
@@ -101,7 +101,7 @@ export function SkyScene(W, H, opts) {
     }
     setup();
 
-    function balloon(g, b, t) {
+    function balloon(g: CanvasRenderingContext2D, b, t: number) {
         const s = b.s, x = b.x + Math.sin(t * 0.6 + b.ph) * 6, y = b.y;
         const cols = b.cols;
         g.save(); g.translate(x, y);
@@ -120,8 +120,8 @@ export function SkyScene(W, H, opts) {
         g.restore();
     }
     return {
-        resize(w, h) { W = w; H = h; setup(); },
-        draw(g, t, dt, inp) {
+        resize(w: number, h: number) { W = w; H = h; setup(); },
+        draw(g: CanvasRenderingContext2D, t: number, dt: number, inp) {
             const s = k();
             if (!sky) { sky = g.createLinearGradient(0, 0, 0, H); P.sky.forEach((c, i) => sky.addColorStop(i / (P.sky.length - 1), c)); }
             g.fillStyle = sky; g.fillRect(0, 0, W, H);

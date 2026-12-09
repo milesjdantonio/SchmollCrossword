@@ -32,18 +32,18 @@ export function startMateLooks() {
     };
     for (const w in M) { const [a, b, c, move, shape, pattern, colors, word] = M[w]; M[w] = { a, b, c, move, shape, pattern, colors, word }; }
     const SECRET = { rift: 1, hollow: 1, atlantis: 1, dunes: 1, cave: 1, overdrive: 1 };
-    const hidden = world => !!SECRET[world] && !(typeof Campaign !== "undefined" && Campaign.secretOpen && Campaign.secretOpen(world));
+    const hidden = (world: string) => !!SECRET[world] && !(typeof Campaign !== "undefined" && Campaign.secretOpen && Campaign.secretOpen(world));
 
     // ---- the act's timing ----
-    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-    const ease = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
-    const span = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
+    const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+    const ease = (t: number) => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+    const span = (u: number, a: number, b: number) => clamp((u - a) / (b - a), 0, 1);
     const REST = .1, DONE = .87;
     // wind: how far it's wound up; act: 0 to 1 through the trick (-1 when it isn't doing it)
-    const stage = u => ({ wind: u < .4 ? ease(span(u, .2, .38)) : 1 - ease(span(u, .4, .46)), act: u >= .4 && u < .82 ? span(u, .4, .82) : -1 });
+    const stage = (u: number) => ({ wind: u < .4 ? ease(span(u, .2, .38)) : 1 - ease(span(u, .4, .46)), act: u >= .4 && u < .82 ? span(u, .4, .82) : -1 });
 
     // where the companion is during its trick, in the rig's own 160 x 160
-    function move(kind, a) {
+    function move(kind: string, a: number) {
         const s = (n = 1) => Math.sin(Math.PI * Math.min(1, a * n));
         const p = { x: 0, y: 0, r: 0, k: 1, alpha: 1 };
         if (a < 0) return p;
@@ -59,12 +59,12 @@ export function startMateLooks() {
     }
 
     // ---- what flies ----
-    function shape(g, kind, x, y, r, color, rot = 0) {
+    function shape(g: CanvasRenderingContext2D, kind: string, x: number, y: number, r: number, color: string, rot = 0) {
         if (r <= .2) return;
         g.save(); g.translate(x, y); g.rotate(rot);
         g.fillStyle = color; g.strokeStyle = color; g.lineWidth = Math.max(1, r * .28); g.lineJoin = g.lineCap = "round";
-        const path = pts => { g.beginPath(); pts.forEach(([a, b], i) => i ? g.lineTo(a * r, b * r) : g.moveTo(a * r, b * r)); g.closePath(); };
-        const oval = (cx, cy, rx, ry, a = 0) => { g.beginPath(); g.ellipse(cx * r, cy * r, rx * r, ry * r, a, 0, TAU); };
+        const path = (pts: number[][]) => { g.beginPath(); pts.forEach(([a, b], i) => i ? g.lineTo(a * r, b * r) : g.moveTo(a * r, b * r)); g.closePath(); };
+        const oval = (cx: number, cy: number, rx: number, ry: number, a = 0) => { g.beginPath(); g.ellipse(cx * r, cy * r, rx * r, ry * r, a, 0, TAU); };
         if (kind === "star") { path(Array.from({ length: 10 }, (_, i) => { const a = i / 10 * TAU - Math.PI / 2, k = i % 2 ? .45 : 1.15; return [Math.cos(a) * k, Math.sin(a) * k]; })); g.fill(); }
         else if (kind === "spark") { path(Array.from({ length: 8 }, (_, i) => { const a = i / 8 * TAU, k = i % 2 ? .24 : 1.4; return [Math.cos(a) * k, Math.sin(a) * k]; })); g.fill(); }
         else if (kind === "bubble") { oval(0, 0, 1, 1); g.globalAlpha *= .25; g.fill(); g.globalAlpha *= 4; g.stroke(); oval(-.35, -.35, .22, .22); g.fill(); }
@@ -86,11 +86,11 @@ export function startMateLooks() {
     }
 
     // the trick's own flying things, round a companion at (80, 80); n of them, a from 0 to 1
-    function effect(g, m, a, n = 14) {
+    function effect(g: CanvasRenderingContext2D, m, a: number, n = 14) {
         if (a < 0) return;
-        const fade = Math.min(1, a * 6, (1 - a) * 3), col = i => m.colors[i % m.colors.length];
+        const fade = Math.min(1, a * 6, (1 - a) * 3), col = (i: number) => m.colors[i % m.colors.length];
         g.save(); g.globalAlpha *= clamp(fade, 0, 1);
-        const put = (i, x, y, r, rot = 0) => shape(g, m.shape, x, y, r, col(i), rot);
+        const put = (i: number, x: number, y: number, r: number, rot = 0) => shape(g, m.shape, x, y, r, col(i), rot);
         if (m.pattern === "burst") for (let i = 0; i < n; i++) { const t = i / n * TAU + .3, d = 24 + ease(a) * (46 + (i % 3) * 12); put(i, 80 + Math.cos(t) * d, 80 + Math.sin(t) * d + a * a * 20, 5 + (i % 3) * 2, a * 5 + i); }
         else if (m.pattern === "orbit") for (let i = 0; i < n; i++) { const t = i / n * TAU + a * 5, d = 54 + Math.sin(a * 9 + i) * 7; put(i, 80 + Math.cos(t) * d, 80 + Math.sin(t) * d * .62, 4 + (Math.sin(t) + 1) * 2.4, t); }
         else if (m.pattern === "swirl") for (let i = 0; i < n * 1.4; i++) { const k = i / (n * 1.4), t = k * 14 + a * 11, d = 16 + k * 62 * ease(Math.min(1, a * 1.6)); put(i, 80 + Math.cos(t) * d, 128 - k * 96 + Math.sin(t) * d * .22, 3 + k * 5, t); }
@@ -125,7 +125,7 @@ export function startMateLooks() {
 
     // ---- one frame ----
     const blank = () => ({ t: 0, blink: 0, mood: "idle", look: 0, talk: 0, excite: 0, hop: 0 });
-    function companion(g, world, u, t, v, cx, cy, size) {
+    function companion(g: CanvasRenderingContext2D, world: string, u: number, t: number, v, cx: number, cy: number, size: number) {
         const w = typeof Worlds !== "undefined" ? Worlds.byId[world] : null, m = M[world];
         if (!w || !w.mascot) return;
         const { wind, act } = stage(u), p = move(m.move, act), st = blank(), k = size / 160;
@@ -150,7 +150,7 @@ export function startMateLooks() {
     }
     // the shadow of one you haven't met
     const shade = document.createElement("canvas");
-    function silhouette(g, world, cx, cy, size) {
+    function silhouette(g: CanvasRenderingContext2D, world: string, cx: number, cy: number, size: number) {
         const n = Math.max(2, Math.ceil(size * g.getTransform().a));
         shade.width = shade.height = n;
         const s = shade.getContext("2d");
@@ -160,7 +160,7 @@ export function startMateLooks() {
         g.fillStyle = "#ffffff"; g.font = `900 ${size * .46}px Nunito, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("?", cx, cy);
     }
 
-    function drawIcon(g, v, W, H, u, t, pop) {
+    function drawIcon(g: CanvasRenderingContext2D, v, W: number, H: number, u: number, t: number, pop) {
         const m = M[v.world], size = Math.min(W, H);
         g.save();
         g.translate((W - size) / 2, (H - size) / 2);
@@ -179,7 +179,7 @@ export function startMateLooks() {
         g.restore();
     }
 
-    function squares(g, v, W, H, u, from) {
+    function squares(g: CanvasRenderingContext2D, v, W: number, H: number, u: number, from) {
         const m = M[v.world], q = Math.min(H * .46, W * .105), gap = q * .16, x0 = W * .45 - (q * 3 + gap * 2) / 2, y = H / 2 - q / 2;
         const gone = span(u, .93, .99);
         for (let i = 0; i < 3; i++) {
@@ -197,7 +197,7 @@ export function startMateLooks() {
             if (flying) {
                 // the letter on its way over, with a tail of the companion's own things
                 const k = ease(span(u, start, land)), tx = x + q / 2, ty = y + q / 2;
-                const at = j => ({ x: from.x + (tx - from.x) * j, y: from.y + (ty - from.y) * j - Math.sin(Math.PI * j) * H * .42 });
+                const at = (j: number) => ({ x: from.x + (tx - from.x) * j, y: from.y + (ty - from.y) * j - Math.sin(Math.PI * j) * H * .42 });
                 for (let s = 5; s > 0; s--) { const j = k - s * .055; if (j > 0) { const p = at(j); shape(g, m.shape, p.x, p.y, q * (.2 - s * .026), m.colors[s % m.colors.length], j * 8 + s); } }
                 const p = at(k);
                 g.save(); g.translate(p.x, p.y); g.rotate((1 - k) * 5); g.fillStyle = "#ffffff"; g.strokeStyle = "#1e1e28"; g.lineWidth = q * .14; g.font = `900 ${q * .75}px Nunito, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
@@ -207,7 +207,7 @@ export function startMateLooks() {
             if (ping > 0 && ping < 1) for (let s = 0; s < 6; s++) { const a = s / 6 * TAU + i, d = q * (.5 + ping * .7); shape(g, m.shape, x + q / 2 + Math.cos(a) * d, y + q / 2 + Math.sin(a) * d, q * .15 * (1 - ping), m.colors[s % m.colors.length], a); }
         }
     }
-    function drawBanner(g, v, W, H, u, t, pop) {
+    function drawBanner(g: CanvasRenderingContext2D, v, W: number, H: number, u: number, t: number, pop: number) {
         const m = M[v.world], size = H * 1.22, cx = W - Math.max(H * .72, W * .13), cy = H * .53;
         // the companion's own things drifting across its patch
         const n = clamp(Math.round(W / 34), 5, 14);
@@ -220,7 +220,7 @@ export function startMateLooks() {
         glow.addColorStop(0, m.c); glow.addColorStop(1, "rgba(0,0,0,0)");
         g.save(); g.globalAlpha = .22 + (act >= 0 ? Math.sin(act * Math.PI) * .38 : 0); g.fillStyle = glow; g.fillRect(0, 0, W, H); g.restore();
         companion(g, v.world, u, t, v, cx, cy, size);
-        const around = (a, mm, count) => { g.save(); g.translate(cx - size / 2, cy - size / 2); g.scale(size / 160, size / 160); effect(g, mm, a, count); g.restore(); };
+        const around = (a: number, mm, count: number) => { g.save(); g.translate(cx - size / 2, cy - size / 2); g.scale(size / 160, size / 160); effect(g, mm, a, count); g.restore(); };
         around(act, m, 14);
         if (!v.small) squares(g, v, W, H, u, { x: cx - size * .18, y: cy - size * .05 });
         if (pop >= 0) {
@@ -238,7 +238,7 @@ export function startMateLooks() {
         if (v.popAt != null) return true;
         return !v.hidden && (el.classList.contains("live") || !!el.closest(HOVER));
     };
-    function paint(el, now?) {
+    function paint(el, now?: number) {
         const v = el._mate, cv = v && v.cv;
         if (!v || !v.w) return;
         const dpr = Math.min(1.5, window.devicePixelRatio || 1), bw = Math.round(v.w * dpr), bh = Math.round(v.h * dpr);
@@ -258,7 +258,7 @@ export function startMateLooks() {
     }
     let raf = 0, idle = 0;
     const visible = new Set<any>(), pace = typeof U !== "undefined" && U.pacer ? U.pacer(60) : () => true;
-    function frame(now) {
+    function frame(now: number) {
         if (!pace(now)) { raf = requestAnimationFrame(frame); return; }
         let busy = 0;
         const items = sights ? visible : document.getElementsByClassName("mate");
@@ -306,7 +306,7 @@ export function startMateLooks() {
         document.addEventListener("schmoll:look", () => wake());
     }
 
-    function make(world, rarity, banner) {
+    function make(world: string, rarity: string, banner: boolean) {
         const m = M[world], secret = hidden(world);
         const cv = U.el("canvas", { class: "mt-cv" });
         const el = U.el("span", { class: (banner ? `bn bn-mate` : `pi pi-mate`) + ` mate mt-${world} r-${rarity}` + (secret ? " mt-secret" : ""), "aria-hidden": "true", style: { "--a": m.a, "--b": m.b, "--c": m.c } }, cv);
@@ -316,8 +316,8 @@ export function startMateLooks() {
         if (sights) sights.observe(el);
         return el;
     }
-    const icon = (world, rarity = "r") => make(world, rarity, false);
-    const banner = (world, rarity = "r") => make(world, rarity, true);
+    const icon = (world: string, rarity = "r") => make(world, rarity, false);
+    const banner = (world: string, rarity = "r") => make(world, rarity, true);
 
     // a press: the whole trick at once
     function burst(el) {
@@ -333,7 +333,7 @@ export function startMateLooks() {
     function follow(host) {
         const el = host.querySelector(".mate");
         if (!el) return;
-        let rect = null, lastX = "", lastY = "", observer = null;
+        let rect = null, lastX = "", lastY = "", observer: ResizeObserver = null;
         const measure = () => { const r = host.getBoundingClientRect(); rect = { left: r.left, top: r.top, width: r.width, height: r.height }; };
         host.addEventListener("pointerenter", () => {
             measure();

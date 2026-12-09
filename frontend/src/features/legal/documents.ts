@@ -3,7 +3,7 @@
 // "Last updated" date. Until the new app ships, web/js/legal.js holds the same words (Legal.test.tsx compares them).
 import { createElement as h_, type ReactNode } from "react";
 
-const UPDATED = "December 4, 2026";
+const UPDATED = "December 8, 2026";
 const REPO = "https://github.com/milesjdantonio/SchmollCrossword";
 
 export type Open = (doc: string) => void;
@@ -62,7 +62,7 @@ export function documents(open: Open, forget: () => ReactNode): Record<"faq" | "
           p("You can remove all of it at any time:"),
           p(forget()),
           h("Friends (Optional)"),
-          p("Once you've set a name, your account page shows a friend code made from your random ID. The code can't be turned back into the ID, and it can't change or remove anything. Anyone you give it to can see your name, icon, banner and the scores you've posted, including when you're below the top 50. The friends you add are listed only in your browser; their codes are sent to our server to look their scores up, and it doesn't keep them. Erase Leaderboard Data gives you a new code, and the old one stops showing anything."),
+          p("Once you've set a name, your account page shows a friend code made from your random ID. The code can't be turned back into the ID, and it can't change or remove anything. Anyone you give it to can see your name, icon, banner and the scores you've posted, including when you're below the top 50. New Code on that card retires your code and its invite links; our server keeps a count of how many times you've done that next to your random ID, and Erase Leaderboard Data deletes it. The friends you add are listed only in your browser; their codes are sent to our server to look their scores up, and it doesn't keep them. Erase Leaderboard Data gives you a new code, and the old one stops showing anything."),
           h("Puzzles You Make (Optional)"),
           p("When you create a link in the Builder, we store the grid, answers, clues, title and the name you give (if any). Anyone with the link can see them, so don't put anything private in a puzzle. It's deleted after 90 days without being opened. You can delete it sooner from the Builder on the device that made it; Settings > Reset > Erase All Data deletes them too."),
           h("Signing In (Optional)"),

@@ -4,8 +4,8 @@
 export const CoverArt = (() => {
     const TAU = Math.PI * 2;
     let done = false;
-    function seeded(n) { let s = n; return () => (s = (s * 48271) % 2147483647) / 2147483647; }
-    function paint(w, h, seed, draw) {
+    function seeded(n: number) { let s = n; return () => (s = (s * 48271) % 2147483647) / 2147483647; }
+    function paint(w: number, h: number, seed: number, draw) {
         const c = document.createElement("canvas");
         c.width = w;
         c.height = h;
@@ -14,16 +14,16 @@ export const CoverArt = (() => {
         draw(g, seeded(seed));
         return `url("${c.toDataURL()}")`;
     }
-    const lin = (g, x0, y0, x1, y1, stops) => { const gr = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
-    const rad = (g, x, y, r0, r1, stops) => { const gr = g.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
-    const dot = (g, x, y, r, fill) => { g.beginPath(); g.arc(x, y, Math.max(0.1, r), 0, TAU); g.fillStyle = fill; g.fill(); };
-    const line = (g, pts, style, w) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = style; g.lineWidth = w; g.stroke(); };
-    const poly = (g, pts, fill) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = fill; g.fill(); };
-    function sparkle(g, x, y, r, c) { line(g, [[x - r, y], [x + r, y]], c, 1.4); line(g, [[x, y - r], [x, y + r]], c, 1.4); dot(g, x, y, r * 0.28, c); }
+    const lin = (g, x0: number, y0: number, x1: number, y1: number, stops: (string | number)[][]) => { const gr = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
+    const rad = (g, x: number, y: number, r0: number, r1: number, stops: (string | number)[][]) => { const gr = g.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
+    const dot = (g: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string) => { g.beginPath(); g.arc(x, y, Math.max(0.1, r), 0, TAU); g.fillStyle = fill; g.fill(); };
+    const line = (g: CanvasRenderingContext2D, pts: number[][], style: string, w: number) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = style; g.lineWidth = w; g.stroke(); };
+    const poly = (g: CanvasRenderingContext2D, pts: number[][], fill: string) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = fill; g.fill(); };
+    function sparkle(g: CanvasRenderingContext2D, x: number, y: number, r: number, c: string) { line(g, [[x - r, y], [x + r, y]], c, 1.4); line(g, [[x, y - r], [x, y + r]], c, 1.4); dot(g, x, y, r * 0.28, c); }
 
     // a square heaped over: a drift with a lumpy skyline filling the square. tones: light, middle, shade
-    function heap(seed, tones, grit) {
-        return paint(128, 128, seed, (g, R) => {
+    function heap(seed: number, tones: string[], grit: string[]) {
+        return paint(128, 128, seed, (g: CanvasRenderingContext2D, R) => {
             g.fillStyle = lin(g, 0, 0, 0, 128, [[0, tones[1]], [1, tones[2]]]);
             g.fillRect(0, 0, 128, 128);
             for (let row = 0; row < 4; row++) for (let i = 0; i < 6; i++) {
@@ -35,7 +35,7 @@ export const CoverArt = (() => {
             for (let i = 0; i < 7; i++) sparkle(g, 8 + R() * 112, 8 + R() * 112, 3 + R() * 4, "rgba(255,255,255,.95)");
         });
     }
-    const confetti = () => paint(128, 128, 811, (g, R) => {
+    const confetti = () => paint(128, 128, 811, (g: CanvasRenderingContext2D, R) => {
         g.fillStyle = "#fff3d6";
         g.fillRect(0, 0, 128, 128);
         const c = ["#ff4d6d", "#ffc021", "#2fb4f0", "#5fd05a", "#a96bff", "#ff8a3a"];
@@ -49,13 +49,13 @@ export const CoverArt = (() => {
         }
         for (let i = 0; i < 6; i++) { g.beginPath(); const x = R() * 100, y = R() * 100; g.moveTo(x, y); g.bezierCurveTo(x + 40, y - 14, x - 6, y + 34, x + 34, y + 30); g.strokeStyle = c[(i + 2) % c.length]; g.lineWidth = 3.5; g.stroke(); }
     });
-    const cloud = () => paint(160, 160, 97, (g, R) => {
+    const cloud = () => paint(160, 160, 97, (g: CanvasRenderingContext2D, R) => {
         const puffs = [[80, 80, 48], [42, 92, 32], [118, 92, 32], [56, 56, 32], [106, 54, 34], [80, 108, 36], [34, 66, 22], [128, 68, 22]];
         for (const [x, y, r] of puffs) dot(g, x, y + 8, r, "#9fb6d8");
         for (const [x, y, r] of puffs) dot(g, x, y, r, rad(g, x - r * 0.35, y - r * 0.45, 2, r * 1.15, [[0, "#ffffff"], [0.65, "#eaf2fd"], [1, "#b9cdea"]]));
         for (const [x, y, r] of puffs) { g.beginPath(); g.arc(x, y, r * 0.86, Math.PI * 1.1, Math.PI * 1.6); g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 3; g.stroke(); }
     });
-    const fold = () => paint(128, 128, 53, (g, R) => {
+    const fold = () => paint(128, 128, 53, (g: CanvasRenderingContext2D, R) => {
         g.fillStyle = "#d8d1c2";
         g.fillRect(0, 0, 128, 128);
         const hub = [52 + R() * 24, 52 + R() * 24], rim = [[0, 0], [46, 0], [96, 0], [128, 0], [128, 54], [128, 128], [70, 128], [0, 128], [0, 74]];
@@ -66,7 +66,7 @@ export const CoverArt = (() => {
         });
         for (let y = 12; y < 128; y += 20) line(g, [[0, y + R() * 8], [128, y - 6 + R() * 8]], "rgba(80,120,200,.22)", 1.4);
     });
-    const gum = () => paint(128, 128, 29, (g, R) => {
+    const gum = () => paint(128, 128, 29, (g: CanvasRenderingContext2D, R) => {
         g.fillStyle = "rgba(255,120,190,.82)";
         g.fillRect(0, 0, 128, 128);
         for (let i = 0; i < 12; i++) { const x = R() * 128, y = R() * 128; line(g, [[x, y], [64 + (x - 64) * 0.4, 64 + (y - 64) * 0.4]], "rgba(255,200,230,.75)", 3 + R() * 6); }
@@ -76,7 +76,7 @@ export const CoverArt = (() => {
         dot(g, 88, 44, 4.5, "#ffffff"); dot(g, 78, 92, 7, "rgba(255,255,255,.25)");
     });
     // a great splash of ink: a ragged pool, thrown arms and drops, wet and shining
-    const blot = () => paint(480, 440, 1213, (g, R) => {
+    const blot = () => paint(480, 440, 1213, (g: CanvasRenderingContext2D, R) => {
         const ink = "#17102a", cx = 240, cy = 220;
         for (let i = 0; i < 26; i++) {
             const a = R() * TAU, d = 120 + R() * 95, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.9, r = 3 + R() * 13;
@@ -95,20 +95,20 @@ export const CoverArt = (() => {
         dot(g, cx - 92, cy - 26, 8, "rgba(230,220,255,.85)"); dot(g, cx + 70, cy + 52, 17, "rgba(140,120,220,.28)"); dot(g, cx + 64, cy + 46, 5, "rgba(235,228,255,.8)");
     });
     // the surface of the flood: a rolling crest with foam, the same at both ends so it repeats
-    const waves = () => paint(480, 60, 71, (g, R) => {
-        const crest = (x, lift, amp) => lift + Math.sin((x / 480) * TAU * 3) * amp + Math.sin((x / 480) * TAU * 7) * amp * 0.35;
-        const body = (lift, amp, fill) => { g.beginPath(); g.moveTo(0, 60); for (let x = 0; x <= 480; x += 6) g.lineTo(x, crest(x, lift, amp)); g.lineTo(480, 60); g.closePath(); g.fillStyle = fill; g.fill(); };
+    const waves = () => paint(480, 60, 71, (g: CanvasRenderingContext2D, R) => {
+        const crest = (x: number, lift: number, amp: number) => lift + Math.sin((x / 480) * TAU * 3) * amp + Math.sin((x / 480) * TAU * 7) * amp * 0.35;
+        const body = (lift: number, amp: number, fill: string) => { g.beginPath(); g.moveTo(0, 60); for (let x = 0; x <= 480; x += 6) g.lineTo(x, crest(x, lift, amp)); g.lineTo(480, 60); g.closePath(); g.fillStyle = fill; g.fill(); };
         body(18, 9, "rgba(150,215,250,.75)");
         body(26, 7, lin(g, 0, 18, 0, 60, [[0, "rgba(70,160,225,.95)"], [1, "rgba(47,110,185,.92)"]]));
         g.beginPath(); for (let x = -4; x <= 484; x += 6) g.lineTo(x, crest(x, 26, 7)); g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 3.5; g.stroke();
         for (let i = 0; i < 80; i++) { const x = 8 + R() * 464, y = crest(x, 28, 7) + R() * R() * 18; dot(g, x, y, 0.8 + R() * 2.6, "rgba(255,255,255,.8)"); }
     });
-    const deep = () => paint(240, 200, 17, (g, R) => {
+    const deep = () => paint(240, 200, 17, (g: CanvasRenderingContext2D, R) => {
         for (let i = 0; i < 26; i++) { const x = R() * 200, y = R() * 180, w = 18 + R() * 40; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 8, x + w, y); g.strokeStyle = "rgba(190,235,255,.22)"; g.lineWidth = 2 + R() * 2; g.stroke(); }
         for (let i = 0; i < 26; i++) { const x = 6 + R() * 228, y = 6 + R() * 188, r = 1.5 + R() * 4; g.beginPath(); g.arc(x, y, r, 0, TAU); g.strokeStyle = "rgba(220,245,255,.6)"; g.lineWidth = 1.2; g.stroke(); dot(g, x - r * 0.3, y - r * 0.35, r * 0.25, "#fff"); }
     });
     // rain on the pane: streaks and beaded drops
-    const rain = () => paint(200, 240, 313, (g, R) => {
+    const rain = () => paint(200, 240, 313, (g: CanvasRenderingContext2D, R) => {
         for (let i = 0; i < 30; i++) { const x = R() * 220, y = R() * 200, l = 16 + R() * 34; line(g, [[x, y], [x - l * 0.24, y + l]], lin(g, x, y, x - l * 0.24, y + l, [[0, "rgba(90,140,230,0)"], [1, "rgba(90,140,230,.75)"]]), 1.2 + R() * 1.6); }
         for (let i = 0; i < 13; i++) {
             const x = 12 + R() * 176, y = 12 + R() * 216, r = 2.6 + R() * 4;
@@ -118,7 +118,7 @@ export const CoverArt = (() => {
         }
     });
     // honey running down from the top edge, the same at both ends so it repeats
-    const honey = () => paint(360, 200, 223, (g, R) => {
+    const honey = () => paint(360, 200, 223, (g: CanvasRenderingContext2D, R) => {
         const drips = [[26, 70], [74, 134], [122, 48], [170, 180], [222, 92], [268, 58], [318, 150]];
         g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 24);
         let x = 0;
@@ -131,7 +131,7 @@ export const CoverArt = (() => {
     });
 
     // a crust of barnacles: ribbed little cones with dark mouths, and a strand of weed
-    const barnacle = () => paint(128, 128, 137, (g, R) => {
+    const barnacle = () => paint(128, 128, 137, (g: CanvasRenderingContext2D, R) => {
         line(g, [[4, 122], [18, 104], [12, 90], [26, 76]], "rgba(60,130,90,.85)", 5);
         const shells = [[96, 100, 27], [60, 108, 19], [108, 62, 17], [76, 78, 13], [34, 114, 11], [24, 22, 14], [44, 14, 8], [116, 30, 7]];
         for (const [x, y, r] of shells) {
@@ -149,13 +149,13 @@ export const CoverArt = (() => {
     const sink = () => paint(128, 128, 61, (g, R) => {
         dot(g, 64, 64, 63, rad(g, 64, 64, 3, 63, [[0, "#140b04"], [0.24, "#3a220e"], [0.55, "#93602c"], [0.82, "#d9a85c"], [1, "rgba(226,184,112,0)"]]));
         for (let arm = 0; arm < 7; arm++) {
-            const pts = (off) => Array.from({ length: 22 }, (_, i) => { const t = i / 21, a = (arm / 7) * TAU + t * 3.1 + off, r = 61 - t * 50; return [64 + Math.cos(a) * r, 64 + Math.sin(a) * r]; });
+            const pts = (off: number) => Array.from({ length: 22 }, (_, i) => { const t = i / 21, a = (arm / 7) * TAU + t * 3.1 + off, r = 61 - t * 50; return [64 + Math.cos(a) * r, 64 + Math.sin(a) * r]; });
             line(g, pts(0), "rgba(60,34,10,.55)", 3.4); line(g, pts(0.13), "rgba(255,226,170,.55)", 2);
         }
         for (let i = 0; i < 80; i++) { const a = R() * TAU, r = 14 + R() * 46; dot(g, 64 + Math.cos(a) * r, 64 + Math.sin(a) * r, 0.7 + R() * 1.5, R() < 0.5 ? "rgba(255,232,180,.9)" : "rgba(70,40,14,.8)"); }
     });
     // a drum of a sandstone column, stacking on itself: fluting, a carved band and weathering, thin enough to read through
-    const pillar = () => paint(128, 128, 83, (g, R) => {
+    const pillar = () => paint(128, 128, 83, (g: CanvasRenderingContext2D, R) => {
         g.fillStyle = lin(g, 0, 0, 128, 0, [[0, "rgba(120,72,30,.85)"], [0.14, "rgba(214,160,92,.62)"], [0.45, "rgba(252,224,164,.42)"], [0.82, "rgba(204,146,80,.64)"], [1, "rgba(100,58,22,.88)"]]);
         g.fillRect(0, 0, 128, 128);
         for (const x of [22, 42, 86, 106]) { line(g, [[x, 0], [x, 128]], "rgba(112,66,26,.4)", 3); line(g, [[x + 3.5, 0], [x + 3.5, 128]], "rgba(255,238,196,.55)", 2); }
@@ -166,7 +166,7 @@ export const CoverArt = (() => {
         for (let i = 0; i < 110; i++) dot(g, R() * 128, R() * 128, 0.6 + R() * 1.3, R() < 0.5 ? "rgba(255,238,196,.8)" : "rgba(104,62,26,.6)");
     });
     // a falling column of lava: dark plates of crust riding on the bright flow (stacks on itself)
-    const lava = () => paint(128, 256, 191, (g, R) => {
+    const lava = () => paint(128, 256, 191, (g: CanvasRenderingContext2D, R) => {
         g.fillStyle = lin(g, 0, 0, 128, 0, [[0, "#d8360a"], [0.25, "#ff8a1e"], [0.5, "#ffd45a"], [0.75, "#ff861c"], [1, "#cc2e08"]]);
         g.fillRect(0, 0, 128, 256);
         for (let i = 0; i < 16; i++) { const x = R() * 128, y = R() * 256; for (const dy of [-256, 0, 256]) line(g, [[x, y + dy], [x + R() * 10 - 5, y + dy + 22 + R() * 36]], "rgba(255,244,170,.75)", 2 + R() * 5); }
@@ -179,7 +179,7 @@ export const CoverArt = (() => {
         }
     });
     // live coals: black lumps split with fire, and the flame standing off them
-    const coal = () => paint(128, 128, 101, (g, R) => {
+    const coal = () => paint(128, 128, 101, (g: CanvasRenderingContext2D, R) => {
         dot(g, 64, 72, 62, rad(g, 64, 78, 4, 62, [[0, "rgba(255,220,100,.95)"], [0.45, "rgba(255,104,20,.55)"], [1, "rgba(255,70,10,0)"]]));
         for (const [x, w, h, c] of [[64, 24, 66, "rgba(255,120,26,.9)"], [48, 14, 40, "rgba(255,160,40,.85)"], [82, 14, 46, "rgba(255,150,36,.85)"], [64, 12, 38, "rgba(255,236,130,.95)"]] as any[]) {
             g.beginPath(); g.moveTo(x - w, 90); g.bezierCurveTo(x - w * 1.2, 66, x + w * 0.2, 90 - h * 0.65, x - w * 0.1, 90 - h); g.bezierCurveTo(x + w * 0.5, 90 - h * 0.6, x + w * 1.4, 68, x + w, 90); g.closePath(); g.fillStyle = c; g.fill();
@@ -193,7 +193,7 @@ export const CoverArt = (() => {
     });
 
     // paint them (once) and give them to the puzzle screen
-    function use(el) {
+    function use(el: HTMLElement) {
         if (done || !el) return;
         done = true;
         const art = {

@@ -33,19 +33,19 @@ export const Travel = (() => {
     const INK = "#2b2233";
     const W = 1600, H = 900;
     const st = (w = 5) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-    const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
-    const lerp = (a, b, k) => a + (b - a) * k;
-    const smooth = k => k * k * (3 - 2 * k);
-    const out = k => 1 - Math.pow(1 - k, 3);
-    const inn = k => k * k * k;
-    const back = k => { const c = 1.70158; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
-    const seg = (t, a, b, e = smooth) => e(clamp((t - a) / (b - a)));
-    const rnd = (a, b) => a + Math.random() * (b - a);
-    const f = v => (Math.round(v * 10) / 10).toString();
+    const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+    const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+    const smooth = (k: number) => k * k * (3 - 2 * k);
+    const out = (k: number) => 1 - Math.pow(1 - k, 3);
+    const inn = (k: number) => k * k * k;
+    const back = (k: number) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+    const seg = (t: number, a: number, b: number, e = smooth) => e(clamp((t - a) / (b - a)));
+    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+    const f = (v: number) => (Math.round(v * 10) / 10).toString();
     const WORLDS = ["paper", "garden", "squirrel", "candy", "ocean", "snow", "rain", "sky", "desert", "carnival", "arcade", "library", "robot", "volcano", "space", "rift", "hollow", "atlantis", "dunes", "cave"];
     // a seeded random for building the scenery (the same scene every time)
-    const seeded = seed => { let s = (seed * 2654435761) >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
-    function shade(c, k) {
+    const seeded = (seed: number) => { let s = (seed * 2654435761) >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
+    function shade(c: string, k: number) {
         const n = parseInt(c.slice(1), 16), ch = [n >> 16, (n >> 8) & 255, n & 255];
         return "#" + ch.map(v => Math.max(0, Math.min(255, Math.round(k >= 0 ? v + (255 - v) * k : v * (1 + k))))).map(v => v.toString(16).padStart(2, "0")).join("");
     }
@@ -62,7 +62,7 @@ export const Travel = (() => {
     // ---------------------------------------------------------------------------------------------
     // The drawing kit (all in the scene's 1600 x 900 space). D collects <defs> (gradients) for a scene.
     // ---------------------------------------------------------------------------------------------
-    function Defs(prefix) {
+    function Defs(prefix: string) {
         const list = [];
         return {
             list,
@@ -78,9 +78,9 @@ export const Travel = (() => {
         };
     }
     // a soft glow (a radial gradient that fades out)
-    const glow = (D, id, x, y, r, c, a = 0.8, k = "") => `<circle ${k ? `data-k="${k}"` : ""} cx="${x}" cy="${y}" r="${r}" fill="${D.rad(id, [[0, c, a], [0.45, c, a * 0.35], [1, c, 0]])}"/>`;
+    const glow = (D, id: string, x: number, y: number, r: number, c: string, a = 0.8, k = "") => `<circle ${k ? `data-k="${k}"` : ""} cx="${x}" cy="${y}" r="${r}" fill="${D.rad(id, [[0, c, a], [0.45, c, a * 0.35], [1, c, 0]])}"/>`;
     // rolling hills: a filled band with a light rim along its top and (optional) grass tufts
-    function hills(y, amp, fill, seed = 0, k = 1, { rim = true, tufts = 0, line = 5, R = seeded(seed + 7) } = {}) {
+    function hills(y: number, amp: number, fill: string, seed = 0, k = 1, { rim = true, tufts = 0, line = 5, R = seeded(seed + 7) } = {}) {
         const pts = [];
         for (let x = -100; x <= W + 100; x += 40) pts.push([x, y + Math.sin(x / (170 * k) + seed) * amp + Math.sin(x / (61 * k) + seed * 2) * amp * 0.3]);
         const edge = pts.map(([x, yy], i) => `${i ? "L" : "M"}${x} ${f(yy)}`).join(" ");
@@ -93,11 +93,11 @@ export const Travel = (() => {
         return s;
     }
     // a puffy cloud with a shaded underside and a highlight
-    const cloud = (x, y, s = 1, fill = "#fff", under = "#dbe8f7", k = "") =>
+    const cloud = (x: number, y: number, s = 1, fill = "#fff", under = "#dbe8f7", k = "") =>
         `<g ${k ? `data-k="${k}"` : ""} transform="translate(${f(x)} ${f(y)}) scale(${s})"><path d="M-96 22 a40 40 0 0 1 28 -56 a56 56 0 0 1 104 -8 a44 44 0 0 1 60 42 a28 28 0 0 1 -6 22Z" fill="${fill}" ${st(5)}/>` +
         `<path d="M-88 20 Q-10 4 86 20 Q14 30 -88 20Z" fill="${under}"/><ellipse cx="-4" cy="-38" rx="32" ry="12" fill="#fff" opacity=".75"/><ellipse cx="-58" cy="-14" rx="14" ry="7" fill="#fff" opacity=".6"/></g>`;
     // a leafy tree: a trunk with bark lines and a branch, clusters of leaves with shadows and highlights
-    function tree(x, y, s, leaf, trunk = "#8a5a3c", R = seeded(Math.round(x * 3 + y))) {
+    function tree(x: number, y: number, s: number, leaf: string, trunk = "#8a5a3c", R = seeded(Math.round(x * 3 + y))) {
         const dk = shade(leaf, -0.22), lt = shade(leaf, 0.3);
         let g = `<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><path d="M-16 2 Q-12 -50 -18 -96 L18 -96 Q12 -50 16 2Z" fill="${trunk}" ${st(5)}/>` +
             `<path d="M-6 -20 Q-4 -50 -8 -80 M6 -30 Q8 -56 4 -84" stroke="${shade(trunk, -0.3)}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M8 -70 Q40 -96 58 -104" stroke="${INK}" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M8 -70 Q40 -96 58 -104" stroke="${trunk}" stroke-width="6" stroke-linecap="round" fill="none"/>`;
@@ -109,7 +109,7 @@ export const Travel = (() => {
         return g + "</g>";
     }
     // a pine: three jagged tiers, optional snow on each
-    function pine(x, y, s, c = "#2f7d4a", snow = false) {
+    function pine(x: number, y: number, s: number, c = "#2f7d4a", snow = false) {
         const dk = shade(c, -0.25);
         let g = `<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><rect x="-10" y="-30" width="20" height="34" fill="#6b4226" ${st(4)}/>`;
         [[0, 130], [-60, 110], [-115, 86]].forEach(([dy, w], i) => {
@@ -120,7 +120,7 @@ export const Travel = (() => {
         });
         return g + "</g>";
     }
-    function palm(x, y, s, lean = 1) {
+    function palm(x: number, y: number, s: number, lean = 1) {
         let g = `<g transform="translate(${f(x)} ${f(y)}) scale(${s * lean} ${s})"><path d="M-12 0 Q-18 -110 26 -210 L40 -204 Q2 -110 12 0Z" fill="#a8743e" ${st(5)}/>`;
         for (let i = 0; i < 7; i++) g += `<path d="M${-10 + i * 1.6} ${-30 - i * 26} l24 -4" stroke="#7a4a24" stroke-width="3"/>`;
         [[-140, -170], [-110, -260], [-20, -290], [80, -270], [130, -200], [60, -150]].forEach(([dx, dy]) => {
@@ -128,19 +128,19 @@ export const Travel = (() => {
         });
         return g + `<circle cx="26" cy="-200" r="9" fill="#7a4a24" ${st(3)}/><circle cx="40" cy="-196" r="8" fill="#7a4a24" ${st(3)}/></g>`;
     }
-    const flower = (x, y, c, kind = 0, s = 1) => {
-        let head;
+    const flower = (x: number, y: number, c: string, kind = 0, s = 1) => {
+        let head: string;
         if (kind === 1) head = `<path d="M-14 -4 Q-16 -30 0 -38 Q16 -30 14 -4 Q0 4 -14 -4Z" fill="${c}" ${st(3)}/><path d="M0 -36 V-6" stroke="${shade(c, -0.3)}" stroke-width="2"/>`;
         else if (kind === 2) head = [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<ellipse cx="0" cy="-15" rx="5" ry="13" fill="#fff" ${st(2)} transform="rotate(${a})"/>`).join("") + `<circle r="8" fill="#ffd23f" ${st(2.5)}/>`;
         else head = [0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-14" rx="9" ry="14" fill="${c}" ${st(3)} transform="rotate(${a})"/>`).join("") + `<circle r="8" fill="#ffd23f" ${st(3)}/><circle cx="-2" cy="-2" r="2.5" fill="#fff" opacity=".7"/>`;
         return `<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><path d="M0 0 Q4 -24 0 -44" fill="none" ${st(5)}/><path d="M0 0 Q4 -24 0 -44" fill="none" stroke="#4caf50" stroke-width="2.5"/>` +
             `<path d="M1 -18 Q16 -30 22 -22 Q12 -14 1 -18Z" fill="#5fc35a" ${st(2.5)}/><g transform="translate(0 -50)">${head}</g></g>`;
     };
-    const grass = (x, y, c = "#4caf50", h = 1) => `<path d="M${f(x)} ${f(y)} q-6 -${f(18 * h)} -10 -${f(30 * h)} M${f(x)} ${f(y)} q2 -${f(20 * h)} 2 -${f(36 * h)} M${f(x)} ${f(y)} q6 -${f(14 * h)} 14 -${f(26 * h)}" stroke="${c}" stroke-width="4" stroke-linecap="round" fill="none"/>`;
-    const sparkle = (x, y, s, c = "#fff") => `<path d="M${x} ${y - 14 * s} L${x + 3.5 * s} ${y - 3.5 * s} L${x + 14 * s} ${y} L${x + 3.5 * s} ${y + 3.5 * s} L${x} ${y + 14 * s} L${x - 3.5 * s} ${y + 3.5 * s} L${x - 14 * s} ${y} L${x - 3.5 * s} ${y - 3.5 * s}Z" fill="${c}"/>`;
-    const star5 = (cx, cy, R, r) => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; d += (i ? "L" : "M") + f(cx + Math.cos(a) * q) + " " + f(cy + Math.sin(a) * q); } return d + "Z"; };
+    const grass = (x: number, y: number, c = "#4caf50", h = 1) => `<path d="M${f(x)} ${f(y)} q-6 -${f(18 * h)} -10 -${f(30 * h)} M${f(x)} ${f(y)} q2 -${f(20 * h)} 2 -${f(36 * h)} M${f(x)} ${f(y)} q6 -${f(14 * h)} 14 -${f(26 * h)}" stroke="${c}" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+    const sparkle = (x: number, y: number, s: number, c = "#fff") => `<path d="M${x} ${y - 14 * s} L${x + 3.5 * s} ${y - 3.5 * s} L${x + 14 * s} ${y} L${x + 3.5 * s} ${y + 3.5 * s} L${x} ${y + 14 * s} L${x - 3.5 * s} ${y + 3.5 * s} L${x - 14 * s} ${y} L${x - 3.5 * s} ${y - 3.5 * s}Z" fill="${c}"/>`;
+    const star5 = (cx, cy, R: number, r: number) => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; d += (i ? "L" : "M") + f(cx + Math.cos(a) * q) + " " + f(cy + Math.sin(a) * q); } return d + "Z"; };
     // a city building: ledges, a roof (flat with a water tower, pitched, or an antenna with a light), windows
-    function building(x, w, h, c, lit, R, roof = 0, base = H, k = "") {
+    function building(x: number, w: number, h: number, c: string, lit: string, R, roof = 0, base = H, k = "") {
         const top = base - h, dk = shade(c, -0.25);
         let g = `<rect x="${x}" y="${top}" width="${w}" height="${h + 10}" fill="${c}" ${st(5)}/><rect x="${x + w - 16}" y="${top + 4}" width="12" height="${h}" fill="${dk}" opacity=".6"/>`;
         for (let yy = top + 30; yy < base - 70; yy += 50) {
@@ -157,14 +157,14 @@ export const Travel = (() => {
         return g;
     }
     // a gear (teeth, a rim, spokes); its inner group turns (data-k)
-    const gear = (x, y, r, c, k, n = 12) => {
+    const gear = (x: number, y: number, r: number, c: string, k: string, n = 12) => {
         let d = "";
         for (let i = 0; i < n * 4; i++) { const a = (i / (n * 4)) * Math.PI * 2, q = (i % 4 === 1 || i % 4 === 2) ? r * 1.2 : r; d += (i ? "L" : "M") + f(Math.cos(a) * q) + " " + f(Math.sin(a) * q); }
         return `<g transform="translate(${x} ${y})"><g data-k="${k}"><path d="${d}Z" fill="${c}" ${st(5)}/><circle r="${r * 0.78}" fill="none" stroke="${shade(c, -0.25)}" stroke-width="6"/>` +
             [0, 60, 120].map(a => `<rect x="${-r * 0.7}" y="-6" width="${r * 1.4}" height="12" rx="4" fill="${shade(c, -0.15)}" transform="rotate(${a})"/>`).join("") + `<circle r="${r * 0.28}" fill="#2a323d" ${st(4)}/><circle r="${r * 0.1}" fill="${shade(c, 0.4)}"/></g></g>`;
     };
     // a bird (its wings flap with data-k's vertical scale)
-    const bird = (x, y, s, k) => `<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><g data-k="${k}"><path d="M-16 0 Q-8 -10 0 0 Q8 -10 16 0" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g></g>`;
+    const bird = (x: number, y: number, s: number, k: string) => `<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><g data-k="${k}"><path d="M-16 0 Q-8 -10 0 0 Q8 -10 16 0" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g></g>`;
     // the hero's shadow on the ground, and a few shared things
     const SHADOW = `<ellipse data-k="hshadow" cx="0" cy="0" rx="70" ry="13" fill="#000" opacity="0"/>`;
 
@@ -212,7 +212,7 @@ export const Travel = (() => {
                 `<rect x="-22" y="-276" width="44" height="40" rx="4" fill="#c9ced8" ${st(5)}/><path d="M-22 -266 H22 M-22 -256 H22 M-22 -246 H22" stroke="#8a93a3" stroke-width="3"/><rect x="-21" y="-312" width="42" height="40" rx="10" fill="#ff8fa8" ${st(5)}/><path d="M-12 -304 V-282" stroke="#fff" stroke-width="4" opacity=".5" stroke-linecap="round"/></g></g>`;
             return { back: b, front: pencil };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const draw = seg(t, 0.3, 3.0, k => k), fill = seg(t, 2.9, 3.7);
             s.sketch(draw, fill);
             s.setStyle("ground", "strokeDashoffset", 700 * (1 - seg(t, 0.5, 1.6)));
@@ -251,20 +251,20 @@ export const Travel = (() => {
             b += `<path d="M0 752 H${W} M0 780 H${W}" stroke="${INK}" stroke-width="11"/><path d="M0 752 H${W} M0 780 H${W}" stroke="#fffaf0" stroke-width="5"/>`;
             b += hills(800, 14, "#5fb54f", 4, 1, { tufts: 60 });
             for (let i = 0; i < 26; i++) { const x = 30 + i * 61 + R() * 30; if (x > 640 && x < 980) continue; b += flower(x, 850 + R() * 30, ["#ff7fb0", "#ffd23f", "#b48cff", "#ff8a5c", "#7fd1ff", "#ff5c7a"][i % 6], i % 3, 0.9 + R() * 0.4); }
-            const bf = (k, c) => `<g data-k="${k}"><g data-k="${k}w"><path d="M0 0 Q-24 -26 -30 -6 Q-24 10 0 0Z M0 0 Q24 -26 30 -6 Q24 10 0 0Z" fill="${c}" ${st(2.5)}/><path d="M0 0 Q-18 10 -16 22 Q-4 16 0 0Z M0 0 Q18 10 16 22 Q4 16 0 0Z" fill="${shade(c, -0.2)}" ${st(2.5)}/></g><path d="M0 -10 V12" ${st(4)}/></g>`;
+            const bf = (k: string, c: string) => `<g data-k="${k}"><g data-k="${k}w"><path d="M0 0 Q-24 -26 -30 -6 Q-24 10 0 0Z M0 0 Q24 -26 30 -6 Q24 10 0 0Z" fill="${c}" ${st(2.5)}/><path d="M0 0 Q-18 10 -16 22 Q-4 16 0 0Z M0 0 Q18 10 16 22 Q4 16 0 0Z" fill="${shade(c, -0.2)}" ${st(2.5)}/></g><path d="M0 -10 V12" ${st(4)}/></g>`;
             b += bf("bf0", "#ffb84d") + bf("bf1", "#b48cff") + bf("bf2", "#7fd1ff");
             const plane = `<g data-k="plane"><path d="M-170 -10 L170 0 L-170 40 L-110 6Z" fill="${D.lin("pl", [[0, "#ffffff"], [1, "#dfe7f7"]])}" ${st(5)}/><path d="M-110 6 L170 0 L-150 -60Z" fill="#f4f7ff" ${st(5)}/>` +
                 `<path d="M-150 -44 L150 -2 M-132 -26 L156 0 M-140 24 L150 4" stroke="#a9c1ec" stroke-width="2"/><path d="M-30 4 L170 0" stroke="#7d93c4" stroke-width="3"/><path d="M-110 6 L-170 40" stroke="#ef8f9a" stroke-width="2"/></g>`;
             const front = `<g data-k="fg">${Array.from({ length: 40 }, (_, i) => grass(i * 42 + R() * 20, 905, i % 2 ? "#3f9a3f" : "#4caf50", 1.4 + R())).join("")}</g>`;
             return { back: b, under: plane, front };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             s.set("rays", `rotate(${f(t * 6)})`);
             s.set("mill", `rotate(${f(t * 70)})`);
             s.set("c1", `translate(${f(t * 12)} 0)`); s.set("c2", `translate(${f(-t * 20)} 0)`);
             s.set("fg", `skewX(${f(Math.sin(t * 2.4) * 4)})`);
             // the flight: across the sky with a loop the loop in the middle
-            const pos = u => {
+            const pos = (u: number) => {
                 const loop = seg(u, 0.38, 0.62, k => k), base = [lerp(-260, 980, u), lerp(250, 610, u * u)];
                 const a = loop * Math.PI * 2;
                 return loop > 0 && loop < 1 ? [base[0] + Math.sin(a) * 170 - (seg(u, 0.38, 0.62, k => k) * 0), base[1] - (1 - Math.cos(a)) * 170] : base;
@@ -313,7 +313,7 @@ export const Travel = (() => {
                 Array.from({ length: 16 }, (_, i) => `<path d="M${i * 200 + 40} 905 q-20 -40 -60 -50 q30 -6 60 30 q-6 -46 20 -70 q8 40 -8 80 q40 -30 70 -20 q-30 20 -70 34Z" fill="${["#4f7a3a", "#6b8f3a"][i % 2]}" ${st(3)}/>`).join("") + `</g>`;
             return { back: b, front };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const walk = seg(t, 0, 4.0, k => k);
             s.set("far", `translate(${f(-walk * 260)} 0)`); s.set("mid", `translate(${f(-walk * 560)} 0)`);
             s.set("path", `translate(${f(-walk * 760)} 0)`); s.set("near", `translate(${f(-walk * 1400)} 0)`);
@@ -347,20 +347,20 @@ export const Travel = (() => {
     //      which is a chocolate swiss roll, into Candy Hills: over a candy-cane bridge and a chocolate river, past
     //      lollipop trees, to a gingerbread station, where the hero hops off into a burst of sprinkles ----
     // a strip of rolling hills from x0 to x1 (for scenes that scroll sideways)
-    function wideHills(x0, x1, y, amp, fill, seed, line = 5) {
+    function wideHills(x0: number, x1: number, y: number, amp: number, fill: string, seed: number, line = 5) {
         let d = "";
         for (let x = x0; x <= x1; x += 40) d += `${x === x0 ? "M" : "L"}${x} ${f(y + Math.sin(x / 170 + seed) * amp + Math.sin(x / 61 + seed * 2) * amp * 0.3)} `;
         return `<path d="${d}L${x1} ${H + 400} L${x0} ${H + 400}Z" fill="${fill}" ${st(line)}/>`;
     }
     // a peppermint wheel (it turns with data-k)
-    const mint = (x, y, r, k) => `<g transform="translate(${x} ${y})"><g data-k="${k}"><circle r="${r}" fill="#fff" ${st(5)}/>` +
+    const mint = (x: number, y: number, r: number, k: string) => `<g transform="translate(${x} ${y})"><g data-k="${k}"><circle r="${r}" fill="#fff" ${st(5)}/>` +
         [0, 1, 2, 3, 4, 5].map(i => `<path d="M0 0 L${f(Math.cos(i * 1.047) * r * 0.9)} ${f(Math.sin(i * 1.047) * r * 0.9)} A${r * 0.9} ${r * 0.9} 0 0 1 ${f(Math.cos(i * 1.047 + 0.52) * r * 0.9)} ${f(Math.sin(i * 1.047 + 0.52) * r * 0.9)}Z" fill="#e5484d"/>`).join("") +
         `<circle r="${f(r * 0.28)}" fill="#fff" ${st(3)}/><circle r="${f(r * 0.1)}" fill="#c43a3f"/></g></g>`;
     // a lollipop tree
-    const lolly = (x, y, s, c) => `<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><path d="M0 0 V-120" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M0 0 V-120" stroke="#fff" stroke-width="9" stroke-linecap="round"/>` +
+    const lolly = (x: number, y: number, s: number, c: string) => `<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><path d="M0 0 V-120" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M0 0 V-120" stroke="#fff" stroke-width="9" stroke-linecap="round"/>` +
         `<circle cy="-165" r="58" fill="${c}" ${st(5)}/><path d="M-38 -165 a38 38 0 0 1 76 0 a24 24 0 0 1 -48 0 a12 12 0 0 1 22 0" fill="none" stroke="#fff" stroke-width="7"/><circle cx="-24" cy="-190" r="10" fill="#fff" opacity=".5"/></g>`;
     // a gumdrop
-    const gumdrop = (x, y, s, c) => `<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><path d="M-40 0 Q-40 -64 0 -68 Q40 -64 40 0Z" fill="${c}" ${st(5)}/><circle cx="-14" cy="-42" r="8" fill="#fff" opacity=".5"/>${[[-22, -16], [-6, -30], [12, -14], [22, -38], [0, -52]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2.6" fill="#fff" opacity=".75"/>`).join("")}</g>`;
+    const gumdrop = (x, y, s: number, c: string | string | number) => `<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><path d="M-40 0 Q-40 -64 0 -68 Q40 -64 40 0Z" fill="${c}" ${st(5)}/><circle cx="-14" cy="-42" r="8" fill="#fff" opacity=".5"/>${[[-22, -16], [-6, -30], [12, -14], [22, -38], [0, -52]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2.6" fill="#fff" opacity=".75"/>`).join("")}</g>`;
     S.candy = {
         T: 7.6,
         build: (D, R) => {
@@ -391,7 +391,7 @@ export const Travel = (() => {
             w += `<path d="M-300 ${TRACK + 6} H2360 V${H + 300} H-300Z" fill="#a9824e" ${st(5)}/><path d="M-300 ${TRACK + 6} H2360" stroke="#8fae4a" stroke-width="14"/>`;
             for (let i = 0; i < 70; i++) { const x = -260 + R() * 2580; w += `<path d="M${f(x)} ${TRACK + 2} l-5 -16 M${f(x)} ${TRACK + 2} l3 -20 M${f(x)} ${TRACK + 2} l8 -12" stroke="#6f8f3a" stroke-width="3" stroke-linecap="round"/>`; }
             for (let i = 0; i < 30; i++) { const x = -260 + R() * 2580, y = TRACK + 40 + R() * 120; w += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="12" ry="6" fill="${["#d9542a", "#f2a93b", "#c9642d"][i % 3]}" transform="rotate(${f(R() * 180)} ${f(x)} ${f(y)})"/>`; }
-            const candyGround = (x0, x1) => {
+            const candyGround = (x0: number, x1: number) => {
                 let g = `<path d="M${x0} ${TRACK + 6} H${x1} V${H + 300} H${x0}Z" fill="#ffd1e8" ${st(5)}/><path d="M${x0} ${TRACK + 10} H${x1}" stroke="#fff" stroke-width="10"/>`;
                 for (let x = x0 + 10; x < x1; x += 60) g += `<path d="M${x} ${TRACK + 14} q14 ${f(20 + R() * 24)} 28 0" fill="#fff" ${st(3)}/>`;
                 for (let i = 0; i < (x1 - x0) / 18; i++) { const x = x0 + R() * (x1 - x0), y = TRACK + 50 + R() * 140; g += `<rect x="${f(x)}" y="${f(y)}" width="14" height="5" rx="2.5" fill="${["#ff5c7a", "#ffd23f", "#5fd4c4", "#7b8cff", "#fff"][i % 5]}" transform="rotate(${f(R() * 180)} ${f(x)} ${f(y)})"/>`; }
@@ -463,7 +463,7 @@ export const Travel = (() => {
                 `</g>`;
             return { back: b, under: train, front: `<g data-k="wF">${fr}</g>` };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const TRACK = 770;
             // the trip: 2850 units along, speeding up and slowing into the station
             const k0 = seg(t, 1.0, 5.0, k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2), sc = k0 * 2850;
@@ -544,7 +544,7 @@ export const Travel = (() => {
                 `<path d="M480 -40 V600" stroke="#ff5c7a" stroke-width="36" stroke-dasharray="28 28"/><path d="M472 -40 V600" stroke="#fff" stroke-width="5" opacity=".6"/></g>`;
             return { back: b, front: "" };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const sink = seg(t, 2.0, 5.4);
             s.set("sea", `translate(0 ${f(-sink * 980)})`); s.set("cane", `translate(0 ${f(-sink * 980)})`);
             s.setStyle("air", "opacity", 1 - seg(t, 2.2, 3.2));
@@ -599,7 +599,7 @@ export const Travel = (() => {
             const bubble = `<g data-k="bubble"><circle r="150" fill="${D.rad("bub", [[0, "#ffffff", 0.05], [0.8, "#cfefff", 0.18], [0.95, "#ffd6fa", 0.5], [1, "#a0e7ff", 0.7]])}" stroke="#eaf8ff" stroke-width="6"/><ellipse cx="-60" cy="-70" rx="40" ry="20" fill="#fff" opacity=".55" transform="rotate(-35 -60 -70)"/><circle cx="70" cy="80" r="10" fill="#fff" opacity=".4"/></g>`;
             return { back: `<g data-k="world">${w}</g>`, front: bubble };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const rise = seg(t, 0, 3.0);
             const camY = lerp(1350, 450, seg(t, 0.2, 3.2));
             for (let i = 0; i < 3; i++) s.set("au" + i, `translate(${f(Math.sin(t * 0.6 + i) * 60)} ${f(Math.sin(t * 0.9 + i * 2) * 14)})`);
@@ -659,7 +659,7 @@ export const Travel = (() => {
             w += ([[1900, "#ffe9a8"], [2300, "#ff6fb5"], [2700, "#ffe9a8"], [3100, "#5ff2ff"], [3450, "#ffe9a8"], [4100, "#ffe9a8"]] as any[]).map(([x, c], i) => `<rect data-k="refl${i}" x="${x - 22}" y="${WATER + 6}" width="44" height="80" fill="${D.lin("rf" + i, [[0, c, 0.5], [1, c, 0]])}"/>`).join("");
             // the far embankment's lamps and neon signs (on the world layer, so they line up with their reflections)
             w += [1900, 2700, 3450].map((x, i) => `<rect x="${x - 4}" y="${WATER - 160}" width="8" height="150" fill="#2b2233"/><path d="M${x - 20} ${WATER - 160} H${x + 20} L${x + 12} ${WATER - 176} H${x - 12}Z" fill="#3a4459" ${st(3)}/><circle cx="${x}" cy="${WATER - 154}" r="7" fill="#fff6c2"/>${glow(D, "fl" + i, x, WATER - 154, 50, "#ffe9a8", 0.6)}`).join("");
-            const neon = (x, y, d, c, k) => `<g data-k="${k}" transform="translate(${x} ${y})"><path d="${d}" fill="none" stroke="${c}" stroke-width="16" opacity=".25" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>`;
+            const neon = (x: number, y: number, d: string, c: string, k: string) => `<g data-k="${k}" transform="translate(${x} ${y})"><path d="${d}" fill="none" stroke="${c}" stroke-width="16" opacity=".25" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>`;
             w += neon(2300, WATER - 120, "M-30 -20 H24 V10 Q24 30 -3 30 Q-30 30 -30 10Z M24 -10 Q44 -10 40 6 Q36 16 24 14 M-14 -34 q6 -8 0 -16 M4 -34 q6 -8 0 -16", "#ff6fb5", "neon0");
             w += neon(3100, WATER - 120, "M-44 10 Q0 -50 44 10 Q22 0 0 10 Q-22 0 -44 10Z M0 10 V44 q0 10 -10 10", "#5ff2ff", "neon1");
             // a paper boat drifting along beside the hero
@@ -684,7 +684,7 @@ export const Travel = (() => {
                 `<path d="M-80 0 Q-60 -110 0 -116 M80 0 Q60 -110 0 -116" fill="none" stroke="#e8a81f" stroke-width="4"/><path d="M-120 -40 Q-70 -110 -10 -112" fill="none" stroke="#fff" stroke-width="5" opacity=".5"/><path d="M0 -116 V-136" ${st(6)}/></g></g>`;
             return { back: b, under: floe, front: `<g data-k="wF">${fr}</g>` + umb };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const WATER = 800;
             const k0 = seg(t, 0.2, 4.8, k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2), sc = k0 * 2900;
             s.set("wB", `translate(${f(-sc)} 0)`); s.set("wF", `translate(${f(-sc)} 0)`);
@@ -760,7 +760,7 @@ export const Travel = (() => {
                 `<path d="M-85 0 Q-64 -118 0 -124 M85 0 Q64 -118 0 -124" fill="none" stroke="#e8a81f" stroke-width="4"/><path d="M-130 -44 Q-74 -118 -10 -120" fill="none" stroke="#fff" stroke-width="5" opacity=".5"/><path d="M0 -124 V-146" ${st(6)}/></g>`;
             return { back: b + birds, front: umb };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const up = seg(t, 0.5, 4.6);
             s.set("ground", `translate(0 ${f(up * 1000)})`);
             s.set("cl1", `translate(0 ${f(up * 3400)})`);
@@ -807,7 +807,7 @@ export const Travel = (() => {
                 [-80, 80].map(x => `<g transform="translate(${x} 50)"><path d="M0 -20 V0" ${st(3)}/><path d="M-10 0 Q-14 22 0 24 Q14 22 10 0Z" fill="#d6a77a" ${st(3)}/></g>`).join("") + `</g>`;
             return { back: b, under: balloon, front: "" };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const down = seg(t, 0, 3.8);
             const x = lerp(1120, 760, down) + Math.sin(t * 1.4) * 30, y = lerp(-180, 640, down);
             const away = seg(t, 4.4, 6.4, inn);
@@ -854,7 +854,7 @@ export const Travel = (() => {
             b += `<g data-k="dunes">${hills(830, 22, "#4a2f5e", 1, 2, { line: 5 })}</g><path d="M-100 830 H1700 V1000 H-100Z" fill="#3b2650" ${st(5)}/>`;
             return { back: b, front: "" };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const a = t * 18;
             s.set("wheel", `rotate(${f(a)})`);
             for (let i = 0; i < 8; i++) { const q = (a + i * 45) * Math.PI / 180; s.set("gd" + i, `translate(${f(Math.cos(q) * 230)} ${f(Math.sin(q) * 230)})`); }
@@ -909,7 +909,7 @@ export const Travel = (() => {
             D.raw(`<pattern id="tv-arcade-scan" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="3" fill="#000"/></pattern><pattern id="tv-arcade-pix" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#ff2bd6"/><rect width="25" height="25" fill="#5ff2ff"/><rect x="25" y="25" width="25" height="25" fill="#7a2dff"/></pattern>`);
             return { back: `<g data-k="top">${top}</g><g data-k="inside" opacity="0">${inside}</g>`, front: `<rect data-k="pix" x="-100" y="-100" width="${W + 200}" height="1100" fill="url(#tv-arcade-pix)" opacity="0"/>` };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) s.set("inv" + r + c, `translate(${f(-110 + c * 55 + Math.sin(t * 2) * 20)} ${f(-190 + r * 46 + Math.floor(t * 2) % 2 * 4)})`);
             const fly = seg(t, 1.3, 3.0, k => k);
             if (t < 1.3) { s.hero(380, 660, 0.55, -36, 1, 1); if (Math.random() < 0.8) s.emit("spark", 1, [190, 690]); }
@@ -949,7 +949,7 @@ export const Travel = (() => {
             let lib = `<rect x="-100" y="-100" width="${W + 200}" height="1100" fill="${D.lin("lib", [[0, "#120d26"], [1, "#2f2148"]])}"/>`;
             lib += `<g transform="translate(800 260)"><path d="M-130 200 V-60 Q-130 -190 0 -190 Q130 -190 130 -60 V200Z" fill="#1d2b5c" ${st(8)}/><circle cx="40" cy="-60" r="60" fill="#f4f6ff"/><circle cx="20" cy="-70" r="10" fill="#d6dcef"/><path d="M0 -190 V200 M-130 0 H130" stroke="${INK}" stroke-width="10"/></g>`;
             lib += `<path data-k="beam" d="M680 300 L940 300 L1100 900 L420 900Z" fill="${D.lin("beam", [[0, "#dfe8ff", 0.35], [1, "#dfe8ff", 0]])}"/>`;
-            const shelf = (x, wdt, flip) => {
+            const shelf = (x: number, wdt: number, flip: boolean) => {
                 let g = `<g transform="translate(${x} 0)${flip ? " scale(-1 1)" : ""}"><path d="M0 60 L${wdt} 140 V840 L0 900Z" fill="#4a3424" ${st(6)}/>`;
                 for (let r = 0; r < 5; r++) {
                     const y0 = 110 + r * 150;
@@ -968,7 +968,7 @@ export const Travel = (() => {
             lib += [0, 1, 2, 3].map(i => `<g data-k="bk${i}"><g data-k="bkl${i}"><path d="M0 0 L-46 -10 L-46 26 L0 34Z" fill="${["#7a4fd6", "#e5484d", "#2f8fe0", "#3fbf5f"][i]}" ${st(3)}/></g><g data-k="bkr${i}"><path d="M0 0 L46 -10 L46 26 L0 34Z" fill="${shade(["#7a4fd6", "#e5484d", "#2f8fe0", "#3fbf5f"][i], -0.2)}" ${st(3)}/></g><path d="M0 0 V34" stroke="#fffaf0" stroke-width="4"/></g>`).join("");
             return { back: `<g data-k="pre">${pre}</g><g data-k="lib" opacity="0">${lib}</g>`, front: "" };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             s.set("vortex", `rotate(${f(t * 160)})`); s.set("runes", `rotate(${f(Math.sin(t * 2) * 4)})`);
             const go = seg(t, 0, 2.0, k => k);
             s.setStyle("pre", "opacity", 1 - seg(t, 2.2, 2.6));
@@ -1004,7 +1004,7 @@ export const Travel = (() => {
                 `<path d="M-100 192 H500" stroke="#c9ced8" stroke-width="6" opacity=".5"/>${[[300, 200], [540, 330], [1400, 120], [1180, 260]].map(([x, y]) => `<rect x="${x - 26}" y="${y - 26}" width="52" height="52" rx="8" fill="#5a5f6e" ${st(4)}/><circle cx="${x}" cy="${y}" r="12" fill="#e5484d" ${st(3)}/>`).join("")}`;
             fac += gear(220, 520, 110, "#8a93a3", "g1") + gear(380, 640, 70, "#a6b3c6", "g2") + gear(1420, 560, 130, "#8a93a3", "g3") + gear(1260, 690, 60, "#a6b3c6", "g4");
             fac += `<g transform="translate(1000 0)"><rect x="-10" y="0" width="20" height="60" fill="#3a3f4e"/><path d="M-40 60 H40 L30 100 H-30Z" fill="#ffd23f" ${st(4)}/><g data-k="lampb" transform="translate(0 90)"><path d="M0 0 L-90 -300 L90 -300Z" fill="#ffb21e" opacity=".2" transform="rotate(180)"/></g><circle data-k="lampc" cx="0" cy="96" r="12" fill="#ff7a1f"/></g>`;
-            const arm = (x, k, flip) => `<g transform="translate(${x} 760)${flip ? " scale(-1 1)" : ""}"><rect x="-50" y="-20" width="100" height="30" rx="6" fill="#ffb21e" ${st(5)}/><g data-k="${k}a"><rect x="-16" y="-180" width="32" height="170" rx="12" fill="#ffb21e" ${st(5)}/><path d="M-6 -160 V-30" stroke="#e8901a" stroke-width="5"/><circle cx="0" cy="-10" r="16" fill="#5a5f6e" ${st(4)}/>` +
+            const arm = (x: number, k: string, flip: boolean) => `<g transform="translate(${x} 760)${flip ? " scale(-1 1)" : ""}"><rect x="-50" y="-20" width="100" height="30" rx="6" fill="#ffb21e" ${st(5)}/><g data-k="${k}a"><rect x="-16" y="-180" width="32" height="170" rx="12" fill="#ffb21e" ${st(5)}/><path d="M-6 -160 V-30" stroke="#e8901a" stroke-width="5"/><circle cx="0" cy="-10" r="16" fill="#5a5f6e" ${st(4)}/>` +
                 `<g transform="translate(0 -180)"><g data-k="${k}b"><rect x="-14" y="-14" width="160" height="28" rx="12" fill="#ffb21e" ${st(5)}/><circle r="14" fill="#5a5f6e" ${st(4)}/><g transform="translate(150 0)"><path d="M0 0 L26 -18 L34 -6 L12 4 L34 14 L26 26 L0 8Z" fill="#9aa3b2" ${st(4)}/></g></g></g></g></g>`;
             fac += arm(330, "armL", false) + arm(1300, "armR", true);
             fac += `<rect x="-100" y="760" width="${W + 200}" height="56" fill="#3a3f4e" ${st(6)}/><path data-k="belt" d="M-100 770 H1700" stroke="#2a2f3a" stroke-width="14" stroke-dasharray="40 30"/>` +
@@ -1020,7 +1020,7 @@ export const Travel = (() => {
                 Array.from({ length: 6 }, (_, i) => `<g transform="translate(800 0)"><g data-k="p${i}"><path d="M0 440 Q280 400 570 430 L585 805 Q280 770 0 800Z" fill="${i % 2 ? "#fffaf0" : "#fff4dc"}" ${st(5)}/>${[0, 1, 2, 3, 4, 5].map(r => `<path d="M60 ${500 + r * 44} Q300 ${480 + r * 44} 520 ${494 + r * 44}" stroke="#c9bfa8" stroke-width="5" fill="none"/>`).join("")}</g></g>`).join("");
             return { back: `<g data-k="fac" opacity="0">${fac}</g><g data-k="book">${book}</g>`, front: "" };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             for (let i = 0; i < 6; i++) { const k = seg(t, 0.2 + i * 0.2, 0.7 + i * 0.2); s.set("p" + i, `scale(${f(Math.cos(k * Math.PI))} 1)`); }
             // the camera dives into the page; the letters swirl past; the factory appears below
             const dive = seg(t, 1.4, 2.6, inn);
@@ -1070,9 +1070,9 @@ export const Travel = (() => {
                 `<g data-k="flame"><path d="M-134 -28 Q-260 0 -134 28 Q-170 0 -134 -28Z" fill="#ffb21e" stroke="#ff5a1f" stroke-width="5"/><path d="M-134 -14 Q-200 0 -134 14Z" fill="#fff3a0"/></g></g>`;
             return { back: b, under: rocket, front: "" };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const lift = seg(t, 0.3, 1.0, inn), fly = seg(t, 0.9, 3.9);
-            let x, y, rot;
+            let x: number, y: number, rot: number;
             if (t < 0.9) { x = 470; y = lerp(560, 480, lift); rot = -90; }
             else { x = lerp(470, 1060, fly); y = lerp(480, 640, fly) - Math.sin(fly * Math.PI) * 300; rot = lerp(-90, 30, fly); }
             const sput = t > 3.0 && t < 3.9;
@@ -1116,7 +1116,7 @@ export const Travel = (() => {
                 `<path d="M380 780 L700 300 L900 300 L1220 780Z" fill="#6b3d2e" ${st(6)}/><path d="M700 300 H900 L880 350 L840 320 L800 360 L760 324 L720 350Z" fill="#ff7a1f" ${st(4)}/>` + glow(D, "erupt", 800, 300, 360, "#ffb21e", 0.9);
             return { back: `<g data-k="isky">${isky}</g><g data-k="space" opacity="0">${sp}</g><g data-k="isle">${isle}</g>`, front: "" };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const up = seg(t, 0.6, 3.4);
             s.set("isle", `translate(0 ${f(up * 1200)})`);
             s.setStyle("space", "opacity", seg(t, 0.9, 2.2));
@@ -1183,7 +1183,7 @@ export const Travel = (() => {
             inside += `</g>`;
             return { back: b, under: inside, front: "" };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const walk = seg(t, 0.2, 2.6, x => x), jump = seg(t, 2.6, 3.5);
             if (t < 2.6) {
                 const x = lerp(140, 800, walk);
@@ -1235,7 +1235,7 @@ export const Travel = (() => {
             const bubble = `<g data-k="bub"><circle r="150" fill="${D.rad("bubf", [[0, "#ffffff", 0.05], [0.8, "#bfefff", 0.18], [1, "#ffffff", 0.55]])}" stroke="#e6fbff" stroke-width="5"/><path d="M-90 -80 Q-60 -120 -10 -128" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" opacity=".7"/></g>`;
             return { back: b, under: "", front: bubble };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const down = seg(t, 0, 4.6);
             const x = 800 + Math.sin(t * 1.3) * 60, y = lerp(-160, 650, down);
             const popped = t > 4.8;
@@ -1268,7 +1268,7 @@ export const Travel = (() => {
             const ridge = `<g data-k="ridge">${Array.from({ length: 12 }, (_, i) => `<ellipse cx="${i * -42}" cy="0" rx="34" ry="${f(26 - Math.abs(i - 4) * 2)}" fill="#d39250" ${st(4)}/>`).join("")}</g>`;
             return { back: b, under: ridge, front: "" };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const surf = seg(t, 0.2, 3.2, x => x * x * (3 - 2 * x));
             const sx = lerp(60, 760, surf), sy = sx < 700 ? 300 + (sx + 100) / 800 * 460 - Math.sin(surf * Math.PI) * 30 : 790;
             const ridgeX = lerp(-200, 1100, seg(t, 2.4, 4.6, x => x));
@@ -1305,7 +1305,7 @@ export const Travel = (() => {
             const cart = `<g data-k="cart"><rect x="-70" y="-60" width="140" height="56" rx="8" fill="#5a4448" ${st(5)}/><path d="M-70 -44 H70" stroke="#8a7a7c" stroke-width="4"/><circle cx="-40" cy="2" r="16" fill="#2a1c20" ${st(4)}/><circle cx="40" cy="2" r="16" fill="#2a1c20" ${st(4)}/></g>`;
             return { back: b + inside, under: "", front: cart };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             if (t < 3) {
                 const k = seg(t, 0, 2.8, x => x);
                 const x = lerp(-60, 800, k), y = lerp(870, 640, k), sc = lerp(1.1, 0.55, k);
@@ -1398,8 +1398,8 @@ export const Travel = (() => {
             const BX = [-128, -96, -64, -32, 0, 32, 64, 96, 128];
             const BANDS = [[-150, 132, 22], [-40, 136, 24], [70, 136, 24], [170, 132, 22]];
             const RUNES = ["M-4 -6 V6 M-4 -6 L4 -2 L-4 2", "M-5 6 L0 -6 L5 6 M-3 1 H3", "M0 -6 V6 M-5 -3 L5 3 M5 -3 L-5 3", "M-5 -5 H5 L-5 5 H5", "M0 -6 L5 0 L0 6 L-5 0Z", "M-5 -6 L0 0 L5 -6 M0 0 V6"];
-            const bar = x => `M0 -258 Q${f(x * 0.6)} -246 ${x} -150 V170 Q${f(x * 0.62)} 236 0 252`;
-            const links = (x1, y1, x2, y2) => {
+            const bar = (x: number) => `M0 -258 Q${f(x * 0.6)} -246 ${x} -150 V170 Q${f(x * 0.62)} 236 0 252`;
+            const links = (x1: number, y1: number, x2: number, y2: number) => {
                 const len = Math.hypot(x2 - x1, y2 - y1), a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI, n = Math.ceil(len / 26);
                 let g = `<g transform="translate(${f(x1)} ${f(y1)}) rotate(${f(a)})">`;
                 for (let j = 0; j < n; j++) {
@@ -1419,7 +1419,7 @@ export const Travel = (() => {
             BANDS.forEach(([y, rx, ry]) => { const arc = `M${-rx} ${y} A${rx} ${ry} 0 0 1 ${rx} ${y}`; back += `<path d="${arc}" fill="none" stroke="#3a260a" stroke-width="10"/><path d="${arc}" fill="none" stroke="#a87a30" stroke-width="5"/>`; });
             for (let i = 0; i < 8; i++) { const x = -112 + i * 32; back += `<path d="${bar(x)}" fill="none" stroke="#3a260a" stroke-width="8"/><path d="${bar(x)}" fill="none" stroke="#9a7030" stroke-width="4"/>`; }
             // the wings it unfolds once it's free: white feathers above, corrupted black ones below
-            const wing = side => {
+            const wing = (side: number) => {
                 let g = `<g transform="scale(${side} 1)"><g data-k="${side < 0 ? "wL" : "wR"}">`;
                 for (let j = 0; j < 5; j++) { const a = 20 + j * 12, len = 190 - j * 18; g += `<g transform="rotate(${a})"><path d="M10 0 Q${f(len * 0.5)} -15 ${f(len)} 0 Q${f(len * 0.55)} 15 10 0Z" fill="#1c1230" stroke="#9b6bff" stroke-width="2"/><path d="M14 0 L${f(len * 0.9)} 0" stroke="#5a3d8a" stroke-width="1.4"/></g>`; }
                 for (let row = 0; row < 3; row++) for (let j = 0; j < 7; j++) {
@@ -1492,16 +1492,16 @@ export const Travel = (() => {
             rw += glow(D, "rtg", 800, 110, 700, "#ffd06b", 0.18);
             // a giant fallen feather drifting far off, and two distant islands of ruin hanging on chains
             rw += `<g data-k="bigfeather" opacity=".35"><path d="M1250 200 Q1360 300 1330 520 Q1320 600 1280 640 Q1250 590 1250 520 Q1210 330 1250 200Z" fill="#1c1230" stroke="#9b6bff" stroke-width="4"/><path d="M1258 210 Q1290 420 1282 630" stroke="#9b6bff" stroke-width="3" fill="none"/></g>`;
-            const island = (x, y, s2, k) => `<g data-k="${k}" transform="translate(${x} ${y}) scale(${s2})"><path d="M-160 0 L160 0 L110 60 L40 150 L-20 110 L-90 170 L-120 70Z" fill="#2a1f48" ${st(5)}/><path d="M-160 0 L160 0 L150 -16 L-150 -16Z" fill="${D.lin("isl" + k, [[0, "#efe6ff"], [1, "#b8a8d8"]])}" ${st(5)}/>
+            const island = (x: number, y: number, s2: number, k: string) => `<g data-k="${k}" transform="translate(${x} ${y}) scale(${s2})"><path d="M-160 0 L160 0 L110 60 L40 150 L-20 110 L-90 170 L-120 70Z" fill="#2a1f48" ${st(5)}/><path d="M-160 0 L160 0 L150 -16 L-150 -16Z" fill="${D.lin("isl" + k, [[0, "#efe6ff"], [1, "#b8a8d8"]])}" ${st(5)}/>
                 ${[-110, -40, 60, 120].map((cx, j) => j === 2 ? `<path d="M${cx - 14} -16 V-120 L${cx} -136 L${cx + 14} -120 V-16Z" fill="#e6dcf6" ${st(4)}/>` : `<rect x="${cx - 12}" y="${-16 - 60 - j * 14}" width="24" height="${60 + j * 14}" fill="#e6dcf6" ${st(4)}/><rect x="${cx - 16}" y="${-16 - 60 - j * 14 - 10}" width="32" height="10" fill="#e8c66a" ${st(3)}/>`).join("")}
                 <path d="M-120 -76 Q-30 -40 60 -100" fill="none" stroke="#e8c66a" stroke-width="4" stroke-dasharray="10 6"/>${[-60, 30].map(cx => `<path d="M${cx} 10 V-900" stroke="#c9902f" stroke-width="5" stroke-dasharray="14 8" opacity=".7"/>`).join("")}</g>`;
             rw += island(240, 340, 0.55, "isA") + island(1260, 300, 0.42, "isB");
-            const column = (x, y, s, broken) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-60 0 L60 0 L36 54 L-6 40 L-40 66Z" fill="#3a2f5a" ${st(4)}/><rect x="-26" y="-180" width="52" height="180" fill="${D.lin("mar" + x, [[0, "#e6dcf6"], [1, "#a898c8"]], 0, 0, 1, 0)}" ${st(5)}/>${[-14, 0, 14].map(dx => `<path d="M${dx} -170 V-10" stroke="#8a7cae" stroke-width="2.5"/>`).join("")}<rect x="-36" y="-14" width="72" height="16" fill="#e8c66a" ${st(4)}/>${broken ? `<path d="M-26 -180 L-10 -206 L4 -186 L26 -214 L26 -180Z" fill="#e6dcf6" ${st(4)}/>` : `<rect x="-38" y="-198" width="76" height="20" fill="#e6dcf6" ${st(5)}/>`}</g>`;
+            const column = (x: number, y: number, s: number, broken: boolean) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-60 0 L60 0 L36 54 L-6 40 L-40 66Z" fill="#3a2f5a" ${st(4)}/><rect x="-26" y="-180" width="52" height="180" fill="${D.lin("mar" + x, [[0, "#e6dcf6"], [1, "#a898c8"]], 0, 0, 1, 0)}" ${st(5)}/>${[-14, 0, 14].map(dx => `<path d="M${dx} -170 V-10" stroke="#8a7cae" stroke-width="2.5"/>`).join("")}<rect x="-36" y="-14" width="72" height="16" fill="#e8c66a" ${st(4)}/>${broken ? `<path d="M-26 -180 L-10 -206 L4 -186 L26 -214 L26 -180Z" fill="#e6dcf6" ${st(4)}/>` : `<rect x="-38" y="-198" width="76" height="20" fill="#e6dcf6" ${st(5)}/>`}</g>`;
             rw += `<g data-k="ruinsFar" opacity=".75">${column(220, 560, 0.7, true)}${column(1380, 520, 0.8, false)}${column(1100, 380, 0.45, true)}${column(460, 360, 0.4, false)}</g>`;
             rw += `<g data-k="plat"><path d="M500 780 L1100 780 L1040 860 L880 840 L760 900 L620 846 L540 870Z" fill="#3a2f5a" ${st(6)}/><rect x="500" y="752" width="600" height="32" rx="6" fill="${D.lin("plt", [[0, "#efe6ff"], [1, "#b8a8d8"]])}" ${st(6)}/>${Array.from({ length: 8 }, (_, i) => `<rect x="${514 + i * 72}" y="760" width="60" height="16" rx="3" fill="${i % 2 ? "#7a3cff" : "#e8c66a"}" opacity=".85"/>`).join("")}${column(560, 752, 0.55, true)}${column(1040, 752, 0.5, false)}</g>`;
             return { back: `<g data-k="voidsp">${sp}<g transform="translate(800 450)"><g data-k="bh">${bh}</g></g>${pin}${boom}</g><g data-k="prison" opacity="0" transform="translate(800 470)">${prison}</g>${tear}<g data-k="riftw" opacity="0">${rw}</g>`, front: "" };
         },
-        frame(t, s) {
+        frame(t: number, s) {
             const G = S.rift.geo, deg = 180 / Math.PI;
             for (let i = 0; i < 10; i++) s.setStyle("vt" + i, "opacity", 0.3 + 0.7 * Math.abs(Math.sin(t * 2 + i)));
             // ---- 1. the black hole, alive, then collapsing
@@ -1565,7 +1565,7 @@ export const Travel = (() => {
             // ---- 3. the prison in the nebula's heart
             const lurch = Math.sin(seg(t, 8.75, 9.2) * Math.PI) * 18;
             const py = 470 + Math.sin(t * 1.4) * 6 + lurch, psc = lerp(0.72, 1, seg(t, 4.5, 5.6, back));
-            const wp = (x, y) => [800 + x * psc, py + y * psc];
+            const wp = (x: number, y: number) => [800 + x * psc, py + y * psc];
             s.setStyle("prison", "opacity", seg(t, 4.5, 5.3) * (1 - seg(t, 11.8, 12.4)));
             s.set("prison", `translate(800 ${f(py)}) scale(${psc.toFixed(3)})`);
             const power = seg(t, 5.8, 9.4), fr = Math.max(0, t - 9.4), broke = t >= 9.4;
@@ -1660,7 +1660,7 @@ export const Travel = (() => {
             s.setStyle("voidsp", "opacity", there ? 0 : 1);
             s.setStyle("riftw", "opacity", there ? 1 : 0);
             if (!there) {
-                let cy = 450, cz, cr = 0;
+                let cy = 450, cz: number, cr = 0;
                 if (t < 3.95) { cz = lerp(1.02, 1.38, seg(t, 0, 3.7, inn)); cr = Math.sin(t * 0.8) * 1.5 + col * 4; }
                 else if (t < 9.4) { cz = t < 4.6 ? lerp(1.38, 0.96, seg(t, 3.95, 4.6, out)) : lerp(0.96, 1.2, seg(t, 4.6, 9.3)); cy = lerp(450, 470, seg(t, 3.95, 5.5)); }
                 else { cz = lerp(1.2, 1.0, seg(t, 9.4, 10.6, out)); cy = lerp(470, 330, seg(t, 9.6, 11.3)); }
@@ -1690,7 +1690,7 @@ export const Travel = (() => {
     // snowflakes have arms, rain splashes when it hits the ground, fireworks rise and burst.
     // ---------------------------------------------------------------------------------------------
     const sprites = new Map();
-    function glowSprite(c) {
+    function glowSprite(c: string) {
         if (sprites.has(c)) return sprites.get(c);
         const cv = document.createElement("canvas"); cv.width = cv.height = 64;
         const g = cv.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -1700,16 +1700,16 @@ export const Travel = (() => {
         return cv;
     }
     const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    function particles(cv) {
+    function particles(cv: HTMLCanvasElement) {
         const ctx = cv.getContext("2d"), list = [];
         let hole = 100;                    // particles spiralling into the rift's black hole vanish inside this radius
         const rockPts = () => Array.from({ length: 7 }, (_, j) => { const b = j / 7 * 6.283, q = rnd(0.7, 1.1); return [Math.cos(b) * q, Math.sin(b) * q]; });
         const P = (o) => list.push(Object.assign({ age: 0, rot: rnd(0, 6), vr: rnd(-6, 6), trail: null, floor: null }, o));
-        const emit = (kind, n, [x, y]) => {
+        const emit = (kind: string, n: number, [x, y]) => {
             for (let i = 0; i < n; i++) {
                 const a = rnd(0, Math.PI * 2), sp = rnd(120, 420);
                 const base = { kind, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 120, g: 500, life: rnd(0.8, 1.6), r: rnd(5, 11), c: "#fff" };
-                const pal = list => list[Math.floor(rnd(0, list.length))];
+                const pal = (list: string[]) => list[Math.floor(rnd(0, list.length))];
                 switch (kind) {
                     case "snow": P({ ...base, vx: rnd(-30, 30), vy: rnd(70, 150), g: 0, life: 8, r: rnd(3, 10), sw: rnd(0, 6) }); break;
                     case "wetsnow": P({ ...base, kind: "snow", vx: rnd(-50, 10), vy: rnd(260, 380), g: 0, life: rnd(1.6, 2.6), r: rnd(3, 8), sw: rnd(0, 6) }); break;
@@ -1766,7 +1766,7 @@ export const Travel = (() => {
             for (let j = 0; j < n; j++) { const b = (j / n) * Math.PI * 2, v = rnd(180, 340); list.push({ kind: "spark", x: p.x, y: p.y, vx: Math.cos(b) * v, vy: Math.sin(b) * v, g: 160, life: rnd(1, 1.5), age: 0, r: 2.6, rot: 0, vr: 0, c: j % 3 ? p.c : c2, trail: [] }); }
             list.push({ kind: "flare", x: p.x, y: p.y, vx: 0, vy: 0, g: 0, life: 0.4, age: 0, r: 120, rot: 0, vr: 0, c: p.c });
         };
-        const draw = (dt, M) => {
+        const draw = (dt: number, M: number[]) => {
             ctx.setTransform(1, 0, 0, 1, 0, 0);
             ctx.clearRect(0, 0, cv.width, cv.height);
             ctx.setTransform(M[0], M[1], M[2], M[3], M[4], M[5]);
@@ -1907,7 +1907,7 @@ export const Travel = (() => {
                 ctx.restore();
             }
         };
-        return { emit, draw, setHole: r => { hole = r; } };
+        return { emit, draw, setHole: (r: number) => { hole = r; } };
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -1915,7 +1915,7 @@ export const Travel = (() => {
     // ---------------------------------------------------------------------------------------------
     // a secret world without a scene of its own yet goes in by its parent world's (the way into it starts there)
     const KIN = { hollow: "squirrel", atlantis: "ocean", dunes: "desert", cave: "volcano" };
-    function arrive(c, from, to, look, { index = WORLDS.indexOf(to), total = 15 } = {}) {
+    function arrive(c, from: number, to, look, { index = WORLDS.indexOf(to), total = 15 } = {}) {
         const as = S[to] ? to : KIN[to] || "paper", w = typeof Worlds !== "undefined" && Worlds.byId[to];
         return perform(c, S[as], { id: to, from: SKY[from] || SKY[as] || SKY.paper, to: SKY[as] || SKY.paper, look, seed: WORLDS.indexOf(as) + 3,
             kicker: w && w.secret ? "Secret World" : `World ${index + 1} of ${total}`, title: w ? w.name : to });
@@ -1951,18 +1951,18 @@ export const Travel = (() => {
             set: (name, tr) => { if (k[name]) k[name].setAttribute("transform", tr); },
             setStyle: (name, prop, v) => { if (k[name]) k[name].style[prop] = String(v); },
             attr: (name, a, v) => { if (k[name]) k[name].setAttribute(a, String(v)); },
-            hero: (x, y, sc = 1, rot = 0, flip = 1, alpha = 1, sq = 1) => {
+            hero: (x: number, y: number, sc = 1, rot = 0, flip = 1, alpha = 1, sq = 1) => {
                 k.hero.setAttribute("transform", `translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${(sc * flip * (2 - sq)).toFixed(3)} ${(sc * sq).toFixed(3)}) translate(-120 -216)`);
                 k.hero.style.opacity = String(alpha);
             },
-            shadow: (x, y, size = 1, a = 0.25) => { k.hshadow.setAttribute("transform", `translate(${f(x)} ${f(y)}) scale(${Math.max(0.05, size).toFixed(3)})`); k.hshadow.style.opacity = String(Math.max(0, a)); },
+            shadow: (x: number, y: number, size = 1, a = 0.25) => { k.hshadow.setAttribute("transform", `translate(${f(x)} ${f(y)}) scale(${Math.max(0.05, size).toFixed(3)})`); k.hshadow.style.opacity = String(Math.max(0, a)); },
             cam: (x, y, z = 1, r = 0) => Object.assign(cam, { x, y, z, r }),
             shake: px => { shake = Math.max(shake, px); },
-            flash: (col, a) => { flashC = col; flash = Math.max(flash, a); },
-            emit: (kind, n, at) => fx.emit(kind, n, at),
-            once: key => (seen.has(key) ? true : (seen.add(key), false)),
-            hole: r => fx.setHole(r),
-            say: text => { if (cap.textContent === text) return; cap.classList.remove("in"); cap.textContent = text; if (text) { void cap.offsetWidth; cap.classList.add("in"); } },
+            flash: (col: string, a) => { flashC = col; flash = Math.max(flash, a); },
+            emit: (kind: string, n: number, at) => fx.emit(kind, n, at),
+            once: (key) => (seen.has(key) ? true : (seen.add(key), false)),
+            hole: (r: number) => fx.setHole(r),
+            say: (text: string) => { if (cap.textContent === text) return; cap.classList.remove("in"); cap.textContent = text; if (text) { void cap.offsetWidth; cap.classList.add("in"); } },
             // how far across the screen reaches, in the scene's units, at zoom 1 (a phone sees a narrow slice)
             get span() { return Math.min(W, H * innerWidth / innerHeight); },
             tone: o => { if (!stillMode && typeof Sound !== "undefined") Sound.tone(o); },     // (a still scene would play them all at once)
@@ -2010,7 +2010,7 @@ export const Travel = (() => {
         let last = t0;
         const pace = U.pacer(60);
         await new Promise<any>((done: any) => {
-            const tick = now => {
+            const tick = (now: number) => {
                 if (c.skipped || !el.isConnected) return done();
                 if (!pace(now)) { requestAnimationFrame(tick); return; }
                 const t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000);

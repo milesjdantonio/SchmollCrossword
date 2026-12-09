@@ -1,7 +1,7 @@
 // Puts the production site together (after `vite build` has made .islands/):
 //   - the game's files from web/, with every script minified (top-level names are kept, so they still see each other),
 //   - one minified stylesheet in place of the page's two dozen,
-//   - the React bundle,
+//   - the React bundle, and the licence notices of the libraries inside the bundles (third-party-licences.txt),
 //   - then web-build/build.mjs names everything by its content, as for the old site (the service worker and the
 //     host's caching rules rely on that).
 // Usage: node scripts/assemble.mjs [--no-media]   (--no-media skips the audio, for quick checks)
@@ -11,7 +11,8 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "../../web-build/build.mjs";
-import { LAZY_PORTED, PLAIN_PORTED, PORTED, SLOTS, rewritePage, slotName, stylesheets } from "./page.mjs";
+import { notices } from "./licences.mjs";
+import { LAZY_PORTED, PLAIN_PORTED, PORTED, joinSlots, rewritePage, stylesheets } from "./page.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FRONTEND = resolve(HERE, "..");
@@ -36,7 +37,9 @@ const stage = mkdtempSync(join(tmpdir(), "schmoll-stage-"));
 try {
     cpSync(WEB, stage, { recursive: true, filter: src => !(noMedia && basename(src) === "audio" && dirname(src) === WEB) });
     for (const path of PORTED) rmSync(join(stage, path));
-    for (const [src, line] of Object.entries(SLOTS)) writeFileSync(join(stage, slotName(src)), line);
+    // the one-line starts that took the old files' places, joined where they follow each other
+    const slots = joinSlots(rewritePage(readFileSync(join(stage, "index.html"), "utf8"), { entry: "js/islands.js", css: "css/site.css" }));
+    for (const [path, lines] of Object.entries(slots.files)) writeFileSync(join(stage, path), lines);
 
     // typed, but still plain scripts: only the types come off (no tsconfig, so nothing turns them strict)
     for (const [path, from] of Object.entries(PLAIN_PORTED)) {
@@ -65,7 +68,12 @@ try {
     for (const [path, built] of Object.entries(LAZY_PORTED)) cpSync(join(ISLANDS, built), join(stage, path));
     // loaded by this plain name, only when switched on (src/rendering/particles/switch.ts)
     cpSync(join(ISLANDS, "particles-pixi.js"), join(stage, "js", "particles-pixi.js"));
-    writeFileSync(join(stage, "index.html"), rewritePage(page, { entry: "js/islands.js", css: "css/site.css" }));
+    writeFileSync(join(stage, "index.html"), slots.page);
+
+    // one list from each of the builds in package.json's "build"
+    const libraries = ["production", "particles", "story", "travel", "heist"]
+        .flatMap(mode => JSON.parse(readFileSync(join(ISLANDS, `libraries-${mode}.json`), "utf8")));
+    writeFileSync(join(stage, "third-party-licences.txt"), notices(libraries));
 
     const names = build(stage, OUT);
     console.log(`assembled ${names.size} files into dist/ (${sheets.length} stylesheets in one; scripts ${kb(before)} -> ${kb(after)})${noMedia ? ", without audio" : ""}`);

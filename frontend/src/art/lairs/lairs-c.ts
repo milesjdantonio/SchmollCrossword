@@ -5,12 +5,12 @@ import { Lairs, lairFlicker } from "./lairs";
 
 // ---- The Sphinx: a roofless hall of riddles at night, a great hourglass running ----
 // (the flame in a fire bowl, and a tablet of riddles hanging in the air)
-const lairBowlFire = (x, t, delay) => ({ move: "flame", at: [x, 692], box: [-130, -190, 130, 60], t, delay, paint(k) {
+const lairBowlFire = (x: number, t: number, delay: number) => ({ move: "flame", at: [x, 692], box: [-130, -190, 130, 60], t, delay, paint(k) {
     k.glow(0, -40, 125, "#ff9a2e", 0.55);
     k.path("M-38 0C-50 -52 -12 -44 -12 -94C6 -64 12 -52 10 -38C22 -44 26 -64 26 -64C52 -34 44 -8 38 0Z", k.lin([[0, "#ff6a1f"], [1, "#ffd23f"]]));
     k.path("M-18 0C-24 -26 0 -24 -2 -50C22 -28 22 -8 16 0Z", "#fff2a8");
 } });
-const lairTablet = (x, y, turn, letter, t, delay) => ({ move: "bob", at: [x, y], box: [-90, -90, 90, 90], t, a: 13, delay, paint: k => k.at(0, 0, () => { k.glow(0, 0, 86, "#ffd878", 0.35); k.path("M-34 -44L30 -48L38 40L-32 46Z", k.lin([[0, "#f0cc84"], [1, "#a8743c"]]), { stroke: "#5a3814", "stroke-width": 4 }); k.text(2, 18, letter, 54, "#4a2c10"); }, { r: turn, s: 0.85 }) });
+const lairTablet = (x: number, y: number, turn: number, letter: string, t: number, delay: number) => ({ move: "bob", at: [x, y], box: [-90, -90, 90, 90], t, a: 13, delay, paint: k => k.at(0, 0, () => { k.glow(0, 0, 86, "#ffd878", 0.35); k.path("M-34 -44L30 -48L38 40L-32 46Z", k.lin([[0, "#f0cc84"], [1, "#a8743c"]]), { stroke: "#5a3814", "stroke-width": 4 }); k.text(2, 18, letter, 54, "#4a2c10"); }, { r: turn, s: 0.85 }) });
 Lairs.register("desert", {
     back(k) {
         const r = k.r;
@@ -23,20 +23,20 @@ Lairs.register("desert", {
         for (let i = 0; i < 48; i++) k.at(1200, 330, () => k.poly([[-7, -276], [0, -276 - (i % 2 ? 42 : 88)], [7, -276]], "#d8962c", { opacity: 0.75 }), { r: i * 7.5 });
         k.circle(1200, 330, 172, "none", { stroke: "#8a4e14", "stroke-width": 5, opacity: 0.7 });
         // questions written in the stars
-        const mark = (x, y, s) => k.at(x, y, () => { const pts = [[-28, -34], [-6, -52], [24, -44], [32, -18], [12, 0], [0, 18], [0, 36]]; k.line("M" + pts.map(p => p.join(" ")).join("L"), "#c8d4ff", 2, { opacity: 0.5 }); pts.forEach(([a, b]) => k.glint(a, b, 8, "#fff")); k.glint(0, 62, 11, "#fff"); }, { s });
+        const mark = (x: number, y: number, s: number) => k.at(x, y, () => { const pts = [[-28, -34], [-6, -52], [24, -44], [32, -18], [12, 0], [0, 18], [0, 36]]; k.line("M" + pts.map(p => p.join(" ")).join("L"), "#c8d4ff", 2, { opacity: 0.5 }); pts.forEach(([a, b]) => k.glint(a, b, 8, "#fff")); k.glint(0, 62, 11, "#fff"); }, { s });
         mark(520, 150, 1.2); mark(840, 220, 0.8); mark(270, 90, 0.7);
         // pyramids and dunes beyond the hall
         [[640, 280, 250], [900, 200, 360], [420, 190, 420]].forEach(([x, w, y]) => { k.poly([[x - w, 760], [x, 760 - w * 1.05], [x + w, 760]], "#3a2250"); k.poly([[x, 760 - w * 1.05], [x + w, 760], [x + w * 0.25, 760]], "#241438"); });
         k.ridge(720, 26, 8, "#4a2a48", { smooth: true });
         // the columns, near and tall, cut with signs
-        const sign = (x, y, i) => k.at(x, y, () => { const g = { stroke: "#4a2c10", "stroke-width": 5 };
+        const sign = (x: number, y: number, i: number) => k.at(x, y, () => { const g = { stroke: "#4a2c10", "stroke-width": 5 };
             if (i % 6 === 0) { k.path("M-16 0Q0 -17 16 0Q0 17 -16 0Z", "none", g); k.circle(0, 0, 5, "#4a2c10"); }
             else if (i % 6 === 1) k.line("M-16 -10l8 8l8 -8l8 8l8 -8M-16 8l8 8l8 -8l8 8l8 -8", "#4a2c10", 4.5);
             else if (i % 6 === 2) { k.circle(0, -8, 9, "none", g); k.line("M0 1V19M-12 7H12", "#4a2c10", 5); }
             else if (i % 6 === 3) k.line("M-14 16C-14 -4 14 8 12 -10C10 -22 -8 -18 -6 -8", "#4a2c10", 5);
             else if (i % 6 === 4) k.line("M-14 14V-8L0 -18L14 -8V14M-5 14V0H5V14", "#4a2c10", 4.5);
             else k.line("M-15 12Q-4 -20 4 -2L16 -16M-8 12H14", "#4a2c10", 5); });
-        const column = (x, w, top, tone) => {
+        const column = (x: number, w: number, top: number, tone: string[]) => {
             const body = k.lin([[0, tone[0]], [0.35, tone[1]], [1, tone[2]]], 0, 0, 1, 0);
             k.rect(x - w / 2, top, w, 960 - top, body);
             for (let i = -1; i <= 1; i++) k.line(`M${x + i * w * 0.28} ${top + 60}V900`, tone[2], 4, { opacity: 0.55 });
@@ -49,7 +49,7 @@ Lairs.register("desert", {
         column(420, 56, 360, ["#8a6440", "#a87e50", "#4a3028"]); column(700, 40, 440, ["#6a4c40", "#80603e", "#3a2630"]);
         column(62, 122, 190, ["#d8a860", "#f0c880", "#6a4420"]); column(1545, 112, 150, ["#c8904c", "#e8b868", "#58341c"]);
         // two seated cats of stone keeping the way
-        const cat = (x, flip) => k.group(`translate(${x} 800) scale(${flip} 1)`, () => { k.path("M-76 0L-70 -26H-48C-62 -96 -30 -128 -6 -140C-20 -158 -22 -190 -14 -216L6 -194Q20 -200 34 -194L54 -218C62 -186 56 -160 42 -142C66 -122 62 -60 56 -26H88L92 0Z", k.lin([[0, "#4a4a6a"], [1, "#16162c"]]), { stroke: "#c89a50", "stroke-width": 3 }); [4, 36].forEach(e => k.oval(e, -170, 6, 4, "#ffd23f")); k.line("M-8 -134Q20 -116 44 -134", "#c89a50", 8); k.circle(18, -118, 8, "#c89a50"); });
+        const cat = (x: number, flip: number) => k.group(`translate(${x} 800) scale(${flip} 1)`, () => { k.path("M-76 0L-70 -26H-48C-62 -96 -30 -128 -6 -140C-20 -158 -22 -190 -14 -216L6 -194Q20 -200 34 -194L54 -218C62 -186 56 -160 42 -142C66 -122 62 -60 56 -26H88L92 0Z", k.lin([[0, "#4a4a6a"], [1, "#16162c"]]), { stroke: "#c89a50", "stroke-width": 3 }); [4, 36].forEach(e => k.oval(e, -170, 6, 4, "#ffd23f")); k.line("M-8 -134Q20 -116 44 -134", "#c89a50", 8); k.circle(18, -118, 8, "#c89a50"); });
         cat(205, 1); cat(1410, -1);
         // the hourglass, running
         k.at(318, 556, () => {
@@ -64,7 +64,7 @@ Lairs.register("desert", {
         });
         // the floor, laid out as a crossword
         k.rect(-120, 800, 1840, 220, k.lin([[0, "#b8804a"], [1, "#4a2a18"]]));
-        for (let row = 0; row < 4; row++) { const y0 = 800 + row * 22 + row * row * 5, y1 = 800 + (row + 1) * 22 + (row + 1) * (row + 1) * 5; for (let i = -12; i < 12; i++) { const f = (v, j) => 800 + j * 112 * (1 + (v - 800) / 170); const black = (i * 5 + row * 3 + 100) % 7 === 0; k.poly([[f(y0, i), y0], [f(y0, i + 1), y0], [f(y1, i + 1), y1], [f(y1, i), y1]], black ? "#2a1810" : "none", { stroke: "#6a421e", "stroke-width": 3 }); if (!black && (i + row * 4 + 80) % 9 === 0) k.text((f(y0, i) + f(y1, i + 1)) / 2, y1 - 5, k.pick("RIDDLESAND".split("")), (y1 - y0) * 0.85, "#3a2010", { opacity: 0.75 }); } }
+        for (let row = 0; row < 4; row++) { const y0 = 800 + row * 22 + row * row * 5, y1 = 800 + (row + 1) * 22 + (row + 1) * (row + 1) * 5; for (let i = -12; i < 12; i++) { const f = (v: number, j: number) => 800 + j * 112 * (1 + (v - 800) / 170); const black = (i * 5 + row * 3 + 100) % 7 === 0; k.poly([[f(y0, i), y0], [f(y0, i + 1), y0], [f(y1, i + 1), y1], [f(y1, i), y1]], black ? "#2a1810" : "none", { stroke: "#6a421e", "stroke-width": 3 }); if (!black && (i + row * 4 + 80) % 9 === 0) k.text((f(y0, i) + f(y1, i + 1)) / 2, y1 - 5, k.pick("RIDDLESAND".split("")), (y1 - y0) * 0.85, "#3a2010", { opacity: 0.75 }); } }
         k.line("M-100 800H1700", "#e8bc70", 6);
         // sand drifted in
         [[60, 330], [1560, 300], [700, 200]].forEach(([x, w]) => k.path(`M${x - w} 920Q${x - w * 0.3} ${820 + r(-14, 20)} ${x} ${830 + r(-14, 20)}Q${x + w * 0.4} 830 ${x + w} 920Z`, k.lin([[0, "#e8b868"], [1, "#8a5828"]])));
@@ -79,10 +79,10 @@ Lairs.register("desert", {
 });
 
 // ---- The Ringmaster: the centre ring under the big top, every light on you ----
-const lairTrapeze = (x, y, t, delay) => ({ move: "swing", at: [x, -80], box: [-70, 0, 70, y + 96], t, a: 5, delay, paint(k) { k.line(`M-46 0V${y + 80}M46 0V${y + 80}`, "#f0dcb8", 3.5); k.line(`M-58 ${y + 80}H58`, "#ffd23f", 11); } });
-const lairBalloon = (x, y, c, t, delay) => ({ move: "bob", at: [x, y], box: [-40, -48, 40, 164], t, a: 15, delay, paint(k) { k.line("M0 42q-18 40 6 76t-4 40", "#e8d4b0", 2, { opacity: 0.8 }); k.oval(0, 0, 33, 42, c); k.poly([[-7, 48], [7, 48], [0, 38]], c); k.oval(-12, -15, 7, 12, "#fff", { opacity: 0.55 }); } });
-const lairSpot = (x, turn, color, t, delay) => ({ move: "swing", at: [x, -80], box: x < 800 ? [-60, 0, 900, 1000] : [-760, 0, 60, 1060], t, a: 7, delay, soft: true, paint: k => k.shaft(0, 0, turn, 1150, 46, 370, color, 0.34) });
-const lairBulbs = (half, t, delay) => ({ move: "blink2", at: [800, 560], box: [-850, -34, 850, 64], t, delay, soft: true, paint(k) {
+const lairTrapeze = (x: number, y: number, t: number, delay: number) => ({ move: "swing", at: [x, -80], box: [-70, 0, 70, y + 96], t, a: 5, delay, paint(k) { k.line(`M-46 0V${y + 80}M46 0V${y + 80}`, "#f0dcb8", 3.5); k.line(`M-58 ${y + 80}H58`, "#ffd23f", 11); } });
+const lairBalloon = (x: number, y: number, c: string, t: number, delay: number) => ({ move: "bob", at: [x, y], box: [-40, -48, 40, 164], t, a: 15, delay, paint(k) { k.line("M0 42q-18 40 6 76t-4 40", "#e8d4b0", 2, { opacity: 0.8 }); k.oval(0, 0, 33, 42, c); k.poly([[-7, 48], [7, 48], [0, 38]], c); k.oval(-12, -15, 7, 12, "#fff", { opacity: 0.55 }); } });
+const lairSpot = (x: number, turn: number, color: string, t: number, delay: number) => ({ move: "swing", at: [x, -80], box: x < 800 ? [-60, 0, 900, 1000] : [-760, 0, 60, 1060], t, a: 7, delay, soft: true, paint: k => k.shaft(0, 0, turn, 1150, 46, 370, color, 0.34) });
+const lairBulbs = (half: number, t: number, delay: number) => ({ move: "blink2", at: [800, 560], box: [-850, -34, 850, 64], t, delay, soft: true, paint(k) {
     for (let x = -40 + half * 54; x <= 1660; x += 108) { const y = 548 + Math.sin(((x + 120) / 1840) * Math.PI) * 33; k.glow(x - 800, y - 560, 24, "#ffd878", 0.95); k.circle(x - 800, y - 560, 4.5, "#fffbe8"); }
 } });
 Lairs.register("carnival", {
@@ -129,8 +129,8 @@ Lairs.register("carnival", {
 
 // ---- Glitch: inside the broken machine, the picture tearing itself apart ----
 // (an invader, marching; and a row of hearts, one lost)
-const lairBug = (k, x, y, p, c) => ["0010000100", "0001001000", "0011111100", "0110110110", "1111111111", "1011111101", "1010000101", "0001001000"].forEach((row, j) => [...row].forEach((b, i) => { if (b === "1") k.rect(x + i * p, y + j * p, p + 0.5, p + 0.5, c); }));
-const lairMarch = (x, y, p, c, a, t, delay) => ({ move: "march", at: [x, y], box: [0, 0, p * 11, p * 9], t, a, delay, paint: k => lairBug(k, 0, 0, p, c) });
+const lairBug = (k, x: number, y: number, p: number, c: string) => ["0010000100", "0001001000", "0011111100", "0110110110", "1111111111", "1011111101", "1010000101", "0001001000"].forEach((row, j) => [...row].forEach((b, i) => { if (b === "1") k.rect(x + i * p, y + j * p, p + 0.5, p + 0.5, c); }));
+const lairMarch = (x: number, y: number, p: number, c: string, a: number, t: number, delay: number) => ({ move: "march", at: [x, y], box: [0, 0, p * 11, p * 9], t, a, delay, paint: (k) => lairBug(k, 0, 0, p, c) });
 const lairHearts = k => [0, 60, 120].forEach(dx => ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"].forEach((row, j) => [...row].forEach((b, i) => { if (b === "1") k.rect(dx + i * 8, j * 8, 8.5, 8.5, dx < 120 ? "#ff3a7a" : "#3a1a4a"); })));
 Lairs.register("arcade", {
     back(k) {
@@ -148,7 +148,7 @@ Lairs.register("arcade", {
         [772, 790, 816, 850, 896].forEach(y => k.line(`M-100 ${y}H1700`, "#8a2aff", 2.5, { opacity: 0.8 }));
         k.each(34, () => { let x = r(-60, 1660), y = r(782, 890), d = `M${k.n(x)} ${k.n(y)}`; for (let i = 0; i < 3; i++) { const run = r(24, 90) * (r() > 0.5 ? 1 : -1); x += run; d += `H${k.n(x)}`; y += r(6, 22); d += `L${k.n(x + 12)} ${k.n(y)}`; x += 12; } const c = k.pick(["#2bf0ff", "#ff2bd6", "#7dff6b"]); k.line(d, c, 3, { opacity: 0.75 }); k.circle(x, y, 5, c); });
         // broken cabinets, their screens spilling
-        const cabinet = (x, y, s, turn, body, word, screen) => k.at(x, y, () => {
+        const cabinet = (x: number, y: number, s: number, turn: number, body: string, word: string, screen: string) => k.at(x, y, () => {
             k.path("M-96 220V-120L-66 -222H88L96 -120L60 -62L96 -34V220Z", body, { stroke: "#02000a", "stroke-width": 8 });
             k.rect(-70, -208, 150, 46, "#ffd23f", { rx: 6 }); k.text(5, -173, "ARCADE", 30, "#3a0d6b");
             k.path("M-80 -146H66L52 -66H-80Z", "#02000a", { stroke: screen, "stroke-width": 6 }); k.text(-10, -92, word, 40, screen);
@@ -160,7 +160,7 @@ Lairs.register("arcade", {
         // the high scores, ruined
         k.at(340, 235, () => { k.rect(-180, -108, 360, 216, "#0a0420", { stroke: "#2bf0ff", "stroke-width": 6, rx: 10 }); k.text(0, -62, "HIGH SC0RE", 38, "#ffd23f"); ["1ST  ######", "2ND  W%RD$", "3RD  --!--", "YOU  000000"].forEach((t, i) => k.text(0, -16 + i * 34, t, 28, ["#7dff6b", "#ff2bd6", "#2bf0ff", "#fff"][i])); k.line("M-186 22H196", "#ff2bd6", 7, { opacity: 0.7 }); }, { r: -5 });
         // invaders
-        const bug = (x, y, p, c) => lairBug(k, x, y, p, c);
+        const bug = (x: number, y: number, p: number, c: string) => lairBug(k, x, y, p, c);
         bug(900, 640, 5, "#ffd23f");
         // scan lines over all of it
         for (let y = 0; y < 900; y += 8) k.rect(-100, y, 1800, 2.4, "#000", { opacity: 0.2 });
@@ -175,18 +175,18 @@ Lairs.register("arcade", {
 
 // ---- Mega Unit X: the floor of the factory, where the page goes into the shredder line by line ----
 // (a gear, turning: t seconds a turn, negative the other way; a crusher; a gauge's needle)
-const lairGear = (x, y, R, teeth, body, edge, t) => ({ move: "spin", at: [x, y], box: [-R * 1.22, -R * 1.22, R * 1.22, R * 1.22], t, paint(k) {
+const lairGear = (x: number, y: number, R: number, teeth: number, body: string, edge: string, t: number) => ({ move: "spin", at: [x, y], box: [-R * 1.22, -R * 1.22, R * 1.22, R * 1.22], t, paint(k) {
     let d = "";
     for (let i = 0; i < teeth * 4; i++) { const a = (i / (teeth * 4)) * Math.PI * 2, f = i % 4 < 2 ? 1.16 : 0.96; d += (i ? "L" : "M") + `${k.n(Math.cos(a) * R * f)} ${k.n(Math.sin(a) * R * f)}`; }
     k.path(d + "Z", body, { stroke: edge, "stroke-width": 5 }); k.circle(0, 0, R * 0.7, "none", { stroke: edge, "stroke-width": 7, opacity: 0.6 });
     for (let i = 0; i < 6; i++) k.at(0, 0, () => k.oval(0, -R * 0.46, R * 0.13, R * 0.18, "#10151f"), { r: i * 60 });
     k.circle(0, 0, R * 0.18, edge); k.circle(0, 0, R * 0.08, "#10151f");
 } });
-const lairCrusher = (x, y, t, delay) => ({ move: "slam", at: [x, y], box: [-72, -330, 72, 50], t, a: 64, delay, paint(k) {
+const lairCrusher = (x: number, y: number, t: number, delay: number) => ({ move: "slam", at: [x, y], box: [-72, -330, 72, 50], t, a: 64, delay, paint(k) {
     k.rect(-22, -330, 44, 330, "#8a98ac", { stroke: "#0a0e16", "stroke-width": 6 }); k.rect(-66, 0, 132, 44, "#54627c", { stroke: "#0a0e16", "stroke-width": 7, rx: 6 });
     for (let i = -56; i < 50; i += 30) k.poly([[i, 4], [i + 15, 4], [i + 3, 40], [i - 12, 40]], "#ffc22a");
 } });
-const lairNeedle = (x, y, t, delay) => ({ move: "swing", at: [x, y], box: [-30, -30, 30, 8], t, a: 38, delay, paint(k) { k.line("M0 0V-24", "#e2483c", 5); k.circle(0, 0, 5, "#222a38"); } });
+const lairNeedle = (x: number, y: number, t: number, delay: number) => ({ move: "swing", at: [x, y], box: [-30, -30, 30, 8], t, a: 38, delay, paint(k) { k.line("M0 0V-24", "#e2483c", 5); k.circle(0, 0, 5, "#222a38"); } });
 Lairs.register("robot", {
     back(k) {
         const r = k.r;
@@ -197,7 +197,7 @@ Lairs.register("robot", {
         [[560, 330], [760, 330]].forEach(([x, y]) => { k.rect(x - 78, y - 120, 156, 240, k.lin([[0, "#5a1c14"], [1, "#ff9a2e"]]), { stroke: "#0a0e16", "stroke-width": 14, rx: 8 }); k.line(`M${x} ${y - 120}v240M${x - 78} ${y - 38}h156M${x - 78} ${y + 44}h156`, "#0a0e16", 8); });
         // great gears
         // pipes with their gauges
-        const pipe = (d, w, c) => { k.line(d, "#0a0e16", w + 10); k.line(d, c, w); k.line(d, "#fff", w * 0.16, { opacity: 0.3, transform: `translate(0 ${-w * 0.22})` }); };
+        const pipe = (d: string, w: number, c: string) => { k.line(d, "#0a0e16", w + 10); k.line(d, c, w); k.line(d, "#fff", w * 0.16, { opacity: 0.3, transform: `translate(0 ${-w * 0.22})` }); };
         pipe("M-100 520H150Q196 520 196 566V800", 42, "#54627c"); pipe("M-100 82H430Q480 82 480 130V200", 28, "#8a5a38"); pipe("M1700 430H1530Q1488 430 1488 476V800", 36, "#54627c"); pipe("M1700 290H1560", 24, "#8a5a38");
         [[196, 640], [1488, 570], [480, 214]].forEach(([x, y]) => { k.circle(x, y, 36, "#e8ecf4", { stroke: "#c89a50", "stroke-width": 9 }); for (let i = -4; i <= 4; i++) k.at(x, y, () => k.line("M0 -26V-19", "#222a38", 3), { r: i * 28 }); k.circle(x, y, 5, "#222a38"); });
         // the shredder
@@ -235,8 +235,8 @@ Lairs.register("robot", {
 // ---- The Phantom Librarian: stacks that bend over you, a page bound into a book read backwards ----
 const LAIR_CANDLES = [[470, 756, 1], [920, 760, 0.9], [1010, 790, 0.7], [300, 790, 0.8], [1480, 640, 0.75], [180, 700, 0.6]];
 // (a candle's flame, and a book flying like a bird)
-const lairCandle = ([x, y, s], i) => ({ move: "flame", at: [x, y - 26 * s], box: [-80 * s, -105 * s, 80 * s, 55 * s], t: 0.8 + (i % 3) * 0.17, delay: -i * 0.3, paint: k => k.at(0, 26 * s, () => { k.glow(0, -44, 78, "#ffb858", 0.7); k.path("M0 -66Q17 -40 0 -28Q-17 -40 0 -66Z", "#ffd23f"); k.path("M0 -52Q8 -38 0 -31Q-8 -38 0 -52Z", "#fff8d8"); }, { s }) });
-const lairBook = (x, y, s, turn, c, t, delay) => ({ move: "flap", at: [x, y], box: [-110 * s, -75 * s, 110 * s, 65 * s], t, a: 12, delay, paint: k => k.at(0, 0, () => {
+const lairCandle = ([x, y, s], i: number) => ({ move: "flame", at: [x, y - 26 * s], box: [-80 * s, -105 * s, 80 * s, 55 * s], t: 0.8 + (i % 3) * 0.17, delay: -i * 0.3, paint: k => k.at(0, 26 * s, () => { k.glow(0, -44, 78, "#ffb858", 0.7); k.path("M0 -66Q17 -40 0 -28Q-17 -40 0 -66Z", "#ffd23f"); k.path("M0 -52Q8 -38 0 -31Q-8 -38 0 -52Z", "#fff8d8"); }, { s }) });
+const lairBook = (x: number, y: number, s: number, turn: number, c: string, t: number, delay: number) => ({ move: "flap", at: [x, y], box: [-110 * s, -75 * s, 110 * s, 65 * s], t, a: 12, delay, paint: k => k.at(0, 0, () => {
     k.path("M0 10Q-46 -50 -96 -22L-84 10Q-44 -8 0 30Q44 -8 84 10L96 -22Q46 -50 0 10Z", c, { stroke: "#0c0714", "stroke-width": 4 }); k.path("M0 6Q-44 -56 -88 -32L-80 -2Q-42 -22 0 20Q42 -22 80 -2L88 -32Q44 -56 0 6Z", "#efe8d4");
     for (let i = 1; i < 4; i++) k.line(`M-70 ${-24 + i * 6}Q-42 ${-36 + i * 8} -12 ${-6 + i * 5}M70 ${-24 + i * 6}Q42 ${-36 + i * 8} 12 ${-6 + i * 5}`, "#7a6a8a", 2);
 }, { s, r: turn }) });
@@ -255,7 +255,7 @@ Lairs.register("library", {
         k.each(40, () => k.circle(r(990, 1390), r(120, 600), r(1, 2.4), "#fff", { opacity: 0.8 }));
         // the stacks: tall cases bending in toward the middle
         const books = ["#7a2438", "#2c5a6a", "#6a5224", "#4a2c72", "#245c40", "#8a4a24", "#5a1c52"];
-        const shelves = (x0, x1, yTop, step, count, lean, upside = false) => {
+        const shelves = (x0: number, x1: number, yTop: number, step: number, count: number, lean: number, upside = false) => {
             for (let row = 0; row < count; row++) {
                 const base = yTop + row * step;
                 let x = x0;

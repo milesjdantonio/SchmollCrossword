@@ -158,7 +158,7 @@
         // the sea's own texture: slow swirls of colour
         for (let i = 0; i < 2600; i++) { const x = R() * W, y = SKY_EDGE + R() * (H - SKY_EDGE), n = noise(x / 300, y / 300); g.fillStyle = n > 0.55 ? "rgba(255,255,255,.035)" : "rgba(10,30,50,.05)"; g.beginPath(); g.ellipse(x, y, 30 + R() * 60, 10 + R() * 20, n * 3, 0, TAU); g.fill(); }
         // compass lines across the water, from the rose in the south-east and one in the west (an old sea chart)
-        for (const [cx, cy] of [[2470, 2560], [70, 2080]]) { g.strokeStyle = "rgba(255,240,210,.16)"; g.lineWidth = 1.6; for (let k = 0; k < 32; k++) { const a = k / 32 * TAU; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * 3600, cy + Math.sin(a) * 3600); g.stroke(); } }
+        for (const [cx, cy] of [[2470, 2560], [70, 2080]]) { g.strokeStyle = "rgba(255,240,210,.07)"; g.lineWidth = 1.2; for (let k = 0; k < 16; k++) { const a = k / 16 * TAU; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * 3600, cy + Math.sin(a) * 3600); g.stroke(); } }
         // the coast's contour lines, rippling out from every shore
         for (const [d, a, dash] of [[22, 0.55, null], [44, 0.35, null], [72, 0.25, [10, 10]], [108, 0.16, [4, 12]]]) {
             g.strokeStyle = `rgba(235,250,250,${a})`; g.lineWidth = 2.2; g.setLineDash(dash || []);

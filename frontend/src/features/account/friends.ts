@@ -50,6 +50,16 @@ export async function look(wanted: string[]): Promise<{ code?: string; friends?:
   return said;
 }
 
+/** Retires your code and gives the next one. */
+export async function newCode(): Promise<string> {
+  const reply = await fetch("/api/friends/new-code", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ player: Leaderboard.playerId() }),
+  });
+  if (!reply.ok) throw new Error("the code wasn't changed");
+  return ((await reply.json()) as { code?: string }).code ?? "";
+}
+
 /** Checks a code and adds it; resolves to their name ("" if they haven't posted yet). */
 export async function add(typed: string): Promise<string> {
   const code = tidy(typed);

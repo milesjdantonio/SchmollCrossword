@@ -484,7 +484,7 @@ export function startPuzzleScreen() {
           return css;
       };
       let css = "";
-      for (const sheet of document.styleSheets) { try { if (sheet.href && /play\.css/.test(sheet.href)) css += copy(sheet.cssRules); } catch (err) { /* not readable */ } }
+      for (const sheet of document.styleSheets) { try { css += copy(sheet.cssRules); } catch (err) { /* not readable */ } }
       const sheet = new CSSStyleSheet();
       sheet.replaceSync(css + ".warm-play{position:fixed;inset:0;z-index:2147483000;opacity:.004;pointer-events:none;overflow:hidden}");
       document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];

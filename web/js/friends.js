@@ -50,6 +50,21 @@ const Friends = (() => {
         draw();
     }
 
+    // retire the code and take the next one
+    async function renew() {
+        const ok = await U.ask({ title: "New Friend Code?", text: "Your old code and invite links stop working. People who added you stop seeing your scores until you send them the new one.", yes: "New Code", no: "Keep" });
+        if (!ok) return;
+        try {
+            const r = await fetch("/api/friends/new-code", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ player: Leaderboard.playerId() }) });
+            if (!r.ok) throw new Error();
+            mine = (await r.json()).code || "";
+        } catch (err) {
+            FX.toast({ icon: "⚠️", kicker: "FRIENDS", title: "Code Not Changed", text: "Couldn't reach the server. Try again later.", ms: 3600 });
+            return;
+        }
+        draw();
+    }
+
     const link = code => `${location.origin}/?friend=${code}`;
     async function copy(code, button) {
         if (navigator.share && U.touch()) {
@@ -87,7 +102,8 @@ const Friends = (() => {
         return U.el("div", { class: "fr-mine" },
             U.el("div", {}, U.el("span", { class: "fr-label", text: "Your Code" }), U.el("b", { class: "fr-code", text: code ? pretty(code) : "…" })),
             button,
-            U.el("p", { class: "fr-small", text: "Anyone with your code can see the scores you post." }));
+            U.el("p", { class: "fr-small" }, "Anyone with your code can see the scores you post. ",
+                code ? U.el("button", { type: "button", class: "link-btn fr-renew", text: "New Code", onclick: renew }) : null));
     }
 
     function addForm() {

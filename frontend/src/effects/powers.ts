@@ -12,10 +12,10 @@
 
 export function startPowers() {
     // ---- sound helpers (all synthesized, see sound.js; noise shorter than 0.25 s is skipped there) ----
-    const T = (f, f2, type = "sine", t = 0, d = 0.2, v = 0.12, x = {}) => Sound.tone({ f, f2, type, t, d, v, ...x, boss: true });
-    const N = (f, f2, t = 0, d = 0.4, v = 0.15, x = {}) => Sound.noise({ f, f2, t, d, v, ...x, boss: true });
-    const M = n => Sound.midi(n);
-    const arp = (notes, step, type, d, v, x = {}) => notes.forEach((n, i) => T(M(n), null, type, i * step, d, v, x));
+    const T = (f: number, f2: number, type = "sine", t = 0, d = 0.2, v = 0.12, x = {}) => Sound.tone({ f, f2, type, t, d, v, ...x, boss: true });
+    const N = (f: number, f2: number, t = 0, d = 0.4, v = 0.15, x = {}) => Sound.noise({ f, f2, t, d, v, ...x, boss: true });
+    const M = (n: number) => Sound.midi(n);
+    const arp = (notes: number[], step: number, type: string, d: number, v: number, x = {}) => notes.forEach((n, i) => T(M(n), null, type, i * step, d, v, x));
 
     // every ability's sound
     const SND = {
@@ -240,7 +240,7 @@ export function startPowers() {
         critical: () => { arp([57, 64, 69, 76, 81], 0.07, "square", 0.16, 0.035); T(110, 440, "triangle", 0, 0.5, 0.1); },
         meltdown: () => { T(60, 700, "sawtooth", 0, 0.8, 0.05, { filt: { f: 1800 }, vib: 14 }); T(100, 30, "sine", 0.75, 1, 0.3); N(3000, 120, 0.75, 1.1, 0.2, { q: 0.7 }); }
     });
-    const A = (world, id, name, icon, kind, flavor, desc, fx) => ({ id: world + "-" + id, world, name, icon, kind, flavor, desc, fx, sound: SND[kind] });
+    const A = (world: string, id: string, name: string, icon: string, kind: string, flavor: string, desc: string, fx) => ({ id: world + "-" + id, world, name, icon, kind, flavor, desc, fx, sound: SND[kind] });
     const ABILITIES = [
         A("paper", "ink", "Ink Splat", "🖋️", "junk", "Flick a fat blot of ink onto the boss's page.", "The boss's next 5 letters come out as ink blots. It has to rub each one out and write it again.",
             { proj: "🖋️", path: "arc", aura: ["⚫", "💧"], motion: "pop", color: "#2b2233", on: "boss" }),
@@ -449,7 +449,7 @@ export function startPowers() {
         bitflip: () => { [0, 1, 2, 3, 4].forEach(i => { T(i % 2 ? 1320 : 660, null, "square", i * 0.08, 0.05, 0.04); T(i % 2 ? 330 : 990, null, "square", i * 0.08 + 0.04, 0.03, 0.03); }); N(6000, 1500, 0.4, 0.2, 0.09, { q: 4 }); },
         overvolt: () => { T(50, 1200, "sawtooth", 0, 0.9, 0.045, { filt: { f: 2400 } }); N(500, 5000, 0.1, 0.75, 0.1, { q: 1.5 }); T(90, 40, "sine", 0.9, 0.5, 0.22); }
     });
-    const B = (name, icon, kind, d, desc, fx) => ({ name, icon, kind, d, desc, fx, sound: BSND[kind] });
+    const B = (name: string, icon: string, kind: string, d: number, desc: string, fx) => ({ name, icon, kind, d, desc, fx, sound: BSND[kind] });
     // the Lava Beast's
     Object.assign(BSND, {
         boulder: () => { [0, 0.28].forEach((t, i) => { N(700, 200, t, 0.22, 0.06, { q: 1.2 }); T(95 - i * 18, 34, "sine", t + 0.18, 0.34, 0.3); N(220, 90, t + 0.2, 0.3, 0.1, { q: 1 }); }); },
@@ -614,7 +614,7 @@ export function startPowers() {
     //   (how fast it solves is campaign.js's botTimeFor; it gets enraged when you've done RAGE_RATIO times as much as it has)
     //   double    enraged, it chains two moves at once  first   seconds before its first attack
     // ---------------------------------------------------------------------------------------------
-    const lerp = (a, b, k) => a + (b - a) * k;
+    const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
     function threat(si, n = 15) {
         const k = Math.max(0, Math.min(1, si / Math.max(1, n - 1)));
         return {
@@ -648,17 +648,17 @@ export function startPowers() {
         "☠️": ["glow", ["rgba(150,255,100,.6)"]], "🕳️": ["ring", ["#2b2233", "#5a4a7a"]], "☂️": ["drop", ["#c9e0ff"]], "☀️": ["star", ["#ffe066", "#fff8d0"]],
         "🌑": ["glow", ["rgba(60,20,110,.75)", "rgba(155,107,255,.6)"]], "💫": ["star", ["#fff6d8", "#ffd06b"]], "📜": ["square", ["#f6ecd2", "#e8c66a"]], "🪙": ["star", ["#ffd06b", "#c9902f"]], "🌠": ["star", ["#fff6d8", "#c49bff"]]
     };
-    const lookOf = (emojis, color) => {
+    const lookOf = (emojis, color: string) => {
         const looks = (emojis || []).map(e => LOOK[e]).filter(Boolean);
         if (looks.length) return looks;
         return [["star", [color || "#ffd23f", "#ffffff"]]];
     };
     // a drawn shot from one point to another along a path (a glowing comet in the power's colour); resolves when it lands
-    function fly(from, to, emoji, path = "arc", ms = 560, color) {
+    function fly(from, to, emoji, path = "arc", ms = 560, color: string) {
         const K = KIT();
         if (still() || !K) return Promise.resolve();
         const [shape, cols] = lookOf([emoji], color)[0], c = color || cols[0], trail = [];
-        K.add({ life: ms / 1000, draw(ctx, k) {
+        K.add({ life: ms / 1000, draw(ctx: CanvasRenderingContext2D, k: number) {
             let x = from.x + (to.x - from.x) * k, y = from.y + (to.y - from.y) * k;
             if (path === "arc") y -= Math.sin(k * Math.PI) * 140;
             if (path === "zig") y += Math.sin(k * Math.PI * 6) * 26 * (1 - k);
@@ -686,7 +686,7 @@ export function startPowers() {
     }
     // a swarm of drawn particles over an element for a while (what they are comes from the emojis named)
     //   motion: pop (burst out), fall (from above), rise (from below), drift (sideways), swirl (spiral in), spark, orbit
-    function aura(target, emojis, motion = "pop", n = 14, ms = 1600, color) {
+    function aura(target, emojis, motion = "pop", n = 14, ms = 1600, color: string) {
         const K = KIT();
         if (still() || !K || !target) return;
         const r = target.getBoundingClientRect();
@@ -695,7 +695,7 @@ export function startPowers() {
         const count = Math.round(n * (U.motion() === "lite" ? 1 : 2));
         if (motion === "orbit") {                            // energy circling something that's charging up
             const cols = color ? [color, "#ffffff"] : looks[0][1], R = Math.max(r.width, r.height) * 0.55;
-            K.add({ life, draw(ctx, k, t) {
+            K.add({ life, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
                 ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = Math.min(1, k * 4) * (k > 0.85 ? (1 - k) / 0.15 : 1);
                 const al = ctx.globalAlpha;
                 for (let i = 0; i < 6; i++) { const a = t * (3 + k * 6) + i * 1.047, rr = R * (1 - k * 0.35), x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr; K.haloAt(ctx, x, y, 14, cols[i % cols.length], 0.9); ctx.globalAlpha = al; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 7); ctx.fill(); }
@@ -719,11 +719,11 @@ export function startPowers() {
         }
     }
     // the drawn charge-up before a cast: energy rushing in to a point in the power's colour, then a flash ring
-    function chargeUp(at, color, ms = 320) {
+    function chargeUp(at, color: string, ms = 320) {
         const K = KIT();
         if (still() || !K) return Promise.resolve();
         const motes = Array.from({ length: U.motion() === "lite" ? 8 : 18 }, () => ({ a: Math.random() * 6.283, d: 90 + Math.random() * 70, s: 2 + Math.random() * 2.5, w: Math.random() }));
-        K.add({ life: ms / 1000, draw(ctx, k) {
+        K.add({ life: ms / 1000, draw(ctx: CanvasRenderingContext2D, k: number) {
             ctx.globalCompositeOperation = "lighter";
             for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + k * 2, rr = 120 * (1 - k); ctx.strokeStyle = color; ctx.globalAlpha = k; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(at.x + Math.cos(a) * rr, at.y + Math.sin(a) * rr); ctx.lineTo(at.x + Math.cos(a) * (rr + 26), at.y + Math.sin(a) * (rr + 26)); ctx.stroke(); }
             for (const m of motes) { const e = Math.min(1, k * (1.1 + m.w * 0.5)), rr = m.d * (1 - e), a = m.a + e * 2.2; ctx.globalAlpha = 1; K.haloAt(ctx, at.x + Math.cos(a) * rr, at.y + Math.sin(a) * rr, m.s * 3, color, 0.8 * (1 - e * 0.5)); }
@@ -738,7 +738,7 @@ export function startPowers() {
         }, ms));
     }
     // a glowing ring that sits on an element while an effect lasts (removed by the caller)
-    function halo(target, cls, ms) {
+    function halo(target, cls, ms: number) {
         if (!target) return null;
         const el = U.el("div", { class: "pw-halo " + cls, "aria-hidden": "true" });
         target.appendChild(el);
@@ -765,7 +765,7 @@ export function startPowers() {
         Sound.custom(move.sound);
         smp(BSMP[move.kind]);
     }
-    const chargeSound = world => Sound.custom(charge, WORLD_PITCH[world] || 0);
+    const chargeSound = (world) => Sound.custom(charge, WORLD_PITCH[world] || 0);
 
     return { ABILITIES, MOVES, threat, cast, strike, aura, halo, fly, chargeSound, ALL_SAMPLES };
 }
