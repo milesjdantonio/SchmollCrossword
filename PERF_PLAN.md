@@ -290,7 +290,7 @@ Budget: p95 <= 20 ms, p99 <= 33 ms, no long tasks. Measured with `node scripts/b
 | cave | 107 | 16 | 24 | 225 | 22 | 49 |
 | overdrive | 118 | 9 | 9 | 33 | 25 | 53 |
 
-- Only rift was over budget, and not reproducibly: a later run of the same fight gave a steady 120 fps with the machine quiet, and taking out the chaos canvas, the lair parts, the lair, `.ba-fx` or the whole arena changed nothing. The first reading came while another session was using the machine. Space (worst 100 ms) and cave (worst 225 ms) have a single long frame each; volcano, space and cave were also the slowest on the first pass and have not been re-measured quietly.
+- Rift is over budget and it reproduces: two more runs gave 66 fps, p95 25 ms, p99 26 ms. Cave also went over on the re-run (79 fps, p95 25, p99 33, worst 283 ms) and space is borderline (88 fps, p95 17, worst 108 ms). An earlier bisect that counted requestAnimationFrame ticks (120 for every variant) was invalid: ticks stay at 120 while frames are slow. The bisect is being redone with `Perf.report()` p95 as the measure.
 - Chaos is the largest named cost in every fight (19-71 ms of frame callbacks per second), but at 120 fps that is 0.2-0.6 ms a frame. Its drawing is already sprite-based, and its per-frame drawing calls are pinned to the old site by `effects.test.ts`, so I did not change it. Idle-skipping the full-screen clear was tried and reverted (it changes the pinned calls and could not be shown to help).
 - Earlier "10 fps with 25 canvases" on Rainy City was not reproduced; 4x throttle numbers taken while the machine was shared swung from 15 to 33 fps between identical runs.
 
