@@ -36,7 +36,8 @@
 .ps-exit, .ps-hero { display: none; }
 /* a finished word's wave through the other squares (--rd: how far the square is from the word) */
 .cell.ripple { animation: cell-ripple .55s cubic-bezier(.3, .6, .3, 1) both; animation-delay: calc(var(--rd, 0) * 75ms); }
-@keyframes cell-ripple { 40% { translate: 0 -4px 20px; } }
+/* a flat lift: no board or ancestor has a perspective, so the old 20px of depth showed as nothing, but it made every square its own 3D layer */
+@keyframes cell-ripple { 40% { translate: 0 -4px; } }
 /* the world behind the puzzle is faded at the start and gets its colour back as you solve (--solve: 0 to 1) */
 html[data-view="game"] #world-bg { filter: saturate(calc(.4 + var(--solve, 1) * .6)) brightness(calc(.86 + var(--solve, 1) * .14)); transition: filter 1s ease; }
 

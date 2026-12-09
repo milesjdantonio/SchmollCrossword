@@ -600,3 +600,17 @@ Worked out for the 15th-world boss (k = 1) in phase 5, the harshest case:
 - **Spot 4 (noted):** Supercharged (Overdrive) halves solve time and attack gap and cuts wind-up to 0.8 s by design; with enraged x0.65 the gap is under 5 s from the start of the fight. That is the point of the fight, but the Calm needs 2 words in 20 s; with a short gap that is the main way out, so a first-time player may not see it. Suggest a one-line hint on the Enraged notice for Overdrive only.
 - Phase restart stays unbuilt; see "Fairness in the 5-phase bosses" above.
 - Verified by reading and arithmetic plus `tsc` and the 431 frontend tests; not by playing. The numbers above need a human run of the Void's phases 4-5 and the Overdrive boss.
+
+## Error cards and the 404 page (2026-12-09, the user's request)
+
+- In-game problems (`U.failCard`): bigger card, a small puzzle-piece character you can tap, a code chip ("Error 503"),
+  a friendly title ("Couldn't Generate Clue" for a 503, no mention of the API or Claude), a plain explanation, a
+  "What you can do" list, and Try Again (with the countdown), Play Something Else, Home and Report.
+- A page address that isn't a screen (`#nonsense`) now goes to a real 404 page instead of silently to Home.
+- `web/error/404.html` and `5xx.html` are rebuilt: Pip (eyes follow the pointer, hops when tapped), a tiny word game
+  (fill the tiles), buttons for Home, Today's Puzzle, Campaign, Archive, Builder and Surprise Me, Report with the
+  page and time filled in; the server-error page retries by itself with a countdown ring and a pause button.
+  The old 5xx page's Try Again was an inline handler, which the site's CSP blocks, so it never worked; the buttons
+  now live in `/error/error.js`.
+- Not checked in a browser (no browser run yet for these pages): open /error/404.html and /error/5xx.html, and
+  /#nonsense, and force a 503 (the Daily on a day with no clue key).

@@ -214,6 +214,9 @@ export function startApp() {
   function showView() {
       // (before anything changes, while the page's layout is still the last frame's: scrolling after the new screen
       // is shown made the browser lay the whole page out on the spot)
+      // an address that isn't a screen is a lost page, not Home
+      const asked = location.hash.slice(1);
+      if (asked && asked !== "home" && asked !== "make" && U.view() === "home") { location.replace("/error/404.html"); return; }
       scrollTo({ top: 0 });
       const view = U.view();
       const gameView = view === "daily" || view === "level" || view === "past" || view === "weekly" || view === "custom";

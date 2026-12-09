@@ -294,26 +294,33 @@ const U = (() => {
     }
     function describe(err) {
         const s = err && err.status;
-        if (err && (err.offline || navigator.onLine === false)) return { title: "You're Offline", text: "Connect to the internet and it will try again." };
-        if (err && err.network) return { title: "Couldn't Reach the Server", text: "Check your connection, then try again." };
-        if (s === 503) return { title: "This Puzzle Isn't Ready Yet", text: "It's still being made.", retryIn: Math.min(120, Math.max(5, err.retryAfter || 30)) };
-        if (s === 429) return { title: "Too Many Requests", text: "Wait a minute, then try again.", retryIn: Math.min(300, err.retryAfter || 0) || undefined };
-        if (s === 404) return { title: "Puzzle Not Found", text: "This puzzle isn't available." };
-        if (s === 400) return { title: "This Puzzle Can't Be Opened", text: "Reload the page. If your device's date is wrong, fix it first." };
-        if (s >= 500) return { title: "Something Went Wrong on Our Side", text: "Try again in a moment. If it keeps happening, let us know." };
-        return { title: "Something Went Wrong", text: "Try again. If it keeps happening, let us know." };
+        if (err && (err.offline || navigator.onLine === false)) return { title: "You're Offline", text: "Looks like the internet took a nap. Connect and this will try again by itself.", tips: ["Check your Wi-Fi or mobile data", "Your progress is saved on this device"] };
+        if (err && err.network) return { title: "Couldn't Reach the Server", text: "Our server isn't answering right now. That's on us, not you.", tips: ["Check your connection, then try again", "Play something else while it wakes up"] };
+        if (s === 503) return { code: "Error 503", title: "Couldn't Generate Clue", text: "The clue writer is taking a breather, so this puzzle isn't ready yet. Nothing you did.", tips: ["Wait a few seconds: it tries again by itself", "Play a different puzzle while you wait", "Still stuck? Tell us and we'll fix it"], retryIn: Math.min(120, Math.max(5, err.retryAfter || 30)) };
+        if (s === 429) return { code: "Error 429", title: "Too Many Requests", text: "You're quick! Take a breath and try again in a minute.", tips: ["Try today's Daily or the Archive in the meantime", "Your other puzzles are still saved"], retryIn: Math.min(300, err.retryAfter || 0) || undefined };
+        if (s === 404) return { code: "Error 404", title: "Puzzle Not Found", text: "We looked everywhere, but this puzzle isn't here.", tips: ["Pick another day in the Daily Archive", "Go Home and start fresh"] };
+        if (s === 400) return { code: "Error 400", title: "This Puzzle Can't Be Opened", text: "Something about this puzzle's address didn't look right.", tips: ["Reload the page", "If your device's date is wrong, fix it first"] };
+        if (s >= 500) return { code: "Error " + s, title: "Something Went Wrong on Our Side", text: "Our server hit a bump. It's not you, and you didn't break anything.", tips: ["Try again in a moment", "If it keeps happening, tell us"] };
+        return { title: "Something Went Wrong", text: "A puzzle piece fell out. Nothing is lost.", tips: ["Try again", "If it keeps happening, tell us"] };
     }
+    // A small puzzle-piece character for the error cards (a static string: no player text goes into it)
+    const PIP = '<svg class="fail-pip" viewBox="0 0 160 160" aria-hidden="true"><ellipse cx="80" cy="150" rx="46" ry="7" fill="rgba(0,0,0,.2)"/><path d="M34 52h30c-6-22 32-22 26 0h30v30c22-6 22 32 0 26v34H34v-34c-22 6-22-32 0-26z" fill="#f0b94a" stroke="#14182b" stroke-width="5" stroke-linejoin="round"/><path d="M44 62h20M44 72h12" stroke="#fff3c9" stroke-width="5" stroke-linecap="round" opacity=".7"/><circle cx="66" cy="94" r="12" fill="#fff" stroke="#14182b" stroke-width="3"/><circle cx="102" cy="94" r="12" fill="#fff" stroke="#14182b" stroke-width="3"/><circle cx="66" cy="95" r="5.5" fill="#14182b"/><circle cx="102" cy="95" r="5.5" fill="#14182b"/><path d="M70 120q10 -8 20 0" fill="none" stroke="#14182b" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="108" r="6" fill="#ff8a7a" opacity=".55"/><circle cx="118" cy="108" r="6" fill="#ff8a7a" opacity=".55"/></svg>';
     // Fills `box` with the problem and its buttons. retry: what Try Again does (and what runs by itself when a
     // countdown ends or the connection comes back). Returns the card.
     function failCard(box, err, { retry, home = true }: any = {}) {
         const d = describe(err);
         const text = el("p", { class: "fail-text", text: d.text });
         const actions = el("div", { class: "fail-actions" });
-        const card = el("div", { class: "fail-card", role: "alert" }, el("h2", { class: "fail-title", text: d.title }), text, actions);
+        const pip = el("button", { type: "button", class: "fail-pip-btn", "aria-label": "Pip the puzzle piece. Tap to cheer it up" });
+        pip.innerHTML = PIP;
+        pip.onclick = () => restart(pip, "hop");
+        const tips = d.tips && d.tips.length ? el("div", { class: "fail-tips" }, el("b", { text: "What you can do" }), el("ul", {}, ...d.tips.map(t => el("li", { text: t })))) : null;
+        const card = el("div", { class: "fail-card", role: "alert" }, pip, d.code ? el("p", { class: "fail-code", text: d.code }) : null, el("h2", { class: "fail-title", text: d.title }), text, tips, actions);
         let timer = 0, onOnline = null;
         const stop = () => { clearInterval(timer); if (onOnline) removeEventListener("online", onOnline); };
         const again = () => { stop(); if (retry) retry(); };
         if (retry) actions.append(el("button", { type: "button", class: "btn primary", text: "Try Again", onclick: again }));
+        actions.append(el("a", { class: "btn ghost", href: "#archive", text: "Play Something Else", onclick: stop }));
         if (home) actions.append(el("a", { class: "btn ghost", href: "#", text: "Home", onclick: stop }));
         const subject = encodeURIComponent("Schmoll Crossword: " + d.title);
         const body = encodeURIComponent(`What I was doing:\n\n\n(${location.hash || "#"} · ${err && err.status ? "status " + err.status : err && err.message || ""} · ${new Date().toISOString()})`);
