@@ -23,6 +23,7 @@ export function startWorlds() {
     let W = 0, H = 0, dpr = 1, stopLoop = null, last = 0, t = 0;
     // some worlds draw in a worker (world-remote.ts) on a canvas of their own; this canvas rests while one does
     const remote = startRemote(cv as HTMLCanvasElement, () => { if (current) build(); });
+    remote.onLink((name, data) => { const l = current && (current as any).workerLink; if (l && l[name]) l[name](data); });     // (what a scene in the worker tells its world: the volcano's crater)
     let remoteSend = 0;
     const sendInput = () => { remoteSend = 0; remote.input(input as any); };
     const askInput = () => { if (remote.active && !remoteSend) remoteSend = window.setTimeout(sendInput, 33); };
@@ -67,14 +68,14 @@ export function startWorlds() {
     // keep coming late (on a high-density screen with a lot else on the page) it steps down to 1, then 0.75, and if
     // that isn't enough the scene is drawn at half the rate, leaving the frames to the puzzle.
     let cap = 1.25, slow = 0, half = false;
-    function size() {
+    function size(forWorker = false) {
         dpr = Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : cap);
         // (the size it's shown at: width 100% leaves out a classic scrollbar, which innerWidth counts, and drawing for
         // innerWidth squeezed every frame sideways in Chrome on Windows)
         W = document.documentElement.clientWidth || innerWidth;
         H = document.documentElement.clientHeight || innerHeight;
         const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
-        if (!remote.active && ((cv as any).width !== cw || (cv as any).height !== ch)) { (cv as any).width = cw; (cv as any).height = ch; }       // (setting them again reallocates it)
+        if (!forWorker && ((cv as any).width !== cw || (cv as any).height !== ch)) { (cv as any).width = cw; (cv as any).height = ch; }       // (setting them again reallocates it)
         input.W = W;
         input.H = H;
     }
@@ -86,17 +87,24 @@ export function startWorlds() {
     const syncRemote = () => remote.run(!document.hidden && !covered && !resting());
     function build() {
         const toWorker = !!current && remote.wants(current.id);
-        if (!toWorker) remote.hide();               // (before size(): the page canvas takes its size back)
-        size();
+        size(toWorker);
         if (toWorker) {
             if (stopLoop) { stopLoop(); stopLoop = null; }
             scene = null;
             if (remote.use(current.id, { theme: document.documentElement.dataset.theme, motion: U.motion(), W, H, dpr: Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : 1.25), plain: !!current.plain })) { remote.input(input as any); syncRemote(); return; }
+            size();                                   // (the worker failed: the page draws it)
         }
-        if (toWorker) { remote.hide(); size(); }        // (the worker failed: the page draws it)
+        // the page draws this world. If the worker was drawing, the page canvas gets its first frame before the worker's goes away
+        const settle = () => {
+            if (remote.active) {
+                if (scene) { try { g.setTransform(dpr, 0, 0, dpr, 0, 0); scene.draw(g, t, 0.016, input); finish(g); } catch (err) { console.error("scene draw", err); } }
+                remote.hide();
+            }
+            loop();
+        };
         const theme = document.documentElement.dataset.theme, key = `${current.id}|${theme}|${W}x${H}|${U.motion()}`;
         const old = kept.get(key);
-        if (old) { kept.delete(key); kept.set(key, old); scene = old.scene; t = old.t; loop(); return; }
+        if (old) { kept.delete(key); kept.set(key, old); scene = old.scene; t = old.t; settle(); return; }
         try {
             scene = current.scene(W, H, { theme });
         } catch (err) {
@@ -108,7 +116,7 @@ export function startWorlds() {
         // but nothing is painted, so the GPU isn't handed full-screen frames). At most 30 steps and 12 ms.
         if (scene) { const t0 = performance.now(); for (let i = 0; i < 30 && performance.now() - t0 < 12; i++) { t += 0.05; scene.draw(scratch(), t, 0.05, input); } }
         if (scene) { kept.set(key, { scene, t }); while (kept.size > KEEP) kept.delete(kept.keys().next().value); }
-        loop();
+        settle();
     }
 
     // The finish every scene gets: a fine grain and a soft falloff toward the edges, so flat fills read as paint and
@@ -385,6 +393,8 @@ export function startWorlds() {
         /** true while the scene draws in the worker (world-remote.ts) */
         get inWorker() { return remote.active; },
         wantsWorker: (id: string) => remote.wants(id),
+        /** a message for the scene while it draws in the worker (the volcano erupts); ignored when the page draws it */
+        toWorker: (m: object) => remote.send(m),
         get time() { return t; }
     };
 }

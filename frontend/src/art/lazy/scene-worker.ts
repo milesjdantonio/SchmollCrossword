@@ -22,6 +22,11 @@ import { RainScene } from "../scenes/rain-scene";
 import { RobotScene } from "../scenes/robot-scene";
 import { SkyScene } from "../scenes/sky-scene";
 import { SnowScene } from "../scenes/snow-scene";
+import { RiftScene } from "../scenes/rift-scene";
+import { SquirrelScene } from "../scenes/squirrel-scene";
+import { leafPath, drawSquirrel } from "../scenes/squirrel-kit";
+import { spaceParts } from "../scenes/space-scene";
+import { VolcanoScene } from "../scenes/volcano-scene";
 import { SecretScenes } from "../scenes/secret-scenes-a";
 import "../scenes/secret-scenes-b";
 import { WORKER_WORLDS } from "../scenes/worker-ids";
@@ -31,7 +36,16 @@ const SCENES: Record<string, (W: number, H: number, opts: any) => any> = {
     ocean: OceanScene, overdrive: OverdriveScene, rain: RainScene, robot: RobotScene, sky: SkyScene, snow: SnowScene,
     hollow: (W, H, o) => SecretScenes.hollow(W, H, o), atlantis: (W, H, o) => SecretScenes.atlantis(W, H, o),
     dunes: (W, H, o) => SecretScenes.dunes(W, H, o), cave: (W, H, o) => SecretScenes.cave(W, H, o),
+    rift: RiftScene,
+    squirrel: (W, H, o) => SquirrelScene(W, H, o, { leafPath, drawSquirrel }),
+    space: (W, H, o) => (spaceMade ||= spaceParts()).scene(W, H, o),
+    // the volcano erupts when the page says so ("erupt"), and tells the page where its crater is (for the confetti)
+    volcano: (W, H, o) => VolcanoScene(W, H, o, { crater, eruption: () => (eruptAt ? (performance.now() - eruptAt) / 1000 : -1), done: () => { eruptAt = 0; } }),
 };
+let spaceMade: ReturnType<typeof spaceParts> | null = null;
+let eruptAt = 0;
+const crater = { x: 0, y: 0 };
+let craterSent = "";
 for (const id of WORKER_WORLDS) if (!SCENES[id]) throw new Error("scene worker: no scene for " + id);
 
 const g0 = globalThis as any;
@@ -121,6 +135,8 @@ g0.Worlds = { canvas: (w: number, h: number) => new OffscreenCanvas(Math.max(1, 
 // ---- the drawing loop (the same one effects/worlds.ts runs on the page, with its own frame clock) ----
 let cv: OffscreenCanvas | null = null, g: OffscreenCanvasRenderingContext2D | null = null;
 let W = 0, H = 0, dpr = 1, cap = 1.25, scene: any = null, plain = false, theme = "light";
+let firstFrame = false, frameFor = "", sceneId = "";
+const worldIdIs = (id: string) => sceneId === id;
 let t = 0, last = 0, lastKey = 0, running = true, looping = 0, slow = 0, half = false, still = false;
 const input: any = { px: 0, py: 0, tx: 0, ty: 0, W: 0, H: 0, scroll: 0, stage: 0 };
 const KEEP = 3, kept = new Map<string, { scene: any; t: number }>();
@@ -199,6 +215,8 @@ function frame(now: number) {
         scene = null;
         return;
     }
+    if (firstFrame) { firstFrame = false; post({ type: "frame", id: frameFor }); }
+    if (worldIdIs("volcano")) { const k = Math.round(crater.x) + "," + Math.round(crater.y); if (k !== craterSent) { craterSent = k; post({ type: "link", name: "crater", data: { x: crater.x, y: crater.y } }); } }
     if (motion === "still") return;                       // a single still frame
     if (half) { setTimeout(() => { if (!looping) looping = requestAnimationFrame(frame); }, 33); return; }
     looping = requestAnimationFrame(frame);
@@ -219,7 +237,7 @@ g0.onmessage = (e: MessageEvent) => {
             post({ type: "ready" });
         } else if (m.type === "scene") {
             W = m.W; H = m.H; dpr = m.dpr; motion = m.motion; plain = !!m.plain; theme = m.theme;
-            slow = 0; half = false; running = true;
+            slow = 0; half = false; running = true; firstFrame = true; frameFor = m.id; sceneId = m.id; craterSent = "";
             if (looping) { cancelAnimationFrame(looping); looping = 0; }
             build(m.id);
             go();
@@ -238,6 +256,8 @@ g0.onmessage = (e: MessageEvent) => {
         } else if (m.type === "run") {
             running = !!m.on;
             if (running) go(); else if (looping) { cancelAnimationFrame(looping); looping = 0; }
+        } else if (m.type === "erupt") {
+            eruptAt = performance.now() - (m.ago || 0) * 1000;
         } else if (m.type === "typing") {
             lastKey = performance.now();
         } else if (m.type === "motion") {

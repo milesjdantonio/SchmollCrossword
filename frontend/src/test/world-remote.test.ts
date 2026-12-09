@@ -11,7 +11,7 @@ describe("world-remote", () => {
     expect(r.active).toBe(false);
     r.hide(); r.run(true); r.typing(); r.size(1, 1, 1);            // all harmless without a worker
   });
-  it("never claims the worlds that need the page (squirrel, volcano, paper, space, rift, classic)", () => {
-    for (const id of ["squirrel", "volcano", "paper", "space", "rift", "classic"]) expect(WORKER_WORLDS).not.toContain(id);
+  it("never claims the worlds that need the page (paper, classic)", () => {
+    for (const id of ["paper", "classic"]) expect(WORKER_WORLDS).not.toContain(id);
   });
 });

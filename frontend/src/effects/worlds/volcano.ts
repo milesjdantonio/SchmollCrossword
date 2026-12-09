@@ -73,6 +73,7 @@ export function startWorldVolcano() {
         const top = () => (crater.x ? { x: crater.x, y: crater.y } : { x: W * 0.62, y: H * 0.26 });
         // 1. the ground rumbles, harder and harder (the scene starts glowing and puffing)
         eruption = performance.now();
+        Worlds.toWorker({ type: "erupt", ago: 0 });          // (the scene in the worker erupts too, when it draws there)
         // two carved tikis rise either side of the board, shudder with the rumbles and blaze when it blows
         // (Rive: rive/volcano-win.riv, timed to the steps below; the right one is its mirror image)
         const board = document.getElementById("board");
@@ -225,7 +226,7 @@ export function startWorldVolcano() {
     Worlds.register({
         id: "volcano", name: "Volcano Island", icon: "\u{1F30B}", tagline: "Palm Trees and a Rumbling Volcano.",
         modes: ["light", "dark"],
-        scene, rive: "volcano-win", board, celebrate, titleCard, sounds, transition: "lava",
+        scene, workerLink: { crater: (c: { x: number; y: number }) => { crater.x = c.x; crater.y = c.y; } }, rive: "volcano-win", board, celebrate, titleCard, sounds, transition: "lava",
         mascot: { name: "EMBER", draw: drawEmber },
         lines: {
             hello: ["Aloha! I'm Ember. Things are heating up!", "Welcome to Volcano Island! Mind the lava.", "A fresh puzzle just erupted!"],
