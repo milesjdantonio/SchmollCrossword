@@ -107,3 +107,12 @@ from `Perf`. One run each, so differences of a few ms are noise.
   It needs a trace of what the first cast builds (sprites, canvases, code) before choosing what to warm; guessing
   could add cost to every fight start. Suggested first step: record a performance trace of Penance's first cast.
 - Ultimates: nothing in `ultimate.js` runs unless a fight can use one, and it stops asking for frames afterwards (tested).
+
+## Atlas at full resolution (2026-12-09)
+
+The Atlas no longer lowers its pixel density when frames run slow (the user's call): `quality = 2`, capped by the
+screen's own ratio. Measured on the old site, 1366x768 at 200% scaling, headless software rendering:
+- Idle: 60 fps, `frame atlas` 0.7 ms a frame (42 ms/s), nothing over 2 ms.
+- Panning and zooming for 3 s (90 wheel events): `frame atlas` avg 1.9 ms, max 4 ms, 91 ms/s; no long tasks. One 359 ms
+  worst frame happened at the first wheel event (a warm-up); the 95th percentile of frame times was 25 ms, mostly the
+  test's own event pacing. Real GPU rendering should be better than this software-rendered run.
