@@ -4,6 +4,7 @@
 // "pixi.js/unsafe-eval" is what lets PixiJS work under the site's security policy, which forbids eval.
 import "pixi.js/unsafe-eval";
 import { Container, MeshPlane, Particle, ParticleContainer, Rectangle, RenderTexture, Sprite, Texture, Ticker, WebGLRenderer } from "pixi.js";
+import { quietPixi } from "../../rendering/particles/quiet";
 import { type Layer, LINES, type PagePose } from "./conductor";
 
 const PAGE_W = 340;
@@ -183,17 +184,6 @@ class Pool {
 }
 
 interface Strip { mesh: MeshPlane; ctx: CanvasRenderingContext2D; top: number; torn: number; vx: number; vy: number; spin: number; shown: number }
-
-/**
- * PixiJS keeps a frame loop of its own for housekeeping (clearing out unused textures), which asks for frames for as
- * long as the page is open. Here it never starts; the demo moves it along with each frame it draws itself.
- */
-export function quietPixi() {
-  for (const ticker of [Ticker.system, Ticker.shared]) {
-    ticker.autoStart = false;
-    ticker.stop();
-  }
-}
 
 export async function createLayer(parent: HTMLElement, bossSvg: string): Promise<Layer & { destroy(): void; warm(): void }> {
   quietPixi();                              // before the renderer adds its housekeeping
