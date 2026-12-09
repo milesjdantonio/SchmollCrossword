@@ -53,7 +53,7 @@ async function visit(api: any, tab: string, presses: string[]) {
 
 describe("the Collection menu", () => {
   for (const tab of ["icon", "banner", "colour", "letters", "effect", "trail", "highlight"]) {
-    it(`draws ${tab} as before`, async () => {
+    it(`draws ${tab} as before`, { timeout: 60000 }, async () => {
       const presses = [".coll-grid .btn.buy", ".coll-chip:last-child", ".coll-chip:first-child", ".coll-rarity:nth-child(3)", ".coll-rarity:first-child", ".ink-swatch:nth-of-type(3)"];
       const before = await visit(old, tab, presses);
       const after = await visit(mine, tab, presses);

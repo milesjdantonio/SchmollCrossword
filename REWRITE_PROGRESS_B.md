@@ -50,7 +50,14 @@ fingerprints in `drift.test.ts`.
 `changelog`, `credits`, `leaderboard` and `howto` did something as they loaded, so each starts from a one-line script
 where the old file was (`SLOTS` in `scripts/page.mjs`).
 
-## Where things stand (2026-12-08, 18:47): tested and not tested
+## Where things stand (2026-12-08, 19:20): tested and not tested
+
+**Run at 19:18, after merging `8192a463`:** `npm run typecheck` passes (one type added in `core/sound.ts`). Vitest: 337
+passed, 4 failed, all four the Collection comparisons (icon, banner, colour, effect tabs) timing out at 5 s, so those
+tabs are unproven. Their limit is now 60 s, **not rerun**. Still not run: node tests, compile-equality, build, smoke,
+screen comparisons, any browser. The list below was written before this run.
+
+### Before that run
 
 **Tested:** everything up to commit `576cf5b5` (the ports, effects, shared scripts and silent skips), as the sections
 below say.

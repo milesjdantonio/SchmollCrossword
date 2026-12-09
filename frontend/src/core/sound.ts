@@ -76,7 +76,7 @@ export function startSound() {
     const ready = () => ctx && ctx.state === "running";
 
     // Effects playing or queued, so that skipping a scene can cut them off (hush). Music is left alone.
-    const sounding = new Set();
+    const sounding = new Set<{ src: any; gain: any; start: number }>();
     function keep(src, gain, start) {
         const one = { src, gain, start };
         sounding.add(one);
