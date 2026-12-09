@@ -2334,3 +2334,4 @@ html[data-motion="still"] :is(.gl-remote, .gl-remote > svg, .gl-keys, .gl-downlo
 .boss-wait .cm-wait-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
 .at-base { position: absolute; display: block; pointer-events: none; will-change: transform; }
 .at-scene .at-label { will-change: transform; }
+html[data-motion="still"] :is(.bk-leak, .bk-orb, .bk-bars) { display: none; }
