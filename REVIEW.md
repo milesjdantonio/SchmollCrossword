@@ -516,3 +516,13 @@ I built in code, closer to metal but not a real player.
 - Every move and ability already has its own synthesized sound (one per kind in `SND`/`BSND`), and each has a measured level cap in `MOVE_LEVEL`/`ABILITY_LEVEL` (browser-measured earlier, then scaled 0.8, or 0.5 for rumbles). I left those numbers alone.
 - The recorded layer was shared by 7 pairs at the same pitch: crumple/scripture, ambush/ink, clueswap/twister, fakecheck/riddle, comboban/glitch, mask/static, and the abilities constellation/silver. The second of each pair now has its own recording (grass, plank, click, question@0.8, pluck@0.7, cloth@0.7, glass@1.5), all gentle ones that no other move used. No recorded sound is shared between moves now.
 - Not measured: there is no ffmpeg here and no browser, so the loudness of those seven swaps against the boss songs is untested. They go through the same level caps, and all are soft recordings, but a human should listen to those seven once (ambush and comboban first).
+## Fairness in the 5-phase bosses (2026-12-09, decided overnight)
+
+- Done: in phases 4 and 5 the boss's catch-up when you lead is capped at +27% speed (was +45%), so the long fights
+  don't snowball against a player who has come a long way. Phases 1-3 are unchanged. This changes `CATCH_UP` in
+  campaign.ts only (web/js is untouched), so old-against-new comparisons of 5-phase fights now differ on purpose.
+- Not built: a checkpoint or "a lost phase restarts only that phase, right words kept" (PROGRESS.md says not built).
+  It needs the fight to start at a chosen phase, a saved phase, and a results card that says so. Suggested rule:
+  checkpoint after phase 3 is wrong; restart at the phase you lost on, keep that phase's right words (like the Daily
+  Boss), start with an empty meter. Needs your say before it is built.
+- Not checked: how the new cap plays. Only a human run of the Void's phases 4 and 5 can say.

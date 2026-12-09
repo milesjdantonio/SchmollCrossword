@@ -48,7 +48,7 @@ export const CSS = `
 .ult-mark.ult-trial { box-shadow: inset 0 0 0 3px #4fe3d0, inset 0 0 12px #4fe3d0; }
 .ult-mark.ult-trial::after, .ult-mark.ult-sealed::after { content: "🔱"; position: absolute; right: 0; bottom: 0; font-size: .7em; line-height: 1; }
 .ult-mark.ult-sealed { background: repeating-linear-gradient(45deg, rgba(8,58,78,.7) 0 5px, rgba(79,227,208,.5) 5px 8px); box-shadow: inset 0 0 0 3px #083a4e; }
-.ult-mark.ult-swallowed { background: repeating-linear-gradient(172deg, #d9ad5e 0 5px, #c08f3e 5px 8px); box-shadow: inset 0 0 0 2px #7a521c; }
+.ult-mark.ult-swallowed { animation: ult-in .35s ease-out, ult-swim 1.7s ease-in-out .35s infinite alternate; background: repeating-linear-gradient(172deg, #d9ad5e 0 5px, #c08f3e 5px 8px); box-shadow: inset 0 0 0 2px #7a521c; }
 .ult-mark.ult-iron { background: linear-gradient(145deg, #5b5f66, #2d3036); box-shadow: inset 0 0 0 2px #ff7a2b, inset 0 0 10px #ff3d00; }
 .ult-wins { position: fixed; inset: 0; z-index: 625; pointer-events: none; }
 .ult-win { position: absolute; left: 0; top: 0; pointer-events: auto; border: 2px solid #1b1b2e; border-radius: 6px; background: #fff; box-shadow: 3px 4px 0 rgba(0,0,0,.35); overflow: hidden; }
@@ -68,16 +68,17 @@ export const CSS = `
 .ult-plane > span { display: block; animation: ult-updown 6s ease-in-out infinite alternate; animation-delay: calc(var(--d) - 3s); }
 @keyframes ult-across { from { transform: translateX(calc(var(--rx) * -1)); } to { transform: translateX(var(--rx)); } }
 @keyframes ult-updown { from { transform: translateY(calc(var(--ry) * -1)); } to { transform: translateY(var(--ry)); } }
-.ult-plane button { display: block; width: 66px; height: 44px; margin: -22px 0 0 -33px; padding: 0 0 0 4px; border: 0; cursor: pointer; background: #fbfdff;
+.ult-plane button { display: block; width: 54px; height: 36px; margin: -18px 0 0 -27px; padding: 0 0 0 3px; border: 0; cursor: pointer; background: #fbfdff;
   clip-path: polygon(0 0, 100% 50%, 0 100%, 14% 50%); filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); color: #14403a; font: 900 .8rem/1 var(--font-body); }
 .ult-planes.still .ult-plane { animation: none; transform: translate(calc(var(--rx) * var(--x)), calc(var(--ry) * var(--y))); }
 .ult-planes.still .ult-plane > span { animation: none; }
-.ult-count { position: fixed; z-index: 615; pointer-events: none; right: 3vw; top: 34%; font: 900 clamp(3rem, 9vw, 7rem)/1 var(--font-display, var(--font-body));
+.ult-count { position: fixed; z-index: 615; pointer-events: none; left: 50%; bottom: 2vh; translate: -50% 0; font: 900 clamp(2.6rem, 6vw, 4.5rem)/1 var(--font-display, var(--font-body));
   color: #4dfcff; text-shadow: 0 0 14px #3b1670, 3px 3px 0 #3b1670; }
 .ult-count.low { color: #ff5c8a; }
+@keyframes ult-swim { from { transform: translateZ(1px) translate(-6%, 3%) scale(1.02); } to { transform: translateZ(1px) translate(6%, -3%) scale(.97); } }
 @media (max-width: 760px) {
   .ult-planes { top: 30%; --rx: 40vw; --ry: 19vh; }
-  .ult-count { top: 92px; right: 8px; font-size: 2.4rem; }
+  .ult-count { top: 92px; bottom: auto; left: auto; right: 8px; translate: none; font-size: 2.4rem; }
   .ult-meter { width: 15px; height: 26px; }
   .ult-meter::after { top: 5px; height: 14px; }
   .ult-title { padding: 5px 10px; top: 4px; }
@@ -85,7 +86,7 @@ export const CSS = `
   .ult-book { scale: .5; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ult-meter.near, .cell .ult-mark, .ult-plane, .ult-plane > span { animation: none; }
+  .ult-meter.near, .cell .ult-mark, .ult-mark.ult-swallowed, .ult-plane, .ult-plane > span { animation: none; }
   .cell.ult-moving { transition: none; }
   .ult-plane { transform: translate(calc(var(--rx) * var(--x)), calc(var(--ry) * var(--y))); }
 }
