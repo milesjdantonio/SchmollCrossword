@@ -1382,3 +1382,21 @@ Not started. Build it when this is merged with the major update, unless taken on
   frontend only, on `claude/boss-ultimates` (the Daily Boss never uses one).
 - Libraries: "keep whatever is more code efficient". The `?pixi` particle trial stays out of the first release.
 - Render is prepared later. The site switches to the new frontend once review is done and it's merged into `main`.
+
+## Where to pick up (2026-12-09, afternoon, written when usage ran low)
+
+Branch `claude/frontend-rewrite` has everything merged (boss-ultimates, ux-pass, music, corruption). Tests green at the
+last full run: node 100/100, vitest 431, `mvn test`. Final steps the user listed: merge to `major-update`, human review,
+prepare Render, merge to `main`.
+
+Done today: deploy switch to `frontend/dist`; boss tuning the user picked (power cap 1.6x, enraged speed 1.3x in phases
+4-5, Overdrive calm hint); 5-phase restart (tested in a browser once); Atlas at full resolution, pan on a base canvas, new
+art for every world's map; error cards and real 404/5xx pages (`web/error/`, not yet seen in a browser); clue variety
+(two rounds); 16 world backgrounds in a worker (`js/scene-worker.js`; `?noworker` turns it off); human-made music for the
+Phantom Librarian, Supercharged Glitch (4 levels) and Rainy City level 3 (not listened to).
+
+Open: cutscene visual rework (the user: "major visuals reworks"; miles-0b/miles-0a were starting it, check REVIEW.md
+"state of my work" notes); remaining scenes to the worker (space, volcano, squirrel, rift, paper); boss-fight frame audit
+(`frontend/scripts/budget.mjs`; needs the browser lock); Rift level 4 song; the user's playtests (boss restart feel, combo
+rebalance, Atlas on their machine); Render checks (forwarded address, plan name, disk); `frontend/scripts/serve-new.mjs 5300`
+serves the new build (needs the Java server on 8090 behind it).
