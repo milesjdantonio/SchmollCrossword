@@ -644,7 +644,7 @@ export const SecretScenes: Record<string, any> = {};
                     g.restore();
                 }
             });
-            whaleArt = layer(420, 150, (g: CanvasRenderingContext2D) => {
+            whaleArt = layer(420, 150, (g) => {
                 path(g, "M10 78C60 30 180 22 270 56C310 70 340 70 366 52C372 32 392 22 414 20C400 40 398 56 402 66C408 78 412 92 416 108C396 100 380 92 368 76C340 92 300 106 240 110C150 124 50 112 10 78Z", night ? "#2a6a90" : "#2c86ac");
                 path(g, "M150 104Q170 148 230 144Q196 130 196 106Z", night ? "#245c80" : "#26769c");
                 for (let i = 0; i < 9; i++) stroke(g, [[24 + i * 7, 86 + i * 2], [90 + i * 13, 100 + i * 1.4]], "rgba(200,245,255,.28)", 1.6);

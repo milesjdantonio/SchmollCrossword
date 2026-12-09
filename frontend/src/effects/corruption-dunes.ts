@@ -42,7 +42,7 @@ Corruption.extend(kit => {
         Game.markBossChanges(before);
         for (const [r, c] of hit) { const el = kit.cellAt(r, c); if (el) sand(el, 14); }
     }
-    const sand = (el: HTMLElement, n = 12) => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n, colors: ["#f6d48f", "#e0a95f", "#a8743a"], shape: "circle", speed: [50, 190], gravity: 420, life: [0.4, 0.8], size: [1.5, 4] }); };
+    const sand = (el, n = 12) => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n, colors: ["#f6d48f", "#e0a95f", "#a8743a"], shape: "circle", speed: [50, 190], gravity: 420, life: [0.4, 0.8], size: [1.5, 4] }); };
     const words = () => [...g().puzzle.across, ...g().puzzle.down].map(e => Game.cellsOf(e));
     const looseIn = (cells: number[][], loose: Set<unknown>) => cells.filter(([r, c]) => loose.has(key(r, c)));
     const looseSet = () => new Set(kit.looseCells().map(([r, c]) => key(r, c)));

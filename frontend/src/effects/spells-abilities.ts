@@ -18,7 +18,7 @@ export function startSpellsAbilities() {
     const cellsOf = (sel: string) => [...document.querySelectorAll(sel)];
 
     // ---- a scene with a real time step (dt), for things that move by physics ----
-    function sim(life: number, fn) { add({ life, prev: 0, draw(ctx: CanvasRenderingContext2D, k, t: number) { const dt = Math.min(0.05, t - this.prev); this.prev = t; fn(ctx, dt, t, k); } }); }
+    function sim(life: number, fn) { add({ life, prev: 0, draw(ctx, k, t: number) { const dt = Math.min(0.05, t - this.prev); this.prev = t; fn(ctx, dt, t, k); } }); }
 
     // ---- particles: little things with velocity, gravity, drag, spin and a shape ----
     //   shapes: dot glow streak drop leaf petal flake star square crumb ring coin heart text ember bubble
@@ -26,7 +26,7 @@ export function startSpellsAbilities() {
         if (!list.length) return;
         const life = Math.max(...list.map(p => (p.delay || 0) + p.life));
         for (const p of list) Object.assign(p, { age: -(p.delay || 0), rot: p.rot ?? rnd(0, TAU), vr: p.vr ?? 0, g: p.g ?? 0, drag: p.drag ?? 0, alpha: p.alpha ?? 1, grow: p.grow ?? 0 });
-        sim(life, (ctx: CanvasRenderingContext2D, dt: number) => {
+        sim(life, (ctx, dt: number) => {
             for (const p of list) {
                 p.age += dt;
                 if (p.age < 0 || p.age > p.life) continue;
@@ -266,7 +266,7 @@ export function startSpellsAbilities() {
         const area = rect(c.area), targets = cellsOf(".bp-cell.cur:not(.block)").slice(0, 5).map(mid);
         const spots = targets.length ? targets : [mid(c.area)];
         const over = { x: area.left + area.width / 2, y: area.top - 50 };
-        await lob(c.from, over, ({ life: 0.6, height: 200, drawFn: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => drawBottle(ctx, x, y, k * 2.6) } as any));
+        await lob(c.from, over, ({ life: 0.6, height: 200, drawFn: (ctx, x: number, y: number, k: number) => drawBottle(ctx, x, y, k * 2.6) } as any));
         for (let i = 0; i < spots.length; i++) {
             const p = spots[i];
             add({ life: 0.32, draw(ctx: CanvasRenderingContext2D, k: number) {
@@ -375,13 +375,13 @@ export function startSpellsAbilities() {
         const ghosts = letterGhosts(c.cells), ps = pts(c).length ? pts(c) : [mid(c.area)];
         await Promise.all(ps.map((p, i: number) => new Promise<void>(async res => {
             await wait(i * 150);
-            await lob(c.from, p, ({ life: 0.55, height: 220, drawFn: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => drawAcorn(ctx, x, y, 12 * Spells.unit(), k * 12) } as any));
+            await lob(c.from, p, ({ life: 0.55, height: 220, drawFn: (ctx, x: number, y: number, k: number) => drawAcorn(ctx, x, y, 12 * Spells.unit(), k * 12) } as any));
             ring(p, { color: "#fff3d6", r: 40, width: 6 });
             spray(p, 12, { color: ["#c9a07a", "#8a5a2b", "#fff"], shape: "crumb", speed: [100, 260], size: [2, 4], g: 700, life: [0.4, 0.7] });
             tone({ f: 420 + i * 70, f2: 200, d: 0.08, v: 0.2, type: "square" });
             if (ghosts[i]) leave([ghosts[i]], "pop");
             const dir = Math.random() < 0.5 ? -1 : 1;
-            add({ life: 0.9, draw(ctx: CanvasRenderingContext2D, k, t: number) { drawAcorn(ctx, p.x + dir * 180 * t, p.y - 330 * t + 600 * t * t, 12 * Spells.unit(), t * 14); } });
+            add({ life: 0.9, draw(ctx, k, t: number) { drawAcorn(ctx, p.x + dir * 180 * t, p.y - 330 * t + 600 * t * t, 12 * Spells.unit(), t * 14); } });
             res();
         })));
         await wait(300);
@@ -392,7 +392,7 @@ export function startSpellsAbilities() {
         for (let i = 0; i < (K.lite() ? 45 : 90); i++) list.push({ x: rnd(a.left - 60, a.right + 60), y: a.top - rnd(40, 260), vx: rnd(-40, 40), vy: rnd(120, 260), g: 120, drag: 0.8, life: 2.4, size: rnd(6, 11),
             color: pick(["#e07a2e", "#c4561f", "#f2b53c", "#a8452a", "#d9782b"]), shape: "leaf", vr: rnd(-5, 5), wob: [rnd(3, 6), 160], ph: rnd(0, 6), floor: rnd(a.top + a.height * 0.35, a.bottom) });
         const settle = list.map(p => p.floor);
-        sim(2.6, (ctx: CanvasRenderingContext2D, dt: number, t: number, k: number) => {
+        sim(2.6, (ctx, dt: number, t: number, k: number) => {
             list.forEach((p, i) => {
                 if (p.y < settle[i]) { p.vy += p.g * dt; p.vy *= 1 - p.drag * dt; p.vx += Math.sin(t * p.wob[0] + p.ph) * p.wob[1] * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot = (p.rot || 0) + p.vr * dt; }
                 draw(ctx, p, k > 0.8 ? (1 - k) / 0.2 : 1, p.size);
@@ -526,7 +526,7 @@ export function startSpellsAbilities() {
     // Snowball: a big snowball sails at the boss and bursts into chunks; ice creeps over it and it freezes solid
     D("freeze", async c => {
         const p = mid(portrait()), r = rect(portrait());
-        await lob(c.from, p, ({ life: 0.6, height: 180, drawFn: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => drawSnowball(ctx, x, y, 22 * Spells.unit(), k * 10), trail: "rgba(255,255,255,.7)" } as any));
+        await lob(c.from, p, ({ life: 0.6, height: 180, drawFn: (ctx, x: number, y: number, k: number) => drawSnowball(ctx, x, y, 22 * Spells.unit(), k * 10), trail: "rgba(255,255,255,.7)" } as any));
         flash("#e8f8ff", 220, 0.5);
         ring(p, { color: "#cfeeff", r: 160, width: 12 });
         spray(p, 40, { color: ["#ffffff", "#eef7ff", "#cfe8f8"], shape: "dot", speed: [160, 460], size: [3, 8], g: 700, life: [0.5, 1] });
@@ -713,7 +713,7 @@ export function startSpellsAbilities() {
     // Pie in the Face: a cream pie flies, SPLAT on the boss's face, cream splatters everywhere and drips down
     D("blind", async c => {
         const p = mid(portrait()), r = rect(portrait());
-        await lob(c.from, p, ({ life: 0.6, height: 200, drawFn: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => drawPie(ctx, x, y, 26 * Spells.unit(), k * 8) } as any));
+        await lob(c.from, p, ({ life: 0.6, height: 200, drawFn: (ctx, x: number, y: number, k: number) => drawPie(ctx, x, y, 26 * Spells.unit(), k * 8) } as any));
         FX.shake(10, 300);
         tone({ f: 160, f2: 60, d: 0.2, v: 0.3 });
         splat(p, { color: "#fffaf0", r: r.width * 0.32, drips: 6, life: 2.2 });

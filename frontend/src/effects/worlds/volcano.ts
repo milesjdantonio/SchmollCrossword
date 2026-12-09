@@ -39,7 +39,7 @@ export function startWorldVolcano() {
     const board = Worlds.decoBoard({
         id: "vc",
         mark: r => TREASURES[Math.floor(r(0) * TREASURES.length)],
-        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
+        word(entry, cells, rnd, g, across) {
             const [r0, c0] = cells[0], len = cells.length;
             let d = "";
             const steps = len * 3;

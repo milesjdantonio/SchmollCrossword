@@ -101,7 +101,7 @@ export function startSpells() {
     });
     const wait = (ms: number) => new Promise(r => setTimeout(r, still() ? 0 : ms));
     const rect = (el: HTMLElement) => el.getBoundingClientRect();
-    const mid = (el: HTMLElement) => { const r = rect(el); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    const mid = (el) => { const r = rect(el); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
     // ---- drawing helpers ----
@@ -660,7 +660,7 @@ export function startSpells() {
 
     // ---- recipes: how each kind of effect plays ----
     // ctx: { cells: [{el, ch}], area: element, from: point, to: point, color }
-    const centerOf = (el: HTMLElement) => mid(el);
+    const centerOf = (el) => mid(el);
     const R = {
         // lightning: a bolt from the sky onto the first square, then arcs jump from square to square, zapping each one
         lightning: async c => {

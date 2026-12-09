@@ -76,7 +76,7 @@ export function startWorldOcean() {
         }
         function wordDone(entry, cells) {
             if (U.motion() === "still") return;
-            const pts = cells.map(([r, c]) => Game.cellEl(r, c)).filter(Boolean).map((el: HTMLElement) => U.center(el));
+            const pts = cells.map(([r, c]) => Game.cellEl(r, c)).filter(Boolean).map((el) => U.center(el));
             if (!pts.length) return;
             const down = entry.direction === "down";
             const fishEl = U.el("div", { class: "oc-runner" + (down ? " down" : ""), html: RUNNER });

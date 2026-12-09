@@ -59,7 +59,7 @@ export function VolcanoScene(W: number, H: number, opts, link) {
         const rough = (Math.sin(u * 37) * 0.5 + Math.sin(u * 91 + 1) * 0.3) * 4 * V.s * (1 - t);
         return V.top + (u > 0 ? 6 * V.s : 0) + (V.base - V.top) * (1 - Math.pow(1 - t, 2.25)) + rough;
     }
-    function canopy(g: CanvasRenderingContext2D, x: number, y: number, r: number, cols, R: () => number, lit = true) {          // a crown of leaves: dark under, dabs of mid green, lit tips
+    function canopy(g: CanvasRenderingContext2D, x: number, y: number, r: number, cols, R, lit = true) {          // a crown of leaves: dark under, dabs of mid green, lit tips
         g.fillStyle = mix(cols[0], "#000000", 0.25);
         g.beginPath(); g.ellipse(x, y + r * 0.25, r, r * 0.7, 0, 0, TAU); g.fill();
         for (let i = 0; i < 9; i++) {

@@ -125,7 +125,7 @@ export function startSpellsSecret() {
         ring(o, { color: "#e3a35a", r: b.width * 0.5, width: 9, life: 0.55 });
         spray(o, 46, { color: ["#c8681c", "#e3a35a", "#8a5a2b", "#5a3a18"], shape: "crumb", speed: [180, 520], size: [4, 8], g: 650, life: [0.5, 1.1] });
         const to = idEls(((F().nuts) || []).map(n => n.r + "," + n.c)).map(mid);
-        await Promise.all(to.map(p => lob(o, p, { life: 0.45, height: 130, drawFn: (ctx: CanvasRenderingContext2D, x, y, k: number) => drawAcorn(ctx, x, y, 10 * Spells.unit(), k * 12) })));
+        await Promise.all(to.map(p => lob(o, p, { life: 0.45, height: 130, drawFn: (ctx, x, y, k: number) => drawAcorn(ctx, x, y, 10 * Spells.unit(), k * 12) })));
         to.forEach(p => ring(p, { color: "#ffb04a", r: 30, width: 4, life: 0.3 }));
         await hold(0.2);
     });
@@ -143,14 +143,14 @@ export function startSpellsSecret() {
     D("m-thieves", async c => {
         const a = from(c), b = boardMid();
         spray(a, 40, { color: WOOD, shape: "leaf", angle: Math.atan2(b.y - a.y, b.x - a.x), spread: 0.5, speed: [200, 480], size: [4, 8], g: 80, drag: 0.8, life: [0.9, 1.4], wob: [5, 120] });
-        for (let i = 0; i < 5; i++) setTimeout(() => lob(a, { x: b.x + rnd(-120, 120), y: b.y + rnd(-90, 90) }, { life: 0.55, height: 120, drawFn: (ctx: CanvasRenderingContext2D, x, y, k: number) => drawAcorn(ctx, x, y, 9 * Spells.unit(), k * 8) }), still() ? 0 : i * 90);
+        for (let i = 0; i < 5; i++) setTimeout(() => lob(a, { x: b.x + rnd(-120, 120), y: b.y + rnd(-90, 90) }, { life: 0.55, height: 120, drawFn: (ctx, x, y, k: number) => drawAcorn(ctx, x, y, 9 * Spells.unit(), k * 8) }), still() ? 0 : i * 90);
         await hold(0.9);
     });
     // Pinecone Barrage: pinecones lobbed into four words; each one thumps in and throws needles
     D("m-pinecones", async c => {
         const ghosts = letterGhosts(c.cells), ps = spots(c, () => idEls(F().prickly).map(mid)), a = from(c);
         ps.forEach((p, i: number) => setTimeout(async () => {
-            await lob(a, p, { life: 0.55, height: 170, drawFn: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => drawPinecone(ctx, x, y, 13 * Spells.unit(), k * 9) });
+            await lob(a, p, { life: 0.55, height: 170, drawFn: (ctx, x: number, y: number, k: number) => drawPinecone(ctx, x, y, 13 * Spells.unit(), k * 9) });
             ring(p, { color: "#7a5a26", r: 46, width: 6, life: 0.45 });
             spray(p, 16, { color: ["#2f6b2a", "#5c8f3a", "#8a5a2b"], shape: "streak", speed: [140, 340], size: [2, 3.5], g: 400, life: [0.35, 0.7] });
             if (ghosts[i]) leave([ghosts[i]], "pop");
@@ -161,10 +161,10 @@ export function startSpellsSecret() {
     D("m-hoardcount", async c => {
         const g = Game.state, all = g.puzzle ? [...g.puzzle.across, ...g.puzzle.down] : [];
         const words = all.filter(e => Game.cellsOf(e).some(([r, cc]) => g.letters[r][cc] !== g.puzzle.solution[r][cc])).slice(0, 6).map(e => { const [r, cc] = Game.cellsOf(e)[0]; return cellAt(r, cc); }).filter(Boolean), to = bossBoard() ? mid(bossBoard()) : from(c);
-        words.forEach((el: HTMLElement, i) => setTimeout(async () => {
+        words.forEach((el, i) => setTimeout(async () => {
             const p = mid(el);
             spray(p, 1, { color: "#ffe08a", shape: "text", text: [String(i + 1)], speed: [30, 60], angle: -Math.PI / 2, spread: 0.2, size: [22, 22], g: -40, life: [0.8, 0.8] });
-            await lob(p, to, { life: 0.6, height: 140, drawFn: (ctx: CanvasRenderingContext2D, x, y, k: number) => drawAcorn(ctx, x, y, 8 * Spells.unit(), k * 10), trail: "#ffcf6b" });
+            await lob(p, to, { life: 0.6, height: 140, drawFn: (ctx, x, y, k: number) => drawAcorn(ctx, x, y, 8 * Spells.unit(), k * 10), trail: "#ffcf6b" });
             spray(to, 8, { color: ["#ffcf6b", "#fff"], shape: "star", speed: [60, 180], size: [2, 4], g: 0, life: [0.3, 0.6], add: true });
         }, still() ? 0 : i * 160));
         await hold(1.6);
@@ -198,7 +198,7 @@ export function startSpellsSecret() {
     // The Trident: Poseidon hurls it, turning as it flies, and it bites into the side of your board
     D("m-trident", async c => {
         const b = board(), a = from(c), p = { x: b.left + b.width * 0.03, y: b.top + b.height * 0.42 }, s = 46 * Spells.unit();
-        add({ life: 0.55, draw(ctx: CanvasRenderingContext2D, k: number) {
+        add({ life: 0.55, draw(ctx, k: number) {
             const e = k * k, x = lerp(a.x, p.x, e), y = lerp(a.y, p.y, e) - Math.sin(k * Math.PI) * 90;
             drawTrident(ctx, x, y, s, lerp(-Math.PI * 1.9, Math.PI * 0.73, ease(k)));
             if (Math.random() < 0.8) spray({ x, y }, 2, { color: SEA, shape: "drop", speed: [30, 110], size: [2, 4], g: 300, life: [0.25, 0.5] });
@@ -212,9 +212,9 @@ export function startSpellsSecret() {
     // Barnacles: shells clatter onto your letters and crust over them
     D("m-barnacles", async c => {
         const els = idEls(F().barn && F().barn.keys()), a = from(c);
-        els.forEach((el: HTMLElement, i) => setTimeout(async () => {
+        els.forEach((el, i) => setTimeout(async () => {
             const p = mid(el);
-            await lob(a, p, { life: 0.5, height: 120, drawFn: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => drawShell(ctx, x, y, 10 * Spells.unit(), k * 12) });
+            await lob(a, p, { life: 0.5, height: 120, drawFn: (ctx, x: number, y: number, k: number) => drawShell(ctx, x, y, 10 * Spells.unit(), k * 12) });
             ring(p, { color: "#e9d6c0", r: 34, width: 4, life: 0.35 });
             spray(p, 10, { color: ["#e9d6c0", "#b8a48c", "#fff4e6"], shape: "crumb", speed: [60, 180], size: [2, 3.5], g: 500, life: [0.3, 0.6] });
         }, still() ? 0 : i * 120));
@@ -368,7 +368,7 @@ export function startSpellsSecret() {
         await hold(0.5);
         const ps = pts(c).sort((p, q) => p.x - q.x);
         const path = [];
-        add({ life: 1.2, draw(ctx: CanvasRenderingContext2D, k: number) {
+        add({ life: 1.2, draw(ctx, k: number) {
             const x = lerp(b.left - 30, b.right + 30, k), y = b.top + b.height / 2 + Math.sin(k * Math.PI * 3) * b.height * 0.3;
             path.push([x, y]); if (path.length > 30) path.shift();
             mound(ctx, path, "#b8894a", k);
@@ -445,10 +445,10 @@ export function startSpellsSecret() {
     // Molten Letters: four right letters glow red-hot and start to drip
     D("m-molten", async c => {
         const els = cellsOf("#board .cell.molten");
-        add({ life: 2.4, draw(ctx: CanvasRenderingContext2D, k: number) {
+        add({ life: 2.4, draw(ctx, k: number) {
             for (const el of els) { const r = rect(el); K.haloAt(ctx, r.left + r.width / 2, r.top + r.height / 2, r.width * 0.9, "#ff6a1f", 0.55 * Math.sin(k * Math.PI)); }
         } });
-        els.forEach((el: HTMLElement, i: number) => { const r = rect(el); for (let j = 0; j < 3; j++) setTimeout(() => spray({ x: r.left + rnd(r.width * 0.2, r.width * 0.8), y: r.bottom - 2 }, 1, { color: LAVA, shape: "drop", angle: Math.PI / 2, spread: 0.1, speed: [20, 50], size: [2.5, 4], g: 400, life: [0.6, 0.9] }), still() ? 0 : i * 100 + j * 600); });
+        els.forEach((el, i: number) => { const r = rect(el); for (let j = 0; j < 3; j++) setTimeout(() => spray({ x: r.left + rnd(r.width * 0.2, r.width * 0.8), y: r.bottom - 2 }, 1, { color: LAVA, shape: "drop", angle: Math.PI / 2, spread: 0.1, speed: [20, 50], size: [2.5, 4], g: 400, life: [0.6, 0.9] }), still() ? 0 : i * 100 + j * 600); });
         await hold(2.4);
     });
 
@@ -468,7 +468,7 @@ export function startSpellsSecret() {
     D("cache", async c => {
         const b = board(), corners = [[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]];
         corners.forEach(([x, y], i) => setTimeout(async () => {
-            await lob({ x: x + rnd(-120, 120), y: y - 260 }, { x, y }, { life: 0.5, height: 60, drawFn: (ctx: CanvasRenderingContext2D, xx, yy, k: number) => drawAcorn(ctx, xx, yy, 11 * Spells.unit(), k * 6) });
+            await lob({ x: x + rnd(-120, 120), y: y - 260 }, { x, y }, { life: 0.5, height: 60, drawFn: (ctx, xx, yy, k: number) => drawAcorn(ctx, xx, yy, 11 * Spells.unit(), k * 6) });
             spray({ x, y }, 12, { color: ["#6b4219", "#8a5a2b", "#3a2410"], shape: "crumb", angle: -Math.PI / 2, spread: 0.9, speed: [80, 200], size: [2, 4], g: 600, life: [0.4, 0.7] });
             ring({ x, y }, { color: "#ffcf6b", r: 40, width: 4, life: 0.5 });
         }, still() ? 0 : i * 120));
@@ -567,7 +567,7 @@ export function startSpellsSecret() {
     }
     D("kelp", async c => {
         const kelp = F().boss && F().boss.kelp, els = kelp ? [...kelp].map(k => { const [r, cc] = k.split(",").map(Number); return bossCell(r, cc); }).filter(Boolean) : [];
-        els.forEach((el: HTMLElement, i) => setTimeout(() => {
+        els.forEach((el, i) => setTimeout(() => {
             const r = rect(el), x = r.left + r.width / 2, base = r.bottom + 2, h = Math.max(54, r.height * 3.1), seed = rnd(0, 9);
             add({ life: 2.4, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
                 ctx.globalAlpha = k > 0.82 ? (1 - k) / 0.18 : 1;
@@ -642,7 +642,7 @@ export function startSpellsSecret() {
     D("tumble", async c => {
         const ghosts = letterGhosts(c.cells), ps = pts(c).sort((p, q) => p.x - q.x), area = rect(c.area);
         const y = ps.length ? ps[0].y : area.top + area.height / 2, s = ps.length ? rect(c.cells[0].el).height * 0.45 : 16;
-        add({ life: 1.2, draw(ctx: CanvasRenderingContext2D, k: number) {
+        add({ life: 1.2, draw(ctx, k: number) {
             const x = lerp(area.left - 40, area.right + 40, k), bounce = Math.abs(Math.sin(k * Math.PI * 4)) * s;
             drawTumbleweed(ctx, x, y - bounce, s, k * 16);
             if (Math.random() < 0.5) spray({ x, y: y + s * 0.6 }, 2, { color: SAND, shape: "dot", angle: Math.PI, spread: 0.6, speed: [40, 120], size: [1.5, 3], g: 100, life: [0.4, 0.8] });
@@ -728,7 +728,7 @@ export function startSpellsSecret() {
     }
     const marked = (c, cls: string) => { const els = [...document.querySelectorAll("#board .cell." + cls)]; return els.length ? els.map(mid) : spots(c, () => [boardMid()]); };
     const burst = (p, colors: string[], shape: string, n = 14, g = 300) => spray(p, n, { color: colors, shape, speed: [60, 220], size: [2.5, 5], g, life: [0.4, 0.8] });
-    const acornAt = (s: number, spin: number) => (ctx: CanvasRenderingContext2D, x, y, k: number) => drawAcorn(ctx, x, y, s * Spells.unit(), k * spin);
+    const acornAt = (s: number, spin: number) => (ctx, x, y, k: number) => drawAcorn(ctx, x, y, s * Spells.unit(), k * spin);
 
     // Winter Stash: acorns come down on your letters and the leaves heap over them
     D("m-stash", async c => {
@@ -849,20 +849,20 @@ export function startSpellsSecret() {
     });
     // Obsidian Crust: globs of lava arc over and set hard and black on the squares
     D("m-crust", async c => {
-        await volley(c, marked(c, "crusted"), (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => drawRock(ctx, x, y, 12 * Spells.unit(), k * 9, 1 - k * 0.5),
+        await volley(c, marked(c, "crusted"), (ctx, x: number, y: number, k: number) => drawRock(ctx, x, y, 12 * Spells.unit(), k * 9, 1 - k * 0.5),
             p => { burst(p, LAVA, "spark", 16, 400); ring(p, { color: "#3a2a3e", r: 36, width: 8, life: 0.4 }); }, { gap: 160, height: 190 });
         await hold(0.6);
     });
     // False Slag: cooling lumps drop into empty squares and each takes the shape of a letter
     D("m-slag", async c => {
-        await volley(c, marked(c, "slagged"), (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => drawRock(ctx, x, y, 9 * Spells.unit(), -k * 12),
+        await volley(c, marked(c, "slagged"), (ctx, x: number, y: number, k: number) => drawRock(ctx, x, y, 9 * Spells.unit(), -k * 12),
             p => { burst(p, ["#9aa0a8", "#ffb02e"], "crumb", 12, 420); ring(p, { color: "#d9d2c4", r: 30, width: 3, life: 0.5 }); }, { gap: 200, height: 90 });
         await hold(0.7);
     });
     // Long Fuse: a spark races along the word, spitting as it goes
     D("m-fuse", async c => {
         const ps = marked(c, "fusing");
-        await volley(c, ps.slice(0, 1), (ctx: CanvasRenderingContext2D, x, y) => K.haloAt(ctx, x, y, 18, "#ffb02e", 1), p => burst(p, LAVA, "spark", 18, 300));
+        await volley(c, ps.slice(0, 1), (ctx, x, y) => K.haloAt(ctx, x, y, 18, "#ffb02e", 1), p => burst(p, LAVA, "spark", 18, 300));
         for (const p of ps) { burst({ x: p.x, y: p.y + 14 }, LAVA, "spark", 10, 260); ring(p, { color: "#ff7a1f", r: 26, width: 3, life: 0.35 }); await hold(0.13); }
         await hold(0.6);
     });
@@ -911,7 +911,7 @@ export function startSpellsSecret() {
         const b = board(), to = { x: b.right - 20, y: b.top + 14 };
         for (let i = 0; i < 22; i++) setTimeout(() => {
             const from = { x: b.left + rnd(0, b.width), y: b.top + rnd(b.height * 0.4, b.height) }, bend = rnd(-70, 70);
-            add({ life: 0.7, draw(ctx: CanvasRenderingContext2D, k: number) { const q = ease(k); K.haloAt(ctx, lerp(from.x, to.x, q) + Math.sin(q * Math.PI) * bend, lerp(from.y, to.y, q), 20 * (1 - k * 0.5), i % 2 ? "#ff5a1f" : "#ffb02e", 0.9); } });
+            add({ life: 0.7, draw(ctx, k: number) { const q = ease(k); K.haloAt(ctx, lerp(from.x, to.x, q) + Math.sin(q * Math.PI) * bend, lerp(from.y, to.y, q), 20 * (1 - k * 0.5), i % 2 ? "#ff5a1f" : "#ffb02e", 0.9); } });
         }, still() ? 0 : i * 35);
         await hold(1.3);
         ring(to, { color: "#ff5a1f", r: 90, width: 10, life: 0.5 });

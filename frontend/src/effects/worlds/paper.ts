@@ -41,7 +41,7 @@ export function startWorldPaper() {
         const lens = strokes.map(st => { let l = 0; for (let i = 1; i < st.length; i++) l += Math.hypot(st[i][0] - st[i - 1][0], st[i][1] - st[i - 1][1]); total += l; return l; });
         return { strokes, lens, total, x, y, rot, size, prog: 0, dur: U.rand(1.1, 2), fade: 1, dying: false };
     }
-    function drawDoodle(g: CanvasRenderingContext2D, d, color: string) {
+    function drawDoodle(g, d, color: string) {
         // graphite: a soft wide pass first, then the line itself, a hair to one side
         traceDoodle(g, d, color, 3.2, 0.22, 0, 0);
         traceDoodle(g, d, color, 1.4, 1, 0.5, -0.4);
@@ -117,7 +117,7 @@ export function startWorldPaper() {
 
         return {
             resize(w: number, h: number) { W = w; H = h; doodles = doodles.filter(d => d.x < W && d.y < H); pageScene.resize(w, h); },
-            draw(g: CanvasRenderingContext2D, t: number, dt: number) {
+            draw(g, t: number, dt: number) {
                 pageScene.draw(g, t, dt);
                 // doodles: a new one every few seconds, drawn stroke by stroke
                 next -= dt;

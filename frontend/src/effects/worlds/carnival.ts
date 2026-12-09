@@ -27,7 +27,7 @@ export function startWorldCarnival() {
     const board = Worlds.decoBoard({
         id: "cv",
         mark: r => { const k = KEEPSAKES[Math.floor(r(0) * KEEPSAKES.length)]; return typeof k === "function" ? k(r) : k; },
-        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
+        word(entry, cells, rnd, g, across) {
             const [r0, c0] = cells[0], len = cells.length, n = len * 3;
             for (let i = 0; i < n; i++) {
                 const u = (i + 0.5) / n * len;

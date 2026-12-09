@@ -342,7 +342,7 @@ export function startWorldSpace() {
         function orbitPoint(o, a: number) { return [sx + Math.cos(a) * sr * o, sy + Math.sin(a) * sr * o * orbitY]; }
 
         // each planet's own surface: grey and cratered, creamy cloud, blue with land and cloud, rust with an ice cap, pale bands
-        function surfaceFor(i: number, r: number, R: () => number) {
+        function surfaceFor(i: number, r: number, R) {
             const c = document.createElement("canvas"); c.width = c.height = Math.ceil(r * 2);
             const x = c.getContext("2d"); x.beginPath(); x.arc(r, r, r, 0, TAU); x.clip();
             const base = [["#cfc6bc", "#8f8478"], ["#fff0d0", "#e0b888"], ["#5aa8f0", "#1a5ab0"], ["#e8a070", "#b0603a"], ["#c7f1f5", "#6ab8c8"]][i];

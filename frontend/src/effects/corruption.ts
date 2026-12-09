@@ -648,7 +648,7 @@ export function startCorruption() {
         stash(t) { if (t.el) t.el.remove(); if (t.cell) t.cell.classList.remove("cw-stashed"); },
         current(t) { if (t.el) t.el.remove(); if (t.band) t.band.remove(); },
     };
-    function burst(el: HTMLElement, colors) {
+    function burst(el, colors) {
         const p = U.center(el);
         FX.burst({ x: p.x, y: p.y, n: 16, colors, shape: T.fx.shape, speed: [80, 240], gravity: 120, life: [0.4, 0.8], size: [2, 5], glow: true });
     }
@@ -673,7 +673,7 @@ export function startCorruption() {
     const K = () => Spells.kit;
     const eyeAt = () => U.center(bar.querySelector(".rw-eye"));
     // a tendril from the boss's window to a square, in the world's colours
-    function tendril(el: HTMLElement) {
+    function tendril(el) {
         if (!el) return;
         const a = eyeAt(), b = U.center(el), bend = U.rand(-80, 80), cols = T.fx.tendril;
         K().add({ life: 0.8, draw(ctx: CanvasRenderingContext2D, k: number) {

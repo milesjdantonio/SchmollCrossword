@@ -28,7 +28,7 @@ export function startWorldSky() {
     const board = Worlds.decoBoard({
         id: "sk",
         mark: r => AIRY[Math.floor(r(0) * AIRY.length)](r),
-        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
+        word(entry, cells, rnd, g, across) {
             const [r0, c0] = cells[0], len = cells.length;
             ["#ff5c5c", "#ffd84a", "#4cb3ff"].forEach((col, i) => {
                 const off = 0.9 + i * 0.03;

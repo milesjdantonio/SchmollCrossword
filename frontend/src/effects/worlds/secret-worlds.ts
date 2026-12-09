@@ -101,7 +101,7 @@ export function startWorldSecretWorlds() {
             `<path d="M-.006 .04V.005H.006V.04Z" class="hw-stem"/><path d="M-.04 .008Q0 -.05 .04 .008Z" class="hw-shroom"/><circle cx="-.012" cy="-.01" r=".006" class="hw-spot"/><circle cx=".014" cy="-.004" r=".005" class="hw-spot"/>`,
             `<path d="M0 -.045Q.035 -.02 .02 .02Q0 .045 0 .045Q0 .045 -.02 .02Q-.035 -.02 0 -.045Z" class="hw-leaf"/><path d="M0 -.035V.05" class="hw-line"/>`
         ],
-        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
+        word(entry, cells, rnd, g, across) {
             U.svg("path", { d: wavy(cells, across, 0.92, 0.012, cells.length * 0.7), class: "hw-root", pathLength: "1" }, g);
             const [r0, c0] = cells[0];
             for (let i = 0; i < cells.length; i++) {
@@ -130,7 +130,7 @@ export function startWorldSecretWorlds() {
             `<path d="M0 .045V0M0 .01L-.025 -.02M-.025 -.02V-.04M0 0L.022 -.028M.022 -.028V-.045M-.012 -.01L-.03 .002" class="at-coral"/>`,
             `<path d="M0 .045V-.03M-.024 -.012V-.04M.024 -.012V-.04M-.024 -.012H.024M0 -.03L0 -.048" class="at-tri"/>`
         ],
-        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
+        word(entry, cells, rnd, g, across) {
             U.svg("path", { d: wavy(cells, across, 0.915, 0.014, cells.length * 1.5), class: "at-band", pathLength: "1" }, g);
             U.svg("path", { d: line(cells, across, 0.955), class: "at-band thin", pathLength: "1" }, g);
             const [r0, c0] = cells[0];
@@ -158,7 +158,7 @@ export function startWorldSecretWorlds() {
             `<circle r=".022" class="dn-ring"/><circle r=".008" class="dn-grain"/>`,
             `<circle cx="-.02" cy=".01" r=".007" class="dn-grain"/><circle cx=".012" cy="-.015" r=".006" class="dn-grain"/><circle cx=".022" cy=".018" r=".008" class="dn-grain"/><circle cx="-.004" cy="-.03" r=".005" class="dn-grain"/>`
         ],
-        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
+        word(entry, cells, rnd, g, across) {
             U.svg("path", { d: wavy(cells, across, 0.895, 0.01, cells.length * 2), class: "dn-ripple", pathLength: "1" }, g);
             U.svg("path", { d: wavy(cells, across, 0.94, 0.01, cells.length * 2), class: "dn-ripple thin", pathLength: "1" }, g);
         },
@@ -181,7 +181,7 @@ export function startWorldSecretWorlds() {
             `<circle r=".02" class="lc-ember"/><circle r=".008" class="lc-core"/>`,
             `<path d="M0 -.04Q.026 -.002 .02 .018A.02 .02 0 0 1 -.02 .018Q-.026 -.002 0 -.04Z" class="lc-drop"/>`
         ],
-        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
+        word(entry, cells, rnd, g, across) {
             const [r0, c0] = cells[0], n = cells.length, pts = [];
             for (let i = 0; i <= n * 3; i++) { const u = 0.08 + i / (n * 3) * (n - 0.16), j = (rnd(i) - 0.5) * 0.05; pts.push(across ? [c0 + u, r0 + 0.92 + j] : [c0 + 0.92 + j, r0 + u]); }
             const d = "M" + pts.map(([x, y]) => x.toFixed(3) + " " + y.toFixed(3)).join("L");

@@ -249,7 +249,7 @@ export function CarnivalScene(W: number, H: number, opts) {
             g.beginPath(); g.moveTo(U.lerp(wx - spread, wx, 0.45) - ox, yb); g.lineTo(U.lerp(wx + spread, wx, 0.45) - ox, yb); g.stroke();
         };
         const box = { x: wx - r * 0.8, y: wy - 20, w: r * 1.6, h: GY - wy + 40 * s };
-        L.wheelBack = paint(box.w, box.h, (g: CanvasRenderingContext2D) => legs(g, box.x, box.y, false));
+        L.wheelBack = paint(box.w, box.h, (g) => legs(g, box.x, box.y, false));
         L.wheelFront = paint(box.w, box.h, (g: CanvasRenderingContext2D) => {
             legs(g, box.x, box.y, true);
             // the boarding platform and its little ticket kiosk

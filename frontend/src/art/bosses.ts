@@ -921,7 +921,7 @@ export function startBosses() {
         cancelAnimationFrame(arenaRAF); arenaRAF = 0;
         if (U.motion() !== "still") resumeArena();
     });
-    const enrage = (on: boolean) => arenaEl && arenaEl.classList.toggle("enraged", on);
+    const enrage = (on) => arenaEl && arenaEl.classList.toggle("enraged", on);
 
     // ---------------------------------------------------------------------------------------------
     // Full-screen moments

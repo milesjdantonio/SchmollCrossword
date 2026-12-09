@@ -44,7 +44,7 @@ export function startWorldRobot() {
     const board = Worlds.decoBoard({
         id: "rb",
         mark: r => { const p = PARTS[Math.floor(r(0) * PARTS.length)]; return typeof p === "function" ? p(r) : p; },
-        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
+        word(entry, cells, rnd, g, across) {
             const [r0, c0] = cells[0], len = cells.length;
             const bar = across ? { x: c0 + 0.06, y: r0 + 0.885, width: len - 0.12, height: 0.07 } : { x: c0 + 0.885, y: r0 + 0.06, width: 0.07, height: len - 0.12 };
             U.svg("rect", { ...bar, rx: ".03", class: "rb-strip" }, g);

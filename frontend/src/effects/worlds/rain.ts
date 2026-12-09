@@ -29,7 +29,7 @@ export function startWorldRain() {
     const board = Worlds.decoBoard({
         id: "rn",
         mark: r => { const k = RAINY[Math.floor(r(0) * RAINY.length)]; return typeof k === "function" ? k(r) : k; },
-        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
+        word(entry, cells, rnd, g, across) {
             const [r0, c0] = cells[0], len = cells.length;
             const cx = across ? c0 + len / 2 : c0 + 0.93, cy = across ? r0 + 0.93 : r0 + len / 2;
             const rx = across ? len / 2 - 0.08 : 0.055, ry = across ? 0.055 : len / 2 - 0.08;

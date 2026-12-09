@@ -101,7 +101,7 @@ export const Heist = (() => {
 
     // ---- painted foreground ----
     // a mass of ground or rock in the paintings' manner: shaded from top to bottom, with strata, pebbles, a lit rim
-    function bank(D, K, R: () => number, id: string, d: string, [top, mid, low], rim: string, { box = [-500, 700, 2600, 600], stones = 60, strata = 9, line = 5, edge = null } = {}) {
+    function bank(D, K, R, id: string, d: string, [top, mid, low], rim: string, { box = [-500, 700, 2600, 600], stones = 60, strata = 9, line = 5, edge = null } = {}) {
         const [x0, y0, w, h] = box, f = K.f;
         D.raw(`<clipPath id="heist-${id}"><path d="${d}"/></clipPath>`);
         let s = `<path d="${d}" fill="${D.lin(id, [[0, top], [0.28, mid], [1, low]])}"/><g clip-path="url(#heist-${id})">`;
@@ -185,7 +185,7 @@ export const Heist = (() => {
             `<path d="M12 -22 q14 -2 18 -14 M-16 -8 l-6 9 h10 M10 -8 l4 9 h10" fill="none" stroke="${K.INK}" stroke-width="5" stroke-linecap="round"/></g>`;
     };
     SCENES.hollow = (K, info) => ({
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             const { glow, st, f } = K;
             const trunk = "M900 900 C990 780 1010 600 990 420 C975 270 960 160 900 20 L1420 20 C1350 170 1330 300 1320 430 C1305 620 1340 780 1440 900Z";
             let b = glow(D, "sun", 330, 260, 330, "#fff0c0", 0.5);
@@ -300,7 +300,7 @@ export const Heist = (() => {
         `<path d="M-100 -70 Q-96 -16 -64 -12 L-30 -12 L0 0 L-30 12 L-64 12 Q-96 16 -100 70 L-76 66 L-34 84 L-66 44 Q-72 30 -62 28 L-62 -28 Q-72 -30 -66 -44 L-34 -84 L-76 -66Z" fill="#f0c24a" ${K.st(5)}/>` +
         `<circle cx="-82" cy="0" r="15" fill="#7ae9ff" ${K.st(4)}/><circle cx="-86" cy="-4" r="4" fill="#fff"/></g>`;
     SCENES.atlantis = (K, info) => ({
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             const { glow, st, f } = K;
             let b = `<g data-k="rays" opacity=".55">${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${i * 300 - 40} -200 L${i * 300 + 70} -200 L${i * 300 + 330} 900 L${i * 300 + 150} 900Z" fill="#cdf6ff" opacity=".17"/>`).join("")}</g>`;
             // the walls of the trench's far side
@@ -390,7 +390,7 @@ export const Heist = (() => {
     // The Sunken Dunes: the worm
     // =============================================================================================
     SCENES.dunes = (K, info) => ({
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             const { glow, palm, st, f } = K;
             let b = glow(D, "sun", 1240, 230, 360, "#fff1b0", 0.35);
             b += bank(D, K, R, "mid", ridge(704, 30, 42), ["#e8ae62", "#b87436", "#6a3a18"], "#ffe4a8", { box: [-500, 670, 2600, 500], stones: 24, strata: 12, line: 4 });
@@ -471,7 +471,7 @@ export const Heist = (() => {
     const finger = (K, i: number, x: number, len: number) => `<g transform="translate(${x} -70)"><g data-k="fg${i}"><path d="M-27 14 L-31 ${-len * 0.52} L-20 ${-len * 0.62} L-24 ${-len * 0.9} L0 ${-len - 28} L22 ${-len * 0.9} L18 ${-len * 0.62} L30 ${-len * 0.5} L27 14Z" fill="#2a1c26" ${K.st(6)}/>` +
         `<path d="M-14 ${-len * 0.9} L0 ${-len - 14} L-2 ${-len * 0.66}Z M-22 ${-len * 0.45} L-4 ${-len * 0.5} L-16 -4Z" fill="#6a4a6a" opacity=".85"/><path d="M-22 ${-len * 0.56} L4 ${-len * 0.5} L24 ${-len * 0.57} M-4 -2 L8 ${-len * 0.28} L-2 ${-len * 0.5}" fill="none" stroke="#ff8a2a" stroke-width="6" stroke-linecap="round"/></g></g>`;
     SCENES.cave = (K, info) => ({
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             const { glow, st, f } = K;
             let b = glow(D, "mouth", 820, 170, 380, "#ff8a2a", 0.3);
             // the river of lava, bright at its heart, with rafts of crust riding it
@@ -563,7 +563,7 @@ export const Heist = (() => {
     const GLITCH_AT = [800, 860];
     SCENES.overdrive = (K, info) => ({
         T: 12, kicker: "Glitch Is Back", ownLines: true,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             const { glow, st, f } = K;
             let b = bank(D, K, R, "floor", ridge(846, 5, 7), ["#3a1260", "#1c0834", "#0a0216"], "#ff5ae0", { box: [-500, 830, 2600, 450], stones: 30, strata: 6 });
             for (let i = -10; i <= 10; i++) b += `<path d="M${800 + i * 60} 848 L${800 + i * 220} 1200" stroke="#2bf0ff" stroke-width="2" opacity=".35"/>`;

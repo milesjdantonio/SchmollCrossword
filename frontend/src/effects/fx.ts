@@ -73,7 +73,7 @@ export function startFx() {
     // drawn moved and scaled with it, particles moved with it, so the page shifting, a resize or the zoom setting
     // (and scrolling) don't leave them behind.
     let aim: HTMLElement = null, fno = 0;
-    function anchor(el: HTMLElement) {
+    function anchor(el) {
         const prev = aim;
         aim = el || null;
         return () => { if (aim === el) aim = prev; };

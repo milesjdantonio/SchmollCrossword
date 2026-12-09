@@ -17,7 +17,7 @@ Corruption.extend(kit => {
     const blip = (f: number, v = 0.05, t = 0) => Sound.tone({ t, f, f2: f * 1.5, d: 0.07, v, type: "triangle" });
     const buzz = () => { Sound.tone({ f: 150, f2: 110, d: 0.18, v: 0.09, type: "triangle" }); };
     const crash = () => { Sound.tone({ f: 620, f2: 70, d: 0.45, v: 0.08, type: "triangle" }); Sound.tone({ f: 80, f2: 45, d: 0.35, v: 0.13, type: "sine" }); };
-    const pixels = (el: HTMLElement, n = 12) => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n, colors: ["#f6ff3a", "#23f0ff", "#ff2a4d"], shape: "pixel", speed: [70, 230], gravity: 200, life: [0.35, 0.7], size: [2, 5], glow: true }); };
+    const pixels = (el, n = 12) => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n, colors: ["#f6ff3a", "#23f0ff", "#ff2a4d"], shape: "pixel", speed: [70, 230], gravity: 200, life: [0.35, 0.7], size: [2, 5], glow: true }); };
     const looseSet = () => new Set(kit.looseCells().map(([r, c]) => key(r, c)));
     const looseIn = (cells, loose: Set<unknown>) => cells.filter(([r, c]) => loose.has(key(r, c)));
     const words = () => [...g().puzzle.across, ...g().puzzle.down].map(e => Game.cellsOf(e));

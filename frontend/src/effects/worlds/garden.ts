@@ -63,7 +63,7 @@ export function startWorldGarden() {
     // Flowers. Each is drawn around (0, 0) with a radius of about 1. Every petal sits in its own
     // <g rotate> so CSS can unfold the petals one at a time (class "petal", delay set per petal).
     // ---------------------------------------------------------------------------------------------
-    function petals(g: CanvasRenderingContext2D, count: number, shapeFor, offset = 0, delayStep = 0.045, startDelay = 0) {
+    function petals(g, count: number, shapeFor, offset = 0, delayStep = 0.045, startDelay = 0) {
         for (let i = 0; i < count; i++) {
             const holder = el("g", { transform: `rotate(${offset + (i * 360) / count})` }, g);
             const petal = shapeFor(i);
@@ -72,7 +72,7 @@ export function startWorldGarden() {
             holder.appendChild(petal);
         }
     }
-    function middle(g: CanvasRenderingContext2D, r: number, fill: string, stroke: string, dots = 0, dotColor = "#8a5a1c") {
+    function middle(g, r: number, fill: string, stroke: string, dots = 0, dotColor = "#8a5a1c") {
         const c = el("g", { class: "flower-middle" }, g);
         el("circle", { r, fill, stroke, "stroke-width": r * 0.18 }, c);
         for (let i = 0; i < dots; i++) {          // seeds in a spiral, like a real sunflower

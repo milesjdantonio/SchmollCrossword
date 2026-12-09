@@ -339,13 +339,13 @@ export function startWorlds() {
         g.globalAlpha = ga;
     }
     // a field of stars twinkling: the brightest ones glow and flash a glint at the top of each twinkle
-    function twinkle(g: CanvasRenderingContext2D, x: number, y: number, r: number, k: number, color = "#ffffff") {
+    function twinkle(g, x: number, y: number, r: number, k: number, color = "#ffffff") {
         if (k > 0.86) { glow(g, x, y, r * 6, color, (k - 0.86) * 4); glint(g, x, y, r * 5 * (k - 0.6), (k - 0.86) * 6, color); }
     }
 
     // cover(true) while something opaque fills the whole screen, so the scene behind it stops drawing; cover(false)
     // starts it again
-    function cover(on: boolean) {
+    function cover(on) {
         if (covered === !!on) return;
         covered = !!on;
         if (!covered && scene) loop();

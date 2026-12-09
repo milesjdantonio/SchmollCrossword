@@ -14,8 +14,8 @@ Corruption.extend(kit => {
     const note = (f: number, d = 0.2, v = 0.06, t = 0, type = "sine") => Sound.tone({ t, f, d, v, type });
     const thud = (v = 0.14, t = 0) => Sound.tone({ t, f: 110, f2: 45, d: 0.25, v, type: "sine" });
     const clink = (f: number, v = 0.05, t = 0) => { Sound.tone({ t, f, d: 0.3, v, type: "sine" }); Sound.tone({ t, f: f * 2.76, d: 0.1, v: v * 0.4, type: "sine" }); };
-    const embers = (el: HTMLElement, n = 14) => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n, colors: ["#fff1a0", "#ff8a2a", "#c8301a"], shape: "spark", speed: [60, 220], gravity: 300, life: [0.4, 0.8], size: [2, 4], glow: true }); };
-    const shards = (el: HTMLElement, n = 14) => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n, colors: ["#e0faff", "#7fd8ff", "#b48cff"], shape: "star", speed: [80, 260], gravity: 260, life: [0.4, 0.9], size: [2, 5] }); };
+    const embers = (el, n = 14) => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n, colors: ["#fff1a0", "#ff8a2a", "#c8301a"], shape: "spark", speed: [60, 220], gravity: 300, life: [0.4, 0.8], size: [2, 4], glow: true }); };
+    const shards = (el, n = 14) => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n, colors: ["#e0faff", "#7fd8ff", "#b48cff"], shape: "star", speed: [80, 260], gravity: 260, life: [0.4, 0.9], size: [2, 5] }); };
     const looseSet = () => new Set(kit.looseCells().map(([r, c]) => key(r, c)));
     const looseIn = (cells, loose: Set<unknown>) => cells.filter(([r, c]) => loose.has(key(r, c)));
     const words = () => [...g().puzzle.across, ...g().puzzle.down].map(e => Game.cellsOf(e));
@@ -309,7 +309,7 @@ Corruption.extend(kit => {
     };
     // the vein itself: a crooked seam of magma that runs down through the squares it burns, forking as it goes
     function crack(targets) {
-        const at = targets.map(([r, c]) => kit.cellAt(r, c)).filter(Boolean).map((el: HTMLElement) => U.center(el));
+        const at = targets.map(([r, c]) => kit.cellAt(r, c)).filter(Boolean).map((el) => U.center(el));
         if (!at.length || still() || !Spells.kit) return;
         const board = document.getElementById("board").getBoundingClientRect(), path = [], forks = [];
         const stops = [{ x: at[0].x + U.rand(-30, 30), y: board.top - 6 }, ...at, { x: at[at.length - 1].x + U.rand(-30, 30), y: board.bottom + 6 }];

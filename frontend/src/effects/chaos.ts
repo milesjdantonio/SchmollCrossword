@@ -967,7 +967,7 @@ export function startChaos() {
         if (flash > 0.01) { ctx.setTransform(d, 0, 0, d, 0, 0); ctx.globalAlpha = flash; ctx.fillStyle = flashColor; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; flash *= 0.86; }
         return true;
     }
-    function start(canvas: HTMLCanvasElement, w, lvl, { showcase = false } = {}) {
+    function start(canvas, w, lvl, { showcase = false } = {}) {
         stop();
         if (!canvas || !WORLDS[w]) return;
         cv = canvas; ctx = cv.getContext("2d"); world = w; level = Math.max(0.4, lvl);

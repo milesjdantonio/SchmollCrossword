@@ -41,9 +41,9 @@ export function startChaosArt() {
     const oval = (g: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, a: number, style: string, ink = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, TAU); g.fillStyle = style; g.fill(); if (ink) { g.strokeStyle = INK; g.lineWidth = ink; g.stroke(); } };
     const line = (g: CanvasRenderingContext2D, pts: number[][], style: string, w: number) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = style; g.lineWidth = w; g.stroke(); };
     // a lumpy round outline
-    const lumps = (R: () => number, r: number, n: number, jag: number) => Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU, k = r * (1 - jag / 2 + R() * jag); return [Math.cos(a) * k, Math.sin(a) * k]; });
+    const lumps = (R, r: number, n: number, jag: number) => Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU, k = r * (1 - jag / 2 + R() * jag); return [Math.cos(a) * k, Math.sin(a) * k]; });
 
-    const acorn = (body, cap) => make("acorn" + body + cap, 64, 80, (g: CanvasRenderingContext2D, R: () => number) => {
+    const acorn = (body, cap) => make("acorn" + body + cap, 64, 80, (g: CanvasRenderingContext2D, R) => {
         g.beginPath(); g.moveTo(-21, -8); g.bezierCurveTo(-23, 18, -8, 30, 0, 36); g.bezierCurveTo(8, 30, 23, 18, 21, -8); g.closePath();
         g.fillStyle = rad(g, -9, 0, 2, 40, [[0, "#ffe0a8"], [0.25, body], [1, "#3c2010"]]); g.fill(); g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke();
         for (let i = -2; i <= 2; i++) line(g, [[i * 7, -6], [i * 5, 16], [i * 1.5, 31]], "rgba(60,28,8,.28)", 1);
@@ -64,7 +64,7 @@ export function startChaosArt() {
         dot(g, -1, -18, 2, "rgba(255,255,255,.8)");
     });
 
-    const paperBall = () => make("paperball", 72, 72, (g: CanvasRenderingContext2D, R: () => number) => {
+    const paperBall = () => make("paperball", 72, 72, (g: CanvasRenderingContext2D, R) => {
         const pts = lumps(R, 31, 15, 0.3);
         fill(g, pts, rad(g, -10, -12, 4, 42, [[0, "#ffffff"], [0.6, "#e3e6ee"], [1, "#a4aac0"]]), 2.2);
         g.save(); path(g, pts); g.clip();
@@ -90,7 +90,7 @@ export function startChaosArt() {
         crystal(0, 4, 26, 80, 0);
     });
 
-    const marble = () => make("marble", 84, 66, (g: CanvasRenderingContext2D, R: () => number) => {
+    const marble = () => make("marble", 84, 66, (g: CanvasRenderingContext2D, R) => {
         const pts = [[-34, -16], [-8, -27], [30, -22], [37, 2], [22, 24], [-12, 27], [-37, 10]];
         fill(g, pts, lin(g, -30, -26, 26, 28, [[0, "#ffffff"], [0.5, "#dbe6ee"], [1, "#8ea5ba"]]), 2.4);
         g.save(); path(g, pts); g.clip();
@@ -100,7 +100,7 @@ export function startChaosArt() {
         line(g, [[-32, -15], [-8, -25], [28, -21]], "#e8c66a", 3.5);
     });
 
-    const stalactite = v => make("stal" + v, 70, 170, (g: CanvasRenderingContext2D, R: () => number) => {
+    const stalactite = v => make("stal" + v, 70, 170, (g: CanvasRenderingContext2D, R) => {
         const side = (k: number) => Array.from({ length: 8 }, (_, i) => { const u = i / 8; return [k * 30 * Math.pow(1 - u, 1.25) * (0.75 + R() * 0.5), -82 + u * 162]; });
         const l = side(-1), r = side(1), all = [[-31, -83], ...l.slice(1), [R() * 6 - 3, 82], ...r.slice(1).reverse(), [31, -83]];
         fill(g, all, lin(g, -30, 0, 30, 0, [[0, "#1a0c10"], [0.45, "#5a3a38"], [0.7, "#38201f"], [1, "#14080a"]]));
@@ -113,7 +113,7 @@ export function startChaosArt() {
         line(g, l.slice(1), "rgba(255,130,60,.85)", 1.6);
     });
 
-    const snowball = () => make("snowball", 148, 148, (g: CanvasRenderingContext2D, R: () => number) => {
+    const snowball = () => make("snowball", 148, 148, (g: CanvasRenderingContext2D, R) => {
         const pts = lumps(R, 68, 34, 0.09);
         fill(g, pts, rad(g, -24, -28, 6, 100, [[0, "#ffffff"], [0.5, "#e6f4ff"], [1, "#7ba9d6"]]), 2.6);
         g.save(); path(g, pts); g.clip();
@@ -126,7 +126,7 @@ export function startChaosArt() {
     });
 
     // a clod of packed snow, as an avalanche throws them: rough, softly edged, lit from above
-    const snowClod = v => make("snowclod" + v, 148, 148, (g: CanvasRenderingContext2D, R: () => number) => {
+    const snowClod = v => make("snowclod" + v, 148, 148, (g: CanvasRenderingContext2D, R) => {
         const pts = lumps(R, 62, 15, 0.3);
         path(g, pts); g.fillStyle = rad(g, -22, -30, 6, 104, [[0, "#ffffff"], [0.45, "#edf7ff"], [1, "#8fb4dc"]]); g.fill(); g.strokeStyle = "rgba(70,110,160,.6)"; g.lineWidth = 2.5; g.stroke();
         g.save(); path(g, pts); g.clip();
@@ -135,7 +135,7 @@ export function startChaosArt() {
         for (let i = 0; i < 30; i++) { const a = R() * TAU, d = Math.sqrt(R()) * 56; dot(g, Math.cos(a) * d, Math.sin(a) * d, 1.1, "#ffffff"); }
     });
 
-    function sandWall(g: CanvasRenderingContext2D, R: () => number) {
+    function sandWall(g: CanvasRenderingContext2D, R) {
         for (let i = 0; i < 64; i++) {
             const u = R(), x = -150 + u * 300, big = Math.sin(u * Math.PI), y = 44 - R() * R() * 100 * big, r = 18 + R() * 34 * (0.4 + big);
             const c = R() < 0.4 ? "255,226,168" : R() < 0.6 ? "214,152,82" : "150,96,48";
@@ -146,7 +146,7 @@ export function startChaosArt() {
     }
 
     // a heaped cloud: shadow underneath, lit tops. kind: "day", "snow", "storm" or "sand" (a wall of blown sand)
-    const cloud = (kind: string, v) => make("cloud" + kind + v, 380, 190, (g: CanvasRenderingContext2D, R: () => number) => {
+    const cloud = (kind: string, v) => make("cloud" + kind + v, 380, 190, (g: CanvasRenderingContext2D, R) => {
         if (kind === "sand") return sandWall(g, R);
         const tone = { day: ["#ffffff", "#e4efff", "#a9c2e4"], snow: ["#ffffff", "#eaf6ff", "#bad2ea"], storm: ["#8fa4c0", "#546782", "#232d40"] }[kind];
         const puffs = [];
@@ -190,7 +190,7 @@ export function startChaosArt() {
         g.save(); g.translate(-3.5, -1); hook(); g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 3; g.stroke(); g.restore();
     });
 
-    const gear = (v, teeth = 10 + v * 3) => make("gear" + v, 128, 128, (g: CanvasRenderingContext2D, R: () => number) => {
+    const gear = (v, teeth = 10 + v * 3) => make("gear" + v, 128, 128, (g: CanvasRenderingContext2D, R) => {
         const metal = [["#e8eef5", "#8b98a8", "#3d4654"], ["#ffe0a0", "#c08a3c", "#5a3a14"]][v % 2];
         const pts = [];
         for (let i = 0; i < teeth; i++) { const a = (i / teeth) * TAU, s = TAU / teeth; for (const [da, r] of [[0, 48], [0.14, 61], [0.42, 61], [0.56, 48]]) pts.push([Math.cos(a + da * s) * r, Math.sin(a + da * s) * r]); }
@@ -206,7 +206,7 @@ export function startChaosArt() {
         g.beginPath(); g.arc(0, 0, 45, Math.PI * 1.05, Math.PI * 1.55); g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 2.5; g.stroke();
     });
 
-    const owlBody = () => make("owlbody", 96, 116, (g: CanvasRenderingContext2D, R: () => number) => {
+    const owlBody = () => make("owlbody", 96, 116, (g: CanvasRenderingContext2D, R) => {
         for (const k of [-1, 1]) { line(g, [[k * 12, 40], [k * 14, 52]], "#c8862a", 7); for (let i = -1; i <= 1; i++) line(g, [[k * 14, 51], [k * 14 + i * 7, 56]], "#3a2410", 2.4); }
         fill(g, [[-16, 38], [0, 56], [16, 38]], "#3a2216", 2);
         oval(g, 0, 8, 31, 40, 0, rad(g, -8, -8, 4, 52, [[0, "#a8744a"], [0.6, "#6b4228"], [1, "#2e1a0e"]]), 2.4);
@@ -225,7 +225,7 @@ export function startChaosArt() {
         fill(g, [[-6, -16], [6, -16], [0, -3]], lin(g, 0, -16, 0, -3, [[0, "#ffd27a"], [1, "#a8601a"]]), 1.6);
     });
     // one wing, reaching to the right from its shoulder (the sprite's left edge)
-    const owlWing = () => make("owlwing", 220, 130, (g: CanvasRenderingContext2D, R: () => number) => {
+    const owlWing = () => make("owlwing", 220, 130, (g: CanvasRenderingContext2D, R) => {
         g.translate(-104, 0);
         const feather = (x: number, y: number, a: number, l: number, w: number, c: string) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, -w); g.quadraticCurveTo(l * 0.75, -w * 1.1, l, 0); g.quadraticCurveTo(l * 0.75, w * 1.1, 0, w); g.closePath(); g.fillStyle = lin(g, 0, 0, l, 0, [[0, c], [0.7, "#6b4228"], [1, "#24140a"]]); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.3; g.stroke(); line(g, [[2, 0], [l * 0.86, 0]], "rgba(255,225,180,.4)", 1); for (let k = 0.35; k < 0.8; k += 0.18) line(g, [[l * k, -w * 0.7], [l * k + 4, w * 0.7]], "rgba(30,14,4,.35)", 2); g.restore(); };
         for (let i = 0; i < 9; i++) { const u = i / 8; feather(30 + u * 96, -14 + Math.sin(u * 3) * -8, 1.35 - u * 1.25, 40 + u * 42, 8, "#8a5a34"); }
@@ -235,7 +235,7 @@ export function startChaosArt() {
     });
 
     // the Giant Squirrel's tail, curling up from its root at the left: thousands of hairs over a shaded plume
-    const tail = () => make("tail", 600, 400, (g: CanvasRenderingContext2D, R: () => number) => {
+    const tail = () => make("tail", 600, 400, (g: CanvasRenderingContext2D, R) => {
         const spine = (u: number) => { const a = 1 - u; return [a * a * a * -270 + 3 * a * a * u * -150 + 3 * a * u * u * 230 + u * u * u * 40, a * a * a * 150 + 3 * a * a * u * 190 + 3 * a * u * u * -30 + u * u * u * -110]; };
         const girth = (u: number) => 16 + Math.sin(Math.min(1, u * 1.08) * Math.PI * 0.86) * 98;
         for (let pass = 0; pass < 2; pass++) for (let i = 0; i <= 46; i++) { const u = i / 46, [x, y] = spine(u), r = girth(u); dot(g, x, y, r * (pass ? 0.62 : 0.84), pass ? rad(g, x - r * 0.2, y - r * 0.35, r * 0.1, r * 0.75, [[0, "rgba(246,170,92,.9)"], [1, "rgba(206,112,40,0)"]]) : "#8a3c12"); }
@@ -251,7 +251,7 @@ export function startChaosArt() {
     });
 
     // one segment of the sandworm, and its head: plates, ridges, spines and a ringed maw
-    const wormSeg = v => make("wormseg" + v, 84, 84, (g: CanvasRenderingContext2D, R: () => number) => {
+    const wormSeg = v => make("wormseg" + v, 84, 84, (g: CanvasRenderingContext2D, R) => {
         for (const k of [-1, 1]) fill(g, [[-9, k * 29], [0, k * 41], [9, k * 29]], "#f2d9a4", 1.8);
         dot(g, 0, 0, 33, rad(g, -8, -12, 3, 44, [[0, v ? "#f4c87c" : "#e0a560"], [0.6, v ? "#c07c38" : "#a8662a"], [1, "#4a2810"]])); g.strokeStyle = INK; g.lineWidth = 2.4; g.stroke();
         for (const x of [-15, 4, 21]) { g.beginPath(); g.ellipse(x, 0, 10, 31 - Math.abs(x) * 0.5, 0, -1.35, 1.35); g.strokeStyle = "rgba(60,28,6,.5)"; g.lineWidth = 3; g.stroke(); g.beginPath(); g.ellipse(x - 3, 0, 10, 31 - Math.abs(x) * 0.5, 0, -1.3, 1.3); g.strokeStyle = "rgba(255,232,180,.45)"; g.lineWidth = 1.4; g.stroke(); }
@@ -298,7 +298,7 @@ export function startChaosArt() {
         g.beginPath(); g.arc(0, -16, 33, Math.PI * 1.1, Math.PI * 1.55); g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 3; g.stroke();
     });
 
-    const candle = () => make("candle", 70, 110, (g: CanvasRenderingContext2D, R: () => number) => {
+    const candle = () => make("candle", 70, 110, (g: CanvasRenderingContext2D, R) => {
         oval(g, 0, 44, 26, 8, 0, lin(g, -26, 0, 26, 0, [[0, "#6b4a14"], [0.4, "#f2cf6a"], [1, "#7a5418"]]), 2);
         g.beginPath(); g.arc(27, 38, 8, -1.4, 2.2); g.strokeStyle = "#c89a36"; g.lineWidth = 4; g.stroke();
         fill(g, [[-9, -18], [9, -18], [10, 42], [-10, 42]], lin(g, -10, 0, 10, 0, [[0, "#c9b894"], [0.45, "#fff8e4"], [1, "#a8946e"]]), 1.8);

@@ -20,7 +20,7 @@ export function SnowScene(W: number, H: number, opts) {
     const k = () => (preview ? 0.5 : U.clamp(Math.min(W, H) / 900, 0.6, 1.15));
 
     // a jagged ridge by midpoint displacement: heights at n+1 points
-    function ridgeLine(n: number, rough: number, R: () => number, peaks: number[][]) {
+    function ridgeLine(n: number, rough: number, R, peaks: number[][]) {
         const pts = new Array(n + 1).fill(0);
         let step = n, amp = 1;
         pts[0] = R() * 0.3; pts[n] = R() * 0.3;

@@ -224,7 +224,7 @@ export function startSpellsMachines() {
     D("knock", async c => {
         const ghosts = letterGhosts(c.cells), ps = pts(c).length ? pts(c) : [mid(c.area)], b = rect(myBoard());
         const at = { x: b.right - 20, y: b.top - 6 }, target = ps.reduce((s, p) => ({ x: s.x + p.x / ps.length, y: s.y + p.y / ps.length }), { x: 0, y: 0 });
-        await catapult(at, target, ({ s: big(1.4, 0.9), shots: ps.length, flight: 0.55, height: 220, drawShot: (ctx: CanvasRenderingContext2D, x, y, rot) => drawAcorn(ctx, x, y, 11 * Spells.unit(), rot),
+        await catapult(at, target, ({ s: big(1.4, 0.9), shots: ps.length, flight: 0.55, height: 220, drawShot: (ctx, x, y, rot) => drawAcorn(ctx, x, y, 11 * Spells.unit(), rot),
             onHit: (i: number, p) => {
                 const hit = ps[i] || p;
                 ring(hit, { color: "#fff3d6", r: 36, width: 5 });
@@ -232,14 +232,14 @@ export function startSpellsMachines() {
                 tone({ f: 420 + i * 70, f2: 200, d: 0.08, v: 0.2, type: "square" });
                 if (ghosts[i]) leave([ghosts[i]], "pop");
                 const dir = Math.random() < 0.5 ? -1 : 1;
-                add({ life: 0.9, draw(ctx: CanvasRenderingContext2D, k, t: number) { drawAcorn(ctx, hit.x + dir * 180 * t, hit.y - 330 * t + 600 * t * t, 11 * Spells.unit(), t * 14); } });
+                add({ life: 0.9, draw(ctx, k, t: number) { drawAcorn(ctx, hit.x + dir * 180 * t, hit.y - 330 * t + 600 * t * t, 11 * Spells.unit(), t * 14); } });
             } } as any));
         await leave(ghosts.slice(ps.length), "pop");
     });
     // Pie in the Face: a catapult winds up and lobs a cream pie, SPLAT, right on the boss's face
     D("blind", async c => {
         const p = mid(portrait()), r = rect(portrait()), b = rect(myBoard());
-        await catapult({ x: b.right - 20, y: b.top - 6 }, p, ({ s: big(1.4, 0.9), shots: 1, flight: 0.65, height: 230, drawShot: (ctx: CanvasRenderingContext2D, x, y, rot: number) => drawPie(ctx, x, y, 20 * Spells.unit(), rot * 0.3),
+        await catapult({ x: b.right - 20, y: b.top - 6 }, p, ({ s: big(1.4, 0.9), shots: 1, flight: 0.65, height: 230, drawShot: (ctx, x, y, rot: number) => drawPie(ctx, x, y, 20 * Spells.unit(), rot * 0.3),
             onHit: () => {
                 FX.shake(10, 300);
                 tone({ f: 160, f2: 60, d: 0.2, v: 0.3 });
@@ -262,7 +262,7 @@ export function startSpellsMachines() {
             end = { x, y: y - rad };
         } }); setTimeout(res, 1100); });
         const from = end || { x: b.right - 10, y: y - 24 };
-        await lob(from, p, { life: 0.6, height: 200, drawFn: (ctx: CanvasRenderingContext2D, x, yy, k: number) => drawSnowball(ctx, x, yy, 24 * Spells.unit(), k * 10), trail: "rgba(255,255,255,.7)" });
+        await lob(from, p, { life: 0.6, height: 200, drawFn: (ctx, x, yy, k: number) => drawSnowball(ctx, x, yy, 24 * Spells.unit(), k * 10), trail: "rgba(255,255,255,.7)" });
         K.flash("#e8f8ff", 220, 0.5);
         ring(p, { color: "#cfeeff", r: 160, width: 12 });
         spray(p, 40, { color: ["#ffffff", "#eef7ff", "#cfe8f8"], shape: "dot", speed: [160, 460], size: [3, 8], g: 700, life: [0.5, 1] });
@@ -310,11 +310,11 @@ export function startSpellsMachines() {
     D("junk", async c => {
         const area = rect(c.area), targets = cellsOf(".bp-cell.cur:not(.block)").slice(0, 5).map(mid), spots = targets.length ? targets : [mid(c.area)];
         const start = c.from, over = { x: area.left + area.width / 2, y: area.top - 50 };
-        await new Promise<void>(res => { if (still()) return res(); add({ life: 0.5, draw(ctx: CanvasRenderingContext2D, k: number) { drawBottle(ctx, start.x, start.y - 20 * ease(k), Math.sin(k * 30) * 0.08); } }); setTimeout(res, 450); });
+        await new Promise<void>(res => { if (still()) return res(); add({ life: 0.5, draw(ctx, k: number) { drawBottle(ctx, start.x, start.y - 20 * ease(k), Math.sin(k * 30) * 0.08); } }); setTimeout(res, 450); });
         tone({ f: 900, f2: 300, d: 0.08, v: 0.25, type: "square" });
         K.burst([{ x: start.x, y: start.y - 44, vx: rnd(-80, 80), vy: -520, g: 1200, life: 0.9, size: 7, color: "#c9a07a", shape: "square", vr: 14 }]);
         spray({ x: start.x, y: start.y - 40 }, 10, { color: ["#1a1424", "#2e2547"], shape: "drop", speed: [100, 260], angle: -Math.PI / 2, spread: 0.6, size: [2, 4], g: 800, life: [0.3, 0.6] });
-        await lob(start, over, { life: 0.6, height: 200, drawFn: (ctx: CanvasRenderingContext2D, x, y, k: number) => drawBottle(ctx, x, y, k * 2.6) });
+        await lob(start, over, { life: 0.6, height: 200, drawFn: (ctx, x, y, k: number) => drawBottle(ctx, x, y, k * 2.6) });
         for (let i = 0; i < spots.length; i++) {
             const p = spots[i];
             add({ life: 0.32, draw(ctx: CanvasRenderingContext2D, k: number) {

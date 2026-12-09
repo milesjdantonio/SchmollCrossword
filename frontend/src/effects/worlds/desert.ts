@@ -29,7 +29,7 @@ export function startWorldDesert() {
     const board = Worlds.decoBoard({
         id: "ds",
         mark: r => GLYPHS[Math.floor(r(0) * GLYPHS.length)],
-        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
+        word(entry, cells, rnd, g, across) {
             const [r0, c0] = cells[0], len = cells.length;
             const line = (off: number) => across ? `M${c0 + 0.06} ${r0 + off}H${c0 + len - 0.06}` : `M${c0 + off} ${r0 + 0.06}V${r0 + len - 0.06}`;
             U.svg("path", { d: line(0.9), class: "ds-border", pathLength: "1" }, g);

@@ -45,7 +45,7 @@ export function SquirrelScene(W: number, H: number, opts, kit) {
         }
         if (night) { g.strokeStyle = `rgba(${P.rim},.12)`; g.lineWidth = 1.5; for (const [x, y, r] of blobs) { g.beginPath(); g.arc(x, y, r * 0.95, -0.9, 0.1); g.stroke(); } }
     }
-    function trunk(g: CanvasRenderingContext2D, x: number, base: number, h: number, w: number, R: () => number, fade: number) {
+    function trunk(g: CanvasRenderingContext2D, x: number, base: number, h: number, w: number, R, fade: number) {
         const tg = g.createLinearGradient(x - w, 0, x + w, 0);
         tg.addColorStop(0, mix(P.trunk[1], night ? "#2a2240" : "#e8c8a8", fade)); tg.addColorStop(0.65, mix(P.trunk[0], night ? "#2a2240" : "#e8c8a8", fade)); tg.addColorStop(1, mix(P.trunk[1], night ? "#2a2240" : "#e8c8a8", fade));
         g.fillStyle = tg; g.beginPath(); g.moveTo(x - w * 1.4, base); g.quadraticCurveTo(x - w, base - h * 0.1, x - w * 0.8, base - h); g.lineTo(x + w * 0.8, base - h); g.quadraticCurveTo(x + w, base - h * 0.1, x + w * 1.4, base); g.fill();

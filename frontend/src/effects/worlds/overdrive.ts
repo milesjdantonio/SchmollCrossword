@@ -31,7 +31,7 @@ export function startWorldOverdrive() {
             `<rect x="-.022" y="-.022" width=".044" height=".044" class="od-chip"/><path d="M-.04 -.01H-.022M-.04 .012H-.022M.022 -.01H.04M.022 .012H.04" class="od-pin"/>`,
             `<path d="M0 -.04L.009 -.009L.04 0L.009 .009L0 .04L-.009 .009L-.04 0L-.009 -.009Z" class="od-spark"/>`
         ][Math.floor(r(0) * 3)],
-        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
+        word(entry, cells, rnd, g, across) {
             const [r0, c0] = cells[0], n = cells.length;
             const path = (off: number) => {
                 let u = 0.08, v = off, d = "";

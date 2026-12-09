@@ -140,7 +140,7 @@ export const Travel = (() => {
     const sparkle = (x: number, y: number, s: number, c = "#fff") => `<path d="M${x} ${y - 14 * s} L${x + 3.5 * s} ${y - 3.5 * s} L${x + 14 * s} ${y} L${x + 3.5 * s} ${y + 3.5 * s} L${x} ${y + 14 * s} L${x - 3.5 * s} ${y + 3.5 * s} L${x - 14 * s} ${y} L${x - 3.5 * s} ${y - 3.5 * s}Z" fill="${c}"/>`;
     const star5 = (cx, cy, R: number, r: number) => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; d += (i ? "L" : "M") + f(cx + Math.cos(a) * q) + " " + f(cy + Math.sin(a) * q); } return d + "Z"; };
     // a city building: ledges, a roof (flat with a water tower, pitched, or an antenna with a light), windows
-    function building(x: number, w: number, h: number, c: string, lit: string, R: () => number, roof = 0, base = H, k = "") {
+    function building(x: number, w: number, h: number, c: string, lit: string, R, roof = 0, base = H, k = "") {
         const top = base - h, dk = shade(c, -0.25);
         let g = `<rect x="${x}" y="${top}" width="${w}" height="${h + 10}" fill="${c}" ${st(5)}/><rect x="${x + w - 16}" y="${top + 4}" width="12" height="${h}" fill="${dk}" opacity=".6"/>`;
         for (let yy = top + 30; yy < base - 70; yy += 50) {
@@ -179,7 +179,7 @@ export const Travel = (() => {
     // ---- Notebook: sketched onto the page ----
     S.paper = {
         T: 7.2,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             let b = `<rect width="${W}" height="${H}" fill="${D.lin("pg", [[0, "#fffdf6"], [1, "#f1e8d2"]])}"/>`;
             for (let i = 0; i < 220; i++) { const x = R() * W, y = R() * H, a = R() * 6; b += `<path d="M${f(x)} ${f(y)} l${f(Math.cos(a) * 9)} ${f(Math.sin(a) * 9)}" stroke="#d8ccae" stroke-width="1.2" opacity=".5"/>`; }
             for (let y = 150; y < H; y += 56) b += `<path d="M0 ${y} H${W}" stroke="#a9c1ec" stroke-width="3"/>`;
@@ -236,7 +236,7 @@ export const Travel = (() => {
     // ---- Garden: a paper plane loops the loop, and lands in the flowers ----
     S.garden = {
         T: 7.2,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             let b = glow(D, "sun", 1300, 170, 260, "#fff7c2", 0.9) + `<g transform="translate(1300 170)"><g data-k="rays">${Array.from({ length: 12 }, (_, i) => `<path d="M0 0 L${f(Math.cos(i / 12 * 6.283 - 0.08) * 520)} ${f(Math.sin(i / 12 * 6.283 - 0.08) * 520)} L${f(Math.cos(i / 12 * 6.283 + 0.08) * 520)} ${f(Math.sin(i / 12 * 6.283 + 0.08) * 520)}Z" fill="#fff8d0" opacity=".22"/>`).join("")}</g>` +
                 `<circle r="70" fill="#ffe066" ${st(5)}/><circle cx="-20" cy="-22" r="22" fill="#fff6c0"/></g>`;
             b += `<g data-k="c1">${cloud(200, 150, 0.8)}${cloud(900, 110, 0.6)}${cloud(1550, 230, 0.7)}</g>`;
@@ -294,7 +294,7 @@ export const Travel = (() => {
     // ---- Acorn Woods: down the path into the autumn trees ----
     S.squirrel = {
         T: 7.2,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             let b = glow(D, "sun", 1250, 300, 360, "#fff0c0", 0.95) + `<circle cx="1250" cy="300" r="80" fill="#ffe9a8"/>`;
             b += `<g data-k="far" opacity=".75">${Array.from({ length: 14 }, (_, i) => tree(i * 150 - 40 + R() * 40, 640, 0.75 + R() * 0.25, ["#f2b07a", "#e8946a", "#f5c48a"][i % 3], "#b8846a")).join("")}</g>`;
             b += `<g data-k="rays" opacity=".5">${[0, 1, 2, 3, 4].map(i => `<path d="M${1250 - i * 30} 300 L${200 + i * 260} 900 L${320 + i * 260} 900Z" fill="#fff6d6" opacity=".35"/>`).join("")}</g>`;
@@ -363,7 +363,7 @@ export const Travel = (() => {
     const gumdrop = (x, y, s: number, c: string | string | number) => `<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><path d="M-40 0 Q-40 -64 0 -68 Q40 -64 40 0Z" fill="${c}" ${st(5)}/><circle cx="-14" cy="-42" r="8" fill="#fff" opacity=".5"/>${[[-22, -16], [-6, -30], [12, -14], [22, -38], [0, -52]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2.6" fill="#fff" opacity=".75"/>`).join("")}</g>`;
     S.candy = {
         T: 7.6,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             const TRACK = 770;
             D.raw(`<pattern id="tvc-cane" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="26" height="26" fill="#fff"/><rect width="12" height="26" fill="#e5484d"/></pattern>`);
             const cane = "url(#tvc-cane)";
@@ -520,7 +520,7 @@ export const Travel = (() => {
     // ---- Coral Reef: down the candy cane, splash, and sink to the sea floor ----
     S.ocean = {
         T: 7.4,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             let b = `<rect data-k="air" x="-100" y="-100" width="${W + 200}" height="700" fill="${D.lin("air", [[0, "#ffc2e3"], [1, "#fff1c9"]])}"/>`;
             let sea = `<rect x="-100" y="560" width="${W + 200}" height="2100" fill="${D.lin("water", [[0, "#3aa0e6"], [0.35, "#1d6fb5"], [1, "#062a52"]])}"/>`;
             sea += `<g data-k="urays">${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${200 + i * 240} 560 L${80 + i * 260} 1700 L${200 + i * 260} 1700Z" fill="#bfe8ff" opacity=".12"/>`).join("")}</g>`;
@@ -578,7 +578,7 @@ export const Travel = (() => {
     // ---- Snow Day: up from the reef in a bubble, out onto the ice under the aurora ----
     S.snow = {
         T: 7.2,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             // the world is 1800 tall: the ice and sky on top (0-900), the water below (720-1800); the camera rises
             let w = `<rect x="-100" y="-100" width="${W + 200}" height="1100" fill="${D.lin("night", [[0, "#151f4a"], [0.6, "#3a4f94"], [1, "#9fb2e6"]])}"/>`;
             for (let i = 0; i < 70; i++) w += `<circle cx="${f(R() * W)}" cy="${f(R() * 420)}" r="${f(1 + R() * 2.2)}" fill="#fff" opacity="${f(0.4 + R() * 0.6)}"/>`;
@@ -628,7 +628,7 @@ export const Travel = (() => {
     //      past neon reflections and bumps a wooden dock; the hero jumps off with a splash and opens the umbrella ----
     S.rain = {
         T: 7.8,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             const WATER = 800;
             // the skies: a snowy night with stars and the moon, then the city's low, rainy, lamp-lit clouds
             let b = `<rect x="-100" y="-100" width="${W + 200}" height="${H + 200}" fill="${D.lin("skyA", [[0, "#1d2b5c"], [1, "#7d8fc9"]])}"/>`;
@@ -736,7 +736,7 @@ export const Travel = (() => {
     // ---- Sky Kingdom: the wind takes the umbrella up through the clouds to the castle ----
     S.sky = {
         T: 7.4,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             let b = glow(D, "sun", 1260, 200, 380, "#fffbe0", 0.9) + `<g data-k="sunrays" opacity="0" transform="translate(1260 200)">${Array.from({ length: 14 }, (_, i) => `<path d="M0 0 L${f(Math.cos(i / 14 * 6.283 - 0.07) * 900)} ${f(Math.sin(i / 14 * 6.283 - 0.07) * 900)} L${f(Math.cos(i / 14 * 6.283 + 0.07) * 900)} ${f(Math.sin(i / 14 * 6.283 + 0.07) * 900)}Z" fill="#fff8d6" opacity=".25"/>`).join("")}</g>`;
             // the castle on its clouds, a rainbow, floating islands with waterfalls (they rise into view)
             let castle = `<path d="M100 700 A700 700 0 0 1 1500 700" fill="none" stroke="#ff5c7a" stroke-width="30" opacity=".55"/><path d="M130 700 A670 670 0 0 1 1470 700" fill="none" stroke="#ffd23f" stroke-width="30" opacity=".55"/><path d="M160 700 A640 640 0 0 1 1440 700" fill="none" stroke="#5fd4c4" stroke-width="30" opacity=".55"/><path d="M190 700 A610 610 0 0 1 1410 700" fill="none" stroke="#7b8cff" stroke-width="30" opacity=".55"/>`;
@@ -787,7 +787,7 @@ export const Travel = (() => {
     // ---- Desert: a balloon ride down over dunes and pyramids ----
     S.desert = {
         T: 7.4,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             let b = glow(D, "sun", 1260, 230, 340, "#fff1a8", 0.85) + `<circle cx="1260" cy="230" r="100" fill="#fff6c8"/>`;
             b += `<g data-k="vult">${[0, 1].map(i => `<g data-k="vu${i}">${bird(0, 0, 2.2, "vw" + i)}</g>`).join("")}</g>`;
             b += [[160, 560, 220, 120], [520, 540, 160, 150], [1460, 560, 200, 130]].map(([x, y, w, h]) => `<path d="M${x - w} ${y} L${x - w * 0.7} ${y - h} H${x + w * 0.7} L${x + w} ${y}Z" fill="#d98a5a" ${st(5)}/><path d="M${x - w * 0.7} ${y - h} H${x + w * 0.7} L${x + w * 0.62} ${y - h + 18} H${x - w * 0.62}Z" fill="#b8704a"/>`).join("");
@@ -832,7 +832,7 @@ export const Travel = (() => {
     // ---- Carnival: over the dunes at night into the fair ----
     S.carnival = {
         T: 7.4,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             let b = "";
             for (let i = 0; i < 90; i++) b += `<circle ${i % 9 === 0 ? `data-k="tw${i / 9}"` : ""} cx="${f(R() * W)}" cy="${f(R() * 480)}" r="${f(1 + R() * 2.4)}" fill="#fff" opacity="${f(0.4 + R() * 0.6)}"/>`;
             b += glow(D, "moon", 260, 150, 160, "#fff6d6", 0.5) + `<circle cx="260" cy="150" r="54" fill="#fff8e0" ${st(4)}/><circle cx="244" cy="140" r="9" fill="#ece0b8"/><circle cx="276" cy="166" r="6" fill="#ece0b8"/>`;
@@ -878,7 +878,7 @@ export const Travel = (() => {
     // ---- Neon Arcade: fired from a circus cannon into a giant arcade cabinet, out onto the neon grid ----
     S.arcade = {
         T: 7.4,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             // inside the big top: stripes, a spotlight on the cannon, the crowd's silhouettes, the arcade cabinet
             let top = `<rect x="-100" y="-100" width="${W + 200}" height="1100" fill="#2b1a3f"/>`;
             for (let i = 0; i < 18; i++) top += `<path d="M800 -200 L${-600 + i * 180} 900 L${-510 + i * 180} 900Z" fill="${i % 2 ? "#5a1f3a" : "#3a1838"}"/>`;
@@ -938,7 +938,7 @@ export const Travel = (() => {
     // ---- Haunted Library: through the glowing rune door ----
     S.library = {
         T: 7.4,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             // the corridor in front of the door (neon, like the arcade)
             let pre = `<rect x="-100" y="-100" width="${W + 200}" height="1100" fill="#1a0a33"/>${Array.from({ length: 10 }, (_, i) => `<path d="M800 450 L${-200 + i * 220} -100" stroke="#ff2bd6" stroke-width="3" opacity=".35"/><path d="M800 450 L${-200 + i * 220} 1000" stroke="#5ff2ff" stroke-width="3" opacity=".35"/>`).join("")}`;
             pre += glow(D, "door", 800, 620, 360, "#b48cff", 0.7) + `<g transform="translate(800 640)"><path d="M-150 200 V-60 Q-150 -220 0 -220 Q150 -220 150 -60 V200Z" fill="#2a1a40" ${st(8)}/>` +
@@ -996,7 +996,7 @@ export const Travel = (() => {
     // ---- Robot Factory: into the pages of a giant book, down into the factory ----
     S.robot = {
         T: 7.4,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             // the factory: a wall of pipes, gears, robot arms, a lamp, a conveyor
             let fac = `<rect x="-100" y="-100" width="${W + 200}" height="1100" fill="${D.lin("wall", [[0, "#2a323d"], [1, "#4d5664"]])}"/>`;
             for (let x = 0; x < W; x += 120) fac += `<path d="M${x} -100 V820" stroke="#222a33" stroke-width="3"/>`;
@@ -1051,7 +1051,7 @@ export const Travel = (() => {
     // ---- Volcano Island: a rocket from the factory, over the sea, onto the beach ----
     S.volcano = {
         T: 7.4,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             let b = glow(D, "sun", 300, 200, 300, "#fff1b0", 0.8) + `<g data-k="cl">${cloud(300, 260, 0.8, "#ffe8d0", "#ffd0b0")}${cloud(1100, 180, 1, "#ffe8d0", "#ffd0b0")}</g>`;
             let isle = `<path d="M-100 700 H1800 V1000 H-100Z" fill="${D.lin("sea", [[0, "#2a8fd6"], [1, "#0a3a6a"]])}" ${st(5)}/>`;
             isle += `<g data-k="waves">${Array.from({ length: 20 }, (_, i) => `<path d="M${i * 120 - 100} ${730 + (i % 3) * 40} q30 -14 60 0 t60 0" fill="none" stroke="#bfe8ff" stroke-width="4" opacity=".7"/>`).join("")}</g>`;
@@ -1101,7 +1101,7 @@ export const Travel = (() => {
     // ---- Deep Space: the eruption launches it past the planets onto a little moon ----
     S.space = {
         T: 7.6,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             let sp = `<rect x="-100" y="-100" width="${W + 200}" height="1100" fill="${D.lin("sp", [[0, "#02030f"], [1, "#160f45"]])}"/>`;
             sp += glow(D, "neb1", 300, 300, 420, "#7a2dff", 0.35) + glow(D, "neb2", 1300, 600, 380, "#ff2bd6", 0.25) + glow(D, "neb3", 900, 200, 300, "#2bf0ff", 0.18);
             for (let i = 0; i < 140; i++) sp += `<circle ${i % 14 === 0 ? `data-k="tw${i / 14}"` : ""} cx="${f(R() * W)}" cy="${f(R() * H)}" r="${f(0.8 + R() * 2.4)}" fill="#fff" opacity="${f(0.3 + R() * 0.7)}"/>`;
@@ -1165,7 +1165,7 @@ export const Travel = (() => {
     // ---- The Great Hollow: up to the oldest oak, in through its knothole, and down onto the hoard ----
     S.hollow = {
         T: 8,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             let b = hills(560, 40, "#d98a4a", 11, 1.3) + [150, 320, 1300, 1480].map((x, i) => tree(x, 600, 0.9 + (i % 2) * 0.2, i % 2 ? "#e8792b" : "#d9542a")).join("");
             b += hills(700, 26, "#c97a3a", 12, 1.2);
             // the trunk, its bark, roots and the knothole
@@ -1216,7 +1216,7 @@ export const Travel = (() => {
     // ---- Atlantis: down from the reef inside a giant bubble, through the light, to the drowned city ----
     S.atlantis = {
         T: 8,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             let b = "";
             for (let i = 0; i < 6; i++) b += `<path d="M${f(120 + i * 280)} -60 L${f(220 + i * 280)} -60 L${f(460 + i * 280)} 960 L${f(300 + i * 280)} 960Z" fill="#bfefff" opacity=".1"/>`;
             // the statue far off, then the city: temples, domes and towers with lit windows
@@ -1255,7 +1255,7 @@ export const Travel = (() => {
     // ---- The Sunken Dunes: surfing down a dune, thrown up by the worm's ridge, landing by a buried head ----
     S.dunes = {
         T: 7.6,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             let b = glow(D, "dsun", 1280, 200, 300, "#fff1a8", 0.8) + `<circle cx="1280" cy="200" r="90" fill="#fff6c8"/>`;
             b += hills(560, 50, "#e8b66d", 31, 1.2);
             b += `<g><path d="M1060 640 Q1058 440 1170 432 Q1282 440 1280 640Z" fill="#b0753a" ${st(6)}/><rect x="1110" y="520" width="34" height="12" fill="#7a4a1c"/><rect x="1196" y="520" width="34" height="12" fill="#7a4a1c"/><rect x="1160" y="548" width="20" height="44" fill="#7a4a1c"/></g>`;
@@ -1290,7 +1290,7 @@ export const Travel = (() => {
     // ---- The Lava Cave: a mine cart down into the mountain, and across the lava river ----
     S.cave = {
         T: 7.8,
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             // outside: the volcano's flank and the cave's mouth
             let b = `<path d="M-100 900 L300 260 H1300 L1700 900Z" fill="#4a2f2a" ${st(6)}/><path d="M640 900 V560 Q800 380 960 560 V900Z" fill="#120806" ${st(7)}/>`;
             b += glow(D, "mouth", 800, 640, 240, "#ff6a1f", 0.45);
@@ -1337,7 +1337,7 @@ export const Travel = (() => {
     S.rift = {
         T: 16.8,
         cue: "scene/reveal-rift",
-        build: (D, R: () => number) => {
+        build: (D, R) => {
             const G = S.rift.geo = { ps: [], rocks: [], runes: [], cracks: [], chains: [], barV: [], bandV: [] };
             D.raw(`<filter id="tv-rift-glw" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`);
             D.raw(`<clipPath id="tv-rift-hole"><circle r="116"/></clipPath>`);

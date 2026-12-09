@@ -30,7 +30,7 @@ export function startWorldLibrary() {
     const board = Worlds.decoBoard({
         id: "lb",
         mark: r => KEEPSAKES[Math.floor(r(0) * KEEPSAKES.length)](r),
-        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
+        word(entry, cells, rnd, g, across) {
             const [r0, c0] = cells[0], len = cells.length;
             let d = "";
             const steps = len * 4;

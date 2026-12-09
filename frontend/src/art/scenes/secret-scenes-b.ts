@@ -40,7 +40,7 @@ import { SecretScenes } from "./secret-scenes-a";
             return out;
         }
         // weathering on stone: pits, grains and hairline cracks (inside whatever is clipped)
-        function weather(g: CanvasRenderingContext2D, R: () => number, x0: number, y0: number, w: number, h: number, n: number) {
+        function weather(g: CanvasRenderingContext2D, R, x0: number, y0: number, w: number, h: number, n: number) {
             for (let i = 0; i < n; i++) {
                 const x = x0 + R() * w, y = y0 + R() * h, r = 0.7 + R() * R() * 3.2;
                 blob(g, x, y, r, r, night ? "rgba(10,4,20,.38)" : "rgba(110,60,24,.3)");
@@ -72,7 +72,7 @@ import { SecretScenes } from "./secret-scenes-a";
             g.lineJoin = "round"; trace(g, pts); g.closePath(); g.strokeStyle = `rgba(${C.rim},${edge})`; g.lineWidth = 1.8; g.stroke();
         }
         // a stone king's head: a striped royal headdress, a face cut in planes, the cobra on its brow
-        function carveFace(g: CanvasRenderingContext2D, R: () => number, u: number) {
+        function carveFace(g: CanvasRenderingContext2D, R, u: number) {
             g.translate(u * 1.2, u * 1.4);
             const lit = C.stone[0], dark = C.stone[1];
             const at = (pts: number[][]) => pts.map(([x, y]) => [x * u, y * u]);

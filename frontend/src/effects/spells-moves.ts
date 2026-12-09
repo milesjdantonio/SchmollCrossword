@@ -53,9 +53,9 @@ export function startSpellsMoves() {
     D("m-rubout", async c => {
         const ghosts = letterGhosts(c.cells), ps = pts(c).length ? pts(c) : [boardMid()];
         let i = 0;
-        await lob(from(c), ps[0], { life: 0.5, height: 120, drawFn: (ctx: CanvasRenderingContext2D, x, y, k: number) => drawEraser(ctx, x, y, k * 6) });
+        await lob(from(c), ps[0], { life: 0.5, height: 120, drawFn: (ctx, x, y, k: number) => drawEraser(ctx, x, y, k * 6) });
         for (const p of ps) {
-            await new Promise(res => { add({ life: 0.42, draw(ctx: CanvasRenderingContext2D, k, t: number) { drawEraser(ctx, p.x + Math.sin(t * 40) * 12, p.y - 4, -0.2 + Math.sin(t * 40) * 0.15); } }); setTimeout(res, K.still() ? 0 : 420); });
+            await new Promise(res => { add({ life: 0.42, draw(ctx, k, t: number) { drawEraser(ctx, p.x + Math.sin(t * 40) * 12, p.y - 4, -0.2 + Math.sin(t * 40) * 0.15); } }); setTimeout(res, K.still() ? 0 : 420); });
             spray(p, 14, { color: ["#ff9fb4", "#f6e9ee", "#e7c4cc"], shape: "crumb", speed: [80, 220], size: [2, 4], g: 700, life: [0.4, 0.8] });
             if (ghosts[i]) leave([ghosts[i]], "smear");
             i++;
@@ -109,7 +109,7 @@ export function startSpellsMoves() {
         const marks = els("#board .cell.wrong").slice(0, 8), list = marks.length ? marks : [boardMid()];
         for (let i = 0; i < list.length; i++) {
             const p = list[i], start = i ? list[i - 1] : from(c);
-            await new Promise(res => { add({ life: 0.32, draw(ctx: CanvasRenderingContext2D, k) { drawPen(ctx, lerp(start.x, p.x, ease(k)), lerp(start.y, p.y, ease(k)), "#e2283c", "#c42536", -0.5); } }); setTimeout(res, K.still() ? 0 : 280); });
+            await new Promise(res => { add({ life: 0.32, draw(ctx, k) { drawPen(ctx, lerp(start.x, p.x, ease(k)), lerp(start.y, p.y, ease(k)), "#e2283c", "#c42536", -0.5); } }); setTimeout(res, K.still() ? 0 : 280); });
             add({ life: 1.4, draw(ctx: CanvasRenderingContext2D, k: number) { const g2 = ease(Math.min(1, k * 4)); ctx.globalAlpha = fade(k); const u = Spells.unit(); ctx.strokeStyle = "#e2283c"; ctx.lineWidth = 3.5 * u; ctx.lineCap = "round"; ctx.beginPath(); ctx.ellipse(p.x, p.y, 34 * u, 28 * u, -0.3, 0, TAU * g2); ctx.stroke(); if (g2 >= 1) { ctx.beginPath(); ctx.moveTo(p.x - 20 * u, p.y + 17 * u); ctx.lineTo(p.x + 20 * u, p.y - 17 * u); ctx.stroke(); } } });
             tone({ f: 1800, f2: 1200, d: 0.06, v: 0.04, type: "triangle" });
         }
@@ -201,11 +201,11 @@ export function startSpellsMoves() {
         const ghosts = letterGhosts(c.cells), ps = pts(c).length ? pts(c) : [boardMid()];
         await Promise.all(ps.map((p, i: number) => new Promise<void>(async res => {
             await wait(i * 110);
-            await new Promise(r2 => { add({ life: 0.45, draw(ctx: CanvasRenderingContext2D, k: number) { drawAcorn(ctx, p.x + (1 - k) * 30, lerp(-30, p.y, k * k), 13 * Spells.unit(), k * 10); } }); setTimeout(r2, K.still() ? 0 : 450); });
+            await new Promise(r2 => { add({ life: 0.45, draw(ctx, k: number) { drawAcorn(ctx, p.x + (1 - k) * 30, lerp(-30, p.y, k * k), 13 * Spells.unit(), k * 10); } }); setTimeout(r2, K.still() ? 0 : 450); });
             ring(p, { color: "#fff3d6", r: 34, width: 5 });
             spray(p, 10, { color: ["#c9a07a", "#8a5a2b"], shape: "crumb", speed: [80, 220], size: [2, 4], g: 700, life: [0.4, 0.7] });
             const dir = Math.random() < 0.5 ? -1 : 1;
-            add({ life: 0.7, draw(ctx: CanvasRenderingContext2D, k, t: number) { drawAcorn(ctx, p.x + dir * 150 * t, p.y - 260 * t + 700 * t * t, 13 * Spells.unit(), t * 16); } });
+            add({ life: 0.7, draw(ctx, k, t: number) { drawAcorn(ctx, p.x + dir * 150 * t, p.y - 260 * t + 700 * t * t, 13 * Spells.unit(), t * 16); } });
             if (ghosts[i]) leave([ghosts[i]], "pop");
             tone({ f: 380 + i * 50, f2: 180, d: 0.07, v: 0.15, type: "square" });
             res();
@@ -944,7 +944,7 @@ export function startSpellsMoves() {
             ctx.strokeStyle = "#ffb04a"; ctx.lineWidth = 2; for (const dy of [-7, 1, 9]) { ctx.beginPath(); ctx.arc(-5, dy, 5, 0, Math.PI); ctx.arc(5, dy, 5, 0, Math.PI); ctx.stroke(); } ctx.restore(); };
         await Promise.all(ps.map((p, i: number) => new Promise<void>(async res => {
             await wait(i * 220);
-            await lob(f, p, { life: 0.75, height: 240, drawFn: (ctx: CanvasRenderingContext2D, x: number, y: number, k: number) => egg(ctx, x, y, k * 7) });
+            await lob(f, p, { life: 0.75, height: 240, drawFn: (ctx, x: number, y: number, k: number) => egg(ctx, x, y, k * 7) });
             FX.shake(8, 220); ring(p, { color: "#ff9f1c", r: 48, width: 5 }); spray(p, 14, { color: ["#8a5a3a", "#c9a06a"], shape: "crumb", speed: [80, 220], size: [2, 4], g: 700, life: [0.4, 0.8] });
             res();
         })));
@@ -1377,7 +1377,7 @@ export function startSpellsMoves() {
         const clip = (ctx: CanvasRenderingContext2D) => { ctx.beginPath(); ctx.rect(b.left - 34, b.top - 34, b.width + 68, b.height + 68); ctx.clip(); };
         const corners = [[b.left - 24, b.top - 24], [b.right + 24, b.top - 24], [b.left - 24, b.bottom + 24], [b.right + 24, b.bottom + 24]].map(([x, y]) => ({ x, y })), charge = K.still() ? 0.02 : 0.45;
         corners.forEach(p => implode(p, { color: "#f6ff3a", r: 70, life: charge, width: 4 }));
-        add({ life: charge, draw(ctx: CanvasRenderingContext2D, k: number) { for (const p of corners) K.haloAt(ctx, p.x, p.y, 16 + 34 * k, "#ff2a4d", k); } });
+        add({ life: charge, draw(ctx, k: number) { for (const p of corners) K.haloAt(ctx, p.x, p.y, 16 + 34 * k, "#ff2a4d", k); } });
         await wait(charge * 1000);
         flash("#fff6d0", 220, 0.4);
         FX.shake(12, 380);

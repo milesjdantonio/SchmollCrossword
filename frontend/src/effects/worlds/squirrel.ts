@@ -182,7 +182,7 @@ export function startWorldSquirrel() {
         // a little squirrel scampers along the finished word, hopping from square to square
         function wordDone(entry, cells) {
             if (U.motion() === "still") return;
-            const pts = cells.map(([r, c]) => Game.cellEl(r, c)).filter(Boolean).map((el: HTMLElement) => U.center(el));
+            const pts = cells.map(([r, c]) => Game.cellEl(r, c)).filter(Boolean).map((el) => U.center(el));
             if (!pts.length) return;
             const sq = U.el("div", { class: "sq-runner", html: SQUIRREL_SVG, style: { left: "0px", top: "0px" } });
             document.getElementById("overlay").appendChild(sq);

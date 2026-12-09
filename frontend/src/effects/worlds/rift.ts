@@ -337,7 +337,7 @@ export function startWorldRift() {
     const board = Worlds.decoBoard({
         id: "rf",
         mark: r => MARKS[Math.floor(r(0) * MARKS.length)](r),
-        word(entry, cells, rnd, g: CanvasRenderingContext2D, across) {
+        word(entry, cells, rnd, g, across) {
             const [r0, c0] = cells[0], len = cells.length;
             const d = across ? `M${c0 + 0.12} ${r0 + 0.9}L${c0 + len - 0.12} ${r0 + 0.9}` : `M${c0 + 0.9} ${r0 + 0.12}L${c0 + 0.9} ${r0 + len - 0.12}`;
             U.svg("path", { d, class: "rf-halo-glow", pathLength: "1" }, g);

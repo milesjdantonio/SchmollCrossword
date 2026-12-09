@@ -20,7 +20,7 @@ export function OceanScene(W: number, H: number, opts) {
     const k = () => (preview ? 0.5 : U.clamp(Math.min(W, H) / 900, 0.6, 1.15));
 
     // reef pieces, drawn into the reef layer
-    function brain(g: CanvasRenderingContext2D, x: number, y: number, r: number, col: string, R: () => number) {
+    function brain(g: CanvasRenderingContext2D, x: number, y: number, r: number, col: string, R) {
         const bg = g.createRadialGradient(x - r * 0.35, y - r * 0.5, r * 0.1, x, y, r * 1.1);
         bg.addColorStop(0, mix(col, "#ffffff", night ? 0.05 : 0.35)); bg.addColorStop(1, mix(col, "#000000", 0.35));
         g.fillStyle = bg; g.beginPath(); g.ellipse(x, y, r, r * 0.72, 0, Math.PI, TAU); g.quadraticCurveTo(x + r, y + r * 0.1, x, y + r * 0.1); g.quadraticCurveTo(x - r, y + r * 0.1, x - r, y); g.fill();
@@ -38,7 +38,7 @@ export function OceanScene(W: number, H: number, opts) {
         staghorn(g, ex, ey, len * (0.65 + R() * 0.2), ang - 0.35 - R() * 0.3, w * 0.75, col, depth - 1, R);
         staghorn(g, ex, ey, len * (0.65 + R() * 0.2), ang + 0.35 + R() * 0.3, w * 0.75, col, depth - 1, R);
     }
-    function fan(g: CanvasRenderingContext2D, x: number, y: number, h: number, col: string, R: () => number) {
+    function fan(g: CanvasRenderingContext2D, x: number, y: number, h: number, col: string, R) {
         g.strokeStyle = col; g.globalAlpha = night ? 0.5 : 0.85;
         const tips = [];
         for (let i = 0; i < 14; i++) { const a = -Math.PI / 2 + (i - 6.5) * 0.12, l = h * (0.75 + R() * 0.3); tips.push([x + Math.cos(a) * l, y + Math.sin(a) * l]); g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + (R() - 0.5) * 8, y + Math.sin(a) * l * 0.5, tips[i][0], tips[i][1]); g.stroke(); }
@@ -46,7 +46,7 @@ export function OceanScene(W: number, H: number, opts) {
         for (let r = 0.25; r < 1; r += 0.09) { g.beginPath(); tips.forEach(([tx, ty], i) => g[i ? "lineTo" : "moveTo"](x + (tx - x) * r, y + (ty - y) * r)); g.stroke(); }
         g.globalAlpha = 1;
     }
-    function tubes(g: CanvasRenderingContext2D, x: number, y: number, h: number, col: string, R: () => number) {
+    function tubes(g: CanvasRenderingContext2D, x: number, y: number, h: number, col: string, R) {
         for (let i = 0; i < 4; i++) {
             const tx = x + (i - 1.5) * h * 0.18, th = h * (0.5 + R() * 0.5), tw = h * 0.08;
             const tg = g.createLinearGradient(tx - tw, 0, tx + tw, 0); tg.addColorStop(0, mix(col, "#ffffff", night ? 0 : 0.25)); tg.addColorStop(1, mix(col, "#000000", 0.35));
@@ -60,7 +60,7 @@ export function OceanScene(W: number, H: number, opts) {
         g.fillStyle = tg; g.beginPath(); g.ellipse(x, y - w * 0.32, w * 0.55, w * 0.1, 0, 0, TAU); g.fill();
         g.strokeStyle = mix(col, "#000000", 0.4); g.lineWidth = 0.7; for (let i = -5; i <= 5; i++) { g.beginPath(); g.moveTo(x, y - w * 0.32); g.lineTo(x + i * w * 0.1, y - w * 0.32 + (Math.abs(i) < 5 ? w * 0.09 : 0) * Math.sign(i % 2 ? 1 : -1)); g.stroke(); }
     }
-    function rock(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, R: () => number, col: string[]) {
+    function rock(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, R, col: string[]) {
         const rg = g.createLinearGradient(x - w / 2, y - h, x + w / 2, y);
         rg.addColorStop(0, mix(col[0], "#ffffff", night ? 0 : 0.15)); rg.addColorStop(1, col[1]);
         g.fillStyle = rg; g.beginPath(); g.moveTo(x - w / 2, y);
