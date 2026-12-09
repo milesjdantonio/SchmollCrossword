@@ -1074,6 +1074,12 @@ export function startCampaign() {
             refreshMap();
             const si = map.findIndex(s => s.world === REMIX.world);
             save();
+            // the hero drives into the made-over world: its arrival scene, once (the way a secret world's plays on its first visit)
+            if (si >= 0 && typeof Travel !== "undefined" && !(data.visited && data.visited[REMIX.world])) {
+                await FX.cinematic(c => Travel.arrive(c, REMIX.of, REMIX.world, heroLook(), { index: si, total: MAIN }), { stayOn: "campaign" });
+                if (U.view() === "campaign") { (data.visited = data.visited || {})[REMIX.world] = true; save(); }
+                if (U.view() !== "campaign" || !atlasOn) return;
+            }
             if (data.section === si) { data.sel = restStop(si); showWorld(true); }
             drawBar(); drawPage();
             refreshAtlas();

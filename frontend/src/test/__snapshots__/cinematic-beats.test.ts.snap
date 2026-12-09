@@ -294,7 +294,10 @@ exports[`cinematic beat sheets > knock out: Still 1`] = `
   " 1300 ring",
   " 1300 burst 40",
   " 1300 burst 10",
+  " 1300 burst 70",
   " 1300 class bfx-ko +shatter",
+  " 1950 ring",
+  " 1950 sound play reveal",
   " 3000 class bfx-ko +out",
   " 3350 END skipped=false",
 ]
@@ -316,7 +319,10 @@ exports[`cinematic beat sheets > knock out: in full 1`] = `
   " 1300 ring",
   " 1300 burst 40",
   " 1300 burst 10",
+  " 1300 burst 70",
   " 1300 class bfx-ko +shatter",
+  " 1950 ring",
+  " 1950 sound play reveal",
   " 3000 class bfx-ko +out",
   " 3350 END skipped=false",
 ]
