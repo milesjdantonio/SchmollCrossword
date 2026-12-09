@@ -199,6 +199,8 @@ words so the win celebration does not count (my first runs finished the puzzle a
   the same on screen and not worse, but was not shown to be better, so it was left alone. To settle it, step the clock by hand
   (`frames.step`) or measure on a quiet machine.
 
+- Done (not measured): the ripple's lift is now flat, `translate: 0 -4px` (play.css). No ancestor of the board has a `perspective` (searched all CSS), so the old 20px of depth drew the same as 0; it only made every square its own 3D layer for the 0.55 s wave. The look is unchanged by construction. No fps number was taken, because that needs the browser and no user OK for it reached this session; the earlier runs spread 47-97 fps, so a fair test needs 5+ runs each or `frames.step`. The Garden grow animations were left alone.
+
 **Rainy City boss (wide, 24 s, ability used):** 114 fps, 95th percentile 16 ms, style 109 ms/s, layout 39 ms/s, 25 canvases, 3,000
 elements. Paper boss 120 fps (style 59, layout 24, 15 canvases), Garden boss 120 fps (style 91, layout 49, 22 canvases). So
 Rainy City is the heaviest of the three but fine on a wide screen; the 10 fps at 4x slowdown on the phone run is the arena's 25
