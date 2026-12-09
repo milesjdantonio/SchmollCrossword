@@ -2018,7 +2018,7 @@ export function startCampaign() {
                 right.append(U.el("p", { class: "eb-prose", text: `This page is missing. ${b.name} holds it in ${pageName(p.holder)}.` }),
                     b.stakes ? U.el("p", { class: "eb-small" }, icon("spark"), U.el("span", { text: b.stakes })) : null);
             }
-            if (si >= 0) right.append(U.el("button", { type: "button", class: "eb-quiet", onclick: () => bookGo(si, p.won ? undefined : 5) }, icon("next"), U.el("span", { text: `Go to ${pageName(at)}` })));
+            if (si >= 0) right.append(U.el("button", { type: "button", class: "eb-quiet", onclick: () => bookGo(si, p.won ? undefined : 5) }, icon("next"), U.el("span", { text: `Go to ${pageName(map[si].world)}` })));
         },
         shop(left, right) {
             const tab = book.shopTab || "items";

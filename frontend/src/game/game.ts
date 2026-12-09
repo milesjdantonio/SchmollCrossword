@@ -1599,6 +1599,12 @@ export function startPuzzleScreen() {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const target = event.target as Element;
       if (target.closest && target.closest("input, select, textarea")) return;
+      // Tab walks the clues, so Escape hands the keyboard to the controls: the next Tab goes on from there
+      if (event.key === "Escape" && !target.closest("button, a[href], [role='button']")) {
+          const control = document.querySelector<HTMLElement>("#helpers button:not(:disabled)") || document.querySelector<HTMLElement>(".modes a.active");
+          if (control) { control.focus(); event.preventDefault(); }
+          return;
+      }
       if (game.solved) return;
       const key = event.key;
       if (/^[a-zA-Z]$/.test(key)) typeLetter(key.toUpperCase(), event.shiftKey && !event.getModifierState("CapsLock"));

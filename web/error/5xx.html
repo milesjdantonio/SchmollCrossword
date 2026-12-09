@@ -5,25 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Something Went Wrong · Schmoll Crossword</title>
-<style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; font-family: system-ui, sans-serif; background: #14182b; color: #f3f1ea; text-align: center; }
-  main { max-width: 420px; }
-  h1 { margin: 0 0 8px; font-size: 1.7rem; }
-  p { margin: 0 0 22px; line-height: 1.5; opacity: .85; }
-  .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  a, button { font: inherit; font-weight: 600; padding: 12px 22px; border-radius: 10px; border: 2px solid #f0b94a; background: #f0b94a; color: #14182b; text-decoration: none; cursor: pointer; min-height: 44px; box-sizing: border-box; }
-  a.alt { background: transparent; color: #f0b94a; }
-</style>
+<link rel="stylesheet" href="/error/error.css">
 </head>
-<body>
+<body data-kind="5xx" data-answer="AGAIN">
+<div class="drift" aria-hidden="true"></div>
 <main>
+  <button class="pip" type="button" aria-label="Pip, the puzzle piece. Tap for a hint">
+      <svg viewBox="0 0 160 160" width="100%" height="100%" aria-hidden="true">
+        <ellipse cx="80" cy="150" rx="46" ry="7" fill="rgba(0,0,0,.28)"/>
+        <path d="M34 52h30c-6-22 32-22 26 0h30v30c22-6 22 32 0 26v34H34v-34c-22 6-22-32 0-26z" fill="#f0b94a" stroke="#14182b" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M44 62h20M44 72h12" stroke="#fff3c9" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <circle cx="66" cy="94" r="12" fill="#fff" stroke="#14182b" stroke-width="3"/><circle cx="102" cy="94" r="12" fill="#fff" stroke="#14182b" stroke-width="3"/>
+        <circle class="pupil" cx="66" cy="95" r="5.5" fill="#14182b"/><circle class="pupil" cx="102" cy="95" r="5.5" fill="#14182b"/>
+        <ellipse cx="80" cy="121" rx="8" ry="6" fill="#14182b"/>
+        <circle cx="50" cy="108" r="6" fill="#ff8a7a" opacity=".55"/><circle cx="118" cy="108" r="6" fill="#ff8a7a" opacity=".55"/>
+      </svg>
+    </button>
+  <p class="say" aria-live="polite"></p>
+  <p class="kicker">Server Error</p>
   <h1>Something Went Wrong</h1>
-  <p>The server hit a problem. It's not you. Try again in a moment.</p>
+  <p class="sub">Our server hit a bump. It's not you, and nothing you did broke it. We'll try again in a moment.</p>
+  <section class="card" aria-label="A little puzzle">
+    <p class="clue">Clue: <b>Try ___</b> (5)</p>
+    <div class="tiles"><input maxlength="1" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Letter 1"><input maxlength="1" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Letter 2"><input maxlength="1" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Letter 3"><input maxlength="1" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Letter 4"><input maxlength="1" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Letter 5"></div>
+    <p class="hint" aria-live="polite"></p>
+  </section>
   <div class="row">
-    <a href="/">Home</a>
-    <a class="alt" href="/#campaign">Campaign</a>
-    <button type="button" class="alt" style="background:transparent;color:#f0b94a" onclick="location.reload()">Try Again</button>
+    <button class="btn retry go" type="button"><svg class="ring" viewBox="0 0 28 28" aria-hidden="true"><circle class="bg" cx="14" cy="14" r="11"/><circle class="fg" cx="14" cy="14" r="11"/></svg><span>Try Again</span></button>
+    <button class="btn alt pause" type="button">Pause Auto-Retry</button>
   </div>
+  <div class="row">
+    <a class="btn alt" href="/">Back to Home</a>
+    <a class="btn alt" href="/#archive">Daily Archive</a>
+    <a class="btn alt" href="/#campaign">Campaign</a>
+  </div>
+  <p class="small">Still stuck after a few tries? <a class="report" href="mailto:schmollcrossword@gmail.com">Tell us</a></p>
 </main>
+<script src="/error/error.js"></script>
 </body>
 </html>

@@ -238,3 +238,12 @@ page needs it (a screenshot with `#world-bg` hidden loses the sky and meadow), s
   runs with `BQ="&noworker"` and `SLOW=4` are the comparison to repeat. Each world's own screen and the island rows have not been re-measured.
 - Checked by script (`scripts/worlds-smoke.mjs`): every world switches without errors; Lite, Still, Full, dark theme and a resize work in
   the worker; screenshots of Garden, Dunes and Overdrive look as before. Not checked: a real Safari/Firefox, and the Credits roll cycling worlds.
+
+## Rainy City arena canvases (measured 2026-12-09, phone 390x667, 4x CPU throttle, test browser)
+
+- Canvases in the page during the Thunderhead fight: 19 (15 visible): world-bg 1, lair back 1, lair parts 10 (3 signs swing, 5 umbrellas tumble, 2 lightning bolts flash), arena fx 1, chaos 1, race-bar face 1, weather 2, fx-layer 1, mascot 1. (The "25" was not reproduced.)
+- fps while the machine was shared with another session's browser runs: 15-33 fps, and the same variant swung from 19 to 33 fps between two runs, so removing layers one by one told nothing reliable (no lair parts 28.8 vs base 17.7 in one run; contain/will-change, hiding the bolts, pausing or removing the lair animations all within noise in another run at ~15 fps).
+- Same protocol with the machine quiet: 120 fps, three runs in a row (120.2, 120.2, 119.9). So the 10 fps figure came from a loaded machine, not from the canvas count.
+- Tried and reverted: skipping the clear of the chaos canvas when no effect is alive. It cannot be shown to help, and it changes the drawing calls that `effects.test.ts` pins to the old site.
+- Not changed: the lair's parts. Each moves on its own clock, so merging them would change the look; they already hide when off-screen (`place()` in lairs.ts).
+- Next, as asked: `budget.mjs` over every boss arena and lair, when the test browser is free of other runs.

@@ -63,7 +63,7 @@
 .qx-badges .qx-medal.small { width: 30px; }
 .qx-badges .qx-medal.small text { display: none; }
 @media (max-width: 1100px) { .qx-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .qx-list { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .qx-list { grid-template-columns: 1fr; grid-auto-rows: auto; } .qx { grid-template-rows: auto auto; } }
 
 /* ---- today's quests: one line each, above the week's tiles ---- */
 .qx-sub { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
