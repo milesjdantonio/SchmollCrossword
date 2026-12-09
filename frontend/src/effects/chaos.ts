@@ -942,6 +942,7 @@ export function startChaos() {
         flash = Math.max(flash, 0.16); flashColor = "#ff8a9a"; shake = Math.max(shake, 7);
     }
 
+    let hiddenNow = false;
     const dpr = () => Math.min(1.5, devicePixelRatio || 1);        // (a full-screen canvas: more pixels than this cost frames)
     function frame(now: number) {
         // (a boss fight, or a boss arena shown behind the credits: credits.js)
@@ -964,6 +965,9 @@ export function startChaos() {
         for (const a of actors) { a.t += dt; if (a.step) a.step(dt); if (a.t >= a.life) a.dead = true; }
         actors = actors.filter(a => !a.dead);
         for (const a of actors) { ctx.save(); try { a.draw(); } catch (err) { a.dead = true; } ctx.restore(); }
+        // (a full-screen canvas with nothing on it is hidden, so it isn't composited every frame)
+        const live = actors.length > 0 || flash > 0.01;
+        if (live === hiddenNow) { hiddenNow = !live; cv.style.visibility = live ? "" : "hidden"; }
         if (flash > 0.01) { ctx.setTransform(d, 0, 0, d, 0, 0); ctx.globalAlpha = flash; ctx.fillStyle = flashColor; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; flash *= 0.86; }
         return true;
     }
@@ -983,6 +987,8 @@ export function startChaos() {
         stopFrame = null;
         actors = [];
         if (ctx && cv) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
+        if (cv) cv.style.visibility = "";
+        hiddenNow = false;
         cv = null;
     }
     function resume() {

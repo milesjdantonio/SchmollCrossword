@@ -7,7 +7,7 @@
 // (smoke rolling up, and a bubble swelling in the lake of fire)
 const lairSmoke = (x, y, rise, t, delay) => ({ move: "rise", at: [x, y], box: [-150, -130, 150, 130], t, a: rise, delay, soft: true, paint: k => k.each(7, () => k.blob(k.r(-75, 75), k.r(-60, 60), k.r(34, 66), 0.3, k.pick(["#8a5a60", "#6a3a44", "#a87060"]), { opacity: 0.3 })) });
 const lairPop = (x, y, s, t, delay) => ({ move: "pop", at: [x, y], box: [-s - 6, -s - 6, s + 6, 10], t, delay, paint(k) { k.path(`M${-s} 0A${s} ${s} 0 0 1 ${s} 0Z`, "#ffb02e", { stroke: "#ffe27a", "stroke-width": 3 }); k.circle(-s * 0.35, -s * 0.55, s * 0.18, "#fff2a8"); } });
-const lairFlow = (x, y0, y1, w, t) => ({ move: "pour", at: [x, y0], box: [-w, -4, w, y1 - y0], t, a: 60, paint: k => k.line(`M0 -60C${-w * 0.3} ${(y1 - y0) * 0.3} ${w * 0.3} ${(y1 - y0) * 0.65} 0 ${y1 - y0}`, "#fff2a8", w * 0.4, { "stroke-dasharray": "22 38", opacity: 0.85 }) });
+const lairFlow = (x, y0, y1, w, t) => ({ move: "pour", at: [x, y0], box: [-w, -4, w, y1 - y0], t, a: 60, soft: true, paint: k => k.line(`M0 -60C${-w * 0.3} ${(y1 - y0) * 0.3} ${w * 0.3} ${(y1 - y0) * 0.65} 0 ${y1 - y0}`, "#fff2a8", w * 0.4, { "stroke-dasharray": "22 38", opacity: 0.85 }) });
 Lairs.register("volcano", {
     back(k) {
         const r = k.r;
@@ -86,8 +86,8 @@ Lairs.register("space", {
 // ---- The Cursed Angel: the broken prison at the edge of the sky ----
 // (an island of the old cloisters, a broken chain with its lock, a falling feather)
 const lairRuin = (k, x, y, s, turn) => k.at(x, y, () => { k.path("M-120 0H124L88 36L62 30L34 110L8 66L-18 92L-40 34L-90 40Z", k.lin([[0, "#7a68a0"], [1, "#241440"]])); k.rect(-130, -14, 262, 18, "#d8cce8"); [[-96, 120], [-50, 78], [34, 134], [86, 56]].forEach(([cx, h]) => { k.rect(cx - 12, -14 - h, 24, h, k.lin([[0, "#f0e8f8"], [1, "#6a5890"]], 0, 0, 1, 0)); k.rect(cx - 18, -24 - h, 36, 12, "#e8dcf4"); k.poly([[cx - 18, -24 - h], [cx - 4, -42 - h], [cx + 4, -28 - h], [cx + 18, -36 - h], [cx + 18, -24 - h]], "#c8b8e0"); }); k.path("M-96 -134Q-70 -184 -30 -164", "none", { stroke: "#d8cce8", "stroke-width": 14 }); }, { s, r: turn });
-const lairIsleRuin = (x, y, s, turn, t, delay) => ({ move: "bob", at: [x, y], box: [-150 * s, -205 * s, 150 * s, 125 * s], t, a: 12, delay, paint: k => lairRuin(k, 0, 0, s, turn) });
-const lairLock = (x, l, t, delay) => ({ move: "swing", at: [x, -80], box: [-45, 0, 45, l + 120], t, a: 3.5, delay, paint(k) { k.chain(0, 0, 0, l + 80, "#b8a8d8", 18); k.at(0, l + 108, () => k.path("M-13 -20L13 -20L19 8L0 26L-19 8Z", "#d8a838", { stroke: "#2a1608", "stroke-width": 4 })); } });
+const lairIsleRuin = (x, y, s, turn, t, delay) => ({ move: "bob", at: [x, y], box: [-150 * s, -205 * s, 150 * s, 125 * s], t, a: 12, delay, soft: true, paint: k => lairRuin(k, 0, 0, s, turn) });
+const lairLock = (x, l, t, delay) => ({ move: "swing", at: [x, -80], box: [-45, 0, 45, l + 120], t, a: 3.5, delay, soft: true, paint(k) { k.chain(0, 0, 0, l + 80, "#b8a8d8", 18); k.at(0, l + 108, () => k.path("M-13 -20L13 -20L19 8L0 26L-19 8Z", "#d8a838", { stroke: "#2a1608", "stroke-width": 4 })); } });
 const lairFeather = (x, y, dark, fall, t, delay) => ({ move: "fall", at: [x, y], box: [-34, -40, 34, 44], t, a: fall, delay, paint: k => { k.path("M0 -30Q17 -6 7 28Q-14 6 0 -30Z", dark ? "#1c1034" : "#fffaf0", { stroke: dark ? "#8a5ae0" : "#d8c08a", "stroke-width": 1.5 }); k.line("M0 -24L8 40", dark ? "#8a5ae0" : "#c8a86a", 2); } });
 Lairs.register("rift", {
     back(k) {

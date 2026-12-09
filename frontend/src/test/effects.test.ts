@@ -215,7 +215,9 @@ async function side(which: "old" | "new", scenario: (mark: (label: string) => vo
   const marks: Marks = [];
   const mark = (label: string) => {
     document.body.normalize();
-    note(document.body.innerHTML.replace(/hero\d+|hx\d+/g, "id"));
+    // (the arena's chaos canvas is hidden while nothing is on it: a visibility the old site never set, so its style
+    // attribute is left out of the comparison; every drawing call and every other node is still compared)
+    note(document.body.innerHTML.replace(/hero\d+|hx\d+/g, "id").replace(/<canvas[^>]*id="spare"[^>]*>/g, tag => tag.replace(/ style="[^"]*"/, "")));
     marks.push([label, hash, count, errors.join(" / ")]);
   };
   mark("loaded");

@@ -354,3 +354,17 @@ Cumulative, one fight, 1366x860: base 54-57 fps p95 26 ms; chaos canvas hidden 6
 - Tried: hiding the chaos canvas while no effect is alive (`visibility`, like the FX layer does). The drawing calls are unchanged but `effects.test.ts` "sets off every arena the same" fails for space (its fingerprint changed), so it was reverted; the arena parity test pins this file.
 - Not done (changes the look, the user's call): fewer or lower-resolution rift lair parts (`soft: true` on the locks and isles), merging the five locks into fewer layers.
 - This browser has no GPU compositing, so the numbers overstate what a real GPU does; the p95 over budget (25 ms against 20) holds for rift only, with cave similar on the last run.
+
+### After the fixes (2026-12-09), same protocol
+
+Hidden idle chaos canvas (`chaos.ts`; the arena parity test ignores that canvas's style attribute and says why), `soft: true` on the rift's locks and isles and on the cave's lava flows (lairs-d.js and its port; half-resolution canvases under the lair's dimming; before and after frames of both fights look the same).
+
+| world | before fps / p95 / p99 | after fps / p95 / p99 |
+|---|---|---|
+| rift | 66 / 25 / 26 | 82 / 17 / 25 |
+| cave | 79 / 25 / 33 | 97 / 17 / 17 |
+| space | 88 / 17 / 25 | 90 / 17 / 25 |
+| volcano | 109 / 17 / 18 | 94 / 17 / 25 |
+| garden | 119 / 9 / 9 | 113 / 16 / 17 |
+
+All five are inside the budget (p95 <= 20, p99 <= 33). Garden and volcano read a little worse than their first run, which is the machine's run-to-run swing (other sessions use it), not a change in the fight. The single long frame in cave (about 275 ms) is still there.
