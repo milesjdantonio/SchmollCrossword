@@ -12,7 +12,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "../../web-build/build.mjs";
 import { notices } from "./licences.mjs";
-import { LAZY_PORTED, PLAIN_PORTED, PORTED, SLOTS, rewritePage, slotName, stylesheets } from "./page.mjs";
+import { LAZY_PORTED, PLAIN_PORTED, PORTED, joinSlots, rewritePage, stylesheets } from "./page.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FRONTEND = resolve(HERE, "..");
@@ -37,7 +37,9 @@ const stage = mkdtempSync(join(tmpdir(), "schmoll-stage-"));
 try {
     cpSync(WEB, stage, { recursive: true, filter: src => !(noMedia && basename(src) === "audio" && dirname(src) === WEB) });
     for (const path of PORTED) rmSync(join(stage, path));
-    for (const [src, line] of Object.entries(SLOTS)) writeFileSync(join(stage, slotName(src)), line);
+    // the one-line starts that took the old files' places, joined where they follow each other
+    const slots = joinSlots(rewritePage(readFileSync(join(stage, "index.html"), "utf8"), { entry: "js/islands.js", css: "css/site.css" }));
+    for (const [path, lines] of Object.entries(slots.files)) writeFileSync(join(stage, path), lines);
 
     // typed, but still plain scripts: only the types come off (no tsconfig, so nothing turns them strict)
     for (const [path, from] of Object.entries(PLAIN_PORTED)) {
@@ -66,7 +68,7 @@ try {
     for (const [path, built] of Object.entries(LAZY_PORTED)) cpSync(join(ISLANDS, built), join(stage, path));
     // loaded by this plain name, only when switched on (src/rendering/particles/switch.ts)
     cpSync(join(ISLANDS, "particles-pixi.js"), join(stage, "js", "particles-pixi.js"));
-    writeFileSync(join(stage, "index.html"), rewritePage(page, { entry: "js/islands.js", css: "css/site.css" }));
+    writeFileSync(join(stage, "index.html"), slots.page);
 
     // one list from each of the builds in package.json's "build"
     const libraries = ["production", "particles", "story", "travel", "heist"]

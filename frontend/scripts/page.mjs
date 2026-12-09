@@ -38,6 +38,14 @@ export const SLOTS = {
 };
 export const slotName = src => src.replace(/[^/]+$/, "slot-$&");
 
+/**
+ * Starts that leave follow-up work queued (a microtask), which has to run before the next script does. Between two
+ * scripts the browser runs it; inside one it would wait. So in the built site a joined file ends after each of these
+ * (src/test/joined-slots.test.ts finds them).
+ */
+export const ENDS_A_FILE = ["js/glyphs.js", "js/fx.js", "js/mascot.js", "js/game.js", "js/collection.js", "js/corruption.js",
+    "js/campaign.js", "js/journey.js", "js/challenge.js", "js/app.js"];
+
 import { CORE, PLAIN_PORTED } from "./core-pages.mjs";
 export { PLAIN_PORTED };
 
@@ -130,4 +138,33 @@ export function rewritePage(html, { entry, css }) {
     if (first) throw new Error("the page has no game scripts");
     if (left.size) throw new Error("ported scripts the page doesn't load: " + [...left].join(", "));
     return head + body;
+}
+
+const SCRIPT_LINE = /^[ \t]*<script defer src="([^"]+)"><\/script>[ \t]*\r?\n/gm;
+
+/**
+ * For the built site: the one-line slot scripts that follow each other become one file, in the same order. Each line
+ * keeps to itself, as a script does: one that fails is reported and the rest still run.
+ * @param {string} page the rewritten page
+ * @returns {{ page: string, files: Record<string, string> }}
+ */
+export function joinSlots(page) {
+    const bySlot = new Map(Object.keys(SLOTS).map(src => [slotName(src), src]));
+    /** @type {Record<string, string>} */
+    const files = {};
+    let open = null, count = 0, end = 0;
+    const joined = page.replace(SCRIPT_LINE, (line, src, at) => {
+        // only scripts with nothing between them go together
+        if (at !== end) open = null;
+        end = at + line.length;
+        const old = bySlot.get(src);
+        if (!old) { open = null; return line; }
+        const first = !open;
+        if (first) { open = `js/slots-${++count}.js`; files[open] = ""; }
+        files[open] += `try{${SLOTS[old]}}catch(e){reportError(e)}\n`;
+        const out = first ? line.replace(src, open) : "";
+        if (ENDS_A_FILE.includes(old)) open = null;
+        return out;
+    });
+    return { page: joined, files };
 }
