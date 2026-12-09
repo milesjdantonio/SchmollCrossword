@@ -116,3 +116,14 @@ screen's own ratio. Measured on the old site, 1366x768 at 200% scaling, headless
 - Panning and zooming for 3 s (90 wheel events): `frame atlas` avg 1.9 ms, max 4 ms, 91 ms/s; no long tasks. One 359 ms
   worst frame happened at the first wheel event (a warm-up); the 95th percentile of frame times was 25 ms, mostly the
   test's own event pacing. Real GPU rendering should be better than this software-rendered run.
+
+## First-cast hitches: traced (2026-12-09)
+
+Timed the pieces of Penance's cast on their own in the test browser (old site, 200% scaling, software rendering):
+first draw of the chain emoji 16-21 ms (then 0), `Spells.play("m-penance")` 2.9 ms then 0.4 ms, `Powers.aura` 1.3-3.5 ms,
+`Powers.strike` under 1 ms, and `Sound.play` of any sound, the FIRST one in the page, 690-765 ms (Penance's own sound
+right after another sound: 0 ms; lance and decree 0 ms). So the big hitch is the browser creating its audio context on
+the page's first sound, not Penance. In a real fight music and the intro have already started it, so the 240-600 ms
+first-cast numbers from the one-move-at-a-time run are mostly that start-up. No warm-up for individual moves is needed;
+the remaining cost per first cast is the emoji glyph (about 20 ms). If a real fight still hitches on a first cast,
+trace it inside that fight rather than adding a warm-up.
