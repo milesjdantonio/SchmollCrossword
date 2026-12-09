@@ -8,9 +8,9 @@
 //   SecretCompanions[world] = { mascot: { name, draw }, voice(), lines }
 export function startWorldSecretCompanions() {
     const TAU = Math.PI * 2;
-    const ball = (g, x, y, rx, ry = rx) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); };
-    const radial = (g, x, y, r0, r1, stops) => { const gr = g.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
-    const paint = (g, fill, ink, width = 3) => { g.fillStyle = fill; g.fill(); g.lineWidth = width; g.strokeStyle = ink; g.lineJoin = "round"; g.stroke(); };
+    const ball = (g, x: number, y: number, rx: number | string | number, ry = rx) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); };
+    const radial = (g, x: number, y: number, r0: number, r1: number | string | number, stops: (string | number)[][]) => { const gr = g.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
+    const paint = (g, fill: string | string | number, ink: string, width = 3) => { g.fillStyle = fill; g.fill(); g.lineWidth = width; g.strokeStyle = ink; g.lineJoin = "round"; g.stroke(); };
 
     // two eyes and a mouth that follow the mascot's state
     function face(g, s, { x = 0, y = 0, gap = 12, r = 5, ink = "#2a1d2f", iris = null, mouthY = 13, mouthW = 5, cheeks = "rgba(255,120,130,.4)" } = {}) {
@@ -106,7 +106,7 @@ export function startWorldSecretCompanions() {
         g.strokeStyle = "rgba(150,90,30,.7)"; g.lineWidth = 1.4;
         for (let i = 1; i < 5; i++) { g.beginPath(); g.moveTo(56, 78 + i * 5); g.lineTo(37 + Math.sin(t * 12 + i * 1.5) * 3, 70 + i * 8); g.stroke(); }
         // the body: beads along the spine, outlined then filled
-        const wag = i => (i < 4 ? 0 : Math.sin(t * 2.2 + i * 0.4) * (i - 3) * 0.35);
+        const wag = (i: number) => (i < 4 ? 0 : Math.sin(t * 2.2 + i * 0.4) * (i - 3) * 0.35);
         const beads = [];
         for (let i = 0; i < SPINE.length - 1; i++) {
             const [x0, y0, r0] = SPINE[i], [x1, y1, r1] = SPINE[i + 1];
@@ -206,7 +206,7 @@ export function startWorldSecretCompanions() {
     // Pumice, a little stone
     // ---------------------------------------------------------------------------------------------
     const ROCK = [[-6, -50], [20, -44], [40, -24], [44, 6], [34, 32], [8, 42], [-22, 38], [-42, 18], [-44, -14], [-30, -38]];
-    function rock(g, pts, k = 1) { g.beginPath(); pts.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](x * k, y * k)); g.closePath(); }
+    function rock(g, pts: number[][], k = 1) { g.beginPath(); pts.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](x * k, y * k)); g.closePath(); }
     function drawPumice(g, s) {
         const ink = "#1c0f12", t = s.t;
         const bob = Math.sin(t * 1.9) * 5 - s.hop * 14, hot = 0.6 + Math.sin(t * 2.8) * 0.2 + s.excite * 0.35;
@@ -261,7 +261,7 @@ export function startWorldSecretCompanions() {
 
     // each one's voice, when you click it
     const tone = o => Sound.tone(o);
-    const note = n => Sound.midi(n);
+    const note = (n: number) => Sound.midi(n);
 
     return {
         hollow: {

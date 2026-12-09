@@ -163,8 +163,8 @@ export function startWorldCarnival() {
     // ---------------------------------------------------------------------------------------------
     // Sounds: a soft calliope (a fairground steam organ), pops and a bell
     // ---------------------------------------------------------------------------------------------
-    const pipe = (t, n, v = 0.05, d = 0.22) => { tone({ t, f: midi(n), type: "square", d, v: v * 0.5, filt: { f: 1800 }, vib: 5 }); tone({ t, f: midi(n), type: "sine", d, v }); };
-    const bell = (t, n, v = 0.06) => { tone({ t, f: midi(n), type: "sine", d: 1.2, v, echo: 0.2 }); tone({ t, f: midi(n) * 2.76, type: "sine", d: 0.5, v: v * 0.3 }); };
+    const pipe = (t: number, n: number, v = 0.05, d = 0.22) => { tone({ t, f: midi(n), type: "square", d, v: v * 0.5, filt: { f: 1800 }, vib: 5 }); tone({ t, f: midi(n), type: "sine", d, v }); };
+    const bell = (t: number, n: number, v = 0.06) => { tone({ t, f: midi(n), type: "sine", d: 1.2, v, echo: 0.2 }); tone({ t, f: midi(n) * 2.76, type: "sine", d: 0.5, v: v * 0.3 }); };
     const sounds = {
         type: () => tone({ f: U.pick([500, 560, 620]), f2: 1000, type: "sine", d: 0.06, v: 0.08 }),
         erase: () => tone({ f: 700, f2: 400, type: "sine", d: 0.07, v: 0.06 }),

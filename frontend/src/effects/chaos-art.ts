@@ -7,13 +7,13 @@ export function startChaosArt() {
     const INK = "rgba(28,14,30,.82)";
 
     // a seeded random, so a prop looks the same every time it's painted
-    function seeded(key) {
+    function seeded(key: string) {
         let s = 7;
         for (const ch of key) s = (s * 31 + ch.charCodeAt(0)) % 2147483647;
         return () => (s = (s * 48271) % 2147483647) / 2147483647;
     }
     // a sprite of w x h units with its middle at (0, 0)
-    function make(key, w, h, paint) {
+    function make(key: string, w: number, h: number, paint) {
         let c = cache.get(key);
         if (c) return c;
         c = document.createElement("canvas");
@@ -33,15 +33,15 @@ export function startChaosArt() {
     // place a sprite by its middle, k times its painted size
     const put = (g, s, x, y, k = 1, ky = k) => g.drawImage(s, x - (s.w * k) / 2, y - (s.h * ky) / 2, s.w * k, s.h * ky);
 
-    const lin = (g, x0, y0, x1, y1, stops) => { const gr = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
-    const rad = (g, x, y, r0, r1, stops) => { const gr = g.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
-    const path = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
-    const fill = (g, pts, style, ink = 0) => { path(g, pts); g.fillStyle = style; g.fill(); if (ink) { g.strokeStyle = INK; g.lineWidth = ink; g.stroke(); } };
-    const dot = (g, x, y, r, style) => { g.beginPath(); g.arc(x, y, Math.max(0.1, r), 0, TAU); g.fillStyle = style; g.fill(); };
-    const oval = (g, x, y, rx, ry, a, style, ink = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, TAU); g.fillStyle = style; g.fill(); if (ink) { g.strokeStyle = INK; g.lineWidth = ink; g.stroke(); } };
-    const line = (g, pts, style, w) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = style; g.lineWidth = w; g.stroke(); };
+    const lin = (g, x0: number, y0: number, x1: number, y1: number, stops) => { const gr = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
+    const rad = (g, x: number, y: number, r0: number, r1: number, stops) => { const gr = g.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
+    const path = (g, pts: number[][]) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
+    const fill = (g, pts: number[][], style: string, ink = 0) => { path(g, pts); g.fillStyle = style; g.fill(); if (ink) { g.strokeStyle = INK; g.lineWidth = ink; g.stroke(); } };
+    const dot = (g, x: number, y: number, r: number, style: string) => { g.beginPath(); g.arc(x, y, Math.max(0.1, r), 0, TAU); g.fillStyle = style; g.fill(); };
+    const oval = (g, x: number, y: number, rx: number, ry: number, a: number, style: string, ink = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, TAU); g.fillStyle = style; g.fill(); if (ink) { g.strokeStyle = INK; g.lineWidth = ink; g.stroke(); } };
+    const line = (g, pts: number[][], style: string, w: number) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = style; g.lineWidth = w; g.stroke(); };
     // a lumpy round outline
-    const lumps = (R, r, n, jag) => Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU, k = r * (1 - jag / 2 + R() * jag); return [Math.cos(a) * k, Math.sin(a) * k]; });
+    const lumps = (R, r: number, n: number, jag: number) => Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU, k = r * (1 - jag / 2 + R() * jag); return [Math.cos(a) * k, Math.sin(a) * k]; });
 
     const acorn = (body, cap) => make("acorn" + body + cap, 64, 80, (g, R) => {
         g.beginPath(); g.moveTo(-21, -8); g.bezierCurveTo(-23, 18, -8, 30, 0, 36); g.bezierCurveTo(8, 30, 23, 18, 21, -8); g.closePath();
@@ -78,7 +78,7 @@ export function startChaosArt() {
     });
 
     const iceShard = () => make("ice", 52, 92, g => {
-        const crystal = (x, y, w, h, a) => {
+        const crystal = (x: number, y: number, w: number, h: number, a: number) => {
             g.save(); g.translate(x, y); g.rotate(a);
             fill(g, [[0, h / 2], [-w / 2, -h * 0.12], [-w * 0.2, -h / 2], [0, -h * 0.36]], lin(g, -w / 2, 0, 0, 0, [[0, "#ffffff"], [1, "#bfeaff"]]), 1.5);
             fill(g, [[0, h / 2], [0, -h * 0.36], [w * 0.25, -h / 2], [w / 2, -h * 0.14]], lin(g, 0, 0, w / 2, 0, [[0, "#8fd4ff"], [1, "#4a8fcf"]]), 1.5);
@@ -101,7 +101,7 @@ export function startChaosArt() {
     });
 
     const stalactite = v => make("stal" + v, 70, 170, (g, R) => {
-        const side = k => Array.from({ length: 8 }, (_, i) => { const u = i / 8; return [k * 30 * Math.pow(1 - u, 1.25) * (0.75 + R() * 0.5), -82 + u * 162]; });
+        const side = (k: number) => Array.from({ length: 8 }, (_, i) => { const u = i / 8; return [k * 30 * Math.pow(1 - u, 1.25) * (0.75 + R() * 0.5), -82 + u * 162]; });
         const l = side(-1), r = side(1), all = [[-31, -83], ...l.slice(1), [R() * 6 - 3, 82], ...r.slice(1).reverse(), [31, -83]];
         fill(g, all, lin(g, -30, 0, 30, 0, [[0, "#1a0c10"], [0.45, "#5a3a38"], [0.7, "#38201f"], [1, "#14080a"]]));
         g.save(); path(g, all); g.clip();
@@ -169,7 +169,7 @@ export function startChaosArt() {
         g.save(); g.translate(0, -68);
         dot(g, 0, 0, 68, "#fff6fb");
         for (let arm = 0; arm < 4; arm++) {
-            const at = (u, off) => { const a = arm * TAU / 4 + off + u * 4.2, r = u * 69; return [Math.cos(a) * r, Math.sin(a) * r]; };
+            const at = (u: number, off: number) => { const a = arm * TAU / 4 + off + u * 4.2, r = u * 69; return [Math.cos(a) * r, Math.sin(a) * r]; };
             const outer = Array.from({ length: 25 }, (_, i) => at(i / 24, 0)), inner = Array.from({ length: 25 }, (_, i) => at(i / 24, 0.82)).reverse();
             g.save(); g.beginPath(); g.arc(0, 0, 68, 0, TAU); g.clip(); fill(g, outer.concat(inner), arm % 2 ? c : "#ffd23f"); line(g, outer, "rgba(255,255,255,.75)", 2); g.restore();
         }
@@ -227,7 +227,7 @@ export function startChaosArt() {
     // one wing, reaching to the right from its shoulder (the sprite's left edge)
     const owlWing = () => make("owlwing", 220, 130, (g, R) => {
         g.translate(-104, 0);
-        const feather = (x, y, a, l, w, c) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, -w); g.quadraticCurveTo(l * 0.75, -w * 1.1, l, 0); g.quadraticCurveTo(l * 0.75, w * 1.1, 0, w); g.closePath(); g.fillStyle = lin(g, 0, 0, l, 0, [[0, c], [0.7, "#6b4228"], [1, "#24140a"]]); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.3; g.stroke(); line(g, [[2, 0], [l * 0.86, 0]], "rgba(255,225,180,.4)", 1); for (let k = 0.35; k < 0.8; k += 0.18) line(g, [[l * k, -w * 0.7], [l * k + 4, w * 0.7]], "rgba(30,14,4,.35)", 2); g.restore(); };
+        const feather = (x: number, y: number, a: number, l: number, w: number, c: string) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, -w); g.quadraticCurveTo(l * 0.75, -w * 1.1, l, 0); g.quadraticCurveTo(l * 0.75, w * 1.1, 0, w); g.closePath(); g.fillStyle = lin(g, 0, 0, l, 0, [[0, c], [0.7, "#6b4228"], [1, "#24140a"]]); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.3; g.stroke(); line(g, [[2, 0], [l * 0.86, 0]], "rgba(255,225,180,.4)", 1); for (let k = 0.35; k < 0.8; k += 0.18) line(g, [[l * k, -w * 0.7], [l * k + 4, w * 0.7]], "rgba(30,14,4,.35)", 2); g.restore(); };
         for (let i = 0; i < 9; i++) { const u = i / 8; feather(30 + u * 96, -14 + Math.sin(u * 3) * -8, 1.35 - u * 1.25, 40 + u * 42, 8, "#8a5a34"); }
         for (let i = 0; i < 8; i++) { const u = i / 7; feather(10 + u * 100, -18 + Math.sin(u * 3) * -9, 1.1 - u * 0.8, 24 + u * 18, 9, "#b9844e"); }
         g.beginPath(); g.moveTo(-4, -6); g.quadraticCurveTo(54, -52, 138, -24); g.quadraticCurveTo(70, -14, 6, 12); g.closePath(); g.fillStyle = lin(g, 0, -40, 0, 10, [[0, "#c8945c"], [1, "#5b3820"]]); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.8; g.stroke();
@@ -236,8 +236,8 @@ export function startChaosArt() {
 
     // the Giant Squirrel's tail, curling up from its root at the left: thousands of hairs over a shaded plume
     const tail = () => make("tail", 600, 400, (g, R) => {
-        const spine = u => { const a = 1 - u; return [a * a * a * -270 + 3 * a * a * u * -150 + 3 * a * u * u * 230 + u * u * u * 40, a * a * a * 150 + 3 * a * a * u * 190 + 3 * a * u * u * -30 + u * u * u * -110]; };
-        const girth = u => 16 + Math.sin(Math.min(1, u * 1.08) * Math.PI * 0.86) * 98;
+        const spine = (u: number) => { const a = 1 - u; return [a * a * a * -270 + 3 * a * a * u * -150 + 3 * a * u * u * 230 + u * u * u * 40, a * a * a * 150 + 3 * a * a * u * 190 + 3 * a * u * u * -30 + u * u * u * -110]; };
+        const girth = (u: number) => 16 + Math.sin(Math.min(1, u * 1.08) * Math.PI * 0.86) * 98;
         for (let pass = 0; pass < 2; pass++) for (let i = 0; i <= 46; i++) { const u = i / 46, [x, y] = spine(u), r = girth(u); dot(g, x, y, r * (pass ? 0.62 : 0.84), pass ? rad(g, x - r * 0.2, y - r * 0.35, r * 0.1, r * 0.75, [[0, "rgba(246,170,92,.9)"], [1, "rgba(206,112,40,0)"]]) : "#8a3c12"); }
         const tones = ["#7a320e", "#a84c18", "#cf6e24", "#e8903c", "#f7b66a", "#ffe0b4"];
         for (let i = 0; i < 1500; i++) {

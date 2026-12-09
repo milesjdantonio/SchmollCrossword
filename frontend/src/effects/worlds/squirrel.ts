@@ -15,7 +15,7 @@ export function startWorldSquirrel() {
 
 
     // A maple leaf (pointy = true) or a plain oval leaf, centred on 0,0 with radius s
-    function leafPath(g, s, pointy) {
+    function leafPath(g, s: number, pointy: boolean) {
         g.beginPath();
         if (!pointy) {
             g.moveTo(-s, 0);
@@ -121,7 +121,7 @@ export function startWorldSquirrel() {
             gNuts = U.svg("g", {}, layer);
             nuts = new Map();
         }
-        function nut(r, c, grow) {
+        function nut(r: number, c: number, grow: boolean) {
             const kind = Math.floor(rnd(r, c, 1) * NUTS.length);
             const [ox, oy] = [[0.8, 0.24], [0.8, 0.77], [0.22, 0.78]][Math.floor(rnd(r, c, 2) * 3)];
             const x = c + ox + (rnd(r, c, 3) - 0.5) * 0.05, y = r + oy + (rnd(r, c, 4) - 0.5) * 0.05, rot = (rnd(r, c, 5) - 0.5) * 60, s = 0.85 + rnd(r, c, 6) * 0.35;
@@ -451,9 +451,9 @@ export function startWorldSquirrel() {
     // Sounds: wood blocks, rustling leaves and squirrel chatter
     // ---------------------------------------------------------------------------------------------
     const PENTA = [72, 74, 76, 79, 81, 84];
-    const wood = (t, n, v = 0.12) => { const f = midi(n); tone({ t, f: f * 1.04, f2: f, type: "sine", d: 0.08, v }); noise({ t, type: "bandpass", f: 2600, q: 2, d: 0.015, v: v * 0.4 }); };
-    const chatter = (t0, n, v = 0.04) => { for (let i = 0; i < n; i++) { const f = U.rand(2100, 3300); tone({ t: t0 + i * 0.055, f, f2: f * 1.35, type: "sine", d: 0.045, v }); } };
-    const rustle = (t, d, v) => { noise({ t, type: "highpass", f: 2800, d, v, a: d * 0.3 }); noise({ t: t + d * 0.2, type: "bandpass", f: 1200, f2: 3600, q: 0.6, d: d * 0.8, v: v * 0.7 }); };
+    const wood = (t: number, n: number, v = 0.12) => { const f = midi(n); tone({ t, f: f * 1.04, f2: f, type: "sine", d: 0.08, v }); noise({ t, type: "bandpass", f: 2600, q: 2, d: 0.015, v: v * 0.4 }); };
+    const chatter = (t0: number, n: number, v = 0.04) => { for (let i = 0; i < n; i++) { const f = U.rand(2100, 3300); tone({ t: t0 + i * 0.055, f, f2: f * 1.35, type: "sine", d: 0.045, v }); } };
+    const rustle = (t: number, d: number, v: number) => { noise({ t, type: "highpass", f: 2800, d, v, a: d * 0.3 }); noise({ t: t + d * 0.2, type: "bandpass", f: 1200, f2: 3600, q: 0.6, d: d * 0.8, v: v * 0.7 }); };
     const sounds = {
         type: () => wood(0, U.pick(PENTA), 0.11),
         erase: () => noise({ type: "lowpass", f: 1800, f2: 500, d: 0.12, v: 0.08 }),

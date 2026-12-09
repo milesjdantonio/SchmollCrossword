@@ -12,15 +12,15 @@ export function OceanScene(W, H, opts) {
     const P = night
         ? { water: ["#0a2a4a", "#061a36", "#030c1e", "#02060f"], haze: "8,26,52", sand: ["#2a3448", "#1a2234", "#121826"], light: "140,180,255", rock: ["#1a2a3a", "#121e2c"], dim: 0.38 }
         : { water: ["#7fe0ee", "#2aa6d4", "#127ab0", "#0b4f80"], haze: "40,140,190", sand: ["#f6e2b0", "#e2c488", "#c8a468"], light: "255,255,230", rock: ["#6a7a7a", "#4a5a5e"], dim: 1 };
-    let SY, water, far, reefL, front, caustic, kelp = [], anemones = [], schools = [], reefFish = [], bubbles = [], snow = [], jellies = [], plankton = [], beams = [];
+    let SY: number, water, far, reefL, front, caustic, kelp = [], anemones = [], schools = [], reefFish = [], bubbles = [], snow = [], jellies = [], plankton = [], beams = [];
     let turtle = null, nextTurtle = preview ? 1e9 : U.rand(6, 12), manta = null, nextManta = preview ? 1e9 : U.rand(10, 20), whale = null, nextWhale = preview ? 1e9 : U.rand(18, 30), angler = null, nextAngler = preview ? 1e9 : U.rand(5, 10);
-    function paint(w, h, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
-    const mix = (a, b, t) => { const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
-    const dimc = (hex, extra = 0) => night ? mix(hex, "#06122a", 0.62 + extra) : hex;
+    function paint(w: number, h: number, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
+    const mix = (a: string, b: string, t: number) => { const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+    const dimc = (hex: string, extra = 0) => night ? mix(hex, "#06122a", 0.62 + extra) : hex;
     const k = () => (preview ? 0.5 : U.clamp(Math.min(W, H) / 900, 0.6, 1.15));
 
     // reef pieces, drawn into the reef layer
-    function brain(g, x, y, r, col, R) {
+    function brain(g, x: number, y: number, r: number, col: string, R) {
         const bg = g.createRadialGradient(x - r * 0.35, y - r * 0.5, r * 0.1, x, y, r * 1.1);
         bg.addColorStop(0, mix(col, "#ffffff", night ? 0.05 : 0.35)); bg.addColorStop(1, mix(col, "#000000", 0.35));
         g.fillStyle = bg; g.beginPath(); g.ellipse(x, y, r, r * 0.72, 0, Math.PI, TAU); g.quadraticCurveTo(x + r, y + r * 0.1, x, y + r * 0.1); g.quadraticCurveTo(x - r, y + r * 0.1, x - r, y); g.fill();
@@ -29,7 +29,7 @@ export function OceanScene(W, H, opts) {
         for (let i = 0; i < r * 0.5; i++) { let px = x + (R() - 0.5) * r * 1.8, py = y - R() * r * 0.7, a = R() * TAU; g.beginPath(); g.moveTo(px, py); for (let j = 0; j < 6; j++) { a += (R() - 0.5) * 1.6; px += Math.cos(a) * r * 0.12; py += Math.sin(a) * r * 0.09; g.lineTo(px, py); } g.stroke(); }
         g.restore(); g.globalAlpha = 1;
     }
-    function staghorn(g, x, y, len, ang, w, col, depth, R) {
+    function staghorn(g, x: number, y: number, len: number, ang: number, w: number, col: string, depth: number, R) {
         if (depth === 0 || len < 4) return;
         const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
         g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round";
@@ -38,7 +38,7 @@ export function OceanScene(W, H, opts) {
         staghorn(g, ex, ey, len * (0.65 + R() * 0.2), ang - 0.35 - R() * 0.3, w * 0.75, col, depth - 1, R);
         staghorn(g, ex, ey, len * (0.65 + R() * 0.2), ang + 0.35 + R() * 0.3, w * 0.75, col, depth - 1, R);
     }
-    function fan(g, x, y, h, col, R) {
+    function fan(g, x: number, y: number, h: number, col: string, R) {
         g.strokeStyle = col; g.globalAlpha = night ? 0.5 : 0.85;
         const tips = [];
         for (let i = 0; i < 14; i++) { const a = -Math.PI / 2 + (i - 6.5) * 0.12, l = h * (0.75 + R() * 0.3); tips.push([x + Math.cos(a) * l, y + Math.sin(a) * l]); g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + (R() - 0.5) * 8, y + Math.sin(a) * l * 0.5, tips[i][0], tips[i][1]); g.stroke(); }
@@ -46,7 +46,7 @@ export function OceanScene(W, H, opts) {
         for (let r = 0.25; r < 1; r += 0.09) { g.beginPath(); tips.forEach(([tx, ty], i) => g[i ? "lineTo" : "moveTo"](x + (tx - x) * r, y + (ty - y) * r)); g.stroke(); }
         g.globalAlpha = 1;
     }
-    function tubes(g, x, y, h, col, R) {
+    function tubes(g, x: number, y: number, h: number, col: string, R) {
         for (let i = 0; i < 4; i++) {
             const tx = x + (i - 1.5) * h * 0.18, th = h * (0.5 + R() * 0.5), tw = h * 0.08;
             const tg = g.createLinearGradient(tx - tw, 0, tx + tw, 0); tg.addColorStop(0, mix(col, "#ffffff", night ? 0 : 0.25)); tg.addColorStop(1, mix(col, "#000000", 0.35));
@@ -54,13 +54,13 @@ export function OceanScene(W, H, opts) {
             g.fillStyle = mix(col, "#000000", 0.55); g.beginPath(); g.ellipse(tx, y - th, tw * 1.2, tw * 0.45, 0, 0, TAU); g.fill();
         }
     }
-    function table(g, x, y, w, col) {
+    function table(g, x: number, y: number, w: number, col: string) {
         g.fillStyle = mix(col, "#000000", 0.3); g.fillRect(x - w * 0.06, y - w * 0.3, w * 0.12, w * 0.3);
         const tg = g.createLinearGradient(0, y - w * 0.4, 0, y - w * 0.28); tg.addColorStop(0, mix(col, "#ffffff", night ? 0 : 0.3)); tg.addColorStop(1, mix(col, "#000000", 0.3));
         g.fillStyle = tg; g.beginPath(); g.ellipse(x, y - w * 0.32, w * 0.55, w * 0.1, 0, 0, TAU); g.fill();
         g.strokeStyle = mix(col, "#000000", 0.4); g.lineWidth = 0.7; for (let i = -5; i <= 5; i++) { g.beginPath(); g.moveTo(x, y - w * 0.32); g.lineTo(x + i * w * 0.1, y - w * 0.32 + (Math.abs(i) < 5 ? w * 0.09 : 0) * Math.sign(i % 2 ? 1 : -1)); g.stroke(); }
     }
-    function rock(g, x, y, w, h, R, col) {
+    function rock(g, x: number, y: number, w: number, h: number, R, col: string[]) {
         const rg = g.createLinearGradient(x - w / 2, y - h, x + w / 2, y);
         rg.addColorStop(0, mix(col[0], "#ffffff", night ? 0 : 0.15)); rg.addColorStop(1, col[1]);
         g.fillStyle = rg; g.beginPath(); g.moveTo(x - w / 2, y);
@@ -69,7 +69,7 @@ export function OceanScene(W, H, opts) {
         g.lineTo(x + w / 2, y); g.closePath(); g.fill();
         g.fillStyle = "rgba(0,0,0,.12)"; for (let i = 0; i < w * 0.3; i++) { const u = R(); g.beginPath(); g.arc(x - w / 2 + u * w, y - R() * Math.sin(u * Math.PI) * h * 0.8, 1 + R() * 2.5, 0, TAU); g.fill(); }
     }
-    function bommie(g, x, base, w, R) {                                // a rock heaped with corals
+    function bommie(g, x: number, base: number, w: number, R) {                                // a rock heaped with corals
         rock(g, x, base, w, w * 0.45, R, P.rock);
         const cols = ["#ff7a8a", "#ffb04a", "#c86aff", "#5ad8c8", "#ff5a9a", "#ffd04a", "#6ab0ff"].map(c => dimc(c));
         for (let i = 0; i < 14; i++) {                                    // encrusting sponge and algae first
@@ -123,7 +123,7 @@ export function OceanScene(W, H, opts) {
         });
         // far: reef ridges fading into the blue, the wreck lying on its side
         far = paint(LW, H, g => {
-            const ridge = (base, amp, f, ph, fade) => {
+            const ridge = (base: number, amp: number, f: number, ph: number, fade: number) => {
                 g.fillStyle = mix(P.rock[1], night ? "#06142c" : "#3a9cc8", fade);
                 g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= LW; x += 8) g.lineTo(x, base - Math.abs(Math.sin(x * f + ph)) * amp - Math.sin(x * f * 3.1) * amp * 0.2 - (R() < 0.1 ? R() * amp * 0.3 : 0)); g.lineTo(LW, H); g.fill();
             };
@@ -166,7 +166,7 @@ export function OceanScene(W, H, opts) {
                 g.strokeStyle = dimc(R() < 0.5 ? "#4aa05a" : "#6ab86a"); g.lineWidth = 1.6;
                 g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (R() - 0.5) * 10, y - h / 2, x + (R() - 0.5) * 14, y - h); g.stroke();
             }
-            const shell = (x, y, r, col) => { g.fillStyle = "rgba(0,0,0,.15)"; g.beginPath(); g.ellipse(x + 2, y + r * 0.4, r, r * 0.3, 0, 0, TAU); g.fill(); g.fillStyle = col; g.beginPath(); g.moveTo(x, y + r * 0.5); g.arc(x, y + r * 0.5, r, -Math.PI * 0.95, -Math.PI * 0.05); g.closePath(); g.fill(); g.strokeStyle = "rgba(0,0,0,.2)"; g.lineWidth = 0.7; for (let q = 1; q < 7; q++) { const a = -Math.PI * 0.95 + (q / 7) * Math.PI * 0.9; g.beginPath(); g.moveTo(x, y + r * 0.5); g.lineTo(x + Math.cos(a) * r, y + r * 0.5 + Math.sin(a) * r); g.stroke(); } };
+            const shell = (x: number, y: number, r: number, col: string) => { g.fillStyle = "rgba(0,0,0,.15)"; g.beginPath(); g.ellipse(x + 2, y + r * 0.4, r, r * 0.3, 0, 0, TAU); g.fill(); g.fillStyle = col; g.beginPath(); g.moveTo(x, y + r * 0.5); g.arc(x, y + r * 0.5, r, -Math.PI * 0.95, -Math.PI * 0.05); g.closePath(); g.fill(); g.strokeStyle = "rgba(0,0,0,.2)"; g.lineWidth = 0.7; for (let q = 1; q < 7; q++) { const a = -Math.PI * 0.95 + (q / 7) * Math.PI * 0.9; g.beginPath(); g.moveTo(x, y + r * 0.5); g.lineTo(x + Math.cos(a) * r, y + r * 0.5 + Math.sin(a) * r); g.stroke(); } };
             for (const [x, y, r, c] of [[0.3, 0.92, 9, "#ffd8c8"], [0.42, 0.97, 7, "#fff0d8"], [0.66, 0.94, 10, "#ffc8a8"], [0.25, 0.86, 6, "#f8e0f0"]] as any[]) shell(M + W * x, H * y, r * s, dimc(c));
             {                                                                                // a starfish
                 const x = M + W * 0.72, y = H * 0.95, r = 18 * s;
@@ -182,7 +182,7 @@ export function OceanScene(W, H, opts) {
         front = null;
         kelp = Array.from({ length: preview ? 4 : 10 }, (_, i) => { const left = i % 2 === 0; return { x: left ? R() * W * 0.18 : W * (0.82 + R() * 0.18), h: H * (0.45 + R() * 0.35), w: (4 + R() * 3) * s, ph: R() * TAU, z: 0.7 + R() * 0.5 }; });
         anemones = [[M + W * 0.16, SY + H * 0.005], [M + W * 0.82, SY - H * 0.005]].map(([x, y], i) => ({ x, y, r: 38 * s, col: dimc(i ? "#c86aff" : "#ff7aa8"), tip: dimc(i ? "#ffd0ff" : "#ffe0ea"), ph: i * 2, fish: [0, 1].map(j => ({ ph: j * 3 + i, r: 30 * s + j * 10 })) }));
-        const school = (n, col, y, sz) => ({ x: R() * W, y, vx: (R() < 0.5 ? -1 : 1) * U.lerp(26, 48, R()), ph: R() * TAU, col, fish: Array.from({ length: n }, () => ({ dx: (R() - 0.5) * 140, dy: (R() - 0.5) * 60, s: sz * (0.8 + R() * 0.4), ph: R() * TAU })) });
+        const school = (n: number, col: string, y: number, sz: number) => ({ x: R() * W, y, vx: (R() < 0.5 ? -1 : 1) * U.lerp(26, 48, R()), ph: R() * TAU, col, fish: Array.from({ length: n }, () => ({ dx: (R() - 0.5) * 140, dy: (R() - 0.5) * 60, s: sz * (0.8 + R() * 0.4), ph: R() * TAU })) });
         schools = [school(preview ? 6 : 16, "#c8d8e8", H * 0.25, 5 * s), school(preview ? 5 : 12, "#ffd04a", H * 0.4, 6 * s), school(preview ? 4 : 10, "#4ac8e8", H * 0.55, 5.5 * s)];
         reefFish = Array.from({ length: preview ? 2 : 6 }, (_, i) => ({ kind: i % 3, x: R() * W, y: H * U.lerp(0.45, 0.75, R()), vx: (R() < 0.5 ? -1 : 1) * U.lerp(14, 30, R()), s: (14 + R() * 6) * s, ph: R() * TAU }));
         bubbles = Array.from({ length: preview ? 8 : 34 }, () => ({ x: R() * W, y: R() * H, r: 1.2 + R() * 4, sp: 18 + R() * 40, ph: R() * TAU }));
@@ -194,7 +194,7 @@ export function OceanScene(W, H, opts) {
     setup();
 
     // a reef fish: 0 tang (blue, yellow tail), 1 butterflyfish (yellow, a black band through the eye), 2 angelfish (stripes)
-    function reefFishDraw(g, x, y, s, kind, flip, t, ph) {
+    function reefFishDraw(g, x: number, y, s, kind, flip: number, t, ph) {
         const wag = Math.sin(t * 9 + ph) * 0.25;
         g.save(); g.translate(x, y); g.scale(flip, 1);
         const body = kind === 0 ? ["#2a6ae8", "#1a3aa8"] : kind === 1 ? ["#ffe04a", "#e8b020"] : ["#f0f0f8", "#b8c0d0"];
@@ -211,14 +211,14 @@ export function OceanScene(W, H, opts) {
         g.fillStyle = "#0a0a1a"; g.beginPath(); g.arc(s * 0.63, -s * 0.12, s * 0.07, 0, TAU); g.fill();
         g.restore();
     }
-    function smallFish(g, x, y, s, col, flip, wag) {
+    function smallFish(g, x: number, y, s, col: string, flip: number, wag: number) {
         g.save(); g.translate(x, y); g.scale(flip, 1);
         g.fillStyle = col; g.beginPath(); g.moveTo(s, 0); g.quadraticCurveTo(s * 0.2, -s * 0.5, -s * 0.6, 0); g.quadraticCurveTo(s * 0.2, s * 0.5, s, 0); g.fill();
         g.beginPath(); g.moveTo(-s * 0.5, 0); g.lineTo(-s * 1.1, -s * 0.4 + wag * s * 0.2); g.lineTo(-s * 1.1, s * 0.4 + wag * s * 0.2); g.fill();
         g.fillStyle = "rgba(255,255,255,.5)"; g.fillRect(-s * 0.3, -s * 0.12, s * 1, s * 0.1);
         g.restore();
     }
-    function clownfish(g, x, y, s, flip, t, ph) {
+    function clownfish(g, x, y: number, s: number, flip: number, t, ph) {
         g.save(); g.translate(x, y); g.scale(flip, 1);
         const wag = Math.sin(t * 12 + ph) * 0.25;
         g.fillStyle = dimc("#ff7a1a"); g.beginPath(); g.moveTo(-s * 0.6, 0); g.lineTo(-s * 1.1, -s * 0.4 + wag * s); g.lineTo(-s * 1.1, s * 0.4 + wag * s); g.fill();

@@ -12,7 +12,7 @@ export function startSpellsMoves() {
     const from = c => (portrait() ? mid(portrait()) : c.from);
     const board = () => rect(myBoard());
     const boardMid = () => mid(myBoard());
-    const els = sel => cellsOf(sel).map(mid);
+    const els = (sel: string) => cellsOf(sel).map(mid);
     const clues = () => $(".clues") || myBoard();
     const tone = o => Sound.tone({ ...o, boss: true });           // (at the move's or ability's level: Sound.bossLevel)
     const fade = (k, from = 0.8) => (k > from ? (1 - k) / (1 - from) : 1);
@@ -39,7 +39,7 @@ export function startSpellsMoves() {
         add({ life, draw(ctx, k) { ctx.globalAlpha = k; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.shadowColor = color; ctx.shadowBlur = 14; ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1, r * (1 - ease(k))), 0, TAU); ctx.stroke(); } });
     }
     // draws a simple pen/marker/brush tip at x,y
-    function drawPen(ctx, x, y, body, tip, ang = -0.7) {
+    function drawPen(ctx, x, y, body: string, tip: string, ang = -0.7) {
         ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(Spells.unit(), Spells.unit()); ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2;
         ctx.fillStyle = tip; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(7, -16); ctx.lineTo(-7, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = body; ctx.fillRect(-8, -90, 16, 74); ctx.strokeRect(-8, -90, 16, 74); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(-5, -86, 4, 66);
@@ -905,7 +905,7 @@ export function startSpellsMoves() {
         glow(p, { color: "#ff6a00", r: 160 });
     });
     // Wyrm's Gaze: a vast slit-pupilled eye heaves open over your board and looks straight down at it
-    const wyrmEye = (ctx, x, y, w, open, look) => {
+    const wyrmEye = (ctx, x, y, w: number, open: number, look: number) => {
         const h = w * 0.46 * open;
         ctx.save(); ctx.translate(x, y);
         ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.quadraticCurveTo(0, -h, w / 2, 0); ctx.quadraticCurveTo(0, h, -w / 2, 0); ctx.closePath();
@@ -940,7 +940,7 @@ export function startSpellsMoves() {
     D("m-eggs", async c => {
         await settle();
         const f = from(c), nest = els("#board .cell.egg"), ps = nest.length ? nest : [boardMid()];
-        const egg = (ctx, x, y, a) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = "#c8452a"; ctx.strokeStyle = "#2b120a"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(0, 0, 14, 18, 0, 0, TAU); ctx.fill(); ctx.stroke();
+        const egg = (ctx, x, y, a: number) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = "#c8452a"; ctx.strokeStyle = "#2b120a"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(0, 0, 14, 18, 0, 0, TAU); ctx.fill(); ctx.stroke();
             ctx.strokeStyle = "#ffb04a"; ctx.lineWidth = 2; for (const dy of [-7, 1, 9]) { ctx.beginPath(); ctx.arc(-5, dy, 5, 0, Math.PI); ctx.arc(5, dy, 5, 0, Math.PI); ctx.stroke(); } ctx.restore(); };
         await Promise.all(ps.map((p, i) => new Promise<void>(async res => {
             await wait(i * 220);
@@ -955,7 +955,7 @@ export function startSpellsMoves() {
         const ghosts = letterGhosts(c.cells), ps = pts(c), b = board();
         const xs = ps.map(p => p.x), ys = ps.map(p => p.y), o = ps.length ? { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 } : boardMid();
         const w = Math.min(b.width * 1.15, Math.max(170, ps.length ? Math.max(...xs) - Math.min(...xs) + 150 : b.width * 0.7));
-        const jaw = (ctx, y, up) => {
+        const jaw = (ctx, y: number, up: number) => {
             ctx.save(); ctx.translate(o.x, y); ctx.scale(1, up);
             ctx.fillStyle = "#b8361c"; ctx.strokeStyle = "#2b120a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.quadraticCurveTo(-w * 0.3, -w * 0.3, 0, -w * 0.32); ctx.quadraticCurveTo(w * 0.3, -w * 0.3, w / 2, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
             ctx.fillStyle = "#fff6e0"; ctx.lineWidth = 2; for (let i = 0; i < 9; i++) { const x = -w / 2 + (i + 0.5) * w / 9; ctx.beginPath(); ctx.moveTo(x - w / 22, -2); ctx.lineTo(x, (i % 2 ? 22 : 34)); ctx.lineTo(x + w / 22, -2); ctx.closePath(); ctx.fill(); ctx.stroke(); }
@@ -980,7 +980,7 @@ export function startSpellsMoves() {
         add({ life: 2, draw(ctx, k) {
             const pull = Math.sin(k * Math.PI);
             ctx.globalAlpha = pull * 0.8; ctx.strokeStyle = "rgba(170,140,255,.8)"; ctx.lineWidth = 1.5;
-            const warp = (x, y) => { const dx = x - o.x, dy = y - o.y, d = Math.hypot(dx, dy) || 1, s = 1 - pull * 0.5 * Math.exp(-d / 160); return [o.x + dx * s, o.y + dy * s]; };
+            const warp = (x: number, y: number) => { const dx = x - o.x, dy = y - o.y, d = Math.hypot(dx, dy) || 1, s = 1 - pull * 0.5 * Math.exp(-d / 160); return [o.x + dx * s, o.y + dy * s]; };
             for (let x = b.left - 40; x <= b.right + 40; x += 24) { ctx.beginPath(); for (let y = b.top - 40; y <= b.bottom + 40; y += 8) { const [wx, wy] = warp(x, y); ctx.lineTo(wx, wy); } ctx.stroke(); }
             for (let y = b.top - 40; y <= b.bottom + 40; y += 24) { ctx.beginPath(); for (let x = b.left - 40; x <= b.right + 40; x += 8) { const [wx, wy] = warp(x, y); ctx.lineTo(wx, wy); } ctx.stroke(); }
         } });
@@ -1075,7 +1075,7 @@ export function startSpellsMoves() {
     // Wings of Night: two vast dark wings sweep in from the edges of the screen and fold over your board, shedding black feathers
     D("m-wings", async c => {
         const b = board(), o = boardMid();
-        const wing = (ctx, side, k) => {
+        const wing = (ctx, side: number, k) => {
             const reach = lerp(innerWidth * 0.75, b.width * 0.32, ease(Math.min(1, k * 1.4))), x0 = o.x + side * reach, sway = Math.sin(k * 12) * 6;
             ctx.save(); ctx.translate(x0, o.y); ctx.scale(-side, 1);
             for (let i = 0; i < 7; i++) {
@@ -1230,7 +1230,7 @@ export function startSpellsMoves() {
     D("m-decree", async c => {
         const f = Campaign.fight, letter = (f && f.decree) || "?", b = board(), to = { x: b.left + b.width / 2, y: b.top + 6 }, src = from(c);
         const W = 92, H = 112;
-        const tablet = (ctx, x, y, s, glowK) => {
+        const tablet = (ctx, x, y: number, s: number, glowK: number) => {
             ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
             ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
             ctx.beginPath(); ctx.moveTo(-W / 2, H / 2); ctx.lineTo(-W / 2, -H / 2 + 26); ctx.arc(-W / 4, -H / 2 + 26, W / 4, Math.PI, 0); ctx.arc(W / 4, -H / 2 + 26, W / 4, Math.PI, 0); ctx.lineTo(W / 2, H / 2); ctx.closePath();
@@ -1325,8 +1325,8 @@ export function startSpellsMoves() {
         const src = from(c), b = board(), pad = 10;
         const path = [[b.left - pad, b.top - pad], [b.right + pad, b.top - pad], [b.right + pad, b.bottom + pad], [b.left - pad, b.bottom + pad], [b.left - pad, b.top - pad]];
         const lens = path.slice(1).map((p, i) => Math.hypot(p[0] - path[i][0], p[1] - path[i][1])), total = lens.reduce((s, l) => s + l, 0);
-        const at = d => { for (let i = 0; i < lens.length; i++) { if (d <= lens[i]) { const k = d / lens[i]; return [lerp(path[i][0], path[i + 1][0], k), lerp(path[i][1], path[i + 1][1], k), i % 2 === 0]; } d -= lens[i]; } return [...path[path.length - 1], true]; };
-        const link = (ctx, x, y, flat, i) => {
+        const at = (d: number) => { for (let i = 0; i < lens.length; i++) { if (d <= lens[i]) { const k = d / lens[i]; return [lerp(path[i][0], path[i + 1][0], k), lerp(path[i][1], path[i + 1][1], k), i % 2 === 0]; } d -= lens[i]; } return [...path[path.length - 1], true]; };
+        const link = (ctx, x, y: number, flat: boolean, i: number) => {
             ctx.save(); ctx.translate(x, y); if (!flat) ctx.rotate(Math.PI / 2);
             ctx.strokeStyle = i % 2 ? "#b88a2e" : "#ffd06b"; ctx.lineWidth = 3.5;
             ctx.beginPath(); ctx.ellipse(0, 0, 8, i % 2 ? 2.5 : 5, 0, 0, TAU); ctx.stroke(); ctx.restore();
@@ -1463,7 +1463,7 @@ export function startSpellsMoves() {
     // Remote Access: a cable snakes from the machine to your board and a second pointer rides down it
     D("m-remote", async c => {
         const a = from(c), z = boardMid(), life = K.still() ? 0.05 : 1.3;
-        const path = k => { const q = ease(k); return { x: lerp(a.x, z.x, q) + Math.sin(q * Math.PI * 3) * 46 * (1 - q), y: lerp(a.y, z.y, q) - Math.sin(q * Math.PI) * 90 }; };
+        const path = (k: number) => { const q = ease(k); return { x: lerp(a.x, z.x, q) + Math.sin(q * Math.PI * 3) * 46 * (1 - q), y: lerp(a.y, z.y, q) - Math.sin(q * Math.PI) * 90 }; };
         add({ life, draw(ctx, k) {
             const upto = Math.min(1, k * 1.5);
             ctx.globalAlpha = fade(k, 0.75); ctx.lineCap = "round"; ctx.lineJoin = "round";

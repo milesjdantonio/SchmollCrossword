@@ -8,16 +8,16 @@ export function startSpellsMachines() {
     const D = Spells.define;
     const still = () => K.still();
     const ms = t => (still() ? 0 : t);
-    const clamp01 = k => Math.max(0, Math.min(1, k));
+    const clamp01 = (k: number) => Math.max(0, Math.min(1, k));
     const tone = o => Sound.tone({ ...o, boss: true });           // (at the move's or ability's level: Sound.bossLevel)
     const INK = "#2b2233";
     const fade = (k, from = 0.85) => (k > from ? (1 - k) / (1 - from) : 1);
     // a timeline: ph(t, a, b) = how far through [a, b] seconds we are (0..1)
-    const ph = (t, a, b) => clamp01((t - a) / (b - a));
-    const bounceIn = k => (k < 1 ? 1 - Math.pow(1 - k, 2) * Math.cos(k * 9) : 1);
+    const ph = (t, a: number, b: number) => clamp01((t - a) / (b - a));
+    const bounceIn = (k: number) => (k < 1 ? 1 - Math.pow(1 - k, 2) * Math.cos(k * 9) : 1);
 
     // ---- drawn parts ----
-    function wheel(ctx, x, y, r, rot, wood = "#8a5a2b") {
+    function wheel(ctx, x: number, y: number, r: number, rot, wood = "#8a5a2b") {
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
         ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.fillStyle = wood;
         ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.stroke();
@@ -162,7 +162,7 @@ export function startSpellsMachines() {
     // ---- where things stand ----
     const bossSide = () => { const r = rect(portrait() || bossBoard()); return { r, base: { x: r.left + 30, y: r.bottom - 6 } }; };
     const boardMid = () => mid(myBoard());
-    const big = (desk, phone) => (innerWidth < 700 ? phone : desk);         // machines are big on a desktop, smaller on a phone
+    const big = (desk: number, phone: number) => (innerWidth < 700 ? phone : desk);         // machines are big on a desktop, smaller on a phone
 
     // =========================================================================================
     // Boss moves
@@ -188,7 +188,7 @@ export function startSpellsMachines() {
     // Sand Blast: leather bellows unfold on both sides of your board and pump jets of sand across it
     D("m-sandblast", async c => {
         const b = rect(myBoard());
-        const bellows = (ctx, x, y, dir, squeeze) => {
+        const bellows = (ctx, x, y, dir: number, squeeze: number) => {
             ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
             const open = 1 - squeeze * 0.6;
             ctx.fillStyle = "#8a5a2b"; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;

@@ -201,8 +201,8 @@ export function startWorldRain() {
     // ---------------------------------------------------------------------------------------------
     // Sounds: soft electric piano chords, water drips and rain
     // ---------------------------------------------------------------------------------------------
-    const keys = (t, n, v = 0.05, d = 0.7) => { tone({ t, f: midi(n), type: "sine", d, v, detune: 4 }); tone({ t, f: midi(n), type: "triangle", d: d * 0.5, v: v * 0.3, detune: -4, filt: { f: 1500 } }); };
-    const drip = (t, f = 1300, v = 0.07) => tone({ t, f, f2: f * 0.45, type: "sine", d: 0.1, v });
+    const keys = (t: number, n: number, v = 0.05, d = 0.7) => { tone({ t, f: midi(n), type: "sine", d, v, detune: 4 }); tone({ t, f: midi(n), type: "triangle", d: d * 0.5, v: v * 0.3, detune: -4, filt: { f: 1500 } }); };
+    const drip = (t: number, f = 1300, v = 0.07) => tone({ t, f, f2: f * 0.45, type: "sine", d: 0.1, v });
     const sounds = {
         type: () => drip(0, U.pick([1100, 1250, 1400]), 0.07),
         erase: () => drip(0, 800, 0.05),

@@ -189,7 +189,7 @@ export function startWorldLibrary() {
     // ---------------------------------------------------------------------------------------------
     // Sounds: a music box, page flutters and a spooky (but friendly) "oooo"
     // ---------------------------------------------------------------------------------------------
-    const box = (t, n, v = 0.05) => { tone({ t, f: midi(n), type: "sine", d: 0.7, v, echo: 0.25 }); tone({ t, f: midi(n) * 4, type: "sine", d: 0.08, v: v * 0.25 }); };
+    const box = (t: number, n: number, v = 0.05) => { tone({ t, f: midi(n), type: "sine", d: 0.7, v, echo: 0.25 }); tone({ t, f: midi(n) * 4, type: "sine", d: 0.08, v: v * 0.25 }); };
     const sounds = {
         type: () => tone({ f: U.pick([420, 460, 500]), f2: 300, type: "triangle", d: 0.06, v: 0.08, filt: { f: 1400 } }),
         erase: () => noise({ type: "bandpass", f: 1800, f2: 900, d: 0.25, v: 0.05, q: 1.5 }),

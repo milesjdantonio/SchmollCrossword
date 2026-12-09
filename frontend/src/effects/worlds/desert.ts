@@ -31,7 +31,7 @@ export function startWorldDesert() {
         mark: r => GLYPHS[Math.floor(r(0) * GLYPHS.length)],
         word(entry, cells, rnd, g, across) {
             const [r0, c0] = cells[0], len = cells.length;
-            const line = off => across ? `M${c0 + 0.06} ${r0 + off}H${c0 + len - 0.06}` : `M${c0 + off} ${r0 + 0.06}V${r0 + len - 0.06}`;
+            const line = (off: number) => across ? `M${c0 + 0.06} ${r0 + off}H${c0 + len - 0.06}` : `M${c0 + off} ${r0 + 0.06}V${r0 + len - 0.06}`;
             U.svg("path", { d: line(0.9), class: "ds-border", pathLength: "1" }, g);
             U.svg("path", { d: line(0.955), class: "ds-border thin", pathLength: "1" }, g);
             for (let i = 0; i < len * 4; i++) {
@@ -168,8 +168,8 @@ export function startWorldDesert() {
     // ---------------------------------------------------------------------------------------------
     // Sounds: plucked strings, hand drums and desert wind
     // ---------------------------------------------------------------------------------------------
-    const pluck = (t, n, v = 0.07) => { tone({ t, f: midi(n), type: "triangle", d: 0.45, v, a: 0.003, filt: { f: 2200 } }); tone({ t, f: midi(n) * 2, type: "sine", d: 0.15, v: v * 0.3 }); };
-    const drum = (t, f = 110, v = 0.18) => tone({ t, f, f2: f * 0.55, type: "sine", d: 0.18, v });
+    const pluck = (t: number, n: number, v = 0.07) => { tone({ t, f: midi(n), type: "triangle", d: 0.45, v, a: 0.003, filt: { f: 2200 } }); tone({ t, f: midi(n) * 2, type: "sine", d: 0.15, v: v * 0.3 }); };
+    const drum = (t: number, f = 110, v = 0.18) => tone({ t, f, f2: f * 0.55, type: "sine", d: 0.18, v });
     const sounds = {
         type: () => drum(0, U.pick([160, 180, 200]), 0.12),
         erase: () => drum(0, 120, 0.1),

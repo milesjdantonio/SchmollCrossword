@@ -39,7 +39,7 @@ export function startWorldCandy() {
             candies = new Map();
             drips = new Map();
         }
-        function candy(r, c, grow) {
+        function candy(r: number, c: number, grow: boolean) {
             const kind = Math.floor(rnd(r, c, 1) * CANDIES.length);
             const [ox, oy] = [[0.8, 0.22], [0.8, 0.79], [0.21, 0.8]][Math.floor(rnd(r, c, 2) * 3)];
             const x = c + ox + (rnd(r, c, 3) - 0.5) * 0.05, y = r + oy + (rnd(r, c, 4) - 0.5) * 0.05, rot = (rnd(r, c, 5) - 0.5) * 60;
@@ -48,7 +48,7 @@ export function startWorldCandy() {
             return outer;
         }
         // frosting along the top edge of an across word (the left edge of a down word), with drips and sprinkles
-        function frosting(entry, cells, grow) {
+        function frosting(entry, cells, grow: boolean) {
             const across = entry.direction === "across", [r0, c0] = cells[0], len = cells.length;
             const gEl = U.svg("g", { class: "cd-frost" + (grow ? " grow" : "") }, gF);
             let d = across ? `M${c0 + 0.04} ${r0}` : `M${c0} ${r0 + 0.04}`;
@@ -213,7 +213,7 @@ export function startWorldCandy() {
         g.scale(1 - jig, 1 + jig);                          // squash and stretch
         g.translate(0, -60 + Math.sin(s.t * 2) * 1.5 - s.hop * 10);
         const body = "rgba(232,52,78,.82)", edge = "#a81d33";
-        const shine = (x, y, rx, ry) => { g.fillStyle = "rgba(255,255,255,.45)"; g.beginPath(); g.ellipse(x, y, rx, ry, -0.5, 0, TAU); g.fill(); };
+        const shine = (x: number, y: number, rx: number, ry: number) => { g.fillStyle = "rgba(255,255,255,.45)"; g.beginPath(); g.ellipse(x, y, rx, ry, -0.5, 0, TAU); g.fill(); };
         g.lineWidth = 2.5;
         g.strokeStyle = edge;
         g.fillStyle = body;
@@ -256,7 +256,7 @@ export function startWorldCandy() {
     // ---------------------------------------------------------------------------------------------
     // Sounds: glockenspiel pings, boings and piñata whacks
     // ---------------------------------------------------------------------------------------------
-    const glock = (t, n, v = 0.06) => { tone({ t, f: midi(n), type: "sine", d: 0.6, v, echo: 0.2 }); tone({ t, f: midi(n) * 3, type: "sine", d: 0.15, v: v * 0.3 }); };
+    const glock = (t: number, n: number, v = 0.06) => { tone({ t, f: midi(n), type: "sine", d: 0.6, v, echo: 0.2 }); tone({ t, f: midi(n) * 3, type: "sine", d: 0.15, v: v * 0.3 }); };
     const sounds = {
         type: () => glock(0, U.pick([84, 86, 88, 91, 93]), 0.05),
         erase: () => tone({ f: 900, f2: 500, type: "triangle", d: 0.1, v: 0.05 }),

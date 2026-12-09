@@ -9,15 +9,15 @@ export function startCorruptionCave() {
 Corruption.extend(kit => {
     const g = () => Game.state;
     const still = () => U.motion() === "still";
-    const key = (r, c) => r + "," + c;
-    const shuffle = list => [...list].sort(() => Math.random() - 0.5);
-    const note = (f, d = 0.2, v = 0.06, t = 0, type = "sine") => Sound.tone({ t, f, d, v, type });
+    const key = (r: number, c: number) => r + "," + c;
+    const shuffle = (list: number[]) => [...list].sort(() => Math.random() - 0.5);
+    const note = (f: number, d = 0.2, v = 0.06, t = 0, type = "sine") => Sound.tone({ t, f, d, v, type });
     const thud = (v = 0.14, t = 0) => Sound.tone({ t, f: 110, f2: 45, d: 0.25, v, type: "sine" });
-    const clink = (f, v = 0.05, t = 0) => { Sound.tone({ t, f, d: 0.3, v, type: "sine" }); Sound.tone({ t, f: f * 2.76, d: 0.1, v: v * 0.4, type: "sine" }); };
+    const clink = (f: number, v = 0.05, t = 0) => { Sound.tone({ t, f, d: 0.3, v, type: "sine" }); Sound.tone({ t, f: f * 2.76, d: 0.1, v: v * 0.4, type: "sine" }); };
     const embers = (el, n = 14) => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n, colors: ["#fff1a0", "#ff8a2a", "#c8301a"], shape: "spark", speed: [60, 220], gravity: 300, life: [0.4, 0.8], size: [2, 4], glow: true }); };
     const shards = (el, n = 14) => { const p = U.center(el); FX.burst({ x: p.x, y: p.y, n, colors: ["#e0faff", "#7fd8ff", "#b48cff"], shape: "star", speed: [80, 260], gravity: 260, life: [0.4, 0.9], size: [2, 5] }); };
     const looseSet = () => new Set(kit.looseCells().map(([r, c]) => key(r, c)));
-    const looseIn = (cells, loose) => cells.filter(([r, c]) => loose.has(key(r, c)));
+    const looseIn = (cells, loose: Set<unknown>) => cells.filter(([r, c]) => loose.has(key(r, c)));
     const words = () => [...g().puzzle.across, ...g().puzzle.down].map(e => Game.cellsOf(e));
     function settle(sets) {
         if (!sets.length) return;
@@ -49,7 +49,7 @@ Corruption.extend(kit => {
         el.addEventListener("contextmenu", e => e.preventDefault());
     }
     const keys = (el, fn) => el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); fn(); } });
-    const piece = (tag, cls, props) => { const el = U.el(tag, { class: "rw-piece " + cls, ...props }); kit.layer().appendChild(el); return el; };
+    const piece = (tag: string, cls: string, props) => { const el = U.el(tag, { class: "rw-piece " + cls, ...props }); kit.layer().appendChild(el); return el; };
 
     // ---- the pictures ----
     const BUCKET = `<svg viewBox="0 0 80 56" aria-hidden="true"><path d="M6 12H74L64 52H16Z" fill="#6b5a50" stroke="#1e100a" stroke-width="3.5" stroke-linejoin="round"/><path d="M12 26H69M15 40H66" stroke="#3a2a22" stroke-width="3.5"/><ellipse cx="40" cy="12" rx="34" ry="7" fill="#2a140c" stroke="#1e100a" stroke-width="3"/><path d="M14 17L22 48" stroke="#a8948a" stroke-width="3" stroke-linecap="round"/></svg>`;
@@ -61,12 +61,12 @@ Corruption.extend(kit => {
         { name: "Peak", f: 415, d: '<path d="M4 34L16 10L22 21L27 15L36 34ZM12 18L16 22L20 17"/>' },
         { name: "Gem", f: 494, d: '<path d="M12 7H28L36 17L20 35L4 17ZM4 17H36M20 35L14 17L20 7L26 17Z"/>' }
     ];
-    const rune = i => `<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${RUNES[i].d}</svg>`;
+    const rune = (i: number) => `<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${RUNES[i].d}</svg>`;
     const LOCK = `<svg viewBox="0 0 120 120" aria-hidden="true">${[[50, "#6b4a3e"], [35, "#82604f"], [20, "#9a7662"]].map(([r, c], i) => `<g class="cc-ring" data-i="${i}" role="button" tabindex="0" aria-label="Turn ring ${i + 1}"><circle cx="60" cy="60" r="${r}" fill="none" stroke="#1e100a" stroke-width="15"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="${c}" stroke-width="11.5"/><path d="M60 ${60 - (r as any) - 6}l-3 5 5 3-4 5" fill="none" stroke="#ffb02e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>${[90, 180, 270].map(a => `<circle cx="60" cy="${60 - (r as any)}" r="1.8" fill="#2a160e" transform="rotate(${a} 60 60)"/>`).join("")}</g>`).join("")}<circle cx="60" cy="60" r="9" fill="#3a1a10"/><circle class="cc-core" cx="60" cy="60" r="5" fill="#8a3a18"/><path d="M60 0l-5 8h10Z" fill="#ffe08a" stroke="#3a1a10" stroke-width="1.5"/></svg>`;
     const BELLOWS = `<svg viewBox="0 0 80 60" aria-hidden="true"><path d="M8 14L56 4L64 30L56 56L8 46Z" fill="#8a4a24" stroke="#2a1206" stroke-width="3" stroke-linejoin="round"/><path d="M20 12L24 30L20 48M34 9L40 30L34 51M48 6L54 30L48 54" stroke="#c8823e" stroke-width="3" fill="none"/><path d="M63 26L78 28V32L63 34Z" fill="#b8b0a8" stroke="#2a1206" stroke-width="2.4"/></svg>`;
 
     // the block of squares, so many across, that holds the most letters you could lose
-    function fullest(wide) {
+    function fullest(wide: number) {
         const p = g().puzzle, loose = looseSet();
         let best = null;
         for (let r = 0; r <= p.size - wide; r++) for (let c = 0; c <= p.size - wide; c++) {
@@ -87,14 +87,14 @@ Corruption.extend(kit => {
                 const cols = shuffle([...Array(n).keys()]).sort((a, b) => (by.has(b) ? 1 : 0) - (by.has(a) ? 1 : 0)).slice(0, 3);
                 const el = piece("div", "cc-drips", {}), bucket = U.el("button", { type: "button", class: "cc-bucket", "aria-label": `${i.name}: slide the bucket under the falling lava`, html: BUCKET + "<small>Slide</small><span><i></i><i></i><i></i></span>" });
                 el.appendChild(bucket);
-                const mid = c => (c + 0.5) / n;
+                const mid = (c: number) => (c + 0.5) / n;
                 let at = mid(cols[0] < n / 2 ? n - 1 : 0), caught = 0, landed = 0;
-                const edge = Math.max(0.5 / n, 0.09), put = x => { at = U.clamp(x, edge, 1 - edge); bucket.style.left = at * 100 + "%"; };
+                const edge = Math.max(0.5 / n, 0.09), put = (x: number) => { at = U.clamp(x, edge, 1 - edge); bucket.style.left = at * 100 + "%"; };
                 put(at);
                 grip(bucket, { down: () => { bucket.classList.add("held"); thud(0.08); }, move: e => { const b = el.getBoundingClientRect(); put((e.clientX - b.left) / b.width); }, up: () => bucket.classList.remove("held") });
                 keys(bucket, () => { const next = el.querySelector(".cc-drop"); if (next) put(+next.dataset.x); });
                 t.timers = [];
-                const later = (ms, fn) => t.timers.push(setTimeout(fn, ms));
+                const later = (ms: number, fn) => t.timers.push(setTimeout(fn, ms));
                 cols.forEach((c, k) => later(500 + k * 1700, () => {
                     const drop = U.el("span", { class: "cc-drop", html: DRIP, "aria-hidden": "true" });
                     drop.dataset.x = mid(c);
@@ -129,9 +129,9 @@ Corruption.extend(kit => {
                 const need = 720, el = piece("button", "cc-valve", { type: "button", "aria-label": `${i.name}: drag the wheel round to the right, two full turns`, html: WHEEL + `<i class="cc-turned"></i><small>Wind It Round</small>` });
                 el.style.setProperty("--dur", i.ms + "ms");
                 const spin = el.querySelector(".cc-spin");
-                let done = 0, turned = 0, last = null, notch = 0;
+                let done = 0, turned = 0, last: number = null, notch = 0;
                 const angle = e => { const b = el.querySelector("svg").getBoundingClientRect(); return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2) * 180 / Math.PI; };
-                const wind = d => {
+                const wind = (d: number) => {
                     turned += d;
                     done = Math.max(0, done + d);
                     spin.style.transform = `rotate(${turned}deg)`;
@@ -165,7 +165,7 @@ Corruption.extend(kit => {
                 const el = piece("button", "cc-growth", { type: "button", "aria-label": `${i.name}: slash across the crystal twice`, html: GROWTH + "<small>Slash ×2</small>" });
                 Object.assign(el.style, { left: spot.c / n * 100 + "%", top: spot.r / n * 100 + "%", width: 200 / n + "%", height: 200 / n + "%" });
                 let from = null, cuts = 0;
-                const cut = (dx, dy) => {
+                const cut = (dx: number, dy: number) => {
                     cuts++;
                     from = null;
                     const line = U.el("i", { class: "cc-cut" });
@@ -203,10 +203,10 @@ Corruption.extend(kit => {
                 const stones = [...el.querySelectorAll("button")];
                 let open = [], found = 0, wait = true;
                 t.timers = [];
-                const later = (ms, fn) => t.timers.push(setTimeout(fn, ms));
+                const later = (ms: number, fn) => t.timers.push(setTimeout(fn, ms));
                 stones.forEach(b => b.classList.add("up"));
                 later(1300, () => { stones.forEach(b => b.classList.remove("up")); wait = false; thud(0.08); });
-                function turn(k) {
+                function turn(k: number) {
                     const b = stones[k];
                     if (wait || b.classList.contains("up") || b.classList.contains("won")) return;
                     b.classList.add("up");
@@ -241,7 +241,7 @@ Corruption.extend(kit => {
                 const rings = [...el.querySelectorAll(".cc-ring")];
                 const show = () => rings.forEach((r, k) => { r.style.rotate = turns[k] * 90 + "deg"; r.classList.toggle("set", turns[k] % 4 === 0); });
                 show();
-                const turn = k => {
+                const turn = (k: number) => {
                     if (t.open) return;
                     turns[k]++;
                     show();
@@ -270,7 +270,7 @@ Corruption.extend(kit => {
                 el.style.setProperty("--dur", i.ms + "ms");
                 const rail = el.querySelector(".cc-rail"), handle = el.querySelector(".cc-handle"), bag = el.querySelector(".cc-bag"), dots = [...el.querySelectorAll("li")];
                 let low = false, strokes = 0;
-                const put = v => {
+                const put = (v: number) => {
                     handle.style.top = v * 100 + "%";
                     bag.style.scale = `1 ${(1 - v * 0.45).toFixed(2)}`;
                     if (!low && v > 0.9) { low = true; Sound.tone({ f: 150, f2: 320, d: 0.3, v: 0.1, type: "sine" }); thud(0.1); }

@@ -416,10 +416,10 @@ export const Companions = (() => {
     const state = (): any => U.store.get("companions", {});
     const setState = s => U.store.set("companions", s);
     const pick = list => list[Math.floor(Math.random() * list.length)];
-    const has = world => !!C[world];
+    const has = (world: string) => !!C[world];
     // where a world's companion keeps its place in its story
     const NEWCOMERS = ["hollow", "atlantis", "dunes", "cave"];
-    const slot = world => (NEWCOMERS.includes(world) ? world + "-own" : world);
+    const slot = (world: string) => (NEWCOMERS.includes(world) ? world + "-own" : world);
     const inCampaign = () => U.view() === "campaign" || (U.view() === "level" && typeof Campaign !== "undefined" && Campaign.playing && !Campaign.playing.special);
 
     // the next piece of the companion's story, then chat (and how it feels about its world once the page is back)

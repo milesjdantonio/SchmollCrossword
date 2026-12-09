@@ -3,9 +3,9 @@
 // in the Collection). Only transforms, opacity and filter move, and each square settles back where it was.
 export function startBoardShows() {
     const HUES = ["#ff4a6a", "#ffb02a", "#ffe03a", "#3ac47a", "#3aa0ff", "#a86aff"];
-    const at = (frames, delay, duration, easing = "cubic-bezier(.4, 0, .3, 1)") => ({ frames, delay, duration, easing });
-    const T = (x, y, more = "") => `perspective(500px) translate(${x}px, ${y}px) ${more}`;
-    const glow = c => `0 0 0 3px ${c}, 0 0 22px 4px ${c}`;
+    const at = (frames, delay: number, duration: number, easing = "cubic-bezier(.4, 0, .3, 1)") => ({ frames, delay, duration, easing });
+    const T = (x: number, y: number, more = "") => `perspective(500px) translate(${x}px, ${y}px) ${more}`;
+    const glow = (c: string) => `0 0 0 3px ${c}, 0 0 22px 4px ${c}`;
     // p: row, col, i (in reading order), n (squares a side), s (a square's width), dx, dy (squares from the middle),
     // d (distance from the middle), a (angle from the middle, 0 to 1 round), edge
     const SHOWS = {
@@ -16,7 +16,7 @@ export function startBoardShows() {
         liftoff: p => p.k ? null : at([{ transform: T(0, 0) }, { transform: T(0, p.s * .18, "scale(1.25, .7)"), offset: .14 }, { transform: T((p.dx * .5) * p.s, -p.s * (2.4 + (p.i * 7 % 5) * .4), `rotate(${(p.i % 2 ? 1 : -1) * 380}deg) scale(1.7)`), offset: .52 },
             { transform: T(0, p.s * .12, "rotate(720deg) scale(1.2, .75)"), offset: .86 }, { transform: T(0, 0, "rotate(720deg)") }], p.col * 90 + p.row * 40, 1700),
         whirl: p => p.k ? null : (() => {
-            const turn = f => { const a = (p.a + f) * Math.PI * 2, r = p.d * (1 - Math.sin(f * Math.PI) * .45); return T((Math.cos(a) * r - p.dx) * p.s, (Math.sin(a) * r - p.dy) * p.s, `rotate(${f * 360}deg) scale(${1 - Math.sin(f * Math.PI) * .3})`); };
+            const turn = (f: number) => { const a = (p.a + f) * Math.PI * 2, r = p.d * (1 - Math.sin(f * Math.PI) * .45); return T((Math.cos(a) * r - p.dx) * p.s, (Math.sin(a) * r - p.dy) * p.s, `rotate(${f * 360}deg) scale(${1 - Math.sin(f * Math.PI) * .3})`); };
             return at(Array.from({ length: 13 }, (_, i) => ({ transform: turn(i / 12), filter: `hue-rotate(${Math.sin(i / 12 * Math.PI) * 160}deg)` })), p.d * 70, 1900, "cubic-bezier(.45, 0, .25, 1)");
         })(),
         jelly: p => at([{ transform: T(0, 0) }, { transform: T(0, 0, "scale(1.38, .66)"), offset: .18 }, { transform: T(0, -p.s * .3, "scale(.72, 1.34)"), offset: .38 }, { transform: T(0, 0, "scale(1.2, .84)"), offset: .56 }, { transform: T(0, 0, "scale(.9, 1.1)"), offset: .74 }, { transform: T(0, 0) }],
@@ -41,14 +41,14 @@ export function startBoardShows() {
 
     const calm = () => typeof U !== "undefined" && U.motion && U.motion() === "still";
     // what a show knows about the square at i of an n by n grid, s wide
-    function place(i, n, s) {
+    function place(i: number, n: number, s: number) {
         const row = Math.floor(i / n), col = i % n, mid = (n - 1) / 2, dx = col - mid, dy = row - mid;
         return { i, row, col, n, s, dx, dy, d: Math.hypot(dx, dy), a: (Math.atan2(dy, dx) / (Math.PI * 2) + 1) % 1, edge: !row || !col || row === n - 1 || col === n - 1 };
     }
 
     let playing = 0;
     // play a show over the squares of a grid; returns how long it takes (ms)
-    function run(grid, name) {
+    function run(grid, name: string) {
         const show = SHOWS[name];
         if (!show || !grid || calm()) return 0;
         const cells = [...grid.children].filter(c => c.classList.contains("cell") && c.animate);
@@ -74,19 +74,19 @@ export function startBoardShows() {
     }
 
     // a still from the middle of a show, so each looks like itself before it's played
-    function pose(i, name) {
+    function pose(i: number, name: string) {
         const first = Array.from({ length: 25 }, (_, k) => SHOWS[name]({ ...place(k, 5, 9), k: 0 }));
-        const delays = first.map(m => m.delay).sort((a, b) => a - b), now = delays[12] + first[0].duration * .4, m = first[i];
+        const delays = first.map(m => m.delay).sort((a: number, b) => a - b), now = delays[12] + first[0].duration * .4, m = first[i];
         const t = (now - m.delay) / m.duration;
         if (t <= 0 || t >= 1) return {};
         let best = null, off = 9;
-        m.frames.forEach((f, k) => { const o = Math.abs((f.offset ?? k / (m.frames.length - 1)) - t); if (o < off) { off = o; best = f; } });
+        m.frames.forEach((f, k: number) => { const o = Math.abs((f.offset ?? k / (m.frames.length - 1)) - t); if (o < off) { off = o; best = f; } });
         const style = {};
         for (const key of ["transform", "boxShadow", "filter"]) if (best[key]) style[key] = best[key];
         return style;
     }
     // the little board a show is previewed on
-    function mini(name, letters = "SOLVEOCEANLEMONVIOLAENEMY") {
+    function mini(name: string, letters = "SOLVEOCEANLEMONVIOLAENEMY") {
         return U.el("span", { class: "bs-mini", "aria-hidden": "true" }, ...[...letters].map((ch, i) => U.el("span", { class: "cell", text: ch, style: SHOWS[name] ? pose(i, name) : {} })));
     }
 

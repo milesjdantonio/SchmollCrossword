@@ -16,15 +16,15 @@ export const Lairs = (() => {
     // ---------------------------------------------------------------------------------------------
     // The brushes. A painting is one function that is handed a kit k, calls its brushes, and the SVG builds up.
     // ---------------------------------------------------------------------------------------------
-    function kit(seed, prefix = "") {
+    function kit(seed: number, prefix = "") {
         let s = seed % 2147483647 || 7, ids = 0;
         const defs = [], out = [];
         const k: any = {};
         const r = k.r = (a = 0, b = 1) => { s = (s * 48271) % 2147483647; return a + (s / 2147483647) * (b - a); };
         k.pick = list => list[Math.floor(r(0, list.length * 0.9999))];
-        const n = k.n = v => Math.round(v * 10) / 10;
+        const n = k.n = (v: number) => Math.round(v * 10) / 10;
         const attrs = o => Object.entries(o).filter(([, v]) => v !== undefined && v !== null).map(([a, v]) => ` ${a}="${typeof v === "number" ? n(v) : v}"`).join("");
-        const add = k.add = text => { out.push(text); return k; };
+        const add = k.add = (text: string) => { out.push(text); return k; };
 
         const stops = list => list.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a === undefined ? "" : ` stop-opacity="${a}"`}/>`).join("");
         k.lin = (list, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => { const id = prefix + "g" + ++ids; defs.push(`<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops(list)}</linearGradient>`); return `url(#${id})`; };
@@ -65,7 +65,7 @@ export const Lairs = (() => {
             return k;
         };
         // a tapering limb along a curve through p0 -> p3 (a cubic): branches, vines, roots, tentacles
-        const bez = (p, t) => { const u = 1 - t; return [0, 1].map(i => u * u * u * p[0][i] + 3 * u * u * t * p[1][i] + 3 * u * t * t * p[2][i] + t * t * t * p[3][i]); };
+        const bez = (p, t: number) => { const u = 1 - t; return [0, 1].map(i => u * u * u * p[0][i] + 3 * u * u * t * p[1][i] + 3 * u * t * t * p[2][i] + t * t * t * p[3][i]); };
         k.along = (p, t) => { const a = bez(p, Math.max(0, t - 0.01)), b = bez(p, Math.min(1, t + 0.01)), at = bez(p, t), len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { x: at[0], y: at[1], nx: -(b[1] - a[1]) / len, ny: (b[0] - a[0]) / len, a: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI }; };
         k.limb = (p, w0, w1, fill, o = {}) => {
             const left = [], right = [];
@@ -117,7 +117,7 @@ export const Lairs = (() => {
         return k;
     }
 
-    function register(world, lair) { lairs[world] = { parts: [], ...lair }; }
+    function register(world: string, lair) { lairs[world] = { parts: [], ...lair }; }
     const has = world => !!lairs[world];
     // one painting of a lair: "back", or the part with that number, each always the same picture
     function painted(world, layer, prefix = "") {
@@ -147,13 +147,13 @@ export const Lairs = (() => {
     // ---------------------------------------------------------------------------------------------
     const FOCUS = 0.6;                                              // a narrow screen keeps more of the right side
     // which part of the stage a screen of w x h shows, with `pad` extra pixels all round
-    function view(w, h, pad, ratio) {
-        const s = Math.max(w / W, h / H), ox = (w - W * s) * FOCUS, oy = (h - H * s) / 2, r4 = v => Math.round(v * 1e4) / 1e4;
+    function view(w: number, h: number, pad: number, ratio: number) {
+        const s = Math.max(w / W, h / H), ox = (w - W * s) * FOCUS, oy = (h - H * s) / 2, r4 = (v: number) => Math.round(v * 1e4) / 1e4;
         return { x: r4(-(ox + pad) / s), y: r4(-(oy + pad) / s), w: r4((w + pad * 2) / s), h: r4((h + pad * 2) / s), pw: Math.round((w + pad * 2) * ratio), ph: Math.round((h + pad * 2) * ratio) };
     }
     const TURNS = ["swing", "tumble"], TRAVELS = ["cross", "march"], DROPS = ["fall", "drip", "rise"];
     // where a part's canvas goes on a screen of w x h (null: none of it, wherever it moves to, is ever on this screen)
-    function place(part, w, h) {
+    function place(part, w: number, h: number) {
         const s = Math.max(w / W, h / H), ox = (w - W * s) * FOCUS, oy = (h - H * s) / 2, b = partBox(part);
         const left = ox + b.x * s, top = oy + b.y * s, width = b.w * s, height = b.h * s, a = Math.abs(part.a || 0) * s;
         const spread = TURNS.includes(part.move) ? Math.max(width, height) * 0.3 : 0;
@@ -162,7 +162,7 @@ export const Lairs = (() => {
         return { s, left, top, width, height };
     }
     function style(canvas, part, at) {
-        const set = (name, value) => canvas.style.setProperty(name, value);
+        const set = (name: string, value: string) => canvas.style.setProperty(name, value);
         Object.assign(canvas.style, { left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px`, height: `${at.height}px`,
             transformOrigin: `${-part.box[0] * at.s}px ${-part.box[1] * at.s}px` });
         set("--t", `${Math.abs(part.t)}s`);
@@ -210,7 +210,7 @@ export const Lairs = (() => {
         return host;
     }
     // paints a built lair for a space of w x h
-    function lay(host, world, w, h) {
+    function lay(host: HTMLDivElement, world, w: number, h: number) {
         const lair = lairs[world], lite = typeof U !== "undefined" && U.motion() === "lite";
         const ratio = Math.min(lite ? 1 : 1.25, devicePixelRatio || 1);
         const back = host.querySelector(".ba-back");
@@ -285,9 +285,9 @@ export const Lairs = (() => {
 // Parts many lairs share
 // ---------------------------------------------------------------------------------------------
 // a light that breathes
-export const lairFlicker = (x, y, rr, color, a, t, delay = 0) => ({ move: "flicker", at: [x, y], box: [-rr, -rr, rr, rr], t, delay, soft: true, paint: k => k.glow(0, 0, rr, color, a) });
+export const lairFlicker = (x: number, y: number, rr: number, color: string, a: number, t: number, delay = 0) => ({ move: "flicker", at: [x, y], box: [-rr, -rr, rr, rr], t, delay, soft: true, paint: k => k.glow(0, 0, rr, color, a) });
 // sparkles catching the light, about their middle
-export const lairTwinkle = (points, t, delay) => {
+export const lairTwinkle = (points: number[][], t: number, delay: number) => {
     const xs = points.map(p => p[0]), ys = points.map(p => p[1]), x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2;
     return { move: "twinkle", at: [x, y], box: [Math.min(...xs) - x - 22, Math.min(...ys) - y - 22, Math.max(...xs) - x + 22, Math.max(...ys) - y + 22], t, delay,
         paint: k => points.forEach(([px, py]) => k.glint(px - x, py - y, k.r(10, 19), "#fff")) };

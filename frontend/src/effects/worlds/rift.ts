@@ -27,7 +27,7 @@ export function startWorldRift() {
         // the old prison's ruins, drawn once: a broken fluted column, an arch, a tiled floor slab, a stone wing
         const MARBLE = night ? ["#cfc4e6", "#8a7cae", "#5e5286"] : ["#fffaf0", "#e2d6c2", "#bfae94"];
         const TRIM = night ? "#e8c66a" : "#d9a640";
-        function sprite(kind, s) {
+        function sprite(kind: string, s: number) {
             const w = Math.ceil(s * 2.4), h = Math.ceil(s * (kind === "column" ? 3.4 : 3)), cv = Worlds.canvas(w, h), g = cv.getContext("2d");   // (the column's rock base reaches lower)
             const lg = g.createLinearGradient(0, 0, w, 0);
             lg.addColorStop(0, MARBLE[1]); lg.addColorStop(0.35, MARBLE[0]); lg.addColorStop(1, MARBLE[2]);
@@ -74,7 +74,7 @@ export function startWorldRift() {
             return cv;
         }
         // a puff of cloud (day) or mist (night), drawn once
-        function puff(w, h) {
+        function puff(w: number, h: number) {
             const cv = Worlds.canvas(w, h), g = cv.getContext("2d"), R = U.rng(w + h);
             for (let i = 0; i < 26; i++) {
                 const x = R() * w, y = h * (0.35 + R() * 0.5), r = h * (0.2 + R() * 0.3);
@@ -122,7 +122,7 @@ export function startWorldRift() {
             top.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)));
             for (let i = bot.length - 1; i >= 0; i--) path.lineTo(bot[i][0], bot[i][1]);
             path.closePath();
-            const edge = (list) => { const p = new Path2D(); list.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); return p; };
+            const edge = (list: number[][]) => { const p = new Path2D(); list.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); return p; };
             const branches = new Path2D();
             for (let i = 3; i < N - 3; i += 3) {
                 const side = i % 2 ? top : bot, [x, y] = side[i], dir = side === top ? -1 : 1;
@@ -151,7 +151,7 @@ export function startWorldRift() {
         }
         setup();
 
-        function drawFeather(g, f, x, y, t) {
+        function drawFeather(g, f, x: number, y: number, t) {
             const a = Math.sin(t * f.sway + f.ph) * 0.9 + f.rot;
             g.save(); g.translate(x, y); g.rotate(a); g.scale(f.s, f.s);
             g.fillStyle = f.dark ? "#2a1d3f" : f.gold ? "#ffe2a0" : "#ffffff";
@@ -167,7 +167,7 @@ export function startWorldRift() {
         // the arch's crown, the wing's lower edge
         const HOOK = { column: [0.25, 1.42], arch: [0.22, -0.74], wing: [-0.2, 0.22], slab: [0, 0.6] };
         // a crystal lantern of starlight hanging off a ruin on a thin golden cord, swaying
-        function drawLantern(g, x, y, s, t, ph) {
+        function drawLantern(g, x: number, y: number, s, t, ph) {
             const sway = Math.sin(t * 0.9 + ph) * 0.18, len = s * 0.8;
             const ex = x + Math.sin(sway) * len, ey = y + Math.cos(sway) * len;
             g.strokeStyle = TRIM; g.lineWidth = Math.max(1, s * 0.02);
@@ -371,7 +371,7 @@ export function startWorldRift() {
     // ---------------------------------------------------------------------------------------------
     async function celebrate(c, { boardEl }) {
         if (U.motion() === "still") return;
-        let W, H, bx, by, R, hx, hy, hrx, hry;
+        let W: number, H: number, bx, by, R: number, hx, hy: number, hrx: number, hry: number;
         const measure = () => {
             const b = boardEl.getBoundingClientRect();
             W = innerWidth; H = innerHeight;
@@ -382,7 +382,7 @@ export function startWorldRift() {
         measure();
         const p = Game.state.puzzle;
         if (!p) return;
-        const ease = k => 1 - Math.pow(1 - k, 3), inout = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, clamp01 = k => Math.max(0, Math.min(1, k));
+        const ease = (k: number) => 1 - Math.pow(1 - k, 3), inout = (k: number) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, clamp01 = (k: number) => Math.max(0, Math.min(1, k));
         // the stars: one per open square, in reading order
         const stars = [], byId = new Map();
         p.solution.forEach((row, r) => [...row].forEach((ch, col) => {
@@ -403,7 +403,7 @@ export function startWorldRift() {
         const ups = [];                                                       // feathers shaken loose by the wings (x, y from the board's middle)
         // ---- a wing: the arm curves up and out from the board's shoulder; three rows of broad white feathers hang from
         //      it (long primaries at the back, then secondaries, then short coverts on top), edged in gold ----
-        const feather = (g, len, wid) => {
+        const feather = (g, len: number, wid: number) => {
             const fg = g.createLinearGradient(0, 0, len, 0);
             fg.addColorStop(0, "#fffdf6"); fg.addColorStop(0.7, "#fff4d6"); fg.addColorStop(1, "#ffe2a0");
             g.fillStyle = fg;
@@ -414,14 +414,14 @@ export function startWorldRift() {
             g.fill(); g.stroke();
             g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * 0.5, -wid * 0.08, len * 0.95, 0); g.stroke();
         };
-        function wing(g, side, open, flap) {
+        function wing(g, side: number, open: number, flap: number) {
             const L = R * 1.15;
             g.save();
             g.translate(bx + side * R * 0.78, by - R * 0.42); g.scale(side, 1);
             g.rotate((1 - ease(open)) * 1.1 - flap * 0.22);                    // folded down at first, then up and out; it beats once
             const sc = 0.35 + 0.65 * ease(open);
             g.scale(sc, sc);
-            const arm = u => { const x = (1 - u) * (1 - u) * 0 + 2 * (1 - u) * u * L * 0.25 + u * u * L * 1.05, y = 2 * (1 - u) * u * -L * 0.85 + u * u * -L * 0.55; return [x, y]; };
+            const arm = (u: number) => { const x = (1 - u) * (1 - u) * 0 + 2 * (1 - u) * u * L * 0.25 + u * u * L * 1.05, y = 2 * (1 - u) * u * -L * 0.85 + u * u * -L * 0.55; return [x, y]; };
             Worlds.glow(g, L * 0.5, -L * 0.2, L * 0.9, "#fff1c4", 0.35 * fadeOf());
             g.strokeStyle = "#d9a640"; g.lineWidth = 1.4; g.lineJoin = "round";
             const rows = [[13, L * 0.62, L * 1.25, L * 0.17, 0.0], [11, L * 0.45, L * 0.8, L * 0.15, 0.04], [9, L * 0.25, L * 0.42, L * 0.13, 0.08]];
@@ -646,9 +646,9 @@ export function startWorldRift() {
     // ---------------------------------------------------------------------------------------------
     // Sounds: glass bells, harp runs and a soft choir
     // ---------------------------------------------------------------------------------------------
-    const bell = (t, n, v = 0.04, d = 0.9) => tone({ t, f: midi(n), type: "sine", d, v, echo: 0.4 });
-    const harp = (t, n, v = 0.05) => tone({ t, f: midi(n), type: "triangle", d: 0.5, v, echo: 0.3 });
-    const choir = (t, notes, v = 0.03, d = 1.4) => notes.forEach(n => tone({ t, f: midi(n), type: "sine", d, v, vib: 5, a: 0.25 }));
+    const bell = (t: number, n: number, v = 0.04, d = 0.9) => tone({ t, f: midi(n), type: "sine", d, v, echo: 0.4 });
+    const harp = (t: number, n: number, v = 0.05) => tone({ t, f: midi(n), type: "triangle", d: 0.5, v, echo: 0.3 });
+    const choir = (t: number, notes: number[], v = 0.03, d = 1.4) => notes.forEach(n => tone({ t, f: midi(n), type: "sine", d, v, vib: 5, a: 0.25 }));
     const sounds = {
         type: () => tone({ f: U.pick([1568, 1760, 1976]), type: "sine", d: 0.07, v: 0.04, echo: 0.2 }),
         erase: () => tone({ f: 880, f2: 620, type: "sine", d: 0.08, v: 0.045 }),

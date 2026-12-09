@@ -30,7 +30,7 @@ export function startWorldSpace() {
     // Each ring's gradient depends on its angle (in 5-degree steps) and the glow: made once and kept, because making
     // 44 of them every frame (two halves of 22 rings) was most of what the black hole cost to draw
     const STEPS = 72, ringCache = new Map();
-    function ringGradient(g, i, start, glow) {
+    function ringGradient(g, i: number, start: number, glow) {
         const q = ((Math.round(start / TAU * STEPS) % STEPS) + STEPS) % STEPS, key = i * 100000 + q * 1000 + Math.round(glow * 100);
         let cg = ringCache.get(key);
         if (!cg) {
@@ -47,7 +47,7 @@ export function startWorldSpace() {
         }
         return cg;
     }
-    function disk(g, x, y, r, tilt, spin, back, glow) {
+    function disk(g, x: number, y: number, r: number, tilt, spin: number, back: boolean, glow) {
         g.save();
         g.translate(x, y);
         g.scale(1, tilt);
@@ -62,7 +62,7 @@ export function startWorldSpace() {
         g.restore();
     }
 
-    function drawBlackHole(g, x, y, r, t, o = {}) {
+    function drawBlackHole(g, x: number, y: number, r: number, t: number, o = {}) {
         if (r < 0.5) return;
         const tilt = (o as any).tilt ?? 0.24, spin = t * ((o as any).spin ?? 0.5), glow = (o as any).glow ?? 1;
         const gr = g.createRadialGradient(x, y, r * 0.9, x, y, r * 6.5);
@@ -107,17 +107,17 @@ export function startWorldSpace() {
     }
 
     // Gas and dust spiralling down into the hole
-    function makeDust(n) {
+    function makeDust(n: number) {
         return Array.from({ length: n }, () => ({ a: Math.random() * TAU, rad: U.rand(1.6, 6.5), sp: U.rand(0.5, 1.2), s: U.rand(0.6, 1.8) }));
     }
-    function stepDust(dust, dt) {
+    function stepDust(dust, dt: number) {
         for (const d of dust) {
             d.a += d.sp * dt * 2.2 / d.rad;
             d.rad -= dt * 0.22 * (2.2 / d.rad);
             if (d.rad < 1.12) { d.rad = U.rand(4, 6.8); d.a = Math.random() * TAU; }
         }
     }
-    function dustPass(g, x, y, r, tilt, dust, back) {
+    function dustPass(g, x: number, y: number, r: number, tilt, dust, back: boolean) {
         for (const d of dust) {
             const sn = Math.sin(d.a);
             if ((sn < 0) !== back) continue;
@@ -131,7 +131,7 @@ export function startWorldSpace() {
     // ---------------------------------------------------------------------------------------------
     // Pre-drawn pieces of the background
     // ---------------------------------------------------------------------------------------------
-    function makeNebula(W, H, seed) {
+    function makeNebula(W, H, seed: number) {
         const c = document.createElement("canvas");
         c.width = Math.max(200, Math.round(W / 2));
         c.height = Math.max(140, Math.round(H / 2));
@@ -174,7 +174,7 @@ export function startWorldSpace() {
     }
 
     // A far-off spiral galaxy: a glowing core, arms of dust and young blue stars
-    function makeGalaxy(r, seed) {
+    function makeGalaxy(r: number, seed: number) {
         const c = document.createElement("canvas"); c.width = c.height = Math.ceil(r * 2.4);
         const x = c.getContext("2d"), R = U.rng(seed), m = c.width / 2;
         x.translate(m, m); x.scale(1, 0.42); x.rotate(0.5);
@@ -189,7 +189,7 @@ export function startWorldSpace() {
         return c;
     }
     // A tumbling asteroid: a lumpy rock lit from one side, pitted with craters
-    function makeAsteroid(r, seed) {
+    function makeAsteroid(r, seed: number) {
         const c = document.createElement("canvas"); c.width = c.height = Math.ceil(r * 2.4);
         const x = c.getContext("2d"), R = U.rng(seed), m = c.width / 2;
         const pts = Array.from({ length: 22 }, (_, i) => { const a = (i / 22) * TAU, rr = r * (0.75 + R() * 0.3); return [m + Math.cos(a) * rr, m + Math.sin(a) * rr * 0.82]; });
@@ -203,11 +203,11 @@ export function startWorldSpace() {
         return c;
     }
 
-    function makePlanet(pr) {
+    function makePlanet(pr: number) {
         const S = Math.ceil(pr * 4.2), c = document.createElement("canvas");
         c.width = c.height = S;
         const x = c.getContext("2d"), cx = S / 2, cy = S / 2;
-        const ring = back => {
+        const ring = (back: boolean) => {
             x.save();
             x.translate(cx, cy);
             x.rotate(-0.36);
@@ -273,7 +273,7 @@ export function startWorldSpace() {
     // ---------------------------------------------------------------------------------------------
     function sunScene(W, H, opts) {
         const preview = !!opts.preview;
-        let sx, sy, sr, surface, glow, bgGrad, stars, belt, planets, ringed, giant, dustImg;
+        let sx: number, sy: number, sr, surface: HTMLCanvasElement, glow, bgGrad, stars, belt, planets, ringed: HTMLCanvasElement, giant: HTMLCanvasElement, dustImg: HTMLCanvasElement;
         let flares = [], nextFlare = 0.5, comet = null, nextComet = preview ? 999 : U.rand(4, 9);
 
         function setup() {
@@ -342,7 +342,7 @@ export function startWorldSpace() {
         function orbitPoint(o, a) { return [sx + Math.cos(a) * sr * o, sy + Math.sin(a) * sr * o * orbitY]; }
 
         // each planet's own surface: grey and cratered, creamy cloud, blue with land and cloud, rust with an ice cap, pale bands
-        function surfaceFor(i, r, R) {
+        function surfaceFor(i: number, r: number, R) {
             const c = document.createElement("canvas"); c.width = c.height = Math.ceil(r * 2);
             const x = c.getContext("2d"); x.beginPath(); x.arc(r, r, r, 0, TAU); x.clip();
             const base = [["#cfc6bc", "#8f8478"], ["#fff0d0", "#e0b888"], ["#5aa8f0", "#1a5ab0"], ["#e8a070", "#b0603a"], ["#c7f1f5", "#6ab8c8"]][i];
@@ -507,7 +507,7 @@ export function startWorldSpace() {
     function scene(W, H, opts) {
         if (opts.theme === "light") return sunScene(W, H, opts);
         const preview = !!opts.preview;
-        let stars, neb, planet, pr, pp, bh, dust, bgGrad, moonR, galaxy, spikes = [], rocks = [];
+        let stars, neb: HTMLCanvasElement, planet: HTMLCanvasElement, pr, pp, bh, dust, bgGrad, moonR: number, galaxy: HTMLCanvasElement, spikes = [], rocks = [];
         let shooters = [], nextShoot = 2, sat = null, nextSat = preview ? 999 : U.rand(6, 14);
 
         function setup() {
@@ -538,7 +538,7 @@ export function startWorldSpace() {
         }
         setup();
 
-        function drawMoon(g, x, y) {
+        function drawMoon(g, x: number, y: number) {
             const gr = g.createRadialGradient(x - moonR * 0.4, y - moonR * 0.4, moonR * 0.1, x, y, moonR);
             gr.addColorStop(0, "#e9e7f2");
             gr.addColorStop(1, "#5d5a6e");

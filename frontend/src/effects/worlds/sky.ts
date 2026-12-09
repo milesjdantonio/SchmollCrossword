@@ -78,7 +78,7 @@ export function startWorldSky() {
         // 2. three little planes fly a loop-the-loop around the board, leaving cloud trails
         const b = boardEl.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
         const R = Math.max(b.width, b.height) * 0.62, planes = [];
-        const pathAt = k => {                                       // 0..1: in from the left, once around the board, out to the right
+        const pathAt = (k: number) => {                                       // 0..1: in from the left, once around the board, out to the right
             if (k < 0.2) { const u = k / 0.2; return [U.lerp(-140, cx, u), cy + R]; }
             if (k < 0.8) { const a = Math.PI / 2 - (k - 0.2) / 0.6 * Math.PI * 2; return [cx + Math.cos(a) * R * 1.1, cy + Math.sin(a) * R]; }
             const u = (k - 0.8) / 0.2; return [U.lerp(cx, W + 160, u), cy + R - u * H * 0.25];
@@ -189,8 +189,8 @@ export function startWorldSky() {
     // ---------------------------------------------------------------------------------------------
     // Sounds: airy flute notes, wind chimes and soft gusts
     // ---------------------------------------------------------------------------------------------
-    const flute = (t, n, v = 0.06, d = 0.35) => tone({ t, f: midi(n), type: "sine", d, v, vib: 6, a: 0.03 });
-    const chime = (t, n, v = 0.04) => tone({ t, f: midi(n), type: "sine", d: 0.9, v, echo: 0.35 });
+    const flute = (t: number, n: number, v = 0.06, d = 0.35) => tone({ t, f: midi(n), type: "sine", d, v, vib: 6, a: 0.03 });
+    const chime = (t: number, n: number, v = 0.04) => tone({ t, f: midi(n), type: "sine", d: 0.9, v, echo: 0.35 });
     const sounds = {
         type: () => tone({ f: U.pick([880, 988, 1047]), f2: 1200, type: "sine", d: 0.06, v: 0.06 }),
         erase: () => tone({ f: 700, f2: 500, type: "sine", d: 0.07, v: 0.05 }),

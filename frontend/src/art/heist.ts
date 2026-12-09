@@ -64,7 +64,7 @@ export const Heist = (() => {
                     const scene = (world as any).scene(w, h, { ...opts, theme: world.modes.includes(opts.theme) ? opts.theme : world.modes[0] });
                     host.appendChild(cv);
                     // redrawn thirty times a second at most (the camera still moves it every frame)
-                    const p = { cv, t: 0, owed: 1, step(dt) { this.t += dt; this.owed += dt; if (this.owed < 0.031) return; g.setTransform(d, 0, 0, d, 0, 0); scene.draw(g, this.t, Math.min(0.1, this.owed), input); this.owed = 0; } };
+                    const p = { cv, t: 0, owed: 1, step(dt: number) { this.t += dt; this.owed += dt; if (this.owed < 0.031) return; g.setTransform(d, 0, 0, d, 0, 0); scene.draw(g, this.t, Math.min(0.1, this.owed), input); this.owed = 0; } };
                     // warmed up into a spare pixel, so the first frame isn't empty and nothing is painted for it
                     for (let i = 0, t0 = performance.now(); i < 24 && performance.now() - t0 < 12; i++) { p.t += 0.05; scene.draw(spare, p.t, 0.05, input); }
                     p.step(0.05);
@@ -73,16 +73,16 @@ export const Heist = (() => {
             };
             const from = paint(parent, { theme: Settings.get("theme") }), to = paint(secret, { theme: "dark", bare: true });
             const dive = secret === "atlantis";
-            let masked = null;
+            let masked: boolean = null;
             if (dive) host.style.background = "#0a3358";                     // (the deep water between the two paintings)
-            const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+            const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
             return {
                 draw(t, dt, cam, sky) {
                     const k = dive ? clamp((cam.y - 520) / 860, 0, 1) : clamp(sky, 0, 1);
                     // the backdrop follows the camera at a distance
                     const s = 1.1 + (cam.z - 1) * 0.5, room = (s - 1) / 2;
                     const x = clamp(-(cam.x - 800) / 1600 * 0.4, -room, room) * w, y = clamp(-(cam.y - (dive && cam.y > 900 ? 1430 : 480)) / 900 * 0.3, -room, room) * h;
-                    const move = (p, down) => { p.cv.style.transform = `translate(${x.toFixed(1)}px, ${(y + down * h).toFixed(1)}px) scale(${s.toFixed(4)})`; };
+                    const move = (p, down: number) => { p.cv.style.transform = `translate(${x.toFixed(1)}px, ${(y + down * h).toFixed(1)}px) scale(${s.toFixed(4)})`; };
                     if (from && k < 1) { from.step(dt); move(from, dive ? -k * 0.6 : 0); }
                     if (from) from.cv.style.visibility = k < 1 || !to ? "visible" : "hidden";
                     if (!to) return;
@@ -101,7 +101,7 @@ export const Heist = (() => {
 
     // ---- painted foreground ----
     // a mass of ground or rock in the paintings' manner: shaded from top to bottom, with strata, pebbles, a lit rim
-    function bank(D, K, R, id, d, [top, mid, low], rim, { box = [-500, 700, 2600, 600], stones = 60, strata = 9, line = 5, edge = null } = {}) {
+    function bank(D, K, R, id: string, d: string, [top, mid, low], rim: string, { box = [-500, 700, 2600, 600], stones = 60, strata = 9, line = 5, edge = null } = {}) {
         const [x0, y0, w, h] = box, f = K.f;
         D.raw(`<clipPath id="heist-${id}"><path d="${d}"/></clipPath>`);
         let s = `<path d="${d}" fill="${D.lin(id, [[0, top], [0.28, mid], [1, low]])}"/><g clip-path="url(#heist-${id})">`;
@@ -119,7 +119,7 @@ export const Heist = (() => {
         return s + `<path d="${d}" fill="none" stroke="${edge || K.INK}" stroke-width="${line}" stroke-linejoin="round"/>`;
     }
     // the outline of rolling ground along y
-    function ridge(y, amp, seed, bottom = 1300) {
+    function ridge(y: number, amp: number, seed: number, bottom = 1300) {
         let d = "";
         for (let x = -500; x <= 2100; x += 50) d += `${x === -500 ? "M" : "L"}${x} ${(y + Math.sin(x / 210 + seed) * amp + Math.sin(x / 71 + seed * 2) * amp * 0.35).toFixed(1)} `;
         return d + `L2100 ${bottom} L-500 ${bottom}Z`;
@@ -136,26 +136,26 @@ export const Heist = (() => {
             K.sparkle(48, -72, 1.1) + K.sparkle(-48, 70, 0.8) + `</g></g>`;
     }
     // a boss's drawing with its feet at (x, y)
-    const bossAt = (x, y, s, rot = 0) => `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${s.toFixed(3)}) translate(-120 -216)`;
+    const bossAt = (x: number, y: number, s: number, rot = 0) => `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${s.toFixed(3)}) translate(-120 -216)`;
     // the beaten boss, slumped and drained of colour, with stars going round its head
-    function loser(K, info, x, y, s = 1.45) {
+    function loser(K, info, x: number, y: number, s = 1.45) {
         return `<ellipse cx="${x}" cy="${y + 8}" rx="${110 * s}" ry="${16 * s}" fill="#000" opacity=".22"/>` +
             `<g data-k="loser" transform="${bossAt(x, y, s, -17)}" style="filter:saturate(.35) brightness(.82)">${Bosses.inner(info.parent)}</g>` +
             `<g data-k="dizzy">${[0, 1, 2].map(i => `<g data-k="dz${i}"><path d="${K.star5(0, 0, 15, 6.5)}" fill="#ffd23f" ${K.st(3)}/></g>`).join("")}</g>`;
     }
-    function dizzy(t, s, x, y) {
+    function dizzy(t, s, x: number, y: number) {
         for (let i = 0; i < 3; i++) { const a = t * 3 + i * 2.09; s.set("dz" + i, `translate(${(x + Math.cos(a) * 90).toFixed(1)} ${(y + Math.sin(a) * 24).toFixed(1)}) rotate(${(t * 90).toFixed(0)})`); }
     }
-    const placePage = (s, x, y, sc = 1, rot = 0, alpha = 1) => {
+    const placePage = (s, x: number, y: number, sc = 1, rot = 0, alpha = 1) => {
         s.set("page", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${Math.max(0, sc).toFixed(3)})`);
         s.setStyle("page", "opacity", alpha);
     };
     // the camera: on a wide screen it only leans toward the action; on a phone it follows it
-    const look = (s, K, x, y, z = 1.05) => s.cam(s.span < 900 ? x : K.lerp(800, x, 0.3), y, z, 0);
+    const look = (s, K, x: number, y: number, z = 1.05) => s.cam(s.span < 900 ? x : K.lerp(800, x, 0.3), y, z, 0);
     // a quadratic path, and its heading in degrees
-    const bez = (a, b, c, u) => [(1 - u) * (1 - u) * a[0] + 2 * (1 - u) * u * b[0] + u * u * c[0], (1 - u) * (1 - u) * a[1] + 2 * (1 - u) * u * b[1] + u * u * c[1]];
+    const bez = (a: number[], b: number[], c: number[], u: number) => [(1 - u) * (1 - u) * a[0] + 2 * (1 - u) * u * b[0] + u * u * c[0], (1 - u) * (1 - u) * a[1] + 2 * (1 - u) * u * b[1] + u * u * c[1]];
     // a point along a chain of straight legs, u from 0 to 1, with the leg's angle
-    function along(pts, u) {
+    function along(pts: number[][], u: number) {
         const len = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])), total = len.reduce((a, b) => a + b, 0);
         let d = Math.max(0, Math.min(1, u)) * total;
         for (let i = 0; i < len.length; i++) {
@@ -174,7 +174,7 @@ export const Heist = (() => {
     // The Great Hollow: the squirrels
     // =============================================================================================
     // a little squirrel running right, its feet at (0, 0)
-    const squirrel = (K, i) => {
+    const squirrel = (K, i: number) => {
         const fur = ["#c9772d", "#a85e22", "#dd8f42", "#8f4a1c"][i % 4], light = "#ffe0b0";
         return `<g data-k="sq${i}" style="opacity:0"><g data-k="sqt${i}"><path d="M-24 -18 C-74 -14 -82 -86 -34 -96 C-6 -100 0 -70 -22 -64 C-40 -58 -36 -40 -16 -30Z" fill="${fur}" ${K.st(4)}/>` +
             `<path d="M-30 -30 C-58 -36 -60 -74 -34 -82" fill="none" stroke="${light}" stroke-width="6" stroke-linecap="round" opacity=".8"/></g>` +
@@ -237,7 +237,7 @@ export const Heist = (() => {
             if (t < 4.3) placePage(s, lerp(px, 670, mob), lerp(py, 690, mob), lerp(0.2, 1, free), Math.sin(t * 3) * 8 - mob * 70, seg(t, 0.7, 0.9));
             else { const [x, y] = along(path, run); placePage(s, x, y - 80 + Math.sin(t * 18) * 6, lerp(1, 0.55, run), -70 + Math.sin(t * 15) * 10, run > 0.99 ? 0 : 1); }
             // (how far along the way squirrel i is: three carry the page, the rest string out behind them)
-            const place = (at, i) => Math.max(0, (at - 4.3) / 1.7 - (i < 3 ? 0 : 0.022 * (i - 2)));
+            const place = (at, i: number) => Math.max(0, (at - 4.3) / 1.7 - (i < 3 ? 0 : 0.022 * (i - 2)));
             // eighteen squirrels: in from both sides, up in a heap under the page, then off in a line up the trunk
             for (let i = 0; i < 18; i++) {
                 const side = i % 2 ? 1 : -1, tx = 575 + (i * 53) % 200, ty = 790 + (i * 29) % 80, start = 1.9 + (i % 9) * 0.1;
@@ -468,7 +468,7 @@ export const Heist = (() => {
     // =============================================================================================
     // The Lava Cave: the hand of black glass
     // =============================================================================================
-    const finger = (K, i, x, len) => `<g transform="translate(${x} -70)"><g data-k="fg${i}"><path d="M-27 14 L-31 ${-len * 0.52} L-20 ${-len * 0.62} L-24 ${-len * 0.9} L0 ${-len - 28} L22 ${-len * 0.9} L18 ${-len * 0.62} L30 ${-len * 0.5} L27 14Z" fill="#2a1c26" ${K.st(6)}/>` +
+    const finger = (K, i: number, x: number, len: number) => `<g transform="translate(${x} -70)"><g data-k="fg${i}"><path d="M-27 14 L-31 ${-len * 0.52} L-20 ${-len * 0.62} L-24 ${-len * 0.9} L0 ${-len - 28} L22 ${-len * 0.9} L18 ${-len * 0.62} L30 ${-len * 0.5} L27 14Z" fill="#2a1c26" ${K.st(6)}/>` +
         `<path d="M-14 ${-len * 0.9} L0 ${-len - 14} L-2 ${-len * 0.66}Z M-22 ${-len * 0.45} L-4 ${-len * 0.5} L-16 -4Z" fill="#6a4a6a" opacity=".85"/><path d="M-22 ${-len * 0.56} L4 ${-len * 0.5} L24 ${-len * 0.57} M-4 -2 L8 ${-len * 0.28} L-2 ${-len * 0.5}" fill="none" stroke="#ff8a2a" stroke-width="6" stroke-linecap="round"/></g></g>`;
     SCENES.cave = (K, info) => ({
         build: (D, R) => {
@@ -550,7 +550,7 @@ export const Heist = (() => {
     // Neon Overdrive: Glitch comes back for its page. The hero holds the Neon Arcade page, safe at last, when the
     // arcade's machines wake and feed their power into the beaten Glitch until it bursts out supercharged.
     // =============================================================================================
-    const jag = (a, b, seed, amp, n = 9) => {
+    const jag = (a: number[], b, seed: number, amp: number, n = 9) => {
         let d = `M${a[0].toFixed(0)} ${a[1].toFixed(0)}`;
         const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
         for (let i = 1; i < n; i++) {

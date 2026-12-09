@@ -15,14 +15,14 @@ export function ArcadeScene(W, H, opts) {
         : { sky: ["#05010f", "#1a0638", "#4a0c5e", "#c8205e"], neb: ["255,42,140", "120,60,255", "5,200,232"], floor: ["#1a0332", "#0c011e", "#040008"],
             far: ["#2a0a4a", "#1c0636", "#120424"], near: ["#1a0532", "#120326", "#0a0118"], edge: "255,42,109", edge2: "5,217,232", grid: "255,42,109", road: "#0a0216",
             city: ["#14042a", "#0c021c"], win: ["#ffd26a", "#5af0ff", "#ff6ad0"], palm: "#07010f", rimA: "#ff2a8a", rimB: "#05d9e8", sun: ["#ffe66d", "#ff9b42", "#ff2a6d"], glow: "255,70,130" };
-    let hz, sunR, skyImg, sunImg, farImg, cityImg, nearImg, palmImg, bigPalm, clouds = [], stars = [], motes = [], shooting = [], rows = [], beacons = [];
+    let hz: number, sunR: number, skyImg, sunImg, farImg, cityImg, nearImg, palmImg, bigPalm, clouds = [], stars = [], motes = [], shooting = [], rows = [], beacons = [];
     let ufo = null, nextUfo = preview ? 1e9 : U.rand(8, 16), nextShoot = preview ? 1e9 : 3;
     const M = 60;
-    function paint(w, h, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
+    function paint(w: number, h: number, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
 
     // low-poly mountains: a ridge of peaks and valleys, each slope a pair of facets lit by the sun in the middle,
     // a thin wireframe over the facets and a neon line along the ridge
-    function mountains(seed, maxH, cols, gap, lineA) {
+    function mountains(seed: number, maxH: number, cols: string[], gap: number, lineA: number) {
         const R = U.rng(seed), LW = W + M * 2, pts = [];
         let x = -20;
         while (x < LW + 40) {
@@ -36,7 +36,7 @@ export function ArcadeScene(W, H, opts) {
                 const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], b0 = x0 + (R() - 0.5) * 20, b1 = x1 + (R() - 0.5) * 20;
                 const towardSun = (y1 < y0) === (x1 < sunX), near = 1 - Math.min(1, Math.abs((x0 + x1) / 2 - sunX) / (W * 0.6));
                 const lit = towardSun ? 0.55 + near * 0.45 : 0.15 + near * 0.15;
-                const tri = (a, b, c, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.closePath(); g.fill(); };
+                const tri = (a, b, c, col: string) => { g.fillStyle = col; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.closePath(); g.fill(); };
                 const shadeA = lit > 0.5 ? cols[0] : cols[1], shadeB = lit > 0.5 ? cols[1] : cols[2];
                 tri([x0, y0], [x1, y1], [b0, hz + 2], shadeA);
                 tri([x1, y1], [b1, hz + 2], [b0, hz + 2], shadeB);
@@ -59,7 +59,7 @@ export function ArcadeScene(W, H, opts) {
             }
         });
     }
-    function palmShape(g, h, rim) {                                       // a palm, base at (0,0): ringed trunk, ten fronds
+    function palmShape(g, h: number, rim: boolean) {                                       // a palm, base at (0,0): ringed trunk, ten fronds
         const lean = h * 0.22, tx = lean, ty = -h;
         g.fillStyle = P.palm;
         g.beginPath(); g.moveTo(-h * 0.035, 0);
@@ -148,7 +148,7 @@ export function ArcadeScene(W, H, opts) {
         for (let i = 0; i < 9; i++) for (const side of [-1, 1]) rows.push({ z: 1.2 + i * 1.6 + (side > 0 ? 0.8 : 0), side });
         clouds = day ? Array.from({ length: preview ? 3 : 6 }, () => {
             const cw = 6 + Math.floor(R() * 6), px = Math.round(4 + R() * 4), img = paint((cw + 2) * px, 6 * px, g => {
-                const hump = i => Math.round(1 + Math.sin((i / cw) * Math.PI) * 2.6 + (R() - 0.5));
+                const hump = (i: number) => Math.round(1 + Math.sin((i / cw) * Math.PI) * 2.6 + (R() - 0.5));
                 for (let i = 0; i < cw; i++) { const hgt = hump(i); for (let j = 0; j < hgt + 1; j++) { const y = 5 - j - 1; g.fillStyle = j === 0 ? "#e2c8ff" : j === hgt ? "#ffffff" : "#fbf4ff"; g.fillRect((i + 1) * px, y * px, px, px); } }
                 g.fillStyle = "#c8b0f0"; g.fillRect(px, 5 * px, cw * px, px * 0.6);
             });

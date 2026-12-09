@@ -8,7 +8,7 @@
 //   and another burying acorns. Night: a harvest moon, stars, the trees in silhouette with a rim of moonlight,
 //   fog, fireflies, an owl blinking in the hollow.
 //   SquirrelScene(W, H, opts, kit): kit = { leafPath, drawSquirrel } from squirrel.js
-export function SquirrelScene(W, H, opts, kit) {
+export function SquirrelScene(W: number, H: number, opts, kit) {
     const night = opts.theme === "dark", preview = !!opts.preview, TAU = Math.PI * 2, M = 50;
     const LEAVES = ["#d9531e", "#f2a03d", "#b8321a", "#e8c547", "#c7702a", "#9c3d1c"];
     const P = night
@@ -17,20 +17,20 @@ export function SquirrelScene(W, H, opts, kit) {
     let skyImg, farImg, midImg, oakImg, frontImg, branch = [], leaves = [], motes = [], flies = [], stars = [], dirt = [], rays = [];
     let geese = null, nextGeese = preview ? 1e9 : U.rand(4, 10), digger = null, nextDigger = preview ? 1e9 : U.rand(5, 10), runner = null, nextRunner = preview ? 1e9 : U.rand(3, 8);
     let owlNext = 3, owlBlink = 0, gust = 0, gustLeft = 0, nextGust = 10, sun = null;
-    function paint(w, h, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
+    function paint(w: number, h: number, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
     // blends two "#rrggbb" colours; remembered, because the leaves and specks ask for the same few blends thousands of times
     const mixed = new Map(), rgbOf = new Map();
-    const rgb = c => { let v = rgbOf.get(c); if (!v) rgbOf.set(c, v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))); return v; };
-    const mix = (a, b, t) => {
+    const rgb = (c: string) => { let v = rgbOf.get(c); if (!v) rgbOf.set(c, v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))); return v; };
+    const mix = (a: string, b: string, t: number) => {
         const q = Math.round(t * 64), key = a + b + q;
         let v = mixed.get(key);
-        if (!v) { const pa = rgb(a), pb = rgb(b); mixed.set(key, v = "#" + pa.map((x, i) => Math.round(x + (pb[i] - x) * q / 64).toString(16).padStart(2, "0")).join("")); }
+        if (!v) { const pa = rgb(a), pb = rgb(b); mixed.set(key, v = "#" + pa.map((x: number, i: number) => Math.round(x + (pb[i] - x) * q / 64).toString(16).padStart(2, "0")).join("")); }
         return v;
     };
     const k = () => (preview ? 0.5 : U.clamp(Math.min(W, H) / 900, 0.6, 1.15));
 
     // a canopy built of leaves: a dark mass, then leaf dabs lit on the sun's side (top right) and in shade below
-    function canopy(g, cx, cy, rx, ry, R, fade, dabs) {
+    function canopy(g: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number, R, fade: number, dabs: number) {
         const blobs = Array.from({ length: 7 }, () => [cx + (R() - 0.5) * rx * 1.2, cy + (R() - 0.5) * ry, rx * (0.35 + R() * 0.3)]);
         g.fillStyle = mix(mix(P.leaf[4], night ? "#0a0814" : "#5a1a10", 0.3), night ? "#2a2240" : "#e8c8a8", fade * 0.8);
         for (const [x, y, r] of blobs) { g.beginPath(); g.ellipse(x, y, r * 0.72, r * 0.58, 0, 0, TAU); g.fill(); }
@@ -45,7 +45,7 @@ export function SquirrelScene(W, H, opts, kit) {
         }
         if (night) { g.strokeStyle = `rgba(${P.rim},.12)`; g.lineWidth = 1.5; for (const [x, y, r] of blobs) { g.beginPath(); g.arc(x, y, r * 0.95, -0.9, 0.1); g.stroke(); } }
     }
-    function trunk(g, x, base, h, w, R, fade) {
+    function trunk(g: CanvasRenderingContext2D, x: number, base: number, h: number, w: number, R: () => number, fade: number) {
         const tg = g.createLinearGradient(x - w, 0, x + w, 0);
         tg.addColorStop(0, mix(P.trunk[1], night ? "#2a2240" : "#e8c8a8", fade)); tg.addColorStop(0.65, mix(P.trunk[0], night ? "#2a2240" : "#e8c8a8", fade)); tg.addColorStop(1, mix(P.trunk[1], night ? "#2a2240" : "#e8c8a8", fade));
         g.fillStyle = tg; g.beginPath(); g.moveTo(x - w * 1.4, base); g.quadraticCurveTo(x - w, base - h * 0.1, x - w * 0.8, base - h); g.lineTo(x + w * 0.8, base - h); g.quadraticCurveTo(x + w, base - h * 0.1, x + w * 1.4, base); g.fill();
@@ -54,7 +54,7 @@ export function SquirrelScene(W, H, opts, kit) {
     // A few canopies are painted once per depth and size and then stamped (flipped and stretched a little) for every
     // tree: painting thousands of leaves for each tree made the scene slow to build.
     const crowns = new Map();
-    function crown(g, cx, cy, rx, ry, R, fade, dabs) {
+    function crown(g: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number, R, fade: number, dabs: number) {
         const key = `${fade}|${Math.round(Math.log(rx) / Math.log(1.25))}|${R() < 0.5 ? 0 : 1}`;
         let c = crowns.get(key);
         if (!c) {
@@ -66,7 +66,7 @@ export function SquirrelScene(W, H, opts, kit) {
         const flip = R() < 0.5 ? -1 : 1, sx = rx * 2.6 / c.width * (0.9 + R() * 0.2), sy = ry * 2.4 / c.height * (0.9 + R() * 0.2);
         g.save(); g.translate(cx, cy); g.scale(flip * sx, sy); g.drawImage(c, -c.width / 2, -c.height / 2); g.restore();
     }
-    function tree(g, x, base, h, R, fade, dabs) {
+    function tree(g: CanvasRenderingContext2D, x: number, base: number, h: number, R, fade: number, dabs: number) {
         const w = h * 0.045;
         trunk(g, x, base, h * 0.62, w, R, fade);
         g.strokeStyle = mix(P.trunk[0], night ? "#2a2240" : "#e8c8a8", fade); g.lineCap = "round";
@@ -77,7 +77,7 @@ export function SquirrelScene(W, H, opts, kit) {
     function setup() {
         const R = U.rng(3131), s = k(), LW = W + M * 2, GY = H * 0.68;
         sun = { x: W * 0.74, y: H * (night ? 0.24 : 0.32), r: Math.min(W, H) * (night ? 0.07 : 0.055) };
-        skyImg = paint(W, H, g => {
+        skyImg = paint(W, H, (g: CanvasRenderingContext2D) => {
             const sg = g.createLinearGradient(0, 0, 0, GY);
             P.sky.forEach((c, i) => sg.addColorStop(i / (P.sky.length - 1), c));
             g.fillStyle = sg; g.fillRect(0, 0, W, H);
@@ -99,9 +99,9 @@ export function SquirrelScene(W, H, opts, kit) {
             }
         });
         // far: hills stippled with autumn woods, mist in the valley
-        farImg = paint(LW, H, g => {
+        farImg = paint(LW, H, (g: CanvasRenderingContext2D) => {
             for (const [base, amp, f, ph, col, fade] of [[GY - H * 0.12, H * 0.08, 0.004, 0.5, P.hill[0], 0.55], [GY - H * 0.06, H * 0.07, 0.006, 2.2, P.hill[1], 0.35]] as any[]) {
-                const top = x => base - Math.sin(x * f + ph) * amp - Math.sin(x * f * 2.6) * amp * 0.25;
+                const top = (x: number) => base - Math.sin(x * f + ph) * amp - Math.sin(x * f * 2.6) * amp * 0.25;
                 g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= LW; x += 8) g.lineTo(x, top(x)); g.lineTo(LW, H); g.fill();
                 for (let i = 0; i < (preview ? 900 : 6000); i++) {
                     const x = R() * LW, y = top(x) + Math.pow(R(), 1.5) * H * 0.12, r = (0.8 + R() * 1.6) * s;
@@ -112,7 +112,7 @@ export function SquirrelScene(W, H, opts, kit) {
             }
         });
         // mid: trees at two depths with a gap where the path runs off, the forest floor, the props
-        midImg = paint(LW, H, g => {
+        midImg = paint(LW, H, (g: CanvasRenderingContext2D) => {
             for (let i = 0; i < (preview ? 6 : 14); i++) { const x = R() * LW; if (Math.abs(x - M - W * 0.52) < W * 0.09) continue; tree(g, x, GY - H * 0.02, H * (0.22 + R() * 0.08), R, 0.42, 500); }
             const fg = g.createLinearGradient(0, GY - H * 0.03, 0, H); fg.addColorStop(0, mix(P.floor[0], night ? "#2a2240" : "#e8c0a0", 0.3)); fg.addColorStop(0.3, P.floor[0]); fg.addColorStop(1, P.floor[1]);
             g.fillStyle = fg; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= LW; x += 10) g.lineTo(x, GY - H * 0.025 + Math.sin(x * 0.01) * 3); g.lineTo(LW, H); g.fill();
@@ -153,14 +153,14 @@ export function SquirrelScene(W, H, opts, kit) {
                 const fx = M + (R() < 0.5 ? R() * W * 0.3 : W * (0.7 + R() * 0.3)), fy = GY + H * (0.06 + R() * 0.2), fl = (30 + R() * 30) * s;
                 for (let f = 0; f < 5; f++) { const a = -Math.PI / 2 + (f - 2) * 0.45; g.strokeStyle = night ? "#3a2a1a" : (f % 2 ? "#b8762a" : "#c88a3a"); g.lineWidth = 1.4; g.beginPath(); g.moveTo(fx, fy); g.quadraticCurveTo(fx + Math.cos(a) * fl * 0.6, fy + Math.sin(a) * fl * 0.7 - 6, fx + Math.cos(a) * fl, fy + Math.sin(a) * fl * 0.6 + 10); g.stroke(); for (let q = 2; q < 9; q++) { const u = q / 9, px = fx + Math.cos(a) * fl * u, py = fy + Math.sin(a) * fl * u * 0.75 + u * u * 8; g.beginPath(); g.moveTo(px, py); g.lineTo(px + 5 * (1 - u) * s, py + 4); g.moveTo(px, py); g.lineTo(px - 5 * (1 - u) * s, py + 4); g.stroke(); } }
             }
-            const toad = (x, y, sz) => { g.fillStyle = night ? "#c8c0b0" : "#f4efe4"; g.fillRect(x - sz * 0.18, y - sz * 0.9, sz * 0.36, sz * 0.9); const cg = g.createRadialGradient(x - sz * 0.2, y - sz * 1.1, 0, x, y - sz, sz * 0.7); cg.addColorStop(0, night ? "#a84040" : "#ff5a3a"); cg.addColorStop(1, night ? "#5a1a1a" : "#b8201a"); g.fillStyle = cg; g.beginPath(); g.ellipse(x, y - sz * 0.9, sz * 0.62, sz * 0.38, 0, Math.PI, TAU); g.fill(); g.fillStyle = "#ffffff"; for (const [dx, dy] of [[-0.3, -1.05], [0.1, -1.15], [0.35, -0.98], [-0.05, -0.98]]) { g.beginPath(); g.arc(x + dx * sz, y + dy * sz, sz * 0.06, 0, TAU); g.fill(); } };
+            const toad = (x: number, y: number, sz: number) => { g.fillStyle = night ? "#c8c0b0" : "#f4efe4"; g.fillRect(x - sz * 0.18, y - sz * 0.9, sz * 0.36, sz * 0.9); const cg = g.createRadialGradient(x - sz * 0.2, y - sz * 1.1, 0, x, y - sz, sz * 0.7); cg.addColorStop(0, night ? "#a84040" : "#ff5a3a"); cg.addColorStop(1, night ? "#5a1a1a" : "#b8201a"); g.fillStyle = cg; g.beginPath(); g.ellipse(x, y - sz * 0.9, sz * 0.62, sz * 0.38, 0, Math.PI, TAU); g.fill(); g.fillStyle = "#ffffff"; for (const [dx, dy] of [[-0.3, -1.05], [0.1, -1.15], [0.35, -0.98], [-0.05, -0.98]]) { g.beginPath(); g.arc(x + dx * sz, y + dy * sz, sz * 0.06, 0, TAU); g.fill(); } };
             for (const [x, y, sz] of [[0.3, 0.86, 26], [0.33, 0.88, 18], [0.68, 0.9, 22], [0.12, 0.93, 30]]) toad(M + W * x, H * y, sz * s);
             for (let i = 0; i < 5; i++) { const x = M + W * (0.62 + R() * 0.08), y = H * (0.82 + R() * 0.05), sz = (8 + R() * 6) * s; g.fillStyle = night ? "#8a6a3a" : "#f0a830"; g.beginPath(); g.moveTo(x - sz * 0.2, y); g.lineTo(x - sz * 0.6, y - sz); g.quadraticCurveTo(x, y - sz * 1.3, x + sz * 0.6, y - sz); g.lineTo(x + sz * 0.2, y); g.fill(); }
             const dv = g.createRadialGradient(M + W / 2, H * 0.6, H * 0.3, M + W / 2, H * 0.6, H * 0.9); dv.addColorStop(0, "rgba(0,0,0,0)"); dv.addColorStop(1, `rgba(0,0,0,${night ? 0.4 : 0.2})`);
             g.fillStyle = dv; g.fillRect(0, GY - H * 0.1, LW, H);
         });
         // the great oak on the left: ridged bark, roots, the hollow, a branch reaching over the top with its leaves
-        oakImg = paint(LW, H, g => {
+        oakImg = paint(LW, H, (g: CanvasRenderingContext2D) => {
             const ox = M + W * 0.05, ow = Math.max(60, W * 0.065);
             const tg = g.createLinearGradient(ox - ow, 0, ox + ow, 0); tg.addColorStop(0, P.trunk[1]); tg.addColorStop(0.6, P.trunk[0]); tg.addColorStop(1, mix(P.trunk[0], "#ffffff", night ? 0.05 : 0.15));
             g.fillStyle = tg;
@@ -183,7 +183,7 @@ export function SquirrelScene(W, H, opts, kit) {
             canopy(g, ox, H * 0.02, ow * 3, H * 0.12, R, 0, 900);
             canopy(g, M + W * 1.0, H * 0.02, W * 0.16, H * 0.14, R, 0, 1100);
         });
-        rays = night ? null : paint(W, H, g => {                                       // shafts of light from the sun through the gap
+        rays = night ? null : paint(W, H, (g: CanvasRenderingContext2D) => {                                       // shafts of light from the sun through the gap
             const sx = sun.x, sy = sun.y, len = Math.hypot(W, H);
             for (let i = 0; i < (preview ? 3 : 7); i++) {
                 const a = Math.PI * (0.62 + R() * 0.28), w = 0.012 + R() * 0.03, al = 0.05 + R() * 0.03;
@@ -201,8 +201,8 @@ export function SquirrelScene(W, H, opts, kit) {
     setup();
 
     return {
-        resize(w, h) { W = w; H = h; setup(); },
-        draw(g, t, dt, inp) {
+        resize(w: number, h: number) { W = w; H = h; setup(); },
+        draw(g, t: number, dt: number, inp) {
             const px = inp.px || 0, GY = H * 0.68;
             nextGust -= dt;
             if (nextGust <= 0 && gustLeft <= 0) { gustLeft = 3; nextGust = U.rand(16, 28); }

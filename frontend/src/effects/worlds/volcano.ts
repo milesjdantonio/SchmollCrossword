@@ -196,8 +196,8 @@ export function startWorldVolcano() {
     // ---------------------------------------------------------------------------------------------
     // Sounds: marimba and steel drum notes, bongos and a big (soft) rumble
     // ---------------------------------------------------------------------------------------------
-    const marimba = (t, n, v = 0.08) => { tone({ t, f: midi(n), type: "sine", d: 0.35, v }); tone({ t, f: midi(n) * 4, type: "sine", d: 0.05, v: v * 0.3 }); };
-    const steel = (t, n, v = 0.06) => { tone({ t, f: midi(n), type: "sine", d: 0.6, v }); tone({ t, f: midi(n) * 2.01, type: "sine", d: 0.4, v: v * 0.4 }); tone({ t, f: midi(n) * 3.02, type: "triangle", d: 0.2, v: v * 0.15 }); };
+    const marimba = (t: number, n: number, v = 0.08) => { tone({ t, f: midi(n), type: "sine", d: 0.35, v }); tone({ t, f: midi(n) * 4, type: "sine", d: 0.05, v: v * 0.3 }); };
+    const steel = (t: number, n: number, v = 0.06) => { tone({ t, f: midi(n), type: "sine", d: 0.6, v }); tone({ t, f: midi(n) * 2.01, type: "sine", d: 0.4, v: v * 0.4 }); tone({ t, f: midi(n) * 3.02, type: "triangle", d: 0.2, v: v * 0.15 }); };
     const sounds = {
         type: () => tone({ f: U.pick([200, 230, 260]), f2: 140, type: "sine", d: 0.09, v: 0.16 }),
         erase: () => tone({ f: 160, f2: 110, type: "sine", d: 0.08, v: 0.12 }),

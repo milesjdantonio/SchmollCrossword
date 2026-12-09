@@ -5,27 +5,27 @@
 // poppies, lavender, dandelion clocks) swaying in the front, with butterflies, bees, birds and drifting seeds.
 // Night: the same land under the moon and a band of stars, a lit window, mist in the dips and fireflies.
 // Everything that doesn't move is painted once into layers; the frame lays them down with a little parallax.
-export function GardenScene(W, H, opts) {
+export function GardenScene(W: number, H: number, opts) {
     const night = opts.theme === "dark", preview = !!opts.preview, TAU = Math.PI * 2;
     const P = night
         ? { sky: ["#060d24", "#14214a", "#2d3a68", "#4a4a78"], haze: "rgba(120,130,190,", far: ["#2a3560", "#222c52"], fieldA: ["#1c3a2e", "#1a3428", "#22402f", "#2a3a2a", "#1e3326"], hedge: "#0f2419", tree: ["#11281c", "#1b3b28", "#2a5236"], near: ["#173322", "#1d3d29"], front: ["#123020", "#1a3d27", "#0e2618"], path: "#3a3a46", water: ["#1a2a52", "#2a3b6a"], house: ["#6b6b80", "#4a3a48"], light: "rgba(150,170,255," }
         : { sky: ["#3f8fd8", "#7fc0ef", "#bfe3f6", "#fbefd2"], haze: "rgba(255,244,222,", far: ["#8fb3cc", "#a3c3d5"], fieldA: ["#a9d47a", "#c9dc7a", "#8cc469", "#d9c46a", "#9ccf6f"], hedge: "#4d8a3c", tree: ["#3f7a34", "#5a9a44", "#86c060"], near: ["#7cbf58", "#93cc68"], front: ["#4f9a3d", "#6cba54", "#3f8a34"], path: "#e3cf9e", water: ["#7fc0ef", "#bfe3f6"], house: ["#f6efe2", "#c8503c"], light: "rgba(255,246,210," };
-    let layers = null, sky = null, clouds = [], shades = [], shadeImg = null, rays = null, groups = [], litBlades = [], blades = [], blooms = [], motes = [], seeds = [], stars = [], birds = [], flies = [], bees = [];
+    let layers = null, sky: CanvasGradient = null, clouds = [], shades = [], shadeImg = null, rays = null, groups = [], litBlades = [], blades = [], blooms = [], motes = [], seeds = [], stars = [], birds = [], flies = [], bees = [];
     let nextBirds = preview ? 999 : 6, nextFly = preview ? 999 : 2;
     let mill = null, house = null, pond = null;
     const k = () => (preview ? 0.55 : W < 700 ? 0.75 : 1);
     const M = 40;                                                   // a margin either side for the parallax
 
     // ---- the land: hill curves for each depth ----
-    const ridge = (x, base, amp, f1, f2, ph) => base + Math.sin(x * f1 + ph) * amp + Math.sin(x * f2 + ph * 2.3) * amp * 0.45 + Math.sin(x * f2 * 2.7 + ph) * amp * 0.12;
-    function farY(x) { return ridge(x, H * 0.5, H * 0.045, 0.0032, 0.011, 1.7); }
-    function midY(x) { return ridge(x, H * 0.6, H * 0.05, 0.0021, 0.0063, 0.4); }
-    function nearY(x) { return ridge(x, H * 0.76, H * 0.05, 0.0017, 0.0051, 2.9); }
+    const ridge = (x: number, base: number, amp: number, f1: number, f2: number, ph: number) => base + Math.sin(x * f1 + ph) * amp + Math.sin(x * f2 + ph * 2.3) * amp * 0.45 + Math.sin(x * f2 * 2.7 + ph) * amp * 0.12;
+    function farY(x: number) { return ridge(x, H * 0.5, H * 0.045, 0.0032, 0.011, 1.7); }
+    function midY(x: number) { return ridge(x, H * 0.6, H * 0.05, 0.0021, 0.0063, 0.4); }
+    function nearY(x: number) { return ridge(x, H * 0.76, H * 0.05, 0.0017, 0.0051, 2.9); }
 
-    const mixC = (a, b, t) => { const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
-    function paint(w, h, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
+    const mixC = (a: string, b: string, t: number) => { const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+    function paint(w: number, h: number, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
     // a soft round canopy, shaded: dark underneath, lit from the upper left, a rim of light
-    function canopy(g, x, y, r, cols, R) {
+    function canopy(g: CanvasRenderingContext2D, x: number, y: number, r: number, cols: string[], R) {
         g.fillStyle = cols[0];
         g.beginPath(); g.ellipse(x, y + r * 0.25, r * 1.05, r * 0.85, 0, 0, TAU); g.fill();
         for (let i = 0; i < 6; i++) { const a = R() * TAU, d = R() * r * 0.45; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7, r * (0.45 + R() * 0.25), 0, TAU); g.fill(); }
@@ -39,8 +39,8 @@ export function GardenScene(W, H, opts) {
     function setup() {
         const R = U.rng(31337), LW = W + M * 2;
         // the far hills: blue with distance, a tree line along the top, haze over them
-        const far = paint(LW, H, g => {
-            const top = x => farY(x - M);
+        const far = paint(LW, H, (g: CanvasRenderingContext2D) => {
+            const top = (x: number) => farY(x - M);
             g.fillStyle = P.far[0];
             g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= LW; x += 8) g.lineTo(x, top(x)); g.lineTo(LW, H); g.fill();
             g.fillStyle = P.far[1];
@@ -50,8 +50,8 @@ export function GardenScene(W, H, opts) {
             g.fillStyle = hz; g.fillRect(0, H * 0.4, LW, H * 0.3);
         });
         // the fields: patches between the mid hill's top and the near hill, crop rows, hedgerows, trees, a lane
-        const mid = paint(LW, H, g => {
-            const top = x => midY(x - M);
+        const mid = paint(LW, H, (g: CanvasRenderingContext2D) => {
+            const top = (x: number) => midY(x - M);
             g.fillStyle = P.fieldA[0];
             g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= LW; x += 8) g.lineTo(x, top(x)); g.lineTo(LW, H); g.fill();
             // patches: vertical-ish strips between wandering borders, each its own crop with rows
@@ -75,7 +75,7 @@ export function GardenScene(W, H, opts) {
             // field edges: a faint darker seam where two crops meet, and hedgerows running along the hill's contours
             g.strokeStyle = night ? "rgba(0,0,0,.25)" : "rgba(60,90,30,.28)"; g.lineWidth = 1.5;
             for (const [bx, lean] of borders) { g.beginPath(); g.moveTo(bx, top(bx)); g.lineTo(bx + lean, H); g.stroke(); }
-            const hedge = (yOff, from, to) => {
+            const hedge = (yOff: number, from: number, to: number) => {
                 for (let x = from; x < to; x += 3 + R() * 3) {
                     const y = top(x) + yOff + Math.sin(x * 0.02) * 4, r = 2.4 + (yOff / H) * 14 + R() * 1.6;
                     g.fillStyle = mixC(P.hedge, "#000000", 0.3); g.beginPath(); g.arc(x, y + r * 0.35, r, 0, TAU); g.fill();
@@ -127,8 +127,8 @@ export function GardenScene(W, H, opts) {
             g.fillStyle = night ? "#2a2030" : "#6a4a3a"; g.fillRect(m.x - m.s * 0.1, m.y - m.s * 0.42, m.s * 0.2, m.s * 0.42);
         });
         // the near hill: lush, a lit crest, wildflower specks
-        const near = paint(LW, H, g => {
-            const top = x => nearY(x - M);
+        const near = paint(LW, H, (g: CanvasRenderingContext2D) => {
+            const top = (x: number) => nearY(x - M);
             const ng = g.createLinearGradient(0, H * 0.7, 0, H);
             ng.addColorStop(0, P.near[1]); ng.addColorStop(1, P.near[0]);
             g.fillStyle = ng;
@@ -155,7 +155,7 @@ export function GardenScene(W, H, opts) {
         // clouds: each a heap of shaded puffs, lit on top, a grey underside
         clouds = Array.from({ length: preview ? 3 : 7 }, () => {
             const cw = 220 + R() * 220, ch = cw * 0.5, pad = ch * 0.5;
-            const c = paint(cw + pad * 2, ch + pad * 2, g => {
+            const c = paint(cw + pad * 2, ch + pad * 2, (g: CanvasRenderingContext2D) => {
                 g.translate(pad, pad);
                 const base = ch * 0.78, puffs = [];
                 for (let i = 0; i < 26; i++) {                       // a domed heap: big puffs in the middle, small at the ends
@@ -187,7 +187,7 @@ export function GardenScene(W, H, opts) {
             return { x: R() * W, y: U.lerp(0.02, 0.26, R()) * H, s: U.lerp(0.55, 1.1, R()) * (preview ? 0.5 : 1), sp: U.lerp(4, 11, R()), img: c };
         });
         // shadows of clouds sliding over the land (by day)
-        shadeImg = paint(256, 256, g => { const sg = g.createRadialGradient(128, 128, 0, 128, 128, 128); sg.addColorStop(0, "rgba(30,60,40,.11)"); sg.addColorStop(0.6, "rgba(30,60,40,.06)"); sg.addColorStop(1, "rgba(30,60,40,0)"); g.fillStyle = sg; g.fillRect(0, 0, 256, 256); });
+        shadeImg = paint(256, 256, (g: CanvasRenderingContext2D) => { const sg = g.createRadialGradient(128, 128, 0, 128, 128, 128); sg.addColorStop(0, "rgba(30,60,40,.11)"); sg.addColorStop(0.6, "rgba(30,60,40,.06)"); sg.addColorStop(1, "rgba(30,60,40,0)"); g.fillStyle = sg; g.fillRect(0, 0, 256, 256); });
         shades = night ? [] : Array.from({ length: preview ? 0 : 3 }, () => ({ x: R() * W, y: H * U.lerp(0.64, 0.86, R()), rx: U.lerp(220, 380, R()), ry: U.lerp(40, 70, R()), sp: U.lerp(5, 10, R()) }));
         // the front: grass blades in three tones with a lit edge, and wildflowers of five kinds
         const n = Math.round(W / (preview ? 5 : 3.2));
@@ -205,7 +205,7 @@ export function GardenScene(W, H, opts) {
     }
     setup();
 
-    function butterfly(g, f, t) {
+    function butterfly(g: CanvasRenderingContext2D, f, t: number) {
         const flap = Math.abs(Math.sin(t * 13 + f.ph)) * 0.85 + 0.15;
         g.save(); g.translate(f.x, f.y); g.scale(f.vx > 0 ? 1 : -1, 1); g.rotate(Math.sin(t * 3 + f.ph) * 0.15);
         for (const side of [-1, 1]) {
@@ -225,7 +225,7 @@ export function GardenScene(W, H, opts) {
         g.strokeStyle = "#3a2f2a"; g.lineWidth = 0.7; g.beginPath(); g.moveTo(0, -6); g.quadraticCurveTo(-2, -11, -4, -12); g.moveTo(0, -6); g.quadraticCurveTo(2, -11, 4, -12); g.stroke();
         g.restore();
     }
-    function bee(g, b, t) {
+    function bee(g: CanvasRenderingContext2D, b, t: number) {
         g.save(); g.translate(b.x, b.y);
         const fl = Math.abs(Math.sin(t * 40));
         g.fillStyle = "rgba(230,245,255,.75)"; g.beginPath(); g.ellipse(-1, -4, 3, 4.5 * fl + 0.5, -0.4, 0, TAU); g.ellipse(2, -4, 3, 4.5 * fl + 0.5, 0.4, 0, TAU); g.fill();
@@ -233,7 +233,7 @@ export function GardenScene(W, H, opts) {
         g.fillStyle = "#2b2b33"; g.fillRect(-1.6, -3.4, 1.4, 6.8); g.fillRect(1.4, -3.2, 1.3, 6.4); g.beginPath(); g.arc(-4.6, 0, 2, 0, TAU); g.fill();
         g.restore();
     }
-    function flower(g, f, x, y, t) {
+    function flower(g: CanvasRenderingContext2D, f, x: number, y: number, t: number) {
         const r = f.r;
         if (f.kind === "lavender") {
             g.fillStyle = night ? "#6a68a8" : "#9b7ad8";
@@ -264,8 +264,8 @@ export function GardenScene(W, H, opts) {
     }
 
     return {
-        resize(w, h) { W = w; H = h; setup(); },
-        draw(g, t, dt, inp) {
+        resize(w: number, h: number) { W = w; H = h; setup(); },
+        draw(g: CanvasRenderingContext2D, t: number, dt: number, inp) {
             if (!sky) {
                 sky = g.createLinearGradient(0, 0, 0, H * 0.62);
                 P.sky.forEach((c, i) => sky.addColorStop(i / (P.sky.length - 1), c));

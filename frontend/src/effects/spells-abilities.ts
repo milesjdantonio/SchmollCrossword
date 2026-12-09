@@ -7,18 +7,18 @@
 export function startSpellsAbilities() {
     const K = Spells.kit, { add, wait, rect, mid, rnd, jag, stroke, bolt, glow, splat, vine, vortex, letterGhosts, leave } = K;
     const TAU = Math.PI * 2;
-    const pick = list => list[Math.floor(Math.random() * list.length)];
-    const $ = sel => document.querySelector(sel);
-    const lerp = (a, b, k) => a + (b - a) * k;
-    const ease = k => 1 - Math.pow(1 - k, 3);
+    const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)];
+    const $ = (sel: string) => document.querySelector(sel);
+    const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+    const ease = (k: number) => 1 - Math.pow(1 - k, 3);
     const portrait = () => $(".bp-portrait") || $(".boss-panel");
     const bossBoard = () => $(".bp-board-wrap") || $(".boss-panel");
     const myBoard = () => $("#board");
     const pts = c => (c.cells.length ? c.cells.filter(x => x.el).map(x => mid(x.el)) : []);
-    const cellsOf = sel => [...document.querySelectorAll(sel)];
+    const cellsOf = (sel: string) => [...document.querySelectorAll(sel)];
 
     // ---- a scene with a real time step (dt), for things that move by physics ----
-    function sim(life, fn) { add({ life, prev: 0, draw(ctx, k, t) { const dt = Math.min(0.05, t - this.prev); this.prev = t; fn(ctx, dt, t, k); } }); }
+    function sim(life: number, fn) { add({ life, prev: 0, draw(ctx, k, t) { const dt = Math.min(0.05, t - this.prev); this.prev = t; fn(ctx, dt, t, k); } }); }
 
     // ---- particles: little things with velocity, gravity, drag, spin and a shape ----
     //   shapes: dot glow streak drop leaf petal flake star square crumb ring coin heart text ember bubble
@@ -44,7 +44,7 @@ export function startSpellsAbilities() {
     // show a darker back as they flip, coins spin with a rim and a glint, bubbles have a rainbow rim, dots are shaded.
     const A = () => FX.art;
     let rimGrad = null;
-    function halo0(ctx, r, color, a = 1) {                  // a glow centred where the particle is (lighter blend)
+    function halo0(ctx, r: number, color, a = 1) {                  // a glow centred where the particle is (lighter blend)
         if (r < 0.8) return;
         const op = ctx.globalCompositeOperation, ga = ctx.globalAlpha;
         ctx.globalCompositeOperation = "lighter";
@@ -53,8 +53,8 @@ export function startSpellsAbilities() {
         ctx.globalCompositeOperation = op;
         ctx.globalAlpha = ga;
     }
-    const shade = (p, key, k) => p[key] || (p[key] = A().tint(p.color, k));
-    function draw(ctx, p, a, s) {
+    const shade = (p, key: string, k: number) => p[key] || (p[key] = A().tint(p.color, k));
+    function draw(ctx, p, a: number, s: number) {
         if (s <= 0.05 || a <= 0.005) return;
         ctx.save();
         ctx.globalAlpha = Math.max(0, a);
@@ -164,7 +164,7 @@ export function startSpellsAbilities() {
         ctx.restore();
     }
     // n particles from a point (or from a spread around it)
-    function spray(at, n, o) {
+    function spray(at, n: number, o) {
         const list = [];
         for (let i = 0; i < (K.lite() ? Math.ceil(n / 2) : n); i++) {
             const a = (o.angle ?? rnd(0, TAU)) + rnd(-(o.spread ?? Math.PI), o.spread ?? Math.PI), v = rnd(...(o.speed || [80, 260]));
@@ -200,11 +200,11 @@ export function startSpellsAbilities() {
             setTimeout(resolve, life * 1000);
         });
     }
-    const flash = (color, ms = 220, o = 0.4) => FX.flash(color, ms, o);
+    const flash = (color: string, ms = 220, o = 0.4) => FX.flash(color, ms, o);
     const tone = (o) => Sound.tone({ ...o, boss: true });         // (at the ability's level: Sound.bossLevel)
 
     // ---- drawn props ----
-    function drawEraser(ctx, x, y, ang) {
+    function drawEraser(ctx, x: number, y: number, ang: number) {
         const u = Spells.unit();
         ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(u, u);
         ctx.fillStyle = "#ff9fb4"; ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2.5;
@@ -213,7 +213,7 @@ export function startSpellsAbilities() {
         ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(-30, -12, 30, 5);
         ctx.restore();
     }
-    function drawBottle(ctx, x, y, ang) {
+    function drawBottle(ctx, x, y: number, ang: number) {
         const u = Spells.unit();
         ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(u, u); ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2.5;
         ctx.fillStyle = "#1d1a2e"; ctx.beginPath(); ctx.roundRect(-16, -14, 32, 34, 7); ctx.fill(); ctx.stroke();
@@ -221,7 +221,7 @@ export function startSpellsAbilities() {
         ctx.fillStyle = "#f6ecd2"; ctx.fillRect(-11, -2, 22, 12); ctx.fillStyle = "#2b2233"; ctx.font = "900 8px sans-serif"; ctx.textAlign = "center"; ctx.fillText("INK", 0, 7);
         ctx.restore();
     }
-    function drawAcorn(ctx, x, y, s, rot) {
+    function drawAcorn(ctx, x, y: number, s: number, rot: number) {
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2;
         ctx.fillStyle = "#b5732e"; ctx.beginPath(); ctx.ellipse(0, s * 0.25, s * 0.75, s * 0.9, 0, 0, TAU); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#6b4219"; ctx.beginPath(); ctx.ellipse(0, -s * 0.35, s * 0.95, s * 0.5, 0, Math.PI, TAU); ctx.lineTo(s * 0.95, -s * 0.35); ctx.fill(); ctx.stroke();
@@ -229,19 +229,19 @@ export function startSpellsAbilities() {
         ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.ellipse(-s * 0.3, s * 0.1, s * 0.15, s * 0.35, 0.3, 0, TAU); ctx.fill();
         ctx.restore();
     }
-    function drawSnowball(ctx, x, y, s, rot) {
+    function drawSnowball(ctx, x, y, s: number, rot: number) {
         const g = ctx.createRadialGradient(x - s * 0.3, y - s * 0.3, 0, x, y, s); g.addColorStop(0, "#fff"); g.addColorStop(0.7, "#eef7ff"); g.addColorStop(1, "#b9d8ef");
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, s, 0, TAU); ctx.fill();
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = "rgba(150,190,220,.5)"; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(Math.cos(i * 1.7) * s * 0.5, Math.sin(i * 1.7) * s * 0.5, s * 0.12, 0, TAU); ctx.fill(); } ctx.restore();
     }
-    function drawPie(ctx, x, y, s, rot) {
+    function drawPie(ctx, x, y, s: number, rot: number) {
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2;
         ctx.fillStyle = "#d9a35c"; ctx.beginPath(); ctx.ellipse(0, 4, s, s * 0.45, 0, 0, TAU); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#fffaf0"; ctx.beginPath(); for (let i = 0; i <= 12; i++) { const a = Math.PI + i / 12 * Math.PI; ctx.lineTo(Math.cos(a) * s * 0.95, Math.sin(a) * s * 0.75 - (i % 2 ? 6 : 0)); } ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#e2283c"; ctx.beginPath(); ctx.arc(0, -s * 0.6, s * 0.16, 0, TAU); ctx.fill();
         ctx.restore();
     }
-    function drawGumdrop(ctx, x, y, w, h, wob, color) {
+    function drawGumdrop(ctx, x: number, y: number, w: number, h: number, wob: number, color: string) {
         ctx.save(); ctx.translate(x, y); ctx.scale(1 + wob, 1 - wob);
         const g = ctx.createLinearGradient(0, -h, 0, 0); g.addColorStop(0, "rgba(255,255,255,.55)"); g.addColorStop(0.25, color); g.addColorStop(1, color);
         ctx.fillStyle = g; ctx.globalAlpha *= 0.55; ctx.beginPath(); ctx.moveTo(-w, 0); ctx.bezierCurveTo(-w, -h * 1.2, w, -h * 1.2, w, 0); ctx.closePath(); ctx.fill();
@@ -888,7 +888,7 @@ export function startSpellsAbilities() {
     // ---- Volcano Island ----
     // Hot Streak: flames race around the edge of your board and keep licking upward, embers flying off
     D("hot", async c => {
-        const b = rect(myBoard()), per = 2 * (b.width + b.height), at = s => { s = ((s % per) + per) % per; if (s < b.width) return [b.left + s, b.top]; s -= b.width; if (s < b.height) return [b.right, b.top + s]; s -= b.height; if (s < b.width) return [b.right - s, b.bottom]; return [b.left, b.bottom - (s - b.width)]; };
+        const b = rect(myBoard()), per = 2 * (b.width + b.height), at = (s: number) => { s = ((s % per) + per) % per; if (s < b.width) return [b.left + s, b.top]; s -= b.width; if (s < b.height) return [b.right, b.top + s]; s -= b.height; if (s < b.width) return [b.right - s, b.bottom]; return [b.left, b.bottom - (s - b.width)]; };
         add({ life: 2, draw(ctx, k, t) {
             const run = Math.min(1, k * 1.6), fade = k > 0.8 ? (1 - k) / 0.2 : 1;
             ctx.globalAlpha = fade; ctx.globalCompositeOperation = "lighter";
@@ -994,7 +994,7 @@ export function startSpellsAbilities() {
     // The Celestial Rift
     // =========================================================================================
     // a five-pointed star of gold with an ink edge, solid over whatever it lands on
-    function goldStar(ctx, x, y, r, rot, alpha = 1) {
+    function goldStar(ctx, x, y, r: number, rot: number, alpha = 1) {
         ctx.save(); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.shadowBlur = 0;
         ctx.beginPath(); for (let i = 0; i < 10; i++) { const q = (i / 10) * TAU - TAU / 4, k = i % 2 ? r * 0.46 : r; ctx.lineTo(Math.cos(q) * k, Math.sin(q) * k); } ctx.closePath();
         const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.05, 0, 0, r * 1.1); g.addColorStop(0, "#fffbea"); g.addColorStop(0.45, "#ffd35c"); g.addColorStop(1, "#d98a12");

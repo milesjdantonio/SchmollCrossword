@@ -62,7 +62,7 @@ export function startWorldSnow() {
             frosts = new Map();
         }
 
-        function crystal(r, c, grow) {
+        function crystal(r: number, c: number, grow: boolean) {
             const kind = Math.floor(rnd(r, c, 3) * ARMS.length);
             const [ox, oy] = [[0.8, 0.22], [0.8, 0.78], [0.21, 0.79]][Math.floor(rnd(r, c, 4) * 3)];
             const x = c + ox + (rnd(r, c, 5) - 0.5) * 0.06, y = r + oy + (rnd(r, c, 6) - 0.5) * 0.06, s = 0.1 + rnd(r, c, 7) * 0.05;
@@ -74,7 +74,7 @@ export function startWorldSnow() {
         }
 
         // feathery frost along a finished word: on the bottom edge of an across word, the right edge of a down word
-        function frost(entry, cells, grow) {
+        function frost(entry, cells, grow: boolean) {
             const across = entry.direction === "across", [r0, c0] = cells[0], len = cells.length, steps = len * 7;
             const gEl = U.svg("g", { class: "sn-frost" + (grow ? " grow" : "") }, gFrost);
             const pts = [];
@@ -372,14 +372,14 @@ export function startWorldSnow() {
     // ---------------------------------------------------------------------------------------------
     // Sounds: crunchy snow, sleigh bells and icy chimes
     // ---------------------------------------------------------------------------------------------
-    function bells(t0, n, v, spread = 0.06) {
+    function bells(t0: number, n: number, v: number, spread = 0.06) {
         for (let i = 0; i < n; i++) {
             const t = t0 + i * spread + Math.random() * spread * 0.4;
             tone({ t, f: U.rand(2400, 4200), type: "triangle", d: 0.14, v });
             tone({ t, f: U.rand(5200, 6800), type: "sine", d: 0.08, v: v * 0.5 });
         }
     }
-    const chime = (t, notes, v = 0.045, step = 0.07) => notes.forEach((n, i) => tone({ t: t + i * step, f: midi(n), type: "sine", d: 0.9, v, echo: 0.45 }));
+    const chime = (t: number, notes: number[], v = 0.045, step = 0.07) => notes.forEach((n, i) => tone({ t: t + i * step, f: midi(n), type: "sine", d: 0.9, v, echo: 0.45 }));
     const sounds = {
         type: () => { noise({ type: "bandpass", f: U.rand(1600, 2800), q: 0.8, d: 0.07, v: 0.09 }); if (Math.random() < 0.35) tone({ f: U.rand(2600, 3400), type: "sine", d: 0.1, v: 0.018, echo: 0.3 }); },
         erase: () => noise({ type: "lowpass", f: 2400, f2: 600, d: 0.14, v: 0.08 }),

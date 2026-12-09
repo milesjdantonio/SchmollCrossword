@@ -39,7 +39,7 @@ export function startWorlds() {
     }
 
     // a 1x1 canvas for warming scenes up: they draw into it, so their particles move on without anything being painted
-    let scratchCtx = null;
+    let scratchCtx: CanvasRenderingContext2D = null;
     const scratch = () => { if (!scratchCtx) { const c = document.createElement("canvas"); c.width = c.height = 1; scratchCtx = c.getContext("2d"); } scratchCtx.setTransform(1, 0, 0, 1, 0, 0); return scratchCtx; };
 
     function use(id, { force = false } = {}) {
@@ -254,7 +254,7 @@ export function startWorlds() {
             marks = new Map();
             words = new Map();
         }
-        function addMark(r, c, grow) {
+        function addMark(r: number, c: number, grow: boolean) {
             const [ox, oy] = corners[Math.floor(rnd(r, c, 2) * corners.length)];
             const x = c + ox + (rnd(r, c, 3) - 0.5) * 0.05, y = r + oy + (rnd(r, c, 4) - 0.5) * 0.05, rot = (rnd(r, c, 5) - 0.5) * 40;
             const outer = U.svg("g", { transform: `translate(${x.toFixed(3)} ${y.toFixed(3)}) rotate(${rot.toFixed(1)})`, class: "deco-mark" + (grow ? " pop" : "") }, gM);
@@ -316,7 +316,7 @@ export function startWorlds() {
 
     // Shared touches for the scenes' particles: glow() is a soft light round something (the cached sprite from fx.js, much cheaper than a shadow
     // blur), glint() a cross-shaped sparkle for the brightest stars, sparks and crystals at the top of a twinkle.
-    function glow(g, x, y, r, color, a = 1) {
+    function glow(g, x, y, r: number, color: string, a = 1) {
         if (r < 1 || a <= 0.01) return;
         const op = g.globalCompositeOperation, ga = g.globalAlpha;
         g.globalCompositeOperation = "lighter";
@@ -325,7 +325,7 @@ export function startWorlds() {
         g.globalCompositeOperation = op;
         g.globalAlpha = ga;
     }
-    function glint(g, x, y, len, a = 1, color = "#ffffff") {
+    function glint(g, x, y, len: number, a = 1, color = "#ffffff") {
         if (a <= 0.02 || len < 1) return;
         const op = g.globalCompositeOperation, ga = g.globalAlpha, w = Math.max(0.5, len * 0.09);
         g.globalCompositeOperation = "lighter";

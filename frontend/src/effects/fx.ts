@@ -171,7 +171,7 @@ export function startFx() {
                 particleRenderer = null;
             }
         }
-        let bad = null;
+        let bad: Set<unknown> = null;
         for (const p of parts) {
             g.save();
             try { drawParticle(p); } catch (err) { (bad = bad || new Set()).add(p); }
@@ -190,7 +190,7 @@ export function startFx() {
     // a scaly cap, bubbles with a rainbow rim that pop into droplets, 8-bit pixels with lit and shadowed edges.
     const colorCache = new Map(), probe = document.createElement("canvas").getContext("2d");
     // any CSS colour (a name, #hex, rgb(), rgba()) as [r, g, b, a]
-    function rgba(color) {
+    function rgba(color: string) {
         let v = colorCache.get(color);
         if (v) return v;
         if (colorCache.size > 800) colorCache.clear();
@@ -204,12 +204,12 @@ export function startFx() {
     }
     const css = (v, a = v[3]) => `rgba(${v[0] | 0},${v[1] | 0},${v[2] | 0},${a})`;
     // a colour made lighter (k > 0, toward white) or darker (k < 0, toward black)
-    function tint(color, k) {
+    function tint(color, k: number) {
         const v = rgba(color);
         return css(k >= 0 ? [v[0] + (255 - v[0]) * k, v[1] + (255 - v[1]) * k, v[2] + (255 - v[2]) * k] : [v[0] * (1 + k), v[1] * (1 + k), v[2] * (1 + k)], v[3]);
     }
     const sprites = new Map();
-    function sprite(key, size, paint) {
+    function sprite(key: string, size: number, paint) {
         let s = sprites.get(key);
         if (s) return s;
         if (sprites.size > 400) sprites.clear();
@@ -220,7 +220,7 @@ export function startFx() {
         return s;
     }
     // a soft glow: the colour fading out to nothing (fading to the same colour, so there's no dark fringe)
-    const haloSprite = color => sprite("h" + color, 64, (c, n) => {
+    const haloSprite = (color: string) => sprite("h" + color, 64, (c, n) => {
         const v = rgba(color), gr = c.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
         gr.addColorStop(0, css(v, 0.95)); gr.addColorStop(0.2, css(v, 0.6)); gr.addColorStop(0.5, css(v, 0.18)); gr.addColorStop(1, css(v, 0));
         c.fillStyle = gr;
@@ -238,7 +238,7 @@ export function startFx() {
     // stars, snowflakes and acorns look the same all the way through their flight (they only turn and grow), so each
     // is drawn once per colour into a sprite and then just placed: far cheaper than drawing their paths every frame.
     // The sprite is 4 particle-radii across (a radius is 16 of its 64 px), with room for the glow.
-    function starPath(c, x, y, r, rot, points = 5, inner = 0.45) {
+    function starPath(c, x: number, y: number, r: number, rot: number, points = 5, inner = 0.45) {
         c.beginPath();
         for (let i = 0; i < points * 2; i++) {
             const rr = i % 2 ? r * inner : r, a = rot + (i / (points * 2)) * Math.PI * 2 - Math.PI / 2;
@@ -304,7 +304,7 @@ export function startFx() {
         c.fillRect(-s * 0.08, -s * 0.8, s * 0.16, s * 0.26);
     });
     // place a sprite (4 radii across) at x, y, turned by rot, for a particle of radius r
-    function place(img, x, y, r, rot) {
+    function place(img, x, y, r: number, rot) {
         const c = Math.cos(rot), sn = Math.sin(rot);
         g.setTransform(c * dpr, sn * dpr, -sn * dpr, c * dpr, x * dpr, y * dpr);
         g.drawImage(img, -r * 2, -r * 2, r * 4, r * 4);
@@ -331,7 +331,7 @@ export function startFx() {
         c.shadowOffsetY = 3;
         c.fillText(text, n / 2, n / 2);
     });
-    function halo(x, y, r, color, a) {
+    function halo(x, y, r: number, color, a: number) {
         if (a <= 0.01 || r < 1) return;
         const op = g.globalCompositeOperation, ga = g.globalAlpha;
         g.globalCompositeOperation = "lighter";
@@ -341,7 +341,7 @@ export function startFx() {
         g.globalAlpha = ga;
     }
     // a cross-shaped glint (two thin diamonds), like light catching something shiny
-    function flare(x, y, len, a) {
+    function flare(x, y, len: number, a: number) {
         if (a <= 0.02) return;
         const op = g.globalCompositeOperation, ga = g.globalAlpha, w = len * 0.09;
         g.globalCompositeOperation = "lighter";
@@ -390,7 +390,7 @@ export function startFx() {
         g.closePath();
     }
     // a fading trail along where it's been: a thin line from the oldest point, a thicker one over the newest half
-    function drawTrail(p, s, a) {
+    function drawTrail(p, s: number, a: number) {
         const t = p.tr, n = t.length / 2, mid = Math.floor(n / 2);
         g.lineCap = "round";
         g.lineJoin = "round";
@@ -562,7 +562,7 @@ export function startFx() {
                 else g.drawImage(ballSprite(p.color), p.x - s, p.y - s, s * 2, s * 2);
         }
     }
-    const range = (r, d) => (Array.isArray(r) ? U.rand(r[0], r[1]) : r ?? d);
+    const range = (r, d: number) => (Array.isArray(r) ? U.rand(r[0], r[1]) : r ?? d);
 
     // burst({ x, y, n, colors, shape, speed:[a,b], angle, spread, gravity, life:[a,b], size:[a,b], trail, ... })
     function burst(o) {
@@ -755,7 +755,7 @@ export function startFx() {
         if (U.motion() === "still") { onCovered && onCovered(); return Promise.resolve(); }
         const IN = 0.5, HOLD = 0.12, OUT = 0.55;
         const css = getComputedStyle(document.documentElement);
-        const col = name => css.getPropertyValue(name).trim() || "#000";
+        const col = (name: string) => css.getPropertyValue(name).trim() || "#000";
         const C = { bg: col("--bg"), accent: col("--accent"), accent2: col("--accent-2"), ink: col("--ink"), surface: col("--surface-solid") };
         const cells = [], leaves = [], streaks = [], flakes = [];
         // leaf colors: the wall, two inner shades, the vein, and the tumbling edge leaves
@@ -767,7 +767,7 @@ export function startFx() {
         for (let i = 0; i < 160; i++) leaves.push({ y: U.rand(-0.1, 1.1), x: Math.random(), off: U.rand(-0.35, 0.35), r: U.rand(26, 70), rot: U.rand(0, 6.28), spin: U.rand(-2.5, 2.5), c: P.edge[i % 5] });
         for (let i = 0; i < 280; i++) flakes.push({ x: Math.random(), y: Math.random(), sp: U.rand(0.6, 1.8), r: U.rand(1, 4.5), ph: Math.random() * 6.28 });
         // a pointed leaf with a center vein
-        const leaf = (c, x, y, r, rot, fill) => {
+        const leaf = (c, x: number, y: number, r: number, rot: number, fill: string) => {
             c.save();
             c.translate(x, y);
             c.rotate(rot);
@@ -1164,7 +1164,7 @@ export function startFx() {
                     } else if (style === "knothole") {
                         // the old oak closes over: a ragged hole in rings of bark shrinks to nothing, spores drifting
                         const R = Math.hypot(W, H) / 2 * 1.08, cx = W / 2, cy = H / 2;
-                        const hole = (r, ph) => { for (let i = 36; i >= 0; i--) { const a = i / 36 * Math.PI * 2, j = 1 + 0.07 * Math.sin(a * 5 + ph) + 0.04 * Math.sin(a * 11 - ph), q = r * j; c[i === 36 ? "moveTo" : "lineTo"](cx + Math.cos(a) * q, cy + Math.sin(a) * q * 0.86); } c.closePath(); };
+                        const hole = (r: number, ph: number) => { for (let i = 36; i >= 0; i--) { const a = i / 36 * Math.PI * 2, j = 1 + 0.07 * Math.sin(a * 5 + ph) + 0.04 * Math.sin(a * 11 - ph), q = r * j; c[i === 36 ? "moveTo" : "lineTo"](cx + Math.cos(a) * q, cy + Math.sin(a) * q * 0.86); } c.closePath(); };
                         const rings = ["#7a4c24", "#5e381a", "#46280f", "#2c180a"];
                         rings.forEach((col, i) => {
                             const open = R * 1.3 * (1 - Math.min(1, k * (1.34 - i * 0.11)));

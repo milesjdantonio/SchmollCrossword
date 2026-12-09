@@ -10,7 +10,7 @@
 //   The eruption (link.eruption(): seconds since it began, or -1): thick ash, the crater flaring, a lava
 //   fountain, the rivers pouring down the slope (by day as well), the sky going orange.
 //   VolcanoScene(W, H, opts, link): link = { crater: {x, y} (set here: the crater on screen), eruption(), done() }
-export function VolcanoScene(W, H, opts, link) {
+export function VolcanoScene(W: number, H: number, opts, link) {
     const night = opts.theme === "dark", preview = !!opts.preview, TAU = Math.PI * 2, M = 40;
     const P = night
         ? { sky: ["#0c0618", "#22102e", "#4a163a", "#8a2a34"], sun: "#ffd8c8", haze: "rgba(150,60,90,", sea: ["#5a2a44", "#2a1230", "#1a0c22", "#1e1430", "#24203a"],
@@ -22,23 +22,23 @@ export function VolcanoScene(W, H, opts, link) {
     const s0 = () => (preview ? 0.45 : U.clamp(Math.min(W, H) / 900, 0.6, 1.15));
     // blends two "#rrggbb" colours; remembered, because the leaves and specks ask for the same few blends thousands of times
     const mixed = new Map(), rgbOf = new Map();
-    const rgb = c => { let v = rgbOf.get(c); if (!v) rgbOf.set(c, v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))); return v; };
-    const mix = (a, b, t) => {
+    const rgb = (c: string) => { let v = rgbOf.get(c); if (!v) rgbOf.set(c, v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))); return v; };
+    const mix = (a: string, b: string, t: number) => {
         const q = Math.round(t * 64), key = a + b + q;
         let v = mixed.get(key);
-        if (!v) { const pa = rgb(a), pb = rgb(b); mixed.set(key, v = "#" + pa.map((x, i) => Math.round(x + (pb[i] - x) * q / 64).toString(16).padStart(2, "0")).join("")); }
+        if (!v) { const pa = rgb(a), pb = rgb(b); mixed.set(key, v = "#" + pa.map((x: number, i: number) => Math.round(x + (pb[i] - x) * q / 64).toString(16).padStart(2, "0")).join("")); }
         return v;
     };
-    function paint(w, h, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
+    function paint(w: number, h: number, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
     // Thousands of specks and strokes grouped by colour (and line width) into one path each, then filled or stroked
     // once per group: setting a colour per speck was most of the time it took to build the scene.
     function batch() {
         const fills = new Map(), strokes = new Map();
-        const at = (m, key) => { let p = m.get(key); if (!p) m.set(key, p = new Path2D()); return p; };
+        const at = (m, key: string) => { let p = m.get(key); if (!p) m.set(key, p = new Path2D()); return p; };
         return {
-            rect(col, x, y, w, h) { at(fills, col).rect(x, y, w, h); },
-            curve(col, lw, x, y, cx, cy, ex, ey) { const p = at(strokes, col + "|" + lw.toFixed(1)); p.moveTo(x, y); p.quadraticCurveTo(cx, cy, ex, ey); },
-            flush(g) {
+            rect(col: string, x: number, y: number, w: number, h: number) { at(fills, col).rect(x, y, w, h); },
+            curve(col: string, lw: number, x: number, y: number, cx: number, cy: number, ex: number, ey: number) { const p = at(strokes, col + "|" + lw.toFixed(1)); p.moveTo(x, y); p.quadraticCurveTo(cx, cy, ex, ey); },
+            flush(g: CanvasRenderingContext2D) {
                 for (const [col, p] of fills) { g.fillStyle = col; g.fill(p); }
                 for (const [key, p] of strokes) { const i = key.lastIndexOf("|"); g.strokeStyle = key.slice(0, i); g.lineWidth = +key.slice(i + 1); g.stroke(p); }
                 fills.clear(); strokes.clear();
@@ -46,20 +46,20 @@ export function VolcanoScene(W, H, opts, link) {
         };
     }
 
-    let HZ, V, skyImg, islandImg, lavaImg, frontImg, palms = [], clouds = [], puffs: any = {}, stars = [], foam = [];
+    let HZ: number, V, skyImg, islandImg, lavaImg, frontImg, palms = [], clouds = [], puffs: any = {}, stars = [], foam = [];
     let smoke = [], fountain = [], embers = [], bombs = [], gulls = [], crab = null, dolphin = null, canoe = null, sail = null;
     let nextGull = preview ? 1e9 : 4, nextDolphin = preview ? 1e9 : 9, nextBomb = 3;
 
     // ---- the shape of things ----
-    const shoreY = x => H * 0.79 - Math.sin(x * 0.0032 + 0.6) * H * 0.025 - Math.sin(x * 0.011) * H * 0.006;
-    function profile(u) {                                         // the cone's top edge at u (-1..1 across its base)
+    const shoreY = (x: number) => H * 0.79 - Math.sin(x * 0.0032 + 0.6) * H * 0.025 - Math.sin(x * 0.011) * H * 0.006;
+    function profile(u: number) {                                         // the cone's top edge at u (-1..1 across its base)
         const a = Math.abs(u), cr = V.cr / V.half;
         if (a < cr) return V.top + Math.sin((a / cr) * Math.PI) * 3 * V.s + (u > 0 ? 4 * V.s * (a / cr) : 0);
         const t = (a - cr) / (1 - cr);
         const rough = (Math.sin(u * 37) * 0.5 + Math.sin(u * 91 + 1) * 0.3) * 4 * V.s * (1 - t);
         return V.top + (u > 0 ? 6 * V.s : 0) + (V.base - V.top) * (1 - Math.pow(1 - t, 2.25)) + rough;
     }
-    function canopy(g, x, y, r, cols, R, lit = true) {          // a crown of leaves: dark under, dabs of mid green, lit tips
+    function canopy(g: CanvasRenderingContext2D, x: number, y: number, r: number, cols, R: () => number, lit = true) {          // a crown of leaves: dark under, dabs of mid green, lit tips
         g.fillStyle = mix(cols[0], "#000000", 0.25);
         g.beginPath(); g.ellipse(x, y + r * 0.25, r, r * 0.7, 0, 0, TAU); g.fill();
         for (let i = 0; i < 9; i++) {
@@ -75,14 +75,14 @@ export function VolcanoScene(W, H, opts, link) {
     }
     // The jungle has thousands of crowns: a few are painted once per palette and stamped at each one's size
     const stamps = new Map(), RR = 32;
-    function crown(g, x, y, r, cols, R, lit) {
+    function crown(g: CanvasRenderingContext2D, x: number, y: number, r: number, cols, R, lit: boolean) {
         const key = cols.join() + lit + Math.floor(R() * 6);
         let c = stamps.get(key);
         if (!c) c = stamps.set(key, paint(RR * 2.4, RR * 2, sg => canopy(sg, RR * 1.2, RR * 0.8, RR, cols, R, lit))).get(key);
         const k = r / RR;
         g.drawImage(c, x - RR * 1.2 * k, y - RR * 0.8 * k, c.width * k, c.height * k);
     }
-    function palmCrown(g, x, y, r, R, cols) {                      // a little palm on the far island
+    function palmCrown(g: CanvasRenderingContext2D, x: number, y: number, r: number, R, cols) {                      // a little palm on the far island
         g.strokeStyle = cols[0]; g.lineWidth = Math.max(1, r * 0.12); g.lineCap = "round";
         g.beginPath(); g.moveTo(x, y + r * 2.2); g.quadraticCurveTo(x + r * 0.3, y + r, x, y); g.stroke();
         for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * 0.55, l = r * (0.9 + R() * 0.3); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * 0.6, y + Math.sin(a) * l * 0.6 - r * 0.2, x + Math.cos(a) * l, y + Math.sin(a) * l + l * 0.5); g.stroke(); }
@@ -95,7 +95,7 @@ export function VolcanoScene(W, H, opts, link) {
         V = { x: W * 0.6 + M, top: H * 0.16, base: HZ + H * 0.02, half, cr: half * 0.085, s };
 
         // ---- the sky: gradient, sun or moon, high streaks, stars, the haze at the horizon ----
-        skyImg = paint(W, H, g => {
+        skyImg = paint(W, H, (g: CanvasRenderingContext2D) => {
             const sg = g.createLinearGradient(0, 0, 0, HZ);
             P.sky.forEach((c, i) => sg.addColorStop(i / (P.sky.length - 1), c));
             g.fillStyle = sg; g.fillRect(0, 0, W, H);
@@ -135,7 +135,7 @@ export function VolcanoScene(W, H, opts, link) {
         });
 
         // ---- the volcano ----
-        const cone = paint(LW, H, g => {
+        const cone = paint(LW, H, (g: CanvasRenderingContext2D) => {
             const { x: vx, top, base, half: hw } = V;
             g.beginPath(); g.moveTo(vx - hw, base + 4); for (let i = 0; i <= 160; i++) { const u = -1 + (2 * i) / 160; g.lineTo(vx + u * hw, profile(u)); } g.lineTo(vx + hw, base + 4); g.closePath();
             const bg = g.createLinearGradient(0, top, 0, base);
@@ -204,7 +204,7 @@ export function VolcanoScene(W, H, opts, link) {
         });
 
         // ---- the island: the sea, islets, the volcano's reflection, the volcano, its foothills and beach ----
-        islandImg = paint(LW, H, g => {
+        islandImg = paint(LW, H, (g: CanvasRenderingContext2D) => {
             const sg = g.createLinearGradient(0, HZ, 0, H);
             sg.addColorStop(0, P.sea[0]); sg.addColorStop(0.08, P.sea[1]); sg.addColorStop(0.45, P.sea[2]); sg.addColorStop(0.8, P.sea[3]); sg.addColorStop(1, P.sea[4]);
             g.fillStyle = sg; g.fillRect(0, HZ, LW, H - HZ);
@@ -230,7 +230,7 @@ export function VolcanoScene(W, H, opts, link) {
             g.drawImage(cone, 0, 0);
             // the foothills: three jungle ridges, hazier further back, a few palms standing up
             const { x: vx, half: hw } = V, fb = HZ + H * 0.045;
-            const hill = (x, row) => fb - H * (0.055 - row * 0.018) - Math.sin(x * 0.009 + row * 2) * H * 0.012 - Math.max(0, 1 - Math.abs(x - vx) / (hw * 1.3)) * H * 0.03;
+            const hill = (x: number, row: number) => fb - H * (0.055 - row * 0.018) - Math.sin(x * 0.009 + row * 2) * H * 0.012 - Math.max(0, 1 - Math.abs(x - vx) / (hw * 1.3)) * H * 0.03;
             const x0 = vx - hw * 1.32, x1 = vx + hw * 1.28;
             for (let row = 0; row < 3; row++) {
                 const fade = [0.35, 0.15, 0][row], cols = P.jungle.map(c => mix(c, night ? "#2a1a30" : "#9ac0c8", fade));
@@ -251,14 +251,14 @@ export function VolcanoScene(W, H, opts, link) {
         });
 
         // ---- the lava rivers (lit at night, poured out by the eruption): down the gullies into the jungle ----
-        lavaImg = paint(LW, H, g => {
+        lavaImg = paint(LW, H, (g: CanvasRenderingContext2D) => {
             const { x: vx, top, base, half: hw } = V;
             V.rivers = [];
             for (const [u0, drift, reach] of [[-0.5, -0.38, 0.86], [0.08, 0.06, 0.78], [0.55, 0.5, 0.92]]) {
                 const pts = [], y0 = profile(u0 * V.cr / hw) + 2;
                 for (let i = 0; i <= 40; i++) { const t = i / 40; pts.push([vx + u0 * V.cr + drift * hw * Math.pow(t, 1.15) + Math.sin(t * 9 + u0 * 5) * 6 * s * t + (R() - 0.5) * 2 * t, y0 + (base - top) * reach * t]); }
                 V.rivers.push(pts);
-                const stroke = (w, c, a) => { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); pts.forEach(([px, py], i) => g[i ? "lineTo" : "moveTo"](px, py)); g.stroke(); };
+                const stroke = (w: number, c: string, a: number) => { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); pts.forEach(([px, py], i) => g[i ? "lineTo" : "moveTo"](px, py)); g.stroke(); };
                 g.lineCap = "round"; g.lineJoin = "round";
                 g.save(); g.shadowColor = "#ff4a10"; g.shadowBlur = 26 * s; stroke(14 * s, "#ff3a10", 0.35); g.restore();
                 stroke(10 * s, "#4a1208", 0.95);                                       // the crust either side
@@ -276,8 +276,8 @@ export function VolcanoScene(W, H, opts, link) {
         });
 
         // ---- the front: shallows over sand and coral, the beach and its detail, the corner plants ----
-        frontImg = paint(LW, H, g => {
-            const sy = x => shoreY(x - M);
+        frontImg = paint(LW, H, (g: CanvasRenderingContext2D) => {
+            const sy = (x: number) => shoreY(x - M);
             const sh = g.createLinearGradient(0, H * 0.66, 0, H * 0.8);
             sh.addColorStop(0, night ? "rgba(60,40,70,0)" : "rgba(90,220,210,0)"); sh.addColorStop(1, night ? "rgba(70,50,80,.6)" : "rgba(120,230,214,.75)");
             g.fillStyle = sh; g.fillRect(0, H * 0.66, LW, H * 0.16);
@@ -342,7 +342,7 @@ export function VolcanoScene(W, H, opts, link) {
                 g.fillStyle = night ? "#1a1214" : "#6a5440"; g.beginPath(); g.ellipse(-dl * 0.1, 0, 4 * s, 2.5 * s, 0, 0, TAU); g.fill();
                 g.restore();
             }
-            const shell = (x, y, r, kind) => {                                              // scallops, a conch, a starfish
+            const shell = (x: number, y: number, r: number, kind: number) => {                                              // scallops, a conch, a starfish
                 g.fillStyle = "rgba(0,0,0,.18)"; g.beginPath(); g.ellipse(x + 2, y + r * 0.5, r, r * 0.3, 0, 0, TAU); g.fill();
                 if (kind === 0) {
                     const sg2 = g.createLinearGradient(x, y - r, x, y + r);
@@ -377,7 +377,7 @@ export function VolcanoScene(W, H, opts, link) {
                 for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(x - 9 * s + k, y - h - 12 * s + k * 4 * s); g.lineTo(x + 9 * s - k, y - h - 12 * s + k * 4 * s); g.stroke(); }
                 return { x, y: y - h - 16 * s, s };
             });
-            const monstera = (x0, y0, r, a) => { const leaf = paint(r * 3, r * 3, g => {
+            const monstera = (x0: number, y0: number, r: number, a: number) => { const leaf = paint(r * 3, r * 3, (g: CanvasRenderingContext2D) => {
                 g.save(); g.translate(r * 1.5, r * 1.5); g.rotate(a);
                 const lg2 = g.createLinearGradient(-r, -r, r, r);
                 lg2.addColorStop(0, night ? "#1a3024" : "#4aa83e"); lg2.addColorStop(1, night ? "#0a1610" : "#1f6a28");
@@ -396,7 +396,7 @@ export function VolcanoScene(W, H, opts, link) {
                 for (let k = 0; k < 6; k++) { const yy = -r * 0.62 + k * r * 0.3; g.beginPath(); g.moveTo(0, yy + r * 0.1); g.quadraticCurveTo(r * 0.3, yy, r * 0.6, yy - r * 0.02); g.moveTo(0, yy + r * 0.1); g.quadraticCurveTo(-r * 0.3, yy, -r * 0.6, yy - r * 0.02); g.stroke(); }
                 g.restore();
             }); g.drawImage(leaf, x0 - r * 1.5, y0 - r * 1.5); };
-            const hibiscus = (x, y, r, col) => {
+            const hibiscus = (x: number, y: number, r: number, col: string) => {
                 for (let p = 0; p < 5; p++) {
                     const a = (p / 5) * TAU - 0.3, px = x + Math.cos(a) * r * 0.5, py = y + Math.sin(a) * r * 0.5;
                     const pg = g.createRadialGradient(x, y, r * 0.1, px, py, r * 0.75);
@@ -410,7 +410,7 @@ export function VolcanoScene(W, H, opts, link) {
                 g.fillStyle = night ? "#a0702a" : "#ffb02a"; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(x + r * (0.7 + k * 0.04), y - r * (0.45 + k * 0.03) + (k % 2 ? 2 : -2), 1.6, 0, TAU); g.fill(); }
                 g.fillStyle = night ? "#7a1a2a" : "#e8203a"; for (let k = 0; k < 5; k++) { const a = k * 1.25; g.beginPath(); g.arc(x + r * 0.88 + Math.cos(a) * 2.6, y - r * 0.58 + Math.sin(a) * 2.6, 1.4, 0, TAU); g.fill(); }
             };
-            const fern = (x, y, l, a) => {
+            const fern = (x: number, y: number, l: number, a: number) => {
                 g.save(); g.translate(x, y); g.rotate(a);
                 g.strokeStyle = night ? "#11261c" : "#3f8a34"; g.lineWidth = 2; g.lineCap = "round";
                 g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l * 0.2, -l * 0.6, l * 0.5, -l); g.stroke();
@@ -431,7 +431,7 @@ export function VolcanoScene(W, H, opts, link) {
         palms = [[0.035, 1.02, 380, 0.22, 0.2], [0.115, 1.03, 300, 0.36, 1.4], [0.965, 1.02, 360, -0.24, 2.6], [0.885, 1.04, 270, -0.4, 0.8]].map(([x, y, h, lean, ph]) => {
             h *= s;
             const pw = h * 1.9, phh = h * 1.55, fx = pw / 2 - lean * h, fy = phh - 4;
-            const img = paint(pw, phh, g => {
+            const img = paint(pw, phh, (g: CanvasRenderingContext2D) => {
                 const tx = fx + lean * h, ty = fy - h;
                 for (let i = 0; i < 40; i++) {                                              // the trunk: rings, shaded round
                     const u = i / 40, u2 = (i + 1) / 40, w = (9 - u * 4) * s;
@@ -443,7 +443,7 @@ export function VolcanoScene(W, H, opts, link) {
                     g.beginPath(); g.moveTo(x1 - w, y1); g.quadraticCurveTo(x1, y1 + 2.5 * s, x1 + w, y1 - 1); g.stroke();
                     if (night) { g.strokeStyle = P.rim + "0.22)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x1 + w - 1, y1); g.lineTo(x2 + w - 1, y2); g.stroke(); }
                 }
-                const frond = (a, l, droop, col, dead) => {                                 // a rib, leaflets drooping either side
+                const frond = (a: number, l: number, droop: number, col, dead: boolean) => {                                 // a rib, leaflets drooping either side
                     const ex = tx + Math.cos(a) * l, ey = ty + Math.sin(a) * l + l * droop;
                     const cx = tx + Math.cos(a) * l * 0.5, cy = ty + Math.sin(a) * l * 0.5 - l * 0.12;
                     for (let j = 1; j <= 22; j++) {
@@ -472,7 +472,7 @@ export function VolcanoScene(W, H, opts, link) {
         // ---- clouds: heaps of shaded puffs, lit warm on top, a grey-blue belly ----
         clouds = night ? [] : Array.from({ length: preview ? 2 : 6 }, () => {
             const cw = 180 + R() * 220, ch = cw * 0.45, pad = ch * 0.5;
-            const img = paint(cw + pad * 2, ch + pad * 2, g => {
+            const img = paint(cw + pad * 2, ch + pad * 2, (g: CanvasRenderingContext2D) => {
                 g.translate(pad, pad);
                 const base = ch * 0.8, ps = [];
                 for (let i = 0; i < 22; i++) { const u = R(), hump = Math.sin(u * Math.PI); ps.push({ x: cw * (0.08 + u * 0.84), y: base - hump * ch * (0.22 + R() * 0.35), r: ch * (0.12 + hump * 0.22 + R() * 0.08) }); }
@@ -492,7 +492,7 @@ export function VolcanoScene(W, H, opts, link) {
             return { img, x: R() * W, y: H * U.lerp(0.02, 0.24, R()), s: U.lerp(0.55, 1.05, R()) * (preview ? 0.5 : 1), sp: U.lerp(3, 9, R()) };
         });
         // smoke puffs: textured sprites (day white, night lit red from below, ash for the eruption)
-        const puff = (light, dark, under) => paint(128, 128, g => {
+        const puff = (light: string, dark: string, under: string) => paint(128, 128, (g: CanvasRenderingContext2D) => {
             for (let i = 0; i < 9; i++) {
                 const a = R() * TAU, d = R() * 22, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d * 0.8, r = 26 + R() * 14;
                 const pg = g.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
@@ -515,8 +515,8 @@ export function VolcanoScene(W, H, opts, link) {
     setup();
 
     return {
-        resize(w, h) { W = w; H = h; setup(); },
-        draw(g, t, dt, inp) {
+        resize(w: number, h: number) { W = w; H = h; setup(); },
+        draw(g: CanvasRenderingContext2D, t: number, dt: number, inp) {
             const s = V.s, e = link.eruption();
             if (e > 10) link.done();
             const erupting = e >= 0, px = inp.px || 0;
@@ -579,7 +579,7 @@ export function VolcanoScene(W, H, opts, link) {
             for (const b of bombs) {
                 b.life -= dt; b.vy += 110 * s * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.trail.push([b.x, b.y]); if (b.trail.length > 14) b.trail.shift();
                 g.strokeStyle = night ? "rgba(80,40,50,.35)" : "rgba(80,70,70,.3)"; g.lineWidth = 2.5 * s; g.lineCap = "round";
-                g.beginPath(); b.trail.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](x, y)); g.stroke();
+                g.beginPath(); b.trail.forEach(([x, y], i: number) => g[i ? "lineTo" : "moveTo"](x, y)); g.stroke();
                 Worlds.glow(g, b.x, b.y, 9 * s, "#ff7a2a", Math.min(1, b.life)); g.fillStyle = "#fff0a0"; g.beginPath(); g.arc(b.x, b.y, 1.6 * s, 0, TAU); g.fill();
             }
             bombs = bombs.filter(b => b.life > 0 && b.y < V.base);
@@ -634,7 +634,7 @@ export function VolcanoScene(W, H, opts, link) {
                 g.fillStyle = night ? "#0c080a" : "#3a2a1a"; g.beginPath(); g.ellipse(x + 4 * k - st * 10 * k, y + 7 * k, 2 * k, 4 * k, -st * 0.4, 0, TAU); g.fill();
             }
             // the front, then the surf over its edge: a sheet that runs up and back, a lacy edge, a wave rolling in
-            const fx0 = -M - px * 16, LW = W + M * 2, lineAt = (x, off) => shoreY(x - M) + off;
+            const fx0 = -M - px * 16, LW = W + M * 2, lineAt = (x: number, off: number) => shoreY(x - M) + off;
             g.drawImage(frontImg, fx0, 0);
             const wash = 0.5 + 0.5 * Math.sin(t * 0.55), roll = (t * 0.11) % 1, reach = H * 0.006 + wash * H * 0.03;
             g.save(); g.translate(fx0, 0);

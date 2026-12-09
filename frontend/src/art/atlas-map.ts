@@ -21,12 +21,12 @@ export const AtlasMap = (() => {
     // When the list changes, the old picture stays up while the new one is painted)
     let picture = null, painting = false, shown = "", wanted = "", latest = null;
     const waiting = [];
-    function done(p, key) {
+    function done(p, key: string) {
         picture = p; shown = key; painting = false;
         if (wanted !== shown) return start();
         waiting.splice(0).forEach(fn => { try { fn(); } catch (err) { console.error(err); } });
     }
-    function inPage(regions, key) { try { done(AtlasPaint.paint({ W, H, SPOT, regions, scale: 1 }), key); } catch (err) { console.error("atlas map", err); painting = false; wanted = shown; } }
+    function inPage(regions, key: string) { try { done(AtlasPaint.paint({ W, H, SPOT, regions, scale: 1 }), key); } catch (err) { console.error("atlas map", err); painting = false; wanted = shown; } }
     function start() {
         if (painting || wanted === shown) return;
         const regions = latest, key = wanted;

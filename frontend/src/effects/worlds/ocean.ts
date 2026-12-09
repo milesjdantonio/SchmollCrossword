@@ -41,7 +41,7 @@ export function startWorldOcean() {
             gT = U.svg("g", {}, layer);
             items = new Map();
         }
-        function treasure(r, c, grow) {
+        function treasure(r: number, c: number, grow: boolean) {
             const kind = Math.floor(rnd(r, c, 1) * TREASURES.length);
             const [ox, oy] = [[0.8, 0.24], [0.8, 0.78], [0.22, 0.79]][Math.floor(rnd(r, c, 2) * 3)];
             const x = c + ox + (rnd(r, c, 3) - 0.5) * 0.05, y = r + oy + (rnd(r, c, 4) - 0.5) * 0.05, rot = (rnd(r, c, 5) - 0.5) * 50;
@@ -256,8 +256,8 @@ export function startWorldOcean() {
     // ---------------------------------------------------------------------------------------------
     // Sounds: bloops, harp glissandos, a whale's song
     // ---------------------------------------------------------------------------------------------
-    const bloop = (t, f, v = 0.1) => tone({ t, f, f2: f * 2.2, type: "sine", d: 0.12, v, a: 0.01 });
-    const harp = (t, notes, v = 0.045, step = 0.05) => notes.forEach((n, i) => tone({ t: t + i * step, f: midi(n), type: "triangle", d: 0.9, v, echo: 0.35 }));
+    const bloop = (t: number, f: number, v = 0.1) => tone({ t, f, f2: f * 2.2, type: "sine", d: 0.12, v, a: 0.01 });
+    const harp = (t: number, notes: number[], v = 0.045, step = 0.05) => notes.forEach((n, i) => tone({ t: t + i * step, f: midi(n), type: "triangle", d: 0.9, v, echo: 0.35 }));
     const sounds = {
         type: () => bloop(0, U.rand(280, 520), 0.09),
         erase: () => tone({ f: 500, f2: 200, type: "sine", d: 0.12, v: 0.07 }),

@@ -11,9 +11,9 @@ export function startSpellsSecret() {
     const board = () => rect(myBoard());
     const boardMid = () => mid(myBoard());
     const still = () => K.still();
-    const hold = s => new Promise(res => setTimeout(res, still() ? 0 : s * 1000));
+    const hold = (s: number) => new Promise(res => setTimeout(res, still() ? 0 : s * 1000));
     const size = () => (Game.state.puzzle ? Game.state.puzzle.size : 5);
-    const cellAt = (r, c) => Game.cellEl(r, c);
+    const cellAt = (r: number, c: number) => Game.cellEl(r, c);
     const idEls = keys => [...(keys || [])].map(k => { const [r, c] = String(k).split(",").map(Number); return cellAt(r, c); }).filter(Boolean);
     const word = () => cellsOf("#board .cell.in-word");
     const bossCells = () => cellsOf(".bp-cell");
@@ -21,7 +21,7 @@ export function startSpellsSecret() {
     const spots = (c, fallback) => { const p = pts(c); return p.length ? p : fallback(); };
 
     // ---- drawn props ----
-    function drawPinecone(ctx, x, y, s, rot) {
+    function drawPinecone(ctx, x, y, s: number, rot: number) {
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.strokeStyle = "#3a2410"; ctx.lineWidth = 1.5;
         for (let i = 0; i < 5; i++) for (let j = -i; j <= i; j += 2) {
             const yy = -s + i * s * 0.42, xx = j * s * 0.2;
@@ -31,7 +31,7 @@ export function startSpellsSecret() {
         ctx.fillStyle = "#5c8f3a"; ctx.fillRect(-1.5, -s * 1.35, 3, s * 0.3);
         ctx.restore();
     }
-    function drawTrident(ctx, x, y, s, rot) {
+    function drawTrident(ctx, x, y: number, s: number, rot) {
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
         const g = ctx.createLinearGradient(-s * 0.3, 0, s * 0.3, 0); g.addColorStop(0, "#c79a2e"); g.addColorStop(0.5, "#ffe9a3"); g.addColorStop(1, "#a87a1c");
         ctx.fillStyle = g; ctx.strokeStyle = "#5a3e0c"; ctx.lineWidth = 1.5;
@@ -42,7 +42,7 @@ export function startSpellsSecret() {
         }
         ctx.restore();
     }
-    function drawShell(ctx, x, y, s, rot) {
+    function drawShell(ctx, x: number, y, s: number, rot: number) {
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.strokeStyle = "#6b4a3a"; ctx.lineWidth = 1.4;
         ctx.fillStyle = "#e9d6c0"; ctx.beginPath(); ctx.moveTo(-s, s * 0.4); ctx.lineTo(0, -s * 0.9); ctx.lineTo(s, s * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#fff4e6"; ctx.beginPath(); ctx.ellipse(0, -s * 0.7, s * 0.22, s * 0.18, 0, 0, TAU); ctx.fill(); ctx.stroke();
@@ -50,14 +50,14 @@ export function startSpellsSecret() {
         for (const k of [-0.6, -0.2, 0.2, 0.6]) { ctx.beginPath(); ctx.moveTo(0, -s * 0.6); ctx.lineTo(k * s, s * 0.38); ctx.stroke(); }
         ctx.restore();
     }
-    function drawOyster(ctx, x, y, s, open) {
+    function drawOyster(ctx, x, y, s: number, open: number) {
         ctx.save(); ctx.translate(x, y); ctx.strokeStyle = "#3e3550"; ctx.lineWidth = 2;
         ctx.fillStyle = "#8f86a8"; ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.45, 0, 0, Math.PI); ctx.fill(); ctx.stroke();
         ctx.save(); ctx.rotate(-open * 0.9); ctx.fillStyle = "#a69dc0"; ctx.beginPath(); ctx.ellipse(s * 0.02, 0, s, s * 0.45, 0, Math.PI, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
         if (open > 0.2) { ctx.fillStyle = "#f4c7d6"; ctx.beginPath(); ctx.ellipse(0, 2, s * 0.8, s * 0.25, 0, 0, Math.PI); ctx.fill(); }
         ctx.restore();
     }
-    function drawHourglass(ctx, x, y, s, k) {
+    function drawHourglass(ctx, x: number, y: number, s: number, k: number) {
         ctx.save(); ctx.translate(x, y); ctx.strokeStyle = "#5a3e1c"; ctx.lineWidth = 2;
         ctx.fillStyle = "#8a5a2b"; ctx.fillRect(-s * 0.7, -s * 1.1, s * 1.4, s * 0.18); ctx.fillRect(-s * 0.7, s * 0.92, s * 1.4, s * 0.18);
         ctx.fillStyle = "rgba(220,240,255,.35)";
@@ -69,13 +69,13 @@ export function startSpellsSecret() {
         if (k < 0.98) ctx.fillRect(-1, 0, 2, s * 0.9 - s * 0.8 * bot);
         ctx.restore();
     }
-    function drawTumbleweed(ctx, x, y, s, rot) {
+    function drawTumbleweed(ctx, x, y: number, s: number, rot: number) {
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.strokeStyle = "#a07a3c"; ctx.lineWidth = 1.6;
         for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.ellipse(0, 0, s, s * (0.3 + (i % 3) * 0.25), i * 0.7, 0, TAU); ctx.stroke(); }
         ctx.strokeStyle = "#7a5a26"; ctx.beginPath(); ctx.arc(0, 0, s, 0, TAU); ctx.stroke();
         ctx.restore();
     }
-    function drawRock(ctx, x, y, s, rot, hot = 1) {
+    function drawRock(ctx, x, y, s: number, rot: number, hot = 1) {
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
         ctx.fillStyle = "#3a2a26"; ctx.strokeStyle = "#1a1210"; ctx.lineWidth = 1.5;
         ctx.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, r = s * (0.75 + (i * 37 % 10) / 30); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -84,7 +84,7 @@ export function startSpellsSecret() {
         ctx.restore();
         K.haloAt(ctx, x, y, s * 2.2, "#ff6a1f", 0.5 * hot);
     }
-    function drawEyes(ctx, x, y, s, open) {
+    function drawEyes(ctx, x, y: number, s: number, open: number) {
         for (const side of [-1, 1]) {
             ctx.save(); ctx.translate(x + side * s * 0.9, y); ctx.scale(1, Math.max(0.05, open));
             ctx.fillStyle = "#fff8e0"; ctx.strokeStyle = "#3a2410"; ctx.lineWidth = 2;
@@ -95,7 +95,7 @@ export function startSpellsSecret() {
         }
     }
     // a sandy, lumpy mound line (a worm burrowing just under the surface)
-    function mound(ctx, path, color, k) {
+    function mound(ctx, path, color: string, k) {
         if (path.length < 2) return;
         ctx.strokeStyle = color; ctx.lineCap = "round"; ctx.lineJoin = "round";
         ctx.lineWidth = 16; ctx.globalAlpha = 0.75 * (1 - k * 0.5);
@@ -315,7 +315,7 @@ export function startSpellsSecret() {
     // the worm's maw bursts up out of the square it heard, gapes, and snaps shut
     D("breach", async c => {
         const p = c.cells.length ? pts(c)[0] : boardMid(), s = 62 * Spells.unit();
-        const disc = (ctx, r, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(0, 0, Math.max(0, r), 0, TAU); ctx.fill(); };
+        const disc = (ctx, r: number, fill: string) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(0, 0, Math.max(0, r), 0, TAU); ctx.fill(); };
         add({ life: 1.1, draw(ctx, k) {
             const up = Math.sin(Math.min(1, k * 3.2) * Math.PI / 2) * (1 + Math.sin(Math.min(1, k * 3.2) * Math.PI) * 0.22);
             const shut = k < 0.5 ? 0 : Math.min(1, (k - 0.5) * 7), R = s * up * (k > 0.74 ? 1 - (k - 0.74) / 0.26 : 1);
@@ -545,16 +545,16 @@ export function startSpellsSecret() {
         await hold(1.8);
     });
     // Kelp Forest: ribbons of kelp shoot up out of the squares the boss is about to write, and stay swaying
-    function drawKelp(ctx, x, base, h, t, grow, seed) {
+    function drawKelp(ctx, x: number, base: number, h: number, t: number, grow: number, seed) {
         const H = h * grow;
         if (H < 4) return;
-        const sway = u => Math.sin(t * 2.2 + seed + u * 3.4) * h * 0.13 * u;
+        const sway = (u: number) => Math.sin(t * 2.2 + seed + u * 3.4) * h * 0.13 * u;
         ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
         const stem = () => { ctx.beginPath(); ctx.moveTo(x, base); for (let u = 0.1; u <= 1.001; u += 0.1) ctx.lineTo(x + sway(u), base - H * u); };
         stem(); ctx.strokeStyle = "#17402a"; ctx.lineWidth = 7; ctx.stroke();
         for (let i = 1; i <= 6; i++) {                                   // long wavy blades, each off a gas bladder
             const u = i / 6.6, side = i % 2 ? 1 : -1, ox = x + sway(u), oy = base - H * u, len = h * (0.5 - u * 0.17) * grow;
-            const wave = q => Math.sin(t * 3 + seed + i + q * 7) * len * 0.1 * q;
+            const wave = (q: number) => Math.sin(t * 3 + seed + i + q * 7) * len * 0.1 * q;
             ctx.beginPath(); ctx.moveTo(ox, oy);
             for (let q = 0.1; q <= 1.001; q += 0.1) ctx.lineTo(ox + side * (len * 0.42 * q + Math.sin(q * 3.1) * len * 0.13) + wave(q), oy - len * q);
             for (let q = 1; q >= -0.001; q -= 0.1) ctx.lineTo(ox + side * (len * 0.42 * q - Math.sin(q * 3.1) * len * 0.1) + wave(q) + side * Math.sin(q * 25) * 1.3, oy - len * q);
@@ -682,7 +682,7 @@ export function startSpellsSecret() {
         const b = board();
         add({ life: 1.4, draw(ctx, k) {
             const per = 2 * (b.width + b.height), d = per * ease(k);
-            const at = d2 => { let q = d2 % per; if (q < b.width) return [b.left + q, b.top]; q -= b.width; if (q < b.height) return [b.right, b.top + q]; q -= b.height; if (q < b.width) return [b.right - q, b.bottom]; q -= b.width; return [b.left, b.bottom - q]; };
+            const at = (d2: number) => { let q = d2 % per; if (q < b.width) return [b.left + q, b.top]; q -= b.width; if (q < b.height) return [b.right, b.top + q]; q -= b.height; if (q < b.width) return [b.right - q, b.bottom]; q -= b.width; return [b.left, b.bottom - q]; };
             for (let i = 0; i < 24; i++) { const [x, y] = at(d - i * 8); K.haloAt(ctx, x, y, 30 - i, "#ff8a2a", 0.9 - i * 0.035); if (i % 3 === 0) { ctx.fillStyle = "#ffe9a0"; ctx.beginPath(); ctx.arc(x + Math.sin(i * 7 + d * 0.1) * 6, y + Math.cos(i * 5 + d * 0.1) * 6, Math.max(1, 6 - i * 0.22), 0, TAU); ctx.fill(); } }
             if (Math.random() < 0.8) { const [x, y] = at(d); spray({ x, y }, 2, { color: LAVA, shape: "ember", speed: [30, 90], size: [1.5, 3], g: -40, life: [0.4, 0.8] }); }
         } });
@@ -726,9 +726,9 @@ export function startSpellsSecret() {
             done();
         }, still() ? 0 : i * gap))));
     }
-    const marked = (c, cls) => { const els = [...document.querySelectorAll("#board .cell." + cls)]; return els.length ? els.map(mid) : spots(c, () => [boardMid()]); };
-    const burst = (p, colors, shape, n = 14, g = 300) => spray(p, n, { color: colors, shape, speed: [60, 220], size: [2.5, 5], g, life: [0.4, 0.8] });
-    const acornAt = (s, spin) => (ctx, x, y, k) => drawAcorn(ctx, x, y, s * Spells.unit(), k * spin);
+    const marked = (c, cls: string) => { const els = [...document.querySelectorAll("#board .cell." + cls)]; return els.length ? els.map(mid) : spots(c, () => [boardMid()]); };
+    const burst = (p, colors: string[], shape: string, n = 14, g = 300) => spray(p, n, { color: colors, shape, speed: [60, 220], size: [2.5, 5], g, life: [0.4, 0.8] });
+    const acornAt = (s: number, spin: number) => (ctx, x, y, k) => drawAcorn(ctx, x, y, s * Spells.unit(), k * spin);
 
     // Winter Stash: acorns come down on your letters and the leaves heap over them
     D("m-stash", async c => {

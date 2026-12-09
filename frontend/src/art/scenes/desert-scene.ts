@@ -4,22 +4,22 @@
 // cool shade on the other) and wind ripples, sand blowing off the crests, a camel caravan walking the far ridge,
 // saguaros, rocks, a tumbleweed rolling by, vultures circling and the air shimmering. Night: the same under the
 // Milky Way and a big moon, the crests silvered, the caravan carrying lanterns, glowing tents and a campfire.
-export function DesertScene(W, H, opts) {
+export function DesertScene(W: number, H: number, opts) {
     const night = opts.theme === "dark", preview = !!opts.preview, TAU = Math.PI * 2;
     const P = night
         ? { sky: ["#05081c", "#101a3c", "#22305a", "#3a3a62"], far: ["#3a3e66", "#2c3058"], mesa: ["#4a4468", "#3a3658", "#2e2a48"], lit: ["#5a5a86", "#4c4c78", "#3e3e68", "#34345c"], shade: ["#2a2c50", "#232548", "#1c1e3e", "#161836"], ripple: "rgba(160,170,230,.12)", pyr: ["#6a6a92", "#3a3a5e"], palm: ["#0e1626", "#16223a"], water: ["#2a3a6a", "#1a2448"] }
         : { sky: ["#2f7fc9", "#69a9dd", "#bfdcec", "#f6e6c0"], far: ["#d9b89a", "#ccaa8c"], mesa: ["#c27a52", "#a8603c", "#8e4c2e"], lit: ["#f3d394", "#ebc27a", "#e2b064", "#d89e50"], shade: ["#c99a62", "#b9864f", "#a9743f", "#996434"], ripple: "rgba(150,100,40,.16)", pyr: ["#efcf8e", "#b8894c"], palm: ["#3f7a34", "#2f6228"], water: ["#4aa0d8", "#2f7ab8"] };
-    let sky = null, layers = null, spin = [], caravan = [], weed = null, nextWeed = preview ? 999 : 5, birds = [], stars = [], fire = null, sparks = [];
+    let sky: CanvasGradient = null, layers = null, spin = [], caravan = [], weed = null, nextWeed = preview ? 999 : 5, birds = [], stars = [], fire = null, sparks = [];
     const k = () => (preview ? 0.5 : U.clamp(Math.min(W, H) / 900, 0.6, 1.1));
     const M = 40;
-    function paint(w, h, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
-    const crest = (x, base, amp, f, ph) => base + Math.sin(x * f + ph) * amp + Math.sin(x * f * 2.3 + ph * 1.7) * amp * 0.35;
+    function paint(w: number, h: number, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
+    const crest = (x: number, base: number, amp: number, f: number, ph: number) => base + Math.sin(x * f + ph) * amp + Math.sin(x * f * 2.3 + ph * 1.7) * amp * 0.35;
     const DUNES = [[0.6, 0.035, 0.004, 0.3], [0.68, 0.045, 0.003, 1.9], [0.78, 0.05, 0.0024, 3.1], [0.9, 0.055, 0.002, 4.4]];
 
     function setup() {
         const R = U.rng(5150), LW = W + M * 2, s = k();
         layers = {};
-        layers.far = paint(LW, H, g => {
+        layers.far = paint(LW, H, (g: CanvasRenderingContext2D) => {
             // mesas: flat-topped, striped, their shaded side darker; a second, paler row behind
             for (const [row, base, sc] of [[0, H * 0.58, 0.7], [1, H * 0.6, 1]]) {
                 for (let i = 0; i < 3 + row * 2; i++) {
@@ -44,8 +44,8 @@ export function DesertScene(W, H, opts) {
             }
         });
         // the dunes, each painted with its lit face, its shaded face, its sharp crest and wind ripples
-        layers.dunes = DUNES.map(([b, a, fr, ph], i) => paint(LW, H, g => {
-            const base = H * b, amp = H * a, top = x => crest(x - M, base, amp, fr, ph);
+        layers.dunes = DUNES.map(([b, a, fr, ph], i) => paint(LW, H, (g: CanvasRenderingContext2D) => {
+            const base = H * b, amp = H * a, top = (x: number) => crest(x - M, base, amp, fr, ph);
             const lg = g.createLinearGradient(0, base - amp, 0, H);
             lg.addColorStop(0, P.lit[i]); lg.addColorStop(1, P.shade[i]);
             g.fillStyle = lg;
@@ -94,7 +94,7 @@ export function DesertScene(W, H, opts) {
         fire = night && !preview ? { x: W * 0.84, y: H * 0.94 } : null;
         spin = Array.from({ length: preview ? 0 : 3 }, () => ({ d: Math.floor(R() * 3), x: R() * W, ph: R() * TAU }));
     }
-    function palm(g, x, y, h, lean, R) {
+    function palm(g: CanvasRenderingContext2D, x: number, y: number, h: number, lean: number, R) {
         g.strokeStyle = night ? "#1a1a28" : "#7a5a3a"; g.lineWidth = 5; g.lineCap = "round";
         g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + lean * h * 0.5, y - h * 0.6, x + lean * h, y - h); g.stroke();
         const tx = x + lean * h, ty = y - h;
@@ -104,9 +104,9 @@ export function DesertScene(W, H, opts) {
             g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + Math.cos(a) * l * 0.6, ty + Math.sin(a) * l * 0.6 - 10, tx + Math.cos(a) * l, ty + Math.sin(a) * l + l * 0.3); g.stroke();
         }
     }
-    function saguaro(g, x, y, h, R) {
+    function saguaro(g: CanvasRenderingContext2D, x: number, y: number, h: number, R) {
         const w = h * 0.16, col = night ? "#1e3a2e" : "#5a9a48", dark = night ? "#142a20" : "#3f7a34";
-        const arm = (side, at, len) => { g.strokeStyle = col; g.lineWidth = w * 0.75; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y - h * at); g.lineTo(x + side * w * 1.6, y - h * at); g.lineTo(x + side * w * 1.6, y - h * at - len); g.stroke(); };
+        const arm = (side: number, at: number, len: number) => { g.strokeStyle = col; g.lineWidth = w * 0.75; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y - h * at); g.lineTo(x + side * w * 1.6, y - h * at); g.lineTo(x + side * w * 1.6, y - h * at - len); g.stroke(); };
         arm(-1, 0.45, h * 0.25); arm(1, 0.6, h * 0.2);
         g.fillStyle = col; g.beginPath(); g.roundRect(x - w / 2, y - h, w, h, w / 2); g.fill();
         g.fillStyle = dark; g.fillRect(x + w * 0.1, y - h + w * 0.4, w * 0.4, h - w * 0.4);
@@ -115,7 +115,7 @@ export function DesertScene(W, H, opts) {
     }
     setup();
 
-    function camel(g, x, y, t, ph, s, lamp) {
+    function camel(g: CanvasRenderingContext2D, x: number, y: number, t: number, ph, s: number, lamp: boolean) {
         const step = Math.sin(t * 3 + ph), c = night ? "#0c0e1c" : "#7a5236";
         g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = c; g.strokeStyle = c; g.lineWidth = 2.4; g.lineCap = "round";
         for (const [lx, d] of [[-9, 1], [-5, -1], [7, -1], [11, 1]]) { g.beginPath(); g.moveTo(lx, -6); g.lineTo(lx + step * 3 * d, 8); g.stroke(); }
@@ -128,8 +128,8 @@ export function DesertScene(W, H, opts) {
         if (lamp) Worlds.glow(g, x + 18 * s, y - 20 * s, 14 * s, "#ffc46a", 0.7 + 0.2 * Math.sin(t * 5 + ph));
     }
     return {
-        resize(w, h) { W = w; H = h; setup(); },
-        draw(g, t, dt, inp) {
+        resize(w: number, h: number) { W = w; H = h; setup(); },
+        draw(g: CanvasRenderingContext2D, t: number, dt: number, inp) {
             const s = k();
             if (!sky) { sky = g.createLinearGradient(0, 0, 0, H * 0.62); P.sky.forEach((c, i) => sky.addColorStop(i / (P.sky.length - 1), c)); }
             g.fillStyle = sky; g.fillRect(0, 0, W, H);
@@ -154,7 +154,7 @@ export function DesertScene(W, H, opts) {
             }
             g.drawImage(layers.far, -M - inp.px * 4, 0);
             // the dunes, back to front, with the caravan along the first crest
-            layers.dunes.forEach((img, i) => {
+            layers.dunes.forEach((img, i: number) => {
                 const px = -M - inp.px * (6 + i * 5);
                 g.drawImage(img, px, 0);
                 if (i === 0) {

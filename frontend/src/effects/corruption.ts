@@ -28,7 +28,7 @@ export function startCorruption() {
     puzzleEl.before(bar);
     const vignette = U.el("div", { class: "rift-vignette", "aria-hidden": "true" });
     document.body.appendChild(vignette);
-    const $ = sel => bar.querySelector(sel);
+    const $ = (sel: string) => bar.querySelector(sel);
     let s = null, T = null, tick = 0, lastSave = 0;
     const STORE = "rift";
 
@@ -86,7 +86,7 @@ export function startCorruption() {
             front: `<path d="M26 22 L44 28 L38 36 L56 46" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1"/><path d="M94 40 L80 38 L84 30" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1"/>`
         }
     };
-    function frameHtml(world) {
+    function frameHtml(world: string) {
         const f = FRAMES[world] || FRAMES.rift, id = "rw-clip-" + world;
         return `<svg class="rw-tear" viewBox="0 0 120 70" aria-hidden="true"><defs><clipPath id="${id}"><path d="${f.shape}"/></clipPath></defs>${f.back || ""}
             <path class="rw-tear-glow" d="${f.shape}"/><g clip-path="url(#${id})"><rect width="120" height="70" fill="${f.inside}"/><g class="rw-angel" transform="${f.boss}"></g><rect class="rw-shut" width="120" height="70"/></g>
@@ -306,7 +306,7 @@ export function startCorruption() {
             }
         }
     };
-    const themeOf = world => THEMES[world] || THEMES.rift;
+    const themeOf = (world: string) => THEMES[world] || THEMES.rift;
 
     const g = () => Game.state;
     const on = () => !!(s && !s.over && U.view() === "level" && g().puzzle && !g().solved);
@@ -363,7 +363,7 @@ export function startCorruption() {
     const sfx = () => SFX[T.sfx] || SFX.rift;
 
     // ---- the meter ----
-    function add(k, why?) {
+    function add(k: number, why?: string) {
         if (!s || s.over) return;
         s.value = U.clamp(s.value + k, 0, 100);
         s.peak = Math.max(s.peak, s.value);
@@ -388,7 +388,7 @@ export function startCorruption() {
         if (s.value < 70) s.warned = false;
     }
     let noteTimer = 0, sayTimer = 0;
-    function note(text, tone = "info") {
+    function note(text: string, tone = "info") {
         const el = $(".rw-note");
         el.textContent = text;
         el.dataset.tone = tone;
@@ -441,7 +441,7 @@ export function startCorruption() {
         return true;
     }
     const emptyCells = () => allCells().filter(([r, c]) => !g().letters[r][c] && !Game.isLocked(r, c));
-    function end(t, beaten) {
+    function end(t, beaten: boolean) {
         if (t.done) return;
         t.done = true;
         s.tricks = s.tricks.filter(x => x !== t);
@@ -460,7 +460,7 @@ export function startCorruption() {
             add(i.cost, `${i.name} fed the ${T.label.toLowerCase()}`);
         }
     }
-    const piece = (cls, html, parent = layer()) => { const el = U.el("button", { type: "button", class: "rw-piece " + cls, html }); parent.appendChild(el); return el; };
+    const piece = (cls: string, html: string, parent = layer()) => { const el = U.el("button", { type: "button", class: "rw-piece " + cls, html }); parent.appendChild(el); return el; };
     const tap = (el, fn) => el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); fn(); });
     // a stinging drifter got away: it takes one of your letters on its way out
     function sting(t) {
@@ -495,7 +495,7 @@ export function startCorruption() {
         return ok.length ? { r: ok[0][0] } : null;
     }
     // a band over a whole row or column of the board
-    function band(cls, across, k) {
+    function band(cls, across: boolean, k) {
         const n = g().puzzle.size, el = U.el("div", { class: "rw-band " + cls, "aria-hidden": "true" });
         const at = (k / n * 100).toFixed(2) + "%", wide = (100 / n).toFixed(2) + "%";
         Object.assign(el.style, across ? { left: "0", right: "0", top: at, height: wide } : { top: "0", bottom: "0", left: at, width: wide });
@@ -512,7 +512,7 @@ export function startCorruption() {
     }
     // ---- squares a spell has taken: under water, under sand. No typing there until it's cleared ----
     const blockAt = (r, c) => (s ? s.blocks.find(b => b.r === r && b.c === c) : null);
-    function block(r, c, cls, tip, hits) {
+    function block(r, c, cls: string, tip: string, hits: number) {
         const cell = cellAt(r, c);
         if (!cell || blockAt(r, c)) return;
         const b = { r, c, cell, cls, tip, el: null };
@@ -541,7 +541,7 @@ export function startCorruption() {
         if (b.el) b.el.remove();
     }
     const drain = () => { if (s) s.blocks.filter(b => b.cls === "cw-flooded").forEach(unblock); };
-    function clicker(t, i, el, label, onHit?) {
+    function clicker(t, i, el, label: string, onHit?) {
         t.hits = 0;
         const need = i.hits || 1;
         const badge = el.querySelector("b");
@@ -800,7 +800,7 @@ export function startCorruption() {
         sfx().windup(ms / 1000);
     }
     // the spell ends: stopped (beaten) or cleared away quietly
-    function fizzle(beaten) {
+    function fizzle(beaten: boolean) {
         const p = s && s.pending;
         if (!p) return;
         s.pending = null;
@@ -895,7 +895,7 @@ export function startCorruption() {
     function sealed() { const st = g(); return !!(sealAt(st.row, st.col) || blockAt(st.row, st.col)); }
     function sealedNote() { const st = g(), t = sealAt(st.row, st.col), b = blockAt(st.row, st.col); note(t ? info(t.kind).tip : b ? b.tip : "Stuck", "bad"); }
     // a trick that listens to the keys (the Sealing Word) takes them before the board does
-    function swallowed(letter) {
+    function swallowed(letter: string) {
         const t = s.tricks.find(x => KINDS[info(x.kind).type] && KINDS[info(x.kind).type].key);
         if (!t) return false;
         KINDS[info(t.kind).type].key(t, letter.toUpperCase());
@@ -968,7 +968,7 @@ export function startCorruption() {
         tick++;
     }, 250);
 
-    function dress(world) {
+    function dress(world: string) {
         T = themeOf(world);
         root.dataset.cw = THEMES[world] ? world : "rift";
         const eye = bar.querySelector(".rw-eye");

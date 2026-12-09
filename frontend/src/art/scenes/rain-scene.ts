@@ -10,12 +10,12 @@ export function RainScene(W, H, opts) {
     const P = night
         ? { sky: ["#070b18", "#121a30", "#1f2640", "#3a2e3a"], cloud: ["rgba(40,46,70,", "rgba(20,24,40,"], far: "#1b2236", mid: ["#141a2a", "#1a2133", "#202638"], near: ["#0f131f", "#141a28"], street: ["#0b0e16", "#151a26"], walk: "#1c2130", haze: "rgba(70,80,120," }
         : { sky: ["#77889c", "#93a2b3", "#b3bdc8", "#c9cfd6"], cloud: ["rgba(120,132,150,", "rgba(90,100,118,"], far: "#a3aebb", mid: ["#7c8796", "#86909e", "#717c8b"], near: ["#59626f", "#636c79"], street: ["#4a5058", "#5c636c"], walk: "#7a8088", haze: "rgba(200,208,218," };
-    let sky = null, layers = null, windows = [], lamps = [], cafe = null, drops = [], ripples = [], walkers = [], car = null, nextCar = 6, flash = 0, nextFlash = 4, bolt = null, decks = [];
+    let sky = null, layers = null, windows = [], lamps = [], cafe = null, drops = [], ripples = [], walkers = [], car = null, nextCar = 6, flash = 0, nextFlash = 4, bolt: number[][] = null, decks = [];
     const k = () => (preview ? 0.5 : U.clamp(Math.min(W, H) / 900, 0.6, 1.1));
     const STREET = () => H * 0.8;                                    // the kerb line
-    function paint(w, h, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
+    function paint(w: number, h: number, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
 
-    function building(g, x, w, top, base, col, R, { windowsOut = null, detail = 1 } = {}) {
+    function building(g, x: number, w: number, top: number, base: number, col: string, R, { windowsOut = null, detail = 1 } = {}) {
         g.fillStyle = col; g.fillRect(x, top, w, base - top);
         const sh = g.createLinearGradient(x, 0, x + w, 0);              // the side away from the light a touch darker
         sh.addColorStop(0, "rgba(255,255,255,.04)"); sh.addColorStop(0.7, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,.18)");

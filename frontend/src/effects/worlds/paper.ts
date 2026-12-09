@@ -11,7 +11,7 @@ export function startWorldPaper() {
     // ---------------------------------------------------------------------------------------------
     // Doodles: each is a list of pencil strokes (lists of points in a 0..1 box). They draw themselves.
     // ---------------------------------------------------------------------------------------------
-    const circle = (cx, cy, r, from = 0, to = TAU, n = 28) => Array.from({ length: n + 1 }, (_, i) => { const a = from + (to - from) * i / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
+    const circle = (cx: number, cy: number, r: number, from = 0, to = TAU, n = 28) => Array.from({ length: n + 1 }, (_, i) => { const a = from + (to - from) * i / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
     const DOODLES = {
         star: () => [Array.from({ length: 11 }, (_, i) => { const a = -Math.PI / 2 + i * TAU / 10, r = i % 2 ? 0.2 : 0.48; return [0.5 + Math.cos(a) * r, 0.52 + Math.sin(a) * r]; })],
         spiral: () => [Array.from({ length: 70 }, (_, i) => { const a = i / 69 * TAU * 3.2, r = 0.04 + 0.42 * i / 69; return [0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r]; })],
@@ -41,12 +41,12 @@ export function startWorldPaper() {
         const lens = strokes.map(st => { let l = 0; for (let i = 1; i < st.length; i++) l += Math.hypot(st[i][0] - st[i - 1][0], st[i][1] - st[i - 1][1]); total += l; return l; });
         return { strokes, lens, total, x, y, rot, size, prog: 0, dur: U.rand(1.1, 2), fade: 1, dying: false };
     }
-    function drawDoodle(g, d, color) {
+    function drawDoodle(g, d, color: string) {
         // graphite: a soft wide pass first, then the line itself, a hair to one side
         traceDoodle(g, d, color, 3.2, 0.22, 0, 0);
         traceDoodle(g, d, color, 1.4, 1, 0.5, -0.4);
     }
-    function traceDoodle(g, d, color, width, alpha, ox, oy) {
+    function traceDoodle(g, d, color: string, width: number, alpha: number, ox: number, oy: number) {
         g.save();
         g.translate(d.x + ox, d.y + oy);
         g.rotate(d.rot);
@@ -100,7 +100,7 @@ export function startWorldPaper() {
             }
             return null;
         }
-        function spawn(instant) {
+        function spawn(instant: boolean) {
             const p = spot();
             if (!p) return;
             const d = makeDoodle(U.pick(DOODLE_NAMES), p.x, p.y, p.size, U.rand(-0.35, 0.35));
@@ -201,7 +201,7 @@ export function startWorldPaper() {
                 if (!want && stamp) { stamp.remove(); stamp = null; }
             }
         }
-        function addStamp(boardEl, animate) {
+        function addStamp(boardEl, animate: boolean) {
             const s = U.el("div", { class: "paper-stamp" + (animate ? " slam" : ""), "aria-hidden": "true", html: "<span>SOLVED!</span>" });
             boardEl.appendChild(s);
             return s;

@@ -12,10 +12,10 @@
 
 export function startPowers() {
     // ---- sound helpers (all synthesized, see sound.js; noise shorter than 0.25 s is skipped there) ----
-    const T = (f, f2, type = "sine", t = 0, d = 0.2, v = 0.12, x = {}) => Sound.tone({ f, f2, type, t, d, v, ...x, boss: true });
-    const N = (f, f2, t = 0, d = 0.4, v = 0.15, x = {}) => Sound.noise({ f, f2, t, d, v, ...x, boss: true });
-    const M = n => Sound.midi(n);
-    const arp = (notes, step, type, d, v, x = {}) => notes.forEach((n, i) => T(M(n), null, type, i * step, d, v, x));
+    const T = (f: number, f2: number, type = "sine", t = 0, d = 0.2, v = 0.12, x = {}) => Sound.tone({ f, f2, type, t, d, v, ...x, boss: true });
+    const N = (f: number, f2: number, t = 0, d = 0.4, v = 0.15, x = {}) => Sound.noise({ f, f2, t, d, v, ...x, boss: true });
+    const M = (n: number) => Sound.midi(n);
+    const arp = (notes: number[], step: number, type: string, d: number, v: number, x = {}) => notes.forEach((n, i) => T(M(n), null, type, i * step, d, v, x));
 
     // every ability's sound
     const SND = {
@@ -240,7 +240,7 @@ export function startPowers() {
         critical: () => { arp([57, 64, 69, 76, 81], 0.07, "square", 0.16, 0.035); T(110, 440, "triangle", 0, 0.5, 0.1); },
         meltdown: () => { T(60, 700, "sawtooth", 0, 0.8, 0.05, { filt: { f: 1800 }, vib: 14 }); T(100, 30, "sine", 0.75, 1, 0.3); N(3000, 120, 0.75, 1.1, 0.2, { q: 0.7 }); }
     });
-    const A = (world, id, name, icon, kind, flavor, desc, fx) => ({ id: world + "-" + id, world, name, icon, kind, flavor, desc, fx, sound: SND[kind] });
+    const A = (world: string, id: string, name: string, icon: string, kind: string, flavor: string, desc: string, fx) => ({ id: world + "-" + id, world, name, icon, kind, flavor, desc, fx, sound: SND[kind] });
     const ABILITIES = [
         A("paper", "ink", "Ink Splat", "🖋️", "junk", "Flick a fat blot of ink onto the boss's page.", "The boss's next 5 letters come out as ink blots. It has to rub each one out and write it again.",
             { proj: "🖋️", path: "arc", aura: ["⚫", "💧"], motion: "pop", color: "#2b2233", on: "boss" }),
@@ -449,7 +449,7 @@ export function startPowers() {
         bitflip: () => { [0, 1, 2, 3, 4].forEach(i => { T(i % 2 ? 1320 : 660, null, "square", i * 0.08, 0.05, 0.04); T(i % 2 ? 330 : 990, null, "square", i * 0.08 + 0.04, 0.03, 0.03); }); N(6000, 1500, 0.4, 0.2, 0.09, { q: 4 }); },
         overvolt: () => { T(50, 1200, "sawtooth", 0, 0.9, 0.045, { filt: { f: 2400 } }); N(500, 5000, 0.1, 0.75, 0.1, { q: 1.5 }); T(90, 40, "sine", 0.9, 0.5, 0.22); }
     });
-    const B = (name, icon, kind, d, desc, fx) => ({ name, icon, kind, d, desc, fx, sound: BSND[kind] });
+    const B = (name: string, icon: string, kind: string, d: number, desc: string, fx) => ({ name, icon, kind, d, desc, fx, sound: BSND[kind] });
     // the Lava Beast's
     Object.assign(BSND, {
         boulder: () => { [0, 0.28].forEach((t, i) => { N(700, 200, t, 0.22, 0.06, { q: 1.2 }); T(95 - i * 18, 34, "sine", t + 0.18, 0.34, 0.3); N(220, 90, t + 0.2, 0.3, 0.1, { q: 1 }); }); },
@@ -614,7 +614,7 @@ export function startPowers() {
     //   (how fast it solves is campaign.js's botTimeFor; it gets enraged when you've done RAGE_RATIO times as much as it has)
     //   double    enraged, it chains two moves at once  first   seconds before its first attack
     // ---------------------------------------------------------------------------------------------
-    const lerp = (a, b, k) => a + (b - a) * k;
+    const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
     function threat(si, n = 15) {
         const k = Math.max(0, Math.min(1, si / Math.max(1, n - 1)));
         return {

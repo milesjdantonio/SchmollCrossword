@@ -237,7 +237,7 @@ export function startGlyphs() {
         die: [f(RR(5, 5, 22, 22, 4), "#ffffff"), ...[[11, 11], [21, 11], [16, 16], [11, 21], [21, 21]].map(([x, y]) => f(C(x, y, 2), INK, 0))],
         target: [f(C(16, 16, 12), "#ffffff"), f(C(16, 16, 8.5), "#e2483c", 0), f(C(16, 16, 5), "#ffffff", 0), f(C(16, 16, 2), "#e2483c", 0)],
         cart: [f(P([4, 6], [8, 6], [11, 20], [25, 20], [28, 10], [9, 10]), "#4f86d9"), f(C(13, 25, 2.4), INK, 0), f(C(23, 25, 2.4), INK, 0)],
-        swords: [...[x => x, x => 32 - x].flatMap(m => [
+        swords: [...[x => x, (x: number) => 32 - x].flatMap(m => [
             f(P([m(29), 2.5], [m(28), 8.5], [m(13.5), 23], [m(9), 18.5], [m(23), 4]), "#eef3ff", 1.6), line(L([m(26), 5.5], [m(12.5), 19.5]), "#9aaac8", 1.2),
             line(L([m(9.5), 22.5], [m(5), 27]), INK, 5.4), line(L([m(9.5), 22.5], [m(5), 27]), "#b8743a", 2.8),
             line(L([m(6.5), 17], [m(15), 25.5]), INK, 5.6), line(L([m(6.5), 17], [m(15), 25.5]), "#ffc83d", 3),
@@ -288,8 +288,8 @@ export function startGlyphs() {
     };
     // the emoji we look for (anything pictographic, plus the arrows and symbols the game used as icons)
     const FIND = /(?:[\u{1F000}-\u{1FAFF}]|[←-⇿⌀-⏿☀-➿⬀-⯿〰])️?/gu;
-    const keyOf = e => (e || "").replace(/️/g, "");
-    const nameOf = key => I[key] ? key : EMOJI[keyOf(key)] || null;
+    const keyOf = (e: string) => (e || "").replace(/️/g, "");
+    const nameOf = (key: string) => I[key] ? key : EMOJI[keyOf(key)] || null;
     const has = text => typeof text === "string" && (FIND.lastIndex = 0, FIND.test(text));
 
     function svg(key, cls = "") {
@@ -297,14 +297,14 @@ export function startGlyphs() {
         return `<svg class="glyph ${cls}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">` + I[name].map(([d, fill, w, s]) =>
             `<path d="${d}" fill="${fill}"${w ? ` stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"` : ""}/>`).join("") + "</svg>";
     }
-    function node(key, cls = "") { const t = document.createElement("template"); t.innerHTML = svg(key, cls); return t.content.firstChild; }
-    function fill(el, value) { el.textContent = value == null ? "" : String(value); return el; }
+    function node(key: string, cls = "") { const t = document.createElement("template"); t.innerHTML = svg(key, cls); return t.content.firstChild; }
+    function fill(el: HTMLElement, value) { el.textContent = value == null ? "" : String(value); return el; }
     // (only in the text between tags: an emoji inside an attribute is dropped, never turned into markup)
     const html = str => (has(str) ? String(str).split(/(<[^>]*>)/).map(part => part.startsWith("<") ? part.replace(FIND, "") : part.replace(FIND, m => svg(m, "inline"))).join("") : str);
     const strip = text => (has(text) ? String(text).replace(FIND, "").replace(/\s{2,}/g, " ").replace(/^\s+|\s+$/g, "") : text);
     // a canvas sprite of an icon (for the particles), drawn from the same shapes
     const paths = new Map(), sprites = new Map();
-    function sprite(key, px = 64) {
+    function sprite(key: string, px = 64) {
         const name = nameOf(key);
         if (!name) return null;
         const id = name + "|" + px;
@@ -322,7 +322,7 @@ export function startGlyphs() {
     // Every way text reaches the page goes through these: setting an element's text or HTML draws its emoji as icons,
     // and a title or label read aloud has them taken out. (Text without emoji takes the browser's own path.)
     const text = Object.getOwnPropertyDescriptor(Node.prototype, "textContent"), inner = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML"), setAttr = Element.prototype.setAttribute;
-    function fillRaw(el, value) {
+    function fillRaw(el: HTMLElement, value) {
         if (!has(value)) { text.set.call(el, value); return; }
         el.replaceChildren(...nodesOf(value));
     }
@@ -331,7 +331,7 @@ export function startGlyphs() {
         for (const m of str.matchAll(FIND)) { if (m.index > last) parts.push(document.createTextNode(str.slice(last, m.index))); parts.push(node(m[0], "inline")); last = m.index + m[0].length; }
         if (last < str.length) parts.push(document.createTextNode(str.slice(last)));
         return parts; };
-    const convert = args => args.flatMap(a => (typeof a === "string" && has(a) ? nodesOf(a) : [a]));
+    const convert = args => args.flatMap((a: number) => (typeof a === "string" && has(a) ? nodesOf(a) : [a]));
     for (const proto of [Element.prototype, DocumentFragment.prototype]) for (const m of ["append", "prepend", "replaceChildren"]) { const orig = proto[m]; if (orig) proto[m] = function (...args) { return orig.apply(this, convert(args)); }; }
     for (const m of ["before", "after"]) { const orig = Element.prototype[m]; if (orig) Element.prototype[m] = function (...args) { return orig.apply(this, convert(args)); }; }
     Object.defineProperty(HTMLElement.prototype, "textContent", { configurable: true, get() { return text.get.call(this); }, set(v) { fillRaw(this, v == null ? "" : String(v)); } });
@@ -341,5 +341,5 @@ export function startGlyphs() {
     const style = document.createElement("style");
     style.textContent = ":root{" + Object.keys(I).map(k => `--g-${k}:url("data:image/svg+xml,${encodeURIComponent(svg(k).replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'))}")`).join(";") + "}";
     document.head.appendChild(style);
-    return { svg, node, fill, html, strip, sprite, has, names: () => Object.keys(I), shapes: key => I[nameOf(key)], EMOJI, FIND };
+    return { svg, node, fill, html, strip, sprite, has, names: () => Object.keys(I), shapes: (key: string) => I[nameOf(key)], EMOJI, FIND };
 }

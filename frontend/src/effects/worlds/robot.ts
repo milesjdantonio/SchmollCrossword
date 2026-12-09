@@ -183,7 +183,7 @@ export function startWorldRobot() {
         // pixel eyes and mouth in screen green
         const P = 3.4, ink = "#3cff9a", ex = Math.round(s.look * 2) * P;
         g.fillStyle = ink;
-        const px = (x, y) => g.fillRect(x * P + ex, y * P, P - 0.4, P - 0.4);
+        const px = (x: number, y: number) => g.fillRect(x * P + ex, y * P, P - 0.4, P - 0.4);
         for (const side of [-1, 1]) {
             const cx = side * 4;
             if (s.blink > 0.5) { for (let i = -1; i <= 1; i++) px(cx + i, -7); continue; }
@@ -202,7 +202,7 @@ export function startWorldRobot() {
     // ---------------------------------------------------------------------------------------------
     // Sounds: soft beeps and boops, servo whirs and a big stamp
     // ---------------------------------------------------------------------------------------------
-    const beep = (t, n, v = 0.05, d = 0.09) => tone({ t, f: midi(n), type: "square", d, v, filt: { f: 2400 } });
+    const beep = (t: number, n: number, v = 0.05, d = 0.09) => tone({ t, f: midi(n), type: "square", d, v, filt: { f: 2400 } });
     const sounds = {
         type: () => tone({ f: U.pick([620, 680, 740]), type: "square", d: 0.04, v: 0.04, filt: { f: 1600 } }),
         erase: () => tone({ f: 500, f2: 300, type: "square", d: 0.06, v: 0.04, filt: { f: 1400 } }),

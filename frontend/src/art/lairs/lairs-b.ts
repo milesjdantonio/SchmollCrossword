@@ -5,7 +5,7 @@ import { Lairs, lairFlicker, lairTwinkle } from "./lairs";
 
 // ---- The Kraken: a galleon broken on the floor of the deepest trench, arms coming up out of the dark ----
 // (an arm of the deep: a tapering curl with suckers down one side)
-const lairArm = (k, p, w0, skin, under, o = {}) => {
+const lairArm = (k, p: number[][], w0: number, skin: string, under: string, o = {}) => {
     k.limb(p, w0, 6, skin, o);
     for (let i = 1; i < 24; i++) {
         const t = i / 24.5, q = k.along(p, t), w = (w0 + (6 - w0) * t) / 2;
@@ -14,12 +14,12 @@ const lairArm = (k, p, w0, skin, under, o = {}) => {
     }
 };
 // (weed rooted at (x, 900), h tall, and a bubble column)
-export const lairWeed = (x, h, t, delay, stem = "#10524c", leaf = "#1a7466") => ({ move: "swing", at: [x, 900], box: [-125, -h - 40, 125, 30], t, a: 3, delay, paint(k) {
+export const lairWeed = (x: number, h: number, t: number, delay: number, stem = "#10524c", leaf = "#1a7466") => ({ move: "swing", at: [x, 900], box: [-125, -h - 40, 125, 30], t, a: 3, delay, paint(k) {
     const r = k.r, p = [[0, 60], [r(-90, 90), -h * 0.4], [r(-90, 90), -h * 0.7], [r(-70, 70), -h]];
     k.limb(p, 22, 4, stem, { opacity: 0.92 });
     for (let j = 2; j < 10; j++) { const q = k.along(p, j / 10); k.at(q.x, q.y, () => k.path("M0 0C16 -18 40 -14 48 -2C32 12 14 12 0 0Z", leaf, { opacity: 0.85 }), { r: j % 2 ? -26 + r(-16, 16) : 206 + r(-16, 16) }); }
 } });
-export const lairBubbles = (x, y, rise, t, delay) => ({ move: "rise", at: [x, y], box: [-40, -90, 40, 40], t, a: rise, delay, paint(k) {
+export const lairBubbles = (x: number, y: number, rise: number, t: number, delay: number) => ({ move: "rise", at: [x, y], box: [-40, -90, 40, 40], t, a: rise, delay, paint(k) {
     [[0, 0, 13], [-18, -34, 7], [14, -52, 9], [-4, -74, 5]].forEach(([a, b, s]) => { k.circle(a, b, s, "#bfefff", { opacity: 0.16, stroke: "#bfefff", "stroke-width": 2 }); k.circle(a - s * 0.35, b - s * 0.35, s * 0.2, "#fff", { opacity: 0.8 }); });
 } });
 Lairs.register("ocean", {
@@ -29,7 +29,7 @@ Lairs.register("ocean", {
         k.shaft(760, -140, 18, 900, 90, 420, "#7fe8e0", 0.2); k.shaft(960, -140, -4, 1000, 60, 300, "#7fe8e0", 0.16); k.shaft(560, -140, 34, 800, 40, 240, "#7fe8e0", 0.12);
         k.each(7, () => k.at(r(200, 1400), r(60, 330), () => k.path("M-22 0Q0 -13 22 0Q0 13 -22 0ZM-20 0L-36 -10V10Z", "#0a2438"), { s: r(0.5, 1.1) }));
         // the walls of the trench
-        const wall = (side, color, reach) => {
+        const wall = (side: number, color: string, reach: number) => {
             let d = `M${side < 0 ? -120 : 1720} -120`;
             for (let y = -120; y <= 960; y += 90) d += `L${k.n((side < 0 ? 0 : 1600) - side * (reach * (0.45 + Math.max(0, y) / 1100) + r(-50, 50)))} ${y}`;
             k.path(d + `L${side < 0 ? -120 : 1720} 960Z`, color);
@@ -43,7 +43,7 @@ Lairs.register("ocean", {
         // the floor, and the galleon broken across it
         k.ridge(780, 30, 12, "#1b1440", { smooth: true });
         const plank = "#34233a", rail = "#6a4a58";
-        const mast = (x, y, len, turn) => k.at(x, y, () => {
+        const mast = (x: number, y: number, len: number, turn: number) => k.at(x, y, () => {
             k.line(`M0 0V${-len}`, "#2a1c30", 16); k.line(`M-78 ${-len * 0.72}H78M-52 ${-len * 0.94}H52`, "#2a1c30", 9);
             k.path(`M-72 ${-len * 0.72}Q-40 ${-len * 0.62} -58 ${-len * 0.36}L-30 ${-len * 0.44}L-14 ${-len * 0.28}Q30 ${-len * 0.5} 8 ${-len * 0.38}L72 ${-len * 0.72}Z`, "#8d8aa8", { opacity: 0.55 });
             k.line(`M0 ${-len}L-120 0M0 ${-len}L112 0`, "#57426a", 2.5);
@@ -79,7 +79,7 @@ Lairs.register("snow", {
         // far peaks through the crevasse
         for (const [x, y, w] of [[430, 330, 330], [820, 270, 380], [1180, 360, 300]]) { k.poly([[x - w, 700], [x, y], [x + w, 700]], "#3b6a9c"); k.poly([[x - w * 0.27, y + 100], [x, y], [x + w * 0.27, y + 100], [x + 40, y + 70], [x, y + 112], [x - 46, y + 76]], "#e8f6ff", { opacity: 0.9 }); }
         // the walls of ice, facet by facet
-        const wall = (side, reach) => {
+        const wall = (side: number, reach: number) => {
             const edge = [];
             for (let y = -120; y <= 960; y += 108) edge.push([(side < 0 ? 0 : 1600) - side * (reach + r(-80, 80) - Math.sin((y / 900) * 3.1) * 90), y]);
             const out = side < 0 ? -120 : 1720;
@@ -88,7 +88,7 @@ Lairs.register("snow", {
         };
         wall(-1, 250); wall(1, 170);
         // columns of ice
-        const column = (x, w) => { k.path(`M${x - w} -60Q${x - w * 0.2} 260 ${x - w * 0.45} 470Q${x - w * 0.3} 700 ${x - w * 1.2} 900H${x + w * 1.2}Q${x + w * 0.3} 700 ${x + w * 0.4} 450Q${x + w * 0.2} 230 ${x + w} -60Z`, k.lin([[0, "#6aaed8"], [0.35, "#d8f4ff"], [0.6, "#7ec0e4"], [1, "#2e6090"]], 0, 0, 1, 0), { opacity: 0.9 }); k.line(`M${x - w * 0.15} -40Q${x - w * 0.02} 300 ${x - w * 0.18} 520`, "#fff", 4, { opacity: 0.7 }); };
+        const column = (x: number, w: number) => { k.path(`M${x - w} -60Q${x - w * 0.2} 260 ${x - w * 0.45} 470Q${x - w * 0.3} 700 ${x - w * 1.2} 900H${x + w * 1.2}Q${x + w * 0.3} 700 ${x + w * 0.4} 450Q${x + w * 0.2} 230 ${x + w} -60Z`, k.lin([[0, "#6aaed8"], [0.35, "#d8f4ff"], [0.6, "#7ec0e4"], [1, "#2e6090"]], 0, 0, 1, 0), { opacity: 0.9 }); k.line(`M${x - w * 0.15} -40Q${x - w * 0.02} 300 ${x - w * 0.18} 520`, "#fff", 4, { opacity: 0.7 }); };
         column(330, 56); column(1520, 72);
         // the great block, and what is frozen in it
         const block = [[990, 330], [1080, 224], [1300, 206], [1440, 300], [1470, 750], [960, 768]];
@@ -116,7 +116,7 @@ Lairs.register("snow", {
 
 // ---- Thunderhead: inside the storm itself, its wall wheeling around the eye, the city small and far below ----
 // (a sign torn loose, swinging from its last wire; an umbrella swept up; a far bolt)
-const lairSign = (x, y, w, word, color, turn, t, delay) => ({ move: "swing", at: [x - 4, y - 80], box: [-w / 2 - 50, -20, w / 2 + 50, 250], t, a: 5, delay, paint(k) {
+const lairSign = (x: number, y: number, w: number, word: string, color: string, turn: number, t: number, delay: number) => ({ move: "swing", at: [x - 4, y - 80], box: [-w / 2 - 50, -20, w / 2 + 50, 250], t, a: 5, delay, paint(k) {
     const r = k.r;
     k.at(4, 80, () => {
         k.rect(-w / 2, -36, w, 72, "#141a2c", { rx: 9, stroke: color, "stroke-width": 5 }); k.text(0, 17, word, 46, color);
@@ -124,10 +124,10 @@ const lairSign = (x, y, w, word, color, turn, t, delay) => ({ move: "swing", at:
         k.line(`M${-w / 2 + 18} -36L-4 -80L${w / 2 - 18} -36`, "#5a6a8c", 4);
     }, { r: turn });
 } });
-const lairBrolly = (x, y, s, turn, color, t, delay) => ({ move: "tumble", at: [x, y], box: [-100 * s, -100 * s, 100 * s, 100 * s], t, a: 14, delay, paint: k => k.at(0, 0, () => {
+const lairBrolly = (x: number, y: number, s: number, turn: number, color: string, t: number, delay: number) => ({ move: "tumble", at: [x, y], box: [-100 * s, -100 * s, 100 * s, 100 * s], t, a: 14, delay, paint: k => k.at(0, 0, () => {
     k.path("M-70 0C-66 -78 66 -78 70 0Q52 -16 35 0Q18 -16 0 0Q-18 -16 -35 0Q-52 -16 -70 0Z", color, { stroke: "#0b0e19", "stroke-width": 4 }); k.line("M-35 0Q-24 -54 0 -58Q24 -54 35 0M0 -58V0", "#0b0e19", 2.5); k.line("M0 0V72q0 18 -19 14", "#c8d4ec", 6); k.line("M0 -58v-11", "#c8d4ec", 5);
 }, { s, r: turn }) });
-const lairBolt = (x, y, len, a, t, delay) => { const ex = Math.cos(a) * len, ey = Math.sin(a) * len; return { move: "flash", at: [x, y], box: [Math.min(0, ex) - 110, Math.min(0, ey) - 110, Math.max(0, ex) + 110, Math.max(0, ey) + 110], t, delay, paint(k) {
+const lairBolt = (x: number, y: number, len: number, a: number, t: number, delay: number) => { const ex = Math.cos(a) * len, ey = Math.sin(a) * len; return { move: "flash", at: [x, y], box: [Math.min(0, ex) - 110, Math.min(0, ey) - 110, Math.max(0, ex) + 110, Math.max(0, ey) + 110], t, delay, paint(k) {
     const r = k.r, d = ["0 0"];
     for (let i = 1; i <= 9; i++) d.push(`${k.n(ex * i / 9 + r(-30, 30))} ${k.n(ey * i / 9 + r(-12, 12))}`);
     const path = "M" + d.join("L");
@@ -164,20 +164,20 @@ Lairs.register("rain", {
 // ---- Sir Squall: his keep on an island of cloud, every banner blown flat ----
 // (the windmill's sails, a pennant on a spire, an isle of stone adrift)
 const lairSails = k => { for (let i = 0; i < 4; i++) k.group(`rotate(${i * 90 + 24})`, () => { k.line("M0 0L0 -146", "#6a4a38", 8); k.path("M5 -34L46 -40L52 -140L5 -144Z", "#f8f0e0", { stroke: "#6a4a38", "stroke-width": 4, opacity: 0.95 }); k.line("M5 -70L48 -74M5 -108L50 -110", "#6a4a38", 3); }); k.circle(0, 0, 18, "#ffd23f", { stroke: "#6a4a38", "stroke-width": 5 }); };
-const lairPennant = (x, y, t, delay) => ({ move: "flutter", at: [x, y], box: [-148, -22, 6, 42], t, delay, paint: k => k.path("M0 0Q-50 -12 -132 8L-100 16L-138 32Q-56 16 0 32Z", "#e8505a", { stroke: "#3a2c5c", "stroke-width": 3 }) });
-const lairIsle = (k, x, y, s, tree?) => k.at(x, y, () => { k.path("M-80 0H84L50 36L28 34L12 90L-6 52L-24 66L-46 24Z", k.lin([[0, "#8a6a8c"], [1, "#4a3668"]])); k.path("M-86 2Q-40 -20 0 -14Q50 -22 90 2Q40 16 -86 2Z", "#78b060"); if (tree) { k.line("M30 -14V-50", "#6a4a38", 7); k.circle(30, -60, 26, "#4f9058"); k.circle(12, -50, 17, "#68aa68"); } }, { s });
-const lairAdrift = (x, y, s, t, delay) => ({ move: "bob", at: [x, y], box: [-96 * s, -96 * s, 100 * s, 98 * s], t, a: 14 * s, delay, paint: k => lairIsle(k, 0, 0, s, true) });
+const lairPennant = (x: number, y: number, t: number, delay: number) => ({ move: "flutter", at: [x, y], box: [-148, -22, 6, 42], t, delay, paint: k => k.path("M0 0Q-50 -12 -132 8L-100 16L-138 32Q-56 16 0 32Z", "#e8505a", { stroke: "#3a2c5c", "stroke-width": 3 }) });
+const lairIsle = (k, x: number, y: number, s: number, tree?: boolean) => k.at(x, y, () => { k.path("M-80 0H84L50 36L28 34L12 90L-6 52L-24 66L-46 24Z", k.lin([[0, "#8a6a8c"], [1, "#4a3668"]])); k.path("M-86 2Q-40 -20 0 -14Q50 -22 90 2Q40 16 -86 2Z", "#78b060"); if (tree) { k.line("M30 -14V-50", "#6a4a38", 7); k.circle(30, -60, 26, "#4f9058"); k.circle(12, -50, 17, "#68aa68"); } }, { s });
+const lairAdrift = (x: number, y: number, s: number, t: number, delay: number) => ({ move: "bob", at: [x, y], box: [-96 * s, -96 * s, 100 * s, 98 * s], t, a: 14 * s, delay, paint: k => lairIsle(k, 0, 0, s, true) });
 Lairs.register("sky", {
     back(k) {
         const r = k.r;
         k.sky([[0, "#15347a"], [0.4, "#3f7ac4"], [0.68, "#e8a0a0"], [0.82, "#ffd090"], [1, "#fff0d0"]]);
         k.stars(50, 200, "#fff", 1.4);
         k.glow(420, 640, 520, "#ffe7a8", 0.85); k.circle(420, 650, 108, "#fff6d8");
-        const cloud = (x, y, s, top, under) => { const puffs = [[-120, 20, 62], [-60, -18, 76], [22, -34, 90], [100, -6, 70], [150, 28, 48], [0, 26, 80], [-90, 40, 54]]; k.at(x, y, () => { puffs.forEach(([a, b, c]) => k.circle(a, b + 12, c, under)); puffs.forEach(([a, b, c]) => k.circle(a - 5, b - 4, c * 0.88, top)); k.rect(-150, 28, 300, 40, under, { rx: 20 }); }, { s }); };
+        const cloud = (x: number, y: number, s: number, top: string, under: string) => { const puffs = [[-120, 20, 62], [-60, -18, 76], [22, -34, 90], [100, -6, 70], [150, 28, 48], [0, 26, 80], [-90, 40, 54]]; k.at(x, y, () => { puffs.forEach(([a, b, c]) => k.circle(a, b + 12, c, under)); puffs.forEach(([a, b, c]) => k.circle(a - 5, b - 4, c * 0.88, top)); k.rect(-150, 28, 300, 40, under, { rx: 20 }); }, { s }); };
         cloud(180, 330, 0.55, "#ffd8cc", "#c87aa0"); cloud(760, 200, 0.45, "#ffe2d8", "#a874b0"); cloud(690, 600, 0.7, "#fff0dc", "#dc96a0"); cloud(60, 130, 0.65, "#cfd8ff", "#7a78c0");
         // the keep
         const stone = k.lin([[0, "#f4eee8"], [0.5, "#c8bcd4"], [1, "#6a5a90"]], 0, 0, 1, 0), roof = k.lin([[0, "#5a86d8"], [1, "#26367a"]], 0, 0, 1, 0), line = "#3a2c5c";
-        const tower = (x, base, top, w, spire) => { k.rect(x - w / 2, top, w, base - top, stone, { stroke: line, "stroke-width": 4 }); k.rect(x - w / 2 - 9, top - 14, w + 18, 20, stone, { stroke: line, "stroke-width": 4 }); for (let i = -1; i <= 1; i++) k.rect(x + i * (w / 2.4) - 8, top - 30, 16, 18, stone, { stroke: line, "stroke-width": 3 }); k.path(`M${x - w / 2 - 4} ${top - 30}Q${x - w * 0.18} ${top - spire * 0.45} ${x} ${top - spire}Q${x + w * 0.18} ${top - spire * 0.45} ${x + w / 2 + 4} ${top - 30}Z`, roof, { stroke: line, "stroke-width": 4 }); for (let y = top + 38; y < base - 50; y += 76) k.path(`M${x - 10} ${y + 30}V${y + 6}a10 10 0 0 1 20 0V${y + 30}Z`, "#ffd878", { stroke: line, "stroke-width": 3 }); k.line(`M${x} ${top - spire}v-46`, line, 5); };
+        const tower = (x: number, base: number, top: number, w: number, spire: number) => { k.rect(x - w / 2, top, w, base - top, stone, { stroke: line, "stroke-width": 4 }); k.rect(x - w / 2 - 9, top - 14, w + 18, 20, stone, { stroke: line, "stroke-width": 4 }); for (let i = -1; i <= 1; i++) k.rect(x + i * (w / 2.4) - 8, top - 30, 16, 18, stone, { stroke: line, "stroke-width": 3 }); k.path(`M${x - w / 2 - 4} ${top - 30}Q${x - w * 0.18} ${top - spire * 0.45} ${x} ${top - spire}Q${x + w * 0.18} ${top - spire * 0.45} ${x + w / 2 + 4} ${top - 30}Z`, roof, { stroke: line, "stroke-width": 4 }); for (let y = top + 38; y < base - 50; y += 76) k.path(`M${x - 10} ${y + 30}V${y + 6}a10 10 0 0 1 20 0V${y + 30}Z`, "#ffd878", { stroke: line, "stroke-width": 3 }); k.line(`M${x} ${top - spire}v-46`, line, 5); };
         tower(1050, 700, 440, 86, 150); tower(1470, 700, 400, 92, 168);
         k.rect(1070, 520, 380, 180, stone, { stroke: line, "stroke-width": 4 }); for (let x = 1090; x < 1430; x += 44) k.rect(x, 498, 26, 24, stone, { stroke: line, "stroke-width": 3 });
         tower(1265, 540, 320, 128, 214);

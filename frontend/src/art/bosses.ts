@@ -15,12 +15,12 @@ export function startBosses() {
     const INK = "#2b2233";
     let counter = 0;
     const st = (w = 4) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-    const f1 = v => (Math.round(v * 10) / 10).toString();
+    const f1 = (v: number) => (Math.round(v * 10) / 10).toString();
 
     // ---- drawing helpers ----
-    const stops = list => list.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ""}/>`).join("");
-    const lin = (id, list, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops(list)}</linearGradient>`;
-    const rad = (id, list, cx = 0.4, cy = 0.35, r = 0.75) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops(list)}</radialGradient>`;
+    const stops = (list: (string | number)[][]) => list.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ""}/>`).join("");
+    const lin = (id, list: (string | number)[][], x1 = 0, y1 = 0, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops(list)}</linearGradient>`;
+    const rad = (id, list: (string | number)[][], cx = 0.4, cy = 0.35, r = 0.75) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops(list)}</radialGradient>`;
     const glowFilter = (id, sd = 3) => `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${sd}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
     const shadow = (y = 226, rx = 72) => `<ellipse cx="120" cy="${y}" rx="${rx}" ry="9" fill="#000" opacity=".2"/>`;
 
@@ -44,18 +44,18 @@ export function startBosses() {
         return s;
     }
     // gritted teeth: a white bar with tooth lines
-    const gritted = (x, y, w, h = 14) => `<rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="${h / 2.4}" fill="#fff" ${st(3)}/>` +
+    const gritted = (x: number, y: number, w: number, h = 14) => `<rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="${h / 2.4}" fill="#fff" ${st(3)}/>` +
         Array.from({ length: Math.floor(w / 9) }, (_, i) => `<path d="M${f1(x - w / 2 + (i + 1) * w / (Math.floor(w / 9) + 1))} ${y + 1}v${h - 2}" stroke="${INK}" stroke-width="2"/>`).join("") +
         `<path d="M${x - w / 2 + 3} ${y + h / 2}h${w - 6}" stroke="${INK}" stroke-width="2"/>`;
     // little floating bits around a boss (crumbs, bubbles, leaves...), placed on a ring
-    function bits(list) {
+    function bits(list: (string | number)[][]) {
         return list.map(([x, y, svg], i) => `<g class="bz-bit" style="animation-delay:${(-i * 0.7).toFixed(1)}s"><g transform="translate(${x} ${y})">${svg}</g></g>`).join("");
     }
     const sparkle = (c = "#fff") => `<path d="M0 -6 L1.6 -1.6 6 0 1.6 1.6 0 6 -1.6 1.6 -6 0 -1.6 -1.6z" fill="${c}"/>`;
     // a shape outlined as one piece: everything stroked fat in ink first, then filled on top
-    const united = (shapes, fill, w = 8) => shapes.map(s => s.replace("/>", ` fill="${INK}" stroke="${INK}" stroke-width="${w}"/>`)).join("") + shapes.map(s => s.replace("/>", ` fill="${fill}"/>`)).join("");
+    const united = (shapes: string[], fill: string, w = 8) => shapes.map(s => s.replace("/>", ` fill="${INK}" stroke="${INK}" stroke-width="${w}"/>`)).join("") + shapes.map(s => s.replace("/>", ` fill="${fill}"/>`)).join("");
     // a fuzzy outline around an ellipse (fur, puffs): alternating bumps
-    function fuzzy(cx, cy, rx, ry, n = 36, out = 1.06, inn = 0.95) {
+    function fuzzy(cx: number, cy: number, rx: number, ry: number, n = 36, out = 1.06, inn = 0.95) {
         let d = "";
         for (let i = 0; i <= n; i++) {
             const a = (i / n) * Math.PI * 2, b = ((i + 0.5) / n) * Math.PI * 2;
@@ -64,7 +64,7 @@ export function startBosses() {
         }
         return d + "Z";
     }
-    const mirror = d => d.replace(/(-?\d+(?:\.\d+)?)\s(-?\d+(?:\.\d+)?)/g, (m, x, y) => `${f1(240 - +x)} ${y}`);   // absolute "x y" pairs only
+    const mirror = (d: string) => d.replace(/(-?\d+(?:\.\d+)?)\s(-?\d+(?:\.\d+)?)/g, (m, x, y) => `${f1(240 - +x)} ${y}`);   // absolute "x y" pairs only
 
     // =============================================================================================
     // The bosses
@@ -199,7 +199,7 @@ export function startBosses() {
     B.ocean = { name: "The Kraken", color: "#8a4fd1", taunt: "Down to the deep with your puzzle!", arena: ["#1f7fb0", "#06243f"], fx: "bubbles",
         art: u => {
             const T = ["M86 142 C42 140 18 172 28 198 C36 216 60 212 58 198 C56 188 46 190 48 197", "M98 148 C82 182 60 196 70 220 C76 232 96 228 92 214", "M110 150 C106 184 98 206 110 222 C118 230 130 220 122 212"];
-            const tent = (d, back?) => `<g class="bz-sway" style="transform-origin:120px 150px;animation-delay:${(-d.length % 7) / 3}s"><path d="${d}" fill="none" ${st(22)}/><path d="${d}" fill="none" stroke="${back ? "#6d37b3" : "#9a5fe0"}" stroke-width="14" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f3d2ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 12"/></g>`;
+            const tent = (d: string, back?: boolean) => `<g class="bz-sway" style="transform-origin:120px 150px;animation-delay:${(-d.length % 7) / 3}s"><path d="${d}" fill="none" ${st(22)}/><path d="${d}" fill="none" stroke="${back ? "#6d37b3" : "#9a5fe0"}" stroke-width="14" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f3d2ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 12"/></g>`;
             return `<defs>${lin(u("m"), [[0, "#cfa6ff"], [1, "#6d37b3"]])}</defs>
             <g class="bz-float"><ellipse cx="120" cy="228" rx="90" ry="8" fill="#000" opacity=".18"/>
             ${tent(T[1], true)}${tent(mirror(T[1]), true)}${tent(T[0])}${tent(mirror(T[0]))}${tent(T[2])}${tent(mirror(T[2]))}
@@ -218,7 +218,7 @@ export function startBosses() {
     B.snow = { name: "The Yeti", color: "#7fa6d6", taunt: "Your answers will freeze solid!", arena: ["#9cc4ee", "#2a4670"], fx: "snow",
         art: u => {
             const armL = "M62 112 C32 130 24 176 40 198";
-            const flake = c => `<path d="M0 -7V7M-6 -3.5L6 3.5M-6 3.5L6 -3.5" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`;
+            const flake = (c: string) => `<path d="M0 -7V7M-6 -3.5L6 3.5M-6 3.5L6 -3.5" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`;
             return `<defs>${lin(u("f"), [[0, "#ffffff"], [1, "#c8dcf4"]])}${lin(u("x"), [[0, "#bcd0ec"], [1, "#8aa3cc"]])}</defs>
             <g class="bz-float">${shadow(228, 82)}
             <ellipse cx="88" cy="214" rx="28" ry="13" fill="#e4eefb" ${st()}/><ellipse cx="152" cy="214" rx="28" ry="13" fill="#e4eefb" ${st()}/>
@@ -396,7 +396,7 @@ export function startBosses() {
     B.library = { name: "The Phantom Librarian", color: "#7fd8c0", taunt: "Shhh! No solving in my library!", arena: ["#3a2350", "#0e0816"], fx: "dust",
         art: u => {
             const ghost = "M64 102 C64 46 176 46 176 102 L180 168 C182 196 168 214 150 206 C138 222 126 204 116 216 C104 228 92 208 80 214 C64 216 60 196 64 168 Z";
-            const book = (c, r) => `<g transform="rotate(${r})"><path d="M-15 0 Q-7 -7 0 0 Q7 -7 15 0 L15 14 Q7 8 0 14 Q-7 8 -15 14 Z" fill="${c}" ${st(2.5)}/><path d="M-11 3 q5 -3 10 0 M1 3 q5 -3 10 0" stroke="#fff" stroke-width="1.5" fill="none"/></g>`;
+            const book = (c: string, r: number) => `<g transform="rotate(${r})"><path d="M-15 0 Q-7 -7 0 0 Q7 -7 15 0 L15 14 Q7 8 0 14 Q-7 8 -15 14 Z" fill="${c}" ${st(2.5)}/><path d="M-11 3 q5 -3 10 0 M1 3 q5 -3 10 0" stroke="#fff" stroke-width="1.5" fill="none"/></g>`;
             return `<defs>${lin(u("g"), [[0, "#f6fffc", 0.98], [1, "#9eecd6", 0.78]])}<filter id="${u("bl")}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>${glowFilter(u("gl"), 3)}</defs>
             <g class="bz-float"><ellipse cx="120" cy="230" rx="60" ry="6" fill="#7fd8c0" opacity=".25"/>
             <path d="${ghost}" fill="#7fe0c4" opacity=".55" filter="url(#${u("bl")})"/>
@@ -472,7 +472,7 @@ export function startBosses() {
             const lower = "M102 132 C80 140 50 150 18 186 C30 182 36 186 34 194 C44 186 52 190 52 200 C60 190 68 194 70 204 C76 192 86 190 92 196 C94 176 100 156 106 140 Z";
             const lowerVeins = "M100 138 Q70 154 34 186 M100 144 Q76 164 54 196 M102 150 Q88 172 72 200";
             const tips = [[18, 186], [34, 194], [52, 200], [70, 204]];
-            const wing = (d, veins, fill, side, vein = INK) => `<g class="bz-sway" style="transform-origin:${side < 0 ? 104 : 136}px 120px;animation-delay:${side < 0 ? 0 : -1.2}s"><path d="${side < 0 ? d : mirror(d)}" fill="${fill}" ${st(3.5)}/><path d="${side < 0 ? veins : mirror(veins)}" fill="none" stroke="${vein}" stroke-width="1.6" opacity=".45"/></g>`;
+            const wing = (d: string, veins: string, fill: string, side: number, vein = INK) => `<g class="bz-sway" style="transform-origin:${side < 0 ? 104 : 136}px 120px;animation-delay:${side < 0 ? 0 : -1.2}s"><path d="${side < 0 ? d : mirror(d)}" fill="${fill}" ${st(3.5)}/><path d="${side < 0 ? veins : mirror(veins)}" fill="none" stroke="${vein}" stroke-width="1.6" opacity=".45"/></g>`;
             return `<defs>${lin(u("robe"), [[0, "#fffaff"], [0.55, "#e6d8ff"], [1, "#9b7ad6"]])}${lin(u("hair"), [[0, "#f6f0ff"], [0.6, "#d6c8f2"], [1, "#8a6bd6"]])}${lin(u("dark"), [[0, "#3a2a5a"], [1, "#120a24"]])}
                 ${lin(u("wing"), [[0, "#ffffff"], [0.7, "#f4ecff"], [1, "#d8c8f6"]])}${rad(u("sig"), [[0, "#ffffff"], [0.5, "#fff3c4"], [1, "#e8c66a"]], 0.5, 0.5, 0.6)}${glowFilter(u("gl"), 3)}${glowFilter(u("gl2"), 6)}</defs>
             <g class="bz-float">
@@ -520,8 +520,8 @@ export function startBosses() {
         art: u => {
             const tail = "M150 204 C214 206 240 150 228 96 C218 48 176 18 136 40 C120 50 128 66 142 60 C170 48 196 70 196 104 C196 140 168 158 150 204 Z";
             const tailFur = Array.from({ length: 16 }, (_, i) => { const a = -1.1 + i * 0.2, r = 70 + (i % 3) * 6, x = 180 + Math.cos(a) * r * 0.62, y = 112 + Math.sin(a) * r; return `<path d="M${f1(x)} ${f1(y)} q${f1(Math.cos(a) * 10)} ${f1(Math.sin(a) * 10 - 4)} ${f1(Math.cos(a + 0.4) * 16)} ${f1(Math.sin(a + 0.4) * 16)}" stroke="#fff0d8" stroke-width="2.2" fill="none" opacity=".55"/>`; }).join("");
-            const leaf = (x, y, r, c) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0 C6 -6 4 -14 10 -18 C12 -12 18 -14 18 -8 C24 -8 22 0 26 4 C18 6 20 12 12 12 C10 18 2 14 0 0Z" fill="${c}" ${st(2)}/>`;
-            const tile = (x, y, r, ch, s = 14) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="2" fill="#ffe08a" ${st(2)}/><text x="0" y="${f1(s * 0.3)}" text-anchor="middle" font-family="Patua One, serif" font-size="${f1(s * 0.75)}" fill="#4a2e14">${ch}</text></g>`;
+            const leaf = (x: number, y: number, r: number, c: string) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0 C6 -6 4 -14 10 -18 C12 -12 18 -14 18 -8 C24 -8 22 0 26 4 C18 6 20 12 12 12 C10 18 2 14 0 0Z" fill="${c}" ${st(2)}/>`;
+            const tile = (x: number, y: number, r: number, ch: string, s = 14) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="2" fill="#ffe08a" ${st(2)}/><text x="0" y="${f1(s * 0.3)}" text-anchor="middle" font-family="Patua One, serif" font-size="${f1(s * 0.75)}" fill="#4a2e14">${ch}</text></g>`;
             return `<defs>${lin(u("f"), [[0, "#ee9a48"], [1, "#a8521a"]])}${lin(u("t"), [[0, "#f6b25e"], [0.6, "#d0762a"], [1, "#9a4a14"]], 0, 0, 1, 1)}${lin(u("b"), [[0, "#fff4dc"], [1, "#f0c482"]])}
                 ${lin(u("g"), [[0, "#fff1a8"], [0.5, "#f2c24e"], [1, "#b8801a"]])}${rad(u("e"), [[0, "#fff8c0"], [0.55, "#ffc21e"], [1, "#c86a00"]], 0.5, 0.5, 0.6)}${rad(u("a"), [[0, "#ffe9a0"], [0.5, "#d9934a"], [1, "#8a5226"]], 0.35, 0.3, 0.8)}${glowFilter(u("gl"), 3)}</defs>
             <g class="bz-float">${shadow(226, 92)}
@@ -570,7 +570,7 @@ export function startBosses() {
     // medallion, a beard and hair of curling waves, a crown of gold, pearls and coral, and his trident crackling.
     B.atlantis = { name: "Poseidon", color: "#1f8fb8", taunt: "The sea keeps what it takes. So will I.", arena: ["#0b5a8a", "#01101e"], fx: "bubbles",
         art: u => {
-            const curl = (x, y, s, dir = 1) => `<path d="M${x} ${y} q${8 * s * dir} ${-2 * s} ${10 * s * dir} ${6 * s} q${2 * s * dir} ${8 * s} ${-6 * s * dir} ${8 * s} q${-6 * s * dir} 0 ${-5 * s * dir} ${-5 * s} q${1 * s * dir} ${-3 * s} ${4 * s * dir} ${-2 * s}" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`;
+            const curl = (x: number, y: number, s: number, dir = 1) => `<path d="M${x} ${y} q${8 * s * dir} ${-2 * s} ${10 * s * dir} ${6 * s} q${2 * s * dir} ${8 * s} ${-6 * s * dir} ${8 * s} q${-6 * s * dir} 0 ${-5 * s * dir} ${-5 * s} q${1 * s * dir} ${-3 * s} ${4 * s * dir} ${-2 * s}" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`;
             const scales = Array.from({ length: 18 }, (_, i) => { const r = Math.floor(i / 6), c = i % 6, x = 66 + c * 12 - r * 10, y = 168 + r * 12; return `<path d="M${x - 6} ${y} a6 6 0 0 0 12 0" fill="none" stroke="#1a6a62" stroke-width="1.8"/>`; }).join("");
             return `<defs>${lin(u("s"), [[0, "#86e0d6"], [1, "#2f8fa0"]])}${lin(u("tl"), [[0, "#3fc8a8"], [1, "#1a6a72"]], 0, 0, 1, 1)}${lin(u("g"), [[0, "#fff1a0"], [0.5, "#f2c24e"], [1, "#b8801a"]])}
                 ${lin(u("h"), [[0, "#ffffff"], [0.6, "#d8f0fa"], [1, "#8ac4e0"]])}${lin(u("w"), [[0, "#bff4ff"], [0.5, "#4fb8e8"], [1, "#1a5a9a"]])}${rad(u("e"), [[0, "#f0ffff"], [0.5, "#5fe8f4"], [1, "#0a8aa6"]], 0.5, 0.5, 0.6)}
@@ -618,7 +618,7 @@ export function startBosses() {
     // rings of hooked teeth and a burning throat, small eyes glowing on its collar, sand pouring off it.
     B.dunes = { name: "The Sandworm", color: "#c4621e", taunt: "I swallow sentences whole.", arena: ["#c98a3c", "#3a1c0a"], fx: "sand",
         art: u => {
-            const bez = (t, a, b, c, d) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
+            const bez = (t: number, a: number, b: number, c: number, d: number) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
             const P = [[112, 236], [60, 176], [186, 136], [122, 92]], N = 28, L = [], R = [], mids = [];
             for (let i = 0; i <= N; i++) {
                 const t = i / N, x = bez(t, P[0][0], P[1][0], P[2][0], P[3][0]), y = bez(t, P[0][1], P[1][1], P[2][1], P[3][1]);
@@ -646,7 +646,7 @@ export function startBosses() {
                 return `<path d="M${f1(b1[0])} ${f1(b1[1])} Q${f1(cx + Math.cos(a - 0.3) * l * 0.85)} ${f1(cy + Math.sin(a - 0.3) * l * 0.72)} ${f1(tip[0])} ${f1(tip[1])} Q${f1(cx + Math.cos(a + 0.3) * l * 0.85)} ${f1(cy + Math.sin(a + 0.3) * l * 0.72)} ${f1(b2[0])} ${f1(b2[1])} Z" fill="url(#${u("p")})" ${st(3)}/>
                     <path d="M${f1(b1[0] * 0.7 + tip[0] * 0.3)} ${f1(b1[1] * 0.7 + tip[1] * 0.3)} Q${f1(cx + Math.cos(a) * l * 0.6)} ${f1(cy + Math.sin(a) * l * 0.5)} ${f1(b2[0] * 0.7 + tip[0] * 0.3)} ${f1(b2[1] * 0.7 + tip[1] * 0.3)}" fill="#6a1410" opacity=".85"/>${hooks}`;
             }).join("");
-            const ring = (r, n, k) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + k, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.86, ix = cx + Math.cos(a + 0.12) * r * 0.62, iy = cy + Math.sin(a + 0.12) * r * 0.53, px = Math.sin(a) * 3.2, py = Math.cos(a) * 2.8;
+            const ring = (r: number, n: number, k: number) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + k, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.86, ix = cx + Math.cos(a + 0.12) * r * 0.62, iy = cy + Math.sin(a + 0.12) * r * 0.53, px = Math.sin(a) * 3.2, py = Math.cos(a) * 2.8;
                 return `<path d="M${f1(x - px)} ${f1(y + py)} L${f1(ix)} ${f1(iy)} L${f1(x + px)} ${f1(y - py)}" fill="#fff6e0" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>`; }).join("");
             const eyesRow = [-1, 1].map(s => [0, 1, 2].map(k => { const x = cx + s * (40 + k * 6), y = cy + 30 + k * 5; return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${4 - k * 0.6}" fill="#ffcf3f" stroke="${INK}" stroke-width="1.6" filter="url(#${u("gl")})"/><circle cx="${f1(x)}" cy="${f1(y)}" r="1.4" fill="${INK}"/>`; }).join("")).join("");
             const sand = [[58, 110, -1], [70, 150, -1], [184, 112, 1], [176, 160, 1]].map(([x, y, s], i) => `<path d="M${x} ${y} q${s * 8} 30 ${s * 3} 66" stroke="#e0b872" stroke-width="${4 - i * 0.6}" fill="none" stroke-linecap="round" opacity=".85" stroke-dasharray="7 5"/>`).join("");
@@ -675,9 +675,9 @@ export function startBosses() {
     B.cave = { name: "The Lava Beast", color: "#ff6a1f", taunt: "I am the mountain. Burn.", arena: ["#8a2a0a", "#120402"], fx: "embers",
         art: u => {
             const crack = `url(#${u("l")})`;
-            const plate = (d, fill = `url(#${u("r")})`) => `<path d="${d}" fill="${fill}" ${st(3.5)}/>`;
-            const drip = (x, y, s) => `<path d="M${x} ${y} q${s * 0.6} ${s} 0 ${s * 1.6} q${-s * 0.6} ${-s * 0.6} 0 ${-s * 1.6}z" fill="${crack}" stroke="#8a1e08" stroke-width="1"/>`;
-            const crystal = (x, y, r, h) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M-5 0 L-5 ${-h * 0.8} L0 ${-h} L5 ${-h * 0.8} L5 0 Z" fill="url(#${u("c")})" ${st(2)}/>`;
+            const plate = (d: string, fill = `url(#${u("r")})`) => `<path d="${d}" fill="${fill}" ${st(3.5)}/>`;
+            const drip = (x: number, y: number, s: number) => `<path d="M${x} ${y} q${s * 0.6} ${s} 0 ${s * 1.6} q${-s * 0.6} ${-s * 0.6} 0 ${-s * 1.6}z" fill="${crack}" stroke="#8a1e08" stroke-width="1"/>`;
+            const crystal = (x: number, y: number, r: number, h: number) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M-5 0 L-5 ${-h * 0.8} L0 ${-h} L5 ${-h * 0.8} L5 0 Z" fill="url(#${u("c")})" ${st(2)}/>`;
             return `<defs>${lin(u("r"), [[0, "#54404a"], [0.5, "#2e2228"], [1, "#160e12"]], 0, 0, 1, 1)}${lin(u("l"), [[0, "#fff1a0"], [0.45, "#ffb02e"], [1, "#ff3d0a"]])}${rad(u("k"), [[0, "#ffffff"], [0.3, "#fff1a0"], [0.65, "#ff8a1f"], [1, "#a8200a"]], 0.5, 0.5, 0.55)}
                 ${rad(u("e"), [[0, "#ffffff"], [0.5, "#ffd03e"], [1, "#ff4a10"]], 0.5, 0.5, 0.6)}${lin(u("c"), [[0, "#e0ccff"], [0.5, "#9a7dff"], [1, "#4a2e8a"]], 0, 0, 1, 0)}${glowFilter(u("gl"), 3)}${glowFilter(u("gl2"), 7)}</defs>
             <g class="bz-float">
@@ -722,10 +722,10 @@ export function startBosses() {
         SURGE.forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== ".") s += `<rect x="${20 + c * 10 + dx}" y="${48 + r * 11 + dy}" width="10" height="11" fill="${colors[ch] || colors.X}"${extra}/>`; }));
         return s;
     }
-    const flat = c => ({ X: c, B: c, E: c, P: c, T: c, M: c, K: c });
+    const flat = (c: string) => ({ X: c, B: c, E: c, P: c, T: c, M: c, K: c });
     B.overdrive = { name: "Supercharged Glitch", color: "#ff2a4d", taunt: "M0RE P0WER. M0RE. M0R3!", arena: ["#5a0a1e", "#06020a"], fx: "surge",
         art: u => {
-            const bolt = (d, c = "#f6ff3a", w = 4) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 3}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+            const bolt = (d: string, c = "#f6ff3a", w = 4) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 3}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
             return `<defs><pattern id="${u("sl")}" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity=".2"/></pattern>
             <clipPath id="${u("c1")}"><rect x="0" y="96" width="240" height="18"/></clipPath><clipPath id="${u("c2")}"><rect x="0" y="152" width="240" height="20"/></clipPath>
             ${rad(u("k"), [[0, "#ffffff"], [0.35, "#f6ff3a"], [0.7, "#ff2a4d", 0.6], [1, "#ff2a4d", 0]], 0.5, 0.5, 0.5)}${glowFilter(u("gl"), 4)}</defs>
@@ -788,9 +788,9 @@ export function startBosses() {
     const svg = (world, cls = "") => `<svg class="boss-art ${cls}" viewBox="0 0 240 240" aria-hidden="true">${inner(world)}</svg>`;
 
     // particles: each world's kind of "weather" in the arena
-    function spawn(kind, w, h, initial) {
+    function spawn(kind, w: number, h: number, initial: boolean) {
         const p = { x: Math.random() * w, y: initial ? Math.random() * h : -20, vx: 0, vy: 0, s: 3, rot: Math.random() * 6, vr: 0, a: 1, shape: "dot", c: "#fff", life: 1e9 };
-        const pick = list => list[Math.floor(Math.random() * list.length)];
+        const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)];
         switch (kind) {
             case "crumbs": Object.assign(p, { vy: 20 + Math.random() * 30, vx: -10 + Math.random() * 20, s: 3 + Math.random() * 4, shape: "rect", c: pick(["#ff9fb4", "#ffd8e1", "#c9a0aa"]), vr: 1 }); break;
             case "petals": Object.assign(p, { vy: 30 + Math.random() * 30, vx: 20 + Math.random() * 30, s: 6 + Math.random() * 5, shape: "ell", c: pick(["#ffb3d9", "#e3b8ff", "#fff"]), vr: 2 }); break;
@@ -930,9 +930,9 @@ export function startBosses() {
     // the last big hit lands on the beat where the song proper starts (until(lead) resolves lead ms before it:
     // Sound.buildDone). A boss with a page of the Everbook bursts through it; a secret boss gets a film opening.
     const SECRET_BOSSES = ["rift", "hollow", "atlantis", "dunes", "cave", "overdrive"];
-    const scatter = (i, n = 1) => Math.sin(i * 127.1 + n * 311.7) * 43758.5453 % 1;     // the same "random" every time
+    const scatter = (i: number, n = 1) => Math.sin(i * 127.1 + n * 311.7) * 43758.5453 % 1;     // the same "random" every time
     const bigSide = () => Math.max(innerWidth, innerHeight);
-    async function introStage(c, world, kind) {
+    async function introStage(c, world, kind: string) {
         const b = info(world), still = U.motion() === "still";
         const root = U.el("div", { class: `bfx-intro ${kind}${still ? " still" : ""}`, style: { "--boss": b.color, "--a1": b.arena[0], "--a2": b.arena[1] }, "aria-hidden": "true" });
         document.getElementById("overlay").appendChild(root);
@@ -947,7 +947,7 @@ export function startBosses() {
         return { b, root, still };
     }
     // the wait both share: time to read why you're fighting, then the song's build-up runs out
-    async function introHold(c, ms, until, lead) {
+    async function introHold(c, ms: number, until, lead: number) {
         await c.wait(ms);
         if (until) await Promise.race([until(lead), c.wait(12000)]);
     }
@@ -1077,7 +1077,7 @@ export function startBosses() {
         const pieces = [];
         const cols = 4, rows = 4;
         for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
-            const j = (v, i) => Math.max(0, Math.min(100, v + ((i * 37 + r * 11 + q * 7) % 9) - 4));
+            const j = (v: number, i: number) => Math.max(0, Math.min(100, v + ((i * 37 + r * 11 + q * 7) % 9) - 4));
             const x0 = q * 100 / cols, x1 = (q + 1) * 100 / cols, y0 = r * 100 / rows, y1 = (r + 1) * 100 / rows;
             const poly = `${j(x0, 1)}% ${j(y0, 2)}%, ${j(x1, 3)}% ${j(y0, 4)}%, ${j(x1, 5)}% ${j(y1, 6)}%, ${j(x0, 7)}% ${j(y1, 8)}%`;
             const ang = Math.atan2((y0 + y1) / 2 - 50, (x0 + x1) / 2 - 50);
