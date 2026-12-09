@@ -661,21 +661,29 @@ export function startPuzzleScreen() {
               if (letter) filled++;
               // (only a letter that changed is written: writing every square's text each time made the browser restyle
               // and lay out the whole board with every key)
-              const ltr = cell._ltr || (cell._ltr = cell.querySelector<HTMLElement>(".ltr")!);
-              if (ltr.textContent !== letter) ltr.textContent = letter;
               if (game.pencil[row]![col] && (!letter || isLocked(row, col))) game.pencil[row]![col] = false;
-              cell.classList.toggle("filled", !!letter);
-              cell.classList.toggle("pencil", game.pencil[row]![col]);
-              cell.classList.toggle("in-word", current !== null && entryCovers(current, row, col));
-              cell.classList.toggle("selected", row === game.row && col === game.col && !game.solved);
-              cell.classList.toggle("wrong", game.wrong[row]![col]);
-              cell.classList.toggle("revealed", game.revealed[row]![col]);
-              cell.classList.toggle("locked", game.locked[row]![col] && !game.revealed[row]![col]);
-              // what a screen reader says for the square (written only when it changes)
-              const num = game.puzzle!.numbers[row]![col];
-              const say = `Row ${row + 1}, column ${col + 1}${num ? `, number ${num}` : ""}: ${letter || "blank"}${game.pencil[row]![col] ? ", pencilled" : ""}${isLocked(row, col) ? ", locked" : ""}`;
-              if (cell._say !== say) { cell._say = say; cell.setAttribute("aria-label", say); }
+              // (a square whose state is the same as last time is skipped: most of the board, with every key)
+              const bits = (letter ? 1 : 0) | (game.pencil[row]![col] ? 2 : 0) | (current !== null && entryCovers(current, row, col) ? 4 : 0) | (row === game.row && col === game.col && !game.solved ? 8 : 0)
+                  | (game.wrong[row]![col] ? 16 : 0) | (game.revealed[row]![col] ? 32 : 0) | (game.locked[row]![col] && !game.revealed[row]![col] ? 64 : 0);
+              if (cell._bits !== bits || cell._letter !== letter) {
+                  const ltr = cell._ltr || (cell._ltr = cell.querySelector<HTMLElement>(".ltr")!);
+                  if (ltr.textContent !== letter) ltr.textContent = letter;
+                  const was = cell._bits === undefined ? 0 : cell._bits, all = cell._bits === undefined;
+                  if (all || (was ^ bits) & 1) cell.classList.toggle("filled", !!(bits & 1));
+                  if (all || (was ^ bits) & 2) cell.classList.toggle("pencil", !!(bits & 2));
+                  if (all || (was ^ bits) & 4) cell.classList.toggle("in-word", !!(bits & 4));
+                  if (all || (was ^ bits) & 8) cell.classList.toggle("selected", !!(bits & 8));
+                  if (all || (was ^ bits) & 16) cell.classList.toggle("wrong", !!(bits & 16));
+                  if (all || (was ^ bits) & 32) cell.classList.toggle("revealed", !!(bits & 32));
+                  if (all || (was ^ bits) & 64) cell.classList.toggle("locked", !!(bits & 64));
+                  cell._bits = bits; cell._letter = letter;
+                  // what a screen reader says for the square (written only when it changes)
+                  const num = game.puzzle!.numbers[row]![col];
+                  const say = `Row ${row + 1}, column ${col + 1}${num ? `, number ${num}` : ""}: ${letter || "blank"}${game.pencil[row]![col] ? ", pencilled" : ""}${isLocked(row, col) ? ", locked" : ""}`;
+                  if (cell._say !== say) { cell._say = say; cell.setAttribute("aria-label", say); }
+              }
               // the boss's marks: gone as soon as the square's letter changes again (you typed, or a letter came back)
+              if (!hits.size && !cell._mark) continue;
               const hk = row + "," + col, hit = hits.get(hk);
               if (hit && letter !== hit.ch) hits.delete(hk);
               const shown = hits.get(hk), mark = cell._mark || null;

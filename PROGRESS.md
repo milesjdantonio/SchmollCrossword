@@ -3,6 +3,46 @@
 Update this file with everything you have to do and every time you complete something, check it off. It will be
 deleted after everything is done.
 
+## Remaining (audit of this file, 2026-12-09: everything not yet done or not yet verified, one line each)
+
+The boxes below that are still `[ ]` are listed here, plus things marked done that were only built or measured, never seen or heard.
+"The user" items need their eyes, ears or a decision; "browser" items need a test-browser run (one at a time, lock released between runs).
+
+Needs the user (decisions, ears, outward-facing)
+- Merge `claude/frontend-rewrite` to `major-update`, human review, merge to `main`, remove the update page, delete this file: the user's call.
+- Deploy on Render: the user's call. Live checks still open: the client address through the static site's `/api` rewrite (rate limits, reports and leaderboard depend on it), POST bodies and 429/503 passing through, share-link previews, `/demo` off online, plan name and disk.
+- Before merging to `main`: daily email setup, Google sign-in walk-through, the offline test, the "Update 0.8" changelog (on hold with the user).
+- Music to listen to: the human-made songs (Poseidon, Sandworm, Lava 3-5, Rift 4, Rainy City 3, Phantom Librarian, Glitch's 4 levels) are measured, not heard; the Lava 3/4 choruses and the level joins most of all.
+- Music still to do: a new song for Celestial Rift level 4; Rainy City level 3 without "Giant Steps but Smooth" (its licence is the user's to judge); Glitch's levels may need whole new tracks; Ringmaster and Magma Wyrm 2 loop picks on /demo/loops.html.
+- Sounds not heard or loudness-checked: Magma Wyrm and Lava Beast moves, the Sandworm, Mega Unit X, Glitch and the Lava Cave corruption.
+- Playtests: boss restart feel (5-phase checkpoints), the Void's phases 2-5 pace (x1.4474 then x0.94 per phase, untested), boss difficulty order (Lava Beast slightly above the Void, the Cursed Angel clearly harder), Atlas on the user's machine.
+- Combo rebalance (the plan is written under "Open now"): to be done after the next Void playtest.
+- Journey vehicles: Atlantis needs the user's picture (a shell chariot is built from the decisions in REVIEW.md; not seen); the camel (Dunes) and the car (Overdrive) are built, not seen.
+- Which "secret door" on the parent islands to remove (the gold ring or the warp gate): still to be confirmed with the user.
+- Delete `showreel/` videos and record one video of only the ability changes (the user said yes; large and local: not done).
+- The Apple Music playlist import and Google sign-in setup (the user does them, once the music is final).
+
+Needs a browser (built or measured, never looked at)
+- The boss ultimates (Yeti, Void, Angel and the other 13), the Great Hollow, Atlantis and Rift corruption, the Atlas lines, island sharpness, the main menu glitch bar and the Friends New Code button: built, not seen in a browser, or seen on the old site only.
+- Error pages (`web/error/`, 404/5xx) and error cards: built, not seen in a browser.
+- Boss-fight frame audit with `frontend/scripts/budget.mjs` (every boss, wide and phone); the worker and page medians exist for the worlds only.
+- Typing cost: key-to-frame is now about 40-60 ms (p50) on a busy machine, down from 65-90; the 30 ms p95 target is not reached or verified on a quiet machine (PERF_PLAN.md). Phone at 4x CPU after the latest render change: not re-measured.
+- Performance items 5 and 6 above: the broad repaint audit continues (journey layers and the world canvas filter are the biggest left); the worker covers 20 worlds, paper and Classic stay on the page. Repeat the controlled trace on the main menu, the Atlas, the collection and a boss fight.
+- Long-session recording in a real boss fight (5 and 10 minute runs were flat; a full boss-fight recording is still to do).
+- Everbook later pages (contents, pages, shop, skills, gallery, hero, help) at 390 wide: code-read only (a long world name in the contents now wraps); screenshots still to take.
+- Touch input on a real phone for the corruption games and boss moves (checked by emulated touch at 390x667 only).
+- Cutscene visual rework ("major visuals reworks"): started by other sessions; see REVIEW.md "state of my work".
+- Today's Daily and Daily Boss in the full browser pass (not covered, they would pay for a new puzzle).
+
+Not built, or only partly
+- Checkpoints for the 5-phase fights: built and tested in a browser once; the visuals to support them are still wanted.
+- The other ultimates' visuals: finish (the first set is built).
+- Friends: removing a friend removing both sides needs a server-side record (the list lives in the browser today); update legal.js and the privacy text if that changes.
+- Page-level code splitting/bundling for start-up speed: not started (not justified as a steady-state fps fix).
+- `tools/difficulty-rank.py` still has the old phase curve: update it before regenerating docs/DIFFICULTY-RANKING.md.
+- The remaining worlds behind the gates: the user's later decision.
+- The zip review's other leftovers: licences (the user's), and the findings still listed in Phases 3 and 11.
+
 ## Review notes sent mid-task, 2026-12-05 (do after the request below)
 
 Word for word in [docs/NEXT-REQUEST-review-2026-12-05.md](docs/NEXT-REQUEST-review-2026-12-05.md). Everything in

@@ -437,3 +437,8 @@ New rows in `node scripts/budget.mjs <out>`: Everbook (open, through its tabs), 
 | typing | 41 | 66 | 100 | 167 | 6 | frame effects 140 ms/s, keydown 75 ms/s, raf 170 ms/s |
 
 Typing: key-to-frame p50 53 ms, p95 140 ms over 60 keys. The island rows (42 and 39 fps) and home idle (19 fps, 2 long tasks on first load) were over in the same run, so every absolute number here is inflated by load; the ranking is what to trust. Worst first: typing (FX effects plus the keydown handler), collection tabs, everbook tabs, stats scroll.
+
+Round 2: `render()` skips a square whose state (letter, pencil, in-word, selected, wrong, revealed, locked) is the same as the last
+time, so a key touches the two or three squares that changed instead of every square's seven class toggles and its label;
+the boss hit-mark lookup is skipped when there are no hits. On the DOM side this is what a phone pays for per key.
+Same 3 runs, garden 2, interleaved, busier machine than round 1: before 89 / 153 ms (p50 / p95), after 64 / 130 ms.
