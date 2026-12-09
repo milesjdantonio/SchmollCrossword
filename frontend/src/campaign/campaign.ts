@@ -3189,7 +3189,7 @@ export function startCampaign() {
         if (b.crash > 0) return b.crash > 12 ? 2 : 0;                       // Sugar Crash: 3s at double speed, then nothing
         if (b.stutter > 0 && b.stutter % 3 > 1.9) return 0;                   // Pollen Puff: a sneeze every 3 seconds
         if (b.hypno > 0 && performance.now() - lastKeyAt < 1000) return 0;   // Juggling Act: it watches you type
-        let s = f.rate * (f.enraged ? f.th.rageSpeed : CATCH_UP(f.lead, f.phase)) * (b.haste > 0 ? 2 : 1);
+        let s = f.rate * (f.enraged ? (f.phase >= 4 ? Math.min(f.th.rageSpeed, 1.3) : f.th.rageSpeed) : CATCH_UP(f.lead, f.phase)) * (b.haste > 0 ? 2 : 1);
         if (b.slow > 0) s *= 0.33;
         if (b.quick > 0) s /= 1 + 0.18 * (f.quickN || 0);                    // Quicksand: slower with every letter
         if (f.buff.sandclock > 0) s *= 1 - Math.min(0.6, 0.1 * (f.sandStreak || 0));   // Sand Clock: your streak slows it
@@ -3471,7 +3471,7 @@ export function startCampaign() {
             f.cooled = 0;
             root.classList.add("boss-enraged");
             Bosses.enrage(true);
-            notice("😡", "Enraged", `Finish ${CALM_WORDS} Words to Calm It`, "rage", 2600);
+            notice("😡", "Enraged", surged(f.world) ? `Finish ${CALM_WORDS} Words in ${CALM_SECONDS} Seconds to Calm It` : `Finish ${CALM_WORDS} Words to Calm It`, "rage", 2600);
             Sound.play("boom");
             FX.shake(10, 500);
             speak("ENOUGH! Now I'm angry!", 3000);
