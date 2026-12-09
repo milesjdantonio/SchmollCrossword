@@ -339,7 +339,7 @@ Budget: p95 <= 20 ms, p99 <= 33 ms, no long tasks. Measured with `node scripts/b
 | cave | 107 | 16 | 24 | 225 | 22 | 49 |
 | overdrive | 118 | 9 | 9 | 33 | 25 | 53 |
 
-- Only rift was over budget, and not reproducibly: a later run of the same fight gave a steady 120 fps with the machine quiet, and taking out the chaos canvas, the lair parts, the lair, `.ba-fx` or the whole arena changed nothing. The first reading came while another session was using the machine. Space (worst 100 ms) and cave (worst 225 ms) have a single long frame each; volcano, space and cave were also the slowest on the first pass and have not been re-measured quietly.
+- Rift is over budget and it reproduces: two more runs gave 66 fps, p95 25 ms, p99 26 ms. Cave also went over on the re-run (79 fps, p95 25, p99 33, worst 283 ms) and space is borderline (88 fps, p95 17, worst 108 ms). An earlier bisect that counted requestAnimationFrame ticks (120 for every variant) was invalid: ticks stay at 120 while frames are slow. The bisect is being redone with `Perf.report()` p95 as the measure.
 - Chaos is the largest named cost in every fight (19-71 ms of frame callbacks per second), but at 120 fps that is 0.2-0.6 ms a frame. Its drawing is already sprite-based, and its per-frame drawing calls are pinned to the old site by `effects.test.ts`, so I did not change it. Idle-skipping the full-screen clear was tried and reverted (it changes the pinned calls and could not be shown to help).
 - Earlier "10 fps with 25 canvases" on Rainy City was not reproduced; 4x throttle numbers taken while the machine was shared swung from 15 to 33 fps between identical runs.
 
@@ -347,3 +347,10 @@ Budget: p95 <= 20 ms, p99 <= 33 ms, no long tasks. Measured with `node scripts/b
 
 - Boss-defeat finale (`ko` in web/js/bosses.js and frontend/src/art/bosses.ts; `.bk-*` in web/css/campaign.css): reworked and pushed. Cinematic bars, boss-coloured light leaking from the cracks, a straining boss, shards that hang and then fly (middle ones first), a rising spirit orb, letters of DEFEATED! dropping in. Transforms and opacity only; reduced motion hides the new layers. Looked at in the browser for rain (shatter) and space (crack); phone layout not looked at.
 - Secret-world reveals (heist.ts): the frames miles-0b captured (dunes, hollow) are already detailed, with several moving layers and a camera, at the level of the arrivals. The upgrade path is miles-0b's atmosphere layer (parallax groups and drifting motes) through `ATMO["heist-<secret>"]` in travel.ts, so I did not edit heist.ts.
+
+### Rift (Cursed Angel) fight bisect, measured with `Perf.report()` (headless, software compositing)
+
+Cumulative, one fight, 1366x860: base 54-57 fps p95 26 ms; chaos canvas hidden 68 fps p95 25; plus the lair's 15 moving parts removed 79 fps p95 17; plus lair and `.ba-fx` removed 77-79; plus the whole arena removed 91 fps p95 17. So the cost is spread evenly: the chaos canvas about 11 fps, the lair's parts about 11 (3 isles, 5 locks, 3 feathers and a glow, all animated canvases), the rest of the arena about 12.
+- Tried: hiding the chaos canvas while no effect is alive (`visibility`, like the FX layer does). The drawing calls are unchanged but `effects.test.ts` "sets off every arena the same" fails for space (its fingerprint changed), so it was reverted; the arena parity test pins this file.
+- Not done (changes the look, the user's call): fewer or lower-resolution rift lair parts (`soft: true` on the locks and isles), merging the five locks into fewer layers.
+- This browser has no GPU compositing, so the numbers overstate what a real GPU does; the p95 over budget (25 ms against 20) holds for rift only, with cave similar on the last run.
