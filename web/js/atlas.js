@@ -700,10 +700,10 @@ const AtlasView = (() => {
         // display refresh. The canvas itself still paints its ambient scene at 30 fps when nothing is moving.
         // If moving frames come slower than about 45 a second, the canvas drops to fewer pixels (it starts at 1.25 per
         // CSS pixel at most: the plates are real text, so the canvas needn't be sharper than that)
-        let drawnAt = 0, slow = 0, quality = 1.25;
+        let drawnAt = 0, slow = 0, quality = 2;
         function settle(dt) {
             if (dt > 22 && dt < 200) slow++; else slow = Math.max(0, slow - 1);
-            if (slow > 12 && quality > 0.75) { quality -= 0.25; slow = 0; resize(); }
+            if (slow > 12) slow = 0;           // the Atlas stays at the screen's full resolution, never drops pixels
         }
         function wake() {
             if (!stopFrame && alive && !document.hidden) stopFrame = U.frames.add(step, 60, 1, "atlas");
