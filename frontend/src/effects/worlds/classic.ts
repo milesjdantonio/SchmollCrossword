@@ -4,11 +4,11 @@
 
 export function startWorldClassic() {
     // the background: a flat colour (the picker's preview also sketches a little grid so the card isn't blank)
-    function scene(W, H, opts) {
+    function scene(W: number, H: number, opts) {
         const night = opts.theme === "dark", preview = !!opts.preview;
         return {
-            resize(w, h) { W = w; H = h; },
-            draw(g) {
+            resize(w: number, h: number) { W = w; H = h; },
+            draw(g: CanvasRenderingContext2D) {
                 g.fillStyle = night ? "#121214" : "#ffffff";
                 g.fillRect(0, 0, W, H);
                 if (!preview) return;
@@ -48,7 +48,7 @@ export function startWorldClassic() {
             if (c.skipped) return;
             const cells = Game.openCells();
             const run = animate(cells, { y: [0, -6, 0], scale: [1, 1.05, 1] }, { duration: 0.42, delay: stagger(0.028), ease: "easeOut" });
-            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach(el => { el.style.transform = ""; }); });
+            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach((el: HTMLElement) => { el.style.transform = ""; }); });
         }).catch(() => null);
         await c.wait(1800);
     }

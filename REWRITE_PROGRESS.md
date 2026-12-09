@@ -129,3 +129,42 @@ pages and Home's quest card on a phone. Not deployed.
 - **`claude/frontend-rewrite-b`:** skip and dialog fixes, GSAP trial, Settings, Home and Collection in React, all
   untested; LIBRARIES.md and HOWLER_PLAN.md. Test, then merge.
 - **A third session** tightens types in `src/art` and `src/effects` on `claude/frontend-rewrite-c`, once told to go.
+
+## Results (2026-12-08, 19:15)
+
+- **Desktop measurements** (3 runs each; old site twice for the noise): the new build performs like the old one and
+  downloads less on a first visit (about 1.76 MB against 2.13 MB; scripts 956 KB against 1249 KB). Check later: the
+  rift boss's style and layout time was higher on the new build in 2 of 3 runs. Phone runs not done yet.
+- **PixiJS particles (`?pixi`) show no clear gain**, and cost about 110 KB, a slower first visit, a re-download on
+  later visits and more memory. As built, it doesn't meet the plan's bar.
+- **Slow typing on big campaign boards** (old and new alike): only removing the journey scene behind the level helps
+  every time (95th percentile about 55 to 30 ms). CSS containment, layers, `--solve`, the glow, the filter and the 3D
+  board showed nothing beyond the noise. A fix means making the journey scene cheaper to draw (try a canvas).
+- **Removed:** react-router-dom, @tanstack/react-query, zod, howler, @types/howler, user-event.
+
+## Review findings (2026-12-08, read only)
+
+- Game, score, app, quests, leaderboard ports: no differences found.
+- Before the new build goes live: render.yaml and the Dockerfile/pom.xml still publish `web/`; license notices for
+  React, PixiJS, Zustand are incomplete in the built site; do a real-browser pass of the built site (offline reload,
+  lazy scenes, workers, Rive win, `?pixi` under the CSP); old tests only guard `web/`; many tiny `slot-*` requests.
+- Old bug in both versions (from reading, unconfirmed): game.js's hidden first-open warm-up looks for `play.css`,
+  a name served pages don't have (`play-<md5>.css`, or `site.css` in the new build).
+- **The user:** "make sure the rewrite was actually worth it". So far the measured gain is a smaller first download.
+  Best candidates: redraw the journey scene (slow typing), then GSAP/PixiJS where they visibly improve (boss ultimates).
+
+## Fix before merging `claude/frontend-rewrite-b` (review, read only, unconfirmed)
+
+- **Home overwrites the Archive's chips:** `drawHome` (app.ts about lines 275, 286, 322) selects every `.daily-chip`,
+  so after Archive > Home > Archive, solved days read "Play". Select `#home-view .daily-chip`. The old app.js also
+  counts those chips in Home's total: fix both.
+- **`Sound.hush` (sound.js and sound.ts):** pressing Back during a scene may blip the `nav` sound at full volume;
+  treat `start >= now` as not started yet.
+
+## Merged `claude/frontend-rewrite-b` up to c5a9cb13 (2026-12-08, evening)
+
+All browser checks pass on the merged build (play, five boss fights, every screen group). Fixed on the way, old and new
+where both had it: Home's script also rewrote the Daily Archive's buttons; a skip in the same instant as a sound could
+blip it at full volume; the new Home and Archive showed a plain check mark instead of the game's icon (React text
+nodes skip the icon drawing: set such text with `textContent`). Picture-numbering differences are now ignored for
+`used-tab` and `scene-travel` too.

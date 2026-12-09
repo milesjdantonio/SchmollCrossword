@@ -22,7 +22,7 @@ export function startBoxes() {
         effect: { name: "Effect Box", holds: "A Win Effect or Typing Trail", only: ["effect", "trail"], colors: ["#9a5ae0", "#4d2390", "#5af0e0"], emblem: "effect", odds: SPECIAL_ODDS }
     };
     const SPECIAL = Object.keys(KINDS).filter(k => KINDS[k].only);
-    const kindOf = kind => KINDS[kind] || KINDS.general;
+    const kindOf = (kind: string) => KINDS[kind] || KINDS.general;
     const COIN_CHANCE = 0.2;                                                // (a General Box: one in five is coins)
     const COINS = [[20, "common"], [35, "common"], [50, "uncommon"], [80, "uncommon"], [120, "rare"], [250, "epic"]];
     const COIN_WEIGHTS = [28, 26, 20, 14, 9, 3];
@@ -45,19 +45,19 @@ export function startBoxes() {
 
     // ---- what a box gives ----
     function coinItem(amount, rarity) { return { id: "coins-" + amount, kind: "coins", name: `${amount} Coins`, amount, rarity }; }
-    function weighted(weights) {
+    function weighted(weights: number[]) {
         let x = Math.random() * weights.reduce((a, b) => a + b, 0);
         for (let i = 0; i < weights.length; i++) if ((x -= weights[i]) < 0) return i;
         return 0;
     }
-    function roll(kind) {
+    function roll(kind: string) {
         const k = kindOf(kind);
         let pool = Collection.unowned();
         const own = k.only ? pool.filter(p => k.only.includes(p.kind)) : [];
         if (own.length) pool = own;
         if (!pool.length || (!own.length && Math.random() < COIN_CHANCE)) return (coinItem as any)(...COINS[weighted(COIN_WEIGHTS)]);
         // a rarity by the odds; if there's nothing left of it, the nearest rarity that still has something
-        const order = Collection.RARITIES, at = weighted(order.map(r => k.odds[r] || 0));
+        const order = Collection.RARITIES, at = weighted(order.map((r: number) => k.odds[r] || 0));
         for (let d = 0; d < order.length; d++) for (const i of [at - d, at + d]) {
             const left = order[i] ? pool.filter(p => p.rarity === order[i]) : [];
             if (left.length) return left[Math.floor(Math.random() * left.length)];
@@ -72,7 +72,7 @@ export function startBoxes() {
     // ---- pictures ----
     let uid = 0;                                                            // (each drawing needs its own gradient names)
     const INK = "#2b2233";
-    const starPath = (x, y, r, inner = 0.45, n = 5) => "M" + Array.from({ length: n * 2 }, (_, i) => {
+    const starPath = (x: number, y: number, r: number, inner = 0.45, n = 5) => "M" + Array.from({ length: n * 2 }, (_, i) => {
         const a = -Math.PI / 2 + i * Math.PI / n, d = i % 2 ? r * inner : r;
         return `${(x + Math.cos(a) * d).toFixed(1)} ${(y + Math.sin(a) * d).toFixed(1)}`;
     }).join("L") + "Z";
@@ -86,9 +86,9 @@ export function startBoxes() {
         highlight: c => `<path d="M-9 7 L-3 9 L9 -5 L3 -10 Z" fill="${c}"/><path d="M-9 7 L-7 2 L-3 9 Z" fill="${INK}"/><path d="M-10 11 H8" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`,
         effect: c => Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<path d="M${(Math.cos(a) * 4).toFixed(1)} ${(Math.sin(a) * 4).toFixed(1)}L${(Math.cos(a) * 10.5).toFixed(1)} ${(Math.sin(a) * 10.5).toFixed(1)}" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`; }).join("") + `<circle r="2.8" fill="${INK}"/>`
     };
-    function boxSvg(kind, size = 120) {
+    function boxSvg(kind: string, size = 120) {
         const k = kindOf(kind), [body, dark, ribbon] = k.colors, id = "bx" + (++uid), small = size < 48;
-        const sparkle = (x, y, r, d) => `<path class="bx-spark" style="animation-delay:${d}s" d="${starPath(x, y, r, 0.28, 4)}" fill="#fff"/>`;
+        const sparkle = (x: number, y: number, r: number, d: number) => `<path class="bx-spark" style="animation-delay:${d}s" d="${starPath(x, y, r, 0.28, 4)}" fill="#fff"/>`;
         return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true">
             <defs><linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="${dark}" stop-opacity=".85"/></linearGradient>
             <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${ribbon}"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="${ribbon}"/></linearGradient></defs>
@@ -117,14 +117,14 @@ export function startBoxes() {
     // Coins, drawn: a few loose ones, two stacks, a full sack, an open chest, by how many there are
     function coinArt(amount) {
         const id = "cn" + (++uid);
-        const face = (x, y, r, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn})"><circle r="${r}" fill="url(#${id}g)" stroke="#8a5200" stroke-width="2.4"/><circle r="${r * 0.7}" fill="none" stroke="#c98200" stroke-width="2"/><path d="${starPath(0, 0.5, r * 0.46)}" fill="#fff2b0" stroke="#b87400" stroke-width="1.2"/><path d="M${-r * 0.72} ${-r * 0.2}A${r * 0.75} ${r * 0.75} 0 0 1 ${-r * 0.1} ${-r * 0.74}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>`;
-        const stack = (x, y, n, r = 17) => Array.from({ length: n }, (_, i) => {
+        const face = (x: number, y: number, r: number, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn})"><circle r="${r}" fill="url(#${id}g)" stroke="#8a5200" stroke-width="2.4"/><circle r="${r * 0.7}" fill="none" stroke="#c98200" stroke-width="2"/><path d="${starPath(0, 0.5, r * 0.46)}" fill="#fff2b0" stroke="#b87400" stroke-width="1.2"/><path d="M${-r * 0.72} ${-r * 0.2}A${r * 0.75} ${r * 0.75} 0 0 1 ${-r * 0.1} ${-r * 0.74}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>`;
+        const stack = (x: number, y: number, n: number, r = 17) => Array.from({ length: n }, (_, i) => {
             const cy = y - i * 7, dx = [0, 1.6, -1.2, 0.8, -1.8, 1.2][i % 6];
             return `<path d="M${x + dx - r} ${cy}v6a${r} ${r * 0.36} 0 0 0 ${r * 2} 0v-6" fill="url(#${id}s)" stroke="#8a5200" stroke-width="1.8"/><ellipse cx="${x + dx}" cy="${cy}" rx="${r}" ry="${r * 0.36}" fill="#ffd84a" stroke="#8a5200" stroke-width="1.8"/>` +
                 (i === n - 1 ? `<ellipse cx="${x + dx}" cy="${cy}" rx="${r * 0.62}" ry="${r * 0.21}" fill="none" stroke="#c98200" stroke-width="1.6"/>` : "");
         }).join("");
-        const glint = (x, y, r, d) => `<path class="bx-spark" style="animation-delay:${d}s" d="${starPath(x, y, r, 0.22, 4)}" fill="#fff" stroke="#f0a800" stroke-width=".6"/>`;
-        let art;
+        const glint = (x: number, y: number, r: number, d: number) => `<path class="bx-spark" style="animation-delay:${d}s" d="${starPath(x, y, r, 0.22, 4)}" fill="#fff" stroke="#f0a800" stroke-width=".6"/>`;
+        let art: string;
         if (amount < 40) art = face(44, 68, 25, -14) + face(77, 76, 21, 12) + glint(30, 34, 8, 0) + glint(94, 46, 6, .6);
         else if (amount < 100) art = stack(38, 94, 5) + stack(77, 98, 3) + face(78, 55, 21, 10) + face(54, 96, 13, -20) + glint(22, 36, 8, 0) + glint(102, 32, 7, .5) + glint(66, 24, 5, 1);
         else if (amount < 200) art = `<path d="M44 42C20 56 14 78 20 94C28 110 92 110 100 94C106 78 100 56 76 42Z" fill="url(#${id}c)" stroke="#4a2a0a" stroke-width="3"/>` +
@@ -153,7 +153,7 @@ export function startBoxes() {
     // ---- the show ----
     let layer = null;
     const motion = () => U.motion() !== "still";
-    const wait = ms => new Promise(r => setTimeout(r, motion() ? ms : 0));
+    const wait = (ms: number) => new Promise(r => setTimeout(r, motion() ? ms : 0));
     function openAll() {
         if ((layer && layer.isConnected) || !count()) return;
         const from = document.activeElement;
@@ -301,10 +301,10 @@ export function startBoxes() {
     }
 
     // a coin prize counts up to its amount
-    function countUp(el, amount) {
+    function countUp(el: HTMLElement, amount) {
         if (!motion()) return;
         const start = performance.now(), T = 900, pace = U.pacer(60);
-        const step = now => {
+        const step = (now: number) => {
             if (!pace(now)) { requestAnimationFrame(step); return; }
             const x = Math.min(1, (now - start) / T);
             el.textContent = `${Math.round(amount * (1 - Math.pow(1 - x, 3)))} Coins`;
@@ -316,7 +316,7 @@ export function startBoxes() {
 
     // The reel: about 50 cards slide past the marker, fast at first then slowing to a stop on the prize. A tick
     // plays as each card passes the marker (it can't be skipped mid-spin, but with reduced motion it's instant).
-    async function spin(stage, prize, kind) {
+    async function spin(stage, prize, kind: string) {
         const CARD = 132, N = 52, AT = 46;
         const everything = Collection.everything();
         const k = kindOf(kind), pool = k.only ? everything.filter(x => k.only.includes(x.kind)) : everything;
@@ -335,10 +335,10 @@ export function startBoxes() {
         const width = reel.clientWidth || 800;
         const end = AT * CARD + CARD / 2 - width / 2 + (Math.random() - 0.5) * CARD * 0.6;     // land somewhere on the prize's card
         if (!motion() || !stage.isConnected) { reel.remove(); return; }
-        const T = 5200, start = performance.now(), ease = x => 1 - Math.pow(1 - x, 4), pace = U.pacer(60);
+        const T = 5200, start = performance.now(), ease = (x: number) => 1 - Math.pow(1 - x, 4), pace = U.pacer(60);
         let lastCard = -1;
         await new Promise<void>(res => {
-            const step = now => {
+            const step = (now: number) => {
                 if (!pace(now)) { requestAnimationFrame(step); return; }
                 const x = Math.min(1, (now - start) / T), pos = ease(x) * end;
                 strip.style.transform = `translateX(${-pos}px)`;

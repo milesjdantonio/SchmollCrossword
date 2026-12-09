@@ -13,7 +13,7 @@
 // The .riv files are made in code by tools/rive (art scripts -> build.mjs), in the same style as the canvas scenes.
 export function startAnim() {
     let riveP = null, motionP = null;
-    const script = src => new Promise((ok, fail) => {
+    const script = (src: string) => new Promise((ok, fail) => {
         const s = document.createElement("script");
         s.src = src; s.async = true;
         s.onload = ok; s.onerror = () => fail(new Error("couldn't load " + src));
@@ -33,7 +33,7 @@ export function startAnim() {
         return motionP;
     }
     const files = new Map();             // name -> the .riv's bytes (fetched once)
-    const bytes = name => {
+    const bytes = (name: string) => {
         if (!files.has(name)) files.set(name, fetch(`rive/${name}.riv`).then(r => { if (!r.ok) throw new (Error as any)(r.status); return r.arrayBuffer(); }).catch(err => { files.delete(name); throw err; }));
         return files.get(name);
     };
@@ -46,7 +46,7 @@ export function startAnim() {
         cv.setAttribute("aria-hidden", "true");
         return cv;
     }
-    function release(cv) { cv.remove(); if (spare.length < 3) spare.push(cv); }
+    function release(cv: HTMLCanvasElement) { cv.remove(); if (spare.length < 3) spare.push(cv); }
     let warmed = false;
     function warm(names = []) {
         const ready = rive().then(r => (r.RuntimeLoader.awaitInstance ? r.RuntimeLoader.awaitInstance() : null).then(() => r)).catch(() => null);
@@ -66,7 +66,7 @@ export function startAnim() {
         }).catch(() => null);
     }
 
-    function play(name, { rect = null, artboard = "Main", machine = "Main", ms = 3000, follow = null, inputs = {}, z = 950, fadeMs = 400, flip = false } = {}) {
+    function play(name: string, { rect = null, artboard = "Main", machine = "Main", ms = 3000, follow = null, inputs = {}, z = 950, fadeMs = 400, flip = false } = {}) {
         const none = { done: Promise.resolve(false), fire() {}, set() {}, stop() {} };
         if (U.motion() === "still") return none;
         const cv = canvas();
@@ -129,11 +129,11 @@ export function startAnim() {
                 onLoadError: () => stop(false)
             });
         }).catch(err => { console.warn("rive", name, err && err.message); stop(false); });
-        const input = n => { try { return (inst && inst.stateMachineInputs(machine) || []).find(i => i.name === n); } catch (err) { return null; } };
+        const input = (n: string) => { try { return (inst && inst.stateMachineInputs(machine) || []).find(i => i.name === n); } catch (err) { return null; } };
         const handle = {
             done,
             fire(n) { const i = input(n); if (i && i.fire) i.fire(); },
-            set(n, v) { const i = input(n); if (i) i.value = v; },
+            set(n: string, v) { const i = input(n); if (i) i.value = v; },
             stop: () => stop(true)
         };
         return handle;

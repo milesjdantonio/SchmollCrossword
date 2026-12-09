@@ -1,16 +1,12 @@
 // The parts of Home that app.ts fills, drawn with React: the greeting, headline fact, date and status lines, the
-// countdown, each daily's state, the streak, the week and the latest achievements. Home's cards are the page's own markup (web/index.html), and the others in it are drawn by
+// countdown, the streak, the week and the latest achievements. Home's cards are the page's own markup (web/index.html), and the others in it are drawn by
 // their own scripts (campaign, boss, quests, leaderboard), so each part here is a root of its own.
-import type { ReactNode } from "react";
-import { flushSync } from "react-dom";
-import { createRoot, type Root } from "react-dom/client";
 import { screen } from "../../legacy/screen";
 
 const countdown = screen("countdown");
 const streak = screen("home-streak");
 const week = screen("home-week");
 const achievements = screen("home-ach");
-const chips = new WeakMap<Element, Root>();
 const lines = {
   "greeting": screen("greeting"),
   "hello-fact": screen("hello-fact"),
@@ -27,16 +23,6 @@ export const homeScreen = {
   },
   countdown(left: string): void {
     countdown(<>New Puzzles in <b>{left}</b></>);
-  },
-  /** What a daily's button says. */
-  chip(state: Element, text: string): void {
-    let root = chips.get(state);
-    if (!root) {
-      root = createRoot(state);
-      chips.set(state, root);
-    }
-    const mounted = root;
-    flushSync(() => mounted.render(text as ReactNode));
   },
   streak({ current, best }: { current: number; best: number }): void {
     streak(

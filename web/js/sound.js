@@ -87,7 +87,7 @@ const Sound = (() => {
         const now = ctx.currentTime;
         for (const { src, gain, start } of sounding) {
             try {
-                if (start > now) { src.stop(now); continue; }          // not started yet: it never does
+                if (start >= now) { src.stop(now); continue; }         // not started yet: it never does
                 gain.gain.cancelScheduledValues(now);
                 gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
                 gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);          // (a short fade: no click)

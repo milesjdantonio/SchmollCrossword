@@ -6,7 +6,7 @@
 //   palms in the corners caught in pink and cyan neon; shooting stars, drifting neon motes, a pixel UFO now
 //   and then. Day: the same drive as a pastel vaporwave afternoon with shaded pixel clouds.
 //   ArcadeScene(W, H, opts)
-export function ArcadeScene(W, H, opts) {
+export function ArcadeScene(W: number, H: number, opts) {
     const day = opts.theme === "light", preview = !!opts.preview, TAU = Math.PI * 2;
     const P = day
         ? { sky: ["#7fd6ff", "#b9c4ff", "#f6c4f0", "#ffbe9a"], neb: ["255,200,240", "200,220,255", "255,230,200"], floor: ["#ffd6f0", "#f0c0f4", "#e2b2f0"],
@@ -15,14 +15,14 @@ export function ArcadeScene(W, H, opts) {
         : { sky: ["#05010f", "#1a0638", "#4a0c5e", "#c8205e"], neb: ["255,42,140", "120,60,255", "5,200,232"], floor: ["#1a0332", "#0c011e", "#040008"],
             far: ["#2a0a4a", "#1c0636", "#120424"], near: ["#1a0532", "#120326", "#0a0118"], edge: "255,42,109", edge2: "5,217,232", grid: "255,42,109", road: "#0a0216",
             city: ["#14042a", "#0c021c"], win: ["#ffd26a", "#5af0ff", "#ff6ad0"], palm: "#07010f", rimA: "#ff2a8a", rimB: "#05d9e8", sun: ["#ffe66d", "#ff9b42", "#ff2a6d"], glow: "255,70,130" };
-    let hz, sunR, skyImg, sunImg, farImg, cityImg, nearImg, palmImg, bigPalm, clouds = [], stars = [], motes = [], shooting = [], rows = [], beacons = [];
+    let hz: number, sunR: number, skyImg, sunImg, farImg, cityImg, nearImg, palmImg, bigPalm, clouds = [], stars = [], motes = [], shooting = [], rows = [], beacons = [];
     let ufo = null, nextUfo = preview ? 1e9 : U.rand(8, 16), nextShoot = preview ? 1e9 : 3;
     const M = 60;
-    function paint(w, h, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
+    function paint(w: number, h: number, fn) { const c = Worlds.canvas(w, h), g = c.getContext("2d"); fn(g); return c; }
 
     // low-poly mountains: a ridge of peaks and valleys, each slope a pair of facets lit by the sun in the middle,
     // a thin wireframe over the facets and a neon line along the ridge
-    function mountains(seed, maxH, cols, gap, lineA) {
+    function mountains(seed: number, maxH: number, cols: string[], gap: number, lineA: number) {
         const R = U.rng(seed), LW = W + M * 2, pts = [];
         let x = -20;
         while (x < LW + 40) {
@@ -36,7 +36,7 @@ export function ArcadeScene(W, H, opts) {
                 const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], b0 = x0 + (R() - 0.5) * 20, b1 = x1 + (R() - 0.5) * 20;
                 const towardSun = (y1 < y0) === (x1 < sunX), near = 1 - Math.min(1, Math.abs((x0 + x1) / 2 - sunX) / (W * 0.6));
                 const lit = towardSun ? 0.55 + near * 0.45 : 0.15 + near * 0.15;
-                const tri = (a, b, c, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.closePath(); g.fill(); };
+                const tri = (a, b, c, col: string) => { g.fillStyle = col; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.closePath(); g.fill(); };
                 const shadeA = lit > 0.5 ? cols[0] : cols[1], shadeB = lit > 0.5 ? cols[1] : cols[2];
                 tri([x0, y0], [x1, y1], [b0, hz + 2], shadeA);
                 tri([x1, y1], [b1, hz + 2], [b0, hz + 2], shadeB);
@@ -59,7 +59,7 @@ export function ArcadeScene(W, H, opts) {
             }
         });
     }
-    function palmShape(g, h, rim) {                                       // a palm, base at (0,0): ringed trunk, ten fronds
+    function palmShape(g: CanvasRenderingContext2D, h: number, rim: boolean) {                                       // a palm, base at (0,0): ringed trunk, ten fronds
         const lean = h * 0.22, tx = lean, ty = -h;
         g.fillStyle = P.palm;
         g.beginPath(); g.moveTo(-h * 0.035, 0);
@@ -93,7 +93,7 @@ export function ArcadeScene(W, H, opts) {
         const R = U.rng(2049), LW = W + M * 2;
         hz = Math.round(H * (preview ? 0.6 : 0.6));
         sunR = Math.min(W, H) * (preview ? 0.3 : 0.2);
-        skyImg = paint(W, hz + 2, g => {
+        skyImg = paint(W, hz + 2, (g: CanvasRenderingContext2D) => {
             const sg = g.createLinearGradient(0, 0, 0, hz);
             P.sky.forEach((c, i) => sg.addColorStop([0, 0.45, 0.8, 1][i], c));
             g.fillStyle = sg; g.fillRect(0, 0, W, hz + 2);
@@ -114,7 +114,7 @@ export function ArcadeScene(W, H, opts) {
                 g.strokeStyle = "rgba(5,217,232,.75)"; g.lineWidth = 2; g.beginPath(); g.ellipse(px, py, pr * 2, pr * 0.45, -0.3, 0, Math.PI); g.stroke();
             }
         });
-        sunImg = paint(sunR * 2 + 4, sunR * 2 + 4, g => {
+        sunImg = paint(sunR * 2 + 4, sunR * 2 + 4, (g: CanvasRenderingContext2D) => {
             const c = sunR + 2, gr = g.createLinearGradient(0, c - sunR, 0, c + sunR);
             gr.addColorStop(0, P.sun[0]); gr.addColorStop(0.45, P.sun[1]); gr.addColorStop(1, P.sun[2]);
             g.fillStyle = gr; g.beginPath(); g.arc(c, c, sunR, 0, TAU); g.fill();
@@ -126,7 +126,7 @@ export function ArcadeScene(W, H, opts) {
         nearImg = mountains(23, H * 0.12, P.near, 0.9, 1);
         // the skyline on the right: towers with stepped tops, lit windows, antennas, a neon sign or two
         beacons = [];
-        cityImg = paint(LW, hz + 2, g => {
+        cityImg = paint(LW, hz + 2, (g: CanvasRenderingContext2D) => {
             let x = M + W * 0.66;
             while (x < M + W * 0.98) {
                 const w = (16 + R() * 34) * (preview ? 0.6 : 1), h = (H * 0.03 + R() * H * 0.11) * (1 - Math.abs(x - M - W * 0.82) / (W * 0.4)), y = hz - h;
@@ -141,14 +141,14 @@ export function ArcadeScene(W, H, opts) {
                 x += w + 1 + R() * 5;
             }
         });
-        palmImg = paint(340, 400, g => { g.translate(110, 396); palmShape(g, 260, true); });
-        bigPalm = paint(840, 960, g => { g.translate(280, 956); palmShape(g, 640, true); });
+        palmImg = paint(340, 400, (g: CanvasRenderingContext2D) => { g.translate(110, 396); palmShape(g, 260, true); });
+        bigPalm = paint(840, 960, (g: CanvasRenderingContext2D) => { g.translate(280, 956); palmShape(g, 640, true); });
         // rows of palms along the highway, at depths that sweep toward you
         rows = [];
         for (let i = 0; i < 9; i++) for (const side of [-1, 1]) rows.push({ z: 1.2 + i * 1.6 + (side > 0 ? 0.8 : 0), side });
         clouds = day ? Array.from({ length: preview ? 3 : 6 }, () => {
-            const cw = 6 + Math.floor(R() * 6), px = Math.round(4 + R() * 4), img = paint((cw + 2) * px, 6 * px, g => {
-                const hump = i => Math.round(1 + Math.sin((i / cw) * Math.PI) * 2.6 + (R() - 0.5));
+            const cw = 6 + Math.floor(R() * 6), px = Math.round(4 + R() * 4), img = paint((cw + 2) * px, 6 * px, (g: CanvasRenderingContext2D) => {
+                const hump = (i: number) => Math.round(1 + Math.sin((i / cw) * Math.PI) * 2.6 + (R() - 0.5));
                 for (let i = 0; i < cw; i++) { const hgt = hump(i); for (let j = 0; j < hgt + 1; j++) { const y = 5 - j - 1; g.fillStyle = j === 0 ? "#e2c8ff" : j === hgt ? "#ffffff" : "#fbf4ff"; g.fillRect((i + 1) * px, y * px, px, px); } }
                 g.fillStyle = "#c8b0f0"; g.fillRect(px, 5 * px, cw * px, px * 0.6);
             });
@@ -159,7 +159,7 @@ export function ArcadeScene(W, H, opts) {
     }
     setup();
 
-    function drawUfo(g, u, t) {
+    function drawUfo(g: CanvasRenderingContext2D, u, t: number) {
         const px = 4, x0 = Math.round(u.x), y0 = Math.round(u.y + Math.sin(t * 3) * 6);
         const MAP = ["....cccc....", "..cccccccc..", "pppppppppppp", ".pwpwpwpwpw.", "...pppppp..."];
         const col = { c: "#05d9e8", p: "#d16ba5", w: Math.sin(t * 10) > 0 ? "#f9c80e" : "#ffffff" };
@@ -172,8 +172,8 @@ export function ArcadeScene(W, H, opts) {
     }
 
     return {
-        resize(w, h) { W = w; H = h; setup(); },
-        draw(g, t, dt, inp) {
+        resize(w: number, h: number) { W = w; H = h; setup(); },
+        draw(g: CanvasRenderingContext2D, t: number, dt: number, inp) {
             const px = inp.px || 0, speed = 1.1, D = H - hz;
             g.drawImage(skyImg, -px * 2 - 2, 0, W + 4, hz + 2);
             for (const st of stars) Worlds.twinkle(g, st.x - px * 2, st.y, st.r, 0.5 + 0.5 * Math.sin(t * st.sp + st.ph), "#ffd0f0");

@@ -11,26 +11,26 @@
 export function startGlyphs() {
     const INK = "#2b2233";
     // ---- shape helpers: each returns SVG path data ----
-    const n1 = v => Math.round(v * 10) / 10;
-    const C = (cx, cy, r) => `M${n1(cx - r)} ${n1(cy)}a${n1(r)} ${n1(r)} 0 1 0 ${n1(r * 2)} 0a${n1(r)} ${n1(r)} 0 1 0 ${n1(-r * 2)} 0Z`;
-    const E = (cx, cy, rx, ry) => `M${n1(cx - rx)} ${n1(cy)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
+    const n1 = (v: number) => Math.round(v * 10) / 10;
+    const C = (cx, cy, r: number) => `M${n1(cx - r)} ${n1(cy)}a${n1(r)} ${n1(r)} 0 1 0 ${n1(r * 2)} 0a${n1(r)} ${n1(r)} 0 1 0 ${n1(-r * 2)} 0Z`;
+    const E = (cx: number, cy: number, rx: number, ry: number) => `M${n1(cx - rx)} ${n1(cy)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
     const P = (...pts) => "M" + pts.map(([x, y]) => `${n1(x)} ${n1(y)}`).join("L") + "Z";
     const L = (...pts) => "M" + pts.map(([x, y]) => `${n1(x)} ${n1(y)}`).join("L");
-    const ST = (cx, cy, R, r, n, rot = -Math.PI / 2) => P(...Array.from({ length: n * 2 }, (_, i) => { const a = rot + i * Math.PI / n, rr = i % 2 ? r : R; return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]; }));
-    const RR = (x, y, w, h, r = 3) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
+    const ST = (cx: number, cy: number, R: number, r: number, n: number, rot = -Math.PI / 2) => P(...Array.from({ length: n * 2 }, (_, i) => { const a = rot + i * Math.PI / n, rr = i % 2 ? r : R; return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]; }));
+    const RR = (x: number, y: number, w: number, h: number, r = 3) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
     // a part: [d, fill, line width (0: none), line colour]
-    const f = (d, fill, w = 2, s = INK) => [d, fill, w, s];
-    const line = (d, s, w = 2.4) => [d, "none", w, s];
-    const shine = (x, y, rx = 2.6, ry = 1.8) => f(E(x, y, rx, ry), "rgba(255,255,255,.7)", 0);
+    const f = (d: string, fill: string | string | number, w = 2, s = INK) => [d, fill, w, s];
+    const line = (d: string, s: string, w = 2.4) => [d, "none", w, s];
+    const shine = (x: number, y: number, rx = 2.6, ry = 1.8) => f(E(x, y, rx, ry), "rgba(255,255,255,.7)", 0);
 
     // ---- the icons ----
-    const flower = (petal, mid = "#ffd23f") => [...Array.from({ length: 5 }, (_, i) => { const a = i / 5 * Math.PI * 2 - Math.PI / 2; return f(C(16 + Math.cos(a) * 7, 16 + Math.sin(a) * 7, 6), petal); }), f(C(16, 16, 4.5), mid)];
-    const square = c => [f(RR(5, 5, 22, 22, 4), c), shine(10, 10, 3, 2)];
-    const dot = c => [f(C(16, 16, 11), c), shine(12, 11, 3.5, 2.4)];
-    const face = (skin, mouth, extra = []) => [f(C(16, 17, 12), skin), f(C(11.5, 15, 1.8), INK, 0), f(C(20.5, 15, 1.8), INK, 0), line(mouth, INK, 2), ...extra];
+    const flower = (petal: string, mid = "#ffd23f") => [...Array.from({ length: 5 }, (_, i) => { const a = i / 5 * Math.PI * 2 - Math.PI / 2; return f(C(16 + Math.cos(a) * 7, 16 + Math.sin(a) * 7, 6), petal); }), f(C(16, 16, 4.5), mid)];
+    const square = (c: string) => [f(RR(5, 5, 22, 22, 4), c), shine(10, 10, 3, 2)];
+    const dot = (c: string) => [f(C(16, 16, 11), c), shine(12, 11, 3.5, 2.4)];
+    const face = (skin: string, mouth: string, extra = []) => [f(C(16, 17, 12), skin), f(C(11.5, 15, 1.8), INK, 0), f(C(20.5, 15, 1.8), INK, 0), line(mouth, INK, 2), ...extra];
     const cloud = (c = "#f4f8ff") => f("M8 23A6 6 0 0 1 8.5 11.3A7.5 7.5 0 0 1 22.5 9.5A6.5 6.5 0 0 1 24.5 23Z", c);
-    const tree = (c, c2) => [f(RR(14.5, 18, 3, 10, 1), "#7a4a24"), f(C(16, 13, 9), c), f(C(19, 15, 5), c2, 0), shine(12, 9, 3, 2)];
-    const pen = (body, tip) => [f(P([6, 26], [9, 19], [22, 6], [26, 10], [13, 23]), body), f(P([6, 26], [9, 19], [13, 23]), tip), f(P([22, 6], [24, 4], [28, 8], [26, 10]), "#ff9fb4")];
+    const tree = (c: string, c2: string) => [f(RR(14.5, 18, 3, 10, 1), "#7a4a24"), f(C(16, 13, 9), c), f(C(19, 15, 5), c2, 0), shine(12, 9, 3, 2)];
+    const pen = (body: string, tip: string) => [f(P([6, 26], [9, 19], [22, 6], [26, 10], [13, 23]), body), f(P([6, 26], [9, 19], [13, 23]), tip), f(P([22, 6], [24, 4], [28, 8], [26, 10]), "#ff9fb4")];
     const I = {
         star: [f(ST(16, 16.5, 13, 5.6, 5), "#ffd23f"), shine(12, 12, 2.4, 1.6)],
         star2: [f(ST(16, 16.5, 13, 5.6, 5), "#fff6d8")],
@@ -141,7 +141,7 @@ export function startGlyphs() {
         confetti: [f(C(16, 20, 9), "#ffcf3f"), ...([[8, 6, "#e2483c"], [16, 4, "#4f86d9"], [24, 7, "#7be36b"], [28, 14, "#ff5fa2"], [4, 13, "#a35fd6"]] as any[]).map(([x, y, c]) => f(RR(x - 1.5, y - 1.5, 3, 3, 1), c, 1))],
         firecracker: [f(P([5, 22], [18, 9], [24, 15], [11, 28]), "#e2483c"), line("M9 18L15 24M14 13L20 19", "#ffd23f", 2.6), f(E(21, 12, 4.4, 2.6), "#ff8a7a", 0),
             line("M21.5 11.5C23 9 22 7 25 6", INK, 1.8), f(ST(26, 5.5, 5, 1.8, 7), "#ffd23f", 1.2), shine(10.5, 21.5, 1.3, 2.4)],
-        firework: [...Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2 - Math.PI / 2, x = k => 18 + Math.cos(a) * k, y = k => 12.5 + Math.sin(a) * k, d = L([x(4.5), y(4.5)], [x(9.5), y(9.5)]), c = ["#ffd23f", "#ff5fa2", "#5fd8ff", "#8dff7a"][i % 4]; return [line(d, INK, 4.4), line(d, c, 2.4), f(C(x(11.6), y(11.6), 1.3), c, 0.8)]; }).flat(),
+        firework: [...Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2 - Math.PI / 2, x = (k: number) => 18 + Math.cos(a) * k, y = (k: number) => 12.5 + Math.sin(a) * k, d = L([x(4.5), y(4.5)], [x(9.5), y(9.5)]), c = ["#ffd23f", "#ff5fa2", "#5fd8ff", "#8dff7a"][i % 4]; return [line(d, INK, 4.4), line(d, c, 2.4), f(C(x(11.6), y(11.6), 1.3), c, 0.8)]; }).flat(),
             f(ST(18, 12.5, 4, 1.8, 8), "#fffbe0", 1), line("M3.5 30.5C4.5 25 7.5 21 12 18.5", INK, 4.4), line("M3.5 30.5C4.5 25 7.5 21 12 18.5", "#ffb02e", 2.2),
             ...Array.from({ length: 8 }, (_, i) => { const a = (i + 0.5) / 8 * Math.PI * 2 - Math.PI / 2; return f(C(18 + Math.cos(a) * 8.6, 12.5 + Math.sin(a) * 8.6, 1), "#fff", 0.6); }),
             f(ST(24.5, 26.5, 4.5, 1.6, 6), "#5fd8ff", 1)],
@@ -237,7 +237,7 @@ export function startGlyphs() {
         die: [f(RR(5, 5, 22, 22, 4), "#ffffff"), ...[[11, 11], [21, 11], [16, 16], [11, 21], [21, 21]].map(([x, y]) => f(C(x, y, 2), INK, 0))],
         target: [f(C(16, 16, 12), "#ffffff"), f(C(16, 16, 8.5), "#e2483c", 0), f(C(16, 16, 5), "#ffffff", 0), f(C(16, 16, 2), "#e2483c", 0)],
         cart: [f(P([4, 6], [8, 6], [11, 20], [25, 20], [28, 10], [9, 10]), "#4f86d9"), f(C(13, 25, 2.4), INK, 0), f(C(23, 25, 2.4), INK, 0)],
-        swords: [...[x => x, x => 32 - x].flatMap(m => [
+        swords: [...[(x: number) => x, (x: number) => 32 - x].flatMap(m => [
             f(P([m(29), 2.5], [m(28), 8.5], [m(13.5), 23], [m(9), 18.5], [m(23), 4]), "#eef3ff", 1.6), line(L([m(26), 5.5], [m(12.5), 19.5]), "#9aaac8", 1.2),
             line(L([m(9.5), 22.5], [m(5), 27]), INK, 5.4), line(L([m(9.5), 22.5], [m(5), 27]), "#b8743a", 2.8),
             line(L([m(6.5), 17], [m(15), 25.5]), INK, 5.6), line(L([m(6.5), 17], [m(15), 25.5]), "#ffc83d", 3),
@@ -288,23 +288,23 @@ export function startGlyphs() {
     };
     // the emoji we look for (anything pictographic, plus the arrows and symbols the game used as icons)
     const FIND = /(?:[\u{1F000}-\u{1FAFF}]|[←-⇿⌀-⏿☀-➿⬀-⯿〰])️?/gu;
-    const keyOf = e => (e || "").replace(/️/g, "");
-    const nameOf = key => I[key] ? key : EMOJI[keyOf(key)] || null;
-    const has = text => typeof text === "string" && (FIND.lastIndex = 0, FIND.test(text));
+    const keyOf = (e: string) => (e || "").replace(/️/g, "");
+    const nameOf = (key: string) => I[key] ? key : EMOJI[keyOf(key)] || null;
+    const has = (text: string) => typeof text === "string" && (FIND.lastIndex = 0, FIND.test(text));
 
-    function svg(key, cls = "") {
+    function svg(key: string, cls = "") {
         const name = nameOf(key) || "sparkle";
         return `<svg class="glyph ${cls}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">` + I[name].map(([d, fill, w, s]) =>
             `<path d="${d}" fill="${fill}"${w ? ` stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"` : ""}/>`).join("") + "</svg>";
     }
-    function node(key, cls = "") { const t = document.createElement("template"); t.innerHTML = svg(key, cls); return t.content.firstChild; }
-    function fill(el, value) { el.textContent = value == null ? "" : String(value); return el; }
+    function node(key: string, cls = "") { const t = document.createElement("template"); t.innerHTML = svg(key, cls); return t.content.firstChild; }
+    function fill(el: HTMLElement, value) { el.textContent = value == null ? "" : String(value); return el; }
     // (only in the text between tags: an emoji inside an attribute is dropped, never turned into markup)
-    const html = str => (has(str) ? String(str).split(/(<[^>]*>)/).map(part => part.startsWith("<") ? part.replace(FIND, "") : part.replace(FIND, m => svg(m, "inline"))).join("") : str);
-    const strip = text => (has(text) ? String(text).replace(FIND, "").replace(/\s{2,}/g, " ").replace(/^\s+|\s+$/g, "") : text);
+    const html = (str: string) => (has(str) ? String(str).split(/(<[^>]*>)/).map(part => part.startsWith("<") ? part.replace(FIND, "") : part.replace(FIND, m => svg(m, "inline"))).join("") : str);
+    const strip = (text: string) => (has(text) ? String(text).replace(FIND, "").replace(/\s{2,}/g, " ").replace(/^\s+|\s+$/g, "") : text);
     // a canvas sprite of an icon (for the particles), drawn from the same shapes
     const paths = new Map(), sprites = new Map();
-    function sprite(key, px = 64) {
+    function sprite(key: string, px = 64) {
         const name = nameOf(key);
         if (!name) return null;
         const id = name + "|" + px;
@@ -322,16 +322,16 @@ export function startGlyphs() {
     // Every way text reaches the page goes through these: setting an element's text or HTML draws its emoji as icons,
     // and a title or label read aloud has them taken out. (Text without emoji takes the browser's own path.)
     const text = Object.getOwnPropertyDescriptor(Node.prototype, "textContent"), inner = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML"), setAttr = Element.prototype.setAttribute;
-    function fillRaw(el, value) {
+    function fillRaw(el: HTMLElement, value: string) {
         if (!has(value)) { text.set.call(el, value); return; }
         el.replaceChildren(...nodesOf(value));
     }
     // strings handed to append, prepend, replaceChildren, before and after: their emoji become icons too
-    const nodesOf = str => { const parts = []; let last = 0; FIND.lastIndex = 0;
+    const nodesOf = (str: string) => { const parts = []; let last = 0; FIND.lastIndex = 0;
         for (const m of str.matchAll(FIND)) { if (m.index > last) parts.push(document.createTextNode(str.slice(last, m.index))); parts.push(node(m[0], "inline")); last = m.index + m[0].length; }
         if (last < str.length) parts.push(document.createTextNode(str.slice(last)));
         return parts; };
-    const convert = args => args.flatMap(a => (typeof a === "string" && has(a) ? nodesOf(a) : [a]));
+    const convert = args => args.flatMap((a) => (typeof a === "string" && has(a) ? nodesOf(a) : [a]));
     for (const proto of [Element.prototype, DocumentFragment.prototype]) for (const m of ["append", "prepend", "replaceChildren"]) { const orig = proto[m]; if (orig) proto[m] = function (...args) { return orig.apply(this, convert(args)); }; }
     for (const m of ["before", "after"]) { const orig = Element.prototype[m]; if (orig) Element.prototype[m] = function (...args) { return orig.apply(this, convert(args)); }; }
     Object.defineProperty(HTMLElement.prototype, "textContent", { configurable: true, get() { return text.get.call(this); }, set(v) { fillRaw(this, v == null ? "" : String(v)); } });
@@ -341,5 +341,5 @@ export function startGlyphs() {
     const style = document.createElement("style");
     style.textContent = ":root{" + Object.keys(I).map(k => `--g-${k}:url("data:image/svg+xml,${encodeURIComponent(svg(k).replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'))}")`).join(";") + "}";
     document.head.appendChild(style);
-    return { svg, node, fill, html, strip, sprite, has, names: () => Object.keys(I), shapes: key => I[nameOf(key)], EMOJI, FIND };
+    return { svg, node, fill, html, strip, sprite, has, names: () => Object.keys(I), shapes: (key: string) => I[nameOf(key)], EMOJI, FIND };
 }

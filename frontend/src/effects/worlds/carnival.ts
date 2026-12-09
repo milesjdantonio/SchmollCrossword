@@ -40,7 +40,7 @@ export function startWorldCarnival() {
             FX.burst({ x: p.x, y: p.y, n: 6, colors: FLAGS, shape: "rect", speed: [50, 140], gravity: 380, drag: 1.3, life: [0.4, 0.65], size: [4, 6] });
         },
         wordDone(entry, cells) {
-            cells.forEach(([r, c], i) => setTimeout(() => {
+            cells.forEach(([r, c], i: number) => setTimeout(() => {
                 const cell = Game.cellEl(r, c);
                 if (!cell) return;
                 const p = U.center(cell);
@@ -110,7 +110,7 @@ export function startWorldCarnival() {
     // ---------------------------------------------------------------------------------------------
     // The mascot: Kernel, a striped popcorn bucket full of fluffy popcorn
     // ---------------------------------------------------------------------------------------------
-    function drawKernel(g, s) {
+    function drawKernel(g: CanvasRenderingContext2D, s) {
         const happy = s.mood === "happy", wow = s.mood === "wow", sad = s.mood === "sad";
         const bounce = happy ? Math.abs(Math.sin(s.t * 9)) * 6 : 0;
         g.save();
@@ -163,8 +163,8 @@ export function startWorldCarnival() {
     // ---------------------------------------------------------------------------------------------
     // Sounds: a soft calliope (a fairground steam organ), pops and a bell
     // ---------------------------------------------------------------------------------------------
-    const pipe = (t, n, v = 0.05, d = 0.22) => { tone({ t, f: midi(n), type: "square", d, v: v * 0.5, filt: { f: 1800 }, vib: 5 }); tone({ t, f: midi(n), type: "sine", d, v }); };
-    const bell = (t, n, v = 0.06) => { tone({ t, f: midi(n), type: "sine", d: 1.2, v, echo: 0.2 }); tone({ t, f: midi(n) * 2.76, type: "sine", d: 0.5, v: v * 0.3 }); };
+    const pipe = (t: number, n: number, v = 0.05, d = 0.22) => { tone({ t, f: midi(n), type: "square", d, v: v * 0.5, filt: { f: 1800 }, vib: 5 }); tone({ t, f: midi(n), type: "sine", d, v }); };
+    const bell = (t: number, n: number, v = 0.06) => { tone({ t, f: midi(n), type: "sine", d: 1.2, v, echo: 0.2 }); tone({ t, f: midi(n) * 2.76, type: "sine", d: 0.5, v: v * 0.3 }); };
     const sounds = {
         type: () => tone({ f: U.pick([500, 560, 620]), f2: 1000, type: "sine", d: 0.06, v: 0.08 }),
         erase: () => tone({ f: 700, f2: 400, type: "sine", d: 0.07, v: 0.06 }),
@@ -183,7 +183,7 @@ export function startWorldCarnival() {
         streak: () => [67, 72, 76, 79].forEach((n, i) => pipe(i * 0.09, n, 0.05, 0.15)),
         achievement: () => { [72, 76, 79, 84].forEach((n, i) => pipe(i * 0.08, n, 0.05, 0.14)); bell(0.36, 88, 0.05); },
         title: () => [[0, 67], [0.15, 72], [0.3, 76], [0.45, 79], [0.6, 76], [0.75, 79]].forEach(([t, n]) => pipe(t, n, 0.045, 0.14)),
-        tile: i => pipe(0, 72 + (i % 8) * 2, 0.04, 0.1),
+        tile: (i: number) => pipe(0, 72 + (i % 8) * 2, 0.04, 0.1),
         start: () => { [60, 64, 67, 72, 76, 79].forEach((n, i) => pipe(i * 0.07, n, 0.05, 0.14)); bell(0.5, 84, 0.05); },
         select: () => tone({ f: 1000, type: "sine", d: 0.05, v: 0.04 }),
         nav: () => { pipe(0, 76, 0.035, 0.08); pipe(0.07, 79, 0.035, 0.08); },

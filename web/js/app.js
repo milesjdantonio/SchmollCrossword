@@ -271,7 +271,7 @@ const App = (() => {
         $("#today-date").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
         const all = Game.scores(), today = dayKey(new Date());
         let solved = 0;
-        document.querySelectorAll(".daily-chip").forEach((chip, i) => {
+        document.querySelectorAll("#home-view .daily-chip").forEach((chip, i) => {
             const record = all[today + "-" + chip.dataset.difficulty];
             const state = chip.querySelector(".chip-state");
             chip.classList.toggle("done", !!record && !record.surrendered);
@@ -282,7 +282,7 @@ const App = (() => {
             else { state.textContent = `✓ ${record.points} pts · ${U.fmtTime(record.seconds || 0)}`; solved++; }
         });
         if (all[today + "-boss"] && !all[today + "-boss"].surrendered) solved++;          // the Daily Boss is the 5th daily
-        const total = document.querySelectorAll(".daily-chip").length + 1;
+        const total = document.querySelectorAll("#home-view .daily-chip").length + 1;
         $("#daily-status").textContent = solved === total ? "All Done for Today" : solved ? `${solved} of ${total} Done Today` : "";
         // the title says what's left of today's puzzles
         const WORDS = ["None", "One", "Two", "Three", "Four", "Five"], left = total - solved;
@@ -328,7 +328,7 @@ const App = (() => {
         if (homeDay !== dayKey(now)) drawHome();
     }
     setInterval(drawCountdown, 1000);
-    document.querySelectorAll(".daily-chip").forEach(chip => chip.addEventListener("click", () => { Game.difficultyFor.daily = chip.dataset.difficulty; }));
+    document.querySelectorAll("#home-view .daily-chip").forEach(chip => chip.addEventListener("click", () => { Game.difficultyFor.daily = chip.dataset.difficulty; }));
 
     // ---------------------------------------------------------------------------------------------
     // Settings

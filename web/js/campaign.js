@@ -354,7 +354,7 @@ const Campaign = (() => {
     isle.addEventListener("animationend", e => { if (e.target === isle) isle.classList.remove("sail-in"); });
     // The island is painted like the Atlas (isle-paint.js, in a worker): its ground, the rock hanging under it, and the
     // landmarks standing on it. Small scenery stands among them, away from the road (the same for a world every time).
-    const groundEl = U.el("canvas", { class: "ws-ground", width: 1200, height: 1000, "aria-hidden": "true" });
+    const groundEl = U.el("canvas", { class: "ws-ground", width: 1800, height: 1500, "aria-hidden": "true" });
     const underEl = U.el("canvas", { class: "ws-under", width: 1400, height: 790, "aria-hidden": "true" });
     slab.firstElementChild.append(groundEl);
     plane.insertBefore(underEl, plane.firstChild);
@@ -6750,7 +6750,9 @@ const Campaign = (() => {
         el.innerHTML = "";
         const done = t.levels >= t.max;
         el.append(
-            U.el("div", { class: "hc-bar", style: { "--k": (t.levels / t.max).toFixed(3) } }, U.el("i")),
+            U.el("div", { class: "hc-bar", style: { "--k": (t.levels / t.max).toFixed(3) } }, U.el("i"),
+                // the made-over world's uncleared levels, glitched, after what's filled
+                ...(glitched() ? [U.el("b", { style: { "--n": ([1, 2, 3, 4, 5].filter(L => !data.levels[keyOf(REMIX.world, L)]).length / t.max).toFixed(3) } })] : [])),
             U.el("p", { class: "hc-line" + (glitched() ? " glitched" : ""), text: `${t.levels} of ${t.max} Levels  ·  ${t.stars} ★` }),
             U.el("a", { class: "btn primary", href: "#campaign", text: done ? "See the Map" : t.levels ? `Continue: ${w.name}, ${f.level === 5 ? "Boss" : "Level " + f.level}` : "Start the Campaign",
                 onclick: () => { wantIsland = !!t.levels && !done; data.section = f.si; data.sel = f.level; data.playing = null; save(); } }));

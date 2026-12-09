@@ -39,7 +39,7 @@ export function startWorldCandy() {
             candies = new Map();
             drips = new Map();
         }
-        function candy(r, c, grow) {
+        function candy(r: number, c: number, grow: boolean) {
             const kind = Math.floor(rnd(r, c, 1) * CANDIES.length);
             const [ox, oy] = [[0.8, 0.22], [0.8, 0.79], [0.21, 0.8]][Math.floor(rnd(r, c, 2) * 3)];
             const x = c + ox + (rnd(r, c, 3) - 0.5) * 0.05, y = r + oy + (rnd(r, c, 4) - 0.5) * 0.05, rot = (rnd(r, c, 5) - 0.5) * 60;
@@ -48,7 +48,7 @@ export function startWorldCandy() {
             return outer;
         }
         // frosting along the top edge of an across word (the left edge of a down word), with drips and sprinkles
-        function frosting(entry, cells, grow) {
+        function frosting(entry, cells, grow: boolean) {
             const across = entry.direction === "across", [r0, c0] = cells[0], len = cells.length;
             const gEl = U.svg("g", { class: "cd-frost" + (grow ? " grow" : "") }, gF);
             let d = across ? `M${c0 + 0.04} ${r0}` : `M${c0} ${r0 + 0.04}`;
@@ -95,7 +95,7 @@ export function startWorldCandy() {
             FX.burst({ x: p.x, y: p.y, n: 8, colors: SPRINKLES, shape: "rect", speed: [60, 160], gravity: 420, drag: 1.5, life: [0.4, 0.7], size: [5, 7] });
         }
         function wordDone(entry, cells) {
-            cells.forEach(([r, c], i) => setTimeout(() => {
+            cells.forEach(([r, c], i: number) => setTimeout(() => {
                 const cell = Game.cellEl(r, c);
                 if (!cell) return;
                 const p = U.center(cell);
@@ -163,7 +163,7 @@ export function startWorldCandy() {
             if (c.skipped) return;
             const cells = [...boardEl.querySelectorAll(".cell:not(.block)")];
             const run = animate(cells, { scaleX: [1, 1.2, 0.9, 1.05, 1], scaleY: [1, 0.82, 1.12, 0.96, 1] }, { duration: 0.75, delay: stagger(0.02, { from: "center" }), ease: "easeOut" });
-            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach(el => { el.style.transform = ""; }); });
+            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach((el: HTMLElement) => { el.style.transform = ""; }); });
         }).catch(() => null);
         FX.flash("#ffe3f1", 400, 0.6);
         FX.ring({ x: p.x, y: p.y, color: "#ff9ec7", r1: Math.max(W, H) * 0.55, dur: 1, width: 18, glow: false });
@@ -205,7 +205,7 @@ export function startWorldCandy() {
     // ---------------------------------------------------------------------------------------------
     // The mascot: Gummy, a jiggly gummy bear
     // ---------------------------------------------------------------------------------------------
-    function drawGummy(g, s) {
+    function drawGummy(g: CanvasRenderingContext2D, s) {
         const happy = s.mood === "happy", wow = s.mood === "wow", sad = s.mood === "sad";
         const jig = Math.sin(s.t * (happy ? 12 : 3)) * (happy ? 0.05 : 0.02) + s.hop * 0.08;
         g.save();
@@ -213,7 +213,7 @@ export function startWorldCandy() {
         g.scale(1 - jig, 1 + jig);                          // squash and stretch
         g.translate(0, -60 + Math.sin(s.t * 2) * 1.5 - s.hop * 10);
         const body = "rgba(232,52,78,.82)", edge = "#a81d33";
-        const shine = (x, y, rx, ry) => { g.fillStyle = "rgba(255,255,255,.45)"; g.beginPath(); g.ellipse(x, y, rx, ry, -0.5, 0, TAU); g.fill(); };
+        const shine = (x: number, y: number, rx: number, ry: number) => { g.fillStyle = "rgba(255,255,255,.45)"; g.beginPath(); g.ellipse(x, y, rx, ry, -0.5, 0, TAU); g.fill(); };
         g.lineWidth = 2.5;
         g.strokeStyle = edge;
         g.fillStyle = body;
@@ -256,7 +256,7 @@ export function startWorldCandy() {
     // ---------------------------------------------------------------------------------------------
     // Sounds: glockenspiel pings, boings and piñata whacks
     // ---------------------------------------------------------------------------------------------
-    const glock = (t, n, v = 0.06) => { tone({ t, f: midi(n), type: "sine", d: 0.6, v, echo: 0.2 }); tone({ t, f: midi(n) * 3, type: "sine", d: 0.15, v: v * 0.3 }); };
+    const glock = (t: number, n: number, v = 0.06) => { tone({ t, f: midi(n), type: "sine", d: 0.6, v, echo: 0.2 }); tone({ t, f: midi(n) * 3, type: "sine", d: 0.15, v: v * 0.3 }); };
     const sounds = {
         type: () => glock(0, U.pick([84, 86, 88, 91, 93]), 0.05),
         erase: () => tone({ f: 900, f2: 500, type: "triangle", d: 0.1, v: 0.05 }),
@@ -273,7 +273,7 @@ export function startWorldCandy() {
         streak: () => [72, 79, 84, 88, 91].forEach((n, i) => glock(i * 0.06, n, 0.05)),
         achievement: () => { [84, 88, 91, 96].forEach((n, i) => glock(i * 0.08, n, 0.05)); tone({ t: 0.4, f: 300, f2: 600, type: "sine", d: 0.3, v: 0.06, vib: 20 }); },
         title: () => { tone({ f: 300, f2: 900, type: "sine", d: 0.35, v: 0.08, vib: 15 }); [79, 84, 88, 91].forEach((n, i) => glock(0.3 + i * 0.07, n, 0.05)); },
-        tile: i => glock(0, 79 + (i % 8) * 2, 0.045),
+        tile: (i: number) => glock(0, 79 + (i % 8) * 2, 0.045),
         start: () => { tone({ f: 200, f2: 800, type: "sine", d: 0.4, v: 0.1, vib: 20 }); [72, 76, 79, 84, 88, 91].forEach((n, i) => glock(0.3 + i * 0.06, n, 0.05)); },
         select: () => glock(0, 96, 0.03),
         nav: () => { tone({ f: 500, f2: 900, type: "sine", d: 0.15, v: 0.05 }); glock(0.08, 91, 0.03); },

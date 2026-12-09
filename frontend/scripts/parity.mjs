@@ -93,6 +93,12 @@ const SCREENS = [
     ...[[2, "week"], [3, "puzzle"]].map(([n, board]) => [`board-${board}`, "#stats", "#stats-view",
         click(`[data-tab="leaderboard"]`) + `;setTimeout(() => document.querySelector(".lb-switch button:nth-child(${n})")?.click(), 700)`]),
     ["archive", "#archive", "#archive-view"],
+    // with the recent days' easy puzzles solved, so a solved day's button is compared too
+    ["archive-solved", "#archive", "#archive-view", `{ const scores = JSON.parse(localStorage.getItem("schmoll.dailyScores") || "{}");
+        for (let back = 1; back <= 60; back++) { const d = new Date(Date.now() - back * 86400000);
+            scores["" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "-easy"] = { points: 190, seconds: 65, checked: 0, revealed: 0 }; }
+        localStorage.setItem("schmoll.dailyScores", JSON.stringify(scores));
+        location.hash = "#settings"; setTimeout(() => { location.hash = "#archive"; }, 700); }`],
     ["stats-overview", "#stats", "#stats-view"],
     ...["times", "history", "achievements", "campaign", "leaderboard", "friends"].map(tab =>
         [`stats-${tab}`, "#stats", "#stats-view", click(`[data-tab="${tab}"]`)]),
@@ -189,7 +195,9 @@ for (const [site, base] of [["old", OLD], ["new", NEW]]) {
                 // the old Account page builds your look twice as it opens, the new one once: only the picture's id counter differs
                 if (markup && name === "account") markup = markup.replace(/bz[0-9]+-/g, "bz-");
                 // Home readies the campaign when idle, so how many boss pictures were drawn before these screens is a matter of timing
-                if (markup && (name === "story-book" || name === "collection-icons")) markup = markup.replace(/bz[0-9]+-/g, "bz-");
+                if (markup && (name === "story-book" || name === "collection-icons" || name === "used-tab")) markup = markup.replace(/bz[0-9]+-/g, "bz-");
+                // the hero pictures are numbered too, by how many were drawn before
+                if (markup && (name === "scene-travel" || name === "used-tab")) markup = markup.replace(/hero[0-9]+/g, "hero");
                 // a held scene keeps its last landing's jolt: the camera sits a few random pixels off
                 if (markup && name.startsWith("scene-")) markup = markup.replace(/(data-k=cam .*) translate\([^)]*\)$/m, "$1 translate(shaken)");
                 await b.shot(`${name}-${size}-${site}`);

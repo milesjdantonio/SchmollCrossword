@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { homeScreen } from "./Home";
 
-document.body.innerHTML = `<h1><span id="greeting"></span><span id="hello-fact"></span></h1><p id="today-date"></p><p id="daily-status" hidden></p><p id="countdown"></p><span class="chip-state">Play</span><div id="home-streak"></div><div id="home-week"></div><div id="home-ach"></div>`;
+document.body.innerHTML = `<h1><span id="greeting"></span><span id="hello-fact"></span></h1><p id="today-date"></p><p id="daily-status" hidden></p><p id="countdown"></p><div id="home-streak"></div><div id="home-week"></div><div id="home-ach"></div>`;
 const html = (id: string) => document.getElementById(id)!.innerHTML;
 
 describe("Home's parts", () => {
@@ -27,14 +27,6 @@ describe("Home's parts", () => {
     homeScreen.countdown("3h 05m 09s");
     homeScreen.countdown("3h 05m 08s");
     expect(html("countdown")).toBe("New Puzzles in <b>3h 05m 08s</b>");
-  });
-
-  it("changes what a daily says", () => {
-    const state = document.querySelector(".chip-state")!;
-    homeScreen.chip(state, "Revealed");
-    expect(state.textContent).toBe("Revealed");
-    homeScreen.chip(state, "Play");
-    expect(state.innerHTML).toBe("Play");
   });
 
   it("draws the streak", () => {

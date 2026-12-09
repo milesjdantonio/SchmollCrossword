@@ -17,17 +17,17 @@ export function OverdriveScene(W, H, opts) {
             pipe: ["#0c0612", "#40183c", "#a83a6a"], collar: "#f6c832", blade: "#40183c", rack: ["#1c0c24", "#08040e"], slot: "#2e1438", deck: ["#2a0e26", "#070309"], grate: "rgba(255,42,77,.2)",
             hazard: ["#e8b820", "#14040a"], sign: "#14040c", signInk: "#f6ff3a", core: ["#ffffff", "#f6ff3a", "#ff2a4d", "rgba(180,10,60,0)"], ring: ["#200a1c", "#ff5a7a"],
             arcs: ["#f6ff3a", "#23f0ff"], lamp: ["#ff2a4d", "#f6ff3a", "#23f0ff"], spark: ["#ff2a4d", "#f6ff3a", "#23f0ff", "#ffffff"], steam: "190,170,220", beam: "255,42,77" };
-    let w = W, h = H, back = null, cx, cy, R, conduits, lamps, fans, gauges, sparks, puffs, strikes = [], next = 1.4, vent = 0.6;
+    let w = W, h = H, back = null, cx: number, cy: number, R: number, conduits: number[][][], lamps, fans: number[][], gauges: number[][], sparks, puffs, strikes = [], next = 1.4, vent = 0.6;
 
-    const mix = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",")})`;
-    const bez = (c, u) => { const v = 1 - u; return [0, 1].map(i => v * v * v * c[0][i] + 3 * v * v * u * c[1][i] + 3 * v * u * u * c[2][i] + u * u * u * c[3][i]); };
-    const octagon = (g, r, squash = 0.9) => {
+    const mix = (a: number[], b: number[], k: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",")})`;
+    const bez = (c: number[][], u: number) => { const v = 1 - u; return [0, 1].map(i => v * v * v * c[0][i] + 3 * v * v * u * c[1][i] + 3 * v * u * u * c[2][i] + u * u * u * c[3][i]); };
+    const octagon = (g: CanvasRenderingContext2D, r: number, squash = 0.9) => {
         g.beginPath();
         for (let i = 0; i < 8; i++) { const a = TAU / 16 + i * TAU / 8; g[i ? "lineTo" : "moveTo"](cx + Math.cos(a) * r, cy + Math.sin(a) * r * squash); }
         g.closePath();
     };
     // a jagged bolt from a to b, the same one for the same seed
-    function arc(g, [x0, y0], [x1, y1], seed, jag, wide, color) {
+    function arc(g: CanvasRenderingContext2D, [x0, y0], [x1, y1], seed: number, jag: number, wide: number, color) {
         const Q = U.rng(seed), n = 8, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
         const pts = [[x0, y0]];
         for (let i = 1; i < n; i++) { const k = i / n, o = (Q() - 0.5) * 2 * jag * Math.sin(k * Math.PI); pts.push([x0 + dx * k - dy / len * o, y0 + dy * k + dx / len * o]); }
@@ -164,7 +164,7 @@ export function OverdriveScene(W, H, opts) {
             g.strokeStyle = P.signInk; g.lineWidth = 1.5;
             for (let i = 0; i <= 10; i++) { const a = Math.PI * (0.84 + i * 0.132); g.beginPath(); g.moveTo(x + Math.cos(a) * r * 0.64, y + Math.sin(a) * r * 0.64); g.lineTo(x + Math.cos(a) * r * 0.88, y + Math.sin(a) * r * 0.88); g.stroke(); }
         }
-        const plate = (x, y, tilt, big, small) => {
+        const plate = (x: number, y: number, tilt: number, big: string, small: string) => {
             const s = u * (preview ? 0.05 : 0.026);
             g.save(); g.translate(x, y); g.rotate(tilt);
             g.fillStyle = P.sign; g.fillRect(-s * 3.1, -s * 1.35, s * 6.2, s * 2.7);
@@ -183,7 +183,7 @@ export function OverdriveScene(W, H, opts) {
     // ---- what moves ----
     return {
         resize(nw, nh) { w = nw; h = nh; back = null; strikes = []; },
-        draw(g, t, dt, input) {
+        draw(g, t: number, dt: number, input) {
             if (!back) back = paint();
             const still = U.motion() === "still", T = still ? 0 : t, u = Math.min(w, h);
             g.drawImage(back, 0, 0, w, h);
@@ -206,7 +206,7 @@ export function OverdriveScene(W, H, opts) {
                 }
             }
             // charges racing down the conduits to the core
-            conduits.forEach((p, i) => {
+            conduits.forEach((p, i: number) => {
                 for (let n = 0; n < 2; n++) {
                     const q = still ? 0.35 + n * 0.3 : (t * (0.22 + (i % 3) * 0.06) + i * 0.137 + n * 0.5) % 1;
                     const [x, y] = bez(p, q), [x2, y2] = bez(p, Math.max(0, q - 0.045)), c = P.arcs[(i + n) % 2];
@@ -216,7 +216,7 @@ export function OverdriveScene(W, H, opts) {
             });
             // the containment rings, tumbling: the far half of each first, then the core, then the near half
             const rings = [0, 1, 2].map(i => ({ rx: R * (1.2 + i * 0.17), ry: R * (1.2 + i * 0.17) * (0.12 + 0.72 * Math.abs(Math.cos(T * (0.5 + i * 0.23) + i * 2.1))), tilt: i * TAU / 6 + T * (0.18 - i * 0.14) }));
-            const half = (o, from) => {
+            const half = (o, from: number) => {
                 for (const [lw, c] of [[R * 0.13, P.ring[0]], [R * 0.035, P.ring[1]]]) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.ellipse(cx, cy, o.rx, o.ry, o.tilt, from, from + Math.PI); g.stroke(); }
             };
             rings.forEach(o => half(o, Math.PI));

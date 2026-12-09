@@ -15,7 +15,7 @@ export function startWorldSquirrel() {
 
 
     // A maple leaf (pointy = true) or a plain oval leaf, centred on 0,0 with radius s
-    function leafPath(g, s, pointy) {
+    function leafPath(g: CanvasRenderingContext2D, s: number, pointy: boolean) {
         g.beginPath();
         if (!pointy) {
             g.moveTo(-s, 0);
@@ -31,7 +31,7 @@ export function startWorldSquirrel() {
     }
 
     // A squirrel in profile (facing right), drawn at scale s with its feet at 0,0. pose: 0..1 run cycle, tail sway
-    function drawSquirrel(g, x, y, s, dir, run, tailSway, acorn) {
+    function drawSquirrel(g: CanvasRenderingContext2D, x: number, y: number, s: number, dir, run, tailSway, acorn) {
         g.save();
         g.translate(x, y);
         g.scale(dir * s, s);
@@ -121,7 +121,7 @@ export function startWorldSquirrel() {
             gNuts = U.svg("g", {}, layer);
             nuts = new Map();
         }
-        function nut(r, c, grow) {
+        function nut(r: number, c: number, grow: boolean) {
             const kind = Math.floor(rnd(r, c, 1) * NUTS.length);
             const [ox, oy] = [[0.8, 0.24], [0.8, 0.77], [0.22, 0.78]][Math.floor(rnd(r, c, 2) * 3)];
             const x = c + ox + (rnd(r, c, 3) - 0.5) * 0.05, y = r + oy + (rnd(r, c, 4) - 0.5) * 0.05, rot = (rnd(r, c, 5) - 0.5) * 60, s = 0.85 + rnd(r, c, 6) * 0.35;
@@ -182,12 +182,12 @@ export function startWorldSquirrel() {
         // a little squirrel scampers along the finished word, hopping from square to square
         function wordDone(entry, cells) {
             if (U.motion() === "still") return;
-            const pts = cells.map(([r, c]) => Game.cellEl(r, c)).filter(Boolean).map(el => U.center(el));
+            const pts = cells.map(([r, c]) => Game.cellEl(r, c)).filter(Boolean).map((el) => U.center(el));
             if (!pts.length) return;
             const sq = U.el("div", { class: "sq-runner", html: SQUIRREL_SVG, style: { left: "0px", top: "0px" } });
             document.getElementById("overlay").appendChild(sq);
             const frames = [];
-            pts.forEach((p, i) => {
+            pts.forEach((p, i: number) => {
                 frames.push({ transform: `translate(${p.x - 24}px, ${p.y - 30}px)`, offset: i / pts.length });
                 if (i < pts.length - 1) { const q = pts[i + 1]; frames.push({ transform: `translate(${(p.x + q.x) / 2 - 24}px, ${(p.y + q.y) / 2 - 52}px)`, offset: (i + 0.5) / pts.length }); }
             });
@@ -196,7 +196,7 @@ export function startWorldSquirrel() {
             const dur = 170 * pts.length + 150;
             sq.animate([{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: dur + 350 });
             sq.animate(frames, { duration: dur, easing: "linear", fill: "forwards" });
-            pts.forEach((p, i) => setTimeout(() => FX.burst({ x: p.x, y: p.y + p.h * 0.2, n: 4, colors: ["#e8c547", "#f2a03d", "#d9531e"], shape: "leaf", speed: [30, 90], angle: -Math.PI / 2, spread: 1.4, gravity: 120, life: [0.6, 1], size: [3, 5], wobble: 30 }), 170 * i + 80));
+            pts.forEach((p, i: number) => setTimeout(() => FX.burst({ x: p.x, y: p.y + p.h * 0.2, n: 4, colors: ["#e8c547", "#f2a03d", "#d9531e"], shape: "leaf", speed: [30, 90], angle: -Math.PI / 2, spread: 1.4, gravity: 120, life: [0.6, 1], size: [3, 5], wobble: 30 }), 170 * i + 80));
             setTimeout(() => { Sound.play("chitter"); FX.burst({ x: last.x, y: last.y - 20, n: 6, colors: ["#c99a4a", "#b07a3a"], shape: "acorn", speed: [80, 200], angle: -Math.PI / 2, spread: 1, gravity: 500, life: [0.6, 0.9], size: [5, 7], spin: 6 }); }, dur);
             setTimeout(() => sq.remove(), dur + 400);
         }
@@ -288,7 +288,7 @@ export function startWorldSquirrel() {
         let tt = 0, alive = true;
         FX.add({
             update(dt) { tt += dt; return alive && tt < 2.4; },
-            draw(g) {
+            draw(g: CanvasRenderingContext2D) {
                 const k = tt / 2.4, out = Math.max(0, (k - 0.7) / 0.3);
                 for (const l of swirl) {
                     const a = l.a + tt * (3.2 + l.h * 2), rr = l.r * (1 + k * 0.5) + out * out * 900;
@@ -313,7 +313,7 @@ export function startWorldSquirrel() {
             if (c.skipped) return;
             const cells = Game.openCells();
             const run = animate(cells, { rotate: [0, -8, 6, -3, 0], scale: [1, 0.94, 1.04, 1] }, { duration: 1.1, delay: stagger(0.03, { from: "center" }), ease: "easeInOut" });
-            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach(el => { el.style.transform = ""; }); });
+            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach((el: HTMLElement) => { el.style.transform = ""; }); });
         }).catch(() => null);
         c.later(() => Sound.play("chitter"), 700);
         await c.wait(1900);
@@ -354,7 +354,7 @@ export function startWorldSquirrel() {
     // ---------------------------------------------------------------------------------------------
     // The mascot: Hazel, a red squirrel with a very fluffy tail
     // ---------------------------------------------------------------------------------------------
-    function drawHazel(g, s) {
+    function drawHazel(g: CanvasRenderingContext2D, s) {
         const happy = s.mood === "happy", wow = s.mood === "wow", sad = s.mood === "sad";
         const bob = Math.sin(s.t * 2.4) * 2 - s.hop * 12;
         g.save();
@@ -451,9 +451,9 @@ export function startWorldSquirrel() {
     // Sounds: wood blocks, rustling leaves and squirrel chatter
     // ---------------------------------------------------------------------------------------------
     const PENTA = [72, 74, 76, 79, 81, 84];
-    const wood = (t, n, v = 0.12) => { const f = midi(n); tone({ t, f: f * 1.04, f2: f, type: "sine", d: 0.08, v }); noise({ t, type: "bandpass", f: 2600, q: 2, d: 0.015, v: v * 0.4 }); };
-    const chatter = (t0, n, v = 0.04) => { for (let i = 0; i < n; i++) { const f = U.rand(2100, 3300); tone({ t: t0 + i * 0.055, f, f2: f * 1.35, type: "sine", d: 0.045, v }); } };
-    const rustle = (t, d, v) => { noise({ t, type: "highpass", f: 2800, d, v, a: d * 0.3 }); noise({ t: t + d * 0.2, type: "bandpass", f: 1200, f2: 3600, q: 0.6, d: d * 0.8, v: v * 0.7 }); };
+    const wood = (t: number, n: number, v = 0.12) => { const f = midi(n); tone({ t, f: f * 1.04, f2: f, type: "sine", d: 0.08, v }); noise({ t, type: "bandpass", f: 2600, q: 2, d: 0.015, v: v * 0.4 }); };
+    const chatter = (t0: number, n: number, v = 0.04) => { for (let i = 0; i < n; i++) { const f = U.rand(2100, 3300); tone({ t: t0 + i * 0.055, f, f2: f * 1.35, type: "sine", d: 0.045, v }); } };
+    const rustle = (t: number, d: number, v: number) => { noise({ t, type: "highpass", f: 2800, d, v, a: d * 0.3 }); noise({ t: t + d * 0.2, type: "bandpass", f: 1200, f2: 3600, q: 0.6, d: d * 0.8, v: v * 0.7 }); };
     const sounds = {
         type: () => wood(0, U.pick(PENTA), 0.11),
         erase: () => noise({ type: "lowpass", f: 1800, f2: 500, d: 0.12, v: 0.08 }),
@@ -472,7 +472,7 @@ export function startWorldSquirrel() {
         streak: () => { [0, 1, 2, 3, 4, 5].forEach(i => wood(i * 0.05, PENTA[i] + 12, 0.07)); chatter(0.35, 3, 0.03); },
         achievement: () => { [0, 2, 4, 5, 5].forEach((k, i) => wood(i * 0.07, PENTA[k] + 12, 0.08)); tone({ t: 0.4, f: midi(96), type: "sine", d: 0.8, v: 0.05, echo: 0.4 }); },
         title: () => { rustle(0, 0.6, 0.08); [0, 2, 4, 3, 5].forEach((k, i) => wood(0.3 + i * 0.11, PENTA[k], 0.1)); },
-        tile: i => wood(0, PENTA[i % PENTA.length], 0.09),
+        tile: (i: number) => wood(0, PENTA[i % PENTA.length], 0.09),
         start: () => { rustle(0, 0.8, 0.1); [0, 1, 2, 3, 4, 5].forEach(i => wood(0.3 + i * 0.07, PENTA[i], 0.1)); chatter(0.8, 5, 0.035); },
         select: () => wood(0, 88, 0.05),
         nav: () => { rustle(0, 0.25, 0.05); wood(0.05, 84, 0.06); },

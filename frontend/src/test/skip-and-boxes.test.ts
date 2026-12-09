@@ -82,6 +82,14 @@ describe("hush", () => {
     expect(outputs.length).toBeGreaterThan(echo.length);               // and a fresh one is in its place
   });
 
+  it("never sounds one started this instant, whose level still reads as full", () => {
+    loadSound();
+    g.Sound.tone({ f: 520, d: 1 });
+    g.Sound.hush();                                    // the clock hasn't moved
+    const [one] = sources as any[];
+    expect(one.stopAt).toBeLessThanOrEqual(one.startAt);
+  });
+
   it("leaves alone what has already finished, and works with nothing playing", () => {
     loadSound();
     g.Sound.tone({ f: 440, d: 0.1 });

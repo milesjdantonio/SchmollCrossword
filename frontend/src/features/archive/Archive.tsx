@@ -195,7 +195,8 @@ function Archive() {
                   <span className="chip-name">{kind.charAt(0).toUpperCase() + kind.slice(1)}</span>
                   <span className="chip-size">{SIZE[kind]}</span>
                 </span>
-                <span className="chip-state">{state.done ? "✓ " + state.text : state.text}</span>
+                {/* set as text, not as a React child: that is what draws the check mark as the game's icon */}
+                <span className="chip-state" ref={el => { if (el) el.textContent = state.done ? "✓ " + state.text : state.text; }} />
               </button>
             ))}
           </div>
