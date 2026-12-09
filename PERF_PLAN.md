@@ -274,7 +274,7 @@ Budget: p95 <= 20 ms, p99 <= 33 ms, no long tasks. Measured with `node scripts/b
 | candy | 120 | 9 | 9 | 17 | 17 | 38 |
 | ocean | 120 | 9 | 9 | 9 | 19 | 41 |
 | snow | 120 | 9 | 9 | 17 | 14 | 63 |
-| rain | 120 | 9 | 9 | 9 | 20 | (see note) |
+| rain | 120 | 9 | 9 | 9 | 20 | 19 |
 | sky | 120 | 9 | 9 | 10 | 16 | 19 |
 | desert | 120 | 9 | 9 | 9 | 18 | 51 |
 | carnival | 120 | 9 | 9 | 9 | 21 | 63 |
