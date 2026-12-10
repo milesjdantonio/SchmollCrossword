@@ -1398,7 +1398,7 @@ The user explicitly approved browser measurements on 2026-12-06. This session ha
 - [x] Added a saved-puzzle cache invalidation test. Latest CI run 47688620356 passed.
 - [ ] Browser validation after these changes: the 20-second campaign sample before the pointer fix fell from 119.5 to 47.8 fps while the mouse moved; JavaScript callback timing was only ~0.60 ms/frame because pointer handlers were not yet instrumented. Re-run on the updated branch and compare pointer-event time, frame p95/p99, and the `frame worlds` / `frame effects` / `raf atlas` callers.
 - [ ] Repeat the same controlled trace on the main menu, representative puzzle worlds, Atlas, collection, and a boss fight. Do not remove visual effects or move work to workers until the trace identifies a remaining bottleneck.
-- [ ] The site still loads many individual JS files up front; page-level code splitting/bundling is a separate startup optimization, not yet justified as a steady-state FPS fix.
+- [x] (measured 2026-12-09, skipped: see the end of PERF_PLAN.md) The site still loads many individual JS files up front; page-level code splitting/bundling is a separate startup optimization, not yet justified as a steady-state FPS fix.
 - WebGPU is not currently justified: there are still ordinary CSS/DOM/canvas and animation-lifecycle optimizations to measure first. Revisit only if browser traces show a sustained GPU/compositing bottleneck after these fixes.
 
 

@@ -758,3 +758,9 @@ From the quiet-machine run above (budget p95 <= 20, p99 <= 33, 0 long tasks), no
 - **Stats scroll:** worst 234-242 ms, p99 42-50, 0 long tasks. Cause not looked at.
 - **Island** idle and mouse: p95 25 (75 fps), just over; **home idle** first load: 1 long task (worst about 1.8 s, load cost).
 - Not re-timed in a browser: the Collection and Gallery chunking (the quiet-run numbers above are after both, so Collection tabs barely moved; Everbook tabs 276 to 225 ms).
+
+### Start-up (cold load of the built site) and the last typing experiments, 2026-12-09
+
+`frontend/scripts/startup.mjs`, 5 cold loads (cache cleared), 20 script files: normal CPU first paint about 130 ms, DOMContentLoaded about 420 ms, ready (Campaign usable) about 460 ms; at 4x CPU first paint about 800 ms, DOMContentLoaded about 2.6 s, ready about 3.3 s.
+Page-level code splitting: skipped. First paint is already early, the heavier code is already fetched lazily (worlds, ultimates, scene worker), and I cannot show a start-up gain a split would bring; revisit only if a phone trace shows the 2.6 s DOMContentLoaded at 4x CPU is the script parse.
+Typing, journey CSS variants (garden 2, 3 runs, interleaved, machine busy at about 20 fps): removing filters on the journey's props, boss or goal, putting will-change on the boss and goal, `contain: strict` on the layers, hiding the far layer: each changed key-to-frame p50 by 3-7% (76-80 vs 82 ms), inside the noise. Hiding the whole journey is the only thing that moves it (about 30-40% lower), so no CSS tweak is adopted; the cost is the scene being on screen at all. A real cut would be drawing the journey on a canvas in the scene worker, or pausing its layers while keys are being typed (not done; the p95 <= 30 ms target is not reached).
