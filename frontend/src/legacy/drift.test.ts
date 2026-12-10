@@ -61,7 +61,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/worlds/robot.js": { port: "src/effects/worlds/robot.ts", made: "e38168542a7e14a9" },
   "js/worlds/secret-companions.js": { port: "src/effects/worlds/secret-companions.ts", made: "fb3bf78050a731a3" },
   "js/worlds/secret-wins.js": { port: "src/effects/worlds/secret-wins.ts", made: "1602494a925f9d88" },
-  "js/worlds/secret-worlds.js": { port: "src/effects/worlds/secret-worlds.ts", made: "22aba4dfafaf6d20" },
+  "js/worlds/secret-worlds.js": { port: "src/effects/worlds/secret-worlds.ts", made: "54a8d89f4f3d4fd9" },
   "js/worlds/sky.js": { port: "src/effects/worlds/sky.ts", made: "fae31ebef1a48e3a" },
   "js/worlds/snow.js": { port: "src/effects/worlds/snow.ts", made: "4f3a243a50d8a495" },
   "js/worlds/space.js": { port: "src/effects/worlds/space.ts", made: "8575f4f78b87054d" },

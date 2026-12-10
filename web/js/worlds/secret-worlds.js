@@ -144,7 +144,7 @@
     });
     register({
         id: "atlantis", name: "Atlantis", icon: "🔱", tagline: "The City Below the Reef.", parent: "ocean",
-        scene: SecretScenes.atlantis, board: atlantisBoard, celebrate: SecretWins.atlantis, aside: true, transition: "whirlpool",
+        scene: SecretScenes.atlantis, board: atlantisBoard, celebrate: SecretWins.atlantis, transition: "whirlpool",
         titleCard: card({ id: "atlantis", art: ATLANTIS_ART, burst: { colors: ["#bfe8ff", "#ffffff", "#7fd4ff"], shape: "circle", gravity: -240, drag: 1.4 } })
     });
 
@@ -167,7 +167,7 @@
     });
     register({
         id: "dunes", name: "The Sunken Dunes", icon: "🪱", tagline: "Something Swims Beneath the Sand.", parent: "desert",
-        scene: SecretScenes.dunes, board: dunesBoard, celebrate: SecretWins.dunes, aside: true, transition: "sinksand",
+        scene: SecretScenes.dunes, board: dunesBoard, celebrate: SecretWins.dunes, transition: "sinksand",
         titleCard: card({ id: "dunes", art: DUNES_ART, burst: { colors: ["#e0b872", "#c9974f", "#f2d39a"], shape: "circle", gravity: 620, size: [2, 6], n: 60 } })
     });
 
@@ -194,7 +194,7 @@
 
     register({
         id: "cave", name: "The Lava Cave", icon: "🌋", tagline: "Under the Volcano, Something Burns.", parent: "volcano",
-        scene: SecretScenes.cave, board: caveBoard, celebrate: SecretWins.cave, aside: true, transition: "obsidian",
+        scene: SecretScenes.cave, board: caveBoard, celebrate: SecretWins.cave, transition: "obsidian",
         titleCard: card({ id: "cave", art: CAVE_ART, burst: { colors: ["#ff6a1f", "#ffb02e", "#fff1a0"], shape: "spark", gravity: 380 } })
     });
 })();
