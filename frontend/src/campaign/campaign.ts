@@ -665,11 +665,13 @@ export function startCampaign() {
     }
     // every level of every world cleared (the Neon Overdrive only once it stands on the road)
     const campaignDone = () => WORLD_ORDER.every(w => (isRemix(w) && !remixOn()) || [1, 2, 3, 4, 5].every(L => !!data.levels[keyOf(w, L)]));
+    // the campaign as the Completionist achievement counts it: all five levels of the fifteen worlds (the secret worlds are extra)
+    const mainDone = () => !!map && map.every((s, si) => s.secret || LV(si).every(l => cleared(si, l)));
     // Reset Campaign, offered once it's finished: levels, stars, coins, items, abilities and checkpoints start again and the
     // mode is chosen again. The hero, the cosmetic rewards (Collection), the account, scores, streaks and achievements stay,
     // and so do today's Boss attempts (so a reset can't hand out fresh ones).
     async function resetCampaign() {
-        if (!campaignDone()) return;
+        if (!mainDone()) return;
         if (!(await U.ask({ title: "Reset Campaign?", text: "Your levels, stars, coins, items and abilities start again, and you pick a mode again. Your hero, rewards, scores, streaks, achievements and account stay. This can't be undone.", yes: "Reset", no: "Cancel" }))) return;
         Achievements.announce(Achievements.campaign({ reset: true }));
         const keep: Record<string, any> = { hero: data.hero, storySeen: data.storySeen, modesDone: data.modesDone, resets: (data.resets || 0) + 1, needMode: true };
@@ -2093,7 +2095,7 @@ export function startCampaign() {
                 "aria-pressed": i === book.page ? "true" : "false", "aria-label": `Page ${i + 1}, ${p.name}: ${p.won ? "won back" : "held by " + p.boss}`,
                 onclick: () => { book.page = i; Sound.play("flip"); drawBook(); } }, U.el("b", { text: String(i + 1) }), p.won ? null : icon("lock")))));
             left.append(list, U.el("button", { type: "button", class: "eb-quiet", onclick: () => { closeBook(); setTimeout(() => U.need("story").then(() => FX.cinematic(c => Story.intro(c, storyPages()))).catch(() => null), 200); } }, icon("replay"), U.el("span", { text: "Watch the Story Again" })));
-            if (campaignDone()) left.append(U.el("button", { type: "button", class: "eb-quiet", onclick: () => resetCampaign() }, icon("replay"), U.el("span", { text: "Reset Campaign" })));
+            if (mainDone()) left.append(U.el("button", { type: "button", class: "eb-quiet", onclick: () => resetCampaign() }, icon("replay"), U.el("span", { text: "Reset Campaign" })));
             const p = pages[book.page], b = bossOf(p.holder), w = Worlds.byId[p.world], si = map.findIndex(s => s.world === (p.won && map.some(m => m.world === p.world) ? p.world : p.holder));
             right.dataset.world = p.world;
             right.dataset.theme = Worlds.modeFor(w);
