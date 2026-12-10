@@ -156,8 +156,8 @@
   "file": "library.mp3",
   "hit": 6.5,
   "loopStart": 6.5,
-  "loopEnd": 38.0062,
-  "title": "Spooky Loop and bomba32 (loopable mix)",
+  "loopEnd": 132.5248,
+  "title": "Spooky Loop and bomba32 (loopable mix, extended)",
   "author": "glitchart (wipics vs StumpyStrust)",
   "page": "spooky-loop-bomba32-wipicks-vs-stumpystrust"
  },
@@ -165,8 +165,8 @@
   "file": "library-p2.mp3",
   "hit": 6.5,
   "loopStart": 6.5,
-  "loopEnd": 109.3571,
-  "title": "Battle RPG Theme (variation)",
+  "loopEnd": 212.2142,
+  "title": "Battle RPG Theme (variation, extended)",
   "author": "CleytonKauffman",
   "page": "boss-battle-theme"
  },
@@ -409,7 +409,7 @@
  },
  "dunes-p3": {
   "file": "dunes-p3.mp3",
-  "hit": 6.0,
+  "hit": 6,
   "loopStart": 6.5,
   "loopEnd": 90.5,
   "title": "Corruption",

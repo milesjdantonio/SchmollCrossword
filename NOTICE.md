@@ -31,7 +31,8 @@ Almost every recorded file in `web/audio/` comes from [Kenney](https://kenney.nl
 artists on [OpenGameArt](https://opengameart.org/) under
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Each track, its author and its page are listed in
 `web/audio/CREDITS.txt` and on the game's Credits page. The songs were edited for the
-game (cut, looped and mastered). The edits add no new restrictions to the CC0 songs.
+game (cut, looped and mastered). The Phantom Librarian's two songs (`library.mp3`, `library-p2.mp3`) were also extended to
+more than two minutes by repeating their own loops with low-pass breakdowns; nothing was added to them. The edits add no new restrictions to the CC0 songs.
 
 These songs are not CC0. They may be shared and changed, but only with credit:
 
@@ -51,8 +52,7 @@ These songs are not CC0. They may be shared and changed, but only with credit:
 Each was changed for the game (cut, looped, mastered, converted to MP3). Our edited `candy.mp3` is shared under
 CC BY-SA 4.0, like the mix it comes from.
 
-The pieces composed for the game by Claude (the story music, the win and lose music, the Sphinx's second song and the
-Phantom Librarian's two songs) are covered by the MIT License with the code. They were rendered with the
+The pieces composed for the game by Claude (the story music, the win and lose music, the Sphinx's second song) are covered by the MIT License with the code. They were rendered with the
 [GeneralUser GS](https://schristiancollins.com/generaluser.php) SoundFont by S. Christian Collins, whose
 license allows any use of music made with it.
 

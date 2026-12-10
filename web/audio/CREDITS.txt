@@ -88,10 +88,10 @@ All from https://opengameart.org/content/<page>
   Supercharged Glitch (Neon Overdrive):
   overdrive.mp3   Great Boss                                    Spring Spring                         great-boss
   The Phantom Librarian (the Haunted Library):
-  library.mp3     Spooky Loop and bomba32 (loopable mix)       glitchart (wipics vs StumpyStrust)   spooky-loop-bomba32-wipicks-vs-stumpystrust
-                  Spooky loop by wipics and bomba32 by StumpyStrust, both CC0. Changes: looped, mastered, MP3.
-  library-p2.mp3  Battle RPG Theme (variation)                  CleytonKauffman                      boss-battle-theme
-                  CC0. Changes: cut, looped, mastered, MP3.
+  library.mp3     Spooky Loop and bomba32 (loopable mix, extended) glitchart (wipics vs StumpyStrust)   spooky-loop-bomba32-wipicks-vs-stumpystrust
+                  Spooky loop by wipics and bomba32 by StumpyStrust, both CC0. Changes: looped, mastered, MP3; extended to 2 min 6 s by playing the loop four times, the third with a low-pass breakdown that builds back.
+  library-p2.mp3  Battle RPG Theme (variation, extended)        CleytonKauffman                      boss-battle-theme
+                  CC0. Changes: cut, looped, mastered, MP3; extended to 3 min 26 s by playing the loop twice, the second time with two low-pass breakdowns that build back.
   The Sandworm (the Sunken Dunes) (a secret world):
   dunes.mp3       Epic Boss Battle                              Juhani Junkala (SubspaceAudio)        boss-battle-music
   dunes-p2.mp3    Super Action Chiptunes, Stages 6 and 7        Juhani Junkala (SubspaceAudio)        12-music-loops
