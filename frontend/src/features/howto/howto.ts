@@ -1253,7 +1253,7 @@ export const howto = (() => {
 
     const BOSS: Chapter[] = [
         {
-            title: "The Race", len: 7700, text: "You and the boss each get a board. Finish yours first to win. If the boss finishes its board first, you lose. The bar at the top shows who's ahead.",
+            title: "The Race", len: 7700, text: "You and the boss each get a board. Finish yours first to win. If the boss finishes its board first, you lose. The bar at the top shows who's ahead. Right words in a row make a combo, and each one holds the boss's next attack back a little longer.",
             async demo(s) {
                 const sc = scene(), race = s.race();
                 const b = s.board({ x: 40, y: 78, cell: 42 });
