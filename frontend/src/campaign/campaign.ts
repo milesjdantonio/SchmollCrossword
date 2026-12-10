@@ -1208,7 +1208,7 @@ export function startCampaign() {
     // The Atlas: where you choose a world. The campaign opens on it: the painted map of every world fills the screen,
     // with the page of the atlas docked down the right (along the bottom on a phone): your stars and coins, the
     // Everbook, and the world you've picked with its stops. The map is drawn by atlas.js on one canvas.
-    //   the map stays fully zoomed out: drag or scroll to look around, the arrow keys step from world to world, and
+    //   the map opens fully zoomed out: drag or scroll to look around, zoom with + and -, a pinch or Ctrl and the wheel, the arrow keys step from world to world, and
     //   Where Am I (or W) scrolls to you and lights you up
     //   pick a world and its page opens; pick it again (or Travel, or Enter) to go to its island, or pick one of its
     //   stops to go straight there
@@ -1399,7 +1399,12 @@ export function startCampaign() {
         const tools = U.el("div", { class: "at-tools", role: "group", "aria-label": "The atlas" },
             U.el("a", { class: "wide", href: "#" }, icon("home"), "Return to Main Menu"),
             U.el("button", { type: "button", class: "wide", onclick: () => whereAmI() }, icon("locate"), "Where Am I"));
-        atlasEl.replaceChildren(scene, tools, U.el("aside", { class: "at-card" }, head, page));
+        // zoom: the buttons, the + and - keys, Ctrl and the wheel or a trackpad pinch, and two fingers
+        const zoomBar = U.el("div", { class: "at-zoom", role: "group", "aria-label": "Zoom the map" },
+            U.el("button", { type: "button", "aria-label": "Zoom In", title: "Zoom In (+)", text: "+", onclick: () => at.view.zoomBy(1.5) }),
+            U.el("button", { type: "button", "aria-label": "Zoom Out", title: "Zoom Out (-)", text: "−", onclick: () => at.view.zoomBy(1 / 1.5) }),
+            U.el("button", { type: "button", "aria-label": "Whole Map", title: "Whole Map", onclick: () => at.view.fit() }, icon("map")));
+        atlasEl.replaceChildren(scene, tools, zoomBar, U.el("aside", { class: "at-card" }, head, page));
         atlasEl.hidden = false;
         atlasEl.classList.remove("out", "diving");
         view.classList.add("atlas-on");
@@ -1464,7 +1469,7 @@ export function startCampaign() {
         atlasEl.classList.add("out");
         setTimeout(gone, 300);
     }
-    // keys in the Atlas: the arrows step along the journey, Enter travels, W is Where Am I, Escape or M goes back to
+    // keys in the Atlas: the arrows step along the journey, Enter travels, W is Where Am I, + and - zoom, Escape or M goes back to
     // the island
     function atlasKey(e) {
         if (e.key === "Escape" || e.key === "m" || e.key === "M") closeAtlas();
@@ -1472,6 +1477,8 @@ export function startCampaign() {
         else if (e.key === "ArrowLeft" || e.key === "ArrowDown") atlasFocus(Math.max(0, at.focus - 1));
         else if (e.key === "Enter" && !(e.target as any).closest("button, a")) atlasTravel(at.focus);
         else if (e.key === "w" || e.key === "W") whereAmI();
+        else if (e.key === "+" || e.key === "=") at.view.zoomBy(1.5);
+        else if (e.key === "-" || e.key === "_") at.view.zoomBy(1 / 1.5);
         else return;
         e.preventDefault();
     }

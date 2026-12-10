@@ -135,7 +135,7 @@ describe("How to Play", () => {
   }
 
   // the chapter the old game doesn't have: the bosses' ultimates, shown only where they exist
-  it("plays The Boss's Page as the last of Boss Fights", async () => {
+  it("plays Ultimates as the last of Boss Fights", async () => {
     vi.stubGlobal("Ultimates", {});
     document.body.innerHTML = `<div id="overlay"></div>`;
     frames = [];
@@ -143,7 +143,7 @@ describe("How to Play", () => {
     howto.open("boss");
     const list = [...document.querySelectorAll<HTMLButtonElement>(".ht-ch")];
     expect(list).toHaveLength(howto.chapters.boss.filter(c => !c.when || c.when()).length + 1);
-    expect(list.at(-1)!.textContent).toContain("The Boss's Page");
+    expect(list.at(-1)!.textContent).toContain("Ultimates");
     list.at(-1)!.click();
     const card = document.querySelector(".howto-card")!, seen = new Set<string>();
     for (let i = 0; i * 50 < howto.pageChapter.len! + 1500; i++) {

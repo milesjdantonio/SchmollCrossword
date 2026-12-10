@@ -1643,7 +1643,7 @@ export const howto = (() => {
     ];
     // The bosses' pages of the Everbook (src/ultimate): the last chapter of Boss Fights
     const PAGE: Chapter = {
-        title: "The Boss's Page", len: 11500, text: "Later bosses can use their page of the Everbook. Watch the little page beside the boss fill. When it's full the page writes three lines: each right word you finish tears one out, and three stop it. A boss you've beaten can't, unless you switch it on from its level sheet.",
+        title: "Ultimates", len: 11500, text: "Later bosses can use their page of the Everbook for an ultimate: a big move that lasts for a few seconds. Watch the little page beside the boss fill. When it's full the page writes three lines. While an ultimate runs, a chip under the timer says what it is doing and how long is left. To counter it, finish words: each right word tears out one line, and three stop it for good. If it lands, wait it out and put right what it changed. A boss you've beaten only uses it if you switch it on from its level sheet, and the Daily Boss never does.",
         async demo(s) {
             const race = s.race(), warn = s.warn();
             const b = s.board({ x: 224, y: 112, cell: 36 });
