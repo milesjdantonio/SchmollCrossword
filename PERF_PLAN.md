@@ -442,3 +442,202 @@ New rows in `node scripts/budget.mjs <out>`: Everbook (open, through its tabs), 
 | typing | 41 | 66 | 100 | 167 | 6 | frame effects 140 ms/s, keydown 75 ms/s, raf 170 ms/s |
 
 Typing: key-to-frame p50 53 ms, p95 140 ms over 60 keys. The island rows (42 and 39 fps) and home idle (19 fps, 2 long tasks on first load) were over in the same run, so every absolute number here is inflated by load; the ranking is what to trust. Worst first: typing (FX effects plus the keydown handler), collection tabs, everbook tabs, stats scroll.
+
+## Quiet-machine results, worker and typing (unattended)
+
+Run 2026-12-09 by an unattended script (`scratchpad/quiet.sh`), one browser run at a time. Raw output, no analysis:
+
+```
+started Wed Dec  9 18:49:02 EST 2026
+=== budget worker normal #1 (18:52)
+OVER home idle                  fps  23  p95 142  p99 508  worst 2068  long 1  [raf islands:798 5ms/s, frame mascot 1ms/s, frame worlds 0ms/s]
+OK   home mouse                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 16ms/s, frame mascot 3ms/s, frame worlds 1ms/s]
+OK   atlas idle                 fps 120  p95   9  p99   9  worst  18  long 0  [raf islands:798 54ms/s, frame atlas 31ms/s, frame mascot 7ms/s]
+OK   atlas mouse                fps 120  p95   9  p99   9  worst  12  long 0  [raf islands:798 60ms/s, frame atlas 42ms/s, frame mascot 5ms/s]
+OK   atlas pan                  fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 77ms/s, frame atlas 59ms/s, frame mascot 5ms/s]
+OK   island idle                fps  98  p95  17  p99  25  worst  26  long 0  [raf islands:798 25ms/s, frame mascot 8ms/s, frame campaign-portraits 3ms/s]
+OVER island mouse               fps  83  p95  25  p99  26  worst  43  long 0  [raf islands:798 29ms/s, frame mascot 8ms/s, frame campaign-tilt 6ms/s]
+OK   everbook open              fps 113  p95   9  p99  18  worst  50  long 0  [raf islands:798 30ms/s, frame mascot 10ms/s, frame campaign-portraits 3ms/s]
+OVER everbook tabs              fps  85  p95  25  p99  50  worst 217  long 4  [event click islands:795 49ms/s, raf islands:798 26ms/s, frame mascot 8ms/s]
+OK   collection open            fps 116  p95   9  p99   9  worst  75  long 0  [raf islands:798 12ms/s, frame mascot 2ms/s, frame worlds 1ms/s]
+OVER collection tabs            fps  91  p95   9  p99  67  worst 658  long 7  [event click islands:48 60ms/s, raf islands:798 10ms/s, frame mascot 1ms/s]
+OK   stats idle                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 13ms/s, frame mascot 2ms/s, frame worlds 1ms/s]
+OVER stats scroll               fps 101  p95   9  p99  42  worst 242  long 0  [raf islands:798 12ms/s, frame mascot 1ms/s, event pointerout islands:48 1ms/s]
+OVER typing                     fps  76  p95  41  p99  51  worst 126  long 2  [raf islands:798 152ms/s, frame effects 125ms/s, event keydown islands:70 56ms/s]  key-to-frame p50 35 ms, p95 103 ms (60 keys)
+=== budget worker SLOW=4 #1 (18:55)
+OVER home idle                  fps  15  p95 251  p99 1909  worst 1909  long 3  [raf islands:798 14ms/s, raf islands:49 6ms/s, frame mascot 3ms/s]
+OVER home mouse                 fps  32  p95  58  p99 334  worst 1301  long 13  [raf islands:798 31ms/s, frame mascot 7ms/s, frame worlds 4ms/s]
+OVER atlas idle                 fps  23  p95  50  p99  92  worst  92  long 2  [raf islands:798 225ms/s, frame atlas 195ms/s, frame mascot 8ms/s]
+OVER atlas mouse                fps  20  p95  75  p99  83  worst  84  long 51  [raf islands:798 170ms/s, frame atlas 146ms/s, frame mascot 7ms/s]
+OVER atlas pan                  fps  17  p95  67  p99  75  worst 342  long 153  [raf islands:798 172ms/s, frame atlas 152ms/s, frame mascot 6ms/s]
+OVER island idle                fps  13  p95 115  p99 150  worst 150  long 47  [raf islands:798 46ms/s, frame mascot 19ms/s, frame campaign-portraits 11ms/s]
+OVER island mouse               fps   9  p95 175  p99 208  worst 292  long 186  [raf islands:798 41ms/s, frame mascot 13ms/s, event pointermove islands:666 10ms/s]
+OVER everbook open              fps  13  p95 108  p99 558  worst 558  long 30  [raf islands:798 57ms/s, frame mascot 19ms/s, frame campaign-tilt 13ms/s]
+OVER everbook tabs              fps   8  p95 675  p99 1143  worst 1143  long 87  [event click islands:795 380ms/s, raf islands:798 29ms/s, frame mascot 10ms/s]
+OVER collection open            fps  20  p95  58  p99 884  worst 884  long 6  [raf islands:798 26ms/s, frame worlds 6ms/s, frame mascot 5ms/s]
+OVER collection tabs            fps   2  p95 1743  p99 2226  worst 2226  long 19  [event click islands:48 408ms/s, raf islands:798 2ms/s, interval islands:49 1ms/s]
+OVER stats idle                 fps  60  p95  25  p99  33  worst  67  long 0  [raf islands:798 52ms/s, frame mascot 11ms/s, frame worlds 7ms/s]
+OVER stats scroll               fps  29  p95  75  p99 450  worst 492  long 5  [raf islands:798 23ms/s, frame mascot 5ms/s, event pointerout islands:48 3ms/s]
+OVER typing                     fps   5  p95 483  p99 517  worst 517  long 85  [event keydown islands:70 193ms/s, raf islands:798 142ms/s, frame effects 126ms/s]  key-to-frame p50 3521 ms, p95 8245 ms (60 keys)
+=== budget noworker normal #1 (18:57)
+OVER home idle                  fps  30  p95  50  p99 634  worst 1893  long 0  [raf islands:798 7ms/s, frame mascot 2ms/s, frame worlds 1ms/s]
+OK   home mouse                 fps 119  p95   9  p99   9  worst  33  long 0  [raf islands:798 15ms/s, frame mascot 3ms/s, frame worlds 1ms/s]
+OK   atlas idle                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 47ms/s, frame atlas 27ms/s, frame mascot 7ms/s]
+OK   atlas mouse                fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 58ms/s, frame atlas 40ms/s, frame mascot 5ms/s]
+OK   atlas pan                  fps 120  p95   9  p99   9  worst  17  long 0  [raf islands:798 76ms/s, frame atlas 59ms/s, frame mascot 5ms/s]
+OVER island idle                fps  68  p95  25  p99  33  worst  34  long 0  [raf islands:798 122ms/s, frame worlds 95ms/s, frame mascot 9ms/s]
+OVER island mouse               fps  60  p95  26  p99  33  worst  83  long 0  [raf islands:798 128ms/s, frame worlds 98ms/s, frame mascot 9ms/s]
+OVER everbook open              fps  59  p95  26  p99  42  worst  84  long 1  [raf islands:798 34ms/s, frame mascot 12ms/s, frame campaign-portraits 5ms/s]
+OVER everbook tabs              fps  58  p95  33  p99  75  worst 200  long 6  [event click islands:795 69ms/s, raf islands:798 24ms/s, frame mascot 9ms/s]
+OK   collection open            fps 109  p95  17  p99  19  worst  84  long 0  [raf islands:798 23ms/s, frame mascot 4ms/s, frame worlds 3ms/s]
+OVER collection tabs            fps  78  p95  17  p99 142  worst 675  long 10  [event click islands:48 77ms/s, raf islands:798 15ms/s, frame mascot 3ms/s]
+OK   stats idle                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 15ms/s, frame mascot 2ms/s, frame worlds 1ms/s]
+OVER stats scroll               fps  96  p95  16  p99  50  worst 259  long 0  [raf islands:798 12ms/s, frame mascot 2ms/s, event wheel islands:48 1ms/s]
+OVER typing                     fps  68  p95  42  p99  58  worst 116  long 2  [raf islands:798 172ms/s, frame effects 141ms/s, event keydown islands:70 58ms/s]  key-to-frame p50 44 ms, p95 101 ms (60 keys)
+=== budget noworker SLOW=4 #1 (19:00)
+OVER home idle                  fps  17  p95 234  p99 1659  worst 1659  long 5  [raf islands:798 14ms/s, frame mascot 3ms/s, interval islands:49 2ms/s]
+OVER home mouse                 fps  38  p95  42  p99 300  worst 483  long 2  [raf islands:798 36ms/s, frame mascot 9ms/s, frame worlds 5ms/s]
+OVER atlas idle                 fps  23  p95  50  p99  51  worst  51  long 3  [raf islands:798 223ms/s, frame atlas 193ms/s, frame mascot 8ms/s]
+OVER atlas mouse                fps  20  p95  67  p99  83  worst  83  long 50  [raf islands:798 170ms/s, frame atlas 146ms/s, frame mascot 8ms/s]
+OVER atlas pan                  fps  18  p95  67  p99  92  worst 359  long 131  [raf islands:798 171ms/s, frame atlas 152ms/s, frame mascot 6ms/s]
+OVER island idle                fps  16  p95  75  p99 233  worst 233  long 44  [raf islands:798 300ms/s, frame worlds 255ms/s, frame mascot 20ms/s]
+OVER island mouse               fps  13  p95 125  p99 134  worst 150  long 145  [raf islands:798 238ms/s, frame worlds 193ms/s, frame mascot 16ms/s]
+OVER everbook open              fps  19  p95  75  p99 433  worst 433  long 6  [raf islands:798 67ms/s, frame mascot 20ms/s, frame campaign-portraits 11ms/s]
+OVER everbook tabs              fps  10  p95 442  p99 734  worst 976  long 71  [event click islands:795 337ms/s, raf islands:798 31ms/s, frame mascot 12ms/s]
+OVER collection open            fps  24  p95  50  p99 726  worst 726  long 4  [raf islands:798 24ms/s, frame mascot 5ms/s, frame worlds 4ms/s]
+OVER collection tabs            fps   8  p95 734  p99 1876  worst 1876  long 23  [event click islands:48 366ms/s, raf islands:798 7ms/s, raf islands:596 2ms/s]
+OVER stats idle                 fps  57  p95  33  p99  42  worst  42  long 0  [raf islands:798 51ms/s, frame mascot 9ms/s, frame worlds 5ms/s]
+OVER stats scroll               fps  32  p95  41  p99 350  worst 525  long 4  [raf islands:798 26ms/s, frame mascot 6ms/s, event wheel islands:48 4ms/s]
+OVER typing                     fps   4  p95 542  p99 609  worst 609  long 87  [event keydown islands:70 219ms/s, raf islands:798 129ms/s, frame effects 112ms/s]  key-to-frame p50 3672 ms, p95 10442 ms (60 keys)
+=== budget worker normal #2 (19:02)
+OVER home idle                  fps  33  p95  75  p99 543  worst 1943  long 0  [raf islands:798 6ms/s, frame mascot 1ms/s, frame worlds 1ms/s]
+OK   home mouse                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 15ms/s, frame mascot 3ms/s, frame worlds 1ms/s]
+OK   atlas idle                 fps 120  p95   9  p99   9  worst  17  long 0  [raf islands:798 50ms/s, frame atlas 29ms/s, frame mascot 7ms/s]
+OK   atlas mouse                fps 113  p95  17  p99  17  worst  18  long 0  [raf islands:798 73ms/s, frame atlas 51ms/s, frame mascot 6ms/s]
+OK   atlas pan                  fps 116  p95   9  p99  17  worst  18  long 0  [raf islands:798 89ms/s, frame atlas 69ms/s, frame mascot 6ms/s]
+OVER island idle                fps  51  p95  33  p99  42  worst  50  long 0  [raf islands:798 21ms/s, frame mascot 8ms/s, frame campaign-portraits 3ms/s]
+OVER island mouse               fps  54  p95  33  p99  41  worst  42  long 0  [raf islands:798 26ms/s, frame mascot 8ms/s, frame campaign-tilt 6ms/s]
+OVER everbook open              fps  90  p95  17  p99  26  worst  99  long 1  [raf islands:798 31ms/s, frame mascot 10ms/s, frame campaign-portraits 4ms/s]
+OVER everbook tabs              fps  59  p95  33  p99  83  worst 209  long 6  [event click islands:795 60ms/s, raf islands:798 26ms/s, frame mascot 10ms/s]
+OVER collection open            fps 115  p95   9  p99  10  worst 100  long 1  [raf islands:798 20ms/s, frame mascot 3ms/s, frame worlds 2ms/s]
+OVER collection tabs            fps  82  p95  17  p99 151  worst 642  long 10  [event click islands:48 71ms/s, raf islands:798 14ms/s, frame mascot 3ms/s]
+OK   stats idle                 fps 120  p95   9  p99   9  worst  10  long 0  [raf islands:798 16ms/s, frame mascot 2ms/s, frame worlds 2ms/s]
+OVER stats scroll               fps  99  p95   9  p99  50  worst 234  long 0  [raf islands:798 11ms/s, frame mascot 1ms/s, frame worlds 1ms/s]
+OVER typing                     fps  72  p95  42  p99  67  worst 134  long 1  [raf islands:798 161ms/s, frame effects 134ms/s, event keydown islands:70 57ms/s]  key-to-frame p50 39 ms, p95 102 ms (60 keys)
+=== budget worker SLOW=4 #2 (19:05)
+OVER home idle                  fps   6  p95 1067  p99 1993  worst 1993  long 4  [raf islands:798 7ms/s, raf islands:49 6ms/s, frame campaign-portraits 3ms/s]
+OVER home mouse                 fps  30  p95  50  p99 426  worst 601  long 6  [raf islands:798 30ms/s, frame mascot 8ms/s, frame worlds 5ms/s]
+OVER atlas idle                 fps  21  p95  59  p99 100  worst 100  long 17  [raf islands:798 224ms/s, frame atlas 195ms/s, frame mascot 8ms/s]
+OVER atlas mouse                fps  20  p95  75  p99  83  worst 100  long 51  [raf islands:798 184ms/s, frame atlas 160ms/s, event pointermove islands:666 7ms/s]
+OVER atlas pan                  fps  18  p95  67  p99  75  worst 342  long 96  [raf islands:798 170ms/s, frame atlas 149ms/s, frame mascot 6ms/s]
+OVER island idle                fps  20  p95  67  p99  83  worst  83  long 12  [raf islands:798 55ms/s, frame mascot 22ms/s, frame campaign-portraits 15ms/s]
+OVER island mouse               fps  14  p95 117  p99 142  worst 167  long 105  [raf islands:798 47ms/s, frame mascot 15ms/s, event pointermove islands:666 11ms/s]
+OVER everbook open              fps  25  p95  50  p99 476  worst 476  long 2  [raf islands:798 65ms/s, frame mascot 23ms/s, frame campaign-portraits 12ms/s]
+OVER everbook tabs              fps  13  p95 308  p99 642  worst 1042  long 55  [event click islands:795 320ms/s, raf islands:798 34ms/s, frame mascot 13ms/s]
+OVER collection open            fps  29  p95  34  p99 667  worst 667  long 3  [raf islands:798 26ms/s, frame mascot 6ms/s, frame worlds 5ms/s]
+OVER collection tabs            fps   9  p95 650  p99 1376  worst 1376  long 19  [event click islands:48 322ms/s, raf islands:798 8ms/s, raf islands:596 2ms/s]
+OVER stats idle                 fps  83  p95  17  p99  25  worst  58  long 1  [raf islands:798 47ms/s, frame mascot 9ms/s, frame worlds 4ms/s]
+OVER stats scroll               fps  30  p95  42  p99 509  worst 517  long 5  [raf islands:798 24ms/s, frame mascot 5ms/s, event pointerout islands:48 4ms/s]
+OVER typing                     fps   6  p95 400  p99 475  worst 475  long 80  [event keydown islands:70 205ms/s, raf islands:798 138ms/s, frame effects 121ms/s]  key-to-frame p50 2666 ms, p95 7117 ms (60 keys)
+=== budget noworker normal #2 (19:07)
+OVER home idle                  fps  46  p95  17  p99 442  worst 1759  long 0  [raf islands:798 9ms/s, frame mascot 2ms/s, frame worlds 1ms/s]
+OK   home mouse                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 14ms/s, frame mascot 3ms/s, frame worlds 1ms/s]
+OK   atlas idle                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 51ms/s, frame atlas 30ms/s, frame mascot 6ms/s]
+OK   atlas mouse                fps 120  p95   9  p99   9  worst  12  long 0  [raf islands:798 62ms/s, frame atlas 44ms/s, frame mascot 6ms/s]
+OK   atlas pan                  fps 120  p95   9  p99   9  worst  17  long 0  [raf islands:798 78ms/s, frame atlas 61ms/s, frame mascot 5ms/s]
+OK   island idle                fps 117  p95   9  p99  17  worst  25  long 0  [raf islands:798 128ms/s, frame worlds 98ms/s, frame mascot 11ms/s]
+OK   island mouse               fps 114  p95   9  p99  17  worst  25  long 0  [raf islands:798 121ms/s, frame worlds 88ms/s, frame mascot 10ms/s]
+OK   everbook open              fps 116  p95   9  p99  17  worst  50  long 0  [raf islands:798 31ms/s, frame mascot 10ms/s, frame campaign-portraits 4ms/s]
+OVER everbook tabs              fps 107  p95  12  p99  25  worst 200  long 4  [event click islands:795 46ms/s, raf islands:798 25ms/s, frame mascot 8ms/s]
+OK   collection open            fps 117  p95   9  p99   9  worst  67  long 0  [raf islands:798 13ms/s, frame mascot 2ms/s, frame worlds 1ms/s]
+OVER collection tabs            fps  91  p95   9  p99  67  worst 684  long 8  [event click islands:48 55ms/s, raf islands:798 10ms/s, frame mascot 2ms/s]
+OK   stats idle                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 13ms/s, frame mascot 2ms/s, frame worlds 1ms/s]
+OVER stats scroll               fps 100  p95   9  p99  50  worst 234  long 0  [raf islands:798 10ms/s, frame mascot 1ms/s, event pointerout islands:48 1ms/s]
+OVER typing                     fps  78  p95  33  p99  50  worst 125  long 0  [raf islands:798 149ms/s, frame effects 123ms/s, event keydown islands:70 57ms/s]  key-to-frame p50 33 ms, p95 99 ms (60 keys)
+=== budget noworker SLOW=4 #2 (19:10)
+OVER home idle                  fps  28  p95  17  p99 859  worst 1760  long 3  [raf islands:798 17ms/s, raf islands:49 4ms/s, frame mascot 3ms/s]
+OVER home mouse                 fps  39  p95  42  p99 291  worst 484  long 4  [raf islands:798 35ms/s, frame mascot 9ms/s, frame worlds 4ms/s]
+OVER atlas idle                 fps  24  p95  50  p99  50  worst  50  long 2  [raf islands:798 226ms/s, frame atlas 193ms/s, frame mascot 9ms/s]
+OVER atlas mouse                fps  20  p95  67  p99  83  worst  84  long 49  [raf islands:798 185ms/s, frame atlas 161ms/s, frame mascot 7ms/s]
+OVER atlas pan                  fps  19  p95  67  p99  83  worst 342  long 70  [raf islands:798 164ms/s, frame atlas 143ms/s, frame mascot 6ms/s]
+OVER island idle                fps  21  p95  58  p99 225  worst 225  long 7  [raf islands:798 324ms/s, frame worlds 277ms/s, frame mascot 21ms/s]
+OVER island mouse               fps  18  p95  83  p99  92  worst 100  long 74  [raf islands:798 241ms/s, frame worlds 197ms/s, frame mascot 15ms/s]
+OVER everbook open              fps  25  p95  59  p99 400  worst 400  long 4  [raf islands:798 68ms/s, frame mascot 24ms/s, frame campaign-portraits 12ms/s]
+OVER everbook tabs              fps  13  p95 266  p99 709  worst 867  long 50  [event click islands:795 310ms/s, raf islands:798 35ms/s, frame mascot 13ms/s]
+OVER collection open            fps  29  p95  34  p99 684  worst 684  long 3  [raf islands:798 24ms/s, frame mascot 6ms/s, frame worlds 3ms/s]
+OVER collection tabs            fps   9  p95 684  p99 1351  worst 1351  long 19  [event click islands:48 337ms/s, raf islands:798 7ms/s, raf islands:596 2ms/s]
+OK   stats idle                 fps  83  p95  17  p99  25  worst  50  long 0  [raf islands:798 48ms/s, frame mascot 9ms/s, frame worlds 3ms/s]
+OVER stats scroll               fps  36  p95  42  p99 342  worst 358  long 5  [raf islands:798 25ms/s, frame mascot 5ms/s, event pointerout islands:48 4ms/s]
+OVER typing                     fps   7  p95 368  p99 409  worst 409  long 82  [event keydown islands:70 191ms/s, raf islands:798 140ms/s, frame effects 122ms/s]  key-to-frame p50 1655 ms, p95 7246 ms (60 keys)
+=== budget worker normal #3 (19:13)
+OVER home idle                  fps  32  p95  67  p99 508  worst 1826  long 0  [raf islands:798 5ms/s, frame mascot 1ms/s, interval islands:49 0ms/s]
+OK   home mouse                 fps 120  p95   9  p99   9  worst  10  long 0  [raf islands:798 15ms/s, frame mascot 3ms/s, frame worlds 1ms/s]
+OK   atlas idle                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 49ms/s, frame atlas 29ms/s, frame mascot 6ms/s]
+OK   atlas mouse                fps 120  p95   9  p99   9  worst  17  long 0  [raf islands:798 63ms/s, frame atlas 45ms/s, frame mascot 5ms/s]
+OK   atlas pan                  fps 120  p95   9  p99   9  worst  10  long 0  [raf islands:798 78ms/s, frame atlas 60ms/s, frame mascot 5ms/s]
+OK   island idle                fps  99  p95  17  p99  25  worst  25  long 0  [raf islands:798 26ms/s, frame mascot 8ms/s, frame campaign-portraits 3ms/s]
+OK   island mouse               fps 101  p95  17  p99  25  worst  26  long 0  [raf islands:798 32ms/s, frame mascot 8ms/s, frame campaign-tilt 6ms/s]
+OK   everbook open              fps 113  p95   9  p99  25  worst  59  long 0  [raf islands:798 31ms/s, frame mascot 11ms/s, frame campaign-portraits 4ms/s]
+OVER everbook tabs              fps  97  p95  17  p99  41  worst 192  long 3  [event click islands:795 46ms/s, raf islands:798 26ms/s, frame mascot 9ms/s]
+OK   collection open            fps 116  p95   9  p99   9  worst  75  long 0  [raf islands:798 13ms/s, frame mascot 2ms/s, frame worlds 1ms/s]
+OVER collection tabs            fps  92  p95   9  p99  75  worst 617  long 7  [event click islands:48 57ms/s, raf islands:798 11ms/s, frame mascot 2ms/s]
+OK   stats idle                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 13ms/s, frame mascot 2ms/s, frame worlds 1ms/s]
+OVER stats scroll               fps  97  p95   9  p99  50  worst 250  long 0  [raf islands:798 10ms/s, frame mascot 2ms/s, event pointerout islands:48 1ms/s]
+OVER typing                     fps  76  p95  34  p99  67  worst  91  long 1  [raf islands:798 157ms/s, frame effects 128ms/s, event keydown islands:70 58ms/s]  key-to-frame p50 35 ms, p95 96 ms (60 keys)
+=== budget worker SLOW=4 #3 (19:15)
+OVER home idle                  fps  18  p95 259  p99 1718  worst 1718  long 5  [raf islands:798 13ms/s, raf islands:49 3ms/s, frame mascot 3ms/s]
+OVER home mouse                 fps  40  p95  42  p99 108  worst 742  long 3  [raf islands:798 34ms/s, frame mascot 8ms/s, frame worlds 5ms/s]
+OVER atlas idle                 fps  23  p95  58  p99  75  worst  75  long 2  [raf islands:798 218ms/s, frame atlas 186ms/s, frame mascot 8ms/s]
+OVER atlas mouse                fps  20  p95  67  p99  83  worst  91  long 48  [raf islands:798 171ms/s, frame atlas 148ms/s, frame mascot 7ms/s]
+OVER atlas pan                  fps  18  p95  67  p99  75  worst 351  long 105  [raf islands:798 168ms/s, frame atlas 147ms/s, frame mascot 6ms/s]
+OVER island idle                fps  20  p95  67  p99  75  worst  75  long 5  [raf islands:798 49ms/s, frame mascot 19ms/s, frame campaign-portraits 13ms/s]
+OVER island mouse               fps  15  p95 108  p99 134  worst 134  long 88  [raf islands:798 49ms/s, frame mascot 15ms/s, event pointermove islands:666 11ms/s]
+OVER everbook open              fps  22  p95  58  p99 501  worst 501  long 1  [raf islands:798 62ms/s, frame mascot 21ms/s, frame campaign-portraits 13ms/s]
+OVER everbook tabs              fps  14  p95 284  p99 634  worst 725  long 45  [event click islands:795 302ms/s, raf islands:798 36ms/s, frame mascot 13ms/s]
+OVER collection open            fps  30  p95  41  p99 717  worst 717  long 3  [raf islands:798 25ms/s, frame mascot 5ms/s, frame worlds 4ms/s]
+OVER collection tabs            fps   9  p95 734  p99 1334  worst 1334  long 20  [event click islands:48 325ms/s, raf islands:798 8ms/s, raf islands:596 2ms/s]
+OK   stats idle                 fps  85  p95  17  p99  17  worst  25  long 0  [raf islands:798 50ms/s, frame mascot 9ms/s, frame worlds 5ms/s]
+OVER stats scroll               fps  38  p95  42  p99 342  worst 350  long 5  [raf islands:798 26ms/s, frame mascot 5ms/s, event pointerout islands:48 4ms/s]
+OVER typing                     fps   8  p95 367  p99 433  worst 433  long 73  [event keydown islands:70 191ms/s, raf islands:798 145ms/s, frame effects 125ms/s]  key-to-frame p50 1027 ms, p95 3889 ms (60 keys)
+=== budget noworker normal #3 (19:17)
+OVER home idle                  fps  30  p95  67  p99 767  worst 1959  long 0  [raf islands:798 5ms/s, frame mascot 1ms/s, frame worlds 0ms/s]
+OK   home mouse                 fps 120  p95   9  p99   9  worst  17  long 0  [raf islands:798 15ms/s, frame mascot 3ms/s, frame worlds 1ms/s]
+OK   atlas idle                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 50ms/s, frame atlas 30ms/s, frame mascot 7ms/s]
+OK   atlas mouse                fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 63ms/s, frame atlas 45ms/s, frame mascot 5ms/s]
+OK   atlas pan                  fps 120  p95   9  p99   9  worst  11  long 0  [raf islands:798 79ms/s, frame atlas 62ms/s, frame mascot 5ms/s]
+OK   island idle                fps 118  p95   9  p99  17  worst  17  long 0  [raf islands:798 123ms/s, frame worlds 93ms/s, frame mascot 12ms/s]
+OK   island mouse               fps 115  p95   9  p99  17  worst  17  long 0  [raf islands:798 118ms/s, frame worlds 86ms/s, frame mascot 10ms/s]
+OK   everbook open              fps 116  p95   9  p99  17  worst  42  long 0  [raf islands:798 30ms/s, frame mascot 10ms/s, frame campaign-portraits 4ms/s]
+OVER everbook tabs              fps 106  p95  17  p99  33  worst 183  long 1  [event click islands:795 46ms/s, raf islands:798 27ms/s, frame mascot 9ms/s]
+OK   collection open            fps 116  p95   9  p99   9  worst  83  long 0  [raf islands:798 13ms/s, frame mascot 2ms/s, frame worlds 2ms/s]
+OVER collection tabs            fps  92  p95   9  p99  67  worst 668  long 7  [event click islands:48 55ms/s, raf islands:798 10ms/s, frame mascot 1ms/s]
+OK   stats idle                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 13ms/s, frame mascot 2ms/s, frame worlds 1ms/s]
+OVER stats scroll               fps 101  p95   9  p99  42  worst 225  long 0  [raf islands:798 12ms/s, frame mascot 2ms/s, event pointerout islands:48 1ms/s]
+OVER typing                     fps  76  p95  34  p99  58  worst 117  long 0  [raf islands:798 158ms/s, frame effects 130ms/s, event keydown islands:70 56ms/s]  key-to-frame p50 35 ms, p95 85 ms (60 keys)
+=== budget noworker SLOW=4 #3 (19:20)
+OVER home idle                  fps  23  p95  84  p99 1634  worst 1634  long 6  [raf islands:798 18ms/s, frame mascot 4ms/s, interval islands:49 2ms/s]
+OVER home mouse                 fps  45  p95  34  p99  50  worst 517  long 0  [raf islands:798 41ms/s, frame mascot 11ms/s, frame worlds 6ms/s]
+OVER atlas idle                 fps  24  p95  50  p99  58  worst  58  long 2  [raf islands:798 229ms/s, frame atlas 201ms/s, frame mascot 8ms/s]
+OVER atlas mouse                fps  21  p95  67  p99  76  worst  84  long 55  [raf islands:798 200ms/s, frame atlas 174ms/s, frame mascot 7ms/s]
+OVER atlas pan                  fps  19  p95  67  p99  84  worst 325  long 80  [raf islands:798 169ms/s, frame atlas 150ms/s, frame mascot 6ms/s]
+OVER island idle                fps  23  p95  59  p99 220  worst 220  long 2  [raf islands:798 304ms/s, frame worlds 259ms/s, frame mascot 20ms/s]
+OVER island mouse               fps  20  p95  75  p99  83  worst  92  long 57  [raf islands:798 242ms/s, frame worlds 197ms/s, frame mascot 15ms/s]
+OVER everbook open              fps  33  p95  34  p99 342  worst 342  long 3  [raf islands:798 69ms/s, frame mascot 22ms/s, frame campaign-portraits 13ms/s]
+OVER everbook tabs              fps  20  p95  75  p99 525  worst 617  long 30  [event click islands:795 256ms/s, raf islands:798 37ms/s, frame mascot 14ms/s]
+OVER collection open            fps  35  p95  33  p99 617  worst 617  long 3  [raf islands:798 26ms/s, frame mascot 5ms/s, frame worlds 3ms/s]
+OVER collection tabs            fps  11  p95 633  p99 1376  worst 1376  long 18  [event click islands:48 311ms/s, raf islands:798 8ms/s, raf islands:596 2ms/s]
+OK   stats idle                 fps  93  p95  17  p99  17  worst  17  long 0  [raf islands:798 47ms/s, frame mascot 9ms/s, frame worlds 5ms/s]
+OVER stats scroll               fps  37  p95  50  p99 275  worst 275  long 5  [raf islands:798 24ms/s, frame mascot 4ms/s, event pointerout islands:48 4ms/s]
+OVER typing                     fps   7  p95 350  p99 442  worst 442  long 69  [event keydown islands:70 198ms/s, raf islands:798 144ms/s, frame effects 125ms/s]  key-to-frame p50 1557 ms, p95 6372 ms (60 keys)
+=== typing garden:2,space:2 worker vs page, 3 runs (19:22)
+garden:2 worker      runs 3 fps 54 p95 42 p99 59 long 1 | key-to-frame ms p50 41 p95 81 | fps by run 45/59/54
+garden:2 noworker    runs 3 fps 55 p95 42 p99 58 long 2 | key-to-frame ms p50 42 p95 66 | fps by run 64/55/52
+space:2 worker       runs 3 fps 39 p95 67 p99 75 long 1 | key-to-frame ms p50 47 p95 80 | fps by run 37/39/52
+space:2 noworker     runs 3 fps 54 p95 42 p99 67 long 1 | key-to-frame ms p50 38 p95 67 | fps by run 57/43/54
+=== typing phone 390x667 SLOW=4, 3 runs (19:26)
+garden:2 worker      runs 3 fps 7 p95 409 p99 467 long 21 | key-to-frame ms p50 193 p95 528 | fps by run 7/8/7
+garden:2 noworker    runs 3 fps 8 p95 350 p99 500 long 22 | key-to-frame ms p50 187 p95 530 | fps by run 9/8/7
+space:2 worker       runs 3 fps 7 p95 351 p99 459 long 44 | key-to-frame ms p50 264 p95 740 | fps by run 7/6/7
+space:2 noworker     runs 3 fps 7 p95 359 p99 392 long 45 | key-to-frame ms p50 237 p95 609 | fps by run 7/7/5
+finished Wed Dec  9 19:26:03 EST 2026
+```
