@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -185,6 +186,7 @@ public class LeaderboardController {
         if (player == null || !PLAYER.matcher(player).matches()) throw bad("bad player id");
         if (!limiter.allow(person, nowMillis)) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too many requests, try again later");
         if (!Files.isDirectory(folder)) return 0;
+        dropRemovals(friendCode(player));                  // the removals they made or got go too
         if (turns().containsKey(player)) {                 // their count of new codes goes too
             Map<String, Integer> next = new LinkedHashMap<>(turns());
             next.remove(player);
@@ -582,7 +584,8 @@ public class LeaderboardController {
     public record Ask(String player, String date, List<String> codes, String span) {}
     // a friend as their posted scores show them: today, the week so far, the days posted on and the run of days
     public record Friend(String code, String name, String icon, String banner, int today, int week, int days, int streak) {}
-    public record Friends(String code, List<Friend> friends) {}
+    // gone: the codes of people who have removed you since you last asked (your browser drops them from its list too)
+    public record Friends(String code, List<Friend> friends, List<String> gone) {}
 
     @PostMapping(value = "/api/friends", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public Friends friends(@RequestBody Ask ask, HttpServletRequest request) throws IOException {
@@ -623,7 +626,7 @@ public class LeaderboardController {
                     todays.getOrDefault(code, 0), weeks.getOrDefault(code, 0),
                     posted.getOrDefault(code, Set.of()).size(), run(posted.getOrDefault(code, Set.of()))));
         }
-        return new Friends(mine == null ? "" : friendCode(mine), list);
+        return new Friends(mine == null ? "" : friendCode(mine), list, mine == null ? List.of() : settleRemovals(friendCode(mine), wanted));
     }
 
     @PostMapping(value = "/api/friends/board", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -748,6 +751,80 @@ public class LeaderboardController {
         Files.createDirectories(folder);
         PuzzleStore.save(folder.resolve(TURNS_FILE), text.toString());
         turns = next;
+    }
+
+    // ---- removing a friend removes both sides ----
+    // Removing someone leaves a record "they were removed by you" (both as friend codes) until their browser has been told, so
+    // that they come off each other's lists. The list itself stays in each browser. A record goes when the removed one asks
+    // (it is handed over once), when the remover adds them again, and when either one erases their leaderboard data.
+    public record Removal(String player, String code) {}
+    static final int REMOVALS_MAX = 50_000;
+    private static final String REMOVALS_FILE = "friend-removals.txt";
+    private Map<String, Set<String>> removals;                                   // removed code -> codes of those who removed them
+
+    @PostMapping(value = "/api/friends/remove", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Boolean> removeFriend(@RequestBody Removal r, HttpServletRequest request) throws IOException {
+        removeFriend(r == null ? null : r.player(), r == null ? null : r.code(), request.getRemoteAddr(), System.currentTimeMillis());
+        return Map.of("ok", true);
+    }
+    synchronized void removeFriend(String player, String code, String person, long nowMillis) throws IOException {
+        if (player == null || !PLAYER.matcher(player).matches()) throw bad("bad player id");
+        String other = tidyCode(code);
+        if (other == null) throw bad("That isn't a friend code. Check the letters and try again.");
+        if (!limiter.allow(person, nowMillis)) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too many requests, try again later");
+        String mine = friendCode(player);
+        if (mine.equals(other)) return;
+        Map<String, Set<String>> next = copyRemovals();
+        if (!next.computeIfAbsent(other, k -> new LinkedHashSet<>()).add(mine)) return;
+        if (next.values().stream().mapToInt(Set::size).sum() > REMOVALS_MAX) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "try again later");
+        saveRemovals(next);
+    }
+    // Asked by `mine` with the codes it still lists: someone it has listed again is no longer removed by it; whoever removed
+    // it is returned once and forgotten.
+    private List<String> settleRemovals(String mine, List<String> listed) throws IOException {
+        Map<String, Set<String>> next = copyRemovals();
+        boolean changed = false;
+        for (String code : listed) {
+            Set<String> by = next.get(code);
+            if (by != null && by.remove(mine)) { changed = true; if (by.isEmpty()) next.remove(code); }
+        }
+        Set<String> gone = next.remove(mine);
+        if (gone != null) changed = true;
+        if (changed) saveRemovals(next);
+        return gone == null ? List.of() : new ArrayList<>(gone);
+    }
+    private void dropRemovals(String code) throws IOException {
+        Map<String, Set<String>> next = copyRemovals();
+        boolean changed = next.remove(code) != null;
+        for (var it = next.values().iterator(); it.hasNext(); ) { Set<String> by = it.next(); if (by.remove(code)) { changed = true; if (by.isEmpty()) it.remove(); } }
+        if (changed) saveRemovals(next);
+    }
+    private Map<String, Set<String>> copyRemovals() {
+        Map<String, Set<String>> copy = new LinkedHashMap<>();
+        removals().forEach((k, v) -> copy.put(k, new LinkedHashSet<>(v)));
+        return copy;
+    }
+    // one "removed<tab>remover" line each; a file that can't be read is an error, so that a removal is never lost quietly
+    private Map<String, Set<String>> removals() {
+        if (removals != null) return removals;
+        Path file = folder.resolve(REMOVALS_FILE);
+        Map<String, Set<String>> read = new LinkedHashMap<>();
+        try {
+            if (Files.exists(file)) for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+                String[] parts = line.split("\t");
+                if (parts.length == 2 && tidyCode(parts[0]) != null && tidyCode(parts[1]) != null) read.computeIfAbsent(parts[0], k -> new LinkedHashSet<>()).add(parts[1]);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return removals = read;
+    }
+    private void saveRemovals(Map<String, Set<String>> next) throws IOException {
+        StringBuilder text = new StringBuilder();
+        next.forEach((removed, by) -> by.forEach(remover -> text.append(removed).append('\t').append(remover).append('\n')));
+        Files.createDirectories(folder);
+        PuzzleStore.save(folder.resolve(REMOVALS_FILE), text.toString());
+        removals = next;
     }
 
     private static Ranking rank(List<String[]> lines, long stamp) {

@@ -1,10 +1,11 @@
 // Friends. Every player has a friend code; adding someone's code shows their name and posted scores, here on the
-// account page and on Stats > Friends Leaderboard. The list stays in this browser. The code can't be used to post or
+// account page and on Stats > Friends Leaderboard. The list stays in this browser; removing someone also tells the server, so you come off their list too. The code can't be used to post or
 // remove anything (LeaderboardController.java makes it from the player id and can't be turned back into it).
 //
 //   Friends.draw()      the account page's Friends card
 //   Friends.codes()     the codes this browser has added
 //   Friends.add(typed)  check a code and add it; resolves to their name ("" if they haven't posted yet)
+//   Friends.sync()      ask the server what it holds: applies removals both ways
 //   /?friend=CODE       an invite link: adds that player and opens the account page
 const Friends = (() => {
     const MAX = 50;
@@ -16,6 +17,16 @@ const Friends = (() => {
     };
     const codes = () => list().map(f => f.code);
     const save = l => U.store.set("friends", l);
+    // people removed here that the server hasn't been told about yet; it tells each of them on their next visit
+    const pending = () => { const p = U.store.get("friendRemovals", []); return Array.isArray(p) ? p.filter(c => /^[A-Z2-9]{8}$/.test(c)).slice(0, 200) : []; };
+    async function tell() {
+        for (const code of pending()) {
+            try {
+                const r = await fetch("/api/friends/remove", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ player: Leaderboard.playerId(), code }) });
+                if (r.ok || r.status === 400) U.store.set("friendRemovals", pending().filter(c => c !== code)); else break;
+            } catch (err) { break; }
+        }
+    }
     const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 
     // what the server holds on these codes: { code: yours, friends: [...] }
@@ -27,8 +38,13 @@ const Friends = (() => {
         } catch (err) { throw new Error("Couldn't reach the server. Try again later."); }
         const said = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(r.status === 400 && typeof said.message === "string" ? said.message : r.status === 429 ? "Too many requests. Try again later." : "Couldn't reach the server. Try again later.");
+        // someone who removed you comes off your list too
+        if (Array.isArray(said.gone) && said.gone.length) { const gone = new Set(said.gone); save(list().filter(f => !gone.has(f.code))); }
+        tell();
         return said;
     }
+    // asks the server what it holds, which also applies removals and sends yours
+    const sync = () => look(codes()).catch(() => {});
 
     async function add(typed) {
         const code = tidy(typed);
@@ -37,6 +53,7 @@ const Friends = (() => {
         if (list().length >= MAX) throw new Error(`You can add up to ${MAX} friends.`);
         const said = await look([code]);
         if (said.code === code) throw new Error("That's your own code.");
+        U.store.set("friendRemovals", pending().filter(c => c !== code));
         const name = said.friends && said.friends[0] ? said.friends[0].name : "";
         save([...list().filter(f => f.code !== code), { code, name }]);
         return name;
@@ -46,6 +63,8 @@ const Friends = (() => {
         const ok = await U.ask({ title: "Remove Friend?", text: `${f.name || pretty(f.code)} comes off your list and your Friends Leaderboard.`, yes: "Remove", no: "Keep" });
         if (!ok) return;
         save(list().filter(x => x.code !== f.code));
+        U.store.set("friendRemovals", [...new Set([...pending(), f.code])]);
+        tell();                                              // (they come off your list now and theirs when they next open the site)
         note = null;
         draw();
     }
@@ -147,7 +166,8 @@ const Friends = (() => {
             const said = await look(codes());
             if (now !== turn) return;
             mine = said.code || "";
-            const friends = Array.isArray(said.friends) ? said.friends : [];
+            const gone = new Set(said.gone || []);
+            const friends = (Array.isArray(said.friends) ? said.friends : []).filter(f => !gone.has(f.code));
             // keep their latest names for next time (a friend who hasn't posted lately keeps the one we had)
             const names = new Map(friends.map(f => [f.code, f.name]));
             save(list().map(f => ({ code: f.code, name: names.get(f.code) || f.name || "" })));
@@ -176,5 +196,5 @@ const Friends = (() => {
         }).finally(() => { if (U.view() === "account") draw(); });
     });
 
-    return { draw, codes, add };
+    return { draw, codes, add, sync };
 })();

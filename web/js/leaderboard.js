@@ -182,6 +182,7 @@ const Leaderboard = (() => {
     }
     async function fetchBoard(span = "today", friends = false) {
         const path = { today: "/api/leaderboard", week: "/api/leaderboard/week", puzzle: "/api/weekly/board" }[span];
+        if (friends) await Friends.sync();                           // (removals both ways, before the board is asked for)
         const r = friends ? await fetch("/api/friends/board", { method: "POST", headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ player: playerId(), date: dateOf(todayKey()), codes: Friends.codes(), span }) })
             : await fetch(`${path}?date=${dateOf(todayKey())}&player=${encodeURIComponent(playerId())}`);

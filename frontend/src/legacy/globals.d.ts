@@ -212,7 +212,7 @@ declare global {
     save(rewards: object): void;
   };
   const Legal: { open(page: string): void };
-  const Friends: { codes(): string[] };
+  const Friends: { codes(): string[]; sync(): Promise<unknown> };
   const Bus: { on(name: string, handler: (info: any) => void): void; emit(name: string, info?: unknown): void };
   /** What a title card or win animation is given (FX.cinematic). */
   interface Cinematic { skipped: boolean; wait(ms: number): Promise<void>; cleanup(fn: () => void): void; later(fn: () => void, ms?: number): void }

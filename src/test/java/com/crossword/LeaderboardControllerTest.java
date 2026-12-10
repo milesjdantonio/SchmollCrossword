@@ -117,6 +117,33 @@ class LeaderboardControllerTest {
         assertFalse(java.nio.file.Files.readString(folder.resolve("friend-codes.txt")).contains(A));
     }
 
+    // Removing a friend takes both people off each other's lists: the other one is told once, and it survives a restart
+    @Test
+    void removingAFriendRemovesBothSides() throws Exception {
+        LeaderboardController lb = make(folder);
+        String a = lb.friendCode(A), b = lb.friendCode(B);
+        assertTrue(lb.friends(ask(B, null, a), "1.1.1.1", DAY, 0).gone().isEmpty());          // nothing removed yet
+        lb.removeFriend(A, b, "1.1.1.1", 0);                                                    // A removes B
+        lb.removeFriend(A, b, "1.1.1.1", 0);                                                    // (again: still one record)
+        LeaderboardController restarted = make(folder);
+        assertEquals(java.util.List.of(a), restarted.friends(ask(B, null, a), "1.1.1.1", DAY, 0).gone());   // B hears of it after a restart
+        assertTrue(restarted.friends(ask(B, null, a), "1.1.1.1", DAY, 0).gone().isEmpty());                   // and only once
+        // adding again before the other one has asked cancels the removal
+        restarted.removeFriend(A, b, "1.1.1.1", 0);
+        assertTrue(restarted.friends(ask(A, null, b), "1.1.1.1", DAY, 0).gone().isEmpty());
+        assertTrue(restarted.friends(ask(B, null, a), "1.1.1.1", DAY, 0).gone().isEmpty());
+        // a request with no player id, bad ids and bad codes
+        assertTrue(restarted.friends(ask(null, null, a), "1.1.1.1", DAY, 0).gone().isEmpty());
+        assertThrows(ResponseStatusException.class, () -> restarted.removeFriend("not an id", b, "1.1.1.1", 0));
+        assertThrows(ResponseStatusException.class, () -> restarted.removeFriend(A, "nonsense", "1.1.1.1", 0));
+        restarted.removeFriend(A, a, "1.1.1.1", 0);                                              // yourself: nothing to record
+        assertFalse(java.nio.file.Files.readString(folder.resolve("friend-removals.txt")).contains(a + "\t" + a));
+        // Erase Leaderboard Data drops the records the player made or got
+        restarted.removeFriend(A, b, "1.1.1.1", 0);
+        restarted.forget(A, "1.1.1.1", 0);
+        assertTrue(restarted.friends(ask(B, null, a), "1.1.1.1", DAY, 0).gone().isEmpty());
+    }
+
     // A friend shows their posted scores, and the friends board places just you and them among yourselves
     @Test
     void friendsAndTheirBoard() throws Exception {

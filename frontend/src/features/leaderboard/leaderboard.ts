@@ -227,6 +227,7 @@ function list(board: Board, max: number, { columns = 1, week = false, puzzle = f
 }
 async function fetchBoard(of: Span = "today", friends = false): Promise<Board> {
   const path = { today: "/api/leaderboard", week: "/api/leaderboard/week", puzzle: "/api/weekly/board" }[of];
+  if (friends) await Friends.sync();                           // (removals both ways, before the board is asked for)
   const r = friends ? await fetch("/api/friends/board", json({ player: playerId(), date: dateOf(todayKey()), codes: Friends.codes(), span: of }))
     : await fetch(`${path}?date=${dateOf(todayKey())}&player=${encodeURIComponent(playerId())}`);
   if (!r.ok) throw new Error("offline");

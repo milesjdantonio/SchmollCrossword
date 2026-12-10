@@ -26,13 +26,36 @@ export function list(): Friend[] {
 export const codes = (): string[] => list().map(f => f.code);
 export const save = (friends: Friend[]): void => { U.store.set("friends", friends); };
 
+/** People removed here that the server hasn't been told about yet; it tells each of them on their next visit. */
+const pending = (): string[] => {
+  const saved = U.store.get<unknown>("friendRemovals", []);
+  return Array.isArray(saved) ? saved.filter((c): c is string => typeof c === "string" && /^[A-Z2-9]{8}$/.test(c)).slice(0, 200) : [];
+};
+export async function tell(): Promise<void> {
+  for (const code of pending()) {
+    try {
+      const reply = await fetch("/api/friends/remove", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ player: Leaderboard.playerId(), code }),
+      });
+      if (reply.ok || reply.status === 400) U.store.set("friendRemovals", pending().filter(c => c !== code)); else break;
+    } catch { break; }
+  }
+}
+/** Takes someone off the list and has the server take you off theirs. */
+export function removeFriend(code: string): void {
+  save(list().filter(f => f.code !== code));
+  U.store.set("friendRemovals", [...new Set([...pending(), code])]);
+  void tell();
+}
+
 const today = (): string => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
 /** What the server holds on these codes, and your own code. */
-export async function look(wanted: string[]): Promise<{ code?: string; friends?: Friend[] }> {
+export async function look(wanted: string[]): Promise<{ code?: string; friends?: Friend[]; gone?: string[] }> {
   let reply: Response;
   try {
     reply = await fetch("/api/friends", {
@@ -42,13 +65,19 @@ export async function look(wanted: string[]): Promise<{ code?: string; friends?:
   } catch {
     throw new Error("Couldn't reach the server. Try again later.");
   }
-  const said = (await reply.json().catch(() => ({}))) as { code?: string; friends?: Friend[]; message?: unknown };
+  const said = (await reply.json().catch(() => ({}))) as { code?: string; friends?: Friend[]; gone?: string[]; message?: unknown };
   if (!reply.ok) {
     throw new Error(reply.status === 400 && typeof said.message === "string" ? said.message
       : reply.status === 429 ? "Too many requests. Try again later." : "Couldn't reach the server. Try again later.");
   }
+  // someone who removed you comes off your list too
+  if (Array.isArray(said.gone) && said.gone.length) { const gone = new Set(said.gone); save(list().filter(f => !gone.has(f.code))); }
+  void tell();
   return said;
 }
+
+/** Asks the server what it holds, which also applies removals and sends yours. */
+export const sync = (): Promise<unknown> => look(codes()).catch(() => undefined);
 
 /** Retires your code and gives the next one. */
 export async function newCode(): Promise<string> {
@@ -68,6 +97,7 @@ export async function add(typed: string): Promise<string> {
   if (list().length >= MAX_FRIENDS) throw new Error(`You can add up to ${MAX_FRIENDS} friends.`);
   const said = await look([code]);
   if (said.code === code) throw new Error("That's your own code.");
+  U.store.set("friendRemovals", pending().filter(c => c !== code));
   const name = said.friends?.[0]?.name ?? "";
   save([...list().filter(f => f.code !== code), { code, name }]);
   return name;
