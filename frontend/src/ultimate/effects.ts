@@ -453,7 +453,8 @@ function overdue({ host, random, happened }: Setup): Effect {
       if (open.length) happened({ type: "broke", cells: word.cells });
     },
     hidden: () => shut.map(w => w.id),
-    marks: () => [],
+    // the shut words' squares wear the stamp too, so the board shows what is shut before a word is finished
+    marks: () => [{ kind: "overdue", cells: shut.flatMap(w => w.cells) }],
     chip: () => `📚 Shut ×${shut.length}`,
   };
 }
