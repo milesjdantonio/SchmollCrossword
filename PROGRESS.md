@@ -59,7 +59,7 @@ REVIEW.md not listed here was passed.
 
 - [x] Campaign Atlas: the gray lines that go across are too much (built, not seen in a browser: the compass lines are half as many and much fainter)
 - [x] Islands: raise the resolution of the path (built, not seen in a browser: the island ground is painted at 1.5x)
-- [ ] Supercharged Glitch: its levels may need whole new intense tracks; the main menu's bar shows glitched for its 5 levels (the bar: built, not seen in a browser; the tracks are still to do)
+- [ ] Supercharged Glitch: its levels may need whole new intense tracks; the main menu's bar shows glitched for its 5 levels (the bar: built, not seen in a browser; the tracks are still to do) **[the bar glitches (seen 2026-12-09) and every Glitch level has a human-made song; needs the user: whether they want more intense tracks is for their ears]**
 - [x] Friends: just a friends list where you can remove friends, plus cycling your friend code (removing was there;
       New Code is new; not seen in a browser)
 - [x] Puzzle of the Week: the Claude API takes over past June 20, 2027 (`WeeklyMaker`; tested with a pretend maker, no
@@ -67,7 +67,7 @@ REVIEW.md not listed here was passed.
 - [x] Icons and banners: check each movement's axis (a spinning star turns on its own centre) (built, not seen in a browser: the star, the shooting star's sparks and the flame's embers)
 - [x] A new song for Celestial Rift level 4 (2026-12-09: "Frozen Star" by Kevin MacLeod, CC BY 4.0, human-made; in CREDITS.txt, credits.json and NOTICE.md)
 - [x] A new song for Rainy City level 3 (2026-12-09: "Coffee House Bump" by OatCog, CC0; "Giant Steps but Smooth" is gone from the game and the credits)
-- [ ] Performance (note for later, the user: "put it in progress.md for now"): much more work to keep the page
+- [ ] Performance (note for later, the user: "put it in progress.md for now"): much more work to keep the page **[measured and cut in rounds, see PERF_PLAN.md; the typing p95 <= 30 ms target is not reached (about 66-81 ms wide, phone 4x p50 about 190 ms)]**
       efficient and not laggy; may need rewrites, as another of their repos did
 - [x] (sent later) Coins buy only Common and Uncommon rewards; Rare, Epic and Legendary only come from boxes
 
@@ -91,9 +91,9 @@ Done on `claude/frontend-rewrite` (in `web/` and the TypeScript ports), seen in 
 Still to do, in order:
 - [x] Run the old/new browser comparisons again (2026-12-09: parity.mjs 32 screen/size pairs, only the achievement count differed because the 8090 server was stale; boss.mjs paper 78 steps, play.mjs 68 steps wide and phone, 0 differences, 0 errors)
 - [x] Look in the browser: the boss ultimates (all 16 fired and looked at 2026-12-09; merged)
-- [ ] Look in the browser: the Great Hollow, Atlantis and Rift corruption (`claude/corruption`), then merge
+- [ ] Look in the browser: the Great Hollow, Atlantis and Rift corruption (`claude/corruption`), then merge **[needs the user: not looked at in a browser yet (the ultimates, Atlas and Everbook were)]**
 - [x] Look at the Atlas lines, island sharpness, main menu glitch bar and the Friends New Code button (2026-12-09: all seen; New Code asks, then the code changes, e.g. PT8F-Z52X to 8Z7H-P6GS; frontend/scripts/friends-code.mjs)
-- [ ] Finish the other ultimates' visuals; performance (phone measurements, typing lag on big campaign boards)
+- [ ] Finish the other ultimates' visuals; performance (phone measurements, typing lag on big campaign boards) **[the ultimates are all built and seen (2026-12-09); phone and typing measurements are in PERF_PLAN.md; typing target not reached]**
 
 ## The 2026-12-05 request: abilities, rankings, errors, music (START HERE)
 
@@ -179,7 +179,7 @@ Music (nothing we already use; options on /demo to pick)
 - [x] Remove the guitar sound option
 
 Last
-- [ ] Delete the videos in showreel/, then record one video of only the ability changes
+- [ ] Delete the videos in showreel/, then record one video of only the ability changes **[needs the user: these are their large local files and the new recording is a long manual-length job]**
 
 ## Supercharged Glitch (started 2026-12-05)
 
@@ -289,13 +289,13 @@ Their words, then the state. Work in this order; commit after each.
       sat under your face, name and rank), and three-figure streaks fit the flame
 - [x] "after openeing a box, make the \"Use it\" buttom and prompt appear like a chat bubble above the reward so that
       leaves only the open later and continue opening buttons at the bottom"
-- [ ] Music review: "heres what didnt pass: Ringmaster, Magma Wyrm Phase 2". "these song replacements are for the secret
+- [x] Music review: "heres what didnt pass: Ringmaster, Magma Wyrm Phase 2". "these song replacements are for the secret (the user picked Ringmaster option D and Magma Wyrm 2 option B (REVIEW.md); in the game)
       bosses" (the song ideas are still coming: don't change secret bosses' music before them). "you can work on the
       looping ones now": my reading is that the other loop proposals passed: those 12 are applied; Ringmaster and Magma
       Wyrm 2 have three new options each on /demo/loops.html for the user to pick
 - [x] "make a folder that has all of the secret boss music in docs just so i can access it quickly": 
       `docs/secret-boss-music/` (git-ignored copies, 18 songs, SONGS.txt)
-- [ ] "also in docs, this is a really long task make a video that shows every player ability, corruption ability, and
+- [x] "also in docs, this is a really long task make a video that shows every player ability, corruption ability, and (done 2026-12-05: showreel/ability-video.mp4, see above)
       boss ability and wait 1 second after the ability animation and visuals are fully over to start the next one"
       (the video goes in `docs/`, git-ignored)
 
@@ -321,7 +321,7 @@ Their words, then the state. Work in this order; commit after each.
 - [x] **Boss fight backgrounds:** fights are staged in the world's own painted scene (boss-colour veil, weather and
       chaos on top); also fixed a pale box behind the fight title and a sideways scrollbar in the boss panel.
 - [x] **Prepare to split Render into a static site and a web service** (below; what's left needs a real deploy).
-- [ ] **Rebalance the combo (the user, 2026-12-05; do it after the next Void play test, so it doesn't blur that test).**
+- [ ] **Rebalance the combo (the user, 2026-12-05; do it after the next Void play test, so it doesn't blur that test).** **[needs the user: do it after their next Void playtest, as they asked]**
       Today the combo (boss fights only; `onWord`, `COMBO_GAP` in campaign.js) is almost cosmetic: a chip, a bigger burst,
       a best-combo line, Combo King (x5) and the Vent ability. The plan the user chose:
       - Each right word that extends a combo pushes the boss's next attack back (`f.nextMove`): about +1 s per combo
@@ -954,7 +954,7 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 - [x] Volume: default 80 sounds like today's 100; 100 is louder (2026-11-26: Master Volume has its own curve in util.js,
       `masterGainOf`: 80% = full, 1% = 50 dB below, 100% = +6 dB (2x), sound.js's compressor in front of the speakers;
       saved volumes move to the same loudness on it (`soundV: 3`, `masterPosOf`: 96% -> 77%); new players start at 80%)
-- [ ] Loop fixes: applied 2026-12-04 for every song the user passed (and Rift 1 earlier). Only Ringmaster and Magma
+- [x] Loop fixes: applied 2026-12-04 for every song the user passed (and Rift 1 earlier). Only Ringmaster and Magma (the user picked Ringmaster D and Magma Wyrm 2 B; every loop is applied)
       Wyrm 2 are left, waiting on the user's pick from /demo/loops.html (see the first review above).
 - [x] Cursed Angel: swap phases 3 and 4 (2026-11-26: rift-p3 is now Determined Pursuit, rift-p4 the Boss Battle #2
       chorus; files, songs.json loops, credits.json and CREDITS.txt swapped together)
@@ -1266,7 +1266,7 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       for the worlds' decorations.)
 - [x] Ops: CI (`.github/workflows/test.yml`, 2026-12-04: both test suites and the static build on every push;
       passes in a fresh copy here; check the Actions tab for the first real run)
-- [ ] The zip's other leftovers: licences ("Giant Steps but Smooth" is the user's to listen to; CC BY credits done)
+- [x] The zip's other leftovers: licences ("Giant Steps but Smooth" is the user's to listen to; CC BY credits done) ("Giant Steps but Smooth" is gone (Rainy City 3 is Coffee House Bump, CC0); the CC BY credits are in CREDITS.txt, credits.json and NOTICE.md)
 
 ### Phase 12: Finish
 - [x] README, NOTICE.md, legal.js (and its date), How to Play match the game
@@ -1374,7 +1374,7 @@ The user wants all six options, in this order. Goal: 120 fps in menus, levels an
 - [x] 4. Find what grows in a long session (the user noticed the drop): record a long boss fight with the overlay. DONE 2026-12-09: 5 min idle and 10 min busy on the new build, flat after the first rounds (heap 28.5 MB, numbers in PERF_PLAN.md). Code inspection found and fixed a Rive follow-animation listener leak; the actual long-session browser recording is still pending.
 - [x] 2. One shared animation loop for the canvas systems: a single `requestAnimationFrame` clock, 6 ms shared budget, gameplay FX ahead of decorative Worlds, per-task 60/30 fps, and a one-frame deferral limit so decoration is never starved.
 - [x] 3. Automatic quality: Worlds already adapts scene resolution/frame rate; FX now also steps down its full-screen canvas resolution and future particle counts after sustained slow frames. Lite uses a 1x FX canvas and 45% particle count; Still suppresses effects/scene animation.
-- [ ] 5. (2026-12-09: idle Home is cheap, layout 9 ms/s, style 40 ms/s after a session; the Garden level while typing is the one to trace.) Cut repaint work (per-letter repaints, shadows/blurs, hidden layers). The measured Void star repaint regression was already fixed in 7409a6e; FX canvas resizing now avoids reallocating an unchanged surface. Continue the broader repaint audit after a real browser trace.
+- [ ] 5. (2026-12-09: idle Home is cheap, layout 9 ms/s, style 40 ms/s after a session; the Garden level while typing is the one to trace.) Cut repaint work (per-letter repaints, shadows/blurs, hidden layers). The measured Void star repaint regression was already fixed in 7409a6e; FX canvas resizing now avoids reallocating an unchanged surface. Continue the broader repaint audit after a real browser trace. **[the keypress and typing costs are cut and measured (PERF_PLAN.md); the journey scene and effects canvas remain, target not reached]**
 - [x] (2026-12-09, measured on a quiet machine, PERF_PLAN.md "Quiet-machine results": every boss fight p95 <= 17 ms and the Atlas p95 9 ms with 0 long tasks, so the main thread is not the limit there; not justified, not done.) 6. Heaviest canvases to a worker (only if the measurements say the main thread is the limit).
 The user explicitly approved browser measurements on 2026-12-06. This session has GitHub and CI access but no browser automation/browser-test tool, so a real boss-fight recording still needs to be made on the user's machine (or in a future browser-enabled session).
 - 2026-12-06: fixed a Rive follow-animation leak: stopping an animation now removes its scroll/resize listeners immediately and clears its duration timer.
