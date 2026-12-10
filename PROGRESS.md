@@ -7,7 +7,7 @@ deleted after everything is done.
 
 **Feature freeze (the user, 12/10/26): no new features until after launch.** If the user asks for something new, remind
 them of this before adding it; it will probably go into a later update. Fixes and the changes already planned here are
-not new features. **The game needs this major update as soon as possible.**
+not new features. **The game needs this major update as soon as possible.** **Everything listed in this plan must be done before launch** (the user, 12/10/26): nothing is deferred, the new ultimates included.
 
 **Recommended checks the user added to the plan (12/10/26), in order of importance:**
 1. Ready-made dailies ended 2026-11-29: write a few more months by hand (no API calls).
