@@ -146,6 +146,10 @@ const AtlasView = (() => {
         canvas.className = "at-canvas";
         const tags = document.createElement("div");
         tags.className = "at-tags";
+        // The page's Zoom setting scales everything under #app, but the map works in screen pixels (the size of its host,
+        // where a pointer is, the plates): the host undoes the page's zoom for itself, so every size it measures is true.
+        const unzoom = () => { const want = U.zoom() === 1 ? "" : String(1 / U.zoom()); if (host.style.zoom !== want) host.style.zoom = want; };
+        unzoom();
         if (baseCanvas) { baseCanvas.className = "at-base"; host.append(baseCanvas); }
         host.append(canvas, tags);
         const cam = { x: W / 2, y: H / 2, z: 1, tx: W / 2, ty: H / 2, tz: 1 };
@@ -766,6 +770,7 @@ const AtlasView = (() => {
         }
 
         function resize() {
+            unzoom();
             const r = host.getBoundingClientRect();
             hostRect = { left: r.left, top: r.top };
             const changed = vw > 1 && (Math.abs(r.width - vw) > 40 || Math.abs(r.height - vh) > 40);
@@ -786,6 +791,7 @@ const AtlasView = (() => {
         }
         const ro = new ResizeObserver(resize);
         ro.observe(host);
+        addEventListener("resize", resize);                  // (the page's Zoom setting changes, and says so this way)
 
         // ---- the pointer: drag to look around (pinch or wheel to zoom), a press that doesn't move picks ----
         function hit(sx, sy) {
@@ -917,7 +923,7 @@ const AtlasView = (() => {
             },
             spot(i) { const d = islands.find(x => x.i === i && !x.rock); return d ? [d.x, d.y] : null; },
             plate(i) { const n = islands.findIndex(d => d.i === i && !d.rock); return n >= 0 && plates[n] ? plates[n].el : null; },
-            destroy() { alive = false; if (stopFrame) stopFrame(); stopFrame = null; document.removeEventListener("visibilitychange", onVisibility); ro.disconnect(); onReady = null; canvas.remove(); if (baseCanvas) baseCanvas.remove(); tags.remove(); }
+            destroy() { alive = false; if (stopFrame) stopFrame(); stopFrame = null; document.removeEventListener("visibilitychange", onVisibility); ro.disconnect(); removeEventListener("resize", resize); onReady = null; canvas.remove(); if (baseCanvas) baseCanvas.remove(); tags.remove(); }
         };
     }
     return { create, warm };

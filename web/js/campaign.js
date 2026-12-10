@@ -829,17 +829,22 @@ const Campaign = (() => {
     }
     const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
     let moveShown = 0;                          // which of a boss's moves is explained on its page
-    // what doesn't fit even in two columns is drawn a little smaller
-    function fitPage() {
-        const body = pageEl.querySelector(".ws-p-body"), spread = body && body.querySelector(".dk-spread");
-        if (!spread) return;
-        spread.style.zoom = "";
-        const css = getComputedStyle(body), room = body.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom), need = spread.offsetHeight;
-        if (room <= 0 || need <= room) return;
-        // (smaller letters also mean wider lines and fewer of them, so shrink a step at a time and stop when it fits)
-        for (let z = 0.97; z > 0.64 && body.scrollHeight > body.clientHeight + 1; z -= 0.03) spread.style.zoom = z.toFixed(2);
+    // A boss's page is sorted into sections under a header that stays at the top while the page scrolls
+    function groupBossPage(body) {
+        const head = U.el("header", { class: "dk-head" });
+        const secs = { story: ["Story"], moves: ["Moves"], abil: ["Abilities"], stats: ["Stats"] };
+        const parts = Object.fromEntries(Object.entries(secs).map(([k, [name]]) => [k, U.el("section", { class: "dk-sec", "data-sec": k }, U.el("h3", { class: "dk-sub", text: name }))]));
+        let review = false;
+        for (const node of [...body.children]) {
+            if (node.matches(".dk-folio, .dk-kicker, .dk-title")) head.append(node);
+            else if (node.matches(".dk-facts, .eb-goals, .sec-stats")) parts.stats.append(node);
+            else if (node.matches(".sec-abil")) parts.abil.append(node);
+            else if (node.matches(".dk-sub")) { if (node.textContent === "Boss Review") { review = true; parts.moves.append(node); } }   // ("Its Moves" is the section's own heading)
+            else if (node.matches(".dk-move-grid, .dk-move-what") || (review && node.matches(".eb-prose"))) parts.moves.append(node);
+            else parts.story.append(node);
+        }
+        body.replaceChildren(head, ...Object.values(parts).filter(p => p.children.length > 1));
     }
-    if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => fitPage()).observe(pageEl);
     wide.addEventListener("change", () => { if (onStage()) drawPage(); });
 
     function drawPage() {
@@ -887,26 +892,15 @@ const Campaign = (() => {
         const goals = boss ? ["Win the Race", `Boss Kept Under ${Math.round(STAR_CLOSE[0] * 100)}%`, `Boss Kept Under ${Math.round(STAR_CLOSE[1] * 100)}%`] : ["Solve It", "No Items", starGoal(lessonOf(si, l), d, size)[0]];
         body.append(U.el("ul", { class: "eb-goals", "aria-label": "Stars" }, ...goals.map((g, i) => U.el("li", { class: i < got ? "got" : "" }, icon("star"), U.el("span", { text: g })))));
         const prize = abilityPrize(si, l);
-        if (prize) body.append(U.el("p", { class: "eb-small" }, icon("bolt"), U.el("span", { text: rec ? `You unlocked ${prize.name} here.` : `Clear it to unlock ${prize.name}.` })));
-        if (rec) body.append(U.el("p", { class: "eb-small" }, icon("check"), U.el("span", { text: `Best: ${U.fmtTime(rec.seconds || 0)}` })));
-        if (boss && !rec && Hero.giftNames && Hero.giftNames(s.world)) body.append(U.el("p", { class: "eb-small" }, icon("hero"), U.el("span", { text: `Win for your hero: ${Hero.giftNames(s.world).join(", ")}.` })));
+        if (prize) body.append(U.el("p", { class: "eb-small sec-abil" }, icon("bolt"), U.el("span", { text: rec ? `You unlocked ${prize.name} here.` : `Clear it to unlock ${prize.name}.` })));
+        if (rec) body.append(U.el("p", { class: "eb-small sec-stats" }, icon("check"), U.el("span", { text: `Best: ${U.fmtTime(rec.seconds || 0)}` })));
+        if (boss && !rec && Hero.giftNames && Hero.giftNames(s.world)) body.append(U.el("p", { class: "eb-small sec-abil" }, icon("hero"), U.el("span", { text: `Win for your hero: ${Hero.giftNames(s.world).join(", ")}.` })));
         // the companion's note in the margin
         const line = typeof Companions !== "undefined" && (boss ? Companions.boss(s.world, "before") : Companions.level(s.world, l));
         if (w.mascot && line) body.append(U.el("figure", { class: "dk-note" }, portrait(s.world), U.el("figcaption", {}, U.el("b", { text: w.mascot.name }), U.el("q", { text: line }))));
 
-        // a boss's page on a wide screen: two columns side by side, so all of it is there without scrolling
-        const spread = boss && wide.matches;
-        if (spread) {
-            const left = U.el("div", { class: "dk-col" }), right = U.el("div", { class: "dk-col" });
-            let to = left;
-            for (const node of [...body.children]) {
-                if (node.matches(".dk-sub, .eb-goals")) to = right;
-                (node.matches(".dk-note") ? left : to).append(node);
-            }
-            body.append(U.el("div", { class: "dk-spread" }, left, right));
-        }
-        pageEl.classList.toggle("spread", spread);
-        document.documentElement.classList.toggle("cm-spread", spread);
+        // a boss's page: a header that stays put, then its Story, Moves, Abilities and Stats
+        if (boss) groupBossPage(body);
 
         const foot = U.el("div", { class: "ws-p-go" });
         if (boss && open) foot.append(loadoutBox(s.world, drawPage));
@@ -919,7 +913,6 @@ const Campaign = (() => {
         pageEl.replaceChildren(body, foot);
         pageEl.classList.toggle("is-boss", boss);
         body.scrollTop = keepTop;
-        fitPage();
     }
     // pick a stop of the world on stage; picking the one that's already open plays it
     function pickLevel(l, fromStage = false) {

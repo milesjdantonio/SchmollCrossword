@@ -412,7 +412,8 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
     .ws-panel::before { content: ""; align-self: center; flex: none; width: 44px; height: 5px; margin-top: 8px; border-radius: 3px; background: rgba(107, 74, 34, .3); }
     .ws-panel:not(.up) { max-height: 196px; }
     .ws-panel:not(.up) .ws-p-body { overflow: hidden; }
-    .ws-panel:not(.up) .ws-p-body > :not(.dk-title):not(.dk-facts) { display: none; }
+    .ws-panel:not(.up) .ws-p-body > :not(.dk-title):not(.dk-facts):not(.dk-head) { display: none; }
+    .ws-panel:not(.up) .dk-head > :not(.dk-title) { display: none; }
     .ws-panel:not(.up) .dk-title { cursor: pointer; }
     .ws-panel:not(.up) .cm-loadout, .ws-panel:not(.up) .ws-p-links { display: none; }
     .ws-p-body { padding: 4px 18px 10px; }
@@ -719,28 +720,13 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 }
 @media (prefers-reduced-motion: reduce) { .ws-cloud, .ws-leaf::before, .ws-edge, .ws-taunt { animation: none; } }
 
-/* a boss's page on a wide screen: wider, two columns, everything in view (campaign.js drawPage, fitPage) */
-@media (min-width: 1000px) {
-    .ws-main:has(> .ws-panel.spread) { grid-template-columns: minmax(0, 1fr) minmax(540px, 640px); }
-    .cm-spread .in-map .mascot, .cm-spread.in-map .mascot { right: calc(670px * var(--zoom, 1)); }
-    .ws-panel.spread .ws-p-body { padding: 14px 20px 8px; }
-    .dk-spread { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 18px; align-items: start; }
-    .dk-col > :first-child { margin-top: 0; }
-    .dk-spread .dk-vs .hero-art { width: 68px; height: 68px; }
-    .dk-spread .dk-vs .boss-art { width: 108px; height: 108px; }
-    .dk-spread .dk-title { margin-block: 2px 4px; }
-    .dk-spread .eb-plate { margin-block: 8px; }
-    .dk-spread .dk-taunt, .dk-spread .eb-prose, .dk-spread .eb-small { margin-block: 6px 0; font-size: .84rem; line-height: 1.4; }
-    .dk-spread .dk-sub { margin: 10px 0 5px; font-size: 1.05rem; }
-    .dk-spread .dk-col > .dk-sub:first-child { margin-top: 0; }
-    .dk-spread .dk-move { min-height: 32px; padding: 3px 8px; }
-    .dk-spread .dk-move-what { margin-top: 6px; min-height: 4.2em; font-size: .82rem; line-height: 1.38; }
-    .dk-spread .eb-goals { margin-block: 8px 0; }
-    .dk-spread .dk-note { margin-block: 8px 0; }
-    .ws-panel.spread .ws-p-go { padding: 8px 20px 10px; }
-    .ws-panel.spread .ws-p-go:has(> .cm-loadout) { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: end; column-gap: 14px; }
-    .ws-panel.spread .ws-p-go > .cm-loadout { grid-row: span 2; }
-}
+/* a boss's page: the header stays while Story, Moves, Abilities and Stats scroll under it (campaign.js groupBossPage) */
+.ws-p-body > .dk-head { position: sticky; top: -22px; z-index: 4; margin: -22px -26px 12px; padding: 18px 26px 8px; background: linear-gradient(#f9f2df 82%, rgba(249, 242, 223, 0)); }
+.ws-p-body > .dk-head .dk-folio { margin-bottom: 6px; }
+.ws-p-body > .dk-head .dk-title { margin-bottom: 0; }
+.dk-sec { margin: 0 0 18px; padding-top: 4px; border-top: 1px solid rgba(122, 82, 22, .22); }
+.dk-sec > .dk-sub:first-child { margin-top: 8px; }
+@media (max-width: 720px) { .ws-p-body > .dk-head { top: -4px; margin: -4px -18px 10px; padding: 6px 18px 8px; } }
 
 /* ======================= the secret worlds ======================= */
 /* the way into a secret world, shown with the island it branches from (campaign.js WAYS): most stand on its front
