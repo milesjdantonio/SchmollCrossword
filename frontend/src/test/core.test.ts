@@ -379,8 +379,8 @@ describe("the shared scripts", () => {
   it("achievements: wins of every kind, campaign progress and the toasts", async () => {
     await same(async mark => {
       const A = g.Achievements;
-      // ("Torn Out" is only in the new frontend, which alone has the bosses' ultimates)
-      note(say(A.LIST.filter((a: { id: string }) => a.id !== "cm-tear")));
+      // ("Torn Out", the campaign modes' and the ultimates' achievements are only in the new frontend)
+      note(say(A.LIST.filter((a: { id: string }) => a.id !== "cm-tear" && !/^(md|ult)-/.test(a.id))));
       let day = 1;
       for (const difficulty of ["easy", "medium", "hard", "challenge"]) for (const mode of ["daily", "archive"]) for (const seconds of [15, 55, 110, 400]) {
         const info = { mode, difficulty, seconds, counted: true, checked: seconds > 200 ? 3 : 0, revealed: 0, checks: seconds > 200 ? 3 : 0, streak: day, points: 120,

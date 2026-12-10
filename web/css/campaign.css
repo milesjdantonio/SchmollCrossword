@@ -2330,3 +2330,37 @@ html[data-motion="still"] :is(.gl-remote, .gl-remote > svg, .gl-keys, .gl-downlo
 .at-base { position: absolute; display: block; pointer-events: none; will-change: transform; }
 .at-scene .at-label { will-change: transform; }
 html[data-motion="still"] :is(.bk-leak, .bk-orb, .bk-bars) { display: none; }
+
+/* the mode menu: two cards before the hero maker on a new campaign */
+.mode-pick { position: fixed; inset: 0; z-index: 60; display: grid; align-content: center; justify-items: center; gap: 22px; padding: 24px;
+    background: rgba(12, 10, 28, .78); opacity: 0; transition: opacity .25s; overflow-y: auto; }
+.mode-pick.in { opacity: 1; }
+.mode-title { margin: 0; color: #fff; font-size: clamp(1.6rem, 4vw, 2.4rem); text-align: center; }
+.mode-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 340px)); gap: 18px; justify-content: center; width: 100%; }
+.mode-card { display: grid; align-content: start; gap: 10px; padding: 22px 22px 20px; text-align: left; cursor: pointer; color: var(--ink, #1c1a2e);
+    background: var(--surface, #fffdf8); border: 2px solid var(--line, rgba(0, 0, 0, .15)); border-radius: 18px; font: inherit;
+    transition: transform .18s, border-color .18s, box-shadow .18s; }
+.mode-card:hover, .mode-card:focus-visible { transform: translateY(-2px); border-color: var(--accent, #4b6bff); box-shadow: 0 10px 26px rgba(0, 0, 0, .28); outline: none; }
+.mode-card.hardcore { border-color: rgba(190, 40, 52, .55); }
+.mode-card.hardcore:hover, .mode-card.hardcore:focus-visible { border-color: #be2834; }
+.mode-card h3 { margin: 0; font-size: 1.5rem; }
+.mode-card .mode-text { margin: 0; color: var(--muted, #5b5870); }
+.mode-card .mode-points { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.mode-card .btn { justify-self: start; margin-top: 6px; pointer-events: none; }
+@media (max-width: 700px) { .mode-cards { grid-template-columns: minmax(0, 420px); } }
+html.motion-off .mode-pick, html[data-motion="still"] .mode-pick { transition: none; }
+
+/* a boss's checkpoint on its sheet */
+.cp-panel { display: grid; gap: 8px; margin: 12px 0; padding: 12px 14px; border: 1.5px solid var(--line, rgba(0, 0, 0, .15)); border-radius: 14px; background: color-mix(in srgb, var(--surface, #fff) 70%, transparent); }
+.cp-panel.has { border-color: var(--accent, #4b6bff); }
+.cp-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1rem; }
+.cp-title .ic { width: 18px; height: 18px; }
+.cp-pips { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cp-pip { display: grid; justify-items: center; gap: 2px; min-width: 46px; padding: 6px 4px; border-radius: 10px; border: 1.5px solid var(--line, rgba(0, 0, 0, .15)); opacity: .6; }
+.cp-pip b { font-size: 1.05rem; }
+.cp-pip small { font-size: .68rem; color: var(--muted, #5b5870); }
+.cp-pip.done { opacity: 1; background: rgba(60, 170, 90, .16); }
+.cp-pip.now { opacity: 1; border-color: var(--accent, #4b6bff); background: rgba(75, 107, 255, .14); }
+.cp-sub { margin: 0; color: var(--muted, #5b5870); font-size: .9rem; }
+.cp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cp-none { opacity: .85; }
