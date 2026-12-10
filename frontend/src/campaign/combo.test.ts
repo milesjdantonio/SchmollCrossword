@@ -14,17 +14,17 @@ describe("the combo window", () => {
 });
 
 describe("the combo's delay on the boss's next attack", () => {
-    it("is nothing for the first word and a second a step after, at most five", () => {
-        expect([1, 2, 3, 5, 6, 9].map(comboDelay)).toEqual([0, 1, 2, 4, 5, 5]);
+    it("is nothing for the first word and two seconds a step after, at most ten", () => {
+        expect([1, 2, 3, 5, 6, 9].map(comboDelay)).toEqual([0, 2, 4, 8, 10, 10]);
     });
     it("pushes the countdown back by that much", () => {
-        expect(delayedMove(10, 3, 30)).toBe(12);
+        expect(delayedMove(10, 3, 30)).toBe(14);
     });
     it("leaves the countdown alone with no combo", () => {
         expect(delayedMove(10, 1, 30)).toBe(10);
     });
-    it("never takes the countdown past one and a half attack gaps, and never lowers it", () => {
-        expect(delayedMove(40, 6, 30)).toBe(45);
-        expect(delayedMove(46, 6, 30)).toBe(46);
+    it("never takes the countdown past two attack gaps, and never lowers it", () => {
+        expect(delayedMove(55, 6, 30)).toBe(60);
+        expect(delayedMove(61, 6, 30)).toBe(61);
     });
 });
