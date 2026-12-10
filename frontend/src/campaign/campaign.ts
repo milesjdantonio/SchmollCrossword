@@ -2091,7 +2091,7 @@ export function startCampaign() {
             left.append(U.el("h1", { class: "eb-book-title small", text: "The Pages" }),
                 U.el("p", { class: "eb-prose", text: wonN ? `${wonN} of ${pages.length} are back in the book.` : "None are back yet. Win them from the bosses who hold them." }));
             const list = U.el("ol", { class: "eb-leaves" });
-            pages.forEach((p, i) => list.append(U.el("li", {}, U.el("button", { type: "button", class: "eb-leaf" + (p.won ? " won" : "") + (i === book.page ? " on" : ""), style: { "--c": p.color },
+            pages.forEach((p, i) => list.append(U.el("li", {}, U.el("button", { type: "button", class: "eb-pgtile" + (p.won ? " won" : "") + (i === book.page ? " on" : ""), style: { "--c": p.color },
                 "aria-pressed": i === book.page ? "true" : "false", "aria-label": `Page ${i + 1}, ${p.name}: ${p.won ? "won back" : "held by " + p.boss}`,
                 onclick: () => { book.page = i; Sound.play("flip"); drawBook(); } }, U.el("b", { text: String(i + 1) }), p.won ? null : icon("lock")))));
             left.append(list, U.el("button", { type: "button", class: "eb-quiet", onclick: () => { closeBook(); setTimeout(() => U.need("story").then(() => FX.cinematic(c => Story.intro(c, storyPages()))).catch(() => null), 200); } }, icon("replay"), U.el("span", { text: "Watch the Story Again" })));
