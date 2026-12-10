@@ -54,6 +54,8 @@ export interface Setup {
   host: Host;
   /** 1, less a third for each line torn out. */
   strength: number;
+  /** 0 the first time the boss uses it in a fight; each later time is a step harder (see HARDER). */
+  level?: number;
   /** Words you finished before and during the fight, oldest first. */
   history: Word[];
   random(): number;
@@ -72,7 +74,7 @@ const shuffled = <T>(list: T[], random: () => number): T[] => {
 const base = { step() {}, word() {}, blocks: () => false, speed: () => 1, over: () => false, left: () => 1 };
 
 // ---- The Yeti: ice over half the board ----
-function glacier({ host, random, happened }: Setup): Effect {
+function glacier({ host, random, happened, level = 0 }: Setup): Effect {
   const ice: string[] = [];                     // innermost edge first: that's where it breaks
   let whole = 0;
   return {
@@ -96,7 +98,7 @@ function glacier({ host, random, happened }: Setup): Effect {
       whole = ice.length;
     },
     word() {
-      const gone = ice.splice(0, Math.ceil(whole / 3));
+      const gone = ice.splice(0, Math.ceil(whole / (3 + level)));
       if (gone.length) happened({ type: "broke", cells: gone.map(squareOf) });
     },
     why: "Frozen! Finish a word on the free side to break the ice",
@@ -110,8 +112,9 @@ function glacier({ host, random, happened }: Setup): Effect {
 
 // ---- The Void: your finished words unwrite ----
 export const UNWRITE = { first: 3, every: 4 };
-function unwritten({ host, history, happened }: Setup): Effect {
-  let wait = UNWRITE.first;
+function unwritten({ host, history, happened, level = 0 }: Setup): Effect {
+  const every = Math.max(2.5, UNWRITE.every - 0.75 * level);
+  let wait = Math.max(1.5, UNWRITE.first - 0.75 * level);
   const taken: [number, number, string][][] = [];      // newest last
   const fading = new Set<string>();
 
@@ -136,7 +139,7 @@ function unwritten({ host, history, happened }: Setup): Effect {
     step(dt) {
       wait -= dt;
       if (wait > 0) return;
-      wait += UNWRITE.every;
+      wait += every;
       const word = next();
       if (!word) return;
       taken.push(word);
@@ -146,7 +149,7 @@ function unwritten({ host, history, happened }: Setup): Effect {
       happened({ type: "took", cells });
     },
     word() {
-      wait = UNWRITE.every;                         // the next one is stopped
+      wait = every;                                 // the next one is stopped
       const back = taken.pop();
       if (!back) return;
       const empty = back.filter(([r, c]) => !host.letters()[r]![c]);
@@ -161,7 +164,7 @@ function unwritten({ host, history, happened }: Setup): Effect {
 
 // ---- The Cursed Angel: seven seals ----
 export const SEALS = 7, SEAL_HASTE = 1.25;
-function seals({ host, random, happened }: Setup): Effect {
+function seals({ host, random, happened, level = 0 }: Setup): Effect {
   const sealed = new Set<string>();
   let whole = 0;
   return {
@@ -169,14 +172,14 @@ function seals({ host, random, happened }: Setup): Effect {
     start() {
       const done = completeSquares(host);
       const free = openSquares(host).filter(([r, c]) => !host.locked(r, c) && !done.has(key(r, c)));
-      shuffled(free, random).slice(0, SEALS).forEach(([r, c]) => sealed.add(key(r, c)));
+      shuffled(free, random).slice(0, SEALS + 2 * level).forEach(([r, c]) => sealed.add(key(r, c)));
       whole = sealed.size;
     },
     word(word) {
       const broke = word.cells.filter(([r, c]) => sealed.delete(key(r, c)));
       if (broke.length) happened({ type: "broke", cells: broke });
     },
-    speed: () => (sealed.size ? SEAL_HASTE : 1),
+    speed: () => (sealed.size ? SEAL_HASTE + 0.1 * level : 1),
     over: () => sealed.size === 0,
     left: () => (whole ? sealed.size / whole : 0),
     marks: () => [{ kind: "seal", cells: [...sealed].map(squareOf) }],
@@ -194,15 +197,16 @@ const near = ([r, c]: Square): Square[] => [[r - 1, c], [r + 1, c], [r, c - 1], 
 
 // ---- Thunderhead: a bolt falls where your cursor rests ----
 export const BOLT = { every: 3, grounds: 2 };
-function eye({ host, happened }: Setup): Effect {
-  let wait = BOLT.every, grounded = 0;
+function eye({ host, happened, level = 0 }: Setup): Effect {
+  const every = Math.max(1.5, BOLT.every - 0.5 * level);
+  let wait = every, grounded = 0;
   return {
     ...base,
     start() {},
     step(dt) {
       wait -= dt;
       if (wait > 0) return;
-      wait += BOLT.every;
+      wait += every;
       if (grounded > 0) { grounded--; return; }
       const [r, c] = host.cursor();
       if (!host.letters()[r]?.[c] || host.locked(r, c) || completeSquares(host).has(key(r, c))) return;
@@ -216,7 +220,7 @@ function eye({ host, happened }: Setup): Effect {
 }
 
 // ---- Glitch: at zero your loose letters are lost ----
-function countdown({ host, happened }: Setup): Effect {
+function countdown({ host, happened, level = 0 }: Setup): Effect {
   let stopped = false, bonus = 0;
   const counted = new Set<string>();
   return {
@@ -226,7 +230,7 @@ function countdown({ host, happened }: Setup): Effect {
       // each right letter adds a second, once a square
       if (letter !== host.solution()[r]![c] || counted.has(key(r, c))) return;
       counted.add(key(r, c));
-      bonus += 1;
+      bonus += level ? 0.5 : 1;                 // later times give back half as much
     },
     word() { stopped = true; },
     extra() { const more = bonus; bonus = 0; return more; },
@@ -243,10 +247,11 @@ function countdown({ host, happened }: Setup): Effect {
 
 // ---- Magma Wyrm: rocks fall on marked squares ----
 export const ROCKS = 6;
-function eruption({ host, random, happened }: Setup): Effect {
+function eruption({ host, random, happened, level = 0 }: Setup): Effect {
+  const rocks = ROCKS + 2 * level;
   let waiting: Square[] = [];
   const held: Square[] = [];
-  let wait = 0, every = 1.6;
+  let wait = 0, every = Math.max(1, 1.6 - 0.2 * level);
   const shielded = ([r, c]: Square) => held.some(h => key(...h) === key(r, c) || near(h).some(n => key(...n) === key(r, c)));
   const holds = () => {
     for (const [r, c] of [...waiting]) {
@@ -261,7 +266,7 @@ function eruption({ host, random, happened }: Setup): Effect {
     start() {
       const done = completeSquares(host);
       const free = openSquares(host).filter(([r, c]) => !host.locked(r, c) && !done.has(key(r, c)) && !right(host, r, c));
-      waiting = shuffled(free, random).slice(0, ROCKS);
+      waiting = shuffled(free, random).slice(0, rocks);
       wait = every * 2;                           // time to get to the first ones
     },
     step(dt) {
@@ -277,7 +282,7 @@ function eruption({ host, random, happened }: Setup): Effect {
       happened({ type: "took", cells: hit.length ? hit : [at] });
     },
     over: () => waiting.length === 0,
-    left: () => waiting.length / ROCKS,
+    left: () => waiting.length / rocks,
     marks: () => [{ kind: "rock", cells: waiting }, { kind: "held", cells: held }],
     chip: () => `🌋 Rocks ×${waiting.length}`,
   };
@@ -285,9 +290,10 @@ function eruption({ host, random, happened }: Setup): Effect {
 
 // ---- The Giant Squirrel: holes that take what you type ----
 export const HOLES = { count: 5, every: 4 };
-function burrows({ host, random, happened }: Setup): Effect {
+function burrows({ host, random, happened, level = 0 }: Setup): Effect {
+  const holesAt = HOLES.count + level, every = Math.max(2, HOLES.every - 0.5 * level);
   const holes: Square[] = [];
-  let wait = HOLES.every, count = HOLES.count;
+  let wait = every, count = holesAt;
   let dropped: Square[] = [];
   function dig() {
     const done = completeSquares(host);
@@ -311,7 +317,7 @@ function burrows({ host, random, happened }: Setup): Effect {
       }
       wait -= dt;
       if (wait > 0) return;
-      wait += HOLES.every;
+      wait += every;
       dig();
     },
     word(word) {
@@ -322,7 +328,7 @@ function burrows({ host, random, happened }: Setup): Effect {
       happened({ type: "broke", cells: on });
     },
     over: () => count <= 0,
-    left: () => count / HOLES.count,
+    left: () => count / holesAt,
     marks: () => [{ kind: "hole", cells: holes }],
     chip: () => `🕳️ Holes ×${holes.length}`,
   };
@@ -330,7 +336,7 @@ function burrows({ host, random, happened }: Setup): Effect {
 
 // ---- Poseidon: three words on trial ----
 export const TRIAL = 9, SENTENCE = 6;
-function court({ host, random, happened, strength }: Setup): Effect {
+function court({ host, random, happened, strength, level = 0 }: Setup): Effect {
   let tried: Word[] = [];
   let freed = false, sealed = false, more = 0;
   const cells = () => [...new Map(tried.flatMap(w => w.cells).map(c => [key(...c), c])).values()]
@@ -347,7 +353,7 @@ function court({ host, random, happened, strength }: Setup): Effect {
     expire() {
       if (sealed) return;
       sealed = true;
-      more = SENTENCE * strength;
+      more = (SENTENCE + 2 * level) * strength;
       happened({ type: "took", cells: cells() });
     },
     extra() { const seconds = more; more = 0; return seconds; },
@@ -361,9 +367,9 @@ function court({ host, random, happened, strength }: Setup): Effect {
 
 // ---- The Lava Beast: what you type next sets ----
 export const CASTINGS = 8, MELTS = 2;
-function iron({ host, happened }: Setup): Effect {
+function iron({ host, happened, level = 0 }: Setup): Effect {
   const cast = new Map<string, Square>();
-  let left = CASTINGS;
+  let left = CASTINGS + 2 * level;
   return {
     ...base,
     start() {},
@@ -390,13 +396,13 @@ const unfinished = (host: Host) => host.words().filter(w => !isComplete(host, w)
 
 // ---- Sir Squall: the clues blow away as paper planes ----
 export const CALLED_BACK = 2, BLOWN = 8;
-function leaves({ host, random, happened }: Setup): Effect {
+function leaves({ host, random, happened, level = 0 }: Setup): Effect {
   let gone: string[] = [];
   const back = (id: string) => { gone = gone.filter(g => g !== id); };
   return {
     ...base,
     // (only some blow away: sixteen planes would cover the screen)
-    start() { gone = shuffled(unfinished(host).map(w => w.id), random).slice(0, BLOWN); },
+    start() { gone = shuffled(unfinished(host).map(w => w.id), random).slice(0, BLOWN + 2 * level); },
     click(id) { back(id); },
     word(word) {
       back(word.id);
@@ -412,11 +418,12 @@ function leaves({ host, random, happened }: Setup): Effect {
 }
 
 // ---- The Sphinx: the Across clues are under sand ----
-function sand({ host, happened }: Setup): Effect {
+function sand({ host, random, happened, level = 0 }: Setup): Effect {
   let buried: Word[] = [];
   return {
     ...base,
-    start() { buried = unfinished(host).filter(isAcross); },
+    // (a later time buries a Down clue or two as well)
+    start() { buried = [...unfinished(host).filter(isAcross), ...shuffled(unfinished(host).filter(w => !isAcross(w)), random).slice(0, level)]; },
     word(word) {
       const dug = buried.filter(w => w.id === word.id || (!isAcross(word) && crosses(w, word)));
       if (!dug.length) return;
@@ -432,16 +439,17 @@ function sand({ host, happened }: Setup): Effect {
 
 // ---- The Phantom Librarian: clues are stamped shut, one by one ----
 export const STAMP = 3;
-function overdue({ host, random, happened }: Setup): Effect {
+function overdue({ host, random, happened, level = 0 }: Setup): Effect {
   let due: Word[] = [], shut: Word[] = [];
-  let wait = STAMP;
+  const stamp = Math.max(1.5, STAMP - 0.5 * level);
+  let wait = stamp;
   return {
     ...base,
     start() { due = shuffled(unfinished(host), random); },
     step(dt) {
       wait -= dt;
       if (wait > 0) return;
-      wait += STAMP;
+      wait += stamp;
       due = due.filter(w => !isComplete(host, w));
       const next = due.shift();
       if (next) shut.push(next);
@@ -466,8 +474,9 @@ export function quarterOf(size: number, r: number, c: number): number {
   const half = Math.floor(size / 2), side = (n: number) => (n < half ? 0 : n >= size - half ? 1 : -1);
   return side(r) < 0 || side(c) < 0 ? -1 : side(r) * 2 + side(c);
 }
-function bigtop({ host, random, happened }: Setup): Effect {
+function bigtop({ host, random, happened, level = 0 }: Setup): Effect {
   const places = [0, 1, 2, 3];
+  let owed = 0;                                   // a later time needs two words to send a quarter home
   const away = () => places.filter((p, q) => p !== q).length;
   return {
     ...base,
@@ -479,6 +488,7 @@ function bigtop({ host, random, happened }: Setup): Effect {
     word(word) {
       const q = places.findIndex((p, i) => p !== i);
       if (q < 0) return;
+      if (level && owed++ % 2 === 0) return;
       places[places.indexOf(q)] = places[q]!;       // whoever sat in its home takes its place
       places[q] = q;
       happened({ type: "gave", cells: word.cells });
@@ -497,10 +507,11 @@ function bigtop({ host, random, happened }: Setup): Effect {
 
 // ---- Mega Unit X: the rows ride a belt ----
 export const BELT = { every: 3, jam: 6 };
-function belt({ host, happened }: Setup): Effect {
+function belt({ host, happened, level = 0 }: Setup): Effect {
+  const every = Math.max(1.5, BELT.every - 0.5 * level), jam = Math.max(3, BELT.jam - level);
   const shifts = Array.from({ length: host.size }, () => 0);
   const home = new Set<number>();
-  let wait = BELT.every, jammed = 0;
+  let wait = every, jammed = 0;
   return {
     ...base,
     start() {},
@@ -508,13 +519,13 @@ function belt({ host, happened }: Setup): Effect {
       if (jammed > 0) { jammed -= dt; return; }
       wait -= dt;
       if (wait > 0) return;
-      wait += BELT.every;
+      wait += every;
       shifts.forEach((s, r) => { if (!home.has(r)) shifts[r] = (s + 1) % host.size; });
     },
     word(word) {
       // an Across word frees its own row; a Down word the first of its rows still riding
       const row = word.cells.map(([r]) => r).find(r => !home.has(r));
-      jammed = BELT.jam;
+      jammed = jam;
       if (row === undefined) return;
       home.add(row);
       shifts[row] = 0;
@@ -530,7 +541,8 @@ function belt({ host, happened }: Setup): Effect {
 
 // ---- The Sandworm: a block of squares goes under ----
 export const SPIT = 2;
-function swallow({ host, random, happened }: Setup): Effect {
+function swallow({ host, random, happened, level = 0 }: Setup): Effect {
+  const spit = SPIT + level;
   let taken: Square[] = [];
   let fed = 0;
   return {
@@ -551,7 +563,7 @@ function swallow({ host, random, happened }: Setup): Effect {
     word(word) {
       const beside = word.cells.some(c => taken.some(t => key(...c) === key(...t) || near(t).some(n => key(...n) === key(...c))));
       if (beside) fed++;
-      if (fed >= SPIT && taken.length) {
+      if (fed >= spit && taken.length) {
         happened({ type: "gave", cells: taken });
         taken = [];
       }
@@ -559,15 +571,16 @@ function swallow({ host, random, happened }: Setup): Effect {
     why: "Swallowed! Finish words beside the gap to get it back",
     blocks: (r, c) => taken.some(t => key(...t) === key(r, c)),
     over: () => taken.length === 0,
-    left: () => 1 - fed / SPIT,
+    left: () => 1 - fed / spit,
     marks: () => [{ kind: "swallowed", cells: taken }],
-    chip: () => `🐛 Spit Out in ${SPIT - fed}`,
+    chip: () => `🐛 Spit Out in ${spit - fed}`,
   };
 }
 
 // ---- Supercharged Glitch: windows keep opening ----
 export const WINDOWS = { every: 2, colours: 3 };
-function fork({ random, happened }: Setup): Effect {
+function fork({ random, happened, level = 0 }: Setup): Effect {
+  const every = Math.max(1, WINDOWS.every - 0.3 * level);
   let open: Popup[] = [];
   let wait = 0, made = 0;
   return {
@@ -576,7 +589,7 @@ function fork({ random, happened }: Setup): Effect {
     step(dt) {
       wait -= dt;
       if (wait > 0) return;
-      wait += WINDOWS.every;
+      wait += every;
       open.push({ id: "w" + made, colour: made % WINDOWS.colours, x: random(), y: random() });
       made++;
     },
@@ -594,6 +607,9 @@ function fork({ random, happened }: Setup): Effect {
     chip: () => `💣 Windows ×${open.length}`,
   };
 }
+
+/** The most steps harder an ultimate gets: its third time in one fight is as hard as it gets. */
+export const HARDER = 2;
 
 export const EFFECTS: Partial<Record<Kind, (setup: Setup) => Effect>> = {
   glacier, unwritten, seals, eye, continue: countdown, eruption, burrows, court, iron,

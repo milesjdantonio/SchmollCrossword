@@ -1643,7 +1643,7 @@ export const howto = (() => {
     ];
     // The bosses' pages of the Everbook (src/ultimate): the last chapter of Boss Fights
     const PAGE: Chapter = {
-        title: "Ultimates", len: 11500, text: "Later bosses can use their page of the Everbook for an ultimate: a big move that lasts for a few seconds. Watch the little page beside the boss fill. When it's full the page writes three lines. While an ultimate runs, a chip under the timer says what it is doing and how long is left. To counter it, finish words: each right word tears out one line, and three stop it for good. If it lands, wait it out and put right what it changed. A boss you've beaten only uses it if you switch it on from its level sheet, and the Daily Boss never does.",
+        title: "Ultimates", len: 14500, text: "Later bosses can use their page of the Everbook for an ultimate: a big move that lasts for a few seconds. Watch the little page beside the boss fill. When it's full the page writes three lines. While an ultimate runs, a chip under the timer says what it is doing and how long is left. To counter it, finish words: each right word tears out one line, and three stop it for good. If it lands, wait it out and put right what it changed. The page is blank again after, and the boss can use it a second and a third time in the same fight: each time it fills sooner and lands harder. A boss you've beaten only uses it if you switch it on from its level sheet, and the Daily Boss never does.",
         async demo(s) {
             const race = s.race(), warn = s.warn();
             const b = s.board({ x: 224, y: 112, cell: 36 });
@@ -1666,6 +1666,9 @@ export const howto = (() => {
             race.set(b.pct(), 0.4);
             s.sub("Three words stop it completely");
             await s.wait(2200);
+            warn.show("📃 The Boss Is Using the Page Again", "Harder this time", "bad");
+            s.sub("It comes back, harder and sooner each time");
+            await s.wait(2400);
         }
     };
     // The secret worlds' chapters: their tab only shows once you've opened one (nothing here names a world)

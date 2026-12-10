@@ -1449,3 +1449,31 @@ Open: cutscene visual rework (the user: "major visuals reworks"; miles-0b/miles-
 (`frontend/scripts/budget.mjs`; needs the browser lock); Rift level 4 song; the user's playtests (boss restart feel, combo
 rebalance, Atlas on their machine); Render checks (forwarded address, plan name, disk); `frontend/scripts/serve-new.mjs 5300`
 serves the new build (needs the Java server on 8090 behind it).
+
+## 2026-12-09: campaign modes, repeatable ultimates, combo buff (worker on claude/boss-ultimates)
+
+- [x] Combo buff: 2 s of delay per combo step, 10 s at most (`frontend/src/campaign/combo.ts`). The old cap of 1.5 attack gaps
+  would have cut a 10 s buff to about 7.5 s on a short gap, so the cap is now 2 gaps.
+- [x] Two campaign modes. **Standard**: each boss phase saves, one checkpoint per boss (`data.checkpoints[<world>-5]`, many at
+  once, as the Daily Boss keeps attempts): losing in Phase 2 or later restarts at that phase with the right words kept; a win
+  clears only that boss's. **Hardcore**: no checkpoints at all (a lost fight starts over at Phase 1) and the harder pool:
+  `/api/campaign?...&mode=hardcore` serves `src/main/resources/campaign-hard/`, the campaign as it was before it was made
+  about a quarter easier (the 2026-10-11 pool: harder words and the clues that went with them), 12 puzzles a level,
+  filtered by today's checks (family-list answers, blocked words in clues, retired clues, answer-as-word-root: 84 files out).
+  A level with none of its own (the secret world, and a few Deep Space levels that lost most of theirs) gets the normal pool.
+  `ShippedPuzzlesTest` covers the new folder; `CampaignTest.hardcoreUsesTheHarderPoolWhereThereIsOne`.
+- [x] Mode menu (`chooseMode` in campaign.ts, `modes.ts`): two cards before the hero maker on a new campaign. A campaign that
+  already has a hero and no mode is Standard, silently.
+- [x] Checkpoint panel on a boss's sheet (`checkpointPanel`): each phase as a pip (Beaten / Saved / To Come), what is kept,
+  Restart From Checkpoint and Start Over; Hardcore says it has no saves. The lose card says so too.
+- [x] Reset Campaign (Everbook > Pages, once every level is cleared): confirm, then levels, stars, coins, items, abilities, checkpoints
+  and companions start again and the mode is asked again; the hero, Collection rewards, scores, streaks, achievements, the account
+  and today's Boss attempts stay.
+- [x] Achievements (`core/achievements.ts`): Standard Issue, No Safety Net, Back on Your Feet (a boss beaten after a checkpoint),
+  Cover to Cover, Hardcore Champion, Unsaved (a Hardcore boss), and secret ones: Diamond Hands (Hardcore boss at 3 stars), New
+  Chapter (reset after a finish), Both Sides (finish both), Final Edition (three ultimates in one fight); Page Fright, Not This
+  Page (stop one) and Second Printing (face one twice).
+- [x] Boss ultimates repeat in a fight: the page is blank again 4 s after one and fills sooner each time (0.85x, down to 0.4 of the
+  time); each time lands one step harder (two steps at most: `HARDER`, per effect, e.g. +2 seals, faster bolts, a bigger sentence,
+  two words to send a quarter home), with a "Again / Once More" call, a deeper sound and a shake. How to Play and the boss sheet say so.
+- [ ] The video of all 16 ultimates (`showreel/ultimates.mp4`): last.

@@ -926,7 +926,8 @@ export function startCampaign() {
             // its page of the Everbook: what it does with it, and for a boss you've beaten, whether it still may
             const ult = typeof Ultimates !== "undefined" ? Ultimates.of(s.world) : null;
             if (ult) {
-                body.append(U.el("h3", { class: "dk-sub", text: "Its Page" }), U.el("p", { class: "eb-prose" }, U.el("b", { text: ult.name + ". " }), ult.tells));
+                body.append(U.el("h3", { class: "dk-sub", text: "Its Page" }), U.el("p", { class: "eb-prose" }, U.el("b", { text: ult.name + ". " }), ult.tells),
+                    U.el("p", { class: "eb-small" }, icon("bolt"), U.el("span", { text: "It can use its page again in the same fight. Each time it fills sooner and hits harder." })));
                 if (beaten(s.world)) {
                     const on = ultimateOn(s.world);
                     body.append(U.el("p", { class: "eb-small" }, icon("check"), U.el("span", { text: "You hold its page, so it can't use it unless you let it." })),
@@ -2820,7 +2821,8 @@ export function startCampaign() {
         bossLose: n => { bossLose(n); drawFight(); },
         say: text => speak(text),
         notice: (icon, title, sub, tone) => notice(icon, title, sub, tone, 3200),
-        tore: () => Achievements.announce(Achievements.campaign({ toreAPage: true }))
+        tore: () => Achievements.announce(Achievements.campaign({ toreAPage: true, ultStopped: true })),
+        landed: times => Achievements.announce(Achievements.campaign({ ultHit: true, ultTwice: times >= 2, ultThree: times >= 3 }))
     });
     Bus.on("type", ({ row, col, letter }) => { if (fightOn() && fight.ult) fight.ult.typed(row, col, letter); });
     // Backspace takes the letter under the cursor, or if that square is empty, the one before it

@@ -1,6 +1,6 @@
 // One fight's ultimate: the meter, the call, the page writing its three lines, the effect, and the quiet after it.
 // It moves only when the fight does (step), so it pauses with the fight. The View draws; it decides nothing.
-import { type Effect, EFFECTS, type Happening } from "./effects";
+import { type Effect, EFFECTS, HARDER, type Happening } from "./effects";
 import type { Host, Square, Word } from "./host";
 import type { Entry } from "./list";
 
@@ -8,6 +8,8 @@ export const TIMES = {
   call: 2, writing: 7, after: 4,
   /** The meter is full after this share of the time the boss needs for its board. */
   fill: 0.6, enraged: 4 / 3, drain: 0.03, near: 0.8,
+  /** Each page the boss has already used, the next one fills this much sooner, down to a floor of 0.4 of the time. */
+  sooner: 0.85, soonest: 0.4,
 };
 export const LINES = 3;
 /** Letters the boss loses when its page is torn from it. */
@@ -19,13 +21,15 @@ export interface View {
   /** The gauge beside the boss. near: it flutters. */
   meter(fill: number, near: boolean): void;
   /** The meter is full and the page is out. */
-  call(): void;
+  /** `again`: how many pages it used before this one in the fight. */
+  call(again?: number): void;
   /** Where each line has got to, 0 to 1. */
   write(line: number, done: number): void;
   tear(line: number, left: number): void;
   /** All three torn out: it never lands. */
   stopped(): void;
-  land(effect: Effect): void;
+  /** `harder`: how many steps harder than the first time (0 to HARDER). */
+  land(effect: Effect, harder?: number): void;
   /** While it lasts: the marks, and how much of it stands. */
   /** left: whole seconds still to run. */
   draw(effect: Effect, left: number): void;
@@ -49,6 +53,8 @@ export type State = "filling" | "call" | "writing" | "active" | "after" | "spent
 export function createRun(entry: Entry, host: Host, view: View, random: () => number = Math.random) {
   let state: State = "filling";
   let fill = 0, t = 0, torn = 0, lasts = 0, near = false;
+  /** Pages the boss has used in this fight: one that lands or is torn out is used, and the boss can use another. */
+  let used = 0;
   let effect: Effect | null = null;
   const history: Word[] = [];
 
@@ -66,12 +72,14 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
     const make = EFFECTS[entry.kind]!;
     // each torn line took a third of it
     const strength = (LINES - torn) / LINES;
-    effect = make({ host, history, random, strength, happened: h => view.happened(h) });
+    const level = Math.min(HARDER, used - 1);                  // the first time is 0, each later time a step harder
+    effect = make({ host, history, random, strength, level, happened: h => view.happened(h) });
     lasts = effect.lasts ?? entry.seconds * strength;
     go("active");
     effect.start();
-    view.land(effect);
-    host.notice(entry.icon, entry.name, torn ? "Weakened" : "", "bad");
+    view.land(effect, level);
+    host.landed?.(used);
+    host.notice(entry.icon, level ? `${entry.name} ${"I".repeat(level + 1)}` : entry.name, torn ? "Weakened" : level ? "Harder" : "", "bad");
     draw();
   }
 
@@ -85,7 +93,8 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
     step(dt: number, info: Info) {
       if (state === "spent") return;
       if (state === "filling") {
-        fill = Math.min(1, fill + dt / (TIMES.fill * info.botTime) * (info.enraged ? TIMES.enraged : 1));
+        const share = Math.max(TIMES.soonest, TIMES.fill * TIMES.sooner ** used);
+        fill = Math.min(1, fill + dt / (share * info.botTime) * (info.enraged ? TIMES.enraged : 1));
         if (!near && fill >= TIMES.near) {
           near = true;
           host.say("My page is nearly ready...");
@@ -93,7 +102,8 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
         view.meter(fill, near);
         if (fill >= 1 && !info.pending) {
           go("call");
-          view.call();
+          used++;
+          view.call(used - 1);
         }
         return;
       }
@@ -115,7 +125,12 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
         if (t >= lasts || effect!.over()) quiet();
         else draw();
       } else if (t >= TIMES.after) {
-        go("spent");
+        // the page is blank again: it can be filled once more
+        go("filling");
+        fill = 0;
+        torn = 0;
+        near = false;
+        view.meter(0, false);
       }
     },
 
@@ -159,6 +174,9 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
 
     /** Skips to a full meter. */
     fillNow() { if (state === "filling") fill = 1; },
+
+    /** How many pages it has used so far in this fight. */
+    get uses() { return used; },
 
     /** A new phase: the meter starts empty again. */
     phase() {
