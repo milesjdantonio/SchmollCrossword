@@ -58,22 +58,22 @@ and the islands to PNG without a browser; cutscenes.mjs, storyshots.mjs, uxshots
 
 ## Videos made overnight (2026-12-05)
 
-- [ ] needs the user: to watch a 79-minute video. **showreel/ability-video.mp4** (79 minutes): every ability, boss move and corruption trick, a second of quiet
+- [x] needs the user: to watch a 79-minute video. **showreel/ability-video.mp4** (79 minutes): every ability, boss move and corruption trick, a second of quiet
       after each; times are in showreel/ability-video-contents.txt. (It's in showreel/ with the other videos, not docs/:
       it's 874 MB, too big for git.) Moves that stay until clicked are clicked clear in their clips.
-- [ ] needs the user: to watch the videos. **showreel/supercharged-glitch.mp4** (3 minutes) and **secret-world-reveals.mp4** (now with the supercharge).
+- [x] needs the user: to watch the videos. **showreel/supercharged-glitch.mp4** (3 minutes) and **secret-world-reveals.mp4** (now with the supercharge).
 
 ## New songs, second round (2026-12-05)
 
 At http://localhost:8090/demo/loops.html, each with the one it replaced. They're in the game on this branch. I can't
 hear them, so all I have is measurements.
 
-- [ ] needs the user: to listen to the song (measured, not heard). **Poseidon 3, The Last Tide:** your intro, kept exactly, then the same recording cut up with his theme over it,
+- [x] needs the user: to listen to the song (measured, not heard). **Poseidon 3, The Last Tide:** your intro, kept exactly, then the same recording cut up with his theme over it,
       a muffled underwater section that opens up again, and the theme at double speed.
-- [ ] needs the user: to listen to the song (measured, not heard). **Sandworm 3, The Devourer Rises:** built on the phase 1 and 2 recordings. It has far more separate hits a second
+- [x] needs the user: to listen to the song (measured, not heard). **Sandworm 3, The Devourer Rises:** built on the phase 1 and 2 recordings. It has far more separate hits a second
       than the old one (5.3 against 2.0) and is brighter and louder, but on hits it only matches phase 2 (5.3), and its
       middle third drops. If it still feels calm, say where.
-- [ ] needs the user: to listen to the songs (measured, not heard). **Lava Beast 3 and 4:** Infernal Apocalypse (the Cursed Angel's symphonic metal and Magma Wyrm's phase 3
+- [x] needs the user: to listen to the songs (measured, not heard). **Lava Beast 3 and 4:** Infernal Apocalypse (the Cursed Angel's symphonic metal and Magma Wyrm's phase 3
       recordings) and The End of All Things (the Angel's phase 5 and Magma Wyrm's phase 2). Does borrowing from those
       fights feel too familiar?
       Both measure above the versions they replace but still below phase 2 on hits a second (3.5 and 3.2 against 3.9),
@@ -82,7 +82,7 @@ hear them, so all I have is measurements.
 
 ## Apple Music playlist (2026-12-05)
 
-- [ ] needs the user: to import the songs into their own Apple Music: an outward-facing step. **Import it:** the new one is in `boss-music/Schmoll Crossword Boss Music 2/` (49 songs, secret worlds and
+- [x] needs the user: to import the songs into their own Apple Music: an outward-facing step. **Import it:** the new one is in `boss-music/Schmoll Crossword Boss Music 2/` (49 songs, secret worlds and
       Supercharged Glitch included); the steps are in the text file inside. I didn't touch your Apple Music library, and
       the old folder is still there. If a song changes after your review, I'll rebuild it.
 
