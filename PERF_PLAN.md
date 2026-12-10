@@ -586,3 +586,5 @@ SUMMARY rain 5 min, 10 samples, 0 restarts: elements 1477 -> 1531, canvases 21 -
 {"min":10.4,"elements":2376,"canvases":27,"intervals":5,"listeners":77,"heapMB":20.7,"fight":true,"phase":1}
 SUMMARY rain 10 min, 20 samples, 1 restarts: elements 1427 -> 2376, canvases 21 -> 27, intervals 5 -> 5, listeners 72 -> 77, heap 13.4 -> 20.7 MB (second sample -> last)
 ```
+
+Reading: the 5 minute run is flat (elements 1477 -> 1531, intervals 5, listeners 72 -> 76, heap 14-22 MB, no trend). In the 10 minute run the fight ended once at about 6.5 min and the script started a new one: that is the one step (elements 1529 -> 2163, canvases 22 -> 27, listeners +1), and the numbers are flat again after it (2163 -> 2376 over 3.5 min while the new fight's phase settled; intervals stay 5, heap 18-21 MB). Before the restart, 6 minutes of one fight were flat as well. No leak found.
