@@ -39,6 +39,10 @@ Closed 2026-12-09 (seen in the test browser at 1366x768, and 390x667 where noted
 - The main menu glitch bar: the star count glitches while Neon Overdrive holds the Arcade's place (g-campaign-w.png).
 - The Atlas at full size: compass lines faint, islands and roads sharp (g-atlas-w.png).
 
+Unfinished when this branch was wrapped up (2026-12-09)
+- Typing key-to-frame p95 ≤ 30 ms: not reached (about 66-81 ms wide, p50 about 41); the journey scene is about half of what is left, then the effects canvas. Phone 4x CPU p50 about 190 ms: to re-measure after that. Details at the end of PERF_PLAN.md.
+- Friends New Code button: not verified (needs a name saved against the server first).
+
 Not built, or only partly
 - Checkpoints for the 5-phase fights: built and tested in a browser once; the visuals to support them are still wanted.
 - The other ultimates' visuals: finish (the first set is built).

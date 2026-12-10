@@ -500,7 +500,7 @@ export function startCollection() {
     };
 
     // ---- the menu ----
-    let tab = "colour", show = "All", rarity = "All", layer = null;
+    let tab = "colour", show = "All", rarity = "All", layer = null, drawn = 0;
     function open(which = "colour") {
         tab = which;
         if (layer) layer.remove();
@@ -529,9 +529,18 @@ export function startCollection() {
                 U.el("button", { type: "button", class: "coll-chip" + (show === f ? " on" : ""), "aria-pressed": String(show === f), text: f, onclick: () => { Sound.play("select"); show = f; draw(); } }))));
             if (tab === "highlight") main.appendChild(inkPicker(draw));
             const list = byRarity(all), on = equipped(tab);
-            main.appendChild(U.el("div", { class: "coll-grid " + tab },
-                rarity === "All" && show === "All" ? tile({ id: "", name: tab === "effect" || tab === "trail" ? "None" : tab === "icon" || tab === "banner" ? "The Logo" : "World's Own", rarity: "" }, DEFAULT_PICTURE[tab](), on === "", true, tab) : null,
-                ...list.map(x => tile(x, preview(x), on === x.id, owns(x.id), tab))));
+            // the tiles come in time slices (a tab can hold a hundred pictures: all at once was a half-second freeze)
+            const grid = U.el("div", { class: "coll-grid " + tab },
+                rarity === "All" && show === "All" ? tile({ id: "", name: tab === "effect" || tab === "trail" ? "None" : tab === "icon" || tab === "banner" ? "The Logo" : "World's Own", rarity: "" }, DEFAULT_PICTURE[tab](), on === "", true, tab) : null);
+            main.appendChild(grid);
+            const queue = list.slice(), mine = ++drawn;
+            const fill = () => {
+                if (mine !== drawn || !layer) return;
+                const start = performance.now();
+                do { const x = queue.shift(); grid.append(tile(x, preview(x), on === x.id, owns(x.id), tab)); } while (queue.length && performance.now() - start < 6);
+                if (queue.length) requestAnimationFrame(fill);
+            };
+            if (queue.length) fill();
             if (!list.length) main.appendChild(U.el("p", { class: "coll-empty", text: "Nothing here yet." }));
             const rail = U.el("nav", { class: "coll-rail", "aria-label": "Rarity" }, ...["All", ...RARITIES].map(r => {
                 const of = r === "All" ? all : all.filter(x => x.rarity === r), n = of.length, have = of.filter(x => owns(x.id)).length;

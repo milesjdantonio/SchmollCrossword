@@ -443,6 +443,7 @@ New rows in `node scripts/budget.mjs <out>`: Everbook (open, through its tabs), 
 
 Typing: key-to-frame p50 53 ms, p95 140 ms over 60 keys. The island rows (42 and 39 fps) and home idle (19 fps, 2 long tasks on first load) were over in the same run, so every absolute number here is inflated by load; the ranking is what to trust. Worst first: typing (FX effects plus the keydown handler), collection tabs, everbook tabs, stats scroll.
 
+<<<<<<< HEAD
 ## Quiet-machine results, worker and typing (unattended)
 
 Run 2026-12-09 by an unattended script (`scratchpad/quiet.sh`), one browser run at a time. Raw output, no analysis:
@@ -641,3 +642,31 @@ space:2 worker       runs 3 fps 7 p95 351 p99 459 long 44 | key-to-frame ms p50 
 space:2 noworker     runs 3 fps 7 p95 359 p99 392 long 45 | key-to-frame ms p50 237 p95 609 | fps by run 7/7/5
 finished Wed Dec  9 19:26:03 EST 2026
 ```
+=======
+Round 2: `render()` skips a square whose state (letter, pencil, in-word, selected, wrong, revealed, locked) is the same as the last
+time, so a key touches the two or three squares that changed instead of every square's seven class toggles and its label;
+the boss hit-mark lookup is skipped when there are no hits. On the DOM side this is what a phone pays for per key.
+Same 3 runs, garden 2, interleaved, busier machine than round 1: before 89 / 153 ms (p50 / p95), after 64 / 130 ms.
+
+## Collection and Everbook tab builds (2026-12-09)
+
+**Collection:** a tab click rebuilt every tile's picture at once (a tab can hold a hundred). The grid now fills in 6 ms slices (`fill` in `collection.ts` `draw()`), the first tile at once, and stops if the tab changes or the menu closes. `content-visibility` on the tiles was already there. Not yet re-measured in the browser.
+**Everbook, per-tab click cost** (loaded machine, one run, sync handler time and the page's nodes): Contents 144 ms (first click, 350 nodes), Pages 43 (178), Shop 47 (237), Skills 58 (1258), Gallery 246 (2008), Hero 126 (244), Help 54 (98). A repeat pass: 53, 58, 49, 49, 168, 104, 29, 59, 52, 37, 44, 151, 102, 23 ms. So Gallery (2008 nodes, built and then cloned twice for the page-turn leaf) and Hero are the heavy ones. Next: build Gallery in slices like the Collection; look at what Hero builds.
+**Stats scroll (251 ms):** not looked at yet.
+
+## State of my work at the stop (2026-12-09)
+
+Pushed on `claude/boss-ultimates`:
+- **Collection:** a tab's tiles fill in 6 ms slices (`collection.ts` `draw()`). Unit tests pass; not re-measured in a browser.
+- **Everbook Gallery:** the 16 bosses and companions are drawn two worlds a frame (`campaign.ts`, `gallery`). 166 tests in `src/test` pass; not re-measured in a browser. The last two attempts to re-time the tabs (scratchpad `tabs.mjs`) printed no output, so the before and after comparison is NOT done; the "before" numbers are above (Gallery 246 ms, Hero 126 ms, Contents 144 ms on first click).
+- Not started: Everbook Hero tab (126 ms), Everbook first-click Contents (144 ms), Stats scroll (251 ms worst, cause not looked at).
+- To do on a quiet machine: rerun `node scripts/budget.mjs <out> cave space rift volcano garden` (the five boss rows, plus the Everbook, Collection, Stats and typing rows) and compare with the tables above.
+- Parked by main: the cave stall (one ~250-320 ms frame per fresh browser, no long task, not the lair).
+>>>>>>> fa6e7a2335a04d38e2eaeb3b7e4ffd5fe09ebc9f
+
+### Typing, what is left (last measurement, 2026-12-09, garden 2, 3 runs interleaved, wide)
+
+Unattended quiet-run results are above (garden 2 worker/page: key-to-frame p50 41-42 / p95 66-81 ms; phone 390x667 at 4x CPU: p50 about 190 ms, was about 430).
+CSS bisect after the keypress fixes: now 61 / 99 ms (p50 / p95), journey hidden 30 / 75, world canvases hidden 74 / 141 (no gain: noise), all animations off 46 / 83.
+So the journey scene is still the largest single piece (about half of the p50); the budget row for typing shows `frame effects` at 125-140 ms/s and the keydown handler at 56 ms/s.
+Not done: the 30 ms p95 target is not reached; next steps are the journey's layers (fewer and smaller per key), the full-screen effects canvas (dirty-rect clearing), and re-measuring the phone after that.
