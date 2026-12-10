@@ -1603,7 +1603,7 @@ export function startCampaign() {
         }
         // (a stop that just opened, and a world waiting to be arrived at, are shown on the island)
         announceMastery(claimMastery());
-        const arriving = !data.hero || riftPending() || SECRETS.some(revealPending) || (data.arrived != null && f.si > data.arrived && !map[f.si].secret);
+        const arriving = !data.hero || !data.mode || riftPending() || SECRETS.some(revealPending) || (data.arrived != null && f.si > data.arrived && !map[f.si].secret);
         if (!toIsland && !fresh && !arriving) { drawHero(); openAtlas(); }
         else setTimeout(() => heroOnMap(fresh), fresh ? 700 : 450);
     }

@@ -602,3 +602,63 @@ Reading: the 5 minute run is flat (elements 1477 -> 1531, intervals 5, listeners
 - Not measured: the Stats scroll profile did not run (the shared browser was busy), and none of these three changes has a
   before/after number yet. `frontend/scripts/stats-shot.mjs` takes pictures of the Stats campaign page scrolled, to check the
   `content-visibility` change didn't clip anything.
+
+## Where to pick up (miles-0a, Tuesday)
+
+Branch `claude/boss-ultimates`, worktree `SchmollCrossword-b`. Saved 2026-12-10. No server or test browser is running and
+`frontend/dist` is deleted.
+
+### Done (pushed)
+- Combo buff: 2 s a step, 10 s at most, cap at 2 attack gaps (`frontend/src/campaign/combo.ts`).
+- Long boss-fight recordings, 5 and 10 minutes (section above): no leak.
+- Campaign modes Standard / Hardcore: `campaign/modes.ts`, `chooseMode`, `ensureMode`, `checkpointPanel`, `resetCampaign`
+  in `campaign/campaign.ts`; server `mode=hardcore` (`PuzzleController.campaign`, `PuzzleStore.hardPuzzleOrNext`); pool
+  `src/main/resources/campaign-hard/` (no shared boards between player puzzles, test `hardcoreBoardsAreUnique`);
+  CSS at the end of `web/css/campaign.css`; achievements in `core/achievements.ts`.
+- Repeatable, harder ultimates: `ultimate/run.ts`, `effects.ts` (`level`, `HARDER`), `view.ts`, `entry.ts`, `host.ts`
+  (`landed`); How to Play and the boss sheet say so.
+- Perf changes: `Collection` owned-set cache; Everbook Hero tab gifts computed once; `content-visibility: auto` on
+  `.st-world, .st-past` (`web/css/stats.css`). Screenshots of the scrolled Stats campaign page show no clipping.
+
+### Browser results
+- `frontend/scripts/modes-check.mjs`, last run: 17 OK, 1 FAIL. OK: mode menu with two cards before the hero maker;
+  Hardcore saved and its achievement; Hardcore asks `mode=hardcore`, shows the hard pool's board, differs from the normal
+  one; checkpoint panel; Start Over; Hardcore sheet says no saves; Reset Campaign offered; levels and mode cleared, hero,
+  rewards and account kept; New Chapter; second ultimate announced "Again" / "Glacier II"; no script errors.
+  FAIL: "after a reset the mode menu comes again". Cause: `arriving` in campaign.ts did not look at `data.mode`, so
+  `heroOnMap` was not called when the hero was kept. FIXED (`|| !data.mode`) but NOT re-run in a browser.
+- `style-split.mjs` (8 tab clicks, 200% scaling), ms of style / layout / script / task:
+  - as is: Collection 236 / 194 / 389 / 2015 (468 recalcs); Everbook 160 / 70 / 60 / 1208 (712 recalcs)
+  - with the cosmetics.css stillness rules deleted: Collection 389 / 160 / 214 / 2617 (549); Everbook 106 / 39 / 42 / 1240 (686)
+  - One run each, on a shared machine: no evidence that those rules are the cost. Do not rewrite them on this.
+- CPU profiles of Everbook and Collection tabs: section above. The Stats scroll profile never ran.
+
+### Half-done
+- Ultimates video: 6 of 16 filmed (snow, rain, sky, desert, carnival, arcade; library partly) before the watchdog's 60
+  minute limit. The 6 are in the main checkout: `showreel/ultimates-partial-6of16.mp4` and `...-contents.txt`.
+  Not watched by me. `ultimates-video.mjs` takes world names as extra arguments, so film the other ten in two runs of five
+  (it took roughly 9 minutes a clip here, so raise `maxMinutes` in the script or film 4 a run),
+  keep the same out folder, then write `ultimates.json` listing all 16 (it is only written for the worlds of the last run;
+  see `scripts/pickup/partial.py`) and run `ultimates-video.py <out> <ffmpeg> <result.mp4>`. The frames of the first six
+  were in a session scratchpad and may be gone; refilm if so.
+- Item 5 perf (PROGRESS.md box still unticked): none of the three changes has a before/after number. Not done: containment
+  on Everbook pages and Collection tiles, building only the active tab's DOM.
+
+### Queued browser runs not yet run, with commands
+Server first (from the checkout root, after `cd frontend && npm run build`):
+`PORT=8091 PUZZLE_DIR=<scratch>/puzzles mvn -q spring-boot:run "-Dspring-boot.run.jvmArguments=-Duser.home=<scratch>/home"`
+then, from `frontend/`, with `OLD_SITE=http://localhost:8091`:
+- modes recheck: `node scripts/modes-check.mjs <out>`
+- video: `node scripts/ultimates-video.mjs <out> 15 27 library robot volcano space` (then `rift hollow atlantis`, then
+  `dunes cave overdrive`)
+- containment experiment, if wanted again: `node scripts/style-split.mjs <out>`; Stats pictures: `node scripts/stats-shot.mjs <out>`
+Afterwards: stop the server by process ID (port 8091) and delete `frontend/dist`.
+
+### Next 5 steps, in order
+1. Re-run `modes-check.mjs` and confirm the mode menu returns after Reset Campaign.
+2. Film the other ten ultimates, assemble `ultimates.mp4`, copy it and its contents list to the main checkout's
+   `showreel/`, delete the partial one.
+3. Watch the clips: check each ultimate shows, and that nothing in the footage looks broken on a manual clock.
+4. Perf: before/after for the three changes with `budget.mjs` and `style-split.mjs`, interleaved, two runs each; then tick
+   or leave item 5.
+5. Run `npx vitest run` and `mvn test` once more on the final tree and report to main.
