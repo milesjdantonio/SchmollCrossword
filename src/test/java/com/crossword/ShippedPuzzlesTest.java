@@ -76,6 +76,21 @@ class ShippedPuzzlesTest {
         assertTrue(found.isEmpty(), "family-list answers: " + found);
     }
 
+    // Hardcore: no two puzzles a player plays share a board, in different levels or the same one (a boss's own board may repeat)
+    @Test
+    void hardcoreBoardsAreUnique() throws IOException {
+        Map<String, String> boards = new HashMap<>();
+        List<String> found = new ArrayList<>();
+        for (Path f : files(HARD)) {
+            String name = f.getFileName().toString();
+            if (name.contains("-boss-v")) continue;
+            String twin = boards.putIfAbsent(JSON.readTree(f.toFile()).get("solution").toString(), name);
+            if (twin != null) found.add(twin + " = " + name);
+        }
+        assertTrue(found.isEmpty(), "Hardcore puzzles sharing a board: " + found);
+        assertTrue(boards.size() > 800, "Hardcore keeps its pool: " + boards.size());
+    }
+
     // Each level keeps most of its 25 puzzles (a few were taken out of the pool), and every variant number still
     // finds one
     @Test
