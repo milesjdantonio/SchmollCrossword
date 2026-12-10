@@ -6,7 +6,7 @@
 // campaign.js decides what is on the sea (AtlasView.create) and what happens when an island is picked.
 //
 //   const v = AtlasView.create(host, { width, height, islands, road, branches, insets, onPick, onTravel })
-//   (locked: true holds a painted map fully zoomed out; the wheel and a drag scroll it, and a pin marks where you are)
+//   (locked: true opens a painted map fully zoomed out; the wheel and a drag scroll it, Ctrl and the wheel, a pinch or +/- zoom it, and a pin marks where you are)
 //   v.look(x, y, z)       glide the camera to a point of the sea (z: zoom)
 //   v.focus(i)            outline island i (its map index)
 //   v.fit()               as far out as it goes: the whole journey (a painted map: as much as fills the view)
@@ -194,7 +194,7 @@ const AtlasView = (() => {
         }
         // A painted map fills the view at every zoom: it can't be zoomed out past covering it, or dragged past its edges.
         // (It stays sharp up to about 1 pixel a unit; a very wide screen needs a little more room to zoom than that.)
-        const maxZ = () => (locked ? fitZ() : flat ? Math.max(0.9, fitZ() * 1.6) : ZMAX);
+        const maxZ = () => (flat ? Math.max(0.9, fitZ() * 1.6) : ZMAX);
         const within = (v, view, size, z) => (view / z >= size ? size / 2 : Math.min(size - view / 2 / z, Math.max(view / 2 / z, v)));
         const clampCam = () => {
             cam.tz = Math.min(maxZ(), Math.max(flat ? fitZ() : fitZ() * 0.9, cam.tz));
@@ -239,12 +239,15 @@ const AtlasView = (() => {
         }
         function fit() { const [x, y] = middle(); look(x, y, fitZ()); }
         // zoom by k keeping the point of the sea under (sx, sy) where it is (the middle of the view if not given)
+        // (a painted map that has been zoomed keeps its zoom when the window changes; one at its widest view refits)
+        let zoomed = false;
         function zoomBy(k, sx = F.cx, sy = F.cy) {
             const u = unproject(sx, sy), z0 = cam.tz;
             cam.tz = z0 * k;
             clampCam();
             if (u) { cam.tx += u.dx / z0 - u.dx / cam.tz; cam.ty += u.dy / z0 - u.dy / cam.tz; }
             clampCam();
+            zoomed = cam.tz > fitZ() * 1.01;
             wake();
         }
 
@@ -711,7 +714,9 @@ const AtlasView = (() => {
                 const i = d ? d.n : -1;
                 if (i !== hoverI) { hoverI = i; host.classList.toggle("over", i >= 0); }
             }
-            const k = still() ? 1 : drag ? 1 : 0.14;
+            // (the easing is by time, so a slow frame doesn't make the camera crawl or a fast screen make it snap)
+            const k = still() || drag || pinch ? 1 : 1 - Math.pow(0.86, Math.min(3, Math.max(0.5, (t - stepAt) / 16.7)));
+            stepAt = t;
             cam.x += (cam.tx - cam.x) * k; cam.y += (cam.ty - cam.y) * k; cam.z += (cam.tz - cam.z) * k;
             let busy = Math.abs(cam.tx - cam.x) + Math.abs(cam.ty - cam.y) > 0.3 || Math.abs(cam.tz - cam.z) > 0.0015;
             if (!busy) { cam.x = cam.tx; cam.y = cam.ty; cam.z = cam.tz; }
@@ -751,7 +756,7 @@ const AtlasView = (() => {
         // display refresh. The canvas itself still paints its ambient scene at 30 fps when nothing is moving.
         // If moving frames come slower than about 45 a second, the canvas drops to fewer pixels (it starts at 1.25 per
         // CSS pixel at most: the plates are real text, so the canvas needn't be sharper than that)
-        let drawnAt = 0, slow = 0, quality = 2;
+        let drawnAt = 0, slow = 0, quality = 2, stepAt = 0;
         function settle(dt) {
             if (dt > 22 && dt < 200) slow++; else slow = Math.max(0, slow - 1);
             if (slow > 12) slow = 0;           // the Atlas stays at the screen's full resolution, never drops pixels
@@ -772,7 +777,7 @@ const AtlasView = (() => {
             fitCache = null;
             F = frame();
             clampCam();
-            if (locked) cam.z = cam.tz = fitZ();
+            if (locked && !zoomed) cam.z = cam.tz = fitZ();
             clampCam();
             // (a window that changes size, or a phone turned over, keeps the chosen place in view)
             if (changed && focusI >= 0) look(islands[focusI].x, islands[focusI].y - 60, cam.tz);
@@ -801,10 +806,11 @@ const AtlasView = (() => {
             pointers.set(e.pointerId, { x, y });
             inertia = null;
             calmDown();
-            if (pointers.size === 2 && !locked) {
-                const [a, b] = [...pointers.values()];
-                pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cam.tz };
-                drag = null;
+            if (pointers.size === 2) {
+                // two fingers: the point of the map between them stays between them as they spread, pinch or slide
+                const [a, b] = [...pointers.values()], m = unproject((a.x + b.x) / 2, (a.y + b.y) / 2);
+                pinch = { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), z: cam.tz, sea: m ? [cam.tx + m.dx / cam.tz, cam.ty + m.dy / cam.tz] : null };
+                drag = null; host.classList.remove("dragging");
                 return;
             }
             const u = unproject(x, y);
@@ -822,8 +828,13 @@ const AtlasView = (() => {
             if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x, y });
             if (pinch && pointers.size === 2) {
                 const [a, b] = [...pointers.values()], dd = Math.hypot(a.x - b.x, a.y - b.y);
-                const want = pinch.z * dd / pinch.d;
-                zoomBy(want / cam.tz, (a.x + b.x) / 2, (a.y + b.y) / 2);
+                cam.tz = pinch.z * dd / pinch.d;
+                clampCam();
+                const m = unproject((a.x + b.x) / 2, (a.y + b.y) / 2);
+                if (m && pinch.sea) { cam.tx = pinch.sea[0] - m.dx / cam.tz; cam.ty = pinch.sea[1] - m.dy / cam.tz; clampCam(); }
+                cam.x = cam.tx; cam.y = cam.ty; cam.z = cam.tz;
+                zoomed = cam.tz > fitZ() * 1.01;
+                wake();
                 return;
             }
             if (!drag) return;
@@ -869,6 +880,10 @@ const AtlasView = (() => {
         host.addEventListener("wheel", e => {
             e.preventDefault();
             const [x, y] = local(e), dy = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
+            if (locked && e.ctrlKey) {                 // a trackpad pinch (or Ctrl and the wheel) zooms around the pointer
+                zoomBy(Math.exp(-Math.max(-25, Math.min(25, dy)) * 0.008), x, y);
+                return;
+            }
             if (locked) {                              // the wheel scrolls the map (sideways too, where that's the way it runs)
                 const dx = e.deltaMode === 1 ? e.deltaX * 30 : e.deltaX, tall = H * cam.z > vh + 2;
                 calmDown(); inertia = null;
