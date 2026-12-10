@@ -12,6 +12,7 @@ deleted after everything is done.
   - Boss fight: the side column (boss picture, name, the boss's puzzle) a little smaller, so it never needs scrolling.
   - Thunderhead's Umbrella move: the user picked **a real umbrella that swings open in front of the boss; the ability visibly bounces off it with a splash**. Drop the large text on the left saying it blocks.
   - In general: the left column of a boss fight must never need scrolling, however many effects are running (proposed: effects as small icon chips with timers in a fixed space, full text on hover or tap).
+  - Every message that appears over a boss fight (warnings, notices, banners, tips, companion bubbles): check each one against what the code really does, and make each one removable with a click. Where it says to click something, check that clicking it works.
 
 Goal the user set: finish everything so only three things are left: the final review, the Render dashboard setup, and the merge to `main`.
 Only `main` and `major-update` remain as branches when that is done.
