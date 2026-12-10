@@ -205,15 +205,24 @@ export function startCollection() {
             icon: str("icon"), banner: str("banner"), finish: str("finish"), letters: str("letters"), effect: str("effect"), trail: str("trail"), highlight: str("highlight"),
             ink: /^#[0-9a-f]{6}$/i.test(r.ink) ? r.ink : "" };          // ink: your own letter colour ("" = the font's)
     }
-    const save = r => U.store.set("rewards", r);
+    // what you own, as a set rebuilt only when the saved record changes (the Collection asks about hundreds of items a
+    // draw, and each ask used to read and parse the whole record)
+    let ownedRaw: string | null = null, ownedSet: Set<string> | null = null;
+    function ownedNow(): Set<string> {
+        let raw: string | null = null;
+        try { raw = localStorage.getItem("schmoll.rewards"); } catch (err) { return new Set(store().owned); }
+        if (!ownedSet || raw !== ownedRaw) { ownedRaw = raw; ownedSet = new Set(store().owned); }
+        return ownedSet;
+    }
+    const save = r => { ownedSet = null; return U.store.set("rewards", r); };
     const beta = () => typeof Campaign !== "undefined" && !!Campaign.betaUnlocked;
-    const owns = id => beta() || store().owned.includes(id);
+    const owns = id => beta() || ownedNow().has(id);
     function give(id) {
         const r = store();
         if (!r.owned.includes(id)) { r.owned.push(id); save(r); }
     }
     // what a box can still give: everything you don't own yet (a box never gives a repeat)
-    const unowned = () => { const have = store().owned; return EVERYTHING().filter(x => !have.includes(x.id)); };
+    const unowned = () => { const have = ownedNow(); return EVERYTHING().filter(x => !have.has(x.id)); };
 
     // ---- putting them on ----
     let styleEl = null;
