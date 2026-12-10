@@ -13,7 +13,7 @@ Needs the user (decisions, ears, outward-facing)
 - Deploy on Render: the user's call. Live checks still open: the client address through the static site's `/api` rewrite (rate limits, reports and leaderboard depend on it), POST bodies and 429/503 passing through, share-link previews, `/demo` off online, plan name and disk.
 - Before merging to `main`: daily email setup, Google sign-in walk-through, the offline test, the "Update 0.8" changelog (on hold with the user).
 - Music to listen to: the human-made songs (Poseidon, Sandworm, Lava 3-5, Rift 4, Rainy City 3, Phantom Librarian, Glitch's 4 levels) are measured, not heard; the Lava 3/4 choruses and the level joins most of all.
-- Music still to do: a new song for Celestial Rift level 4; Rainy City level 3 without "Giant Steps but Smooth" (its licence is the user's to judge); Glitch's levels may need whole new tracks; Ringmaster and Magma Wyrm 2 loop picks on /demo/loops.html.
+- Music: nothing left to find. Rift 4 ("Frozen Star", Kevin MacLeod, CC BY), Rainy City 3 ("Coffee House Bump", OatCog, CC0) and Glitch's four level songs are human-made and credited; the Ringmaster and Magma Wyrm 2 loop picks were made by the user (REVIEW.md). Only listening is left (above); whether Glitch's levels want more intense tracks is the user's ear to judge.
 - Sounds not heard or loudness-checked: Magma Wyrm and Lava Beast moves, the Sandworm, Mega Unit X, Glitch and the Lava Cave corruption.
 - Playtests: boss restart feel (5-phase checkpoints), the Void's phases 2-5 pace (x1.4474 then x0.94 per phase, untested), boss difficulty order (Lava Beast slightly above the Void, the Cursed Angel clearly harder), Atlas on the user's machine.
 - Combo rebalance (the plan is written under "Open now"): to be done after the next Void playtest.
@@ -46,7 +46,7 @@ Unfinished when this branch was wrapped up (2026-12-09)
 Not built, or only partly
 - Checkpoints for the 5-phase fights: built and tested in a browser once; the visuals to support them are still wanted.
 - The other ultimates' visuals: finish (the first set is built).
-- Friends: removing a friend removing both sides needs a server-side record (the list lives in the browser today); update legal.js and the privacy text if that changes.
+- Friends New Code: verified 2026-12-09 (see Closed). Friends: removing a friend removing both sides needs a server-side record (the list lives in the browser today); update legal.js and the privacy text if that changes.
 - Page-level code splitting/bundling for start-up speed: not started (not justified as a steady-state fps fix).
 - `tools/difficulty-rank.py` still has the old phase curve: update it before regenerating docs/DIFFICULTY-RANKING.md.
 - The remaining worlds behind the gates: the user's later decision.
@@ -65,8 +65,8 @@ REVIEW.md not listed here was passed.
 - [x] Puzzle of the Week: the Claude API takes over past June 20, 2027 (`WeeklyMaker`; tested with a pretend maker, no
       paid call made)
 - [x] Icons and banners: check each movement's axis (a spinning star turns on its own centre) (built, not seen in a browser: the star, the shooting star's sparks and the flame's embers)
-- [ ] A new song for Celestial Rift level 4
-- [ ] A new song for Rainy City level 3 (drop "Giant Steps but Smooth")
+- [x] A new song for Celestial Rift level 4 (2026-12-09: "Frozen Star" by Kevin MacLeod, CC BY 4.0, human-made; in CREDITS.txt, credits.json and NOTICE.md)
+- [x] A new song for Rainy City level 3 (2026-12-09: "Coffee House Bump" by OatCog, CC0; "Giant Steps but Smooth" is gone from the game and the credits)
 - [ ] Performance (note for later, the user: "put it in progress.md for now"): much more work to keep the page
       efficient and not laggy; may need rewrites, as another of their repos did
 - [x] (sent later) Coins buy only Common and Uncommon rewards; Rare, Epic and Legendary only come from boxes
@@ -90,9 +90,9 @@ Done on `claude/frontend-rewrite` (in `web/` and the TypeScript ports), seen in 
 
 Still to do, in order:
 - [x] Run the old/new browser comparisons again (2026-12-09: parity.mjs 32 screen/size pairs, only the achievement count differed because the 8090 server was stale; boss.mjs paper 78 steps, play.mjs 68 steps wide and phone, 0 differences, 0 errors)
-- [ ] Look in the browser: the boss ultimates (`claude/boss-ultimates`: Yeti, Void, Angel), then merge
+- [x] Look in the browser: the boss ultimates (all 16 fired and looked at 2026-12-09; merged)
 - [ ] Look in the browser: the Great Hollow, Atlantis and Rift corruption (`claude/corruption`), then merge
-- [ ] Look at the Atlas lines, island sharpness, main menu glitch bar and the Friends New Code button
+- [x] Look at the Atlas lines, island sharpness, main menu glitch bar and the Friends New Code button (2026-12-09: all seen; New Code asks, then the code changes, e.g. PT8F-Z52X to 8Z7H-P6GS; frontend/scripts/friends-code.mjs)
 - [ ] Finish the other ultimates' visuals; performance (phone measurements, typing lag on big campaign boards)
 
 ## The 2026-12-05 request: abilities, rankings, errors, music (START HERE)

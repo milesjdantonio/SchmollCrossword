@@ -324,7 +324,7 @@ hear them, so all I have is measurements.
 
 - [x] **The live site.** It answered "503 unavailable" before any change, but it's up again and serving the update
       page (checked 2026-11-07).
-- [ ] **Your API key on the host.** The shipped dailies end on November 29. The live version (the one behind the
+- [ ] **Your API key on the host.** The shipped dailies end on November 29. The live version (the one behind the **[needs the user: the key is a secret typed into the host's dashboard; nothing to check from here]**
       update page) then writes each day's puzzles with your Anthropic API key the first time someone opens them,
       about 4 cents a day. Make sure the key is set on the host and has a spending limit. The update replaces this
       with dailies made weeks ahead.
@@ -351,7 +351,7 @@ hear them, so all I have is measurements.
       (every level still has 20 to 25). PEE and BRA stay, with clean clues ("Letter between O and Q", "Support group
       member?"). Tell me any word to add or take off.
 
-- [ ] **Daily email and the admin page** (built; they switch on when you set these in the host's environment
+- [ ] **Daily email and the admin page** (built; they switch on when you set these in the host's environment **[needs the user: the host's mail and admin settings are theirs to set; the code and tests are in]**
       settings, not in chat, once the update is live). For schmollcrossword@gmail.com: turn on 2-Step Verification,
       make an App Password, then:
 
@@ -368,63 +368,63 @@ hear them, so all I have is measurements.
       The email comes at 8:00 each morning: dailies ready, failures, what Claude cost, players, reports.
       `/admin.html` shows the same, lists reports, and can switch off a bad daily or hide a name.
 - [x] **The Beta strip** stays on (2026-11-25: "leave it on").
-- [ ] **The four secret worlds.** Turn on Unlock All in the Beta strip; each sits in the dock right after its parent
+- [ ] **The four secret worlds.** Turn on Unlock All in the Beta strip; each sits in the dock right after its parent **[needs the user: the secret worlds look right in the Atlas and in fights (seen 2026-12-09 at 1366), but the dock order and the reveal scenes want their eyes]**
       world (the Great Hollow after Acorn Woods, Atlantis after Coral Reef, the Sunken Dunes after Desert Caravan, the
       Lava Cave after Volcano Island). Each now has its own scene, board decorations, boss, arena, arrival scene,
       hero gifts, music, 4 abilities and 6 boss moves (none copies of another world's), each with its own animation.
       Still borrowed from the parent: the title card, screen transition and sounds. Tell me what to change first.
-- [ ] **The secret worlds' music.** Poseidon's phases 1-2, all three of the Sandworm's and all five of the Lava Beast's
+- [ ] **The secret worlds' music.** Poseidon's phases 1-2, all three of the Sandworm's and all five of the Lava Beast's **[needs the user: music is judged by ear; I can only measure it]**
       are now composed for the game (2026-11-26). Listen in `boss-music/18-atlantis (Poseidon)`, `19-dunes (The Sandworm)`
       and `20-cave (The Lava Beast)` ("as the game plays it", and "whole loop, then past the seam" to check the loop).
       The level songs and the Giant Squirrel's are still the CC0 picks in `17-hollow...` and `levels (secret worlds)`.
 - [x] **The live site closes on November 29** (pushed to `main`): a countdown until then, then a "sorry, under
       development" page with no way in; no paid Claude calls from that day.
-- [ ] **"Giant Steps but Smooth"** (Rainy City level 3, `web/audio/music/level-rain-3.mp3`).
+- [x] **"Giant Steps but Smooth"** (Rainy City level 3, `web/audio/music/level-rain-3.mp3`). (seen 2026-12-09: Rainy City 3 is now "Coffee House Bump" by OatCog (CC0, human-made); "Giant Steps but Smooth" is gone from the game and the credits)
       It may be an arrangement of John Coltrane's "Giant Steps", which is still under copyright. Only listening can
       tell; if it is, it gets replaced.
 
-- [ ] **Offline.** Open the game once, then turn off your Wi-Fi and reload: it still opens, today's dailies and any
+- [ ] **Offline.** Open the game once, then turn off your Wi-Fi and reload: it still opens, today's dailies and any **[needs the user: a real offline test on the deployed site (service worker, cached dailies)]**
       puzzle or level you've opened still play, and a note in the corner says the leaderboard and new puzzles need
       a connection.
 
-- [ ] **Standard sounds.** Typing, clicks, finished words, mistakes, coins and the win now use plain interface sounds
+- [ ] **Standard sounds.** Typing, clicks, finished words, mistakes, coins and the win now use plain interface sounds **[needs the user: sounds are judged by ear]**
       (the same in every world) instead of wood taps, casino chips and glass clinks. Hear them all at
       http://localhost:8090/demo/sounds.html. Tell me which still feel wrong.
 
-- [ ] **Reward boxes.** Every quest now gives a box: open it from Home's Quests card (or the results card). It drops
+- [ ] **Reward boxes.** Every quest now gives a box: open it from Home's Quests card (or the results card). It drops **[needs the user: the box opening is a feel and taste check; the code and tests cover the drop rules]**
       in, shakes and bursts open, then a reel of rewards spins and lands on yours, in its rarity's colour. It never
       gives something you already have. Six quests a day and six a week; all six weekly give three more boxes. In the
       Collection, things go from Common to Legendary, with the rarity buttons on the right. Tell me how the spin feels
       (speed, length, sounds) and whether the odds seem right.
 
-- [ ] **Daily Quests and the Collection.** Home's Quests card now has today's three small quests too (20 coins
+- [ ] **Daily Quests and the Collection.** Home's Quests card now has today's three small quests too (20 coins **[needs the user: a play check of today's quests and the Collection]**
       each; all three give a board colour). Open the Collection from that card or Settings > World: 100 board
       colours and 23 letter styles, each with a preview, to win in the quests or buy with campaign coins (the
       legendary ones only from Weekly Quests). The Beta strip's Unlock All opens all of them.
 
-- [ ] **Weekly Quests.** On Home, under the Daily card: three quests for the week (the same for everyone, new each
+- [ ] **Weekly Quests.** On Home, under the Daily card: three quests for the week (the same for everyone, new each **[needs the user: a play check of the weekly quests]**
       Sunday), each with a reward: a board colour (Gold, Midnight, Rose or Mint, for any world's board; pick it on
       the same card) or a new part for your hero (in the hero maker once won). Finish all three for the week's
       badge. Tell me if the quests are the right size for a week, and what else you'd like as rewards.
 
-- [ ] **The Daily Archive.** On Home, under the Daily card, open the Daily Archive: a calendar of every earlier
+- [x] **The Daily Archive.** On Home, under the Daily card, open the Daily Archive: a calendar of every earlier (seen 2026-12-09: opened in the test browser at 1366 and 390 wide: a calendar of every day with a dot for each difficulty, no overflow; the practice note reads right)
       day, drawn like a crossword grid. The coloured marks on each day are its Easy, Medium, Hard and Challenge, filled
       in once you've solved them. Pick a day, play one: it's practice, so no points or streak. Surprise Me picks one
       you haven't done. A day joins the Archive once it's over everywhere in the world, so yesterday's shows up around
       7 a.m. New York time. Tell me if the calendar idea works for you.
 
-- [ ] **Boss fights, redone.** Start any boss fight on a computer: the site's menu bar is gone, the race bar sits
+- [x] **Boss fights, redone.** Start any boss fight on a computer: the site's menu bar is gone, the race bar sits (seen 2026-12-09: boss fights seen at 1366 for 16 worlds (ultimates run): no site menu bar, the race bar on top, the clue bar, the boss and its panel; looks as described)
       next to the title, your board is much bigger, and your three abilities are a column right beside it (keys
       1-3 still work). The clues and the boss are down the right side. Tell me what still feels off: sizes, what's
       where, anything you look for and can't find.
 
-- [ ] **The Carnival, redrawn.** Pick Big Top Carnival in Settings and look at it by day and by night: hills
+- [ ] **The Carnival, redrawn.** Pick Big Top Carnival in Settings and look at it by day and by night: hills **[needs the user: the redrawn Carnival is a taste check by day and night]**
       with a little town, a wooden coaster with a train running on it, a drop tower that rises and falls, a
       detailed Ferris wheel, a big top with a curved roof and a lit marquee door, a carousel with horses going
       round, three game booths, people strolling, a popcorn cart, lamp posts and a balloon seller. At night it's
       all bulbs, searchlights and fireworks. Tell me what still looks flat.
 
-- [ ] **Music when a secret world is found.** Each of the five secret worlds now has its own short dark piece
+- [ ] **Music when a secret world is found.** Each of the five secret worlds now has its own short dark piece **[needs the user: the secret-world reveal music is judged by ear]**
       that plays under the "You Found a Secret World" card: a low hit, then a slow loop that keeps going until
       you close the card. Lava Cave (taiko and low brass), Atlantis (harp and flute), the Great Hollow (pizzicato
       and clarinet), the Sunken Dunes (frame drum and shanai), the Celestial Rift (organ, choir and celesta).
@@ -435,7 +435,7 @@ hear them, so all I have is measurements.
 
 These aren't ready yet. Each one moves up when it is.
 
-- [ ] **Before the merge.** A play-through checklist of the finished update before it replaces the live site. At
+- [ ] **Before the merge.** A play-through checklist of the finished update before it replaces the live site. At **[needs the user: the final play-through before the merge is theirs]**
       release: turn `UPDATE_NOTICE` off in app.js and set 2.0's last date in `js/changelog.js` to the release day.
 
 ## At release: merging into `main`
@@ -492,15 +492,15 @@ Their strength and timing are my guesses: say if a fight now feels too hard.
 All five packs are by Juhani Junkala (SubspaceAudio), CC0. "First", "fourth" and so on follow the order of the
 players on each page. Listen at http://localhost:8090 or in `docs/secret-boss-music/`.
 
-- [ ] Giant Squirrel phase 2: Encounter With The Witches. It measures **calmer than phase 1** (fewer hits a second);
+- [ ] Giant Squirrel phase 2: Encounter With The Witches. It measures **calmer than phase 1** (fewer hits a second); **[needs the user: song choice by ear]**
       keep it, or swap the two phases?
-- [ ] Sandworm phase 1: Epic Boss Battle.
-- [ ] Sandworm phase 2: Stages 6 and 7 of 12 Music Loops, both brought to 106.5 bpm and joined at the bar line
+- [ ] Sandworm phase 1: Epic Boss Battle. **[needs the user: song choice by ear]**
+- [ ] Sandworm phase 2: Stages 6 and 7 of 12 Music Loops, both brought to 106.5 bpm and joined at the bar line **[needs the user: song choice by ear]**
       (about 2 minutes 6 seconds before it repeats). Listen to the change at about 1:01 and the wrap back at 2:13.
-- [ ] Sandworm phase 3 is still the old composed song and measures calmer than phase 2 until The Devourer replaces it.
-- [ ] Poseidon phase 3: Stage 9. The old one (Great Boss) is kept for the Supercharged Glitch.
-- [ ] Garden level 3: Grasslands. Library level 3: Sneaking Around.
-- [ ] The calm pack: A Place I Call Home (Garden 2; Acorn Woods 4 keeps Forest of Hope, your earlier pick), Childhood Friends (Snow Day 4), Peaceful Days
+- [ ] Sandworm phase 3 is still the old composed song and measures calmer than phase 2 until The Devourer replaces it. **[needs the user: song choice by ear]**
+- [ ] Poseidon phase 3: Stage 9. The old one (Great Boss) is kept for the Supercharged Glitch. **[needs the user: song choice by ear]**
+- [ ] Garden level 3: Grasslands. Library level 3: Sneaking Around. **[needs the user: song choice by ear]**
+- [ ] The calm pack: A Place I Call Home (Garden 2; Acorn Woods 4 keeps Forest of Hope, your earlier pick), Childhood Friends (Snow Day 4), Peaceful Days **[needs the user: song choice by ear]**
       (Notebook 3), Sand Castles (Desert 1), Summer Memories (Sky 1), Innocence (Celestial Rift 4, which had no song
       of its own). Tell me if any should go somewhere else.
 
@@ -511,13 +511,13 @@ measuring loudness, tone and structure only. The orchestra, choir and drums are 
 SoundFont), so they won't sound like a recorded orchestra; the guitars are those samples' clean guitar through an amp
 I built in code, closer to metal but not a real player.
 
-- [ ] **Lava Beast 1-2:** Heart of the Volcano (126 bpm), Cataclysmic Eruption (168). Phases 3-5 changed in the
+- [ ] **Lava Beast 1-2:** Heart of the Volcano (126 bpm), Cataclysmic Eruption (168). Phases 3-5 changed in the **[needs the user: song choice by ear]**
       second round, above.
 - [x] **Lava Beast 5:** you chose to keep the song from before, so it's back and Stage F, Forged in Metal is out. Its
       old title, "Heart of the Volcano", now belongs to phase 1, so I renamed it **The Mountain's Heart**. Say if you
       want another name.
-- [ ] **Poseidon 1 and 2:** God of the Deep (126), Wrath of the Tides (156, the same theme twice as fast and darker).
-- [ ] **Guitar sound:** the bottom of the page has Lava phase 1 with my built amp (in the game) and with the sample
+- [ ] **Poseidon 1 and 2:** God of the Deep (126), Wrath of the Tides (156, the same theme twice as fast and darker). **[needs the user: song choice by ear]**
+- [ ] **Guitar sound:** the bottom of the page has Lava phase 1 with my built amp (in the game) and with the sample **[needs the user: song choice by ear]**
       set's own distortion. Say which.
 - Choices: "Heart of the Volcano" is now phase 1's title, as you wrote it (it was phase 5's). Your descriptions call
   phases 2 and 3 final; the game keeps all five. Phase 4 resolves in D major and then sinks back into dread before it
