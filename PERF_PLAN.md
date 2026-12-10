@@ -746,3 +746,15 @@ OK   rift       fps  89 p95  17 p99  25 worst  34 long 0 canvases 22 inboss=true
 OK   volcano    fps 112 p95  16 p99  17 worst  26 long 0 canvases 20 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 77ms/s, frame chaos 57ms/s, interval islands:149 25ms/s]
 OK   garden     fps 117 p95   9 p99  17 worst  18 long 0 canvases 18 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 81ms/s, frame chaos 61ms/s, interval islands:149 20ms/s]
 ```
+
+## Not done (wrapping up, 2026-12-09)
+
+From the quiet-machine run above (budget p95 <= 20, p99 <= 33, 0 long tasks), nothing below was started:
+
+- **Boss fights:** all 21 are inside budget. Cave still shows its one ~210-275 ms frame in every run (parked: headless one-off, not the lair).
+- **Typing** (worst first): p95 49-58 ms, key-to-frame p50 47-50 ms / p95 109-117 ms, 4 long tasks; the FX effects loop is about 140 ms/s and the keydown handler about 65-70 ms/s. Not profiled. A CPU-profile script is in the scratchpad (`cpu.mjs`, not in the repo) and was about to be run.
+- **Collection tabs:** worst 675-701 ms with 7-8 long tasks even after the tile chunking (it was 834 before), so the cost is not mainly the tiles; suspect the Fonts tab (font loading) or the live boards. Per-tab timing not done.
+- **Everbook tabs:** worst 225 ms, 4 long tasks (Gallery was 246 ms before its art was deferred; Hero 126 ms and the first Contents click 144 ms untouched).
+- **Stats scroll:** worst 234-242 ms, p99 42-50, 0 long tasks. Cause not looked at.
+- **Island** idle and mouse: p95 25 (75 fps), just over; **home idle** first load: 1 long task (worst about 1.8 s, load cost).
+- Not re-timed in a browser: the Collection and Gallery chunking (the quiet-run numbers above are after both, so Collection tabs barely moved; Everbook tabs 276 to 225 ms).
