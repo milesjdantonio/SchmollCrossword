@@ -46,7 +46,7 @@ Corruption.extend(kit => {
                 let mixed = word;
                 while (mixed === word) mixed = shuffle([...word]).join("");
                 const el = U.el("div", { class: "rw-piece cx-verse", role: "group", "aria-label": i.name, html: `<p>Unscramble the Holy Word</p><ol>${[...word].map(() => "<li></li>").join("")}</ol><div>${[...mixed].map((ch, n) => `<button type="button" style="--n:${n}" aria-label="Letter ${ch}">${ch}</button>`).join("")}</div>` });
-                kit.layer().appendChild(el);
+                kit.tray().appendChild(el);
                 const slots = [...el.querySelectorAll("li")], tiles = [...el.querySelectorAll("button")];
                 let at = 0;
                 const reset = () => { at = 0; slots.forEach(s => { s.textContent = ""; }); tiles.forEach(b => { b.disabled = false; }); };
@@ -75,7 +75,7 @@ Corruption.extend(kit => {
                 const goal = shuffle(tones).slice(0, take).reduce((a, b) => a + b, 0);
                 const el = U.el("div", { class: "rw-piece cx-choir", role: "group", "aria-label": `${i.name}: choose ${take} bells that add up to ${goal}`, html: `<p>${take} Bells That Add Up To</p><div class="cx-halo"><b>${goal}</b><small>0</small></div>
                     <div class="cx-bells">${tones.map(w => `<button type="button" data-w="${w}" aria-pressed="false" aria-label="Bell ${w}">${BELL}<b>${w}</b></button>`).join("")}</div>` });
-                kit.layer().appendChild(el);
+                kit.tray().appendChild(el);
                 const sum = el.querySelector(".cx-halo small"), buttons = [...el.querySelectorAll("button")];
                 let chosen = [];
                 buttons.forEach(b => press(b, () => {
@@ -108,7 +108,7 @@ Corruption.extend(kit => {
                 const spots = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, many).map(n => ({ x: 17 + (n % 3) * 33 + (Math.random() - 0.5) * 11, y: 17 + Math.floor(n / 3) * 33 + (Math.random() - 0.5) * 11 }));
                 const el = U.el("div", { class: "rw-piece cx-sky", role: "group", "aria-label": i.name, html: `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${spots.slice(1).map((s, n) => `<line x1="${spots[n].x.toFixed(1)}" y1="${spots[n].y.toFixed(1)}" x2="${s.x.toFixed(1)}" y2="${s.y.toFixed(1)}"/>`).join("")}</svg>
                     ${spots.map((s, n) => `<button type="button" style="left:${s.x.toFixed(1)}%;top:${s.y.toFixed(1)}%;--n:${n}" aria-label="Star ${n + 1}">${STARLIGHT}<b>${n + 1}</b></button>`).join("")}` });
-                kit.layer().appendChild(el);
+                kit.tray().appendChild(el);
                 const stars = [...el.querySelectorAll("button")], lines = [...el.querySelectorAll("line")];
                 let at = 0;
                 const paint = () => { stars.forEach((s, n) => s.classList.toggle("lit", n < at)); lines.forEach((l, n) => l.classList.toggle("lit", n + 1 < at)); };

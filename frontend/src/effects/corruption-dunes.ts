@@ -186,7 +186,7 @@ Corruption.extend(kit => {
                 const order = [];
                 while (order.length < long) { const n = Math.floor(Math.random() * 4); if (n !== order[order.length - 1]) order.push(n); }
                 const el = U.el("div", { class: "rw-piece cd-cartouche", role: "group", "aria-label": i.name, html: `<p aria-live="polite">Watch</p><div>${GLYPHS.map((x, n) => `<button type="button" data-n="${n}" aria-label="${x.name}">${glyph(n)}</button>`).join("")}</div><ol>${order.map(() => "<li></li>").join("")}</ol>` });
-                kit.layer().appendChild(el);
+                kit.tray().appendChild(el);
                 const buttons = [...el.querySelectorAll("button")], dots = [...el.querySelectorAll("li")], head = el.querySelector("p");
                 let at = 0, showing = true;
                 t.timers = [];
@@ -222,7 +222,7 @@ Corruption.extend(kit => {
             begin(t, i) {
                 const abc = "BCDFGHKLMNPRSTVW", word = Array.from({ length: kit.level() >= 4 ? 5 : 4 }, () => U.pick([...abc]));
                 const el = U.el("div", { class: "rw-piece cd-seal-word", role: "status", "aria-label": `${i.name}: type ${word.join(" ")}`, html: `<small>Type to Break the Seal</small><div>${word.map(ch => `<b>${ch}</b>`).join("")}</div>` });
-                kit.layer().appendChild(el);
+                kit.tray().appendChild(el);
                 Object.assign(t, { el, word, at: 0 });
                 note(98, 0.8, 0.1, 0, "sine");
             },

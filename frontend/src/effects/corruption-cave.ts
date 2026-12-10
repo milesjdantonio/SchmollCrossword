@@ -127,6 +127,7 @@ Corruption.extend(kit => {
         valve: {
             begin(t, i) {
                 const need = 720, el = piece("button", "cc-valve", { type: "button", "aria-label": `${i.name}: drag the wheel round to the right, two full turns`, html: WHEEL + `<i class="cc-turned"></i><small>Wind It Round</small>` });
+                kit.tray().appendChild(el);
                 el.style.setProperty("--dur", i.ms + "ms");
                 const spin = el.querySelector(".cc-spin");
                 let done = 0, turned = 0, last: number = null, notch = 0;
@@ -200,6 +201,7 @@ Corruption.extend(kit => {
             begin(t, i) {
                 const faces = shuffle([0, 0, 1, 1, 2, 2]);
                 const el = piece("div", "cc-stones", { role: "group", "aria-label": i.name, html: `<small>Match the Runes</small><div>${faces.map((f, k) => `<button type="button" data-k="${k}" aria-label="Stone ${k + 1}"><span class="cc-face">${rune(f)}</span><span class="cc-back"></span></button>`).join("")}</div>` });
+                kit.tray().appendChild(el);
                 const stones = [...el.querySelectorAll("button")];
                 let open = [], found = 0, wait = true;
                 t.timers = [];
@@ -237,6 +239,7 @@ Corruption.extend(kit => {
         rings: {
             begin(t, i) {
                 const el = piece("div", "cc-lock", { role: "group", "aria-label": i.name, html: LOCK + "<small>Line Up the Cracks</small>" });
+                kit.tray().appendChild(el);
                 const turns = [0, 1, 2].map(() => 1 + Math.floor(Math.random() * 3));
                 const rings = [...el.querySelectorAll(".cc-ring")];
                 const show = () => rings.forEach((r, k) => { r.style.rotate = turns[k] * 90 + "deg"; r.classList.toggle("set", turns[k] % 4 === 0); });

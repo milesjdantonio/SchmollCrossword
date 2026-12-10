@@ -196,7 +196,7 @@ Corruption.extend(kit => {
         seesaw: {
             begin(t, i) {
                 const el = U.el("div", { class: "rw-piece ch-perch", html: `<p>Keep It Level</p><div class="ch-limb">${LOG}<span class="ch-mouse">${DORMOUSE}</span><button type="button" class="ch-stone" role="slider" aria-valuemin="0" aria-valuemax="100" aria-label="${i.name}: slide the stone to balance the dormouse">${STONE}</button></div><span class="ch-pivot">${TOADSTOOL}</span><i class="ch-level"><i></i></i>` });
-                kit.layer().appendChild(el);
+                kit.tray().appendChild(el);
                 const limb = el.querySelector(".ch-limb"), mouse = el.querySelector(".ch-mouse"), stone = el.querySelector(".ch-stone"), bar = el.querySelector(".ch-level i");
                 const half = limb.offsetWidth * 0.42;
                 let at = 0.9, time = 0, held = 0, was = false;      // at: the stone's distance from the middle, 0 to 1
@@ -248,7 +248,7 @@ Corruption.extend(kit => {
                     <svg viewBox="0 0 300 190" preserveAspectRatio="none" aria-hidden="true">${[0, 1, 2].map(n => `<path class="ch-shade" d="${thread(n)}"/><path class="ch-thread" data-n="${n}" d="${thread(n)}"/>`).join("")}</svg>
                     ${letters.map((ch, n) => `<span class="ch-tag" style="left:${x[n] / 3}%">${ch}</span>`).join("")}</div>
                     <div class="ch-knots">${[0, 1, 2].map(n => `<button type="button" data-n="${n}" aria-label="Pull thread end ${n + 1}"></button>`).join("")}</div><span class="ch-spider">${SPIDER}</span>` });
-                kit.layer().appendChild(el);
+                kit.tray().appendChild(el);
                 const answer = ends[mine];
                 let picked = false;
                 el.querySelectorAll("button").forEach(b => b.addEventListener("click", e => {

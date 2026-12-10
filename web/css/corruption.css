@@ -643,3 +643,6 @@ html[data-cw="overdrive"] .rw-omen.co-task .co-title b { color: #f6ff3a; }
 .rw-tray > .rw-piece { pointer-events: auto; }
 html[data-cw] .rw-tray > .rw-piece:not(.co-popups) { position: relative; left: auto; right: auto; top: auto; bottom: auto; translate: none; width: min(100%, 340px); max-width: 100%; }
 .rw-tray > .co-popups { position: absolute; inset: 0; width: auto; pointer-events: none; }
+/* panels of the Great Hollow, Sunken Dunes, Lava Cave and Rift that sit on the tray: sized for the tray, not the board */
+html[data-cw] .rw-tray > .rw-piece.cx-sky { aspect-ratio: 1; height: auto; }
+html[data-cw] .rw-tray > .rw-piece.cc-valve, html[data-cw] .rw-tray > .rw-piece.cc-lock { margin: 0; width: min(80%, 250px); max-width: 250px; }
