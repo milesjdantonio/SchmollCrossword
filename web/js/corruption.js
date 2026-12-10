@@ -398,6 +398,23 @@ const Corruption = (() => {
 
     // ---- the tricks ----
     const layer = () => document.querySelector(".board-wrap");
+    // The tricks whose panel isn't part of the board (a card of fish to count, a window of errors) go on the tray: laid over
+    // the clue lists, beside the board (below it on a phone), so the board stays in plain view while you answer.
+    let trayEl = null;
+    function placeTray() {
+        const puzzle = document.getElementById("puzzle"), clues = puzzle && puzzle.querySelector(".clues");
+        if (!trayEl || !puzzle || !clues) return;
+        const p = puzzle.getBoundingClientRect(), c = clues.getBoundingClientRect(), z = U.zoom();
+        Object.assign(trayEl.style, { left: (c.left - p.left) / z + "px", top: (c.top - p.top) / z + "px", width: c.width / z + "px", height: Math.max(c.height, 260) / z + "px" });
+    }
+    function tray() {
+        const puzzle = document.getElementById("puzzle");
+        if (!trayEl) trayEl = U.el("div", { class: "rw-tray" });
+        if (trayEl.parentNode !== puzzle) puzzle.appendChild(trayEl);
+        placeTray();
+        return trayEl;
+    }
+    addEventListener("resize", () => { if (trayEl && trayEl.childElementCount) placeTray(); });
     const info = kind => T.tricks[kind];
     function cast() {
         const busy = new Set(s.tricks.map(t => info(t.kind).type));
@@ -805,7 +822,7 @@ const Corruption = (() => {
     // a world's own tricks, spells, seeps and ways of stopping a spell, from its own file (js/corruption-<world>.js)
     const KINDS = {}, SPELLS = {}, SEEPS = {}, OMENS = {};
     function extend(make) {
-        const own = make({ end, dismiss, burst, note, say, add, cellAt, layer, looseCells, emptyCells, snapshot, currentEntry, level: () => (s ? s.level : 1) });
+        const own = make({ end, dismiss, burst, note, say, add, cellAt, layer, tray, looseCells, emptyCells, snapshot, currentEntry, level: () => (s ? s.level : 1) });
         for (const [type, k] of Object.entries(own.kinds || {})) { if (BEGIN[type]) throw new Error("two worlds both call something " + type); KINDS[type] = k; BEGIN[type] = k.begin; FINISH[type] = k.finish; }
         for (const [into, from] of [[SPELLS, own.spells], [SEEPS, own.seeps], [OMENS, own.omens]]) for (const [name, v] of Object.entries(from || {})) {
             if (into[name]) throw new Error("two worlds both call something " + name);

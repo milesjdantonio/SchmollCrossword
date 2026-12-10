@@ -116,7 +116,7 @@ Corruption.extend(kit => {
             begin(t, i) {
                 const many = 4 + Math.floor(Math.random() * (kit.level() >= 3 ? 5 : 3));
                 const el = U.el("div", { class: "rw-piece ca-count", role: "group", "aria-label": i.name, html: `<p aria-live="polite">Count the Fish</p><div class="ca-tank"></div><div class="ca-answers"></div>` });
-                kit.layer().appendChild(el);
+                kit.tray().appendChild(el);
                 const tank = el.querySelector(".ca-tank"), answers = el.querySelector(".ca-answers"), head = el.querySelector("p");
                 const lanes = shuffle([0, 1, 2, 3, 4, 5, 6, 7]);
                 for (let n = 0; n < many; n++) {
@@ -189,7 +189,7 @@ Corruption.extend(kit => {
             begin(t, i) {
                 const many = kit.level() >= 3 ? 12 : 9, odd = Math.floor(Math.random() * many);
                 const el = U.el("div", { class: "rw-piece ca-reef", role: "group", "aria-label": i.name, html: `<p>Find the Faker</p><div>${Array.from({ length: many }, (_, n) => `<button type="button" aria-label="Starfish ${n + 1}${n === odd ? ", eyes narrowed" : ""}" style="--d:${(Math.random() * -2).toFixed(2)}s">${STAR(n === odd)}</button>`).join("")}</div>` });
-                kit.layer().appendChild(el);
+                kit.tray().appendChild(el);
                 let picked = false;
                 el.querySelectorAll("button").forEach((b, n) => b.addEventListener("click", e => {
                     e.stopPropagation();
@@ -212,7 +212,7 @@ Corruption.extend(kit => {
             begin(t, i) {
                 borrow(t);
                 const el = U.el("div", { class: "rw-piece ca-floor", html: `<p>It Walks the Other Way</p><div class="ca-sand"><span class="ca-cave"></span>${[[30, 52], [70, 40]].map(([x, y]) => `<span class="ca-urchin" style="left:${x}%;top:${y}%">${URCHIN}</span>`).join("")}<span class="ca-crab">${CRAB}<b>${t.letter}</b></span></div><button type="button" class="ca-pad" aria-label="${i.name}: drag to walk the crab the opposite way, into the cave">Drag Here</button>` });
-                kit.layer().appendChild(el);
+                kit.tray().appendChild(el);
                 const sand = el.querySelector(".ca-sand"), crab = el.querySelector(".ca-crab"), pad = el.querySelector(".ca-pad");
                 // places are shares of the sand: the cave, the urchins, and where the crab starts
                 const home = { x: 0.5, y: 0.14 }, start = { x: 0.5, y: 0.84 }, urchins = [{ x: 0.3, y: 0.52 }, { x: 0.7, y: 0.4 }];

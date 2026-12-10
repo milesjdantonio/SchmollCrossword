@@ -45,7 +45,7 @@ Corruption.extend(kit => {
         const el = U.el("div", { class: "rw-piece " + cls, role: "group", "aria-label": label, html });
         el.addEventListener("click", e => e.stopPropagation());
         el.addEventListener("pointerdown", e => e.stopPropagation());
-        kit.layer().appendChild(el);
+        kit.tray().appendChild(el);
         return el;
     }
     const clock = t => { t.timers = []; return (ms: number, fn) => t.timers.push(setTimeout(fn, ms)); };
@@ -60,7 +60,7 @@ Corruption.extend(kit => {
         popups: {
             begin(t, i) {
                 const el = U.el("div", { class: "rw-piece co-popups", role: "group", "aria-label": i.name });
-                kit.layer().appendChild(el);
+                kit.tray().appendChild(el);
                 const total = kit.level() >= 3 ? 6 : 5, spots = shuffle([[3, 4], [46, 12], [14, 32], [40, 46], [4, 60], [44, 68], [24, 16], [26, 62]]);
                 const later = clock(t), texts = shuffle(ERRORS);
                 let opened = 0, shut = 0;

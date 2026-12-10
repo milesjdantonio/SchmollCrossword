@@ -635,3 +635,11 @@ html[data-cw="overdrive"] .rw-omen.co-task .co-title b { color: #f6ff3a; }
 @keyframes co-time { to { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .co-win, .co-redline, .co-lamps, .co-core, .co-wires, .co-task, .co-core button.co-hit { animation: none; } }
 @media (max-width: 700px) { .co-win { width: 58%; } .co-lamps div { grid-template-columns: repeat(3, 48px); } .co-lamps div button { height: 48px; } .co-temp { height: 108px; } }
+
+/* the tray: a trick's panel laid over the clue lists beside the board (corruption.js tray) */
+#puzzle:has(> .rw-tray) { position: relative; }
+.rw-tray { position: absolute; z-index: 44; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px; pointer-events: none; }
+.rw-tray:empty { display: none; }
+.rw-tray > .rw-piece { pointer-events: auto; }
+html[data-cw] .rw-tray > .rw-piece:not(.co-popups) { position: relative; left: auto; right: auto; top: auto; bottom: auto; translate: none; width: min(100%, 340px); max-width: 100%; }
+.rw-tray > .co-popups { position: absolute; inset: 0; width: auto; pointer-events: none; }
