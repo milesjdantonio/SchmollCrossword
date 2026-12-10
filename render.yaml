@@ -41,8 +41,12 @@ services:
         sync: false
       - key: SPRING_MAIL_PASSWORD
         sync: false
+      - key: SPRING_MAIL_PORT
+        sync: false           # only if the mail server isn't on 587
       - key: REPORT_EMAIL_TO
         sync: false
+      - key: REPORT_EMAIL_FROM
+        sync: false           # optional: the sender address, if the mail server needs a specific one
 
   - type: web
     name: schmoll-crossword
