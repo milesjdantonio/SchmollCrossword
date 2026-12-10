@@ -1,6 +1,7 @@
 package com.crossword;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -187,5 +188,16 @@ class CampaignTest {
         assertEquals("garden-3-v2.json", PuzzleStore.variantFile(file, 2).getFileName().toString());
         assertEquals("garden-5-p3-v1.json", PuzzleStore.variantFile(PuzzleStore.phaseFile(folder, garden, 3), 1).getFileName().toString());
         assertEquals(List.of(file, PuzzleStore.variantFile(file, 1)), PuzzleStore.earlierVariants(file, 2));
+    }
+
+    // Hardcore asks for the harder pool; a level with none of its own (the secret world's) gets the normal puzzle
+    @Test
+    void hardcoreUsesTheHarderPoolWhereThereIsOne() throws IOException {
+        String standard = controller.campaign("garden", 3, false, 1, 4);
+        String hard = controller.campaign("garden", 3, false, 1, 4, "hardcore");
+        assertNotEquals(standard, hard);
+        assertEquals(hard, controller.campaign("garden", 3, false, 1, 4, "hardcore"));
+        assertEquals(controller.campaign("rift", 1, false, 1, 4), controller.campaign("rift", 1, false, 1, 4, "hardcore"), "the rift has no harder pool");
+        assertEquals(standard, controller.campaign("garden", 3, false, 1, 4, "anything else"));
     }
 }
