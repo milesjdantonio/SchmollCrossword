@@ -546,3 +546,43 @@ From the quiet-machine run above (budget p95 <= 20, p99 <= 33, 0 long tasks), no
 - **Stats scroll:** worst 234-242 ms, p99 42-50, 0 long tasks. Cause not looked at.
 - **Island** idle and mouse: p95 25 (75 fps), just over; **home idle** first load: 1 long task (worst about 1.8 s, load cost).
 - Not re-timed in a browser: the Collection and Gallery chunking (the quiet-run numbers above are after both, so Collection tabs barely moved; Everbook tabs 276 to 225 ms).
+
+## Long boss-fight recording (frontend/scripts/long-fight.mjs, rain, a letter every 2 s)
+
+```
+
+### 5 minutes (rain)
+{"min":0.5,"elements":1378,"canvases":21,"intervals":5,"listeners":72,"heapMB":13.7,"fight":true,"phase":1}
+{"min":1,"elements":1477,"canvases":21,"intervals":5,"listeners":72,"heapMB":14.5,"fight":true,"phase":1}
+{"min":1.5,"elements":1561,"canvases":21,"intervals":5,"listeners":72,"heapMB":19,"fight":true,"phase":1}
+{"min":2,"elements":1602,"canvases":22,"intervals":5,"listeners":76,"heapMB":21.3,"fight":true,"phase":1}
+{"min":2.6,"elements":1521,"canvases":22,"intervals":5,"listeners":76,"heapMB":19,"fight":true,"phase":1}
+{"min":3.1,"elements":1482,"canvases":22,"intervals":5,"listeners":76,"heapMB":20.1,"fight":true,"phase":1}
+{"min":3.6,"elements":1595,"canvases":22,"intervals":5,"listeners":76,"heapMB":18.1,"fight":true,"phase":1}
+{"min":4.1,"elements":1595,"canvases":22,"intervals":5,"listeners":76,"heapMB":22.6,"fight":true,"phase":1}
+{"min":4.6,"elements":1589,"canvases":22,"intervals":5,"listeners":76,"heapMB":17.3,"fight":true,"phase":1}
+{"min":5.1,"elements":1531,"canvases":22,"intervals":5,"listeners":76,"heapMB":20.8,"fight":true,"phase":1}
+SUMMARY rain 5 min, 10 samples, 0 restarts: elements 1477 -> 1531, canvases 21 -> 22, intervals 5 -> 5, listeners 72 -> 76, heap 14.5 -> 20.8 MB (second sample -> last)
+### 10 minutes (rain)
+{"min":0.5,"elements":1364,"canvases":21,"intervals":5,"listeners":71,"heapMB":15.6,"fight":true,"phase":1}
+{"min":1,"elements":1427,"canvases":21,"intervals":5,"listeners":72,"heapMB":13.4,"fight":true,"phase":1}
+{"min":1.5,"elements":1518,"canvases":21,"intervals":5,"listeners":72,"heapMB":13.7,"fight":true,"phase":1}
+{"min":2,"elements":1565,"canvases":22,"intervals":5,"listeners":76,"heapMB":21.3,"fight":true,"phase":1}
+{"min":2.6,"elements":1569,"canvases":22,"intervals":5,"listeners":76,"heapMB":18.4,"fight":true,"phase":1}
+{"min":3.1,"elements":1573,"canvases":22,"intervals":5,"listeners":76,"heapMB":21,"fight":true,"phase":1}
+{"min":3.6,"elements":1569,"canvases":22,"intervals":5,"listeners":76,"heapMB":20.6,"fight":true,"phase":1}
+{"min":4.1,"elements":1547,"canvases":22,"intervals":5,"listeners":76,"heapMB":21.8,"fight":true,"phase":1}
+{"min":4.6,"elements":1569,"canvases":22,"intervals":5,"listeners":76,"heapMB":22.8,"fight":true,"phase":1}
+{"min":5.1,"elements":1569,"canvases":22,"intervals":5,"listeners":76,"heapMB":18.5,"fight":true,"phase":1}
+{"min":5.6,"elements":1569,"canvases":22,"intervals":5,"listeners":76,"heapMB":21.2,"fight":true,"phase":1}
+{"min":6.1,"elements":1529,"canvases":22,"intervals":5,"listeners":76,"heapMB":22.7,"fight":true,"phase":1}
+{"min":6.8,"elements":2163,"canvases":27,"intervals":5,"listeners":77,"heapMB":18.5,"fight":true,"phase":1}
+{"min":7.3,"elements":2220,"canvases":27,"intervals":5,"listeners":77,"heapMB":18.4,"fight":true,"phase":1}
+{"min":7.8,"elements":2286,"canvases":27,"intervals":5,"listeners":77,"heapMB":19.8,"fight":true,"phase":1}
+{"min":8.4,"elements":2430,"canvases":27,"intervals":5,"listeners":77,"heapMB":20.1,"fight":true,"phase":1}
+{"min":8.9,"elements":2428,"canvases":27,"intervals":5,"listeners":77,"heapMB":18.4,"fight":true,"phase":1}
+{"min":9.4,"elements":2428,"canvases":27,"intervals":5,"listeners":77,"heapMB":18.3,"fight":true,"phase":1}
+{"min":9.9,"elements":2390,"canvases":27,"intervals":5,"listeners":77,"heapMB":20.4,"fight":true,"phase":1}
+{"min":10.4,"elements":2376,"canvases":27,"intervals":5,"listeners":77,"heapMB":20.7,"fight":true,"phase":1}
+SUMMARY rain 10 min, 20 samples, 1 restarts: elements 1427 -> 2376, canvases 21 -> 27, intervals 5 -> 5, listeners 72 -> 77, heap 13.4 -> 20.7 MB (second sample -> last)
+```
