@@ -3,6 +3,21 @@
 Update this file with everything you have to do and every time you complete something, check it off. It will be
 deleted after everything is done.
 
+## Where to pick up (coordinator, saved 2026-12-10 for Tuesday)
+
+Goal the user set: finish everything so only three things are left: the final review, the Render dashboard setup, and the merge to `main`.
+Only `main` and `major-update` remain as branches when that is done.
+
+- Everything is merged into `claude/frontend-rewrite` (sessions' branches `claude/boss-ultimates`, `claude/ux-pass`, `claude/corruption` are fully merged at each check).
+- Last full test run: commit `f2bb9f45` (modes, repeating ultimates, checkpoint panel): node, tsc, vitest (450) and mvn all passed. Results are saved in `target/testrun/` (git-ignored; `run.sh` reruns all four in the background). Run it again on the final merged state before moving `major-update`.
+- Each session wrote its own "Where to pick up" section: miles-0a and miles-c2 in `PERF_PLAN.md`, miles-0b in `REVIEW.md`. Read those first.
+- The user's list (2026-12-09 evening) and where each stands: Atlas zoom and the Zoom-setting cut-off (fixed, verified at 100/80/60%); boss screen fit (not verified); How to Play Ultimates (done); repeating, stronger ultimates (done, unit-tested; browser recheck queued); Standard and Hardcore modes, the mode menu before the hero menu, Reset Campaign after a finish, 13 new achievements (done; the mode menu is browser-checked, the reset and repeated-ultimate checks are queued); black lines on Everbook text (none found; a mirrored-digit bug was fixed); Everbook boss page (reorganised); corruption panels off the board (done; the Lava Cave drips and Rift feather moved; tap-by-touch check not done); board no longer moves aside for secret bosses (done); Return to Main Menu removed inside a world (done); seahorse turned (done); combo rule 2 s per step capped at 10 s (done); page and world switching lag (in progress: style recalc of ~2000 elements on html custom property or data-view changes).
+- Still open for Claude: the ultimates video (`showreel/ultimates.mp4`, not made yet), the rift reveal length in `showreel/cutscenes.mp4` (about 1 s, probably cut short), typing p95 target of 30 ms (66-81 ms measured), Home startup long tasks, Everbook/Collection tab style cost, removing the dead `placeAside` code in `web/js/worlds.js`.
+- Final steps (mine): merge the last pushes, run the full tests, fast-forward `major-update` to `claude/frontend-rewrite` and push, remove the extra branches and worktrees (note the last commits of `frontend-rewrite` (old local, 1,129 commits), `browser-chatgpt-prototype` and `daily-server-prototype` first: they hold unmerged work), write the Render dashboard checklist (variables, plan, disk, first-deploy checks), then hand over.
+- The user's own steps: watch `showreel/cutscenes.mp4` and `showreel/ultimates.mp4`; playtest the combo rule and the two campaign modes; the final review of REVIEW.md; Render dashboard setup; merge to `main`. Daily email needs SPRING_MAIL_HOST, SPRING_MAIL_USERNAME, SPRING_MAIL_PASSWORD, REPORT_EMAIL_TO; Google sign-in needs the Supabase and Google accounts (steps in REVIEW.md) and SUPABASE_URL and SUPABASE_ANON_KEY.
+- Servers started for the user's review (stop them when they are done): Java on 8095 and the new frontend on http://localhost:5300; both outlive the session. `powershell -NoProfile -File tools/stop-server.ps1 -List` to see them; stop only your own.
+- The user deleted the three showreel videos on 2026-12-09. REVIEW.md in the main checkout may hold the user's own ticks: never overwrite it; commit it before merging.
+
 ## Remaining (audit of this file, 2026-12-09: everything not yet done or not yet verified, one line each)
 
 The boxes below that are still `[ ]` are listed here, plus things marked done that were only built or measured, never seen or heard.
