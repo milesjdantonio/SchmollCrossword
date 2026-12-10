@@ -723,3 +723,47 @@ Frames to look at before merging: unattended\screens\ (and unattended\leave\).
 - The phone Collection fix (web/css/quests.css: tab row and rarity row keep their height, no overlap with the All/Owned chips) is
   committed but was not re-checked in the browser; look at collection-p.png from `node frontend/scripts/screens.mjs`.
 - Island frame cost: not re-measured after the Atlas changes (the earlier quiet budget run had home, atlas and island on budget).
+
+## Where to pick up (miles-0b, Tuesday)
+
+Branch `claude/ux-pass` (worktree `C:\Users\miles\dev\SchmollCrossword-ux`), pushed. Scripts: `frontend/scripts/ux-tools/` (see its README).
+Captures are in `C:\Users\miles\AppData\Local\Temp\claude\s\556118205712\scratchpad\` (a temp folder: may be gone; every script can remake its set).
+
+### Done
+- Friends removal both sides; Return to Atlas (main-menu button gone inside a world); How to Play "Ultimates"; Atlantis seahorse turned; boss page sticky header and sections.
+- Atlas zoom under the Zoom setting: checked at 100/80/60% (`zc3/`): map scene 956 / 1038 / 1120 px wide, matching the card's left edge, canvas matches.
+- Corruption panels on `kit.tray()`: desktop 1366x768 Overdrive and Atlantis 0% of the board (`cs2/`); phone <=700px the tray sits above the clue bar and scrolls into view (`cp2/`, all six worlds 0% for tray panels).
+- Cave lava drips fall under the board: 0% (was 76%). Rift feather 13% wide on phones: 4% of board (was 16%) (`cp3/`).
+- Everbook Pages tab: page tiles shared the class `eb-leaf` with the turning page, so their digits were mirrored; now `eb-pgtile`.
+- All 7 Everbook tabs, light and dark, dsf 2 (`eb/`): no black line on text seen (looked at Pages light and Help dark only; check the other 12).
+- Boss fight card sized to fit 1366x768 and 1280x720 (`web/css/play.css`): committed, NOT re-measured after the change.
+- Cutscene video: `showreel/cutscenes.mp4` (99 MB) + `cutscenes-contents.txt`, copied into the main checkout's `showreel\`.
+- Phone touch pass at 390x667 of the main screens (earlier, `touchpass.mjs`): no bugs found.
+
+### Half-done
+- Tap-by-touch of trick targets: ran once (`tt/run.log`, script `touchtray.mjs`). The tapped point is the piece's centre. Reachable: overdrive lamps/redline/wires, atlantis count/reef, cave valve, rift choir/whisper/feather, one dunes furrow. Needs a look:
+  - cave `cc-stones` at y=-96: in the tray but scrolled above the screen when it arrived (`web/js/corruption.js` `tray()`: the scroll-into-view only runs when the tray was empty).
+  - dunes `cd-furrow` centres hit the board's `span.cell`, not the furrow (5 of 6): check whether a finger can drag it (`web/js/corruption-dunes.js`).
+  - hollow `ch-fox` (x=403) and dunes `cd-cobra` (y=924) were off screen or still moving: re-test after scrolling.
+  - cave `cc-drips` "unreachable" is the container (pointer-events none by design); test the `.cc-bucket` drag instead.
+  - Most pieces need several taps or a drag, so "gone after tap: false" is not itself a failure.
+- Atlas: wheel/pinch/button/touch zoom behaviour and frame cost not checked in a browser; keyboard focus order, Escape and Return to Atlas on every screen not reviewed.
+- `frontend/src/test/effects.test.ts` "runs the corruption levels the same" fails (98 actions, needs > 2000, 0 errors), already at 6afa467d (c2's merge). Other 449 passed (before 52df804d's last pull).
+
+### Not run yet
+- Rift reveal length: `cutscenes-contents.txt` has "Secret reveal: rift" at 5:14 and overdrive at 5:15, so about 1 s: probably cut short. Look at 5:14 in the video, then `cutscenevideo.mjs`.
+- Black lines (Atlas, Home, Everbook, campaign, level, Collection at 1366/1920, dsf 1.25/2): `node linesshots.mjs <dir>` (last run died with `Error: lock`; the first `ln/` set used a wrong seed, ignore it). `lines.py` mostly flags design borders: judge by eye.
+- `node scripts/screens.mjs scratchpad/screens2` to confirm the phone Collection no longer overlaps (fix db6f1ed2).
+- `node scripts/budget.mjs` island frame cost.
+- Home startup: `homehitch.mjs` 5 runs against 190/180/105/416 ms. Earlier profile (`homeprof4.mjs`): mostly native canvas (~250 ms) and layout from `fitBar` (~104 ms); nothing changed yet.
+
+### Other notes
+- Old `showreel/` videos: deleting them was refused by the safety check (ability-video.mp4 834 MB, secret-world-reveals.mp4 53 MB, supercharged-glitch.mp4 73 MB): the user deletes them. A new ability-only video was not cheap (old recorder: 270 clips, 78 min).
+- The main menu bar must not really glitch (decision); its `count-glitch` segment animation is contained.
+
+### Next 5 steps
+1. Fix or confirm the touch findings (stones off screen, dunes furrow hit test, fox/cobra), then rerun `touchtray.mjs`.
+2. Run `linesshots.mjs`, look at the frames, fix the black lines at their cause.
+3. Check the rift reveal at 5:14 and re-record if cut short; copy to the main checkout again.
+4. `bossfit.mjs` (boss card at 1366x768, 1280x720, 1920x1080) and `screens.mjs` (phone Collection).
+5. Atlas zoom feel/frame cost and keyboard/Escape review; then `budget.mjs`, the Home startup runs, and the effects test (with c2).
