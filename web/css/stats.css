@@ -244,3 +244,6 @@
     .st-week { grid-template-columns: repeat(7, 22px); }
     .st-day { height: 22px; }
 }
+
+/* long lists of cards: what is off screen isn't laid out or painted until it scrolls near */
+.st-world, .st-past { content-visibility: auto; contain-intrinsic-size: auto 120px; }
