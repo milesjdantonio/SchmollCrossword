@@ -13,6 +13,7 @@ deleted after everything is done.
   - Thunderhead's Umbrella move: the user picked **a real umbrella that swings open in front of the boss; the ability visibly bounces off it with a splash**. Drop the large text on the left saying it blocks.
   - In general: the left column of a boss fight must never need scrolling, however many effects are running (proposed: effects as small icon chips with timers in a fixed space, full text on hover or tap).
   - Every message that appears over a boss fight (warnings, notices, banners, tips, companion bubbles): check each one against what the code really does, and make each one removable with a click. Where it says to click something, check that clicking it works.
+  - **Atlas and the Zoom setting, still broken** (the user, on localhost, with the earlier fix in place): the icons and the whole map jumble when the setting is moved either way. Reproduce it by moving the slider (with the Atlas open, and then opening it) in a real window at their size; the old check only loaded at fixed values.
 
 Goal the user set: finish everything so only three things are left: the final review, the Render dashboard setup, and the merge to `main`.
 Only `main` and `major-update` remain as branches when that is done.
