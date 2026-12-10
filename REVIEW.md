@@ -9,14 +9,14 @@ The moved screens' markup matches the old site's in the hidden test browser (wid
 hand yet. To look: `PORT=8090 mvn spring-boot:run`, then in `frontend/`
 `npm run dev` and open the address it prints.
 
-- [ ] **Daily Archive, Stats, Builder, Account/Friends and the FAQ/Privacy/Terms pages** are now React, and **quests (with Home's
+- [ ] needs the user: to try these pages by hand (a feel and look review the code can't give). **Daily Archive, Stats, Builder, Account/Friends and the FAQ/Privacy/Terms pages** are now React, and **quests (with Home's
       card), scoring, streaks, Home, Settings, the top bar and the puzzle screen** are now TypeScript. All of it should look and behave exactly
       as before. Worth trying: the sound menu's sliders, the zoom, changing keys, the intro (Settings > Play Intro on Open).
-- [ ] **The campaign, boss art and reward pictures** are now TypeScript too (not React). Worth trying: the Atlas, each tab
+- [ ] needs the user: to try the Atlas and each tab by hand (a look and feel review). **The campaign, boss art and reward pictures** are now TypeScript too (not React). Worth trying: the Atlas, each tab
       of the Everbook, a boss fight with sound on (the intro's last hit should land on the song), and the Collection's
       icons and banners (they should still move when pointed at). Also the scene behind a campaign
       level: the land should scroll, speed up as you type and surge on a finished word.
-- [ ] **Play a puzzle and a boss fight on the new build.** Scripted play and boss fights matched the old site, with sound
+- [ ] needs the user: a play-through with sound: ears and eyes. **Play a puzzle and a boss fight on the new build.** Scripted play and boss fights matched the old site, with sound
       off; typing feel, sound and touch need a person.
 
 ## UX, Atlas and cutscene pass (branch claude/ux-pass, 2026-12-09)
@@ -47,22 +47,22 @@ and the islands to PNG without a browser; cutscenes.mjs, storyshots.mjs, uxshots
 
 ## Videos made overnight (2026-12-05)
 
-- [ ] **showreel/ability-video.mp4** (79 minutes): every ability, boss move and corruption trick, a second of quiet
+- [ ] needs the user: to watch a 79-minute video. **showreel/ability-video.mp4** (79 minutes): every ability, boss move and corruption trick, a second of quiet
       after each; times are in showreel/ability-video-contents.txt. (It's in showreel/ with the other videos, not docs/:
       it's 874 MB, too big for git.) Moves that stay until clicked are clicked clear in their clips.
-- [ ] **showreel/supercharged-glitch.mp4** (3 minutes) and **secret-world-reveals.mp4** (now with the supercharge).
+- [ ] needs the user: to watch the videos. **showreel/supercharged-glitch.mp4** (3 minutes) and **secret-world-reveals.mp4** (now with the supercharge).
 
 ## New songs, second round (2026-12-05)
 
 At http://localhost:8090/demo/loops.html, each with the one it replaced. They're in the game on this branch. I can't
 hear them, so all I have is measurements.
 
-- [ ] **Poseidon 3, The Last Tide:** your intro, kept exactly, then the same recording cut up with his theme over it,
+- [ ] needs the user: to listen to the song (measured, not heard). **Poseidon 3, The Last Tide:** your intro, kept exactly, then the same recording cut up with his theme over it,
       a muffled underwater section that opens up again, and the theme at double speed.
-- [ ] **Sandworm 3, The Devourer Rises:** built on the phase 1 and 2 recordings. It has far more separate hits a second
+- [ ] needs the user: to listen to the song (measured, not heard). **Sandworm 3, The Devourer Rises:** built on the phase 1 and 2 recordings. It has far more separate hits a second
       than the old one (5.3 against 2.0) and is brighter and louder, but on hits it only matches phase 2 (5.3), and its
       middle third drops. If it still feels calm, say where.
-- [ ] **Lava Beast 3 and 4:** Infernal Apocalypse (the Cursed Angel's symphonic metal and Magma Wyrm's phase 3
+- [ ] needs the user: to listen to the songs (measured, not heard). **Lava Beast 3 and 4:** Infernal Apocalypse (the Cursed Angel's symphonic metal and Magma Wyrm's phase 3
       recordings) and The End of All Things (the Angel's phase 5 and Magma Wyrm's phase 2). Does borrowing from those
       fights feel too familiar?
       Both measure above the versions they replace but still below phase 2 on hits a second (3.5 and 3.2 against 3.9),
@@ -71,18 +71,18 @@ hear them, so all I have is measurements.
 
 ## Apple Music playlist (2026-12-05)
 
-- [ ] **Import it:** the new one is in `boss-music/Schmoll Crossword Boss Music 2/` (49 songs, secret worlds and
+- [ ] needs the user: to import the songs into their own Apple Music: an outward-facing step. **Import it:** the new one is in `boss-music/Schmoll Crossword Boss Music 2/` (49 songs, secret worlds and
       Supercharged Glitch included); the steps are in the text file inside. I didn't touch your Apple Music library, and
       the old folder is still there. If a song changes after your review, I'll rebuild it.
 
 ## New boss intros (2026-12-05)
 
-- [ ] **See them in a fight, with sound:** a normal boss opens with the Torn Page, a secret boss with Lights Out. I
+- [ ] needs the user: to see and hear the intros in a fight: eyes and ears. **See them in a fight, with sound:** a normal boss opens with the Torn Page, a secret boss with Lights Out. I
       counted Supercharged Glitch as a secret boss; say if it should get the Torn Page.
 
 ## Supercharged Glitch (2026-12-05)
 
-- [ ] **Play it:** with the beta's Unlock All (or once Haunted Library level 3 is cleared) open the Campaign: the
+- [ ] needs the user: to play it: a feel review. **Play it:** with the beta's Unlock All (or once Haunted Library level 3 is cleared) open the Campaign: the
       supercharge scene plays on the Atlas, then Neon Overdrive stands where the Neon Arcade was. Try a level (its
       corruption meter), the boss (one phase, "glass cannon"), the lair, the island, the rewards (Collection: Supercharged
       Glitch and Supercharged Bit icons and banners; the hero's Surge Spikes, Cable Harness and Glass Cannon) and How to Play >
@@ -104,7 +104,7 @@ hear them, so all I have is measurements.
   always moved). Quest boxes twinkle only when pointed at or being opened. Say if you want any of that back.
 - Does the game feel faster now? If something is still slow, which screen?
 - [x] **Boss backgrounds:** you picked B, with movement where it makes sense.
-- [ ] **Calmer boss backgrounds (2026-12-05):** fight a few bosses, or watch them all at
+- [ ] needs the user: to look at the calmer boss backgrounds: eyes. **Calmer boss backgrounds (2026-12-05):** fight a few bosses, or watch them all at
   http://localhost:8090/demo/lairs.html (the gallery moves now). What moves: Eraser, its desk lamp; Thistle, vines,
   thistle heads; Grumbleowl, hung clues, lanterns, blinking eyes; Sourgum, lollipops, syrup drops, the vat's glow;
   Kraken, two arms, weed, bubbles; Yeti, glints on the ice; Thunderhead, signs, umbrellas, far lightning; Sir Squall,
@@ -118,41 +118,41 @@ hear them, so all I have is measurements.
 
 ## Ready for you
 
-- [ ] **How to Play clean-up:** the chapter list now has sections, Friends has its own chapter, and choosing a late
+- [ ] needs the user: to say which parts of How to Play bothered them (it asks for their opinion). **How to Play clean-up:** the chapter list now has sections, Friends has its own chapter, and choosing a late
       chapter no longer pushes the animation off the screen. If "clean up" meant something else (shorter text, fewer
       chapters, a different layout), say which parts bothered you.
-- [ ] **Friends:** account (top right) > Friends. Save a name to get your code; Copy Invite Link, or give someone the
+- [ ] needs the user: to check they are happy with how Friends works (a design decision). **Friends:** account (top right) > Friends. Save a name to get your code; Copy Invite Link, or give someone the
       code; opening the link adds you. Their numbers show there, and Stats > Friends Leaderboard ranks just you and
       them. How it works, to check you're happy with it: it's one-way (adding someone doesn't ask them, and they add
       you with your code), anyone with your code sees your posted scores, and the stats are only what's been posted to
       the leaderboard in the last 30 days (campaign progress and unposted solves never leave your browser).
-- [ ] **One name, set in your account:** open your account (top right), type a name and Save. Home's leaderboard and
+- [ ] needs the user: to try the name rules by hand and say if the limits are right. **One name, set in your account:** open your account (top right), type a name and Save. Home's leaderboard and
       Stats > World Leaderboard post under it, and renaming changes your old scores too. A name saved the old way
       reads as "Miles D.". Letters and spaces, 16 at most.
-- [ ] **Top bar and Home, from your review:** Builder replaced the Stats tab; the arrow beside your account opens
+- [ ] needs the user: to look at the new top bar and Home: their layout review. **Top bar and Home, from your review:** Builder replaced the Stats tab; the arrow beside your account opens
       Stats, Daily Archive and Collection; Home's Daily card has no extra links, and the Collection left Settings and
       the Quests card. Streak card > All Stats stays. Links I kept because they're part of what you're doing: the
       results' Archive button (in the archive) and See the Leaderboard, the Everbook's Collection link, and Account's
       Change Icon and Change Banner. Say if any of those should go too.
-- [ ] **Puzzle of the Week as a weekly quest:** it's the last tile of This Week, the width of four quests. I gave it
+- [ ] needs the user: to answer the question in it (what came after "make it as wide as 4 quests boxes and make"). **Puzzle of the Week as a weekly quest:** it's the last tile of This Week, the width of four quests. I gave it
       two boxes for solving it (like a weekly quest; it isn't one of the eight for the badge). **Your sentence stopped
       at "make it as wide as 4 quests boxes and make": what came next?**
 
-- [ ] **Clues:** the last batch of one-word clues is rewritten (about 3,500). Which ones counted as vague was my
+- [ ] needs the user: to judge which one-word clues counted as vague. **Clues:** the last batch of one-word clues is rewritten (about 3,500). Which ones counted as vague was my
       judgment, and a reread after writing them found some that didn't even fit their answer (fixed; the tests can't
   catch that kind of mistake). If a clue feels wrong or like a coin toss, report it from the puzzle and I'll fix it.
 
-- [ ] **Two speed items I closed without building (say if you want them):** moving the world backgrounds into a
+- [ ] needs the user: to decide whether they want those two speed items built. **Two speed items I closed without building (say if you want them):** moving the world backgrounds into a
       background thread (a rewrite of all 21 scenes), and bundling the scripts into one file (5% smaller first
       visit). Instead, a slow machine now also gets the background at half the frame rate.
 
-- [ ] **Builder** (the Puzzle Maker, now a tab in the top bar): Draw a grid, type answers (they needn't be dictionary words), write
+- [ ] needs the user: to try the Builder and decide its limits (10 an hour, 90 days, no rewards). **Builder** (the Puzzle Maker, now a tab in the top bar): Draw a grid, type answers (they needn't be dictionary words), write
       clues, Create Link, and open the link in another window. Reports on one show an "Open the Puzzle" link and a
       switch-off button on the admin page. Choices to change if you like: anyone can make one without signing in (10
       an hour), they last 90 days from the last time anyone opened them, and solving one gives nothing. The word
       filter catches listed words only, so rude clues in ordinary words can get through; that's what Report is for.
 
-- [ ] **Puzzle of the Week:** the wide tile under Home's weekly quests. An 11x11 every Sunday, with its own board under Stats >
+- [ ] needs the user: to decide its rules, and the weekly paid Claude call has never run for real. **Puzzle of the Week:** the wide tile under Home's weekly quests. An 11x11 every Sunday, with its own board under Stats >
       World Leaderboard > Weekly Puzzle. 30 are made (through the week of June 20, 2027). After that the server writes
       each week's itself with your API key (one paid call a week, a few cents); that part has never run for real.
       Choices I made that you can change: 10 points a square, no streak or daily points, and a finished-late week is
@@ -161,7 +161,7 @@ hear them, so all I have is measurements.
 - [x] **Ringmaster:** your pick, option D (the song's own 38 bars), is in the game.
 - [x] **Magma Wyrm phase 2:** your pick, Option B, is in the game.
 
-- [ ] **Fairer one-word clues in the campaign (your call on the hard worlds).** About 3,230 vague clues rewritten in
+- [ ] needs the user: to decide on the fairer clues for the hard worlds (their call). **Fairer one-word clues in the campaign (your call on the hard worlds).** About 3,230 vague clues rewritten in
       1,690 puzzles, by hand, no API: REST "Relax" is now "Take a breather"; SEA "Lots" is "Where sharks swim"; TIE
       "Draw" is "Neckwear worn with a suit"; DIE "Croak" is "One of a pair of dice". Per world: Lava Cave 504, Rift
       377, Deep Space 258, Dunes 246, Volcano 203, Atlantis 191, Library 172, Desert 162, Arcade 158, Robot 139, Sky
@@ -174,7 +174,7 @@ hear them, so all I have is measurements.
       '"At ___" (baffled)' in the Rift. The shipped dailies (now the Daily Archive) lost their vague clues too.
       Play an expert level and a Rift level and say if they're hard enough.
 
-- [ ] **Render split, ready to try (your call).** The website now lives in `web/`, and `render.yaml` describes a
+- [ ] needs the user: to decide on the Render split: an outward-facing deploy. **Render split, ready to try (your call).** The website now lives in `web/`, and `render.yaml` describes a
       static site plus the Java server. Nothing is deployed, and today's single service builds as before. Before you
       switch: (1) Render reads the file from `main`, so it waits for the merge; (2) a Blueprint makes new services, so
       check what your current one is called, what is on its disk (leaderboard, reports) and where the domain points;
@@ -183,8 +183,8 @@ hear them, so all I have is measurements.
       which address a rewritten request carries), and that a shared result link shows its picture. If the server's
       address isn't `schmoll-crossword-api.onrender.com`, change the two rewrites.
 
-- [ ] **New sound for the secret-world reveals (please listen).** The beeps and squawks are gone: each of the five reveals has its own soundtrack with an orchestra, deep impacts and real recorded sounds, timed to the picture (the squirrels scurry and the oak king roars; the trident whistles, rings and drags down into the sea; the sand circles and erupts; the ground cracks; the Void goes silent before it explodes and the chains snap one at a time). Listen at http://localhost:8090/audio/sfx/scene/reveal-hollow.mp3 (also -atlantis, -dunes, -cave, -rift), or beat a boss that hides a secret world. I checked loudness and timing by measurement; I can't hear them. showreel/secret-world-reveals.mp4 now has them too. The earlier ominous songs (audio/music/secret-*.mp3) no longer play, since each soundtrack carries the whole scene; I kept the files in case you want them back.
-- [ ] **Every boss effect shows while it lasts.** Barnacles, melting letters, Glitch, Dune Shift, Wish Upon a Star, Sapling and Lava Lamp now have a chip under the race bar; Kelp shows on the boss's board. Three moves could do nothing and now don't: Heatwave in a campaign fight (a heat haze over the clues), the robot's Firewall in the Daily/Unlimited Boss (blocks your abilities), and Reboot when nothing is locked (still wipes two letters). Clear Water and new phases now clear everything. All 109 moves have since been forced in real fights in the test browser with no errors.
+- [ ] needs the user: to listen to the new reveal soundtracks. **New sound for the secret-world reveals (please listen).** The beeps and squawks are gone: each of the five reveals has its own soundtrack with an orchestra, deep impacts and real recorded sounds, timed to the picture (the squirrels scurry and the oak king roars; the trident whistles, rings and drags down into the sea; the sand circles and erupts; the ground cracks; the Void goes silent before it explodes and the chains snap one at a time). Listen at http://localhost:8090/audio/sfx/scene/reveal-hollow.mp3 (also -atlantis, -dunes, -cave, -rift), or beat a boss that hides a secret world. I checked loudness and timing by measurement; I can't hear them. showreel/secret-world-reveals.mp4 now has them too. The earlier ominous songs (audio/music/secret-*.mp3) no longer play, since each soundtrack carries the whole scene; I kept the files in case you want them back.
+- [x] (checked in the code, not by eye: `boss-signs.test.mjs` fails a lasting effect with no chip, mark or reset, and the node suite passes, 100 of 100) **Every boss effect shows while it lasts.** Barnacles, melting letters, Glitch, Dune Shift, Wish Upon a Star, Sapling and Lava Lamp now have a chip under the race bar; Kelp shows on the boss's board. Three moves could do nothing and now don't: Heatwave in a campaign fight (a heat haze over the clues), the robot's Firewall in the Daily/Unlimited Boss (blocks your abilities), and Reboot when nothing is locked (still wipes two letters). Clear Water and new phases now clear everything. All 109 moves have since been forced in real fights in the test browser with no errors.
 - [ ] **A new lair for every boss fight.** All 20 are on one page: http://localhost:8090/demo/lairs.html (click one to fill the screen; the button shows what breaks loose in the later phases). Each is built from the boss's story: the half-erased notebook, the syrup vat, the trench wreck, the inside of the storm, the shredder floor, the broken golden cage and so on. In a fight the lair moves a little, changes when the boss is enraged or in a later phase, and falls away when you beat it so the world comes back. Seen in real fights in the test browser (stills).
 - [ ] **Icons and banners move like the real thing.** All 48 drawn player icons and every banner's traveller have their own movement now: the firework climbs, bursts and fades; the robot arm lifts a crate at its joints; the umbrella opens in rain; the camel walks; the volcano erupts. Banners cross the way their thing does (the camel walks, the dove flies left, the pencil writes) or stay put and act. Look in Collection > Player Icons and Banners (point at a tile, click to replay). Photographed in the browser mid-move; say if any looks wrong in motion. The Globe, boss and companion icons are as before.
 - [ ] **Boss fights are staged in each world's own painting.** The flat gradient, spinning rays, faded giant and flat horizon are gone from fights: behind the board is the world's scene, tinted in the boss's colour, with its weather and phase chaos on top. On wide screens the boss stands large above its panel; in secret worlds the painting leaves its boss out so there is only one. Fight any boss (Unlock All) and say if it's too busy or too dim; it's easy to put back. Credits are unchanged.
