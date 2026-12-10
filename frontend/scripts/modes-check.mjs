@@ -10,7 +10,7 @@ const cdp = process.env.CDP_MJS || (repo + "tools/browser-test/cdp.mjs");
 const { launch } = await import("file:///" + cdp.replaceAll(" ", "%20"));
 const [out = process.env.TEMP] = process.argv.slice(2);
 
-const seed = campaign => () => {
+const seed = campaign => {
     if (location.protocol === "about:") return;
     sessionStorage.setItem("schmoll.noticeSeen", "1");
     if (!sessionStorage.getItem("seeded")) {
@@ -29,7 +29,7 @@ const site = await serveNew();
 const b = await launch(out, { maxMinutes: 9, url: "about:blank", timeoutMs: 45000 });
 const say = (ok, what, more = "") => console.log((ok ? "OK   " : "FAIL ") + what + (more ? "  " + more : ""));
 async function page(campaign, hash) {
-    await b.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${seed(campaign)})(); addEventListener("DOMContentLoaded", ${helpers});` });
+    await b.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${seed})(${JSON.stringify(campaign)}); addEventListener("DOMContentLoaded", ${helpers});` });
     await b.send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 860, deviceScaleFactor: 1, mobile: false });
     await b.send("Page.navigate", { url: site.url + "/" + hash });
     await b.sleep(3500);
@@ -129,7 +129,7 @@ try {
         for (let i = 0; i < 20 && !/Using the Page/.test(t); i++) { await b.sleep(500); t = await b.ev(`(document.querySelector(".ult-title") || {}).textContent || ""`); }
         titles.push(t);
         await b.shot("ultimate-" + round);
-        await b.sleep(26000);                       // the writing, the effect, and the blank page after it
+        await b.sleep(34000);                       // the call, the writing, the effect, and the blank page after it
     }
     say(titles.length === 2 && !/Again/.test(titles[0]) && /Again/.test(titles[1]), "the second page is announced as Again", titles.map(x => x.slice(0, 60)).join(" | "));
     const exc = b.errors.filter(e => e.startsWith("EXC"));
