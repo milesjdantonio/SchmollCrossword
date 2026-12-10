@@ -462,3 +462,80 @@ Pushed on `claude/boss-ultimates`:
 - Not started: Everbook Hero tab (126 ms), Everbook first-click Contents (144 ms), Stats scroll (251 ms worst, cause not looked at).
 - To do on a quiet machine: rerun `node scripts/budget.mjs <out> cave space rift volcano garden` (the five boss rows, plus the Everbook, Collection, Stats and typing rows) and compare with the tables above.
 - Parked by main: the cave stall (one ~250-320 ms frame per fresh browser, no long task, not the lair).
+
+## Quiet-machine results (unattended)
+
+Run by quiet-run.sh on 2026-12-09: three rounds, each the repo budget.mjs screens (home, atlas, island, everbook, collection, stats, typing) and then boss fights (round 1: all 21 in batches of 4-5; rounds 2 and 3: cave space rift volcano garden). Budget p95 <= 20, p99 <= 33, 0 long tasks. Other sessions may have been using the machine; raw rows below.
+
+```
+## round 1 bosses batch 1 (rain paper garden squirrel)
+OK   rain       fps 118 p95   9 p99  17 worst  17 long 0 canvases 20 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 45ms/s, interval islands:149 22ms/s, frame chaos 20ms/s]
+OK   paper      fps 120 p95   9 p99   9 worst  10 long 0 canvases 10 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 43ms/s, frame chaos 26ms/s, interval islands:149 17ms/s]
+OK   garden     fps 116 p95   9 p99  17 worst  25 long 0 canvases 18 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 85ms/s, frame chaos 65ms/s, interval islands:149 19ms/s]
+OK   squirrel   fps 115 p95   9 p99  17 worst  25 long 0 canvases 20 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 75ms/s, frame chaos 53ms/s, interval islands:149 20ms/s]
+## round 1 bosses batch 2 (candy ocean snow sky)
+OK   candy      fps 120 p95   8 p99   9 worst   9 long 0 canvases 17 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 40ms/s, frame chaos 27ms/s, interval islands:149 14ms/s]
+OK   ocean      fps 120 p95   8 p99   9 worst   9 long 0 canvases 19 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 52ms/s, frame chaos 35ms/s, interval islands:149 17ms/s]
+OK   snow       fps 120 p95   8 p99   9 worst  12 long 0 canvases 14 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 55ms/s, frame chaos 39ms/s, interval islands:149 16ms/s]
+OK   sky        fps 120 p95   8 p99   9 worst  13 long 0 canvases 16 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 33ms/s, frame chaos 17ms/s, interval islands:149 16ms/s]
+## round 1 bosses batch 3 (desert carnival arcade library)
+OK   desert     fps 120 p95   8 p99   9 worst  10 long 0 canvases 18 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 60ms/s, frame chaos 46ms/s, interval islands:149 16ms/s]
+OK   carnival   fps 119 p95   9 p99   9 worst  25 long 0 canvases 21 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 84ms/s, frame chaos 64ms/s, interval islands:149 18ms/s]
+OK   arcade     fps 119 p95   9 p99   9 worst  25 long 0 canvases 18 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 49ms/s, frame chaos 29ms/s, interval islands:149 19ms/s]
+OK   library    fps 117 p95   9 p99  17 worst  18 long 0 canvases 22 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 55ms/s, frame chaos 38ms/s, interval islands:149 21ms/s]
+## round 1 bosses batch 4 (robot volcano space rift)
+OK   robot      fps 120 p95   9 p99   9 worst   9 long 0 canvases 24 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 40ms/s, frame chaos 23ms/s, interval islands:149 19ms/s]
+OK   volcano    fps 108 p95  17 p99  18 worst  34 long 0 canvases 20 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 71ms/s, frame chaos 50ms/s, interval islands:149 28ms/s]
+OK   space      fps 117 p95   9 p99  17 worst  25 long 0 canvases 17 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 57ms/s, frame chaos 37ms/s, raf islands:586 21ms/s]
+OK   rift       fps  98 p95  17 p99  25 worst  26 long 0 canvases 22 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 71ms/s, frame chaos 49ms/s, interval islands:149 23ms/s]
+## round 1 bosses batch 5 (hollow atlantis dunes cave overdrive)
+OK   hollow     fps 120 p95   8 p99   9 worst   9 long 0 canvases 22 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 72ms/s, frame chaos 48ms/s, interval islands:149 15ms/s]
+OK   atlantis   fps 120 p95   9 p99   9 worst   9 long 0 canvases 22 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 74ms/s, frame chaos 42ms/s, frame mascot 21ms/s]
+OK   dunes      fps 120 p95   9 p99   9 worst  17 long 0 canvases 17 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 108ms/s, frame mascot 56ms/s, frame chaos 40ms/s]
+OK   cave       fps 114 p95   9 p99  17 worst 209 long 0 canvases 22 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 72ms/s, frame chaos 45ms/s, interval islands:149 20ms/s]
+OK   overdrive  fps 111 p95  16 p99  18 worst  50 long 0 canvases 25 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 88ms/s, frame chaos 65ms/s, interval islands:149 28ms/s]
+## round 2 screens
+OVER home idle                  fps  41  p95  17  p99 450  worst 1818  long 1  [raf islands:798 7ms/s, frame mascot 1ms/s, frame worlds 1ms/s]
+OK   home mouse                 fps 120  p95   9  p99   9  worst  11  long 0  [raf islands:798 14ms/s, frame mascot 3ms/s, frame worlds 1ms/s]
+OK   atlas idle                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 46ms/s, frame atlas 27ms/s, frame mascot 6ms/s]
+OK   atlas mouse                fps 120  p95   9  p99   9  worst  16  long 0  [raf islands:798 61ms/s, frame atlas 43ms/s, frame mascot 5ms/s]
+OK   atlas pan                  fps 119  p95   9  p99  10  worst  17  long 0  [raf islands:798 79ms/s, frame atlas 61ms/s, frame mascot 5ms/s]
+OVER island idle                fps  75  p95  25  p99  26  worst  33  long 0  [raf islands:798 23ms/s, frame mascot 8ms/s, frame campaign-portraits 4ms/s]
+OVER island mouse               fps  67  p95  25  p99  34  worst  41  long 0  [raf islands:798 25ms/s, frame mascot 7ms/s, frame campaign-tilt 5ms/s]
+OK   everbook open              fps 104  p95  17  p99  25  worst  59  long 0  [raf islands:798 30ms/s, frame mascot 9ms/s, frame campaign-portraits 4ms/s]
+OVER everbook tabs              fps 101  p95  17  p99  42  worst 225  long 4  [event click islands:795 51ms/s, raf islands:798 26ms/s, frame mascot 9ms/s]
+OK   collection open            fps 116  p95   9  p99   9  worst  75  long 0  [raf islands:798 12ms/s, frame mascot 2ms/s, frame worlds 1ms/s]
+OVER collection tabs            fps  91  p95   9  p99  75  worst 701  long 7  [event click islands:48 55ms/s, raf islands:798 10ms/s, frame mascot 1ms/s]
+OK   stats idle                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 13ms/s, frame mascot 2ms/s, frame worlds 1ms/s]
+OVER stats scroll               fps 103  p95   9  p99  42  worst 234  long 0  [raf islands:798 11ms/s, frame mascot 2ms/s, event pointerout islands:48 1ms/s]
+OVER typing                     fps  55  p95  58  p99  75  worst 117  long 4  [raf islands:798 176ms/s, frame effects 146ms/s, event keydown islands:70 70ms/s]  key-to-frame p50 47 ms, p95 117 ms (60 keys)
+## round 2 bosses batch 1
+OK   cave       fps  81 p95  18 p99  25 worst 274 long 0 canvases 22 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 96ms/s, frame chaos 62ms/s, interval islands:149 30ms/s]
+OK   space      fps 119 p95   9 p99   9 worst  26 long 0 canvases 17 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 59ms/s, frame chaos 40ms/s, raf islands:586 21ms/s]
+OK   rift       fps 100 p95  17 p99  17 worst  25 long 0 canvases 22 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 64ms/s, frame chaos 44ms/s, interval islands:149 20ms/s]
+## round 2 bosses batch 2
+OK   volcano    fps 120 p95   9 p99   9 worst  17 long 0 canvases 20 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 62ms/s, frame chaos 44ms/s, interval islands:149 19ms/s]
+OK   garden     fps 119 p95   9 p99   9 worst  17 long 0 canvases 18 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 73ms/s, frame chaos 56ms/s, interval islands:149 16ms/s]
+## round 3 screens
+OVER home idle                  fps  37  p95  42  p99 542  worst 1909  long 1  [raf islands:798 7ms/s, frame mascot 1ms/s, frame worlds 1ms/s]
+OK   home mouse                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 14ms/s, frame mascot 3ms/s, frame worlds 1ms/s]
+OK   atlas idle                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 50ms/s, frame atlas 30ms/s, frame mascot 6ms/s]
+OK   atlas mouse                fps 120  p95   9  p99   9  worst  10  long 0  [raf islands:798 59ms/s, frame atlas 41ms/s, frame mascot 5ms/s]
+OK   atlas pan                  fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 78ms/s, frame atlas 59ms/s, frame mascot 5ms/s]
+OVER island idle                fps  75  p95  25  p99  25  worst  33  long 0  [raf islands:798 22ms/s, frame mascot 7ms/s, frame campaign-portraits 4ms/s]
+OVER island mouse               fps  77  p95  25  p99  33  worst  59  long 0  [raf islands:798 29ms/s, frame mascot 7ms/s, frame campaign-tilt 7ms/s]
+OK   everbook open              fps 109  p95  17  p99  24  worst  50  long 0  [raf islands:798 33ms/s, frame mascot 10ms/s, frame campaign-portraits 4ms/s]
+OVER everbook tabs              fps  82  p95  25  p99  50  worst 225  long 4  [event click islands:795 53ms/s, raf islands:798 26ms/s, frame mascot 9ms/s]
+OK   collection open            fps 116  p95   9  p99  17  worst  75  long 0  [raf islands:798 15ms/s, frame mascot 2ms/s, frame worlds 1ms/s]
+OVER collection tabs            fps  89  p95   9  p99 100  worst 675  long 8  [event click islands:48 54ms/s, raf islands:798 11ms/s, frame mascot 2ms/s]
+OK   stats idle                 fps 120  p95   9  p99   9  worst   9  long 0  [raf islands:798 14ms/s, frame mascot 2ms/s, frame worlds 1ms/s]
+OVER stats scroll               fps 100  p95   9  p99  50  worst 242  long 0  [raf islands:798 10ms/s, frame mascot 1ms/s, event pointerout islands:48 1ms/s]
+OVER typing                     fps  66  p95  49  p99  67  worst 109  long 4  [raf islands:798 161ms/s, frame effects 133ms/s, event keydown islands:70 65ms/s]  key-to-frame p50 50 ms, p95 109 ms (60 keys)
+## round 3 bosses batch 1
+OK   cave       fps 104 p95  17 p99  17 worst 275 long 0 canvases 22 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 81ms/s, frame chaos 50ms/s, interval islands:149 24ms/s]
+OK   space      fps 103 p95  17 p99  18 worst  92 long 0 canvases 17 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 70ms/s, frame chaos 45ms/s, interval islands:149 28ms/s]
+OK   rift       fps  89 p95  17 p99  25 worst  34 long 0 canvases 22 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 77ms/s, frame chaos 52ms/s, interval islands:149 26ms/s]
+## round 3 bosses batch 2
+OK   volcano    fps 112 p95  16 p99  17 worst  26 long 0 canvases 20 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 77ms/s, frame chaos 57ms/s, interval islands:149 25ms/s]
+OK   garden     fps 117 p95   9 p99  17 worst  18 long 0 canvases 18 inboss=true lair=true hash=#level fight=true phase=1 [raf islands:798 81ms/s, frame chaos 61ms/s, interval islands:149 20ms/s]
+```
