@@ -5,6 +5,20 @@ deleted after everything is done.
 
 ## Where to pick up (coordinator, saved 2026-12-10 for Tuesday)
 
+**Feature freeze (the user, 12/10/26): no new features until after launch.** If the user asks for something new, remind
+them of this before adding it; it will probably go into a later update. Fixes and the changes already planned here are
+not new features. **The game needs this major update as soon as possible.**
+
+**Recommended checks the user added to the plan (12/10/26), in order of importance:**
+1. Ready-made dailies ended 2026-11-29: write a few more months by hand (no API calls).
+2. Phone playthrough (daily, boss fight, Atlas, corruption level); fix the Lava Cave rune stones off screen and the
+   Dunes furrow tap.
+3. Typing lag on big boards (66 to 81 ms; target 30).
+4. Slow switching between pages and worlds.
+5. Difficulty: the user plays boss fights in both modes and tries the combo rule.
+6. The first 10 minutes as a brand new player (erase data: intro, mode menu, hero maker, first level).
+7. Listen to the longer Librarian songs; lengthen the Rift reveal in the cutscene video (about 1 s).
+
 - **First: redo the boss ultimates** from the user's picks (top of `BOSS_ULTIMATES.md`). Magma Wyrm first, their yes before the rest.
 - **Then: review the ordinary boss moves** (`BOSS_MOVES_REVIEW.md`), the Librarian first.
 - **UI fixes the user asked for (2026-12-10, planned only):**
