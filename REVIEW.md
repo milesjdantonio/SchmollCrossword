@@ -200,16 +200,16 @@ hear them, so all I have is measurements.
 - [ ] **Icons and banners move like the real thing.** All 48 drawn player icons and every banner's traveller have their own movement now: the firework climbs, bursts and fades; the robot arm lifts a crate at its joints; the umbrella opens in rain; the camel walks; the volcano erupts. Banners cross the way their thing does (the camel walks, the dove flies left, the pencil writes) or stay put and act. Look in Collection > Player Icons and Banners (point at a tile, click to replay). Photographed in the browser mid-move; say if any looks wrong in motion. The Globe, boss and companion icons are as before.
 - [ ] **Boss fights are staged in each world's own painting.** The flat gradient, spinning rays, faded giant and flat horizon are gone from fights: behind the board is the world's scene, tinted in the boss's colour, with its weather and phase chaos on top. On wide screens the boss stands large above its panel; in secret worlds the painting leaves its boss out so there is only one. Fight any boss (Unlock All) and say if it's too busy or too dim; it's easy to put back. Credits are unchanged.
 - [ ] **Secret bosses are visible beside the board:** in Atlantis, the Sunken Dunes and the Lava Cave, the puzzle moves right and the painted boss stands in the space to its left (computer screens; on phones nothing changes).
-- [ ] **Secret-world reveals repainted:** behind each theft is now the beaten world's own painted scene, which turns into the secret world's painting (Atlantis is dived down to), with the ground, oak, trench and rocks shaded to match. Beat a boss that hides a secret world, or watch showreel/secret-world-reveals.mp4. The Rift's arrival is unchanged.
+- [ ] **Secret-world reveals repainted:** behind each theft is now the beaten world's own painted scene, which turns into the secret world's painting (Atlantis is dived down to), with the ground, oak, trench and rocks shaded to match. Beat a boss that hides a secret world, or watch showreel/secret-world-reveals.mp4. The Rift's arrival is unchanged. needs the user: the reveal is a look-and-feel call (the old video is gone; beat a boss to watch it).
 
 - **Secret bosses' corruption abilities:** each secret world now has its own. Rift: the whisper, the holy seal, Judgment, corrupted letters. Hollow: leaves, a letter stashed in a hopping acorn, Nut Scatter (false letters), letters that hop. Atlantis: bubbles, a current you anchor, High Tide (bottom rows under water), swapped letters. Dunes: quicksand, three mirages (only one casts a shadow), Sand Cover over a word, swallowed letters. Cave: spreading wildfire, a molten column not to type in, Meteor Shower craters, your newest letter melting. Feathers/clue covers/dimming are still shared in kind. The boss *fight* moves weren't changed.
 - **Also fixed:** companions in every secret world said "the angel is watching". The Celestial Rift's level 4 had no song file; it reuses level 1's (say if you want a new one).
 
 - **Box button after a puzzle:** a wide gold "Open Your Box" button, in its usual place under the quests (on short windows you scroll to it). Fixed on the way: Escape during a box opening closed the results behind it, and from Home it stopped boxes opening until a reload; Tab walked the hidden screen.
 
-- [ ] **Secret world wins.** The Great Hollow (the oldest oak wakes and breathes fireflies), Atlantis (a temple rises round the board and a trident strikes it), the Sunken Dunes (a giant worm leaps the board and a sun disc rises) and the Lava Cave (crystals burst up and forge a star). Solve a level in each (Unlock All) and say which should go further. They're drawn on the effects canvas, not Rive.
-- [ ] **Rewards polished.** Weak icons redrawn (camel, dove, robot arm, fleur de lis, medals, firework, swirl, swords, magician, octopus, shell, honey, wrench, volcano, shooting star, notes); the globe just spins; icon particles now fly behind the picture; win-effect previews are laid out by how each one moves (so Confetti, Streamers, Stars and Star Shower no longer look alike); typing-trail previews leave the letter clear. Look at Collection > Player Icons, Banners, Win Effects, Typing Trails.
-- [ ] **Difficulty slope: option A is in.** ![Predicted difficulty of every world](docs/difficulty-slope.svg)
+- [ ] **Secret world wins.** The Great Hollow (the oldest oak wakes and breathes fireflies), Atlantis (a temple rises round the board and a trident strikes it), the Sunken Dunes (a giant worm leaps the board and a sun disc rises) and the Lava Cave (crystals burst up and forge a star). Solve a level in each (Unlock All) and say which should go further. They're drawn on the effects canvas, not Rive. needs the user: which should go further is a call of taste.
+- [ ] **Rewards polished.** Weak icons redrawn (camel, dove, robot arm, fleur de lis, medals, firework, swirl, swords, magician, octopus, shell, honey, wrench, volcano, shooting star, notes); the globe just spins; icon particles now fly behind the picture; win-effect previews are laid out by how each one moves (so Confetti, Streamers, Stars and Star Shower no longer look alike); typing-trail previews leave the letter clear. Look at Collection > Player Icons, Banners, Win Effects, Typing Trails. needs the user: a look at the Collection tabs.
+- [ ] **Difficulty slope: option A is in.** ![Predicted difficulty of every world](docs/difficulty-slope.svg) needs the user: play a late level and boss; whether it should go further is a decision.
       Volcano Island's and Deep Space's levels 1 to 4 are now 7x7 (new puzzles, hand-written clues, no API), and they
       measure about 4.1 against Notebook's 1 (the other late worlds are 3.7 to 3.8). The Robot and Volcano bosses have
       2 phases and the Void 3, so the final fights total about 14, 14 and 21 (they were 21, 21 and 34). The secret
@@ -219,15 +219,15 @@ hear them, so all I have is measurements.
       third), Claimed by the Void and Trance Boss Battle (the Void, now Outworld, The Final Mega Boss, Pandemia).
 - [ ] **Account card, top right.** It shows your whole icon and banner and stays on the top row in every world (the
       bar makes room to its left in worlds with wide letters). The logo stands clear of the AFK button.
-- [ ] **Quests from a big bank (2026-12-04).** About 750 daily and 800 weekly quests, built from families (letters,
+- [ ] **Quests from a big bank (2026-12-04).** About 750 daily and 800 weekly quests, built from families (letters, needs the user: whether quests feel too hard, easy or oddly worded.
       worlds, times, boss fights...). Each of the eight places draws on its own part of the bank in turns, new at your
       midnight and every Sunday, the same for everyone. In a two-year simulation no quest came back within 17 days
       (weekly: 17 weeks). Once every campaign level is cleared (secret worlds too), the campaign quest is swapped for
       another. Quests you had this week start over. Say if any feel too hard, too easy or oddly worded.
 - [ ] **Clue bar.** Your answer sits under the clue in large boxes, in place of the crossing clue.
-- [ ] **Boxes.** Waiting boxes glow on the results card; coins come up in about 1 General Box in 5.
-- [ ] **Letter color.** In the Collection's Highlights tab: pick a color for your letters, over any font's colors.
-- [ ] **Icons, banners and the other new rewards.** Open the Collection (Home > Quests, or the account page's Change
+- [x] **Boxes.** Waiting boxes glow on the results card; coins come up in about 1 General Box in 5. Checked in `js/boxes.js` (2026-12-09): `COIN_CHANCE = 0.2` for a General Box; the glow is a CSS rule in quests.css.
+- [x] **Letter color.** In the Collection's Highlights tab: pick a color for your letters, over any font's colors. Checked in `js/collection.js` (2026-12-09): the Highlights tab has a Letter Color row with swatches.
+- [ ] **Icons, banners and the other new rewards.** Open the Collection (Home > Quests, or the account page's Change needs the user: whether any trail gets in the way of typing or any font distracts.
       Icon). To try them all without earning them, turn on the campaign's Unlock All. Every one of the twenty bosses
       has an icon and a lair banner with its own attack; every companion has an icon and a hideout banner with its own
       trick. The secret worlds' ones aren't listed (and boxes never give them) until that world is found; someone
@@ -244,11 +244,11 @@ hear them, so all I have is measurements.
       in the way of fast typing, or any font's fidgeting distracts on a big board.
       Icon and Banner Boxes joined the others, which changes which box some of this week's quests show.
 
-- [ ] **The changelog (Settings > Help & Legal > Changelog).** Now one "Update 0.8" with no release date and no
+- [x] **The changelog (Settings > Help & Legal > Changelog).** Now one "Update 0.8" with no release date and no Checked in `js/changelog.js` (2026-12-09): one release, 0.8, date null, no changes, so nobody is prompted.
       lines yet, as you asked. At release: give it a date and write its changes in `js/changelog.js`; returning
       players then see "An Update While You Were Away" once.
 
-- [ ] **The secret worlds' own companions.** Glim (a glowcap, the Great Hollow), Marlow (a seahorse, Atlantis), Kip
+- [ ] **The secret worlds' own companions.** Glim (a glowcap, the Great Hollow), Marlow (a seahorse, Atlantis), Kip needs the user: the stories, lines and voices are for the user's ears.
       (a scarab, the Sunken Dunes) and Pumice (a little stone, the Lava Cave), each with a new story, lines, face and
       voice. Click them on their islands to hear the story. The Rift keeps Vigil.
 
@@ -259,7 +259,7 @@ hear them, so all I have is measurements.
       its page count drops by one until the secret boss is beaten. "The Everbook is whole" now needs those four pages
       back too. The Celestial Rift works as before (it never held a page).
 
-- [ ] **The new Stats page (made overnight, without being able to ask you).** Open Stats and click through the six
+- [ ] **The new Stats page (made overnight, without being able to ask you).** Open Stats and click through the six needs the user: the choices (rank names, tabs, 14 days) are the user's call.
       tabs. Choices I made that you may want changed: rank names by total daily points (Newcomer 0, Solver 500,
       Regular 1,500, Sharpshooter 4,000, Expert 9,000, Master 20,000, Grandmaster 40,000); the World Leaderboard
       moved into its own tab; the Campaign tab is new; History shows 14 days, then Show Older.
@@ -267,7 +267,7 @@ hear them, so all I have is measurements.
       the answer so far at its right; the timer, status messages, your moves, items and Check/Reveal are in a column
       left of the board.
 
-- [ ] **Set up Google sign-in (only you can do this; about 15 minutes).** It stays switched off until these are done.
+- [ ] **Set up Google sign-in (only you can do this; about 15 minutes).** It stays switched off until these are done. needs the user: only they can make the Supabase and Google accounts.
       1. At https://supabase.com make a free project. In **Project Settings** copy the **Project URL** and the
          **anon / publishable key** (this one is meant to be public; never use the `service_role` or secret key).
       2. In https://console.cloud.google.com open **Google Auth Platform**: fill in Branding and Audience, then
@@ -283,7 +283,7 @@ hear them, so all I have is measurements.
          `SUPABASE_URL` and `SUPABASE_ANON_KEY`. Locally in PowerShell:
          `$env:SUPABASE_URL="https://....supabase.co"; $env:SUPABASE_ANON_KEY="..."; $env:PORT=8090; mvn spring-boot:run`
 
-- [ ] **Every world, redrawn** (2026-11-27). All 16 worlds have new backgrounds and win animations, built with
+- [ ] **Every world, redrawn** (2026-11-27). All 16 worlds have new backgrounds and win animations, built with needs the user: which worlds still feel off is a look-and-feel call.
       Rive and Motion to the Celestial Rift's level of detail. Look at each one in light and dark, and win a puzzle
       in each, then say which ones still feel off:
       - Garden: countryside, windmill, a Rive wreath.
@@ -303,16 +303,16 @@ hear them, so all I have is measurements.
       - Deep Space: a galaxy and asteroids by night, a sunlit solar system by day; a Rive rocket.
       - Classic: a Rive seal.
 
-- [ ] **Louder top volume.** Master Volume now starts at 80%, which is as loud as 100% was; 100% is twice that
+- [ ] **Louder top volume.** Master Volume now starts at 80%, which is as loud as 100% was; 100% is twice that needs the user: ears (the mapping is right in `util.js`: default 80%, +6 dB at 100%).
       (+6 dB). Your saved volume was moved to the same loudness (96% shows as 77%). Try 100% in a boss fight and say
       if it's too much or not enough.
-- [ ] **The stretched background in Chrome.** Found one cause: in Chrome the background was drawn for the window
+- [ ] **The stretched background in Chrome.** Found one cause: in Chrome the background was drawn for the window needs the user: look in Chrome with a scrollbar.
       including its scrollbar and then squeezed into the page beside it (Vivaldi's scrollbars float, so it looked
       right there). Fixed; open a page with a scrollbar (Home, Stats) in Chrome and say if it still looks stretched.
-- [ ] **The black box in Deep Space's win.** You found it in the win animation: the black hole's dark backdrop was
+- [ ] **The black box in Deep Space's win.** You found it in the win animation: the black hole's dark backdrop was needs the user: win a puzzle in Deep Space, light and dark, and look at the edges.
       a rectangle that moved with the board. It's now a soft fade over the whole screen. Win a puzzle in Deep Space
       (light and dark) and say if any edge still shows.
-- [ ] **Home, Stats and Settings** (2026-11-26) were redone so they don't read as AI-made: the greeting is the
+- [ ] **Home, Stats and Settings** (2026-11-26) were redone so they don't read as AI-made: the greeting is the needs the user: whether anything feels off.
       title with what's left today, each daily is a row (the small boards are gone, as you asked), the week is a row of
       crossword squares, and every panel is flat in the world's own colours. Open Home, Stats and Settings in a few
       worlds and say if anything feels off.
