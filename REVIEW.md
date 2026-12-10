@@ -666,3 +666,51 @@ Everbook later pages at 390 wide (CSS read only): the book is one column with it
 (230 px minimum) and the gallery (150 px) fit one or two columns of the roughly 318 px page. One risk fixed: the contents list's
 world names could not wrap and the phone page no longer clips sideways, so a long name could run off the book; they wrap now.
 Needs a browser to confirm: the contents page with the longest world name, and the skills and shop pages' buttons (30 px tall small buttons).
+
+## Unattended runs (2026-12-10 00:32)
+
+Run by scratchpad/unattended.sh on a game server at 8123; raw output in C:\Users\miles\AppData\Local\Temp\claude\s\556118205712\scratchpad\unattended\.
+
+Home load trace (fresh #home, longtask observer, 5 runs):
+- run 1: worst frame 1551 ms, fps 48, 6 long tasks (longest 206 ms), after 3 s: 3456ms+96 4322ms+75 4407ms+53
+- run 2: worst frame 1626 ms, fps 42, 6 long tasks (longest 271 ms), after 3 s: 3494ms+106 4375ms+76 4469ms+54
+- run 3: worst frame 1576 ms, fps 45, 7 long tasks (longest 354 ms), after 3 s: 3464ms+98 4331ms+78 4420ms+55
+- run 4: worst frame 1551 ms, fps 45, 6 long tasks (longest 180 ms), after 3 s: 3468ms+90 4331ms+73 4410ms+53
+- run 5: worst frame 1718 ms, fps 39, 7 long tasks (longest 209 ms), after 3 s: 3550ms+105 4438ms+76 4524ms+63 6997ms+51
+
+Atlas warm-up trace (worker message times beside long tasks, 5 runs):
+- run 1: worst frame 1651 ms, fps 48, 6 long tasks (longest 208 ms), after 3 s: 3410ms+101 4284ms+73 4370ms+53
+- run 2: worst frame 1642 ms, fps 47, 7 long tasks (longest 434 ms), after 3 s: 3438ms+101 4317ms+71 4397ms+52
+- run 3: worst frame 1551 ms, fps 48, 6 long tasks (longest 348 ms), after 3 s: 3570ms+90 4454ms+77
+- run 4: worst frame 1501 ms, fps 48, 6 long tasks (longest 304 ms), after 3 s: 3503ms+87 4357ms+67
+- run 5: worst frame 1509 ms, fps 46, 7 long tasks (longest 402 ms), after 3 s: 3514ms+90 4403ms+72 4481ms+50
+
+Leave-check (corruption and heist rows), last lines:
+    OK   heist:dunes:desert
+      home   {"pieces":0,"overlay":false,"intervals":5,"listeners":69,"rafPerSec":120}
+      during {"pieces":0,"overlay":true,"intervals":5,"listeners":73,"rafPerSec":200}
+      after  {"pieces":0,"overlay":false,"intervals":5,"listeners":69,"rafPerSec":120}
+    OK   heist:cave:volcano
+      home   {"pieces":0,"overlay":false,"intervals":5,"listeners":69,"rafPerSec":120}
+      during {"pieces":0,"overlay":true,"intervals":5,"listeners":73,"rafPerSec":78}
+      after  {"pieces":0,"overlay":false,"intervals":5,"listeners":69,"rafPerSec":121}
+    OK   heist:overdrive:arcade
+      home   {"pieces":0,"overlay":false,"intervals":5,"listeners":69,"rafPerSec":120}
+      during {"pieces":0,"overlay":true,"intervals":5,"listeners":73,"rafPerSec":99}
+      after  {"pieces":0,"overlay":false,"intervals":5,"listeners":69,"rafPerSec":120}
+
+Screens (screens.mjs, 1366 and 390), last lines:
+    w settings {"view":"settings","overflowX":false,"small":["A 'Home' 73x35","A 'Campaign' 104x35","A 'Daily' 66x35","A 'Builder' 82x35","active 'Settings' 89x35","me-more 'Stats, Daily Archi' 30x58"]}
+    w credits {"view":"settings","overflowX":false,"small":["me-more 'Stats, Daily Archi' 30x58"]}
+    w collection {"view":"home","overflowX":false,"small":["active 'Home' 73x35","A 'Campaign' 104x35","A 'Daily' 66x35","A 'Builder' 82x35","A 'Settings' 89x35","me-more 'Stats, Daily Archi' 30x58","kicker link 'All Stats' 53x18","coll-chip on 'All' 43x30","coll-chip 'Owned' 71x30","btn small 'Use' 53x30"]}
+    w everbook {"view":"campaign","overflowX":false,"small":["ws-link 'Shop' 39x28","ws-link 'Skills' 42x29","eb-tab on 'Contents' 108x34","eb-tab 'Pages' 88x34","eb-tab 'Shop' 83x34","eb-tab 'Skills' 85x34","eb-tab 'Gallery' 97x34","eb-tab 'Hero' 81x34","eb-tab 'Help' 80x34","btn small '+500 Coins' 92x30"]}
+    p stats {"view":"stats","overflowX":false,"small":["A 'Home' 50x29","A 'Campaign' 74x29","A 'Daily' 44x29","A 'Builder' 56x29","A 'Settings' 62x29","howto-btn 'How to Play' 33x33","world-toggle '▦Change world' 33x33","sound-toggle 'Sound' 33x33","me-more 'Stats, Daily Archi' 24x44","st-tab-overview 'Overview' 112x35"]}
+    p archive {"view":"archive","overflowX":false,"small":["A 'Home' 50x29","A 'Campaign' 74x29","A 'Daily' 44x29","A 'Builder' 56x29","A 'Settings' 62x29","howto-btn 'How to Play' 33x33","world-toggle '▦Change world' 33x33","sound-toggle 'Sound' 33x33","me-more 'Stats, Daily Archi' 24x44"]}
+    p account {"view":"account","overflowX":false,"small":["A 'Home' 50x29","A 'Campaign' 74x29","A 'Daily' 44x29","A 'Builder' 56x29","A 'Settings' 62x29","howto-btn 'How to Play' 33x33","world-toggle '▦Change world' 33x33","sound-toggle 'Sound' 33x33","me-more 'Stats, Daily Archi' 24x44","btn small 'Change Icon' 104x32"]}
+    p settings {"view":"settings","overflowX":false,"small":["A 'Home' 50x29","A 'Campaign' 74x29","A 'Daily' 44x29","A 'Builder' 56x29","active 'Settings' 62x29","howto-btn 'How to Play' 33x33","world-toggle '▦Change world' 33x33","sound-toggle 'Sound' 33x33","me-more 'Stats, Daily Archi' 24x44"]}
+    p credits {"view":"settings","overflowX":false,"small":["A 'Home' 49x30","A 'Campaign' 73x30","A 'Daily' 44x30","A 'Builder' 56x30","active 'Settings' 62x30","howto-btn 'How to Play' 33x33","world-toggle '▦Change world' 33x33","sound-toggle 'Sound' 33x33","me-more 'Stats, Daily Archi' 24x44"]}
+    p collection {"view":"home","overflowX":false,"small":["active 'Home' 50x29","A 'Campaign' 74x29","A 'Daily' 44x29","A 'Builder' 56x29","A 'Settings' 62x29","howto-btn 'How to Play' 33x33","world-toggle '▦Change world' 33x33","sound-toggle 'Sound' 33x33","me-more 'Stats, Daily Archi' 24x44","BUTTON 'Player Icons90 of ' 122x18"]}
+    p everbook {"view":"campaign","overflowX":false,"small":["eb-tab on 'Contents' 95x34","eb-tab 'Pages' 77x34","eb-tab 'Shop' 71x34","eb-tab 'Skills' 74x34","eb-tab 'Gallery' 85x34","eb-tab 'Hero' 70x34","eb-tab 'Help' 69x34","dk-book-close 'Close the Everbook' 36x34","btn small '+500 Coins' 78x26","btn small primary 'Lock Again' 78x26"]}
+    errors []
+
+Frames to look at before merging: unattended\screens\ (and unattended\leave\).
