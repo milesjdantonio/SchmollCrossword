@@ -7,6 +7,10 @@ deleted after everything is done.
 
 - **First: redo the boss ultimates** from the user's picks (top of `BOSS_ULTIMATES.md`). Magma Wyrm first, their yes before the rest.
 - **Then: review the ordinary boss moves** (`BOSS_MOVES_REVIEW.md`), the Librarian first.
+- **UI fixes the user asked for (2026-12-10, planned only):**
+  - Island page, the boss page in the side book: scrollable again and in the same format as the other book pages (undo the sticky header and sections of `0b09ad14`).
+  - Boss fight: the side column (boss picture, name, the boss's puzzle) a little smaller, so it never needs scrolling.
+  - Thunderhead's Umbrella move: its on-screen look is not good; redo it (offer the user choices).
 
 Goal the user set: finish everything so only three things are left: the final review, the Render dashboard setup, and the merge to `main`.
 Only `main` and `major-update` remain as branches when that is done.
