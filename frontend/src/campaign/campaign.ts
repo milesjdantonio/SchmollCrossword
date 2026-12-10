@@ -10,6 +10,7 @@
 //   { levels: { "garden-3": { stars: 2, seconds: 95 } }, section, sel, playing: { world, level }, coins, owned, items, loadout, v }
 
 import { restartAfter, restartFor, phaseThreat, restartLine } from "./phase-restart";
+import { comboGap, comboDelay, delayedMove } from "./combo";
 
 /** Starts the campaign. Called where web/js/campaign.js used to run (scripts/page.mjs SLOTS). */
 export function startCampaign() {
@@ -2458,7 +2459,8 @@ export function startCampaign() {
     //     more frequent attacks, shorter wind-ups, longer effects, and late bosses chain two moves when enraged
     // The boss's moves (Powers.MOVES) each do their own thing to you; see attack() and applyMe().
     // ---------------------------------------------------------------------------------------------
-    const COMBO_GAP = 15000;          // ms between words to keep a combo going
+    const COMBO_BASE = 15000;          // ms between words to keep a combo going on a 5x5 (comboGap: more on bigger boards)
+    const comboWindow = () => (Game.state.puzzle ? comboGap(Game.state.puzzle.size) : COMBO_BASE);
     const BLOT = "✱";                // an ink blot on the boss's board (Ink Splat)
     // how long the boss takes to solve its puzzle: the level's par time times this, by difficulty...
     const BOT_PACE = { easy: 1.15, medium: 1.05, hard: 0.95, challenge: 1, expert: 0.95 };
@@ -3108,8 +3110,8 @@ export function startCampaign() {
         if (f.extraLife) chips.push(["life", "good", "🕹️ Extra life"]);
         for (const [k, lbl] of Object.entries<any>(MY_BUFFS)) if (f.buff[k] > 0) chips.push(["b-" + k, "good", `${lbl} · ${Math.ceil(f.buff[k])}s`]);
         if (f.combo > 1) {
-            const left = f.buff.lucky > 0 ? null : Math.max(0, (COMBO_GAP - (performance.now() - f.lastWordAt)) / 1000);
-            chips.push(["combo", "combo", `🔥 Combo ×${f.combo}` + (left == null ? " · locked" : ` · ${Math.ceil(left)}s`), left == null ? 1 : left / (COMBO_GAP / 1000)]);
+            const left = f.buff.lucky > 0 ? null : Math.max(0, (comboWindow() - (performance.now() - f.lastWordAt)) / 1000);
+            chips.push(["combo", "combo", `🔥 Combo ×${f.combo}` + (f.combo > 1 ? ` · Attacks +${comboDelay(f.combo)}s` : "") + (left == null ? " · locked" : ` · ${Math.ceil(left)}s`), left == null ? 1 : left / (comboWindow() / 1000)]);
         }
         for (const [k, v] of Object.entries<any>(f.me)) if (v > 0 && ME_TEXT[k]) {
             const sand = k === "whiteout" && f.world === "dunes";                // (the Sandworm's Sand Dive covers you in sand, not snow)
@@ -3340,7 +3342,7 @@ export function startCampaign() {
         if (!right || (f.credited || (f.credited = new Set<any>())).has(id)) return;
         f.credited.add(id);
         if (f.ult) f.ult.word(cells);
-        f.combo = f.me.comboban > 0 ? 1 : f.buff.lucky > 0 || now - f.lastWordAt < COMBO_GAP ? f.combo + 1 : 1;
+        f.combo = f.me.comboban > 0 ? 1 : f.buff.lucky > 0 || now - f.lastWordAt < comboWindow() ? f.combo + 1 : 1;
         f.myWords = (f.myWords || 0) + 1;
         // two words finished while it's enraged cool it off, and it can't get angry again for a while
         if (f.enraged && ++f.cooled >= CALM_WORDS) {
@@ -3361,6 +3363,7 @@ export function startCampaign() {
         }
         f.lastWordAt = now;
         f.bestCombo = Math.max(f.bestCombo, f.combo);
+        if (f.combo > 1 && !f.pending) f.nextMove = delayedMove(f.nextMove, f.combo, f.th.every);      // the combo holds the next attack back
         // Sunny Hour: a right letter grows somewhere else, but only for words YOU finished (a word the sun finished
         // doesn't grow another letter, or one sunny word sets off the next and they all fill in at once)
         if (f.buff.sun > 0 && !f.growing) growLetter(cells);
@@ -6698,7 +6701,7 @@ export function startCampaign() {
             bossWipe(cells.map(([r, c]) => [r, c, ""]));
             floatText("The poison wiped your word 🦂", false);
         }
-        if (f.combo > 1 && !(f.buff.lucky > 0) && now - f.lastWordAt > COMBO_GAP) f.combo = 0;
+        if (f.combo > 1 && !(f.buff.lucky > 0) && now - f.lastWordAt > comboWindow()) f.combo = 0;
         updateHp();
         if (f.pending) {
             f.windup -= dt;
