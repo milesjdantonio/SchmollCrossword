@@ -541,9 +541,8 @@ export function startCampaign() {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // The bar along the top: Exit, the Atlas (every world), the world on stage, stars, coins, the Everbook
+    // The bar along the top: the way back to the Atlas (every world), the world on stage, stars, coins, the Everbook
     // ---------------------------------------------------------------------------------------------
-    $("#cm-exit").prepend(icon("home"));
     $("#cm-book").prepend(icon("book"));
     $("#cm-atlas").prepend(icon("map"));
     function drawBar() {
