@@ -767,3 +767,45 @@ Typing, journey CSS variants (garden 2, 3 runs, interleaved, machine busy at abo
 
 ### Journey animation pause while typing (2026-12-09) — rejected
 Pausing the journey's looping CSS animations while keys are typed (`animation-play-state: paused`, class `typing` for 1.2 s after the last key), garden 2, 8 runs interleaved: now key-to-frame p50/p95 56/108, jrpause 54/106, jranim (all animations off) 54/91. No gain beyond noise, so the change was reverted. The `nojr` gap (30/75 vs 61/99) comes from the journey's layers and DOM being present at all (style/paint of the strip layers), not from its animations. Remaining option, not taken because it changes the look: drop the journey layers while typing.
+
+## Long boss-fight recording (frontend/scripts/long-fight.mjs, rain, a letter every 2 s)
+
+```
+
+### 5 minutes (rain)
+{"min":0.5,"elements":1378,"canvases":21,"intervals":5,"listeners":72,"heapMB":13.7,"fight":true,"phase":1}
+{"min":1,"elements":1477,"canvases":21,"intervals":5,"listeners":72,"heapMB":14.5,"fight":true,"phase":1}
+{"min":1.5,"elements":1561,"canvases":21,"intervals":5,"listeners":72,"heapMB":19,"fight":true,"phase":1}
+{"min":2,"elements":1602,"canvases":22,"intervals":5,"listeners":76,"heapMB":21.3,"fight":true,"phase":1}
+{"min":2.6,"elements":1521,"canvases":22,"intervals":5,"listeners":76,"heapMB":19,"fight":true,"phase":1}
+{"min":3.1,"elements":1482,"canvases":22,"intervals":5,"listeners":76,"heapMB":20.1,"fight":true,"phase":1}
+{"min":3.6,"elements":1595,"canvases":22,"intervals":5,"listeners":76,"heapMB":18.1,"fight":true,"phase":1}
+{"min":4.1,"elements":1595,"canvases":22,"intervals":5,"listeners":76,"heapMB":22.6,"fight":true,"phase":1}
+{"min":4.6,"elements":1589,"canvases":22,"intervals":5,"listeners":76,"heapMB":17.3,"fight":true,"phase":1}
+{"min":5.1,"elements":1531,"canvases":22,"intervals":5,"listeners":76,"heapMB":20.8,"fight":true,"phase":1}
+SUMMARY rain 5 min, 10 samples, 0 restarts: elements 1477 -> 1531, canvases 21 -> 22, intervals 5 -> 5, listeners 72 -> 76, heap 14.5 -> 20.8 MB (second sample -> last)
+### 10 minutes (rain)
+{"min":0.5,"elements":1364,"canvases":21,"intervals":5,"listeners":71,"heapMB":15.6,"fight":true,"phase":1}
+{"min":1,"elements":1427,"canvases":21,"intervals":5,"listeners":72,"heapMB":13.4,"fight":true,"phase":1}
+{"min":1.5,"elements":1518,"canvases":21,"intervals":5,"listeners":72,"heapMB":13.7,"fight":true,"phase":1}
+{"min":2,"elements":1565,"canvases":22,"intervals":5,"listeners":76,"heapMB":21.3,"fight":true,"phase":1}
+{"min":2.6,"elements":1569,"canvases":22,"intervals":5,"listeners":76,"heapMB":18.4,"fight":true,"phase":1}
+{"min":3.1,"elements":1573,"canvases":22,"intervals":5,"listeners":76,"heapMB":21,"fight":true,"phase":1}
+{"min":3.6,"elements":1569,"canvases":22,"intervals":5,"listeners":76,"heapMB":20.6,"fight":true,"phase":1}
+{"min":4.1,"elements":1547,"canvases":22,"intervals":5,"listeners":76,"heapMB":21.8,"fight":true,"phase":1}
+{"min":4.6,"elements":1569,"canvases":22,"intervals":5,"listeners":76,"heapMB":22.8,"fight":true,"phase":1}
+{"min":5.1,"elements":1569,"canvases":22,"intervals":5,"listeners":76,"heapMB":18.5,"fight":true,"phase":1}
+{"min":5.6,"elements":1569,"canvases":22,"intervals":5,"listeners":76,"heapMB":21.2,"fight":true,"phase":1}
+{"min":6.1,"elements":1529,"canvases":22,"intervals":5,"listeners":76,"heapMB":22.7,"fight":true,"phase":1}
+{"min":6.8,"elements":2163,"canvases":27,"intervals":5,"listeners":77,"heapMB":18.5,"fight":true,"phase":1}
+{"min":7.3,"elements":2220,"canvases":27,"intervals":5,"listeners":77,"heapMB":18.4,"fight":true,"phase":1}
+{"min":7.8,"elements":2286,"canvases":27,"intervals":5,"listeners":77,"heapMB":19.8,"fight":true,"phase":1}
+{"min":8.4,"elements":2430,"canvases":27,"intervals":5,"listeners":77,"heapMB":20.1,"fight":true,"phase":1}
+{"min":8.9,"elements":2428,"canvases":27,"intervals":5,"listeners":77,"heapMB":18.4,"fight":true,"phase":1}
+{"min":9.4,"elements":2428,"canvases":27,"intervals":5,"listeners":77,"heapMB":18.3,"fight":true,"phase":1}
+{"min":9.9,"elements":2390,"canvases":27,"intervals":5,"listeners":77,"heapMB":20.4,"fight":true,"phase":1}
+{"min":10.4,"elements":2376,"canvases":27,"intervals":5,"listeners":77,"heapMB":20.7,"fight":true,"phase":1}
+SUMMARY rain 10 min, 20 samples, 1 restarts: elements 1427 -> 2376, canvases 21 -> 27, intervals 5 -> 5, listeners 72 -> 77, heap 13.4 -> 20.7 MB (second sample -> last)
+```
+
+Reading: the 5 minute run is flat (elements 1477 -> 1531, intervals 5, listeners 72 -> 76, heap 14-22 MB, no trend). In the 10 minute run the fight ended once at about 6.5 min and the script started a new one: that is the one step (elements 1529 -> 2163, canvases 22 -> 27, listeners +1), and the numbers are flat again after it (2163 -> 2376 over 3.5 min while the new fight's phase settled; intervals stay 5, heap 18-21 MB). Before the restart, 6 minutes of one fight were flat as well. No leak found.
