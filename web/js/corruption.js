@@ -401,17 +401,31 @@ const Corruption = (() => {
     // The tricks whose panel isn't part of the board (a card of fish to count, a window of errors) go on the tray: laid over
     // the clue lists, beside the board (below it on a phone), so the board stays in plain view while you answer.
     let trayEl = null;
+    // On a phone there is no room beside the board: the tray sits in the page above the clue bar (never over the board or the
+    // keyboard), and the page scrolls to it once when a trick puts something on it.
+    const phoneTray = () => matchMedia("(max-width: 700px)").matches;
     function placeTray() {
         const puzzle = document.getElementById("puzzle"), clues = puzzle && puzzle.querySelector(".clues");
         if (!trayEl || !puzzle || !clues) return;
+        if (phoneTray()) {
+            const area = puzzle.querySelector(".board-area"), row = area && area.querySelector(".clue-bar-row");
+            trayEl.classList.add("rw-tray-flow");
+            trayEl.style.cssText = "";
+            if (row && trayEl.nextSibling !== row) area.insertBefore(trayEl, row);
+            return;
+        }
+        trayEl.classList.remove("rw-tray-flow");
+        if (trayEl.parentNode !== puzzle) puzzle.appendChild(trayEl);
         const p = puzzle.getBoundingClientRect(), c = clues.getBoundingClientRect(), z = U.zoom();
         Object.assign(trayEl.style, { left: (c.left - p.left) / z + "px", top: (c.top - p.top) / z + "px", width: c.width / z + "px", height: Math.max(c.height, 260) / z + "px" });
     }
     function tray() {
         const puzzle = document.getElementById("puzzle");
         if (!trayEl) trayEl = U.el("div", { class: "rw-tray" });
-        if (trayEl.parentNode !== puzzle) puzzle.appendChild(trayEl);
+        const fresh = !trayEl.childElementCount;
+        if (!phoneTray() && trayEl.parentNode !== puzzle) puzzle.appendChild(trayEl);
         placeTray();
+        if (fresh && phoneTray()) setTimeout(() => { if (trayEl && trayEl.isConnected) trayEl.scrollIntoView({ block: "start", behavior: "smooth" }); }, 120);
         return trayEl;
     }
     addEventListener("resize", () => { if (trayEl && trayEl.childElementCount) placeTray(); });

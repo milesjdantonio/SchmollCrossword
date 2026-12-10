@@ -646,3 +646,9 @@ html[data-cw] .rw-tray > .rw-piece:not(.co-popups) { position: relative; left: a
 /* panels of the Great Hollow, Sunken Dunes, Lava Cave and Rift that sit on the tray: sized for the tray, not the board */
 html[data-cw] .rw-tray > .rw-piece.cx-sky { aspect-ratio: 1; height: auto; }
 html[data-cw] .rw-tray > .rw-piece.cc-valve, html[data-cw] .rw-tray > .rw-piece.cc-lock { margin: 0; width: min(80%, 250px); max-width: 250px; }
+
+/* On a phone the tray sits in the page above the clue bar: in the flow, so it never covers the board, the clue bar or the keyboard. */
+#puzzle:has(.rw-tray-flow) { position: static; }
+.rw-tray.rw-tray-flow { position: relative; z-index: auto; flex-direction: row; flex-wrap: wrap; justify-content: center; width: auto; height: auto; margin: 4px 0 6px; padding: 0; }
+.rw-tray.rw-tray-flow:has(> .co-popups) { min-height: 190px; }
+html[data-cw] .rw-tray.rw-tray-flow > .rw-piece:not(.co-popups) { width: min(100%, 360px); }
