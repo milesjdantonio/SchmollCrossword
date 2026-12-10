@@ -14,7 +14,7 @@ finished words still stop it. The first five bosses have none. Locked squares ar
 | The Sphinx | **Sandglass** and **Hieroglyphs** together |
 | The Ringmaster | **Hall of Mirrors**; which board is real changes every 5 s |
 | Glitch | **Fake Crash** (type the reboot code), then **Letter Invaders** |
-| The Phantom Librarian | Open: three new choices offered, more impactful |
+| The Phantom Librarian | **Noise Meter** and **Overdue** at once: every key fills the meter (full = a shriek blows all unfinished letters off) while a ghostly hand takes a finished word every 4 s and gives it to the boss; a new word slaps it away once. A long one: **30 to 35 s** |
 | Mega Unit X | **Assembly Line** and **Auto-Correct** |
 | The Magma Wyrm | **Rising Lava** and **Meteor Shower** |
 | The Void | **Event Horizon**: finished words dragged into orbit |

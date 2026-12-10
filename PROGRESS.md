@@ -5,7 +5,7 @@ deleted after everything is done.
 
 ## Where to pick up (coordinator, saved 2026-12-10 for Tuesday)
 
-- **First: redo the boss ultimates** from the user's picks (top of `BOSS_ULTIMATES.md`; the Librarian's is still to pick). Magma Wyrm first, their yes before the rest.
+- **First: redo the boss ultimates** from the user's picks (top of `BOSS_ULTIMATES.md`). Magma Wyrm first, their yes before the rest.
 - **Then: review the ordinary boss moves** (`BOSS_MOVES_REVIEW.md`), the Librarian first.
 
 Goal the user set: finish everything so only three things are left: the final review, the Render dashboard setup, and the merge to `main`.
