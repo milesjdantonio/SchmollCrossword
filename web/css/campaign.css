@@ -492,12 +492,12 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 .eb-tally dt { font: 800 .78rem var(--font-body); color: var(--page-soft); }
 .eb-tally dd { margin: 2px 0 0; font: 700 1.25rem "Cinzel", Georgia, serif; color: var(--page-ink); font-variant-numeric: tabular-nums; }
 .eb-leaves { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; max-width: 380px; }
-.eb-leaf { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 3 / 4; border: 0; border-radius: 3px 8px 8px 3px; background: rgba(107, 74, 34, .12); color: rgba(74, 58, 34, .5);
+.eb-pgtile { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 3 / 4; border: 0; border-radius: 3px 8px 8px 3px; background: rgba(107, 74, 34, .12); color: rgba(74, 58, 34, .5);
     font: 700 1.1rem "Cinzel", Georgia, serif; cursor: pointer; box-shadow: inset 2px 0 0 rgba(107, 74, 34, .18); transition: transform .15s; }
-.eb-leaf .ic { position: absolute; right: 4px; bottom: 4px; width: 13px; height: 13px; }
-.eb-leaf.won { background: linear-gradient(160deg, #fffaf0, #f2e3bd); color: var(--page-ink); box-shadow: inset 3px 0 0 var(--c, var(--gold)), 0 3px 8px rgba(90, 60, 20, .25); }
-.eb-leaf:hover { transform: translateY(-2px); }
-.eb-leaf.on { outline: 2.5px solid var(--gold-ink); outline-offset: 2px; }
+.eb-pgtile .ic { position: absolute; right: 4px; bottom: 4px; width: 13px; height: 13px; }
+.eb-pgtile.won { background: linear-gradient(160deg, #fffaf0, #f2e3bd); color: var(--page-ink); box-shadow: inset 3px 0 0 var(--c, var(--gold)), 0 3px 8px rgba(90, 60, 20, .25); }
+.eb-pgtile:hover { transform: translateY(-2px); }
+.eb-pgtile.on { outline: 2.5px solid var(--gold-ink); outline-offset: 2px; }
 .eb-leaf-title { margin: 0 0 12px; font: 700 calc(1.9rem * var(--head-scale, 1))/1.1 var(--font-head, var(--font-body)); color: var(--accent); }
 .eb-leaf-plate { max-width: 230px; margin: 0 0 14px; }
 .eb-leaf-plate .boss-art { width: 170px; height: 170px; }

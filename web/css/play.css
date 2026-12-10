@@ -167,15 +167,17 @@ html[data-view="game"] #world-bg, html[data-view="game"] #world-bg-w { filter: s
 }
 /* a wide window: the boss steps out of its card and stands in the arena, large; the card starts at its feet */
 @media (min-width: 1241px) and (min-height: 620px) {
-    html[data-view="game"]:is(.in-boss, .boss-stage) .boss-panel { --pw: min(33vh, 19vw, 330px); padding-top: 0; border: 0; box-shadow: none; animation: none;
+    html[data-view="game"]:is(.in-boss, .boss-stage) .boss-panel { --pw: clamp(120px, min(calc(24vh + max(0px, (100vh - 800px) * .35)), 19vw), 330px); padding-top: 0; border: 0; box-shadow: none; animation: none;
         background: linear-gradient(transparent calc(var(--pw) + 2px), color-mix(in srgb, var(--surface-solid) 94%, transparent) 0); }
     html[data-view="game"]:is(.in-boss, .boss-stage) .bp-stage { --pw: inherit; height: calc(var(--pw) + 10px); margin: 0 -14px 6px; overflow: visible; border-radius: 0; background: none; }
     html[data-view="game"]:is(.in-boss, .boss-stage) .bp-stage::after { inset: 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--boss) 55%, transparent), transparent); z-index: 0; }
     html[data-view="game"]:is(.in-boss, .boss-stage) .bp-stage::before { bottom: 6px; height: 30px; background: rgba(0, 0, 0, .42); filter: blur(5px); }
     html[data-view="game"]:is(.in-boss, .boss-stage) .bp-portrait { bottom: 12px; }
     html[data-view="game"]:is(.in-boss, .boss-stage) .boss-panel.enraged .bp-stage::after { background: radial-gradient(closest-side, rgba(255, 50, 40, .8), transparent); }
-    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-board-wrap { --bpw: min(262px, 30vh); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-board-wrap { --bpw: min(262px, 27vh); }
 }
+/* (a short window: the boss, its progress and its little board all fit the card, so nothing in it scrolls) */
+@media (min-width: 1241px) and (min-height: 620px) and (max-height: 740px) { html[data-view="game"]:is(.in-boss, .boss-stage) .bp-volume { display: none; } }
 /* a narrower window: the clues above the boss in one column */
 @media (min-width: 981px) and (max-width: 1240px) and (min-height: 620px) {
     html[data-view="game"]:is(.in-boss, .boss-stage) .puzzle.boss-mode { grid-template-columns: minmax(0, 1fr) minmax(230px, 280px); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "board clues" "board boss"; }

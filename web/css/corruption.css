@@ -501,7 +501,7 @@ html[data-motion="lite"] .cx-verse button { animation: none; }
 
 /* ---- The Lava Cave's corruption: every trick is worked by hand ---- */
 html[data-cw="cave"] .rw-piece[class*="cc-"] { translate: 0 0 44px; touch-action: none; -webkit-user-select: none; user-select: none; }
-.cc-drips { position: absolute; inset: 0; z-index: 44; pointer-events: none; }
+.cc-drips { position: absolute; left: 0; right: 0; top: 100%; height: clamp(120px, 24vh, 170px); z-index: 44; pointer-events: none; } /* (the lava falls in the strip under the board, in the board's columns, so no square is covered) */
 .cc-bucket { position: absolute; left: 50%; bottom: -6px; width: 22%; max-width: 110px; padding: 0; border: 0; background: none; translate: -50% 0; cursor: grab; pointer-events: auto; touch-action: none; transition: left .06s linear; }
 .cc-bucket svg { display: block; width: 100%; filter: drop-shadow(0 6px 8px rgba(30, 8, 0, .6)); }
 .cc-bucket.held { cursor: grabbing; transition: none; }
@@ -576,7 +576,7 @@ html[data-cw="cave"] .rw-omen.cc-chill { translate: -50% -50% 44px; z-index: 46;
 .rw-omen.cc-chill.held svg { filter: grayscale(var(--cool, 0)) brightness(calc(1 + var(--cool, 0) * .4)); }
 @media (prefers-reduced-motion: reduce) { .cc-valve, .cc-growth, .cc-growth.nudge, .cc-growth.cracked svg, .cc-stones, .cc-lock, .cc-bucket.gulp { animation: none; } }
 /* phones: the bucket and the drops work above the keyboard */
-@media (max-width: 700px) { .cc-drips { bottom: 24%; } .cc-pump { right: -10px; } }
+@media (max-width: 700px) { .cc-pump { right: -10px; } .rw-feather { width: 13%; } }
 
 /* ---- Supercharged Glitch's corruption ---- */
 html[data-cw="overdrive"] .rw-piece[class*="co-"] { cursor: default; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
@@ -646,3 +646,9 @@ html[data-cw] .rw-tray > .rw-piece:not(.co-popups) { position: relative; left: a
 /* panels of the Great Hollow, Sunken Dunes, Lava Cave and Rift that sit on the tray: sized for the tray, not the board */
 html[data-cw] .rw-tray > .rw-piece.cx-sky { aspect-ratio: 1; height: auto; }
 html[data-cw] .rw-tray > .rw-piece.cc-valve, html[data-cw] .rw-tray > .rw-piece.cc-lock { margin: 0; width: min(80%, 250px); max-width: 250px; }
+
+/* On a phone the tray sits in the page above the clue bar: in the flow, so it never covers the board, the clue bar or the keyboard. */
+#puzzle:has(.rw-tray-flow) { position: static; }
+.rw-tray.rw-tray-flow { position: relative; z-index: auto; flex-direction: row; flex-wrap: wrap; justify-content: center; width: auto; height: auto; margin: 4px 0 6px; padding: 0; }
+.rw-tray.rw-tray-flow:has(> .co-popups) { min-height: 190px; }
+html[data-cw] .rw-tray.rw-tray-flow > .rw-piece:not(.co-popups) { width: min(100%, 360px); }

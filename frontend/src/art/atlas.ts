@@ -148,7 +148,7 @@ export const AtlasView = (() => {
         tags.className = "at-tags";
         // The page's Zoom setting scales everything under #app, but the map works in screen pixels (the size of its host,
         // where a pointer is, the plates): the host undoes the page's zoom for itself, so every size it measures is true.
-        const unzoom = () => { const want = U.zoom() === 1 ? "" : String(1 / U.zoom()); if (host.style.zoom !== want) host.style.zoom = want; };
+        const unzoom = () => { const want = U.zoom() === 1 ? "" : String(1 / U.zoom()); if (host.style.zoom !== want) host.style.zoom = want; const right = U.zoom() === 1 ? "" : `calc(var(--book) * ${U.zoom()})`; if (host.style.right !== right) host.style.right = right; };
         unzoom();
         if (baseCanvas) { baseCanvas.className = "at-base"; host.append(baseCanvas); }
         host.append(canvas, tags);
