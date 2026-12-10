@@ -377,7 +377,7 @@ describe("the translated effects", () => {
         await run(220, 250, n => {
           if (n % 4 === 0) game.seconds++;
           // press whatever it has put up
-          if (n % 12 === 11) document.querySelectorAll<HTMLElement>("#overlay button, #board button, #level-view button").forEach(b => attempt(() => b.click()));
+          if (n % 12 === 11) document.querySelectorAll<HTMLElement>("#overlay button, #board button, #level-view button, #puzzle button").forEach(b => attempt(() => b.click()));
         });
         mark(world);
         note(say([C.active, C.value, C.peak]));
