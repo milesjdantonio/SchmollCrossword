@@ -10,6 +10,7 @@
 //   { levels: { "garden-3": { stars: 2, seconds: 95 } }, section, sel, playing: { world, level }, coins, owned, items, loadout, v }
 
 import { restartAfter, restartFor, phaseThreat, restartLine } from "./phase-restart";
+import { MODES, modeOf, modeQuery, savesPhases, checkpointLine, type Mode } from "./modes";
 import { comboGap, comboDelay, delayedMove } from "./combo";
 
 /** Starts the campaign. Called where web/js/campaign.js used to run (scripts/page.mjs SLOTS). */
@@ -72,6 +73,12 @@ export function startCampaign() {
         if (shared(merged) !== shared(theirs)) save();
     });
     const keyOf = (world, level) => world + "-" + level;
+    // the campaign's mode (modes.ts) and the boss checkpoints Standard keeps, one per boss: { "<world>-5": Restart }
+    const modeNow = (): Mode => modeOf(data);
+    const checkpoints = (): Record<string, any> => (data.checkpoints ||= {});
+    const checkpointOf = key => (checkpoints()[key] || null);
+    // (a save from before checkpoints were one per boss kept a single note)
+    if (data.restart) { if (data.restart.key) checkpoints()[data.restart.key] = data.restart; delete data.restart; }
     data.coins = data.coins || 0;
     data.owned = data.owned || {};
     data.items = data.items || {};
@@ -628,6 +635,55 @@ export function startCampaign() {
     }
     // the bosses you've beaten: each one gives your hero new parts (hero.js)
     const beatenBosses = () => (data.betaUnlock ? Bosses.list : (full || map || []).map(s => s.world).filter(w => data.levels[keyOf(w, 5)]));
+    // The mode menu: the first thing a new campaign asks, before the hero's. Resolves with the mode, or null if you left.
+    function chooseMode(): Promise<Mode | null> {
+        return new Promise(resolve => {
+            const finish = (m: Mode | null) => { removeEventListener("hashchange", leave); wrap.remove(); resolve(m); };
+            const leave = () => finish(null);
+            const cards = MODES.map(m => U.el("button", { type: "button", class: "mode-card " + m.id, onclick: () => finish(m.id) },
+                U.el("h3", { text: m.name }),
+                U.el("p", { class: "mode-text", text: m.text }),
+                U.el("ul", { class: "mode-points" }, ...m.points.map(t => U.el("li", { text: t }))),
+                U.el("span", { class: "btn primary", text: "Play " + m.name })));
+            const wrap = U.el("div", { class: "mode-pick", role: "dialog", "aria-modal": "true", "aria-label": "Choose a Mode" },
+                U.el("h2", { class: "mode-title", text: "Choose Your Mode" }),
+                U.el("div", { class: "mode-cards" }, ...cards));
+            document.getElementById("overlay").appendChild(wrap);
+            addEventListener("hashchange", leave);
+            requestAnimationFrame(() => { wrap.classList.add("in"); (cards[0] as HTMLElement).focus(); });
+        });
+    }
+    async function ensureMode(): Promise<boolean> {
+        if (data.mode) return true;
+        if (data.hero && !data.needMode) { data.mode = "standard"; save(); return true; }       // begun before there were modes
+        const m = await chooseMode();
+        if (!m) return false;
+        data.mode = m;
+        delete data.needMode;
+        save();
+        Achievements.announce(Achievements.campaign({ chose: m }));
+        return true;
+    }
+    // every level of every world cleared (the Neon Overdrive only once it stands on the road)
+    const campaignDone = () => WORLD_ORDER.every(w => (isRemix(w) && !remixOn()) || [1, 2, 3, 4, 5].every(L => !!data.levels[keyOf(w, L)]));
+    // Reset Campaign, offered once it's finished: levels, stars, coins, items, abilities and checkpoints start again and the
+    // mode is chosen again. The hero, the cosmetic rewards (Collection), the account, scores, streaks and achievements stay,
+    // and so do today's Boss attempts (so a reset can't hand out fresh ones).
+    async function resetCampaign() {
+        if (!campaignDone()) return;
+        if (!(await U.ask({ title: "Reset Campaign?", text: "Your levels, stars, coins, items and abilities start again, and you pick a mode again. Your hero, rewards, scores, streaks, achievements and account stay. This can't be undone.", yes: "Reset", no: "Cancel" }))) return;
+        Achievements.announce(Achievements.campaign({ reset: true }));
+        const keep: Record<string, any> = { hero: data.hero, storySeen: data.storySeen, modesDone: data.modesDone, resets: (data.resets || 0) + 1, needMode: true };
+        if (data.specials) keep.specials = data.specials;
+        Game.stopSaving();
+        U.store.set("campaign", keep);
+        U.store.remove("companions");
+        const progress = U.store.get<Record<string, unknown>>("progress", {});
+        for (const slot of Object.keys(progress)) if (slot.startsWith("campaign-") || slot.startsWith("special-")) delete progress[slot];
+        U.store.set("progress", progress);
+        location.hash = "#campaign";
+        location.reload();
+    }
     async function editHero(first = false) {
         const look = await Hero.maker({ look: data.hero || null, first, beaten: beatenBosses() });
         if (!look) return false;
@@ -641,6 +697,7 @@ export function startCampaign() {
         if (!map || U.view() !== "campaign") return;
         const f = frontier();
         if (data.arrived == null) { data.arrived = data.storySeen && data.hero ? f.si : -1; save(); }
+        if (!(await ensureMode())) return;
         if (!data.hero) {
             if (!(await editHero(true))) return;
         }
@@ -899,6 +956,7 @@ export function startCampaign() {
         if (prize) body.append(U.el("p", { class: "eb-small" }, icon("bolt"), U.el("span", { text: rec ? `You unlocked ${prize.name} here.` : `Clear it to unlock ${prize.name}.` })));
         if (rec) body.append(U.el("p", { class: "eb-small" }, icon("check"), U.el("span", { text: `Best: ${U.fmtTime(rec.seconds || 0)}` })));
         if (boss && !rec && Hero.giftNames && Hero.giftNames(s.world)) body.append(U.el("p", { class: "eb-small" }, icon("hero"), U.el("span", { text: `Win for your hero: ${Hero.giftNames(s.world).join(", ")}.` })));
+        if (boss && open && !map[si].secret) body.append(checkpointPanel(s.world, si, l));
         // the companion's note in the margin
         const line = typeof Companions !== "undefined" && (boss ? Companions.boss(s.world, "before") : Companions.level(s.world, l));
         if (w.mascot && line) body.append(U.el("figure", { class: "dk-note" }, portrait(s.world), U.el("figcaption", {}, U.el("b", { text: w.mascot.name }), U.el("q", { text: line }))));
@@ -929,6 +987,25 @@ export function startCampaign() {
         pageEl.classList.toggle("is-boss", boss);
         body.scrollTop = keepTop;
         fitPage();
+    }
+    // A boss's checkpoint, on its sheet (Standard): each phase as a dot, what's kept, and buttons to carry on from it or start
+    // over. Hardcore has no saves, and says so.
+    function checkpointPanel(world, si, level) {
+        const n = 1 + laterPhases(map[si]).length;
+        if (!savesPhases(modeNow())) return U.el("p", { class: "eb-small cp-none" }, icon("lock"), U.el("span", { text: "Hardcore: no saves. A lost fight starts over at Phase 1." }));
+        const cp = checkpointOf(keyOf(world, 5)), line = checkpointLine(cp, n);
+        const pips = U.el("ol", { class: "cp-pips", "aria-label": "Phases" }, ...Array.from({ length: n }, (_, i) => {
+            const k = i + 1, state = cp ? (k < cp.phase ? "done" : k === cp.phase ? "now" : "next") : "next";
+            return U.el("li", { class: "cp-pip " + state }, U.el("b", { text: String(k) }), U.el("small", { text: state === "done" ? "Beaten" : state === "now" ? "Saved" : "To Come" }));
+        }));
+        const panel = U.el("section", { class: "cp-panel" + (cp ? " has" : ""), "aria-label": "Checkpoint" },
+            U.el("h3", { class: "cp-title" }, icon("spark"), U.el("span", { text: line ? line.title : "No Checkpoint Yet" })),
+            n > 1 ? pips : null,
+            U.el("p", { class: "cp-sub", text: line ? line.sub : n > 1 ? "Lose a fight in Phase 2 or later and it saves here." : "This boss has one phase, so there is nothing to save." }));
+        if (cp) panel.append(U.el("div", { class: "cp-actions" },
+            U.el("button", { type: "button", class: "btn primary", text: "Restart From Checkpoint", onclick: () => dive(level) }),
+            U.el("button", { type: "button", class: "btn ghost", text: "Start Over", onclick: () => { delete checkpoints()[keyOf(world, 5)]; save(); drawPage(); } })));
+        return panel;
     }
     // pick a stop of the world on stage; picking the one that's already open plays it
     function pickLevel(l, fromStage = false) {
@@ -1564,7 +1641,7 @@ export function startCampaign() {
         // a level that was finished (or given up), and every boss fight, starts again from scratch with a new puzzle from
         // its pool; a level you're in the middle of carries on with the one it has
         // (a boss lost in a later phase keeps its boards: that phase is played again, data.restart)
-        if (Game.restartSlot(slotName())) { if (!(level === 5 && restartFor(data.restart, keyOf(world, 5), 9))) newPick(world, level); Game.forgetSlot(slotName()); }
+        if (Game.restartSlot(slotName())) { if (!(level === 5 && restartFor(checkpointOf(keyOf(world, 5)), keyOf(world, 5), 9))) newPick(world, level); Game.forgetSlot(slotName()); }
         if (level === 5) { fight = null; prefetchBoss(world); }   // a boss fight always starts from the beginning
         else { fight = null; hidePanel(); }                        // straight from a boss to a level: the boss panel goes
         Sound.play("start");
@@ -1611,7 +1688,7 @@ export function startCampaign() {
     // puzzle has arrived (the intro used to start ~10 seconds late, after you could already type).
     let bossFetch = null;
     function prefetchBoss(world) {
-        const sp = special(), v = sp ? "sp" + data.playing.sid : tryOf(world, 5), base = sp ? specialUrl() : `/api/campaign?world=${encodeURIComponent(world)}&level=5` + (v ? `&v=${v}` : "");
+        const sp = special(), v = sp ? "sp" + data.playing.sid : tryOf(world, 5), base = sp ? specialUrl() : `/api/campaign?world=${encodeURIComponent(world)}&level=5` + (v ? `&v=${v}` : "") + modeQuery(modeNow());
         const get = url => fetch(url).then(r => (r.ok ? r.json() : Promise.reject(new Error("the server answered " + r.status))));
         const si = map ? map.findIndex(s => s.world === world) : -1, n = sp ? 1 : 1 + laterPhases(si >= 0 ? map[si] : null).length;
         bossFetch = { world, v, board: get(base + "&boss=true"), phases: {} };
@@ -1628,7 +1705,7 @@ export function startCampaign() {
     function apiUrl() {
         const p = data.playing, v = tryOf(p.world, p.level);
         if (p.special) return specialUrl();
-        return `/api/campaign?world=${encodeURIComponent(p.world)}&level=${p.level}` + (v ? `&v=${v}` : "");
+        return `/api/campaign?world=${encodeURIComponent(p.world)}&level=${p.level}` + (v ? `&v=${v}` : "") + modeQuery(modeNow());
     }
     function current() {
         if (!data.playing) return null;
@@ -1722,7 +1799,7 @@ export function startCampaign() {
             if (riftLevel(puzzle)) { corruptPeak = Corruption.win(); earned.push([`${Corruption.theme(c.world).label} Peak: ${corruptPeak}%`, corruptPeak < 50]); }
         }
         skipping = false;
-        delete data.restart;
+        if (boss) delete checkpoints()[keyOf(c.world, 5)];        // a win clears that boss's checkpoint (the others keep theirs)
         const key = keyOf(c.world, c.level), old = data.levels[key];
         const firstClear = !old;
         // coins: more for a first clear, and for bosses 
@@ -1753,9 +1830,14 @@ export function startCampaign() {
             levels: Object.keys(data.levels).filter(k => !corrupts(k.slice(0, k.lastIndexOf("-")))).length, bosses: bossesBeaten, allBosses: main.length, stars: Object.values<any>(data.levels).reduce((n, r) => n + r.stars, 0),
             perfectWorld: map.some((s, si) => LV(si).every(l => (data.levels[keyOf(s.world, l)] || {}).stars === 3)),
             worldDone: map.some((s, si) => LV(si).every(l => data.levels[keyOf(s.world, l)])), allLevels: main.length * 5, totalCoins: data.coins,
-            boss, difficulty: d, world: c.world, corruptPeak, secret: isSecret(c.si),
+            boss, difficulty: d, world: c.world, corruptPeak, secret: isSecret(c.si), mode: modeNow(), fromCheckpoint: !!(fight && fight.restarted),
             riftPerfect: corrupts(c.world) && LV(c.si).every(l => (data.levels[keyOf(c.world, l)] || {}).stars === 3)
         };
+        if (stats.levels >= stats.allLevels && !c.special) {            // the whole campaign: finished in this mode
+            data.modesDone = { ...data.modesDone, [modeNow()]: true };
+            save();
+            Object.assign(stats, { finished: modeNow(), bothModes: !!(data.modesDone.standard && data.modesDone.hardcore) });
+        }
         if (boss && fight) Object.assign(stats, { hits: fight.hits, blocks: fight.blocks, combo: fight.bestCombo, kinds: fight.kinds.size, used: fight.used + fight.itemsUsed,
             closest: Math.max(fight.closest, bossPct()), lifeUsed: fight.lifeUsed, phase2: fight.phase >= 2, phases: fight.phases,
             phaseReached: fight.phase, counters: fight.counters || 0, bossStars: stars });
@@ -2004,6 +2086,7 @@ export function startCampaign() {
                 "aria-pressed": i === book.page ? "true" : "false", "aria-label": `Page ${i + 1}, ${p.name}: ${p.won ? "won back" : "held by " + p.boss}`,
                 onclick: () => { book.page = i; Sound.play("flip"); drawBook(); } }, U.el("b", { text: String(i + 1) }), p.won ? null : icon("lock")))));
             left.append(list, U.el("button", { type: "button", class: "eb-quiet", onclick: () => { closeBook(); setTimeout(() => U.need("story").then(() => FX.cinematic(c => Story.intro(c, storyPages()))).catch(() => null), 200); } }, icon("replay"), U.el("span", { text: "Watch the Story Again" })));
+            if (campaignDone()) left.append(U.el("button", { type: "button", class: "eb-quiet", onclick: () => resetCampaign() }, icon("replay"), U.el("span", { text: "Reset Campaign" })));
             const p = pages[book.page], b = bossOf(p.holder), w = Worlds.byId[p.world], si = map.findIndex(s => s.world === (p.won && map.some(m => m.world === p.world) ? p.world : p.holder));
             right.dataset.world = p.world;
             right.dataset.theme = Worlds.modeFor(w);
@@ -2690,9 +2773,9 @@ export function startCampaign() {
     // A boss lost or given up in a later phase starts again at that phase (see phase-restart.ts): that phase's board, the right
     // words you finished kept, the boss's board and meter empty.
     async function resumePhase(f, pre) {
-        const r = restartFor(data.restart, f.key, f.phases);
+        const r = restartFor(checkpointOf(f.key), f.key, f.phases);
         if (!r) return null;
-        delete data.restart; save();
+        delete checkpoints()[f.key]; save();
         const k = r.phase;
         const [prev, pz] = await Promise.all([k === 2 ? Game.state.puzzle : pre.phases[k - 1], pre.phases[k]]).catch(() => [null, null]) as any[];
         if (fight !== f || !prev || !pz) return null;          // (the boards couldn't be had: the whole fight, as before)
@@ -6740,8 +6823,9 @@ export function startCampaign() {
         clearWarn();
         countAttempt();
         // lost or given up in a later phase: the rematch starts at that phase (phase-restart.ts)
-        const again = restartAfter({ key: f.key, phase: f.phase, phases: f.phases, special: !!special(), credited: f.credited }, Game.state.puzzle ? Game.state.puzzle.seed : "");
-        if (again) data.restart = again; else delete data.restart;
+        const lost = restartAfter({ key: f.key, phase: f.phase, phases: f.phases, special: !!special(), credited: f.credited }, Game.state.puzzle ? Game.state.puzzle.seed : "");
+        const again = lost && savesPhases(modeNow()) ? lost : null;
+        if (again) checkpoints()[f.key] = again; else delete checkpoints()[f.key];       // Hardcore keeps none
         save();
         const b = bossOf(f.world);
         const text = { boss: ["The boss finished its puzzle first.", `${b.name} Got There First`, "The boss solved its whole board before you. Block its attacks by finishing words, and save an ability for when it's close."],
@@ -6753,7 +6837,7 @@ export function startCampaign() {
         FX.shake(10, 420);
         const sp = special(), tries = triesNow();
         const tryNote = sp === "daily" ? `Attempt ${tries} used. Your right words stay locked in for the next one. A win now scores ${tries * DAILY_TRY_COST} fewer points; your best of the day is kept.` : null;
-        loseCard({ world: f.world, level: 5, kicker: sp ? `BOSS · ATTEMPT ${tries}` : why !== "boss" ? "BOSS FIGHT · GAVE UP" : "BOSS FIGHT · LOST", title: text[1], note: tryNote || (again ? text[2] + " " + restartLine(again.phase, again.words.length) : text[2]),
+        loseCard({ world: f.world, level: 5, kicker: sp ? `BOSS · ATTEMPT ${tries}` : why !== "boss" ? "BOSS FIGHT · GAVE UP" : "BOSS FIGHT · LOST", title: text[1], note: tryNote || (again ? text[2] + " " + restartLine(again.phase, again.words.length) : lost ? text[2] + " Hardcore keeps no saves: the fight starts over at Phase 1." : text[2]),
             again: again ? `Restart Phase ${again.phase}` : null, art: bossSvg(f.world) });
         speak(why !== "boss" ? U.pick(["Running away?", "Ha! I knew it!", "Come back when you're ready!"]) : U.pick(["Better luck next time!", "Too slow!", "Ha! Rematch?"]), 5000);
         drawFight();
@@ -7130,7 +7214,7 @@ export function startCampaign() {
     phone.addEventListener("change", () => { if (onStage()) { drawStage(); drawPage(); } });
 
     return {
-        statsRecord, onView, complete: () => WORLD_ORDER.every(w => (isRemix(w) && !remixOn()) || [1, 2, 3, 4, 5].every(L => !!data.levels[keyOf(w, L)])), openRift: () => playRiftArrival(), showMap, warmStage, play, playSpecial, heroLook, hero: () => (data.hero ? heroLook() : null), biome, prop: (world, r) => PROPS[biome(world).prop](r), editHero, secretOpen, secretEarned, beatenBosses, backToMode, ready: fetchMap, storyPages, storyAfterBoss, playIntro: () => FX.cinematic(c => Story.intro(c, storyPages())), isSecretWorld, corrupts, glitched, anySecret: () => remixOn() || SECRETS.some(s => secretOpen(s.world)), nextPhase, next, slotName, apiUrl, titles, cardInfo, onWin, bestLine, bossFinale, drawHomeCard, bossSvg, openShop,
+        statsRecord, onView, complete: campaignDone, openRift: () => playRiftArrival(), showMap, warmStage, play, playSpecial, heroLook, hero: () => (data.hero ? heroLook() : null), biome, prop: (world, r) => PROPS[biome(world).prop](r), editHero, secretOpen, secretEarned, beatenBosses, backToMode, ready: fetchMap, storyPages, storyAfterBoss, playIntro: () => FX.cinematic(c => Story.intro(c, storyPages())), isSecretWorld, corrupts, glitched, anySecret: () => remixOn() || SECRETS.some(s => secretOpen(s.world)), nextPhase, next, slotName, apiUrl, titles, cardInfo, onWin, bestLine, bossFinale, drawHomeCard, bossSvg, openShop,
         isBossLevel, syncSlots, addCoins: n => { data.coins = (data.coins || 0) + n; save(); }, spendCoins: n => { if ((data.coins || 0) < n) return false; data.coins -= n; save(); return true; }, get coins() { return data.coins || 0; }, get betaUnlocked() { return !!data.betaUnlock; }, mascotLine, dailyTries, pageWon, pageOf, abilities: ABILITIES, items: ITEMS, unlockedAbilities, useItem, useAbility,
         get playing() { return data.playing; }, get fight() { return fight; }
     };

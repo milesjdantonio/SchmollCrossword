@@ -69,6 +69,20 @@ export function startAchievements() {
         { id: "cm-tear", icon: "\u{1F4C3}", name: "Torn Out", desc: "Tear all three lines out of a boss's page.", campaign: true },
         { id: "cm-coins", icon: "\u{1FA99}", name: "Treasure Hoard", desc: "Have 1,000 coins at once.", campaign: true },
         { id: "cm-75", icon: "\u{1F3C5}", name: "Completionist", desc: "Clear all 75 campaign levels.", campaign: true },
+        // the campaign's two modes (campaign/modes.ts)
+        { id: "md-standard", icon: "\u{1F4D8}", name: "Standard Issue", desc: "Begin the campaign in Standard mode.", campaign: true },
+        { id: "md-hardcore", icon: "\u{1F525}", name: "No Safety Net", desc: "Begin the campaign in Hardcore mode.", campaign: true },
+        { id: "md-checkpoint", icon: "\u{1F6A9}", name: "Back on Your Feet", desc: "Beat a boss after starting again from its checkpoint.", campaign: true },
+        { id: "md-std-done", icon: "\u{1F4D6}", name: "Cover to Cover", desc: "Finish the campaign in Standard mode.", campaign: true },
+        { id: "md-hard-done", icon: "\u{1F451}", name: "Hardcore Champion", desc: "Finish the campaign in Hardcore mode.", campaign: true },
+        { id: "md-hard-boss", icon: "\u{1F6E1}️", name: "Unsaved", desc: "Beat a boss in Hardcore mode.", campaign: true },
+        { id: "md-hard-flawless", icon: "\u{1F48E}", name: "Diamond Hands", desc: "Beat a boss in Hardcore mode with 3 stars.", campaign: true, secret: true },
+        { id: "md-reset", icon: "\u{1F501}", name: "New Chapter", desc: "Reset the campaign after finishing it.", campaign: true, secret: true },
+        { id: "md-both", icon: "\u{1F3AD}", name: "Both Sides", desc: "Finish the campaign in both modes.", campaign: true, secret: true },
+        { id: "ult-live", icon: "\u{1F4C4}", name: "Page Fright", desc: "Be hit by a boss's ultimate.", campaign: true },
+        { id: "ult-stop", icon: "\u{270B}", name: "Not This Page", desc: "Stop a boss's ultimate before it lands.", campaign: true },
+        { id: "ult-twice", icon: "\u{1F4DA}", name: "Second Printing", desc: "Face the same boss ultimate twice in one fight.", campaign: true },
+        { id: "ult-cast", icon: "\u{1F4D6}", name: "Turn the Page", desc: "Use a boss's ultimate against it.", campaign: true, secret: true },
         // the secret world, the Celestial Rift: hidden until they're unlocked
         { id: "rf-enter", icon: "\u{1F320}", name: "Through the Rift", desc: "Clear a level in the Celestial Rift.", campaign: true, secret: true },
         { id: "rf-pure", icon: "\u{1F56F}️", name: "Pure Light", desc: "Clear a Celestial Rift level with the corruption never above 25%.", campaign: true, secret: true },
@@ -221,6 +235,21 @@ export function startAchievements() {
             if (st.phases >= 3 && st.phaseReached === st.phases) unlock("cm-phase");
             if (st.world === "space" && !st.special) unlock("cm-void");
         }
+        if (st.chose === "standard") unlock("md-standard");
+        if (st.chose === "hardcore") unlock("md-hardcore");
+        if (st.boss && st.fromCheckpoint && st.mode === "standard") unlock("md-checkpoint");
+        if (st.boss && !st.special && st.mode === "hardcore") {
+            unlock("md-hard-boss");
+            if (st.bossStars === 3) unlock("md-hard-flawless");
+        }
+        if (st.finished === "standard") unlock("md-std-done");
+        if (st.finished === "hardcore") unlock("md-hard-done");
+        if (st.bothModes) unlock("md-both");
+        if (st.reset) unlock("md-reset");
+        if (st.ultHit) unlock("ult-live");
+        if (st.ultStopped) unlock("ult-stop");
+        if (st.ultTwice) unlock("ult-twice");
+        if (st.ultCast) unlock("ult-cast");
         if (st.world === "rift" && !st.special) {
             unlock("rf-enter");
             if (st.corruptPeak != null && st.corruptPeak <= 25) unlock("rf-pure");
