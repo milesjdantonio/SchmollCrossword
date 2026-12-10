@@ -658,7 +658,7 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
 - [x] **Dailies made ahead:** a scheduled job (`DailyMaker`) writes and checks the next N days of all five dailies
       plus the boss board, saves them atomically, retries with backoff, never two at once, can be turned off;
       requests never wait on Claude if a made-ahead daily exists; a spare-puzzle fallback when generation fails
-      Done: `DailyMaker` (@Scheduled hourly; MAKE_DAILIES_AHEAD days, default 0 = off; MAX_DAILIES_PER_RUN 12; makes yesterday to today+N, all 6 kinds). Not done: a spare-puzzle fallback (the made-ahead stock is the protection; revisit if needed).
+      Done: `DailyMaker` (@Scheduled hourly; MAKE_DAILIES_AHEAD days, default 0 = off; MAX_DAILIES_PER_RUN 12; makes yesterday to today+N, all 6 kinds). Spare-puzzle fallback left out on purpose, the user's call: serving another day's puzzle under today's date would repeat answers (the 30-day rule) and mix two puzzles on one leaderboard, so a failed generation answers 503 with a countdown instead, and `MAKE_DAILIES_AHEAD` is what keeps it from happening.
 - [x] `PuzzleStore`: per-puzzle locks instead of one global lock; lock-free reads of shipped/saved files; ignore
       damaged files; remember a failure for a short time and answer 503 + Retry-After
       Done: `generateOnce` (lock per file, lock-free reads, 2-minute failure pause -> `Unavailable` -> 503 + Retry-After in PuzzleController), `save` (atomic), `readSaved` (damaged files moved to .damaged). The solver keeps its class lock (shared caches).
@@ -1266,7 +1266,7 @@ strip stays); "playable version of all" (the four secret worlds first as playabl
       for the worlds' decorations.)
 - [x] Ops: CI (`.github/workflows/test.yml`, 2026-12-04: both test suites and the static build on every push;
       passes in a fresh copy here; check the Actions tab for the first real run)
-- [x] The zip's other leftovers: licences ("Giant Steps but Smooth" is the user's to listen to; CC BY credits done) ("Giant Steps but Smooth" is gone (Rainy City 3 is Coffee House Bump, CC0); the CC BY credits are in CREDITS.txt, credits.json and NOTICE.md)
+- [x] The zip's other leftovers: licences (2026-12-09: "Giant Steps but Smooth" is gone from the game and the credits; CC BY credits done)
 
 ### Phase 12: Finish
 - [x] README, NOTICE.md, legal.js (and its date), How to Play match the game
