@@ -20,6 +20,8 @@ export interface Screen {
   frames(step: (now: number) => boolean | void): () => void;
   /** A boss sound. */
   tone(f: number, f2: number, d: number, type: OscillatorType, t?: number, v?: number): void;
+  /** The screen shakes. */
+  shake?(amount: number, ms: number): void;
 }
 
 const el = (tag: string, className: string) => {
@@ -406,7 +408,7 @@ export function createView(screen: Screen): View {
       meter.classList.toggle("near", near);
     },
 
-    call() {
+    call(again = 0) {
       meter.classList.remove("near");
       document.body.append(dim, title);
       if (tome) document.body.append(tome);
@@ -416,7 +418,7 @@ export function createView(screen: Screen): View {
       layer.begin(still);
       written.fill(0);
       shown.fill(0);
-      say("The Boss Is Using the Page", entry.name, "Finish 3 Words to Tear It Out");
+      say("The Boss Is Using the Page" + ["", " Again", " Once More"][Math.min(2, again)], entry.name + (again ? " " + "I".repeat(Math.min(2, again) + 1) : ""), "Finish 3 Words to Tear It Out");
       const from = middle(document.querySelector(".race-bar .rb-boss-face"), innerWidth * 0.8, 90), to = home();
       Object.assign(pose, still ? { ...to, turn: 0, curl: 0, alpha: 1 } : { x: from.x, y: from.y, scale: to.scale * 0.15, turn: 1.4, curl: 1, alpha: 1 });
       if (tome) {
@@ -469,10 +471,14 @@ export function createView(screen: Screen): View {
       screen.tone(659, 1318, 0.5, "triangle", 0.12, 0.08);
     },
 
-    land(effect) {
+    land(effect, harder = 0) {
       settle();
       const still = screen.still();
       layer.burst();
+      // each time it comes harder, it lands harder: more of a burst, a deeper sound, a shake
+      for (let i = 0; i < harder && !still; i++) layer.burst();
+      if (harder && !still) screen.shake?.(5 + harder * 4, 320 + harder * 120);
+      if (harder) screen.tone(70, 25, 1.1, "sawtooth", 0.05, 0.12 + harder * 0.02);
       tween(tl => {
         tl.set(pose, { alpha: 0 }, still ? 0.01 : 0.12);
         if (tome) tl.to(tome, { scale: 0.8, duration: still ? 0.01 : 0.6, ease: "back.out(2)" }, 0);

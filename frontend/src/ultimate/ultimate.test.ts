@@ -387,8 +387,37 @@ describe("the meter, the page and the way to stop it", () => {
     r.pass(TIMES.call + TIMES.writing + ultimateOf("snow")!.seconds + 0.5);
     expect(r.run.state).toBe("after");
     r.pass(TIMES.after + 0.2);
-    expect(r.run.state).toBe("spent");
+    expect(r.run.state).toBe("filling");                 // the page is blank again
+    expect(r.run.fill).toBeLessThan(0.05);
     expect(r.run.holding()).toBe(false);
+  });
+
+  it("can be used again in the same fight, each time harder and filling sooner", () => {
+    const r = running("snow");
+    const levels: number[] = [];
+    r.view.land.mockImplementation((_e: unknown, harder?: number) => { levels.push(harder ?? 0); });
+    for (let i = 0; i < 4; i++) {
+      r.run.fillNow();
+      r.run.step(0.1, calm);
+      expect(r.run.state).toBe("call");
+      r.pass(TIMES.call + TIMES.writing + 20);
+      r.pass(TIMES.after + 0.2);
+      expect(r.run.state).toBe("filling");
+    }
+    expect(levels).toEqual([0, 1, 2, 2]);                 // (no harder than HARDER steps)
+    expect(r.run.uses).toBe(4);
+    const second = running("snow"), first = running("snow");
+    first.pass(30, calm);
+    second.run.fillNow(); second.run.step(0.1, calm); second.pass(TIMES.call + TIMES.writing + 20); second.pass(TIMES.after + 0.2);
+    second.pass(30, calm);
+    expect(second.run.fill).toBeGreaterThan(first.run.fill);
+  });
+
+  it("keeps count of its pages across phases", () => {
+    const r = running("snow");
+    r.run.fillNow(); r.run.step(0.1, calm);
+    r.run.phase();
+    expect(r.run.uses).toBe(1);
   });
 
   it("is stopped completely by three words", () => {
@@ -491,6 +520,23 @@ describe("Unwritten", () => {
     r.pass(UNWRITE.first + 0.05);
     expect(r.letters[0]![0]).toBe("C");
     expect(r.letters[0]![1]).toBe("");
+  });
+});
+
+describe("a page used again", () => {
+  it("seals more squares and hurries the boss more each time", () => {
+    const r = running("rift");
+    const sealed = () => r.view.draw.mock.calls.at(-1)![0].marks()[0].cells as Square[];
+    const seen: [number, number][] = [];
+    for (let i = 0; i < 3; i++) {
+      r.run.fillNow(); r.run.step(0.1, calm);
+      r.pass(TIMES.call + TIMES.writing + 0.1);
+      seen.push([sealed().length, r.run.speed()]);
+      r.pass(30); r.pass(TIMES.after + 0.2);
+    }
+    expect(seen.map(s => s[0])).toEqual([SEALS, SEALS + 2, SEALS + 4]);
+    expect(seen[1]![1]).toBeGreaterThan(seen[0]![1]);
+    expect(seen[2]![1]).toBeGreaterThan(seen[1]![1]);
   });
 });
 

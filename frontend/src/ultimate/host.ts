@@ -31,6 +31,8 @@ export interface Host {
   notice(icon: string, title: string, sub: string, tone: "good" | "bad" | "rage" | "info"): void;
   /** All three lines were torn out. */
   tore(): void;
+  /** Its page landed: how many times in this fight so far, counting this one. */
+  landed?(times: number): void;
 }
 
 export const key = (r: number, c: number) => r + "," + c;
