@@ -508,6 +508,29 @@ public class PuzzleStore {
             return previous == null ? json : previous;
         }
     }
+    // Hardcore's pool (src/main/resources/campaign-hard/): the campaign as it was before it was made about a quarter easier,
+    // with the harder words and clues, kept to the puzzles that pass today's checks. A level with none of its own
+    // (the secret world's) uses the normal pool.
+    private static final Map<String, String> HARD_POOL = new java.util.concurrent.ConcurrentHashMap<>();
+    static String hardPuzzle(String name, int variant) throws IOException {
+        String key = name + "-v" + variant + ".json";
+        String cached = HARD_POOL.get(key);
+        if (cached != null) return cached;
+        try (InputStream in = PuzzleStore.class.getResourceAsStream("/campaign-hard/" + key)) {
+            if (in == null) return null;
+            String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            String previous = HARD_POOL.putIfAbsent(key, json);
+            return previous == null ? json : previous;
+        }
+    }
+    // the Hardcore puzzle for a variant number, or the next one the pool still has; null when the level has none
+    static String hardPuzzleOrNext(String name, int variant) throws IOException {
+        for (int k = 0; k < Campaign.VARIANTS; k++) {
+            String json = hardPuzzle(name, (variant + k) % Campaign.VARIANTS);
+            if (json != null) return json;
+        }
+        return null;
+    }
     // a daily made ahead of time and shipped in the app (src/main/resources/daily/<date>-<kind>.json)
     static String shippedDaily(String fileName) throws IOException {
         String cached = SHIPPED_DAILIES.get(fileName);

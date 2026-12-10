@@ -102,13 +102,19 @@ public class PuzzleController {
     // phase=2..5: a boss's later puzzles (see Campaign.phases). v = which of the level's puzzles (see Campaign.VARIANTS)
     @GetMapping(value = "/api/campaign", produces = MediaType.APPLICATION_JSON_VALUE)
     public String campaign(@RequestParam String world, @RequestParam int level, @RequestParam(defaultValue = "false") boolean boss,
-                           @RequestParam(defaultValue = "1") int phase, @RequestParam(defaultValue = "0") int v) throws IOException {
+                           @RequestParam(defaultValue = "1") int phase, @RequestParam(defaultValue = "0") int v,
+                           @RequestParam(defaultValue = "standard") String mode) throws IOException {
         Campaign.Section section = Campaign.section(world);
         if (section == null || !Campaign.hasLevel(section, level) || (boss && level != Campaign.LEVELS)
                 || phase < 1 || phase > Campaign.phases(section) || (phase > 1 && (level != Campaign.LEVELS || boss)) || v < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "no such campaign level: " + world + " " + level);
         }
         int variant = v % Campaign.VARIANTS;
+        if (mode.equals("hardcore")) {      // the harder pool, when this level has one
+            String hard = phase > 1 ? PuzzleStore.hardPuzzleOrNext(PuzzleStore.poolPhaseName(section, phase), variant)
+                    : PuzzleStore.hardPuzzleOrNext(PuzzleStore.poolName(section, level, boss), variant);
+            if (hard != null) return hard;
+        }
         if (phase > 1) {
             return PuzzleStore.getBossPhase(PuzzleStore.CAMPAIGN_FOLDER, section, phase, variant, wordsFor("challenge"));
         }
@@ -117,10 +123,13 @@ public class PuzzleController {
         return PuzzleStore.getCampaign(PuzzleStore.CAMPAIGN_FOLDER, section, level, boss, variant, wordsFor(Campaign.bigGrid(difficulty) ? "challenge" : difficulty));
     }
     public String campaign(String world, int level, boolean boss) throws IOException {
-        return campaign(world, level, boss, 1, 0);
+        return campaign(world, level, boss, 1, 0, "standard");
+    }
+    public String campaign(String world, int level, boolean boss, int phase, int v) throws IOException {
+        return campaign(world, level, boss, phase, v, "standard");
     }
     public String campaign(String world, int level, boolean boss, int phase) throws IOException {
-        return campaign(world, level, boss, phase, 0);
+        return campaign(world, level, boss, phase, 0, "standard");
     }
 
     // The Daily Boss.

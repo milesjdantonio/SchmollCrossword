@@ -25,6 +25,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 class ShippedPuzzlesTest {
 
     static final Path CAMPAIGN = Path.of("src", "main", "resources", "campaign");
+    static final Path HARD = Path.of("src", "main", "resources", "campaign-hard");
     static final Path DAILY = Path.of("src", "main", "resources", "daily");
     static final Path WEEKLY = Path.of("src", "main", "resources", "weekly");
     static final ObjectMapper JSON = new ObjectMapper();
@@ -39,7 +40,7 @@ class ShippedPuzzlesTest {
     void noClueUsesABlockedWord() throws IOException {
         Set<String> blocked = App.loadBlockedWords();
         List<String> found = new ArrayList<>();
-        for (Path folder : List.of(CAMPAIGN, DAILY, WEEKLY)) {
+        for (Path folder : List.of(CAMPAIGN, HARD, DAILY, WEEKLY)) {
             for (Path f : files(folder)) {
                 JsonNode p = JSON.readTree(f.toFile());
                 for (String dir : List.of("across", "down")) {
@@ -62,6 +63,7 @@ class ShippedPuzzlesTest {
         Set<String> family = App.loadFamilyWords();
         List<String> found = new ArrayList<>();
         List<Path> all = new ArrayList<>(files(CAMPAIGN));
+        all.addAll(files(HARD));
         all.addAll(files(WEEKLY));
         for (Path f : all) {
             JsonNode p = JSON.readTree(f.toFile());
@@ -128,7 +130,9 @@ class ShippedPuzzlesTest {
     @Test
     void cluesDoNotGiveAwayAnswersAsWordRoots() throws IOException {
         List<String> found = new ArrayList<>();
-        for (Path f : files(CAMPAIGN)) {
+        List<Path> pools = new ArrayList<>(files(CAMPAIGN));
+        pools.addAll(files(HARD));
+        for (Path f : pools) {
             JsonNode puzzle = JSON.readTree(f.toFile());
             for (String dir : List.of("across", "down")) {
                 for (JsonNode entry : puzzle.path(dir)) {
