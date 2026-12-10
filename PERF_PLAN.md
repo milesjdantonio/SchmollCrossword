@@ -891,13 +891,8 @@ Branch `claude/boss-ultimates`, worktree `SchmollCrossword-b`. Saved 2026-12-10.
 - CPU profiles of Everbook and Collection tabs: section above. The Stats scroll profile never ran.
 
 ### Half-done
-- Ultimates video: 6 of 16 filmed (snow, rain, sky, desert, carnival, arcade; library partly) before the watchdog's 60
-  minute limit. The 6 are in the main checkout: `showreel/ultimates-partial-6of16.mp4` and `...-contents.txt`.
-  Not watched by me. `ultimates-video.mjs` takes world names as extra arguments, so film the other ten in two runs of five
-  (it took roughly 9 minutes a clip here, so raise `maxMinutes` in the script or film 4 a run),
-  keep the same out folder, then write `ultimates.json` listing all 16 (it is only written for the worlds of the last run;
-  see `scripts/pickup/partial.py`) and run `ultimates-video.py <out> <ffmpeg> <result.mp4>`. The frames of the first six
-  were in a session scratchpad and may be gone; refilm if so.
+- Ultimates video: done (all 16, `showreel/ultimates.mp4`). It is filmed in real time: the stepped-clock recorder left a
+  solid wash over the screen that the live game does not have.
 - Item 5 perf (PROGRESS.md box still unticked): none of the three changes has a before/after number. Not done: containment
   on Everbook pages and Collection tiles, building only the active tab's DOM.
 
@@ -906,16 +901,13 @@ Server first (from the checkout root, after `cd frontend && npm run build`):
 `PORT=8091 PUZZLE_DIR=<scratch>/puzzles mvn -q spring-boot:run "-Dspring-boot.run.jvmArguments=-Duser.home=<scratch>/home"`
 then, from `frontend/`, with `OLD_SITE=http://localhost:8091`:
 - modes recheck: `node scripts/modes-check.mjs <out>`
-- video: `node scripts/ultimates-video.mjs <out> 15 27 library robot volcano space` (then `rift hollow atlantis`, then
-  `dunes cave overdrive`)
+- video: `node scripts/ultimates-video.mjs <out> 27`, then `python scripts/ultimates-video.py <out> <ffmpeg> <result.mp4>`
 - containment experiment, if wanted again: `node scripts/style-split.mjs <out>`; Stats pictures: `node scripts/stats-shot.mjs <out>`
 Afterwards: stop the server by process ID (port 8091) and delete `frontend/dist`.
 
 ### Next 5 steps, in order
 1. Re-run `modes-check.mjs` and confirm the mode menu returns after Reset Campaign.
-2. Film the other ten ultimates, assemble `ultimates.mp4`, copy it and its contents list to the main checkout's
-   `showreel/`, delete the partial one.
-3. Watch the clips: check each ultimate shows, and that nothing in the footage looks broken on a manual clock.
+2. (Done) The ultimates video.
 4. Perf: before/after for the three changes with `budget.mjs` and `style-split.mjs`, interleaved, two runs each; then tick
    or leave item 5.
 5. Run `npx vitest run` and `mvn test` once more on the final tree and report to main.

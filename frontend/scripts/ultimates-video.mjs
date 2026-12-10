@@ -1,17 +1,17 @@
-// Films every boss ultimate (all 16) in ONE test-browser session, frame by frame on a manual clock: timers, rAF,
-// performance.now and Date.now only move when the script ticks them, and CSS animations are paused and stepped, so the
-// footage runs at full speed whatever the machine's load. Writes <out>/frames/<world>/00001.jpg ...
-//   node scripts/ultimates-video.mjs <out folder> [fps=15] [seconds=27] [world ...]
+// Films every boss ultimate (all 16) in ONE test-browser session, in real time through the DevTools screencast
+// (each frame keeps its timestamp). Writes <out>/frames/<world>/00001.jpg ... and frames.txt for ffmpeg.
+// (Pausing and stepping CSS animations by hand left a flash stuck over the whole screen, so nothing is faked.)
+//   node scripts/ultimates-video.mjs <out folder> [seconds=27] [world ...]
 // then ultimates-video.py (next to it) turns the frames into showreel/ultimates.mp4 and its contents list.
-// Needs the game server (OLD_SITE, default 8090) and a built dist/.
+// Needs the game server (OLD_SITE, default 8090) and a built dist/. Keep the machine quiet while it records.
 import { serveNew } from "./serve-dist.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const cdp = process.env.CDP_MJS || (repo + "tools/browser-test/cdp.mjs");
 const { launch } = await import("file:///" + cdp.replaceAll(" ", "%20"));
-const [out = process.env.TEMP, fpsArg = "15", secArg = "27", ...only] = process.argv.slice(2);
-const fps = +fpsArg, seconds = +secArg, step = 1000 / fps;
+const [out = process.env.TEMP, secArg = "27", ...only] = process.argv.slice(2);
+const seconds = +secArg;
 const ALL = [["snow", "The Yeti", "Glacier"], ["rain", "Thunderhead", "Eye of the Page"], ["sky", "Sir Squall", "Scattered Leaves"], ["desert", "The Sphinx", "The Buried Half"],
     ["carnival", "The Ringmaster", "Under the Big Top"], ["arcade", "Glitch", "Continue?"], ["library", "The Phantom Librarian", "Overdue"], ["robot", "Mega Unit X", "Production Line"],
     ["volcano", "The Magma Wyrm", "Eruption"], ["space", "The Void", "Unwritten"], ["rift", "The Cursed Angel", "Seven Seals"], ["hollow", "The Giant Squirrel", "Burrows"],
@@ -22,36 +22,6 @@ const worlds = only.length ? ALL.filter(w => only.includes(w[0])) : ALL;
 const seed = () => {
     if (location.protocol === "about:") return;
     sessionStorage.setItem("schmoll.noticeSeen", "1");
-    // ---- the manual clock ----
-    let now = 1000, id = 1;
-    const base = Date.now(), timers = new Map(), frames = new Map(), seen = new WeakSet();
-    performance.now = () => now;
-    Date.now = () => base + now;
-    window.requestAnimationFrame = f => { const i = id++; frames.set(i, f); return i; };
-    window.cancelAnimationFrame = i => { frames.delete(i); };
-    window.setTimeout = (f, ms = 0, ...a) => { const i = id++; timers.set(i, { f, at: now + Math.max(0, +ms || 0), a, every: 0 }); return i; };
-    window.setInterval = (f, ms = 0, ...a) => { const i = id++; timers.set(i, { f, at: now + Math.max(1, +ms || 1), a, every: Math.max(1, +ms || 1) }); return i; };
-    window.clearTimeout = window.clearInterval = i => { timers.delete(i); };
-    window.__tick = (ms, n = 1) => {
-        for (let k = 0; k < n; k++) {
-            const end = now + ms;
-            for (;;) {                                     // timers due in this slice, in order
-                let next = null, nextId = 0;
-                for (const [i, t] of timers) if (t.at <= end && (!next || t.at < next.at)) { next = t; nextId = i; }
-                if (!next) break;
-                now = Math.max(now, next.at);
-                if (next.every) next.at += next.every; else timers.delete(nextId);
-                try { next.f(...next.a); } catch (e) { console.error("timer", e); }
-            }
-            const dt = end - now;
-            now = end;
-            for (const a of document.getAnimations()) {     // CSS animations and transitions move only here
-                if (!seen.has(a)) { seen.add(a); a.pause(); a.currentTime = 0; } else if (a.playState !== "finished") a.currentTime = (+a.currentTime || 0) + ms;
-            }
-            const run = [...frames]; frames.clear();
-            for (const [, f] of run) { try { f(now); } catch (e) { console.error("frame", e); } }
-        }
-    };
     window.__caption = (a, b) => {
         let c = document.getElementById("__cap");
         if (!c) { c = document.createElement("div"); c.id = "__cap"; c.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 18px;font:600 22px system-ui,sans-serif;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));pointer-events:none;text-align:left"; document.body.append(c); }
@@ -69,15 +39,21 @@ const log = [];
 try {
     await b.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${seed})();` });
     await b.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
-    const tick = (ms, n = 1) => b.ev(`window.__tick(${ms}, ${n}); 1`);
-    // runs the page's clock for `sec` simulated seconds, letting real time pass between slices (fetches, decoding)
-    const run = async (sec, perSlice = 6, pause = 25) => { for (let t = 0; t < sec * fps; t += perSlice) { await tick(step, perSlice); await b.sleep(pause); } };
+    let frames = [], into = null;
+    b.on("Page.screencastFrame", p => {
+        b.send("Page.screencastFrameAck", { sessionId: p.sessionId }).catch(() => {});
+        if (!into) return;
+        const name = String(frames.length + 1).padStart(5, "0") + ".jpg";
+        writeFileSync(`${into}/${name}`, Buffer.from(p.data, "base64"));
+        frames.push([name, p.metadata.timestamp]);
+    });
+    const run = async (sec) => { await b.sleep(sec * 1000); };
     for (const [world, boss, name] of worlds) {
         const dir = `${out}/frames/${world}`;
         mkdirSync(dir, { recursive: true });
         await b.send("Page.navigate", { url: site.url + "/#campaign" });
         await b.sleep(4000);
-        for (let i = 0; i < 80 && !(await b.ev(`typeof Campaign !== "undefined" && typeof FX !== "undefined" && typeof __tick === "function"`)); i++) { await b.sleep(250); await b.ev(`typeof __tick === "function" && __tick(33, 6); 1`); }
+        for (let i = 0; i < 80 && !(await b.ev(`typeof Campaign !== "undefined" && typeof FX !== "undefined" `)); i++) { await b.sleep(250); }
         await run(3);
         await b.ev(`Campaign.ready(); Campaign.play(${JSON.stringify(world)}, 5); 1`);
         // the fight loads, the boss's introduction plays (Escape skips it): keep time moving until the race bar is up
@@ -92,23 +68,23 @@ try {
         let called = false;
         for (let i = 0; i < 60 && !called; i++) {
             await b.ev(`typeof UltimateKit !== "undefined" && UltimateKit.fill(); 1`);
-            await run(1, 3);
+            await run(1);
             called = await b.ev(`/Using the Page/.test((document.querySelector(".ult-title") || {}).textContent || "")`);
         }
         log.push({ world, boss, name, called });
         if (!called) { console.log("NO CALL", world); continue; }
         await b.ev(`window.__caption(${JSON.stringify(boss)}, ${JSON.stringify(name)}); 1`);
-        // filming: one tick, one picture
-        const total = Math.round(seconds * fps);
-        for (let f = 1; f <= total; f++) {
-            await tick(step);
-            if (f % 4 === 0) await b.sleep(10);
-            const r = await b.send("Page.captureScreenshot", { format: "jpeg", quality: 82 });
-            writeFileSync(`${dir}/${String(f).padStart(5, "0")}.jpg`, Buffer.from(r.result.data, "base64"));
-        }
-        console.log("filmed", world, total, "frames");
+        frames = []; into = dir;
+        await b.send("Page.startScreencast", { format: "jpeg", quality: 88, maxWidth: 1280, maxHeight: 720, everyNthFrame: 1 });
+        await b.sleep(seconds * 1000);
+        await b.send("Page.stopScreencast");
+        into = null;
+        // each frame lasts until the next one arrived (a still screen sends none)
+        const list = frames.map(([f, at], i) => `file '${f}'\nduration ${Math.max(.001, (i + 1 < frames.length ? frames[i + 1][1] : frames[0][1] + seconds) - at).toFixed(4)}`);
+        if (frames.length) writeFileSync(`${dir}/frames.txt`, list.concat(`file '${frames.at(-1)[0]}'`).join("\n") + "\n");
+        console.log(world, frames.length, "frames");
     }
     const exc = b.errors.filter(e => e.startsWith("EXC"));
-    writeFileSync(`${out}/ultimates.json`, JSON.stringify({ fps, seconds, clips: log, exceptions: exc.slice(0, 20) }, null, 2));
+    writeFileSync(`${out}/ultimates.json`, JSON.stringify({ seconds, clips: log, exceptions: exc.slice(0, 20) }, null, 2));
     console.log(exc.length ? "EXCEPTIONS " + exc.slice(0, 3).join(" | ").slice(0, 400) : "no script exceptions");
 } finally { await b.close(); site.close(); }

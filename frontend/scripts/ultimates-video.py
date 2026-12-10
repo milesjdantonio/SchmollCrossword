@@ -4,7 +4,6 @@
 import json, os, subprocess, sys
 out, ffmpeg, result = sys.argv[1:4]
 meta = json.load(open(os.path.join(out, "ultimates.json"), encoding="utf-8"))
-fps = meta["fps"]
 clips = [c for c in meta["clips"] if c["called"] and os.path.isdir(os.path.join(out, "frames", c["world"]))]
 os.makedirs(os.path.join(out, "clips"), exist_ok=True)
 def run(args):
@@ -13,7 +12,7 @@ def run(args):
 paths = []
 for c in clips:
     p = os.path.join(out, "clips", c["world"] + ".mp4"); paths.append(p)
-    run(["-framerate", str(fps), "-i", os.path.join(out, "frames", c["world"], "%05d.jpg"), "-vf", "scale=1920:1080:flags=lanczos,fps=30", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "19", "-preset", "medium", p])
+    run(["-f", "concat", "-safe", "0", "-i", os.path.join(out, "frames", c["world"], "frames.txt"), "-vf", "scale=1920:1080:flags=lanczos,fps=30", "-t", str(meta["seconds"]), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "19", "-preset", "medium", p])
 # the contact reel: every clip at once in a grid
 cols = 4; rows = (len(paths) + cols - 1) // cols
 ins = []; filt = []
