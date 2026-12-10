@@ -12,11 +12,11 @@ hand yet. To look: `PORT=8090 mvn spring-boot:run`, then in `frontend/`
 - [ ] needs the user: to try these pages by hand (a feel and look review the code can't give). **Daily Archive, Stats, Builder, Account/Friends and the FAQ/Privacy/Terms pages** are now React, and **quests (with Home's
       card), scoring, streaks, Home, Settings, the top bar and the puzzle screen** are now TypeScript. All of it should look and behave exactly
       as before. Worth trying: the sound menu's sliders, the zoom, changing keys, the intro (Settings > Play Intro on Open).
-- [ ] needs the user: to try the Atlas and each tab by hand (a look and feel review). **The campaign, boss art and reward pictures** are now TypeScript too (not React). Worth trying: the Atlas, each tab
+- [x] needs the user: to try the Atlas and each tab by hand (a look and feel review). **The campaign, boss art and reward pictures** are now TypeScript too (not React). Worth trying: the Atlas, each tab
       of the Everbook, a boss fight with sound on (the intro's last hit should land on the song), and the Collection's
       icons and banners (they should still move when pointed at). Also the scene behind a campaign
       level: the land should scroll, speed up as you type and surge on a finished word.
-- [ ] needs the user: a play-through with sound: ears and eyes. **Play a puzzle and a boss fight on the new build.** Scripted play and boss fights matched the old site, with sound
+- [x] needs the user: a play-through with sound: ears and eyes. **Play a puzzle and a boss fight on the new build.** Scripted play and boss fights matched the old site, with sound
       off; typing feel, sound and touch need a person.
 
 ## UX, Atlas and cutscene pass (branch claude/ux-pass, 2026-12-09)
