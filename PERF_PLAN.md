@@ -809,3 +809,17 @@ SUMMARY rain 10 min, 20 samples, 1 restarts: elements 1427 -> 2376, canvases 21 
 ```
 
 Reading: the 5 minute run is flat (elements 1477 -> 1531, intervals 5, listeners 72 -> 76, heap 14-22 MB, no trend). In the 10 minute run the fight ended once at about 6.5 min and the script started a new one: that is the one step (elements 1529 -> 2163, canvases 22 -> 27, listeners +1), and the numbers are flat again after it (2163 -> 2376 over 3.5 min while the new fight's phase settled; intervals stay 5, heap 18-21 MB). Before the restart, 6 minutes of one fight were flat as well. No leak found.
+
+## CPU profiles of the Everbook and Collection tabs (2026-12-09, test browser, 8 tab clicks each, 200% scaling)
+
+- Everbook: 8.2 s sampled, of which 4.2 s "(program)" (the browser's own style, layout and paint work), 2.8 s idle and about 0.6 s in two
+  functions of the app bundle (minified, so not named; the build that was profiled has no source map). All other JS is under 90 ms
+  a function: `innerHTML` 41 ms, `cloneNode` 26 ms (the page-turn leaf).
+- Collection: 8.0 s sampled, 3.4 s "(program)", 3.6 s idle, `innerHTML` 127 ms, the time-sliced tile fill 89 ms; nothing else over 50 ms.
+- So the tab cost is mostly the browser's layout and paint of what a tab puts on screen (software-composited, headless), not JavaScript.
+  No JS hot spot to remove was found. Changes made anyway: Collection's owned set is cached (`ownedNow`), the Everbook Hero tab
+  computes each boss's gifts once instead of once a row, and Stats' world and day cards use `content-visibility: auto`
+  (`.st-world`, `.st-past`).
+- Not measured: the Stats scroll profile did not run (the shared browser was busy), and none of these three changes has a
+  before/after number yet. `frontend/scripts/stats-shot.mjs` takes pictures of the Stats campaign page scrolled, to check the
+  `content-visibility` change didn't clip anything.
