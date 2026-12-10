@@ -16,6 +16,8 @@ deleted after everything is done.
   - **Atlas and the Zoom setting, still broken** (the user, on localhost, with the earlier fix in place): the icons and the whole map jumble when the setting is moved either way. Reproduce it by moving the slider (with the Atlas open, and then opening it) in a real window at their size; the old check only loaded at fixed values.
   - **Bug, Standard mode phase saves:** reach phase 2, leave, come back, and the boss starts at phase 1. It should resume at phase 2 (Hardcore still starts over). Check every way out: the back button, Home, Give Up, a reload, closing the tab, and every boss with more than one phase.
   - Mode menu bullets, exactly: **Standard:** Standard Words & Clues / Phase Saves on Bosses. **Hardcore:** Harder Words & Clues / No Phase Saves on Bosses.
+  - Level backgrounds: the hero and the boss in the scene behind a level must always be visible (not hidden by the board, clues or side panels), at every screen size and Zoom setting, in every world. Move the scene, not the puzzle (the user had boards that moved aside removed).
+  - Mode achievements have no rewards yet; rewards were suggested to the user (their pick pending). Rename the old "Hardcore" achievement (solve a Hard puzzle).
 
 Goal the user set: finish everything so only three things are left: the final review, the Render dashboard setup, and the merge to `main`.
 Only `main` and `major-update` remain as branches when that is done.
