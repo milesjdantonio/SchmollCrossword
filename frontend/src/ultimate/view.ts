@@ -272,7 +272,7 @@ export function createView(screen: Screen): View {
       if (!node) {
         node = el("div", "ult-win c" + w.colour);
         node.dataset.id = w.id;
-        node.append(Object.assign(el("b", ""), { textContent: "Error" }));
+        node.append(Object.assign(el("b", ""), { textContent: "Error 400" }));
         const shut = node.appendChild(document.createElement("button"));
         shut.type = "button";
         shut.textContent = "×";

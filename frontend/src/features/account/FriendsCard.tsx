@@ -3,7 +3,7 @@ import { type FormEvent, useLayoutEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { screen } from "../../legacy/screen";
 import { statsPage } from "../stats/Stats";
-import { add, codes, type Friend, list, look, newCode, pretty, save } from "./friends";
+import { add, codes, type Friend, list, look, newCode, pretty, removeFriend, save, sync } from "./friends";
 
 interface FriendsStore {
   /** Your own code ("" until the server has said). */
@@ -28,7 +28,8 @@ async function draw(): Promise<void> {
   try {
     const said = await look(codes());
     if (now !== turn) return;
-    const friends = Array.isArray(said.friends) ? said.friends : [];
+    const gone = new Set(said.gone ?? []);
+    const friends = (Array.isArray(said.friends) ? said.friends : []).filter(f => !gone.has(f.code));
     // keep their latest names for next time (a friend who hasn't posted lately keeps the one we had)
     const names = new Map(friends.map(f => [f.code, f.name]));
     save(list().map(f => ({ code: f.code, name: names.get(f.code) || f.name || "" })));
@@ -38,7 +39,7 @@ async function draw(): Promise<void> {
   }
 }
 
-export const friends = { draw, codes, add };
+export const friends = { draw, codes, add, sync };
 
 /** Listens for a new name, and for an invite link when the page has loaded. */
 export function startFriends(): void {
@@ -174,7 +175,7 @@ async function renew() {
 async function remove(f: Friend) {
   const ok = await U.ask({ title: "Remove Friend?", text: `${f.name || pretty(f.code)} comes off your list and your Friends Leaderboard.`, yes: "Remove", no: "Keep" });
   if (!ok) return;
-  save(list().filter(x => x.code !== f.code));
+  removeFriend(f.code);
   useFriends.setState({ note: null });
   void draw();
 }

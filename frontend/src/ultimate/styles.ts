@@ -10,7 +10,7 @@ export const CSS = `
 @keyframes ult-flutter { from { transform: rotate(-9deg); } to { transform: rotate(9deg) scale(1.12); } }
 .ult-canvas { position: fixed; inset: 0; z-index: 640; pointer-events: none; }
 .ult-dim { position: fixed; inset: 0; z-index: 630; pointer-events: none; visibility: hidden; opacity: 0;
-  background: radial-gradient(ellipse at center, transparent 45%, rgba(10, 4, 24, .72) 100%); }
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(10, 4, 24, .5) 100%); }
 .ult-title { position: fixed; left: 50%; top: 8px; z-index: 650; pointer-events: none; visibility: hidden; opacity: 0;
   translate: -50% 0; width: max-content; max-width: calc(100vw - 20px); text-align: center; padding: 8px 18px; border-radius: 16px;
   background: #1c1030; border: 2.5px solid var(--ult-glow, #ffd23f); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
@@ -49,6 +49,7 @@ export const CSS = `
 .ult-mark.ult-trial::after, .ult-mark.ult-sealed::after { content: "🔱"; position: absolute; right: 0; bottom: 0; font-size: .7em; line-height: 1; }
 .ult-mark.ult-sealed { background: repeating-linear-gradient(45deg, rgba(8,58,78,.7) 0 5px, rgba(79,227,208,.5) 5px 8px); box-shadow: inset 0 0 0 3px #083a4e; }
 .ult-mark.ult-swallowed { animation: ult-in .35s ease-out, ult-swim 1.7s ease-in-out .35s infinite alternate; background: repeating-linear-gradient(172deg, #d9ad5e 0 5px, #c08f3e 5px 8px); box-shadow: inset 0 0 0 2px #7a521c; }
+.ult-mark.ult-overdue { background: rgba(163, 18, 31, .14); box-shadow: inset 0 0 0 2px rgba(163, 18, 31, .55); }
 .ult-mark.ult-iron { background: linear-gradient(145deg, #5b5f66, #2d3036); box-shadow: inset 0 0 0 2px #ff7a2b, inset 0 0 10px #ff3d00; }
 .ult-wins { position: fixed; inset: 0; z-index: 625; pointer-events: none; }
 .ult-win { position: absolute; left: 0; top: 0; pointer-events: auto; border: 2px solid #1b1b2e; border-radius: 6px; background: #fff; box-shadow: 3px 4px 0 rgba(0,0,0,.35); overflow: hidden; }

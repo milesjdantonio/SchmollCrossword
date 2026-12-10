@@ -2566,7 +2566,7 @@ export function startCampaign() {
         raceEl.classList.toggle("behind", k <= -3);
         raceEl.classList.toggle("danger", !!f.close);
         raceEl.classList.toggle("enraged", f.enraged);
-        const ph = f.phases > 1 ? (f.phase === f.phases && f.phases > 2 ? `FINAL PHASE · ${f.phase}/${f.phases}` : `PHASE ${f.phase}/${f.phases}`) : "";
+        const ph = f.phases > 1 ? (f.phase === f.phases && f.phases > 2 ? `FINAL PHASE · ${f.phase}/${f.phases}` : `PHASE ${f.phase}/${f.phases}`) + phasePips(f) : "";
         const phEl = raceEl.querySelector(".rb-phase");
         if (phEl.textContent !== ph) phEl.textContent = ph;
         // the friend's face: happy when you're ahead, worried when you're behind (redrawn only when that changes)
@@ -2662,7 +2662,7 @@ export function startCampaign() {
             if (resume) {
                 Sound.music(bossSong(mine.world, mine.phase), { v: 0.4, fade: 0.6 });
                 speak(`Round ${mine.phase} again!`, 3000);
-                notice("↩️", `Phase ${mine.phase} Again`, resume.kept ? (resume.kept === 1 ? "1 right word kept" : `${resume.kept} right words kept`) : "", "info", 4200);
+                notice("⚑", `Checkpoint · Phase ${mine.phase}`, resume.kept ? (resume.kept === 1 ? "1 right word kept" : `${resume.kept} right words kept`) : "", "info", 4200);
             }
             else if (fresh !== false && U.view() === "level" && !Game.state.solved) {
                 fight.intro = true;
@@ -2692,6 +2692,8 @@ export function startCampaign() {
             if (l) l.textContent = d.title + ". " + d.text;
         }
     }
+    // the phases as dots after the label (done, now, to come); a fight restarted at a checkpoint says so
+    const phasePips = f => f.phases < 3 ? (f.restarted === f.phase ? " · ⚑ CHECKPOINT" : "") : "  " + Array.from({ length: f.phases }, (_, i) => (i + 1 < f.phase ? "●" : i + 1 === f.phase ? "◉" : "○")).join("") + (f.restarted === f.phase ? " · ⚑ CHECKPOINT" : "");
     // A boss lost or given up in a later phase starts again at that phase (see phase-restart.ts): that phase's board, the right
     // words you finished kept, the boss's board and meter empty.
     async function resumePhase(f, pre) {
