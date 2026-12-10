@@ -355,4 +355,8 @@
     .coll-tabs, .coll-rail { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .coll-tabs::-webkit-scrollbar, .coll-rail::-webkit-scrollbar { display: none; }
     .coll-tabs button, .coll-rail .coll-rarity { flex: none; }
+    /* (these rows scroll sideways, so a flex or grid parent would squeeze them: they keep their height, and the rarity row sits above the grid instead of under the chips) */
+    .coll-head, .coll-tabs { flex: none; }
+    .coll-body { display: flex; flex-direction: column; gap: 12px; }
+    .coll-body > * { flex: none; }
 }
