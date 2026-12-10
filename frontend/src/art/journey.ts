@@ -66,11 +66,11 @@ export function startJourney() {
             return `<g class="jr-spin" style="transform-origin:22px 172px"><path d="M22 158v28M8 172h28M12 162l20 20M32 162l-20 20" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="172" r="4" fill="#1f8fb8"/></g>` +
                 `<path d="M90 198L26 160q0-22 28-26q14 8 36 0q22 8 36 0q28 4 28 26z" fill="#ffd9e0" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
                 [40, 60, 90, 120, 140].map(rib).join("") + `<path d="M28 160q62 14 124 0" fill="none" stroke="#d9a93a" stroke-width="4" stroke-linecap="round"/><circle cx="90" cy="176" r="5" fill="#fff" stroke="${INK}" stroke-width="2"/>` +
-                `<path d="M170 164L148 168" stroke="#d9a93a" stroke-width="2.5"/>` +
-                `<g class="jr-tail" style="transform-origin:176px 198px"><path d="M178 190q-10 12 2 16q8-2 4-10" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M178 190q-10 12 2 16q8-2 4-10" fill="none" stroke="#ff9a3a" stroke-width="7" stroke-linecap="round"/></g>` +
+                `<path d="M184 164L148 168" stroke="#d9a93a" stroke-width="2.5"/>` +
+                `<g transform="translate(380 0) scale(-1 1)"><g class="jr-tail" style="transform-origin:176px 198px"><path d="M178 190q-10 12 2 16q8-2 4-10" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M178 190q-10 12 2 16q8-2 4-10" fill="none" stroke="#ff9a3a" stroke-width="7" stroke-linecap="round"/></g>` +
                 `<path d="M176 146q12-6 18 2q2 8-8 10q-6 2-6 10q8 8 6 22" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M176 146q12-6 18 2q2 8-8 10q-6 2-6 10q8 8 6 22" fill="none" stroke="#ff9a3a" stroke-width="8" stroke-linecap="round"/>` +
                 `<path d="M192 146l12 4" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><circle cx="188" cy="146" r="2.4" fill="${INK}"/><path d="M178 144l-4-10 8 4z" fill="#ffd23f" stroke="${INK}" stroke-width="2"/>` +
-                `<g class="jr-flick" style="transform-origin:170px 170px"><path d="M172 160q-14 4-8 24q10-6 8-24z" fill="#ffd23f" stroke="${INK}" stroke-width="2"/></g>`;
+                `<g class="jr-flick" style="transform-origin:170px 170px"><path d="M172 160q-14 4-8 24q10-6 8-24z" fill="#ffd23f" stroke="${INK}" stroke-width="2"/></g></g>`;
         })(),
         star: `<path d="M62 186H4" stroke="#ffe7a3" stroke-width="7" stroke-linecap="round" opacity=".55"/><path d="M70 196H24" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/><polygon points="${starPts(90, 186, 32, 14)}" fill="#ffd06b" stroke="#fff3c4" stroke-width="3" stroke-linejoin="round"/>`
     };
