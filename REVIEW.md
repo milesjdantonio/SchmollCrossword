@@ -714,3 +714,12 @@ Screens (screens.mjs, 1366 and 390), last lines:
     errors []
 
 Frames to look at before merging: unattended\screens\ (and unattended\leave\).
+
+### Not done (ux-pass wrap-up)
+
+- Early Home startup long tasks (180-420 ms at 0.5-1.5 s, worst frame about 1.5-1.7 s on a fresh #home load, same in all five
+  unattended runs): not profiled further. The first 2 s are script evaluation and layout; the profile script is
+  scratchpad/homeprof3.mjs (100 ms windows) if someone picks it up.
+- The phone Collection fix (web/css/quests.css: tab row and rarity row keep their height, no overlap with the All/Owned chips) is
+  committed but was not re-checked in the browser; look at collection-p.png from `node frontend/scripts/screens.mjs`.
+- Island frame cost: not re-measured after the Atlas changes (the earlier quiet budget run had home, atlas and island on budget).
