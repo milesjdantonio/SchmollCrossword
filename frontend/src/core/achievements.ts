@@ -82,7 +82,7 @@ export function startAchievements() {
         { id: "ult-live", icon: "\u{1F4C4}", name: "Page Fright", desc: "Be hit by a boss's ultimate.", campaign: true },
         { id: "ult-stop", icon: "\u{270B}", name: "Not This Page", desc: "Stop a boss's ultimate before it lands.", campaign: true },
         { id: "ult-twice", icon: "\u{1F4DA}", name: "Second Printing", desc: "Face the same boss ultimate twice in one fight.", campaign: true },
-        { id: "ult-cast", icon: "\u{1F4D6}", name: "Turn the Page", desc: "Use a boss's ultimate against it.", campaign: true, secret: true },
+        { id: "ult-three", icon: "\u{1F4D6}", name: "Final Edition", desc: "Face three ultimates from one boss in one fight.", campaign: true, secret: true },
         // the secret world, the Celestial Rift: hidden until they're unlocked
         { id: "rf-enter", icon: "\u{1F320}", name: "Through the Rift", desc: "Clear a level in the Celestial Rift.", campaign: true, secret: true },
         { id: "rf-pure", icon: "\u{1F56F}️", name: "Pure Light", desc: "Clear a Celestial Rift level with the corruption never above 25%.", campaign: true, secret: true },
@@ -249,7 +249,7 @@ export function startAchievements() {
         if (st.ultHit) unlock("ult-live");
         if (st.ultStopped) unlock("ult-stop");
         if (st.ultTwice) unlock("ult-twice");
-        if (st.ultCast) unlock("ult-cast");
+        if (st.ultThree) unlock("ult-three");
         if (st.world === "rift" && !st.special) {
             unlock("rf-enter");
             if (st.corruptPeak != null && st.corruptPeak <= 25) unlock("rf-pure");

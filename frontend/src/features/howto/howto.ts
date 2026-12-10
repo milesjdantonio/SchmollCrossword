@@ -1643,7 +1643,7 @@ export const howto = (() => {
     ];
     // The bosses' pages of the Everbook (src/ultimate): the last chapter of Boss Fights
     const PAGE: Chapter = {
-        title: "The Boss's Page", len: 11500, text: "Later bosses can use their page of the Everbook. Watch the little page beside the boss fill. When it's full the page writes three lines: each right word you finish tears one out, and three stop it. A boss you've beaten can't, unless you switch it on from its level sheet.",
+        title: "The Boss's Page", len: 14500, text: "Later bosses can use their page of the Everbook. Watch the little page beside the boss fill. When it's full the page writes three lines: each right word you finish tears one out, and three stop it. The page is blank again after, and the boss can use it a second and a third time in the same fight: each time it fills sooner and lands harder, with more of whatever it does and a sharper sting. A boss you've beaten can't, unless you switch it on from its level sheet.",
         async demo(s) {
             const race = s.race(), warn = s.warn();
             const b = s.board({ x: 224, y: 112, cell: 36 });
@@ -1666,6 +1666,9 @@ export const howto = (() => {
             race.set(b.pct(), 0.4);
             s.sub("Three words stop it completely");
             await s.wait(2200);
+            warn.show("📃 The Boss Is Using the Page Again", "Harder this time", "bad");
+            s.sub("It comes back, harder and sooner each time");
+            await s.wait(2400);
         }
     };
     // The secret worlds' chapters: their tab only shows once you've opened one (nothing here names a world)

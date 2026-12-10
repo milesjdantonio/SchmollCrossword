@@ -10,6 +10,7 @@ import { createView } from "./view";
 
 declare const U: { need(name: string): Promise<unknown>; motion(): string; frames: { add(step: (now: number) => boolean | void, fps: number, priority: number, label: string): () => void } };
 declare const Sound: { tone(options: object): void };
+declare const FX: { shake(amount: number, ms: number): void };
 
 let layer: Layer = noLayer;
 let asked = false, artAsked = false;
@@ -42,6 +43,7 @@ export const UltimateKit = {
       host, entry, bossSvg,
       layer: () => layer,
       still: () => U.motion() === "still",
+      shake: (amount, ms) => FX.shake(amount, ms),
       frames: step => U.frames.add(step, 60, 0, "ultimate"),
       tone: (f, f2, d, type, t = 0, v = 0.08) => Sound.tone({ f, f2, d, type, t, v, boss: true }),
     });
