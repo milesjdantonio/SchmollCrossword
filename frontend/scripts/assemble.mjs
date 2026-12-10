@@ -22,7 +22,7 @@ const OUT = join(FRONTEND, "dist");
 const noMedia = process.argv.includes("--no-media");
 
 async function minify(code, loader, file) {
-    const result = await transform(code, { loader, minify: true, charset: "utf8", legalComments: "inline", sourcefile: file });
+    const result = await transform(code, { loader, minify: !process.env.NOMIN, charset: "utf8", legalComments: "inline", sourcefile: file });
     for (const w of result.warnings) console.warn(`${file}:${w.location?.line ?? "?"}  ${w.text}`);
     return result.code;
 }

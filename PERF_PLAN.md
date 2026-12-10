@@ -809,3 +809,40 @@ SUMMARY rain 10 min, 20 samples, 1 restarts: elements 1427 -> 2376, canvases 21 
 ```
 
 Reading: the 5 minute run is flat (elements 1477 -> 1531, intervals 5, listeners 72 -> 76, heap 14-22 MB, no trend). In the 10 minute run the fight ended once at about 6.5 min and the script started a new one: that is the one step (elements 1529 -> 2163, canvases 22 -> 27, listeners +1), and the numbers are flat again after it (2163 -> 2376 over 3.5 min while the new fight's phase settled; intervals stay 5, heap 18-21 MB). Before the restart, 6 minutes of one fight were flat as well. No leak found.
+
+## Where to pick up (miles-c2, Tuesday)
+
+Branches `claude/frontend-rewrite` and `claude/corruption` (same head), worktree `C:/Users/miles/dev/SchmollCrossword-c`. Browser tests need `CDP_MJS=C:/Users/miles/OneDrive/Documents/Personal Projects/SchmollCrosswordMain/tools/browser-test/cdp.mjs` and `npm run build` in `frontend/` (dist/ was deleted). The browser lock is shared: the new scripts retry every 1.5 s.
+
+### Done
+- Secret worlds: the board no longer moves aside for the boss (`aside: true` removed from Atlantis, Dunes, Cave; f856a551). Dead `placeAside` code is still in `frontend/src/effects/worlds.ts` and `web/js/worlds.js`.
+- Phantom Librarian songs extended from their own loops (a784a945): `library` loop 31.5 s -> 126 s (loopEnd 132.5248), `library-p2` 103 s -> 206 s (loopEnd 212.2142); join/wrap jumps 0.2-1.3 x a normal sample step. OpenGameArt returns 403 to the fetch tool. Needs a human listen (the breakdowns).
+- Corruption trays for Hollow (silk, log), Dunes (cartouche, name), Cave (valve, stones, lock), Rift (verse, bells, stars) via `kit.tray()` (6afa467d; test fix a212c0fd). Tray sizing rules at the end of `web/css/corruption.css`.
+- Typing: journey animation pause while typing tested, no gain, reverted.
+
+### Half-done: switch lag (user: "switching between pages and worlds are more laggy")
+Measured with `node scripts/switch.mjs <out> 3` (hash change or `Campaign.play` to the next frame, 1366x768, busy shared machine):
+- ms median per switch, first run: home>daily 65, daily>stats 102, stats>campaign 179, campaign>level garden 195, level>campaign 104, campaign>level snow 169, level>level space 212, hollow 222, level>home 221. One long task of 100-240 ms in most. Later runs vary by about +-40%.
+- `TIMELINE=1` (ms inside the switch window): level switches spend style (UpdateLayoutTree) 55-96 ms over 1750-2200 elements, layout 20-55 ms, paint 4-13 ms; FunctionCall 80-150 ms (includes the forced style/layout inside it).
+- `TRACE=1` (forced-layout callers; build with `NOMIN=1 npm run build` for names): `document.documentElement.clientWidth` in `size()` of `frontend/src/effects/worlds.ts` (minified as `C`, called from `use()`) costs 50-72 ms per world switch, because it runs right after `data-theme`/`data-world` change. Others: `offsetHeight` in a ResizeObserver (about 15 ms), `offsetWidth` in a helper (4-34 ms), `scrollHeight` (about 8 ms).
+- `node scripts/restyle.mjs <out> garden` (in a level, 2993 elements, 2047 visible, 2024 of them under `#app`): recalc after a custom property set on `<html>` 23-39 ms, `data-view` swap 22-25 ms, `data-theme` swap 11-12 ms, `data-world` 0.1 ms, class toggles 1 ms. CSS is about 1 MB.
+- `scripts/restyle2.mjs` (remove groups of CSS rules and time again, to find which selectors are expensive) is written but returned `undefined` (the page evaluation failed or timed out at 30 s); it has produced no result yet.
+
+Planned fix (not started): (a) in `size()` use `innerWidth`/`innerHeight` or cache the viewport size (updated on resize) so no layout is forced mid-switch; this only moves cost unless it removes a second recalc, so measure; (b) cut recalc scope: find the rules behind the `data-view`/`data-theme`/custom-property cost with restyle2, then scope theme variables and `html[data-view]` selectors to smaller subtrees; (c) set `data-theme`/`data-world`/`data-view` once per switch, together, before anything reads layout.
+
+### Corruption trays: open points
+- Phones (390x667): the tray sits below the board, off screen until the player scrolls. `tray()` in `corruption.ts`/`corruption.js` (miles-0b's code) should scroll it into view when a trick starts.
+- Only forced and screenshotted, never played by touch. The cave lock/valve rings reach slightly over the top of the clue list.
+- `scripts/corr.mjs` needs a temporary hook that is NOT committed. Add in `frontend/src/effects/corruption.ts` before `return { start, stop: stopAll,` and revert afterwards:
+  `(window as any).__force = (kind: string) => { const i = info(kind), t: any = { kind, until: performance.now() + i.ms, el: null }; const ok = BEGIN[i.type](t, i); if (ok !== false) s.tricks.push(t); return ok; }; (window as any).__spell = () => { s.nextSpell = 0; };`
+  Usage: `node scripts/corr.mjs <out> "hollow:log,silk;rift:verse" w|p` (`SCROLL=1` scrolls to the tray on phone).
+
+### Other open numbers
+- Typing key-to-frame p95 is still about 58-110 ms wide (target 30); see the journey sections above. Dropping the journey layers while typing is the one untried idea (changes the look).
+
+### Next 5 steps
+1. Fix `scripts/restyle2.mjs` (return errors, raise the timeout or split the groups) and find the expensive selectors.
+2. Apply the planned fix (a) and (c) in `frontend/src/effects/worlds.ts` and `web/js/worlds.js` (update the drift hash), then (b).
+3. Re-run `scripts/switch.mjs` before/after interleaved (`TIMELINE=1`), report medians here and to the coordinator.
+4. Phone tray: ask miles-0b (or the coordinator) to scroll the tray into view, then check the Hollow/Dunes/Cave/Rift trays by touch.
+5. Remove the dead `placeAside` code; re-run `vitest` and the browser smoke tests.
