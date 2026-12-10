@@ -1,5 +1,53 @@
 # Boss ultimates: "The Boss Is Using the Page"
 
+## The redo (planned 2026-12-10; this replaces the designs below)
+
+The user watched all 16 and found every one lacklustre. Their picks: each ultimate is a **full cutscene**; the
+**ideas themselves** and the **effect on play** are weak; **one boss is built first** and sets the bar.
+
+**Why they feel weak:** all 16 share one sequence (small banner, a card beside the boss, a tint or overlay on the
+board), the boss barely moves, the effect is easy to ignore, and the sound is synth beeps.
+
+**The shape of every ultimate**
+1. **Cutscene, 3 to 4 s, whole screen.** A painted scene in the boss's world (the quality of the secret reveals): the
+   page rises, the boss does something huge, and the blow travels into the real board. The race clock, the boss and the
+   keyboard wait. Later casts in the same fight get a 1.5 s cut. Reduce motion: one still frame.
+2. **The effect, 12 to 15 s.** It changes **how you play**, not just how the board looks. The whole screen stays in
+   the attack (background, board, clues), and the boss is visibly doing it.
+3. **The way out** is part of the picture (the user's rule: three finished words stop it).
+4. **The end.** Its own moment: the thing breaks, the boss reels.
+- **Sound:** a composed cue per boss for the cutscene, the fight music ducked under it, a loop or hits while it lasts.
+
+**New ideas (draft, for the user to cut or change)**
+
+| Boss | Cutscene | What changes in your play | Way out |
+|---|---|---|---|
+| Magma Wyrm | It dives into the volcano; the mountain blows | Lava floods the board from the bottom, one row every 3 s; sunk rows are gone | Each word cools the lava into rock and pushes it down |
+| The Yeti | One roar freezes the whole screen | The board is solid ice: every square takes two key presses | Each word cracks off a third of the ice |
+| Thunderhead | The sky goes black; the city loses power | Total darkness; you see only around your cursor, lightning shows all for a blink | Each word relights a block of the city |
+| Sir Squall | A tornado rips the page up | The board spins a quarter turn every few seconds, clues blow about | Each word nails one side down |
+| The Sphinx | It rises, huge, and asks a riddle | The puzzle is locked behind one new riddle word | Solve the riddle; three words weaken it |
+| The Ringmaster | The tent drops over you | The board is cut into cards and shuffled like a shell game, then moves | Each word returns a quarter |
+| Glitch | The game "crashes" to a fake error screen | You are inside its arcade: letters fall and you type them before they land | Catch a streak to reboot |
+| Phantom Librarian | Shelves close in around the page | The clues are shelved away; one open at a time, picked by the ghost | Each word reopens a shelf |
+| Mega Unit X | It assembles into a factory press | A press stamps wrong letters row by row on a beat you can see | Type a row before the press reaches it |
+| The Void | The screen is swallowed into black | Your finished words are pulled off the board into orbit | Each new word drags two back |
+| Cursed Angel | The Everbook opens; seven seals drop | Seven chained squares; the boss writes double speed while any stands | Words through a seal break it |
+| Giant Squirrel | The ground gives way | The board falls underground; tunnels swallow letters and carry them to the boss | Each word caves a tunnel in |
+| Poseidon | He raises the sea over the screen | A tide sweeps across and carries loose letters side to side | Words are anchors; three calm the sea |
+| Sandworm | It erupts and swallows the board | You type inside its belly: clues only, the board half digested | Each word makes it cough up a section |
+| Lava Beast | It forges your page on an anvil | Every hammer blow sets your last letter in iron, right or wrong | Each word melts two castings |
+| Supercharged Glitch | It splits into copies | Three fake boards, only one takes real letters, and they swap | Each word deletes a fake |
+
+**Tuesday**
+1. The user reads the table and strikes or changes ideas.
+2. Build **one** boss to full quality (suggested: the Magma Wyrm): cutscene, effect, way out, sound.
+3. Show it live and as a video **with sound**. Nothing else starts until the user says it is "woah".
+4. The other 15 follow that bar, a few at a time, each shown before the next batch.
+
+**Still the user's to settle:** whether a stronger effect may last longer than 15 s or cost more than it does now.
+Keep the performance rules below.
+
 **Being built (approved 2026-12-08)**, in the new frontend only (`frontend/src/ultimate/`). What was decided overrides
 the proposals below:
 
