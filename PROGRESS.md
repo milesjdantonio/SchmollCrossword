@@ -33,6 +33,7 @@ not new features. **The game needs this major update as soon as possible.** **Ev
   - Level backgrounds: the hero and the boss in the scene behind a level must always be visible (not hidden by the board, clues or side panels), at every screen size and Zoom setting, in every world. Move the scene, not the puzzle (the user had boards that moved aside removed).
   - Atlas: the You Are Here marker shows only while the hero is in view (the Where Am I button stays for finding them).
   - Mode achievements have no rewards yet; rewards were suggested to the user (their pick pending). Rename the old "Hardcore" achievement (solve a Hard puzzle).
+  - **Requested 2026-12-12 (the user: part of the review, not a new feature; planned only, not started):** move the leaderboard out of Stats into its own page, as a new entry in the drop-down (`#me-pop`) beside the account banner on the main menu. Stats keeps its other tabs; the Friends Leaderboard and the weekly board (Today, This Week, Weekly Puzzle) go with it. Check that Remove My Name and the links from Home's leaderboard card still land on the new page.
 
 Goal the user set: finish everything so only three things are left: the final review, the Render dashboard setup, and the merge to `main`.
 Only `main` and `major-update` remain as branches when that is done.
