@@ -800,3 +800,5 @@ Captures are in `C:\Users\miles\AppData\Local\Temp\claude\s\556118205712\scratch
 - PROGRESS.md Phases 3 and 11 (zip-review leftovers) have no open boxes; every item there is marked done with what was checked. The one thing left out on purpose (serving another day's puzzle if a daily can't be made) is your call, already recorded.
 - Client address: `server.forward-headers-strategy=native` makes every limit depend on `X-Forwarded-For` through Render's rewrite; that is the unverified live check in `LAUNCH.md` part 1, check 5. Until it's confirmed, every rate limit might count the whole site as one player.
 - Not reviewed in depth: `PuzzleStore.java` (405 lines changed), `LeaderboardController.java`, `ShareController.java` (252 new lines) and `RateLimiter.java`. A second pair of eyes there is worth the time before launch.
+
+- **Decision made without you, please confirm:** the boss fight's 85% warning and its notices close by click or tap only, not by keyboard: they are not focusable on purpose, because moving focus off the board in the middle of a fight would stop the player's typing. The boss's speech bubble can be dismissed by keyboard.

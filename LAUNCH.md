@@ -81,10 +81,17 @@ Open the static site's `https://schmoll-crossword.onrender.com` address.
 3. **Posting works through the rewrite:** finish a Daily (any difficulty) and let the results screen post to the
    leaderboard. Then open the leaderboard page: your score is there. This checks that POST bodies pass through.
 4. **Report a problem** under a puzzle and send one. Check it arrived (open `/admin.html` with your `ADMIN_KEY`).
-5. **Each player's limits count separately:** Render doesn't say which address a rewritten request carries. If every
-   player looked like one address, the "too many tries" limits (20 posts an hour, Unlimited-style limits) would be shared
-   by everyone. Test: from your phone on mobile data and your computer on Wi-Fi, post scores and see whether one
-   device's limit blocks the other. If it does, tell Claude: the server must read a forwarded-address header instead.
+5. **Each player's limits count separately:** Render doesn't say which address a rewritten request carries, and every limit
+   (20 leaderboard posts an hour, reports, Unlimited-style limits) depends on it. The server uses Tomcat's forwarded-header
+   handling (`server.forward-headers-strategy=native`): it reads `X-Forwarded-For` only when the request comes from a private
+   network address (Render's internal network), and takes the last address in the list that is not one of those, so a
+   caller can't make up their own by sending the header. Check it with the new admin page call: from your phone on mobile
+   data, and from your computer on Wi-Fi, open `https://<site>/api/admin/client` with the header `X-Admin-Key: <your
+   ADMIN_KEY>` (a browser extension that adds headers, or `curl -H "X-Admin-Key: ..." https://<site>/api/admin/client`).
+   Each answers with `address`, `person` and `forwardedFor`. **The two `person` values must differ**, and neither should
+   be a private address (10.x, 172.16-31.x, 192.168.x). If both are the same, or a private one, the rewrite hides the
+   caller: every limit then treats the whole site as one player. Tell Claude; the fix is then to point the page at the
+   server's own address for these calls, or to limit by the leaderboard ticket instead of the address.
 6. **Errors pass through intact:** a limit message ("too many tries", status 429) and a "try again in a moment" (503)
    should appear as the game's own messages, not a blank page or a Render error page.
 7. **Share previews:** finish a Daily, press Share, and open the link (a `/r/...` address). It must show the result

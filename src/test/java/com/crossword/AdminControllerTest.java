@@ -114,4 +114,20 @@ class AdminControllerTest {
         assertFalse(maker.exists(shippedDay, "easy"), "a switched-off shipped daily counts as missing");
         assertNotEquals("", Files.readString(PuzzleStore.disabledFile));
     }
+
+    @Test
+    void theClientCheckShowsWhoTheLimitsSeeAndNeedsTheKey(@TempDir Path folder) {
+        AdminController admin = new AdminController(KEY, health(folder));
+        org.springframework.mock.web.MockHttpServletRequest request = new org.springframework.mock.web.MockHttpServletRequest("GET", "/api/admin/client");
+        request.setRemoteAddr("203.0.113.9");
+        request.addHeader("X-Forwarded-For", "198.51.100.4");
+        Map<String, Object> seen = admin.client(KEY, request);
+        assertEquals("203.0.113.9", seen.get("address"));
+        assertEquals("203.0.113.9", seen.get("person"));
+        assertEquals("198.51.100.4", seen.get("forwardedFor"));
+        request.setRemoteAddr("2001:db8:1:2:3:4:5:6");
+        assertEquals("2001:db8:1:2::/64", admin.client(KEY, request).get("person"));
+        assertThrows(ResponseStatusException.class, () -> admin.client("wrong", request));
+        assertThrows(ResponseStatusException.class, () -> admin.client(null, request));
+    }
 }

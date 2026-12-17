@@ -6,6 +6,7 @@ import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.Map;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -21,6 +22,7 @@ import org.springframework.web.server.ResponseStatusException;
  *
  *   GET  /api/health                  {"ok":true}: for the host's health check (no key, nothing private)
  *   GET  /api/admin/status            how the game is doing (HealthReport)
+ *   GET  /api/admin/client            the address the server sees this request coming from (to check the host's proxy)
  *   POST /api/admin/daily/disable     { date, kind }: switch a daily off; the next request makes a new one
  *
  * Reports are read at /api/admin/reports (ReportController) and a name is hidden at /api/admin/leaderboard/hide
@@ -45,6 +47,19 @@ public class AdminController {
     @GetMapping(value = "/api/health", produces = MediaType.APPLICATION_JSON_VALUE)
     public String healthCheck() {
         return "{\"ok\":true}";
+    }
+
+    /*
+     * What the rate limits see. Open it from two different networks (a phone on mobile data, a computer on Wi-Fi) through the
+     * public site: the two "person" values must differ. If they match, the host's proxy is hiding who is calling and every
+     * limit is counting the whole site as one player. Needs the admin key, and shows only the caller's own address.
+     */
+    @GetMapping(value = "/api/admin/client", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> client(@RequestHeader(value = "X-Admin-Key", required = false) String given, HttpServletRequest request) {
+        AdminKey.require(key, given);
+        String forwarded = request.getHeader("X-Forwarded-For");
+        return Map.of("address", String.valueOf(request.getRemoteAddr()), "person", RateLimiter.person(request.getRemoteAddr()),
+                "forwardedFor", forwarded == null ? "" : forwarded);
     }
 
     @GetMapping(value = "/api/admin/status", produces = MediaType.APPLICATION_JSON_VALUE)
