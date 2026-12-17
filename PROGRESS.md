@@ -3,6 +3,37 @@
 Update this file with everything you have to do and every time you complete something, check it off. It will be
 deleted after everything is done.
 
+## START HERE: where things stand (written 2026-12-17/18, while the user was away)
+
+**The three jobs only the user can do** are in [LAUNCH.md](LAUNCH.md), step by step: (1) the Render dashboard, (2) Supabase and
+Google sign-in (and the daily e-mail variables), (3) merging to `main`. Everything else on the plan that does not need
+the user's eyes, ears or a decision has been done and pushed to `claude/frontend-rewrite` (= `major-update` at the end).
+
+**Done this round (all tests green: tsc, vitest, node, mvn):** the Leaderboard is its own page (`#leaderboard`, in the
+account menu; Stats lost its two leaderboard tabs); Standard-mode phase saves resume at the phase reached; mode menu
+bullets; the Thunderhead Umbrella; the boss column fits; boss messages close with a click; the Atlas ignores a hidden
+(0x0) resize; the You Are Here marker hides when the hero is out of view; the Everbook boss page scrolls normally; the
+old Hardcore achievement is "Hard Solver"; the Magma Wyrm ultimate (rules, tests, lava surge cutscene); Share picture
+limit and `GET /api/admin/client` (to check the client address behind Render); the arrival/reveal scenes' chrome copy
+and keyboard skip (where finished: see REVIEW.md); **hand-written dailies for 2026-11-30 to 2027-02-27** (six files a
+day, no API calls, clues from `clue-bank/`; the tool is `tools/daily-batch/`, make more before 2027-02-27).
+
+**Still waiting on the user (these are the user's own final review, not forgotten work):**
+- Browser checks, which need the user's OK for test browsers (an earlier crash): Atlas with the Zoom slider (and then
+  opening the Atlas), level backgrounds showing the hero and boss at several sizes and Zoom levels, the boss column
+  at 1366x768, the Umbrella, the Magma Wyrm surge, a phone playthrough (daily, boss, Atlas, corruption level), typing
+  lag, page and world switching, the first ten minutes as a new player. Listed in LAUNCH.md part 5 and REVIEW.md.
+- The 15 other boss ultimates: BOSS_ULTIMATES.md says to show the Magma Wyrm and get a yes first. Not built.
+- The boss moves review (BOSS_MOVES_REVIEW.md) needs the user's choice between replacements. Not done.
+- Cutscene rework beyond the chrome fix (new composed cues, a stage pass): CUTSCENE_PLAN.md, after launch or with the
+  user's OK.
+- Listening to the human-made songs, the playtests (combo rule, boss difficulty), journey vehicle pictures.
+- Changelog "Update 0.8", Google sign-in walk-through, the offline test.
+
+**Branches:** only `main` and `major-update` remain on origin when this is finished. The three old local-only
+branches with unmerged work (`frontend-rewrite`, `browser-chatgpt-prototype`, `daily-server-prototype`) are kept as
+local tags `archive/<name>` (not pushed).
+
 ## Where to pick up (coordinator, saved 2026-12-10 for Tuesday)
 
 **Feature freeze (the user, 12/10/26): no new features until after launch.** If the user asks for something new, remind
