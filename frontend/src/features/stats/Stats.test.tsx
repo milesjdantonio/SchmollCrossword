@@ -72,11 +72,6 @@ describe("the screen", () => {
     await act(async () => {});
     expect(document.querySelectorAll(".st-world")).toHaveLength(2);
 
-    open("leaderboard");
-    expect(drawFull).toHaveBeenLastCalledWith($("#stats-leaderboard"));
-    open("friends");
-    expect(drawFull).toHaveBeenLastCalledWith($("#stats-friends"), { friends: true });
-
     open("achievements");
     expect(document.querySelectorAll(".st-badge.got")).toHaveLength(2);
     open("history");

@@ -35,7 +35,7 @@ const stubs = {
   FX: { toast: (o: unknown) => log.push(["toast", o]) },
   Game: { scores: () => scores, weeklyRecords: () => weekly },
   Friends: { codes: () => friendCodes },
-  StatsPage: { want: (t: string) => log.push(["want", t]) },
+  LeaderboardPage: { want: (t: string) => log.push(["want", t]) },
   Collection: {
     look: () => ({ icon: { id: "i1" }, banner: { id: "b1" } }),
     ITEMS: { i1: { id: "i1", kind: "icon" }, b1: { id: "b1", kind: "banner" } },

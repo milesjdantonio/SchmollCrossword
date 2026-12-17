@@ -246,6 +246,7 @@ declare global {
   };
   const Mascot: { say(...args: any[]): any; away: boolean; react(event: string, how?: object): void; hush(): void };
   const StatsPage: { draw(): void; want(tab: string): void };
+  const LeaderboardPage: { draw(): void; want(tab: string): void };
   const Archive: { show(): void };
   const Account: { show(): void };
   const Maker: { show(): void; deleteAll(): Promise<unknown> };

@@ -1,17 +1,16 @@
-// The Stats screen: a player card (your hero, streak, points and rank) over seven tabs. Everything comes from what
+// The Stats screen: a player card (your hero, streak, points and rank) over five tabs. Everything comes from what
 // this browser has saved; only the leaderboard tabs ask the server. Looks come from web/css/stats.css.
 import { type KeyboardEvent, memo, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { screen } from "../../legacy/screen";
 import { type Diff, dayOf, gather, type Gathered, num, rankFor, summary } from "./model";
 import { Overview } from "./Overview";
-import { AchievementsTab, CampaignTab, HistoryTab, LeaderboardTab } from "./Pages";
+import { AchievementsTab, CampaignTab, HistoryTab } from "./Pages";
 import { Count, vars } from "./parts";
 import { Times } from "./Times";
 
 const TABS = [
-  ["overview", "Overview"], ["times", "Times"], ["campaign", "Campaign"], ["leaderboard", "World Leaderboard"],
-  ["friends", "Friends Leaderboard"], ["achievements", "Achievements"], ["history", "History"],
+  ["overview", "Overview"], ["times", "Times"], ["campaign", "Campaign"], ["achievements", "Achievements"], ["history", "History"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 const isTab = (id: string): id is Tab => TABS.some(([t]) => t === id);
@@ -93,8 +92,6 @@ function Stats({ data }: { data: PageData }) {
         {tab === "overview" ? <Overview d={data} />
           : tab === "times" ? <Times d={data} kind={times} onKind={k => { remembered.times = k; setTimes(k); }} />
           : tab === "campaign" ? <CampaignTab />
-          : tab === "leaderboard" ? <LeaderboardTab key="world" friends={false} />
-          : tab === "friends" ? <LeaderboardTab key="friends" friends />
           : tab === "achievements" ? <AchievementsTab d={data} />
           : <HistoryTab d={data} shown={shownDays} onMore={() => setShownDays(n => n + 30)} />}
       </div>

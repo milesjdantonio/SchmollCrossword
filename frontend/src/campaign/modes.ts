@@ -6,8 +6,8 @@
 export type Mode = "standard" | "hardcore";
 
 export const MODES: { id: Mode; name: string; text: string; points: string[] }[] = [
-    { id: "standard", name: "Standard", text: "The way the campaign was made to be played.", points: ["Every boss phase saves", "A lost fight starts again at its phase", "Your right words stay in"] },
-    { id: "hardcore", name: "Hardcore", text: "The same campaign, with nothing to fall back on.", points: ["Harder words and clues", "No saves on bosses", "A lost fight starts over at Phase 1"] },
+    { id: "standard", name: "Standard", text: "The way the campaign was made to be played.", points: ["Standard Words & Clues", "Phase Saves on Bosses"] },
+    { id: "hardcore", name: "Hardcore", text: "The same campaign, with nothing to fall back on.", points: ["Harder Words & Clues", "No Phase Saves on Bosses"] },
 ];
 
 /** the mode a saved campaign is in; a campaign begun before there were modes is Standard */

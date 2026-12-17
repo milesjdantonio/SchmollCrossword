@@ -2,7 +2,7 @@
 import { type FormEvent, useLayoutEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { screen } from "../../legacy/screen";
-import { statsPage } from "../stats/Stats";
+import { leaderboardPage } from "../leaderboard/LeaderboardPage";
 import { add, codes, type Friend, list, look, newCode, pretty, removeFriend, save, sync } from "./friends";
 
 interface FriendsStore {
@@ -79,7 +79,7 @@ function FriendsCard() {
       {shown.length
         ? <ul className="fr-list">{shown.map(f => <Row key={f.code} f={f} />)}</ul>
         : <p className="fr-small">No friends added yet.</p>}
-      {shown.length ? <a className="btn" href="#stats" onClick={() => statsPage.want("friends")}>Friends Leaderboard</a> : null}
+      {shown.length ? <a className="btn" href="#leaderboard" onClick={() => leaderboardPage.want("friends")}>Friends Leaderboard</a> : null}
     </>
   );
 }

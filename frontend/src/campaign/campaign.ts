@@ -2782,6 +2782,15 @@ export function startCampaign() {
     const phasePips = f => f.phases < 3 ? (f.restarted === f.phase ? " · ⚑ CHECKPOINT" : "") : "  " + Array.from({ length: f.phases }, (_, i) => (i + 1 < f.phase ? "●" : i + 1 === f.phase ? "◉" : "○")).join("") + (f.restarted === f.phase ? " · ⚑ CHECKPOINT" : "");
     // A boss lost or given up in a later phase starts again at that phase (see phase-restart.ts): that phase's board, the right
     // words you finished kept, the boss's board and meter empty.
+    // Standard saves a boss's phase the moment it begins and again with every right word, so leaving in any way (back, Home,
+    // Give Up, a reload, closing the tab) carries on at that phase; a win clears it, Hardcore and the Daily Boss keep none
+    function keepCheckpoint(f) {
+        if (!f || f.over || !savesPhases(modeNow()) || !Game.state.puzzle) return;
+        const cp = restartAfter({ key: f.key, phase: f.phase, phases: f.phases, special: !!special(), credited: f.credited }, Game.state.puzzle.seed);
+        if (!cp) return;
+        checkpoints()[f.key] = cp;
+        save();
+    }
     async function resumePhase(f, pre) {
         const r = restartFor(checkpointOf(f.key), f.key, f.phases);
         if (!r) return null;
@@ -2792,7 +2801,9 @@ export function startCampaign() {
         Game.startPhase(Object.assign(pz, { mode: "campaign", world: f.world, level: 5, phase: k }));
         enterPhase(f, k, prev, 1);
         f.restarted = k;
-        return { kept: applyCarry({ seed: r.seed, words: r.words }) };
+        const kept = applyCarry({ seed: r.seed, words: r.words });
+        keepCheckpoint(f);
+        return { kept };
     }
     // ---- "The Boss Is Using the Page" (src/ultimate): on a first meeting, or on a replay with its switch on, the boss
     // can use its page of the Everbook. Without that, f.ult stays unset and none of this touches the fight.
@@ -3437,6 +3448,7 @@ export function startCampaign() {
         const id = Game.state.puzzle.seed + ":" + entry.direction + entry.number;
         if (!right || (f.credited || (f.credited = new Set<any>())).has(id)) return;
         f.credited.add(id);
+        keepCheckpoint(f);
         if (f.ult) f.ult.word(cells);
         f.combo = f.me.comboban > 0 ? 1 : f.buff.lucky > 0 || now - f.lastWordAt < comboWindow() ? f.combo + 1 : 1;
         f.myWords = (f.myWords || 0) + 1;
@@ -6951,6 +6963,7 @@ export function startCampaign() {
         if (k < f.phases) setTimeout(() => fight === f && Sound.preloadMusic(bossSong(f.world, k + 1)), 9000);
         drawPanel(true);
         updateHp();
+        keepCheckpoint(f);
     }
 
     // The boss is beaten: it shatters full screen, then the world's own win animation plays

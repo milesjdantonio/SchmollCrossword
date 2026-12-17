@@ -4,7 +4,7 @@
 //   after(record, box)             on the results screen: post this daily (or point to Account to set a name)
 //   afterWeek(week, record, box)   the same for the Puzzle of the Week, which has its own board a week
 //   drawHome(el, count)            the Home card: today's top 50 in two columns, your place, and the player count
-//   drawFull(el)                   the Stats page: today's top 50, this week, or the Puzzle of the Week
+//   drawFull(el)                   the Leaderboard page: today's top 50, this week, or the Puzzle of the Week
 //   drawFull(el, { friends: true })   the same three, with only you and your friends
 //   setName(name)                  the account page: check a new name, put it on your scores, post what's waiting
 //
@@ -246,17 +246,17 @@ function report(box: HTMLElement, kicker: string, posting: () => Promise<Board |
   posting().then(board => {
     const you = board && board.you;
     say(U.el("p", { class: "lb-line", text: you ? `${you.name} is #${you.rank} of ${board!.players} ${when}, with ${you.points} pts.` : "Posted." }),
-      U.el("a", { class: "lb-link", href: "#stats", text: "See the Leaderboard ›", onclick: onSee }));
+      U.el("a", { class: "lb-link", href: "#leaderboard", text: "See the Leaderboard ›", onclick: onSee }));
   }, (e: Error) => say(U.el("p", { class: "lb-line", text: e.message })));
 }
 function after(rec: PostRecord, box: HTMLElement): void {
   report(box, "WORLD LEADERBOARD", async () => {
     const board = await post(rec);
     return (await postRest(Game.scores())) || board;
-  }, "today", () => StatsPage.want("leaderboard"));
+  }, "today", () => LeaderboardPage.want("world"));
 }
 function afterWeek(week: string, rec: PostRecord, box: HTMLElement): void {
-  report(box, "PUZZLE OF THE WEEK BOARD", () => postWeek(week, rec), "this week", () => { span = "puzzle"; StatsPage.want("leaderboard"); });
+  report(box, "PUZZLE OF THE WEEK BOARD", () => postWeek(week, rec), "this week", () => { span = "puzzle"; LeaderboardPage.want("world"); });
 }
 // a name just set: today's dailies go up, and this week's puzzle, if they were solved before there was one
 async function postWaiting(): Promise<void> {

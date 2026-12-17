@@ -1,6 +1,7 @@
 // The screens around the game: Home, Settings, the top bar and its menus, switching screens (#daily, #stats...), the
 // start-up intro and the update notice. Until the new app ships, web/js/app.js does the same: change both.
 import { homeScreen } from "../features/home/Home";
+import { leaderboardPage } from "../features/leaderboard/LeaderboardPage";
 import { settingsPage } from "../features/settings/Settings";
 import { calculateStreaks, dayKey } from "../game/score";
 
@@ -60,7 +61,7 @@ export function startApp() {
   })();
 
   settingsPage.mount();                    // the Settings form (React), before anything looks for its elements
-  const screens = { home: $("#home-view"), game: $("#game-view"), campaign: $("#campaign-view"), stats: $("#stats-view"), settings: $("#settings-view"), archive: $("#archive-view"), account: $("#account-view"), builder: $("#make-view") };
+  const screens = { home: $("#home-view"), game: $("#game-view"), campaign: $("#campaign-view"), stats: $("#stats-view"), leaderboard: $("#leaderboard-view"), settings: $("#settings-view"), archive: $("#archive-view"), account: $("#account-view"), builder: $("#make-view") };
 
   // ---------------------------------------------------------------------------------------------
   // Switching worlds (with the new world's transition)
@@ -86,6 +87,7 @@ export function startApp() {
       if (v === "home") drawHome();
       if (v === "settings") drawSettings();
       if (v === "stats") StatsPage.draw();
+      if (v === "leaderboard") leaderboardPage.draw();
       document.querySelectorAll<HTMLElement>(".world-card, .world-classic-bar").forEach(c => c.classList.toggle("on", c.dataset.wid === w.id));
       root.classList.toggle("mode-locked", w.modes.length < 2);
   }
@@ -225,7 +227,7 @@ export function startApp() {
       // Home's, and Stats and the Archive (in the menu by your account) light its arrow
       const tab = view === "level" ? (Campaign.playing && Campaign.playing.special) || "campaign" : view === "weekly" || view === "custom" ? "home" : view === "past" ? "archive" : view;
       document.querySelectorAll<HTMLElement>(".modes a, .me-pop a").forEach(a => a.classList.toggle("active", a.dataset.view === tab));
-      $("#me-more").classList.toggle("active", tab === "stats" || tab === "archive");
+      $("#me-more").classList.toggle("active", tab === "stats" || tab === "leaderboard" || tab === "archive");
       for (const [name, el] of Object.entries(screens)) {
           const on = name === view || (name === "game" && gameView);
           if (on && el.hidden) U.restart(el, "enter");
@@ -239,6 +241,7 @@ export function startApp() {
       firstShow = false;
       if (view === "home") drawHome();
       else if (view === "stats") StatsPage.draw();
+      else if (view === "leaderboard") leaderboardPage.draw();
       else if (view === "settings") drawSettings();
       else if (view === "archive") Archive.show();
       else if (view === "account") Account.show();
@@ -246,7 +249,7 @@ export function startApp() {
       // a campaign level needs the map first (which world it is, its difficulty); after a reload it isn't loaded yet
       else if (view === "level") Campaign.ready().then(() => { if (U.view() === "level") Game.show(view); }, () => Game.show(view));
       else if (view !== "campaign" && view !== "archive" && view !== "account" && view !== "builder") Game.show(view);
-      if (!warmQueued && (view === "home" || view === "stats" || view === "settings")) {
+      if (!warmQueued && (view === "home" || view === "stats" || view === "leaderboard" || view === "settings")) {
           // once the page has settled, draw the campaign's stage and the play stage unseen so their first openings don't stall
           warmQueued = true;
           setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 0)))(() => Campaign.warmStage().then(() => { if (!["daily", "level"].includes(U.view())) return Game.warmStage(); }).catch(err => console.error(err)), { timeout: 3000 }), 2500);

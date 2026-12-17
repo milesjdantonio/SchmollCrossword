@@ -6,6 +6,7 @@ import { friends, startFriends } from "./features/account/FriendsCard";
 import { maker } from "./features/builder/Builder";
 import { archive } from "./features/archive/Archive";
 import { statsPage } from "./features/stats/Stats";
+import { leaderboardPage } from "./features/leaderboard/LeaderboardPage";
 import { legal } from "./features/legal/Legal";
 import { startApp } from "./app/app";
 import { startPuzzleScreen } from "./game/game";
@@ -24,7 +25,7 @@ import { howto, startHowTo } from "./features/howto/howto";
 import { hero } from "./features/hero/hero";
 import { withMenu } from "./features/collection/Menu";
 
-Object.assign(window, { Archive: archive, StatsPage: statsPage, Maker: maker, Friends: friends, Account: account, Legal: legal, Quests: quests, Changelog: changelog, Credits: credits, Leaderboard: leaderboard, HowTo: howto, Hero: hero,
+Object.assign(window, { Archive: archive, StatsPage: statsPage, LeaderboardPage: leaderboardPage, Maker: maker, Friends: friends, Account: account, Legal: legal, Quests: quests, Changelog: changelog, Credits: credits, Leaderboard: leaderboard, HowTo: howto, Hero: hero,
   IconActs: iconActs, Ultimates, Lairs, BossLooks, Companions, CoverArt, Cosmetics, AtlasMap, AtlasView });
 // the world backgrounds, under the names the world scripts use
 Object.assign(window, scenes);
