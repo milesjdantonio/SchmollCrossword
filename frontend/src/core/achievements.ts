@@ -4,7 +4,7 @@
 export function startAchievements() {
     const LIST = [
         { id: "first", icon: "\u{1F389}", name: "First Solve", desc: "Solve your first puzzle." },
-        { id: "hard", icon: "\u{1F48E}", name: "Hardcore", desc: "Solve a Hard puzzle." },
+        { id: "hard", icon: "\u{1F48E}", name: "Hard Solver", desc: "Solve a Hard puzzle." },
         { id: "hat", icon: "\u{1F3A9}", name: "Hat Trick", desc: "Solve Easy, Medium and Hard on the same day." },
         { id: "speed60", icon: "⚡", name: "Lightning", desc: "Solve a puzzle in under a minute." },
         { id: "speed30", icon: "\u{1F680}", name: "Ludicrous Speed", desc: "Solve a puzzle in under 30 seconds." },
