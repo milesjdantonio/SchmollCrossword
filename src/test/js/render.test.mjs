@@ -11,7 +11,9 @@ const headers = Object.fromEntries([...yaml.matchAll(/- path: (\S+)\n\s+name: (\
 test("the static site sends the same protective headers as the server", () => {
     const java = read(JAVA + "SecurityHeaders.java");
     const csp = [...java.slice(java.indexOf("static final String CSP"), java.indexOf("private final String policy")).matchAll(/^\s+"([^"]+)",?/gm)].map(m => m[1]).join("; ");
-    assert.equal(headers["/* Content-Security-Policy"], csp);
+    // the static site names the Supabase project (sign-in) in connect-src; the server adds it itself once sign-in is on
+    const site = headers["/* Content-Security-Policy"].replace(/(connect-src 'self') https:\/\/[a-z0-9]+\.supabase\.co/, "$1");
+    assert.equal(site, csp);
     const sent = [...java.matchAll(/response\.setHeader\("([\w-]+)", (?:demo \? [^:]+ : )?(?:"([^"]+)")?/g)].filter(m => m[1] !== "Content-Security-Policy");
     assert.ok(sent.length >= 5);
     for (const [, name, value] of sent) assert.equal(headers[`/* ${name}`], value, name);
