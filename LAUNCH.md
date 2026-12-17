@@ -42,6 +42,18 @@ Render deploys from `main`, so the order is:
 5. Press **Apply**. The first build takes several minutes; the static site's build runs TypeScript three times, then
    Vite, so if it fails with an out-of-memory or time-limit message, tell Claude the exact message.
 
+### Built to deploy fast
+- The server's image holds only the Java server and the few files it serves itself (admin page, error pages, share-picture
+  fonts), not the game's 200 MB of scripts and music: the website lives on the static site. No Node step, no test
+  compile, and the libraries are a cached layer, so a code-only change rebuilds in a couple of minutes.
+- At build time the server is started once to save the list of Java classes it loads (`app.jsa`); the live server reads
+  that, measured at about half the start-up time (4.0 s to 2.2 s on a fast PC; a 0.5-CPU plan is slower but gains the
+  same share). If that step ever fails the server still starts.
+- `render.yaml` has a `buildFilter` on each service: a change to only the website doesn't rebuild the server, and the
+  reverse. Both rebuild if `render.yaml` changes.
+- While the server is starting (a deploy, a restart), players see a "Waking Up the Server" card with a progress bar and
+  their puzzle opens by itself when the server answers (`frontend/src/core/backend.ts`).
+
 ### Every setting on the server (`schmoll-crossword-api`)
 
 | Name | What to put | Where the value comes from |

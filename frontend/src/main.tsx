@@ -24,6 +24,7 @@ import { leaderboard, startLeaderboard } from "./features/leaderboard/leaderboar
 import { howto, startHowTo } from "./features/howto/howto";
 import { hero } from "./features/hero/hero";
 import { withMenu } from "./features/collection/Menu";
+import { startBackend } from "./core/backend";
 
 Object.assign(window, { Archive: archive, StatsPage: statsPage, LeaderboardPage: leaderboardPage, Maker: maker, Friends: friends, Account: account, Legal: legal, Quests: quests, Changelog: changelog, Credits: credits, Leaderboard: leaderboard, HowTo: howto, Hero: hero,
   IconActs: iconActs, Ultimates, Lairs, BossLooks, Companions, CoverArt, Cosmetics, AtlasMap, AtlasView });
@@ -31,6 +32,8 @@ Object.assign(window, { Archive: archive, StatsPage: statsPage, LeaderboardPage:
 Object.assign(window, scenes);
 // the old scripts call these by name
 Object.assign(window, score);
+// every request to the server now tells the player when the server is still waking up (core/backend.ts)
+startBackend();
 startFriends();
 startAccount();
 // started from a one-line script where each old file was (scripts/page.mjs SLOTS), so listeners keep their order

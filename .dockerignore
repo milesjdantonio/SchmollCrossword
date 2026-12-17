@@ -11,3 +11,16 @@ puzzles/
 **/node_modules/
 frontend/dist/
 dist/
+
+# not needed to build the server (the website is built by the static site; the demo pages are local only)
+frontend/
+web/audio/
+web/rive/
+web/vendor/
+src/test/
+src/main/resources/demo/
+showreel/
+boss-music/
+clue-bank/
+tools/
+*.mp4

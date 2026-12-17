@@ -18,6 +18,21 @@ services:
     branch: main
     plan: 0.5c-512mb          # a disk needs a paid plan
     healthCheckPath: /api/health
+    # rebuild the server only when something it is made of changes (a change to the website alone doesn't)
+    buildFilter:
+      paths:
+        - src/main/**
+        - pom.xml
+        - Dockerfile
+        - .dockerignore
+        - docker/**
+        - web/admin.html
+        - web/css/admin.css
+        - web/js/admin.js
+        - web/error/**
+        - web/fonts/LilitaOne-Regular.ttf
+        - web/fonts/Quicksandwght.ttf
+        - render.yaml
     disk:
       name: schmoll-data
       mountPath: /data        # must be writable by uid 10001 (see the Dockerfile)
@@ -54,6 +69,14 @@ services:
     branch: main
     buildCommand: cd frontend && npm ci --include=dev && npm run build     # the build needs the development packages
     staticPublishPath: ./frontend/dist
+    # rebuild the website only when something it is made of changes (a change to the server alone doesn't)
+    buildFilter:
+      paths:
+        - frontend/**
+        - web/**
+        - web-build/**
+        - NOTICE.md
+        - render.yaml
     envVars:
       - key: NODE_VERSION
         value: "22"
