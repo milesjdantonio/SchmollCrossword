@@ -32,6 +32,15 @@ export const CSS = `
 .ult-book .leaf-l, .ult-book .leaf-r { transform-origin: 130px 95px; transition: transform .5s cubic-bezier(.3,1.4,.5,1); }
 .ult-book .clasp { transition: opacity .3s; }
 .ult-book .clasp.broken { opacity: .16; }
+.ult-surge { position: fixed; inset: 0; z-index: 620; pointer-events: none; overflow: hidden; animation: ult-rumble .12s linear 30; }
+.ult-surge::before { content: ""; position: absolute; left: -5%; right: -5%; bottom: 0; height: 100%; transform: translateY(100%); background: linear-gradient(0deg, #ffeaa0 0, #ffb02e 12%, #ff5a14 38%, rgba(160, 24, 4, .85) 70%, rgba(60, 6, 0, .0)); animation: ult-lava 3.6s cubic-bezier(.3, .1, .3, 1) forwards; }
+.ult-surge i { position: absolute; top: -14%; width: 10px; height: 14%; border-radius: 50%; background: linear-gradient(180deg, transparent, #ffd070 60%, #fff); box-shadow: 0 0 14px #ff7a2b; transform: rotate(14deg) translateY(-20vh); animation: ult-meteor 1.1s ease-in both; }
+.ult-surge.still { animation: none; }
+.ult-surge.still::before { animation: none; transform: translateY(70%); }
+.ult-surge.still i { display: none; }
+@keyframes ult-lava { 0% { transform: translateY(100%); } 55% { transform: translateY(18%); } 100% { transform: translateY(100%); } }
+@keyframes ult-meteor { to { transform: rotate(14deg) translateY(130vh); } }
+@keyframes ult-rumble { 0% { translate: 0 0; } 25% { translate: 2px -2px; } 50% { translate: -2px 1px; } 75% { translate: 1px 2px; } 100% { translate: 0 0; } }
 .ult-mark.ult-bolt { border-radius: 50%; border: 3px solid #ffe45c; box-shadow: 0 0 10px #ffe45c, inset 0 0 8px #2c3350; }
 .ult-mark.ult-rock { box-shadow: inset 0 0 0 3px #ff7a2b, inset 0 0 14px #ff3d00; }
 .ult-mark.ult-rock::after, .ult-mark.ult-held::after { content: ""; position: absolute; right: 6%; top: 6%; width: 26%; height: 26%; border-radius: 45% 55% 40% 60%; background: #ff7a2b; }

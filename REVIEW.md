@@ -770,5 +770,5 @@ Captures are in `C:\Users\miles\AppData\Local\Temp\claude\s\556118205712\scratch
 
 ## Please check: Magma Wyrm ultimate, first redo (2026-12-17)
 - **Rising Lava + Meteor Shower** now replace Eruption (`magma` in `frontend/src/ultimate/effects.ts`, one commit, so it can be reverted alone). Lava climbs from the bottom a row every 3 s (never past 40% of the rows), wipes the loose letters it reaches and blocks typing there; meteors are marked, land after 1.8 s, and a right letter in a marked square makes it hold. Each right word cools one lava row and turns the oldest meteor aside. 15 s long.
-- **Built and unit-tested only. Not seen in a browser, no video, and the 3 to 4 s full-screen cutscene with its own cue is NOT built yet.** The old banner and page still play. This is the model, the marks (`.ult-lava`, `.ult-rock`) and the chip.
+- **Unit-tested only. Not seen in a browser and no video yet.** Its arrival is a 3.6 s full-screen surge (lava wells up, meteors streak, the screen rumbles, three tones; `surge` in `view.ts`, `.ult-surge` in `styles.ts`) laid over the usual call and page. It is simpler than the full cutscene the plan describes, so please say if you want it grander.
 - The other 15 ultimates are untouched, waiting for your yes on this one.

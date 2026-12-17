@@ -355,6 +355,26 @@ export function createView(screen: Screen): View {
     rubbedTo = x;
   }
 
+  // The Magma Wyrm's arrival: for about 3.6 s lava wells up over the whole screen from below, meteors streak down behind
+  // the page, the screen rumbles, and it sinks away again before the effect begins
+  function surge(still: boolean) {
+    const sheet = document.createElement("div");
+    sheet.className = "ult-surge";
+    sheet.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 7; i++) {
+      const m = document.createElement("i");
+      m.style.left = 8 + i * 13 + (i % 2) * 4 + "%";
+      m.style.animationDelay = (i * 0.28).toFixed(2) + "s";
+      sheet.append(m);
+    }
+    document.body.append(sheet);
+    if (still) sheet.classList.add("still");
+    setTimeout(() => sheet.remove(), 3700);
+    screen.tone(70, 38, 1.6, "sawtooth", 0, 0.12);
+    screen.tone(90, 55, 1.2, "triangle", 1.4, 0.1);
+    screen.tone(900, 180, 0.5, "sawtooth", 0.5, 0.04);
+  }
+
   function say(first: string, second: string, third: string) {
     write(heading, first);
     write(name, second);
@@ -437,6 +457,7 @@ export function createView(screen: Screen): View {
           tl.to(pose, { curl: 0.6, turn: 0.03, scale: to.scale * 1.06, duration: 6.5, ease: "power2.in" }, 2.3);
         }
       });
+      if (entry.kind === "magma") surge(still);
       if (tome) whirling = 2;
       screen.tone(220, 110, 0.7, "sawtooth", 0, 0.1);
       screen.tone(440, 880, 0.6, "triangle", 0.25, 0.07);
