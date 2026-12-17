@@ -93,7 +93,7 @@ Not built, or only partly
 - The other ultimates' visuals: finish (the first set is built).
 - Friends New Code: verified 2026-12-09 (see Closed). Friends: removing a friend removing both sides needs a server-side record (the list lives in the browser today); update legal.js and the privacy text if that changes.
 - Page-level code splitting/bundling for start-up speed: not started (not justified as a steady-state fps fix).
-- `tools/difficulty-rank.py` still has the old phase curve: update it before regenerating docs/DIFFICULTY-RANKING.md.
+- `tools/difficulty-rank.py`: checked 2026-12-17 against `campaign.ts`; it already has the current curve (PHASE_PACE 1/1/.86/.74/.64/.56, x0.94 a phase, the Void's x1.4474, BOSS_SPEEDUP .77, threat 34 to 15 s). It does not model the enraged boss's 35% shorter cooldown (`RAGE_COOLDOWN`). Regenerating docs/DIFFICULTY-RANKING.md was not run.
 - The remaining worlds behind the gates: the user's later decision.
 - The zip review's other leftovers: licences (the user's), and the findings still listed in Phases 3 and 11.
 

@@ -781,3 +781,15 @@ Captures are in `C:\Users\miles\AppData\Local\Temp\claude\s\556118205712\scratch
 ## Level backgrounds: what reading the code found (2026-12-17, no browser run)
 - In a normal level the hero (`.ps-hero`) stands left of the board and is **hidden entirely at 1240 px wide and below** (`play.css` line 115, `display: none !important`), and not shown in boss fights (`:not(.in-boss)`). So on a laptop-width window or a phone the hero is never visible, which is the opposite of "always visible". It needs a design decision (a corner spot on small screens?) and a look at several sizes and Zoom settings, so I haven't changed it blind.
 - Not checked: whether the boss in a campaign level's scene is covered by the board, clues or the side panel. Also not done: the "first 10 minutes as a new player" check. Both need a browser run, which the project rules allow only with the user's OK.
+
+## Open items that need you (one line each, collected 2026-12-17 from PROGRESS.md "Not built, or only partly" and "Remaining")
+- [ ] **5-phase checkpoints:** built and tried in a browser once; say whether you want more visuals for them (the checkpoint panel on the boss sheet exists). Also try the new rule: leave a phase-2 fight by Back, Home, Give Up, a reload, and closing the tab; it should resume at phase 2 in Standard.
+- [ ] **Other ultimates' visuals:** only the Magma Wyrm has been redone so far; say yes (after seeing it) and the rest follow the table in `BOSS_ULTIMATES.md`.
+- [ ] **Friends:** removing a friend does not remove you from their list (the list lives in each browser). Decide if you want a server-side record; if so `legal.js` and the privacy text change too.
+- [ ] **Page-level code splitting for start-up speed:** not started and not needed for frame rate; your call whether it is worth doing before launch.
+- [ ] **The worlds behind the gates:** your later decision.
+- [ ] **Secret door on the parent islands:** which to remove, the gold ring or the warp gate.
+- [ ] **Journey vehicles:** Atlantis (shell chariot, from your REVIEW decisions), the camel (Dunes) and the car (Overdrive) are built but you haven't seen them.
+- [ ] **`showreel/` videos:** you said yes to deleting them and recording one video of just the ability changes; large and local, not done.
+- [ ] **Music and sounds:** only your ears can judge the human-made songs and the sounds listed under Remaining.
+- [ ] **Difficulty ranking:** `tools/difficulty-rank.py` matches the code except for rage (35% shorter cooldown); regenerate `docs/DIFFICULTY-RANKING.md` when you want a fresh table.
