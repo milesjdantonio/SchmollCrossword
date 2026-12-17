@@ -41,10 +41,20 @@ RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin schm
 # list of the Java classes it loads (app.jsa); later starts read that instead of loading them one by one. If this
 # step fails, the server still starts, only a little slower.
 COPY --from=build /app/target/crossword-backend-1.0-SNAPSHOT.jar /tmp/app.jar
-RUN java -Djarmode=tools -jar /tmp/app.jar extract --destination /app && rm /tmp/app.jar \
-    && (PUZZLE_DIR=/tmp/training java -XX:ArchiveClassesAtExit=/app/app.jsa -Dspring.context.exit=onRefresh -jar /app/crossword-backend-1.0-SNAPSHOT.jar > /tmp/training.log 2>&1 || true) \
-    && rm -rf /tmp/training /tmp/training.log \
-    && chown -R schmoll:schmoll /app
+# The server is always /app/server.jar: the unpacked jar (with its lib/ beside it) if unpacking worked, otherwise the
+# whole jar as it was built. The build stops if there is no jar at all.
+RUN set -e; \
+    mkdir -p /app/unpacked; \
+    if java -Djarmode=tools -jar /tmp/app.jar extract --destination /app/unpacked && [ -d /app/unpacked/lib ] && ls /app/unpacked/*.jar > /dev/null 2>&1; then \
+        mv /app/unpacked/*.jar /app/server.jar && mv /app/unpacked/lib /app/lib; \
+    else \
+        echo "unpacking did not work; using the whole jar"; cp /tmp/app.jar /app/server.jar; \
+    fi; \
+    rm -rf /app/unpacked /tmp/app.jar; \
+    (PUZZLE_DIR=/tmp/training java -XX:ArchiveClassesAtExit=/app/app.jsa -Dspring.context.exit=onRefresh -jar /app/server.jar > /tmp/training.log 2>&1 || echo "class list not made (the server still starts)"); \
+    rm -rf /tmp/training /tmp/training.log; \
+    chmod -R a+rX /app && chown -R schmoll:schmoll /app; \
+    ls -la /app; test -s /app/server.jar
 USER schmoll
 
 # The daily puzzle changes at midnight in THIS time zone (the server's date picks the daily).
@@ -66,4 +76,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
 # MaxRAMPercentage: let Java use most of the container's memory, but not more than it has.
 # SerialGC: one small collector, the right one for a small container (less memory, less start-up work).
 # SharedArchiveFile: the class list made above (ignored if it is missing).
-CMD ["java", "-XX:MaxRAMPercentage=75", "-XX:+UseSerialGC", "-XX:SharedArchiveFile=/app/app.jsa", "-Xshare:auto", "-jar", "/app/crossword-backend-1.0-SNAPSHOT.jar"]
+CMD ["java", "-XX:MaxRAMPercentage=75", "-XX:+UseSerialGC", "-XX:SharedArchiveFile=/app/app.jsa", "-Xshare:auto", "-jar", "/app/server.jar"]
