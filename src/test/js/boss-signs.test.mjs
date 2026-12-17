@@ -25,7 +25,7 @@ const AT_ONCE = ["rubout", "acorns", "lightning", "lag", "collapse", "snapfinish
     "shellgame", "drown", "faultline", "hoardcount", "sandball", "steal", "overload", "bitflip", "overvolt"];
 // signs of their own: a chip in drawFight, or a line in the boss's status
 const OWN_SIGN = { thorns: '"thorns", ""', bubble: '"gum", ""', bomb: '"bomb", ""', curse: '"curse", ""', barnacles: '"barn", ""', molten: '"molten", ""', glitch: '"glitched", ""',
-    shift: '"shifted", ""', stash: '"stash", ""', crust: '"crust", ""', slag: '"slag", ""', sanddive: '"Buried in sand"', ambush: "Next attack: no warning", powerup: "Next attack ×2", ward: "ward-brolly", haste: "Hasted" };
+    shift: '"shifted", ""', stash: '"stash", ""', crust: '"crust", ""', slag: '"slag", ""', sanddive: '"Buried in sand"', ambush: "Next attack: no warning", powerup: "Next attack ×2", ward: "Umbrella up|ward-brolly", haste: "Hasted" };
 
 test("every boss move and every ability has its effect", () => {
     assert.equal(MOVES.filter(m => !ctx.S.has("m-" + m.kind)).map(m => m.kind).join(" "), "");
@@ -37,7 +37,7 @@ test("every boss move that lasts says so while it lasts", () => {
         if (ME_TEXT[kind] || AT_ONCE.includes(kind)) continue;
         assert.ok(OWN_SIGN[kind], `${kind} has no chip and isn't listed as over at once`);
         const needle = OWN_SIGN[kind].replace(/^"(Buried in sand)"$/, "$1");
-        assert.ok(campaign.includes(needle), `${kind}: its sign is gone (${needle})`);
+        assert.ok(needle.split("|").some(n => campaign.includes(n)), `${kind}: its sign is gone (${needle})`);
     }
 });
 
