@@ -43,22 +43,20 @@ HTMLCanvasElement.prototype.getContext = (() => null) as never;
 afterAll(() => vi.unstubAllGlobals());
 
 describe("journey scene", () => {
-  it("builds every world's scene the same", () => {
-    const view = () => {
-      const el = document.createElement("section");
-      el.id = "game-view";
-      document.body.replaceChildren(el);
-      return el;
-    };
-    const before = view();
-    old("journey", "Journey");
-    before.removeAttribute("id");
-    const after = view();
+  it("builds every world's scene: sky, the land on canvases, the road, the hero's band, the shadow", () => {
+    const el = document.createElement("section");
+    el.id = "game-view";
+    document.body.replaceChildren(el);
     startJourney();
     for (const world of WORLDS) {
       Bus.emit("puzzle", { puzzle: puzzle(world) });
-      expect(after.querySelector(".jr")!.children.length, world).toBeGreaterThan(3);
-      expect(after.outerHTML.replace(' id="game-view"', ""), world).toBe(before.outerHTML);
+      const jr = el.querySelector(".jr")!;
+      expect(jr.children.length, world).toBeGreaterThan(3);
+      expect(jr.querySelectorAll("canvas.jr-cv").length, world).toBe(4);       // far, middle, near and front land
+      expect(jr.querySelectorAll(".jr-road").length, world).toBeGreaterThan(0);
+      expect(jr.querySelector(".jr-hero"), world).not.toBeNull();
+      expect(jr.querySelector(".jr-goal"), world).not.toBeNull();
+      expect(jr.querySelectorAll(".jr-prop").length, world).toBe(0);           // scenery is drawn on the canvases, not as elements
     }
   }, 30000);
 });

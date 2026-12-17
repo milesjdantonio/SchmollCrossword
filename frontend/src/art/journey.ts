@@ -18,7 +18,7 @@ export function startJourney() {
     const el = U.el("div", { class: "jr", "aria-hidden": "true", hidden: true });
     view.prepend(el);
     let world = "", mode = null, layers = [], goal = null, hero = null, rider = null, zoom = null, streaks = null, sg = null;
-    let stopFrame = null, last = 0, x = 0, boost = 0, surge = 0, lines = [], halfSaid = false, heroFor = "";
+    let canvases = [], plans: any = {}, stopFrame = null, last = 0, x = 0, boost = 0, surge = 0, lines = [], halfSaid = false, heroFor = "";
     const TAU = Math.PI * 2, INK = "#2b2233";
 
     // How each world is travelled. ride: what the hero travels in or on (drawn over the hero, in units where the hero
@@ -94,14 +94,18 @@ export function startJourney() {
         atlantis: { ground: "none", fly: "high", ride: RIDES.shell, bubbles: true }
     };
 
-    // a strip of hills that joins up with itself after TILE (so the layer can go round and round)
+    // The land is drawn once, then only slid along. Each layer is one picture TILE wide (hills, scenery and stars
+    // written as one SVG, filters included, and decoded into an offscreen canvas); every frame copies it onto the
+    // scene's few canvases at its own speed, twice, side by side, so it joins up with itself. (As hundreds of SVG
+    // elements in big moving layers, the same scene cost typing about ten frames a second.)
+    // a strip of hills that joins up with itself after TILE
     function hills(base, amp, seed, fill, opacity = 1) {
         let d = `M0 400`;
         for (let px = 0; px <= TILE; px += 26) {
             const t = px / TILE * TAU, y = base - amp * (0.55 * Math.sin(t * 3 + seed) + 0.3 * Math.sin(t * 7 + seed * 2.1) + 0.15 * Math.sin(t * 13 + seed * 0.7));
             d += `L${px} ${y.toFixed(1)}`;
         }
-        return `<svg class="jr-hills" viewBox="0 0 ${TILE} 400" preserveAspectRatio="none" style="opacity:${opacity}"><path d="${d}L${TILE} 400Z" fill="${fill}"/></svg>`;
+        return { d: d + `L${TILE} 400Z`, fill, opacity };
     }
     function layer(cls, k, parts) {
         const half = () => U.el("div", { class: "jr-half", style: { width: TILE + "px" }, html: parts });
@@ -109,20 +113,95 @@ export function startJourney() {
         layers.push({ run, k });
         return U.el("div", { class: "jr-layer " + cls }, run);
     }
-    // scenery for a layer: n of the world's own pieces along the strip
-    function scenery(r, n, width, bottom, spread = 0) {
-        let out = "";
+    // scenery for a layer: n of the world's own pieces along the strip (kind: how its picture is finished)
+    function scenery(r, n, width, bottom, spread, kind) {
+        const out = [];
         for (let i = 0; i < n; i++) {
             const px = (i + 0.15 + r() * 0.7) / n * TILE, w = width * (0.75 + r() * 0.6), at = mode.open ? r() * 92 : bottom + (r() - 0.5) * spread;
-            out += `<svg class="jr-prop" viewBox="-40 -84 80 88" style="left:${px.toFixed(0)}px;bottom:${at.toFixed(1)}%;width:${w.toFixed(0)}px">${Campaign.prop(world, r)}</svg>`;
+            out.push({ kind, px, at, w, svg: Campaign.prop(world, r) });
         }
         return out;
     }
     // stars for a layer in open space
     function stars(r, n) {
-        let out = "";
-        for (let i = 0; i < n; i++) out += `<i class="jr-star" style="left:${(r() * TILE).toFixed(0)}px;top:${(r() * 100).toFixed(1)}%;scale:${(0.5 + r() * 1.6).toFixed(2)}"></i>`;
+        const out = [];
+        for (let i = 0; i < n; i++) out.push({ kind: "star", px: r() * TILE, at: r() * 100, w: 0.5 + r() * 1.6 });
         return out;
+    }
+    const FILTERS = `<defs><radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>` +
+        `<filter id="near" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="4" stdDeviation="1.5" flood-color="#000" flood-opacity=".22"/></filter>` +
+        `<filter id="mid" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".8"/><feComponentTransfer><feFuncR type="linear" slope=".94"/><feFuncG type="linear" slope=".94"/><feFuncB type="linear" slope=".94"/></feComponentTransfer></filter>` +
+        `<filter id="front" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.5"/><feComponentTransfer><feFuncR type="linear" slope=".8"/><feFuncG type="linear" slope=".8"/><feFuncB type="linear" slope=".8"/></feComponentTransfer></filter>` +
+        `</defs>`;
+    // one layer as an SVG W x H (CSS px) drawn at pixel size tw x th
+    function layerSvg(plan, W, H, tw, th) {
+        let body = "";
+        if (plan.hills) body += `<g transform="scale(1 ${(H / 400).toFixed(4)})"><path d="${plan.hills.d}" fill="${plan.hills.fill}" opacity="${plan.hills.opacity}"/></g>`;
+        for (const it of plan.items) {
+            // a piece near an edge is drawn again on the other side, so what hangs over the join shows there too
+            const at = [it.px];
+            if (it.px > TILE - it.w) at.push(it.px - TILE);
+            if (it.px < it.w) at.push(it.px + TILE);
+            for (const cx of at) {
+                const cy = it.kind === "star" ? it.at / 100 * H : H - it.at / 100 * H;
+                if (it.kind === "star") {
+                    const sc = it.w;
+                    body += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(5 * sc).toFixed(2)}" fill="url(#glow)"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(1.5 * sc).toFixed(2)}" fill="#fff"/><circle cx="${(cx - 14 * sc).toFixed(1)}" cy="${cy.toFixed(1)}" r="${sc.toFixed(2)}" fill="#fff" opacity=".35"/>`;
+                    continue;
+                }
+                const s = it.w / 80;
+                body += `<g filter="url(#${it.kind})"${it.kind === "front" ? ` opacity=".9"` : ""}><g transform="translate(${cx.toFixed(1)} ${(cy - 4 * s).toFixed(2)}) scale(${s.toFixed(4)})">${it.svg}</g></g>`;
+            }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="${tw}" height="${th}" viewBox="0 0 ${TILE} ${H.toFixed(1)}">${FILTERS}${body}</svg>`;
+    }
+    const decode = svg => new Promise<HTMLImageElement | null>(resolve => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    });
+    let bakeToken = 0, bakedAt = "";
+    // draws every layer's picture for the canvases' current size (once per size; later frames only copy)
+    async function bake(force = false) {
+        if (!canvases.length) return;
+        const W = canvases[0].cv.offsetWidth, H = canvases[0].cv.offsetHeight;
+        if (W < 10 || H < 10) return;
+        const sc = Math.min(window.devicePixelRatio || 1, 1.25), key = world + "|" + W + "x" + H + "|" + sc;
+        if (!force && key === bakedAt) return;
+        const my = ++bakeToken, tw = Math.round(TILE * sc), th = Math.round(H * sc);
+        const done = [];
+        for (const c of canvases) {
+            c.cv.width = Math.round(W * sc); c.cv.height = th;
+            c.ctx = c.cv.getContext("2d");
+            for (const l of c.layers) {
+                const img = await decode(layerSvg(l.plan, W, H, tw, th));
+                if (my !== bakeToken) return;                         // another size or world began meanwhile
+                if (!img) { console.warn("journey: a layer picture did not load"); continue; }
+                const tile = document.createElement("canvas");
+                tile.width = tw; tile.height = th;
+                const t = tile.getContext("2d");
+                if (!t) return;
+                t.drawImage(img, 0, 0, tw, th);
+                done.push([l, tile]);
+            }
+        }
+        for (const [l, tile] of done) l.tile = tile;
+        bakedAt = key;
+        paint();
+    }
+    // copies each layer's picture onto its canvas, shifted by how far the land has travelled
+    function paint() {
+        for (const c of canvases) {
+            if (!c.ctx) continue;
+            c.ctx.clearRect(0, 0, c.cv.width, c.cv.height);
+            for (const l of c.layers) {
+                if (!l.tile) continue;
+                const tw = l.tile.width, off = ((x * l.k) % TILE) / TILE * tw;
+                c.ctx.drawImage(l.tile, -off, 0);
+                c.ctx.drawImage(l.tile, tw - off, 0);
+            }
+        }
     }
     function build(id) {
         world = id;
@@ -144,20 +223,33 @@ export function startJourney() {
         hero = U.el("div", { class: "jr-hero" }, rider);
         if (mode.ride) hero.insertAdjacentHTML("beforeend", `<svg class="jr-ride" viewBox="0 0 180 205" aria-hidden="true">${mode.ride}</svg>`);
         if (mode.bubbles) for (let i = 0; i < 5; i++) hero.append(U.el("i", { class: "jr-bubble", style: { "--dl": (-i * 0.5) + "s", "--x": (i * 9 - 10) + "px" } }));
-        const land = (base, amp, seed, fill, opacity?) => (mode.open ? "" : hills(base, amp, seed, fill, opacity));
+        const land = (base, amp, seed, fill, opacity?) => (mode.open ? null : hills(base, amp, seed, fill, opacity));
         heroFor = "";
-        zoom = U.el("div", { class: "jr-zoom" },
-            layer("far", 0.1, land(120, 70, 1.3, b.hill, 0.42) + (mode.open ? stars(r, 90) : "")),
-            goal,
-            layer("mid", 0.3, land(215, 42, 4.1, b.hill) + scenery(r, 11, 48, 44, 5)),
-            layer("near", 1, land(292, 9, 2.2, b.ground) + `<i class="jr-road"></i>` + scenery(r, 9, 96, 23, 3) + (mode.open ? stars(r, 40) : "")),
-            hero);
+        plans = {
+            far: { hills: land(120, 70, 1.3, b.hill, 0.42), items: mode.open ? stars(r, 90) : [] },
+            mid: { hills: land(215, 42, 4.1, b.hill), items: scenery(r, 11, 48, 44, 5, "mid") },
+            ground: { hills: land(292, 9, 2.2, b.ground), items: [] },
+        };
+        plans.props = { hills: null, items: scenery(r, 9, 96, 23, 3, "near").concat(mode.open ? stars(r, 40) : []) };
+        const cv = (cls: string) => U.el("canvas", { class: "jr-cv " + cls });
+        const [cFar, cMid, cNear, cFront] = [cv("far"), cv("mid"), cv("near"), cv("front")];
+        const layer_ = (plan: any, k: number) => ({ plan, k, tile: null });
+        canvases = [
+            { cv: cFar, ctx: null, layers: [layer_(plans.far, 0.1)] },
+            { cv: cMid, ctx: null, layers: [layer_(plans.mid, 0.3), layer_(plans.ground, 1)] },
+            { cv: cNear, ctx: null, layers: [layer_(plans.props, 1)] },
+            { cv: cFront, ctx: null, layers: [] },
+        ];
+        bakedAt = "";
+        zoom = U.el("div", { class: "jr-zoom" }, cFar, goal, cMid, layer("road", 1, `<i class="jr-road"></i>`), cNear, hero);
         streaks = U.el("canvas", { class: "jr-streaks" });
         sg = streaks.getContext("2d");
         // the Void's shadow behind you, with pages it has torn out
         const shadow = U.el("div", { class: "jr-shadow" });
         for (let i = 0; i < 7; i++) shadow.append(U.el("i", { class: "jr-page", style: { "--t": (8 + r() * 78).toFixed(0) + "%", "--l": (2 + r() * 20).toFixed(0) + "%", "--d": (5 + r() * 6).toFixed(1) + "s", "--dl": (-r() * 8).toFixed(1) + "s" } }));
-        el.replaceChildren(sky, U.el("div", { class: "jr-band" }, zoom), streaks, U.el("div", { class: "jr-band jr-front" }, layer("front", 2.1, scenery(r, 3, 230, -9))), shadow);
+        plans.front = { hills: null, items: scenery(r, 3, 230, -9, 0, "front") };
+        canvases[3].layers.push(layer_(plans.front, 2.1));
+        el.replaceChildren(sky, U.el("div", { class: "jr-band" }, zoom), streaks, U.el("div", { class: "jr-band jr-front" }, cFront), shadow);
     }
     function drawHero() {
         const look = Campaign.hero();
@@ -182,6 +274,7 @@ export function startJourney() {
         boost *= Math.exp(-dt * 1.5);
         x += (30 + boost) * dt;
         for (const l of layers) l.run.style.transform = `translate3d(${(-((x * l.k) % TILE)).toFixed(1)}px,0,0)`;
+        paint();
         hero.classList.toggle("run", boost > 70);
         if (surge > 0) drawSurge(dt);
         return true;
@@ -254,7 +347,11 @@ export function startJourney() {
         el.classList.remove("arrived");
         view.classList.add("jr-on");
         wake();
+        requestAnimationFrame(() => { if (!el.hidden) bake(); });
     }
+    // a new size (the window, the Zoom setting) needs the pictures drawn again, once it settles
+    let settle = 0;
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { clearTimeout(settle); settle = window.setTimeout(() => { if (!el.hidden) bake(); }, 150); }).observe(el);
     function hide() {
         el.hidden = true;
         view.classList.remove("jr-on");

@@ -198,6 +198,7 @@ html[data-view="game"] #world-bg, html[data-view="game"] #world-bg-w { filter: s
     /* the land: layers that go round and round under the camera */
     .jr-band { position: absolute; left: 0; right: 0; bottom: 0; height: 48%; min-height: 300px; }
     .jr-zoom, .jr-layer { position: absolute; inset: 0; }
+    .jr-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
     .jr-run { position: absolute; left: 0; top: 0; bottom: 0; display: flex; will-change: transform; }
     .jr-half { position: relative; flex: none; height: 100%; }
     .jr-hills { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; display: block; }
