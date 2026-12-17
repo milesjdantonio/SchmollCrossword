@@ -57,8 +57,11 @@ async function server(url: string, init?: RequestInit) {
 }
 
 type Api = typeof import("./leaderboard").leaderboard;
+// (the old script links to the Stats page; the boards have their own page now)
+const moved = () => source.replaceAll('href: "#stats"', 'href: "#leaderboard"').replaceAll('StatsPage.want("leaderboard")', 'LeaderboardPage.want("world")');
+
 async function load(which: "old" | "new"): Promise<Api> {
-  if (which === "old") return new Function(...Object.keys(stubs), source + "\nreturn Leaderboard;")(...Object.values(stubs)) as Api;
+  if (which === "old") return new Function(...Object.keys(stubs), moved() + "\nreturn Leaderboard;")(...Object.values(stubs)) as Api;
   vi.resetModules();
   const made = await import("./leaderboard");
   made.startLeaderboard();

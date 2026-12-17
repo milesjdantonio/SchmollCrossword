@@ -1,11 +1,11 @@
 /* The Stats screen (js/stats.js): the player card, the tabs, and what's on each. Colours come from the world; every
    chart is one hue (--accent) with text in the text colours. */
 
-#stats-view { --st-gap: 16px; }
-#stats-view .st-body { display: grid; gap: var(--st-gap); margin-top: var(--st-gap); min-height: 60vh; align-content: start; }
-#stats-view .st-body.turn { animation: st-turn .4s cubic-bezier(.2, 1.1, .3, 1); }
+#stats-view, #leaderboard-view { --st-gap: 16px; }
+#stats-view .st-body, #leaderboard-view .st-body { display: grid; gap: var(--st-gap); margin-top: var(--st-gap); min-height: 60vh; align-content: start; }
+#stats-view .st-body.turn, #leaderboard-view .st-body.turn { animation: st-turn .4s cubic-bezier(.2, 1.1, .3, 1); }
 @keyframes st-turn { from { opacity: 0; transform: translateY(14px); } }
-#stats-view .st-panel { margin: 0; min-width: 0; }
+#stats-view .st-panel, #leaderboard-view .st-panel { margin: 0; min-width: 0; }
 .st-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--st-gap); align-items: start; }
 
 /* ---- the player card: your hero on a crossword floor, the flame of your streak, your points ---- */

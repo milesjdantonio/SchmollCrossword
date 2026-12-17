@@ -71,6 +71,7 @@ const checks = [
     ["", "#home-view", () => $("#greeting").textContent && $("#home-quests .qx-day-list li")],
     ["#settings", "#settings-view", () => $("#world-cards").children.length],
     ["#stats", "#stats-view", () => $("#stats-view .st-tabs")],
+    ["#leaderboard", "#leaderboard-view", () => $("#leaderboard-view .st-tabs") && $("#leaderboard-view .leaderboard-card")],
     ["#archive", "#archive-view", () => $("#arc-chips .arc-chip") && $("#arc-cal [data-date]")],
     ["#account", "#account-view", () => $("#account-card").childNodes.length],
     ["#builder", "#make-view", () => $("#maker").childNodes.length],

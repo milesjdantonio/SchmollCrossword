@@ -90,8 +90,8 @@ const SCREENS = [
     ["home-quests", "", "#home-quests"],
     // (scores to compare have to be posted to the game server first)
     ["home-leaderboard", "", "#home-leaderboard"],
-    ...[[2, "week"], [3, "puzzle"]].map(([n, board]) => [`board-${board}`, "#stats", "#stats-view",
-        click(`[data-tab="leaderboard"]`) + `;setTimeout(() => document.querySelector(".lb-switch button:nth-child(${n})")?.click(), 700)`]),
+    ...[[2, "week"], [3, "puzzle"]].map(([n, board]) => [`board-${board}`, "#leaderboard", "#leaderboard-view",
+        `;setTimeout(() => document.querySelector(".lb-switch button:nth-child(${n})")?.click(), 700)`]),
     ["archive", "#archive", "#archive-view"],
     // with the recent days' easy puzzles solved, so a solved day's button is compared too
     ["archive-solved", "#archive", "#archive-view", `{ const scores = JSON.parse(localStorage.getItem("schmoll.dailyScores") || "{}");
@@ -100,7 +100,7 @@ const SCREENS = [
         localStorage.setItem("schmoll.dailyScores", JSON.stringify(scores));
         location.hash = "#settings"; setTimeout(() => { location.hash = "#archive"; }, 700); }`],
     ["stats-overview", "#stats", "#stats-view"],
-    ...["times", "history", "achievements", "campaign", "leaderboard", "friends"].map(tab =>
+    ...["times", "history", "achievements", "campaign"].map(tab =>
         [`stats-${tab}`, "#stats", "#stats-view", click(`[data-tab="${tab}"]`)]),
     ["account", "#account", "#account-view"],
     ["builder", "#builder", "#make-view"],
