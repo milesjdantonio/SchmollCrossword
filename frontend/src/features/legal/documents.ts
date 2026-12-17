@@ -33,7 +33,7 @@ export function documents(open: Open, forget: () => ReactNode): Record<"faq" | "
           qa("What do you know about me?",
               p("Almost nothing, and no tracking. If you choose to sign in, the account holds your name and email address from Google. If you choose to join the leaderboard, the name you set, your player icon and banner, and your daily and weekly scores are stored. The ", go("Privacy Notice", "privacy"), " lists everything.")),
           qa("How do I remove my name from the leaderboard?",
-              p("Stats > World Leaderboard > Remove My Name, Settings > Reset > Erase Leaderboard Data, or the button in the Privacy Notice. It deletes your name and every score you posted, on every day.")),
+              p("Leaderboard > World Leaderboard > Remove My Name, Settings > Reset > Erase Leaderboard Data, or the button in the Privacy Notice. It deletes your name and every score you posted, on every day.")),
           qa("Can someone put code or a link in their name or a report?",
               p("No. Names can only be letters and spaces (with ' or - inside a word, or a period after it), and everything people type is shown as plain text, never as code. The site only runs its own scripts: a strict security policy blocks anything else, and it can't be shown inside another site's frame.")),
           qa("Does the site use cookies, analytics or trackers?",

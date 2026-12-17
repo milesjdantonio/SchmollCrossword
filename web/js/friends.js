@@ -1,5 +1,5 @@
 // Friends. Every player has a friend code; adding someone's code shows their name and posted scores, here on the
-// account page and on Stats > Friends Leaderboard. The list stays in this browser; removing someone also tells the server, so you come off their list too. The code can't be used to post or
+// account page and on Leaderboard > Friends Leaderboard. The list stays in this browser; removing someone also tells the server, so you come off their list too. The code can't be used to post or
 // remove anything (LeaderboardController.java makes it from the player id and can't be turned back into it).
 //
 //   Friends.draw()      the account page's Friends card

@@ -766,7 +766,7 @@ export const howto = (() => {
             }
         },
         {
-            title: "Friends", len: 14500, text: "Your account page has your friend code and an invite link, and shows what your friends have posted. Stats > Friends Leaderboard ranks just you and them. After a daily, Challenge a Friend sends a link to the same puzzle: fewer reveals wins, then fewer checks, then the faster time.",
+            title: "Friends", len: 14500, text: "Your account page has your friend code and an invite link, and shows what your friends have posted. Leaderboard > Friends Leaderboard ranks just you and them. After a daily, Challenge a Friend sends a link to the same puzzle: fewer reveals wins, then fewer checks, then the faster time.",
             async demo(s) {
                 const code = s.add("ht-code", { x: 150, y: 46, w: 340 });
                 const copy = U.el("button", { type: "button", class: "ht-btn", text: "Copy Invite Link", tabindex: "-1" });

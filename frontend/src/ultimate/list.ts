@@ -2,7 +2,7 @@
 // of the ultimates in the main script; the rest (entry.ts) is fetched for a fight that can use it.
 
 export type Kind = "glacier" | "unwritten" | "seals" | "eye" | "leaves" | "sand" | "bigtop" | "continue" | "overdue" |
-  "belt" | "eruption" | "burrows" | "court" | "swallow" | "iron" | "fork";
+  "belt" | "eruption" | "magma" | "burrows" | "court" | "swallow" | "iron" | "fork";
 
 export interface Entry {
   kind: Kind;
@@ -47,8 +47,8 @@ export const ULTIMATES: Record<string, Entry> = {
   robot: { kind: "belt", name: "Production Line", icon: "⚙️", ready: true, seconds: 12, ink: "#26303a", glow: "#ffb02e",
     tells: "The rows of your board ride a conveyor. A finished word jams the belt.",
     lines: ["LINE ENGAGED.", "ALL ROWS MOVE.", "NO UNIT STOPS."] },
-  volcano: { kind: "eruption", name: "Eruption", icon: "🌋", ready: true, seconds: 12, ink: "#5a1505", glow: "#ff7a2b",
-    tells: "Six squares are marked and rocks fall on them. Fill one with its right letter first and it holds.",
+  volcano: { kind: "magma", name: "Rising Lava", icon: "🌋", ready: true, seconds: 15, ink: "#5a1505", glow: "#ff7a2b",
+    tells: "Lava climbs from the bottom, and meteors fall on marked squares. A finished word cools the lava a row and turns a meteor aside.",
     lines: ["The mountain wakes.", "It picks its places.", "Stand, or be ash."] },
   space: { kind: "unwritten", name: "Unwritten", icon: "🌠", ready: true, seconds: 12, ink: "#1b1036", glow: "#a98bff",
     tells: "Your finished words unwrite, newest first. Each new word you finish stops one and gives one back.",

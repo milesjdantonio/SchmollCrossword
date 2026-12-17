@@ -35,6 +35,7 @@ export const CSS = `
 .ult-mark.ult-bolt { border-radius: 50%; border: 3px solid #ffe45c; box-shadow: 0 0 10px #ffe45c, inset 0 0 8px #2c3350; }
 .ult-mark.ult-rock { box-shadow: inset 0 0 0 3px #ff7a2b, inset 0 0 14px #ff3d00; }
 .ult-mark.ult-rock::after, .ult-mark.ult-held::after { content: ""; position: absolute; right: 6%; top: 6%; width: 26%; height: 26%; border-radius: 45% 55% 40% 60%; background: #ff7a2b; }
+.ult-mark.ult-lava { background: linear-gradient(0deg, rgba(255, 90, 20, .85), rgba(255, 170, 40, .7)); box-shadow: inset 0 0 14px #ffdf80; }
 .ult-mark.ult-held { box-shadow: inset 0 0 0 3px #6f6a66; }
 .ult-mark.ult-held::after { background: #6f6a66; }
 .ult-mark.ult-belt { top: auto; height: 14%; background: repeating-linear-gradient(115deg, #26303a 0 4px, #ffb02e 4px 8px); animation: none; }

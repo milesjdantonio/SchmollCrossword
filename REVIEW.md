@@ -767,3 +767,8 @@ Captures are in `C:\Users\miles\AppData\Local\Temp\claude\s\556118205712\scratch
 3. Check the rift reveal at 5:14 and re-record if cut short; copy to the main checkout again.
 4. `bossfit.mjs` (boss card at 1366x768, 1280x720, 1920x1080) and `screens.mjs` (phone Collection).
 5. Atlas zoom feel/frame cost and keyboard/Escape review; then `budget.mjs`, the Home startup runs, and the effects test (with c2).
+
+## Please check: Magma Wyrm ultimate, first redo (2026-12-17)
+- **Rising Lava + Meteor Shower** now replace Eruption (`magma` in `frontend/src/ultimate/effects.ts`, one commit, so it can be reverted alone). Lava climbs from the bottom a row every 3 s (never past 40% of the rows), wipes the loose letters it reaches and blocks typing there; meteors are marked, land after 1.8 s, and a right letter in a marked square makes it hold. Each right word cools one lava row and turns the oldest meteor aside. 15 s long.
+- **Built and unit-tested only. Not seen in a browser, no video, and the 3 to 4 s full-screen cutscene with its own cue is NOT built yet.** The old banner and page still play. This is the model, the marks (`.ult-lava`, `.ult-rock`) and the chip.
+- The other 15 ultimates are untouched, waiting for your yes on this one.

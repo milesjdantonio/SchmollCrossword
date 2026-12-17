@@ -515,7 +515,7 @@ export function createView(screen: Screen): View {
         if (!p) return;
         const own = [0xffffff, parseInt(entry.glow.slice(1), 16), parseInt(entry.ink.slice(1), 16)];
         // what falls on the square: lightning in a jagged line, rock in a streak, both from the top of the screen
-        if (h.type === "took" && (entry.kind === "eye" || entry.kind === "eruption")) {
+        if (h.type === "took" && (entry.kind === "eye" || entry.kind === "eruption" || entry.kind === "magma")) {
           for (let i = 1; i <= 8; i++) layer.flecks(p.x + (entry.kind === "eye" && i < 8 ? (i % 2 ? 16 : -16) : 0), p.y * i / 8, 3, own, 40, 0);
         }
         if (h.type === "broke") layer.flecks(p.x, p.y, 18, entry.kind === "seals" ? [0xfff0b8, 0xffd964, 0xffffff] : own, 260, 600);

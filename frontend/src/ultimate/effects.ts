@@ -288,6 +288,76 @@ function eruption({ host, random, happened, level = 0 }: Setup): Effect {
   };
 }
 
+// ---- Magma Wyrm: rising lava and a meteor shower, together ----
+// Lava climbs the board from the bottom edge a row at a time and wipes what it covers; squares under it can't be typed.
+// Meteors are marked, then land: a right letter in a marked square makes it hold. Each right word you finish cools the lava
+// by a row and turns the oldest meteor aside. The lava stops short of the top (never more than 40% of the rows), so there
+// is always a free part of the board to finish a word in.
+export const MAGMA = { rise: 3, meteor: 2.4, fall: 1.8, most: 3 };
+function magma({ host, random, happened, level = 0 }: Setup): Effect {
+  const n = host.size, deepest = Math.max(1, Math.floor(n * 0.4));
+  const rise = Math.max(1.6, MAGMA.rise - 0.3 * level), every = Math.max(1.2, MAGMA.meteor - 0.25 * level);
+  let rows = 0, climb = rise, wait = every * 0.6;
+  const coming: { at: Square; left: number }[] = [];
+  const held: Square[] = [];
+  const covered = (r: number) => r >= n - rows;
+  const loose = ([r, c]: Square, done: Set<string>) =>
+    host.letters()[r]![c] && !host.locked(r, c) && !done.has(key(r, c)) && !right(host, r, c);
+  const shielded = ([r, c]: Square) => held.some(h => key(...h) === key(r, c) || near(h).some(m => key(...m) === key(r, c)));
+  function meteor() {
+    const done = completeSquares(host);
+    const free = openSquares(host).filter(([r, c]) => !covered(r) && !host.locked(r, c) && !done.has(key(r, c)) && !right(host, r, c)
+      && !coming.some(m => key(...m.at) === key(r, c)));
+    const at = shuffled(free, random)[0];
+    if (at) coming.push({ at, left: MAGMA.fall });
+  }
+  return {
+    ...base,
+    start() { meteor(); },
+    step(dt) {
+      // the lava climbs
+      climb -= dt;
+      if (climb <= 0 && rows < deepest) {
+        climb += rise;
+        rows++;
+        const done = completeSquares(host);
+        const hit = openSquares(host).filter(([r, c]) => r === n - rows && host.letters()[r]![c] && !host.locked(r, c) && !done.has(key(r, c)) && !right(host, r, c));
+        if (hit.length) { host.set(hit.map(([r, c]) => [r, c, ""])); happened({ type: "took", cells: hit }); }
+      }
+      // a marked square filled rightly in time holds
+      for (const m of [...coming]) {
+        if (right(host, ...m.at)) { coming.splice(coming.indexOf(m), 1); held.push(m.at); happened({ type: "broke", cells: [m.at] }); }
+      }
+      // meteors count down and land
+      for (const m of [...coming]) {
+        m.left -= dt;
+        if (m.left > 0) continue;
+        coming.splice(coming.indexOf(m), 1);
+        const done = completeSquares(host), open = openSquares(host).map(([r, c]) => key(r, c));
+        const hit = [m.at, ...near(m.at)].filter(p => open.includes(key(...p)) && loose(p, done) && !shielded(p));
+        if (hit.length) host.set(hit.map(([r, c]) => [r, c, ""]));
+        happened({ type: "took", cells: hit.length ? hit : [m.at] });
+      }
+      wait -= dt;
+      if (wait <= 0) { wait += every; if (coming.length < MAGMA.most) meteor(); }
+    },
+    word() {
+      if (rows > 0) { rows--; happened({ type: "broke", cells: openSquares(host).filter(([r]) => r === n - rows - 1) }); }
+      const turned = coming.shift();
+      if (turned) happened({ type: "broke", cells: [turned.at] });
+    },
+    why: "Lava! Finish a word higher up to cool it",
+    blocks: (r, c) => covered(r) && !right(host, r, c) && !host.locked(r, c),
+    left: () => (rows + coming.length) / (deepest + MAGMA.most),
+    marks: () => [
+      { kind: "lava", cells: openSquares(host).filter(([r]) => covered(r)) },
+      { kind: "rock", cells: coming.map(m => m.at) },
+      { kind: "held", cells: held },
+    ],
+    chip: () => `🌋 Lava ${rows}/${deepest} · Meteors ×${coming.length}`,
+  };
+}
+
 // ---- The Giant Squirrel: holes that take what you type ----
 export const HOLES = { count: 5, every: 4 };
 function burrows({ host, random, happened, level = 0 }: Setup): Effect {
@@ -612,6 +682,6 @@ function fork({ random, happened, level = 0 }: Setup): Effect {
 export const HARDER = 2;
 
 export const EFFECTS: Partial<Record<Kind, (setup: Setup) => Effect>> = {
-  glacier, unwritten, seals, eye, continue: countdown, eruption, burrows, court, iron,
+  glacier, unwritten, seals, eye, continue: countdown, eruption, magma, burrows, court, iron,
   leaves, sand, overdue, bigtop, belt, swallow, fork,
 };

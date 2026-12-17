@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { BELT, BLOWN, BOLT, CALLED_BACK, CASTINGS, EFFECTS, HOLES, MELTS, ROCKS, SEAL_HASTE, SEALS, SENTENCE, STAMP, TRIAL, UNWRITE, WINDOWS, quarterOf, type Effect } from "./effects";
+import { BELT, BLOWN, BOLT, CALLED_BACK, CASTINGS, EFFECTS, HOLES, MELTS, MAGMA, SEAL_HASTE, SEALS, SENTENCE, STAMP, TRIAL, UNWRITE, WINDOWS, quarterOf, type Effect } from "./effects";
 import { type Host, key, openSquares, type Square, type Word } from "./host";
 import { possible, ultimateOf, ULTIMATES } from "./list";
 import { LONGEST, createRun, LINES, TIMES, TORN_COST, type View } from "./run";
@@ -112,15 +112,21 @@ describe("the ultimates still to be drawn", () => {
     expect(won.letters[1]![1]).toBe("Q");
   });
 
-  it("Eruption: a rock takes what's loose, and a rightly filled mark holds", () => {
+  it("Rising Lava: it climbs and wipes what it covers, a meteor lands unless held, and a word cools it", () => {
     const r = trial("volcano");
     r.toLand();
-    const rocks = [...r.marks("rock")];
-    expect(rocks).toHaveLength(ROCKS);
-    const [a, b] = rocks[1]!;
+    expect(r.marks("rock").length).toBeGreaterThan(0);
+    const [a, b] = r.marks("rock")[0]!;
     r.letters[a]![b] = SOLUTION[a]![b]!;
     r.pass(0.1);
     expect(r.marks("held")).toContainEqual([a, b]);
+    r.letters[4]![0] = "Q";
+    r.pass(MAGMA.rise + 0.2);
+    expect(r.marks("lava").length).toBeGreaterThan(0);
+    expect(r.letters[4]![0]).toBe("");
+    const before = r.marks("lava").length;
+    r.run.word(r.words[0]!.cells);
+    expect(r.marks("lava").length).toBeLessThan(before);
     r.pass(ULTIMATES.volcano!.seconds);
     expect(r.letters[a]![b]).toBe(SOLUTION[a]![b]);
     expect(r.run.state).not.toBe("active");
