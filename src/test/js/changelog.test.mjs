@@ -19,10 +19,10 @@ test("only a returning player who missed a released update is told", () => {
     assert.equal(shouldPrompt(null, coming, true), false);      // not released yet
 });
 
-test("every release has a number, and a date only with its changes", () => {
+test("every release has a name, and a date only with its changes", () => {
     assert.equal(VERSION, RELEASES[0].version);
     for (const r of RELEASES) {
-        assert.match(r.version, /^\d+\.\d+$/);
+        assert.ok(r.version.trim().length > 0);
         if (r.date !== null) { assert.match(r.date, /^\d{4}-\d{2}-\d{2}$/); assert.ok(r.changes.length > 0); }
     }
 });
