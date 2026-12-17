@@ -772,6 +772,9 @@ export const AtlasView = (() => {
         function resize() {
             unzoom();
             const r = host.getBoundingClientRect();
+            // hidden (the Zoom slider is on another page): there's nothing to measure, and a 1 px view would wreck the camera;
+            // the observer calls this again with the real size when the map is shown
+            if (r.width < 2 || r.height < 2) return;
             hostRect = { left: r.left, top: r.top };
             const changed = vw > 1 && (Math.abs(r.width - vw) > 40 || Math.abs(r.height - vh) > 40);
             vw = Math.max(1, r.width); vh = Math.max(1, r.height);
