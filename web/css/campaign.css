@@ -720,13 +720,12 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 }
 @media (prefers-reduced-motion: reduce) { .ws-cloud, .ws-leaf::before, .ws-edge, .ws-taunt { animation: none; } }
 
-/* a boss's page: the header stays while Story, Moves, Abilities and Stats scroll under it (campaign.js groupBossPage) */
-.ws-p-body > .dk-head { position: sticky; top: -22px; z-index: 4; margin: -22px -26px 12px; padding: 18px 26px 8px; background: linear-gradient(#f9f2df 82%, rgba(249, 242, 223, 0)); }
+/* a boss's page: Story, Moves, Abilities and Stats in sections that scroll (campaign.js groupBossPage) */
+.ws-p-body > .dk-head { margin: 0 0 12px; padding: 0 0 8px; }      /* the header scrolls with the page, like the other book pages */
 .ws-p-body > .dk-head .dk-folio { margin-bottom: 6px; }
 .ws-p-body > .dk-head .dk-title { margin-bottom: 0; }
 .dk-sec { margin: 0 0 18px; padding-top: 4px; border-top: 1px solid rgba(122, 82, 22, .22); }
 .dk-sec > .dk-sub:first-child { margin-top: 8px; }
-@media (max-width: 720px) { .ws-p-body > .dk-head { top: -4px; margin: -4px -18px 10px; padding: 6px 18px 8px; } }
 
 /* ======================= the secret worlds ======================= */
 /* the way into a secret world, shown with the island it branches from (campaign.js WAYS): most stand on its front
