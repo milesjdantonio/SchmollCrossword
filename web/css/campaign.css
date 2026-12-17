@@ -980,6 +980,7 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .at-me-hero svg { display: block; width: 100%; height: 100%; }
 .at-me.has-hero:not(.away) .at-me-body { bottom: 33px; }
 .at-me.away .at-me-body > i, .at-me.away u, .at-me.away .at-me-hero { visibility: hidden; }
+.at-me.away { visibility: hidden; }          /* the marker shows only while your hero is in view (Where Am I brings them back) */
 .at-me.ping .at-me-body { animation: at-me-drop 1.1s cubic-bezier(.3, 1.5, .5, 1) .3s backwards, at-me-bob 1.6s ease-in-out 1.4s infinite; }
 @keyframes at-me-bob { 50% { translate: 0 -9px; } }
 @keyframes at-me-drop { from { translate: 0 -190px; scale: 1.7; opacity: 0; } 45% { opacity: 1; } }
