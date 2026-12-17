@@ -130,7 +130,12 @@ class ShippedPuzzlesTest {
             if (name.endsWith("-boss-board.json")) continue;
             String json = Files.readString(f);
             Set<String> answers = new java.util.HashSet<>(PuzzleStore.answersIn(json));
-            String twin = boards.putIfAbsent(JSON.readTree(json).get("solution").toString(), name);
+            JsonNode solution = JSON.readTree(json).get("solution");
+            // a grid with its rows and columns swapped is the same board to a player, so it counts as a repeat too (any dates apart)
+            String mirror = transposed(solution);
+            String mirrored = boards.get(mirror);
+            if (mirrored != null) found.add(mirrored + " is " + name + " with rows and columns swapped");
+            String twin = boards.putIfAbsent(solution.toString(), name);
             if (twin != null) found.add(twin + " = " + name);
             for (Map.Entry<String, Set<String>> e : seen.entrySet()) {
                 // (the same window the makers avoid: PuzzleStore.DAYS_BACK; dailies months apart may share words)
@@ -142,6 +147,18 @@ class ShippedPuzzlesTest {
             seen.put(name, answers);
         }
         assertTrue(found.isEmpty(), "repeating dailies: " + found);
+    }
+
+    // The grid's rows and columns swapped, written the way JsonNode.toString() writes a solution (["ROW","ROW",...]).
+    private static String transposed(JsonNode solution) {
+        int size = solution.size();
+        StringBuilder out = new StringBuilder("[");
+        for (int c = 0; c < size; c++) {
+            StringBuilder column = new StringBuilder();
+            for (int r = 0; r < size; r++) column.append(solution.get(r).asText().charAt(c));
+            out.append(c == 0 ? "" : ",").append('"').append(column).append('"');
+        }
+        return out.append(']').toString();
     }
 
     // A clue must not reveal the answer as the beginning of a longer word (e.g. EMO in "emotionally").
