@@ -425,7 +425,12 @@ export function startCorruption() {
         const fresh = !trayEl.childElementCount;
         if (!phoneTray() && trayEl.parentNode !== puzzle) puzzle.appendChild(trayEl);
         placeTray();
-        if (fresh && phoneTray()) setTimeout(() => { if (trayEl && trayEl.isConnected) trayEl.scrollIntoView({ block: "start", behavior: "smooth" }); }, 120);
+        // (every time something is put on the tray, not only the first: a later piece can arrive while it's scrolled out of sight)
+        if (phoneTray()) setTimeout(() => {
+            if (!trayEl || !trayEl.isConnected) return;
+            const r = trayEl.getBoundingClientRect();
+            if (fresh || r.top < 0 || r.top > innerHeight * 0.6) trayEl.scrollIntoView({ block: "start", behavior: "smooth" });
+        }, 120);
         return trayEl;
     }
     addEventListener("resize", () => { if (trayEl && trayEl.childElementCount) placeTray(); });

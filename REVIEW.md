@@ -772,3 +772,8 @@ Captures are in `C:\Users\miles\AppData\Local\Temp\claude\s\556118205712\scratch
 - **Rising Lava + Meteor Shower** now replace Eruption (`magma` in `frontend/src/ultimate/effects.ts`, one commit, so it can be reverted alone). Lava climbs from the bottom a row every 3 s (never past 40% of the rows), wipes the loose letters it reaches and blocks typing there; meteors are marked, land after 1.8 s, and a right letter in a marked square makes it hold. Each right word cools one lava row and turns the oldest meteor aside. 15 s long.
 - **Unit-tested only. Not seen in a browser and no video yet.** Its arrival is a 3.6 s full-screen surge (lava wells up, meteors streak, the screen rumbles, three tones; `surge` in `view.ts`, `.ult-surge` in `styles.ts`) laid over the usual call and page. It is simpler than the full cutscene the plan describes, so please say if you want it grander.
 - The other 15 ultimates are untouched, waiting for your yes on this one.
+
+## Please check: phone corruption findings (2026-12-17)
+- **Lava Cave rune stones off screen:** the tray now scrolls into view whenever a piece is added on a phone and its top is off screen (`tray()` in `effects/corruption.ts`), not only for the first piece. Not seen on a phone.
+- **Dunes furrow "tap hits the cell":** by design, not a bug. Only the first (glowing) piece takes touches (`touch-action: none`, `pointer-events: auto`); the trail behind it is `pointer-events: none`, so the old script tapping the other five centres hit the board. A finger drags from the first piece. Please confirm by dragging it once on a phone.
+- Still open from that list: the Hollow fox and the Dunes cobra were off screen or moving when tapped; the Lava Cave drips test should drag `.cc-bucket`.
