@@ -797,7 +797,7 @@ const App = (() => {
     // plays the current version (on a first visit, the intro's logo comes next). Once per visit: a reload skips it.
     // Set UPDATE_NOTICE to false to turn it off.
     // ---------------------------------------------------------------------------------------------
-    const UPDATE_NOTICE = true;
+    const UPDATE_NOTICE = false;
     const NOTICE_TICKER = ["A New Look", "Four Secret Worlds", "A Daily Archive", "Weekly Quests", "A Puzzle of the Week", "Friend Challenges", "Build Your Own Puzzles"];
     const NOTICE_SEEN = "schmoll.noticeSeen";
 

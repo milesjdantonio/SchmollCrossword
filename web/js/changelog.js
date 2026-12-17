@@ -7,7 +7,22 @@
 // release, give it the date ("2027-01-15") and write its changes. A later update goes at the top of RELEASES.
 const Changelog = (() => {
     const RELEASES = [
-        { version: "0.8", date: null, changes: [] }
+        {
+        version: "Schmoll Crossword Beta 2", date: "2026-12-17", changes: [
+            "A new look: the campaign is now an island you can fly around, with an Atlas of every world and the Everbook for your shop, skills and pages",
+            "Unlimited and online multiplayer are gone; a Daily Archive lets you replay any past daily for practice",
+            "The Puzzle of the Week, 8 daily quests and 8 weekly quests, and a weekly leaderboard",
+            "Friends: share a code and compare scores on the Leaderboard page",
+            "A Builder for your own puzzles, shareable with a link",
+            "Four secret worlds, each with its own boss, companion and corruption levels",
+            "Every boss is fought in its own painted lair, with new intros and music",
+            "New boss moves, with a counter for each, and the Magma Wyrm's ultimate",
+            "New rewards: living boards, board shows, typing trails, moving fonts, and icons and banners that move",
+            "Stats rebuilt, with a bigger puzzle stage and a streak card",
+            "Sign in with Google to keep your progress across devices",
+            "Faster loading and smoother play, and a hundred smaller fixes"
+        ]
+        }
     ];
 
     const VERSION = RELEASES[0].version;
@@ -30,7 +45,7 @@ const Changelog = (() => {
         if (asked || !shouldPrompt(seenVersion(), RELEASES[0], window.SCHMOLL_RETURNING)) return;
         if (!calm()) { addEventListener("hashchange", offer, { once: true }); return; }
         asked = true;
-        const open = await U.ask({ title: "An Update While You Were Away", yes: "Open Changelog", no: "Close", foot: "Update " + VERSION });
+        const open = await U.ask({ title: "An Update While You Were Away", yes: "Open Changelog", no: "Close", foot: VERSION });
         markSeen();
         if (open) Legal.open("changelog");
     }
@@ -43,7 +58,7 @@ const Changelog = (() => {
     function body() {
         markSeen();
         return RELEASES.map(r => U.el("section", { class: "cl-release" },
-            U.el("h3", {}, U.el("span", { class: "cl-version", text: "Update " + r.version })),
+            U.el("h3", {}, U.el("span", { class: "cl-version", text: r.version })),
             r.date ? U.el("time", { class: "cl-date", datetime: r.date, text: "Released " + day(r.date) }) : U.el("p", { class: "cl-date", text: "No Release Date Yet" }),
             r.changes.length ? U.el("ul", {}, ...r.changes.map(c => U.el("li", { text: c }))) : U.el("p", { text: "The changes will be listed here when the update is released." })));
     }

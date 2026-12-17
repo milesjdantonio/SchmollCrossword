@@ -36,10 +36,15 @@ async function both(): Promise<[string, Api, () => void][]> {
   let old: Api | null = null;
   const loadOld = () => { old = new Function("U", "Legal", source + "\nreturn Changelog;")(U, Legal) as Api; };
   loadOld();
+  // the shipped update has a date; these tests are about an update that isn't released yet
+  const unreleased: Release = { version: "0.8", date: null, changes: [] };
+  old!.RELEASES[0] = unreleased;
+  made.changelog.RELEASES[0] = unreleased;
+  saved = {};
   return [["old", old!, loadOld], ["new", made.changelog, made.startChangelog]];
 }
 
-const out: Release = { version: "0.8", date: "2027-01-15", changes: ["One", "Two"] };
+const out: Release = { version: "Schmoll Crossword Beta 2", date: "2027-01-15", changes: ["One", "Two"] };
 
 beforeEach(() => {
   saved = {};
@@ -74,7 +79,7 @@ describe("the changelog", () => {
     const [releasedOld, releasedNew] = draw();
     expect(releasedNew).toBe(releasedOld);
     expect(releasedNew).toContain("Released January 15, 2027");
-    expect(saved).toEqual({ release: "0.8" });
+    expect(saved).toEqual({ release: "Schmoll Crossword Beta 2" });
   });
 
   it("offers a released update once, and opens it if wanted", async () => {
@@ -85,9 +90,9 @@ describe("the changelog", () => {
       api.RELEASES[0] = out;
       await api.offer();
       await api.offer();
-      expect(asks, name).toEqual([{ title: "An Update While You Were Away", yes: "Open Changelog", no: "Close", foot: "Update 0.8" }]);
+      expect(asks, name).toEqual([{ title: "An Update While You Were Away", yes: "Open Changelog", no: "Close", foot: "Schmoll Crossword Beta 2" }]);
       expect(opened, name).toEqual(["changelog"]);
-      expect(saved, name).toEqual({ release: "0.8" });
+      expect(saved, name).toEqual({ release: "Schmoll Crossword Beta 2" });
     }
   });
 
@@ -99,7 +104,7 @@ describe("the changelog", () => {
       await api.offer();
       expect(asks, name).toEqual([]);
       location.hash = "#stats";
-      await vi.waitFor(() => expect(saved, name).toEqual({ release: "0.8" }));
+      await vi.waitFor(() => expect(saved, name).toEqual({ release: "Schmoll Crossword Beta 2" }));
       expect(asks.length, name).toBe(1);
     }
   });
