@@ -647,6 +647,14 @@ export function startCampaign() {
             const wrap = U.el("div", { class: "mode-pick", role: "dialog", "aria-modal": "true", "aria-label": "Choose a Mode" },
                 U.el("h2", { class: "mode-title", text: "Choose Your Mode" }),
                 U.el("div", { class: "mode-cards" }, ...cards));
+            // Escape leaves without choosing, and Tab stays on the two cards while the menu is open
+            wrap.addEventListener("keydown", (e: KeyboardEvent) => {
+                if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(null); return; }
+                if (e.key !== "Tab") return;
+                const at = (cards as HTMLElement[]).indexOf(document.activeElement as HTMLElement), step = e.shiftKey ? -1 : 1;
+                e.preventDefault();
+                (cards as HTMLElement[])[(at + step + cards.length) % cards.length].focus();
+            });
             document.getElementById("overlay").appendChild(wrap);
             addEventListener("hashchange", leave);
             requestAnimationFrame(() => { wrap.classList.add("in"); (cards[0] as HTMLElement).focus(); });
@@ -3302,6 +3310,10 @@ export function startCampaign() {
         el.hidden = false;
         U.restart(el, "pop");
         el.onclick = () => { el.hidden = true; };               // a click puts the boss's line away
+        el.setAttribute("role", "button");
+        el.tabIndex = 0;
+        el.title = "Dismiss";
+        el.onkeydown = e => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); el.hidden = true; } };
         clearTimeout(speechTimer);
         speechTimer = setTimeout(() => { el.hidden = true; }, ms);
     }

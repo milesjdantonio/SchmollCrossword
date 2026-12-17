@@ -25,4 +25,9 @@ describe("campaign modes", () => {
         expect(checkpointLine({ phase: 2, words: [] }, 2)!.sub).toBe("No words kept");
         expect(checkpointLine({ phase: 2, words: ["a"] }, 2)!.sub).toBe("1 right word kept");
     });
+
+  it("lists each mode's bullets exactly as written", () => {
+    expect(MODES.find(m => m.id === "standard")!.points).toEqual(["Standard Words & Clues", "Phase Saves on Bosses"]);
+    expect(MODES.find(m => m.id === "hardcore")!.points).toEqual(["Harder Words & Clues", "No Phase Saves on Bosses"]);
+  });
 });

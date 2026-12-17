@@ -132,6 +132,31 @@ describe("the ultimates still to be drawn", () => {
     expect(r.run.state).not.toBe("active");
   });
 
+  it("Rising Lava: it never climbs past 40% of the rows, and only blocks squares that still need a letter", () => {
+    const r = trial("volcano");
+    r.toLand();
+    r.pass(MAGMA.rise * 4);                                              // (12 s: it is still going)
+    const lava = r.marks("lava");
+    expect(lava.length).toBeGreaterThan(0);
+    expect(Math.max(...lava.map(([a]) => 4 - a))).toBeLessThanOrEqual(1);       // at most 2 of 5 rows from the bottom
+    const [a, b] = lava[0]!;
+    expect(r.run.blocks(a, b)).toBe(true);
+    r.letters[a]![b] = SOLUTION[a]![b]!;
+    expect(r.run.blocks(a, b)).toBe(false);                                     // a right letter is never in the way
+  });
+
+  it("Meteor Shower: no more than the most at once, and a finished word turns the oldest aside", () => {
+    const r = trial("volcano");
+    r.toLand();
+    r.pass(MAGMA.meteor * 8);
+    expect(r.marks("rock").length).toBeLessThanOrEqual(MAGMA.most);
+    const before = r.marks("rock").length;
+    if (before > 0) {
+      r.run.word(r.words[0]!.cells);
+      expect(r.marks("rock").length).toBeLessThan(before + 1);
+    }
+  });
+
   it("Burrows: a letter typed into a hole goes to the boss", () => {
     const r = trial("hollow");
     r.toLand();

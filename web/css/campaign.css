@@ -2382,3 +2382,5 @@ html.motion-off .mode-pick, html[data-motion="still"] .mode-pick { transition: n
 .bp-status { height: 1.25em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .me-status { flex-wrap: nowrap; height: 30px; overflow: hidden; margin: 0 0 6px; }
 .me-status > * { flex: 0 0 auto; }
+
+@media (prefers-reduced-motion: reduce) { .mode-pick, .mode-card { transition: none; } }
