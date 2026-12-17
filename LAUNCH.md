@@ -47,7 +47,7 @@ Render deploys from `main`, so the order is:
 | Name | What to put | Where the value comes from |
 |---|---|---|
 | `SITE_URL` | already set: `https://schmollcrossword.com` | Leave it. Share links and their pictures use it. |
-| `ANTHROPIC_API_KEY` | your Anthropic key | https://console.anthropic.com > API Keys. Without it, no new dailies can be written (the shipped ones ended 2026-11-29, so the Daily needs it). Costs a few cents a day. |
+| `ANTHROPIC_API_KEY` | your Anthropic key | https://console.anthropic.com > API Keys. Without it, no new dailies can be written. The shipped, hand-written dailies run through 2027-02-27 (no API calls needed until then); after that the Daily needs it, or more are made with `tools/daily-batch`. Costs a few cents a day. |
 | `MAKE_DAILIES_AHEAD` | `7` | Your choice: how many days of dailies stay made ahead. `0` or empty is off. |
 | `ADMIN_KEY` | a long random password | You make it (20+ random characters). It opens `/admin.html`. Your old `REPORTS_KEY` also works. |
 | `SUPABASE_URL` | `https://<project>.supabase.co` | Supabase, part 2. Leave empty until then. |
