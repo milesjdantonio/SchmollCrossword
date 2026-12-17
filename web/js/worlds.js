@@ -184,29 +184,21 @@ const Worlds = (() => {
         if (key === "effects" && current) build();
     });
 
-    // A world marked "aside" paints a great figure that a puzzle would hide. While one is on screen, the play column
-    // moves right (play.css, [data-aside]) and the scene is told how wide the clear space on the left is (input.stage).
-    const wideStage = matchMedia("(min-width: 981px) and (min-height: 620px)");
-    let asidePending = 0, wasBare = false;
-    function placeAside() {
-        asidePending = 0;
+    // What follows the page's state: a fight's arena already holds the boss (input.bare), and a scene that was resting under a
+    // lair wakes when the lair goes
+    let syncPending = 0, wasBare = false;
+    function syncScene() {
+        syncPending = 0;
         if (wasResting && !resting() && scene) loop();                // (the lair is gone: the scene wakes)
         wasResting = resting();
-        const de = document.documentElement, area = document.querySelector("#puzzle > .board-area");
-        const on = !!(current && current.aside && wideStage.matches && de.dataset.view === "game" && area && !de.classList.contains("in-boss") && !de.classList.contains("boss-stage"));
-        if (de.hasAttribute("data-aside") !== on) de.toggleAttribute("data-aside", on);
-        input.bare = de.classList.contains("in-boss") && !de.classList.contains("credits-on");              // (in a fight the boss is in the arena already)
-        const box = on ? area.getBoundingClientRect() : null;
-        const room = box && box.width && box.left >= 240 ? Math.round(box.left / 10) * 10 : 0;
-        const changed = input.bare !== wasBare || (room !== input.stage && !(on && box && !box.width));   // (not laid out yet: asked again)
+        const de = document.documentElement;
+        input.bare = de.classList.contains("in-boss") && !de.classList.contains("credits-on");
+        const changed = input.bare !== wasBare;
         wasBare = input.bare;
-        if (changed && !(on && box && !box.width)) input.stage = room;
         if (changed && scene && U.motion() === "still") loop();
     }
-    const askAside = () => { if (!asidePending) asidePending = requestAnimationFrame(placeAside); };
-    new MutationObserver(askAside).observe(document.documentElement, { attributeFilter: ["data-view", "data-world", "class"] });
-    if (typeof ResizeObserver === "function") { const el = document.querySelector("#puzzle > .board-area"); if (el) new ResizeObserver(askAside).observe(el); }
-    addEventListener("resize", askAside);
+    const askScene = () => { if (!syncPending) syncPending = requestAnimationFrame(syncScene); };
+    new MutationObserver(askScene).observe(document.documentElement, { attributeFilter: ["data-view", "data-world", "class"] });
 
     // Call one of the current world's board hooks, if it has it
     function board(name, ...args) {
