@@ -2369,3 +2369,16 @@ html.motion-off .mode-pick, html[data-motion="still"] .mode-pick { transition: n
 .ward-orb { position: fixed; z-index: 90; pointer-events: none; font-size: 1.6rem; translate: -50% -50%; animation: ward-orb .8s ease-out both; }
 @keyframes ward-orb { to { transform: translate(var(--dx), var(--dy)) rotate(540deg) scale(.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ward-brolly, .ward-brolly.bounce, .ward-orb { animation-duration: .01s; } }
+
+/* the boss column never needs scrolling: its pieces shrink with the window's height, and the lists of effects keep a fixed
+   space (one line each; the full text is on hover and in the title) */
+@media (min-width: 781px) {
+    .bp-stage { height: clamp(104px, 17vh, 170px); }
+    .bp-portrait { --pp: clamp(100px, 16vh, 160px); width: var(--pp); height: var(--pp); margin-left: calc(var(--pp) / -2); }
+    .bp-board-wrap { width: min(clamp(140px, 23vh, 210px), 100%); margin-top: 6px; }
+    .bp-abilities { margin-top: 6px; }
+    .bp-clue-cols { max-height: clamp(80px, 14vh, 200px); }
+}
+.bp-status { height: 1.25em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me-status { flex-wrap: nowrap; height: 30px; overflow: hidden; margin: 0 0 6px; }
+.me-status > * { flex: 0 0 auto; }

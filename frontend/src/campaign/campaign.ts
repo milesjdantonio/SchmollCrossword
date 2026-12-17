@@ -2688,7 +2688,7 @@ export function startCampaign() {
     warnEl.addEventListener("pointerdown", e => {
         if (!warnEl.classList.contains("can-close") || !fight || fight.pending) return;
         e.stopPropagation();
-        note = null;
+        if (note && performance.now() - note.at < note.ms) note = null; else fight.closeDismissed = true;       // a click puts away whatever it says
         drawWarn();
     });
     raceEl.querySelector(".rb-track").appendChild(warnEl);           // right under the race bar's "who's ahead" label
@@ -3142,7 +3142,7 @@ export function startCampaign() {
         const f = fight, wu = panel.querySelector(".bp-windup");
         if (!f || !wu) return;
         const now = performance.now(), noteOn = note && now - note.at < note.ms;
-        const mode = f.pending ? "incoming" : noteOn ? note.tone : f.close && !f.over ? "close" : null;
+        const mode = f.pending ? "incoming" : noteOn ? note.tone : f.close && !f.over && !f.closeDismissed ? "close" : null;
         if (!f.pending && !wu.hidden) wu.hidden = true;
         if (!mode) { if (!warnEl.hidden) warnEl.hidden = true; warnKey = ""; return; }
         if (!warnEl.firstChild) warnEl.innerHTML = `<b><span class="mw-name"></span> <em></em></b><span class="mw-how"></span><i></i>`;   // built once, then only its parts change
@@ -3171,7 +3171,7 @@ export function startCampaign() {
         }
         // a new message pops in again (its animation restarts); the same one only updates its numbers
         const key = mode + "|" + (f.pending ? f.pending.kind : noteOn ? note.at : "");
-        if (key !== warnKey) { warnKey = key; warnEl.dataset.tone = mode; warnEl.hidden = true; void warnEl.offsetWidth; warnEl.classList.toggle("can-close", !f.pending && noteOn); }
+        if (key !== warnKey) { warnKey = key; warnEl.dataset.tone = mode; warnEl.hidden = true; void warnEl.offsetWidth; warnEl.classList.toggle("can-close", !f.pending); }
         if (warnEl.hidden) warnEl.hidden = false;
         setText(warnEl.querySelector(".mw-name"), name);
         setText(warnEl.querySelector("em"), time);
@@ -3183,7 +3183,7 @@ export function startCampaign() {
         warnKey = "";
         warnEl.hidden = true;
         root.classList.remove("boss-close");
-        if (fight) fight.close = false;
+        if (fight) { fight.close = false; fight.closeDismissed = false; }
     }
 
     function drawFight() {
@@ -3210,7 +3210,7 @@ export function startCampaign() {
         panel.classList.toggle("st-haunt", !!f.boss.haunt);
         panel.classList.toggle("st-calm", f.buff.calm > 0);
         if (f.enraged) st.push(`😡 Enraged: Finish ${CALM_WORDS - (f.cooled || 0) === 1 ? "1 Word" : CALM_WORDS - (f.cooled || 0) + " Words"}`);
-        setText(panel.querySelector(".bp-status"), st.join(" · ") || (f.puzzle ? "Solving…" : ""));
+        { const line = st.join(" · ") || (f.puzzle ? "Solving…" : ""), el = panel.querySelector(".bp-status"); setText(el, line); if (el && el.title !== line) el.title = line; }
         panel.querySelector(".bp-fog").classList.toggle("on", f.boss.blind > 0);
         panel.classList.toggle("frozen", f.boss.freeze > 0);
         panel.classList.toggle("enraged", f.enraged);
@@ -3301,6 +3301,7 @@ export function startCampaign() {
         el.textContent = text;
         el.hidden = false;
         U.restart(el, "pop");
+        el.onclick = () => { el.hidden = true; };               // a click puts the boss's line away
         clearTimeout(speechTimer);
         speechTimer = setTimeout(() => { el.hidden = true; }, ms);
     }
@@ -3594,6 +3595,7 @@ export function startCampaign() {
         const bp = bossPct(), close = !f.over && !Game.state.solved && !f.switching && bp >= (f.close ? CLOSE_OFF : CLOSE_AT);
         if (close !== !!f.close) {
             f.close = close;
+            if (!close) f.closeDismissed = false;
             root.classList.toggle("boss-close", close);
             if (close) {
                 surgeChaos();
