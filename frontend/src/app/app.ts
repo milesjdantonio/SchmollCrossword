@@ -104,7 +104,7 @@ export function startApp() {
   }
   const storedPreview = (key: string) => previews()!.items[key] || null;
   // Reading a canvas back to encode it waits for everything drawn on it, so each card's picture is saved later, one at
-  // a time when the page is idle, and they're written to storage together a moment after the last one.
+  // a time when the page is idle (the first one after 12 s, then every 2.5 s, so it never lands on a click), and they're written to storage together a moment after the last one.
   const savePreviews = U.debounce(() => { try { U.store.set("previews", previewStore); } catch (err) { /* storage full or blocked: drawn again next time */ } }, 1500);
   const toSave: [string, HTMLCanvasElement][] = [];
   const idle = (f: () => void) => ((window.requestIdleCallback as unknown) ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 200));
@@ -115,12 +115,12 @@ export function startApp() {
       if (!cv.toBlob) return;
       cv.toBlob(blob => {
           if (blob) { const r = new FileReader(); r.onload = () => { previews()!.items[key] = r.result as string; savePreviews(); }; r.readAsDataURL(blob); }
-          if (toSave.length) idle(saveNext);
+          if (toSave.length) setTimeout(() => idle(saveNext), 2500);
       }, "image/webp", 0.82);
   }
   function storePreview(key: string, cv: HTMLCanvasElement) {
       toSave.push([key, cv]);
-      if (toSave.length === 1) setTimeout(() => idle(saveNext), 1000);
+      if (toSave.length === 1) setTimeout(() => idle(saveNext), 12000);
   }
 
   // The world cards go in the order the worlds come in the campaign (Campaign.java's course): a secret world right
