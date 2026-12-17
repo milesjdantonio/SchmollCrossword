@@ -138,9 +138,11 @@ class ShippedPuzzlesTest {
             String twin = boards.putIfAbsent(solution.toString(), name);
             if (twin != null) found.add(twin + " = " + name);
             for (Map.Entry<String, Set<String>> e : seen.entrySet()) {
-                // (the same window the makers avoid: PuzzleStore.DAYS_BACK; dailies months apart may share words)
+                // (the same kind of daily stays clear of its answers for PuzzleStore.DAYS_BACK days; different kinds, which
+                // draw on overlapping word lists, for two weeks; dailies months apart may share words)
                 long apart = Math.abs(java.time.LocalDate.parse(e.getKey().substring(0, 10)).toEpochDay() - java.time.LocalDate.parse(name.substring(0, 10)).toEpochDay());
-                if (apart > PuzzleStore.DAYS_BACK) continue;
+                boolean sameKind = e.getKey().substring(10).equals(name.substring(10));
+                if (apart > (sameKind ? PuzzleStore.DAYS_BACK : 14)) continue;
                 long shared = answers.stream().filter(e.getValue()::contains).count();
                 if (shared > 4) found.add(e.getKey() + " and " + name + " share " + shared);
             }
