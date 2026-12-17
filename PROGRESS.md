@@ -1531,3 +1531,10 @@ serves the new build (needs the Java server on 8090 behind it).
 - [x] Every boss-fight message closes on a click: the boss's speech bubble and the 85% warning now do (the notices, toasts and companion bubble already did). Not covered: the ultimate's banner and the click-targets (they are part of the fight).
 - [ ] Boss ultimates redo (Magma Wyrm first): **not started.** It is a full cutscene plus a new lasting effect, and BOSS_ULTIMATES.md says to show the Magma Wyrm live and on video and get the user's yes before the others.
 - [ ] Ordinary boss moves review (BOSS_MOVES_REVIEW.md): **not started.** It needs the user to choose between replacements.
+- [x] Magma Wyrm ultimate (Rising Lava + Meteor Shower, rules, marks, tests, a 3.6 s lava surge on arrival). Not seen in a browser; the others wait for the user's yes (REVIEW.md).
+- [x] Atlas: a resize while its host is hidden is ignored (the Zoom slider on Settings no longer sets a 1 px view). **Not reproduced in a browser.**
+- [x] Phone: the corruption tray scrolls into view for later pieces (Lava Cave stones); Dunes furrow noted as by design (REVIEW.md).
+- [x] Atlas "You Are Here" marker hides when the hero is out of view.
+- [x] Everbook boss page header is no longer sticky; the page scrolls like the other book pages.
+- [x] The Hard-puzzle achievement is now "Hard Solver".
+- [ ] Level backgrounds: hero and boss always visible behind a level (needs a browser pass at several sizes and Zoom settings).
