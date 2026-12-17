@@ -1,0 +1,394 @@
+/* Playing a puzzle (see js/game.js): the spotlight clue, pencil letters, flow, and the full-screen play stage. */
+
+/* ---------------- everywhere ---------------- */
+/* the spotlight: under the active clue, the answer so far in large boxes (a long word's narrow to fit) */
+.clue-bar { flex-wrap: wrap; }
+.cb-slots { display: flex; flex: 1 0 100%; align-items: center; gap: 5px; min-width: 0; margin-top: 8px; }
+.cb-slot { display: grid; place-items: center; flex: 0 1 2.05em; min-width: 0; height: 2.15em; border-radius: 8px; background: var(--cell); color: var(--cell-ink); font: 900 1.3rem/1 var(--font-body); font-style: normal;
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cell-ink) 22%, transparent); }
+.cb-slot.cur { box-shadow: inset 0 0 0 2.5px var(--accent); translate: 0 -2px; }
+.cb-slot.pen { font-style: italic; color: color-mix(in srgb, var(--cell-ink) 50%, transparent); }
+.cb-slot.lock { color: var(--lock, var(--accent)); }
+.cb-slots small { flex: none; margin-left: 6px; font: 800 .74rem var(--font-body); color: var(--muted); }
+@media (max-width: 480px) { .cb-slots { gap: 3px; } .cb-slot { font-size: 1.1rem; } .cb-slots small { display: none; } }
+/* pencil letters: guesses */
+.cell.pencil .ltr { opacity: .48; font-style: italic; }
+.tool-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; margin-left: auto; padding: 0 13px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface-solid); color: var(--ink); font: 800 .86rem var(--font-body); cursor: pointer; transition: transform .15s, background .15s; }
+.tool-btn:hover { transform: translateY(-1px); }
+.tool-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tool-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.points-today + .tool-btn { margin-left: auto; }
+/* each clue's own progress, along its bottom edge */
+.clues li { position: relative; }
+.clues li::after { content: ""; position: absolute; left: 10px; bottom: 2px; width: calc((100% - 20px) * var(--k, 0)); height: 3px; border-radius: 2px; background: var(--accent); opacity: .5; transition: width .3s cubic-bezier(.2, .9, .3, 1); }
+.clues li.done::after { opacity: .2; }
+/* flow: typing on a roll */
+.flow-chip { padding: 5px 11px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 900 .82rem var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.flow-chip[hidden] { display: none; }
+.flow-chip.pop { animation: flow-pop .4s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes flow-pop { 40% { scale: 1.25; } }
+/* --flow is set on the board-wrap with every letter: not inherited, so the squares are not restyled each time (the board takes the value from its parent) */
+@property --flow { syntax: "<number>"; inherits: false; initial-value: 0; }
+.board { --flow: inherit; }
+.board-wrap.flowing .board { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) calc(var(--flow, 0) * 90%), transparent), 0 0 calc(18px + var(--flow, 0) * 46px) calc(var(--flow, 0) * 12px) color-mix(in srgb, var(--accent) 55%, transparent), var(--board-shadow, var(--shadow)); }
+/* every square filled, something wrong */
+.board.nope { animation: board-nope .5s cubic-bezier(.3, .1, .3, 1); }
+@keyframes board-nope { 15% { translate: -9px 0; } 30% { translate: 8px 0; } 45% { translate: -6px 0; } 60% { translate: 4px 0; } 75% { translate: -2px 0; } }
+.board.nope::before { content: ""; position: absolute; inset: -4px; z-index: 5; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 4px #e5484d, 0 0 34px 8px rgba(229, 72, 77, .65); animation: nope-ring .9s ease-out forwards; }
+@keyframes nope-ring { to { opacity: 0; } }
+.ps-exit, .ps-hero { display: none; }
+/* a finished word's wave through the other squares (--rd: how far the square is from the word) */
+.cell.ripple { animation: cell-ripple .55s cubic-bezier(.3, .6, .3, 1) both; animation-delay: calc(var(--rd, 0) * 75ms); }
+/* a flat lift: no board or ancestor has a perspective, so the old 20px of depth showed as nothing, but it made every square its own 3D layer */
+@keyframes cell-ripple { 40% { translate: 0 -4px; } }
+/* the world behind the puzzle is faded at the start and gets its colour back as you solve (--solve: 0 to 1) */
+html[data-view="game"] #world-bg, html[data-view="game"] #world-bg-w { filter: saturate(calc(.4 + var(--solve, 1) * .6)) brightness(calc(.86 + var(--solve, 1) * .14)); transition: filter 1s ease; }
+
+/* ---------------- the play stage: the whole screen is the puzzle ---------------- */
+/* A computer-sized window, and not a boss fight (which has its own layout). The site's bar goes; the board is as
+   big as the window allows and leans toward the pointer; the clues are a panel down the right side. */
+@media (min-width: 981px) and (min-height: 620px) {
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .top-bar { display: none; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) main { max-width: none; padding: 0; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) #game-view { position: fixed; inset: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); padding: 14px clamp(16px, 2.6vw, 40px) 16px; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) #game-view[hidden] { display: none; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .game-head { align-items: center; justify-content: flex-start; flex-wrap: nowrap; gap: 16px; margin: 0 0 8px; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .game-titles { min-width: 0; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .game-titles h1 { font-size: calc(clamp(1.5rem, 2.4vw, 2.2rem) * var(--head-scale, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .difficulty { margin-left: auto; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .ps-exit { display: grid; place-items: center; width: 46px; height: 46px; flex: none; padding: 0; border: 0; border-radius: 50%; background: var(--surface-solid); color: var(--ink); font-size: 1.15rem; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, .14); transition: transform .15s; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .ps-exit:hover { transform: translateX(-2px); }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .game-head { grid-row: 1; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) #status { grid-row: 2; margin: 0; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) #status:empty { display: none; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .puzzle { grid-row: 3; display: grid; grid-template-columns: minmax(0, 1fr) clamp(272px, 23vw, 420px); align-items: stretch; gap: clamp(14px, 1.8vw, 32px); min-height: 0; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .puzzle[hidden] { display: none; }
+    /* the spotlight: the clue you're on, large */
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .clue-bar { padding: 14px 18px; border-radius: 18px; box-shadow: 0 10px 26px rgba(0, 0, 0, .14); }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .cb-text { font-size: clamp(1.15rem, 1.5vw, 1.5rem); font-weight: 800; line-height: 1.25; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .cb-num { font-size: 1.1rem; padding: 4px 10px; border-radius: 8px; }
+    /* the board: a thick slab, as big as there's room for, leaning toward the pointer (--tx, --ty) */
+    /* (--bw is the board's width, set by game.js when it changes size: a container query here made every letter typed
+       restyle every square) */
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .board-wrap.flowing .board {
+        box-shadow: 0 6px 0 color-mix(in srgb, var(--grid) 78%, #000), 0 12px 0 color-mix(in srgb, var(--grid) 58%, #000), 0 17px 0 color-mix(in srgb, var(--grid) 42%, #000), 0 44px 46px rgba(0, 0, 0, .3),
+            0 0 calc(20px + var(--flow, 0) * 60px) calc(var(--flow, 0) * 16px) color-mix(in srgb, var(--accent) 60%, transparent); }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .board .cell { font-size: calc(var(--bw, 560px) / var(--size) * .5 * var(--letter-scale, 1)); }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .board .cell .num { font-size: calc(var(--bw, 560px) / var(--size) * .15); top: 5%; left: 7%; }
+    /* the clues: a panel down the side, Across over Down, scrolling inside */
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .clues { flex-direction: column; gap: 16px; max-width: none; margin: 0; align-self: stretch; min-height: 0; overflow-y: auto; padding: 18px 18px 96px; border-radius: 22px; scrollbar-width: thin; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .clue-col { flex: none; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .clues li { font-size: 1.02rem; }
+    html.no-help[data-view="game"]:not(.boss-stage):not(.in-boss) .helpers { padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .mascot { right: 18px; bottom: 10px; }
+}
+@media (min-width: 981px) and (min-height: 620px) {
+    /* stage light: a pool of light where the board stands, the edges of the screen a little darker */
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) #game-view::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+        background: radial-gradient(46% 50% at 36% 62%, color-mix(in srgb, var(--surface-solid) 46%, transparent), transparent 72%),
+            radial-gradient(120% 100% at 38% 52%, transparent 52%, color-mix(in srgb, var(--bg) 66%, transparent) 100%); }
+    /* the board is truly 3D: the word you're on rises out of it, and the square you're on rises higher */
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .board-wrap { transform-style: preserve-3d; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .board { isolation: auto; z-index: 0; transform-style: preserve-3d; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .board .cell { transition: translate .22s cubic-bezier(.2, 1.4, .4, 1), box-shadow .22s; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .board .cell.in-word { translate: 0 0 10px; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .board .cell.in-word:not(.locked):not(.revealed):not(.wrong) { box-shadow: 0 9px 10px -5px rgba(0, 0, 0, .34); }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .board .cell.selected { translate: 0 0 20px; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .board .cell.selected:not(.locked):not(.revealed):not(.wrong) { box-shadow: 0 16px 16px -7px rgba(0, 0, 0, .4), 0 0 0 2px var(--accent); }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .board.solved .cell, html[data-view="game"]:not(.boss-stage):not(.in-boss) .board.surrendered .cell { translate: none; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .board .deco-layer { translate: 0 0 10px; }
+    /* a new board lands from above */
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .board-wrap.drop { animation: board-drop .95s cubic-bezier(.2, 1.15, .3, 1) backwards; }
+    @keyframes board-drop { from { transform: translateY(-80vh) rotateX(75deg) rotateZ(-10deg); opacity: 0; } 60% { opacity: 1; } }
+    /* your hero beside the board */
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .ps-hero { display: block; position: absolute; right: calc(100% + 14px); bottom: -22px; width: clamp(96px, 11vw, 160px); aspect-ratio: 1; pointer-events: none; filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .3)); transform-origin: 50% 100%; animation: ps-idle 3s ease-in-out infinite; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .ps-hero[hidden] { display: none; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .ps-hero svg { display: block; width: 100%; height: 100%; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .ps-hero.hop { animation: ps-hop .55s cubic-bezier(.3, 1.4, .5, 1); }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .ps-hero.cheer { animation: ps-cheer 1.4s cubic-bezier(.3, 1.3, .5, 1); }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .ps-hero.oops { animation: ps-oops .6s ease-in-out; }
+    @keyframes ps-idle { 50% { scale: 1.02 .97; } }
+    @keyframes ps-hop { 35% { translate: 0 -34px; scale: .94 1.08; } 70% { translate: 0 0; scale: 1.08 .92; } }
+    @keyframes ps-cheer { 20% { translate: 0 -46px; rotate: -12deg; } 40% { translate: 0 0; rotate: 0deg; } 60% { translate: 0 -46px; rotate: 12deg; } 80% { translate: 0 0; rotate: 0deg; } }
+    @keyframes ps-oops { 20% { rotate: -9deg; } 45% { rotate: 8deg; } 70% { rotate: -5deg; } }
+}
+@media (max-width: 1240px) { .ps-hero { display: none !important; } }
+@media (max-width: 760px) { .tool-btn { padding: 0 11px; } .tool-btn .tool-label { display: none; } }
+@media (prefers-reduced-motion: reduce) { .board.nope, .flow-chip.pop, .cell.ripple, .board-wrap.drop, .ps-hero { animation: none !important; } }
+
+/* ---------------- the boss stage: a boss fight on the whole screen ---------------- */
+/* The title and the race bar share the top line; under them your board (as big as the window allows) with your
+   abilities right beneath it, your clues, and the boss's panel (portrait, its progress, its own board). */
+@media (min-width: 981px) and (min-height: 620px) {
+    html[data-view="game"]:is(.in-boss, .boss-stage) .top-bar { display: none; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) main { max-width: none; padding: 0; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) #game-view { position: fixed; inset: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); column-gap: clamp(18px, 2.4vw, 40px); padding: 10px clamp(16px, 2.2vw, 36px) 14px; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) #game-view[hidden] { display: none; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .game-head { grid-row: 1; grid-column: 1; align-items: center; justify-content: flex-start; flex-wrap: nowrap; gap: 14px; margin: 0; min-width: 0; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .game-titles { min-width: 0; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .game-titles h1 { font-size: calc(clamp(1.3rem, 2vw, 1.9rem) * var(--head-scale, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .ps-exit { display: grid; place-items: center; width: 46px; height: 46px; flex: none; padding: 0; border: 0; border-radius: 50%; background: var(--surface-solid); color: var(--ink); font-size: 1.15rem; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, .14); transition: transform .15s; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .ps-exit:hover { transform: translateX(-2px); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .race-bar { grid-row: 1; grid-column: 2; align-self: center; width: 100%; max-width: none; margin: 16px 0 28px; padding: 6px 12px; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .race-bar .rb-face { width: 48px; height: 48px; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) #status { grid-row: 2; grid-column: 1 / -1; margin: 0 0 6px; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) #status:empty { display: none; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .puzzle.boss-mode { grid-row: 3; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) clamp(220px, 18vw, 320px) clamp(246px, 19.5vw, 340px); grid-template-rows: minmax(0, 1fr); grid-template-areas: "board clues boss";
+        align-items: stretch; gap: clamp(12px, 1.4vw, 24px); min-height: 0; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .puzzle.boss-mode[hidden] { display: none; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .clue-bar { padding: 11px 16px; border-radius: 16px; box-shadow: 0 10px 26px rgba(0, 0, 0, .16); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .cb-text { font-size: clamp(1.05rem, 1.35vw, 1.35rem); font-weight: 800; line-height: 1.25; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .board { height: 100%; width: auto;
+        box-shadow: 0 5px 0 color-mix(in srgb, var(--grid) 78%, #000), 0 10px 0 color-mix(in srgb, var(--grid) 55%, #000), 0 30px 40px rgba(0, 0, 0, .35); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .board .cell { font-size: calc(var(--bw, 520px) / var(--size) * .5 * var(--letter-scale, 1)); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .board .cell .num { font-size: calc(var(--bw, 520px) / var(--size) * .15); top: 5%; left: 7%; }
+    /* your abilities: big buttons beside the board, each with its key */
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-abilities > small { display: block; margin: 0 0 6px; text-align: center; color: var(--ink); text-shadow: 0 0 6px var(--surface-solid); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-ab-row { grid-template-columns: 1fr; gap: 10px; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-ab { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; align-items: center; justify-items: start;
+        padding: 9px 12px; border-radius: 14px; text-align: left; box-shadow: 0 6px 16px rgba(0, 0, 0, .18); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-ab .bp-ab-icon { grid-row: 1 / 3; font-size: 1.7rem; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-ab b { font-size: .88rem; text-align: left; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-ab small { font-size: .7rem; white-space: nowrap; }
+    html.no-help[data-view="game"]:is(.in-boss, .boss-stage) .helpers { padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; }
+    /* the title over the arena: the world's own heading, kept readable */
+    html[data-view="game"]:is(.in-boss, .boss-stage) .game-head :is(#game-title, h1, .subtitle) { color: #fff; background: none; box-shadow: none; text-shadow: 0 1px 3px rgba(0, 0, 0, .95), 0 2px 8px rgba(0, 0, 0, .75); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .game-head #game-title { padding: 8px 12px; margin: -8px -12px; }   /* (room for the shadow: the title clips for its ellipsis) */
+    html[data-view="game"]:is(.in-boss, .boss-stage) .game-head .subtitle { opacity: .92; }
+    /* your clues and the boss: panels down the side, each scrolling inside */
+    html[data-view="game"]:is(.in-boss, .boss-stage) .puzzle.boss-mode .clues { align-self: stretch; min-height: 0; overflow-y: auto; margin: 0; padding: 16px 16px 24px; border-radius: 20px; gap: 14px; scrollbar-width: thin; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .puzzle.boss-mode .clue-col { flex: none; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .boss-panel { align-self: stretch; min-height: 0; margin: 0; overflow: hidden auto; scrollbar-width: thin; display: flex; flex-direction: column; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-stage { --pw: clamp(100px, 20vh, 190px); flex: none; height: calc(var(--pw) + 8px); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-portrait { width: var(--pw); height: var(--pw); margin-left: calc(var(--pw) / -2); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-board-wrap { --bpw: min(270px, 34vh); width: min(100%, var(--bpw)); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-ltr { font-size: calc(var(--bpw) * .6 / var(--size, 5)); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .mascot { right: 16px; bottom: 10px; }
+}
+/* a wide window: the boss steps out of its card and stands in the arena, large; the card starts at its feet */
+@media (min-width: 1241px) and (min-height: 620px) {
+    html[data-view="game"]:is(.in-boss, .boss-stage) .boss-panel { --pw: clamp(120px, min(calc(24vh + max(0px, (100vh - 800px) * .35)), 19vw), 330px); padding-top: 0; border: 0; box-shadow: none; animation: none;
+        background: linear-gradient(transparent calc(var(--pw) + 2px), color-mix(in srgb, var(--surface-solid) 94%, transparent) 0); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-stage { --pw: inherit; height: calc(var(--pw) + 10px); margin: 0 -14px 6px; overflow: visible; border-radius: 0; background: none; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-stage::after { inset: 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--boss) 55%, transparent), transparent); z-index: 0; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-stage::before { bottom: 6px; height: 30px; background: rgba(0, 0, 0, .42); filter: blur(5px); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-portrait { bottom: 12px; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .boss-panel.enraged .bp-stage::after { background: radial-gradient(closest-side, rgba(255, 50, 40, .8), transparent); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-board-wrap { --bpw: min(262px, 27vh); }
+}
+/* (a short window: the boss, its progress and its little board all fit the card, so nothing in it scrolls) */
+@media (min-width: 1241px) and (min-height: 620px) and (max-height: 740px) { html[data-view="game"]:is(.in-boss, .boss-stage) .bp-volume { display: none; } }
+/* a narrower window: the clues above the boss in one column */
+@media (min-width: 981px) and (max-width: 1240px) and (min-height: 620px) {
+    html[data-view="game"]:is(.in-boss, .boss-stage) .puzzle.boss-mode { grid-template-columns: minmax(0, 1fr) minmax(230px, 280px); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "board clues" "board boss"; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .puzzle.boss-mode .clues { flex-direction: column; min-height: 140px; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .boss-panel { max-height: 48vh; }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-stage { --pw: clamp(76px, 11vh, 110px); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-board-wrap { --bpw: min(170px, 19vh); }
+    html[data-view="game"]:is(.in-boss, .boss-stage) .bp-volume { display: none; }
+}
+
+/* ---------------- the journey: the scene behind a campaign level (js/journey.js) ---------------- */
+.jr { display: none; }
+.jr-wisp { position: fixed; z-index: 650; margin: -.6em 0 0 -.4em; pointer-events: none; font: 900 1.7rem/1 var(--font-head, var(--font-body)); color: #fff7d6;
+    text-shadow: 0 0 10px #ffd66b, 0 0 22px #ffb300, 0 0 40px rgba(255, 179, 0, .7); }
+@media (min-width: 981px) and (min-height: 620px) {
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) .jr:not([hidden]) { display: block; position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) #game-view.jr-on .ps-hero { display: none; }
+    /* the land: layers that go round and round under the camera */
+    .jr-band { position: absolute; left: 0; right: 0; bottom: 0; height: 48%; min-height: 300px; }
+    .jr-zoom, .jr-layer { position: absolute; inset: 0; }
+    .jr-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+    .jr-run { position: absolute; left: 0; top: 0; bottom: 0; display: flex; will-change: transform; }
+    .jr-half { position: relative; flex: none; height: 100%; }
+    .jr-hills { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; display: block; }
+    .jr-prop { position: absolute; display: block; overflow: visible; translate: -50% 0; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .22)); }
+    .jr-layer.mid .jr-prop { filter: saturate(.8) brightness(.94); }
+    .jr-road { position: absolute; left: 0; right: 0; bottom: 8%; height: 30px; border-radius: 4px;
+        background: repeating-linear-gradient(90deg, transparent 0 46px, color-mix(in srgb, var(--ground) 60%, #fff) 46px 78px) 0 50% / auto 4px repeat-x, color-mix(in srgb, var(--path) 82%, var(--ground));
+        box-shadow: 0 5px 0 rgba(0, 0, 0, .14); }
+    .jr-front { z-index: 1; }
+    .jr-front .jr-prop { filter: blur(2.5px) brightness(.8); opacity: .9; }
+    /* your hero on the road */
+    .jr-hero { position: absolute; left: clamp(20px, 4.5vw, 90px); bottom: 12%; width: clamp(96px, 9.5vw, 150px); aspect-ratio: 1; transform-origin: 50% 100%; filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .3)); animation: jr-walk .42s ease-in-out infinite alternate; }
+    .jr-hero[hidden] { display: none; }
+    .jr-rider, .jr-rider svg { display: block; width: 100%; height: 100%; }
+    /* what the hero travels in or on: drawn over it (the hero is the 100x100 box at 40,80 of its 180x205 picture) */
+    .jr-ride { position: absolute; left: -40%; top: -80%; width: 180%; height: 205%; overflow: visible; }
+    .jr-riding .jr-hero { animation: jr-rumble .16s linear infinite alternate; }
+    .jr-riding .jr-hero.run { rotate: 4deg; }
+    @keyframes jr-rumble { to { translate: 0 -2px; } }
+    .jr-fly .jr-hero { bottom: 40%; animation: jr-floaty 2.6s ease-in-out infinite alternate; }
+    .jr-fly.jr-low .jr-hero { bottom: 17%; animation-duration: 1.7s; }
+    .jr-fly .jr-hero.run { rotate: 6deg; }
+    @keyframes jr-floaty { from { translate: 0 6px; rotate: -2deg; } to { translate: 0 -12px; rotate: 3deg; } }
+    .jr-flick { animation: jr-flick .12s linear infinite alternate; }
+    @keyframes jr-flick { to { scale: 1.35 .8; opacity: .8; } }
+    .jr-spin { animation: jr-spin .5s linear infinite; }
+    @keyframes jr-spin { to { rotate: 360deg; } }
+    .jr-leg { animation: jr-leg .46s ease-in-out infinite alternate; }
+    @keyframes jr-leg { from { rotate: -24deg; } to { rotate: 24deg; } }
+    .jr-nod { animation: jr-nod .92s ease-in-out infinite alternate; }
+    @keyframes jr-nod { from { rotate: -3deg; } to { rotate: 5deg; } }
+    .jr-tail { animation: jr-tail .7s ease-in-out infinite alternate; }
+    @keyframes jr-tail { from { rotate: -12deg; } to { rotate: 14deg; } }
+    .jr-bubble { position: absolute; left: calc(8% + var(--x, 0px)); top: 20%; width: 9px; height: 9px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .8); animation: jr-bubble 2.4s ease-in infinite; animation-delay: var(--dl, 0s); }
+    @keyframes jr-bubble { from { translate: 0 0; opacity: .9; } to { translate: -70px -150px; opacity: 0; scale: 1.8; } }
+    /* what's under the traveller: rails, water, snow tracks, a neon line, rails over lava, or nothing at all */
+    .jr-g-none .jr-road { display: none; }
+    .jr-g-rail .jr-road, .jr-g-lava .jr-road { height: 16px; bottom: 10%; border-radius: 0; box-shadow: none;
+        background: linear-gradient(#cfd6de, #8f99a6) 0 0 / 100% 4px no-repeat, linear-gradient(#cfd6de, #8f99a6) 0 100% / 100% 4px no-repeat, repeating-linear-gradient(90deg, #6e4a2c 0 10px, transparent 10px 34px); }
+    .jr-g-lava .jr-road::after { content: ""; position: absolute; left: 0; right: 0; top: 16px; height: 300px; background: linear-gradient(#ffb21e, #ff5a1f 30%, #a31d0c); opacity: .9; animation: jr-lava 1.6s ease-in-out infinite alternate; }
+    @keyframes jr-lava { to { filter: brightness(1.25); } }
+    .jr-g-water .jr-road { bottom: 0; height: 17%; border-radius: 0; box-shadow: none;
+        background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .5) 0 30px, transparent 30px 90px) 0 8px / auto 3px repeat-x, repeating-linear-gradient(90deg, transparent 0 50px, rgba(255, 255, 255, .35) 50px 84px) 0 26px / auto 3px repeat-x, linear-gradient(rgba(96, 150, 200, .82), rgba(40, 80, 130, .92)); }
+    .jr-g-water .jr-hero { bottom: 9%; animation: jr-floaty 2s ease-in-out infinite alternate; }
+    .jr-g-snow .jr-road { height: 12px; bottom: 10%; box-shadow: none; background: repeating-linear-gradient(90deg, rgba(120, 150, 190, .45) 0 60px, transparent 60px 66px) 0 0 / auto 3px repeat-x, repeating-linear-gradient(90deg, rgba(120, 150, 190, .45) 0 60px, transparent 60px 66px) 0 100% / auto 3px repeat-x; }
+    .jr-g-grid .jr-road { height: 6px; bottom: 11%; background: #2bf0ff; box-shadow: 0 0 14px 3px #2bf0ff, 0 0 40px 8px rgba(255, 43, 214, .5); }
+    /* open space: no land, stars streaking by */
+    .jr-star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 1px rgba(255, 255, 255, .8), -14px 0 0 -1px rgba(255, 255, 255, .35); }
+    .jr-open .jr-band { height: 100%; }
+    .jr-open .jr-crag { clip-path: polygon(6% 40%, 30% 14%, 62% 8%, 94% 34%, 100% 66%, 74% 100%, 30% 96%, 4% 72%); bottom: -40px; }
+    .jr-hero.run { animation-duration: .2s; }
+    .jr-hero.hop { animation: jr-hop .6s cubic-bezier(.3, 1.4, .5, 1); }
+    @keyframes jr-walk { from { translate: 0 0; rotate: -3deg; } to { translate: 0 -8px; rotate: 4deg; } }
+    @keyframes jr-hop { 35% { translate: 0 -46px; scale: .94 1.08; } 70% { translate: 0 0; scale: 1.08 .92; } }
+    /* the boss on the horizon with the page: nearer and larger as you solve */
+    .jr-goal { position: absolute; right: 480px; bottom: 47%; width: 150px; transform-origin: 50% 100%; scale: calc(.5 + var(--solve, 0) * .75); translate: calc(var(--solve, 0) * -3vw) 0; transition: scale 1.2s cubic-bezier(.2, .9, .3, 1), translate 1.2s; }      /* (it slides with translate, not right: no layout every frame of the move) */
+    .jr-crag { position: absolute; left: -45%; right: -45%; bottom: -26px; height: 70px; background: color-mix(in srgb, var(--hill) 55%, #120a1c); clip-path: polygon(0 100%, 14% 46%, 30% 60%, 44% 8%, 58% 30%, 72% 0, 86% 52%, 100% 100%); }
+    .jr-boss { position: relative; filter: brightness(.34) drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 70%, transparent)); transition: filter 1.2s; animation: jr-loom 4s ease-in-out infinite; }
+    .jr-boss svg { display: block; width: 100%; height: auto; }
+    .jr-boss .boss-art * { animation: none !important; }
+    .jr-goal .ws-leaf { top: -40px; z-index: 1; }
+    @keyframes jr-loom { 50% { translate: 0 -5px; } }
+    .jr-goal.got .ws-leaf { animation: jr-got .5s ease-out, ws-leaf 3.4s ease-in-out infinite; }
+    @keyframes jr-got { 30% { scale: 1.7; filter: brightness(1.6); } }
+    .jr.arrived .jr-boss { filter: brightness(1) drop-shadow(0 0 30px #ffd66b); }
+    .jr-say { position: absolute; left: 50%; bottom: calc(100% + 60px); translate: -50% 0; width: max-content; max-width: 230px; padding: 8px 14px; border-radius: 14px; background: var(--surface-solid); color: var(--ink); font: 800 1rem/1.3 var(--font-body); text-align: center; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); animation: ws-pop .4s cubic-bezier(.2, 1.5, .4, 1) backwards, ws-fade .4s 2.5s forwards; }
+    .jr-streaks { position: absolute; inset: 0; width: 100%; height: 100%; }
+    /* loose letters blowing across the sky */
+    .jr-sky { position: absolute; inset: 0; }
+    .jr-letter { position: absolute; right: -6%; top: var(--t); font: 700 calc(1.5rem * var(--s, 1))/1 var(--font-head, var(--font-body)); font-style: normal; color: var(--ink); opacity: .34; text-shadow: 0 0 12px var(--surface-solid);
+        animation: jr-blow var(--d, 24s) linear infinite; animation-delay: var(--dl, 0s); }
+    @keyframes jr-blow { from { translate: 0 0; rotate: 0deg; } 50% { translate: -58vw 5vh; } to { translate: -116vw -3vh; rotate: var(--spin, 360deg); } }
+    /* the Void's shadow behind you: it falls back as you solve */
+    .jr-shadow { position: absolute; left: 0; top: 0; bottom: 0; width: 44%; z-index: 2; opacity: calc((1 - var(--solve, 0)) * .95); transition: opacity 1.2s;
+        background: linear-gradient(90deg, rgba(22, 8, 36, .88) 0, rgba(42, 14, 62, .55) 30%, rgba(42, 14, 62, 0) 100%); translate: calc(var(--solve, 0) * -30%) 0; }
+    .jr.arrived .jr-shadow { opacity: 0; }
+    .jr-page { position: absolute; left: var(--l); top: var(--t); width: 20px; height: 26px; border-radius: 1px 4px 4px 1px; background: linear-gradient(160deg, #e9dfc8, #b9a987); opacity: .55; box-shadow: inset 2px 0 0 rgba(0, 0, 0, .25);
+        animation: jr-tumble var(--d, 7s) ease-in-out infinite alternate; animation-delay: var(--dl, 0s); }
+    @keyframes jr-tumble { from { translate: 0 0; rotate: -30deg; } to { translate: 36px -44px; rotate: 50deg; } }
+    /* a little more light where the board stands, so it's always easy to read */
+    html[data-view="game"]:not(.boss-stage):not(.in-boss) #game-view.jr-on::before { background: radial-gradient(40% 52% at 36% 56%, color-mix(in srgb, var(--surface-solid) 62%, transparent), transparent 74%),
+        radial-gradient(120% 100% at 38% 52%, transparent 55%, color-mix(in srgb, var(--bg) 50%, transparent) 100%); }
+}
+@media (prefers-reduced-motion: reduce) { .jr-hero, .jr-letter, .jr-page, .jr-boss { animation: none !important; } }
+
+/* a world's title card played unseen while Home is idle (Game.warmStage): drawn, but not seen or clickable */
+html.tc-warming #overlay > .tc { opacity: .004 !important; pointer-events: none !important; }
+
+/* ---------------- both stages: the board's column ---------------- */
+/* The clue you're on runs along the top. Under it, a narrow side column (timer, whatever is happening to you, your
+   abilities, items, Check and Reveal) and the board, as big as the room left. Nothing that appears while you play
+   sits above or below the board, so it never changes size. (--fit is the board's side, set by game.js from the
+   room .board-slot gets.) */
+.board-slot { display: none; }
+@media (min-width: 981px) and (min-height: 620px) {
+    /* the stage is the whole screen: an effect poking past an edge mustn't bring a scrollbar, which would narrow it */
+    html[data-view="game"], html[data-view="game"] body { overflow: hidden; }
+    html[data-view="game"] #puzzle .board-area { --side: clamp(178px, 12.5vw, 194px); display: grid; grid-template-columns: var(--side) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+        grid-template-areas: "clue clue" "hud board" "status board" "ab board" "items board" "help board"; column-gap: 14px;
+        width: 100%; max-width: min(100%, calc(100vh + 24px)); justify-self: center; min-width: 0; min-height: 0; perspective: 1500px; perspective-origin: 50% 60%; }
+    html[data-view="game"] #puzzle .board-area > * { min-width: 0; }
+    /* a finished puzzle's banner takes the clue's place (the board doesn't move) */
+    html[data-view="game"] #puzzle .board-area > .result-banner { grid-area: clue; align-self: stretch; z-index: 3; height: 112px; margin: 0 0 12px; }
+    /* the spotlight: the clue you're on, with the answer so far under it; always the same height */
+    html[data-view="game"] #puzzle .board-area > .clue-bar-row { grid-area: clue; height: 112px; margin: 0 0 12px; }
+    html[data-view="game"] #puzzle .clue-bar { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto; grid-template-areas: "num dir text" "slots slots slots";
+        align-content: center; align-items: center; column-gap: 10px; row-gap: 6px; min-width: 0; min-height: 0; padding: 7px 14px; border-radius: 16px; box-shadow: 0 10px 26px rgba(0, 0, 0, .16); }
+    html[data-view="game"] #puzzle .cb-num { grid-area: num; font-size: 1.05rem; padding: 4px 9px; border-radius: 8px; }
+    html[data-view="game"] #puzzle .cb-dir { grid-area: dir; }
+    html[data-view="game"] #puzzle .cb-text { grid-area: text; align-self: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: clamp(1rem, 1.3vw, 1.3rem); font-weight: 800; line-height: 1.18; }
+    html[data-view="game"] #puzzle .cb-slots { grid-area: slots; justify-content: center; margin: 0; }
+    html[data-view="game"] #puzzle .cb-slot { height: 2.05em; font-size: clamp(1.15rem, 1.5vw, 1.45rem); }
+    html[data-view="game"] #puzzle .cb-slots small { display: none; }
+    /* the side column */
+    html[data-view="game"] #puzzle .board-area > .hud-row { grid-area: hud; flex-wrap: wrap; align-content: flex-start; gap: 6px; margin: 0 0 8px; }
+    html[data-view="game"] #puzzle .hud-row .tool-label { display: none; }
+    html[data-view="game"] #puzzle .hud-row .tool-btn { width: 34px; height: 34px; padding: 0; justify-content: center; flex: none; margin-left: auto; }
+    html[data-view="game"] #puzzle .hud-row .timer-wrap { flex: 0 1 auto; min-width: 0; }
+    html[data-view="game"] #puzzle .hud-row .points-today { display: block; order: 3; flex: 1 0 100%; min-width: 0; margin: 0; text-align: left; font-size: .72rem; line-height: 1.5; color: var(--ink); padding: 3px 9px; border-radius: 10px; background: var(--surface-solid); }
+    html[data-view="game"] #puzzle .hud-row .points-today:empty { display: none; }
+    html[data-view="game"] #puzzle .hud-row .time-bonus, html[data-view="game"] #puzzle .hud-row .flow-chip, html[data-view="game"] #puzzle .hud-row .world-hud { order: 4; }
+    html[data-view="game"] #puzzle .hud-row .world-hud:empty { display: none; }
+    html[data-view="game"] #puzzle .hud-row .timer-wrap { padding-right: 10px; }
+    html[data-view="game"] #puzzle .board-area > .me-status { grid-area: status; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; min-height: 0; margin: 0 0 8px; overflow-y: auto; scrollbar-width: thin; }
+    html[data-view="game"] #puzzle .me-status .ms-chip { flex: none; padding: 6px 9px; border-radius: 10px; font-size: .76rem; line-height: 1.3; }
+    html[data-view="game"] #puzzle .board-area > .bp-abilities { grid-area: ab; width: auto; margin: 0 0 8px; }
+    html[data-view="game"] #puzzle .board-area > .cm-items { grid-area: items; align-self: end; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; padding: 8px; }
+    html[data-view="game"] #puzzle .cm-item-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1 0 100%; gap: 5px; }
+    html[data-view="game"] #puzzle .cm-item-row .helper-label { grid-column: 1 / -1; }
+    html[data-view="game"] #puzzle .cm-item-row .cm-item { min-width: 0; gap: 2px; font-size: .76rem; }
+    html[data-view="game"] #puzzle .cm-item-row .cm-item-icon { font-size: .95rem; }
+    html[data-view="game"] #puzzle .cm-items > .cm-item { min-height: 36px; margin: 0; justify-content: center; }
+    html[data-view="game"] #puzzle .cm-items > .cm-item.giveup { flex: 1 1 0; }
+    html[data-view="game"] #puzzle .board-area > .helpers { grid-area: help; align-self: end; display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 0 0 6px; padding: 8px 8px 4px; }
+    html[data-view="game"] #puzzle .helpers .helper-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; flex: none; min-width: 0; margin: 0; }
+    html[data-view="game"] #puzzle .helpers .helper-row[hidden] { display: none; }
+    html[data-view="game"] #puzzle .helpers .helper-label { grid-column: 1 / -1; }
+    html[data-view="game"] #puzzle .helpers .helper-row button { min-width: 0; padding: 6px 1px; font-size: .72rem; }
+    html[data-view="game"] #puzzle .helpers .report-btn { align-self: center; margin: 0; padding: 1px 9px; border-radius: 999px; background: var(--surface-solid); color: var(--ink); font-size: .7rem; opacity: .8; }
+    html.no-help[data-view="game"] #puzzle .helpers .helper-row { display: none; }
+    html.no-help[data-view="game"] #puzzle .board-area > .helpers { padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; }
+    /* the board: as big as the room beside the side column and under the clue */
+    html[data-view="game"] #puzzle .board-area > .board-slot { display: block; grid-column: 2; grid-row: 2 / -1; align-self: stretch; justify-self: stretch; min-height: 0; margin: 0 0 22px; visibility: hidden; pointer-events: none; }
+    html[data-view="game"] #puzzle .board-area > .board-wrap { grid-column: 2; grid-row: 2 / -1; align-self: start; justify-self: center; flex: none; width: var(--fit, 360px); height: var(--fit, 360px); max-width: none; min-height: 0; margin: 0; }
+    html[data-view="game"] #puzzle .board { width: 100%; height: 100%; }
+}
+/* a short window: the side column packs tighter, so what's happening to you still has room */
+@media (min-width: 981px) and (min-height: 620px) and (max-height: 820px) {
+    html[data-view="game"] #puzzle .board-area > .bp-abilities > small, html[data-view="game"] #puzzle .cm-item-row .helper-label, html[data-view="game"]:is(.in-boss, .boss-stage) #puzzle .helpers .report-btn { display: none; }
+    html[data-view="game"] #puzzle .bp-abilities .bp-ab-row { gap: 6px; }
+    html[data-view="game"] #puzzle .bp-abilities .bp-ab { padding: 4px 10px; }
+    html[data-view="game"] #puzzle .bp-abilities .bp-ab .bp-ab-icon { font-size: 1.35rem; }
+    html[data-view="game"] #puzzle .board-area > .cm-items { gap: 4px; padding: 6px; }
+    html[data-view="game"] #puzzle .cm-item-row { gap: 4px; }
+    html[data-view="game"] #puzzle .cm-item-row .cm-item, html[data-view="game"] #puzzle .cm-items > .cm-item { min-height: 28px; padding-top: 2px; padding-bottom: 2px; }
+    html[data-view="game"] #puzzle .helpers .helper-row { gap: 3px; }
+    html[data-view="game"] #puzzle .helpers .helper-row button { padding-top: 4px; padding-bottom: 4px; }
+}
+
+/* ---------------- accessibility (Settings > Accessibility) ---------------- */
+.mistake-chip { align-self: center; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: .8rem; font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mistake-chip[hidden] { display: none; }
+html.read-big { --read: 1.18; --read-letter: 1.1; }
+html.read-bigger { --read: 1.36; --read-letter: 1.2; }
+html.read-big[class] #puzzle .clues li { font-size: calc(1rem * var(--read)); }
+html.read-big[class] #puzzle .clues h2 { font-size: calc(1.7rem * var(--head-scale, 1) * var(--read-letter)); }
+html.read-big[class] #puzzle .cb-text { font-size: calc(1.2rem * var(--read)); }
+html.read-big #puzzle .board .cell .ltr { scale: var(--read-letter); }
+html.read-big #puzzle .board .cell .num { scale: var(--read); transform-origin: 0 0; }
+/* "Still" motion: everything arrives where it was going at once */
+html.motion-off *, html.motion-off *::before, html.motion-off *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+/* Keys */
+.key-binds { display: grid; gap: 8px; margin-bottom: 8px; }
+.key-bind { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink); font: 800 .95rem var(--font-body); cursor: pointer; }
+.key-bind kbd { min-width: 4.5em; padding: 3px 10px; border: 1.5px solid var(--line); border-bottom-width: 3px; border-radius: 7px; background: var(--surface-solid); font: 800 .85rem var(--font-body); text-align: center; }
+.key-bind.binding { border-color: var(--accent); }
+.key-bind.binding kbd { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+@media (pointer: coarse) { .keys-card { display: none; } }
+
+/* No boss is ever cut off in a fight: nothing round it clips, there's headroom above and room beneath, and the few
+   who reach further (a pencil, a tail, lightning) are fitted to their places */
+.rb-boss-face.rb-boss-face { overflow: visible; }
+.rb-boss-face.rb-boss-face svg { width: 104%; height: 104%; margin-top: 0; }
+.bp-stage { overflow: visible; }
+html[data-view="game"]:is(.in-boss, .boss-stage) .bp-stage { overflow: visible; height: calc(var(--pw) * 1.13 + 12px); }
+html[data-view="game"]:is(.in-boss, .boss-stage) .bp-portrait { bottom: calc(var(--pw) * .04 + 8px); }
+.bp-portrait .boss-art { scale: .94; transform-origin: 50% 100%; }
+html[data-world="paper"] .bp-portrait .boss-art, html[data-world="paper"] .rb-boss-face svg { scale: .82; translate: -6% 0; }
+html[data-world="dunes"] .bp-portrait .boss-art, html[data-world="dunes"] .rb-boss-face svg { scale: .84; translate: 0 -9%; }
+html[data-world="overdrive"] .bp-portrait .boss-art, html[data-world="overdrive"] .rb-boss-face svg { scale: .88; }
+html[data-world="hollow"] .bp-portrait .boss-art, html[data-world="hollow"] .rb-boss-face svg { scale: .9; translate: -3% 0; }
+html[data-world="space"] .bp-portrait .boss-art, html[data-world="atlantis"] .bp-portrait .boss-art { scale: .9; }
+html[data-world="rain"] .bp-portrait .boss-art, html[data-world="sky"] .bp-portrait .boss-art, html[data-world="squirrel"] .bp-portrait .boss-art { scale: .92; }

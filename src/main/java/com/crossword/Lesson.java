@@ -67,9 +67,9 @@ public class Lesson {
         skill("parts", "Parts of speech", "Reading the clue's grammar: verb, noun or describing word.",
             "Swap the answer into the clue's sentence. 'To run quickly' wants a verb; 'Quick' wants a describing word.",
             "Mix verbs, nouns and adjectives, and make each clue's grammar show the answer's part of speech clearly.", "", "brisk");
-        skill("theme", "Themed puzzles", "Using a shared topic to guess faster.",
-            "Themed puzzles share a topic. Once you spot it, think of words from that topic.",
-            "Connect as many clues as you naturally can to the world's theme (THEME), without forcing any.", "", "par");
+        skill("theme", "Themed puzzles", "Spotting a shared topic among the answers.",
+            "Notice related answers; use the shared topic as a hint, but let each clue stand on its own.",
+            "The world's theme (THEME) is context for the answer set, not a clue quota. A clue may mention it only when the connection is true, natural and genuinely helps identify the answer. If the theme is decoration, creates ambiguity, or plain wording is clearer, clue it plainly. Do not force themed clues.", "", "par");
         skill("long", "Long answers", "Cracking the long answers that hold a big grid together.",
             "Get a few letters into a long answer from the short words crossing it. Long words often show themselves early.",
             "Give the long answers (6 letters or more) clear clues: they are the key to the grid.", "long", "par");
@@ -88,7 +88,9 @@ public class Lesson {
         Map.entry("rain", "rainy weather and the city"), Map.entry("sky", "flight and the sky"), Map.entry("desert", "deserts and travel"),
         Map.entry("carnival", "circuses and fairs"), Map.entry("arcade", "video games"), Map.entry("robot", "machines and technology"),
         Map.entry("library", "books and ghost stories"), Map.entry("volcano", "fire and the earth"), Map.entry("space", "outer space"),
-        Map.entry("rift", "angels, heaven and the stars"));
+        Map.entry("rift", "angels, heaven and the stars"), Map.entry("hollow", "giant trees, nuts and forest animals"),
+        Map.entry("atlantis", "sunken cities, sea myths and the deep"), Map.entry("dunes", "sand, deserts and buried things"),
+        Map.entry("cave", "caves, rock and lava"), Map.entry("overdrive", "electricity, speed and computers"));
 
     // The course: each world's four lessons (levels 1-4), easiest skills first. Skills come back later, harder,
     // in bigger grids with tougher words. Level 5 (the boss) reviews the world's four.
@@ -108,8 +110,14 @@ public class Lesson {
         Map.entry("robot",    List.of("theme", "misdirection", "double", "mixed")),     // world 13
         Map.entry("volcano",  List.of("long", "wordplay", "speed", "clean")),
         Map.entry("space",    List.of("mixed", "misdirection", "theme", "clean")),
-        // the secret world: the hardest of the course, and the angel reviews them
-        Map.entry("rift",     List.of("double", "misdirection", "long", "mixed")));
+        // the secret worlds: each a step past the world it branches off, and its boss reviews them
+        Map.entry("rift",     List.of("double", "misdirection", "long", "mixed")),
+        Map.entry("hollow",   List.of("theme", "wordplay", "double", "speed")),
+        Map.entry("atlantis", List.of("long", "theme", "misdirection", "double")),
+        Map.entry("dunes",    List.of("misdirection", "long", "wordplay", "speed")),
+        Map.entry("cave",     List.of("long", "wordplay", "mixed", "clean")),
+        // the Neon Arcade made over: its lessons again, harder and faster
+        Map.entry("overdrive", List.of("misdirection", "parts", "wordplay", "speed")));
 
     // A level's lesson. Level 5 is the boss's review: null skill, and the four lessons in `review`.
     record Level(Skill skill, int round, List<Skill> review) {

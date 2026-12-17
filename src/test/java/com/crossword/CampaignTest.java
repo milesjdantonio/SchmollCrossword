@@ -1,6 +1,7 @@
 package com.crossword;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -20,8 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 class CampaignTest {
 
     private final PuzzleController controller =
-            new PuzzleController(java.util.Map.of("easy", TestWords.easy(), "medium", TestWords.everyday(), "hard", TestWords.hard()),
-                    TestWords.withHardWords(), new RateLimiter(0, 0));
+            new PuzzleController(java.util.Map.of("easy", TestWords.easy(), "medium", TestWords.everyday(), "hard", TestWords.hard()));
 
     @Test
     void fifteenDifferentWorldsStartingEasy() {
@@ -108,8 +108,9 @@ class CampaignTest {
     void mapJsonListsEveryLevel() {
         String json = Campaign.mapJson();
         assertTrue(json.startsWith("[{\"world\":\"paper\",\"levelList\":[1,2,3,4,5],\"levels\":[\"easy\",\"easy\",\"easy\",\"easy\",\"easy\"],\"sizes\":[5,5,5,5,5],\"lessons\":["));
-        assertTrue(json.contains("{\"world\":\"space\",\"levelList\":[1,2,3,4,5],\"levels\":[\"expert\",\"expert\",\"expert\",\"expert\",\"expert\"],\"sizes\":[9,9,9,9,9],\"lessons\":["));
-        assertTrue(json.endsWith("\"phase2\":[\"expert\",9],\"phases\":[[\"expert\",9],[\"expert\",9],[\"expert\",9],[\"expert\",9]]}]"), "the last world (the secret Celestial Rift, after the Void) has 5 phases");
+        assertTrue(json.contains("{\"world\":\"space\",\"levelList\":[1,2,3,4,5],\"levels\":[\"expert\",\"expert\",\"expert\",\"expert\",\"expert\"],\"sizes\":[7,7,7,7,9],\"lessons\":["));
+        assertTrue(json.contains("\"phase2\":[\"expert\",9],\"phases\":[[\"expert\",9],[\"expert\",9],[\"expert\",9],[\"expert\",9]]}"), "the secret bosses with 5 phases");
+        assertTrue(json.endsWith("\"phases\":[]}]"), "the last section (Neon Overdrive) has one phase");
     }
 
     @Test
@@ -126,14 +127,14 @@ class CampaignTest {
         assertEquals(400, assertThrows(ResponseStatusException.class, () -> controller.campaign("garden", 3, false, 1, -1)).getStatusCode().value(), "no negative tries");
     }
 
-    // The first five bosses have 1 phase, the last three 3, the final boss 5, the rest 2.
+    // The first five bosses have 1 phase, the final boss 5, the rest 2.
     // Every phase is at least as big as the one before.
     @Test
     void lastBossesHaveMorePhases() {
         int last = Campaign.SECTIONS.size() - 1;
         for (int i = 0; i <= last; i++) {
             Campaign.Section s = Campaign.SECTIONS.get(i);
-            assertEquals(i == last ? 5 : i >= last - 2 ? 3 : i < 5 ? 1 : 2, Campaign.phases(s), s.world());
+            assertEquals(i == last ? 5 : i < 5 ? 1 : 2, Campaign.phases(s), s.world());
             for (int phase = 2; phase <= Campaign.phases(s); phase++) {
                 assertTrue(Campaign.phaseSize(s, phase) >= Campaign.phaseSize(s, phase - 1), s.world() + " phase " + phase);
                 assertTrue(Campaign.bigGrid(Campaign.phaseDifficulty(s, phase)));
@@ -169,8 +170,7 @@ class CampaignTest {
         // the boss's own board for any boss is free (no clues, no Claude)
         String board = PuzzleStore.bossPuzzle(7_000_000_099L, Campaign.SECTIONS.get(0), TestWords.easy(), false);
         assertTrue(!board.matches("(?s).*\"clue\"\s*:\s*\"[^\"]+\".*"));
-        assertEquals(400, assertThrows(ResponseStatusException.class, () -> controller.bossFight("weekly", null, null, false, null)).getStatusCode().value());
-        assertEquals(400, assertThrows(ResponseStatusException.class, () -> controller.bossFight("unlimited", null, "banana", false, null)).getStatusCode().value());
+        assertEquals(400, assertThrows(ResponseStatusException.class, () -> controller.bossFight("weekly", null, false)).getStatusCode().value());
     }
 
     // Losing or giving up rerolls the level: each try has its own seed and file
@@ -188,5 +188,16 @@ class CampaignTest {
         assertEquals("garden-3-v2.json", PuzzleStore.variantFile(file, 2).getFileName().toString());
         assertEquals("garden-5-p3-v1.json", PuzzleStore.variantFile(PuzzleStore.phaseFile(folder, garden, 3), 1).getFileName().toString());
         assertEquals(List.of(file, PuzzleStore.variantFile(file, 1)), PuzzleStore.earlierVariants(file, 2));
+    }
+
+    // Hardcore asks for the harder pool; a level with none of its own (the secret world's) gets the normal puzzle
+    @Test
+    void hardcoreUsesTheHarderPoolWhereThereIsOne() throws IOException {
+        String standard = controller.campaign("garden", 3, false, 1, 4);
+        String hard = controller.campaign("garden", 3, false, 1, 4, "hardcore");
+        assertNotEquals(standard, hard);
+        assertEquals(hard, controller.campaign("garden", 3, false, 1, 4, "hardcore"));
+        assertEquals(controller.campaign("rift", 1, false, 1, 4), controller.campaign("rift", 1, false, 1, 4, "hardcore"), "the rift has no harder pool");
+        assertEquals(standard, controller.campaign("garden", 3, false, 1, 4, "anything else"));
     }
 }

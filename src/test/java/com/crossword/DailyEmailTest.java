@@ -1,0 +1,74 @@
+package com.crossword;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.support.DefaultListableBeanFactory;
+import org.springframework.mail.MailSendException;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
+
+// The developer's daily email: it sends once the host sets a mail server and an address, and does nothing otherwise.
+class DailyEmailTest {
+
+    /** a mail sender that records what it was asked to send */
+    private static class Recorder extends JavaMailSenderImpl {
+        final List<SimpleMailMessage> sent = new ArrayList<>();
+        boolean fail;
+
+        @Override
+        public void send(SimpleMailMessage... messages) {
+            if (fail) throw new MailSendException("the mail server said no");
+            sent.addAll(List.of(messages));
+        }
+    }
+
+    private static ObjectProvider<JavaMailSender> provider(JavaMailSender sender) {
+        DefaultListableBeanFactory factory = new DefaultListableBeanFactory();
+        if (sender != null) factory.registerSingleton("mail", sender);
+        return factory.getBeanProvider(JavaMailSender.class);
+    }
+
+    private static HealthReport health(Path folder) {
+        DailyMaker maker = new DailyMaker(folder.resolve("daily"), 2, 10, (date, kind) -> {});
+        return new HealthReport(maker, new ReportController(folder.resolve("reports.jsonl"), "a-long-test-key"),
+                new LeaderboardController(folder.resolve("leaderboard"), "a-long-test-key"));
+    }
+
+    @Test
+    void sendsTheSummaryToTheAddress(@TempDir Path folder) {
+        Recorder mail = new Recorder();
+        new DailyEmail(provider(mail), health(folder), " me@example.com ", "game@example.com").send();
+        assertEquals(1, mail.sent.size());
+        SimpleMailMessage m = mail.sent.get(0);
+        assertEquals("me@example.com", m.getTo()[0], "the address is trimmed");
+        assertEquals("game@example.com", m.getFrom());
+        assertTrue(m.getSubject().startsWith("Schmoll Crossword: daily summary for "));
+        assertTrue(m.getText() != null && !m.getText().isBlank());
+    }
+
+    @Test
+    void doesNothingWithoutAnAddressOrAMailServer(@TempDir Path folder) {
+        Recorder mail = new Recorder();
+        new DailyEmail(provider(mail), health(folder), "", "").send();
+        new DailyEmail(provider(mail), health(folder), null, null).send();
+        assertTrue(mail.sent.isEmpty(), "no address: nothing is sent");
+        new DailyEmail(provider(null), health(folder), "me@example.com", "").send();
+    }
+
+    @Test
+    void aFailedSendNeverThrows(@TempDir Path folder) {
+        Recorder mail = new Recorder();
+        mail.fail = true;
+        new DailyEmail(provider(mail), health(folder), "me@example.com", "").send();
+        assertTrue(mail.sent.isEmpty());
+    }
+}

@@ -1,0 +1,177 @@
+// Signing in with Google, through Supabase. Signing in is optional: the whole game works without it. The server says
+// whether it's switched on (/api/signin); Supabase's library is loaded only when needed; the session is kept under
+// "schmoll.auth", so Erase All Data removes it. See SUPABASE.md.
+import { create } from "zustand";
+
+const KEY = "schmoll.auth";
+const VERIFIER = KEY + "-code-verifier";
+
+export interface User {
+  email?: string;
+  user_metadata?: { full_name?: string; name?: string };
+}
+
+interface Client {
+  auth: {
+    onAuthStateChange(listener: (event: string, session: { user: User } | null) => void): void;
+    getSession(): Promise<{ data: { session: { user: User } | null } }>;
+    signInWithOAuth(options: object): Promise<{ error: unknown }>;
+    signOut(options: object): Promise<unknown>;
+    exchangeCodeForSession(code: string): Promise<{ error: unknown }>;
+  };
+  rpc(name: string): Promise<{ error: unknown }>;
+}
+
+declare global {
+  interface Window {
+    supabase?: { createClient(url: string, key: string, options: object): Client };
+  }
+}
+
+interface AuthStore {
+  /** Whether sign-in can be used. */
+  state: "loading" | "off" | "error" | "ready";
+  user: User | null;
+  problem: string;
+  busy: boolean;
+}
+
+export const useAuth = create<AuthStore>(() => ({ state: "loading", user: null, problem: "", busy: false }));
+
+const UNREACHABLE = "Sign-in couldn't be reached.";
+
+interface Setup { on: boolean; url: string; key: string }
+let setup: Promise<Setup> | null = null;
+let client: Client | null = null;
+let starting: Promise<Client | null> | null = null;
+
+const saved = (key: string): string | null => {
+  try { return localStorage.getItem(key); } catch { return null; }
+};
+
+// asked once; a failed ask is tried again next time
+function config(): Promise<Setup> {
+  setup ??= U.fetchJson<Setup>("api/signin").catch(err => { setup = null; throw err; });
+  return setup;
+}
+
+function library(): Promise<void> {
+  if (window.supabase) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "vendor/supabase/supabase.js";
+    script.addEventListener("load", () => resolve());
+    script.addEventListener("error", () => { script.remove(); reject(new Error("The sign-in library didn't load")); });
+    document.head.append(script);
+  });
+}
+
+export const nameOf = (user: User): string => user.user_metadata?.full_name || user.user_metadata?.name || user.email || "Player";
+
+/** The card in the top bar: your name (or your Google first name once signed in). */
+export function drawButton(): void {
+  const button = document.getElementById("account-btn");
+  if (!button) return;
+  const mine = Leaderboard.myName();
+  const { user } = useAuth.getState();
+  button.title = user ? "Account: " + nameOf(user) : mine ? "Account: " + mine : "Account";
+  button.setAttribute("aria-label", button.title);
+  const name = button.querySelector(".me-name")!;
+  const text = mine || (user ? nameOf(user).trim().split(/[\s@]+/)[0]! : "Sign In");
+  if (name.textContent !== text) name.textContent = text;
+}
+
+/** The Supabase client, made once (null when sign-in is switched off). */
+function connect(): Promise<Client | null> {
+  starting ??= (async () => {
+    const c = await config();
+    if (!c.on) return null;
+    await library();
+    client = window.supabase!.createClient(c.url, c.key, {
+      auth: { flowType: "pkce", storageKey: KEY, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+    });
+    client.auth.onAuthStateChange((_event, session) => {
+      useAuth.setState({ user: session ? session.user : null });
+      drawButton();
+    });
+    const { data } = await client.auth.getSession();
+    useAuth.setState({ user: data.session ? data.session.user : null });
+    return client;
+  })().catch(err => { starting = null; throw err; });
+  return starting;
+}
+
+/** Finds out whether sign-in can be used, for the account page. */
+export async function check(): Promise<void> {
+  if (useAuth.getState().state !== "ready") useAuth.setState({ state: "loading" });
+  try {
+    const state = (await connect()) ? "ready" : "off";
+    useAuth.setState(s => ({ state, problem: state === "ready" && s.problem === UNREACHABLE ? "" : s.problem }));
+  } catch {
+    useAuth.setState({ state: "error", problem: navigator.onLine === false ? "You're offline. Signing in needs a connection." : UNREACHABLE });
+  }
+  drawButton();
+}
+
+export async function signIn(): Promise<void> {
+  if (!client || useAuth.getState().busy) return;
+  useAuth.setState({ busy: true, problem: "" });
+  const { error } = await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/" } });
+  if (error) useAuth.setState({ busy: false, problem: "Google sign-in didn't start. Try again." });
+}
+
+export async function signOut(): Promise<void> {
+  if (!client || useAuth.getState().busy) return;
+  useAuth.setState({ busy: true });
+  // this browser only; it signs out here even if Supabase can't be reached
+  await client.auth.signOut({ scope: "local" }).catch(() => {});
+  useAuth.setState({ user: null, busy: false, problem: "" });
+  drawButton();
+}
+
+export async function deleteAccount(): Promise<void> {
+  if (!client || useAuth.getState().busy) return;
+  const sure = await U.ask({ title: "Delete Account?", text: "Your account and anything saved to it are removed. Progress saved in this browser stays. This can't be undone.", yes: "Delete", no: "Cancel" });
+  if (!sure) return;
+  useAuth.setState({ busy: true, problem: "" });
+  const { error } = await client.rpc("delete_my_account"); // supabase/schema.sql
+  useAuth.setState({ busy: false });
+  if (error) {
+    useAuth.setState({ problem: "The account couldn't be deleted. Email " + U.CONTACT + " and it will be." });
+    return;
+  }
+  await signOut();
+}
+
+/**
+ * Coming back from Google: the address carries a one-time code (or an error). Trade the code for a session, then tidy
+ * the address and show the account page. Only when this browser started a sign-in. True if it was one.
+ */
+export async function comeBack(show: () => void): Promise<boolean> {
+  const query = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1));
+  const code = query.get("code"), failed = query.get("error_description") || hash.get("error_description");
+  if (!saved(VERIFIER) || (!code && !failed)) return false;
+  history.replaceState(null, "", location.pathname + "#account");
+  dispatchEvent(new HashChangeEvent("hashchange"));
+  try {
+    if (failed) throw new Error(failed);
+    const c = await connect();
+    if (!c) return true;
+    const { error } = await c.auth.exchangeCodeForSession(code!);
+    if (error) throw error;
+    useAuth.setState({ problem: "" });
+  } catch (err) {
+    console.warn("sign-in", err);
+    useAuth.setState({ problem: "Signing in didn't finish. Try again." });
+    try { localStorage.removeItem(VERIFIER); } catch { /* storage blocked */ }
+  }
+  show();
+  return true;
+}
+
+/** Wakes the session this browser already has, once the page is quiet. */
+export function wakeSession(): void {
+  if (!saved(KEY)) return;
+  const quietly = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 800));
+  quietly(() => void connect().then(drawButton).catch(() => {}));
+}

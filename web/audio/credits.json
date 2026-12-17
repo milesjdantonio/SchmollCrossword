@@ -1,0 +1,883 @@
+{
+ "boss": [
+  {
+   "file": "paper.mp3",
+   "title": "Unsolicited Trailer Music",
+   "author": "Emma_MA",
+   "page": "unsolicited-trailer-music"
+  },
+  {
+   "file": "garden.mp3",
+   "title": "Boss Battle 6 (8-bit)",
+   "author": "nene",
+   "page": "boss-battle-6-8-bit"
+  },
+  {
+   "file": "squirrel.mp3",
+   "title": "Catch Me If You Can",
+   "author": "poinl",
+   "page": "catch-me-if-you-can"
+  },
+  {
+   "file": "candy.mp3",
+   "title": "To the Final Step (mix)",
+   "author": "glitchart, from Raymond1206, ISAo (SOUND AIRYLUVS by ISAo, https://airyluvs.com/, OGA-BY 3.0) and migfus20",
+   "page": "to-the-final-step-raymond1206-lsao-migfus20",
+   "license": "CC-BY-SA 4.0"
+  },
+  {
+   "file": "ocean.mp3",
+   "title": "Video Game Pirate",
+   "author": "iamoneabe",
+   "page": "video-game-pirate"
+  },
+  {
+   "file": "snow-p2.mp3",
+   "title": "Hard Boss Battle 2",
+   "author": "MintoDog",
+   "page": "hard-boss-battle-2"
+  },
+  {
+   "file": "snow.mp3",
+   "title": "Black Diamond",
+   "author": "Joth",
+   "page": "black-diamond"
+  },
+  {
+   "file": "rain-p2.mp3",
+   "title": "Fight for Better Future",
+   "author": "nene",
+   "page": "fight-for-better-future-rockmetal"
+  },
+  {
+   "file": "rain.mp3",
+   "title": "A Boar in the Bushes",
+   "author": "Gundatsch",
+   "page": "a-boar-in-the-bushes",
+   "license": "CC-BY 3.0"
+  },
+  {
+   "file": "sky-p2.mp3",
+   "title": "Mile-High Infraskyway",
+   "author": "Spring Spring",
+   "page": "mile-high-infraskyway"
+  },
+  {
+   "file": "sky.mp3",
+   "title": "The Call for Unity",
+   "author": "vitalezzz",
+   "page": "the-call-for-unity"
+  },
+  {
+   "file": "desert.mp3",
+   "title": "King Crumble",
+   "author": "iamoneabe",
+   "page": "king-crumble"
+  },
+  {
+   "file": "carnival-p2.mp3",
+   "title": "8-bit Action Boss Battle",
+   "author": "MintoDog",
+   "page": "8bit-action-boss-battle"
+  },
+  {
+   "file": "carnival.mp3",
+   "title": "Ring Master",
+   "author": "Bobjt",
+   "page": "ring-master"
+  },
+  {
+   "file": "arcade-p2.mp3",
+   "title": "Orbital Colossus",
+   "author": "Matthew Pablo (matthewpablo.com)",
+   "page": "space-boss-battle-theme",
+   "license": "CC-BY 3.0"
+  },
+  {
+   "file": "arcade.mp3",
+   "title": "Level 2 (Retro Game Music Pack)",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "5-chiptunes-action"
+  },
+  {
+   "file": "robot-p2.mp3",
+   "title": "Epic Combat",
+   "author": "Chester01",
+   "page": "epic-combat"
+  },
+  {
+   "file": "robot-p3.mp3",
+   "title": "Steel Commander",
+   "author": "vitalezzz",
+   "page": "steel-commander"
+  },
+  {
+   "file": "robot.mp3",
+   "title": "Return of the Omega Droid",
+   "author": "Umplix",
+   "page": "return-of-the-omega-droid"
+  },
+  {
+   "file": "volcano-p2.mp3",
+   "title": "Achilles",
+   "author": "Zane Little Music",
+   "page": "achilles"
+  },
+  {
+   "file": "volcano-p3.mp3",
+   "title": "Carnage (boss battle)",
+   "author": "glitchart (Centurion_of_war vs nene)",
+   "page": "carnage-boss-battle-centurion-of-war-vs-nene"
+  },
+  {
+   "file": "volcano.mp3",
+   "title": "Devoted Guard",
+   "author": "vitalezzz",
+   "page": "devoted-guard"
+  },
+  {
+   "file": "space-p2.mp3",
+   "title": "Claimed by the Void",
+   "author": "glitchart (vitalezzz vs tricksntraps)",
+   "page": "claimed-by-the-void-new-factory-ai-fight-and-simulation-unknown-vitalezzz-vs-tricksntraps"
+  },
+  {
+   "file": "space-p3.mp3",
+   "title": "Trance Boss Battle",
+   "author": "MintoDog",
+   "page": "trance-boss-battle"
+  },
+  {
+   "file": "space-p4.mp3",
+   "title": "The Final Mega Boss",
+   "author": "Umplix",
+   "page": "the-final-mega-boss"
+  },
+  {
+   "file": "space-p5.mp3",
+   "title": "Pandemia",
+   "author": "nene",
+   "page": "pandemia"
+  },
+  {
+   "file": "space.mp3",
+   "title": "Outworld",
+   "author": "vitalezzz",
+   "page": "outworld"
+  },
+  {
+   "file": "rift-p2.mp3",
+   "title": "Blackmoor Colossus",
+   "author": "Matthew Pablo (matthewpablo.com)",
+   "page": "colossal-boss-battle-theme",
+   "license": "CC-BY 3.0"
+  },
+  {
+   "file": "rift-p4.mp3",
+   "title": "Boss Battle #2 (Symphonic Metal), with the melody of its 8-bit original (Boss Battle #2, nene, CC0)",
+   "author": "nene",
+   "page": "boss-battle-2-symphonic-metal"
+  },
+  {
+   "file": "rift-p3.mp3",
+   "title": "Determined Pursuit (Epic Orchestra Loop)",
+   "author": "Emma_MA",
+   "page": "determined-pursuit-epic-orchestra-loop"
+  },
+  {
+   "file": "rift-p5.mp3",
+   "title": "Boss Battle 8 (metal)",
+   "author": "nene",
+   "page": "boss-battle-8-metal"
+  },
+  {
+   "file": "rift.mp3",
+   "title": "Boss Theme 2",
+   "author": "Tausdei",
+   "page": "boss-theme-2",
+   "license": "CC-BY 3.0"
+  },
+  {
+   "file": "hollow.mp3",
+   "title": "Fairy Boss Battles",
+   "author": "MintoDog",
+   "page": "fairy-boss-battles"
+  },
+  {
+   "file": "hollow-p2.mp3",
+   "title": "Encounter With The Witches",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-5-action"
+  },
+  {
+   "file": "library.mp3",
+   "title": "Spooky Loop and bomba32 (loopable mix, extended)",
+   "author": "glitchart (wipics vs StumpyStrust)",
+   "page": "spooky-loop-bomba32-wipicks-vs-stumpystrust"
+  },
+  {
+   "file": "library-p2.mp3",
+   "title": "Battle RPG Theme (variation, extended)",
+   "author": "CleytonKauffman",
+   "page": "boss-battle-theme"
+  },
+  {
+   "file": "dunes.mp3",
+   "title": "Epic Boss Battle",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "boss-battle-music"
+  },
+  {
+   "file": "dunes-p2.mp3",
+   "title": "Super Action Chiptunes, Stages 6 and 7",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "12-music-loops"
+  },
+  {
+   "file": "atlantis-p3.mp3",
+   "title": "Super Action Chiptunes, Stage 9",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "12-music-loops"
+  },
+  {
+   "file": "overdrive.mp3",
+   "title": "Great Boss",
+   "author": "Spring Spring",
+   "page": "great-boss"
+  },
+  {
+   "file": "atlantis.mp3",
+   "title": "Blackmoor Tides",
+   "author": "Matthew Pablo (matthewpablo.com)",
+   "page": "blackmoor-tides-epic-pirate-battle-theme",
+   "license": "CC-BY 3.0",
+   "notes": [
+    "Edited: looped, mastered"
+   ]
+  },
+  {
+   "file": "atlantis-p2.mp3",
+   "title": "Volatile Reaction",
+   "author": "Kevin MacLeod (incompetech.com)",
+   "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039",
+   "license": "CC-BY 4.0",
+   "notes": [
+    "Edited: looped, mastered"
+   ]
+  },
+  {
+   "file": "dunes-p3.mp3",
+   "title": "Corruption",
+   "author": "Kevin MacLeod (incompetech.com)",
+   "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600004",
+   "license": "CC-BY 4.0",
+   "notes": [
+    "Edited: looped, mastered"
+   ]
+  },
+  {
+   "file": "cave-p3.mp3",
+   "title": "Boss Battle 10 (Metal and Retro)",
+   "author": "nene",
+   "page": "boss-battle-10-metal"
+  },
+  {
+   "file": "cave-p4.mp3",
+   "title": "Boss Battle #7 (Metal)",
+   "author": "nene",
+   "page": "boss-battle-7-metal"
+  },
+  {
+   "file": "cave-p5.mp3",
+   "title": "The Evil Sacrifice Archenemies",
+   "author": "ISAo (SOUND AIRYLUVS by ISAo, https://airyluvs.com/)",
+   "page": "boss-battle-emotional-uplifting-metal-rock",
+   "license": "OGA-BY 3.0",
+   "notes": [
+    "Edited: looped, mastered"
+   ]
+  }
+ ],
+ "level": [
+  {
+   "file": "level-paper-1.mp3",
+   "title": "Cozy Puzzle In Game 1",
+   "author": "MintoDog",
+   "page": "cozy-puzzle-in-game-1"
+  },
+  {
+   "file": "level-paper-2.mp3",
+   "title": "Lofi Hip Hop Loop",
+   "author": "omfgdude",
+   "page": "lofi-hip-hop-loop"
+  },
+  {
+   "file": "level-paper-3.mp3",
+   "title": "Peaceful Days",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-4-calm"
+  },
+  {
+   "file": "level-paper-4.mp3",
+   "title": "Daisy",
+   "author": "Kistol",
+   "page": "daisy"
+  },
+  {
+   "file": "level-garden-1.mp3",
+   "title": "Blue Meadow in Green Sky",
+   "author": "yd",
+   "page": "blue-meadow-in-green-sky"
+  },
+  {
+   "file": "level-garden-2.mp3",
+   "title": "A Place I Call Home",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-4-calm"
+  },
+  {
+   "file": "level-garden-3.mp3",
+   "title": "Grasslands",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-1-exploration"
+  },
+  {
+   "file": "level-garden-4.mp3",
+   "title": "Yellow Flowers And Tall Mossy Trees",
+   "author": "Écrivain",
+   "page": "yellow-flowers-and-tall-mossy-trees"
+  },
+  {
+   "file": "level-squirrel-1.mp3",
+   "title": "A Small Fire Will Do Calming Loop",
+   "author": "Trex0n",
+   "page": "a-small-fire-will-do-calming-loop"
+  },
+  {
+   "file": "level-squirrel-2.mp3",
+   "title": "Wooden Inn",
+   "author": "Indieteur",
+   "page": "wooden-inn"
+  },
+  {
+   "file": "level-squirrel-3.mp3",
+   "title": "Autumn Mp3 Free Music",
+   "author": "Duasun",
+   "page": "autumn-mp3-free-music"
+  },
+  {
+   "file": "level-squirrel-4.mp3",
+   "title": "Forest of Hope",
+   "author": "Tarush Singhal",
+   "page": "forest-of-hope"
+  },
+  {
+   "file": "level-candy-1.mp3",
+   "title": "Sugar Sweet",
+   "author": "iamoneabe",
+   "page": "sugar-sweet"
+  },
+  {
+   "file": "level-candy-2.mp3",
+   "title": "Tuesday Vibraphone",
+   "author": "Pro Sensory",
+   "page": "tuesday-vibraphone"
+  },
+  {
+   "file": "level-candy-3.mp3",
+   "title": "Sunset Walk Ambient Quiet Sweet Loop",
+   "author": "KiluaBoy",
+   "page": "sunset-walk-ambient-quiet-sweet-loop"
+  },
+  {
+   "file": "level-candy-4.mp3",
+   "title": "Snes Cute",
+   "author": "Pro Sensory",
+   "page": "snes-cute"
+  },
+  {
+   "file": "level-ocean-1.mp3",
+   "title": "Underwater Theme 1",
+   "author": "Spring Spring",
+   "page": "underwater-theme-1"
+  },
+  {
+   "file": "level-ocean-2.mp3",
+   "title": "Underwater World",
+   "author": "Indieteur",
+   "page": "underwater-world"
+  },
+  {
+   "file": "level-ocean-3.mp3",
+   "title": "Aquaria",
+   "author": "cynicmusic",
+   "page": "aquaria"
+  },
+  {
+   "file": "level-ocean-4.mp3",
+   "title": "Seaside Village",
+   "author": "KarateStudios",
+   "page": "seaside-village"
+  },
+  {
+   "file": "level-snow-1.mp3",
+   "title": "Snowfall",
+   "author": "Kistol",
+   "page": "snowfall"
+  },
+  {
+   "file": "level-snow-2.mp3",
+   "title": "Snow Globe",
+   "author": "Bobjt",
+   "page": "snow-globe"
+  },
+  {
+   "file": "level-snow-3.mp3",
+   "title": "Ice Village",
+   "author": "KarateStudios",
+   "page": "ice-village"
+  },
+  {
+   "file": "level-snow-4.mp3",
+   "title": "Childhood Friends",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-4-calm"
+  },
+  {
+   "file": "level-rain-1.mp3",
+   "title": "Smol Jazzy Beat",
+   "author": "Spring Spring",
+   "page": "smol-jazzy-beat"
+  },
+  {
+   "file": "level-rain-2.mp3",
+   "title": "Jazz",
+   "author": "Umplix",
+   "page": "jazz-2"
+  },
+  {
+   "file": "level-rain-3.mp3",
+   "title": "Coffee House Bump",
+   "author": "OatCog",
+   "page": "coffee-house-bump"
+  },
+  {
+   "file": "level-rain-4.mp3",
+   "title": "Blue Rain",
+   "author": "Pro Sensory",
+   "page": "blue-rain"
+  },
+  {
+   "file": "level-sky-1.mp3",
+   "title": "Summer Memories",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-4-calm"
+  },
+  {
+   "file": "level-sky-2.mp3",
+   "title": "Napping On A Cloud",
+   "author": "congusbongus",
+   "page": "napping-on-a-cloud"
+  },
+  {
+   "file": "level-sky-3.mp3",
+   "title": "Daydream",
+   "author": "Adiutorium",
+   "page": "daydream"
+  },
+  {
+   "file": "level-sky-4.mp3",
+   "title": "Morning Sky",
+   "author": "Centurion_of_war",
+   "page": "morning-sky"
+  },
+  {
+   "file": "level-desert-1.mp3",
+   "title": "Sand Castles",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-4-calm"
+  },
+  {
+   "file": "level-desert-2.mp3",
+   "title": "Desert Overworld",
+   "author": "KarateStudios",
+   "page": "desert-overworld"
+  },
+  {
+   "file": "level-desert-3.mp3",
+   "title": "Telos Desert Village 2",
+   "author": "Tozan",
+   "page": "telos-desert-village-2"
+  },
+  {
+   "file": "level-desert-4.mp3",
+   "title": "Desert Settlement",
+   "author": "vitalezzz",
+   "page": "desert-settlement"
+  },
+  {
+   "file": "level-carnival-1.mp3",
+   "title": "4 Music Box Tracks",
+   "author": "Aureolus_Omicron",
+   "page": "4-music-box-tracks"
+  },
+  {
+   "file": "level-carnival-2.mp3",
+   "title": "Taking You To The Circus Guitar",
+   "author": "Pro Sensory",
+   "page": "taking-you-to-the-circus-guitar"
+  },
+  {
+   "file": "level-carnival-3.mp3",
+   "title": "Childrens March Theme",
+   "author": "CleytonKauffman",
+   "page": "childrens-march-theme"
+  },
+  {
+   "file": "level-carnival-4.mp3",
+   "title": "Carnival Rides",
+   "author": "Écrivain",
+   "page": "carnival-rides"
+  },
+  {
+   "file": "level-arcade-1.mp3",
+   "title": "Welcome to the Item Shop",
+   "author": "congusbongus",
+   "page": "welcome-to-the-item-shop"
+  },
+  {
+   "file": "level-arcade-2.mp3",
+   "title": "Starter (8 Bit Dub)",
+   "author": "TAD",
+   "page": "starter-8-bit-dub"
+  },
+  {
+   "file": "level-arcade-3.mp3",
+   "title": "Shopping Time",
+   "author": "SkyleTheFrench",
+   "page": "shopping-time"
+  },
+  {
+   "file": "level-arcade-4.mp3",
+   "title": "Midnight Drive",
+   "author": "congusbongus",
+   "page": "midnight-drive"
+  },
+  {
+   "file": "level-library-1.mp3",
+   "title": "Magic Puzzle In Game 1",
+   "author": "MintoDog",
+   "page": "magic-puzzle-in-game-1"
+  },
+  {
+   "file": "level-library-2.mp3",
+   "title": "Magic Puzzle In Game 2",
+   "author": "MintoDog",
+   "page": "magic-puzzle-in-game-2"
+  },
+  {
+   "file": "level-library-3.mp3",
+   "title": "Sneaking Around",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "jrpg-pack-1-exploration"
+  },
+  {
+   "file": "level-library-4.mp3",
+   "title": "Moonlit Lullaby For The Lost",
+   "author": "Tsorthan Grove",
+   "page": "moonlit-lullaby-for-the-lost"
+  },
+  {
+   "file": "level-robot-1.mp3",
+   "title": "Relaxed Robot Theme",
+   "author": "Nikke",
+   "page": "relaxed-robot-theme"
+  },
+  {
+   "file": "level-robot-2.mp3",
+   "title": "Sci Fi Puzzle In Game 3",
+   "author": "MintoDog",
+   "page": "sci-fi-puzzle-in-game-3"
+  },
+  {
+   "file": "level-robot-3.mp3",
+   "title": "Starfield Dreams",
+   "author": "congusbongus",
+   "page": "starfield-dreams"
+  },
+  {
+   "file": "level-robot-4.mp3",
+   "title": "Insect Factory Wii Style Music",
+   "author": "Zane Little Music",
+   "page": "insect-factory-wii-style-music"
+  },
+  {
+   "file": "level-volcano-1.mp3",
+   "title": "Krakatoa",
+   "author": "Kistol",
+   "page": "krakatoa"
+  },
+  {
+   "file": "level-volcano-2.mp3",
+   "title": "Chill Jungle",
+   "author": "Pro Sensory",
+   "page": "chill-jungle"
+  },
+  {
+   "file": "level-volcano-3.mp3",
+   "title": "I Think Id Stay Jungle Chill",
+   "author": "Emmntt",
+   "page": "i-think-id-stay-jungle-chill"
+  },
+  {
+   "file": "level-volcano-4.mp3",
+   "title": "Tribal Hangout",
+   "author": "Pro Sensory",
+   "page": "tribal-hangout"
+  },
+  {
+   "file": "level-space-1.mp3",
+   "title": "Floating In Space",
+   "author": "Umplix",
+   "page": "floating-in-space"
+  },
+  {
+   "file": "level-space-2.mp3",
+   "title": "Safe Space 0",
+   "author": "Tsorthan Grove",
+   "page": "safe-space-0"
+  },
+  {
+   "file": "level-space-3.mp3",
+   "title": "Spacious",
+   "author": "Indieteur",
+   "page": "spacious"
+  },
+  {
+   "file": "level-space-4.mp3",
+   "title": "Steller Dreams",
+   "author": "Synth-thetic",
+   "page": "steller-dreams"
+  },
+  {
+   "file": "level-rift-1.mp3",
+   "title": "Heavenly Loop",
+   "author": "isaiah658",
+   "page": "heavenly-loop"
+  },
+  {
+   "file": "level-rift-2.mp3",
+   "title": "The Magnificent Cosmos",
+   "author": "Adiutorium",
+   "page": "the-magnificent-cosmos"
+  },
+  {
+   "file": "level-rift-3.mp3",
+   "title": "Across the Stars",
+   "author": "Indieteur",
+   "page": "across-the-stars"
+  },
+  {
+   "file": "level-rift-4.mp3",
+   "title": "Frozen Star",
+   "author": "Kevin MacLeod (incompetech.com)",
+   "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100356",
+   "license": "CC-BY 4.0",
+   "notes": [
+    "Edited: looped, mastered"
+   ]
+  },
+  {
+   "file": "level-hollow-1.mp3",
+   "title": "The Field Of Dreams",
+   "author": "pauliuw",
+   "page": "the-field-of-dreams"
+  },
+  {
+   "file": "level-hollow-2.mp3",
+   "title": "Beautiful Forest [Orchestra]",
+   "author": "nene",
+   "page": "beautiful-forest-orchestra"
+  },
+  {
+   "file": "level-hollow-3.mp3",
+   "title": "The Winged Forest",
+   "author": "Tsorthan Grove",
+   "page": "the-winged-forest"
+  },
+  {
+   "file": "level-hollow-4.mp3",
+   "title": "Dark Forest Theme",
+   "author": "cynicmusic",
+   "page": "dark-forest-theme"
+  },
+  {
+   "file": "level-atlantis-1.mp3",
+   "title": "Eyes of the Ocean",
+   "author": "Tsorthan Grove",
+   "page": "eyes-of-the-ocean"
+  },
+  {
+   "file": "level-atlantis-2.mp3",
+   "title": "Nautilus",
+   "author": "poinl",
+   "page": "nautilus"
+  },
+  {
+   "file": "level-atlantis-3.mp3",
+   "title": "Orien",
+   "author": "Tozan",
+   "page": "orien"
+  },
+  {
+   "file": "level-atlantis-4.mp3",
+   "title": "Underwater Theme",
+   "author": "CleytonKauffman",
+   "page": "underwater-theme"
+  },
+  {
+   "file": "level-dunes-1.mp3",
+   "title": "Egyptian meditation music",
+   "author": "HaelDB",
+   "page": "egyptian-meditation-music"
+  },
+  {
+   "file": "level-dunes-2.mp3",
+   "title": "Watch The Sand",
+   "author": "SpringySpringo",
+   "page": "watch-the-sand"
+  },
+  {
+   "file": "level-dunes-3.mp3",
+   "title": "Hyyoshi Arabian Syle Backgound Music RPG",
+   "author": "Tozan",
+   "page": "hyyoshi-arabian-syle-backgound-music-rpg"
+  },
+  {
+   "file": "level-dunes-4.mp3",
+   "title": "Hidden Temple",
+   "author": "Eldritch Grim",
+   "page": "hidden-temple"
+  },
+  {
+   "file": "level-cave-1.mp3",
+   "title": "Cave Theme",
+   "author": "HaelDB",
+   "page": "cave-theme"
+  },
+  {
+   "file": "level-cave-2.mp3",
+   "title": "Dark Cavern Ambient",
+   "author": "Paul Wortmann",
+   "page": "dark-cavern-ambient"
+  },
+  {
+   "file": "level-cave-3.mp3",
+   "title": "Deep Humidity",
+   "author": "TinyWorlds",
+   "page": "deep-humidity"
+  },
+  {
+   "file": "level-cave-4.mp3",
+   "title": "Fire Level",
+   "author": "Spring Spring",
+   "page": "fire-level"
+  },
+  {
+   "file": "level-overdrive-1.mp3",
+   "title": "As Fast as you Can (Drums and Bass)",
+   "author": "Centurion_of_war",
+   "page": "as-fast-as-you-can-drums-and-bass"
+  },
+  {
+   "file": "level-overdrive-2.mp3",
+   "title": "Space Synth Wave",
+   "author": "Pro Sensory",
+   "page": "space-synth-wave"
+  },
+  {
+   "file": "level-overdrive-3.mp3",
+   "title": "Charge!",
+   "author": "Centurion_of_war",
+   "page": "charge"
+  },
+  {
+   "file": "level-overdrive-4.mp3",
+   "title": "Hard Boss Battle 1",
+   "author": "MintoDog",
+   "page": "hard-boss-battle-1"
+  }
+ ],
+ "composed": [
+  {
+   "title": "Riddle of the Sands",
+   "world": "desert",
+   "role": "Phase 2"
+  },
+  {
+   "title": "The Lost Everbook",
+   "world": "",
+   "role": "The story"
+  },
+  {
+   "title": "A Page Comes Home",
+   "world": "",
+   "role": "The story"
+  },
+  {
+   "title": "The Everbook Is Whole",
+   "world": "",
+   "role": "The story"
+  },
+  {
+   "title": "Victory",
+   "world": "",
+   "role": "After a win"
+  },
+  {
+   "title": "Defeat",
+   "world": "",
+   "role": "After a loss"
+  },
+  {
+   "title": "Heart of the Volcano",
+   "world": "cave",
+   "role": "Phase 1"
+  },
+  {
+   "title": "Cataclysmic Eruption",
+   "world": "cave",
+   "role": "Phase 2"
+  },
+  {
+   "title": "The Mountain Wakes",
+   "world": "cave",
+   "role": "Finding it"
+  },
+  {
+   "title": "Under the Sea Floor",
+   "world": "atlantis",
+   "role": "Finding it"
+  },
+  {
+   "title": "Something in the Roots",
+   "world": "hollow",
+   "role": "Finding it"
+  },
+  {
+   "title": "Beneath the Sand",
+   "world": "dunes",
+   "role": "Finding it"
+  },
+  {
+   "title": "The Tear in the Sky",
+   "world": "rift",
+   "role": "Finding it"
+  },
+  {
+   "title": "The secret worlds' reveal soundtracks",
+   "world": "",
+   "role": "Secret scenes"
+  }
+ ]
+}

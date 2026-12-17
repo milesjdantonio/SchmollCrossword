@@ -1,0 +1,16 @@
+body { margin: 0; background: #14121c; color: #f4f1fa; font: 600 15px/1.5 Nunito, system-ui, sans-serif; }
+input { position: fixed; opacity: 0; pointer-events: none; }
+header { position: sticky; top: 0; padding: 14px 24px 12px; background: #14121cf2; }
+h1 { margin: 0 0 8px; font-size: 1.4rem; } h2 { margin: 26px 0 8px; font-size: 1.1rem; } p { margin: 8px 0 0; opacity: .85; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; } label { padding: 8px 16px; border-radius: 999px; border: 2px solid #4a4560; cursor: pointer; }
+main { max-width: 1366px; margin: 0 auto; padding: 0 24px 40px; } img { width: 100%; height: auto; border-radius: 12px; display: none; }
+header p { display: none; }
+#o-now:checked ~ header label[for="o-now"] { background: #f4f1fa; color: #14121c; border-color: #f4f1fa; }
+#o-now:focus-visible ~ header label[for="o-now"] { outline: 3px solid #ffd23f; }
+#o-now:checked ~ header .d-now, #o-now:checked ~ main .i-now { display: block; }
+#o-calm:checked ~ header label[for="o-calm"] { background: #f4f1fa; color: #14121c; border-color: #f4f1fa; }
+#o-calm:focus-visible ~ header label[for="o-calm"] { outline: 3px solid #ffd23f; }
+#o-calm:checked ~ header .d-calm, #o-calm:checked ~ main .i-calm { display: block; }
+#o-old:checked ~ header label[for="o-old"] { background: #f4f1fa; color: #14121c; border-color: #f4f1fa; }
+#o-old:focus-visible ~ header label[for="o-old"] { outline: 3px solid #ffd23f; }
+#o-old:checked ~ header .d-old, #o-old:checked ~ main .i-old { display: block; }

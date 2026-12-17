@@ -3,20 +3,26 @@ package com.crossword;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.ArrayDeque;
 import java.util.Arrays;
-import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /*
  * Puzzles: making them and saving them.
@@ -33,6 +39,8 @@ import java.util.regex.Pattern;
  *   puzzles/daily/2026-10-07-hard.json
  */
 public class PuzzleStore {
+
+    private static final Logger LOG = LoggerFactory.getLogger(PuzzleStore.class);
 
     // Where daily puzzles are saved: puzzles/daily inside the project folder (ignored by git: it's generated data).
     // Online, the host sets PUZZLE_DIR to a disk that survives restarts; otherwise a restart would lose
@@ -67,33 +75,195 @@ public class PuzzleStore {
     }
 
     /*
-     * Today's puzzle for a difficulty: read from its file if it exists (no API call), else the one shipped with the
-     * app, else generated once (one API call), saved and returned. Never generated twice: that would cost money
-     * and change the clues.
+     * A daily for a difficulty: read from its saved file if there is one (no API call), else the one shipped with
+     * the app, else made once (Claude writes the clues), saved and returned. Never made twice: that would cost
+     * money and change the clues.
      */
-    // "synchronized" = only one request at a time may run this. On the website, two players could ask for a new
-    // daily at the same moment; without it, both would call Claude and get DIFFERENT clues for the same daily.
-    static synchronized String getDaily(Path folder, LocalDate date, String difficulty,
-                                        Map<Integer, List<String>> wordsByLength) throws IOException {
+    static String getDaily(Path folder, LocalDate date, String difficulty, Map<Integer, List<String>> wordsByLength) throws IOException {
         Path file = dailyFile(folder, date, difficulty);
-
-        // Saved already? Serve the saved copy: free, instant, and identical for everyone
-        if (Files.exists(file)) {
-            return Files.readString(file);
-        }
-        // Made ahead of time and shipped with the app? Serve that one
+        String saved = readSaved(file);
+        if (saved != null) return saved;
         String shipped = shippedDaily(file.getFileName().toString());
-        if (shipped != null) return shipped;
-
-        // First request for this date + difficulty: generate once (one API call), save, return
-        String json = generateDaily(date, difficulty, wordsByLength, recentDailyAnswers(folder, date, difficulty));
-        Files.createDirectories(folder);
-        Files.writeString(file, json);
-        return json;
+        if (shipped != null && !isDisabled(shipped)) return shipped;
+        return generateOnce(file, () -> generateDaily(date, difficulty, wordsByLength, recentDailyAnswers(folder, date, difficulty)));
     }
 
     // ---------------------------------------------------------------------------------------
-    // Already done for you
+    // Making a puzzle once, safely
+    //   - Reads never wait: a saved or shipped puzzle is served without any lock.
+    //   - Each puzzle has its own lock, so two players asking for the same new daily share one generation
+    //     (and get the same clues), while other puzzles carry on.
+    //   - A failed generation (Claude down, no key, clues that failed the checks) is remembered for a couple of
+    //     minutes: requests in that time get Unavailable (HTTP 503 with Retry-After) instead of paying again.
+    //   - Files are written atomically (a temporary file, then a rename), so a crash can't leave half a puzzle,
+    //     and a damaged file is moved aside and made again rather than served.
+    // ---------------------------------------------------------------------------------------
+    static final long FAILURE_PAUSE_MS = 120_000;
+    private static final ConcurrentHashMap<Path, Object> LOCKS = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Path, Long> FAILED_UNTIL = new ConcurrentHashMap<>();
+    // Recently read JSON is kept by file stamp; generated puzzle responses otherwise hit disk on every replay.
+    private record SavedPuzzle(FileTime modified, long size, String json) {}
+    private static final ConcurrentHashMap<Path, SavedPuzzle> SAVED = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, String> CAMPAIGN_POOL = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, String> SHIPPED_DAILIES = new ConcurrentHashMap<>();
+    // puzzles made while their file couldn't be written: kept here so this server still serves the same one
+    private static final ConcurrentHashMap<Path, String> UNSAVED = new ConcurrentHashMap<>();
+
+    // Thrown when a puzzle can't be made right now; the controller answers 503 with Retry-After
+    static class Unavailable extends RuntimeException {
+        final long retryAfterSeconds;
+        Unavailable(long retryAfterSeconds) {
+            super("puzzle not available yet, try again in " + retryAfterSeconds + " s");
+            this.retryAfterSeconds = retryAfterSeconds;
+        }
+    }
+
+    static String generateOnce(Path file, Callable<String> make) throws IOException {
+        String saved = readSaved(file);
+        if (saved != null) return saved;
+        synchronized (LOCKS.computeIfAbsent(file, k -> new Object())) {
+            saved = readSaved(file);                       // made by another request while this one waited
+            if (saved != null) return saved;
+            long now = System.currentTimeMillis();
+            Long until = FAILED_UNTIL.get(file);
+            if (until != null && now < until) throw new Unavailable((until - now) / 1000 + 1);
+            String json;
+            try {
+                json = make.call();
+            } catch (Exception e) {
+                FAILED_UNTIL.put(file, now + FAILURE_PAUSE_MS);
+                LOG.warn("Couldn't make {} ({}: {}); pausing {} s before trying again", file.getFileName(),
+                        e.getClass().getSimpleName(), e.getMessage(), FAILURE_PAUSE_MS / 1000);
+                throw new Unavailable(FAILURE_PAUSE_MS / 1000);
+            }
+            FAILED_UNTIL.remove(file);
+            try {
+                save(file, json);
+            } catch (IOException e) {
+                LOG.error("Made {} but couldn't save it ({}); serving it from memory", file.getFileName(), e.getMessage());
+                UNSAVED.put(file, json);
+            }
+            LOG.info("Made {} (Claude so far: {} calls, about ${})", file.getFileName(), ClueWriter.CALLS.get(),
+                    String.format("%.3f", ClueWriter.estimatedCost()));
+            return json;
+        }
+    }
+
+    // The saved puzzle in a file, or null if there's none. A damaged file is moved aside (name.damaged) and
+    // treated as missing, so it's made again instead of breaking the page.
+    static String readSaved(Path file) throws IOException {
+        String kept = UNSAVED.get(file);
+        if (kept != null) return kept;
+        Path key = file.toAbsolutePath().normalize();
+        if (!Files.exists(file)) { SAVED.remove(key); return null; }
+        FileTime modified = Files.getLastModifiedTime(file);
+        long size = Files.size(file);
+        SavedPuzzle cached = SAVED.get(key);
+        if (cached != null && cached.modified().equals(modified) && cached.size() == size) return cached.json();
+        String json = Files.readString(file);
+        if (looksLikePuzzle(json)) {
+            if (SAVED.size() > 512) SAVED.clear();             // keep the cache bounded on a long-running server
+            SAVED.put(key, new SavedPuzzle(modified, size, json));
+            return json;
+        }
+        SAVED.remove(key);
+        Path aside = file.resolveSibling(file.getFileName() + ".damaged");
+        LOG.error("{} is damaged; moving it to {}", file.getFileName(), aside.getFileName());
+        Files.move(file, aside, StandardCopyOption.REPLACE_EXISTING);
+        return null;
+    }
+
+    // A quick check that a file holds a whole puzzle (a cut-off write or an empty file doesn't)
+    static boolean looksLikePuzzle(String json) {
+        String t = json == null ? "" : json.trim();
+        return t.startsWith("{") && t.endsWith("}") && t.contains("\"solution\"") && t.contains("\"across\"") && t.contains("\"down\"");
+    }
+
+    // Writes a file atomically: a temporary file in the same folder, then a rename over the old one
+    static void save(Path file, String json) throws IOException {
+        Path folder = file.toAbsolutePath().getParent();
+        Files.createDirectories(folder);
+        Path tmp = Files.createTempFile(folder, file.getFileName().toString(), ".tmp");
+        try {
+            Files.writeString(tmp, json);
+            try {
+                Files.move(tmp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+            Path key = file.toAbsolutePath().normalize();
+            if (SAVED.size() > 512) SAVED.clear();
+            SAVED.put(key, new SavedPuzzle(Files.getLastModifiedTime(file), Files.size(file), json));
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
+    }
+
+    // for the tests: forget remembered failures and puzzles kept in memory
+    static void resetForTests() {
+        FAILED_UNTIL.clear();
+        UNSAVED.clear();
+        SAVED.clear();
+        CAMPAIGN_POOL.clear();
+        SHIPPED_DAILIES.clear();
+        disabled = null;
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Switching a daily off (moderation): a daily with a bad clue or answer is replaced by a new one. A saved copy
+    // is moved aside (name.disabled); a shipped one is skipped from then on, by the hash of its text kept in
+    // disabled.txt, so the next request makes a fresh daily for that day.
+    // ---------------------------------------------------------------------------------------
+    static final Path DISABLED_FILE = Path.of(System.getenv().getOrDefault("PUZZLE_DIR", "puzzles"), "disabled.txt");
+    static volatile Path disabledFile = DISABLED_FILE;           // (the tests point it at a temporary folder)
+    private static volatile Set<String> disabled;
+
+    static boolean isDisabled(String json) throws IOException {
+        return disabledHashes().contains(hash(json));
+    }
+    private static synchronized Set<String> disabledHashes() throws IOException {
+        if (disabled == null) {
+            Set<String> set = ConcurrentHashMap.newKeySet();
+            if (Files.exists(disabledFile)) {
+                for (String line : Files.readAllLines(disabledFile, StandardCharsets.UTF_8)) {
+                    String h = line.split("\\s+")[0].trim();
+                    if (!h.isEmpty()) set.add(h);
+                }
+            }
+            disabled = set;
+        }
+        return disabled;
+    }
+
+    // Switches off a daily ("easy", "medium", "hard", "challenge", "boss" or "boss-board"); true if there was one
+    static synchronized boolean disableDaily(Path folder, LocalDate date, String kind) throws IOException {
+        Path file = kind.startsWith("boss") ? dailyBossFile(folder, date, kind.equals("boss-board")) : dailyFile(folder, date, kind);
+        String current = readSaved(file);
+        if (current == null) current = shippedDaily(file.getFileName().toString());
+        if (current == null) return false;
+        Files.createDirectories(disabledFile.toAbsolutePath().getParent());
+        Files.writeString(disabledFile, hash(current) + "  " + file.getFileName() + "\n", StandardCharsets.UTF_8,
+                java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+        disabledHashes().add(hash(current));
+        if (Files.exists(file)) Files.move(file, file.resolveSibling(file.getFileName() + ".disabled"), StandardCopyOption.REPLACE_EXISTING);
+        UNSAVED.remove(file);
+        LOG.info("Moderation: switched off {}", file.getFileName());
+        return true;
+    }
+
+    static String hash(String text) {
+        try {
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
+            StringBuilder b = new StringBuilder();
+            for (byte x : d) b.append(String.format("%02x", x));
+            return b.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Filling grids
     // ---------------------------------------------------------------------------------------
 
     // Fills the SHAPE grid using a seed. The same seed always gives the same grid.
@@ -156,7 +326,7 @@ public class PuzzleStore {
     }
 
     // Easier words in the campaign. Every campaign
-    // puzzle (and the Daily and Unlimited Boss, which use the campaign's settings) fills from the word list one step
+    // puzzle (and the Daily Boss, which uses the campaign's settings) fills from the word list one step
     // easier than its difficulty; the clues stay at the level's own difficulty.
     //   medium 5x5:  Easy's words (was Medium's)
     //   challenge:   Easy's words first, then Medium's (was Medium's, then Hard's)
@@ -216,7 +386,7 @@ public class PuzzleStore {
     static String generateBig(long seed, String mode, String difficulty, int size,
                               Map<Integer, List<String>> wordsByLength, Set<String> avoid, String favors, String focus, boolean withClues) {
         boolean expert = difficulty.equals("expert"), campaign = mode.equals("campaign");
-        // which words fill it: see "Easier words in the campaign" above (the dailies and Unlimited are unchanged)
+        // which words fill it: see "Easier words in the campaign" above (the dailies are unchanged)
         Map<Integer, List<String>> first = campaign ? (expert ? mediumWords() : easyWords()) : (expert ? wordsByLength : mediumWords());
         Map<Integer, List<String>> second = campaign && !expert ? mediumWords() : wordsByLength;
         ChallengeGrid.Filled filled = null;
@@ -265,7 +435,7 @@ public class PuzzleStore {
     // ---------------------------------------------------------------------------------------
     // Fewer repeats: the solver likes some words far more than others
     // (REST was in 1 of every 3 easy grids, ERROR in 1 of 4), so a new puzzle stays away from the answers of
-    // recent puzzles: the last few days' dailies, the campaign levels just before it, the last Unlimited puzzles.
+    // recent puzzles: the last few days' dailies and the campaign levels just before it.
     // ---------------------------------------------------------------------------------------
     private static final Pattern ANSWER = Pattern.compile("\"answer\"\\s*:\\s*\"([A-Z]+)\"");
 
@@ -286,32 +456,25 @@ public class PuzzleStore {
     }
 
     static final String[] DAILY_KINDS = {"easy", "medium", "hard", "challenge"};
-    static final int DAYS_BACK = 3;
+    static final int DAYS_BACK = 30;
 
-    // A daily stays away from the other dailies of its day and of the 3 days before
+    // A daily stays away from the answers of the other dailies of its day and of the 30 days before, saved or shipped
+    // (the Daily Boss's puzzle, "boss", counts as one of them: it used to repeat answers, even a whole earlier grid)
     static Set<String> recentDailyAnswers(Path folder, LocalDate date, String difficulty) throws IOException {
-        List<Path> files = new ArrayList<>();
+        Set<String> answers = new HashSet<>();
         for (int back = 0; back <= DAYS_BACK; back++) {
-            for (String kind : DAILY_KINDS) {
+            for (String kind : DAILY_KINDS_AND_BOSS) {
                 if (back == 0 && kind.equals(difficulty)) continue;
-                files.add(dailyFile(folder, date.minusDays(back), kind));
+                LocalDate day = date.minusDays(back);
+                Path file = kind.equals("boss") ? dailyBossFile(folder, day, false) : dailyFile(folder, day, kind);
+                String json = readSaved(file);
+                if (json == null) json = shippedDaily(file.getFileName().toString());
+                if (json != null) answers.addAll(answersIn(json));
             }
         }
-        return answersIn(files);
+        return answers;
     }
-
-    // Unlimited: the answers of the last few puzzles made (kept in memory; a restart forgets them)
-    static final int UNLIMITED_MEMORY = 12;
-    private static final Deque<Set<String>> recentUnlimited = new ArrayDeque<>();
-    private static synchronized Set<String> recentUnlimitedAnswers() {
-        Set<String> all = new HashSet<>();
-        for (Set<String> answers : recentUnlimited) all.addAll(answers);
-        return all;
-    }
-    private static synchronized void rememberUnlimited(String json) {
-        recentUnlimited.addLast(answersIn(json));
-        while (recentUnlimited.size() > UNLIMITED_MEMORY) recentUnlimited.removeFirst();
-    }
+    static final String[] DAILY_KINDS_AND_BOSS = {"easy", "medium", "hard", "challenge", "boss"};
 
     // Makes a brand-new daily puzzle as JSON: grid from the date, clues from Claude. COSTS MONEY (one API call).
     static String generateDaily(LocalDate date, String difficulty, Map<Integer, List<String>> wordsByLength, Set<String> avoid) {
@@ -327,22 +490,56 @@ public class PuzzleStore {
     // and Claude is only paid once per level). The caller checks that the world and level are real.
     // boss = the boss's own board in a boss fight (level 5 only): a second puzzle at the same difficulty, for the bot
     // variant = a reroll (0 = the level's first puzzle): a new try after losing gets a new puzzle (Campaign.VARIANTS)
-    static synchronized String getCampaign(Path folder, Campaign.Section section, int level, boolean boss,
-                                           Map<Integer, List<String>> wordsByLength) throws IOException {
+    static String getCampaign(Path folder, Campaign.Section section, int level, boolean boss,
+                              Map<Integer, List<String>> wordsByLength) throws IOException {
         return getCampaign(folder, section, level, boss, 0, wordsByLength);
     }
     // The campaign's puzzle pool: 25 ready-made puzzles per level, made ahead of time to the same
     // settings and shipped inside the app (src/main/resources/campaign/<world>-<level>[-boss|-pN]-v<k>.json), so
     // nothing has to be generated (or paid for) while people play. null when a puzzle isn't in the pool.
     static String poolPuzzle(String name, int variant) throws IOException {
-        try (InputStream in = PuzzleStore.class.getResourceAsStream("/campaign/" + name + "-v" + variant + ".json")) {
-            return in == null ? null : new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        String key = name + "-v" + variant + ".json";
+        String cached = CAMPAIGN_POOL.get(key);
+        if (cached != null) return cached;
+        try (InputStream in = PuzzleStore.class.getResourceAsStream("/campaign/" + key)) {
+            if (in == null) return null;
+            String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            String previous = CAMPAIGN_POOL.putIfAbsent(key, json);
+            return previous == null ? json : previous;
         }
+    }
+    // Hardcore's pool (src/main/resources/campaign-hard/): the campaign as it was before it was made about a quarter easier,
+    // with the harder words and clues, kept to the puzzles that pass today's checks. A level with none of its own
+    // (the secret world's) uses the normal pool.
+    private static final Map<String, String> HARD_POOL = new java.util.concurrent.ConcurrentHashMap<>();
+    static String hardPuzzle(String name, int variant) throws IOException {
+        String key = name + "-v" + variant + ".json";
+        String cached = HARD_POOL.get(key);
+        if (cached != null) return cached;
+        try (InputStream in = PuzzleStore.class.getResourceAsStream("/campaign-hard/" + key)) {
+            if (in == null) return null;
+            String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            String previous = HARD_POOL.putIfAbsent(key, json);
+            return previous == null ? json : previous;
+        }
+    }
+    // the Hardcore puzzle for a variant number, or the next one the pool still has; null when the level has none
+    static String hardPuzzleOrNext(String name, int variant) throws IOException {
+        for (int k = 0; k < Campaign.VARIANTS; k++) {
+            String json = hardPuzzle(name, (variant + k) % Campaign.VARIANTS);
+            if (json != null) return json;
+        }
+        return null;
     }
     // a daily made ahead of time and shipped in the app (src/main/resources/daily/<date>-<kind>.json)
     static String shippedDaily(String fileName) throws IOException {
+        String cached = SHIPPED_DAILIES.get(fileName);
+        if (cached != null) return cached;
         try (InputStream in = PuzzleStore.class.getResourceAsStream("/daily/" + fileName)) {
-            return in == null ? null : new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            if (in == null) return null;
+            String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            String previous = SHIPPED_DAILIES.putIfAbsent(fileName, json);
+            return previous == null ? json : previous;
         }
     }
     static String poolName(Campaign.Section section, int level, boolean boss) {
@@ -352,38 +549,47 @@ public class PuzzleStore {
         return section.world() + "-" + Campaign.LEVELS + "-p" + phase;
     }
 
-    static synchronized String getCampaign(Path folder, Campaign.Section section, int level, boolean boss, int variant,
-                                           Map<Integer, List<String>> wordsByLength) throws IOException {
-        String pooled = poolPuzzle(poolName(section, level, boss), variant);
+    // A level's puzzle from the shipped pool. A variant taken out of the pool (one whose answers didn't suit a
+    // family game) falls through to the next one, so every variant number still gets a puzzle.
+    static String poolPuzzleOrNext(String name, int variant) throws IOException {
+        for (int k = 0; k < Campaign.VARIANTS; k++) {
+            String json = poolPuzzle(name, (variant + k) % Campaign.VARIANTS);
+            if (json != null) return json;
+        }
+        return null;
+    }
+
+    static String getCampaign(Path folder, Campaign.Section section, int level, boolean boss, int variant,
+                              Map<Integer, List<String>> wordsByLength) throws IOException {
+        String pooled = poolPuzzleOrNext(poolName(section, level, boss), variant);
         if (pooled != null) return pooled;
         Path file = variantFile(campaignFile(folder, section, level, boss), variant);
-        if (Files.exists(file)) {
-            return Files.readString(file);
-        }
+        return generateOnce(file, () -> makeCampaign(folder, section, level, boss, variant, wordsByLength));
+    }
+    private static String makeCampaign(Path folder, Campaign.Section section, int level, boolean boss, int variant,
+                                       Map<Integer, List<String>> wordsByLength) throws IOException {
         String difficulty = Campaign.difficulty(section, level);
         long seed = Campaign.seed(section, boss ? level + 1 : level, variant);    // the boss's board: the next seed along
         Set<String> avoid = new HashSet<>(recentCampaignAnswers(folder, section, level, boss));
         avoid.addAll(answersIn(earlierVariants(campaignFile(folder, section, level, boss), variant)));   // a reroll is really new
         // every level is a lesson (Lesson.java): a grid that suits it, and clues that train its skill
         String favors = Lesson.favors(section.world(), level), focus = Lesson.clueFocus(section.world(), level);
-        String json = Campaign.bigGrid(difficulty)
+        return Campaign.bigGrid(difficulty)
                 ? generateBig(seed, "campaign", difficulty, Campaign.size(section, level), wordsByLength, avoid, favors, focus, !boss)
                 : generateSmall(seed, "campaign", difficulty, campaignSmallWords(difficulty, wordsByLength), avoid, favors, focus, !boss, level == Campaign.LEVELS);     // the boss's own board: no clues
-        Files.createDirectories(folder);
-        Files.writeString(file, json);
-        return json;
     }
 
     // A boss's later phases (phase 2-5, bigger grids, see Campaign.phases), saved as puzzles/campaign/garden-5-p2.json.
     // Each stays away from the boss's earlier puzzles in the same fight and the boards before them.
-    static synchronized String getBossPhase(Path folder, Campaign.Section section, int phase, int variant,
-                                            Map<Integer, List<String>> wordsByLength) throws IOException {
-        String pooled = poolPuzzle(poolPhaseName(section, phase), variant);
+    static String getBossPhase(Path folder, Campaign.Section section, int phase, int variant,
+                               Map<Integer, List<String>> wordsByLength) throws IOException {
+        String pooled = poolPuzzleOrNext(poolPhaseName(section, phase), variant);
         if (pooled != null) return pooled;
         Path file = variantFile(phaseFile(folder, section, phase), variant);
-        if (Files.exists(file)) {
-            return Files.readString(file);
-        }
+        return generateOnce(file, () -> makeBossPhase(folder, section, phase, variant, wordsByLength));
+    }
+    private static String makeBossPhase(Path folder, Campaign.Section section, int phase, int variant,
+                                        Map<Integer, List<String>> wordsByLength) throws IOException {
         Set<String> avoid = new HashSet<>(recentCampaignAnswers(folder, section, Campaign.LEVELS, true));
         List<Path> before = new ArrayList<>(List.of(variantFile(campaignFile(folder, section, Campaign.LEVELS, false), variant),
                 variantFile(campaignFile(folder, section, Campaign.LEVELS, true), variant)));
@@ -391,18 +597,15 @@ public class PuzzleStore {
         before.addAll(earlierVariants(phaseFile(folder, section, phase), variant));
         avoid.addAll(answersIn(before));
         long seed = Campaign.seed(section, Campaign.LEVELS + phase, variant);
-        String json = generateBig(seed, "campaign", Campaign.phaseDifficulty(section, phase), Campaign.phaseSize(section, phase), wordsByLength, avoid,
+        return generateBig(seed, "campaign", Campaign.phaseDifficulty(section, phase), Campaign.phaseSize(section, phase), wordsByLength, avoid,
                 "", Lesson.clueFocus(section.world(), Campaign.LEVELS));
-        Files.createDirectories(folder);
-        Files.writeString(file, json);
-        return json;
     }
     static String getBossPhase2(Path folder, Campaign.Section section, Map<Integer, List<String>> wordsByLength) throws IOException {
         return getBossPhase(folder, section, 2, 0, wordsByLength);
     }
 
     // ---------------------------------------------------------------------------------------
-    // Daily Boss and Unlimited Boss:
+    // The Daily Boss:
     // a boss fight outside the campaign, with the boss's campaign puzzle settings (one phase).
     // ---------------------------------------------------------------------------------------
     // Today's boss: 4 bosses along the map each day, so it's never the same two days running and every boss
@@ -412,26 +615,56 @@ public class PuzzleStore {
         return Campaign.SECTIONS.get((int) Math.floorMod(date.toEpochDay() * 4, (long) n));
     }
     // the daily boss's puzzles: yours (clues by Claude, once a day for everyone) and the boss's own (no clues, free)
-    static synchronized String getDailyBoss(Path folder, LocalDate date, boolean bossBoard, Map<Integer, List<String>> wordsByLength) throws IOException {
-        Path file = folder.resolve(date + "-boss" + (bossBoard ? "-board" : "") + ".json");
-        if (Files.exists(file)) {
-            return Files.readString(file);
-        }
+    static String getDailyBoss(Path folder, LocalDate date, boolean bossBoard, Map<Integer, List<String>> wordsByLength) throws IOException {
+        Path file = dailyBossFile(folder, date, bossBoard);
+        String saved = readSaved(file);
+        if (saved != null) return saved;
         String shipped = shippedDaily(file.getFileName().toString());
-        if (shipped != null) return shipped;
+        if (shipped != null && !isDisabled(shipped)) return shipped;
         Campaign.Section section = dailyBossSection(date);
         long seed = seedForDate(date) * 10 + (bossBoard ? 6 : 5);       // the dailies use 1-4
-        String json = bossPuzzle(seed, section, wordsByLength, !bossBoard);
-        Files.createDirectories(folder);
-        Files.writeString(file, json);
-        return json;
+        // your board stays away from the recent dailies' answers like any daily; the boss's own board (no clues,
+        // nobody reads it) doesn't need to
+        Set<String> avoid = bossBoard ? new HashSet<>() : recentDailyAnswers(folder, date, "boss");
+        return generateOnce(file, () -> bossPuzzle(seed, section, wordsByLength, !bossBoard, avoid));
     }
-    // a boss puzzle at a section's boss settings (Unlimited Boss calls this with a random seed; not saved)
+    static Path dailyBossFile(Path folder, LocalDate date, boolean bossBoard) {
+        return folder.resolve(date + "-boss" + (bossBoard ? "-board" : "") + ".json");
+    }
+
+    /*
+     * A daily's grid size and white squares, for the leaderboard's points: { size, squares }, read from the saved or
+     * shipped daily ("easy" ... "challenge", or "boss" for the player's Daily Boss board). Never makes one: null if
+     * there isn't one.
+     */
+    static int[] dailyShape(Path folder, LocalDate date, String kind) throws IOException {
+        Path file = kind.equals("boss") ? dailyBossFile(folder, date, false) : dailyFile(folder, date, kind);
+        String json = readSaved(file);
+        if (json == null) {
+            json = shippedDaily(file.getFileName().toString());
+            if (json != null && isDisabled(json)) json = null;
+        }
+        return json == null ? null : shapeOf(json);
+    }
+    private static final java.util.regex.Pattern SIZE = java.util.regex.Pattern.compile("\"size\":(\\d+)");
+    private static final java.util.regex.Pattern SOLUTION = java.util.regex.Pattern.compile("\"solution\":\\[([^\\]]*)\\]");
+    static int[] shapeOf(String json) {
+        var size = SIZE.matcher(json);
+        var solution = SOLUTION.matcher(json);
+        if (!size.find() || !solution.find()) return null;
+        int squares = 0;
+        for (char c : solution.group(1).toCharArray()) if (Character.isLetter(c)) squares++;
+        return new int[] { Integer.parseInt(size.group(1)), squares };
+    }
+    // a boss puzzle at a section's boss settings
     static String bossPuzzle(long seed, Campaign.Section section, Map<Integer, List<String>> wordsByLength, boolean withClues) {
+        return bossPuzzle(seed, section, wordsByLength, withClues, new HashSet<>());
+    }
+    static String bossPuzzle(long seed, Campaign.Section section, Map<Integer, List<String>> wordsByLength, boolean withClues, Set<String> avoid) {
         String difficulty = section.bossDifficulty();
         return Campaign.bigGrid(difficulty)
-                ? generateBig(seed, "campaign", difficulty, section.bossSize(), wordsByLength, new HashSet<>(), "", "", withClues)
-                : generateSmall(seed, "campaign", difficulty, campaignSmallWords(difficulty, wordsByLength), new HashSet<>(), "", "", withClues, true);
+                ? generateBig(seed, "campaign", difficulty, section.bossSize(), wordsByLength, avoid, "", "", withClues)
+                : generateSmall(seed, "campaign", difficulty, campaignSmallWords(difficulty, wordsByLength), avoid, "", "", withClues, true);
     }
 
     static Path campaignFile(Path folder, Campaign.Section section, int level, boolean boss) {
@@ -466,15 +699,5 @@ public class PuzzleStore {
             }
         }
         return answersIn(all.subList(Math.max(0, here - CAMPAIGN_BACK), here));
-    }
-
-    // Makes a brand-new unlimited puzzle as JSON (not saved: every unlimited puzzle is new). COSTS MONEY (one API call).
-    static String generateUnlimited(long seed, String difficulty, Map<Integer, List<String>> wordsByLength) {
-        Set<String> avoid = recentUnlimitedAnswers();
-        String json = difficulty.equals("challenge")
-                ? generateChallenge(seed, "unlimited", wordsByLength, avoid)
-                : generateSmall(seed, "unlimited", difficulty, wordsByLength, avoid);
-        rememberUnlimited(json);
-        return json;
     }
 }

@@ -1,0 +1,127 @@
+/* The boss intro (Bosses.intro in js/bosses.js): the Torn Page for a boss holding a page of the Everbook, Lights Out
+   for a secret boss. Its lettering is its own, the same in every world. */
+.bfx-intro { --intro-head: "Cinzel", "Nunito", serif; --intro-body: "Nunito", system-ui, sans-serif; color: #fff; }
+.bfx-intro .boss-art { display: block; width: 100%; height: 100%; }
+
+/* ================= The Torn Page ================= */
+.bfx-intro.torn { background: #05030a; opacity: 0; transition: opacity .25s; }
+.bfx-intro.torn.on { opacity: 1; }
+.bt-lair { position: absolute; inset: -3%; background: var(--lair) center / cover; transform: scale(1.18); filter: brightness(.35); }
+.bfx-intro.torn.rip .bt-lair { transform: scale(1.02); filter: brightness(1); transition: transform 3.4s cubic-bezier(.1, .8, .2, 1), filter .7s; }
+.bt-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 68% 55%, transparent 20%, rgba(5, 2, 12, .75) 85%), linear-gradient(90deg, rgba(5, 2, 12, .8), transparent 60%); }
+.bt-boss { position: absolute; right: 3vw; bottom: 2vh; width: min(80vh, 58vw); aspect-ratio: 1; transform: scale(.2) translateY(10%); opacity: 0; }
+.bt-boss::before { content: ""; position: absolute; inset: -8%; background: radial-gradient(closest-side, color-mix(in srgb, var(--boss) 60%, transparent), transparent); }
+.bt-boss .boss-art { position: relative; }
+.bfx-intro.torn.rip .bt-boss { transform: none; opacity: 1; transition: transform .75s .05s cubic-bezier(.15, 1.45, .4, 1), opacity .15s; }
+
+.bt-page { position: absolute; left: 50%; top: 50%; width: min(66vh, 86vw); height: min(86vh, 118vw); transform: translate(-50%, -50%) rotate(-3deg) scale(.86) translateY(60vh); transition: transform .55s cubic-bezier(.2, 1.15, .35, 1); }
+.bfx-intro.torn.on .bt-page { transform: translate(-50%, -50%) rotate(-3deg); }
+.bfx-intro.torn.strain .bt-page { animation: bt-strain .13s linear infinite; }
+@keyframes bt-strain { 0%, 100% { transform: translate(-50%, -50%) rotate(-3deg) scale(1.02); } 33% { transform: translate(calc(-50% - 7px), calc(-50% + 3px)) rotate(-4.4deg) scale(1.05); } 66% { transform: translate(calc(-50% + 7px), calc(-50% - 4px)) rotate(-1.6deg) scale(1.04); } }
+.bt-half { position: absolute; inset: 0; transition: transform .8s cubic-bezier(.3, .1, .2, 1), opacity .25s .55s; filter: drop-shadow(0 20px 40px rgba(0, 0, 0, .6)); }
+.bfx-intro.torn.rip .bt-half.l { transform: translate(-130%, 18%) rotate(-38deg); opacity: 0; }
+.bfx-intro.torn.rip .bt-half.r { transform: translate(130%, 8%) rotate(34deg); opacity: 0; }
+.bt-sheet { position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; padding: 7% 9%; text-align: center; color: #3a2a18;
+    background: radial-gradient(ellipse at 50% 45%, #fbf0d2 40%, #e2c893 85%, #b58f58); border-radius: 6px; }
+.bt-sheet small { display: block; font: 700 clamp(.8rem, 2vh, 1.1rem) var(--intro-head); opacity: .7; }
+.bt-sheet h3 { margin: 2% 0; font: 700 clamp(1.4rem, 4.6vh, 2.8rem)/1.05 var(--intro-head); }
+.bt-lines { margin: 3% 0 0; max-height: 24%; overflow: hidden; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); font: italic 600 clamp(.66rem, 1.7vh, 1.02rem)/1.55 Georgia, serif; color: #3a2a18; opacity: .7; }
+.bt-art { position: absolute; left: 18%; right: 18%; bottom: 4%; aspect-ratio: 1; filter: sepia(1) brightness(.5) contrast(1.4); mix-blend-mode: multiply; opacity: .85; }
+.bt-seam { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; clip-path: inset(-5% -9% 105% -9%); }
+.bt-seam polyline { fill: none; stroke: #fff6cf; stroke-width: 3px; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px var(--boss)) drop-shadow(0 0 14px #ffd23f); }
+.bfx-intro.torn.strain .bt-seam { clip-path: inset(-5% -9% -5% -9%); transition: clip-path .6s ease-in; }
+.bfx-intro.torn.rip .bt-seam { opacity: 0; transition: opacity .1s; }
+.bt-letter { position: absolute; left: 50%; top: 50%; font: 900 clamp(1.4rem, 5vmin, 3.4rem) var(--intro-head); font-style: normal; color: #fbf0d2; text-shadow: 0 0 14px var(--boss); animation: bt-letter 1.25s cubic-bezier(.1, .7, .4, 1) both; pointer-events: none; }
+@keyframes bt-letter { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 12% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r)) scale(1.4); opacity: 0; } }
+
+.bt-scrap { position: absolute; left: 4vw; bottom: 9vh; width: min(46vw, 640px); box-sizing: border-box; padding: 26px 34px 30px; color: #33230f; background: linear-gradient(172deg, #fdf3d8, #e8cf9c);
+    clip-path: polygon(0 5%, 7% 0, 18% 4%, 31% 1%, 47% 5%, 62% 0, 78% 4%, 91% 1%, 100% 6%, 98% 32%, 100% 57%, 97% 82%, 100% 96%, 86% 100%, 71% 96%, 55% 100%, 38% 95%, 22% 100%, 9% 96%, 0 100%, 2% 71%, 0 46%, 3% 23%);
+    transform: translateX(-120%) rotate(-12deg); transition: transform .55s cubic-bezier(.2, 1.25, .35, 1), opacity .15s; }
+.bfx-intro.torn.name .bt-scrap { transform: rotate(-2.5deg); }
+.bt-scrap small { display: block; font: 800 clamp(.68rem, 1.2vw, .9rem) var(--intro-body); letter-spacing: .08em; color: #a3151f; }
+.bt-scrap b { display: block; margin: 4px 0 8px; font: 700 clamp(2rem, 5vw, 4.4rem)/1.02 var(--intro-head); }
+.bt-scrap em { display: block; font: italic 800 clamp(.95rem, 1.7vw, 1.3rem) var(--intro-body); }
+.bt-scrap p { margin: 10px 0 0; font: 700 clamp(.82rem, 1.25vw, 1rem)/1.45 var(--intro-body); opacity: .8; }
+
+.bt-seal { position: absolute; left: 50%; top: 50%; width: min(64vmin, 520px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 46% 54% 50% 50% / 52% 47% 53% 48%;
+    background: radial-gradient(circle at 38% 32%, #f0505c, #b3131f 52%, #6d0812); box-shadow: inset 0 0 0 14px rgba(90, 4, 12, .55), inset 0 8px 26px rgba(255, 190, 190, .5), 0 24px 60px rgba(0, 0, 0, .65);
+    transform: translate(-50%, -50%) scale(3.4) rotate(-30deg); opacity: 0; pointer-events: none; }
+.bt-seal::before { content: ""; position: absolute; inset: 11%; border-radius: 50%; border: 5px double rgba(255, 214, 180, .65); }
+.bt-seal span { font: 700 clamp(3rem, 14vmin, 7.4rem)/1 var(--intro-head); color: #ffe9c8; text-shadow: 0 -3px 0 #5c060e, 0 4px 0 rgba(255, 150, 150, .35); }
+.bfx-intro.torn.fight .bt-seal { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg); transition: transform .17s cubic-bezier(.6, 0, 1, .6), opacity .1s; }
+.bfx-intro.torn.fight .bt-scrap { opacity: 0; }
+
+/* ================= Lights Out (secret bosses) ================= */
+.bfx-intro.dark { background: #000; opacity: 0; transition: opacity .2s; }
+.bfx-intro.dark.on { opacity: 1; }
+.bd-lair { position: absolute; inset: 0; background: var(--lair) center / cover; transform: scale(1.3); }
+/* the darkness is a sheet over the lair: fading it costs far less than filtering the painting */
+.bd-dark { position: absolute; inset: 0; background: #000; opacity: .94; }
+.bfx-intro.dark.on .bd-lair { transform: scale(1.16); transition: transform 1.8s ease-out; }
+.bfx-intro.dark.full .bd-lair { transform: scale(1.02); transition: transform 5s cubic-bezier(.1, .7, .3, 1); }
+.bfx-intro.dark.lit .bd-dark { opacity: .4; }
+.bfx-intro.dark.full .bd-dark { opacity: .22; transition: opacity .25s; }
+.bd-halo { position: absolute; left: 50%; bottom: 13vh; width: min(90vh, 120vw); aspect-ratio: 1; transform: translateX(-50%); background: radial-gradient(closest-side, color-mix(in srgb, var(--boss) 55%, transparent), transparent); opacity: 0; }
+.bfx-intro.dark.on .bd-halo { opacity: 1; transition: opacity 1.4s .2s; }
+.bfx-intro.dark.full .bd-halo { opacity: .6; }
+.bd-beam { position: absolute; top: -14vh; width: 46vmax; height: 130vh; transform-origin: 50% 0; clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); background: linear-gradient(rgba(255, 255, 255, .75), color-mix(in srgb, var(--boss) 35%, transparent) 45%, transparent 92%); opacity: 0; }
+.bd-beam.l { left: -6vmax; transform: rotate(-52deg); }
+.bd-beam.r { right: -6vmax; transform: rotate(52deg); }
+.bfx-intro.dark.lit .bd-beam { opacity: .42; }
+.bfx-intro.dark.full .bd-beam.l { transform: rotate(-27deg); transition: transform .8s cubic-bezier(.2, 1.4, .4, 1); }
+.bfx-intro.dark.full .bd-beam.r { transform: rotate(27deg); transition: transform .8s cubic-bezier(.2, 1.4, .4, 1); }
+.bd-floor { position: absolute; left: 50%; bottom: 9vh; width: min(100vh, 110vw); height: 18vh; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--boss) 75%, #fff), transparent); opacity: 0; }
+.bfx-intro.dark.lit .bd-floor { opacity: .6; }
+.bd-boss { position: absolute; left: 50%; bottom: 13vh; width: min(66vh, 84vw); aspect-ratio: 1; transform: translate(-50%, 40%) scale(.9); opacity: 0; }
+/* a shadow until the lights come on; it holds still while it is one (a filtered moving drawing is redrawn every frame) */
+.bfx-intro.dark:not(.lit) .bd-boss .boss-art { filter: brightness(0); }
+.bfx-intro.dark:not(.full) .bd-boss * { animation: none !important; }
+.bfx-intro.dark.on .bd-boss { transform: translate(-50%, 0); opacity: 1; transition: transform 1.5s cubic-bezier(.2, .8, .3, 1), opacity .9s .25s; }
+.bfx-intro.dark.full .bd-boss { transform: translate(-50%, 0) scale(1.12); transform-origin: 50% 100%; transition: transform .5s cubic-bezier(.15, 2, .4, 1); }
+.bfx-intro.dark.name .bd-boss { transform: translate(-50%, -9vh) scale(.98); transition: transform .6s cubic-bezier(.2, 1, .3, 1); }
+.bd-dust { position: absolute; inset: 0; pointer-events: none; }
+.bd-dust i { position: absolute; left: var(--x); bottom: -4vh; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; box-shadow: 0 0 8px 2px var(--boss); opacity: 0; }
+.bfx-intro.dark.full .bd-dust i { animation: bd-dust 6s linear var(--d) infinite; }
+@keyframes bd-dust { 0% { transform: none; opacity: 0; } 15% { opacity: .8; } 100% { transform: translate(3vw, -108vh); opacity: 0; } }
+.bd-title { position: absolute; left: 0; right: 0; bottom: 12vh; padding: 0 3vw; text-align: center; }
+.bd-title b { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .34em; font: 900 clamp(2.2rem, min(9.4vw, 112vw / var(--len)), 8.4rem)/.98 var(--intro-head); text-transform: uppercase; }
+.bd-title span { display: inline-flex; white-space: nowrap; }
+.bd-title i { font-style: normal; transform: translateY(-70vh) scale(1, 2.2); opacity: 0; text-shadow: 0 0 30px var(--boss), 0 7px 0 #07040d; }
+.bfx-intro.dark.name .bd-title i { transform: none; opacity: 1; transition: transform .38s cubic-bezier(.25, 1.55, .45, 1) calc(var(--n) * 42ms), opacity .12s calc(var(--n) * 42ms); }
+.bd-title em { display: block; margin-top: 10px; font: italic 800 clamp(.95rem, 2.1vw, 1.5rem) var(--intro-body); text-shadow: 0 2px 8px #000; opacity: 0; }
+.bfx-intro.dark.name .bd-title em { opacity: 1; transition: opacity .5s .9s; }
+.bd-bar { position: absolute; z-index: 3; left: 0; right: 0; height: 9.5vh; display: grid; place-items: center; box-sizing: border-box; padding: 0 5vw; background: #000; text-align: center; }
+.bd-bar.top { top: 0; transform: translateY(-100%); }
+.bd-bar.bottom { bottom: 0; transform: translateY(100%); }
+.bfx-intro.dark.on .bd-bar { transform: none; transition: transform .7s cubic-bezier(.2, .9, .3, 1); }
+.bd-bar span { font: 700 clamp(.72rem, 1.35vw, 1.02rem)/1.35 var(--intro-body); color: #cfc6e4; opacity: 0; }
+.bd-bar.top span { font-weight: 900; font-size: clamp(.85rem, 1.6vw, 1.15rem); color: #ffd23f; }
+.bfx-intro.dark.full .bd-bar span { opacity: 1; transition: opacity .6s .4s; }
+.bfx-intro.dark.shut .bd-bar { height: 50.5vh; transition: height .24s cubic-bezier(.7, 0, 1, .7); }
+.bfx-intro.dark.shut .bd-bar span { opacity: 0; transition: opacity .1s; }
+.bd-fight { position: absolute; z-index: 4; inset: 0; display: grid; place-items: center; font: 900 clamp(4.5rem, 21vw, 19rem)/1 var(--intro-head); letter-spacing: .04em; color: #fff; text-shadow: 0 0 50px var(--boss), 0 0 14px var(--boss); opacity: 0; transform: scale(1.8); pointer-events: none; }
+.bfx-intro.dark.fight .bd-fight { opacity: 1; transform: scale(1); transition: transform .22s cubic-bezier(.2, 1.8, .4, 1), opacity .08s; }
+.bfx-intro.dark.fight .bd-bar { border: 0 solid var(--boss); }
+.bfx-intro.dark.fight .bd-bar.top { border-bottom-width: 4px; }
+.bfx-intro.dark.fight .bd-bar.bottom { border-top-width: 4px; }
+
+/* ---- tall screens ---- */
+@media (max-aspect-ratio: 4 / 5) {
+    .bt-boss { right: 2vw; bottom: auto; top: 6vh; width: 96vw; }
+    .bt-scrap { left: 4vw; right: 4vw; bottom: 5vh; width: auto; padding: 22px 24px 26px; }
+    .bt-scrap b { font-size: clamp(1.7rem, 8.4vw, 3.4rem); }
+    .bd-boss { bottom: 36vh; width: 92vw; }
+    .bd-floor { bottom: 33vh; }
+    .bd-title { bottom: 17vh; }
+    .bd-title b { font-size: clamp(1.8rem, min(13.5vw, 112vw / var(--word)), 4.6rem); }
+    .bfx-intro.dark.name .bd-boss { transform: translate(-50%, 0) scale(.98); }
+}
+
+/* ---- Effects "Still" and reduce motion: the same pictures, nothing flies ---- */
+.bfx-intro.still, .bfx-intro.still * { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    .bfx-intro, .bfx-intro * { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; }
+}
+
+/* the way out wins over the states above */
+.bfx-intro.torn.out, .bfx-intro.dark.out { opacity: 0; transition: opacity .3s; }

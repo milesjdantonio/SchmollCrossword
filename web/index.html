@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en" data-world="paper" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Schmoll Crossword</title>
+    <!-- what search results and link previews (messages, social posts) show for the site -->
+    <meta name="description" content="Free Mini Crosswords &amp; A Campaign">
+    <meta name="theme-color" content="#2b2b33">
+    <link rel="canonical" href="https://schmollcrossword.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Schmoll Crossword">
+    <meta property="og:url" content="https://schmollcrossword.com/">
+    <meta property="og:title" content="Schmoll Crossword">
+    <meta property="og:description" content="Free Mini Crosswords &amp; A Campaign">
+    <meta property="og:image" content="https://schmollcrossword.com/preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Schmoll Crossword: Free Mini Crosswords &amp; A Campaign">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Schmoll Crossword">
+    <meta name="twitter:description" content="Free mini crosswords every day, in 15 worlds, with a campaign of boss fights.">
+    <meta name="twitter:image" content="https://schmollcrossword.com/preview.png">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2b33'/%3E%3Crect x='3' y='3' width='12' height='12' rx='2' fill='%23fffdf7'/%3E%3Crect x='17' y='3' width='12' height='12' rx='2' fill='%23fffdf7'/%3E%3Crect x='17' y='17' width='12' height='12' rx='2' fill='%23fffdf7'/%3E%3Ctext x='9' y='13' font-size='10' text-anchor='middle' font-family='sans-serif' font-weight='700'%3ES%3C/text%3E%3Ctext x='23' y='13' font-size='10' text-anchor='middle' font-family='sans-serif' font-weight='700'%3EC%3C/text%3E%3Ctext x='23' y='27' font-size='10' text-anchor='middle' font-family='sans-serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
+    <!-- Fonts (all SIL Open Font License, free to use on websites; see NOTICE.md):
+         Nunito, Caveat, Patrick Hand (Notebook) · Orbitron, Exo 2 (Space) · Fredoka (Garden) · Press Start 2P, VT323 (Arcade) -->
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/stats.css">
+    <link rel="stylesheet" href="css/maker.css">
+    <link rel="stylesheet" href="css/worlds.css">
+    <link rel="stylesheet" href="css/campaign.css">
+    <link rel="stylesheet" href="css/boss-intro.css">
+    <link rel="stylesheet" href="css/lairs.css">
+    <link rel="stylesheet" href="css/overdrive.css">
+    <link rel="stylesheet" href="css/hero.css">
+    <link rel="stylesheet" href="css/quests.css">
+    <link rel="stylesheet" href="css/cosmetics.css">
+    <link rel="stylesheet" href="css/boss-looks.css">
+    <link rel="stylesheet" href="css/living-boards.css">
+    <link rel="stylesheet" href="css/play.css">
+    <link rel="prefetch" as="script" href="js/travel.js" data-lazy="travel">
+    <link rel="prefetch" as="script" href="js/story.js" data-lazy="story">
+    <link rel="prefetch" as="script" href="js/heist.js" data-lazy="heist">
+    <link rel="stylesheet" href="css/travel.css">
+    <link rel="stylesheet" href="css/story.css">
+    <link rel="stylesheet" href="css/corruption.css">
+    <link rel="stylesheet" href="css/howto.css">
+    <link rel="stylesheet" href="css/credits.css">
+    <link rel="stylesheet" href="css/legal.css">
+    <link rel="stylesheet" href="css/account.css">
+    <script src="js/boot.js"></script>
+    <script src="js/perf.js"></script>
+</head>
+<body>
+    <!-- the world's animated background (worlds.js) -->
+    <canvas id="world-bg" aria-hidden="true"></canvas>
+    <div class="crt" aria-hidden="true"></div>
+
+    <div id="app">
+        <button type="button" class="afk-btn" id="afk-btn" aria-pressed="false" title="Sit back and watch the world, with its music" hidden>AFK</button>
+        <header class="top-bar">
+            <a class="logo" href="#" aria-label="Schmoll Crossword, home">
+                <span class="logo-mark" aria-hidden="true"><i>S</i><i>C</i><i class="b"></i><i>R</i></span>
+                <span class="logo-text">Schmoll<span> Crossword</span></span>
+            </a>
+            <!-- the screens and, right after Settings, the three quick buttons: one pill (on phones the buttons sit by the logo) -->
+            <div class="bar-group">
+                <nav class="modes" aria-label="Screens">
+                    <a href="#" data-view="home">Home</a>
+                    <a href="#campaign" data-view="campaign">Campaign</a>
+                    <a href="#daily" data-view="daily">Daily</a>
+                    <a href="#builder" data-view="builder">Builder</a>
+                    <a href="#settings" data-view="settings">Settings</a>
+                </nav>
+                <div class="tools">
+                    <button type="button" class="tool" id="howto-btn" title="How to Play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path class="dot" d="M12 17.2v.1"/></svg><span class="sr">How to Play</span></button>
+                    <button type="button" class="tool" id="world-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="world-pop"><span class="wt-icon" aria-hidden="true"><i class="gi gi-globe" aria-hidden="true"></i></span><span class="sr">Change world</span></button>
+                    <button type="button" class="tool" id="sound-toggle" title="Sound" aria-haspopup="true" aria-expanded="false" aria-controls="sound-pop"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M4 9h4l5-4v14l-5-4H4z"/><path class="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg><span class="sr">Sound</span></button>
+                </div>
+            </div>
+            <!-- your account: its own card beside the pill, your icon on your banner (the game's logo until you have others) -->
+            <!-- and the arrow beside it: your stats, the Daily Archive and the Collection -->
+            <div class="me-group">
+                <a class="me-card" id="account-btn" href="#account" title="Sign In">
+                    <span class="me-banner" aria-hidden="true"></span>
+                    <span class="me-icon" aria-hidden="true"><span class="logo-mark"><i>S</i><i>C</i><i class="b"></i><i>R</i></span></span>
+                    <b class="me-name">Sign In</b>
+                </a>
+                <button type="button" class="me-more" id="me-more" aria-haspopup="true" aria-expanded="false" aria-controls="me-pop" title="Stats, Leaderboard, Daily Archive and Collection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg><span class="sr">Stats, Leaderboard, Daily Archive and Collection</span></button>
+            </div>
+            <nav class="me-pop" id="me-pop" aria-label="Yours" hidden>
+                <a href="#stats" data-view="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-12"/></svg><b>Stats</b></a>
+                <a href="#leaderboard" data-view="leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg><b>Leaderboard</b></a>
+                <a href="#archive" data-view="archive"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><b>Daily Archive</b></a>
+                <button type="button" id="me-collection"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><path d="M16.8 12.8l1.3 2.7 3 .4-2.2 2.1.6 3-2.7-1.5-2.7 1.5.6-3-2.2-2.1 3-.4z"/></svg><b>Collection</b></button>
+            </nav>
+            <div class="world-pop" id="world-pop" hidden>
+                <div class="world-pop-head">
+                    <b>Pick a World</b>
+                    <div class="pop-mode" role="group" aria-label="Light or dark mode">
+                        <button type="button" data-mode="light"><i class="gi gi-sun" aria-hidden="true"></i> Light</button>
+                        <button type="button" data-mode="dark"><i class="gi gi-moon" aria-hidden="true"></i> Dark</button>
+                    </div>
+                </div>
+                <div class="world-pop-cards" id="world-pop-cards"></div>
+            </div>
+            <!-- every sound option (the same ones as Settings > Sound, built by app.js) -->
+            <div class="sound-pop" id="sound-pop" role="dialog" aria-label="Sound" hidden>
+                <div class="sound-controls" id="sound-pop-controls"></div>
+            </div>
+        </header>
+
+        <main>
+            <!-- ======================== HOME ======================== -->
+            <section id="home-view" class="screen" hidden>
+                <header class="home-title">
+                    <h1 class="hero-title"><span id="greeting"></span><span id="hello-fact"></span></h1>
+                    <p class="today-date" id="today-date"></p>
+                </header>
+                <div class="home-grid">
+                    <article class="card campaign-card">
+                        <header class="card-head"><h2>Campaign</h2></header>
+                        <div class="home-campaign" id="home-campaign"></div>
+                    </article>
+                    <article class="card daily-card">
+                        <header class="card-head"><h2>Daily</h2><p class="countdown" id="countdown"></p></header>
+                        <div class="daily-chips">
+                            <a class="daily-chip" href="#daily" data-difficulty="easy"><span class="chip-text"><span class="chip-name">Easy</span><span class="chip-size">5&times;5</span></span><span class="chip-state">Play</span></a>
+                            <a class="daily-chip" href="#daily" data-difficulty="medium"><span class="chip-text"><span class="chip-name">Medium</span><span class="chip-size">5&times;5</span></span><span class="chip-state">Play</span></a>
+                            <a class="daily-chip" href="#daily" data-difficulty="hard"><span class="chip-text"><span class="chip-name">Hard</span><span class="chip-size">5&times;5</span></span><span class="chip-state">Play</span></a>
+                            <a class="daily-chip challenge" href="#daily" data-difficulty="challenge"><span class="chip-text"><span class="chip-name">Challenge</span><span class="chip-size">6&times;6 to 9&times;9</span></span><span class="chip-state">Play</span></a>
+                            <button type="button" class="boss-chip" id="home-daily-boss" aria-label="Today's boss"><span class="bchip-art" aria-hidden="true"></span><span class="bchip-text"><span class="chip-name">Today's Boss</span><span class="chip-sub"></span></span><span class="chip-state">Fight</span></button>
+                        </div>
+                        <p class="card-status" id="daily-status" hidden></p>
+                    </article>
+                    <article class="card streak-card">
+                        <header class="card-head"><h2>Your Streak</h2><a class="kicker link" href="#stats">All Stats</a></header>
+                        <div class="streak-fig" id="home-streak"></div>
+                        <div class="week" id="home-week" aria-label="This week"></div>
+                        <div class="home-ach" id="home-ach"></div>
+                    </article>
+                    <article class="card quests-card" id="home-quests" aria-label="Quests"></article>
+                    <article class="card leader-card">
+                        <header class="card-head"><h2>Leaderboard</h2><span class="kicker" id="home-lb-count"></span></header>
+                        <div id="home-leaderboard"></div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ======================== BUILDER ======================== -->
+            <section id="make-view" class="screen" hidden>
+                <header class="home-title arc-title">
+                    <div>
+                        <h1 class="hero-title">Builder</h1>
+                    </div>
+                </header>
+                <div class="mk" id="maker"></div>
+            </section>
+
+            <!-- ======================== DAILY ARCHIVE ======================== -->
+            <section id="archive-view" class="screen" hidden>
+                <header class="home-title arc-title">
+                    <a class="arc-back" href="#" aria-label="Back to Home"></a>
+                    <div>
+                        <h1 class="hero-title">Daily Archive</h1>
+                        <p class="today-date" id="arc-summary">Practice: No Points or Streak</p>
+                    </div>
+                </header>
+                <p class="status" id="arc-status" hidden></p>
+                <div class="arc-grid" id="arc-grid" hidden>
+                    <article class="card arc-cal-card">
+                        <header class="arc-month">
+                            <button type="button" class="arc-step" id="arc-prev" aria-label="Earlier month"></button>
+                            <h2 id="arc-month" aria-live="polite"></h2>
+                            <button type="button" class="arc-step" id="arc-next" aria-label="Later month"></button>
+                        </header>
+                        <div class="arc-dow" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+                        <div class="arc-cal" id="arc-cal" role="grid" aria-label="Days"></div>
+                        <div class="arc-key" aria-hidden="true"><span><i class="k-easy"></i>Easy</span><span><i class="k-medium"></i>Medium</span><span><i class="k-hard"></i>Hard</span><span><i class="k-challenge"></i>Challenge</span></div>
+                    </article>
+                    <article class="card arc-day-card" id="arc-day" aria-live="polite">
+                        <header class="card-head"><h2 id="arc-day-title"></h2><span class="kicker" id="arc-day-count"></span></header>
+                        <div class="daily-chips" id="arc-chips"></div>
+                        <div class="arc-actions">
+                            <button type="button" class="btn" id="arc-random">Surprise Me</button>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ======================== GAME ======================== -->
+            <section id="game-view" class="screen" hidden>
+                <div class="game-head">
+                    <button type="button" class="ps-exit" id="game-exit" aria-label="Leave the puzzle"></button>
+                    <div class="game-titles">
+                        <h1 id="game-title">Daily Puzzle</h1>
+                        <p class="subtitle" id="game-subtitle"></p>
+                    </div>
+                    <nav class="difficulty" aria-label="Difficulty">
+                        <button type="button" data-difficulty="easy">Easy</button>
+                        <button type="button" data-difficulty="medium">Medium</button>
+                        <button type="button" data-difficulty="hard">Hard</button>
+                        <button type="button" class="challenge-btn" data-difficulty="challenge" title="A bigger grid, 6&times;6 to 9&times;9, with longer words and more points"><span aria-hidden="true"><i class="gi gi-star" aria-hidden="true"></i></span> Challenge</button>
+                        <button type="button" class="boss-mode-btn" id="boss-mode" hidden title="Race today's boss">Boss</button>
+                    </nav>
+                </div>
+
+                <p id="status" class="status"></p>
+
+                <div class="puzzle" id="puzzle" hidden>
+                    <div class="board-area">
+                        <div class="hud-row">
+                            <div class="timer-wrap" title="Time and progress">
+                                <svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-bg" cx="20" cy="20" r="16"/><circle id="progress-ring" class="ring-fg" cx="20" cy="20" r="16" pathLength="100"/></svg>
+                                <span class="timer" id="timer" aria-label="Time">0:00</span>
+                                <span class="pct" id="progress-pct">0%</span>
+                            </div>
+                            <span class="mistake-chip" id="mistake-chip" hidden></span>
+                            <span class="time-bonus" id="time-bonus" hidden><small>Time Bonus</small><b id="time-bonus-pts">+90</b><span id="time-bonus-left">1:00</span></span>
+                            <span class="flow-chip" id="flow-chip" hidden></span>
+                            <span class="points-today" id="points-today"></span>
+                            <button type="button" class="tool-btn" id="pencil-btn" aria-pressed="false" title="Pencil: letters you aren't sure of (or hold Shift while typing)"><span class="tool-label">Pencil</span></button>
+                            <div class="world-hud" id="world-hud"></div>
+                        </div>
+                        <div class="result-banner" id="result-banner" hidden></div>
+                        <div class="clue-bar-row">
+                            <button type="button" class="clue-step" data-step="-1" aria-label="Previous clue">&lsaquo;</button>
+                            <div class="clue-bar" id="clue-bar" title="Click to switch Across / Down"></div>
+                            <button type="button" class="clue-step" data-step="1" aria-label="Next clue">&rsaquo;</button>
+                        </div>
+                        <div class="board-wrap"><div class="board" id="board" aria-label="Crossword grid"></div></div>
+                        <div class="helpers" id="helpers">
+                            <div class="helper-row">
+                                <span class="helper-label">Check</span>
+                                <button type="button" data-action="check" data-scope="square">Square</button>
+                                <button type="button" data-action="check" data-scope="word">Word</button>
+                                <button type="button" data-action="check" data-scope="puzzle">Puzzle</button>
+                            </div>
+                            <div class="helper-row">
+                                <span class="helper-label">Reveal</span>
+                                <button type="button" data-action="reveal" data-scope="square">Square</button>
+                                <button type="button" data-action="reveal" data-scope="word">Word</button>
+                                <button type="button" data-action="reveal" data-scope="puzzle">Puzzle</button>
+                            </div>
+                            <button type="button" class="report-btn" id="report-btn">Report a Problem</button>
+                        </div>
+                    </div>
+                    <section class="clues">
+                        <div class="clue-col"><h2><span>Across</span></h2><ol id="across-clues"></ol></div>
+                        <div class="clue-col"><h2><span>Down</span></h2><ol id="down-clues"></ol></div>
+                    </section>
+                    <div class="keyboard" id="keyboard" aria-label="Keyboard">
+                        <div class="key-row"></div><div class="key-row"></div><div class="key-row"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================== CAMPAIGN (one world at a time: a floating island with its road of five stops, and its page of the Everbook) ======================== -->
+            <section id="campaign-view" class="screen cm-page" hidden>
+                <div class="ws-veil" aria-hidden="true"></div>
+                <header class="ws-bar">
+                    <button type="button" class="dk-atlas-btn" id="cm-atlas" title="Every World (M)">Return to Atlas</button>
+                    <div class="ws-title">
+                        <h1 id="cm-name">Campaign</h1>
+                        <p id="cm-where"></p>
+                    </div>
+                    <div class="ws-status">
+                        <span class="ws-chip" id="cm-total" title="Campaign stars"></span>
+                        <span class="ws-chip" id="cm-coins" title="Coins"></span>
+                        <button type="button" class="dk-book-btn" id="cm-book" aria-haspopup="dialog">Everbook</button>
+                    </div>
+                </header>
+                <div class="ws-main">
+                    <section class="ws-stage" id="cm-stage" aria-label="Levels">
+                        <div class="ws-sky" id="cm-sky"></div>
+                        <div class="ws-isle" id="cm-isle">
+                            <div class="ws-plane" id="cm-plane">
+                                <div class="ws-slab" id="cm-slab" aria-hidden="true"></div>
+                                <svg class="ws-road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                                    <path class="ws-road-bed" id="cm-road-bed"/>
+                                    <path class="ws-road-ahead" id="cm-road-ahead"/>
+                                    <path class="ws-road-done" id="cm-road-done"/>
+                                    <path class="ws-road-flow" id="cm-road-flow"/>
+                                </svg>
+                                <div class="ws-props" id="cm-props" aria-hidden="true"></div>
+                                <div class="ws-stops" id="cm-stops"></div>
+                                <div class="ws-stops ws-hero-layer" id="cm-hero-layer" aria-hidden="true"></div>
+                            </div>
+                        </div>
+                        <button type="button" class="ws-edge prev" id="cm-prev" hidden></button>
+                        <button type="button" class="ws-edge next" id="cm-next" hidden></button>
+                        <div class="ws-locked" id="cm-locked" hidden></div>
+                        <p class="ws-medal" id="cm-medal" hidden></p>
+                        <p class="status ws-loading" id="cm-loading"><span class="spinner" aria-hidden="true"></span>Loading the map&hellip;</p>
+                    </section>
+                    <aside class="ws-panel dk-page" id="cm-detail" aria-label="Level"></aside>
+                </div>
+            </section>
+
+            <!-- ======================== ACCOUNT ======================== -->
+            <section id="account-view" class="screen" hidden>
+                <article class="card account-card" id="account-card" aria-live="polite"></article>
+                <article class="card account-card friends-card" id="friends-card"></article>
+            </section>
+
+            <!-- ======================== STATS ======================== -->
+            <section id="stats-view" class="screen" hidden></section>   <!-- built by js/stats.js -->
+
+            <!-- ======================== LEADERBOARD ======================== -->
+            <section id="leaderboard-view" class="screen" hidden></section>   <!-- built by features/leaderboard/LeaderboardPage.tsx -->
+
+            <!-- ======================== SETTINGS ======================== -->
+            <section id="settings-view" class="screen" hidden>
+                <div class="page-head"><h1>Settings</h1></div>
+                <form class="settings" id="settings-form">
+                    <fieldset class="card wide">
+                        <legend>World</legend>
+                        <div class="world-cards" id="world-cards"></div>
+                    </fieldset>
+                    <fieldset class="card">
+                        <legend>Mode</legend>
+                        <div class="options">
+                            <label class="opt"><input type="radio" name="theme" value="light"><span><i class="gi gi-sun" aria-hidden="true"></i> Light</span></label>
+                            <label class="opt"><input type="radio" name="theme" value="dark"><span><i class="gi gi-moon" aria-hidden="true"></i> Dark</span></label>
+                        </div>
+                        <p class="hint" id="mode-note">This world is always dark.</p>
+                    </fieldset>
+                    <fieldset class="card" id="zoom-card" hidden>
+                        <legend>Zoom</legend>
+                        <div class="range snd-row zoom-row"><span class="snd-label">Page Size</span><output id="zoom-out">100%</output>
+                            <div class="snd-line"><input type="range" name="zoom" min="60" max="140" step="1" list="zoom-marks" aria-label="Zoom"><datalist id="zoom-marks"><option value="100"></option></datalist></div></div>
+                        <button type="button" class="btn small" id="zoom-reset">Reset</button>
+                    </fieldset>
+                    <fieldset class="card">
+                        <legend>Sound</legend>
+                        <div class="sound-controls" id="sound-controls"></div>
+                    </fieldset>
+                    <fieldset class="card">
+                        <legend>Effects</legend>
+                        <div class="options">
+                            <label class="opt"><input type="radio" name="effects" value="full"><span>Full</span></label>
+                            <label class="opt"><input type="radio" name="effects" value="lite"><span>Lite</span></label>
+                            <label class="opt"><input type="radio" name="effects" value="still"><span>Still</span></label>
+                        </div>
+                        <div class="options col">
+                            <label class="switch"><input type="checkbox" name="intro"><span class="track"></span>Play Intro on Open</label>
+                            <label class="switch"><input type="checkbox" name="showTimer"><span class="track"></span>Show Timer</label>
+                        </div>
+                        <button type="button" class="btn small" id="replay-intro">Replay Intro</button>
+                    </fieldset>
+                    <fieldset class="card">
+                        <legend>Accessibility</legend>
+                        <span class="snd-label">Text Size</span>
+                        <div class="options">
+                            <label class="opt"><input type="radio" name="textSize" value="normal"><span>Normal</span></label>
+                            <label class="opt"><input type="radio" name="textSize" value="large"><span>Large</span></label>
+                            <label class="opt"><input type="radio" name="textSize" value="larger"><span>Larger</span></label>
+                        </div>
+                        <div class="options col">
+                            <label class="switch"><input type="checkbox" name="mistakes"><span class="track"></span>Mistake Counter</label>
+                        </div>
+                    </fieldset>
+                    <fieldset class="card keys-card">
+                        <legend>Keys</legend>
+                        <div class="key-binds" id="key-binds"></div>
+                        <p class="hint" id="key-hint" aria-live="polite">Tab and the arrow keys always work.</p>
+                        <button type="button" class="btn small" id="keys-reset">Reset</button>
+                    </fieldset>
+                    <fieldset class="card">
+                        <legend>Default Difficulty</legend>
+                        <div class="options">
+                            <label class="opt"><input type="radio" name="difficulty" value="easy"><span>Easy</span></label>
+                            <label class="opt"><input type="radio" name="difficulty" value="medium"><span>Medium</span></label>
+                            <label class="opt"><input type="radio" name="difficulty" value="hard"><span>Hard</span></label>
+                        </div>
+                    </fieldset>
+                    <fieldset class="card help-legal">
+                        <legend>Help &amp; Legal</legend>
+                        <div class="hl-buttons">
+                            <button type="button" class="btn" data-open="credits">Credits</button>
+                            <button type="button" class="btn" data-open="faq">FAQ</button>
+                            <button type="button" class="btn" data-open="privacy">Privacy</button>
+                            <button type="button" class="btn" data-open="terms">Terms</button>
+                            <button type="button" class="btn" data-open="changelog">Changelog</button>
+                        </div>
+                    </fieldset>
+                    <fieldset class="card about" id="about">
+                        <legend>About</legend>
+                        <p><b>Schmoll Crossword</b> is free, with no ads. Five new puzzles every day: Easy, Medium, Hard, a bigger Challenge and a Boss.</p>
+                        <dl class="credits">
+                            <dt>Code</dt>
+                            <dd>&copy; Miles D'Antonio. MIT License: anyone may reuse it as long as the copyright notice stays.
+                                <a href="https://github.com/milesjdantonio/SchmollCrossword" target="_blank" rel="noopener">Source code on GitHub</a></dd>
+                            <dt>Word list</dt>
+                            <dd>Built from <a href="http://wordlist.aspell.net/" target="_blank" rel="noopener">SCOWL</a> by Kevin Atkinson and
+                                <a href="https://www.spreadthewordlist.com/" target="_blank" rel="noopener">Spread the Word(list)</a> by Brooke Husic and
+                                Enrique Henestroza Anguiano. Adapted (only words in both lists, filtered by difficulty) and shared under
+                                <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>,
+                                and so are the puzzles and clues made from it, which is why the game stays non-commercial.</dd>
+                            <dt>Clues</dt>
+                            <dd>Assisted by Claude, an AI model made by Anthropic, and checked by the game.
+                                Spot a bad one? <button type="button" class="link-btn" id="about-report">Report a problem</button> (or use the link under any puzzle).</dd>
+                            <dt>Fonts</dt>
+                            <dd>Nunito, Caveat, Patrick Hand, Orbitron, Exo 2, Fredoka, Press Start 2P, VT323, Quicksand, Patua One, Baloo 2, Lilita One, IM Fell English SC, Courier Prime, Bungee, Comfortaa, Rye, Russo One, Share Tech Mono, Shrikhand, Pacifico and Josefin Sans,
+                                originally from <a href="https://fonts.google.com/" target="_blank" rel="noopener">Google Fonts</a> and served from this site, under the SIL Open Font License.</dd>
+                            <dt>Sounds &amp; Music</dt>
+                            <dd>Sound effects by <a href="https://kenney.nl/" target="_blank" rel="noopener">Kenney</a>; each boss's music, and every campaign level's own song, by artists on
+                                <a href="https://opengameart.org/" target="_blank" rel="noopener">OpenGameArt</a> (vitalezzz, nene, Umplix, HydroGene, Emma_MA, MintoDog, Spring Spring, Zane Little Music, Bobjt, glitchart, Kistol, Pro Sensory, Tozan, cynicmusic, congusbongus and more), plus music composed for the game by Claude with the GeneralUser GS SoundFont (the story, the win and losing music, the Sphinx's second song and the Phantom Librarian's two songs). Almost all public domain (CC0); some songs, including those by Kevin MacLeod (incompetech.com) and Matthew Pablo, are under licenses that need credit. Every track and author is in the Credits (Help &amp; Legal, above).</dd>
+                            <dt>Art &amp; Sound</dt>
+                            <dd>Every scene and animation is drawn in code for this game, and most sounds are made live in code.</dd>
+                        </dl>
+                    </fieldset>
+                    <fieldset class="card danger-zone">
+                        <legend>Reset</legend>
+                        <div class="hl-buttons">
+                            <button type="button" class="btn danger" id="reset-leaderboard">Erase Leaderboard Data</button>
+                            <button type="button" class="btn danger" id="reset-campaign">Erase Campaign Data</button>
+                            <button type="button" class="btn danger" id="reset-data">Erase All Data</button>
+                        </div>
+                        <p class="hint">This can't be undone.</p>
+                    </fieldset>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- title cards, the results screen, popups (above the page) -->
+    <div id="overlay"></div>
+    <!-- the start-up intro -->
+    <div id="intro" class="intro" hidden></div>
+
+    <script src="js/glyphs.js"></script>
+    <script src="js/util.js"></script>
+    <script src="js/score.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/fx.js"></script>
+    <script src="js/anim.js"></script>
+    <script src="js/worlds.js"></script>
+    <script src="js/worlds/classic.js"></script>
+    <script src="js/worlds/paper-scene.js"></script>
+    <script src="js/worlds/paper.js"></script>
+    <script src="js/worlds/space.js"></script>
+    <script src="js/worlds/garden-scene.js"></script>
+    <script src="js/worlds/garden.js"></script>
+    <script src="js/worlds/arcade-scene.js"></script>
+    <script src="js/worlds/overdrive-scene.js"></script>
+    <script src="js/worlds/arcade.js"></script>
+    <script src="js/worlds/snow-scene.js"></script>
+    <script src="js/worlds/snow.js"></script>
+    <script src="js/worlds/squirrel-scene.js"></script>
+    <script src="js/worlds/squirrel.js"></script>
+    <script src="js/worlds/ocean-scene.js"></script>
+    <script src="js/worlds/ocean.js"></script>
+    <script src="js/worlds/candy-scene.js"></script>
+    <script src="js/worlds/candy.js"></script>
+    <script src="js/worlds/library-scene.js"></script>
+    <script src="js/worlds/library.js"></script>
+    <script src="js/worlds/volcano-scene.js"></script>
+    <script src="js/worlds/volcano.js"></script>
+    <script src="js/worlds/sky-scene.js"></script>
+    <script src="js/worlds/sky.js"></script>
+    <script src="js/worlds/desert-scene.js"></script>
+    <script src="js/worlds/desert.js"></script>
+    <script src="js/worlds/robot-scene.js"></script>
+    <script src="js/worlds/robot.js"></script>
+    <script src="js/worlds/carnival-scene.js"></script>
+    <script src="js/worlds/carnival.js"></script>
+    <script src="js/worlds/rain-scene.js"></script>
+    <script src="js/worlds/rain.js"></script>
+    <script src="js/worlds/rift.js"></script>
+    <script src="js/worlds/secret-scenes-a.js"></script>
+    <script src="js/worlds/secret-scenes-b.js"></script>
+    <script src="js/worlds/secret-companions.js"></script>
+    <script src="js/worlds/secret-wins.js"></script>
+    <script src="js/worlds/secret-worlds.js"></script>
+    <script src="js/worlds/overdrive.js"></script>
+    <script src="js/companions.js"></script>
+    <script src="js/mascot.js"></script>
+    <script src="js/achievements.js"></script>
+    <script src="js/leaderboard.js"></script>
+    <script src="js/friends.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/chaos-art.js"></script>
+    <script src="js/cover-art.js"></script>
+    <script src="js/chaos.js"></script>
+    <script src="js/lairs.js"></script>
+    <script src="js/lairs-a.js"></script>
+    <script src="js/lairs-b.js"></script>
+    <script src="js/lairs-c.js"></script>
+    <script src="js/lairs-d.js"></script>
+    <script src="js/bosses.js"></script>
+    <script src="js/boss-pace.js"></script>
+    <script src="js/hero.js"></script>
+    <script src="js/boss-looks.js"></script>
+    <script src="js/mate-looks.js"></script>
+    <script src="js/board-shows.js"></script>
+    <script src="js/trail-acts.js"></script>
+    <script src="js/icon-acts.js"></script>
+    <script src="js/cosmetics.js"></script>
+    <script src="js/collection.js"></script>
+    <script src="js/boxes.js"></script>
+    <script src="js/quests.js"></script>
+    <script src="js/powers.js"></script>
+    <script src="js/spells.js"></script>
+    <script src="js/spells-abilities.js"></script>
+    <script src="js/spells-moves.js"></script>
+    <script src="js/spells-machines.js"></script>
+    <script src="js/spells-secret.js"></script>
+    <script src="js/corruption.js"></script>
+    <script src="js/corruption-rift.js"></script>
+    <script src="js/corruption-dunes.js"></script>
+    <script src="js/corruption-hollow.js"></script>
+    <script src="js/corruption-atlantis.js"></script>
+    <script src="js/corruption-cave.js"></script>
+    <script src="js/corruption-overdrive.js"></script>
+    <script src="js/atlas.js"></script>
+    <script src="js/atlas-paint.js"></script>
+    <script src="js/isle-paint.js"></script>
+    <script src="js/atlas-map.js"></script>
+    <script src="js/campaign.js"></script>
+    <script src="js/journey.js"></script>
+    <script src="js/howto.js"></script>
+    <script src="js/credits.js"></script>
+    <script src="js/changelog.js"></script>
+    <script src="js/legal.js"></script>
+    <script src="js/archive.js"></script>
+    <script src="js/challenge.js"></script>
+    <script src="js/maker.js"></script>
+    <script src="js/account.js"></script>
+    <script src="js/stats.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/afk.js"></script>
+</body>
+</html>

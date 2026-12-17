@@ -1,0 +1,35 @@
+/* The ultimate's demo page. The board and screen are the game's own styles; this is only the show over them and the
+   page's own controls. Nothing is animated here: GSAP moves transforms and opacity. */
+body.ult { overflow: hidden; }
+body.ult .top-bar { display: none; }
+html[data-view="game"] body.ult #game-view,
+html[data-view="game"]:not(.boss-stage):not(.in-boss) body.ult #game-view { bottom: 128px; }
+body.ult .game-head { display: flex; align-items: center; gap: 12px; }
+.ult-face { width: 56px; height: 56px; flex: none; }
+.ult-face .boss-art { width: 100%; height: 100%; }
+
+.ult-dim, .ult-boss, .ult-title, .ult-torn { position: fixed; pointer-events: none; visibility: hidden; }
+/* the graphics layer shows and hides itself */
+.ult-canvas { position: fixed; inset: 0; z-index: 62; pointer-events: none; }
+.ult-dim { inset: 0; z-index: 58; background: radial-gradient(circle at 50% 30%, rgba(60, 20, 55, .55), rgba(12, 6, 22, .86) 75%); }
+.ult-boss { z-index: 59; right: -3vw; top: 2vh; width: min(46vw, 62vh); aspect-ratio: 1; transform-origin: 60% 60%; }
+.ult-boss::before { content: ""; position: absolute; inset: -8%; background: radial-gradient(closest-side, rgba(255, 90, 140, .6), rgba(255, 90, 140, 0)); }
+.ult-boss .boss-art { position: relative; width: 100%; height: 100%; }
+.ult-title { z-index: 64; left: 12px; right: 12px; bottom: 150px; text-align: center; color: #fff; font-family: var(--font-display, "Lilita One", sans-serif); text-shadow: 0 3px 0 #5c1830, 0 0 26px rgba(255, 80, 130, .9); }
+.ult-title small { display: block; font-size: clamp(1.1rem, 3.4vw, 2.1rem); }
+.ult-title b { display: block; font-size: clamp(2.4rem, 9vw, 5.6rem); line-height: 1; }
+.ult-torn { z-index: 64; left: 0; right: 0; top: 38%; text-align: center; color: #fff; font-family: var(--font-display, "Lilita One", sans-serif); font-size: clamp(2.6rem, 10vw, 6rem); text-shadow: 0 4px 0 #1d5c38, 0 0 30px rgba(90, 255, 160, .8); }
+
+.ult-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; height: 128px; box-sizing: border-box; padding: 6px 10px; background: var(--surface-solid, #fff); color: var(--ink, #222); box-shadow: 0 -4px 14px rgba(0, 0, 0, .12); text-align: center; overflow-y: auto; }
+.ult-bar p { margin: 0 0 4px; font-size: .9rem; }
+.ult-buttons { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+.ult-buttons .btn { padding: 5px 10px; font-size: .82rem; }
+.ult-buttons label { font-size: .82rem; }
+.ult-numbers { font-size: .72rem !important; opacity: .75; }
+
+@media (max-width: 600px), (max-height: 700px) {
+    body.ult .clues { display: none; }
+    body.ult main { padding: 6px 10px; }
+    body.ult .ult-face { width: 40px; height: 40px; }
+    body.ult .board-wrap { max-width: min(92vw, 44vh); margin: 0 auto; }
+}

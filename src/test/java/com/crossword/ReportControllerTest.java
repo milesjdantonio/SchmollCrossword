@@ -26,7 +26,7 @@ class ReportControllerTest {
         Path file = folder.resolve("reports.jsonl");
         ReportController controller = new ReportController(file, "secret");
         controller.save(new ReportController.Report(202610082L, "daily", "Medium", "5A: Sound before \"Bless you!\"", "The clue says\tit's wrong\r\nhere", "snow"), "1.2.3.4", 0);
-        controller.save(new ReportController.Report(42L, "unlimited", "challenge", null, "Too hard!", null), "1.2.3.4", 1000);
+        controller.save(new ReportController.Report(42L, "campaign", "challenge", null, "Too hard!", null), "1.2.3.4", 1000);
         List<String> lines = Files.readAllLines(file);
         assertEquals(2, lines.size());
         JsonNode first = new ObjectMapper().readTree(lines.get(0));
@@ -65,5 +65,20 @@ class ReportControllerTest {
                 () -> controller.save(new ReportController.Report(1L, "daily", "easy", null, "one more", null), "same", 0));
         assertEquals(429, e.getStatusCode().value());
         assertThrows(ResponseStatusException.class, () -> controller.reports("wrong key"));
+    }
+
+    // The kind of problem is saved; a kind that says enough by itself needs no message, "other" still does
+    @Test
+    void theKindOfProblemIsSaved() throws Exception {
+        Path file = folder.resolve("kinds.jsonl");
+        ReportController controller = new ReportController(file, "k");
+        controller.save(new ReportController.Report(1L, "daily", "easy", "5A: Toss", "", null, "unclear-clue"), "a", 0);
+        controller.save(new ReportController.Report(2L, "daily", "easy", null, "The timer froze", null, null), "b", 0);
+        List<String> lines = Files.readAllLines(file);
+        assertEquals("unclear-clue", new ObjectMapper().readTree(lines.get(0)).get("category").asText());
+        assertEquals("other", new ObjectMapper().readTree(lines.get(1)).get("category").asText(), "an older page sends no kind");
+        assertThrows(ResponseStatusException.class, () -> controller.save(new ReportController.Report(3L, "daily", "easy", null, "", null, "other"), "c", 0));
+        assertThrows(ResponseStatusException.class, () -> controller.save(new ReportController.Report(3L, "daily", "easy", null, "hi", null, "<script>"), "c", 0));
+        assertEquals(2, controller.count());
     }
 }

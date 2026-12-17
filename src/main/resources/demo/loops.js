@@ -1,0 +1,33 @@
+// /demo/loops.html: the new songs (loops/new.json)
+const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+const player = src => el("audio", { controls: true, preload: "none", src });
+function row(label, src, note) {
+    const line = el("div", { className: "row" });
+    line.append(el("b", { textContent: label }), player(src), el("small", { textContent: note || "" }));
+    return line;
+}
+function songRows(box, song) {
+    const credit = song.author === "Composed for the game" ? "new, composed for the game" : song.author;
+    box.append(row(song.phase, song.src, `${song.title}, ${credit}`));
+    if (song.before) {
+        const was = row("Before", song.before.src, song.before.title);
+        was.className = "row was";
+        box.append(was);
+    }
+}
+// only one clip at a time
+document.addEventListener("play", e => { for (const a of document.querySelectorAll("audio")) if (a !== e.target) a.pause(); }, true);
+
+const fail = id => () => { document.getElementById(id).textContent = "The clips are only on the computer they were made on."; };
+
+fetch("loops/new.json").then(r => r.json()).then(page => {
+    for (const boss of page.bosses) {
+        const box = el("section");
+        box.append(el("h3", { textContent: boss.boss }));
+        for (const song of boss.songs) songRows(box, song);
+        document.getElementById("bosses").append(box);
+    }
+    const levels = el("section");
+    for (const song of page.levels) songRows(levels, song);
+    document.getElementById("levels").append(levels);
+}).catch(fail("bosses"));

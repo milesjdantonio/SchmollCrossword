@@ -1,32 +1,37 @@
 # Schmoll Crossword
 
-A free crossword game for the browser: small daily puzzles, unlimited puzzles on demand, and a campaign through sixteen
-worlds with boss fights. The puzzles are made by the game itself, and it stays free, with no ads and no accounts.
+A free crossword game for the browser: small daily puzzles and a campaign through floating island worlds with boss fights. The puzzles are made by the game itself, and it stays free, with no ads and no account needed.
 
 Inspired by daily mini crosswords such as the NYT Mini. Not affiliated with The New York Times.
 
 ## What's in it
 
 **Daily.** Five puzzles a day, the same for everyone, new at each player's midnight: Easy, Medium and Hard 5×5 grids,
-a bigger Challenge grid (6×6 up to 9×9), and the Daily Boss. Scores count toward a streak and a world leaderboard.
+a bigger Challenge grid (6×6 up to 9×9), and the Daily Boss. Scores count toward a streak, a world leaderboard and a leaderboard of just you and the friends you add.
+Every earlier day's dailies stay in the **Daily Archive**, a calendar of past puzzles to replay for practice.
+The **Puzzle of the Week** is a big 11×11 grid, new every Sunday, with a leaderboard of its own, and you can send
+any daily to a friend as a challenge: they play the same puzzle and see both results side by side.
+The **Builder** lets you draw a grid, write your own answers and clues, and share it with a link.
 
-**Unlimited.** A new Easy, Medium, Hard or Challenge puzzle whenever you want, or a race against any boss you've met.
-Ten a day per player.
-
-**Campaign.** A map of fifteen worlds, five levels each, from the Notebook to Deep Space, plus a secret sixteenth world
-that opens once the final boss falls. Every level teaches a crossword skill (fill-in-the-blanks, wordplay,
+**Campaign.** Fifteen worlds, each a floating island with five levels, from the Notebook to Deep Space, plus five
+harder secret worlds hidden along the way. The Atlas shows every island at once on a twilight sea, and the
+Everbook holds the shop, your skills, your hero and the story so far. Every level teaches a crossword skill (fill-in-the-blanks, wordplay,
 misdirection, long answers...), and every world ends in a boss: a race against a rival solving its own board, with
 moves to dodge and counter, your own abilities, items from the shop, and a story about a torn book of every word.
 Make a hero, meet each world's companion, and watch your hero travel from world to world.
 
-**Worlds.** Sixteen looks for the whole game, each with a light and a dark mode, its own animated scene, sounds,
-mascot and win animation, plus a plain Classic look.
+**Worlds.** Every campaign world is also a look for the whole game, with a light and a dark mode, its own animated
+scene, sounds, mascot and win animation, plus a plain Classic look.
 
-**Yours.** Progress, scores, streaks, stats, achievements and settings are saved in your browser. There are no
-accounts, cookies or analytics.
+**Rewards.** Daily and weekly quests, boxes, and a Collection of player icons, banners, board colors, fonts,
+highlights, win effects and typing trails, all earned by playing. Nothing is for sale.
+
+**Yours.** Progress, scores, streaks, stats, achievements and settings are saved in your browser. No account is
+needed (signing in with Google is optional, and off unless the host sets it up: see [SUPABASE.md](SUPABASE.md)), and
+there are no analytics or trackers.
 
 **Beta.** The campaign map has a Beta strip in its corner (+500 Coins, Unlock All) for testing. Set `BETA` to `false`
-in `static/js/campaign.js` to hide it.
+in `web/js/campaign.js` to hide it.
 
 ## How the puzzles are made
 
@@ -48,9 +53,10 @@ You need **Java 17 or newer** and **Maven**.
 ```bash
 mvn spring-boot:run        # then open http://localhost:8080
 mvn test                   # the test suite (the paid Claude checks only run with -Dlive=true)
+node --test "src/test/js/**/*.test.mjs"   # the browser game's scoring and achievement tests (Node 20+)
 ```
 
-New puzzles (Unlimited, and dailies past the shipped ones) need an Anthropic API key. The server reads it from the
+New puzzles (dailies past the shipped ones) need an Anthropic API key. The server reads it from the
 `ANTHROPIC_API_KEY` environment variable, or from `~/.schmoll-crossword/anthropic-api-key.txt`. Keep the key out of
 the repository. Everything that ships with the game works without one.
 
@@ -64,20 +70,34 @@ so saved puzzles, the leaderboard and reports survive restarts, and set a spendi
 | `ANTHROPIC_API_KEY` | (none) | The Claude API key, for new puzzles |
 | `PORT` | `8080` | The port the server listens on |
 | `PUZZLE_DIR` | `/data` in Docker, `puzzles` locally | Where generated puzzles, the leaderboard and reports are saved |
-| `UNLIMITED_PER_PERSON_PER_DAY` | `10` | Unlimited puzzles one player can make in 24 hours |
-| `UNLIMITED_EVERYONE_PER_DAY` | `200` | Unlimited puzzles everyone together can make in 24 hours |
-| `REPORTS_KEY` | (none) | Lets you read player reports at `/api/reports?key=...` |
+| `ADMIN_KEY` | (none) | Opens the admin page (`/admin.html`): player reports, hiding a name, switching a puzzle off |
+| `MAKE_DAILIES_AHEAD` | `0` (off) | How many days of dailies to keep made ahead (each costs a little) |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | (none) | Turn on sign-in with Google ([SUPABASE.md](SUPABASE.md)); the public (anon) key only |
+| `SPRING_MAIL_HOST`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `REPORT_EMAIL_TO` | (none) | A daily email to the developer |
+| `SHOW_DEMO` | `true` (`false` in Docker) | The local design pages at `/demo` |
 | `TZ` | `America/New_York` | The server's time zone |
+| `SITE_URL` | (the request's) | The website's public address, for share links, when the pages are served elsewhere |
+
+### As two services on Render
+
+`render.yaml` describes the other way to host it: the website as a static site (`node web-build/build.mjs` builds
+`web/` into `dist/`), and the server as a Docker web service that the site passes `/api/*` and `/r/*` on to. In Render,
+make a Blueprint from the repository and type in the values it asks for. `SITE_URL` is the website's public address,
+used by share links. If the server gets a different address than `schmoll-crossword-api.onrender.com`, change the two
+rewrite destinations.
 
 ## Project layout
 
 ```
 src/main/java/com/crossword/     the server: the generator, clues, puzzles, campaign, leaderboard and API
+web/                             the website: HTML, CSS, JavaScript, fonts and audio
+web-build/                       builds the website for a static host
+render.yaml                      the two services on Render
 src/main/resources/
-    static/                      the website: HTML, CSS, JavaScript, fonts and audio
     campaign/, daily/            puzzles made ahead of time
     words.txt and *-words.txt    the answer list and its difficulty filters
 src/test/java/com/crossword/     JUnit tests
+src/test/js/                     tests for the game's own scripts (node --test)
 ```
 
 ## Credits and licenses
@@ -90,8 +110,8 @@ Made by Miles D'Antonio, assisted by Claude (Anthropic). The music composed for 
   Enrique Henestroza Anguiano. It is also built from [SCOWL](http://wordlist.aspell.net/) by Kevin Atkinson
   (`SCOWL-Copyright.txt`). Non-commercial use only, which is why the game stays free.
 - **Music and sounds:** from [Kenney](https://kenney.nl/) and artists on [OpenGameArt](https://opengameart.org/).
-  Almost all are public domain (CC0); five boss songs are CC BY 3.0 or CC BY-SA 4.0. Every track and author is in
-  `static/audio/CREDITS.txt` and on the game's Credits page.
-- **Fonts:** SIL Open Font License, served from the site (`static/fonts/OFL/`).
+  Almost all are public domain (CC0); some songs need credit (CC BY, CC BY-SA or OGA-BY). Every track and author is in
+  `web/audio/CREDITS.txt` and on the game's Credits page.
+- **Fonts:** SIL Open Font License, served from the site (`web/fonts/OFL/`).
 
 [NOTICE.md](NOTICE.md) lists exactly which license covers which files.

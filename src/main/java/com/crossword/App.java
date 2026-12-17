@@ -78,19 +78,14 @@ public class App {
      *   easy   -> only the most common words (SCOWL levels 10-20): skips too-hard and not-easy words
      *   medium -> the everyday list: skips too-hard words
      *   hard   -> adds the less common words, but skips the extremely hard ones (very-hard-words.txt)
-     *   hard + "Allow harder words" (Unlimited only) -> everything except offensive words
      */
     static Map<Integer, List<String>> loadWordsFor(String difficulty) throws IOException {
-        return loadWordsFor(difficulty, false);
-    }
-
-    static Map<Integer, List<String>> loadWordsFor(String difficulty, boolean allowVeryHardWords) throws IOException {
         switch (difficulty) {
             case "easy":   return loadWords(true, true);
             case "medium": return loadWords(true, false);
-            case "hard":   return allowVeryHardWords ? loadWords(false, false) : loadWordsSkipping(loadWordSet("very-hard-words.txt"));
+            case "hard":   return loadWordsSkipping(loadWordSet("very-hard-words.txt"));
             // Challenge mode: the bigger grids need plenty of 6- and 7-letter words, so it uses Hard's list
-            case "challenge": return loadWordsFor("hard", false);
+            case "challenge": return loadWordsFor("hard");
             default: throw new IllegalArgumentException("difficulty must be easy, medium, hard or challenge: " + difficulty);
         }
     }
@@ -112,6 +107,7 @@ public class App {
         }
 
         Set<String> blocked = loadBlockedWords();
+        blocked.addAll(loadFamilyWords());
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
             String line;
@@ -131,6 +127,12 @@ public class App {
     // Offensive words the generator must never use (blocked-words.txt)
     static Set<String> loadBlockedWords() throws IOException {
         return loadWordSet("blocked-words.txt");
+    }
+
+    // Words that are fine in a dictionary but not as answers in a game children play: sex, nudity, drinking,
+    // crude words and playground insults (family-words.txt). Never answers at any difficulty.
+    static Set<String> loadFamilyWords() throws IOException {
+        return loadWordSet("family-words.txt");
     }
 
     // Words harder than everyday level (archaic, jargon, crossword-only). Edit too-hard-words.txt to change it.

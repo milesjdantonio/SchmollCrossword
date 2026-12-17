@@ -1,0 +1,11 @@
+import fs from "node:fs";
+import { createCanvas, loadImage } from "@napi-rs/canvas";
+const src = fs.readFileSync("C:/Users/miles/dev/SchmollCrossword-ux/web/js/journey.js", "utf8");
+const i = src.indexOf("shell: (() => {"), j = src.indexOf("})(),", i) + 4;
+const INK = "#1a1030";
+const body = eval(src.slice(i + 7, j));
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 230" width="660" height="690"><rect width="220" height="230" fill="#7fd4e8"/>${body}</svg>`;
+fs.writeFileSync("../shell.svg", svg);
+const img = await loadImage(Buffer.from(svg));
+const c = createCanvas(660, 690); c.getContext("2d").drawImage(img, 0, 0);
+fs.writeFileSync("../shell.png", c.toBuffer("image/png"));

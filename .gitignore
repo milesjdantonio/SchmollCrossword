@@ -33,3 +33,24 @@ level-music-review/
 # a zipped copy of the boss-music listening folder (over GitHub's 100 MB file limit)
 boss-music.zip
 __pycache__/
+
+# the static build (web-build/build.mjs)
+dist/
+
+# song loop previews for the /demo page (made locally; boss-music/drafts)
+src/main/resources/demo/loops/
+
+# copies of the secret bosses' songs, for listening
+docs/secret-boss-music/
+
+# the ability showcase video (too big for GitHub)
+docs/ability-video*
+
+node_modules/
+frontend/dist/
+
+# the React bundle on its way into dist/
+frontend/.islands/
+
+# Vite's dev cache
+frontend/.vite/

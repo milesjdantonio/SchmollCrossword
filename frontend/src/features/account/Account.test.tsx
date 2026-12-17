@@ -1,0 +1,81 @@
+import { act, fireEvent } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { account, startAccount } from "./Account";
+import { add, list, pretty, tidy } from "./friends";
+import { startFriends } from "./FriendsCard";
+
+const saved = new Map<string, unknown>();
+let name = "";
+vi.stubGlobal("U", {
+  store: { get: (k: string, d: unknown) => saved.get(k) ?? d, set: (k: string, v: unknown) => saved.set(k, v) },
+  view: () => "account",
+  touch: () => false,
+  ask: async () => true,
+  fetchJson: async () => ({ on: false }),
+  CONTACT: "x@example.com",
+});
+vi.stubGlobal("Sound", { play: () => {} });
+vi.stubGlobal("FX", { toast: () => {} });
+vi.stubGlobal("Legal", { open: () => {} });
+vi.stubGlobal("Collection", { look: () => ({ icon: null, banner: null }), open: () => {} });
+vi.stubGlobal("Leaderboard", {
+  NAME_MAX: 16,
+  myName: () => name,
+  hasName: () => !!name,
+  playerId: () => "player-id-0123456789",
+  setName: async (typed: string) => {
+    name = typed.trim();
+    document.dispatchEvent(new CustomEvent("schmoll:name"));
+    return name;
+  },
+  who: (row: { name: string }) => Object.assign(document.createElement("span"), { className: "lb-who", textContent: row.name }),
+});
+vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
+  const { codes } = JSON.parse(init.body) as { codes: string[] };
+  return { ok: true, json: async () => ({ code: "MMMMMMMM", friends: codes.map(code => ({ code, name: "Ada L.", today: 2, week: 5, days: 3, streak: 1 })) }) };
+});
+
+const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+
+describe("friend codes", () => {
+  it("tidies, checks and refuses your own", async () => {
+    expect(tidy(" abcd-efgh ")).toBe("ABCDEFGH");
+    expect(pretty("ABCDEFGH")).toBe("ABCD-EFGH");
+    await expect(add("abc")).rejects.toThrow("8 letters");
+    await expect(add("MMMM-MMMM")).rejects.toThrow("your own");
+    expect(list()).toEqual([]);
+  });
+});
+
+describe("the account page", () => {
+  it("saves a name, then adds and removes a friend", async () => {
+    document.body.innerHTML = '<a id="account-btn"><b class="me-name">Sign In</b></a><article id="account-card"></article><article id="friends-card"></article>';
+    startFriends();
+    startAccount();
+    await act(async () => { await account.show(); });
+    expect($(".google-btn").getAttribute("disabled")).not.toBeNull();
+    expect($("#account-card").textContent).toContain("Sign-in isn't set up yet.");
+    expect($(".look-card").children).toHaveLength(3);
+    expect($("#friends-card").textContent).toContain("Save a name above");
+
+    await act(async () => {
+      fireEvent.change($("#account-name"), { target: { value: "Miles D" } });
+      fireEvent.submit($("#account-card form"));
+    });
+    expect($(".me-name").textContent).toBe("Miles D");
+    expect($("#account-card .name-note").textContent).toContain("Saved.");
+    expect($(".fr-code").textContent).toBe("MMMM-MMMM");
+
+    await act(async () => {
+      fireEvent.change($("#friend-code"), { target: { value: "abcd-efgh" } });
+      fireEvent.submit($("#friends-card form"));
+    });
+    expect($(".fr-friend .lb-who").textContent).toBe("Ada L.");
+    expect($("#friends-card form .name-note").textContent).toBe("Added Ada L..");
+    expect($<HTMLInputElement>("#friend-code").value).toBe("");
+
+    await act(async () => { fireEvent.click($(".fr-remove")); });
+    expect(document.querySelectorAll(".fr-friend")).toHaveLength(0);
+    expect(list()).toEqual([]);
+  });
+});
