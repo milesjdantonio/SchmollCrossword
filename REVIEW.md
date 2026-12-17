@@ -793,3 +793,10 @@ Captures are in `C:\Users\miles\AppData\Local\Temp\claude\s\556118205712\scratch
 - [ ] **`showreel/` videos:** you said yes to deleting them and recording one video of just the ability changes; large and local, not done.
 - [ ] **Music and sounds:** only your ears can judge the human-made songs and the sounds listed under Remaining.
 - [ ] **Difficulty ranking:** `tools/difficulty-rank.py` matches the code except for rage (35% shorter cooldown); regenerate `docs/DIFFICULTY-RANKING.md` when you want a fresh table.
+
+## Code review since `main` (2026-12-17, by reading and searching; no build or browser)
+- Scope: `git diff origin/main...claude/frontend-rewrite` over `frontend/src` and `src/main/java` is 245 files and about 73,000 added lines, so this was a search for problems, not a line-by-line read.
+- Searched the added lines for `console.log`, `debugger`, TODO/FIXME, `.only`/`skip`, `@Disabled`, `alert(` and `printStackTrace`: **none** in shipped code (the hits were pixel-art strings and a test's attack-string list).
+- PROGRESS.md Phases 3 and 11 (zip-review leftovers) have no open boxes; every item there is marked done with what was checked. The one thing left out on purpose (serving another day's puzzle if a daily can't be made) is your call, already recorded.
+- Client address: `server.forward-headers-strategy=native` makes every limit depend on `X-Forwarded-For` through Render's rewrite; that is the unverified live check in `LAUNCH.md` part 1, check 5. Until it's confirmed, every rate limit might count the whole site as one player.
+- Not reviewed in depth: `PuzzleStore.java` (405 lines changed), `LeaderboardController.java`, `ShareController.java` (252 new lines) and `RateLimiter.java`. A second pair of eyes there is worth the time before launch.
