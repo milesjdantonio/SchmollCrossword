@@ -7,7 +7,7 @@ deleted after everything is done.
 
 **The three jobs only the user can do** are in [LAUNCH.md](LAUNCH.md), step by step: (1) the Render dashboard, (2) Supabase and
 Google sign-in (and the daily e-mail variables), (3) merging to `main`. Everything else on the plan that does not need
-the user's eyes, ears or a decision has been done and pushed to `claude/frontend-rewrite` (= `major-update` at the end).
+the user's eyes, ears or a decision has been done and pushed to `major-update` (the only branch besides `main`).
 
 **Done this round (all tests green: tsc, vitest, node, mvn):** the Leaderboard is its own page (`#leaderboard`, in the
 account menu; Stats lost its two leaderboard tabs); Standard-mode phase saves resume at the phase reached; mode menu
