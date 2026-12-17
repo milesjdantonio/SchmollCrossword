@@ -1606,11 +1606,6 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 
 /* the boss's blocks on your buttons: the Umbrella is a banner above your abilities (still
    visible); Weed Wrap covers the whole row (hidden until they wear off) */
-.ab-ward-banner { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 6px; padding: 5px 10px; border-radius: 999px; color: #fff;
-    background: linear-gradient(90deg, #2f6fbf, #4fa3e8); box-shadow: 0 0 0 2px #fff, 0 0 14px rgba(79, 163, 232, .6); animation: ab-block-in .3s cubic-bezier(.2, 1.6, .4, 1), ward-pulse 1.4s ease-in-out .3s infinite alternate; }
-.ab-ward-banner b { font: 900 .78rem var(--font-body); letter-spacing: .08em; }
-.ab-ward-banner span { font: 700 .75rem var(--font-body); opacity: .95; }
-.ab-ward-banner::before { content: ""; width: 18px; height: 12px; border-radius: 18px 18px 0 0; background: #fff; box-shadow: inset 0 -3px 0 #ff5c6c; }
 @keyframes ward-pulse { to { box-shadow: 0 0 0 2px #fff, 0 0 22px rgba(79, 163, 232, .9); } }
 .bp-ab-row, .cm-items { position: relative; }
 .ab-cover { position: absolute; inset: -4px; z-index: 6; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center;
@@ -2364,3 +2359,13 @@ html.motion-off .mode-pick, html[data-motion="still"] .mode-pick { transition: n
 .cp-sub { margin: 0; color: var(--muted, #5b5870); font-size: .9rem; }
 .cp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .cp-none { opacity: .85; }
+
+/* the boss's Umbrella: swings open in front of it; an ability bounces off with a splash */
+.ward-brolly { position: absolute; left: 50%; top: -6%; width: 78%; margin-left: -39%; z-index: 3; pointer-events: none; transform-origin: 50% 90%; animation: ward-open .55s cubic-bezier(.2, 1.4, .4, 1) both; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); }
+.ward-brolly svg { width: 100%; display: block; }
+.ward-brolly.bounce { animation: ward-bounce .5s ease-out both; }
+@keyframes ward-open { from { transform: rotate(-80deg) scale(.2, .5); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ward-bounce { 0% { transform: none; } 25% { transform: scale(1.1, .85) rotate(-8deg); } 55% { transform: scale(.95, 1.05) rotate(5deg); } 100% { transform: none; opacity: 0; } }
+.ward-orb { position: fixed; z-index: 90; pointer-events: none; font-size: 1.6rem; translate: -50% -50%; animation: ward-orb .8s ease-out both; }
+@keyframes ward-orb { to { transform: translate(var(--dx), var(--dy)) rotate(540deg) scale(.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ward-brolly, .ward-brolly.bounce, .ward-orb { animation-duration: .01s; } }

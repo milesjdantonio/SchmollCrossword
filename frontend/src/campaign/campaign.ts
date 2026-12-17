@@ -3002,11 +3002,34 @@ export function startCampaign() {
         abDock.querySelectorAll(".bp-ab").forEach(btn => mark(btn, null));
         const box = abDock, row = abDock.querySelector(".bp-ab-row");
         if (box && row) {
-            let banner = box.querySelector(".ab-ward-banner");
-            if (ward && !banner) { banner = U.el("div", { class: "ab-ward-banner", html: "<b>UMBRELLA UP</b><span>your next ability bounces off it</span>" }); row.before(banner); }
-            else if (!ward && banner) banner.remove();
             cover(row, sealed, "seal", "ABILITIES SEALED", sealed ? Math.ceil(f.me.seal) + `s · click ${7 - ((f.taps && f.taps.seal) || 0)}× to tear the weeds off` : "");
         }
+    }
+    // The boss's Umbrella: a real one that swings open in front of it and stays up until it has turned an ability away
+    const BROLLY = '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 52 V98 Q60 112 48 110" stroke="#2b2233" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+        '<path d="M8 56 Q60 -14 112 56 Q99 48 86 56 Q73 46 60 56 Q47 46 34 56 Q21 48 8 56Z" fill="#ff5c6c" stroke="#2b2233" stroke-width="4" stroke-linejoin="round"/>' +
+        '<path d="M60 56 Q34 30 34 56 M60 56 Q86 30 86 56" fill="none" stroke="#2b2233" stroke-width="3"/><path d="M60 14 V4" stroke="#2b2233" stroke-width="5" stroke-linecap="round"/></svg>';
+    function drawUmbrella(on) {
+        const host = portraitEl();
+        if (!host) return;
+        let u = host.querySelector(".ward-brolly");
+        if (!on) { if (u) u.remove(); return; }
+        if (u) return;
+        u = U.el("div", { class: "ward-brolly", "aria-hidden": "true", html: BROLLY });
+        host.appendChild(u);
+    }
+    // an ability turned away: it flies back off the umbrella with a splash
+    function bounceOff(a) {
+        const host = portraitEl(), u = host && host.querySelector(".ward-brolly");
+        if (!u) return;
+        U.restart(u, "bounce");
+        const r = u.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * 0.3, from = U.center(boardArea());
+        FX.burst({ x, y, n: 22, shape: "dot", colors: ["#bfe0ff", "#ffffff", "#8fc4ff"], speed: [120, 320], gravity: 700, life: [0.4, 0.8], size: [2, 5] });
+        const orb = U.el("div", { class: "ward-orb", text: a.icon });
+        orb.style.left = x + "px"; orb.style.top = y + "px";
+        orb.style.setProperty("--dx", (from.x - x) * 0.6 + "px"); orb.style.setProperty("--dy", -(r.height * 0.9) + "px");
+        document.body.appendChild(orb);
+        setTimeout(() => orb.remove(), 900);
     }
     // a cover over a whole row of buttons, so they can't be seen or used while the boss blocks them
     function cover(row, on, kind, title, text) {
@@ -3182,7 +3205,6 @@ export function startCampaign() {
         if (f.boss.junk > 0) st.push(`🖋️ ${f.boss.junk} blots`);
         if (f.boss.haunt) st.push("👻 Haunted page");
         if (f.boss.kelp && f.boss.kelp.size) st.push(`🌿 Kelp in ${f.boss.kelp.size}`);
-        if (f.boss.ward) st.push("☂️ Umbrella up");
         if (f.powerNext) st.push("🔴 Next attack ×2");
         if (f.ambush) st.push("🪶 Next attack: no warning");
         panel.classList.toggle("st-haunt", !!f.boss.haunt);
@@ -3192,6 +3214,7 @@ export function startCampaign() {
         panel.querySelector(".bp-fog").classList.toggle("on", f.boss.blind > 0);
         panel.classList.toggle("frozen", f.boss.freeze > 0);
         panel.classList.toggle("enraged", f.enraged);
+        drawUmbrella(!!f.boss.ward);
         drawBlocks();
         drawWarn();
         if (!f.pending && interceptEl) removeIntercept();
@@ -3653,6 +3676,8 @@ export function startCampaign() {
         if (fight !== f || f.over) return;
         if (f.boss.ward && a.fx.on !== "me") {                   // Umbrella: this one bounces off
             f.boss.ward = 0;
+            bounceOff(a);
+            setTimeout(() => fight === f && drawUmbrella(false), 700);
             notice("☂️", "Bounced Off", "", "bad");
             speak("Ha! Nice try.", 1800);
             drawFight();
