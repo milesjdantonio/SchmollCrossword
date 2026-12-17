@@ -1522,3 +1522,12 @@ serves the new build (needs the Java server on 8090 behind it).
   time); each time lands one step harder (two steps at most: `HARDER`, per effect, e.g. +2 seals, faster bolts, a bigger sentence,
   two words to send a quarter home), with a "Again / Once More" call, a deeper sound and a shake. How to Play and the boss sheet say so.
 - [x] The video of all 16 ultimates (`showreel/ultimates.mp4`, filmed in real time; contents list beside it).
+
+## 2026-12-17 (boss-work session): launch backlog, boss items
+- [x] Mode menu bullets reworded exactly as asked (`campaign/modes.ts`).
+- [x] Standard phase-save bug: the checkpoint is now written when a phase begins and after every right word (`keepCheckpoint` in campaign.ts), so back, Home, Give Up, a reload or closing the tab all resume at that phase; Hardcore and the Daily Boss keep none. Unit tests pass; **not yet tried in a browser** (every exit, every multi-phase boss).
+- [x] Umbrella: a drawn umbrella swings open in front of the boss and stays until an ability hits it; the ability bounces off with a splash. The big text banner and the status line are gone (`boss-signs.test.mjs` now looks for `ward-brolly`). **Not yet seen in a browser.**
+- [x] Boss column: pieces shrink with window height on desktop; the effects line and chip row keep a fixed one-line space (full text in the title). **Not measured in a browser** (needs a run at 1366x768 with many effects).
+- [x] Every boss-fight message closes on a click: the boss's speech bubble and the 85% warning now do (the notices, toasts and companion bubble already did). Not covered: the ultimate's banner and the click-targets (they are part of the fight).
+- [ ] Boss ultimates redo (Magma Wyrm first): **not started.** It is a full cutscene plus a new lasting effect, and BOSS_ULTIMATES.md says to show the Magma Wyrm live and on video and get the user's yes before the others.
+- [ ] Ordinary boss moves review (BOSS_MOVES_REVIEW.md): **not started.** It needs the user to choose between replacements.
