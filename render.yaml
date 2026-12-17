@@ -89,10 +89,10 @@ services:
         destination: https://schmoll-crossword-api.onrender.com/r/*
     headers:
       # the same protection the server sends (SecurityHeaders.java; render.test.mjs keeps the two alike).
-      # When sign-in is on, add the Supabase project's address after  connect-src 'self'
+      # connect-src also lists the Supabase project's address (sign-in); remove it if sign-in is switched off for good
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+        value: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://wgbqcxtkdrxberqmnopw.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
       - path: /*
         name: X-Content-Type-Options
         value: nosniff
