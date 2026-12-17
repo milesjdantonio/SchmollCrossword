@@ -2228,7 +2228,7 @@ const Travel = (() => {
             <canvas class="tv-fx"></canvas>
             <div class="tv-card"><small>${U.esc(kicker)}</small><b>${U.esc(title)}</b></div>
             <p class="tv-cap" aria-live="polite"></p>
-            <p class="tv-skip">Click to skip</p>`;
+            <p class="tv-skip">Click or Press Any Key to Skip</p>`;
         document.getElementById("overlay").appendChild(el);
         const cv = el.querySelector("canvas"), card = el.querySelector(".tv-card"), cap = el.querySelector(".tv-cap");
         const k = {};

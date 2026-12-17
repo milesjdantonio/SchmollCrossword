@@ -811,3 +811,17 @@ Captures are in `C:\Users\miles\AppData\Local\Temp\claude\s\556118205712\scratch
   - `CustomController`: id is `[a-z2-9]{10}`, delete keys are hashed, sizes and text limits are checked, and there is a 5000-puzzle cap. One soft spot: a draft is fully checked before the per-person limit is applied, so a flood of well-formed drafts costs some CPU before it is refused; counting only accepted drafts is deliberate (a typo shouldn't use up someone's ten), so it stays.
   - `LeaderboardController`: every date is clamped to within a day of the server (`dailyDate`) or parsed as an ISO date before it becomes a file name, so no path can be injected; the in-memory day caches are emptied past `KEPT_DAYS`. Nothing to change.
   - `PuzzleStore`: pool and shipped file names are built from known worlds and kinds, caches only store files that exist, and locks and failure marks are keyed by valid dates and kinds, so they can't grow without bound. Nothing to change.
+
+## Cutscene audit (2026-12-17) — plan in CUTSCENE_PLAN.md
+
+Done before launch (step 1, code and a unit test only, nothing seen in a browser): the arrival and reveal scenes' skip hint
+reads "Click or Press Any Key to Skip" (click or any key already skipped them, via `FX.cinematic`), and their title card,
+caption and hint use the boss intros' lettering (Cinzel for the name, Nunito for the rest) instead of each world's font.
+Reduced motion already holds the last frame with the world's name for 2.6 s. Please look at a few arrivals to see if the
+Cinzel name suits them, and if you'd rather each world keep its own font, say so and it goes back to `var(--font-head)`.
+The story's own "Click to skip" (story.ts/story.js) was left alone.
+
+After launch, with your OK (new work, so held back by the feature freeze): a composed cue for each of the 20 arrivals that
+share one chime; a stage pass (hero art against the hero maker, nothing under the title card); one table of beat times per
+scene so sound and drawing share numbers; one browser pass (frame grabs at 1280x720 and 390x667, each skip key, reduced
+motion, frame times at 200% scaling) through `tools/browser-test/cdp.mjs`.
