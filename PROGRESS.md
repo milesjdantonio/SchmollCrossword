@@ -1569,3 +1569,12 @@ serves the new build (needs the Java server on 8090 behind it).
 - [x] Everbook boss page header is no longer sticky; the page scrolls like the other book pages.
 - [x] The Hard-puzzle achievement is now "Hard Solver".
 - [ ] Level backgrounds: hero and boss always visible behind a level (needs a browser pass at several sizes and Zoom settings).
+
+## Lag check, 2026-12-17 (the user: "i had a lot of lag even when just going through the game")
+
+Measured with `scripts/perf.mjs` (new build, wide 1366x860 and phone 390x667 at 4x CPU) and `scripts/typing.mjs` (7x7 space level, key-to-frame):
+- Fine at 60 fps: every world idle (95th percentile 17 ms), the Atlas, both boss fights on wide (phone: 50-83 ms 95th).
+- **Typing in a campaign level is the lag:** wide 95th-percentile frame 67 ms, 9 long tasks, style+layout 341 ms/s (phone: 217 ms, 60 long tasks). 3-run medians: 45-51 fps with the journey scene behind the level, 59 fps with `.jr` hidden (`nojr`); hiding the world background 53, no animations 58, no clue panel 56. Pausing the journey's animations, removing its filters, `contain`, or hiding its far layers each gained little, so it is the scene's size, not one effect.
+- Wins are heavy: garden 714 ms/s main thread, volcano 464; phone wins have 13.7 long tasks.
+- Load: first visit 2.1 s wide / 3.3 s phone (985 KB of script before gzip... 1.8 MB over the wire), second visit 0.9 s wide but 3.4 s phone (script time 2.2 s: parsing, not network).
+- Next steps if wanted: render the journey scene to one canvas (as the Atlas was), or freeze it while a key is down; cheaper garden/volcano win; split the start-up script on phones.
