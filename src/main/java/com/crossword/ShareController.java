@@ -24,6 +24,7 @@ import java.util.regex.Pattern;
 
 import javax.imageio.ImageIO;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.CacheControl;
@@ -72,6 +73,12 @@ public class ShareController {
     private final Map<String, byte[]> cards = new LinkedHashMap<>(64, 0.75f, true) {
         @Override protected boolean removeEldestEntry(Map.Entry<String, byte[]> e) { return size() > 300; }
     };
+
+    // Drawing a picture costs real work and every different time makes a new one, so a person (or a bot) asking for many
+    // new pictures an hour is turned away. A picture already kept is free, and so is a link someone already shared.
+    private final RateLimiter drawing = new RateLimiter(300, 20_000);
+
+    boolean mayDraw(String address, long nowMillis) { return drawing.allow(address, nowMillis); }
 
     record Result(LocalDate date, String kind, int seconds, int checked, int revealed, int stars, boolean practice) {
         String timeText() { return seconds / 60 + ":" + String.format("%02d", seconds % 60); }
@@ -145,11 +152,13 @@ public class ShareController {
     @GetMapping(value = "/r/{date}/{kind}/card.png", produces = MediaType.IMAGE_PNG_VALUE)
     public ResponseEntity<byte[]> card(@PathVariable String date, @PathVariable String kind,
                                        @RequestParam(defaultValue = "0") int t, @RequestParam(defaultValue = "0") int c, @RequestParam(defaultValue = "0") int r,
-                                       @RequestParam(defaultValue = "0") int s, @RequestParam(defaultValue = "0") int p) throws IOException {
+                                       @RequestParam(defaultValue = "0") int s, @RequestParam(defaultValue = "0") int p,
+                                       HttpServletRequest request) throws IOException {
         Result res = parse(date, kind, t, c, r, s, p);
         byte[] png;
         synchronized (cards) { png = cards.get(res.key()); }
         if (png == null) {
+            if (!mayDraw(request.getRemoteAddr(), System.currentTimeMillis())) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too many new pictures: try again later");
             png = draw(res, shape(res));
             synchronized (cards) { cards.put(res.key(), png); }
         }

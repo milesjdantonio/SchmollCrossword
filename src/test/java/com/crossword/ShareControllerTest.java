@@ -61,4 +61,14 @@ class ShareControllerTest {
         assertFalse(ShareController.page(res, "https://example.test").contains("vs="));
         assertFalse(ShareController.page(ShareController.parse("2026-11-20", "boss", 125, 0, 0, 3, 0), "https://example.test", true).contains("vs="));
     }
+
+    @Test
+    void aPersonCantAskForPicturesWithoutEnd() {
+        ShareController share = new ShareController();
+        long now = 1_000_000L;
+        for (int i = 0; i < 300; i++) assertTrue(share.mayDraw("203.0.113.7", now + i), "the first 300 an hour are fine");
+        assertFalse(share.mayDraw("203.0.113.7", now + 400), "the 301st is turned away");
+        assertTrue(share.mayDraw("198.51.100.2", now + 400), "someone else is not held back");
+        assertTrue(share.mayDraw("203.0.113.7", now + RateLimiter.HOUR + 1000), "an hour later it is allowed again");
+    }
 }
