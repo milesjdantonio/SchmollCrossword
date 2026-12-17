@@ -133,6 +133,9 @@ class ShippedPuzzlesTest {
             String twin = boards.putIfAbsent(JSON.readTree(json).get("solution").toString(), name);
             if (twin != null) found.add(twin + " = " + name);
             for (Map.Entry<String, Set<String>> e : seen.entrySet()) {
+                // (the same window the makers avoid: PuzzleStore.DAYS_BACK; dailies months apart may share words)
+                long apart = Math.abs(java.time.LocalDate.parse(e.getKey().substring(0, 10)).toEpochDay() - java.time.LocalDate.parse(name.substring(0, 10)).toEpochDay());
+                if (apart > PuzzleStore.DAYS_BACK) continue;
                 long shared = answers.stream().filter(e.getValue()::contains).count();
                 if (shared > 4) found.add(e.getKey() + " and " + name + " share " + shared);
             }

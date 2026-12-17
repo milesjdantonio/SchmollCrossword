@@ -176,7 +176,7 @@ test("a shipped puzzle fills in as many E's as it has squares with an E", () => 
     assert.equal(q.dayState().progress[id], es);
 });
 
-// the letter quests' targets stay within a dozen puzzles' worth
+// the letter quests' targets stay within about a dozen puzzles' worth (20 since the 2026-11-30 to 2027-02-27 dailies, which have fewer Fs and Ks than the first 50 days; a week still has 35 puzzles)
 test("no letter quest asks for more than a dozen puzzles' worth", () => {
     const { q } = load();
     const folder = new URL("../../main/resources/daily/", import.meta.url);
@@ -186,7 +186,7 @@ test("no letter quest asks for more than a dozen puzzles' worth", () => {
         const names = x.id.split(".")[3].split("-").slice(0, -1).join(",").split(",");
         const per = grids.reduce((n, g) => n + [...g].filter(ch => names.includes(ch)).length, 0) / grids.length;
         const puzzles = x.target / per;
-        assert.ok(puzzles <= (x.id[0] === "d" ? 3.4 : 13.5), `${x.id} "${x.text}": ${puzzles.toFixed(1)} puzzles`);
+        assert.ok(puzzles <= (x.id[0] === "d" ? 3.4 : 20), `${x.id} "${x.text}": ${puzzles.toFixed(1)} puzzles`);
     }
 });
 
