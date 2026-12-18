@@ -257,3 +257,41 @@ Round 3 (the user's notes after watching the first build):
 Round 4 (the user: friendlier, and a bigger burst):
 - **The Banshee is a hoard of eleven tiny ghosts** (pastel, big eyes with a teal glint, cheeky brows, round "oooh" mouths, little raised arms) that follow one another along the path in a wobbling line. The leader wipes the letters; the hoard streams in from the board's edge and marches off the far end. Salt pops them one after another from the front.
 - **The Graveyard burst lasts 1.5 s:** the stone shakes and glows while wisps wrap round its 3x3, the wisps and the stone collapse into a bright point (the squares darken as they're pulled in), then it flashes, throws two shockwaves, stars and orbs, and wipes the loose letters in the 3x3 (marked, shaking the screen). Several stones burst one after another, 0.22 s apart.
+
+## Built so far, bosses 1 to 6 and two secret bosses (2026-12-18), replaces their Pass 2 rows
+
+Every move below is its own thing in the scene, ends because of something the player does, and marks the board. Old move code (the previous kinds) stays in `campaign.js` as inert dead code; the new kinds are in the `mv*` kit. Checked in a real fight with sound recording: each move ran and ended with no script errors. Not checked: audio by ear, touch at 390 px, Frost Armor, `big` variants, stacked moves.
+
+| Boss | Move (kind) | What you do |
+|---|---|---|
+| Big Eraser | Eraser Chase, Fold Lines, Blotting Paper, Marker Circles, Appeal | run, drag along a crease, drag the blotter over ink, scribble a circle out, click each mark |
+| Queen Thistle | Thorn Hedge (hedge) | click each thorn |
+| | Petal Storm (brush) | brush petals off the clue list with the pointer |
+| | Aphid Swarm (aphids) | type the letter on an aphid's square to squash it |
+| | Creeping Vine (vine) | click the vine's head |
+| | Weed Wrap (weeds) | drag each weed off an ability button |
+| Grumbleowl | Jumbled Clues (jumble) | tap the shuffled words in order, round after round |
+| | Acorn Pinball (pinball) | click each bouncing acorn |
+| | Nightfall (lantern) | type right letters to widen the light |
+| | Talon Swoop (swoop) | click the shadow before the owl lands |
+| | Stash Raid (raid) | catch the squirrel running off with one of your abilities |
+| King Sourgum | Sour Splat (splat) | rub each splat clean |
+| | Honey Pools (honey) | mash any key to pull free |
+| | Gumdrop Rain (gumdrops) | pop in the air, rub off the ones that land |
+| | Gum Bubble (bloat) | finish the sealed word before it bursts |
+| | Butter Slide (butter) | drag the butter onto the plate |
+| Kraken | Tentacle Grab (tentacle) | drag the tip away |
+| | Whirlpool Drain (plughole) | drag the cork into the eye |
+| | Crab Invasion (crabs) | swipe each crab off |
+| | Riptide (current) | finish the whole row to anchor it |
+| | Crush Depth (crush) | type right letters; wrong ones squeeze harder |
+| Yeti | Ice Cubes (cubes) | type the right letter three times on each |
+| | Snowdrift (drifts) | drop the shovel on each drift |
+| | Icicle Fall (icicles) | click each icicle before it drops |
+| | Cold Hands (cold) | keys chill you; click the warmer |
+| | Ice Plates (plates) | drag each plate back to fuse it |
+| Giant Squirrel (secret) | Acorn Haul (acornhaul) replaces Hoard Count | click each acorn in flight, or finish its word |
+| | Walnut Shuffle (walnuts) replaces Shell Game | follow the glowing square's shell through the swaps and click it; a wrong or late pick wipes all three letters |
+| Supercharged Glitch (Overdrive, secret) | Tune the Dial (tuner) replaces Signal Jam | drag the dial until the static clears and hold it there while the signal drifts |
+
+Secret bosses' Splinters and Overvolt were not changed: they were not filmed first, as the plan said they should be.
