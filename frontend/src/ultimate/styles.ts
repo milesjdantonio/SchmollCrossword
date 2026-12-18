@@ -1,6 +1,8 @@
 // The ultimates' styles, added to the page by their own script (so a fight without one loads none of it).
-// Marks on squares move only by transform and opacity, once; nothing here loops.
-export const CSS = `
+// Marks on squares move only by transform and opacity; the stage (stage.ts) loops only while an ultimate is on.
+import { STAGE_CSS } from "./stage";
+
+export const CSS = STAGE_CSS + `
 .ult-meter { position: relative; flex: 0 0 auto; width: 22px; height: 34px; border: 2.5px solid #2b2233; border-radius: 3px 9px 3px 3px;
   background: #fbf1d4; overflow: hidden; }
 .ult-meter i { position: absolute; inset: 0; background: var(--ult, #7a3a8a); transform-origin: bottom; transform: scaleY(0); transition: transform .12s linear; }

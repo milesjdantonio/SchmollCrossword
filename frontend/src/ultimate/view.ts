@@ -6,6 +6,7 @@ import { type Effect, type Happening, quarterOf } from "./effects";
 import { type Host, key, openSquares, type Square } from "./host";
 import { type Layer, noLayer, type PagePose } from "./layer-api";
 import { createPointer } from "./pointer";
+import { createStage } from "./stage";
 import type { Entry } from "./list";
 import { LINES, type View } from "./run";
 
@@ -68,6 +69,7 @@ export function createView(screen: Screen): View {
   let marked = new Map<string, string>();
   let moved = new Map<HTMLElement, string>();            // squares shown away from home, and by how much
   let gauge: HTMLElement | null = null;
+  const stage = createStage(screen, entry, (r, c) => host.cell(r, c));
   const pointer = createPointer(screen, id => close(id));
   const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
   let showing: Effect | null = null;
@@ -372,6 +374,7 @@ export function createView(screen: Screen): View {
     gauge?.remove();
     wins = gauge = null;
     pointer.set(null);
+    stage.stop();
     showing = null;
     layer.sweeper(0, 0, 0, 0, false);
     layer.wipeAlpha(0);
@@ -467,6 +470,7 @@ export function createView(screen: Screen): View {
 
     land(effect, harder = 0) {
       settle();
+      stage.start();
       const still = screen.still();
       layer.burst();
       // each time it comes harder, it lands harder: more of a burst, a deeper sound, a shake
@@ -500,6 +504,7 @@ export function createView(screen: Screen): View {
       gauges(effect);
       if (coarse) effect.touch?.(true);
       pointer.set(coarse ? null : effect.pointer);
+      stage.tick(effect);
       if (tome) clasps(effect.left());
     },
 
@@ -520,6 +525,7 @@ export function createView(screen: Screen): View {
           if (h.type === "took" && entry.kind === "horizon") layer.letter(p.x, p.y, letters[r]![c]!, 0xc9b6ff);
         }
       });
+      stage.event(h, h.cells);
       if (tome && h.type === "broke") whirling = 1;
       screen.tone(h.type === "took" ? 520 : 660, h.type === "took" ? 90 : 1320, 0.3, h.type === "took" ? "sine" : "triangle", 0, 0.07);
       wake();
