@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The real view over a stand-in fight, with no graphics card (as when WebGL is refused): the gauge, the call, the
 // lines to tear, the marks on squares, and that nothing stays on screen or keeps asking for frames afterwards.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { type Host, type Square } from "./host";
 import { noLayer } from "./layer-api";
 import { ultimateOf } from "./list";
@@ -74,7 +74,7 @@ describe("on screen", () => {
   }
 
   // what each leaves on the page while it runs, and nothing of it afterwards
-  const traces = () => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-stage, .mv, .ult-read, .mc, .ult-moving, .ult-covered")
+  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv"))
     + [...document.querySelectorAll<HTMLElement>(".cell")].filter(c => c.style.translate).length;
   const signs: Record<string, () => number> = {
     snow: () => all(".ult-pop-drift"),
@@ -85,7 +85,7 @@ describe("on screen", () => {
     arcade: () => all(".ult-pop-key"),
     library: () => all(".ult-gauge"),
     robot: () => all(".ult-belt"),
-    volcano: () => all(".mv-body"),
+    volcano: () => all(".mv-sheet"),
     hollow: () => all(".ult-pop-runner"),
     atlantis: () => all(".ult-gauge"),
     rift: () => all(".ult-swallowed"),
@@ -107,10 +107,24 @@ describe("on screen", () => {
       const f = fight(world);
       f.run.fillNow();
       f.pass(TIMES.call + TIMES.writing + ultimateOf(world)!.seconds + 6);
-      expect(traces()).toBe(0);
+      expect(traces(true)).toBe(0);                     // (what thins out slowly is checked below)
       expect(f.tasks.size).toBe(0);
     });
   }
+
+  it("the lava drains slowly when Rising Lava ends, and is gone after", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    try {
+      const f = fight("volcano");
+      f.run.fillNow();
+      f.pass(TIMES.call + TIMES.writing + 3.5);
+      f.pass(ultimateOf("volcano")!.seconds + 6);
+      expect(all(".mv")).toBe(1);
+      expect(all(".mv-steam")).toBeGreaterThan(0);
+      vi.advanceTimersByTime(4000);
+      expect(all(".mv, .ult-stage")).toBe(0);
+    } finally { vi.useRealTimers(); }
+  });
 
   it("Avalanche draws a sliding cursor over the board, hides the real one, and gives both back when it ends", () => {
     const f = fight("snow");

@@ -1,7 +1,6 @@
 // What a fight's ultimate looks and sounds like. GSAP holds the movement on paused tweens that are moved on from the
 // game's shared frame clock, which runs only while something is moving; PixiJS (layer.ts) draws the page and the
 // particles; the rest is a few elements of the page. Nothing here changes the board's letters.
-import { magmaCutscene } from "./cutscene-magma";
 import { gsap } from "gsap";
 import { type Effect, type Happening, quarterOf } from "./effects";
 import { type Host, key, openSquares, type Square } from "./host";
@@ -10,7 +9,7 @@ import { createPointer } from "./pointer";
 import { createStage } from "./stage";
 import { createMagmaView } from "./magma-view";
 import type { Entry } from "./list";
-import { LINES, TIMES, type View } from "./run";
+import { LINES, type View } from "./run";
 
 export interface Screen {
   host: Host;
@@ -76,8 +75,7 @@ export function createView(screen: Screen): View {
   const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
   let showing: Effect | null = null;
   let lava: ReturnType<typeof createMagmaView> | null = null;
-  let reading: HTMLElement | null = null;
-  let cutscene: HTMLElement | null = null;
+  let draining: ReturnType<typeof createMagmaView> | null = null;
 
   const write = (node: HTMLElement, text: string) => { if (node.textContent !== text) node.textContent = text; };
 
@@ -345,7 +343,7 @@ export function createView(screen: Screen): View {
   });
 
   // everything it put up comes down; the particles already in the air finish falling
-  function finish() {
+  function finish(soft = false) {
     settle();
     sweeping = -1;
     whirling = 0;
@@ -359,12 +357,10 @@ export function createView(screen: Screen): View {
     gauge?.remove();
     wins = gauge = null;
     pointer.set(null);
-    stage.stop();
-    lava?.stop();
+    stage.stop(soft);
+    if (!soft) draining?.stop();
+    if (soft) { lava?.drain(); draining = lava; } else lava?.stop();
     lava = null;
-    reading?.remove();
-    cutscene?.remove();
-    reading = cutscene = null;
     showing = null;
     layer.sweeper(0, 0, 0, 0, false);
     layer.wipeAlpha(0);
@@ -419,29 +415,10 @@ export function createView(screen: Screen): View {
           tl.to(pose, { x: to.x, y: to.y, scale: to.scale, turn: -0.04, duration: 1.1, ease: "power3.out" }, 0.1);
           tl.to(pose, { curl: 0.22, duration: 1.4, ease: "power2.out" }, 0.1);
           // while it writes, the page breathes and strains harder
-          tl.to(pose, { curl: 0.6, turn: 0.03, scale: to.scale * 1.06, duration: 6.5, ease: "power2.in" }, TIMES.call - 1.3);
+          tl.to(pose, { curl: 0.6, turn: 0.03, scale: to.scale * 1.06, duration: 6.5, ease: "power2.in" }, 2.3);
         }
       });
-      // the boss reads its page aloud first; then the scene
-      const lines = el("div", "ult-read");
-      lines.setAttribute("aria-hidden", "true");
-      lines.style.setProperty("--ult-glow", entry.glow);
-      entry.lines.forEach((line, i) => {
-        const span = document.createElement("span");
-        span.textContent = line;
-        span.style.animationDelay = (0.25 + i * 0.65).toFixed(2) + "s";
-        lines.append(span);
-      });
-      if (still) lines.classList.add("still");
-      document.body.append(lines);
-      reading = lines;
-      tween(tl => {
-        tl.call(() => {
-          lines.remove();
-          if (entry.kind === "magma") cutscene = magmaCutscene(screen.bossSvg, screen.tone, still);
-          else scene(still);
-        }, [], still ? 0.01 : TIMES.read);
-      });
+      if (entry.kind !== "magma") scene(still);
       if (tome) whirling = 2;
       screen.tone(220, 110, 0.7, "sawtooth", 0, 0.1);
       screen.tone(440, 880, 0.6, "triangle", 0.25, 0.07);
@@ -553,7 +530,7 @@ export function createView(screen: Screen): View {
     },
 
     end() {
-      finish();
+      finish(true);
       wake();
     },
 

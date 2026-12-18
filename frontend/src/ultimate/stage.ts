@@ -65,6 +65,7 @@ export interface StageScreen {
 export function createStage(screen: StageScreen, entry: Entry, cell: (r: number, c: number) => Element | null) {
   const look = LOOKS[entry.kind];
   let root: HTMLElement | null = null;
+  const leaving = new Set<HTMLElement>();
   let shoutAt = 0, shakeAt = 0, rings = 0, flickerTimer: ReturnType<typeof setTimeout> | null = null;
 
   function fill(still: boolean) {
@@ -167,10 +168,17 @@ export function createStage(screen: StageScreen, entry: Entry, cell: (r: number,
       }
     },
 
-    stop() {
+    /** soft: it ends of itself, so the weather thins out instead of vanishing. */
+    stop(soft = false) {
       if (flickerTimer) clearTimeout(flickerTimer);
       flickerTimer = null;
-      root?.remove();
+      if (!soft) for (const old of leaving) old.remove();
+      if (soft && root && !screen.still()) {
+        const going = root;
+        leaving.add(going);
+        going.classList.add("out");
+        setTimeout(() => { going.remove(); leaving.delete(going); }, 2600);
+      } else root?.remove();
       root = null;
       rings = 0;
     },
@@ -180,13 +188,15 @@ export function createStage(screen: StageScreen, entry: Entry, cell: (r: number,
 export const STAGE_CSS = `
 .ult-stage { position: fixed; inset: 0; z-index: 612; pointer-events: none; overflow: hidden; --ult-left: 1; animation: ult-stage-in .8s ease-out both; }
 @keyframes ult-stage-in { from { opacity: 0; } }
-.ult-edge { position: absolute; inset: 0; opacity: var(--ult-left); box-shadow: inset 0 0 18vmin 6vmin var(--edge), inset 0 0 6vmin 1vmin var(--edge), inset 0 0 40vmin rgba(0,0,0,.25); animation: ult-breathe 2.4s ease-in-out infinite alternate; }
+.ult-edge { position: absolute; inset: 0; opacity: var(--ult-left); box-shadow: inset 0 0 14vmin 3vmin var(--edge), inset 0 0 40vmin rgba(0,0,0,.25); animation: ult-breathe 2.4s ease-in-out infinite alternate; }
 @keyframes ult-breathe { from { opacity: calc(var(--ult-left) * .65); } to { opacity: var(--ult-left); } }
 .ult-big { position: absolute; inset: -10%; opacity: calc(.4 + var(--ult-left) * .5); animation: ult-big 6s ease-in-out infinite alternate; }
 @keyframes ult-big { from { transform: scale(1); } to { transform: scale(1.12); } }
 .ult-air { position: absolute; inset: 0; }
-.ult-bit2 { position: absolute; left: var(--x); top: var(--y); font-style: normal; font-size: calc(2rem * var(--s)); line-height: 1; color: #fff; text-shadow: 0 0 8px var(--glow); opacity: 0; will-change: transform, opacity; animation-duration: var(--t); animation-delay: var(--d); animation-iteration-count: infinite; animation-timing-function: linear; }
-.ult-bit2.dot { width: calc(1.4vmin * var(--s) + 4px); height: calc(1.4vmin * var(--s) + 4px); border-radius: 50%; box-shadow: 0 0 6px currentColor; }
+.ult-stage.out { animation: ult-stage-out 2.4s ease-in forwards; }
+@keyframes ult-stage-out { from { opacity: 1; } to { opacity: 0; } }
+.ult-bit2 { position: absolute; left: var(--x); top: var(--y); font-style: normal; font-size: calc(2rem * var(--s)); line-height: 1; color: #fff; text-shadow: 0 2px 0 rgba(30, 10, 10, .45); opacity: 0; will-change: transform, opacity; animation-duration: var(--t); animation-delay: var(--d); animation-iteration-count: infinite; animation-timing-function: linear; }
+.ult-bit2.dot { width: calc(1.2vmin * var(--s) + 3px); height: calc(1.2vmin * var(--s) + 3px); border-radius: 50%; border: 1.5px solid rgba(40, 12, 6, .6); }
 .ult-bit2.m-fall { top: -6%; animation-name: ult-m-fall; }
 .ult-bit2.m-rise { top: 104%; animation-name: ult-m-rise; }
 .ult-bit2.m-side { left: -6%; animation-name: ult-m-side; }
