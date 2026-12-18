@@ -482,6 +482,47 @@ export function startPowers() {
         bitflip: () => { [0, 1, 2, 3, 4].forEach(i => { T(i % 2 ? 1320 : 660, null, "square", i * 0.08, 0.05, 0.04); T(i % 2 ? 330 : 990, null, "square", i * 0.08 + 0.04, 0.03, 0.03); }); N(6000, 1500, 0.4, 0.2, 0.09, { q: 4 }); },
         overvolt: () => { T(50, 1200, "sawtooth", 0, 0.9, 0.045, { filt: { f: 2400 } }); N(500, 5000, 0.1, 0.75, 0.1, { q: 1.5 }); T(90, 40, "sine", 0.9, 0.5, 0.22); }
     });
+    // Thunderhead's reworked moves
+    Object.assign(BSND, {
+        rod: () => { T(1800, 3400, "sine", 0, 0.5, 0.03, { vib: 30 }); N(2200, 700, 0.5, 0.2, 0.1, { q: 3 }); T(70, 30, "sine", 0.52, 0.7, 0.3); },
+        hail: () => { for (let i = 0; i < 7; i++) { N(3200 + (i % 3) * 600, 1800, i * 0.07, 0.05, 0.07, { q: 4 }); T(1500 - i * 90, null, "triangle", i * 0.07 + 0.01, 0.05, 0.04); } },
+    });
+    // Sir Squall's reworked moves
+    Object.assign(BSND, {
+        vane: () => { T(220, 880, "sawtooth", 0, 0.8, 0.04, { filt: { f: 1800 }, vib: 7 }); N(500, 2600, 0.05, 0.7, 0.1, { q: 1.2 }); T(1320, 990, "triangle", 0.7, 0.2, 0.04); },
+        barrel: () => { T(120, 520, "sawtooth", 0, 0.5, 0.05, { filt: { f: 900 }, vib: 28 }); T(520, 160, "sawtooth", 0.5, 0.6, 0.05, { filt: { f: 900 }, vib: 28 }); N(900, 2400, 0.2, 0.7, 0.07, { q: 0.8 }); },
+        clouds: () => { N(250, 700, 0, 1.1, 0.12, { q: 0.4 }); T(M(55), M(52), "sine", 0.1, 0.9, 0.05, { echo: 0.4 }); T(M(62), null, "sine", 0.3, 0.7, 0.03, { echo: 0.5 }); },
+        drones: () => { for (let i = 0; i < 3; i++) T(1100 + i * 140, 1000 + i * 140, "sawtooth", i * 0.14, 0.4, 0.025, { vib: 60, filt: { f: 2600 } }); T(300, 900, "square", 0.45, 0.12, 0.04); },
+    });
+    // the Sphinx's reworked moves
+    Object.assign(BSND, {
+        enigma: () => { T(M(57), null, "triangle", 0, 0.7, 0.07, { echo: 0.4 }); T(M(60), null, "triangle", 0.3, 0.7, 0.06, { echo: 0.4 }); T(M(63), null, "triangle", 0.6, 1, 0.06, { echo: 0.5 }); N(300, 900, 0, 0.6, 0.06, { q: 1 }); },
+        scarabs: () => { for (let i = 0; i < 9; i++) N(2800 + (i % 3) * 500, 1500, i * 0.06, 0.04, 0.06, { q: 5 }); T(180, 120, "square", 0.1, 0.5, 0.025, { vib: 40 }); },
+        twin: () => { T(M(76), M(77), "sine", 0, 0.7, 0.05, { vib: 15, echo: 0.5 }); T(M(76) * 1.03, M(77) * 1.03, "sine", 0.05, 0.7, 0.05, { vib: 17, echo: 0.5 }); T(M(64), null, "triangle", 0.4, 0.4, 0.04); },
+        sandwall: () => { N(150, 600, 0, 1.4, 0.2, { type: "lowpass" }); T(60, 90, "sawtooth", 0, 1.2, 0.06, { filt: { f: 300 } }); N(1800, 500, 0.5, 0.8, 0.06, { q: 0.5 }); },
+        stinger: () => { for (let i = 0; i < 5; i++) T(700 + i * 90, 650 + i * 90, "square", i * 0.05, 0.04, 0.03); T(M(90), M(80), "sawtooth", 0.35, 0.3, 0.04, { filt: { f: 3000 } }); },
+    });
+    // the Ringmaster's reworked moves
+    Object.assign(BSND, {
+        carousel: () => { [0, 0.18, 0.36, 0.54, 0.72].forEach((t, i) => T(M([72, 76, 79, 76, 72][i]), null, "triangle", t, 0.2, 0.05, { echo: 0.3 })); T(M(48), null, "sawtooth", 0, 0.9, 0.03, { filt: { f: 700 }, vib: 6 }); },
+        balloons: () => { T(500, 1100, "sine", 0, 0.5, 0.05, { vib: 9 }); for (let i = 0; i < 4; i++) T(M(84 + i * 2), null, "sine", 0.2 + i * 0.1, 0.12, 0.04); N(4000, 2500, 0.1, 0.4, 0.04, { q: 3 }); },
+        shells: () => { [0, 0.12, 0.24].forEach((t, i) => { N(900, 500, t, 0.07, 0.08, { q: 2 }); T(300 + i * 60, 180, "triangle", t + 0.05, 0.09, 0.07); }); T(M(79), M(83), "sine", 0.4, 0.3, 0.04); },
+    });
+    // Glitch's reworked moves
+    Object.assign(BSND, {
+        deadpix: () => { N(3000, 800, 0, 0.35, 0.06, { q: 2 }); [0, 0.07, 0.15, 0.26].forEach((t, i) => T(900 - i * 180, 120, "square", t, 0.06, 0.05)); T(M(36), null, "sawtooth", 0.3, 0.5, 0.04, { filt: { f: 500 } }); },
+        idle: () => { [0, 0.25, 0.5].forEach(t => { T(880, 880, "square", t, 0.12, 0.05); T(660, 660, "square", t + 0.12, 0.1, 0.05); }); },
+        beat: () => { [0, 0.16, 0.32, 0.48].forEach((t, i) => { T(i === 0 ? 1500 : 1100, 700, "square", t, 0.05, 0.07); N(2500, 2500, t, 0.03, 0.04, { q: 4 }); }); },
+    });
+    // the Magma Wyrm's reworked move
+    Object.assign(BSND, {
+        lavabomb: () => { T(M(31), M(24), "sawtooth", 0, 0.8, 0.07, { filt: { f: 500 }, vib: 4 }); N(700, 200, 0, 0.6, 0.06, { q: 1 }); T(900, 120, "triangle", 0.5, 0.3, 0.05); T(M(26), M(22), "square", 0.9, 0.3, 0.05); },
+    });
+    // the Void's reworked moves
+    Object.assign(BSND, {
+        flareburst: () => { T(400, 2200, "sine", 0, 0.7, 0.05, { vib: 5 }); N(5000, 1500, 0.55, 0.5, 0.07, { q: 1 }); T(M(96), null, "triangle", 0.6, 0.5, 0.04, { echo: 0.4 }); },
+        orbit: () => { for (let i = 0; i < 6; i++) T(M(60 + i * 2), M(52 + i), "sine", i * 0.12, 0.3, 0.04, { vib: 7 }); T(M(31), M(24), "sine", 0, 1, 0.06, { echo: 0.3 }); },
+    });
     const B = (name: string, icon: string, kind: string, d: number, desc: string, fx) => ({ name, icon, kind, d, desc, fx, sound: BSND[kind] });
     // the Lava Beast's
     Object.assign(BSND, {
@@ -522,31 +563,31 @@ export function startPowers() {
             B("Icicle Fall", "🏔️", "icicles", 14, "icicles form above your columns and drop on your letters: snap them off first", { proj: "🏔️", aura: ["❄️", "🧊"], motion: "fall" }),
             B("Cold Hands", "🧤", "cold", 18, "every key you press chills your hands and at full your fingers freeze: click the warmer to reset", { proj: "🧤", aura: ["❄️", "🥶"], motion: "drift" }),
             B("Ice Plates", "❄️", "plates", 18, "the board cracks into four plates that drift apart: drag each one back", { proj: "❄️", aura: ["🧊", "✳️"], motion: "spark" })],
-        rain: [B("Lightning", "⚡", "lightning", 1, "strikes one of your words, wiping it", { proj: "⚡", aura: ["⚡", "💥"], motion: "spark" }),
+        rain: [B("Lightning Rod", "⚡", "rod", 20, "a ring locks on to the square your cursor is on: be somewhere else when the bolt falls, or it wipes that square and the four beside it", { proj: "⚡", aura: ["⚡", "💥"], motion: "spark" }),
             B("Downpour", "🌧️", "downpour", 8, "makes your letters run: each one you type washes away after 4s unless its word is finished", { proj: "🌧️", aura: ["💧", "💧"], motion: "fall" }),
             B("Flash Flood", "🌊", "halffog", 13, "floods your board from the bottom up, then holds at its height for 5s", { proj: "🌊", aura: ["💧", "🌊"], motion: "rise" }),
             B("Thunder Roll", "🌩️", "quake", 8, "thunder shakes a letter out of your board every 2 seconds", { proj: "🌩️", aura: ["⚡", "💥"], motion: "spark" }),
-            B("Umbrella", "☂️", "ward", 1, "opens an umbrella: your next ability bounces off", { proj: "☂️", aura: ["☂️", "💧"], motion: "pop" })],
+            B("Hailstorm", "🧊", "hail", 16, "hailstones fall one after another and knock out the letter they land on: click each one in the air", { proj: "🧊", aura: ["🧊", "💧"], motion: "fall" })],
         sky: [B("Gale", "🌪️", "gale", 9, "blows your cursor to random squares", { proj: "🌪️", aura: ["💨", "🍃"], motion: "drift" }),
-            B("Twister", "🌀", "twister", 8, "keeps flipping your Across/Down direction", { proj: "🌀", aura: ["🌀", "💨"], motion: "swirl" }),
-            B("Loop the Loop", "✈️", "upside", 8, "flips your board upside down", { proj: "✈️", aura: ["💨", "☁️"], motion: "swirl" }),
-            B("Cloud Cover", "☁️", "flicker", 9, "clouds drift over your squares, hiding them", { proj: "☁️", aura: ["☁️", "🌫️"], motion: "drift" }),
-            B("Jet Stream", "🛩️", "haste", 8, "rides the jet stream: the boss writes twice as fast", { proj: "🛩️", aura: ["💨", "⚡"], motion: "drift" })],
-        desert: [B("Riddle", "🐪", "riddle", 9, "writes your clues backwards", { proj: "📜", aura: ["❓", "🔄"], motion: "swirl" }),
-            B("Sand Blast", "🏜️", "sandblast", 8, "sand in the keys: some key presses don't count", { proj: "🏜️", aura: ["🟫", "💨"], motion: "drift" }),
-            B("Mirage", "🌅", "mirageclue", 10, "your clue bar shows the wrong clue", { proj: "🌅", aura: ["🪞", "✨"], motion: "pop" }),
-            B("Dune Shift", "🏜️", "shift", 1, "shifts the letters of one of your words over by one", { proj: "🟫", aura: ["🟫", "➡️"], motion: "drift" }),
-            B("Scorpion Sting", "🦂", "curse", 15, "poison: finish a word in time, or it wipes the word you're on", { proj: "🦂", aura: ["🦂", "☠️"], motion: "pop" })],
-        carnival: [B("Funhouse Mirror", "🪞", "mirror", 9, "flips your board like a mirror", { proj: "🪞", aura: ["🪞", "✨"], motion: "pop" }),
-            B("Confetti Cannon", "🎉", "confetti", 9, "buries half your squares under piles of confetti", { proj: "🎉", aura: ["🎊", "🎉"], motion: "fall" }),
-            B("Shell Game", "🥜", "clueswap", 10, "shuffles your clues so they're next to the wrong numbers", { proj: "🥜", aura: ["🔀", "❓"], motion: "swirl" }),
+            B("Twister", "🌀", "vane", 18, "a weather vane keeps turning your Across and Down: wind its crank round to lock it", { proj: "🌀", aura: ["🌀", "💨"], motion: "swirl" }),
+            B("Loop the Loop", "✈️", "barrel", 16, "rolls your board upside down while a biplane loops over the screen: swipe the plane three times", { proj: "✈️", aura: ["💨", "☁️"], motion: "swirl" }),
+            B("Cloud Cover", "☁️", "clouds", 18, "clouds settle over your squares and hide them: click each one to pop it into rain", { proj: "☁️", aura: ["☁️", "🌫️"], motion: "drift" }),
+            B("Dogfight", "🛩️", "drones", 16, "sends a drone after each of three words: a drone that lands gives the boss a letter, so finish its word to shoot it down", { proj: "🛩️", aura: ["💨", "⚡"], motion: "drift" })],
+        desert: [B("Riddle", "🐪", "enigma", 22, "the Sphinx asks a riddle with three answers: a wrong or late pick buries two of your words in sand", { proj: "📜", aura: ["❓", "🔄"], motion: "swirl" }),
+            B("Scarab Swarm", "🏜️", "scarabs", 20, "scarabs crawl across your board carrying letters away: swipe through them to crush them and get the letter back", { proj: "🏜️", aura: ["🟫", "💨"], motion: "drift" }),
+            B("Twin Clues", "🪞", "twin", 22, "a clue shows up twice and one is a lie: drag the false one away, or the boss writes a letter", { proj: "🌅", aura: ["🪞", "✨"], motion: "pop" }),
+            B("Sand Wall", "🧱", "sandwall", 22, "a wall of sand sweeps across your board and buries what it passes: click a buried square twice to dig it out", { proj: "🟫", aura: ["🟫", "➡️"], motion: "drift" }),
+            B("Scorpion Sting", "🦂", "stinger", 20, "a scorpion stalks a square and raises its tail: type that square's right letter to crush it, or the sting wipes its word", { proj: "🦂", aura: ["🦂", "☠️"], motion: "pop" })],
+        carnival: [B("Carousel Row", "🎪", "carousel", 20, "a row of your board spins round like a carousel: type only when your square has come round, or click the row to brake it", { proj: "🎪", aura: ["🎪", "✨"], motion: "orbit" }),
+            B("Balloon Bunch", "🎈", "balloons", 20, "balloons rise over your squares and hide them, and one is a bomb: swipe the safe ones and leave the bomb alone", { proj: "🎈", aura: ["🎈", "🎊"], motion: "rise" }),
+            B("Shells", "🎩", "shells", 18, "three cups cover three of your squares and shuffle: click the cup that hides the ball, or two letters are lost", { proj: "🥜", aura: ["🔀", "❓"], motion: "swirl" }),
             B("Cannonball", "💣", "bomb", 8, "fires a bomb onto a square that blows a 5×5 area: type the square's right letter to defuse it", { proj: "💣", aura: ["💥", "🎪"], motion: "pop" }),
             B("Ringmaster's Call", "🎩", "taunt", 10, "calls you into the ring: you're stuck on the word it picks", { proj: "🎩", aura: ["🎪", "✨"], motion: "orbit" })],
-        arcade: [B("Glitch", "👾", "glitch", 3, "turns 3 of your letters into wrong ones", { proj: "👾", aura: ["▦", "▩"], motion: "spark" }),
+        arcade: [B("Dead Pixels", "👾", "deadpix", 18, "squares of your board go dead and the dead spread to a neighbour every 2 seconds: click each one to repair it, or the letters on it are lost", { proj: "👾", aura: ["▦", "▩"], motion: "spark" }),
             B("Lag Spike", "📶", "lag", 4, "rewinds the last 4 letters you typed", { proj: "📶", aura: ["⏪", "⌛"], motion: "drift" }),
-            B("Combo Breaker", "💢", "comboban", 12, "breaks your combo and stops it growing", { proj: "💢", aura: ["💢", "❌"], motion: "pop" }),
+            B("Idle Penalty", "💢", "idle", 14, "the boss gains a letter every second you go without typing a right one", { proj: "💢", aura: ["💢", "❌"], motion: "pop" }),
             B("Echo Bug", "🔁", "echo", 9, "every letter you type copies itself into the next square", { proj: "🔁", aura: ["🔁", "▦"], motion: "spark" }),
-            B("Corrupted Font", "🔣", "mask", 9, "scrambles how your letters look", { proj: "🔣", aura: ["🔣", "▩"], motion: "spark" })],
+            B("Beat Gate", "🎵", "beat", 10, "a metronome ticks: only keys pressed on the beat count", { proj: "🎵", aura: ["🎵", "▩"], motion: "spark" })],
         robot: [B("Autocorrect", "🔧", "autocorrect", 14, "\"corrects\" every other letter you type into a wrong one", { proj: "🔧", aura: ["⚙️", "🔣"], motion: "spark" }),
             B("Laser Grid", "🎯", "lasers", 13, "lasers take aim at your fullest lines and burn the letters off them", { proj: "🎯", aura: ["⚡", "✦"], motion: "spark" }),
             B("Captcha", "🔍", "captcha", 20, "covers your board until you prove you're human; too slow and 5 letters are gone", { proj: "🔍", aura: ["👾", "❓"], motion: "pop" }),
@@ -559,14 +600,14 @@ export function startPowers() {
             B("Torn Pages", "📜", "scraps", 14, "rips clues off your list and sets them fluttering: drag each scrap back onto its clue", { proj: "📜", aura: ["📄", "✂️"], motion: "fall" })],
         volcano: [B("Wyrm's Gaze", "👀", "gaze", 18, "opens its eye again and again: type while it looks and your letters burn", { proj: "👀", aura: ["🔥", "👀"], motion: "orbit" }),
             B("Wildfire", "🔥", "wildfire", 18, "sets your letters alight: the fire spreads, and burns them away", { proj: "🔥", aura: ["🔥", "✨"], motion: "rise" }),
-            B("Pressure Build", "🔴", "powerup", 1, "builds pressure: its next attack hits twice as hard", { proj: null, aura: ["🔴", "🔥"], motion: "orbit" }),
+            B("Lava Bomb", "🌋", "lavabomb", 12, "molten bombs arc over the screen and land on your squares after two and a half seconds: click each one in the air, or it burns four squares away", { proj: "🌋", aura: ["🔥", "💥"], motion: "fall" }),
             B("Wyrm Eggs", "🪨", "eggs", 20, "lays eggs on your board that hatch into wyrmlings which eat your letters", { proj: "🪨", aura: ["🪨", "🔥"], motion: "fall" }),
             B("Devour", "☠️", "devour", 3, "bites clean through your word and the words crossing it", { proj: null, aura: ["🔥", "☠️"], motion: "pop" })],
         space: [B("Gravity Well", "🪐", "gravity", 8, "heavy keys: every letter takes two presses", { proj: "🪐", aura: ["🪐", "·"], motion: "swirl" }),
-            B("Solar Flare", "☀️", "flare", 3, "a blinding flash: you can't see anything", { proj: "☀️", aura: ["✴️", "✨"], motion: "spark" }),
-            B("Collapse", "💫", "collapse", 6, "pulls one letter out of each of your finished words", { proj: "💫", aura: ["✦", "💫"], motion: "swirl" }),
+            B("Flare Burst", "☀️", "flareburst", 12, "three flares pop on your board and each whites out nine squares for five seconds: click a flare while it charges to dim it", { proj: "☀️", aura: ["✴️", "✨"], motion: "spark" }),
+            B("Orbit Catch", "🌀", "orbit", 16, "a black hole pulls letters off your board and they circle it, slowly falling in: click each as it passes to put it back", { proj: "🌀", aura: ["✦", "💫"], motion: "swirl" }),
             B("Warp Speed", "🚀", "snapfinish", 1, "warps ahead: the boss finishes the word it's on", { proj: null, aura: ["🚀", "✨"], motion: "drift" }),
-            B("Event Horizon", "🕳️", "vowels", 10, "swallows every vowel on your board from view", { proj: "🕳️", aura: ["·", "✦"], motion: "swirl" })],
+            B("Vowel Void", "🕳️", "vowels", 10, "swallows every vowel on your board from view", { proj: "🕳️", aura: ["·", "✦"], motion: "swirl" })],
         // the Cursed Angel
         rift: [B("Judgment Rays", "☀️", "judgment", 2, "drops rays of light that clear two whole rows of your board (it shows which ones while it winds up)", { proj: "☀️", aura: ["✨", "⭐"], motion: "fall" }),
             B("Wings of Night", "🌑", "wings", 14, "folds dark wings over your board from both sides, closing in", { proj: null, aura: ["·", "✦"], motion: "drift" }),

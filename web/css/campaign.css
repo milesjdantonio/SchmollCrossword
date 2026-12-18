@@ -2611,3 +2611,102 @@ html.lib-drag .clues li { outline: 2px dashed rgba(255, 224, 102, .55); outline-
 .mv-dial-knob { position: absolute; top: 12px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: #ff6a4a; border: 3px solid #2b2233; box-shadow: 0 2px 4px rgba(0, 0, 0, .4); pointer-events: none; }
 .mv-dial.near .mv-dial-knob { background: #5af08a; box-shadow: 0 0 10px #5af08a; }
 .mv-dial-lock { position: absolute; left: 0; bottom: 0; height: 5px; background: #5af08a; width: 0; pointer-events: none; }
+
+/* Thunderhead, Sir Squall, the Sphinx, the Ringmaster, Glitch, the Magma Wyrm and the Void */
+.bz-rod, .bz-bolt, .bz-hail { pointer-events: none; }
+.bz-hail { pointer-events: auto; cursor: pointer; filter: drop-shadow(0 0 6px rgba(190, 230, 255, .9)); }
+.bz-rod { filter: drop-shadow(0 0 8px rgba(255, 210, 63, .85)); }
+.bz-rod.lock { filter: drop-shadow(0 0 10px rgba(255, 50, 50, .95)) hue-rotate(-35deg); animation: bz-blink .16s steps(2) infinite; }
+@keyframes bz-blink { 50% { opacity: .4; } }
+.bz-bolt { transition: opacity .28s ease-in; }
+.bz-bolt svg { filter: drop-shadow(0 0 10px #ffe14a); }
+.cell.bz-rod-cell, .cell.bz-hail-cell { position: relative; }
+.cell.bz-rod-cell::after, .cell.bz-hail-cell::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; animation: bz-pulse .45s ease-in-out infinite alternate; }
+.cell.bz-rod-cell::after { background: rgba(255, 226, 74, .5); }
+.cell.bz-hail-cell::after { background: rgba(150, 210, 255, .42); }
+@keyframes bz-pulse { from { opacity: .25; } to { opacity: 1; } }
+/* Sir Squall */
+.bz-vane { cursor: grab; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .4)); }
+.bz-vane.held { cursor: grabbing; }
+.bz-plane, .bz-puff, .bz-drone { pointer-events: none; }
+.bz-plane { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .4)); }
+.bz-plane.bz-hit svg { animation: mv-wob .3s ease; }
+.bz-puff i { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, #fff 0, rgba(235, 240, 250, .85) 55%, transparent 72%); }
+.board-area.bz-roll #board { transform: rotate(180deg); transition: transform .7s cubic-bezier(.5, 0, .3, 1.2); }
+.board-area.bz-roll .board-wrap { overflow: visible; }
+.bz-cloud { cursor: pointer; filter: drop-shadow(0 8px 8px rgba(40, 50, 80, .35)); transition: opacity .4s, scale .4s; }
+.bz-cloud.popped { opacity: 0; scale: 1.4 .4; pointer-events: none; }
+.bz-drone { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .45)); }
+.bz-drone b { position: absolute; left: 50%; bottom: -16px; translate: -50% 0; padding: 1px 7px; border-radius: 9px; background: #ff4d5e; border: 2px solid #2b2233; color: #fff; font: 900 .8rem/1.2 var(--font-body); }
+.bz-drone .bz-rot { animation: bz-buzz .08s linear infinite; }
+@keyframes bz-buzz { 50% { translate: 0 -2px; } }
+.cell.bz-target { position: relative; }
+.cell.bz-target::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 3px #ff4d5e; animation: bz-pulse .5s ease-in-out infinite alternate; }
+/* The Sphinx */
+.bz-card { width: min(88vw, 440px); padding: 10px 14px 14px; border-radius: 16px; background: linear-gradient(#f7e6b8, #e6c680); border: 3px solid #2b2233; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); color: #3b2a14; font: 700 1rem/1.3 var(--font-body); text-align: center; }
+.bz-card small { display: block; font: 800 .75rem/1 var(--font-body); opacity: .65; }
+.bz-card p { margin: 6px 0 10px; }
+.bz-pick { display: grid; gap: 6px; }
+.bz-ans { padding: 8px 10px; border-radius: 10px; border: 2px solid #2b2233; background: #fff7e0; color: inherit; font: inherit; cursor: pointer; }
+.bz-ans.right { background: #bdf0c6; }
+.bz-ans.wrong { background: #f4b0b0; animation: mv-wob .3s ease; }
+.bz-bar { display: block; height: 7px; margin-top: 10px; border-radius: 4px; background: rgba(0, 0, 0, .2); overflow: hidden; }
+.bz-bar u { display: block; height: 100%; background: #d9822b; transform-origin: left; text-decoration: none; }
+.bz-chip { padding: 9px 12px; border-radius: 12px; background: #fff7e0; border: 2px solid #2b2233; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.bz-chip.held { cursor: grabbing; box-shadow: 0 8px 14px rgba(0, 0, 0, .4); position: relative; z-index: 2; }
+.bz-chip.gone { opacity: 0; transition: opacity .3s; pointer-events: none; }
+.clues li.bz-hush .clue-text, #clue-bar.bz-hush .cb-text { filter: blur(6px); }
+.cell.bz-sand { position: relative; }
+.cell.bz-sand::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; background: repeating-linear-gradient(135deg, #e6bd6e 0 6px, #d6a553 6px 12px); box-shadow: inset 0 0 0 2px #a8742c; animation: mv-ink-in .25s ease-out; }
+.cell.bz-sand.cracked::after { opacity: .62; box-shadow: inset 0 0 0 2px #a8742c, inset 0 0 0 5px rgba(120, 70, 20, .5); }
+.bz-wall { pointer-events: none; }
+.bz-wall i { display: block; width: 100%; height: 100%; border-radius: 40% / 8%; background: linear-gradient(90deg, rgba(230, 190, 110, 0), #e6bd6e 35%, #c98f3c 85%); box-shadow: 0 0 26px rgba(200, 140, 60, .7); }
+.bz-wall.v i { border-radius: 8% / 40%; background: linear-gradient(180deg, rgba(230, 190, 110, 0), #e6bd6e 35%, #c98f3c 85%); }
+.bz-scarab, .bz-scorpion, .bz-stingring { pointer-events: none; }
+.bz-scarab { filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .4)); }
+.bz-scarab .bz-cargo { display: none; position: absolute; left: 50%; top: 56%; translate: -50% -50%; width: 46%; aspect-ratio: 1; place-items: center; background: #fff7e0; border: 2px solid #2b2233; border-radius: 6px; font: 900 .8rem/1 var(--font-body); color: #2b2233; }
+.bz-scarab.laden .bz-cargo { display: grid; }
+.bz-scarab .bz-legs, .bz-scorpion .bz-legs { animation: bz-skitter .12s steps(2) infinite; }
+@keyframes bz-skitter { 50% { translate: 0 2px; } }
+.bz-scorpion { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .4)); }
+.bz-scorpion .bz-tail { transform-origin: 40px 80px; animation: bz-tail .9s ease-in-out infinite alternate; }
+.bz-scorpion.aim .bz-tail { animation-duration: .22s; }
+@keyframes bz-tail { to { rotate: 14deg; } }
+.bz-stingring { --p: 1; border-radius: 50%; background: conic-gradient(#ff4d5e calc(var(--p) * 360deg), transparent 0); -webkit-mask: radial-gradient(circle, transparent 60%, #000 62%); mask: radial-gradient(circle, transparent 60%, #000 62%); }
+.cell.bz-sting { position: relative; }
+.cell.bz-sting::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; background: rgba(255, 77, 94, .35); animation: bz-pulse .3s ease-in-out infinite alternate; }
+/* The Ringmaster */
+.bz-balloon, .bz-ball { pointer-events: none; }
+.bz-balloon { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .35)); }
+.bz-balloon .bz-spark { animation: bz-blink .15s steps(2) infinite; }
+.bz-cup { cursor: pointer; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .45)); }
+.cell.bz-spin { outline: 3px solid #ffd23f; outline-offset: -3px; }
+.cell.bz-spin.bz-braked { outline-color: #3fc46a; }
+/* Glitch */
+.bz-dead, .bz-idle, .bz-beatbar, .bz-beatdot { pointer-events: none; }
+.bz-dead .bz-noise { animation: bz-static .22s steps(2) infinite; }
+@keyframes bz-static { 0% { transform: translateX(-3px); } 50% { transform: translateX(4px); } 100% { transform: translateX(-2px); } }
+.bz-idle { background: rgba(20, 22, 34, .88); border: 3px solid #2b2233; border-radius: 12px; overflow: hidden; }
+.bz-idle i { position: absolute; inset: 0; background: linear-gradient(90deg, #3ff, #f3c); transform-origin: left; transform: scaleX(var(--k, 0)); opacity: .85; }
+.bz-idle b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font: 700 12px/1 sans-serif; letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 1px 2px #000; }
+.bz-idle.hot { border-color: #ff3b5c; }
+.bz-idle.hot b { animation: bz-blink-text .3s steps(2) infinite; }
+@keyframes bz-blink-text { 50% { opacity: .35; } }
+.bz-beatbar { background: rgba(20, 22, 34, .88); border: 3px solid #2b2233; border-radius: 14px; }
+.bz-beatbar i { position: absolute; top: 3px; bottom: 3px; width: 26px; border-radius: 9px; background: #ff3b5c; opacity: .55; }
+.bz-beatbar i:first-child { left: 3px; }
+.bz-beatbar i:nth-child(2) { right: 3px; }
+.bz-beatbar.go i { background: #3fc46a; opacity: 1; box-shadow: 0 0 12px #3fc46a; }
+.bz-beatbar b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #cfd6ff; font: 700 11px/1 sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+.bz-beatdot { border-radius: 50%; background: #ffd23f; border: 3px solid #2b2233; box-sizing: border-box; }
+.bz-beatdot.go { background: #fff; box-shadow: 0 0 14px #fff; }
+/* The Magma Wyrm */
+.bz-bomb { cursor: pointer; filter: drop-shadow(0 0 14px rgba(255, 110, 20, .9)); }
+.bz-bomb .bz-spark { animation: bz-blink .15s steps(2) infinite; }
+.bz-bombmark { pointer-events: none; }
+/* The Void */
+.bz-flare { cursor: pointer; filter: drop-shadow(0 0 16px rgba(255, 246, 192, .95)); }
+.bz-glare { pointer-events: none; background: radial-gradient(circle, #fff 0%, #fff 55%, rgba(255, 255, 255, .0) 100%); border-radius: 12px; }
+.bz-hole { pointer-events: none; filter: drop-shadow(0 0 18px #9b6bff); }
+.bz-token { cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #fff7e0; border: 4px solid #9b6bff; box-sizing: border-box; box-shadow: 0 0 16px #9b6bff; }
+.bz-token b { font: 800 26px/1 sans-serif; color: #2b2233; pointer-events: none; }
