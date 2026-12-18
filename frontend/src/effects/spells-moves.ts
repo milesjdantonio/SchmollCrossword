@@ -1551,4 +1551,13 @@ export function startSpellsMoves() {
         cells.forEach(({ el }, i: number) => setTimeout(() => spray(mid(el), 12, { color: ["#f6ff3a", "#ffffff", "#ff2a4d"], shape: "star", speed: [80, 230], size: [3, 6], g: 380, life: [0.4, 0.8] }), K.still() ? 0 : i * 110));
         await wait(life * 620);
     });
+    // the first ten bosses' reworked moves bring their own pieces onto the page (campaign.js); this is the cast that leaves the boss
+    const MV_CASTS = {
+        chase: "#f4a6b8", creases: "#e8dcc0", blotter: "#6a4ab0", circles: "#d94a5a", appeal: "#d94a5a",
+        /*casts*/
+    };
+    for (const [kind, color] of Object.entries(MV_CASTS)) D("m-" + kind, async c => {
+        spray(from(c), 10, { color, shape: "glow", speed: [40, 160], size: [5, 9], g: 0, life: [0.4, 0.8], add: true });
+        await wait(300);
+    });
 }

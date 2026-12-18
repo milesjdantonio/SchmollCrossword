@@ -145,6 +145,11 @@ const Powers = (() => {
         comboban: () => { T(400, 120, "square", 0, 0.3, 0.08, { crush: true }); T(300, 90, "square", 0.25, 0.3, 0.08, { crush: true }); },
         echo: () => { for (let i = 0; i < 4; i++) T(M(76), null, "square", i * 0.15, 0.08, 0.06 * (1 - i * 0.2), { echo: 0.4 }); },
         mask: () => { for (let i = 0; i < 8; i++) T(200 + Math.random() * 2000, null, "square", i * 0.04, 0.04, 0.04, { crush: true }); },
+        chase: () => { T(200, 140, "square", 0, 0.12, 0.08); T(260, 90, "sawtooth", 0.12, 0.3, 0.09); },
+        creases: () => { T(140, 90, "triangle", 0, 0.4, 0.1); T(900, 300, "sawtooth", 0.05, 0.25, 0.05); },
+        blotter: () => { T(110, 60, "sine", 0, 0.7, 0.14); T(220, 90, "triangle", 0.1, 0.5, 0.05); },
+        circles: () => { T(330, 220, "sawtooth", 0, 0.5, 0.06); T(300, 200, "sawtooth", 0.15, 0.4, 0.05); },
+        appeal: () => { T(800, 500, "square", 0, 0.12, 0.06); T(600, 300, "square", 0.14, 0.2, 0.07); },
         banshee: () => { T(500, 1700, "sawtooth", 0, 1.2, 0.05, { vib: 40, echo: 0.6 }); T(520, 1100, "sine", 0.1, 1.1, 0.06, { vib: 55, echo: 0.6 }); T(250, 180, "sine", 0.6, 0.9, 0.05); },
         books: () => { N(300, 2000, 0, 0.4, 0.2, { q: 1 }); T(220, 90, "sine", 0.3, 0.3, 0.3); T(1200, 500, "triangle", 0.4, 0.3, 0.05); },
         scraps: () => { for (let i = 0; i < 3; i++) N(2500, 900, i * 0.12, 0.3, 0.15, { q: 2 }); },
@@ -459,11 +464,11 @@ const Powers = (() => {
         fuse: () => { for (let i = 0; i < 12; i++) N(3400 + (i % 3) * 700, 2600, i * 0.085, 0.045, 0.045, { q: 3 }); T(180, 300, "sine", 0.1, 0.9, 0.05); }
     });
     const MOVES = {
-        paper: [B("Rub Out", "🧽", "rubout", 3, "erases 3 of your letters", { proj: "🧽", aura: ["〰️", "✨"], motion: "drift" }),
-            B("Crumple", "🗞️", "crumple", 8, "crumples your board: some squares vanish into the folds", { proj: "🗞️", aura: ["📃", "〰️"], motion: "pop" }),
-            B("Ink Blot", "🖋️", "inkblot", 8, "drops a huge ink blot over the middle of your board", { proj: "⚫", aura: ["⚫", "💧"], motion: "pop" }),
-            B("Permanent Marker", "🖊️", "nobackspace", 10, "takes away Backspace: no erasing your mistakes", { proj: "🖊️", aura: ["✒️", "〰️"], motion: "drift" }),
-            B("Red Pen", "🖍️", "fakecheck", 12, "marks some of your RIGHT letters as wrong, to trick you", { proj: "🖍️", aura: ["❌", "✏️"], motion: "pop" })],
+        paper: [B("Eraser Chase", "🧽", "chase", 9, "a giant eraser chases the square you're on and rubs out its letter: keep moving, or click it twice to catch it", { proj: "🧽", aura: ["〰️", "✨"], motion: "drift" }),
+            B("Fold Lines", "🗞️", "creases", 14, "creases fold whole lines of your board shut: drag along each crease to flatten it", { proj: "🗞️", aura: ["📃", "〰️"], motion: "pop" }),
+            B("Blotting Paper", "🖋️", "blotter", 12, "ink creeps out from the middle of your board: drag the blotting paper over it to soak it up", { proj: "⚫", aura: ["⚫", "💧"], motion: "pop" }),
+            B("Marker Circles", "🖊️", "circles", 14, "the marker circles two of your words and locks them: scribble each circle out", { proj: "🖊️", aura: ["✒️", "〰️"], motion: "drift" }),
+            B("Appeal", "🖍️", "appeal", 6, "the red pen marks four right letters with a fuse: click each mark to appeal before it burns out", { proj: "🖍️", aura: ["❌", "✏️"], motion: "pop" })],
         garden: [B("Thorn Tangle", "🌹", "thorns", 10, "thorns block 3 of your empty squares", { proj: "🌹", aura: ["🌵", "🥀"], motion: "rise" }),
             B("Petal Storm", "🌸", "petals", 8, "petals bury your clue list", { proj: "🌸", aura: ["🌸", "🌺"], motion: "fall" }),
             B("Aphid Swarm", "🐛", "minion", 16, "sends an aphid that eats your letters until you click it", { proj: "🐛", aura: ["🐛", "🍃"], motion: "drift" }),

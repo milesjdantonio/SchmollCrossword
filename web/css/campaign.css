@@ -2483,3 +2483,37 @@ html.lib-drag .clues li { outline: 2px dashed rgba(255, 224, 102, .55); outline-
 .lb-shock { border: 7px solid #caffd8; box-shadow: 0 0 22px #9dffb8, inset 0 0 22px #9dffb8; animation: lb-shock 1.5s ease-out both; }
 .lb-shock.two { border-color: #c9b0ff; box-shadow: 0 0 22px #9a78ee, inset 0 0 22px #9a78ee; animation-delay: .1s; }
 @keyframes lb-shock { 0%, 70% { opacity: 0; scale: .2; } 72% { opacity: 1; scale: .3; } 100% { opacity: 0; scale: 1.9; } }
+
+/* The first ten bosses' moves: their pieces sit on a layer over the page */
+.mv-layer { position: fixed; inset: 0; z-index: 9440; pointer-events: none; overflow: hidden; }
+.mv-s { position: absolute; left: 0; top: 0; will-change: transform; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.mv-s svg { width: 100%; height: 100%; display: block; overflow: visible; }
+@keyframes mv-glow { to { filter: brightness(1.25); } }
+@keyframes mv-wob { 40% { scale: 1.25 .8; } }
+/* Big Eraser */
+.mv-eraser { cursor: pointer; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .4)); }
+.mv-eraser.mv-near svg { animation: mv-quiver .12s linear infinite; }
+@keyframes mv-quiver { 50% { translate: 2px -2px; } }
+.mv-wobble svg { animation: mv-wob .3s ease; }
+.mv-crease { cursor: grab; }
+.mv-crease i { position: absolute; left: 0; right: 0; top: 50%; height: 14px; margin-top: -7px; border-radius: 7px; background: repeating-linear-gradient(90deg, #f6efd8 0 12px, #cfc4a2 12px 18px); border: 2px solid #2b2233; box-shadow: 0 3px 8px rgba(0, 0, 0, .45); animation: mv-glow 1s ease-in-out infinite alternate; }
+.mv-crease b { position: absolute; left: 0; top: 7px; width: 30px; height: 30px; border-radius: 50%; background: #ffd23f; border: 3px solid #2b2233; box-shadow: 0 3px 6px rgba(0, 0, 0, .4); animation: mv-hint-h 1.6s ease-in-out infinite; }
+.mv-crease.v i { left: 50%; right: auto; top: 0; bottom: 0; width: 14px; height: auto; margin: 0 0 0 -7px; background: repeating-linear-gradient(180deg, #f6efd8 0 12px, #cfc4a2 12px 18px); }
+.mv-crease.v b { left: 7px; top: 0; animation-name: mv-hint-v; }
+@keyframes mv-hint-h { from { left: 0; } to { left: calc(100% - 30px); } }
+@keyframes mv-hint-v { from { top: 0; } to { top: calc(100% - 30px); } }
+.mv-crease.press b { animation: none; }
+.mv-crease.flat { opacity: 0; transition: opacity .4s; pointer-events: none; }
+.mv-blotter { cursor: grab; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .45)); }
+.mv-blotter.held { cursor: grabbing; }
+.cell.mv-ink { position: relative; }
+.cell.mv-ink::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; background: radial-gradient(circle at 35% 30%, #3b2a66 0, #1b1030 72%); box-shadow: 0 0 10px rgba(40, 20, 90, .8); pointer-events: none; animation: mv-ink-in .35s ease-out; }
+@keyframes mv-ink-in { from { opacity: 0; scale: .5; } }
+.mv-circle { cursor: crosshair; }
+.mv-circle svg { filter: drop-shadow(0 0 4px rgba(217, 74, 90, .6)); }
+.mv-circle.rubbed { transition: opacity .35s, scale .35s; opacity: 0 !important; scale: 1.15; pointer-events: none; }
+.mv-appeal { --p: 1; border-radius: 50%; background: conic-gradient(#ff4d5e calc(var(--p) * 360deg), rgba(40, 10, 20, .55) 0); display: grid; place-items: center; cursor: pointer; border: 3px solid #2b2233; box-shadow: 0 4px 10px rgba(0, 0, 0, .45); animation: lib-pop .3s ease-out; }
+.mv-appeal b { width: 72%; height: 72%; border-radius: 50%; background: #fff4f4; color: #d02c40; font: 900 1rem/1 var(--font-body); display: grid; place-items: center; }
+.mv-appeal.ok { animation: lib-gone .45s ease-in forwards; }
+.mv-appeal.ok b { background: #d4f7dc; color: #1d8a45; }
+.mv-appeal.burnt { animation: lib-gone .45s ease-in forwards; filter: grayscale(1); }

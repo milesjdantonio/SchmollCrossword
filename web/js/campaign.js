@@ -2518,6 +2518,7 @@ const Campaign = (() => {
         heatrise: "♨️ Rising heat", boulder: "🪨 Boulders", prism: "💎 Prism up", heart: "❤️ Heart beating", crumple: "🗞️ Board crumpled", petals: "🌸 Clues buried", hoot: "🦉 Clues jumbled", sour: "🍋 Letters invisible", sticky: "🍯 Sticky cursor",
         ink: "🦑 Board blurred", whirl: "🌀 Board spinning", freeze: "🥶 Can't type", whiteout: "🌨️ Snowed in", downpour: "🌧️ Letters running", gale: "🌪️ Cursor blown",
         twister: "🌀 Direction flipping", riddle: "🐪 Clues backwards", sandblast: "🏜️ Sandy keys", mirror: "🪞 Mirrored", confetti: "🎉 Confetti",
+        chase: "🧽 Eraser loose", creases: "🗞️ Creased board", blotter: "🖋️ Ink spreading", circles: "🖊️ Words circled", appeal: "🖍️ Appeal the marks",
         static: "📺 Static", haunting: "👻 Haunted word", banshee: "🌫️ Banshee", gravity: "🪐 Heavy keys", flare: "☀️ Blinded",
         inkblot: "🖋️ Ink blot", nobackspace: "🖊️ No Backspace", drain: "🥀 Board wilted", fakecheck: "🖍️ Red pen lies", minion: "🐛 Aphid! Click it", seal: "🌿 Abilities sealed",
         darkcreep: "🌑 Nightfall", jitter: "🍭 Shaking", fumble: "🧈 Butterfingers", tidal: "🌊 Washed away", backwards: "↩️ Riptide", shrink: "🐙 Squeezed",
@@ -3790,7 +3791,8 @@ const Campaign = (() => {
         riddle: "Click a clue", sandblast: "Click the jet 2×", mirageclue: "Click the clue bar", shift: "Click the slid word", curse: "Finish a word", mirror: "Double-click the board",
         confetti: "Click a pile", clueswap: "Click a clue", bomb: "Type its right letter", taunt: "Finish the word", glitch: "Click a glitched square", lag: "Click the wheel 3×",
         comboban: "Finish 2 words", echo: "Right letters hold", mask: "Click a letter", haunting: "Type the word right, in order", banshee: "Drag salt onto its path", graveyard: "Finish a word to clear its stones",
-        books: "Swipe the books", scraps: "Drag each scrap back", static: "Click the board 5×",
+        books: "Swipe the books", scraps: "Drag each scrap back",
+        chase: "Keep moving", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", static: "Click the board 5×",
         autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
         gaze: "Don't type while it looks", wildfire: "Click the flames", eggs: "Click eggs 3× before they hatch", devour: "Click the jaws 3×", powerup: "Click the vent 3×",
         gravity: "Click the board 6×", flare: "Click the flare", collapse: "Click the star 2×", snapfinish: "Click the gate 2×", vowels: "Finish words", judgment: "Click the halo 2×",
@@ -4157,7 +4159,7 @@ const Campaign = (() => {
         }
         f.lastHit = { puzzle: Game.state.puzzle, before: myBefore, after: Game.state.letters.map(r => [...r]) };
         if (!f.unmarked) Game.markBossChanges(myBefore);    // what it erased or changed stays marked until you fix it (not buried or hoarded letters)
-        Spells.play("m-" + mv.kind, { cells: myChanges(myBefore), area: selfMove ? (portrait || panel) : document.getElementById("board"),
+        if (!MV_OWN.has(mv.kind)) Spells.play("m-" + mv.kind, { cells: myChanges(myBefore), area: selfMove ? (portrait || panel) : document.getElementById("board"),
             from: U.center(portrait || panel), to: U.center(selfMove ? (portrait || panel) : document.getElementById("board")) });
         if (f.buff.silver > 0 && !selfMove) { Game.giveLetters(2); floatText("+2 right letters ☁️"); }           // Silver Lining
         if (f.buff.backlash > 0 && !selfMove) { const had = bossFilled().length; bossLose(surged(f.world) ? 8 : 4); floatText(`Backlash! The boss loses ${had - bossFilled().length} letters ⚡`); Powers.aura(bossBoardEl(), ["⚡", "💥"], "pop", 8, 800); }
@@ -4182,7 +4184,11 @@ const Campaign = (() => {
         const ids = list => new Set(list.map(([r, c]) => r + "," + c));
         const wordsOf = () => [...g.puzzle.across, ...g.puzzle.down];
         switch (mv.kind) {
-            case "rubout": Game.eraseLetters(armor ? 2 : 3); break;
+            case "chase": f.me.chase = dur; mvEraser(f, armor, big); break;                      // Eraser Chase: keep moving, or click it twice
+            case "creases": f.me.creases = dur; mvFold(f, armor, big); break;                     // Fold Lines: drag along each crease
+            case "blotter": f.me.blotter = dur; mvBlot(f, armor, big); break;                    // Blotting Paper: drag it over the ink
+            case "circles": f.me.circles = dur; mvCircles(f, armor, big); break;                 // Marker Circles: scribble each circle out
+            case "appeal": f.me.appeal = dur; mvAppeal(f, armor, big); break;                    // Appeal: click each mark before its fuse is out
             case "thorns": {
                 const cells = shuffle(open().filter(([r, c]) => !g.letters[r][c])).slice(0, armor ? 2 : 3);
                 f.thorns = { cells: ids(cells), t: dur };
@@ -5908,7 +5914,7 @@ const Campaign = (() => {
             fxSet(cell, "fusing", on("fuse") && !!f.fuseCells && f.fuseCells.slice(f.fuseAt).some(([r2, c2]) => r2 === r && c2 === c));
             fxSet(cell, "sunk", on("sinkhole") && !!f.sink && f.sink.has(id));
             fxSet(cell, "thorny", !!(f && f.thorns && f.thorns.cells.has(id)));
-            fxSet(cell, "folded", on("crumple") && !!f.folds && f.folds.has(id));
+            fxSet(cell, "folded", (on("crumple") || on("creases")) && !!f.folds && f.folds.has(id));
             fxSet(cell, "piled", on("confetti") && !!f.piles && f.piles.has(id));
             fxSet(cell, "gummed", !!(f && f.gum && f.gum.cells.has(id)));
             fxSet(cell, "bombed", !!(f && f.bombAt && f.bombAt.r === r && f.bombAt.c === c));
@@ -6868,6 +6874,7 @@ const Campaign = (() => {
         removeMinion();
         removeBirds();
         libClear();
+        mvClear();
         seaClear();
         duneClear();
         if (captchaEl) { captchaEl.remove(); captchaEl = null; }
@@ -6891,6 +6898,312 @@ const Campaign = (() => {
             if (Game.state.puzzle) Game.render();
         }
     }
+
+    // moves of the first ten bosses that bring their own pieces onto the page (no staged cast over the board)
+    const MV_OWN = new Set(["chase", "creases", "blotter", "circles", "appeal"]);
+    // ---------------------------------------------------------------- The first ten bosses' moves
+    // Each one is fought a different way. They share a layer over the page, one clock, and the pointer.
+    //   Big Eraser     Eraser Chase (keep moving), Fold Lines (drag along a crease), Blotting Paper (drag it over the ink),
+    //                  Marker Circles (scribble them out), Appeal (click each mark before its fuse)
+    const mv = { layer: null, acts: new Map(), raf: 0, last: 0, f: null, ptr: { x: -1, y: -1, down: false }, listening: false };
+    function mvLayer() {
+        if (!mv.layer || !mv.layer.isConnected) { mv.layer = U.el("div", { class: "mv-layer" }); document.body.appendChild(mv.layer); }
+        return mv.layer;
+    }
+    const mvSprite = (cls, html) => { const el = U.el("div", { class: "mv-s " + cls, html }); mvLayer().appendChild(el); return el; };
+    // a sprite centred on (x, y), w wide and w * ratio tall
+    function mvPut(el, x, y, w, ratio = 1, rot = 0, sc = 1) {
+        const wr = Math.round(w);
+        if (mvSize.get(el) !== wr) { mvSize.set(el, wr); el.style.width = wr + "px"; el.style.height = Math.round(w * ratio) + "px"; }
+        el.style.transform = `translate(${Math.round(x - w / 2)}px, ${Math.round(y - w * ratio / 2)}px) rotate(${rot}deg) scale(${sc})`;
+    }
+    // a box with its corner at (x, y)
+    function mvBox(el, x, y, w, h) {
+        const wr = Math.round(w), hr = Math.round(h);
+        if (mvSize.get(el) !== wr + "x" + hr) { mvSize.set(el, wr + "x" + hr); el.style.width = wr + "px"; el.style.height = hr + "px"; }
+        el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    }
+    const mvSize = new WeakMap();
+    const mvId = cell => cell[0] + "," + cell[1];
+    const mvCenter = cell => libCenterOf([cell[0], cell[1]]);
+    const mvCell = id => { const [r, c] = id.split(",").map(Number); return Game.cellEl(r, c); };
+    const mvPuff = (el, looks, n = 5) => el && Powers.aura(el, looks, "pop", n, 600);
+    function mvPointer(e) {
+        mv.ptr.x = e.clientX; mv.ptr.y = e.clientY;
+        for (const a of mv.acts.values()) if (a.onMove) a.onMove(e.clientX, e.clientY, e);
+    }
+    const mvDown = e => { mv.ptr.down = e.type === "pointerdown"; };
+    // start (or restart) one move: update(dt) returns false when it is over, clear() takes its pieces off the page.
+    // It also ends when the move's own timer (f.me[kind]) runs out.
+    function mvRun(f, kind, act) {
+        mv.f = f;
+        mvLayer();
+        mvStop(kind);
+        mv.acts.set(kind, act);
+        if (!mv.listening) {
+            window.addEventListener("pointermove", mvPointer, { passive: true });
+            window.addEventListener("pointerdown", mvDown, { passive: true });
+            window.addEventListener("pointerup", mvDown, { passive: true });
+            mv.listening = true;
+        }
+        if (mv.raf) return;
+        mv.last = performance.now();
+        const step = now => {
+            mv.raf = 0;
+            if (mv.f !== fight || !fight || !fightOn()) { mvClear(); return; }
+            const dt = Math.min(0.05, (now - mv.last) / 1000);
+            mv.last = now;
+            for (const [kind2, a] of [...mv.acts]) if (!(mv.f.me[kind2] > 0) || a.update(dt) === false) mvStop(kind2, true);
+            if (mv.acts.size) mv.raf = requestAnimationFrame(step);
+        };
+        mv.raf = requestAnimationFrame(step);
+    }
+    function mvStop(kind, ended = false) {
+        const a = mv.acts.get(kind);
+        if (!a) return;
+        mv.acts.delete(kind);
+        if (a.clear) a.clear();
+        const f = mv.f;
+        if (ended && f) { f.me[kind] = 0; applyMe(); drawFight(); }
+    }
+    function mvClear() {
+        for (const kind of [...mv.acts.keys()]) mvStop(kind);
+        if (mv.raf) cancelAnimationFrame(mv.raf);
+        mv.raf = 0;
+        if (mv.listening) {
+            window.removeEventListener("pointermove", mvPointer);
+            window.removeEventListener("pointerdown", mvDown);
+            window.removeEventListener("pointerup", mvDown);
+            mv.listening = false;
+        }
+        if (mv.layer) { mv.layer.remove(); mv.layer = null; }
+        document.querySelectorAll(".cell.mv-ink").forEach(n => n.classList.remove("mv-ink"));
+        if (fight) { fight.circled = null; fight.creases = null; }
+    }
+    // a click or a touch on a piece
+    const mvTap = (el, fn) => el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); fn(e); });
+    // a piece that follows the pointer from the moment it is pressed
+    function mvDrag(el, { start, move, end }) {
+        el.addEventListener("pointerdown", e => {
+            e.preventDefault(); e.stopPropagation();
+            if (start && start(e) === false) return;
+            const mm = ev => { if (move) move(ev.clientX, ev.clientY, ev); };
+            const up = ev => {
+                window.removeEventListener("pointermove", mm); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
+                if (end) end(ev.clientX, ev.clientY, ev.type === "pointercancel");
+            };
+            window.addEventListener("pointermove", mm); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+            mm(e);
+        });
+    }
+
+    // ---- Big Eraser: Eraser Chase. A giant eraser steps toward the square you're on and rubs its letter out: keep moving, or click it twice
+    const ERASER_ART = `<svg viewBox="0 0 72 56" aria-hidden="true"><rect x="12" y="46" width="13" height="7" rx="3.5" fill="#2b2233"/><rect x="46" y="46" width="13" height="7" rx="3.5" fill="#2b2233"/>
+        <rect x="3" y="6" width="66" height="42" rx="11" fill="#f4a6b8" stroke="#2b2233" stroke-width="3.5"/><path d="M45 6 H58 A11 11 0 0 1 69 17 V37 A11 11 0 0 1 58 48 H45 Z" fill="#4a7fd4" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M45 14 V40" stroke="#fff" stroke-width="2" opacity=".6"/><ellipse cx="20" cy="26" rx="6.2" ry="7.2" fill="#fff" stroke="#2b2233" stroke-width="2.6"/><ellipse cx="35" cy="26" rx="6.2" ry="7.2" fill="#fff" stroke="#2b2233" stroke-width="2.6"/>
+        <circle cx="21.5" cy="27.5" r="3" fill="#2b2233"/><circle cx="33.5" cy="27.5" r="3" fill="#2b2233"/><path d="M11 15 L25 20 M44 15 L30 20" stroke="#2b2233" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M17 39 Q27 33 37 39" fill="none" stroke="#2b2233" stroke-width="3" stroke-linecap="round"/><path d="M8 12 Q14 9 20 10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".7"/></svg>`;
+    function mvEraser(f, armor, big) {
+        const n = Game.state.puzzle.size, el = mvSprite("mv-eraser", ERASER_ART), step = armor ? 1.2 : big ? 0.7 : 0.9, taps = { n: 0 };
+        const edge = () => { const i = Math.floor(Math.random() * n), k = Math.floor(Math.random() * 4); return [[0, i], [n - 1, i], [i, 0], [i, n - 1]][k]; };
+        let at = edge(), wait = 1.4, px = null, py = null;
+        mvTap(el, () => {
+            if (++taps.n >= 2) { bossLose(armor ? 2 : 3); floatText("You caught the eraser: the boss loses letters"); Sound.tone({ f: 700, f2: 1400, d: 0.18, v: 0.06, type: "triangle", boss: true }); mvStop("chase", true); return; }
+            U.restart(el, "mv-wobble"); at = edge(); wait = 1.3;
+            Sound.tone({ f: 500, f2: 900, d: 0.1, v: 0.05, type: "triangle", boss: true });
+        });
+        mvRun(f, "chase", {
+            update(dt) {
+                const g = Game.state, z = libZone(), size = z.width / n, c = mvCenter(at);
+                if (px === null) { px = c.x; py = c.y; }
+                const k = 1 - Math.pow(0.002, dt);
+                px += (c.x - px) * k; py += (c.y - py) * k;
+                const near = Math.abs(at[0] - g.row) + Math.abs(at[1] - g.col) <= 1;
+                mvPut(el, px, py, size * 1.4, 0.78, Math.sin(performance.now() / 110) * 5, near ? 1.12 : 1);
+                el.classList.toggle("mv-near", near);
+                wait -= dt;
+                if (wait > 0) return;
+                wait = step;
+                if (at[0] === g.row && at[1] === g.col) {
+                    if (libTakeable([g.row, g.col])) {
+                        bossWipe([[g.row, g.col, ""]]);
+                        mvPuff(Game.cellEl(g.row, g.col), ["🧽", "✨"]);
+                        floatText("Rubbed out!", false);
+                        Sound.tone({ f: 260, f2: 90, d: 0.22, v: 0.07, type: "sawtooth", boss: true });
+                    }
+                    at = edge(); wait = 1.5;
+                } else {
+                    const dr = g.row - at[0], dc = g.col - at[1];
+                    at = Math.abs(dr) >= Math.abs(dc) ? [at[0] + Math.sign(dr), at[1]] : [at[0], at[1] + Math.sign(dc)];
+                    Sound.tone({ f: 180, f2: 150, d: 0.07, v: 0.03, type: "square", boss: true });
+                }
+            },
+            clear() { el.remove(); }
+        });
+    }
+
+    // ---- Big Eraser: Fold Lines. Whole lines of the board fold shut; drag along each crease to flatten it
+    function mvFold(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, safe = safeCells(), lines = [], order = [...Array(n).keys()].sort(() => Math.random() - 0.5);
+        for (const i of order) {
+            if (lines.length >= (armor ? 2 : 3)) break;
+            const horiz = Math.random() < 0.5, cells = scopeAll().filter(([r, c]) => (horiz ? r : c) === i && !safe.has(mvId([r, c])));
+            if (cells.length < 3 || lines.some(l => l.horiz === horiz && l.i === i)) continue;
+            lines.push({ horiz, i, cells, lo: 2, hi: -1, el: mvSprite("mv-crease " + (horiz ? "h" : "v"), "<i></i><b></b>"), done: false });
+        }
+        if (!lines.length) { f.me.creases = 0; return; }
+        f.creases = lines;
+        f.folds = new Set(lines.flatMap(l => l.cells.map(mvId)));
+        applyMe();
+        const flatten = l => {
+            l.done = true;
+            for (const c of l.cells) if (!lines.some(o => !o.done && o.cells.some(x => mvId(x) === mvId(c)))) f.folds.delete(mvId(c));
+            l.el.classList.add("flat");
+            Sound.tone({ f: 380, f2: 760, d: 0.16, v: 0.06, type: "triangle", boss: true });
+            for (const c of l.cells.slice(0, 3)) mvPuff(Game.cellEl(c[0], c[1]), ["✨"], 2);
+            applyMe();
+            floatText("Flattened!");
+            if (lines.every(o => o.done)) { bossStun(2); mvStop("creases", true); }
+        };
+        for (const l of lines) mvDrag(l.el, {
+            start: () => { if (l.done) return false; l.lo = 2; l.hi = -1; l.el.classList.add("press"); },
+            move: (x, y) => { const z = libZone(), t = l.horiz ? (x - z.left) / z.width : (y - z.top) / z.height; l.lo = Math.min(l.lo, t); l.hi = Math.max(l.hi, t); },
+            end: () => { l.el.classList.remove("press"); if (!l.done && l.hi - l.lo >= 0.72) flatten(l); else if (!l.done) floatText("Drag along the whole crease", false); }
+        });
+        mvRun(f, "creases", {
+            update() {
+                const z = libZone(), size = z.width / n;
+                for (const l of lines) {
+                    const c = mvCenter(l.horiz ? [l.i, 0] : [0, l.i]);
+                    if (l.horiz) mvBox(l.el, z.left - 6, c.y - 22, z.width + 12, 44); else mvBox(l.el, c.x - 22, z.top - 6, 44, z.height + 12);
+                }
+                return true;
+            },
+            clear() { for (const l of lines) l.el.remove(); f.folds = null; f.creases = null; applyMe(); }
+        });
+    }
+
+    // ---- Big Eraser: Blotting Paper. Ink creeps out from the middle; drag the blotting paper over it
+    const BLOTTER_ART = `<svg viewBox="0 0 64 80" aria-hidden="true"><rect x="6" y="6" width="52" height="68" rx="8" fill="#f6f1e4" stroke="#2b2233" stroke-width="3.5"/><rect x="6" y="6" width="52" height="16" rx="8" fill="#d95f6e" stroke="#2b2233" stroke-width="3.5"/>
+        <path d="M16 36 H48 M16 46 H44 M16 56 H48" stroke="#c9c0a8" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="64" r="5" fill="#2b2233" opacity=".35"/></svg>`;
+    function mvBlot(f, armor, big) {
+        const n = Game.state.puzzle.size, cells = scopeAll(), mid = (n - 1) / 2, ink = new Set([""]), shown = new Set([""]);
+        ink.clear(); shown.clear();
+        const first = cells.slice().sort((a, b) => Math.hypot(a[0] - mid, a[1] - mid) - Math.hypot(b[0] - mid, b[1] - mid))[0];
+        ink.add(mvId(first));
+        f.inked = ink;
+        const max = Math.ceil(cells.length * (armor ? 0.3 : big ? 0.55 : 0.42)), el = mvSprite("mv-blotter", BLOTTER_ART);
+        let grow = 0.7, held = false, bx = null, by = null, soaked = 0;
+        mvDrag(el, { start: () => { held = true; el.classList.add("held"); }, move: (x, y) => { bx = x; by = y; }, end: () => { held = false; el.classList.remove("held"); } });
+        Sound.tone({ f: 120, f2: 70, d: 0.5, v: 0.06, type: "sine", boss: true });
+        mvRun(f, "blotter", {
+            update(dt) {
+                const z = libZone(), size = z.width / n;
+                if (bx === null) { bx = z.left + z.width / 2; by = Math.min(innerHeight - size * 0.9, z.bottom + size * 0.75); }
+                mvPut(el, bx, by, size * 1.35, 1.25, held ? -6 : 0, held ? 1.08 : 1);
+                if ((grow -= dt) <= 0 && ink.size < max) {
+                    grow = armor ? 1.4 : big ? 0.7 : 1;
+                    const edge = [...ink].map(s => s.split(",").map(Number)).flatMap(([r, c]) => [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]).filter(([r, c]) => r >= 0 && c >= 0 && r < n && c < n && cells.some(x => x[0] === r && x[1] === c) && !ink.has(mvId([r, c])));
+                    if (edge.length) ink.add(mvId(U.pick(edge)));
+                }
+                for (const s of [...ink]) {
+                    const [r, c] = s.split(",").map(Number), p = mvCenter([r, c]);
+                    if (Math.hypot(p.x - bx, p.y - by) < size * 0.95) { ink.delete(s); soaked++; mvPuff(Game.cellEl(r, c), ["💧"], 2); }
+                }
+                for (const s of new Set([...ink, ...shown])) {
+                    const cl = mvCell(s);
+                    if (!cl) continue;
+                    if (ink.has(s)) { if (!shown.has(s)) { cl.classList.add("mv-ink"); shown.add(s); } } else { cl.classList.remove("mv-ink"); shown.delete(s); }
+                }
+                if (!ink.size) { floatText("Soaked it all up!"); bossStun(2); Sound.tone({ f: 500, f2: 1000, d: 0.2, v: 0.06, type: "triangle", boss: true }); return false; }
+                return true;
+            },
+            clear() { el.remove(); f.inked = null; for (const s of shown) { const cl = mvCell(s); if (cl) cl.classList.remove("mv-ink"); } }
+        });
+    }
+
+    // ---- Big Eraser: Marker Circles. The marker circles two words and locks them; scribble each circle out
+    const CIRCLE_ART = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M6 52 C4 20 30 6 52 5 C80 4 98 24 95 52 C92 80 70 96 44 94 C18 92 2 74 5 48 C8 24 28 12 50 12" fill="none" stroke="#2b2233" stroke-width="3.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        <path d="M6 52 C4 20 30 6 52 5 C80 4 98 24 95 52 C92 80 70 96 44 94 C18 92 2 74 5 48 C8 24 28 12 50 12" fill="none" stroke="#d94a5a" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".85"/></svg>`;
+    function mvCircles(f, armor, big) {
+        const g = Game.state, words = [...g.puzzle.across, ...g.puzzle.down].filter(e => Game.cellsOf(e).some(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c] && !Game.isLocked(r, c))).sort(() => Math.random() - 0.5).slice(0, armor ? 1 : 2);
+        if (!words.length) { f.me.circles = 0; return; }
+        const rings = words.map(e => ({ cells: Game.cellsOf(e), el: mvSprite("mv-circle", CIRCLE_ART), rub: 0, need: 300, last: null, gone: false }));
+        f.circled = new Set(rings.flatMap(r => r.cells.map(mvId)));
+        Sound.tone({ f: 330, f2: 220, d: 0.4, v: 0.05, type: "sawtooth", boss: true });
+        for (const r of rings) {
+            mvDrag(r.el, {
+                start: e => { r.last = [e.clientX, e.clientY]; },
+                move: (x, y) => {
+                    if (r.gone || !r.last) return;
+                    r.rub += Math.hypot(x - r.last[0], y - r.last[1]); r.last = [x, y];
+                    r.el.style.opacity = String(Math.max(0.15, 1 - r.rub / r.need));
+                    if (r.rub >= r.need) {
+                        r.gone = true;
+                        for (const c of r.cells) f.circled.delete(mvId(c));
+                        r.el.classList.add("rubbed");
+                        Sound.tone({ f: 600, f2: 900, d: 0.15, v: 0.05, type: "triangle", boss: true });
+                        floatText("Scribbled out!");
+                        if (rings.every(q => q.gone)) { bossStun(1.5); mvStop("circles", true); }
+                    } else if (Math.random() < 0.25) Sound.tone({ f: 220 + Math.random() * 80, d: 0.04, v: 0.025, type: "sawtooth", boss: true });
+                },
+                end: () => { r.last = null; }
+            });
+        }
+        mvRun(f, "circles", {
+            update() {
+                const z = libZone(), size = z.width / g.puzzle.size;
+                for (const r of rings) {
+                    const a = mvCenter(r.cells[0]), b = mvCenter(r.cells[r.cells.length - 1]), pad = size * 0.55;
+                    const x0 = Math.min(a.x, b.x) - pad, y0 = Math.min(a.y, b.y) - pad, w = Math.abs(a.x - b.x) + pad * 2, h = Math.abs(a.y - b.y) + pad * 2;
+                    mvBox(r.el, x0, y0, w, h);
+                    r.need = (w + h) * 2.6;
+                }
+                return true;
+            },
+            clear() { for (const r of rings) r.el.remove(); f.circled = null; }
+        });
+    }
+
+    // ---- Big Eraser: Appeal. The red pen marks four right letters, each with a fuse: click a mark to appeal before it burns out
+    function mvAppeal(f, armor, big) {
+        const g = Game.state, right = scopeAll().filter(([r, c]) => g.letters[r][c] && g.letters[r][c] === g.puzzle.solution[r][c] && libTakeable([r, c])).sort(() => Math.random() - 0.5).slice(0, armor ? 2 : 4);
+        if (!right.length) { floatText("The red pen has nothing to mark", true); f.me.appeal = 0; return; }
+        const marks = right.map((cell, i) => ({ cell, el: mvSprite("mv-appeal", '<b>✕</b>'), left: (armor ? 5 : big ? 3.2 : 3.8) + i * 0.45, total: 0, state: "live" }));
+        for (const m of marks) m.total = m.left;
+        Sound.tone({ f: 800, f2: 400, d: 0.3, v: 0.05, type: "square", boss: true });
+        for (const m of marks) mvTap(m.el, () => {
+            if (m.state !== "live") return;
+            m.state = "ok"; m.el.classList.add("ok"); m.el.firstChild.textContent = "✓";
+            Sound.tone({ f: 700, f2: 1100, d: 0.12, v: 0.05, type: "triangle", boss: true });
+            setTimeout(() => m.el.remove(), 500);
+            if (marks.every(q => q.state === "ok")) { bossStun(2); floatText("Appeal granted! The boss is stunned"); }
+        });
+        mvRun(f, "appeal", {
+            update(dt) {
+                const z = libZone(), size = z.width / g.puzzle.size;
+                let live = 0;
+                for (const m of marks) {
+                    const p = mvCenter(m.cell);
+                    if (m.state === "live") {
+                        live++;
+                        m.left -= dt;
+                        m.el.style.setProperty("--p", String(Math.max(0, m.left / m.total)));
+                        if (m.left <= 0) {
+                            m.state = "burnt"; m.el.classList.add("burnt");
+                            if (libTakeable(m.cell)) { bossWipe([[m.cell[0], m.cell[1], ""]]); mvPuff(Game.cellEl(m.cell[0], m.cell[1]), ["❌"], 4); }
+                            Sound.tone({ f: 300, f2: 120, d: 0.2, v: 0.06, type: "sawtooth", boss: true });
+                            setTimeout(() => m.el.remove(), 500);
+                        }
+                    }
+                    mvPut(m.el, p.x + size * 0.28, p.y - size * 0.28, size * 0.62);
+                }
+                return marks.some(m => m.state === "live");
+            },
+            clear() { for (const m of marks) m.el.remove(); }
+        });
+    }
+
 
     // ---- keys: 1-3 abilities; and the boss's tricks that mess with your typing ----
     let heavy = null, lastLetterAt = 0;
@@ -6918,6 +7231,8 @@ const Campaign = (() => {
         if (takenBy(g.row, g.col)) return "taken";
         if (f.thorns && f.thorns.cells.has(here)) return "thorns";
         if (f.gum && f.gum.cells.has(here)) return "gum";
+        if (f.circled && f.circled.has(here)) return "circled";
+        if (f.creases && f.folds && f.folds.has(here)) return "folded";
         if (f.me.sandblast > 0 && Math.random() < 0.35) return "sand";
         if (f.me.slowmo > 0 && now - lastLetterAt < 700) return "slow";
         if (lib.black && lib.black.keys.has(here)) return "haunted";
@@ -6947,6 +7262,8 @@ const Campaign = (() => {
         if (why === "grave") { const t = performance.now(); if (!lib.graveSaid || t - lib.graveSaid > 1800) { lib.graveSaid = t; floatText("The stones are heavy: finish a word to clear them", false); } }
         if (why === "thorns") Powers.aura(cell, ["🌹"], "pop", 2, 600);
         if (why === "gum") Powers.aura(cell, ["🩷"], "pop", 2, 600);
+        if (why === "circled") floatText("Circled in marker: scribble the circle out", false);
+        if (why === "folded") floatText("Creased shut: drag along the crease to flatten it", false);
         if (why === "slow") Powers.aura(cell, ["🧤"], "pop", 1, 500);
         if (why === "taken") floatText(fight.me.thieves > 0 ? "A squirrel has this letter: catch it and click it twice" : "An angel bird has this letter: click the bird 3 times to get it back", false);
         if (why === "barnacle") floatText("A barnacle! Click it twice to knock it off", false);
@@ -6987,6 +7304,7 @@ const Campaign = (() => {
             else if (to) { e.preventDefault(); e.stopPropagation(); Game.press(to, e.shiftKey && !e.getModifierState("CapsLock")); }
             return;
         }
+        if ((e.key === "Backspace" || e.key === "Delete") && ((f.circled && f.circled.has(Game.state.row + "," + Game.state.col)) || (f.creases && f.folds && f.folds.has(Game.state.row + "," + Game.state.col)))) { e.preventDefault(); e.stopPropagation(); bump(f.circled && f.circled.has(Game.state.row + "," + Game.state.col) ? "circled" : "folded"); return; }
         if ((f.me.freeze > 0 || f.me.nobackspace > 0) && (e.key === "Backspace" || e.key === "Delete")) { e.preventDefault(); e.stopPropagation(); bump("freeze"); return; }
         if (f.me.splinter > 0 && (e.key === "Backspace" || e.key === "Delete")) { e.preventDefault(); e.stopPropagation(); splinterErase(); return; }
         if (lockedIn() && ["Tab", "Enter", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) { e.preventDefault(); e.stopPropagation(); bump("lock"); }
