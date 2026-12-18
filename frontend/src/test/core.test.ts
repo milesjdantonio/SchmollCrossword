@@ -415,6 +415,7 @@ describe("the shared scripts", () => {
       }
       for (const [id, x] of Object.entries(C.ITEMS) as [string, any][]) { if (x.kind === "colour" || x.kind === "letters" || x.kind === "highlight") { attempt(() => C.give(id)); attempt(() => C.equip(x.kind, id)); } }
       C.setInk("#b3101f"); C.apply(); note(say(C.look()));
+      for (const mode of ["dark", "light", "dark"]) { document.documentElement.dataset.theme = mode; C.apply(); note(say([mode, document.getElementById("collection-style")?.textContent])); }
       mark("worn");
       Bus.emit("word", { right: true }); Bus.emit("win", {}); Bus.emit("type", { row: 0, col: 0, letter: "Q" }); await run(30, 100);
       mark("on the board");
