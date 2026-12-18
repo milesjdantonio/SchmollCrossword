@@ -1554,6 +1554,7 @@ export function startSpellsMoves() {
     // the first ten bosses' reworked moves bring their own pieces onto the page (campaign.js); this is the cast that leaves the boss
     const MV_CASTS = {
         chase: "#f4a6b8", creases: "#e8dcc0", blotter: "#6a4ab0", circles: "#d94a5a", appeal: "#d94a5a",
+        hedge: "#4aa83f", brush: "#f7a1c4", aphids: "#7ed957", vine: "#3f9a45", weeds: "#4aa84e", jumble: "#c8a3ff", pinball: "#c8843a", lantern: "#6a58c8", swoop: "#e9d9b8", raid: "#c8843a",
         /*casts*/
     };
     for (const [kind, color] of Object.entries(MV_CASTS)) D("m-" + kind, async c => {

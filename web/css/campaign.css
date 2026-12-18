@@ -2517,3 +2517,38 @@ html.lib-drag .clues li { outline: 2px dashed rgba(255, 224, 102, .55); outline-
 .mv-appeal.ok { animation: lib-gone .45s ease-in forwards; }
 .mv-appeal.ok b { background: #d4f7dc; color: #1d8a45; }
 .mv-appeal.burnt { animation: lib-gone .45s ease-in forwards; filter: grayscale(1); }
+/* Queen Thistle */
+.cell.mv-hedge { position: relative; }
+.cell.mv-hedge::after { content: ""; position: absolute; inset: -3px; z-index: 4; border-radius: 9px; cursor: pointer; background:
+    radial-gradient(circle at 22% 24%, #7fd05a 0 14%, transparent 15%), radial-gradient(circle at 74% 30%, #5db84a 0 16%, transparent 17%), radial-gradient(circle at 40% 76%, #6cc552 0 17%, transparent 18%), radial-gradient(circle at 80% 78%, #4aa83f 0 15%, transparent 16%),
+    linear-gradient(135deg, #2f7a35, #1f5a2a); border: 3px solid #17381d; box-shadow: 0 2px 6px rgba(0, 0, 0, .5), inset 0 0 0 2px rgba(190, 255, 150, .35); animation: mv-grow .3s ease-out; }
+.cell.mv-hedge::before { content: "✂"; position: absolute; right: 3px; top: 1px; z-index: 5; font-size: 13px; color: #ffe27a; text-shadow: 0 1px 0 #17381d, 0 0 6px #17381d; animation: mv-glow .8s ease-in-out infinite alternate; }
+@keyframes mv-grow { from { scale: .3; opacity: 0; } }
+.cell.mv-vine { position: relative; }
+.cell.mv-vine::after { content: ""; position: absolute; inset: 0; z-index: 4; border-radius: 9px; pointer-events: none; background:
+    repeating-linear-gradient(45deg, rgba(60, 150, 60, .0) 0 6px, rgba(60, 150, 60, .55) 6px 9px), linear-gradient(135deg, rgba(79, 170, 70, .72), rgba(30, 90, 40, .85)); border: 3px solid #17381d; animation: mv-grow .35s ease-out; }
+.clues.mv-buried { opacity: .3; filter: blur(1.5px); transition: opacity .3s, filter .3s; }
+.mv-petal { pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .4)); }
+.mv-aphid { pointer-events: none; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .45)); }
+.mv-aphid.squashed svg { animation: mv-squash .4s ease-in forwards; }
+@keyframes mv-squash { to { scale: 1.6 .1; opacity: 0; } }
+.mv-vinehead { cursor: pointer; filter: drop-shadow(0 0 8px rgba(150, 255, 120, .8)); }
+.mv-vinehead svg { animation: mv-glow .5s ease-in-out infinite alternate; }
+.mv-weed { cursor: grab; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .5)); }
+.mv-weed.held { cursor: grabbing; }
+.mv-weed.off { transition: opacity .4s, translate .4s; opacity: 0; translate: 0 -60px; pointer-events: none; }
+/* Grumbleowl */
+.mv-jumble { position: fixed; left: 0; top: 0; transform: translate(-50%, 0); width: min(560px, 92vw); padding: 10px 14px 12px; border-radius: 14px; background: #2a1f3d; color: #f4ecff; border: 3px solid #120a22; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); text-align: center; pointer-events: auto; }
+.mv-jumble b { display: block; font-size: 13px; letter-spacing: .02em; margin-bottom: 4px; color: #ffd98a; }
+.mv-jumble p { min-height: 1.4em; margin: 0 0 6px; font-size: 15px; color: #c8ffd0; }
+.mv-jumble div { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.mv-word { padding: 7px 11px; min-height: 40px; border-radius: 10px; border: 2px solid #120a22; background: #fff3d6; color: #2b2233; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.mv-word.used { visibility: hidden; }
+.mv-jumbled .clue-text { filter: blur(2px); }
+.mv-acorn { cursor: pointer; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .45)); }
+.mv-acorn.popped { transition: opacity .3s, scale .3s; opacity: 0; scale: 1.8; pointer-events: none; }
+.mv-dark { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 9438; }
+.mv-shadow { pointer-events: auto; cursor: pointer; }
+.mv-shadow i { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, rgba(8, 4, 20, .85) 0 55%, rgba(8, 4, 20, 0) 72%); opacity: calc(.35 + var(--k, 0) * .65); box-shadow: 0 0 0 3px rgba(255, 210, 90, .5); animation: mv-glow .35s ease-in-out infinite alternate; }
+.mv-thief { cursor: pointer; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .45)); }
+.mv-thief.caught { transition: opacity .4s, scale .4s; opacity: 0; scale: 1.5; pointer-events: none; }
