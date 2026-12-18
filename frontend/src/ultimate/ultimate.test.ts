@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { BELT, BLOWN, BOLT, CALLED_BACK, CASTINGS, EFFECTS, HOLES, MELTS, MAGMA, SEAL_HASTE, SEALS, SENTENCE, STAMP, TRIAL, UNWRITE, WINDOWS, quarterOf, type Effect } from "./effects";
+import { BELT, BLOWN, BOLT, CALLED_BACK, CASTINGS, EFFECTS, HOLES, MELTS, MAGMA, SEAL_HASTE, SEALS, DIGEST, SENTENCE, STAMP, TRIAL, UNWRITE, WINDOWS, quarterOf, type Effect } from "./effects";
 import { type Host, key, openSquares, type Square, type Word } from "./host";
 import { possible, ultimateOf, ULTIMATES } from "./list";
 import { LONGEST, createRun, LINES, TIMES, TORN_COST, type View } from "./run";
@@ -274,19 +274,19 @@ describe("the ultimates still to be drawn", () => {
     expect(r.effect().shifts!()).toEqual([1, 0, 1, 1, 1]);
   });
 
-  it("Swallowed Whole: nine squares go under with their letters, and two words beside them bring them back", () => {
+  it("Swallowed: the board is digested from the edges, and a finished word spits a ring back", () => {
     const r = trial("dunes");
-    r.letters[2]![2] = "Q";
+    r.letters[0]![0] = "Q";
+    r.letters[2]![2] = "Z";
     r.toLand();
-    const taken = [...r.marks("swallowed")];
-    expect(taken).toHaveLength(9);
-    for (const [a, b] of taken) expect(r.run.blocks(a, b)).toBe(true);
-    expect(r.letters[2]![2]).toBe("Q");
+    r.pass(DIGEST.first + DIGEST.every * 3);
+    const gone = [...r.marks("swallowed")];
+    expect(gone).toHaveLength(25);
+    for (const [a, b] of gone) expect(r.run.blocks(a, b)).toBe(true);
+    expect(r.letters[0]![0]).toBe("");
     r.run.word(r.words[2]!.cells);
+    expect(r.marks("swallowed").length).toBeLessThan(25);
     expect(r.run.state).toBe("active");
-    r.run.word(r.words[7]!.cells);
-    expect(r.run.state).toBe("after");
-    for (const [a, b] of taken) expect(r.run.blocks(a, b)).toBe(false);
   });
 
   it("Fork Bomb: windows pile up, a click shuts one and a word shuts a colour", () => {

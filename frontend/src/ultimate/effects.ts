@@ -643,41 +643,46 @@ function belt({ host, happened, level = 0 }: Setup): Effect {
   };
 }
 
-// ---- The Sandworm: a block of squares goes under ----
-export const SPIT = 2;
-function swallow({ host, random, happened, level = 0 }: Setup): Effect {
-  const spit = SPIT + level;
-  let taken: Square[] = [];
-  let fed = 0;
+// ---- The Sandworm: you are in its belly, and the board is digested from the edges ----
+// Swallowed: every few seconds the outermost ring of squares still standing is digested (letters gone, no typing). Each
+// finished word spits the newest ring back out, empty. The ring is counted from the board's edge inward.
+export const DIGEST = { every: 3.2, first: 2, faster: 0.4 };
+function swallow({ host, happened, level = 0 }: Setup): Effect {
+  const every = Math.max(1.8, DIGEST.every - DIGEST.faster * level);
+  const open = openSquares(host);
+  const ringOf = ([r, c]: Square) => Math.min(r, c, host.size - 1 - r, host.size - 1 - c);
+  const depth = Math.max(...open.map(ringOf)) + 1;
+  let rings = 0, wait = DIGEST.first, begun = false, spat = 0;
+  const gone = () => open.filter(s => ringOf(s) < rings && !host.locked(...s));
   return {
     ...base,
-    start() {
-      const side = Math.min(3, host.size), open = openSquares(host);
-      const blocks: Square[][] = [];
-      for (let r = 0; r + side <= host.size; r++) {
-        for (let c = 0; c + side <= host.size; c++) {
-          blocks.push(open.filter(([a, b]) => a >= r && a < r + side && b >= c && b < c + side && !host.locked(a, b)));
-        }
-      }
-      const done = completeSquares(host);
-      const unsolved = (block: Square[]) => block.filter(([a, b]) => !done.has(key(a, b))).length;
-      const most = Math.max(...blocks.map(unsolved));
-      taken = most ? shuffled(blocks.filter(b => unsolved(b) === most), random)[0]! : [];
-    },
-    word(word) {
-      const beside = word.cells.some(c => taken.some(t => key(...c) === key(...t) || near(t).some(n => key(...n) === key(...c))));
-      if (beside) fed++;
-      if (fed >= spit && taken.length) {
-        happened({ type: "gave", cells: taken });
-        taken = [];
+    start() {},
+    step(dt) {
+      wait -= dt;
+      if (wait > 0 || rings >= depth) return;
+      wait += every;
+      const cells = open.filter(s => ringOf(s) === rings && !host.locked(...s));
+      rings++;
+      begun = true;
+      const letters = cells.filter(([r, c]) => host.letters()[r]![c]);
+      if (letters.length) {
+        host.set(letters.map(([r, c]) => [r, c, ""]));
+        happened({ type: "took", cells: letters });
       }
     },
-    why: "Swallowed! Finish words beside the gap to get it back",
-    blocks: (r, c) => taken.some(t => key(...t) === key(r, c)),
-    over: () => taken.length === 0,
-    left: () => 1 - fed / spit,
-    marks: () => [{ kind: "swallowed", cells: taken }],
-    chip: () => `🐛 Spit Out in ${spit - fed}`,
+    word() {
+      if (rings === 0) return;
+      rings--;
+      spat++;
+      happened({ type: "gave", cells: open.filter(s => ringOf(s) === rings) });
+    },
+    why: "Swallowed! Finish a word to spit the ring back out",
+    blocks: (r, c) => gone().some(t => key(...t) === key(r, c)),
+    over: () => begun && rings === 0,
+    left: () => rings / depth,
+    marks: () => [{ kind: "swallowed", cells: gone() }],
+    chip: () => `🐛 Digested ${rings}/${depth} · Spat Out ×${spat}`,
+    gauge: () => ({ label: `Digested ${rings}/${depth}`, fill: rings / depth, hot: rings >= depth - 1 }),
   };
 }
 
