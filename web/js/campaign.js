@@ -5972,7 +5972,7 @@ const Campaign = (() => {
         if (!lib.layer || !lib.layer.isConnected) { lib.layer = U.el("div", { class: "lib-layer" }); document.body.appendChild(lib.layer); }
         return lib.layer;
     }
-    const libAny = () => lib.ghosts.length || lib.books.length || lib.scraps.length || lib.candle || lib.seance;
+    const libAny = () => lib.ghosts.length || lib.books.length || lib.spawned < lib.sent || lib.scraps.length || lib.candle || lib.seance;
     function libStart(f) {
         lib.f = f;
         if (lib.raf) return;
