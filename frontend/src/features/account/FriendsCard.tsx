@@ -69,11 +69,10 @@ export function startFriends(): void {
 }
 
 function FriendsCard() {
-  const { mine, friends: shown, problem } = useFriends();
+  const { friends: shown, problem } = useFriends();
   return (
     <>
       <h2>Friends</h2>
-      <Yours key={mine} code={mine} />
       <AddForm />
       {problem ? <p className="name-note bad" role="alert">{problem}</p> : null}
       {shown.length
@@ -85,6 +84,12 @@ function FriendsCard() {
 }
 
 const link = (code: string) => `${location.origin}/?friend=${code}`;
+
+/** Your own code, with the way to get a new one, for the account page. */
+export function MyFriendCode() {
+  const mine = useFriends(s => s.mine);
+  return <Yours key={mine} code={mine} />;
+}
 
 function Yours({ code }: { code: string }) {
   const [shared, setShared] = useState<"no" | "copied" | "manual">("no");
@@ -112,14 +117,16 @@ function Yours({ code }: { code: string }) {
 
   return (
     <div className="fr-mine">
-      <div><span className="fr-label">Your Code</span><b className="fr-code">{code ? pretty(code) : "…"}</b></div>
+      <div className="fr-id">
+        <div><span className="fr-label">Your Friend Code</span><b className="fr-code">{code ? pretty(code) : "…"}</b></div>
+        <button type="button" className="fr-cycle" aria-label="New Friend Code" title="New Friend Code" disabled={!code} onClick={() => void renew()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9" /><path d="M20 4v5h-5" /></svg>
+        </button>
+      </div>
       {shared === "manual"
         ? <input className="fr-link" readOnly aria-label="Your invite link" value={link(code)} ref={box} />
         : <button type="button" className="btn small" disabled={!code} onClick={() => void share()}>{shared === "copied" ? "Link Copied" : "Copy Invite Link"}</button>}
-      <p className="fr-small">
-        {"Anyone with your code can see the scores you post. "}
-        {code ? <button type="button" className="link-btn fr-renew" onClick={() => void renew()}>New Code</button> : null}
-      </p>
+      <p className="fr-small">Anyone with your code can see the scores you post.</p>
     </div>
   );
 }

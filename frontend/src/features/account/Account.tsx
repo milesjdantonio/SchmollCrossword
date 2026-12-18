@@ -3,7 +3,8 @@ import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "re
 import { create } from "zustand";
 import { screen } from "../../legacy/screen";
 import { check, comeBack, deleteAccount, drawButton, nameOf, signIn, signOut, useAuth, wakeSession } from "./auth";
-import { friends } from "./FriendsCard";
+import { friends, MyFriendCode } from "./FriendsCard";
+import { welcome } from "./SignedIn";
 
 interface PageStore {
   /** What's typed in the name box (null: show the saved name). */
@@ -40,7 +41,7 @@ export function startAccount(): void {
   addEventListener("pageshow", e => { if (e.persisted && useAuth.getState().busy) useAuth.setState({ busy: false }); });
   addEventListener("load", async () => {
     drawButton();
-    if (await comeBack(() => void show())) return;
+    if (await comeBack(() => void show(), user => void welcome(nameOf(user), user.email))) return;
     wakeSession();
   });
 }
@@ -74,6 +75,7 @@ function AccountCard() {
         {user.email ? <p className="account-mail">{user.email}</p> : null}
         <NameCard />
         <LookCard name={Leaderboard.myName() || nameOf(user)} />
+        <MyFriendCode />
         <p className="account-line">Your progress is still saved in this browser. Cloud saves aren't on yet.</p>
         {note}
         <div className="account-actions">
@@ -92,6 +94,7 @@ function AccountCard() {
       <h1>Your Account</h1>
       <NameCard />
       <LookCard name={Leaderboard.myName()} />
+      <MyFriendCode />
       <p className="account-line">Signing in is optional. Every puzzle works without it.</p>
       <button type="button" className="google-btn" disabled={state !== "ready" || busy} onClick={() => void signIn()}>
         <span className="google-mark"><GoogleMark /></span>

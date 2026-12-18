@@ -56,7 +56,7 @@ describe("the account page", () => {
     expect($(".google-btn").getAttribute("disabled")).not.toBeNull();
     expect($("#account-card").textContent).toContain("Sign-in isn't set up yet.");
     expect($(".look-card").children).toHaveLength(3);
-    expect($("#friends-card").textContent).toContain("Save a name above");
+    expect($("#account-card").textContent).toContain("Save a name above");
 
     await act(async () => {
       fireEvent.change($("#account-name"), { target: { value: "Miles D" } });
@@ -77,5 +77,31 @@ describe("the account page", () => {
     await act(async () => { fireEvent.click($(".fr-remove")); });
     expect(document.querySelectorAll(".fr-friend")).toHaveLength(0);
     expect(list()).toEqual([]);
+  });
+});
+
+describe("the sign-in screen", () => {
+  it("greets by first name and closes into the game", async () => {
+    const { welcome } = await import("./SignedIn");
+    document.querySelectorAll(".signed-in").forEach(n => n.remove());
+    location.hash = "#account";
+    const done = welcome("Ada Lovelace", "ada@example.com");
+    expect(document.querySelector(".si-card h1")!.textContent).toBe("You're Signed In");
+    expect(document.querySelector(".si-name")!.textContent).toBe("Welcome, Ada.");
+    expect(document.querySelector(".si-mail")!.textContent).toBe("ada@example.com");
+    fireEvent.click(document.querySelector(".si-go")!);
+    await done;
+    expect(location.hash).toBe("#home");
+  });
+});
+
+describe("the friend code on the account page", () => {
+  it("has a button for a new code", async () => {
+    // the page from the test above is still there (its renderer is bound to those elements)
+    document.body.insertAdjacentHTML("beforeend", "");
+    name = "Miles D";
+    await act(async () => { await account.show(); await new Promise(r => setTimeout(r, 20)); });
+    expect($("#account-card .fr-code").textContent).toBe("MMMM-MMMM");
+    expect($("#account-card .fr-cycle").getAttribute("aria-label")).toBe("New Friend Code");
   });
 });

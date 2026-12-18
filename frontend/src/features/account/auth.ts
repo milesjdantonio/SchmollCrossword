@@ -17,7 +17,7 @@ interface Client {
     getSession(): Promise<{ data: { session: { user: User } | null } }>;
     signInWithOAuth(options: object): Promise<{ error: unknown }>;
     signOut(options: object): Promise<unknown>;
-    exchangeCodeForSession(code: string): Promise<{ error: unknown }>;
+    exchangeCodeForSession(code: string): Promise<{ data?: { session?: { user: User } | null; user?: User | null }; error: unknown }>;
   };
   rpc(name: string): Promise<{ error: unknown }>;
 }
@@ -147,25 +147,28 @@ export async function deleteAccount(): Promise<void> {
  * Coming back from Google: the address carries a one-time code (or an error). Trade the code for a session, then tidy
  * the address and show the account page. Only when this browser started a sign-in. True if it was one.
  */
-export async function comeBack(show: () => void): Promise<boolean> {
+export async function comeBack(show: () => void, greet?: (user: User) => void): Promise<boolean> {
   const query = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1));
   const code = query.get("code"), failed = query.get("error_description") || hash.get("error_description");
   if (!saved(VERIFIER) || (!code && !failed)) return false;
   history.replaceState(null, "", location.pathname + "#account");
   dispatchEvent(new HashChangeEvent("hashchange"));
+  let signedIn: User | null = null;
   try {
     if (failed) throw new Error(failed);
     const c = await connect();
     if (!c) return true;
-    const { error } = await c.auth.exchangeCodeForSession(code!);
+    const { data, error } = await c.auth.exchangeCodeForSession(code!);
     if (error) throw error;
     useAuth.setState({ problem: "" });
+    signedIn = data?.session?.user ?? data?.user ?? null;
   } catch (err) {
     console.warn("sign-in", err);
     useAuth.setState({ problem: "Signing in didn't finish. Try again." });
     try { localStorage.removeItem(VERIFIER); } catch { /* storage blocked */ }
   }
   show();
+  if (signedIn) greet?.(signedIn);
   return true;
 }
 
