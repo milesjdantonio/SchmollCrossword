@@ -2628,6 +2628,7 @@ export function startCampaign() {
         enigma: "🐪 The riddle", scarabs: "🏜️ Scarabs", twin: "🪞 One clue is a lie", sandwall: "🧱 Sand wall", stinger: "🦂 Scorpion",
         carousel: "🎪 Row on the carousel", balloons: "🎈 Balloons", shells: "🎩 Cups shuffling",
         deadpix: "▦ Dead pixels", idle: "💢 Idle penalty", beat: "🎵 Beat gate",
+        lavabomb: "🌋 Lava bomb",
         vowels: "🕳️ No vowels", wings: "🌑 Wings closing", holylight: "💫 Blinding light", scripture: "📜 Clues stolen", tithe: "🪙 Tithe of light",
         decree: "⚜️ A letter forbidden", ascend: "🕊️ Letters rising", penance: "⛓️ Penance" };
 
@@ -4011,6 +4012,7 @@ export function startCampaign() {
         enigma: "Pick the right answer", scarabs: "Swipe the scarabs", twin: "Drag the false clue away", sandwall: "Click a buried square 2×", stinger: "Type the square's right letter",
         carousel: "Click the row to brake it", balloons: "Swipe the balloons, not the bomb", shells: "Click the cup with the ball",
         deadpix: "Click each dead pixel", idle: "Keep typing right letters", beat: "Press keys on the beat",
+        lavabomb: "Click each bomb in the air",
         books: "Swipe the books", scraps: "Drag each scrap back",
         chase: "Keep moving", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", static: "Click the board 5×",
         autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
@@ -4421,6 +4423,7 @@ export function startCampaign() {
             case "deadpix": f.me.deadpix = dur; bzDeadpix(f, armor, big); break;                  // Dead Pixels: click each one to repair it
             case "idle": f.me.idle = dur; bzIdle(f, armor, big); break;                           // Idle Penalty: keep typing right letters
             case "beat": f.me.beat = dur; bzBeat(f, armor, big); break;                           // Beat Gate: only keys on the beat count
+            case "lavabomb": f.me.lavabomb = dur; bzLavaBomb(f, armor, big); break;               // Lava Bomb: click each bomb before it lands
             case "chase": f.me.chase = dur; mvEraser(f, armor, big); break;                      // Eraser Chase: keep moving, or click it twice
             case "creases": f.me.creases = dur; mvFold(f, armor, big); break;                     // Fold Lines: drag along each crease
             case "blotter": f.me.blotter = dur; mvBlot(f, armor, big); break;                    // Blotting Paper: drag it over the ink
@@ -8234,6 +8237,64 @@ export function startCampaign() {
                 return true;
             },
             clear() { bzRules.delete(rule); bar.remove(); dot.remove(); }
+        });
+    }
+
+    // ---------------------------------------------------------------- The Magma Wyrm
+    //   Lava Bomb  molten bombs arc over the screen and land on your squares after 2.5 seconds: click each one in the air
+    ["lavabomb"].forEach(k => MV_OWN.add(k));
+
+    const BOMB_ART = `<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="42" r="29" fill="#ff7a1a" stroke="#2b2233" stroke-width="5"/><path d="M18 36 Q26 24 40 22 Q34 34 40 46 Q30 52 22 58 Q14 48 18 36 Z" fill="#3a2a2a"/><path d="M54 30 Q66 36 62 50 Q58 58 48 58 Q54 46 50 40 Z" fill="#3a2a2a"/><path d="M26 58 Q40 70 56 56" stroke="#ffe25a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="30" cy="30" r="4" fill="#ffe25a"/><circle cx="56" cy="46" r="3" fill="#ffe25a"/><path d="M40 12 Q46 4 54 8" stroke="#c9b27a" stroke-width="4" fill="none"/><circle cx="55" cy="8" r="5" fill="#ffb02e" class="bz-spark"/></svg>`;
+    const MARK_ART = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="rgba(255,90,20,.22)" stroke="#ff5a14" stroke-width="7" stroke-dasharray="14 9"/><path d="M50 22 V78 M22 50 H78" stroke="#ff5a14" stroke-width="6" stroke-linecap="round"/></svg>`;
+    function bzLavaBomb(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, count = armor ? 2 : big ? 5 : 3, flight = armor ? 3.4 : big ? 2 : 2.5, gap = 1.5;
+        const safe = safeCells(), lettered = bzShuffle(scopeAll().filter(cell => g.letters[cell[0]][cell[1]] && libTakeable(cell) && !safe.has(mvId(cell))));
+        const targets = (lettered.length >= count ? lettered : bzShuffle(scopeAll())).slice(0, count);
+        if (!targets.length) { f.me.lavabomb = 0; return; }
+        const art = document.querySelector(".boss-art"), from = () => { const r = art ? art.getBoundingClientRect() : null; return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height * 0.3 } : { x: window.innerWidth * 0.88, y: 120 }; };
+        const bombs = targets.map((cell, i) => ({ cell, t: -i * gap, el: mvSprite("bz-bomb", BOMB_ART), mark: mvSprite("bz-bombmark", MARK_ART), start: from(), gone: false, hit: false, x: 0, y: 0, spin: Math.random() * 360 }));
+        let shot = 0;
+        const land = b => {
+            b.gone = true; b.el.remove(); b.mark.remove();
+            const [r, c] = b.cell, hit = [];
+            for (const [rr, cc] of [[r, c], [r + 1, c], [r, c + 1], [r + 1, c + 1]]) if (rr < n && cc < n && g.letters[rr] && g.letters[rr][cc] && libTakeable([rr, cc])) hit.push([rr, cc, ""]);
+            if (hit.length) bossWipe(hit);
+            mvPuff(Game.cellEl(r, c), ["🔥", "💥", "🌋"], 7);
+            FX.shake(7, 300);
+            Sound.tone({ f: 110, f2: 38, d: 0.5, v: 0.12, type: "sawtooth", boss: true });
+        };
+        const shootDown = b => {
+            b.gone = true; shot++;
+            mvPuff(b.el, ["💨", "✨", "🪨"], 6);
+            b.el.remove(); b.mark.remove();
+            Sound.tone({ f: 900, f2: 200, d: 0.15, v: 0.06, type: "square", boss: true });
+        };
+        bombs.forEach(b => mvTap(b.el, () => { if (!b.gone && b.t >= 0) shootDown(b); }));
+        floatText("Lava bombs! Click each one in the air", false);
+        Sound.tone({ f: 70, f2: 150, d: 0.5, v: 0.07, type: "sawtooth", boss: true });
+        mvRun(f, "lavabomb", {
+            update(dt) {
+                const z = libZone(), size = z.width / n;
+                for (const b of bombs) {
+                    if (b.gone) continue;
+                    b.t += dt;
+                    if (b.t < 0) { b.el.style.opacity = "0"; b.mark.style.opacity = "0"; continue; }
+                    if (b.t === dt) b.start = from();
+                    const k = Math.min(1, b.t / flight), e = mvCenter(b.cell);
+                    b.x = bzLerp(b.start.x, e.x, k);
+                    b.y = bzLerp(b.start.y, e.y, k) - Math.sin(k * Math.PI) * Math.min(260, Math.abs(e.x - b.start.x) * 0.45 + 120);
+                    b.el.style.opacity = "1"; b.mark.style.opacity = "1";
+                    mvPut(b.el, b.x, b.y, Math.max(64, size * 0.95), 1, b.spin + b.t * 280, 1);
+                    mvPut(b.mark, e.x, e.y, size * (1.5 - 0.5 * k), 1, b.t * 40, 1);
+                    if (b.t >= flight) land(b);
+                }
+                if (bombs.every(b => b.gone)) {
+                    if (shot === bombs.length) { floatText("Every bomb shot down! The boss is stunned"); bossStun(1.5); }
+                    return false;
+                }
+                return true;
+            },
+            clear() { for (const b of bombs) { b.el.remove(); b.mark.remove(); } }
         });
     }
 

@@ -486,6 +486,10 @@ const Powers = (() => {
         idle: () => { [0, 0.25, 0.5].forEach(t => { T(880, 880, "square", t, 0.12, 0.05); T(660, 660, "square", t + 0.12, 0.1, 0.05); }); },
         beat: () => { [0, 0.16, 0.32, 0.48].forEach((t, i) => { T(i === 0 ? 1500 : 1100, 700, "square", t, 0.05, 0.07); N(2500, 2500, t, 0.03, 0.04, { q: 4 }); }); },
     });
+    // the Magma Wyrm's reworked move
+    Object.assign(BSND, {
+        lavabomb: () => { T(M(31), M(24), "sawtooth", 0, 0.8, 0.07, { filt: { f: 500 }, vib: 4 }); N(700, 200, 0, 0.6, 0.06, { q: 1 }); T(900, 120, "triangle", 0.5, 0.3, 0.05); T(M(26), M(22), "square", 0.9, 0.3, 0.05); },
+    });
     const B = (name, icon, kind, d, desc, fx) => ({ name, icon, kind, d, desc, fx, sound: BSND[kind] });
     // the Lava Beast's
     Object.assign(BSND, {
@@ -563,7 +567,7 @@ const Powers = (() => {
             B("Torn Pages", "📜", "scraps", 14, "rips clues off your list and sets them fluttering: drag each scrap back onto its clue", { proj: "📜", aura: ["📄", "✂️"], motion: "fall" })],
         volcano: [B("Wyrm's Gaze", "👀", "gaze", 18, "opens its eye again and again: type while it looks and your letters burn", { proj: "👀", aura: ["🔥", "👀"], motion: "orbit" }),
             B("Wildfire", "🔥", "wildfire", 18, "sets your letters alight: the fire spreads, and burns them away", { proj: "🔥", aura: ["🔥", "✨"], motion: "rise" }),
-            B("Pressure Build", "🔴", "powerup", 1, "builds pressure: its next attack hits twice as hard", { proj: null, aura: ["🔴", "🔥"], motion: "orbit" }),
+            B("Lava Bomb", "🌋", "lavabomb", 12, "molten bombs arc over the screen and land on your squares after two and a half seconds: click each one in the air, or it burns four squares away", { proj: "🌋", aura: ["🔥", "💥"], motion: "fall" }),
             B("Wyrm Eggs", "🪨", "eggs", 20, "lays eggs on your board that hatch into wyrmlings which eat your letters", { proj: "🪨", aura: ["🪨", "🔥"], motion: "fall" }),
             B("Devour", "☠️", "devour", 3, "bites clean through your word and the words crossing it", { proj: null, aura: ["🔥", "☠️"], motion: "pop" })],
         space: [B("Gravity Well", "🪐", "gravity", 8, "heavy keys: every letter takes two presses", { proj: "🪐", aura: ["🪐", "·"], motion: "swirl" }),

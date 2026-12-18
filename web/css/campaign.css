@@ -2606,3 +2606,7 @@ html.lib-drag .clues li { outline: 2px dashed rgba(255, 224, 102, .55); outline-
 .bz-beatbar b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #cfd6ff; font: 700 11px/1 sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
 .bz-beatdot { border-radius: 50%; background: #ffd23f; border: 3px solid #2b2233; box-sizing: border-box; }
 .bz-beatdot.go { background: #fff; box-shadow: 0 0 14px #fff; }
+/* The Magma Wyrm */
+.bz-bomb { cursor: pointer; filter: drop-shadow(0 0 14px rgba(255, 110, 20, .9)); }
+.bz-bomb .bz-spark { animation: bz-blink .15s steps(2) infinite; }
+.bz-bombmark { pointer-events: none; }
