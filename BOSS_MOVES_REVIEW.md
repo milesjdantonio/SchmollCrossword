@@ -54,3 +54,34 @@ Ink Jet, Deep Pressure, Avalanche, Umbrella, Dune Shift, Glitch, Combo Breaker, 
 only), Haunting, Lights Out, Possession, Poltergeist, Torn Pages, Pressure Build, Event Horizon (rename only), Hoard
 Count, Shell Game (the Squirrel's: rename and rework).
 Name clashes to fix: Avalanche, Event Horizon and Autocorrect are also ultimates; Shell Game is also the Ringmaster's.
+
+## Pass 1: the new ideas (for the user to pick from; none built)
+
+| Boss | Move | New idea |
+|---|---|---|
+| Big Eraser | Rub Out | **Eraser Chase:** a big eraser lands and chases your cursor for 6 s; it takes the letter of any square it catches you in. Keep moving, or click it twice to bat it away |
+| Big Eraser | Red Pen | **Appeal:** 4 of your right letters get a red X and a 3 s fuse; click each to appeal it or it is erased |
+| Big Eraser | Ink Blot | Stronger: the blot is scrubbed away by dragging over it |
+| Queen Thistle | Petal Storm | Stronger: brush the petals off the clues with the pointer |
+| Queen Thistle | Wilt | **Creeping Vine:** a vine crawls over the board from a corner, locking each square it enters; click its head (it keeps moving) to cut it |
+| Grumbleowl | Silent Wings | **Talon Swoop:** a shadow grows over a square; click it within 1.2 s or the owl takes that letter and its neighbours |
+| Grumbleowl | Stash Raid | Stronger: a thief runs off with the ability button you can see; click it within 3 s to get it back |
+| King Sourgum | Sugar Rush | **Gumdrop Rain:** gumdrops fall and stick to squares, covering them; click them in the air to pop them |
+| Kraken | Ink Jet | **Tentacle Grab:** a tentacle holds a word, locking and shaking it; click its suckers 3 times |
+| Kraken | Deep Pressure | **Crush Depth:** the board squeezes smaller, and every wrong letter squeezes it more; right letters ease it |
+| Yeti | Avalanche | **Snowball Fight:** snowballs splat white over squares; click a splat to wipe it |
+| Thunderhead | Umbrella | **Hailstorm:** 8 hailstones fall one after another and each knocks out the letter it lands on unless you click it in flight |
+| Sphinx | Dune Shift | **Sand Wall:** a wall of sand sweeps across the board in 3 s, burying what it passes for 4 s; finished words are skipped |
+| Glitch | Glitch | **Dead Pixels:** 6 squares go dead and flicker, and the dead spread to a neighbour every 2 s; click one to repair it |
+| Glitch | Combo Breaker | **Idle Penalty:** the boss gains a letter every second you go without typing a right one |
+| Glitch | Corrupted Font | **Beat Gate:** a metronome ticks for 10 s; only keys pressed on the tick count |
+| Mega Unit X | Autocorrect | Keep the mechanic, rename it (it clashes with the ultimate) |
+| Librarian | Haunting | **Haunting:** three ghosts drift over the board; a letter you type under one comes out wrong. Click a ghost twice to banish it |
+| Librarian | Lights Out | **Wandering Lantern:** the page goes dark except a lantern the Librarian sweeps over the board; you follow the light |
+| Librarian | Possession | **Haunted Clue:** one word fills itself with a believable wrong answer in ghost ink; click it twice to exorcise it |
+| Librarian | Poltergeist | **Flying Books:** books fly across the screen; any book crossing the board knocks out the letters it passes; click books to catch them |
+| Librarian | Torn Pages | **Scraps:** clues rip off the list one by one and fly around the screen as scraps; click a scrap to put its clue back |
+| Magma Wyrm | Pressure Build | **Lava Bomb:** a molten bomb arcs over the screen and lands on a square after 2.5 s; click it in the air |
+| Void | Event Horizon | Keep the mechanic, rename it (clashes with the ultimate) |
+| Giant Squirrel | Hoard Count | **Acorn Haul:** an acorn flies from each unfinished word toward the boss; click each in flight or the boss gets that letter |
+| Giant Squirrel | Shell Game | **Walnut Shuffle:** three of your squares are covered by shells that swap for 3 s; click the right shell or the letters are lost (rename: the Ringmaster has a Shell Game) |
