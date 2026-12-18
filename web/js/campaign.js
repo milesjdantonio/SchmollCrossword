@@ -2527,6 +2527,7 @@ const Campaign = (() => {
         mask: "🔣 Corrupted letters", graveyard: "💀 Gravestones", books: "📚 Flying books", scraps: "📜 Torn clues",
         rod: "⚡ Lightning rod", hail: "🧊 Hailstorm",
         vane: "🌀 Direction flipping", barrel: "✈️ Board rolled over", clouds: "☁️ Cloud cover", drones: "🛩️ Drones hunting",
+        enigma: "🐪 The riddle", scarabs: "🏜️ Scarabs", twin: "🪞 One clue is a lie", sandwall: "🧱 Sand wall", stinger: "🦂 Scorpion",
         vowels: "🕳️ No vowels", wings: "🌑 Wings closing", holylight: "💫 Blinding light", scripture: "📜 Clues stolen", tithe: "🪙 Tithe of light",
         decree: "⚜️ A letter forbidden", ascend: "🕊️ Letters rising", penance: "⛓️ Penance" };
 
@@ -3795,6 +3796,7 @@ const Campaign = (() => {
         comboban: "Finish 2 words", echo: "Right letters hold", mask: "Click a letter", haunting: "Type the word right, in order", banshee: "Drag salt onto its path", graveyard: "Finish a word to clear its stones",
         rod: "Don't stand on the ring", hail: "Click each hailstone",
         vane: "Wind the vane's crank round", barrel: "Swipe the biplane 3×", clouds: "Click each cloud", drones: "Finish the marked words",
+        enigma: "Pick the right answer", scarabs: "Swipe the scarabs", twin: "Drag the false clue away", sandwall: "Click a buried square 2×", stinger: "Type the square's right letter",
         books: "Swipe the books", scraps: "Drag each scrap back",
         chase: "Keep moving", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", static: "Click the board 5×",
         autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
@@ -4194,6 +4196,11 @@ const Campaign = (() => {
             case "barrel": f.me.barrel = dur; bzBarrel(f, armor, big); break;                     // Loop the Loop: swipe the biplane
             case "clouds": f.me.clouds = dur; bzClouds(f, armor, big); break;                     // Cloud Cover: click each cloud
             case "drones": f.me.drones = dur; bzDogfight(f, armor, big); break;                   // Dogfight: finish a drone's word to shoot it down
+            case "enigma": f.me.enigma = dur; bzRiddle(f, armor, big); break;                      // Riddle: pick the right answer
+            case "scarabs": f.me.scarabs = dur; bzScarabs(f, armor, big); break;                  // Scarab Swarm: swipe the scarabs
+            case "twin": f.me.twin = dur; bzTwins(f, armor, big); break;                          // Twin Clues: drag the false clue away
+            case "sandwall": f.me.sandwall = dur; bzWall(f, armor, big); break;                   // Sand Wall: click each buried square twice
+            case "stinger": f.me.stinger = dur; bzStinger(f, armor, big); break;                  // Scorpion Sting: type the right letter on its square
             case "chase": f.me.chase = dur; mvEraser(f, armor, big); break;                      // Eraser Chase: keep moving, or click it twice
             case "creases": f.me.creases = dur; mvFold(f, armor, big); break;                     // Fold Lines: drag along each crease
             case "blotter": f.me.blotter = dur; mvBlot(f, armor, big); break;                    // Blotting Paper: drag it over the ink
@@ -7364,6 +7371,342 @@ const Campaign = (() => {
                 return true;
             },
             clear() { for (const d of drones) d.el.remove(); bzMark(shown, bzSet(), "bz-target"); }
+        });
+    }
+
+    // ---------------------------------------------------------------- The Sphinx
+    //   Riddle         a riddle with three answers: pick one before the sand runs out, or two of your words are locked
+    //   Scarab Swarm   scarabs crawl across carrying letters off: swipe through them
+    //   Twin Clues     two versions of a clue, one a lie: drag the false one away
+    //   Sand Wall      a wall of sand sweeps the board and buries what it passes: click a buried square twice to dig
+    //   Scorpion Sting a scorpion stalks a square and raises its tail: type the square's right letter to crush it
+    ["enigma", "scarabs", "twin", "sandwall", "stinger"].forEach(k => MV_OWN.add(k));
+    const bzShuffle = list => [...list].sort(() => Math.random() - 0.5);
+    // a card over the top of the board
+    function bzCardPlace(card, size) {
+        const z = libZone(), w = size.w || card.offsetWidth, h = size.h || card.offsetHeight;
+        size.w = w; size.h = h;
+        card.style.transform = `translate(${Math.round(Math.max(8, Math.min(innerWidth - w - 8, z.left + z.width / 2 - w / 2)))}px, ${Math.round(Math.max(62, z.top - h - 8))}px)`;
+    }
+    // words the move can lock: unfinished ones
+    const bzOpenWords = () => [...Game.state.puzzle.across, ...Game.state.puzzle.down].filter(e => !libRight(e));
+
+    // ---- Riddle
+    const RIDDLES = [
+        ["I speak without a mouth and hear without ears. What am I?", "An echo", "A shadow", "The wind"],
+        ["What gets wetter the more it dries?", "A towel", "A sponge", "A cloud"],
+        ["What has hands but can't clap?", "A clock", "A statue", "A glove"],
+        ["What has a head and a tail but no body?", "A coin", "A snake", "A comet"],
+        ["The more of me you take, the more you leave behind. What am I?", "Footsteps", "Money", "Time"],
+        ["What can travel around the world while staying in a corner?", "A stamp", "A compass", "A map"],
+        ["What has cities but no houses, and rivers but no water?", "A map", "A dream", "A movie"],
+        ["What has to be broken before you can use it?", "An egg", "A window", "A clock"],
+        ["What goes up but never comes back down?", "Your age", "A balloon", "A kite"],
+        ["What has teeth but never bites?", "A comb", "A cloud", "A river"],
+        ["What has one eye but cannot see?", "A needle", "A mirror", "A clock"],
+        ["What has a thumb and four fingers but isn't alive?", "A glove", "A rake", "A shadow"]
+    ];
+    function bzRiddle(f, armor, big) {
+        const rounds = armor ? 1 : big ? 3 : 2, time = armor ? 9 : big ? 6 : 7.5, lockFor = armor ? 4 : big ? 10 : 7, shown = bzSet(), size = { w: 0, h: 0 };
+        const card = mvSprite("bz-card", `<small>The Sphinx asks</small><p></p><div class="bz-pick"></div><i class="bz-bar"><u></u></i>`);
+        const bar = card.querySelector("u"), text = card.querySelector("p"), box = card.querySelector(".bz-pick");
+        const used = bzShuffle(RIDDLES).slice(0, rounds), locks = [];
+        let round = -1, t = 0, open = false, right = 0;
+        const lock = () => {
+            const words = bzShuffle(bzOpenWords().filter(e => !libRight(e))).slice(0, 2);
+            for (const e of words) {
+                const ids = Game.cellsOf(e).filter(([r, c]) => !Game.isLocked(r, c)).map(mvId);
+                for (const id of ids) bzCells.set(id, "bz-riddle");
+                locks.push({ ids, t: lockFor });
+            }
+            Sound.tone({ f: 160, f2: 70, d: 0.4, v: 0.07, type: "sawtooth", boss: true });
+            FX.shake(5, 250);
+            floatText(words.length ? "Wrong! Two words are buried in sand" : "Wrong!", false);
+        };
+        const next = () => {
+            round++;
+            if (round >= used.length) { if (right === used.length) { floatText("Every riddle solved! The boss is stunned"); bossStun(1.5); } mvStop("enigma", true); return; }
+            const [q, ok, ...bad] = used[round];
+            text.textContent = q;
+            box.replaceChildren(...bzShuffle([[ok, true], ...bad.map(b => [b, false])]).map(([label, good]) => {
+                const btn = U.el("button", { type: "button", class: "bz-ans", text: label });
+                mvTap(btn, () => answer(good, btn));
+                return btn;
+            }));
+            t = time; open = true; size.w = 0;
+            Sound.tone({ f: 330, f2: 500, d: 0.25, v: 0.05, type: "triangle", boss: true });
+        };
+        const answer = (good, btn) => {
+            if (!open) return;
+            open = false;
+            btn.classList.add(good ? "right" : "wrong");
+            if (good) { right++; Sound.tone({ f: 600, f2: 1000, d: 0.18, v: 0.06, type: "triangle", boss: true }); floatText("Correct!"); } else lock();
+            setTimeout(() => { if (mv.acts.has("enigma")) next(); }, 650);
+        };
+        next();
+        mvRun(f, "enigma", {
+            update(dt) {
+                bzCardPlace(card, size);
+                if (open) {
+                    t -= dt;
+                    bar.style.transform = `scaleX(${Math.max(0, t / time).toFixed(3)})`;
+                    if (t <= 0) { open = false; text.textContent = "Too slow!"; lock(); setTimeout(() => { if (mv.acts.has("enigma")) next(); }, 650); }
+                }
+                const now = bzSet();
+                for (const l of locks) { l.t -= dt; if (l.t > 0) l.ids.forEach(id => now.add(id)); else l.ids.forEach(id => { if (![...locks].some(o => o !== l && o.t > 0 && o.ids.includes(id))) bzCells.delete(id); }); }
+                bzMark(shown, now, "bz-sand");
+                return true;
+            },
+            clear() { card.remove(); for (const l of locks) l.ids.forEach(id => bzCells.delete(id)); bzMark(shown, bzSet(), "bz-sand"); }
+        });
+    }
+
+    // ---- Scarab Swarm
+    const SCARAB_ART = `<svg viewBox="0 0 60 80" aria-hidden="true"><g class="bz-legs" stroke="#2b2233" stroke-width="4" stroke-linecap="round"><path d="M14 30 L2 22 M14 46 L0 46 M14 62 L2 72 M46 30 L58 22 M46 46 L60 46 M46 62 L58 72"/></g>
+        <path d="M24 12 L18 2 M36 12 L42 2" stroke="#2b2233" stroke-width="4" stroke-linecap="round"/><ellipse cx="30" cy="48" rx="19" ry="26" fill="#1f6f8b" stroke="#2b2233" stroke-width="4"/><path d="M30 24 V72" stroke="#2b2233" stroke-width="3"/><ellipse cx="30" cy="18" rx="12" ry="10" fill="#ffd23f" stroke="#2b2233" stroke-width="4"/>
+        <path d="M22 40 Q16 52 22 64 M38 40 Q44 52 38 64" fill="none" stroke="#6fd0e8" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="16" r="2.2" fill="#2b2233"/><circle cx="35" cy="16" r="2.2" fill="#2b2233"/></svg><b class="bz-cargo"></b>`;
+    function bzScarabs(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, count = armor ? 5 : big ? 11 : 8, speed = armor ? 0.2 : big ? 0.36 : 0.27;
+        const lines = [];
+        for (let i = 0; i < n; i++) for (const horiz of [true, false]) if (scopeAll().some(([r, c]) => (horiz ? r : c) === i && g.letters[r][c])) lines.push({ horiz, i });
+        if (!lines.length) { f.me.scarabs = 0; return; }
+        const bugs = Array.from({ length: count }, (_, i) => {
+            const ln = U.pick(lines), dir = Math.random() < 0.5 ? 1 : -1;
+            return { el: mvSprite("bz-scarab", SCARAB_ART), ln, dir, p: -0.12 - i * 0.2 * (0.6 + Math.random() * 0.8) / speed * 0.27, cell: "", cargo: null, dead: false, lost: false, x: 0, y: 0 };
+        });
+        for (const s of bugs) s.el.style.opacity = "0";
+        let crushed = 0, lost = 0;
+        Sound.tone({ f: 800, f2: 1300, d: 0.5, v: 0.03, type: "square", boss: true, vib: 50 });
+        mvRun(f, "scarabs", {
+            onMove(x, y, e) {
+                bzSwipe(x, y, e, (ax, ay, bx, by) => {
+                    for (const s of bugs) {
+                        if (s.dead || s.lost || s.p < 0 || bzSegDist(s.x, s.y, ax, ay, bx, by) > 40) continue;
+                        s.dead = true; crushed++;
+                        if (s.cargo && !g.letters[s.cargo.r][s.cargo.c]) Game.setLetters([[s.cargo.r, s.cargo.c, s.cargo.ch]]);
+                        mvPuff(s.el, ["💥", "🟫"], 4);
+                        if (s.cargo) floatText("Crushed! It drops the letter back");
+                        Sound.tone({ f: 300 + Math.random() * 120, f2: 100, d: 0.1, v: 0.06, type: "square", boss: true });
+                        s.el.remove();
+                    }
+                });
+            },
+            update(dt) {
+                const z = libZone(), size = z.width / n;
+                for (const s of bugs) {
+                    if (s.dead || s.lost) continue;
+                    s.p += speed * dt;
+                    if (s.p < 0) continue;
+                    if (s.p > 1.12) { s.lost = true; if (s.cargo) { lost++; floatText("A scarab got away with a letter", false); } s.el.remove(); continue; }
+                    const q = s.dir > 0 ? s.p : 1 - s.p, c0 = s.ln.horiz ? mvCenter([s.ln.i, 0]) : mvCenter([0, s.ln.i]);
+                    s.x = s.ln.horiz ? z.left + q * z.width : c0.x;
+                    s.y = s.ln.horiz ? c0.y : z.top + q * z.height;
+                    const rot = s.ln.horiz ? (s.dir > 0 ? 90 : -90) : (s.dir > 0 ? 180 : 0);
+                    s.el.style.opacity = "1";
+                    mvPut(s.el, s.x, s.y, size * 0.62, 1.33, rot + Math.sin(performance.now() / 70 + s.dir) * 5, 1);
+                    const cell = libCellAt(s.x, s.y), key = cell ? mvId(cell) : "";
+                    if (cell && key !== s.cell) {
+                        s.cell = key;
+                        const ch = g.letters[cell[0]][cell[1]];
+                        if (!s.cargo && ch && libTakeable(cell)) {
+                            s.cargo = { r: cell[0], c: cell[1], ch };
+                            bossWipe([[cell[0], cell[1], ""]]);
+                            s.el.querySelector(".bz-cargo").textContent = ch;
+                            s.el.classList.add("laden");
+                            Sound.tone({ f: 700, f2: 400, d: 0.05, v: 0.04, type: "square", boss: true });
+                        }
+                    }
+                }
+                if (bugs.every(s => s.dead || s.lost)) {
+                    if (!lost) { floatText("Swarm crushed! The boss is stunned"); bossStun(1.5); }
+                    return false;
+                }
+                return true;
+            },
+            clear() { for (const s of bugs) s.el.remove(); }
+        });
+    }
+
+    // ---- Twin Clues
+    function bzTwins(f, armor, big) {
+        const g = Game.state, rounds = armor ? 2 : big ? 4 : 3, shown = bzSet(), size = { w: 0, h: 0 };
+        const card = mvSprite("bz-card", `<small></small><p>Which clue is the lie? Drag it away</p><div class="bz-pick"></div>`);
+        const head = card.querySelector("small"), box = card.querySelector(".bz-pick");
+        let round = 0, entry = null, others = [], right = 0;
+        const hush = on => {
+            const li = entry && g.clueItems && g.clueItems.get(entry), bar = document.getElementById("clue-bar");
+            if (li) li.classList.toggle("bz-hush", on);
+            if (bar) bar.classList.toggle("bz-hush", on && currentMyEntry() === entry);
+        };
+        const finish = (good, chip) => {
+            if (!entry) return;
+            hush(false);
+            for (const id of Game.cellsOf(entry).map(mvId)) bzCells.delete(id);
+            if (good) { right++; Sound.tone({ f: 600, f2: 1000, d: 0.18, v: 0.06, type: "triangle", boss: true }); floatText("Sniffed out the lie!"); }
+            else { Sound.tone({ f: 200, f2: 90, d: 0.3, v: 0.07, type: "sawtooth", boss: true }); floatText("That was the true clue! The boss writes a letter", false); bossGain(1); }
+            entry = null;
+            setTimeout(() => { if (mv.acts.has("twin")) next(); }, 600);
+        };
+        const next = () => {
+            const open = bzShuffle(bzOpenWords());
+            if (round >= rounds || !open.length) { if (right >= rounds) { floatText("No lie got past you! The boss is stunned"); bossStun(1.5); } mvStop("twin", true); return; }
+            round++;
+            const cur = currentMyEntry();
+            entry = open.find(e => e === cur) || open[0];
+            others = [...g.puzzle.across, ...g.puzzle.down].filter(e => e !== entry && e.clue !== entry.clue);
+            const lie = U.pick(others);
+            head.textContent = `${entry.number} ${entry.direction === "across" ? "Across" : "Down"}`;
+            box.replaceChildren(...bzShuffle([[entry.clue, true], [lie ? lie.clue : "A made-up clue", false]]).map(([label, truth]) => {
+                const chip = U.el("div", { class: "bz-chip", text: label });
+                let sx = 0, sy = 0;
+                mvDrag(chip, {
+                    start: e => { sx = e.clientX; sy = e.clientY; chip.classList.add("held"); },
+                    move: (x, y) => { chip.style.transform = `translate(${x - sx}px, ${y - sy}px) rotate(${(x - sx) / 30}deg)`; },
+                    end: (x, y) => {
+                        chip.classList.remove("held");
+                        if (Math.hypot(x - sx, y - sy) > 80) { chip.classList.add("gone"); finish(!truth, chip); } else chip.style.transform = "";
+                    }
+                });
+                return chip;
+            }));
+            for (const id of Game.cellsOf(entry).map(mvId)) bzCells.set(id, "bz-twin");
+            size.w = 0;
+            Sound.tone({ f: 500, f2: 380, d: 0.2, v: 0.05, type: "triangle", boss: true });
+        };
+        next();
+        mvRun(f, "twin", {
+            update() {
+                bzCardPlace(card, size);
+                hush(true);
+                bzMark(shown, entry ? new Set(Game.cellsOf(entry).map(mvId)) : bzSet(), "bz-sand");
+                return true;
+            },
+            clear() { hush(false); if (entry) for (const id of Game.cellsOf(entry).map(mvId)) bzCells.delete(id); card.remove(); bzMark(shown, bzSet(), "bz-sand"); }
+        });
+    }
+
+    // ---- Sand Wall
+    function bzWall(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, sweeps = armor ? 1 : big ? 3 : 2, T = armor ? 4.2 : big ? 2.2 : 3, buryFor = armor ? 3 : big ? 5.5 : 4;
+        const el = mvSprite("bz-wall", "<i></i>"), buried = new Map([["", { t: 0, hits: 0 }]]), shown = bzSet(), crack = bzSet(), shownCrack = bzSet();
+        buried.clear();
+        let done = 0, state = "gap", t = 0.8, p = 0, side = 0, safe = bzSet(), passed = bzSet();
+        const off = bzBoardTap(cell => {
+            const id = mvId(cell), b = buried.get(id);
+            if (!b) return false;
+            if (++b.hits >= 2) {
+                buried.delete(id); bzCells.delete(id); crack.delete(id);
+                mvPuff(Game.cellEl(cell[0], cell[1]), ["🟫", "✨"], 4);
+                Sound.tone({ f: 500, f2: 900, d: 0.1, v: 0.05, type: "triangle", boss: true });
+            } else { crack.add(id); Sound.tone({ f: 250, f2: 180, d: 0.07, v: 0.05, type: "square", boss: true }); }
+            return true;
+        });
+        el.style.opacity = "0";
+        mvRun(f, "sandwall", {
+            update(dt) {
+                const z = libZone(), size = z.width / n, horiz = side % 2 === 0, rev = side % 4 >= 2;
+                if (state === "gap") {
+                    t -= dt;
+                    el.style.opacity = "0";
+                    if (t <= 0) {
+                        if (done >= sweeps) { if (!buried.size) return false; }
+                        else { state = "sweep"; p = 0; passed.clear(); safe = new Set(safeCells()); side = Math.floor(Math.random() * 4); Sound.tone({ f: 90, f2: 160, d: T, v: 0.05, type: "sawtooth", boss: true, filt: { f: 500 } }); }
+                    }
+                } else {
+                    p += dt / T;
+                    const q = rev ? 1 - p : p, thick = size * 1.1;
+                    el.style.opacity = "1";
+                    el.classList.toggle("v", !horiz);
+                    if (horiz) mvBox(el, z.left + q * z.width - thick / 2, z.top - 8, thick, z.height + 16);
+                    else mvBox(el, z.left - 8, z.top + q * z.height - thick / 2, z.width + 16, thick);
+                    for (const [r, c] of scopeAll()) {
+                        const id = mvId([r, c]);
+                        if (passed.has(id) || safe.has(id)) continue;
+                        const u = ((horiz ? c : r) + 0.5) / n;
+                        if (rev ? 1 - p <= u : p >= u) {
+                            passed.add(id);
+                            if (!Game.isLocked(r, c)) { buried.set(id, { t: buryFor, hits: 0 }); bzCells.set(id, "bz-wall"); mvPuff(Game.cellEl(r, c), ["🟫"], 2); }
+                        }
+                    }
+                    if (p >= 1) { state = "gap"; t = 1.6; done++; el.style.opacity = "0"; }
+                }
+                for (const [id, b] of [...buried]) { b.t -= dt; if (b.t <= 0) { buried.delete(id); bzCells.delete(id); crack.delete(id); } }
+                bzMark(shown, new Set(buried.keys()), "bz-sand");
+                bzMark(shownCrack, crack, "cracked");
+                return true;
+            },
+            clear() { off(); el.remove(); for (const id of buried.keys()) bzCells.delete(id); bzMark(shown, bzSet(), "bz-sand"); bzMark(shownCrack, bzSet(), "cracked"); }
+        });
+    }
+
+    // ---- Scorpion Sting
+    const SCORPION_ART = `<svg viewBox="0 0 80 100" aria-hidden="true"><g class="bz-legs" stroke="#2b2233" stroke-width="4" stroke-linecap="round"><path d="M22 54 L6 46 M22 64 L4 66 M24 74 L10 88 M58 54 L74 46 M58 64 L76 66 M56 74 L70 88"/></g>
+        <path d="M30 40 C14 34 8 18 16 8 C22 2 32 8 30 16 C28 24 32 28 36 32 Z" fill="#c2692b" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M50 40 C66 34 72 18 64 8 C58 2 48 8 50 16 C52 24 48 28 44 32 Z" fill="#c2692b" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/>
+        <ellipse cx="40" cy="58" rx="19" ry="24" fill="#d9822b" stroke="#2b2233" stroke-width="4"/><path d="M26 56 H54 M28 68 H52" stroke="#2b2233" stroke-width="3" opacity=".55"/><circle cx="33" cy="46" r="3" fill="#2b2233"/><circle cx="47" cy="46" r="3" fill="#2b2233"/>
+        <g class="bz-tail"><path d="M40 80 C40 94 56 98 62 88 C68 78 62 64 52 62" fill="none" stroke="#2b2233" stroke-width="11" stroke-linecap="round"/><path d="M40 80 C40 94 56 98 62 88 C68 78 62 64 52 62" fill="none" stroke="#d9822b" stroke-width="6" stroke-linecap="round"/><path d="M52 62 L48 52" stroke="#d94a5a" stroke-width="5" stroke-linecap="round"/></g></svg>`;
+    function bzStinger(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, rounds = armor ? 2 : big ? 4 : 3, hold = armor ? 3.6 : big ? 2.4 : 3;
+        const el = mvSprite("bz-scorpion", SCORPION_ART), ring = mvSprite("bz-stingring", "");
+        let round = 0, state = "gap", t = 0.8, at = [0, 0], from = { x: 0, y: 0 }, crushed = 0, px = -200, py = -200, ang = 0, shownAt = "";
+        el.style.opacity = "0"; ring.style.opacity = "0";
+        const mark = id => {
+            if (shownAt === id) return;
+            if (shownAt) { const old = mvCell(shownAt); if (old) old.classList.remove("bz-sting"); }
+            shownAt = id;
+            if (id) { const cl = mvCell(id); if (cl) cl.classList.add("bz-sting"); }
+        };
+        const wrong = cell => g.letters[cell[0]][cell[1]] !== g.puzzle.solution[cell[0]][cell[1]];
+        Sound.tone({ f: 600, f2: 900, d: 0.4, v: 0.03, type: "square", boss: true, vib: 40 });
+        mvRun(f, "stinger", {
+            update(dt) {
+                const z = libZone(), size = z.width / n;
+                t -= dt;
+                if (state === "gap") {
+                    if (t > 0) return true;
+                    if (round >= rounds) {
+                        if (crushed === rounds) { floatText("Scorpion crushed every time! The boss is stunned"); bossStun(1.5); }
+                        return false;
+                    }
+                    const safe = safeCells(), cand = scopeAll().filter(c => wrong(c) && !Game.isLocked(c[0], c[1]) && !safe.has(mvId(c)));
+                    if (!cand.length) return false;
+                    at = U.pick(cand); round++;
+                    const sideX = Math.random() < 0.5 ? z.left - size : z.right + size, c = mvCenter(at);
+                    from = { x: sideX, y: c.y + (Math.random() - 0.5) * size * 3 };
+                    state = "crawl"; t = 1.1;
+                    el.style.opacity = "1";
+                    Sound.tone({ f: 900, f2: 700, d: 1.1, v: 0.025, type: "square", boss: true, vib: 70 });
+                    return true;
+                }
+                const c = mvCenter(at);
+                if (state === "crawl") {
+                    const k = Math.max(0, 1 - t / 1.1), e = k * k * (3 - 2 * k);
+                    px = bzLerp(from.x, c.x, e); py = bzLerp(from.y, c.y, e);
+                    ang = Math.atan2(c.y - py, c.x - px) * 180 / Math.PI + 90;
+                    mvPut(el, px, py, size * 1.05, 1.25, ang + Math.sin(performance.now() / 50) * 5, 1);
+                    if (t <= 0) { state = "aim"; t = hold; mark(mvId(at)); ring.style.opacity = "1"; el.classList.add("aim"); Sound.tone({ f: 1500, d: 0.1, v: 0.05, type: "triangle", boss: true }); }
+                    return true;
+                }
+                mvPut(el, c.x, c.y, size * 1.05, 1.25, ang, 1);
+                mvPut(ring, c.x, c.y, size * 1.5, 1, 0, 1);
+                ring.style.setProperty("--p", String(Math.max(0, t / hold)));
+                if (!wrong(at)) {
+                    crushed++; state = "gap"; t = 0.7; ring.style.opacity = "0"; mark(""); el.classList.remove("aim"); el.style.opacity = "0";
+                    mvPuff(Game.cellEl(at[0], at[1]), ["💥", "🦂"], 5);
+                    Sound.tone({ f: 600, f2: 1100, d: 0.14, v: 0.06, type: "triangle", boss: true });
+                    floatText("Crushed it!");
+                } else if (t <= 0) {
+                    state = "gap"; t = 0.9; ring.style.opacity = "0"; mark(""); el.classList.remove("aim"); el.style.opacity = "0";
+                    const words = [...g.puzzle.across, ...g.puzzle.down].filter(e => Game.cellsOf(e).some(([r, k]) => r === at[0] && k === at[1]));
+                    const e = words.find(w => w.direction === g.direction) || words[0], hit = e ? bzShuffle(Game.cellsOf(e).filter(cell => g.letters[cell[0]][cell[1]] && libTakeable(cell))).slice(0, 3) : [];
+                    if (hit.length) bossWipe(hit.map(([r, k]) => [r, k, ""]));
+                    mvPuff(Game.cellEl(at[0], at[1]), ["☠️", "🦂"], 5);
+                    FX.shake(5, 250);
+                    Sound.tone({ f: 500, f2: 120, d: 0.3, v: 0.08, type: "sawtooth", boss: true });
+                    floatText("Stung! The poison wipes letters", false);
+                }
+                return true;
+            },
+            clear() { el.remove(); ring.remove(); mark(""); }
         });
     }
 

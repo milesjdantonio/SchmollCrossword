@@ -466,6 +466,14 @@ const Powers = (() => {
         clouds: () => { N(250, 700, 0, 1.1, 0.12, { q: 0.4 }); T(M(55), M(52), "sine", 0.1, 0.9, 0.05, { echo: 0.4 }); T(M(62), null, "sine", 0.3, 0.7, 0.03, { echo: 0.5 }); },
         drones: () => { for (let i = 0; i < 3; i++) T(1100 + i * 140, 1000 + i * 140, "sawtooth", i * 0.14, 0.4, 0.025, { vib: 60, filt: { f: 2600 } }); T(300, 900, "square", 0.45, 0.12, 0.04); },
     });
+    // the Sphinx's reworked moves
+    Object.assign(BSND, {
+        enigma: () => { T(M(57), null, "triangle", 0, 0.7, 0.07, { echo: 0.4 }); T(M(60), null, "triangle", 0.3, 0.7, 0.06, { echo: 0.4 }); T(M(63), null, "triangle", 0.6, 1, 0.06, { echo: 0.5 }); N(300, 900, 0, 0.6, 0.06, { q: 1 }); },
+        scarabs: () => { for (let i = 0; i < 9; i++) N(2800 + (i % 3) * 500, 1500, i * 0.06, 0.04, 0.06, { q: 5 }); T(180, 120, "square", 0.1, 0.5, 0.025, { vib: 40 }); },
+        twin: () => { T(M(76), M(77), "sine", 0, 0.7, 0.05, { vib: 15, echo: 0.5 }); T(M(76) * 1.03, M(77) * 1.03, "sine", 0.05, 0.7, 0.05, { vib: 17, echo: 0.5 }); T(M(64), null, "triangle", 0.4, 0.4, 0.04); },
+        sandwall: () => { N(150, 600, 0, 1.4, 0.2, { type: "lowpass" }); T(60, 90, "sawtooth", 0, 1.2, 0.06, { filt: { f: 300 } }); N(1800, 500, 0.5, 0.8, 0.06, { q: 0.5 }); },
+        stinger: () => { for (let i = 0; i < 5; i++) T(700 + i * 90, 650 + i * 90, "square", i * 0.05, 0.04, 0.03); T(M(90), M(80), "sawtooth", 0.35, 0.3, 0.04, { filt: { f: 3000 } }); },
+    });
     const B = (name, icon, kind, d, desc, fx) => ({ name, icon, kind, d, desc, fx, sound: BSND[kind] });
     // the Lava Beast's
     Object.assign(BSND, {
@@ -516,11 +524,11 @@ const Powers = (() => {
             B("Loop the Loop", "✈️", "barrel", 16, "rolls your board upside down while a biplane loops over the screen: swipe the plane three times", { proj: "✈️", aura: ["💨", "☁️"], motion: "swirl" }),
             B("Cloud Cover", "☁️", "clouds", 18, "clouds settle over your squares and hide them: click each one to pop it into rain", { proj: "☁️", aura: ["☁️", "🌫️"], motion: "drift" }),
             B("Dogfight", "🛩️", "drones", 16, "sends a drone after each of three words: a drone that lands gives the boss a letter, so finish its word to shoot it down", { proj: "🛩️", aura: ["💨", "⚡"], motion: "drift" })],
-        desert: [B("Riddle", "🐪", "riddle", 9, "writes your clues backwards", { proj: "📜", aura: ["❓", "🔄"], motion: "swirl" }),
-            B("Sand Blast", "🏜️", "sandblast", 8, "sand in the keys: some key presses don't count", { proj: "🏜️", aura: ["🟫", "💨"], motion: "drift" }),
-            B("Mirage", "🌅", "mirageclue", 10, "your clue bar shows the wrong clue", { proj: "🌅", aura: ["🪞", "✨"], motion: "pop" }),
-            B("Dune Shift", "🏜️", "shift", 1, "shifts the letters of one of your words over by one", { proj: "🟫", aura: ["🟫", "➡️"], motion: "drift" }),
-            B("Scorpion Sting", "🦂", "curse", 15, "poison: finish a word in time, or it wipes the word you're on", { proj: "🦂", aura: ["🦂", "☠️"], motion: "pop" })],
+        desert: [B("Riddle", "🐪", "enigma", 22, "the Sphinx asks a riddle with three answers: a wrong or late pick buries two of your words in sand", { proj: "📜", aura: ["❓", "🔄"], motion: "swirl" }),
+            B("Scarab Swarm", "🏜️", "scarabs", 20, "scarabs crawl across your board carrying letters away: swipe through them to crush them and get the letter back", { proj: "🏜️", aura: ["🟫", "💨"], motion: "drift" }),
+            B("Twin Clues", "🪞", "twin", 22, "a clue shows up twice and one is a lie: drag the false one away, or the boss writes a letter", { proj: "🌅", aura: ["🪞", "✨"], motion: "pop" }),
+            B("Sand Wall", "🧱", "sandwall", 22, "a wall of sand sweeps across your board and buries what it passes: click a buried square twice to dig it out", { proj: "🟫", aura: ["🟫", "➡️"], motion: "drift" }),
+            B("Scorpion Sting", "🦂", "stinger", 20, "a scorpion stalks a square and raises its tail: type that square's right letter to crush it, or the sting wipes its word", { proj: "🦂", aura: ["🦂", "☠️"], motion: "pop" })],
         carnival: [B("Funhouse Mirror", "🪞", "mirror", 9, "flips your board like a mirror", { proj: "🪞", aura: ["🪞", "✨"], motion: "pop" }),
             B("Confetti Cannon", "🎉", "confetti", 9, "buries half your squares under piles of confetti", { proj: "🎉", aura: ["🎊", "🎉"], motion: "fall" }),
             B("Shell Game", "🥜", "clueswap", 10, "shuffles your clues so they're next to the wrong numbers", { proj: "🥜", aura: ["🔀", "❓"], motion: "swirl" }),
