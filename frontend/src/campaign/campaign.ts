@@ -7148,7 +7148,7 @@ export function startCampaign() {
     // ---------------------------------------------------------------------------------------------
     // BETA helpers: a small strip on the stage. Unlock All opens every world and level
     // (data.betaUnlock), and every ability too, and can be switched back. Set BETA to false to hide it (kept for beta testing).
-    const BETA = true;
+    const BETA = false;
     if (BETA) {
         const give = U.el("button", { type: "button", class: "btn small", text: "+500 Coins" });
         const open = U.el("button", { type: "button", class: "btn small" });
