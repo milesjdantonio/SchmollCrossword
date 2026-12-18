@@ -122,7 +122,7 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
         if (t >= TIMES.writing) land();
       } else if (state === "active") {
         effect!.step(dt);
-        const longer = () => { lasts = Math.min(LONGEST, lasts + (effect!.extra?.() ?? 0)); };
+        const longer = () => { lasts = Math.min(Math.max(LONGEST, entry.seconds), lasts + (effect!.extra?.() ?? 0)); };
         longer();
         if (!effect!.over() && t >= lasts) {
           effect!.expire?.();

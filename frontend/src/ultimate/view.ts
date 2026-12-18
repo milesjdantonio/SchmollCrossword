@@ -68,7 +68,7 @@ export function createView(screen: Screen): View {
   let moved = new Map<HTMLElement, string>();            // squares shown away from home, and by how much
   let shut = new Set<string>();                          // clues that can't be read
   let barWatch: MutationObserver | null = null;
-  let planes: HTMLElement | null = null, count: HTMLElement | null = null;
+  let planes: HTMLElement | null = null, count: HTMLElement | null = null, gauge: HTMLElement | null = null;
   let showing: Effect | null = null;
 
   const write = (node: HTMLElement, text: string) => { if (node.textContent !== text) node.textContent = text; };
@@ -299,6 +299,23 @@ export function createView(screen: Screen): View {
   }
 
   // ---- Continue?: the seconds, large ----
+  // a bar under the title for an effect with a level of its own (noise, heat, air): effect.gauge()
+  function gauges(effect: Effect) {
+    const g = effect.gauge?.();
+    if (!g) { gauge?.remove(); gauge = null; return; }
+    if (!gauge) {
+      gauge = el("div", "ult-gauge");
+      gauge.setAttribute("aria-hidden", "true");
+      gauge.append(el("b", ""), el("span", ""));
+      gauge.querySelector("span")!.append(document.createElement("i"));
+      gauge.style.setProperty("--ult-glow", entry.glow);
+      document.body.append(gauge);
+    }
+    write(gauge.firstElementChild as HTMLElement, g.label);
+    (gauge.querySelector("i") as HTMLElement).style.transform = `scaleX(${Math.max(0, Math.min(1, g.fill)).toFixed(3)})`;
+    gauge.classList.toggle("hot", !!g.hot);
+  }
+
   function countdown(left: number) {
     if (entry.kind !== "continue") return;
     if (!count) {
@@ -427,7 +444,8 @@ export function createView(screen: Screen): View {
     planes?.remove();
     count?.remove();
     wins?.remove();
-    planes = count = wins = null;
+    gauge?.remove();
+    planes = count = wins = gauge = null;
     showing = null;
     layer.sweeper(0, 0, 0, 0, false);
     layer.wipeAlpha(0);
@@ -554,6 +572,7 @@ export function createView(screen: Screen): View {
       move(effect);
       cover(effect);
       windows(effect);
+      gauges(effect);
       countdown(left);
       if (tome) clasps(effect.left());
     },

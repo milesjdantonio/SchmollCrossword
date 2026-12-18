@@ -101,6 +101,11 @@ export const CSS = `
   clip-path: polygon(0 0, 100% 50%, 0 100%, 14% 50%); filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); color: #14403a; font: 900 .8rem/1 var(--font-body); }
 .ult-planes.still .ult-plane { animation: none; transform: translate(calc(var(--rx) * var(--x)), calc(var(--ry) * var(--y))); }
 .ult-planes.still .ult-plane > span { animation: none; }
+.ult-gauge { position: fixed; left: 50%; top: 92px; z-index: 614; translate: -50% 0; width: min(340px, 80vw); pointer-events: none; text-align: center; }
+.ult-gauge b { display: block; font: 900 .85rem/1.3 var(--font-body); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.ult-gauge span { display: block; height: 12px; margin-top: 3px; border-radius: 7px; border: 2px solid #1c1030; background: rgba(28, 16, 48, .7); overflow: hidden; }
+.ult-gauge i { display: block; height: 100%; transform-origin: left; transform: scaleX(0); background: var(--ult-glow, #ffd23f); transition: transform .12s linear; }
+.ult-gauge.hot i { background: #ff4d4d; }
 .ult-count { position: fixed; z-index: 615; pointer-events: none; left: 50%; bottom: 2vh; translate: -50% 0; font: 900 clamp(2.6rem, 6vw, 4.5rem)/1 var(--font-display, var(--font-body));
   color: #4dfcff; text-shadow: 0 0 14px #3b1670, 3px 3px 0 #3b1670; }
 .ult-count.low { color: #ff5c8a; }

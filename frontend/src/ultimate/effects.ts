@@ -45,6 +45,8 @@ export interface Effect {
   shifts?(): number[];
   /** The windows open over the board. */
   windows?(): Popup[];
+  /** A level of its own, drawn as a bar (noise, heat, air). */
+  gauge?(): { label: string; fill: number; hot?: boolean } | null;
 }
 
 /** x and y are 0 to 1 across the board. */
@@ -507,33 +509,50 @@ function sand({ host, random, happened, level = 0 }: Setup): Effect {
   };
 }
 
-// ---- The Phantom Librarian: clues are stamped shut, one by one ----
-export const STAMP = 3;
+// ---- The Phantom Librarian: every key is noise, and a ghostly hand takes finished words ----
+// Noise Meter: each key fills it; full, a shriek blows every unfinished letter off the board. Overdue: every few seconds a
+// ghostly hand takes a finished word and gives it to the boss; finishing a word slaps the hand away once.
+export const NOISE = { perKey: 0.07, hush: 0.3, decay: 0.03 };
+export const HAND = { every: 4 };
+export const STAMP = HAND.every;
 function overdue({ host, random, happened, level = 0 }: Setup): Effect {
-  let due: Word[] = [], shut: Word[] = [];
-  const stamp = Math.max(1.5, STAMP - 0.5 * level);
-  let wait = stamp;
+  const perKey = NOISE.perKey + 0.01 * level, every = Math.max(2.5, HAND.every - 0.5 * level);
+  let noise = 0, wait = every, slapped = false, taken = 0, shrieks = 0;
+  // a finished word the hand may take: none of its squares is locked
+  const finished = () => host.words().filter(w => isComplete(host, w) && w.cells.every(([r, c]) => !host.locked(r, c)));
   return {
     ...base,
-    start() { due = shuffled(unfinished(host), random); },
+    lasts: undefined,
+    start() {},
+    typed() {
+      noise += perKey;
+      if (noise < 1) return;
+      noise = 0;
+      shrieks++;
+      const hit = loose(host);
+      if (hit.length) { host.set(hit.map(([r, c]) => [r, c, ""])); happened({ type: "took", cells: hit }); }
+    },
     step(dt) {
+      noise = Math.max(0, noise - NOISE.decay * dt);
       wait -= dt;
       if (wait > 0) return;
-      wait += stamp;
-      due = due.filter(w => !isComplete(host, w));
-      const next = due.shift();
-      if (next) shut.push(next);
+      wait += every;
+      if (slapped) { slapped = false; return; }
+      const word = shuffled(finished(), random)[0];
+      if (!word) return;
+      host.set(word.cells.map(([r, c]) => [r, c, ""]));
+      host.bossGain(Math.ceil(word.cells.length / 2));
+      taken++;
+      happened({ type: "took", cells: word.cells });
     },
-    word(word) {
-      const open = shut.filter(w => w.id === word.id || crosses(w, word));
-      shut = shut.filter(w => !open.includes(w));
-      due = due.filter(w => w.id !== word.id);
-      if (open.length) happened({ type: "broke", cells: word.cells });
+    word() {
+      slapped = true;
+      noise = Math.max(0, noise - NOISE.hush);
     },
-    hidden: () => shut.map(w => w.id),
-    // the shut words' squares wear the stamp too, so the board shows what is shut before a word is finished
-    marks: () => [{ kind: "overdue", cells: shut.flatMap(w => w.cells) }],
-    chip: () => `📚 Shut ×${shut.length}`,
+    // the finished words are the ones the hand can reach
+    marks: () => [{ kind: "overdue", cells: finished().flatMap(w => w.cells) }],
+    chip: () => `📚 Noise ${Math.round(noise * 100)}%${slapped ? " · Hand Slapped" : ""}${taken ? ` · Taken ×${taken}` : ""}${shrieks ? ` · Shrieks ×${shrieks}` : ""}`,
+    gauge: () => ({ label: `Noise ${Math.round(noise * 100)}%`, fill: noise, hot: noise > 0.8 }),
   };
 }
 
@@ -577,8 +596,13 @@ function bigtop({ host, random, happened, level = 0 }: Setup): Effect {
 
 // ---- Mega Unit X: the rows ride a belt ----
 export const BELT = { every: 3, jam: 6 };
+/** Auto-Correct: every this many letters you type, the next is "corrected" into a wrong one. */
+export const CORRECT = { every: 5 };
+const wrongFor = (right: string) => String.fromCharCode(65 + ((right.charCodeAt(0) - 65 + 1 + ((right.charCodeAt(0) * 7) % 5)) % 26));
 function belt({ host, happened, level = 0 }: Setup): Effect {
   const every = Math.max(1.5, BELT.every - 0.5 * level), jam = Math.max(3, BELT.jam - level);
+  const corrects = Math.max(3, CORRECT.every - level);
+  let typed = 0, fixed = 0;
   const shifts = Array.from({ length: host.size }, () => 0);
   const home = new Set<number>();
   let wait = every, jammed = 0;
@@ -592,7 +616,16 @@ function belt({ host, happened, level = 0 }: Setup): Effect {
       wait += every;
       shifts.forEach((s, r) => { if (!home.has(r)) shifts[r] = (s + 1) % host.size; });
     },
+    typed(r, c, letter) {
+      // Auto-Correct: a right letter, every few keys, turns into another
+      if (host.locked(r, c) || letter !== host.solution()[r]![c]) return;
+      if (++typed % corrects !== 0) return;
+      host.set([[r, c, wrongFor(letter)]]);
+      fixed++;
+      happened({ type: "took", cells: [[r, c]] });
+    },
     word(word) {
+      typed = 0;
       // an Across word frees its own row; a Down word the first of its rows still riding
       const row = word.cells.map(([r]) => r).find(r => !home.has(r));
       jammed = jam;
@@ -605,7 +638,8 @@ function belt({ host, happened, level = 0 }: Setup): Effect {
     over: () => home.size === host.size,
     left: () => 1 - home.size / host.size,
     marks: () => [{ kind: "belt", cells: openSquares(host).filter(([r]) => !home.has(r)) }],
-    chip: () => (jammed > 0 ? `⚙️ Belt Jammed ${Math.ceil(jammed)}s` : "⚙️ Belt Running"),
+    chip: () => (jammed > 0 ? `⚙️ Belt Jammed ${Math.ceil(jammed)}s` : "⚙️ Belt Running") + ` · Auto-Correct ${typed % corrects}/${corrects}` + (fixed ? ` ×${fixed}` : ""),
+    gauge: () => ({ label: `Auto-Correct ${typed % corrects}/${corrects}`, fill: (typed % corrects) / corrects, hot: typed % corrects === corrects - 1 }),
   };
 }
 
@@ -649,17 +683,22 @@ function swallow({ host, random, happened, level = 0 }: Setup): Effect {
 
 // ---- Supercharged Glitch: windows keep opening ----
 export const WINDOWS = { every: 2, colours: 3 };
+/** Overclock: the longer it runs, the faster the windows open, and every window open makes the boss faster. */
+export const OVERCLOCK = { perWindow: 0.1, most: 0.6, quicker: 0.05 };
 function fork({ random, happened, level = 0 }: Setup): Effect {
   const every = Math.max(1, WINDOWS.every - 0.3 * level);
   let open: Popup[] = [];
-  let wait = 0, made = 0;
+  let wait = 0, made = 0, running = 0;
+  const heat = () => Math.min(OVERCLOCK.most, open.length * OVERCLOCK.perWindow);
   return {
     ...base,
     start() {},
+    speed: () => 1 + heat(),
     step(dt) {
+      running += dt;
       wait -= dt;
       if (wait > 0) return;
-      wait += every;
+      wait += Math.max(0.7, every - running * OVERCLOCK.quicker);
       open.push({ id: "w" + made, colour: made % WINDOWS.colours, x: random(), y: random() });
       made++;
     },
@@ -674,7 +713,8 @@ function fork({ random, happened, level = 0 }: Setup): Effect {
     },
     windows: () => open,
     marks: () => [],
-    chip: () => `💣 Windows ×${open.length}`,
+    chip: () => `💣 Windows ×${open.length} · Overclock ×${(1 + heat()).toFixed(1)}`,
+    gauge: () => ({ label: `Overclock ×${(1 + heat()).toFixed(1)}`, fill: heat() / OVERCLOCK.most, hot: heat() >= OVERCLOCK.most }),
   };
 }
 

@@ -82,7 +82,7 @@ describe("on screen", () => {
     desert: () => all(".clues li.ult-cover-sand"),
     carnival: () => all(".ult-moving") && all('[class*="ult-flag"]'),
     arcade: () => all(".ult-count"),
-    library: () => all(".clues li.ult-cover-overdue"),
+    library: () => all(".ult-gauge"),
     robot: () => all(".ult-belt"),
     volcano: () => all(".ult-lava"),
     hollow: () => all(".ult-hole"),

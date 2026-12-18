@@ -825,3 +825,12 @@ After launch, with your OK (new work, so held back by the feature freeze): a com
 share one chime; a stage pass (hero art against the hero maker, nothing under the title card); one table of beat times per
 scene so sound and drawing share numbers; one browser pass (frame grabs at 1280x720 and 390x667, each skip key, reduced
 motion, frame times at 200% scaling) through `tools/browser-test/cdp.mjs`.
+
+## Boss ultimates redo: mechanics I had to invent (2026-12-17)
+
+BOSS_ULTIMATES.md names each pick but not every number. Check these feel right (all tunable at the top of `effects.ts`).
+
+- **Every ultimate** opens with a 3.6 s full-screen arrival scene of its own and the fight (race, clock, keys) waits for it.
+- **Mega Unit X, Assembly Line + Auto-Correct** (`CORRECT`): every 5th right letter you type (fewer at higher levels, never under 3) is swapped for a wrong one; a finished word resets the count. 15 s.
+- **Supercharged Glitch, Fork Bomb + Overclock** (`OVERCLOCK`): the boss solves 10% faster per open window (up to +60%) and windows open quicker with each one open. 15 s.
+- **Phantom Librarian, Noise Meter + Overdue** (`NOISE`, `HAND`): each key adds 7% noise, which fades 3% a second; full = the shriek blows every unfinished, unlocked letter off. Every 4 s the hand erases one finished, unlocked word and gives the boss half its length in letters; a newly finished word slaps it away for one turn and hushes the meter by 30%. 32 s.

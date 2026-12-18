@@ -226,16 +226,27 @@ describe("the ultimates still to be drawn", () => {
     expect(r.run.state).toBe("after");
   });
 
-  it("Overdue: a clue shuts every few seconds, and a word crossing it reopens it", () => {
+  it("Noise and Overdue: keys fill the meter and a shriek clears loose letters; the hand takes a finished word", () => {
     const r = trial("library");
     r.toLand();
-    r.pass(STAMP * 2);
-    const shut = [...r.effect().hidden!()];
-    expect(shut).toHaveLength(2);
-    const first = r.words.find(w => w.id === shut[0])!;
-    r.run.word(first.cells);
-    r.pass(0.1);
-    expect(r.effect().hidden!()).not.toContain(shut[0]);
+    const effect = r.effect();
+    r.letters[4]![0] = "N";
+    for (let i = 0; i < 16; i++) effect.typed!(4, 0, "N");
+    expect(r.letters[4]![0]).toBe("");
+    r.fill(r.words[0]!);
+    const gained = r.board.bossGot;
+    r.pass(STAMP * 2 + 0.2);
+    expect(r.letters[0]!.every(ch => ch === "")).toBe(true);
+    expect(r.board.bossGot).toBeGreaterThan(gained);
+  });
+
+  it("Noise and Overdue: a new word slaps the hand away once", () => {
+    const r = trial("library");
+    r.toLand();
+    r.fill(r.words[0]!);
+    r.run.word(r.words[0]!.cells);
+    r.pass(STAMP + 0.2);
+    expect(r.letters[0]!.every(ch => ch !== "")).toBe(true);
   });
 
   it("Under the Big Top: every quarter starts away, and words send them home", () => {
@@ -301,7 +312,7 @@ describe("the ultimates still to be drawn", () => {
       r.toLand();
       // right letters in unfinished words: what buys Continue? more seconds
       for (let a = 0; a < 5; a++) for (let b = 0; b < 4; b++) r.letters[a]![b] = SOLUTION[a]![b]!;
-      r.pass(LONGEST + 0.2);
+      r.pass(Math.max(LONGEST, ULTIMATES[world]!.seconds) + 0.2);
       expect(r.run.state, world).not.toBe("active");
     }
     expect(TRIAL + SENTENCE).toBeLessThanOrEqual(LONGEST);
@@ -364,7 +375,7 @@ describe("who may use a page", () => {
       const u = ULTIMATES[world]!;
       expect(u.lines).toHaveLength(LINES);
       expect(u.seconds).toBeGreaterThanOrEqual(12);
-      expect(u.seconds).toBeLessThanOrEqual(15);
+      expect(u.seconds).toBeLessThanOrEqual(world === "library" ? 35 : 15);
     }
   });
 
