@@ -86,33 +86,27 @@ export const CSS = `
 .ult-win::after { content: "!"; position: absolute; left: 50%; top: 58%; translate: -50% -50%; font: 900 1.6rem/1 var(--font-body); color: var(--w, #3b1670); }
 .ult-win.c0 { --w: #3b1670; } .ult-win.c1 { --w: #0b7285; } .ult-win.c2 { --w: #a3121f; }
 .cell.ult-moving { transition: translate .45s cubic-bezier(.3,1.2,.5,1); }
-.clues li.ult-covered .clue-text, #clue-bar.ult-covered .cb-text { color: transparent; text-shadow: none; position: relative; }
-.clues li.ult-covered .clue-text::after, #clue-bar.ult-covered .cb-text::after { position: absolute; inset: 0; border-radius: 6px; pointer-events: none;
-  display: grid; place-items: center; font: 900 .8rem/1 var(--font-body); overflow: hidden; white-space: nowrap; }
-.clues li.ult-cover-leaves .clue-text::after, #clue-bar.ult-cover-leaves .cb-text::after { content: "Blown Away"; border: 2px dashed #245a52; color: #245a52; background: #e4f7f0; }
-.clues li.ult-cover-sand .clue-text::after, #clue-bar.ult-cover-sand .cb-text::after { content: ""; background: repeating-linear-gradient(172deg, #e7bd6a 0 5px, #d29f45 5px 8px); }
-.clues li.ult-cover-overdue .clue-text::after, #clue-bar.ult-cover-overdue .cb-text::after { content: "OVERDUE"; color: #a3121f; background: #f6ecd8; border: 3px double #a3121f; letter-spacing: .2em; }
-.ult-planes { position: fixed; left: 50%; top: 46%; width: 0; height: 0; z-index: 620; --rx: min(43vw, 760px); --ry: 36vh; }
-.ult-plane { position: absolute; transform: translateX(calc(var(--rx) * -1)); animation: ult-across 6s ease-in-out infinite alternate; animation-delay: var(--d); }
-.ult-plane > span { display: block; animation: ult-updown 6s ease-in-out infinite alternate; animation-delay: calc(var(--d) - 3s); }
-@keyframes ult-across { from { transform: translateX(calc(var(--rx) * -1)); } to { transform: translateX(var(--rx)); } }
-@keyframes ult-updown { from { transform: translateY(calc(var(--ry) * -1)); } to { transform: translateY(var(--ry)); } }
-.ult-plane button { display: block; width: 54px; height: 36px; margin: -18px 0 0 -27px; padding: 0 0 0 3px; border: 0; cursor: pointer; background: #fbfdff;
-  clip-path: polygon(0 0, 100% 50%, 0 100%, 14% 50%); filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); color: #14403a; font: 900 .8rem/1 var(--font-body); }
-.ult-planes.still .ult-plane { animation: none; transform: translate(calc(var(--rx) * var(--x)), calc(var(--ry) * var(--y))); }
-.ult-planes.still .ult-plane > span { animation: none; }
+.ult-pop { position: absolute; left: 0; top: 0; pointer-events: none; width: 52px; height: 52px; }
+.ult-pop button { pointer-events: auto; width: 100%; height: 100%; padding: 0; border: 3px solid var(--ult-glow, #fff); border-radius: 50%; cursor: pointer;
+  background: rgba(20, 16, 40, .88); color: #fff; font: 900 1.5rem/1 var(--font-body); box-shadow: 0 0 14px var(--ult-glow, #fff), 0 3px 0 rgba(0,0,0,.4); }
+.ult-pop-drift button { border-color: #bfe9ff; background: rgba(226, 244, 255, .94); }
+.ult-pop-charge button { border-color: #ffe45c; background: #2c3350; animation: ult-pulse .5s ease-in-out infinite alternate; }
+.ult-pop-twister button { width: 64px; height: 64px; margin: -8px; font-size: 2.4rem; background: rgba(200, 220, 235, .85); border-color: #fff; }
+.ult-pop-key button { border-radius: 8px; border-color: #4dfcff; background: #0a0626; color: #4dfcff; font-size: 1.8rem; }
+.ult-pop-invader button, .ult-pop-runner button { background: rgba(20, 16, 40, .55); border-color: transparent; box-shadow: none; font-size: 1.9rem; }
+@keyframes ult-pulse { from { transform: scale(.94); } to { transform: scale(1.1); } }
+.ult-mark.ult-snowed { background: repeating-linear-gradient(125deg, #fff 0 6px, #dcefff 6px 10px); box-shadow: inset 0 0 0 2px #9fd2f2; }
+.ult-mark.ult-hiero { background: #d9ad5e; box-shadow: inset 0 0 0 2px #7a521c; }
+.ult-mark.ult-hiero::after { content: "𓂀"; position: absolute; inset: 0; display: grid; place-items: center; color: #5c3310; font-size: .9em; }
+.ult-mark.ult-water { background: linear-gradient(180deg, rgba(79, 227, 208, .28), rgba(8, 58, 78, .55)); }
+@media (max-width: 760px) { .ult-pop, .ult-pop button { width: 52px; height: 52px; } }
 .ult-gauge { position: fixed; left: 50%; top: 92px; z-index: 614; translate: -50% 0; width: min(340px, 80vw); pointer-events: none; text-align: center; }
 .ult-gauge b { display: block; font: 900 .85rem/1.3 var(--font-body); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
 .ult-gauge span { display: block; height: 12px; margin-top: 3px; border-radius: 7px; border: 2px solid #1c1030; background: rgba(28, 16, 48, .7); overflow: hidden; }
 .ult-gauge i { display: block; height: 100%; transform-origin: left; transform: scaleX(0); background: var(--ult-glow, #ffd23f); transition: transform .12s linear; }
 .ult-gauge.hot i { background: #ff4d4d; }
-.ult-count { position: fixed; z-index: 615; pointer-events: none; left: 50%; bottom: 2vh; translate: -50% 0; font: 900 clamp(2.6rem, 6vw, 4.5rem)/1 var(--font-display, var(--font-body));
-  color: #4dfcff; text-shadow: 0 0 14px #3b1670, 3px 3px 0 #3b1670; }
-.ult-count.low { color: #ff5c8a; }
 @keyframes ult-swim { from { transform: translateZ(1px) translate(-6%, 3%) scale(1.02); } to { transform: translateZ(1px) translate(6%, -3%) scale(.97); } }
 @media (max-width: 760px) {
-  .ult-planes { top: 30%; --rx: 40vw; --ry: 19vh; }
-  .ult-count { top: 92px; bottom: auto; left: auto; right: 8px; translate: none; font-size: 2.4rem; }
   .ult-meter { width: 15px; height: 26px; }
   .ult-meter::after { top: 5px; height: 14px; }
   .ult-title { padding: 5px 10px; top: 4px; }
@@ -120,10 +114,9 @@ export const CSS = `
   .ult-book { scale: .5; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ult-meter.near, .cell .ult-mark, .ult-mark.ult-swallowed, .ult-plane, .ult-plane > span, .ult-scene, .ult-scene::before, .ult-scene i { animation: none; }
+  .ult-meter.near, .cell .ult-mark, .ult-mark.ult-swallowed, .ult-scene, .ult-scene::before, .ult-scene i { animation: none; }
   .ult-scene { opacity: .75; }
   .ult-scene i { display: none; }
   .cell.ult-moving { transition: none; }
-  .ult-plane { transform: translate(calc(var(--rx) * var(--x)), calc(var(--ry) * var(--y))); }
 }
 `;

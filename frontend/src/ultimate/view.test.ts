@@ -50,7 +50,7 @@ function fight(world: string) {
 const all = (selector: string) => document.querySelectorAll(selector).length;
 
 describe("on screen", () => {
-  for (const [world, mark, count] of [["snow", "ult-ice", 10], ["rift", "ult-seal", 7], ["space", "ult-gone", 0]] as const) {
+  for (const [world, mark, count] of [["space", "ult-gone", 0]] as const) {
     it(`${ultimateOf(world)!.name}: gauge, call, marks, and a clean end`, () => {
       const f = fight(world);
       f.pass(1);
@@ -62,7 +62,7 @@ describe("on screen", () => {
       f.pass(TIMES.call + 0.05);
       expect(document.querySelector(".ult-title")!.textContent).toContain("The Boss Is Using the Page");
       expect(document.querySelector(".ult-title")!.textContent).toContain(ultimateOf(world)!.name);
-      expect(all(".ult-book")).toBe(world === "rift" ? 1 : 0);
+      expect(all(".ult-book")).toBe(0);
 
       f.pass(TIMES.writing + 0.1);
       expect(all("." + mark)).toBe(count);
@@ -74,20 +74,23 @@ describe("on screen", () => {
   }
 
   // what each leaves on the page while it runs, and nothing of it afterwards
-  const traces = () => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-planes, .ult-count, .ult-moving, .ult-covered")
+  const traces = () => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered")
     + [...document.querySelectorAll<HTMLElement>(".cell")].filter(c => c.style.translate).length;
   const signs: Record<string, () => number> = {
+    snow: () => all(".ult-pop-drift"),
     rain: () => all(".ult-bolt"),
-    sky: () => all(".ult-plane"),
-    desert: () => all(".clues li.ult-cover-sand"),
+    sky: () => all(".ult-pop-twister"),
+    desert: () => all(".ult-gauge"),
     carnival: () => all(".ult-moving") && all('[class*="ult-flag"]'),
-    arcade: () => all(".ult-count"),
+    arcade: () => all(".ult-pop-key"),
     library: () => all(".ult-gauge"),
     robot: () => all(".ult-belt"),
     volcano: () => all(".ult-lava"),
-    hollow: () => all(".ult-hole"),
-    atlantis: () => all(".ult-trial"),
+    hollow: () => all(".ult-pop-runner"),
+    atlantis: () => all(".ult-gauge"),
+    rift: () => all(".ult-swallowed"),
     dunes: () => all(".ult-swallowed"),
+    cave: () => all(".ult-lava"),
     overdrive: () => all(".ult-win"),
   };
   for (const [world, sign] of Object.entries(signs)) {
@@ -108,30 +111,6 @@ describe("on screen", () => {
       expect(f.tasks.size).toBe(0);
     });
   }
-
-  it("Cast in Iron marks what you type, and clears it when the fight is left", () => {
-    const f = fight("cave");
-    f.run.fillNow();
-    f.pass(TIMES.call + TIMES.writing + 0.2);
-    f.letters[0]![0] = "Z";
-    f.run.typed(0, 0, "Z");
-    f.pass(0.2);
-    expect(all(".ult-iron")).toBe(1);
-    f.run.stop();
-    expect(all(".ult-mark")).toBe(0);
-  });
-
-  it("a click on a plane brings its clue back, and the bar is covered with its clue", () => {
-    const f = fight("sky");
-    f.run.fillNow();
-    f.pass(TIMES.call + TIMES.writing + 0.2);
-    expect(all(".ult-plane")).toBe(5);
-    expect(all("#clue-bar.ult-covered")).toBe(1);
-    document.querySelector<HTMLButtonElement>('[data-id="across0"] button')!.click();
-    expect(all(".ult-plane")).toBe(4);
-    expect(all(".clues li.ult-covered")).toBe(4);
-    expect(all("#clue-bar.ult-covered")).toBe(0);
-  });
 
   it("the belt moves squares by whole squares, and wraps them round", () => {
     const f = fight("robot");
@@ -160,7 +139,7 @@ describe("on screen", () => {
   it("leaves nothing behind when the fight is left in the middle", () => {
     const f = fight("rift");
     f.run.fillNow();
-    f.pass(TIMES.call + TIMES.writing + 1);
+    f.pass(TIMES.call + TIMES.writing + 3);
     expect(all(".ult-mark")).toBeGreaterThan(0);
     f.run.stop();
     expect(all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-meter")).toBe(0);

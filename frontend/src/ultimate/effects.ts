@@ -1,6 +1,6 @@
 // What each ultimate does to the board while it lasts, and its way out. No drawing here beyond saying which squares
 // are marked (marks), so every one can be tested without a screen.
-import { completeSquares, type Host, isComplete, key, openSquares, type Square, squareOf, type Word } from "./host";
+import { completeSquares, type Host, isComplete, key, openSquares, type Square, type Word } from "./host";
 import type { Kind } from "./list";
 
 export type Happening =
@@ -50,7 +50,7 @@ export interface Effect {
 }
 
 /** x and y are 0 to 1 across the board. */
-export interface Popup { id: string; colour: number; x: number; y: number }
+export interface Popup { id: string; colour: number; x: number; y: number; kind?: string; glyph?: string }
 
 export interface Setup {
   host: Host;
@@ -75,50 +75,441 @@ const shuffled = <T>(list: T[], random: () => number): T[] => {
 
 const base = { step() {}, word() {}, blocks: () => false, speed: () => 1, over: () => false, left: () => 1 };
 
-// ---- The Yeti: ice over half the board ----
-function glacier({ host, random, happened, level = 0 }: Setup): Effect {
-  const ice: string[] = [];                     // innermost edge first: that's where it breaks
-  let whole = 0;
+// the squares that can lose a letter: filled, not locked, in no finished word
+function loose(host: Host): Square[] {
+  const done = completeSquares(host), letters = host.letters();
+  return openSquares(host).filter(([r, c]) => letters[r]![c] && !host.locked(r, c) && !done.has(key(r, c)));
+}
+const right = (host: Host, r: number, c: number) => host.letters()[r]![c] === host.solution()[r]![c];
+const near = ([r, c]: Square): Square[] => [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]];
+
+// ---- Shared by the effects that put things on screen ----
+/** Where a square is on the board, 0 to 1 each way. */
+const spot = (host: Host, [r, c]: Square) => ({ x: c / Math.max(1, host.size - 1), y: r / Math.max(1, host.size - 1) });
+const freeSquares = (host: Host) => openSquares(host).filter(([r, c]) => !host.locked(r, c));
+const wordAt = (host: Host, [r, c]: Square) => host.words().find(w => w.cells.some(([a, b]) => a === r && b === c));
+
+// ---- The Yeti: an avalanche buries the board in drifts, and you dig ----
+export const AVALANCHE = { every: 2.6, span: 3, digs: 2, most: 4 };
+function avalanche({ host, random, happened, level = 0 }: Setup): Effect {
+  const every = Math.max(1.6, AVALANCHE.every - 0.3 * level);
+  let drifts: { id: string; cells: Square[]; hits: number }[] = [];
+  let wait = 1.2, made = 0, dug = 0;
+  const buried = () => drifts.flatMap(d => d.cells);
+  const dig = (d: (typeof drifts)[number]) => {
+    drifts = drifts.filter(x => x !== d);
+    dug++;
+    happened({ type: "broke", cells: d.cells });
+  };
   return {
     ...base,
-    start() {
-      const n = host.size, half = Math.floor(n / 2);
-      // how deep a square is in each half, 0 at its inner edge; -1 outside it
-      const sides: ((r: number, c: number) => number)[] = [
-        r => (r < half ? half - 1 - r : -1),
-        r => (r >= n - half ? r - (n - half) : -1),
-        (_, c) => (c < half ? half - 1 - c : -1),
-        (_, c) => (c >= n - half ? c - (n - half) : -1),
-      ];
-      // the half that leaves the most unfinished words wholly free, so there is a way out
-      const open = host.words().filter(w => !isComplete(host, w));
-      const free = (side: (r: number, c: number) => number) => open.filter(w => w.cells.every(([r, c]) => side(r, c) < 0)).length;
-      const side = shuffled(sides, random).sort((a, b) => free(b) - free(a))[0]!;
-      const squares = openSquares(host).filter(([r, c]) => side(r, c) >= 0 && !host.locked(r, c));
-      squares.sort((a, b) => side(a[0], a[1]) - side(b[0], b[1]));
-      ice.push(...squares.map(([r, c]) => key(r, c)));
-      whole = ice.length;
+    start() {},
+    step(dt) {
+      wait -= dt;
+      if (wait > 0 || drifts.length >= AVALANCHE.most) return;
+      wait += every;
+      const taken = new Set(buried().map(([r, c]) => key(r, c)));
+      const free = freeSquares(host).filter(([r, c]) => !taken.has(key(r, c)));
+      const from = shuffled(free, random)[0];
+      if (!from) return;
+      const cells = free.filter(([r, c]) => r === from[0] && c >= from[1] && c < from[1] + AVALANCHE.span);
+      drifts.push({ id: "d" + made++, cells, hits: AVALANCHE.digs });
+      happened({ type: "took", cells });
     },
-    word() {
-      const gone = ice.splice(0, Math.ceil(whole / (3 + level)));
-      if (gone.length) happened({ type: "broke", cells: gone.map(squareOf) });
+    click(id) {
+      const d = drifts.find(x => x.id === id);
+      if (d && --d.hits <= 0) dig(d);
     },
-    why: "Frozen! Finish a word on the free side to break the ice",
-    blocks: (r, c) => ice.includes(key(r, c)),
-    over: () => ice.length === 0,
-    left: () => (whole ? ice.length / whole : 0),
-    marks: () => [{ kind: "ice", cells: ice.map(squareOf) }],
-    chip: () => `🧊 Glacier · ${ice.length} Frozen`,
+    word() { if (drifts[0]) dig(drifts[0]); },
+    why: "Buried! Click the drift to dig it out",
+    blocks: (r, c) => buried().some(s => key(...s) === key(r, c)),
+    windows: () => drifts.map(d => ({ id: d.id, colour: 0, ...spot(host, d.cells[Math.floor(d.cells.length / 2)]!), kind: "drift", glyph: d.hits > 1 ? "❄️" : "⛏️" })),
+    left: () => drifts.length / AVALANCHE.most,
+    marks: () => [{ kind: "snowed", cells: buried() }],
+    chip: () => `🏔️ Drifts ×${drifts.length} · Dug Out ×${dug}`,
   };
 }
 
-// ---- The Void: your finished words unwrite ----
-export const UNWRITE = { first: 3, every: 4 };
-function unwritten({ host, history, happened, level = 0 }: Setup): Effect {
+// ---- Thunderhead: squares charge, and each needs a click before it strikes ----
+export const CHARGE = { total: 6, every: 2.4, fuse: 4.5 };
+function thunder({ host, random, happened, level = 0 }: Setup): Effect {
+  const fuse = Math.max(2.5, CHARGE.fuse - 0.5 * level), every = Math.max(1.6, CHARGE.every - 0.3 * level);
+  let live: { id: string; at: Square; left: number }[] = [];
+  let made = 0, calmed = 0, struck = 0, wait = 1;
+  return {
+    ...base,
+    start() {},
+    step(dt) {
+      for (const c of [...live]) {
+        c.left -= dt;
+        if (c.left > 0) continue;
+        live = live.filter(x => x !== c);
+        // the lightning takes the word it was charging
+        const word = wordAt(host, c.at);
+        const cells = (word?.cells ?? [c.at]).filter(([r, q]) => !host.locked(r, q) && host.letters()[r]![q]);
+        struck++;
+        if (cells.length) {
+          host.set(cells.map(([r, q]) => [r, q, ""]));
+          happened({ type: "took", cells });
+        }
+        host.bossGain(2);
+      }
+      wait -= dt;
+      if (wait > 0 || made >= CHARGE.total) return;
+      wait += every;
+      const taken = new Set(live.map(c => key(...c.at)));
+      const at = shuffled(freeSquares(host).filter(s => !taken.has(key(...s))), random)[0];
+      if (at) live.push({ id: "c" + made++, at, left: fuse });
+    },
+    click(id) {
+      if (live.some(c => c.id === id)) calmed++;
+      live = live.filter(c => c.id !== id);
+    },
+    word() { live.shift(); },
+    over: () => made >= CHARGE.total && live.length === 0,
+    left: () => (CHARGE.total - calmed - struck) / CHARGE.total,
+    windows: () => live.map(c => ({ id: c.id, colour: 0, ...spot(host, c.at), kind: "charge", glyph: "⚡" })),
+    marks: () => [{ kind: "bolt", cells: live.map(c => c.at) }],
+    chip: () => `⚡ Charged ×${live.length} · Calmed ×${calmed} · Struck ×${struck}`,
+    gauge: () => (live.length ? { label: "Lightning Soon", fill: Math.min(...live.map(c => c.left)) / fuse, hot: live.some(c => c.left < 1.5) } : null),
+  };
+}
+
+// ---- Sir Squall: a tornado roams the board, lifting letters and putting some down elsewhere ----
+export const TWISTER = { hits: 3, every: 1.3, keeps: 3, speed: 0.24 };
+function tornado({ host, random, happened, level = 0 }: Setup): Effect {
+  const every = Math.max(0.8, TWISTER.every - 0.15 * level);
+  let x = random(), y = random(), vx = TWISTER.speed, vy = TWISTER.speed * 0.7;
+  let wait = every, turn = 2, hits = 0;
+  let carried: { at: Square; letter: string }[] = [];
+  let gone = false;
+  return {
+    ...base,
+    start() {},
+    step(dt) {
+      if (gone) return;
+      turn -= dt;
+      if (turn <= 0) {
+        turn += 1.5 + random() * 1.5;
+        const a = random() * Math.PI * 2, s = TWISTER.speed * (0.7 + random() * 0.6);
+        vx = Math.cos(a) * s;
+        vy = Math.sin(a) * s;
+      }
+      x += vx * dt;
+      y += vy * dt;
+      if (x < 0 || x > 1) { vx = -vx; x = Math.max(0, Math.min(1, x)); }
+      if (y < 0 || y > 1) { vy = -vy; y = Math.max(0, Math.min(1, y)); }
+      wait -= dt;
+      if (wait > 0) return;
+      wait += every;
+      const n = host.size - 1, under: Square = [Math.round(y * n), Math.round(x * n)];
+      const done = completeSquares(host);
+      const letter = host.letters()[under[0]]?.[under[1]];
+      if (letter && !host.locked(...under) && !done.has(key(...under))) {
+        host.set([[under[0], under[1], ""]]);
+        carried.push({ at: under, letter });
+        happened({ type: "took", cells: [under] });
+      }
+      // past what it keeps, it drops the oldest on a square somewhere else
+      if (carried.length > TWISTER.keeps) {
+        const drop = carried.shift()!;
+        const empty = shuffled(freeSquares(host).filter(([r, c]) => !host.letters()[r]![c]), random)[0];
+        if (empty) {
+          host.set([[empty[0], empty[1], drop.letter]]);
+          happened({ type: "gave", cells: [empty] });
+        }
+      }
+    },
+    click() {
+      if (gone || ++hits < TWISTER.hits) return;
+      gone = true;
+      // what it still holds goes back where it was found
+      const back = carried.filter(({ at }) => !host.letters()[at[0]]![at[1]] && !host.locked(...at));
+      host.set(back.map(({ at, letter }) => [at[0], at[1], letter]));
+      if (back.length) happened({ type: "gave", cells: back.map(b => b.at) });
+      carried = [];
+    },
+    over: () => gone,
+    left: () => (gone ? 0 : 1 - hits / TWISTER.hits),
+    windows: () => (gone ? [] : [{ id: "twister", colour: 0, x, y, kind: "twister", glyph: "🌪️" }]),
+    marks: () => [],
+    chip: () => `🌪️ Tornado · Holding ${carried.length} · ${TWISTER.hits - hits} Clicks Left`,
+  };
+}
+
+// ---- The Sphinx: a sandglass drains, and hieroglyphs cover what you've not yet solved ----
+export const SAND = { run: 7, quicker: 0.8 };
+function sandglass({ host, happened, level = 0 }: Setup): Effect {
+  const run = Math.max(4, SAND.run - SAND.quicker * level);
+  let glass = 1, buried = 0, flips = 0;
+  const unsolved = () => loose(host);
+  return {
+    ...base,
+    start() {},
+    step(dt) {
+      glass -= dt / run;
+      if (glass > 0) return;
+      glass = 1;
+      // the row with the most loose letters goes under the sand
+      const open = unsolved();
+      const rows = new Map<number, Square[]>();
+      for (const s of open) rows.set(s[0], [...(rows.get(s[0]) ?? []), s]);
+      const row = [...rows.values()].sort((a, b) => b.length - a.length)[0];
+      if (!row) return;
+      host.set(row.map(([r, c]) => [r, c, ""]));
+      buried++;
+      happened({ type: "took", cells: row });
+    },
+    word() { glass = 1; flips++; },
+    left: () => 1,
+    marks: () => [{ kind: "hiero", cells: unsolved() }],
+    chip: () => `⏳ Sandglass ${Math.ceil(glass * run)}s · Buried ×${buried} · Flipped ×${flips}`,
+    gauge: () => ({ label: "Sandglass", fill: glass, hot: glass < 0.25 }),
+  };
+}
+
+// ---- Glitch: the screen crashes, you click the reboot keys in order, then invaders come ----
+export const CRASH = { keys: 4, invaders: 8, every: 1.2, fall: 0.11 };
+function crash({ host, random, happened, level = 0 }: Setup): Effect {
+  const total = CRASH.invaders + 2 * level, every = Math.max(0.7, CRASH.every - 0.15 * level);
+  let phase: "crash" | "invade" = "crash";
+  let next = 1, order = shuffled([1, 2, 3, 4], random);
+  let invaders: { id: string; x: number; y: number }[] = [];
+  let made = 0, shot = 0, landed = 0, wait = 0;
+  const keys = order.map((n, i) => ({ n, x: 0.12 + 0.76 * (i / (CRASH.keys - 1)), y: 0.2 + 0.6 * (((i * 7) % 5) / 4) }));
+  return {
+    ...base,
+    start() {},
+    step(dt) {
+      if (phase === "crash") return;
+      for (const i of invaders) i.y += CRASH.fall * dt;
+      for (const i of invaders.filter(v => v.y >= 1)) {
+        invaders = invaders.filter(v => v !== i);
+        landed++;
+        const hit = shuffled(loose(host), random)[0];
+        if (hit) {
+          host.set([[hit[0], hit[1], ""]]);
+          happened({ type: "took", cells: [hit] });
+        }
+        host.bossGain(1);
+      }
+      wait -= dt;
+      if (wait <= 0 && made < total) {
+        wait += every;
+        invaders.push({ id: "i" + made++, x: 0.05 + random() * 0.9, y: 0 });
+      }
+    },
+    click(id) {
+      if (phase === "crash") {
+        const n = Number(id.slice(1));
+        if (n === next) next++;
+        else next = 1;
+        if (next > CRASH.keys) {
+          phase = "invade";
+          happened({ type: "gave", cells: [] });
+        }
+        return;
+      }
+      if (invaders.some(i => i.id === id)) shot++;
+      invaders = invaders.filter(i => i.id !== id);
+    },
+    why: "Crashed! Click the reboot keys 1 to 4 in order",
+    blocks: (r, c) => phase === "crash" && !host.locked(r, c),
+    over: () => phase === "invade" && made >= total && invaders.length === 0,
+    left: () => (phase === "crash" ? 1 : 1 - shot / total),
+    windows: () => (phase === "crash"
+      ? keys.filter(k => k.n >= next).map(k => ({ id: "k" + k.n, colour: 0, x: k.x, y: k.y, kind: "key", glyph: String(k.n) }))
+      : invaders.map(i => ({ id: i.id, colour: 0, x: i.x, y: i.y, kind: "invader", glyph: "👾" }))),
+    marks: () => [],
+    chip: () => (phase === "crash" ? `🕹️ System Crashed · Reboot Key ${Math.min(next, CRASH.keys)}` : `👾 Invaders ×${invaders.length} · Shot ×${shot} · Landed ×${landed}`),
+    gauge: () => (phase === "crash" ? { label: `Reboot ${next - 1}/${CRASH.keys}`, fill: (next - 1) / CRASH.keys } : null),
+  };
+}
+
+// ---- The Giant Squirrel: a stampede crosses the board, kicking letters off and carrying some away ----
+export const STAMPEDE = { runners: 5, every: 1.8, cross: 2.4, carry: 0.5 };
+function stampede({ host, random, happened, level = 0 }: Setup): Effect {
+  const total = STAMPEDE.runners + level, every = Math.max(1.1, STAMPEDE.every - 0.2 * level);
+  let runners: { id: string; row: number; x: number; dir: 1 | -1; loot: { at: Square; letter: string }[]; kicked: number }[] = [];
+  let made = 0, scared = 0, wait = 0.8, lost = 0;
+  return {
+    ...base,
+    start() {},
+    step(dt) {
+      for (const run of [...runners]) {
+        const before = run.x;
+        run.x += run.dir * dt / STAMPEDE.cross;
+        const n = host.size - 1;
+        // each column it passes: a kick
+        for (let c = 0; c <= n; c++) {
+          const at = c / n;
+          if (run.kicked >= 2 || !(run.dir > 0 ? before < at && run.x >= at : before > at && run.x <= at)) continue;
+          const letter = host.letters()[run.row]?.[c];
+          if (!letter || host.locked(run.row, c) || completeSquares(host).has(key(run.row, c))) continue;
+          host.set([[run.row, c, ""]]);
+          run.kicked++;
+          if (random() < STAMPEDE.carry) run.loot.push({ at: [run.row, c], letter });
+          happened({ type: "took", cells: [[run.row, c]] });
+        }
+        if (run.x < -0.1 || run.x > 1.1) {
+          runners = runners.filter(v => v !== run);
+          lost += run.loot.length;
+          if (run.loot.length) host.bossGain(run.loot.length);
+        }
+      }
+      wait -= dt;
+      if (wait > 0 || made >= total) return;
+      wait += every;
+      const dir = random() < 0.5 ? 1 : -1;
+      runners.push({ id: "s" + made++, row: Math.floor(random() * host.size), x: dir > 0 ? 0 : 1, dir, loot: [], kicked: 0 });
+    },
+    click(id) {
+      const run = runners.find(v => v.id === id);
+      if (!run) return;
+      scared++;
+      runners = runners.filter(v => v !== run);
+      const back = run.loot.filter(({ at }) => !host.letters()[at[0]]![at[1]] && !host.locked(...at));
+      host.set(back.map(({ at, letter }) => [at[0], at[1], letter]));
+      if (back.length) happened({ type: "gave", cells: back.map(b => b.at) });
+    },
+    over: () => made >= total && runners.length === 0,
+    left: () => (total - made + runners.length) / total,
+    windows: () => runners.map(v => ({ id: v.id, colour: 0, x: Math.max(0, Math.min(1, v.x)), y: v.row / Math.max(1, host.size - 1), kind: "runner", glyph: "🐿️" })),
+    marks: () => [],
+    chip: () => `🐿️ Stampede ×${runners.length} · Scared Off ×${scared} · Stolen ×${lost}`,
+  };
+}
+
+// ---- Poseidon: the deep. The air runs out unless you keep solving ----
+export const AIR = { run: 11, breath: 0.4, letter: 0.04, loss: 8, quicker: 1 };
+function deep({ host, happened, level = 0 }: Setup): Effect {
+  const run = Math.max(6, AIR.run - AIR.quicker * level);
+  let air = 1, drowned = false, words = 0;
+  return {
+    ...base,
+    start() {},
+    step(dt) {
+      if (drowned) return;
+      air -= dt / run;
+      if (air > 0) return;
+      air = 0;
+      drowned = true;
+      host.bossGain(AIR.loss);
+      happened({ type: "took", cells: [] });
+    },
+    typed(r, c) { if (right(host, r, c)) air = Math.min(1, air + AIR.letter); },
+    word() { air = Math.min(1, air + AIR.breath); words++; },
+    over: () => drowned,
+    left: () => air,
+    // the water stands over the bottom rows as the air runs low
+    marks: () => {
+      const rows = Math.floor((1 - air) * host.size * 0.6);
+      return [{ kind: "water", cells: openSquares(host).filter(([r]) => r >= host.size - rows) }];
+    },
+    chip: () => (drowned ? "🔱 Out of Air" : `🔱 Air ${Math.round(air * 100)}% · Words ×${words}`),
+    gauge: () => ({ label: `Air ${Math.round(air * 100)}%`, fill: air, hot: air < 0.3 }),
+  };
+}
+
+// ---- The Lava Beast: boulders burst into lava that drains down the board, deleting letters ----
+export const CAVEIN = { boulder: 2.6, drip: 1.1, most: 5 };
+function cavein({ host, random, happened, level = 0 }: Setup): Effect {
+  const boulder = Math.max(1.6, CAVEIN.boulder - 0.3 * level), drip = Math.max(0.7, CAVEIN.drip - 0.1 * level);
+  let puddles: { r: number; c: number }[] = [];
+  let wait = 1, tick = drip, cooled = 0;
+  const erase = (r: number, c: number) => {
+    const done = completeSquares(host);
+    if (host.locked(r, c) || done.has(key(r, c)) || !host.letters()[r]![c]) return;
+    host.set([[r, c, ""]]);
+    happened({ type: "took", cells: [[r, c]] });
+  };
+  return {
+    ...base,
+    start() {},
+    step(dt) {
+      tick -= dt;
+      if (tick <= 0) {
+        tick += drip;
+        for (const p of puddles) { p.r++; if (p.r < host.size) erase(p.r, p.c); }
+        puddles = puddles.filter(p => p.r < host.size);
+      }
+      wait -= dt;
+      if (wait > 0 || puddles.length >= CAVEIN.most) return;
+      wait += boulder;
+      const at = shuffled(freeSquares(host).filter(([r]) => r < host.size - 1), random)[0];
+      if (!at) return;
+      puddles.push({ r: at[0], c: at[1] });
+      erase(at[0], at[1]);
+    },
+    word() { const gone = puddles.splice(0, 2); cooled += gone.length; if (gone.length) happened({ type: "broke", cells: gone.map(p => [p.r, p.c] as Square) }); },
+    left: () => puddles.length / CAVEIN.most,
+    marks: () => [{ kind: "lava", cells: puddles.filter(p => p.r < host.size).map(p => [p.r, p.c] as Square).filter(([r, c]) => host.solution()[r]![c] !== ".") }],
+    chip: () => `🪨 Lava ×${puddles.length} · Cooled ×${cooled}`,
+  };
+}
+
+// ---- The Cursed Angel: Revelation, short versions of three other pages, then Judgment ----
+export const REVEAL = { each: 5, rows: 4, warn: 1.2, gap: 1 };
+function revelation(setup: Setup): Effect {
+  const { host, random, happened } = setup;
+  const subs = [swallow(setup), fork(setup), overdue(setup)];
+  let stage = 0, clock = 0, rows: number[] = [], struck = 0, wait = 0;
+  const current = () => (stage < subs.length ? subs[stage]! : null);
+  subs[0]!.start();
+  const strikes = () => REVEAL.rows;
+  return {
+    ...base,
+    start() {},
+    step(dt) {
+      const sub = current();
+      if (sub) {
+        sub.step(dt);
+        clock += dt;
+        if (clock < REVEAL.each) return;
+        clock = 0;
+        stage++;
+        if (stage < subs.length) { subs[stage]!.start(); return; }
+        // Judgment: the rows with the most of your letters
+        const letters = host.letters();
+        const weight = (r: number) => letters[r]!.filter(Boolean).length;
+        rows = shuffled(Array.from({ length: host.size }, (_, r) => r), random).sort((a, b) => weight(b) - weight(a)).slice(0, strikes());
+        wait = REVEAL.warn;
+        return;
+      }
+      wait -= dt;
+      if (wait > 0 || !rows.length) return;
+      const row = rows.shift()!;
+      const hit = freeSquares(host).filter(([r, c]) => r === row && host.letters()[r]![c]);
+      if (hit.length) { host.set(hit.map(([r, c]) => [r, c, ""])); happened({ type: "took", cells: hit }); }
+      struck++;
+      wait = REVEAL.warn + REVEAL.gap;
+    },
+    word(word) {
+      const sub = current();
+      if (sub) { sub.word(word); return; }
+      // a finished word turns the next strike aside
+      if (rows.length) { rows.shift(); happened({ type: "broke", cells: word.cells }); }
+    },
+    typed(r, c, letter) { current()?.typed?.(r, c, letter); },
+    click(id) { current()?.click?.(id); },
+    blocks: (r, c) => current()?.blocks(r, c) ?? false,
+    speed: () => current()?.speed() ?? 1.15,
+    windows: () => current()?.windows?.() ?? [],
+    gauge: () => current()?.gauge?.() ?? null,
+    over: () => stage >= subs.length && rows.length === 0,
+    left: () => (stage < subs.length ? 1 - (stage + clock / REVEAL.each) / (subs.length + 1) : rows.length / strikes() / (subs.length + 1)),
+    why: "Revelation! Finish a word to turn it aside",
+    marks: () => (current() ? current()!.marks() : [{ kind: "bolt", cells: rows.length ? openSquares(host).filter(([r]) => r === rows[0]) : [] }]),
+    chip: () => (current() ? `🌟 Revelation ${stage + 1}/3 · ${current()!.chip()}` : `🌟 Judgment · ${rows.length} Rows Left · Struck ×${struck}`),
+  };
+}
+
+// ---- The Void: finished words are dragged into orbit, and come back turned ----
+export const UNWRITE = { first: 3, every: 4, orbit: 5 };
+function horizon({ host, history, happened, level = 0 }: Setup): Effect {
   const every = Math.max(2.5, UNWRITE.every - 0.75 * level);
   let wait = Math.max(1.5, UNWRITE.first - 0.75 * level);
-  const taken: [number, number, string][][] = [];      // newest last
-  const fading = new Set<string>();
+  const taken: { cells: [number, number, string][]; age: number }[] = [];      // newest last
 
   // the newest word that's still whole, with the squares that can be taken from it
   function next(): [number, number, string][] | null {
@@ -139,113 +530,38 @@ function unwritten({ host, history, happened, level = 0 }: Setup): Effect {
     ...base,
     start() {},
     step(dt) {
+      // what has been in orbit long enough comes back, every letter one square along
+      for (const t of [...taken]) {
+        t.age += dt;
+        if (t.age < UNWRITE.orbit) continue;
+        taken.splice(taken.indexOf(t), 1);
+        const turned = t.cells.map(([r, c], i) => [r, c, t.cells[(i + t.cells.length - 1) % t.cells.length]![2]] as [number, number, string]);
+        const empty = turned.filter(([r, c]) => !host.letters()[r]![c] && !host.locked(r, c));
+        host.set(empty);
+        happened({ type: "gave", cells: empty.map(([r, c]) => [r, c] as Square) });
+      }
       wait -= dt;
       if (wait > 0) return;
       wait += every;
       const word = next();
       if (!word) return;
-      taken.push(word);
+      taken.push({ cells: word, age: 0 });
       host.set(word.map(([r, c]) => [r, c, ""]));
-      const cells = word.map(([r, c]) => [r, c] as Square);
-      cells.forEach(([r, c]) => fading.add(key(r, c)));
-      happened({ type: "took", cells });
+      happened({ type: "took", cells: word.map(([r, c]) => [r, c] as Square) });
     },
     word() {
       wait = every;                                 // the next one is stopped
       const back = taken.pop();
       if (!back) return;
-      const empty = back.filter(([r, c]) => !host.letters()[r]![c]);
+      const empty = back.cells.filter(([r, c]) => !host.letters()[r]![c]);
       host.set(empty);
-      back.forEach(([r, c]) => fading.delete(key(r, c)));
       happened({ type: "gave", cells: empty.map(([r, c]) => [r, c] as Square) });
     },
-    marks: () => [{ kind: "gone", cells: [...fading].map(squareOf).filter(([r, c]) => !host.letters()[r]![c]) }],
-    chip: () => `🌠 Unwritten · Next in ${Math.max(1, Math.ceil(wait))}s`,
+    marks: () => [{ kind: "gone", cells: taken.flatMap(t => t.cells.map(([r, c]) => [r, c] as Square)).filter(([r, c]) => !host.letters()[r]![c]) }],
+    chip: () => `🌠 In Orbit ×${taken.length} · Next in ${Math.max(1, Math.ceil(wait))}s`,
   };
 }
 
-// ---- The Cursed Angel: seven seals ----
-export const SEALS = 7, SEAL_HASTE = 1.25;
-function seals({ host, random, happened, level = 0 }: Setup): Effect {
-  const sealed = new Set<string>();
-  let whole = 0;
-  return {
-    ...base,
-    start() {
-      const done = completeSquares(host);
-      const free = openSquares(host).filter(([r, c]) => !host.locked(r, c) && !done.has(key(r, c)));
-      shuffled(free, random).slice(0, SEALS + 2 * level).forEach(([r, c]) => sealed.add(key(r, c)));
-      whole = sealed.size;
-    },
-    word(word) {
-      const broke = word.cells.filter(([r, c]) => sealed.delete(key(r, c)));
-      if (broke.length) happened({ type: "broke", cells: broke });
-    },
-    speed: () => (sealed.size ? SEAL_HASTE + 0.1 * level : 1),
-    over: () => sealed.size === 0,
-    left: () => (whole ? sealed.size / whole : 0),
-    marks: () => [{ kind: "seal", cells: [...sealed].map(squareOf) }],
-    chip: () => `🌟 Seals ×${sealed.size}`,
-  };
-}
-
-// the squares that can lose a letter: filled, not locked, in no finished word
-function loose(host: Host): Square[] {
-  const done = completeSquares(host), letters = host.letters();
-  return openSquares(host).filter(([r, c]) => letters[r]![c] && !host.locked(r, c) && !done.has(key(r, c)));
-}
-const right = (host: Host, r: number, c: number) => host.letters()[r]![c] === host.solution()[r]![c];
-const near = ([r, c]: Square): Square[] => [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]];
-
-// ---- Thunderhead: a bolt falls where your cursor rests ----
-export const BOLT = { every: 3, grounds: 2 };
-function eye({ host, happened, level = 0 }: Setup): Effect {
-  const every = Math.max(1.5, BOLT.every - 0.5 * level);
-  let wait = every, grounded = 0;
-  return {
-    ...base,
-    start() {},
-    step(dt) {
-      wait -= dt;
-      if (wait > 0) return;
-      wait += every;
-      if (grounded > 0) { grounded--; return; }
-      const [r, c] = host.cursor();
-      if (!host.letters()[r]?.[c] || host.locked(r, c) || completeSquares(host).has(key(r, c))) return;
-      host.set([[r, c, ""]]);
-      happened({ type: "took", cells: [[r, c]] });
-    },
-    word() { grounded = BOLT.grounds; },
-    marks: () => [{ kind: "bolt", cells: [host.cursor()] }],
-    chip: () => (grounded ? `🌩️ Grounded ×${grounded}` : `🌩️ Bolt in ${Math.max(1, Math.ceil(wait))}s`),
-  };
-}
-
-// ---- Glitch: at zero your loose letters are lost ----
-function countdown({ host, happened, level = 0 }: Setup): Effect {
-  let stopped = false, bonus = 0;
-  const counted = new Set<string>();
-  return {
-    ...base,
-    start() { for (const [r, c] of openSquares(host)) if (right(host, r, c)) counted.add(key(r, c)); },
-    typed(r, c, letter) {
-      // each right letter adds a second, once a square
-      if (letter !== host.solution()[r]![c] || counted.has(key(r, c))) return;
-      counted.add(key(r, c));
-      bonus += level ? 0.5 : 1;                 // later times give back half as much
-    },
-    word() { stopped = true; },
-    extra() { const more = bonus; bonus = 0; return more; },
-    expire() {
-      const cells = loose(host);
-      host.set(cells.map(([r, c]) => [r, c, ""]));
-      if (cells.length) happened({ type: "took", cells });
-    },
-    over: () => stopped,
-    marks: () => [],
-    chip: () => "🕹️ Continue?",
-  };
-}
 
 // ---- Magma Wyrm: rocks fall on marked squares ----
 export const ROCKS = 6;
@@ -360,155 +676,6 @@ function magma({ host, random, happened, level = 0 }: Setup): Effect {
   };
 }
 
-// ---- The Giant Squirrel: holes that take what you type ----
-export const HOLES = { count: 5, every: 4 };
-function burrows({ host, random, happened, level = 0 }: Setup): Effect {
-  const holesAt = HOLES.count + level, every = Math.max(2, HOLES.every - 0.5 * level);
-  const holes: Square[] = [];
-  let wait = every, count = holesAt;
-  let dropped: Square[] = [];
-  function dig() {
-    const done = completeSquares(host);
-    const free = openSquares(host).filter(([r, c]) => !host.locked(r, c) && !done.has(key(r, c)) && !host.letters()[r]![c]);
-    holes.splice(0, holes.length, ...shuffled(free, random).slice(0, count));
-  }
-  return {
-    ...base,
-    start: dig,
-    typed(r, c) {
-      if (holes.some(h => key(...h) === key(r, c)) && !host.locked(r, c)) dropped.push([r, c]);
-    },
-    step(dt) {
-      // (taken a moment after the key, not in the middle of it)
-      const fed = dropped.filter(([r, c]) => host.letters()[r]![c] && !host.locked(r, c));
-      dropped = [];
-      if (fed.length) {
-        host.set(fed.map(([r, c]) => [r, c, ""]));
-        host.bossGain(fed.length);
-        happened({ type: "took", cells: fed });
-      }
-      wait -= dt;
-      if (wait > 0) return;
-      wait += every;
-      dig();
-    },
-    word(word) {
-      const on = holes.filter(h => word.cells.some(c => key(...c) === key(...h)));
-      if (!on.length) return;
-      for (const h of on) holes.splice(holes.indexOf(h), 1);
-      count -= on.length;
-      happened({ type: "broke", cells: on });
-    },
-    over: () => count <= 0,
-    left: () => count / holesAt,
-    marks: () => [{ kind: "hole", cells: holes }],
-    chip: () => `🕳️ Holes ×${holes.length}`,
-  };
-}
-
-// ---- Poseidon: three words on trial ----
-export const TRIAL = 9, SENTENCE = 6;
-function court({ host, random, happened, strength, level = 0 }: Setup): Effect {
-  let tried: Word[] = [];
-  let freed = false, sealed = false, more = 0;
-  const cells = () => [...new Map(tried.flatMap(w => w.cells).map(c => [key(...c), c])).values()]
-    .filter(([r, c]) => !host.locked(r, c));
-  return {
-    ...base,
-    lasts: TRIAL,                                     // torn lines shorten the sentence, never the time to escape it
-    start() { tried = shuffled(host.words().filter(w => !isComplete(host, w)), random).slice(0, 3); },
-    word(word) {
-      if (sealed || !tried.some(w => w.id === word.id)) return;
-      freed = true;
-      happened({ type: "broke", cells: word.cells });
-    },
-    expire() {
-      if (sealed) return;
-      sealed = true;
-      more = (SENTENCE + 2 * level) * strength;
-      happened({ type: "took", cells: cells() });
-    },
-    extra() { const seconds = more; more = 0; return seconds; },
-    why: "Sealed! The King's sentence ends soon",
-    blocks: (r, c) => sealed && cells().some(s => key(...s) === key(r, c)),
-    over: () => freed || tried.length === 0,
-    marks: () => [{ kind: sealed ? "sealed" : "trial", cells: cells() }],
-    chip: () => (sealed ? "🔱 Sealed" : "🔱 Finish One Word on Trial"),
-  };
-}
-
-// ---- The Lava Beast: what you type next sets ----
-export const CASTINGS = 8, MELTS = 2;
-function iron({ host, happened, level = 0 }: Setup): Effect {
-  const cast = new Map<string, Square>();
-  let left = CASTINGS + 2 * level;
-  return {
-    ...base,
-    start() {},
-    typed(r, c) {
-      if (left <= 0 || cast.has(key(r, c)) || host.locked(r, c)) return;
-      cast.set(key(r, c), [r, c]);
-      left--;
-    },
-    word() {
-      const wrong = [...cast.values()].filter(([r, c]) => !right(host, r, c)).slice(0, MELTS);
-      for (const [r, c] of wrong) cast.delete(key(r, c));
-      if (wrong.length) happened({ type: "broke", cells: wrong });
-    },
-    why: "Cast in iron! A finished word melts two wrong ones",
-    blocks: (r, c) => cast.has(key(r, c)),
-    marks: () => [{ kind: "iron", cells: [...cast.values()] }],
-    chip: () => `🔥 Iron · ${left} to Cast`,
-  };
-}
-
-const isAcross = (word: Word) => word.id.startsWith("across");
-const crosses = (a: Word, b: Word) => a.cells.some(s => b.cells.some(t => key(...s) === key(...t)));
-const unfinished = (host: Host) => host.words().filter(w => !isComplete(host, w));
-
-// ---- Sir Squall: the clues blow away as paper planes ----
-export const CALLED_BACK = 2, BLOWN = 8;
-function leaves({ host, random, happened, level = 0 }: Setup): Effect {
-  let gone: string[] = [];
-  const back = (id: string) => { gone = gone.filter(g => g !== id); };
-  return {
-    ...base,
-    // (only some blow away: sixteen planes would cover the screen)
-    start() { gone = shuffled(unfinished(host).map(w => w.id), random).slice(0, BLOWN + 2 * level); },
-    click(id) { back(id); },
-    word(word) {
-      back(word.id);
-      const called = gone.slice(0, CALLED_BACK);
-      called.forEach(back);
-      happened({ type: "gave", cells: word.cells });
-    },
-    hidden: () => gone,
-    over: () => gone.length === 0,
-    marks: () => [],
-    chip: () => `🍃 Clues Aloft ×${gone.length}`,
-  };
-}
-
-// ---- The Sphinx: the Across clues are under sand ----
-function sand({ host, random, happened, level = 0 }: Setup): Effect {
-  let buried: Word[] = [];
-  return {
-    ...base,
-    // (a later time buries a Down clue or two as well)
-    start() { buried = [...unfinished(host).filter(isAcross), ...shuffled(unfinished(host).filter(w => !isAcross(w)), random).slice(0, level)]; },
-    word(word) {
-      const dug = buried.filter(w => w.id === word.id || (!isAcross(word) && crosses(w, word)));
-      if (!dug.length) return;
-      buried = buried.filter(w => !dug.includes(w));
-      happened({ type: "broke", cells: word.cells });
-    },
-    hidden: () => buried.map(w => w.id),
-    over: () => buried.length === 0,
-    marks: () => [],
-    chip: () => `⏳ Buried ×${buried.length}`,
-  };
-}
-
 // ---- The Phantom Librarian: every key is noise, and a ghostly hand takes finished words ----
 // Noise Meter: each key fills it; full, a shriek blows every unfinished letter off the board. Overdue: every few seconds a
 // ghostly hand takes a finished word and gives it to the boss; finishing a word slaps the hand away once.
@@ -556,16 +723,18 @@ function overdue({ host, random, happened, level = 0 }: Setup): Effect {
   };
 }
 
-// ---- The Ringmaster: the board's quarters trade places ----
+// ---- The Ringmaster: a hall of mirrors, the quarters keep trading places ----
 /** The corner block a square is in (0 to 3, left to right then down), or -1: an odd board's middle row and column
  *  belong to none and stay where they are, so the four blocks are the same size. */
 export function quarterOf(size: number, r: number, c: number): number {
   const half = Math.floor(size / 2), side = (n: number) => (n < half ? 0 : n >= size - half ? 1 : -1);
   return side(r) < 0 || side(c) < 0 ? -1 : side(r) * 2 + side(c);
 }
+export const MIRRORS = { every: 5 };
 function bigtop({ host, random, happened, level = 0 }: Setup): Effect {
   const places = [0, 1, 2, 3];
-  let owed = 0;                                   // a later time needs two words to send a quarter home
+  const every = Math.max(3, MIRRORS.every - level);
+  let owed = 0, wait = every;                                   // a later time needs two words to send a quarter home
   const away = () => places.filter((p, q) => p !== q).length;
   return {
     ...base,
@@ -573,6 +742,17 @@ function bigtop({ host, random, happened, level = 0 }: Setup): Effect {
       // every quarter away from home: one loop through all four
       const order = shuffled([0, 1, 2, 3], random);
       order.forEach((q, i) => { places[q] = order[(i + 1) % 4]!; });
+    },
+    step(dt) {
+      wait -= dt;
+      if (wait > 0) return;
+      wait += every;
+      // the quarters still away trade again: which board is the real one changes
+      const gone = [0, 1, 2, 3].filter(q => places[q] !== q);
+      if (gone.length < 2) return;
+      const was = gone.map(q => places[q]!);
+      const order = shuffled(was, random);
+      gone.forEach((q, i) => { places[q] = order[i]!; });
     },
     word(word) {
       const q = places.findIndex((p, i) => p !== i);
@@ -590,7 +770,7 @@ function bigtop({ host, random, happened, level = 0 }: Setup): Effect {
       const flag = p === q ? undefined : openSquares(host).find(([r, c]) => quarterOf(host.size, r, c) === q);
       return flag ? [{ kind: "flag" + (q + 1), cells: [flag] }] : [];
     }),
-    chip: () => `🎪 Quarters Away ×${away()}`,
+    chip: () => `🎪 Mirrors ×${away()} · Change in ${Math.max(1, Math.ceil(wait))}s`,
   };
 }
 
@@ -727,6 +907,6 @@ function fork({ random, happened, level = 0 }: Setup): Effect {
 export const HARDER = 2;
 
 export const EFFECTS: Partial<Record<Kind, (setup: Setup) => Effect>> = {
-  glacier, unwritten, seals, eye, continue: countdown, eruption, magma, burrows, court, iron,
-  leaves, sand, overdue, bigtop, belt, swallow, fork,
+  avalanche, thunder, tornado, sandglass, bigtop, crash, overdue, belt, eruption, magma, stampede, deep, swallow, cavein,
+  fork, horizon, revelation,
 };
