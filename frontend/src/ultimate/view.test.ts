@@ -74,7 +74,7 @@ describe("on screen", () => {
   }
 
   // what each leaves on the page while it runs, and nothing of it afterwards
-  const traces = () => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-stage, .ult-moving, .ult-covered")
+  const traces = () => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-stage, .mv, .ult-read, .mc, .ult-moving, .ult-covered")
     + [...document.querySelectorAll<HTMLElement>(".cell")].filter(c => c.style.translate).length;
   const signs: Record<string, () => number> = {
     snow: () => all(".ult-pop-drift"),
@@ -85,7 +85,7 @@ describe("on screen", () => {
     arcade: () => all(".ult-pop-key"),
     library: () => all(".ult-gauge"),
     robot: () => all(".ult-belt"),
-    volcano: () => all(".ult-lava"),
+    volcano: () => all(".mv-body"),
     hollow: () => all(".ult-pop-runner"),
     atlantis: () => all(".ult-gauge"),
     rift: () => all(".ult-swallowed"),

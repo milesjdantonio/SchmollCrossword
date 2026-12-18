@@ -47,6 +47,8 @@ export interface Effect {
   windows?(): Popup[];
   /** A cursor effect: the page draws the mouse pointer (see pointer.ts). */
   pointer?: "slip" | "snatch";
+  /** The Magma Wyrm's lava and meteors, for drawing. */
+  magma?(): { rows: number; coming: { at: Square; left: number; of: number }[] };
   /** The screen is a touch screen: there is no cursor to draw, so the effect plays by touch rules instead. */
   touch?(on: boolean): void;
   /** A level of its own, drawn as a bar (noise, heat, air). */
@@ -678,10 +680,11 @@ function magma({ host, random, happened, level = 0 }: Setup): Effect {
     blocks: (r, c) => covered(r) && !right(host, r, c) && !host.locked(r, c),
     left: () => (rows + coming.length) / (deepest + MAGMA.most),
     marks: () => [
-      { kind: "lava", cells: openSquares(host).filter(([r]) => covered(r)) },
+      { kind: "magmalava", cells: openSquares(host).filter(([r]) => covered(r)) },
       { kind: "rock", cells: coming.map(m => m.at) },
       { kind: "held", cells: held },
     ],
+    magma: () => ({ rows, coming: coming.map(m => ({ at: m.at, left: m.left, of: MAGMA.fall })) }),
     chip: () => `🌋 Lava ${rows}/${deepest} · Meteors ×${coming.length}`,
   };
 }

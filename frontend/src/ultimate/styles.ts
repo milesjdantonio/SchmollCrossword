@@ -1,9 +1,16 @@
 // The ultimates' styles, added to the page by their own script (so a fight without one loads none of it).
 // Marks on squares move only by transform and opacity; the stage (stage.ts) loops only while an ultimate is on.
 import { MAGMA_CSS } from "./cutscene-magma";
+import { MAGMA_VIEW_CSS } from "./magma-view";
 import { STAGE_CSS } from "./stage";
 
-export const CSS = STAGE_CSS + MAGMA_CSS + `
+const READ_CSS = `
+.ult-read { position: fixed; left: 0; right: 0; top: 40%; z-index: 622; pointer-events: none; text-align: center; }
+.ult-read span { display: block; margin: .5vmin auto; font: italic 700 clamp(1.4rem, 5.2vmin, 3.4rem)/1.15 "Cinzel", "Lilita One", serif; color: #fff; text-shadow: 0 0 2vmin var(--ult-glow), 0 0 6vmin var(--ult-glow), 0 .4vmin 0 rgba(0, 0, 0, .6); opacity: 0; animation: ult-read 1.6s ease-out forwards; }
+@keyframes ult-read { 0% { opacity: 0; transform: translateY(2vmin) scale(.94); letter-spacing: .2em; } 25% { opacity: 1; transform: none; letter-spacing: .02em; } 100% { opacity: 1; } }
+.ult-read.still span { animation: none; opacity: 1; }
+`;
+export const CSS = READ_CSS + STAGE_CSS + MAGMA_CSS + MAGMA_VIEW_CSS + `
 .ult-meter { position: relative; flex: 0 0 auto; width: 22px; height: 34px; border: 2.5px solid #2b2233; border-radius: 3px 9px 3px 3px;
   background: #fbf1d4; overflow: hidden; }
 .ult-meter i { position: absolute; inset: 0; background: var(--ult, #7a3a8a); transform-origin: bottom; transform: scaleY(0); transition: transform .12s linear; }
@@ -55,8 +62,11 @@ export const CSS = STAGE_CSS + MAGMA_CSS + `
 @keyframes ult-bit-out { 0% { opacity: 0; transform: scale(.2); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(calc((var(--x) - 50%) * 6), -40vh) scale(2.4) rotate(160deg); } }
 @keyframes ult-rumble { 0% { translate: 0 0; } 25% { translate: 2px -2px; } 50% { translate: -2px 1px; } 75% { translate: 1px 2px; } 100% { translate: 0 0; } }
 .ult-mark.ult-bolt { border-radius: 50%; border: 3px solid #ffe45c; box-shadow: 0 0 10px #ffe45c, inset 0 0 8px #2c3350; }
-.ult-mark.ult-rock { box-shadow: inset 0 0 0 3px #ff7a2b, inset 0 0 14px #ff3d00; }
+.ult-mark.ult-rock { background: radial-gradient(circle, rgba(255, 90, 20, .55), rgba(255, 60, 0, .12) 70%); box-shadow: inset 0 0 0 3px #ff5a14, inset 0 0 16px #ff3d00; animation: ult-hot .5s ease-in-out infinite alternate; }
+@keyframes ult-hot { from { opacity: .55; } to { opacity: 1; } }
 .ult-mark.ult-rock::after, .ult-mark.ult-held::after { content: ""; position: absolute; right: 6%; top: 6%; width: 26%; height: 26%; border-radius: 45% 55% 40% 60%; background: #ff7a2b; }
+.ult-mark.ult-held { background: radial-gradient(circle, rgba(60, 40, 50, .6), rgba(30, 20, 30, .85)); box-shadow: inset 0 0 0 3px #7fd4ff, inset 0 0 14px rgba(127, 212, 255, .8); }
+.ult-mark.ult-magmalava { background: transparent; }
 .ult-mark.ult-lava { background: linear-gradient(0deg, rgba(255, 90, 20, .85), rgba(255, 170, 40, .7)); box-shadow: inset 0 0 14px #ffdf80; }
 .ult-mark.ult-held { box-shadow: inset 0 0 0 3px #6f6a66; }
 .ult-mark.ult-held::after { background: #6f6a66; }

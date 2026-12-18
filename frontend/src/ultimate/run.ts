@@ -5,8 +5,10 @@ import type { Host, Square, Word } from "./host";
 import type { Entry } from "./list";
 
 export const TIMES = {
-  /** The arrival scene, whole screen: the race, the clock and the keyboard wait for it. */
-  call: 3.6, writing: 7, after: 4,
+  /** The call, then the arrival scene, whole screen: the race, the clock and the keyboard wait for both. */
+  call: 6, writing: 7, after: 4,
+  /** The first part of the call: the boss reads its page aloud before the scene begins. */
+  read: 2.4,
   /** The meter is full after this share of the time the boss needs for its board. */
   fill: 0.6, enraged: 4 / 3, drain: 0.03, near: 0.8,
   /** Each page the boss has already used, the next one fills this much sooner, down to a floor of 0.4 of the time. */

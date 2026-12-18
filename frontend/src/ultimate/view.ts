@@ -8,8 +8,9 @@ import { type Host, key, openSquares, type Square } from "./host";
 import { type Layer, noLayer, type PagePose } from "./layer-api";
 import { createPointer } from "./pointer";
 import { createStage } from "./stage";
+import { createMagmaView } from "./magma-view";
 import type { Entry } from "./list";
-import { LINES, type View } from "./run";
+import { LINES, TIMES, type View } from "./run";
 
 export interface Screen {
   host: Host;
@@ -74,6 +75,9 @@ export function createView(screen: Screen): View {
   const pointer = createPointer(screen, id => close(id));
   const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
   let showing: Effect | null = null;
+  let lava: ReturnType<typeof createMagmaView> | null = null;
+  let reading: HTMLElement | null = null;
+  let cutscene: HTMLElement | null = null;
 
   const write = (node: HTMLElement, text: string) => { if (node.textContent !== text) node.textContent = text; };
 
@@ -356,6 +360,11 @@ export function createView(screen: Screen): View {
     wins = gauge = null;
     pointer.set(null);
     stage.stop();
+    lava?.stop();
+    lava = null;
+    reading?.remove();
+    cutscene?.remove();
+    reading = cutscene = null;
     showing = null;
     layer.sweeper(0, 0, 0, 0, false);
     layer.wipeAlpha(0);
@@ -410,11 +419,29 @@ export function createView(screen: Screen): View {
           tl.to(pose, { x: to.x, y: to.y, scale: to.scale, turn: -0.04, duration: 1.1, ease: "power3.out" }, 0.1);
           tl.to(pose, { curl: 0.22, duration: 1.4, ease: "power2.out" }, 0.1);
           // while it writes, the page breathes and strains harder
-          tl.to(pose, { curl: 0.6, turn: 0.03, scale: to.scale * 1.06, duration: 6.5, ease: "power2.in" }, 2.3);
+          tl.to(pose, { curl: 0.6, turn: 0.03, scale: to.scale * 1.06, duration: 6.5, ease: "power2.in" }, TIMES.call - 1.3);
         }
       });
-      if (entry.kind === "magma") magmaCutscene(screen.bossSvg, screen.tone, still);
-      else scene(still);
+      // the boss reads its page aloud first; then the scene
+      const lines = el("div", "ult-read");
+      lines.setAttribute("aria-hidden", "true");
+      lines.style.setProperty("--ult-glow", entry.glow);
+      entry.lines.forEach((line, i) => {
+        const span = document.createElement("span");
+        span.textContent = line;
+        span.style.animationDelay = (0.25 + i * 0.65).toFixed(2) + "s";
+        lines.append(span);
+      });
+      if (still) lines.classList.add("still");
+      document.body.append(lines);
+      reading = lines;
+      tween(tl => {
+        tl.call(() => {
+          lines.remove();
+          if (entry.kind === "magma") cutscene = magmaCutscene(screen.bossSvg, screen.tone, still);
+          else scene(still);
+        }, [], still ? 0.01 : TIMES.read);
+      });
       if (tome) whirling = 2;
       screen.tone(220, 110, 0.7, "sawtooth", 0, 0.1);
       screen.tone(440, 880, 0.6, "triangle", 0.25, 0.07);
@@ -453,6 +480,7 @@ export function createView(screen: Screen): View {
       settle();
       stage.start();
       const still = screen.still();
+      if (entry.kind === "magma") lava = createMagmaView(host, still);
       layer.burst();
       // each time it comes harder, it lands harder: more of a burst, a deeper sound, a shake
       for (let i = 0; i < harder && !still; i++) layer.burst();
@@ -486,6 +514,7 @@ export function createView(screen: Screen): View {
       if (coarse) effect.touch?.(true);
       pointer.set(coarse ? null : effect.pointer);
       stage.tick(effect);
+      lava?.tick(effect);
       if (tome) clasps(effect.left());
     },
 
@@ -507,6 +536,17 @@ export function createView(screen: Screen): View {
         }
       });
       stage.event(h, h.cells);
+      lava?.hit(h, (x, y, kind) => {
+        if (kind === "boom") {
+          layer.flecks(x, y, 34, [0xfff6c8, 0xffb347, 0xff5a14, 0xff3d00], 380, -60);
+          layer.flecks(x, y, 14, [0x3a1208, 0x6f6a66], 200, 300);
+          screen.shake?.(6, 260);
+          screen.tone(90, 35, 0.5, "sawtooth", 0, 0.1);
+        } else {
+          layer.flecks(x, y, 16, [0xffffff, 0xbfe9ff, 0x7fd4ff], 160, -120);
+          screen.tone(1400, 500, 0.4, "sine", 0, 0.05);
+        }
+      });
       if (tome && h.type === "broke") whirling = 1;
       screen.tone(h.type === "took" ? 520 : 660, h.type === "took" ? 90 : 1320, 0.3, h.type === "took" ? "sine" : "triangle", 0, 0.07);
       wake();

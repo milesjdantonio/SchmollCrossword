@@ -74,7 +74,7 @@ function trial(world: string) {
   b.host.world = world;
   const run = createRun({ ...ULTIMATES[world]!, ready: true }, b.host, v, seeded());
   const pass = (seconds: number) => { for (let t = 0; t < seconds - 1e-9; t += 0.1) run.step(0.1, calm); };
-  const toLand = () => { run.fillNow(); run.step(0.1, calm); pass(TIMES.call + TIMES.writing + 0.1); };
+  const toLand = () => { run.fillNow(); run.step(0.1, calm); pass(TIMES.call + TIMES.writing + 0.3); };
   const marks = (kind: string) => (v.draw.mock.calls.at(-1)![0].marks().find((m: { kind: string }) => m.kind === kind)?.cells ?? []) as Square[];
   const effect = () => v.draw.mock.calls.at(-1)![0] as Effect;
   return { ...b, board: b, view: v, run, pass, toLand, marks, effect };
@@ -91,11 +91,11 @@ describe("the ultimates still to be drawn", () => {
     expect(r.marks("held")).toContainEqual([a, b]);
     r.letters[4]![0] = "Q";
     r.pass(MAGMA.rise + 0.2);
-    expect(r.marks("lava").length).toBeGreaterThan(0);
+    expect(r.marks("magmalava").length).toBeGreaterThan(0);
     expect(r.letters[4]![0]).toBe("");
-    const before = r.marks("lava").length;
+    const before = r.marks("magmalava").length;
     r.run.word(r.words[0]!.cells);
-    expect(r.marks("lava").length).toBeLessThan(before);
+    expect(r.marks("magmalava").length).toBeLessThan(before);
     r.pass(ULTIMATES.volcano!.seconds);
     expect(r.letters[a]![b]).toBe(SOLUTION[a]![b]);
     expect(r.run.state).not.toBe("active");
@@ -105,7 +105,7 @@ describe("the ultimates still to be drawn", () => {
     const r = trial("volcano");
     r.toLand();
     r.pass(MAGMA.rise * 4);                                              // (12 s: it is still going)
-    const lava = r.marks("lava");
+    const lava = r.marks("magmalava");
     expect(lava.length).toBeGreaterThan(0);
     expect(Math.max(...lava.map(([a]) => 4 - a))).toBeLessThanOrEqual(1);       // at most 2 of 5 rows from the bottom
     const [a, b] = lava[0]!;
