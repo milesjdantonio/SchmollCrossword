@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "../../web-build/build.mjs";
+import { legalPages } from "./legal-pages.mjs";
 import { notices } from "./licences.mjs";
 import { LAZY_NEW, LAZY_PORTED, PLAIN_PORTED, PORTED, joinSlots, rewritePage, stylesheets } from "./page.mjs";
 
@@ -72,6 +73,8 @@ try {
     const libraries = ["production", "story", "travel", "heist", "ultimate", "ultimate-art", "scene-worker"]
         .flatMap(mode => JSON.parse(readFileSync(join(ISLANDS, `libraries-${mode}.json`), "utf8")));
     writeFileSync(join(stage, "third-party-licences.txt"), notices(libraries));
+
+    for (const [file, html] of Object.entries(await legalPages())) writeFileSync(join(stage, file), html);
 
     const names = build(stage, OUT);
     console.log(`assembled ${names.size} files into dist/ (${sheets.length} stylesheets in one; scripts ${kb(before)} -> ${kb(after)})${noMedia ? ", without audio" : ""}`);
