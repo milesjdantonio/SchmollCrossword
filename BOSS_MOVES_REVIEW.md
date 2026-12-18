@@ -231,3 +231,19 @@ All five kept (Autocorrect renamed Over-Correct, to free the name for its ultima
 - **Film first, then decide:** Giant Squirrel's Splinters and Overdrive's Overvolt.
 
 **Count:** 51 of the first 75 are changed or made stronger, 24 kept; 3 of the secret 60 are changed, 2 to be checked.
+
+## Librarian: built (2026-12-18), replaces the Librarian rows in Pass 1 and Pass 2
+
+The user asked for more variety than "click in time". Ghost Hand and Shifted Hand were dropped (Key Swap already remaps keys, and a typed
+incantation is Captcha, and the user has reserved typing a code for Glitch's ultimate). The five that were built, each a different verb:
+
+| Move | What happens | What you do |
+|---|---|---|
+| Haunting | 3 ghosts drift over the board and each bites a letter every few seconds | **Draw a loop** round a ghost to bind it (a bound ghost stuns the boss if all are gone) |
+| Lights Out | the page goes dark but for your square | **Hold** the candle (its button, or Shift) to see everything; it burns out in about 2.6 s and recharges; finishing a word refuels it |
+| Séance | the spirit knocks a pattern on four candles | **Play it back** (memory); a miss costs 2 right letters and replays, a second miss or time up costs 3 |
+| Poltergeist | 7 books fly across the screen in curves, each knocks out up to 3 letters it crosses | **Swipe** the pointer through a book to catch it |
+| Torn Pages | 5 clues rip off the list (the clue bar too) and flutter | **Drag** each scrap back onto its clue |
+
+Counters on the old ones: Haunting no longer paints fake letters, Possession's lying clue and Poltergeist's thrown word are gone.
+Kind keys: haunting, lights, seance, books, scraps (the last three are new; the old fakeclue, wordthief and oneword are removed everywhere).

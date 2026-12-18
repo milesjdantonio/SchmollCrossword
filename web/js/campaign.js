@@ -6210,6 +6210,9 @@ const Campaign = (() => {
     }
     function libSeanceFrame(s, dt, f) {
         if (!(f.me.seance > 0)) { libSeanceEnd(false); return; }
+        // it sits at the right end of the clue bar, where there's room
+        const bar = document.getElementById("clue-bar"), r = (bar || document.getElementById("board")).getBoundingClientRect();
+        s.el.style.transform = `translate(${Math.round(Math.max(8, r.right - s.el.offsetWidth - 12))}px, ${Math.round(Math.max(6, bar ? r.top + (r.height - s.el.offsetHeight) / 2 : r.top - s.el.offsetHeight - 8))}px)`;
         if (s.phase === "show") {
             if ((s.t -= dt) <= 0) {
                 if (s.step < s.seq.length) { libFlare(s.seq[s.step]); s.step++; s.t = 0.62; }
