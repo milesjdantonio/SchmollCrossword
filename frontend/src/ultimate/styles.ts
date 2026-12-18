@@ -1,8 +1,9 @@
 // The ultimates' styles, added to the page by their own script (so a fight without one loads none of it).
 // Marks on squares move only by transform and opacity; the stage (stage.ts) loops only while an ultimate is on.
+import { MAGMA_CSS } from "./cutscene-magma";
 import { STAGE_CSS } from "./stage";
 
-export const CSS = STAGE_CSS + `
+export const CSS = STAGE_CSS + MAGMA_CSS + `
 .ult-meter { position: relative; flex: 0 0 auto; width: 22px; height: 34px; border: 2.5px solid #2b2233; border-radius: 3px 9px 3px 3px;
   background: #fbf1d4; overflow: hidden; }
 .ult-meter i { position: absolute; inset: 0; background: var(--ult, #7a3a8a); transform-origin: bottom; transform: scaleY(0); transition: transform .12s linear; }
@@ -34,9 +35,6 @@ export const CSS = STAGE_CSS + `
 .ult-book .leaf-l, .ult-book .leaf-r { transform-origin: 130px 95px; transition: transform .5s cubic-bezier(.3,1.4,.5,1); }
 .ult-book .clasp { transition: opacity .3s; }
 .ult-book .clasp.broken { opacity: .16; }
-.ult-surge { position: fixed; inset: 0; z-index: 620; pointer-events: none; overflow: hidden; animation: ult-rumble .12s linear 30; }
-.ult-surge::before { content: ""; position: absolute; left: -5%; right: -5%; bottom: 0; height: 100%; transform: translateY(100%); background: linear-gradient(0deg, #ffeaa0 0, #ffb02e 12%, #ff5a14 38%, rgba(160, 24, 4, .85) 70%, rgba(60, 6, 0, .0)); animation: ult-lava 3.6s cubic-bezier(.3, .1, .3, 1) forwards; }
-.ult-surge i { position: absolute; top: -14%; width: 10px; height: 14%; border-radius: 50%; background: linear-gradient(180deg, transparent, #ffd070 60%, #fff); box-shadow: 0 0 14px #ff7a2b; transform: rotate(14deg) translateY(-20vh); animation: ult-meteor 1.1s ease-in both; }
 .ult-scene { position: fixed; inset: 0; z-index: 620; pointer-events: none; overflow: hidden; animation: ult-scene 3.6s ease-in-out both; }
 .ult-scene::before { content: ""; position: absolute; inset: -6%; background: var(--wash); }
 .ult-scene.from-bottom::before { animation: ult-from-bottom 3.6s ease-in-out both; }
@@ -55,11 +53,6 @@ export const CSS = STAGE_CSS + `
 @keyframes ult-bit { 0% { opacity: 0; transform: translateY(0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(115vh) rotate(260deg); } }
 @keyframes ult-bit-up { 0% { opacity: 0; transform: translateY(0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-115vh) rotate(-200deg); } }
 @keyframes ult-bit-out { 0% { opacity: 0; transform: scale(.2); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(calc((var(--x) - 50%) * 6), -40vh) scale(2.4) rotate(160deg); } }
-.ult-surge.still { animation: none; }
-.ult-surge.still::before { animation: none; transform: translateY(70%); }
-.ult-surge.still i { display: none; }
-@keyframes ult-lava { 0% { transform: translateY(100%); } 55% { transform: translateY(18%); } 100% { transform: translateY(100%); } }
-@keyframes ult-meteor { to { transform: rotate(14deg) translateY(130vh); } }
 @keyframes ult-rumble { 0% { translate: 0 0; } 25% { translate: 2px -2px; } 50% { translate: -2px 1px; } 75% { translate: 1px 2px; } 100% { translate: 0 0; } }
 .ult-mark.ult-bolt { border-radius: 50%; border: 3px solid #ffe45c; box-shadow: 0 0 10px #ffe45c, inset 0 0 8px #2c3350; }
 .ult-mark.ult-rock { box-shadow: inset 0 0 0 3px #ff7a2b, inset 0 0 14px #ff3d00; }

@@ -1,6 +1,7 @@
 // What a fight's ultimate looks and sounds like. GSAP holds the movement on paused tweens that are moved on from the
 // game's shared frame clock, which runs only while something is moving; PixiJS (layer.ts) draws the page and the
 // particles; the rest is a few elements of the page. Nothing here changes the board's letters.
+import { magmaCutscene } from "./cutscene-magma";
 import { gsap } from "gsap";
 import { type Effect, type Happening, quarterOf } from "./effects";
 import { type Host, key, openSquares, type Square } from "./host";
@@ -302,26 +303,6 @@ export function createView(screen: Screen): View {
     rubbedTo = x;
   }
 
-  // The Magma Wyrm's arrival: for about 3.6 s lava wells up over the whole screen from below, meteors streak down behind
-  // the page, the screen rumbles, and it sinks away again before the effect begins
-  function surge(still: boolean) {
-    const sheet = document.createElement("div");
-    sheet.className = "ult-surge";
-    sheet.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < 7; i++) {
-      const m = document.createElement("i");
-      m.style.left = 8 + i * 13 + (i % 2) * 4 + "%";
-      m.style.animationDelay = (i * 0.28).toFixed(2) + "s";
-      sheet.append(m);
-    }
-    document.body.append(sheet);
-    if (still) sheet.classList.add("still");
-    setTimeout(() => sheet.remove(), 3700);
-    screen.tone(70, 38, 1.6, "sawtooth", 0, 0.12);
-    screen.tone(90, 55, 1.2, "triangle", 1.4, 0.1);
-    screen.tone(900, 180, 0.5, "sawtooth", 0.5, 0.04);
-  }
-
   // Every other boss's arrival: for the 3.6 s the fight waits, a wash of the boss's colour comes over the whole screen and
   // its matter flies through it, with a sound of its own. The effect itself comes after the page has written.
   const CUES: Record<string, [number, number, number, OscillatorType, number, number][]> = {
@@ -432,7 +413,7 @@ export function createView(screen: Screen): View {
           tl.to(pose, { curl: 0.6, turn: 0.03, scale: to.scale * 1.06, duration: 6.5, ease: "power2.in" }, 2.3);
         }
       });
-      if (entry.kind === "magma") surge(still);
+      if (entry.kind === "magma") magmaCutscene(screen.bossSvg, screen.tone, still);
       else scene(still);
       if (tome) whirling = 2;
       screen.tone(220, 110, 0.7, "sawtooth", 0, 0.1);
