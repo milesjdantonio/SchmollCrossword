@@ -190,6 +190,21 @@ describe("the ultimates still to be drawn", () => {
     expect(b).toBeUndefined();
   });
 
+  it("on a touch screen the drifts slide and the squirrels take every letter they kick", () => {
+    const snow = trial("snow");
+    snow.toLand();
+    snow.effect().touch!(true);
+    snow.pass(AVALANCHE.every * 2);
+    expect(snow.effect().windows!()[0]!.kind).toBe("drift slide");
+    expect(snow.effect().pointer).toBe("slip");
+    const squirrels = trial("hollow");
+    for (const row of squirrels.letters) row.fill("Q");
+    squirrels.toLand();
+    squirrels.effect().touch!(true);
+    squirrels.pass(30);
+    expect(squirrels.effect().pointer).toBe("snatch");
+  });
+
   it("Charged Sky: a charge strikes its word unless clicked in time", () => {
     const r = trial("rain");
     r.toLand();

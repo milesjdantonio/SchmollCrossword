@@ -26,7 +26,7 @@ export interface Entry {
 /** By the boss's world. The first five bosses have none. */
 export const ULTIMATES: Record<string, Entry> = {
   snow: { kind: "avalanche", name: "Avalanche", icon: "🏔️", ready: true, seconds: 15, ink: "#1c4a6e", glow: "#7fd4ff",
-    tells: "Snow buries your board in drifts you can't type through. Click a drift twice to dig it out, or finish a word to clear the oldest.",
+    tells: "Snow buries your board in drifts you can't type through. The cursor slides on the ice (on a touch screen the drifts slide instead). Click a drift twice to dig it out, or finish a word to clear the oldest.",
     scene: { wash: "linear-gradient(180deg, rgba(220,244,255,.95) 0, rgba(120,190,240,.7) 45%, rgba(40,90,160,.5) 100%)", bits: ["❄️", "❅", "❆"], from: "top", cue: "low" },
     lines: ["The mountain lets go.", "Everything is white.", "Dig, little one."] },
   rain: { kind: "thunder", name: "Charged Sky", icon: "🌩️", ready: true, seconds: 20, ink: "#2c3350", glow: "#ffe45c",
@@ -69,7 +69,7 @@ export const ULTIMATES: Record<string, Entry> = {
     scene: { wash: "radial-gradient(ellipse at 50% 0%, rgba(255,240,180,.95), rgba(90,58,6,.6) 70%)", bits: ["✦", "🪶", "🌟"], from: "top", cue: "bell" },
     lines: ["Behold.", "Three pages. One verdict.", "Judgment comes."] },
   hollow: { kind: "stampede", name: "Stampede", icon: "🐿️", ready: true, seconds: 15, ink: "#4a2a10", glow: "#e0a25c",
-    tells: "Squirrels run across your board, kicking letters off and carrying some away. Click a squirrel to scare it off and get its letters back.",
+    tells: "Squirrels run across your board, kicking letters off and carrying some away. One that passes your cursor carries it off (on a touch screen it takes every letter it kicks); any click scares it. Click a squirrel to get its letters back.",
     scene: { wash: "linear-gradient(0deg, rgba(74,42,16,.95), rgba(224,162,92,.45))", bits: ["🌰", "🍂", "🕳️"], from: "bottom", cue: "low" },
     lines: ["Here they come.", "Mind your letters.", "Nuts, nuts, nuts."] },
   atlantis: { kind: "deep", name: "The Deep", icon: "🔱", ready: true, seconds: 20, ink: "#083a4e", glow: "#4fe3d0",

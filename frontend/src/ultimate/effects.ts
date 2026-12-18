@@ -45,6 +45,10 @@ export interface Effect {
   shifts?(): number[];
   /** The windows open over the board. */
   windows?(): Popup[];
+  /** A cursor effect: the page draws the mouse pointer (see pointer.ts). */
+  pointer?: "slip" | "snatch";
+  /** The screen is a touch screen: there is no cursor to draw, so the effect plays by touch rules instead. */
+  touch?(on: boolean): void;
   /** A level of its own, drawn as a bar (noise, heat, air). */
   gauge?(): { label: string; fill: number; hot?: boolean } | null;
 }
@@ -94,7 +98,7 @@ export const AVALANCHE = { every: 2.6, span: 3, digs: 2, most: 4 };
 function avalanche({ host, random, happened, level = 0 }: Setup): Effect {
   const every = Math.max(1.6, AVALANCHE.every - 0.3 * level);
   let drifts: { id: string; cells: Square[]; hits: number }[] = [];
-  let wait = 1.2, made = 0, dug = 0;
+  let wait = 1.2, made = 0, dug = 0, slide = false;
   const buried = () => drifts.flatMap(d => d.cells);
   const dig = (d: (typeof drifts)[number]) => {
     drifts = drifts.filter(x => x !== d);
@@ -104,6 +108,9 @@ function avalanche({ host, random, happened, level = 0 }: Setup): Effect {
   return {
     ...base,
     start() {},
+    // the cursor slides on the ice; a touch screen has none, so the drifts slide instead
+    pointer: "slip" as const,
+    touch(on) { slide = on; },
     step(dt) {
       wait -= dt;
       if (wait > 0 || drifts.length >= AVALANCHE.most) return;
@@ -123,7 +130,7 @@ function avalanche({ host, random, happened, level = 0 }: Setup): Effect {
     word() { if (drifts[0]) dig(drifts[0]); },
     why: "Buried! Click the drift to dig it out",
     blocks: (r, c) => buried().some(s => key(...s) === key(r, c)),
-    windows: () => drifts.map(d => ({ id: d.id, colour: 0, ...spot(host, d.cells[Math.floor(d.cells.length / 2)]!), kind: "drift", glyph: d.hits > 1 ? "❄️" : "⛏️" })),
+    windows: () => drifts.map(d => ({ id: d.id, colour: 0, ...spot(host, d.cells[Math.floor(d.cells.length / 2)]!), kind: slide ? "drift slide" : "drift", glyph: d.hits > 1 ? "❄️" : "⛏️" })),
     left: () => drifts.length / AVALANCHE.most,
     marks: () => [{ kind: "snowed", cells: buried() }],
     chip: () => `🏔️ Drifts ×${drifts.length} · Dug Out ×${dug}`,
@@ -331,10 +338,13 @@ export const STAMPEDE = { runners: 5, every: 1.8, cross: 2.4, carry: 0.5 };
 function stampede({ host, random, happened, level = 0 }: Setup): Effect {
   const total = STAMPEDE.runners + level, every = Math.max(1.1, STAMPEDE.every - 0.2 * level);
   let runners: { id: string; row: number; x: number; dir: 1 | -1; loot: { at: Square; letter: string }[]; kicked: number }[] = [];
-  let made = 0, scared = 0, wait = 0.8, lost = 0;
+  let made = 0, scared = 0, wait = 0.8, lost = 0, carry: number = STAMPEDE.carry;
   return {
     ...base,
     start() {},
+    // a squirrel snatches the mouse cursor as it passes; on a touch screen it takes every letter it kicks instead
+    pointer: "snatch" as const,
+    touch(on) { carry = on ? 1 : STAMPEDE.carry; },
     step(dt) {
       for (const run of [...runners]) {
         const before = run.x;
@@ -348,7 +358,7 @@ function stampede({ host, random, happened, level = 0 }: Setup): Effect {
           if (!letter || host.locked(run.row, c) || completeSquares(host).has(key(run.row, c))) continue;
           host.set([[run.row, c, ""]]);
           run.kicked++;
-          if (random() < STAMPEDE.carry) run.loot.push({ at: [run.row, c], letter });
+          if (random() < carry) run.loot.push({ at: [run.row, c], letter });
           happened({ type: "took", cells: [[run.row, c]] });
         }
         if (run.x < -0.1 || run.x > 1.1) {

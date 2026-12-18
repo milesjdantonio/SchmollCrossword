@@ -100,6 +100,12 @@ export const CSS = `
 .ult-mark.ult-hiero::after { content: "𓂀"; position: absolute; inset: 0; display: grid; place-items: center; color: #5c3310; font-size: .9em; }
 .ult-mark.ult-water { background: linear-gradient(180deg, rgba(79, 227, 208, .28), rgba(8, 58, 78, .55)); }
 @media (max-width: 760px) { .ult-pop, .ult-pop button { width: 52px; height: 52px; } }
+html.ult-nocursor, html.ult-nocursor * { cursor: none !important; }
+.ult-cursor { position: fixed; left: 0; top: 0; z-index: 99990; pointer-events: none; display: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
+.ult-cursor.on { display: block; }
+.ult-cursor-slip svg { filter: drop-shadow(0 0 4px #9fd8ff); }
+.ult-pop.slide button { animation: ult-slide 1.3s ease-in-out infinite alternate; }
+@keyframes ult-slide { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
 .ult-gauge { position: fixed; left: 50%; top: 92px; z-index: 614; translate: -50% 0; width: min(340px, 80vw); pointer-events: none; text-align: center; }
 .ult-gauge b { display: block; font: 900 .85rem/1.3 var(--font-body); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
 .ult-gauge span { display: block; height: 12px; margin-top: 3px; border-radius: 7px; border: 2px solid #1c1030; background: rgba(28, 16, 48, .7); overflow: hidden; }
@@ -114,7 +120,7 @@ export const CSS = `
   .ult-book { scale: .5; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ult-meter.near, .cell .ult-mark, .ult-mark.ult-swallowed, .ult-scene, .ult-scene::before, .ult-scene i { animation: none; }
+  .ult-pop.slide button, .ult-meter.near, .cell .ult-mark, .ult-mark.ult-swallowed, .ult-scene, .ult-scene::before, .ult-scene i { animation: none; }
   .ult-scene { opacity: .75; }
   .ult-scene i { display: none; }
   .cell.ult-moving { transition: none; }

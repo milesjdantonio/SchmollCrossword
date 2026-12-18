@@ -112,6 +112,47 @@ describe("on screen", () => {
     });
   }
 
+  it("Avalanche draws a sliding cursor over the board, hides the real one, and gives both back when it ends", () => {
+    const f = fight("snow");
+    f.run.fillNow();
+    f.pass(TIMES.call + TIMES.writing + 0.3);
+    expect(all(".ult-cursor")).toBe(1);
+    const board = document.getElementById("board")!;
+    board.getBoundingClientRect = () => ({ left: 0, top: 0, right: 250, bottom: 250, width: 250, height: 250 }) as DOMRect;
+    const move = (x: number, y: number) => document.dispatchEvent(Object.assign(new Event("pointermove"), { clientX: x, clientY: y, pointerType: "mouse" }));
+    move(20, 20);
+    f.pass(0.3);
+    move(200, 200);
+    f.pass(0.1);
+    const at = () => document.querySelector<HTMLElement>(".ult-cursor")!.style.translate;
+    expect(document.documentElement.classList.contains("ult-nocursor")).toBe(true);
+    expect(at()).not.toBe("200px 200px");                // still on its way: it lags behind the mouse
+    f.pass(3);
+    expect(Math.abs(parseFloat(at()) - 200)).toBeLessThan(25);
+    f.run.stop();
+    expect(all(".ult-cursor")).toBe(0);
+    expect(document.documentElement.classList.contains("ult-nocursor")).toBe(false);
+  });
+
+  it("a squirrel that passes the cursor carries it off, and a click scares the squirrel", () => {
+    const f = fight("hollow");
+    f.run.fillNow();
+    f.pass(TIMES.call + TIMES.writing + 1.2);
+    const pop = document.querySelector<HTMLElement>(".ult-pop")!;
+    expect(pop).toBeTruthy();
+    const box = { left: 100, top: 100, right: 152, bottom: 152, width: 52, height: 52 } as DOMRect;
+    pop.getBoundingClientRect = () => box;
+    document.getElementById("board")!.getBoundingClientRect = () => ({ left: 0, top: 0, right: 250, bottom: 250, width: 250, height: 250 }) as DOMRect;
+    document.dispatchEvent(Object.assign(new Event("pointermove"), { clientX: 120, clientY: 120, pointerType: "mouse" }));
+    f.pass(0.2);
+    expect(document.documentElement.classList.contains("ult-nocursor")).toBe(true);
+    const before = all(".ult-pop");
+    document.dispatchEvent(Object.assign(new MouseEvent("pointerdown", { bubbles: true, cancelable: true, clientX: 120, clientY: 120 }), { pointerType: "mouse" }));
+    f.pass(0.1);
+    expect(all(".ult-pop")).toBeLessThan(before);
+    expect(document.documentElement.classList.contains("ult-nocursor")).toBe(false);
+  });
+
   it("the belt moves squares by whole squares, and wraps them round", () => {
     const f = fight("robot");
     f.run.fillNow();
