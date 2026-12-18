@@ -2518,7 +2518,7 @@ const Campaign = (() => {
         heatrise: "♨️ Rising heat", boulder: "🪨 Boulders", prism: "💎 Prism up", heart: "❤️ Heart beating", crumple: "🗞️ Board crumpled", petals: "🌸 Clues buried", hoot: "🦉 Clues jumbled", sour: "🍋 Letters invisible", sticky: "🍯 Sticky cursor",
         ink: "🦑 Board blurred", whirl: "🌀 Board spinning", freeze: "🥶 Can't type", whiteout: "🌨️ Snowed in", downpour: "🌧️ Letters running", gale: "🌪️ Cursor blown",
         twister: "🌀 Direction flipping", riddle: "🐪 Clues backwards", sandblast: "🏜️ Sandy keys", mirror: "🪞 Mirrored", confetti: "🎉 Confetti",
-        chase: "🧽 Eraser loose", creases: "🗞️ Creased board", blotter: "🖋️ Ink spreading", circles: "🖊️ Words circled", appeal: "🖍️ Appeal the marks", hedge: "🌹 Thorn hedge", brush: "🌸 Petals on the clues", aphids: "🐛 Aphids", vine: "🌱 Creeping vine", weeds: "🌿 Weeds on your abilities", jumble: "🦉 A clue is jumbled", pinball: "🌰 Acorns bouncing", lantern: "🌑 Night falls", swoop: "🪶 Talons", raid: "🐿️ Thief loose", splat: "🍋 Goo on your board", honey: "🍯 Honey pools", gumdrops: "🍭 Gumdrop rain", bloat: "🫧 Bubble swelling", butter: "🧈 Butter slide", tentacle: "🦑 A tentacle has your word", plughole: "🌀 Whirlpool draining", crabs: "🐚 Crabs pinching", current: "↩️ Current dragging a row", crush: "🐙 Crushing depth", cubes: "🧊 Frozen squares", drifts: "🌨️ Snowdrifts", icicles: "🏔️ Icicles", cold: "🧤 Cold hands", plates: "❄️ Ice plates",
+        chase: "🧽 Eraser loose", creases: "🗞️ Creased board", blotter: "🖋️ Ink spreading", circles: "🖊️ Words circled", appeal: "🖍️ Appeal the marks", hedge: "🌹 Thorn hedge", brush: "🌸 Petals on the clues", aphids: "🐛 Aphids", vine: "🌱 Creeping vine", weeds: "🌿 Weeds on your abilities", jumble: "🦉 A clue is jumbled", pinball: "🌰 Acorns bouncing", lantern: "🌑 Night falls", swoop: "🪶 Talons", raid: "🐿️ Thief loose", splat: "🍋 Goo on your board", honey: "🍯 Honey pools", gumdrops: "🍭 Gumdrop rain", bloat: "🫧 Bubble swelling", butter: "🧈 Butter slide", tentacle: "🦑 A tentacle has your word", plughole: "🌀 Whirlpool draining", crabs: "🐚 Crabs pinching", current: "↩️ Current dragging a row", crush: "🐙 Crushing depth", cubes: "🧊 Frozen squares", drifts: "🌨️ Snowdrifts", icicles: "🏔️ Icicles", cold: "🧤 Cold hands", plates: "❄️ Ice plates", acornhaul: "🌰 Acorns on the move", walnuts: "🥜 Shells shuffling", tuner: "📺 Static on the screen",
         static: "📺 Static", haunting: "👻 Haunted word", banshee: "🌫️ Banshee", gravity: "🪐 Heavy keys", flare: "☀️ Blinded",
         inkblot: "🖋️ Ink blot", nobackspace: "🖊️ No Backspace", drain: "🥀 Board wilted", fakecheck: "🖍️ Red pen lies", minion: "🐛 Aphid! Click it", seal: "🌿 Abilities sealed",
         darkcreep: "🌑 Nightfall", jitter: "🍭 Shaking", fumble: "🧈 Butterfingers", tidal: "🌊 Washed away", backwards: "↩️ Riptide", shrink: "🐙 Squeezed",
@@ -3792,7 +3792,7 @@ const Campaign = (() => {
         confetti: "Click a pile", clueswap: "Click a clue", bomb: "Type its right letter", taunt: "Finish the word", glitch: "Click a glitched square", lag: "Click the wheel 3×",
         comboban: "Finish 2 words", echo: "Right letters hold", mask: "Click a letter", haunting: "Type the word right, in order", banshee: "Drag salt onto its path", graveyard: "Finish a word to clear its stones",
         books: "Swipe the books", scraps: "Drag each scrap back",
-        chase: "Keep moving", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", hedge: "Click each thorn to prune it", brush: "Brush the petals away", aphids: "Type on an aphid", vine: "Click the vine's head", weeds: "Drag each weed off", jumble: "Tap the words in order", pinball: "Click each acorn", lantern: "Type right letters for light", swoop: "Click each shadow", raid: "Catch the squirrel", splat: "Rub each splat clean", honey: "Mash a key to pull free", gumdrops: "Pop them, rub off the rest", bloat: "Finish the sealed word", butter: "Drag the butter to the plate", tentacle: "Drag its tip away", plughole: "Drag the cork into the eye", crabs: "Swipe each crab off", current: "Finish the row", crush: "Type right letters", cubes: "Right letter 3 times", drifts: "Drop the shovel on each drift", icicles: "Snap each icicle off", cold: "Click the warmer", plates: "Drag each plate back", static: "Click the board 5×",
+        chase: "Keep moving", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", hedge: "Click each thorn to prune it", brush: "Brush the petals away", aphids: "Type on an aphid", vine: "Click the vine's head", weeds: "Drag each weed off", jumble: "Tap the words in order", pinball: "Click each acorn", lantern: "Type right letters for light", swoop: "Click each shadow", raid: "Catch the squirrel", splat: "Rub each splat clean", honey: "Mash a key to pull free", gumdrops: "Pop them, rub off the rest", bloat: "Finish the sealed word", butter: "Drag the butter to the plate", tentacle: "Drag its tip away", plughole: "Drag the cork into the eye", crabs: "Swipe each crab off", current: "Finish the row", crush: "Type right letters", cubes: "Right letter 3 times", drifts: "Drop the shovel on each drift", icicles: "Snap each icicle off", cold: "Click the warmer", plates: "Drag each plate back", acornhaul: "Click each acorn, or finish its word", walnuts: "Click the shell that hid the glowing square", tuner: "Drag the dial until the picture holds", static: "Click the board 5×",
         autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
         gaze: "Don't type while it looks", wildfire: "Click the flames", eggs: "Click eggs 3× before they hatch", devour: "Click the jaws 3×", powerup: "Click the vent 3×",
         gravity: "Click the board 6×", flare: "Click the flare", collapse: "Click the star 2×", snapfinish: "Click the gate 2×", vowels: "Finish words", judgment: "Click the halo 2×",
@@ -4214,6 +4214,9 @@ const Campaign = (() => {
             case "icicles": f.me.icicles = dur; mvIcicles(f, armor, big); break;                  // Icicle Fall: snap them off before they drop
             case "cold": f.me.cold = dur; mvCold(f, armor, big); break;                           // Cold Hands: click the warmer
             case "plates": f.me.plates = dur; mvPlates(f, armor, big); break;                     // Ice Plates: drag each plate back
+            case "acornhaul": f.me.acornhaul = dur; mvHaul(f, armor, big); break;                 // Acorn Haul: click each acorn, or finish its word
+            case "walnuts": f.me.walnuts = dur; mvWalnuts(f, armor, big); break;                  // Walnut Shuffle: click the shell that hid the glowing square
+            case "tuner": f.me.tuner = dur; mvTuner(f, armor, big); break;                        // Tune the Dial: drag the dial until the picture holds
             case "thorns": {
                 const cells = shuffle(open().filter(([r, c]) => !g.letters[r][c])).slice(0, armor ? 2 : 3);
                 f.thorns = { cells: ids(cells), t: dur };
@@ -6927,6 +6930,7 @@ const Campaign = (() => {
     // moves of the first ten bosses that bring their own pieces onto the page (no staged cast over the board)
     const MV_OWN = new Set(["chase", "creases", "blotter", "circles", "appeal", "hedge", "brush", "aphids", "vine", "weeds", "jumble", "pinball", "lantern", "swoop", "raid"]);
     ["splat", "honey", "gumdrops", "bloat", "butter", "tentacle", "plughole", "crabs", "current", "crush", "cubes", "drifts", "icicles", "cold", "plates"].forEach(k => MV_OWN.add(k));
+    ["acornhaul", "walnuts", "tuner"].forEach(k => MV_OWN.add(k));
     // ---------------------------------------------------------------- The first ten bosses' moves
     // Each one is fought a different way. They share a layer over the page, one clock, and the pointer.
     //   Big Eraser     Eraser Chase (keep moving), Fold Lines (drag along a crease), Blotting Paper (drag it over the ink),
@@ -8094,6 +8098,155 @@ const Campaign = (() => {
         });
     }
 
+    // ---------------------------------------------------------------- the secret worlds' bosses
+    //   Giant Squirrel   Acorn Haul    acorns fly off toward the boss (click each in flight, or finish its word)
+    //                    Walnut Shuffle shells cover three squares and swap (follow the glowing one, click the right shell)
+    //   Supercharged Glitch  Tune the Dial  static drowns the board (drag the dial until the picture holds)
+    const HAUL_ACORN_ART = `<svg viewBox="0 0 60 70" aria-hidden="true"><path d="M30 6 C34 2 40 4 40 10" fill="none" stroke="#2b2233" stroke-width="4" stroke-linecap="round"/><path d="M8 28 C6 12 54 12 52 28 Z" fill="#8a5a2b" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M14 22 L20 18 M26 20 L32 16 M38 20 L44 17" stroke="#b9854a" stroke-width="3" stroke-linecap="round"/><path d="M10 30 C10 54 24 66 30 66 C36 66 50 54 50 30 Z" fill="#d9a05a" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M18 36 C18 48 22 56 27 60" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".6"/></svg>`;
+    function mvHaul(f, armor, big) {
+        const g = Game.state, face = () => document.querySelector(".rb-boss-face");
+        const open = [...g.puzzle.across, ...g.puzzle.down].filter(e => Game.cellsOf(e).some(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]));
+        const picks = mvPick(open, armor ? 3 : big ? 6 : 4);
+        if (!picks.length) { f.me.acornhaul = 0; return; }
+        const done = e => Game.cellsOf(e).every(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c]);
+        const flight = armor ? 5.4 : big ? 3.3 : 4.3;
+        const nuts = picks.map((e, i) => {
+            const cells = Game.cellsOf(e);
+            return { e, cells, ids: cells.map(mvId), el: mvSprite("mv-acorn", HAUL_ACORN_ART), wait: 0.3 + i * (armor ? 1.1 : 0.9), t: 0, state: "wait", from: null };
+        });
+        const shown = mvSet();
+        for (const n of nuts) {
+            n.el.style.opacity = "0";
+            mvTap(n.el, () => { if (n.state === "fly") { n.state = "gone"; mvGone(n.el); mvPuff(n.el, ["🌰", "✨"], 5); mvBeep(700, 1500, 0.12, 0.06); } });
+        }
+        Sound.tone({ f: 500, f2: 900, d: 0.3, v: 0.05, type: "triangle", boss: true });
+        mvRun(f, "acornhaul", {
+            update(dt) {
+                const fr = face(), tr = fr ? fr.getBoundingClientRect() : null, tx = tr ? tr.left + tr.width / 2 : innerWidth - 60, ty = tr ? tr.top + tr.height / 2 : 60, sz = mvCellSize();
+                const now = mvSet();
+                for (const n of nuts) {
+                    if (n.state === "wait") {
+                        if ((n.wait -= dt) <= 0) {
+                            n.state = "fly"; n.from = mvCenter(n.cells[Math.floor(n.cells.length / 2)]); n.el.style.opacity = "1";
+                            mvPuff(Game.cellEl(n.cells[0][0], n.cells[0][1]), ["🌰"], 3); mvBeep(900, 1300, 0.06, 0.04);
+                        }
+                    } else if (n.state === "fly") {
+                        if (done(n.e)) { n.state = "gone"; mvGone(n.el); mvPuff(n.el, ["🌰", "✨"], 5); floatText("Word finished: acorn kept!"); mvBeep(600, 1400, 0.12, 0.06); continue; }
+                        n.t += dt;
+                        const k = Math.min(1, n.t / flight), e = k * k * (3 - 2 * k);
+                        const x = n.from.x + (tx - n.from.x) * e, y = n.from.y + (ty - n.from.y) * e - Math.sin(Math.PI * e) * 110;
+                        mvPut(n.el, x, y, Math.max(34, sz * 0.8), 1.15, Math.sin(n.t * 9) * 14, 1);
+                        n.ids.forEach(id => now.add(id));
+                        if (k >= 1) {
+                            n.state = "gone"; mvGone(n.el, 240); bossGain(1);
+                            if (fr) mvPuff(fr, ["🌰", "💥"], 4);
+                            mvBeep(300, 150, 0.2, 0.06, "square");
+                        }
+                    }
+                }
+                mvSync(shown, now, "mv-haul");
+                return !nuts.every(n => n.state === "gone");
+            },
+            clear() { mvSync(shown, mvSet(), "mv-haul"); for (const n of nuts) n.el.remove(); }
+        });
+    }
+    const WALNUT_SHELL_ART = `<svg viewBox="0 0 70 70" aria-hidden="true"><ellipse cx="35" cy="38" rx="31" ry="28" fill="#a9763a" stroke="#2b2233" stroke-width="3.5"/><path d="M35 10 C28 26 28 50 35 66 M35 10 C42 26 42 50 35 66" fill="none" stroke="#6d4620" stroke-width="3" stroke-linecap="round"/><path d="M8 38 C20 34 50 34 62 38" fill="none" stroke="#6d4620" stroke-width="3" stroke-linecap="round"/><path d="M16 24 C20 18 26 15 31 14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".55"/></svg>`;
+    function mvWalnuts(f, armor, big) {
+        const pool = mvLetterCells(), g = Game.state;
+        const right = pool.filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c]);
+        const cells = mvPick(right.length >= 3 ? right : pool, 3);
+        if (cells.length < 3) { f.me.walnuts = 0; return; }
+        const slots = cells.map(c => mvId(c));
+        f.walnuts = new Set(slots);
+        const target = Math.floor(Math.random() * 3), swaps = armor ? 3 : big ? 7 : 5, swapTime = armor ? 0.72 : big ? 0.42 : 0.55;
+        const shells = slots.map((id, i) => ({ el: mvSprite("mv-shell", WALNUT_SHELL_ART), slot: i, from: i, to: i, k: 1, drop: 0 }));
+        shells.forEach((s, i) => { s.el.style.opacity = "0"; mvTap(s.el, () => choose(i)); });
+        const tag = mvSprite("mv-shell-tag", "<b>Watch this one</b>");
+        let phase = "drop", t = 0, left = swaps, outcome = "", end = 0;
+        const posOf = i => mvCenter(cells[i]);
+        function choose(i) {
+            if (phase !== "pick") return;
+            phase = "reveal"; t = 0;
+            if (i === target) { outcome = "win"; floatText("Good eye! The boss is dazed"); bossStun(armor ? 2.5 : 1.8); mvBeep(600, 1500, 0.25, 0.07); }
+            else { outcome = "lose"; bossWipe(cells.map(([r, c]) => [r, c, ""])); floatText("Wrong shell: the letters are gone", false); mvBeep(300, 90, 0.4, 0.08, "square"); FX.shake(5, 240); }
+            f.walnuts = null;
+            shells.forEach(s => { s.el.style.pointerEvents = "none"; });
+        }
+        Sound.tone({ f: 300, f2: 600, d: 0.3, v: 0.05, type: "triangle", boss: true });
+        mvRun(f, "walnuts", {
+            update(dt) {
+                t += dt;
+                const sz = mvCellSize() * 1.04;
+                if (phase === "drop") {
+                    for (const s of shells) { const p = posOf(s.slot), k = Math.min(1, t / 0.5); s.el.style.opacity = String(k); mvPut(s.el, p.x, p.y - (1 - k) * 60, sz, 0.95, 0, 1); }
+                    const pt = posOf(target); mvPut(tag, pt.x, pt.y - sz * 0.85, Math.max(90, sz * 1.8), 0.35, 0, 1);
+                    tag.style.opacity = t > 0.5 ? "1" : "0";
+                    if (t >= 1.7) { phase = "shuffle"; t = 0; tag.style.opacity = "0"; shells.forEach(s => { s.k = 1; }); shells[target].el.classList.remove("mv-shell-mark"); }
+                } else if (phase === "shuffle") {
+                    const moving = shells.some(s => s.k < 1);
+                    if (!moving) {
+                        if (left <= 0) { phase = "pick"; t = 0; floatText("Click the shell that hid the glowing square"); }
+                        else {
+                            left--;
+                            const a = Math.floor(Math.random() * 3), b = (a + 1 + Math.floor(Math.random() * 2)) % 3;
+                            const sa = shells.find(s => s.slot === a), sb = shells.find(s => s.slot === b);
+                            sa.from = a; sa.to = b; sa.k = 0; sb.from = b; sb.to = a; sb.k = 0;
+                            mvBeep(380, 520, 0.12, 0.04);
+                        }
+                    }
+                    for (const s of shells) {
+                        if (s.k < 1) { s.k = Math.min(1, s.k + dt / swapTime); if (s.k >= 1) s.slot = s.to; }
+                        const a = posOf(s.from), b = posOf(s.to), e = s.k * s.k * (3 - 2 * s.k);
+                        mvPut(s.el, a.x + (b.x - a.x) * e, a.y + (b.y - a.y) * e - Math.sin(Math.PI * e) * sz * 0.35, sz, 0.95, 0, 1);
+                    }
+                } else if (phase === "pick") {
+                    for (const s of shells) { const p = posOf(s.slot); mvPut(s.el, p.x, p.y + Math.sin(t * 6 + s.slot) * 2, sz, 0.95, 0, 1); }
+                    if (t >= (armor ? 9 : 6)) { choose(-1); }
+                } else {
+                    shells.forEach((s, i) => { const p = posOf(s.slot), k = Math.min(1, t / 0.45); mvPut(s.el, p.x, p.y - k * 40, sz, 0.95, (outcome === "win" ? 1 : -1) * k * 25, 1 - k * 0.2); s.el.style.opacity = String(1 - k); });
+                    if (t >= 0.45) { if (!end) { end = 1; mvPuff(Game.cellEl(cells[0][0], cells[0][1]), ["🥜", "✨"], 4); } return false; }
+                }
+                return true;
+            },
+            clear() { f.walnuts = null; shells.forEach(s => s.el.remove()); tag.remove(); }
+        });
+        // the glowing square is the one the first shell sits on: the target shell keeps its own number through every swap
+        shells[target].el.classList.add("mv-shell-mark");
+    }
+    function mvTuner(f, armor, big) {
+        const dial = mvSprite("mv-dial", '<i class="mv-dial-band"></i><b class="mv-dial-knob"></b><u class="mv-dial-lock"></u><small>Tune</small>');
+        const fuzz = mvSprite("mv-fuzz", ""), knobEl = dial.querySelector(".mv-dial-knob"), lockEl = dial.querySelector(".mv-dial-lock");
+        const need = armor ? 1.6 : big ? 3.4 : 2.4, jumpEvery = armor ? 7.5 : big ? 4 : 5.5;
+        let knob = Math.random() < 0.5 ? 0.12 : 0.88, target = 0.3 + Math.random() * 0.4, lock = 0, since = 0, beep = 0, grabbed = false, trackX = 0, trackW = 1;
+        const set = x => { knob = Math.max(0, Math.min(1, (x - trackX) / trackW)); };
+        mvDrag(dial, { start: e => { grabbed = true; set(e.clientX); }, move: x => set(x), end: () => { grabbed = false; } });
+        Sound.tone({ f: 2500, f2: 1800, d: 0.5, v: 0.04, type: "sawtooth", boss: true });
+        mvRun(f, "tuner", {
+            update(dt) {
+                const z = libZone(), w = Math.min(z.width, 440);
+                trackW = w - 28; trackX = z.left + (z.width - w) / 2 + 14;
+                mvBox(dial, z.left + (z.width - w) / 2, z.bottom + 12, w, 44);
+                mvBox(fuzz, z.left, z.top, z.width, z.height);
+                const d = Math.abs(knob - target), near = d < 0.06;
+                since += dt;
+                if (since >= jumpEvery && lock < need) {
+                    since = 0; const old = target; do { target = 0.1 + Math.random() * 0.8; } while (Math.abs(target - old) < 0.3);
+                    floatText("The signal drifted", false); mvBeep(900, 300, 0.2, 0.05, "sawtooth");
+                }
+                if (near) { lock += dt; } else lock = Math.max(0, lock - dt * 0.5);
+                beep -= dt;
+                if (beep <= 0) { beep = 0.28; mvBeep(260 + (1 - Math.min(1, d * 2)) * 1100, null, 0.07, near ? 0.05 : 0.025, near ? "sine" : "square"); }
+                knobEl.style.left = "calc(14px + (100% - 28px) * " + knob.toFixed(3) + ")";
+                lockEl.style.width = Math.min(100, lock / need * 100).toFixed(1) + "%";
+                const vis = Math.max(0, Math.min(1, (d - 0.05) / 0.3));
+                fuzz.style.opacity = (near ? 0.06 : 0.14 + vis * 0.8).toFixed(2);
+                dial.classList.toggle("near", near);
+                if (lock >= need) { floatText("Signal clear!"); mvBeep(800, 1800, 0.25, 0.07); bossStun(1.5); return false; }
+                return true;
+            },
+            clear() { dial.remove(); fuzz.remove(); }
+        });
+    }
     // ---- keys: 1-3 abilities; and the boss's tricks that mess with your typing ----
     let heavy = null, lastLetterAt = 0;
     function letterBlocked(letter) {
@@ -8132,6 +8285,7 @@ const Campaign = (() => {
         if (f.drift && f.drift.has(here)) return "drift";
         if (f.coldLock > 0) return "cold";
         if (f.cubes && f.cubes.has(here)) { const r = mvCubeHit(here, letter); if (r) return r; }
+        if (f.walnuts && f.walnuts.has(here)) return "shell";
         if (f.me.sandblast > 0 && Math.random() < 0.35) return "sand";
         if (f.me.slowmo > 0 && now - lastLetterAt < 700) return "slow";
         if (lib.black && lib.black.keys.has(here)) return "haunted";
@@ -8172,6 +8326,7 @@ const Campaign = (() => {
         if (why === "drift") floatText("Snowed in: drop the shovel on the drift", false);
         if (why === "cold") floatText("Your fingers are frozen: click the warmer", false);
         if (why === "cube") Powers.aura(cell, ["🧊"], "pop", 2, 500);
+        if (why === "shell") floatText("A shell is over that square: pick the right shell first", false);
         if (why === "slow") Powers.aura(cell, ["🧤"], "pop", 1, 500);
         if (why === "taken") floatText(fight.me.thieves > 0 ? "A squirrel has this letter: catch it and click it twice" : "An angel bird has this letter: click the bird 3 times to get it back", false);
         if (why === "barnacle") floatText("A barnacle! Click it twice to knock it off", false);

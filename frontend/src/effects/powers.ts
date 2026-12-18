@@ -165,6 +165,9 @@ export function startPowers() {
         icicles: () => { for (let i = 0; i < 4; i++) T(1700 - i * 200, null, "triangle", i * 0.08, 0.1, 0.04); },
         cold: () => { T(1500, 500, "triangle", 0, 0.5, 0.05); T(1000, 400, "sine", 0.2, 0.4, 0.04); },
         plates: () => { T(160, 50, "sawtooth", 0, 0.7, 0.08); N(100, 800, 0.1, 0.4, 0.1, { q: 1 }); },
+        acornhaul: () => { [72, 76, 79, 83].forEach((n, i) => T(M(n), null, "triangle", i * 0.1, 0.08, 0.06)); },
+        walnuts: () => { [0, 0.14, 0.28, 0.42].forEach((t, i) => { N(900, 1600, t, 0.08, 0.06, { q: 2 }); T(i % 2 ? 320 : 400, null, "triangle", t, 0.1, 0.05); }); },
+        tuner: () => { N(2500, 2400, 0, 0.9, 0.1, { q: 0.3 }); T(220, 880, "sawtooth", 0.1, 0.8, 0.04, { filt: { f: 900 } }); },
         hedge: () => { T(120, 220, "sawtooth", 0, 0.5, 0.06); T(300, 500, "triangle", 0.2, 0.3, 0.05); },
         brush: () => { N(700, 3000, 0, 0.6, 0.12, { q: 1.5 }); },
         aphids: () => { for (let i = 0; i < 6; i++) T(500 + Math.random() * 500, null, "square", i * 0.07, 0.04, 0.04); },
@@ -581,12 +584,12 @@ export function startPowers() {
         hollow: [B("Acorn Bomb", "💣", "cluster", 8, "drops a giant acorn that bursts into 6 small ones: click each before it blows a 3×3 hole", { proj: "🌰", aura: ["🌰", "💥"], motion: "fall" }),
             B("Thieving Squirrels", "🐿️", "thieves", 14, "sends squirrels running off with 5 of your letters: chase one down and click it twice", { proj: null, aura: ["🐿️", "🌰"], motion: "drift" }),
             B("Pinecone Barrage", "🌲", "pinecones", 6, "knocks a letter out of 4 different words, and the squares stay too prickly to type in for a while", { proj: "🌲", aura: ["🌲", "💥"], motion: "fall" }),
-            B("Hoard Count", "🧮", "hoardcount", 1, "counts your unfinished words and adds that many letters to its own board (up to 6)", { proj: null, aura: ["🌰", "🧮"], motion: "orbit" }),
+            B("Acorn Haul", "🌰", "acornhaul", 12, "an acorn flies from each unfinished word toward the boss: click each in flight or finish its word, or the boss gets that letter", { proj: "🌰", aura: ["🌰", "🧮"], motion: "drift" }),
             B("Squirrel Sentry", "👀", "sentry", 12, "posts a sentry: every wrong letter you type gives it a letter", { proj: "🐿️", aura: ["👀", "🌰"], motion: "drift" }),
             B("Root Bind", "🌳", "rootbind", 12, "roots you to your word: you can't leave it until you type 2 right letters in it", { proj: "🌳", aura: ["🌿", "🌳"], motion: "rise" }),
             B("Winter Stash", "🌰", "stash", 1, "buries 3 of your right letters under leaf mounds: click a mound 3 times to dig its letter back up", { proj: "🌰", aura: ["🍂", "🌰"], motion: "pop" }),
             B("Splinters", "🌿", "splinter", 10, "fills your keys with splinters: one Backspace tears out the whole word", { proj: "🌿", aura: ["🍂", "💥"], motion: "spark" }),
-            B("Shell Game", "🌰", "shellgame", 1, "swaps the letters of two of your unfinished words", { proj: "🌰", aura: ["🌰", "🌀"], motion: "swirl" }),
+            B("Walnut Shuffle", "🥜", "walnuts", 16, "walnut shells cover three of your squares and swap about: click the shell that hid the glowing square or all three letters are lost", { proj: "🥜", aura: ["🥜", "🌀"], motion: "swirl" }),
             B("Nibbled Clues", "🐿️", "nibble", 12, "nibbles every vowel out of your clues: click a clue to patch it, or finish a word to shoo it", { proj: null, aura: ["🐿️", "📜"], motion: "drift" })],
 
         atlantis: [B("The Trident", "🔱", "trident", 6, "hurls its own trident into your board, charging 5 of your letters: click it 3 times to break it, or they're dragged down to its board", { proj: null, aura: ["🔱", "⚡"], motion: "fall" }),
@@ -632,7 +635,7 @@ export function startPowers() {
             B("Virus Scan", "🦠", "sweep", 14, "sweeps a scan line down your board: type a right letter in a row before the line gets there, or it deletes from that row", { proj: "🦠", aura: ["▩", "✨"], motion: "drift" }),
             B("Forced Download", "📥", "download", 12, "starts downloading your letters to itself: every right letter you type pushes the bar back", { proj: "📥", aura: ["▦", "⚡"], motion: "rise" }),
             B("Slot Reels", "🎰", "reels", 12, "sets 4 of your letters spinning: click each one while it shows the right letter", { proj: "🎰", aura: ["✨", "▩"], motion: "pop" }),
-            B("Signal Jam", "📺", "static", 8, "fills your board with screaming static", { proj: "📺", aura: ["⚡", "▒"], motion: "spark" })]
+            B("Tune the Dial", "📺", "tuner", 20, "static drowns your board: drag the dial until the picture holds", { proj: "📺", aura: ["⚡", "▒"], motion: "spark" })]
     };
     const WORLD_PITCH = { paper: 0, garden: 2, squirrel: -2, candy: 5, ocean: -3, snow: 7, rain: -5, sky: 4, desert: -1, carnival: 3, arcade: 6, robot: -4, library: -6, volcano: -7, space: -8, rift: 9, hollow: -3, atlantis: -4, dunes: -2, cave: -9, overdrive: 8 };
 
