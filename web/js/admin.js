@@ -363,7 +363,7 @@
   }
 
   // ---- keeping it fresh ----
-  let timer = 0;
+  let timer;
   function schedule() {
     clearTimeout(timer);
     if (!$("auto").checked) return;

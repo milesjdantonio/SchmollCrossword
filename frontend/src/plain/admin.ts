@@ -194,7 +194,7 @@
   let history = [];
   let span = 30;
 
-  function svg(tag, attrs, text) {
+  function svg(tag, attrs, text?) {
     const e = document.createElementNS(SVGNS, tag);
     for (const k in attrs) e.setAttribute(k, String(attrs[k]));
     if (text != null) e.textContent = text;
@@ -233,7 +233,7 @@
   }
 
   function drawPlayers() {
-    const metric = $("chart-metric").value;
+    const metric = ($("chart-metric") as any).value;
     const days = history;
     const box = $("chart");
     if (!days.length) { box.replaceChildren(); $("chart-summary").replaceChildren(); $("chart-readout").textContent = "No data yet."; return; }
@@ -311,7 +311,7 @@
   }
 
   $("range").addEventListener("click", (e) => {
-    const b = e.target.closest ? e.target.closest("button") : null;
+    const b = (e.target as any).closest ? (e.target as any).closest("button") : null;
     if (!b || !b.getAttribute("data-days")) return;
     span = Number(b.getAttribute("data-days"));
     for (const other of $("range").querySelectorAll("button")) other.classList.toggle("on", other === b);
@@ -321,7 +321,7 @@
 
   // ---- what Claude has cost, by model ----
   function drawClaude(c) {
-    const rows = Object.entries((c && c.byModel) || {}).map(([model, u]) => {
+    const rows = Object.entries((c && c.byModel) || {}).map(([model, u]: [string, any]) => {
       const tr = el("tr");
       tr.append(el("td", null, model), el("td", null, String(u.calls)), el("td", null, compact(u.inputTokens)), el("td", null, compact(u.outputTokens)));
       return tr;
@@ -363,10 +363,10 @@
   }
 
   // ---- keeping it fresh ----
-  let timer = 0;
+  let timer;
   function schedule() {
     clearTimeout(timer);
-    if (!$("auto").checked) return;
+    if (!($("auto") as any).checked) return;
     timer = setTimeout(() => { load().catch(fail).then(schedule); }, 60000);
   }
   $("auto").addEventListener("change", schedule);
