@@ -3334,8 +3334,8 @@ export function startCampaign() {
         drawWarn();
     }
     // a little "Defused!" (or "+2 letters") that floats up from the middle of the race bar
-    function floatText(text, good = true) {
-        const knot = raceEl.querySelector(".rb-knot"), at = !raceEl.hidden && knot ? U.center(knot) : U.center(boardArea());
+    function floatText(text, good = true, where = null) {
+        const knot = raceEl.querySelector(".rb-knot"), at = where || (!raceEl.hidden && knot ? U.center(knot) : U.center(boardArea()));
         const el = U.el("div", { class: "bh-dmg small" + (good ? " good" : ""), text, style: { left: at.x + "px", top: at.y + "px" } });
         document.body.appendChild(el);
         setTimeout(() => el.remove(), 1100);
@@ -7319,9 +7319,9 @@ export function startCampaign() {
     // ---------------------------------------------------------------- Thunderhead
     //   Lightning Rod  a ring locks on to the square your cursor is on: be somewhere else when the bolt falls
     //   Hailstorm      eight hailstones fall one after another: click each in the air before it lands
-    const ROD_ART = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="rgba(255,226,74,.16)" stroke="#2b2233" stroke-width="9"/><circle cx="50" cy="50" r="40" fill="none" stroke="#ffd23f" stroke-width="5" stroke-dasharray="15 9"/>
+    const ROD_ART = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#2b2233" stroke-width="8"/><circle cx="50" cy="50" r="40" fill="none" stroke="#ffd23f" stroke-width="5" stroke-dasharray="15 9"/>
         <path d="M50 6 V26 M50 74 V94 M6 50 H26 M74 50 H94" stroke="#2b2233" stroke-width="8" stroke-linecap="round"/><path d="M50 6 V26 M50 74 V94 M6 50 H26 M74 50 H94" stroke="#fff3a0" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M50 66 V36" stroke="#2b2233" stroke-width="7" stroke-linecap="round"/><path d="M50 66 V36" stroke="#c9d3e0" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="32" r="7" fill="#ffd23f" stroke="#2b2233" stroke-width="3"/></svg>`;
+        </svg>`;
     const BOLT_ART = `<svg viewBox="0 0 60 400" preserveAspectRatio="none" aria-hidden="true"><path d="M36 0 L20 96 L40 104 L14 214 L38 222 L30 400" fill="none" stroke="#ffd23f" stroke-width="16" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity=".55"/>
         <path d="M36 0 L20 96 L40 104 L14 214 L38 222 L30 400" fill="none" stroke="#fffbe0" stroke-width="5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
     function bzRod(f, armor, big) {
@@ -7356,7 +7356,7 @@ export function startCampaign() {
                 else if (!locked) { locked = true; ring.classList.add("lock"); Sound.tone({ f: 1500, d: 0.09, v: 0.06, type: "square", boss: true }); }
                 const c = mvCenter(at);
                 mark(mvId(at));
-                mvPut(ring, c.x, c.y, size * 1.5, 1, performance.now() / 14, 1 + 0.5 * Math.max(0, (t - lockAt) / charge));
+                mvPut(ring, c.x, c.y, size * 1.25, 1, performance.now() / 14, 1 + 0.4 * Math.max(0, (t - lockAt) / charge));
                 if (t > 0) return true;
                 const hit = g.row === at[0] && g.col === at[1];
                 left--; state = "gap"; t = 0.75; ring.style.opacity = "0"; mark("");
@@ -8101,17 +8101,18 @@ export function startCampaign() {
         for (const s of slots) bzCells.set(mvId(s), "bz-shell");
         let state = "show", t = 1.5, step = 0, k = 0, pair = [0, 1], done = false;
         const lift = (c, up) => c.el.classList.toggle("up", up);
+        const say = (text, good) => { const z = libZone(), c = mvCenter(slots[1]); floatText(text, good, { x: c.x, y: Math.max(z.top + 20, c.y - z.width / n * 1.1) }); };
         const end = good => {
             if (done) return;
             done = true; state = "over"; t = 0.9;
             cups.forEach(c => lift(c, true));
             ball.style.opacity = "1";
             for (const s of slots) bzCells.delete(mvId(s));
-            if (good) { floatText("Right cup! The boss is stunned"); bossStun(1.5); Sound.tone({ f: 600, f2: 1200, d: 0.2, v: 0.06, type: "triangle", boss: true }); }
+            if (good) { say("Right cup! The boss is stunned", true); bossStun(1.5); Sound.tone({ f: 600, f2: 1200, d: 0.2, v: 0.06, type: "triangle", boss: true }); }
             else {
                 const ballSlot = cups[ballCup].pos, hit = slots.filter((s, i) => i !== ballSlot && g.letters[s[0]][s[1]] && libTakeable(s));
                 if (hit.length) bossWipe(hit.map(([r, c]) => [r, c, ""]));
-                floatText("Wrong cup! Two letters were lost", false);
+                say("Wrong cup! Two letters were lost", false);
                 FX.shake(5, 250);
                 Sound.tone({ f: 200, f2: 80, d: 0.3, v: 0.07, type: "sawtooth", boss: true });
             }
@@ -8131,10 +8132,10 @@ export function startCampaign() {
                         if (ca && cb) { ca.pos = b; cb.pos = a; }
                         Sound.tone({ f: 260 + step * 30, f2: 200, d: 0.08, v: 0.05, type: "square", boss: true });
                         step++;
-                        if (step >= order.length) { state = "pick"; t = pickT; floatText("Pick the cup with the ball!", false); }
+                        if (step >= order.length) { state = "pick"; t = pickT; say("Pick the cup with the ball!", false); }
                         else { pair = order[step]; t = swapT; k = 0; }
                     }
-                } else if (state === "pick" && t <= 0) { floatText("Too slow!", false); end(false); }
+                } else if (state === "pick" && t <= 0) { say("Too slow!", false); end(false); }
                 else if (state === "over" && t <= 0) return false;
                 const place = (c, p) => mvCenter(slots[p]);
                 for (const c of cups) {
@@ -8341,6 +8342,11 @@ export function startCampaign() {
 
     // ---- Flare Burst
     const FLARE_ART = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="rgba(255,244,180,.28)"/><g stroke="#fff6c0" stroke-width="6" stroke-linecap="round"><path d="M50 4 V22 M50 78 V96 M4 50 H22 M78 50 H96 M17 17 L30 30 M70 70 L83 83 M83 17 L70 30 M30 70 L17 83"/></g><circle cx="50" cy="50" r="22" fill="#fff6c0" stroke="#2b2233" stroke-width="5"/><circle cx="50" cy="50" r="11" fill="#fff"/></svg>`;
+    // a box with its corner at (x, y), cut off at the edges of the board
+    function bzClipBox(el, x, y, w, h) {
+        const z = libZone(), x0 = Math.max(x, z.left), y0 = Math.max(y, z.top);
+        mvBox(el, x0, y0, Math.max(0, Math.min(x + w, z.right) - x0), Math.max(0, Math.min(y + h, z.bottom) - y0));
+    }
     function bzFlareBurst(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, count = armor ? 2 : big ? 5 : 3, charge = armor ? 2.4 : big ? 1.1 : 1.6, blind = armor ? 2.5 : big ? 6 : 5, gap = 0.9;
         const spots = bzShuffle(scopeAll()), flares = [];
@@ -8375,7 +8381,7 @@ export function startCampaign() {
                     if (fl.state === "charge") {
                         const k = Math.min(1, fl.t / charge);
                         mvPut(fl.el, c.x, c.y, size * (0.5 + 0.8 * k), 1, fl.t * 90, 1 + 0.1 * Math.sin(fl.t * 20));
-                        mvBox(fl.glare, c.x - size * 1.5, c.y - size * 1.5, size * 3, size * 3);
+                        bzClipBox(fl.glare, c.x - size * 1.5, c.y - size * 1.5, size * 3, size * 3);
                         fl.glare.style.opacity = (0.15 * k).toFixed(2);
                         if (fl.t >= charge) {
                             fl.state = "burst"; fl.left = blind;
@@ -8387,7 +8393,7 @@ export function startCampaign() {
                         }
                     } else if (fl.state === "burst") {
                         fl.left -= dt;
-                        mvBox(fl.glare, c.x - size * 1.5, c.y - size * 1.5, size * 3, size * 3);
+                        bzClipBox(fl.glare, c.x - size * 1.5, c.y - size * 1.5, size * 3, size * 3);
                         fl.glare.style.opacity = Math.min(1, fl.left * 2).toFixed(2);
                         if (fl.left <= 0) { fl.state = "done"; fl.ids.forEach(id => { bzCells.delete(id); }); fl.glare.style.opacity = "0"; }
                     } else if (fl.state === "dim") {
