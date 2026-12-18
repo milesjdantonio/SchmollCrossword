@@ -228,11 +228,11 @@ export function startCollection() {
     let styleEl = null;
     function apply() {
         const r = store(), root = document.documentElement;
-        const c = r.finish && owns(r.finish) ? ITEMS[r.finish] : null, l = r.letters && owns(r.letters) ? ITEMS[r.letters] : null;
+        const dark = isDark(), c0 = r.finish && owns(r.finish) ? ITEMS[r.finish] : null, c = c0 ? forMode(c0, dark) : null, l = r.letters && owns(r.letters) ? ITEMS[r.letters] : null;
         if (!styleEl) { styleEl = document.createElement("style"); styleEl.id = "collection-style"; document.head.appendChild(styleEl); }
         let css = "";
         if (c) {
-            const dark = luminance(c.cell) < 0.35, block = mix(c.grid, "#000000", dark ? 0.5 : 0.35);
+            const block = mix(c.grid, "#000000", luminance(c.cell) < 0.35 ? 0.5 : 0.35);
             css += `html[data-finish] #board{--cell:${c.cell};--cell-ink:${c.ink};--grid:${c.grid};--block:repeating-linear-gradient(45deg,${block} 0 2.2px,${c.grid} 2.2px 6px);--solved:${mix(c.cell, c.grid, 0.2)}}` +
                 `html[data-finish] #board .cell .num{color:${mix(c.ink, c.cell, 0.35)}}`;
             root.dataset.finish = c.id;
@@ -240,7 +240,7 @@ export function startCollection() {
         if (l) { css += `html[data-letters] #board{--font-cell:${l.font};--cell-weight:${l.weight};--letter-scale:${l.scale}}`; root.dataset.letters = l.id; }
         else delete root.dataset.letters;
         if (l && l.fx) root.dataset.letterfx = l.fx; else delete root.dataset.letterfx;
-        const h = r.highlight && owns(r.highlight) ? ITEMS[r.highlight] : null;
+        const h0 = r.highlight && owns(r.highlight) ? ITEMS[r.highlight] : null, h = h0 ? forHighlight(h0, dark) : null;
         if (h) { css += `html[data-highlight] #board{--sel:${h.sel};--word:${h.word}}`; root.dataset.highlight = h.id; }
         else delete root.dataset.highlight;
         if (h && h.fx) root.dataset.hlfx = h.fx; else delete root.dataset.hlfx;
@@ -250,10 +250,9 @@ export function startCollection() {
             css += `html[data-ink] #board{--letter-ink:${r.ink};--letter-halo:${luminance(r.ink) > 0.55 ? "0 0 .06em #16121f, 0 0 .1em #16121f, 0 .04em .12em rgba(22, 18, 31, .8)" : "none"}}`;
             root.dataset.ink = r.ink;
         } else delete root.dataset.ink;
-        // a dark board has light letters: its highlights are darkened to suit, and a highlight you've chosen (they're
-        // all light) turns the letters on it dark
-        if (c && luminance(c.cell) < 0.35) css += h ? `html[data-finish] #board .cell:is(.selected,.in-word):not(.block){color:#16121f}`
-            : `html[data-finish] #board{--sel:${mix(c.cell, "#ffc83a", 0.46)};--word:${mix(c.cell, "#ffc83a", 0.2)}}`;
+        // a dark board has light letters: with no highlight chosen its own are darkened to suit (a chosen one already has
+        // a dark version in dark mode, see forHighlight)
+        if (c && luminance(c.cell) < 0.35 && !h) css += `html[data-finish] #board{--sel:${mix(c.cell, "#ffc83a", 0.46)};--word:${mix(c.cell, "#ffc83a", 0.2)}}`;
         if (styleEl.textContent !== css) styleEl.textContent = css;
         liven();
         wear();
@@ -353,6 +352,22 @@ export function startCollection() {
         if (!x || !price || owns(id) || typeof Campaign === "undefined" || !Campaign.spendCoins(price)) return false;
         give(id);
         return true;
+    }
+
+    // ---- dark and light: every board colour and highlight has a version for each mode ----
+    // The game's mode is the page's data-theme. A colour made for the other mode is turned into this one's: a light board
+    // becomes a deep one tinted with its own lines' colour, a dark board a pale one, and a highlight is deepened in dark mode.
+    const isDark = () => typeof document !== "undefined" && document.documentElement.dataset.theme === "dark";
+    function forMode(c, dark) {
+        if (dark === (luminance(c.cell) < 0.35)) return c;
+        if (dark) {
+            const cell = mix("#14141a", c.grid, 0.16);
+            return { ...c, cell, grid: mix(cell, "#ffffff", 0.2), ink: mix("#f3efe6", c.grid, 0.12) };
+        }
+        return { ...c, cell: mix(c.cell, "#ffffff", 0.9), grid: luminance(c.grid) > 0.4 ? mix(c.grid, "#000000", 0.55) : c.grid, ink: mix(c.cell, "#000000", 0.85) };
+    }
+    function forHighlight(h, dark) {
+        return dark ? { ...h, sel: mix(h.sel, "#0b0b10", 0.55), word: mix(h.word, "#0b0b10", 0.72) } : h;
     }
 
     // ---- small colour helpers ----
@@ -484,7 +499,7 @@ export function startCollection() {
     }
     function preview(x) {
         if (x.kind === "colour") {
-            const box = U.el("span", { class: "cl-board" + (x.live ? " live-board" : ""), html: colourPreview(x) });
+            const box = U.el("span", { class: "cl-board" + (x.live ? " live-board" : ""), html: colourPreview(forMode(x, isDark())) });
             if (x.live) box.append(liveLayer(x.live));
             return box;
         }
@@ -610,6 +625,8 @@ export function startCollection() {
     }
 
     apply();
+    // the game's dark or light mode changing (or a world with its own mode): dress again
+    if (typeof MutationObserver !== "undefined" && typeof document !== "undefined") new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     // the campaign (and which secret worlds and Unlock All it knows of) loads after this: dress again once it has
     if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("DOMContentLoaded", apply);
     return { ICONS, BANNERS, look, COLOURS, LETTERS, EFFECTS, TRAILS, HIGHLIGHTS, HERO, ITEMS, KIND, FAMILIES, RARITIES, RARITY_NAME, RARITY_COLOR, owns, give, equip, equipped, setInk, apply, open, store, save, unowned,
