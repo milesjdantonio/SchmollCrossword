@@ -2384,3 +2384,71 @@ html.motion-off .mode-pick, html[data-motion="still"] .mode-pick { transition: n
 .me-status > * { flex: 0 0 auto; }
 
 @media (prefers-reduced-motion: reduce) { .mode-pick, .mode-card { transition: none; } }
+
+/* ---- the Phantom Librarian's moves (js/campaign.js, "The Phantom Librarian's moves") ---- */
+@property --lr { syntax: "<length>"; inherits: true; initial-value: 34px; }
+.board-area.fx-lights { transition: --lr .25s ease-out; }
+.lib-layer { position: fixed; inset: 0; z-index: 9440; pointer-events: none; overflow: hidden; }
+.lib-layer[hidden] { display: none; }
+html.lib-lasso #puzzle, html.lib-swipe #puzzle, html.lib-drag #puzzle { touch-action: none; }
+html.lib-lasso #board, html.lib-lasso .board-area { user-select: none; -webkit-user-select: none; }
+html.lib-drag .clues li { outline: 2px dashed rgba(255, 224, 102, .55); outline-offset: -2px; }
+@keyframes lib-pop { from { scale: .6; opacity: 0; } }
+/* Haunting */
+.lib-ghost { position: absolute; left: 0; top: 0; width: 64px; height: 84px; will-change: transform; filter: drop-shadow(0 0 14px rgba(190, 170, 255, .9)); }
+.lib-ghost svg { width: 100%; height: 100%; display: block; overflow: visible; transform-origin: 50% 90%; animation: lib-sway 1.6s ease-in-out infinite alternate; }
+@keyframes lib-sway { from { transform: skewX(-4deg); } to { transform: skewX(4deg) scaleY(1.04); } }
+.lib-ghost.chewing svg { animation: lib-chew .16s linear infinite; }
+@keyframes lib-chew { 50% { transform: scale(1.12, .9); } }
+.lib-ghost.bound { animation: lib-bound .5s ease-in forwards; }
+@keyframes lib-bound { to { opacity: 0; scale: .2; rotate: 200deg; } }
+.lib-trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lib-trail polyline { fill: none; stroke: #fff6c8; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 14px #ffb02e); }
+.lib-trail.fade { transition: opacity .5s; opacity: 0; }
+/* Lights Out */
+.lib-candle { position: absolute; left: 0; top: 0; width: 76px; height: 76px; padding: 0; border: 0; border-radius: 50%; color: #ffb02e; cursor: pointer; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform;
+    background: conic-gradient(#ffd23f var(--fuel, 100%), rgba(43, 34, 51, .55) 0); box-shadow: 0 4px 14px rgba(0, 0, 0, .45); animation: lib-pop .35s cubic-bezier(.2, 1.5, .4, 1); }
+.lib-candle::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #2b2233; }
+.lib-candle svg { position: relative; width: 56%; height: 76%; margin: 12% auto 0; display: block; }
+.lib-candle span { position: absolute; left: 50%; top: 100%; translate: -50% 3px; white-space: nowrap; padding: 2px 9px; border-radius: 999px; background: #2b2233; color: #ffe066; font: 900 .68rem var(--font-body); pointer-events: none; }
+.lib-fire { transform-origin: 20px 28px; animation: lib-flicker .5s ease-in-out infinite alternate; }
+@keyframes lib-flicker { to { transform: scale(1.12, .94) skewX(5deg); } }
+.lib-candle:not(.lit) .lib-fire { opacity: .3; }
+.lib-candle.lit { box-shadow: 0 0 26px 8px rgba(255, 190, 70, .7); }
+.lib-candle.out .lib-fire { opacity: 0; }
+.lib-candle.low { animation: lib-low .25s linear infinite; }
+@keyframes lib-low { 50% { translate: 2px 0; } }
+/* Séance */
+.lib-seance { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 16px; border-radius: 999px; background: linear-gradient(#3a2750, #241633); border: 3px solid #2b2233;
+    box-shadow: 0 0 0 2px #ffd23f inset, 0 8px 22px rgba(0, 0, 0, .45); pointer-events: auto; will-change: transform; animation: lib-pop .4s cubic-bezier(.2, 1.5, .4, 1); }
+.ls-say { min-width: 5.4em; text-align: center; color: #ffe066; font: 900 .85rem var(--font-body); }
+.ls-pads { display: flex; gap: 8px; }
+.ls-pad { width: 50px; height: 68px; padding: 6px 8px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .08); cursor: default; touch-action: manipulation; transition: background .1s, translate .1s, scale .1s; }
+.lib-seance.go .ls-pad { cursor: pointer; }
+.ls-pad svg { width: 100%; height: 100%; display: block; }
+.ls-pad .lib-fire { opacity: .25; animation: none; }
+.ls-pad.flare { background: rgba(255, 255, 255, .28); translate: 0 -4px; scale: 1.08; }
+.ls-pad.flare .lib-fire { opacity: 1; filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 16px currentColor); }
+.ls-again { width: 32px; height: 32px; padding: 0; border: 2px solid #ffd23f; border-radius: 50%; background: transparent; color: #ffd23f; font: 900 1rem/1 var(--font-body); cursor: pointer; }
+.lib-seance:not(.go) .ls-again { visibility: hidden; }
+.lib-seance.wrong { animation: lib-wrong .3s; }
+@keyframes lib-wrong { 25% { translate: -8px 0; } 75% { translate: 8px 0; } }
+.lib-seance.won { animation: lib-gone .5s ease-in forwards; box-shadow: 0 0 0 2px #7be36b inset, 0 0 26px #7be36b; }
+.lib-seance.lost { animation: lib-gone .5s ease-in forwards; box-shadow: 0 0 0 2px #ff5c6c inset, 0 0 26px #ff5c6c; }
+@keyframes lib-gone { to { opacity: 0; scale: .8; } }
+/* Poltergeist */
+.lib-book { position: absolute; left: 0; top: 0; width: 92px; height: 64px; will-change: transform; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .35)); }
+.lib-book svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.lib-wing { transform-box: fill-box; animation: lib-flap .22s ease-in-out infinite alternate; }
+.lib-wing.l { transform-origin: 100% 50%; }
+.lib-wing.r { transform-origin: 0 50%; }
+@keyframes lib-flap { from { transform: scaleX(1); } to { transform: scaleX(.45); } }
+.lib-book.caught { animation: lib-gone .26s ease-out forwards; }
+/* Torn Pages */
+.lib-scrap { position: absolute; left: 0; top: 0; width: 140px; padding: 8px 10px 9px 12px; background: #fff6e0; color: #2b2233; border: 2px solid #2b2233; border-top: 3px dashed #b9a98a; border-radius: 3px 9px 5px 12px; box-shadow: 0 6px 14px rgba(0, 0, 0, .4);
+    pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; font: 700 .76rem/1.25 var(--font-body); will-change: transform; animation: lib-pop .3s ease-out; }
+.lib-scrap b { display: block; color: #c8433f; font-size: .7rem; }
+.lib-scrap span { display: block; }
+.lib-scrap i { display: none; }
+.lib-scrap.held { cursor: grabbing; scale: 1.08; box-shadow: 0 12px 24px rgba(0, 0, 0, .5); }
+.lib-scrap.mended { animation: lib-gone .35s ease-in forwards; pointer-events: none; }

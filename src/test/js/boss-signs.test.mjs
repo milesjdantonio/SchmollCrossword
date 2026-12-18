@@ -21,7 +21,7 @@ const ME_TEXT = table("ME_TEXT"), MY_BUFFS = table("MY_BUFFS"), BOSS_TIMERS = ta
 const list = name => vm.runInNewContext(campaign.match(new RegExp(`const ${name} = (\\[[\\s\\S]*?\\]);`))[1]);
 
 // done the moment they land (their effect is the sign; what they changed keeps the boss's mark)
-const AT_ONCE = ["rubout", "acorns", "lightning", "lag", "collapse", "snapfinish", "judgment", "lance", "trumpet", "factory", "devour", "wordthief",
+const AT_ONCE = ["rubout", "acorns", "lightning", "lag", "collapse", "snapfinish", "judgment", "lance", "trumpet", "factory", "devour",
     "shellgame", "drown", "faultline", "hoardcount", "sandball", "steal", "overload", "bitflip", "overvolt"];
 // signs of their own: a chip in drawFight, or a line in the boss's status
 const OWN_SIGN = { thorns: '"thorns", ""', bubble: '"gum", ""', bomb: '"bomb", ""', curse: '"curse", ""', barnacles: '"barn", ""', molten: '"molten", ""', glitch: '"glitched", ""',
@@ -58,7 +58,7 @@ test("an ability that's still working has a chip or a line on the boss", () => {
 
 test("Clear Water and a new phase leave nothing of the boss's behind", () => {
     const body = campaign.slice(campaign.indexOf("function clearMe"), campaign.indexOf("function letterBlocked"));
-    for (const s of ["thorns", "gum", "bombAt", "curse", "snow", "folds", "piles", "lie", "barn", "molten", "glitched", "shifted", "sink", "prickly", "boulders", "heart", "lava", "stash", "crust", "slag", "sands", "hourOn", "wrapped", "fuseCells", "trident", "air", "gasp", "wave", "eye", "clam", "funnel", "trem", "dig", "scales", "nuts", "autoFix", "laser", "cap", "gz", "fire", "eggs", "lings", "rc", "swap", "scan", "dl", "reels", "frags"])
+    for (const s of ["thorns", "gum", "bombAt", "curse", "snow", "folds", "piles", "torn", "barn", "molten", "glitched", "shifted", "sink", "prickly", "boulders", "heart", "lava", "stash", "crust", "slag", "sands", "hourOn", "wrapped", "fuseCells", "trident", "air", "gasp", "wave", "eye", "clam", "funnel", "trem", "dig", "scales", "nuts", "autoFix", "laser", "cap", "gz", "fire", "eggs", "lings", "rc", "swap", "scan", "dl", "reels", "frags"])
         assert.match(body, new RegExp(`f\\.${s} = null`), s);
     assert.match(body, /f\.drips = \[\]/);
 });

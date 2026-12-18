@@ -824,7 +824,7 @@ export function startSpells() {
         hot: c => R.rays(c, "rgba(255, 90, 31, .55)"), fireup: c => R.flow(c, ["#ff9f1c", "#ffd23f"]),
         // boss moves, aimed at your board
         "m-lightning": c => R.lightning(c), "m-rubout": c => R.scrub(c, "🧽", "smear"), "m-acorns": c => R.bounce(c, "🌰"), 
-        "m-glitch": c => R.glitch(c), "m-lag": c => R.clock(c, true), "m-collapse": c => R.vortex(c, "#8a6bff"), "m-quake": c => R.meteors(c, "#a0a0a0"), "m-wordthief": c => R.bounce(c, "🪑"),
+        "m-glitch": c => R.glitch(c), "m-lag": c => R.clock(c, true), "m-collapse": c => R.vortex(c, "#8a6bff"), "m-quake": c => R.meteors(c, "#a0a0a0"), "m-books": c => R.bounce(c, "📚"),
         "m-shift": c => R.stream(c, ["#d9a35c", "#ecc68e"], "blow", { n: 120 }), "m-ink": c => R.splat(c, "#1a1424", "wash"), "m-sour": c => R.splat(c, "#b8e04a", "wash"),
         "m-freeze": c => R.frost(c), "m-whiteout": c => R.stream(c, ["#ffffff", "#e8f4ff"], "blow", { n: 220, size: [3, 5], wobble: 2 }), "m-avalanche": c => R.stream(c, ["#ffffff", "#dfeefa"], "wash", { n: 200, size: [4, 7], gravity: 300 }),
         "m-petals": c => R.stream(c, ["#ffc1d9", "#ff8fb8", "#ffffff"], "blow", { n: 90, size: [5, 8], wobble: 3 }), "m-sandblast": c => R.stream(c, ["#d9a35c", "#c48a45"], "blow", { n: 180 }),

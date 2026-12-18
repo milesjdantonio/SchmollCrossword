@@ -2616,12 +2616,12 @@ export function startCampaign() {
         heatrise: "♨️ Rising heat", boulder: "🪨 Boulders", prism: "💎 Prism up", heart: "❤️ Heart beating", crumple: "🗞️ Board crumpled", petals: "🌸 Clues buried", hoot: "🦉 Clues jumbled", sour: "🍋 Letters invisible", sticky: "🍯 Sticky cursor",
         ink: "🦑 Board blurred", whirl: "🌀 Board spinning", freeze: "🥶 Can't type", whiteout: "🌨️ Snowed in", downpour: "🌧️ Letters running", gale: "🌪️ Cursor blown",
         twister: "🌀 Direction flipping", riddle: "🐪 Clues backwards", sandblast: "🏜️ Sandy keys", mirror: "🪞 Mirrored", confetti: "🎉 Confetti",
-        static: "📺 Static", haunting: "👻 Fake letters", lights: "🕯️ Lights out", gravity: "🪐 Heavy keys", flare: "☀️ Blinded",
+        static: "📺 Static", haunting: "👻 Ghosts", lights: "🕯️ Lights out", gravity: "🪐 Heavy keys", flare: "☀️ Blinded",
         inkblot: "🖋️ Ink blot", nobackspace: "🖊️ No Backspace", drain: "🥀 Board wilted", fakecheck: "🖍️ Red pen lies", minion: "🐛 Aphid! Click it", seal: "🌿 Abilities sealed",
         darkcreep: "🌑 Nightfall", jitter: "🍭 Shaking", fumble: "🧈 Butterfingers", tidal: "🌊 Washed away", backwards: "↩️ Riptide", shrink: "🐙 Squeezed",
         avalanche: "🏔️ Avalanche", slowmo: "🧤 Numb fingers", shatter: "🧊 Cracked board", halffog: "🌊 Flooded", quake: "🌩️ Letters falling", upside: "✈️ Upside down",
         flicker: "☁️ Cloud cover", mirageclue: "🌅 Clue bar lies", clueswap: "🥜 Clues shuffled", taunt: "🎩 Stuck on its word", comboban: "💢 No combos", echo: "🔁 Echo",
-        mask: "🔣 Corrupted letters", fakeclue: "😈 A clue lies", oneword: "📜 Torn clues",
+        mask: "🔣 Corrupted letters", seance: "📖 Séance", books: "📚 Flying books", scraps: "📜 Torn clues",
         vowels: "🕳️ No vowels", wings: "🌑 Wings closing", holylight: "💫 Blinding light", scripture: "📜 Clues stolen", tithe: "🪙 Tithe of light",
         decree: "⚜️ A letter forbidden", ascend: "🕊️ Letters rising", penance: "⛓️ Penance" };
 
@@ -3999,8 +3999,8 @@ export function startCampaign() {
         ward: "Click the boss 5×", gale: "Click the gust", twister: "Half-solve your word", upside: "Double-click the board 2×", flicker: "Click a cloud", haste: "Click the wings",
         riddle: "Click a clue", sandblast: "Click the jet 2×", mirageclue: "Click the clue bar", shift: "Click the slid word", curse: "Finish a word", mirror: "Double-click the board",
         confetti: "Click a pile", clueswap: "Click a clue", bomb: "Type its right letter", taunt: "Finish the word", glitch: "Click a glitched square", lag: "Click the wheel 3×",
-        comboban: "Finish 2 words", echo: "Right letters hold", mask: "Click a letter", haunting: "Click ghost letters", lights: "Finish words", fakeclue: "Click the lying clue",
-        wordthief: "Click your word", oneword: "Click a torn clue", static: "Click the board 5×",
+        comboban: "Finish 2 words", echo: "Right letters hold", mask: "Click a letter", haunting: "Draw a loop round each ghost", lights: "Hold the candle", seance: "Play back the knocks",
+        books: "Swipe the books", scraps: "Drag each scrap back", static: "Click the board 5×",
         autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
         gaze: "Don't type while it looks", wildfire: "Click the flames", eggs: "Click eggs 3× before they hatch", devour: "Click the jaws 3×", powerup: "Click the vent 3×",
         gravity: "Click the board 6×", flare: "Click the flare", collapse: "Click the star 2×", snapfinish: "Click the gate 2×", vowels: "Finish words", judgment: "Click the halo 2×",
@@ -4083,7 +4083,6 @@ export function startCampaign() {
         haste: { look: "wings", hits: 2, back: () => { bossSlow(5); return "Wings clipped: it writes at a third of its speed for 5s"; } },
         sandblast: { look: "jet", hits: 2, back: () => { fight.boss.sand = Math.max(fight.boss.sand || 0, 6); return "The sand blows back: its letters keep blowing away (6s)"; } },
         lag: { look: "wheel", hits: 3, back: () => { bossStun(3); return "The boss lags instead: frozen for 3s"; } },
-        wordthief: { look: "hand", hits: 1, back: () => { const f = fight, e = f.done[f.done.length - 1]; if (e) wipe(Game.cellsOf(e), true); refreshDone(); return "You held your word down: the ghost throws the boss's word instead"; } },
         factory: { look: "bar", hits: 2, back: () => { bossStun(4); return "Reset cancelled: the robot reboots itself (4s)"; } },
         devour: { look: "jaws", hits: 3, back: () => { bossLose(3); return "You pried its jaws apart: the wyrm drops 3 letters"; } },
         powerup: { look: "gauge", hits: 3, back: () => { bossStun(2); return "Pressure let out: the wyrm sputters (2s)"; } },
@@ -4190,7 +4189,6 @@ export function startCampaign() {
             if (f.me.confetti > 0 && f.piles && f.piles.has(id)) { f.piles.delete(id); (f.swept = f.swept || new Set<any>()).add(id); puff(cellEl, ["🎉"]); hit = true; }
             if (f.me.flicker > 0 && cellEl.classList.contains("clouded")) { (f.clearSky = f.clearSky || new Set<any>()).add(id); cellEl.classList.remove("clouded"); puff(cellEl, ["☁️"]); hit = true; }
             if (f.me.mask > 0 && cellEl.classList.contains("masked")) { (f.decoded = f.decoded || new Set<any>()).add(id); puff(cellEl, ["✨"]); hit = true; }
-            if (f.me.haunting > 0 && cellEl.querySelector(".ghost-ltr")) { (f.banished = f.banished || new Set<any>()).add(id); puff(cellEl, ["👻"]); hit = true; }
             if (f.me.crumple > 0 && f.folds && f.folds.has(id)) { f.folds.delete(id); puff(cellEl, ["✨"]); hit = true; }
             if (f.drips && f.drips.some(d => d.r === r && d.c === c)) { f.drips = f.drips.filter(d => d.r !== r || d.c !== c); puff(cellEl, ["💧"]); hit = true; }
             if (f.redPen && f.redPen.some(([r2, c2]) => r2 === r && c2 === c)) {
@@ -4247,8 +4245,7 @@ export function startCampaign() {
         if (f.me.petals > 0) { f.taps = f.taps || {}; if ((f.taps.petals = (f.taps.petals || 0) + 1) >= 6) { f.me.petals = 0; f.taps.petals = 0; floatText("Petals swept away! 🌸"); } }
         if (!li) { applyMe(); return; }
         const items = [...document.querySelectorAll(".clues li")], i = items.indexOf(li);
-        if (f.me.fakeclue > 0 && f.lie && Game.state.clueItems.get(f.lie.entry) === li) { f.lie = null; f.me.fakeclue = 0; bossStun(2); floatText("Lie exposed! Boss stunned 2s 😈"); }
-        if (CLUE_TRICKS.some(k => f.me[k] > 0) && i >= 0) { (f.fixedClues = f.fixedClues || new Set<any>()).add(i); Powers.aura(li, ["✨"], "pop", 4, 500); }
+        if (CLUE_TRICKS.some(k => k !== "scraps" && f.me[k] > 0) && i >= 0) { (f.fixedClues = f.fixedClues || new Set<any>()).add(i); Powers.aura(li, ["✨"], "pop", 4, 500); }
         rewriteClues();
         applyMe();
     }
@@ -4298,7 +4295,7 @@ export function startCampaign() {
         }
         if (f.me.taunt > 0) { f.me.taunt = 0; bossStun(2); floatText("Broke free! Boss stunned 2s"); }
         if (f.me.darkcreep > 0) f.me.darkcreep = Math.max(0, f.me.darkcreep - 1.5);
-        if (f.me.lights > 0) f.lightsBonus = (f.lightsBonus || 0) + 1;
+        if (f.me.lights > 0 && lib.candle) lib.candle.fuel = 1;
         if (f.me.comboban > 0) { f.banWords = (f.banWords || []).filter(t => now - t < 5000); f.banWords.push(now); if (f.banWords.length >= 2) { f.me.comboban = 0; f.banWords = []; floatText("Combo ban broken! 💢"); } }
     }
 
@@ -4382,7 +4379,7 @@ export function startCampaign() {
         chain();
     }
     // what a boss move does to you (durations get longer with each boss, Frost Armor halves them, Pressure Build doubles one)
-    const COUNTER_STATE = { confetti: "swept", flicker: "clearSky", mask: "decoded", haunting: "banished", lights: "lightsBonus", fakecheck: "exposed", comboban: "banWords" };
+    const COUNTER_STATE = { confetti: "swept", flicker: "clearSky", mask: "decoded", fakecheck: "exposed", comboban: "banWords" };
     function hitMe(mv) {
         const f = fight, g = Game.state, armor = f.buff.armor > 0;
         if (COUNTER_STATE[mv.kind]) f[COUNTER_STATE[mv.kind]] = null;
@@ -4740,19 +4737,11 @@ export function startCampaign() {
                 Game.setLetters([...bitten.values()].filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c)).map(([r, c]) => [r, c, ""]));
                 break;
             }
-            case "wordthief": {
-                const cells = (f.lastMyWord || []).filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c));
-                Game.setLetters(cells.map(([r, c]) => [r, c, ""]));
-                break;
-            }
-            case "fakeclue": {                                                   // Possession: one clue tells a lie
-                const mine = wordsOf().filter(w => Game.cellsOf(w).some(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]));
-                const target = U.pick(mine), others = f.puzzle ? [...f.puzzle.across, ...f.puzzle.down] : [];
-                const lie = others.find(o => target && o.length === target.length && o.clue !== target.clue) || U.pick(others);
-                if (target && lie) f.lie = { entry: target, text: lie.clue };
-                f.me.fakeclue = dur;
-                break;
-            }
+            case "haunting": f.me.haunting = dur; libHaunt(f, armor, big); break;                // Haunting: ghosts bite your letters, a loop binds one
+            case "lights": f.me.lights = dur; libDark(f); break;                                 // Lights Out: hold the candle to see
+            case "seance": f.me.seance = dur; libSeance(f, armor, big); break;                   // Séance: play back the knocks
+            case "books": f.me.books = dur; libBooks(f, armor, big); break;                      // Poltergeist: swipe the flying books
+            case "scraps": f.me.scraps = dur; libTear(f, armor, big); break;                     // Torn Pages: drag each scrap back
             // moves that power the boss up
             case "ward": f.boss.ward = 1; break;
             case "haste": f.boss.haste = Math.max(f.boss.haste || 0, dur); break;
@@ -5091,14 +5080,12 @@ export function startCampaign() {
         const jumble = t => t.split(" ").map(w => (w.length > 3 ? w[0] + [...w.slice(1, -1)].sort(() => Math.random() - 0.5).join("") + w.slice(-1) : w)).join(" ");
         const mirror = t => [...t].reverse().join("");
         const order = m.clueswap > 0 ? savedClues.map((t, i) => i).sort(() => Math.random() - 0.5) : null;
-        const lieAt = m.fakeclue > 0 && f.lie ? [...Game.state.clueItems.keys()].indexOf(f.lie.entry) : -1;
         items.forEach((n, i) => {
             if (f && f.fixedClues && f.fixedClues.has(i)) { n.textContent = savedClues[i]; return; }      // you put this one back
             let t = order ? savedClues[order[i]] : savedClues[i];
-            if (i === lieAt) t = f.lie.text;
             if (m.hoot > 0) t = jumble(t);
             else if (m.riddle > 0) t = mirror(t);
-            else if (m.oneword > 0) t = t.split(" ")[0] + " …";
+            else if (m.scraps > 0 && f.torn && f.torn.has(i)) t = TORN_TEXT;
             if (m.nibble > 0) t = t.replace(/[aeiou]/gi, "·");
             n.textContent = t;
         });
@@ -5114,7 +5101,7 @@ export function startCampaign() {
             bar.textContent = f.mirage.text;
         } else if (savedClues && list[i]) bar.textContent = list[i].textContent;
     }
-    const CLUE_TRICKS = ["hoot", "riddle", "clueswap", "oneword", "fakeclue", "nibble"];
+    const CLUE_TRICKS = ["hoot", "riddle", "clueswap", "scraps", "nibble"];
     const AREA_FX = ["autocorrect", "lasers", "gaze", "powerdrain", "wings", "holylight", "ascend", "decree", "penance", "crumple", "whirl", "mirror", "static", "lights", "confetti", "downpour", "gravity", "sticky", "sandblast", "taunt",
         "inkblot", "nobackspace", "jitter", "tidal", "shrink", "shatter", "halffog", "upside", "flicker", "darkcreep", "slowmo", "fumble", "backwards", "echo", "mask", "vowels"];
     const FLOOD_HOLD = 5;                                   // seconds Flash Flood stays at its full height
@@ -5147,7 +5134,7 @@ export function startCampaign() {
         row.querySelectorAll(".cb-slot[data-rc]").forEach(slot => {
             const [r, c] = slot.dataset.rc.split(",").map(Number), cell = Game.cellEl(r, c);
             for (const k of SLOT_FX) slot.classList.toggle(k, live && !!cell && cell.classList.contains(k));
-            const mask = cell && cell.querySelector(".mask-ltr"), ghost = cell && cell.querySelector(".ghost-ltr"), real = (g.letters[r] && g.letters[r][c]) || "";
+            const mask = cell && cell.querySelector(".mask-ltr"), ghost = null, real = (g.letters[r] && g.letters[r][c]) || "";
             const shown = live && mask ? mask.textContent : live && !real && ghost ? ghost.textContent : real;
             const ltr = slot.querySelector(".ltr");
             if (ltr && ltr.textContent !== shown) ltr.textContent = shown;
@@ -6085,8 +6072,7 @@ export function startCampaign() {
         } else if (f) { f.floodMax = 0; area.classList.remove("flood-dammed"); }
         setVar(area, "--jit", Math.max(0.45, 1 - 0.55 * pct).toFixed(2));
         setVar(area, "--tide", (46 * Math.max(0, 1 - rows.size / 3)).toFixed(1) + "%");     // 3 finished rows hold it still
-        setVar(area, "--lr", (46 + 12 * ((f && f.lightsBonus) || 0)) + "px");
-        if (f && !on("lights")) f.lightsBonus = 0;
+        setVar(area, "--lr", on("lights") && lib.candle && lib.candle.lit ? "3000px" : "34px");
         clues.classList.toggle("fx-petals", on("petals"));
         if (Game.state.clueItems) for (const [entry, li] of Game.state.clueItems) li.classList.toggle("wrapped", on("wraps") && !!f.wrapped && f.wrapped.includes(entry));
         area.classList.toggle("fx-undertow", on("undertow"));
@@ -6151,10 +6137,6 @@ export function startCampaign() {
             fxSet(cell, "frag-home", !!f && !!f.frags && f.frags.some(s => s.r === r && s.c === c));
             setVar(cell, "--sx", on("shatter") ? ((r % 2 ? 1 : -1) * (6 + (c % 3) * 3)) + "px" : "0px");
             fxSet(cell, "shattered", on("shatter"));
-            // Haunting: fake letters in empty squares that look exactly like real ones
-            const ghost = cell.querySelector(".ghost-ltr");
-            if (on("haunting") && !g.letters[r][c] && !(f.banished && f.banished.has(id))) { if (!ghost) cell.appendChild(U.el("span", { class: "ghost-ltr", text: String.fromCharCode(65 + Math.floor(Math.random() * 26)) })); }
-            else if (ghost) { ghost.remove(); U.restart(cell, "healed"); }
             // Corrupted Font: your letters show as other letters. Event Horizon: vowels vanish from view
             const ltr = g.letters[r][c], shown = cell.querySelector(".mask-ltr");
             const keep = safe.has(id) || (f && f.decoded && f.decoded.has(id));                // finished words (and decoded letters) show through
@@ -6176,6 +6158,457 @@ export function startCampaign() {
         for (const b of [...birds]) if (b.puzzle !== Game.state.puzzle) dropBird(b);
         if (birds.length && !on("ascend") && !on("thieves")) for (const b of [...birds]) if (b.held) flyAway(b);
     }
+    // ---- The Phantom Librarian's moves: each one is fought a different way ----
+    //   Haunting     ghosts drift over the board biting your letters: draw a loop round one to bind it
+    //   Lights Out   the page is dark but for your square: hold the candle (its button, or Shift) to see it all, until it gutters
+    //   Séance       the spirit knocks a pattern out on four candles: play it back
+    //   Poltergeist  books fly across the room knocking out the letters they cross: swipe them out of the air
+    //   Torn Pages   clues rip off your list and flutter about: drag each scrap back onto its clue
+    const lib = { layer: null, f: null, ghosts: [], books: [], scraps: [], candle: null, seance: null, trail: null, raf: 0, last: 0, swiped: 0, lasso: null, shift: false, caught: 0, sent: 0, spawned: 0, nextBook: 0, zone: null };
+    const GHOST_ART = `<svg viewBox="0 0 64 84" aria-hidden="true"><defs><linearGradient id="lgh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cdbdf5"/></linearGradient></defs>
+        <path d="M8 40 C8 18 20 6 32 6 C44 6 56 18 56 40 L56 74 L48 66 L40 76 L32 66 L24 76 L16 66 L8 74 Z" fill="url(#lgh)" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/>
+        <ellipse cx="23" cy="34" rx="4.2" ry="6" fill="#2b2233"/><ellipse cx="41" cy="34" rx="4.2" ry="6" fill="#2b2233"/>
+        <ellipse cx="32" cy="50" rx="5.5" ry="7" fill="#2b2233" class="lib-mouth"/><path d="M13 44 q-9 8 -6 17 M51 44 q9 8 6 17" fill="none" stroke="#2b2233" stroke-width="3" stroke-linecap="round"/></svg>`;
+    const BOOK_COVERS = [["#c8433f", "#8c2523"], ["#3f7fc8", "#235a8c"], ["#4aa86a", "#2a7346"], ["#d89a3a", "#9c6a1c"], ["#8a5ad8", "#5c34a0"]];
+    const bookArt = pair => { const [a, b] = pair; return `<svg viewBox="0 0 92 64" aria-hidden="true"><g class="lib-wing l"><path d="M46 14 L8 8 Q2 8 2 14 L4 52 Q4 58 10 58 L46 56 Z" fill="${a}" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M46 20 L14 15 L16 48 L46 50 Z" fill="#fff6e0" stroke="#2b2233" stroke-width="2"/><path d="M20 24 h20 M20 31 h20 M20 38 h16" stroke="#b9a98a" stroke-width="2" stroke-linecap="round"/></g>
+        <g class="lib-wing r"><path d="M46 14 L84 8 Q90 8 90 14 L88 52 Q88 58 82 58 L46 56 Z" fill="${b}" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M46 20 L78 15 L76 48 L46 50 Z" fill="#fff6e0" stroke="#2b2233" stroke-width="2"/><path d="M52 24 h20 M52 31 h20 M52 38 h16" stroke="#b9a98a" stroke-width="2" stroke-linecap="round"/></g>
+        <path d="M46 12 L46 58" stroke="#2b2233" stroke-width="4" stroke-linecap="round"/></svg>`; };
+    const FLAME = `<svg viewBox="0 0 40 64" aria-hidden="true"><rect x="9" y="30" width="22" height="30" rx="3" fill="#fff3d6" stroke="#2b2233" stroke-width="3"/><path d="M20 4 C28 14 31 20 28 26 C26 30 14 30 12 26 C9 20 14 12 20 4 Z" fill="currentColor" stroke="#2b2233" stroke-width="3" stroke-linejoin="round" class="lib-fire"/><path d="M20 15 C23 19 24 22 22 25 C20 27 17 26 17 23 C17 21 18 18 20 15 Z" fill="#fff8d8"/></svg>`;
+    const SEANCE_COLORS = ["#ff6a5c", "#ffc83d", "#4fc3f7", "#b88cff"];
+    const SEANCE_NOTES = [392, 494, 587, 740];
+    const TORN_TEXT = "▒▒▒ ▒▒▒▒▒ ▒▒▒";
+    const libZone = () => document.getElementById("board").getBoundingClientRect();
+    function libLayer() {
+        if (!lib.layer || !lib.layer.isConnected) { lib.layer = U.el("div", { class: "lib-layer" }); document.body.appendChild(lib.layer); }
+        return lib.layer;
+    }
+    const libAny = () => lib.ghosts.length || lib.books.length || lib.scraps.length || lib.candle || lib.seance;
+    function libStart(f) {
+        lib.f = f;
+        if (lib.raf) return;
+        lib.last = performance.now();
+        const step = now => {
+            lib.raf = 0;
+            if (lib.f !== fight || !libAny()) { if (lib.f !== fight) libClear(); return; }
+            libFrame(Math.min(0.05, (now - lib.last) / 1000));
+            lib.last = now;
+            if (libAny()) lib.raf = requestAnimationFrame(step);
+        };
+        lib.raf = requestAnimationFrame(step);
+    }
+    function libClear() {
+        if (lib.raf) cancelAnimationFrame(lib.raf);
+        lib.raf = 0;
+        for (const a of [lib.ghosts, lib.books, lib.scraps]) { a.forEach(x => x.el.remove()); a.length = 0; }
+        if (lib.candle) { lib.candle.el.remove(); lib.candle = null; }
+        if (lib.seance) { lib.seance.el.remove(); lib.seance = null; }
+        if (lib.trail) { lib.trail.remove(); lib.trail = null; }
+        lib.lasso = null;
+        root.classList.remove("lib-lasso", "lib-swipe", "lib-drag");
+        if (lib.layer) { lib.layer.remove(); lib.layer = null; }
+        const area = boardArea();
+        if (area) setVar(area, "--lr", "34px");
+        if (fight) fight.torn = null;
+        lib.f = null;
+    }
+    // is the thing at this square free for a ghost or a book to take?
+    const libTakeable = cell => { const [r, c] = cell, g = Game.state; return g.letters[r] && g.letters[r][c] && !Game.isLocked(r, c) && !safeCells().has(r + "," + c); };
+    const libCellAt = (x, y) => {
+        const g = Game.state, b = libZone(), n = g.puzzle.size;
+        const c = Math.floor((x - b.left) / (b.width / n)), r = Math.floor((y - b.top) / (b.height / n));
+        return r >= 0 && c >= 0 && r < n && c < n ? [r, c] : null;
+    };
+    const libCenterOf = ([r, c]) => { const g = Game.state, b = libZone(), n = g.puzzle.size; return { x: b.left + (c + 0.5) * b.width / n, y: b.top + (r + 0.5) * b.height / n }; };
+
+    // ---------------------------------------------------------------- Haunting
+    function libHaunt(f, armor, big) {
+        libLayer();
+        const b = libZone(), n = armor ? 2 : big ? 4 : 3;
+        lib.ghosts.length = 0;
+        for (let i = 0; i < n; i++) {
+            const el = U.el("div", { class: "lib-ghost", html: GHOST_ART });
+            lib.layer.appendChild(el);
+            lib.ghosts.push({ el, x: b.left + b.width * (0.2 + 0.6 * Math.random()), y: b.top - 70 - i * 46, aim: null, chew: 0, t: Math.random() * 6, wait: 0.8 + i * 0.7 });
+        }
+        root.classList.add("lib-lasso");
+        Sound.tone({ f: 300, f2: 620, d: 0.9, v: 0.06, type: "sine", boss: true });
+        libStart(f);
+    }
+    function libGhostFrame(g, dt) {
+        const f = lib.f;
+        g.t += dt;
+        if (g.wait > 0) { g.wait -= dt; g.y += 70 * dt; }
+        else if (g.chew > 0) {
+            g.chew -= dt;
+            g.el.classList.add("chewing");
+            if (g.chew <= 0) {
+                g.el.classList.remove("chewing");
+                const at = g.aim;
+                if (at && libTakeable(at)) {
+                    bossWipe([[at[0], at[1], ""]]);
+                    const p = libCenterOf(at);
+                    FX.burst({ x: p.x, y: p.y, n: 9, colors: ["#ffffff", "#cdbdf5", "#8a6bff"], shape: "spark", speed: [40, 150], gravity: -40, life: [0.4, 0.8], size: [3, 6] });
+                    Sound.tone({ f: 520, f2: 180, d: 0.22, v: 0.07, type: "triangle", boss: true });
+                    applyMe(); drawFight();
+                }
+                g.aim = null;
+                g.wait = 0.5;
+            }
+        } else {
+            if (!g.aim || !libTakeable(g.aim)) {
+                const loose = scopeAll().filter(libTakeable);
+                g.aim = loose.length ? loose.sort((a, b) => Math.hypot(...libD(g, a)) - Math.hypot(...libD(g, b)) + (Math.random() - 0.5) * 140)[0] : null;
+            }
+            if (g.aim) {
+                const p = libCenterOf(g.aim), dx = p.x - g.x, dy = p.y - 14 - g.y, d = Math.hypot(dx, dy), s = 120 * (f && f.buff && f.buff.armor > 0 ? 0.6 : 1);
+                if (d < 12) g.chew = 1.15;
+                else { g.x += dx / d * Math.min(d, s * dt); g.y += dy / d * Math.min(d, s * dt); }
+            } else { const b = libZone(); g.x += Math.cos(g.t) * 40 * dt; g.y = b.top + b.height / 2 + Math.sin(g.t * 1.3) * 30; }
+        }
+        g.el.style.transform = `translate(${g.x - 32}px, ${g.y - 42 + Math.sin(g.t * 3) * 5}px) rotate(${Math.sin(g.t * 2) * 5}deg)`;
+    }
+    const libD = (g, [r, c]) => { const p = libCenterOf([r, c]); return [p.x - g.x, p.y - g.y]; };
+    function libBind(g) {
+        const f = lib.f;
+        lib.ghosts = lib.ghosts.filter(x => x !== g);
+        g.el.classList.remove("chewing");
+        g.el.classList.add("bound");
+        setTimeout(() => g.el.remove(), 520);
+        FX.burst({ x: g.x, y: g.y, n: 14, colors: ["#ffffff", "#bff3e4", "#fff1a8"], shape: "star", speed: [60, 200], gravity: -30, life: [0.5, 0.9], size: [3, 7] });
+        Sound.tone({ f: 600, f2: 1500, d: 0.28, v: 0.06, type: "sine", boss: true });
+        if (!lib.ghosts.length && f) { f.me.haunting = 0; root.classList.remove("lib-lasso"); floatText("Ghosts bound 👻"); bossStun(1.5); applyMe(); drawFight(); }
+    }
+    // a loop round a ghost binds it: the finger comes back near where it started, and the ghost is inside the shape drawn
+    function libLassoEnd() {
+        const l = lib.lasso;
+        lib.lasso = null;
+        if (lib.trail) { const t = lib.trail; lib.trail = null; t.classList.add("fade"); setTimeout(() => t.remove(), 500); }
+        if (!l || l.pts.length < 8) return;
+        let len = 0;
+        for (let i = 1; i < l.pts.length; i++) len += Math.hypot(l.pts[i][0] - l.pts[i - 1][0], l.pts[i][1] - l.pts[i - 1][1]);
+        const a = l.pts[0], z = l.pts[l.pts.length - 1];
+        if (len < 150 || Math.hypot(a[0] - z[0], a[1] - z[1]) > Math.max(60, len * 0.3)) return;
+        const inside = (x, y) => { let k = false; for (let i = 0, j = l.pts.length - 1; i < l.pts.length; j = i++) { const [xi, yi] = l.pts[i], [xj, yj] = l.pts[j]; if (((yi > y) !== (yj > y)) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) k = !k; } return k; };
+        const caught = lib.ghosts.filter(g => inside(g.x, g.y));
+        caught.forEach(libBind);
+        if (caught.length) { l.done = true; }
+    }
+    document.addEventListener("pointerdown", e => {
+        if (!lib.ghosts.length || e.button > 0) return;
+        lib.lasso = { id: e.pointerId, pts: [[e.clientX, e.clientY]] };
+    }, true);
+    document.addEventListener("pointermove", e => {
+        const l = lib.lasso;
+        if (!l || e.pointerId !== l.id) return;
+        const last = l.pts[l.pts.length - 1];
+        if (Math.hypot(e.clientX - last[0], e.clientY - last[1]) < 7) return;
+        l.pts.push([e.clientX, e.clientY]);
+        if (l.pts.length < 4) return;
+        if (!lib.trail) { libLayer(); lib.trail = document.createElementNS("http://www.w3.org/2000/svg", "svg"); lib.trail.setAttribute("class", "lib-trail"); lib.trail.innerHTML = '<polyline points="" />'; lib.layer.appendChild(lib.trail); }
+        lib.trail.firstChild.setAttribute("points", l.pts.map(p => p.join(",")).join(" "));
+    }, { passive: true });
+    const libUp = e => { if (lib.lasso && e.pointerId === lib.lasso.id) libLassoEnd(); };
+    document.addEventListener("pointerup", libUp, true);
+    document.addEventListener("pointercancel", libUp, true);
+
+    // ---------------------------------------------------------------- Lights Out
+    function libDark(f) {
+        libLayer();
+        const el = U.el("button", { type: "button", class: "lib-candle", "aria-label": "Hold to light the candle (or hold Shift)", html: FLAME + "<span>Hold to Light</span>" });
+        lib.layer.appendChild(el);
+        const c = lib.candle = { el, fuel: 1, held: false, lit: false, out: 0 };
+        const on = e => { e.preventDefault(); e.stopPropagation(); c.held = true; try { el.setPointerCapture(e.pointerId); } catch (err) { /* a made-up pointer */ } };
+        const off = () => { c.held = false; };
+        el.addEventListener("pointerdown", on);
+        el.addEventListener("pointerup", off);
+        el.addEventListener("pointercancel", off);
+        el.addEventListener("contextmenu", e => e.preventDefault());
+        Sound.tone({ f: 200, f2: 90, d: 0.6, v: 0.07, type: "sine", boss: true });
+        libStart(f);
+    }
+    document.addEventListener("keydown", e => { if (e.key === "Shift" && lib.candle) { lib.shift = true; lib.candle.held = true; } });
+    document.addEventListener("keyup", e => { if (e.key === "Shift" && lib.candle) { lib.shift = false; lib.candle.held = false; } });
+    function libCandleFrame(c, dt, f) {
+        const was = c.lit;
+        if (c.out > 0) { c.out -= dt; c.lit = false; }
+        else if (c.held && c.fuel > 0) {
+            c.fuel = Math.max(0, c.fuel - dt / (f.buff.armor > 0 ? 3.6 : 2.6));
+            c.lit = true;
+            if (c.fuel <= 0) { c.out = 1.4; c.lit = false; Sound.tone({ f: 500, f2: 120, d: 0.4, v: 0.06, type: "triangle", boss: true }); floatText("The candle guttered 🕯️", false); }
+        } else { c.lit = false; c.fuel = Math.min(1, c.fuel + dt / 7); }
+        if (c.lit !== was) {
+            const area = boardArea();
+            if (area) setVar(area, "--lr", c.lit ? "3000px" : "34px");
+            syncSlots();
+            if (c.lit) Sound.tone({ f: 330, f2: 520, d: 0.18, v: 0.04, type: "sine", boss: true });
+        }
+        const b = libZone(), x = b.left + b.width / 2, y = Math.min(innerHeight - 56, b.bottom + 44);
+        c.el.style.transform = `translate(${x - 38}px, ${y - 38}px)`;
+        c.el.style.setProperty("--fuel", (c.fuel * 100).toFixed(0) + "%");
+        c.el.classList.toggle("lit", c.lit);
+        c.el.classList.toggle("out", c.out > 0);
+        c.el.classList.toggle("low", c.fuel < 0.3 && c.fuel > 0);
+    }
+
+    // ---------------------------------------------------------------- Séance
+    function libSeance(f, armor, big) {
+        libLayer();
+        const n = armor ? 3 : big ? 5 : 4, seq = Array.from({ length: n }, () => Math.floor(Math.random() * 4));
+        const el = U.el("div", { class: "lib-seance", role: "group", "aria-label": "Séance: play back the knocks", html: `<b class="ls-say">Watch</b><div class="ls-pads"></div><button type="button" class="ls-again" aria-label="Hear it again">↻</button>` });
+        const pads = [];
+        SEANCE_COLORS.forEach((color, i) => {
+            const p = U.el("button", { type: "button", class: "ls-pad", "aria-label": `Candle ${i + 1}`, style: { color }, html: FLAME });
+            p.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); libKnock(i); });
+            el.querySelector(".ls-pads").appendChild(p);
+            pads.push(p);
+        });
+        el.querySelector(".ls-again").addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); const s = lib.seance; if (s && s.phase === "echo") { s.fixed = true; libPlay(); } });
+        lib.layer.appendChild(el);
+        lib.seance = { el, pads, seq, idx: 0, phase: "show", t: 0.7, step: 0, miss: 0, fixed: false, say: el.querySelector(".ls-say") };
+        Sound.tone({ f: 260, f2: 200, d: 1, v: 0.06, type: "sine", boss: true });
+        libStart(f);
+    }
+    function libFlare(i, ms = 380) {
+        const s = lib.seance;
+        if (!s) return;
+        const p = s.pads[i];
+        p.classList.add("flare");
+        setTimeout(() => p.classList.remove("flare"), ms);
+        Sound.tone({ f: SEANCE_NOTES[i], f2: SEANCE_NOTES[i] * 1.01, d: 0.32, v: 0.07, type: "triangle", boss: true });
+        const a = U.center(p);
+        FX.burst({ x: a.x, y: a.y - 10, n: 6, colors: ["#fff1a8", SEANCE_COLORS[i]], shape: "spark", speed: [30, 110], gravity: -50, life: [0.4, 0.7], size: [2, 5] });
+    }
+    function libPlay() {
+        const s = lib.seance;
+        if (!s) return;
+        s.phase = "show"; s.step = 0; s.idx = 0; s.t = 0.5; s.say.textContent = "Watch";
+        s.el.classList.remove("go");
+    }
+    function libKnock(i) {
+        const s = lib.seance, f = lib.f;
+        if (!s || s.phase !== "echo" || !f) return;
+        libFlare(i, 260);
+        if (i === s.seq[s.idx]) {
+            s.idx++;
+            if (s.idx >= s.seq.length) { libSeanceEnd(true); }
+        } else {
+            s.miss++;
+            s.el.classList.add("wrong"); setTimeout(() => s.el && s.el.classList.remove("wrong"), 350);
+            libPossess(f, 2);
+            if (s.miss >= 2) libSeanceEnd(false); else libPlay();
+        }
+    }
+    // the spirit takes hold of some of your right letters and writes them wrong
+    function libPossess(f, count) {
+        const g = Game.state, right = some(scopeAll().filter(([r, c]) => libTakeable([r, c]) && g.letters[r][c] === g.puzzle.solution[r][c]), f.buff.armor > 0 ? Math.max(1, count - 1) : count);
+        if (!right.length) return;
+        bossWipe(right.map(([r, c]) => [r, c, wrongLetter(g.puzzle.solution[r][c])]));
+        right.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) U.restart(el, "zapped"); });
+        Sound.tone({ f: 300, f2: 90, d: 0.4, v: 0.08, type: "sawtooth", boss: true });
+        FX.shake(5, 220);
+        applyMe(); drawFight();
+    }
+    function libSeanceEnd(won) {
+        const s = lib.seance, f = lib.f;
+        if (!s || !f) return;
+        lib.seance = null;
+        s.el.classList.add(won ? "won" : "lost");
+        setTimeout(() => s.el.remove(), 600);
+        if (won) { f.me.seance = 0; floatText("Séance broken 📖"); bossStun(2); Sound.tone({ f: 600, f2: 1400, d: 0.35, v: 0.06, type: "sine", boss: true }); }
+        else { f.me.seance = 0; libPossess(f, 3); floatText("The spirit won 👻", false); }
+        applyMe(); drawFight();
+    }
+    function libSeanceFrame(s, dt, f) {
+        if (!(f.me.seance > 0)) { libSeanceEnd(false); return; }
+        if (s.phase === "show") {
+            if ((s.t -= dt) <= 0) {
+                if (s.step < s.seq.length) { libFlare(s.seq[s.step]); s.step++; s.t = 0.62; }
+                else { s.phase = "echo"; s.say.textContent = "Your Turn"; s.el.classList.add("go"); s.t = 0; }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- Poltergeist
+    function libBooks(f, armor, big) {
+        libLayer();
+        lib.sent = armor ? 5 : big ? 9 : 7; lib.caught = 0;
+        lib.books.length = 0;
+        lib.nextBook = 0.5;
+        lib.spawned = 0;
+        root.classList.add("lib-swipe");
+        Sound.tone({ f: 220, f2: 520, d: 0.6, v: 0.06, type: "triangle", boss: true });
+        libStart(f);
+    }
+    function libSpawnBook() {
+        const b = libZone(), i = lib.spawned++, side = Math.floor(Math.random() * 4), W = innerWidth, H = innerHeight, m = 90;
+        const from = [{ x: -m, y: Math.random() * H }, { x: W + m, y: Math.random() * H }, { x: Math.random() * W, y: -m }, { x: Math.random() * W, y: H + m }][side];
+        const to = { x: b.left + b.width * (0.15 + 0.7 * Math.random()), y: b.top + b.height * (0.15 + 0.7 * Math.random()) };
+        const d = Math.hypot(to.x - from.x, to.y - from.y) || 1, speed = Math.min(720, 400 + 45 * i);
+        const el = U.el("div", { class: "lib-book", html: bookArt(U.pick(BOOK_COVERS)) });
+        lib.layer.appendChild(el);
+        lib.books.push({ el, x: from.x, y: from.y, ux: (to.x - from.x) / d, uy: (to.y - from.y) / d, speed, t: 0, wob: 70 + Math.random() * 90, hz: 2 + Math.random() * 2, ph: Math.random() * 6, hits: 0, hit: new Set(), trail: 0, gone: false });
+    }
+    function libBookFrame(k, dt, f) {
+        k.t += dt;
+        k.x += k.ux * k.speed * dt; k.y += k.uy * k.speed * dt;
+        const side = Math.sin(k.t * k.hz + k.ph) * k.wob, px = -k.uy, py = k.ux;
+        const x = k.x + px * side, y = k.y + py * side, ang = Math.atan2(k.uy + Math.cos(k.t * k.hz + k.ph) * 0.4 * py, k.ux + Math.cos(k.t * k.hz + k.ph) * 0.4 * px) * 180 / Math.PI + 90;
+        k.cx = x; k.cy = y;
+        k.el.style.transform = `translate(${x - 46}px, ${y - 32}px) rotate(${ang}deg)`;
+        // pages shed behind it
+        if ((k.trail -= dt) <= 0) { k.trail = 0.07; FX.burst({ x, y, n: 1, colors: ["#fff6e0", "#e8dcc0"], shape: "rect", speed: [10, 50], gravity: 120, life: [0.6, 1], size: [4, 7] }); }
+        // a book over a square knocks its letter out (three of them at most, then it bounces off the board)
+        const at = k.hits < 3 ? libCellAt(x, y) : null;
+        if (at) {
+            const id = at.join(",");
+            if (!k.hit.has(id) && libTakeable(at)) {
+                k.hit.add(id); k.hits++;
+                bossWipe([[at[0], at[1], ""]]);
+                const el = Game.cellEl(at[0], at[1]);
+                if (el) U.restart(el, "zapped");
+                FX.burst({ x, y, n: 8, colors: ["#fff6e0", "#e8dcc0", "#c8433f"], shape: "rect", speed: [60, 190], gravity: 220, life: [0.5, 1], size: [4, 8] });
+                Sound.tone({ f: 280, f2: 120, d: 0.2, v: 0.07, type: "triangle", boss: true });
+                FX.shake(3, 140);
+                applyMe(); drawFight();
+                if (k.hits >= 3) { k.ux = -k.ux; k.uy = -k.uy; k.speed *= 1.3; }
+            }
+        }
+        if (k.t > 0.6 && (x < -140 || x > innerWidth + 140 || y < -140 || y > innerHeight + 140)) k.gone = true;
+    }
+    function libCatch(k) {
+        k.gone = true; lib.caught++;
+        FX.burst({ x: k.cx, y: k.cy, n: 18, colors: ["#fff6e0", "#e8dcc0", "#ffd23f"], shape: "rect", speed: [80, 260], gravity: 160, life: [0.6, 1.3], size: [5, 10] });
+        FX.burst({ x: k.cx, y: k.cy, n: 6, colors: ["#fff1a8", "#ffffff"], shape: "star", speed: [50, 150], gravity: -20, life: [0.4, 0.8], size: [3, 6] });
+        Sound.tone({ f: 700 + lib.caught * 60, f2: 1400 + lib.caught * 60, d: 0.14, v: 0.06, type: "triangle", boss: true });
+        k.el.classList.add("caught");
+        setTimeout(() => k.el.remove(), 260);
+    }
+    // a swipe: the pointer sweeps through a book between two frames (or touches it)
+    function libSwipe(x0, y0, x1, y1) {
+        for (const k of lib.books) {
+            if (k.gone || k.cx == null) continue;
+            const dx = x1 - x0, dy = y1 - y0, len = dx * dx + dy * dy, u = len ? Math.max(0, Math.min(1, ((k.cx - x0) * dx + (k.cy - y0) * dy) / len)) : 0;
+            if (Math.hypot(x0 + dx * u - k.cx, y0 + dy * u - k.cy) < 46) libCatch(k);
+        }
+    }
+    const libPtr = { x: -999, y: -999, at: 0 };
+    document.addEventListener("pointermove", e => {
+        if (lib.books.length) { if (performance.now() - libPtr.at < 90) libSwipe(libPtr.x, libPtr.y, e.clientX, e.clientY); }
+        libPtr.x = e.clientX; libPtr.y = e.clientY; libPtr.at = performance.now();
+    }, { passive: true });
+    document.addEventListener("pointerdown", e => { if (lib.books.length) libSwipe(e.clientX, e.clientY, e.clientX, e.clientY); }, true);
+
+    // ---------------------------------------------------------------- Torn Pages
+    function libTear(f, armor, big) {
+        libLayer();
+        const items = [...document.querySelectorAll(".clues li")];
+        if (!items.length) return;
+        const picks = some(items.map((li, i) => i), Math.min(items.length, armor ? 3 : big ? 7 : 5));
+        f.torn = new Set(picks);
+        f.fixedClues = null;
+        const z = document.querySelector(".clues");
+        lib.scraps.length = 0;
+        for (const i of picks) {
+            const li = items[i], txt = (li.querySelector(".clue-text") || li).textContent, num = (li.querySelector(".clue-num") || {}).textContent || "";
+            const from = U.center(li);
+            const el = U.el("div", { class: "lib-scrap", role: "button", tabindex: "0", "aria-label": "A torn clue: drag it back onto its place", html: `<i></i><b></b><span></span>` });
+            el.querySelector("b").textContent = num;
+            el.querySelector("span").textContent = txt;
+            lib.layer.appendChild(el);
+            const s = { el, idx: i, x: from.x, y: from.y, home: { x: from.x, y: from.y }, t: Math.random() * 6, vy: 14 + Math.random() * 14, drag: false, born: 0 };
+            libScrapDrag(s);
+            lib.scraps.push(s);
+        }
+        const zr = z ? z.getBoundingClientRect() : libZone();
+        lib.zone = { l: zr.left - 30, r: zr.right + 30, t: zr.top, b: Math.min(innerHeight - 60, zr.bottom + 90) };
+        Sound.tone({ f: 3000, f2: 500, d: 0.3, v: 0.05, type: "sawtooth", boss: true });
+        for (let k = 0; k < 3; k++) Sound.tone({ t: k * 0.09, f: 2400, f2: 900, d: 0.14, v: 0.04, type: "square", boss: true });
+        libStart(f);
+    }
+    function libScrapDrag(s) {
+        const el = s.el;
+        el.addEventListener("pointerdown", e => {
+            e.preventDefault(); e.stopPropagation();
+            s.drag = true; s.dx = e.clientX - s.x; s.dy = e.clientY - s.y;
+            try { el.setPointerCapture(e.pointerId); } catch (err) { /* a made-up pointer */ }
+            el.classList.add("held"); root.classList.add("lib-drag");
+            Sound.tone({ f: 900, f2: 1300, d: 0.06, v: 0.04, type: "sine", boss: true });
+        });
+        el.addEventListener("pointermove", e => { if (s.drag) { s.x = e.clientX - s.dx; s.y = e.clientY - s.dy; libPlaceScrap(s); } });
+        const drop = e => {
+            if (!s.drag) return;
+            s.drag = false; el.classList.remove("held"); root.classList.remove("lib-drag");
+            if (e.type !== "pointerup") return;
+            el.style.pointerEvents = "none";
+            const under = document.elementsFromPoint(e.clientX, e.clientY).find(n => n.closest && n.closest(".clues li"));
+            el.style.pointerEvents = "";
+            const li = under ? under.closest(".clues li") : null, items = [...document.querySelectorAll(".clues li")], at = li ? items.indexOf(li) : -1;
+            if (at === s.idx) libMend(s);
+            else if (at >= 0) { U.restart(el, "shake"); Sound.tone({ f: 200, f2: 150, d: 0.15, v: 0.05, type: "square", boss: true }); }
+        };
+        el.addEventListener("pointerup", drop);
+        el.addEventListener("pointercancel", drop);
+        el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); libMend(s); } });
+    }
+    const libPlaceScrap = s => { s.el.style.transform = `translate(${s.x - 70}px, ${s.y - 22}px) rotate(${s.drag ? 0 : Math.sin(s.t * 1.6) * 8}deg)`; };
+    function libMend(s) {
+        const f = lib.f;
+        if (!f || !f.torn || !f.torn.has(s.idx)) return;
+        f.torn.delete(s.idx);
+        (f.fixedClues = f.fixedClues || new Set()).add(s.idx);
+        lib.scraps = lib.scraps.filter(x => x !== s);
+        s.el.classList.add("mended");
+        setTimeout(() => s.el.remove(), 360);
+        const li = document.querySelectorAll(".clues li")[s.idx];
+        if (li) Powers.aura(li, ["✨"], "pop", 4, 500);
+        Sound.tone({ f: 800, f2: 1500, d: 0.16, v: 0.05, type: "triangle", boss: true });
+        rewriteClues();
+        if (!f.torn.size) { f.me.scraps = 0; floatText("Pages mended 📜"); bossStun(1.5); }
+        applyMe(); drawFight();
+    }
+    function libScrapFrame(s, dt) {
+        if (s.drag) return;
+        s.t += dt; s.born += dt;
+        const z = lib.zone || { l: 0, r: innerWidth, t: 0, b: innerHeight };
+        if (s.born < 0.6) { s.x += (s.home.x - 30 - s.x) * 0.05; }
+        s.y += s.vy * dt;
+        s.x += Math.sin(s.t * 1.3 + s.idx) * 26 * dt;
+        if (s.y > z.b) { s.y = z.t; s.x = z.l + Math.random() * (z.r - z.l); }
+        s.x = Math.max(z.l, Math.min(z.r, s.x));
+        libPlaceScrap(s);
+    }
+
+    // ---------------------------------------------------------------- one clock for all of them
+    function libFrame(dt) {
+        const f = lib.f;
+        if (!f || !fightOn() || document.hidden) { if (lib.layer) lib.layer.hidden = true; return; }
+        if (lib.layer) lib.layer.hidden = false;
+        if (lib.ghosts.length) {
+            if (!(f.me.haunting > 0)) { lib.ghosts.forEach(g => g.el.remove()); lib.ghosts.length = 0; root.classList.remove("lib-lasso"); if (lib.trail) { lib.trail.remove(); lib.trail = null; } }
+            else lib.ghosts.forEach(g => libGhostFrame(g, dt));
+        }
+        if (lib.candle) {
+            if (!(f.me.lights > 0)) { lib.candle.el.remove(); lib.candle = null; const area = boardArea(); if (area) setVar(area, "--lr", "34px"); syncSlots(); }
+            else libCandleFrame(lib.candle, dt, f);
+        }
+        if (lib.seance) libSeanceFrame(lib.seance, dt, f);
+        if (lib.books.length || lib.spawned < lib.sent) {
+            if (f.me.books > 0 && lib.spawned < lib.sent && (lib.nextBook -= dt) <= 0) { libSpawnBook(); lib.nextBook = Math.max(0.55, 1.15 - 0.06 * lib.spawned); }
+            lib.books.forEach(k => { if (!k.gone) libBookFrame(k, dt, f); });
+            for (const k of lib.books) if (k.gone && k.el.isConnected && !k.el.classList.contains("caught")) k.el.remove();
+            lib.books = lib.books.filter(k => !k.gone);
+            if (!lib.books.length && (lib.spawned >= lib.sent || !(f.me.books > 0))) {
+                lib.spawned = lib.sent = 0;
+                root.classList.remove("lib-swipe");
+                if (f.me.books > 0) { f.me.books = 0; if (lib.caught >= 6) { floatText("Every book shelved 📚"); bossStun(2); } applyMe(); drawFight(); }
+            }
+        }
+        if (lib.scraps.length) {
+            if (!(f.me.scraps > 0)) { lib.scraps.forEach(s => s.el.remove()); lib.scraps.length = 0; root.classList.remove("lib-drag"); f.torn = null; }
+            else lib.scraps.forEach(s => libScrapFrame(s, dt));
+        }
+    }
+
     // ---- Supercharged Glitch: the machine's own tricks ----
     // A hijacked cursor that locks onto your word, keys swapped in pairs, a scan line that deletes from rows you haven't
     // vouched for, a download of your letters, letters set spinning like reels, and letters torn into shards.
@@ -6423,8 +6856,8 @@ export function startCampaign() {
         f && Object.keys(m).forEach(k => { if (typeof m[k] === "number" && k !== "shield" && k !== "reflect") m[k] = 0; });
         if (f) {
             if (f.redPen) { Game.markCells(f.redPen, false); f.redPen = null; }
-            f.gum = null; f.bombAt = null; f.curse = null; f.snow = null; f.folds = null; f.piles = null; f.lie = null; f.mirage = null;
-            f.thorns = null; f.barn = null; f.molten = null; f.glitched = null; f.shifted = null; f.drips = [];
+            f.gum = null; f.bombAt = null; f.curse = null; f.snow = null; f.folds = null; f.piles = null; f.mirage = null;
+            f.thorns = null; f.barn = null; f.torn = null; f.molten = null; f.glitched = null; f.shifted = null; f.drips = [];
             f.sink = null; f.prickly = null; f.lava = null; f.rootWord = null; f.holy = null;
             // (Clear Water digs your buried letters back up)
             if (keepShield && f.clam) Game.setLetters(f.clam.pearls.filter(([r, c]) => !Game.state.letters[r][c]));      // (and pearls come home)
@@ -6441,6 +6874,7 @@ export function startCampaign() {
         }
         removeMinion();
         removeBirds();
+        libClear();
         seaClear();
         duneClear();
         if (captchaEl) { captchaEl.remove(); captchaEl = null; }
@@ -6457,7 +6891,7 @@ export function startCampaign() {
         if (board) board.classList.remove("fx-smudge", "fx-frozen");
         flareEl.classList.remove("on");
         document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "cracked", "wyrmling", "buried", "crusted", "slagged", "anchored", "stormed", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "sanded", "under-rock", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong", "x-target", "scan-safe", "reel-held", "frag-home"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
-        document.querySelectorAll("#board .ghost-ltr, #board .mask-ltr").forEach(n => n.remove());
+        document.querySelectorAll("#board .mask-ltr").forEach(n => n.remove());
         if (savedClues) {
             document.querySelectorAll(".clues .clue-text").forEach((n, i) => { if (savedClues[i] != null) n.textContent = savedClues[i]; });
             savedClues = null;

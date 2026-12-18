@@ -782,26 +782,24 @@ export function startSpellsMoves() {
         add({ life: 1.8, draw(ctx: CanvasRenderingContext2D, k: number) { ctx.fillStyle = `rgba(5,5,15,${Math.sin(k * Math.PI) * 0.55})`; ctx.fillRect(0, 0, innerWidth, innerHeight); } });
         await wait(1500);
     });
-    // Possession: a purple mist curls out of the Librarian into one of your clues; two glowing eyes open in it
-    D("m-fakeclue", async c => {
+    // Séance: a purple mist curls out of the Librarian over your board; two glowing eyes open in it, above the candles
+    D("m-seance", async c => {
         await settle();
-        const f = from(c), item = pick(cellsOf(".clues li")) || clues(), p = mid(item);
+        const f = from(c), b0 = board(), p = { x: b0.left + b0.width / 2, y: b0.top - 30 };
         burst(Array.from({ length: 30 }, () => { const t = rnd(0.6, 0.9); return { x: f.x, y: f.y, vx: (p.x - f.x) / t + rnd(-40, 40), vy: (p.y - f.y) / t + rnd(-40, 40), drag: 0.3, life: t + 0.5, size: rnd(8, 16), color: "rgba(150,90,220,.6)", shape: "glow", wob: [5, 100], ph: rnd(0, 6) }; }));
         await wait(800);
         add({ life: 1.4, draw(ctx: CanvasRenderingContext2D, k: number) { ctx.globalAlpha = Math.sin(k * Math.PI); ctx.fillStyle = "#e0b0ff"; ctx.shadowColor = "#b46cff"; ctx.shadowBlur = 16; for (const dx of [-14, 14]) { ctx.beginPath(); ctx.ellipse(p.x + dx, p.y - 2, 6, 3 + Math.sin(k * 30) * 1, 0, 0, TAU); ctx.fill(); } } });
         await wait(900);
     });
-    // Poltergeist: your last word rises off the board, the letters spin in the air... and get flung across the room
-    D("m-wordthief", async c => {
-        const ghosts = letterGhosts(c.cells);
-        await Promise.all(ghosts.map(({ ghost }, i: number) => new Promise<void>(res => {
-            const anim = ghost.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(-50px) rotate(${rnd(-30, 30)}deg)`, opacity: 1, offset: 0.35 }, { transform: `translateY(-60px) rotate(${rnd(-200, 200)}deg)`, opacity: 1, offset: 0.55 }, { transform: `translate(${rnd(-500, 500)}px, ${rnd(-300, 200)}px) rotate(${rnd(-720, 720)}deg) scale(.6)`, opacity: 0 }], { duration: 1300, delay: K.still() ? 0 : i * 60, easing: "ease-in", fill: "forwards" });
-            anim.onfinish = () => { ghost.remove(); res(); };
-        })));
-        spray(boardMid(), 14, { color: "#bff3e4", shape: "glow", speed: [40, 120], size: [6, 10], g: -30, life: [0.6, 1], add: true });
+    // Poltergeist: the Librarian flings a flock of books out into the room
+    D("m-books", async c => {
+        const f = from(c);
+        burst(Array.from({ length: K.lite() ? 14 : 28 }, () => { const a = rnd(0, TAU), v = rnd(220, 520); return { x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 120, drag: 0.5, life: rnd(0.8, 1.4), size: rnd(10, 18), color: pick(["#fff6e0", "#e8dcc0", "#c8433f", "#3f7fc8"]), shape: "square", vr: rnd(-6, 6) }; }));
+        tone({ f: 300, f2: 700, d: 0.4, v: 0.05, type: "triangle" });
+        await wait(700);
     });
     // Torn Pages: your clue list gets ripped: torn strips of paper peel away and flutter off
-    D("m-oneword", async c => {
+    D("m-scraps", async c => {
         const a = rect(clues());
         burst(Array.from({ length: K.lite() ? 12 : 24 }, () => ({ x: rnd(a.left + a.width * 0.4, a.right), y: rnd(a.top, a.bottom), vx: rnd(100, 300), vy: rnd(-200, 0), g: 300, drag: 0.6, life: 1.6, size: rnd(16, 26), color: "#f6ecd2", shape: "square", vr: rnd(-6, 6), wob: [5, 80], ph: rnd(0, 6) })));
         add({ life: 1, draw(ctx: CanvasRenderingContext2D, k: number) { ctx.globalAlpha = 1 - k; ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2; ctx.beginPath(); for (let y = a.top; y <= a.bottom; y += 10) ctx.lineTo(a.left + a.width * 0.4 + rnd(-8, 8), y); ctx.stroke(); } });
