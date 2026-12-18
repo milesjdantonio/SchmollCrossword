@@ -33,3 +33,24 @@ There are 135: five for each of the first 15 bosses, ten for the Cursed Angel an
 - **Instant, small ones:** Rub Out, Acorn Drop, Dune Shift, Silent Wings, Stash Raid, Umbrella, Pressure Build.
 - **Mostly visual:** Ink Jet, Sugar Rush, Corrupted Font, Deep Pressure, Whirlpool, Funhouse Mirror, Loop the Loop.
 - **Two of a kind:** the clue scramblers, and the darkness moves (Nightfall, Lights Out, and Thunderhead's old ultimate).
+
+## Pass 1: every move read (2026-12-18), what to change
+
+The user's reason for the Librarian's Haunting: you don't feel anything, it's just letters you know are different and
+can be ignored. So the test used here is "does it make your hands or eyes do something different, or give you
+something to click, drag or race?" Anything you can ignore by waiting it out or by already knowing the answer fails.
+
+**Kept as they are (about 100):** every move of the Cursed Angel, the Giant Squirrel (except two), Poseidon, the
+Sandworm, the Lava Beast and Supercharged Glitch, which already have a click, a drag or a race; and the active moves of
+the first 15 (Thorn Tangle, Aphid Swarm, Weed Wrap, Sour Splash, Sticky Floor, Gum Bubble, Butterfingers, Whirlpool,
+Tidal Wave, Riptide, Deep Freeze, Whiteout, Numb Fingers, Ice Crack, Lightning, Downpour, Flash Flood, Thunder Roll,
+Gale, Twister, Loop the Loop, Cloud Cover, Jet Stream, Riddle, Sand Blast, Mirage, Scorpion Sting, Funhouse Mirror,
+Confetti Cannon, Shell Game, Cannonball, Ringmaster's Call, Lag Spike, Echo Bug, Laser Grid, Captcha, Power Drain,
+Factory Reset, Wyrm's Gaze, Wildfire, Wyrm Eggs, Devour, Gravity Well, Solar Flare, Collapse, Warp Speed, Crumple, Ink
+Blot, Permanent Marker, Hoot Hoot, Acorn Drop, Nightfall).
+
+**Changed or made stronger (28):** Rub Out, Red Pen, Petal Storm, Ink Blot, Wilt, Silent Wings, Stash Raid, Sugar Rush,
+Ink Jet, Deep Pressure, Avalanche, Umbrella, Dune Shift, Glitch, Combo Breaker, Corrupted Font, Autocorrect (rename
+only), Haunting, Lights Out, Possession, Poltergeist, Torn Pages, Pressure Build, Event Horizon (rename only), Hoard
+Count, Shell Game (the Squirrel's: rename and rework).
+Name clashes to fix: Avalanche, Event Horizon and Autocorrect are also ultimates; Shell Game is also the Ringmaster's.
