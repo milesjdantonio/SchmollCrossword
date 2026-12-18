@@ -67,6 +67,8 @@ function AccountCard() {
   usePage(s => s.revision);
   const privacy = <button type="button" className="link-btn" onClick={() => Legal.open("privacy")}>Privacy Notice</button>;
   const note = problem ? <p className="account-problem" role="alert">{problem}</p> : null;
+  const [agreed, setAgreed] = useState(() => U.store.get<boolean>("termsAccepted", false) === true);
+  const agree = (on: boolean) => { setAgreed(on); U.store.set("termsAccepted", on); };
 
   if (user) {
     return (
@@ -94,7 +96,14 @@ function AccountCard() {
       <NameCard />
       <LookCard name={Leaderboard.myName()} />
       <p className="account-line">Signing in is optional. Every puzzle works without it.</p>
-      <button type="button" className="google-btn" disabled={state !== "ready" || busy} onClick={() => void signIn()}>
+      <label className="agree">
+        <input type="checkbox" checked={agreed} onChange={e => agree(e.target.checked)} />
+        <span>
+          I agree to the <button type="button" className="link-btn" onClick={() => Legal.open("terms")}>Terms of Use</button> and
+          the <button type="button" className="link-btn" onClick={() => Legal.open("privacy")}>Privacy Notice</button>
+        </span>
+      </label>
+      <button type="button" className="google-btn" disabled={state !== "ready" || busy || !agreed} onClick={() => void signIn()}>
         <span className="google-mark"><GoogleMark /></span>
         <span>{busy ? "Opening Google" : "Continue with Google"}</span>
       </button>

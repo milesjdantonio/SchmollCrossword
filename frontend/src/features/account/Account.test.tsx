@@ -54,6 +54,11 @@ describe("the account page", () => {
     startAccount();
     await act(async () => { await account.show(); });
     expect($(".google-btn").getAttribute("disabled")).not.toBeNull();
+    // signing in asks for the terms first, and remembers the answer
+    expect($<HTMLInputElement>(".agree input").checked).toBe(false);
+    expect($(".agree").textContent).toContain("Terms of Use");
+    await act(async () => { fireEvent.click($(".agree input")); });
+    expect(saved.get("termsAccepted")).toBe(true);
     expect($("#account-card").textContent).toContain("Sign-in isn't set up yet.");
     expect($(".look-card").children).toHaveLength(3);
     expect($("#friends-card").textContent).toContain("Save a name above");
