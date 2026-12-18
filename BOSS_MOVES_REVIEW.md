@@ -85,3 +85,149 @@ Name clashes to fix: Avalanche, Event Horizon and Autocorrect are also ultimates
 | Void | Event Horizon | Keep the mechanic, rename it (clashes with the ultimate) |
 | Giant Squirrel | Hoard Count | **Acorn Haul:** an acorn flies from each unfinished word toward the boss; click each in flight or the boss gets that letter |
 | Giant Squirrel | Shell Game | **Walnut Shuffle:** three of your squares are covered by shells that swap for 3 s; click the right shell or the letters are lost (rename: the Ringmaster has a Shell Game) |
+
+## Pass 2: overhaul (2026-12-18, the user: "the scope is: overhaul")
+
+Read the real handlers, not just the names. What I found: the first 75 moves (15 bosses x 5) are mostly a status laid on your board
+for N seconds (hide, blur, flip, shake, delay a key). The only click-to-counter on them is one generic intercept target
+(`INTERCEPT` in campaign.js, 21 moves). The 60 moves of the secret bosses (Hollow, Atlantis, Dunes, Cave, Overdrive; the Rift is
+the Angel) already have their own thing to do (drag, click, rhythm, race). So the overhaul is the first 75.
+
+**The bar every move must meet:** (1) a thing you can see in the scene, (2) something to do with your hands (click, drag, sweep,
+dodge with the cursor, type on a beat, race a word), (3) it ends because of what you do, not just a timer, (4) a visible effect on
+the board, (5) its own art and sound, (6) works by touch at 390 px, (7) no two moves of one boss use the same verb.
+
+### Big Eraser (paper)
+| Move | New |
+|---|---|
+| Rub Out | **Eraser Chase:** a big eraser chases your cursor for 6 s and wipes the letter of any square it catches you in (dodge, or click it twice) |
+| Crumple | **Fold Lines:** three creases fold across the board, locking the squares past each; drag along a crease to flatten it |
+| Ink Blot | **Blotting Paper:** ink spreads from the middle; drag the blotting paper (corner of the screen) over it to soak it up |
+| Permanent Marker | **Marker Circles:** the marker circles 2 words and locks what's in them; scribble across the circle to rub it out |
+| Red Pen | **Appeal:** 4 right letters get a red X and a 3 s fuse; click each to appeal or it is erased |
+
+### Queen Thistle (garden)
+| Move | New |
+|---|---|
+| Thorn Tangle | **Thorn Hedge:** a hedge grows from a square and spreads to a neighbour each second, blocking it; click thorns to prune |
+| Petal Storm | **Petal Storm:** brush petals off the clue list with the pointer |
+| Aphid Swarm | Stronger: five small aphids that scatter when one is clicked |
+| Wilt | **Creeping Vine:** a vine crawls from a corner, locking each square it enters; click its head to cut it |
+| Weed Wrap | **Weed Wrap:** weeds grow over each ability button; drag each weed off |
+
+### Grumbleowl (squirrel)
+| Move | New |
+|---|---|
+| Hoot Hoot | **Jumbled Clues:** 3 hoots, each one shuffles the words of a clue; drag the words back into order |
+| Acorn Drop | **Acorn Pinball:** acorns bounce across the board swapping letters they hit; click one to stop it |
+| Nightfall | **Fireflies:** night creeps in; click a firefly to light a 3x3 patch for 4 s |
+| Silent Wings | **Talon Swoop:** a shadow grows over a square; click it within 1.2 s or the owl takes that letter and its neighbours |
+| Stash Raid | Stronger: a thief runs off with an ability button; click it within 3 s |
+
+### King Sourgum (candy)
+| Move | New |
+|---|---|
+| Sour Splash | **Sour Splat:** goo splats over 5 squares, letters pucker and vanish; click each splat to pop it |
+| Sticky Floor | **Honey Pools:** honey pools under 6 squares and a letter typed there sticks; click a pool twice to scoop it |
+| Sugar Rush | **Gumdrop Rain:** gumdrops fall and stick over squares; click them in the air |
+| Gum Bubble | Stronger: the bubble inflates with every letter you type outside it, and bursts over the board at 5 |
+| Butterfingers | **Butter Slide:** a pat of butter lands on your square; letters typed there slip to another square of the word; scrape it with a click |
+
+### Kraken (ocean)
+| Move | New |
+|---|---|
+| Ink Jet | **Tentacle Grab:** a tentacle holds a word, locked and shaking; click its suckers 3 times |
+| Whirlpool | **Whirlpool Drain:** a vortex grows from the middle and swallows letters; drag the cork into its eye |
+| Tidal Wave | **Crab Invasion:** crabs scuttle on and pinch squares shut; click them away |
+| Riptide | Stronger: a current drags one row sideways a square every 2 s, wrapping round; finish the row to anchor it |
+| Deep Pressure | **Crush Depth:** the board squeezes smaller with every wrong letter and eases with right ones |
+
+### Yeti (snow)
+| Move | New |
+|---|---|
+| Deep Freeze | **Ice Cubes:** 6 squares are frozen in ice; press the right letter 3 times to crack each |
+| Whiteout | **Snowdrift:** drifts pile up column by column, locking squares; drag a shovel along a column |
+| Avalanche | **Snowball Fight:** snowballs splat over squares; click a splat to wipe it |
+| Numb Fingers | **Cold Hands:** a cold meter rises as you type and at full your fingers lock for 2 s; click the hand-warmer to reset it |
+| Ice Crack | **Ice Plates:** the board cracks into 4 plates drifting apart; drag each back |
+
+### Thunderhead (rain)
+| Move | New |
+|---|---|
+| Lightning | **Lightning Rod:** after a charge-up the bolt hits the square your cursor is on; keep moving |
+| Downpour | Keep |
+| Flash Flood | Keep |
+| Thunder Roll | Keep |
+| Umbrella | **Hailstorm:** 8 hailstones fall one after another, each knocking out its letter unless you click it in flight |
+
+### Sir Squall (sky)
+| Move | New |
+|---|---|
+| Gale | Keep |
+| Twister | Stronger: a wind vane on screen shows the flipping direction; click it to lock |
+| Loop the Loop | Stronger: a biplane flies a loop and the board does a 3 s barrel roll with it |
+| Cloud Cover | **Cloud Cover:** click a cloud to pop it into rain |
+| Jet Stream | **Dogfight:** three drones circle the boss; each gives it a letter when it lands, so click them first |
+
+### Sphinx (desert)
+| Move | New |
+|---|---|
+| Riddle | **Riddle:** the Sphinx asks a riddle with 3 answers; a wrong or late click locks two words |
+| Sand Blast | **Scarab Swarm:** scarabs crawl across and carry off letters; click to crush them |
+| Mirage | **Twin Clues:** every clue shows two versions side by side, one a lie; click the true one |
+| Dune Shift | **Sand Wall:** a wall of sand sweeps the board in 3 s and buries what it passes for 4 s |
+| Scorpion Sting | Stronger: the scorpion crawls visibly over the board; click to crush it |
+
+### Ringmaster (carnival)
+| Move | New |
+|---|---|
+| Funhouse Mirror | **Carousel Row:** one row spins sideways; type only when your letter's square comes round, or click to stop it |
+| Confetti Cannon | **Balloon Bunch:** 8 balloons float up, each hiding a square; click to pop them, but one is a bomb |
+| Shell Game | **Shell Game:** three cups drop over three of your squares and shuffle; click the cup with your letter |
+| Cannonball | Keep |
+| Ringmaster's Call | Keep |
+
+### Glitch (arcade)
+| Move | New |
+|---|---|
+| Glitch | **Dead Pixels:** 6 squares go dead and spread to a neighbour every 2 s; click one to repair it |
+| Lag Spike | Keep |
+| Combo Breaker | **Idle Penalty:** the boss gains a letter every second you go without a right one |
+| Echo Bug | Keep |
+| Corrupted Font | **Beat Gate:** a metronome ticks for 10 s and only keys on the tick count |
+
+### Mega Unit X (robot)
+All five kept (Autocorrect renamed Over-Correct, to free the name for its ultimate).
+
+### Phantom Librarian (the user: Haunting and Haunted Clue were too lackluster, Flying Books can work)
+| Move | New |
+|---|---|
+| Haunting | **Ghost Hand:** a ghost trails your cursor for 8 s, and each letter you type lands in a neighbouring square with a pale copy where it went; click the ghost twice to banish it |
+| Lights Out | **Guttering Candle:** the page goes dark but for a candle at your cursor that gutters out every 3 s; click it to relight |
+| Possession | **Shifted Hand:** for 8 s each key types the next letter (A gives B), with a "+1" chip; finish a word to banish it |
+| Poltergeist | **Flying Books:** books swoop across the whole screen in curves, each knocking out the letters it passes over the board; click a book to catch it, and they get faster |
+| Torn Pages | **Scraps:** clues rip off the list and flutter down; drag each scrap back to its clue |
+
+### Magma Wyrm (volcano)
+| Move | New |
+|---|---|
+| Wyrm's Gaze | Keep |
+| Wildfire | Keep |
+| Pressure Build | **Lava Bomb:** a molten bomb arcs over the screen and lands after 2.5 s; click it in the air |
+| Wyrm Eggs | Keep |
+| Devour | Keep |
+
+### Void (space)
+| Move | New |
+|---|---|
+| Gravity Well | Keep |
+| Solar Flare | **Flare Burst:** three flares pop at random, each whiting out 3x3 squares for 5 s; click a flare while it charges to dim it |
+| Collapse | **Orbit Catch:** the pulled-out letters orbit a black hole; click each as it passes to put it back |
+| Warp Speed | Keep |
+| Event Horizon | Renamed **Vowel Void** (to free the name for its ultimate) |
+
+### Secret bosses (60 moves): mostly kept, they already have their own thing to do
+- **Change:** Giant Squirrel's Hoard Count (**Acorn Haul**: acorns fly toward the boss, click them in flight) and Shell Game (**Walnut Shuffle**, 3 shells swap over your squares), Overdrive's Signal Jam (**Tune the Dial**: drag a frequency slider to clear the static).
+- **Film first, then decide:** Giant Squirrel's Splinters and Overdrive's Overvolt.
+
+**Count:** 51 of the first 75 are changed or made stronger, 24 kept; 3 of the secret 60 are changed, 2 to be checked.
