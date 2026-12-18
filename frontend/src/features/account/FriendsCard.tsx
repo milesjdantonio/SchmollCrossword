@@ -3,7 +3,7 @@ import { type FormEvent, useLayoutEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { screen } from "../../legacy/screen";
 import { leaderboardPage } from "../leaderboard/LeaderboardPage";
-import { add, codes, type Friend, list, look, newCode, pretty, removeFriend, save, sync } from "./friends";
+import { add, codes, favourites, type Friend, list, look, newCode, pretty, removeFriend, save, sync, toggleFavourite } from "./friends";
 
 interface FriendsStore {
   /** Your own code ("" until the server has said). */
@@ -11,9 +11,13 @@ interface FriendsStore {
   friends: Friend[];
   problem: string;
   note: { text: string; bad?: boolean } | null;
+  /** The side panel is slid out. */
+  open: boolean;
+  /** Bumped when a favourite changes (they live outside React). */
+  stars: number;
 }
 
-const useFriends = create<FriendsStore>(() => ({ mine: "", friends: [], problem: "", note: null }));
+const useFriends = create<FriendsStore>(() => ({ mine: "", friends: [], problem: "", note: null, open: false, stars: 0 }));
 let render: ((node: React.ReactNode) => void) | null = null;
 let turn = 0;
 
@@ -39,7 +43,9 @@ async function draw(): Promise<void> {
   }
 }
 
-export const friends = { draw, codes, add, sync };
+const toggle = (open?: boolean) => useFriends.setState(s => ({ open: open ?? !s.open }));
+
+export const friends = { draw, codes, add, sync, toggle };
 
 /** Listens for a new name, and for an invite link when the page has loaded. */
 export function startFriends(): void {
@@ -69,16 +75,36 @@ export function startFriends(): void {
 }
 
 function FriendsCard() {
-  const { friends: shown, problem } = useFriends();
+  const { friends: shown, problem, open } = useFriends();
+  useFriends(s => s.stars);
+  const starred = new Set(favourites());
+  const sorted = [...shown].sort((a, b) => Number(starred.has(b.code)) - Number(starred.has(a.code)));
+  // the panel's own class (the page's CSS slides it), and Escape pulls it back
+  useLayoutEffect(() => { document.getElementById("friends-card")?.classList.toggle("open", open); }, [open]);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") toggle(false); };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, [open]);
   return (
     <>
-      <h2>Friends</h2>
-      <AddForm />
-      {problem ? <p className="name-note bad" role="alert">{problem}</p> : null}
-      {shown.length
-        ? <ul className="fr-list">{shown.map(f => <Row key={f.code} f={f} />)}</ul>
-        : <p className="fr-small">No friends added yet.</p>}
-      {shown.length ? <a className="btn" href="#leaderboard" onClick={() => leaderboardPage.want("friends")}>Friends Leaderboard</a> : null}
+      <button type="button" className="fr-tab" aria-expanded={open} aria-controls="fr-panel" onClick={() => { Sound.play("select"); toggle(); }}>
+        <span>Friends</span>
+      </button>
+      <div className="fr-panel" id="fr-panel" inert={!open}>
+        <div className="fr-head">
+          <h2>Friends</h2>
+          <button type="button" className="link-btn" onClick={() => toggle(false)}>Close</button>
+        </div>
+        <MyFriendCode />
+        <AddForm />
+        {problem ? <p className="name-note bad" role="alert">{problem}</p> : null}
+        {sorted.length
+          ? <ul className="fr-list">{sorted.map(f => <Row key={f.code} f={f} star={starred.has(f.code)} />)}</ul>
+          : <p className="fr-small">No friends added yet.</p>}
+        {sorted.length ? <a className="btn" href="#leaderboard" onClick={() => leaderboardPage.want("friends")}>Friends Leaderboard</a> : null}
+      </div>
     </>
   );
 }
@@ -168,7 +194,7 @@ function AddForm() {
 }
 
 async function renew() {
-  const ok = await U.ask({ title: "New Friend Code?", text: "Your old code and invite links stop working. People who added you stop seeing your scores until you send them the new one.", yes: "New Code", no: "Keep" });
+  const ok = await U.ask({ title: "New Friend Code?", text: "You get a new code. Friends who already added you keep seeing your scores, but nobody can add you with the old code or its invite links.", yes: "New Code", no: "Keep" });
   if (!ok) return;
   try {
     useFriends.setState({ mine: await newCode() });
@@ -187,7 +213,7 @@ async function remove(f: Friend) {
   void draw();
 }
 
-function Row({ f }: { f: Friend }) {
+function Row({ f, star }: { f: Friend; star: boolean }) {
   const name = f.name || pretty(f.code);
   const top = useRef<HTMLDivElement>(null);
   // the player's icon and banner, drawn by the leaderboard script
@@ -200,6 +226,10 @@ function Row({ f }: { f: Friend }) {
   return (
     <li className="fr-friend">
       <div className="fr-top" ref={top}>
+        <button type="button" className={"fr-star" + (star ? " on" : "")} aria-pressed={star} aria-label={(star ? "Unfavorite " : "Favorite ") + name} title={star ? "Favorite" : "Make Favorite"}
+          onClick={() => { toggleFavourite(f.code); Sound.play("select"); useFriends.setState(s => ({ stars: s.stars + 1 })); }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></svg>
+        </button>
         <button type="button" className="link-btn fr-remove" aria-label={"Remove " + name} onClick={() => void remove(f)}>Remove</button>
       </div>
       {f.days === 0 ? <p className="fr-small">No scores posted in the last 30 days.</p>

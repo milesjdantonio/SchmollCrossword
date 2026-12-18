@@ -68,6 +68,15 @@ function library(): Promise<void> {
 
 export const nameOf = (user: User): string => user.user_metadata?.full_name || user.user_metadata?.name || user.email || "Player";
 
+/** "First L." from the Google account's name, in the shape the leaderboard accepts ("" when it has no usable name). */
+export function suggestName(user: User | null): string {
+  const full = String(user?.user_metadata?.full_name || user?.user_metadata?.name || "").trim();
+  const parts = full.split(/\s+/).map(w => w.replace(/[^\p{L}'-]/gu, "")).filter(Boolean);
+  if (!parts.length) return "";
+  const text = parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1]![0]!.toUpperCase()}.` : parts[0]!;
+  return text.length <= 16 && /^\p{L}/u.test(text) ? text : parts[0]!.slice(0, 16);
+}
+
 /** The card in the top bar: your name (or your Google first name once signed in). */
 export function drawButton(): void {
   const button = document.getElementById("account-btn");
@@ -131,7 +140,7 @@ export async function signOut(): Promise<void> {
 
 export async function deleteAccount(): Promise<void> {
   if (!client || useAuth.getState().busy) return;
-  const sure = await U.ask({ title: "Delete Account?", text: "Your account and anything saved to it are removed. Progress saved in this browser stays. This can't be undone.", yes: "Delete", no: "Cancel" });
+  const sure = await U.ask({ title: "Delete Account?", text: "Your account, your leaderboard name and scores, and your friends list are removed. Progress saved in this browser stays. This can't be undone.", yes: "Delete", no: "Cancel" });
   if (!sure) return;
   useAuth.setState({ busy: true, problem: "" });
   const { error } = await client.rpc("delete_my_account"); // supabase/schema.sql
@@ -140,7 +149,13 @@ export async function deleteAccount(): Promise<void> {
     useAuth.setState({ problem: "The account couldn't be deleted. Email " + U.CONTACT + " and it will be." });
     return;
   }
+  // the leaderboard name and scores, the friend code and the friends list go with it
+  let leftOver = false;
+  try { await Leaderboard.eraseAll(); } catch { leftOver = true; }
+  for (const key of ["friends", "friendFavs", "friendRemovals"]) U.store.remove(key);
+  document.dispatchEvent(new CustomEvent("schmoll:name"));
   await signOut();
+  if (leftOver) useAuth.setState({ problem: "Your account was deleted, but your leaderboard name couldn't be removed. Use Remove My Name in the Privacy Notice, or email " + U.CONTACT + "." });
 }
 
 /**

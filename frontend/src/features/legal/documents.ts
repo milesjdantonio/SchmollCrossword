@@ -3,7 +3,7 @@
 // "Last updated" date. Until the new app ships, web/js/legal.js holds the same words (Legal.test.tsx compares them).
 import { createElement as h_, type ReactNode } from "react";
 
-const UPDATED = "December 8, 2026";
+const UPDATED = "December 17, 2026";
 const REPO = "https://github.com/milesjdantonio/SchmollCrossword";
 
 export type Open = (doc: string) => void;
@@ -62,12 +62,12 @@ export function documents(open: Open, forget: () => ReactNode): Record<"faq" | "
           p("You can remove all of it at any time:"),
           p(forget()),
           h("Friends (Optional)"),
-          p("Once you've set a name, your account page shows a friend code made from your random ID. The code can't be turned back into the ID, and it can't change or remove anything. Anyone you give it to can see your name, icon, banner and the scores you've posted, including when you're below the top 50. New Code on that card retires your code and its invite links; our server keeps a count of how many times you've done that next to your random ID, and Erase Leaderboard Data deletes it. The friends you add are listed only in your browser; their codes are sent to our server to look their scores up, and it doesn't keep them. When you remove a friend, our server keeps the two friend codes (yours and theirs) so their browser can take you off their list too; it deletes the record as soon as their browser has been told. Erase Leaderboard Data deletes any such record and gives you a new code, and the old one stops showing anything."),
+          p("Once you've set a name, your account page's Friends panel shows a friend code made from your random ID. The code can't be turned back into the ID, and it can't change or remove anything. Anyone you give it to can see your name, icon, banner and the scores you've posted, including when you're below the top 50. Cycling your code (the arrow button in the Friends panel) stops anyone adding you with the old one, while friends who already have it keep seeing you; our server keeps a count of how many times you've done that next to your random ID, and Erase Leaderboard Data deletes it. The friends you add are listed only in your browser; their codes are sent to our server to look their scores up, and it doesn't keep them. When you remove a friend, our server keeps the two friend codes (yours and theirs) so their browser can take you off their list too; it deletes the record as soon as their browser has been told. Erase Leaderboard Data deletes any such record and gives you a new code, and the old one stops showing anything."),
           h("Puzzles You Make (Optional)"),
           p("When you create a link in the Builder, we store the grid, answers, clues, title and the name you give (if any). Anyone with the link can see them, so don't put anything private in a puzzle. It's deleted after 90 days without being opened. You can delete it sooner from the Builder on the device that made it; Settings > Reset > Erase All Data deletes them too."),
           h("Signing In (Optional)"),
           p("You can sign in with Google. Sign-in is run by Supabase: Google tells it your name, email address and profile picture address, and it keeps them with an account ID. We use them only to know it's you. We never see your Google password. Your browser keeps the signed-in session in its own storage until you sign out or erase the site's data."),
-          p("Delete Account, on the sign-in page, removes the account and anything saved to it. Google and Supabase handle your data under their own privacy policies."),
+          p("Delete Account, on the sign-in page, removes the account and anything saved to it, along with your leaderboard name and scores and your friends list. Google and Supabase handle your data under their own privacy policies."),
           h("Report a Problem"),
           p("If you send a report, we store the kind of problem you picked, anything you typed, the puzzle and clue it's about, and which world you were in. No name or IP address is saved with it. Please don't include personal details in the message."),
           h("Server Logs and Limits"),

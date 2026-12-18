@@ -50,7 +50,7 @@ html[data-view="account"] .mascot { display: none; }
 .fr-cycle:hover:not(:disabled) { background: var(--surface-2); transform: rotate(60deg); }
 .fr-cycle:disabled { opacity: .45; cursor: default; }
 .fr-cycle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-#account-card .fr-mine { margin-top: 2px; }
+
 .fr-link { flex: 1; min-width: 0; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface-solid, #fff); color: var(--ink); font: 600 .85rem var(--font-body); }
 .fr-list { display: grid; gap: 10px; width: 100%; margin: 0; padding: 0; list-style: none; }
 .fr-friend { display: grid; gap: 8px; padding: 10px; border: 1.5px solid var(--line); border-radius: var(--radius-sm, 10px); text-align: left; }
@@ -77,3 +77,21 @@ html[data-view="account"] .mascot { display: none; }
 .si-check path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: si-draw .4s ease-out .55s forwards; }
 @keyframes si-draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .signed-in, .si-card { transition: none; } .si-check circle, .si-check path { animation: none; stroke-dashoffset: 0; } }
+
+/* the friends panel: slides out from the right edge of the account page */
+#friends-card.friends-card { position: fixed; top: 76px; right: 0; bottom: 0; z-index: 600; display: block; width: min(390px, 92vw); margin: 0; padding: 16px 16px 20px; border-radius: 18px 0 0 0; text-align: left;
+    transform: translateX(100%); transition: transform .35s cubic-bezier(.2, .9, .3, 1), box-shadow .35s; }
+#friends-card.friends-card.open { transform: none; box-shadow: -18px 0 50px rgba(0, 0, 0, .3); }
+.fr-panel { display: flex; flex-direction: column; align-items: stretch; gap: 14px; height: 100%; overflow-y: auto; padding-right: 2px; }
+.fr-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fr-head h2 { margin: 0; font: 700 calc(1.5rem * var(--head-scale, 1))/1.15 var(--font-head, var(--font-body)); }
+.fr-tab { position: absolute; top: 24px; left: -46px; width: 46px; padding: 16px 0; border: 1.5px solid var(--line); border-right: 0; border-radius: 14px 0 0 14px; background-color: #fff; background-image: linear-gradient(var(--surface), var(--surface)); color: var(--ink);
+    font: 800 .95rem var(--font-body); cursor: pointer; box-shadow: -6px 4px 18px rgba(0, 0, 0, .18); }
+.fr-tab span { display: block; writing-mode: vertical-rl; margin: 0 auto; letter-spacing: .04em; }
+.fr-tab:hover { background-image: linear-gradient(var(--surface-2), var(--surface-2)); }
+.fr-star { display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; transition: transform .2s, color .2s; }
+.fr-star svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.fr-star:hover { transform: scale(1.12); }
+.fr-star.on { color: #e8a317; }
+.fr-star.on svg { fill: currentColor; }
+@media (prefers-reduced-motion: reduce) { #friends-card.friends-card { transition: none; } }

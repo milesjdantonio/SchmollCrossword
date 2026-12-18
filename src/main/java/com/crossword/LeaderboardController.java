@@ -65,7 +65,8 @@ import jakarta.servlet.http.HttpServletRequest;
  * Friends: every player has a friend code. Adding a code shows that player's name, look and posted scores. The list
  * of codes is kept in the browser that added them; the server stores nothing about who follows whom.
  *   POST /api/friends        { player, date, codes }        -> your own code, and each friend's posted stats
- *   POST /api/friends/new-code { player }                  -> a new code for you; the old one stops working
+ *   POST /api/friends/new-code { player }                  -> a new code for you; friends who already have an old one keep seeing you,
+ *                                                            but nobody can add you with it any more
  *   POST /api/friends/board  { player, date, codes, span }  -> a board of just you and them ("today", "week", "puzzle")
  * A code is a signature of the player id made with the server's secret, so it can be shared safely: it can't be
  * turned back into the id (which is what posts, renames and removes scores). Its last letter is a check letter, so a
@@ -186,12 +187,13 @@ public class LeaderboardController {
         if (player == null || !PLAYER.matcher(player).matches()) throw bad("bad player id");
         if (!limiter.allow(person, nowMillis)) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too many requests, try again later");
         if (!Files.isDirectory(folder)) return 0;
-        dropRemovals(friendCode(player));                  // the removals they made or got go too
+        for (String own : everyCode(player)) dropRemovals(own);   // the removals they made or got go too
         if (turns().containsKey(player)) {                 // their count of new codes goes too
             Map<String, Integer> next = new LinkedHashMap<>(turns());
             next.remove(player);
             saveTurns(next);
             codes.remove(player);
+            everyCode.remove(player);
         }
         int removed = 0;
         List<Path> files;
@@ -579,11 +581,12 @@ public class LeaderboardController {
     static final int CODE_LENGTH = 8;                                          // seven from the signature and a check letter
     private final RateLimiter friendLooks = new RateLimiter(120, 3_600_000L, 100_000);
     private final Map<String, String> codes = new HashMap<>();                  // player id -> friend code
+    private final Map<String, Set<String>> everyCode = new HashMap<>();         // player id -> every code they have had, the current one included
 
     // What the website asks: who you are (optional), your date, your friends' codes, and for a board which one
     public record Ask(String player, String date, List<String> codes, String span) {}
     // a friend as their posted scores show them: today, the week so far, the days posted on and the run of days
-    public record Friend(String code, String name, String icon, String banner, int today, int week, int days, int streak) {}
+    public record Friend(String code, String name, String icon, String banner, int today, int week, int days, int streak, boolean retired) {}
     // gone: the codes of people who have removed you since you last asked (your browser drops them from its list too)
     public record Friends(String code, List<Friend> friends, List<String> gone) {}
 
@@ -600,33 +603,38 @@ public class LeaderboardController {
         Map<String, Integer> todays = new HashMap<>(), weeks = new HashMap<>();
         Map<String, Set<Integer>> posted = new HashMap<>();                  // code -> how many days back they posted
         Set<String> want = new HashSet<>(wanted);
+        Set<String> retired = new HashSet<>();                                   // asked for by a code its owner has since replaced
         LocalDate sunday = today.minusDays(today.getDayOfWeek().getValue() % 7);
         if (!want.isEmpty()) for (int back = 0; back <= KEEP_DAYS; back++) {
             LocalDate d = today.minusDays(back);
             for (Map.Entry<String, Row> e : ranking(d.toString()).byPlayer().entrySet()) {
-                String code = friendCode(e.getKey());
-                if (!want.contains(code)) continue;
-                Row r = e.getValue();
-                latest.putIfAbsent(code, r);
-                if (back == 0) todays.put(code, r.points());
-                if (!d.isBefore(sunday)) weeks.merge(code, r.points(), Integer::sum);
-                posted.computeIfAbsent(code, k -> new HashSet<>()).add(back);
+                for (String code : hits(e.getKey(), want)) {
+                    if (!code.equals(friendCode(e.getKey()))) retired.add(code);
+                    Row r = e.getValue();
+                    latest.putIfAbsent(code, r);
+                    if (back == 0) todays.put(code, r.points());
+                    if (!d.isBefore(sunday)) weeks.merge(code, r.points(), Integer::sum);
+                    posted.computeIfAbsent(code, k -> new HashSet<>()).add(back);
+                }
             }
         }
         // someone who has only posted the Puzzle of the Week still has a name
         if (!want.isEmpty()) for (int week = 0; week * 7 <= KEEP_DAYS; week++)
-            for (Map.Entry<String, Row> e : ranking(WEEK_FILE + sunday.minusWeeks(week)).byPlayer().entrySet()) {
-                String code = friendCode(e.getKey());
-                if (want.contains(code)) latest.putIfAbsent(code, e.getValue());
-            }
+            for (Map.Entry<String, Row> e : ranking(WEEK_FILE + sunday.minusWeeks(week)).byPlayer().entrySet())
+                for (String code : hits(e.getKey(), want)) {
+                    if (!code.equals(friendCode(e.getKey()))) retired.add(code);
+                    latest.putIfAbsent(code, e.getValue());
+                }
         List<Friend> list = new ArrayList<>();
         for (String code : wanted) {
             Row r = latest.get(code);
             list.add(new Friend(code, r == null ? "" : r.name(), r == null ? "" : r.icon(), r == null ? "" : r.banner(),
                     todays.getOrDefault(code, 0), weeks.getOrDefault(code, 0),
-                    posted.getOrDefault(code, Set.of()).size(), run(posted.getOrDefault(code, Set.of()))));
+                    posted.getOrDefault(code, Set.of()).size(), run(posted.getOrDefault(code, Set.of())), retired.contains(code)));
         }
-        return new Friends(mine == null ? "" : friendCode(mine), list, mine == null ? List.of() : settleRemovals(friendCode(mine), wanted));
+        List<String> gone = new ArrayList<>();
+        if (mine != null) for (String own : everyCode(mine)) for (String g : settleRemovals(own, wanted)) if (!gone.contains(g)) gone.add(g);
+        return new Friends(mine == null ? "" : friendCode(mine), list, gone);
     }
 
     @PostMapping(value = "/api/friends/board", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -645,7 +653,7 @@ public class LeaderboardController {
         Map<String, Row> all = span.equals("week") ? weekRows(today)
                 : ranking(span.equals("puzzle") ? WEEK_FILE + sunday : today.toString()).byPlayer();
         List<Map.Entry<String, Row>> ours = all.entrySet().stream()
-                .filter(e -> e.getKey().equals(mine) || want.contains(friendCode(e.getKey())))
+                .filter(e -> e.getKey().equals(mine) || !hits(e.getKey(), want).isEmpty())
                 .sorted((a, b) -> a.getValue().rank() - b.getValue().rank()).toList();
         List<Row> rows = new ArrayList<>();
         Row you = null;
@@ -696,14 +704,32 @@ public class LeaderboardController {
     synchronized String friendCode(String player) {
         String code = codes.get(player);
         if (code != null) return code;
-        int turn = turns().getOrDefault(player, 0);
-        String hex = sign("friend." + player + (turn == 0 ? "" : "." + turn));
-        StringBuilder b = new StringBuilder();
-        for (int i = 0; i < CODE_LENGTH - 1; i++) b.append(CODE_LETTERS.charAt(Integer.parseInt(hex.substring(i * 4, i * 4 + 4), 16) % CODE_LETTERS.length()));
-        code = b.append(checkLetter(b)).toString();
+        code = codeAt(player, turns().getOrDefault(player, 0));
         if (codes.size() > 20_000) codes.clear();
         codes.put(player, code);
         return code;
+    }
+    private String codeAt(String player, int turn) {
+        String hex = sign("friend." + player + (turn == 0 ? "" : "." + turn));
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < CODE_LENGTH - 1; i++) b.append(CODE_LETTERS.charAt(Integer.parseInt(hex.substring(i * 4, i * 4 + 4), 16) % CODE_LETTERS.length()));
+        return b.append(checkLetter(b)).toString();
+    }
+    // every code this player has had: friends who already added an older one keep seeing them (a new code only stops new adds)
+    synchronized Set<String> everyCode(String player) {
+        Set<String> all = everyCode.get(player);
+        if (all != null) return all;
+        all = new LinkedHashSet<>();
+        for (int turn = 0; turn <= turns().getOrDefault(player, 0); turn++) all.add(codeAt(player, turn));
+        if (everyCode.size() > 20_000) everyCode.clear();
+        everyCode.put(player, all);
+        return all;
+    }
+    // which of the wanted codes belong to this player (a current code, or one they have replaced)
+    private List<String> hits(String player, Set<String> want) {
+        List<String> out = new ArrayList<>();
+        for (String code : everyCode(player)) if (want.contains(code)) out.add(code);
+        return out;
     }
 
     // ---- a new code ----
@@ -721,6 +747,7 @@ public class LeaderboardController {
         next.merge(player, 1, Integer::sum);
         saveTurns(next);
         codes.remove(player);
+        everyCode.remove(player);
         return friendCode(player);
     }
 
@@ -773,7 +800,7 @@ public class LeaderboardController {
         if (other == null) throw bad("That isn't a friend code. Check the letters and try again.");
         if (!limiter.allow(person, nowMillis)) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too many requests, try again later");
         String mine = friendCode(player);
-        if (mine.equals(other)) return;
+        if (everyCode(player).contains(other)) return;
         Map<String, Set<String>> next = copyRemovals();
         if (!next.computeIfAbsent(other, k -> new LinkedHashSet<>()).add(mine)) return;
         if (next.values().stream().mapToInt(Set::size).sum() > REMOVALS_MAX) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "try again later");

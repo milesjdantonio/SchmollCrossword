@@ -12,6 +12,8 @@ export interface Friend {
   week?: number;
   days?: number;
   streak?: number;
+  /** The code is one its owner has since replaced: friends who have it keep seeing them, but it can't add anyone new. */
+  retired?: boolean;
 }
 
 export const tidy = (typed: string): string => String(typed || "").replace(/[\s-]/g, "").toUpperCase();
@@ -24,6 +26,17 @@ export function list(): Friend[] {
     : [];
 }
 export const codes = (): string[] => list().map(f => f.code);
+
+/** Friends you've starred; they come first in the list. Kept in this browser only. */
+export function favourites(): string[] {
+  const saved = U.store.get<unknown>("friendFavs", []);
+  return Array.isArray(saved) ? saved.filter((c): c is string => typeof c === "string" && /^[A-Z2-9]{8}$/.test(c)) : [];
+}
+export function toggleFavourite(code: string): boolean {
+  const now = favourites(), on = !now.includes(code);
+  U.store.set("friendFavs", on ? [...now, code] : now.filter(c => c !== code));
+  return on;
+}
 export const save = (friends: Friend[]): void => { U.store.set("friends", friends); };
 
 /** People removed here that the server hasn't been told about yet; it tells each of them on their next visit. */
@@ -45,6 +58,7 @@ export async function tell(): Promise<void> {
 /** Takes someone off the list and has the server take you off theirs. */
 export function removeFriend(code: string): void {
   save(list().filter(f => f.code !== code));
+  U.store.set("friendFavs", favourites().filter(c => c !== code));
   U.store.set("friendRemovals", [...new Set([...pending(), code])]);
   void tell();
 }
@@ -97,6 +111,7 @@ export async function add(typed: string): Promise<string> {
   if (list().length >= MAX_FRIENDS) throw new Error(`You can add up to ${MAX_FRIENDS} friends.`);
   const said = await look([code]);
   if (said.code === code) throw new Error("That's your own code.");
+  if (said.friends?.[0]?.retired) throw new Error("That code is out of date. Ask them for their new one.");
   U.store.set("friendRemovals", pending().filter(c => c !== code));
   const name = said.friends?.[0]?.name ?? "";
   save([...list().filter(f => f.code !== code), { code, name }]);

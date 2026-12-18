@@ -144,6 +144,23 @@ class LeaderboardControllerTest {
         assertTrue(restarted.friends(ask(B, null, a), "1.1.1.1", DAY, 0).gone().isEmpty());
     }
 
+    // A new code only stops new adds: friends who already have an older one keep seeing the scores
+    @Test
+    void aNewCodeKeepsExistingFriends() throws Exception {
+        Files.createDirectories(folder);
+        Files.writeString(folder.resolve("2026-10-09.tsv"), "1\t" + B + "\tAnn\t\thard\t300\t90\n");
+        LeaderboardController lb = make(folder);
+        String old = lb.friendCode(B);
+        String fresh = lb.newCode(B, "1.1.1.1", 0);
+        var seen = lb.friends(ask(A, null, old, fresh), "1.1.1.1", DAY, 0).friends();
+        assertEquals(300, seen.get(0).today());                                            // the old code still shows them
+        assertTrue(seen.get(0).retired());                                                 // but it can't be used to add them
+        assertEquals(300, seen.get(1).today());
+        assertFalse(seen.get(1).retired());
+        assertEquals(1, lb.friendsBoard(ask(A, "today", old), "1.1.1.1", DAY, 0).top().stream().filter(r -> r.name().equals("Ann")).count());
+        assertEquals(300, make(folder).friends(ask(A, null, old), "1.1.1.1", DAY, 0).friends().get(0).today());   // after a restart too
+    }
+
     // A friend shows their posted scores, and the friends board places just you and them among yourselves
     @Test
     void friendsAndTheirBoard() throws Exception {

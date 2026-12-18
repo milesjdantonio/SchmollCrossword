@@ -56,7 +56,7 @@ describe("the account page", () => {
     expect($(".google-btn").getAttribute("disabled")).not.toBeNull();
     expect($("#account-card").textContent).toContain("Sign-in isn't set up yet.");
     expect($(".look-card").children).toHaveLength(3);
-    expect($("#account-card").textContent).toContain("Save a name above");
+    expect($("#friends-card").textContent).toContain("Save a name above");
 
     await act(async () => {
       fireEvent.change($("#account-name"), { target: { value: "Miles D" } });
@@ -95,13 +95,22 @@ describe("the sign-in screen", () => {
   });
 });
 
+describe("a retired code", () => {
+  it("can't add a new friend", async () => {
+    const real = globalThis.fetch;
+    vi.stubGlobal("fetch", async () => ({ ok: true, json: async () => ({ code: "MMMMMMMM", friends: [{ code: "ZZZZ2222", name: "Bo", retired: true }] }) }));
+    await expect(add("zzzz-2222")).rejects.toThrow("out of date");
+    vi.stubGlobal("fetch", real);
+  });
+});
+
 describe("the friend code on the account page", () => {
   it("has a button for a new code", async () => {
     // the page from the test above is still there (its renderer is bound to those elements)
     document.body.insertAdjacentHTML("beforeend", "");
     name = "Miles D";
     await act(async () => { await account.show(); await new Promise(r => setTimeout(r, 20)); });
-    expect($("#account-card .fr-code").textContent).toBe("MMMM-MMMM");
-    expect($("#account-card .fr-cycle").getAttribute("aria-label")).toBe("New Friend Code");
+    expect($("#friends-card .fr-code").textContent).toBe("MMMM-MMMM");
+    expect($("#friends-card .fr-cycle").getAttribute("aria-label")).toBe("New Friend Code");
   });
 });

@@ -759,7 +759,7 @@ const HowTo = (() => {
             }
         },
         {
-            title: "Friends", len: 14500, text: "Your account page has your friend code and an invite link, and shows what your friends have posted. Leaderboard > Friends Leaderboard ranks just you and them. After a daily, Challenge a Friend sends a link to the same puzzle: fewer reveals wins, then fewer checks, then the faster time.",
+            title: "Friends", len: 14500, text: "The Friends tab on your account page slides out your friend code and an invite link, lets you add friends and star favorites, and shows what they've posted. Leaderboard > Friends Leaderboard ranks just you and them. After a daily, Challenge a Friend sends a link to the same puzzle: fewer reveals wins, then fewer checks, then the faster time.",
             async demo(s) {
                 const code = s.add("ht-code", { x: 150, y: 46, w: 340 });
                 const copy = U.el("button", { type: "button", class: "ht-btn", text: "Copy Invite Link", tabindex: "-1" });
@@ -768,7 +768,7 @@ const HowTo = (() => {
                 const box = s.add("ht-input", { text: "" }, form), add = s.add("ht-post", { tag: "button", text: "Add", attrs: { type: "button", tabindex: "-1" } }, form);
                 box.dataset.ph = "A friend's code";
                 s.cursor.show(560, 320);
-                s.sub("Your account page has your friend code");
+                s.sub("The Friends tab has your friend code");
                 await s.wait(700);
                 await s.cursor.click(copy);
                 copy.textContent = "Link Copied";
