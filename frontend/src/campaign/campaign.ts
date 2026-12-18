@@ -5100,6 +5100,8 @@ export function startCampaign() {
             if (!f.mirage || f.mirage.entry !== e) f.mirage = { entry: e, text: U.pick(items.filter(x => x !== e)).clue };
             bar.textContent = f.mirage.text;
         } else if (savedClues && list[i]) bar.textContent = list[i].textContent;
+        const row = document.getElementById("clue-bar");
+        if (row) row.classList.toggle("lib-torn", !!(m.scraps > 0 && f && f.torn && f.torn.has(i)));
     }
     const CLUE_TRICKS = ["hoot", "riddle", "clueswap", "scraps", "nibble"];
     const AREA_FX = ["autocorrect", "lasers", "gaze", "powerdrain", "wings", "holylight", "ascend", "decree", "penance", "crumple", "whirl", "mirror", "static", "lights", "confetti", "downpour", "gravity", "sticky", "sandblast", "taunt",
@@ -6196,6 +6198,7 @@ export function startCampaign() {
         };
         lib.raf = requestAnimationFrame(step);
     }
+    const libBarClear = () => { const bar = document.getElementById("clue-bar"); if (bar) bar.classList.remove("lib-torn", "lib-drop"); };
     function libClear() {
         if (lib.raf) cancelAnimationFrame(lib.raf);
         lib.raf = 0;
@@ -6205,6 +6208,7 @@ export function startCampaign() {
         if (lib.trail) { lib.trail.remove(); lib.trail = null; }
         lib.lasso = null;
         root.classList.remove("lib-lasso", "lib-swipe", "lib-drag");
+        libBarClear();
         if (lib.layer) { lib.layer.remove(); lib.layer = null; }
         const area = boardArea();
         if (area) setVar(area, "--lr", "34px");
@@ -6535,26 +6539,40 @@ export function startCampaign() {
             s.drag = true; s.dx = e.clientX - s.x; s.dy = e.clientY - s.y;
             try { el.setPointerCapture(e.pointerId); } catch (err) { /* a made-up pointer */ }
             el.classList.add("held"); root.classList.add("lib-drag");
+            libBarHint(true, s);
             Sound.tone({ f: 900, f2: 1300, d: 0.06, v: 0.04, type: "sine", boss: true });
+            // the window follows the pointer, so letting go always lands (a captured pointer can be lost)
+            window.addEventListener("pointermove", move);
+            window.addEventListener("pointerup", drop);
+            window.addEventListener("pointercancel", drop);
         });
-        el.addEventListener("pointermove", e => { if (s.drag) { s.x = e.clientX - s.dx; s.y = e.clientY - s.dy; libPlaceScrap(s); } });
+        const move = e => { if (s.drag) { s.x = e.clientX - s.dx; s.y = e.clientY - s.dy; libPlaceScrap(s); } };
         const drop = e => {
+            window.removeEventListener("pointermove", move);
+            window.removeEventListener("pointerup", drop);
+            window.removeEventListener("pointercancel", drop);
             if (!s.drag) return;
             s.drag = false; el.classList.remove("held"); root.classList.remove("lib-drag");
+            libBarHint(false, s);
             if (e.type !== "pointerup") return;
             el.style.pointerEvents = "none";
-            const under = document.elementsFromPoint(e.clientX, e.clientY).find(n => n.closest && n.closest(".clues li"));
+            const hit = document.elementsFromPoint(e.clientX, e.clientY);
             el.style.pointerEvents = "";
-            const li = under ? under.closest(".clues li") : null, items = [...document.querySelectorAll(".clues li")], at = li ? items.indexOf(li) : -1;
-            if (at === s.idx) libMend(s);
+            const under = hit.find(n => n.closest && n.closest(".clues li")), onBar = hit.some(n => n.closest && n.closest(".clue-bar-row"));
+            const li = under ? under.closest(".clues li") : null, items = [...document.querySelectorAll(".clues li")], at = li ? items.indexOf(li) : onBar ? libBarIndex() : -1;
+            if (at === s.idx) libMend(s, onBar && !li);
             else if (at >= 0) { U.restart(el, "shake"); Sound.tone({ f: 200, f2: 150, d: 0.15, v: 0.05, type: "square", boss: true }); }
         };
-        el.addEventListener("pointerup", drop);
-        el.addEventListener("pointercancel", drop);
         el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); libMend(s); } });
     }
+    // the upper clue bar takes a scrap too, when the clue showing there is the scrap's own
+    const libBarIndex = () => { const e = currentMyEntry(); return e ? [...Game.state.clueItems.keys()].indexOf(e) : -1; };
+    function libBarHint(on, s) {
+        const bar = document.getElementById("clue-bar");
+        if (bar) bar.classList.toggle("lib-drop", !!on && libBarIndex() === s.idx);
+    }
     const libPlaceScrap = s => { s.el.style.transform = `translate(${s.x - 70}px, ${s.y - 22}px) rotate(${s.drag ? 0 : Math.sin(s.t * 1.6) * 8}deg)`; };
-    function libMend(s) {
+    function libMend(s, viaBar = false) {
         const f = lib.f;
         if (!f || !f.torn || !f.torn.has(s.idx)) return;
         f.torn.delete(s.idx);
@@ -6564,6 +6582,8 @@ export function startCampaign() {
         setTimeout(() => s.el.remove(), 360);
         const li = document.querySelectorAll(".clues li")[s.idx];
         if (li) Powers.aura(li, ["✨"], "pop", 4, 500);
+        const bar = document.getElementById("clue-bar");
+        if (bar && (viaBar || libBarIndex() === s.idx)) Powers.aura(bar, ["✨"], "pop", 4, 500);
         Sound.tone({ f: 800, f2: 1500, d: 0.16, v: 0.05, type: "triangle", boss: true });
         rewriteClues();
         if (!f.torn.size) { f.me.scraps = 0; floatText("Pages mended 📜"); bossStun(1.5); }
@@ -6607,7 +6627,7 @@ export function startCampaign() {
             }
         }
         if (lib.scraps.length) {
-            if (!(f.me.scraps > 0)) { lib.scraps.forEach(s => s.el.remove()); lib.scraps.length = 0; root.classList.remove("lib-drag"); f.torn = null; }
+            if (!(f.me.scraps > 0)) { lib.scraps.forEach(s => s.el.remove()); lib.scraps.length = 0; root.classList.remove("lib-drag"); f.torn = null; libBarClear(); }
             else lib.scraps.forEach(s => libScrapFrame(s, dt));
         }
     }
