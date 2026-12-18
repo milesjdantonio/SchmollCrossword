@@ -35,7 +35,7 @@ class AdminControllerTest {
     private HealthReport health(Path folder) {
         DailyMaker maker = new DailyMaker(folder.resolve("daily"), 2, 10, (date, kind) -> {});
         return new HealthReport(maker, new ReportController(folder.resolve("reports.jsonl"), KEY),
-                new LeaderboardController(folder.resolve("leaderboard"), KEY));
+                new LeaderboardController(folder.resolve("leaderboard"), KEY), folder.resolve("player-history.tsv"));
     }
 
     @Test
@@ -71,6 +71,33 @@ class AdminControllerTest {
         assertTrue(text.contains("Dailies ready"), text);
         assertTrue(text.contains("API key set"), text);
         assertFalse(text.contains(KEY), "never the admin key");
+    }
+
+    @Test
+    void playersOverTimeAreCountedAndKeptAsNumbers(@TempDir Path folder) throws IOException {
+        Path board = folder.resolve("leaderboard");
+        Files.createDirectories(board);
+        String a = "aaaaaaaaaaaaaaaa", b = "bbbbbbbbbbbbbbbb";
+        Files.writeString(board.resolve("2031-03-08.tsv"),
+                "1\t" + a + "\tAda L.\t\teasy\t200\t90\t\t\n" + "2\t" + a + "\tAda L.\t\tmedium\t250\t120\t\t\n" + "3\t" + b + "\tBo K.\t\teasy\t180\t80\t\t\n");
+        AdminController admin = new AdminController(KEY, health(folder));
+        @SuppressWarnings("unchecked") List<LeaderboardController.DayCount> days = (List<LeaderboardController.DayCount>) health(folder).history(day, 4);
+        assertEquals(4, days.size(), "every day in the range, even with nobody");
+        LeaderboardController.DayCount d = days.get(1);
+        assertEquals("2031-03-08", d.date());
+        assertEquals(2, d.players());
+        assertEquals(3, d.solves());
+        assertEquals(630, d.points());
+        assertEquals(2, d.kinds().get("easy"));
+        assertEquals(1, d.kinds().get("medium"));
+        assertEquals(0, days.get(3).players());
+        // the finished day is saved, so it outlives the leaderboard's own files
+        Files.delete(board.resolve("2031-03-08.tsv"));
+        assertEquals(2, health(folder).history(day, 4).get(1).players());
+        assertThrows(ResponseStatusException.class, () -> admin.history(null, 30));
+        assertEquals(30, ((List<?>) admin.history(KEY, 30).get("days")).size());
+        String saved = Files.readString(folder.resolve("player-history.tsv"));
+        assertFalse(saved.contains("Ada") || saved.contains(a), "numbers only: no names or ids");
     }
 
     @Test

@@ -542,6 +542,34 @@ public class LeaderboardController {
         return r;
     }
 
+    // One day's counts for the admin charts: how many players posted, how many dailies they solved between them, their
+    // points added up, and the solves of each kind of daily. Numbers only: no names or ids.
+    public record DayCount(String date, int players, int solves, int points, Map<String, Integer> kinds) {}
+
+    // Every day with a file, oldest first
+    synchronized List<DayCount> history() throws IOException {
+        List<String> dates = new ArrayList<>();
+        if (Files.isDirectory(folder)) {
+            try (var list = Files.list(folder)) {
+                list.map(f -> f.getFileName().toString()).filter(n -> n.matches("\\d{4}-\\d{2}-\\d{2}\\.tsv"))
+                        .map(n -> n.replace(".tsv", "")).sorted().forEach(dates::add);
+            }
+        }
+        List<DayCount> out = new ArrayList<>();
+        for (String date : dates) {
+            List<Row> rows = ranking(date).rows();
+            Map<String, Integer> kinds = new LinkedHashMap<>();
+            for (String k : DAILIES) kinds.put(k, 0);
+            int solves = 0, points = 0;
+            for (Row r : rows) {
+                points += r.points();
+                for (String k : r.dailies()) { solves++; kinds.merge(k, 1, Integer::sum); }
+            }
+            out.add(new DayCount(date, rows.size(), solves, points, kinds));
+        }
+        return out;
+    }
+
     // The week so far, Sunday to the given day: each player's day totals added up (ties: whoever played first).
     // A row's "dailies" lists every daily they posted that week; names and looks are their latest.
     // The board's date is the week's Sunday.

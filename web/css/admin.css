@@ -112,3 +112,36 @@ button:disabled { opacity: .55; cursor: default; }
 .kind.offensive { color: var(--danger); }
 .clue { margin: 6px 0 0; font-style: italic; }
 .msg { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.head-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.head-tools .note { margin: 0; font-size: 13px; }
+label.inline input[type="checkbox"] { width: auto; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.seg button { margin: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); padding: 6px 12px; min-height: 34px; font-weight: 500; font-size: 13px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent); color: var(--on-fill); }
+.tiles.small { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); margin-bottom: 8px; }
+.tiles.small .v { font-size: 18px; }
+.readout { min-height: 1.5em; margin: 4px 0 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart { width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart.short svg { max-height: 190px; }
+.chart text { fill: var(--muted); font: 11px system-ui, sans-serif; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .line { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.chart .area { fill: var(--accent); opacity: .16; }
+.chart .dot { fill: var(--accent); }
+.chart .hot { fill: transparent; }
+.chart .hot:hover, .chart .hot:focus { fill: var(--accent); opacity: .12; outline: none; }
+.chart .today { stroke: var(--accent); stroke-dasharray: 3 3; }
+.chart .bar { opacity: .95; }
+.legend, .chips { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.chips { margin: 0 0 8px; }
+.chips span { background: var(--chip); color: var(--ink); border-radius: 99px; padding: 2px 10px; font-weight: 600; }
+.table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table th, .table td { text-align: right; padding: 6px 4px; border-top: 1px solid var(--line); font-size: 14px; }
+.table th:first-child, .table td:first-child { text-align: left; overflow-wrap: anywhere; }
+.table thead th { border-top: 0; color: var(--muted); font-weight: 600; font-size: 13px; }
+.bar-meter { height: 8px; border-radius: 5px; background: var(--line); margin-top: 6px; overflow: hidden; }
+.bar-meter i { display: block; height: 100%; background: var(--accent); }
