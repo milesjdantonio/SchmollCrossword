@@ -8132,7 +8132,7 @@ export function startCampaign() {
                         if (ca && cb) { ca.pos = b; cb.pos = a; }
                         Sound.tone({ f: 260 + step * 30, f2: 200, d: 0.08, v: 0.05, type: "square", boss: true });
                         step++;
-                        if (step >= order.length) { state = "pick"; t = pickT; say("Pick the cup with the ball!", false); }
+                        if (step >= order.length) { state = "pick"; t = pickT; say("Pick the cup with the ball!", true); }
                         else { pair = order[step]; t = swapT; k = 0; }
                     }
                 } else if (state === "pick" && t <= 0) { say("Too slow!", false); end(false); }
