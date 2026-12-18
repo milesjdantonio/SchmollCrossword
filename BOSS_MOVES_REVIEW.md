@@ -239,11 +239,12 @@ incantation is Captcha, and the user has reserved typing a code for Glitch's ult
 
 | Move | What happens | What you do |
 |---|---|---|
-| Haunting | 3 ghosts drift over the board and each bites a letter every few seconds | **Draw a loop** round a ghost to bind it (a bound ghost stuns the boss if all are gone) |
-| Lights Out | the page goes dark but for your square | **Hold** the candle (its button, or Shift) to see everything; it burns out in about 2.6 s and recharges; finishing a word refuels it |
-| Séance | the spirit knocks a pattern on four candles | **Play it back** (memory); a miss costs 2 right letters and replays, a second miss or time up costs 3 |
+| Haunted Word | a ghost takes one of your words (violet, jittering) and shuffles the letters you've put in it every ~1.2 s, never into a finished word | **Type it right in order**, first letter to last, with no wrong letter: the run is counted in keystrokes. A slip starts you over and costs a right letter elsewhere. Done: the word is set right and the boss is stunned 2 s. Time out: the word is wiped and goes dark for 10 s |
+| Banshee | she sweeps three passes along winding paths she shows first (pass 2 and 3 appear only just before they run) and wipes every letter she crosses | **Drag** one of three salt piles from the shaker under the board onto a path square: she turns back at the pile. All three turned away stuns the boss 2 s |
+| Graveyard | a stone grows on every right letter you type (and the ghost adds one every ~2.4 s), freezing nothing but slowing your hands 90 ms per stone (up to 720) | **Finish words**: a finished word's stones crumble. Clear 3 words and the boss is stunned 1.5 s. Stones only grow on right letters, so no word can be locked wrong |
 | Poltergeist | 7 books fly across the screen in curves, each knocks out up to 3 letters it crosses | **Swipe** the pointer through a book to catch it |
-| Torn Pages | 5 clues rip off the list (the clue bar too) and flutter | **Drag** each scrap back onto its clue |
+| Torn Pages | 5 clues rip off the list (the clue bar too) and flutter | **Drag** each scrap back onto its clue, in the list or onto the upper clue bar (it pulses gold when the scrap matches the clue showing there) |
 
-Counters on the old ones: Haunting no longer paints fake letters, Possession's lying clue and Poltergeist's thrown word are gone.
-Kind keys: haunting, lights, seance, books, scraps (the last three are new; the old fakeclue, wordthief and oneword are removed everywhere).
+The user's round 2 (2026-12-18): "remove lights out, haunting and séance, then add these three": the three above replace the first Librarian
+trio. Lights Out and Séance are gone everywhere (kind keys `lights`, `seance`); the Haunted Word keeps the kind key `haunting`.
+Kind keys now: haunting, banshee, graveyard, books, scraps (the old fakeclue, wordthief, oneword, lights and seance are removed everywhere).

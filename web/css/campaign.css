@@ -1385,8 +1385,6 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
     background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .5) 0 1px, rgba(0, 0, 0, .5) 1px 3px), repeating-linear-gradient(90deg, rgba(120, 120, 120, .4) 0 2px, transparent 2px 5px);
     animation: fx-static .12s steps(2) infinite; }
 @keyframes fx-static { 50% { background-position: 3px 5px, 7px 0; opacity: .7; } }
-.board-area.fx-lights .board-wrap::after { content: ""; position: absolute; inset: -8px; z-index: 5; pointer-events: none; border-radius: 12px;
-    background: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), transparent 0 var(--lr, 46px), rgba(5, 4, 12, .96) calc(var(--lr, 46px) + 36px)); }
 .board-area.fx-confetti .board-wrap { filter: saturate(1.3); }
 .board-area.fx-downpour .board-wrap::after { content: ""; position: absolute; inset: -6px; z-index: 5; pointer-events: none; border-radius: 12px;
     background: repeating-linear-gradient(104deg, transparent 0 14px, rgba(90, 140, 220, .5) 14px 16px); background-size: 40px 120px; animation: fx-rain .35s linear infinite; }
@@ -2386,56 +2384,62 @@ html.motion-off .mode-pick, html[data-motion="still"] .mode-pick { transition: n
 @media (prefers-reduced-motion: reduce) { .mode-pick, .mode-card { transition: none; } }
 
 /* ---- the Phantom Librarian's moves (js/campaign.js, "The Phantom Librarian's moves") ---- */
-@property --lr { syntax: "<length>"; inherits: true; initial-value: 34px; }
-.board-area.fx-lights { transition: --lr .25s ease-out; }
 .lib-layer { position: fixed; inset: 0; z-index: 9440; pointer-events: none; overflow: hidden; }
 .lib-layer[hidden] { display: none; }
-html.lib-lasso #puzzle, html.lib-swipe #puzzle, html.lib-drag #puzzle { touch-action: none; }
-html.lib-lasso #board, html.lib-lasso .board-area { user-select: none; -webkit-user-select: none; }
+html.lib-swipe #puzzle, html.lib-drag #puzzle { touch-action: none; }
 html.lib-drag .clues li { outline: 2px dashed rgba(255, 224, 102, .55); outline-offset: -2px; }
 @keyframes lib-pop { from { scale: .6; opacity: 0; } }
-/* Haunting */
-.lib-ghost { position: absolute; left: 0; top: 0; width: 64px; height: 84px; will-change: transform; filter: drop-shadow(0 0 14px rgba(190, 170, 255, .9)); }
-.lib-ghost svg { width: 100%; height: 100%; display: block; overflow: visible; transform-origin: 50% 90%; animation: lib-sway 1.6s ease-in-out infinite alternate; }
-@keyframes lib-sway { from { transform: skewX(-4deg); } to { transform: skewX(4deg) scaleY(1.04); } }
-.lib-ghost.chewing svg { animation: lib-chew .16s linear infinite; }
-@keyframes lib-chew { 50% { transform: scale(1.12, .9); } }
-.lib-ghost.bound { animation: lib-bound .5s ease-in forwards; }
-@keyframes lib-bound { to { opacity: 0; scale: .2; rotate: 200deg; } }
-.lib-trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.lib-trail polyline { fill: none; stroke: #fff6c8; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 14px #ffb02e); }
-.lib-trail.fade { transition: opacity .5s; opacity: 0; }
-/* Lights Out */
-.lib-candle { position: absolute; left: 0; top: 0; width: 76px; height: 76px; padding: 0; border: 0; border-radius: 50%; color: #ffb02e; cursor: pointer; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform;
-    background: conic-gradient(#ffd23f var(--fuel, 100%), rgba(43, 34, 51, .55) 0); box-shadow: 0 4px 14px rgba(0, 0, 0, .45); animation: lib-pop .35s cubic-bezier(.2, 1.5, .4, 1); }
-.lib-candle::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #2b2233; }
-.lib-candle svg { position: relative; width: 56%; height: 76%; margin: 12% auto 0; display: block; }
-.lib-candle span { position: absolute; left: 50%; top: 100%; translate: -50% 3px; white-space: nowrap; padding: 2px 9px; border-radius: 999px; background: #2b2233; color: #ffe066; font: 900 .68rem var(--font-body); pointer-events: none; }
-.lib-fire { transform-origin: 20px 28px; animation: lib-flicker .5s ease-in-out infinite alternate; }
-@keyframes lib-flicker { to { transform: scale(1.12, .94) skewX(5deg); } }
-.lib-candle:not(.lit) .lib-fire { opacity: .3; }
-.lib-candle.lit { box-shadow: 0 0 26px 8px rgba(255, 190, 70, .7); }
-.lib-candle.out .lib-fire { opacity: 0; }
-.lib-candle.low { animation: lib-low .25s linear infinite; }
-@keyframes lib-low { 50% { translate: 2px 0; } }
-/* Séance */
-.lib-seance { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 16px; border-radius: 999px; background: linear-gradient(#3a2750, #241633); border: 3px solid #2b2233;
-    box-shadow: 0 0 0 2px #ffd23f inset, 0 8px 22px rgba(0, 0, 0, .45); pointer-events: auto; will-change: transform; animation: lib-pop .4s cubic-bezier(.2, 1.5, .4, 1); }
-.ls-say { min-width: 5.4em; text-align: center; color: #ffe066; font: 900 .85rem var(--font-body); }
-.ls-pads { display: flex; gap: 8px; }
-.ls-pad { width: 50px; height: 68px; padding: 6px 8px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .08); cursor: default; touch-action: manipulation; transition: background .1s, translate .1s, scale .1s; }
-.lib-seance.go .ls-pad { cursor: pointer; }
-.ls-pad svg { width: 100%; height: 100%; display: block; }
-.ls-pad .lib-fire { opacity: .25; animation: none; }
-.ls-pad.flare { background: rgba(255, 255, 255, .28); translate: 0 -4px; scale: 1.08; }
-.ls-pad.flare .lib-fire { opacity: 1; filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 16px currentColor); }
-.ls-again { width: 32px; height: 32px; padding: 0; border: 2px solid #ffd23f; border-radius: 50%; background: transparent; color: #ffd23f; font: 900 1rem/1 var(--font-body); cursor: pointer; }
-.lib-seance:not(.go) .ls-again { visibility: hidden; }
-.lib-seance.wrong { animation: lib-wrong .3s; }
+/* Haunted Word */
+.cell.lib-haunted { position: relative; animation: lib-jit .17s linear infinite; }
+@keyframes lib-jit { 25% { transform: translate(-2px, 1px) rotate(-2deg); } 50% { transform: translate(2px, -1px) rotate(2deg); } 75% { transform: translate(-1px, -2px) rotate(-1deg); } }
+.cell.lib-haunted::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: rgba(150, 100, 255, .38); box-shadow: inset 0 0 0 2px rgba(220, 200, 255, .8); animation: lib-haunt-pulse .9s ease-in-out infinite; }
+@keyframes lib-haunt-pulse { 50% { opacity: .35; } }
+.cell.lib-blacked { position: relative; }
+.cell.lib-blacked::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: #0b0713; box-shadow: inset 0 0 0 2px #3a2750; }
+.lib-haunt { position: absolute; left: 0; top: 0; width: 220px; padding: 7px 12px 9px; border-radius: 14px; background: linear-gradient(#3a2750, #241633); border: 3px solid #2b2233; box-shadow: 0 0 0 2px #b88cff inset, 0 8px 22px rgba(0, 0, 0, .45);
+    color: #efe6ff; font: 800 .74rem/1.2 var(--font-body); will-change: transform; animation: lib-pop .35s cubic-bezier(.2, 1.5, .4, 1); }
+.lib-haunt b { display: block; color: #ffe066; font-size: .82rem; }
+.lh-pips { display: flex; gap: 4px; margin: 4px 0 3px; }
+.lh-pips s { flex: 1; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .18); }
+.lh-pips s.on { background: #7be36b; box-shadow: 0 0 8px #7be36b; }
+.lh-time { display: block; height: 5px; margin-top: 5px; border-radius: 3px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.lh-time u { display: block; height: 100%; background: #ffd23f; transform-origin: 0 50%; text-decoration: none; }
+.lib-haunt.dark { box-shadow: 0 0 0 2px #ff5c6c inset, 0 8px 22px rgba(0, 0, 0, .45); }
+.lib-haunt.won { animation: lib-gone .5s ease-in forwards; box-shadow: 0 0 0 2px #7be36b inset, 0 0 26px #7be36b; }
 @keyframes lib-wrong { 25% { translate: -8px 0; } 75% { translate: 8px 0; } }
-.lib-seance.won { animation: lib-gone .5s ease-in forwards; box-shadow: 0 0 0 2px #7be36b inset, 0 0 26px #7be36b; }
-.lib-seance.lost { animation: lib-gone .5s ease-in forwards; box-shadow: 0 0 0 2px #ff5c6c inset, 0 0 26px #ff5c6c; }
+.lib-haunt.shake { animation: lib-wrong .3s; }
 @keyframes lib-gone { to { opacity: 0; scale: .8; } }
+/* Banshee */
+.lib-paths { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.lib-paths .lp { fill: none; stroke: #fffbe0; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: .1 19; opacity: 1; filter: drop-shadow(0 0 6px #b88cff) drop-shadow(0 0 14px #8a5ad8); transition: opacity .4s; }
+.lib-paths .lp.soon { animation: lib-march .8s linear infinite; }
+@keyframes lib-march { to { stroke-dashoffset: -30; } }
+.lib-paths .lp.gone { opacity: 0; }
+.lib-banshee { position: absolute; left: 0; top: 0; width: 140px; height: 190px; transform-origin: 0 0; will-change: transform; filter: drop-shadow(0 0 18px rgba(190, 170, 255, .95)); }
+.lib-banshee svg { width: 100%; height: 100%; display: block; overflow: visible; animation: lib-sway 1s ease-in-out infinite alternate; }
+.lib-banshee .lib-mouth { animation: lib-wail .35s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes lib-wail { to { transform: scale(1.2, 1.3); } }
+@keyframes lib-sway { from { transform: skewX(-5deg); } to { transform: skewX(5deg) scaleY(1.03); } }
+.lib-banshee.away svg { animation: lib-away .6s ease-in forwards; }
+.lib-banshee.leave svg { animation: lib-leave .6s ease-in forwards; }
+@keyframes lib-away { to { opacity: 0; transform: translateY(-40px) scale(.5) rotate(-18deg); } }
+@keyframes lib-leave { to { opacity: 0; transform: translateY(-20px) scale(.85); } }
+.lib-shaker { position: absolute; left: 0; top: 0; width: 84px; height: 108px; display: grid; justify-items: center; align-content: start; gap: 2px; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform; animation: lib-pop .35s cubic-bezier(.2, 1.5, .4, 1); }
+.lib-shaker svg { width: 60px; height: 78px; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .4)); }
+.lib-shaker span { padding: 1px 8px; border-radius: 999px; background: #2b2233; color: #fff6c8; font: 900 .74rem/1.3 var(--font-body); letter-spacing: .1em; }
+.lib-grain { position: absolute; left: 0; top: 0; width: 40px; height: 52px; pointer-events: none; will-change: transform; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .45)); rotate: 28deg; }
+.lib-grain svg { width: 100%; height: 100%; }
+.lib-salt { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
+.lib-salt i { position: absolute; width: 22%; height: 22%; border-radius: 50%; background: #fff; border: 2px solid #2b2233; box-shadow: 0 0 10px 2px rgba(255, 255, 255, .9); }
+.lib-salt i:nth-child(1) { left: 20%; top: 38%; } .lib-salt i:nth-child(2) { left: 50%; top: 22%; } .lib-salt i:nth-child(3) { left: 46%; top: 54%; } .lib-salt i:nth-child(4) { left: 14%; top: 62%; } .lib-salt i:nth-child(5) { left: 66%; top: 44%; }
+.lib-salt.burst { animation: lib-salt-burst .5s ease-out forwards; }
+@keyframes lib-salt-burst { to { opacity: 0; scale: 1.8; } }
+/* Graveyard */
+.lib-grave { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .45)); animation: lib-rise .5s cubic-bezier(.2, 1.4, .4, 1); }
+.lib-grave svg { width: 100%; height: 100%; display: block; }
+@keyframes lib-rise { from { opacity: 0; scale: .3 1.4; } }
+.lib-grave.crumble { animation: lib-crumble .45s ease-in forwards; }
+@keyframes lib-crumble { to { opacity: 0; scale: 1.15 .3; } }
 /* Poltergeist */
 .lib-book { position: absolute; left: 0; top: 0; width: 92px; height: 64px; will-change: transform; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .35)); }
 .lib-book svg { width: 100%; height: 100%; display: block; overflow: visible; }

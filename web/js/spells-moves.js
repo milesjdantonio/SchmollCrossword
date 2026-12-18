@@ -765,7 +765,7 @@
     // =========================================================================================
     // Haunted Library: The Phantom Librarian
     // =========================================================================================
-    // Haunting: little ghost wisps fly out of the Librarian and sink into your empty squares, leaving fake letters
+    // Haunted Word: little ghost wisps fly out of the Librarian and sink into the word it takes
     D("m-haunting", async c => {
         const f = from(c), targets = pts(c).slice(0, 12);
         await Promise.all((targets.length ? targets : [boardMid()]).map((p, i) => new Promise(async res => {
@@ -775,21 +775,23 @@
             res();
         })));
     });
-    // Lights Out: an icy breath blows past; candles gutter out in curls of smoke and darkness closes in around your cursor
-    D("m-lights", async c => {
-        const b = board();
-        for (let i = 0; i < 6; i++) { const x = b.left + (i + 0.5) * b.width / 6, y = b.top - 20; add({ life: 1.6, draw(ctx, k) { ctx.globalAlpha = fade(k); ctx.fillStyle = "#f6ecd2"; ctx.fillRect(x - 5, y, 10, 22); if (k < 0.3) { ctx.fillStyle = "#ffcf3f"; ctx.shadowColor = "#ffcf3f"; ctx.shadowBlur = 16; ctx.beginPath(); ctx.ellipse(x + k * 20, y - 8, 4 * (1 - k * 3), 8 * (1 - k * 3), 0.5, 0, TAU); ctx.fill(); } } }); setTimeout(() => spray({ x, y: y - 8 }, 4, { color: "rgba(160,160,170,.6)", shape: "glow", speed: [10, 40], angle: -Math.PI / 2, spread: 0.4, size: [5, 9], g: -60, life: [1, 1.4], wob: [4, 40] }), K.still() ? 0 : 400 + i * 60); }
-        add({ life: 1.8, draw(ctx, k) { ctx.fillStyle = `rgba(5,5,15,${Math.sin(k * Math.PI) * 0.55})`; ctx.fillRect(0, 0, innerWidth, innerHeight); } });
-        await wait(1500);
-    });
-    // Séance: a purple mist curls out of the Librarian over your board; two glowing eyes open in it, above the candles
-    D("m-seance", async c => {
+    // Banshee: a pale shape rushes out of the Librarian over your board, wailing; rings of sound roll off it
+    D("m-banshee", async c => {
         await settle();
-        const f = from(c), b0 = board(), p = { x: b0.left + b0.width / 2, y: b0.top - 30 };
-        burst(Array.from({ length: 30 }, () => { const t = rnd(0.6, 0.9); return { x: f.x, y: f.y, vx: (p.x - f.x) / t + rnd(-40, 40), vy: (p.y - f.y) / t + rnd(-40, 40), drag: 0.3, life: t + 0.5, size: rnd(8, 16), color: "rgba(150,90,220,.6)", shape: "glow", wob: [5, 100], ph: rnd(0, 6) }; }));
-        await wait(800);
-        add({ life: 1.4, draw(ctx, k) { ctx.globalAlpha = Math.sin(k * Math.PI); ctx.fillStyle = "#e0b0ff"; ctx.shadowColor = "#b46cff"; ctx.shadowBlur = 16; for (const dx of [-14, 14]) { ctx.beginPath(); ctx.ellipse(p.x + dx, p.y - 2, 6, 3 + Math.sin(k * 30) * 1, 0, 0, TAU); ctx.fill(); } } });
-        await wait(900);
+        const f = from(c), b = board();
+        add({ life: 1.6, draw(ctx, k) { for (let i = 0; i < 3; i++) { const t = (k * 1.4 - i * 0.22); if (t < 0 || t > 1) continue; ctx.globalAlpha = (1 - t) * 0.7; ctx.strokeStyle = "#e6d9ff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, 30 + t * Math.max(b.width, b.height), 0, TAU); ctx.stroke(); } } });
+        burst(Array.from({ length: K.lite() ? 16 : 32 }, () => { const t = rnd(0.7, 1.1); return { x: f.x, y: f.y, vx: (b.left + rnd(0, b.width) - f.x) / t, vy: (b.top + rnd(0, b.height) - f.y) / t, drag: 0.3, life: t + 0.4, size: rnd(8, 16), color: pick(["#ffffff", "#d9c8ff", "#b9a6f0"]), shape: "glow", add: true }; }));
+        tone({ f: 500, f2: 1700, d: 1, v: 0.05, type: "sawtooth" });
+        await wait(1200);
+    });
+    // Graveyard: a bell tolls over your board and grave dust drifts down onto it
+    D("m-graveyard", async c => {
+        await settle();
+        const f = from(c), b = board();
+        add({ life: 1.4, draw(ctx, k) { ctx.globalAlpha = Math.sin(k * Math.PI) * 0.35; ctx.fillStyle = "#1d2a1e"; ctx.fillRect(b.left, b.top, b.width, b.height); } });
+        burst(Array.from({ length: K.lite() ? 14 : 28 }, () => ({ x: rnd(b.left, b.right), y: b.top - 10, vx: rnd(-20, 20), vy: rnd(40, 120), g: 40, drag: 0.4, life: rnd(1, 1.6), size: rnd(5, 10), color: pick(["#8a8f9c", "#b8bcc8", "#4a8a4a"]), shape: "square", vr: rnd(-3, 3) })));
+        tone({ f: 98, f2: 92, d: 1.2, v: 0.08, type: "sine" });
+        await wait(1100);
     });
     // Poltergeist: the Librarian flings a flock of books out into the room
     D("m-books", async c => {

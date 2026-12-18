@@ -2518,12 +2518,12 @@ const Campaign = (() => {
         heatrise: "♨️ Rising heat", boulder: "🪨 Boulders", prism: "💎 Prism up", heart: "❤️ Heart beating", crumple: "🗞️ Board crumpled", petals: "🌸 Clues buried", hoot: "🦉 Clues jumbled", sour: "🍋 Letters invisible", sticky: "🍯 Sticky cursor",
         ink: "🦑 Board blurred", whirl: "🌀 Board spinning", freeze: "🥶 Can't type", whiteout: "🌨️ Snowed in", downpour: "🌧️ Letters running", gale: "🌪️ Cursor blown",
         twister: "🌀 Direction flipping", riddle: "🐪 Clues backwards", sandblast: "🏜️ Sandy keys", mirror: "🪞 Mirrored", confetti: "🎉 Confetti",
-        static: "📺 Static", haunting: "👻 Ghosts", lights: "🕯️ Lights out", gravity: "🪐 Heavy keys", flare: "☀️ Blinded",
+        static: "📺 Static", haunting: "👻 Haunted word", banshee: "🌫️ Banshee", gravity: "🪐 Heavy keys", flare: "☀️ Blinded",
         inkblot: "🖋️ Ink blot", nobackspace: "🖊️ No Backspace", drain: "🥀 Board wilted", fakecheck: "🖍️ Red pen lies", minion: "🐛 Aphid! Click it", seal: "🌿 Abilities sealed",
         darkcreep: "🌑 Nightfall", jitter: "🍭 Shaking", fumble: "🧈 Butterfingers", tidal: "🌊 Washed away", backwards: "↩️ Riptide", shrink: "🐙 Squeezed",
         avalanche: "🏔️ Avalanche", slowmo: "🧤 Numb fingers", shatter: "🧊 Cracked board", halffog: "🌊 Flooded", quake: "🌩️ Letters falling", upside: "✈️ Upside down",
         flicker: "☁️ Cloud cover", mirageclue: "🌅 Clue bar lies", clueswap: "🥜 Clues shuffled", taunt: "🎩 Stuck on its word", comboban: "💢 No combos", echo: "🔁 Echo",
-        mask: "🔣 Corrupted letters", seance: "📖 Séance", books: "📚 Flying books", scraps: "📜 Torn clues",
+        mask: "🔣 Corrupted letters", graveyard: "💀 Gravestones", books: "📚 Flying books", scraps: "📜 Torn clues",
         vowels: "🕳️ No vowels", wings: "🌑 Wings closing", holylight: "💫 Blinding light", scripture: "📜 Clues stolen", tithe: "🪙 Tithe of light",
         decree: "⚜️ A letter forbidden", ascend: "🕊️ Letters rising", penance: "⛓️ Penance" };
 
@@ -3789,7 +3789,7 @@ const Campaign = (() => {
         ward: "Click the boss 5×", gale: "Click the gust", twister: "Half-solve your word", upside: "Double-click the board 2×", flicker: "Click a cloud", haste: "Click the wings",
         riddle: "Click a clue", sandblast: "Click the jet 2×", mirageclue: "Click the clue bar", shift: "Click the slid word", curse: "Finish a word", mirror: "Double-click the board",
         confetti: "Click a pile", clueswap: "Click a clue", bomb: "Type its right letter", taunt: "Finish the word", glitch: "Click a glitched square", lag: "Click the wheel 3×",
-        comboban: "Finish 2 words", echo: "Right letters hold", mask: "Click a letter", haunting: "Draw a loop round each ghost", lights: "Hold the candle", seance: "Play back the knocks",
+        comboban: "Finish 2 words", echo: "Right letters hold", mask: "Click a letter", haunting: "Type the word right, in order", banshee: "Drag salt onto its path", graveyard: "Finish a word to clear its stones",
         books: "Swipe the books", scraps: "Drag each scrap back", static: "Click the board 5×",
         autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
         gaze: "Don't type while it looks", wildfire: "Click the flames", eggs: "Click eggs 3× before they hatch", devour: "Click the jaws 3×", powerup: "Click the vent 3×",
@@ -4085,7 +4085,6 @@ const Campaign = (() => {
         }
         if (f.me.taunt > 0) { f.me.taunt = 0; bossStun(2); floatText("Broke free! Boss stunned 2s"); }
         if (f.me.darkcreep > 0) f.me.darkcreep = Math.max(0, f.me.darkcreep - 1.5);
-        if (f.me.lights > 0 && lib.candle) lib.candle.fuel = 1;
         if (f.me.comboban > 0) { f.banWords = (f.banWords || []).filter(t => now - t < 5000); f.banWords.push(now); if (f.banWords.length >= 2) { f.me.comboban = 0; f.banWords = []; floatText("Combo ban broken! 💢"); } }
     }
 
@@ -4527,9 +4526,9 @@ const Campaign = (() => {
                 Game.setLetters([...bitten.values()].filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c)).map(([r, c]) => [r, c, ""]));
                 break;
             }
-            case "haunting": f.me.haunting = dur; libHaunt(f, armor, big); break;                // Haunting: ghosts bite your letters, a loop binds one
-            case "lights": f.me.lights = dur; libDark(f); break;                                 // Lights Out: hold the candle to see
-            case "seance": f.me.seance = dur; libSeance(f, armor, big); break;                   // Séance: play back the knocks
+            case "haunting": f.me.haunting = dur; libHaunt(f, armor, big); break;                // Haunted Word: type the possessed word right, in one go
+            case "banshee": f.me.banshee = dur; libBanshee(f, armor, big); break;                // Banshee: salt the path she shows first
+            case "graveyard": f.me.graveyard = dur; libGraveyard(f, armor, big); break;          // Graveyard: stones slow your hands until you finish words
             case "books": f.me.books = dur; libBooks(f, armor, big); break;                      // Poltergeist: swipe the flying books
             case "scraps": f.me.scraps = dur; libTear(f, armor, big); break;                     // Torn Pages: drag each scrap back
             // moves that power the boss up
@@ -4894,7 +4893,7 @@ const Campaign = (() => {
         if (row) row.classList.toggle("lib-torn", !!(m.scraps > 0 && f && f.torn && f.torn.has(i)));
     }
     const CLUE_TRICKS = ["hoot", "riddle", "clueswap", "scraps", "nibble"];
-    const AREA_FX = ["autocorrect", "lasers", "gaze", "powerdrain", "wings", "holylight", "ascend", "decree", "penance", "crumple", "whirl", "mirror", "static", "lights", "confetti", "downpour", "gravity", "sticky", "sandblast", "taunt",
+    const AREA_FX = ["autocorrect", "lasers", "gaze", "powerdrain", "wings", "holylight", "ascend", "decree", "penance", "crumple", "whirl", "mirror", "static", "confetti", "downpour", "gravity", "sticky", "sandblast", "taunt",
         "inkblot", "nobackspace", "jitter", "tidal", "shrink", "shatter", "halffog", "upside", "flicker", "darkcreep", "slowmo", "fumble", "backwards", "echo", "mask", "vowels"];
     const FLOOD_HOLD = 5;                                   // seconds Flash Flood stays at its full height
     // The clue bar's slots in a boss fight show what's on their squares: the square effects by the same class (and the
@@ -4909,10 +4908,6 @@ const Campaign = (() => {
         if (on("wings")) { const w = v("--wing"); if (x * 100 < w || x * 100 > 100 - w) return "wings"; }
         if (on("inkblot") && Math.abs(x - 0.5) < 0.28 && Math.abs(y - 0.5) < 0.26) return "ink";
         if (on("holylight") && f.holy && Math.hypot(x - f.holy.x, y - f.holy.y) < (v("--hr") || 30) / 100) return "light";
-        if (on("lights")) {
-            const board = document.getElementById("board"), px = board ? board.getBoundingClientRect().width / n : 60;
-            if (Math.hypot(r - g.row, c - g.col) * px > (v("--lr") || 46)) return "dark";
-        }
         if (on("static")) return "static";
         return "";
     }
@@ -5864,7 +5859,6 @@ const Campaign = (() => {
         } else if (f) { f.floodMax = 0; area.classList.remove("flood-dammed"); }
         setVar(area, "--jit", Math.max(0.45, 1 - 0.55 * pct).toFixed(2));
         setVar(area, "--tide", (46 * Math.max(0, 1 - rows.size / 3)).toFixed(1) + "%");     // 3 finished rows hold it still
-        setVar(area, "--lr", on("lights") && lib.candle && lib.candle.lit ? "3000px" : "34px");
         clues.classList.toggle("fx-petals", on("petals"));
         if (Game.state.clueItems) for (const [entry, li] of Game.state.clueItems) li.classList.toggle("wrapped", on("wraps") && !!f.wrapped && f.wrapped.includes(entry));
         area.classList.toggle("fx-undertow", on("undertow"));
@@ -5936,45 +5930,29 @@ const Campaign = (() => {
             if (fake != null && ltr) { if (!shown) cell.appendChild(U.el("span", { class: "mask-ltr", text: fake })); else if (shown.textContent !== fake) shown.textContent = fake; cell.classList.add("masked"); }
             else { if (shown) { shown.remove(); U.restart(cell, "healed"); } cell.classList.remove("masked"); }
         });
-        // Lights Out: a small circle of light around your cursor
-        if (on("lights") && g.cells) {
-            const cell = Game.cellEl(g.row, g.col), wrap = document.querySelector(".board-wrap");
-            if (cell && wrap) {
-                const a = cell.getBoundingClientRect(), w = wrap.getBoundingClientRect(), z = U.zoom();
-                setVar(area, "--lx", Math.round((a.left + a.width / 2 - w.left) / z) + "px");
-                setVar(area, "--ly", Math.round((a.top + a.height / 2 - w.top) / z) + "px");
-            }
-        }
         syncSlots();
         if (!on("minion")) removeMinion();
         for (const b of [...birds]) if (b.puzzle !== Game.state.puzzle) dropBird(b);
         if (birds.length && !on("ascend") && !on("thieves")) for (const b of [...birds]) if (b.held) flyAway(b);
     }
     // ---- The Phantom Librarian's moves: each one is fought a different way ----
-    //   Haunting     ghosts drift over the board biting your letters: draw a loop round one to bind it
-    //   Lights Out   the page is dark but for your square: hold the candle (its button, or Shift) to see it all, until it gutters
-    //   Séance       the spirit knocks a pattern out on four candles: play it back
+    //   Haunted Word  a ghost takes one of your words and shuffles it: type it right, letter by letter, or it goes dark
+    //   Banshee       she sweeps a path she shows first, wiping what she crosses: drag salt onto it and she turns back
+    //   Graveyard     stones rise on your right letters and slow your hands: finish a word to clear its stones
     //   Poltergeist  books fly across the room knocking out the letters they cross: swipe them out of the air
     //   Torn Pages   clues rip off your list and flutter about: drag each scrap back onto its clue
-    const lib = { layer: null, f: null, ghosts: [], books: [], scraps: [], candle: null, seance: null, trail: null, raf: 0, last: 0, swiped: 0, lasso: null, shift: false, caught: 0, sent: 0, spawned: 0, nextBook: 0, zone: null };
-    const GHOST_ART = `<svg viewBox="0 0 64 84" aria-hidden="true"><defs><linearGradient id="lgh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cdbdf5"/></linearGradient></defs>
-        <path d="M8 40 C8 18 20 6 32 6 C44 6 56 18 56 40 L56 74 L48 66 L40 76 L32 66 L24 76 L16 66 L8 74 Z" fill="url(#lgh)" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/>
-        <ellipse cx="23" cy="34" rx="4.2" ry="6" fill="#2b2233"/><ellipse cx="41" cy="34" rx="4.2" ry="6" fill="#2b2233"/>
-        <ellipse cx="32" cy="50" rx="5.5" ry="7" fill="#2b2233" class="lib-mouth"/><path d="M13 44 q-9 8 -6 17 M51 44 q9 8 6 17" fill="none" stroke="#2b2233" stroke-width="3" stroke-linecap="round"/></svg>`;
+    const lib = { layer: null, f: null, books: [], scraps: [], haunt: null, black: null, banshee: null, graves: null, graveSaid: 0, raf: 0, last: 0, swiped: 0, caught: 0, sent: 0, spawned: 0, nextBook: 0, zone: null };
     const BOOK_COVERS = [["#c8433f", "#8c2523"], ["#3f7fc8", "#235a8c"], ["#4aa86a", "#2a7346"], ["#d89a3a", "#9c6a1c"], ["#8a5ad8", "#5c34a0"]];
     const bookArt = pair => { const [a, b] = pair; return `<svg viewBox="0 0 92 64" aria-hidden="true"><g class="lib-wing l"><path d="M46 14 L8 8 Q2 8 2 14 L4 52 Q4 58 10 58 L46 56 Z" fill="${a}" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M46 20 L14 15 L16 48 L46 50 Z" fill="#fff6e0" stroke="#2b2233" stroke-width="2"/><path d="M20 24 h20 M20 31 h20 M20 38 h16" stroke="#b9a98a" stroke-width="2" stroke-linecap="round"/></g>
         <g class="lib-wing r"><path d="M46 14 L84 8 Q90 8 90 14 L88 52 Q88 58 82 58 L46 56 Z" fill="${b}" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M46 20 L78 15 L76 48 L46 50 Z" fill="#fff6e0" stroke="#2b2233" stroke-width="2"/><path d="M52 24 h20 M52 31 h20 M52 38 h16" stroke="#b9a98a" stroke-width="2" stroke-linecap="round"/></g>
         <path d="M46 12 L46 58" stroke="#2b2233" stroke-width="4" stroke-linecap="round"/></svg>`; };
-    const FLAME = `<svg viewBox="0 0 40 64" aria-hidden="true"><rect x="9" y="30" width="22" height="30" rx="3" fill="#fff3d6" stroke="#2b2233" stroke-width="3"/><path d="M20 4 C28 14 31 20 28 26 C26 30 14 30 12 26 C9 20 14 12 20 4 Z" fill="currentColor" stroke="#2b2233" stroke-width="3" stroke-linejoin="round" class="lib-fire"/><path d="M20 15 C23 19 24 22 22 25 C20 27 17 26 17 23 C17 21 18 18 20 15 Z" fill="#fff8d8"/></svg>`;
-    const SEANCE_COLORS = ["#ff6a5c", "#ffc83d", "#4fc3f7", "#b88cff"];
-    const SEANCE_NOTES = [392, 494, 587, 740];
     const TORN_TEXT = "▒▒▒ ▒▒▒▒▒ ▒▒▒";
     const libZone = () => document.getElementById("board").getBoundingClientRect();
     function libLayer() {
         if (!lib.layer || !lib.layer.isConnected) { lib.layer = U.el("div", { class: "lib-layer" }); document.body.appendChild(lib.layer); }
         return lib.layer;
     }
-    const libAny = () => lib.ghosts.length || lib.books.length || lib.spawned < lib.sent || lib.scraps.length || lib.candle || lib.seance;
+    const libAny = () => lib.haunt || lib.black || lib.banshee || lib.graves || lib.books.length || lib.spawned < lib.sent || lib.scraps.length;
     function libStart(f) {
         lib.f = f;
         if (lib.raf) return;
@@ -5992,16 +5970,15 @@ const Campaign = (() => {
     function libClear() {
         if (lib.raf) cancelAnimationFrame(lib.raf);
         lib.raf = 0;
-        for (const a of [lib.ghosts, lib.books, lib.scraps]) { a.forEach(x => x.el.remove()); a.length = 0; }
-        if (lib.candle) { lib.candle.el.remove(); lib.candle = null; }
-        if (lib.seance) { lib.seance.el.remove(); lib.seance = null; }
-        if (lib.trail) { lib.trail.remove(); lib.trail = null; }
-        lib.lasso = null;
-        root.classList.remove("lib-lasso", "lib-swipe", "lib-drag");
+        for (const a of [lib.books, lib.scraps]) { a.forEach(x => x.el.remove()); a.length = 0; }
+        if (lib.haunt) { lib.haunt.el.remove(); lib.haunt = null; }
+        if (lib.black) { lib.black.el.remove(); lib.black = null; }
+        if (lib.banshee) { const b = lib.banshee; lib.banshee = null; b.svg.remove(); b.el.remove(); b.shaker.remove(); if (b.drag) b.drag.remove(); for (const x of b.salts.values()) x.el.remove(); }
+        if (lib.graves) { for (const x of lib.graves.stones.values()) x.el.remove(); lib.graves = null; }
+        document.querySelectorAll(".lib-haunted, .lib-blacked").forEach(n => n.classList.remove("lib-haunted", "lib-blacked"));
+        root.classList.remove("lib-swipe", "lib-drag");
         libBarClear();
         if (lib.layer) { lib.layer.remove(); lib.layer = null; }
-        const area = boardArea();
-        if (area) setVar(area, "--lr", "34px");
         if (fight) fight.torn = null;
         lib.f = null;
     }
@@ -6014,216 +5991,362 @@ const Campaign = (() => {
     };
     const libCenterOf = ([r, c]) => { const g = Game.state, b = libZone(), n = g.puzzle.size; return { x: b.left + (c + 0.5) * b.width / n, y: b.top + (r + 0.5) * b.height / n }; };
 
-    // ---------------------------------------------------------------- Haunting
+    // ---------------------------------------------------------------- Haunted Word
+    const libEntries = () => [...Game.state.clueItems.keys()];
+    const libRight = e => Game.cellsOf(e).every(([r, c]) => Game.state.letters[r][c] === Game.state.puzzle.solution[r][c]);
+    // the entry a typed square belongs to: the way you're typing first
+    const libEntryAt = (r, c) => { const g = Game.state, a = g.acrossAt && g.acrossAt[r][c], d = g.downAt && g.downAt[r][c]; return g.direction === "across" ? a || d : d || a; };
+    // would these letters finish a word nobody finished? A shuffle must never hand out a finished word
+    function libFinishes(changes) {
+        const g = Game.state, sol = g.puzzle.solution, put = new Map(changes.map(([r, c, ch]) => [r + "," + c, ch]));
+        return libEntries().some(e => {
+            const cells = Game.cellsOf(e);
+            if (!cells.some(([r, c]) => put.has(r + "," + c))) return false;
+            const was = cells.every(([r, c]) => g.letters[r][c] === sol[r][c]);
+            const now = cells.every(([r, c]) => (put.has(r + "," + c) ? put.get(r + "," + c) : g.letters[r][c]) === sol[r][c]);
+            return now && !was;
+        });
+    }
     function libHaunt(f, armor, big) {
         libLayer();
-        const b = libZone(), n = armor ? 2 : big ? 4 : 3;
-        lib.ghosts.length = 0;
-        for (let i = 0; i < n; i++) {
-            const el = U.el("div", { class: "lib-ghost", html: GHOST_ART });
-            lib.layer.appendChild(el);
-            lib.ghosts.push({ el, x: b.left + b.width * (0.2 + 0.6 * Math.random()), y: b.top - 70 - i * 46, aim: null, chew: 0, t: Math.random() * 6, wait: 0.8 + i * 0.7 });
-        }
-        root.classList.add("lib-lasso");
+        const g = Game.state, all = libEntries();
+        const open = all.filter(e => !libRight(e) && Game.cellsOf(e).some(([r, c]) => !Game.isLocked(r, c)));
+        const rich = open.filter(e => Game.cellsOf(e).length >= 4 && Game.cellsOf(e).filter(([r, c]) => g.letters[r][c]).length >= 2);
+        const entry = U.pick(rich.length ? rich : open.length ? open : all), cells = Game.cellsOf(entry);
+        Game.selectEntry(entry);
+        // the run starts on the word's first square: put the cursor there
+        const first = Game.cellEl(cells[0][0], cells[0][1]);
+        if (first && (g.row !== cells[0][0] || g.col !== cells[0][1])) first.click();
+        const el = U.el("div", { class: "lib-haunt", html: `<b>Haunted Word</b><span class="lh-pips">${"<s></s>".repeat(cells.length)}</span><span class="lh-say">Type it right, letter by letter</span><i class="lh-time"><u></u></i>` });
+        lib.layer.appendChild(el);
+        const h = lib.haunt = { entry, cells, keys: new Set(cells.map(([r, c]) => r + "," + c)), run: 0, every: armor ? 1.8 : big ? 0.85 : 1.2, churn: 1.2, total: f.me.haunting, el,
+            pips: [...el.querySelectorAll("s")], bar: el.querySelector("u"), say: el.querySelector(".lh-say") };
+        libHauntSkip(h);
         Sound.tone({ f: 300, f2: 620, d: 0.9, v: 0.06, type: "sine", boss: true });
         libStart(f);
     }
-    function libGhostFrame(g, dt) {
-        const f = lib.f;
-        g.t += dt;
-        if (g.wait > 0) { g.wait -= dt; g.y += 70 * dt; }
-        else if (g.chew > 0) {
-            g.chew -= dt;
-            g.el.classList.add("chewing");
-            if (g.chew <= 0) {
-                g.el.classList.remove("chewing");
-                const at = g.aim;
-                if (at && libTakeable(at)) {
-                    bossWipe([[at[0], at[1], ""]]);
-                    const p = libCenterOf(at);
-                    FX.burst({ x: p.x, y: p.y, n: 9, colors: ["#ffffff", "#cdbdf5", "#8a6bff"], shape: "spark", speed: [40, 150], gravity: -40, life: [0.4, 0.8], size: [3, 6] });
-                    Sound.tone({ f: 520, f2: 180, d: 0.22, v: 0.07, type: "triangle", boss: true });
-                    applyMe(); drawFight();
-                }
-                g.aim = null;
-                g.wait = 0.5;
-            }
-        } else {
-            if (!g.aim || !libTakeable(g.aim)) {
-                const loose = scopeAll().filter(libTakeable);
-                g.aim = loose.length ? loose.sort((a, b) => Math.hypot(...libD(g, a)) - Math.hypot(...libD(g, b)) + (Math.random() - 0.5) * 140)[0] : null;
-            }
-            if (g.aim) {
-                const p = libCenterOf(g.aim), dx = p.x - g.x, dy = p.y - 14 - g.y, d = Math.hypot(dx, dy), s = 120 * (f && f.buff && f.buff.armor > 0 ? 0.6 : 1);
-                if (d < 12) g.chew = 1.15;
-                else { g.x += dx / d * Math.min(d, s * dt); g.y += dy / d * Math.min(d, s * dt); }
-            } else { const b = libZone(); g.x += Math.cos(g.t) * 40 * dt; g.y = b.top + b.height / 2 + Math.sin(g.t * 1.3) * 30; }
+    // squares you can't type in (finished crossing words, locks) don't hold the run up
+    function libHauntSkip(h) {
+        const safe = safeCells();
+        while (h.run < h.cells.length && (Game.isLocked(h.cells[h.run][0], h.cells[h.run][1]) || safe.has(h.cells[h.run].join(",")))) h.run++;
+    }
+    // the ghost shuffles the letters you've put in the word, never into a finished word
+    function libChurn(h) {
+        const g = Game.state, safe = safeCells(), cells = h.cells.filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !safe.has(r + "," + c));
+        if (cells.length < 2) return;
+        const letters = cells.map(([r, c]) => g.letters[r][c]);
+        for (let tries = 0; tries < 4; tries++) {
+            const k = 1 + Math.floor(Math.random() * (cells.length - 1)), next = cells.map(([r, c], i) => [r, c, letters[(i + k) % cells.length]]);
+            if (next.every(([r, c, ch]) => ch === g.letters[r][c]) || libFinishes(next)) continue;
+            Game.setLetters(next);
+            const el = Game.cellEl(cells[0][0], cells[0][1]);
+            if (el) Powers.aura(el, ["👻"], "pop", 1, 500);
+            Sound.tone({ f: 260, f2: 420, d: 0.25, v: 0.04, type: "sine", boss: true });
+            return;
         }
-        g.el.style.transform = `translate(${g.x - 32}px, ${g.y - 42 + Math.sin(g.t * 3) * 5}px) rotate(${Math.sin(g.t * 2) * 5}deg)`;
     }
-    const libD = (g, [r, c]) => { const p = libCenterOf([r, c]); return [p.x - g.x, p.y - g.y]; };
-    function libBind(g) {
-        const f = lib.f;
-        lib.ghosts = lib.ghosts.filter(x => x !== g);
-        g.el.classList.remove("chewing");
-        g.el.classList.add("bound");
-        setTimeout(() => g.el.remove(), 520);
-        FX.burst({ x: g.x, y: g.y, n: 14, colors: ["#ffffff", "#bff3e4", "#fff1a8"], shape: "star", speed: [60, 200], gravity: -30, life: [0.5, 0.9], size: [3, 7] });
-        Sound.tone({ f: 600, f2: 1500, d: 0.28, v: 0.06, type: "sine", boss: true });
-        if (!lib.ghosts.length && f) { f.me.haunting = 0; root.classList.remove("lib-lasso"); floatText("Ghosts bound 👻"); bossStun(1.5); applyMe(); drawFight(); }
+    function libHauntFrame(h, dt, f) {
+        if (!(f.me.haunting > 0)) { libHauntEnd(false); return; }
+        h.churn -= dt;
+        if (h.churn <= 0) { h.churn = h.every; libChurn(h); }
+        for (const [r, c] of h.cells) { const el = Game.cellEl(r, c); if (el && !el.classList.contains("lib-haunted")) el.classList.add("lib-haunted"); }
+        h.pips.forEach((p, i) => p.classList.toggle("on", i < h.run));
+        h.bar.style.transform = `scaleX(${Math.max(0, Math.min(1, f.me.haunting / h.total)).toFixed(3)})`;
+        libTagAt(h.el, h.cells[0]);
     }
-    // a loop round a ghost binds it: the finger comes back near where it started, and the ghost is inside the shape drawn
-    function libLassoEnd() {
-        const l = lib.lasso;
-        lib.lasso = null;
-        if (lib.trail) { const t = lib.trail; lib.trail = null; t.classList.add("fade"); setTimeout(() => t.remove(), 500); }
-        if (!l || l.pts.length < 8) return;
-        let len = 0;
-        for (let i = 1; i < l.pts.length; i++) len += Math.hypot(l.pts[i][0] - l.pts[i - 1][0], l.pts[i][1] - l.pts[i - 1][1]);
-        const a = l.pts[0], z = l.pts[l.pts.length - 1];
-        if (len < 150 || Math.hypot(a[0] - z[0], a[1] - z[1]) > Math.max(60, len * 0.3)) return;
-        const inside = (x, y) => { let k = false; for (let i = 0, j = l.pts.length - 1; i < l.pts.length; j = i++) { const [xi, yi] = l.pts[i], [xj, yj] = l.pts[j]; if (((yi > y) !== (yj > y)) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) k = !k; } return k; };
-        const caught = lib.ghosts.filter(g => inside(g.x, g.y));
-        caught.forEach(libBind);
-        if (caught.length) { l.done = true; }
+    function libTagAt(el, cell) {
+        const a = libCenterOf(cell), size = libZone().width / Game.state.puzzle.size;
+        el.style.transform = `translate(${Math.round(Math.max(8, Math.min(innerWidth - 240, a.x - size / 2)))}px, ${Math.round(Math.max(8, a.y - size * 1.05 - 56))}px)`;
     }
-    document.addEventListener("pointerdown", e => {
-        if (!lib.ghosts.length || e.button > 0) return;
-        lib.lasso = { id: e.pointerId, pts: [[e.clientX, e.clientY]] };
-    }, true);
-    document.addEventListener("pointermove", e => {
-        const l = lib.lasso;
-        if (!l || e.pointerId !== l.id) return;
-        const last = l.pts[l.pts.length - 1];
-        if (Math.hypot(e.clientX - last[0], e.clientY - last[1]) < 7) return;
-        l.pts.push([e.clientX, e.clientY]);
-        if (l.pts.length < 4) return;
-        if (!lib.trail) { libLayer(); lib.trail = document.createElementNS("http://www.w3.org/2000/svg", "svg"); lib.trail.setAttribute("class", "lib-trail"); lib.trail.innerHTML = '<polyline points="" />'; lib.layer.appendChild(lib.trail); }
-        lib.trail.firstChild.setAttribute("points", l.pts.map(p => p.join(",")).join(" "));
-    }, { passive: true });
-    const libUp = e => { if (lib.lasso && e.pointerId === lib.lasso.id) libLassoEnd(); };
-    document.addEventListener("pointerup", libUp, true);
-    document.addEventListener("pointercancel", libUp, true);
+    // a wrong letter in the word starts you over and costs a right letter somewhere else
+    function libHauntSlip(h, f) {
+        h.run = 0;
+        libHauntSkip(h);
+        U.restart(h.el, "shake");
+        const g = Game.state, pool = looseLetters().filter(([r, c]) => !h.keys.has(r + "," + c) && g.letters[r][c] === g.puzzle.solution[r][c]);
+        if (pool.length) bossWipe(some(pool, f.buff && f.buff.armor > 0 ? 0 : 1).map(([r, c]) => [r, c, ""]));
+        floatText("Slipped! Start the word again", false);
+        Sound.tone({ f: 200, f2: 120, d: 0.2, v: 0.05, type: "square", boss: true });
+    }
+    function libHauntEnd(won) {
+        const h = lib.haunt, f = lib.f;
+        if (!h || !f) return;
+        lib.haunt = null;
+        const g = Game.state;
+        document.querySelectorAll(".lib-haunted").forEach(n => n.classList.remove("lib-haunted"));
+        f.me.haunting = 0;
+        if (won) {
+            Game.setLetters(h.cells.map(([r, c]) => [r, c, g.puzzle.solution[r][c]]));
+            const first = Game.cellEl(h.cells[0][0], h.cells[0][1]);
+            if (first) Powers.aura(first, ["✨"], "pop", 6, 700);
+            h.el.classList.add("won"); setTimeout(() => h.el.remove(), 500);
+            floatText("Possession broken 👻"); bossStun(2);
+            Sound.tone({ f: 600, f2: 1400, d: 0.35, v: 0.06, type: "sine", boss: true });
+        } else {
+            bossWipe(h.cells.filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c)).map(([r, c]) => [r, c, ""]));
+            h.el.className = "lib-haunt dark";
+            h.el.innerHTML = `<b>Haunted</b><span class="lh-say">The word is dark</span>`;
+            lib.black = { keys: h.keys, cells: h.cells, t: 10, el: h.el, say: h.el.querySelector(".lh-say") };
+            floatText("The word is haunted: it goes dark 👻", false);
+        }
+        applyMe(); drawFight();
+    }
+    function libBlackFrame(b, dt) {
+        b.t -= dt;
+        if (b.t <= 0) {
+            document.querySelectorAll(".lib-blacked").forEach(n => n.classList.remove("lib-blacked"));
+            b.el.remove(); lib.black = null;
+            return;
+        }
+        for (const [r, c] of b.cells) { const el = Game.cellEl(r, c); if (el && !el.classList.contains("lib-blacked")) el.classList.add("lib-blacked"); }
+        b.say.textContent = `Dark for ${Math.ceil(b.t)}`;
+        libTagAt(b.el, b.cells[0]);
+    }
 
-    // ---------------------------------------------------------------- Lights Out
-    function libDark(f) {
+    // ---------------------------------------------------------------- Banshee
+    const BANSHEE_ART = `<svg viewBox="0 0 140 190" aria-hidden="true"><defs><linearGradient id="lbn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9a6f0"/></linearGradient></defs>
+        <path d="M70 6 C100 6 120 30 120 62 L124 120 C126 150 110 172 96 186 C92 170 84 176 78 186 C72 172 64 178 58 186 C52 174 44 176 38 184 C26 168 14 148 16 118 L20 62 C20 30 40 6 70 6 Z" fill="url(#lbn)" stroke="#2b2233" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M24 40 C10 70 14 110 6 150 M116 40 C130 70 126 110 134 150 M46 14 C38 40 40 70 34 96 M94 14 C102 40 100 70 106 96" fill="none" stroke="#2b2233" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+        <ellipse cx="50" cy="58" rx="9" ry="13" fill="#2b2233"/><ellipse cx="90" cy="58" rx="9" ry="13" fill="#2b2233"/>
+        <ellipse cx="70" cy="104" rx="17" ry="26" fill="#2b2233" class="lib-mouth"/></svg>`;
+    const SALT_ART = `<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M8 22 L32 22 L35 48 Q35 50 33 50 L7 50 Q5 50 5 48 Z" fill="#f4f1ea" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M10 22 Q10 6 20 6 Q30 6 30 22 Z" fill="#c9d3e0" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="13" r="1.8" fill="#2b2233"/><circle cx="24" cy="13" r="1.8" fill="#2b2233"/><circle cx="20" cy="17" r="1.8" fill="#2b2233"/><path d="M12 32 L28 32 M12 40 L28 40" stroke="#2b2233" stroke-width="2.5" stroke-linecap="round" opacity=".35"/></svg>`;
+    // a winding path from the edge of the board, never through a black square
+    function libPath(n, len, sol) {
+        const dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]], edge = [];
+        for (let i = 0; i < n; i++) for (const [r, c, d] of [[i, 0, 0], [0, i, 1], [i, n - 1, 2], [n - 1, i, 3]]) if (sol[r][c] !== ".") edge.push([r, c, d]);
+        let [r, c, d] = U.pick(edge);
+        const path = [[r, c]], seen = new Set([r + "," + c]);
+        while (path.length < len) {
+            const turn = Math.random() < 0.38 ? (Math.random() < 0.5 ? 1 : 3) : 0;
+            let moved = false;
+            for (const k of [turn, 0, 1, 3]) {
+                const nd = (d + k) % 4, nr = r + dirs[nd][0], nc = c + dirs[nd][1];
+                if (nr < 0 || nc < 0 || nr >= n || nc >= n || sol[nr][nc] === "." || seen.has(nr + "," + nc)) continue;
+                r = nr; c = nc; d = nd; path.push([r, c]); seen.add(r + "," + c); moved = true; break;
+            }
+            if (!moved) break;
+        }
+        return path;
+    }
+    function libBanshee(f, armor, big) {
         libLayer();
-        const el = U.el("button", { type: "button", class: "lib-candle", "aria-label": "Hold to light the candle (or hold Shift)", html: FLAME + "<span>Hold to Light</span>" });
+        const g = Game.state, n = g.puzzle.size, sol = g.puzzle.solution, scale = armor ? 0.75 : big ? 1.2 : 1, ns = "http://www.w3.org/2000/svg";
+        const passes = [4.2, 5.6, 7].map(speed => ({ path: libPath(n, Math.min(14, n + 6), sol), speed: speed * scale, state: "hidden", at: 0, done: 0, wait: 0, line: null }));
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("class", "lib-paths");
+        for (const p of passes) { p.line = document.createElementNS(ns, "polyline"); p.line.setAttribute("class", "lp"); p.line.style.display = "none"; svg.appendChild(p.line); }
+        lib.layer.appendChild(svg);
+        const el = U.el("div", { class: "lib-banshee", html: BANSHEE_ART });
+        el.hidden = true;
         lib.layer.appendChild(el);
-        const c = lib.candle = { el, fuel: 1, held: false, lit: false, out: 0 };
-        const on = e => { e.preventDefault(); e.stopPropagation(); c.held = true; try { el.setPointerCapture(e.pointerId); } catch (err) { /* a made-up pointer */ } };
-        const off = () => { c.held = false; };
-        el.addEventListener("pointerdown", on);
-        el.addEventListener("pointerup", off);
-        el.addEventListener("pointercancel", off);
-        el.addEventListener("contextmenu", e => e.preventDefault());
-        Sound.tone({ f: 200, f2: 90, d: 0.6, v: 0.07, type: "sine", boss: true });
+        const shaker = U.el("div", { class: "lib-shaker", role: "button", tabindex: "0", "aria-label": "Salt: drag it onto the banshee's path", html: SALT_ART + "<span></span>" });
+        lib.layer.appendChild(shaker);
+        const b = lib.banshee = { passes, i: -1, svg, el, shaker, left: 3, salts: new Map(), gap: 0.5, turned: 0, say: shaker.querySelector("span"), size: 1 };
+        b.say.textContent = "●●●";
+        libShakerDrag(b);
+        Sound.tone({ f: 500, f2: 1500, d: 1.1, v: 0.05, type: "sawtooth", boss: true });
         libStart(f);
     }
-    document.addEventListener("keydown", e => { if (e.key === "Shift" && lib.candle) { lib.shift = true; lib.candle.held = true; } });
-    document.addEventListener("keyup", e => { if (e.key === "Shift" && lib.candle) { lib.shift = false; lib.candle.held = false; } });
-    function libCandleFrame(c, dt, f) {
-        const was = c.lit;
-        if (c.out > 0) { c.out -= dt; c.lit = false; }
-        else if (c.held && c.fuel > 0) {
-            c.fuel = Math.max(0, c.fuel - dt / (f.buff.armor > 0 ? 3.6 : 2.6));
-            c.lit = true;
-            if (c.fuel <= 0) { c.out = 1.4; c.lit = false; Sound.tone({ f: 500, f2: 120, d: 0.4, v: 0.06, type: "triangle", boss: true }); floatText("The candle guttered 🕯️", false); }
-        } else { c.lit = false; c.fuel = Math.min(1, c.fuel + dt / 7); }
-        if (c.lit !== was) {
-            const area = boardArea();
-            if (area) setVar(area, "--lr", c.lit ? "3000px" : "34px");
-            syncSlots();
-            if (c.lit) Sound.tone({ f: 330, f2: 520, d: 0.18, v: 0.04, type: "sine", boss: true });
-        }
-        const b = libZone(), x = b.left + b.width / 2, y = Math.min(innerHeight - 56, b.bottom + 44);
-        c.el.style.transform = `translate(${x - 38}px, ${y - 38}px)`;
-        c.el.style.setProperty("--fuel", (c.fuel * 100).toFixed(0) + "%");
-        c.el.classList.toggle("lit", c.lit);
-        c.el.classList.toggle("out", c.out > 0);
-        c.el.classList.toggle("low", c.fuel < 0.3 && c.fuel > 0);
-    }
-
-    // ---------------------------------------------------------------- Séance
-    function libSeance(f, armor, big) {
-        libLayer();
-        const n = armor ? 3 : big ? 5 : 4, seq = Array.from({ length: n }, () => Math.floor(Math.random() * 4));
-        const el = U.el("div", { class: "lib-seance", role: "group", "aria-label": "Séance: play back the knocks", html: `<b class="ls-say">Watch</b><div class="ls-pads"></div><button type="button" class="ls-again" aria-label="Hear it again">↻</button>` });
-        const pads = [];
-        SEANCE_COLORS.forEach((color, i) => {
-            const p = U.el("button", { type: "button", class: "ls-pad", "aria-label": `Candle ${i + 1}`, style: { color }, html: FLAME });
-            p.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); libKnock(i); });
-            el.querySelector(".ls-pads").appendChild(p);
-            pads.push(p);
+    function libShakerDrag(b) {
+        b.shaker.addEventListener("pointerdown", e => {
+            if (b.left <= 0 || b.drag) return;
+            e.preventDefault(); e.stopPropagation();
+            const grain = U.el("div", { class: "lib-grain", html: SALT_ART });
+            lib.layer.appendChild(grain);
+            b.drag = grain;
+            root.classList.add("lib-drag");
+            const move = ev => { grain.style.transform = `translate(${Math.round(ev.clientX - 20)}px, ${Math.round(ev.clientY - 26)}px)`; };
+            const up = ev => {
+                window.removeEventListener("pointermove", move);
+                window.removeEventListener("pointerup", up);
+                window.removeEventListener("pointercancel", up);
+                grain.remove(); b.drag = null;
+                root.classList.remove("lib-drag");
+                if (ev.type === "pointerup") libSalt(b, libCellAt(ev.clientX, ev.clientY));
+            };
+            window.addEventListener("pointermove", move);
+            window.addEventListener("pointerup", up);
+            window.addEventListener("pointercancel", up);
+            move(e);
+            Sound.tone({ f: 900, f2: 1300, d: 0.06, v: 0.04, type: "sine", boss: true });
         });
-        el.querySelector(".ls-again").addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); const s = lib.seance; if (s && s.phase === "echo") { s.fixed = true; libPlay(); } });
+    }
+    // salt goes on a square the banshee has yet to cross
+    function libSalt(b, cell) {
+        if (!cell || b.left <= 0) return;
+        const key = cell.join(","), p = b.passes.find(q => (q.state === "show" || q.state === "run") && q.path.some(([r, c], i) => r === cell[0] && c === cell[1] && i >= q.done));
+        if (!p || b.salts.has(key)) { floatText("Salt goes on a glowing path", false); return; }
+        const el = U.el("div", { class: "lib-salt", html: "<i></i><i></i><i></i><i></i><i></i>" });
         lib.layer.appendChild(el);
-        lib.seance = { el, pads, seq, idx: 0, phase: "show", t: 0.7, step: 0, miss: 0, fixed: false, say: el.querySelector(".ls-say") };
-        Sound.tone({ f: 260, f2: 200, d: 1, v: 0.06, type: "sine", boss: true });
+        b.salts.set(key, { el, at: cell });
+        b.left--;
+        b.say.textContent = "●".repeat(b.left) + "○".repeat(3 - b.left);
+        Sound.tone({ f: 1800, f2: 900, d: 0.12, v: 0.04, type: "triangle", boss: true });
+    }
+    function libBansheeNext(b) {
+        b.i++;
+        if (b.i >= b.passes.length) { libBansheeEnd(); return; }
+        const p = b.passes[b.i];
+        p.state = "show";
+        p.wait = b.i === 0 ? 3.4 : 2.3;
+        floatText(b.i === 0 ? "The banshee is coming: salt its path" : "Another pass: salt its path", false);
+    }
+    function libBansheeFrame(b, dt, f) {
+        if (!(f.me.banshee > 0)) { libBansheeEnd(); return; }
+        const p = b.passes[b.i];
+        if (b.gap > 0) { b.gap -= dt; if (b.gap <= 0) libBansheeNext(b); }
+        else if (p && p.state === "show") {
+            p.wait -= dt;
+            if (p.wait <= 0) { p.state = "run"; b.el.hidden = false; b.el.classList.remove("away", "leave"); Sound.tone({ f: 400, f2: 1700, d: 0.8, v: 0.06, type: "sawtooth", boss: true }); }
+        } else if (p && p.state === "run") libBansheeRun(b, p, dt);
+        libBansheeDraw(b);
+    }
+    function libBansheeRun(b, p, dt) {
+        p.at += p.speed * dt;
+        const last = p.path.length - 1, upto = Math.min(last, Math.floor(p.at));
+        while (p.done <= upto) {
+            const [r, c] = p.path[p.done], key = r + "," + c, salt = b.salts.get(key);
+            if (salt) { libTurn(b, p, key, salt); return; }
+            if (libTakeable([r, c])) {
+                bossWipe([[r, c, ""]]);
+                const cellEl = Game.cellEl(r, c);
+                if (cellEl) Powers.aura(cellEl, ["💨"], "pop", 2, 500);
+            }
+            p.done++;
+        }
+        if (p.done > last) {
+            p.state = "done"; p.line.classList.add("gone");
+            b.el.classList.add("leave");
+            b.gap = 1.1;
+            const mine = b;
+            setTimeout(() => { if (lib.banshee === mine && mine.passes[mine.i] === p) mine.el.hidden = true; }, 600);
+        }
+    }
+    function libTurn(b, p, key, salt) {
+        b.salts.delete(key);
+        salt.el.classList.add("burst");
+        setTimeout(() => salt.el.remove(), 500);
+        const cellEl = Game.cellEl(salt.at[0], salt.at[1]);
+        if (cellEl) Powers.aura(cellEl, ["✨"], "pop", 4, 600);
+        p.state = "turned"; p.line.classList.add("gone");
+        b.turned++;
+        b.el.classList.add("away");
+        b.gap = 1.1;
+        floatText("Turned away 🌫️");
+        Sound.tone({ f: 1500, f2: 300, d: 0.5, v: 0.06, type: "sawtooth", boss: true });
+        const mine = b;
+        setTimeout(() => { if (lib.banshee === mine && mine.passes[mine.i] === p) mine.el.hidden = true; }, 700);
+    }
+    function libBansheeDraw(b) {
+        const z = libZone(), size = z.width / Game.state.puzzle.size, sc = Math.max(0.5, Math.min(1.1, size * 2.4 / 140));
+        for (const p of b.passes) {
+            const on = p.state === "show" || p.state === "run";
+            p.line.style.display = on || p.line.classList.contains("gone") ? "" : "none";
+            if (on) p.line.setAttribute("points", p.path.slice(p.state === "run" ? Math.max(0, p.done - 1) : 0).map(cell => { const a = libCenterOf(cell); return Math.round(a.x) + "," + Math.round(a.y); }).join(" "));
+            p.line.classList.toggle("soon", p.state === "show");
+        }
+        for (const s of b.salts.values()) { const a = libCenterOf(s.at); s.el.style.transform = `translate(${Math.round(a.x - size / 2)}px, ${Math.round(a.y - size / 2)}px)`; s.el.style.width = s.el.style.height = Math.round(size) + "px"; }
+        const p = b.passes[b.i];
+        if (p && (p.state === "run" || b.el.classList.contains("away") || b.el.classList.contains("leave"))) {
+            const last = p.path.length - 1, k = Math.min(last - 1e-6, p.at), i0 = Math.floor(k), t = k - i0, A = libCenterOf(p.path[i0]), B2 = libCenterOf(p.path[Math.min(last, i0 + 1)]);
+            const x = A.x + (B2.x - A.x) * t, y = A.y + (B2.y - A.y) * t;
+            b.el.style.transform = `translate(${Math.round(x - 70 * sc)}px, ${Math.round(y - 95 * sc)}px) scale(${sc.toFixed(3)})`;
+        }
+        // the salt shaker: under the board, at its left
+        const left = z.left, top = Math.min(z.bottom + 10, innerHeight - 130);
+        b.shaker.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+    }
+    function libBansheeEnd() {
+        const b = lib.banshee, f = lib.f;
+        if (!b) return;
+        lib.banshee = null;
+        b.svg.remove(); b.el.remove(); b.shaker.remove();
+        if (b.drag) b.drag.remove();
+        root.classList.remove("lib-drag");
+        for (const s of b.salts.values()) s.el.remove();
+        if (f) {
+            f.me.banshee = 0;
+            if (b.turned >= b.passes.length) { floatText("The banshee is gone 🌫️"); bossStun(2); }
+            else if (b.turned) floatText(`Turned away ${b.turned} of ${b.passes.length}`);
+            applyMe(); drawFight();
+        }
+    }
+
+    // ---------------------------------------------------------------- Graveyard
+    const STONE_ART = `<svg viewBox="0 0 48 62" aria-hidden="true"><path d="M6 58 L6 22 Q6 4 24 4 Q42 4 42 22 L42 58 Z" fill="#b8bcc8" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M6 58 L6 22 Q6 8 20 5" fill="none" stroke="#e6e9f0" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M24 16 L24 36 M16 24 L32 24" stroke="#2b2233" stroke-width="3.5" stroke-linecap="round"/><path d="M4 58 Q14 52 22 58 Q32 52 44 58" fill="none" stroke="#4a8a4a" stroke-width="4" stroke-linecap="round"/></svg>`;
+    function libGraveyard(f, armor, big) {
+        libLayer();
+        lib.graves = { stones: new Map(), queue: [], next: 1.4, every: armor ? 3.4 : big ? 1.8 : 2.4, armor, freed: new Set() };
+        Sound.tone({ f: 130, f2: 100, d: 1.2, v: 0.08, type: "sine", boss: true });
         libStart(f);
     }
-    function libFlare(i, ms = 380) {
-        const s = lib.seance;
-        if (!s) return;
-        const p = s.pads[i];
-        p.classList.add("flare");
-        setTimeout(() => p.classList.remove("flare"), ms);
-        Sound.tone({ f: SEANCE_NOTES[i], f2: SEANCE_NOTES[i] * 1.01, d: 0.32, v: 0.07, type: "triangle", boss: true });
-        const a = U.center(p);
-        FX.burst({ x: a.x, y: a.y - 10, n: 6, colors: ["#fff1a8", SEANCE_COLORS[i]], shape: "spark", speed: [30, 110], gravity: -50, life: [0.4, 0.7], size: [2, 5] });
+    // a stone grows on a square that holds the right letter, in a word that isn't finished
+    function libGrave(gv, r, c, entry) {
+        const g = Game.state, key = r + "," + c;
+        if (!entry || gv.stones.has(key) || gv.stones.size >= 14 || libRight(entry) || Game.isLocked(r, c) || safeCells().has(key) || g.letters[r][c] !== g.puzzle.solution[r][c]) return;
+        const size = libZone().width / g.puzzle.size, el = U.el("div", { class: "lib-grave", html: STONE_ART });
+        el.style.width = Math.round(size * 1.05) + "px"; el.style.height = Math.round(size * 1.28) + "px";
+        lib.layer.appendChild(el);
+        gv.stones.set(key, { el, at: [r, c], entry });
+        Sound.tone({ f: 110, f2: 70, d: 0.25, v: 0.07, type: "sine", boss: true });
     }
-    function libPlay() {
-        const s = lib.seance;
+    function libCrumble(gv, key, freed) {
+        const s = gv.stones.get(key);
         if (!s) return;
-        s.phase = "show"; s.step = 0; s.idx = 0; s.t = 0.5; s.say.textContent = "Watch";
-        s.el.classList.remove("go");
+        gv.stones.delete(key);
+        s.el.classList.add("crumble");
+        setTimeout(() => s.el.remove(), 480);
+        if (freed) { const cellEl = Game.cellEl(s.at[0], s.at[1]); if (cellEl) Powers.aura(cellEl, ["✨"], "pop", 2, 500); }
     }
-    function libKnock(i) {
-        const s = lib.seance, f = lib.f;
-        if (!s || s.phase !== "echo" || !f) return;
-        libFlare(i, 260);
-        if (i === s.seq[s.idx]) {
-            s.idx++;
-            if (s.idx >= s.seq.length) { libSeanceEnd(true); }
-        } else {
-            s.miss++;
-            s.el.classList.add("wrong"); setTimeout(() => s.el && s.el.classList.remove("wrong"), 350);
-            libPossess(f, 2);
-            if (s.miss >= 2) libSeanceEnd(false); else libPlay();
+    function libGravesFrame(gv, dt, f) {
+        if (!(f.me.graveyard > 0)) { libGravesEnd(); return; }
+        const g = Game.state;
+        for (const q of gv.queue) q.t -= dt;
+        gv.queue = gv.queue.filter(q => { if (q.t > 0) return true; libGrave(gv, q.r, q.c, q.entry); return false; });
+        // the ghost buries one more now and then
+        if ((gv.next -= dt) <= 0) {
+            gv.next = gv.every;
+            const pool = looseLetters().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c] && !gv.stones.has(r + "," + c));
+            const at = pool.length ? U.pick(pool) : null, e = at && libEntries().find(x => !libRight(x) && Game.cellsOf(x).some(([r, c]) => r === at[0] && c === at[1]));
+            if (e) libGrave(gv, at[0], at[1], e);
+        }
+        // a finished word clears its stones; a square you changed drops its own
+        for (const [key, s] of [...gv.stones]) {
+            const [r, c] = s.at;
+            if (libRight(s.entry)) { gv.freed.add(s.entry); libCrumble(gv, key, true); }
+            else if (g.letters[r][c] !== g.puzzle.solution[r][c]) libCrumble(gv, key, false);
+        }
+        const size = libZone().width / g.puzzle.size;
+        for (const s of gv.stones.values()) { const a = libCenterOf(s.at); s.el.style.transform = `translate(${Math.round(a.x - size * 0.52)}px, ${Math.round(a.y - size * 0.7)}px)`; }
+    }
+    function libGravesEnd() {
+        const gv = lib.graves, f = lib.f;
+        if (!gv) return;
+        lib.graves = null;
+        for (const s of gv.stones.values()) { s.el.classList.add("crumble"); const el = s.el; setTimeout(() => el.remove(), 480); }
+        if (f) {
+            f.me.graveyard = 0;
+            if (gv.freed.size >= 3) { floatText("The graveyard is cleared 💀"); bossStun(1.5); }
+            applyMe(); drawFight();
         }
     }
-    // the spirit takes hold of some of your right letters and writes them wrong
-    function libPossess(f, count) {
-        const g = Game.state, right = some(scopeAll().filter(([r, c]) => libTakeable([r, c]) && g.letters[r][c] === g.puzzle.solution[r][c]), f.buff.armor > 0 ? Math.max(1, count - 1) : count);
-        if (!right.length) return;
-        bossWipe(right.map(([r, c]) => [r, c, wrongLetter(g.puzzle.solution[r][c])]));
-        right.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) U.restart(el, "zapped"); });
-        Sound.tone({ f: 300, f2: 90, d: 0.4, v: 0.08, type: "sawtooth", boss: true });
-        FX.shake(5, 220);
-        applyMe(); drawFight();
-    }
-    function libSeanceEnd(won) {
-        const s = lib.seance, f = lib.f;
-        if (!s || !f) return;
-        lib.seance = null;
-        s.el.classList.add(won ? "won" : "lost");
-        setTimeout(() => s.el.remove(), 600);
-        if (won) { f.me.seance = 0; floatText("Séance broken 📖"); bossStun(2); Sound.tone({ f: 600, f2: 1400, d: 0.35, v: 0.06, type: "sine", boss: true }); }
-        else { f.me.seance = 0; libPossess(f, 3); floatText("The spirit won 👻", false); }
-        applyMe(); drawFight();
-    }
-    function libSeanceFrame(s, dt, f) {
-        if (!(f.me.seance > 0)) { libSeanceEnd(false); return; }
-        // it sits at the right end of the clue bar, where there's room
-        const bar = document.getElementById("clue-bar"), r = (bar || document.getElementById("board")).getBoundingClientRect();
-        s.el.style.transform = `translate(${Math.round(Math.max(8, r.right - s.el.offsetWidth - 12))}px, ${Math.round(Math.max(6, bar ? r.top + (r.height - s.el.offsetHeight) / 2 : r.top - s.el.offsetHeight - 8))}px)`;
-        if (s.phase === "show") {
-            if ((s.t -= dt) <= 0) {
-                if (s.step < s.seq.length) { libFlare(s.seq[s.step]); s.step++; s.t = 0.62; }
-                else { s.phase = "echo"; s.say.textContent = "Your Turn"; s.el.classList.add("go"); s.t = 0; }
+    // your hands get slower with every stone
+    const libWeight = () => (lib.graves && fight && fight.me.graveyard > 0 ? Math.min(720, lib.graves.stones.size * (lib.graves.armor ? 45 : 90)) : 0);
+    // the Haunted Word's run, and the stones that grow from what you type
+    Bus.on("type", ({ row, col, letter }) => {
+        const f = fight;
+        if (!f || !fightOn() || !letter) return;
+        const g = Game.state, right = letter === g.puzzle.solution[row][col], h = lib.haunt, gv = lib.graves;
+        if (h) {
+            const i = h.cells.findIndex(([r, c]) => r === row && c === col);
+            if (i >= 0) {
+                if (right && i === h.run) { h.run++; libHauntSkip(h); Sound.tone({ f: 500 + 80 * h.run, d: 0.1, v: 0.04, type: "triangle", boss: true }); if (h.run >= h.cells.length) libHauntEnd(true); }
+                else if (right && (i < h.run || h.run === 0)) { /* a square it skipped, or the run hasn't started */ }
+                else libHauntSlip(h, f);
             }
         }
-    }
+        if (gv && right && !Game.isLocked(row, col) && !gv.stones.has(row + "," + col)) gv.queue.push({ r: row, c: col, entry: libEntryAt(row, col), t: 0.45 });
+    });
 
     // ---------------------------------------------------------------- Poltergeist
     function libBooks(f, armor, big) {
@@ -6396,15 +6519,10 @@ const Campaign = (() => {
         const f = lib.f;
         if (!f || !fightOn() || document.hidden) { if (lib.layer) lib.layer.hidden = true; return; }
         if (lib.layer) lib.layer.hidden = false;
-        if (lib.ghosts.length) {
-            if (!(f.me.haunting > 0)) { lib.ghosts.forEach(g => g.el.remove()); lib.ghosts.length = 0; root.classList.remove("lib-lasso"); if (lib.trail) { lib.trail.remove(); lib.trail = null; } }
-            else lib.ghosts.forEach(g => libGhostFrame(g, dt));
-        }
-        if (lib.candle) {
-            if (!(f.me.lights > 0)) { lib.candle.el.remove(); lib.candle = null; const area = boardArea(); if (area) setVar(area, "--lr", "34px"); syncSlots(); }
-            else libCandleFrame(lib.candle, dt, f);
-        }
-        if (lib.seance) libSeanceFrame(lib.seance, dt, f);
+        if (lib.haunt) libHauntFrame(lib.haunt, dt, f);
+        if (lib.black) libBlackFrame(lib.black, dt);
+        if (lib.banshee) libBansheeFrame(lib.banshee, dt, f);
+        if (lib.graves) libGravesFrame(lib.graves, dt, f);
         if (lib.books.length || lib.spawned < lib.sent) {
             if (f.me.books > 0 && lib.spawned < lib.sent && (lib.nextBook -= dt) <= 0) { libSpawnBook(); lib.nextBook = Math.max(0.55, 1.15 - 0.06 * lib.spawned); }
             lib.books.forEach(k => { if (!k.gone) libBookFrame(k, dt, f); });
@@ -6739,6 +6857,8 @@ const Campaign = (() => {
         if (f.gum && f.gum.cells.has(here)) return "gum";
         if (f.me.sandblast > 0 && Math.random() < 0.35) return "sand";
         if (f.me.slowmo > 0 && now - lastLetterAt < 700) return "slow";
+        if (lib.black && lib.black.keys.has(here)) return "haunted";
+        if (libWeight() && now - lastLetterAt < libWeight()) return "grave";
         if (f.me.gravity > 0) {
             if (!heavy || heavy.key !== letter || now - heavy.at > 1500) { heavy = { key: letter, at: now }; return "heavy"; }
             heavy = null;
@@ -6760,6 +6880,8 @@ const Campaign = (() => {
         const cell = Game.cellEl(Game.state.row, Game.state.col);
         if (cell) U.restart(cell, why === "heavy" ? "heavy" : "shake");
         if (why === "sand") Powers.aura(cell, ["🟫"], "pop", 3, 600);
+        if (why === "haunted") floatText("The word is haunted: wait for it to fade", false);
+        if (why === "grave") { const t = performance.now(); if (!lib.graveSaid || t - lib.graveSaid > 1800) { lib.graveSaid = t; floatText("The stones are heavy: finish a word to clear them", false); } }
         if (why === "thorns") Powers.aura(cell, ["🌹"], "pop", 2, 600);
         if (why === "gum") Powers.aura(cell, ["🩷"], "pop", 2, 600);
         if (why === "slow") Powers.aura(cell, ["🧤"], "pop", 1, 500);
