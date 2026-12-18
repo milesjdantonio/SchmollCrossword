@@ -784,7 +784,7 @@ Captures are in `C:\Users\miles\AppData\Local\Temp\claude\s\556118205712\scratch
 
 ## Open items that need you (one line each, collected 2026-12-17 from PROGRESS.md "Not built, or only partly" and "Remaining")
 - [ ] **5-phase checkpoints:** built and tried in a browser once; say whether you want more visuals for them (the checkpoint panel on the boss sheet exists). Also try the new rule: leave a phase-2 fight by Back, Home, Give Up, a reload, and closing the tab; it should resume at phase 2 in Standard.
-- [ ] **Other ultimates' visuals:** only the Magma Wyrm has been redone so far; say yes (after seeing it) and the rest follow the table in `BOSS_ULTIMATES.md`.
+- [ ] **Other ultimates' redo (2026-12-17):** all 15 are built (committed locally, not pushed); watch `showreel/ultimates.mp4` and read the invented numbers in the section "Boss ultimates redo" below. Not built: the Yeti's slippery cursor and the Squirrel's mouse-pointer grab (pointer effects need a drawn cursor and a touch version).
 - [ ] **Friends:** removing a friend does not remove you from their list (the list lives in each browser). Decide if you want a server-side record; if so `legal.js` and the privacy text change too.
 - [ ] **Page-level code splitting for start-up speed:** not started and not needed for frame rate; your call whether it is worth doing before launch.
 - [ ] **The worlds behind the gates:** your later decision.

@@ -12,10 +12,22 @@ const cdp = process.env.CDP_MJS || (repo + "tools/browser-test/cdp.mjs");
 const { launch } = await import("file:///" + cdp.replaceAll(" ", "%20"));
 const [out = process.env.TEMP, secArg = "27", ...only] = process.argv.slice(2);
 const seconds = +secArg;
-const ALL = [["snow", "The Yeti", "Glacier"], ["rain", "Thunderhead", "Eye of the Page"], ["sky", "Sir Squall", "Scattered Leaves"], ["desert", "The Sphinx", "The Buried Half"],
-    ["carnival", "The Ringmaster", "Under the Big Top"], ["arcade", "Glitch", "Continue?"], ["library", "The Phantom Librarian", "Overdue"], ["robot", "Mega Unit X", "Production Line"],
-    ["volcano", "The Magma Wyrm", "Eruption"], ["space", "The Void", "Unwritten"], ["rift", "The Cursed Angel", "Seven Seals"], ["hollow", "The Giant Squirrel", "Burrows"],
-    ["atlantis", "Poseidon", "The King's Court"], ["dunes", "The Sandworm", "Swallowed Whole"], ["cave", "The Lava Beast", "Cast in Iron"], ["overdrive", "Supercharged Glitch", "Fork Bomb"]];
+const ALL = [["snow", "The Yeti", "Avalanche"], ["rain", "Thunderhead", "Charged Sky"], ["sky", "Sir Squall", "Tornado"], ["desert", "The Sphinx", "Sandglass"],
+    ["carnival", "The Ringmaster", "Hall of Mirrors"], ["arcade", "Glitch", "Fake Crash"], ["library", "The Phantom Librarian", "Noise and Overdue"], ["robot", "Mega Unit X", "Assembly Line"],
+    ["volcano", "The Magma Wyrm", "Rising Lava"], ["space", "The Void", "Event Horizon"], ["rift", "The Cursed Angel", "Revelation"], ["hollow", "The Giant Squirrel", "Stampede"],
+    ["atlantis", "Poseidon", "The Deep"], ["dunes", "The Sandworm", "Swallowed"], ["cave", "The Lava Beast", "Cave-In"], ["overdrive", "Supercharged Glitch", "Fork Bomb"]];
+// how long each is filmed (the page's arrival scene included), and what a player would do meanwhile: [second, script]
+const LONG = { library: 42, rift: 40, arcade: 34 };
+const click = sel => `(() => { const b = [...document.querySelectorAll(${JSON.stringify(sel)})][0]; if (b) b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); })(); 1`;
+const reboot = `(() => { for (const n of [1, 2, 3, 4]) { const b = [...document.querySelectorAll(".ult-pop-key button")].find(x => x.textContent === String(n)); if (b) b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); } })(); 1`;
+const PLAYS = {
+    snow: [[14, click(".ult-pop-drift button")], [16, click(".ult-pop-drift button")], [18, click(".ult-pop-drift button")]],
+    rain: [[9, click(".ult-pop-charge button")], [12, click(".ult-pop-charge button")]],
+    sky: [[14, click(".ult-pop-twister button")], [15, click(".ult-pop-twister button")], [16, click(".ult-pop-twister button")]],
+    arcade: [[12, reboot], [17, click(".ult-pop-invader button")], [18, click(".ult-pop-invader button")], [19, click(".ult-pop-invader button")]],
+    hollow: [[10, click(".ult-pop-runner button")], [13, click(".ult-pop-runner button")]],
+    overdrive: [[10, click(".ult-win button")], [12, click(".ult-win button")]],
+};
 const worlds = only.length ? ALL.filter(w => only.includes(w[0])) : ALL;
 
 // installed before the page's own scripts
@@ -71,16 +83,22 @@ try {
             await run(1);
             called = await b.ev(`/Using the Page/.test((document.querySelector(".ult-title") || {}).textContent || "")`);
         }
-        log.push({ world, boss, name, called });
+        log.push({ world, boss, name, called, seconds: LONG[world] || seconds });
         if (!called) { console.log("NO CALL", world); continue; }
         await b.ev(`window.__caption(${JSON.stringify(boss)}, ${JSON.stringify(name)}); 1`);
         frames = []; into = dir;
         await b.send("Page.startScreencast", { format: "jpeg", quality: 88, maxWidth: 1280, maxHeight: 720, everyNthFrame: 1 });
-        await b.sleep(seconds * 1000);
+        const len = LONG[world] || seconds;
+        const started = Date.now();
+        for (const [at, js] of (PLAYS[world] || [])) {
+            await b.sleep(Math.max(0, at * 1000 - (Date.now() - started)));
+            await b.ev(js).catch(() => {});
+        }
+        await b.sleep(Math.max(0, len * 1000 - (Date.now() - started)));
         await b.send("Page.stopScreencast");
         into = null;
         // each frame lasts until the next one arrived (a still screen sends none)
-        const list = frames.map(([f, at], i) => `file '${f}'\nduration ${Math.max(.001, (i + 1 < frames.length ? frames[i + 1][1] : frames[0][1] + seconds) - at).toFixed(4)}`);
+        const list = frames.map(([f, at], i) => `file '${f}'\nduration ${Math.max(.001, (i + 1 < frames.length ? frames[i + 1][1] : frames[0][1] + len) - at).toFixed(4)}`);
         if (frames.length) writeFileSync(`${dir}/frames.txt`, list.concat(`file '${frames.at(-1)[0]}'`).join("\n") + "\n");
         console.log(world, frames.length, "frames");
     }
