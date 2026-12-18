@@ -2616,7 +2616,7 @@ export function startCampaign() {
         heatrise: "♨️ Rising heat", boulder: "🪨 Boulders", prism: "💎 Prism up", heart: "❤️ Heart beating", crumple: "🗞️ Board crumpled", petals: "🌸 Clues buried", hoot: "🦉 Clues jumbled", sour: "🍋 Letters invisible", sticky: "🍯 Sticky cursor",
         ink: "🦑 Board blurred", whirl: "🌀 Board spinning", freeze: "🥶 Can't type", whiteout: "🌨️ Snowed in", downpour: "🌧️ Letters running", gale: "🌪️ Cursor blown",
         twister: "🌀 Direction flipping", riddle: "🐪 Clues backwards", sandblast: "🏜️ Sandy keys", mirror: "🪞 Mirrored", confetti: "🎉 Confetti",
-        chase: "🧽 Eraser loose", creases: "🗞️ Creased board", blotter: "🖋️ Ink spreading", circles: "🖊️ Words circled", appeal: "🖍️ Appeal the marks", hedge: "🌹 Thorn hedge", brush: "🌸 Petals on the clues", aphids: "🐛 Aphids", vine: "🌱 Creeping vine", weeds: "🌿 Weeds on your abilities", jumble: "🦉 A clue is jumbled", pinball: "🌰 Acorns bouncing", lantern: "🌑 Night falls", swoop: "🪶 Talons", raid: "🐿️ Thief loose",
+        chase: "🧽 Eraser loose", creases: "🗞️ Creased board", blotter: "🖋️ Ink spreading", circles: "🖊️ Words circled", appeal: "🖍️ Appeal the marks", hedge: "🌹 Thorn hedge", brush: "🌸 Petals on the clues", aphids: "🐛 Aphids", vine: "🌱 Creeping vine", weeds: "🌿 Weeds on your abilities", jumble: "🦉 A clue is jumbled", pinball: "🌰 Acorns bouncing", lantern: "🌑 Night falls", swoop: "🪶 Talons", raid: "🐿️ Thief loose", splat: "🍋 Goo on your board", honey: "🍯 Honey pools", gumdrops: "🍭 Gumdrop rain", bloat: "🫧 Bubble swelling", butter: "🧈 Butter slide", tentacle: "🦑 A tentacle has your word", plughole: "🌀 Whirlpool draining", crabs: "🐚 Crabs pinching", current: "↩️ Current dragging a row", crush: "🐙 Crushing depth", cubes: "🧊 Frozen squares", drifts: "🌨️ Snowdrifts", icicles: "🏔️ Icicles", cold: "🧤 Cold hands", plates: "❄️ Ice plates",
         static: "📺 Static", haunting: "👻 Haunted word", banshee: "🌫️ Banshee", gravity: "🪐 Heavy keys", flare: "☀️ Blinded",
         inkblot: "🖋️ Ink blot", nobackspace: "🖊️ No Backspace", drain: "🥀 Board wilted", fakecheck: "🖍️ Red pen lies", minion: "🐛 Aphid! Click it", seal: "🌿 Abilities sealed",
         darkcreep: "🌑 Nightfall", jitter: "🍭 Shaking", fumble: "🧈 Butterfingers", tidal: "🌊 Washed away", backwards: "↩️ Riptide", shrink: "🐙 Squeezed",
@@ -4002,7 +4002,7 @@ export function startCampaign() {
         confetti: "Click a pile", clueswap: "Click a clue", bomb: "Type its right letter", taunt: "Finish the word", glitch: "Click a glitched square", lag: "Click the wheel 3×",
         comboban: "Finish 2 words", echo: "Right letters hold", mask: "Click a letter", haunting: "Type the word right, in order", banshee: "Drag salt onto its path", graveyard: "Finish a word to clear its stones",
         books: "Swipe the books", scraps: "Drag each scrap back",
-        chase: "Keep moving", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", hedge: "Click each thorn to prune it", brush: "Brush the petals away", aphids: "Type on an aphid", vine: "Click the vine's head", weeds: "Drag each weed off", jumble: "Tap the words in order", pinball: "Click each acorn", lantern: "Type right letters for light", swoop: "Click each shadow", raid: "Catch the squirrel", static: "Click the board 5×",
+        chase: "Keep moving", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", hedge: "Click each thorn to prune it", brush: "Brush the petals away", aphids: "Type on an aphid", vine: "Click the vine's head", weeds: "Drag each weed off", jumble: "Tap the words in order", pinball: "Click each acorn", lantern: "Type right letters for light", swoop: "Click each shadow", raid: "Catch the squirrel", splat: "Rub each splat clean", honey: "Mash a key to pull free", gumdrops: "Pop them, rub off the rest", bloat: "Finish the sealed word", butter: "Drag the butter to the plate", tentacle: "Drag its tip away", plughole: "Drag the cork into the eye", crabs: "Swipe each crab off", current: "Finish the row", crush: "Type right letters", cubes: "Right letter 3 times", drifts: "Drop the shovel on each drift", icicles: "Snap each icicle off", cold: "Click the warmer", plates: "Drag each plate back", static: "Click the board 5×",
         autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
         gaze: "Don't type while it looks", wildfire: "Click the flames", eggs: "Click eggs 3× before they hatch", devour: "Click the jaws 3×", powerup: "Click the vent 3×",
         gravity: "Click the board 6×", flare: "Click the flare", collapse: "Click the star 2×", snapfinish: "Click the gate 2×", vowels: "Finish words", judgment: "Click the halo 2×",
@@ -4409,6 +4409,21 @@ export function startCampaign() {
             case "lantern": f.me.lantern = dur; mvLantern(f, armor, big); break;                  // Nightfall: your typing is the light
             case "swoop": f.me.swoop = dur; mvSwoop(f, armor, big); break;                        // Talon Swoop: click each shadow before the owl lands
             case "raid": f.me.raid = dur; mvRaid(f, armor, big); break;                           // Stash Raid: catch the thief
+            case "splat": f.me.splat = dur; mvSplat(f, armor, big); break;                        // Sour Splat: rub each splat clean
+            case "honey": f.me.honey = dur; mvHoney(f, armor, big); break;                        // Honey Pools: mash a key to pull free
+            case "gumdrops": f.me.gumdrops = dur; mvDrops(f, armor, big); break;                  // Gumdrop Rain: pop them in the air, rub off the rest
+            case "bloat": f.me.bloat = dur; mvBloat(f, armor, big); break;                        // Gum Bubble: finish the sealed word first
+            case "butter": f.me.butter = dur; mvButter(f, armor, big); break;                     // Butter Slide: drag the butter onto the plate
+            case "tentacle": f.me.tentacle = dur; mvTentacle(f, armor, big); break;               // Tentacle Grab: drag its tip away
+            case "plughole": f.me.plughole = dur; mvDrain(f, armor, big); break;                        // Whirlpool Drain: drag the cork into its eye
+            case "crabs": f.me.crabs = dur; mvCrabs(f, armor, big); break;                        // Crab Invasion: swipe each crab off
+            case "current": f.me.current = dur; mvCurrent(f, armor, big); break;                  // Riptide: finish the row to anchor it
+            case "crush": f.me.crush = dur; mvCrush(f, armor, big); break;                        // Crush Depth: right letters ease the squeeze
+            case "cubes": f.me.cubes = dur; mvCubes(f, armor, big); break;                        // Ice Cubes: the right letter three times
+            case "drifts": f.me.drifts = dur; mvDrifts(f, armor, big); break;                     // Snowdrift: drop the shovel on each drift
+            case "icicles": f.me.icicles = dur; mvIcicles(f, armor, big); break;                  // Icicle Fall: snap them off before they drop
+            case "cold": f.me.cold = dur; mvCold(f, armor, big); break;                           // Cold Hands: click the warmer
+            case "plates": f.me.plates = dur; mvPlates(f, armor, big); break;                     // Ice Plates: drag each plate back
             case "thorns": {
                 const cells = shuffle(open().filter(([r, c]) => !g.letters[r][c])).slice(0, armor ? 2 : 3);
                 f.thorns = { cells: ids(cells), t: dur };
@@ -7122,6 +7137,7 @@ export function startCampaign() {
 
     // moves of the first ten bosses that bring their own pieces onto the page (no staged cast over the board)
     const MV_OWN = new Set(["chase", "creases", "blotter", "circles", "appeal", "hedge", "brush", "aphids", "vine", "weeds", "jumble", "pinball", "lantern", "swoop", "raid"]);
+    ["splat", "honey", "gumdrops", "bloat", "butter", "tentacle", "plughole", "crabs", "current", "crush", "cubes", "drifts", "icicles", "cold", "plates"].forEach(k => MV_OWN.add(k));
     // ---------------------------------------------------------------- The first ten bosses' moves
     // Each one is fought a different way. They share a layer over the page, one clock, and the pointer.
     //   Big Eraser     Eraser Chase (keep moving), Fold Lines (drag along a crease), Blotting Paper (drag it over the ink),
@@ -7794,6 +7810,501 @@ export function startCampaign() {
         });
     }
 
+    // ---------------------------------------------------------------- shared by King Sourgum, the Kraken and the Yeti
+    // rubbing: the pointer path travelled while pressed inside a box; true once `need` pixels have been rubbed
+    const mvRubNew = need => ({ need, len: 0, lx: 0, ly: 0, has: false });
+    function mvRub(st, r, x, y) {
+        const inside = mv.ptr.down && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+        if (inside && st.has) st.len += Math.hypot(x - st.lx, y - st.ly);
+        st.has = inside; st.lx = x; st.ly = y;
+        return st.len >= st.need;
+    }
+    const mvBoxAround = (p, s) => ({ left: p.x - s, right: p.x + s, top: p.y - s, bottom: p.y + s });
+    const mvCellSize = () => libZone().width / Game.state.puzzle.size;
+    function mvPick(list, k) { const a = [...list], out = []; while (a.length && out.length < k) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return out; }
+    const mvGone = (el, ms = 380) => { el.classList.add("off"); setTimeout(() => el.remove(), ms); };
+    const mvBeep = (f1, f2, d = 0.1, v = 0.05, type = "triangle") => Sound.tone({ f: f1, f2, d, v, type, boss: true });
+
+    // ---------------------------------------------------------------- King Sourgum
+    //   Sour Splat    goo covers squares (rub each splat clean)
+    //   Honey Pools   step in honey and your hands stick (mash keys to pull free)
+    //   Gumdrop Rain  gumdrops fall and stick over squares (pop them in the air, rub off the ones that land)
+    //   Gum Bubble    a bubble swells with every letter typed outside its word (finish the word first)
+    //   Butter Slide  butter makes your letters slip to another square (drag it onto the plate)
+    const SPLAT_ART = `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 5 C52 3 58 15 68 18 C80 24 72 38 76 46 C80 58 66 62 60 70 C50 80 40 70 30 74 C16 76 14 62 8 54 C0 42 12 36 10 26 C8 12 26 12 32 8 Z" fill="#9be23a" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><circle cx="29" cy="29" r="5.5" fill="#d9fa8c"/><circle cx="53" cy="47" r="4" fill="#d9fa8c"/><path d="M26 50 Q40 61 54 50" fill="none" stroke="#5e9a1c" stroke-width="3.2" stroke-linecap="round"/><circle cx="30" cy="40" r="2.6" fill="#2b2233"/><circle cx="46" cy="38" r="2.6" fill="#2b2233"/></svg>`;
+    function mvSplat(f, armor, big) {
+        const pool = mvLetterCells(), picks = mvPick(pool.length >= 3 ? pool : scopeAll(), armor ? 3 : big ? 6 : 5);
+        const goo = picks.map(cell => ({ cell, id: mvId(cell), el: mvSprite("mv-splat", SPLAT_ART), st: mvRubNew(mvCellSize() * 3.4), done: false, r: Math.random() * 360 }));
+        f.goo = mvSet();
+        for (const s of goo) f.goo.add(s.id);
+        Sound.tone({ f: 300, f2: 120, d: 0.4, v: 0.06, type: "sawtooth", boss: true });
+        mvRun(f, "splat", {
+            onMove(x, y) {
+                for (const s of goo) if (!s.done && mvRub(s.st, mvBoxAround(mvCenter(s.cell), mvCellSize() * 0.8), x, y)) {
+                    s.done = true; f.goo.delete(s.id); mvGone(s.el); mvPuff(mvCell(s.id), ["🫧", "✨"], 3); mvBeep(700, 1100);
+                    if (goo.every(q => q.done)) { floatText("All wiped clean!"); bossStun(1.5); mvStop("splat", true); }
+                }
+            },
+            update() {
+                const sz = mvCellSize(), t = performance.now() / 300;
+                for (const s of goo) if (!s.done) { const p = mvCenter(s.cell); mvPut(s.el, p.x, p.y, sz * 1.5, 1, s.r, 1 + Math.sin(t + s.r) * 0.04); s.el.style.opacity = String(1 - 0.55 * Math.min(1, s.st.len / s.st.need)); }
+                return true;
+            },
+            clear() { for (const s of goo) s.el.remove(); f.goo = null; }
+        });
+    }
+    const HONEY_ART = `<svg viewBox="0 0 100 80" aria-hidden="true"><path d="M50 6 C70 4 90 20 94 40 C98 62 76 76 50 76 C24 76 2 66 6 42 C8 22 28 8 50 6 Z" fill="#f2a516" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="38" cy="26" rx="15" ry="7" fill="#ffd66b" opacity=".85"/><circle cx="68" cy="52" r="5" fill="#ffd66b" opacity=".75"/><circle cx="30" cy="52" r="3.4" fill="#ffd66b" opacity=".75"/></svg>`;
+    function mvStruggle(id) {
+        const f = fight, p = f && f.honey && f.honey.get(id);
+        if (!p) return;
+        p.n++;
+        U.restart(p.el, "mv-wobble");
+        mvBeep(180 + p.n * 40, 150, 0.06, 0.04);
+        if (p.n >= p.need) {
+            f.honey.delete(id); mvGone(p.el); floatText("Pulled free!"); mvPuff(mvCell(id), ["🍯", "✨"], 3);
+            if (!f.honey.size) mvStop("honey", true);
+        } else if (p.n === 1) floatText("Stuck in honey: mash any key", false);
+    }
+    function mvHoney(f, armor, big) {
+        const picks = mvPick(scopeAll(), armor ? 4 : big ? 8 : 6);
+        f.honey = new Map();
+        for (const cell of picks) f.honey.set(mvId(cell), { n: 0, need: armor ? 3 : big ? 7 : 5, el: mvSprite("mv-honey", HONEY_ART), cell });
+        const off = mvBoardTap(cell => {
+            const cur = Game.state.row + "," + Game.state.col;
+            if (f.honey && f.honey.has(cur)) { mvStruggle(cur); return true; }
+            return false;
+        });
+        Sound.tone({ f: 140, f2: 90, d: 0.5, v: 0.06, type: "sine", boss: true });
+        mvRun(f, "honey", {
+            update() {
+                const sz = mvCellSize();
+                for (const [id, p] of f.honey) { const c = mvCenter(p.cell); mvPut(p.el, c.x, c.y + sz * 0.05, sz * 1.25, 0.8, 0, 1); }
+                return f.honey.size > 0;
+            },
+            clear() { off(); for (const p of (f.honey ? f.honey.values() : [])) p.el.remove(); f.honey = null; }
+        });
+    }
+    function mvDrops(f, armor, big) {
+        const total = armor ? 4 : big ? 8 : 6, fall = armor ? 2.2 : big ? 1.1 : 1.6, drops = [], colors = ["#ff5d8f", "#4fc3ff", "#ffe14d", "#9be23a", "#ff9a3d"];
+        f.drops = mvSet();
+        let spawn = 0.7, made = 0;
+        mvRun(f, "gumdrops", {
+            update(dt) {
+                const sz = mvCellSize(), z = libZone();
+                if (made < total && (spawn -= dt) <= 0) {
+                    spawn = armor ? 1.1 : 0.85;
+                    const cell = mvPick(scopeAll(), 1)[0], col = colors[made % colors.length];
+                    const el = mvSprite("mv-gumdrop", `<svg viewBox="0 0 50 50" aria-hidden="true"><path d="M5 42 C5 14 18 5 25 5 C32 5 45 14 45 42 Z" fill="${col}" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M13 31 C13 21 17 15 22 12" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".75"/></svg>`);
+                    const d = { el, cell, id: mvId(cell), t: 0, state: "fall", st: mvRubNew(sz * 2.8) };
+                    mvTap(el, () => { if (d.state === "fall") { d.state = "gone"; mvGone(el); mvPuff(el, ["💥", "🍬"], 3); mvBeep(900, 1400); } });
+                    drops.push(d); made++;
+                    mvBeep(500, 300, 0.08, 0.03);
+                }
+                for (const d of drops) {
+                    if (d.state === "gone") continue;
+                    const p = mvCenter(d.cell);
+                    if (d.state === "fall") {
+                        d.t += dt;
+                        const k = Math.min(1, d.t / fall), y0 = z.top - 50;
+                        mvPut(d.el, p.x, y0 + (p.y - y0) * k * k, sz * 0.85, 1, 0, 1);
+                        if (k >= 1) { d.state = "stuck"; f.drops.add(d.id); d.el.classList.add("stuck"); mvBeep(160, 90, 0.12, 0.06, "square"); mvPuff(mvCell(d.id), ["🍬"], 2); }
+                    } else mvPut(d.el, p.x, p.y, sz * 1.2, 1, 0, 1);
+                }
+                return !(made >= total && drops.every(d => d.state === "gone"));
+            },
+            onMove(x, y) {
+                for (const d of drops) if (d.state === "stuck" && mvRub(d.st, mvBoxAround(mvCenter(d.cell), mvCellSize() * 0.7), x, y)) { d.state = "gone"; f.drops.delete(d.id); mvGone(d.el); mvPuff(mvCell(d.id), ["🫧", "✨"], 3); mvBeep(700, 1100); }
+            },
+            clear() { for (const d of drops) d.el.remove(); f.drops = null; }
+        });
+    }
+    function mvBloat(f, armor, big) {
+        const e = currentMyEntry();
+        if (!e) { f.me.bloat = 0; return; }
+        const list = Game.cellsOf(e), ids = list.map(mvId), limit = armor ? 8 : big ? 4 : 5;
+        const el = mvSprite("mv-bubble", `<svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="30" rx="47" ry="26" fill="rgba(255,150,200,.38)" stroke="#d4488f" stroke-width="3"/><ellipse cx="30" cy="17" rx="14" ry="5" fill="#fff" opacity=".6"/></svg><b></b>`);
+        let n = 0;
+        const burst = () => {
+            const mid = list[Math.floor(list.length / 2)], g = Game.state, hits = [];
+            for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const r = mid[0] + dr, c = mid[1] + dc; if (r >= 0 && c >= 0 && r < g.puzzle.size && c < g.puzzle.size && g.letters[r][c] && !Game.isLocked(r, c)) hits.push([r, c, ""]); }
+            if (hits.length) bossWipe(hits);
+            mvPuff(Game.cellEl(mid[0], mid[1]), ["🫧", "🩷", "💥"], 6); FX.shake(8, 300); mvBeep(500, 90, 0.3, 0.08, "sawtooth");
+            floatText("The bubble burst over your board!", false);
+            mvStop("bloat", true);
+        };
+        mvRun(f, "bloat", {
+            typed(row, col) {
+                if (ids.includes(row + "," + col)) return;
+                n++;
+                mvBeep(400 + n * 90, 420 + n * 90, 0.07, 0.04);
+                if (n >= limit) burst();
+            },
+            update() {
+                const g = Game.state, sz = mvCellSize();
+                if (list.every(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])) { floatText("Popped it safely!"); bossBlind(2); mvPuff(el, ["💥", "🫧"], 5); mvBeep(900, 1500); return false; }
+                const a = mvCenter(list[0]), b = mvCenter(list[list.length - 1]), w = Math.abs(b.x - a.x) + Math.abs(b.y - a.y) + sz * 1.1, h = sz * 1.1;
+                const horiz = Math.abs(b.x - a.x) >= Math.abs(b.y - a.y), grow = 1 + n * 0.12;
+                mvPut(el, (a.x + b.x) / 2, (a.y + b.y) / 2, horiz ? w : h, horiz ? h / w : w / h, 0, grow);
+                el.lastChild.textContent = n + "/" + limit;
+                return true;
+            },
+            clear() { el.remove(); }
+        });
+    }
+    const BUTTER_ART = `<svg viewBox="0 0 70 50" aria-hidden="true"><path d="M6 22 L20 8 H64 V34 L50 46 H6 Z" fill="#ffe27a" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M6 22 H50 V46 M50 22 L64 8" fill="none" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M14 30 Q22 27 36 30" fill="none" stroke="#fff6c4" stroke-width="3" stroke-linecap="round"/></svg>`;
+    const PLATE_ART = `<svg viewBox="0 0 90 50" aria-hidden="true"><ellipse cx="45" cy="30" rx="42" ry="16" fill="#e9eef7" stroke="#2b2233" stroke-width="3.5"/><ellipse cx="45" cy="28" rx="28" ry="9" fill="#cfd8ea" stroke="#2b2233" stroke-width="2.4"/></svg>`;
+    function mvButter(f, armor, big) {
+        const g = Game.state, cell = [g.row, g.col], e = currentMyEntry(), el = mvSprite("mv-butter", BUTTER_ART), plate = mvSprite("mv-plate", PLATE_ART);
+        const near = (e ? Game.cellsOf(e) : scopeAll().filter(([r]) => r === cell[0])).filter(c => !(c[0] === cell[0] && c[1] === cell[1]));
+        let held = false, hx = 0, hy = 0;
+        const plateAt = () => { const z = libZone(); return { x: z.left + z.width / 2, y: Math.min(innerHeight - 40, z.bottom + 44) }; };
+        mvDrag(el, {
+            start: () => { held = true; },
+            move: (x, y) => { hx = x; hy = y; },
+            end: (x, y) => {
+                held = false;
+                const p = plateAt();
+                if (Math.hypot(x - p.x, y - p.y) < 80) { floatText("Butter on the plate!"); bossStun(1.5); mvBeep(500, 900); mvStop("butter", true); }
+            }
+        });
+        Sound.tone({ f: 200, f2: 120, d: 0.3, v: 0.06, type: "sine", boss: true });
+        mvRun(f, "butter", {
+            typed(row, col, letter) {
+                if (row !== cell[0] || col !== cell[1] || !letter || !near.length) return;
+                const free = near.filter(([r, c]) => !Game.isLocked(r, c));
+                if (!free.length) return;
+                const to = mvPick(free, 1)[0];
+                bossWipe([[row, col, ""], [to[0], to[1], letter]]);
+                floatText("It slipped!", false); mvBeep(500, 200, 0.12, 0.05);
+            },
+            update() {
+                const sz = mvCellSize(), c = mvCenter(cell), p = plateAt();
+                if (held) mvPut(el, hx, hy, sz * 1.3, 0.72, -8, 1.1); else mvPut(el, c.x, c.y, sz * 1.3, 0.72, -8, 1);
+                mvPut(plate, p.x, p.y, 96, 0.55, 0, 1);
+                return true;
+            },
+            clear() { el.remove(); plate.remove(); }
+        });
+    }
+
+    // ---------------------------------------------------------------- Kraken
+    //   Tentacle Grab    a tentacle seizes a word (drag its tip away)
+    //   Whirlpool Drain  a whirlpool swallows letters (drag the cork into its eye)
+    //   Crab Invasion    crabs pinch squares shut (swipe each off)
+    //   Riptide          a current drags a row sideways (finish the row to anchor it)
+    //   Crush Depth      the board is squeezed by wrong letters (right letters ease it)
+    const TIP_ART = `<svg viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="30" fill="#9a5cc4" stroke="#2b2233" stroke-width="3.5"/><circle cx="22" cy="24" r="6" fill="#e9c8ff" stroke="#2b2233" stroke-width="2.2"/><circle cx="46" cy="22" r="5" fill="#e9c8ff" stroke="#2b2233" stroke-width="2.2"/><circle cx="48" cy="44" r="6" fill="#e9c8ff" stroke="#2b2233" stroke-width="2.2"/><circle cx="24" cy="46" r="5" fill="#e9c8ff" stroke="#2b2233" stroke-width="2.2"/><circle cx="35" cy="35" r="5" fill="#e9c8ff" stroke="#2b2233" stroke-width="2.2"/></svg>`;
+    function mvTentacle(f, armor, big) {
+        const e = currentMyEntry();
+        if (!e) { f.me.tentacle = 0; return; }
+        const list = Game.cellsOf(e), shown = mvSet(), pull = armor ? 110 : big ? 210 : 150, side = Math.random() < 0.5 ? -1 : 1;
+        f.tent = mvSet();
+        for (const c of list) f.tent.add(mvId(c));
+        const wrap = mvSprite("mv-tent", `<svg xmlns="http://www.w3.org/2000/svg"><path class="o"></path><path class="i"></path></svg>`), tip = mvSprite("mv-tip", TIP_ART), po = wrap.querySelector(".o"), pi = wrap.querySelector(".i"), svg = wrap.querySelector("svg");
+        let dx = 0, dy = 0, held = false;
+        const centre = () => { const a = mvCenter(list[0]), b = mvCenter(list[list.length - 1]); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+        const free = () => { floatText("Pulled free!"); bossStun(1.5); mvBeep(300, 900, 0.2, 0.06); mvStop("tentacle", true); };
+        mvDrag(tip, {
+            start: () => { held = true; },
+            move: (x, y) => { const c = centre(); dx = x - c.x; dy = y - c.y; if (Math.hypot(dx, dy) > pull) free(); },
+            end: () => { held = false; dx = dy = 0; }
+        });
+        Sound.tone({ f: 90, f2: 60, d: 0.7, v: 0.08, type: "sawtooth", boss: true });
+        mvRun(f, "tentacle", {
+            update() {
+                const c = centre(), sz = mvCellSize(), t = performance.now() / 260, tx = c.x + dx, ty = c.y + dy, bx = side < 0 ? -50 : innerWidth + 50, by = Math.min(innerHeight - 20, c.y + 180);
+                svg.setAttribute("viewBox", "0 0 " + innerWidth + " " + innerHeight);
+                const d = `M ${bx} ${by} C ${bx + (tx - bx) * 0.45} ${by + Math.sin(t) * 40 - 60}, ${tx - (tx - bx) * 0.3} ${ty + 70 + Math.cos(t) * 30}, ${tx} ${ty}`;
+                po.setAttribute("d", d); pi.setAttribute("d", d);
+                mvPut(tip, tx, ty, sz * 1.15, 1, Math.sin(t * 1.4) * 8, held ? 1.15 : 1);
+                mvSync(shown, f.tent, "mv-grab");
+                return true;
+            },
+            clear() { wrap.remove(); tip.remove(); mvSync(shown, mvSet(), "mv-grab"); f.tent = null; }
+        });
+    }
+    const VORTEX_ART = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="rgba(20,60,120,.55)" stroke="#2b2233" stroke-width="3"/><path d="M50 50 m0 -40 a40 40 0 0 1 40 40 M50 50 m0 -28 a28 28 0 0 0 -28 28 M50 50 m0 28 a28 28 0 0 0 28 -28 M50 50 m-40 0 a40 40 0 0 0 40 40 M50 50 m0 -14 a14 14 0 0 1 14 14" fill="none" stroke="#bfe6ff" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="8" fill="#031428"/></svg>`;
+    const CORK_ART = `<svg viewBox="0 0 50 60" aria-hidden="true"><path d="M8 8 H42 L38 54 H12 Z" fill="#d9a066" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M14 20 H36 M15 34 H35" stroke="#a8743a" stroke-width="3" stroke-linecap="round"/></svg>`;
+    function mvDrain(f, armor, big) {
+        const vortex = mvSprite("mv-vortex", VORTEX_ART), cork = mvSprite("mv-cork", CORK_ART), every = armor ? 1.9 : big ? 0.9 : 1.3;
+        let held = false, hx = 0, hy = 0, rot = 0, gulp = 1.4, swallowed = 0;
+        const centre = () => { const z = libZone(); return { x: z.left + z.width / 2, y: z.top + z.height / 2 }; };
+        mvDrag(cork, {
+            start: () => { held = true; },
+            move: (x, y) => { hx = x; hy = y; },
+            end: (x, y) => {
+                held = false;
+                const c = centre();
+                if (Math.hypot(x - c.x, y - c.y) < mvCellSize() * (1.2 + swallowed * 0.17)) { mvGone(vortex, 500); floatText("Plugged the drain!"); bossStun(2); mvBeep(200, 700, 0.3, 0.07); mvStop("plughole", true); }
+            }
+        });
+        Sound.tone({ f: 220, f2: 70, d: 0.8, v: 0.07, type: "sine", boss: true });
+        mvRun(f, "plughole", {
+            update(dt) {
+                const g = Game.state, z = libZone(), sz = mvCellSize(), c = centre();
+                rot += 260 * dt;
+                mvPut(vortex, c.x, c.y, sz * (1.8 + swallowed * 0.34), 1, rot, 1);
+                if ((gulp -= dt) <= 0) {
+                    gulp = every;
+                    const list = mvLetterCells().sort((a, b) => Math.hypot(...[a[1] - (g.puzzle.size - 1) / 2, a[0] - (g.puzzle.size - 1) / 2]) - Math.hypot(...[b[1] - (g.puzzle.size - 1) / 2, b[0] - (g.puzzle.size - 1) / 2]));
+                    if (list.length) { const t = list[0]; bossWipe([[t[0], t[1], ""]]); mvPuff(Game.cellEl(t[0], t[1]), ["🌀", "🫧"], 3); swallowed++; mvBeep(300, 120, 0.2, 0.05); }
+                }
+                if (held) mvPut(cork, hx, hy, sz * 0.8, 1.2, 12, 1.12); else mvPut(cork, Math.max(40, z.left - 8), Math.min(innerHeight - 44, z.bottom + 36), sz * 0.8, 1.2, 12, 1);
+                return true;
+            },
+            clear() { vortex.remove(); cork.remove(); }
+        });
+    }
+    const CRAB_ART = `<svg viewBox="0 0 80 60" aria-hidden="true"><path d="M14 30 L2 22 M14 38 L1 40 M66 30 L78 22 M66 38 L79 40 M24 48 L16 58 M56 48 L64 58" stroke="#2b2233" stroke-width="3.5" stroke-linecap="round"/><path d="M10 22 C2 10 14 4 20 14 Z M70 22 C78 10 66 4 60 14 Z" fill="#ff7358" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><ellipse cx="40" cy="34" rx="28" ry="20" fill="#ff7358" stroke="#2b2233" stroke-width="3.5"/><circle cx="30" cy="22" r="6" fill="#fff" stroke="#2b2233" stroke-width="2.4"/><circle cx="50" cy="22" r="6" fill="#fff" stroke="#2b2233" stroke-width="2.4"/><circle cx="31" cy="23" r="2.6" fill="#2b2233"/><circle cx="49" cy="23" r="2.6" fill="#2b2233"/><path d="M28 40 Q40 48 52 40" fill="none" stroke="#2b2233" stroke-width="3" stroke-linecap="round"/></svg>`;
+    function mvCrabs(f, armor, big) {
+        const scope = mvSet();
+        for (const c of scopeAll()) scope.add(mvId(c));
+        f.pinch = mvSet();
+        const crabs = mvPick(scopeAll(), armor ? 3 : big ? 6 : 4).map(cell => ({ el: mvSprite("mv-crab", CRAB_ART), cell: [cell[0], cell[1]], t: 0.4 + Math.random(), px: 0, py: 0, ready: false, st: mvRubNew(34), done: false, dir: Math.random() < 0.5 ? -1 : 1 }));
+        Sound.tone({ f: 800, f2: 500, d: 0.3, v: 0.05, type: "square", boss: true });
+        mvRun(f, "crabs", {
+            onMove(x, y) {
+                const sz = mvCellSize();
+                for (const cr of crabs) if (!cr.done && mvRub(cr.st, mvBoxAround({ x: cr.px, y: cr.py }, sz * 0.7), x, y)) {
+                    cr.done = true; cr.el.classList.add("flung"); setTimeout(() => cr.el.remove(), 450); mvBeep(900, 300, 0.1, 0.05);
+                    if (crabs.every(q => q.done)) { floatText("Crabs everywhere, then none!"); bossStun(1.5); mvStop("crabs", true); }
+                }
+            },
+            update(dt) {
+                const sz = mvCellSize(), k = 1 - Math.pow(0.001, dt);
+                f.pinch.clear();
+                for (const cr of crabs) {
+                    if (cr.done) continue;
+                    const c = mvCenter(cr.cell);
+                    if (!cr.ready) { cr.px = c.x; cr.py = c.y; cr.ready = true; }
+                    cr.px += (c.x - cr.px) * k; cr.py += (c.y - cr.py) * k;
+                    f.pinch.add(mvId(cr.cell));
+                    mvPut(cr.el, cr.px, cr.py, sz * 1.05, 0.75, Math.sin(performance.now() / 90 + cr.dir) * 7, 1);
+                    if ((cr.t -= dt) <= 0) {
+                        cr.t = armor ? 1.7 : big ? 0.8 : 1.2;
+                        let nx = [cr.cell[0], cr.cell[1] + cr.dir];
+                        if (!scope.has(mvId(nx))) { cr.dir = -cr.dir; nx = [cr.cell[0], cr.cell[1] + cr.dir]; }
+                        if (scope.has(mvId(nx))) cr.cell = nx;
+                    }
+                }
+                return true;
+            },
+            clear() { for (const cr of crabs) cr.el.remove(); f.pinch = null; }
+        });
+    }
+    function mvCurrent(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, byRow = [];
+        for (let r = 0; r < n; r++) { const cells = scopeAll().filter(([a]) => a === r).sort((a, b) => a[1] - b[1]); if (cells.filter(([a, b]) => g.letters[a][b] && !Game.isLocked(a, b)).length >= 2) byRow.push(cells); }
+        if (!byRow.length) { f.me.current = 0; floatText("The current finds nothing to pull"); return; }
+        const cells = mvPick(byRow, 1)[0], band = mvSprite("mv-current", "<i></i>"), period = armor ? 3.8 : big ? 2.1 : 2.9;
+        let t = 1.3, shifts = 0;
+        Sound.tone({ f: 200, f2: 400, d: 0.6, v: 0.06, type: "sine", boss: true });
+        mvRun(f, "current", {
+            update(dt) {
+                const a = mvCenter(cells[0]), b = mvCenter(cells[cells.length - 1]), sz = mvCellSize(), w = b.x - a.x + sz * 1.1, h = sz * 1.05;
+                mvPut(band, (a.x + b.x) / 2, a.y, w, h / w, 0, 1);
+                if (shifts > 0 && cells.every(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])) { floatText("Anchored the row!"); bossLose(1); mvBeep(500, 900); return false; }
+                if ((t -= dt) <= 0) {
+                    t = period; shifts++;
+                    const free = cells.filter(([r, c]) => !Game.isLocked(r, c)), letters = free.map(([r, c]) => g.letters[r][c]);
+                    if (free.length > 1) { bossWipe(free.map(([r, c], i) => [r, c, letters[(i + letters.length - 1) % letters.length]])); mvBeep(260, 190, 0.25, 0.05, "sine"); }
+                }
+                return true;
+            },
+            clear() { band.remove(); }
+        });
+    }
+    function mvCrush(f, armor, big) {
+        const board = document.getElementById("board");
+        let s = 0.9;
+        Sound.tone({ f: 120, f2: 50, d: 0.9, v: 0.08, type: "sine", boss: true });
+        mvRun(f, "crush", {
+            typed(row, col, letter, right) { s = Math.min(1, s + (right ? 0.07 : -(armor ? 0.06 : big ? 0.14 : 0.1))); },
+            update(dt) {
+                s -= (armor ? 0.008 : big ? 0.02 : 0.014) * dt;
+                if (s <= 0.52) {
+                    const hits = mvPick(mvLetterCells(), 3).map(([r, c]) => [r, c, ""]);
+                    if (hits.length) bossWipe(hits);
+                    s = 0.8; floatText("Crushed! Letters lost", false); FX.shake(8, 300); mvBeep(160, 60, 0.3, 0.08, "sawtooth");
+                }
+                board.style.scale = s.toFixed(3);
+                return true;
+            },
+            clear() { board.style.scale = ""; }
+        });
+    }
+
+    // ---------------------------------------------------------------- Yeti
+    //   Ice Cubes    squares frozen in ice (press the right letter 3 times)
+    //   Snowdrift    drifts lock whole columns (drop the shovel on each)
+    //   Icicle Fall  icicles drop on columns (snap them off first)
+    //   Cold Hands   a cold meter fills as you type (click the warmer)
+    //   Ice Plates   the board splits into plates that drift (drag each back)
+    function mvCubeHit(id, letter) {
+        const f = fight, c = f.cubes.get(id), g = Game.state, [r, col] = id.split(",").map(Number);
+        if (letter !== g.puzzle.solution[r][col]) return "cube";
+        c.n++;
+        mvBeep(1400 - c.n * 200, 900, 0.08, 0.05);
+        if (c.n < c.need) return "cube";
+        f.cubes.delete(id); mvPuff(mvCell(id), ["🧊", "❄️", "✨"], 5); mvBeep(600, 1400, 0.15, 0.06);
+        if (!f.cubes.size) { floatText("Thawed it all!"); bossStun(1.5); mvStop("cubes", true); }
+        return null;
+    }
+    function mvCubes(f, armor, big) {
+        const picks = mvPick(scopeAll(), armor ? 4 : big ? 8 : 6), shown = mvSet();
+        f.cubes = new Map();
+        for (const cell of picks) f.cubes.set(mvId(cell), { n: 0, need: armor ? 2 : 3 });
+        Sound.tone({ f: 1500, f2: 600, d: 0.5, v: 0.05, type: "triangle", boss: true });
+        mvRun(f, "cubes", {
+            update() {
+                const now = mvSet();
+                for (const [id, c] of f.cubes) { now.add(id); const cl = mvCell(id); if (cl) cl.dataset.crack = String(c.n); }
+                mvSync(shown, now, "mv-cube");
+                return f.cubes.size > 0;
+            },
+            clear() { mvSync(shown, mvSet(), "mv-cube"); document.querySelectorAll("#board [data-crack]").forEach(n => n.removeAttribute("data-crack")); f.cubes = null; }
+        });
+    }
+    const DRIFT_ART = `<svg viewBox="0 0 60 200" preserveAspectRatio="none" aria-hidden="true"><path d="M30 2 C46 2 52 22 56 50 L58 198 H2 L4 50 C8 22 14 2 30 2 Z" fill="#f2f8ff" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M14 40 Q24 30 34 42 M10 90 Q26 78 46 92 M12 140 Q28 128 48 142" fill="none" stroke="#bcd4ee" stroke-width="3" stroke-linecap="round"/></svg>`;
+    const SHOVEL_ART = `<svg viewBox="0 0 50 80" aria-hidden="true"><rect x="22" y="2" width="6" height="42" rx="3" fill="#a8743a" stroke="#2b2233" stroke-width="2.6"/><rect x="14" y="0" width="22" height="7" rx="3.5" fill="#a8743a" stroke="#2b2233" stroke-width="2.6"/><path d="M8 42 H42 L38 74 Q25 82 12 74 Z" fill="#c9d4e0" stroke="#2b2233" stroke-width="3.4" stroke-linejoin="round"/></svg>`;
+    function mvDrifts(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, cols = mvPick([...Array(n).keys()], armor ? 2 : big ? 4 : 3), shown = mvSet(), shovel = mvSprite("mv-shovel", SHOVEL_ART);
+        const drifts = cols.map((c, i) => ({ c, el: mvSprite("mv-drift", DRIFT_ART), delay: 0.8 + i * 2.2, on: false, cleared: false }));
+        f.drift = mvSet();
+        let held = false, hx = 0, hy = 0;
+        const colX = c => { const z = libZone(); return z.left + (c + 0.5) * z.width / n; };
+        mvDrag(shovel, {
+            start: () => { held = true; },
+            move: (x, y) => { hx = x; hy = y; },
+            end: (x, y) => {
+                held = false;
+                const z = libZone(), sz = mvCellSize();
+                for (const d of drifts) if (d.on && !d.cleared && Math.abs(x - colX(d.c)) < sz * 0.95 && y > z.top - 30 && y < z.bottom + 30) {
+                    d.cleared = true; mvGone(d.el);
+                    for (const [r, c] of scopeAll()) if (c === d.c) f.drift.delete(r + "," + c);
+                    mvPuff(shovel, ["❄️", "✨"], 4); mvBeep(500, 800, 0.1, 0.05);
+                }
+            }
+        });
+        Sound.tone({ f: 140, f2: 100, d: 0.6, v: 0.06, type: "sine", boss: true });
+        mvRun(f, "drifts", {
+            update(dt) {
+                const z = libZone(), sz = mvCellSize();
+                for (const d of drifts) {
+                    if (!d.on && !d.cleared && (d.delay -= dt) <= 0) {
+                        d.on = true;
+                        for (const [r, c] of scopeAll()) if (c === d.c && !Game.isLocked(r, c)) f.drift.add(r + "," + c);
+                        mvBeep(180, 110, 0.4, 0.06, "sine");
+                    }
+                    if (d.on && !d.cleared) mvBox(d.el, colX(d.c) - sz * 0.55, z.top, sz * 1.1, z.height);
+                    else if (!d.on) d.el.style.opacity = "0";
+                }
+                mvSync(shown, f.drift, "mv-snow");
+                if (held) mvPut(shovel, hx, hy, sz * 0.8, 1.6, 20, 1.1); else mvPut(shovel, Math.min(innerWidth - 40, z.right - 10), Math.min(innerHeight - 56, z.bottom + 48), sz * 0.8, 1.6, 20, 1);
+                return !drifts.every(d => d.cleared);
+            },
+            clear() { for (const d of drifts) d.el.remove(); shovel.remove(); mvSync(shown, mvSet(), "mv-snow"); f.drift = null; }
+        });
+    }
+    const ICICLE_ART = `<svg viewBox="0 0 40 100" aria-hidden="true"><path d="M3 2 H37 L24 96 Q20 102 16 96 Z" fill="#bfe8ff" stroke="#2b2233" stroke-width="3.4" stroke-linejoin="round"/><path d="M11 10 L17 70" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".8"/></svg>`;
+    function mvIcicles(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, cols = mvPick([...Array(n).keys()], armor ? 3 : big ? 6 : 4);
+        const ices = cols.map((c, i) => ({ c, el: mvSprite("mv-icicle", ICICLE_ART), wait: 0.5 + i * 0.9, t: 0, life: armor ? 3.8 : big ? 2.1 : 2.9, state: "wait", y: 0 }));
+        for (const ic of ices) { ic.el.style.opacity = "0"; mvTap(ic.el, () => { if (ic.state === "hang") { ic.state = "gone"; mvGone(ic.el); mvPuff(ic.el, ["❄️", "💥"], 4); mvBeep(1200, 1800, 0.08, 0.05); } }); }
+        Sound.tone({ f: 1700, f2: 900, d: 0.4, v: 0.04, type: "triangle", boss: true });
+        mvRun(f, "icicles", {
+            update(dt) {
+                const z = libZone(), sz = mvCellSize();
+                for (const ic of ices) {
+                    const x = z.left + (ic.c + 0.5) * z.width / n;
+                    if (ic.state === "wait") { if ((ic.wait -= dt) <= 0) { ic.state = "hang"; ic.el.style.opacity = "1"; mvBeep(1500, 1300, 0.06, 0.03); } }
+                    else if (ic.state === "hang") {
+                        ic.t += dt;
+                        const shake = ic.t > ic.life - 1 ? Math.sin(ic.t * 60) * 3 : 0;
+                        mvPut(ic.el, x + shake, z.top + sz * 0.3, sz * 0.5, 2.5, 0, 1);
+                        if (ic.t >= ic.life) { ic.state = "fall"; ic.t = 0; }
+                    } else if (ic.state === "fall") {
+                        ic.t += dt;
+                        let tr = -1;
+                        for (let r = 0; r < n && tr < 0; r++) if (g.letters[r] && g.letters[r][ic.c] && libTakeable([r, ic.c])) tr = r;
+                        const ty = tr >= 0 ? mvCenter([tr, ic.c]).y : z.bottom, k = Math.min(1, ic.t / 0.22), y = z.top + sz * 0.3 + (ty - z.top - sz * 0.3) * k * k;
+                        mvPut(ic.el, x, y, sz * 0.5, 2.5, 0, 1);
+                        if (k >= 1) {
+                            ic.state = "gone"; mvGone(ic.el, 200);
+                            if (tr >= 0) { bossWipe([[tr, ic.c, ""]]); mvPuff(Game.cellEl(tr, ic.c), ["❄️", "💥"], 5); FX.shake(5, 220); mvBeep(500, 120, 0.2, 0.07, "square"); }
+                        }
+                    }
+                }
+                return !ices.every(ic => ic.state === "gone");
+            },
+            clear() { for (const ic of ices) ic.el.remove(); }
+        });
+    }
+    const WARMER_ART = `<svg viewBox="0 0 60 70" aria-hidden="true"><rect x="6" y="6" width="48" height="58" rx="14" fill="#ff8a3d" stroke="#2b2233" stroke-width="3.5"/><path d="M30 18 C40 28 22 34 30 46 C38 36 44 30 30 18 Z" fill="#ffe27a" stroke="#2b2233" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
+    function mvCold(f, armor, big) {
+        const meter = mvSprite("mv-cold", "<i></i><b>Cold</b>"), warmer = mvSprite("mv-warmer", WARMER_ART);
+        let m = 0, cool = 0;
+        f.coldLock = 0;
+        mvTap(warmer, () => {
+            if (cool > 0) { floatText("The warmer is still cooling", false); return; }
+            m = 0; cool = armor ? 2.5 : big ? 5.5 : 4; f.coldLock = 0;
+            mvPuff(warmer, ["🔥", "✨"], 4); mvBeep(500, 900, 0.12, 0.05);
+        });
+        Sound.tone({ f: 1500, f2: 700, d: 0.5, v: 0.05, type: "triangle", boss: true });
+        mvRun(f, "cold", {
+            typed() { if (!(f.coldLock > 0)) m = Math.min(1, m + (armor ? 0.07 : big ? 0.14 : 0.1)); },
+            update(dt) {
+                const z = libZone();
+                if (f.coldLock > 0) { f.coldLock -= dt; if (f.coldLock <= 0) m = 0; }
+                else if (m >= 1) { f.coldLock = 2; floatText("Your fingers froze!", false); mvBeep(900, 300, 0.4, 0.07); }
+                cool = Math.max(0, cool - dt);
+                mvBox(meter, z.left, Math.max(4, z.top - 26), z.width, 20);
+                meter.style.setProperty("--m", m.toFixed(3));
+                meter.classList.toggle("frozen", f.coldLock > 0);
+                mvPut(warmer, Math.min(innerWidth - 40, z.right + 38), z.top + 60, 54, 1.15, 0, 1);
+                warmer.style.opacity = cool > 0 ? ".45" : "1";
+                return true;
+            },
+            clear() { meter.remove(); warmer.remove(); f.coldLock = 0; }
+        });
+    }
+    function mvPlates(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, h = n / 2, speed = armor ? 4 : big ? 9 : 6.5;
+        const plates = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([dx, dy]) => ({ dx, dy, ox: 0, oy: 0, last: "", fused: false, cells: [] }));
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const cl = Game.cellEl(r, c); if (cl) plates[(r >= h ? 2 : 0) + (c >= h ? 1 : 0)].cells.push(cl); }
+        const grab = { p: null, x: 0, y: 0, ox: 0, oy: 0 };
+        const down = e => {
+            const cl = e.target.closest && e.target.closest(".cell");
+            const p = cl && plates.find(q => !q.fused && q.cells.includes(cl));
+            if (p) { grab.p = p; grab.x = e.clientX; grab.y = e.clientY; grab.ox = p.ox; grab.oy = p.oy; }
+        };
+        const up = () => {
+            const p = grab.p;
+            grab.p = null;
+            if (p && Math.hypot(p.ox, p.oy) < 14) { p.fused = true; p.ox = p.oy = 0; mvBeep(500, 1200, 0.12, 0.06); floatText("Plate fused back!"); if (plates.every(q => q.fused)) { bossStun(1.5); mvStop("plates", true); } }
+        };
+        const board = document.getElementById("board");
+        board.addEventListener("pointerdown", down, true);
+        window.addEventListener("pointerup", up);
+        Sound.tone({ f: 200, f2: 50, d: 0.7, v: 0.08, type: "sawtooth", boss: true });
+        const put = p => {
+            const s = p.ox.toFixed(1) + "px " + p.oy.toFixed(1) + "px";
+            if (s !== p.last) { p.last = s; for (const cl of p.cells) cl.style.translate = s; }
+        };
+        mvRun(f, "plates", {
+            onMove(x, y) { if (grab.p && mv.ptr.down) { grab.p.ox = grab.ox + (x - grab.x); grab.p.oy = grab.oy + (y - grab.y); } },
+            update(dt) {
+                for (const p of plates) {
+                    if (p.fused) { put(p); continue; }
+                    if (grab.p !== p) { p.ox = Math.max(-64, Math.min(64, p.ox + p.dx * speed * dt)); p.oy = Math.max(-64, Math.min(64, p.oy + p.dy * speed * dt)); }
+                    put(p);
+                }
+                return true;
+            },
+            clear() { board.removeEventListener("pointerdown", down, true); window.removeEventListener("pointerup", up); for (const p of plates) for (const cl of p.cells) cl.style.translate = ""; }
+        });
+    }
+
     // ---- keys: 1-3 abilities; and the boss's tricks that mess with your typing ----
     let heavy = null, lastLetterAt = 0;
     function letterBlocked(letter) {
@@ -7825,6 +8336,14 @@ export function startCampaign() {
         if (f.creases && f.folds && f.folds.has(here)) return "folded";
         if (f.hedge && f.hedge.has(here)) return "hedge";
         if (f.vined && f.vined.has(here)) return "vined";
+        if (f.honey && f.honey.has(here)) { mvStruggle(here); return "honey"; }
+        if (f.goo && f.goo.has(here)) return "goo";
+        if (f.drops && f.drops.has(here)) return "drop";
+        if (f.tent && f.tent.has(here)) return "grab";
+        if (f.pinch && f.pinch.has(here)) return "pinched";
+        if (f.drift && f.drift.has(here)) return "drift";
+        if (f.coldLock > 0) return "cold";
+        if (f.cubes && f.cubes.has(here)) { const r = mvCubeHit(here, letter); if (r) return r; }
         if (f.me.sandblast > 0 && Math.random() < 0.35) return "sand";
         if (f.me.slowmo > 0 && now - lastLetterAt < 700) return "slow";
         if (lib.black && lib.black.keys.has(here)) return "haunted";
@@ -7858,6 +8377,13 @@ export function startCampaign() {
         if (why === "folded") floatText("Creased shut: drag along the crease to flatten it", false);
         if (why === "hedge") floatText("Thorns! Click them to prune the hedge", false);
         if (why === "vined") floatText("The vine has this square: click its head to cut it", false);
+        if (why === "goo") floatText("Goo! Rub the splat off with the pointer", false);
+        if (why === "drop") floatText("A gumdrop is stuck there: rub it off", false);
+        if (why === "grab") floatText("The tentacle has this word: drag its tip away", false);
+        if (why === "pinched") floatText("A crab is pinching this square: swipe it off", false);
+        if (why === "drift") floatText("Snowed in: drop the shovel on the drift", false);
+        if (why === "cold") floatText("Your fingers are frozen: click the warmer", false);
+        if (why === "cube") Powers.aura(cell, ["🧊"], "pop", 2, 500);
         if (why === "slow") Powers.aura(cell, ["🧤"], "pop", 1, 500);
         if (why === "taken") floatText(fight.me.thieves > 0 ? "A squirrel has this letter: catch it and click it twice" : "An angel bird has this letter: click the bird 3 times to get it back", false);
         if (why === "barnacle") floatText("A barnacle! Click it twice to knock it off", false);
@@ -7892,6 +8418,7 @@ export function startCampaign() {
         // (4 too, for a loadout of four abilities)
         if (/^[1-4]$/.test(e.key)) { const id = loadout(fight && fight.world)[+e.key - 1]; if (id && abilityOpen(abilityById[id])) { e.preventDefault(); useAbility(id); } return; }
         const f = fight;
+        if (f.honey && f.honey.has(Game.state.row + "," + Game.state.col) && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Tab", "Enter", " ", "Backspace", "Delete"].includes(e.key)) { e.preventDefault(); e.stopPropagation(); mvStruggle(Game.state.row + "," + Game.state.col); return; }
         if (/^[a-zA-Z]$/.test(e.key)) {
             lastKeyAt = performance.now();
             const to = swapped(e.key.toUpperCase()), why = letterBlocked(to || e.key.toUpperCase());

@@ -1555,6 +1555,7 @@
     const MV_CASTS = {
         chase: "#f4a6b8", creases: "#e8dcc0", blotter: "#6a4ab0", circles: "#d94a5a", appeal: "#d94a5a",
         hedge: "#4aa83f", brush: "#f7a1c4", aphids: "#7ed957", vine: "#3f9a45", weeds: "#4aa84e", jumble: "#c8a3ff", pinball: "#c8843a", lantern: "#6a58c8", swoop: "#e9d9b8", raid: "#c8843a",
+        splat: "#9be23a", honey: "#f2a516", gumdrops: "#ff5d8f", bloat: "#ff96c8", butter: "#ffe27a", tentacle: "#8a4fb0", plughole: "#3a7ed8", crabs: "#ff7358", current: "#78c8ff", crush: "#2b5a86", cubes: "#bfe8ff", drifts: "#f2f8ff", icicles: "#bfe8ff", cold: "#7fd4ff", plates: "#bfe8ff",
         /*casts*/
     };
     for (const [kind, color] of Object.entries(MV_CASTS)) D("m-" + kind, async c => {
