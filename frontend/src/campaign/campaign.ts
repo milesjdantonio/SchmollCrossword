@@ -2843,6 +2843,7 @@ export function startCampaign() {
         bossLose: n => { bossLose(n); drawFight(); },
         say: text => speak(text),
         notice: (icon, title, sub, tone) => notice(icon, title, sub, tone, 3200),
+        hold: on => Game.holdClock(on),
         tore: () => Achievements.announce(Achievements.campaign({ toreAPage: true, ultStopped: true })),
         landed: times => Achievements.announce(Achievements.campaign({ ultHit: true, ultTwice: times >= 2, ultThree: times >= 3 }))
     });

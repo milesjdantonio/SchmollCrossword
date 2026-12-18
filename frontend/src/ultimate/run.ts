@@ -5,7 +5,8 @@ import type { Host, Square, Word } from "./host";
 import type { Entry } from "./list";
 
 export const TIMES = {
-  call: 2, writing: 7, after: 4,
+  /** The arrival scene, whole screen: the race, the clock and the keyboard wait for it. */
+  call: 3.6, writing: 7, after: 4,
   /** The meter is full after this share of the time the boss needs for its board. */
   fill: 0.6, enraged: 4 / 3, drain: 0.03, near: 0.8,
   /** Each page the boss has already used, the next one fills this much sooner, down to a floor of 0.4 of the time. */
@@ -58,7 +59,12 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
   let effect: Effect | null = null;
   const history: Word[] = [];
 
-  const go = (next: State) => { state = next; t = 0; };
+  const go = (next: State) => {
+    if (next === "call") host.hold?.(true);
+    else if (state === "call") host.hold?.(false);
+    state = next;
+    t = 0;
+  };
 
   function quiet() {
     effect = null;
@@ -162,9 +168,9 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
     /** You typed a letter. */
     typed(r: number, c: number, letter: string) { if (state === "active") effect!.typed?.(r, c, letter); },
 
-    blocks: (r: number, c: number) => state === "active" && effect!.blocks(r, c),
-    why: () => effect?.why ?? "",
-    speed: () => (state === "active" ? effect!.speed() : 1),
+    blocks: (r: number, c: number) => state === "call" || (state === "active" && effect!.blocks(r, c)),
+    why: () => (state === "call" ? "The boss is using its page" : effect?.why ?? ""),
+    speed: () => (state === "call" ? 0 : state === "active" ? effect!.speed() : 1),
     chip(): [string, string, string, number?] | null {
       if (state === "call") return ["ult", "", `📃 The Boss Is Using the Page`];
       if (state === "writing") return ["ult", "", `📃 ${entry.name} · ${LINES - torn} ${LINES - torn === 1 ? "Line" : "Lines"} to Tear`, 1 - t / TIMES.writing];
@@ -195,6 +201,7 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
         view.end();
         go("spent");
       }
+      host.hold?.(false);
       view.hide();
     },
 

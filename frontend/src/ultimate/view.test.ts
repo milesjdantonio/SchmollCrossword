@@ -59,7 +59,7 @@ describe("on screen", () => {
       expect(f.tasks.size).toBe(0);                     // a filling gauge asks for no frames
 
       f.run.fillNow();
-      f.pass(TIMES.call);
+      f.pass(TIMES.call + 0.05);
       expect(document.querySelector(".ult-title")!.textContent).toContain("The Boss Is Using the Page");
       expect(document.querySelector(".ult-title")!.textContent).toContain(ultimateOf(world)!.name);
       expect(all(".ult-book")).toBe(world === "rift" ? 1 : 0);

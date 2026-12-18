@@ -35,6 +35,24 @@ export const CSS = `
 .ult-surge { position: fixed; inset: 0; z-index: 620; pointer-events: none; overflow: hidden; animation: ult-rumble .12s linear 30; }
 .ult-surge::before { content: ""; position: absolute; left: -5%; right: -5%; bottom: 0; height: 100%; transform: translateY(100%); background: linear-gradient(0deg, #ffeaa0 0, #ffb02e 12%, #ff5a14 38%, rgba(160, 24, 4, .85) 70%, rgba(60, 6, 0, .0)); animation: ult-lava 3.6s cubic-bezier(.3, .1, .3, 1) forwards; }
 .ult-surge i { position: absolute; top: -14%; width: 10px; height: 14%; border-radius: 50%; background: linear-gradient(180deg, transparent, #ffd070 60%, #fff); box-shadow: 0 0 14px #ff7a2b; transform: rotate(14deg) translateY(-20vh); animation: ult-meteor 1.1s ease-in both; }
+.ult-scene { position: fixed; inset: 0; z-index: 620; pointer-events: none; overflow: hidden; animation: ult-scene 3.6s ease-in-out both; }
+.ult-scene::before { content: ""; position: absolute; inset: -6%; background: var(--wash); }
+.ult-scene.from-bottom::before { animation: ult-from-bottom 3.6s ease-in-out both; }
+.ult-scene.from-top::before { animation: ult-from-top 3.6s ease-in-out both; }
+.ult-scene.from-centre::before { animation: ult-from-centre 3.6s ease-in-out both; }
+.ult-scene i { position: absolute; left: var(--x); top: -10%; font-style: normal; font-size: var(--s); opacity: 0; animation: ult-bit 2.4s ease-in var(--d) both; }
+.ult-scene.from-bottom i { top: auto; bottom: -10%; animation-name: ult-bit-up; }
+.ult-scene.from-centre i { top: 50%; animation-name: ult-bit-out; }
+.ult-scene.still, .ult-scene.still::before, .ult-scene.still i { animation: none; }
+.ult-scene.still { opacity: .75; }
+.ult-scene.still i { display: none; }
+@keyframes ult-scene { 0% { opacity: 0; } 14% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ult-from-bottom { from { transform: translateY(100%); } 40%, 70% { transform: none; } to { transform: translateY(40%); } }
+@keyframes ult-from-top { from { transform: translateY(-100%); } 40%, 70% { transform: none; } to { transform: translateY(-40%); } }
+@keyframes ult-from-centre { from { transform: scale(.2); opacity: 0; } 45%, 72% { transform: none; opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+@keyframes ult-bit { 0% { opacity: 0; transform: translateY(0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(115vh) rotate(260deg); } }
+@keyframes ult-bit-up { 0% { opacity: 0; transform: translateY(0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-115vh) rotate(-200deg); } }
+@keyframes ult-bit-out { 0% { opacity: 0; transform: scale(.2); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(calc((var(--x) - 50%) * 6), -40vh) scale(2.4) rotate(160deg); } }
 .ult-surge.still { animation: none; }
 .ult-surge.still::before { animation: none; transform: translateY(70%); }
 .ult-surge.still i { display: none; }
@@ -97,7 +115,9 @@ export const CSS = `
   .ult-book { scale: .5; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ult-meter.near, .cell .ult-mark, .ult-mark.ult-swallowed, .ult-plane, .ult-plane > span { animation: none; }
+  .ult-meter.near, .cell .ult-mark, .ult-mark.ult-swallowed, .ult-plane, .ult-plane > span, .ult-scene, .ult-scene::before, .ult-scene i { animation: none; }
+  .ult-scene { opacity: .75; }
+  .ult-scene i { display: none; }
   .cell.ult-moving { transition: none; }
   .ult-plane { transform: translate(calc(var(--rx) * var(--x)), calc(var(--ry) * var(--y))); }
 }

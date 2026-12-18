@@ -375,6 +375,34 @@ export function createView(screen: Screen): View {
     screen.tone(900, 180, 0.5, "sawtooth", 0.5, 0.04);
   }
 
+  // Every other boss's arrival: for the 3.6 s the fight waits, a wash of the boss's colour comes over the whole screen and
+  // its matter flies through it, with a sound of its own. The effect itself comes after the page has written.
+  const CUES: Record<string, [number, number, number, OscillatorType, number, number][]> = {
+    low: [[80, 40, 1.6, "sawtooth", 0, 0.12], [110, 60, 1.2, "triangle", 1.3, 0.1]],
+    high: [[600, 1400, 1.2, "triangle", 0, 0.08], [900, 300, 1, "sine", 1.4, 0.07]],
+    zap: [[1800, 120, 0.5, "sawtooth", 0, 0.08], [1400, 90, 0.5, "square", 0.9, 0.06], [200, 60, 1, "sawtooth", 1.6, 0.1]],
+    bell: [[523, 523, 1.4, "sine", 0, 0.1], [784, 784, 1.4, "sine", 0.3, 0.08], [1046, 1046, 1.6, "sine", 0.9, 0.06]],
+    rush: [[200, 1200, 1.8, "sawtooth", 0, 0.06], [1200, 200, 1.6, "sine", 1.8, 0.06]],
+  };
+  function scene(still: boolean) {
+    const s = entry.scene;
+    if (!s) return;
+    const sheet = el("div", `ult-scene from-${s.from}${still ? " still" : ""}`);
+    sheet.setAttribute("aria-hidden", "true");
+    sheet.style.setProperty("--wash", s.wash);
+    for (let i = 0; i < 14; i++) {
+      const bit = document.createElement("i");
+      bit.textContent = s.bits[i % s.bits.length]!;
+      bit.style.setProperty("--x", 4 + ((i * 37) % 92) + "%");
+      bit.style.setProperty("--s", 1.3 + ((i * 7) % 5) * 0.55 + "rem");
+      bit.style.setProperty("--d", (i % 7) * 0.22 + "s");
+      sheet.append(bit);
+    }
+    document.body.append(sheet);
+    setTimeout(() => sheet.remove(), 3800);
+    for (const [f, f2, d, type, t, v] of CUES[s.cue] ?? []) screen.tone(f, f2, d, type, t, v);
+  }
+
   function say(first: string, second: string, third: string) {
     write(heading, first);
     write(name, second);
@@ -458,6 +486,7 @@ export function createView(screen: Screen): View {
         }
       });
       if (entry.kind === "magma") surge(still);
+      else scene(still);
       if (tome) whirling = 2;
       screen.tone(220, 110, 0.7, "sawtooth", 0, 0.1);
       screen.tone(440, 880, 0.6, "triangle", 0.25, 0.07);

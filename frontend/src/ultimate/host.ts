@@ -31,6 +31,8 @@ export interface Host {
   notice(icon: string, title: string, sub: string, tone: "good" | "bad" | "rage" | "info"): void;
   /** All three lines were torn out. */
   tore(): void;
+  /** The fight waits while its arrival scene plays: your clock stops (the boss's pace is the run's speed). */
+  hold?(on: boolean): void;
   /** Its page landed: how many times in this fight so far, counting this one. */
   landed?(times: number): void;
 }
