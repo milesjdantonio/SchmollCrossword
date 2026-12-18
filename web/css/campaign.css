@@ -2588,3 +2588,21 @@ html.lib-drag .clues li { outline: 2px dashed rgba(255, 224, 102, .55); outline-
 .bz-cup { cursor: pointer; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .45)); }
 .cell.bz-spin { outline: 3px solid #ffd23f; outline-offset: -3px; }
 .cell.bz-spin.bz-braked { outline-color: #3fc46a; }
+/* Glitch */
+.bz-dead, .bz-idle, .bz-beatbar, .bz-beatdot { pointer-events: none; }
+.bz-dead .bz-noise { animation: bz-static .22s steps(2) infinite; }
+@keyframes bz-static { 0% { transform: translateX(-3px); } 50% { transform: translateX(4px); } 100% { transform: translateX(-2px); } }
+.bz-idle { background: rgba(20, 22, 34, .88); border: 3px solid #2b2233; border-radius: 12px; overflow: hidden; }
+.bz-idle i { position: absolute; inset: 0; background: linear-gradient(90deg, #3ff, #f3c); transform-origin: left; transform: scaleX(var(--k, 0)); opacity: .85; }
+.bz-idle b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font: 700 12px/1 sans-serif; letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 1px 2px #000; }
+.bz-idle.hot { border-color: #ff3b5c; }
+.bz-idle.hot b { animation: bz-blink-text .3s steps(2) infinite; }
+@keyframes bz-blink-text { 50% { opacity: .35; } }
+.bz-beatbar { background: rgba(20, 22, 34, .88); border: 3px solid #2b2233; border-radius: 14px; }
+.bz-beatbar i { position: absolute; top: 3px; bottom: 3px; width: 26px; border-radius: 9px; background: #ff3b5c; opacity: .55; }
+.bz-beatbar i:first-child { left: 3px; }
+.bz-beatbar i:nth-child(2) { right: 3px; }
+.bz-beatbar.go i { background: #3fc46a; opacity: 1; box-shadow: 0 0 12px #3fc46a; }
+.bz-beatbar b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #cfd6ff; font: 700 11px/1 sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+.bz-beatdot { border-radius: 50%; background: #ffd23f; border: 3px solid #2b2233; box-sizing: border-box; }
+.bz-beatdot.go { background: #fff; box-shadow: 0 0 14px #fff; }

@@ -2627,6 +2627,7 @@ export function startCampaign() {
         vane: "🌀 Direction flipping", barrel: "✈️ Board rolled over", clouds: "☁️ Cloud cover", drones: "🛩️ Drones hunting",
         enigma: "🐪 The riddle", scarabs: "🏜️ Scarabs", twin: "🪞 One clue is a lie", sandwall: "🧱 Sand wall", stinger: "🦂 Scorpion",
         carousel: "🎪 Row on the carousel", balloons: "🎈 Balloons", shells: "🎩 Cups shuffling",
+        deadpix: "▦ Dead pixels", idle: "💢 Idle penalty", beat: "🎵 Beat gate",
         vowels: "🕳️ No vowels", wings: "🌑 Wings closing", holylight: "💫 Blinding light", scripture: "📜 Clues stolen", tithe: "🪙 Tithe of light",
         decree: "⚜️ A letter forbidden", ascend: "🕊️ Letters rising", penance: "⛓️ Penance" };
 
@@ -4009,6 +4010,7 @@ export function startCampaign() {
         vane: "Wind the vane's crank round", barrel: "Swipe the biplane 3×", clouds: "Click each cloud", drones: "Finish the marked words",
         enigma: "Pick the right answer", scarabs: "Swipe the scarabs", twin: "Drag the false clue away", sandwall: "Click a buried square 2×", stinger: "Type the square's right letter",
         carousel: "Click the row to brake it", balloons: "Swipe the balloons, not the bomb", shells: "Click the cup with the ball",
+        deadpix: "Click each dead pixel", idle: "Keep typing right letters", beat: "Press keys on the beat",
         books: "Swipe the books", scraps: "Drag each scrap back",
         chase: "Keep moving", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", static: "Click the board 5×",
         autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
@@ -4416,6 +4418,9 @@ export function startCampaign() {
             case "carousel": f.me.carousel = dur; bzCarousel(f, armor, big); break;               // Carousel Row: type when your square comes round, or brake it
             case "balloons": f.me.balloons = dur; bzBalloons(f, armor, big); break;               // Balloon Bunch: swipe the safe balloons
             case "shells": f.me.shells = dur; bzShells(f, armor, big); break;                     // Shells: click the cup with the ball
+            case "deadpix": f.me.deadpix = dur; bzDeadpix(f, armor, big); break;                  // Dead Pixels: click each one to repair it
+            case "idle": f.me.idle = dur; bzIdle(f, armor, big); break;                           // Idle Penalty: keep typing right letters
+            case "beat": f.me.beat = dur; bzBeat(f, armor, big); break;                           // Beat Gate: only keys on the beat count
             case "chase": f.me.chase = dur; mvEraser(f, armor, big); break;                      // Eraser Chase: keep moving, or click it twice
             case "creases": f.me.creases = dur; mvFold(f, armor, big); break;                     // Fold Lines: drag along each crease
             case "blotter": f.me.blotter = dur; mvBlot(f, armor, big); break;                    // Blotting Paper: drag it over the ink
@@ -7246,7 +7251,8 @@ export function startCampaign() {
         return bzCells.get(here) || "";
     }
     const BZ_SAYS = { "bz-wall": "Buried in sand! Click the square twice to dig it out", "bz-row": "The carousel is moving! Wait for your square to come round, or stop it", "bz-twin": "Which clue is true? Drag the lie away first",
-        "bz-riddle": "The Sphinx has locked this word: wait for the sand to settle", "bz-shell": "A cup is over it! Pick the right cup", "bz-balloon": "A balloon is in the way: pop it" };
+        "bz-riddle": "The Sphinx has locked this word: wait for the sand to settle", "bz-shell": "A cup is over it! Pick the right cup", "bz-balloon": "A balloon is in the way: pop it",
+        "bz-dead": "A dead pixel! Click it to repair it", "bz-beat": "Off the beat! Press when the metronome clicks" };
     function bzBump(why) { if (BZ_SAYS[why]) { const t = performance.now(); if (!bzSaid.get(why) || t - (bzSaid.get(why) || 0) > 1800) { bzSaid.set(why, t); floatText(BZ_SAYS[why], false); } } }
     const bzSaid = new Map([["", 0]]);
     bzSaid.clear();
@@ -8106,6 +8112,128 @@ export function startCampaign() {
                 return true;
             },
             clear() { cups.forEach(c => c.el.remove()); ball.remove(); for (const s of slots) bzCells.delete(mvId(s)); }
+        });
+    }
+
+    // ---------------------------------------------------------------- Glitch
+    //   Dead Pixels   squares go dead and spread to a neighbour: click each one to repair it
+    //   Idle Penalty  the boss gains a letter every second you go without typing a right one
+    //   Beat Gate     a metronome ticks: only keys pressed on the beat count
+    ["deadpix", "idle", "beat"].forEach(k => MV_OWN.add(k));
+
+    // ---- Dead Pixels
+    const PIXEL_ART = `<svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" rx="4" fill="#0d0f16" stroke="#2b2233" stroke-width="3"/><g class="bz-noise"><rect x="3" y="7" width="54" height="5" fill="#3ff"/><rect x="9" y="19" width="42" height="4" fill="#f3c"/><rect x="3" y="32" width="54" height="6" fill="#3f6" opacity=".85"/><rect x="12" y="45" width="40" height="4" fill="#fff"/></g><path d="M21 21 L39 39 M39 21 L21 39" stroke="#ff3b5c" stroke-width="6" stroke-linecap="round"/></svg>`;
+    function bzDeadpix(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, start = armor ? 4 : big ? 9 : 6, every = armor ? 3 : big ? 1.2 : 2;
+        const safe = safeCells(), all = scopeAll().filter(cell => !Game.isLocked(cell[0], cell[1])), ok = bzSet();
+        all.forEach(cell => ok.add(mvId(cell)));
+        const lettered = bzShuffle(all.filter(cell => g.letters[cell[0]][cell[1]] && !safe.has(mvId(cell))));
+        const first = (lettered.length >= start ? lettered : bzShuffle(all)).slice(0, start);
+        if (!first.length) { f.me.deadpix = 0; return; }
+        const make = cell => ({ id: mvId(cell), cell, el: mvSprite("bz-dead", PIXEL_ART), age: 0 });
+        const dead = first.map(make);
+        dead.forEach(d => bzCells.set(d.id, "bz-dead"));
+        let spreadIn = every, done = false;
+        const repair = d => {
+            dead.splice(dead.indexOf(d), 1);
+            bzCells.delete(d.id);
+            mvPuff(Game.cellEl(d.cell[0], d.cell[1]), ["✨", "▦"], 4);
+            d.el.remove();
+            Sound.tone({ f: 500, f2: 1100, d: 0.12, v: 0.06, type: "triangle", boss: true });
+            if (!dead.length) done = true;
+        };
+        const off = bzBoardTap(cell => { const d = dead.find(x => x.id === mvId(cell)); if (!d) return false; repair(d); return true; });
+        floatText("Dead pixels! Click each one to repair it", false);
+        Sound.tone({ f: 90, f2: 40, d: 0.4, v: 0.07, type: "sawtooth", boss: true });
+        mvRun(f, "deadpix", {
+            update(dt) {
+                if (done) { floatText("Repaired! The boss is stunned"); bossStun(1.5); return false; }
+                if (f.me.deadpix < 0.3) {
+                    const hit = dead.filter(d => g.letters[d.cell[0]][d.cell[1]] && libTakeable(d.cell));
+                    if (hit.length) bossWipe(hit.map(d => [d.cell[0], d.cell[1], ""]));
+                    floatText(hit.length ? "The dead pixels ate " + hit.length + " letters" : "The pixels flicker out", false);
+                    return false;
+                }
+                spreadIn -= dt;
+                if (spreadIn <= 0) {
+                    spreadIn = every;
+                    for (const d of bzShuffle(dead)) {
+                        const next = bzNear(d.id, n).filter(id => ok.has(id) && !dead.some(x => x.id === id));
+                        if (!next.length) continue;
+                        const [r, c] = next[Math.floor(Math.random() * next.length)].split(",").map(Number), fresh = make([r, c]);
+                        dead.push(fresh); bzCells.set(fresh.id, "bz-dead");
+                        Sound.tone({ f: 1400, f2: 200, d: 0.08, v: 0.05, type: "square", boss: true });
+                        break;
+                    }
+                }
+                const z = libZone(), size = z.width / n;
+                for (const d of dead) { d.age += dt; const p = mvCenter(d.cell); mvPut(d.el, p.x, p.y, size * 0.96, 1, 0, Math.min(1, 0.4 + d.age * 4)); }
+                return true;
+            },
+            clear() { off(); for (const d of dead) { d.el.remove(); bzCells.delete(d.id); } }
+        });
+    }
+
+    // ---- Idle Penalty
+    function bzIdle(f, armor, big) {
+        const gap = armor ? 1.6 : big ? 0.7 : 1, bar = mvSprite("bz-idle", "<i></i><b>Keep typing right letters</b>");
+        let t = -0.5, gained = 0, last = Game.progress().right;
+        Sound.tone({ f: 300, f2: 600, d: 0.25, v: 0.05, type: "square", boss: true });
+        floatText("Keep typing! Every idle second the boss gains a letter", false);
+        mvRun(f, "idle", {
+            update(dt) {
+                if (fight !== f) return false;
+                const right = Game.progress().right;
+                if (right > last) t = -0.35;
+                last = right;
+                t += dt;
+                if (f.me.idle < 0.25) {
+                    if (gained <= 2) { floatText("Never idle! The boss is stunned"); bossStun(1.5); }
+                    return false;
+                }
+                if (t >= gap) {
+                    t -= gap; gained++;
+                    bossGain(1);
+                    floatText("Idle! The boss gained a letter", false);
+                    Sound.tone({ f: 880, f2: 440, d: 0.14, v: 0.07, type: "square", boss: true });
+                    if (fight !== f) return false;
+                }
+                const z = libZone(), k = Math.max(0, t) / gap;
+                mvBox(bar, z.left, Math.max(4, z.top - 28), z.width, 22);
+                bar.style.setProperty("--k", k.toFixed(2));
+                bar.classList.toggle("hot", k > 0.6);
+                return true;
+            },
+            clear() { bar.remove(); }
+        });
+    }
+
+    // ---- Beat Gate
+    function bzBeat(f, armor, big) {
+        const period = armor ? 0.8 : big ? 0.5 : 0.625, win = armor ? 0.24 : big ? 0.11 : 0.16, goal = armor ? 6 : 8;
+        const bar = mvSprite("bz-beatbar", "<i></i><i></i><b>On the beat</b>"), dot = mvSprite("bz-beatdot", "");
+        let t = 0, beats = -1, last = Game.progress().right, ontime = 0;
+        const phase = () => { const p = ((t % period) + period) % period; return Math.min(p, period - p); };
+        const rule = () => phase() < win ? "" : "bz-beat";
+        bzRules.add(rule);
+        floatText("A metronome! Only keys pressed on the beat count", false);
+        mvRun(f, "beat", {
+            update(dt) {
+                t += dt;
+                const nb = Math.floor(t / period);
+                if (nb > beats) { beats = nb; Sound.tone({ f: nb % 4 === 0 ? 1500 : 1100, f2: 800, d: 0.05, v: 0.07, type: "square", boss: true }); }
+                const right = Game.progress().right;
+                if (right > last) ontime += right - last;
+                last = right;
+                if (ontime >= goal) { floatText("In the groove! The boss is stunned"); bossStun(1.5); return false; }
+                const z = libZone(), x = 0.5 - 0.5 * Math.cos(Math.PI * t / period), go = phase() < win;
+                mvBox(bar, z.left, Math.max(4, z.top - 30), z.width, 24);
+                mvPut(dot, z.left + 14 + x * (z.width - 28), Math.max(4, z.top - 30) + 12, 18, 1, 0, 1);
+                bar.classList.toggle("go", go);
+                dot.classList.toggle("go", go);
+                return true;
+            },
+            clear() { bzRules.delete(rule); bar.remove(); dot.remove(); }
         });
     }
 

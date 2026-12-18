@@ -480,6 +480,12 @@ export function startPowers() {
         balloons: () => { T(500, 1100, "sine", 0, 0.5, 0.05, { vib: 9 }); for (let i = 0; i < 4; i++) T(M(84 + i * 2), null, "sine", 0.2 + i * 0.1, 0.12, 0.04); N(4000, 2500, 0.1, 0.4, 0.04, { q: 3 }); },
         shells: () => { [0, 0.12, 0.24].forEach((t, i) => { N(900, 500, t, 0.07, 0.08, { q: 2 }); T(300 + i * 60, 180, "triangle", t + 0.05, 0.09, 0.07); }); T(M(79), M(83), "sine", 0.4, 0.3, 0.04); },
     });
+    // Glitch's reworked moves
+    Object.assign(BSND, {
+        deadpix: () => { N(3000, 800, 0, 0.35, 0.06, { q: 2 }); [0, 0.07, 0.15, 0.26].forEach((t, i) => T(900 - i * 180, 120, "square", t, 0.06, 0.05)); T(M(36), null, "sawtooth", 0.3, 0.5, 0.04, { filt: { f: 500 } }); },
+        idle: () => { [0, 0.25, 0.5].forEach(t => { T(880, 880, "square", t, 0.12, 0.05); T(660, 660, "square", t + 0.12, 0.1, 0.05); }); },
+        beat: () => { [0, 0.16, 0.32, 0.48].forEach((t, i) => { T(i === 0 ? 1500 : 1100, 700, "square", t, 0.05, 0.07); N(2500, 2500, t, 0.03, 0.04, { q: 4 }); }); },
+    });
     const B = (name: string, icon: string, kind: string, d: number, desc: string, fx) => ({ name, icon, kind, d, desc, fx, sound: BSND[kind] });
     // the Lava Beast's
     Object.assign(BSND, {
@@ -540,11 +546,11 @@ export function startPowers() {
             B("Shells", "🎩", "shells", 18, "three cups cover three of your squares and shuffle: click the cup that hides the ball, or two letters are lost", { proj: "🥜", aura: ["🔀", "❓"], motion: "swirl" }),
             B("Cannonball", "💣", "bomb", 8, "fires a bomb onto a square that blows a 5×5 area: type the square's right letter to defuse it", { proj: "💣", aura: ["💥", "🎪"], motion: "pop" }),
             B("Ringmaster's Call", "🎩", "taunt", 10, "calls you into the ring: you're stuck on the word it picks", { proj: "🎩", aura: ["🎪", "✨"], motion: "orbit" })],
-        arcade: [B("Glitch", "👾", "glitch", 3, "turns 3 of your letters into wrong ones", { proj: "👾", aura: ["▦", "▩"], motion: "spark" }),
+        arcade: [B("Dead Pixels", "👾", "deadpix", 18, "squares of your board go dead and the dead spread to a neighbour every 2 seconds: click each one to repair it, or the letters on it are lost", { proj: "👾", aura: ["▦", "▩"], motion: "spark" }),
             B("Lag Spike", "📶", "lag", 4, "rewinds the last 4 letters you typed", { proj: "📶", aura: ["⏪", "⌛"], motion: "drift" }),
-            B("Combo Breaker", "💢", "comboban", 12, "breaks your combo and stops it growing", { proj: "💢", aura: ["💢", "❌"], motion: "pop" }),
+            B("Idle Penalty", "💢", "idle", 14, "the boss gains a letter every second you go without typing a right one", { proj: "💢", aura: ["💢", "❌"], motion: "pop" }),
             B("Echo Bug", "🔁", "echo", 9, "every letter you type copies itself into the next square", { proj: "🔁", aura: ["🔁", "▦"], motion: "spark" }),
-            B("Corrupted Font", "🔣", "mask", 9, "scrambles how your letters look", { proj: "🔣", aura: ["🔣", "▩"], motion: "spark" })],
+            B("Beat Gate", "🎵", "beat", 10, "a metronome ticks: only keys pressed on the beat count", { proj: "🎵", aura: ["🎵", "▩"], motion: "spark" })],
         robot: [B("Autocorrect", "🔧", "autocorrect", 14, "\"corrects\" every other letter you type into a wrong one", { proj: "🔧", aura: ["⚙️", "🔣"], motion: "spark" }),
             B("Laser Grid", "🎯", "lasers", 13, "lasers take aim at your fullest lines and burn the letters off them", { proj: "🎯", aura: ["⚡", "✦"], motion: "spark" }),
             B("Captcha", "🔍", "captcha", 20, "covers your board until you prove you're human; too slow and 5 letters are gone", { proj: "🔍", aura: ["👾", "❓"], motion: "pop" }),
