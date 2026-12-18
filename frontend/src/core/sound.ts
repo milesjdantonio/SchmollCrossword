@@ -215,6 +215,11 @@ export function startSound() {
         title: () => { LIB.whoosh(); tone(({ t: 0.15, f: midi(67), type: "triangle", d: 0.4, v: 0.1 } as any)); tone(({ t: 0.3, f: midi(72), type: "triangle", d: 0.6, v: 0.1 } as any)); },
         tile: i => tone(({ f: midi(72 + (i % 8) * 2), type: "triangle", d: 0.09, v: 0.07 } as any)),
         start: () => { [48, 55, 60, 64, 67, 72].forEach((n, i) => tone(({ t: i * 0.05, f: midi(n), type: "sawtooth", d: 0.5, v: 0.03, filt: { f: 2400 } } as any))); tone(({ f: 90, f2: 40, d: 0.5, v: 0.4 } as any)); },
+        // the start-up: all soft sine voices in C, the same in every world. A low chord opens it, each logo tile is one
+        // note of a rising pentatonic scale, and the title settles into a warm chord.
+        introStart: () => [48, 55, 60, 64].forEach((n, i) => tone(({ t: i * 0.06, f: midi(n), type: "sine", d: 1.1, v: 0.05, a: 0.04 } as any))),
+        introTile: i => tone(({ f: midi(72 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][Math.min(i || 0, 9)]), type: "sine", d: 0.28, v: 0.05, a: 0.004 } as any)),
+        introTitle: () => [60, 64, 67, 72].forEach((n, i) => tone(({ t: i * 0.05, f: midi(n), type: "sine", d: 1.6, v: 0.05, a: 0.06, echo: 0.2 } as any))),
         toggle: on => tone(({ f: on ? 880 : 520, f2: on ? 1320 : 360, type: "triangle", d: 0.1, v: 0.08 } as any)),
         blip: () => { tone(({ f: 740, f2: 990, type: "triangle", d: 0.06, v: 0.045 } as any)); tone(({ t: 0.06, f: 990, f2: 1320, type: "triangle", d: 0.06, v: 0.035 } as any)); },
         mascot: () => { tone(({ f: 700, f2: 1400, type: "sine", d: 0.12, v: 0.07 } as any)); tone(({ t: 0.1, f: 1400, f2: 1000, type: "sine", d: 0.1, v: 0.05 } as any)); }

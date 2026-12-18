@@ -706,7 +706,7 @@ export function startApp() {
               box.addEventListener("pointerdown", go);
           });
           Sound.init();
-          Sound.play("start");
+          Sound.play("introStart");
           pressBurst(box);
       }
       const colors = burstColors();
@@ -735,7 +735,7 @@ export function startApp() {
           ], { duration: 520, delay: 450 + i * 75, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" });
           setTimeout(() => {
               if (skipped) return;
-              Sound.play("tile", i);
+              Sound.play("introTile", i);
               const p = U.center(tile);
               FX.burst({ x: p.x, y: p.y, n: 7, colors, shape: "circle", speed: [60, 180], gravity: 120, drag: 2.5, life: [0.3, 0.6], size: [1.5, 3.5] });
           }, 450 + i * 75 + 390);
@@ -743,7 +743,7 @@ export function startApp() {
       await pause(450 + LOGO.length * 75 + 450);
       if (!skipped) {
           stage.classList.add("landed");
-          Sound.play("title");
+          Sound.play("introTitle");
           await pause(1100);                          // just the logo
           if (!skipped) {
               const w = Worlds.current;
@@ -807,7 +807,7 @@ export function startApp() {
       });
       try { sessionStorage.setItem(NOTICE_SEEN, "1"); } catch (err) { /* it only shows again on the next reload */ }
       Sound.init();
-      Sound.play("start");
+      Sound.play("introStart");
       pressBurst(box);
       box.classList.remove("notice");
       const firstVisit = !U.store.get("introSeen", false);
