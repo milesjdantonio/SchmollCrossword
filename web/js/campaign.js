@@ -6125,6 +6125,11 @@ const Campaign = (() => {
     const SALT_ART = `<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M8 22 L32 22 L35 48 Q35 50 33 50 L7 50 Q5 50 5 48 Z" fill="#f4f1ea" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M10 22 Q10 6 20 6 Q30 6 30 22 Z" fill="#c9d3e0" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="13" r="1.8" fill="#2b2233"/><circle cx="24" cy="13" r="1.8" fill="#2b2233"/><circle cx="20" cy="17" r="1.8" fill="#2b2233"/><path d="M12 32 L28 32 M12 40 L28 40" stroke="#2b2233" stroke-width="2.5" stroke-linecap="round" opacity=".35"/></svg>`;
     // a winding path from the edge of the board, never through a black square
     function libPath(n, len, sol) {
+        let best = [];
+        for (let k = 0; k < 40 && best.length < Math.min(5, len); k++) { const p = libPathTry(n, len, sol); if (p.length > best.length) best = p; }
+        return best;
+    }
+    function libPathTry(n, len, sol) {
         const dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]], edge = [];
         for (let i = 0; i < n; i++) for (const [r, c, d] of [[i, 0, 0], [0, i, 1], [i, n - 1, 2], [n - 1, i, 3]]) if (sol[r][c] !== ".") edge.push([r, c, d]);
         let [r, c, d] = U.pick(edge);
@@ -6378,7 +6383,7 @@ const Campaign = (() => {
             el.remove();
             if (!boom.isConnected || lib.f !== f || !fightOn()) return;
             const hit = [];
-            for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if (rr >= 0 && cc >= 0 && rr < n && cc < n && libTakeable([rr, cc])) hit.push([rr, cc, ""]); }
+            for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if (rr >= 0 && cc >= 0 && rr < n && cc < n && g.letters[rr][cc] && !Game.isLocked(rr, cc)) hit.push([rr, cc, ""]); }   // the burst takes finished words' letters too
             if (hit.length) bossWipe(hit);
             const mid = Game.cellEl(r, c);
             if (mid) Powers.aura(mid, ["👻", "💀"], "pop", 6, 900);
