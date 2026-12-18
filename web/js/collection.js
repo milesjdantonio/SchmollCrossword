@@ -542,7 +542,7 @@ const Collection = (() => {
             const main = U.el("div", { class: "coll-main" });
             main.appendChild(U.el("div", { class: "coll-filters" }, ...["All", "Owned"].map(f =>
                 U.el("button", { type: "button", class: "coll-chip" + (show === f ? " on" : ""), "aria-pressed": String(show === f), text: f, onclick: () => { Sound.play("select"); show = f; draw(); } }))));
-            if (tab === "highlight") main.appendChild(inkPicker(draw));
+            if (tab === "highlight" || tab === "letters") main.appendChild(inkPicker(draw));
             const list = byRarity(all), on = equipped(tab);
             main.appendChild(U.el("div", { class: "coll-grid " + tab },
                 rarity === "All" && show === "All" ? tile({ id: "", name: tab === "effect" || tab === "trail" ? "None" : tab === "icon" || tab === "banner" ? "The Logo" : "World's Own", rarity: "" }, DEFAULT_PICTURE[tab](), on === "", true, tab) : null,
