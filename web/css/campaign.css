@@ -2610,3 +2610,9 @@ html.lib-drag .clues li { outline: 2px dashed rgba(255, 224, 102, .55); outline-
 .bz-bomb { cursor: pointer; filter: drop-shadow(0 0 14px rgba(255, 110, 20, .9)); }
 .bz-bomb .bz-spark { animation: bz-blink .15s steps(2) infinite; }
 .bz-bombmark { pointer-events: none; }
+/* The Void */
+.bz-flare { cursor: pointer; filter: drop-shadow(0 0 16px rgba(255, 246, 192, .95)); }
+.bz-glare { pointer-events: none; background: radial-gradient(circle, #fff 0%, #fff 55%, rgba(255, 255, 255, .0) 100%); border-radius: 12px; }
+.bz-hole { pointer-events: none; filter: drop-shadow(0 0 18px #9b6bff); }
+.bz-token { cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #fff7e0; border: 4px solid #9b6bff; box-sizing: border-box; box-shadow: 0 0 16px #9b6bff; }
+.bz-token b { font: 800 26px/1 sans-serif; color: #2b2233; pointer-events: none; }

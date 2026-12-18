@@ -2531,6 +2531,7 @@ const Campaign = (() => {
         carousel: "🎪 Row on the carousel", balloons: "🎈 Balloons", shells: "🎩 Cups shuffling",
         deadpix: "▦ Dead pixels", idle: "💢 Idle penalty", beat: "🎵 Beat gate",
         lavabomb: "🌋 Lava bomb",
+        flareburst: "☀️ Flare burst", orbit: "🌀 Orbit catch",
         vowels: "🕳️ No vowels", wings: "🌑 Wings closing", holylight: "💫 Blinding light", scripture: "📜 Clues stolen", tithe: "🪙 Tithe of light",
         decree: "⚜️ A letter forbidden", ascend: "🕊️ Letters rising", penance: "⛓️ Penance" };
 
@@ -3803,6 +3804,7 @@ const Campaign = (() => {
         carousel: "Click the row to brake it", balloons: "Swipe the balloons, not the bomb", shells: "Click the cup with the ball",
         deadpix: "Click each dead pixel", idle: "Keep typing right letters", beat: "Press keys on the beat",
         lavabomb: "Click each bomb in the air",
+        flareburst: "Click each flare while it charges", orbit: "Click each letter as it passes",
         books: "Swipe the books", scraps: "Drag each scrap back",
         chase: "Keep moving", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", static: "Click the board 5×",
         autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
@@ -4214,6 +4216,8 @@ const Campaign = (() => {
             case "idle": f.me.idle = dur; bzIdle(f, armor, big); break;                           // Idle Penalty: keep typing right letters
             case "beat": f.me.beat = dur; bzBeat(f, armor, big); break;                           // Beat Gate: only keys on the beat count
             case "lavabomb": f.me.lavabomb = dur; bzLavaBomb(f, armor, big); break;               // Lava Bomb: click each bomb before it lands
+            case "flareburst": f.me.flareburst = dur; bzFlareBurst(f, armor, big); break;         // Flare Burst: click each flare while it charges
+            case "orbit": f.me.orbit = dur; bzOrbit(f, armor, big); break;                        // Orbit Catch: click each letter as it passes
             case "chase": f.me.chase = dur; mvEraser(f, armor, big); break;                      // Eraser Chase: keep moving, or click it twice
             case "creases": f.me.creases = dur; mvFold(f, armor, big); break;                     // Fold Lines: drag along each crease
             case "blotter": f.me.blotter = dur; mvBlot(f, armor, big); break;                    // Blotting Paper: drag it over the ink
@@ -7044,7 +7048,8 @@ const Campaign = (() => {
     }
     const BZ_SAYS = { "bz-wall": "Buried in sand! Click the square twice to dig it out", "bz-row": "The carousel is moving! Wait for your square to come round, or stop it", "bz-twin": "Which clue is true? Drag the lie away first",
         "bz-riddle": "The Sphinx has locked this word: wait for the sand to settle", "bz-shell": "A cup is over it! Pick the right cup", "bz-balloon": "A balloon is in the way: pop it",
-        "bz-dead": "A dead pixel! Click it to repair it", "bz-beat": "Off the beat! Press when the metronome clicks" };
+        "bz-dead": "A dead pixel! Click it to repair it", "bz-beat": "Off the beat! Press when the metronome clicks",
+        "bz-flare": "Blinded by a flare! Wait for the glare to fade" };
     function bzBump(why) { if (BZ_SAYS[why]) { const t = performance.now(); if (!bzSaid.get(why) || t - (bzSaid.get(why) || 0) > 1800) { bzSaid.set(why, t); floatText(BZ_SAYS[why], false); } } }
     const bzSaid = new Map([["", 0]]);
     bzSaid.clear();
@@ -8084,6 +8089,123 @@ const Campaign = (() => {
                 return true;
             },
             clear() { for (const b of bombs) { b.el.remove(); b.mark.remove(); } }
+        });
+    }
+
+    // ---------------------------------------------------------------- The Void
+    //   Flare Burst  three flares pop on your board, each whites out 3x3 squares for 5 seconds: click a flare while it charges to dim it
+    //   Orbit Catch  letters pulled off your board orbit a black hole: click each as it passes to put it back
+    ["flareburst", "orbit"].forEach(k => MV_OWN.add(k));
+
+    // ---- Flare Burst
+    const FLARE_ART = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="rgba(255,244,180,.28)"/><g stroke="#fff6c0" stroke-width="6" stroke-linecap="round"><path d="M50 4 V22 M50 78 V96 M4 50 H22 M78 50 H96 M17 17 L30 30 M70 70 L83 83 M83 17 L70 30 M30 70 L17 83"/></g><circle cx="50" cy="50" r="22" fill="#fff6c0" stroke="#2b2233" stroke-width="5"/><circle cx="50" cy="50" r="11" fill="#fff"/></svg>`;
+    function bzFlareBurst(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, count = armor ? 2 : big ? 5 : 3, charge = armor ? 2.4 : big ? 1.1 : 1.6, blind = armor ? 2.5 : big ? 6 : 5, gap = 0.9;
+        const spots = bzShuffle(scopeAll()), flares = [];
+        for (const cell of spots) { if (flares.length >= count) break; if (flares.every(x => Math.abs(x.cell[0] - cell[0]) + Math.abs(x.cell[1] - cell[1]) >= 3)) flares.push({ cell }); }
+        const live = flares.map((x, i) => ({ cell: x.cell, t: -i * gap, state: "wait", el: mvSprite("bz-flare", FLARE_ART), glare: mvSprite("bz-glare", ""), ids: bzSet(), left: 0 }));
+        if (!live.length) { f.me.flareburst = 0; return; }
+        let dimmed = 0;
+        const around = cell => { const out = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const r = cell[0] + dr, c = cell[1] + dc; if (r >= 0 && c >= 0 && r < n && c < n && g.puzzle.solution[r][c] !== ".") out.push(mvId([r, c])); } return out; };
+        const dim = fl => {
+            if (fl.state !== "charge") return;
+            fl.state = "dim"; fl.left = 0.5; dimmed++;
+            mvPuff(fl.el, ["✨", "🌑"], 5);
+            Sound.tone({ f: 1200, f2: 200, d: 0.2, v: 0.06, type: "triangle", boss: true });
+        };
+        live.forEach(fl => mvTap(fl.el, () => dim(fl)));
+        floatText("Flares! Click each one before it bursts", false);
+        Sound.tone({ f: 300, f2: 900, d: 0.5, v: 0.05, type: "sine", boss: true });
+        mvRun(f, "flareburst", {
+            update(dt) {
+                const z = libZone(), size = z.width / n;
+                let busy = false;
+                for (const fl of live) {
+                    if (fl.state === "done") continue;
+                    busy = true;
+                    fl.t += dt;
+                    const c = mvCenter(fl.cell);
+                    if (fl.state === "wait") {
+                        if (fl.t < 0) { fl.el.style.opacity = "0"; fl.glare.style.opacity = "0"; continue; }
+                        fl.state = "charge"; fl.t = 0; fl.el.style.opacity = "1";
+                        Sound.tone({ f: 500, f2: 1500, d: charge, v: 0.04, type: "sine", boss: true });
+                    }
+                    if (fl.state === "charge") {
+                        const k = Math.min(1, fl.t / charge);
+                        mvPut(fl.el, c.x, c.y, size * (0.5 + 0.8 * k), 1, fl.t * 90, 1 + 0.1 * Math.sin(fl.t * 20));
+                        mvBox(fl.glare, c.x - size * 1.5, c.y - size * 1.5, size * 3, size * 3);
+                        fl.glare.style.opacity = (0.15 * k).toFixed(2);
+                        if (fl.t >= charge) {
+                            fl.state = "burst"; fl.left = blind;
+                            around(fl.cell).forEach(id => bzCells.set(id, "bz-flare"));
+                            fl.ids = bzSet(); around(fl.cell).forEach(id => fl.ids.add(id));
+                            fl.el.style.opacity = "0";
+                            FX.shake(4, 200);
+                            Sound.tone({ f: 1800, f2: 400, d: 0.4, v: 0.08, type: "sawtooth", boss: true });
+                        }
+                    } else if (fl.state === "burst") {
+                        fl.left -= dt;
+                        mvBox(fl.glare, c.x - size * 1.5, c.y - size * 1.5, size * 3, size * 3);
+                        fl.glare.style.opacity = Math.min(1, fl.left * 2).toFixed(2);
+                        if (fl.left <= 0) { fl.state = "done"; fl.ids.forEach(id => { bzCells.delete(id); }); fl.glare.style.opacity = "0"; }
+                    } else if (fl.state === "dim") {
+                        fl.left -= dt;
+                        mvPut(fl.el, c.x, c.y, size * 0.6, 1, 0, Math.max(0, fl.left * 2));
+                        fl.glare.style.opacity = "0";
+                        if (fl.left <= 0) { fl.state = "done"; fl.el.style.opacity = "0"; }
+                    }
+                }
+                if (!busy) {
+                    if (dimmed === live.length) { floatText("Every flare dimmed! The boss is stunned"); bossStun(1.5); }
+                    return false;
+                }
+                return true;
+            },
+            clear() { for (const fl of live) { fl.ids.forEach(id => { bzCells.delete(id); }); fl.el.remove(); fl.glare.remove(); } }
+        });
+    }
+
+    // ---- Orbit Catch
+    const HOLE_ART = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="none" stroke="#9b6bff" stroke-width="5" stroke-dasharray="22 12" opacity=".8"/><circle cx="60" cy="60" r="40" fill="none" stroke="#ff9ad5" stroke-width="4" opacity=".7"/><circle cx="60" cy="60" r="26" fill="#07040f" stroke="#2b2233" stroke-width="5"/><circle cx="60" cy="60" r="12" fill="#000"/></svg>`;
+    function bzOrbit(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, count = armor ? 3 : big ? 6 : 4, spin = armor ? 0.7 : big ? 1.25 : 0.95, fall = armor ? 0.02 : big ? 0.05 : 0.035;
+        const safe = safeCells(), pool = bzShuffle(scopeAll().filter(cell => g.letters[cell[0]][cell[1]] && libTakeable(cell) && !safe.has(mvId(cell)) && g.letters[cell[0]][cell[1]] === g.puzzle.solution[cell[0]][cell[1]]));
+        const taken = (pool.length >= count ? pool : bzShuffle(scopeAll().filter(cell => g.letters[cell[0]][cell[1]] && libTakeable(cell)))).slice(0, count);
+        if (!taken.length) { f.me.orbit = 0; return; }
+        const toks = taken.map((cell, i) => ({ cell, ch: g.puzzle.solution[cell[0]][cell[1]], a: (i / taken.length) * Math.PI * 2, rad: 1, el: null, gone: false, x: 0, y: 0 }));
+        for (const tk of toks) tk.el = mvSprite("bz-token", "<b>" + tk.ch + "</b>");
+        const hole = mvSprite("bz-hole", HOLE_ART);
+        bossWipe(taken.map(cell => [cell[0], cell[1], ""]));
+        let saved = 0, lost = 0;
+        const finish = tk => { tk.gone = true; tk.el.remove(); };
+        const rescue = tk => {
+            if (tk.gone) return;
+            finish(tk); saved++;
+            if (!g.letters[tk.cell[0]][tk.cell[1]] && !Game.isLocked(tk.cell[0], tk.cell[1])) Game.setLetters([[tk.cell[0], tk.cell[1], tk.ch]]);
+            mvPuff(Game.cellEl(tk.cell[0], tk.cell[1]), ["✨", "⭐"], 4);
+            Sound.tone({ f: 700, f2: 1400, d: 0.15, v: 0.06, type: "triangle", boss: true });
+        };
+        toks.forEach(tk => mvTap(tk.el, () => rescue(tk)));
+        floatText("A black hole took your letters! Click each as it passes", false);
+        Sound.tone({ f: 120, f2: 50, d: 0.7, v: 0.06, type: "sine", boss: true });
+        mvRun(f, "orbit", {
+            update(dt) {
+                const z = libZone(), size = z.width / n, cx = z.left + z.width / 2, cy = z.top + z.height / 2, rx = z.width * 0.46, ry = z.height * 0.4;
+                mvPut(hole, cx, cy, size * 1.6, 1, performance.now() / 12 % 360, 1);
+                for (const tk of toks) {
+                    if (tk.gone) continue;
+                    tk.a += spin * dt; tk.rad -= fall * dt;
+                    if (tk.rad <= 0.1) { finish(tk); lost++; floatText("The black hole swallowed " + tk.ch, false); Sound.tone({ f: 200, f2: 40, d: 0.3, v: 0.07, type: "sawtooth", boss: true }); continue; }
+                    tk.x = cx + Math.cos(tk.a) * rx * tk.rad; tk.y = cy + Math.sin(tk.a) * ry * tk.rad;
+                    mvPut(tk.el, tk.x, tk.y, Math.max(54, size * 0.9), 1, 0, 0.8 + 0.3 * Math.sin(tk.a));
+                }
+                if (toks.every(tk => tk.gone)) {
+                    if (!lost) { floatText("Every letter rescued! The boss is stunned"); bossStun(1.5); }
+                    return false;
+                }
+                return true;
+            },
+            clear() { hole.remove(); for (const tk of toks) tk.el.remove(); }
         });
     }
 

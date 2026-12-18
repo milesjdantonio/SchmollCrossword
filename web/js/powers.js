@@ -490,6 +490,11 @@ const Powers = (() => {
     Object.assign(BSND, {
         lavabomb: () => { T(M(31), M(24), "sawtooth", 0, 0.8, 0.07, { filt: { f: 500 }, vib: 4 }); N(700, 200, 0, 0.6, 0.06, { q: 1 }); T(900, 120, "triangle", 0.5, 0.3, 0.05); T(M(26), M(22), "square", 0.9, 0.3, 0.05); },
     });
+    // the Void's reworked moves
+    Object.assign(BSND, {
+        flareburst: () => { T(400, 2200, "sine", 0, 0.7, 0.05, { vib: 5 }); N(5000, 1500, 0.55, 0.5, 0.07, { q: 1 }); T(M(96), null, "triangle", 0.6, 0.5, 0.04, { echo: 0.4 }); },
+        orbit: () => { for (let i = 0; i < 6; i++) T(M(60 + i * 2), M(52 + i), "sine", i * 0.12, 0.3, 0.04, { vib: 7 }); T(M(31), M(24), "sine", 0, 1, 0.06, { echo: 0.3 }); },
+    });
     const B = (name, icon, kind, d, desc, fx) => ({ name, icon, kind, d, desc, fx, sound: BSND[kind] });
     // the Lava Beast's
     Object.assign(BSND, {
@@ -571,10 +576,10 @@ const Powers = (() => {
             B("Wyrm Eggs", "🪨", "eggs", 20, "lays eggs on your board that hatch into wyrmlings which eat your letters", { proj: "🪨", aura: ["🪨", "🔥"], motion: "fall" }),
             B("Devour", "☠️", "devour", 3, "bites clean through your word and the words crossing it", { proj: null, aura: ["🔥", "☠️"], motion: "pop" })],
         space: [B("Gravity Well", "🪐", "gravity", 8, "heavy keys: every letter takes two presses", { proj: "🪐", aura: ["🪐", "·"], motion: "swirl" }),
-            B("Solar Flare", "☀️", "flare", 3, "a blinding flash: you can't see anything", { proj: "☀️", aura: ["✴️", "✨"], motion: "spark" }),
-            B("Collapse", "💫", "collapse", 6, "pulls one letter out of each of your finished words", { proj: "💫", aura: ["✦", "💫"], motion: "swirl" }),
+            B("Flare Burst", "☀️", "flareburst", 12, "three flares pop on your board and each whites out nine squares for five seconds: click a flare while it charges to dim it", { proj: "☀️", aura: ["✴️", "✨"], motion: "spark" }),
+            B("Orbit Catch", "🌀", "orbit", 16, "a black hole pulls letters off your board and they circle it, slowly falling in: click each as it passes to put it back", { proj: "🌀", aura: ["✦", "💫"], motion: "swirl" }),
             B("Warp Speed", "🚀", "snapfinish", 1, "warps ahead: the boss finishes the word it's on", { proj: null, aura: ["🚀", "✨"], motion: "drift" }),
-            B("Event Horizon", "🕳️", "vowels", 10, "swallows every vowel on your board from view", { proj: "🕳️", aura: ["·", "✦"], motion: "swirl" })],
+            B("Vowel Void", "🕳️", "vowels", 10, "swallows every vowel on your board from view", { proj: "🕳️", aura: ["·", "✦"], motion: "swirl" })],
         // the Cursed Angel
         rift: [B("Judgment Rays", "☀️", "judgment", 2, "drops rays of light that clear two whole rows of your board (it shows which ones while it winds up)", { proj: "☀️", aura: ["✨", "⭐"], motion: "fall" }),
             B("Wings of Night", "🌑", "wings", 14, "folds dark wings over your board from both sides, closing in", { proj: null, aura: ["·", "✦"], motion: "drift" }),
