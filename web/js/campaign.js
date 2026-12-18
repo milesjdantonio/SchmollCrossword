@@ -2525,6 +2525,7 @@ const Campaign = (() => {
         avalanche: "🏔️ Avalanche", slowmo: "🧤 Numb fingers", shatter: "🧊 Cracked board", halffog: "🌊 Flooded", quake: "🌩️ Letters falling", upside: "✈️ Upside down",
         flicker: "☁️ Cloud cover", mirageclue: "🌅 Clue bar lies", clueswap: "🥜 Clues shuffled", taunt: "🎩 Stuck on its word", comboban: "💢 No combos", echo: "🔁 Echo",
         mask: "🔣 Corrupted letters", graveyard: "💀 Gravestones", books: "📚 Flying books", scraps: "📜 Torn clues",
+        rod: "⚡ Lightning rod", hail: "🧊 Hailstorm",
         vowels: "🕳️ No vowels", wings: "🌑 Wings closing", holylight: "💫 Blinding light", scripture: "📜 Clues stolen", tithe: "🪙 Tithe of light",
         decree: "⚜️ A letter forbidden", ascend: "🕊️ Letters rising", penance: "⛓️ Penance" };
 
@@ -3791,6 +3792,7 @@ const Campaign = (() => {
         riddle: "Click a clue", sandblast: "Click the jet 2×", mirageclue: "Click the clue bar", shift: "Click the slid word", curse: "Finish a word", mirror: "Double-click the board",
         confetti: "Click a pile", clueswap: "Click a clue", bomb: "Type its right letter", taunt: "Finish the word", glitch: "Click a glitched square", lag: "Click the wheel 3×",
         comboban: "Finish 2 words", echo: "Right letters hold", mask: "Click a letter", haunting: "Type the word right, in order", banshee: "Drag salt onto its path", graveyard: "Finish a word to clear its stones",
+        rod: "Don't stand on the ring", hail: "Click each hailstone",
         books: "Swipe the books", scraps: "Drag each scrap back",
         chase: "Keep moving", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", static: "Click the board 5×",
         autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
@@ -4184,6 +4186,8 @@ const Campaign = (() => {
         const ids = list => new Set(list.map(([r, c]) => r + "," + c));
         const wordsOf = () => [...g.puzzle.across, ...g.puzzle.down];
         switch (mv.kind) {
+            case "rod": f.me.rod = dur; bzRod(f, armor, big); break;                              // Lightning Rod: be off the ring when the bolt falls
+            case "hail": f.me.hail = dur; bzHail(f, armor, big); break;                           // Hailstorm: click each hailstone in the air
             case "chase": f.me.chase = dur; mvEraser(f, armor, big); break;                      // Eraser Chase: keep moving, or click it twice
             case "creases": f.me.creases = dur; mvFold(f, armor, big); break;                     // Fold Lines: drag along each crease
             case "blotter": f.me.blotter = dur; mvBlot(f, armor, big); break;                    // Blotting Paper: drag it over the ink
@@ -6997,6 +7001,162 @@ const Campaign = (() => {
         });
     }
 
+    // ---------------------------------------------------------------- Moves of Thunderhead, Sir Squall, the Sphinx, the Ringmaster, Glitch, the Magma Wyrm and the Void
+    // They use the pieces layer and the clock above (mvRun, mvSprite, mvPut, mvTap, mvDrag); these are their own helpers.
+    const bzSet = () => { const s = new Set([""]); s.clear(); return s; };
+    const bzNear = (id, n) => { const [r, c] = id.split(",").map(Number); return [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n).map(mvId); };
+    const bzLerp = (a, b, k) => a + (b - a) * k;
+    // squares a move won't let you type in (id -> why), and rules that decide it square by square
+    const bzCells = new Map([["", ""]]);
+    bzCells.clear();
+    const bzRules = new Set([() => ""]);
+    bzRules.clear();
+    function bzBlock() {
+        const here = Game.state.row + "," + Game.state.col;
+        for (const rule of bzRules) { const why = rule(here); if (why) return why; }
+        return bzCells.get(here) || "";
+    }
+    const BZ_SAYS = { "bz-wall": "Buried in sand! Click the square twice to dig it out", "bz-row": "The carousel is moving! Wait for your square to come round, or stop it", "bz-twin": "Which clue is true? Drag the lie away first",
+        "bz-riddle": "The Sphinx has locked this word: wait for the sand to settle", "bz-shell": "A cup is over it! Pick the right cup", "bz-balloon": "A balloon is in the way: pop it" };
+    function bzBump(why) { if (BZ_SAYS[why]) { const t = performance.now(); if (!bzSaid.get(why) || t - (bzSaid.get(why) || 0) > 1800) { bzSaid.set(why, t); floatText(BZ_SAYS[why], false); } } }
+    const bzSaid = new Map([["", 0]]);
+    bzSaid.clear();
+    // the distance from a point to the stroke the pointer just made
+    function bzSegDist(px, py, ax, ay, bx, by) {
+        const dx = bx - ax, dy = by - ay, len = dx * dx + dy * dy, k = len ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len)) : 0;
+        return Math.hypot(px - (ax + dx * k), py - (ay + dy * k));
+    }
+    // a pointer that sweeps through pieces: call it from a move's onMove (a finger counts only while it is down)
+    const bzTrail = { x: -999, y: -999, at: 0 };
+    function bzSwipe(x, y, e, hit) {
+        const now = performance.now(), fresh = now - bzTrail.at < 120, ax = fresh ? bzTrail.x : x, ay = fresh ? bzTrail.y : y;
+        bzTrail.x = x; bzTrail.y = y; bzTrail.at = now;
+        if (e && e.pointerType !== "mouse" && !mv.ptr.down) return;
+        hit(ax, ay, x, y);
+    }
+    // a click on a square of the board before the board hears it
+    function bzBoardTap(fn) {
+        const board = document.getElementById("board"), h = e => { const cell = libCellAt(e.clientX, e.clientY); if (cell && fn(cell, e)) { e.preventDefault(); e.stopPropagation(); } };
+        board.addEventListener("pointerdown", h, true);
+        return () => board.removeEventListener("pointerdown", h, true);
+    }
+    ["rod", "hail"].forEach(k => MV_OWN.add(k));
+
+    // ---------------------------------------------------------------- Thunderhead
+    //   Lightning Rod  a ring locks on to the square your cursor is on: be somewhere else when the bolt falls
+    //   Hailstorm      eight hailstones fall one after another: click each in the air before it lands
+    const ROD_ART = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="rgba(255,226,74,.16)" stroke="#2b2233" stroke-width="9"/><circle cx="50" cy="50" r="40" fill="none" stroke="#ffd23f" stroke-width="5" stroke-dasharray="15 9"/>
+        <path d="M50 6 V26 M50 74 V94 M6 50 H26 M74 50 H94" stroke="#2b2233" stroke-width="8" stroke-linecap="round"/><path d="M50 6 V26 M50 74 V94 M6 50 H26 M74 50 H94" stroke="#fff3a0" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M50 66 V36" stroke="#2b2233" stroke-width="7" stroke-linecap="round"/><path d="M50 66 V36" stroke="#c9d3e0" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="32" r="7" fill="#ffd23f" stroke="#2b2233" stroke-width="3"/></svg>`;
+    const BOLT_ART = `<svg viewBox="0 0 60 400" preserveAspectRatio="none" aria-hidden="true"><path d="M36 0 L20 96 L40 104 L14 214 L38 222 L30 400" fill="none" stroke="#ffd23f" stroke-width="16" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity=".55"/>
+        <path d="M36 0 L20 96 L40 104 L14 214 L38 222 L30 400" fill="none" stroke="#fffbe0" stroke-width="5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+    function bzRod(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, total = armor ? 3 : big ? 5 : 4, charge = armor ? 2 : big ? 1.35 : 1.7, lockAt = armor ? 0.85 : 0.65;
+        const ring = mvSprite("bz-rod", ROD_ART), bolt = mvSprite("bz-bolt", BOLT_ART);
+        ring.style.opacity = "0"; bolt.style.opacity = "0";
+        let left = total, t = 0.9, state = "gap", at = [g.row, g.col], dodged = 0, flash = 0, marked = "", locked = false;
+        const mark = id => {
+            if (marked === id) return;
+            if (marked) { const old = mvCell(marked); if (old) old.classList.remove("bz-rod-cell"); }
+            marked = id;
+            if (id) { const cl = mvCell(id); if (cl) cl.classList.add("bz-rod-cell"); }
+        };
+        Sound.tone({ f: 90, f2: 160, d: 0.6, v: 0.05, type: "sawtooth", boss: true });
+        mvRun(f, "rod", {
+            update(dt) {
+                const z = libZone(), size = z.width / n;
+                if (flash > 0 && (flash -= dt) <= 0) bolt.style.opacity = "0";
+                t -= dt;
+                if (state === "gap") {
+                    if (t > 0) return true;
+                    if (left <= 0) {
+                        if (dodged === total) { floatText("The rod fizzles out! The boss is stunned"); bossStun(2); Sound.tone({ f: 500, f2: 1000, d: 0.2, v: 0.06, type: "triangle", boss: true }); }
+                        return false;
+                    }
+                    state = "charge"; t = charge; locked = false; at = [g.row, g.col];
+                    ring.style.opacity = "1"; ring.classList.remove("lock");
+                    Sound.tone({ f: 300, f2: 900, d: charge, v: 0.04, type: "sine", boss: true });
+                    return true;
+                }
+                if (t > lockAt) at = [g.row, g.col];
+                else if (!locked) { locked = true; ring.classList.add("lock"); Sound.tone({ f: 1500, d: 0.09, v: 0.06, type: "square", boss: true }); }
+                const c = mvCenter(at);
+                mark(mvId(at));
+                mvPut(ring, c.x, c.y, size * 1.5, 1, performance.now() / 14, 1 + 0.5 * Math.max(0, (t - lockAt) / charge));
+                if (t > 0) return true;
+                const hit = g.row === at[0] && g.col === at[1];
+                left--; state = "gap"; t = 0.75; ring.style.opacity = "0"; mark("");
+                mvBox(bolt, c.x - 36, -10, 72, c.y + 10); bolt.style.opacity = "1"; flash = 0.3;
+                Sound.tone({ f: 70, f2: 30, d: 0.5, v: 0.12, type: "sawtooth", boss: true });
+                Sound.tone({ f: 2400, f2: 300, d: 0.25, v: 0.05, type: "square", boss: true });
+                FX.shake(hit ? 10 : 4, 300);
+                const sq = Game.cellEl(at[0], at[1]);
+                if (hit) {
+                    const list = [at, ...bzNear(mvId(at), n).map(s => s.split(",").map(Number))].filter(cell => g.letters[cell[0]][cell[1]] && libTakeable(cell)).map(([r, k]) => [r, k, ""]);
+                    if (list.length) bossWipe(list);
+                    mvPuff(sq, ["⚡", "💥"], 6);
+                    floatText("Struck!", false);
+                } else { dodged++; mvPuff(sq, ["✨"], 4); floatText("Dodged!"); }
+                return true;
+            },
+            clear() { ring.remove(); bolt.remove(); mark(""); }
+        });
+    }
+
+    const HAIL_ART = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L34 10 L37 26 L24 37 L9 33 L3 18 Z" fill="#d6f1ff" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M20 3 L22 20 L37 26 M22 20 L9 33 M3 18 L22 20" stroke="#8cc8ee" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M10 14 L16 9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
+    function bzHail(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, total = armor ? 5 : big ? 10 : 8, fall = armor ? 2 : big ? 1.15 : 1.5, gap = armor ? 1 : big ? 0.5 : 0.72;
+        const stones = [];
+        let spawned = 0, wait = 0.7, landed = 0, broken = 0;
+        const pickTarget = () => {
+            const busy = stones.map(s => mvId(s.at)), list = scopeAll().filter(([r, c]) => g.letters[r][c] && libTakeable([r, c]) && !busy.includes(mvId([r, c])));
+            return U.pick(list.length ? list : scopeAll());
+        };
+        const drop = s => { s.done = true; s.el.remove(); const cl = mvCell(mvId(s.at)); if (cl) cl.classList.remove("bz-hail-cell"); };
+        Sound.tone({ f: 700, f2: 300, d: 0.5, v: 0.04, type: "triangle", boss: true });
+        mvRun(f, "hail", {
+            update(dt) {
+                const z = libZone(), size = z.width / n;
+                wait -= dt;
+                if (wait <= 0 && spawned < total) {
+                    wait = gap; spawned++;
+                    const s = { el: mvSprite("bz-hail", HAIL_ART), at: pickTarget(), x0: z.left + Math.random() * z.width, t: fall, done: false };
+                    mvTap(s.el, () => {
+                        if (s.done) return;
+                        broken++; mvPuff(s.el, ["🧊", "✨"], 4);
+                        drop(s);
+                        Sound.tone({ f: 1500 + Math.random() * 600, f2: 700, d: 0.1, v: 0.05, type: "triangle", boss: true });
+                    });
+                    const cl = mvCell(mvId(s.at));
+                    if (cl) cl.classList.add("bz-hail-cell");
+                    stones.push(s);
+                    Sound.tone({ f: 1200, f2: 500, d: 0.15, v: 0.03, type: "sine", boss: true });
+                }
+                for (const s of stones) {
+                    if (s.done) continue;
+                    s.t -= dt;
+                    const p = mvCenter(s.at), k = Math.max(0, 1 - s.t / fall);
+                    mvPut(s.el, bzLerp(s.x0, p.x, k), bzLerp(-40, p.y, k * k), size * 0.78, 1, k * 540, 0.7 + 0.5 * k);
+                    if (s.t <= 0) {
+                        landed++;
+                        if (libTakeable(s.at)) bossWipe([[s.at[0], s.at[1], ""]]);
+                        mvPuff(Game.cellEl(s.at[0], s.at[1]), ["🧊", "💧"], 4);
+                        FX.shake(3, 160);
+                        Sound.tone({ f: 260, f2: 90, d: 0.16, v: 0.07, type: "square", boss: true });
+                        drop(s);
+                    }
+                }
+                if (spawned >= total && stones.every(s => s.done)) {
+                    if (!landed) { floatText("Not one got through! The boss is stunned"); bossStun(2); } else if (broken >= total - 2) floatText("Mostly dodged the hail!");
+                    return false;
+                }
+                return true;
+            },
+            clear() { for (const s of stones) { s.el.remove(); const cl = mvCell(mvId(s.at)); if (cl) cl.classList.remove("bz-hail-cell"); } }
+        });
+    }
+
     // ---- Big Eraser: Eraser Chase. A giant eraser steps toward the square you're on and rubs its letter out: keep moving, or click it twice
     const ERASER_ART = `<svg viewBox="0 0 72 56" aria-hidden="true"><rect x="12" y="46" width="13" height="7" rx="3.5" fill="#2b2233"/><rect x="46" y="46" width="13" height="7" rx="3.5" fill="#2b2233"/>
         <rect x="3" y="6" width="66" height="42" rx="11" fill="#f4a6b8" stroke="#2b2233" stroke-width="3.5"/><path d="M45 6 H58 A11 11 0 0 1 69 17 V37 A11 11 0 0 1 58 48 H45 Z" fill="#4a7fd4" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/>
@@ -7210,6 +7370,7 @@ const Campaign = (() => {
     function letterBlocked(letter) {
         const f = fight, g = Game.state, now = performance.now(), here = g.row + "," + g.col;
         if (f.me.freeze > 0) return "freeze";
+        { const bz = bzBlock(); if (bz) return bz; }
         if (f.me.decree > 0 && f.decree === letter) return "decree";
         if (f.me.captcha > 0 && f.cap) return "captcha";
         if (f.eggs && f.eggs.has(here)) return "egg";
@@ -7286,6 +7447,7 @@ const Campaign = (() => {
             if (!fight.gz.caught) { fight.gz.caught = true; bossWipe(some(looseLetters(), fight.buff.armor > 0 ? 2 : 3).map(([r, c]) => [r, c, ""])); FX.shake(10, 350); floatText("It saw you!", false); }
         }
         if (why === "decree") { if (decreeEl) U.restart(decreeEl, "shake"); floatText(`The angel forbids ${fight.decree}`, false); }
+        bzBump(why);
     }
     const lockedIn = () => fight && (fight.me.taunt > 0 || fight.me.rootbind > 0);
     Game.setHold(() => (fightOn() && lockedIn() ? (fight.me.rootbind > 0 ? fight.rootWord : fight.tauntWord) : null));

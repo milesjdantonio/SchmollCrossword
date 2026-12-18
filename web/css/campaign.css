@@ -2517,3 +2517,17 @@ html.lib-drag .clues li { outline: 2px dashed rgba(255, 224, 102, .55); outline-
 .mv-appeal.ok { animation: lib-gone .45s ease-in forwards; }
 .mv-appeal.ok b { background: #d4f7dc; color: #1d8a45; }
 .mv-appeal.burnt { animation: lib-gone .45s ease-in forwards; filter: grayscale(1); }
+
+/* Thunderhead, Sir Squall, the Sphinx, the Ringmaster, Glitch, the Magma Wyrm and the Void */
+.bz-rod, .bz-bolt, .bz-hail { pointer-events: none; }
+.bz-hail { pointer-events: auto; cursor: pointer; filter: drop-shadow(0 0 6px rgba(190, 230, 255, .9)); }
+.bz-rod { filter: drop-shadow(0 0 8px rgba(255, 210, 63, .85)); }
+.bz-rod.lock { filter: drop-shadow(0 0 10px rgba(255, 50, 50, .95)) hue-rotate(-35deg); animation: bz-blink .16s steps(2) infinite; }
+@keyframes bz-blink { 50% { opacity: .4; } }
+.bz-bolt { transition: opacity .28s ease-in; }
+.bz-bolt svg { filter: drop-shadow(0 0 10px #ffe14a); }
+.cell.bz-rod-cell, .cell.bz-hail-cell { position: relative; }
+.cell.bz-rod-cell::after, .cell.bz-hail-cell::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; animation: bz-pulse .45s ease-in-out infinite alternate; }
+.cell.bz-rod-cell::after { background: rgba(255, 226, 74, .5); }
+.cell.bz-hail-cell::after { background: rgba(150, 210, 255, .42); }
+@keyframes bz-pulse { from { opacity: .25; } to { opacity: 1; } }

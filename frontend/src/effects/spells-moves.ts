@@ -1560,4 +1560,12 @@ export function startSpellsMoves() {
         spray(from(c), 10, { color, shape: "glow", speed: [40, 160], size: [5, 9], g: 0, life: [0.4, 0.8], add: true });
         await wait(300);
     });
+    // Thunderhead, Sir Squall, the Sphinx, the Ringmaster, Glitch, the Magma Wyrm and the Void: the cast that leaves the boss
+    const MV_CASTS_B = {
+        rod: "#ffe14a", hail: "#bfe8ff",
+    };
+    for (const [kind, color] of Object.entries(MV_CASTS_B)) D("m-" + kind, async c => {
+        spray(from(c), 10, { color, shape: "glow", speed: [40, 160], size: [5, 9], g: 0, life: [0.4, 0.8], add: true });
+        await wait(300);
+    });
 }

@@ -454,6 +454,11 @@ const Powers = (() => {
         bitflip: () => { [0, 1, 2, 3, 4].forEach(i => { T(i % 2 ? 1320 : 660, null, "square", i * 0.08, 0.05, 0.04); T(i % 2 ? 330 : 990, null, "square", i * 0.08 + 0.04, 0.03, 0.03); }); N(6000, 1500, 0.4, 0.2, 0.09, { q: 4 }); },
         overvolt: () => { T(50, 1200, "sawtooth", 0, 0.9, 0.045, { filt: { f: 2400 } }); N(500, 5000, 0.1, 0.75, 0.1, { q: 1.5 }); T(90, 40, "sine", 0.9, 0.5, 0.22); }
     });
+    // Thunderhead's reworked moves
+    Object.assign(BSND, {
+        rod: () => { T(1800, 3400, "sine", 0, 0.5, 0.03, { vib: 30 }); N(2200, 700, 0.5, 0.2, 0.1, { q: 3 }); T(70, 30, "sine", 0.52, 0.7, 0.3); },
+        hail: () => { for (let i = 0; i < 7; i++) { N(3200 + (i % 3) * 600, 1800, i * 0.07, 0.05, 0.07, { q: 4 }); T(1500 - i * 90, null, "triangle", i * 0.07 + 0.01, 0.05, 0.04); } },
+    });
     const B = (name, icon, kind, d, desc, fx) => ({ name, icon, kind, d, desc, fx, sound: BSND[kind] });
     // the Lava Beast's
     Object.assign(BSND, {
@@ -494,11 +499,11 @@ const Powers = (() => {
             B("Avalanche", "🏔️", "avalanche", 10, "snow buries your board, more squares every second", { proj: "🏔️", aura: ["⚪", "❄️"], motion: "fall" }),
             B("Numb Fingers", "🧤", "slowmo", 9, "cold hands: you can only type one letter at a time, slowly", { proj: "🧤", aura: ["❄️", "🥶"], motion: "drift" }),
             B("Ice Crack", "🧊", "shatter", 9, "your board cracks into sliding pieces", { proj: "🧊", aura: ["🧊", "✳️"], motion: "spark" })],
-        rain: [B("Lightning", "⚡", "lightning", 1, "strikes one of your words, wiping it", { proj: "⚡", aura: ["⚡", "💥"], motion: "spark" }),
+        rain: [B("Lightning Rod", "⚡", "rod", 20, "a ring locks on to the square your cursor is on: be somewhere else when the bolt falls, or it wipes that square and the four beside it", { proj: "⚡", aura: ["⚡", "💥"], motion: "spark" }),
             B("Downpour", "🌧️", "downpour", 8, "makes your letters run: each one you type washes away after 4s unless its word is finished", { proj: "🌧️", aura: ["💧", "💧"], motion: "fall" }),
             B("Flash Flood", "🌊", "halffog", 13, "floods your board from the bottom up, then holds at its height for 5s", { proj: "🌊", aura: ["💧", "🌊"], motion: "rise" }),
             B("Thunder Roll", "🌩️", "quake", 8, "thunder shakes a letter out of your board every 2 seconds", { proj: "🌩️", aura: ["⚡", "💥"], motion: "spark" }),
-            B("Umbrella", "☂️", "ward", 1, "opens an umbrella: your next ability bounces off", { proj: "☂️", aura: ["☂️", "💧"], motion: "pop" })],
+            B("Hailstorm", "🧊", "hail", 16, "hailstones fall one after another and knock out the letter they land on: click each one in the air", { proj: "🧊", aura: ["🧊", "💧"], motion: "fall" })],
         sky: [B("Gale", "🌪️", "gale", 9, "blows your cursor to random squares", { proj: "🌪️", aura: ["💨", "🍃"], motion: "drift" }),
             B("Twister", "🌀", "twister", 8, "keeps flipping your Across/Down direction", { proj: "🌀", aura: ["🌀", "💨"], motion: "swirl" }),
             B("Loop the Loop", "✈️", "upside", 8, "flips your board upside down", { proj: "✈️", aura: ["💨", "☁️"], motion: "swirl" }),
