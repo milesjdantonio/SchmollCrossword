@@ -68,6 +68,8 @@
     showPanel(true);
     drawStatus(status);
     await loadReports();
+    await loadHistory();
+    $("updated").textContent = "Updated " + new Date().toLocaleTimeString();
   }
 
   // ---- status ----
@@ -87,7 +89,7 @@
   }
 
   function drawStatus(s) {
-    const d = s.dailies || {}, c = s.claudeSinceStart || {};
+    const d = s.dailies || {}, c = s.claudeSinceStart || {}, sv = s.server || {};
     const tiles = $("tiles");
     tiles.replaceChildren(
       tile("Dailies Ready", d.daysInStock + (d.daysInStock === 1 ? " day" : " days"),
@@ -98,8 +100,12 @@
       tile("Saving", s.dataFolderWritable ? "Works" : "Can't Write", s.dataFolderWritable ? "" : "Check the disk's owner", !s.dataFolderWritable),
       tile("Players Today", s.playersToday ?? "?", (s.playersYesterday ?? "?") + " yesterday"),
       tile("Reports", s.reports ?? "?", "All time"),
-      tile("Up For", upFor(s.upMinutes), "Server date " + s.serverDate)
+      tile("Up For", upFor(s.upMinutes), "Server date " + s.serverDate),
+      tile("Memory", sv.heapUsedMb != null ? sv.heapUsedMb + " MB" : "?", sv.heapMaxMb ? "of " + sv.heapMaxMb + " MB" : "", sv.heapMaxMb && sv.heapUsedMb / sv.heapMaxMb > 0.85),
+      tile("Server", sv.processors != null ? sv.processors + " cores" : "?", sv.threads != null ? sv.threads + " threads · Java " + sv.java : ""),
+      tile("Claude Tokens", compact((c.inputTokens || 0) + (c.outputTokens || 0)), compact(c.inputTokens || 0) + " in · " + compact(c.outputTokens || 0) + " out")
     );
+    drawClaude(c);
     const notes = [];
     if (d.lastError) notes.push("Last error: " + d.lastError);
     if (s.error) notes.push(s.error);
@@ -121,6 +127,7 @@
     const text = await api("/api/admin/reports");
     reports = String(text).split("\n").filter((l) => l.trim()).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean).reverse();
     drawReports();
+    drawReportStats();
   }
 
   // A daily's seed is its date and a digit: 202611081 = Nov 8, 2026, Easy
@@ -180,6 +187,190 @@
 
   $("report-kind").addEventListener("change", drawReports);
 
+  // ---- charts: drawn as plain SVG, every label set with textContent ----
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const KIND_COLOURS = { easy: "#4caf7a", medium: "#e0a82e", hard: "#e0603e", challenge: "#7a5cd6", boss: "#c23b7a" };
+  const METRIC_NAMES = { players: ["Player", "Players"], solves: ["Daily Solved", "Dailies Solved"], points: ["Point", "Points"] };
+  let history = [];
+  let span = 30;
+
+  function svg(tag, attrs, text) {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) e.setAttribute(k, String(attrs[k]));
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  // a round top for the axis: 1, 2, 5 or 10 times a power of ten
+  function niceMax(v) {
+    if (v <= 4) return 4;
+    const p = Math.pow(10, Math.floor(Math.log10(v)));
+    for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
+    return 10 * p;
+  }
+
+  const shortDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const plural = (n, names) => n + " " + (n === 1 ? names[0] : names[1]);
+
+  // the frame shared by both charts: gridlines, axis labels, and where each day sits
+  function frame(days, top, W, H) {
+    const L = 38, R = 10, T = 12, B = 24;
+    const root = svg("svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "none" });
+    const innerW = W - L - R, innerH = H - T - B;
+    const y = (v) => T + innerH - (v / top) * innerH;
+    const slot = innerW / Math.max(1, days.length);
+    const x = (i) => L + slot * (i + 0.5);
+    for (let t = 0; t <= 4; t++) {
+      const v = (top / 4) * t;
+      root.append(svg("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "grid" }));
+      root.append(svg("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }, String(Math.round(v * 10) / 10)));
+    }
+    const every = Math.max(1, Math.ceil(days.length / 7));
+    days.forEach((d, i) => {
+      if (i % every === 0 || i === days.length - 1) root.append(svg("text", { x: x(i), y: H - 6, "text-anchor": "middle" }, shortDate(d.date)));
+    });
+    return { root, x, y, slot, L, R, T, B, innerH };
+  }
+
+  function drawPlayers() {
+    const metric = $("chart-metric").value;
+    const days = history;
+    const box = $("chart");
+    if (!days.length) { box.replaceChildren(); $("chart-summary").replaceChildren(); $("chart-readout").textContent = "No data yet."; return; }
+    const values = days.map((d) => Number(d[metric]) || 0);
+    const top = niceMax(Math.max(1, ...values));
+    const f = frame(days, top, 720, 260);
+    const line = values.map((v, i) => (i ? "L" : "M") + f.x(i).toFixed(1) + " " + f.y(v).toFixed(1)).join(" ");
+    const base = f.y(0).toFixed(1);
+    f.root.append(svg("path", { d: line + " L" + f.x(values.length - 1).toFixed(1) + " " + base + " L" + f.x(0).toFixed(1) + " " + base + " Z", class: "area" }));
+    f.root.append(svg("path", { d: line, class: "line" }));
+    const last = days.length - 1;
+    if (days.length <= 45) values.forEach((v, i) => f.root.append(svg("circle", { cx: f.x(i), cy: f.y(v), r: i === last ? 4 : 2.6, class: "dot" })));
+    const names = METRIC_NAMES[metric];
+    const summary = () => {
+      const today = values[last], before = values[last - 1] ?? 0;
+      $("chart-readout").textContent = shortDate(days[last].date) + ": " + plural(today, names) + (last ? " (" + (today - before >= 0 ? "+" : "") + (today - before) + " on the day before)" : "");
+    };
+    days.forEach((d, i) => {
+      const hot = svg("rect", { x: f.x(i) - f.slot / 2, y: f.T, width: f.slot, height: f.innerH, class: "hot", tabindex: 0 });
+      const say = () => { $("chart-readout").textContent = shortDate(d.date) + ": " + plural(values[i], names) + " · " + plural(d.solves, ["Daily Solved", "Dailies Solved"]); };
+      hot.addEventListener("mouseenter", say);
+      hot.addEventListener("focus", say);
+      hot.addEventListener("mouseleave", summary);
+      hot.addEventListener("blur", summary);
+      f.root.append(hot);
+    });
+    box.replaceChildren(f.root);
+    summary();
+
+    // the numbers under the chart
+    const sum = values.reduce((a, b) => a + b, 0);
+    let peak = 0;
+    values.forEach((v, i) => { if (v > values[peak]) peak = i; });
+    const recent = values.slice(-7), earlier = values.slice(-14, -7);
+    const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+    const change = earlier.length && avg(earlier) > 0 ? Math.round((avg(recent) / avg(earlier) - 1) * 100) : null;
+    const active = values.filter((v) => v > 0).length;
+    $("chart-summary").replaceChildren(
+      tile("Peak", values[peak], shortDate(days[peak].date)),
+      tile("Average a Day", avg(values).toFixed(1), "Over " + days.length + " days"),
+      tile("Last 7 Days", avg(recent).toFixed(1), change == null ? "a day" : "a day, " + (change >= 0 ? "+" : "") + change + "% on the week before", change != null && change < -25),
+      tile("Total", sum, plural(active, ["Day with play", "Days with play"]))
+    );
+  }
+
+  function drawKinds() {
+    const days = history;
+    const kinds = Object.keys(KIND_COLOURS);
+    $("kinds-legend").replaceChildren(...kinds.map((k) => { const s = el("span"); const i = el("i"); i.style.background = KIND_COLOURS[k]; s.append(i, document.createTextNode(cap(k))); return s; }));
+    if (!days.length) { $("kinds").replaceChildren(); return; }
+    const totals = days.map((d) => kinds.reduce((a, k) => a + (d.kinds && d.kinds[k] || 0), 0));
+    const top = niceMax(Math.max(1, ...totals));
+    const f = frame(days, top, 720, 190);
+    const w = Math.max(2, f.slot * 0.7);
+    days.forEach((d, i) => {
+      let at = 0;
+      for (const k of kinds) {
+        const n = d.kinds && d.kinds[k] || 0;
+        if (!n) continue;
+        const bar = svg("rect", { x: f.x(i) - w / 2, y: f.y(at + n), width: w, height: f.y(at) - f.y(at + n), fill: KIND_COLOURS[k], class: "bar" });
+        bar.append(svg("title", {}, shortDate(d.date) + ": " + n + " " + cap(k)));
+        f.root.append(bar);
+        at += n;
+      }
+    });
+    $("kinds").replaceChildren(f.root);
+  }
+
+  async function loadHistory() {
+    let res = null;
+    try { res = await api("/api/admin/history?days=" + span); } catch (err) { if (err.wrongKey) throw err; }
+    history = res && Array.isArray(res.days) ? res.days : [];
+    drawPlayers();
+    drawKinds();
+  }
+
+  $("range").addEventListener("click", (e) => {
+    const b = e.target.closest ? e.target.closest("button") : null;
+    if (!b || !b.getAttribute("data-days")) return;
+    span = Number(b.getAttribute("data-days"));
+    for (const other of $("range").querySelectorAll("button")) other.classList.toggle("on", other === b);
+    loadHistory().catch(fail);
+  });
+  $("chart-metric").addEventListener("change", drawPlayers);
+
+  // ---- what Claude has cost, by model ----
+  function drawClaude(c) {
+    const rows = Object.entries((c && c.byModel) || {}).map(([model, u]) => {
+      const tr = el("tr");
+      tr.append(el("td", null, model), el("td", null, String(u.calls)), el("td", null, compact(u.inputTokens)), el("td", null, compact(u.outputTokens)));
+      return tr;
+    });
+    const body = $("claude-table").querySelector("tbody");
+    body.replaceChildren(...rows);
+    $("claude-note").textContent = rows.length
+      ? "About $" + ((c.estimatedCostUsd || 0)).toFixed(3) + " in all. Counted from when the server started."
+      : "No calls since the server started.";
+  }
+  const compact = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : String(n || 0));
+
+  // ---- reports: how many of each kind, and how many a day lately ----
+  function drawReportStats() {
+    const counts = {};
+    for (const r of reports) counts[r.category] = (counts[r.category] || 0) + 1;
+    $("report-kinds").replaceChildren(...Object.keys(counts).sort((a, b) => counts[b] - counts[a]).map((k) => el("span", null, (KINDS[k] || "Other") + " " + counts[k])));
+    const days = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86400000);
+      days.push({ date: d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), n: 0 });
+    }
+    for (const r of reports) {
+      const t = new Date(r.time);
+      const key = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+      const day = days.find((d) => d.date === key);
+      if (day) day.n++;
+    }
+    const top = niceMax(Math.max(1, ...days.map((d) => d.n)));
+    const f = frame(days, top, 720, 150);
+    const w = Math.max(2, f.slot * 0.7);
+    days.forEach((d, i) => {
+      if (!d.n) return;
+      const bar = svg("rect", { x: f.x(i) - w / 2, y: f.y(d.n), width: w, height: f.y(0) - f.y(d.n), fill: "#e0603e", class: "bar" });
+      bar.append(svg("title", {}, shortDate(d.date) + ": " + plural(d.n, ["report", "reports"])));
+      f.root.append(bar);
+    });
+    $("report-days").replaceChildren(f.root);
+  }
+
+  // ---- keeping it fresh ----
+  let timer = 0;
+  function schedule() {
+    clearTimeout(timer);
+    if (!$("auto").checked) return;
+    timer = setTimeout(() => { load().catch(fail).then(schedule); }, 60000);
+  }
+  $("auto").addEventListener("change", schedule);
+
   // ---- moderation ----
   function result(id, text, good) {
     $(id).textContent = text;
@@ -216,5 +407,5 @@
   const iso = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
   ($("disable-date") as any).value = iso;
   ($("hide-date") as any).value = iso;
-  if (key()) load().catch(fail);
+  if (key()) load().catch(fail).then(schedule);
 })();

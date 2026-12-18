@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -23,6 +24,7 @@ import org.springframework.web.server.ResponseStatusException;
  *   GET  /api/health                  {"ok":true}: for the host's health check (no key, nothing private)
  *   GET  /api/admin/status            how the game is doing (HealthReport)
  *   GET  /api/admin/client            the address the server sees this request coming from (to check the host's proxy)
+ *   GET  /api/admin/history?days=30  players, solves and points for each day (numbers only), for the charts
  *   POST /api/admin/daily/disable     { date, kind }: switch a daily off; the next request makes a new one
  *
  * Reports are read at /api/admin/reports (ReportController) and a name is hidden at /api/admin/leaderboard/hide
@@ -66,6 +68,14 @@ public class AdminController {
     public Map<String, Object> status(@RequestHeader(value = "X-Admin-Key", required = false) String given) {
         AdminKey.require(key, given);
         return health.status(LocalDate.now());
+    }
+
+    @GetMapping(value = "/api/admin/history", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> history(@RequestHeader(value = "X-Admin-Key", required = false) String given,
+                                       @RequestParam(value = "days", defaultValue = "30") int days) throws IOException {
+        AdminKey.require(key, given);
+        int span = Math.max(7, Math.min(365, days));
+        return Map.of("days", health.history(LocalDate.now(), span), "dailies", LeaderboardController.DAILIES);
     }
 
     public record Disable(String date, String kind) {}

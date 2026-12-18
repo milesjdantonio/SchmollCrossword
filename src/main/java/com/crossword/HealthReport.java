@@ -1,13 +1,17 @@
 package com.crossword;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.stereotype.Component;
@@ -25,11 +29,67 @@ public class HealthReport {
     private final ReportController reports;
     private final LeaderboardController leaderboard;
     private final Instant started = Instant.now();
+    private final Path historyFile;
 
     public HealthReport(DailyMaker maker, ReportController reports, LeaderboardController leaderboard) {
+        this(maker, reports, leaderboard, PuzzleStore.DAILY_FOLDER.toAbsolutePath().getParent().resolve("player-history.tsv"));
+    }
+
+    HealthReport(DailyMaker maker, ReportController reports, LeaderboardController leaderboard, Path historyFile) {
         this.maker = maker;
         this.reports = reports;
         this.leaderboard = leaderboard;
+        this.historyFile = historyFile;
+    }
+
+    /*
+     * Players over time. The leaderboard keeps a month of days; every finished day's counts are also kept here, as numbers
+     * only (date, players, solves, points, solves of each kind), so the chart reaches back further than the leaderboard does.
+     * "Players" are the people who posted a daily score that day.
+     */
+    List<LeaderboardController.DayCount> history(LocalDate today, int days) throws IOException {
+        Map<String, LeaderboardController.DayCount> byDate = new TreeMap<>();
+        if (Files.exists(historyFile)) {
+            for (String line : Files.readAllLines(historyFile, StandardCharsets.UTF_8)) {
+                String[] p = line.split("\t", -1);
+                if (p.length != 4 + LeaderboardController.DAILIES.size()) continue;
+                try {
+                    Map<String, Integer> kinds = new LinkedHashMap<>();
+                    for (int i = 0; i < LeaderboardController.DAILIES.size(); i++) kinds.put(LeaderboardController.DAILIES.get(i), Integer.parseInt(p[4 + i]));
+                    byDate.put(p[0], new LeaderboardController.DayCount(p[0], Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), kinds));
+                } catch (NumberFormatException e) { /* a damaged line: skipped */ }
+            }
+        }
+        boolean changed = false;
+        for (LeaderboardController.DayCount d : leaderboard.history()) {
+            LeaderboardController.DayCount was = byDate.put(d.date(), d);
+            if (d.date().compareTo(today.toString()) < 0 && !d.equals(was)) changed = true;
+        }
+        if (changed) {
+            List<String> out = new ArrayList<>();
+            for (LeaderboardController.DayCount d : byDate.values()) {
+                if (d.date().compareTo(today.toString()) >= 0) continue;
+                StringBuilder b = new StringBuilder(d.date()).append('\t').append(d.players()).append('\t').append(d.solves()).append('\t').append(d.points());
+                for (String k : LeaderboardController.DAILIES) b.append('\t').append(d.kinds().getOrDefault(k, 0));
+                out.add(b.toString());
+            }
+            try {
+                Files.createDirectories(historyFile.toAbsolutePath().getParent());
+                Files.writeString(historyFile, String.join("\n", out) + "\n", StandardCharsets.UTF_8);
+            } catch (IOException e) { /* the chart still works from what the leaderboard has */ }
+        }
+        // one entry for every day in the range, 0 where nobody played
+        List<LeaderboardController.DayCount> out = new ArrayList<>();
+        for (LocalDate d = today.minusDays(Math.max(1, days) - 1L); !d.isAfter(today); d = d.plusDays(1)) {
+            LeaderboardController.DayCount c = byDate.get(d.toString());
+            if (c == null) {
+                Map<String, Integer> kinds = new LinkedHashMap<>();
+                for (String k : LeaderboardController.DAILIES) kinds.put(k, 0);
+                c = new LeaderboardController.DayCount(d.toString(), 0, 0, 0, kinds);
+            }
+            out.add(c);
+        }
+        return out;
     }
 
     Map<String, Object> status(LocalDate today) {
@@ -47,6 +107,15 @@ public class HealthReport {
         dailies.put("lastFailed", maker.lastFailed);
         dailies.put("lastError", maker.lastError);
         m.put("dailies", dailies);
+
+        Runtime rt = Runtime.getRuntime();
+        Map<String, Object> server = new LinkedHashMap<>();
+        server.put("heapUsedMb", (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024));
+        server.put("heapMaxMb", rt.maxMemory() / (1024 * 1024));
+        server.put("processors", rt.availableProcessors());
+        server.put("threads", Thread.activeCount());
+        server.put("java", System.getProperty("java.version"));
+        m.put("server", server);
 
         Map<String, Object> claude = new LinkedHashMap<>();
         claude.put("calls", ClueWriter.CALLS.get());
