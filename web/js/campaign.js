@@ -6107,26 +6107,21 @@ const Campaign = (() => {
     }
 
     // ---------------------------------------------------------------- Banshee
-    const BANSHEE_ART = `<svg viewBox="0 0 170 240" aria-hidden="true"><defs>
-        <linearGradient id="lbn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6defc"/><stop offset="1" stop-color="#a58fe6"/></linearGradient>
-        <linearGradient id="lbh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5ccc"/><stop offset="1" stop-color="#2e2060"/></linearGradient>
-        <radialGradient id="lbm" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#4a1f5e"/><stop offset="1" stop-color="#1a1024"/></radialGradient></defs>
-        <g class="bn-hair"><path d="M85 6 C48 6 22 34 22 76 C22 114 6 148 12 214 C22 200 30 208 36 224 C42 194 54 164 58 128 L62 70 Z" fill="url(#lbh)" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/>
-        <path d="M85 6 C122 6 148 34 148 76 C148 114 164 148 158 214 C148 200 140 208 134 224 C128 194 116 164 112 128 L108 70 Z" fill="url(#lbh)" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/>
-        <path d="M38 50 C30 90 22 140 18 198 M50 40 C42 84 38 130 30 190 M132 50 C140 90 148 140 152 198 M120 40 C128 84 132 130 140 190" fill="none" stroke="#b9a4f2" stroke-width="2.4" stroke-linecap="round" opacity=".55"/></g>
-        <g class="bn-arm-l"><path d="M64 100 C44 98 26 84 14 60 L26 54 C34 72 48 80 68 84 Z" fill="url(#lbn)" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/>
-        <path d="M16 60 L6 48 M16 60 L2 58 M16 60 L6 72 M22 55 L16 40" stroke="#2b2233" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M16 60 L6 48 M16 60 L2 58 M16 60 L6 72 M22 55 L16 40" stroke="#efe9ff" stroke-width="1.8" stroke-linecap="round" fill="none"/></g>
-        <g class="bn-arm-r" transform="translate(170,0) scale(-1,1)"><path d="M64 100 C44 98 26 84 14 60 L26 54 C34 72 48 80 68 84 Z" fill="url(#lbn)" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/>
-        <path d="M16 60 L6 48 M16 60 L2 58 M16 60 L6 72 M22 55 L16 40" stroke="#2b2233" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M16 60 L6 48 M16 60 L2 58 M16 60 L6 72 M22 55 L16 40" stroke="#efe9ff" stroke-width="1.8" stroke-linecap="round" fill="none"/></g>
-        <g class="bn-tail"><path d="M60 90 Q85 102 110 90 C124 130 142 176 148 220 L136 208 L128 234 L116 212 L104 238 L94 214 L85 240 L76 214 L66 238 L54 212 L42 234 L34 208 L22 220 C28 176 46 130 60 90 Z" fill="url(#lbn)" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/>
-        <path d="M70 108 C64 150 58 190 52 218 M85 112 L85 224 M100 108 C106 150 112 190 118 218" fill="none" stroke="#a58fe6" stroke-width="2.6" stroke-linecap="round" opacity=".7"/></g>
-        <ellipse cx="85" cy="54" rx="31" ry="39" fill="url(#lbn)" stroke="#2b2233" stroke-width="3.8"/>
-        <path d="M58 36 Q72 28 80 40 M112 36 Q98 28 90 40" fill="none" stroke="#2b2233" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="72" cy="52" rx="8.5" ry="12" fill="#2b2233" transform="rotate(8 72 52)"/><ellipse cx="98" cy="52" rx="8.5" ry="12" fill="#2b2233" transform="rotate(-8 98 52)"/>
-        <circle class="bn-eye" cx="72" cy="55" r="3.6" fill="#7ff0e0"/><circle class="bn-eye" cx="98" cy="55" r="3.6" fill="#7ff0e0"/>
-        <path d="M70 66 C66 80 68 92 66 100 M100 66 C104 80 102 92 104 100" fill="none" stroke="#9ad8ff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
-        <g class="lib-mouth"><ellipse cx="85" cy="84" rx="13" ry="19" fill="url(#lbm)" stroke="#2b2233" stroke-width="3.4"/><ellipse cx="85" cy="95" rx="7" ry="7" fill="#8a3b64"/></g>
+    const GHOST_ART = `<svg viewBox="0 0 60 70" aria-hidden="true">
+        <ellipse cx="30" cy="36" rx="33" ry="37" fill="#c9b8ff" opacity=".24"/>
+        <path d="M9 40 Q0 36 2 23" fill="none" stroke="#2b2233" stroke-width="7.4" stroke-linecap="round"/><path d="M9 40 Q0 36 2 23" fill="none" stroke="var(--gb)" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M51 40 Q60 36 58 23" fill="none" stroke="#2b2233" stroke-width="7.4" stroke-linecap="round"/><path d="M51 40 Q60 36 58 23" fill="none" stroke="var(--gb)" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M8 62 V30 C8 12 18 4 30 4 C42 4 52 12 52 30 V62 L45 55 L38 63 L30 55 L22 63 L15 55 Z" fill="var(--gb)" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M44 18 C50 26 50 42 48 57 L45 55 L38 63 L36 58 C44 50 46 34 44 18 Z" fill="var(--gs)" opacity=".85"/>
+        <ellipse cx="19" cy="17" rx="6" ry="3.6" fill="#fff" opacity=".65" transform="rotate(-30 19 17)"/>
+        <path d="M14 22 L26 25 M46 22 L34 25" stroke="#2b2233" stroke-width="2.6" stroke-linecap="round"/>
+        <ellipse cx="21.5" cy="32" rx="5.2" ry="6.6" fill="#2b2233"/><ellipse cx="38.5" cy="32" rx="5.2" ry="6.6" fill="#2b2233"/>
+        <circle class="bn-eye" cx="23" cy="30" r="2.5" fill="#7ff0e0"/><circle class="bn-eye" cx="40" cy="30" r="2.5" fill="#7ff0e0"/>
+        <circle cx="19.8" cy="34" r="1" fill="#fff"/><circle cx="36.8" cy="34" r="1" fill="#fff"/>
+        <ellipse cx="13.5" cy="43" rx="4" ry="2.6" fill="#ff9ec7" opacity=".6"/><ellipse cx="46.5" cy="43" rx="4" ry="2.6" fill="#ff9ec7" opacity=".6"/>
+        <g class="lib-mouth"><ellipse cx="30" cy="45" rx="4.6" ry="6" fill="#2b2233"/><ellipse cx="30" cy="48" rx="2.8" ry="2.4" fill="#8a3b64"/></g>
         </svg>`;
+    const GHOST_TINTS = [["#f6f1ff", "#cdbff2"], ["#e6fbf6", "#a8e2d6"], ["#fff0f7", "#f2c0d9"], ["#fff9e3", "#efdc9c"]];
     const SALT_ART = `<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M8 22 L32 22 L35 48 Q35 50 33 50 L7 50 Q5 50 5 48 Z" fill="#f4f1ea" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M10 22 Q10 6 20 6 Q30 6 30 22 Z" fill="#c9d3e0" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="13" r="1.8" fill="#2b2233"/><circle cx="24" cy="13" r="1.8" fill="#2b2233"/><circle cx="20" cy="17" r="1.8" fill="#2b2233"/><path d="M12 32 L28 32 M12 40 L28 40" stroke="#2b2233" stroke-width="2.5" stroke-linecap="round" opacity=".35"/></svg>`;
     // a winding path from the edge of the board, never through a black square
     function libPath(n, len, sol) {
@@ -6154,12 +6149,19 @@ const Campaign = (() => {
         svg.setAttribute("class", "lib-paths");
         for (const p of passes) { p.line = document.createElementNS(ns, "polyline"); p.line.setAttribute("class", "lp"); p.line.style.display = "none"; svg.appendChild(p.line); }
         lib.layer.appendChild(svg);
-        const el = U.el("div", { class: "lib-banshee", html: BANSHEE_ART });
+        const el = U.el("div", { class: "lib-banshee" }), ghosts = [];
+        for (let i = 0; i < 11; i++) {
+            const t = GHOST_TINTS[i % GHOST_TINTS.length], gh = U.el("div", { class: "bn-ghost", html: GHOST_ART });
+            gh.style.setProperty("--gb", t[0]); gh.style.setProperty("--gs", t[1]); gh.style.setProperty("--i", String(i));
+            gh.style.setProperty("--bob", (-Math.random() * 0.5).toFixed(2) + "s");
+            el.appendChild(gh);
+            ghosts.push({ el: gh, lag: i * 0.42 + (i ? Math.random() * 0.12 : 0), ph: Math.random() * 6.28, sz: i ? 0.72 + Math.random() * 0.3 : 1.3 });
+        }
         el.hidden = true;
         lib.layer.appendChild(el);
         const shaker = U.el("div", { class: "lib-shaker", role: "button", tabindex: "0", "aria-label": "Salt: drag it onto the banshee's path", html: SALT_ART + "<span></span>" });
         lib.layer.appendChild(shaker);
-        const b = lib.banshee = { passes, i: -1, svg, el, shaker, left: 3, salts: new Map(), gap: 0.5, turned: 0, say: shaker.querySelector("span"), size: 1 };
+        const b = lib.banshee = { passes, i: -1, svg, el, shaker, left: 3, salts: new Map(), gap: 0.5, turned: 0, say: shaker.querySelector("span"), size: 1, ghosts };
         b.say.textContent = "●●●";
         libShakerDrag(b);
         Sound.tone({ f: 500, f2: 1500, d: 1.1, v: 0.05, type: "sawtooth", boss: true });
@@ -6212,6 +6214,7 @@ const Campaign = (() => {
     function libBansheeFrame(b, dt, f) {
         if (!(f.me.banshee > 0)) { libBansheeEnd(); return; }
         const p = b.passes[b.i];
+        if (p && p.state === "done") p.at += p.speed * dt;   // the hoard keeps marching off
         if (b.gap > 0) { b.gap -= dt; if (b.gap <= 0) libBansheeNext(b); }
         else if (p && p.state === "show") {
             p.wait -= dt;
@@ -6237,7 +6240,7 @@ const Campaign = (() => {
             b.el.classList.add("leave");
             b.gap = 1.1;
             const mine = b;
-            setTimeout(() => { if (lib.banshee === mine && mine.passes[mine.i] === p) mine.el.hidden = true; }, 600);
+            setTimeout(() => { if (lib.banshee === mine && mine.passes[mine.i] === p) mine.el.hidden = true; }, 1400);
         }
     }
     function libTurn(b, p, key, salt) {
@@ -6265,10 +6268,15 @@ const Campaign = (() => {
         }
         for (const s of b.salts.values()) { const a = libCenterOf(s.at); s.el.style.transform = `translate(${Math.round(a.x - size / 2)}px, ${Math.round(a.y - size / 2)}px)`; s.el.style.width = s.el.style.height = Math.round(size) + "px"; }
         const p = b.passes[b.i];
-        if (p && (p.state === "run" || b.el.classList.contains("away") || b.el.classList.contains("leave"))) {
-            const last = p.path.length - 1, k = Math.min(last - 1e-6, p.at), i0 = Math.floor(k), t = k - i0, A = libCenterOf(p.path[i0]), B2 = libCenterOf(p.path[Math.min(last, i0 + 1)]);
-            const x = A.x + (B2.x - A.x) * t, y = A.y + (B2.y - A.y) * t;
-            b.el.style.transform = `translate(${Math.round(x - 85 * sc)}px, ${Math.round(y - 120 * sc)}px) scale(${sc.toFixed(3)})`;
+        if (p && (p.state === "run" || p.state === "done" || b.el.classList.contains("away") || b.el.classList.contains("leave"))) {
+            // a hoard of ghosts follows the leader along the path (past both ends in a straight line)
+            const last = p.path.length - 1, now = performance.now() / 1000, gs = Math.max(0.35, Math.min(0.8, size * 0.95 / 60));
+            for (const gh of b.ghosts) {
+                const k = p.at - gh.lag, i0 = Math.max(0, Math.min(Math.max(0, last - 1), Math.floor(k))), A = libCenterOf(p.path[i0]), B2 = libCenterOf(p.path[Math.min(last, i0 + 1)]), t = k - i0;
+                const dx = B2.x - A.x, dy = B2.y - A.y, len = Math.hypot(dx, dy) || 1, wob = Math.sin(now * 3.2 + gh.ph) * size * 0.3, bob = Math.sin(now * 5 + gh.ph * 1.7) * size * 0.1;
+                const x = A.x + dx * t - dy / len * wob, y = A.y + dy * t + dx / len * wob + bob, s = gs * gh.sz;
+                gh.el.style.transform = `translate(${Math.round(x - 30 * s)}px, ${Math.round(y - 35 * s)}px) scale(${s.toFixed(3)})`;
+            }
         }
         // the salt shaker: under the board, at its left
         const left = z.left, top = Math.min(z.bottom + 10, innerHeight - 130);
@@ -6343,7 +6351,7 @@ const Campaign = (() => {
         lib.graves = null;
         // the stones left standing swell and burst, each in a ghastly 3x3
         const stones = [...gv.stones.values()];
-        stones.forEach((s, i) => { s.el.classList.add("swell"); setTimeout(() => libBlast(s, f), 650 + i * 140); });
+        stones.forEach((s, i) => setTimeout(() => libBlast(s, f), 200 + i * 220));
         if (f) {
             f.me.graveyard = 0;
             if (gv.freed.size >= 3) { floatText("The graveyard is cleared 💀"); bossStun(1.5); }
@@ -6355,20 +6363,30 @@ const Campaign = (() => {
         const el = s.el;
         if (lib.f !== f || !f || !fightOn() || !el.isConnected) { el.remove(); return; }
         const g = Game.state, n = g.puzzle.size, [r, c] = s.at, size = libZone().width / n, a = libCenterOf(s.at);
-        el.remove();
-        const boom = U.el("div", { class: "lib-boom" });
+        // 1.5 s: wisps wrap round the 3x3 (0 to .57), collapse into themselves (.57 to 1.05), then it bursts
+        el.classList.add("swell");
+        const boom = U.el("div", { class: "lib-boom", html: '<i class="lb-pull"></i><i class="lb-arc a"></i><i class="lb-arc b"></i><i class="lb-arc c"></i><i class="lb-core"></i><i class="lb-flash"></i><i class="lb-shock"></i><i class="lb-shock two"></i>' });
         boom.style.width = boom.style.height = Math.round(size * 3) + "px";
         boom.style.transform = `translate(${Math.round(a.x - size * 1.5)}px, ${Math.round(a.y - size * 1.5)}px)`;
         lib.layer.appendChild(boom);
-        setTimeout(() => boom.remove(), 760);
-        const hit = [];
-        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if (rr >= 0 && cc >= 0 && rr < n && cc < n && libTakeable([rr, cc])) hit.push([rr, cc, ""]); }
-        if (hit.length) bossWipe(hit);
-        const mid = Game.cellEl(r, c);
-        if (mid) Powers.aura(mid, ["👻", "💀"], "pop", 5, 800);
-        FX.shake(7, 280);
-        Sound.tone({ f: 700, f2: 60, d: 0.5, v: 0.08, type: "sawtooth", boss: true });
-        Sound.tone({ t: 0.02, f: 110, f2: 40, d: 0.6, v: 0.1, type: "sine", boss: true });
+        Sound.tone({ f: 180, f2: 520, d: 0.55, v: 0.05, type: "sine", boss: true });
+        Sound.tone({ t: 0.57, f: 400, f2: 1900, d: 0.48, v: 0.05, type: "sawtooth", boss: true });
+        Sound.tone({ t: 1.05, f: 700, f2: 60, d: 0.55, v: 0.08, type: "sawtooth", boss: true });
+        Sound.tone({ t: 1.07, f: 110, f2: 40, d: 0.6, v: 0.1, type: "sine", boss: true });
+        setTimeout(() => { if (el.isConnected) { el.classList.remove("swell"); el.classList.add("sink"); } }, 570);
+        setTimeout(() => {
+            el.remove();
+            if (!boom.isConnected || lib.f !== f || !fightOn()) return;
+            const hit = [];
+            for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if (rr >= 0 && cc >= 0 && rr < n && cc < n && libTakeable([rr, cc])) hit.push([rr, cc, ""]); }
+            if (hit.length) bossWipe(hit);
+            const mid = Game.cellEl(r, c);
+            if (mid) Powers.aura(mid, ["👻", "💀"], "pop", 6, 900);
+            FX.burst({ x: a.x, y: a.y, n: 22, colors: ["#caffd8", "#9dffb8", "#c9b0ff", "#ffffff"], shape: "star", speed: [160, 520], gravity: 180, life: [0.6, 1.1], size: [5, 11] });
+            FX.burst({ x: a.x, y: a.y, n: 18, colors: ["#9dffb8", "#7ff0e0", "#b99cff"], shape: "dot", speed: [90, 360], gravity: 60, life: [0.5, 1], size: [4, 9] });
+            FX.shake(9, 340);
+        }, 1050);
+        setTimeout(() => boom.remove(), 1500);
     }
     // your hands get slower with every stone
     const libWeight = () => (lib.graves && fight && fight.me.graveyard > 0 ? Math.min(720, lib.graves.stones.size * (lib.graves.armor ? 45 : 90)) : 0);
