@@ -6181,11 +6181,11 @@ export function startCampaign() {
         if (lib.raf) cancelAnimationFrame(lib.raf);
         lib.raf = 0;
         for (const a of [lib.books, lib.scraps]) { a.forEach(x => x.el.remove()); a.length = 0; }
-        if (lib.haunt) { lib.haunt.el.remove(); lib.haunt = null; }
-        if (lib.black) { lib.black.el.remove(); lib.black = null; }
+        if (lib.haunt) { lib.haunt.bar.remove(); lib.haunt = null; }
+        lib.black = null;
         if (lib.banshee) { const b = lib.banshee; lib.banshee = null; b.svg.remove(); b.el.remove(); b.shaker.remove(); if (b.drag) b.drag.remove(); for (const x of b.salts.values()) x.el.remove(); }
         if (lib.graves) { for (const x of lib.graves.stones.values()) x.el.remove(); lib.graves = null; }
-        document.querySelectorAll(".lib-haunted, .lib-blacked").forEach(n => n.classList.remove("lib-haunted", "lib-blacked"));
+        document.querySelectorAll(".lib-haunted, .lib-blacked").forEach(n => { n.classList.remove("lib-haunted", "lib-blacked", "lib-run"); n.removeAttribute("data-dark"); });
         root.classList.remove("lib-swipe", "lib-drag");
         libBarClear();
         if (lib.layer) { lib.layer.remove(); lib.layer = null; }
@@ -6221,17 +6221,17 @@ export function startCampaign() {
         libLayer();
         const g = Game.state, all = libEntries();
         const open = all.filter(e => !libRight(e) && Game.cellsOf(e).some(([r, c]) => !Game.isLocked(r, c)));
-        const rich = open.filter(e => Game.cellsOf(e).length >= 4 && Game.cellsOf(e).filter(([r, c]) => g.letters[r][c]).length >= 2);
-        const entry = U.pick(rich.length ? rich : open.length ? open : all), cells = Game.cellsOf(entry);
+        const short = open.filter(e => { const cs = Game.cellsOf(e); return cs.length >= 3 && cs.length <= 5 && cs.some(([r, c]) => g.letters[r][c]); });
+        const entry = U.pick(short.length ? short : open.length ? open : all), cells = Game.cellsOf(entry);
         Game.selectEntry(entry);
         // the run starts on the word's first square: put the cursor there
         const first = Game.cellEl(cells[0][0], cells[0][1]);
         if (first && (g.row !== cells[0][0] || g.col !== cells[0][1])) first.click();
-        const el = U.el("div", { class: "lib-haunt", html: `<b>Haunted Word</b><span class="lh-pips">${"<s></s>".repeat(cells.length)}</span><span class="lh-say">Type it right, letter by letter</span><i class="lh-time"><u></u></i>` });
-        lib.layer.appendChild(el);
-        const h = lib.haunt = { entry, cells, keys: new Set(cells.map(([r, c]) => r + "," + c)), run: 0, every: armor ? 1.8 : big ? 0.85 : 1.2, churn: 1.2, total: f.me.haunting, el,
-            pips: [...el.querySelectorAll("s")], bar: el.querySelector("u"), say: el.querySelector(".lh-say") };
-        libHauntSkip(h);
+        // the word's own squares show the run (green) and a thin timer runs along its foot: nothing sits over the board
+        const bar = U.el("div", { class: "lib-hbar", html: "<u></u>" });
+        lib.layer.appendChild(bar);
+        lib.haunt = { entry, cells, keys: new Set(cells.map(([r, c]) => r + "," + c)), run: 0, every: armor ? 2.6 : big ? 1.4 : 1.9, churn: 2.2, total: f.me.haunting, bar, fill: bar.querySelector("u") };
+        libHauntSkip(lib.haunt);
         Sound.tone({ f: 300, f2: 620, d: 0.9, v: 0.06, type: "sine", boss: true });
         libStart(f);
     }
@@ -6259,23 +6259,27 @@ export function startCampaign() {
         if (!(f.me.haunting > 0)) { libHauntEnd(false); return; }
         h.churn -= dt;
         if (h.churn <= 0) { h.churn = h.every; libChurn(h); }
-        for (const [r, c] of h.cells) { const el = Game.cellEl(r, c); if (el && !el.classList.contains("lib-haunted")) el.classList.add("lib-haunted"); }
-        h.pips.forEach((p, i) => p.classList.toggle("on", i < h.run));
-        h.bar.style.transform = `scaleX(${Math.max(0, Math.min(1, f.me.haunting / h.total)).toFixed(3)})`;
-        libTagAt(h.el, h.cells[0]);
+        h.cells.forEach(([r, c], i) => {
+            const el = Game.cellEl(r, c);
+            if (!el) return;
+            if (!el.classList.contains("lib-haunted")) el.classList.add("lib-haunted");
+            el.classList.toggle("lib-run", i < h.run);
+        });
+        h.fill.style.transform = `scaleX(${Math.max(0, Math.min(1, f.me.haunting / h.total)).toFixed(3)})`;
+        const A = Game.cellEl(h.cells[0][0], h.cells[0][1]), B = Game.cellEl(h.cells[h.cells.length - 1][0], h.cells[h.cells.length - 1][1]);
+        if (A && B) {
+            const ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect(), left = Math.min(ra.left, rb.left), right = Math.max(ra.right, rb.right), bottom = Math.max(ra.bottom, rb.bottom);
+            h.bar.style.transform = `translate(${Math.round(left)}px, ${Math.round(bottom - 8)}px)`;
+            h.bar.style.width = Math.round(right - left) + "px";
+        }
     }
-    function libTagAt(el, cell) {
-        const a = libCenterOf(cell), size = libZone().width / Game.state.puzzle.size;
-        el.style.transform = `translate(${Math.round(Math.max(8, Math.min(innerWidth - 240, a.x - size / 2)))}px, ${Math.round(Math.max(8, a.y - size * 1.05 - 56))}px)`;
-    }
-    // a wrong letter in the word starts you over and costs a right letter somewhere else
-    function libHauntSlip(h, f) {
-        h.run = 0;
+    // a wrong letter in the word sends you two letters back
+    function libHauntSlip(h) {
+        h.run = Math.max(0, h.run - 2);
         libHauntSkip(h);
-        U.restart(h.el, "shake");
-        const g = Game.state, pool = looseLetters().filter(([r, c]) => !h.keys.has(r + "," + c) && g.letters[r][c] === g.puzzle.solution[r][c]);
-        if (pool.length) bossWipe(some(pool, f.buff && f.buff.armor > 0 ? 0 : 1).map(([r, c]) => [r, c, ""]));
-        floatText("Slipped! Start the word again", false);
+        const first = Game.cellEl(h.cells[0][0], h.cells[0][1]);
+        if (first) U.restart(first, "shake");
+        floatText("Slipped! Two letters back", false);
         Sound.tone({ f: 200, f2: 120, d: 0.2, v: 0.05, type: "square", boss: true });
     }
     function libHauntEnd(won) {
@@ -6283,42 +6287,56 @@ export function startCampaign() {
         if (!h || !f) return;
         lib.haunt = null;
         const g = Game.state;
-        document.querySelectorAll(".lib-haunted").forEach(n => n.classList.remove("lib-haunted"));
+        h.bar.remove();
+        document.querySelectorAll(".lib-haunted").forEach(n => n.classList.remove("lib-haunted", "lib-run"));
         f.me.haunting = 0;
         if (won) {
             Game.setLetters(h.cells.map(([r, c]) => [r, c, g.puzzle.solution[r][c]]));
             const first = Game.cellEl(h.cells[0][0], h.cells[0][1]);
             if (first) Powers.aura(first, ["✨"], "pop", 6, 700);
-            h.el.classList.add("won"); setTimeout(() => h.el.remove(), 500);
             floatText("Possession broken 👻"); bossStun(2);
             Sound.tone({ f: 600, f2: 1400, d: 0.35, v: 0.06, type: "sine", boss: true });
         } else {
             bossWipe(h.cells.filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c)).map(([r, c]) => [r, c, ""]));
-            h.el.className = "lib-haunt dark";
-            h.el.innerHTML = `<b>Haunted</b><span class="lh-say">The word is dark</span>`;
-            lib.black = { keys: h.keys, cells: h.cells, t: 10, el: h.el, say: h.el.querySelector(".lh-say") };
+            lib.black = { keys: h.keys, cells: h.cells, t: 6 };
             floatText("The word is haunted: it goes dark 👻", false);
         }
         applyMe(); drawFight();
     }
+    // the dark word counts down in its own first square
     function libBlackFrame(b, dt) {
         b.t -= dt;
         if (b.t <= 0) {
-            document.querySelectorAll(".lib-blacked").forEach(n => n.classList.remove("lib-blacked"));
-            b.el.remove(); lib.black = null;
+            document.querySelectorAll(".lib-blacked").forEach(n => { n.classList.remove("lib-blacked"); n.removeAttribute("data-dark"); });
+            lib.black = null;
             return;
         }
         for (const [r, c] of b.cells) { const el = Game.cellEl(r, c); if (el && !el.classList.contains("lib-blacked")) el.classList.add("lib-blacked"); }
-        b.say.textContent = `Dark for ${Math.ceil(b.t)}`;
-        libTagAt(b.el, b.cells[0]);
+        const first = Game.cellEl(b.cells[0][0], b.cells[0][1]);
+        if (first) first.setAttribute("data-dark", String(Math.ceil(b.t)));
     }
 
     // ---------------------------------------------------------------- Banshee
-    const BANSHEE_ART = `<svg viewBox="0 0 140 190" aria-hidden="true"><defs><linearGradient id="lbn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9a6f0"/></linearGradient></defs>
-        <path d="M70 6 C100 6 120 30 120 62 L124 120 C126 150 110 172 96 186 C92 170 84 176 78 186 C72 172 64 178 58 186 C52 174 44 176 38 184 C26 168 14 148 16 118 L20 62 C20 30 40 6 70 6 Z" fill="url(#lbn)" stroke="#2b2233" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M24 40 C10 70 14 110 6 150 M116 40 C130 70 126 110 134 150 M46 14 C38 40 40 70 34 96 M94 14 C102 40 100 70 106 96" fill="none" stroke="#2b2233" stroke-width="3" stroke-linecap="round" opacity=".5"/>
-        <ellipse cx="50" cy="58" rx="9" ry="13" fill="#2b2233"/><ellipse cx="90" cy="58" rx="9" ry="13" fill="#2b2233"/>
-        <ellipse cx="70" cy="104" rx="17" ry="26" fill="#2b2233" class="lib-mouth"/></svg>`;
+    const BANSHEE_ART = `<svg viewBox="0 0 170 240" aria-hidden="true"><defs>
+        <linearGradient id="lbn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6defc"/><stop offset="1" stop-color="#a58fe6"/></linearGradient>
+        <linearGradient id="lbh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5ccc"/><stop offset="1" stop-color="#2e2060"/></linearGradient>
+        <radialGradient id="lbm" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#4a1f5e"/><stop offset="1" stop-color="#1a1024"/></radialGradient></defs>
+        <g class="bn-hair"><path d="M85 6 C48 6 22 34 22 76 C22 114 6 148 12 214 C22 200 30 208 36 224 C42 194 54 164 58 128 L62 70 Z" fill="url(#lbh)" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M85 6 C122 6 148 34 148 76 C148 114 164 148 158 214 C148 200 140 208 134 224 C128 194 116 164 112 128 L108 70 Z" fill="url(#lbh)" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M38 50 C30 90 22 140 18 198 M50 40 C42 84 38 130 30 190 M132 50 C140 90 148 140 152 198 M120 40 C128 84 132 130 140 190" fill="none" stroke="#b9a4f2" stroke-width="2.4" stroke-linecap="round" opacity=".55"/></g>
+        <g class="bn-arm-l"><path d="M64 100 C44 98 26 84 14 60 L26 54 C34 72 48 80 68 84 Z" fill="url(#lbn)" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M16 60 L6 48 M16 60 L2 58 M16 60 L6 72 M22 55 L16 40" stroke="#2b2233" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M16 60 L6 48 M16 60 L2 58 M16 60 L6 72 M22 55 L16 40" stroke="#efe9ff" stroke-width="1.8" stroke-linecap="round" fill="none"/></g>
+        <g class="bn-arm-r" transform="translate(170,0) scale(-1,1)"><path d="M64 100 C44 98 26 84 14 60 L26 54 C34 72 48 80 68 84 Z" fill="url(#lbn)" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M16 60 L6 48 M16 60 L2 58 M16 60 L6 72 M22 55 L16 40" stroke="#2b2233" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M16 60 L6 48 M16 60 L2 58 M16 60 L6 72 M22 55 L16 40" stroke="#efe9ff" stroke-width="1.8" stroke-linecap="round" fill="none"/></g>
+        <g class="bn-tail"><path d="M60 90 Q85 102 110 90 C124 130 142 176 148 220 L136 208 L128 234 L116 212 L104 238 L94 214 L85 240 L76 214 L66 238 L54 212 L42 234 L34 208 L22 220 C28 176 46 130 60 90 Z" fill="url(#lbn)" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M70 108 C64 150 58 190 52 218 M85 112 L85 224 M100 108 C106 150 112 190 118 218" fill="none" stroke="#a58fe6" stroke-width="2.6" stroke-linecap="round" opacity=".7"/></g>
+        <ellipse cx="85" cy="54" rx="31" ry="39" fill="url(#lbn)" stroke="#2b2233" stroke-width="3.8"/>
+        <path d="M58 36 Q72 28 80 40 M112 36 Q98 28 90 40" fill="none" stroke="#2b2233" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="72" cy="52" rx="8.5" ry="12" fill="#2b2233" transform="rotate(8 72 52)"/><ellipse cx="98" cy="52" rx="8.5" ry="12" fill="#2b2233" transform="rotate(-8 98 52)"/>
+        <circle class="bn-eye" cx="72" cy="55" r="3.6" fill="#7ff0e0"/><circle class="bn-eye" cx="98" cy="55" r="3.6" fill="#7ff0e0"/>
+        <path d="M70 66 C66 80 68 92 66 100 M100 66 C104 80 102 92 104 100" fill="none" stroke="#9ad8ff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+        <g class="lib-mouth"><ellipse cx="85" cy="84" rx="13" ry="19" fill="url(#lbm)" stroke="#2b2233" stroke-width="3.4"/><ellipse cx="85" cy="95" rx="7" ry="7" fill="#8a3b64"/></g>
+        </svg>`;
     const SALT_ART = `<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M8 22 L32 22 L35 48 Q35 50 33 50 L7 50 Q5 50 5 48 Z" fill="#f4f1ea" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M10 22 Q10 6 20 6 Q30 6 30 22 Z" fill="#c9d3e0" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="13" r="1.8" fill="#2b2233"/><circle cx="24" cy="13" r="1.8" fill="#2b2233"/><circle cx="20" cy="17" r="1.8" fill="#2b2233"/><path d="M12 32 L28 32 M12 40 L28 40" stroke="#2b2233" stroke-width="2.5" stroke-linecap="round" opacity=".35"/></svg>`;
     // a winding path from the edge of the board, never through a black square
     function libPath(n, len, sol) {
@@ -6448,7 +6466,7 @@ export function startCampaign() {
         setTimeout(() => { if (lib.banshee === mine && mine.passes[mine.i] === p) mine.el.hidden = true; }, 700);
     }
     function libBansheeDraw(b) {
-        const z = libZone(), size = z.width / Game.state.puzzle.size, sc = Math.max(0.5, Math.min(1.1, size * 2.4 / 140));
+        const z = libZone(), size = z.width / Game.state.puzzle.size, sc = Math.max(0.5, Math.min(1.1, size * 2.6 / 170));
         for (const p of b.passes) {
             const on = p.state === "show" || p.state === "run";
             p.line.style.display = on || p.line.classList.contains("gone") ? "" : "none";
@@ -6460,7 +6478,7 @@ export function startCampaign() {
         if (p && (p.state === "run" || b.el.classList.contains("away") || b.el.classList.contains("leave"))) {
             const last = p.path.length - 1, k = Math.min(last - 1e-6, p.at), i0 = Math.floor(k), t = k - i0, A = libCenterOf(p.path[i0]), B2 = libCenterOf(p.path[Math.min(last, i0 + 1)]);
             const x = A.x + (B2.x - A.x) * t, y = A.y + (B2.y - A.y) * t;
-            b.el.style.transform = `translate(${Math.round(x - 70 * sc)}px, ${Math.round(y - 95 * sc)}px) scale(${sc.toFixed(3)})`;
+            b.el.style.transform = `translate(${Math.round(x - 85 * sc)}px, ${Math.round(y - 120 * sc)}px) scale(${sc.toFixed(3)})`;
         }
         // the salt shaker: under the board, at its left
         const left = z.left, top = Math.min(z.bottom + 10, innerHeight - 130);
@@ -6533,12 +6551,34 @@ export function startCampaign() {
         const gv = lib.graves, f = lib.f;
         if (!gv) return;
         lib.graves = null;
-        for (const s of gv.stones.values()) { s.el.classList.add("crumble"); const el = s.el; setTimeout(() => el.remove(), 480); }
+        // the stones left standing swell and burst, each in a ghastly 3x3
+        const stones = [...gv.stones.values()];
+        stones.forEach((s, i) => { s.el.classList.add("swell"); setTimeout(() => libBlast(s, f), 650 + i * 140); });
         if (f) {
             f.me.graveyard = 0;
             if (gv.freed.size >= 3) { floatText("The graveyard is cleared 💀"); bossStun(1.5); }
+            else if (stones.length) floatText("The stones are about to burst!", false);
             applyMe(); drawFight();
         }
+    }
+    function libBlast(s, f) {
+        const el = s.el;
+        if (lib.f !== f || !f || !fightOn() || !el.isConnected) { el.remove(); return; }
+        const g = Game.state, n = g.puzzle.size, [r, c] = s.at, size = libZone().width / n, a = libCenterOf(s.at);
+        el.remove();
+        const boom = U.el("div", { class: "lib-boom" });
+        boom.style.width = boom.style.height = Math.round(size * 3) + "px";
+        boom.style.transform = `translate(${Math.round(a.x - size * 1.5)}px, ${Math.round(a.y - size * 1.5)}px)`;
+        lib.layer.appendChild(boom);
+        setTimeout(() => boom.remove(), 760);
+        const hit = [];
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if (rr >= 0 && cc >= 0 && rr < n && cc < n && libTakeable([rr, cc])) hit.push([rr, cc, ""]); }
+        if (hit.length) bossWipe(hit);
+        const mid = Game.cellEl(r, c);
+        if (mid) Powers.aura(mid, ["👻", "💀"], "pop", 5, 800);
+        FX.shake(7, 280);
+        Sound.tone({ f: 700, f2: 60, d: 0.5, v: 0.08, type: "sawtooth", boss: true });
+        Sound.tone({ t: 0.02, f: 110, f2: 40, d: 0.6, v: 0.1, type: "sine", boss: true });
     }
     // your hands get slower with every stone
     const libWeight = () => (lib.graves && fight && fight.me.graveyard > 0 ? Math.min(720, lib.graves.stones.size * (lib.graves.armor ? 45 : 90)) : 0);
@@ -6552,7 +6592,7 @@ export function startCampaign() {
             if (i >= 0) {
                 if (right && i === h.run) { h.run++; libHauntSkip(h); Sound.tone({ f: 500 + 80 * h.run, d: 0.1, v: 0.04, type: "triangle", boss: true }); if (h.run >= h.cells.length) libHauntEnd(true); }
                 else if (right && (i < h.run || h.run === 0)) { /* a square it skipped, or the run hasn't started */ }
-                else libHauntSlip(h, f);
+                else libHauntSlip(h);
             }
         }
         if (gv && right && !Game.isLocked(row, col) && !gv.stones.has(row + "," + col)) gv.queue.push({ r: row, c: col, entry: libEntryAt(row, col), t: 0.45 });

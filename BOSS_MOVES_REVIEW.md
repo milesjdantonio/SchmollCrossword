@@ -248,3 +248,8 @@ incantation is Captcha, and the user has reserved typing a code for Glitch's ult
 The user's round 2 (2026-12-18): "remove lights out, haunting and séance, then add these three": the three above replace the first Librarian
 trio. Lights Out and Séance are gone everywhere (kind keys `lights`, `seance`); the Haunted Word keeps the kind key `haunting`.
 Kind keys now: haunting, banshee, graveyard, books, scraps (the old fakeclue, wordthief, oneword, lights and seance are removed everywhere).
+
+Round 3 (the user's notes after watching the first build):
+- **Haunted Word is easier:** 3 to 5 letter words that already have a letter, 18 s, shuffles every ~1.9 s; a slip sends the run back two letters (no letter lost); if time runs out the word is wiped and dark for 6 s. No pop-up over the board: a thin timer bar along the word, violet jittering squares, green squares for the run, and the dark word's countdown inside its own first square.
+- **Banshee has a new model:** long violet hair, claw hands, a tattered gown of seven tails, hollow eyes with teal pupils, tear streaks and a gaping mouth.
+- **Graveyard ends with a bang:** when it ends with stones left, each swells and bursts a 3x3 of squares (staggered), wiping the loose letters in it (marked like any boss hit). Finishing words first clears the stones, so nothing bursts.

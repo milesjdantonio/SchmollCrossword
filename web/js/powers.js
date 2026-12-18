@@ -519,7 +519,7 @@ const Powers = (() => {
             B("Captcha", "🔍", "captcha", 20, "covers your board until you prove you're human; too slow and 5 letters are gone", { proj: "🔍", aura: ["👾", "❓"], motion: "pop" }),
             B("Power Drain", "🔋", "powerdrain", 15, "drains the lights: stop typing and your letters die one by one", { proj: "🔋", aura: ["⚡", "·"], motion: "swirl" }),
             B("Factory Reset", "⚙️", "factory", 2, "unlocks everything and wipes your two longest finished words", { proj: "⚙️", aura: ["💾", "⚙️"], motion: "swirl" })],
-        library: [B("Haunted Word", "👻", "haunting", 14, "a ghost takes one of your words and shuffles its letters: type the whole word right, letter by letter, with no slips, or it goes dark", { proj: "👻", aura: ["👻", "🕯️"], motion: "drift" }),
+        library: [B("Haunted Word", "👻", "haunting", 18, "a ghost takes one of your words and shuffles its letters: type the whole word right, letter by letter. A slip sends you two letters back, and if time runs out the word goes dark", { proj: "👻", aura: ["👻", "🕯️"], motion: "drift" }),
             B("Banshee", "🌫️", "banshee", 22, "a banshee sweeps a path she shows first and wipes the letters she crosses: drag salt onto the path and she turns back at each pile", { proj: "🌫️", aura: ["👻", "💨"], motion: "swirl" }),
             B("Graveyard", "💀", "graveyard", 14, "gravestones rise on your right letters and slow your hands with every stone: finish a word to clear its stones", { proj: "💀", aura: ["💀", "💨"], motion: "pop" }),
             B("Poltergeist", "📚", "books", 12, "books fly across the room and knock out the letters they cross: swipe them out of the air", { proj: "📚", aura: ["📚", "💨"], motion: "drift" }),
