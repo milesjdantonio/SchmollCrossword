@@ -2526,6 +2526,7 @@ const Campaign = (() => {
         flicker: "☁️ Cloud cover", mirageclue: "🌅 Clue bar lies", clueswap: "🥜 Clues shuffled", taunt: "🎩 Stuck on its word", comboban: "💢 No combos", echo: "🔁 Echo",
         mask: "🔣 Corrupted letters", graveyard: "💀 Gravestones", books: "📚 Flying books", scraps: "📜 Torn clues",
         rod: "⚡ Lightning rod", hail: "🧊 Hailstorm",
+        vane: "🌀 Direction flipping", barrel: "✈️ Board rolled over", clouds: "☁️ Cloud cover", drones: "🛩️ Drones hunting",
         vowels: "🕳️ No vowels", wings: "🌑 Wings closing", holylight: "💫 Blinding light", scripture: "📜 Clues stolen", tithe: "🪙 Tithe of light",
         decree: "⚜️ A letter forbidden", ascend: "🕊️ Letters rising", penance: "⛓️ Penance" };
 
@@ -3793,6 +3794,7 @@ const Campaign = (() => {
         confetti: "Click a pile", clueswap: "Click a clue", bomb: "Type its right letter", taunt: "Finish the word", glitch: "Click a glitched square", lag: "Click the wheel 3×",
         comboban: "Finish 2 words", echo: "Right letters hold", mask: "Click a letter", haunting: "Type the word right, in order", banshee: "Drag salt onto its path", graveyard: "Finish a word to clear its stones",
         rod: "Don't stand on the ring", hail: "Click each hailstone",
+        vane: "Wind the vane's crank round", barrel: "Swipe the biplane 3×", clouds: "Click each cloud", drones: "Finish the marked words",
         books: "Swipe the books", scraps: "Drag each scrap back",
         chase: "Keep moving", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", static: "Click the board 5×",
         autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
@@ -4188,6 +4190,10 @@ const Campaign = (() => {
         switch (mv.kind) {
             case "rod": f.me.rod = dur; bzRod(f, armor, big); break;                              // Lightning Rod: be off the ring when the bolt falls
             case "hail": f.me.hail = dur; bzHail(f, armor, big); break;                           // Hailstorm: click each hailstone in the air
+            case "vane": f.me.vane = dur; bzVane(f, armor, big); break;                           // Twister: wind the vane's crank round to lock the direction
+            case "barrel": f.me.barrel = dur; bzBarrel(f, armor, big); break;                     // Loop the Loop: swipe the biplane
+            case "clouds": f.me.clouds = dur; bzClouds(f, armor, big); break;                     // Cloud Cover: click each cloud
+            case "drones": f.me.drones = dur; bzDogfight(f, armor, big); break;                   // Dogfight: finish a drone's word to shoot it down
             case "chase": f.me.chase = dur; mvEraser(f, armor, big); break;                      // Eraser Chase: keep moving, or click it twice
             case "creases": f.me.creases = dur; mvFold(f, armor, big); break;                     // Fold Lines: drag along each crease
             case "blotter": f.me.blotter = dur; mvBlot(f, armor, big); break;                    // Blotting Paper: drag it over the ink
@@ -7154,6 +7160,210 @@ const Campaign = (() => {
                 return true;
             },
             clear() { for (const s of stones) { s.el.remove(); const cl = mvCell(mvId(s.at)); if (cl) cl.classList.remove("bz-hail-cell"); } }
+        });
+    }
+
+    // ---------------------------------------------------------------- Sir Squall
+    //   Twister        a weather vane shows the way your typing keeps being turned: wind its crank round to lock it
+    //   Loop the Loop  the board rolls upside down while a biplane loops over the screen: swipe the plane three times
+    //   Cloud Cover    clouds settle over the board: click each one to pop it into rain
+    //   Dogfight       a drone is hunting each of three words: finish a word to shoot its drone down
+    ["vane", "barrel", "clouds", "drones"].forEach(k => MV_OWN.add(k));
+    // put a class on exactly the squares in `now`
+    function bzMark(shown, now, cls) {
+        for (const s of new Set([...now, ...shown])) {
+            const cl = mvCell(s);
+            if (!cl) continue;
+            if (now.has(s)) { if (!shown.has(s)) { cl.classList.add(cls); shown.add(s); } } else { cl.classList.remove(cls); shown.delete(s); }
+        }
+    }
+    const VANE_ART = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#f4fbff" stroke="#2b2233" stroke-width="5"/><circle class="bz-prog" cx="50" cy="50" r="38" fill="none" stroke="#3fc46a" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 50 50)"/>
+        <path d="M50 4 V14 M50 86 V96 M4 50 H14 M86 50 H96" stroke="#2b2233" stroke-width="5" stroke-linecap="round"/>
+        <g class="bz-arrow" style="transform-origin: 50px 50px"><path d="M20 50 H78 M78 50 L63 37 M78 50 L63 63" fill="none" stroke="#2b2233" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 50 H78 M78 50 L63 37 M78 50 L63 63" fill="none" stroke="#ff7a3d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 50 L13 41 M20 50 L13 59" stroke="#2b2233" stroke-width="5" stroke-linecap="round"/></g>
+        <circle cx="50" cy="50" r="8" fill="#ffd23f" stroke="#2b2233" stroke-width="4"/></svg>`;
+    function bzVane(f, armor, big) {
+        const g = Game.state, every = armor ? 2.4 : big ? 1 : 1.5, need = Math.PI * 3;
+        const el = mvSprite("bz-vane", VANE_ART), arrow = el.querySelector(".bz-arrow"), ring = el.querySelector(".bz-prog");
+        let acc = every, turned = 0, last = 0, held = false, spin = 0, x = 0, y = 0, tamed = false;
+        mvDrag(el, {
+            start: e => { held = true; last = Math.atan2(e.clientY - y, e.clientX - x); el.classList.add("held"); },
+            move: (px, py) => {
+                if (tamed) return;
+                const a = Math.atan2(py - y, px - x);
+                let d = a - last;
+                if (d > Math.PI) d -= Math.PI * 2;
+                if (d < -Math.PI) d += Math.PI * 2;
+                last = a;
+                if (Math.hypot(px - x, py - y) < 10) return;
+                turned += Math.abs(d);
+                if (Math.random() < 0.12) Sound.tone({ f: 400 + (turned / need) * 700, d: 0.04, v: 0.03, type: "triangle", boss: true });
+                if (turned >= need) {
+                    tamed = true;
+                    Sound.tone({ f: 500, f2: 1200, d: 0.2, v: 0.06, type: "triangle", boss: true });
+                    floatText("Twister locked! The boss is stunned");
+                    bossStun(1.5);
+                    mvStop("vane", true);
+                }
+            },
+            end: () => { held = false; el.classList.remove("held"); }
+        });
+        Sound.tone({ f: 200, f2: 700, d: 0.5, v: 0.05, type: "sawtooth", boss: true });
+        mvRun(f, "vane", {
+            update(dt) {
+                const z = libZone();
+                x = z.right - 44; y = Math.max(58, z.top - 54);
+                mvPut(el, x, y, 92, 1, 0, held ? 1.08 : 1);
+                const target = g.direction === "across" ? 0 : 90;
+                spin += (target - spin) * (1 - Math.pow(0.0005, dt)) + Math.sin(performance.now() / 90) * 0.4;
+                arrow.style.transform = `rotate(${spin.toFixed(1)}deg)`;
+                ring.style.strokeDasharray = Math.min(100, (turned / need) * 100).toFixed(0) + " 100";
+                if ((acc -= dt) <= 0) {
+                    acc = every;
+                    const other = g.direction === "across" ? "down" : "across";
+                    if ((other === "across" ? g.acrossAt : g.downAt)[g.row][g.col]) {
+                        g.direction = other; Game.render();
+                        Sound.tone({ f: 700, f2: 450, d: 0.08, v: 0.05, type: "square", boss: true });
+                        mvPuff(Game.cellEl(g.row, g.col), ["🌀"], 2);
+                    }
+                }
+                return true;
+            },
+            clear() { el.remove(); }
+        });
+    }
+
+    const PLANE_ART = `<svg viewBox="0 0 130 76" aria-hidden="true"><path d="M12 36 L2 22 L16 26 L28 34 Z" fill="#d9483b" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M14 40 L2 52 L20 48 Z" fill="#d9483b" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M20 30 C20 22 40 22 70 24 C96 26 112 34 112 42 C112 52 92 56 66 56 C40 56 20 50 20 30 Z" fill="#ff7a3d" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/>
+        <rect x="34" y="8" width="56" height="9" rx="4.5" fill="#f4e8c9" stroke="#2b2233" stroke-width="3.2"/><rect x="34" y="60" width="56" height="9" rx="4.5" fill="#f4e8c9" stroke="#2b2233" stroke-width="3.2"/><path d="M46 17 V30 M78 17 V30 M46 56 V60 M78 56 V60" stroke="#2b2233" stroke-width="3"/>
+        <circle cx="62" cy="32" r="9" fill="#ffe0b8" stroke="#2b2233" stroke-width="3"/><path d="M55 30 H69" stroke="#2b2233" stroke-width="4"/><circle cx="59" cy="30" r="3" fill="#bfe8ff" stroke="#2b2233" stroke-width="1.5"/><circle cx="67" cy="30" r="3" fill="#bfe8ff" stroke="#2b2233" stroke-width="1.5"/><path d="M52 24 C56 18 68 18 72 24" fill="#6b4a2b" stroke="#2b2233" stroke-width="2.5"/>
+        <circle cx="116" cy="42" r="5" fill="#2b2233"/><path d="M118 20 V64" stroke="#2b2233" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg>`;
+    function bzBarrel(f, armor, big) {
+        const area = boardArea(), need = armor ? 2 : 3, W = innerWidth, A = 105, B = 135, w = armor ? 1.7 : big ? 2.5 : 2.1, th0 = 1.2;
+        const plane = mvSprite("bz-plane", PLANE_ART), puffs = Array.from({ length: 9 }, () => mvSprite("bz-puff", "<i></i>")), hist = [];
+        if (area) area.classList.add("bz-roll");
+        let th = th0, x0 = -150 - (A * th0 - B * Math.sin(th0)), hits = 0, cool = 0, down = 0, px = 0, py = 0, rot = 0, flip = 1;
+        Sound.tone({ f: 150, f2: 600, d: 0.9, v: 0.05, type: "sawtooth", boss: true, filt: { f: 1500 } });
+        mvRun(f, "barrel", {
+            onMove(x, y, e) {
+                if (down > 0 || cool > 0) return;
+                bzSwipe(x, y, e, (ax, ay, bx, by) => {
+                    if (bzSegDist(px, py, ax, ay, bx, by) > 62) return;
+                    hits++; cool = 0.45;
+                    U.restart(plane, "bz-hit");
+                    mvPuff(plane, ["💥", "💨"], 3);
+                    Sound.tone({ f: 420, f2: 160, d: 0.14, v: 0.07, type: "square", boss: true });
+                    if (hits >= need) { down = 0.001; floatText("Biplane down! The boss is stunned"); bossStun(1.5); } else floatText(hits + " of " + need + "...");
+                });
+            },
+            update(dt) {
+                const z = libZone();
+                cool -= dt;
+                if (down > 0) {
+                    down += dt; px += 60 * dt; py += 360 * down * dt; rot += 520 * dt;
+                    hist.unshift({ x: px, y: py });
+                    if (down > 1.1) return false;
+                } else {
+                    th += w * dt;
+                    let x = x0 + A * th - B * Math.sin(th);
+                    if (x > W + 170) { th = th0; x0 = -150 - (A * th0 - B * Math.sin(th0)); x = -150; }
+                    px = x; py = Math.max(150, Math.min(innerHeight - 140, z.top + z.height * 0.45)) - B * Math.cos(th);
+                    const dx = A - B * Math.cos(th), dy = B * Math.sin(th);
+                    rot = Math.atan2(dy, dx) * 180 / Math.PI;
+                    flip = Math.cos(rot * Math.PI / 180) < 0 ? -1 : 1;
+                    if (!hist.length || Math.hypot(hist[0].x - px, hist[0].y - py) > 16) hist.unshift({ x: px, y: py });
+                }
+                hist.length = Math.min(hist.length, 9);
+                mvPut(plane, px, py, 120, 0.58, rot, 1);
+                plane.style.transform += ` scaleY(${flip})`;
+                puffs.forEach((p, i) => { const h = hist[i]; if (h) { mvPut(p, h.x, h.y, 30 - i * 2, 1, 0, 1); p.style.opacity = String(0.75 - i * 0.07); } else p.style.opacity = "0"; });
+                return true;
+            },
+            clear() { plane.remove(); puffs.forEach(p => p.remove()); if (area) area.classList.remove("bz-roll"); }
+        });
+    }
+
+    const CLOUD_ART = `<svg viewBox="0 0 160 100" aria-hidden="true"><path d="M30 86 C8 86 4 58 28 54 C26 30 58 20 72 38 C80 12 124 14 126 44 C150 42 158 80 130 86 Z" fill="#fdfdff" stroke="#2b2233" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M36 80 C60 90 110 90 128 80" fill="none" stroke="#c4d2e6" stroke-width="7" stroke-linecap="round"/><path d="M58 54 L72 58 M104 54 L90 58" stroke="#2b2233" stroke-width="4" stroke-linecap="round"/><circle cx="66" cy="62" r="4.5" fill="#2b2233"/><circle cx="96" cy="62" r="4.5" fill="#2b2233"/><path d="M72 76 Q81 70 90 76" fill="none" stroke="#2b2233" stroke-width="4" stroke-linecap="round"/></svg>`;
+    function bzClouds(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, count = armor ? 3 : big ? 6 : 4, z0 = libZone();
+        const clouds = Array.from({ length: count }, (_, i) => ({ el: mvSprite("bz-cloud", CLOUD_ART), x: z0.left + z0.width * Math.random(), y: z0.top + z0.height * ((i + 0.5) / count), vx: (i % 2 ? 1 : -1) * (26 + Math.random() * 28), bob: Math.random() * 6, gone: false }));
+        Sound.tone({ f: 300, f2: 120, d: 0.8, v: 0.05, type: "sine", boss: true, vib: 6 });
+        for (const c of clouds) mvTap(c.el, () => {
+            if (c.gone) return;
+            c.gone = true; c.el.classList.add("popped");
+            mvPuff(c.el, ["💧", "💧"], 8);
+            Sound.tone({ f: 900 + Math.random() * 400, f2: 300, d: 0.2, v: 0.05, type: "sine", boss: true });
+            setTimeout(() => c.el.remove(), 500);
+            if (clouds.every(q => q.gone)) { floatText("The sky is clear! The boss is stunned"); bossStun(1.5); mvStop("clouds", true); }
+        });
+        mvRun(f, "clouds", {
+            update(dt) {
+                const z = libZone(), size = z.width / n, w = Math.max(96, size * 2.7);
+                for (const c of clouds) {
+                    if (c.gone) continue;
+                    c.x += c.vx * dt;
+                    if (c.x < z.left - w * 0.1) { c.x = z.left - w * 0.1; c.vx = Math.abs(c.vx); } else if (c.x > z.right + w * 0.1) { c.x = z.right + w * 0.1; c.vx = -Math.abs(c.vx); }
+                    mvPut(c.el, c.x, c.y + Math.sin(performance.now() / 700 + c.bob) * 5, w, 0.62, 0, 1);
+                }
+                return true;
+            },
+            clear() { for (const c of clouds) c.el.remove(); }
+        });
+    }
+
+    const DRONE_ART = `<svg viewBox="0 0 100 70" aria-hidden="true"><g class="bz-rot"><ellipse cx="18" cy="14" rx="16" ry="5" fill="#9fb4c8" stroke="#2b2233" stroke-width="3"/><ellipse cx="82" cy="14" rx="16" ry="5" fill="#9fb4c8" stroke="#2b2233" stroke-width="3"/></g>
+        <path d="M30 18 L40 30 M70 18 L60 30" stroke="#2b2233" stroke-width="5" stroke-linecap="round"/><rect x="28" y="28" width="44" height="26" rx="10" fill="#586579" stroke="#2b2233" stroke-width="3.5"/><circle cx="50" cy="41" r="9" fill="#ff4d5e" stroke="#2b2233" stroke-width="3"/><circle cx="53" cy="38" r="2.6" fill="#fff"/><path d="M38 54 L34 62 M62 54 L66 62" stroke="#2b2233" stroke-width="4" stroke-linecap="round"/></svg>`;
+    function bzDogfight(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, count = armor ? 2 : 3, life = armor ? 5.5 : big ? 6.5 : 8.5;
+        const entries = [...g.puzzle.across, ...g.puzzle.down].filter(e => !libRight(e)).sort(() => Math.random() - 0.5).slice(0, count);
+        if (!entries.length) { floatText("Nothing for the drones to hunt"); f.me.drones = 0; return; }
+        const z0 = libZone(), shown = bzSet(), wanted = bzSet();
+        const drones = entries.map((e, i) => ({ e, el: mvSprite("bz-drone", DRONE_ART + `<b>${e.number}${e.direction === "across" ? "A" : "D"}</b>`), t: -i * 1.1, a0: (i / count) * 6.283, life: life + i * 0.7, x: 0, y: 0, dive: null, dead: false }));
+        let landed = 0;
+        Sound.tone({ f: 900, f2: 300, d: 0.7, v: 0.04, type: "sawtooth", boss: true, vib: 40 });
+        mvRun(f, "drones", {
+            update(dt) {
+                const z = libZone(), cx = z.left + z.width / 2, cy = z.top + z.height / 2, bb = bossBoardEl(), br = bb ? bb.getBoundingClientRect() : { left: innerWidth - 120, top: 220, width: 60, height: 60 };
+                wanted.clear();
+                for (const d of drones) {
+                    if (d.dead) continue;
+                    d.t += dt;
+                    if (d.t < 0) { d.el.style.opacity = "0"; continue; }
+                    d.el.style.opacity = "1";
+                    if (libRight(d.e)) {
+                        d.dead = true;
+                        mvPuff(d.el, ["💥", "🔩"], 6);
+                        Sound.tone({ f: 500, f2: 90, d: 0.3, v: 0.08, type: "sawtooth", boss: true });
+                        FX.shake(4, 200);
+                        d.el.remove();
+                        continue;
+                    }
+                    for (const c of Game.cellsOf(d.e)) wanted.add(mvId(c));
+                    const th = d.a0 + d.t * 0.95, ox = cx + Math.cos(th) * z.width * 0.66, oy = cy + Math.sin(th) * z.height * 0.6;
+                    if (d.t > d.life - 2.2 && !d.dive) d.dive = { x: ox, y: oy };
+                    if (d.dive) {
+                        const k = Math.min(1, (d.t - (d.life - 2.2)) / 2.2), tx = br.left + br.width / 2, ty = br.top + br.height / 2;
+                        d.x = bzLerp(d.dive.x, tx, k * k); d.y = bzLerp(d.dive.y, ty, k * k);
+                        if (k >= 1) {
+                            d.dead = true; landed++;
+                            bossGain(1);
+                            mvPuff(d.el, ["💥"], 4);
+                            floatText("A drone landed: the boss wrote a letter", false);
+                            Sound.tone({ f: 300, f2: 100, d: 0.2, v: 0.07, type: "square", boss: true });
+                            d.el.remove();
+                            continue;
+                        }
+                    } else { d.x = ox; d.y = oy; }
+                    mvPut(d.el, d.x, d.y, Math.max(56, z.width / n * 1.15), 0.7, Math.sin(d.t * 5) * 6, 1);
+                }
+                bzMark(shown, wanted, "bz-target");
+                if (drones.every(d => d.dead)) {
+                    if (!landed) { floatText("Squadron shot down! The boss is stunned"); bossStun(1.5); }
+                    return false;
+                }
+                return true;
+            },
+            clear() { for (const d of drones) d.el.remove(); bzMark(shown, bzSet(), "bz-target"); }
         });
     }
 

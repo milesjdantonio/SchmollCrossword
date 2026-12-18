@@ -2531,3 +2531,20 @@ html.lib-drag .clues li { outline: 2px dashed rgba(255, 224, 102, .55); outline-
 .cell.bz-rod-cell::after { background: rgba(255, 226, 74, .5); }
 .cell.bz-hail-cell::after { background: rgba(150, 210, 255, .42); }
 @keyframes bz-pulse { from { opacity: .25; } to { opacity: 1; } }
+/* Sir Squall */
+.bz-vane { cursor: grab; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .4)); }
+.bz-vane.held { cursor: grabbing; }
+.bz-plane, .bz-puff, .bz-drone { pointer-events: none; }
+.bz-plane { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .4)); }
+.bz-plane.bz-hit svg { animation: mv-wob .3s ease; }
+.bz-puff i { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, #fff 0, rgba(235, 240, 250, .85) 55%, transparent 72%); }
+.board-area.bz-roll #board { transform: rotate(180deg); transition: transform .7s cubic-bezier(.5, 0, .3, 1.2); }
+.board-area.bz-roll .board-wrap { overflow: visible; }
+.bz-cloud { cursor: pointer; filter: drop-shadow(0 8px 8px rgba(40, 50, 80, .35)); transition: opacity .4s, scale .4s; }
+.bz-cloud.popped { opacity: 0; scale: 1.4 .4; pointer-events: none; }
+.bz-drone { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .45)); }
+.bz-drone b { position: absolute; left: 50%; bottom: -16px; translate: -50% 0; padding: 1px 7px; border-radius: 9px; background: #ff4d5e; border: 2px solid #2b2233; color: #fff; font: 900 .8rem/1.2 var(--font-body); }
+.bz-drone .bz-rot { animation: bz-buzz .08s linear infinite; }
+@keyframes bz-buzz { 50% { translate: 0 -2px; } }
+.cell.bz-target { position: relative; }
+.cell.bz-target::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 3px #ff4d5e; animation: bz-pulse .5s ease-in-out infinite alternate; }

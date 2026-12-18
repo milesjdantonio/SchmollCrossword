@@ -459,6 +459,13 @@ export function startPowers() {
         rod: () => { T(1800, 3400, "sine", 0, 0.5, 0.03, { vib: 30 }); N(2200, 700, 0.5, 0.2, 0.1, { q: 3 }); T(70, 30, "sine", 0.52, 0.7, 0.3); },
         hail: () => { for (let i = 0; i < 7; i++) { N(3200 + (i % 3) * 600, 1800, i * 0.07, 0.05, 0.07, { q: 4 }); T(1500 - i * 90, null, "triangle", i * 0.07 + 0.01, 0.05, 0.04); } },
     });
+    // Sir Squall's reworked moves
+    Object.assign(BSND, {
+        vane: () => { T(220, 880, "sawtooth", 0, 0.8, 0.04, { filt: { f: 1800 }, vib: 7 }); N(500, 2600, 0.05, 0.7, 0.1, { q: 1.2 }); T(1320, 990, "triangle", 0.7, 0.2, 0.04); },
+        barrel: () => { T(120, 520, "sawtooth", 0, 0.5, 0.05, { filt: { f: 900 }, vib: 28 }); T(520, 160, "sawtooth", 0.5, 0.6, 0.05, { filt: { f: 900 }, vib: 28 }); N(900, 2400, 0.2, 0.7, 0.07, { q: 0.8 }); },
+        clouds: () => { N(250, 700, 0, 1.1, 0.12, { q: 0.4 }); T(M(55), M(52), "sine", 0.1, 0.9, 0.05, { echo: 0.4 }); T(M(62), null, "sine", 0.3, 0.7, 0.03, { echo: 0.5 }); },
+        drones: () => { for (let i = 0; i < 3; i++) T(1100 + i * 140, 1000 + i * 140, "sawtooth", i * 0.14, 0.4, 0.025, { vib: 60, filt: { f: 2600 } }); T(300, 900, "square", 0.45, 0.12, 0.04); },
+    });
     const B = (name: string, icon: string, kind: string, d: number, desc: string, fx) => ({ name, icon, kind, d, desc, fx, sound: BSND[kind] });
     // the Lava Beast's
     Object.assign(BSND, {
@@ -505,10 +512,10 @@ export function startPowers() {
             B("Thunder Roll", "🌩️", "quake", 8, "thunder shakes a letter out of your board every 2 seconds", { proj: "🌩️", aura: ["⚡", "💥"], motion: "spark" }),
             B("Hailstorm", "🧊", "hail", 16, "hailstones fall one after another and knock out the letter they land on: click each one in the air", { proj: "🧊", aura: ["🧊", "💧"], motion: "fall" })],
         sky: [B("Gale", "🌪️", "gale", 9, "blows your cursor to random squares", { proj: "🌪️", aura: ["💨", "🍃"], motion: "drift" }),
-            B("Twister", "🌀", "twister", 8, "keeps flipping your Across/Down direction", { proj: "🌀", aura: ["🌀", "💨"], motion: "swirl" }),
-            B("Loop the Loop", "✈️", "upside", 8, "flips your board upside down", { proj: "✈️", aura: ["💨", "☁️"], motion: "swirl" }),
-            B("Cloud Cover", "☁️", "flicker", 9, "clouds drift over your squares, hiding them", { proj: "☁️", aura: ["☁️", "🌫️"], motion: "drift" }),
-            B("Jet Stream", "🛩️", "haste", 8, "rides the jet stream: the boss writes twice as fast", { proj: "🛩️", aura: ["💨", "⚡"], motion: "drift" })],
+            B("Twister", "🌀", "vane", 18, "a weather vane keeps turning your Across and Down: wind its crank round to lock it", { proj: "🌀", aura: ["🌀", "💨"], motion: "swirl" }),
+            B("Loop the Loop", "✈️", "barrel", 16, "rolls your board upside down while a biplane loops over the screen: swipe the plane three times", { proj: "✈️", aura: ["💨", "☁️"], motion: "swirl" }),
+            B("Cloud Cover", "☁️", "clouds", 18, "clouds settle over your squares and hide them: click each one to pop it into rain", { proj: "☁️", aura: ["☁️", "🌫️"], motion: "drift" }),
+            B("Dogfight", "🛩️", "drones", 16, "sends a drone after each of three words: a drone that lands gives the boss a letter, so finish its word to shoot it down", { proj: "🛩️", aura: ["💨", "⚡"], motion: "drift" })],
         desert: [B("Riddle", "🐪", "riddle", 9, "writes your clues backwards", { proj: "📜", aura: ["❓", "🔄"], motion: "swirl" }),
             B("Sand Blast", "🏜️", "sandblast", 8, "sand in the keys: some key presses don't count", { proj: "🏜️", aura: ["🟫", "💨"], motion: "drift" }),
             B("Mirage", "🌅", "mirageclue", 10, "your clue bar shows the wrong clue", { proj: "🌅", aura: ["🪞", "✨"], motion: "pop" }),

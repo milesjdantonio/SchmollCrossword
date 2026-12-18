@@ -1563,6 +1563,7 @@
     // Thunderhead, Sir Squall, the Sphinx, the Ringmaster, Glitch, the Magma Wyrm and the Void: the cast that leaves the boss
     const MV_CASTS_B = {
         rod: "#ffe14a", hail: "#bfe8ff",
+        vane: "#bfe8ff", barrel: "#ff7a3d", clouds: "#eef4ff", drones: "#ff4d5e",
     };
     for (const [kind, color] of Object.entries(MV_CASTS_B)) D("m-" + kind, async c => {
         spray(from(c), 10, { color, shape: "glow", speed: [40, 160], size: [5, 9], g: 0, life: [0.4, 0.8], add: true });
