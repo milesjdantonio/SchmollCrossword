@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicLong;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /*
@@ -31,6 +32,7 @@ public class HealthReport {
     private final Instant started = Instant.now();
     private final Path historyFile;
 
+    @Autowired
     public HealthReport(DailyMaker maker, ReportController reports, LeaderboardController leaderboard) {
         this(maker, reports, leaderboard, PuzzleStore.DAILY_FOLDER.toAbsolutePath().getParent().resolve("player-history.tsv"));
     }
