@@ -2581,3 +2581,10 @@ html.lib-drag .clues li { outline: 2px dashed rgba(255, 224, 102, .55); outline-
 .bz-stingring { --p: 1; border-radius: 50%; background: conic-gradient(#ff4d5e calc(var(--p) * 360deg), transparent 0); -webkit-mask: radial-gradient(circle, transparent 60%, #000 62%); mask: radial-gradient(circle, transparent 60%, #000 62%); }
 .cell.bz-sting { position: relative; }
 .cell.bz-sting::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; background: rgba(255, 77, 94, .35); animation: bz-pulse .3s ease-in-out infinite alternate; }
+/* The Ringmaster */
+.bz-balloon, .bz-ball { pointer-events: none; }
+.bz-balloon { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .35)); }
+.bz-balloon .bz-spark { animation: bz-blink .15s steps(2) infinite; }
+.bz-cup { cursor: pointer; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .45)); }
+.cell.bz-spin { outline: 3px solid #ffd23f; outline-offset: -3px; }
+.cell.bz-spin.bz-braked { outline-color: #3fc46a; }

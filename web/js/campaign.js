@@ -2528,6 +2528,7 @@ const Campaign = (() => {
         rod: "⚡ Lightning rod", hail: "🧊 Hailstorm",
         vane: "🌀 Direction flipping", barrel: "✈️ Board rolled over", clouds: "☁️ Cloud cover", drones: "🛩️ Drones hunting",
         enigma: "🐪 The riddle", scarabs: "🏜️ Scarabs", twin: "🪞 One clue is a lie", sandwall: "🧱 Sand wall", stinger: "🦂 Scorpion",
+        carousel: "🎪 Row on the carousel", balloons: "🎈 Balloons", shells: "🎩 Cups shuffling",
         vowels: "🕳️ No vowels", wings: "🌑 Wings closing", holylight: "💫 Blinding light", scripture: "📜 Clues stolen", tithe: "🪙 Tithe of light",
         decree: "⚜️ A letter forbidden", ascend: "🕊️ Letters rising", penance: "⛓️ Penance" };
 
@@ -3797,6 +3798,7 @@ const Campaign = (() => {
         rod: "Don't stand on the ring", hail: "Click each hailstone",
         vane: "Wind the vane's crank round", barrel: "Swipe the biplane 3×", clouds: "Click each cloud", drones: "Finish the marked words",
         enigma: "Pick the right answer", scarabs: "Swipe the scarabs", twin: "Drag the false clue away", sandwall: "Click a buried square 2×", stinger: "Type the square's right letter",
+        carousel: "Click the row to brake it", balloons: "Swipe the balloons, not the bomb", shells: "Click the cup with the ball",
         books: "Swipe the books", scraps: "Drag each scrap back",
         chase: "Keep moving", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", static: "Click the board 5×",
         autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
@@ -4201,6 +4203,9 @@ const Campaign = (() => {
             case "twin": f.me.twin = dur; bzTwins(f, armor, big); break;                          // Twin Clues: drag the false clue away
             case "sandwall": f.me.sandwall = dur; bzWall(f, armor, big); break;                   // Sand Wall: click each buried square twice
             case "stinger": f.me.stinger = dur; bzStinger(f, armor, big); break;                  // Scorpion Sting: type the right letter on its square
+            case "carousel": f.me.carousel = dur; bzCarousel(f, armor, big); break;               // Carousel Row: type when your square comes round, or brake it
+            case "balloons": f.me.balloons = dur; bzBalloons(f, armor, big); break;               // Balloon Bunch: swipe the safe balloons
+            case "shells": f.me.shells = dur; bzShells(f, armor, big); break;                     // Shells: click the cup with the ball
             case "chase": f.me.chase = dur; mvEraser(f, armor, big); break;                      // Eraser Chase: keep moving, or click it twice
             case "creases": f.me.creases = dur; mvFold(f, armor, big); break;                     // Fold Lines: drag along each crease
             case "blotter": f.me.blotter = dur; mvBlot(f, armor, big); break;                    // Blotting Paper: drag it over the ink
@@ -7022,7 +7027,7 @@ const Campaign = (() => {
     // squares a move won't let you type in (id -> why), and rules that decide it square by square
     const bzCells = new Map([["", ""]]);
     bzCells.clear();
-    const bzRules = new Set([() => ""]);
+    const bzRules = new Set([here => String("")]);
     bzRules.clear();
     function bzBlock() {
         const here = Game.state.row + "," + Game.state.col;
@@ -7707,6 +7712,189 @@ const Campaign = (() => {
                 return true;
             },
             clear() { el.remove(); ring.remove(); mark(""); }
+        });
+    }
+
+    // ---------------------------------------------------------------- The Ringmaster
+    //   Carousel Row  a row of your board spins round like a carousel: type only when your square has come round, or click the row to brake it
+    //   Balloon Bunch balloons rise over your squares and hide them, and one is a bomb: swipe the safe ones, leave the bomb
+    //   Shells        three cups cover three of your squares and shuffle: pick the cup that was hiding the ball
+    ["carousel", "balloons", "shells"].forEach(k => MV_OWN.add(k));
+
+    // ---- Carousel Row
+    function bzCarousel(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, speed = armor ? 0.8 : big ? 1.9 : 1.25, brakes = armor ? 3 : 2, shown = bzSet(), seen = bzSet();
+        const rows = [];
+        for (let r = 0; r < n; r++) {
+            const cells = scopeAll().filter(([rr]) => rr === r);
+            const open = cells.filter(([rr, c]) => g.letters[rr][c] !== g.puzzle.solution[rr][c] && !Game.isLocked(rr, c));
+            if (cells.length >= 3 && open.length) rows.push({ r, cells, open: open.length });
+        }
+        if (!rows.length) { f.me.carousel = 0; return; }
+        rows.sort((a, b) => b.open - a.open + (Math.random() - 0.5) * 2);
+        const row = rows[0], m = row.cells.length, ids = row.cells.map(mvId), els = row.cells.map(([r, c]) => Game.cellEl(r, c));
+        let k = 0, braked = 0, used = 0, cool = 0.8;
+        let xs = row.cells.map(() => 0);
+        const offset = i => {                                   // where square i is now, as a shift from home, along the ring of squares
+            const j = Math.floor(k) % m, f2 = k - Math.floor(k), a = (i + j) % m, b = (i + j + 1) % m;
+            return bzLerp(xs[a], xs[b], f2) - xs[i];
+        };
+        const aligned = () => braked > 0 || (() => { const d = k % m; return Math.min(d, m - d) < 0.42; })();
+        const rule = here => ids.includes(here) && !aligned() ? "bz-row" : "";
+        bzRules.add(rule);
+        const off = bzBoardTap(cell => {
+            if (cell[0] !== row.r || !ids.includes(mvId(cell))) return false;
+            if (braked > 0 || cool > 0 || used >= brakes) return true;
+            used++; braked = 2.6; cool = 1.4;
+            k = Math.round(k / m) * m;
+            Sound.tone({ f: 220, f2: 90, d: 0.25, v: 0.07, type: "square", boss: true });
+            floatText(used >= brakes ? "Braked! That was the last brake" : "Braked!");
+            return true;
+        });
+        floatText("A carousel! Click the row to brake it", false);
+        Sound.tone({ f: 330, f2: 660, d: 0.6, v: 0.04, type: "triangle", boss: true, vib: 6 });
+        mvRun(f, "carousel", {
+            update(dt) {
+                cool -= dt;
+                xs = row.cells.map(c => mvCenter(c).x);
+                if (braked > 0) { braked -= dt; if (braked <= 0) Sound.tone({ f: 330, f2: 440, d: 0.15, v: 0.05, type: "triangle", boss: true }); }
+                else k += speed * dt;
+                const stopped = braked > 0;
+                els.forEach((el, i) => { if (el) el.style.transform = stopped ? "" : `translateX(${offset(i).toFixed(1)}px)`; });
+                seen.clear(); ids.forEach(id => seen.add(id));
+                bzMark(shown, seen, "bz-spin");
+                for (const [r, c] of row.cells) { const el = Game.cellEl(r, c); if (el) el.classList.toggle("bz-braked", stopped); }
+                if (row.cells.every(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])) { floatText("The carousel stops! The boss is stunned"); bossStun(1.5); return false; }
+                return true;
+            },
+            clear() { off(); bzRules.delete(rule); els.forEach(el => { if (el) { el.style.transform = ""; el.classList.remove("bz-braked"); } }); bzMark(shown, bzSet(), "bz-spin"); }
+        });
+    }
+
+    // ---- Balloon Bunch
+    const BALLOON_COLORS = ["#ff4d5e", "#ffd23f", "#3fa7ff", "#3fc46a", "#c86bff", "#ff8a3d"];
+    const balloonArt = (color, bomb) => bomb
+        ? `<svg viewBox="0 0 60 90" aria-hidden="true"><path d="M30 58 C28 70 34 76 30 88" stroke="#2b2233" stroke-width="2.5" fill="none"/><ellipse cx="30" cy="30" rx="24" ry="27" fill="#2d2a36" stroke="#2b2233" stroke-width="3.5"/><path d="M18 22 Q20 12 30 10" stroke="#8a86a0" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M26 56 L34 56 L30 62 Z" fill="#2d2a36" stroke="#2b2233" stroke-width="3"/><path d="M30 4 Q34 -2 40 2" stroke="#c9b27a" stroke-width="3" fill="none"/><circle cx="41" cy="2" r="4" fill="#ffb02e" class="bz-spark"/><circle cx="22" cy="30" r="4" fill="#fff"/><circle cx="38" cy="30" r="4" fill="#fff"/><circle cx="23" cy="31" r="1.8" fill="#2b2233"/><circle cx="37" cy="31" r="1.8" fill="#2b2233"/><path d="M22 42 L26 38 L30 42 L34 38 L38 42" stroke="#fff" stroke-width="2.4" fill="none" stroke-linejoin="round"/></svg>`
+        : `<svg viewBox="0 0 60 90" aria-hidden="true"><path d="M30 58 C28 70 34 76 30 88" stroke="#2b2233" stroke-width="2.5" fill="none"/><ellipse cx="30" cy="30" rx="24" ry="27" fill="${color}" stroke="#2b2233" stroke-width="3.5"/><path d="M26 56 L34 56 L30 62 Z" fill="${color}" stroke="#2b2233" stroke-width="3"/><path d="M18 22 Q20 12 30 10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75"/></svg>`;
+    function bzBalloons(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, count = armor ? 5 : big ? 11 : 8, rise = armor ? 12 : big ? 24 : 17;
+        const spots = scopeAll().filter(cell => !Game.isLocked(cell[0], cell[1]) && g.letters[cell[0]][cell[1]]);
+        const pool = (spots.length >= count ? spots : scopeAll()).sort(() => Math.random() - 0.5).slice(0, count), bomb = Math.floor(Math.random() * pool.length);
+        const balloons = pool.map((cell, i) => ({ el: mvSprite("bz-balloon", balloonArt(BALLOON_COLORS[i % BALLOON_COLORS.length], i === bomb)), cell, bomb: i === bomb, t: -i * 0.18, gone: false, x: 0, y: 0, ph: Math.random() * 6 }));
+        let popped = 0;
+        Sound.tone({ f: 400, f2: 900, d: 0.5, v: 0.04, type: "sine", boss: true });
+        mvRun(f, "balloons", {
+            onMove(x, y, e) {
+                bzSwipe(x, y, e, (ax, ay, bx, by) => {
+                    const z = libZone(), r = Math.max(30, z.width / n * 0.55);
+                    for (const b of balloons) {
+                        if (b.gone || b.t < 0 || bzSegDist(b.x, b.y - 4, ax, ay, bx, by) > r) continue;
+                        b.gone = true;
+                        if (b.bomb) {
+                            const cell = libCellAt(b.x, b.y) || b.cell, hit = [];
+                            for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = cell[0] + dr, cc = cell[1] + dc; if (rr >= 0 && cc >= 0 && rr < n && cc < n && g.letters[rr] && g.letters[rr][cc] && libTakeable([rr, cc])) hit.push([rr, cc, ""]); }
+                            if (hit.length) bossWipe(hit);
+                            mvPuff(b.el, ["💥", "💣"], 7);
+                            FX.shake(8, 320);
+                            floatText("BOOM! You popped the bomb", false);
+                            Sound.tone({ f: 120, f2: 40, d: 0.5, v: 0.14, type: "sawtooth", boss: true });
+                        } else {
+                            popped++;
+                            mvPuff(b.el, ["🎈", "✨"], 4);
+                            Sound.tone({ f: 800 + Math.random() * 500, f2: 200, d: 0.07, v: 0.06, type: "square", boss: true });
+                        }
+                        b.el.remove();
+                    }
+                });
+            },
+            update(dt) {
+                const z = libZone(), size = z.width / n;
+                for (const b of balloons) {
+                    if (b.gone) continue;
+                    b.t += dt;
+                    if (b.t < 0) { b.el.style.opacity = "0"; continue; }
+                    b.el.style.opacity = "1";
+                    const c = mvCenter(b.cell);
+                    b.x = c.x + Math.sin(b.t * 1.6 + b.ph) * size * 0.14;
+                    b.y = c.y - Math.min(1, b.t / 0.5) * size * 0.35 - b.t * rise;
+                    mvPut(b.el, b.x, b.y, size * 0.95, 1.5, Math.sin(b.t * 2 + b.ph) * 5, Math.min(1, 0.4 + b.t * 2));
+                    if (b.y < -80) { b.gone = true; b.el.remove(); }
+                }
+                if (balloons.every(b => b.gone)) {
+                    if (popped >= count - 1) { floatText("Balloons popped! The boss is stunned"); bossStun(1.5); }
+                    return false;
+                }
+                return true;
+            },
+            clear() { for (const b of balloons) b.el.remove(); }
+        });
+    }
+
+    // ---- Shells
+    const CUP_ART = `<svg viewBox="0 0 80 90" aria-hidden="true"><path d="M14 84 L22 18 Q40 6 58 18 L66 84 Z" fill="#ff4d5e" stroke="#2b2233" stroke-width="4" stroke-linejoin="round"/><path d="M19 52 L61 52 L63 68 L17 68 Z" fill="#fff7e0" stroke="#2b2233" stroke-width="3"/><path d="M22 18 Q40 6 58 18" fill="none" stroke="#ffb3bb" stroke-width="4" stroke-linecap="round"/><ellipse cx="40" cy="86" rx="31" ry="5" fill="#b8283a" stroke="#2b2233" stroke-width="3"/></svg>`;
+    const BALL_ART = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="#ffd23f" stroke="#2b2233" stroke-width="4"/><path d="M11 14 Q14 8 20 8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`;
+    function bzShells(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, swaps = armor ? 3 : big ? 7 : 5, swapT = armor ? 0.7 : big ? 0.38 : 0.5, pickT = armor ? 10 : big ? 6 : 8;
+        const safe = safeCells(), withLetters = bzShuffle(scopeAll().filter(c => g.letters[c[0]][c[1]] && libTakeable(c) && !safe.has(mvId(c))));
+        const slots = (withLetters.length >= 3 ? withLetters : bzShuffle(scopeAll())).slice(0, 3);
+        if (slots.length < 3) { f.me.shells = 0; return; }
+        const cups = slots.map((s, i) => ({ el: mvSprite("bz-cup", CUP_ART), pos: i, x: 0, y: 0 })), ball = mvSprite("bz-ball", BALL_ART);
+        const order = [];
+        for (let i = 0; i < swaps; i++) { const a = Math.floor(Math.random() * 3); let b = Math.floor(Math.random() * 3); if (b === a) b = (a + 1 + Math.floor(Math.random() * 2)) % 3; order.push([a, b]); }
+        const ballCup = Math.floor(Math.random() * 3);
+        for (const s of slots) bzCells.set(mvId(s), "bz-shell");
+        let state = "show", t = 1.5, step = 0, k = 0, pair = [0, 1], done = false;
+        const lift = (c, up) => c.el.classList.toggle("up", up);
+        const end = good => {
+            if (done) return;
+            done = true; state = "over"; t = 0.9;
+            cups.forEach(c => lift(c, true));
+            ball.style.opacity = "1";
+            for (const s of slots) bzCells.delete(mvId(s));
+            if (good) { floatText("Right cup! The boss is stunned"); bossStun(1.5); Sound.tone({ f: 600, f2: 1200, d: 0.2, v: 0.06, type: "triangle", boss: true }); }
+            else {
+                const ballSlot = cups[ballCup].pos, hit = slots.filter((s, i) => i !== ballSlot && g.letters[s[0]][s[1]] && libTakeable(s));
+                if (hit.length) bossWipe(hit.map(([r, c]) => [r, c, ""]));
+                floatText("Wrong cup! Two letters were lost", false);
+                FX.shake(5, 250);
+                Sound.tone({ f: 200, f2: 80, d: 0.3, v: 0.07, type: "sawtooth", boss: true });
+            }
+        };
+        cups.forEach((c, i) => mvTap(c.el, () => { if (state === "pick") end(i === ballCup); }));
+        Sound.tone({ f: 500, f2: 300, d: 0.3, v: 0.05, type: "triangle", boss: true });
+        lift(cups[ballCup], true);
+        mvRun(f, "shells", {
+            update(dt) {
+                const z = libZone(), size = z.width / n;
+                t -= dt;
+                if (state === "show" && t <= 0) { lift(cups[ballCup], false); ball.style.opacity = "0"; state = "swap"; t = swapT; k = 0; pair = order[0]; step = 0; Sound.tone({ f: 300, f2: 200, d: 0.1, v: 0.05, type: "square", boss: true }); }
+                else if (state === "swap") {
+                    k = Math.min(1, 1 - t / swapT);
+                    if (t <= 0) {
+                        const [a, b] = pair, ca = cups.find(c => c.pos === a), cb = cups.find(c => c.pos === b);
+                        if (ca && cb) { ca.pos = b; cb.pos = a; }
+                        Sound.tone({ f: 260 + step * 30, f2: 200, d: 0.08, v: 0.05, type: "square", boss: true });
+                        step++;
+                        if (step >= order.length) { state = "pick"; t = pickT; floatText("Pick the cup with the ball!", false); }
+                        else { pair = order[step]; t = swapT; k = 0; }
+                    }
+                } else if (state === "pick" && t <= 0) { floatText("Too slow!", false); end(false); }
+                else if (state === "over" && t <= 0) return false;
+                const place = (c, p) => mvCenter(slots[p]);
+                for (const c of cups) {
+                    let pa = place(c, c.pos), x = pa.x, y = pa.y;
+                    if (state === "swap" && (c.pos === pair[0] || c.pos === pair[1])) {
+                        const other = c.pos === pair[0] ? pair[1] : pair[0], pb = place(c, other), e = k * k * (3 - 2 * k), dir = c.pos === pair[0] ? 1 : -1;
+                        x = bzLerp(pa.x, pb.x, e); y = bzLerp(pa.y, pb.y, e) + Math.sin(e * Math.PI) * size * 0.5 * dir;
+                    }
+                    mvPut(c.el, x, y - (c.el.classList.contains("up") ? size * 0.5 : 0), size * 1.1, 1.1, 0, 1);
+                }
+                const bp = mvCenter(slots[cups[ballCup].pos]);
+                mvPut(ball, bp.x, bp.y + size * 0.2, size * 0.45, 1, 0, 1);
+                if (state === "show") ball.style.opacity = "1";
+                return true;
+            },
+            clear() { cups.forEach(c => c.el.remove()); ball.remove(); for (const s of slots) bzCells.delete(mvId(s)); }
         });
     }
 

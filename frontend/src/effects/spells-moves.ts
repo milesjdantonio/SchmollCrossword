@@ -1565,6 +1565,7 @@ export function startSpellsMoves() {
         rod: "#ffe14a", hail: "#bfe8ff",
         vane: "#bfe8ff", barrel: "#ff7a3d", clouds: "#eef4ff", drones: "#ff4d5e",
         enigma: "#e8c070", scarabs: "#1f8fb0", twin: "#c8e8ff", sandwall: "#d9a850", stinger: "#d9822b",
+        carousel: "#ffd23f", balloons: "#ff4d5e", shells: "#ff8a3d",
     };
     for (const [kind, color] of Object.entries(MV_CASTS_B)) D("m-" + kind, async c => {
         spray(from(c), 10, { color, shape: "glow", speed: [40, 160], size: [5, 9], g: 0, life: [0.4, 0.8], add: true });

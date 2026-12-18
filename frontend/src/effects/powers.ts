@@ -474,6 +474,12 @@ export function startPowers() {
         sandwall: () => { N(150, 600, 0, 1.4, 0.2, { type: "lowpass" }); T(60, 90, "sawtooth", 0, 1.2, 0.06, { filt: { f: 300 } }); N(1800, 500, 0.5, 0.8, 0.06, { q: 0.5 }); },
         stinger: () => { for (let i = 0; i < 5; i++) T(700 + i * 90, 650 + i * 90, "square", i * 0.05, 0.04, 0.03); T(M(90), M(80), "sawtooth", 0.35, 0.3, 0.04, { filt: { f: 3000 } }); },
     });
+    // the Ringmaster's reworked moves
+    Object.assign(BSND, {
+        carousel: () => { [0, 0.18, 0.36, 0.54, 0.72].forEach((t, i) => T(M([72, 76, 79, 76, 72][i]), null, "triangle", t, 0.2, 0.05, { echo: 0.3 })); T(M(48), null, "sawtooth", 0, 0.9, 0.03, { filt: { f: 700 }, vib: 6 }); },
+        balloons: () => { T(500, 1100, "sine", 0, 0.5, 0.05, { vib: 9 }); for (let i = 0; i < 4; i++) T(M(84 + i * 2), null, "sine", 0.2 + i * 0.1, 0.12, 0.04); N(4000, 2500, 0.1, 0.4, 0.04, { q: 3 }); },
+        shells: () => { [0, 0.12, 0.24].forEach((t, i) => { N(900, 500, t, 0.07, 0.08, { q: 2 }); T(300 + i * 60, 180, "triangle", t + 0.05, 0.09, 0.07); }); T(M(79), M(83), "sine", 0.4, 0.3, 0.04); },
+    });
     const B = (name: string, icon: string, kind: string, d: number, desc: string, fx) => ({ name, icon, kind, d, desc, fx, sound: BSND[kind] });
     // the Lava Beast's
     Object.assign(BSND, {
@@ -529,9 +535,9 @@ export function startPowers() {
             B("Twin Clues", "🪞", "twin", 22, "a clue shows up twice and one is a lie: drag the false one away, or the boss writes a letter", { proj: "🌅", aura: ["🪞", "✨"], motion: "pop" }),
             B("Sand Wall", "🧱", "sandwall", 22, "a wall of sand sweeps across your board and buries what it passes: click a buried square twice to dig it out", { proj: "🟫", aura: ["🟫", "➡️"], motion: "drift" }),
             B("Scorpion Sting", "🦂", "stinger", 20, "a scorpion stalks a square and raises its tail: type that square's right letter to crush it, or the sting wipes its word", { proj: "🦂", aura: ["🦂", "☠️"], motion: "pop" })],
-        carnival: [B("Funhouse Mirror", "🪞", "mirror", 9, "flips your board like a mirror", { proj: "🪞", aura: ["🪞", "✨"], motion: "pop" }),
-            B("Confetti Cannon", "🎉", "confetti", 9, "buries half your squares under piles of confetti", { proj: "🎉", aura: ["🎊", "🎉"], motion: "fall" }),
-            B("Shell Game", "🥜", "clueswap", 10, "shuffles your clues so they're next to the wrong numbers", { proj: "🥜", aura: ["🔀", "❓"], motion: "swirl" }),
+        carnival: [B("Carousel Row", "🎪", "carousel", 20, "a row of your board spins round like a carousel: type only when your square has come round, or click the row to brake it", { proj: "🎪", aura: ["🎪", "✨"], motion: "orbit" }),
+            B("Balloon Bunch", "🎈", "balloons", 20, "balloons rise over your squares and hide them, and one is a bomb: swipe the safe ones and leave the bomb alone", { proj: "🎈", aura: ["🎈", "🎊"], motion: "rise" }),
+            B("Shells", "🎩", "shells", 18, "three cups cover three of your squares and shuffle: click the cup that hides the ball, or two letters are lost", { proj: "🥜", aura: ["🔀", "❓"], motion: "swirl" }),
             B("Cannonball", "💣", "bomb", 8, "fires a bomb onto a square that blows a 5×5 area: type the square's right letter to defuse it", { proj: "💣", aura: ["💥", "🎪"], motion: "pop" }),
             B("Ringmaster's Call", "🎩", "taunt", 10, "calls you into the ring: you're stuck on the word it picks", { proj: "🎩", aura: ["🎪", "✨"], motion: "orbit" })],
         arcade: [B("Glitch", "👾", "glitch", 3, "turns 3 of your letters into wrong ones", { proj: "👾", aura: ["▦", "▩"], motion: "spark" }),
