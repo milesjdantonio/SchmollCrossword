@@ -25,6 +25,8 @@ export interface Screen {
   tone(f: number, f2: number, d: number, type: OscillatorType, t?: number, v?: number): void;
   /** The screen shakes. */
   shake?(amount: number, ms: number): void;
+  /** Which of the Magma Wyrm's looks to wear (1 to 5). */
+  look?(): number;
 }
 
 const el = (tag: string, className: string) => {
@@ -457,7 +459,7 @@ export function createView(screen: Screen): View {
       settle();
       stage.start();
       const still = screen.still();
-      if (entry.kind === "magma") lava = createMagmaView(host, still);
+      if (entry.kind === "magma") lava = createMagmaView(host, still, screen.look?.());
       layer.burst();
       // each time it comes harder, it lands harder: more of a burst, a deeper sound, a shake
       for (let i = 0; i < harder && !still; i++) layer.burst();

@@ -34,6 +34,8 @@ function ready() {
 }
 
 export const UltimateKit = {
+  /** Which of the Magma Wyrm's five looks to wear, for trying them out. */
+  look: 1,
   /** The ultimate for one fight, or null if its boss has none. */
   create(host: Host, bossSvg: string): Run | null {
     const entry = ultimateOf(host.world);
@@ -44,6 +46,7 @@ export const UltimateKit = {
       layer: () => layer,
       still: () => U.motion() === "still",
       shake: (amount, ms) => FX.shake(amount, ms),
+      look: () => UltimateKit.look,
       frames: step => U.frames.add(step, 60, 0, "ultimate"),
       tone: (f, f2, d, type, t = 0, v = 0.08) => Sound.tone({ f, f2, d, type, t, v, boss: true }),
     });
