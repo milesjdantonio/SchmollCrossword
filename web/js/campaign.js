@@ -2518,7 +2518,7 @@ const Campaign = (() => {
         heatrise: "♨️ Rising heat", boulder: "🪨 Boulders", prism: "💎 Prism up", heart: "❤️ Heart beating", crumple: "🗞️ Board crumpled", petals: "🌸 Clues buried", hoot: "🦉 Clues jumbled", sour: "🍋 Letters invisible", sticky: "🍯 Sticky cursor",
         ink: "🦑 Board blurred", whirl: "🌀 Board spinning", freeze: "🥶 Can't type", whiteout: "🌨️ Snowed in", downpour: "🌧️ Letters running", gale: "🌪️ Cursor blown",
         twister: "🌀 Twister loose", riddle: "🐪 Clues backwards", sandblast: "🏜️ Sandy keys", mirror: "🪞 Mirrored", confetti: "🎉 Confetti",
-        snowfight: "❄️ Snowball fight", spears: "🧊 Ice spears", blizzard: "🌨️ Whiteout", arrows: "💫 Heaven's arrows", holyspears: "🔱 Holy spears", bookread: "📖 Forbidden verse", horizon: "🪐 Event horizon", mooncrush: "🌑 Moon crush", wormhole: "🌀 Wormhole", haze: "👀 Heat haze", sparks: "🔥 Wildfire", brood: "🪨 Dragon brood", dragonfire: "☠️ Dragon fire", pickgrid: "🔍 Captcha", surge: "🔋 Surge", factory: "⚙️ Factory reset", scanline: "👾 Scan line", inputlag: "📶 Input delay", stuckkey: "💢 Stuck key", overheat: "🔥 Overheat", carouselx: "🎪 Carousel row", bomber: "🎈 Balloon bombs", cards: "🎩 Card trick", fireworks: "✨ Fireworks", cartouche: "📜 Cartouche", tunnel: "🏜️ Beetle tunnel", guards: "💀 Skeleton guards", sandstorm: "🌪️ Sandstorm", poison: "🦂 Scorpion poison", lanes: "🌪️ Wind lanes", cyclone: "🌀 Twister", turb: "✈️ Turbulence", dogfight: "🛩️ Dogfight", hoard: "👾 Drone hoard", forks: "⚡ Forked strike", storm: "🌧️ Downpour", drains: "🌊 Storm drain", shock: "🌩️ Shock wave", pull: "🦑 Sucker pull", net: "🫧 Bubble net", implode: "🌊 Implosion", fizz: "🍋 Fizzing patch", paw: "🧸 Bear paw", river: "🍫 Chocolate river", quiz: "🦉 Hoot quiz", peck: "🪵 Woodpecker", fireflies: "✨ Fireflies", barrage: "🦉 Owl barrage", trellis: "🌹 Rose trellis", fig: "🌱 Roots climbing", erasers: "🧽 Eraser rain", underline: "🖊️ Underlined in red", chase: "🧽 Eraser loose", creases: "🗞️ Creased board", blotter: "🖋️ Ink spreading", circles: "🖊️ Words circled", appeal: "🖍️ Appeal the marks", hedge: "🌹 Thorn hedge", brush: "🌸 Petals on the clues", aphids: "🐛 Aphids", vine: "🌱 Creeping vine", weeds: "🌿 Weeds on your abilities", jumble: "🦉 A clue is jumbled", pinball: "🌰 Acorns bouncing", lantern: "🌑 Night falls", swoop: "🪶 Talons", raid: "🐿️ Thief loose", splat: "🍋 Goo on your board", honey: "🍯 Honey pools", gumdrops: "🍭 Gumdrop rain", bloat: "🫧 Bubble swelling", butter: "🧈 Butter slide", tentacle: "🦑 A tentacle has your word", plughole: "🌀 Whirlpool draining", crabs: "🐚 Crabs pinching", current: "↩️ Current dragging a row", crush: "🐙 Crushing depth", cubes: "🧊 Frozen squares", drifts: "🌨️ Snowdrifts", icicles: "🏔️ Icicles", cold: "🧤 Cold hands", plates: "❄️ Ice plates", acornhaul: "🌰 Acorns on the move", walnuts: "🥜 Shells shuffling", tuner: "📺 Static on the screen",
+        snowfight: "❄️ Snowball fight", spears: "🧊 Ice spears", blizzard: "🌨️ Whiteout", acorntoss: "🌰 Acorns away", vents: "♨️ Vents open", magmarocks: "🪨 Magma rocks", lavarise: "🌋 Lava rising", lavashield: "🌋 Lava barrier", minions: "🪨 Rock minions", cursorheat: "🔥 Cursor overheating", anchor: "🐚 Anchor chained", sirens: "🎵 Sirens singing", waterball: "💦 Water ball", crosscur: "🌊 Cross current", spout: "🌪️ Spout loose", burrowline: "🪱 Worm underfoot", sandpit: "🕳️ Sandpit", sandroar: "💢 Sand roar", shaky: "📶 Shaky ground", alarm: "👀 Alarm call", forgetful: "🍂 Forgetful squirrel", stampede: "🐿️ Stampede", treehole: "🌳 Hollow tree", arrows: "💫 Heaven's arrows", holyspears: "🔱 Holy spears", bookread: "📖 Forbidden verse", horizon: "🪐 Event horizon", mooncrush: "🌑 Moon crush", wormhole: "🌀 Wormhole", haze: "👀 Heat haze", sparks: "🔥 Wildfire", brood: "🪨 Dragon brood", dragonfire: "☠️ Dragon fire", pickgrid: "🔍 Captcha", surge: "🔋 Surge", factory: "⚙️ Factory reset", scanline: "👾 Scan line", inputlag: "📶 Input delay", stuckkey: "💢 Stuck key", overheat: "🔥 Overheat", carouselx: "🎪 Carousel row", bomber: "🎈 Balloon bombs", cards: "🎩 Card trick", fireworks: "✨ Fireworks", cartouche: "📜 Cartouche", tunnel: "🏜️ Beetle tunnel", guards: "💀 Skeleton guards", sandstorm: "🌪️ Sandstorm", poison: "🦂 Scorpion poison", lanes: "🌪️ Wind lanes", cyclone: "🌀 Twister", turb: "✈️ Turbulence", dogfight: "🛩️ Dogfight", hoard: "👾 Drone hoard", forks: "⚡ Forked strike", storm: "🌧️ Downpour", drains: "🌊 Storm drain", shock: "🌩️ Shock wave", pull: "🦑 Sucker pull", net: "🫧 Bubble net", implode: "🌊 Implosion", fizz: "🍋 Fizzing patch", paw: "🧸 Bear paw", river: "🍫 Chocolate river", quiz: "🦉 Hoot quiz", peck: "🪵 Woodpecker", fireflies: "✨ Fireflies", barrage: "🦉 Owl barrage", trellis: "🌹 Rose trellis", fig: "🌱 Roots climbing", erasers: "🧽 Eraser rain", underline: "🖊️ Underlined in red", chase: "🧽 Eraser loose", creases: "🗞️ Creased board", blotter: "🖋️ Ink spreading", circles: "🖊️ Words circled", appeal: "🖍️ Appeal the marks", hedge: "🌹 Thorn hedge", brush: "🌸 Petals on the clues", aphids: "🐛 Aphids", vine: "🌱 Creeping vine", weeds: "🌿 Weeds on your abilities", jumble: "🦉 A clue is jumbled", pinball: "🌰 Acorns bouncing", lantern: "🌑 Night falls", swoop: "🪶 Talons", raid: "🐿️ Thief loose", splat: "🍋 Goo on your board", honey: "🍯 Honey pools", gumdrops: "🍭 Gumdrop rain", bloat: "🫧 Bubble swelling", butter: "🧈 Butter slide", tentacle: "🦑 A tentacle has your word", plughole: "🌀 Whirlpool draining", crabs: "🐚 Crabs pinching", current: "↩️ Current dragging a row", crush: "🐙 Crushing depth", cubes: "🧊 Frozen squares", drifts: "🌨️ Snowdrifts", icicles: "🏔️ Icicles", cold: "🧤 Cold hands", plates: "❄️ Ice plates", acornhaul: "🌰 Acorns on the move", walnuts: "🥜 Shells shuffling", tuner: "📺 Static on the screen",
         static: "📺 Static", haunting: "👻 Haunted word", banshee: "🌫️ Banshee", gravity: "🪐 Heavy keys", flare: "☀️ Blinded",
         inkblot: "🖋️ Ink blot", nobackspace: "🖊️ No Backspace", drain: "🥀 Board wilted", fakecheck: "🖍️ Red pen lies", minion: "🐛 Aphid! Click it", seal: "🌿 Abilities sealed",
         darkcreep: "🌑 Nightfall", jitter: "🍭 Shaking", fumble: "🧈 Butterfingers", tidal: "🌊 Washed away", backwards: "↩️ Riptide", shrink: "🐙 Squeezed",
@@ -3806,7 +3806,7 @@ const Campaign = (() => {
         lavabomb: "Click each bomb in the air",
         flareburst: "Click each flare while it charges", orbit: "Click each letter as it passes",
         books: "Swipe the books", scraps: "Drag each scrap back",
-        snowfight: "Type a marked square's right letter to bat the ball; click piles to dig them out", spears: "Finish a word through a spear's column", blizzard: "Move through your words to keep the snow off", arrows: "Click each arrow three times", holyspears: "Click each spear twice", bookread: "Click the book three times", horizon: "Click the black hole 5 times", mooncrush: "Click the moon to crack it", wormhole: "Click the wormhole to fly through it", haze: "Keep your cursor moving", sparks: "Type a burning square's right letter", brood: "Click each hatchling to cool it", dragonfire: "Click the fireballs; finished words are safe", pickgrid: "Click only the vowels", surge: "Do not type while the lights are out", scanline: "Click a square in its path to raise a firewall", inputlag: "Slow down and let each letter land", stuckkey: "Click each yellow square to put your letter back", overheat: "Pause to cool the board down", carouselx: "Wait for the signal, then click the row to stop it with the letters home", bomber: "Click every balloon before they turn into bombs", cards: "Follow the ace and pick it", fireworks: "Click each rocket to put it out", cartouche: "Finish a crossing word through the cartouche", tunnel: "Finish the row, or type a right letter on the ridge", guards: "Take the sword and click the guards", sandstorm: "Type through it: finished words are safe", poison: "Click each scorpion before it stings", lanes: "Finish a word through a lane to close it", cyclone: "Type right letters to wear it down", turb: "Type when the bubble is in the middle", dogfight: "Click each biplane twice; click missiles to blow them up", hoard: "Click each drone to shoot it down", forks: "Finish a word through a ringed square to ground it", storm: "Finish the word the lightning picks, or move to another", drains: "Finish a word through a drain's column to plug it", shock: "Finish the marked row to anchor it", pull: "Type the right letter on a square to anchor it", net: "Click a bubble to drop its letter back", implode: "Finish the outer words", fizz: "Click the green core before it spreads", paw: "Click the gummy bear to send it away", river: "Type the right letter at the front to dam it", quiz: "Finish the hooted word", peck: "Finish a word through the column", fireflies: "Stay near a firefly; finish a word to settle one", barrage: "Click a falling piece; finished words are safe", trellis: "Finish a word to wilt a bud, or pluck an open rose", fig: "Click the root's pale tip", erasers: "Finish the top letter's word", underline: "Finish the underlined word", chase: "Click the eraser to knock it back", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", hedge: "Click each thorn to prune it", brush: "Brush the petals away", aphids: "Type on an aphid", vine: "Click the vine's head", weeds: "Drag each weed off", jumble: "Tap the words in order", pinball: "Click each acorn", lantern: "Type right letters for light", swoop: "Click each shadow", raid: "Catch the squirrel", splat: "Rub each splat clean", honey: "Mash a key to pull free", gumdrops: "Pop them, rub off the rest", bloat: "Finish the sealed word", butter: "Drag the butter to the plate", tentacle: "Drag its tip away", plughole: "Drag the cork into the eye", crabs: "Swipe each crab off", current: "Finish the row", crush: "Type right letters", cubes: "Right letter 3 times", drifts: "Drop the shovel on each drift", icicles: "Snap each icicle off", cold: "Finish a word to thaw your hands", plates: "Drag each plate back", acornhaul: "Click each acorn, or finish its word", walnuts: "Click the shell that hid the glowing square", tuner: "Drag the dial until the picture holds", static: "Click the board 5×",
+        snowfight: "Type a marked square's right letter to bat the ball; click piles to dig them out", spears: "Finish a word through a spear's column", blizzard: "Move through your words to keep the snow off", acorntoss: "Click an acorn to break it", vents: "Type a vent square's right letter", magmarocks: "Click a rock before it lands", lavarise: "Type in the rows above the lava", lavashield: "Keep your abilities for later", minions: "Click a minion while it glows", cursorheat: "Keep your cursor moving", anchor: "Click the chain 3×", sirens: "Reach the rocks, then click a siren", waterball: "Click the ball 3×", crosscur: "Finish a word to move it", spout: "Click the spout 3×", burrowline: "Type in the rows it leaves alone", sandpit: "Click the pit 5×", sandroar: "Type in the other columns", shaky: "Click your square to take your cursor back", alarm: "Type carefully, or click the sentry", forgetful: "Dig the mounds", stampede: "Finish words to keep them safe", treehole: "Click the hole in the tree", arrows: "Click each arrow three times", holyspears: "Click each spear twice", bookread: "Click the book three times", horizon: "Click the black hole 5 times", mooncrush: "Click the moon to crack it", wormhole: "Click the wormhole to fly through it", haze: "Keep your cursor moving", sparks: "Type a burning square's right letter", brood: "Click each hatchling to cool it", dragonfire: "Click the fireballs; finished words are safe", pickgrid: "Click only the vowels", surge: "Do not type while the lights are out", scanline: "Click a square in its path to raise a firewall", inputlag: "Slow down and let each letter land", stuckkey: "Click each yellow square to put your letter back", overheat: "Pause to cool the board down", carouselx: "Wait for the signal, then click the row to stop it with the letters home", bomber: "Click every balloon before they turn into bombs", cards: "Follow the ace and pick it", fireworks: "Click each rocket to put it out", cartouche: "Finish a crossing word through the cartouche", tunnel: "Finish the row, or type a right letter on the ridge", guards: "Take the sword and click the guards", sandstorm: "Type through it: finished words are safe", poison: "Click each scorpion before it stings", lanes: "Finish a word through a lane to close it", cyclone: "Type right letters to wear it down", turb: "Type when the bubble is in the middle", dogfight: "Click each biplane twice; click missiles to blow them up", hoard: "Click each drone to shoot it down", forks: "Finish a word through a ringed square to ground it", storm: "Finish the word the lightning picks, or move to another", drains: "Finish a word through a drain's column to plug it", shock: "Finish the marked row to anchor it", pull: "Type the right letter on a square to anchor it", net: "Click a bubble to drop its letter back", implode: "Finish the outer words", fizz: "Click the green core before it spreads", paw: "Click the gummy bear to send it away", river: "Type the right letter at the front to dam it", quiz: "Finish the hooted word", peck: "Finish a word through the column", fireflies: "Stay near a firefly; finish a word to settle one", barrage: "Click a falling piece; finished words are safe", trellis: "Finish a word to wilt a bud, or pluck an open rose", fig: "Click the root's pale tip", erasers: "Finish the top letter's word", underline: "Finish the underlined word", chase: "Click the eraser to knock it back", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", hedge: "Click each thorn to prune it", brush: "Brush the petals away", aphids: "Type on an aphid", vine: "Click the vine's head", weeds: "Drag each weed off", jumble: "Tap the words in order", pinball: "Click each acorn", lantern: "Type right letters for light", swoop: "Click each shadow", raid: "Catch the squirrel", splat: "Rub each splat clean", honey: "Mash a key to pull free", gumdrops: "Pop them, rub off the rest", bloat: "Finish the sealed word", butter: "Drag the butter to the plate", tentacle: "Drag its tip away", plughole: "Drag the cork into the eye", crabs: "Swipe each crab off", current: "Finish the row", crush: "Type right letters", cubes: "Right letter 3 times", drifts: "Drop the shovel on each drift", icicles: "Snap each icicle off", cold: "Finish a word to thaw your hands", plates: "Drag each plate back", acornhaul: "Click each acorn, or finish its word", walnuts: "Click the shell that hid the glowing square", tuner: "Drag the dial until the picture holds", static: "Click the board 5×",
         autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
         gaze: "Don't type while it looks", wildfire: "Click the flames", eggs: "Click eggs 3× before they hatch", devour: "Click the jaws 3×", powerup: "Click the vent 3×",
         gravity: "Click the board 6×", flare: "Click the flare", collapse: "Click the star 2×", snapfinish: "Click the gate 2×", vowels: "Finish words", judgment: "Click the halo 2×",
@@ -3853,6 +3853,7 @@ const Campaign = (() => {
         branch: '<path d="M4 20 Q32 12 60 22" stroke="#6b4219" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="22" cy="34" rx="7" ry="9" fill="#b5732e" stroke="#2b2233" stroke-width="2"/><path d="M14 28 Q22 20 30 28 Z" fill="#6b4219"/><ellipse cx="42" cy="36" rx="7" ry="9" fill="#b5732e" stroke="#2b2233" stroke-width="2"/><path d="M34 30 Q42 22 50 30 Z" fill="#6b4219"/>',
         feather: '<path d="M14 54 Q20 20 50 8 Q44 36 14 54 Z" fill="#f2ece4" stroke="#8a7a8a" stroke-width="2"/><path d="M14 54 L44 16" stroke="#8a7a8a" stroke-width="2"/>',
         paw: '<ellipse cx="32" cy="40" rx="14" ry="11" fill="#8a5a2b"/><circle cx="18" cy="24" r="6" fill="#8a5a2b"/><circle cx="28" cy="18" r="6" fill="#8a5a2b"/><circle cx="38" cy="18" r="6" fill="#8a5a2b"/><circle cx="47" cy="24" r="6" fill="#8a5a2b"/>',
+        sandball: '<defs><radialGradient id="sbg" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f6dfa6"/><stop offset=".55" stop-color="#d9b06a"/><stop offset="1" stop-color="#9a6f36"/></radialGradient></defs><circle cx="32" cy="34" r="23" fill="url(#sbg)" stroke="#6d4a22" stroke-width="2.5"/><path d="M14 34 Q24 26 32 34 T50 34 M18 44 Q28 38 36 45 T52 42 M19 24 Q27 19 35 25" stroke="#b98a4a" stroke-width="2" fill="none" stroke-linecap="round"/><g fill="#fff3cf" opacity=".8"><circle cx="22" cy="26" r="1.4"/><circle cx="39" cy="22" r="1.1"/><circle cx="44" cy="40" r="1.2"/><circle cx="27" cy="46" r="1"/></g><path d="M20 20 Q28 12 38 14" stroke="#fff6dc" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>',
         spiral: '<path d="M32 32 m0 -4 a4 4 0 1 1 -4 4 a8 8 0 1 1 8 8 a12 12 0 1 1 -12 -12 a16 16 0 1 1 16 16" stroke="#2a8fd6" stroke-width="5" fill="none" stroke-linecap="round"/>',
         icicle: '<path d="M14 8 L50 8 L44 16 L38 52 L32 18 L26 44 L20 16 Z" fill="#cfeeff" stroke="#7fbfe8" stroke-width="2"/>',
         spark: '<path d="M36 4 L14 36 L30 36 L24 60 L50 24 L34 24 Z" fill="#ffe066" stroke="#2b2233" stroke-width="2.5" stroke-linejoin="round"/>',
@@ -3873,7 +3874,7 @@ const Campaign = (() => {
         jaws: '<path d="M6 26 Q32 -2 58 26 L50 24 L45 33 L39 23 L32 33 L25 23 L19 33 L14 24 Z" fill="#c8452a" stroke="#2b120a" stroke-width="2.5" stroke-linejoin="round"/><path d="M6 40 Q32 68 58 40 L50 42 L45 33 L39 43 L32 33 L25 43 L19 33 L14 42 Z" fill="#c8452a" stroke="#2b120a" stroke-width="2.5" stroke-linejoin="round"/>',
         halo: '<ellipse cx="32" cy="30" rx="24" ry="9" fill="none" stroke="#ffd06b" stroke-width="7"/><ellipse cx="32" cy="30" rx="24" ry="9" fill="none" stroke="#fff6d8" stroke-width="2.5"/><path d="M50 24 l4 -4 m-2 8 l6 0" stroke="#2a0f5a" stroke-width="2"/><path d="M22 44 L32 58 L42 44" fill="#ffe7a3" opacity=".7"/>'
     };
-    const LOOK_NAME = { sun: "flare", eraser: "eraser", cap: "marker cap", branch: "branch", feather: "feather", paw: "paw", spiral: "whirlpool", icicle: "icicle",
+    const LOOK_NAME = { sun: "flare", eraser: "eraser", cap: "marker cap", branch: "branch", feather: "feather", paw: "paw", spiral: "whirlpool", sandball: "sand ball", icicle: "icicle",
         spark: "spark", swirl: "gust", wings: "wings", jet: "sand jet", wheel: "loading wheel", hand: "ghost hand", bar: "reboot bar", target: "target", gauge: "pressure gauge",
         crack: "crack", jaws: "jaws", gate: "warp gate", star: "collapsing star", umbrella: "umbrella", halo: "halo", lance: "lance", trumpet: "trumpet" };
     const INTERCEPT = {
@@ -3901,7 +3902,7 @@ const Campaign = (() => {
         trumpet: { look: "trumpet", hits: 2, back: () => { bossLoseWord(); bossStun(1.5); return "You muffled the trumpet: the blast blows away the angel's own word"; } },
         // the secret worlds' bosses
         tornado: { look: "swirl", hits: 2, back: () => { bossLoseWord(); return "You broke up the tornado: it scatters one of the worm's own words"; } },
-        sandball: { look: "spiral", hits: 3, back: () => { Game.giveLetters(3); return "You broke the sand ball: its letters are yours (3 right letters)"; } },
+        sandball: { look: "sandball", hits: 3, back: () => { Game.giveLetters(3); return "You broke the sand ball: its letters are yours (3 right letters)"; } },
         maelstrom: { look: "swirl", hits: 2, back: () => { bossStun(2); return "The whirlpool turns on Poseidon: dizzy for 2s"; } },
         faultline: { look: "crack", hits: 2, back: () => { bossStun(2); return "You braced the fault: it splits under the Lava Beast instead (2s)"; } },
         overload: { look: "target", hits: 2, back: () => { const n = bossLoseDiagonals(); fight.xbeam = null; return `The beams turn on the machine: it loses both its diagonals (${n} letters)`; } },
@@ -4083,6 +4084,7 @@ const Campaign = (() => {
         const f = fight, now = performance.now();
         f.taps = f.taps || {};
         if (f.me.nibble > 0) { f.me.nibble = 0; floatText("The squirrel scampered off!"); }
+        if (f.me.crosscur > 0 && f.xlane) mvCrossMove(f);
         if (f.me.undertow > 0 && f.lastMyWord && f.lastMyWord.length > 1) { const way = f.lastMyWord[0][0] === f.lastMyWord[1][0] ? "across" : "down"; if (way !== f.underDir) { f.me.undertow = 0; floatText("Pulled free of the undertow!"); } }
         if (f.me.hourglass > 0) { f.me.hourglass = 0; f.hourOn = false; floatText("Beat the hourglass!"); }
         if (f.me.wraps > 0 && f.wrapped) { f.wrapped = f.wrapped.filter(e => Game.cellsOf(e).some(([r, c]) => Game.state.letters[r][c] !== Game.state.puzzle.solution[r][c])).slice(1); if (!f.wrapped.length) f.me.wraps = 0; floatText("A clue unwrapped!"); }
@@ -4487,6 +4489,26 @@ const Campaign = (() => {
             case "arrows": f.me.arrows = dur; mvArrows(f, armor, big); break;                      // Heaven's Arrows: click each one three times
             case "holyspears": f.me.holyspears = dur; mvHolySpears(f, armor, big); break;                      // Holy Spears: break them before the board cracks
             case "bookread": f.me.bookread = dur; mvBookRead(f, armor, big); break;                // The Forbidden Verse: slam the book shut
+            case "acorntoss": f.me.acorntoss = dur; mvAcornToss(f, armor, big); break;             // Acorn Toss: click the acorn that caught your letter
+            case "alarm": f.me.alarm = dur; mvAlarm(f, armor, big); break;                         // Alarm Call: mistakes call thieves; click the sentry
+            case "forgetful": f.me.forgetful = dur; mvForgetful(f, armor, big); break;             // Forgetful Squirrel: dig the right mounds
+            case "stampede": f.me.stampede = dur; mvStampede(f, armor, big); break;               // Stampede: finished words hold
+            case "treehole": f.me.treehole = dur; mvTreeHole(f, armor, big); break;                // Hollow Tree: go in and swipe the squirrels off
+            case "spout": f.me.spout = dur; mvSpout(f, armor, big); break;                         // Chasing Spout: click it three times
+            case "burrowline": f.me.burrowline = dur; mvBurrow(f, armor, big); break;              // Burrow Line: land, tunnel, surface
+            case "sandpit": f.me.sandpit = dur; mvSandpit(f, armor, big); break;                   // Sandpit: click it five times before it grows
+            case "sandroar": f.me.sandroar = dur; mvSandRoar(f, armor, big); break;                // Sand Roar: sand flies, three columns of sand drop
+            case "shaky": f.me.shaky = dur; mvShaky(f, armor, big); break;                         // Shaky Ground: the cursor keeps slipping
+            case "anchor": f.me.anchor = dur; mvAnchor(f, armor, big); break;                      // Sunken Anchor: break the chain
+            case "sirens": f.me.sirens = dur; mvSirens(f, armor, big); break;                      // Siren Song: click a siren once you reach her
+            case "waterball": f.me.waterball = dur; mvWaterBall(f, armor, big); break;             // Water Ball: burst it or wait out the flood
+            case "crosscur": f.me.crosscur = dur; mvCrossCur(f, armor, big); break;                // Cross Current: finish a word to move it
+            case "vents": f.me.vents = dur; mvVents(f, armor, big); break;                         // Thermal Vents: cap them with the right letter
+            case "magmarocks": f.me.magmarocks = dur; mvMagmaRocks(f, armor, big); break;          // Magma Rocks: click one before it lands
+            case "lavarise": f.me.lavarise = dur; mvLavaRise(f, armor, big); break;                // Lava Rise: the bottom rows burn
+            case "lavashield": f.me.lavashield = dur; mvLavaShield(f, armor, big); break;          // Lava Shield: your next attack is wasted, then the laser
+            case "minions": f.me.minions = dur; mvRockMinions(f, armor, big); break;               // Rock Minions: smash them while they glow
+            case "cursorheat": f.me.cursorheat = dur; mvCursorHeat(f, armor, big); break;              // Cursor Overheat: keep the cursor moving
             // the secret worlds' bosses
             case "cluster": {                                                    // Acorn Bomb: six little acorns, each on its own fuse
                 const picks = [], count = armor ? 4 : 6, near = ([r, c]) => picks.some(([r2, c2]) => Math.abs(r - r2) + Math.abs(c - c2) < 3);
@@ -4508,7 +4530,7 @@ const Campaign = (() => {
                 f.me.trident = time;
                 break;
             }
-            case "tremor": f.me.tremor = dur; f.trem = { v: 0, max: armor ? 7.5 : 5.5 }; break;   // Tremor Sense: type calmly
+            case "tremor": f.me.tremor = dur; f.trem = { v: 0, max: armor ? 4 : 3, last: 0 }; break;   // Tremor Sense: type calmly
             case "excavate": {                                                   // Excavation: letters under sand until brushed clean
                 const picks = some(looseLetters(), armor ? 6 : 11);
                 if (!picks.length) break;
@@ -4545,7 +4567,7 @@ const Campaign = (() => {
             case "barnacles": f.barn = new Map(shuffle(filled()).slice(0, armor ? 2 : 4).map(([r, c]) => [r + "," + c, 2])); f.barnAcc = 0; break;   // Barnacle Reef: click each twice; it spreads
             case "breath": f.me.breath = dur; f.air = { left: armor ? 12 : 8, max: armor ? 12 : 8, acc: 0.8 }; f.gasp = 0; break;   // Hold Your Breath
             case "tsunami": f.wave = { anchors: new Set(), max: armor ? 6 : 4 }; f.me.tsunami = armor ? 9 : 7; break;   // Tsunami: anchor what you can
-            case "stormeye": f.me.stormeye = dur; f.eye = { r: 1, c: 1, reach: 1, t: 0 }; moveEye(f); break;   // Eye of the Storm
+            case "stormeye": f.me.stormeye = dur; f.eye = { r: 1, c: 1, reach: 1, t: 0 }; f.eyeZap = 0; moveEye(f); break;   // Eye of the Storm
             case "clam": {                                                       // Giant Clam: your best letters become its pearls
                 const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])), has = ids(right);
                 const pearls = [...right, ...shuffle(filled().filter(([r, c]) => !has.has(r + "," + c)))].slice(0, armor ? 2 : 4).map(([r, c]) => [r, c, g.letters[r][c]]);
@@ -4581,7 +4603,7 @@ const Campaign = (() => {
                 f.unmarked = true;
                 break;
             }
-            case "splinter": f.me.splinter = dur; break;                          // Splinters: see the Backspace handlers
+            case "splinter": f.me.splinter = dur; mvSplinterFx(f); break;                          // Splinters: see the Backspace handlers
             case "shellgame": {                                                  // Shell Game: two unfinished words trade letters
                 const loose = e => Game.cellsOf(e).filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c));
                 const open2 = wordsOf().filter(e => Game.cellsOf(e).some(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]) && loose(e).length).sort((a, b) => loose(b).length - loose(a).length);
@@ -5464,7 +5486,7 @@ const Campaign = (() => {
             if (f.gasp > 0 && (f.gasp -= dt) <= 0) { f.gasp = 0; f.air.left = Math.max(f.air.left, 4); }
         } else { f.air = null; f.gasp = 0; }
         if (f.wave && !(f.me.tsunami > 0)) breakWave(f);
-        if (f.me.stormeye > 0 && f.eye) { if ((f.eye.t -= dt) <= 0) moveEye(f); }
+        if (f.me.stormeye > 0 && f.eye) { if ((f.eye.t -= dt) <= 0) moveEye(f); if ((f.eyeZap = (f.eyeZap || 0) + dt) >= 2) { f.eyeZap = 0; mvEyeZap(f); } }
         else f.eye = null;
         if (f.clam) {
             if (!(f.me.clam > 0)) {
@@ -5479,7 +5501,7 @@ const Campaign = (() => {
             }
         }
         if (f.me.siren > 0) { if ((f.sirenAcc += dt) >= (armor ? 5 : 3.5)) { f.sirenAcc = 0; siren(f); } }
-        if (f.me.maelstrom > 0) { if ((f.whirlAcc += dt) >= (armor ? 3.6 : 2.6)) { f.whirlAcc = 0; turnRings(); } }
+        if (f.me.maelstrom > 0) { if ((f.whirlAcc += dt) >= (armor ? 3.6 : 2.6)) { f.whirlAcc = 0; turnRings(); mvWhirlSwallow(f); } }
         // the barnacles creep onto the squares beside them while any are left
         if (f.barn && f.barn.size && f.barn.size < 7 && (f.barnAcc = (f.barnAcc || 0) + dt) >= (armor ? 7 : 4.5)) {
             f.barnAcc = 0;
@@ -5487,14 +5509,16 @@ const Campaign = (() => {
             if (near.length) { const [r, c] = U.pick(near); f.barn.set(r + "," + c, 2); Sound.tone({ f: 340, f2: 520, d: 0.07, v: 0.07, type: "triangle", boss: true }); applyMe(); drawFight(); }
         }
     }
-    const CLAM = '<svg viewBox="0 0 120 80" aria-hidden="true"><g><path d="M6 46Q60 90 114 46L104 42Q60 56 16 42Z" fill="#7d6f9e" stroke="#2b2233" stroke-width="3"/><path d="M30 56L60 48M90 56L60 48M60 72V48" stroke="#4c4268" stroke-width="2"/></g>'
-        + '<g class="gc-pearl"><circle cx="60" cy="42" r="13" fill="#fff6ee" stroke="#c9a9b8" stroke-width="2"/><circle cx="55" cy="37" r="4" fill="#fff"/></g>'
-        + '<g class="gc-lid"><path d="M6 46Q12 4 60 4Q108 4 114 46L99 40L88 49L74 40L60 49L46 40L32 49L21 40Z" fill="#a191c4" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M60 8V38M38 12L46 36M82 12L74 36M20 24L32 40M100 24L88 40" stroke="#6a5a8e" stroke-width="2"/></g></svg><b></b>';
+    const CLAM = '<svg viewBox="0 0 120 84" aria-hidden="true"><defs><linearGradient id="gcS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9bcee"/><stop offset=".55" stop-color="#8d7cc0"/><stop offset="1" stop-color="#4f4280"/></linearGradient><linearGradient id="gcL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0d6f8"/><stop offset=".5" stop-color="#a898d6"/><stop offset="1" stop-color="#5e5090"/></linearGradient><radialGradient id="gcM" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#ffd0e4"/><stop offset=".6" stop-color="#e8789e"/><stop offset="1" stop-color="#8a2f58"/></radialGradient><radialGradient id="gcP" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fdeef6"/><stop offset="1" stop-color="#c9a9c0"/></radialGradient></defs>'
+        + '<ellipse cx="60" cy="79" rx="52" ry="5" fill="rgba(0,20,40,.35)"/>'
+        + '<g><path d="M6 46Q60 96 114 46L104 42Q60 58 16 42Z" fill="url(#gcS)" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M16 52Q60 82 104 52" fill="none" stroke="#e0d6f8" stroke-opacity=".5" stroke-width="2"/><path d="M30 58L36 46M46 64L50 48M60 68V48M74 64L70 48M90 58L84 46" stroke="#4a3d78" stroke-width="2.2" stroke-linecap="round" opacity=".7"/><path d="M16 42Q60 56 104 42Q60 50 16 42Z" fill="url(#gcM)" stroke="#6a2244" stroke-width="2"/></g>'
+        + '<g class="gc-pearl"><circle cx="60" cy="42" r="13" fill="url(#gcP)" stroke="#c9a9b8" stroke-width="2"/><ellipse cx="55" cy="37" rx="5" ry="3.4" fill="#fff"/><circle cx="66" cy="47" r="2" fill="#fff" fill-opacity=".6"/></g>'
+        + '<g class="gc-lid"><path d="M6 46Q12 2 60 2Q108 2 114 46L100 42L89 51L75 42L60 51L45 42L31 51L20 42Z" fill="url(#gcL)" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M60 6V40M38 10L46 38M82 10L74 38M20 22L32 40M100 22L88 40" stroke="#5a4a8e" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/><path d="M16 30Q22 12 44 8" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="30" cy="30" r="2.4" fill="#7a9a6a" opacity=".7"/><circle cx="94" cy="24" r="2" fill="#7a9a6a" opacity=".7"/><circle cx="76" cy="14" r="1.6" fill="#7a9a6a" opacity=".7"/></g></svg><b></b>';
     const SIREN = '<svg viewBox="0 0 90 110"><path d="M20 100Q46 84 74 100Z" fill="#46607a" stroke="#14202e" stroke-width="3"/><path d="M44 58C34 72 36 84 52 90C66 94 76 86 82 76L84 94L70 90C62 102 38 100 30 86C24 74 28 62 36 54Z" fill="#3fc8a8" stroke="#14303a" stroke-width="3" stroke-linejoin="round"/>'
         + '<path d="M34 38Q46 30 52 40L46 60L35 55Z" fill="#a8e6dc" stroke="#14303a" stroke-width="3"/><path d="M50 14C68 14 70 38 76 54C64 52 58 44 56 34Z" fill="#8a3fa8" stroke="#2b1236" stroke-width="3"/><circle cx="42" cy="24" r="13" fill="#bdeee4" stroke="#14303a" stroke-width="3"/>'
         + '<path d="M30 20C32 6 52 4 56 20C48 14 38 14 30 20Z" fill="#8a3fa8" stroke="#2b1236" stroke-width="2.5"/><path d="M34 22h6M45 22h4" stroke="#14303a" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="37" cy="31" rx="3" ry="4" fill="#5a1a3a"/></svg><b>♪</b><b>♫</b><b>♪</b>';
-    const WHIRL = '<svg viewBox="-100 -100 200 200">' + [0, 90, 180, 270].map(a => `<path transform="rotate(${a})" d="M8 0C20 -30 62 -34 70 4C76 40 46 76 4 82" fill="none" stroke="#e8fbff" stroke-width="5" stroke-linecap="round"/><path transform="rotate(${a + 45})" d="M30 8C40 -18 78 -18 88 14" fill="none" stroke="#7fd4ff" stroke-width="3" stroke-linecap="round"/>`).join("") + "</svg>";
-    const WAVE = '<svg viewBox="0 0 120 400" preserveAspectRatio="none"><path class="sw-back" d="M0 0H62C96 40 118 74 96 112C82 134 58 128 60 108C40 130 52 168 84 172C104 214 62 250 90 292C104 330 76 366 96 400H0Z"/><path class="sw-front" d="M0 36H34C70 66 90 104 68 136C54 154 34 146 38 130C18 156 34 192 62 196C80 236 40 274 66 316C80 350 56 380 70 400H0Z"/><path class="sw-foam" d="M62 0C96 40 118 74 96 112C82 134 58 128 60 108M34 36C70 66 90 104 68 136C54 154 34 146 38 130M84 172C104 214 62 250 90 292C104 330 76 366 96 400"/></svg><p></p>';
+    const WHIRL = '<svg viewBox="-100 -100 200 200"><defs><radialGradient id="wlG"><stop offset="0" stop-color="#021a2e" stop-opacity=".95"/><stop offset=".35" stop-color="#0a4a7a" stop-opacity=".6"/><stop offset="1" stop-color="#7fd4ff" stop-opacity="0"/></radialGradient></defs><circle r="98" fill="url(#wlG)"/>' + [0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a})" d="M6 0C16 -26 52 -40 72 -8C86 22 62 62 16 78" fill="none" stroke="#e8fbff" stroke-width="4" stroke-linecap="round" opacity=".85"/><path transform="rotate(${a + 36})" d="M24 6C34 -16 64 -20 80 6C90 30 66 64 30 72" fill="none" stroke="#7fd4ff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>`).join("") + '<circle r="9" fill="#02101c" stroke="#bdeeff" stroke-width="2"/></svg>';
+    const WAVE = '<svg viewBox="0 0 120 400" preserveAspectRatio="none"><defs><linearGradient id="swBack" x1="0" x2="1"><stop offset="0" stop-color="#0b3f78"/><stop offset="1" stop-color="#1d7fc4"/></linearGradient><linearGradient id="swFront" x1="0" x2="1"><stop offset="0" stop-color="#2a8fd0"/><stop offset=".7" stop-color="#6fd0f4"/><stop offset="1" stop-color="#c8f2ff"/></linearGradient></defs><path class="sw-back" d="M0 0H62C96 40 118 74 96 112C82 134 58 128 60 108C40 130 52 168 84 172C104 214 62 250 90 292C104 330 76 366 96 400H0Z"/><path class="sw-front" d="M0 36H34C70 66 90 104 68 136C54 154 34 146 38 130C18 156 34 192 62 196C80 236 40 274 66 316C80 350 56 380 70 400H0Z"/><path class="sw-foam" d="M62 0C96 40 118 74 96 112C82 134 58 128 60 108M34 36C70 66 90 104 68 136C54 154 34 146 38 130M84 172C104 214 62 250 90 292C104 330 76 366 96 400"/><g class="sw-spray"><circle cx="104" cy="40" r="3"/><circle cx="110" cy="90" r="2.4"/><circle cx="100" cy="150" r="3.4"/><circle cx="108" cy="210" r="2.6"/><circle cx="102" cy="270" r="3"/><circle cx="106" cy="340" r="2.4"/><circle cx="96" cy="60" r="2"/><circle cx="98" cy="190" r="2.2"/></g></svg><p></p>';
     function drawSea() {
         const f = fight, m = f ? f.me : {}, g = Game.state;
         document.documentElement.classList.toggle("trident-thrown", !!(f && f.trident));
@@ -5687,7 +5711,7 @@ const Campaign = (() => {
             }
         }
         if (f.me.tremor > 0 && f.trem) {
-            f.trem.v = Math.max(0, f.trem.v - dt * 1.25);
+            if (performance.now() - f.trem.last > 1000) f.trem.v = 0;
         } else f.trem = null;
         if (f.dig && !(f.me.excavate > 0)) {
             const lost = [...f.dig.keys()].map(id => id.split(",").map(Number)).filter(([r, c]) => !Game.isLocked(r, c));
@@ -5750,8 +5774,17 @@ const Campaign = (() => {
                     el.classList.toggle("fine", fine);
                     el.querySelector("p").textContent = fine ? "Balanced" : `Add to the ${d > 0 ? "Left" : "Right"}`;
                 }
+                const nn = g.puzzle.size, hf = Math.floor(nn / 2), heavy = fine ? 0 : (d > 0 ? 1 : -1);
+                for (let rr = 0; rr < nn; rr++) for (let cc = 0; cc < nn; cc++) {
+                    const ce = Game.cellEl(rr, cc); if (!ce) continue;
+                    fxSet(ce, "scale-l", cc < hf); fxSet(ce, "scale-r", cc >= nn - hf);
+                    fxSet(ce, "scale-heavy", (heavy > 0 && cc >= nn - hf) || (heavy < 0 && cc < hf));
+                }
             }
-        } else { duneDrop("scales"); duneDrop("split"); }
+        } else {
+            duneDrop("scales"); duneDrop("split");
+            if (g.cells) document.querySelectorAll("#board .cell.scale-l, #board .cell.scale-r").forEach(ce => ce.classList.remove("scale-l", "scale-r", "scale-heavy"));
+        }
         if (!g.puzzle || !g.cells) return;
         scopeAll().forEach(([r, c]) => {
             const cell = Game.cellEl(r, c), id = r + "," + c;
@@ -7040,7 +7073,7 @@ const Campaign = (() => {
     }
 
     // moves of the first ten bosses that bring their own pieces onto the page (no staged cast over the board)
-    const MV_OWN = new Set(["arrows", "holyspears", "bookread", "horizon", "mooncrush", "wormhole", "haze", "sparks", "brood", "dragonfire", "lasers", "pickgrid", "surge", "factory", "scanline", "inputlag", "stuckkey", "overheat", "carouselx", "bomber", "cards", "fireworks", "cartouche", "tunnel", "guards", "sandstorm", "poison", "lanes", "cyclone", "turb", "dogfight", "hoard", "forks", "storm", "drains", "shock", "snowfight", "spears", "blizzard", "pull", "net", "implode", "fizz", "paw", "river", "quiz", "peck", "fireflies", "barrage", "trellis", "fig", "erasers", "underline", "chase", "creases", "blotter", "circles", "appeal", "hedge", "brush", "aphids", "vine", "weeds", "jumble", "pinball", "lantern", "swoop", "raid"]);
+    const MV_OWN = new Set(["vents", "magmarocks", "lavarise", "lavashield", "minions", "cursorheat", "anchor", "sirens", "waterball", "crosscur", "spout", "burrowline", "sandpit", "sandroar", "shaky", "acorntoss", "alarm", "forgetful", "stampede", "treehole", "arrows", "holyspears", "bookread", "horizon", "mooncrush", "wormhole", "haze", "sparks", "brood", "dragonfire", "lasers", "pickgrid", "surge", "factory", "scanline", "inputlag", "stuckkey", "overheat", "carouselx", "bomber", "cards", "fireworks", "cartouche", "tunnel", "guards", "sandstorm", "poison", "lanes", "cyclone", "turb", "dogfight", "hoard", "forks", "storm", "drains", "shock", "snowfight", "spears", "blizzard", "pull", "net", "implode", "fizz", "paw", "river", "quiz", "peck", "fireflies", "barrage", "trellis", "fig", "erasers", "underline", "chase", "creases", "blotter", "circles", "appeal", "hedge", "brush", "aphids", "vine", "weeds", "jumble", "pinball", "lantern", "swoop", "raid"]);
     ["splat", "honey", "gumdrops", "bloat", "butter", "tentacle", "plughole", "crabs", "current", "crush", "cubes", "drifts", "icicles", "cold", "plates"].forEach(k => MV_OWN.add(k));
     ["acornhaul", "walnuts", "tuner"].forEach(k => MV_OWN.add(k));
     // ---------------------------------------------------------------- The first ten bosses' moves
@@ -7150,8 +7183,8 @@ const Campaign = (() => {
         if (mv.layer) { mv.layer.remove(); mv.layer = null; }
         document.querySelectorAll(".cell.mv-ink, .cell.mv-hedge, .cell.mv-vine, .cell.mv-rubbing, .cell.mv-nibble, .cell.mv-sour, .cell.mv-aimed, .cell.mv-gusted, .cell.mv-frosted, .cell.mv-glyph").forEach(n => n.classList.remove("mv-ink", "mv-hedge", "mv-vine", "mv-rubbing", "mv-nibble", "mv-sour", "mv-aimed", "mv-gusted", "mv-frosted", "mv-glyph"));
         document.querySelectorAll(".mv-buried, .mv-jumbled, .mv-lying").forEach(n => n.classList.remove("mv-buried", "mv-jumbled", "mv-lying"));
-        { const bd = document.getElementById("board"); if (bd) { bd.classList.remove("mv-boardfall", "mv-boardback"); bd.style.pointerEvents = ""; } }
-        if (fight) { fight.circled = null; fight.inked = null; fight.creases = null; fight.hedge = null; fight.roses = null; fight.coat = null; fight.piles = null; fight.lanes = null; fight.carto = null; fight.poison = null; fight.spinning = null; fight.boardGone = false; fight.flies = null; fight.vined = null; fight.weeded = null; }
+        { const bd = document.getElementById("board"); if (bd) { bd.classList.remove("mv-boardfall", "mv-boardback", "mv-quake"); bd.style.pointerEvents = ""; } }
+        if (fight) { fight.circled = null; fight.inked = null; fight.creases = null; fight.hedge = null; fight.roses = null; fight.coat = null; fight.piles = null; fight.lanes = null; fight.carto = null; fight.poison = null; fight.spinning = null; fight.boardGone = false; fight.mounds = null; fight.cones = null; fight.alarm = null; fight.spoutAim = null; fight.pitCells = null; fight.sandcols = null; fight.xlane = null; fight.flood = null; fight.vents = null; fight.lavarows = null; fight.hotcols = null; fight.eyeZap = 0; fight.anchorTaken = 0; fight.flies = null; fight.vined = null; fight.weeded = null; }
     }
     // a click or a touch on a piece
     const mvTap = (el, fn) => el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); fn(e); });
@@ -13675,7 +13708,7 @@ const Campaign = (() => {
         mvRun(f, "arrows", {
             update(dt) {
                 clock += dt;
-                const z = libZone(), sz = z.width / n, W = sz * 0.5, L = W * 5;
+                const z = libZone(), sz = z.width / n, W = sz * 0.66, L = W * 5;
                 if (!hint && clock > 0.4) { hint = true; floatText("Heaven's arrows! Click each one three times to break it", true); }
                 let live = 0;
                 for (const a of arrows) {
@@ -13775,7 +13808,7 @@ const Campaign = (() => {
         mvRun(f, "holyspears", {
             update(dt) {
                 clock += dt; pt += dt;
-                const z = libZone(), sz = z.width / n, W = sz * 0.5, L = W * 5.45;
+                const z = libZone(), sz = z.width / n, W = sz * 0.66, L = W * 5.45;
                 if (phase === "throw") {
                     if (!hint && clock > 0.5) { hint = true; floatText("Holy spears! Click each one twice to break it before the board cracks", true); }
                     if (thrown < total && clock >= next) { throwOne(); next = clock + gap; }
@@ -13821,7 +13854,7 @@ const Campaign = (() => {
     }
     // ---- 16.3 The Forbidden Verse
     function mvBookRead(f, armor, big) {
-        const g = Game.state, z0 = libZone(), W = z0.width * 0.62;
+        const g = Game.state, z0 = libZone(), W = z0.width * 0.82;
         const book = mvSprite("mv-tome", BOOK_ART), cap = mvSprite("mv-tomecap", "The angel reads the stolen book");
         cap.style.pointerEvents = "none";
         let hits = 0, clock = 0, phase = "read", picks = null, cards = [], shut = false, rune = 0, bx = 0, by = 0;
@@ -13875,6 +13908,1065 @@ const Campaign = (() => {
                 return true;
             },
             clear() { mvFade(book, 400); mvFade(cap, 300); for (const el of cards) mvFade(el, 300); }
+        });
+    }
+
+    // ---- the Giant Squirrel: Acorn Toss, Alarm Call, the Forgetful Squirrel, Stampede, the Hollow Tree
+    const SQ_ART = `<svg viewBox="0 0 150 104" xmlns="http://www.w3.org/2000/svg"><defs>
+        <linearGradient id="sqB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c47636"/><stop offset=".6" stop-color="#a1581f"/><stop offset="1" stop-color="#7a3f17"/></linearGradient>
+        <linearGradient id="sqT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d98a45"/><stop offset=".55" stop-color="#b3652a"/><stop offset="1" stop-color="#7d4018"/></linearGradient>
+        <radialGradient id="sqBelly" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fbe9cd"/><stop offset="1" stop-color="#e1b980"/></radialGradient></defs>
+        <ellipse cx="78" cy="99" rx="46" ry="4.5" fill="rgba(0,0,0,.25)"/>
+        <g class="sq-tail"><path d="M44 76 C8 80 -8 44 14 22 C32 4 62 10 60 34 C58 50 40 46 42 32 C43 24 31 25 29 37 C26 56 48 64 58 74 Z" fill="url(#sqT)" stroke="#5a2f12" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M14 38 C18 26 30 18 44 18 M10 50 C14 40 24 32 36 30 M22 62 C26 56 34 50 40 50" fill="none" stroke="#f2b97c" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M16 30 C22 22 32 16 46 18" fill="none" stroke="#6b3612" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></g>
+        <path class="sq-leg" d="M56 84 C44 98 48 102 62 101 L76 96 Z" fill="#6c3612" stroke="#4a240c" stroke-width="1.6" stroke-linejoin="round"/>
+        <ellipse cx="82" cy="72" rx="38" ry="24" fill="url(#sqB)" stroke="#5a2f12" stroke-width="2.2"/>
+        <ellipse cx="96" cy="80" rx="19" ry="13" fill="url(#sqBelly)"/>
+        <path class="sq-leg" d="M100 86 C102 98 110 102 120 100 L114 88 Z" fill="#7a3f17" stroke="#4a240c" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="116" cy="52" r="20" fill="url(#sqB)" stroke="#5a2f12" stroke-width="2.2"/>
+        <path d="M104 38 L100 16 L118 32 Z" fill="#8a4a1c" stroke="#5a2f12" stroke-width="2" stroke-linejoin="round"/><path d="M105 34 L103 22 L113 31 Z" fill="#e9b88a"/>
+        <ellipse cx="132" cy="59" rx="11" ry="8.5" fill="#e6b47c" stroke="#5a2f12" stroke-width="1.8"/><circle cx="140" cy="56" r="3.4" fill="#2a1608"/><path d="M128 64 Q133 67 138 63" fill="none" stroke="#5a2f12" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="121" cy="48" r="4.4" fill="#1a0e06"/><circle cx="122.4" cy="46.6" r="1.4" fill="#fff"/><path d="M114 43 Q121 38 128 43" fill="none" stroke="#5a2f12" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M110 58 Q114 66 124 66" fill="none" stroke="#d9a066" stroke-width="1.6" opacity=".7"/></svg>`;
+    const PINECONE_ART = `<svg viewBox="0 0 50 70" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pcG" x1="0" x2="1"><stop offset="0" stop-color="#6e4222"/><stop offset=".5" stop-color="#a6702f"/><stop offset="1" stop-color="#5a3318"/></linearGradient></defs>
+        <ellipse cx="25" cy="66" rx="16" ry="3" fill="rgba(0,0,0,.28)"/><path d="M25 4 C8 12 6 44 25 66 C44 44 42 12 25 4 Z" fill="url(#pcG)" stroke="#3b2210" stroke-width="2"/>
+        <g fill="none" stroke="#3b2210" stroke-width="1.6" stroke-linecap="round">${[14, 24, 34, 44, 54].map((y, i) => `<path d="M${10 + i * 1.5} ${y} Q25 ${y + 8} ${40 - i * 1.5} ${y}"/>`).join("")}</g>
+        <g fill="#c9954a" opacity=".6">${[14, 24, 34, 44].map((y, i) => `<ellipse cx="25" cy="${y + 4}" rx="${12 - i * 1.6}" ry="2"/>`).join("")}</g></svg>`;
+    const MOUND_ART = `<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="mdG" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#d9833a"/><stop offset="1" stop-color="#8a3d16"/></radialGradient></defs>
+        <ellipse cx="50" cy="72" rx="44" ry="7" fill="rgba(0,0,0,.28)"/><path d="M6 70 C8 40 30 16 50 14 C72 16 92 40 94 70 Z" fill="url(#mdG)" stroke="#5a2410" stroke-width="2"/>
+        ${[{ x: 24, y: 52, c: "#e7a13a", r: -30 }, { x: 42, y: 36, c: "#c9482a", r: 20 }, { x: 60, y: 46, c: "#e9b640", r: -10 }, { x: 74, y: 58, c: "#b8391f", r: 40 }, { x: 34, y: 62, c: "#d9732c", r: 10 }, { x: 54, y: 28, c: "#f0c24a", r: -40 }, { x: 18, y: 64, c: "#a8421f", r: 25 }, { x: 82, y: 66, c: "#e08a30", r: -20 }].map(({ x, y, c, r }) => `<path transform="rotate(${r} ${x} ${y})" d="M${x} ${y - 11} C${x + 9} ${y - 5} ${x + 9} ${y + 6} ${x} ${y + 11} C${x - 9} ${y + 6} ${x - 9} ${y - 5} ${x} ${y - 11} Z" fill="${c}" stroke="#5a2410" stroke-width="1.2"/><path transform="rotate(${r} ${x} ${y})" d="M${x} ${y - 9} V${y + 9}" stroke="#5a2410" stroke-width=".9" opacity=".7"/>`).join("")}</svg>`;
+    const SENTRY_ART = `<svg viewBox="0 0 90 130" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="seB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c47636"/><stop offset="1" stop-color="#7a3f17"/></linearGradient></defs>
+        <path d="M30 118 C-2 112 -4 70 14 52 C26 40 40 46 36 62 C34 72 24 70 26 62 C28 76 42 90 44 108 Z" fill="#b3652a" stroke="#5a2f12" stroke-width="2"/>
+        <ellipse cx="50" cy="92" rx="24" ry="30" fill="url(#seB)" stroke="#5a2f12" stroke-width="2.2"/><ellipse cx="54" cy="98" rx="13" ry="20" fill="#f0d3a4"/>
+        <circle cx="52" cy="48" r="20" fill="url(#seB)" stroke="#5a2f12" stroke-width="2.2"/><path d="M40 34 L36 12 L54 28 Z" fill="#8a4a1c" stroke="#5a2f12" stroke-width="2" stroke-linejoin="round"/><path d="M41 30 L39 18 L49 27 Z" fill="#e9b88a"/>
+        <ellipse cx="32" cy="55" rx="9" ry="8" fill="#e6b47c" stroke="#5a2f12" stroke-width="1.8"/><circle cx="25" cy="52" r="3" fill="#2a1608"/>
+        <circle cx="42" cy="44" r="4.6" fill="#1a0e06"/><circle cx="43.4" cy="42.6" r="1.5" fill="#fff"/><path class="se-mouth" d="M26 62 Q32 62 38 62" fill="none" stroke="#5a2f12" stroke-width="2" stroke-linecap="round"/>
+        <path d="M70 84 C80 78 82 66 74 60" fill="none" stroke="#7a3f17" stroke-width="7" stroke-linecap="round"/><path d="M42 118 L38 126 H52 M62 118 L60 126 H74" fill="none" stroke="#5a2f12" stroke-width="5" stroke-linecap="round"/></svg>`;
+    const PLANK_ART = `<svg viewBox="0 0 400 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="plG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98445"/><stop offset=".5" stop-color="#8d5e2a"/><stop offset="1" stop-color="#5e3b18"/></linearGradient></defs>
+        <path d="M0 14 H60 L66 6 L74 16 H150 L158 4 L166 14 H250 L258 8 L268 16 H340 L348 5 L356 15 H400 V50 H370 L364 58 L356 48 H280 L272 56 L262 46 H190 L182 58 L172 47 H90 L82 55 L74 46 H0 Z" fill="url(#plG)" stroke="#3b2210" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M10 24 H390 M14 34 H386 M8 42 H300" stroke="#4a2c10" stroke-width="1.2" opacity=".55"/><path d="M70 12 L76 2 M154 10 L162 0 M262 14 L270 4 M346 12 L352 2" stroke="#d9b078" stroke-width="2" stroke-linecap="round"/></svg>`;
+    // ---- 17.4 Acorn Toss
+    function mvAcornToss(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, count = armor ? 3 : big ? 6 : 4, k0 = (f.th && f.th.k) || 0, gap = 1 / (0.95 + k0 * 0.07);
+        const cells = mvPick(looseLetters(), count), nuts = [];
+        let t = 0.5, made = 0, hint = false, lost = 0;
+        const face = () => document.querySelector(".rb-boss-face");
+        const take = nut => {
+            const [r, c] = nut.cell;
+            nut.letter = g.letters[r][c];
+            if (nut.letter && libTakeable(nut.cell)) Game.setLetters([[r, c, ""]]);
+            nut.held = U.el("div", { class: "mv-held", text: nut.letter }); nut.el.appendChild(nut.held);
+            nut.state = "roll"; nut.t = 0; nut.x = mvCenter(nut.cell).x; nut.y = mvCenter(nut.cell).y;
+            const sz = mvCellSize(); FX.burst({ x: nut.x, y: nut.y, n: 12, colors: ["#d9b078", "#a6702f", "#fff3c8"], shape: "circle", speed: [30, 150], gravity: 120, life: [0.3, 0.7], size: [3, 7] });
+            FX.ring({ x: nut.x, y: nut.y, color: "#e9c27a", r0: 6, r1: sz * 0.9, dur: 0.35, width: 3 }); FX.shake(3, 160); mvBeep(260, 110, 0.18, 0.06, "triangle");
+        };
+        const breakNut = nut => {
+            nut.state = "gone";
+            const [r, c] = nut.cell;
+            if (nut.letter && !g.letters[r][c] && libTakeable(nut.cell)) Game.setLetters([[r, c, nut.letter]]);
+            const p = { x: nut.x, y: nut.y };
+            FX.burst({ x: p.x, y: p.y, n: 22, colors: ["#d9b078", "#a6702f", "#fff3c8", "#ffe38a"], shape: "rect", speed: [60, 240], gravity: 300, life: [0.4, 0.9], size: [3, 8] });
+            FX.ring({ x: p.x, y: p.y, color: "#ffe38a", r0: 6, r1: 70, dur: 0.45, width: 4 }); mvBeep(900, 1500, 0.18, 0.06, "triangle");
+            nut.el.style.filter = "brightness(2.5)"; mvFade(nut.el, 320);
+            const cell = Game.cellEl(r, c); if (cell) U.restart(cell, "flip");
+        };
+        mvRun(f, "acorntoss", {
+            update(dt) {
+                const z = libZone(), sz = z.width / n, fr = face(), fb = fr ? fr.getBoundingClientRect() : null, bx = fb ? fb.left + fb.width / 2 : window.innerWidth - 60, by = fb ? fb.top + fb.height / 2 : 80;
+                if (!hint && made > 0) { hint = true; floatText("Acorns catch your letters and roll home: click them to break them", true); }
+                t -= dt;
+                if (made < cells.length && t <= 0) {
+                    const cell = cells[made++]; t = gap;
+                    const el = mvSprite("mv-acorn", HAUL_ACORN_ART); el.style.opacity = "0";
+                    const nut = { cell, el, state: "fly", t: 0, from: { x: bx, y: by }, x: 0, y: 0, letter: "", held: null };
+                    mvTap(el, () => { if (nut.state === "roll") breakNut(nut); });
+                    nuts.push(nut); Sound.tone({ f: 700, f2: 300, d: 0.3, v: 0.05, type: "triangle", boss: true });
+                }
+                let live = 0;
+                for (const nut of nuts) {
+                    if (nut.state === "gone") continue; live++;
+                    nut.t += dt;
+                    if (nut.state === "fly") {
+                        const e = mvCenter(nut.cell), q = Math.min(1, nut.t / 0.85), k = q * q * (3 - 2 * q);
+                        nut.x = nut.from.x + (e.x - nut.from.x) * k; nut.y = nut.from.y + (e.y - nut.from.y) * k - Math.sin(q * Math.PI) * sz * 2.4;
+                        nut.el.style.opacity = "1"; mvPut(nut.el, nut.x, nut.y, Math.max(34, sz * 0.8), 1.15, nut.t * 540, 1);
+                        if (q >= 1) take(nut);
+                    } else {
+                        const speed = sz * (1.5 + k0 * 0.12) * (armor ? 0.7 : 1);
+                        nut.x += speed * dt; nut.y += Math.sin(nut.t * 5) * 0.3;
+                        mvPut(nut.el, nut.x, nut.y, Math.max(34, sz * 0.8), 1.15, nut.t * 380, 1);
+                        if (Math.random() < dt * 14) FX.burst({ x: nut.x - sz * 0.3, y: nut.y + sz * 0.3, n: 1, colors: ["#d9c9a0", "#b39a6a"], shape: "circle", speed: [10, 40], gravity: -10, life: [0.3, 0.6], size: [2, 5] });
+                        if (nut.x > z.right + sz * 0.7) {
+                            nut.state = "gone"; lost++; bossGain(1); mvGone(nut.el, 240); if (fr) mvPuff(fr, ["🌰", "💥"], 4); mvBeep(300, 150, 0.2, 0.06, "square");
+                            floatText("An acorn got home with your letter", false);
+                        }
+                    }
+                }
+                return made < cells.length || live > 0;
+            },
+            clear() { for (const nut of nuts) if (nut.state !== "gone") { const [r, c] = nut.cell; if (nut.letter && !g.letters[r][c] && libTakeable(nut.cell)) Game.setLetters([[r, c, nut.letter]]); mvFade(nut.el, 400); } }
+        });
+    }
+    // ---- 17.5 Alarm Call
+    function mvAlarm(f, armor, big) {
+        const el = mvSprite("mv-sentry", SENTRY_ART), cap = mvSprite("mv-alarmcap", "A wrong letter sets off the alarm");
+        cap.style.pointerEvents = "none";
+        f.alarm = { el, last: 0, n: 0, max: armor ? 5 : big ? 12 : 8, shriek: 0 };
+        let t = 0, done = false;
+        mvTap(el, () => {
+            if (done) return; done = true; f.me.alarm = 0;
+            const p = el.getBoundingClientRect(); FX.ring({ x: p.left + p.width / 2, y: p.top + p.height / 2, color: "#ffe38a", r0: 8, r1: 90, dur: 0.5, width: 4 }); floatText("The sentry went quiet", true); mvBeep(400, 200, 0.2, 0.05, "triangle");
+        });
+        Sound.tone({ f: 600, f2: 900, d: 0.3, v: 0.05, type: "triangle", boss: true });
+        mvRun(f, "alarm", {
+            update(dt) {
+                t += dt; const z = libZone(), sz = z.width / Game.state.puzzle.size;
+                if (done) return false;
+                const sh = f.alarm.shriek || 0; f.alarm.shriek = Math.max(0, sh - dt);
+                el.classList.toggle("shriek", f.alarm.shriek > 0);
+                mvPut(el, z.right + sz * 0.15, z.top + sz * 0.1 + Math.sin(t * 2) * 2, sz * 1.5, 1.44, f.alarm.shriek > 0 ? Math.sin(t * 60) * 3 : 0, 1);
+                mvPut(cap, z.left + z.width / 2, z.bottom + sz * 0.55, z.width * 0.9, 0.09, 0, 1); cap.style.opacity = t > 3.5 ? "0" : "1";
+                return true;
+            },
+            clear() { f.alarm = null; mvFade(el, 500); mvFade(cap, 300); }
+        });
+    }
+    // a wrong letter: the sentry shrieks and a squirrel runs in for one of your right letters
+    function mvAlarmShriek(f) {
+        const a = f.alarm; if (!a || performance.now() - a.last < 350 || a.n >= a.max) return;
+        a.last = performance.now(); a.n++; a.shriek = 0.8;
+        const g = Game.state, pool = looseLetters().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c]); if (!pool.length) return;
+        const cell = U.pick(pool), z = libZone(), sz = z.width / g.puzzle.size, pe = a.el.getBoundingClientRect();
+        for (let i = 0; i < 3; i++) FX.ring({ x: pe.left + pe.width * 0.2, y: pe.top + pe.height * 0.4, color: "#ffe38a", r0: 8 + i * 4, r1: 110 + i * 40, dur: 0.6 + i * 0.12, width: 3 });
+        Sound.tone({ f: 1800, f2: 2600, d: 0.35, v: 0.07, type: "sawtooth", boss: true, vib: 40 });
+        const sq = mvSprite("mv-sq", SQ_ART), e = mvCenter(cell), from = { x: z.right + sz * 2.5, y: e.y }, T = 0.9; let t = 0, took = false, x = from.x;
+        sq.style.pointerEvents = "none"; sq.style.scale = "-1 1";
+        const tick = () => {
+            const dt = 1 / 60; t += dt;
+            if (t < T) { x = from.x + (e.x - from.x) * (t / T) * (t / T) * 0.4 + (e.x - from.x) * (t / T) * 0.6; }
+            else { if (!took) { took = true; sq.style.scale = "1 1"; const ch = g.letters[cell[0]][cell[1]]; if (ch && libTakeable(cell)) { Game.setLetters([[cell[0], cell[1], ""]]); sq.appendChild(U.el("div", { class: "mv-held up", text: ch })); FX.burst({ x: e.x, y: e.y, n: 10, colors: ["#d9b078", "#fff3c8"], shape: "circle", speed: [30, 140], gravity: 100, life: [0.3, 0.6], size: [3, 6] }); mvBeep(500, 700, 0.1, 0.05, "triangle"); } } x += sz * 7 * dt; }
+            mvPut(sq, x, e.y - sz * 0.15 + Math.abs(Math.sin(t * 16)) * -6, sz * 1.5, 0.69, 0, 1);
+            if (x > z.right + sz * 3.5 && took) { sq.remove(); return; }
+            if (t > 4) { sq.remove(); return; }
+            requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    }
+    // ---- 17.7 The Forgetful Squirrel
+    function mvForgetful(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, real = mvPick(looseLetters().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c]), armor ? 2 : 3);
+        if (real.length < 2) { f.me.forgetful = 0; return; }
+        const taken = mvSet(); real.forEach(c => taken.add(mvId(c)));
+        const decoys = mvPick(scopeAll().filter(c => !taken.has(mvId(c))), real.length === 3 ? 2 : 1);
+        const mounds = [...real.map(c => ({ cell: c, ch: g.letters[c[0]][c[1]], real: true, el: null, done: false })), ...decoys.map(c => ({ cell: c, ch: "", real: false, el: null, done: false }))].sort(() => Math.random() - 0.5);
+        Game.setLetters(real.map(([r, c]) => [r, c, ""]));
+        f.mounds = mvSet(); f.cones = f.cones || new Map();
+        let hint = false, clock = 0, left = mounds.length;
+        for (const m of mounds) {
+            f.mounds.add(mvId(m.cell)); m.el = mvSprite("mv-mound", MOUND_ART + `<i class="mv-peek">${SQ_ART}</i>`); m.el.style.opacity = "0";
+            mvTap(m.el, () => {
+                if (m.done) return; m.done = true; left--; f.mounds.delete(mvId(m.cell));
+                const p = mvCenter(m.cell), sz = mvCellSize();
+                m.el.classList.add("dug"); FX.burst({ x: p.x, y: p.y, n: 18, colors: ["#e7a13a", "#c9482a", "#e9b640", "#b8391f"], shape: "leaf", speed: [60, 260], gravity: 260, life: [0.6, 1.2], size: [5, 11] });
+                if (m.real) {
+                    Game.setLetters([[m.cell[0], m.cell[1], m.ch]]); FX.ring({ x: p.x, y: p.y, color: "#ffe38a", r0: 6, r1: sz * 1.1, dur: 0.5, width: 4 }); mvBeep(800, 1400, 0.2, 0.06, "triangle");
+                    FX.burst({ x: p.x, y: p.y, n: 12, colors: ["#fff6c8", "#ffe38a"], shape: "star", speed: [40, 160], gravity: -30, life: [0.5, 1], size: [3, 8] });
+                } else {
+                    floatText("Only a pinecone! It blocks a square", false); mvBeep(200, 120, 0.2, 0.06, "square");
+                    const spot = U.pick(scopeAll()), pc = mvSprite("mv-cone", PINECONE_ART); pc.style.pointerEvents = "none"; f.cones.set(mvId(spot), performance.now() + 4000);
+                    const e = mvCenter(spot); let q = 0; const fall = () => { q += 1 / 45; const k = Math.min(1, q); mvPut(pc, p.x + (e.x - p.x) * k, p.y + (e.y - p.y) * k - Math.sin(k * Math.PI) * sz * 1.6, sz * 0.62, 1.4, k * 420, 1); if (k < 1) requestAnimationFrame(fall); else { FX.shake(3, 150); mvBeep(160, 70, 0.15, 0.06, "triangle"); setTimeout(() => { f.cones.delete(mvId(spot)); mvFade(pc, 500); }, 3500); } }; requestAnimationFrame(fall);
+                }
+                setTimeout(() => m.el.remove(), 500);
+            });
+        }
+        Sound.tone({ f: 220, f2: 330, d: 0.5, v: 0.05, type: "triangle", boss: true });
+        mvRun(f, "forgetful", {
+            update(dt) {
+                clock += dt; const z = libZone(), sz = z.width / n;
+                if (!hint && clock > 0.8) { hint = true; floatText("It forgot where it buried them! Dig the mounds", true); }
+                for (const m of mounds) { if (m.done) continue; const p = mvCenter(m.cell); m.el.style.opacity = "1"; mvPut(m.el, p.x, p.y + sz * 0.04, sz * 0.98, 0.8, Math.sin(clock * 2 + m.cell[0]) * 1.2, 1); }
+                for (const [k, until] of [...f.cones]) if (performance.now() > until) f.cones.delete(k);
+                return left > 0;
+            },
+            clear() {
+                for (const m of mounds) if (!m.done) mvFade(m.el, 500);
+                f.mounds = null;
+            }
+        });
+    }
+    // ---- 17.9 Squirrel Stampede
+    function mvStampede(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, waves = armor ? 3 : big ? 5 : 4, T = 1.5 / (0.95 + k0 * 0.06), runners = [];
+        let clock = 0, spawned = 0, hint = false;
+        const pickRows = () => mvPick([...Array(n).keys()], armor ? 1 : 2);
+        const hitCell = (cell, dir) => {
+            if (!libTakeable(cell) || !g.letters[cell[0]][cell[1]]) return null;
+            const p = mvCenter(cell), ch = g.letters[cell[0]][cell[1]], roll = Math.random();
+            FX.burst({ x: p.x, y: p.y, n: 7, colors: ["#8a6a3a", "#5a4a2a", "#7d8a5a", "#9a7a4a"], shape: "rect", speed: [60, 220], gravity: 340, life: [0.4, 0.9], size: [2, 6] });
+            if (roll < 0.3) { mvFling(cell, ch, dir * 120 + (Math.random() - 0.5) * 120, -300 - Math.random() * 200, (Math.random() - 0.5) * 700, 1, 760); return [cell[0], cell[1], ""]; }
+            if (roll < 0.62) return [cell[0], cell[1], "?"];
+            return null;
+        };
+        const spawn = () => {
+            const rows = pickRows(); const dir = spawned % 2 ? -1 : 1; spawned++;
+            for (const row of rows) runners.push({ row, dir, el: mvSprite("mv-sq", SQ_ART), t: -Math.random() * 0.3, passed: new Set(), before: null });
+            Sound.tone({ f: 140, f2: 90, d: 0.7, v: 0.06, type: "sawtooth", boss: true, vib: 22 });
+        };
+        const sweepStep = (rn, x, z, sz) => {
+            const hits = [];
+            for (let c = 0; c < n; c++) {
+                const cell = [rn.row, c], p = mvCenter(cell);
+                if (rn.passed.has(c) || Math.abs(p.x - x) > sz * 0.7) continue;
+                rn.passed.add(c); const h = hitCell(cell, rn.dir); if (h) hits.push(h);
+            }
+            if (hits.length) {
+                const before = g.letters.map(r => [...r]), jumbled = hits.filter(h => h[2] === "?");
+                const wipes = hits.filter(h => h[2] === "");
+                if (wipes.length) Game.setLetters(wipes);
+                if (jumbled.length > 1) {                                    // swapped about among the squares it ran over
+                    const letters = jumbled.map(([r, c]) => g.letters[r][c]).filter(Boolean), shuffled = [...letters].sort(() => Math.random() - 0.5);
+                    Game.setLetters(jumbled.map(([r, c], i) => [r, c, shuffled[i % shuffled.length] || ""]));
+                } else if (jumbled.length === 1) { const [r, c] = jumbled[0]; Game.setLetters([[r, c, ""]]); }
+                Game.markBossChanges(before);
+            }
+        };
+        mvRun(f, "stampede", {
+            update(dt) {
+                clock += dt; const z = libZone(), sz = z.width / n;
+                if (!hint && clock > 0.4) { hint = true; floatText("Squirrel stampede! Finished words hold firm", true); }
+                if (spawned < waves && clock >= spawned * 1.25) spawn();
+                let live = 0;
+                for (const rn of runners) {
+                    if (rn.gone) continue; rn.t += dt; if (rn.t < 0) { rn.el.style.opacity = "0"; live++; continue; }
+                    const q = rn.t / T; live++;
+                    const span = z.width + sz * 5, x = rn.dir > 0 ? z.left - sz * 2.5 + span * q : z.right + sz * 2.5 - span * q, y = z.top + (rn.row + 0.5) * sz + Math.sin(rn.t * 18) * sz * -0.1;
+                    rn.el.style.opacity = "1"; rn.el.style.pointerEvents = "none"; rn.el.style.scale = rn.dir > 0 ? "1 1" : "-1 1";
+                    mvPut(rn.el, x, y - sz * 0.15, sz * 1.9, 0.69, Math.sin(rn.t * 18) * 3, 1);
+                    sweepStep(rn, x, z, sz);
+                    if (Math.random() < dt * 30) FX.burst({ x: x - rn.dir * sz * 0.5, y: y + sz * 0.35, n: 2, colors: ["#d9c9a0", "#b39a6a"], shape: "circle", speed: [20, 90], gravity: -10, life: [0.3, 0.7], size: [3, 8] });
+                    if (q >= 1) { rn.gone = true; mvFade(rn.el, 200); }
+                }
+                if (spawned >= waves && !live) return false;
+                return true;
+            },
+            clear() { for (const rn of runners) mvFade(rn.el, 300); }
+        });
+    }
+    // ---- 17.10 The Hollow Tree
+    const mvTreeSvg = () => {
+        const rnd = (a, b) => a + Math.random() * (b - a), leaves = [], boughs = [];
+        const tips = [[70, 120], [150, 60], [240, 50], [330, 70], [400, 130], [110, 190], [360, 200], [260, 130], [180, 140]];
+        tips.forEach(([x, y], i) => {
+            const sw = 11 - i * 0.7;
+            boughs.push(`<path class="th-bough" style="animation-delay:${(i * 0.18).toFixed(2)}s" pathLength="1" d="M235 410 C${235 + (x - 235) * 0.2} ${330 - i * 6} ${x + (x < 235 ? 30 : -30)} ${y + 90} ${x} ${y}" fill="none" stroke="url(#thB)" stroke-width="${sw.toFixed(1)}" stroke-linecap="round"/>`);
+            for (let k = 0; k < 16; k++) { const lx = x + rnd(-62, 62), ly = y + rnd(-50, 46), rot = rnd(0, 360), s = rnd(0.7, 1.35), col = ["#2f7d3a", "#3f9446", "#58ad4c", "#2a6b32", "#6fbd5a"][Math.floor(rnd(0, 5))];
+                leaves.push(`<path class="th-leaf" style="animation-delay:${(0.5 + i * 0.16 + k * 0.03).toFixed(2)}s" transform="translate(${lx.toFixed(0)} ${ly.toFixed(0)}) rotate(${rot.toFixed(0)}) scale(${s.toFixed(2)})" d="M0 -16 C13 -8 13 8 0 16 C-13 8 -13 -8 0 -16 Z" fill="${col}" stroke="#1b4a22" stroke-width="1.2"/>`); }
+        });
+        return `<svg viewBox="0 0 470 520" xmlns="http://www.w3.org/2000/svg"><defs>
+            <linearGradient id="thB" x1="0" x2="1"><stop offset="0" stop-color="#4a2c14"/><stop offset=".5" stop-color="#7d5128"/><stop offset="1" stop-color="#3a2210"/></linearGradient>
+            <radialGradient id="thK" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#050302"/><stop offset=".7" stop-color="#1a0e06"/><stop offset="1" stop-color="#3a2210"/></radialGradient></defs>
+            <path class="th-trunk" d="M178 520 C196 470 202 430 196 380 C192 350 200 322 222 306 H248 C270 322 278 350 274 380 C268 430 274 470 292 520 Z" fill="url(#thB)" stroke="#2a180a" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M206 500 C210 440 208 380 214 330 M236 510 C238 440 238 380 236 322 M266 500 C262 440 264 380 258 336" fill="none" stroke="#2a180a" stroke-width="2" opacity=".5"/>
+            ${boughs.join("")}${leaves.join("")}
+            <ellipse cx="236" cy="410" rx="26" ry="40" fill="url(#thK)" stroke="#2a180a" stroke-width="3"/><ellipse class="th-knot" cx="236" cy="410" rx="30" ry="44" fill="none" stroke="#ffcf6b" stroke-width="3" opacity=".7"/></svg>`;
+    };
+    function mvTreeScene(armor, big) {
+        return new Promise(resolve => {
+            const g = Game.state, n = g.puzzle.size, layer = U.el("div", { class: "results locked in th-layer" });
+            const cells = [];
+            for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) cells.push(g.puzzle.solution[r][c] === "." ? `<i class="blk"></i>` : `<i>${g.letters[r][c] || ""}</i>`);
+            const sqs = Array.from({ length: 5 }, (_, i) => `<div class="th-sq" data-i="${i}" style="--x:${(8 + (i * 17) % 70)}%;--d:${(0.6 + i * 0.37).toFixed(2)}s">${SQ_ART}</div>`).join("");
+            layer.innerHTML = `<div class="th-wall"></div><div class="th-glow"></div>
+                <div class="th-roots">${Array.from({ length: 9 }, (_, i) => `<svg style="left:${6 + i * 11}%;--s:${(2.4 + i * 0.3).toFixed(1)}s" viewBox="0 0 40 200"><path d="M20 0 C6 40 34 80 18 130 C10 160 24 176 16 200" fill="none" stroke="#3b2412" stroke-width="${6 + (i % 3) * 2}" stroke-linecap="round"/><path d="M20 0 C6 40 34 80 18 130 C10 160 24 176 16 200" fill="none" stroke="#6b4423" stroke-width="2" stroke-linecap="round" transform="translate(-1.5 0)"/></svg>`).join("")}</div>
+                <div class="th-mush">${Array.from({ length: 12 }, (_, i) => `<span style="left:${i * 10}%;--h:${14 + (i * 7) % 18}px;--c:${["#7ae0ff", "#b38cff", "#7affc0", "#ffb36b"][i % 4]};animation-delay:${(-i * 0.7).toFixed(1)}s"></span>`).join("")}</div>
+                <div class="th-floor"></div><div class="th-hero">${Hero.svg(heroLook(), "", { still: true })}</div>
+                <div class="th-table"><div class="th-board" style="--n:${n}">${cells.join("")}</div>${sqs}</div>
+                <canvas class="th-cv"></canvas><div class="th-hud"><b>Hollow Tree</b><span><i></i></span><em>Swipe the squirrels off your board</em><strong>0 of 5</strong></div><div class="th-cap"></div>`;
+            document.getElementById("overlay").appendChild(layer); Game.holdClock(true);
+            const cv = layer.querySelector(".th-cv"), ctx = cv.getContext("2d"), bar = layer.querySelector(".th-hud span i"), cnt = layer.querySelector(".th-hud strong"), cap = layer.querySelector(".th-cap");
+            const sqEls = [...layer.querySelectorAll(".th-sq")], gone = new Set(), LIMIT = armor ? 13 : big ? 8 : 10, motes = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), v: 0.02 + Math.random() * 0.05, ph: Math.random() * 6, c: ["#7ae0ff", "#ffe38a", "#b38cff"][Math.floor(Math.random() * 3)] }));
+            let t = 0, last = performance.now(), over = false, ptr = null;
+            const sweep = (x, y) => sqEls.forEach((el, i) => { if (gone.has(i)) return; const r = el.getBoundingClientRect(); if (x > r.left - 6 && x < r.right + 6 && y > r.top - 6 && y < r.bottom + 6) knock(i, x); });
+            const knock = (i, x) => {
+                gone.add(i); const el = sqEls[i], r = el.getBoundingClientRect(), dir = x < r.left + r.width / 2 ? 1 : -1;
+                el.style.setProperty("--fx", (dir * (260 + Math.random() * 160)) + "px"); el.style.setProperty("--fy", (-220 - Math.random() * 120) + "px"); el.style.setProperty("--fr", (dir * 600) + "deg"); el.classList.add("off");
+                cnt.textContent = gone.size + " of 5"; Sound.tone({ f: 500 + gone.size * 90, f2: 1200, d: 0.2, v: 0.06, type: "triangle", boss: true }); mvBeep(300, 120, 0.15, 0.05, "square");
+            };
+            layer.addEventListener("pointerdown", e => { ptr = true; sweep(e.clientX, e.clientY); });
+            layer.addEventListener("pointermove", e => { if (ptr || e.pointerType === "touch") sweep(e.clientX, e.clientY); });
+            const up = () => { ptr = false; };
+            addEventListener("pointerup", up);
+            const finish = win => {
+                if (over) return; over = true; cap.textContent = win ? "You got your board back" : "They nibbled your words"; cap.classList.add("on");
+                Sound.tone({ f: win ? 520 : 200, f2: win ? 1040 : 90, d: 0.7, v: 0.07, type: win ? "triangle" : "sawtooth", boss: true });
+                setTimeout(() => { layer.classList.add("out"); setTimeout(() => { removeEventListener("pointerup", up); layer.remove(); Game.holdClock(false); resolve(win); }, 700); }, 1300);
+            };
+            const loop = now => {
+                if (!layer.isConnected) return;
+                const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+                if (cv.width !== layer.clientWidth) { cv.width = layer.clientWidth; cv.height = layer.clientHeight; }
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                for (const m of motes) { m.y -= m.v * dt; if (m.y < 0) m.y = 1; const x = (m.x + Math.sin(t * 0.6 + m.ph) * 0.02) * cv.width, y = m.y * cv.height, a = 0.35 + 0.4 * Math.sin(t * 2 + m.ph); ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = m.c; ctx.shadowColor = m.c; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 6.283); ctx.fill(); }
+                ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+                if (!over) {
+                    const run = Math.max(0, t - 2.2), frac = Math.min(1, run / LIMIT); bar.style.width = (100 - frac * 100) + "%";
+                    if (t > 2.2 && !layer.classList.contains("go")) { layer.classList.add("go"); }
+                    if (gone.size >= 5) finish(true); else if (frac >= 1) finish(false);
+                }
+                requestAnimationFrame(loop);
+            };
+            Sound.tone({ f: 160, f2: 320, d: 1.2, v: 0.06, type: "sine", boss: true });
+            requestAnimationFrame(loop);
+        });
+    }
+    function mvTreeHole(f, armor, big) {
+        const n = Game.state.puzzle.size, board = document.getElementById("board"), tree = mvSprite("mv-tree", mvTreeSvg()), knot = mvSprite("mv-knot", "<i></i>");
+        let clock = 0, phase = "grow", hint = false, pt = 0, entered = false, won = false;
+        tree.style.pointerEvents = "none"; f.boardGone = "tree"; board.classList.add("mv-shaded");
+        mvTap(knot, () => { if (phase === "wait") { phase = "enter"; } });
+        Sound.tone({ f: 70, f2: 110, d: 2.4, v: 0.1, type: "sawtooth", boss: true, vib: 8 });
+        mvRun(f, "treehole", {
+            update(dt) {
+                clock += dt; pt += dt; const z = libZone(), sz = z.width / n, w = z.width * 1.25, h = w * 520 / 470;
+                mvPut(tree, z.left + z.width / 2, z.bottom - h / 2 + sz * 0.3, w, 520 / 470, 0, 1);
+                const kx = z.left + z.width / 2 + (236 - 235) / 470 * w, ky = z.bottom - h + (410 / 520) * h + sz * 0.3;
+                mvPut(knot, kx, ky, sz * 1.5, 1.4, 0, 1);
+                if (phase === "grow") { tree.classList.add("grow"); if (pt > 3) { phase = "wait"; pt = 0; knot.classList.add("ready"); floatText("A hollow tree grew over your board! Click the hole to go in", true); } }
+                else if (phase === "wait") { if (pt > 9) phase = "enter"; }
+                else if (phase === "enter" && !entered) {
+                    entered = true; knot.classList.remove("ready");
+                    mvTreeScene(armor, big).then(win => { phase = "leave"; pt = 0; tree.classList.add("wither"); board.classList.remove("mv-shaded"); f.boardGone = false;
+                        if (!win && fight === f && !f.over) {
+                            const before = Game.state.letters.map(r => [...r]), take = mvPick(looseLetters(), armor ? 3 : 6);
+                            Game.setLetters(take.map(([r, c]) => [r, c, ""])); Game.markBossChanges(before);
+                            mvBossWord(f); setTimeout(() => { if (fight === f && !f.over) mvBossWord(f); }, 700); floatText("The squirrels nibbled your words and fed the giant squirrel", false);
+                        } else floatText("The tree withers away", true); });
+                } else if (phase === "leave") { if (pt > 2.2) return false; }
+                return true;
+            },
+            clear() { board.classList.remove("mv-shaded"); f.boardGone = false; mvFade(tree, 600); mvFade(knot, 300); }
+        });
+    }
+    // Splinters: a splintered plank under the board, and wood chips when a word is torn out
+    function mvSplinterFx(f) {
+        const plank = mvSprite("mv-plank", PLANK_ART); plank.style.pointerEvents = "none"; f.plank = plank;
+        mvRun(f, "splinterfx", { update() { const z = libZone(); mvPut(plank, z.left + z.width / 2, z.bottom + mvCellSize() * 0.45, z.width * 0.92, 0.15, 0, 1); plank.classList.toggle("quiet", !(f.me.splinter > 0)); return f.me.splinter > 0; }, clear() { f.plank = null; mvFade(plank, 600); } });
+    }
+    function mvSplinterBurst() {
+        const z = libZone(); if (!z) return;
+        FX.burst({ x: z.left + z.width / 2, y: z.top + z.height / 2, n: 34, colors: ["#d9b078", "#a6702f", "#fff3c8", "#7a4a1c"], shape: "rect", speed: [80, 360], gravity: 520, life: [0.5, 1.1], size: [3, 10] });
+        FX.shake(7, 300); mvBeep(180, 60, 0.3, 0.09, "sawtooth");
+    }
+
+    // ---- Dunes: Chasing Spout, Burrow Line, Sandpit, Tremor ripples, Sand Roar, Shaky Ground
+    const SPOUT_ART = `<svg viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg"><defs>
+        <radialGradient id="spD" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f6dca0" stop-opacity=".8"/><stop offset="1" stop-color="#c99a52" stop-opacity="0"/></radialGradient>
+        <linearGradient id="spR" x1="0" x2="1"><stop offset="0" stop-color="#a87a3a"/><stop offset=".45" stop-color="#f2d594"/><stop offset="1" stop-color="#9a6c2e"/></linearGradient></defs>
+        <ellipse cx="50" cy="140" rx="44" ry="9" fill="url(#spD)"/>
+        ${Array.from({ length: 9 }, (_, i) => { const y = 132 - i * 14, rx = 10 + i * 4.6; return `<ellipse class="sp-r" style="animation-delay:${(-i * 0.13).toFixed(2)}s" cx="50" cy="${y}" rx="${rx.toFixed(1)}" ry="${(3.6 + i * 0.5).toFixed(1)}" fill="url(#spR)" fill-opacity="${(0.97 - i * 0.03).toFixed(2)}" stroke="#5a3a14" stroke-opacity=".85" stroke-width="1.4"/>`; }).join("")}
+        ${[[24, 20], [76, 38], [30, 60], [70, 84], [38, 108], [64, 124]].map(([x, y], i) => `<rect class="sp-d" style="animation-delay:${(-i * 0.3).toFixed(2)}s" x="${x}" y="${y}" width="${3 + i % 3}" height="${2 + i % 2}" rx="1" fill="#6a4a1c"/>`).join("")}</svg>`;
+    const WORM_ART = `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg"><defs>
+        <radialGradient id="wmB" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#e9c88a"/><stop offset=".7" stop-color="#b98745"/><stop offset="1" stop-color="#7a5224"/></radialGradient>
+        <radialGradient id="wmT" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2a0e08"/><stop offset=".8" stop-color="#5a1c10"/><stop offset="1" stop-color="#7a2a18"/></radialGradient></defs>
+        <ellipse cx="80" cy="150" rx="64" ry="9" fill="rgba(0,0,0,.3)"/>
+        <path d="M14 150 C10 92 34 34 80 30 C126 34 150 92 146 150 Z" fill="url(#wmB)" stroke="#5a3a14" stroke-width="3"/>
+        ${[48, 70, 92, 114, 134].map((y, i) => `<path d="M${22 - i * 2} ${y} Q80 ${y - 14} ${138 + i * 2} ${y}" fill="none" stroke="#6a4618" stroke-width="3" opacity=".6"/>`).join("")}
+        <ellipse cx="80" cy="64" rx="50" ry="34" fill="#8a5a22" stroke="#4a2e0c" stroke-width="3"/><ellipse cx="80" cy="64" rx="38" ry="25" fill="url(#wmT)" stroke="#2a0e08" stroke-width="2"/>
+        ${Array.from({ length: 18 }, (_, i) => { const a = i / 18 * 6.283, x = 80 + Math.cos(a) * 36, y = 64 + Math.sin(a) * 23.5, x2 = 80 + Math.cos(a) * 20, y2 = 64 + Math.sin(a) * 13; return `<path d="M${(x - Math.sin(a) * 3.2).toFixed(1)} ${(y + Math.cos(a) * 2.2).toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${(x + Math.sin(a) * 3.2).toFixed(1)} ${(y - Math.cos(a) * 2.2).toFixed(1)} Z" fill="#fff4d8" stroke="#6a4a2a" stroke-width=".7"/>`; }).join("")}
+        <ellipse cx="80" cy="64" rx="11" ry="7" fill="#12060a"/></svg>`;
+    const mvSandFx = (x, y, n = 18, up = 1) => FX.burst({ x, y, n, colors: ["#f2d594", "#d9b26a", "#b98745", "#8a6228"], shape: "circle", speed: [40, 260], gravity: up ? 260 : -20, life: [0.5, 1.3], size: [3, 9] });
+    // ---- 19.1 Chasing Spout
+    function mvSpout(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, el = mvSprite("mv-spout", SPOUT_ART), k0 = (f.th && f.th.k) || 0, HITS = 3, stepT = (armor ? 1.35 : 1) / (0.95 + k0 * 0.06);
+        let pos = [Math.floor(n / 2), n - 1], from = pos, to = pos, t = 0, clock = 0, hits = 0, hint = false, dead = false;
+        f.spoutAim = [g.row, g.col];
+        const valid = (r, c) => r >= 0 && c >= 0 && r < n && c < n && g.puzzle.solution[r][c] !== ".";
+        mvTap(el, () => {
+            if (dead) return; hits++; U.restart(el, "hurt"); const p = el.getBoundingClientRect();
+            mvSandFx(p.left + p.width / 2, p.top + p.height * 0.6, 14, 0); mvBeep(300 + hits * 120, 150, 0.12, 0.05, "triangle");
+            if (hits >= HITS) { dead = true; f.me.spout = 0; FX.ring({ x: p.left + p.width / 2, y: p.top + p.height * 0.6, color: "#f2d594", r0: 8, r1: 110, dur: 0.5, width: 5 }); mvSandFx(p.left + p.width / 2, p.top + p.height * 0.5, 36, 1); floatText("The spout fell apart", true); }
+        });
+        Sound.tone({ f: 200, f2: 480, d: 1.1, v: 0.06, type: "sawtooth", boss: true, vib: 12 });
+        mvRun(f, "spout", {
+            update(dt) {
+                clock += dt; if (dead) return false;
+                const z = libZone(), sz = z.width / n;
+                if (!hint && clock > 0.6) { hint = true; floatText("A sand spout chases the square you type in: click it three times", true); }
+                t += dt / stepT;
+                if (t >= 1) {
+                    t = 0; pos = to; from = pos;
+                    const aim = f.spoutAim || [g.row, g.col], dr = Math.sign(aim[0] - pos[0]), dc = Math.sign(aim[1] - pos[1]);
+                    let nx = pos;
+                    if (dr || dc) { const opts = []; if (dc && valid(pos[0], pos[1] + dc)) opts.push([pos[0], pos[1] + dc]); if (dr && valid(pos[0] + dr, pos[1])) opts.push([pos[0] + dr, pos[1]]); if (opts.length) nx = mvPick(opts, 1)[0]; }
+                    to = nx;
+                    if (to !== from) {
+                        const cell = to, ch = g.letters[cell[0]][cell[1]], p = mvCenter(cell);
+                        if (ch && libTakeable(cell)) { bossWipe([[cell[0], cell[1], ""]]); mvFling(cell, ch, (Math.random() - 0.5) * 480, -360 - Math.random() * 200, (Math.random() - 0.5) * 900, 1, 760); mvSandFx(p.x, p.y, 14, 1); mvBeep(220, 480, 0.15, 0.05, "sawtooth"); }
+                    }
+                }
+                const e = t * t * (3 - 2 * t), a = mvCenter(from), b = mvCenter(to), x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e;
+                mvPut(el, x, y - sz * 1.0, sz * 2.2, 1.5, Math.sin(clock * 3) * 2, 1);
+                if (Math.random() < dt * 22) mvSandFx(x + (Math.random() - 0.5) * sz * 0.8, y + sz * 0.1, 1, 0);
+                return true;
+            },
+            clear() { f.spoutAim = null; mvFade(el, 700); }
+        });
+    }
+    // ---- 19.2 Burrow Line
+    function mvBurrow(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, ridgeSpeed = (armor ? 3.4 : 4.4) * (0.95 + k0 * 0.06);
+        const loose = scopeAll(), inner = loose.filter(([r, c]) => r > 0 && c > 0 && r < n - 1 && c < n - 1), A = mvPick(inner.length ? inner : loose, 1)[0];
+        const horiz = Math.random() < 0.5, len = Math.min(n - 1, armor ? 3 : 5);
+        const dir = horiz ? (A[1] > n / 2 ? -1 : 1) : (A[0] > n / 2 ? -1 : 1);
+        const B = horiz ? [A[0], Math.max(0, Math.min(n - 1, A[1] + dir * len))] : [Math.max(0, Math.min(n - 1, A[0] + dir * len)), A[1]];
+        const path = []; { let [r, c] = A; while (r !== B[0] || c !== B[1]) { if (horiz) c += dir; else r += dir; path.push([r, c]); } }
+        const warn = mvSprite("mv-warn3", "<i></i>"), head = mvSprite("mv-wormhead", WORM_ART), ridge = mvSprite("mv-ridge", "<i></i><b></b>");
+        for (const e of [warn, head, ridge]) e.style.pointerEvents = "none";
+        head.style.opacity = "0"; ridge.style.opacity = "0";
+        let phase = "warn", pt = 0, idx = 0, scars = [];
+        const wipe3 = (cell, fling) => {
+            const hit = [], p = mvCenter(cell);
+            for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+                const r = cell[0] + dr, c = cell[1] + dc; if (r < 0 || c < 0 || r >= n || c >= n || g.puzzle.solution[r][c] === ".") continue;
+                if (libTakeable([r, c]) && g.letters[r][c]) { hit.push([r, c, ""]); if (fling) mvFling([r, c], g.letters[r][c], (c - cell[1]) * 200 + (Math.random() - 0.5) * 100, -280 - Math.random() * 160, (Math.random() - 0.5) * 700, 1, 760); }
+            }
+            if (hit.length) bossWipe(hit);
+            mvSandFx(p.x, p.y, 40, 1); FX.ring({ x: p.x, y: p.y, color: "#f2d594", r0: 10, r1: mvCellSize() * 2.4, dur: 0.6, width: 6 }); FX.shake(9, 400); mvBeep(90, 40, 0.5, 0.12, "sawtooth");
+        };
+        floatText("The worm is coming up from below", false); Sound.tone({ f: 60, f2: 90, d: 1.4, v: 0.08, type: "sawtooth", boss: true, vib: 14 });
+        mvRun(f, "burrowline", {
+            update(dt) {
+                pt += dt; const z = libZone(), sz = z.width / n, c0 = mvCenter(A);
+                mvPut(warn, c0.x, c0.y, sz * 3, 1, 0, 1);
+                if (phase === "warn") {
+                    warn.style.opacity = String(Math.min(1, pt / 0.6)); if (Math.random() < dt * 18) mvSandFx(c0.x + (Math.random() - 0.5) * sz * 2, c0.y + (Math.random() - 0.5) * sz * 2, 1, 0);
+                    if (pt > 1.5) { phase = "land"; pt = 0; head.style.opacity = "1"; wipe3(A, true); mvFade(warn, 400); }
+                } else if (phase === "land") {
+                    const q = Math.min(1, pt / 0.9), rise = q < 0.5 ? q / 0.5 : 1 - (q - 0.5) / 0.5;
+                    mvPut(head, c0.x, c0.y - sz * 0.2 * rise, sz * 3 * (0.5 + 0.5 * rise), 1, 0, 1); head.style.opacity = String(Math.min(1, rise * 1.6));
+                    if (pt > 0.9) { phase = "burrow"; pt = 0; idx = 0; ridge.style.opacity = "1"; mvFade(head, 300); }
+                } else if (phase === "burrow") {
+                    const prog = pt * ridgeSpeed, i = Math.min(path.length - 1, Math.floor(prog)), frac = Math.min(1, prog - i);
+                    const cur = path[i], prev = i ? path[i - 1] : A, a = mvCenter(prev), b = mvCenter(cur);
+                    const x = a.x + (b.x - a.x) * frac, y = a.y + (b.y - a.y) * frac;
+                    mvPut(ridge, x, y, sz * 1.5, 0.6, horiz ? (dir > 0 ? 0 : 180) : (dir > 0 ? 90 : -90), 1);
+                    for (let k = idx; k <= i; k++) {
+                        const cell = path[k], ch = g.letters[cell[0]][cell[1]], p = mvCenter(cell);
+                        if (ch && libTakeable(cell)) { bossWipe([[cell[0], cell[1], ""]]); mvFling(cell, ch, (Math.random() - 0.5) * 260, -240 - Math.random() * 120, (Math.random() - 0.5) * 600, 0.9, 720); mvBeep(200, 120, 0.1, 0.05, "sawtooth"); }
+                        const sc = mvSprite("mv-scar", "<i></i>"); sc.style.pointerEvents = "none"; mvPut(sc, p.x, p.y, sz * 0.95, 0.5, horiz ? 0 : 90, 1); scars.push(sc); setTimeout(() => mvFade(sc, 1400), 600);
+                        mvSandFx(p.x, p.y, 8, 1);
+                    }
+                    idx = i + 1;
+                    if (prog >= path.length) { phase = "exit"; pt = 0; mvFade(ridge, 250); }
+                } else if (phase === "exit") {
+                    if (pt < 0.05) {
+                        head.style.opacity = "1"; head.classList.remove("mv-gone"); const e = mvCenter(B); mvPut(head, e.x, e.y, sz * 3, 1, 0, 1); wipe3(B, true);
+                        const more = mvPick(looseLetters(), armor ? 3 : big ? 9 : 6);
+                        more.forEach(([r, c], i) => setTimeout(() => { if (fight !== f || f.over) return; const ch = g.letters[r][c]; if (ch && libTakeable([r, c])) { bossWipe([[r, c, ""]]); mvFling([r, c], ch, (Math.random() - 0.5) * 520, -520 - Math.random() * 240, (Math.random() - 0.5) * 900, 1.2, 760); mvSandFx(mvCenter([r, c]).x, mvCenter([r, c]).y, 8, 1); } }, 250 + i * 110));
+                        floatText("It surfaces and throws sand over the board", false);
+                    }
+                    if (pt > 1.3) { mvFade(head, 600); }
+                    if (pt > 2.4) return false;
+                }
+                return true;
+            },
+            clear() { for (const e of [warn, head, ridge, ...scars]) mvFade(e, 500); }
+        });
+    }
+    // ---- 19.4 Sandpit
+    function mvSandpit(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, G = (armor ? 11 : big ? 6.5 : 8.5) / (0.95 + k0 * 0.07), HITS = 5;
+        const all0 = scopeAll(), inner0 = all0.filter(([r, c]) => r > 0 && c > 0 && r < n - 1 && c < n - 1), center = mvPick(inner0.length ? inner0 : all0, 1)[0];
+        const pit = mvSprite("mv-pit", `<i class="pit-rim"></i><i class="pit-in"></i><i class="pit-spin"></i><b class="pit-click"></b>`);
+        let clock = 0, hits = 0, shrink = 0, hint = false, closing = false; f.pitCells = mvSet();
+        mvTap(pit, () => { if (closing) return; hits++; U.restart(pit, "hurt"); const c = mvCenter(center); mvSandFx(c.x, c.y, 10, 1); mvBeep(260 + hits * 90, 140, 0.12, 0.05, "triangle"); if (hits >= HITS) { closing = true; floatText("You filled the pit", true); } });
+        Sound.tone({ f: 55, f2: 40, d: 1.8, v: 0.1, type: "sawtooth", boss: true, vib: 9 });
+        mvRun(f, "sandpit", {
+            update(dt) {
+                clock += dt; const z = libZone(), sz = z.width / n, c0 = mvCenter(center);
+                if (!hint && clock > 0.8) { hint = true; floatText("A sandpit opens and grows: click it five times to fill it", true); }
+                const grow = Math.min(1, clock / G), r = closing ? Math.max(0, (sz * (0.5 + 2.1 * grow)) * (1 - shrink)) : sz * (0.5 + 2.1 * grow);
+                if (closing) { shrink += dt / 1.1; if (shrink >= 1) { f.pitCells = null; return false; } }
+                mvPut(pit, c0.x, c0.y, r * 2.2, 1, 0, 1);
+                if (!closing) {
+                    for (const [rr, cc] of scopeAll()) {
+                        const p = mvCenter([rr, cc]); if (Math.hypot(p.x - c0.x, p.y - c0.y) > r - sz * 0.15) continue;
+                        const id = mvId([rr, cc]); if (f.pitCells.has(id)) continue; f.pitCells.add(id);
+                        const ch = g.letters[rr][cc]; if (ch && libTakeable([rr, cc])) { Game.setLetters([[rr, cc, ""]]); mvSandFx(p.x, p.y, 8, 0); mvBeep(150, 70, 0.1, 0.05, "sawtooth"); }
+                    }
+                } else f.pitCells.clear();
+                if (Math.random() < dt * 14) mvSandFx(c0.x + (Math.random() - 0.5) * r * 1.6, c0.y + (Math.random() - 0.5) * r * 1.6, 1, 0);
+                if (clock > G + 3.5) closing = true;
+                return true;
+            },
+            clear() { f.pitCells = null; mvFade(pit, 600); }
+        });
+    }
+    // ---- 19.5 Tremor Sense: every quick letter sends a ripple; three ripples and it breaches
+    function mvTremorTap(f, row, col) {
+        const t = f.trem; if (!t) return;
+        const now = performance.now();
+        if (t.last && now - t.last < 1000) t.v++; else t.v = 0;
+        t.last = now;
+        if (t.v <= 0) return;
+        const p = mvCenter([row, col]), sz = mvCellSize();
+        for (let i = 0; i < 3; i++) {
+            const r = mvSprite("mv-ripple", `<svg viewBox="0 0 100 60"><ellipse cx="50" cy="30" rx="46" ry="24" fill="none" stroke="#f2d594" stroke-width="3"/><ellipse cx="50" cy="30" rx="36" ry="18" fill="none" stroke="#b98745" stroke-width="1.5" stroke-dasharray="6 6"/></svg>`);
+            r.style.pointerEvents = "none"; r.style.setProperty("--d", (i * 0.16) + "s"); mvPut(r, p.x, p.y + sz * 0.15, sz * 3.4, 0.6, 0, 1); setTimeout(() => r.remove(), 1500);
+        }
+        mvSandFx(p.x, p.y, 16, 1); mvBeep(80 + t.v * 20, 50, 0.3, 0.08, "triangle"); FX.shake(2 + t.v * 2, 200);
+        if (t.v >= t.max) { t.v = 0; setTimeout(() => { if (fightOn()) breach(f); }, 120); }
+    }
+    // ---- 19.9 Sand Roar
+    function mvSandRoar(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, count = armor ? 2 : 3, nCols = [...Array(n).keys()];
+        const cols = mvPick(nCols.map(c => [c, scopeAll().filter(([r, c2]) => c2 === c && g.letters[r][c2]).length + Math.random()]).sort((a, b) => b[1] - a[1]).slice(0, Math.min(n, count + 2)).map(([c]) => c), count).sort((a, b) => a - b);
+        const els = cols.map(() => mvSprite("mv-sandcol", "<i></i>")); for (const e of els) { e.style.pointerEvents = "none"; e.style.opacity = "0"; }
+        let phase = "roar", pt = 0, thrown = 0; f.sandcols = null;
+        FX.shake(10, 900); mvFlash(0.12, 500);
+        Sound.tone({ f: 90, f2: 36, d: 1.6, v: 0.15, type: "sawtooth", boss: true, vib: 22 }); floatText("The Sandworm roars!", false);
+        mvRun(f, "sandroar", {
+            update(dt) {
+                pt += dt; const z = libZone(), sz = z.width / n;
+                if (phase === "roar") {
+                    FX.burst({ x: z.left + Math.random() * z.width, y: z.bottom + sz * 0.3, n: 4, colors: ["#f2d594", "#d9b26a", "#b98745"], shape: "circle", speed: [200, 520], gravity: 220, life: [0.8, 1.6], size: [4, 12] });
+                    if (pt > thrown * 0.17 + 0.3 && thrown < (armor ? 4 : big ? 12 : 8)) {
+                        thrown++; const pool = looseLetters(); if (pool.length) { const [r, c] = mvPick(pool, 1)[0], ch = g.letters[r][c]; bossWipe([[r, c, ""]]); mvFling([r, c], ch, (Math.random() - 0.5) * 420, -560 - Math.random() * 260, (Math.random() - 0.5) * 900, 1.3, 760); mvSandFx(mvCenter([r, c]).x, mvCenter([r, c]).y, 8, 1); }
+                    }
+                    if (pt > 2.2) {
+                        phase = "drop"; pt = 0; f.sandcols = new Set(cols); mvBeep(70, 35, 0.6, 0.12, "sawtooth"); FX.shake(8, 500);
+                        const hit = []; for (const c of cols) for (let r = 0; r < n; r++) if (g.puzzle.solution[r][c] !== "." && g.letters[r][c] && libTakeable([r, c])) { hit.push([r, c, ""]); mvFling([r, c], g.letters[r][c], (Math.random() - 0.5) * 200, -180, (Math.random() - 0.5) * 500, 0.8, 760); }
+                        if (hit.length) bossWipe(hit);
+                    }
+                } else if (phase === "drop") {
+                    const fall = Math.min(1, pt / 0.7);
+                    cols.forEach((c, i) => { const x = z.left + (c + 0.5) * sz; mvPut(els[i], x, z.top + z.height / 2 - (1 - fall) * z.height * 0.6, sz * 0.96, z.height / (sz * 0.96), 0, 1); els[i].style.opacity = String(Math.min(1, fall * 1.4)); if (Math.random() < dt * 16) mvSandFx(x + (Math.random() - 0.5) * sz, z.top + Math.random() * z.height, 1, 0); });
+                    if (pt > 10.7) { phase = "drain"; pt = 0; f.sandcols = null; cols.forEach((c, i) => { els[i].classList.add("drain"); }); }
+                } else if (phase === "drain") { if (pt > 1.4) return false; }
+                return true;
+            },
+            clear() { f.sandcols = null; for (const e of els) mvFade(e, 500); }
+        });
+    }
+    // ---- 19.10 Shaky Ground
+    function mvShaky(f, armor, big) {
+        const g = Game.state, board = document.getElementById("board"), k0 = (f.th && f.th.k) || 0, gap = (armor ? 1.9 : big ? 1.0 : 1.4) / (0.95 + k0 * 0.07);
+        let clock = 0, next = 1.2, hint = false; board.classList.add("mv-quake");
+        Sound.tone({ f: 55, f2: 70, d: 2.4, v: 0.12, type: "sawtooth", boss: true, vib: 18 });
+        mvRun(f, "shaky", {
+            update(dt) {
+                clock += dt; const z = libZone(), sz = z.width / g.puzzle.size;
+                if (!hint && clock > 0.6) { hint = true; floatText("The ground shakes: your cursor keeps slipping away", true); }
+                if (Math.random() < dt * 9) FX.burst({ x: z.left + Math.random() * z.width, y: z.top + z.height * (0.4 + Math.random() * 0.6), n: 2, colors: ["#f2d594", "#d9b26a", "#b98745"], shape: "circle", speed: [10, 70], gravity: -60, life: [0.8, 1.6], size: [4, 11] });
+                if (clock >= next) {
+                    next = clock + gap * (0.8 + Math.random() * 0.5);
+                    const opts = []; for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const r = g.row + dr, c = g.col + dc; if (r >= 0 && c >= 0 && r < g.puzzle.size && c < g.puzzle.size && g.puzzle.solution[r][c] !== ".") opts.push([r, c]); }
+                    if (Math.random() < 0.55 && opts.length) { const [r, c] = mvPick(opts, 1)[0]; g.row = r; g.col = c; }
+                    else { const es = [...g.puzzle.across, ...g.puzzle.down].filter(e => Game.cellsOf(e).some(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c])); if (es.length) Game.selectEntry(mvPick(es, 1)[0]); }
+                    Game.render(); FX.shake(3, 160); mvBeep(90, 60, 0.2, 0.06, "triangle");
+                    const p = mvCenter([g.row, g.col]); mvSandFx(p.x, p.y, 6, 1);
+                }
+                return true;
+            },
+            clear() { board.classList.remove("mv-quake"); }
+        });
+    }
+
+    // ---- Atlantis: Sunken Anchor, Siren Song, Water Ball, Cross Current, the storm's lightning
+    const ANCHOR_ART = `<svg viewBox="0 0 100 132" xmlns="http://www.w3.org/2000/svg"><defs>
+        <linearGradient id="anM" x1="0" x2="1"><stop offset="0" stop-color="#e6edf5"/><stop offset=".35" stop-color="#a3b0c2"/><stop offset=".75" stop-color="#5a6a7e"/><stop offset="1" stop-color="#2f3b4b"/></linearGradient>
+        <radialGradient id="anG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9fd8ff" stop-opacity=".85"/><stop offset="1" stop-color="#9fd8ff" stop-opacity="0"/></radialGradient></defs>
+        <ellipse class="an-glow" cx="50" cy="70" rx="62" ry="66" fill="url(#anG)"/>
+        <ellipse cx="50" cy="126" rx="34" ry="4" fill="rgba(0,0,0,.3)"/>
+        <circle cx="50" cy="13" r="9.5" fill="none" stroke="#1d2733" stroke-width="8"/><circle cx="50" cy="13" r="9.5" fill="none" stroke="url(#anM)" stroke-width="5.4"/>
+        <rect x="44.5" y="21" width="11" height="84" rx="4.5" fill="url(#anM)" stroke="#1d2733" stroke-width="2.4"/>
+        <rect x="22" y="31" width="56" height="9" rx="4.5" fill="url(#anM)" stroke="#1d2733" stroke-width="2.4"/><circle cx="20" cy="35.5" r="5.4" fill="url(#anM)" stroke="#1d2733" stroke-width="2.2"/><circle cx="80" cy="35.5" r="5.4" fill="url(#anM)" stroke="#1d2733" stroke-width="2.2"/>
+        <path d="M50 118 C19 118 6 96 8 76 L22 84 C25 99 35 104 50 104 C65 104 75 99 78 84 L92 76 C94 96 81 118 50 118 Z" fill="url(#anM)" stroke="#1d2733" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M2 80 L15 63 L27 86 Z" fill="url(#anM)" stroke="#1d2733" stroke-width="2.4" stroke-linejoin="round"/><path d="M98 80 L85 63 L73 86 Z" fill="url(#anM)" stroke="#1d2733" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M47 24 V100" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/><path d="M26 34 H72" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M14 82 C20 100 34 108 50 108" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>
+        ${[[46, 50, 3.4], [54, 74, 2.6], [30, 92, 3], [70, 94, 2.4], [50, 62, 2.2], [14, 74, 2.6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#7a8f6a" opacity=".75"/><circle cx="${x - 0.8}" cy="${y - 0.8}" r="${r * 0.4}" fill="#b6c7a0"/>`).join("")}
+        <path d="M52 40 L52 98 M56 52 L56 70" stroke="#8a4f2a" stroke-opacity=".35" stroke-width="2.4"/></svg>`;
+    const CHAIN_ART = `<svg width="100%" height="100%" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs>
+        <pattern id="chP" width="22" height="30" patternUnits="userSpaceOnUse"><rect x="3" y="2" width="16" height="13" rx="6.5" fill="none" stroke="#1d2733" stroke-width="6.4"/><rect x="3" y="2" width="16" height="13" rx="6.5" fill="none" stroke="#9aa8ba" stroke-width="3.6"/><rect x="7" y="14" width="8" height="15" rx="4" fill="none" stroke="#1d2733" stroke-width="6"/><rect x="7" y="14" width="8" height="15" rx="4" fill="none" stroke="#6f7f93" stroke-width="3.2"/><path d="M6 6 H10" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-linecap="round"/></pattern></defs>
+        <rect width="100%" height="100%" fill="url(#chP)"/></svg>`;
+    const SIREN_ART = `<svg viewBox="0 0 110 130" xmlns="http://www.w3.org/2000/svg"><defs>
+        <linearGradient id="siT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe6cc"/><stop offset=".6" stop-color="#2fae9a"/><stop offset="1" stop-color="#17697a"/></linearGradient>
+        <linearGradient id="siH" x1="0" x2="1"><stop offset="0" stop-color="#c25fe0"/><stop offset="1" stop-color="#6b2a9c"/></linearGradient>
+        <linearGradient id="siR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b8ea3"/><stop offset="1" stop-color="#34475c"/></linearGradient></defs>
+        <path d="M6 126 C10 100 34 90 60 92 C86 94 102 104 104 126 Z" fill="url(#siR)" stroke="#14202e" stroke-width="3"/>
+        <path d="M24 104 C40 98 66 98 84 106" fill="none" stroke="#9fb4c8" stroke-opacity=".5" stroke-width="2"/>
+        <g class="si-tail"><path d="M48 70 C36 84 38 98 56 104 C74 108 90 98 96 84 C100 72 92 66 88 72 C94 80 86 92 70 94 C56 94 52 86 58 74 Z" fill="url(#siT)" stroke="#0e3340" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M92 78 C106 70 112 82 104 94 C100 88 96 86 90 88 Z" fill="#35c0aa" stroke="#0e3340" stroke-width="2.6" stroke-linejoin="round"/>
+        ${[[56, 90], [66, 94], [76, 90], [48, 82], [60, 80]].map(([x, y]) => `<path d="M${x - 5} ${y} q5 -6 10 0" fill="none" stroke="#bff5e8" stroke-opacity=".7" stroke-width="1.6"/>`).join("")}</g>
+        <path d="M40 66 C42 54 58 52 60 64 L58 82 C54 86 44 84 40 76 Z" fill="#cdf4ea" stroke="#0e3340" stroke-width="3"/>
+        <path d="M30 40 C28 22 46 12 60 18 C74 24 74 44 68 62 C60 58 56 48 56 38 C50 34 40 34 30 40 Z" fill="url(#siH)" stroke="#2b1236" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M34 40 C26 54 30 70 40 76 C38 64 40 52 46 44 Z" fill="url(#siH)" stroke="#2b1236" stroke-width="2.6" stroke-linejoin="round"/>
+        <circle cx="48" cy="34" r="14" fill="#d7f7ee" stroke="#0e3340" stroke-width="3"/>
+        <path d="M36 30 C40 20 58 20 62 30 C54 25 44 25 36 30 Z" fill="url(#siH)"/>
+        <path d="M42 34 h5 M53 34 h4" stroke="#0e3340" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="49" cy="43" rx="3.4" ry="4.4" fill="#5a1a3a"/>
+        <path d="M50 70 q14 4 22 -4" fill="none" stroke="#0e3340" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+    const WBALL_ART = `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs>
+        <radialGradient id="wbB" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#e8fbff" stop-opacity=".95"/><stop offset=".25" stop-color="#7fd4ff" stop-opacity=".85"/><stop offset=".7" stop-color="#1d78c8" stop-opacity=".92"/><stop offset="1" stop-color="#0a3a78"/></radialGradient>
+        <radialGradient id="wbG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7fd4ff" stop-opacity=".6"/><stop offset="1" stop-color="#7fd4ff" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="60" cy="60" r="60" fill="url(#wbG)"/>
+        <circle class="wb-core" cx="60" cy="60" r="40" fill="url(#wbB)" stroke="#d8f6ff" stroke-opacity=".7" stroke-width="2"/>
+        <g class="wb-swirl" fill="none" stroke-linecap="round"><path d="M36 62 C40 44 70 40 82 54" stroke="#e8fbff" stroke-opacity=".7" stroke-width="3"/><path d="M42 78 C56 90 82 82 84 64" stroke="#bdeeff" stroke-opacity=".55" stroke-width="2.4"/><path d="M50 56 C58 50 68 56 66 64" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></g>
+        <ellipse cx="46" cy="42" rx="11" ry="6" transform="rotate(-30 46 42)" fill="#fff" fill-opacity=".75"/><circle cx="72" cy="78" r="3.2" fill="#fff" fill-opacity=".55"/></svg>`;
+    const ZAP_ART = (pts, w, h) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg" overflow="visible"><polyline points="${pts}" fill="none" stroke="#7fd4ff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/><polyline points="${pts}" fill="none" stroke="#e8fbff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+    const mvWater = (x, y, n = 18, up = 1) => FX.burst({ x, y, n, colors: ["#e8fbff", "#7fd4ff", "#2f9ae0", "#bdeeff"], shape: "circle", speed: [60, 340], gravity: up ? 420 : 40, life: [0.5, 1.2], size: [3, 9] });
+    const mvTile = (letter, w) => { const el = mvSprite("mv-gt", `<b>${letter}</b>`); el.style.pointerEvents = "none"; return el; };
+    // a letter tile that slides from one point to another and is then either removed or left
+    function mvSlideTile(letter, a, b, ms, shrink, keep = false) {
+        const sz = mvCellSize(), el = mvTile(letter, sz);
+        mvPut(el, a.x, a.y, sz * 0.9, 1, 0, 1);
+        requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add("slide"); el.style.transitionDuration = ms + "ms"; mvPut(el, b.x, b.y, sz * 0.9, 1, shrink ? 540 : 0, shrink ? 0.1 : 1); }));
+        if (!keep) setTimeout(() => mvFade(el, 260), ms);
+        return el;
+    }
+    // ---- 18.2 Sunken Anchor
+    function mvAnchor(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, wait = (armor ? 7 : big ? 4 : 5.2) / (0.95 + k0 * 0.05);
+        const inner = [...Array(Math.max(1, n - 2)).keys()].map(i => i + 1), col = mvPick(inner, 1)[0], row = Math.max(1, Math.min(n - 2, Math.floor(n / 2) + Math.floor(Math.random() * 3) - 1));
+        const chain = mvSprite("mv-chain", CHAIN_ART), anchor = mvSprite("mv-anchor", ANCHOR_ART), zone = mvSprite("mv-magzone", "<i></i>");
+        zone.style.pointerEvents = "none"; zone.style.opacity = "0";
+        let phase = "drop", pt = 0, hits = 0, hint = false, tiles = [], hoist = 0, broken = false;
+        const hitIt = () => {
+            if (phase !== "wait" && phase !== "drop") return; hits++; const p = mvCenter([row, col]);
+            U.restart(anchor, "hurt"); U.restart(chain, "hurt"); mvBeep(520 + hits * 140, 300, 0.12, 0.06, "square");
+            FX.burst({ x: p.x, y: p.y - mvCellSize(), n: 12, colors: ["#e6edf5", "#9aa8ba", "#ffd95a"], shape: "rect", speed: [80, 300], gravity: 520, life: [0.4, 0.9], size: [2, 6] });
+            if (hits >= 3) { broken = true; phase = "fall"; pt = 0; f.me.anchor = 0; floatText("The chain snapped", true); Sound.tone({ f: 200, f2: 60, d: 0.5, v: 0.1, type: "sawtooth", boss: true }); }
+        };
+        mvTap(chain, hitIt); mvTap(anchor, hitIt);
+        Sound.tone({ f: 120, f2: 70, d: 0.7, v: 0.08, type: "sawtooth", boss: true });
+        mvRun(f, "anchor", {
+            update(dt) {
+                pt += dt; const z = libZone(), sz = z.width / n, c0 = mvCenter([row, col]), aw = sz * 1.5, ah = aw * 1.32;
+                let ay = c0.y;
+                if (phase === "drop") {
+                    const q = Math.min(1, pt / 0.85), e = 1 - Math.pow(1 - q, 3), bounce = q > 0.85 ? Math.sin((q - 0.85) / 0.15 * Math.PI) * sz * 0.1 : 0;
+                    ay = -ah + (c0.y + ah) * e - bounce;
+                    if (pt >= 0.85) { phase = "wait"; pt = 0; FX.ring({ x: c0.x, y: c0.y, color: "#9fd8ff", r0: 8, r1: sz * 1.6, dur: 0.5, width: 5 }); FX.shake(5, 260); mvBeep(90, 50, 0.3, 0.1, "sawtooth"); }
+                } else if (phase === "wait") {
+                    ay = c0.y + Math.sin(pt * 3.4) * sz * 0.03;
+                    if (!hint && pt > 0.5) { hint = true; floatText("An anchor is dragging the board: break its chain with 3 clicks", true); }
+                    const q = pt / wait; anchor.style.filter = `drop-shadow(0 0 ${Math.round(4 + q * 18)}px rgba(120, 200, 255, ${(0.3 + q * 0.6).toFixed(2)}))`;
+                    if (q > 0.55 && Math.random() < dt * 14) { const side = Math.random() < 0.5 ? -1 : 1; FX.burst({ x: c0.x + side * sz * (0.6 + Math.random() * 1.4), y: c0.y + (Math.random() - 0.5) * sz * 2, n: 1, colors: ["#bdeeff", "#7fd4ff"], shape: "star", speed: [20, 80], gravity: 0, life: [0.2, 0.4], size: [2, 4] }); }
+                    if (pt >= wait) {
+                        phase = "pull"; pt = 0; anchor.style.pointerEvents = "none"; chain.style.pointerEvents = "none"; zone.style.opacity = "1";
+                        const cols = armor ? [col] : [col - 1, col, col + 1], taken = [];
+                        for (const c of cols) for (let r = 0; r < n; r++) { if (g.puzzle.solution[r][c] === "." || !g.letters[r][c] || !libTakeable([r, c])) continue; taken.push([r, c, g.letters[r][c]]); }
+                        if (taken.length) bossWipe(taken.map(([r, c]) => [r, c, ""]));
+                        taken.forEach(([r, c, ch], i) => {
+                            const a = mvCenter([r, c]), yy = Math.max(sz * 0.4, c0.y - sz * 0.6 - (i % 6) * sz * 0.55), sideOff = (i % 2 ? 1 : -1) * sz * 0.46;
+                            const t = mvSlideTile(ch, a, { x: c0.x + sideOff, y: yy }, 650 + i * 40, false, true); t.style.transitionTimingFunction = "cubic-bezier(.5,0,.2,1)"; tiles.push([t, sideOff, yy]);
+                            setTimeout(() => FX.burst({ x: a.x, y: a.y, n: 5, colors: ["#bdeeff", "#7fd4ff"], shape: "star", speed: [60, 180], gravity: 0, life: [0.3, 0.6], size: [2, 5] }), i * 20);
+                        });
+                        f.anchorTaken = taken.length; mvBeep(340, 1200, 0.9, 0.08, "sawtooth"); FX.shake(7, 700); mvFlash(0.1, 500);
+                        floatText("The anchor turned magnetic and pulled your letters up the chain", false);
+                    }
+                } else if (phase === "pull") {
+                    ay = c0.y; const q = Math.min(1, pt / 1.1);
+                    anchor.style.filter = "drop-shadow(0 0 22px rgba(160, 220, 255, 1))";
+                    if (pt > 1.2) { phase = "hoist"; pt = 0; mvBeep(200, 90, 0.8, 0.08, "triangle"); }
+                } else if (phase === "hoist") {
+                    hoist += dt * (z.height * 0.9) * (0.4 + Math.min(1.2, pt * 1.4)); ay = c0.y - hoist;
+                    if (pt > 0.15 && Math.random() < dt * 16) FX.burst({ x: c0.x, y: ay + ah * 0.4, n: 2, colors: ["#bdeeff"], shape: "circle", speed: [10, 60], gravity: 200, life: [0.4, 0.8], size: [2, 4] });
+                    if (ay < -ah * 1.2 - tiles.length * sz * 0.3) { const k = f.anchorTaken || 0; if (k) bossGain(Math.max(1, Math.ceil(k / 3))); return false; }
+                } else if (phase === "fall") {
+                    ay = c0.y + pt * pt * z.height * 1.6; anchor.style.opacity = String(Math.max(0, 1 - pt * 1.6)); chain.style.opacity = String(Math.max(0, 1 - pt * 2.4));
+                    if (pt > 0.9) return false;
+                }
+                mvPut(anchor, c0.x, ay, aw, 1.32, phase === "fall" ? pt * 140 : Math.sin(pt * 2.6) * 2, 1);
+                const chainTop = phase === "hoist" ? Math.max(-z.height, -hoist * 0.0) : 0;
+                mvBox(chain, c0.x - sz * 0.13, chainTop, sz * 0.26, Math.max(0, ay - ah * 0.34 - chainTop));
+                if (phase === "pull" || phase === "hoist") { for (const [t, off, yy] of tiles) { if (phase === "hoist") { t.classList.remove("slide"); mvPut(t, c0.x + off, yy - hoist, sz * 0.9, 1, off > 0 ? 6 : -6, 1); } } }
+                if (phase === "pull" || phase === "wait") mvBox(zone, c0.x - sz * (armor ? 0.5 : 1.5), z.top, sz * (armor ? 1 : 3), z.height);
+                return true;
+            },
+            clear() { for (const e of [chain, anchor, zone]) mvFade(e, 500); for (const [t] of tiles) mvFade(t, 400); f.anchorTaken = 0; }
+        });
+    }
+    // ---- 18.9 Siren Song: the sirens sing your highlight away, then draw your cursor to the rocks
+    function mvSirens(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, pull = (armor ? 1.15 : big ? 0.62 : 0.85) / (0.95 + k0 * 0.06);
+        const mk = side => { const el = mvSprite("mv-siren", SIREN_ART); if (side < 0) el.style.scale = "-1 1"; return el; };
+        const sirens = [mk(-1), mk(1)], notes = [];
+        let phase = "call", pt = 0, hop = 0, step = 0, hint = false, side = 1, reached = false, total = 0;
+        const cursorTo = (r, c) => { g.row = r; g.col = c; Game.render(); };
+        const edgeCol = s => { const cols = s < 0 ? [...Array(n).keys()] : [...Array(n).keys()].reverse(); return cols.find(c => g.puzzle.solution[g.row][c] !== "."); };
+        const note = (x, y, tx, ty) => { const el = mvSprite("mv-note", "<b>" + mvPick(["♪", "♫", "♬"], 1)[0] + "</b>"); el.style.pointerEvents = "none"; mvPut(el, x, y, 26, 1, 0, 1); requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add("slide"); el.style.transitionDuration = "900ms"; mvPut(el, tx, ty, 26, 1, 24, 0.6); })); setTimeout(() => mvFade(el, 260), 900); notes.push(el); };
+        const silence = () => { phase = "done"; pt = 0; f.me.sirens = 0; floatText("The sirens fell silent", true); mvBeep(900, 500, 0.4, 0.06, "sine"); for (const s of sirens) mvFade(s, 800); };
+        for (const s of sirens) mvTap(s, () => { if (phase === "done") return; if (reached) silence(); else { U.restart(s, "hurt"); floatText("Let her draw you to the rocks, then click her", false); } });
+        Sound.tone({ f: 660, f2: 990, d: 1.2, v: 0.07, type: "sine", boss: true, vib: 6 });
+        mvRun(f, "sirens", {
+            update(dt) {
+                pt += dt; total += dt; const z = libZone(), sz = z.width / n;
+                sirens.forEach((s, i) => { const sx = i === 0 ? z.left - sz * 0.85 : z.right + sz * 0.85, sy = z.top + z.height * 0.55 + Math.sin(total * 1.6 + i) * 5; mvPut(s, sx, sy, sz * 2, 1.18, Math.sin(total * 1.4 + i * 2) * 3, 1); s.classList.toggle("sings", phase !== "done"); });
+                if (phase === "call") {
+                    if (!hint && pt > 0.3) { hint = true; floatText("The sirens sing: your highlight keeps being called away", true); }
+                    hop += dt;
+                    if (hop >= 1.15) {
+                        hop = 0; const here = currentMyEntry(), others = seaWords().filter(e => e !== here && Game.cellsOf(e).some(unsolved));
+                        if (others.length) { const e = mvPick(others, 1)[0]; Game.selectEntry(e); const p = mvCenter(Game.cellsOf(e)[0]), s0 = sirens[Math.random() < 0.5 ? 0 : 1].getBoundingClientRect(); note(s0.left + s0.width / 2, s0.top + s0.height * 0.2, p.x, p.y); mvBeep(660 + Math.random() * 300, 880, 0.3, 0.05, "sine"); }
+                    }
+                    if (pt > 3.6) { phase = "pull"; pt = 0; side = g.col < n / 2 ? -1 : 1; floatText("They're drawing your cursor to the rocks", false); }
+                } else if (phase === "pull") {
+                    step += dt;
+                    if (step >= pull && !reached) {
+                        step = 0; const ec = edgeCol(side);
+                        if (g.col !== ec) { const dir = Math.sign(ec - g.col); let c2 = g.col + dir; while (c2 !== ec && g.puzzle.solution[g.row][c2] === ".") c2 += dir; if (g.puzzle.solution[g.row][c2] !== ".") cursorTo(g.row, c2); const p = mvCenter([g.row, g.col]), s0 = sirens[side < 0 ? 0 : 1].getBoundingClientRect(); note(s0.left + s0.width / 2, s0.top + s0.height * 0.2, p.x, p.y); mvBeep(520, 700, 0.22, 0.05, "sine"); }
+                        else { reached = true; floatText("Click the siren to stop her singing", true); }
+                    }
+                    if (reached) { const s = sirens[side < 0 ? 0 : 1]; s.classList.add("reach"); }
+                    if (pt > 16) { phase = "done"; pt = 0; }
+                } else if (phase === "done") { if (pt > 0.9) return false; }
+                return true;
+            },
+            clear() { for (const s of sirens) mvFade(s, 600); for (const e of notes) mvFade(e, 200); }
+        });
+    }
+    // ---- 18.10 Water Ball
+    function mvWaterBall(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, gather = 2.1, aim = (armor ? 1.9 : big ? 1.0 : 1.4) / (0.95 + k0 * 0.05), floodFor = armor ? 3.5 : 5;
+        const ball = mvSprite("mv-wball", WBALL_ART), mark = mvSprite("mv-aim", "<i></i><b></b>"), flood = mvSprite("mv-flood", "<i></i><b></b>");
+        mark.style.pointerEvents = "none"; mark.style.opacity = "0"; flood.style.pointerEvents = "none"; flood.style.opacity = "0";
+        let phase = "gather", pt = 0, hits = 0, target = [g.row, g.col], hint = false, from = null, drops = [], dying = false;
+        const z0 = libZone(); const home = { x: z0.left + z0.width / 2 + (Math.random() - 0.5) * z0.width * 0.4, y: Math.max(40, z0.top - mvCellSize() * 1.1) };
+        mvTap(ball, () => { if (phase === "gone" || phase === "boom" || dying) return; hits++; U.restart(ball, "hurt"); const r = ball.getBoundingClientRect(); mvWater(r.left + r.width / 2, r.top + r.height / 2, 10, 1); mvBeep(500 + hits * 120, 260, 0.1, 0.05, "triangle"); if (hits >= 3) { dying = true; phase = "gone"; pt = 0; mvWater(r.left + r.width / 2, r.top + r.height / 2, 34, 1); FX.ring({ x: r.left + r.width / 2, y: r.top + r.height / 2, color: "#bdeeff", r0: 10, r1: 130, dur: 0.5, width: 5 }); floatText("You burst the water ball", true); } });
+        Sound.tone({ f: 180, f2: 420, d: 1.8, v: 0.06, type: "sine", boss: true, vib: 5 });
+        mvRun(f, "waterball", {
+            update(dt) {
+                pt += dt; const z = libZone(), sz = z.width / n;
+                if (phase === "gather") {
+                    const q = Math.min(1, pt / gather), e = q * q * (3 - 2 * q), w = sz * (0.4 + 2.1 * e);
+                    mvPut(ball, home.x, home.y, w, 1, pt * 40, 1 + Math.sin(pt * 9) * 0.04);
+                    if (!hint && pt > 0.4) { hint = true; floatText("The boss gathers a ball of water: click it 3 times to burst it", true); }
+                    if (Math.random() < dt * 20) { const a = Math.random() * 6.283, d = sz * (2 + Math.random() * 2.4); drops.push({ x: home.x + Math.cos(a) * d, y: home.y + Math.sin(a) * d * 0.7, a, d, life: 0.6 }); }
+                    for (const dr of drops) { dr.life -= dt; dr.d *= 1 - dt * 3.4; dr.a += dt * 2.5; const x = home.x + Math.cos(dr.a) * dr.d, y = home.y + Math.sin(dr.a) * dr.d * 0.7; if (Math.random() < 0.7) FX.burst({ x, y, n: 1, colors: ["#bdeeff", "#7fd4ff"], shape: "circle", speed: [0, 12], gravity: 0, life: [0.15, 0.3], size: [2, 5] }); }
+                    drops = drops.filter(d => d.life > 0 && d.d > 6);
+                    if (pt >= gather) { phase = "aim"; pt = 0; mark.style.opacity = "1"; }
+                } else if (phase === "aim") {
+                    if (pt < aim - 0.35) target = [g.row, g.col];
+                    const c0 = mvCenter(target), q = Math.min(1, pt / aim);
+                    mvPut(mark, c0.x, c0.y, sz * (5.6 - 1.2 * q), 1, pt * 90, 1);
+                    mvPut(ball, home.x, home.y + Math.sin(pt * 14) * 3, sz * 2.5, 1, 0, 1 + q * 0.12);
+                    if (pt >= aim) { phase = "throw"; pt = 0; from = { x: home.x, y: home.y }; mvBeep(700, 200, 0.4, 0.07, "sawtooth"); }
+                } else if (phase === "throw") {
+                    const t = Math.min(1, pt / 0.5), c0 = mvCenter(target), e = t * t * (3 - 2 * t), x = from.x + (c0.x - from.x) * e, y = from.y + (c0.y - from.y) * e - Math.sin(t * Math.PI) * sz * 1.6;
+                    mvPut(ball, x, y, sz * 2.5 * (1 - 0.55 * t), 1, pt * 360, 1); mvWater(x, y, 2, 0);
+                    if (t >= 1) {
+                        phase = "boom"; pt = 0; mvFade(ball, 120); mvFade(mark, 200);
+                        const hit = [], cells = [];
+                        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) { const r = target[0] + dr, c = target[1] + dc; if (r < 0 || c < 0 || r >= n || c >= n || g.puzzle.solution[r][c] === ".") continue; cells.push([r, c]); if (g.letters[r][c] && libTakeable([r, c])) { hit.push([r, c, ""]); mvFling([r, c], g.letters[r][c], dc * 150 + (Math.random() - 0.5) * 120, -240 - Math.random() * 160, (Math.random() - 0.5) * 700, 1, 700); } }
+                        if (hit.length) bossWipe(hit);
+                        f.flood = mvSet(); cells.forEach(([r, c]) => f.flood.add(r + "," + c));
+                        mvWater(c0.x, c0.y, 60, 1); FX.ring({ x: c0.x, y: c0.y, color: "#e8fbff", r0: 10, r1: sz * 3.4, dur: 0.7, width: 8 }); FX.ring({ x: c0.x, y: c0.y, color: "#7fd4ff", r0: 6, r1: sz * 2.6, dur: 0.55, width: 5 }); FX.shake(11, 520); mvBeep(110, 40, 0.6, 0.12, "sawtooth"); mvFlash(0.1, 400);
+                        const lo = [Math.max(0, target[0] - 2), Math.max(0, target[1] - 2)], hi = [Math.min(n - 1, target[0] + 2), Math.min(n - 1, target[1] + 2)], a = mvCenter(lo), b = mvCenter(hi);
+                        mvBox(flood, a.x - sz / 2, a.y - sz / 2, b.x - a.x + sz, b.y - a.y + sz); flood.style.opacity = "1"; flood.classList.remove("drain");
+                        floatText("A wave of water flooded the squares: you can't type in them for a moment", false);
+                    }
+                } else if (phase === "boom") {
+                    if (pt > floodFor) { phase = "drain"; pt = 0; f.flood = null; flood.classList.add("drain"); mvBeep(300, 120, 0.9, 0.05, "sine"); }
+                } else if (phase === "drain") { if (pt > 1.4) return false; }
+                else if (phase === "gone") { mvFade(ball, 300); mvFade(mark, 200); return false; }
+                return true;
+            },
+            clear() { f.flood = null; for (const e of [ball, mark, flood]) mvFade(e, 500); }
+        });
+    }
+    // ---- 18.8 Cross Current: a current along your row and column drags your cursor to its end
+    function mvCrossCur(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, tick = (armor ? 0.75 : 0.45) / (0.95 + k0 * 0.05);
+        const rowEl = mvSprite("mv-lane", "<i></i>"), colEl = mvSprite("mv-lane v", "<i></i>");
+        rowEl.style.pointerEvents = "none"; colEl.style.pointerEvents = "none";
+        f.xlane = { r: g.row, c: g.col }; let clock = 0, drag = 0, hint = false;
+        Sound.tone({ f: 130, f2: 260, d: 1.2, v: 0.07, type: "sine", boss: true, vib: 4 });
+        mvRun(f, "crosscur", {
+            update(dt) {
+                clock += dt; const z = libZone(), sz = z.width / n, L = f.xlane; if (!L) return false;
+                if (!hint && clock > 0.6) { hint = true; floatText("A current runs through your row and column: finish a word to move it", true); }
+                mvBox(rowEl, z.left - sz * 0.15, z.top + L.r * sz + sz * 0.04, z.width + sz * 0.3, sz * 0.92);
+                mvBox(colEl, z.left + L.c * sz + sz * 0.04, z.top - sz * 0.15, sz * 0.92, z.height + sz * 0.3);
+                if (Math.random() < dt * 10) { const p = mvCenter([L.r, Math.floor(Math.random() * n)]); FX.burst({ x: p.x, y: p.y, n: 1, colors: ["#bdeeff", "#7fd4ff"], shape: "circle", speed: [10, 40], gravity: 0, life: [0.3, 0.6], size: [2, 4] }); }
+                drag += dt;
+                if (drag >= tick) {
+                    drag = 0; let r = g.row, c = g.col, moved = false;
+                    if (r === L.r) { let c2 = c + 1; while (c2 < n && g.puzzle.solution[r][c2] === ".") c2++; if (c2 < n) { c = c2; moved = true; } }
+                    else if (c === L.c) { let r2 = r + 1; while (r2 < n && g.puzzle.solution[r2][c] === ".") r2++; if (r2 < n) { r = r2; moved = true; } }
+                    if (moved) { g.row = r; g.col = c; Game.render(); const p = mvCenter([r, c]); mvWater(p.x, p.y, 3, 0); mvBeep(220, 180, 0.08, 0.03, "sine"); }
+                }
+                return true;
+            },
+            clear() { f.xlane = null; mvFade(rowEl, 700); mvFade(colEl, 700); }
+        });
+    }
+    function mvCrossMove(f) {
+        const g = Game.state, L = f.xlane; if (!L) return;
+        f.xlane = { r: g.row, c: g.col }; FX.ring({ x: mvCenter([g.row, g.col]).x, y: mvCenter([g.row, g.col]).y, color: "#7fd4ff", r0: 8, r1: 90, dur: 0.5, width: 4 }); mvBeep(500, 800, 0.2, 0.05, "sine");
+    }
+    // ---- 18.5 Eye of the Storm: every two seconds lightning takes two letters from outside the eye
+    function mvEyeZap(f) {
+        const g = Game.state, loose = looseLetters().filter(([r, c]) => f.eye && !inEye(f.eye, r, c)), picks = mvPick(loose, f.buff.armor > 0 ? 1 : 2), z = libZone();
+        for (const [r, c] of picks) {
+            const p = mvCenter([r, c]), edge = Math.random() < 0.5 ? { x: z.left + Math.random() * z.width, y: z.top - 60 } : { x: Math.random() < 0.5 ? z.left - 60 : z.right + 60, y: z.top + Math.random() * z.height * 0.6 };
+            const pts = [[edge.x, edge.y]]; for (let i = 1; i < 6; i++) pts.push([edge.x + (p.x - edge.x) * i / 6 + (Math.random() - 0.5) * 36, edge.y + (p.y - edge.y) * i / 6 + (Math.random() - 0.5) * 36]); pts.push([p.x, p.y]);
+            const x0 = Math.min(...pts.map(q => q[0])) - 10, y0 = Math.min(...pts.map(q => q[1])) - 10, w = Math.max(...pts.map(q => q[0])) + 10 - x0, h = Math.max(...pts.map(q => q[1])) + 10 - y0;
+            const el = mvSprite("mv-zap", ZAP_ART(pts.map(q => (q[0] - x0).toFixed(0) + "," + (q[1] - y0).toFixed(0)).join(" "), w, h)); el.style.pointerEvents = "none"; mvBox(el, x0, y0, w, h);
+            setTimeout(() => mvFade(el, 260), 160);
+            const ch = g.letters[r][c]; if (ch && libTakeable([r, c])) { setTimeout(() => { if (fight !== f || f.over) return; bossWipe([[r, c, ""]]); FX.burst({ x: p.x, y: p.y, n: 14, colors: ["#e8fbff", "#7fd4ff", "#ffd95a"], shape: "star", speed: [80, 300], gravity: 80, life: [0.3, 0.7], size: [2, 6] }); FX.ring({ x: p.x, y: p.y, color: "#bdeeff", r0: 6, r1: 60, dur: 0.4, width: 4 }); }, 140); }
+        }
+        if (picks.length) { Sound.tone({ f: 1400, f2: 180, d: 0.25, v: 0.1, type: "sawtooth", boss: true }); FX.shake(4, 200); }
+    }
+    // ---- 18.7 Maelstrom: the rim's letters visibly circle, and the whirl swallows one each turn
+    function mvWhirlSwallow(f) {
+        const g = Game.state, n = g.puzzle.size, rim = looseLetters().filter(([r, c]) => r === 0 || c === 0 || r === n - 1 || c === n - 1);
+        if (!rim.length) return; const [r, c] = mvPick(rim, 1)[0], ch = g.letters[r][c], z = libZone(), mid = { x: z.left + z.width / 2, y: z.top + z.height / 2 }, a = mvCenter([r, c]);
+        bossWipe([[r, c, ""]]); mvSlideTile(ch, a, mid, 900, true);
+        FX.burst({ x: a.x, y: a.y, n: 10, colors: ["#bdeeff", "#7fd4ff", "#2f9ae0"], shape: "circle", speed: [40, 160], gravity: 0, life: [0.3, 0.7], size: [2, 5] });
+        mvBeep(280, 90, 0.5, 0.07, "sine");
+    }
+
+    // ---- Lava Cave: Thermal Vents, Magma Rocks, Lava Rise, Lava Shield, Rock Minions, Overheat
+    const MAGMA_ROCK_ART = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs>
+        <linearGradient id="mrG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b4a40"/><stop offset=".55" stop-color="#2c1c18"/><stop offset="1" stop-color="#140c0a"/></linearGradient>
+        <radialGradient id="mrH" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff9a3a" stop-opacity=".9"/><stop offset="1" stop-color="#ff5a1a" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="50" cy="52" r="52" fill="url(#mrH)" class="mr-halo"/>
+        <path d="M18 42 L33 14 L62 7 L87 27 L93 58 L72 89 L40 93 L13 70 Z" fill="url(#mrG)" stroke="#0e0706" stroke-width="3.4" stroke-linejoin="round"/>
+        <path d="M33 14 L62 7 L58 30 L40 36 Z" fill="#7c5a4e" opacity=".75"/><path d="M62 7 L87 27 L72 40 L58 30 Z" fill="#4a322a" opacity=".8"/><path d="M13 70 L18 42 L40 36 L44 64 Z" fill="#1a100d" opacity=".7"/>
+        <g class="mr-crack" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M40 36 L44 56 L36 72 M44 56 L66 64 L72 89 M58 30 L66 50 L87 54" stroke="#ff7a1a" stroke-width="3.6"/><path d="M40 36 L44 56 L36 72 M44 56 L66 64 L72 89 M58 30 L66 50 L87 54" stroke="#ffe08a" stroke-width="1.2"/></g>
+        <path d="M33 14 L62 7 L87 27" fill="none" stroke="#ffb37a" stroke-opacity=".65" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+    const VENT_ART = `<svg viewBox="0 0 100 64" xmlns="http://www.w3.org/2000/svg"><defs>
+        <radialGradient id="vtG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff0b0"/><stop offset=".35" stop-color="#ff9a2a"/><stop offset=".75" stop-color="#b8300a"/><stop offset="1" stop-color="#3a0e06"/></radialGradient>
+        <radialGradient id="vtH" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff9a2a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/></radialGradient></defs>
+        <ellipse class="vt-halo" cx="50" cy="36" rx="48" ry="26" fill="url(#vtH)"/>
+        <ellipse cx="50" cy="40" rx="40" ry="17" fill="#1a0e0a" stroke="#0a0504" stroke-width="3"/><ellipse cx="50" cy="38" rx="33" ry="12.5" fill="url(#vtG)" stroke="#2a1008" stroke-width="2"/>
+        <path d="M12 36 L2 30 M90 38 L99 33 M30 52 L24 60 M70 53 L77 61" stroke="#ff7a1a" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+        <path d="M14 34 Q50 26 86 34" fill="none" stroke="#7c5a4e" stroke-opacity=".7" stroke-width="2.4"/></svg>`;
+    const MINION_ART = `<svg viewBox="0 0 100 116" xmlns="http://www.w3.org/2000/svg"><defs>
+        <linearGradient id="mnG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a5e52"/><stop offset=".6" stop-color="#3a2822"/><stop offset="1" stop-color="#1c110e"/></linearGradient></defs>
+        <ellipse cx="50" cy="112" rx="34" ry="5" fill="rgba(0,0,0,.4)"/>
+        <g class="mn-legs"><path d="M30 80 L26 106 L44 108 L46 82 Z M56 82 L58 108 L76 106 L72 80 Z" fill="url(#mnG)" stroke="#0e0706" stroke-width="3" stroke-linejoin="round"/></g>
+        <path d="M18 44 L30 22 L70 20 L84 44 L80 84 L52 92 L24 84 Z" fill="url(#mnG)" stroke="#0e0706" stroke-width="3.4" stroke-linejoin="round"/>
+        <path d="M30 22 L70 20 L62 38 L38 40 Z" fill="#8d6c5e" opacity=".7"/>
+        <g class="mn-arms"><path d="M18 46 L4 64 L10 86 L24 80 L26 56 Z M84 46 L98 64 L92 86 L78 80 L74 56 Z" fill="url(#mnG)" stroke="#0e0706" stroke-width="3" stroke-linejoin="round"/></g>
+        <g class="mn-cracks" fill="none" stroke-linecap="round"><path d="M42 48 L48 64 L40 80 M60 46 L56 66 L66 82 M48 64 L56 66" stroke="#ff7a1a" stroke-width="3.4"/><path d="M42 48 L48 64 L40 80 M60 46 L56 66 L66 82" stroke="#ffe08a" stroke-width="1.1"/></g>
+        <g class="mn-eyes"><ellipse cx="40" cy="36" rx="6" ry="4.4" fill="#ffb347"/><ellipse cx="62" cy="36" rx="6" ry="4.4" fill="#ffb347"/><ellipse cx="40" cy="36" rx="2.4" ry="3" fill="#fff6c0"/><ellipse cx="62" cy="36" rx="2.4" ry="3" fill="#fff6c0"/></g></svg>`;
+    const mvLavaFx = (x, y, n = 18, up = 1) => FX.burst({ x, y, n, colors: ["#ffe08a", "#ff9a2a", "#ff5a1a", "#5a1a0a"], shape: "circle", speed: [60, 330], gravity: up ? 420 : -40, life: [0.5, 1.2], size: [3, 9], glow: true });
+    const mvRowSq = (r, n) => [...Array(n).keys()].filter(c => Game.state.puzzle.solution[r][c] !== ".").map(c => [r, c]);
+    // ---- 20.2 Thermal Vents
+    function mvVents(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, period = 1.05 / (0.95 + k0 * 0.07), count = armor ? 2 : 3;
+        const pool = scopeAll().filter(([r, c]) => r >= 2 && g.puzzle.solution[r - 1][c] !== "."), picks = mvPick(pool.length ? pool : scopeAll(), count);
+        f.vents = new Map(); const marked = [];
+        for (const [r, c] of picks) { const el = mvSprite("mv-vent", VENT_ART); el.style.pointerEvents = "none"; f.vents.set(r + "," + c, { r, c, el }); const ce = Game.cellEl(r, c); if (ce) { ce.classList.add("mv-ventsq"); marked.push(ce); } }
+        let clock = 0, tick = 0, hint = false;
+        Sound.tone({ f: 70, f2: 110, d: 1.4, v: 0.1, type: "sawtooth", boss: true, vib: 10 });
+        mvRun(f, "vents", {
+            update(dt) {
+                clock += dt; tick += dt; const z = libZone(), sz = z.width / n;
+                if (!hint && clock > 0.6) { hint = true; floatText("Vents are blowing your letters upward: type a vent square's right letter to cap it", true); }
+                for (const v of f.vents.values()) { const p = mvCenter([v.r, v.c]); mvPut(v.el, p.x, p.y + sz * 0.12, sz * 1.25, 0.64, 0, 1); if (Math.random() < dt * 12) FX.burst({ x: p.x + (Math.random() - 0.5) * sz * 0.5, y: p.y - sz * 0.2, n: 1, colors: ["#ffb347", "#ff7a2a", "#7a5a50"], shape: "circle", speed: [10, 50], gravity: -120, life: [0.5, 1.1], size: [3, 8] }); }
+                if (tick >= period && f.vents.size) {
+                    tick = 0;
+                    for (const v of f.vents.values()) {
+                        const run = []; for (let r = v.r; r >= 0; r--) { if (g.puzzle.solution[r][v.c] === "." || Game.isLocked(r, v.c) || safeCells().has(r + "," + v.c)) break; run.unshift([r, v.c]); }
+                        if (!run.some(([r, c]) => g.letters[r][c])) continue;
+                        const sets = [], old = run.map(([r, c]) => g.letters[r][c]);
+                        for (let i = 0; i < run.length; i++) { const next = i + 1 < run.length ? old[i + 1] : ""; if (next !== old[i]) sets.push([run[i][0], run[i][1], next]); }
+                        for (let i = 1; i < run.length; i++) if (old[i]) mvSlideTile(old[i], mvCenter(run[i]), mvCenter(run[i - 1]), 360, false);
+                        if (old[0]) { const a = mvCenter(run[0]); mvSlideTile(old[0], a, { x: a.x, y: a.y - sz * 1.6 }, 520, true); FX.burst({ x: a.x, y: a.y, n: 8, colors: ["#ffe08a", "#ff7a1a"], shape: "circle", speed: [40, 160], gravity: -80, life: [0.4, 0.8], size: [2, 5] }); }
+                        if (sets.length) bossWipe(sets);
+                        const p = mvCenter([v.r, v.c]); FX.ring({ x: p.x, y: p.y, color: "#ff9a2a", r0: 6, r1: sz * 0.9, dur: 0.5, width: 4 }); mvBeep(170, 90, 0.2, 0.06, "sawtooth");
+                    }
+                }
+                return f.vents.size > 0;
+            },
+            clear() { for (const v of f.vents ? f.vents.values() : []) mvFade(v.el, 600); for (const ce of marked) ce.classList.remove("mv-ventsq"); f.vents = null; }
+        });
+    }
+    function mvVentCap(f, here) {
+        const v = f.vents && f.vents.get(here); if (!v) return;
+        f.vents.delete(here); const p = mvCenter([v.r, v.c]), ce = Game.cellEl(v.r, v.c); if (ce) ce.classList.remove("mv-ventsq");
+        v.el.classList.add("capped"); mvFade(v.el, 700); FX.ring({ x: p.x, y: p.y, color: "#9aa8b4", r0: 8, r1: 70, dur: 0.45, width: 5 }); FX.burst({ x: p.x, y: p.y, n: 12, colors: ["#9aa8b4", "#5a4a44", "#ffb347"], shape: "rect", speed: [60, 200], gravity: 420, life: [0.3, 0.7], size: [2, 6] }); mvBeep(500, 900, 0.18, 0.07, "triangle");
+        if (!f.vents.size) { f.me.vents = 0; floatText("Every vent is capped", true); }
+    }
+    // ---- 20.3 Magma Rocks
+    function mvMagmaRocks(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, count = armor ? 2 : big ? 5 : 3, tele = (armor ? 1.9 : 1.35) / (0.95 + k0 * 0.05), rocks = [], frags = [];
+        const loose = looseLetters(), picks = mvPick(loose, count);
+        picks.forEach(([r, c], i) => { const el = mvSprite("mv-mrock", MAGMA_ROCK_ART), sh = mvSprite("mv-mshadow", "<i></i>"); sh.style.pointerEvents = "none"; el.style.opacity = "0"; const rk = { r, c, el, sh, t: -i * 0.8, phase: "wait" }; mvTap(el, () => { if (rk.phase !== "tele" && rk.phase !== "fall") return; rk.phase = "broke"; rk.t = 0; const b = el.getBoundingClientRect(); mvLavaFx(b.left + b.width / 2, b.top + b.height / 2, 28, 1); FX.ring({ x: b.left + b.width / 2, y: b.top + b.height / 2, color: "#ffb347", r0: 8, r1: 80, dur: 0.4, width: 5 }); mvBeep(240, 90, 0.2, 0.07, "square"); mvFade(el, 120); mvFade(sh, 200); }); rocks.push(rk); });
+        let clock = 0, hint = false;
+        Sound.tone({ f: 90, f2: 60, d: 1.2, v: 0.09, type: "sawtooth", boss: true, vib: 8 });
+        const wipeAt = (cell, big2) => { const hit = [], list = [cell]; if (big2) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) list.push([cell[0] + dr, cell[1] + dc]); for (const [r, c] of list) { if (r < 0 || c < 0 || r >= n || c >= n || g.puzzle.solution[r][c] === ".") continue; if (g.letters[r][c] && libTakeable([r, c])) { hit.push([r, c, ""]); mvFling([r, c], g.letters[r][c], (c - cell[1]) * 160 + (Math.random() - 0.5) * 100, -300 - Math.random() * 160, (Math.random() - 0.5) * 700, 1, 760); } } if (hit.length) bossWipe(hit); };
+        mvRun(f, "magmarocks", {
+            update(dt) {
+                clock += dt; const z = libZone(), sz = z.width / n; let live = 0;
+                if (!hint && clock > 0.5) { hint = true; floatText("Magma rocks are falling: click one before it lands", true); }
+                for (const rk of rocks) {
+                    if (rk.phase === "done" || rk.phase === "broke") { if (rk.phase === "broke" && (rk.t += dt) > 0.5) rk.phase = "done"; continue; }
+                    live++; rk.t += dt; if (rk.t < 0) continue;
+                    const p = mvCenter([rk.r, rk.c]);
+                    if (rk.phase === "wait") { rk.phase = "tele"; rk.t = 0; rk.el.style.opacity = "1"; }
+                    if (rk.phase === "tele") {
+                        const q = Math.min(1, rk.t / tele); mvPut(rk.sh, p.x, p.y + sz * 0.2, sz * (0.5 + 1.3 * q), 0.55, 0, 1); rk.sh.style.opacity = String(0.3 + q * 0.6);
+                        mvPut(rk.el, p.x - sz * 0.5, p.y - sz * 3.4, sz * 1.5, 1, rk.t * 120, 1); rk.el.style.opacity = String(Math.min(1, q * 2));
+                        if (rk.t >= tele) { rk.phase = "fall"; rk.t = 0; }
+                    } else if (rk.phase === "fall") {
+                        const q = Math.min(1, rk.t / 0.5), e = q * q, y = p.y - sz * 3.4 + sz * 3.35 * e; mvPut(rk.el, p.x - sz * 0.5 * (1 - e), y, sz * 1.5, 1, rk.t * 360, 1);
+                        if (Math.random() < 0.8) FX.burst({ x: p.x - sz * 0.5 * (1 - e), y, n: 1, colors: ["#ffb347", "#ff5a1a"], shape: "circle", speed: [10, 40], gravity: -60, life: [0.2, 0.5], size: [3, 7] });
+                        if (q >= 1) {
+                            rk.phase = "done"; mvFade(rk.el, 120); mvFade(rk.sh, 120); wipeAt([rk.r, rk.c], true);
+                            mvLavaFx(p.x, p.y, 44, 1); FX.ring({ x: p.x, y: p.y, color: "#ffb347", r0: 8, r1: sz * 2.2, dur: 0.5, width: 7 }); FX.shake(9, 420); mvBeep(110, 40, 0.5, 0.12, "sawtooth"); mvFlash(0.08, 300);
+                            const targets = mvPick(looseLetters().filter(([r, c]) => Math.abs(r - rk.r) + Math.abs(c - rk.c) > 1), armor ? 2 : 4);
+                            for (const [tr, tc] of targets) { const el = mvSprite("mv-mrock small", MAGMA_ROCK_ART); el.style.pointerEvents = "none"; frags.push({ a: { x: p.x, y: p.y }, b: mvCenter([tr, tc]), r: tr, c: tc, t: 0, T: 0.8 + Math.random() * 0.3, el, dead: false, h: sz * (1.8 + Math.random() * 1.6) }); }
+                        }
+                    }
+                }
+                for (const fr of frags) {
+                    if (fr.dead) continue; fr.t += dt; const q = Math.min(1, fr.t / fr.T), x = fr.a.x + (fr.b.x - fr.a.x) * q, y = fr.a.y + (fr.b.y - fr.a.y) * q - Math.sin(q * Math.PI) * fr.h;
+                    mvPut(fr.el, x, y, sz * 0.62, 1, fr.t * 540, 1); if (Math.random() < 0.7) FX.burst({ x, y, n: 1, colors: ["#ffb347", "#ff5a1a", "#3a2a24"], shape: "circle", speed: [10, 40], gravity: 60, life: [0.2, 0.5], size: [2, 5] });
+                    if (q >= 1) { fr.dead = true; mvFade(fr.el, 100); wipeAt([fr.r, fr.c], false); mvLavaFx(fr.b.x, fr.b.y, 16, 1); FX.ring({ x: fr.b.x, y: fr.b.y, color: "#ff9a2a", r0: 5, r1: sz * 1.1, dur: 0.4, width: 4 }); mvBeep(160, 70, 0.14, 0.06, "sawtooth"); }
+                }
+                return live > 0 || frags.some(x => !x.dead);
+            },
+            clear() { for (const rk of rocks) { mvFade(rk.el, 400); mvFade(rk.sh, 400); } for (const fr of frags) mvFade(fr.el, 300); }
+        });
+    }
+    // ---- 20.7 Lava Rise
+    function mvLavaRise(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, top = Math.max(3, n - 3), hold = armor ? 6 : 10, lava = mvSprite("mv-lava", "<i></i><b></b><u></u>");
+        lava.style.pointerEvents = "none"; lava.style.opacity = "0";
+        let clock = 0, phase = "roar", hint = false; f.lavarows = null;
+        FX.shake(12, 1200); mvFlash(0.14, 700); Sound.tone({ f: 80, f2: 30, d: 1.8, v: 0.15, type: "sawtooth", boss: true, vib: 18 }); floatText("The boss roars: lava is rising!", false);
+        mvRun(f, "lavarise", {
+            update(dt) {
+                clock += dt; const z = libZone(), sz = z.width / n, h = (n - top) * sz;
+                mvBox(lava, z.left - sz * 0.1, z.top + top * sz, z.width + sz * 0.2, h + sz * 0.1);
+                if (phase === "roar") {
+                    if (Math.random() < dt * 22) mvLavaFx(z.left + Math.random() * z.width, z.bottom, 2, 1);
+                    if (clock > 1.2) { phase = "rise"; clock = 0; lava.style.opacity = "1"; lava.classList.add("rise"); mvBeep(60, 120, 1.8, 0.1, "sawtooth"); }
+                } else if (phase === "rise") {
+                    const q = Math.min(1, clock / 2.2); if (Math.random() < dt * 30) { const y = z.bottom - q * h; mvLavaFx(z.left + Math.random() * z.width, y, 2, 1); }
+                    if (clock >= 2.2) {
+                        phase = "hold"; clock = 0; f.lavarows = top; const hit = [];
+                        for (let r = top; r < n; r++) for (const [rr, c] of mvRowSq(r, n)) if (g.letters[rr][c] && libTakeable([rr, c])) { hit.push([rr, c, ""]); const p = mvCenter([rr, c]); FX.burst({ x: p.x, y: p.y, n: 6, colors: ["#ffe08a", "#ff7a1a", "#2a1a14"], shape: "circle", speed: [30, 140], gravity: -60, life: [0.4, 0.9], size: [2, 6] }); }
+                        if (hit.length) bossWipe(hit); FX.shake(8, 500); mvBeep(100, 50, 0.5, 0.1, "sawtooth");
+                        if (!hint) { hint = true; floatText("Lava! Those rows burned away and can't be typed in for a while", true); }
+                    }
+                } else if (phase === "hold") {
+                    if (Math.random() < dt * 8) { const p = { x: z.left + Math.random() * z.width, y: z.top + top * sz }; FX.burst({ x: p.x, y: p.y, n: 1, colors: ["#ffe08a", "#ff9a2a"], shape: "circle", speed: [20, 90], gravity: 200, life: [0.5, 1.0], size: [3, 7] }); }
+                    if (clock >= hold) { phase = "recede"; clock = 0; f.lavarows = null; lava.classList.remove("rise"); lava.classList.add("recede"); mvBeep(200, 70, 1.2, 0.05, "sine"); }
+                } else if (phase === "recede") { if (clock > 2) return false; }
+                return true;
+            },
+            clear() { f.lavarows = null; mvFade(lava, 700); }
+        });
+    }
+    // ---- 20.8 Lava Shield and Laser
+    function mvLavaShield(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, windup = (armor ? 3.4 : 2.6) / (0.95 + k0 * 0.05);
+        const shield = mvSprite("mv-lshield", "<i></i><b></b>"), beam = mvSprite("mv-lbeam", "<i></i>"); shield.style.pointerEvents = "none"; beam.style.pointerEvents = "none"; beam.style.opacity = "0";
+        f.boss.ward = 1;
+        const rows = [...Array(n).keys()].map(r => [r, looseLetters().filter(([rr]) => rr === r).length + Math.random()]).sort((a, b) => b[1] - a[1]), row = rows[0][0];
+        let clock = 0, phase = "shield", hint = false, held = true; const drips = [], dripEls = new Map();
+        Sound.tone({ f: 120, f2: 300, d: 0.9, v: 0.08, type: "sawtooth", boss: true });
+        mvRun(f, "lavashield", {
+            update(dt) {
+                clock += dt; const z = libZone(), sz = z.width / n, pe = portraitEl(), b = pe ? pe.getBoundingClientRect() : null;
+                if (b) mvPut(shield, b.left + b.width / 2, b.top + b.height / 2, Math.max(b.width, b.height) * 1.45, 1, 0, 1);
+                if (held && !(f.boss.ward > 0)) { held = false; if (b) { mvLavaFx(b.left + b.width / 2, b.top + b.height / 2, 40, 1); FX.ring({ x: b.left + b.width / 2, y: b.top + b.height / 2, color: "#ffb347", r0: 10, r1: 120, dur: 0.5, width: 6 }); } mvFade(shield, 500); floatText("The lava barrier soaked up your attack", false); }
+                if (!hint && clock > 0.6) { hint = true; floatText("A lava barrier guards the boss: your next attack is wasted, and a lava laser is charging", true); }
+                if (phase === "shield") {
+                    const q = Math.min(1, clock / windup);
+                    mvBox(beam, z.left - sz * 0.2, z.top + row * sz + sz * 0.42, z.width + sz * 0.4, sz * 0.16); beam.style.opacity = String(0.25 + q * 0.7); beam.classList.add("tele");
+                    if (Math.random() < dt * 18) { const p = mvCenter([row, Math.floor(Math.random() * n)]); FX.burst({ x: p.x, y: p.y, n: 1, colors: ["#ff9a2a", "#ffe08a"], shape: "circle", speed: [20, 60], gravity: -60, life: [0.3, 0.6], size: [2, 5] }); }
+                    if (clock >= windup) { phase = "fire"; clock = 0; beam.classList.remove("tele"); beam.classList.add("fire"); mvBox(beam, z.left - sz * 0.2, z.top + row * sz + sz * 0.05, z.width + sz * 0.4, sz * 0.9); beam.style.opacity = "1"; FX.shake(12, 500); mvFlash(0.18, 300); mvBeep(900, 120, 0.5, 0.12, "sawtooth"); const hit = []; for (const [r, c] of mvRowSq(row, n)) if (g.letters[r][c] && libTakeable([r, c])) { hit.push([r, c, ""]); const p = mvCenter([r, c]); mvLavaFx(p.x, p.y, 10, 1); } if (hit.length) bossWipe(hit); }
+                } else if (phase === "fire") {
+                    if (clock > 0.4) { phase = "drip"; clock = 0; mvFade(beam, 300); for (let c = 0; c < n; c++) { const col = []; for (let r = row + 1; r < n && col.length < 3; r++) if (g.puzzle.solution[r][c] !== ".") col.push([r, c]); col.forEach((cell, i) => drips.push({ cell, t: -(c * 0.06 + i * 0.22), done: false })); } }
+                } else if (phase === "drip") {
+                    let live = 0;
+                    for (const d of drips) {
+                        if (d.done) continue; live++; d.t += dt; if (d.t < 0) continue;
+                        const p = mvCenter(d.cell); let del = dripEls.get(d); if (!del) { del = mvSprite("mv-ldrip", "<i></i>"); del.style.pointerEvents = "none"; dripEls.set(d, del); }
+                        const q = Math.min(1, d.t / 0.35); mvPut(del, p.x, p.y - sz * 0.9 * (1 - q * q), sz * 0.3, 1.6, 0, 1);
+                        if (q >= 1) { d.done = true; mvFade(del, 150); if (g.letters[d.cell[0]][d.cell[1]] && libTakeable(d.cell)) bossWipe([[d.cell[0], d.cell[1], ""]]); mvLavaFx(p.x, p.y, 8, 1); mvBeep(260, 140, 0.08, 0.04, "triangle"); }
+                    }
+                    if (!live) { phase = "tail"; clock = 0; }
+                } else if (phase === "tail") { if (clock > (held ? 8 : 0.4)) { if (held) { f.boss.ward = 0; mvFade(shield, 500); } return false; } }
+                return true;
+            },
+            clear() { for (const e of [shield, beam]) mvFade(e, 500); for (const el of dripEls.values()) mvFade(el, 200); }
+        });
+    }
+    // ---- 20.9 Rock Minions
+    function mvRockMinions(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, count = armor ? 2 : big ? 4 : 3, fuse = 2, mins = [];
+        const bestBox = used => { let best = null; for (let r = 0; r + 3 < n + 0; r++) for (let c = 0; c + 3 < n + 0; c++) { let k = 0; for (let dr = 0; dr < 4; dr++) for (let dc = 0; dc < 4; dc++) { const rr = r + dr, cc = c + dc; if (g.puzzle.solution[rr][cc] !== "." && g.letters[rr][cc] && libTakeable([rr, cc])) k++; } const overlap = used.some(([ur, uc]) => Math.abs(ur - r) < 4 && Math.abs(uc - c) < 4); if (!overlap && (!best || k > best.k)) best = { r, c, k }; } return best; };
+        const used = [];
+        for (let i = 0; i < count; i++) {
+            const b = n >= 4 ? bestBox(used) : null; if (!b) break; used.push([b.r, b.c]);
+            const el = mvSprite("mv-minion", MINION_ART), box = mvSprite("mv-mbox", "<i></i>"); box.style.pointerEvents = "none"; box.style.opacity = "0"; el.style.opacity = "0";
+            const m = { b, el, box, t: -i * 0.9, phase: "climb", side: i % 2 ? 1 : -1, dead: false, fromY: 0 };
+            mvTap(el, () => { if (m.dead) return; if (m.phase === "fuse") { m.dead = true; m.phase = "smashed"; m.t = 0; const r = el.getBoundingClientRect(); mvLavaFx(r.left + r.width / 2, r.top + r.height / 2, 30, 1); FX.burst({ x: r.left + r.width / 2, y: r.top + r.height / 2, n: 16, colors: ["#6b4a40", "#3a2822", "#1c110e"], shape: "rect", speed: [80, 280], gravity: 520, life: [0.4, 0.9], size: [3, 8] }); mvBeep(220, 80, 0.2, 0.08, "square"); mvFade(el, 120); mvFade(box, 200); } else { U.restart(el, "clank"); mvBeep(900, 700, 0.06, 0.05, "square"); if (!f.minionHint) { f.minionHint = true; floatText("Its rock armor is shut: wait until it cracks open", false); } } });
+            mins.push(m);
+        }
+        let clock = 0, hint = false;
+        Sound.tone({ f: 100, f2: 70, d: 1.0, v: 0.08, type: "sawtooth", boss: true });
+        mvRun(f, "minions", {
+            update(dt) {
+                clock += dt; const z = libZone(), sz = z.width / n; let live = 0;
+                if (!hint && clock > 0.5) { hint = true; floatText("Rock minions are climbing onto your board: click one while it's glowing to smash it", true); }
+                for (const m of mins) {
+                    if (m.phase === "done") continue; live++; m.t += dt; if (m.t < 0) continue;
+                    const tl = mvCenter([m.b.r, m.b.c]), br = mvCenter([m.b.r + 3, m.b.c + 3]), mid = { x: (tl.x + br.x) / 2, y: (tl.y + br.y) / 2 };
+                    mvBox(m.box, tl.x - sz / 2, tl.y - sz / 2, br.x - tl.x + sz, br.y - tl.y + sz);
+                    if (m.phase === "climb") {
+                        const q = Math.min(1, m.t / 2.4), e = q * q * (3 - 2 * q), sx = m.side < 0 ? z.left - sz * 1.4 : z.right + sz * 1.4, x = sx + (mid.x - sx) * e, y = mid.y + sz * 0.3 + Math.abs(Math.sin(m.t * 9)) * -sz * 0.18 + (1 - e) * sz * 0.8;
+                        m.el.style.opacity = "1"; mvPut(m.el, x, y, sz * 1.5, 1.16, Math.sin(m.t * 9) * 5, 1); m.el.style.scale = m.side < 0 ? "1 1" : "-1 1";
+                        if (q >= 1) { m.phase = "fuse"; m.t = 0; m.el.classList.add("lit"); m.box.style.opacity = "1"; mvBeep(300, 700, 0.5, 0.07, "sawtooth"); }
+                    } else if (m.phase === "fuse") {
+                        const q = Math.min(1, m.t / fuse); mvPut(m.el, mid.x, mid.y + sz * 0.3, sz * 1.5 * (1 + q * 0.15), 1.16, Math.sin(m.t * 40) * 3 * q, 1); m.box.style.opacity = String(0.3 + q * 0.6);
+                        if (Math.random() < dt * 24) FX.burst({ x: mid.x + (Math.random() - 0.5) * sz, y: mid.y, n: 1, colors: ["#ffe08a", "#ff7a1a"], shape: "circle", speed: [20, 90], gravity: -80, life: [0.3, 0.6], size: [2, 5] });
+                        if (q >= 1) {
+                            m.phase = "done"; mvFade(m.el, 150); mvFade(m.box, 200); const hit = [];
+                            for (let dr = 0; dr < 4; dr++) for (let dc = 0; dc < 4; dc++) { const r = m.b.r + dr, c = m.b.c + dc; if (g.puzzle.solution[r][c] !== "." && g.letters[r][c] && libTakeable([r, c])) { hit.push([r, c, ""]); mvFling([r, c], g.letters[r][c], (c - m.b.c - 1.5) * 170 + (Math.random() - 0.5) * 90, -280 - Math.random() * 180, (Math.random() - 0.5) * 700, 1, 760); } }
+                            if (hit.length) bossWipe(hit); mvLavaFx(mid.x, mid.y, 60, 1); FX.ring({ x: mid.x, y: mid.y, color: "#ffb347", r0: 10, r1: sz * 3.4, dur: 0.6, width: 8 }); FX.shake(11, 500); mvFlash(0.12, 300); mvBeep(100, 40, 0.6, 0.13, "sawtooth");
+                        }
+                    } else if (m.phase === "smashed") { if (m.t > 0.4) m.phase = "done"; }
+                }
+                return live > 0;
+            },
+            clear() { for (const m of mins) { mvFade(m.el, 400); mvFade(m.box, 300); } f.minionHint = false; }
+        });
+    }
+    // ---- 20.10 Cursor Overheat
+    function mvCursorHeat(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, still = (armor ? 3 : 2) / (0.97 + k0 * 0.04), ring = mvSprite("mv-heat", "<i></i><b></b>"), cols = [];
+        ring.style.pointerEvents = "none"; f.hotcols = new Map();
+        let at = g.row + "," + g.col, t = 0, clock = 0, hint = false, cool = 0;
+        Sound.tone({ f: 200, f2: 440, d: 1.0, v: 0.06, type: "sine", boss: true, vib: 8 });
+        mvRun(f, "cursorheat", {
+            update(dt) {
+                clock += dt; const z = libZone(), sz = z.width / n, now = g.row + "," + g.col;
+                if (!hint && clock > 0.6) { hint = true; floatText("Your cursor is overheating: keep it moving, or it explodes", true); }
+                if (now !== at) { at = now; t = 0; } else if (cool <= 0) t += dt;
+                if (cool > 0) cool -= dt;
+                const p = mvCenter([g.row, g.col]), q = Math.min(1, t / still);
+                mvPut(ring, p.x, p.y, sz * 1.5, 1, 0, 1 + q * 0.12); ring.style.setProperty("--p", q.toFixed(3)); ring.style.opacity = String(0.35 + q * 0.65);
+                if (q > 0.35 && Math.random() < dt * 24 * q) FX.burst({ x: p.x + (Math.random() - 0.5) * sz * 0.5, y: p.y, n: 1, colors: ["#ffe08a", "#ff7a1a"], shape: "circle", speed: [20, 90], gravity: -90, life: [0.3, 0.7], size: [2, 5] });
+                if (t >= still) {
+                    t = 0; cool = 0.8; const hit = [];
+                    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const r = g.row + dr, c = g.col + dc; if (r < 0 || c < 0 || r >= n || c >= n || g.puzzle.solution[r][c] === ".") continue; if (g.letters[r][c] && libTakeable([r, c])) { hit.push([r, c, ""]); mvFling([r, c], g.letters[r][c], dc * 170 + (Math.random() - 0.5) * 90, -260 - Math.random() * 140, (Math.random() - 0.5) * 700, 1, 760); } }
+                    if (hit.length) bossWipe(hit);
+                    mvLavaFx(p.x, p.y, 40, 1); FX.ring({ x: p.x, y: p.y, color: "#ffb347", r0: 8, r1: sz * 2.4, dur: 0.5, width: 7 }); FX.shake(9, 420); mvBeep(130, 50, 0.4, 0.11, "sawtooth");
+                    const col = g.col, el = mvSprite("mv-hotcol", "<i></i><b></b>"); el.style.pointerEvents = "none"; cols.push(el); f.hotcols.set(col, performance.now() + 5000);
+                    mvBox(el, z.left + col * sz + sz * 0.04, z.top - sz * 0.1, sz * 0.92, z.height + sz * 0.2); floatText("The cursor exploded and left a lava column", false);
+                    setTimeout(() => { if (fight !== f) return; el.classList.add("cooling"); }, 4400); setTimeout(() => { if (f.hotcols) f.hotcols.delete(col); mvFade(el, 700); }, 5000);
+                }
+                return true;
+            },
+            clear() { f.hotcols = null; mvFade(ring, 400); for (const e of cols) mvFade(e, 600); }
         });
     }
 
@@ -14171,7 +15263,7 @@ const Campaign = (() => {
         shells[target].el.classList.add("mv-shell-mark");
     }
     function mvTuner(f, armor, big) {
-        const dial = mvSprite("mv-dial", '<i class="mv-dial-band"></i><b class="mv-dial-knob"></b><u class="mv-dial-lock"></u><small>Tune</small>');
+        const dial = mvSprite("mv-dial", '<i class="mv-dial-band"></i><b class="mv-dial-knob"></b><u class="mv-dial-lock"></u><small>Tune The Signal</small>');
         const fuzz = mvSprite("mv-fuzz", ""), knobEl = dial.querySelector(".mv-dial-knob"), lockEl = dial.querySelector(".mv-dial-lock");
         const need = armor ? 1.6 : big ? 3.4 : 2.4, jumpEvery = armor ? 7.5 : big ? 4 : 5.5;
         let knob = Math.random() < 0.5 ? 0.12 : 0.88, target = 0.3 + Math.random() * 0.4, lock = 0, since = 0, beep = 0, grabbed = false, trackX = 0, trackW = 1;
@@ -14182,7 +15274,7 @@ const Campaign = (() => {
             update(dt) {
                 const z = libZone(), w = Math.min(z.width, 440);
                 trackW = w - 28; trackX = z.left + (z.width - w) / 2 + 14;
-                mvBox(dial, z.left + (z.width - w) / 2, z.bottom + 12, w, 44);
+                mvBox(dial, z.left + (z.width - w) / 2, Math.min(z.bottom + 14, innerHeight - 76), w, 56);
                 mvBox(fuzz, z.left, z.top, z.width, z.height);
                 const d = Math.abs(knob - target), near = d < 0.06;
                 since += dt;
@@ -14210,6 +15302,14 @@ const Campaign = (() => {
         const f = fight, g = Game.state, now = performance.now(), here = g.row + "," + g.col;
         if (f.me.freeze > 0) return "freeze";
         if (f.boardGone) return "gone";
+        if (f.mounds && f.mounds.has(here)) return "buried";
+        if (f.cones && f.cones.has(here)) return "cone";
+        if (f.sandcols && f.sandcols.has(g.col)) return "sand";
+        if (f.pitCells && f.pitCells.has(here)) return "pit";
+        if (f.xlane && (g.row === f.xlane.r || g.col === f.xlane.c)) return "current";
+        if (f.lavarows != null && g.row >= f.lavarows) return "lavaflow";
+        if (f.hotcols && f.hotcols.has(g.col)) return "hotcol";
+        if (f.flood && f.flood.has(here)) return "flooded";
         if (f.lanes && f.lanes.has(here)) { f.blownLetter = letter; return "blown"; }
         if (f.carto && f.carto.has(here)) return "sealed";
         if (f.spinning && f.spinning.has(here)) return "spinning";
@@ -14270,6 +15370,7 @@ const Campaign = (() => {
         if (!e) return;
         Game.setLetters(Game.cellsOf(e).filter(([r, c]) => Game.state.letters[r][c] && !Game.isLocked(r, c)).map(([r, c]) => [r, c, ""]));
         U.restart(document.getElementById("board"), "shake");
+        mvSplinterBurst();
         floatText("Splinters! The whole word came out", false);
     }
     function bump(why) {
@@ -14312,6 +15413,12 @@ const Campaign = (() => {
         if (why === "crust") floatText("Black glass! Type a right letter beside it, or click it", false);
         if (why === "slag") floatText("A false letter! Click it twice to shatter it", false);
         if (why === "undertow") floatText(`Dragged under! Type ${fight.underDir === "across" ? "Down" : "Across"} words`, false);
+        if (why === "lavaflow") floatText("Lava! Wait for it to drain", false);
+        if (why === "hotcol") floatText("A column of lava! Type in another column", false);
+        if (why === "current") floatText("In the current! Finish a word to move it", false);
+        if (why === "flooded") floatText("Flooded! Wait for the water to drain", false);
+        if (why === "sand") floatText("A column of sand! Type in another column", false);
+        if (why === "pit") floatText("The sandpit! Click it to fill it", false);
         if (why === "sink") floatText("A sinkhole! Click where it started to fill it", false);
         if (why === "sanded") floatText("Buried! Sweep back and forth over it to brush it clean", false);
         if (why === "breath") { if (seaEls.air) U.restart(seaEls.air, "choke"); floatText("Out of air! Catch a bubble", false); }
@@ -14418,9 +15525,12 @@ const Campaign = (() => {
         // the secret bosses' moves
         if (f.me.quicksand > 0 && letter && f.sands) f.sands.set(here, { ch: letter, until: performance.now() + 5000 });
         if (f.crust && f.crust.size && rightL) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (f.crust.delete((row + dr) + "," + (col + dc))) { const el = Game.cellEl(row + dr, col + dc); if (el) Powers.aura(el, ["💥"], "pop", 5, 500); floatText("The glass cracked!"); }
+        if (f.me.alarm > 0 && wrongL) mvAlarmShriek(f);                       // Alarm Call: a wrong letter sets it off
         if (f.me.sentry > 0 && wrongL) bossGain(1);                           // Squirrel Sentry: your mistakes feed it
         if (f.me.rootbind > 0 && rightL && f.rootWord && Game.cellsOf(f.rootWord).some(([r, c]) => r === row && c === col) && ++f.rootN >= 2) { f.me.rootbind = 0; floatText("The roots snapped! 🌳"); }
-        if (f.me.tremor > 0 && f.trem && letter && ++f.trem.v >= f.trem.max) { f.trem.v = 0; setTimeout(() => { if (fightOn()) breach(f); }, 120); }
+        if (f.vents && rightL && f.vents.has(here)) mvVentCap(f, here);       // Thermal Vents: the right letter caps one
+        if (f.me.tremor > 0 && f.trem && letter) mvTremorTap(f, row, col);          // Tremor Sense: quick letters send ripples
+        if (f.me.spout > 0 && letter) f.spoutAim = [row, col];                  // Chasing Spout: it follows your last letter
         if (f.me.breath > 0 && f.air && letter && !(f.gasp > 0) && --f.air.left <= 0) {   // Hold Your Breath: every letter costs air
             f.air.left = 0; f.gasp = 2.5;
             Sound.tone({ f: 420, f2: 120, d: 0.5, v: 0.12, type: "sawtooth", boss: true });
