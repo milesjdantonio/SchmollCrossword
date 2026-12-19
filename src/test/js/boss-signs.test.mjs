@@ -87,7 +87,7 @@ const SHARED = [
     "autofill diver", "check tidechart", "chorus conch",
     "cleanse oasis", "fireup bake",
     "freeze hibernate", "hint cache",
-    "quake sinkhole", "scatter tumble",
+    "scatter tumble",
     "sun sapling",
     "time sandclock", "vines rootnet kelp",
 ];

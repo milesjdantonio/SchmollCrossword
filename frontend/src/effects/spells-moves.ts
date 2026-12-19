@@ -1553,7 +1553,7 @@ export function startSpellsMoves() {
     });
     // the first ten bosses' reworked moves bring their own pieces onto the page (campaign.js); this is the cast that leaves the boss
     const MV_CASTS = {
-        quiz: "#e8a020", peck: "#c8843a", fireflies: "#eaff7a", barrage: "#8e949c", trellis: "#d93a5a", fig: "#8a6038", erasers: "#f4a6b8", underline: "#d94a5a", chase: "#f4a6b8", creases: "#e8dcc0", blotter: "#6a4ab0", circles: "#d94a5a", appeal: "#d94a5a",
+        lanes: "#dff0ff", cartouche: "#f4cf64", tunnel: "#d4b270", guards: "#e6d3a0", sandstorm: "#d6b070", poison: "#6fbf3a", cyclone: "#cfd8e6", turb: "#9ac8f0", dogfight: "#ffb02e", hoard: "#ff2d3d", forks: "#ffe14a", storm: "#9ab6e8", drains: "#7ac8ff", shock: "#ffe14a", snowfight: "#d8eafb", spears: "#9fd2f5", blizzard: "#e9f4ff", pull: "#8a4fb0", net: "#9fe0ff", implode: "#2b5a86", fizz: "#b4ee3c", paw: "#e92a42", river: "#6a3318", quiz: "#e8a020", peck: "#c8843a", fireflies: "#eaff7a", barrage: "#8e949c", trellis: "#d93a5a", fig: "#8a6038", erasers: "#f4a6b8", underline: "#d94a5a", chase: "#f4a6b8", creases: "#e8dcc0", blotter: "#6a4ab0", circles: "#d94a5a", appeal: "#d94a5a",
         hedge: "#4aa83f", brush: "#f7a1c4", aphids: "#7ed957", vine: "#3f9a45", weeds: "#4aa84e", jumble: "#c8a3ff", pinball: "#c8843a", lantern: "#6a58c8", swoop: "#e9d9b8", raid: "#c8843a",
         splat: "#9be23a", honey: "#f2a516", gumdrops: "#ff5d8f", bloat: "#ff96c8", butter: "#ffe27a", tentacle: "#8a4fb0", plughole: "#3a7ed8", crabs: "#ff7358", current: "#78c8ff", crush: "#2b5a86", cubes: "#bfe8ff", drifts: "#f2f8ff", icicles: "#bfe8ff", cold: "#7fd4ff", plates: "#bfe8ff",
         acornhaul: "#d9a05a", walnuts: "#a9763a", tuner: "#7fe0ff",

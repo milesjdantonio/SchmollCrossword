@@ -2616,7 +2616,7 @@ export function startCampaign() {
         heatrise: "♨️ Rising heat", boulder: "🪨 Boulders", prism: "💎 Prism up", heart: "❤️ Heart beating", crumple: "🗞️ Board crumpled", petals: "🌸 Clues buried", hoot: "🦉 Clues jumbled", sour: "🍋 Letters invisible", sticky: "🍯 Sticky cursor",
         ink: "🦑 Board blurred", whirl: "🌀 Board spinning", freeze: "🥶 Can't type", whiteout: "🌨️ Snowed in", downpour: "🌧️ Letters running", gale: "🌪️ Cursor blown",
         twister: "🌀 Twister loose", riddle: "🐪 Clues backwards", sandblast: "🏜️ Sandy keys", mirror: "🪞 Mirrored", confetti: "🎉 Confetti",
-        quiz: "🦉 Hoot quiz", peck: "🪵 Woodpecker", fireflies: "✨ Fireflies", barrage: "🦉 Owl barrage", trellis: "🌹 Rose trellis", fig: "🌱 Roots climbing", erasers: "🧽 Eraser rain", underline: "🖊️ Underlined in red", chase: "🧽 Eraser loose", creases: "🗞️ Creased board", blotter: "🖋️ Ink spreading", circles: "🖊️ Words circled", appeal: "🖍️ Appeal the marks", hedge: "🌹 Thorn hedge", brush: "🌸 Petals on the clues", aphids: "🐛 Aphids", vine: "🌱 Creeping vine", weeds: "🌿 Weeds on your abilities", jumble: "🦉 A clue is jumbled", pinball: "🌰 Acorns bouncing", lantern: "🌑 Night falls", swoop: "🪶 Talons", raid: "🐿️ Thief loose", splat: "🍋 Goo on your board", honey: "🍯 Honey pools", gumdrops: "🍭 Gumdrop rain", bloat: "🫧 Bubble swelling", butter: "🧈 Butter slide", tentacle: "🦑 A tentacle has your word", plughole: "🌀 Whirlpool draining", crabs: "🐚 Crabs pinching", current: "↩️ Current dragging a row", crush: "🐙 Crushing depth", cubes: "🧊 Frozen squares", drifts: "🌨️ Snowdrifts", icicles: "🏔️ Icicles", cold: "🧤 Cold hands", plates: "❄️ Ice plates", acornhaul: "🌰 Acorns on the move", walnuts: "🥜 Shells shuffling", tuner: "📺 Static on the screen",
+        snowfight: "❄️ Snowball fight", spears: "🧊 Ice spears", blizzard: "🌨️ Whiteout", cartouche: "📜 Cartouche", tunnel: "🏜️ Beetle tunnel", guards: "💀 Skeleton guards", sandstorm: "🌪️ Sandstorm", poison: "🦂 Scorpion poison", lanes: "🌪️ Wind lanes", cyclone: "🌀 Twister", turb: "✈️ Turbulence", dogfight: "🛩️ Dogfight", hoard: "👾 Drone hoard", forks: "⚡ Forked strike", storm: "🌧️ Downpour", drains: "🌊 Storm drain", shock: "🌩️ Shock wave", pull: "🦑 Sucker pull", net: "🫧 Bubble net", implode: "🌊 Implosion", fizz: "🍋 Fizzing patch", paw: "🧸 Bear paw", river: "🍫 Chocolate river", quiz: "🦉 Hoot quiz", peck: "🪵 Woodpecker", fireflies: "✨ Fireflies", barrage: "🦉 Owl barrage", trellis: "🌹 Rose trellis", fig: "🌱 Roots climbing", erasers: "🧽 Eraser rain", underline: "🖊️ Underlined in red", chase: "🧽 Eraser loose", creases: "🗞️ Creased board", blotter: "🖋️ Ink spreading", circles: "🖊️ Words circled", appeal: "🖍️ Appeal the marks", hedge: "🌹 Thorn hedge", brush: "🌸 Petals on the clues", aphids: "🐛 Aphids", vine: "🌱 Creeping vine", weeds: "🌿 Weeds on your abilities", jumble: "🦉 A clue is jumbled", pinball: "🌰 Acorns bouncing", lantern: "🌑 Night falls", swoop: "🪶 Talons", raid: "🐿️ Thief loose", splat: "🍋 Goo on your board", honey: "🍯 Honey pools", gumdrops: "🍭 Gumdrop rain", bloat: "🫧 Bubble swelling", butter: "🧈 Butter slide", tentacle: "🦑 A tentacle has your word", plughole: "🌀 Whirlpool draining", crabs: "🐚 Crabs pinching", current: "↩️ Current dragging a row", crush: "🐙 Crushing depth", cubes: "🧊 Frozen squares", drifts: "🌨️ Snowdrifts", icicles: "🏔️ Icicles", cold: "🧤 Cold hands", plates: "❄️ Ice plates", acornhaul: "🌰 Acorns on the move", walnuts: "🥜 Shells shuffling", tuner: "📺 Static on the screen",
         static: "📺 Static", haunting: "👻 Haunted word", banshee: "🌫️ Banshee", gravity: "🪐 Heavy keys", flare: "☀️ Blinded",
         inkblot: "🖋️ Ink blot", nobackspace: "🖊️ No Backspace", drain: "🥀 Board wilted", fakecheck: "🖍️ Red pen lies", minion: "🐛 Aphid! Click it", seal: "🌿 Abilities sealed",
         darkcreep: "🌑 Nightfall", jitter: "🍭 Shaking", fumble: "🧈 Butterfingers", tidal: "🌊 Washed away", backwards: "↩️ Riptide", shrink: "🐙 Squeezed",
@@ -4016,7 +4016,7 @@ export function startCampaign() {
         lavabomb: "Click each bomb in the air",
         flareburst: "Click each flare while it charges", orbit: "Click each letter as it passes",
         books: "Swipe the books", scraps: "Drag each scrap back",
-        quiz: "Finish the hooted word", peck: "Finish a word through the column", fireflies: "Stay near a firefly; finish a word to settle one", barrage: "Click a falling piece; finished words are safe", trellis: "Finish a word to wilt a bud, or pluck an open rose", fig: "Click the root's pale tip", erasers: "Finish the top letter's word", underline: "Finish the underlined word", chase: "Click the eraser to knock it back", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", hedge: "Click each thorn to prune it", brush: "Brush the petals away", aphids: "Type on an aphid", vine: "Click the vine's head", weeds: "Drag each weed off", jumble: "Tap the words in order", pinball: "Click each acorn", lantern: "Type right letters for light", swoop: "Click each shadow", raid: "Catch the squirrel", splat: "Rub each splat clean", honey: "Mash a key to pull free", gumdrops: "Pop them, rub off the rest", bloat: "Finish the sealed word", butter: "Drag the butter to the plate", tentacle: "Drag its tip away", plughole: "Drag the cork into the eye", crabs: "Swipe each crab off", current: "Finish the row", crush: "Type right letters", cubes: "Right letter 3 times", drifts: "Drop the shovel on each drift", icicles: "Snap each icicle off", cold: "Finish a word to thaw your hands", plates: "Drag each plate back", acornhaul: "Click each acorn, or finish its word", walnuts: "Click the shell that hid the glowing square", tuner: "Drag the dial until the picture holds", static: "Click the board 5×",
+        snowfight: "Type a marked square's right letter to bat the ball; click piles to dig them out", spears: "Finish a word through a spear's column", blizzard: "Move through your words to keep the snow off", cartouche: "Finish a crossing word through the cartouche", tunnel: "Finish the row, or type a right letter on the ridge", guards: "Take the sword and click the guards", sandstorm: "Type through it: finished words are safe", poison: "Click each scorpion before it stings", lanes: "Finish a word through a lane to close it", cyclone: "Type right letters to wear it down", turb: "Type when the bubble is in the middle", dogfight: "Click each biplane twice; click missiles to blow them up", hoard: "Click each drone to shoot it down", forks: "Finish a word through a ringed square to ground it", storm: "Finish the word the lightning picks, or move to another", drains: "Finish a word through a drain's column to plug it", shock: "Finish the marked row to anchor it", pull: "Type the right letter on a square to anchor it", net: "Click a bubble to drop its letter back", implode: "Finish the outer words", fizz: "Click the green core before it spreads", paw: "Click the gummy bear to send it away", river: "Type the right letter at the front to dam it", quiz: "Finish the hooted word", peck: "Finish a word through the column", fireflies: "Stay near a firefly; finish a word to settle one", barrage: "Click a falling piece; finished words are safe", trellis: "Finish a word to wilt a bud, or pluck an open rose", fig: "Click the root's pale tip", erasers: "Finish the top letter's word", underline: "Finish the underlined word", chase: "Click the eraser to knock it back", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", hedge: "Click each thorn to prune it", brush: "Brush the petals away", aphids: "Type on an aphid", vine: "Click the vine's head", weeds: "Drag each weed off", jumble: "Tap the words in order", pinball: "Click each acorn", lantern: "Type right letters for light", swoop: "Click each shadow", raid: "Catch the squirrel", splat: "Rub each splat clean", honey: "Mash a key to pull free", gumdrops: "Pop them, rub off the rest", bloat: "Finish the sealed word", butter: "Drag the butter to the plate", tentacle: "Drag its tip away", plughole: "Drag the cork into the eye", crabs: "Swipe each crab off", current: "Finish the row", crush: "Type right letters", cubes: "Right letter 3 times", drifts: "Drop the shovel on each drift", icicles: "Snap each icicle off", cold: "Finish a word to thaw your hands", plates: "Drag each plate back", acornhaul: "Click each acorn, or finish its word", walnuts: "Click the shell that hid the glowing square", tuner: "Drag the dial until the picture holds", static: "Click the board 5×",
         autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
         gaze: "Don't type while it looks", wildfire: "Click the flames", eggs: "Click eggs 3× before they hatch", devour: "Click the jaws 3×", powerup: "Click the vent 3×",
         gravity: "Click the board 6×", flare: "Click the flare", collapse: "Click the star 2×", snapfinish: "Click the gate 2×", vowels: "Finish words", judgment: "Click the halo 2×",
@@ -4456,6 +4456,12 @@ export function startCampaign() {
             case "gumdrops": f.me.gumdrops = dur; mvDrops(f, armor, big); break;                  // Gumdrop Rain: pop them in the air, rub off the rest
             case "bloat": f.me.bloat = dur; mvBloat(f, armor, big); break;                        // Gum Bubble: finish the sealed word first
             case "butter": f.me.butter = dur; mvButter(f, armor, big); break;                     // Butter Slide: drag the butter onto the plate
+            case "fizz": f.me.fizz = dur; mvFizz(f, armor, big); break;                          // Fizzing Patch: hit the green core
+            case "paw": f.me.paw = dur; mvPaw(f, armor, big); break;                             // Bear Paw: click the gummy bear
+            case "river": f.me.river = dur; mvRiver(f, armor, big); break;                       // Chocolate River: a right letter at the front dams it
+            case "pull": f.me.pull = dur; mvPull(f, armor, big); break;                          // Sucker Pull: type the right letter to anchor a square
+            case "net": f.me.net = dur; mvNet(f, armor, big); break;                             // Bubble Net: pop a bubble to drop its letter back
+            case "implode": f.me.implode = dur; mvImplode(f, armor, big); break;                 // Implosion: the closing ring crushes letters
             case "tentacle": f.me.tentacle = dur; mvTentacle(f, armor, big); break;               // Tentacle Grab: drag its tip away
             case "plughole": f.me.plughole = dur; mvDrain(f, armor, big); break;                        // Whirlpool Drain: drag the cork into its eye
             case "crabs": f.me.crabs = dur; mvCrabs(f, armor, big); break;                        // Crab Invasion: swipe each crab off
@@ -4466,6 +4472,23 @@ export function startCampaign() {
             case "icicles": f.me.icicles = dur; mvIcicles(f, armor, big); break;                  // Icicle Fall: snap them off before they drop
             case "cold": f.me.cold = dur; mvCold(f, armor, big); break;                           // Cold Hands: click the warmer
             case "plates": f.me.plates = dur; mvPlates(f, armor, big); break;                     // Ice Plates: drag each plate back
+            case "forks": f.me.forks = dur; mvForks(f, armor, big); break;                        // Forked Strike: finish a word through a ringed square
+            case "storm": f.me.storm = dur; mvStorm(f, armor, big); break;                        // Downpour: finish the word the lightning picks, or leave it
+            case "drains": f.me.drains = dur; mvDrains(f, armor, big); break;                     // Storm Drain: finish a word through a drain's column
+            case "shock": f.me.shock = dur; mvShock(f, armor, big); break;                        // Shock Wave: finish the marked row
+            case "lanes": f.me.lanes = dur; mvLanes(f, armor, big); break;                        // Wind Lane: do not type in the lane; finish a word through it
+            case "cyclone": f.me.cyclone = dur; mvTwister(f, armor, big); break;                  // Twister: every right letter wears it down
+            case "turb": f.me.turb = dur; mvTurbulence(f, armor, big); break;                      // Turbulence: type when the bubble is level
+            case "dogfight": f.me.dogfight = dur; mvDogfight(f, armor, big); break;               // Dogfight: click each biplane twice, click the missiles
+            case "hoard": f.me.hoard = dur; mvHoard(f, armor, big); break;                        // Drone Hoard: click each drone
+            case "cartouche": f.me.cartouche = dur; mvCartouche(f, armor, big); break;            // Cartouche: finish a crossing word through the seal
+            case "tunnel": f.me.tunnel = dur; mvTunnel(f, armor, big); break;                      // Beetle Tunnel: finish the row or cave the tunnel in
+            case "guards": f.me.guards = dur; mvGuards(f, armor, big); break;                      // Skeleton Guard: take the sword and cut them down
+            case "sandstorm": f.me.sandstorm = dur; mvSandstorm(f, armor, big); break;            // Sandstorm: finished words are safe
+            case "poison": f.me.poison = dur; mvPoison(f, armor, big); break;                      // Scorpion Poison: click each scorpion before it stings
+            case "snowfight": f.me.snowfight = dur; mvSnowfight(f, armor, big); break;            // Snowball Fight: bat balls away, dig out the piles
+            case "spears": f.me.spears = dur; mvSpears(f, armor, big); break;                    // Ice Spears: finish a word through the column
+            case "blizzard": f.me.blizzard = dur; mvWhiteout(f, armor, big); break;              // Whiteout: keep moving so the snow does not bury you
             case "acornhaul": f.me.acornhaul = dur; mvHaul(f, armor, big); break;                 // Acorn Haul: click each acorn, or finish its word
             case "walnuts": f.me.walnuts = dur; mvWalnuts(f, armor, big); break;                  // Walnut Shuffle: click the shell that hid the glowing square
             case "tuner": f.me.tuner = dur; mvTuner(f, armor, big); break;                        // Tune the Dial: drag the dial until the picture holds
@@ -7181,7 +7204,7 @@ export function startCampaign() {
     }
 
     // moves of the first ten bosses that bring their own pieces onto the page (no staged cast over the board)
-    const MV_OWN = new Set(["quiz", "peck", "fireflies", "barrage", "trellis", "fig", "erasers", "underline", "chase", "creases", "blotter", "circles", "appeal", "hedge", "brush", "aphids", "vine", "weeds", "jumble", "pinball", "lantern", "swoop", "raid"]);
+    const MV_OWN = new Set(["cartouche", "tunnel", "guards", "sandstorm", "poison", "lanes", "cyclone", "turb", "dogfight", "hoard", "forks", "storm", "drains", "shock", "snowfight", "spears", "blizzard", "pull", "net", "implode", "fizz", "paw", "river", "quiz", "peck", "fireflies", "barrage", "trellis", "fig", "erasers", "underline", "chase", "creases", "blotter", "circles", "appeal", "hedge", "brush", "aphids", "vine", "weeds", "jumble", "pinball", "lantern", "swoop", "raid"]);
     ["splat", "honey", "gumdrops", "bloat", "butter", "tentacle", "plughole", "crabs", "current", "crush", "cubes", "drifts", "icicles", "cold", "plates"].forEach(k => MV_OWN.add(k));
     ["acornhaul", "walnuts", "tuner"].forEach(k => MV_OWN.add(k));
     // ---------------------------------------------------------------- The first ten bosses' moves
@@ -7291,7 +7314,7 @@ export function startCampaign() {
         if (mv.layer) { mv.layer.remove(); mv.layer = null; }
         document.querySelectorAll(".cell.mv-ink, .cell.mv-hedge, .cell.mv-vine, .cell.mv-rubbing, .cell.mv-nibble, .cell.mv-sour, .cell.mv-aimed, .cell.mv-gusted, .cell.mv-frosted, .cell.mv-glyph").forEach(n => n.classList.remove("mv-ink", "mv-hedge", "mv-vine", "mv-rubbing", "mv-nibble", "mv-sour", "mv-aimed", "mv-gusted", "mv-frosted", "mv-glyph"));
         document.querySelectorAll(".mv-buried, .mv-jumbled, .mv-lying").forEach(n => n.classList.remove("mv-buried", "mv-jumbled", "mv-lying"));
-        if (fight) { fight.circled = null; fight.inked = null; fight.creases = null; fight.hedge = null; fight.roses = null; fight.flies = null; fight.vined = null; fight.weeded = null; }
+        if (fight) { fight.circled = null; fight.inked = null; fight.creases = null; fight.hedge = null; fight.roses = null; fight.coat = null; fight.piles = null; fight.lanes = null; fight.carto = null; fight.poison = null; fight.flies = null; fight.vined = null; fight.weeded = null; }
     }
     // a click or a touch on a piece
     const mvTap = (el, fn) => el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); fn(e); });
@@ -10118,6 +10141,286 @@ export function startCampaign() {
     //   Gumdrop Rain  gumdrops fall and stick over squares (pop them in the air, rub off the ones that land)
     //   Gum Bubble    a bubble swells with every letter typed outside its word (finish the word first)
     //   Butter Slide  butter makes your letters slip to another square (drag it onto the plate)
+    // ---------------------------------------------------------------- King Sourgum, round 2
+    const svgEl = tag => document.createElementNS("http://www.w3.org/2000/svg", tag);
+    let mvUid = 0;
+    // a piece that fades out slowly instead of vanishing
+    const mvFade = (el, ms = 900) => { el.style.transition = `opacity ${ms}ms ease-in`; el.style.opacity = "0"; el.style.pointerEvents = "none"; setTimeout(() => el.remove(), ms); };
+    // a letter knocked off its square: it tumbles away and fades
+    function mvFling(cell, letter, vx, vy, spin = 360, life = 1.1, grav = 900) {
+        if (!mv.layer) return;
+        const c = mvCenter(cell), sz = mvCellSize(), el = mvSprite("mv-flyltr", "<b></b>");
+        el.firstChild.textContent = letter; el.style.fontSize = Math.round(sz * 0.52) + "px"; el.style.animation = "none";
+        let x = c.x, y = c.y, t = 0, rot = 0, last = performance.now();
+        const step = now => {
+            const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+            vy += grav * dt; x += vx * dt; y += vy * dt; rot += spin * dt;
+            mvPut(el, x, y, sz * 0.9, 1, rot, 1 - 0.25 * Math.min(1, t / life));
+            el.style.opacity = String(Math.max(0, 1 - Math.max(0, t - life * 0.45) / (life * 0.55)));
+            if (t < life && mv.layer) requestAnimationFrame(step); else el.remove();
+        };
+        requestAnimationFrame(step);
+    }
+
+    // ---- 4.1 Fizzing Patch: a goo of sour fizz grows across the squares and eats the letters in it; hit the sherbet core
+    const FIZZ_CORE_ART = `<svg viewBox="0 0 80 80" aria-hidden="true"><defs><radialGradient id="fzc" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#fbffd8"/><stop offset=".5" stop-color="#b4ec3a"/><stop offset="1" stop-color="#58a516"/></radialGradient></defs><circle class="fz-ring" cx="40" cy="40" r="36" fill="none" stroke="#f1ffa0" stroke-width="3" stroke-dasharray="7 8" stroke-linecap="round"/><circle cx="40" cy="40" r="24" fill="url(#fzc)" stroke="#3a7810" stroke-width="2.5"/><path d="M26 33 Q32 23 45 25" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".85"/><g fill="#fff" opacity=".9"><circle cx="49" cy="47" r="3"/><circle cx="36" cy="53" r="2"/><circle cx="53" cy="35" r="2"/><circle cx="30" cy="45" r="1.6"/></g></svg>`;
+    function mvFizz(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, z0 = libZone(), sz0 = z0.width / n;
+        const every = (armor ? 2.8 : big ? 1.6 : 2.1) / (0.9 + k * 0.3), life = armor ? 3.8 : big ? 2.4 : 3, cap = armor ? 7 : big ? 15 : 11, need = armor ? 2 : big ? 4 : 3;
+        const playable = new Set(scopeAll().map(mvId)), sq = [], shown = mvSet();
+        const el = mvSprite("mv-fizz", `<svg viewBox="0 0 ${Math.round(z0.width)} ${Math.round(z0.height)}" aria-hidden="true"><defs><filter id="mvgoo" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceGraphic" stdDeviation="${(sz0 * 0.13).toFixed(1)}"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"/></filter></defs><g class="fz-g" opacity=".62"><g filter="url(#mvgoo)" fill="#3a8c14" class="fz-a"></g><g filter="url(#mvgoo)" fill="#b4ee3c" class="fz-b"></g></g><g class="fz-bub"></g></svg>`);
+        const ga = el.querySelector(".fz-a"), gb = el.querySelector(".fz-b"), gbub = el.querySelector(".fz-bub");
+        const core = mvSprite("mv-fizzcore", FIZZ_CORE_ART + "<b></b>");
+        let hits = 0, clock = 0, nextAdd = 0.6, pause = 0, over = false, hint = false;
+        const left = () => need - hits, coreLabel = core.querySelector("b");
+        coreLabel.textContent = String(left());
+        const add = () => {
+            const live = sq.filter(s => !s.dying), out = [];
+            if (!live.length) { const pool = mvLetterCells(), c = U.pick(pool.length ? pool : scopeAll()); out.push(mvId(c)); }
+            for (const s of live) for (const id of mvNear(s.id, n)) if (playable.has(id) && !live.some(q => q.id === id) && !out.includes(id)) out.push(id);
+            if (!out.length) return false;
+            const lettered = out.filter(id => { const [r, c] = id.split(",").map(Number); return g.letters[r][c]; });
+            const id = String(U.pick(lettered.length && Math.random() < 0.8 ? lettered : out)), cell = id.split(",").map(Number);
+            const a = svgEl("circle"), b = svgEl("circle"), bubs = [];
+            ga.appendChild(a); gb.appendChild(b);
+            for (let i = 0; i < 3; i++) { const c = svgEl("circle"); c.setAttribute("class", "fz-bu"); c.style.animationDelay = (Math.random() * 1.6).toFixed(2) + "s"; c.style.animationDuration = (1.1 + Math.random() * 0.9).toFixed(2) + "s"; gbub.appendChild(c); bubs.push([c, (Math.random() - 0.5) * 0.7, (Math.random() - 0.3) * 0.5, 0.05 + Math.random() * 0.06]); }
+            sq.push({ id, cell, a, b, bubs, age: 0, born: 0, dying: 0, sc: 0 });
+            mvBeep(520 + sq.length * 40, 760 + sq.length * 40, 0.12, 0.03, "sine");
+            return true;
+        };
+        const hit = () => {
+            if (over) return;
+            hits++; coreLabel.textContent = String(Math.max(0, left()));
+            U.restart(core, "ouch"); pause = 2.6;
+            const c = coreAt();
+            FX.burst({ x: c.x, y: c.y, n: 16, colors: ["#d6ff6a", "#b4ee3c", "#ffffff"], shape: "circle", speed: [80, 300], gravity: 260, life: [0.4, 0.9], size: [3, 7] });
+            FX.ring({ x: c.x, y: c.y, color: "#b4ee3c", r0: sz0 * 0.3, r1: sz0 * 1.6, dur: 0.5, width: 5 });
+            mvBeep(800, 1500, 0.12, 0.05, "triangle");
+            if (hits >= need) {
+                over = true;
+                for (const s of sq) if (!s.dying) s.dying = 0.001;
+                floatText("The fizz fizzled out!"); bossStun(1.5);
+            } else {
+                const live = sq.filter(s => !s.dying);
+                for (const s of live.slice(-2)) s.dying = 0.001;
+            }
+        };
+        mvTap(core, hit);
+        let cx = 0, cy = 0;
+        const coreAt = () => ({ x: cx, y: cy });
+        Sound.tone({ f: 380, f2: 900, d: 0.5, v: 0.05, type: "sine", boss: true });
+        mvRun(f, "fizz", {
+            update(dt) {
+                clock += dt;
+                const z = libZone(), sz = z.width / n, nowAim = mvSet();
+                mvBox(el, z.left, z.top, z.width, z.height);
+                if (!over && (pause -= dt) <= 0 && (nextAdd -= dt) <= 0) {
+                    const live = sq.filter(s => !s.dying).length;
+                    if (live < cap && add()) nextAdd = live < 4 ? 0.34 : every; else nextAdd = every;
+                }
+                let sx = 0, sy = 0, cnt = 0;
+                for (let i = sq.length - 1; i >= 0; i--) {
+                    const s = sq[i], p = mvCenter(s.cell), x = p.x - z.left, y = p.y - z.top;
+                    if (s.dying) { s.dying += dt; s.sc = Math.max(0, 1 - s.dying / 0.8); if (s.sc <= 0) { s.a.remove(); s.b.remove(); for (const [c] of s.bubs) c.remove(); sq.splice(i, 1); continue; } }
+                    else { s.born += dt; s.sc = Math.min(1, s.born / 0.9); s.sc = 1 - Math.pow(1 - s.sc, 3); }
+                    s.a.setAttribute("cx", x.toFixed(1)); s.a.setAttribute("cy", y.toFixed(1)); s.a.setAttribute("r", (sz * 0.6 * s.sc).toFixed(1));
+                    s.b.setAttribute("cx", x.toFixed(1)); s.b.setAttribute("cy", y.toFixed(1)); s.b.setAttribute("r", (sz * 0.47 * s.sc).toFixed(1));
+                    for (const [c, ox, oy, rr] of s.bubs) { c.setAttribute("cx", (x + ox * sz).toFixed(1)); c.setAttribute("cy", (y + oy * sz).toFixed(1)); c.setAttribute("r", (sz * rr * s.sc).toFixed(1)); }
+                    if (s.dying) continue;
+                    sx += p.x; sy += p.y; cnt++;
+                    if (s.sc >= 1) {
+                        s.age += dt;
+                        if (g.letters[s.cell[0]][s.cell[1]] && libTakeable(s.cell)) {
+                            if (s.age > life - 0.9) nowAim.add(s.id);
+                            if (s.age >= life) {
+                                bossWipe([[s.cell[0], s.cell[1], ""]]); s.age = 0;
+                                FX.burst({ x: p.x, y: p.y, n: 8, colors: ["#d6ff6a", "#b4ee3c", "#7fd01c"], shape: "circle", speed: [40, 190], gravity: -60, life: [0.4, 0.8], size: [2, 5] });
+                                mvBeep(900, 300, 0.12, 0.05, "sawtooth");
+                            }
+                        } else s.age = Math.min(s.age, life * 0.5);
+                    }
+                }
+                mvSync(shown, nowAim, "mv-aimed");
+                if (cnt) { cx = sx / cnt + Math.cos(clock * 0.9) * sz * 0.55; cy = sy / cnt + Math.sin(clock * 1.3) * sz * 0.45; }
+                mvPut(core, cx, cy, sz * 1.05, 1, Math.sin(clock * 2) * 8, 1);
+                core.style.display = cnt ? "" : "none";
+                if (!hint && clock > 1.5 && cnt >= 3) { hint = true; floatText("Hit the green core to stop the fizz", true); }
+                return !(over && !sq.length);
+            },
+            clear() {
+                mvSync(shown, mvSet(), "mv-aimed");
+                mvFade(el, 1000); mvFade(core, 700);
+            }
+        });
+    }
+
+    // ---- 4.2 Bear Paw: a gummy bear sweeps its honeyed paw along a row; coated squares are held and then set; hit the bear to send it away
+    const BEAR_ART = `<svg viewBox="0 0 120 140" aria-hidden="true"><defs><radialGradient id="gbr" cx=".36" cy=".28" r=".9"><stop offset="0" stop-color="#ff9a9a"/><stop offset=".5" stop-color="#e92a42"/><stop offset="1" stop-color="#a30f29"/></radialGradient></defs><ellipse cx="60" cy="135" rx="42" ry="5.5" fill="rgba(0,0,0,.2)"/><g fill="url(#gbr)" stroke="#7a0a1e" stroke-width="2.4" stroke-linejoin="round"><path d="M34 118 C22 120 20 133 31 134.5 C42 136 52 132 53 121 Z"/><path d="M86 118 C98 120 100 133 89 134.5 C78 136 68 132 67 121 Z"/><path d="M60 50 C88 50 100 74 95 101 C93 117 79 125 60 125 C41 125 27 117 25 101 C20 74 32 50 60 50 Z"/><path d="M29 78 C14 74 8 90 17 99 C25 105 36 97 38 86 Z"/><circle cx="35" cy="21" r="13"/><circle cx="85" cy="21" r="13"/><ellipse cx="60" cy="38" rx="31" ry="28"/></g><circle cx="35" cy="21" r="6.5" fill="#c4152f" opacity=".7"/><circle cx="85" cy="21" r="6.5" fill="#c4152f" opacity=".7"/><ellipse cx="48" cy="35" rx="4.2" ry="5.6" fill="#3a0510"/><ellipse cx="72" cy="35" rx="4.2" ry="5.6" fill="#3a0510"/><circle cx="49.6" cy="32.6" r="1.7" fill="#fff"/><circle cx="73.6" cy="32.6" r="1.7" fill="#fff"/><ellipse cx="60" cy="48" rx="11" ry="8" fill="#ffb0b6" opacity=".7"/><ellipse cx="60" cy="44.5" rx="4.4" ry="3.2" fill="#5b0a18"/><path d="M53 51 Q60 57 67 51" fill="none" stroke="#5b0a18" stroke-width="2.4" stroke-linecap="round"/><path d="M40 20 C44 11 56 8 66 10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/><path d="M38 72 C34 84 36 98 42 108" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/><circle cx="76" cy="78" r="3" fill="#fff" opacity=".4"/></svg>`;
+    const PAW_ART = `<svg viewBox="0 0 70 70" aria-hidden="true"><defs><radialGradient id="gpw" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#ff9a9a"/><stop offset=".55" stop-color="#e92a42"/><stop offset="1" stop-color="#a30f29"/></radialGradient><linearGradient id="gph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd24a"/><stop offset="1" stop-color="#d98a00"/></linearGradient></defs><ellipse cx="35" cy="38" rx="27" ry="25" fill="url(#gpw)" stroke="#7a0a1e" stroke-width="2.4"/><ellipse cx="35" cy="42" rx="14" ry="11" fill="#c4152f" opacity=".7"/><path d="M12 40 C14 52 24 60 35 60 C46 60 56 52 58 40 C52 50 44 54 35 54 C26 54 18 50 12 40 Z" fill="url(#gph)" opacity=".95"/><path d="M30 60 C30 68 38 68 38 60 Z" fill="url(#gph)"/><path d="M20 24 C26 17 36 15 46 18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg>`;
+    const COAT_ART = `<svg viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="gco" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd85a"/><stop offset="1" stop-color="#d98a00"/></linearGradient></defs><path d="M4 12 C4 6 10 4 16 5 C26 2 34 4 44 5 C52 4 57 8 56 15 C58 24 56 32 55 38 C55 46 50 48 47 44 C46 50 40 52 38 44 C36 54 28 56 27 46 C25 54 16 54 16 44 C12 50 6 48 6 40 C3 32 3 22 4 12 Z" fill="url(#gco)" stroke="#a86400" stroke-width="2" opacity=".92"/><path d="M12 12 C20 8 30 8 40 11" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".6"/><circle cx="46" cy="22" r="2.6" fill="#fff" opacity=".5"/></svg>`;
+    function mvPaw(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, z0 = libZone(), sz0 = z0.width / n;
+        const sweeps = armor ? 2 : big ? 4 : 3, sweepT = (armor ? 1.9 : big ? 1.05 : 1.45) / (0.92 + k * 0.2), hold = armor ? 4 : 5, need = armor ? 2 : big ? 4 : 3;
+        const rowsAll = Array.from({ length: n }, (_, r) => ({ r, w: scopeAll().filter(([a, c]) => a === r && libTakeable([a, c])).length })).filter(o => o.w > 0 || Math.random() < 0.2);
+        const ordered = rowsAll.sort((a, b) => b.w - a.w + (Math.random() - 0.5) * 3).map(o => o.r);
+        const rows = []; for (const r of ordered) { if (rows.length >= sweeps) break; if (!rows.some(q => Math.abs(q - r) < 2)) rows.push(r); }
+        for (const r of ordered) { if (rows.length >= sweeps) break; if (!rows.includes(r)) rows.push(r); }
+        if (!rows.length) { f.me.paw = 0; return; }
+        const dir = (z0.left > innerWidth - z0.right) ? 1 : -1;           // 1: the bear stands on the left and reaches right
+        const bear = mvSprite("mv-bear", BEAR_ART + `<b class="pw-pips"></b>`), arm = mvSprite("mv-arm " + (dir > 0 ? "r" : "l"), `<b></b><i>${PAW_ART}</i>`);
+        arm.style.pointerEvents = "none";
+        const pips = bear.querySelector(".pw-pips"), band = [];
+        bear.querySelector("svg").style.setProperty("scale", dir > 0 ? "1 1" : "-1 1");
+        const steps = [{ n: "enter", d: 1.5, i: 0 }];
+        rows.forEach((r, i) => { if (i) steps.push({ n: "move", d: 1.2, i }); steps.push({ n: "wind", d: 0.7, i }, { n: "sweep", d: sweepT, i }, { n: "ret", d: 0.7, i }); });
+        steps.push({ n: "linger", d: hold - 0.5, i: rows.length - 1 }, { n: "leave", d: 1.5, i: rows.length - 1 });
+        f.coat = mvSet(); const coats = new Map();
+        let si = 0, st = 0, hits = 0, fled = false, bx = 0, by = 0, hx = 0, clock = 0, hint = false, wiped = 0;
+        const rowY = r => mvCenter([r, 0]).y;
+        const mark = i => {
+            const m = mvSprite("mv-pawrow", "<i></i>"); m.style.pointerEvents = "none"; band[i] = m;
+        };
+        const setPips = () => { pips.textContent = "●".repeat(Math.max(0, need - hits)) + "○".repeat(Math.min(need, hits)); };
+        setPips();
+        const melt = (id, wipe) => {
+            const c = coats.get(id); if (!c) return;
+            coats.delete(id); f.coat.delete(id);
+            const [r, cc] = id.split(",").map(Number);
+            if (wipe && g.letters[r][cc] && libTakeable([r, cc])) { bossWipe([[r, cc, ""]]); wiped++; const p = mvCenter([r, cc]); FX.burst({ x: p.x, y: p.y, n: 9, colors: ["#ffd24a", "#d98a00", "#fff0a0"], shape: "circle", speed: [50, 200], gravity: 380, life: [0.4, 0.9], size: [2, 5] }); mvBeep(260, 140, 0.16, 0.06, "sine"); }
+            mvFade(c.el, 800);
+        };
+        const flee = () => {
+            fled = true;
+            for (const id of [...coats.keys()]) melt(id, false);
+            if (steps[si] && steps[si].n !== "leave") { si = steps.length - 1; st = 0; }
+            for (const m of band) if (m) mvFade(m, 600);
+            floatText("The bear ran off and the honey melts!"); bossStun(1.5);
+        };
+        mvTap(bear, () => {
+            if (fled) return;
+            hits++; setPips(); U.restart(bear, "ouch");
+            const r = bear.getBoundingClientRect();
+            FX.burst({ x: r.left + r.width / 2, y: r.top + r.height * 0.4, n: 14, colors: ["#ff9a9a", "#e92a42", "#ffd24a"], shape: "circle", speed: [80, 280], gravity: 300, life: [0.4, 0.8], size: [3, 6] });
+            mvBeep(520, 380, 0.14, 0.06, "triangle");
+            if (hits >= need) flee();
+        });
+        Sound.tone({ f: 200, f2: 300, d: 0.5, v: 0.05, type: "sine", boss: true });
+        mvRun(f, "paw", {
+            update(dt) {
+                clock += dt;
+                const z = libZone(), sz = z.width / n, bw = sz * 2.3, bh = bw * 140 / 120, e3 = t => t * t * (3 - 2 * t);
+                const edge = dir > 0 ? z.left + sz * 0.45 : z.right - sz * 0.45;
+                let homeX = edge - dir * bw / 2; homeX = Math.max(bw / 2 + 6, Math.min(innerWidth - bw / 2 - 6, homeX));
+                const off = homeX - dir * (bw + 120);
+                const s = steps[si];
+                if (s) {
+                    st += dt;
+                    const q = Math.min(1, st / s.d), e = e3(q), r = rows[s.i], prev = rows[Math.max(0, s.i - 1)];
+                    const yRow = s.n === "move" ? rowY(prev) + (rowY(r) - rowY(prev)) * e : rowY(r);
+                    by = yRow - bh * 0.08;
+                    if (s.n === "enter") { bx = off + (homeX - off) * e; if (!band[s.i]) mark(s.i); }
+                    else if (s.n === "leave") bx = homeX + (off - homeX) * e;
+                    else bx = homeX;
+                    if (s.n === "move" && !band[s.i]) mark(s.i);
+                    const sx = bx + dir * bw * 0.22, far = dir > 0 ? z.right + sz * 0.25 : z.left - sz * 0.25, rest = sx + dir * sz * 0.35, back = sx + dir * sz * 0.08;
+                    if (s.n === "wind") hx = rest + (back - rest) * e;
+                    else if (s.n === "sweep") hx = back + (far - back) * (q < 0.5 ? 2 * q * q : 1 - 2 * (1 - q) * (1 - q));
+                    else if (s.n === "ret") hx = far + (rest - far) * e;
+                    else hx = rest;
+                    if (s.n === "sweep" && !fled) {
+                        for (const [rr, cc] of scopeAll()) {
+                            if (rr !== r) continue;
+                            const id = rr + "," + cc, p = mvCenter([rr, cc]);
+                            if (coats.has(id) || (hx - p.x) * dir < -sz * 0.05) continue;
+                            const el = mvSprite("mv-coat", COAT_ART); el.style.pointerEvents = "none";
+                            coats.set(id, { el, age: 0 }); f.coat.add(id);
+                            FX.burst({ x: p.x, y: p.y, n: 5, colors: ["#ffd24a", "#d98a00"], shape: "circle", speed: [30, 120], gravity: 300, life: [0.3, 0.6], size: [2, 4] });
+                            mvBeep(300 + Math.random() * 60, 220, 0.1, 0.03, "sine");
+                        }
+                    }
+                    if (st >= s.d) { st = 0; si++; if (s.n === "ret" && band[s.i]) mvFade(band[s.i], 700); if (s.n === "leave") bx = off; }
+                } else bx = off;
+                const dirOk = dir > 0 ? 1 : -1;
+                mvPut(bear, bx, by, bw, 140 / 120, (steps[si] && steps[si].n === "wind" ? -5 * dirOk : steps[si] && steps[si].n === "sweep" ? 4 * dirOk : 0) + Math.sin(clock * 3) * 1.2, 1);
+                bear.style.fontSize = Math.round(sz * 0.3) + "px";
+                const sxx = bx + dir * bw * 0.22, y0 = by + bh * 0.08, ah = sz * 0.5, len = Math.max(sz * 0.3, Math.abs(hx - sxx));
+                arm.style.setProperty("--h", Math.round(ah) + "px");
+                mvBox(arm, Math.min(sxx, sxx + dir * len), y0 - ah / 2, len, ah);
+                const sweeping = steps[si] && steps[si].n === "sweep";
+                if (!sweeping) arm.style.opacity = (steps[si] && steps[si].n === "enter") && st < 0.8 ? "0" : "1";
+                for (let i = 0; i < band.length; i++) if (band[i]) mvBox(band[i], z.left, rowY(rows[i]) - sz / 2, z.width, sz);
+                for (const [id, c] of [...coats]) {
+                    const p = mvCenter(id.split(",").map(Number));
+                    c.age += dt; mvPut(c.el, p.x, p.y, sz * 1.06, 1, 0, 1);
+                    if (c.age > hold - 1) c.el.classList.add("set");
+                    if (c.age >= hold) melt(id, true);
+                }
+                if (!hint && clock > 2.2 && !fled) { hint = true; floatText("Click the gummy bear to send it away", true); }
+                return si < steps.length || coats.size > 0;
+            },
+            clear() { f.coat = null; mvFade(bear, 800); mvFade(arm, 600); for (const m of band) if (m) mvFade(m, 600); for (const c of coats.values()) mvFade(c.el, 800); coats.clear(); }
+        });
+    }
+
+    // ---- 4.5 Chocolate River: a river pours down one column, taking a letter at a time; a right letter at its front dams it
+    function mvRiver(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, z0 = libZone(), sz0 = z0.width / n;
+        const cols = Array.from({ length: n }, (_, c) => ({ c, w: scopeAll().filter(([r, cc]) => cc === c && libTakeable([r, cc])).length })).sort((a, b) => b.w - a.w + (Math.random() - 0.5) * 2);
+        const col = cols[Math.floor(Math.random() * Math.min(3, cols.length))].c;
+        const every = (armor ? 2.1 : big ? 1.0 : 1.5) / (0.9 + k * 0.3), damFor = armor ? 4.5 : big ? 2.2 : 3.2;
+        const pipe = mvSprite("mv-pipe", `<svg viewBox="0 0 90 70" aria-hidden="true"><defs><linearGradient id="rvp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6a3a1c"/><stop offset=".45" stop-color="#b9763a"/><stop offset="1" stop-color="#5a2f16"/></linearGradient></defs><rect x="14" y="6" width="62" height="40" rx="8" fill="url(#rvp)" stroke="#3a1c0a" stroke-width="3"/><rect x="22" y="44" width="46" height="18" rx="5" fill="#8a4a22" stroke="#3a1c0a" stroke-width="3"/><path d="M22 14 H62" stroke="#f2d4a8" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg>`);
+        pipe.style.pointerEvents = "none";
+        const el = mvSprite("mv-river", `<i class="rv-body"></i><svg class="rv-front" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="rv-w1" d="M0 20 Q12 6 25 20 T50 20 T75 20 T100 20 V40 H0 Z" fill="#6a3318"/><path class="rv-w2" d="M0 24 Q12 12 25 24 T50 24 T75 24 T100 24 V40 H0 Z" fill="#7b3d1c"/><path d="M8 22 Q20 16 34 22" fill="none" stroke="#e8b27a" stroke-width="2.4" stroke-linecap="round" opacity=".6"/></svg>`);
+        el.style.pointerEvents = "none";
+        let fr = -0.6, taken = 0, hold = 0, clock = 0, damEl = null, flowing = 0, draining = 0, hint = false;
+        const shown = mvSet(), speed = 1 / every;
+        const dam = () => {
+            hold = damFor;
+            if (!damEl) { damEl = mvSprite("mv-dam", `<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="4" width="96" height="9" rx="4" fill="#fff0d0" stroke="#7a4a22" stroke-width="2"/><rect x="2" y="15" width="96" height="9" rx="4" fill="#f2c88a" stroke="#7a4a22" stroke-width="2"/><rect x="2" y="26" width="96" height="9" rx="4" fill="#fff0d0" stroke="#7a4a22" stroke-width="2"/><g fill="#fff" opacity=".8"><circle cx="20" cy="9" r="1.6"/><circle cx="60" cy="20" r="1.6"/><circle cx="82" cy="31" r="1.6"/></g></svg>`); damEl.style.pointerEvents = "none"; }
+            floatText("Dammed it!", true); mvBeep(300, 520, 0.14, 0.05, "triangle");
+            const p = mvCenter([Math.min(n - 1, Math.max(0, Math.floor(fr))), col]);
+            FX.ring({ x: p.x, y: p.y, color: "#fff0d0", r0: sz0 * 0.3, r1: sz0 * 1.3, dur: 0.45, width: 4 });
+        };
+        Sound.tone({ f: 150, f2: 110, d: 0.7, v: 0.05, type: "sine", boss: true });
+        mvRun(f, "river", {
+            typed(row, c, letter, right) {
+                if (c !== col || !right || hold > 0 || draining) return;
+                if (row === taken || row === taken + 1) dam();
+            },
+            update(dt) {
+                clock += dt;
+                const z = libZone(), sz = z.width / n, cx = mvCenter([0, col]).x, w = sz * 0.8, top = z.top - sz * 0.7, nowAim = mvSet();
+                flowing = Math.min(1, flowing + dt / 0.9);
+                if (!draining) {
+                    if (hold > 0) { hold -= dt; if (hold <= 0 && damEl) { mvFade(damEl, 500); damEl = null; } }
+                    else if (flowing >= 1) fr += dt * speed;
+                    while (taken < n && fr >= taken + 0.5) {
+                        const cell = [taken, col], p = mvCenter(cell);
+                        if (g.letters[taken][col] && libTakeable(cell)) {
+                            const ch = g.letters[taken][col];
+                            bossWipe([[taken, col, ""]]); mvFling(cell, ch, (Math.random() - 0.5) * 140, -160, 240, 0.9, 700);
+                            FX.burst({ x: p.x, y: p.y, n: 8, colors: ["#5a2c14", "#7b3d1c", "#c68a4e"], shape: "circle", speed: [40, 170], gravity: 420, life: [0.4, 0.8], size: [2, 5] });
+                            mvBeep(240, 140, 0.16, 0.06, "sine");
+                        }
+                        taken++;
+                    }
+                    if (taken < n && fr > taken - 0.6 && g.letters[taken][col] && libTakeable([taken, col])) nowAim.add(taken + "," + col);
+                    if (fr >= n + 0.4) draining = 0.001;
+                } else draining += dt;
+                mvSync(shown, nowAim, "mv-aimed");
+                const front = z.top + Math.min(n + 0.4, Math.max(0, fr + 0.5)) * sz, drainP = draining ? Math.min(1, draining / 1.5) : 0, from = top + (front - top) * drainP * 0.98;
+                const bodyTop = from, h = Math.max(0, front - bodyTop);
+                mvBox(el, cx - w / 2, bodyTop, w, h + sz * 0.3);
+                el.style.setProperty("--fh", Math.round(sz * 0.42) + "px");
+                el.classList.toggle("held", hold > 0);
+                mvPut(pipe, cx, top + sz * 0.1 - (draining ? Math.min(1, draining / 0.8) * sz * 1.4 : (1 - flowing) * sz * 1.4), sz * 1.2, 70 / 90, 0, 1);
+                if (damEl) mvBox(damEl, cx - sz * 0.55, front - sz * 0.15, sz * 1.1, sz * 0.32);
+                if (!hint && clock > 1.2) { hint = true; floatText("Type the right letter at the front to dam the river", true); }
+                return !(draining && drainP >= 1);
+            },
+            clear() { mvSync(shown, mvSet(), "mv-aimed"); mvFade(el, 900); mvFade(pipe, 700); if (damEl) mvFade(damEl, 500); }
+        });
+    }
     const SPLAT_ART = `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 5 C52 3 58 15 68 18 C80 24 72 38 76 46 C80 58 66 62 60 70 C50 80 40 70 30 74 C16 76 14 62 8 54 C0 42 12 36 10 26 C8 12 26 12 32 8 Z" fill="#9be23a" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><circle cx="29" cy="29" r="5.5" fill="#d9fa8c"/><circle cx="53" cy="47" r="4" fill="#d9fa8c"/><path d="M26 50 Q40 61 54 50" fill="none" stroke="#5e9a1c" stroke-width="3.2" stroke-linecap="round"/><circle cx="30" cy="40" r="2.6" fill="#2b2233"/><circle cx="46" cy="38" r="2.6" fill="#2b2233"/></svg>`;
     function mvSplat(f, armor, big) {
         const k = (f.th && f.th.k) || 0, pool = mvLetterCells(), picks = mvPick(pool.length >= 3 ? pool : scopeAll(), armor ? 3 : big ? 6 : 5);
@@ -10228,63 +10531,93 @@ export function startCampaign() {
             clear() { off(); for (const p of (f.honey ? f.honey.values() : [])) p.el.remove(); f.honey = null; }
         });
     }
+    // ---- 4.3 Gumdrop Rain: sugar-crusted gumdrops tumble in on curved paths and squash flat where they land
+    const GUM_COLORS = [["#ff5d8f", "#b81e55", "#ffc0d4"], ["#4fc3ff", "#1a79b8", "#c4eaff"], ["#ffd84d", "#c79a00", "#fff3b0"], ["#9be23a", "#5c9a10", "#dcf7a2"], ["#ff9a3d", "#c25e0a", "#ffd9b0"]];
+    function gumdropArt(pal) {
+        const [col, dark, light] = pal;
+        const id = "gd" + (++mvUid), body = "M6 47 C6 20 19 6 30 6 C41 6 54 20 54 47 Q54 51 49 51 H11 Q6 51 6 47 Z";
+        let sugar = "";
+        for (let i = 0; i < 30; i++) sugar += `<circle cx="${(8 + Math.random() * 44).toFixed(1)}" cy="${(8 + Math.random() * 42).toFixed(1)}" r="${(0.6 + Math.random() * 1.1).toFixed(1)}"/>`;
+        return `<svg viewBox="0 0 60 56" aria-hidden="true"><defs><radialGradient id="${id}" cx=".36" cy=".28" r=".95"><stop offset="0" stop-color="${light}"/><stop offset=".5" stop-color="${col}"/><stop offset="1" stop-color="${dark}"/></radialGradient><clipPath id="${id}c"><path d="${body}"/></clipPath></defs><ellipse cx="30" cy="51" rx="23" ry="3.4" fill="${dark}" opacity=".4"/><path d="${body}" fill="url(#${id})" stroke="${dark}" stroke-width="1.4" stroke-opacity=".7"/><g clip-path="url(#${id}c)" fill="#fff" opacity=".78">${sugar}</g><path d="M13 38 C12 26 19 16 28 12" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".5"/><path d="M12 47 Q30 52 48 47" fill="none" stroke="${dark}" stroke-width="2" opacity=".35"/></svg>`;
+    }
     function mvDrops(f, armor, big) {
-        const k = (f.th && f.th.k) || 0, total = armor ? 4 : big ? 8 : 6, fall = (armor ? 2.2 : big ? 1.1 : 1.6) / (0.9 + k * 0.3), drops = [], colors = ["#ff5d8f", "#4fc3ff", "#ffe14d", "#9be23a", "#ff9a3d"];
+        const k = (f.th && f.th.k) || 0, total = armor ? 4 : big ? 8 : 6, fall = (armor ? 2.5 : big ? 1.3 : 1.85) / (0.9 + k * 0.3), drops = [];
         f.drops = mvSet();
-        let spawn = 0.7, made = 0;
+        let spawn = 0.8, made = 0;
+        const sparkle = (x, y, col) => FX.burst({ x, y, n: 1, colors: [col, "#ffffff"], shape: "circle", speed: [8, 36], gravity: 40, life: [0.3, 0.55], size: [1.5, 3] });
         mvRun(f, "gumdrops", {
             update(dt) {
                 const sz = mvCellSize(), z = libZone();
                 if (made < total && (spawn -= dt) <= 0) {
-                    spawn = (armor ? 1.1 : 0.85) / (0.9 + k * 0.3);
-                    const live = mvLetterCells(), cell = mvPick(live.length >= 2 ? live : scopeAll(), 1)[0], col = colors[made % colors.length];
-                    const el = mvSprite("mv-gumdrop", `<svg viewBox="0 0 50 50" aria-hidden="true"><path d="M5 42 C5 14 18 5 25 5 C32 5 45 14 45 42 Z" fill="${col}" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M13 31 C13 21 17 15 22 12" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".75"/></svg>`);
-                    const d = { el, cell, id: mvId(cell), t: 0, state: "fall", st: mvRubNew(sz * 2.8), col };
-                    mvTap(el, () => { if (d.state === "fall") { d.state = "gone"; mvGone(el); mvPuff(el, ["💥", "🍬"], 4); mvBeep(900, 1400); } });
+                    spawn = (armor ? 1.2 : 0.95) / (0.9 + k * 0.3);
+                    const live = mvLetterCells(), cell = mvPick(live.length >= 2 ? live : scopeAll(), 1)[0], pal = GUM_COLORS[made % GUM_COLORS.length];
+                    const el = mvSprite("mv-gumdrop", gumdropArt(pal)), shade = mvSprite("mv-drop", "<i></i>");
+                    shade.style.pointerEvents = "none";
+                    const side = Math.random() < 0.5 ? -1 : 1, d = { el, shade, cell, id: mvId(cell), t: 0, land: 0, state: "fall", st: mvRubNew(sz * 2.8), col: pal[0], side, reach: sz * (2.2 + Math.random() * 2.2), spin: side * (200 + Math.random() * 200), tick: 0 };
+                    mvTap(el, () => { if (d.state === "fall") { d.state = "gone"; mvGone(el); shade.remove(); mvPuff(el, ["💥", "🍬"], 4); mvBeep(900, 1400); } });
                     drops.push(d); made++;
                     mvBeep(500, 300, 0.08, 0.03);
                 }
                 for (const d of drops) {
                     if (d.state === "gone") continue;
-                    const p = mvCenter(d.cell);
+                    const p = mvCenter(d.cell), cl = mvCell(d.id);
                     if (d.state === "fall") {
                         d.t += dt;
-                        const kk = Math.min(1, d.t / fall), y0 = z.top - 50, cl = mvCell(d.id);
-                        if (cl && kk > 0.45) cl.classList.add("mv-aimed");
-                        mvPut(d.el, p.x, y0 + (p.y - y0) * kk * kk, sz * 0.85, 1, kk * 40 - 20, 1);
+                        const kk = Math.min(1, d.t / fall), y0 = z.top - sz * 1.6, x = p.x + d.side * d.reach * (1 - kk) * (1 - kk), y = y0 + (p.y - y0) * kk * kk;
+                        if (cl && kk > 0.4) cl.classList.add("mv-aimed");
+                        mvPut(d.el, x, y, sz * 0.9, 56 / 60, d.spin * kk, 0.75 + 0.25 * Math.min(1, kk * 3));
+                        d.el.firstChild.style.scale = (1 - 0.1 * kk) + " " + (1 + 0.16 * kk);
+                        mvPut(d.shade, p.x, p.y + sz * 0.12, sz * (0.2 + 0.9 * kk), 0.5, 0, 1); d.shade.style.opacity = String(0.1 + 0.55 * kk);
+                        if ((d.tick -= dt) <= 0) { d.tick = 0.05; sparkle(x, y, d.col); }
                         if (kk >= 1) {
-                            d.state = "stuck"; f.drops.add(d.id); d.el.classList.add("stuck");
+                            d.state = "stuck"; f.drops.add(d.id); d.land = 0.001; d.el.firstChild.style.scale = ""; d.shade.remove();
                             const [r, c] = d.cell;
                             if (cl) cl.classList.remove("mv-aimed");
                             if (Game.state.letters[r][c] && libTakeable(d.cell)) { bossWipe([[r, c, ""]]); FX.shake(3, 130); }
                             mvBeep(160, 90, 0.12, 0.07, "square"); mvBeep(900, 200, 0.1, 0.04, "sawtooth");
-                            if (cl) { mvPuff(cl, ["🍬", "💥"], 5); FX.ring({ x: p.x, y: p.y, color: d.col, r0: sz * 0.3, r1: sz * 1.5, dur: 0.4, width: 5 }); }
+                            U.restart(d.el, "landed");
+                            FX.ring({ x: p.x, y: p.y, color: d.col, r0: sz * 0.3, r1: sz * 1.5, dur: 0.45, width: 4 });
+                            FX.burst({ x: p.x, y: p.y, n: 14, colors: [d.col, "#ffffff"], shape: "circle", speed: [60, 260], gravity: 420, life: [0.4, 0.9], size: [1.5, 3.5] });
                         }
-                    } else mvPut(d.el, p.x, p.y, sz * 1.2, 1, 0, 1);
+                    } else { d.land += dt; mvPut(d.el, p.x, p.y, sz * 1.18, 56 / 60, 0, 1); }
                 }
                 return !(made >= total && drops.every(d => d.state === "gone"));
             },
             onMove(x, y) {
-                for (const d of drops) if (d.state === "stuck" && mvRub(d.st, mvBoxAround(mvCenter(d.cell), mvCellSize() * 0.7), x, y)) { d.state = "gone"; f.drops.delete(d.id); mvGone(d.el); mvPuff(mvCell(d.id), ["🫧", "✨"], 3); mvBeep(700, 1100); }
+                for (const d of drops) if (d.state === "stuck" && mvRub(d.st, mvBoxAround(mvCenter(d.cell), mvCellSize() * 0.7), x, y)) {
+                    d.state = "gone"; f.drops.delete(d.id); mvGone(d.el, 600);
+                    const p = mvCenter(d.cell);
+                    FX.burst({ x: p.x, y: p.y, n: 10, colors: [d.col, "#ffffff"], shape: "circle", speed: [40, 180], gravity: 300, life: [0.4, 0.8], size: [1.5, 3] });
+                    mvBeep(700, 1100, 0.1, 0.04, "triangle");
+                }
             },
-            clear() { for (const d of drops) { d.el.remove(); const cl = mvCell(d.id); if (cl) cl.classList.remove("mv-aimed"); } f.drops = null; }
+            clear() { for (const d of drops) { if (d.state !== "gone") mvFade(d.el, 800); d.shade.remove(); const cl = mvCell(d.id); if (cl) cl.classList.remove("mv-aimed"); } f.drops = null; }
         });
     }
+
+    // ---- 4.4 Gum Bubble: a bubble seals your word and swells; the 3 by 3 it will burst over is shown, and it takes every letter in it
     function mvBloat(f, armor, big) {
         const e = currentMyEntry();
         if (!e) { f.me.bloat = 0; return; }
-        const k = (f.th && f.th.k) || 0, list = Game.cellsOf(e), ids = list.map(mvId), limit = armor ? 8 : big ? 4 : 5, seep = (armor ? 3.4 : big ? 1.8 : 2.6) / (0.9 + k * 0.45);
-        const el = mvSprite("mv-bubble", `<svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="mvbb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#ff9fcf" stop-opacity=".38"/><stop offset="1" stop-color="#ff5fae" stop-opacity=".5"/></radialGradient></defs><ellipse cx="50" cy="30" rx="47" ry="26" fill="url(#mvbb)" stroke="#d4488f" stroke-width="3"/><ellipse cx="30" cy="17" rx="14" ry="5" fill="#fff" opacity=".7"/><ellipse cx="74" cy="42" rx="7" ry="3" fill="#fff" opacity=".4"/></svg><b></b>`);
-        let n = 0, drip = seep, clock = 0;
+        const g = Game.state, k = (f.th && f.th.k) || 0, list = Game.cellsOf(e), ids = list.map(mvId), limit = armor ? 8 : big ? 4 : 5, seep = (armor ? 3.4 : big ? 1.8 : 2.6) / (0.9 + k * 0.45);
+        const mid = list[Math.floor(list.length / 2)], zoneCells = [];
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const r = mid[0] + dr, c = mid[1] + dc; if (r >= 0 && c >= 0 && r < g.puzzle.size && c < g.puzzle.size) zoneCells.push([r, c]); }
+        const el = mvSprite("mv-bubble", `<i class="bb-shell"></i><i class="bb-shine"></i><b></b>`), zone = mvSprite("mv-bzone", "<i></i><u></u><u></u><u></u><u></u>");
+        el.style.pointerEvents = "none"; zone.style.pointerEvents = "none";
+        const shown = mvSet();
+        let n = 0, drip = seep, clock = 0, label = "";
         const burst = () => {
-            const mid = list[Math.floor(list.length / 2)], g = Game.state, hits = [];
-            for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const r = mid[0] + dr, c = mid[1] + dc; if (r >= 0 && c >= 0 && r < g.puzzle.size && c < g.puzzle.size && g.letters[r][c] && libTakeable([r, c])) hits.push([r, c, ""]); }
+            const hits = [];
+            for (const [r, c] of zoneCells) if (g.letters[r][c] && libTakeable([r, c])) hits.push([r, c, ""]);
+            const letters = hits.map(([r, c]) => [r, c, g.letters[r][c]]);
             if (hits.length) bossWipe(hits);
+            for (const [r, c, ch] of letters) mvFling([r, c], ch, (c - mid[1]) * 190 + (Math.random() - 0.5) * 90, (r - mid[0]) * 190 - 170, (Math.random() - 0.5) * 700, 1.1, 800);
             const p = mvCenter(mid), sz = mvCellSize();
-            mvPuff(Game.cellEl(mid[0], mid[1]), ["🫧", "🩷", "💥"], 10); FX.shake(8, 300);
+            el.classList.add("pop"); mvPuff(Game.cellEl(mid[0], mid[1]), ["🫧", "🩷", "💥"], 10); FX.shake(8, 300);
             FX.ring({ x: p.x, y: p.y, color: "#ff7ab8", r0: sz * 0.5, r1: sz * 3, dur: 0.55, width: 9 }); FX.ring({ x: p.x, y: p.y, color: "#ffffff", r0: sz * 0.3, r1: sz * 1.8, dur: 0.38, width: 5 });
+            FX.burst({ x: p.x, y: p.y, n: 26, colors: ["#ff9ac8", "#ffd0e6", "#ffffff"], shape: "circle", speed: [120, 420], gravity: 260, life: [0.5, 1.1], size: [3, 8] });
             mvBeep(500, 90, 0.3, 0.08, "sawtooth"); mvBeep(1200, 300, 0.12, 0.05, "square");
-            floatText("The bubble burst over your board!", false);
+            floatText(hits.length ? "The bubble burst and took " + hits.length + " letter" + (hits.length === 1 ? "" : "s") + "!" : "The bubble burst over your board!", false);
             mvStop("bloat", true);
         };
         mvRun(f, "bloat", {
@@ -10296,16 +10629,21 @@ export function startCampaign() {
             },
             update(dt) {
                 clock += dt;
-                const g = Game.state, sz = mvCellSize();
+                const sz = mvCellSize();
                 if (list.every(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])) { floatText("Popped it safely!"); bossBlind(2); mvPuff(el, ["💥", "🫧"], 8); mvBeep(900, 1500); return false; }
                 if ((drip -= dt) <= 0) { drip = seep; n++; mvBeep(300 + n * 70, 330 + n * 70, 0.09, 0.03, "sine"); if (n >= limit) { burst(); return true; } }
                 const a = mvCenter(list[0]), b = mvCenter(list[list.length - 1]), w = Math.abs(b.x - a.x) + Math.abs(b.y - a.y) + sz * 1.1, h = sz * 1.1;
                 const horiz = Math.abs(b.x - a.x) >= Math.abs(b.y - a.y), grow = 1 + n * 0.14 + Math.sin(clock * (4 + n)) * 0.015 * (1 + n);
                 mvPut(el, (a.x + b.x) / 2, (a.y + b.y) / 2, horiz ? w : h, horiz ? h / w : w / h, 0, grow);
-                el.lastChild.textContent = n + "/" + limit;
+                const lb = "Bursts in " + (limit - n);
+                if (lb !== label) { label = lb; el.lastChild.textContent = lb; zone.style.setProperty("--p", (n / limit).toFixed(2)); }
+                const mc = mvCenter(mid);
+                mvBox(zone, mc.x - sz * 1.5, mc.y - sz * 1.5, sz * 3, sz * 3);
+                const near = new Set(n >= limit - 2 ? zoneCells.filter(([r, c]) => g.letters[r][c] && libTakeable([r, c])).map(mvId) : []);
+                mvSync(shown, near, "mv-aimed");
                 return true;
             },
-            clear() { el.remove(); }
+            clear() { mvSync(shown, mvSet(), "mv-aimed"); mvFade(zone, 700); el.remove(); }
         });
     }
     const BUTTER_ART = `<svg viewBox="0 0 70 50" aria-hidden="true"><path d="M6 22 L20 8 H64 V34 L50 46 H6 Z" fill="#ffe27a" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M6 22 H50 V46 M50 22 L64 8" fill="none" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M14 30 Q22 27 36 30" fill="none" stroke="#fff6c4" stroke-width="3" stroke-linecap="round"/></svg>`;
@@ -10512,26 +10850,258 @@ export function startCampaign() {
             clear() { for (const cr of crabs) cr.el.remove(); f.pinch = null; }
         });
     }
+    // ---------------------------------------------------------------- The Kraken, round 2
+    // a letter tile that slides from one square (or point) to another, fading in or out if asked
+    function mvSlide(a, b, letter, dur = 0.4, out = false, into = false) {
+        if (!mv.layer) return;
+        const sz = mvCellSize(), el = mvSprite("mv-flyltr", "<b></b>"), pa = Array.isArray(a) ? mvCenter(a) : a, pb = Array.isArray(b) ? mvCenter(b) : b;
+        el.firstChild.textContent = letter; el.style.fontSize = Math.round(sz * 0.52) + "px"; el.style.animation = "none";
+        let t = 0, last = performance.now();
+        const step = now => {
+            const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+            const q = Math.min(1, t / dur), e = q * q * (3 - 2 * q);
+            mvPut(el, pa.x + (pb.x - pa.x) * e, pa.y + (pb.y - pa.y) * e, sz * 0.9, 1, 0, 1);
+            el.style.opacity = out ? String(1 - q) : into ? String(q) : "1";
+            if (q < 1 && mv.layer) requestAnimationFrame(step); else el.remove();
+        };
+        requestAnimationFrame(step);
+    }
+    // the points of a tentacle: a wavering strip from its base to its tip, thick at the base and thin at the tip
+    function mvTentacleShape(x0, y0, x1, y1, t, w0, w1, amp, phase) {
+        const N = 26, pts = [], dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+        for (let i = 0; i <= N; i++) {
+            const s = i / N, off = (Math.sin(s * 7 - t * 3 + phase) * 0.7 + Math.sin(s * 3.1 - t * 1.7) * 0.5) * amp * Math.sin(s * Math.PI) * (1 - s * 0.35);
+            pts.push({ x: x0 + dx * s + nx * off, y: y0 + dy * s + ny * off, w: w0 + (w1 - w0) * Math.pow(s, 0.75), nx: 0, ny: 0 });
+        }
+        for (let i = 0; i <= N; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N, i + 1)], tx = b.x - a.x, ty = b.y - a.y, l = Math.hypot(tx, ty) || 1; pts[i].nx = -ty / l; pts[i].ny = tx / l; }
+        return pts;
+    }
+    const mvStrip = (pts, k) => {
+        const p = v => v.toFixed(1);
+        return "M" + pts.map(q => p(q.x + q.nx * q.w * k / 2) + " " + p(q.y + q.ny * q.w * k / 2)).join(" L") + " L" + [...pts].reverse().map(q => p(q.x - q.nx * q.w * k / 2) + " " + p(q.y - q.ny * q.w * k / 2)).join(" L") + " Z";
+    };
+
+    // ---- 5.1 Sucker Pull: two tentacles haul a row's letters toward the edge a square at a time; a letter dragged off is lost
+    function mvPull(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, every = (armor ? 3.6 : big ? 1.9 : 2.7) / (0.9 + k * 0.3), pulls = armor ? 3 : big ? 6 : 4;
+        const rowsAll = Array.from({ length: n }, (_, r) => ({ r, w: scopeAll().filter(([a, c]) => a === r && libTakeable([a, c])).length })).filter(o => o.w >= 2).sort((a, b) => b.w - a.w + (Math.random() - 0.5) * 3);
+        if (!rowsAll.length) { f.me.pull = 0; floatText("The tentacles find nothing to pull"); return; }
+        const picks = []; for (const o of rowsAll) { if (picks.length >= 2) break; if (!picks.some(q => Math.abs(q - o.r) < 2)) picks.push(o.r); }
+        for (const o of rowsAll) { if (picks.length >= 2) break; if (!picks.includes(o.r)) picks.push(o.r); }
+        const dirs = Math.random() < 0.5 ? [-1, 1] : [1, -1], anchored = mvSet(), shown = mvSet();
+        const gid = "kt" + (++mvUid);
+        const el = mvSprite("mv-kraken", `<svg aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a468cc"/><stop offset="1" stop-color="#6a2f96"/></linearGradient></defs></svg>`);
+        el.style.pointerEvents = "none";
+        const svg = el.querySelector("svg");
+        const T = picks.map((r, i) => {
+            const grp = svgEl("g"), tb = svgEl("path"), tc = svgEl("path"), th = svgEl("path"), ts = svgEl("g"), sucks = [];
+            tb.setAttribute("fill", "url(#" + gid + ")"); tb.setAttribute("stroke", "#2f0f4a"); tb.setAttribute("stroke-width", "3"); tb.setAttribute("stroke-linejoin", "round");
+            tc.setAttribute("fill", "#b27ad6"); tc.setAttribute("opacity", ".55");
+            th.setAttribute("fill", "none"); th.setAttribute("stroke", "#f0d8ff"); th.setAttribute("stroke-width", "3"); th.setAttribute("stroke-linecap", "round"); th.setAttribute("opacity", ".6");
+            for (let q = 0; q < 15; q++) { const ring = svgEl("circle"), dot = svgEl("circle"); ring.setAttribute("fill", "#f7bde0"); ring.setAttribute("stroke", "#8a2f70"); ring.setAttribute("stroke-width", "1.5"); dot.setAttribute("fill", "#c0629a"); ts.appendChild(ring); ts.appendChild(dot); sucks.push([ring, dot]); }
+            grp.appendChild(tb); grp.appendChild(tc); grp.appendChild(th); grp.appendChild(ts); svg.appendChild(grp);
+            const band = mvSprite("mv-pawrow sea", "<i></i>");
+            return { r, dir: dirs[i], cells: scopeAll().filter(([a]) => a === r).sort((a, b) => a[1] - b[1]), reach: 0, wait: 2.6 + i * 1.1, tug: -1, done: 0, state: "reach", tb, tc, th, sucks, band, ph: i * 2.1 };
+        });
+        const mov = ([r, c]) => !Game.isLocked(r, c) && !safeCells().has(r + "," + c) && !anchored.has(r + "," + c);
+        const applyPull = t => {
+            const order = t.dir < 0 ? t.cells : [...t.cells].reverse(), edits = [], slides = [], lost = [];
+            let i = 0;
+            while (i < order.length) {
+                if (!mov(order[i])) { i++; continue; }
+                let j = i + 1; while (j < order.length && mov(order[j]) && Math.abs(order[j][1] - order[j - 1][1]) === 1) j++;
+                const seg = order.slice(i, j), L = seg.map(([r, c]) => g.letters[r][c] || "");
+                if (L[0]) lost.push([seg[0], L[0]]);
+                for (let q = 0; q < seg.length; q++) {
+                    const nv = q + 1 < seg.length ? L[q + 1] : "";
+                    if (nv !== L[q]) edits.push([seg[q][0], seg[q][1], nv]);
+                    if (q + 1 < seg.length && L[q + 1]) slides.push([seg[q + 1], seg[q], L[q + 1]]);
+                }
+                i = j;
+            }
+            if (!edits.length) return false;
+            bossWipe(edits);
+            for (const [a, b, ch] of slides) mvSlide(a, b, ch, 0.35);
+            for (const [cell, ch] of lost) mvFling(cell, ch, t.dir * 380, -120, t.dir * 500, 0.9, 700);
+            FX.shake(4, 160); mvBeep(140, 70, 0.3, 0.07, "sawtooth"); mvBeep(900, 300, 0.08, 0.04, "square");
+            return true;
+        };
+        let clock = 0, hint = false;
+        Sound.tone({ f: 90, f2: 60, d: 0.9, v: 0.07, type: "sawtooth", boss: true });
+        mvRun(f, "pull", {
+            typed(row, col, letter, right) { if (right && T.some(t => t.r === row)) { anchored.add(row + "," + col); mvBeep(600, 900, 0.08, 0.04, "triangle"); } },
+            update(dt) {
+                clock += dt;
+                const z = libZone(), sz = z.width / n, e3 = q => q * q * (3 - 2 * q);
+                mvBox(el, 0, 0, innerWidth, innerHeight);
+                svg.setAttribute("viewBox", "0 0 " + innerWidth + " " + innerHeight);
+                for (const t of T) {
+                    const rowY = mvCenter([t.r, 0]).y, cells = t.cells, edge = t.dir < 0 ? cells[0] : cells[cells.length - 1], gx = mvCenter(edge).x;
+                    mvBox(t.band, z.left, rowY - sz / 2, z.width, sz);
+                    if (t.state === "reach") { t.reach = Math.min(1, t.reach + dt / 1.8); if (t.reach >= 1) t.state = "hold"; }
+                    else if (t.state === "hold") {
+                        if (t.done >= pulls) { t.state = "back"; mvFade(t.band, 600); }
+                        else if ((t.wait -= dt) <= 0) { t.state = "tug"; t.tug = 0; if (!hint) { hint = true; floatText("Type the right letter on a square to anchor it", true); } }
+                    } else if (t.state === "tug") {
+                        t.tug += dt / 0.7;
+                        if (t.tug >= 1) { applyPull(t); t.done++; t.state = "hold"; t.wait = every; t.tug = -1; }
+                    } else if (t.state === "back") { t.reach = Math.max(0, t.reach - dt / 1.6); if (t.reach <= 0) t.state = "gone"; }
+                    const x0 = t.dir < 0 ? -sz * 1.4 : innerWidth + sz * 1.4, y0 = rowY + sz * 1.5, tugE = t.tug < 0 ? 0 : e3(Math.min(1, t.tug)), snap = t.state === "hold" && t.wait > every - 0.25 ? (t.wait - (every - 0.25)) / 0.25 : 0;
+                    const tx = x0 + (gx - x0) * e3(t.reach) + t.dir * sz * (0.55 * tugE - 0.25 * snap), ty = rowY + Math.sin(clock * 5) * sz * 0.03;
+                    if (t.state === "gone") { t.tb.setAttribute("d", ""); t.tc.setAttribute("d", ""); t.th.setAttribute("d", ""); for (const [a, b] of t.sucks) { a.setAttribute("r", "0"); b.setAttribute("r", "0"); } continue; }
+                    const pts = mvTentacleShape(x0, y0, tx, ty, clock, sz * 1.05, sz * 0.2, sz * 0.5 * (1 - 0.5 * e3(t.reach)) * (1 - 0.5 * tugE), t.ph);
+                    t.tb.setAttribute("d", mvStrip(pts, 1)); t.tc.setAttribute("d", mvStrip(pts, 0.5));
+                    t.th.setAttribute("d", "M" + pts.slice(2, -2).map(q => (q.x + q.nx * q.w * 0.3).toFixed(1) + " " + (q.y + q.ny * q.w * 0.3).toFixed(1)).join(" L"));
+                    t.sucks.forEach(([a, b], q) => {
+                        const p = pts[Math.min(pts.length - 1, 6 + Math.round(q * 1.25))], rr = p.w * 0.2, sx = (p.x - p.nx * p.w * 0.3).toFixed(1), sy = (p.y - p.ny * p.w * 0.3).toFixed(1);
+                        a.setAttribute("cx", sx); a.setAttribute("cy", sy); a.setAttribute("r", rr.toFixed(1)); b.setAttribute("cx", sx); b.setAttribute("cy", sy); b.setAttribute("r", (rr * 0.45).toFixed(1));
+                    });
+                }
+                mvSync(shown, anchored, "mv-anchored");
+                return !T.every(t => t.state === "gone");
+            },
+            clear() { mvSync(shown, mvSet(), "mv-anchored"); mvFade(el, 800); for (const t of T) mvFade(t.band, 600); }
+        });
+    }
+
+    // ---- 5.3 Bubble Net: bubbles lift letters off the board and carry them up into a net; pop one and its letter drops back
+    const BUB_ART = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="mvbub" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#9fe0ff" stop-opacity=".12"/><stop offset=".9" stop-color="#7ccdf5" stop-opacity=".55"/><stop offset="1" stop-color="#e8fbff" stop-opacity=".95"/></radialGradient></defs><circle cx="50" cy="50" r="46" fill="url(#mvbub)" stroke="#e8fbff" stroke-width="2.5" stroke-opacity=".85"/><ellipse cx="34" cy="30" rx="12" ry="7" fill="#fff" opacity=".85" transform="rotate(-32 34 30)"/><circle cx="68" cy="70" r="4" fill="#fff" opacity=".5"/></svg>`;
+    const SEANET_ART = `<svg viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="mvnp" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H20M0 0V20" stroke="#e6f6ff" stroke-width="1.6" fill="none"/></pattern></defs><path d="M0 0 H200 V26 Q150 40 100 28 Q50 38 0 26 Z" fill="url(#mvnp)" stroke="#d2ecfb" stroke-width="2" opacity=".85"/><path d="M0 2 H200" stroke="#c9a56a" stroke-width="5" stroke-linecap="round"/><g fill="#ff9a4a" stroke="#9a4a10" stroke-width="1.5"><circle cx="20" cy="3" r="4.5"/><circle cx="70" cy="3" r="4.5"/><circle cx="120" cy="3" r="4.5"/><circle cx="170" cy="3" r="4.5"/></g></svg>`;
+    function mvNet(f, armor, big) {
+        const g = Game.state, k = (f.th && f.th.k) || 0, total = armor ? 5 : big ? 11 : 8, every = (armor ? 1.8 : big ? 0.8 : 1.25) / (0.9 + k * 0.3), rise = (armor ? 4.4 : big ? 2.5 : 3.4) / (0.9 + k * 0.2);
+        const netEl = mvSprite("mv-seanet", SEANET_ART), bubs = [];
+        netEl.style.pointerEvents = "none";
+        let made = 0, wait = 1.4, clock = 0, hint = false;
+        const pop = b => {
+            if (b.state !== "up") return;
+            b.state = "gone"; const p = b.pos, sz = mvCellSize();
+            const [r, c] = b.cell;
+            if (!g.letters[r][c]) { Game.setLetters([[r, c, b.ch]]); mvSlide(p, b.cell, b.ch, 0.4); floatText("Popped it: the letter drops back", true); } else floatText("That square is already filled again", false);
+            FX.burst({ x: p.x, y: p.y, n: 12, colors: ["#dff6ff", "#9fe0ff", "#ffffff"], shape: "circle", speed: [60, 240], gravity: 300, life: [0.4, 0.8], size: [2, 5] });
+            FX.ring({ x: p.x, y: p.y, color: "#bfeaff", r0: sz * 0.2, r1: sz * 1.1, dur: 0.4, width: 3 });
+            mvBeep(900, 1500, 0.1, 0.05, "triangle");
+            b.el.classList.add("pop"); setTimeout(() => b.el.remove(), 300);
+        };
+        Sound.tone({ f: 500, f2: 900, d: 0.5, v: 0.04, type: "sine", boss: true });
+        mvRun(f, "net", {
+            update(dt) {
+                clock += dt;
+                const z = libZone(), sz = z.width / g.puzzle.size;
+                mvBox(netEl, z.left - sz * 0.2, z.top - sz * 0.95, z.width + sz * 0.4, sz * 0.9);
+                if (made < total && (wait -= dt) <= 0) {
+                    wait = every;
+                    const pool = mvLetterCells();
+                    if (pool.length) {
+                        const cell = mvPick(pool, 1)[0], ch = g.letters[cell[0]][cell[1]], el = mvSprite("mv-bub", BUB_ART + "<b></b><i class='m1'></i><i class='m2'></i>");
+                        el.firstChild.nextSibling.textContent = ch;
+                        const b = { el, cell, ch, t: 0, state: "up", ph: Math.random() * 6, drift: (Math.random() - 0.5) * sz * 1.4, pos: mvCenter(cell) };
+                        mvTap(el, () => pop(b));
+                        Game.setLetters([[cell[0], cell[1], ""]]);
+                        bubs.push(b); made++;
+                        mvBeep(400, 800, 0.15, 0.04, "sine");
+                        if (!hint) { hint = true; floatText("Click a bubble to pop it and drop the letter back", true); }
+                    } else made = total;
+                }
+                for (const b of bubs) {
+                    if (b.state !== "up") continue;
+                    b.t += dt;
+                    const c = mvCenter(b.cell), q = Math.min(1, b.t / rise), e = q * q * (3 - 2 * q) * 0.35 + q * 0.65, topY = z.top - sz * 0.35;
+                    const x = c.x + b.drift * e + Math.sin(b.t * 2.4 + b.ph) * sz * 0.12, y = c.y + (topY - c.y) * e, grow = Math.min(1, b.t / 0.5);
+                    b.pos = { x, y };
+                    mvPut(b.el, x, y, sz * (0.5 + 0.55 * grow), 1, Math.sin(b.t * 2 + b.ph) * 6, 1);
+                    b.el.style.fontSize = Math.round(sz * 0.36) + "px";
+                    if (q >= 1) {
+                        b.state = "gone";
+                        FX.burst({ x, y, n: 8, colors: ["#dff6ff", "#9fe0ff"], shape: "circle", speed: [30, 120], gravity: 80, life: [0.3, 0.6], size: [2, 4] });
+                        mvBeep(300, 200, 0.12, 0.04, "sine"); mvFade(b.el, 400);
+                    }
+                }
+                return !(made >= total && bubs.every(b => b.state !== "up"));
+            },
+            clear() { mvFade(netEl, 800); for (const b of bubs) if (b.state === "up") { b.state = "gone"; mvFade(b.el, 500); } }
+        });
+    }
+
+    // ---- 5.4 Riptide: a current runs along a row (warned first) and slides every letter in it one square, wrapping round
     function mvCurrent(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, byRow = [];
         for (let r = 0; r < n; r++) { const cells = scopeAll().filter(([a]) => a === r).sort((a, b) => a[1] - b[1]); if (cells.filter(([a, b]) => g.letters[a][b] && !Game.isLocked(a, b)).length >= 2) byRow.push(cells); }
         if (!byRow.length) { f.me.current = 0; floatText("The current finds nothing to pull"); return; }
-        const cells = mvPick(byRow, 1)[0], band = mvSprite("mv-current", "<i></i>"), period = armor ? 3.8 : big ? 2.1 : 2.9;
-        let t = 1.3, shifts = 0;
+        const cells = mvPick(byRow, 1)[0], band = mvSprite("mv-rip", "<i></i>"), period = armor ? 3.8 : big ? 2.1 : 2.9;
+        band.style.pointerEvents = "none";
+        let t = 1.6, shifts = 0, hint = false;
         Sound.tone({ f: 200, f2: 400, d: 0.6, v: 0.06, type: "sine", boss: true });
         mvRun(f, "current", {
             update(dt) {
                 const a = mvCenter(cells[0]), b = mvCenter(cells[cells.length - 1]), sz = mvCellSize(), w = b.x - a.x + sz * 1.1, h = sz * 1.05;
                 mvPut(band, (a.x + b.x) / 2, a.y, w, h / w, 0, 1);
+                band.classList.toggle("surge", t < 0.9);
+                if (!hint) { hint = true; floatText("A current runs along this row: finish it to anchor it", true); }
                 if (shifts > 0 && cells.every(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])) { floatText("Anchored the row!"); bossLose(1); mvBeep(500, 900); return false; }
                 if ((t -= dt) <= 0) {
                     t = period; shifts++;
-                    const free = cells.filter(([r, c]) => !Game.isLocked(r, c)), letters = free.map(([r, c]) => g.letters[r][c]);
-                    if (free.length > 1) { bossWipe(free.map(([r, c], i) => [r, c, letters[(i + letters.length - 1) % letters.length]])); mvBeep(260, 190, 0.25, 0.05, "sine"); }
+                    const free = cells.filter(([r, c]) => !Game.isLocked(r, c) && !safeCells().has(r + "," + c)), letters = free.map(([r, c]) => g.letters[r][c]);
+                    if (free.length > 1) {
+                        const m = free.length;
+                        bossWipe(free.map(([r, c], i) => [r, c, letters[(i + m - 1) % m]]));
+                        free.forEach((cell, i) => {
+                            const from = (i + m - 1) % m, ch = letters[from];
+                            if (!ch) return;
+                            if (i === 0) { const p = mvCenter(cell); mvSlide({ x: p.x - sz, y: p.y }, cell, ch, 0.45, false, true); } else mvSlide(free[from], cell, ch, 0.45);
+                        });
+                        if (letters[m - 1]) { const p = mvCenter(free[m - 1]); mvSlide(free[m - 1], { x: p.x + sz, y: p.y }, letters[m - 1], 0.45, true); }
+                        mvBeep(260, 190, 0.25, 0.05, "sine");
+                    }
                 }
                 return true;
             },
             clear() { band.remove(); }
+        });
+    }
+
+    // ---- 5.5 Implosion: the pressure closes in ring by ring; every few seconds the ring it reaches crushes some of its letters
+    function mvImplode(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, every = (armor ? 7 : big ? 4.6 : 6) / (0.9 + k * 0.25), cnt = armor ? 3 : big ? 7 : 5, warn = 2.6, rings = Math.ceil(n / 2);
+        const frame = mvSprite("mv-squeeze", `<svg aria-hidden="true"><path class="sq" fill-rule="evenodd"></path><path class="sl" fill="none"></path></svg>`);
+        frame.style.pointerEvents = "none";
+        const svg = frame.querySelector("svg"), sq = frame.querySelector(".sq"), sl = frame.querySelector(".sl");
+        let ring = 0, t = 2.4, picked = null, clock = 0, hint = false, glow = 0;
+        const shown = mvSet();
+        const ringCells = r0 => scopeAll().filter(([r, c]) => Math.min(r, c, n - 1 - r, n - 1 - c) === r0);
+        const pickRing = () => { const pool = ringCells(ring).filter(libTakeable); return mvPick(pool, cnt); };
+        Sound.tone({ f: 110, f2: 55, d: 1.2, v: 0.07, type: "sine", boss: true });
+        mvRun(f, "implode", {
+            update(dt) {
+                clock += dt;
+                const z = libZone(), sz = z.width / n, now = mvSet();
+                mvBox(frame, 0, 0, innerWidth, innerHeight);
+                svg.setAttribute("viewBox", "0 0 " + innerWidth + " " + innerHeight);
+                t -= dt;
+                if (t <= warn && !picked) { picked = pickRing(); if (!hint) { hint = true; floatText("The pressure is closing in: finish the outer words", true); } mvBeep(180, 120, 0.4, 0.05, "sine"); }
+                if (picked) for (const c of picked) if (libTakeable(c)) now.add(mvId(c));
+                const q = picked ? Math.max(0, Math.min(1, 1 - t / warn)) : 0, e = q * q * (3 - 2 * q), ins = sz * (ring + e), ox = z.left - sz * 0.7, oy = z.top - sz * 0.7, ow = z.width + sz * 1.4, oh = z.height + sz * 1.4;
+                const ix = z.left + ins, iy = z.top + ins, iw = Math.max(0, z.width - ins * 2), ih = Math.max(0, z.height - ins * 2), p = v => v.toFixed(1);
+                sq.setAttribute("d", `M${p(ox)} ${p(oy)} h${p(ow)} v${p(oh)} h${p(-ow)} Z M${p(ix)} ${p(iy)} h${p(iw)} v${p(ih)} h${p(-iw)} Z`);
+                sl.setAttribute("d", `M${p(ix)} ${p(iy)} h${p(iw)} v${p(ih)} h${p(-iw)} Z`);
+                frame.style.opacity = String(picked ? Math.min(1, q * 3 + 0.15) : glow);
+                glow = Math.max(0, glow - dt * 1.4);
+                mvSync(shown, now, "mv-aimed");
+                if (t <= 0) {
+                    const hits = (picked || []).filter(libTakeable), cx = z.left + z.width / 2, cy = z.top + z.height / 2;
+                    if (hits.length) {
+                        const letters = hits.map(([r, c]) => g.letters[r][c]);
+                        bossWipe(hits.map(([r, c]) => [r, c, ""]));
+                        hits.forEach(([r, c], i) => { const pp = mvCenter([r, c]); mvFling([r, c], letters[i], (cx - pp.x) * 1.1, (cy - pp.y) * 1.1 - 100, (Math.random() - 0.5) * 600, 0.8, 600); });
+                    }
+                    const pr = ringCells(ring);
+                    for (const c of pr) { const pp = mvCenter(c); FX.burst({ x: pp.x, y: pp.y, n: 2, colors: ["#bfeaff", "#5aa8e8", "#ffffff"], shape: "circle", speed: [40, 140], gravity: 100, life: [0.3, 0.7], size: [2, 4] }); }
+                    FX.shake(9, 340); mvBeep(150, 50, 0.5, 0.09, "sawtooth"); mvBeep(700, 200, 0.2, 0.04, "square");
+                    floatText(hits.length ? "The pressure crushed " + hits.length + " letter" + (hits.length === 1 ? "" : "s") + "!" : "The pressure found nothing to crush", false);
+                    ring = (ring + 1) % rings; picked = null; t = every; glow = 0;
+                }
+                return true;
+            },
+            clear() { mvSync(shown, mvSet(), "mv-aimed"); mvFade(frame, 800); }
         });
     }
     function mvCrush(f, armor, big) {
@@ -10566,7 +11136,7 @@ export function startCampaign() {
         c.n++;
         mvBeep(1400 - c.n * 200, 900, 0.08, 0.05);
         if (c.n < c.need) return "cube";
-        f.cubes.delete(id); mvPuff(mvCell(id), ["🧊", "❄️", "✨"], 5); mvBeep(600, 1400, 0.15, 0.06);
+        f.cubes.delete(id); const thawing = mvCell(id); if (thawing) { thawing.classList.add("mv-thaw"); setTimeout(() => thawing.classList.remove("mv-thaw"), 900); } mvPuff(mvCell(id), ["🧊", "❄️", "✨"], 5); mvBeep(600, 1400, 0.15, 0.06);
         if (!f.cubes.size) { floatText("Thawed it all!"); bossStun(1.5); mvStop("cubes", true); }
         return null;
     }
@@ -10583,6 +11153,1441 @@ export function startCampaign() {
                 return f.cubes.size > 0;
             },
             clear() { mvSync(shown, mvSet(), "mv-cube"); document.querySelectorAll("#board [data-crack]").forEach(n => n.removeAttribute("data-crack")); f.cubes = null; }
+        });
+    }
+    // ---------------------------------------------------------------- The Yeti, round 2
+    // ---- 6.2 Snowball Fight: a snowball arcs in at a square (marked first) and leaves a pile that freezes it; click the pile to dig it out
+    const SNOWBALL_ART = `<svg viewBox="0 0 60 60" aria-hidden="true"><defs><radialGradient id="mvsb" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#d8eafb"/><stop offset="1" stop-color="#8fb8e4"/></radialGradient></defs><circle cx="30" cy="30" r="26" fill="url(#mvsb)"/><g fill="#fff" opacity=".85"><circle cx="20" cy="22" r="6"/><circle cx="38" cy="18" r="4.5"/><circle cx="42" cy="36" r="6"/><circle cx="24" cy="40" r="5"/></g><g fill="#9fc3ea" opacity=".6"><circle cx="34" cy="30" r="3.5"/><circle cx="18" cy="34" r="3"/></g></svg>`;
+    const PILE_ART = `<svg viewBox="0 0 80 60" aria-hidden="true"><defs><linearGradient id="mvpl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bcd8f2"/></linearGradient></defs><ellipse cx="40" cy="55" rx="37" ry="5" fill="rgba(60,100,150,.3)"/><path d="M3 54 C5 36 17 26 28 24 C30 14 46 12 52 24 C66 26 76 38 77 54 Z" fill="url(#mvpl)" stroke="#9cc0e6" stroke-width="1.6"/><g fill="#fff" opacity=".9"><circle cx="26" cy="38" r="7"/><circle cx="44" cy="30" r="8"/><circle cx="58" cy="42" r="6"/><circle cx="36" cy="46" r="5"/></g><g fill="#a9cbee" opacity=".7"><circle cx="50" cy="44" r="3"/><circle cx="20" cy="46" r="2.6"/></g><g fill="#fff"><circle cx="30" cy="30" r="1.6"/><circle cx="52" cy="26" r="1.4"/><circle cx="66" cy="40" r="1.4"/></g></svg>`;
+    function mvSnowfight(f, armor, big) {
+        const g = Game.state, k = (f.th && f.th.k) || 0, total = armor ? 4 : big ? 9 : 6, gap = (armor ? 1.7 : big ? 0.85 : 1.25) / (0.9 + k * 0.3), fall = (armor ? 2.5 : big ? 1.4 : 1.9) / (0.92 + k * 0.2), need = armor ? 2 : big ? 4 : 3, melt = 15;
+        f.piles = mvSet();
+        const balls = [], piles = new Map(), shown = mvSet();
+        let made = 0, wait = 1, hint = false;
+        const dig = (id, p) => {
+            if (p.left <= 0) return;
+            p.left--; U.restart(p.el, "hit");
+            const c = mvCenter(id.split(",").map(Number)), sz = mvCellSize();
+            FX.burst({ x: c.x, y: c.y, n: 9, colors: ["#ffffff", "#d8eafb", "#9fc3ea"], shape: "circle", speed: [50, 220], gravity: 420, life: [0.35, 0.8], size: [2, 5] });
+            mvBeep(1100 - p.left * 120, 700, 0.07, 0.04, "triangle");
+            if (p.left <= 0) { piles.delete(id); f.piles.delete(id); mvFade(p.el, 450); FX.ring({ x: c.x, y: c.y, color: "#d8eafb", r0: sz * 0.3, r1: sz * 1.1, dur: 0.4, width: 3 }); mvBeep(500, 1200, 0.12, 0.05); }
+        };
+        Sound.tone({ f: 300, f2: 180, d: 0.5, v: 0.05, type: "sine", boss: true });
+        mvRun(f, "snowfight", {
+            typed(row, col, letter, right) {
+                if (!right) return;
+                for (const b of balls) if (b.state === "fly" && b.cell[0] === row && b.cell[1] === col) {
+                    b.state = "bat"; b.t = 0; floatText("Batted it away!", true); mvBeep(900, 1400, 0.1, 0.05, "triangle");
+                    const cl = mvCell(b.id); if (cl) cl.classList.remove("mv-aimed");
+                    b.shade.remove();
+                }
+            },
+            update(dt) {
+                const z = libZone(), sz = z.width / g.puzzle.size, now = mvSet();
+                if (made < total && (wait -= dt) <= 0) {
+                    wait = gap;
+                    const pool = mvLetterCells().filter(c => !f.piles.has(mvId(c)) && !balls.some(b => b.id === mvId(c) && b.state === "fly")), cell = mvPick(pool.length ? pool : scopeAll(), 1)[0];
+                    const el = mvSprite("mv-snowball", SNOWBALL_ART), shade = mvSprite("mv-drop", "<i></i>");
+                    shade.style.pointerEvents = "none"; el.style.pointerEvents = "none";
+                    balls.push({ el, shade, cell, id: mvId(cell), t: 0, state: "fly", x0: innerWidth + 60, y0: z.top - sz * (1.2 + Math.random() * 1.2), vx: 0, vy: 0, tick: 0 });
+                    made++; mvBeep(300, 520, 0.12, 0.04, "sine");
+                    if (!hint) { hint = true; floatText("Type a marked square's right letter to bat the snowball away", true); }
+                }
+                for (const b of balls) {
+                    if (b.state === "gone") continue;
+                    const p = mvCenter(b.cell);
+                    if (b.state === "fly") {
+                        b.t += dt;
+                        const q = Math.min(1, b.t / fall), e = q * q * (3 - 2 * q) * 0.4 + q * 0.6, x = b.x0 + (p.x - b.x0) * e, y = b.y0 + (p.y - b.y0) * e - Math.sin(q * Math.PI) * sz * 2.4;
+                        mvPut(b.el, x, y, sz * (0.5 + 0.35 * q), 1, q * 520, 1);
+                        mvPut(b.shade, p.x, p.y + sz * 0.1, sz * (0.2 + 0.95 * q), 0.5, 0, 1); b.shade.style.opacity = String(0.1 + 0.6 * q);
+                        if (q > 0.3) now.add(b.id);
+                        if ((b.tick -= dt) <= 0) { b.tick = 0.05; FX.burst({ x, y, n: 1, colors: ["#ffffff", "#d8eafb"], shape: "circle", speed: [10, 50], gravity: 60, life: [0.3, 0.6], size: [1.5, 3.5] }); }
+                        if (q >= 1) {
+                            b.state = "gone"; b.el.remove(); b.shade.remove();
+                            const [r, c] = b.cell, ch = g.letters[r][c];
+                            if (ch && libTakeable(b.cell)) { bossWipe([[r, c, ""]]); mvFling(b.cell, ch, -120 + Math.random() * 240, -220, (Math.random() - 0.5) * 500, 0.9, 800); }
+                            FX.burst({ x: p.x, y: p.y, n: 22, colors: ["#ffffff", "#d8eafb", "#9fc3ea"], shape: "circle", speed: [70, 320], gravity: 520, life: [0.45, 1], size: [2, 6] });
+                            FX.ring({ x: p.x, y: p.y, color: "#d8eafb", r0: sz * 0.3, r1: sz * 1.5, dur: 0.45, width: 5 }); FX.shake(4, 150);
+                            mvBeep(180, 90, 0.18, 0.07, "square"); mvBeep(1200, 500, 0.1, 0.04, "sine");
+                            if (!piles.has(b.id)) {
+                                const el = mvSprite("mv-pile", PILE_ART), pile = { el, left: need, age: 0 };
+                                mvTap(el, () => dig(b.id, pile));
+                                piles.set(b.id, pile); f.piles.add(b.id);
+                            }
+                        }
+                    } else if (b.state === "bat") {
+                        b.t += dt;
+                        const q = Math.min(1, b.t / 0.7), x = b.x0 * 0 + p.x + q * sz * 5, y = p.y - q * sz * 3 + q * q * sz * 3;
+                        mvPut(b.el, x, y, sz * 0.85 * (1 - 0.5 * q), 1, q * 900, 1); b.el.style.opacity = String(1 - q);
+                        if (q >= 1) { b.state = "gone"; b.el.remove(); }
+                    }
+                }
+                for (const [id, pile] of [...piles]) {
+                    pile.age += dt;
+                    const p = mvCenter(id.split(",").map(Number)), shrink = (0.4 + 0.6 * (pile.left / need)) * (1 - 0.3 * Math.min(1, pile.age / melt));
+                    mvPut(pile.el, p.x, p.y + sz * 0.12, sz * 1.15 * shrink, 0.75, 0, 1);
+                    if (pile.age > melt - 3) pile.el.classList.add("melting");
+                    if (pile.age >= melt) { piles.delete(id); f.piles.delete(id); mvFade(pile.el, 900); FX.burst({ x: p.x, y: p.y, n: 6, colors: ["#bfe0ff", "#7cb8ee"], shape: "circle", speed: [20, 80], gravity: 300, life: [0.5, 1], size: [2, 4] }); }
+                }
+                mvSync(shown, now, "mv-aimed");
+                return !(made >= total && balls.every(b => b.state === "gone") && !piles.size);
+            },
+            clear() { mvSync(shown, mvSet(), "mv-aimed"); for (const b of balls) { b.el.remove(); b.shade.remove(); } for (const p of piles.values()) mvFade(p.el, 800); piles.clear(); f.piles = null; }
+        });
+    }
+
+    // ---- 6.3 Ice Spears: spears grow down over three columns, a stage every second; when full they drop and wipe the column
+    const SPEAR_ART = `<svg viewBox="0 0 40 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="mvsp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fc2f0"/><stop offset=".35" stop-color="#e9f8ff"/><stop offset=".6" stop-color="#bfe6fb"/><stop offset="1" stop-color="#5aa4dc"/></linearGradient></defs><path d="M6 0 H34 L32 40 L26 250 L20 300 L14 250 L8 40 Z" fill="url(#mvsp)" stroke="#2b5a86" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 6 V292" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M12 50 L16 120 M28 70 L24 160 M14 150 L18 220" stroke="#fff" stroke-width="1.6" opacity=".55" fill="none"/><rect x="2" y="0" width="36" height="14" rx="5" fill="#d8f0ff" stroke="#2b5a86" stroke-width="2"/></svg>`;
+    function mvSpears(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, build = (armor ? 6.5 : big ? 4 : 5) / (0.95 + k * 0.1);
+        const cols = Array.from({ length: n }, (_, c) => ({ c, w: scopeAll().filter(([r, cc]) => cc === c && libTakeable([r, cc])).length })).sort((a, b) => b.w - a.w + (Math.random() - 0.5) * 2).slice(0, armor ? 2 : big ? 4 : 3).map(o => o.c);
+        const colSafe = c => scopeAll().filter(([r, cc]) => cc === c && safeCells().has(r + "," + cc)).length;
+        const sp = cols.map((c, i) => ({ c, el: mvSprite("mv-spear", SPEAR_ART), t: -i * 0.5, state: "build", off: 0, v: 0, safe0: colSafe(c), got: mvSet(), hold: 0, L: 0, lastStep: -1 }));
+        let clock = 0, hint = false, check = 0;
+        Sound.tone({ f: 1500, f2: 800, d: 0.6, v: 0.04, type: "triangle", boss: true });
+        mvRun(f, "spears", {
+            update(dt) {
+                clock += dt;
+                const z = libZone(), sz = z.width / n, top = z.top - sz * 0.45, e3 = q => q * q * (3 - 2 * q), Lmax = sz * (n * 0.5 + 0.5), w = sz * 0.56;
+                if (!hint && clock > 1) { hint = true; floatText("Finish a word through a spear's column to shatter it", true); }
+                check -= dt;
+                for (const s of sp) {
+                    if (s.state === "gone") continue;
+                    const x = z.left + (s.c + 0.5) * z.width / n;
+                    if (s.t < 0) { s.t += dt; s.el.style.opacity = "0"; continue; }
+                    s.el.style.opacity = "1";
+                    if (check <= 0 && s.state !== "fall" && colSafe(s.c) > s.safe0) {
+                        s.state = "gone"; const y = top + Lmax / 2;
+                        FX.burst({ x, y, n: 26, colors: ["#e9f8ff", "#9fd2f5", "#ffffff"], shape: "rect", speed: [80, 330], gravity: 600, life: [0.5, 1.1], size: [3, 8] });
+                        FX.ring({ x, y, color: "#bfe6fb", r0: sz * 0.3, r1: sz * 1.4, dur: 0.5, width: 5 }); mvBeep(1800, 600, 0.2, 0.06, "triangle");
+                        floatText("The spear shattered!", true); mvFade(s.el, 250); continue;
+                    }
+                    if (s.state === "build") {
+                        s.t += dt;
+                        const step = Math.floor(s.t / (build / 5)), within = (s.t / (build / 5)) - step, prog = Math.min(1, (step + e3(Math.min(1, within * 3))) / 5);
+                        const L = sz * 0.5 + prog * (Lmax - sz * 0.5), shake = prog > 0.8 ? Math.sin(clock * 70) * sz * 0.03 * (prog - 0.8) * 5 : 0;
+                        mvPut(s.el, x + shake, top + L / 2, w, L / w, 0, 1);
+                        s.el.classList.toggle("ready", prog >= 0.8);
+                        s.L = L;
+                        if (Math.floor(s.t / (build / 5)) !== s.lastStep) { s.lastStep = Math.floor(s.t / (build / 5)); mvBeep(1300 + s.lastStep * 140, 1500 + s.lastStep * 140, 0.08, 0.03, "triangle"); }
+                        if (s.t >= build) { s.state = "hold"; s.hold = 0.5; }
+                    } else if (s.state === "hold") {
+                        s.hold -= dt; const shake = Math.sin(clock * 90) * sz * 0.04;
+                        mvPut(s.el, x + shake, top + s.L / 2, w, s.L / w, 0, 1);
+                        if (s.hold <= 0) { s.state = "fall"; s.v = 0; mvBeep(2000, 400, 0.3, 0.06, "sawtooth"); }
+                    } else if (s.state === "fall") {
+                        s.v += sz * 40 * dt; s.off += s.v * dt;
+                        const tip = top + s.L + s.off;
+                        mvPut(s.el, x, top + s.L / 2 + s.off, w, s.L / w, 0, 1);
+                        for (let r = 0; r < n; r++) {
+                            const id = r + "," + s.c;
+                            if (s.got.has(id) || mvCenter([r, s.c]).y > tip) continue;
+                            s.got.add(id);
+                            const ch = g.letters[r][s.c];
+                            if (ch && libTakeable([r, s.c])) { bossWipe([[r, s.c, ""]]); mvFling([r, s.c], ch, (Math.random() - 0.5) * 200, -80, (Math.random() - 0.5) * 500, 0.9, 700); }
+                            const p = mvCenter([r, s.c]);
+                            FX.burst({ x: p.x, y: p.y, n: 10, colors: ["#e9f8ff", "#9fd2f5", "#ffffff"], shape: "rect", speed: [60, 240], gravity: 500, life: [0.4, 0.8], size: [2, 6] });
+                            mvBeep(600 - r * 30, 200, 0.12, 0.05, "square");
+                        }
+                        if (tip > z.bottom + sz * 0.3) {
+                            s.state = "gone"; const y = z.bottom;
+                            FX.burst({ x, y, n: 34, colors: ["#e9f8ff", "#9fd2f5", "#ffffff"], shape: "rect", speed: [100, 420], gravity: 700, life: [0.5, 1.2], size: [3, 9] });
+                            FX.ring({ x, y, color: "#bfe6fb", r0: sz * 0.3, r1: sz * 1.8, dur: 0.55, width: 6 }); FX.shake(8, 280); mvBeep(300, 60, 0.4, 0.09, "sawtooth");
+                            mvFade(s.el, 300);
+                        }
+                    }
+                }
+                if (check <= 0) check = 0.25;
+                return !sp.every(s => s.state === "gone");
+            },
+            clear() { for (const s of sp) if (s.state !== "gone") mvFade(s.el, 700); }
+        });
+    }
+
+    // ---- 6.4 Whiteout: a blizzard blots out the board except the word you are in, and snow settles on every square it hides
+    function mvWhiteout(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, bury = (armor ? 15 : big ? 7 : 10.5) / (0.9 + k * 0.3);
+        const cv = mvSprite("mv-blizzard", "<canvas></canvas>"), canvas = cv.querySelector("canvas"), ctx = canvas.getContext("2d");
+        cv.style.pointerEvents = "none";
+        const flakes = Array.from({ length: 150 }, () => ({ x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 1.5, l: 0.4 + Math.random() })), blobs = Array.from({ length: 12 }, () => ({ x: Math.random(), y: Math.random(), r: 1.2 + Math.random() * 1.6, p: Math.random() * 6, w: Math.random() < 0.5 })), clear = new Map(), snow = new Map();
+        let clock = 0, vis = 0, hint = false;
+        Sound.tone({ f: 260, f2: 140, d: 1.2, v: 0.05, type: "sine", boss: true });
+        mvRun(f, "blizzard", {
+            update(dt) {
+                clock += dt; vis = Math.min(1, vis + dt / 1.8);
+                const z = libZone(), sz = z.width / n, dpr = Math.min(1.25, window.devicePixelRatio || 1), W = Math.round(z.width * dpr), H = Math.round(z.height * dpr);
+                if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+                mvBox(cv, z.left, z.top, z.width, z.height);
+                if (!hint && clock > 1.2) { hint = true; floatText("Keep moving through your words: snow buries the squares you leave hidden", true); }
+                const e = currentMyEntry(), word = new Set(e ? Game.cellsOf(e).map(mvId) : []), cells = scopeAll();
+                for (const [r, c] of cells) {
+                    const id = r + "," + c, t = word.has(id) ? 1 : 0, cl = (clear.get(id) || 0) + (t - (clear.get(id) || 0)) * Math.min(1, dt * 7);
+                    clear.set(id, cl);
+                    let sn = snow.get(id) || 0;
+                    if (word.has(id)) sn = Math.max(0, sn - dt * 0.7);
+                    else if (g.letters[r][c] && libTakeable([r, c]) && vis >= 1) sn += dt / bury;
+                    if (sn >= 1) {
+                        const ch = g.letters[r][c]; bossWipe([[r, c, ""]]); mvFling([r, c], ch, (Math.random() - 0.5) * 160, -140, (Math.random() - 0.5) * 400, 0.9, 700);
+                        const p = mvCenter([r, c]); FX.burst({ x: p.x, y: p.y, n: 12, colors: ["#ffffff", "#cfe6fb"], shape: "circle", speed: [40, 180], gravity: 300, life: [0.5, 1], size: [3, 7] }); mvBeep(200, 90, 0.25, 0.06, "sine");
+                        sn = 0;
+                    }
+                    snow.set(id, sn);
+                }
+                ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.scale(dpr, dpr);
+                ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = vis;
+                ctx.fillStyle = "rgba(226,240,252,.96)"; ctx.fillRect(0, 0, z.width, z.height);
+                for (const b of blobs) {
+                    const bx = ((b.x + clock * 0.05 * (b.w ? 1 : 0.6)) % 1.3 - 0.15) * z.width, by = (b.y + Math.sin(clock * 0.4 + b.p) * 0.08) * z.height, r = b.r * sz, gr = ctx.createRadialGradient(bx, by, 0, bx, by, r);
+                    gr.addColorStop(0, b.w ? "rgba(255,255,255,.7)" : "rgba(160,196,232,.5)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+                    ctx.fillStyle = gr; ctx.fillRect(bx - r, by - r, r * 2, r * 2);
+                }
+                ctx.globalCompositeOperation = "destination-out";
+                for (const [r, c] of cells) {
+                    const cl = clear.get(r + "," + c) || 0;
+                    if (cl < 0.02) continue;
+                    const cx = (c + 0.5) * sz, cy = (r + 0.5) * sz, gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, sz * 0.98);
+                    gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(0.62, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+                    ctx.globalAlpha = cl; ctx.fillStyle = gr; ctx.fillRect(cx - sz, cy - sz, sz * 2, sz * 2);
+                }
+                ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+                const gust = Math.sin(clock * 0.7) * 0.5 + 0.5, vx = (420 + gust * 520) * vis, vy = 150 * vis;
+                ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineCap = "round";
+                for (const fl of flakes) {
+                    fl.x = (fl.x + vx * fl.l * dt / z.width + 1) % 1; fl.y = (fl.y + vy * fl.l * dt / z.height + 1) % 1;
+                    const x = fl.x * z.width, y = fl.y * z.height; ctx.lineWidth = fl.s; ctx.globalAlpha = Math.min(1, vis * (0.5 + fl.l * 0.4));
+                    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - vx * fl.l * 0.035, y - vy * fl.l * 0.035); ctx.stroke();
+                }
+                ctx.globalAlpha = 1;
+                for (const [r, c] of cells) {
+                    const sn = snow.get(r + "," + c) || 0;
+                    if (sn < 0.15 || (clear.get(r + "," + c) || 0) > 0.5) continue;
+                    const cx = (c + 0.5) * sz, by = (r + 0.92) * sz, mw = sz * 0.62 * Math.min(1, sn * 1.1), mh = sz * 0.34 * sn;
+                    ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.strokeStyle = "rgba(120,170,225,.85)"; ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.ellipse(cx, by, mw, mh, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+                    if (sn > 0.7) { ctx.strokeStyle = "rgba(90,160,255," + (0.4 + 0.4 * Math.sin(clock * 9)).toFixed(2) + ")"; ctx.lineWidth = 3; ctx.strokeRect(c * sz + 3, r * sz + 3, sz - 6, sz - 6); }
+                }
+                return true;
+            },
+            clear() { mvFade(cv, 1100); }
+        });
+    }
+    // ---------------------------------------------------------------- Thunderhead, round 2
+    //   Forked Strike  three rings tighten on three squares, then forked bolts fall (finish a word through a ringed square to ground it)
+    //   Downpour       rain sweeps the board and the lightning picks one word at a time (finish it, or leave it)
+    //   Storm Drain    three drains pull the lowest letter of their column down (finish a word through the column to plug one)
+    //   Shock Wave     a wave of thunder crosses a marked row and every letter it passes hops one square (finish the row)
+    // a bolt with jagged forks, drawn over the page and left to flicker out
+    function mvBolt(x0, y0, x1, y1, o) {
+        if (!mv.layer) return;
+        const W = window.innerWidth, H = window.innerHeight, el = mvSprite("mv-bolt", "<svg></svg>"), svg = el.querySelector("svg");
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        el.style.animation = "none"; el.style.pointerEvents = "none";
+        mvBox(el, 0, 0, W, H);
+        const jag = (ax, ay, bx, by, steps, amp) => {
+            const pts = [[ax, ay]], dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+            for (let i = 1; i < steps; i++) { const s = i / steps, off = (Math.random() - 0.5) * 2 * amp * Math.sin(Math.min(1, s * 1.1) * Math.PI * 0.85 + 0.25); pts.push([ax + dx * s + nx * off, ay + dy * s + ny * off]); }
+            pts.push([bx, by]);
+            return pts;
+        };
+        const len = Math.hypot(x1 - x0, y1 - y0) || 1, main = jag(x0, y0, x1, y1, 12, len * 0.05 + 5), paths = [main], base = Math.atan2(y1 - y0, x1 - x0);
+        for (let i = 0, forks = o.forks == null ? 3 : o.forks; i < forks; i++) {
+            const at = main[2 + Math.floor(Math.random() * (main.length - 5))], side = Math.random() < 0.5 ? -1 : 1, ang = base + side * (0.4 + Math.random() * 0.5), fl = len * (0.16 + Math.random() * 0.2);
+            paths.push(jag(at[0], at[1], at[0] + Math.cos(ang) * fl, at[1] + Math.sin(ang) * fl, 6, fl * 0.07));
+        }
+        const d = paths.map(p => "M" + p.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L")).join(" ");
+        for (const [w, col, op] of [[16, o.glow || "#ffe14a", 0.26], [7, "#fff3a0", 0.85], [2.6, "#ffffff", 1]]) {
+            const p = svgEl("path");
+            p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", col); p.setAttribute("stroke-width", String(w)); p.setAttribute("opacity", String(op));
+            p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round");
+            svg.appendChild(p);
+        }
+        const ms = o.ms || 560;
+        el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.06 }, { opacity: 0.3, offset: 0.2 }, { opacity: 1, offset: 0.3 }, { opacity: 0.45, offset: 0.55 }, { opacity: 0 }], { duration: ms, fill: "forwards" });
+        setTimeout(() => el.remove(), ms);
+    }
+    // a white flash over the whole page that dies away
+    function mvFlash(alpha = 0.3, ms = 420) {
+        if (!mv.layer) return;
+        const el = mvSprite("mv-flash", "");
+        el.style.animation = "none"; el.style.pointerEvents = "none";
+        mvBox(el, 0, 0, window.innerWidth, window.innerHeight);
+        el.animate([{ opacity: alpha }, { opacity: 0 }], { duration: ms, fill: "forwards" });
+        setTimeout(() => el.remove(), ms);
+    }
+    // a square that has just been struck glows and cools
+    function mvScorch(id) {
+        const cl = mvCell(id);
+        if (!cl) return;
+        cl.classList.add("mv-scorch");
+        setTimeout(() => cl.classList.remove("mv-scorch"), 1500);
+    }
+    // a thin leader of light from above the board to a square: it brightens as the strike comes
+    function mvLeader() {
+        const el = mvSprite("mv-leader", "");
+        el.style.pointerEvents = "none"; el.style.opacity = "0";
+        return el;
+    }
+
+    // ---- 7.1 Forked Strike
+    function mvForks(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, rounds = armor ? 2 : big ? 4 : 3, charge = (armor ? 3.3 : big ? 2.3 : 2.7) / (0.95 + k * 0.1), lockAt = 0.7, extra = armor ? 0 : big ? 3 : 2;
+        let round = 0, state = "gap", t = 1.2, clock = 0, hint = false, grounded = 0, struck = 0, fireT = 0, targets = [];
+        const mark = (id, on) => { const cl = mvCell(id); if (cl) cl.classList.toggle("mv-aimed", on); };
+        const drop = () => { for (const q of targets) { mark(q.id, false); q.ring.remove(); q.lead.remove(); } targets = []; };
+        const pickTargets = () => {
+            const here = [g.row, g.col], list = scopeAll().filter(([r, c]) => g.letters[r][c] && libTakeable([r, c]) && !(r === here[0] && c === here[1]));
+            const picks = [here, ...mvPick(list, 2)];
+            return picks.map((at, i) => ({ at, id: mvId(at), follow: i === 0, locked: false, done: false, ring: mvSprite("bz-rod", ROD_ART), lead: mvLeader(), delay: i * 0.16 }));
+        };
+        const strike = q => {
+            q.done = true;
+            const z = libZone(), sz = z.width / n, c = mvCenter(q.at), id = mvId(q.at);
+            mark(q.id, false); q.ring.remove(); q.lead.remove();
+            if (safeCells().has(id)) {
+                grounded++;
+                FX.burst({ x: c.x, y: c.y, n: 16, colors: ["#bfe6ff", "#ffffff"], shape: "star", speed: [60, 240], gravity: 0, life: [0.4, 0.8], size: [3, 8] });
+                FX.ring({ x: c.x, y: c.y, color: "#bfe6ff", r0: sz * 0.2, r1: sz * 0.9, dur: 0.4, width: 4 });
+                mvBeep(1100, 400, 0.22, 0.04, "triangle"); floatText("Grounded", true);
+                return;
+            }
+            struck++;
+            mvBolt(c.x + (Math.random() - 0.5) * sz * 1.4, z.top - sz * 1.6, c.x, c.y, { forks: 3 });
+            const near = mvPick(bzNear(id, n).map(s => s.split(",").map(Number)).filter(cell => libTakeable(cell)), extra), cells = [q.at, ...near].filter(cell => libTakeable(cell));
+            if (cells.length) {
+                const was = cells.map(([r, cc]) => g.letters[r][cc]);
+                bossWipe(cells.map(([r, cc]) => [r, cc, ""]));
+                cells.forEach(([r, cc], i) => mvFling([r, cc], was[i], (Math.random() - 0.5) * 340, -160, (Math.random() - 0.5) * 520, 0.95, 760));
+            }
+            for (const cell of [q.at, ...near]) mvScorch(mvId(cell));
+            FX.burst({ x: c.x, y: c.y, n: 24, colors: ["#fff3a0", "#ffe14a", "#ffffff"], shape: "spark", speed: [100, 420], gravity: 500, life: [0.3, 0.8], size: [2, 6] });
+            FX.ring({ x: c.x, y: c.y, color: "#ffe14a", r0: sz * 0.2, r1: sz * 1.5, dur: 0.5, width: 5 });
+            FX.shake(7, 260); mvFlash(0.18, 300);
+            mvBeep(70, 30, 0.5, 0.1, "sawtooth"); mvBeep(2400, 300, 0.2, 0.04, "square");
+        };
+        Sound.tone({ f: 90, f2: 160, d: 0.6, v: 0.05, type: "sawtooth", boss: true });
+        mvRun(f, "forks", {
+            update(dt) {
+                clock += dt;
+                const z = libZone(), sz = z.width / n, top = z.top - sz * 1.6;
+                if (state !== "fire") t -= dt;
+                if (state === "gap") {
+                    if (t > 0) return true;
+                    if (round >= rounds) return false;
+                    round++; state = "charge"; t = charge; targets = pickTargets();
+                    for (const q of targets) mark(q.id, true);
+                    Sound.tone({ f: 300, f2: 900, d: charge, v: 0.04, type: "sine", boss: true });
+                    if (!hint) { hint = true; floatText("Finish a word through a ringed square to ground it", true); }
+                    return true;
+                }
+                if (state === "charge") {
+                    const prog = 1 - Math.max(0, t) / charge;
+                    for (const q of targets) {
+                        if (q.follow && t > lockAt) {
+                            const now = mvId([g.row, g.col]);
+                            if (now !== q.id) { mark(q.id, false); q.at = [g.row, g.col]; q.id = now; mark(now, true); }
+                        }
+                        const c = mvCenter(q.at);
+                        if (t <= lockAt && !q.locked) { q.locked = true; q.ring.classList.add("lock"); mvBeep(1500, 1500, 0.09, 0.05, "square"); }
+                        mvPut(q.ring, c.x, c.y, sz * 1.3, 1, performance.now() / 14, 1 + 0.45 * Math.max(0, (t - lockAt) / charge));
+                        q.lead.style.opacity = String(Math.max(0, (prog - 0.5) / 0.5) * 0.95);
+                        mvBox(q.lead, c.x - 1.5, top, 3, Math.max(4, c.y - top));
+                    }
+                    if (t > 0) return true;
+                    state = "fire"; fireT = 0;
+                    return true;
+                }
+                // fire: the bolts fall one after another
+                fireT += dt;
+                for (const q of targets) if (!q.done && fireT >= q.delay) strike(q);
+                if (targets.every(q => q.done)) {
+                    if (struck === 0 && grounded > 0) { floatText("Every bolt was grounded", true); bossStun(1.5); }
+                    targets = []; state = "gap"; t = 1.3; struck = 0; grounded = 0;
+                }
+                return true;
+            },
+            clear() { drop(); }
+        });
+    }
+
+    // ---- 7.2 Downpour: rain sweeps the board and the lightning clears one word at a time
+    function mvStorm(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, strikes = armor ? 2 : big ? 5 : 3, gap = (armor ? 6.2 : big ? 3.8 : 5) / (0.9 + k * 0.3), warn = armor ? 2.3 : big ? 1.4 : 1.8;
+        const cv = mvSprite("mv-rain", "<canvas></canvas>"), canvas = cv.querySelector("canvas"), ctx = canvas.getContext("2d");
+        cv.style.pointerEvents = "none";
+        const drops = Array.from({ length: 150 }, () => ({ x: Math.random(), y: Math.random(), l: 0.6 + Math.random() * 0.9, s: 0.7 + Math.random() * 0.7 })), ripples = [];
+        const lead = mvLeader();
+        let clock = 0, vis = 0, state = "wait", t = 2, done = 0, word = [], flick = 0, hint = false, spawn = 0;
+        const unmark = () => { for (const [r, c] of word) { const cl = Game.cellEl(r, c); if (cl) cl.classList.remove("mv-aimed"); } };
+        Sound.tone({ f: 200, f2: 110, d: 1.4, v: 0.05, type: "sine", boss: true });
+        mvRun(f, "storm", {
+            update(dt) {
+                clock += dt; vis = Math.min(1, vis + dt / 1.8);
+                const z = libZone(), sz = z.width / n, dpr = Math.min(1.25, window.devicePixelRatio || 1);
+                const X = z.left - sz * 0.4, Y = z.top - sz * 1.6, W0 = z.width + sz * 0.8, H0 = z.height + sz * 1.8, W = Math.round(W0 * dpr), H = Math.round(H0 * dpr);
+                if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+                mvBox(cv, X, Y, W0, H0);
+                // the sky over the board darkens and the clouds flicker with the coming bolt
+                flick = Math.max(0, flick - dt * 3);
+                ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.scale(dpr, dpr);
+                const sky = ctx.createLinearGradient(0, 0, 0, sz * 2.2);
+                sky.addColorStop(0, "rgba(" + (24 + flick * 160) + "," + (30 + flick * 150) + "," + (54 + flick * 110) + "," + (0.82 * vis).toFixed(2) + ")"); sky.addColorStop(1, "rgba(30,40,70,0)");
+                ctx.fillStyle = sky; ctx.fillRect(0, 0, W0, sz * 2.2);
+                for (let i = 0; i < 7; i++) {
+                    const bx = ((i * 0.17 + clock * 0.012) % 1.1 - 0.05) * W0, by = sz * (0.35 + 0.18 * Math.sin(i * 2.3 + clock * 0.5)), r = sz * (1.1 + (i % 3) * 0.3), gr = ctx.createRadialGradient(bx, by, 0, bx, by, r);
+                    gr.addColorStop(0, "rgba(" + (48 + flick * 180) + "," + (56 + flick * 170) + "," + (88 + flick * 120) + "," + (0.55 * vis).toFixed(2) + ")"); gr.addColorStop(1, "rgba(40,50,80,0)");
+                    ctx.fillStyle = gr; ctx.fillRect(bx - r, by - r, r * 2, r * 2);
+                }
+                // the rain
+                ctx.fillStyle = "rgba(60,90,150," + (0.1 * vis).toFixed(3) + ")"; ctx.fillRect(sz * 0.4, sz * 1.6, z.width, z.height);
+                ctx.strokeStyle = "rgba(200,225,255," + (0.62 * vis).toFixed(2) + ")"; ctx.lineCap = "round";
+                for (const d of drops) {
+                    d.y += (dt * 1.9 * d.l) / (H0 / 600); if (d.y > 1) { d.y -= 1; d.x = Math.random(); }
+                    const x = d.x * W0, y = d.y * H0, len = sz * 0.36 * d.l;
+                    ctx.lineWidth = d.s * 1.4; ctx.globalAlpha = 0.35 + d.l * 0.4;
+                    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - len * 0.22, y - len); ctx.stroke();
+                }
+                ctx.globalAlpha = 1;
+                spawn -= dt;
+                if (spawn <= 0 && vis > 0.4) { spawn = 0.035; ripples.push({ x: (0.4 + Math.random() * (n)) * sz, y: sz * 1.6 + (Math.random() * n) * sz, t: 0 }); }
+                ctx.lineWidth = 1.4;
+                for (let i = ripples.length - 1; i >= 0; i--) {
+                    const r = ripples[i]; r.t += dt;
+                    if (r.t > 0.55) { ripples.splice(i, 1); continue; }
+                    ctx.strokeStyle = "rgba(220,238,255," + (0.5 * (1 - r.t / 0.55) * vis).toFixed(2) + ")";
+                    ctx.beginPath(); ctx.ellipse(r.x, r.y, sz * 0.2 * (r.t / 0.55) + 2, sz * 0.08 * (r.t / 0.55) + 1, 0, 0, Math.PI * 2); ctx.stroke();
+                }
+                // the lightning
+                t -= dt;
+                if (state === "wait") {
+                    if (t > 0) return true;
+                    if (done >= strikes) return false;
+                    const e = currentMyEntry(), cells = e ? Game.cellsOf(e).map(([r, c]) => [r, c]) : [];
+                    if (!cells.some(cell => libTakeable(cell))) { t = 1.2; if (!hint) { hint = true; floatText("The storm finds nothing to strike", true); } return true; }
+                    word = cells; state = "warn"; t = warn;
+                    for (const [r, c] of word) { const cl = Game.cellEl(r, c); if (cl) cl.classList.add("mv-aimed"); }
+                    Sound.tone({ f: 200, f2: 700, d: warn, v: 0.04, type: "sine", boss: true });
+                    if (!hint) { hint = true; floatText("Lightning is picking your word: finish it, or move to another one", true); }
+                    return true;
+                }
+                const mid = mvCenter(word[Math.floor(word.length / 2)]), top = z.top - sz * 1.6;
+                const prog = 1 - Math.max(0, t) / warn;
+                if (Math.random() < prog * 6 * dt) { flick = 0.5 + Math.random() * 0.5; }
+                lead.style.opacity = String(Math.min(1, prog * 1.4) * 0.9); mvBox(lead, mid.x - 1.5, top, 3, Math.max(4, mid.y - top));
+                if (t > 0) return true;
+                // strike: the bolt hits the middle of the word and arcs along it to both ends
+                unmark();
+                lead.style.opacity = "0";
+                const live = word.filter(cell => libTakeable(cell));
+                if (!live.length) { floatText("The word was finished: the bolt is grounded", true); FX.ring({ x: mid.x, y: mid.y, color: "#bfe6ff", r0: sz * 0.3, r1: sz * 1.4, dur: 0.5, width: 4 }); mvBeep(1100, 400, 0.22, 0.04, "triangle"); }
+                else {
+                    mvBolt(mid.x + (Math.random() - 0.5) * sz, top, mid.x, mid.y, { forks: 3, ms: 640 });
+                    const a = mvCenter(word[0]), b = mvCenter(word[word.length - 1]);
+                    setTimeout(() => { if (mv.layer) { mvBolt(mid.x, mid.y, a.x, a.y, { forks: 1, ms: 420 }); mvBolt(mid.x, mid.y, b.x, b.y, { forks: 1, ms: 420 }); } }, 90);
+                    const was = live.map(([r, c]) => g.letters[r][c]);
+                    bossWipe(live.map(([r, c]) => [r, c, ""]));
+                    live.forEach(([r, c], i) => { mvFling([r, c], was[i], (Math.random() - 0.5) * 420, -180 - Math.random() * 120, (Math.random() - 0.5) * 600, 1, 800); mvScorch(r + "," + c); });
+                    FX.burst({ x: mid.x, y: mid.y, n: 30, colors: ["#fff3a0", "#ffe14a", "#ffffff"], shape: "spark", speed: [120, 460], gravity: 500, life: [0.3, 0.9], size: [2, 6] });
+                    FX.ring({ x: mid.x, y: mid.y, color: "#ffe14a", r0: sz * 0.2, r1: sz * 1.8, dur: 0.55, width: 6 });
+                    FX.shake(9, 320); mvFlash(0.28, 480); flick = 1;
+                    mvBeep(60, 28, 0.6, 0.11, "sawtooth"); mvBeep(2200, 260, 0.25, 0.045, "square");
+                }
+                done++; word = []; state = "wait"; t = done >= strikes ? 1.4 : gap;
+                return true;
+            },
+            clear() { unmark(); lead.remove(); mvFade(cv, 1400); }
+        });
+    }
+
+    // ---- 7.3 Storm Drain
+    const DRAIN_ART = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#3a4660" stroke="#2b2233" stroke-width="5"/><circle cx="50" cy="50" r="36" fill="#0e1a30" stroke="#8aa0c4" stroke-width="3"/>
+        <g class="mv-swirl"><path d="M50 50 m0 -30 a30 30 0 0 1 28 40" fill="none" stroke="#7ac8ff" stroke-width="4" stroke-linecap="round" opacity=".85"/><path d="M50 50 m0 22 a22 22 0 0 1 -26 -16" fill="none" stroke="#bfe6ff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/><path d="M50 50 m0 -12 a12 12 0 0 1 12 14" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".9"/></g>
+        <g stroke="#8aa0c4" stroke-width="3" opacity=".75"><path d="M50 8 V92 M8 50 H92 M20 20 L80 80 M80 20 L20 80"/></g><circle cx="50" cy="50" r="7" fill="#05101e"/></svg>`;
+    const PLUG_ART = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#9aa4b4" stroke="#2b2233" stroke-width="5"/><circle cx="50" cy="50" r="33" fill="#bcc5d3" stroke="#2b2233" stroke-width="3"/><path d="M26 50 H74 M50 26 V74" stroke="#6a7486" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="50" r="8" fill="#6a7486" stroke="#2b2233" stroke-width="3"/></svg>`;
+    function mvDrains(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, count = armor ? 2 : big ? 4 : 3, every = (armor ? 2.6 : big ? 1.35 : 1.9) / (0.9 + k * 0.3), maxPulls = armor ? 3 : big ? 6 : 4;
+        const colSafe = c => scopeAll().filter(([r, cc]) => cc === c && safeCells().has(r + "," + cc)).length;
+        const cols = Array.from({ length: n }, (_, c) => ({ c, w: scopeAll().filter(([r, cc]) => cc === c && libTakeable([r, cc])).length })).filter(o => o.w >= 2).sort((a, b) => b.w - a.w + (Math.random() - 0.5) * 3);
+        const picks = [];
+        for (const o of cols) { if (picks.length >= count) break; if (!picks.some(q => Math.abs(q - o.c) < 2)) picks.push(o.c); }
+        for (const o of cols) { if (picks.length >= count) break; if (!picks.includes(o.c)) picks.push(o.c); }
+        if (!picks.length) { f.me.drains = 0; floatText("The drains find nothing to pull"); return; }
+        const dr = picks.map((c, i) => ({ c, i, el: mvSprite("mv-drain", DRAIN_ART), flow: mvSprite("mv-flow", ""), t: -i * 0.7, wait: every * 0.6, pulls: 0, plugged: false, safe0: colSafe(c), gulp: 0 }));
+        const sucks = [];
+        const suck = (cell, ch, to) => {
+            const sz = mvCellSize(), el = mvSprite("mv-flyltr", "<b></b>"), from = mvCenter(cell);
+            el.firstChild.textContent = ch; el.style.fontSize = Math.round(sz * 0.52) + "px"; el.style.animation = "none";
+            sucks.push({ el, x0: from.x, y0: from.y, x1: to.x, y1: to.y, t: 0, spin: (Math.random() < 0.5 ? -1 : 1) * (500 + Math.random() * 300) });
+        };
+        let clock = 0, hint = false, check = 0;
+        Sound.tone({ f: 220, f2: 90, d: 1, v: 0.05, type: "sine", boss: true });
+        mvRun(f, "drains", {
+            update(dt) {
+                clock += dt;
+                const z = libZone(), sz = z.width / n, e3 = q => q * q * (3 - 2 * q);
+                if (!hint && clock > 1.2) { hint = true; floatText("Finish a word through a drain's column to plug it", true); }
+                check -= dt;
+                for (const d of dr) {
+                    const x = z.left + (d.c + 0.5) * sz, y = z.bottom + sz * 0.5;
+                    if (d.t < 0) { d.t += dt; d.el.style.opacity = "0"; d.flow.style.opacity = "0"; continue; }
+                    d.t += dt;
+                    d.gulp = Math.max(0, d.gulp - dt * 3);
+                    d.el.style.opacity = "1";
+                    mvPut(d.el, x, y, sz * (0.95 + d.gulp * 0.18), 1, 0, 1);
+                    mvBox(d.flow, x - sz * 0.38, z.top, sz * 0.76, z.bottom - z.top + sz * 0.3);
+                    d.flow.style.opacity = d.plugged ? "0" : String(Math.min(0.9, d.t / 1.5) * 0.8);
+                    d.flow.style.transition = "opacity .6s ease";
+                    if (d.plugged) continue;
+                    if (check <= 0 && colSafe(d.c) > d.safe0) {
+                        d.plugged = true; d.el.innerHTML = PLUG_ART; d.flow.style.opacity = "0";
+                        FX.burst({ x, y, n: 20, colors: ["#bcc5d3", "#ffffff", "#7ac8ff"], shape: "circle", speed: [60, 260], gravity: 400, life: [0.4, 0.9], size: [3, 7] });
+                        FX.ring({ x, y, color: "#bfe6ff", r0: sz * 0.3, r1: sz * 1.2, dur: 0.45, width: 4 }); mvBeep(300, 100, 0.25, 0.07, "square");
+                        floatText("Drain blocked", true);
+                        continue;
+                    }
+                    d.wait -= dt;
+                    if (d.wait <= 0 && d.pulls < maxPulls) {
+                        d.wait = every;
+                        let low = -1;
+                        for (let r = n - 1; r >= 0; r--) if (g.letters[r][d.c] && libTakeable([r, d.c])) { low = r; break; }
+                        if (low >= 0) {
+                            d.pulls++;
+                            const ch = g.letters[low][d.c];
+                            bossWipe([[low, d.c, ""]]);
+                            suck([low, d.c], ch, { x, y });
+                            d.gulp = 1; mvBeep(500, 150, 0.35, 0.05, "sine");
+                        }
+                    }
+                }
+                for (let i = sucks.length - 1; i >= 0; i--) {
+                    const s = sucks[i]; s.t += dt;
+                    const q = Math.min(1, s.t / 0.75), e = e3(q), rot = s.spin * s.t;
+                    mvPut(s.el, s.x0 + (s.x1 - s.x0) * e + Math.sin(q * 9) * (1 - q) * 6, s.y0 + (s.y1 - s.y0) * (q * q), mvCellSize() * 0.9, 1, rot, 1 - 0.8 * q);
+                    s.el.style.opacity = String(1 - Math.max(0, q - 0.6) / 0.4);
+                    if (q >= 1) { s.el.remove(); sucks.splice(i, 1); }
+                }
+                if (check <= 0) check = 0.25;
+                return !dr.every(d => d.plugged || d.pulls >= maxPulls) || sucks.length > 0;
+            },
+            clear() { for (const d of dr) { mvFade(d.el, 800); mvFade(d.flow, 600); } for (const s of sucks) s.el.remove(); }
+        });
+    }
+
+    // ---- 7.4 Shock Wave
+    const WAVE_ART = `<svg viewBox="0 0 80 100" aria-hidden="true"><path d="M30 8 Q56 50 30 92" fill="none" stroke="#ffe14a" stroke-width="8" stroke-linecap="round" opacity=".35"/><path d="M42 14 Q66 50 42 86" fill="none" stroke="#fff3a0" stroke-width="5" stroke-linecap="round" opacity=".7"/><path d="M54 22 Q72 50 54 78" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><path d="M26 24 L38 48 L28 50 L40 76" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+    function mvHop(a, b, ch, dur, height) {
+        if (!mv.layer) return;
+        const sz = mvCellSize(), el = mvSprite("mv-flyltr", "<b></b>"), pa = mvCenter(a), pb = mvCenter(b);
+        el.firstChild.textContent = ch; el.style.fontSize = Math.round(sz * 0.52) + "px"; el.style.animation = "none";
+        let t = 0, last = performance.now();
+        const step = now => {
+            const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+            const q = Math.min(1, t / dur), e = q * q * (3 - 2 * q);
+            mvPut(el, pa.x + (pb.x - pa.x) * e, pa.y + (pb.y - pa.y) * e - Math.sin(q * Math.PI) * height, sz * 0.9, 1, (b[1] - a[1] + b[0] - a[0]) * Math.sin(q * Math.PI) * 14, 1);
+            el.style.opacity = String(q < 1 ? 1 : 0);
+            if (q < 1 && mv.layer) requestAnimationFrame(step); else el.remove();
+        };
+        requestAnimationFrame(step);
+    }
+    function mvShock(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, waves = armor ? 1 : big ? 3 : 2, warn = (armor ? 3 : big ? 2 : 2.5) / (0.95 + k * 0.1), run = 1.05;
+        const movable = ([r, c]) => !Game.isLocked(r, c) && !safeCells().has(r + "," + c);
+        const rowsAll = Array.from({ length: n }, (_, r) => ({ r, w: scopeAll().filter(([a, c]) => a === r && libTakeable([a, c])).length })).filter(o => o.w >= 2).sort((a, b) => b.w - a.w + (Math.random() - 0.5) * 2);
+        if (!rowsAll.length) { f.me.shock = 0; floatText("The thunder finds nothing to move"); return; }
+        const used = [];
+        const next = () => { const o = rowsAll.find(q => !used.includes(q.r)); if (!o) return null; used.push(o.r); return { r: o.r, dir: Math.random() < 0.5 ? 1 : -1 }; };
+        let cur = null, state = "gap", t = 1.1, hint = false, ran = 0, band = null, wave = null, edits = [], hops = [], lost = [], applied = 0, reach = 0;
+        const cellsOf = r => scopeAll().filter(([a]) => a === r).sort((a, b) => a[1] - b[1]);
+        const plan = () => {
+            const order = cur.dir > 0 ? [...cellsOf(cur.r)].reverse() : cellsOf(cur.r);
+            edits = []; hops = []; lost = [];
+            let i = 0;
+            while (i < order.length) {
+                if (!movable(order[i])) { i++; continue; }
+                let j = i + 1; while (j < order.length && movable(order[j]) && Math.abs(order[j][1] - order[j - 1][1]) === 1) j++;
+                const seg = order.slice(i, j), L = seg.map(([r, c]) => g.letters[r][c] || "");
+                // order runs against the wave, so the cell ahead of seg[q] is seg[q - 1]
+                if (L[0]) lost.push({ cell: seg[0], ch: L[0], done: false });
+                for (let q = 0; q < seg.length; q++) {
+                    const nv = q + 1 < seg.length ? L[q + 1] : "";
+                    if (nv !== L[q]) edits.push({ r: seg[q][0], c: seg[q][1], v: nv, done: false });
+                    if (q + 1 < seg.length && L[q + 1]) hops.push({ a: seg[q + 1], b: seg[q], ch: L[q + 1], done: false });
+                }
+                i = j;
+            }
+        };
+        Sound.tone({ f: 80, f2: 50, d: 0.8, v: 0.06, type: "sawtooth", boss: true });
+        mvRun(f, "shock", {
+            update(dt) {
+                const z = libZone(), sz = z.width / n;
+                t -= dt;
+                if (state === "gap") {
+                    if (t > 0) return true;
+                    cur = ran >= waves ? null : next();
+                    if (!cur) return false;
+                    ran++; state = "warn"; t = warn;
+                    band = mvSprite("mv-shockband", "<i></i>"); band.style.pointerEvents = "none"; band.dataset.dir = cur.dir > 0 ? "r" : "l";
+                    wave = mvSprite("mv-shockwave", WAVE_ART); wave.style.pointerEvents = "none"; wave.style.opacity = "0";
+                    Sound.tone({ f: 120, f2: 260, d: warn, v: 0.04, type: "sine", boss: true });
+                    if (!hint) { hint = true; floatText("A wave of thunder is crossing the marked row: finish the row to anchor it", true); }
+                    return true;
+                }
+                const y = z.top + (cur.r + 0.5) * sz;
+                if (state === "warn") {
+                    mvBox(band, z.left, y - sz * 0.5, z.width, sz);
+                    band.style.opacity = String(0.55 + 0.35 * Math.sin(performance.now() / 120));
+                    const edge = cur.dir > 0 ? z.left - sz * 0.5 : z.right - sz * 0.0 + sz * 0.5;
+                    mvPut(wave, edge, y, sz * 0.9, 1.25, cur.dir > 0 ? 0 : 180, 1); wave.style.opacity = String(Math.min(0.9, (1 - t / warn) * 1.4));
+                    if (t > 0) return true;
+                    plan();
+                    if (!edits.length) {
+                        floatText("Anchored: the wave finds nothing to move", true); mvBeep(1100, 400, 0.22, 0.04, "triangle");
+                        mvFade(band, 500); mvFade(wave, 500); state = "gap"; t = 1.2; return true;
+                    }
+                    state = "run"; t = run; applied = 0; reach = 0;
+                    Sound.tone({ f: 70, f2: 30, d: run, v: 0.1, type: "sawtooth", boss: true }); FX.shake(6, run * 1000 * 0.6);
+                    return true;
+                }
+                // run: the wave front crosses the row and each letter hops as it passes
+                const q = 1 - Math.max(0, t) / run, x0 = cur.dir > 0 ? z.left - sz * 0.5 : z.right + sz * 0.5, x1 = cur.dir > 0 ? z.right + sz * 0.5 : z.left - sz * 0.5, wx = x0 + (x1 - x0) * q;
+                mvPut(wave, wx, y, sz * 0.9, 1.25, cur.dir > 0 ? 0 : 180, 1); wave.style.opacity = "1";
+                FX.burst({ x: wx, y, n: 2, colors: ["#fff3a0", "#ffe14a", "#ffffff"], shape: "spark", speed: [40, 160], gravity: 100, life: [0.2, 0.5], size: [2, 5] });
+                const progressed = cur.dir > 0 ? (wx - z.left) / sz : (z.right - wx) / sz;
+                // apply every edit and hop whose cell the front has reached
+                const reached = ([r, c]) => (cur.dir > 0 ? c + 0.5 <= progressed : (n - c - 0.5) <= progressed);
+                const doneNow = edits.filter(e => !e.done && reached([e.r, e.c]));
+                if (doneNow.length) {
+                    bossWipe(doneNow.map(e => [e.r, e.c, e.v])); doneNow.forEach(e => { e.done = true; });
+                    for (const h of hops) if (!h.done && reached(h.a)) { h.done = true; mvHop(h.a, h.b, h.ch, 0.3, sz * 0.35); mvScorch(mvId(h.b)); }
+                    for (const l of lost) if (!l.done && reached(l.cell)) { l.done = true; mvFling(l.cell, l.ch, cur.dir * 420, -160, cur.dir * 520, 0.9, 700); }
+                    mvBeep(500 + applied * 40, 200, 0.1, 0.04, "square"); applied++;
+                }
+                if (t > 0) return true;
+                // finish: anything the front missed lands now
+                const rest = edits.filter(e => !e.done);
+                if (rest.length) bossWipe(rest.map(e => [e.r, e.c, e.v]));
+                for (const h of hops) if (!h.done) { h.done = true; mvHop(h.a, h.b, h.ch, 0.3, sz * 0.35); }
+                for (const l of lost) if (!l.done) { l.done = true; mvFling(l.cell, l.ch, cur.dir * 420, -160, cur.dir * 520, 0.9, 700); }
+                mvFade(band, 600); mvFade(wave, 500); FX.ring({ x: cur.dir > 0 ? z.right : z.left, y, color: "#ffe14a", r0: sz * 0.2, r1: sz * 1.4, dur: 0.5, width: 4 });
+                state = "gap"; t = 1.4;
+                return true;
+            },
+            clear() { if (band) mvFade(band, 600); if (wave) mvFade(wave, 500); }
+        });
+    }
+    // ---------------------------------------------------------------- Sir Squall, round 2
+    //   Wind Lane    two lanes of wind cross the board: a letter typed in one is blown away (finish a word through a lane to close it)
+    //   Twister      a real funnel wanders the board, lifting letters into the air and dropping them in the wrong squares
+    //   Turbulence   the board rocks; type while it is tilted and the letter lands a square to the side
+    //   Dogfight     biplanes strafe three letters at a time and fire missiles that take four (click a plane twice to shoot it down)
+    //   Drone Hoard  five drones: four work through words letter by letter, one shoots the square your cursor is on (click each drone)
+    // a straight beam of light (a drone's laser, a tracer) that flashes and fades
+    function mvBeam(x0, y0, x1, y1, o) {
+        if (!mv.layer) return;
+        const W = window.innerWidth, H = window.innerHeight, el = mvSprite("mv-bolt mv-beam", "<svg></svg>"), svg = el.querySelector("svg");
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        el.style.animation = "none"; el.style.pointerEvents = "none";
+        mvBox(el, 0, 0, W, H);
+        for (const [w, col, op] of [[14, o.col, 0.28], [6, o.col, 0.8], [2.4, "#ffffff", 1]]) {
+            const p = svgEl("path");
+            p.setAttribute("d", "M" + x0.toFixed(1) + " " + y0.toFixed(1) + " L" + x1.toFixed(1) + " " + y1.toFixed(1)); p.setAttribute("fill", "none"); p.setAttribute("stroke", col);
+            p.setAttribute("stroke-width", String(w)); p.setAttribute("opacity", String(op)); p.setAttribute("stroke-linecap", "round");
+            svg.appendChild(p);
+        }
+        const ms = o.ms || 260;
+        el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 0 }], { duration: ms, fill: "forwards" });
+        setTimeout(() => el.remove(), ms);
+    }
+
+    // ---- 8.1 Wind Lane
+    function mvLanes(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, warn = (armor ? 2.8 : big ? 1.8 : 2.2), open = (armor ? 8 : big ? 14 : 11) / (0.95 + k * 0.1);
+        const axes = Math.random() < 0.5 ? ["row", "row"] : Math.random() < 0.5 ? ["col", "col"] : ["row", "col"], used = { row: [], col: [] };
+        const lanes = axes.map((axis, i) => {
+            const pool = Array.from({ length: n }, (_, q) => q).filter(q => !used[axis].includes(q) && !used[axis].some(u => Math.abs(u - q) < 2)), idx = pool.length ? U.pick(pool) : Array.from({ length: n }, (_, q) => q).find(q => !used[axis].includes(q));
+            used[axis].push(Number(idx));
+            const at = Number(idx), dir = Math.random() < 0.5 ? 1 : -1;
+            const cells = scopeAll().filter(([r, c]) => (axis === "row" ? r === at : c === at));
+            return { axis, at, dir, cells, el: mvSprite("mv-lane", "<i></i>"), state: "warn", t: warn + i * 0.5, safe0: cells.filter(([r, c]) => safeCells().has(r + "," + c)).length, closed: false };
+        });
+        const map = new Map();
+        f.lanes = map;
+        const safeIn = l => l.cells.filter(([r, c]) => safeCells().has(r + "," + c)).length;
+        let clock = 0, hint = false, gust = 0;
+        Sound.tone({ f: 220, f2: 520, d: 1.4, v: 0.04, type: "sawtooth", boss: true, filt: { f: 900 } });
+        mvRun(f, "lanes", {
+            update(dt) {
+                clock += dt; gust -= dt;
+                const z = libZone(), sz = z.width / n;
+                if (!hint && clock > 0.8) { hint = true; floatText("Do not type in a wind lane: finish a word through it to close it", true); }
+                for (const l of lanes) {
+                    const horiz = l.axis === "row", x = horiz ? z.left : z.left + l.at * sz, y = horiz ? z.top + l.at * sz : z.top, w = horiz ? z.width : sz, h = horiz ? sz : z.height;
+                    mvBox(l.el, x, y, w, h);
+                    l.el.dataset.axis = l.axis; l.el.dataset.dir = l.dir > 0 ? "f" : "b"; l.el.dataset.state = l.state;
+                    if (l.state === "warn") {
+                        l.t -= dt;
+                        if (l.t <= 0) { l.state = "open"; l.t = open; for (const [r, c] of l.cells) map.set(r + "," + c, { dx: horiz ? l.dir : 0, dy: horiz ? 0 : l.dir }); mvBeep(300, 700, 0.5, 0.05, "sawtooth"); }
+                    } else if (l.state === "open") {
+                        l.t -= dt;
+                        if (safeIn(l) > l.safe0 && !l.closed) { l.closed = true; l.state = "closed"; for (const [r, c] of l.cells) map.delete(r + "," + c); floatText("The lane closed", true); mvBeep(900, 300, 0.3, 0.05, "triangle"); mvFade(l.el, 900); continue; }
+                        if (l.t <= 0) { l.state = "closed"; for (const [r, c] of l.cells) map.delete(r + "," + c); mvFade(l.el, 1100); continue; }
+                        if (gust <= 0) {
+                            const c = l.cells[Math.floor(Math.random() * l.cells.length)];
+                            if (c) { const p = mvCenter(c); FX.burst({ x: p.x, y: p.y, n: 3, colors: ["#ffffff", "#dff0ff"], shape: "circle", speed: [200, 420], gravity: 0, life: [0.3, 0.6], size: [2, 4] }); }
+                        }
+                    }
+                }
+                if (gust <= 0) gust = 0.09;
+                return lanes.some(l => l.state !== "closed");
+            },
+            clear() { f.lanes = null; for (const l of lanes) mvFade(l.el, 900); }
+        });
+    }
+    // a letter typed in a wind lane never lands: it is carried off along the lane
+    function mvBlow(letter) {
+        const f = fight, g = Game.state, id = g.row + "," + g.col, w = f && f.lanes && f.lanes.get(id);
+        if (!w || !letter) return;
+        const sz = mvCellSize();
+        mvFling([g.row, g.col], letter, w.dx * (900 + Math.random() * 300), w.dy * (900 + Math.random() * 300) - 50, 640 * (Math.random() < 0.5 ? -1 : 1), 1.1, 120);
+        const c = mvCenter([g.row, g.col]);
+        FX.burst({ x: c.x, y: c.y, n: 10, colors: ["#ffffff", "#cfe6fb"], shape: "circle", speed: [160, 420], gravity: 0, life: [0.3, 0.7], size: [2, 5] });
+        FX.ring({ x: c.x, y: c.y, color: "#e8f4ff", r0: sz * 0.2, r1: sz * 0.8, dur: 0.35, width: 3 });
+        mvBeep(900, 300, 0.2, 0.04, "sine");
+    }
+
+    // ---- 8.2 Twister
+    function mvTwister(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, every = (armor ? 2.4 : big ? 1.1 : 1.6) / (0.9 + k * 0.45), need = armor ? 4 : big ? 7 : 5;
+        const el = mvSprite("mv-twister", "<canvas></canvas>"), canvas = el.querySelector("canvas"), ctx = canvas.getContext("2d");
+        el.style.pointerEvents = "none";
+        const shown = mvSet(), lifts = [];
+        let hp = need, px = 0, py = 0, vx = 0, vy = 0, ready = false, goal = null, hop = 0, clock = 0, acc = every * 0.7, vis = 0, dying = 0;
+        const pickGoal = () => { const list = scopeAll().filter(([r, c]) => g.letters[r][c] && libTakeable([r, c])); goal = list.length ? U.pick(list) : [g.row, g.col]; };
+        const flip = () => { const other = g.direction === "across" ? "down" : "across"; if ((other === "across" ? g.acrossAt : g.downAt)[g.row][g.col]) { g.direction = other; Game.render(); } };
+        const lift = (from, ch, to, near) => {
+            const sz = mvCellSize(), tile = mvSprite("mv-flyltr", "<b></b>");
+            tile.firstChild.textContent = ch; tile.style.fontSize = Math.round(sz * 0.52) + "px"; tile.style.animation = "none";
+            lifts.push({ tile, from: mvCenter(from), to: to ? mvCenter(to) : null, toCell: to, ch, t: 0, spin: 540 + Math.random() * 300, side: Math.random() < 0.5 ? -1 : 1, near, off: Math.random() * Math.PI * 2 });
+        };
+        Sound.tone({ f: 120, f2: 380, d: 1, v: 0.06, type: "sawtooth", boss: true });
+        pickGoal();
+        mvRun(f, "cyclone", {
+            typed(row, col, letter, right) {
+                if (!right || dying) return;
+                hp--;
+                mvBeep(500 + (need - hp) * 90, 300, 0.1, 0.05, "triangle");
+                if (hp <= 0) {
+                    dying = 0.001; floatText("The twister blew itself out!", true); bossStun(1.5);
+                    FX.ring({ x: px, y: py, color: "#e8f0fa", r0: 12, r1: mvCellSize() * 3, dur: 0.6, width: 7 });
+                }
+            },
+            update(dt) {
+                clock += dt; vis = Math.min(1, vis + dt / 1.6);
+                const sz = mvCellSize(), z = libZone(), c = goal ? mvCenter(goal) : mvCenter([g.row, g.col]);
+                if (!ready) { px = z.left - sz * 2; py = c.y; ready = true; }
+                if (!dying && (hop -= dt) <= 0) { hop = 2.6 / (0.9 + k * 0.45); pickGoal(); }
+                // it steers: it accelerates toward its goal, overshoots a little and swings round, never snapping
+                const ax = (c.x - px) * 2.2 - vx * 1.35 + Math.sin(clock * 1.7) * sz * 1.6, ay = (c.y - py) * 2.2 - vy * 1.35 + Math.cos(clock * 1.3) * sz * 1.2;
+                vx += ax * dt; vy += ay * dt;
+                const sp = Math.hypot(vx, vy), maxv = sz * 4.2; if (sp > maxv) { vx *= maxv / sp; vy *= maxv / sp; }
+                px += vx * dt; py += vy * dt;
+                if (dying) { dying += dt; vis = Math.max(0, 1 - dying / 1.2); vy -= sz * 3 * dt; if (dying > 1.2) return false; }
+                const shrink = 0.55 + 0.45 * (hp / need), W0 = sz * 2.8 * shrink, H0 = sz * 4 * shrink, dpr = Math.min(1.25, window.devicePixelRatio || 1), W = Math.round(W0 * dpr), H = Math.round(H0 * dpr);
+                if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+                mvBox(el, px - W0 / 2, py - H0 * 0.82, W0, H0);
+                el.style.opacity = String(vis);
+                ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.scale(dpr, dpr);
+                // the funnel: stacked, swaying rings that narrow to the ground, with bright bands that turn round it
+                const lean = Math.max(-0.5, Math.min(0.5, vx / (sz * 6)));
+                const layers = 22;
+                for (let i = 0; i < layers; i++) {
+                    const s = i / (layers - 1), y = H0 * (0.04 + s * 0.9), rx = W0 * (0.48 - 0.4 * Math.pow(s, 0.85)), ry = rx * 0.2, cx = W0 / 2 + Math.sin(clock * 3.2 + s * 5) * W0 * 0.04 * (1 - s) - lean * W0 * 0.35 * s;
+                    const a = 0.2 + 0.25 * (1 - s);
+                    ctx.beginPath(); ctx.ellipse(cx, y, rx, ry, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = "rgba(" + (96 + s * 40) + "," + (108 + s * 40) + "," + (128 + s * 36) + "," + a.toFixed(2) + ")"; ctx.fill();
+                    ctx.strokeStyle = "rgba(236,243,252," + (0.25 + 0.3 * (1 - s)).toFixed(2) + ")"; ctx.lineWidth = 1.6; ctx.stroke();
+                    const ph = clock * 6 - s * 9;
+                    ctx.beginPath(); ctx.ellipse(cx, y, rx, ry, 0, ph, ph + 1.1); ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2.4; ctx.stroke();
+                }
+                // the cloud it hangs from and the dust it drags
+                const cl = ctx.createRadialGradient(W0 / 2, H0 * 0.04, 0, W0 / 2, H0 * 0.04, W0 * 0.7);
+                cl.addColorStop(0, "rgba(70,80,104,.8)"); cl.addColorStop(1, "rgba(70,80,104,0)"); ctx.fillStyle = cl; ctx.fillRect(0, 0, W0, H0 * 0.3);
+                const dust = ctx.createRadialGradient(W0 / 2 - lean * W0 * 0.35, H0 * 0.95, 0, W0 / 2 - lean * W0 * 0.35, H0 * 0.95, W0 * 0.55);
+                dust.addColorStop(0, "rgba(220,226,236,.7)"); dust.addColorStop(1, "rgba(220,226,236,0)"); ctx.fillStyle = dust; ctx.fillRect(0, H0 * 0.7, W0, H0 * 0.3);
+                // squares it is over
+                const reach = sz * 1.15 * shrink, near = scopeAll().filter(([r, cc]) => { const q = mvCenter([r, cc]); return Math.hypot(q.x - px, q.y - py) < reach + sz * 0.3; });
+                const want = mvSet(); if (!dying) for (const cell of near) want.add(mvId(cell));
+                mvSync(shown, want, "mv-gusted");
+                if (!dying && (acc -= dt) <= 0) {
+                    acc = every; flip();
+                    const loose = near.filter(([r, cc]) => g.letters[r][cc] && libTakeable([r, cc])), take = armor ? 2 : big ? 4 : 3;
+                    if (loose.length >= 2) {
+                        const pick = some(loose, Math.min(loose.length, take)), letters = pick.map(([r, cc]) => g.letters[r][cc]);
+                        Game.setLetters(pick.map(([r, cc]) => [r, cc, ""]));
+                        pick.forEach((cell, i) => lift(cell, letters[i], pick[(i + pick.length - 1) % pick.length], near));
+                    } else if (loose.length === 1) {
+                        const ch = g.letters[loose[0][0]][loose[0][1]]; Game.setLetters([[loose[0][0], loose[0][1], ""]]);
+                        lift(loose[0], ch, null, near);
+                    }
+                    FX.shake(3, 140);
+                    Sound.tone({ f: 600, f2: 250, d: 0.2, v: 0.05, type: "sawtooth", boss: true });
+                }
+                // letters in the air: pulled in, wound up round the funnel, thrown out
+                for (let i = lifts.length - 1; i >= 0; i--) {
+                    const L = lifts[i]; L.t += dt;
+                    const total = 1.7, q = L.t / total;
+                    let x, y, rot = L.t * L.spin, s = 1;
+                    if (q < 0.25) { const e = q / 0.25, ee = e * e * (3 - 2 * e); x = L.from.x + (px - L.from.x) * ee; y = L.from.y + (py - sz * 0.2 - L.from.y) * ee; }
+                    else if (q < 0.72) {
+                        const e = (q - 0.25) / 0.47, ang = L.off + e * Math.PI * 5, r = sz * (0.7 - 0.25 * e) * shrink;
+                        x = px + Math.cos(ang) * r; y = py - sz * 0.2 - e * H0 * 0.55 * shrink + Math.sin(ang) * r * 0.28; s = 1 - 0.15 * e;
+                    } else {
+                        const e = (q - 0.72) / 0.28, ee = e * e, sx = px + Math.cos(L.off + Math.PI * 5) * sz * 0.45, sy = py - sz * 0.2 - H0 * 0.55 * shrink;
+                        const tx = L.to ? L.to.x : (L.side * (z.width * 0.7)) + px, ty = L.to ? L.to.y : z.top - sz * 2;
+                        x = sx + (tx - sx) * e; y = sy + (ty - sy) * ee - Math.sin(e * Math.PI) * sz * 1.4;
+                    }
+                    mvPut(L.tile, x, y, sz * 0.9, 1, rot, s);
+                    if (q >= 1) {
+                        L.tile.remove(); lifts.splice(i, 1);
+                        if (L.toCell && !g.letters[L.toCell[0]][L.toCell[1]] && !Game.isLocked(L.toCell[0], L.toCell[1])) {
+                            bossWipe([[L.toCell[0], L.toCell[1], L.ch]]);
+                            const p = mvCenter(L.toCell); FX.burst({ x: p.x, y: p.y, n: 6, colors: ["#ffffff", "#cfd8e6"], shape: "circle", speed: [40, 160], gravity: 120, life: [0.3, 0.6], size: [2, 5] });
+                        }
+                    }
+                }
+                return true;
+            },
+            clear() { mvFade(el, 900); mvSync(shown, mvSet(), "mv-gusted"); for (const L of lifts) { L.tile.remove(); if (L.toCell && !g.letters[L.toCell[0]][L.toCell[1]]) bossWipe([[L.toCell[0], L.toCell[1], L.ch]]); } lifts.length = 0; }
+        });
+    }
+
+    // ---- 8.3 Turbulence
+    function mvTurbulence(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, rock = armor ? 2.2 : big ? 4.2 : 3.2, speed = 1.15 + k * 0.15;
+        const area = boardArea(), gauge = mvSprite("mv-level", "<i class=\"track\"></i><b class=\"ball\"></b><span class=\"ok\"></span>");
+        gauge.style.pointerEvents = "none";
+        let clock = 0, vis = 0, hint = false, cool = 0;
+        const sway = () => Math.sin(clock * speed * 1.7) * 0.75 + Math.sin(clock * speed * 0.8 + 1.3) * 0.45;
+        Sound.tone({ f: 80, f2: 120, d: 1, v: 0.05, type: "sawtooth", boss: true });
+        mvRun(f, "turb", {
+            typed(row, col, letter) {
+                if (!letter || vis < 0.9) return;
+                const s = sway(), tilt = Math.abs(s) / 1.2;
+                if (tilt < 0.42 || cool > 0) return;
+                const dir = s > 0 ? 1 : -1, tc = col + dir;
+                if (tc < 0 || tc >= n || !g.puzzle.solution[row][tc] || g.puzzle.solution[row][tc] === "." || Game.isLocked(row, tc) || safeCells().has(row + "," + tc) || Game.isLocked(row, col)) return;
+                cool = 0.12;
+                bossWipe([[row, col, ""], [row, tc, letter]]);
+                mvFling([row, col], letter, dir * 120, -120, dir * 300, 0.45, 600);
+                FX.burst({ x: mvCenter([row, col]).x, y: mvCenter([row, col]).y, n: 6, colors: ["#ffffff", "#cfe6fb"], shape: "circle", speed: [60, 200], gravity: 0, life: [0.3, 0.5], size: [2, 4] });
+                mvBeep(400, 220, 0.12, 0.04, "square");
+            },
+            update(dt) {
+                clock += dt; vis = Math.min(1, vis + dt / 1.5); cool -= dt;
+                const z = libZone(), s = sway(), deg = s * rock * vis;
+                if (area) { setVar(area, "--rock", deg.toFixed(2) + "deg"); area.classList.add("mv-rocking"); }
+                if (!hint && clock > 1) { hint = true; floatText("The board is rocking: type when the bubble is in the middle", true); }
+                mvBox(gauge, z.left + z.width * 0.2, z.top - mvCellSize() * 0.75, z.width * 0.6, mvCellSize() * 0.4);
+                const ball = gauge.querySelector(".ball"), ok = gauge.querySelector(".ok");
+                const pos = 0.5 + Math.max(-0.5, Math.min(0.5, s / 1.2 * 0.5)) * vis;
+                if (ball) ball.setAttribute("style", "left:" + (pos * 100).toFixed(1) + "%");
+                const tilt = Math.abs(s) / 1.2;
+                if (ok) ok.setAttribute("style", "opacity:" + (tilt < 0.42 ? "1" : "0"));
+                gauge.classList.toggle("bad", tilt >= 0.42);
+                return true;
+            },
+            clear() { if (area) { area.classList.remove("mv-rocking"); setVar(area, "--rock", "0deg"); } mvFade(gauge, 600); }
+        });
+    }
+
+    // ---- 8.4 Dogfight
+    const MISSILE_ART = `<svg viewBox="0 0 70 24" aria-hidden="true"><path d="M2 12 L14 4 V20 Z" fill="#ffb02e" stroke="#2b2233" stroke-width="2.4" stroke-linejoin="round"/><rect x="12" y="5" width="40" height="14" rx="5" fill="#e8ecf2" stroke="#2b2233" stroke-width="3"/><path d="M52 5 Q68 12 52 19 Z" fill="#d9483b" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M24 5 V19 M36 5 V19" stroke="#d9483b" stroke-width="4"/><path d="M12 5 L6 0 M12 19 L6 24" stroke="#2b2233" stroke-width="3" stroke-linecap="round"/></svg>`;
+    function mvDogfight(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, count = armor ? 1 : big ? 3 : 2, kk = 0.9 + k * 0.3, hits = armor ? 2 : 2;
+        const planes = Array.from({ length: count }, (_, i) => ({ el: mvSprite("mv-enemy", PLANE_ART), ph: i * (Math.PI * 2 / count) + Math.random(), hp: hits, down: 0, x: 0, y: 0, rot: 0, flip: 1, gun: 1.5 + i * 1.1, rocket: 3.4 + i * 1.6, trail: 0, dead: false, entered: -i * 0.6 }));
+        planes.forEach((p, i) => { p.el.style.filter = i % 2 ? "hue-rotate(170deg) saturate(1.2)" : "hue-rotate(-20deg)"; mvTap(p.el, () => { if (p.dead || p.down > 0) return; p.hp--; U.restart(p.el, "bz-hit"); mvBeep(500, 200, 0.12, 0.06, "square"); if (p.hp <= 0) { p.down = 0.001; FX.burst({ x: p.x, y: p.y, n: 20, colors: ["#ffb02e", "#ff6a3d", "#ffffff"], shape: "circle", speed: [80, 320], gravity: 200, life: [0.4, 1], size: [3, 8] }); floatText("Biplane down!", true); mvBeep(300, 60, 0.5, 0.09, "sawtooth"); } else floatText("One more hit", true); }); });
+        const missiles = [], marks = [];
+        let clock = 0, hint = false;
+        const unmark = list => { for (const id of list) { const cl = mvCell(id); if (cl) cl.classList.remove("mv-aimed"); } };
+        const burstOn = cells => {
+            for (const cell of cells) { const p = mvCenter(cell); FX.burst({ x: p.x, y: p.y, n: 8, colors: ["#fff3a0", "#ff9a3d", "#444"], shape: "circle", speed: [60, 240], gravity: 100, life: [0.3, 0.8], size: [2, 6] }); }
+        };
+        Sound.tone({ f: 150, f2: 600, d: 0.9, v: 0.05, type: "sawtooth", boss: true, filt: { f: 1500 } });
+        mvRun(f, "dogfight", {
+            update(dt) {
+                clock += dt;
+                const z = libZone(), sz = z.width / n, W = innerWidth, cx = z.left + z.width / 2, cy = z.top + z.height * 0.45;
+                if (!hint && clock > 1.2) { hint = true; floatText("Click a biplane twice to shoot it down; click a missile to blow it up", true); }
+                for (const p of planes) {
+                    p.entered += dt;
+                    if (p.entered < 0) { p.el.style.opacity = "0"; continue; }
+                    p.el.style.opacity = "1";
+                    if (p.down > 0) { p.down += dt; p.x += 80 * dt; p.y += 420 * p.down * dt; p.rot += 480 * dt; mvPut(p.el, p.x, p.y, sz * 1.5, 0.58, p.rot, 1); p.el.style.opacity = String(Math.max(0, 1 - p.down / 1.1)); if (p.down > 1.1) { p.dead = true; p.el.remove(); } else if (Math.random() < 0.5) FX.burst({ x: p.x, y: p.y, n: 1, colors: ["#555", "#888"], shape: "circle", speed: [10, 60], gravity: -40, life: [0.5, 0.9], size: [4, 8] }); continue; }
+                    if (p.dead) continue;
+                    const t = clock * 0.62 * kk + p.ph, nx = cx + Math.cos(t) * (z.width * 0.78) + Math.sin(t * 2.3) * sz * 0.5, ny = cy + Math.sin(t * 1.5) * (z.height * 0.46) - Math.abs(Math.sin(t * 0.5)) * sz;
+                    const dx = nx - p.x, dy = ny - p.y;
+                    if (p.x === 0 && p.y === 0) { p.x = -sz * 2; p.y = ny; }
+                    const nxs = p.x + (nx - p.x) * Math.min(1, dt * 3), nys = p.y + (ny - p.y) * Math.min(1, dt * 3);
+                    const vx = nxs - p.x, vy = nys - p.y; p.x = nxs; p.y = nys;
+                    if (Math.hypot(vx, vy) > 0.2) { const want = Math.atan2(vy, vx) * 180 / Math.PI; let d = want - p.rot; while (d > 180) d -= 360; while (d < -180) d += 360; p.rot += d * Math.min(1, dt * 6); }
+                    p.flip = Math.cos(p.rot * Math.PI / 180) < 0 ? -1 : 1;
+                    mvPut(p.el, p.x, p.y, sz * 1.5, 0.58, p.rot, 1); p.el.style.transform += ` scaleY(${p.flip})`;
+                    // the guns: three tracers into three letters in a line
+                    if ((p.gun -= dt) <= 0) {
+                        p.gun = (3.4 - Math.min(1, k) * 1.2) / (armor ? 0.7 : 1);
+                        const horiz = Math.random() < 0.5, lines = [];
+                        for (let q = 0; q < n; q++) { const cells = scopeAll().filter(([r, c]) => (horiz ? r === q : c === q)).sort((a, b) => a[0] - b[0] || a[1] - b[1]); for (let s = 0; s + 2 < cells.length; s++) { const tri = cells.slice(s, s + 3); if (tri.filter(cell => libTakeable(cell)).length >= 2) lines.push(tri); } }
+                        if (lines.length) {
+                            const tri = U.pick(lines), ids = tri.map(mvId);
+                            for (const id of ids) { const cl = mvCell(id); if (cl) cl.classList.add("mv-aimed"); }
+                            const fromX = p.x, fromY = p.y;
+                            marks.push(setTimeout(() => {
+                                unmark(ids);
+                                if (!mv.layer) return;
+                                const live = tri.filter(cell => libTakeable(cell));
+                                tri.forEach((cell, i) => setTimeout(() => { if (!mv.layer) return; const c = mvCenter(cell); mvBeam(fromX, fromY, c.x, c.y, { col: "#ffd23f", ms: 200 }); FX.burst({ x: c.x, y: c.y, n: 8, colors: ["#fff3a0", "#ffb02e"], shape: "spark", speed: [60, 240], gravity: 200, life: [0.2, 0.5], size: [2, 5] }); mvBeep(700 - i * 60, 200, 0.07, 0.04, "square"); }, i * 110));
+                                if (live.length) { const was = live.map(([r, c]) => g.letters[r][c]); bossWipe(live.map(([r, c]) => [r, c, ""])); live.forEach(([r, c], i) => mvFling([r, c], was[i], (Math.random() - 0.5) * 300, -140, (Math.random() - 0.5) * 500, 0.9, 700)); FX.shake(4, 200); }
+                            }, 650));
+                            mvBeep(1200, 800, 0.1, 0.03, "square");
+                        }
+                    }
+                    // the missiles: a reticle for a moment, then the rocket, then four letters
+                    if ((p.rocket -= dt) <= 0) {
+                        p.rocket = (7 - Math.min(1, k) * 2.4) / (armor ? 0.7 : 1);
+                        const list = scopeAll().filter(([r, c]) => g.letters[r][c] && libTakeable([r, c]));
+                        if (list.length) {
+                            const at = U.pick(list), reticle = mvSprite("bz-rod", ROD_ART), id = mvId(at), cl = mvCell(id);
+                            if (cl) cl.classList.add("mv-aimed");
+                            missiles.push({ at, reticle, el: mvSprite("mv-missile", MISSILE_ART), t: -1.1, x0: p.x, y0: p.y, x: p.x, y: p.y, rot: 0, done: false, armed: false, trail: 0 });
+                            mvBeep(300, 900, 0.5, 0.04, "sine");
+                        }
+                    }
+                }
+                for (const m of missiles) {
+                    if (m.done) continue;
+                    m.t += dt;
+                    const c = mvCenter(m.at);
+                    mvPut(m.reticle, c.x, c.y, sz * 1.3, 1, performance.now() / 14, 1 + Math.max(0, -m.t) * 0.3);
+                    if (m.t < 0) { m.el.style.opacity = "0"; continue; }
+                    if (!m.armed) { m.armed = true; m.el.style.opacity = "1"; mvTap(m.el, () => { if (m.done) return; m.done = true; boom(m, false); }); mvBeep(500, 1500, 0.6, 0.05, "sawtooth"); }
+                    const q = Math.min(1, m.t / 1.0), e = q * q, arc = Math.sin(q * Math.PI) * sz * 1.6;
+                    const x = m.x0 + (c.x - m.x0) * e, y = m.y0 + (c.y - m.y0) * e - arc, ang = Math.atan2((c.y - m.y0) * 2 * q - Math.cos(q * Math.PI) * Math.PI * sz * 1.6, (c.x - m.x0) * 2 * q) * 180 / Math.PI;
+                    m.x = x; m.y = y;
+                    mvPut(m.el, x, y, sz * 0.9, 0.34, ang, 1);
+                    if ((m.trail -= dt) <= 0) { m.trail = 0.035; FX.burst({ x, y, n: 1, colors: ["#e8e8e8", "#aaa", "#ffb02e"], shape: "circle", speed: [10, 50], gravity: -30, life: [0.5, 1], size: [3, 8] }); }
+                    if (q >= 1) { m.done = true; boom(m, true); }
+                }
+                function boom(m, hit) {
+                    const c = hit ? mvCenter(m.at) : { x: m.x, y: m.y };
+                    m.el.remove(); m.reticle.remove(); unmark([mvId(m.at)]);
+                    FX.burst({ x: c.x, y: c.y, n: hit ? 34 : 16, colors: ["#fff3a0", "#ff9a3d", "#ff5a2a", "#333"], shape: "circle", speed: [80, 420], gravity: 120, life: [0.4, 1.1], size: [4, 11] });
+                    FX.ring({ x: c.x, y: c.y, color: "#ffb02e", r0: sz * 0.2, r1: sz * (hit ? 1.9 : 1), dur: 0.5, width: 6 });
+                    if (hit) {
+                        FX.shake(8, 300); mvFlash(0.18, 300);
+                        const near = mvPick(bzNear(mvId(m.at), n).map(s => s.split(",").map(Number)).filter(cell => libTakeable(cell)), 3), cells = [m.at, ...near].filter(cell => libTakeable(cell)), was = cells.map(([r, cc]) => g.letters[r][cc]);
+                        if (cells.length) { bossWipe(cells.map(([r, cc]) => [r, cc, ""])); cells.forEach(([r, cc], i) => mvFling([r, cc], was[i], (Math.random() - 0.5) * 380, -180, (Math.random() - 0.5) * 560, 1, 760)); }
+                        for (const cell of [m.at, ...near]) mvScorch(mvId(cell));
+                    } else floatText("Missile destroyed", true);
+                    mvBeep(hit ? 90 : 300, 30, hit ? 0.6 : 0.3, 0.1, "sawtooth");
+                }
+                for (let i = missiles.length - 1; i >= 0; i--) if (missiles[i].done) missiles.splice(i, 1);
+                return planes.some(p => !p.dead) || missiles.length > 0;
+            },
+            clear() { for (const p of planes) { if (!p.dead) mvFade(p.el, 900); } for (const m of missiles) { m.el.remove(); m.reticle.remove(); } for (const t of marks) clearTimeout(t); document.querySelectorAll(".cell.mv-aimed").forEach(c => c.classList.remove("mv-aimed")); }
+        });
+    }
+
+    // ---- 8.5 Drone Hoard
+    const HOARD_ART = `<svg viewBox="0 0 110 70" aria-hidden="true"><g class="dr-rotors"><ellipse class="r1" cx="16" cy="12" rx="15" ry="4" fill="#c9d3e0" stroke="#2b2233" stroke-width="2" opacity=".8"/><ellipse class="r2" cx="94" cy="12" rx="15" ry="4" fill="#c9d3e0" stroke="#2b2233" stroke-width="2" opacity=".8"/></g>
+        <path d="M16 16 L42 34 M94 16 L68 34" stroke="#2b2233" stroke-width="6" stroke-linecap="round"/><path d="M16 16 L42 34 M94 16 L68 34" stroke="#6c7a90" stroke-width="3" stroke-linecap="round"/>
+        <path d="M28 40 C28 26 82 26 82 40 C82 56 28 56 28 40 Z" fill="#46526a" stroke="#2b2233" stroke-width="4" stroke-linejoin="round"/><path d="M36 36 C44 30 66 30 74 36" fill="none" stroke="#8aa0c4" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+        <circle cx="55" cy="42" r="9" fill="#1a1020" stroke="#2b2233" stroke-width="3"/><circle class="dr-eye" cx="55" cy="42" r="5.5" fill="#ff2d3d"/><circle cx="53" cy="40" r="1.8" fill="#fff"/>
+        <path d="M44 54 L40 62 M66 54 L70 62" stroke="#2b2233" stroke-width="4" stroke-linecap="round"/></svg>`;
+    function mvHoard(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, kk = 0.9 + k * 0.3, shoot = (armor ? 2.8 : big ? 1.3 : 1.9) / kk, maxShots = armor ? 3 : big ? 8 : 5, movers = armor ? 2 : 4;
+        const mk = (i, still) => ({ i, still, el: mvSprite("mv-drone", HOARD_ART), x: 0, y: 0, ph: i * 1.7 + Math.random(), dead: false, fall: 0, wait: 1.8 + i * 0.5, aim: 0, target: null, cells: [], shots: 0, enter: -i * 0.3, lock: null, laser: 0, word: null });
+        const drones = Array.from({ length: movers }, (_, i) => mk(i, false)); drones.push(mk(movers, true));
+        const wordsOf = () => [...g.puzzle.across, ...g.puzzle.down];
+        const unmark = d => { if (d.target) { const cl = mvCell(d.target); if (cl) cl.classList.remove("mv-aimed"); } d.target = null; };
+        const takeWord = d => {
+            const taken = drones.map(o => o.word).filter(Boolean);
+            const list = wordsOf().filter(e => !taken.includes(e) && Game.cellsOf(e).some(cell => libTakeable(cell)));
+            d.word = list.length ? U.pick(list) : null;
+        };
+        drones.forEach(d => mvTap(d.el, () => {
+            if (d.dead) return;
+            d.dead = true; unmark(d);
+            FX.burst({ x: d.x, y: d.y, n: 22, colors: ["#ff2d3d", "#ffb02e", "#ffffff", "#444"], shape: "circle", speed: [80, 360], gravity: 300, life: [0.4, 1], size: [3, 8] });
+            FX.ring({ x: d.x, y: d.y, color: "#ff5a5a", r0: 8, r1: 70, dur: 0.4, width: 4 }); mvBeep(500, 80, 0.35, 0.08, "sawtooth");
+            d.fall = 0.001;
+            if (drones.every(o => o.dead)) { floatText("The hoard is down!", true); bossStun(2); }
+        }));
+        let clock = 0, hint = false;
+        Sound.tone({ f: 600, f2: 300, d: 1.1, v: 0.04, type: "sawtooth", boss: true, filt: { f: 2000 } });
+        mvRun(f, "hoard", {
+            update(dt) {
+                clock += dt;
+                const z = libZone(), sz = z.width / n, cx = z.left + z.width / 2, cy = z.top + z.height * 0.5, e3 = q => q * q * (3 - 2 * q);
+                if (!hint && clock > 1.4) { hint = true; floatText("Click the drones to shoot them down", true); }
+                for (const d of drones) {
+                    d.enter += dt;
+                    if (d.enter < 0) { d.el.style.opacity = "0"; continue; }
+                    if (d.fall > 0) { d.fall += dt; d.y += 300 * d.fall * dt; d.x += 40 * dt; mvPut(d.el, d.x, d.y, sz * 1.3, 0.64, d.fall * 400, 1); d.el.style.opacity = String(Math.max(0, 1 - d.fall / 0.9)); if (d.fall > 0.9) { d.el.remove(); d.fall = -1; } continue; }
+                    if (d.dead) continue;
+                    d.el.style.opacity = "1";
+                    const rise = Math.min(1, d.enter / 1.4), t = clock * 0.55 * kk + d.ph;
+                    const tx = d.still ? cx : cx + Math.cos(t) * z.width * 0.62, ty = d.still ? z.top - sz * 0.85 : cy + Math.sin(t * 1.3) * z.height * 0.5 - sz * 0.2;
+                    const sx = d.still ? cx : -sz * 2, sy = -sz * 2;
+                    const ex = e3(rise), px = sx + (tx - sx) * ex, py = sy + (ty - sy) * ex;
+                    d.x = d.x ? d.x + (px - d.x) * Math.min(1, dt * 6) : px; d.y = d.y ? d.y + (py - d.y) * Math.min(1, dt * 6) : py;
+                    mvPut(d.el, d.x, d.y + Math.sin(clock * 5 + d.i) * 3, sz * 1.3, 0.64, (tx - d.x) * 0.02, 1);
+                    d.el.classList.toggle("aim", d.aim > 0);
+                    // the lasers
+                    if (d.aim > 0) {
+                        d.aim -= dt;
+                        if (d.still) { if (d.aim > 0.3) { const now = mvId([g.row, g.col]); if (d.target !== now) { unmark(d); d.target = now; const cl = mvCell(now); if (cl) cl.classList.add("mv-aimed"); } } }
+                        if (d.target) { const c = mvCenter(d.target.split(",").map(Number)); if (Math.random() < 0.5) FX.burst({ x: d.x + (c.x - d.x) * Math.random(), y: d.y + (c.y - d.y) * Math.random(), n: 1, colors: ["#ff2d3d"], shape: "circle", speed: [0, 10], gravity: 0, life: [0.1, 0.2], size: [1.5, 3] }); }
+                        if (d.aim <= 0 && d.target) {
+                            const cell = d.target.split(",").map(Number), c = mvCenter(cell);
+                            mvBeam(d.x, d.y + sz * 0.1, c.x, c.y, { col: "#ff2d3d", ms: 300 });
+                            if (libTakeable(cell)) {
+                                const ch = g.letters[cell[0]][cell[1]]; bossWipe([[cell[0], cell[1], ""]]); mvFling(cell, ch, (Math.random() - 0.5) * 300, -150, (Math.random() - 0.5) * 500, 0.9, 700);
+                                FX.burst({ x: c.x, y: c.y, n: 14, colors: ["#ff2d3d", "#ffb02e", "#ffffff"], shape: "spark", speed: [80, 320], gravity: 200, life: [0.3, 0.7], size: [2, 6] }); FX.shake(3, 120);
+                            } else FX.ring({ x: c.x, y: c.y, color: "#ff5a5a", r0: 4, r1: sz * 0.6, dur: 0.3, width: 3 });
+                            mvBeep(1800, 500, 0.18, 0.05, "sawtooth");
+                            unmark(d); d.shots++;
+                        }
+                        continue;
+                    }
+                    if (d.shots >= maxShots) continue;
+                    if ((d.wait -= dt) > 0) continue;
+                    if (d.still) { d.aim = 0.9; d.wait = shoot * 1.2; mvBeep(1500, 1700, 0.9, 0.025, "sine"); continue; }
+                    if (!d.word || !Game.cellsOf(d.word).some(cell => libTakeable(cell))) takeWord(d);
+                    if (!d.word) continue;
+                    const next = Game.cellsOf(d.word).find(cell => libTakeable(cell));
+                    d.target = mvId(next); const cl = mvCell(d.target); if (cl) cl.classList.add("mv-aimed");
+                    d.aim = 0.6; d.wait = shoot; mvBeep(1500, 1700, 0.6, 0.025, "sine");
+                }
+                return drones.some(d => !d.dead && d.shots < maxShots) || drones.some(d => d.fall > 0);
+            },
+            clear() { for (const d of drones) { unmark(d); if (d.fall >= 0 && !d.dead) mvFade(d.el, 900); } }
+        });
+    }
+    // ---------------------------------------------------------------- The Sphinx, round 2
+    //   Cartouche      a golden seal closes round one word: it cannot be typed in, and a stone glyph is stamped onto it every couple of seconds
+    //   Beetle Tunnel  a beetle ploughs a ridge under a row and the tunnel falls in (type a right letter on the ridge to cave it in early)
+    //   Skeleton Guard riders gallop across two rows, then walk the board stabbing letters: grab the sword and cut them down
+    //   Sandstorm      a storm of sand blots out half the board and tears letters out of it
+    //   Scorpion Poison  three scorpions poison three words: letters there melt away (click a scorpion before it stings)
+    const GLYPHS = [
+        `<path d="M10 26 Q32 6 54 26 Q32 44 10 26 Z" fill="none" stroke="#f4cf64" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="26" r="8" fill="#f4cf64"/><circle cx="32" cy="26" r="3.5" fill="#10234a"/><path d="M32 40 Q30 52 20 54 M32 40 Q40 52 50 50" fill="none" stroke="#f4cf64" stroke-width="4" stroke-linecap="round"/>`,
+        `<ellipse cx="32" cy="18" rx="9" ry="12" fill="none" stroke="#f4cf64" stroke-width="5"/><path d="M32 30 V58 M18 38 H46" stroke="#f4cf64" stroke-width="5" stroke-linecap="round"/>`,
+        `<ellipse cx="32" cy="34" rx="14" ry="17" fill="#f4cf64"/><path d="M32 17 V52 M18 34 H46" stroke="#10234a" stroke-width="3"/><circle cx="32" cy="14" r="6" fill="#f4cf64"/><path d="M16 22 L6 14 M48 22 L58 14 M16 46 L6 54 M48 46 L58 54" stroke="#f4cf64" stroke-width="4" stroke-linecap="round"/>`,
+        `<path d="M6 24 Q16 12 26 24 T46 24 T62 24 M6 40 Q16 28 26 40 T46 40 T62 40" fill="none" stroke="#f4cf64" stroke-width="5" stroke-linecap="round"/>`,
+        `<path d="M32 8 L54 52 H10 Z" fill="none" stroke="#f4cf64" stroke-width="5" stroke-linejoin="round"/><circle cx="32" cy="38" r="5" fill="#f4cf64"/>`
+    ];
+    const glyphTile = i => `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="9" fill="#1b3a78" stroke="#0a1633" stroke-width="3"/><rect x="7" y="7" width="50" height="50" rx="6" fill="none" stroke="#f4cf64" stroke-width="1.6" opacity=".7"/>${GLYPHS[i % GLYPHS.length]}</svg>`;
+
+    // ---- 9.1 Cartouche
+    function mvCartouche(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, every = (armor ? 3.2 : big ? 1.6 : 2.2) / (0.9 + k * 0.3), safe0 = safeCells();
+        const cand = [...g.puzzle.across, ...g.puzzle.down].filter(e => { const cells = Game.cellsOf(e); return cells.length >= 3 && cells.filter(libTakeable).length >= 2; });
+        if (!cand.length) { f.me.cartouche = 0; floatText("The Sphinx finds no word to seal"); return; }
+        const word = U.pick(cand), cells = Game.cellsOf(word), ids = new Set(cells.map(mvId)), horiz = cells.every(c => c[0] === cells[0][0]), startSafe = cells.filter(c => safeCells().has(mvId(c))).length;
+        f.carto = ids;
+        const gid = "ct" + (++mvUid), el = mvSprite("mv-cartouche", "<svg></svg>"), svg = el.querySelector("svg"), tiles = [];
+        el.style.pointerEvents = "none";
+        let clock = 0, stamped = 0, wait = 1.8, state = "draw", hint = false, drawn = false, crossFinished = 0;
+        const crossSafe = () => cells.filter(c => safeCells().has(mvId(c))).length;
+        const build = () => {
+            const z = libZone(), sz = z.width / n, a = mvCenter(cells[0]), b = mvCenter(cells[cells.length - 1]), pad = sz * 0.12;
+            const x = Math.min(a.x, b.x) - sz / 2 - pad, y = Math.min(a.y, b.y) - sz / 2 - pad, w = Math.abs(b.x - a.x) + sz + pad * 2, h = Math.abs(b.y - a.y) + sz + pad * 2;
+            mvBox(el, x, y, w, h);
+            svg.setAttribute("viewBox", "0 0 " + w + " " + h); svg.innerHTML = "";
+            const rx = Math.min(w, h) * 0.32;
+            const mk = (attrs, tag = "rect") => { const e = svgEl(tag); for (const [kk, v] of Object.entries(attrs)) e.setAttribute(kk, String(v)); svg.appendChild(e); return e; };
+            const defs = svgEl("defs"); defs.innerHTML = `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#e8b84a"/><stop offset="1" stop-color="#a87a22"/></linearGradient>`; svg.appendChild(defs);
+            mk({ x: 3, y: 3, width: w - 6, height: h - 6, rx, fill: "rgba(232,184,74,.16)", stroke: "none" });
+            mk({ x: 4, y: 4, width: w - 8, height: h - 8, rx, fill: "none", stroke: "#3b2a12", "stroke-width": 9, pathLength: 1, class: "ct-line" });
+            mk({ x: 4, y: 4, width: w - 8, height: h - 8, rx, fill: "none", stroke: "url(#" + gid + ")", "stroke-width": 5.5, pathLength: 1, class: "ct-line" });
+            mk({ x: 9, y: 9, width: w - 18, height: h - 18, rx: Math.max(2, rx - 5), fill: "none", stroke: "#fff7d0", "stroke-width": 1.4, opacity: ".7", pathLength: 1, class: "ct-line" });
+            // the seal across the end of the cartouche: two bars tied with a knot
+            if (horiz) { mk({ x: w - sz * 0.24, y: 6, width: 7, height: h - 12, rx: 3, fill: "url(#" + gid + ")", stroke: "#3b2a12", "stroke-width": 2.5 }); mk({ cx: w - sz * 0.24 + 3.5, cy: h / 2, r: 7, fill: "#e8b84a", stroke: "#3b2a12", "stroke-width": 2.5 }, "circle"); }
+            else { mk({ x: 6, y: h - sz * 0.24, width: w - 12, height: 7, rx: 3, fill: "url(#" + gid + ")", stroke: "#3b2a12", "stroke-width": 2.5 }); mk({ cx: w / 2, cy: h - sz * 0.24 + 3.5, r: 7, fill: "#e8b84a", stroke: "#3b2a12", "stroke-width": 2.5 }, "circle"); }
+        };
+        Sound.tone({ f: 180, f2: 260, d: 1, v: 0.05, type: "triangle", boss: true });
+        for (const c of cells) { const cl = Game.cellEl(c[0], c[1]); if (cl) cl.classList.add("mv-sealed"); }
+        mvRun(f, "cartouche", {
+            update(dt) {
+                clock += dt;
+                const sz = libZone().width / n;
+                if (!drawn || clock < 0.1) { build(); drawn = true; }
+                if (!hint && clock > 1.4) { hint = true; floatText("A cartouche seals the word: finish a crossing word through it to break it", true); }
+                for (const t of tiles) { const p = mvCenter(t.cell); mvPut(t.el, p.x, p.y, sz * 0.88, 1, 0, 1); }
+                // a crossing word finished through the seal breaks it
+                if (state === "draw" && clock > 1.2 && crossSafe() > startSafe) {
+                    state = "gone";
+                    const a = mvCenter(cells[Math.floor(cells.length / 2)]);
+                    FX.burst({ x: a.x, y: a.y, n: 40, colors: ["#f4cf64", "#fff0b0", "#e8b84a"], shape: "star", speed: [80, 360], gravity: 80, life: [0.6, 1.3], size: [3, 8] });
+                    FX.ring({ x: a.x, y: a.y, color: "#f4cf64", r0: sz * 0.3, r1: sz * 2.4, dur: 0.7, width: 5 }); mvBeep(1100, 500, 0.4, 0.06, "triangle");
+                    floatText("The cartouche broke", true);
+                    return false;
+                }
+                if (state !== "draw") return false;
+                if ((wait -= dt) <= 0 && stamped < cells.length) {
+                    wait = every;
+                    const open = cells.filter(c => !tiles.some(t => t.cell === c) && !safeCells().has(mvId(c)));
+                    const c = open.length ? U.pick(open) : null;
+                    if (c) {
+                        const tile = mvSprite("mv-glyph-tile", glyphTile(Math.floor(Math.random() * GLYPHS.length))), p = mvCenter(c);
+                        tile.style.pointerEvents = "none"; tile.style.animation = "mv-stamp .5s cubic-bezier(.2,1.6,.4,1) backwards";
+                        tiles.push({ el: tile, cell: c }); stamped++;
+                        mvPut(tile, p.x, p.y, sz * 0.88, 1, 0, 1);
+                        const ch = g.letters[c[0]][c[1]];
+                        setTimeout(() => {
+                            if (!mv.layer) return;
+                            if (ch && libTakeable(c)) { bossWipe([[c[0], c[1], ""]]); mvFling(c, ch, (Math.random() - 0.5) * 240, -160, (Math.random() - 0.5) * 400, 0.8, 700); }
+                            FX.burst({ x: p.x, y: p.y, n: 14, colors: ["#e6d3a0", "#c8a85a", "#fff0b0"], shape: "circle", speed: [50, 220], gravity: 260, life: [0.4, 0.9], size: [2, 6] });
+                            FX.shake(3, 130); mvBeep(160, 70, 0.25, 0.08, "square"); mvBeep(900, 600, 0.1, 0.03, "triangle");
+                        }, 220);
+                    }
+                }
+                return true;
+            },
+            clear() {
+                f.carto = null;
+                for (const c of cells) { const cl = Game.cellEl(c[0], c[1]); if (cl) cl.classList.remove("mv-sealed"); }
+                const a = mvCenter(cells[Math.floor(cells.length / 2)]);
+                FX.burst({ x: a.x, y: a.y, n: 22, colors: ["#f4cf64", "#fff0b0"], shape: "circle", speed: [40, 200], gravity: -20, life: [0.8, 1.6], size: [2, 5] });
+                mvFade(el, 1200); for (const t of tiles) mvFade(t.el, 1400);
+            }
+        });
+    }
+
+    // ---- 9.2 Beetle Tunnel
+    const BEETLE_ART = `<svg viewBox="0 0 90 70" aria-hidden="true"><g stroke="#2b2233" stroke-width="3.5" stroke-linecap="round"><path d="M22 28 L6 18 M20 40 L4 42 M24 54 L10 64 M68 28 L84 18 M70 40 L86 42 M66 54 L80 64"/></g><ellipse cx="45" cy="40" rx="25" ry="28" fill="#1b3a78" stroke="#2b2233" stroke-width="4"/><path d="M45 12 V68" stroke="#2b2233" stroke-width="3"/><path d="M26 30 Q45 20 64 30" fill="none" stroke="#5aa0e8" stroke-width="3" opacity=".8"/><ellipse cx="38" cy="30" rx="6" ry="9" fill="#5aa0e8" opacity=".5"/><circle cx="45" cy="12" r="9" fill="#10234a" stroke="#2b2233" stroke-width="3.5"/><path d="M38 6 L30 -2 M52 6 L60 -2" stroke="#2b2233" stroke-width="3" stroke-linecap="round"/></svg>`;
+    function mvTunnel(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, runs = armor ? 1 : big ? 3 : 2, tunnel = (armor ? 5.5 : big ? 3.4 : 4.4) / (0.95 + k * 0.1);
+        const rowsAll = Array.from({ length: n }, (_, r) => ({ r, w: scopeAll().filter(([a, c]) => a === r && libTakeable([a, c])).length })).filter(o => o.w >= 2).sort((a, b) => b.w - a.w + (Math.random() - 0.5) * 2);
+        if (!rowsAll.length) { f.me.tunnel = 0; floatText("The beetle finds nothing to undermine"); return; }
+        const used = [];
+        let cur = null, state = "gap", t = 1.1, ran = 0, hint = false, clock = 0, safe0 = 0;
+        const rowCells = r => scopeAll().filter(([a]) => a === r).sort((a, b) => a[1] - b[1]);
+        const start = () => {
+            const o = rowsAll.find(q => !used.includes(q.r)); if (!o) return false;
+            used.push(o.r);
+            const dir = Math.random() < 0.5 ? 1 : -1, cells = rowCells(o.r);
+            cur = { r: o.r, dir, cells, ridge: mvSprite("mv-ridge", "<i></i>"), beetle: mvSprite("mv-beetle", BEETLE_ART), cracks: mvSprite("mv-cracks", "<i></i>"), q: 0, cave: false };
+            cur.ridge.style.pointerEvents = "none"; cur.beetle.style.pointerEvents = "none"; cur.cracks.style.pointerEvents = "none";
+            safe0 = cells.filter(c => safeCells().has(mvId(c))).length;
+            return true;
+        };
+        const collapse = (harmless, why) => {
+            const z = libZone(), sz = z.width / n, y = z.top + (cur.r + 0.5) * sz, live = cur.cells.filter(c => libTakeable(c));
+            if (harmless) {
+                FX.burst({ x: z.left + z.width / 2, y, n: 26, colors: ["#e6d3a0", "#c8a85a"], shape: "circle", speed: [60, 260], gravity: 240, life: [0.5, 1.2], size: [3, 8] });
+                floatText(why, true); mvBeep(500, 200, 0.4, 0.06, "triangle");
+            } else {
+                const was = live.map(([r, c]) => g.letters[r][c]);
+                if (live.length) { bossWipe(live.map(([r, c]) => [r, c, ""])); live.forEach(([r, c], i) => { const p = mvCenter([r, c]); mvFling([r, c], was[i], (Math.random() - 0.5) * 120, 80 + Math.random() * 120, (Math.random() - 0.5) * 400, 0.9, 500); FX.burst({ x: p.x, y: p.y, n: 12, colors: ["#e6d3a0", "#b89a58", "#7a6030"], shape: "circle", speed: [40, 200], gravity: 360, life: [0.5, 1.1], size: [3, 8] }); }); }
+                for (const c of cur.cells) mvScorch(mvId(c));
+                FX.shake(8, 360); mvBeep(90, 35, 0.7, 0.1, "sawtooth"); floatText("The tunnel fell in!", false);
+            }
+            mvFade(cur.ridge, 700); mvFade(cur.cracks, 900); mvFade(cur.beetle, 500); state = "gap"; t = 1.3; cur = null;
+        };
+        Sound.tone({ f: 70, f2: 110, d: 1.2, v: 0.05, type: "sawtooth", boss: true });
+        mvRun(f, "tunnel", {
+            typed(row, col, letter, right) {
+                if (!cur || state !== "dig" || row !== cur.r || !right) return;
+                const idx = cur.cells.findIndex(c => c[1] === col);
+                if (idx >= 0 && (cur.dir > 0 ? idx <= cur.q * cur.cells.length : idx >= (1 - cur.q) * cur.cells.length - 1)) collapse(true, "You caved the tunnel in early");
+            },
+            update(dt) {
+                clock += dt;
+                const z = libZone(), sz = z.width / n;
+                if (state === "gap") {
+                    t -= dt; if (t > 0) return true;
+                    if (ran >= runs || !start()) return false;
+                    ran++; state = "dig"; t = tunnel;
+                    if (!hint) { hint = true; floatText("A beetle is tunnelling under the row: finish the row or type a right letter on the ridge to cave it in", true); }
+                    return true;
+                }
+                t -= dt;
+                const q = Math.min(1, 1 - Math.max(0, t) / tunnel); cur.q = q;
+                const y = z.top + (cur.r + 0.5) * sz, x0 = cur.dir > 0 ? z.left : z.right, x1 = cur.dir > 0 ? z.right : z.left, bx = x0 + (x1 - x0) * q;
+                // the ridge: a mound of sand that travels, with the beetle's shell breaking the surface
+                mvBox(cur.cracks, Math.min(x0, bx), y - sz * 0.5, Math.abs(bx - x0), sz); cur.cracks.style.opacity = "1";
+                mvPut(cur.ridge, bx, y, sz * 1.5, 0.7, 0, 1);
+                mvPut(cur.beetle, bx, y - sz * 0.08 + Math.sin(clock * 14) * 2, sz * 0.62, 0.78, cur.dir > 0 ? 90 : -90, 1);
+                if (Math.random() < dt * 14) FX.burst({ x: bx, y: y + sz * 0.1, n: 2, colors: ["#e6d3a0", "#c8a85a"], shape: "circle", speed: [30, 120], gravity: 280, life: [0.3, 0.7], size: [2, 5] });
+                if (cur.cells.filter(c => safeCells().has(mvId(c))).length > safe0 && q > 0.1) { collapse(true, "The row held: the tunnel gave way harmlessly"); return true; }
+                if (t > 0) return true;
+                collapse(false, "");
+                return true;
+            },
+            clear() { if (cur) { mvFade(cur.ridge, 700); mvFade(cur.cracks, 700); mvFade(cur.beetle, 500); } }
+        });
+    }
+
+    // ---- 9.3 Skeleton Guard
+    const RIDER_ART = `<svg viewBox="0 0 200 140" aria-hidden="true"><defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f0e2"/><stop offset="1" stop-color="#b9b098"/></linearGradient></defs>
+        <g class="rd-legs" stroke="#2b2233" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><g class="lg a"><path d="M64 84 L52 112 L56 132" stroke="#d6cfba" stroke-width="9"/><path d="M64 84 L52 112 L56 132"/></g><g class="lg b"><path d="M72 86 L84 112 L80 132" stroke="#d6cfba" stroke-width="9"/><path d="M72 86 L84 112 L80 132"/></g><g class="lg c"><path d="M134 84 L146 112 L142 132" stroke="#d6cfba" stroke-width="9"/><path d="M134 84 L146 112 L142 132"/></g><g class="lg d"><path d="M126 86 L114 112 L120 132" stroke="#d6cfba" stroke-width="9"/><path d="M126 86 L114 112 L120 132"/></g></g>
+        <path d="M52 62 C54 46 150 44 152 62 C154 84 54 86 52 62 Z" fill="url(#hs)" stroke="#2b2233" stroke-width="4"/><path d="M62 60 H142 M70 70 H134" stroke="#b9b098" stroke-width="3"/>
+        <path d="M60 58 C60 70 140 72 142 58 L142 70 C130 84 70 84 60 70 Z" fill="#c8302f" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M62 74 H140" stroke="#e8b84a" stroke-width="4"/>
+        <path d="M144 54 C156 38 166 30 172 26 L184 40 C180 54 172 62 158 66 Z" fill="url(#hs)" stroke="#2b2233" stroke-width="4" stroke-linejoin="round"/><path d="M172 26 L176 16 L184 22 L184 40" fill="#e8b84a" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><circle cx="176" cy="38" r="5" fill="#14121c"/><circle cx="176" cy="38" r="2.2" fill="#6cf2ff"/><path d="M148 44 C140 30 132 26 124 28 C136 34 142 44 146 54 Z" fill="#6a4cc4" stroke="#2b2233" stroke-width="3"/>
+        <path d="M52 56 C40 56 28 62 22 74 C36 70 46 70 56 70 Z" fill="#6a4cc4" stroke="#2b2233" stroke-width="3"/>
+        <g><path d="M92 54 L92 30" stroke="#2b2233" stroke-width="9" stroke-linecap="round"/><path d="M92 54 L92 30" stroke="#d6cfba" stroke-width="5" stroke-linecap="round"/><circle cx="92" cy="22" r="13" fill="url(#hs)" stroke="#2b2233" stroke-width="4"/><path d="M80 20 C80 6 104 6 104 20 L104 22 H80 Z" fill="#e8b84a" stroke="#2b2233" stroke-width="3.5"/><path d="M92 6 C98 -4 108 -2 112 4 C104 4 100 8 98 12" fill="#c8302f" stroke="#2b2233" stroke-width="3"/><circle cx="87" cy="25" r="3.5" fill="#14121c"/><circle cx="98" cy="25" r="3.5" fill="#14121c"/><circle cx="87" cy="25" r="1.4" fill="#6cf2ff"/><circle cx="98" cy="25" r="1.4" fill="#6cf2ff"/>
+        <path d="M92 36 L128 44" stroke="#2b2233" stroke-width="8" stroke-linecap="round"/><path d="M92 36 L128 44" stroke="#d6cfba" stroke-width="4" stroke-linecap="round"/>
+        <path d="M120 40 L196 56" stroke="#2b2233" stroke-width="5" stroke-linecap="round"/><path d="M196 56 L212 60 L192 50 Z" fill="#cfd8e6" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/></g></svg>`;
+    const GUARD_ART = `<svg viewBox="0 0 110 160" aria-hidden="true"><defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9b098"/><stop offset=".5" stop-color="#f4f0e2"/><stop offset="1" stop-color="#b9b098"/></linearGradient></defs>
+        <g class="gd-legs" stroke="#2b2233" stroke-width="4" stroke-linecap="round" fill="none"><path d="M44 96 L40 128 L34 152 M66 96 L70 128 L78 152" stroke="#d6cfba" stroke-width="9"/><path d="M44 96 L40 128 L34 152 M66 96 L70 128 L78 152"/></g>
+        <path d="M32 90 H78 L74 112 H36 Z" fill="#c8302f" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M34 98 H76" stroke="#e8b84a" stroke-width="4"/>
+        <path d="M38 54 C38 44 72 44 72 54 L70 90 H40 Z" fill="url(#gb)" stroke="#2b2233" stroke-width="4" stroke-linejoin="round"/><path d="M42 62 H68 M42 70 H68 M44 78 H66" stroke="#9c9378" stroke-width="3.5"/><path d="M55 50 V90" stroke="#9c9378" stroke-width="3"/>
+        <g class="gd-spear"><path d="M80 66 L100 130" stroke="#2b2233" stroke-width="7" stroke-linecap="round"/><path d="M80 66 L100 130" stroke="#a8743a" stroke-width="3.6" stroke-linecap="round"/><path d="M78 66 L72 40 L88 58 Z" fill="#cfd8e6" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M70 74 L82 68" stroke="#2b2233" stroke-width="7" stroke-linecap="round"/><path d="M70 74 L82 68" stroke="#d6cfba" stroke-width="3.4" stroke-linecap="round"/></g>
+        <circle cx="55" cy="30" r="16" fill="url(#gb)" stroke="#2b2233" stroke-width="4"/><path d="M39 28 C39 8 71 8 71 28 L71 31 H39 Z" fill="#e8b84a" stroke="#2b2233" stroke-width="3.5"/><path d="M55 10 C62 -2 76 0 80 8 C70 6 64 12 62 16" fill="#c8302f" stroke="#2b2233" stroke-width="3"/><circle cx="49" cy="34" r="4" fill="#14121c"/><circle cx="61" cy="34" r="4" fill="#14121c"/><circle cx="49" cy="34" r="1.6" fill="#6cf2ff"/><circle cx="61" cy="34" r="1.6" fill="#6cf2ff"/><path d="M50 43 H60 M52 41 V45 M55 41 V45 M58 41 V45" stroke="#2b2233" stroke-width="2"/>
+        <g class="gd-shield"><circle cx="30" cy="76" r="24" fill="#e8b84a" stroke="#2b2233" stroke-width="4"/><circle cx="30" cy="76" r="17" fill="#1b3a78" stroke="#2b2233" stroke-width="3"/><path d="M18 76 Q30 64 42 76 Q30 88 18 76 Z" fill="none" stroke="#f4cf64" stroke-width="3"/><circle cx="30" cy="76" r="4" fill="#f4cf64"/></g></svg>`;
+    const SWORD_ART = `<svg viewBox="0 0 40 130" aria-hidden="true"><path d="M20 2 L28 14 V90 H12 V14 Z" fill="#e8f0fa" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 8 V88" stroke="#9fb4cc" stroke-width="3"/><rect x="2" y="90" width="36" height="9" rx="4" fill="#e8b84a" stroke="#2b2233" stroke-width="3.5"/><rect x="16" y="99" width="8" height="22" rx="3" fill="#6a3a1a" stroke="#2b2233" stroke-width="3"/><circle cx="20" cy="126" r="5" fill="#e8b84a" stroke="#2b2233" stroke-width="3"/></svg>`;
+    function mvGuards(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, kk = 0.9 + k * 0.3, stab = (armor ? 2.8 : big ? 1.3 : 1.9) / kk, hp0 = armor ? 2 : 3, limit = 10;
+        const rowsAll = Array.from({ length: n }, (_, r) => ({ r, w: scopeAll().filter(([a, c]) => a === r && libTakeable([a, c])).length })).sort((a, b) => b.w - a.w + (Math.random() - 0.5) * 3);
+        const picks = []; for (const o of rowsAll) { if (picks.length >= 2) break; if (!picks.some(q => Math.abs(q - o.r) < 2)) picks.push(o.r); }
+        for (const o of rowsAll) { if (picks.length >= 2) break; if (!picks.includes(o.r)) picks.push(o.r); }
+        const guards = picks.map((r, i) => ({ r, dir: i % 2 ? -1 : 1, rider: mvSprite("mv-rider", RIDER_ART), body: null, state: "ride", q: -i * 0.35, x: 0, y: 0, hp: hp0, shield: 2, tgt: null, wait: 1, t: 0, hurt: 0, dead: false, face: 1, hit: null }));
+        guards.forEach(d => { d.rider.style.pointerEvents = "none"; });
+        const sword = { el: null, held: false, x: -300, y: -300, swing: 0, home: null, off: null };
+        let clock = 0, hint = false, timeUp = 0, sand = null, took = false, ride = 2.6;
+        const showSword = () => { if (sword.el) return; const z = libZone(), sz = z.width / n; sword.el = mvSprite("mv-sword", SWORD_ART); sword.el.style.animation = "mv-appear .8s ease-out backwards, mv-bob 1.2s ease-in-out infinite alternate"; mvPut(sword.el, z.left - sz * 0.9, z.top + z.height * 0.5, sz * 0.5, 3.2, 20, 1); sword.home = { x: z.left - sz * 0.9, y: z.top + z.height * 0.5 }; mvTap(sword.el, () => { sword.held = true; sword.el.style.animation = "none"; mvBeep(900, 1300, 0.2, 0.05, "triangle"); floatText("Click a guard to swing your sword", true); }); };
+        const kill = d => {
+            d.dead = true;
+            const sz = mvCellSize();
+            FX.burst({ x: d.x, y: d.y, n: 36, colors: ["#f4f0e2", "#d6cfba", "#b9b098", "#e8b84a"], shape: "rect", speed: [100, 420], gravity: 700, life: [0.6, 1.4], size: [3, 9] });
+            FX.ring({ x: d.x, y: d.y, color: "#cfd8e6", r0: sz * 0.2, r1: sz * 1.8, dur: 0.5, width: 5 }); mvBeep(300, 60, 0.6, 0.09, "sawtooth"); mvBeep(1500, 400, 0.2, 0.04, "triangle");
+            d.body.style.transition = "transform .7s cubic-bezier(.5,0,1,.6), opacity .9s ease-in"; d.body.style.transform += " rotate(80deg) translateY(30px)"; d.body.style.opacity = "0"; setTimeout(() => d.body && d.body.remove(), 950);
+            floatText("A guard crumbled!", true);
+        };
+        const swing = (x, y) => {
+            sword.swing = 0.25;
+            if (sword.el) { U.restart(sword.el, "mv-swing"); }
+            const sz = mvCellSize();
+            FX.ring({ x, y, color: "#e8f0fa", r0: sz * 0.2, r1: sz * 0.9, dur: 0.3, width: 4 }); mvBeep(900, 300, 0.1, 0.04, "sawtooth");
+            for (const d of guards) {
+                if (d.dead || d.state !== "walk" || Math.hypot(d.x - x, d.y - y) > sz * 1.3) continue;
+                if (d.shield > 0) { d.shield--; U.restart(d.body, "mv-clang"); FX.burst({ x: d.x - sz * 0.3, y: d.y, n: 10, colors: ["#fff3a0", "#ffffff"], shape: "spark", speed: [80, 320], gravity: 200, life: [0.2, 0.5], size: [2, 5] }); mvBeep(2200, 1200, 0.15, 0.07, "square"); floatText(d.shield ? "Shield dented" : "Shield broke", true); }
+                else { d.hp--; d.hurt = 0.3; FX.burst({ x: d.x, y: d.y, n: 12, colors: ["#f4f0e2", "#d6cfba"], shape: "rect", speed: [80, 280], gravity: 500, life: [0.3, 0.8], size: [2, 6] }); mvBeep(500, 200, 0.15, 0.07, "square"); if (d.hp <= 0) kill(d); }
+            }
+        };
+        Sound.tone({ f: 100, f2: 160, d: 1.2, v: 0.05, type: "sawtooth", boss: true });
+        mvRun(f, "guards", {
+            onMove(x, y) { sword.x = x; sword.y = y; },
+            update(dt) {
+                clock += dt;
+                const z = libZone(), sz = z.width / n;
+                if (!hint && clock > 1) { hint = true; floatText("Skeleton riders! Grab the sword when it appears", true); }
+                for (const d of guards) {
+                    if (d.dead) continue;
+                    const y = z.top + (d.r + 0.5) * sz;
+                    if (d.state === "ride") {
+                        d.q += dt / ride;
+                        if (d.q < 0) { d.rider.style.opacity = "0"; continue; }
+                        d.rider.style.opacity = "1";
+                        const q = Math.min(1, d.q), span = z.width + sz * 6, x = d.dir > 0 ? z.left - sz * 3 + span * q : z.right + sz * 3 - span * q, w = sz * 2.8;
+                        mvPut(d.rider, x, y - sz * 0.35, w, 0.7, 0, 1); d.rider.style.transform += ` scaleX(${d.dir})`;
+                        d.rider.classList.add("gallop");
+                        const tip = x + d.dir * sz * 1.35;
+                        for (let c = 0; c < n; c++) {
+                            const cell = [d.r, c], id = d.r + "," + c;
+                            if (d.hit && d.hit.has(id)) continue;
+                            if ((d.dir > 0 ? mvCenter(cell).x <= tip : mvCenter(cell).x >= tip)) {
+                                (d.hit = d.hit || mvSet()).add(id);
+                                if (g.puzzle.solution[d.r][c] !== "." && libTakeable(cell)) { const ch = g.letters[d.r][c]; bossWipe([[d.r, c, ""]]); mvFling(cell, ch, d.dir * (300 + Math.random() * 200), -200, d.dir * 500, 0.9, 800); FX.burst({ x: mvCenter(cell).x, y: mvCenter(cell).y, n: 8, colors: ["#e6d3a0", "#fff"], shape: "circle", speed: [50, 200], gravity: 300, life: [0.3, 0.7], size: [2, 5] }); }
+                            }
+                        }
+                        if (Math.random() < dt * 22) FX.burst({ x, y: y + sz * 0.45, n: 2, colors: ["#e6d3a0", "#c8a85a"], shape: "circle", speed: [30, 140], gravity: 100, life: [0.3, 0.8], size: [3, 8] });
+                        if (d.q >= 1) {
+                            // dismount at the far end of the row
+                            d.state = "walk"; d.rider.remove(); d.x = d.dir > 0 ? z.right - sz * 0.6 : z.left + sz * 0.6; d.y = y; d.face = -d.dir;
+                            d.body = mvSprite("mv-guard", GUARD_ART); d.body.style.pointerEvents = "none"; d.wait = 0.9;
+                            FX.burst({ x: d.x, y: d.y, n: 16, colors: ["#e6d3a0", "#c8a85a"], shape: "circle", speed: [60, 240], gravity: 200, life: [0.4, 1], size: [3, 8] }); mvBeep(200, 100, 0.3, 0.06, "triangle");
+                            if (!timeUp) { timeUp = limit; showSword(); }
+                        }
+                        continue;
+                    }
+                    // on foot: it walks to a letter and stabs it
+                    d.hurt = Math.max(0, d.hurt - dt);
+                    if (d.tgt) {
+                        const c = mvCenter(d.tgt), tx = c.x + d.face * -sz * 0.55, ty = c.y; d.x += (tx - d.x) * Math.min(1, dt * 3.2); d.y += (ty - d.y) * Math.min(1, dt * 3.2);
+                        if ((d.wait -= dt) <= 0 && Math.hypot(tx - d.x, ty - d.y) < sz * 0.3) {
+                            d.wait = stab; U.restart(d.body, "mv-stab");
+                            const cell = d.tgt;
+                            setTimeout(() => { if (!mv.layer || d.dead) return; if (libTakeable(cell)) { const ch = g.letters[cell[0]][cell[1]]; bossWipe([[cell[0], cell[1], ""]]); mvFling(cell, ch, (Math.random() - 0.5) * 260, -180, (Math.random() - 0.5) * 520, 0.9, 760); FX.burst({ x: c.x, y: c.y, n: 10, colors: ["#fff3a0", "#cfd8e6"], shape: "spark", speed: [60, 240], gravity: 260, life: [0.2, 0.6], size: [2, 5] }); FX.shake(3, 120); mvBeep(700, 200, 0.1, 0.06, "square"); } }, 220);
+                            d.tgt = null;
+                        }
+                    } else if ((d.wait -= dt) <= 0) {
+                        const list = scopeAll().filter(([r, c]) => g.letters[r][c] && libTakeable([r, c]));
+                        if (list.length) d.tgt = list.sort((a, b) => Math.hypot(mvCenter(a).x - d.x, mvCenter(a).y - d.y) - Math.hypot(mvCenter(b).x - d.x, mvCenter(b).y - d.y))[0]; else d.wait = 1;
+                    }
+                    mvPut(d.body, d.x, d.y - sz * 0.35, sz * 1.25, 1.46, 0, 1); d.body.style.transform += ` scaleX(${d.face})`;
+                    d.body.classList.toggle("hurt", d.hurt > 0); d.body.classList.toggle("noshield", d.shield <= 0);
+                    d.body.dataset.shield = String(d.shield);
+                }
+                // the sword rides with the pointer once it is taken
+                if (sword.el && sword.held) { sword.swing = Math.max(0, sword.swing - dt); mvPut(sword.el, sword.x + sz * 0.1, sword.y - sz * 0.35, sz * 0.5, 3.2, 28 - (sword.swing > 0 ? 80 * (sword.swing / 0.25) : 0), 1); sword.el.style.pointerEvents = "none"; }
+                if (sword.el && sword.held && !took) { took = true; const el = document.getElementById("board"); const down = e => { if (sword.held) swing(e.clientX, e.clientY); }; window.addEventListener("pointerdown", down, true); sword.off = () => window.removeEventListener("pointerdown", down, true); if (el) el.classList.add("mv-nocursor"); }
+                // ten seconds after they dismount, sand falls and takes whatever is left
+                if (timeUp) {
+                    timeUp -= dt;
+                    const alive = guards.filter(d => !d.dead && d.state === "walk");
+                    if (timeUp <= 0 && alive.length && !sand) {
+                        sand = alive.map(d => { const col = mvSprite("mv-sandfall", "<i></i>"); col.style.pointerEvents = "none"; mvBox(col, d.x - sz * 0.7, 0, sz * 1.4, d.y + sz * 0.5); return { d, col }; });
+                        mvBeep(200, 80, 1, 0.07, "sawtooth"); floatText("The sands take what the sword missed", true);
+                        setTimeout(() => { for (const s of sand || []) { s.d.dead = true; if (s.d.body) { FX.burst({ x: s.d.x, y: s.d.y, n: 30, colors: ["#e6d3a0", "#c8a85a", "#f4f0e2"], shape: "circle", speed: [40, 240], gravity: 120, life: [0.6, 1.4], size: [3, 9] }); mvFade(s.d.body, 700); } mvFade(s.col, 900); } }, 1500);
+                    }
+                }
+                if (guards.every(d => d.dead) && clock > 4) return false;
+                return true;
+            },
+            clear() {
+                if (sword.off) sword.off();
+                const el = document.getElementById("board"); if (el) el.classList.remove("mv-nocursor");
+                for (const d of guards) { d.rider.remove(); if (d.body) mvFade(d.body, 800); }
+                if (sword.el) mvFade(sword.el, 700);
+                if (sand) for (const s of sand) mvFade(s.col, 700);
+            }
+        });
+    }
+
+    // ---- 9.4 Sandstorm
+    function mvSandstorm(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, every = (armor ? 2 : big ? 0.85 : 1.25) / (0.9 + k * 0.3), take = armor ? 1 : big ? 3 : 2;
+        const side = U.pick(["left", "right", "top", "bottom"]);
+        const cv = mvSprite("mv-sandstorm", "<canvas></canvas>"), canvas = cv.querySelector("canvas"), ctx = canvas.getContext("2d");
+        cv.style.pointerEvents = "none";
+        const grains = Array.from({ length: 260 }, () => ({ x: Math.random(), y: Math.random(), s: 0.8 + Math.random() * 2.2, l: 0.4 + Math.random() })), swirls = Array.from({ length: 10 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 1.8, p: Math.random() * 6 }));
+        let clock = 0, vis = 0, acc = every * 0.8, hint = false;
+        const inStorm = ([r, c]) => (side === "left" ? c < n / 2 : side === "right" ? c >= n / 2 : side === "top" ? r < n / 2 : r >= n / 2);
+        Sound.tone({ f: 120, f2: 70, d: 1.6, v: 0.05, type: "sawtooth", boss: true, filt: { f: 700 } });
+        mvRun(f, "sandstorm", {
+            update(dt) {
+                clock += dt; vis = Math.min(1, vis + dt / 2);
+                const z = libZone(), sz = z.width / n, dpr = Math.min(1.25, window.devicePixelRatio || 1);
+                const hw = side === "left" || side === "right" ? z.width / 2 : z.width, hh = side === "top" || side === "bottom" ? z.height / 2 : z.height;
+                const bx = side === "right" ? z.left + z.width / 2 : z.left, by = side === "bottom" ? z.top + z.height / 2 : z.top;
+                const pad = sz * 0.7, W0 = hw + pad * 2, H0 = hh + pad * 2, W = Math.round(W0 * dpr), H = Math.round(H0 * dpr);
+                if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+                mvBox(cv, bx - pad, by - pad, W0, H0);
+                if (!hint && clock > 1.2) { hint = true; floatText("A sandstorm is tearing letters out of half the board: finished words are safe", true); }
+                ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.scale(dpr, dpr);
+                const gust = 0.5 + 0.5 * Math.sin(clock * 0.9), wind = (side === "left" ? 1 : side === "right" ? -1 : 0) * (500 + gust * 500), windy = (side === "top" ? 1 : side === "bottom" ? -1 : 0) * (500 + gust * 500);
+                // the wall of dust: layered billows that roll
+                ctx.globalAlpha = vis;
+                for (const sw of swirls) {
+                    const x = ((sw.x + clock * 0.06 * (wind >= 0 ? 1 : -1) * (wind ? 1 : 0.2)) % 1.2 - 0.1) * W0, y = ((sw.y + clock * 0.05 * (windy >= 0 ? 1 : -1) * (windy ? 1 : 0.2) + Math.sin(clock * 0.7 + sw.p) * 0.04) % 1.2 - 0.1) * H0, r = sw.r * sz * 1.3;
+                    const gr = ctx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(206,160,88,.82)"); gr.addColorStop(0.6, "rgba(186,138,70,.5)"); gr.addColorStop(1, "rgba(186,138,70,0)");
+                    ctx.fillStyle = gr; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+                }
+                ctx.fillStyle = "rgba(196,148,78,.55)"; ctx.fillRect(pad, pad, hw, hh);
+                ctx.fillStyle = "rgba(240,214,150,.8)";
+                for (const gr of grains) {
+                    gr.x = (gr.x + (wind * gr.l * dt) / W0 + 1) % 1; gr.y = (gr.y + ((windy + 140) * gr.l * dt) / H0 + 1) % 1;
+                    ctx.globalAlpha = vis * (0.4 + gr.l * 0.4); ctx.fillRect(gr.x * W0, gr.y * H0, gr.s * 2.2, gr.s * 0.8);
+                }
+                ctx.globalAlpha = 1;
+                if ((acc -= dt) <= 0) {
+                    acc = every;
+                    const list = scopeAll().filter(c => inStorm(c) && g.letters[c[0]][c[1]] && libTakeable(c));
+                    const pick = some(list, take);
+                    if (pick.length) {
+                        const was = pick.map(([r, c]) => g.letters[r][c]); bossWipe(pick.map(([r, c]) => [r, c, ""]));
+                        pick.forEach(([r, c], i) => { const p = mvCenter([r, c]); mvFling([r, c], was[i], (wind || (Math.random() - 0.5) * 300) * 1.2, (windy || -120) * 1.1 - 60, 700 * (Math.random() < 0.5 ? -1 : 1), 1.2, 160); FX.burst({ x: p.x, y: p.y, n: 12, colors: ["#e6c47e", "#c8a85a", "#fff0b0"], shape: "circle", speed: [100, 340], gravity: 0, life: [0.4, 0.9], size: [2, 6] }); });
+                        mvBeep(240, 90, 0.35, 0.05, "sawtooth"); FX.shake(2, 100);
+                    }
+                }
+                return true;
+            },
+            clear() { mvFade(cv, 1600); }
+        });
+    }
+
+    // ---- 9.5 Scorpion Poison
+    function mvPoison(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, count = armor ? 2 : big ? 4 : 3, lasts = 15, kk = 0.9 + k * 0.3;
+        const cand = [...g.puzzle.across, ...g.puzzle.down].filter(e => Game.cellsOf(e).some(libTakeable)), words = [];
+        for (const e of some(cand, 12)) { if (words.length >= count) break; if (!words.some(w => w.e === e)) words.push({ e }); }
+        if (!words.length) { f.me.poison = 0; floatText("The scorpions find nothing to poison"); return; }
+        const sc = words.map((w, i) => Object.assign(w, { cells: Game.cellsOf(w.e), el: mvSprite("mv-scorp", SCORPION_ART), x: 0, y: 0, state: "walk", t: -i * 0.7, dead: false, poisoned: false, side: i % 2 ? 1 : -1, melt: 0 }));
+        const pois = new Map();
+        f.poison = pois;
+        const cv = mvSprite("mv-poison", "<canvas></canvas>"), canvas = cv.querySelector("canvas"), ctx = canvas.getContext("2d");
+        cv.style.pointerEvents = "none";
+        const bubbles = [];
+        sc.forEach(s => mvTap(s.el, () => { if (s.dead || s.state === "stung") return; s.dead = true; FX.burst({ x: s.x, y: s.y, n: 18, colors: ["#6fbf3a", "#c8f06a", "#2b2233"], shape: "circle", speed: [80, 300], gravity: 300, life: [0.4, 0.9], size: [3, 8] }); mvBeep(500, 120, 0.3, 0.07, "square"); mvFade(s.el, 300); floatText("Scorpion squashed", true); }));
+        let clock = 0, hint = false;
+        Sound.tone({ f: 130, f2: 90, d: 1, v: 0.04, type: "sawtooth", boss: true });
+        mvRun(f, "poison", {
+            typed(row, col, letter) {
+                const id = row + "," + col, p = pois.get(id);
+                if (!p || !letter || Game.isLocked(row, col)) return;
+                setTimeout(() => { if (!mv.layer || !pois.has(id) || Game.state.letters[row][col] !== letter || Game.isLocked(row, col)) return; bossWipe([[row, col, ""]]); const c = mvCenter([row, col]); FX.burst({ x: c.x, y: c.y, n: 10, colors: ["#6fbf3a", "#c8f06a"], shape: "circle", speed: [30, 140], gravity: 400, life: [0.4, 0.9], size: [3, 7] }); mvBeep(260, 120, 0.2, 0.05, "sine"); U.restart(Game.cellEl(row, col), "mv-melt"); }, 900);
+            },
+            update(dt) {
+                clock += dt;
+                const z = libZone(), sz = z.width / n, dpr = Math.min(1.25, window.devicePixelRatio || 1), W = Math.round(z.width * dpr), H = Math.round(z.height * dpr);
+                if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+                mvBox(cv, z.left, z.top, z.width, z.height);
+                if (!hint && clock > 1.2) { hint = true; floatText("Click each scorpion before it stings: poisoned words melt every letter", true); }
+                for (const s of sc) {
+                    if (s.dead) continue;
+                    const first = mvCenter(s.cells[0]), last = mvCenter(s.cells[s.cells.length - 1]), mid = { x: (first.x + last.x) / 2, y: (first.y + last.y) / 2 };
+                    if (s.state === "walk") {
+                        s.t += dt;
+                        if (s.t < 0) { s.el.style.opacity = "0"; continue; }
+                        s.el.style.opacity = "1";
+                        const q = Math.min(1, s.t / (2.6 / kk)), e = q * q * (3 - 2 * q), sx = s.side > 0 ? z.right + sz * 2 : z.left - sz * 2, sy = z.bottom + sz * 1.4;
+                        s.x = sx + (mid.x - sx) * e; s.y = sy + (mid.y - sy) * e;
+                        const ang = Math.atan2(mid.y - sy, mid.x - sx) * 180 / Math.PI + 90;
+                        mvPut(s.el, s.x, s.y, sz * 1.1, 1.25, ang, 1);
+                        if (q >= 1) { s.state = "sting"; s.t = 0; }
+                    } else if (s.state === "sting") {
+                        s.t += dt; mvPut(s.el, s.x, s.y, sz * 1.1, 1.25, 180 + (s.t < 0.5 ? 0 : 0), 1 + Math.sin(Math.min(1, s.t / 0.5) * Math.PI) * 0.2);
+                        if (s.t >= 0.55) {
+                            s.state = "stung"; s.poisoned = true;
+                            for (const c of s.cells) if (!Game.isLocked(c[0], c[1])) pois.set(mvId(c), { t: lasts, s });
+                            const live = s.cells.filter(c => libTakeable(c));
+                            FX.burst({ x: mid.x, y: mid.y, n: 28, colors: ["#6fbf3a", "#c8f06a", "#3a8a22"], shape: "circle", speed: [60, 260], gravity: 120, life: [0.5, 1.2], size: [3, 9] });
+                            FX.ring({ x: mid.x, y: mid.y, color: "#8adf4a", r0: sz * 0.3, r1: sz * 2, dur: 0.6, width: 5 }); mvBeep(300, 150, 0.4, 0.07, "sawtooth");
+                            s.melt = 0; s.meltList = live;
+                            mvFade(s.el, 700);
+                        }
+                    } else if (s.state === "stung") {
+                        // the letters already in the word melt away one after another
+                        if (s.meltList && s.meltList.length) {
+                            s.melt += dt;
+                            if (s.melt >= 0.55) { s.melt = 0; const c = s.meltList.shift(); if (c && g.letters[c[0]][c[1]] && libTakeable(c)) { const ch = g.letters[c[0]][c[1]]; bossWipe([[c[0], c[1], ""]]); const p = mvCenter(c); mvFling(c, ch, (Math.random() - 0.5) * 80, 60, (Math.random() - 0.5) * 200, 0.7, 500); FX.burst({ x: p.x, y: p.y, n: 12, colors: ["#6fbf3a", "#c8f06a"], shape: "circle", speed: [30, 150], gravity: 420, life: [0.5, 1], size: [3, 8] }); U.restart(Game.cellEl(c[0], c[1]), "mv-melt"); mvBeep(280, 100, 0.22, 0.05, "sine"); } }
+                        }
+                    }
+                }
+                // the poison: green pools on every poisoned square, bubbling
+                ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.scale(dpr, dpr);
+                for (const [id, p] of pois) {
+                    p.t -= dt;
+                    if (p.t <= 0) { pois.delete(id); continue; }
+                    const [r, c] = id.split(",").map(Number), x = c * sz, y = r * sz, a = Math.min(1, p.t / 1.2, (lasts - p.t) / 0.8 + 0.05), pulse = 0.5 + 0.5 * Math.sin(clock * 4 + r * 1.7 + c);
+                    const gr = ctx.createLinearGradient(x, y, x, y + sz); gr.addColorStop(0, "rgba(120,210,60," + (0.2 * a).toFixed(2) + ")"); gr.addColorStop(1, "rgba(60,150,30," + (0.52 * a).toFixed(2) + ")");
+                    ctx.fillStyle = gr; ctx.fillRect(x + 2, y + 2, sz - 4, sz - 4);
+                    ctx.strokeStyle = "rgba(190,255,120," + (0.55 * a).toFixed(2) + ")"; ctx.lineWidth = 2 + pulse; ctx.strokeRect(x + 3, y + 3, sz - 6, sz - 6);
+                    if (Math.random() < dt * 4) bubbles.push({ x: x + 6 + Math.random() * (sz - 12), y: y + sz - 6, r: 2 + Math.random() * 5, vy: 18 + Math.random() * 30, t: 0, life: 0.9 + Math.random() * 0.8 });
+                }
+                for (let i = bubbles.length - 1; i >= 0; i--) {
+                    const b = bubbles[i]; b.t += dt; b.y -= b.vy * dt; b.x += Math.sin(b.t * 6 + i) * 8 * dt;
+                    if (b.t > b.life) { ctx.strokeStyle = "rgba(220,255,160,.8)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 1.5, 0, Math.PI * 2); ctx.stroke(); bubbles.splice(i, 1); continue; }
+                    const a = 1 - b.t / b.life; ctx.fillStyle = "rgba(170,240,100," + (0.45 * a).toFixed(2) + ")"; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = "rgba(230,255,190," + (0.8 * a).toFixed(2) + ")"; ctx.lineWidth = 1.2; ctx.stroke();
+                    ctx.fillStyle = "rgba(255,255,255," + (0.7 * a).toFixed(2) + ")"; ctx.beginPath(); ctx.arc(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.3, 0, Math.PI * 2); ctx.fill();
+                }
+                if (bubbles.length > 160) bubbles.length = 160;
+                return pois.size > 0 || sc.some(s => !s.dead && s.state !== "stung");
+            },
+            clear() { f.poison = null; mvFade(cv, 1000); for (const s of sc) mvFade(s.el, 600); }
         });
     }
     const DRIFT_ART = `<svg viewBox="0 0 60 200" preserveAspectRatio="none" aria-hidden="true"><path d="M30 2 C46 2 52 22 56 50 L58 198 H2 L4 50 C8 22 14 2 30 2 Z" fill="#f2f8ff" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M14 40 Q24 30 34 42 M10 90 Q26 78 46 92 M12 140 Q28 128 48 142" fill="none" stroke="#bcd4ee" stroke-width="3" stroke-linecap="round"/></svg>`;
@@ -10727,15 +12732,30 @@ export function startCampaign() {
         };
         const board = document.getElementById("board");
         board.addEventListener("pointerdown", down, true);
+        const layers = [...board.querySelectorAll(":scope > svg.deco-layer")], decoOf = new Map(), split = Math.ceil(h) / n * 100;
+        plates.forEach(p => decoOf.set(p, []));
+        const cut = i => `clip-path: inset(${i >= 2 ? split : 0}% ${i % 2 ? 0 : 100 - split}% ${i < 2 ? 100 - split : 0}% ${i % 2 ? split : 0}%);`;
+        layers.forEach(layer => {
+            plates.forEach((p, i) => {
+                const clone = svgEl("svg");
+                clone.setAttribute("class", layer.getAttribute("class") + " mv-decoclone"); clone.setAttribute("viewBox", layer.getAttribute("viewBox")); clone.setAttribute("preserveAspectRatio", "none");
+                clone.setAttribute("style", cut(i)); clone.innerHTML = layer.innerHTML;
+                layer.parentNode.insertBefore(clone, layer.nextSibling);
+                decoOf.get(p).push({ clone, layer, i, sig: layer.innerHTML.length });
+            });
+            layer.style.visibility = "hidden";
+        });
+        let decoSync = 0;
         window.addEventListener("pointerup", up);
         Sound.tone({ f: 200, f2: 50, d: 0.7, v: 0.08, type: "sawtooth", boss: true });
         const put = p => {
             const s = p.ox.toFixed(1) + "px " + p.oy.toFixed(1) + "px";
-            if (s !== p.last) { p.last = s; for (const cl of p.cells) cl.style.translate = s; }
+            if (s !== p.last) { p.last = s; for (const cl of p.cells) cl.style.translate = s; for (const d of decoOf.get(p)) d.clone.setAttribute("style", cut(d.i) + "translate:" + s + ";"); }
         };
         mvRun(f, "plates", {
             onMove(x, y) { if (grab.p && mv.ptr.down) { grab.p.ox = grab.ox + (x - grab.x); grab.p.oy = grab.oy + (y - grab.y); } },
             update(dt) {
+                if ((decoSync -= dt) <= 0) { decoSync = 0.3; for (const list of decoOf.values()) for (const d of list) { const sig = d.layer.innerHTML.length; if (sig !== d.sig) { d.sig = sig; d.clone.innerHTML = d.layer.innerHTML; } } }
                 for (const p of plates) {
                     if (p.fused) { put(p); continue; }
                     if (grab.p !== p) { p.ox = Math.max(-64, Math.min(64, p.ox + p.dx * speed * dt)); p.oy = Math.max(-64, Math.min(64, p.oy + p.dy * speed * dt)); }
@@ -10743,7 +12763,7 @@ export function startCampaign() {
                 }
                 return true;
             },
-            clear() { board.removeEventListener("pointerdown", down, true); window.removeEventListener("pointerup", up); for (const p of plates) for (const cl of p.cells) cl.style.translate = ""; }
+            clear() { board.removeEventListener("pointerdown", down, true); window.removeEventListener("pointerup", up); for (const p of plates) for (const cl of p.cells) cl.style.translate = ""; for (const list of decoOf.values()) for (const d of list) d.clone.remove(); for (const layer of layers) layer.style.visibility = ""; }
         });
     }
 
@@ -10901,6 +12921,8 @@ export function startCampaign() {
     function letterBlocked(letter) {
         const f = fight, g = Game.state, now = performance.now(), here = g.row + "," + g.col;
         if (f.me.freeze > 0) return "freeze";
+        if (f.lanes && f.lanes.has(here)) { f.blownLetter = letter; return "blown"; }
+        if (f.carto && f.carto.has(here)) return "sealed";
         { const bz = bzBlock(); if (bz) return bz; }
         if (f.ult && f.ult.blocks(g.row, g.col)) return "page";
         if (f.me.decree > 0 && f.decree === letter) return "decree";
@@ -10929,6 +12951,8 @@ export function startCampaign() {
         if (f.creases && f.folds && f.folds.has(here)) return "folded";
         if (f.hedge && f.hedge.has(here)) return "hedge";
         if (f.roses && f.roses.has(here)) return "rosed";
+        if (f.coat && f.coat.has(here)) return "coated";
+        if (f.piles && f.piles.has(here)) return "piled";
         if (f.flies && !f.flies.lit(g.row, g.col)) return "unlit";
         if (f.vined && f.vined.has(here)) return "vined";
         if (f.honey && f.honey.has(here)) { mvStruggle(here); return "honey"; }
@@ -10974,6 +12998,10 @@ export function startCampaign() {
         if (why === "folded") floatText("Creased shut: drag along the crease to flatten it", false);
         if (why === "hedge") floatText("Thorns! Click them to prune the hedge", false);
         if (why === "unlit") floatText("Too dark there: stay near a firefly", false);
+        if (why === "blown") mvBlow(fight.blownLetter);
+        if (why === "sealed") floatText("The cartouche seals this word: finish a crossing word through it", false);
+        if (why === "piled") floatText("Snow is piled there: click it to dig it out", false);
+        if (why === "coated") floatText("Honey holds that square: wait for it to set or send the bear away", false);
         if (why === "rosed") floatText("A rose is open there: click it to pluck it", false);
         if (why === "vined") floatText("The vine has this square: click its head to cut it", false);
         if (why === "goo") floatText("Goo! Rub the splat off with the pointer", false);
