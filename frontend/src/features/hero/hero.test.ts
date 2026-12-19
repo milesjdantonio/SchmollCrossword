@@ -36,7 +36,7 @@ beforeEach(() => {
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.innerHTML = ""; });
 
-const KEYS = ["body", "eyes", "mouth", "face", "top", "outfit", "item"] as const;
+const KEYS = ["body", "eyes", "mouth", "face", "top", "outfit", "item", "shirt", "pants"] as const;
 /** How many choices a part has: the first number fix() turns back into the default. */
 function count(api: Api, key: (typeof KEYS)[number]) {
   const fallback = api.fix({})[key];
@@ -93,6 +93,22 @@ describe("the hero", () => {
     }
   });
 
+  it("gives a plush for every boss: Chompy for Poseidon, and keeps each locked until its boss is beaten", async () => {
+    const made = await loadNew();
+    expect(made.giftNames("atlantis")).toEqual(["Coral Crown", "Pearl Necklace", "Conch Shell", "Chompy"]);
+    for (const w of made.GIFT_WORLDS) expect(made.giftNames(w)).toHaveLength(4);
+    expect(new Set(made.GIFT_WORLDS.map(w => made.giftNames(w)![3])).size).toBe(made.GIFT_WORLDS.length);
+    vi.spyOn(Math, "random").mockImplementation(seeded());
+    for (let i = 0; i < 300; i++) expect(made.random("Pat", ["paper"]).body).toBeLessThan(14);
+    const seen = new Set(Array.from({ length: 400 }, () => made.random("Pat", ["atlantis"]).body));
+    expect(seen.has(12)).toBe(true);
+    expect([...seen].every(b => b <= 12)).toBe(true);
+    // the wardrobe is only drawn on a plush
+    const plain = (look: object) => made.inner(look, { still: true }).replace(/hero\d+/g, "hero");
+    expect(plain({ body: 0, shirt: 1, pants: 1 })).toBe(plain({ body: 0 }));
+    expect(made.inner({ body: 12, shirt: 1, pants: 1 })).toContain("clip-path");
+  });
+
   async function edit(api: Api, options: Parameters<Api["maker"]>[0]) {
     log = [];
     document.body.innerHTML = "";
@@ -105,7 +121,7 @@ describe("the hero", () => {
     const press = (label: string) => { document.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)?.click(); shot(); };
     const button = (text: string) => [...document.querySelectorAll<HTMLButtonElement>(".hm-actions button")].find(b => b.textContent === text);
     shot();
-    for (const part of ["Body", "Eyes", "Mouth", "Face", "Hair and Hats", "Outfit", "Holding"]) {
+    for (const part of ["Body", "Eyes", "Mouth", "Face", "Hair and Hats", "Outfit", "Holding", "Shirt", "Pants"]) {
       press("Next " + part);
       press("Previous " + part);
       press("Previous " + part);
@@ -140,6 +156,8 @@ describe("the hero", () => {
       { first: true, beaten: [] },
       { look: { name: "Pat", body: 6, top: 0, outfit: 0 }, beaten: ["paper", "garden", "squirrel"] },
       { look: { name: "Pat", color: "#7fd1ff" }, beaten: [...hero.GIFT_WORLDS] },
+      { look: { name: "Chompy", body: 12, shirt: 1, pants: 2 }, beaten: [...hero.GIFT_WORLDS] },
+      { look: { name: "Pat", body: 20, shirt: 5, pants: 0 }, beaten: ["paper", "atlantis"] },
     ];
     for (const options of cases) {
       const old = await edit(loadOld(), options);
