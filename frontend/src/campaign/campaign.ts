@@ -514,7 +514,9 @@ export function startCampaign() {
             stopsEl.append(U.el("i", { class: `ws-pad ${state}${boss ? " boss" : ""}${isNext ? " next" : ""}${l === data.sel ? " sel" : ""}`, style: { "--x": x + "%", "--y": y + "%" }, "data-level": l }));
             if (abilityPrize(si, l)) disc.append(U.el("span", { class: "ws-prize", title: `${rec ? "Unlocked" : "Unlocks"}: ${abilityPrize(si, l).name}` }, icon("bolt")));
             const tag = U.el("span", { class: "ws-tag" }, U.el("b", { text: name }));
-            tag.append(rec ? starRow(rec.stars) : U.el("small", { text: isNext ? "Next" : boss ? "Boss" : label(s.levels[l - 1], sizeOf(s, l)) }));
+            const sv = boss && isOpen && !rec ? bossSave(si) : null;
+            if (sv) { stop.classList.add("saved"); disc.append(U.el("span", { class: "ws-save", title: `Saved at Phase ${sv.phase} of ${sv.n}` }, U.el("b", { text: "P" + sv.phase }))); }
+            tag.append(rec ? starRow(rec.stars) : sv ? U.el("small", { class: "ws-saved", text: `Phase ${sv.phase} of ${sv.n} Saved` }) : U.el("small", { text: isNext ? "Next" : boss ? "Boss" : label(s.levels[l - 1], sizeOf(s, l)) }));
             stop.append(disc, tag);
             stopsEl.append(stop);
         });
@@ -526,6 +528,8 @@ export function startCampaign() {
         medal.replaceChildren(icon("star"), U.el("b", { text: String(got) }), U.el("span", { text: ` / ${all}` }));
         if (got >= all || cleared(si, 5)) medal.append(U.el("em", { text: got >= all ? "World Mastered" : sealText(s.world) }));
         $("#cm-sky").append(medal);
+        const chip = resumeChip();
+        if (chip) $("#cm-sky").append(chip);
         // a locked world: what opens it
         const lockedNote = $("#cm-locked");
         lockedNote.hidden = open;
@@ -971,7 +975,7 @@ export function startCampaign() {
         if (prize) body.append(U.el("p", { class: "eb-small sec-abil" }, icon("bolt"), U.el("span", { text: rec ? `You unlocked ${prize.name} here.` : `Clear it to unlock ${prize.name}.` })));
         if (rec) body.append(U.el("p", { class: "eb-small sec-stats" }, icon("check"), U.el("span", { text: `Best: ${U.fmtTime(rec.seconds || 0)}` })));
         if (boss && !rec && Hero.giftNames && Hero.giftNames(s.world)) body.append(U.el("p", { class: "eb-small sec-abil" }, icon("hero"), U.el("span", { text: `Win for your hero: ${Hero.giftNames(s.world).join(", ")}.` })));
-        if (boss && open && !map[si].secret) body.append(checkpointPanel(s.world, si, l));
+        if (boss && open) body.append(checkpointPanel(s.world, si, l));
         // the companion's note in the margin
         const line = typeof Companions !== "undefined" && (boss ? Companions.boss(s.world, "before") : Companions.level(s.world, l));
         if (w.mascot && line) body.append(U.el("figure", { class: "dk-note" }, portrait(s.world), U.el("figcaption", {}, U.el("b", { text: w.mascot.name }), U.el("q", { text: line }))));
@@ -982,8 +986,9 @@ export function startCampaign() {
         const foot = U.el("div", { class: "ws-p-go" });
         if (boss && open) foot.append(loadoutBox(s.world, drawPage));
         const why = !open ? (!sectionOpen(si) ? `Beat ${bossOf(map[si - 1].world).name} First` : `Clear Level ${prevLevel(si, l)} First`) : "";
-        foot.append(U.el("button", { type: "button", class: "ws-play", disabled: !open, onclick: () => dive(l) },
-            icon(open ? "play" : "lock"), U.el("span", { text: !open ? why : boss ? (rec ? "Fight Again" : "Fight") : rec ? "Play Again" : "Play" })));
+        const sv = boss && open ? bossSave(si) : null;
+        foot.append(U.el("button", { type: "button", class: "ws-play" + (sv ? " resume" : ""), disabled: !open, onclick: () => dive(l) },
+            icon(open ? "play" : "lock"), U.el("span", { text: !open ? why : sv ? `Resume Phase ${sv.phase}` : boss ? (rec ? "Fight Again" : "Fight") : rec ? "Play Again" : "Play" })));
         foot.append(U.el("div", { class: "ws-p-links" },
             U.el("button", { type: "button", class: "ws-link", text: "Shop", onclick: () => openBook("shop", { shopTab: boss ? "abilities" : "items" }) }),
             boss ? U.el("button", { type: "button", class: "ws-link", text: "How It Works", onclick: () => HowTo.open("boss") }) : U.el("button", { type: "button", class: "ws-link", text: "Skills", onclick: () => openBook("skills") })));
@@ -991,23 +996,53 @@ export function startCampaign() {
         pageEl.classList.toggle("is-boss", boss);
         body.scrollTop = keepTop;
     }
+    // What a boss's checkpoint says (Standard): the phase it saved at, how many phases it has, the words kept, and when
+    function bossSave(si) {
+        const s = map && map[si];
+        if (!s || !savesPhases(modeNow())) return null;
+        const cp: any = checkpointOf(keyOf(s.world, 5));
+        const n = 1 + laterPhases(s).length;
+        if (!cp || cp.phase < 2 || cp.phase > n) return null;
+        return { cp, n, phase: cp.phase as number, kept: (cp.words || []).length as number, at: (cp.at || 0) as number };
+    }
+    const savedAgo = at => {
+        if (!at) return "";
+        const m = Math.max(0, Math.round((Date.now() - at) / 60000));
+        return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} d ago`;
+    };
+    // on the island, a chip for the boss you left mid-fight in another world: one tap goes back to it
+    function resumeChip() {
+        let best: any = null;
+        map.forEach((s, si) => { const sv = bossSave(si); if (sv && si !== data.section && (!best || sv.at > best.sv.at)) best = { si, sv }; });
+        if (!best) return null;
+        const b = bossOf(map[best.si].world), ago = savedAgo(best.sv.at);
+        return U.el("button", { type: "button", class: "cm-resume", onclick: () => go(best.si, 5), "aria-label": `${b.name}: saved at Phase ${best.sv.phase} of ${best.sv.n}. Go back to the fight.` },
+            U.el("span", { class: "cr-flag", text: "P" + best.sv.phase }),
+            U.el("span", { class: "cr-text" }, U.el("b", { text: `${b.name}: Phase ${best.sv.phase} of ${best.sv.n} Saved` }), U.el("small", { text: (ago ? `Saved ${ago} · ` : "") + "Tap to Return" })));
+    }
     // A boss's checkpoint, on its sheet (Standard): each phase as a dot, what's kept, and buttons to carry on from it or start
     // over. Hardcore has no saves, and says so.
     function checkpointPanel(world, si, level) {
         const n = 1 + laterPhases(map[si]).length;
         if (!savesPhases(modeNow())) return U.el("p", { class: "eb-small cp-none" }, icon("lock"), U.el("span", { text: "Hardcore: no saves. A lost fight starts over at Phase 1." }));
-        const cp = checkpointOf(keyOf(world, 5)), line = checkpointLine(cp, n);
-        const pips = U.el("ol", { class: "cp-pips", "aria-label": "Phases" }, ...Array.from({ length: n }, (_, i) => {
+        const sv = bossSave(si), cp = sv ? sv.cp : null, line = checkpointLine(cp, n);
+        const pips = U.el("ol", { class: "cp-pips", "aria-label": "Phases", style: { "--n": n } }, ...Array.from({ length: n }, (_, i) => {
             const k = i + 1, state = cp ? (k < cp.phase ? "done" : k === cp.phase ? "now" : "next") : "next";
-            return U.el("li", { class: "cp-pip " + state }, U.el("b", { text: String(k) }), U.el("small", { text: state === "done" ? "Beaten" : state === "now" ? "Saved" : "To Come" }));
+            return U.el("li", { class: "cp-pip " + state }, U.el("b", { text: state === "done" ? "✓" : String(k) }), U.el("small", { text: state === "done" ? "Beaten" : state === "now" ? "Saved Here" : "To Come" }));
         }));
+        const ago = sv ? savedAgo(sv.at) : "";
+        const says = U.el("div", { class: "cp-says" },
+            U.el("h3", { class: "cp-title", text: line ? `Saved at Phase ${cp.phase} of ${n}` : "No Checkpoint Yet" }),
+            U.el("p", { class: "cp-sub", text: line ? [line.sub, ago ? `saved ${ago}` : "", `${bossOf(world).name} is waiting`].filter(Boolean).join(" · ") : n > 1 ? "Lose a fight in Phase 2 or later and it saves here." : "This boss has one phase, so there is nothing to save." }));
         const panel = U.el("section", { class: "cp-panel" + (cp ? " has" : ""), "aria-label": "Checkpoint" },
-            U.el("h3", { class: "cp-title" }, icon("spark"), U.el("span", { text: line ? line.title : "No Checkpoint Yet" })),
-            n > 1 ? pips : null,
-            U.el("p", { class: "cp-sub", text: line ? line.sub : n > 1 ? "Lose a fight in Phase 2 or later and it saves here." : "This boss has one phase, so there is nothing to save." }));
+            U.el("div", { class: "cp-head" }, cp ? U.el("div", { class: "cp-medal", "aria-hidden": "true" }, U.el("small", { text: "Phase" }), U.el("b", { text: String(cp.phase) }), U.el("small", { text: `of ${n}` })) : icon("spark"), says),
+            n > 1 ? pips : null);
         if (cp) panel.append(U.el("div", { class: "cp-actions" },
-            U.el("button", { type: "button", class: "btn primary", text: "Restart From Checkpoint", onclick: () => dive(level) }),
-            U.el("button", { type: "button", class: "btn ghost", text: "Start Over", onclick: () => { delete checkpoints()[keyOf(world, 5)]; save(); drawPage(); } })));
+            U.el("button", { type: "button", class: "btn primary", text: `Resume Phase ${cp.phase}`, onclick: () => dive(level) }),
+            U.el("button", { type: "button", class: "btn ghost", text: "Start Over", onclick: async () => {
+                if (!(await U.ask({ title: "Start Over?", text: `${bossOf(world).name} goes back to Phase 1 and your saved Phase ${cp.phase} is lost.`, yes: "Start Over", no: "Keep It" }))) return;
+                delete checkpoints()[keyOf(world, 5)]; save(); drawPage(); drawStage();
+            } })));
         return panel;
     }
     // pick a stop of the world on stage; picking the one that's already open plays it
@@ -2804,7 +2839,7 @@ export function startCampaign() {
         if (!f || f.over || !savesPhases(modeNow()) || !Game.state.puzzle) return;
         const cp = restartAfter({ key: f.key, phase: f.phase, phases: f.phases, special: !!special(), credited: f.credited }, Game.state.puzzle.seed);
         if (!cp) return;
-        checkpoints()[f.key] = cp;
+        checkpoints()[f.key] = Object.assign(cp, { at: Date.now() });
         save();
     }
     async function resumePhase(f, pre) {
@@ -4190,7 +4225,7 @@ export function startCampaign() {
         const id = r + "," + c, puff = (el, looks) => el && Powers.aura(el, looks, "pop", 6, 600);
         let hit = false;
         if (r >= 0) {
-            if (f.nuts && f.nuts.some(n => n.r === r && n.c === c)) { f.nuts = f.nuts.filter(n => n.r !== r || n.c !== c); puff(cellEl, ["🌰", "✨"]); Sound.tone({ f: 500 + (6 - f.nuts.length) * 90, f2: 900, d: 0.09, v: 0.07, type: "triangle", boss: true }); if (!f.nuts.length) { f.me.cluster = 0; bossStun(2); floatText("All defused! The squirrel is stumped"); } hit = true; }
+            if (f.nuts && f.nuts.some(n => n.r === r && n.c === c && !(n.wait > 0))) { f.nuts = f.nuts.filter(n => n.r !== r || n.c !== c); puff(cellEl, ["🌰", "✨"]); Sound.tone({ f: 500 + (6 - f.nuts.length) * 90, f2: 900, d: 0.09, v: 0.07, type: "triangle", boss: true }); if (!f.nuts.length) { f.me.cluster = 0; bossStun(2); floatText("All defused! The squirrel is stumped"); } hit = true; }
             if (f.fire && f.fire.has(id)) { f.fire.delete(id); puff(cellEl, ["💨"]); hit = true; }
             if (f.eggs && f.eggs.has(id)) { const egg = f.eggs.get(id); if (--egg.hits <= 0) { f.eggs.delete(id); puff(cellEl, ["💥"]); floatText("Egg cracked!"); } else { U.restart(cellEl, "shake"); Sound.tone({ f: 240 - egg.hits * 30, d: 0.08, v: 0.1, type: "sine", boss: true }); } hit = true; }
             if (f.lings && f.lings.some(l => l.r === r && l.c === c)) { f.lings = f.lings.filter(l => l.r !== r || l.c !== c); puff(cellEl, ["💥", "🔥"]); floatText("Squashed!"); hit = true; }
@@ -4655,7 +4690,7 @@ export function startCampaign() {
                 f.me.scripture = dur;
                 break;
             }
-            case "tithe": f.me.tithe = dur; f.titheN = 0; break;
+            case "tithe": f.me.tithe = dur; f.titheN = 0; floatText("Every third right letter you type goes to the angel: finish 2 words to end it", false); break;
             case "lance": {                                                      // Seraph's Lance: a whole column (finished words hold with Frost Armor)
                 const cols = (f.lanceCols && f.lanceCols.length ? f.lanceCols : lanceCols(3)).slice(0, armor ? 2 : 3), keep = armor ? safeCells() : new Set<any>();
                 f.lanceHit = cols[0]; f.lanceHits = cols;
@@ -4726,8 +4761,9 @@ export function startCampaign() {
                 for (const p of spots) if (picks.length < count && !near(p)) picks.push(p);
                 for (const p of spots) if (picks.length < count && !picks.includes(p)) picks.push(p);
                 const fuse = 4.5 * (armor ? 1.4 : 1);
-                f.nuts = picks.map(([r, c], i) => ({ r, c, t: fuse + i * 0.75, fuse: fuse + i * 0.75 }));
-                f.me.cluster = fuse + count * 0.75 + 0.3;
+                f.nuts = picks.map(([r, c], i) => ({ r, c, t: fuse + i * 0.75, fuse: fuse + i * 0.75, wait: ACORN_FALL + 0.12 + i * 0.07 + ACORN_FLY }));
+                f.me.cluster = ACORN_FALL + ACORN_FLY + 0.6 + fuse + count * 0.75 + 0.3;
+                mvAcornBomb(f, picks);
                 break;
             }
             case "thieves": f.me.thieves = dur; setTimeout(() => sendBirds(f, SQUIRREL), U.motion() === "still" ? 0 : 900); break;   // Thieving Squirrels
@@ -5394,7 +5430,7 @@ export function startCampaign() {
             fxSet(cell, "egg", !!f && m.eggs > 0 && !!f.eggs && f.eggs.has(id));
             fxSet(cell, "cracked", !!f && !!f.eggs && f.eggs.has(id) && f.eggs.get(id).hits < 3);
             fxSet(cell, "wyrmling", lings.has(id));
-            const nut = !!f && m.cluster > 0 && f.nuts && f.nuts.find(n => n.r === r && n.c === c);
+            const nut = !!f && m.cluster > 0 && f.nuts && f.nuts.find(n => n.r === r && n.c === c && !(n.wait > 0));
             if (nut && !cell.classList.contains("cluster-nut")) cell.style.setProperty("--fuse", nut.t.toFixed(2) + "s");
             fxSet(cell, "cluster-nut", !!nut);
             const rooted = !!f && m.rootbind > 0 && !!f.rootWord ? Game.cellsOf(f.rootWord).findIndex(([r2, c2]) => r2 === r && c2 === c) : -1;
@@ -5478,6 +5514,7 @@ export function startCampaign() {
         } else f.fire = null;
         if (f.me.cluster > 0 && f.nuts) {                                    // Acorn Bomb: a fuse runs out, a 3×3 goes
             for (const nut of [...f.nuts]) {
+                if (nut.wait > 0) { nut.wait -= dt; continue; }
                 if ((nut.t -= dt) > 0) continue;
                 f.nuts = f.nuts.filter(n => n !== nut);
                 const cell = Game.cellEl(nut.r, nut.c);
@@ -13314,8 +13351,41 @@ export function startCampaign() {
     //   Dragon Brood  red hatchlings fly over the board breathing fire on letters: click each one to cool it for good
     //   Dragon Fire   the Wyrm roars and calls great dragons that sweep the board with fire and fireballs
     const FLAME_ART = `<svg viewBox="0 0 60 80" aria-hidden="true"><defs><radialGradient id="mvfg" cx="50%" cy="90%" r="80%"><stop offset="0" stop-color="#fff6b0"/><stop offset=".5" stop-color="#ffb02e"/><stop offset="1" stop-color="#ff4a14"/></radialGradient></defs><g class="fl-a"><path d="M30 2 C40 22 56 34 52 54 C50 70 40 78 30 78 C20 78 10 70 8 54 C4 36 20 26 30 2 Z" fill="#e8300e" stroke="#7a1608" stroke-width="2.5" stroke-linejoin="round"/></g><g class="fl-b"><path d="M30 18 C37 32 47 42 44 56 C42 68 36 74 30 74 C24 74 18 68 16 56 C14 44 24 34 30 18 Z" fill="url(#mvfg)"/></g><g class="fl-c"><path d="M30 40 C35 48 39 54 37 62 C36 69 33 72 30 72 C27 72 24 69 23 62 C21 54 26 48 30 40 Z" fill="#fff6b0"/></g></svg>`;
-    const BROOD_ART = `<svg viewBox="0 0 100 84" aria-hidden="true"><g class="dr-wing"><path d="M44 36 C30 12 10 6 2 8 C8 18 6 30 14 40 C22 36 34 38 44 44 Z" fill="#a3281c" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M44 36 C34 26 22 20 10 14 M44 38 C34 32 26 30 16 32" stroke="#2b2233" stroke-width="2.4" fill="none" stroke-linecap="round"/></g><path d="M20 62 C8 62 4 74 12 80 C18 78 22 72 26 68 Z" fill="#d6401f" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="46" cy="56" rx="26" ry="20" fill="#e24a24" stroke="#2b2233" stroke-width="4"/><ellipse cx="48" cy="64" rx="15" ry="11" fill="#ffd89a" stroke="#2b2233" stroke-width="2.5"/><path d="M62 44 C70 34 78 32 84 36 C90 38 94 44 92 50 C88 56 78 56 70 54 Z" fill="#ef5a2a" stroke="#2b2233" stroke-width="4" stroke-linejoin="round"/><path d="M70 54 C78 58 88 58 92 52" fill="none" stroke="#2b2233" stroke-width="2.6"/><circle cx="78" cy="42" r="4.2" fill="#fff6b0" stroke="#2b2233" stroke-width="2"/><circle cx="79" cy="42" r="1.8" fill="#2b2233"/><path d="M70 36 L66 26 L76 33 Z M80 33 L82 24 L88 34 Z" fill="#ffd23f" stroke="#2b2233" stroke-width="2.4" stroke-linejoin="round"/><circle cx="90" cy="46" r="1.5" fill="#2b2233"/><path d="M34 74 L32 82 M56 74 L58 82" stroke="#2b2233" stroke-width="5" stroke-linecap="round"/></svg>`;
-    const DRAGON_ART = `<svg viewBox="0 0 360 190" aria-hidden="true"><g class="dr-tail"><path d="M118 112 C86 112 60 128 36 150 C24 160 12 160 6 150 C16 150 22 144 28 136 C52 112 84 96 120 96 Z" fill="#b3321c" stroke="#2b2233" stroke-width="5" stroke-linejoin="round"/><path d="M6 150 L-4 138 L16 142 Z" fill="#ffd23f" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/></g><g class="dr-wingb"><path d="M150 84 C130 40 96 16 56 14 C70 34 66 56 82 74 C106 70 132 82 150 98 Z" fill="#7a1c14" stroke="#2b2233" stroke-width="5" stroke-linejoin="round"/><path d="M150 84 C122 62 92 40 62 24 M150 90 C124 78 100 66 80 68" stroke="#2b2233" stroke-width="3.5" fill="none" stroke-linecap="round"/></g><path d="M134 122 C122 140 126 164 142 172 L156 170 C150 160 152 148 160 138 Z M206 122 C198 142 204 164 220 170 L232 166 C228 156 228 146 232 136 Z" fill="#9a2a18" stroke="#2b2233" stroke-width="5" stroke-linejoin="round"/><path d="M110 104 C112 78 150 70 190 74 C226 78 252 90 266 78 C282 66 276 40 286 24 C292 14 308 12 322 18 C338 26 350 40 346 54 C342 64 330 70 316 68 L296 64 C292 80 276 104 244 118 C206 134 150 134 120 124 C112 120 110 112 110 104 Z" fill="#c2371f" stroke="#2b2233" stroke-width="6" stroke-linejoin="round"/><path d="M130 118 C170 134 222 130 258 112 C268 106 276 96 280 86 C270 96 240 108 204 112 C170 116 146 112 130 104 Z" fill="#ffd89a" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M296 66 C318 74 340 72 348 58 C348 66 340 74 324 76 C312 78 300 76 294 72 Z" fill="#7a1c14" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M298 30 L290 8 L310 24 Z M316 22 L318 2 L332 22 Z" fill="#ffd23f" stroke="#2b2233" stroke-width="4" stroke-linejoin="round"/><circle cx="316" cy="38" r="8" fill="#fff6b0" stroke="#2b2233" stroke-width="3.5"/><ellipse cx="318" cy="38" rx="3" ry="6.5" fill="#2b2233"/><path d="M340 50 L350 54 M338 44 L348 46" stroke="#2b2233" stroke-width="3" stroke-linecap="round"/><path d="M150 76 L156 62 L164 76 M178 72 L186 56 L194 72 M206 74 L214 60 L222 76 M234 80 L240 66 L250 82" fill="#ffd23f" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><g class="dr-wing"><path d="M176 80 C170 26 200 -6 262 -14 C246 14 250 42 232 70 C214 62 192 66 176 80 Z" fill="#a3281c" stroke="#2b2233" stroke-width="5.5" stroke-linejoin="round"/><path d="M176 80 C190 50 214 22 258 -8 M180 76 C196 58 214 50 232 70" stroke="#2b2233" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M200 60 C210 40 226 24 246 8" stroke="#ffd23f" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".7"/></g></svg>`;
+    // Top-down dragons: the head points up in the picture, the sprite is turned to face where it flies
+    const dragonTop = big => {
+        const c = big ? ["#7d1a12", "#bf3520", "#ff7a2c", "#4a0f0a"] : ["#c9381c", "#ee5a28", "#ffb36b", "#8a2414"];
+        const m = big ? ["#4f120d", "#9c2a1a"] : ["#992416", "#d9552b"];
+        const ink = "#2b2233", gold = "#ffd23f";
+        const wing = `<path d="M86 78 C66 60 34 44 4 32 C12 50 10 62 20 74 C26 66 34 70 38 80 C46 76 54 84 56 96 C64 90 72 94 78 104 Z" fill="url(#dtm)" stroke="${ink}" stroke-width="3.6" stroke-linejoin="round"/>`
+            + `<path d="M84 80 L20 72 M84 82 L38 80 M86 85 L56 96 M88 88 L78 104" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".75"/>`
+            + `<path d="M86 78 C66 60 34 44 4 32" stroke="${c[3]}" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M86 78 C66 60 34 44 4 32" stroke="${c[1]}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+            + `<path d="M4 32 L-3 24 L10 28 Z" fill="${gold}" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/>`
+            + (big ? `<path d="M40 54 L36 46 L46 51 Z M24 44 L22 36 L31 41 Z" fill="${gold}" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/><path d="M30 70 L42 76 M44 88 L54 84" stroke="${c[2]}" stroke-width="1.6" fill="none" opacity=".6"/>` : "");
+        const leg = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s} 1)"><path d="M0 0 C-8 -3 -14 0 -18 8" stroke="${ink}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M0 0 C-8 -3 -14 0 -18 8" stroke="${c[1]}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-18 8 L-24 12 M-18 8 L-21 15 M-18 8 L-14 15" stroke="${gold}" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>`;
+        const plates = [58, 70, 82, 94, 106, 118, 128].map((y, i) => { const w = 6 - i * 0.45, h = 6.2 - i * 0.3; return `<path d="M100 ${y - h} L${100 + w} ${y} L100 ${y + h} L${100 - w} ${y} Z" fill="${gold}" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>`; }).join("");
+        const rows = (big ? [64, 76, 88, 100, 112, 124] : [68, 84, 100, 116]).map((y, i) => `<path d="M${88 + i % 2 * 3} ${y} q5 4 9 0 M${103 - i % 2 * 3} ${y} q5 4 9 0" stroke="${ink}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".38"/>`).join("");
+        const veins = big ? `<path class="dt-vein" d="M100 52 L100 138 M95 66 L86 80 M105 66 L114 80 M96 100 L88 114 M104 100 L112 114" stroke="#ffcf6b" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>` : "";
+        return `<svg viewBox="-8 -8 216 216" aria-hidden="true"><defs>`
+            + `<linearGradient id="dtm" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${m[0]}"/><stop offset="1" stop-color="${m[1]}"/></linearGradient>`
+            + `<radialGradient id="dtb" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="${c[2]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[0]}"/></radialGradient>`
+            + `<radialGradient id="dtg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6b0"/><stop offset=".45" stop-color="#ffb02e" stop-opacity=".85"/><stop offset="1" stop-color="#ff4a14" stop-opacity="0"/></radialGradient></defs>`
+            + `<g class="dt-tail"><path d="M94 136 C88 158 108 170 101 190 C108 186 116 168 108 150 C106 144 106 140 106 136 Z" fill="${c[0]}" stroke="${ink}" stroke-width="3.6" stroke-linejoin="round"/><path d="M101 180 L111 194 L101 204 L91 194 Z" fill="${gold}" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round"/></g>`
+            + `<g class="dt-wl">${wing}</g><g class="dt-wr"><g transform="translate(200 0) scale(-1 1)">${wing}</g></g>`
+            + leg(80, 78, 1) + leg(120, 78, -1) + leg(82, 122, 1.1) + leg(118, 122, -1.1)
+            + `<path d="M100 42 C113 44 124 60 124 84 C124 108 116 128 107 140 L100 148 L93 140 C84 128 76 108 76 84 C76 60 87 44 100 42 Z" fill="url(#dtb)" stroke="${ink}" stroke-width="4.2" stroke-linejoin="round"/>`
+            + rows + veins + plates
+            + `<path d="M88 26 C80 22 74 14 72 4 C80 8 88 14 93 21 Z M112 26 C120 22 126 14 128 4 C120 8 112 14 107 21 Z" fill="${gold}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`
+            + (big ? `<path d="M84 34 C76 34 70 30 66 24 C74 24 80 27 86 30 Z M116 34 C124 34 130 30 134 24 C126 24 120 27 114 30 Z" fill="${gold}" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round"/>` : "")
+            + `<path d="M100 4 C109 6 116 17 114 31 C112 43 106 48 100 48 C94 48 88 43 86 31 C84 17 91 6 100 4 Z" fill="${c[1]}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>`
+            + `<path d="M100 8 C104 9 106 14 106 20 C106 26 103 30 100 30 C97 30 94 26 94 20 C94 14 96 9 100 8 Z" fill="${c[2]}" opacity=".55"/>`
+            + `<path d="M86 36 L80 42 L90 42 Z M114 36 L120 42 L110 42 Z" fill="${gold}" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/>`
+            + `<ellipse cx="92" cy="26" rx="3.6" ry="4.8" fill="#fff6b0" stroke="${ink}" stroke-width="2.2"/><ellipse cx="108" cy="26" rx="3.6" ry="4.8" fill="#fff6b0" stroke="${ink}" stroke-width="2.2"/>`
+            + `<path d="M92 22 L92 30 M108 22 L108 30" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/><path d="M87 19 L96 22 M113 19 L104 22" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>`
+            + `<circle cx="96.5" cy="11" r="1.7" fill="${ink}"/><circle cx="103.5" cy="11" r="1.7" fill="${ink}"/>`
+            + `<circle class="dt-glow" cx="100" cy="4" r="${big ? 16 : 12}" fill="url(#dtg)" opacity="0"/></svg>`;
+    };
+    const BROOD_ART = dragonTop(false);
+    const DRAGON_ART = dragonTop(true);
     const mvBurnCell = cell => {
         const g = Game.state;
         if (!libTakeable(cell) || !g.letters[cell[0]][cell[1]]) return false;
@@ -13444,7 +13514,7 @@ export function startCampaign() {
     // ---- 14.4 Dragon Brood
     function mvBrood(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, count = armor ? 3 : big ? 7 : 5, k0 = (f.th && f.th.k) || 0;
-        const hot = Array.from({ length: count }, (_, i) => ({ i, el: mvSprite("mv-brood", BROOD_ART), x: 0, y: 0, ph: Math.random() * 6, cool: false, breaths: 0, cd: 1.2 + i * 0.45 + Math.random() * 0.6, aim: null, tele: 0, fade: 0, home: i / Math.max(1, count - 1) }));
+        const hot = Array.from({ length: count }, (_, i) => ({ i, el: mvSprite("mv-brood", BROOD_ART), x: 0, y: 0, ph: Math.random() * 6, cool: false, breaths: 0, cd: 1.2 + i * 0.45 + Math.random() * 0.6, aim: null, tele: 0, fade: 0, home: i / Math.max(1, count - 1), hd: Math.PI * 0.75, spin: 0 }));
         let clock = 0, hint = false, cooled = 0;
         for (const d of hot) mvTap(d.el, () => {
             if (d.cool) return; d.cool = true; cooled++; d.el.classList.add("cooled");
@@ -13459,18 +13529,22 @@ export function startCampaign() {
                 if (!hint && clock > 1) { hint = true; floatText("Dragon brood! Click each hatchling to cool it for good", true); }
                 for (const d of hot) {
                     const ph = clock + d.ph;
-                    if (d.cool) { d.fade += dt; d.y += dt * 30; d.x += Math.sin(ph) * 8 * dt; d.el.style.opacity = String(Math.max(0, 1 - d.fade / 1.4)); mvPut(d.el, d.x, d.y, sz * 1.15, 0.84, 0, 1); if (d.fade > 1.4) d.el.remove(); continue; }
+                    if (d.cool) { d.fade += dt; d.spin += dt * 220; d.y += dt * 36; d.x += Math.sin(ph) * 8 * dt; d.el.style.opacity = String(Math.max(0, 1 - d.fade / 1.4)); mvPut(d.el, d.x, d.y, sz * 1.5, 1, d.hd * 57.3 + 90 + d.spin, Math.max(0.4, 1 - d.fade * 0.4)); if (d.fade > 1.4) d.el.remove(); continue; }
                     const tx = z.left + z.width * (0.08 + 0.84 * (0.5 + 0.5 * Math.sin(ph * 0.55 + d.i * 1.7))), ty = z.top + z.height * (0.05 + 0.9 * (0.5 + 0.5 * Math.sin(ph * 0.43 + d.i * 2.3)));
                     if (!d.x) { d.x = z.right + sz * 2; d.y = z.top - sz; }
+                    const ox = d.x, oy = d.y;
                     d.x += (tx - d.x) * Math.min(1, dt * 1.4); d.y += (ty - d.y) * Math.min(1, dt * 1.4);
-                    const face = d.aim ? (d.aim.x < d.x ? -1 : 1) : (tx < d.x ? -1 : 1);
-                    mvPut(d.el, d.x, d.y + Math.sin(ph * 5) * 4, sz * 1.15, 0.84, Math.sin(ph * 3) * 5, 1); d.el.style.scale = face < 0 ? "-1 1" : "1 1";
+                    const want = d.aim ? Math.atan2(d.aim.y - d.y, d.aim.x - d.x) : (Math.hypot(d.x - ox, d.y - oy) > 0.15 ? Math.atan2(d.y - oy, d.x - ox) : d.hd);
+                    d.hd += (((want - d.hd + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 5);
+                    const hov = 1 + Math.sin(ph * 4) * 0.04;
+                    mvPut(d.el, d.x, d.y, sz * 1.5, 1, d.hd * 57.3 + 90 + Math.sin(ph * 3) * 4, hov);
                     if (!d.aim) { d.cd -= dt; if (d.cd <= 0) { const pool = looseLetters(); if (pool.length) { d.aim = { cell: U.pick(pool) }; d.tele = 0.7; d.el.classList.add("breath"); } else d.cd = 1; } }
                     else {
                         d.tele -= dt; const e = mvCenter(d.aim.cell); d.aim.x = e.x;
                         if (d.tele <= 0) {
-                            mvBeam(d.x + face * sz * 0.5, d.y, e.x, e.y, { col: "#ff7a1a", ms: 380 });
-                            for (let k = 0; k < 6; k++) FX.burst({ x: d.x + (e.x - d.x) * (k / 6), y: d.y + (e.y - d.y) * (k / 6), n: 3, colors: ["#ffd23f", "#ff7a1a", "#ff3a14"], shape: "circle", speed: [20, 90], gravity: -30, life: [0.2, 0.5], size: [4, 9] });
+                            const hx = d.x + Math.cos(d.hd) * sz * 0.65, hy = d.y + Math.sin(d.hd) * sz * 0.65;
+                            mvBeam(hx, hy, e.x, e.y, { col: "#ff7a1a", ms: 380 });
+                            for (let k = 0; k < 6; k++) FX.burst({ x: hx + (e.x - hx) * (k / 6), y: hy + (e.y - hy) * (k / 6), n: 3, colors: ["#ffd23f", "#ff7a1a", "#ff3a14"], shape: "circle", speed: [20, 90], gravity: -30, life: [0.2, 0.5], size: [4, 9] });
                             mvBurnCell(d.aim.cell); mvBeep(250, 120, 0.2, 0.05, "sawtooth");
                             d.breaths++; d.el.classList.remove("breath"); d.aim = null; d.cd = (1.5 + d.breaths * 0.55) / (0.95 + k0 * 0.1) + Math.random() * 0.5;
                         }
@@ -13487,8 +13561,8 @@ export function startCampaign() {
     function mvDragonFire(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, count = armor ? 2 : big ? 4 : 3, T = (armor ? 6.5 : big ? 4.2 : 5.2) / (0.95 + k0 * 0.1);
         const rowsPick = some([...Array(n).keys()], count).sort((a, b) => a - b), balls = [];
-        const ds = rowsPick.map((row, i) => ({ row, el: mvSprite("mv-dragon", DRAGON_ART), sh: mvSprite("mv-dshadow", "<i></i>"), t: -0.6 - i * 1.5, x: 0, y: 0, ball: 0.8, burn: new Map() }));
-        for (const d of ds) { d.el.style.pointerEvents = "none"; d.sh.style.pointerEvents = "none"; d.el.style.opacity = "0"; d.sh.style.opacity = "0"; }
+        const ds = rowsPick.map((row, i) => ({ row, el: mvSprite("mv-dragon", DRAGON_ART), sh: mvSprite("mv-dshadow", DRAGON_ART), t: -0.6 - i * 1.5, x: 0, y: 0, ball: 0.8, burn: new Map() }));
+        for (const d of ds) { d.el.style.pointerEvents = "none"; d.sh.style.pointerEvents = "none"; d.el.style.opacity = "0"; d.sh.style.opacity = "0"; d.sh.style.zIndex = "2"; }
         const z0 = libZone(), c0 = { x: z0.left + z0.width / 2, y: z0.top - 20 };
         FX.ring({ x: window.innerWidth * 0.86, y: 150, color: "#ff7a1a", r0: 20, r1: 520, dur: 0.9, width: 12 }); FX.shake(9, 600); mvFlash(0.22, 500);
         Sound.tone({ f: 70, f2: 38, d: 1.4, v: 0.16, type: "sawtooth", boss: true, vib: 18 });
@@ -13504,11 +13578,12 @@ export function startCampaign() {
                 for (const d of ds) {
                     d.t += dt; if (d.t < 0) continue;
                     const frac = d.t / T;
-                    const x = z.right + sz * 3.2 - frac * W, y = z.top + (d.row + 0.5) * sz - sz * 1.15 + Math.sin(d.t * 2.3) * sz * 0.15;
-                    d.x = x; d.y = y; d.el.style.opacity = "1"; d.sh.style.opacity = "1";
-                    mvPut(d.el, x, y, sz * 3.4, 0.53, Math.sin(d.t * 2.3) * 2, 1); mvPut(d.sh, x, z.top + (d.row + 0.5) * sz + sz * 0.5, sz * 3.0, 0.22, 0, 1);
-                    d.el.style.scale = "-1 1";
-                    const mouth = { x: x - sz * 1.55, y: y + sz * 0.1 };
+                    const x = z.right + sz * 3.2 - frac * W, y = z.top + (d.row + 0.5) * sz + Math.sin(d.t * 2.3) * sz * 0.12;
+                    const fade = Math.min(1, d.t / 0.8, (1 - frac) / 0.12 + 0.001);
+                    d.x = x; d.y = y; d.el.style.opacity = String(Math.max(0, fade)); d.sh.style.opacity = String(Math.max(0, fade) * 0.3);
+                    mvPut(d.el, x, y, sz * 3.3, 1, -90 + Math.sin(d.t * 2.3) * 3, 1); mvPut(d.sh, x + sz * 0.55, y + sz * 0.9, sz * 3.0, 1, -90 + Math.sin(d.t * 2.3) * 3, 0.92);
+                    d.el.classList.toggle("breath", frac > 0 && frac < 1);
+                    const mouth = { x: x - sz * 1.5, y };
                     if (frac > 0 && frac < 1) {
                         FX.burst({ x: mouth.x, y: mouth.y, n: 3, colors: ["#fff3a0", "#ffb02e", "#ff4a14"], shape: "circle", speed: [140, 280], gravity: 260, life: [0.3, 0.6], size: [5, 14] });
                         for (let c = 0; c < n; c++) {
@@ -14889,7 +14964,7 @@ export function startCampaign() {
     // ---- 18.8 Cross Current: a current along your row and column drags your cursor to its end
     function mvCrossCur(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, tick = (armor ? 0.75 : 0.45) / (0.95 + k0 * 0.05);
-        const rowEl = mvSprite("mv-lane", "<i></i>"), colEl = mvSprite("mv-lane v", "<i></i>");
+        const rowEl = mvSprite("mv-lane cur", "<i></i>"), colEl = mvSprite("mv-lane v cur", "<i></i>");
         rowEl.style.pointerEvents = "none"; colEl.style.pointerEvents = "none";
         f.xlane = { r: g.row, c: g.col }; let clock = 0, drag = 0, hint = false;
         Sound.tone({ f: 130, f2: 260, d: 1.2, v: 0.07, type: "sine", boss: true, vib: 4 });
@@ -15181,6 +15256,84 @@ export function startCampaign() {
         });
     }
 
+    // ---- Tithe of Light: a count on each right letter, and a golden coin that carries every third one to the angel
+    const COIN_ART = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="tcg" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff3b8"/><stop offset=".5" stop-color="#ffcf4a"/><stop offset="1" stop-color="#b9791a"/></radialGradient></defs><circle cx="32" cy="32" r="27" fill="url(#tcg)" stroke="#6b430a" stroke-width="3.5"/><circle cx="32" cy="32" r="20" fill="none" stroke="#b9791a" stroke-width="2.4"/><path d="M32 14 L36 28 L50 32 L36 36 L32 50 L28 36 L14 32 L28 28 Z" fill="#fff3b8" stroke="#b9791a" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 22 Q22 10 36 9" stroke="#fffbe0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg>`;
+    function mvTithePip(p, k) {
+        const el = mvSprite("mv-tpip", `<i></i><b>${k}/3</b>`); el.style.pointerEvents = "none"; mvPut(el, p.x, p.y, 44, 1, 0, 1);
+        FX.ring({ x: p.x, y: p.y, color: "#ffd06b", r0: 6, r1: 38, dur: 0.45, width: 3 });
+        FX.burst({ x: p.x, y: p.y, n: 7, colors: ["#fff3b8", "#ffd06b"], shape: "circle", speed: [30, 110], gravity: -20, life: [0.3, 0.7], size: [2, 5] });
+        mvBeep(700 + k * 220, 900 + k * 260, 0.14, 0.045, "sine");
+        setTimeout(() => mvFade(el, 500), 650);
+    }
+    function mvTitheCoin(a, b) {
+        return new Promise(resolve => {
+            const el = mvSprite("mv-tcoin", COIN_ART); el.style.pointerEvents = "none";
+            const dur = 0.95, lift = Math.min(200, 90 + Math.abs(b.x - a.x) * 0.2), t0 = performance.now();
+            FX.ring({ x: a.x, y: a.y, color: "#ffd06b", r0: 8, r1: 60, dur: 0.5, width: 5 });
+            FX.burst({ x: a.x, y: a.y, n: 18, colors: ["#fff3b8", "#ffd06b", "#ffffff"], shape: "star", speed: [60, 240], gravity: 60, life: [0.4, 0.9], size: [3, 8] });
+            mvBeep(520, 1040, 0.3, 0.06, "triangle");
+            const step = now => {
+                const q = Math.min(1, (now - t0) / (dur * 1000)), e = q * q * (3 - 2 * q);
+                const x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e - Math.sin(Math.PI * e) * lift;
+                mvPut(el, x, y, 42 - 14 * e, 1, 0, 1); el.style.scale = Math.cos(q * 22) + " 1";
+                FX.burst({ x, y, n: 1, colors: ["#ffd06b", "#fff3b8"], shape: "circle", speed: [10, 50], gravity: 0, life: [0.25, 0.5], size: [2, 6] });
+                if (q < 1) requestAnimationFrame(step);
+                else {
+                    FX.ring({ x: b.x, y: b.y, color: "#ffd06b", r0: 6, r1: 46, dur: 0.4, width: 4 });
+                    FX.burst({ x: b.x, y: b.y, n: 12, colors: ["#fff3b8", "#ffd06b"], shape: "circle", speed: [40, 160], gravity: 40, life: [0.3, 0.7], size: [3, 7] });
+                    mvBeep(1180, 1560, 0.14, 0.05, "sine"); el.remove(); resolve(null);
+                }
+            };
+            requestAnimationFrame(step);
+        });
+    }
+    // ---- Acorn Bomb: a giant acorn drops into the middle, cracks open, and throws the small ones out to land on letters
+    const ACORN_FALL = 0.7, ACORN_FLY = 0.85;
+    const NUT_ART = `<svg viewBox="0 0 80 96" aria-hidden="true"><defs><radialGradient id="nbb" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#f3b866"/><stop offset=".55" stop-color="#d9893a"/><stop offset="1" stop-color="#8f5418"/></radialGradient><radialGradient id="nbc" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#a8683a"/><stop offset=".6" stop-color="#7a4a1c"/><stop offset="1" stop-color="#4a2a0e"/></radialGradient><radialGradient id="nbf" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c0"/><stop offset=".5" stop-color="#ffb02e" stop-opacity=".8"/><stop offset="1" stop-color="#ff5a14" stop-opacity="0"/></radialGradient></defs><circle class="nb-flash" cx="40" cy="52" r="46" fill="url(#nbf)"/><g class="nb-body"><path d="M12 38 C10 66 24 90 40 92 C56 90 70 66 68 38 Z" fill="url(#nbb)" stroke="#2b1608" stroke-width="3.2" stroke-linejoin="round"/><path d="M22 48 C22 64 28 78 36 86" stroke="#fff0c0" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".55"/><path d="M40 92 L40 99" stroke="#2b1608" stroke-width="3.5" stroke-linecap="round"/></g><g class="nb-cap"><path d="M6 40 C4 20 20 8 40 8 C60 8 76 20 74 40 C58 46 22 46 6 40 Z" fill="url(#nbc)" stroke="#2b1608" stroke-width="3.2" stroke-linejoin="round"/><path d="M14 30 L26 40 M28 22 L40 34 M44 20 L56 34 M58 24 L66 34 M12 36 L20 30 M34 14 L28 22 M52 14 L46 22" stroke="#2b1608" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".45"/><path d="M40 8 C40 2 44 -2 52 -3" stroke="#4a2a0e" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M16 26 C22 16 32 12 42 12" stroke="#d9a070" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/></g></svg>`;
+    function mvAcornBomb(f, picks) {
+        const g = Game.state, n = g.puzzle.size, K = picks.length;
+        const giant = mvSprite("mv-bignut", NUT_ART), shadow = mvSprite("mv-bignut-sh", "<i></i>");
+        giant.style.pointerEvents = "none"; shadow.style.pointerEvents = "none";
+        const smalls = picks.map(() => { const el = mvSprite("mv-smallnut", NUT_ART); el.style.pointerEvents = "none"; el.style.opacity = "0"; return { el, landed: false }; });
+        let t = 0, cracked = false;
+        const ease = q => 1 - Math.pow(1 - q, 3);
+        mvRun(f, "cluster", {
+            update(dt) {
+                t += dt; const z = libZone(), sz = z.width / n, cx = z.left + z.width / 2, cy = z.top + z.height / 2, top = z.top - sz * 3.4;
+                if (t < ACORN_FALL) {
+                    const q = t / ACORN_FALL, e = q * q;
+                    mvPut(giant, cx, top + (cy - top) * e, sz * 2.6, 1.2, -14 + q * 28, 1);
+                    mvPut(shadow, cx, cy + sz * 1.1, sz * (0.5 + 2.2 * e), 0.3, 0, 1); shadow.style.opacity = String(0.08 + 0.45 * e);
+                } else {
+                    if (!cracked) {
+                        cracked = true; giant.classList.add("burst");
+                        FX.ring({ x: cx, y: cy, color: "#ffcf6b", r0: 10, r1: sz * 3.6, dur: 0.55, width: 6 });
+                        FX.burst({ x: cx, y: cy, n: 26, colors: ["#d9893a", "#7a4a1c", "#fff0c0", "#a8683a"], shape: "rect", speed: [90, 340], gravity: 380, life: [0.5, 1.1], size: [3, 9] });
+                        FX.burst({ x: cx, y: cy, n: 10, colors: ["#e8d4a0", "#cdb98a"], shape: "circle", speed: [30, 120], gravity: -10, life: [0.6, 1.2], size: [8, 20] });
+                        FX.shake(7, 300); Sound.tone({ f: 100, f2: 38, d: 0.45, v: 0.2, type: "sine", boss: true });
+                    }
+                    const q = Math.min(1, (t - ACORN_FALL) / 0.22), squash = q < 0.5 ? 1 - q * 0.5 : 0.75 + (q - 0.5) * 0.5;
+                    mvPut(giant, cx, cy, sz * 2.6, 1.2, 0, squash);
+                    shadow.style.opacity = String(Math.max(0, 0.5 - (t - ACORN_FALL) * 1.2));
+                }
+                smalls.forEach((s, i) => {
+                    const q = (t - ACORN_FALL - 0.12 - i * 0.07) / ACORN_FLY;
+                    if (q <= 0) return;
+                    const to = mvCenter(picks[i]), p = Math.min(1, q), e = ease(p);
+                    const arc = Math.sin(Math.PI * p) * sz * (2.4 + (i % 3) * 0.5);
+                    s.el.style.opacity = p < 1 ? "1" : "0";
+                    mvPut(s.el, cx + (to.x - cx) * e, cy + (to.y - cy) * e - arc, sz * 0.9, 1.2, p * (i % 2 ? 540 : -540), 0.45 + 0.55 * Math.min(1, p * 1.6));
+                    if (p >= 1 && !s.landed) {
+                        s.landed = true; const nut = f.nuts && f.nuts.find(x => x.r === picks[i][0] && x.c === picks[i][1]); if (nut) nut.wait = 0;
+                        FX.burst({ x: to.x, y: to.y, n: 7, colors: ["#d9893a", "#7a4a1c", "#fff0c0"], shape: "rect", speed: [30, 110], gravity: 300, life: [0.3, 0.6], size: [2, 5] });
+                        FX.ring({ x: to.x, y: to.y, color: "#ffcf6b", r0: 4, r1: sz * 0.8, dur: 0.3, width: 3 }); mvBeep(300 - i * 14, 160, 0.1, 0.04, "triangle");
+                    }
+                });
+                return t < ACORN_FALL + 0.12 + K * 0.07 + ACORN_FLY + 0.5;
+            },
+            clear() { for (const s of smalls) s.el.remove(); mvFade(giant, 300); mvFade(shadow, 300); }
+        });
+    }
     const DRIFT_ART = `<svg viewBox="0 0 60 200" preserveAspectRatio="none" aria-hidden="true"><path d="M30 2 C46 2 52 22 56 50 L58 198 H2 L4 50 C8 22 14 2 30 2 Z" fill="#f2f8ff" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M14 40 Q24 30 34 42 M10 90 Q26 78 46 92 M12 140 Q28 128 48 142" fill="none" stroke="#bcd4ee" stroke-width="3" stroke-linecap="round"/></svg>`;
     const SHOVEL_ART = `<svg viewBox="0 0 50 80" aria-hidden="true"><rect x="22" y="2" width="6" height="42" rx="3" fill="#a8743a" stroke="#2b2233" stroke-width="2.6"/><rect x="14" y="0" width="22" height="7" rx="3.5" fill="#a8743a" stroke="#2b2233" stroke-width="2.6"/><path d="M8 42 H42 L38 74 Q25 82 12 74 Z" fill="#c9d4e0" stroke="#2b2233" stroke-width="3.4" stroke-linejoin="round"/></svg>`;
     function mvDrifts(f, armor, big) {
@@ -15814,16 +15967,17 @@ export function startCampaign() {
                 }
             }
         }
-        if (f.me.tithe > 0 && letter && letter === g.puzzle.solution[row][col] && !Game.isLocked(row, col) && (f.titheN = (f.titheN || 0) + 1) % 3 === 0) {
-            const from = U.center(Game.cellEl(row, col));
-            setTimeout(() => {
+        if (f.me.tithe > 0 && letter && letter === g.puzzle.solution[row][col] && !Game.isLocked(row, col)) {
+            const nth = f.titheN = (f.titheN || 0) + 1, from = U.center(Game.cellEl(row, col));
+            if (nth % 3 !== 0) mvTithePip(from, nth % 3);
+            else setTimeout(() => {
                 if (!fightOn() || g.letters[row][col] !== letter || Game.isLocked(row, col)) return;
                 const before = g.letters.map(r => [...r]);
                 Game.setLetters([[row, col, ""]]);
                 Game.markBossChanges(before);
                 const empty = bossNextEmpty();
-                Powers.fly(from, U.center(portraitEl() || panel), "🪙", "arc", 420, "#ffd06b").then(() => { if (fight === f && !f.over) { if (empty) write(empty); refreshDone(); drawFight(); } });
-                floatText("Tithe: the angel took that letter 🪙", false);
+                mvTitheCoin(from, U.center(portraitEl() || panel)).then(() => { if (fight === f && !f.over) { if (empty) write(empty); refreshDone(); drawFight(); } });
+                floatText("Tithe: the angel took that letter", false);
             }, 60);
         }
         if (f.bombAt && f.bombAt.r === row && f.bombAt.c === col && letter === g.puzzle.solution[row][col]) {
@@ -16006,7 +16160,7 @@ export function startCampaign() {
         // lost or given up in a later phase: the rematch starts at that phase (phase-restart.ts)
         const lost = restartAfter({ key: f.key, phase: f.phase, phases: f.phases, special: !!special(), credited: f.credited }, Game.state.puzzle ? Game.state.puzzle.seed : "");
         const again = lost && savesPhases(modeNow()) ? lost : null;
-        if (again) checkpoints()[f.key] = again; else delete checkpoints()[f.key];       // Hardcore keeps none
+        if (again) checkpoints()[f.key] = Object.assign(again, { at: Date.now() }); else delete checkpoints()[f.key];       // Hardcore keeps none
         save();
         const b = bossOf(f.world);
         const text = { boss: ["The boss finished its puzzle first.", `${b.name} Got There First`, "The boss solved its whole board before you. Block its attacks by finishing words, and save an ability for when it's close."],
