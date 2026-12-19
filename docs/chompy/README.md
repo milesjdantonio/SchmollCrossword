@@ -33,7 +33,7 @@ The clothes are clipped to each plush's outline, so one wardrobe fits every plus
 - `plushes/`: every boss plush
 - `sheet-*.png`: all of each set on one page
 
-`tools/hero-pictures.mjs` draws them again from `web/js/hero.js`.
+`pictures.mjs` draws them again from `web/js/hero.js`.
 
 ![Chompy's clothes](sheet-clothes.png)
 ![Chompy wearing them](sheet-chompy-wearing.png)
