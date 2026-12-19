@@ -30,3 +30,53 @@ Global: every ability enters and ends smoothly and slowly (nothing pops in or ou
 15.5 Wormhole, but clickable: it opens a whole new page, the player travels in space in a spaceship with their hero, the Void at the end; click left/right to dodge asteroids, comets and planets the Void throws; after 10 seconds without a hit the player gets the longest locked full word remaining; if the Void hits, an ending animation plays and the Void gets the word. Flying, animations, models and cutscenes must look incredible
 Cursed Angel (16): 16.1A Judgment Rays but 3 rays, and show a golden lock over locked letters and destroy them too / 16.2 NEW: the angel shoots 3 arrows that fly into the board; if they are not clicked and broken (several clicks) fast enough, a beautiful angelic explosion / 16.3 NEW: it reads the book it stole to activate 2 abilities from other bosses at the same time, choosing by conditions from the player / 16.4 NEW: it throws glowing spears into the board that stab it and keeps throwing, cracking more and more of the board; if the player does not break them fast enough the whole board cracks and falls away, the angel gains 3 words, and the board takes 5 seconds to glow back / 16.5A / 16.6 Seraph's Lance: make it 3 columns / 16.7A / 16.8A / 16.9A but it just activates three times / 16.10A
 Giant Squirrel (17): 17.1A / 17.2A / 17.3A / 17.4C: the acorn catches and removes a letter, then rolls back to its side of the board; the player can click the acorn to break it and get the letters back / 17.5C / 17.6A / 17.7C but visually nice / 17.8A but visually better / 17.9 NEW: a hoard of squirrels runs across the board, basically blocking it and making letters fly up, with rocks, sticks and debris flying, jumbling a lot of the board and destroying letters / 17.10 NEW: it grows a tree (not square-like) over the board with a hole in it; the player must enter the hole, which opens a new screen with the board taken by a bunch of squirrels and the hero running towards the squirrels as they run; swipe 5 squirrels off the board as you run to get the board back and exit; otherwise if the squirrels keep the board for 10 seconds they nibble words and give some to the giant squirrel; the inside must be dark like a tree interior but decorative and beautiful like the background art
+
+## 19 (Dunes, the Sandworm), the user's picks (2026-12-19)
+19.1C, but really nice visuals
+19.2B, but the worm lands which destroys a 3x3, then travels in a line which destroys all letters there, then exits in a 3x3 and throws sand up which destroys more random letters
+19.3A, but make the visuals nicer
+19.4 sinkhole, but make the sinkhole sit over the board in a circle and grow from a 1x1 to a 5x5 over time
+19.5 make it A, but use B to activate it, and make it 1 second, really nice visuals
+19.6A
+19.7A
+19.8A, but make the visuals nice so it really makes sense what's happening
+19.9 NEW: the worm roars sand everywhere so sand flies and destroys a bunch of letters, then drops 3 columns of sand that you can't type through for 10 seconds and destroys all letters within them
+19.10 Shaky Ground: the worm's movements make the whole board shaky and some sand dust flies up for visuals, and your cursor is moving and your highlight cursor is moving
+
+## 20 (Lava Cave), the user's picks (2026-12-19)
+20.1A as it is
+20.2C (see BOSS_MOVE_OPTIONS.md)
+20.3A, but magma rocks that explode on hitting a letter into several rocks that fly up and destroy other letters; multiple boulders
+20.4A, visuals really nice
+20.5A, visuals really nice and make sense
+20.6A
+20.7 NEW: roars and lava rises to row 4 of the board, blocking those rows for 10 seconds and burning every letter there
+20.8 NEW: a defensive lava barrier so the next attack you hit does nothing, then it fires a lava laser at your board that destroys letters, then lava drips from where the laser was, destroying 3 more letters per column; visuals really nice
+20.9 NEW: rock minions climb onto the board, find the area with the most letters, take 2 seconds to explode a 4x4, and can be clicked only while exploding (otherwise rocky armor protects them)
+20.10 NEW: the cursor overheats if it stays still 2 seconds; then it explodes a 3x3 where it is and leaves a lava column there for 5 seconds; lasts 15 seconds
+
+## 18 (Atlantis, the Trident), the user's picks (2026-12-19)
+GLOBAL (this message): no ability may look plastic.
+18.1A as it is
+18.2 NEW: drops an anchor on a chain from the top; if the chain isn't broken with 3 clicks within 5 seconds the anchor turns magnetic, takes its column and the 2 beside it, pulls the letters in attached to the chain, then takes the anchor away; the anchor must look really nice
+18.3A
+18.4A, but major visual enhancements
+18.5A, major visual enhancements, and it takes 2 letters every 2 seconds from an electric effect on the outside of the board
+18.6A, a better clam model
+18.7A, but not buggy: it must properly clear letters, and the visuals are stunning
+18.8B, really nice visuals, and it actually drags the cursor to the end of the current too
+18.9 NEW: the sirens sing and it moves your highlight cursor, then slowly moves your actual cursor to the sirens (you can't pull away); once you're at a siren you can click it to stop its singing
+18.10 NEW: harnesses a ball of water (a really cool animation), chucks it at your cursor, which explodes in a 5x5 and floods the letters it hit so you can't type in them for 5 seconds, then they drain
+
+## 21 (Overdrive), the user's picks (2026-12-19)
+21.1A, but there are probably visual bugs: check and fix
+21.2A, needs nice visuals
+21.3A, visuals
+21.4A
+21.5A
+21.6A
+21.7A, check for bugs
+21.8A, check for bugs
+21.9A
+21.10A, but the dial wasn't visible in the video last time: make it show
+(That is every decision: all picks are now in.)
