@@ -2518,7 +2518,7 @@ const Campaign = (() => {
         heatrise: "♨️ Rising heat", boulder: "🪨 Boulders", prism: "💎 Prism up", heart: "❤️ Heart beating", crumple: "🗞️ Board crumpled", petals: "🌸 Clues buried", hoot: "🦉 Clues jumbled", sour: "🍋 Letters invisible", sticky: "🍯 Sticky cursor",
         ink: "🦑 Board blurred", whirl: "🌀 Board spinning", freeze: "🥶 Can't type", whiteout: "🌨️ Snowed in", downpour: "🌧️ Letters running", gale: "🌪️ Cursor blown",
         twister: "🌀 Twister loose", riddle: "🐪 Clues backwards", sandblast: "🏜️ Sandy keys", mirror: "🪞 Mirrored", confetti: "🎉 Confetti",
-        chase: "🧽 Eraser loose", creases: "🗞️ Creased board", blotter: "🖋️ Ink spreading", circles: "🖊️ Words circled", appeal: "🖍️ Appeal the marks", hedge: "🌹 Thorn hedge", brush: "🌸 Petals on the clues", aphids: "🐛 Aphids", vine: "🌱 Creeping vine", weeds: "🌿 Weeds on your abilities", jumble: "🦉 A clue is jumbled", pinball: "🌰 Acorns bouncing", lantern: "🌑 Night falls", swoop: "🪶 Talons", raid: "🐿️ Thief loose", splat: "🍋 Goo on your board", honey: "🍯 Honey pools", gumdrops: "🍭 Gumdrop rain", bloat: "🫧 Bubble swelling", butter: "🧈 Butter slide", tentacle: "🦑 A tentacle has your word", plughole: "🌀 Whirlpool draining", crabs: "🐚 Crabs pinching", current: "↩️ Current dragging a row", crush: "🐙 Crushing depth", cubes: "🧊 Frozen squares", drifts: "🌨️ Snowdrifts", icicles: "🏔️ Icicles", cold: "🧤 Cold hands", plates: "❄️ Ice plates", acornhaul: "🌰 Acorns on the move", walnuts: "🥜 Shells shuffling", tuner: "📺 Static on the screen",
+        quiz: "🦉 Hoot quiz", peck: "🪵 Woodpecker", fireflies: "✨ Fireflies", barrage: "🦉 Owl barrage", trellis: "🌹 Rose trellis", fig: "🌱 Roots climbing", erasers: "🧽 Eraser rain", underline: "🖊️ Underlined in red", chase: "🧽 Eraser loose", creases: "🗞️ Creased board", blotter: "🖋️ Ink spreading", circles: "🖊️ Words circled", appeal: "🖍️ Appeal the marks", hedge: "🌹 Thorn hedge", brush: "🌸 Petals on the clues", aphids: "🐛 Aphids", vine: "🌱 Creeping vine", weeds: "🌿 Weeds on your abilities", jumble: "🦉 A clue is jumbled", pinball: "🌰 Acorns bouncing", lantern: "🌑 Night falls", swoop: "🪶 Talons", raid: "🐿️ Thief loose", splat: "🍋 Goo on your board", honey: "🍯 Honey pools", gumdrops: "🍭 Gumdrop rain", bloat: "🫧 Bubble swelling", butter: "🧈 Butter slide", tentacle: "🦑 A tentacle has your word", plughole: "🌀 Whirlpool draining", crabs: "🐚 Crabs pinching", current: "↩️ Current dragging a row", crush: "🐙 Crushing depth", cubes: "🧊 Frozen squares", drifts: "🌨️ Snowdrifts", icicles: "🏔️ Icicles", cold: "🧤 Cold hands", plates: "❄️ Ice plates", acornhaul: "🌰 Acorns on the move", walnuts: "🥜 Shells shuffling", tuner: "📺 Static on the screen",
         static: "📺 Static", haunting: "👻 Haunted word", banshee: "🌫️ Banshee", gravity: "🪐 Heavy keys", flare: "☀️ Blinded",
         inkblot: "🖋️ Ink blot", nobackspace: "🖊️ No Backspace", drain: "🥀 Board wilted", fakecheck: "🖍️ Red pen lies", minion: "🐛 Aphid! Click it", seal: "🌿 Abilities sealed",
         darkcreep: "🌑 Nightfall", jitter: "🍭 Shaking", fumble: "🧈 Butterfingers", tidal: "🌊 Washed away", backwards: "↩️ Riptide", shrink: "🐙 Squeezed",
@@ -3806,7 +3806,7 @@ const Campaign = (() => {
         lavabomb: "Click each bomb in the air",
         flareburst: "Click each flare while it charges", orbit: "Click each letter as it passes",
         books: "Swipe the books", scraps: "Drag each scrap back",
-        chase: "Click the eraser to knock it back", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", hedge: "Click each thorn to prune it", brush: "Brush the petals away", aphids: "Type on an aphid", vine: "Click the vine's head", weeds: "Drag each weed off", jumble: "Tap the words in order", pinball: "Click each acorn", lantern: "Type right letters for light", swoop: "Click each shadow", raid: "Catch the squirrel", splat: "Rub each splat clean", honey: "Mash a key to pull free", gumdrops: "Pop them, rub off the rest", bloat: "Finish the sealed word", butter: "Drag the butter to the plate", tentacle: "Drag its tip away", plughole: "Drag the cork into the eye", crabs: "Swipe each crab off", current: "Finish the row", crush: "Type right letters", cubes: "Right letter 3 times", drifts: "Drop the shovel on each drift", icicles: "Snap each icicle off", cold: "Finish a word to thaw your hands", plates: "Drag each plate back", acornhaul: "Click each acorn, or finish its word", walnuts: "Click the shell that hid the glowing square", tuner: "Drag the dial until the picture holds", static: "Click the board 5×",
+        quiz: "Finish the hooted word", peck: "Finish a word through the column", fireflies: "Stay near a firefly; finish a word to settle one", barrage: "Click a falling piece; finished words are safe", trellis: "Finish a word to wilt a bud, or pluck an open rose", fig: "Click the root's pale tip", erasers: "Finish the top letter's word", underline: "Finish the underlined word", chase: "Click the eraser to knock it back", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", hedge: "Click each thorn to prune it", brush: "Brush the petals away", aphids: "Type on an aphid", vine: "Click the vine's head", weeds: "Drag each weed off", jumble: "Tap the words in order", pinball: "Click each acorn", lantern: "Type right letters for light", swoop: "Click each shadow", raid: "Catch the squirrel", splat: "Rub each splat clean", honey: "Mash a key to pull free", gumdrops: "Pop them, rub off the rest", bloat: "Finish the sealed word", butter: "Drag the butter to the plate", tentacle: "Drag its tip away", plughole: "Drag the cork into the eye", crabs: "Swipe each crab off", current: "Finish the row", crush: "Type right letters", cubes: "Right letter 3 times", drifts: "Drop the shovel on each drift", icicles: "Snap each icicle off", cold: "Finish a word to thaw your hands", plates: "Drag each plate back", acornhaul: "Click each acorn, or finish its word", walnuts: "Click the shell that hid the glowing square", tuner: "Drag the dial until the picture holds", static: "Click the board 5×",
         autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
         gaze: "Don't type while it looks", wildfire: "Click the flames", eggs: "Click eggs 3× before they hatch", devour: "Click the jaws 3×", powerup: "Click the vent 3×",
         gravity: "Click the board 6×", flare: "Click the flare", collapse: "Click the star 2×", snapfinish: "Click the gate 2×", vowels: "Finish words", judgment: "Click the halo 2×",
@@ -4219,11 +4219,15 @@ const Campaign = (() => {
             case "flareburst": f.me.flareburst = dur; bzFlareBurst(f, armor, big); break;         // Flare Burst: click each flare while it charges
             case "orbit": f.me.orbit = dur; bzOrbit(f, armor, big); break;                        // Orbit Catch: click each letter as it passes
             case "chase": f.me.chase = dur; mvEraser(f, armor, big); break;                      // Eraser Chase: keep moving, or click it twice
+            case "erasers": f.me.erasers = dur; mvErasers(f, armor, big); break;                  // Eraser Rain: finish the top letter's word
+            case "underline": f.me.underline = dur; mvUnderline(f, armor, big); break;            // Red Underline: finish each underlined word
             case "creases": f.me.creases = dur; mvFold(f, armor, big); break;                     // Fold Lines: drag along each crease
             case "blotter": f.me.blotter = dur; mvBlot(f, armor, big); break;                    // Blotting Paper: drag it over the ink
             case "circles": f.me.circles = dur; mvCircles(f, armor, big); break;                 // Marker Circles: scribble each circle out
             case "appeal": f.me.appeal = dur; mvAppeal(f, armor, big); break;                    // Appeal: click each mark before its fuse is out
             case "hedge": f.me.hedge = dur; mvHedge(f, armor, big); break;                        // Thorn Hedge: click each thorn to prune it
+            case "trellis": f.me.trellis = dur; mvTrellis(f, armor, big); break;                  // Rose Trellis: finish a word to wilt a bud, or pluck an open rose
+            case "fig": f.me.fig = dur; mvFig(f, armor, big); break;                              // Strangler Fig: click each root's tip
             case "brush": f.me.brush = dur; mvBrush(f, armor, big); break;                        // Petal Storm: brush the petals off the clues
             case "aphids": f.me.aphids = dur; mvAphids(f, armor, big); break;                     // Aphid Swarm: type on an aphid to squash it
             case "vine": f.me.vine = dur; mvVine(f, armor, big); break;                           // Creeping Vine: click its head
@@ -4233,6 +4237,10 @@ const Campaign = (() => {
             case "lantern": f.me.lantern = dur; mvLantern(f, armor, big); break;                  // Nightfall: your typing is the light
             case "swoop": f.me.swoop = dur; mvSwoop(f, armor, big); break;                        // Talon Swoop: click each shadow before the owl lands
             case "raid": f.me.raid = dur; mvRaid(f, armor, big); break;                           // Stash Raid: catch the thief
+            case "quiz": f.me.quiz = dur; mvQuiz(f, armor, big); break;                          // Hoot Quiz: finish the hooted word in time
+            case "peck": f.me.peck = dur; mvPeck(f, armor, big); break;                          // Woodpecker: finish a word through the column
+            case "fireflies": f.me.fireflies = dur; mvFireflies(f, armor, big); break;            // Fireflies: stay near a light; finish a word to settle one
+            case "barrage": f.me.barrage = dur; mvBarrage(f, armor, big); break;                 // Owl Barrage: knock pieces away; finished words are safe
             case "splat": f.me.splat = dur; mvSplat(f, armor, big); break;                        // Sour Splat: rub each splat clean
             case "honey": f.me.honey = dur; mvHoney(f, armor, big); break;                        // Honey Pools: mash a key to pull free
             case "gumdrops": f.me.gumdrops = dur; mvDrops(f, armor, big); break;                  // Gumdrop Rain: pop them in the air, rub off the rest
@@ -6962,7 +6970,7 @@ const Campaign = (() => {
     }
 
     // moves of the first ten bosses that bring their own pieces onto the page (no staged cast over the board)
-    const MV_OWN = new Set(["chase", "creases", "blotter", "circles", "appeal", "hedge", "brush", "aphids", "vine", "weeds", "jumble", "pinball", "lantern", "swoop", "raid"]);
+    const MV_OWN = new Set(["quiz", "peck", "fireflies", "barrage", "trellis", "fig", "erasers", "underline", "chase", "creases", "blotter", "circles", "appeal", "hedge", "brush", "aphids", "vine", "weeds", "jumble", "pinball", "lantern", "swoop", "raid"]);
     ["splat", "honey", "gumdrops", "bloat", "butter", "tentacle", "plughole", "crabs", "current", "crush", "cubes", "drifts", "icicles", "cold", "plates"].forEach(k => MV_OWN.add(k));
     ["acornhaul", "walnuts", "tuner"].forEach(k => MV_OWN.add(k));
     // ---------------------------------------------------------------- The first ten bosses' moves
@@ -6974,7 +6982,15 @@ const Campaign = (() => {
         if (!mv.layer || !mv.layer.isConnected) { mv.layer = U.el("div", { class: "mv-layer" }); document.body.appendChild(mv.layer); }
         return mv.layer;
     }
-    const mvSprite = (cls, html) => { const el = U.el("div", { class: "mv-s " + cls, html }); mvLayer().appendChild(el); return el; };
+    // every piece fades in as it appears and fades out when it is taken off the page
+    const mvSprite = (cls, html) => {
+        const el = U.el("div", { class: "mv-s " + cls, html });
+        el.style.transform = "translate(-9999px, -9999px)";
+        mvLayer().appendChild(el);
+        const real = el.remove.bind(el);
+        el.remove = () => { if (el.classList.contains("mv-gone")) return; el.classList.add("mv-gone"); setTimeout(real, 520); };
+        return el;
+    };
     // a sprite centred on (x, y), w wide and w * ratio tall
     function mvPut(el, x, y, w, ratio = 1, rot = 0, sc = 1) {
         const wr = Math.round(w);
@@ -7064,7 +7080,7 @@ const Campaign = (() => {
         if (mv.layer) { mv.layer.remove(); mv.layer = null; }
         document.querySelectorAll(".cell.mv-ink, .cell.mv-hedge, .cell.mv-vine, .cell.mv-rubbing, .cell.mv-nibble, .cell.mv-sour, .cell.mv-aimed, .cell.mv-gusted, .cell.mv-frosted, .cell.mv-glyph").forEach(n => n.classList.remove("mv-ink", "mv-hedge", "mv-vine", "mv-rubbing", "mv-nibble", "mv-sour", "mv-aimed", "mv-gusted", "mv-frosted", "mv-glyph"));
         document.querySelectorAll(".mv-buried, .mv-jumbled, .mv-lying").forEach(n => n.classList.remove("mv-buried", "mv-jumbled", "mv-lying"));
-        if (fight) { fight.circled = null; fight.inked = null; fight.creases = null; fight.hedge = null; fight.vined = null; fight.weeded = null; }
+        if (fight) { fight.circled = null; fight.inked = null; fight.creases = null; fight.hedge = null; fight.roses = null; fight.flies = null; fight.vined = null; fight.weeded = null; }
     }
     // a click or a touch on a piece
     const mvTap = (el, fn) => el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); fn(e); });
@@ -8333,6 +8349,176 @@ const Campaign = (() => {
         });
     }
 
+    // ---- Big Eraser: Eraser Rain. Erasers fall down two columns, three each, half a second apart, and rub out the top letter they land on
+    function mvErasers(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, gap = (armor ? 2.8 : big ? 1.7 : 2.2) / (0.9 + k * 0.3), fall = armor ? 1 : big ? 0.62 : 0.8, lift = 0.5;
+        const open = new Set(scopeAll().map(mvId));
+        const rows = col => [...Array(n).keys()].filter(r => open.has(r + "," + col));
+        const topRow = col => { const r = rows(col).find(r2 => g.letters[r2][col]); return r === undefined ? -1 : r; };
+        const weight = col => rows(col).filter(r => libTakeable([r, col])).length;
+        // two columns with something to lose, not side by side when it can be helped
+        const live = [...Array(n).keys()].filter(c => weight(c) > 0).sort(() => Math.random() - 0.5);
+        const pool = live.length ? live : [...Array(n).keys()].filter(c => rows(c).length).sort(() => Math.random() - 0.5);
+        if (!pool.length) { f.me.erasers = 0; return; }
+        const cols = [pool[0]];
+        const second = pool.slice(1).find(c => Math.abs(c - pool[0]) > 1) !== undefined ? pool.slice(1).find(c => Math.abs(c - pool[0]) > 1) : pool[1];
+        if (second !== undefined) cols.push(second);
+        const drops = [];
+        cols.forEach((col, j) => { for (let i = 0; i < 3; i++) drops.push({ col, at: 0.9 + i * gap + j * lift, state: "wait", t: 0, el: null, shade: null, rot: Math.random() * 40 - 20, spin: (Math.random() < 0.5 ? -1 : 1) * (50 + Math.random() * 70), hit: null, vy: 0, y: 0, x: 0 }); });
+        const shown = mvSet();
+        let clock = 0, said = false;
+        Sound.tone({ f: 260, f2: 420, d: 0.35, v: 0.04, type: "triangle", boss: true });
+        mvRun(f, "erasers", {
+            update(dt) {
+                clock += dt;
+                const z = libZone(), size = z.width / n, aim = mvSet();
+                for (const d of drops) {
+                    if (d.state === "wait" && clock >= d.at) {
+                        d.el = mvSprite("mv-eraser mv-rain", ERASER_ART); d.shade = mvSprite("mv-drop", "<i></i>"); d.state = "fall"; d.t = 0;
+                        Sound.tone({ f: 700, f2: 180, d: fall, v: 0.025, type: "sine", boss: true });
+                    }
+                    if (d.state === "wait" || d.state === "done") continue;
+                    const tr = topRow(d.col), mid = rows(d.col), row = tr >= 0 ? tr : (mid[Math.floor(mid.length / 2)] || 0), c = mvCenter([row, d.col]);
+                    d.x = c.x;
+                    if (d.state === "fall") {
+                        d.t += dt;
+                        const p = Math.min(1, d.t / fall), e = p * p, y0 = z.top - size * 1.7, y1 = c.y - size * 0.1;
+                        d.y = y0 + (y1 - y0) * e; d.rot += d.spin * dt * (1 - p);
+                        mvPut(d.el, d.x, d.y, size * 1.25, 0.78, d.rot * (1 - p * 0.8), 0.8 + p * 0.25);
+                        mvPut(d.shade, c.x, c.y + size * 0.08, size * (0.25 + 0.95 * p), 0.45, 0, 1); d.shade.style.opacity = String(0.15 + p * 0.65);
+                        aim.add(mvId([row, d.col]));
+                        if (p >= 1) {
+                            d.state = "rub"; d.t = 0; d.hit = [row, d.col];
+                            FX.shake(3, 140);
+                            Sound.tone({ f: 150, f2: 70, d: 0.14, v: 0.06, type: "square", boss: true });
+                        }
+                    } else if (d.state === "rub") {
+                        d.t += dt;
+                        const cc = mvCenter(d.hit), s = Math.sin(d.t * 46) * size * 0.1;
+                        d.y = cc.y - size * 0.1;
+                        mvPut(d.el, cc.x + s, d.y, size * 1.25, 0.78, Math.sin(d.t * 46) * 7, 1.05);
+                        mvPut(d.shade, cc.x, cc.y + size * 0.1, size * 1.1, 0.45, 0, 1);
+                        aim.add(mvId(d.hit));
+                        if (g.letters[d.hit[0]][d.hit[1]] && !libTakeable(d.hit)) d.state = "bounce";
+                        else if (Math.random() < dt * 14) { mvPuff(Game.cellEl(d.hit[0], d.hit[1]), ["🧽"], 1); Sound.tone({ f: 200 + Math.random() * 70, d: 0.05, v: 0.03, type: "sawtooth", boss: true }); }
+                        if (d.state === "rub" && d.t >= 0.4) {
+                            if (g.letters[d.hit[0]][d.hit[1]] && libTakeable(d.hit)) {
+                                bossWipe([[d.hit[0], d.hit[1], ""]]);
+                                Sound.tone({ f: 260, f2: 90, d: 0.22, v: 0.07, type: "sawtooth", boss: true });
+                                mvPuff(Game.cellEl(d.hit[0], d.hit[1]), ["🧽", "✨"], 4);
+                            }
+                            d.state = "leave"; d.t = 0; d.vy = -size * 3;
+                        }
+                    }
+                    if (d.state === "bounce") {                      // the top letter is in a finished word: the eraser just bounces off
+                        if (!said) { said = true; floatText("Safe: that word is finished", true); }
+                        Sound.tone({ f: 500, f2: 900, d: 0.12, v: 0.05, type: "triangle", boss: true });
+                        mvPuff(Game.cellEl(d.hit[0], d.hit[1]), ["✨"], 3);
+                        d.state = "leave"; d.t = 0; d.vy = -size * 7;
+                    }
+                    if (d.state === "leave") {
+                        d.t += dt; d.vy -= size * 14 * dt; d.y += d.vy * dt; d.rot += 220 * dt;
+                        mvPut(d.el, d.x, d.y, size * 1.25, 0.78, d.rot, 1); d.el.style.opacity = String(Math.max(0, 1 - d.t / 0.55)); d.shade.style.opacity = "0";
+                        if (d.t >= 0.55) { d.el.remove(); d.shade.remove(); d.state = "done"; }
+                    }
+                }
+                mvSync(shown, aim, "mv-aimed");
+                return !drops.every(d => d.state === "done");
+            },
+            clear() { for (const d of drops) { if (d.el) d.el.remove(); if (d.shade) d.shade.remove(); } mvSync(shown, mvSet(), "mv-aimed"); }
+        });
+    }
+
+    // ---- Big Eraser: Red Underline. The red pen draws a line under three words; each underlined word loses its last letter every few seconds
+    function mvUnderline(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, every = (armor ? 4 : big ? 2.4 : 3) / (0.9 + k * 0.25), count = armor ? 2 : big ? 4 : 3;
+        const solved = e => Game.cellsOf(e).every(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c]);
+        const held = e => Game.cellsOf(e).filter(([r, c]) => g.letters[r][c] && libTakeable([r, c])).length;
+        const pool = [...g.puzzle.across, ...g.puzzle.down].filter(e => !solved(e)).sort(() => Math.random() - 0.5).sort((a, b) => Math.min(3, held(b)) - Math.min(3, held(a)));
+        const picked = [];
+        for (const pass of [0, 1]) for (const e of pool) {
+            if (picked.length >= count) break;
+            const ids = Game.cellsOf(e).map(mvId);
+            if (picked.some(p => p.e === e) || (pass === 0 && picked.some(p => p.ids.some(i => ids.includes(i))))) continue;
+            picked.push({ e, ids });
+        }
+        if (!picked.length) { f.me.underline = 0; return; }
+        const plate = mvSprite("mv-underdraw", '<svg aria-hidden="true"></svg>'), svg = plate.querySelector("svg");
+        const lines = picked.map((p, i) => {
+            const cells = Game.cellsOf(p.e), horiz = cells.length < 2 || cells[0][0] === cells[1][0];
+            svg.insertAdjacentHTML("beforeend", '<g><path class="uo" pathLength="100" stroke-dashoffset="100"/><path class="ui" pathLength="100" stroke-dashoffset="100"/><path class="uh" pathLength="100" stroke-dashoffset="100"/></g>');
+            const grp = svg.lastElementChild;
+            return { e: p.e, cells, horiz, delay: 0.4 + i * 0.7, draw: 0, state: "draw", t: every, fade: 0, seed: Math.random() * 6, nib: mvSprite("mv-nib", NIB_ART), warned: false, g: grp, paths: [...grp.querySelectorAll("path")] };
+        });
+        const shown = mvSet(), smooth = x => x * x * (3 - 2 * x);
+        let clock = 0, box = "", gone = 0;
+        Sound.tone({ f: 330, f2: 220, d: 0.4, v: 0.04, type: "sawtooth", boss: true });
+        // the marker's line under (or beside) a word: a hand-drawn wobble from the first square to the last
+        const trace = (l, size, z) => {
+            const a = mvCenter(l.cells[0]), b = mvCenter(l.cells[l.cells.length - 1]), m = l.cells.length * 5, pts = [];
+            for (let i = 0; i <= m; i++) {
+                const t = i / m, w = Math.sin(t * 9 + l.seed) * size * 0.022 + Math.sin(t * 23 + l.seed * 2) * size * 0.01;
+                if (l.horiz) pts.push([a.x - size * 0.44 + (b.x - a.x + size * 0.88) * t - z.left, a.y + size * 0.43 + w - t * size * 0.03 - z.top]);
+                else pts.push([a.x + size * 0.43 + w - t * size * 0.03 - z.left, a.y - size * 0.44 + (b.y - a.y + size * 0.88) * t - z.top]);
+            }
+            return pts;
+        };
+        const smoothPath = pts => { let d = "M" + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1); for (let i = 1; i < pts.length - 1; i++) d += ` Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${((pts[i][0] + pts[i + 1][0]) / 2).toFixed(1)} ${((pts[i][1] + pts[i + 1][1]) / 2).toFixed(1)}`; return d + ` L${pts[pts.length - 1][0].toFixed(1)} ${pts[pts.length - 1][1].toFixed(1)}`; };
+        const lastHeld = l => { for (let i = l.cells.length - 1; i >= 0; i--) { const [r, c] = l.cells[i]; if (g.letters[r][c] && libTakeable([r, c])) return l.cells[i]; } return null; };
+        const finish = () => { if (lines.every(l => l.state === "gone")) { floatText("Underlined words saved!"); bossStun(1.5); return false; } return true; };
+        mvRun(f, "underline", {
+            update(dt) {
+                clock += dt;
+                const z = libZone(), size = z.width / n, vb = Math.round(z.width) + " " + Math.round(z.height), aim = mvSet();
+                mvBox(plate, z.left, z.top, z.width, z.height);
+                if (vb !== box) { box = vb; svg.setAttribute("viewBox", "0 0 " + vb); }
+                for (const l of lines) {
+                    if (l.state === "gone") continue;
+                    const pts = trace(l, size, z), d = smoothPath(pts);
+                    for (const p of l.paths) p.setAttribute("d", d);
+                    l.paths[0].setAttribute("stroke-width", (size * 0.2).toFixed(1)); l.paths[1].setAttribute("stroke-width", (size * 0.12).toFixed(1)); l.paths[2].setAttribute("stroke-width", (size * 0.035).toFixed(1));
+                    if (l.state === "draw") {
+                        const p = smooth(Math.max(0, Math.min(1, (clock - l.delay) / 0.8)));
+                        l.draw = p;
+                        for (const q of l.paths) q.setAttribute("stroke-dashoffset", (100 * (1 - p)).toFixed(2));
+                        const at = pts[Math.min(pts.length - 1, Math.round(p * (pts.length - 1)))];
+                        mvPut(l.nib, z.left + at[0] + size * 0.28, z.top + at[1] - size * 0.28, size * 0.9, 1, 38, 1);
+                        l.nib.style.opacity = clock >= l.delay ? "1" : "0";
+                        if (clock >= l.delay && Math.random() < dt * 20) Sound.tone({ f: 380 + Math.random() * 90, d: 0.04, v: 0.02, type: "sawtooth", boss: true });
+                        if (p >= 1) { l.state = "live"; l.nib.style.opacity = "0"; l.t = every; Sound.tone({ f: 520, f2: 300, d: 0.14, v: 0.04, type: "triangle", boss: true }); }
+                    } else if (l.state === "live") {
+                        if (solved(l.e)) { l.state = "fade"; l.fade = 0; floatText("Underline gone", true); Sound.tone({ f: 600, f2: 1000, d: 0.16, v: 0.05, type: "triangle", boss: true }); continue; }
+                        l.t -= dt;
+                        const spot = lastHeld(l);
+                        if (l.t < 0.8 && spot) { aim.add(mvId(spot)); if (!l.warned) { l.warned = true; l.g.classList.add("warn"); } }
+                        if (l.t <= 0) {
+                            l.t = every; l.warned = false; l.g.classList.remove("warn");
+                            if (spot) {
+                                bossWipe([[spot[0], spot[1], ""]]);
+                                mvPuff(Game.cellEl(spot[0], spot[1]), ["❌", "🧽"], 3);
+                                Sound.tone({ f: 240, f2: 110, d: 0.2, v: 0.06, type: "sawtooth", boss: true });
+                                U.restart(l.g, "hit");
+                            }
+                        }
+                    } else if (l.state === "fade") {
+                        l.fade += dt;
+                        const p = smooth(Math.min(1, l.fade / 0.6));
+                        for (const q of l.paths) q.setAttribute("stroke-dashoffset", (-100 * p).toFixed(2));
+                        if (l.fade >= 0.6) { l.state = "gone"; l.g.remove(); l.nib.remove(); }
+                    }
+                }
+                mvSync(shown, aim, "mv-aimed");
+                return finish();
+            },
+            clear() {
+                mvSync(shown, mvSet(), "mv-aimed");
+                plate.classList.add("out"); for (const l of lines) l.nib.remove();
+                setTimeout(() => plate.remove(), 700);
+            }
+        });
+    }
+    const NIB_ART = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 37 L9 24 L16 31 Z" fill="#2b2233" stroke="#2b2233" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 24 L27 6 L34 13 L16 31 Z" fill="#d94a5a" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M27 6 L31 2 L38 9 L34 13 Z" fill="#fff4f4" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M12 26 L27 11" stroke="#ff9aa6" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+
     // ---- Big Eraser: Fold Lines. Whole lines of the board fold shut; drag along each crease to flatten it
     function mvFold(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, safe = safeCells(), lines = [], order = [...Array(n).keys()].sort(() => Math.random() - 0.5);
@@ -8640,50 +8826,376 @@ const Campaign = (() => {
             clear() { for (const p of petals) p.el.remove(); fan.remove(); hosts.forEach(h => h.classList.remove("mv-buried")); }
         });
     }
-    const APHID_ART = `<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M8 24 L2 34 M16 30 L12 39 M32 30 L36 39 M40 24 L46 34" stroke="#2b2233" stroke-width="3" stroke-linecap="round"/><ellipse cx="22" cy="23" rx="17" ry="13" fill="#7ed957" stroke="#2b2233" stroke-width="3"/><circle cx="38" cy="17" r="8" fill="#7ed957" stroke="#2b2233" stroke-width="3"/>
-        <circle cx="40" cy="15" r="2.6" fill="#2b2233"/><path d="M40 9 L46 2 M36 9 L36 1" stroke="#2b2233" stroke-width="2.4" stroke-linecap="round"/><path d="M12 18 Q22 12 30 20" stroke="#b6f090" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+    const APHID_ART = `<svg viewBox="0 0 70 52" aria-hidden="true"><g class="al a" fill="none" stroke="#2b2233" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M44 33 L50 41 L48 50"/><path d="M27 34 L24 42 L27 50"/><path d="M36 34 L41 42 L39 50"/></g><g class="al b" fill="none" stroke="#2b2233" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M40 33 L45 42 L43 50"/><path d="M31 34 L29 42 L32 50"/><path d="M22 32 L18 40 L20 48"/></g>
+        <g class="aw"><path d="M44 16 C38 -4 14 -9 4 -4 C12 6 28 14 44 18Z" fill="#fff" fill-opacity=".62" stroke="#2b2233" stroke-width="2" stroke-linejoin="round"/><path d="M42 15 C32 6 20 2 10 -2 M40 16 C30 10 20 8 12 6" fill="none" stroke="#2b2233" stroke-width="1.2" opacity=".55"/></g>
+        <path d="M16 20 L12 9 M23 17 L22 6" stroke="#2b2233" stroke-width="5.4" stroke-linecap="round"/><path d="M16 20 L12 9 M23 17 L22 6" stroke="#6aba46" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M5 33 C1 20 12 12 27 13 C41 14 52 20 54 31 C54 42 43 46 30 46 C17 46 8 42 5 33Z" fill="#8fdc57" stroke="#2b2233" stroke-width="3.4" stroke-linejoin="round"/><path d="M5 33 L-1 37 L8 38Z" fill="#6aba46" stroke="#2b2233" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M14 18 C11 26 11 35 14 43 M22 15 C19 25 19 36 22 45 M31 14 C29 25 29 36 31 46 M40 16 C39 26 39 37 40 45" fill="none" stroke="#4aa84e" stroke-width="1.8" opacity=".65"/><path d="M8 38 C20 47 40 47 52 36" fill="none" stroke="#5aa83f" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+        <path d="M13 19 C22 13 36 13 46 20" fill="none" stroke="#e2ffc2" stroke-width="3.4" stroke-linecap="round" opacity=".85"/><circle cx="20" cy="22" r="1.6" fill="#fff" opacity=".9"/>
+        <circle cx="55" cy="26" r="10.5" fill="#8fdc57" stroke="#2b2233" stroke-width="3.4"/><path d="M58 35 L63 44" stroke="#2b2233" stroke-width="3" stroke-linecap="round"/><circle cx="59" cy="23" r="4.6" fill="#7a1d2e" stroke="#2b2233" stroke-width="2"/><circle cx="60.4" cy="21.6" r="1.5" fill="#fff"/>
+        <path d="M57 16 C59 8 64 4 66 -1 M52 16 C52 9 55 4 53 -2" fill="none" stroke="#2b2233" stroke-width="2.2" stroke-linecap="round"/><circle cx="66" cy="-1" r="1.8" fill="#2b2233"/><circle cx="53" cy="-2" r="1.8" fill="#2b2233"/></svg>`;
+    // Aphid Swarm: one aphid lands on a letter and eats it; every few seconds each aphid hatches another onto a square no other aphid holds.
+    // Type on an aphid's square to squash it
     function mvAphids(f, armor, big) {
-        const g = Game.state, n = g.puzzle.size, count = armor ? 3 : big ? 5 : 4, nib = mvSet(), shown = mvSet();
-        const spot = () => { const list = scopeAll().filter(([r, c]) => g.letters[r][c] && libTakeable([r, c])); const any = list.length ? list : scopeAll(); return U.pick(any); };
-        const bugs = Array.from({ length: count }, (_, i) => ({ el: mvSprite("mv-aphid", APHID_ART), at: spot(), t: 1.6 + i * 0.5, px: 0, py: 0, vx: 0, vy: 0, ready: false, dead: false, face: 1, ph: Math.random() * 6 }));
-        let clock = 0;
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, cap = armor ? 7 : big ? 12 : 9, split = (armor ? 4.8 : big ? 3.1 : 3.9) / (0.9 + k * 0.4), eat = armor ? 3.6 : big ? 2.2 : 3;
+        const nib = mvSet(), shown = mvSet(), bugs = [];
+        // a square no other aphid holds or is flying to, with a letter on it first and near `near` when there is one
+        const spot = (near, self) => {
+            const taken = new Set(bugs.filter(b => !b.dead && b !== self).map(b => mvId(b.at))), all = scopeAll().filter(c => !taken.has(mvId(c)));
+            let list = all.filter(c => g.letters[c[0]][c[1]] && libTakeable(c));
+            if (near) {
+                const close = list.filter(c => Math.abs(c[0] - near[0]) + Math.abs(c[1] - near[1]) <= 3);
+                if (close.length) list = close;
+                else { const any = all.filter(c => Math.abs(c[0] - near[0]) + Math.abs(c[1] - near[1]) <= 3); if (any.length && !list.length) list = any; }
+            }
+            const pool = list.length ? list : all;
+            return pool.length ? U.pick(pool) : null;
+        };
+        const hatch = from => {
+            const at = spot(from ? from.at : null, null);
+            if (!at) return null;
+            const b = { el: mvSprite("mv-aphid", APHID_ART), at, t: 1.1 + Math.random() * 0.6, px: from ? from.px : 0, py: from ? from.py : 0, vx: 0, vy: 0, ready: !!from, dead: false, face: from ? from.face : 1, ph: Math.random() * 6, fly: true, walk: false, born: 0 };
+            b.el.classList.add("fly");
+            bugs.push(b);
+            return b;
+        };
+        hatch(null);
+        let clock = 0, spawn = split + 0.9, said = false;
         Sound.tone({ f: 500, f2: 800, d: 0.3, v: 0.04, type: "triangle", boss: true });
+        const squash = b => {
+            b.dead = true; b.el.classList.add("squashed"); setTimeout(() => b.el.remove(), 450);
+            mvPuff(Game.cellEl(b.at[0], b.at[1]), ["💥", "🍃"], 3);
+            Sound.tone({ f: 300, f2: 120, d: 0.12, v: 0.06, type: "square", boss: true });
+        };
         mvRun(f, "aphids", {
             typed(row, col) {
-                for (const b of bugs) if (!b.dead && b.at[0] === row && b.at[1] === col) {
-                    b.dead = true; b.el.classList.add("squashed"); setTimeout(() => b.el.remove(), 450);
-                    mvPuff(Game.cellEl(row, col), ["💥", "🍃"], 3);
-                    Sound.tone({ f: 300, f2: 120, d: 0.12, v: 0.06, type: "square", boss: true });
-                    if (bugs.every(q => q.dead)) { floatText("Squashed them all!"); bossStun(2); mvStop("aphids", true); }
-                }
+                for (const b of bugs) if (!b.dead && b.at[0] === row && b.at[1] === col) squash(b);
+                if (bugs.every(q => q.dead)) { floatText("Squashed them all!"); bossStun(2); mvStop("aphids", true); }
             },
             update(dt) {
                 clock += dt;
                 const z = libZone(), size = z.width / n;
                 nib.clear();
+                if ((spawn -= dt) <= 0) {
+                    spawn = split;
+                    const alive = bugs.filter(b => !b.dead);
+                    let room = cap - alive.length, any = false;
+                    for (const p of alive) { if (room <= 0) break; if (hatch(p)) { room--; any = true; } }
+                    if (any) { if (!said) { said = true; floatText("They multiply: squash them fast", false); } Sound.tone({ f: 600, f2: 900, d: 0.14, v: 0.04, type: "triangle", boss: true }); }
+                }
                 for (const b of bugs) {
                     if (b.dead) continue;
                     const c = mvCenter(b.at);
                     if (!b.ready) { b.px = c.x + (Math.random() < 0.5 ? -1 : 1) * size * 1.3; b.py = c.y - size * 1.3; b.ready = true; }
-                    const dx = c.x + size * 0.1 - b.px, dy = c.y + size * 0.12 - b.py, d = Math.hypot(dx, dy) || 1, want = Math.min(size * 2.6, d * 6), k = Math.min(1, dt * 7);
-                    b.vx += (dx / d * want - b.vx) * k; b.vy += (dy / d * want - b.vy) * k;
+                    b.born += dt;
+                    const dx = c.x + size * 0.1 - b.px, dy = c.y + size * 0.12 - b.py, d = Math.hypot(dx, dy) || 1, want = Math.min(size * 2.8, d * 6), kk = Math.min(1, dt * 7);
+                    b.vx += (dx / d * want - b.vx) * kk; b.vy += (dy / d * want - b.vy) * kk;
                     b.px += b.vx * dt; b.py += b.vy * dt;
-                    const sp = Math.hypot(b.vx, b.vy), moving = sp > size * 0.35, eating = !moving && b.t < 0.6;
+                    const sp = Math.hypot(b.vx, b.vy), moving = sp > size * 0.35, eating = !moving && b.t < 0.6, flying = d > size * 0.5;
+                    if (flying !== b.fly) { b.fly = flying; b.el.classList.toggle("fly", flying); }
+                    const walkNow = moving && !flying;
+                    if (walkNow !== b.walk) { b.walk = walkNow; b.el.classList.toggle("walk", walkNow); }
                     if (Math.abs(b.vx) > size * 0.3) b.face = b.vx > 0 ? 1 : -1;
-                    const bob = moving ? Math.abs(Math.sin(clock * 16 + b.ph)) * size * 0.06 : eating ? Math.sin(clock * 30) * size * 0.025 : 0;
+                    const bob = flying ? Math.sin(clock * 22 + b.ph) * size * 0.05 : moving ? Math.abs(Math.sin(clock * 16 + b.ph)) * size * 0.05 : eating ? Math.sin(clock * 30) * size * 0.02 : 0;
                     b.el.querySelector("svg").style.setProperty("scale", b.face < 0 ? "-1 1" : "1 1");
-                    mvPut(b.el, b.px, b.py - bob, size * 0.8, 0.83, Math.max(-1, Math.min(1, b.vy / (size * 4))) * 14 * b.face, eating ? 1.08 : 1);
+                    mvPut(b.el, b.px, b.py - bob, size * 0.86, 0.74, Math.max(-1, Math.min(1, b.vy / (size * 4))) * 14 * b.face, Math.min(1, b.born / 0.3) * (eating ? 1.08 : 1));
                     if (eating) nib.add(mvId(b.at));
                     if ((b.t -= dt) <= 0) {
-                        b.t = armor ? 3.2 : big ? 1.8 : 2.5;
+                        b.t = eat;
                         if (g.letters[b.at[0]][b.at[1]] && libTakeable(b.at)) { bossWipe([[b.at[0], b.at[1], ""]]); mvPuff(Game.cellEl(b.at[0], b.at[1]), ["🐛"], 3); Sound.tone({ f: 700, f2: 400, d: 0.05, v: 0.04, type: "square", boss: true }); }
-                        b.at = spot();
+                        b.at = spot(b.at, b) || b.at;
                     }
                 }
                 mvSync(shown, nib, "mv-nibble");
                 return true;
             },
-            clear() { for (const b of bugs) b.el.remove(); mvSync(shown, mvSet(), "mv-nibble"); }
+            clear() {
+                const gone = bugs.filter(b => !b.dead);
+                for (const b of gone) b.el.classList.add("leave");
+                setTimeout(() => { for (const b of bugs) b.el.remove(); }, 520);
+                mvSync(shown, mvSet(), "mv-nibble");
+            }
+        });
+    }
+    // ---- Queen Thistle: Rose Trellis. A braided vine grows along a row or column and sets a rose on every square; each bud opens
+    // after a few seconds and takes its letter. A bud on a letter that is part of a finished word wilts instead; an open rose can be plucked
+    const ROSE_ART = (() => {
+        const petal = (a, s, fill, line, hi) => `<g transform="rotate(${a} 50 50) translate(50 50) scale(${s}) translate(-50 -50)"><path d="M50 52 C25 42 27 5 50 4 C73 5 75 42 50 52Z" fill="${fill}" stroke="${line}" stroke-width="${(3.4 / s).toFixed(1)}" stroke-linejoin="round"/><path d="M50 15 C42 22 40 33 45 44" fill="none" stroke="${hi}" stroke-width="${(2.6 / s).toFixed(1)}" stroke-linecap="round" opacity=".75"/></g>`;
+        const sepal = a => `<path transform="rotate(${a} 50 50)" d="M50 50 C40 64 35 78 47 92 C50 82 54 82 53 92 C66 78 60 64 50 50Z" fill="#3f9a45" stroke="#17381d" stroke-width="2.6" stroke-linejoin="round"/>`;
+        const ring = (fn, cnt, off) => Array.from({ length: cnt }, (_, i) => fn(off + i * 360 / cnt)).join("");
+        return `<svg viewBox="0 0 100 100" aria-hidden="true"><g class="rs">${ring(sepal, 5, 36)}</g><g class="ro">${ring(a => petal(a, 1, "#d93a5a", "#4a0b1c", "#ff8fa3"), 5, 0)}</g><g class="rm">${ring(a => petal(a, 0.7, "#ee5878", "#4a0b1c", "#ffb0be"), 5, 36)}</g><g class="rc"><path d="M50 50 m-10 0 a10 10 0 1 1 10 10 a6.5 6.5 0 1 1 -6.5 -6.5 a3.4 3.4 0 1 1 3.4 3.4" fill="#c42f50" stroke="#6e1230" stroke-width="2.8" stroke-linecap="round"/><circle cx="46" cy="44" r="2" fill="#ffd0da" opacity=".8"/></g></svg>`;
+    })();
+    function mvTrellis(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, wait = (armor ? 7.5 : big ? 4.6 : 6) / (0.92 + k * 0.2), TAU = Math.PI * 2;
+        const open = new Set(scopeAll().map(mvId));
+        // the row or column with the most letters to lose (one of the best three)
+        const options = [];
+        for (let i = 0; i < n; i++) for (const horiz of [true, false]) {
+            const cells = [...Array(n).keys()].map(j => horiz ? [i, j] : [j, i]).filter(c => open.has(mvId(c)));
+            if (cells.length >= 3) options.push({ horiz, cells, w: cells.filter(c => libTakeable(c)).length + Math.random() * 1.5 });
+        }
+        options.sort((a, b) => b.w - a.w);
+        const line = options[Math.floor(Math.random() * Math.min(3, options.length))];
+        if (!line) { f.me.trellis = 0; return; }
+        const horiz = line.horiz;
+        const roses = line.cells.map((cell, j) => ({ cell, id: mvId(cell), j, side: j % 2 ? 1 : -1, tilt: (Math.random() - 0.5) * 36, el: null, state: "hidden", age: 0, b: 0, pop: 0, t: 0, u: 0 }));
+        const plate = mvSprite("mv-trellis", '<svg aria-hidden="true"></svg>'), svg = plate.querySelector("svg"), head = mvSprite("mv-vinehead mv-trellishead", VINE_HEAD_ART);
+        for (const r of roses) { r.el = mvSprite("mv-rose", ROSE_ART); r.el.style.opacity = "0"; }
+        const locked = mvSet(), shown = mvSet();
+        f.roses = locked;
+        let clock = 0, box = "", plucked = false, said = false, sd = 1 + Math.floor(Math.random() * 1e6);
+        const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+        const smooth = x => x * x * (3 - 2 * x), back = x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+        const geo = { size: 0, pad: 0, half: 0, w: 0, h: 0, L: 0, cx: 0, cy: 0 };
+        const pt = (u, v) => horiz ? [u + geo.pad, v + geo.half] : [v + geo.half, u + geo.pad];
+        // every piece of the vine, drawn once for the board's current size; it is uncovered as the front passes
+        const build = (size, z) => {
+            sd = 7919;
+            const L = z.width, amp = size * 0.17, lam = size * 2.4, step = size * 0.09, seg = lam / 2, out = [];
+            const va = u => amp * Math.sin(u / lam * TAU), P = (u, v) => pt(u, v).map(x => x.toFixed(1)).join(" ");
+            const cols = ["#3f9a45", "#2f8a3d"], strand = (s, u0, u1) => { let d = ""; for (let u = u0; u < u1 + step * 0.5; u += step) d += (d ? "L" : "M") + P(Math.min(u, u1), s * va(Math.min(u, u1))); return d; };
+            const count = Math.ceil((L + size * 0.3) / seg);
+            for (let j = 0; j < count; j++) {
+                const u0 = -size * 0.15 + j * seg, u1 = Math.min(L + size * 0.15, u0 + seg), order = j % 2 ? [0, 1] : [1, 0];
+                for (const s of order) {
+                    const d = strand(s ? -1 : 1, u0, u1);
+                    out.push(`<path d="${d}" stroke="#17381d" stroke-width="${(size * 0.155).toFixed(1)}"/><path d="${d}" stroke="${cols[s]}" stroke-width="${(size * 0.092).toFixed(1)}"/><path d="${d}" stroke="#9be07a" stroke-width="${(size * 0.022).toFixed(1)}" opacity=".75" transform="translate(${horiz ? 0 : (-size * 0.02).toFixed(1)} ${horiz ? (-size * 0.02).toFixed(1) : 0})"/>`);
+                }
+            }
+            // thorns on the outer bends, leaves and curls at the crossings
+            const dirOf = side => horiz ? [0, side] : [side, 0];
+            for (let m = 0; m * seg < L; m++) {
+                const u = m * seg + seg / 2, s = m % 2 ? -1 : 1, [dx, dy] = dirOf(s), tl = size * 0.11;
+                for (const q of [0, 1]) {
+                    const uu = u + (q ? 1 : -1) * size * 0.16, [x2, y2] = pt(uu, va(uu)), nx = -dy, ny = dx;
+                    out.push(`<path d="M${(x2 + nx * size * 0.035).toFixed(1)} ${(y2 + ny * size * 0.035).toFixed(1)} L${(x2 + dx * tl + (q ? 1 : -1) * (horiz ? tl * 0.5 : 0)).toFixed(1)} ${(y2 + dy * tl + (q ? 1 : -1) * (horiz ? 0 : tl * 0.5)).toFixed(1)} L${(x2 - nx * size * 0.035).toFixed(1)} ${(y2 - ny * size * 0.035).toFixed(1)}Z" fill="#8b5a3c" stroke="#17381d" stroke-width="1.6" stroke-linejoin="round"/>`);
+                }
+            }
+            for (let m = 0; m * seg <= L; m++) {
+                const u = m * seg, side = m % 2 ? 1 : -1, [x, y] = pt(u, 0), base = horiz ? 0 : 90, ang = base + side * (52 + rnd() * 30), sc = size / 40 * (0.8 + rnd() * 0.5);
+                out.push(`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)}) scale(${sc.toFixed(2)})"><path d="M0 0 C7 -11 21 -12 30 0 C21 11 7 11 0 0Z" fill="#6cc552" stroke="#17381d" stroke-width="2.4" stroke-linejoin="round"/><path d="M2 0 C12 -1 20 -1 28 0" stroke="#2f7d3a" stroke-width="1.8" fill="none"/><path d="M6 -4 C12 -8 18 -8 22 -5" stroke="#b6f090" stroke-width="2" fill="none" stroke-linecap="round"/></g>`);
+                if (m % 2 === 0) {                                          // a curling tendril on the other side
+                    const ang2 = base - side * (40 + rnd() * 40), rad = size * 0.2; let d = "";
+                    for (let t = 0; t <= 1; t += 0.06) { const a = t * 2.7 * TAU, r = rad * (1 - t * 0.85); d += (d ? "L" : "M") + (r * Math.sin(a) + t * rad * 1.6).toFixed(1) + " " + (-r * (1 - Math.cos(a))).toFixed(1); }
+                    out.push(`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang2.toFixed(0)})" d="${d}" fill="none" stroke="#4fae52" stroke-width="${(size * 0.035).toFixed(1)}" stroke-linecap="round"/>`);
+                }
+            }
+            // a short stem from the vine to where each rose sits
+            for (const r of roses) {
+                const u = r.u, [x0, y0] = pt(u, 0), [x1, y1] = pt(u, r.side * size * 0.3), [cx, cy] = pt(u + size * 0.12, r.side * size * 0.15);
+                out.push(`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="#17381d" stroke-width="${(size * 0.07).toFixed(1)}" stroke-linecap="round"/><path d="M${x0.toFixed(1)} ${y0.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="#4fae52" stroke-width="${(size * 0.036).toFixed(1)}" stroke-linecap="round"/>`);
+            }
+            svg.innerHTML = `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${out.join("")}</g>`;
+        };
+        const front = { u: 0 };
+        const take = r => {
+            r.state = "open"; r.t = 0; locked.add(r.id);
+            r.el.classList.add("open");
+            const [row, col] = r.cell;
+            if (g.letters[row][col] && libTakeable(r.cell)) { bossWipe([[row, col, ""]]); Sound.tone({ f: 200, f2: 80, d: 0.3, v: 0.06, type: "sawtooth", boss: true }); }
+            mvPuff(Game.cellEl(row, col), ["🌸", "🌿"], 5);
+            Sound.tone({ f: 520, f2: 880, d: 0.3, v: 0.05, type: "triangle", boss: true });
+            FX.shake(2, 120);
+        };
+        const wilt = (r, by) => {
+            if (r.state === "wilt" || r.state === "gone") return;
+            r.state = "wilt"; r.t = 0; locked.delete(r.id); r.el.classList.remove("open"); r.el.classList.add("wilt");
+            mvPuff(Game.cellEl(r.cell[0], r.cell[1]), ["🌸", "🍂"], 3);
+            Sound.tone({ f: 420, f2: 180, d: 0.25, v: 0.04, type: "triangle", boss: true });
+            if (by === "word" && !said) { said = true; floatText("The rose wilted: that word is finished"); }
+            if (by === "pluck" && !plucked) { plucked = true; floatText("Plucked!"); }
+        };
+        for (const r of roses) mvTap(r.el, () => { if (r.state === "open") wilt(r, "pluck"); });
+        Sound.tone({ f: 110, f2: 220, d: 0.6, v: 0.05, type: "sawtooth", boss: true });
+        mvRun(f, "trellis", {
+            update(dt) {
+                clock += dt;
+                const z = libZone(), size = z.width / n, aim = mvSet();
+                const cc = mvCenter(line.cells[0]), pad = size * 0.3, half = size * 0.95, L = z.width;
+                const bw = horiz ? L + pad * 2 : half * 2, bh = horiz ? half * 2 : L + pad * 2, bx = horiz ? z.left - pad : cc.x - half, by = horiz ? cc.y - half : z.top - pad;
+                const key = Math.round(bw) + "x" + Math.round(bh) + ":" + Math.round(size);
+                geo.pad = pad; geo.half = half; geo.size = size; geo.L = L;
+                for (const r of roses) r.u = (horiz ? mvCenter(r.cell).x - z.left : mvCenter(r.cell).y - z.top);
+                if (key !== box) { box = key; svg.setAttribute("viewBox", `0 0 ${bw.toFixed(0)} ${bh.toFixed(0)}`); mvBox(plate, bx, by, bw, bh); build(size, z); }
+                else mvBox(plate, bx, by, bw, bh);
+                // the front of the vine
+                if (clock > 0.3 && front.u < L + size * 0.2) front.u += size * (armor ? 2.6 : big ? 4.2 : 3.3) * dt;
+                const pct = Math.min(100, (front.u + pad) / (L + pad * 2) * 100);
+                plate.style.clipPath = horiz ? `inset(-30% ${(100 - pct).toFixed(1)}% -30% 0)` : `inset(0 -30% ${(100 - pct).toFixed(1)}% -30%)`;
+                const [hx, hy] = pt(Math.min(front.u, L + size * 0.1), 0);
+                if (front.u < L + size * 0.15) mvPut(head, bx + hx, by + hy, size * 0.8, 1, horiz ? 0 : 90, 1); else head.style.opacity = "0";
+                let alive = 0;
+                for (const r of roses) {
+                    if (r.state === "gone") continue;
+                    alive++;
+                    const [px, py] = pt(r.u, r.side * size * 0.3), x = bx + px, y = by + py;
+                    if (r.state === "hidden") {
+                        if (front.u < r.u) continue;
+                        r.state = "bud"; r.age = 0; r.el.style.opacity = "1";
+                        Sound.tone({ f: 330 + r.j * 30, f2: 500 + r.j * 30, d: 0.1, v: 0.03, type: "triangle", boss: true });
+                    }
+                    r.age += dt;
+                    if (r.state === "bud" || r.state === "warn") {
+                        const [row, col] = r.cell;
+                        if (g.letters[row][col] && !libTakeable(r.cell)) { wilt(r, "word"); continue; }
+                        const left = wait - r.age;
+                        r.pop = Math.min(1, r.age / 0.45);
+                        if (left <= 1.1) { r.state = "warn"; r.b = 0.12 + 0.3 * (1 - Math.max(0, left) / 1.1); aim.add(r.id); } else r.b = 0.05 + Math.sin(r.age * 2 + r.j) * 0.015;
+                        if (left <= 0) { take(r); continue; }
+                        const shake = r.state === "warn" ? Math.sin(clock * 50 + r.j) * 2.2 : 0;
+                        mvPut(r.el, x, y, size * 1.02, 1, r.tilt + shake + Math.sin(clock * 1.7 + r.j) * 2, (0.5 + 0.12 * (r.b * 3)) * back(r.pop));
+                    } else if (r.state === "open") {
+                        r.t += dt;
+                        r.b = Math.min(1.1, 0.42 + 0.7 * back(Math.min(1, r.t / 0.6)));
+                        mvPut(r.el, x, y, size * 1.02, 1, r.tilt * 0.6 + Math.sin(clock * 1.5 + r.j) * 2.5, 0.8 + 0.4 * Math.min(1, r.t / 0.6));
+                    } else if (r.state === "wilt") {
+                        r.t += dt;
+                        const p = Math.min(1, r.t / 0.9);
+                        r.b = Math.max(0, r.b - dt * 0.8);
+                        mvPut(r.el, x, y + size * 0.25 * p, size * 1.02, 1, r.tilt + 50 * p, Math.max(0.2, 0.9 - 0.5 * p));
+                        r.el.style.opacity = String(1 - p);
+                        if (p >= 1) { r.state = "gone"; r.el.remove(); alive--; continue; }
+                    }
+                    const bs = r.b.toFixed(2);
+                    if (r.el.dataset.b !== bs) { r.el.dataset.b = bs; r.el.style.setProperty("--b", bs); }
+                }
+                mvSync(shown, aim, "mv-aimed");
+                if (front.u >= L && !alive) { floatText("The trellis is spent"); return false; }
+                return true;
+            },
+            expire() { if (roses.some(r => r.state === "open")) floatText("The roses wither"); },
+            clear() {
+                f.roses = null; mvSync(shown, mvSet(), "mv-aimed");
+                head.remove(); plate.classList.add("out");
+                for (const r of roses) { r.el.classList.remove("open"); r.el.classList.add("wilt", "out"); }
+                setTimeout(() => { plate.remove(); for (const r of roses) r.el.remove(); }, 800);
+            }
+        });
+    }
+
+    // ---- Queen Thistle: Strangler Fig. Roots climb the columns from the bottom edge; where a root reaches a letter it coils round
+    // the square and takes it. Click a root's pale tip to cut it
+    const FIG_TIP_ART = `<svg viewBox="0 0 40 52" aria-hidden="true"><circle cx="20" cy="28" r="19" fill="#d8ff9a" opacity=".28"/><path d="M20 4 C32 14 34 30 28 42 C25 47 15 47 12 42 C6 30 8 14 20 4Z" fill="#e6f7b0" stroke="#3a2414" stroke-width="3" stroke-linejoin="round"/><path d="M20 10 C20 20 20 32 20 42" fill="none" stroke="#a8cf6a" stroke-width="2.4" stroke-linecap="round"/><path d="M12 30 C6 28 2 22 4 16 C10 18 13 24 12 30Z" fill="#8bd36a" stroke="#3a2414" stroke-width="2.4" stroke-linejoin="round"/><path d="M28 24 C34 22 38 16 36 10 C30 12 27 18 28 24Z" fill="#8bd36a" stroke="#3a2414" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="14" r="2.4" fill="#fff" opacity=".9"/></svg>`;
+    const FIG_GRIP_ART = `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M8 78 C20 56 4 36 28 24 C46 16 60 30 52 44 C46 56 62 60 80 48" stroke="#2a1a10" stroke-width="12"/><path d="M92 74 C78 54 96 34 70 22 C54 14 38 28 48 42 C54 54 36 60 20 50" stroke="#2a1a10" stroke-width="10"/><path d="M50 94 C40 74 60 66 70 76 C80 86 94 70 88 58" stroke="#2a1a10" stroke-width="9"/><path d="M8 78 C20 56 4 36 28 24 C46 16 60 30 52 44 C46 56 62 60 80 48" stroke="#7b5230" stroke-width="7"/><path d="M92 74 C78 54 96 34 70 22 C54 14 38 28 48 42 C54 54 36 60 20 50" stroke="#6b4528" stroke-width="6"/><path d="M50 94 C40 74 60 66 70 76 C80 86 94 70 88 58" stroke="#7b5230" stroke-width="5"/><path d="M10 74 C20 58 8 40 28 28" stroke="#b58652" stroke-width="2" opacity=".8"/></g></svg>`;
+    function mvFig(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, count = armor ? 2 : big ? 4 : 3, cap = armor ? 2 : big ? 4 : 3, climb = (armor ? 0.75 : big ? 1.3 : 1) * (0.92 + k * 0.2), gripFor = (armor ? 1.7 : big ? 1.0 : 1.35) / (0.92 + k * 0.2);
+        const open = new Set(scopeAll().map(mvId));
+        const rowsOf = col => [...Array(n).keys()].filter(r => open.has(r + "," + col));
+        const weight = col => rowsOf(col).filter(r => libTakeable([r, col])).length;
+        const live = [...Array(n).keys()].filter(c => weight(c) > 0).sort(() => Math.random() - 0.5), pool = live.length ? live : [...Array(n).keys()].filter(c => rowsOf(c).length).sort(() => Math.random() - 0.5);
+        const cols = [];
+        for (const c of pool) { if (cols.length >= count) break; if (cols.every(x => Math.abs(x - c) > 1)) cols.push(c); }
+        for (const c of pool) { if (cols.length >= count) break; if (!cols.includes(c)) cols.push(c); }
+        if (!cols.length) { f.me.fig = 0; return; }
+        const roots = cols.map((col, i) => ({ col, fy: n + 0.9, state: "climb", t: 0, takes: 0, target: null, seed: Math.random() * 20, el: mvSprite("mv-fig", '<svg aria-hidden="true"></svg>'), tip: mvSprite("mv-figtip", FIG_TIP_ART), grip: null, gripAt: null, start: 0.4 + i * 0.55, key: "" }));
+        const shown = mvSet();
+        let clock = 0, said = false, cutAny = false;
+        const smooth = x => x * x * (3 - 2 * x);
+        // the lowest letter at or above the tip that the root can still take
+        const goalOf = r => { const rows = rowsOf(r.col).filter(row => libTakeable([row, r.col]) && row + 0.5 <= r.fy + 0.35); return rows.length ? Math.max(...rows) : -1; };
+        const cut = r => {
+            if (r.state === "cut" || r.state === "retreat" || r.state === "gone") return;
+            cutAny = true; r.state = "cut"; r.t = 0; r.tip.classList.add("cut");
+            if (r.grip) { r.grip.remove(); r.grip = null; }
+            r.el.classList.add("wither");
+            Sound.tone({ f: 900, f2: 300, d: 0.18, v: 0.06, type: "sawtooth", boss: true });
+            floatText("Cut the root!");
+            mvPuff(r.tip, ["🍂", "🌿"], 5);
+        };
+        for (const r of roots) mvTap(r.tip, () => cut(r));
+        Sound.tone({ f: 90, f2: 150, d: 0.7, v: 0.06, type: "sawtooth", boss: true });
+        // the root, drawn once from the bottom edge to the top for the board's current size and uncovered as it climbs
+        const build = (r, size, z, bx, by, bw, bh) => {
+            let sd = Math.floor(r.seed * 1000) + 11;
+            const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+            const colX = z.left + (r.col + 0.5) * size, y0 = z.bottom + size * 0.9, y1 = z.top - size * 0.3, step = size * 0.12, total = y0 - y1;
+            const xs = y => colX + Math.sin(y / size * 1.6 + r.seed) * size * 0.15 + Math.sin(y / size * 4.3 + r.seed * 2) * size * 0.035;
+            const pts = [];
+            for (let y = y0; y >= y1 - 0.1; y -= step) pts.push([xs(y) - bx, y - by, y0 - y]);
+            const wd = d => size * (0.2 - 0.12 * Math.min(1, d / total));
+            const left = [], right = [];
+            for (let i = 0; i < pts.length; i++) {
+                const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, w = wd(pts[i][2]) / 2;
+                left.push([pts[i][0] + nx * w, pts[i][1] + ny * w]); right.push([pts[i][0] - nx * w, pts[i][1] - ny * w]);
+            }
+            const poly = left.concat(right.reverse()), D = poly.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("") + "Z";
+            const out = [];
+            // rootlets first, so the trunk is over their roots
+            for (let i = 1; y0 - i * size * 0.62 > y1; i++) {
+                const y = y0 - i * size * 0.62 + (rnd() - 0.5) * size * 0.2, x = xs(y) - bx, s = i % 2 ? 1 : -1, len = size * (0.38 + rnd() * 0.4), w0 = wd(y0 - y) * 0.42;
+                const cx = x + s * len * 0.6, cy = y - len * 0.25 - by, ex = x + s * len, ey = y + len * 0.5 - by;
+                out.push(`<path d="M${x.toFixed(1)} ${(y - by).toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#2a1a10" stroke-width="${(w0 + 3).toFixed(1)}"/><path d="M${x.toFixed(1)} ${(y - by).toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#6b4528" stroke-width="${w0.toFixed(1)}"/>`);
+                for (const h of [0, 1, 2]) { const a = (rnd() - 0.5) * 1.6 + s * 0.5, hl = size * (0.1 + rnd() * 0.12); out.push(`<path d="M${ex.toFixed(1)} ${ey.toFixed(1)} q${(Math.sin(a) * hl).toFixed(1)} ${(Math.cos(a) * hl).toFixed(1)} ${(Math.sin(a) * hl * 1.5).toFixed(1)} ${(Math.cos(a) * hl * 1.7).toFixed(1)}" stroke="#4b2f1b" stroke-width="1.6"/>`); }
+            }
+            out.push(`<path d="${D}" fill="#6b4528" stroke="#2a1a10" stroke-width="3"/>`);
+            // the bark: a lighter edge, dark ridges, and two thin roots winding round the trunk
+            out.push(`<path d="${left.map((p, i) => (i ? "L" : "M") + (p[0] + 1.5).toFixed(1) + " " + p[1].toFixed(1)).join("")}" stroke="#a87b4c" stroke-width="2.4" opacity=".85"/>`);
+            for (const off of [-0.22, 0.05, 0.28]) out.push(`<path d="${pts.map((p, i) => (i ? "L" : "M") + (p[0] + wd(p[2]) * off).toFixed(1) + " " + p[1].toFixed(1)).join("")}" stroke="#3a2414" stroke-width="1.6" stroke-dasharray="${(size * 0.12).toFixed(0)} ${(size * 0.2).toFixed(0)}" opacity=".7"/>`);
+            for (const ph of [0, Math.PI]) {
+                const wind = pts.map(p => [p[0] + Math.sin(p[2] / size * 3.1 + ph) * wd(p[2]) * 0.62, p[1]]);
+                for (let i = 0; i + 8 < wind.length; i += 8) {
+                    const seg = wind.slice(i, i + 9), dd = seg.map((p, q) => (q ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+                    if (Math.floor(i / 8) % 2 === (ph ? 1 : 0)) out.push(`<path d="${dd}" stroke="#2a1a10" stroke-width="${(size * 0.075).toFixed(1)}"/><path d="${dd}" stroke="#8a6038" stroke-width="${(size * 0.045).toFixed(1)}"/>`);
+                }
+            }
+            r.el.firstElementChild.innerHTML = `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${out.join("")}</g>`;
+        };
+        mvRun(f, "fig", {
+            update(dt) {
+                clock += dt;
+                const z = libZone(), size = z.width / n, aim = mvSet();
+                let live = 0;
+                for (const r of roots) {
+                    if (r.state === "gone") continue;
+                    live++;
+                    const bx = z.left + (r.col + 0.5) * size - size * 1.1, by = z.top - size * 0.35, bw = size * 2.2, bh = z.height + size * 1.35, key = Math.round(size) + ":" + Math.round(z.left) + ":" + Math.round(z.top);
+                    if (key !== r.key) { r.key = key; r.el.firstElementChild.setAttribute("viewBox", `0 0 ${bw.toFixed(0)} ${bh.toFixed(0)}`); mvBox(r.el, bx, by, bw, bh); build(r, size, z, bx, by, bw, bh); }
+                    if (clock < r.start) { r.tip.style.opacity = "0"; r.el.style.clipPath = "inset(100% 0 0 0)"; continue; }
+                    const upTop = -0.6;
+                    if (r.state === "climb") {
+                        const goal = goalOf(r);
+                        r.target = goal;
+                        const stop = goal >= 0 ? goal + 0.5 : upTop;
+                        if (r.fy > stop) r.fy = Math.max(stop, r.fy - climb * dt * (0.85 + Math.sin(clock * 2 + r.seed) * 0.15));
+                        if (goal >= 0 && r.fy <= stop + 0.02) { r.state = "grip"; r.t = 0; r.gripAt = [goal, r.col]; r.grip = mvSprite("mv-grip", FIG_GRIP_ART); Sound.tone({ f: 130, f2: 70, d: 0.4, v: 0.05, type: "sawtooth", boss: true }); }
+                        else if (goal < 0 && r.fy <= upTop + 0.02) { r.state = "retreat"; r.t = 0; }
+                    } else if (r.state === "grip") {
+                        r.t += dt;
+                        const cell = r.gripAt, c = mvCenter(cell), p = Math.min(1, r.t / gripFor);
+                        aim.add(mvId(cell));
+                        mvPut(r.grip, c.x, c.y, size * (1.5 - 0.5 * smooth(p)), 1, p * 40, 0.6 + 0.4 * Math.min(1, r.t / 0.25));
+                        if (Math.random() < dt * 8) Sound.tone({ f: 80 + p * 90, d: 0.06, v: 0.02, type: "sawtooth", boss: true });
+                        if (!libTakeable(cell) && g.letters[cell[0]][cell[1]]) {
+                            if (!said) { said = true; floatText("The roots slipped: that word is finished"); }
+                            r.grip.remove(); r.grip = null; r.state = "climb"; r.fy -= 0.25;
+                        } else if (p >= 1) {
+                            if (g.letters[cell[0]][cell[1]] && libTakeable(cell)) { bossWipe([[cell[0], cell[1], ""]]); Sound.tone({ f: 220, f2: 70, d: 0.35, v: 0.07, type: "sawtooth", boss: true }); FX.shake(3, 140); }
+                            mvPuff(Game.cellEl(cell[0], cell[1]), ["🍂", "🌰"], 5);
+                            r.grip.remove(); r.grip = null; r.takes++;
+                            r.state = r.takes >= cap ? "retreat" : "climb"; r.t = 0; r.fy -= 0.35;
+                        }
+                    } else if (r.state === "retreat") {
+                        r.fy += climb * 2.2 * dt;
+                        if (r.fy >= n + 0.9) { r.state = "gone"; r.el.remove(); r.tip.remove(); continue; }
+                    } else if (r.state === "cut") {
+                        r.t += dt; r.fy += climb * 3.2 * dt;
+                        if (r.fy >= n + 0.9) { r.state = "gone"; r.el.remove(); r.tip.remove(); continue; }
+                    }
+                    const fyPx = z.top + r.fy * size, topPct = Math.max(0, Math.min(100, (fyPx - by) / (bh) * 100));
+                    r.el.style.clipPath = `inset(${topPct.toFixed(1)}% 0 0 0)`;
+                    const tx = z.left + (r.col + 0.5) * size + Math.sin(fyPx / size * 1.6 + r.seed) * size * 0.15 + Math.sin(fyPx / size * 4.3 + r.seed * 2) * size * 0.035;
+                    r.tip.style.opacity = r.fy > n + 0.5 ? "0" : "1";
+                    mvPut(r.tip, tx, fyPx - size * 0.12, size * 0.8, 1.3, Math.sin(clock * 3 + r.seed) * 6, r.state === "grip" ? 1.1 : 1);
+                }
+                mvSync(shown, aim, "mv-aimed");
+                if (!live) { if (cutAny) bossStun(1.5); return false; }
+                return true;
+            },
+            clear() {
+                mvSync(shown, mvSet(), "mv-aimed");
+                for (const r of roots) { if (r.grip) r.grip.remove(); r.tip.remove(); r.el.classList.add("out", "wither"); }
+                setTimeout(() => { for (const r of roots) r.el.remove(); }, 800);
+            }
         });
     }
     const VINE_HEAD_ART = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M2 30 C12 30 18 22 26 22 C36 22 40 30 34 34 C29 37 24 32 28 29" fill="none" stroke="#17381d" stroke-width="8.5" stroke-linecap="round"/><path d="M2 30 C12 30 18 22 26 22 C36 22 40 30 34 34 C29 37 24 32 28 29" fill="none" stroke="#4aa84e" stroke-width="4.8" stroke-linecap="round"/>
@@ -8940,43 +9452,398 @@ const Campaign = (() => {
             clear() { cv.remove(); }
         });
     }
+    // ---- Grumbleowl: the owl's picture, and Hoot Quiz. The owl hoots a clue; every other clue is hidden. Finish the hooted word before its time
+    // runs out, or it loses its first letter
+    const OWL_ART = (() => {
+        const wing = `<path d="M54 38 C40 22 20 18 3 28 C8 32 9 36 6 40 C12 42 14 46 11 51 C18 52 20 56 18 61 C32 60 46 54 56 50Z" fill="#7a5a3a" stroke="#2b2233" stroke-width="3.2" stroke-linejoin="round"/><path d="M18 33 L42 43 M12 42 L40 49 M15 52 L42 54" fill="none" stroke="#4d3722" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M7 33 C14 35 22 38 30 42" fill="none" stroke="#c9a572" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`;
+        return `<svg viewBox="0 0 140 100" aria-hidden="true"><g class="ow l">${wing}</g><g class="ow r"><g transform="translate(140 0) scale(-1 1)">${wing}</g></g>
+        <g fill="none" stroke="#e0a030" stroke-width="3.4" stroke-linecap="round"><path d="M61 78 L58 90 M61 78 L62 91 M61 78 L66 89"/><path d="M79 78 L82 90 M79 78 L78 91 M79 78 L74 89"/></g>
+        <ellipse cx="70" cy="56" rx="20" ry="26" fill="#8a6a4a" stroke="#2b2233" stroke-width="3.2"/><ellipse cx="70" cy="62" rx="12.5" ry="17" fill="#e1c997"/><path d="M62 52 q8 5 16 0 M62 60 q8 5 16 0 M63 68 q7 4 14 0" fill="none" stroke="#9a7a52" stroke-width="2" stroke-linecap="round"/>
+        <path d="M54 22 L50 6 L65 15Z M86 22 L90 6 L75 15Z" fill="#8a6a4a" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><circle cx="70" cy="30" r="17.5" fill="#8a6a4a" stroke="#2b2233" stroke-width="3.2"/>
+        <circle cx="62.5" cy="31" r="10" fill="#f1e4c4" stroke="#6b4f33" stroke-width="2"/><circle cx="77.5" cy="31" r="10" fill="#f1e4c4" stroke="#6b4f33" stroke-width="2"/>
+        <circle cx="62.5" cy="31" r="5.4" fill="#ffd23f" stroke="#2b2233" stroke-width="2"/><circle cx="77.5" cy="31" r="5.4" fill="#ffd23f" stroke="#2b2233" stroke-width="2"/><circle cx="62.5" cy="31.4" r="2.7" fill="#2b2233"/><circle cx="77.5" cy="31.4" r="2.7" fill="#2b2233"/><circle cx="61.4" cy="30" r="1" fill="#fff"/><circle cx="76.4" cy="30" r="1" fill="#fff"/>
+        <path d="M70 34 L66.5 41 L73.5 41Z" fill="#f29a2e" stroke="#2b2233" stroke-width="2" stroke-linejoin="round"/></svg>`;
+    })();
+    function mvQuiz(f, armor, big) {
+        const g = Game.state, k = (f.th && f.th.k) || 0, rounds = armor ? 3 : big ? 5 : 4, limit = (armor ? 13 : big ? 8 : 10) / (0.95 + k * 0.12);
+        const all = [...g.puzzle.across, ...g.puzzle.down], isAcross = e => g.puzzle.across.includes(e);
+        const right = e => Game.cellsOf(e).every(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c]);
+        const owl = mvSprite("mv-owl fly", OWL_ART), bubble = mvSprite("mv-hoot", "<b></b><u><i></i></u>"), label = bubble.querySelector("b"), bar = bubble.querySelector("i");
+        const need = mvSet(), shown = mvSet(), asked = new Set();
+        let target = null, state = "arrive", t = 0, round = 0, clock = 0, lastText = "";
+        const list = document.querySelector(".clues"), bar2 = document.getElementById("clue-bar");
+        const place = (size, z) => ({ x: Math.min(window.innerWidth - size * 1.2, z.right - size * 0.2), y: Math.max(size * 0.9, z.top - size * 0.8) });
+        const hush = on => {
+            if (list) list.classList.toggle("mv-hushed", on);
+            if (bar2) bar2.classList.toggle("mv-hushed", on && currentMyEntry() !== target);
+            for (const e of all) { const li = g.clueItems && g.clueItems.get(e); if (li) li.classList.toggle("mv-hooted", on && e === target); }
+        };
+        const next = () => {
+            const pool = all.filter(e => !asked.has(e) && !right(e));
+            if (!pool.length || round >= rounds) { state = "leave"; t = 0; target = null; owl.classList.add("fly"); owl.classList.remove("perch"); return; }
+            target = U.pick(pool.sort((a, b) => Game.cellsOf(b).filter(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]).length - Game.cellsOf(a).filter(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]).length).slice(0, 4));
+            asked.add(target); round++; state = "hoot"; t = limit;
+            label.textContent = "Hoot! " + target.number + (isAcross(target) ? " Across" : " Down");
+            bubble.classList.remove("good", "bad"); bubble.classList.add("on");
+            Sound.tone({ f: 330, f2: 270, d: 0.28, v: 0.06, type: "sine", boss: true }); setTimeout(() => Sound.tone({ f: 300, f2: 240, d: 0.34, v: 0.06, type: "sine", boss: true }), 260);
+            U.restart(owl, "ruffle");
+        };
+        Sound.tone({ f: 200, f2: 120, d: 0.5, v: 0.04, type: "triangle", boss: true });
+        mvRun(f, "quiz", {
+            update(dt) {
+                clock += dt;
+                const z = libZone(), size = z.width / g.puzzle.size, p = place(size, z), aim = mvSet();
+                const ow = size * 1.7;
+                if (state === "arrive") {
+                    t += dt; const q = Math.min(1, t / 1.1), e = 1 - Math.pow(1 - q, 3);
+                    mvPut(owl, p.x + (1 - e) * size * 9, p.y - (1 - e) * size * 2.4 - Math.sin(q * Math.PI) * size * 0.4, ow, 0.72, (1 - e) * -8, 1);
+                    if (q >= 1) { owl.classList.remove("fly"); owl.classList.add("perch"); state = "pause"; t = 0.9; }
+                } else {
+                    if (state !== "leave") mvPut(owl, p.x, p.y, ow, 0.72, 0, 1);
+                    if (state === "pause") { if ((t -= dt) <= 0) next(); }
+                    else if (state === "hoot") {
+                        t -= dt;
+                        if (right(target)) {
+                            bubble.classList.add("good"); label.textContent = "Right!"; state = "gap"; t = 1;
+                            mvPuff(owl, ["✨", "🪶"], 4); Sound.tone({ f: 520, f2: 880, d: 0.18, v: 0.05, type: "triangle", boss: true });
+                        } else if (t <= 0) {
+                            const cells = Game.cellsOf(target), first = cells[0], pick = g.letters[first[0]][first[1]] && libTakeable(first) ? first : cells.find(c => g.letters[c[0]][c[1]] && libTakeable(c));
+                            bubble.classList.add("bad"); label.textContent = "Too slow!"; state = "gap"; t = 1.2;
+                            if (pick) { bossWipe([[pick[0], pick[1], ""]]); mvPuff(Game.cellEl(pick[0], pick[1]), ["🪶", "💨"], 5); Sound.tone({ f: 260, f2: 90, d: 0.3, v: 0.06, type: "sawtooth", boss: true }); floatText("Hoot! The first letter flew off", false); }
+                            else floatText("Hoot! Too slow", false);
+                            U.restart(owl, "ruffle");
+                        } else {
+                            for (const [r, c] of Game.cellsOf(target)) if (g.letters[r][c] !== g.puzzle.solution[r][c]) aim.add(r + "," + c);
+                            if (t < 3 && Math.floor(t * 3) !== Math.floor((t + dt) * 3)) Sound.tone({ f: 700, f2: 650, d: 0.04, v: 0.025, type: "square", boss: true });
+                        }
+                        bar.style.width = Math.max(0, t / limit * 100).toFixed(1) + "%";
+                    } else if (state === "gap") {
+                        if ((t -= dt) <= 0) { bubble.classList.remove("on"); target = null; state = "pause"; t = 0.5; }
+                    } else if (state === "leave") {
+                        t += dt; const q = Math.min(1, t / 1.1), e = q * q;
+                        bubble.classList.remove("on");
+                        mvPut(owl, p.x + e * size * 9, p.y - e * size * 3 - Math.sin(q * Math.PI) * size * 0.3, ow, 0.72, e * 8, 1); owl.style.opacity = String(1 - e);
+                        if (q >= 1) return false;
+                    }
+                }
+                if (state !== "arrive") mvPut(bubble, p.x - size * 2.9, p.y + size * 0.05, size * 3.6, 0.3, 0, 1);
+                hush(!!target);
+                mvSync(shown, aim, "mv-need");
+                return true;
+            },
+            clear() {
+                hush(false); mvSync(shown, mvSet(), "mv-need");
+                if (list) list.classList.remove("mv-hushed");
+                if (bar2) bar2.classList.remove("mv-hushed");
+                for (const e of all) { const li = g.clueItems && g.clueItems.get(e); if (li) li.classList.remove("mv-hooted"); }
+                owl.remove(); bubble.remove();
+            }
+        });
+    }
+
+    // ---- Grumbleowl: Woodpecker. A woodpecker clings to a marked column and hammers it; each pecked letter is driven out of the board
+    const PECKER_ART = `<svg viewBox="0 0 110 130" aria-hidden="true"><path d="M40 86 L22 126 L40 119 L50 127 L58 98Z" fill="#2b2a33" stroke="#14121a" stroke-width="3" stroke-linejoin="round"/><path d="M30 104 L45 108 M27 114 L47 118" stroke="#f6f2e6" stroke-width="3.2" stroke-linecap="round"/>
+        <g fill="none" stroke="#8a7a55" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M56 88 L67 98 L65 109"/><path d="M60 90 L73 94 L76 105"/><path d="M52 90 L51 106"/></g><g stroke="#14121a" stroke-width="2.4" stroke-linecap="round"><path d="M65 109 L67 114 M76 105 L79 110 M51 106 L50 111"/></g>
+        <path d="M33 42 C26 62 31 88 46 99 C61 97 71 78 69 56 C67 40 53 31 33 42Z" fill="#26242d" stroke="#14121a" stroke-width="3.2" stroke-linejoin="round"/><path d="M52 44 C61 52 67 72 56 95 C67 91 73 74 69 56 C67 46 59 40 52 44Z" fill="#f1e8d0" stroke="#14121a" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M58 56 l5 2 M58 66 l6 2 M57 76 l6 2" stroke="#8a7a58" stroke-width="2" stroke-linecap="round"/><path d="M36 48 C30 66 35 87 47 97 C54 80 53 62 47 46Z" fill="#1d1b23" stroke="#14121a" stroke-width="2.4" stroke-linejoin="round"/><g fill="#f6f2e6"><circle cx="40" cy="62" r="2.2"/><circle cx="44" cy="72" r="2.2"/><circle cx="41" cy="82" r="2.2"/><circle cx="46" cy="90" r="2"/></g>
+        <g class="wp-head"><path d="M48 24 C50 8 68 6 76 16 C68 14 58 16 48 24Z" fill="#d63a3a" stroke="#7a1414" stroke-width="2.4" stroke-linejoin="round"/><circle cx="61" cy="28" r="15.5" fill="#26242d" stroke="#14121a" stroke-width="3.2"/><path d="M50 32 C56 41 70 39 76 30 C69 25 58 26 50 32Z" fill="#f6f2e6" stroke="#14121a" stroke-width="2" stroke-linejoin="round"/><path d="M50 22 C56 12 68 12 74 18 C68 16 58 18 50 22Z" fill="#e24848"/>
+        <circle cx="67.5" cy="25" r="4" fill="#fff" stroke="#14121a" stroke-width="1.6"/><circle cx="68.6" cy="25" r="2.1" fill="#14121a"/><path d="M75 25 L106 29 L75 34Z" fill="#9aa0aa" stroke="#3a3f48" stroke-width="2.6" stroke-linejoin="round"/><path d="M78 28 L100 29.5" stroke="#d6dae0" stroke-width="1.6" stroke-linecap="round"/></g></svg>`;
+    function mvPeck(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, pecks = armor ? 3 : big ? 7 : 5, strike = (armor ? 0.28 : big ? 0.17 : 0.22) / (0.95 + k * 0.1);
+        const open = new Set(scopeAll().map(mvId)), rowsOf = col => [...Array(n).keys()].filter(r => open.has(r + "," + col));
+        const goal = col => rowsOf(col).find(r => g.letters[r][col] && libTakeable([r, col]));
+        const cols = [...Array(n).keys()].map(c => ({ c, w: rowsOf(c).filter(r => libTakeable([r, c])).length + Math.random() })).sort((a, b) => b.w - a.w);
+        const col = cols.length && cols[0].w >= 1 ? cols[Math.floor(Math.random() * Math.min(3, cols.filter(x => x.w >= 1).length))].c : -1;
+        if (col < 0) { f.me.peck = 0; return; }
+        const trunk = mvSprite("mv-trunk", "<i></i>"), bird = mvSprite("mv-pecker fly", PECKER_ART), head = bird.querySelector(".wp-head");
+        const aimed = mvSet(), shown = mvSet();
+        let state = "mark", t = 0, done = 0, hits = 0, y = 0, fromY = 0, toY = 0, clock = 0, pk = 0, row = -1, pull = 0;
+        const rise = q => 1 - Math.pow(1 - q, 3);
+        const place = () => { const z = libZone(), size = z.width / n, c = mvCenter([0, col]); return { z, size, x: c.x, top: z.top }; };
+        Sound.tone({ f: 120, f2: 200, d: 0.5, v: 0.04, type: "triangle", boss: true });
+        mvRun(f, "peck", {
+            update(dt) {
+                clock += dt; t += dt;
+                const { z, size, x } = place(), W = size * 1.75, H = W * 1.18, tw = size * 1.04, aim = mvSet();
+                mvBox(trunk, x - tw / 2, z.top - size * 0.1, tw, z.height + size * 0.2);
+                const grow = state === "mark" ? Math.min(1, t / 1.0) : 1;
+                trunk.style.clipPath = `inset(0 0 ${((1 - rise(grow)) * 100).toFixed(1)}% 0)`;
+                const rowY = r => mvCenter([r, col]).y;
+                if (state === "mark") {
+                    row = goal(col); if (row !== undefined) aim.add(row + "," + col);
+                    mvPut(bird, x - size * 5, z.top - size * 1.6, W, 1.18, 0, 1);
+                    bird.style.opacity = "0";
+                    if (t >= 1.0) { state = "fly"; t = 0; fromY = z.top - size * 1.6; y = fromY; }
+                } else if (state === "fly") {
+                    row = goal(col);
+                    if (row === undefined) { state = "leave"; t = 0; return true; }
+                    toY = rowY(row);
+                    const q = Math.min(1, t / 0.9), e = rise(q);
+                    bird.style.opacity = "1";
+                    y = fromY + (toY - fromY) * e;
+                    const bx = x - size * 5 * (1 - e) - size * 0.25;
+                    mvPut(bird, bx - W * 0.445, y + H * 0.285, W, 1.18, (1 - e) * 14, 1);
+                    aim.add(row + "," + col);
+                    if (q >= 1) { bird.classList.remove("fly"); state = "wind"; t = 0; hits = 0; pk = 0; Sound.tone({ f: 500, f2: 300, d: 0.1, v: 0.04, type: "triangle", boss: true }); }
+                } else {
+                    // hammering: back, strike, back, strike...
+                    if (state === "hop") {
+                        const q = Math.min(1, t / 0.26); y = fromY + (toY - fromY) * rise(q);
+                        if (q >= 1) { state = "wind"; t = 0; hits = 0; }
+                    } else if (state === "wind") {
+                        pk = -10 * Math.min(1, t / (strike * 0.5)); pull = Math.min(1, t / (strike * 0.5));
+                        if (t >= strike * 0.5) { state = "hit"; t = 0; }
+                    } else if (state === "hit") {
+                        const q = Math.min(1, t / (strike * 0.35)); pk = -10 + 42 * q; pull = 1 - q;
+                        if (q >= 1) {
+                            hits++; state = "recoil"; t = 0;
+                            const cell = [row, col], c = mvCenter(cell);
+                            Sound.tone({ f: 900 + Math.random() * 250, f2: 380, d: 0.05, v: 0.06, type: "square", boss: true });
+                            FX.burst({ x: c.x - size * 0.3, y: c.y, n: 5, colors: ["#c8964e", "#8a5a2e", "#e0b878"], shape: "rect", speed: [90, 260], gravity: 700, life: [0.35, 0.7], size: [2, 5], angle: Math.PI, spread: 1.6 });
+                            if (hits >= 3) {
+                                if (g.letters[row][col] && libTakeable(cell)) {
+                                    const ch = g.letters[row][col];
+                                    bossWipe([[row, col, ""]]);
+                                    const el = mvSprite("mv-flyltr", "<b></b>"); el.firstChild.textContent = ch;
+                                    const vx = size * (3 + Math.random() * 2), vy = -size * (5 + Math.random() * 2), born = performance.now();
+                                    const step = now => { const s = (now - born) / 1000; if (s > 1.1 || !el.isConnected) { el.remove(); return; } mvPut(el, c.x + vx * s, c.y + vy * s + size * 9 * s * s, size * 0.85, 1, s * 420, 1 - s * 0.6); requestAnimationFrame(step); };
+                                    requestAnimationFrame(step);
+                                    FX.shake(3, 120); Sound.tone({ f: 200, f2: 70, d: 0.2, v: 0.06, type: "sawtooth", boss: true });
+                                }
+                                done++;
+                            }
+                        }
+                    } else if (state === "recoil") {
+                        pk = 22 * Math.max(0, 1 - t / (strike * 0.5)) - 3; pull = Math.min(1, t / (strike * 0.5));
+                        if (t >= strike * 0.5) {
+                            if (hits >= 3) {
+                                const nr = goal(col);
+                                if (done >= pecks || nr === undefined) { state = "leave"; t = 0; }
+                                else { fromY = y; toY = rowY(nr); row = nr; state = "hop"; t = 0; }
+                            } else { state = "wind"; t = 0; }
+                        }
+                    }
+                    if (state === "leave") {
+                        const q = Math.min(1, t / 1.0), e = q * q;
+                        bird.classList.add("fly"); pk = 0;
+                        mvPut(bird, x - size * 0.25 - W * 0.445 - e * size * 6, y + H * 0.285 - e * size * 4, W, 1.18, -e * 18, 1); bird.style.opacity = String(1 - e);
+                        trunk.style.opacity = String(1 - q);
+                        if (q >= 1) return false;
+                    } else {
+                        if (row >= 0) aim.add(row + "," + col);
+                        mvPut(bird, x - size * 0.25 - W * 0.445 - pull * size * 0.2, y + H * 0.285, W, 1.18, 0, 1);
+                    }
+                    if (head) head.setAttribute("style", "rotate:" + pk.toFixed(1) + "deg");
+                }
+                mvSync(shown, aim, "mv-aimed");
+                return true;
+            },
+            clear() { mvSync(shown, mvSet(), "mv-aimed"); trunk.remove(); bird.remove(); }
+        });
+    }
+    // ---- Grumbleowl: Fireflies. The board goes dark; only squares near a firefly can be read or typed. Finish a word and a firefly settles on it for good
+    const FIREFLY_ART = `<svg viewBox="0 0 50 40" aria-hidden="true"><circle cx="25" cy="22" r="19" fill="#eaff7a" opacity=".22"/><ellipse cx="14" cy="14" rx="11" ry="5" fill="#fff" fill-opacity=".7" stroke="#2b2233" stroke-width="1.6" transform="rotate(-24 14 14)"/><ellipse cx="34" cy="12" rx="11" ry="5" fill="#fff" fill-opacity=".7" stroke="#2b2233" stroke-width="1.6" transform="rotate(26 34 12)"/><ellipse cx="25" cy="22" rx="12" ry="7" fill="#3a3320" stroke="#2b2233" stroke-width="2.4"/><ellipse cx="14" cy="22" rx="8" ry="5.6" fill="#f4ff6a" stroke="#2b2233" stroke-width="2"/><circle cx="37" cy="21" r="4.4" fill="#3a3320" stroke="#2b2233" stroke-width="2"/><path d="M40 17 L45 11 M38 16 L40 9" stroke="#2b2233" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+    function mvFireflies(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, count = armor ? 4 : big ? 2 : 3, glow = armor ? 1.9 : big ? 1.2 : 1.5;
+        const cv = document.createElement("canvas");
+        cv.className = "mv-dark"; cv.style.opacity = "0"; cv.style.transition = "opacity 1.2s ease-out";
+        mvLayer().appendChild(cv);
+        const z0 = libZone();
+        const ctx = cv.getContext("2d");
+        const flies = Array.from({ length: count }, (_, i) => ({ el: mvSprite("mv-firefly", FIREFLY_ART), x: z0.width * (0.15 + 0.7 * Math.random()), y: z0.height * (0.15 + 0.7 * Math.random()), tx: 0, ty: 0, ph: Math.random() * 6, settled: false, cells: null, to: null, gone: false, face: 1 }));
+        for (const fl of flies) { fl.tx = fl.x; fl.ty = fl.y; }
+        const right = e => Game.cellsOf(e).every(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c]);
+        const done = new Set();
+        const lit = mvSet();                                // squares a settled firefly holds
+        let w = 0, h = 0, clock = 0, said = false;
+        f.flies = { lit: (r, c) => {
+            if (lit.has(r + "," + c)) return true;
+            const z = libZone(), size = z.width / n, cx = (c + 0.5) * size, cy = (r + 0.5) * size;
+            return flies.some(fl => !fl.settled && !fl.gone && Math.hypot(fl.x - cx, fl.y - cy) < glow * size * 0.85);
+        } };
+        Sound.tone({ f: 200, f2: 60, d: 0.9, v: 0.05, type: "sine", boss: true });
+        mvRun(f, "fireflies", {
+            update(dt) {
+                clock += dt;
+                const z = libZone(), size = z.width / n;
+                if (Math.round(z.width) !== w || Math.round(z.height) !== h) { w = Math.round(z.width); h = Math.round(z.height); cv.width = w; cv.height = h; }
+                cv.style.transform = `translate(${Math.round(z.left)}px, ${Math.round(z.top)}px)`;
+                if (clock > 0.05) cv.style.opacity = "1";
+                // a firefly lands on each word you finish
+                for (const e of [...g.puzzle.across, ...g.puzzle.down]) {
+                    if (done.has(e) || !right(e)) continue;
+                    done.add(e);
+                    const free = flies.filter(q => !q.settled && !q.gone);
+                    if (free.length < 2) continue;                       // one firefly always keeps wandering
+                    const cells = Game.cellsOf(e), mid = cells[Math.floor(cells.length / 2)], mx = (mid[1] + 0.5) * size, my = (mid[0] + 0.5) * size;
+                    free.sort((a, b) => Math.hypot(a.x - mx, a.y - my) - Math.hypot(b.x - mx, b.y - my));
+                    const fl = free[0]; fl.to = [mx, my]; fl.cells = cells; fl.tx = mx; fl.ty = my;
+                    if (!said) { said = true; floatText("A firefly settled on your word"); }
+                }
+                for (const fl of flies) {
+                    if (fl.gone) continue;
+                    if (fl.cells && !fl.settled) {
+                        const d = Math.hypot(fl.tx - fl.x, fl.ty - fl.y);
+                        if (d < size * 0.15) { fl.settled = true; for (const [r, c] of fl.cells) lit.add(r + "," + c); Sound.tone({ f: 700, f2: 1100, d: 0.2, v: 0.04, type: "sine", boss: true }); mvPuff(fl.el, ["✨"], 3); }
+                    }
+                    if (!fl.settled) {
+                        const d = Math.hypot(fl.tx - fl.x, fl.ty - fl.y);
+                        if (!fl.cells && d < size * 0.5) { fl.tx = z.width * (0.08 + 0.84 * Math.random()); fl.ty = z.height * (0.08 + 0.84 * Math.random()); }
+                        const sp = (fl.cells ? 3.2 : 1.05 + Math.sin(clock * 0.9 + fl.ph) * 0.25) * size, ang = Math.atan2(fl.ty - fl.y, fl.tx - fl.x) + Math.sin(clock * 2.2 + fl.ph) * (fl.cells ? 0.1 : 0.7);
+                        fl.x += Math.cos(ang) * sp * dt; fl.y += Math.sin(ang) * sp * dt;
+                        if (Math.abs(Math.cos(ang)) > 0.25) fl.face = Math.cos(ang) > 0 ? 1 : -1;
+                    }
+                    const bob = Math.sin(clock * 5 + fl.ph) * size * 0.07;
+                    fl.el.querySelector("svg").style.setProperty("scale", fl.face < 0 ? "-1 1" : "1 1");
+                    mvPut(fl.el, z.left + fl.x, z.top + fl.y + bob - (fl.settled ? size * 0.38 : 0), size * 0.62, 0.8, 0, 1);
+                }
+                ctx.globalCompositeOperation = "source-over";
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = "rgba(3, 2, 14, .94)";
+                ctx.fillRect(0, 0, w, h);
+                ctx.globalCompositeOperation = "destination-out";
+                const hole = (x, y, r) => { const gr = ctx.createRadialGradient(x, y, r * 0.3, x, y, r); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); };
+                for (const fl of flies) if (!fl.gone && !fl.settled) hole(fl.x, fl.y, glow * size * (1 + Math.sin(clock * 3 + fl.ph) * 0.04));
+                for (const id of lit) { const [r, c] = id.split(",").map(Number); hole((c + 0.5) * size, (r + 0.5) * size, size * 0.82); }
+                ctx.globalCompositeOperation = "source-over";
+                for (const fl of flies) if (!fl.gone) { const r = (fl.settled ? 0.9 : glow) * size, x = fl.x, y = fl.y, gr = ctx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(255, 244, 150, .22)"); gr.addColorStop(1, "rgba(255, 244, 150, 0)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
+                return true;
+            },
+            clear() { f.flies = null; cv.style.opacity = "0"; setTimeout(() => cv.remove(), 1300); for (const fl of flies) fl.el.remove(); }
+        });
+    }
+
+    // ---- Grumbleowl: Talon Swoop. A shadow grows over your squares; click it before the owl lands. If it does, its talons clamp
+    // a 3 by 3 of letters and carry them off
+    const TALON_ART = `<svg viewBox="0 0 100 130" aria-hidden="true"><path d="M30 0 L70 0 L66 50 L34 50Z" fill="#b58a52" stroke="#4a3418" stroke-width="3.2" stroke-linejoin="round"/><path d="M30 12 L44 20 L56 12 L70 20 M32 28 L46 36 L56 28 L68 36" fill="none" stroke="#7a5a2e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="50" cy="58" rx="22" ry="11" fill="#e4b24a" stroke="#4a3418" stroke-width="3.2"/><path d="M36 54 L64 54" stroke="#f4d37a" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+        <g class="tg l"><path d="M34 62 C22 76 16 94 24 114" fill="none" stroke="#4a3418" stroke-width="13" stroke-linecap="round"/><path d="M34 62 C22 76 16 94 24 114" fill="none" stroke="#e4b24a" stroke-width="8" stroke-linecap="round"/><path d="M22 108 C20 120 26 126 36 128 C30 122 28 116 30 108Z" fill="#26242d" stroke="#14121a" stroke-width="2" stroke-linejoin="round"/></g>
+        <g class="tg c"><path d="M50 66 C50 82 50 98 50 116" fill="none" stroke="#4a3418" stroke-width="13" stroke-linecap="round"/><path d="M50 66 C50 82 50 98 50 116" fill="none" stroke="#e4b24a" stroke-width="8" stroke-linecap="round"/><path d="M44 112 C44 122 50 128 56 130 C56 124 56 118 56 112Z" fill="#26242d" stroke="#14121a" stroke-width="2" stroke-linejoin="round"/></g>
+        <g class="tg r"><path d="M66 62 C78 76 84 94 76 114" fill="none" stroke="#4a3418" stroke-width="13" stroke-linecap="round"/><path d="M66 62 C78 76 84 94 76 114" fill="none" stroke="#e4b24a" stroke-width="8" stroke-linecap="round"/><path d="M78 108 C80 120 74 126 64 128 C70 122 72 116 70 108Z" fill="#26242d" stroke="#14121a" stroke-width="2" stroke-linejoin="round"/></g></svg>`;
     function mvSwoop(f, armor, big) {
-        let left = armor ? 2 : 4, state = "gap", t = 1.3, cell = null, shadow = null, total = 1;
-        const land = (hit) => {
-            const n = Game.state.puzzle.size, g = Game.state;
+        let left = armor ? 2 : 4, state = "gap", t = 1.3, cell = null, shadow = null, total = 1, talon = null, held = [];
+        const smooth = x => x * x * (3 - 2 * x), g0 = Game.state;
+        const settle = () => { left--; state = "gap"; t = 1.1; };
+        const scared = () => {
             if (shadow) { shadow.remove(); shadow = null; }
-            left--; state = "gap"; t = 1.1;
-            if (hit) {
-                const list = [];
-                for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const r = cell[0] + dr, c = cell[1] + dc; if (r >= 0 && c >= 0 && r < n && c < n && g.letters[r][c] && libTakeable([r, c])) list.push([r, c, ""]); }
-                if (list.length) bossWipe(list);
-                mvPuff(Game.cellEl(cell[0], cell[1]), ["🪶", "💨"], 6);
-                FX.shake(6, 260);
-                Sound.tone({ f: 500, f2: 120, d: 0.3, v: 0.08, type: "sawtooth", boss: true });
-            } else { floatText("Scared it off!"); Sound.tone({ f: 900, f2: 500, d: 0.12, v: 0.05, type: "triangle", boss: true }); }
+            floatText("Scared it off!"); Sound.tone({ f: 900, f2: 500, d: 0.12, v: 0.05, type: "triangle", boss: true });
+            settle();
         };
         mvRun(f, "swoop", {
             update(dt) {
-                const z = libZone(), n = Game.state.puzzle.size, size = z.width / n, g = Game.state;
+                const z = libZone(), n = g0.puzzle.size, size = z.width / n, g = Game.state;
                 t -= dt;
                 if (state === "gap" && t <= 0) {
                     if (left <= 0) return false;
                     const pool = mvLetterCells();
                     cell = U.pick(pool.length ? pool : scopeAll());
                     shadow = mvSprite("mv-shadow", "<i></i>");
-                    mvTap(shadow, () => { if (state === "warn") land(false); });
+                    mvTap(shadow, () => { if (state === "warn") scared(); });
                     state = "warn"; t = total = armor ? 2.2 : big ? 1.1 : 1.6;
                     Sound.tone({ f: 200, f2: 400, d: total, v: 0.04, type: "sine", boss: true });
                 } else if (state === "warn") {
                     const p = mvCenter(cell), k = 1 - Math.max(0, t) / total;
                     mvPut(shadow, p.x, p.y, size * (1.6 + 1.4 * k), 1, 0, 1);
                     shadow.style.setProperty("--k", String(k));
-                    if (t <= 0) land(true);
+                    if (t <= 0) { state = "dive"; t = 0.34; talon = mvSprite("mv-talon", TALON_ART); Sound.tone({ f: 900, f2: 200, d: 0.3, v: 0.05, type: "sawtooth", boss: true }); }
+                } else if (state === "dive") {
+                    const p = mvCenter(cell), q = 1 - Math.max(0, t) / 0.34, e = q * q, W = size * 2.7, H = W * 1.3, y0 = z.top - H, y1 = p.y - H * 0.16;
+                    mvPut(talon, p.x, y0 + (y1 - y0) * e, W, 1.3, 0, 1);
+                    if (shadow) shadow.style.opacity = String(1 - q * 0.6);
+                    if (q >= 1) {
+                        state = "clamp"; t = 0.22; talon.classList.add("clamp");
+                        const list = [];
+                        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const r = cell[0] + dr, c = cell[1] + dc; if (r >= 0 && c >= 0 && r < n && c < n && g.letters[r][c] && libTakeable([r, c])) list.push([r, c]); }
+                        held = list.map(([r, c]) => { const el = mvSprite("mv-flyltr", "<b></b>"); el.firstChild.textContent = g.letters[r][c]; return { el, dr: r - cell[0], dc: c - cell[1] }; });
+                        if (list.length) bossWipe(list.map(([r, c]) => [r, c, ""]));
+                        mvPuff(Game.cellEl(cell[0], cell[1]), ["🪶", "💨"], 6);
+                        FX.shake(6, 260);
+                        Sound.tone({ f: 500, f2: 120, d: 0.3, v: 0.08, type: "sawtooth", boss: true });
+                    }
+                } else if (state === "clamp") {
+                    const p = mvCenter(cell), W = size * 2.7, H = W * 1.3, y1 = p.y - H * 0.16;
+                    mvPut(talon, p.x, y1, W, 1.3, 0, 0.94 + Math.sin(t * 60) * 0.01);
+                    for (const h of held) mvPut(h.el, p.x + h.dc * size, p.y + h.dr * size, size * 0.8, 1, 0, 1);
+                    if (t <= 0) { state = "lift"; t = 0.9; if (shadow) { shadow.remove(); shadow = null; } }
+                } else if (state === "lift") {
+                    const p = mvCenter(cell), q = 1 - Math.max(0, t) / 0.9, e = q * q, W = size * 2.7, H = W * 1.3, y1 = p.y - H * 0.16, y2 = z.top - H * 1.3;
+                    const cy = y1 + (y2 - y1) * e;
+                    mvPut(talon, p.x, cy, W, 1.3, Math.sin(q * 9) * 3, 1);
+                    for (const h of held) { const sw = 1 - e * 0.6; mvPut(h.el, p.x + h.dc * size * sw + Math.sin(q * 11 + h.dr) * size * 0.1, cy + H * 0.16 + h.dr * size * sw + size * 0.2 * e, size * 0.8 * (1 - e * 0.4), 1, Math.sin(q * 10 + h.dc) * 16, 1); h.el.style.opacity = String(Math.min(1, (1 - q) * 3)); }
+                    if (t <= 0) { talon.remove(); talon = null; for (const h of held) h.el.remove(); held = []; settle(); }
                 }
                 if (state === "gap" && left <= 0 && t <= 0) return false;
                 return true;
             },
-            clear() { if (shadow) shadow.remove(); }
+            clear() { if (shadow) shadow.remove(); if (talon) talon.remove(); for (const h of held) h.el.remove(); }
+        });
+    }
+
+    // ---- Grumbleowl: Owl Barrage. Owls cross the board dropping sticks, acorns, rocks and pinecones; each lands in a cloud of smoke and
+    // destroys the letter it hits (a rock takes the squares beside it too). Click a falling piece to knock it away; finished words are safe
+    const STICK_ART = `<svg viewBox="0 0 64 24" aria-hidden="true"><path d="M3 15 C16 7 40 17 61 8" fill="none" stroke="#2b2233" stroke-width="8" stroke-linecap="round"/><path d="M3 15 C16 7 40 17 61 8" fill="none" stroke="#8a5a30" stroke-width="4.6" stroke-linecap="round"/><path d="M30 12 L40 3 M44 13 L52 19" fill="none" stroke="#2b2233" stroke-width="5" stroke-linecap="round"/><path d="M30 12 L40 3 M44 13 L52 19" fill="none" stroke="#8a5a30" stroke-width="2.4" stroke-linecap="round"/><path d="M8 13 C20 8 36 14 54 9" fill="none" stroke="#c4925a" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></svg>`;
+    const ROCK_ART = `<svg viewBox="0 0 48 42" aria-hidden="true"><path d="M4 30 L9 10 L24 3 L40 11 L44 30 L28 39 L12 38Z" fill="#8e949c" stroke="#2b2233" stroke-width="3.2" stroke-linejoin="round"/><path d="M9 10 L24 17 L40 11 M24 17 L28 39 M24 17 L4 30 M24 17 L44 30" fill="none" stroke="#5c626b" stroke-width="2" stroke-linejoin="round"/><path d="M12 14 L22 9" stroke="#c9cfd6" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+    const CONE_ART = `<svg viewBox="0 0 40 54" aria-hidden="true"><path d="M20 3 C32 6 37 22 34 36 C32 46 26 51 20 51 C14 51 8 46 6 36 C3 22 8 6 20 3Z" fill="#8a5a30" stroke="#2b2233" stroke-width="3.2" stroke-linejoin="round"/><path d="M8 18 Q20 24 32 18 M7 27 Q20 34 33 27 M9 36 Q20 43 31 36 M13 44 Q20 49 27 44" fill="none" stroke="#4d2f14" stroke-width="2.4" stroke-linecap="round"/><path d="M14 12 Q18 9 22 10" fill="none" stroke="#d6a56a" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+    function mvBarrage(f, armor, big) {
+        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, owlsN = armor ? 3 : big ? 6 : 4, each = big ? 3 : 2, fall = (armor ? 1.5 : big ? 0.9 : 1.15) / (0.95 + k * 0.12), speed = (armor ? 3.6 : big ? 5.2 : 4.3);
+        const KINDS = [["stick", STICK_ART, 1.1, 0.34], ["acorn", ACORN_ART, 0.62, 1.2], ["rock", ROCK_ART, 0.8, 0.88], ["cone", CONE_ART, 0.6, 1.35]];
+        const owls = Array.from({ length: owlsN }, (_, i) => ({ el: mvSprite("mv-owl fly", OWL_ART), dir: i % 2 ? -1 : 1, lane: 0.08 + Math.random() * 0.5, t: -0.4 - i * 0.6, drops: Array.from({ length: each }, () => 0.2 + Math.random() * 0.6).sort(), made: 0, ph: Math.random() * 6, gone: false }));
+        const bits = [];
+        let said = false, clock = 0;
+        const smoke = (x, y, size, scale) => {
+            for (const [dx, dy, d] of [[0, 0, 0], [-0.35, -0.2, 0.18], [0.4, -0.1, 0.3]]) {
+                const el = mvSprite("mv-smoke", "<i></i>");
+                mvPut(el, x + dx * size * scale, y + dy * size * scale, size * 1.7 * scale, 1, 0, 1);
+                el.style.animationDelay = d + "s"; el.style.setProperty("--s", String(0.7 + Math.random() * 0.5));
+                setTimeout(() => el.remove(), 3000 + d * 1000);
+            }
+        };
+        const land = b => {
+            b.state = "gone"; b.el.remove(); if (b.shade) b.shade.remove();
+            const z = libZone(), size = z.width / n, c = mvCenter(b.cell), list = [];
+            const cells = b.kind === "rock" ? [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] : [[0, 0]];
+            for (const [dr, dc] of cells) { const r = b.cell[0] + dr, cc = b.cell[1] + dc; if (r >= 0 && cc >= 0 && r < n && cc < n && g.letters[r][cc] && libTakeable([r, cc])) list.push([r, cc, ""]); }
+            if (list.length) bossWipe(list);
+            smoke(c.x, c.y, size, b.kind === "rock" ? 1.35 : 1);
+            FX.burst({ x: c.x, y: c.y, n: b.kind === "rock" ? 14 : 9, colors: b.kind === "rock" ? ["#8e949c", "#c9cfd6", "#5c626b"] : ["#8a5a30", "#c4925a", "#4d2f14"], shape: "rect", speed: [90, 360], gravity: 600, life: [0.4, 0.9], size: [2, 6] });
+            FX.shake(b.kind === "rock" ? 5 : 3, 160);
+            Sound.tone({ f: b.kind === "rock" ? 110 : 160, f2: 60, d: 0.28, v: 0.07, type: "square", boss: true });
+            if (list.length) Sound.tone({ f: 380, f2: 120, d: 0.2, v: 0.04, type: "sawtooth", boss: true });
+        };
+        Sound.tone({ f: 340, f2: 270, d: 0.4, v: 0.05, type: "sine", boss: true });
+        mvRun(f, "barrage", {
+            update(dt) {
+                clock += dt;
+                const z = libZone(), size = z.width / n, span = z.width + size * 5;
+                for (const o of owls) {
+                    if (o.gone) continue;
+                    o.t += dt;
+                    if (o.t < 0) { o.el.style.opacity = "0"; continue; }
+                    const q = Math.min(1, o.t * speed * size / span), x = o.dir > 0 ? z.left - size * 2.5 + span * q : z.right + size * 2.5 - span * q, y = z.top + z.height * o.lane - size * 0.3 + Math.sin(clock * 3 + o.ph) * size * 0.14;
+                    o.el.style.opacity = "1";
+                    mvPut(o.el, x, y, size * 1.9, 0.72, Math.sin(clock * 3 + o.ph) * 4, 1);
+                    o.el.querySelector("svg").style.setProperty("scale", o.dir > 0 ? "1 1" : "-1 1");
+                    while (o.made < o.drops.length && q >= o.drops[o.made]) {
+                        o.made++;
+                        const [kind, art, wd, ratio] = KINDS[Math.floor(Math.random() * KINDS.length)];
+                        const live = mvLetterCells().filter(([r, c]) => Math.abs(mvCenter([r, c]).x - x) < size * 1.6 && mvCenter([r, c]).y > y + size * 0.5), pool = live.length ? live : mvLetterCells().filter(([r, c]) => mvCenter([r, c]).y > y + size * 0.5), cands = pool.length ? pool : scopeAll(), cell = cands[Math.floor(Math.random() * cands.length)];
+                        const b = { kind, el: mvSprite("mv-drip", art), shade: mvSprite("mv-drop", "<i></i>"), cell, x0: x, y0: y + size * 0.4, t: 0, state: "fall", wd, ratio, spin: (Math.random() - 0.5) * 520 };
+                        mvTap(b.el, () => { if (b.state !== "fall") return; b.state = "gone"; b.el.remove(); b.shade.remove(); mvPuff(b.el, ["💨", "✨"], 3); Sound.tone({ f: 900, f2: 1300, d: 0.1, v: 0.05, type: "triangle", boss: true }); if (!said) { said = true; floatText("Knocked it away!"); } });
+                        bits.push(b);
+                        Sound.tone({ f: 300, f2: 200, d: 0.12, v: 0.03, type: "triangle", boss: true });
+                    }
+                    if (o.t * speed * size >= span) { o.gone = true; o.el.remove(); }
+                }
+                for (const b of bits) {
+                    if (b.state !== "fall") continue;
+                    b.t += dt;
+                    const q = Math.min(1, b.t / fall), c = mvCenter(b.cell), e = q * q;
+                    mvPut(b.el, b.x0 + (c.x - b.x0) * (0.2 + 0.8 * q), b.y0 + (c.y - b.y0) * e, size * b.wd, b.ratio, b.spin * q, 0.6 + 0.4 * Math.min(1, q * 3));
+                    mvPut(b.shade, c.x, c.y + size * 0.1, size * (0.3 + 0.9 * q), 0.5, 0, 1); b.shade.style.opacity = String(0.2 + 0.6 * q);
+                    if (q >= 1) land(b);
+                }
+                return !(owls.every(o => o.gone) && bits.every(b => b.state === "gone"));
+            },
+            clear() { for (const o of owls) o.el.remove(); for (const b of bits) { b.el.remove(); b.shade.remove(); } }
         });
     }
     const THIEF_ART = `<svg viewBox="0 0 72 56" aria-hidden="true"><path d="M52 40 C70 40 72 14 60 6 C66 20 56 24 48 28 Z" fill="#b8742e" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><ellipse cx="34" cy="36" rx="20" ry="14" fill="#c8843a" stroke="#2b2233" stroke-width="3"/><circle cx="20" cy="22" r="11" fill="#c8843a" stroke="#2b2233" stroke-width="3"/><path d="M13 14 L12 6 L19 11 M24 12 L27 5 L28 14" fill="#c8843a" stroke="#2b2233" stroke-width="2.6" stroke-linejoin="round"/><circle cx="16" cy="21" r="2.4" fill="#2b2233"/><circle cx="25" cy="21" r="2.4" fill="#2b2233"/><ellipse cx="20" cy="27" rx="3.4" ry="2.4" fill="#2b2233"/><path d="M22 44 L18 54 M42 46 L46 54" stroke="#2b2233" stroke-width="4" stroke-linecap="round"/></svg>`;
@@ -9849,6 +10716,8 @@ const Campaign = (() => {
         if (f.inked && f.inked.has(here)) return "inked";
         if (f.creases && f.folds && f.folds.has(here)) return "folded";
         if (f.hedge && f.hedge.has(here)) return "hedge";
+        if (f.roses && f.roses.has(here)) return "rosed";
+        if (f.flies && !f.flies.lit(g.row, g.col)) return "unlit";
         if (f.vined && f.vined.has(here)) return "vined";
         if (f.honey && f.honey.has(here)) { mvStruggle(here); return "honey"; }
         if (f.goo && f.goo.has(here)) return "goo";
@@ -9892,6 +10761,8 @@ const Campaign = (() => {
         if (why === "inked") floatText("Ink! Soak it up with the blotting paper", false);
         if (why === "folded") floatText("Creased shut: drag along the crease to flatten it", false);
         if (why === "hedge") floatText("Thorns! Click them to prune the hedge", false);
+        if (why === "unlit") floatText("Too dark there: stay near a firefly", false);
+        if (why === "rosed") floatText("A rose is open there: click it to pluck it", false);
         if (why === "vined") floatText("The vine has this square: click its head to cut it", false);
         if (why === "goo") floatText("Goo! Rub the splat off with the pointer", false);
         if (why === "drop") floatText("A gumdrop is stuck there: rub it off", false);
