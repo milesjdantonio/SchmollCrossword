@@ -441,8 +441,8 @@
 .ht-qgoal { padding: 9px; border-radius: 10px; text-align: center; background: color-mix(in srgb, var(--accent) 14%, var(--surface-solid)); font: 800 13px var(--font-body); }
 
 /* a reward box and its reel */
-.ht-bigbox.shake { animation: ht-shake .18s linear infinite; }
-@keyframes ht-shake { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) translateY(-3px); } }
+.ht-bigbox.shake { animation: ht-shake2 .18s linear infinite; }
+@keyframes ht-shake2 { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) translateY(-3px); } }
 .ht-reel { overflow: hidden; border-radius: 14px; background: #14101f; }
 .ht-strip { display: flex; gap: 8px; padding: 10px 0; }
 .ht-prize { flex: 0 0 100px; height: 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 10px; background: linear-gradient(#231d36, color-mix(in srgb, var(--rc) 45%, #14101f)); border-bottom: 4px solid var(--rc); color: #fff; text-align: center; }

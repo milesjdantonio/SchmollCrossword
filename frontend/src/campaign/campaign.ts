@@ -4389,7 +4389,7 @@ export function startCampaign() {
             if (!f.lava.size) f.me.lavacols = 0;
         }
         if (f.me.holylight > 0 && (f.holyShrink = (f.holyShrink || 0) + 1) >= 3) { f.me.holylight = 0; floatText("The light went out! 💫"); }
-        for (const [k, msg] of [["drain", "Board watered! 🌱"], ["lasers", "Grid shut down! 🎯"], ["keyswap", "Your keys are back ⌨️"], ["siren", "The sirens fall silent 🐚"], ["maelstrom", "The whirlpool stills 🌊"], ["prism", "The prism shatters 💎"], ["tithe", "Tithe broken! 🪙"], ["ascend", "Your letters came back down 🕊️"]]) if (f.me[k] > 0) {
+        for (const [k, msg] of [["drain", "Board watered! 🌱"], ["lasers", "Grid shut down! 🎯"], ["keyswap", "Your keys are back ⌨️"], ["siren", "The sirens fall silent 🐚"], ["maelstrom", "The whirlpool stills 🌊"], ["prism", "The prism shatters 💎"], ["ascend", "Your letters came back down 🕊️"]]) if (f.me[k] > 0) {
             if (k === "prism" && (now - (f.prismAt || 0) < 1500 || now - (f.prismCopyAt || 0) < 250)) continue;   // the prism's own copies, and words already nearly done when it rose, don't break it
             if ((f.taps["w-" + k] = (f.taps["w-" + k] || 0) + 1) >= 2) { f.me[k] = 0; f.taps["w-" + k] = 0; floatText(msg); }   // two words
             else floatText("1 more word!");
@@ -4787,7 +4787,7 @@ export function startCampaign() {
             case "forgetful": f.me.forgetful = dur; mvForgetful(f, armor, big); break;             // Forgetful Squirrel: dig the right mounds
             case "stampede": f.me.stampede = dur; mvStampede(f, armor, big); break;               // Stampede: finished words hold
             case "treehole": f.me.treehole = dur; mvTreeHole(f, armor, big); break;                // Hollow Tree: go in and swipe the squirrels off
-            case "spout": f.me.spout = dur; mvSpout(f, armor, big); break;                         // Chasing Spout: click it three times
+            case "spout": f.me.spout = dur; mvTwister(f, armor, big, { sand: true }); break;                         // Chasing Spout: click it three times
             case "burrowline": f.me.burrowline = dur; mvBurrow(f, armor, big); break;              // Burrow Line: land, tunnel, surface
             case "sandpit": f.me.sandpit = dur; mvSandpit(f, armor, big); break;                   // Sandpit: click it five times before it grows
             case "sandroar": f.me.sandroar = dur; mvSandRoar(f, armor, big); break;                // Sand Roar: sand flies, three columns of sand drop
@@ -7670,9 +7670,9 @@ export function startCampaign() {
     // carrying something: the pointer itself becomes a picture of it (never the highlight cursor)
     function mvHold(svg, w, h, hx, hy) {
         const url = "data:image/svg+xml;utf8," + encodeURIComponent(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" '));
-        document.documentElement.style.setProperty("--mv-cursor", 'url("' + url + '") ' + hx + " " + hy + ", grab"); document.documentElement.classList.add("mv-held");
+        document.documentElement.style.setProperty("--mv-cursor", 'url("' + url + '") ' + hx + " " + hy + ", grab"); document.documentElement.classList.add("mv-holding");
     }
-    function mvRelease() { document.documentElement.classList.remove("mv-held"); document.documentElement.style.removeProperty("--mv-cursor"); }
+    function mvRelease() { document.documentElement.classList.remove("mv-holding"); document.documentElement.style.removeProperty("--mv-cursor"); }
     // a piece that follows the pointer from the moment it is pressed
     function mvDrag(el, { start, move, end }) {
         el.addEventListener("pointerdown", e => {
@@ -11658,7 +11658,7 @@ export function startCampaign() {
             },
             update(dt) {
                 clock += dt;
-                const z = libZone(), sz = z.width / n, top = z.top - sz * 0.45, e3 = q => q * q * (3 - 2 * q), Lmax = sz * (n * 0.55 + 0.5), w = sz * 0.56;
+                const z = libZone(), sz = z.width / n, top = z.top - sz * 0.45, e3 = q => q * q * (3 - 2 * q), Lmax = sz * (n * 0.55 + 0.5), w = sz * 0.74;
                 if (!hint && clock > 0.6) { hint = true; floatText("Swipe your cursor across a spear to cut it shorter", true); }
                 for (const s of sp) {
                     if (s.state === "gone") continue;
@@ -11779,7 +11779,7 @@ export function startCampaign() {
                 }
                 ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.scale(dpr, dpr);
                 ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = vis;
-                ctx.fillStyle = "rgba(226,240,252,.96)"; ctx.fillRect(0, 0, z.width, z.height);
+                ctx.fillStyle = "rgba(226,240,252,.8)"; ctx.fillRect(0, 0, z.width, z.height);          // buried, not gone: the letters show faintly under the snow
                 for (const b of blobs) {
                     const bx = ((b.x + clock * 0.05 * (b.w ? 1 : 0.6)) % 1.3 - 0.15) * z.width, by = (b.y + Math.sin(clock * 0.4 + b.p) * 0.08) * z.height, r = b.r * sz, gr = ctx.createRadialGradient(bx, by, 0, bx, by, r);
                     gr.addColorStop(0, b.w ? "rgba(255,255,255,.7)" : "rgba(160,196,232,.5)"); gr.addColorStop(1, "rgba(255,255,255,0)");
@@ -11787,7 +11787,8 @@ export function startCampaign() {
                 }
                 ctx.globalCompositeOperation = "destination-out";
                 for (const [r, c] of cells) {
-                    const cl = clear.get(r + "," + c) || 0;
+                    // the word you are in, and every frozen square: the ice shows through the snow with its letter inside
+                    const cl = Math.max(clear.get(r + "," + c) || 0, ice.has(r + "," + c) ? 0.92 : 0);
                     if (cl < 0.02) continue;
                     const cx = (c + 0.5) * sz, cy = (r + 0.5) * sz, gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, sz * 0.98);
                     gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(0.62, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)");
@@ -11971,7 +11972,11 @@ export function startCampaign() {
                 if (state === "wait") {
                     if (t > 0) return true;
                     if (done >= strikes) return false;
-                    const e = currentMyEntry(), cells = e ? Game.cellsOf(e).map(([r, c]) => [r, c]) : [];
+                    // your word first; if it has nothing left to hit, the fullest word on the board
+                    const liveIn = cs => cs.filter(cell => libTakeable(cell)).length;
+                    const e = currentMyEntry();
+                    let cells = e ? Game.cellsOf(e).map(([r, c]) => [r, c]) : [];
+                    if (!liveIn(cells)) { let best = 0; for (const w of [...g.puzzle.across, ...g.puzzle.down]) { const cs = Game.cellsOf(w).map(([r, c]) => [r, c]), m = liveIn(cs); if (m > best) { best = m; cells = cs; } } }
                     if (!cells.some(cell => libTakeable(cell))) { t = 1.2; if (!hint) { hint = true; floatText("The bolt finds nothing to strike", true); } return true; }
                     word = cells; state = "warn"; t = warn;
                     for (const [r, c] of word) { const cl = Game.cellEl(r, c); if (cl) cl.classList.add("mv-aimed"); }
@@ -12267,24 +12272,35 @@ export function startCampaign() {
     }
 
     // ---- 8.2 Twister
-    function mvTwister(f, armor, big) {
+    // o.sand: the Sandworm's Chasing Spout, the same funnel in sand, collapsed by three clicks instead of right letters
+    function mvTwister(f, armor, big, o: any = {}) {
+        const sand = !!o.sand, kind = sand ? "spout" : "cyclone";
         const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, every = (armor ? 2.4 : big ? 1.1 : 1.6) / (0.9 + k * 0.45), need = armor ? 4 : big ? 7 : 5;
         const el = mvSprite("mv-twister", "<canvas></canvas>"), canvas = el.querySelector("canvas"), ctx = canvas.getContext("2d");
-        el.style.pointerEvents = "none";
+        el.style.pointerEvents = sand ? "auto" : "none";
         const shown = mvSet(), lifts = [];
-        let hp = need, px = 0, py = 0, vx = 0, vy = 0, ready = false, goal = null, hop = 0, clock = 0, acc = every * 0.7, vis = 0, dying = 0;
+        let clicks = 0, hp = need, px = 0, py = 0, vx = 0, vy = 0, ready = false, goal = null, hop = 0, clock = 0, acc = every * 0.7, vis = 0, dying = 0;
         const pickGoal = () => { const list = scopeAll().filter(([r, c]) => g.letters[r][c] && libTakeable([r, c])); goal = list.length ? U.pick(list) : [g.row, g.col]; };
         const flip = () => { const other = g.direction === "across" ? "down" : "across"; if ((other === "across" ? g.acrossAt : g.downAt)[g.row][g.col]) { g.direction = other; Game.render(); } };
         const lift = (from, ch, to, near) => {
-            const sz = mvCellSize(), tile = mvSprite("mv-flyltr windborne", "<b></b>");
+            const sz = mvCellSize(), tile = mvSprite(sand ? "mv-flyltr sandborne" : "mv-flyltr windborne", "<b></b>");
             tile.firstChild.textContent = ch; tile.style.fontSize = Math.round(sz * 0.62) + "px"; tile.style.animation = "none";
             lifts.push({ tile, fromCell: from, from: mvCenter(from), to: to ? mvCenter(to) : null, toCell: to, ch, t: 0, spin: 540 + Math.random() * 300, side: Math.random() < 0.5 ? -1 : 1, near, off: Math.random() * Math.PI * 2 });
         };
         Sound.tone({ f: 120, f2: 380, d: 1, v: 0.06, type: "sawtooth", boss: true });
         pickGoal();
-        mvRun(f, "cyclone", {
+        if (sand) mvTap(el, () => {
+            if (dying) return;
+            clicks++; hp = need * (1 - clicks / 3);
+            const sz = mvCellSize(); FX.ring({ x: px, y: py - sz, color: "#ffe2a8", r0: 10, r1: sz * 1.6, dur: 0.4, width: 5 });
+            FX.burst({ x: px, y: py - sz, n: 16, colors: ["#f2d594", "#d9b26a", "#b98745"], shape: "circle", speed: [80, 280], gravity: 300, life: [0.4, 0.9], size: [3, 8] });
+            mvBeep(300 + clicks * 140, 140, 0.15, 0.06, "triangle");
+            if (clicks >= 3) { dying = 0.001; el.style.pointerEvents = "none"; floatText("The spout collapsed into a heap of sand!", true); bossStun(1.5); }
+            else floatText("Spout hit " + clicks + " of 3", true);
+        });
+        mvRun(f, kind, {
             typed(row, col, letter, right) {
-                if (!right || dying) return;
+                if (sand || !right || dying) return;
                 hp--;
                 mvBeep(500 + (need - hp) * 90, 300, 0.1, 0.05, "triangle");
                 if (hp <= 0) {
@@ -12315,20 +12331,20 @@ export function startCampaign() {
                     const s = i / (layers - 1), y = H0 * (0.04 + s * 0.9), rx = W0 * (0.48 - 0.4 * Math.pow(s, 0.85)), ry = rx * 0.2, cx = W0 / 2 + Math.sin(clock * 3.2 + s * 5) * W0 * 0.04 * (1 - s) - lean * W0 * 0.35 * s;
                     const a = 0.2 + 0.25 * (1 - s);
                     ctx.beginPath(); ctx.ellipse(cx, y, rx, ry, 0, 0, Math.PI * 2);
-                    ctx.fillStyle = "rgba(" + (96 + s * 40) + "," + (108 + s * 40) + "," + (128 + s * 36) + "," + a.toFixed(2) + ")"; ctx.fill();
-                    ctx.strokeStyle = "rgba(236,243,252," + (0.25 + 0.3 * (1 - s)).toFixed(2) + ")"; ctx.lineWidth = 1.6; ctx.stroke();
+                    ctx.fillStyle = sand ? "rgba(" + (196 + s * 30) + "," + (146 + s * 34) + "," + (82 + s * 30) + "," + (a + 0.08).toFixed(2) + ")" : "rgba(" + (96 + s * 40) + "," + (108 + s * 40) + "," + (128 + s * 36) + "," + a.toFixed(2) + ")"; ctx.fill();
+                    ctx.strokeStyle = (sand ? "rgba(255,232,186," : "rgba(236,243,252,") + (0.25 + 0.3 * (1 - s)).toFixed(2) + ")"; ctx.lineWidth = 1.6; ctx.stroke();
                     const ph = clock * 6 - s * 9;
-                    ctx.beginPath(); ctx.ellipse(cx, y, rx, ry, 0, ph, ph + 1.1); ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2.4; ctx.stroke();
+                    ctx.beginPath(); ctx.ellipse(cx, y, rx, ry, 0, ph, ph + 1.1); ctx.strokeStyle = sand ? "rgba(255,244,214,.85)" : "rgba(255,255,255,.85)"; ctx.lineWidth = 2.4; ctx.stroke();
                 }
                 // the cloud it hangs from and the dust it drags
                 const cl = ctx.createRadialGradient(W0 / 2, H0 * 0.04, 0, W0 / 2, H0 * 0.04, W0 * 0.5);
-                cl.addColorStop(0, "rgba(70,80,104,.7)"); cl.addColorStop(1, "rgba(70,80,104,0)"); ctx.save(); ctx.translate(W0 / 2, H0 * 0.04); ctx.scale(1, 0.32); ctx.translate(-W0 / 2, -H0 * 0.04); ctx.fillStyle = cl; ctx.beginPath(); ctx.arc(W0 / 2, H0 * 0.04, W0 * 0.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                cl.addColorStop(0, sand ? "rgba(150,100,46,.7)" : "rgba(70,80,104,.7)"); cl.addColorStop(1, sand ? "rgba(150,100,46,0)" : "rgba(70,80,104,0)"); ctx.save(); ctx.translate(W0 / 2, H0 * 0.04); ctx.scale(1, 0.32); ctx.translate(-W0 / 2, -H0 * 0.04); ctx.fillStyle = cl; ctx.beginPath(); ctx.arc(W0 / 2, H0 * 0.04, W0 * 0.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
                 // dust kicked up where the funnel touches down (loose puffs, never a solid patch)
-                if (!dying && Math.random() < dt * 26) FX.burst({ x: px - lean * W0 * 0.35 + (Math.random() - 0.5) * W0 * 0.5, y: py + H0 * 0.12, n: 1, colors: ["#e6ebf2", "#cfd6e0"], shape: "circle", speed: [30, 110], gravity: -60, life: [0.4, 0.9], size: [3, 7] });
+                if (!dying && Math.random() < dt * 26) FX.burst({ x: px - lean * W0 * 0.35 + (Math.random() - 0.5) * W0 * 0.5, y: py + H0 * 0.12, n: sand ? 2 : 1, colors: sand ? ["#f2d594", "#d9b26a", "#b98745"] : ["#e6ebf2", "#cfd6e0"], shape: "circle", speed: [30, 110], gravity: -60, life: [0.4, 0.9], size: [3, 7] });
                 // squares it is over
                 const reach = sz * 1.15 * shrink, near = scopeAll().filter(([r, cc]) => { const q = mvCenter([r, cc]); return Math.hypot(q.x - px, q.y - py) < reach + sz * 0.3; });
                 const want = mvSet(); if (!dying) for (const cell of near) want.add(mvId(cell));
-                mvSync(shown, want, "mv-gusted");
+                mvSync(shown, want, sand ? "mv-sanded" : "mv-gusted");
                 if (!dying && (acc -= dt) <= 0) {
                     acc = every; flip();
                     const loose = near.filter(([r, cc]) => g.letters[r][cc] && libTakeable([r, cc])), take = armor ? 2 : big ? 4 : 3;
@@ -12370,7 +12386,7 @@ export function startCampaign() {
                 }
                 return true;
             },
-            clear() { mvFade(el, 900); mvSync(shown, mvSet(), "mv-gusted"); for (const L of lifts) { L.tile.remove(); if (L.toCell && !g.letters[L.toCell[0]][L.toCell[1]]) bossWipe([[L.toCell[0], L.toCell[1], L.ch]]); } lifts.length = 0; }
+            clear() { mvFade(el, 900); mvSync(shown, mvSet(), sand ? "mv-sanded" : "mv-gusted"); for (const L of lifts) { L.tile.remove(); if (L.toCell && !g.letters[L.toCell[0]][L.toCell[1]]) bossWipe([[L.toCell[0], L.toCell[1], L.ch]]); } lifts.length = 0; }
         });
     }
 
@@ -12765,7 +12781,7 @@ export function startCampaign() {
         <g class="gd-legs" stroke="#2b2233" stroke-width="4" stroke-linecap="round" fill="none"><path d="M44 96 L40 128 L34 152 M66 96 L70 128 L78 152" stroke="#d6cfba" stroke-width="9"/><path d="M44 96 L40 128 L34 152 M66 96 L70 128 L78 152"/></g>
         <path d="M32 90 H78 L74 112 H36 Z" fill="#c8302f" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M34 98 H76" stroke="#e8b84a" stroke-width="4"/>
         <path d="M38 54 C38 44 72 44 72 54 L70 90 H40 Z" fill="url(#gb)" stroke="#2b2233" stroke-width="4" stroke-linejoin="round"/><path d="M42 62 H68 M42 70 H68 M44 78 H66" stroke="#9c9378" stroke-width="3.5"/><path d="M55 50 V90" stroke="#9c9378" stroke-width="3"/>
-        <g class="gd-spear"><path d="M80 66 L100 130" stroke="#2b2233" stroke-width="7" stroke-linecap="round"/><path d="M80 66 L100 130" stroke="#a8743a" stroke-width="3.6" stroke-linecap="round"/><path d="M78 66 L72 40 L88 58 Z" fill="#cfd8e6" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M70 74 L82 68" stroke="#2b2233" stroke-width="7" stroke-linecap="round"/><path d="M70 74 L82 68" stroke="#d6cfba" stroke-width="3.4" stroke-linecap="round"/></g>
+        <g class="gd-spear"><path d="M63 57 L76 70" stroke="#2b2233" stroke-width="9" stroke-linecap="round"/><path d="M63 57 L76 70" stroke="#d6cfba" stroke-width="5" stroke-linecap="round"/><path d="M80 66 L100 130" stroke="#2b2233" stroke-width="7" stroke-linecap="round"/><path d="M80 66 L100 130" stroke="#a8743a" stroke-width="3.6" stroke-linecap="round"/><path d="M78 66 L72 40 L88 58 Z" fill="#cfd8e6" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M70 74 L82 68" stroke="#2b2233" stroke-width="7" stroke-linecap="round"/><path d="M70 74 L82 68" stroke="#d6cfba" stroke-width="3.4" stroke-linecap="round"/></g>
         <circle cx="55" cy="30" r="16" fill="url(#gb)" stroke="#2b2233" stroke-width="4"/><path d="M39 28 C39 8 71 8 71 28 L71 31 H39 Z" fill="#e8b84a" stroke="#2b2233" stroke-width="3.5"/><path d="M55 10 C62 -2 76 0 80 8 C70 6 64 12 62 16" fill="#c8302f" stroke="#2b2233" stroke-width="3"/><circle cx="49" cy="34" r="4" fill="#14121c"/><circle cx="61" cy="34" r="4" fill="#14121c"/><circle cx="49" cy="34" r="1.6" fill="#6cf2ff"/><circle cx="61" cy="34" r="1.6" fill="#6cf2ff"/><path d="M50 43 H60 M52 41 V45 M55 41 V45 M58 41 V45" stroke="#2b2233" stroke-width="2"/>
         <g class="gd-shield"><circle cx="30" cy="76" r="24" fill="#e8b84a" stroke="#2b2233" stroke-width="4"/><circle cx="30" cy="76" r="17" fill="#1b3a78" stroke="#2b2233" stroke-width="3"/><path d="M18 76 Q30 64 42 76 Q30 88 18 76 Z" fill="none" stroke="#f4cf64" stroke-width="3"/><circle cx="30" cy="76" r="4" fill="#f4cf64"/></g></svg>`;
     const SWORD_ART = `<svg viewBox="0 0 40 130" aria-hidden="true"><path d="M20 2 L28 14 V90 H12 V14 Z" fill="#e8f0fa" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 8 V88" stroke="#9fb4cc" stroke-width="3"/><rect x="2" y="90" width="36" height="9" rx="4" fill="#e8b84a" stroke="#2b2233" stroke-width="3.5"/><rect x="16" y="99" width="8" height="22" rx="3" fill="#6a3a1a" stroke="#2b2233" stroke-width="3"/><circle cx="20" cy="126" r="5" fill="#e8b84a" stroke="#2b2233" stroke-width="3"/></svg>`;
@@ -12780,11 +12796,11 @@ export function startCampaign() {
         guards.forEach(d => { d.rider.style.pointerEvents = "none"; });
         const sword = { el: null, held: false, x: -300, y: -300, swing: 0, home: null, off: null, beam: null, tag: null };
         const piles = [];
-        let clock = 0, hint = false, timeUp = 0, sand = null, took = false, ride = 2.6;
+        let clock = 0, hint = false, timeUp = 0, sand = null, took = false, ride = 2.6, doneAt = 0;
         const showSword = () => {
             if (sword.el) return; const z = libZone(), sz = z.width / n; sword.beam = mvSprite("mv-swordbeam", "<i></i>"); sword.tag = mvSprite("mv-swordtag", "<b>Take the sword</b>"); sword.beam.style.pointerEvents = "none"; sword.tag.style.pointerEvents = "none";
-            sword.el = mvSprite("mv-sword", SWORD_ART); sword.el.style.animation = "mv-appear .8s ease-out backwards, mv-bob 1.2s ease-in-out infinite alternate";
-            const hx = z.left - sz * 1.15, hy = z.top + z.height * 0.5; mvPut(sword.el, hx, hy, sz * 0.8, 3.2, 20, 1); mvBox(sword.beam, hx - sz * 0.6, hy - z.height * 0.5, sz * 1.2, z.height); mvPut(sword.tag, hx, hy - sz * 2.8, sz * 3, 0.3, 0, 1); sword.home = { x: hx, y: hy };
+            sword.el = mvSprite("mv-sword", SWORD_ART); sword.el.style.animation = "mv-appear .8s ease-out backwards, mv-swordbob 1.2s ease-in-out infinite alternate";
+            const hx = z.left + z.width * 0.5, hy = z.top + z.height * 0.5; mvPut(sword.el, hx, hy, sz * 0.95, 3.2, 180, 1); mvBox(sword.beam, hx - sz * 0.7, z.top - sz * 0.4, sz * 1.4, hy - z.top + sz * 0.4); mvPut(sword.tag, hx, hy - sz * 2.1, sz * 3, 0.3, 0, 1); sword.home = { x: hx, y: hy };
             FX.ring({ x: hx, y: hy, color: "#ffe9a0", r0: 10, r1: sz * 2.2, dur: 0.9, width: 6 }); FX.burst({ x: hx, y: hy, n: 26, colors: ["#fff6d8", "#ffd25a", "#ffffff"], shape: "star", speed: [60, 260], gravity: -30, life: [0.6, 1.4], size: [3, 9], glow: true }); mvBeep(900, 1500, 0.4, 0.06, "triangle");
             mvTap(sword.el, () => { sword.held = true; mvFade(sword.el, 250); mvFade(sword.beam, 300); mvFade(sword.tag, 200); mvHold(SWORD_ART, 30, 96, 15, 4); mvBeep(900, 1300, 0.2, 0.05, "triangle"); floatText("You have the sword! Click a guard to swing it", true); });
         };
@@ -12846,7 +12862,7 @@ export function startCampaign() {
                         d.jt += dt; const q = Math.min(1, d.jt / 0.7), spd = (z.width + sz * 6) / ride, hx = d.jx0 + d.dir * spd * d.jt, e = q * q * (3 - 2 * q);
                         if (d.horse) { mvPut(d.horse, hx, y - sz * 0.35, sz * 2.8, 0.7, 0, 1); d.horse.style.transform += ` scaleX(${d.dir})`; if (d.dir > 0 ? hx > z.right + sz * 3.4 : hx < z.left - sz * 3.4) { d.horse.remove(); d.horse = null; } }
                         const px = d.jx0 + (d.lx - d.jx0) * e, py = (y - sz * 1.0) + sz * 0.65 * e - Math.sin(Math.PI * q) * sz * 1.0;
-                        mvPut(d.body, px, py, sz * 1.25, 1.46, (1 - q) * -24 * d.dir, 1); d.body.style.transform += ` scaleX(${d.face})`; d.x = px; d.y = y;
+                        mvPut(d.body, px, py, sz * 1.65, 1.46, (1 - q) * -24 * d.dir, 1); d.body.style.transform += ` scaleX(${d.face})`; d.x = px; d.y = y;
                         if (q >= 1) {
                             d.state = "walk"; d.x = d.lx; d.y = y; d.wait = 0.8;
                             FX.burst({ x: d.x, y: d.y + sz * 0.3, n: 22, colors: ["#e6d3a0", "#c8a85a", "#f4f0e2"], shape: "circle", speed: [60, 260], gravity: 200, life: [0.4, 1], size: [3, 9] }); FX.ring({ x: d.x, y: d.y + sz * 0.4, color: "#e6d3a0", r0: 6, r1: sz * 1.3, dur: 0.45, width: 4 }); FX.shake(4, 200); mvBeep(160, 80, 0.25, 0.07, "triangle");
@@ -12859,7 +12875,7 @@ export function startCampaign() {
                     if (d.tgt) {
                         const c = mvCenter(d.tgt), tx = c.x + d.face * -sz * 0.55, ty = c.y; d.x += (tx - d.x) * Math.min(1, dt * 3.2); d.y += (ty - d.y) * Math.min(1, dt * 3.2);
                         if ((d.wait -= dt) <= 0 && Math.hypot(tx - d.x, ty - d.y) < sz * 0.3) {
-                            d.wait = stab; d.lunge = 0.5; U.restart(d.body, "mv-stab");
+                            d.wait = stab; d.lunge = 0.5; U.restart(d.body, "mv-stab"); mvThrust(d, c, sz);
                             const cell = d.tgt;
                             setTimeout(() => { if (!mv.layer || d.dead) return; if (libTakeable(cell)) { const ch = g.letters[cell[0]][cell[1]]; bossWipe([[cell[0], cell[1], ""]]); mvFling(cell, ch, (Math.random() - 0.5) * 260, -180, (Math.random() - 0.5) * 520, 0.9, 760); FX.burst({ x: c.x, y: c.y, n: 10, colors: ["#fff3a0", "#cfd8e6"], shape: "spark", speed: [60, 240], gravity: 260, life: [0.2, 0.6], size: [2, 5] }); FX.shake(3, 120); mvBeep(700, 200, 0.1, 0.06, "square"); } }, 220);
                             d.tgt = null;
@@ -12870,7 +12886,7 @@ export function startCampaign() {
                     }
                     d.lunge = Math.max(0, d.lunge - dt); d.block = Math.max(0, d.block - dt); const lq = d.lunge > 0 ? 1 - d.lunge / 0.5 : 0, lg = d.lunge > 0 ? (lq < 0.35 ? -lq / 0.35 * sz * 0.12 : Math.sin(Math.PI * Math.min(1, (lq - 0.35) / 0.5)) * sz * 0.28) * d.face : 0;
                     const near = sword.held && d.shield > 0 && Math.hypot(sword.x - d.x, sword.y - d.y) < sz * 2.2; d.body.classList.toggle("guarding", near);
-                    mvPut(d.body, d.x + lg, d.y - sz * 0.35, sz * 1.25, 1.46, 0, 1); d.body.style.transform += ` scaleX(${d.face})`; d.body.classList.toggle("blocking", d.block > 0);
+                    mvPut(d.body, d.x + lg, d.y - sz * 0.5, sz * 1.65, 1.46, 0, 1); d.body.style.transform += ` scaleX(${d.face})`; d.body.classList.toggle("blocking", d.block > 0);
                     d.body.classList.toggle("hurt", d.hurt > 0); d.body.classList.toggle("noshield", d.shield <= 0);
                     d.body.dataset.shield = String(d.shield);
                 }
@@ -12887,7 +12903,7 @@ export function startCampaign() {
                         alive.forEach((d, i) => setTimeout(() => { if (!mv.layer || d.dead) return; d.dead = true; piles.push(mvBonePile(d, mvCellSize())); }, 250 + i * 350));
                     }
                 }
-                if (guards.every(d => d.dead) && clock > 4) return false;
+                if (guards.every(d => d.dead) && clock > 4) { if (!doneAt) doneAt = clock; if (clock - doneAt > 3) return false; }
                 return true;
             },
             clear() {
@@ -12901,6 +12917,17 @@ export function startCampaign() {
         });
     }
 
+    // a spear thrust: a streak of light from the guard's spear to the letter it stabs
+    function mvThrust(d, c, sz) {
+        setTimeout(() => {
+            if (!mv.layer || !d.body) return;
+            const x0 = d.x + d.face * sz * 0.35, y0 = d.y - sz * 0.45, dx = c.x - x0, dy = c.y - y0, len = Math.max(sz * 0.6, Math.hypot(dx, dy));
+            const st = mvSprite("mv-thrust", `<svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10 L90 5 L100 10 L90 15 Z" fill="#fff3c4" opacity=".55"/><path d="M30 10 L92 7.5 L100 10 L92 12.5 Z" fill="#ffffff"/></svg>`);
+            st.style.pointerEvents = "none";
+            mvPut(st, x0 + dx / 2, y0 + dy / 2, len, sz * 0.42 / len, Math.atan2(dy, dx) * 180 / Math.PI, 1);
+            setTimeout(() => st.remove(), 420);
+        }, 170);
+    }
     // a fallen skeleton guard: the body shatters and its bones tumble into a pile where it stood
     function mvBonePile(d, sz) {
         if (!d.body) return null;
@@ -12917,7 +12944,7 @@ export function startCampaign() {
     // the sword meets a raised shield: a blade swings in, rings off it with sparks and is knocked back
     function mvClash(x, y, face) {
         const sz = mvCellSize(), bl = mvSprite("mv-clashsword", CLASH_SWORD); bl.style.pointerEvents = "none";
-        mvPut(bl, x + face * sz * 0.55, y - sz * 0.15, sz * 0.55, 3.2, 0, 1); bl.style.setProperty("--d", String(face));
+        mvPut(bl, x + face * sz * 0.6, y - sz * 0.2, sz * 0.85, 3.2, 0, 1); bl.style.setProperty("--d", String(face));
         setTimeout(() => {
             FX.burst({ x, y, n: 22, colors: ["#fff8d0", "#ffd24a", "#ffffff", "#ff9a3a"], shape: "star", speed: [140, 460], gravity: 500, life: [0.2, 0.6], size: [2, 6] });
             FX.ring({ x, y, color: "#fff2b0", r0: 4, r1: sz * 1.2, dur: 0.3, width: 6 }); FX.shake && FX.shake(4, 0.15);
@@ -13954,7 +13981,7 @@ export function startCampaign() {
     // a column that bursts up out of the board: lava, or the Sandworm's sand (pal "sand"); it rises from below and sinks back down
     const PILLAR_PAL = {
         lava: { edge: "#5a0f04", mid: "#e2420e", hot: "#ff8a1e", core0: "#ff7a1a", core1: "#ffd25a", white0: "#ffe9a0", line: "#3a0e08", crust: "#3a140a", crustLine: "#ff9a2a", drip: "#ff8a1e" },
-        sand: { edge: "#7a5a2a", mid: "#c8984a", hot: "#e8c27a", core0: "#d9ae64", core1: "#f6e2b0", white0: "#fff4d6", line: "#5a3e18", crust: "#8a6a38", crustLine: "#f6e2b0", drip: "#e0b878" }
+        sand: { edge: "#5e3e14", mid: "#b07a34", hot: "#d29a4c", core0: "#c08840", core1: "#ebc985", white0: "#f8e6b8", line: "#3e2608", crust: "#7a5628", crustLine: "#f0d49a", drip: "#d6a85e" }
     };
     const lavaPillarArt = (pal = "lava") => {
         const id = "lp" + (++mvUid), P = PILLAR_PAL[pal] || PILLAR_PAL.lava;
@@ -14412,11 +14439,11 @@ export function startCampaign() {
                 // inside the wormhole: you fly down a throat of bent light toward its far mouth, a crystal sphere that shows
                 // a whole other galaxy, lensed and wrapped round, with the stars behind it smeared into an Einstein ring
                 const bgR = Math.max(W, H), bg = ctx.createRadialGradient(cx, vy, 10, cx, vy, bgR); bg.addColorStop(0, "#0e1a36"); bg.addColorStop(0.25, "#060b1c"); bg.addColorStop(0.7, "#02040c"); bg.addColorStop(1, "#000106"); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-                const sR = (52 + clock * 14 * (state === "win" ? 0.2 : 1)) * 1.9;
+                const sR = (74 + clock * 12 * (state === "win" ? 0.2 : 1)) * 1.9;
                 ctx.globalCompositeOperation = "lighter";
                 // the throat: rings of light that stream out past you, bending as they go (the walls of the tunnel)
                 for (let i = 0; i < 26; i++) {
-                    const ph = ((i / 26) + clock * 0.16 * warp * speedUp) % 1, rr = sR * 1.25 * Math.pow(bgR / (sR * 1.25), ph), a = 0.32 * Math.sin(Math.PI * ph);
+                    const ph = ((i / 26) + clock * 0.16 * warp * speedUp) % 1, rr = sR * 1.25 * Math.pow(bgR / (sR * 1.25), ph), a = 0.5 * Math.sin(Math.PI * ph);
                     const segs = 7 + (i % 4);
                     for (let k = 0; k < segs; k++) {
                         const a0 = k / segs * 6.283 + i * 0.9 + clock * (0.25 + (i % 3) * 0.08) * (i % 2 ? 1 : -1), len = 0.35 + 0.35 * Math.sin(i * 3.1 + k);
@@ -14458,7 +14485,7 @@ export function startCampaign() {
                     ctx.globalCompositeOperation = "source-over";
                 }
                 // the Void's hole
-                const vr = 46 + clock * 15 * (state === "win" ? 0.2 : 1), hg = ctx.createRadialGradient(cx, vy, vr * 0.2, cx, vy, vr * 2.1); hg.addColorStop(0, "#000"); hg.addColorStop(0.45, "#05020c"); hg.addColorStop(0.62, "rgba(160,80,255,.85)"); hg.addColorStop(0.8, "rgba(255,140,60,.45)"); hg.addColorStop(1, "rgba(80,30,160,0)"); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(cx, vy, vr * 2.1, 0, 6.283); ctx.fill();
+                const vr = 30 + clock * 7 * (state === "win" ? 0.2 : 1), hg = ctx.createRadialGradient(cx, vy, vr * 0.2, cx, vy, vr * 2.1); hg.addColorStop(0, "#000"); hg.addColorStop(0.45, "#05020c"); hg.addColorStop(0.62, "rgba(160,80,255,.45)"); hg.addColorStop(0.8, "rgba(255,140,60,.18)"); hg.addColorStop(1, "rgba(80,30,160,0)"); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(cx, vy, vr * 2.1, 0, 6.283); ctx.fill();
                 voidEl.style.cssText = "left:" + (cx - vr * 0.95) + "px;top:" + (vy - vr * 0.95) + "px;width:" + vr * 1.9 + "px;height:" + vr * 1.9 + "px";
                 // obstacles (far to near)
                 if (flying) { spawn -= dt; if (spawn <= 0) { spawn = (big ? 0.5 : 0.68) * (0.85 + Math.random() * 0.3); spawnObs(); } }
@@ -15447,85 +15474,6 @@ export function startCampaign() {
         <ellipse cx="80" cy="64" rx="11" ry="7" fill="#12060a"/></svg>`;
     const mvSandFx = (x, y, n = 18, up = 1) => FX.burst({ x, y, n, colors: ["#f2d594", "#d9b26a", "#b98745", "#8a6228"], shape: "circle", speed: [40, 260], gravity: up ? 260 : -20, life: [0.5, 1.3], size: [3, 9] });
     // ---- 19.1 Chasing Spout
-    function mvSpout(f, armor, big) {
-        // a sand spout as big and busy as the Thunderhead's twister: it hunts your cursor, sucks up the letters it passes over,
-        // winds them round its funnel and flings them out of the board; three clicks on it collapse it
-        const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, every = (armor ? 2.2 : big ? 1.0 : 1.45) / (0.9 + k * 0.4), HITS = 3;
-        const el = mvSprite("mv-spout2", "<canvas></canvas>"), canvas = el.querySelector("canvas"), ctx = canvas.getContext("2d");
-        const shown = mvSet(), lifts = [];
-        let hits = 0, px = 0, py = 0, vx = 0, vy = 0, ready = false, clock = 0, acc = every * 0.8, vis = 0, dying = 0, hint = false, hurt = 0;
-        f.spoutAim = [g.row, g.col];
-        mvTap(el, () => {
-            if (dying) return; hits++; hurt = 0.25;
-            mvSandFx(px, py - mvCellSize() * 0.6, 18, 1); mvBeep(300 + hits * 120, 150, 0.12, 0.05, "triangle");
-            FX.ring({ x: px, y: py - mvCellSize() * 0.6, color: "#f2d594", r0: 8, r1: 60, dur: 0.35, width: 4 });
-            if (hits >= HITS) { dying = 0.001; floatText("The sand spout collapses!", true); bossStun(1.5); mvSandFx(px, py, 40, 1); FX.ring({ x: px, y: py, color: "#f2d594", r0: 10, r1: mvCellSize() * 3, dur: 0.6, width: 7 }); }
-            else floatText(`Spout hit! ${HITS - hits} more`, true);
-        });
-        const lift = (from, ch) => {
-            const sz = mvCellSize(), tile = mvSprite("mv-flyltr sandborne", "<b></b>");
-            tile.firstChild.textContent = ch; tile.style.fontSize = Math.round(sz * 0.62) + "px"; tile.style.animation = "none"; tile.style.pointerEvents = "none";
-            lifts.push({ tile, fromCell: from, from: mvCenter(from), ch, t: 0, spin: 540 + Math.random() * 300, side: Math.random() < 0.5 ? -1 : 1, off: Math.random() * Math.PI * 2 });
-        };
-        Sound.tone({ f: 200, f2: 480, d: 1.1, v: 0.06, type: "sawtooth", boss: true, vib: 12 });
-        mvRun(f, "spout", {
-            update(dt) {
-                clock += dt; vis = Math.min(1, vis + dt / 1.4); hurt = Math.max(0, hurt - dt);
-                const sz = mvCellSize(), z = libZone(), c = mvCenter([g.row, g.col]);
-                if (!ready) { px = z.right + sz * 2; py = z.top + z.height * 0.5; ready = true; }
-                if (!hint && clock > 0.6) { hint = true; floatText("A sand spout is hunting your cursor! Click it 3 times", true); }
-                const ax = (c.x - px) * 1.6 - vx * 1.3 + Math.sin(clock * 1.9) * sz * 1.8, ay = (c.y - py) * 1.6 - vy * 1.3 + Math.cos(clock * 1.4) * sz * 1.3;
-                vx += ax * dt; vy += ay * dt;
-                const sp = Math.hypot(vx, vy), maxv = sz * (armor ? 2.6 : 3.4); if (sp > maxv) { vx *= maxv / sp; vy *= maxv / sp; }
-                px += vx * dt; py += vy * dt;
-                if (dying) { dying += dt; vis = Math.max(0, 1 - dying / 1.1); if (dying > 1.1) return false; }
-                const W0 = sz * 3, H0 = sz * 4.4, dpr = Math.min(1.25, window.devicePixelRatio || 1), W = Math.round(W0 * dpr), H = Math.round(H0 * dpr);
-                if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-                mvBox(el, px - W0 / 2, py - H0 * 0.84, W0, H0);
-                el.style.opacity = String(vis); el.style.filter = hurt > 0 ? "brightness(1.6)" : "";
-                ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.scale(dpr, dpr);
-                const lean = Math.max(-0.5, Math.min(0.5, vx / (sz * 6))), layers = 24;
-                // a sandy funnel: stacked swaying rings, ochre at the top, pale at the ground, with bright grit bands turning round it
-                for (let i = 0; i < layers; i++) {
-                    const s = i / (layers - 1), y = H0 * (0.05 + s * 0.89), rx = W0 * (0.47 - 0.39 * Math.pow(s, 0.8)), ry = rx * 0.22, cx = W0 / 2 + Math.sin(clock * 3.6 + s * 6) * W0 * 0.05 * (1 - s) - lean * W0 * 0.35 * s;
-                    ctx.beginPath(); ctx.ellipse(cx, y, rx, ry, 0, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(${Math.round(176 + s * 50)},${Math.round(126 + s * 60)},${Math.round(62 + s * 60)},${(0.26 + 0.28 * (1 - s)).toFixed(2)})`; ctx.fill();
-                    ctx.strokeStyle = `rgba(110,70,28,${(0.35 + 0.25 * (1 - s)).toFixed(2)})`; ctx.lineWidth = 1.6; ctx.stroke();
-                    const ph = clock * 7 - s * 9;
-                    ctx.beginPath(); ctx.ellipse(cx, y, rx, ry, 0, ph, ph + 1.2); ctx.strokeStyle = "rgba(255,236,190,.9)"; ctx.lineWidth = 2.4; ctx.stroke();
-                    if (i % 3 === 0) { const a = clock * 9 + i; ctx.fillStyle = "rgba(120,80,30,.8)"; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * rx, y + Math.sin(a) * ry, 1.8, 0, 6.283); ctx.fill(); }
-                }
-                // the dust cloud at its top
-                ctx.save(); ctx.translate(W0 / 2, H0 * 0.05); ctx.scale(1, 0.34);
-                const cl = ctx.createRadialGradient(0, 0, 0, 0, 0, W0 * 0.52); cl.addColorStop(0, "rgba(196,150,86,.75)"); cl.addColorStop(1, "rgba(196,150,86,0)");
-                ctx.fillStyle = cl; ctx.beginPath(); ctx.arc(0, 0, W0 * 0.52, 0, 6.283); ctx.fill(); ctx.restore();
-                if (!dying && Math.random() < dt * 30) mvSandFx(px - lean * W0 * 0.35 + (Math.random() - 0.5) * W0 * 0.45, py + sz * 0.1, 1, 0);
-                const reach = sz * 1.1, near = scopeAll().filter(([r, cc]) => { const q = mvCenter([r, cc]); return Math.hypot(q.x - px, q.y - py) < reach + sz * 0.3; });
-                const want = mvSet(); if (!dying) for (const cell of near) want.add(mvId(cell));
-                mvSync(shown, want, "mv-sanded");
-                if (!dying && (acc -= dt) <= 0) {
-                    acc = every;
-                    const loose = near.filter(([r, cc]) => g.letters[r][cc] && libTakeable([r, cc])), pick = some(loose, Math.min(loose.length, armor ? 1 : big ? 3 : 2));
-                    if (pick.length) { const letters = pick.map(([r, cc]) => g.letters[r][cc]); bossWipe(pick.map(([r, cc]) => [r, cc, ""])); pick.forEach((cell, i) => lift(cell, letters[i])); FX.shake(3, 140); mvBeep(220, 480, 0.2, 0.05, "sawtooth"); }
-                }
-                for (let i = lifts.length - 1; i >= 0; i--) {
-                    const L = lifts[i]; L.t += dt;
-                    if (g.letters[L.fromCell[0]][L.fromCell[1]]) { mvFade(L.tile, 200); lifts.splice(i, 1); continue; }   // put back by a click on its square
-                    const total = 1.8, q = L.t / total; let x, y, rot = L.t * L.spin, s = 1;
-                    if (q < 0.22) { const e = q / 0.22, ee = e * e * (3 - 2 * e); x = L.from.x + (px - L.from.x) * ee; y = L.from.y + (py - sz * 0.2 - L.from.y) * ee; }
-                    else if (q < 0.74) { const e = (q - 0.22) / 0.52, ang = L.off + e * Math.PI * 5, r = sz * (0.75 - 0.25 * e); x = px + Math.cos(ang) * r; y = py - sz * 0.2 - e * H0 * 0.6 + Math.sin(ang) * r * 0.3; s = 1 - 0.15 * e; }
-                    else { const e = (q - 0.74) / 0.26, sx = px, sy = py - sz * 0.2 - H0 * 0.6; x = sx + L.side * z.width * 0.6 * e; y = sy - Math.sin(e * Math.PI) * sz * 1.2 + e * e * sz * 3; s = 0.85 - 0.5 * e; }
-                    mvPut(L.tile, x, y, sz * 0.9, 1, rot, s); L.tile.style.opacity = q > 0.85 ? String(Math.max(0, (1 - q) / 0.15)) : "1";
-                    if (q >= 1) { L.tile.remove(); lifts.splice(i, 1); }
-                }
-                return true;
-            },
-            clear() {
-                f.spoutAim = null; mvFade(el, 800); mvSync(shown, mvSet(), "mv-sanded"); for (const L of lifts) L.tile.remove(); lifts.length = 0;
-                if (!dying && fightOn()) { bossGain(armor ? 1 : 2); floatText("The spout blew itself out: the Sandworm gains ground", false); }
-            }
-        });
-    }
     // a ring of jagged teeth snapping shut: the mark the worm's bite leaves on the board
     // the worm's maw breaking through the board: a crater of sand with grit, a ringed throat and two staggered rows of teeth
     const BITE_ART = (() => {
