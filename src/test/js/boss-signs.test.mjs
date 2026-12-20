@@ -81,6 +81,22 @@ test("every icon of a move or ability is one of the game's drawn icons (no emoji
 });
 
 
+test("no boss shows the same drawn icon for two of its moves", () => {
+    const glyphs = read("js/glyphs.js");
+    const emoji = vm.runInNewContext("(" + glyphs.match(/const EMOJI = (\{[\s\S]*?\n    \});/)[1] + ")");
+    const repeats = [];
+    for (const [world, list] of Object.entries(ctx.P.MOVES)) {
+        const seen = new Map();
+        for (const m of list) {
+            const name = emoji[m.icon.replace(/\uFE0F/g, "")];
+            if (seen.has(name)) repeats.push(`${world}: ${seen.get(name)} and ${m.kind}`);
+            seen.set(name, m.kind);
+        }
+    }
+    assert.deepEqual(repeats, []);
+});
+
+
 // Sounds. Every move and ability has one, and no two share it. SHARED lists what still does: take a line out as each is
 // given its own, and never add one.
 const SHARED = [

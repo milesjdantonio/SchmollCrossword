@@ -256,6 +256,8 @@ export function startGlyphs() {
         fist: [f(RR(7, 9, 18, 17, 5), "#ffcf9a"), line("M11 9V16M16 9V16M21 9V16", "#c8945a", 1.4)],
         hand: [f("M9 29V14C9 12 12 12 12 14V7C12 5 15 5 15 7V6C15 4 18 4 18 6V8C18 6 21 6 21 8V18L23 15C24 13 27 14 26 16L21 25V29Z", "#ffcf9a")],
         rock: [f(P([4, 24], [8, 12], [16, 6], [25, 10], [28, 22], [20, 27], [10, 27]), "#9a8e86"), f(P([16, 6], [25, 10], [18, 14]), "#b4aaa2", 0)],
+        egg: [f(E(16, 18, 9, 11.5), "#ffe9b8"), f(E(12.5, 13, 2.2, 3.4), "#fff8e2", 0), f("M9 20L12.5 17L16 21L19.5 17L23 20", "none", 1.6, "#d9534a"), f(C(20, 22.5, 1.6), "#e8863c", 0), f(C(12, 24, 1.3), "#e8863c", 0)],
+        dragon: [f(P([6, 12], [4, 4], [11, 9]), "#d9534a"), f(P([20, 9], [24, 3], [25, 11]), "#d9534a"), f(E(14, 16, 10, 8.5), "#7bd05f"), f(P([20, 16], [29, 14], [28, 20], [21, 21]), "#7bd05f"), f(C(12, 13, 2.4), "#fff8e2"), f(C(12.6, 13.4, 1.1), INK, 0), f(C(25.5, 15.5, 0.9), INK, 0), line("M6 22Q10 25 16 24", INK, 1.4), f(P([27, 18], [32, 15], [30, 21], [32, 24], [27, 22]), "#ff9a2a", 1.2)],
     };
     const COLOR = { brown: "#a8743a", yellow: "#ffd23f", blue: "#4f86d9", green: "#7be36b", red: "#e2483c", orange: "#ff8a2a", purple: "#a35fd6", black: "#2b2233", white: "#ffffff" };
     for (const [k, c] of Object.entries(COLOR)) { I["sq-" + k] = square(c); I["dot-" + k] = dot(c); }
@@ -281,7 +283,7 @@ export function startGlyphs() {
         "🔴": "dot-red", "🟡": "dot-yellow", "🟣": "dot-purple", "🔵": "dot-blue", "🟢": "dot-green", "🗺": "map", "🚀": "rocket", "📯": "horn", "🧮": "abacus", "👀": "eyes",
         "🫠": "melt", "🏆": "trophy", "🥈": "medal", "🔧": "wrench", "🔩": "bolt2", "⚙": "gear", "🦾": "robotArm", "🔋": "battery", "💡": "bulb", "🎲": "die", "🎯": "target",
         "🛒": "cart", "⚔": "swords", "⛄": "snowman", "🌈": "rainbow", "⌘": "knot", "😈": "devil", "😡": "angry", "🤬": "angry", "🥵": "hot", "🤧": "sneeze", "🪨": "rock", "💎": "gem", "❤": "heart", "⛰": "mountain", "🖱": "mouse", "⌨": "keycaps", "📥": "tray", "🎰": "slots", "🦠": "bug", "🧩": "shards",
-        "🍂": "leafAutumn", "🍁": "maple", "🌠": "shooting", "🏛️": "temple", "🔺": "warning", "🍦": "cupcake", "🧸": "squirrel", "🎪": "party", "🎈": "party",
+        "🍂": "leafAutumn", "🍁": "maple", "🌠": "shooting", "🏛️": "temple", "🔺": "warning", "🍦": "cupcake", "🧸": "squirrel", "🥚": "egg", "🐉": "dragon", "🐲": "dragon", "🎪": "party", "🎈": "party",
         "→": "arrowR", "➡": "arrowR", "←": "arrowL", "↓": "arrowD", "↕": "arrowUD", "↔": "arrowLR", "↩": "undo", "⏪": "rewind", "⏩": "fastForward", "⏭": "fastForward", "⏸": "pause",
         // @ts-ignore: named twice in this list, as it was; the later one wins
         "✕": "cross", "❌": "cross", "✖": "cross", "☾": "moon", "🌙": "moon", "🌞": "sun"

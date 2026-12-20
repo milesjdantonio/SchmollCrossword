@@ -4051,11 +4051,11 @@ export function startCampaign() {
         lavabomb: "Click each bomb in the air",
         flareburst: "Click each flare while it charges", orbit: "Click each letter as it passes",
         books: "Swipe the books", scraps: "Drag each scrap back",
-        snowfight: "Type a marked square's right letter to bat the ball; click piles to dig them out", spears: "Finish a word through a spear's column", blizzard: "Move through your words to keep the snow off", acorntoss: "Click an acorn to break it", vents: "Type a vent square's right letter", magmarocks: "Click a rock before it lands", lavarise: "Type in the rows above the lava", lavashield: "Keep your abilities for later", minions: "Click a minion while it glows", cursorheat: "Keep your cursor moving", anchor: "Click the chain 3×", sirens: "Reach the rocks, then click a siren", waterball: "Click the ball 3×", crosscur: "Finish a word to move it", spout: "Click the spout 3×", burrowline: "Type in the rows it leaves alone", sandpit: "Click the pit 5×", sandroar: "Type in the other columns", shaky: "Click your square to take your cursor back", alarm: "Type carefully, or click the sentry", forgetful: "Dig the mounds", stampede: "Finish words to keep them safe", treehole: "Click the hole in the tree", arrows: "Click each arrow three times", holyspears: "Click each spear twice", bookread: "Click the book three times", horizon: "Click the black hole 5 times", mooncrush: "Click the moon to crack it", wormhole: "Click the wormhole to fly through it", haze: "Keep your cursor moving", sparks: "Type a burning square's right letter", brood: "Click each hatchling to cool it", dragonfire: "Click the fireballs; finished words are safe", pickgrid: "Click only the vowels", surge: "Do not type while the lights are out", scanline: "Click a square in its path to raise a firewall", inputlag: "Slow down and let each letter land", stuckkey: "Click each yellow square to put your letter back", overheat: "Pause to cool the board down", carouselx: "Wait for the signal, then click the row to stop it with the letters home", bomber: "Click every balloon before they turn into bombs", cards: "Follow the ace and pick it", fireworks: "Click each rocket to put it out", cartouche: "Finish a crossing word through the cartouche", tunnel: "Finish the row, or type a right letter on the ridge", guards: "Take the sword and click the guards", sandstorm: "Type through it: finished words are safe", poison: "Click each scorpion before it stings", lanes: "Finish a word through a lane to close it", cyclone: "Type right letters to wear it down", turb: "Type when the bubble is in the middle", dogfight: "Click each biplane twice; click missiles to blow them up", hoard: "Click each drone to shoot it down", forks: "Finish a word through a ringed square to ground it", storm: "Finish the word the lightning picks, or move to another", drains: "Finish a word through a drain's column to plug it", shock: "Finish the marked row to anchor it", pull: "Type the right letter on a square to anchor it", net: "Click a bubble to drop its letter back", implode: "Finish the outer words", fizz: "Click the green core before it spreads", paw: "Click the gummy bear to send it away", river: "Type the right letter at the front to dam it", quiz: "Finish the hooted word", peck: "Finish a word through the column", fireflies: "Stay near a firefly; finish a word to settle one", barrage: "Click a falling piece; finished words are safe", trellis: "Finish a word to wilt a bud, or pluck an open rose", fig: "Click the root's pale tip", erasers: "Finish the top letter's word", underline: "Finish the underlined word", chase: "Click the eraser to knock it back", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", hedge: "Click each thorn to prune it", brush: "Brush the petals away", aphids: "Type on an aphid", vine: "Click the vine's head", weeds: "Drag each weed off", jumble: "Tap the words in order", pinball: "Click each acorn", lantern: "Type right letters for light", swoop: "Click each shadow", raid: "Catch the squirrel", splat: "Rub each splat clean", honey: "Mash a key to pull free", gumdrops: "Pop them, rub off the rest", bloat: "Finish the sealed word", butter: "Drag the butter to the plate", tentacle: "Drag its tip away", plughole: "Drag the cork into the eye", crabs: "Swipe each crab off", current: "Finish the row", crush: "Type right letters", cubes: "Right letter 3 times", drifts: "Drop the shovel on each drift", icicles: "Snap each icicle off", cold: "Finish a word to thaw your hands", plates: "Drag each plate back", acornhaul: "Click each acorn, or finish its word", walnuts: "Click the shell that hid the glowing square", tuner: "Drag the dial until the picture holds", static: "Click the board 5×",
+        snowfight: "Type a marked square's right letter to bat the ball; click piles to dig them out", spears: "Finish a word through a spear's column", blizzard: "Move through your words to keep the snow off", acorntoss: "Click an acorn to break it", vents: "Type a vent square's right letter", magmarocks: "Click a rock before it lands", lavarise: "Type in the rows above the lava", lavashield: "Keep your abilities for later", minions: "Click a minion while it glows", cursorheat: "Keep your cursor moving", anchor: "Click the chain 3×", sirens: "Reach the rocks, then click a siren", waterball: "Click the ball 3×", crosscur: "Finish a word to move it", spout: "Click the spout 3×", burrowline: "Type in the rows it leaves alone", sandpit: "Click the pit 5×", sandroar: "Type in the other columns", shaky: "Click your square to take your cursor back", alarm: "Type carefully, or click the sentry", forgetful: "Dig the mounds", stampede: "Finish words to keep them safe", treehole: "Click the hole in the tree", arrows: "Click each arrow three times", holyspears: "Click each spear twice", bookread: "Click the book three times", horizon: "Click the black hole 5 times", mooncrush: "Click each falling piece to break it", wormhole: "Click the wormhole to fly through it", haze: "Keep your cursor moving", sparks: "Type a burning square's right letter", brood: "Click each hatchling to cool it", dragonfire: "Click the fireballs; finished words are safe", pickgrid: "Click only the vowels", surge: "Do not type while the lights are out", scanline: "Click a square in its path to raise a firewall", inputlag: "Slow down and let each letter land", stuckkey: "Click each yellow square to put your letter back", overheat: "Pause to cool the board down", carouselx: "Wait for the signal, then click the row to stop it with the letters home", bomber: "Click every balloon before they turn into bombs", cards: "Follow the ace and pick it", fireworks: "Click each rocket to put it out", cartouche: "Finish a crossing word through the cartouche", tunnel: "Finish the row, or type a right letter on the ridge", guards: "Take the sword and click the guards", sandstorm: "Type through it: finished words are safe", poison: "Click each scorpion before it stings", lanes: "Finish a word through a lane to close it", cyclone: "Type right letters to wear it down", turb: "Type when the bubble is in the middle", dogfight: "Click each biplane twice; click missiles to blow them up", hoard: "Click each drone to shoot it down", forks: "Finish a word through a ringed square to ground it", storm: "Finish the word the lightning picks, or move to another", drains: "Finish a word through a drain's column to plug it", shock: "Finish the marked row to anchor it", pull: "Type the right letter on a square to anchor it", net: "Click a bubble to drop its letter back", implode: "Finish the outer words", fizz: "Click the green core before it spreads", paw: "Click the gummy bear to send it away", river: "Type the right letter at the front to dam it", quiz: "Finish the hooted word", peck: "Finish a word through the column", fireflies: "Stay near a firefly; finish a word to settle one", barrage: "Click a falling piece; finished words are safe", trellis: "Finish a word to wilt a bud, or pluck an open rose", fig: "Click the root's pale tip", erasers: "Finish the top letter's word", underline: "Finish the underlined word", chase: "Click the eraser to knock it back", creases: "Drag along a crease", blotter: "Drag the blotter over the ink", circles: "Scribble out each circle", appeal: "Click each mark", hedge: "Click each thorn to prune it", brush: "Brush the petals away", aphids: "Type on an aphid", vine: "Click the vine's head", weeds: "Drag each weed off", jumble: "Tap the words in order", pinball: "Click each acorn", lantern: "Type right letters for light", swoop: "Click each shadow", raid: "Catch the squirrel", splat: "Rub each splat clean", honey: "Mash a key to pull free", gumdrops: "Pop them, rub off the rest", bloat: "Finish the sealed word", butter: "Drag the butter to the plate", tentacle: "Drag its tip away", plughole: "Drag the cork into the eye", crabs: "Swipe each crab off", current: "Finish the row", crush: "Type right letters", cubes: "Right letter 3 times", drifts: "Drop the shovel on each drift", icicles: "Snap each icicle off", cold: "Finish a word to thaw your hands", plates: "Drag each plate back", acornhaul: "Click each acorn, or finish its word", walnuts: "Click the shell that hid the glowing square", tuner: "Drag the dial until the picture holds", static: "Click the board 5×",
         autocorrect: "Retype what it changes", lasers: "Finish 2 words", captcha: "Tap the letter it asks for", powerdrain: "Don't stop typing", factory: "Hit Cancel 2×",
         gaze: "Don't type while it looks", wildfire: "Click the flames", eggs: "Click eggs 3× before they hatch", devour: "Click the jaws 3×", powerup: "Click the vent 3×",
         gravity: "Click the board 6×", flare: "Click the flare", collapse: "Click the star 2×", snapfinish: "Click the gate 2×", vowels: "Finish words", judgment: "Click the halo 2×",
-        wings: "Finish words", holylight: "Finish 3 words", scripture: "Click the clues 5×", tithe: "Finish 2 words", lance: "Click the lance 2×", decree: "Type around it",
+        wings: "Finish words", holylight: "Finish 3 words", scripture: "Click the clues 5×", tithe: "Click each coin to catch it", lance: "Click the lance 2×", decree: "Type around it",
         ascend: "Click each bird 3×", trumpet: "Click the trumpet 2×", penance: "Type 6 right in a row"
     };
     // the boss gets a taste of its own move
@@ -4690,7 +4690,7 @@ export function startCampaign() {
                 f.me.scripture = dur;
                 break;
             }
-            case "tithe": f.me.tithe = dur; f.titheN = 0; floatText("Every third right letter you type goes to the angel: finish 2 words to end it", false); break;
+            case "tithe": f.me.tithe = dur; f.titheN = 0; floatText("Every third right letter you type becomes a coin for the angel: click the coin to catch it", false); break;
             case "lance": {                                                      // Seraph's Lance: a whole column (finished words hold with Frost Armor)
                 const cols = (f.lanceCols && f.lanceCols.length ? f.lanceCols : lanceCols(3)).slice(0, armor ? 2 : 3), keep = armor ? safeCells() : new Set<any>();
                 f.lanceHit = cols[0]; f.lanceHits = cols;
@@ -5706,25 +5706,6 @@ export function startCampaign() {
         const cell = Game.cellEl(g.row, g.col);
         if (cell) Powers.aura(cell, ["🎵", "🎶"], "rise", 4, 700);
     }
-    // Maelstrom: the rim turns one square along (and on a big board, the ring inside it turns back)
-    function turnRings() {
-        const g = Game.state, n = g.puzzle.size, safe = safeCells(), sets = [];
-        for (let d = 0; d < (n >= 7 ? 2 : 1); d++) {
-            const lo = d, hi = n - 1 - d, ring = [];
-            for (let c = lo; c <= hi; c++) ring.push([lo, c]);
-            for (let r = lo + 1; r <= hi; r++) ring.push([r, hi]);
-            for (let c = hi - 1; c >= lo; c--) ring.push([hi, c]);
-            for (let r = hi - 1; r > lo; r--) ring.push([r, lo]);
-            const loose = ring.filter(([r, c]) => g.puzzle.solution[r][c] !== "." && !Game.isLocked(r, c) && !safe.has(r + "," + c));
-            const was = loose.map(([r, c]) => g.letters[r][c]);
-            loose.forEach(([r, c], i) => {
-                const next = was[(i + (d ? 1 : was.length - 1)) % was.length];
-                if (next !== was[i]) sets.push([r, c, next]);
-            });
-        }
-        if (sets.length) bossWipe(sets);
-        Sound.tone({ f: 190, f2: 330, d: 0.5, v: 0.08, type: "triangle", boss: true });
-    }
     function seaTick(f, g, dt) {
         const armor = f.buff.armor > 0;
         if (f.trident && !(f.me.trident > 0)) strikeTrident(f);
@@ -5748,7 +5729,7 @@ export function startCampaign() {
             }
         }
         if (f.me.siren > 0) { if ((f.sirenAcc += dt) >= (armor ? 5 : 3.5)) { f.sirenAcc = 0; siren(f); } }
-        if (f.me.maelstrom > 0) { if ((f.whirlAcc += dt) >= (armor ? 3.6 : 2.6)) { f.whirlAcc = 0; turnRings(); mvWhirlSwallow(f); } }
+        if (f.me.maelstrom > 0) { if ((f.whirlAcc += dt) >= (armor ? 4.6 : 3.4)) { f.whirlAcc = 0; mvWhirlSwallow(f); } }
         // the barnacles creep onto the squares beside them while any are left
         if (f.barn && f.barn.size && f.barn.size < 7 && (f.barnAcc = (f.barnAcc || 0) + dt) >= (armor ? 7 : 4.5)) {
             f.barnAcc = 0;
@@ -5765,7 +5746,7 @@ export function startCampaign() {
         + '<path d="M34 38Q46 30 52 40L46 60L35 55Z" fill="#a8e6dc" stroke="#14303a" stroke-width="3"/><path d="M50 14C68 14 70 38 76 54C64 52 58 44 56 34Z" fill="#8a3fa8" stroke="#2b1236" stroke-width="3"/><circle cx="42" cy="24" r="13" fill="#bdeee4" stroke="#14303a" stroke-width="3"/>'
         + '<path d="M30 20C32 6 52 4 56 20C48 14 38 14 30 20Z" fill="#8a3fa8" stroke="#2b1236" stroke-width="2.5"/><path d="M34 22h6M45 22h4" stroke="#14303a" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="37" cy="31" rx="3" ry="4" fill="#5a1a3a"/></svg><b>♪</b><b>♫</b><b>♪</b>';
     const WHIRL = '<svg viewBox="-100 -100 200 200"><defs><radialGradient id="wlG"><stop offset="0" stop-color="#021a2e" stop-opacity=".95"/><stop offset=".35" stop-color="#0a4a7a" stop-opacity=".6"/><stop offset="1" stop-color="#7fd4ff" stop-opacity="0"/></radialGradient></defs><circle r="98" fill="url(#wlG)"/>' + [0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a})" d="M6 0C16 -26 52 -40 72 -8C86 22 62 62 16 78" fill="none" stroke="#e8fbff" stroke-width="4" stroke-linecap="round" opacity=".85"/><path transform="rotate(${a + 36})" d="M24 6C34 -16 64 -20 80 6C90 30 66 64 30 72" fill="none" stroke="#7fd4ff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>`).join("") + '<circle r="9" fill="#02101c" stroke="#bdeeff" stroke-width="2"/></svg>';
-    const WAVE = '<svg viewBox="0 0 120 400" preserveAspectRatio="none"><defs><linearGradient id="swBack" x1="0" x2="1"><stop offset="0" stop-color="#0b3f78"/><stop offset="1" stop-color="#1d7fc4"/></linearGradient><linearGradient id="swFront" x1="0" x2="1"><stop offset="0" stop-color="#2a8fd0"/><stop offset=".7" stop-color="#6fd0f4"/><stop offset="1" stop-color="#c8f2ff"/></linearGradient></defs><path class="sw-back" d="M0 0H62C96 40 118 74 96 112C82 134 58 128 60 108C40 130 52 168 84 172C104 214 62 250 90 292C104 330 76 366 96 400H0Z"/><path class="sw-front" d="M0 36H34C70 66 90 104 68 136C54 154 34 146 38 130C18 156 34 192 62 196C80 236 40 274 66 316C80 350 56 380 70 400H0Z"/><path class="sw-foam" d="M62 0C96 40 118 74 96 112C82 134 58 128 60 108M34 36C70 66 90 104 68 136C54 154 34 146 38 130M84 172C104 214 62 250 90 292C104 330 76 366 96 400"/><g class="sw-spray"><circle cx="104" cy="40" r="3"/><circle cx="110" cy="90" r="2.4"/><circle cx="100" cy="150" r="3.4"/><circle cx="108" cy="210" r="2.6"/><circle cx="102" cy="270" r="3"/><circle cx="106" cy="340" r="2.4"/><circle cx="96" cy="60" r="2"/><circle cx="98" cy="190" r="2.2"/></g></svg><p></p>';
+    const WAVE = '<i class="sw-body"></i><i class="sw-streak"></i><i class="sw-lip"></i><i class="sw-foam"></i><b class="sw-sp" style="--y:8%;--d:0s"></b><b class="sw-sp" style="--y:19%;--d:-.4s"></b><b class="sw-sp" style="--y:31%;--d:-.9s"></b><b class="sw-sp" style="--y:43%;--d:-.2s"></b><b class="sw-sp" style="--y:55%;--d:-.7s"></b><b class="sw-sp" style="--y:67%;--d:-.5s"></b><b class="sw-sp" style="--y:79%;--d:-1s"></b><b class="sw-sp" style="--y:91%;--d:-.3s"></b><p></p>';
     function drawSea() {
         const f = fight, m = f ? f.me : {}, g = Game.state;
         document.documentElement.classList.toggle("trident-thrown", !!(f && f.trident));
@@ -6112,8 +6093,25 @@ export function startCampaign() {
     function burnSome(count) {
         const gone = some(looseLetters(), count);
         if (!gone.length) return;
-        bossWipe(gone.map(([r, c]) => [r, c, ""]));
-        gone.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) Powers.aura(el, ["🔥", "✨"], "rise", 5, 500); });
+        // a fireball leaves the heart for each letter, and the letter burns away where it lands
+        const he = duneEls.heart, hb = he ? he.getBoundingClientRect() : null, from = hb ? { x: hb.left + hb.width / 2, y: hb.top + hb.height / 2 } : { x: window.innerWidth * 0.85, y: 160 };
+        gone.forEach(([r, c], i) => setTimeout(() => {
+            if (!fightOn()) return;
+            const to = mvCenter([r, c]), sz = mvCellSize(), el = mvSprite("mv-fireball", FIREBALL_ART), t0 = performance.now(), T = 0.6; el.style.pointerEvents = "none";
+            let px = from.x, py = from.y, ang = 0;
+            const step = now => {
+                const q = Math.min(1, (now - t0) / 1000 / T), x = from.x + (to.x - from.x) * q, y = from.y + (to.y - from.y) * q - Math.sin(q * Math.PI) * sz * 1.4;
+                if (Math.hypot(x - px, y - py) > 0.5) ang = Math.atan2(y - py, x - px) * 180 / Math.PI; px = x; py = y;
+                mvPut(el, x, y, sz * 1.2, 0.5, ang, 1);
+                FX.burst({ x, y, n: 1, colors: ["#ffd23f", "#ff7a1a", "#ff3a14"], shape: "circle", speed: [10, 60], gravity: -20, life: [0.25, 0.55], size: [4, 11], glow: true, shrink: true });
+                if (q < 1) { requestAnimationFrame(step); return; }
+                el.remove();
+                const ch = Game.state.letters[r][c];
+                if (ch && libTakeable([r, c])) { bossWipe([[r, c, ""]]); mvFling([r, c], ch, (Math.random() - 0.5) * 240, -300, (Math.random() - 0.5) * 500, 1, 760); mvScorch(mvId([r, c])); }
+                FX.ring({ x: to.x, y: to.y, color: "#ff7a1a", r0: 6, r1: sz * 1.3, dur: 0.4, width: 5 }); mvLavaFx(to.x, to.y, 16, 1); FX.shake(4, 160); mvBeep(140, 60, 0.25, 0.07, "sawtooth");
+            };
+            requestAnimationFrame(step);
+        }, i * 200));
     }
     function strikeHeart() {
         const f = fight, h = f && f.heart;
@@ -7278,7 +7276,7 @@ export function startCampaign() {
             if (f.redPen) { Game.markCells(f.redPen, false); f.redPen = null; }
             f.gum = null; f.bombAt = null; f.curse = null; f.snow = null; f.folds = null; f.piles = null; f.mirage = null;
             f.thorns = null; f.barn = null; f.torn = null; f.molten = null; f.glitched = null; f.shifted = null; f.drips = [];
-            f.sink = null; f.prickly = null; f.lava = null; f.rootWord = null; f.holy = null;
+            f.sink = null; f.prickly = null; f.lava = null; f.rootWord = null; f.holy = null; f.iced = null; f.icedHint = false;
             // (Clear Water digs your buried letters back up)
             if (keepShield && f.clam) Game.setLetters(f.clam.pearls.filter(([r, c]) => !Game.state.letters[r][c]));      // (and pearls come home)
             if (keepShield && f.funnel) sendHome(f.funnel.held);
@@ -7429,10 +7427,10 @@ export function startCampaign() {
             mv.listening = false;
         }
         if (mv.layer) { mv.layer.remove(); mv.layer = null; }
-        document.querySelectorAll(".cell.mv-ink, .cell.mv-hedge, .cell.mv-vine, .cell.mv-rubbing, .cell.mv-nibble, .cell.mv-sour, .cell.mv-aimed, .cell.mv-gusted, .cell.mv-frosted, .cell.mv-glyph").forEach(n => n.classList.remove("mv-ink", "mv-hedge", "mv-vine", "mv-rubbing", "mv-nibble", "mv-sour", "mv-aimed", "mv-gusted", "mv-frosted", "mv-glyph"));
+        document.querySelectorAll(".cell.mv-ink, .cell.mv-hedge, .cell.mv-vine, .cell.mv-rubbing, .cell.mv-nibble, .cell.mv-sour, .cell.mv-aimed, .cell.mv-gusted, .cell.mv-frosted, .cell.mv-glyph, .cell.mv-iced, .cell.mv-quiver, .cell.mv-lavasq").forEach(n => n.classList.remove("mv-ink", "mv-hedge", "mv-vine", "mv-rubbing", "mv-nibble", "mv-sour", "mv-aimed", "mv-gusted", "mv-frosted", "mv-glyph", "mv-iced", "mv-quiver", "mv-lavasq"));
         document.querySelectorAll(".mv-buried, .mv-jumbled, .mv-lying").forEach(n => n.classList.remove("mv-buried", "mv-jumbled", "mv-lying"));
         { const bd = document.getElementById("board"); if (bd) { bd.classList.remove("mv-boardfall", "mv-boardback", "mv-quake"); bd.style.pointerEvents = ""; } }
-        if (fight) { fight.circled = null; fight.inked = null; fight.creases = null; fight.hedge = null; fight.roses = null; fight.coat = null; fight.piles = null; fight.lanes = null; fight.carto = null; fight.poison = null; fight.spinning = null; fight.boardGone = false; fight.mounds = null; fight.cones = null; fight.alarm = null; fight.spoutAim = null; fight.pitCells = null; fight.sandcols = null; fight.xlane = null; fight.flood = null; fight.vents = null; fight.lavarows = null; fight.hotcols = null; fight.eyeZap = 0; fight.anchorTaken = 0; fight.flies = null; fight.vined = null; fight.weeded = null; }
+        if (fight) { fight.iced = null; fight.circled = null; fight.inked = null; fight.creases = null; fight.hedge = null; fight.roses = null; fight.coat = null; fight.piles = null; fight.lanes = null; fight.carto = null; fight.poison = null; fight.spinning = null; fight.boardGone = false; fight.mounds = null; fight.cones = null; fight.alarm = null; fight.spoutAim = null; fight.pitCells = null; fight.sandcols = null; fight.xlane = null; fight.flood = null; fight.vents = null; fight.lavarows = null; fight.hotcols = null; fight.eyeZap = 0; fight.anchorTaken = 0; fight.flies = null; fight.vined = null; fight.weeded = null; }
     }
     // a click or a touch on a piece
     const mvTap = (el, fn) => el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); fn(e); });
@@ -11117,7 +11115,7 @@ export function startCampaign() {
                         el.firstChild.nextSibling.textContent = ch;
                         const b = { el, cell, ch, t: 0, state: "up", ph: Math.random() * 6, drift: (Math.random() - 0.5) * sz * 1.4, pos: mvCenter(cell) };
                         mvTap(el, () => pop(b));
-                        Game.setLetters([[cell[0], cell[1], ""]]);
+                        bossWipe([[cell[0], cell[1], ""]]);
                         bubs.push(b); made++;
                         mvBeep(400, 800, 0.15, 0.04, "sine");
                         if (!hint) { hint = true; floatText("Click a bubble to pop it and drop the letter back", true); }
@@ -11433,6 +11431,35 @@ export function startCampaign() {
         cv.style.pointerEvents = "none";
         const flakes = Array.from({ length: 150 }, () => ({ x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 1.5, l: 0.4 + Math.random() })), blobs = Array.from({ length: 12 }, () => ({ x: Math.random(), y: Math.random(), r: 1.2 + Math.random() * 1.6, p: Math.random() * 6, w: Math.random() < 0.5 })), clear = new Map(), snow = new Map();
         let clock = 0, vis = 0, hint = false;
+        const ice = f.iced = f.iced || mvSet(), iceHp = new Map(), iceShown = mvSet();
+        // the snow reaches a square: it freezes solid with its letter inside, and takes two clicks to crack
+        function iceOver(id) {
+            ice.add(id); iceHp.set(id, 2); mvSync(iceShown, ice, "mv-iced");
+            const p = mvCenter(id.split(",").map(Number));
+            FX.burst({ x: p.x, y: p.y, n: 14, colors: ["#ffffff", "#d6efff", "#9fd2f5"], shape: "rect", speed: [40, 200], gravity: 260, life: [0.5, 1], size: [2, 6] });
+            FX.ring({ x: p.x, y: p.y, color: "#cfe9ff", r0: mvCellSize() * 0.3, r1: mvCellSize() * 0.9, dur: 0.4, width: 3 });
+            mvBeep(1320, 880, 0.18, 0.05, "sine");
+            if (!f.icedHint) { f.icedHint = true; floatText("Frozen solid! Click the ice twice to crack it", false); }
+        }
+        const meltTimers = [];
+        const offTap = mvBoardTap(cell => {
+            const id = mvId(cell);
+            if (!ice.has(id)) return false;
+            const left = (iceHp.get(id) || 1) - 1, cl = mvCell(id), p = mvCenter(cell);
+            if (left > 0) {
+                iceHp.set(id, left); if (cl) cl.classList.add("hit");
+                FX.burst({ x: p.x, y: p.y, n: 8, colors: ["#ffffff", "#bfe0fa"], shape: "rect", speed: [60, 220], gravity: 300, life: [0.3, 0.7], size: [2, 5] }); mvBeep(1500, 1100, 0.08, 0.05, "triangle");
+            } else thaw(id, true);
+            return true;
+        });
+        function thaw(id, cracked) {
+            if (!ice.delete(id)) return;
+            iceHp.delete(id); mvSync(iceShown, ice, "mv-iced");
+            const cl = mvCell(id); if (cl) cl.classList.remove("hit");
+            const p = mvCenter(id.split(",").map(Number));
+            FX.burst({ x: p.x, y: p.y, n: cracked ? 22 : 10, colors: ["#ffffff", "#d6efff", "#9fd2f5"], shape: cracked ? "rect" : "circle", speed: [80, 320], gravity: 700, life: [0.4, 1.1], size: [3, 8] });
+            if (cracked) { FX.ring({ x: p.x, y: p.y, color: "#e9f6ff", r0: mvCellSize() * 0.3, r1: mvCellSize() * 1.2, dur: 0.45, width: 4 }); mvBeep(900, 420, 0.2, 0.07, "triangle"); }
+        }
         Sound.tone({ f: 260, f2: 140, d: 1.2, v: 0.05, type: "sine", boss: true });
         mvRun(f, "blizzard", {
             update(dt) {
@@ -11449,9 +11476,7 @@ export function startCampaign() {
                     if (word.has(id)) sn = Math.max(0, sn - dt * 0.7);
                     else if (g.letters[r][c] && libTakeable([r, c]) && vis >= 1) sn += dt / bury;
                     if (sn >= 1) {
-                        const ch = g.letters[r][c]; bossWipe([[r, c, ""]]); mvFling([r, c], ch, (Math.random() - 0.5) * 160, -140, (Math.random() - 0.5) * 400, 0.9, 700);
-                        const p = mvCenter([r, c]); FX.burst({ x: p.x, y: p.y, n: 12, colors: ["#ffffff", "#cfe6fb"], shape: "circle", speed: [40, 180], gravity: 300, life: [0.5, 1], size: [3, 7] }); mvBeep(200, 90, 0.25, 0.06, "sine");
-                        sn = 0;
+                        iceOver(id); sn = 0;
                     }
                     snow.set(id, sn);
                 }
@@ -11490,7 +11515,11 @@ export function startCampaign() {
                 }
                 return true;
             },
-            clear() { mvFade(cv, 1100); }
+            clear() {
+                mvFade(cv, 1100); offTap();
+                // what is still frozen melts a square at a time, so it ends slowly rather than all at once
+                [...ice].forEach((id, i) => meltTimers.push(setTimeout(() => { if (fight === f) thaw(id, false); }, 2500 + i * 650)));
+            }
         });
     }
     // ---------------------------------------------------------------- Thunderhead, round 2
@@ -12126,7 +12155,7 @@ export function startCampaign() {
     function mvDogfight(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, count = armor ? 1 : big ? 3 : 2, kk = 0.9 + k * 0.3, hits = armor ? 2 : 2;
         const planes = Array.from({ length: count }, (_, i) => ({ el: mvSprite("mv-enemy", PLANE_ART), ph: i * (Math.PI * 2 / count) + Math.random(), hp: hits, down: 0, x: 0, y: 0, rot: 0, flip: 1, gun: 1.5 + i * 1.1, rocket: 3.4 + i * 1.6, trail: 0, dead: false, entered: -i * 0.6 }));
-        planes.forEach((p, i) => { p.el.style.filter = i % 2 ? "hue-rotate(170deg) saturate(1.2)" : "hue-rotate(-20deg)"; mvTap(p.el, () => { if (p.dead || p.down > 0) return; p.hp--; U.restart(p.el, "bz-hit"); mvBeep(500, 200, 0.12, 0.06, "square"); if (p.hp <= 0) { p.down = 0.001; FX.burst({ x: p.x, y: p.y, n: 20, colors: ["#ffb02e", "#ff6a3d", "#ffffff"], shape: "circle", speed: [80, 320], gravity: 200, life: [0.4, 1], size: [3, 8] }); floatText("Biplane down!", true); mvBeep(300, 60, 0.5, 0.09, "sawtooth"); } else floatText("One more hit", true); }); });
+        planes.forEach((p, i) => { p.el.style.filter = i % 2 ? "hue-rotate(170deg) saturate(1.2)" : "hue-rotate(-20deg)"; mvTap(p.el, () => { if (p.dead || p.down > 0) return; p.hp--; U.restart(p.el, "bz-hit"); mvBeep(500, 200, 0.12, 0.06, "square"); p.gun = Math.max(p.gun, 4.5); p.rocket = Math.max(p.rocket, 5.5); if (p.hp <= 0) { p.down = 0.001; FX.burst({ x: p.x, y: p.y, n: 20, colors: ["#ffb02e", "#ff6a3d", "#ffffff"], shape: "circle", speed: [80, 320], gravity: 200, life: [0.4, 1], size: [3, 8] }); floatText("Biplane down!", true); mvBeep(300, 60, 0.5, 0.09, "sawtooth"); } else floatText("Hit! It breaks off for a moment", true); }); });
         const missiles = [], marks = [];
         let clock = 0, hint = false;
         const unmark = list => { for (const id of list) { const cl = mvCell(id); if (cl) cl.classList.remove("mv-aimed"); } };
@@ -12153,22 +12182,26 @@ export function startCampaign() {
                     if (Math.hypot(vx, vy) > 0.2) { const want = Math.atan2(vy, vx) * 180 / Math.PI; let d = want - p.rot; while (d > 180) d -= 360; while (d < -180) d += 360; p.rot += d * Math.min(1, dt * 6); }
                     p.flip = Math.cos(p.rot * Math.PI / 180) < 0 ? -1 : 1;
                     mvPut(p.el, p.x, p.y, sz * 1.5, 0.58, p.rot, 1); p.el.style.transform += ` scaleY(${p.flip})`;
-                    // the guns: three tracers into three letters in a line
+                    // the guns: a burst of three single bullets
                     if ((p.gun -= dt) <= 0) {
-                        p.gun = (3.4 - Math.min(1, k) * 1.2) / (armor ? 0.7 : 1);
-                        const horiz = Math.random() < 0.5, lines = [];
-                        for (let q = 0; q < n; q++) { const cells = scopeAll().filter(([r, c]) => (horiz ? r === q : c === q)).sort((a, b) => a[0] - b[0] || a[1] - b[1]); for (let s = 0; s + 2 < cells.length; s++) { const tri = cells.slice(s, s + 3); if (tri.filter(cell => libTakeable(cell)).length >= 2) lines.push(tri); } }
-                        if (lines.length) {
-                            const tri = U.pick(lines), ids = tri.map(mvId);
-                            for (const id of ids) { const cl = mvCell(id); if (cl) cl.classList.add("mv-aimed"); }
-                            const fromX = p.x, fromY = p.y;
-                            marks.push(setTimeout(() => {
-                                unmark(ids);
-                                if (!mv.layer) return;
-                                const live = tri.filter(cell => libTakeable(cell));
-                                tri.forEach((cell, i) => setTimeout(() => { if (!mv.layer) return; const c = mvCenter(cell); mvBeam(fromX, fromY, c.x, c.y, { col: "#ffd23f", ms: 200 }); FX.burst({ x: c.x, y: c.y, n: 8, colors: ["#fff3a0", "#ffb02e"], shape: "spark", speed: [60, 240], gravity: 200, life: [0.2, 0.5], size: [2, 5] }); mvBeep(700 - i * 60, 200, 0.07, 0.04, "square"); }, i * 110));
-                                if (live.length) { const was = live.map(([r, c]) => g.letters[r][c]); bossWipe(live.map(([r, c]) => [r, c, ""])); live.forEach(([r, c], i) => mvFling([r, c], was[i], (Math.random() - 0.5) * 300, -140, (Math.random() - 0.5) * 500, 0.9, 700)); FX.shake(4, 200); }
-                            }, 650));
+                        p.gun = (3.2 - Math.min(1, k) * 1.1) / (armor ? 0.7 : 1);
+                        const pool = scopeAll().filter(cell => libTakeable(cell));
+                        if (pool.length) {
+                            // single bullets: each one takes the one letter it lands on
+                            const shots = mvPick(pool, Math.min(pool.length, 3)), fromX = p.x, fromY = p.y;
+                            shots.forEach((cell, i) => {
+                                const id = mvId(cell), cl = mvCell(id);
+                                if (cl) cl.classList.add("mv-aimed");
+                                marks.push(setTimeout(() => {
+                                    unmark([id]);
+                                    if (!mv.layer) return;
+                                    const c = mvCenter(cell);
+                                    mvBeam(fromX, fromY, c.x, c.y, { col: "#ffd23f", ms: 200 });
+                                    FX.burst({ x: c.x, y: c.y, n: 8, colors: ["#fff3a0", "#ffb02e"], shape: "spark", speed: [60, 240], gravity: 200, life: [0.2, 0.5], size: [2, 5] });
+                                    mvBeep(700 - i * 60, 200, 0.07, 0.04, "square");
+                                    if (libTakeable(cell)) { const ch = g.letters[cell[0]][cell[1]]; bossWipe([[cell[0], cell[1], ""]]); mvFling(cell, ch, (Math.random() - 0.5) * 300, -140, (Math.random() - 0.5) * 500, 0.9, 700); FX.shake(3, 140); }
+                                }, 650 + i * 280));
+                            });
                             mvBeep(1200, 800, 0.1, 0.03, "square");
                         }
                     }
@@ -12205,7 +12238,7 @@ export function startCampaign() {
                     FX.ring({ x: c.x, y: c.y, color: "#ffb02e", r0: sz * 0.2, r1: sz * (hit ? 1.9 : 1), dur: 0.5, width: 6 });
                     if (hit) {
                         FX.shake(8, 300); mvFlash(0.18, 300);
-                        const near = mvPick(bzNear(mvId(m.at), n).map(s => s.split(",").map(Number)).filter(cell => libTakeable(cell)), 3), cells = [m.at, ...near].filter(cell => libTakeable(cell)), was = cells.map(([r, cc]) => g.letters[r][cc]);
+                        const near = mvPick(bzNear(mvId(m.at), n).map(s => s.split(",").map(Number)).filter(cell => libTakeable(cell)), 2), cells = [m.at, ...near].filter(cell => libTakeable(cell)), was = cells.map(([r, cc]) => g.letters[r][cc]);
                         if (cells.length) { bossWipe(cells.map(([r, cc]) => [r, cc, ""])); cells.forEach(([r, cc], i) => mvFling([r, cc], was[i], (Math.random() - 0.5) * 380, -180, (Math.random() - 0.5) * 560, 1, 760)); }
                         for (const cell of [m.at, ...near]) mvScorch(mvId(cell));
                     } else floatText("Missile destroyed", true);
@@ -12399,20 +12432,23 @@ export function startCampaign() {
             used.push(o.r);
             const dir = Math.random() < 0.5 ? 1 : -1, cells = rowCells(o.r);
             cur = { r: o.r, dir, cells, ridge: mvSprite("mv-ridge", "<i></i>"), beetle: mvSprite("mv-beetle", BEETLE_ART), cracks: mvSprite("mv-cracks", "<i></i>"), q: 0, cave: false };
-            cur.ridge.style.pointerEvents = "none"; cur.beetle.style.pointerEvents = "none"; cur.cracks.style.pointerEvents = "none";
+            cur.ridge.style.pointerEvents = "none"; cur.cracks.style.pointerEvents = "none";
+            const mine = cur; mvTap(cur.beetle, () => { if (cur === mine && state === "dig") collapse(false, "", true); });
             safe0 = cells.filter(c => safeCells().has(mvId(c))).length;
             return true;
         };
-        const collapse = (harmless, why) => {
-            const z = libZone(), sz = z.width / n, y = z.top + (cur.r + 0.5) * sz, live = cur.cells.filter(c => libTakeable(c));
+        const collapse = (harmless, why, squashed = false) => {
+            // clicking the beetle stops it where it is: only the squares it had already gone under fall in
+            const len = cur.cells.length, passed = squashed ? cur.cells.filter((c, i) => (cur.dir > 0 ? i <= cur.q * len : i >= (1 - cur.q) * len - 1)) : cur.cells;
+            const z = libZone(), sz = z.width / n, y = z.top + (cur.r + 0.5) * sz, live = passed.filter(c => libTakeable(c));
             if (harmless) {
                 FX.burst({ x: z.left + z.width / 2, y, n: 26, colors: ["#e6d3a0", "#c8a85a"], shape: "circle", speed: [60, 260], gravity: 240, life: [0.5, 1.2], size: [3, 8] });
                 floatText(why, true); mvBeep(500, 200, 0.4, 0.06, "triangle");
             } else {
                 const was = live.map(([r, c]) => g.letters[r][c]);
                 if (live.length) { bossWipe(live.map(([r, c]) => [r, c, ""])); live.forEach(([r, c], i) => { const p = mvCenter([r, c]); mvFling([r, c], was[i], (Math.random() - 0.5) * 120, 80 + Math.random() * 120, (Math.random() - 0.5) * 400, 0.9, 500); FX.burst({ x: p.x, y: p.y, n: 12, colors: ["#e6d3a0", "#b89a58", "#7a6030"], shape: "circle", speed: [40, 200], gravity: 360, life: [0.5, 1.1], size: [3, 8] }); }); }
-                for (const c of cur.cells) mvScorch(mvId(c));
-                FX.shake(8, 360); mvBeep(90, 35, 0.7, 0.1, "sawtooth"); floatText("The tunnel fell in!", false);
+                for (const c of passed) mvScorch(mvId(c));
+                FX.shake(8, 360); mvBeep(90, 35, 0.7, 0.1, "sawtooth"); floatText(squashed ? "You squashed the beetle! Only the part it had dug fell in" : "The tunnel fell in!", false);
             }
             mvFade(cur.ridge, 700); mvFade(cur.cracks, 900); mvFade(cur.beetle, 500); state = "gap"; t = 1.3; cur = null;
         };
@@ -13088,9 +13124,17 @@ export function startCampaign() {
         for (let r = 0; r < n; r++) path.push([r, c0]);
         for (let r = n - 1; r >= 0; r--) path.push([r, c0 + 1]);
         const cap = mvSprite("mv-keycap", "<b>" + L + "</b><i></i>"), taken = mvSet();
-        cap.style.pointerEvents = "none";
+        cap.style.pointerEvents = "auto"; cap.style.cursor = "pointer";
         let i = 0, t = 0.8, x = null, y = 0;
-        floatText("The " + L + " key is stuck! Click the yellow squares to put your letters back", false);
+        // clicking the jammed key frees it: it stops typing where it is
+        mvTap(cap, () => {
+            if (i >= path.length) return;
+            i = path.length; t = 0;
+            const sz = mvCellSize(); FX.ring({ x, y: y - sz * 0.35, color: "#ffd23f", r0: sz * 0.2, r1: sz * 1.1, dur: 0.4, width: 4 });
+            FX.burst({ x, y: y - sz * 0.35, n: 14, colors: ["#ffd23f", "#fff3a0", "#ffffff"], shape: "spark", speed: [60, 260], gravity: 200, life: [0.25, 0.6], size: [2, 5] });
+            mvBeep(500, 900, 0.15, 0.06, "triangle"); floatText("Key freed! It stops typing", true);
+        });
+        floatText("The " + L + " key is stuck! Click the key to free it, or click the yellow squares to put your letters back", false);
         Sound.tone({ f: 120, f2: 60, d: 0.5, v: 0.06, type: "square", boss: true });
         mvRun(f, "stuckkey", {
             update(dt) {
@@ -13120,13 +13164,15 @@ export function startCampaign() {
     // typing too fast heats the board; full heat blows a 5 by 5 hole in it
     function mvOverheat(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, gain = armor ? 0.09 : big ? 0.17 : 0.125, cool = armor ? 0.38 : big ? 0.26 : 0.32;
-        const gauge = mvSprite("mv-heat", "<i></i><b>Heat</b>"), board = document.getElementById("board");
+        const gauge = mvSprite("mv-hgauge", "<i></i><b>Heat</b>"), board = document.getElementById("board");
         gauge.style.pointerEvents = "none";
         let heat = 0.08, lastAt = [g.row, g.col], warn = 0, boom = 0, hint = false;
         const explode = () => {
             const [cr, cc] = lastAt, sz = mvCellSize(), c = mvCenter([cr, cc]), cells = [];
             for (let r = cr - 2; r <= cr + 2; r++) for (let q = cc - 2; q <= cc + 2; q++) if (r >= 0 && q >= 0 && r < n && q < n && g.puzzle.solution[r][q] !== "." && libTakeable([r, q])) cells.push([r, q]);
             FX.ring({ x: c.x, y: c.y, color: "#ffb02e", r0: sz * 0.3, r1: sz * 3.2, dur: 0.8, width: 10 }); FX.ring({ x: c.x, y: c.y, color: "#ffffff", r0: sz * 0.2, r1: sz * 2.2, dur: 0.5, width: 5 });
+            for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + 0.2; mvJet(c.x, c.y, c.x + Math.cos(a) * sz * 2.8, c.y + Math.sin(a) * sz * 2.8, { w: sz * 0.9, ms: 520 }); }
+            mvSyncAll(cells, "mv-lavasq", true); setTimeout(() => mvSyncAll(cells, "mv-lavasq", false), 1300);
             FX.burst({ x: c.x, y: c.y, n: 70, colors: ["#fff3a0", "#ff9a3d", "#ff5a2a", "#4a2a20"], shape: "circle", speed: [120, 560], gravity: 180, life: [0.5, 1.4], size: [4, 14] });
             FX.shake(10, 420); mvFlash(0.5, 400); mvBeep(80, 28, 0.7, 0.12, "sawtooth"); mvBeep(1200, 200, 0.3, 0.05, "square");
             const was = cells.map(([r, q]) => g.letters[r][q]);
@@ -13145,6 +13191,7 @@ export function startCampaign() {
                 mvBox(gauge, z.left - 30, z.top, 18, z.height);
                 gauge.style.setProperty("--h", heat.toFixed(3)); gauge.classList.toggle("hot", heat > 0.75);
                 setVar(board, "--heat", heat.toFixed(2)); board.classList.toggle("mv-hot", heat > 0.35); board.classList.toggle("mv-hot2", heat > 0.78);
+                if (heat > 0.3 && Math.random() < dt * 20 * heat) { const [sr, sc] = U.pick(scopeAll()), sp = mvCenter([sr, sc]); FX.burst({ x: sp.x, y: sp.y - mvCellSize() * 0.3, n: 1, colors: heat > 0.7 ? ["#ffb347", "#ff6a1a"] : ["#d8d2cc", "#aaa39c"], shape: "circle", speed: [10, 50], gravity: -120, life: [0.6, 1.3], size: [6, 16], alpha: 0.5, glow: heat > 0.7 }); }
                 if (heat > 0.78 && (warn -= dt) <= 0) { warn = 0.35; Sound.tone({ f: 1500, f2: 1500, d: 0.05, v: 0.04, type: "square", boss: true }); }
                 return true;
             },
@@ -13486,35 +13533,111 @@ export function startCampaign() {
         });
     }
 
+
+
+    // ---- fire: a breath of flame and a drawn fireball (every dragon, and the heart, use these)
+    // a breath is a cone that opens from the mouth: a hot core, orange flames, tongues of fire running outward, then smoke
+    const jetArt = () => {
+        const id = "jt" + (++mvUid);
+        const tongues = [[40, 54, .0], [90, 66, .12], [140, 48, .24], [190, 70, .06], [240, 54, .3], [290, 64, .18], [330, 56, .36]].map(([x, y, d]) =>
+            `<path class="jt-t" style="animation-delay:${d}s" d="M${x} ${y}C${x + 22} ${y - 20} ${x + 58} ${y - 14} ${x + 70} ${y}C${x + 58} ${y + 14} ${x + 22} ${y + 20} ${x} ${y}Z" fill="#ffd25a"/>`).join("");
+        return `<svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><defs>
+            <linearGradient id="${id}o" x1="0" x2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".25" stop-color="#ffb23a"/><stop offset=".7" stop-color="#ff5a14" stop-opacity=".85"/><stop offset="1" stop-color="#7a1a06" stop-opacity="0"/></linearGradient>
+            <linearGradient id="${id}m" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#ffe27a"/><stop offset=".8" stop-color="#ff9a2a" stop-opacity=".8"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></linearGradient></defs>
+            <path class="jt-o" d="M0 52C70 40 140 12 250 10C330 8 385 26 400 44C408 56 408 64 400 76C385 94 330 112 250 110C140 108 70 80 0 68Z" fill="url(#${id}o)"/>
+            <path class="jt-m" d="M0 55C80 46 150 26 250 26C320 26 372 40 388 54C394 58 394 62 388 66C372 80 320 94 250 94C150 94 80 74 0 65Z" fill="url(#${id}m)"/>
+            <g class="jt-tg" opacity=".85">${tongues}</g>
+            <path class="jt-c" d="M0 57C100 52 200 46 300 49C340 51 360 56 368 60C360 64 340 69 300 71C200 74 100 68 0 63Z" fill="#fff" opacity=".92"/></svg>`;
+    };
+    // breathe fire from (x0, y0) to (x1, y1); `w` is the width of the open end. Returns when it has burnt out.
+    function mvJet(x0, y0, x1, y1, o: any = {}) {
+        if (!mv.layer) return;
+        const L = Math.hypot(x1 - x0, y1 - y0), w = o.w || 60, ms = o.ms || 420, ang = Math.atan2(y1 - y0, x1 - x0);
+        const el = mvSprite("mv-jet", jetArt()); el.style.pointerEvents = "none";
+        mvPut(el, (x0 + x1) / 2, (y0 + y1) / 2, L, w / Math.max(1, L), ang * 180 / Math.PI, 1);
+        el.classList.add("go");
+        FX.burst({ x: x0, y: y0, n: 14, colors: ["#fff6c8", "#ffd25a", "#ff8a1e"], shape: "circle", speed: [120, 380], gravity: 0, life: [0.15, 0.4], size: [5, 14], glow: true, angle: ang, spread: 0.7, shrink: true });
+        const t0 = performance.now(), id = setInterval(() => {
+            const q = (performance.now() - t0) / ms;
+            if (q >= 1 || !mv.layer) { clearInterval(id); return; }
+            const t = Math.random(), x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, spread = w * (0.1 + 0.45 * t);
+            const nx = -Math.sin(ang) * (Math.random() - 0.5) * spread, ny = Math.cos(ang) * (Math.random() - 0.5) * spread;
+            FX.burst({ x: x + nx, y: y + ny, n: 2, colors: ["#ffd25a", "#ff8a1e", "#ff4a14"], shape: "circle", speed: [30, 140], gravity: -60, life: [0.25, 0.6], size: [6 + t * 8, 12 + t * 12], glow: true, shrink: true, alpha: 0.85 });
+            if (Math.random() < 0.5) FX.burst({ x: x + nx, y: y + ny - 8, n: 1, colors: ["#3a2e2a", "#5a4a44"], shape: "circle", speed: [10, 60], gravity: -90, life: [0.7, 1.4], size: [8, 18], alpha: 0.55 });
+        }, 38);
+        setTimeout(() => { el.classList.remove("go"); el.classList.add("out"); setTimeout(() => el.remove(), 320); }, ms);
+        FX.burst({ x: x1, y: y1, n: 22, colors: ["#fff6c8", "#ffb23a", "#ff5a14"], shape: "circle", speed: [60, 320], gravity: 120, life: [0.3, 0.9], size: [4, 12], glow: true });
+        FX.ring({ x: x1, y: y1, color: "#ff9a2a", r0: w * 0.15, r1: w * 0.95, dur: 0.4, width: 4 });
+    }
+    // a ball of fire with a head, a body that trails back and tongues of flame, turning to face where it is going
+    const FIREBALL_ART = `<svg viewBox="0 0 120 60" aria-hidden="true"><defs><linearGradient id="fbg" x1="1" x2="0"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="#ffb23a"/><stop offset="1" stop-color="#ff4a14" stop-opacity="0"/></linearGradient></defs>
+        <path class="fb-tail" d="M112 30C92 10 56 4 4 20C30 24 36 28 36 30C36 32 30 36 4 40C56 56 92 50 112 30Z" fill="url(#fbg)"/>
+        <path d="M118 30C118 14 104 6 90 8C76 10 68 20 68 30C68 40 76 50 90 52C104 54 118 46 118 30Z" fill="#ff8a1e" stroke="#3a0e08" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M110 30C110 20 100 14 91 15C82 16 77 22 77 30C77 38 82 44 91 45C100 46 110 40 110 30Z" fill="#ffd25a"/><path d="M104 30C104 24 98 21 93 22C88 23 85 26 85 30C85 34 88 37 93 38C98 39 104 36 104 30Z" fill="#fffbe0"/></svg>`;
+    // a pillar of lava: a crusted, glowing column with a round head, drips down its sides and a puddle at its foot.
+    // `erupt` throws it up from the bottom, `cool` darkens it, `sink` lets it drain away.
+    const lavaPillarArt = () => {
+        const id = "lp" + (++mvUid);
+        const body = "M14 600C20 540 8 500 18 440C26 390 12 340 22 280C30 230 16 190 26 140C34 100 28 74 40 52C48 34 72 34 80 52C92 74 86 100 94 140C104 190 90 230 98 280C108 340 94 390 102 440C112 500 100 540 106 600Z";
+        const crust = [[44, 70], [70, 150], [48, 210], [74, 290], [42, 350], [66, 430], [50, 500]].map(([x, y], i) => [0, 1].map(k => `<path d="M${x} ${y + k * 300}l${10 + i % 3 * 3} -6l${8} ${9}l-5 ${10}l-${12} -3z" fill="#3a140a" stroke="#ff9a2a" stroke-width="1.4" stroke-linejoin="round" opacity=".85"/>`).join("")).join("");
+        return `<i></i><svg viewBox="0 0 120 600" preserveAspectRatio="none" aria-hidden="true"><defs>
+            <linearGradient id="${id}e" x1="0" x2="1"><stop offset="0" stop-color="#5a0f04"/><stop offset=".28" stop-color="#e2420e"/><stop offset=".5" stop-color="#ff8a1e"/><stop offset=".72" stop-color="#e2420e"/><stop offset="1" stop-color="#5a0f04"/></linearGradient>
+            <linearGradient id="${id}m" x1="0" x2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset=".5" stop-color="#ffd25a"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>
+            <linearGradient id="${id}c" x1="0" x2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe9a0"/></linearGradient>
+            <clipPath id="${id}k"><path d="${body}"/></clipPath></defs>
+            <g class="lp-body"><path d="${body}" fill="url(#${id}e)" stroke="#3a0e08" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M34 600C38 540 30 480 38 420C44 370 34 320 42 260C48 210 40 160 48 110C52 80 68 80 72 110C80 160 72 210 78 260C86 320 76 370 82 420C90 480 82 540 86 600Z" fill="url(#${id}m)" opacity=".92"/>
+            <path d="M50 600C52 520 48 450 52 380C56 310 50 240 55 170C57 130 63 130 65 170C70 240 64 310 68 380C72 450 68 520 70 600Z" fill="url(#${id}c)" opacity=".9"/>
+            <g clip-path="url(#${id}k)"><g class="lp-flow">${crust}</g></g>
+            <path d="M28 64C28 20 92 20 92 64C92 84 28 84 28 64Z" fill="url(#${id}m)" stroke="#3a0e08" stroke-width="4" stroke-linejoin="round"/><path d="M40 52C46 36 62 32 72 38" fill="none" stroke="#fff6c8" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+            <path class="lp-drip a" d="M26 110c-6 14 -6 24 0 28c6 -4 6 -14 0 -28z" fill="#ff8a1e" stroke="#3a0e08" stroke-width="2.5"/><path class="lp-drip b" d="M96 170c-6 14 -6 24 0 28c6 -4 6 -14 0 -28z" fill="#ff8a1e" stroke="#3a0e08" stroke-width="2.5"/></g></svg><u></u>`;
+    };
+    // the embers a lava pillar throws off while it stands
+    function mvEmbers(x, y, ms, spread) {
+        const id = setInterval(() => { if (!mv.layer) return clearInterval(id); FX.burst({ x: x + (Math.random() - 0.5) * spread, y, n: 2, colors: ["#fff3a0", "#ffb347", "#ff6a1a", "#3a1a10"], shape: "circle", speed: [60, 280], gravity: 520, life: [0.5, 1.2], size: [2, 7], glow: true }); }, 60);
+        setTimeout(() => clearInterval(id), ms);
+    }
+    function mvPillar(x, bottom, top, w) {
+        const el = mvSprite("mv-lavapil", lavaPillarArt());
+        el.style.pointerEvents = "none"; el.style.opacity = "0"; mvBox(el, x - w / 2, top, w, bottom - top);
+        return {
+            el,
+            erupt() { el.style.opacity = "1"; U.restart(el, "erupt"); el.classList.add("erupt"); FX.ring({ x, y: bottom - 4, color: "#ffb347", r0: w * 0.2, r1: w * 1.9, dur: 0.5, width: 6 }); mvEmbers(x, top + 12, 900, w * 0.9); },
+            cool() { el.classList.add("cool"); },
+            sink() { el.classList.add("sink"); setTimeout(() => el.remove(), 1500); }
+        };
+    }
     // a pillar of lava that bursts up a whole column from the bottom of the board
     function mvLavaColumn(col, cap = 99) {
         if (!mv.layer) return;
         const g = Game.state, n = g.puzzle.size, z = libZone(), sz = z.width / n, x = z.left + (col + 0.5) * sz;
-        const warn = mvSprite("mv-lavawarn", "<i></i>"), pil = mvSprite("mv-lavapil", "<i></i><b></b><u></u>");
-        warn.style.pointerEvents = "none"; pil.style.pointerEvents = "none"; pil.style.opacity = "0";
-        mvBox(warn, z.left + col * sz, z.top, sz, z.height); mvBox(pil, z.left + col * sz - sz * 0.15, z.top - sz * 0.6, sz * 1.3, z.height + sz * 0.9);
-        Sound.tone({ f: 60, f2: 40, d: 1.0, v: 0.1, type: "sine", boss: true });
+        const warn = mvSprite("mv-lavawarn", "<i></i>");
+        warn.style.pointerEvents = "none";
+        mvBox(warn, z.left + col * sz, z.top, sz, z.height);
+        const pil = mvPillar(x, z.bottom + sz * 0.35, z.top - sz * 0.5, sz * 1.15);
+        Sound.tone({ f: 60, f2: 40, d: 1.1, v: 0.1, type: "sine", boss: true });
+        const cells = []; for (let r = n - 1; r >= 0; r--) if (g.puzzle.solution[r][col] !== ".") cells.push([r, col]);
         setTimeout(() => {
             if (!mv.layer) return;
-            warn.remove(); pil.style.opacity = "1"; U.restart(pil, "erupt"); pil.classList.add("erupt");
-            FX.shake(8, 380); Sound.tone({ f: 90, f2: 30, d: 0.8, v: 0.14, type: "sawtooth", boss: true }); mvFlash(0.28, 360);
-            const cells = []; for (let r = n - 1; r >= 0; r--) if (g.puzzle.solution[r][col] !== ".") cells.push([r, col]);
+            warn.remove(); pil.erupt();
+            FX.shake(9, 460); Sound.tone({ f: 90, f2: 30, d: 0.9, v: 0.14, type: "sawtooth", boss: true }); mvFlash(0.22, 420);
             let hits = 0;
             cells.forEach(([r, c], i) => setTimeout(() => {
                 if (!mv.layer) return;
                 const p = mvCenter([r, c]);
-                FX.burst({ x: p.x, y: p.y, n: 14, colors: ["#fff3a0", "#ff9a3d", "#ff4a14"], shape: "circle", speed: [80, 320], gravity: 200, life: [0.4, 1], size: [4, 12] });
+                FX.burst({ x: p.x, y: p.y, n: 12, colors: ["#fff3a0", "#ff9a3d", "#ff4a14"], shape: "circle", speed: [80, 320], gravity: 260, life: [0.4, 1], size: [4, 11], glow: true });
+                const cl = Game.cellEl(r, c); if (cl) { cl.classList.add("lava-col"); setTimeout(() => cl.classList.remove("lava-col"), 2400); }
                 if (hits < cap && g.letters[r][c] && libTakeable([r, c])) { hits++; const ch = g.letters[r][c]; bossWipe([[r, c, ""]]); mvFling([r, c], ch, (Math.random() - 0.5) * 220, -420, (Math.random() - 0.5) * 500, 1.1, 760); mvScorch(mvId([r, c])); }
-            }, i * 55));
-            setTimeout(() => { pil.classList.add("sink"); }, 700);
-            setTimeout(() => { pil.remove(); }, 2300);
-        }, 1100);
+            }, i * 60));
+            setTimeout(() => pil.cool(), 1500);
+            setTimeout(() => pil.sink(), 2300);
+        }, 1200);
     }
 
     // ---- 14.4 Dragon Brood
     function mvBrood(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, count = armor ? 3 : big ? 7 : 5, k0 = (f.th && f.th.k) || 0;
-        const hot = Array.from({ length: count }, (_, i) => ({ i, el: mvSprite("mv-brood", BROOD_ART), x: 0, y: 0, ph: Math.random() * 6, cool: false, breaths: 0, cd: 1.2 + i * 0.45 + Math.random() * 0.6, aim: null, tele: 0, fade: 0, home: i / Math.max(1, count - 1), hd: Math.PI * 0.75, spin: 0 }));
+        const hot = Array.from({ length: count }, (_, i) => ({ i, el: mvSprite("mv-brood", BROOD_ART), x: 0, y: 0, ph: Math.random() * 6, cool: false, breaths: 0, cd: 1.2 + i * 0.45 + Math.random() * 0.6, aim: null, tele: 0, fade: 0, ret: null, home: i / Math.max(1, count - 1), hd: Math.PI * 0.75, spin: 0 }));
         let clock = 0, hint = false, cooled = 0;
         for (const d of hot) mvTap(d.el, () => {
             if (d.cool) return; d.cool = true; cooled++; d.el.classList.add("cooled");
@@ -13529,7 +13652,7 @@ export function startCampaign() {
                 if (!hint && clock > 1) { hint = true; floatText("Dragon brood! Click each hatchling to cool it for good", true); }
                 for (const d of hot) {
                     const ph = clock + d.ph;
-                    if (d.cool) { d.fade += dt; d.spin += dt * 220; d.y += dt * 36; d.x += Math.sin(ph) * 8 * dt; d.el.style.opacity = String(Math.max(0, 1 - d.fade / 1.4)); mvPut(d.el, d.x, d.y, sz * 1.5, 1, d.hd * 57.3 + 90 + d.spin, Math.max(0.4, 1 - d.fade * 0.4)); if (d.fade > 1.4) d.el.remove(); continue; }
+                    if (d.cool) { d.fade += dt; d.spin += dt * 220; d.y += dt * 36; d.x += Math.sin(ph) * 8 * dt; d.el.style.opacity = String(Math.max(0, 1 - d.fade / 1.4)); mvPut(d.el, d.x, d.y, sz * 1.9, 1, d.hd * 57.3 + 90 + d.spin, Math.max(0.4, 1 - d.fade * 0.4)); if (d.fade > 1.4) d.el.remove(); continue; }
                     const tx = z.left + z.width * (0.08 + 0.84 * (0.5 + 0.5 * Math.sin(ph * 0.55 + d.i * 1.7))), ty = z.top + z.height * (0.05 + 0.9 * (0.5 + 0.5 * Math.sin(ph * 0.43 + d.i * 2.3)));
                     if (!d.x) { d.x = z.right + sz * 2; d.y = z.top - sz; }
                     const ox = d.x, oy = d.y;
@@ -13537,15 +13660,17 @@ export function startCampaign() {
                     const want = d.aim ? Math.atan2(d.aim.y - d.y, d.aim.x - d.x) : (Math.hypot(d.x - ox, d.y - oy) > 0.15 ? Math.atan2(d.y - oy, d.x - ox) : d.hd);
                     d.hd += (((want - d.hd + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 5);
                     const hov = 1 + Math.sin(ph * 4) * 0.04;
-                    mvPut(d.el, d.x, d.y, sz * 1.5, 1, d.hd * 57.3 + 90 + Math.sin(ph * 3) * 4, hov);
-                    if (!d.aim) { d.cd -= dt; if (d.cd <= 0) { const pool = looseLetters(); if (pool.length) { d.aim = { cell: U.pick(pool) }; d.tele = 0.7; d.el.classList.add("breath"); } else d.cd = 1; } }
+                    mvPut(d.el, d.x, d.y, sz * 1.9, 1, d.hd * 57.3 + 90 + Math.sin(ph * 3) * 4, hov * (d.aim ? 1 + Math.min(0.28, (0.7 - d.tele) * 0.5) : 1));
+                    if (Math.random() < dt * 14) FX.burst({ x: d.x - Math.cos(d.hd) * sz * 0.5, y: d.y - Math.sin(d.hd) * sz * 0.5, n: 1, colors: ["#ffd23f", "#ff7a1a", "#ff3a14"], shape: "circle", speed: [10, 60], gravity: -40, life: [0.3, 0.7], size: [3, 8], glow: true, shrink: true });
+                    if (!d.aim) { d.cd -= dt; if (d.cd <= 0) { const pool = looseLetters(); if (pool.length) { d.aim = { cell: U.pick(pool) }; d.tele = 0.9; d.el.classList.add("breath"); d.ret = mvSprite("bz-rod", ROD_ART); d.ret.style.pointerEvents = "none"; Sound.tone({ f: 260, f2: 620, d: 0.9, v: 0.04, type: "sawtooth", boss: true }); } else d.cd = 1; } }
                     else {
                         d.tele -= dt; const e = mvCenter(d.aim.cell); d.aim.x = e.x;
+                        if (d.ret) mvPut(d.ret, e.x, e.y, sz * (1.5 - Math.max(0, d.tele) * 0.5), 1, performance.now() / 12, 1);
                         if (d.tele <= 0) {
                             const hx = d.x + Math.cos(d.hd) * sz * 0.65, hy = d.y + Math.sin(d.hd) * sz * 0.65;
-                            mvBeam(hx, hy, e.x, e.y, { col: "#ff7a1a", ms: 380 });
-                            for (let k = 0; k < 6; k++) FX.burst({ x: hx + (e.x - hx) * (k / 6), y: hy + (e.y - hy) * (k / 6), n: 3, colors: ["#ffd23f", "#ff7a1a", "#ff3a14"], shape: "circle", speed: [20, 90], gravity: -30, life: [0.2, 0.5], size: [4, 9] });
-                            mvBurnCell(d.aim.cell); mvBeep(250, 120, 0.2, 0.05, "sawtooth");
+                            mvJet(hx, hy, e.x, e.y, { w: sz * 0.95, ms: 520 });
+                            if (d.ret) { d.ret.remove(); d.ret = null; }
+                            mvBurnCell(d.aim.cell); mvScorch(mvId(d.aim.cell)); FX.shake(3, 160); mvBeep(250, 120, 0.2, 0.05, "sawtooth");
                             d.breaths++; d.el.classList.remove("breath"); d.aim = null; d.cd = (1.5 + d.breaths * 0.55) / (0.95 + k0 * 0.1) + Math.random() * 0.5;
                         }
                     }
@@ -13553,7 +13678,7 @@ export function startCampaign() {
                 if (cooled === count) { floatText("Every hatchling cooled! The boss is stunned", true); bossStun(1.5); return false; }
                 return true;
             },
-            clear() { for (const d of hot) mvFade(d.el, 600); }
+            clear() { for (const d of hot) { mvFade(d.el, 600); if (d.ret) d.ret.remove(); } }
         });
     }
 
@@ -13561,14 +13686,14 @@ export function startCampaign() {
     function mvDragonFire(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, count = armor ? 2 : big ? 4 : 3, T = (armor ? 6.5 : big ? 4.2 : 5.2) / (0.95 + k0 * 0.1);
         const rowsPick = some([...Array(n).keys()], count).sort((a, b) => a - b), balls = [];
-        const ds = rowsPick.map((row, i) => ({ row, el: mvSprite("mv-dragon", DRAGON_ART), sh: mvSprite("mv-dshadow", DRAGON_ART), t: -0.6 - i * 1.5, x: 0, y: 0, ball: 0.8, burn: new Map() }));
+        const ds = rowsPick.map((row, i) => ({ row, el: mvSprite("mv-dragon", DRAGON_ART), sh: mvSprite("mv-dshadow", DRAGON_ART), t: -0.6 - i * 1.5, x: 0, y: 0, ball: 0.8, burn: new Map(), jet: 0 }));
         for (const d of ds) { d.el.style.pointerEvents = "none"; d.sh.style.pointerEvents = "none"; d.el.style.opacity = "0"; d.sh.style.opacity = "0"; d.sh.style.zIndex = "2"; }
         const z0 = libZone(), c0 = { x: z0.left + z0.width / 2, y: z0.top - 20 };
         FX.ring({ x: window.innerWidth * 0.86, y: 150, color: "#ff7a1a", r0: 20, r1: 520, dur: 0.9, width: 12 }); FX.shake(9, 600); mvFlash(0.22, 500);
         Sound.tone({ f: 70, f2: 38, d: 1.4, v: 0.16, type: "sawtooth", boss: true, vib: 18 });
         floatText("The Wyrm roars and calls the dragons!", false);
         const launch = (d, from, to) => {
-            const el = mvSprite("mv-fball", "<i></i>"), q = { el, t: 0, from, to, cell: to.cell, gone: false, x: 0, y: 0 };
+            const el = mvSprite("mv-fireball", FIREBALL_ART), q = { el, t: 0, from, to, cell: to.cell, gone: false, x: 0, y: 0, ang: 0 };
             mvTap(el, () => { if (q.gone) return; q.gone = true; FX.burst({ x: q.x, y: q.y, n: 16, colors: ["#bfe6ff", "#ffffff"], shape: "circle", speed: [40, 180], gravity: 80, life: [0.4, 0.9], size: [3, 8] }); mvBeep(900, 300, 0.12, 0.04, "sine"); el.remove(); });
             balls.push(q); mvBeep(300, 150, 0.3, 0.05, "sawtooth");
         };
@@ -13585,7 +13710,7 @@ export function startCampaign() {
                     d.el.classList.toggle("breath", frac > 0 && frac < 1);
                     const mouth = { x: x - sz * 1.5, y };
                     if (frac > 0 && frac < 1) {
-                        FX.burst({ x: mouth.x, y: mouth.y, n: 3, colors: ["#fff3a0", "#ffb02e", "#ff4a14"], shape: "circle", speed: [140, 280], gravity: 260, life: [0.3, 0.6], size: [5, 14] });
+                        if ((d.jet = (d.jet || 0) - dt) <= 0) { d.jet = 0.4; mvJet(mouth.x, mouth.y, mouth.x - sz * 3.2, mouth.y + sz * 0.1, { w: sz * 1.5, ms: 460 }); }
                         for (let c = 0; c < n; c++) {
                             const cell = [d.row, c], p = mvCenter(cell);
                             if (Math.abs(p.x - mouth.x) < sz * 1.05) {
@@ -13605,7 +13730,8 @@ export function startCampaign() {
                     const b = balls[i]; if (b.gone) { balls.splice(i, 1); continue; }
                     b.t += dt / 1.5; const e = mvCenter(b.cell), q = Math.min(1, b.t);
                     b.x = b.from.x + (e.x - b.from.x) * q; b.y = b.from.y + (e.y - b.from.y) * q - Math.sin(q * Math.PI) * sz * 1.8;
-                    mvPut(b.el, b.x, b.y, sz * 0.75, 1, b.t * 300, 1);
+                    { const ox = b.px == null ? b.x : b.px, oy = b.py == null ? b.y : b.py; if (Math.hypot(b.x - ox, b.y - oy) > 0.5) b.ang = Math.atan2(b.y - oy, b.x - ox) * 180 / Math.PI; b.px = b.x; b.py = b.y; }
+                    mvPut(b.el, b.x, b.y, sz * 1.15, 0.5, b.ang, 1);
                     FX.burst({ x: b.x, y: b.y, n: 1, colors: ["#ffd23f", "#ff7a1a", "#ff3a14"], shape: "circle", speed: [10, 60], gravity: -20, life: [0.25, 0.55], size: [4, 10] });
                     if (q >= 1) {
                         b.gone = true; b.el.remove(); balls.splice(i, 1);
@@ -13638,7 +13764,7 @@ export function startCampaign() {
         const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, count = armor ? 4 : big ? 11 : 7, rocksN = armor ? 3 : big ? 9 : 6;
         const z0 = libZone(), sz0 = z0.width / n, cx = z0.left + z0.width / 2, cy = z0.top + z0.height / 2;
         const hole = mvSprite("mv-hole", "<i class=\"disk\"></i><i class=\"ring\"></i><b></b>"), held = [], toks = [];
-        let state = "grow", t = 0, dragT = 0, clicks = 0, hint = false, size = 0, noMore = false;
+        let state = "grow", t = 0, dragT = 0, clicks = 0, hint = false, size = 0, noMore = false, debrisT = 0, ringT = 0, rockT = 0.6, quiver = new Set();
         mvTap(hole, () => { if (state !== "drag" && state !== "grow") return; if (++clicks >= 5) state = "collapse", t = 0; else { U.restart(hole, "mv-hit"); mvBeep(500, 300, 0.1, 0.05, "square"); } });
         Sound.tone({ f: 50, f2: 30, d: 1.6, v: 0.14, type: "sine", boss: true, vib: 8 });
         const pull = cell => {
@@ -13653,7 +13779,7 @@ export function startCampaign() {
             FX.burst({ x: cx, y: cy, n: 90, colors: ["#fff", "#b38cff", "#7a4cff", "#ffd23f"], shape: "star", speed: [140, 640], gravity: 0, life: [0.6, 1.5], size: [3, 10] });
             FX.shake(12, 520); mvFlash(0.5, 500); mvBeep(70, 25, 0.9, 0.14, "sawtooth"); mvBeep(1500, 200, 0.5, 0.06, "sine");
             const cells = scopeAll().filter(c => libTakeable(c) || (!g.letters[c[0]][c[1]] && !Game.isLocked(c[0], c[1]))), land = (from, ch, rock) => {
-                const to = cells.length ? U.pick(cells) : [0, 0], e = mvCenter(to), tok = rock ? mvSprite("mv-rock", "<i></i>") : mvSprite("bz-token", "<b>" + ch + "</b>");
+                const to = cells.length ? U.pick(cells) : [0, 0], e = mvCenter(to), tok = rock ? mvSprite("mv-rock", ASTEROID_ART) : mvSprite("bz-token", "<b>" + ch + "</b>");
                 tok.style.pointerEvents = "none";
                 const a = { x: cx, y: cy }, spin = (Math.random() - 0.5) * 900;
                 mvTween(650 + Math.random() * 350, q => { mvPut(tok, a.x + (e.x - a.x) * q, a.y + (e.y - a.y) * q - Math.sin(q * Math.PI) * sz0 * 2.2, sz0 * (rock ? 0.7 : 0.85), 1, spin * q, 1); if (Math.random() < 0.5) FX.burst({ x: a.x + (e.x - a.x) * q, y: a.y + (e.y - a.y) * q, n: 1, colors: rock ? ["#a89a8a", "#ffb02e"] : ["#b38cff", "#ffffff"], shape: "spark", speed: [10, 50], gravity: 0, life: [0.2, 0.4], size: [2, 5] }); }, () => {
@@ -13672,7 +13798,18 @@ export function startCampaign() {
                 t += dt;
                 const z = libZone(), sz = z.width / n, want = state === "grow" ? Math.min(1, t / 1.0) : state === "drag" ? 1 : state === "brew" ? 1 - 0.5 * Math.min(1, t / 0.8) : state === "collapse" ? Math.max(0, 1 - t / 0.6) : 0;
                 size += (want - size) * Math.min(1, dt * 8);
-                mvPut(hole, cx, cy, sz * 3.4 * Math.max(0.01, size), 1, 0, 1);
+                // the build-up gets wilder: the hole shudders and swells, rocks and dust stream in from every side, the letters near it tremble, gravity rings close in
+                const chaos = state === "grow" ? t * 0.3 : state === "drag" ? 0.3 + 0.5 * Math.min(1, held.length / Math.max(1, count)) : state === "brew" ? 1 : 0;
+                mvPut(hole, cx + (Math.random() - 0.5) * chaos * sz * 0.2, cy + (Math.random() - 0.5) * chaos * sz * 0.2, sz * 3.4 * Math.max(0.01, size) * (1 + chaos * 0.2 + Math.sin(t * 16) * 0.035 * chaos), 1, 0, 1);
+                if (chaos > 0) {
+                    debrisT -= dt; ringT -= dt; rockT -= dt;
+                    if (debrisT <= 0) { debrisT = 0.085 - chaos * 0.05; for (let i = 0; i < 2; i++) { const a = Math.random() * 6.283, r = sz * (3.6 + Math.random() * 3.4); FX.burst({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, n: 1, colors: ["#b38cff", "#ffd23f", "#fff", "#7a4cff"], shape: Math.random() < 0.5 ? "spark" : "rect", angle: a + Math.PI, spread: 0.25, speed: [220, 460], gravity: 0, life: [0.35, 0.6], size: [2, 6], glow: true }); } }
+                    if (ringT <= 0) { ringT = 0.55 - chaos * 0.25; FX.ring({ x: cx, y: cy, color: "#b38cff", r0: sz * (4.4 + chaos), r1: sz * 1.2, dur: 0.6, width: 3 + chaos * 4 }); }
+                    if (rockT <= 0 && state !== "boom") { rockT = 0.75 - chaos * 0.4; const a = Math.random() * 6.283, r = sz * (4.2 + Math.random() * 2.5), el = mvSprite("mv-spiralrock", ASTEROID_ART), spin = (Math.random() - 0.5) * 1100, a0 = a, rr0 = r; el.style.pointerEvents = "none"; mvTween(900, q => { const e = q * q, rr = rr0 * (1 - e), aa = a0 + e * 4.5; mvPut(el, cx + Math.cos(aa) * rr, cy + Math.sin(aa) * rr, sz * 0.62 * (1 - 0.7 * e), 1, spin * q, 1); }, () => el.remove()); }
+                    if (Math.random() < dt * (2 + chaos * 5)) FX.shake(1.5 + chaos * 4, 120);
+                    const near = new Set(scopeAll().filter(c => Math.hypot(c[0] - (n - 1) / 2, c[1] - (n - 1) / 2) <= 1.5 + chaos * 2.2).map(mvId));
+                    mvSyncAll(scopeAll().filter(c => near.has(mvId(c))), "mv-quiver", true);
+                }
                 if (!hint && t > 0.6) { hint = true; floatText("A black hole! Click it 5 times to collapse it before it bursts", true); }
                 if (state === "grow" && t >= 1.0) { state = "drag"; t = 0; dragT = 0; }
                 else if (state === "drag") {
@@ -13693,63 +13830,114 @@ export function startCampaign() {
                 }
                 return true;
             },
-            clear() { for (const k of toks) k.tok.remove(); mvFade(hole, 600); }
+            clear() { for (const k of toks) k.tok.remove(); mvSyncAll(scopeAll(), "mv-quiver", false); mvFade(hole, 600); }
         });
     }
 
     // ---- 15.4 Moon Crush
+    // a soft cloud of smoke or dust: three overlapping lumps that billow out, never a hard-edged shape
+    const PUFF_TONES = { dust: ["rgba(214,196,168,.78)", "rgba(180,164,142,.6)", "rgba(150,138,122,.5)"], smoke: ["rgba(58,52,62,.8)", "rgba(40,36,46,.7)", "rgba(78,70,82,.55)"], fire: ["rgba(255,196,96,.85)", "rgba(255,120,40,.7)", "rgba(120,50,30,.5)"], pale: ["rgba(236,232,224,.75)", "rgba(200,196,190,.55)", "rgba(168,164,160,.45)"] };
+    function mvSmoke(x, y, size, o: any = {}) {
+        if (!mv.layer) return null;
+        const tone = PUFF_TONES[o.tone || "smoke"], el = mvSprite("mv-puff", "<i></i>"), life = o.life || 2.4;
+        const i = el.firstChild as HTMLElement, a = Math.random() * 360;
+        i.style.background = "radial-gradient(circle at 34% 40%, " + tone[0] + " 0, transparent 58%), radial-gradient(circle at 66% 56%, " + tone[1] + " 0, transparent 54%), radial-gradient(circle at 46% 72%, " + tone[2] + " 0, transparent 60%)";
+        i.style.setProperty("--d", life + "s"); i.style.setProperty("--dx", (o.dx != null ? o.dx : (Math.random() - 0.5) * 40) + "px"); i.style.setProperty("--dy", (o.dy != null ? o.dy : -26 - Math.random() * 26) + "px"); i.style.setProperty("--g", String(o.grow || 1.7));
+        mvPut(el, x, y, size, 0.82 + Math.random() * 0.3, a, 1);
+        el.style.pointerEvents = "none"; el.style.animation = "none"; el.style.zIndex = o.z || 4;
+        setTimeout(() => el.remove(), life * 1000);
+        return el;
+    }
+    const MOON_ROCK = `<svg viewBox="0 0 50 50" aria-hidden="true"><defs><radialGradient id="mvmr" cx="38%" cy="34%" r="75%"><stop offset="0" stop-color="#f1ecdc"/><stop offset=".6" stop-color="#b9b29e"/><stop offset="1" stop-color="#6f6a5c"/></radialGradient></defs><path d="M6 30L9 14L22 5L38 8L46 22L41 38L26 46L11 41Z" fill="url(#mvmr)" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/><path d="M9 14L22 5L24 18Z" fill="#fffbe8" opacity=".5"/><circle cx="31" cy="27" r="6" fill="#9b9482" opacity=".8"/><circle cx="17" cy="33" r="3.5" fill="#9b9482" opacity=".8"/><path d="M10 38L24 22L44 26" fill="none" stroke="#ff8a3a" stroke-width="3" stroke-linecap="round" opacity=".85"/></svg>`;
+    const ASTEROID_ART = `<svg viewBox="0 0 50 50" aria-hidden="true"><defs><radialGradient id="mvast" cx="36%" cy="32%" r="78%"><stop offset="0" stop-color="#a99a8a"/><stop offset=".6" stop-color="#5e5249"/><stop offset="1" stop-color="#2a221e"/></radialGradient></defs><path d="M5 26L8 12L21 4L37 7L46 20L43 37L28 46L12 42Z" fill="url(#mvast)" stroke="#1b1416" stroke-width="3" stroke-linejoin="round"/><path d="M8 12L21 4L23 16Z" fill="#cdbfae" opacity=".4"/><circle cx="31" cy="26" r="5" fill="#3b312b" opacity=".8"/><circle cx="16" cy="32" r="3" fill="#3b312b" opacity=".8"/><path d="M12 40L26 22L44 28" fill="none" stroke="#b38cff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/></svg>`;
     function mvMoonCrush(f, armor, big) {
-        const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, radius = armor ? 1.5 : big ? 3.4 : 2.5;
-        const z0 = libZone(), sz0 = z0.width / n, moon = mvSprite("mv-moon", MOON_ART), cl = mvSprite("mv-claw l", CLAW_ART), cr = mvSprite("mv-claw r", CLAW_ART), shadow = mvSprite("mv-moonshadow", "<i></i>");
-        cl.style.pointerEvents = "none"; cr.style.pointerEvents = "none"; cr.style.scale = "-1 1"; shadow.style.pointerEvents = "none"; shadow.style.opacity = "0";
-        const loose = looseLetters(), aim = loose.length ? U.pick(loose) : [Math.floor(n / 2), Math.floor(n / 2)];
-        let state = "summon", t = 0, hits = 0, hint = false, rx = 0, ry = 0;
-        mvTap(moon, () => { if (state !== "throw") return; hits++; U.restart(moon, "mv-hit"); FX.burst({ x: rx, y: ry, n: 8, colors: ["#d9d4c4", "#8c8676"], shape: "rect", speed: [60, 200], gravity: 200, life: [0.3, 0.7], size: [3, 7] }); mvBeep(300, 150, 0.1, 0.05, "square"); });
+        const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, R = armor ? 1.05 : 1.3;
+        const count = (armor ? 3 : big ? 7 : 5) + (n >= 9 ? 2 : 0);
+        const z0 = libZone(), sz0 = z0.width / n, moon = mvSprite("mv-moon", MOON_ART), cl = mvSprite("mv-claw l", CLAW_ART), cr = mvSprite("mv-claw r", CLAW_ART);
+        cl.style.pointerEvents = "none"; cr.style.pointerEvents = "none"; cr.style.scale = "-1 1"; moon.style.pointerEvents = "none";
+        // where the pieces will land: loose letters first, never two on the same spot
+        const pool = scopeAll().filter(c => libTakeable(c) && g.letters[c[0]][c[1]]).sort(() => Math.random() - 0.5), spots = [];
+        for (const c of pool) { if (spots.length >= count) break; if (spots.every(s => Math.hypot(s[0] - c[0], s[1] - c[1]) >= 2)) spots.push(c); }
+        for (const c of pool) { if (spots.length >= count) break; if (!spots.includes(c)) spots.push(c); }
+        const frags = [];
+        let state = "summon", t = 0, hint = false, broken = 0, landed = 0, sinceLand = 0, wiped = 0;
+        const mx0 = () => libZone().left + libZone().width / 2, top0 = () => libZone().top - libZone().width / n * 2.6;
         Sound.tone({ f: 90, f2: 150, d: 1.2, v: 0.08, type: "sine", boss: true });
-        const impact = small => {
-            const e = mvCenter(aim), R = small ? 1.2 : radius;
-            FX.ring({ x: e.x, y: e.y, color: "#ffffff", r0: sz0 * 0.3, r1: sz0 * (R + 2.5), dur: 0.8, width: 14 }); FX.ring({ x: e.x, y: e.y, color: "#ffb02e", r0: sz0 * 0.2, r1: sz0 * (R + 1.5), dur: 0.55, width: 8 });
-            FX.burst({ x: e.x, y: e.y, n: 120, colors: ["#fff", "#d9d4c4", "#8c8676", "#ffb02e"], shape: "circle", speed: [160, 700], gravity: 260, life: [0.6, 1.6], size: [3, 14] });
-            FX.shake(14, 650); mvFlash(0.6, 500); mvBeep(60, 22, 1.0, 0.16, "sawtooth"); mvBeep(1100, 120, 0.4, 0.06, "square");
-            const cells = scopeAll().filter(c => Math.hypot(c[0] - aim[0], c[1] - aim[1]) <= R && libTakeable(c) && g.letters[c[0]][c[1]]);
-            if (cells.length) { const was = cells.map(([r, c]) => g.letters[r][c]); bossWipe(cells.map(([r, c]) => [r, c, ""])); cells.forEach(([r, c], i) => { const p = mvCenter([r, c]), d = Math.hypot(p.x - e.x, p.y - e.y) || 1; mvFling([r, c], was[i], (p.x - e.x) / d * (300 + Math.random() * 300), (p.y - e.y) / d * 300 - 220, (Math.random() - 0.5) * 800, 1.2, 760); mvScorch(mvId([r, c])); }); }
-            floatText(small ? "You cracked the moon! It only clipped the board" : "The moon crushed " + cells.length + " letters", !!small);
-            const smoke = mvSprite("mv-smoke", "<i></i><i></i><i></i>"); smoke.style.pointerEvents = "none"; mvBox(smoke, e.x - sz0 * (R + 1.2), e.y - sz0 * (R + 1.2), sz0 * (R + 1.2) * 2, sz0 * (R + 1.2) * 2);
-            mvFade(smoke, 5200); smoke.style.transitionDelay = "1.4s";
-            for (let i = 0; i < 26; i++) setTimeout(() => { if (mv.layer) FX.burst({ x: e.x + (Math.random() - 0.5) * sz0 * R * 2, y: e.y + (Math.random() - 0.5) * sz0 * R * 2, n: 2, colors: ["#4a4450", "#2e2a34", "#6a6470"], shape: "circle", speed: [10, 50], gravity: -50, life: [1.2, 2.6], size: [10, 26] }); }, i * 130);
+        const land = fr => {
+            const e = mvCenter(fr.cell), sz = libZone().width / n;
+            fr.el.remove(); fr.shadow.remove(); landed++; sinceLand = 0;
+            FX.ring({ x: e.x, y: e.y, color: "#ffffff", r0: sz * 0.2, r1: sz * (R + 1.8), dur: 0.5, width: 10 }); FX.ring({ x: e.x, y: e.y, color: "#ffb02e", r0: sz * 0.15, r1: sz * (R + 1.0), dur: 0.38, width: 6 });
+            FX.burst({ x: e.x, y: e.y, n: 34, colors: ["#fff", "#d9d4c4", "#8c8676", "#ffb02e"], shape: "circle", speed: [120, 520], gravity: 300, life: [0.4, 1.1], size: [2, 8], glow: true });
+            mvChunks(e.x, e.y, 7, sz, { art: MOON_ROCK, speed: 520, size: 0.3, life: 1.1 });
+            FX.shake(6, 260); mvBeep(70, 28, 0.5, 0.12, "sawtooth");
+            for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + Math.random() * 0.5; mvSmoke(e.x + Math.cos(a) * sz * 0.5, e.y + Math.sin(a) * sz * 0.4, sz * (1.0 + Math.random() * 0.8), { tone: "dust", life: 1.5 + Math.random() * 0.8, dx: Math.cos(a) * sz * 1.3, dy: Math.sin(a) * sz * 0.8 - 8, grow: 2.1 }); }
+            for (let i = 0; i < 4; i++) mvSmoke(e.x + (Math.random() - 0.5) * sz, e.y - sz * 0.2, sz * (1.4 + Math.random() * 0.8), { tone: "smoke", life: 4 + Math.random() * 1.5, dx: (Math.random() - 0.5) * sz * 0.8, dy: -sz * (1.3 + Math.random() * 1.2), grow: 2.2, z: 5 });
+            const cells = scopeAll().filter(c => Math.hypot(c[0] - fr.cell[0], c[1] - fr.cell[1]) <= R && libTakeable(c) && g.letters[c[0]][c[1]]);
+            if (cells.length) { wiped += cells.length; const was = cells.map(([r, c]) => g.letters[r][c]); bossWipe(cells.map(([r, c]) => [r, c, ""])); cells.forEach(([r, c], i) => { const p = mvCenter([r, c]), d = Math.hypot(p.x - e.x, p.y - e.y) || 1; mvFling([r, c], was[i], (p.x - e.x) / d * (260 + Math.random() * 260), (p.y - e.y) / d * 260 - 200, (Math.random() - 0.5) * 800, 1.2, 760); mvScorch(mvId([r, c])); }); }
+        };
+        const crack = fr => {
+            fr.dead = true; broken++; fr.el.remove(); fr.shadow.remove();
+            FX.burst({ x: fr.x, y: fr.y, n: 22, colors: ["#fff", "#d9d4c4", "#ffb02e"], shape: "spark", speed: [80, 360], gravity: 120, life: [0.25, 0.6], size: [2, 6], glow: true }); FX.ring({ x: fr.x, y: fr.y, color: "#ffffff", r0: 6, r1: sz0 * 1.1, dur: 0.3, width: 5 });
+            mvChunks(fr.x, fr.y, 4, sz0, { art: MOON_ROCK, speed: 300, size: 0.22, life: 0.8, arc: Math.PI * 2 });
+            mvSmoke(fr.x, fr.y, sz0 * 1.2, { tone: "pale", life: 1.2, grow: 2 }); mvBeep(900, 260, 0.14, 0.06, "square");
+            if (broken === 1) floatText("Cracked a piece! It will not land", true);
         };
         mvRun(f, "mooncrush", {
             update(dt) {
                 t += dt;
-                const z = libZone(), sz = z.width / n, top = z.top - sz * 2.6, mx = z.left + z.width / 2, e = mvCenter(aim);
-                if (!hint && t > 0.8) { hint = true; floatText("The Void is crushing a moon. When it throws it, click it to crack it", true); }
+                const z = libZone(), sz = z.width / n, top = z.top - sz * 2.6, mx = z.left + z.width / 2;
+                if (!hint && t > 0.8) { hint = true; floatText("The Void is crushing a moon. Click each piece as it falls to break it", true); }
                 if (state === "summon") {
-                    const q = Math.min(1, t / 1.3), w = sz * (1.2 + 3.2 * q);
+                    const q = Math.min(1, t / 1.5), w = sz * (1.2 + 3.4 * q);
                     mvPut(moon, mx, top, w, 1, q * 40, 1); moon.style.opacity = String(Math.min(1, q * 1.5));
                     mvPut(cl, z.left - sz * 2 + sz * 1.0 * q - sz * 0.4, top, sz * 2.6, 1.25, 0, 1); mvPut(cr, z.right + sz * 2 - sz * 1.0 * q + sz * 0.4, top, sz * 2.6, 1.25, 0, 1);
-                    if (q >= 1) { state = "crush"; t = 0; mvBeep(200, 60, 1.6, 0.06, "sawtooth"); }
+                    if (Math.random() < 0.5) mvSmoke(mx + (Math.random() - 0.5) * w, top + w * 0.4, sz * 0.9, { tone: "pale", life: 1.4, dx: 0, dy: 30 });
+                    if (q >= 1) { state = "crush"; t = 0; mvBeep(200, 60, 1.8, 0.06, "sawtooth"); }
                 } else if (state === "crush") {
-                    const q = Math.min(1, t / 1.9), w = sz * 4.4 * (1 - 0.5 * q * q), shk = Math.sin(t * 60) * 2 * q;
-                    mvPut(moon, mx + shk, top, w, 1, 40, 1); moon.style.scale = (1 - 0.35 * q) + " " + (1 + 0.12 * q);
-                    const cr0 = moon.querySelector(".mn-cracks"); if (cr0) cr0.setAttribute("opacity", String(Math.min(1, q * 1.6)));
-                    moon.style.filter = "drop-shadow(0 0 " + (q * 30) + "px #ff6a3d)";
-                    const gap = sz * 2.0 * (1 - q * 0.9);
+                    const q = Math.min(1, t / 2.3), w = sz * 4.8 * (1 - 0.42 * q * q), shk = Math.sin(t * 60) * 2.5 * q;
+                    mvPut(moon, mx + shk, top, w, 1, 40, 1); moon.style.scale = (1 - 0.3 * q) + " " + (1 + 0.1 * q);
+                    const cr0 = moon.querySelector(".mn-cracks"); if (cr0) { cr0.setAttribute("opacity", String(Math.min(1, q * 1.6))); cr0.setAttribute("stroke-width", String(3 + q * 5)); }
+                    moon.style.filter = "drop-shadow(0 0 " + (6 + q * 44) + "px #ff6a3d)";
+                    const gap = sz * 2.1 * (1 - q * 0.92);
                     mvPut(cl, mx - gap - sz * 0.2, top, sz * 2.6, 1.25, 0, 1); mvPut(cr, mx + gap + sz * 0.2, top, sz * 2.6, 1.25, 0, 1); cr.style.scale = "-1 1";
-                    if (Math.random() < 0.35) FX.burst({ x: mx, y: top, n: 2, colors: ["#d9d4c4", "#ff6a3d"], shape: "rect", speed: [40, 160], gravity: 200, life: [0.3, 0.8], size: [2, 6] });
-                    if (q >= 1) { state = "throw"; t = 0; FX.shake(5, 250); mvBeep(900, 120, 0.4, 0.07, "square"); cl.style.opacity = "0"; cr.style.opacity = "0"; }
-                } else if (state === "throw") {
-                    const dur = (armor ? 2.6 : big ? 1.5 : 2.0) / (0.95 + k0 * 0.1), q = Math.min(1, t / dur), e2 = q * q;
-                    rx = mx + (e.x - mx) * e2; ry = top + (e.y - top) * e2 - Math.sin(q * Math.PI) * sz * 1.2;
-                    const w = sz * (1.9 + 3.4 * q); mvPut(moon, rx, ry, w, 1, 40 + t * 500, 1); moon.style.scale = "1 1"; moon.style.filter = "drop-shadow(0 0 22px #ff6a3d)";
-                    mvPut(shadow, e.x, e.y, sz * (R(radius, hits) * 2 + 1) * q, 1, 0, 1); shadow.style.opacity = String(0.2 + q * 0.7);
-                    if (Math.random() < 0.8) FX.burst({ x: rx, y: ry, n: 2, colors: ["#ff6a3d", "#ffb02e", "#fff"], shape: "circle", speed: [10, 60], gravity: -20, life: [0.3, 0.7], size: [4, 12] });
-                    if (q >= 1) { state = "after"; t = 0; moon.remove(); shadow.remove(); impact(hits >= 4); }
-                } else if (state === "after") { if (t > 2.4) return false; }
+                    if (Math.random() < 0.3 + q * 0.5) FX.burst({ x: mx + (Math.random() - 0.5) * w * 0.6, y: top + w * 0.3, n: 2, colors: ["#d9d4c4", "#ff8a3a", "#fff"], shape: "rect", speed: [30, 140], gravity: 260, life: [0.4, 1.0], size: [2, 6], glow: true });
+                    if (Math.random() < q * 0.35) mvSmoke(mx + (Math.random() - 0.5) * w * 0.8, top + w * 0.45, sz * 0.8, { tone: "dust", life: 1.6, dx: (Math.random() - 0.5) * 20, dy: 46 });
+                    if (Math.random() < dt * 4) FX.shake(2 + q * 5, 140);
+                    if (q >= 1) {
+                        state = "rain"; t = 0; moon.remove(); cl.style.opacity = "0"; cr.style.opacity = "0";
+                        FX.ring({ x: mx, y: top, color: "#ffffff", r0: sz * 0.5, r1: sz * 7, dur: 0.9, width: 16 }); FX.ring({ x: mx, y: top, color: "#ff8a3a", r0: sz * 0.4, r1: sz * 5, dur: 0.7, width: 9 });
+                        FX.burst({ x: mx, y: top, n: 90, colors: ["#fff", "#d9d4c4", "#8c8676", "#ff8a3a"], shape: "circle", speed: [120, 620], gravity: 160, life: [0.6, 1.5], size: [3, 12], glow: true });
+                        mvChunks(mx, top, 10, sz, { art: MOON_ROCK, speed: 640, size: 0.4, life: 1.4, arc: Math.PI * 2 });
+                        for (let i = 0; i < 10; i++) mvSmoke(mx + (Math.random() - 0.5) * sz * 3, top + (Math.random() - 0.5) * sz * 2.5, sz * (1.6 + Math.random() * 1.6), { tone: i % 3 ? "pale" : "dust", life: 2.4, dx: (Math.random() - 0.5) * sz * 4, dy: (Math.random() - 0.3) * sz * 3, grow: 2.4, z: 6 });
+                        FX.shake(14, 520); mvFlash(0.5, 400); mvBeep(60, 20, 0.9, 0.16, "sawtooth"); mvBeep(1300, 150, 0.4, 0.06, "square");
+                        spots.forEach((cell, i) => {
+                            const e = mvCenter(cell), side = (i % 2 ? 1 : -1) * (0.6 + Math.random() * 0.8) * sz * 2, el = mvSprite("mv-frag", MOON_ROCK), shadow = mvSprite("mv-fragshadow", "<i></i>");
+                            el.style.zIndex = "7"; shadow.style.pointerEvents = "none"; shadow.style.opacity = "0";
+                            const fr = { cell, el, shadow, x0: mx + (Math.random() - 0.5) * sz * 1.5, y0: top, cx: mx + side, cy: top - sz * (1.2 + Math.random() * 1.6), delay: 0.25 + i * 0.26, dur: (armor ? 1.9 : 1.4) / (0.95 + k0 * 0.1) * (0.9 + Math.random() * 0.25), spin: (Math.random() - 0.5) * 900, rot: Math.random() * 360, last: 0, x: mx, y: top, dead: false, done: false };
+                            mvPut(el, -999, -999, 10, 1, 0, 1); frags.push(fr);
+                            mvTap(el, () => { if (!fr.dead && !fr.done) crack(fr); });
+                        });
+                    }
+                } else if (state === "rain") {
+                    let open = 0;
+                    for (const fr of frags) {
+                        if (fr.dead || fr.done) continue;
+                        open++;
+                        const q = Math.min(1, Math.max(0, (t - fr.delay) / fr.dur)); if (q <= 0) continue;
+                        const e = mvCenter(fr.cell), qq = q * q, bx = (1 - qq) * (1 - qq) * fr.x0 + 2 * (1 - qq) * qq * fr.cx + qq * qq * e.x, by = (1 - qq) * (1 - qq) * fr.y0 + 2 * (1 - qq) * qq * fr.cy + qq * qq * e.y;
+                        fr.x = bx; fr.y = by; fr.rot += fr.spin * dt;
+                        const w = sz * (0.8 + 1.7 * q); mvPut(fr.el, bx, by, w, 1, fr.rot, 1); fr.el.style.filter = "drop-shadow(0 0 " + (8 + q * 14) + "px #ff7a2a)";
+                        mvPut(fr.shadow, e.x, e.y, sz * (R * 2 + 0.6) * q, 1, 0, 1); fr.shadow.style.opacity = String(0.15 + q * 0.75);
+                        fr.last += dt;
+                        if (fr.last > 0.035) { fr.last = 0; FX.burst({ x: bx, y: by, n: 2, colors: ["#fff3a0", "#ffb02e", "#ff6a1a"], shape: "circle", speed: [10, 60], gravity: -30, life: [0.25, 0.55], size: [4, 11], glow: true }); if (Math.random() < 0.7) mvSmoke(bx, by, w * 0.8, { tone: Math.random() < 0.5 ? "fire" : "smoke", life: 1.1, dx: 0, dy: -8, grow: 1.9 }); }
+                        if (q >= 1) { fr.done = true; land(fr); }
+                    }
+                    if (!open) { state = "after"; t = 0; if (broken >= frags.length && frags.length) floatText("You broke every piece of the moon", false); else if (wiped) floatText("The moon crushed " + wiped + " letters", true); }
+                } else if (state === "after") { if (t > 3.0) return false; }
                 return true;
             },
-            clear() { for (const el of [moon, cl, cr, shadow]) mvFade(el, 500); }
+            clear() { for (const el of [moon, cl, cr]) mvFade(el, 600); for (const fr of frags) { fr.el.remove(); fr.shadow.remove(); } }
         });
-        function R(r, h) { return h >= 4 ? 1.2 : r; }
     }
 
     // ---- 15.5 Wormhole
@@ -13793,11 +13981,28 @@ export function startCampaign() {
                 raf = requestAnimationFrame(frame);
                 const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
                 const flying = state === "fly", warp = state === "win" ? 1 + over * 8 : 1;
-                // wormhole walls
-                const bg = ctx.createRadialGradient(cx, vy, 10, cx, vy, Math.max(W, H)); bg.addColorStop(0, "#1a0a38"); bg.addColorStop(0.45, "#0a0620"); bg.addColorStop(1, "#02010a"); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-                for (let i = 0; i < 14; i++) { const zz = ((i / 14 + clock * 0.35 * warp) % 1), e = Math.pow(zz, 2.2), r = (40 + e * Math.max(W, H) * 1.1), sh = Math.sin(clock + i) * 0.2; ctx.strokeStyle = "hsla(" + (270 + i * 8 + clock * 20) % 360 + ",80%,60%," + (0.05 + e * 0.28) + ")"; ctx.lineWidth = 1 + e * 8; ctx.beginPath(); ctx.ellipse(cx, vy, r * 1.25, r * (0.8 + sh * 0.1), 0, 0, 6.283); ctx.stroke(); }
+                // the throat of a wormhole: bands of light swirling down a dark tunnel toward a bright, lensed sphere
+                const bgR = Math.max(W, H), bg = ctx.createRadialGradient(cx, vy, 10, cx, vy, bgR); bg.addColorStop(0, "#1c2c4c"); bg.addColorStop(0.16, "#0b1328"); bg.addColorStop(0.55, "#04060f"); bg.addColorStop(1, "#010208"); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+                ctx.globalCompositeOperation = "lighter";
+                for (let i = 0; i < 48; i++) {
+                    const a0 = i / 48 * 6.283 + clock * 0.13 * warp + Math.sin(i * 1.7) * 0.2, rIn = 70 + (i % 5) * 9, rOut = bgR * (0.72 + (i % 7) * 0.05), bend = 0.5 + (i % 3) * 0.16;
+                    const x0 = cx + Math.cos(a0) * rIn, y0 = vy + Math.sin(a0) * rIn * 0.8, x1 = cx + Math.cos(a0 + bend) * rOut, y1 = vy + Math.sin(a0 + bend) * rOut * 0.8, mx = cx + Math.cos(a0 + bend * 0.2) * rOut * 0.34, my = vy + Math.sin(a0 + bend * 0.2) * rOut * 0.34 * 0.8;
+                    const gr = ctx.createLinearGradient(x0, y0, x1, y1), pulse = 0.55 + 0.45 * Math.sin(clock * 1.6 + i * 0.9);
+                    gr.addColorStop(0, "rgba(255,216,150," + (0.38 * pulse).toFixed(3) + ")"); gr.addColorStop(0.4, "rgba(140,184,255," + (0.15 * pulse).toFixed(3) + ")"); gr.addColorStop(1, "rgba(60,90,200,0)");
+                    ctx.strokeStyle = gr; ctx.lineWidth = 1 + (i % 4) * 1.5; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(mx, my, x1, y1); ctx.stroke();
+                }
+                ctx.globalCompositeOperation = "source-over";
                 // stars streaking toward you
                 for (const s of stars) { const z0 = s.z; s.z -= dt * 0.55 * warp * speedUp; if (s.z <= 0.02) { s.z = 1; s.a = Math.random() * 6.283; } const k0 = 1 / Math.max(0.03, z0), k1 = 1 / Math.max(0.03, s.z), R = s.r * 120; ctx.strokeStyle = "rgba(220,235,255," + Math.min(1, (1 - s.z) * 1.4) + ")"; ctx.lineWidth = 1 + (1 - s.z) * 2.2; ctx.beginPath(); ctx.moveTo(cx + Math.cos(s.a) * R * k0 * 0.5, vy + Math.sin(s.a) * R * k0 * 0.5); ctx.lineTo(cx + Math.cos(s.a) * R * k1 * 0.5, vy + Math.sin(s.a) * R * k1 * 0.5); ctx.stroke(); }
+                // the far mouth of the wormhole: a glass-bright sphere showing another sky, bent at its rim
+                const sR = (46 + clock * 15 * (state === "win" ? 0.2 : 1)) * 1.95;
+                { const gl = ctx.createRadialGradient(cx, vy, sR * 0.92, cx, vy, sR * 1.9); gl.addColorStop(0, "rgba(255,236,200,.85)"); gl.addColorStop(0.18, "rgba(255,200,130,.45)"); gl.addColorStop(0.5, "rgba(120,160,255,.16)"); gl.addColorStop(1, "rgba(60,90,200,0)"); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, vy, sR * 1.9, 0, 6.283); ctx.fill();
+                  ctx.save(); ctx.beginPath(); ctx.arc(cx, vy, sR, 0, 6.283); ctx.clip();
+                  const sk = ctx.createRadialGradient(cx - sR * 0.2, vy - sR * 0.2, sR * 0.05, cx, vy, sR); sk.addColorStop(0, "#14284e"); sk.addColorStop(0.7, "#2b4a86"); sk.addColorStop(1, "#8fb6ff"); ctx.fillStyle = sk; ctx.fillRect(cx - sR, vy - sR, sR * 2, sR * 2);
+                  for (let i = 0; i < 90; i++) { const s = stars[i % stars.length], rr = sR * (0.12 + 0.88 * Math.pow(((s.r * 1.7 + i * 0.37) % 1), 0.55)), aa = s.a + clock * 0.05 + i * 0.7, tw = 0.5 + 0.5 * Math.sin(clock * 3 + i); ctx.fillStyle = "rgba(255," + (220 + (i % 3) * 12) + "," + (190 + (i % 4) * 16) + "," + (0.35 + tw * 0.55).toFixed(2) + ")"; ctx.beginPath(); ctx.arc(cx + Math.cos(aa) * rr, vy + Math.sin(aa) * rr, 0.8 + (i % 4) * 0.5, 0, 6.283); ctx.fill(); }
+                  ctx.restore();
+                  ctx.lineCap = "round"; for (let i = 0; i < 5; i++) { const a = clock * 0.35 * (i % 2 ? -1 : 1) + i * 1.26; ctx.strokeStyle = "rgba(255,244,224," + (0.7 - i * 0.08).toFixed(2) + ")"; ctx.lineWidth = 4 - i * 0.5; ctx.beginPath(); ctx.arc(cx, vy, sR * (0.985 + i * 0.012), a, a + 0.9 + i * 0.2); ctx.stroke(); }
+                  ctx.strokeStyle = "rgba(255,225,170,.55)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, vy, sR, 0, 6.283); ctx.stroke(); }
                 // the Void's hole
                 const vr = 46 + clock * 15 * (state === "win" ? 0.2 : 1), hg = ctx.createRadialGradient(cx, vy, vr * 0.2, cx, vy, vr * 2.1); hg.addColorStop(0, "#000"); hg.addColorStop(0.45, "#05020c"); hg.addColorStop(0.62, "rgba(160,80,255,.85)"); hg.addColorStop(0.8, "rgba(255,140,60,.45)"); hg.addColorStop(1, "rgba(80,30,160,0)"); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(cx, vy, vr * 2.1, 0, 6.283); ctx.fill();
                 voidEl.style.cssText = "left:" + (cx - vr * 0.95) + "px;top:" + (vy - vr * 0.95) + "px;width:" + vr * 1.9 + "px;height:" + vr * 1.9 + "px";
@@ -14037,24 +14242,41 @@ export function startCampaign() {
     function mvHolySpears(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, total = armor ? 6 : big ? 9 : 7, lim = armor ? 6 : big ? 4 : 5, gap = 1.35 / (0.95 + k0 * 0.08), HITS = 2;
         const z0 = libZone(), sz0 = z0.width / n, used = new Set(), spears = [], board = document.getElementById("board");
-        let thrown = 0, next = 0.7, clock = 0, hint = false, phase = "throw", pt = 0, wordsGiven = 0, tail = 0, bigCrack = null, slabs = [];
+        let thrown = 0, next = 0.7, clock = 0, hint = false, phase = "throw", pt = 0, wordsGiven = 0, tail = 0, bigCrack = null, slabs = [], cracks = null;
+        // the spears bury themselves in the board's left and right edges; their cracks are drawn ON the board (inside it), so they travel with it
+        const rowsWithSquares = [...Array(n).keys()].filter(r => [...g.puzzle.solution[r]].some(ch => ch !== "."));
         const aim = () => {
-            const pool = scopeAll().filter(c => !used.has(mvId(c)) && g.letters[c[0]][c[1]]);
-            const c = U.pick(pool.length ? pool : scopeAll()); used.add(mvId(c)); return c;
+            const pool = []; for (const r of rowsWithSquares) for (const side of [0, 1]) if (!used.has(side + "," + r)) pool.push([side, r]);
+            const p = U.pick(pool.length ? pool : [[0, rowsWithSquares[0] || 0]]); used.add(p[0] + "," + p[1]); return p;
+        };
+        const crackLayer = () => {
+            if (!cracks || !cracks.isConnected) { cracks = U.el("div", { class: "mv-boardcracks", html: '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>' }); board.appendChild(cracks); }
+            return cracks.firstChild;
+        };
+        // a jagged line from (x, y) heading toward (tx, ty), as an svg path
+        const jag = (x, y, tx, ty, steps, wild) => {
+            let d = `M${x.toFixed(1)} ${y.toFixed(1)}`, ax = Math.atan2(ty - y, tx - x);
+            for (let i = 0; i < steps; i++) { ax += (Math.random() - 0.5) * wild; const len = Math.hypot(tx - x, ty - y) / Math.max(1, steps - i) * (0.8 + Math.random() * 0.5); x += Math.cos(ax) * len; y += Math.sin(ax) * len; d += `L${x.toFixed(1)} ${y.toFixed(1)}`; }
+            return d;
+        };
+        const crackFrom = (side, row) => {
+            const x0 = side ? 100 : 0, y0 = (row + 0.5) / n * 100, dir = side ? -1 : 1, reach = 30 + Math.random() * 14;
+            let d = jag(x0, y0, x0 + dir * reach, y0 + (Math.random() - 0.5) * 22, 6, 1.1);
+            for (let b = 0; b < 3; b++) { const bx = x0 + dir * (6 + b * 9 + Math.random() * 4), by = y0 + (Math.random() - 0.5) * 8; d += " " + jag(bx, by, bx + dir * (8 + Math.random() * 8), by + (b % 2 ? 1 : -1) * (12 + Math.random() * 12), 3, 1.4); }
+            return d;
         };
         const shatter = s => {
             s.state = "gone"; const p = mvCenter(s.cell), sz = mvCellSize();
-            FX.burst({ x: p.x, y: p.y, n: 24, colors: ["#fff6d8", "#ffd25a", "#e2ad38", "#ffffff"], shape: "star", speed: [60, 250], gravity: 140, life: [0.5, 1.1], size: [3, 9] });
-            FX.ring({ x: p.x, y: p.y, color: "#ffe9a0", r0: 6, r1: sz * 1.3, dur: 0.45, width: 4 }); mvBeep(1300, 500, 0.25, 0.06, "triangle");
-            s.el.style.filter = "brightness(3)"; mvFade(s.el, 450); mvFade(s.crack, 700);
+            const z = libZone(), ex = s.side ? z.right : z.left; FX.burst({ x: ex, y: p.y, n: 24, colors: ["#fff6d8", "#ffd25a", "#e2ad38", "#ffffff"], shape: "star", speed: [60, 250], gravity: 140, life: [0.5, 1.1], size: [3, 9] });
+            FX.ring({ x: ex, y: p.y, color: "#ffe9a0", r0: 6, r1: sz * 1.3, dur: 0.45, width: 4 }); mvBeep(1300, 500, 0.25, 0.06, "triangle");
+            s.el.style.filter = "brightness(3)"; mvFade(s.el, 450); if (s.crack) { s.crack.style.transition = "opacity .8s"; s.crack.style.opacity = "0"; const c = s.crack; setTimeout(() => c.remove(), 900); }
         };
         const throwOne = () => {
-            const cell = aim(), z = libZone(), sz = z.width / n;
-            const s = { cell, el: mvSprite("mv-spear", HOLY_SPEAR_ART), crack: mvSprite("mv-crack", mvCrackSvg()), t: 0, state: "fly", hits: 0, from: { x: z.left + z.width * (0.45 + Math.random() * 0.55), y: z.top - sz * 3.6 }, ux: 0, uy: 1 };
-            s.crack.style.pointerEvents = "none"; s.crack.style.opacity = "0";
+            const [side, row] = aim(), z = libZone(), sz = z.width / n, cell = [row, side ? n - 1 : 0];
+            const s = { cell, side, row, el: mvSprite("mv-spear", HOLY_SPEAR_ART), crack: null, t: 0, state: "fly", hits: 0, from: { x: side ? z.right + sz * 5.2 : z.left - sz * 5.2, y: z.top + (row + 0.5) * sz - sz * (1.6 + Math.random() * 1.8) }, ux: 0, uy: 1 };
             mvTap(s.el, () => {
                 if (s.state !== "stuck") return;
-                s.hits++; U.restart(s.el, "hurt"); const p = mvCenter(s.cell);
+                s.hits++; U.restart(s.el, "hurt"); const p = mvCenter(s.cell), zz = libZone(); p.x = s.side ? zz.right : zz.left;
                 FX.burst({ x: p.x, y: p.y, n: 8, colors: ["#fff6d8", "#ffd25a"], shape: "star", speed: [40, 150], gravity: 40, life: [0.3, 0.7], size: [3, 8] }); mvBeep(900 + s.hits * 300, 400, 0.14, 0.05, "triangle");
                 if (s.hits >= HITS) shatter(s);
             });
@@ -14062,13 +14284,10 @@ export function startCampaign() {
         };
         const collapse = () => {
             phase = "crack"; pt = 0;
-            const z = libZone(); let d = "";
-            for (let i = 0; i < 16; i++) {
-                let x = Math.random() * 100, y = Math.random() * 100, ax = Math.random() * 6.283; d += `M${x.toFixed(1)} ${y.toFixed(1)} `;
-                for (let s = 0; s < 6; s++) { ax += (Math.random() - 0.5) * 1.2; x += Math.cos(ax) * 14; y += Math.sin(ax) * 14; d += `L${x.toFixed(1)} ${y.toFixed(1)} `; }
-            }
-            bigCrack = mvSprite("mv-bigcrack", `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#ffd66b" stroke-width="2.6" opacity=".5" pathLength="1"/><path d="${d}" fill="none" stroke="#1d1030" stroke-width="1.1" pathLength="1"/></svg>`);
-            bigCrack.style.pointerEvents = "none"; mvPut(bigCrack, z.left + z.width / 2, z.top + z.height / 2, z.width, z.height / z.width, 0, 1);
+            let d = "";
+            for (const s of spears) if (s.state === "stuck") { const x0 = s.side ? 100 : 0, y0 = (s.row + 0.5) / n * 100; d += jag(x0, y0, 50 + (Math.random() - 0.5) * 16, 50 + (Math.random() - 0.5) * 16, 8, 1.0) + " "; }
+            for (let i = 0; i < 10; i++) { const a = Math.random() * 6.283, r = 14 + Math.random() * 30; d += jag(50 + (Math.random() - 0.5) * 10, 50 + (Math.random() - 0.5) * 10, 50 + Math.cos(a) * r, 50 + Math.sin(a) * r, 5, 1.3) + " "; }
+            const sv = crackLayer(); sv.insertAdjacentHTML("beforeend", `<g class="sp-big"><path d="${d}" fill="none" stroke="#ffd66b" stroke-width="2.8" opacity=".6" pathLength="1"/><path d="${d}" fill="none" stroke="#fff3c8" stroke-width="1.2" pathLength="1"/><path d="${d}" fill="none" stroke="#1d1030" stroke-width=".9" pathLength="1"/></g>`); bigCrack = sv.lastElementChild;
             floatText("The board is cracking apart!", false); FX.shake(10, 900); mvFlash(0.25, 500);
             Sound.tone({ f: 90, f2: 40, d: 1.2, v: 0.12, type: "sawtooth", boss: true, vib: 14 });
         };
@@ -14082,12 +14301,12 @@ export function startCampaign() {
                 mvPut(sl, x, y, z.width * (0.1 + Math.random() * 0.12), 1, Math.random() * 360, 1); slabs.push(sl); setTimeout(() => sl.remove(), 1800);
             }
             FX.shake(16, 700); mvBeep(70, 30, 0.8, 0.14, "sawtooth"); FX.burst({ x: z.left + z.width / 2, y: z.top + z.height / 2, n: 40, colors: ["#fff6d8", "#ffd25a", "#8c6dd6"], shape: "star", speed: [80, 360], gravity: 260, life: [0.8, 1.8], size: [3, 10] });
-            if (bigCrack) { mvFade(bigCrack, 500); bigCrack = null; }
-            for (const s of spears) { if (s.state !== "gone") { s.state = "gone"; mvFade(s.el, 500); mvFade(s.crack, 500); } }
+            for (const s of spears) { if (s.state !== "gone") { s.state = "gone"; mvFade(s.el, 500); } }
         };
         const restore = () => {
-            f.boardGone = false; board.style.pointerEvents = ""; board.classList.remove("mv-boardfall"); board.classList.add("mv-boardback"); setTimeout(() => board.classList.remove("mv-boardback"), 1500);
-            const z = libZone(); FX.ring({ x: z.left + z.width / 2, y: z.top + z.height / 2, color: "#ffe9a0", r0: 20, r1: z.width * 0.8, dur: 1, width: 6 });
+            f.boardGone = false; board.style.pointerEvents = ""; board.classList.remove("mv-boardfall"); board.classList.add("mv-boardback"); setTimeout(() => board.classList.remove("mv-boardback"), 3300);
+            if (cracks) { const c = cracks; c.style.transition = "opacity 2.4s ease-in"; c.style.opacity = "0"; setTimeout(() => c.remove(), 2600); cracks = null; bigCrack = null; }
+            const z = libZone(); for (let i = 0; i < 4; i++) setTimeout(() => { if (mv.layer) FX.ring({ x: z.left + z.width / 2, y: z.top + z.height / 2, color: i % 2 ? "#ffffff" : "#ffe9a0", r0: 20, r1: z.width * (0.55 + i * 0.12), dur: 1.2, width: 6 }); }, i * 650);
             FX.burst({ x: z.left + z.width / 2, y: z.top + z.height / 2, n: 30, colors: ["#fff6d8", "#ffd25a", "#ffffff"], shape: "star", speed: [40, 240], gravity: -40, life: [0.8, 1.6], size: [3, 9] });
             [67, 74, 79, 86].forEach(nt => Sound.tone({ f: 440 * Math.pow(2, (nt - 69) / 12), d: 1.4, v: 0.03, type: "sine", boss: true })); floatText("The board glows back", true);
         };
@@ -14101,15 +14320,15 @@ export function startCampaign() {
                     let alive = 0;
                     for (const s of spears) {
                         if (s.state === "gone") continue;
-                        s.t += dt; const e = mvCenter(s.cell), dx = e.x - s.from.x, dy = e.y - s.from.y, d = Math.hypot(dx, dy) || 1;
+                        s.t += dt; const ce = mvCenter(s.cell), e = { x: s.side ? z.right - sz * 0.55 : z.left + sz * 0.55, y: ce.y }, dx = e.x - s.from.x, dy = e.y - s.from.y, d = Math.hypot(dx, dy) || 1;
                         s.ux = dx / d; s.uy = dy / d; let tx = e.x, ty = e.y, wob = 0;
                         if (s.state === "fly") {
                             const q = Math.min(1, s.t / 0.55), k = q * q; tx = s.from.x + dx * k; ty = s.from.y + dy * k;
                             FX.burst({ x: tx - s.ux * L * 0.6, y: ty - s.uy * L * 0.6, n: 2, colors: ["#fff6d8", "#ffd25a"], shape: "circle", speed: [10, 50], gravity: 0, life: [0.25, 0.5], size: [2, 6] });
                             if (q >= 1) {
-                                s.state = "stuck"; s.t = 0; mvPut(s.crack, e.x, e.y, sz * 2.4, 1, 0, 1); s.crack.style.transition = "opacity .5s"; s.crack.style.opacity = "1";
+                                s.state = "stuck"; s.t = 0; const sv = crackLayer(), cd = crackFrom(s.side, s.row); sv.insertAdjacentHTML("beforeend", `<g class="sp-crack"><path d="${cd}" fill="none" stroke="#ffd66b" stroke-width="2.2" opacity=".55" pathLength="1"/><path d="${cd}" fill="none" stroke="#1d1030" stroke-width=".8" pathLength="1"/></g>`); s.crack = sv.lastElementChild;
                                 FX.shake(5, 220); FX.ring({ x: e.x, y: e.y, color: "#ffe9a0", r0: 6, r1: sz * 1.5, dur: 0.45, width: 4 }); mvBeep(150, 55, 0.3, 0.08, "sawtooth");
-                                FX.burst({ x: e.x, y: e.y, n: 14, colors: ["#fff6d8", "#ffd25a", "#6a4aa8"], shape: "rect", speed: [60, 220], gravity: 260, life: [0.4, 0.9], size: [3, 7] });
+                                FX.burst({ x: e.x, y: e.y, n: 18, colors: ["#fff6d8", "#ffd25a", "#6a4aa8"], shape: "rect", angle: s.side ? 0 : Math.PI, spread: 1.1, speed: [60, 260], gravity: 260, life: [0.4, 0.9], size: [3, 7] });
                             }
                         } else wob = Math.sin(clock * 6 + s.cell[0]) * 1.2 * (s.hits ? 3 : 1);
                         if (s.state === "stuck") alive++;
@@ -14118,8 +14337,8 @@ export function startCampaign() {
                     if (alive >= lim) { collapse(); return true; }
                     if (thrown >= total) {
                         tail += dt;
-                        if (!alive) { floatText("Every spear broken", true); return false; }
-                        if (tail > 3.5) { for (const s of spears) if (s.state !== "gone") { s.state = "gone"; mvFade(s.el, 700); mvFade(s.crack, 900); } floatText("The spears fade away", true); return false; }
+                        if (!alive) { floatText("Every spear broken", true); if (cracks) { const c = cracks; c.style.transition = "opacity .8s"; c.style.opacity = "0"; setTimeout(() => c.remove(), 900); cracks = null; } return false; }
+                        if (tail > 3.5) { for (const s of spears) if (s.state !== "gone") { s.state = "gone"; mvFade(s.el, 700); if (s.crack) s.crack.style.opacity = "0"; } if (cracks) { const c = cracks; c.style.transition = "opacity 1s"; c.style.opacity = "0"; setTimeout(() => c.remove(), 1100); cracks = null; } floatText("The spears fade away", true); return false; }
                     }
                 } else if (phase === "crack") {
                     if (pt > 0.9) fall();
@@ -14127,14 +14346,14 @@ export function startCampaign() {
                     if (wordsGiven < 3 && pt > 0.7 + wordsGiven * 0.7) { wordsGiven++; mvBossWord(f); floatText(`The angel takes a word (${wordsGiven} of 3)`, false); FX.ring({ x: window.innerWidth * 0.86, y: 150, color: "#ffd25a", r0: 10, r1: 160, dur: 0.6, width: 5 }); }
                     if (pt > 5.6) { restore(); phase = "back"; pt = 0; }
                 } else if (phase === "back") {
-                    if (pt > 1.5) return false;
+                    if (pt > 3.4) return false;
                 }
                 return true;
             },
             clear() {
                 f.boardGone = false; board.style.pointerEvents = ""; board.classList.remove("mv-boardfall", "mv-boardback");
-                for (const s of spears) { mvFade(s.el, 500); mvFade(s.crack, 500); }
-                if (bigCrack) mvFade(bigCrack, 400); for (const sl of slabs) sl.remove();
+                for (const s of spears) mvFade(s.el, 500);
+                if (cracks) { const c = cracks; c.style.transition = "opacity .6s"; c.style.opacity = "0"; setTimeout(() => c.remove(), 700); cracks = null; } for (const sl of slabs) sl.remove();
             }
         });
     }
@@ -14343,9 +14562,10 @@ export function startCampaign() {
         const g = Game.state, n = g.puzzle.size, real = mvPick(looseLetters().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c]), armor ? 2 : 3);
         if (real.length < 2) { f.me.forgetful = 0; return; }
         const taken = mvSet(); real.forEach(c => taken.add(mvId(c)));
-        const decoys = mvPick(scopeAll().filter(c => !taken.has(mvId(c))), real.length === 3 ? 2 : 1);
-        const mounds = [...real.map(c => ({ cell: c, ch: g.letters[c[0]][c[1]], real: true, el: null, done: false })), ...decoys.map(c => ({ cell: c, ch: "", real: false, el: null, done: false }))].sort(() => Math.random() - 0.5);
-        Game.setLetters(real.map(([r, c]) => [r, c, ""]));
+        const decoys = mvPick(scopeAll().filter(c => !taken.has(mvId(c)) && g.letters[c[0]][c[1]] && libTakeable(c)), real.length === 3 ? 2 : 1);
+        const mounds = [...real.map(c => ({ cell: c, ch: g.letters[c[0]][c[1]], real: true, el: null, done: false })), ...decoys.map(c => ({ cell: c, ch: g.letters[c[0]][c[1]], real: false, el: null, done: false }))].sort(() => Math.random() - 0.5);
+        // every mound hides a square the same way, so nothing on the board tells which one holds a real letter
+        Game.setLetters(mounds.map(m => [m.cell[0], m.cell[1], ""]));
         f.mounds = mvSet(); f.cones = f.cones || new Map();
         let hint = false, clock = 0, left = mounds.length;
         for (const m of mounds) {
@@ -14358,6 +14578,7 @@ export function startCampaign() {
                     Game.setLetters([[m.cell[0], m.cell[1], m.ch]]); FX.ring({ x: p.x, y: p.y, color: "#ffe38a", r0: 6, r1: sz * 1.1, dur: 0.5, width: 4 }); mvBeep(800, 1400, 0.2, 0.06, "triangle");
                     FX.burst({ x: p.x, y: p.y, n: 12, colors: ["#fff6c8", "#ffe38a"], shape: "star", speed: [40, 160], gravity: -30, life: [0.5, 1], size: [3, 8] });
                 } else {
+                    if (m.ch && !g.letters[m.cell[0]][m.cell[1]]) Game.setLetters([[m.cell[0], m.cell[1], m.ch]]);
                     floatText("Only a pinecone! It blocks a square", false); mvBeep(200, 120, 0.2, 0.06, "square");
                     const spot = U.pick(scopeAll()), pc = mvSprite("mv-cone", PINECONE_ART); pc.style.pointerEvents = "none"; f.cones.set(mvId(spot), performance.now() + 4000);
                     const e = mvCenter(spot); let q = 0; const fall = () => { q += 1 / 45; const k = Math.min(1, q); mvPut(pc, p.x + (e.x - p.x) * k, p.y + (e.y - p.y) * k - Math.sin(k * Math.PI) * sz * 1.6, sz * 0.62, 1.4, k * 420, 1); if (k < 1) requestAnimationFrame(fall); else { FX.shake(3, 150); mvBeep(160, 70, 0.15, 0.06, "triangle"); setTimeout(() => { f.cones.delete(mvId(spot)); mvFade(pc, 500); }, 3500); } }; requestAnimationFrame(fall);
@@ -14375,7 +14596,7 @@ export function startCampaign() {
                 return left > 0;
             },
             clear() {
-                for (const m of mounds) if (!m.done) mvFade(m.el, 500);
+                for (const m of mounds) if (!m.done) { mvFade(m.el, 500); if (m.ch && !g.solved && !g.letters[m.cell[0]][m.cell[1]]) Game.setLetters([[m.cell[0], m.cell[1], m.ch]]); }
                 f.mounds = null;
             }
         });
@@ -14395,14 +14616,14 @@ export function startCampaign() {
         };
         const spawn = () => {
             const rows = pickRows(); const dir = spawned % 2 ? -1 : 1; spawned++;
-            for (const row of rows) runners.push({ row, dir, el: mvSprite("mv-sq", SQ_ART), t: -Math.random() * 0.3, passed: new Set(), before: null });
+            for (const row of rows) { const el = mvSprite("mv-sq", SQ_ART); el.style.animation = "none"; el.style.opacity = "0"; runners.push({ row, dir, el, t: -Math.random() * 0.3, passed: new Set(), before: null }); }
             Sound.tone({ f: 140, f2: 90, d: 0.7, v: 0.06, type: "sawtooth", boss: true, vib: 22 });
         };
         const sweepStep = (rn, x, z, sz) => {
             const hits = [];
             for (let c = 0; c < n; c++) {
                 const cell = [rn.row, c], p = mvCenter(cell);
-                if (rn.passed.has(c) || Math.abs(p.x - x) > sz * 0.7) continue;
+                if (rn.passed.has(c) || Math.abs(p.x - x) > sz * 0.55) continue;
                 rn.passed.add(c); const h = hitCell(cell, rn.dir); if (h) hits.push(h);
             }
             if (hits.length) {
@@ -14461,8 +14682,12 @@ export function startCampaign() {
             const g = Game.state, n = g.puzzle.size, layer = U.el("div", { class: "results locked in th-layer" });
             const cells = [];
             for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) cells.push(g.puzzle.solution[r][c] === "." ? `<i class="blk"></i>` : `<i>${g.letters[r][c] || ""}</i>`);
-            const sqs = Array.from({ length: 5 }, (_, i) => `<div class="th-sq" data-i="${i}" style="--x:${(8 + (i * 17) % 70)}%;--d:${(0.6 + i * 0.37).toFixed(2)}s">${SQ_ART}</div>`).join("");
-            layer.innerHTML = `<div class="th-wall"></div><div class="th-glow"></div>
+            // five squirrels clamp the board by its edges, paws on the frame, and pull
+            const sqs = [["top", 8, 0], ["top", 38, 0], ["top", 68, 0], ["right", 0, -78], ["bottom", 30, 180]].map(([edge, p, rot], i) => `<div class="th-sq e-${edge}" data-i="${i}" style="--p:${p}%;--r:${rot}deg;--d:${(0.15 + i * 0.13).toFixed(2)}s"><span>${SQ_ART}</span><i class="th-paw"></i><i class="th-paw b"></i></div>`).join("");
+            const acorn = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 -2 C-9 -14 9 -14 9 -2 Z" fill="#7a4a1c" stroke="#2a180a" stroke-width="2"/><path d="M-8 -2 C-8 10 8 10 8 -2 Z" fill="#d9893a" stroke="#2a180a" stroke-width="2"/><path d="M0 -12 V-17" stroke="#2a180a" stroke-width="2.4" stroke-linecap="round"/></g>`;
+            const shelf = `<svg viewBox="0 0 220 110" aria-hidden="true"><rect x="6" y="84" width="208" height="14" rx="3" fill="#6a431c" stroke="#2a180a" stroke-width="3"/><rect x="14" y="98" width="10" height="12" fill="#4a2c12"/><rect x="196" y="98" width="10" height="12" fill="#4a2c12"/>${[22, 44, 66, 88, 33, 55, 77].map((x, i) => acorn(x, i < 4 ? 74 : 56, 0.95)).join("")}<g transform="translate(150 28)"><rect x="-22" y="0" width="44" height="54" rx="9" fill="rgba(160,230,255,.14)" stroke="#2a180a" stroke-width="3"/><rect x="-16" y="-8" width="32" height="10" rx="3" fill="#6a431c" stroke="#2a180a" stroke-width="2.4"/>${[[-8, 18], [6, 30], [-2, 42], [10, 14]].map(([x, y], i) => `<circle class="th-fly" style="animation-delay:${(-i * 0.7).toFixed(1)}s" cx="${x}" cy="${y}" r="3" fill="#ffe97a"/>`).join("")}</g></svg>`;
+            const lantern = `<svg viewBox="0 0 70 150" aria-hidden="true"><path d="M35 0 V44" stroke="#2a180a" stroke-width="3"/><circle class="th-lglow" cx="35" cy="84" r="52" fill="rgba(255,196,96,.28)"/><path d="M20 54 H50 L56 76 V104 L50 118 H20 L14 104 V76 Z" fill="#3a2410" stroke="#1a0e06" stroke-width="3" stroke-linejoin="round"/><path d="M22 62 H48 L52 78 V102 L46 112 H24 L18 102 V78 Z" fill="#ffd27a"/><path class="th-flame" d="M35 74 C29 84 29 96 35 102 C41 96 41 84 35 74 Z" fill="#ff8a2a"/></svg>`;
+            layer.innerHTML = `<div class="th-wall"></div><svg class="th-rings" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 11 }, (_, i) => `<ellipse cx="200" cy="150" rx="${(18 + i * 21)}" ry="${(12 + i * 15)}" fill="none" stroke="rgba(0,0,0,${(0.1 + (i % 3) * 0.05).toFixed(2)})" stroke-width="${2 + (i % 2)}"/>`).join("")}<path d="M200 150 L330 70 M200 150 L96 232 M200 150 L360 210 M200 150 L70 90" stroke="rgba(0,0,0,.14)" stroke-width="2.4" fill="none"/></svg><div class="th-rays"><i></i><i></i><i></i></div><div class="th-shelf" style="left:4%;top:24%">${shelf}</div><div class="th-shelf r" style="left:36%;top:10%">${shelf}</div><div class="th-lantern" style="left:30%;top:0">${lantern}</div><div class="th-lantern" style="left:64%;top:0;--s:.8s">${lantern}</div><div class="th-glow"></div>
                 <div class="th-roots">${Array.from({ length: 9 }, (_, i) => `<svg style="left:${6 + i * 11}%;--s:${(2.4 + i * 0.3).toFixed(1)}s" viewBox="0 0 40 200"><path d="M20 0 C6 40 34 80 18 130 C10 160 24 176 16 200" fill="none" stroke="#3b2412" stroke-width="${6 + (i % 3) * 2}" stroke-linecap="round"/><path d="M20 0 C6 40 34 80 18 130 C10 160 24 176 16 200" fill="none" stroke="#6b4423" stroke-width="2" stroke-linecap="round" transform="translate(-1.5 0)"/></svg>`).join("")}</div>
                 <div class="th-mush">${Array.from({ length: 12 }, (_, i) => `<span style="left:${i * 10}%;--h:${14 + (i * 7) % 18}px;--c:${["#7ae0ff", "#b38cff", "#7affc0", "#ffb36b"][i % 4]};animation-delay:${(-i * 0.7).toFixed(1)}s"></span>`).join("")}</div>
                 <div class="th-floor"></div><div class="th-hero">${Hero.svg(heroLook(), "", { still: true })}</div>
@@ -14470,13 +14695,13 @@ export function startCampaign() {
                 <canvas class="th-cv"></canvas><div class="th-hud"><b>Hollow Tree</b><span><i></i></span><em>Swipe the squirrels off your board</em><strong>0 of 5</strong></div><div class="th-cap"></div>`;
             document.getElementById("overlay").appendChild(layer); Game.holdClock(true);
             const cv = layer.querySelector(".th-cv"), ctx = cv.getContext("2d"), bar = layer.querySelector(".th-hud span i"), cnt = layer.querySelector(".th-hud strong"), cap = layer.querySelector(".th-cap");
-            const sqEls = [...layer.querySelectorAll(".th-sq")], gone = new Set(), LIMIT = armor ? 13 : big ? 8 : 10, motes = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), v: 0.02 + Math.random() * 0.05, ph: Math.random() * 6, c: ["#7ae0ff", "#ffe38a", "#b38cff"][Math.floor(Math.random() * 3)] }));
+            const sqEls = [...layer.querySelectorAll(".th-sq")], bitOrder = [...layer.querySelectorAll(".th-board i:not(.blk)")].sort(() => Math.random() - 0.5), gone = new Set(), LIMIT = armor ? 13 : big ? 8 : 10, motes = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), v: 0.02 + Math.random() * 0.05, ph: Math.random() * 6, c: ["#7ae0ff", "#ffe38a", "#b38cff"][Math.floor(Math.random() * 3)] }));
             let t = 0, last = performance.now(), over = false, ptr = null;
             const sweep = (x, y) => sqEls.forEach((el, i) => { if (gone.has(i)) return; const r = el.getBoundingClientRect(); if (x > r.left - 6 && x < r.right + 6 && y > r.top - 6 && y < r.bottom + 6) knock(i, x); });
             const knock = (i, x) => {
                 gone.add(i); const el = sqEls[i], r = el.getBoundingClientRect(), dir = x < r.left + r.width / 2 ? 1 : -1;
                 el.style.setProperty("--fx", (dir * (260 + Math.random() * 160)) + "px"); el.style.setProperty("--fy", (-220 - Math.random() * 120) + "px"); el.style.setProperty("--fr", (dir * 600) + "deg"); el.classList.add("off");
-                cnt.textContent = gone.size + " of 5"; Sound.tone({ f: 500 + gone.size * 90, f2: 1200, d: 0.2, v: 0.06, type: "triangle", boss: true }); mvBeep(300, 120, 0.15, 0.05, "square");
+                cnt.textContent = gone.size + " of 5"; if (gone.size >= 5) layer.classList.add("free"); Sound.tone({ f: 500 + gone.size * 90, f2: 1200, d: 0.2, v: 0.06, type: "triangle", boss: true }); mvBeep(300, 120, 0.15, 0.05, "square");
             };
             layer.addEventListener("pointerdown", e => { ptr = true; sweep(e.clientX, e.clientY); });
             layer.addEventListener("pointermove", e => { if (ptr || e.pointerType === "touch") sweep(e.clientX, e.clientY); });
@@ -14496,6 +14721,8 @@ export function startCampaign() {
                 ctx.globalAlpha = 1; ctx.shadowBlur = 0;
                 if (!over) {
                     const run = Math.max(0, t - 2.2), frac = Math.min(1, run / LIMIT); bar.style.width = (100 - frac * 100) + "%";
+                    // the squirrels start nibbling the board: letters vanish a bite at a time
+                    const bites = Math.floor(frac * bitOrder.length * 0.9); for (let b = 0; b < bites; b++) if (!bitOrder[b].classList.contains("bit")) { bitOrder[b].classList.add("bit"); const r = bitOrder[b].getBoundingClientRect(); FX.burst({ x: r.left + r.width / 2, y: r.top + r.height / 2, n: 5, colors: ["#e9dfc0", "#b08a50", "#7a5a2a"], shape: "rect", speed: [30, 120], gravity: 260, life: [0.3, 0.7], size: [2, 5] }); }
                     if (t > 2.2 && !layer.classList.contains("go")) { layer.classList.add("go"); }
                     if (gone.size >= 5) finish(true); else if (frac >= 1) finish(false);
                 }
@@ -14504,6 +14731,18 @@ export function startCampaign() {
             Sound.tone({ f: 160, f2: 320, d: 1.2, v: 0.06, type: "sine", boss: true });
             requestAnimationFrame(loop);
         });
+    }
+    // clues chewed away for a while: each is bitten at the edges and unreadable until it grows back
+    function gnawClues(ms) {
+        const until = performance.now() + ms, pick = new Set();
+        const tick = () => {
+            const items = [...document.querySelectorAll(".clues li")];
+            if (performance.now() > until || !fightOn()) { items.forEach(li => li.classList.remove("th-gnawed")); return; }
+            if (!pick.size) items.forEach((li, i) => { if (Math.random() < 0.65) pick.add(i); });
+            items.forEach((li, i) => li.classList.toggle("th-gnawed", pick.has(i)));
+            setTimeout(tick, 400);
+        };
+        tick();
     }
     function mvTreeHole(f, armor, big) {
         const n = Game.state.puzzle.size, board = document.getElementById("board"), tree = mvSprite("mv-tree", mvTreeSvg()), knot = mvSprite("mv-knot", "<i></i>");
@@ -14520,12 +14759,13 @@ export function startCampaign() {
                 if (phase === "grow") { tree.classList.add("grow"); if (pt > 3) { phase = "wait"; pt = 0; knot.classList.add("ready"); floatText("A hollow tree grew over your board! Click the hole to go in", true); } }
                 else if (phase === "wait") { if (pt > 9) phase = "enter"; }
                 else if (phase === "enter" && !entered) {
-                    entered = true; knot.classList.remove("ready");
-                    mvTreeScene(armor, big).then(win => { phase = "leave"; pt = 0; tree.classList.add("wither"); board.classList.remove("mv-shaded"); f.boardGone = false;
+                    entered = true; knot.classList.remove("ready"); tree.classList.add("wither"); mvFade(tree, 900); mvFade(knot, 250); FX.burst({ x: knot.getBoundingClientRect().left, y: knot.getBoundingClientRect().top, n: 30, colors: ["#3f9446", "#6fbd5a", "#7d5128"], shape: "leaf", speed: [60, 300], gravity: 200, life: [0.6, 1.4], size: [5, 12] });
+                    mvTreeScene(armor, big).then(win => { phase = "leave"; pt = 0; board.classList.remove("mv-shaded"); f.boardGone = false;
                         if (!win && fight === f && !f.over) {
-                            const before = Game.state.letters.map(r => [...r]), take = mvPick(looseLetters(), armor ? 3 : 6);
-                            Game.setLetters(take.map(([r, c]) => [r, c, ""])); Game.markBossChanges(before);
-                            mvBossWord(f); setTimeout(() => { if (fight === f && !f.over) mvBossWord(f); }, 700); floatText("The squirrels nibbled your words and fed the giant squirrel", false);
+                            const loose = looseLetters(), take = mvPick(loose, Math.ceil(loose.length * (armor ? 0.4 : 0.75)));
+                            take.forEach(([r, c], i) => setTimeout(() => { if (fight !== f || f.over) return; const ch = Game.state.letters[r][c]; if (!ch) return; bossWipe([[r, c, ""]]); const p = mvCenter([r, c]); FX.burst({ x: p.x, y: p.y, n: 6, colors: ["#e9dfc0", "#b08a50", "#7a5a2a"], shape: "rect", speed: [40, 160], gravity: 300, life: [0.3, 0.8], size: [2, 6] }); }, i * 45));
+                            gnawClues(20000);
+                            mvBossWord(f); setTimeout(() => { if (fight === f && !f.over) mvBossWord(f); }, 700); setTimeout(() => { if (fight === f && !f.over) mvBossWord(f); }, 1400); floatText("The squirrels nibbled most of your board and gnawed the clues, and fed the giant squirrel", false);
                         } else floatText("The tree withers away", true); });
                 } else if (phase === "leave") { if (pt > 2.2) return false; }
                 return true;
@@ -14827,12 +15067,19 @@ export function startCampaign() {
         Sound.tone({ f: 120, f2: 70, d: 0.7, v: 0.08, type: "sawtooth", boss: true });
         mvRun(f, "anchor", {
             update(dt) {
-                pt += dt; const z = libZone(), sz = z.width / n, c0 = mvCenter([row, col]), aw = sz * 1.5, ah = aw * 1.32;
+                pt += dt; const z = libZone(), sz = z.width / n, cc = mvCenter([row, col]), aw = sz * 1.5, ah = aw * 1.32, restY = z.bottom - ah * 0.36, c0 = { x: cc.x, y: restY };
                 let ay = c0.y;
                 if (phase === "drop") {
-                    const q = Math.min(1, pt / 0.85), e = 1 - Math.pow(1 - q, 3), bounce = q > 0.85 ? Math.sin((q - 0.85) / 0.15 * Math.PI) * sz * 0.1 : 0;
+                    // it plunges from the top of the page all the way down the column and slams into the bottom of the board
+                    const q = Math.min(1, pt / 0.95), e = q * q, bounce = q >= 1 ? 0 : 0;
                     ay = -ah + (c0.y + ah) * e - bounce;
-                    if (pt >= 0.85) { phase = "wait"; pt = 0; FX.ring({ x: c0.x, y: c0.y, color: "#9fd8ff", r0: 8, r1: sz * 1.6, dur: 0.5, width: 5 }); FX.shake(5, 260); mvBeep(90, 50, 0.3, 0.1, "sawtooth"); }
+                    if (pt >= 0.95) {
+                        phase = "wait"; pt = 0; U.restart(chain, "hurt");
+                        FX.ring({ x: c0.x, y: z.bottom, color: "#9fd8ff", r0: 10, r1: sz * 3.2, dur: 0.7, width: 8 }); FX.ring({ x: c0.x, y: z.bottom, color: "#ffffff", r0: 6, r1: sz * 1.8, dur: 0.4, width: 4 });
+                        FX.shake(13, 520); mvBeep(70, 36, 0.6, 0.15, "sawtooth"); mvBeep(900, 200, 0.2, 0.05, "square"); mvFlash(0.12, 300);
+                        FX.burst({ x: c0.x, y: z.bottom, n: 34, colors: ["#bdeeff", "#7fd4ff", "#e6edf5", "#9aa8ba"], shape: "rect", angle: -Math.PI / 2, spread: 1.4, speed: [160, 520], gravity: 700, life: [0.5, 1.2], size: [3, 9] });
+                        for (let i = 0; i < 7; i++) mvSmoke(c0.x + (i - 3) * sz * 0.5, z.bottom - sz * 0.1, sz * (1.1 + Math.random() * 0.7), { tone: "pale", life: 1.7, dx: (i - 3) * sz * 0.6, dy: -sz * 0.6, grow: 2.2 });
+                    }
                 } else if (phase === "wait") {
                     ay = c0.y + Math.sin(pt * 3.4) * sz * 0.03;
                     if (!hint && pt > 0.5) { hint = true; floatText("An anchor is dragging the board: break its chain with 3 clicks", true); }
@@ -14844,7 +15091,7 @@ export function startCampaign() {
                         for (const c of cols) for (let r = 0; r < n; r++) { if (g.puzzle.solution[r][c] === "." || !g.letters[r][c] || !libTakeable([r, c])) continue; taken.push([r, c, g.letters[r][c]]); }
                         if (taken.length) bossWipe(taken.map(([r, c]) => [r, c, ""]));
                         taken.forEach(([r, c, ch], i) => {
-                            const a = mvCenter([r, c]), yy = Math.max(sz * 0.4, c0.y - sz * 0.6 - (i % 6) * sz * 0.55), sideOff = (i % 2 ? 1 : -1) * sz * 0.46;
+                            const a = mvCenter([r, c]), yy = c0.y - ah * 0.62 - Math.floor(i / 2) * sz * 0.52, sideOff = (i % 2 ? 1 : -1) * sz * 0.46;
                             const t = mvSlideTile(ch, a, { x: c0.x + sideOff, y: yy }, 650 + i * 40, false, true); t.style.transitionTimingFunction = "cubic-bezier(.5,0,.2,1)"; tiles.push([t, sideOff, yy]);
                             setTimeout(() => FX.burst({ x: a.x, y: a.y, n: 5, colors: ["#bdeeff", "#7fd4ff"], shape: "star", speed: [60, 180], gravity: 0, life: [0.3, 0.6], size: [2, 5] }), i * 20);
                         });
@@ -14857,15 +15104,16 @@ export function startCampaign() {
                     if (pt > 1.2) { phase = "hoist"; pt = 0; mvBeep(200, 90, 0.8, 0.08, "triangle"); }
                 } else if (phase === "hoist") {
                     hoist += dt * (z.height * 0.9) * (0.4 + Math.min(1.2, pt * 1.4)); ay = c0.y - hoist;
+                    for (const [t] of tiles) { t.style.transition = "none"; t.classList.remove("slide"); }
                     if (pt > 0.15 && Math.random() < dt * 16) FX.burst({ x: c0.x, y: ay + ah * 0.4, n: 2, colors: ["#bdeeff"], shape: "circle", speed: [10, 60], gravity: 200, life: [0.4, 0.8], size: [2, 4] });
-                    if (ay < -ah * 1.2 - tiles.length * sz * 0.3) { const k = f.anchorTaken || 0; if (k) bossGain(Math.max(1, Math.ceil(k / 3))); return false; }
+                    if (ay - ah * 0.62 - Math.ceil(tiles.length / 2) * sz * 0.52 < -sz) { const k = f.anchorTaken || 0; if (k) bossGain(Math.max(1, Math.ceil(k / 3))); return false; }
                 } else if (phase === "fall") {
-                    ay = c0.y + pt * pt * z.height * 1.6; anchor.style.opacity = String(Math.max(0, 1 - pt * 1.6)); chain.style.opacity = String(Math.max(0, 1 - pt * 2.4));
+                    ay = c0.y + pt * pt * z.height * 0.9; anchor.style.opacity = String(Math.max(0, 1 - pt * 1.6)); chain.style.opacity = String(Math.max(0, 1 - pt * 2.4));
                     if (pt > 0.9) return false;
                 }
                 mvPut(anchor, c0.x, ay, aw, 1.32, phase === "fall" ? pt * 140 : Math.sin(pt * 2.6) * 2, 1);
                 const chainTop = phase === "hoist" ? Math.max(-z.height, -hoist * 0.0) : 0;
-                mvBox(chain, c0.x - sz * 0.13, chainTop, sz * 0.26, Math.max(0, ay - ah * 0.34 - chainTop));
+                mvBox(chain, c0.x - 11, chainTop, 22, Math.max(0, ay - ah * 0.34 - chainTop));
                 if (phase === "pull" || phase === "hoist") { for (const [t, off, yy] of tiles) { if (phase === "hoist") { t.classList.remove("slide"); mvPut(t, c0.x + off, yy - hoist, sz * 0.9, 1, off > 0 ? 6 : -6, 1); } } }
                 if (phase === "pull" || phase === "wait") mvBox(zone, c0.x - sz * (armor ? 0.5 : 1.5), z.top, sz * (armor ? 1 : 3), z.height);
                 return true;
@@ -15039,23 +15287,42 @@ export function startCampaign() {
         <g class="mn-cracks" fill="none" stroke-linecap="round"><path d="M42 48 L48 64 L40 80 M60 46 L56 66 L66 82 M48 64 L56 66" stroke="#ff7a1a" stroke-width="3.4"/><path d="M42 48 L48 64 L40 80 M60 46 L56 66 L66 82" stroke="#ffe08a" stroke-width="1.1"/></g>
         <g class="mn-eyes"><ellipse cx="40" cy="36" rx="6" ry="4.4" fill="#ffb347"/><ellipse cx="62" cy="36" rx="6" ry="4.4" fill="#ffb347"/><ellipse cx="40" cy="36" rx="2.4" ry="3" fill="#fff6c0"/><ellipse cx="62" cy="36" rx="2.4" ry="3" fill="#fff6c0"/></g></svg>`;
     const mvLavaFx = (x, y, n = 18, up = 1) => FX.burst({ x, y, n, colors: ["#ffe08a", "#ff9a2a", "#ff5a1a", "#5a1a0a"], shape: "circle", speed: [60, 330], gravity: up ? 420 : -40, life: [0.5, 1.2], size: [3, 9], glow: true });
+    const ROCK_CHUNK = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 26L10 10L24 4L36 14L34 30L20 36Z" fill="#6b4a40" stroke="#1c110e" stroke-width="3" stroke-linejoin="round"/><path d="M10 10L24 4L22 16Z" fill="#8f6e5f"/><path d="M14 29L22 19L33 30" fill="none" stroke="#ff7a1a" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+    // pieces of rock thrown out of a blast, tumbling and falling back
+    function mvChunks(x, y, n, sz, o: any = {}) {
+        if (!mv.layer) return;
+        for (let i = 0; i < n; i++) {
+            const el = mvSprite("mv-chunk", o.art || ROCK_CHUNK); el.style.pointerEvents = "none"; el.style.animation = "none";
+            const a = -Math.PI / 2 + (Math.random() - 0.5) * (o.arc || Math.PI * 1.7), sp = (o.speed || 560) * (0.5 + Math.random() * 0.8), life = o.life || 1.3, s = sz * (o.size || 0.34) * (0.6 + Math.random() * 0.8);
+            let vx = Math.cos(a) * sp, vy = Math.sin(a) * sp, px = x, py = y, rot = Math.random() * 360, t = 0, last = performance.now(); const spin = (Math.random() - 0.5) * 900;
+            const step = now => {
+                const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt; vy += 1500 * dt; px += vx * dt; py += vy * dt; rot += spin * dt;
+                mvPut(el, px, py, s, 1, rot, 1); el.style.opacity = String(Math.max(0, 1 - Math.max(0, t - life * 0.55) / (life * 0.45)));
+                if (t < life && el.isConnected) requestAnimationFrame(step); else el.remove();
+            };
+            requestAnimationFrame(step);
+        }
+    }
+    const mvRowSqCol = (c, n) => [...Array(n).keys()].filter(r => Game.state.puzzle.solution[r][c] !== ".").map(r => [r, c]);
+    const mvSyncAll = (cells, cls, on) => { for (const [r, c] of cells) { const cl = Game.cellEl(r, c); if (cl) cl.classList.toggle(cls, on); } };
     const mvRowSq = (r, n) => [...Array(n).keys()].filter(c => Game.state.puzzle.solution[r][c] !== ".").map(c => [r, c]);
     // ---- 20.2 Thermal Vents
     function mvVents(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, period = 1.05 / (0.95 + k0 * 0.07), count = armor ? 2 : 3;
         const pool = scopeAll().filter(([r, c]) => r >= 2 && g.puzzle.solution[r - 1][c] !== "."), picks = mvPick(pool.length ? pool : scopeAll(), count);
         f.vents = new Map(); const marked = [];
-        for (const [r, c] of picks) { const el = mvSprite("mv-vent", VENT_ART); el.style.pointerEvents = "none"; f.vents.set(r + "," + c, { r, c, el }); const ce = Game.cellEl(r, c); if (ce) { ce.classList.add("mv-ventsq"); marked.push(ce); } }
+        for (const [r, c] of picks) { const el = mvSprite("mv-vent", VENT_ART), col = mvSprite("mv-ventcol", "<i></i><b></b>"); el.style.pointerEvents = "none"; col.style.pointerEvents = "none"; f.vents.set(r + "," + c, { r, c, el, col }); const ce = Game.cellEl(r, c); if (ce) { ce.classList.add("mv-ventsq"); marked.push(ce); } }
         let clock = 0, tick = 0, hint = false;
         Sound.tone({ f: 70, f2: 110, d: 1.4, v: 0.1, type: "sawtooth", boss: true, vib: 10 });
         mvRun(f, "vents", {
             update(dt) {
                 clock += dt; tick += dt; const z = libZone(), sz = z.width / n;
                 if (!hint && clock > 0.6) { hint = true; floatText("Vents are blowing your letters upward: type a vent square's right letter to cap it", true); }
-                for (const v of f.vents.values()) { const p = mvCenter([v.r, v.c]); mvPut(v.el, p.x, p.y + sz * 0.12, sz * 1.25, 0.64, 0, 1); if (Math.random() < dt * 12) FX.burst({ x: p.x + (Math.random() - 0.5) * sz * 0.5, y: p.y - sz * 0.2, n: 1, colors: ["#ffb347", "#ff7a2a", "#7a5a50"], shape: "circle", speed: [10, 50], gravity: -120, life: [0.5, 1.1], size: [3, 8] }); }
+                for (const v of f.vents.values()) { const p = mvCenter([v.r, v.c]); mvBox(v.col, p.x - sz * 0.5, z.top - sz * 0.35, sz, p.y - z.top + sz * 0.35); mvPut(v.el, p.x, p.y + sz * 0.12, sz * 1.25, 0.64, 0, 1); if (Math.random() < dt * 12) FX.burst({ x: p.x + (Math.random() - 0.5) * sz * 0.5, y: p.y - sz * 0.2, n: 1, colors: ["#ffb347", "#ff7a2a", "#7a5a50"], shape: "circle", speed: [10, 50], gravity: -120, life: [0.5, 1.1], size: [3, 8] }); }
                 if (tick >= period && f.vents.size) {
                     tick = 0;
                     for (const v of f.vents.values()) {
+                        U.restart(v.col, "puff");
                         const run = []; for (let r = v.r; r >= 0; r--) { if (g.puzzle.solution[r][v.c] === "." || Game.isLocked(r, v.c) || safeCells().has(r + "," + v.c)) break; run.unshift([r, v.c]); }
                         if (!run.some(([r, c]) => g.letters[r][c])) continue;
                         const sets = [], old = run.map(([r, c]) => g.letters[r][c]);
@@ -15068,13 +15335,13 @@ export function startCampaign() {
                 }
                 return f.vents.size > 0;
             },
-            clear() { for (const v of f.vents ? f.vents.values() : []) mvFade(v.el, 600); for (const ce of marked) ce.classList.remove("mv-ventsq"); f.vents = null; }
+            clear() { for (const v of f.vents ? f.vents.values() : []) { mvFade(v.el, 600); mvFade(v.col, 600); } for (const ce of marked) ce.classList.remove("mv-ventsq"); f.vents = null; }
         });
     }
     function mvVentCap(f, here) {
         const v = f.vents && f.vents.get(here); if (!v) return;
         f.vents.delete(here); const p = mvCenter([v.r, v.c]), ce = Game.cellEl(v.r, v.c); if (ce) ce.classList.remove("mv-ventsq");
-        v.el.classList.add("capped"); mvFade(v.el, 700); FX.ring({ x: p.x, y: p.y, color: "#9aa8b4", r0: 8, r1: 70, dur: 0.45, width: 5 }); FX.burst({ x: p.x, y: p.y, n: 12, colors: ["#9aa8b4", "#5a4a44", "#ffb347"], shape: "rect", speed: [60, 200], gravity: 420, life: [0.3, 0.7], size: [2, 6] }); mvBeep(500, 900, 0.18, 0.07, "triangle");
+        v.el.classList.add("capped"); mvFade(v.el, 700); mvFade(v.col, 500); FX.ring({ x: p.x, y: p.y, color: "#9aa8b4", r0: 8, r1: 70, dur: 0.45, width: 5 }); FX.burst({ x: p.x, y: p.y, n: 12, colors: ["#9aa8b4", "#5a4a44", "#ffb347"], shape: "rect", speed: [60, 200], gravity: 420, life: [0.3, 0.7], size: [2, 6] }); mvBeep(500, 900, 0.18, 0.07, "triangle");
         if (!f.vents.size) { f.me.vents = 0; floatText("Every vent is capped", true); }
     }
     // ---- 20.3 Magma Rocks
@@ -15104,15 +15371,16 @@ export function startCampaign() {
                         if (q >= 1) {
                             rk.phase = "done"; mvFade(rk.el, 120); mvFade(rk.sh, 120); wipeAt([rk.r, rk.c], true);
                             mvLavaFx(p.x, p.y, 44, 1); FX.ring({ x: p.x, y: p.y, color: "#ffb347", r0: 8, r1: sz * 2.2, dur: 0.5, width: 7 }); FX.shake(9, 420); mvBeep(110, 40, 0.5, 0.12, "sawtooth"); mvFlash(0.08, 300);
-                            const targets = mvPick(looseLetters().filter(([r, c]) => Math.abs(r - rk.r) + Math.abs(c - rk.c) > 1), armor ? 2 : 4);
+                            mvChunks(p.x, p.y, 14, sz, { speed: 700, life: 1.4 }); FX.burst({ x: p.x, y: p.y, n: 10, colors: ["#5a4a44", "#3a2e2a", "#7a6a64"], shape: "circle", speed: [30, 160], gravity: -50, life: [0.9, 1.7], size: [10, 24] });
+                            const targets = mvPick(looseLetters().filter(([r, c]) => Math.abs(r - rk.r) + Math.abs(c - rk.c) > 1), armor ? 3 : 6);
                             for (const [tr, tc] of targets) { const el = mvSprite("mv-mrock small", MAGMA_ROCK_ART); el.style.pointerEvents = "none"; frags.push({ a: { x: p.x, y: p.y }, b: mvCenter([tr, tc]), r: tr, c: tc, t: 0, T: 0.8 + Math.random() * 0.3, el, dead: false, h: sz * (1.8 + Math.random() * 1.6) }); }
                         }
                     }
                 }
                 for (const fr of frags) {
                     if (fr.dead) continue; fr.t += dt; const q = Math.min(1, fr.t / fr.T), x = fr.a.x + (fr.b.x - fr.a.x) * q, y = fr.a.y + (fr.b.y - fr.a.y) * q - Math.sin(q * Math.PI) * fr.h;
-                    mvPut(fr.el, x, y, sz * 0.62, 1, fr.t * 540, 1); if (Math.random() < 0.7) FX.burst({ x, y, n: 1, colors: ["#ffb347", "#ff5a1a", "#3a2a24"], shape: "circle", speed: [10, 40], gravity: 60, life: [0.2, 0.5], size: [2, 5] });
-                    if (q >= 1) { fr.dead = true; mvFade(fr.el, 100); wipeAt([fr.r, fr.c], false); mvLavaFx(fr.b.x, fr.b.y, 16, 1); FX.ring({ x: fr.b.x, y: fr.b.y, color: "#ff9a2a", r0: 5, r1: sz * 1.1, dur: 0.4, width: 4 }); mvBeep(160, 70, 0.14, 0.06, "sawtooth"); }
+                    mvPut(fr.el, x, y, sz * 0.85, 1, fr.t * 540, 1); if (Math.random() < 0.7) FX.burst({ x, y, n: 1, colors: ["#ffb347", "#ff5a1a", "#3a2a24"], shape: "circle", speed: [10, 40], gravity: 60, life: [0.2, 0.5], size: [2, 5] });
+                    if (q >= 1) { fr.dead = true; mvFade(fr.el, 100); wipeAt([fr.r, fr.c], false); mvChunks(fr.b.x, fr.b.y, 5, sz, { speed: 380, life: 0.9, size: 0.22 }); mvLavaFx(fr.b.x, fr.b.y, 16, 1); FX.ring({ x: fr.b.x, y: fr.b.y, color: "#ff9a2a", r0: 5, r1: sz * 1.1, dur: 0.4, width: 4 }); mvBeep(160, 70, 0.14, 0.06, "sawtooth"); }
                 }
                 return live > 0 || frags.some(x => !x.dead);
             },
@@ -15123,6 +15391,7 @@ export function startCampaign() {
     function mvLavaRise(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, top = Math.max(3, n - 3), hold = armor ? 6 : 10, lava = mvSprite("mv-lava", "<i></i><b></b><u></u>");
         lava.style.pointerEvents = "none"; lava.style.opacity = "0";
+        const wall = []; let burnt = [];
         let clock = 0, phase = "roar", hint = false; f.lavarows = null;
         FX.shake(12, 1200); mvFlash(0.14, 700); Sound.tone({ f: 80, f2: 30, d: 1.8, v: 0.15, type: "sawtooth", boss: true, vib: 18 }); floatText("The boss roars: lava is rising!", false);
         mvRun(f, "lavarise", {
@@ -15131,24 +15400,33 @@ export function startCampaign() {
                 mvBox(lava, z.left - sz * 0.1, z.top + top * sz, z.width + sz * 0.2, h + sz * 0.1);
                 if (phase === "roar") {
                     if (Math.random() < dt * 22) mvLavaFx(z.left + Math.random() * z.width, z.bottom, 2, 1);
-                    if (clock > 1.2) { phase = "rise"; clock = 0; lava.style.opacity = "1"; lava.classList.add("rise"); mvBeep(60, 120, 1.8, 0.1, "sawtooth"); }
+                    if (clock > 1.2) {
+                        phase = "rise"; clock = 0; mvBeep(60, 120, 1.8, 0.1, "sawtooth");
+                        for (let c = 0; c < n; c++) {
+                            const pil = mvPillar(z.left + (c + 0.5) * sz, z.bottom + sz * 0.3, z.top + top * sz - sz * 0.3, sz * 1.22); wall.push(pil);
+                            setTimeout(() => { if (mv.layer && fight === f) pil.erupt(); }, c * 90);
+                        }
+                    }
                 } else if (phase === "rise") {
                     const q = Math.min(1, clock / 2.2); if (Math.random() < dt * 30) { const y = z.bottom - q * h; mvLavaFx(z.left + Math.random() * z.width, y, 2, 1); }
                     if (clock >= 2.2) {
                         phase = "hold"; clock = 0; f.lavarows = top; const hit = [];
+                        burnt = []; for (let r = top; r < n; r++) burnt.push(...mvRowSq(r, n)); mvSyncAll(burnt, "mv-lavasq", true);
                         for (let r = top; r < n; r++) for (const [rr, c] of mvRowSq(r, n)) if (g.letters[rr][c] && libTakeable([rr, c])) { hit.push([rr, c, ""]); const p = mvCenter([rr, c]); FX.burst({ x: p.x, y: p.y, n: 6, colors: ["#ffe08a", "#ff7a1a", "#2a1a14"], shape: "circle", speed: [30, 140], gravity: -60, life: [0.4, 0.9], size: [2, 6] }); }
                         if (hit.length) bossWipe(hit); FX.shake(8, 500); mvBeep(100, 50, 0.5, 0.1, "sawtooth");
                         if (!hint) { hint = true; floatText("Lava! Those rows burned away and can't be typed in for a while", true); }
                     }
                 } else if (phase === "hold") {
                     if (Math.random() < dt * 8) { const p = { x: z.left + Math.random() * z.width, y: z.top + top * sz }; FX.burst({ x: p.x, y: p.y, n: 1, colors: ["#ffe08a", "#ff9a2a"], shape: "circle", speed: [20, 90], gravity: 200, life: [0.5, 1.0], size: [3, 7] }); }
-                    if (clock >= hold) { phase = "recede"; clock = 0; f.lavarows = null; lava.classList.remove("rise"); lava.classList.add("recede"); mvBeep(200, 70, 1.2, 0.05, "sine"); }
-                } else if (phase === "recede") { if (clock > 2) return false; }
+                    if (clock >= hold - 1.2 && !wall[0].cooling) wall.forEach(p => { p.cooling = true; p.cool(); });
+                    if (clock >= hold) { phase = "recede"; clock = 0; f.lavarows = null; mvSyncAll(burnt, "mv-lavasq", false); wall.forEach((p, i) => setTimeout(() => p.sink(), i * 110)); mvBeep(200, 70, 1.2, 0.05, "sine"); }
+                } else if (phase === "recede") { if (clock > 2.6) return false; }
                 return true;
             },
-            clear() { f.lavarows = null; mvFade(lava, 700); }
+            clear() { f.lavarows = null; mvFade(lava, 700); mvSyncAll(burnt, "mv-lavasq", false); wall.forEach(p => { if (!p.el.classList.contains("sink")) { p.cool(); p.sink(); } }); }
         });
     }
+    const LDROP_ART = `<svg viewBox="0 0 30 46" aria-hidden="true"><path d="M15 3C15 3 3 21 3 31C3 39 8 43 15 43C22 43 27 39 27 31C27 21 15 3 15 3Z" fill="#ff8a1e" stroke="#3a0e08" stroke-width="3" stroke-linejoin="round"/><path d="M15 12C15 12 9 24 9 31C9 36 12 39 15 39C18 39 21 36 21 31C21 24 15 12 15 12Z" fill="#ffd25a"/><path d="M12 30C12 34 14 36 15 36" fill="none" stroke="#fff6c8" stroke-width="2.4" stroke-linecap="round"/></svg>`;
     // ---- 20.8 Lava Shield and Laser
     function mvLavaShield(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, windup = (armor ? 3.4 : 2.6) / (0.95 + k0 * 0.05);
@@ -15167,16 +15445,22 @@ export function startCampaign() {
                     const q = Math.min(1, clock / windup);
                     mvBox(beam, z.left - sz * 0.2, z.top + row * sz + sz * 0.42, z.width + sz * 0.4, sz * 0.16); beam.style.opacity = String(0.25 + q * 0.7); beam.classList.add("tele");
                     if (Math.random() < dt * 18) { const p = mvCenter([row, Math.floor(Math.random() * n)]); FX.burst({ x: p.x, y: p.y, n: 1, colors: ["#ff9a2a", "#ffe08a"], shape: "circle", speed: [20, 60], gravity: -60, life: [0.3, 0.6], size: [2, 5] }); }
-                    if (clock >= windup) { phase = "fire"; clock = 0; beam.classList.remove("tele"); beam.classList.add("fire"); mvBox(beam, z.left - sz * 0.2, z.top + row * sz + sz * 0.05, z.width + sz * 0.4, sz * 0.9); beam.style.opacity = "1"; FX.shake(12, 500); mvFlash(0.18, 300); mvBeep(900, 120, 0.5, 0.12, "sawtooth"); const hit = []; for (const [r, c] of mvRowSq(row, n)) if (g.letters[r][c] && libTakeable([r, c])) { hit.push([r, c, ""]); const p = mvCenter([r, c]); mvLavaFx(p.x, p.y, 10, 1); } if (hit.length) bossWipe(hit); }
+                    if (clock >= windup) { phase = "fire"; clock = 0; beam.classList.remove("tele"); beam.classList.add("fire"); mvBox(beam, z.left - sz * 0.2, z.top + row * sz + sz * 0.05, z.width + sz * 0.4, sz * 0.9); beam.style.opacity = "1"; FX.shake(12, 500); mvFlash(0.18, 300); mvBeep(900, 120, 0.5, 0.12, "sawtooth"); const hit = []; for (const [r, c] of mvRowSq(row, n)) if (g.letters[r][c] && libTakeable([r, c])) { hit.push([r, c, ""]); const p = mvCenter([r, c]); mvLavaFx(p.x, p.y, 14, 1); mvFling([r, c], g.letters[r][c], (Math.random() - 0.5) * 260, -300 - Math.random() * 160, (Math.random() - 0.5) * 600, 1, 760); mvScorch(mvId([r, c])); } if (hit.length) bossWipe(hit); mvSyncAll(mvRowSq(row, n), "mv-lavasq", true); setTimeout(() => mvSyncAll(mvRowSq(row, n), "mv-lavasq", false), 1100); }
                 } else if (phase === "fire") {
                     if (clock > 0.4) { phase = "drip"; clock = 0; mvFade(beam, 300); for (let c = 0; c < n; c++) { const col = []; for (let r = row + 1; r < n && col.length < 3; r++) if (g.puzzle.solution[r][c] !== ".") col.push([r, c]); col.forEach((cell, i) => drips.push({ cell, t: -(c * 0.06 + i * 0.22), done: false })); } }
                 } else if (phase === "drip") {
                     let live = 0;
                     for (const d of drips) {
                         if (d.done) continue; live++; d.t += dt; if (d.t < 0) continue;
-                        const p = mvCenter(d.cell); let del = dripEls.get(d); if (!del) { del = mvSprite("mv-ldrip", "<i></i>"); del.style.pointerEvents = "none"; dripEls.set(d, del); }
-                        const q = Math.min(1, d.t / 0.35); mvPut(del, p.x, p.y - sz * 0.9 * (1 - q * q), sz * 0.3, 1.6, 0, 1);
-                        if (q >= 1) { d.done = true; mvFade(del, 150); if (g.letters[d.cell[0]][d.cell[1]] && libTakeable(d.cell)) bossWipe([[d.cell[0], d.cell[1], ""]]); mvLavaFx(p.x, p.y, 8, 1); mvBeep(260, 140, 0.08, 0.04, "triangle"); }
+                        const p = mvCenter(d.cell); let del = dripEls.get(d); if (!del) { del = mvSprite("mv-ldrip", LDROP_ART); del.style.pointerEvents = "none"; dripEls.set(d, del); }
+                        const y0 = mvCenter([row, d.cell[1]]).y, dur = 0.3 + 0.1 * (d.cell[0] - row), q = Math.min(1, d.t / dur);
+                        mvPut(del, p.x, y0 + (p.y - y0) * q * q, sz * 0.34, 1.5, 0, 1 + q * 0.2);
+                        if (q >= 1) {
+                            d.done = true; mvFade(del, 150);
+                            if (g.letters[d.cell[0]][d.cell[1]] && libTakeable(d.cell)) { const ch = g.letters[d.cell[0]][d.cell[1]]; bossWipe([[d.cell[0], d.cell[1], ""]]); mvFling(d.cell, ch, (Math.random() - 0.5) * 200, -240, (Math.random() - 0.5) * 500, 0.9, 700); mvScorch(mvId(d.cell)); }
+                            const cl = Game.cellEl(d.cell[0], d.cell[1]); if (cl) { cl.classList.add("mv-lavasq"); setTimeout(() => cl.classList.remove("mv-lavasq"), 900); }
+                            mvLavaFx(p.x, p.y, 10, 1); FX.ring({ x: p.x, y: p.y + sz * 0.2, color: "#ff9a2a", r0: 4, r1: sz * 0.7, dur: 0.35, width: 3 }); mvBeep(260, 140, 0.08, 0.04, "triangle");
+                        }
                     }
                     if (!live) { phase = "tail"; clock = 0; }
                 } else if (phase === "tail") { if (clock > (held ? 8 : 0.4)) { if (held) { f.boss.ward = 0; mvFade(shield, 500); } return false; } }
@@ -15188,7 +15472,7 @@ export function startCampaign() {
     // ---- 20.9 Rock Minions
     function mvRockMinions(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, count = armor ? 2 : big ? 4 : 3, fuse = 2, mins = [];
-        const bestBox = used => { let best = null; for (let r = 0; r + 3 < n + 0; r++) for (let c = 0; c + 3 < n + 0; c++) { let k = 0; for (let dr = 0; dr < 4; dr++) for (let dc = 0; dc < 4; dc++) { const rr = r + dr, cc = c + dc; if (g.puzzle.solution[rr][cc] !== "." && g.letters[rr][cc] && libTakeable([rr, cc])) k++; } const overlap = used.some(([ur, uc]) => Math.abs(ur - r) < 4 && Math.abs(uc - c) < 4); if (!overlap && (!best || k > best.k)) best = { r, c, k }; } return best; };
+        const bestBox = used => { let best = null; for (let r = 0; r + 3 < n + 0; r++) for (let c = 0; c + 3 < n + 0; c++) { let k = 0; for (let dr = 0; dr < 4; dr++) for (let dc = 0; dc < 4; dc++) { const rr = r + dr, cc = c + dc; if (g.puzzle.solution[rr][cc] !== "." && g.letters[rr][cc] && libTakeable([rr, cc])) k++; } if (used.some(([ur, uc]) => ur === r && uc === c)) continue; const far = used.length ? Math.min(...used.map(([ur, uc]) => Math.max(Math.abs(ur - r), Math.abs(uc - c)))) : 0; k += far * 1.5; if (!best || k > best.k) best = { r, c, k }; } return best; };
         const used = [];
         for (let i = 0; i < count; i++) {
             const b = n >= 4 ? bestBox(used) : null; if (!b) break; used.push([b.r, b.c]);
@@ -15246,9 +15530,12 @@ export function startCampaign() {
                     for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const r = g.row + dr, c = g.col + dc; if (r < 0 || c < 0 || r >= n || c >= n || g.puzzle.solution[r][c] === ".") continue; if (g.letters[r][c] && libTakeable([r, c])) { hit.push([r, c, ""]); mvFling([r, c], g.letters[r][c], dc * 170 + (Math.random() - 0.5) * 90, -260 - Math.random() * 140, (Math.random() - 0.5) * 700, 1, 760); } }
                     if (hit.length) bossWipe(hit);
                     mvLavaFx(p.x, p.y, 40, 1); FX.ring({ x: p.x, y: p.y, color: "#ffb347", r0: 8, r1: sz * 2.4, dur: 0.5, width: 7 }); FX.shake(9, 420); mvBeep(130, 50, 0.4, 0.11, "sawtooth");
-                    const col = g.col, el = mvSprite("mv-hotcol", "<i></i><b></b>"); el.style.pointerEvents = "none"; cols.push(el); f.hotcols.set(col, performance.now() + 5000);
-                    mvBox(el, z.left + col * sz + sz * 0.04, z.top - sz * 0.1, sz * 0.92, z.height + sz * 0.2); floatText("The cursor exploded and left a lava column", false);
-                    setTimeout(() => { if (fight !== f) return; el.classList.add("cooling"); }, 4400); setTimeout(() => { if (f.hotcols) f.hotcols.delete(col); mvFade(el, 700); }, 5000);
+                    const col = g.col, pil = mvPillar(z.left + (col + 0.5) * sz, z.bottom + sz * 0.35, z.top - sz * 0.5, sz * 1.15), sqs = mvRowSqCol(col, n);
+                    cols.push(pil.el); f.hotcols.set(col, performance.now() + 5000);
+                    FX.ring({ x: p.x, y: p.y, color: "#ffffff", r0: sz * 0.3, r1: sz * 1.7, dur: 0.35, width: 5 }); mvFlash(0.2, 300);
+                    setTimeout(() => { if (fight !== f) return; pil.erupt(); mvSyncAll(sqs, "mv-lavasq", true); floatText("The cursor exploded and left a lava column", false); }, 350);
+                    setTimeout(() => { if (fight === f) pil.cool(); }, 3900);
+                    setTimeout(() => { if (f.hotcols) f.hotcols.delete(col); pil.sink(); mvSyncAll(sqs, "mv-lavasq", false); }, 5000);
                 }
                 return true;
             },
@@ -15267,21 +15554,23 @@ export function startCampaign() {
     }
     function mvTitheCoin(a, b) {
         return new Promise(resolve => {
-            const el = mvSprite("mv-tcoin", COIN_ART); el.style.pointerEvents = "none";
-            const dur = 0.95, lift = Math.min(200, 90 + Math.abs(b.x - a.x) * 0.2), t0 = performance.now();
+            const el = mvSprite("mv-tcoin", COIN_ART); let caught = false; const pos = { x: a.x, y: a.y };
+            mvTap(el, () => { if (caught) return; caught = true; FX.ring({ x: pos.x, y: pos.y, color: "#ffffff", r0: 6, r1: 60, dur: 0.4, width: 4 }); FX.burst({ x: pos.x, y: pos.y, n: 22, colors: ["#fff3b8", "#ffd06b", "#ffffff"], shape: "star", speed: [80, 300], gravity: 140, life: [0.4, 0.9], size: [3, 8], glow: true }); mvBeep(1000, 1700, 0.2, 0.06, "triangle"); });
+            const dur = 1.55, lift = Math.min(200, 90 + Math.abs(b.x - a.x) * 0.2), t0 = performance.now();
             FX.ring({ x: a.x, y: a.y, color: "#ffd06b", r0: 8, r1: 60, dur: 0.5, width: 5 });
             FX.burst({ x: a.x, y: a.y, n: 18, colors: ["#fff3b8", "#ffd06b", "#ffffff"], shape: "star", speed: [60, 240], gravity: 60, life: [0.4, 0.9], size: [3, 8] });
             mvBeep(520, 1040, 0.3, 0.06, "triangle");
             const step = now => {
                 const q = Math.min(1, (now - t0) / (dur * 1000)), e = q * q * (3 - 2 * q);
                 const x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e - Math.sin(Math.PI * e) * lift;
-                mvPut(el, x, y, 42 - 14 * e, 1, 0, 1); el.style.scale = Math.cos(q * 22) + " 1";
+                pos.x = x; pos.y = y; mvPut(el, x, y, 48 - 14 * e, 1, 0, 1); el.style.scale = Math.cos(q * 22) + " 1";
+                if (caught) { el.remove(); resolve(true); return; }
                 FX.burst({ x, y, n: 1, colors: ["#ffd06b", "#fff3b8"], shape: "circle", speed: [10, 50], gravity: 0, life: [0.25, 0.5], size: [2, 6] });
                 if (q < 1) requestAnimationFrame(step);
                 else {
                     FX.ring({ x: b.x, y: b.y, color: "#ffd06b", r0: 6, r1: 46, dur: 0.4, width: 4 });
                     FX.burst({ x: b.x, y: b.y, n: 12, colors: ["#fff3b8", "#ffd06b"], shape: "circle", speed: [40, 160], gravity: 40, life: [0.3, 0.7], size: [3, 7] });
-                    mvBeep(1180, 1560, 0.14, 0.05, "sine"); el.remove(); resolve(null);
+                    mvBeep(1180, 1560, 0.14, 0.05, "sine"); el.remove(); resolve(false);
                 }
             };
             requestAnimationFrame(step);
@@ -15716,6 +16005,7 @@ export function startCampaign() {
         if (f.pinch && f.pinch.has(here)) return "pinched";
         if (f.drift && f.drift.has(here)) return "drift";
         if (f.coldLock > 0) return "cold";
+        if (f.iced && f.iced.has(here)) return "iced";
         if (f.cubes && f.cubes.has(here)) { const r = mvCubeHit(here, letter); if (r) return r; }
         if (f.walnuts && f.walnuts.has(here)) return "shell";
         if (f.me.sandblast > 0 && Math.random() < 0.35) return "sand";
@@ -15783,6 +16073,7 @@ export function startCampaign() {
         if (why === "current") floatText("In the current! Finish a word to move it", false);
         if (why === "flooded") floatText("Flooded! Wait for the water to drain", false);
         if (why === "sand") floatText("A column of sand! Type in another column", false);
+        if (why === "iced") floatText("Frozen! Click the ice twice to crack it", false);
         if (why === "pit") floatText("The sandpit! Click it to fill it", false);
         if (why === "sink") floatText("A sinkhole! Click where it started to fill it", false);
         if (why === "sanded") floatText("Buried! Sweep back and forth over it to brush it clean", false);
@@ -15976,8 +16267,12 @@ export function startCampaign() {
                 Game.setLetters([[row, col, ""]]);
                 Game.markBossChanges(before);
                 const empty = bossNextEmpty();
-                mvTitheCoin(from, U.center(portraitEl() || panel)).then(() => { if (fight === f && !f.over) { if (empty) write(empty); refreshDone(); drawFight(); } });
-                floatText("Tithe: the angel took that letter", false);
+                mvTitheCoin(from, U.center(portraitEl() || panel)).then(caught => {
+                    if (fight !== f || f.over) return;
+                    if (caught) { if (!g.solved && !g.letters[row][col]) { const el = Game.cellEl(row, col); if (el) U.restart(el, "flip"); Game.setLetters([[row, col, letter]]); } floatText("You snatched the coin! The letter comes back", true); return; }
+                    if (empty) write(empty); refreshDone(); drawFight();
+                });
+                floatText("Tithe: a coin carries that letter off. Click it to catch it", false);
             }, 60);
         }
         if (f.bombAt && f.bombAt.r === row && f.bombAt.c === col && letter === g.puzzle.solution[row][col]) {
