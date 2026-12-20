@@ -10708,7 +10708,7 @@ export function startCampaign() {
         const bear = mvSprite("mv-bear", BEAR_ART + `<b class="pw-pips"></b>`), arm = mvSprite("mv-arm " + (dir > 0 ? "r" : "l"), `<svg aria-hidden="true">${[0, 1, 2, 3, 4, 5].map(() => '<path fill="none" stroke-linecap="round"/>').join("")}<g class="ar-paw">${PAW_MARKUP}</g></svg>`);
         arm.style.pointerEvents = "none";
         const pips = bear.querySelector(".pw-pips"), band = [], armSvg = arm.querySelector("svg"), armPaths = [...arm.querySelectorAll("path")], armPaw = arm.querySelector(".ar-paw");
-        bear.querySelector("svg").style.setProperty("scale", dir > 0 ? "1 1" : "-1 1");
+        bear.querySelector("svg").style.setProperty("--fx", dir > 0 ? "1" : "-1");
         const steps = [{ n: "enter", d: 1.5, i: 0 }];
         rows.forEach((r, i) => { if (i) steps.push({ n: "move", d: 1.2, i }); steps.push({ n: "wind", d: 0.7, i }, { n: "sweep", d: sweepT, i }, { n: "ret", d: 0.7, i }); });
         steps.push({ n: "linger", d: hold - 0.5, i: rows.length - 1 }, { n: "leave", d: 1.5, i: rows.length - 1 });
