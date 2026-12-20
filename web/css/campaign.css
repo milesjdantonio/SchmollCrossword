@@ -2635,19 +2635,7 @@ html.lib-drag .clues li { outline: 2px dashed rgba(255, 224, 102, .55); outline-
 @keyframes pw-ouch { 30% { scale: 1.08 .92; } 60% { scale: .96 1.04; } }
 .pw-pips { position: absolute; left: 50%; top: -12%; translate: -50% 0; color: #fff; letter-spacing: 3px; font: 800 1em/1 var(--font-body); text-shadow: 0 0 5px #7a0a1e, 0 1px 0 #7a0a1e; pointer-events: none; white-space: nowrap; }
 .mv-arm { pointer-events: none; }
-.mv-arm b { position: absolute; inset: 0; transform-origin: 0 50%; filter: drop-shadow(0 2px 2px rgba(110, 0, 20, .35)); }
-.mv-arm.l b { transform-origin: 100% 50%; }
-.mv-arm b svg { display: block; width: 100%; height: 100%; }
-.mv-arm i svg { display: block; width: 100%; height: 100%; transform-origin: 40% 50%; }
-.mv-arm.wind i svg { animation: pw-rear .7s ease-out forwards; }
-@keyframes pw-rear { to { rotate: -14deg; scale: 1.08; } }
-.mv-arm.swipe i svg { animation: pw-squish .14s ease-in-out infinite alternate; }
-@keyframes pw-squish { from { scale: 1.12 .86; } to { scale: .86 1.14; } }
-.mv-arm.swipe b { animation: pw-jig .18s ease-in-out infinite alternate; }
-@keyframes pw-jig { from { scale: 1 1.08; } to { scale: 1 .88; } }
-.mv-arm i { position: absolute; top: 50%; width: calc(var(--h) * 1.7); height: calc(var(--h) * 1.7); translate: 0 -50%; }
-.mv-arm.r i { right: calc(var(--h) * -0.75); }
-.mv-arm.l i { left: calc(var(--h) * -0.75); scale: -1 1; }
+.mv-arm svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 3px rgba(90, 0, 18, .3)); }
 .mv-pawrow { pointer-events: none; }
 .mv-pawrow i { position: absolute; inset: -4px 0; border-radius: 14px; background: linear-gradient(180deg, rgba(255, 210, 80, 0), rgba(255, 186, 40, .26) 40%, rgba(255, 186, 40, .26) 60%, rgba(255, 210, 80, 0)); box-shadow: inset 0 0 22px rgba(255, 170, 20, .35); animation: pw-band 1.3s ease-in-out infinite alternate; }
 .mv-pawrow i::before { content: ""; position: absolute; left: 4%; right: 4%; top: 2px; height: 10px; background: radial-gradient(circle at 50% 0, rgba(240, 160, 20, .85) 0 3px, transparent 4px) 0 0 / 26px 10px repeat-x, linear-gradient(rgba(240, 160, 20, .85), rgba(240, 160, 20, .85)) 0 0 / 100% 3px no-repeat; border-radius: 3px; animation: pw-drip 1.6s ease-in infinite; }
@@ -3881,3 +3869,62 @@ html.mv-holding, html.mv-holding * { cursor: var(--mv-cursor, grab) !important; 
 .mv-voidcrack svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .mv-voidrift { z-index: 5; pointer-events: none; }
 .mv-voidrift i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(120, 40, 200, 0), rgba(150, 70, 230, .45), rgba(40, 0, 80, .1), rgba(180, 90, 255, .4), rgba(120, 40, 200, 0)); filter: blur(6px); -webkit-mask: radial-gradient(circle, transparent 28%, #000 40%, transparent 70%); mask: radial-gradient(circle, transparent 28%, #000 40%, transparent 70%); }
+
+/* ---- Pixel Snake (Glitch) ---- */
+.mv-sn { z-index: 7; cursor: pointer; filter: drop-shadow(0 3px 2px rgba(0, 24, 12, .5)); }
+.mv-sn svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mv-sn.hit svg { animation: sn-hit .38s ease-out; }
+.sn-tongue { transform-box: fill-box; transform-origin: 0% 50%; animation: sn-flick .46s steps(2, jump-none) infinite alternate; }
+.mv-snport { z-index: 4; pointer-events: none; filter: drop-shadow(0 0 10px rgba(63, 240, 224, .8)); }
+.mv-snport svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sn-ring { transform-box: fill-box; transform-origin: center; animation: sn-spin 1.5s linear infinite; }
+.sn-bits { animation: sn-glitchbits .5s steps(3) infinite; }
+@keyframes sn-hit { 0% { filter: brightness(3) saturate(.2); transform: scale(1.14); } 100% { filter: none; transform: none; } }
+@keyframes sn-flick { 0% { transform: scaleX(.35); } 100% { transform: scaleX(1); } }
+@keyframes sn-spin { to { transform: rotate(360deg); } }
+@keyframes sn-glitchbits { 0% { transform: translate(0, 0); } 33% { transform: translate(5px, -2px); } 66% { transform: translate(-4px, 3px); } 100% { transform: translate(0, 0); } }
+.mv-shard { pointer-events: none; }
+.mv-shard .sh-hit { pointer-events: all; cursor: pointer; }
+.mv-shard svg { overflow: visible; }
+/* ---- Sand Roar: the sand pours over the squares of a column */
+:is(#board .cell, #clue-bar .cb-slot).sand-col { position: relative; }
+:is(#board .cell, #clue-bar .cb-slot).sand-col::after { content: ""; position: absolute; inset: -1px; z-index: 3; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(circle at 22% 30%, rgba(255, 246, 214, .6) 0 1.8px, transparent 2.8px) 0 0 / 13px 13px, radial-gradient(circle at 70% 64%, rgba(112, 76, 28, .55) 0 1.5px, transparent 2.5px) 0 0 / 10px 10px, radial-gradient(circle at 48% 82%, rgba(255, 232, 170, .55) 0 1.3px, transparent 2.3px) 0 0 / 8px 8px, linear-gradient(180deg, #efd698, #d8b062 55%, #b98745);
+    box-shadow: inset 0 0 10px rgba(255, 244, 200, .75), inset 0 -7px 9px rgba(120, 80, 20, .4), 0 3px 7px rgba(80, 50, 10, .5); animation: sandcol-grain 2.6s linear infinite, sandcol-settle .5s ease-out; }
+@keyframes sandcol-grain { from { background-position: 0 0, 0 0, 0 0, 0 0; } to { background-position: 0 13px, 0 10px, 0 8px, 0 0; } }
+@keyframes sandcol-settle { from { transform: translateY(-60%); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { :is(#board .cell, #clue-bar .cb-slot).sand-col::after { animation: none; } }
+
+/* ---- Hollow Tree, the chase: the squirrels run along the top holding your board, you run after them from below ---- */
+.th-table { left: 50%; right: auto; top: 15%; bottom: auto; width: min(50vw, 48vh, 500px); translate: -50% -150%; animation: th-hold 1.5s cubic-bezier(.2, .8, .3, 1) forwards; }
+@keyframes th-hold { to { translate: -50% 0; } }
+.th-table .th-board { animation: th-carry .42s ease-in-out infinite alternate; }
+@keyframes th-carry { from { translate: -2px -3px; rotate: -.8deg; } to { translate: 3px 4px; rotate: .9deg; } }
+.th-layer.free .th-table .th-board { animation: none; }
+.th-sq.e-right { right: -19%; left: auto; top: calc(var(--p) - 10%); rotate: 90deg; scale: -1 1; }
+.th-grip.e-right { right: -2.5%; left: auto; top: calc(var(--p) - 4%); flex-direction: column; width: 4.5%; }
+.th-sq { width: 29%; }
+.th-sq.e-top { bottom: 78%; }
+.th-sq.e-top, .th-grip.e-top { z-index: 5; }
+.th-hero { left: 50%; right: auto; bottom: calc(8% + var(--gain, 0) * 3.2%); width: min(37vw, 34vh, 280px); translate: -50% 0; animation: none; transition: bottom .6s cubic-bezier(.3, 1.3, .5, 1); }
+.th-hero > span { display: block; transform-origin: 50% 90%; animation: th-chase .24s ease-in-out infinite alternate; }
+@keyframes th-chase { from { translate: 0 0; rotate: -7deg; scale: 1 1; } to { translate: 0 -12px; rotate: -2deg; scale: 1.02 .97; } }
+.th-layer.free .th-hero > span { animation: th-cheer .5s ease-in-out infinite alternate; }
+@keyframes th-cheer { from { translate: 0 0; rotate: -4deg; } to { translate: 0 -20px; rotate: 4deg; } }
+.th-streaks { inset: 0; pointer-events: none; overflow: hidden; }
+.th-streaks i { position: absolute; left: var(--x); top: -160px; width: 2px; height: var(--h); border-radius: 2px; background: linear-gradient(180deg, transparent, rgba(255, 232, 170, .5), transparent); animation: th-streak var(--s) linear infinite; animation-delay: var(--d); }
+@keyframes th-streak { to { translate: 0 calc(100vh + 200px); } }
+.th-layer.free .th-streaks, .th-layer.out .th-streaks { opacity: .25; transition: opacity 1s; }
+.th-hud { left: 18px; top: 16px; translate: none; align-items: flex-start; }
+.th-hud span { width: min(34vw, 240px); }
+@media (max-width: 760px) { .th-table { width: min(62vw, 36vh); top: 19%; } .th-hero { width: min(46vw, 24vh); } }
+
+/* Sunken Anchor: the warning before it turns magnetic */
+.mv-magzone.armed i { animation: mag-armed .32s ease-in-out infinite alternate; }
+@keyframes mag-armed { from { box-shadow: 0 0 10px rgba(160, 220, 255, .4); } to { box-shadow: 0 0 34px rgba(190, 240, 255, .95), inset 0 0 22px rgba(190, 240, 255, .5); } }
+.mv-magwarn { pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 800 14px/1 var(--font-body, system-ui); color: #e8f8ff; text-shadow: 0 0 10px #66c8ff, 0 2px 0 #12304a; }
+.mv-magwarn b { font-size: 18px; }
+.mv-magwarn i { display: block; height: 5px; width: var(--w, 0%); max-width: 100%; border-radius: 4px; background: linear-gradient(90deg, #7fd4ff, #ffffff); box-shadow: 0 0 8px #7fd4ff; }
+.mv-magwarn.armed b { animation: mag-blink .28s steps(2) infinite; color: #ffd95a; }
+@keyframes mag-blink { 50% { opacity: .25; } }
+.cell.mv-magaimed { box-shadow: inset 0 0 0 3px rgba(150, 220, 255, .9), 0 0 12px rgba(150, 220, 255, .7); }
