@@ -4341,7 +4341,7 @@ const Campaign = (() => {
             case "mooncrush": f.me.mooncrush = dur; mvMoonCrush(f, armor, big); break;             // Moon Crush: crack the thrown moon
             case "wormhole": f.me.wormhole = dur; mvWormhole(f, armor, big); break;                // Wormhole: click it and fly
             case "snowfight": f.me.snowfight = dur; mvSnowfight(f, armor, big); break;            // Snowball Fight: bat balls away, dig out the piles
-            case "holyspears": f.me.holyspears = dur; mvHolySpears(f, armor, big); break;                    // Ice Spears: finish a word through the column
+            case "spears": f.me.spears = dur; mvSpears(f, armor, big); break;                    // Ice Spears: finish a word through the column, or click a spear twice
             case "blizzard": f.me.blizzard = dur; mvWhiteout(f, armor, big); break;              // Whiteout: keep moving so the snow does not bury you
             case "acornhaul": f.me.acornhaul = dur; mvHaul(f, armor, big); break;                 // Acorn Haul: click each acorn, or finish its word
             case "walnuts": f.me.walnuts = dur; mvWalnuts(f, armor, big); break;                  // Walnut Shuffle: click the shell that hid the glowing square
