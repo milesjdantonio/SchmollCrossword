@@ -4166,7 +4166,7 @@ export function startCampaign() {
         const it = INTERCEPT[mv.kind] && { ...INTERCEPT[mv.kind], ...(surged(f.world) ? { hits: 1 } : {}) };
         if (!it || f.windup < 1) return;                // Silent Wings: no warning, no target
         let left = it.hits, p = randomSpot(), a = Math.random() * Math.PI * 2, prev = performance.now();
-        const speed = 45 + (f.si || 0) * 9, pace = U.pacer(60);
+        const speed = Math.min(105, 40 + (f.si || 0) * 4), pace = U.pacer(60);
         const el = U.el("button", { type: "button", class: "counter-target look-" + it.look, "aria-label": "Counter: click the " + LOOK_NAME[it.look], title: "Click the " + LOOK_NAME[it.look],
             style: { "--c": bossOf(f.world).color },
             html: `<svg viewBox="0 0 64 64" aria-hidden="true">${ICON[it.look] || ICON.target}</svg><span class="ct-label">${it.hits > 1 ? `×${it.hits}` : "Click!"}</span><i class="ct-ring"></i>` });
@@ -7417,6 +7417,7 @@ export function startCampaign() {
         if (ended && f) { f.me[kind] = 0; applyMe(); drawFight(); }
     }
     function mvClear() {
+        mvRelease();
         for (const kind of [...mv.acts.keys()]) mvStop(kind);
         if (mv.raf) cancelAnimationFrame(mv.raf);
         mv.raf = 0;
@@ -7434,6 +7435,12 @@ export function startCampaign() {
     }
     // a click or a touch on a piece
     const mvTap = (el, fn) => el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); fn(e); });
+    // carrying something: the pointer itself becomes a picture of it (never the highlight cursor)
+    function mvHold(svg, w, h, hx, hy) {
+        const url = "data:image/svg+xml;utf8," + encodeURIComponent(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" '));
+        document.documentElement.style.setProperty("--mv-cursor", 'url("' + url + '") ' + hx + " " + hy + ", grab"); document.documentElement.classList.add("mv-held");
+    }
+    function mvRelease() { document.documentElement.classList.remove("mv-held"); document.documentElement.style.removeProperty("--mv-cursor"); }
     // a piece that follows the pointer from the moment it is pressed
     function mvDrag(el, { start, move, end }) {
         el.addEventListener("pointerdown", e => {
@@ -12496,6 +12503,7 @@ export function startCampaign() {
         <g><path d="M92 54 L92 30" stroke="#2b2233" stroke-width="9" stroke-linecap="round"/><path d="M92 54 L92 30" stroke="#d6cfba" stroke-width="5" stroke-linecap="round"/><circle cx="92" cy="22" r="13" fill="url(#hs)" stroke="#2b2233" stroke-width="4"/><path d="M80 20 C80 6 104 6 104 20 L104 22 H80 Z" fill="#e8b84a" stroke="#2b2233" stroke-width="3.5"/><path d="M92 6 C98 -4 108 -2 112 4 C104 4 100 8 98 12" fill="#c8302f" stroke="#2b2233" stroke-width="3"/><circle cx="87" cy="25" r="3.5" fill="#14121c"/><circle cx="98" cy="25" r="3.5" fill="#14121c"/><circle cx="87" cy="25" r="1.4" fill="#6cf2ff"/><circle cx="98" cy="25" r="1.4" fill="#6cf2ff"/>
         <path d="M92 36 L128 44" stroke="#2b2233" stroke-width="8" stroke-linecap="round"/><path d="M92 36 L128 44" stroke="#d6cfba" stroke-width="4" stroke-linecap="round"/>
         <path d="M120 40 L196 56" stroke="#2b2233" stroke-width="5" stroke-linecap="round"/><path d="M196 56 L212 60 L192 50 Z" fill="#cfd8e6" stroke="#2b2233" stroke-width="3" stroke-linejoin="round"/></g></svg>`;
+    const HORSE_ART = RIDER_ART.replace(/<g><path d="M92 54 L92 30"[\s\S]*<\/g><\/svg>$/, "</svg>");
     const GUARD_ART = `<svg viewBox="0 0 110 160" aria-hidden="true"><defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9b098"/><stop offset=".5" stop-color="#f4f0e2"/><stop offset="1" stop-color="#b9b098"/></linearGradient></defs>
         <g class="gd-legs" stroke="#2b2233" stroke-width="4" stroke-linecap="round" fill="none"><path d="M44 96 L40 128 L34 152 M66 96 L70 128 L78 152" stroke="#d6cfba" stroke-width="9"/><path d="M44 96 L40 128 L34 152 M66 96 L70 128 L78 152"/></g>
         <path d="M32 90 H78 L74 112 H36 Z" fill="#c8302f" stroke="#2b2233" stroke-width="3.5" stroke-linejoin="round"/><path d="M34 98 H76" stroke="#e8b84a" stroke-width="4"/>
@@ -12509,11 +12517,17 @@ export function startCampaign() {
         const rowsAll = Array.from({ length: n }, (_, r) => ({ r, w: scopeAll().filter(([a, c]) => a === r && libTakeable([a, c])).length })).sort((a, b) => b.w - a.w + (Math.random() - 0.5) * 3);
         const picks = []; for (const o of rowsAll) { if (picks.length >= 2) break; if (!picks.some(q => Math.abs(q - o.r) < 2)) picks.push(o.r); }
         for (const o of rowsAll) { if (picks.length >= 2) break; if (!picks.includes(o.r)) picks.push(o.r); }
-        const guards = picks.map((r, i) => ({ r, dir: i % 2 ? -1 : 1, rider: mvSprite("mv-rider", RIDER_ART), body: null, state: "ride", q: -i * 0.35, x: 0, y: 0, hp: hp0, shield: 2, tgt: null, wait: 1, t: 0, hurt: 0, dead: false, face: 1, hit: null }));
+        const guards = picks.map((r, i) => ({ r, dir: i % 2 ? -1 : 1, rider: mvSprite("mv-rider", RIDER_ART), body: null, state: "ride", q: -i * 0.35, x: 0, y: 0, hp: hp0, shield: 2, tgt: null, wait: 1, t: 0, hurt: 0, dead: false, face: 1, hit: null, lunge: 0, block: 0, horse: null, jt: 0, jx0: 0, jy0: 0, lx: 0 }));
         guards.forEach(d => { d.rider.style.pointerEvents = "none"; });
-        const sword = { el: null, held: false, x: -300, y: -300, swing: 0, home: null, off: null };
+        const sword = { el: null, held: false, x: -300, y: -300, swing: 0, home: null, off: null, beam: null, tag: null };
         let clock = 0, hint = false, timeUp = 0, sand = null, took = false, ride = 2.6;
-        const showSword = () => { if (sword.el) return; const z = libZone(), sz = z.width / n; sword.el = mvSprite("mv-sword", SWORD_ART); sword.el.style.animation = "mv-appear .8s ease-out backwards, mv-bob 1.2s ease-in-out infinite alternate"; mvPut(sword.el, z.left - sz * 0.9, z.top + z.height * 0.5, sz * 0.5, 3.2, 20, 1); sword.home = { x: z.left - sz * 0.9, y: z.top + z.height * 0.5 }; mvTap(sword.el, () => { sword.held = true; sword.el.style.animation = "none"; mvBeep(900, 1300, 0.2, 0.05, "triangle"); floatText("Click a guard to swing your sword", true); }); };
+        const showSword = () => {
+            if (sword.el) return; const z = libZone(), sz = z.width / n; sword.beam = mvSprite("mv-swordbeam", "<i></i>"); sword.tag = mvSprite("mv-swordtag", "<b>Take the sword</b>"); sword.beam.style.pointerEvents = "none"; sword.tag.style.pointerEvents = "none";
+            sword.el = mvSprite("mv-sword", SWORD_ART); sword.el.style.animation = "mv-appear .8s ease-out backwards, mv-bob 1.2s ease-in-out infinite alternate";
+            const hx = z.left - sz * 1.15, hy = z.top + z.height * 0.5; mvPut(sword.el, hx, hy, sz * 0.8, 3.2, 20, 1); mvBox(sword.beam, hx - sz * 0.6, hy - z.height * 0.5, sz * 1.2, z.height); mvPut(sword.tag, hx, hy - sz * 2.8, sz * 3, 0.3, 0, 1); sword.home = { x: hx, y: hy };
+            FX.ring({ x: hx, y: hy, color: "#ffe9a0", r0: 10, r1: sz * 2.2, dur: 0.9, width: 6 }); FX.burst({ x: hx, y: hy, n: 26, colors: ["#fff6d8", "#ffd25a", "#ffffff"], shape: "star", speed: [60, 260], gravity: -30, life: [0.6, 1.4], size: [3, 9], glow: true }); mvBeep(900, 1500, 0.4, 0.06, "triangle");
+            mvTap(sword.el, () => { sword.held = true; mvFade(sword.el, 250); mvFade(sword.beam, 300); mvFade(sword.tag, 200); mvHold(SWORD_ART, 30, 96, 15, 4); mvBeep(900, 1300, 0.2, 0.05, "triangle"); floatText("You have the sword! Click a guard to swing it", true); });
+        };
         const kill = d => {
             d.dead = true;
             const sz = mvCellSize();
@@ -12524,12 +12538,11 @@ export function startCampaign() {
         };
         const swing = (x, y) => {
             sword.swing = 0.25;
-            if (sword.el) { U.restart(sword.el, "mv-swing"); }
-            const sz = mvCellSize();
+            const sz = mvCellSize(), sl = mvSprite("mv-slash", `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 78 C20 24 60 8 92 14 C62 22 30 40 8 78 Z" fill="#fff" stroke="#bfe0ff" stroke-width="3" stroke-linejoin="round"/></svg>`); sl.style.pointerEvents = "none"; mvPut(sl, x, y, sz * 1.9, 1, -20 + Math.random() * 40, 1); setTimeout(() => mvFade(sl, 160), 80);
             FX.ring({ x, y, color: "#e8f0fa", r0: sz * 0.2, r1: sz * 0.9, dur: 0.3, width: 4 }); mvBeep(900, 300, 0.1, 0.04, "sawtooth");
             for (const d of guards) {
                 if (d.dead || d.state !== "walk" || Math.hypot(d.x - x, d.y - y) > sz * 1.3) continue;
-                if (d.shield > 0) { d.shield--; U.restart(d.body, "mv-clang"); FX.burst({ x: d.x - sz * 0.3, y: d.y, n: 10, colors: ["#fff3a0", "#ffffff"], shape: "spark", speed: [80, 320], gravity: 200, life: [0.2, 0.5], size: [2, 5] }); mvBeep(2200, 1200, 0.15, 0.07, "square"); floatText(d.shield ? "Shield dented" : "Shield broke", true); }
+                if (d.shield > 0) { d.shield--; d.block = 0.5; U.restart(d.body, "mv-clang"); FX.ring({ x: d.x - sz * 0.3, y: d.y, color: "#ffe9a0", r0: 6, r1: sz * 1.1, dur: 0.35, width: 5 }); FX.burst({ x: d.x - sz * 0.3, y: d.y, n: 10, colors: ["#fff3a0", "#ffffff"], shape: "spark", speed: [80, 320], gravity: 200, life: [0.2, 0.5], size: [2, 5] }); mvBeep(2200, 1200, 0.15, 0.07, "square"); floatText(d.shield ? "Shield dented" : "Shield broke", true); }
                 else { d.hp--; d.hurt = 0.3; FX.burst({ x: d.x, y: d.y, n: 12, colors: ["#f4f0e2", "#d6cfba"], shape: "rect", speed: [80, 280], gravity: 500, life: [0.3, 0.8], size: [2, 6] }); mvBeep(500, 200, 0.15, 0.07, "square"); if (d.hp <= 0) kill(d); }
             }
         };
@@ -12560,11 +12573,23 @@ export function startCampaign() {
                             }
                         }
                         if (Math.random() < dt * 22) FX.burst({ x, y: y + sz * 0.45, n: 2, colors: ["#e6d3a0", "#c8a85a"], shape: "circle", speed: [30, 140], gravity: 100, life: [0.3, 0.8], size: [3, 8] });
-                        if (d.q >= 1) {
-                            // dismount at the far end of the row
-                            d.state = "walk"; d.rider.remove(); d.x = d.dir > 0 ? z.right - sz * 0.6 : z.left + sz * 0.6; d.y = y; d.face = -d.dir;
+                        // at the far side of the board the rider vaults out of the saddle and the horse runs on without it
+                        if (d.dir > 0 ? x >= z.right - sz * 0.55 : x <= z.left + sz * 0.55) {
+                            d.state = "jump"; d.jt = 0; d.jx0 = x; d.jy0 = y; d.lx = d.dir > 0 ? z.right - sz * 0.7 : z.left + sz * 0.7; d.x = x; d.y = y; d.face = -d.dir;
+                            d.horse = mvSprite("mv-rider gallop", HORSE_ART); d.horse.style.pointerEvents = "none"; d.rider.remove();
                             d.body = mvSprite("mv-guard", GUARD_ART); d.body.style.pointerEvents = "none"; d.wait = 0.9;
-                            FX.burst({ x: d.x, y: d.y, n: 16, colors: ["#e6d3a0", "#c8a85a"], shape: "circle", speed: [60, 240], gravity: 200, life: [0.4, 1], size: [3, 8] }); mvBeep(200, 100, 0.3, 0.06, "triangle");
+                            FX.burst({ x, y: y + sz * 0.1, n: 10, colors: ["#e6d3a0", "#c8a85a"], shape: "circle", speed: [60, 200], gravity: 200, life: [0.4, 0.9], size: [3, 8] }); mvBeep(260, 520, 0.18, 0.05, "triangle");
+                        }
+                        continue;
+                    }
+                    if (d.state === "jump") {
+                        d.jt += dt; const q = Math.min(1, d.jt / 0.7), spd = (z.width + sz * 6) / ride, hx = d.jx0 + d.dir * spd * d.jt, e = q * q * (3 - 2 * q);
+                        if (d.horse) { mvPut(d.horse, hx, y - sz * 0.35, sz * 2.8, 0.7, 0, 1); d.horse.style.transform += ` scaleX(${d.dir})`; if (d.dir > 0 ? hx > z.right + sz * 3.4 : hx < z.left - sz * 3.4) { d.horse.remove(); d.horse = null; } }
+                        const px = d.jx0 + (d.lx - d.jx0) * e, py = (y - sz * 1.0) + sz * 0.65 * e - Math.sin(Math.PI * q) * sz * 1.0;
+                        mvPut(d.body, px, py, sz * 1.25, 1.46, (1 - q) * -24 * d.dir, 1); d.body.style.transform += ` scaleX(${d.face})`; d.x = px; d.y = y;
+                        if (q >= 1) {
+                            d.state = "walk"; d.x = d.lx; d.y = y; d.wait = 0.8;
+                            FX.burst({ x: d.x, y: d.y + sz * 0.3, n: 22, colors: ["#e6d3a0", "#c8a85a", "#f4f0e2"], shape: "circle", speed: [60, 260], gravity: 200, life: [0.4, 1], size: [3, 9] }); FX.ring({ x: d.x, y: d.y + sz * 0.4, color: "#e6d3a0", r0: 6, r1: sz * 1.3, dur: 0.45, width: 4 }); FX.shake(4, 200); mvBeep(160, 80, 0.25, 0.07, "triangle");
                             if (!timeUp) { timeUp = limit; showSword(); }
                         }
                         continue;
@@ -12574,7 +12599,7 @@ export function startCampaign() {
                     if (d.tgt) {
                         const c = mvCenter(d.tgt), tx = c.x + d.face * -sz * 0.55, ty = c.y; d.x += (tx - d.x) * Math.min(1, dt * 3.2); d.y += (ty - d.y) * Math.min(1, dt * 3.2);
                         if ((d.wait -= dt) <= 0 && Math.hypot(tx - d.x, ty - d.y) < sz * 0.3) {
-                            d.wait = stab; U.restart(d.body, "mv-stab");
+                            d.wait = stab; d.lunge = 0.32; U.restart(d.body, "mv-stab");
                             const cell = d.tgt;
                             setTimeout(() => { if (!mv.layer || d.dead) return; if (libTakeable(cell)) { const ch = g.letters[cell[0]][cell[1]]; bossWipe([[cell[0], cell[1], ""]]); mvFling(cell, ch, (Math.random() - 0.5) * 260, -180, (Math.random() - 0.5) * 520, 0.9, 760); FX.burst({ x: c.x, y: c.y, n: 10, colors: ["#fff3a0", "#cfd8e6"], shape: "spark", speed: [60, 240], gravity: 260, life: [0.2, 0.6], size: [2, 5] }); FX.shake(3, 120); mvBeep(700, 200, 0.1, 0.06, "square"); } }, 220);
                             d.tgt = null;
@@ -12583,13 +12608,14 @@ export function startCampaign() {
                         const list = scopeAll().filter(([r, c]) => g.letters[r][c] && libTakeable([r, c]));
                         if (list.length) d.tgt = list.sort((a, b) => Math.hypot(mvCenter(a).x - d.x, mvCenter(a).y - d.y) - Math.hypot(mvCenter(b).x - d.x, mvCenter(b).y - d.y))[0]; else d.wait = 1;
                     }
-                    mvPut(d.body, d.x, d.y - sz * 0.35, sz * 1.25, 1.46, 0, 1); d.body.style.transform += ` scaleX(${d.face})`;
+                    d.lunge = Math.max(0, d.lunge - dt); d.block = Math.max(0, d.block - dt); const lg = d.lunge > 0 ? Math.sin(Math.PI * (1 - d.lunge / 0.32)) * sz * 0.5 * d.face : 0;
+                    mvPut(d.body, d.x + lg, d.y - sz * 0.35, sz * 1.25, 1.46, 0, 1); d.body.style.transform += ` scaleX(${d.face})`; d.body.classList.toggle("blocking", d.block > 0);
                     d.body.classList.toggle("hurt", d.hurt > 0); d.body.classList.toggle("noshield", d.shield <= 0);
                     d.body.dataset.shield = String(d.shield);
                 }
-                // the sword rides with the pointer once it is taken
-                if (sword.el && sword.held) { sword.swing = Math.max(0, sword.swing - dt); mvPut(sword.el, sword.x + sz * 0.1, sword.y - sz * 0.35, sz * 0.5, 3.2, 28 - (sword.swing > 0 ? 80 * (sword.swing / 0.25) : 0), 1); sword.el.style.pointerEvents = "none"; }
-                if (sword.el && sword.held && !took) { took = true; const el = document.getElementById("board"); const down = e => { if (sword.held) swing(e.clientX, e.clientY); }; window.addEventListener("pointerdown", down, true); sword.off = () => window.removeEventListener("pointerdown", down, true); if (el) el.classList.add("mv-nocursor"); }
+                // once taken, the sword is the pointer: clicks swing it
+                if (sword.held && !took) { took = true; const down = e => { if (sword.held) swing(e.clientX, e.clientY); }; window.addEventListener("pointerdown", down, true); sword.off = () => window.removeEventListener("pointerdown", down, true); }
+                if (sword.tag && !sword.held) { const hh = Math.sin(clock * 5) * 0.5 + 0.5; sword.tag.style.opacity = String(0.6 + hh * 0.4); if (Math.random() < dt * 6) FX.burst({ x: sword.home.x + (Math.random() - 0.5) * sz * 0.5, y: sword.home.y + (Math.random() - 0.5) * sz * 2, n: 1, colors: ["#fff6d8", "#ffd25a"], shape: "star", speed: [10, 50], gravity: -40, life: [0.6, 1.2], size: [2, 6], glow: true }); }
                 // ten seconds after they dismount, sand falls and takes whatever is left
                 if (timeUp) {
                     timeUp -= dt;
@@ -12605,9 +12631,9 @@ export function startCampaign() {
             },
             clear() {
                 if (sword.off) sword.off();
-                const el = document.getElementById("board"); if (el) el.classList.remove("mv-nocursor");
-                for (const d of guards) { d.rider.remove(); if (d.body) mvFade(d.body, 800); }
-                if (sword.el) mvFade(sword.el, 700);
+                mvRelease();
+                for (const d of guards) { d.rider.remove(); if (d.horse) d.horse.remove(); if (d.body) mvFade(d.body, 800); }
+                if (sword.el) mvFade(sword.el, 700); if (sword.beam) mvFade(sword.beam, 500); if (sword.tag) mvFade(sword.tag, 500);
                 if (sand) for (const s of sand) mvFade(s.col, 700);
             }
         });
@@ -14804,7 +14830,8 @@ export function startCampaign() {
     // ---- 19.1 Chasing Spout
     function mvSpout(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, el = mvSprite("mv-spout", SPOUT_ART), k0 = (f.th && f.th.k) || 0, HITS = 3, stepT = (armor ? 1.35 : 1) / (0.95 + k0 * 0.06);
-        let pos = [Math.floor(n / 2), n - 1], from = pos, to = pos, t = 0, clock = 0, hits = 0, hint = false, dead = false;
+        const far = scopeAll().filter(c => c[0] !== g.row || c[1] !== g.col).sort((a, b) => Math.hypot(b[0] - g.row, b[1] - g.col) - Math.hypot(a[0] - g.row, a[1] - g.col));
+        let pos = far.length ? far[Math.floor(Math.random() * Math.min(3, far.length))] : [Math.floor(n / 2), n - 1], from = pos, to = pos, t = 0, clock = 0, hits = 0, hint = false, dead = false;
         f.spoutAim = [g.row, g.col];
         const valid = (r, c) => r >= 0 && c >= 0 && r < n && c < n && g.puzzle.solution[r][c] !== ".";
         mvTap(el, () => {
@@ -14817,11 +14844,11 @@ export function startCampaign() {
             update(dt) {
                 clock += dt; if (dead) return false;
                 const z = libZone(), sz = z.width / n;
-                if (!hint && clock > 0.6) { hint = true; floatText("A sand spout chases the square you type in: click it three times", true); }
+                if (!hint && clock > 0.6) { hint = true; floatText("A sand spout chases your cursor across the board: click it three times", true); }
                 t += dt / stepT;
                 if (t >= 1) {
                     t = 0; pos = to; from = pos;
-                    const aim = f.spoutAim || [g.row, g.col], dr = Math.sign(aim[0] - pos[0]), dc = Math.sign(aim[1] - pos[1]);
+                    const aim = [g.row, g.col], dr = Math.sign(aim[0] - pos[0]), dc = Math.sign(aim[1] - pos[1]);
                     let nx = pos;
                     if (dr || dc) { const opts = []; if (dc && valid(pos[0], pos[1] + dc)) opts.push([pos[0], pos[1] + dc]); if (dr && valid(pos[0] + dr, pos[1])) opts.push([pos[0] + dr, pos[1]]); if (opts.length) nx = mvPick(opts, 1)[0]; }
                     to = nx;
@@ -14835,9 +14862,11 @@ export function startCampaign() {
                 if (Math.random() < dt * 22) mvSandFx(x + (Math.random() - 0.5) * sz * 0.8, y + sz * 0.1, 1, 0);
                 return true;
             },
-            clear() { f.spoutAim = null; mvFade(el, 700); }
+            clear() { f.spoutAim = null; if (!dead && fightOn()) { bossGain(armor ? 1 : 2); floatText("The spout lasted: the Sandworm gains ground", false); } mvFade(el, 700); }
         });
     }
+    // a ring of jagged teeth snapping shut: the mark the worm's bite leaves on the board
+    const BITE_ART = `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="btM" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#12060a"/><stop offset=".7" stop-color="#3a140c"/><stop offset="1" stop-color="#7a4a22"/></radialGradient></defs><circle cx="60" cy="60" r="56" fill="url(#btM)" stroke="#4a2e0c" stroke-width="4"/><g class="bt-top">${Array.from({ length: 9 }, (_, i) => { const a = Math.PI + (i + 0.5) / 9 * Math.PI, x = 60 + Math.cos(a) * 50, y = 60 + Math.sin(a) * 50, x2 = 60 + Math.cos(a) * 22, y2 = 60 + Math.sin(a) * 22, nx = Math.cos(a + Math.PI / 2) * 7, ny = Math.sin(a + Math.PI / 2) * 7; return `<path d="M${(x - nx).toFixed(1)} ${(y - ny).toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${(x + nx).toFixed(1)} ${(y + ny).toFixed(1)} Z" fill="#f6ecd0" stroke="#4a2e0c" stroke-width="2.4" stroke-linejoin="round"/>`; }).join("")}</g><g class="bt-bot">${Array.from({ length: 9 }, (_, i) => { const a = (i + 0.5) / 9 * Math.PI, x = 60 + Math.cos(a) * 50, y = 60 + Math.sin(a) * 50, x2 = 60 + Math.cos(a) * 22, y2 = 60 + Math.sin(a) * 22, nx = Math.cos(a + Math.PI / 2) * 7, ny = Math.sin(a + Math.PI / 2) * 7; return `<path d="M${(x - nx).toFixed(1)} ${(y - ny).toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${(x + nx).toFixed(1)} ${(y + ny).toFixed(1)} Z" fill="#f6ecd0" stroke="#4a2e0c" stroke-width="2.4" stroke-linejoin="round"/>`; }).join("")}</g><circle cx="60" cy="60" r="56" fill="none" stroke="#c99a52" stroke-width="3" stroke-dasharray="3 5" opacity=".7"/></svg>`;
     // ---- 19.2 Burrow Line
     function mvBurrow(f, armor, big) {
         const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, ridgeSpeed = (armor ? 3.4 : 4.4) * (0.95 + k0 * 0.06);
@@ -14858,6 +14887,9 @@ export function startCampaign() {
             }
             if (hit.length) bossWipe(hit);
             mvSandFx(p.x, p.y, 40, 1); FX.ring({ x: p.x, y: p.y, color: "#f2d594", r0: 10, r1: mvCellSize() * 2.4, dur: 0.6, width: 6 }); FX.shake(9, 400); mvBeep(90, 40, 0.5, 0.12, "sawtooth");
+            // the bite: jaws snap shut over the 3 by 3, throwing sand and leaving a ring of tooth marks that fades slowly
+            const bite = mvSprite("mv-bite", BITE_ART); bite.style.pointerEvents = "none"; mvPut(bite, p.x, p.y, mvCellSize() * 3.3, 1, 0, 1); setTimeout(() => mvFade(bite, 2200), 900);
+            for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; mvSmoke(p.x + Math.cos(a) * mvCellSize() * 0.9, p.y + Math.sin(a) * mvCellSize() * 0.9, mvCellSize() * (1 + Math.random() * 0.6), { tone: "dust", life: 1.7, dx: Math.cos(a) * mvCellSize() * 1.4, dy: Math.sin(a) * mvCellSize() * 0.9 - 10, grow: 2.2 }); }
         };
         floatText("The worm is coming up from below", false); Sound.tone({ f: 60, f2: 90, d: 1.4, v: 0.08, type: "sawtooth", boss: true, vib: 14 });
         mvRun(f, "burrowline", {
@@ -14889,10 +14921,14 @@ export function startCampaign() {
                         head.style.opacity = "1"; head.classList.remove("mv-gone"); const e = mvCenter(B); mvPut(head, e.x, e.y, sz * 3, 1, 0, 1); wipe3(B, true);
                         const more = mvPick(looseLetters(), armor ? 3 : big ? 9 : 6);
                         more.forEach(([r, c], i) => setTimeout(() => { if (fight !== f || f.over) return; const ch = g.letters[r][c]; if (ch && libTakeable([r, c])) { bossWipe([[r, c, ""]]); mvFling([r, c], ch, (Math.random() - 0.5) * 520, -520 - Math.random() * 240, (Math.random() - 0.5) * 900, 1.2, 760); mvSandFx(mvCenter([r, c]).x, mvCenter([r, c]).y, 8, 1); } }, 250 + i * 110));
-                        floatText("It surfaces and throws sand over the board", false);
+                        // it erupts: a geyser of sand shoots up from where it surfaces and the letters it catches are thrown high
+                        { const gz = mvSprite("mv-geyser", "<i></i>"); gz.style.pointerEvents = "none"; mvPut(gz, e.x, e.y - sz * 1.8, sz * 2.2, 2.4, 0, 1); setTimeout(() => mvFade(gz, 900), 700);
+                          for (let i = 0; i < 9; i++) setTimeout(() => { if (mv.layer) mvSmoke(e.x + (Math.random() - 0.5) * sz * 1.4, e.y - sz * (0.4 + i * 0.35), sz * (1.1 + Math.random() * 0.7), { tone: "dust", life: 1.8, dx: (Math.random() - 0.5) * sz * 1.4, dy: -sz * 1.2, grow: 2.2 }); }, i * 70);
+                          FX.burst({ x: e.x, y: e.y, n: 60, colors: ["#f2d594", "#d9b26a", "#b98745", "#fff3c8"], shape: "circle", angle: -Math.PI / 2, spread: 0.7, speed: [300, 760], gravity: 700, life: [0.7, 1.6], size: [3, 10] }); }
+                        floatText("It surfaces in a geyser of sand and throws your letters high", false);
                     }
                     if (pt > 1.3) { mvFade(head, 600); }
-                    if (pt > 2.4) return false;
+                    if (pt > 2.4) { if (fightOn()) { bossGain(armor ? 1 : 2); floatText("The worm dug through: the Sandworm gains ground", false); } return false; }
                 }
                 return true;
             },
@@ -14918,11 +14954,11 @@ export function startCampaign() {
                     for (const [rr, cc] of scopeAll()) {
                         const p = mvCenter([rr, cc]); if (Math.hypot(p.x - c0.x, p.y - c0.y) > r - sz * 0.15) continue;
                         const id = mvId([rr, cc]); if (f.pitCells.has(id)) continue; f.pitCells.add(id);
-                        const ch = g.letters[rr][cc]; if (ch && libTakeable([rr, cc])) { Game.setLetters([[rr, cc, ""]]); mvSandFx(p.x, p.y, 8, 0); mvBeep(150, 70, 0.1, 0.05, "sawtooth"); }
+                        const ch = g.letters[rr][cc]; if (ch && libTakeable([rr, cc])) { bossWipe([[rr, cc, ""]]); mvSandFx(p.x, p.y, 8, 0); mvBeep(150, 70, 0.1, 0.05, "sawtooth"); }
                     }
                 } else f.pitCells.clear();
                 if (Math.random() < dt * 14) mvSandFx(c0.x + (Math.random() - 0.5) * r * 1.6, c0.y + (Math.random() - 0.5) * r * 1.6, 1, 0);
-                if (clock > G + 3.5) closing = true;
+                if (clock > G + 3.5 && !closing) { closing = true; if (fightOn()) { bossGain(armor ? 1 : 2); floatText("The pit swallowed its fill: the Sandworm gains ground", false); } }
                 return true;
             },
             clear() { f.pitCells = null; mvFade(pit, 600); }
@@ -14948,30 +14984,34 @@ export function startCampaign() {
         const g = Game.state, n = g.puzzle.size, count = armor ? 2 : 3, nCols = [...Array(n).keys()];
         const cols = mvPick(nCols.map(c => [c, scopeAll().filter(([r, c2]) => c2 === c && g.letters[r][c2]).length + Math.random()]).sort((a, b) => b[1] - a[1]).slice(0, Math.min(n, count + 2)).map(([c]) => c), count).sort((a, b) => a - b);
         const els = cols.map(() => mvSprite("mv-sandcol", "<i></i>")); for (const e of els) { e.style.pointerEvents = "none"; e.style.opacity = "0"; }
-        let phase = "roar", pt = 0, thrown = 0; f.sandcols = null;
+        let phase = "roar", pt = 0, thrown = 0, waveT = 0; f.sandcols = null;
+        const head = mvSprite("mv-wormhead", WORM_ART); head.style.pointerEvents = "none"; head.style.opacity = "0";
         FX.shake(10, 900); mvFlash(0.12, 500);
         Sound.tone({ f: 90, f2: 36, d: 1.6, v: 0.15, type: "sawtooth", boss: true, vib: 22 }); floatText("The Sandworm roars!", false);
         mvRun(f, "sandroar", {
             update(dt) {
                 pt += dt; const z = libZone(), sz = z.width / n;
                 if (phase === "roar") {
+                    const rise = Math.min(1, pt / 0.5), hx = z.left + z.width / 2, hy = z.bottom + sz * (1.1 - rise * 0.9);
+                    head.style.opacity = String(Math.min(1, rise * 1.5)); mvPut(head, hx, hy, z.width * 0.55, 1, Math.sin(pt * 30) * 2.5, 1 + Math.sin(pt * 9) * 0.03);
+                    waveT -= dt; if (waveT <= 0) { waveT = 0.3; FX.ring({ x: hx, y: hy - z.width * 0.12, color: "#f2d594", r0: sz, r1: z.width * 0.95, dur: 0.9, width: 9 }); FX.ring({ x: hx, y: hy - z.width * 0.12, color: "#ffffff", r0: sz * 0.6, r1: z.width * 0.7, dur: 0.7, width: 3 }); mvSmoke(z.left + Math.random() * z.width, z.bottom - sz * 0.2, sz * (1.4 + Math.random()), { tone: "dust", life: 1.8, dx: (Math.random() - 0.5) * sz * 2, dy: -sz * (1.5 + Math.random()), grow: 2.4 }); }
                     FX.burst({ x: z.left + Math.random() * z.width, y: z.bottom + sz * 0.3, n: 4, colors: ["#f2d594", "#d9b26a", "#b98745"], shape: "circle", speed: [200, 520], gravity: 220, life: [0.8, 1.6], size: [4, 12] });
                     if (pt > thrown * 0.17 + 0.3 && thrown < (armor ? 4 : big ? 12 : 8)) {
                         thrown++; const pool = looseLetters(); if (pool.length) { const [r, c] = mvPick(pool, 1)[0], ch = g.letters[r][c]; bossWipe([[r, c, ""]]); mvFling([r, c], ch, (Math.random() - 0.5) * 420, -560 - Math.random() * 260, (Math.random() - 0.5) * 900, 1.3, 760); mvSandFx(mvCenter([r, c]).x, mvCenter([r, c]).y, 8, 1); }
                     }
                     if (pt > 2.2) {
-                        phase = "drop"; pt = 0; f.sandcols = new Set(cols); mvBeep(70, 35, 0.6, 0.12, "sawtooth"); FX.shake(8, 500);
+                        phase = "drop"; pt = 0; f.sandcols = new Set(cols); mvFade(head, 500); mvBeep(70, 35, 0.6, 0.12, "sawtooth"); FX.shake(8, 500);
                         const hit = []; for (const c of cols) for (let r = 0; r < n; r++) if (g.puzzle.solution[r][c] !== "." && g.letters[r][c] && libTakeable([r, c])) { hit.push([r, c, ""]); mvFling([r, c], g.letters[r][c], (Math.random() - 0.5) * 200, -180, (Math.random() - 0.5) * 500, 0.8, 760); }
                         if (hit.length) bossWipe(hit);
                     }
                 } else if (phase === "drop") {
                     const fall = Math.min(1, pt / 0.7);
                     cols.forEach((c, i) => { const x = z.left + (c + 0.5) * sz; mvPut(els[i], x, z.top + z.height / 2 - (1 - fall) * z.height * 0.6, sz * 0.96, z.height / (sz * 0.96), 0, 1); els[i].style.opacity = String(Math.min(1, fall * 1.4)); if (Math.random() < dt * 16) mvSandFx(x + (Math.random() - 0.5) * sz, z.top + Math.random() * z.height, 1, 0); });
-                    if (pt > 10.7) { phase = "drain"; pt = 0; f.sandcols = null; cols.forEach((c, i) => { els[i].classList.add("drain"); }); }
-                } else if (phase === "drain") { if (pt > 1.4) return false; }
+                    if (pt > 10.7) { phase = "drain"; pt = 0; f.sandcols = null; mvFade(head, 400); cols.forEach((c, i) => { els[i].classList.add("drain"); }); }
+                } else if (phase === "drain") { if (pt > 1.4) { if (fightOn()) { bossGain(armor ? 1 : 2); floatText("The roar did its work: the Sandworm gains ground", false); } return false; } }
                 return true;
             },
-            clear() { f.sandcols = null; for (const e of els) mvFade(e, 500); }
+            clear() { f.sandcols = null; mvFade(head, 400); for (const e of els) mvFade(e, 500); }
         });
     }
     // ---- 19.10 Shaky Ground
