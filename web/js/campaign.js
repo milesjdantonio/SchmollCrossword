@@ -7189,6 +7189,21 @@ const Campaign = (() => {
     }
     // a click or a touch on a piece
     const mvTap = (el, fn) => el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); fn(e); });
+    // a piece that breaks after a few clicks: each hit shakes it and throws sparks, the last one calls done()
+    function mvClicks(el, need, done, o = {}) {
+        let hits = 0, gone = false;
+        el.style.pointerEvents = "auto"; el.style.cursor = "pointer";
+        mvTap(el, () => {
+            if (gone) return;
+            hits++;
+            const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+            FX.burst({ x, y, n: 8 + hits * 3, colors: o.colors || ["#fff3a0", "#ffffff", "#ffb347"], shape: "circle", speed: [60, 240], gravity: 260, life: [0.3, 0.7], size: [2, 5] });
+            FX.ring({ x, y, color: (o.colors && o.colors[0]) || "#fff3a0", r0: 8, r1: 46 + hits * 8, dur: 0.35, width: 3 });
+            U.restart(el, "mv-hit"); mvBeep(900 - hits * 80, 400, 0.1, 0.05, "triangle");
+            if (hits >= need) { gone = true; done(x, y); }
+        });
+        return { left: () => need - hits, stop: () => { gone = true; } };
+    }
     // carrying something: the pointer itself becomes a picture of it (never the highlight cursor)
     function mvHold(svg, w, h, hx, hy) {
         const url = "data:image/svg+xml;utf8," + encodeURIComponent(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" '));
@@ -9675,6 +9690,8 @@ const Campaign = (() => {
         const trunk = mvSprite("mv-trunk", "<i></i>"), bird = mvSprite("mv-pecker fly", PECKER_ART), head = bird.querySelector(".wp-head");
         const aimed = mvSet(), shown = mvSet();
         let state = "mark", t = 0, done = 0, hits = 0, y = 0, fromY = 0, toY = 0, clock = 0, pk = 0, row = -1, pull = 0;
+        // click the woodpecker three times and it flies off
+        mvClicks(bird, armor ? 2 : 3, () => { if (state !== "leave") { state = "leave"; t = 0; floatText("Shooed away!", true); } }, { colors: ["#d6a05a", "#ffffff", "#c24a3a"] });
         const rise = q => 1 - Math.pow(1 - q, 3);
         const place = () => { const z = libZone(), size = z.width / n, c = mvCenter([0, col]); return { z, size, x: c.x, top: z.top }; };
         Sound.tone({ f: 120, f2: 200, d: 0.5, v: 0.04, type: "triangle", boss: true });
@@ -9778,6 +9795,14 @@ const Campaign = (() => {
             const z = libZone(), size = z.width / n, cx = (c + 0.5) * size, cy = (r + 0.5) * size;
             return flies.some(fl => !fl.settled && !fl.gone && Math.hypot(fl.x - cx, fl.y - cy) < glow * size * 0.85);
         } };
+        // click a wandering firefly to catch it: it settles where it is and lights the squares around it
+        for (const fl of flies) { fl.el.style.pointerEvents = "auto"; fl.el.style.cursor = "pointer"; mvTap(fl.el, () => {
+            if (fl.settled || fl.gone) return;
+            const size = libZone().width / n, free = flies.filter(q => !q.settled && !q.gone); if (free.length < 2) { floatText("That one keeps the others company: it is the last light"); return; }
+            fl.settled = true; fl.cells = null; const r0 = Math.floor(fl.y / size), c0 = Math.floor(fl.x / size);
+            for (let r = r0 - 1; r <= r0 + 1; r++) for (let c = c0 - 1; c <= c0 + 1; c++) if (r >= 0 && c >= 0 && r < n && c < n) lit.add(r + "," + c);
+            Sound.tone({ f: 700, f2: 1100, d: 0.2, v: 0.04, type: "sine", boss: true }); mvPuff(fl.el, ["✨"], 3);
+        }); }
         Sound.tone({ f: 200, f2: 60, d: 0.9, v: 0.05, type: "sine", boss: true });
         mvRun(f, "fireflies", {
             update(dt) {
@@ -11357,13 +11382,13 @@ const Campaign = (() => {
         const pickTargets = () => {
             const here = [g.row, g.col], list = scopeAll().filter(([r, c]) => g.letters[r][c] && libTakeable([r, c]) && !(r === here[0] && c === here[1]));
             const picks = [here, ...mvPick(list, 2)];
-            return picks.map((at, i) => ({ at, id: mvId(at), follow: i === 0, locked: false, done: false, ring: mvSprite("bz-rod", ROD_ART), lead: mvLeader(), delay: i * 0.16 }));
+            return picks.map((at, i) => { const q = { at, id: mvId(at), follow: i === 0, locked: false, done: false, grounded: false, ring: mvSprite("bz-rod", ROD_ART), lead: mvLeader(), delay: i * 0.16 }; q.ring.style.pointerEvents = "auto"; q.ring.style.cursor = "pointer"; mvTap(q.ring, () => { if (q.done || q.grounded) return; q.grounded = true; mvBeep(1300, 500, 0.15, 0.05, "triangle"); }); return q; });
         };
         const strike = q => {
             q.done = true;
             const z = libZone(), sz = z.width / n, c = mvCenter(q.at), id = mvId(q.at);
             mark(q.id, false); q.ring.remove(); q.lead.remove();
-            if (safeCells().has(id)) {
+            if (q.grounded || safeCells().has(id)) {
                 grounded++;
                 FX.burst({ x: c.x, y: c.y, n: 16, colors: ["#bfe6ff", "#ffffff"], shape: "star", speed: [60, 240], gravity: 0, life: [0.4, 0.8], size: [3, 8] });
                 FX.ring({ x: c.x, y: c.y, color: "#bfe6ff", r0: sz * 0.2, r1: sz * 0.9, dur: 0.4, width: 4 });
@@ -12121,8 +12146,9 @@ const Campaign = (() => {
         const word = U.pick(cand), cells = Game.cellsOf(word), ids = new Set(cells.map(mvId)), horiz = cells.every(c => c[0] === cells[0][0]), startSafe = cells.filter(c => safeCells().has(mvId(c))).length;
         f.carto = ids;
         const gid = "ct" + (++mvUid), el = mvSprite("mv-cartouche", "<svg></svg>"), svg = el.querySelector("svg"), tiles = [];
-        el.style.pointerEvents = "none";
-        let clock = 0, stamped = 0, wait = 1.8, state = "draw", hint = false, drawn = false, crossFinished = 0;
+        let clock = 0, stamped = 0, wait = 1.8, state = "draw", hint = false, drawn = false, crossFinished = 0, cracked = false;
+        // the seal can also be cracked by clicking it four times
+        mvClicks(el, armor ? 3 : 4, () => { cracked = true; }, { colors: ["#f4cf64", "#fff0b0", "#e8b84a"] });
         const crossSafe = () => cells.filter(c => safeCells().has(mvId(c))).length;
         const build = () => {
             const z = libZone(), sz = z.width / n, a = mvCenter(cells[0]), b = mvCenter(cells[cells.length - 1]), pad = sz * 0.12;
@@ -12147,10 +12173,10 @@ const Campaign = (() => {
                 clock += dt;
                 const sz = libZone().width / n;
                 if (!drawn || clock < 0.1) { build(); drawn = true; }
-                if (!hint && clock > 1.4) { hint = true; floatText("A cartouche seals the word: finish a crossing word through it to break it", true); }
+                if (!hint && clock > 1.4) { hint = true; floatText("A cartouche seals the word: click the seal to crack it, or finish a crossing word through it", true); }
                 for (const t of tiles) { const p = mvCenter(t.cell); mvPut(t.el, p.x, p.y, sz * 0.88, 1, 0, 1); }
                 // a crossing word finished through the seal breaks it
-                if (state === "draw" && clock > 1.2 && crossSafe() > startSafe) {
+                if (state === "draw" && clock > 1.2 && (cracked || crossSafe() > startSafe)) {
                     state = "gone";
                     const a = mvCenter(cells[Math.floor(cells.length / 2)]);
                     FX.burst({ x: a.x, y: a.y, n: 40, colors: ["#f4cf64", "#fff0b0", "#e8b84a"], shape: "star", speed: [80, 360], gravity: 80, life: [0.6, 1.3], size: [3, 8] });
@@ -15124,7 +15150,7 @@ const Campaign = (() => {
         const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, period = 1.05 / (0.95 + k0 * 0.07), count = armor ? 2 : 3;
         const pool = scopeAll().filter(([r, c]) => r >= 2 && g.puzzle.solution[r - 1][c] !== "."), picks = mvPick(pool.length ? pool : scopeAll(), count);
         f.vents = new Map(); const marked = [];
-        for (const [r, c] of picks) { const el = mvSprite("mv-vent", VENT_ART), col = mvSprite("mv-ventcol", "<i></i><b></b>"); el.style.pointerEvents = "none"; col.style.pointerEvents = "none"; f.vents.set(r + "," + c, { r, c, el, col }); const ce = Game.cellEl(r, c); if (ce) { ce.classList.add("mv-ventsq"); marked.push(ce); } }
+        for (const [r, c] of picks) { const el = mvSprite("mv-vent", VENT_ART), col = mvSprite("mv-ventcol", "<i></i><b></b>"); el.style.pointerEvents = "none"; col.style.pointerEvents = "none"; f.vents.set(r + "," + c, { r, c, el, col }); mvClicks(el, 2, () => mvVentCap(f, r + "," + c), { colors: ["#9aa8b4", "#ffb347", "#ffffff"] }); const ce = Game.cellEl(r, c); if (ce) { ce.classList.add("mv-ventsq"); marked.push(ce); } }
         let clock = 0, tick = 0, hint = false;
         Sound.tone({ f: 70, f2: 110, d: 1.4, v: 0.1, type: "sawtooth", boss: true, vib: 10 });
         mvRun(f, "vents", {
