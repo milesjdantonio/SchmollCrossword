@@ -7200,8 +7200,11 @@ const Campaign = (() => {
         el.addEventListener("pointerdown", e => {
             e.preventDefault(); e.stopPropagation();
             if (start && start(e) === false) return;
+            // the piece in hand is the pointer: the ordinary arrow is hidden while it is held
+            document.documentElement.classList.add("mv-dragging");
             const mm = ev => { if (move) move(ev.clientX, ev.clientY, ev); };
             const up = ev => {
+                document.documentElement.classList.remove("mv-dragging");
                 window.removeEventListener("pointermove", mm); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
                 if (end) end(ev.clientX, ev.clientY, ev.type === "pointercancel");
             };
@@ -10221,7 +10224,10 @@ const Campaign = (() => {
                     if (st >= s.d) { st = 0; si++; if (s.n === "ret" && band[s.i]) mvFade(band[s.i], 700); if (s.n === "leave") bx = off; }
                 } else bx = off;
                 const dirOk = dir > 0 ? 1 : -1;
-                mvPut(bear, bx, by, bw, 140 / 120, (steps[si] && steps[si].n === "wind" ? -5 * dirOk : steps[si] && steps[si].n === "sweep" ? 4 * dirOk : 0) + Math.sin(clock * 3) * 1.2, 1);
+                // the bear never spins: it leans its whole body back to wind up and forward into the swipe
+                const lean = steps[si] && steps[si].n === "wind" ? -sz * 0.22 * e3(Math.min(1, st / steps[si].d)) : steps[si] && steps[si].n === "sweep" ? sz * 0.3 * Math.sin(Math.PI * Math.min(1, st / steps[si].d)) - sz * 0.22 * (1 - e3(Math.min(1, st / steps[si].d))) : 0;
+                mvPut(bear, bx + lean * dirOk, by, bw, 140 / 120, 0, 1);
+                if (steps[si] && steps[si].n === "sweep" && !fled && Math.random() < dt * 30) { const hy = by + bh * 0.08; FX.burst({ x: hx, y: hy + sz * 0.25, n: 1, colors: ["#ffd24a", "#d98a00", "#fff0a0"], shape: "circle", speed: [5, 40], gravity: 380, life: [0.5, 1.0], size: [3, 6] }); }
                 bear.style.fontSize = Math.round(sz * 0.3) + "px";
                 const sxx = bx + dir * bw * 0.22, y0 = by + bh * 0.08, ah = sz * 0.5, len = Math.max(sz * 0.3, Math.abs(hx - sxx));
                 arm.style.setProperty("--h", Math.round(ah) + "px");
@@ -10714,11 +10720,11 @@ const Campaign = (() => {
                     if ((cr.t -= dt) <= 0) {
                         cr.t = (armor ? 2.6 : big ? 1.3 : 1.9) / (0.9 + ((f.th && f.th.k) || 0) * 0.45);
                         const [pr, pc] = cr.cell;
-                        if (Game.state.letters[pr][pc] && libTakeable(cr.cell)) {
-                            bossWipe([[pr, pc, ""]]);
-                            U.restart(cr.el, "mv-snap");
-                            mvPuff(Game.cellEl(pr, pc), ["💥"], 3);
-                            mvBeep(700, 250, 0.1, 0.06);
+                        // a snap takes the square under the crab and the ones beside it, and the letters are flicked away
+                        const claws = [[pr, pc], [pr, pc - 1], [pr, pc + 1]].filter(([a, b]) => b >= 0 && b < Game.state.puzzle.size && Game.state.letters[a][b] && libTakeable([a, b])).slice(0, armor ? 1 : big ? 3 : 2);
+                        if (claws.length) {
+                            for (const [a, b] of claws) { const ch = Game.state.letters[a][b], p = mvCenter([a, b]); bossWipe([[a, b, ""]]); mvFling([a, b], ch, (Math.random() - 0.5) * 360, -240, (Math.random() - 0.5) * 520, 0.9, 700); FX.burst({ x: p.x, y: p.y, n: 8, colors: ["#ff7a5a", "#ffd0b0", "#ffffff"], shape: "circle", speed: [60, 220], gravity: 300, life: [0.3, 0.7], size: [2, 5] }); }
+                            U.restart(cr.el, "mv-snap"); mvBeep(700, 250, 0.1, 0.06);
                         }
                         let nx = [cr.cell[0], cr.cell[1] + cr.dir];
                         if (!scope.has(mvId(nx))) { cr.dir = -cr.dir; nx = [cr.cell[0], cr.cell[1] + cr.dir]; }
@@ -11123,8 +11129,10 @@ const Campaign = (() => {
         const g = Game.state, n = g.puzzle.size, k = (f.th && f.th.k) || 0, build = (armor ? 6.5 : big ? 4 : 5) / (0.95 + k * 0.1);
         const cols = Array.from({ length: n }, (_, c) => ({ c, w: scopeAll().filter(([r, cc]) => cc === c && libTakeable([r, cc])).length })).sort((a, b) => b.w - a.w + (Math.random() - 0.5) * 2).slice(0, armor ? 2 : big ? 4 : 3).map(o => o.c);
         const colSafe = c => scopeAll().filter(([r, cc]) => cc === c && safeCells().has(r + "," + cc)).length;
-        const sp = cols.map((c, i) => ({ c, el: mvSprite("mv-spear", SPEAR_ART), t: -i * 0.5, state: "build", off: 0, v: 0, safe0: colSafe(c), got: mvSet(), hold: 0, L: 0, lastStep: -1 }));
+        const sp = cols.map((c, i) => ({ c, el: mvSprite("mv-spear", SPEAR_ART), t: -i * 0.5, state: "build", off: 0, v: 0, safe0: colSafe(c), got: mvSet(), hold: 0, L: 0, lastStep: -1, hits: 0, px: 0, py: 0 }));
         let clock = 0, hint = false, check = 0;
+        // a spear can also be broken by clicking it twice before it falls
+        for (const s of sp) { s.el.style.pointerEvents = "auto"; mvTap(s.el, () => { if (s.state !== "build" && s.state !== "hold") return; s.hits++; FX.burst({ x: s.px || 0, y: s.py || 0, n: 8, colors: ["#e9f8ff", "#9fd2f5", "#ffffff"], shape: "rect", speed: [60, 220], gravity: 400, life: [0.3, 0.7], size: [2, 5] }); mvBeep(1900, 1300, 0.08, 0.05, "triangle"); if (s.hits >= 2) { s.state = "gone"; FX.ring({ x: s.px || 0, y: s.py || 0, color: "#bfe6fb", r0: 10, r1: 90, dur: 0.45, width: 5 }); floatText("The spear shattered!", true); mvFade(s.el, 250); } }); }
         Sound.tone({ f: 1500, f2: 800, d: 0.6, v: 0.04, type: "triangle", boss: true });
         mvRun(f, "spears", {
             update(dt) {
@@ -11134,7 +11142,7 @@ const Campaign = (() => {
                 check -= dt;
                 for (const s of sp) {
                     if (s.state === "gone") continue;
-                    const x = z.left + (s.c + 0.5) * z.width / n;
+                    const x = z.left + (s.c + 0.5) * z.width / n; s.px = x; s.py = top + (s.L || sz) / 2;
                     if (s.t < 0) { s.t += dt; s.el.style.opacity = "0"; continue; }
                     s.el.style.opacity = "1";
                     if (check <= 0 && s.state !== "fall" && colSafe(s.c) > s.safe0) {
@@ -11450,17 +11458,16 @@ const Campaign = (() => {
                     ctx.fillStyle = gr; ctx.fillRect(bx - r, by - r, r * 2, r * 2);
                 }
                 // the rain
-                ctx.fillStyle = "rgba(60,90,150," + (0.1 * vis).toFixed(3) + ")"; ctx.fillRect(sz * 0.4, sz * 1.6, z.width, z.height);
-                ctx.strokeStyle = "rgba(200,225,255," + (0.62 * vis).toFixed(2) + ")"; ctx.lineCap = "round";
+                ctx.strokeStyle = "rgba(200,225,255," + (0.34 * vis).toFixed(2) + ")"; ctx.lineCap = "round";
                 for (const d of drops) {
                     d.y += (dt * 1.9 * d.l) / (H0 / 600); if (d.y > 1) { d.y -= 1; d.x = Math.random(); }
                     const x = d.x * W0, y = d.y * H0, len = sz * 0.36 * d.l;
-                    ctx.lineWidth = d.s * 1.4; ctx.globalAlpha = 0.35 + d.l * 0.4;
+                    ctx.lineWidth = d.s * 1.1; ctx.globalAlpha = 0.25 + d.l * 0.3;
                     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - len * 0.22, y - len); ctx.stroke();
                 }
                 ctx.globalAlpha = 1;
                 spawn -= dt;
-                if (spawn <= 0 && vis > 0.4) { spawn = 0.035; ripples.push({ x: (0.4 + Math.random() * (n)) * sz, y: sz * 1.6 + (Math.random() * n) * sz, t: 0 }); }
+                if (spawn <= 0 && vis > 0.4) { spawn = 0.1; ripples.push({ x: (0.4 + Math.random() * (n)) * sz, y: sz * 1.6 + (Math.random() * n) * sz, t: 0 }); }
                 ctx.lineWidth = 1.4;
                 for (let i = ripples.length - 1; i >= 0; i--) {
                     const r = ripples[i]; r.t += dt;
@@ -11544,9 +11551,10 @@ const Campaign = (() => {
                     d.t += dt;
                     d.gulp = Math.max(0, d.gulp - dt * 3);
                     d.el.style.opacity = "1";
-                    mvPut(d.el, x, y, sz * (0.95 + d.gulp * 0.18), 1, 0, 1);
-                    mvBox(d.flow, x - sz * 0.38, z.top, sz * 0.76, z.bottom - z.top + sz * 0.3);
-                    d.flow.style.opacity = d.plugged ? "0" : String(Math.min(0.9, d.t / 1.5) * 0.8);
+                    mvPut(d.el, x, y, sz * (1.35 + d.gulp * 0.22), 1, 0, 1);
+                    mvBox(d.flow, x - sz * 0.5, z.top, sz, z.bottom - z.top + sz * 0.3);
+                    d.flow.style.opacity = d.plugged ? "0" : String(Math.min(1, d.t / 1.2));
+                    d.el.classList.toggle("plugged", d.plugged);
                     d.flow.style.transition = "opacity .6s ease";
                     if (d.plugged) continue;
                     if (check <= 0 && colSafe(d.c) > d.safe0) {
@@ -11776,9 +11784,9 @@ const Campaign = (() => {
         const pickGoal = () => { const list = scopeAll().filter(([r, c]) => g.letters[r][c] && libTakeable([r, c])); goal = list.length ? U.pick(list) : [g.row, g.col]; };
         const flip = () => { const other = g.direction === "across" ? "down" : "across"; if ((other === "across" ? g.acrossAt : g.downAt)[g.row][g.col]) { g.direction = other; Game.render(); } };
         const lift = (from, ch, to, near) => {
-            const sz = mvCellSize(), tile = mvSprite("mv-flyltr", "<b></b>");
-            tile.firstChild.textContent = ch; tile.style.fontSize = Math.round(sz * 0.52) + "px"; tile.style.animation = "none";
-            lifts.push({ tile, from: mvCenter(from), to: to ? mvCenter(to) : null, toCell: to, ch, t: 0, spin: 540 + Math.random() * 300, side: Math.random() < 0.5 ? -1 : 1, near, off: Math.random() * Math.PI * 2 });
+            const sz = mvCellSize(), tile = mvSprite("mv-flyltr windborne", "<b></b>");
+            tile.firstChild.textContent = ch; tile.style.fontSize = Math.round(sz * 0.62) + "px"; tile.style.animation = "none";
+            lifts.push({ tile, fromCell: from, from: mvCenter(from), to: to ? mvCenter(to) : null, toCell: to, ch, t: 0, spin: 540 + Math.random() * 300, side: Math.random() < 0.5 ? -1 : 1, near, off: Math.random() * Math.PI * 2 });
         };
         Sound.tone({ f: 120, f2: 380, d: 1, v: 0.06, type: "sawtooth", boss: true });
         pickGoal();
@@ -11821,10 +11829,10 @@ const Campaign = (() => {
                     ctx.beginPath(); ctx.ellipse(cx, y, rx, ry, 0, ph, ph + 1.1); ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2.4; ctx.stroke();
                 }
                 // the cloud it hangs from and the dust it drags
-                const cl = ctx.createRadialGradient(W0 / 2, H0 * 0.04, 0, W0 / 2, H0 * 0.04, W0 * 0.7);
-                cl.addColorStop(0, "rgba(70,80,104,.8)"); cl.addColorStop(1, "rgba(70,80,104,0)"); ctx.fillStyle = cl; ctx.fillRect(0, 0, W0, H0 * 0.3);
-                const dust = ctx.createRadialGradient(W0 / 2 - lean * W0 * 0.35, H0 * 0.95, 0, W0 / 2 - lean * W0 * 0.35, H0 * 0.95, W0 * 0.55);
-                dust.addColorStop(0, "rgba(220,226,236,.7)"); dust.addColorStop(1, "rgba(220,226,236,0)"); ctx.fillStyle = dust; ctx.fillRect(0, H0 * 0.7, W0, H0 * 0.3);
+                const cl = ctx.createRadialGradient(W0 / 2, H0 * 0.04, 0, W0 / 2, H0 * 0.04, W0 * 0.5);
+                cl.addColorStop(0, "rgba(70,80,104,.8)"); cl.addColorStop(1, "rgba(70,80,104,0)"); ctx.fillStyle = cl; ctx.beginPath(); ctx.ellipse(W0 / 2, H0 * 0.04, W0 * 0.5, H0 * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+                const dust = ctx.createRadialGradient(W0 / 2 - lean * W0 * 0.35, H0 * 0.95, 0, W0 / 2 - lean * W0 * 0.35, H0 * 0.95, W0 * 0.48);
+                dust.addColorStop(0, "rgba(220,226,236,.7)"); dust.addColorStop(1, "rgba(220,226,236,0)"); ctx.fillStyle = dust; ctx.beginPath(); ctx.ellipse(W0 / 2 - lean * W0 * 0.35, H0 * 0.95, W0 * 0.48, H0 * 0.1, 0, 0, Math.PI * 2); ctx.fill();
                 // squares it is over
                 const reach = sz * 1.15 * shrink, near = scopeAll().filter(([r, cc]) => { const q = mvCenter([r, cc]); return Math.hypot(q.x - px, q.y - py) < reach + sz * 0.3; });
                 const want = mvSet(); if (!dying) for (const cell of near) want.add(mvId(cell));
@@ -11834,10 +11842,10 @@ const Campaign = (() => {
                     const loose = near.filter(([r, cc]) => g.letters[r][cc] && libTakeable([r, cc])), take = armor ? 2 : big ? 4 : 3;
                     if (loose.length >= 2) {
                         const pick = some(loose, Math.min(loose.length, take)), letters = pick.map(([r, cc]) => g.letters[r][cc]);
-                        Game.setLetters(pick.map(([r, cc]) => [r, cc, ""]));
+                        bossWipe(pick.map(([r, cc]) => [r, cc, ""]));
                         pick.forEach((cell, i) => lift(cell, letters[i], pick[(i + pick.length - 1) % pick.length], near));
                     } else if (loose.length === 1) {
-                        const ch = g.letters[loose[0][0]][loose[0][1]]; Game.setLetters([[loose[0][0], loose[0][1], ""]]);
+                        const ch = g.letters[loose[0][0]][loose[0][1]]; bossWipe([[loose[0][0], loose[0][1], ""]]);
                         lift(loose[0], ch, null, near);
                     }
                     FX.shake(3, 140);
@@ -11846,6 +11854,8 @@ const Campaign = (() => {
                 // letters in the air: pulled in, wound up round the funnel, thrown out
                 for (let i = lifts.length - 1; i >= 0; i--) {
                     const L = lifts[i]; L.t += dt;
+                    // the square it was lifted from can be clicked to put the letter back: then the one in the air is gone
+                    if (g.letters[L.fromCell[0]][L.fromCell[1]]) { const p = L.from; FX.burst({ x: p.x, y: p.y, n: 8, colors: ["#ffffff", "#cfe6fb"], shape: "circle", speed: [60, 200], gravity: 0, life: [0.3, 0.6], size: [2, 5] }); mvFade(L.tile, 200); lifts.splice(i, 1); continue; }
                     const total = 1.7, q = L.t / total;
                     let x, y, rot = L.t * L.spin, s = 1;
                     if (q < 0.25) { const e = q / 0.25, ee = e * e * (3 - 2 * e); x = L.from.x + (px - L.from.x) * ee; y = L.from.y + (py - sz * 0.2 - L.from.y) * ee; }
@@ -12399,7 +12409,7 @@ const Campaign = (() => {
         const side = U.pick(["left", "right", "top", "bottom"]);
         const cv = mvSprite("mv-sandstorm", "<canvas></canvas>"), canvas = cv.querySelector("canvas"), ctx = canvas.getContext("2d");
         cv.style.pointerEvents = "none";
-        const grains = Array.from({ length: 260 }, () => ({ x: Math.random(), y: Math.random(), s: 0.8 + Math.random() * 2.2, l: 0.4 + Math.random() })), swirls = Array.from({ length: 10 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 1.8, p: Math.random() * 6 }));
+        const grains = Array.from({ length: 260 }, () => ({ x: Math.random(), y: Math.random(), s: 0.8 + Math.random() * 2.2, l: 0.4 + Math.random() })), swirls = Array.from({ length: 24 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 1.8, p: Math.random() * 6 }));
         let clock = 0, vis = 0, acc = every * 0.8, hint = false;
         const inStorm = ([r, c]) => (side === "left" ? c < n / 2 : side === "right" ? c >= n / 2 : side === "top" ? r < n / 2 : r >= n / 2);
         Sound.tone({ f: 120, f2: 70, d: 1.6, v: 0.05, type: "sawtooth", boss: true, filt: { f: 700 } });
@@ -12420,13 +12430,19 @@ const Campaign = (() => {
                 for (const sw of swirls) {
                     const x = ((sw.x + clock * 0.06 * (wind >= 0 ? 1 : -1) * (wind ? 1 : 0.2)) % 1.2 - 0.1) * W0, y = ((sw.y + clock * 0.05 * (windy >= 0 ? 1 : -1) * (windy ? 1 : 0.2) + Math.sin(clock * 0.7 + sw.p) * 0.04) % 1.2 - 0.1) * H0, r = sw.r * sz * 1.3;
                     const gr = ctx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(206,160,88,.82)"); gr.addColorStop(0.6, "rgba(186,138,70,.5)"); gr.addColorStop(1, "rgba(186,138,70,0)");
-                    ctx.fillStyle = gr; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+                    ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(x, y, r * 1.25, r * 0.8, Math.sin(clock * 0.3 + sw.p) * 0.5, 0, 6.283); ctx.fill();
                 }
-                ctx.fillStyle = "rgba(196,148,78,.55)"; ctx.fillRect(pad, pad, hw, hh);
+                {
+                    // a soft haze that is thickest at the outer edge and thins toward the middle of the board: no hard rectangle
+                    const horiz = side === "left" || side === "right", out = side === "left" || side === "top" ? 0 : 1;
+                    const lg = horiz ? ctx.createLinearGradient(pad + (out ? hw : 0), 0, pad + (out ? 0 : hw), 0) : ctx.createLinearGradient(0, pad + (out ? hh : 0), 0, pad + (out ? 0 : hh));
+                    lg.addColorStop(0, "rgba(196,148,78,.62)"); lg.addColorStop(0.55, "rgba(196,148,78,.34)"); lg.addColorStop(1, "rgba(196,148,78,0)");
+                    ctx.fillStyle = lg; ctx.fillRect(pad, pad, hw, hh);
+                }
                 ctx.fillStyle = "rgba(240,214,150,.8)";
                 for (const gr of grains) {
                     gr.x = (gr.x + (wind * gr.l * dt) / W0 + 1) % 1; gr.y = (gr.y + ((windy + 140) * gr.l * dt) / H0 + 1) % 1;
-                    ctx.globalAlpha = vis * (0.4 + gr.l * 0.4); ctx.fillRect(gr.x * W0, gr.y * H0, gr.s * 2.2, gr.s * 0.8);
+                    ctx.globalAlpha = vis * (0.4 + gr.l * 0.4); ctx.beginPath(); ctx.ellipse(gr.x * W0, gr.y * H0, gr.s * 2.4, gr.s * 0.7, Math.atan2(windy + 140, wind || 1), 0, 6.283); ctx.fill();
                 }
                 ctx.globalAlpha = 1;
                 if ((acc -= dt) <= 0) {
@@ -12545,12 +12561,15 @@ const Campaign = (() => {
         cannon.style.pointerEvents = "none"; clown.style.pointerEvents = "none"; clown.style.opacity = "0";
         const cx = dir > 0 ? z.left - sz * 1.2 : z.right + sz * 1.2;
         mvPut(cannon, cx, y, sz * 1.5, 0.62, dir > 0 ? -6 : 6, 1); cannon.style.transform += ` scaleX(${dir})`;
-        let t = 0, last = performance.now(), fired = false, hit = mvSet();
+        let t = 0, last = performance.now(), fired = false, hit = mvSet(), took = 0;
+        // the clown's row glows while the cannon winds up, and a counter rides along with it showing the damage
+        const lane = mvSprite("mv-clownlane", "<i></i>"), tally = mvSprite("mv-tally", "<b>0</b>");
+        lane.style.pointerEvents = "none"; tally.style.pointerEvents = "none"; tally.style.opacity = "0"; mvBox(lane, z.left, y - sz * 0.5, z.width, sz);
         const x0 = dir > 0 ? z.left - sz * 0.6 : z.right + sz * 0.6, x1 = dir > 0 ? z.right + sz * 2.2 : z.left - sz * 2.2;
         mvBeep(200, 500, 0.5, 0.05, "sawtooth");
         const step = now => {
             const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
-            if (!mv.layer) { clown.remove(); cannon.remove(); return; }
+            if (!mv.layer) { clown.remove(); cannon.remove(); lane.remove(); tally.remove(); return; }
             if (t < 0.7) { mvPut(cannon, cx, y, sz * 1.5, 0.62, dir > 0 ? -6 : 6, 1 + 0.05 * Math.sin(t * 40)); cannon.style.transform += ` scaleX(${dir})`; requestAnimationFrame(step); return; }
             if (!fired) {
                 fired = true; clown.style.opacity = "1"; mvBeep(70, 30, 0.5, 0.1, "sawtooth"); FX.shake(7, 260);
@@ -12558,16 +12577,16 @@ const Campaign = (() => {
                 FX.ring({ x: dir > 0 ? z.left : z.right, y, color: "#ffb02e", r0: sz * 0.3, r1: sz * 1.6, dur: 0.5, width: 6 });
             }
             const q = Math.min(1, (t - 0.7) / 1.0), x = x0 + (x1 - x0) * q, yy = y - Math.sin(q * Math.PI * 3) * sz * 0.28 * (1 - q * 0.5);
-            mvPut(clown, x, yy, sz * 0.95, 1, (t - 0.7) * 760 * dir, 1);
+            mvPut(clown, x, yy, sz * 0.95, 1, (t - 0.7) * 760 * dir, 1); tally.style.opacity = "1"; mvPut(tally, x, yy - sz * 0.85, sz * 1.2, 0.5, 0, 1);
             if (Math.random() < 0.6) FX.burst({ x, y: yy, n: 1, colors: ["#f4cf64", "#ff6a9a", "#3fa7ff", "#3fc46a"], shape: "rect", speed: [20, 90], gravity: 200, life: [0.4, 0.9], size: [3, 6] });
             for (let c = 0; c < n; c++) {
                 const id = row + "," + c, p = mvCenter([row, c]);
                 if (hit.has(id) || (dir > 0 ? p.x > x : p.x < x)) continue;
                 hit.add(id);
-                if (g.puzzle.solution[row][c] !== "." && libTakeable([row, c])) { const ch = g.letters[row][c]; bossWipe([[row, c, ""]]); mvFling([row, c], ch, dir * (300 + Math.random() * 200), -240, dir * 600, 1, 800); FX.burst({ x: p.x, y: p.y, n: 10, colors: ["#fff3a0", "#ff6a9a", "#3fa7ff"], shape: "star", speed: [60, 260], gravity: 300, life: [0.3, 0.8], size: [3, 7] }); mvBeep(700 - c * 30, 250, 0.1, 0.05, "square"); }
+                if (g.puzzle.solution[row][c] !== "." && libTakeable([row, c])) { const ch = g.letters[row][c]; bossWipe([[row, c, ""]]); took++; tally.firstChild.textContent = "-" + took; U.restart(tally.firstChild, "mv-tally-pop"); mvFling([row, c], ch, dir * (300 + Math.random() * 200), -240, dir * 600, 1, 800); FX.burst({ x: p.x, y: p.y, n: 10, colors: ["#fff3a0", "#ff6a9a", "#3fa7ff"], shape: "star", speed: [60, 260], gravity: 300, life: [0.3, 0.8], size: [3, 7] }); mvBeep(700 - c * 30, 250, 0.1, 0.05, "square"); }
             }
             if (q < 1) requestAnimationFrame(step);
-            else { mvFade(clown, 400); mvFade(cannon, 700); if (done) done(); }
+            else { mvFade(clown, 400); mvFade(cannon, 700); mvFade(lane, 600); floatText(took ? "The clown knocked out " + took + (took === 1 ? " letter" : " letters") : "The clown flew over an empty row", false); mvFade(tally, 1800); if (done) done(); }
         };
         requestAnimationFrame(step);
     }
