@@ -1119,6 +1119,7 @@ const Game = (() => {
             modal.addEventListener("pointerdown", e => { if (e.target === modal) closeResults(); });
         } else modal.classList.add("locked");
         overlay.appendChild(modal);
+        fitRays(card);
         requestAnimationFrame(() => { if (!modal.classList.contains("out")) modal.classList.add("in"); });
         const first = actions.querySelector("button");
         if (first) setTimeout(() => first.focus({ preventScroll: true }), 300);
@@ -1222,6 +1223,16 @@ const Game = (() => {
         if (c.epilogue) card.appendChild(U.el("p", { class: "res-unlock secret", text: "The Cursed Angel Is Beaten. The Everbook Is Safe." }));
     }
 
+    // the spinning rays fill the whole scrollable card, however tall its content is (they used to stop at the visible part)
+    function fitRays(card) {
+        const rays = card.querySelector(".res-rays");
+        if (!rays) return;
+        const fit = () => { rays.style.height = card.scrollHeight + "px"; };
+        fit(); requestAnimationFrame(fit); setTimeout(fit, 700); setTimeout(fit, 1800);
+        if (typeof ResizeObserver === "undefined") return;
+        const ro = new ResizeObserver(() => { if (!card.isConnected) { ro.disconnect(); return; } fit(); });
+        ro.observe(card); for (const c of Array.from(card.children)) ro.observe(c);
+    }
     function closeResults() {
         const m = overlay.querySelector(".results:not(.bx-layer)");           // (an opening box looks after itself)
         if (!m) return;
