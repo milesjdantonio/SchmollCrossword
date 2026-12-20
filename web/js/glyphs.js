@@ -50,6 +50,7 @@ const Glyph = (() => {
         clover: [...[[11, 11], [21, 11], [11, 21], [21, 21]].map(([x, y]) => f(C(x, y, 5.5), "#5fb84a")), line("M16 16L24 29", "#2f7a2a", 2)],
         wave: [f("M3 20C8 12 14 12 16 18C18 24 24 24 29 16V29H3Z", "#3fa0d8"), line("M5 18C8 13 12 13 13 16", "#fff", 2.4)],
         bolt: [f(P([19, 2], [7, 18], [15, 18], [12, 30], [26, 12], [17, 12], [21, 2]), "#ffd23f"), shine(15, 9, 1.4, 2.6)],
+        twinBolt: [f(P([12, 2], [4, 16], [10, 16], [7, 29], [17, 12], [11, 12], [15, 2]), "#ffd23f"), f(P([24, 4], [17, 17], [22, 17], [20, 30], [29, 14], [24, 14], [27, 4]), "#ffe680"), shine(10, 8, 1.2, 2.2)],
         swirl: [line("M16 16C16 14 19 14 19 16.5C19 20 13 20.5 12.5 16C12 11 19 9.5 22 13C25.5 17.5 22 25 15.5 24.5C8 24 5 16.5 8 10.5", "#6b8cff", 3)],
         galaxy: [f(C(16, 16, 13.500), "rgba(30,10,80,.55)", 0),
             ...[["M17 12.500C23.500 12 27 17.500 24.500 23C21.500 28.500 13 29 8.500 24.500", "#8fd8ff"], ["M15 19.500C8.500 20 5 14.500 7.500 9C10.500 3.500 19 3 23.500 7.500", "#f0a8ff"]].flatMap(([d, c]) => [line(d, INK, 5.600), line(d, c, 3)]),
@@ -265,7 +266,7 @@ const Glyph = (() => {
     // ---- every emoji the game used, and its icon ----
     const EMOJI = {
         "✨": "sparkle", "🔥": "flame", "🫧": "bubble", "💨": "wind", "🌬": "wind", "🌰": "acorn", "🥜": "peanut", "🌿": "leaf", "🍃": "leaf", "★": "star", "⭐": "star", "🌟": "star",
-        "☆": "star2", "🌊": "wave", "⚡": "bolt", "🌩": "stormCloud", "🌀": "swirl", "❄": "snowflake", "🌨": "snowCloud", "🌋": "volcano", "🟫": "sq-brown", "🟤": "dot-brown",
+        "☆": "star2", "🌊": "wave", "⚡": "bolt", "🗲": "twinBolt", "🌩": "stormCloud", "🌀": "swirl", "❄": "snowflake", "🌨": "snowCloud", "🌋": "volcano", "🟫": "sq-brown", "🟤": "dot-brown",
         "💧": "drop", "💦": "splash", "〰": "wave", "👻": "ghost", "♨": "steam", "💥": "burst", "💢": "anger", "🔒": "lock", "🔓": "unlock", "🧊": "ice", "🥶": "cold", "☁": "cloud", "🌫": "fog",
         "🌧": "rainCloud", "☀": "sun", "🌅": "sunrise", "📜": "scroll", "📄": "page", "📃": "page", "🗞": "news", "⇄": "swap", "🔀": "shuffle", "🔁": "arrowsCycle", "🔄": "arrowsCycle",
         "🌱": "seedling", "🌾": "wheat", "🍀": "clover", "☘": "clover", "🐚": "shell", "🦪": "oyster", "🐿": "squirrel", "✓": "check", "✔": "check", "✅": "check", "🧱": "brick",
