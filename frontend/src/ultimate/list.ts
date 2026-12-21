@@ -2,7 +2,7 @@
 // of the ultimates in the main script; the rest (entry.ts) is fetched for a fight that can use it.
 
 export type Kind = "avalanche" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
-  "belt" | "eruption" | "magma" | "armada" | "solar" | "stampede" | "deep" | "swallow" | "cavein" | "fork";
+  "belt" | "eruption" | "magma" | "armada" | "solar" | "fortress" | "stampede" | "deep" | "swallow" | "cavein" | "fork";
 
 export interface Entry {
   kind: Kind;
@@ -33,10 +33,9 @@ export const ULTIMATES: Record<string, Entry> = {
     tells: "Squares charge with lightning. Click each one before its fuse runs out, or it strikes that whole word. A finished word grounds one.",
     scene: { wash: "linear-gradient(180deg, rgba(10,12,30,.92), rgba(40,48,90,.7))", bits: ["⚡", "🌧️", "💧"], from: "top", cue: "zap" },
     lines: ["The air hums.", "Count the squares.", "One will always fall."] },
-  sky: { kind: "tornado", name: "Tornado", icon: "🌪️", ready: true, seconds: 15, ink: "#245a52", glow: "#9fe8d0",
-    tells: "A tornado roams your board, lifting letters and dropping some somewhere else. Click it three times to break it up and get its letters back.",
-    scene: { wash: "linear-gradient(180deg, rgba(220,250,240,.9), rgba(120,200,180,.6))", bits: ["🍃", "📄", "🍂"], from: "centre", cue: "rush" },
-    lines: ["The wind turns.", "It lifts. It keeps.", "Catch it if you can."] },
+  sky: { kind: "fortress", name: "Sky Fortress", icon: "🛩️", ready: true, seconds: 28, ink: "#1d3b4a", glow: "#8fd8ff",
+    tells: "A giant airship slides over your board. Its four cannons mark squares and shell them, leaving craters you can't type in, and its drones strafe your rows with red lasers. Click a cannon's breech twice to jam it (a finished word jams the next to fire) and a drone once to shoot it down. Then the main gun charges for a 5 by 5 blast: click its crystal five times to crack it, though a thin beam still gets through.",
+    lines: ["Ports open.", "Every gun on the board.", "Hold your fire? Never."] },
   desert: { kind: "sandglass", name: "Sandglass", icon: "⏳", ready: true, seconds: 18, ink: "#6b4410", glow: "#ffcf6b",
     tells: "Hieroglyphs cover every letter you haven't solved, and a sandglass drains: when it empties a row goes under the sand. Each finished word flips it.",
     scene: { wash: "linear-gradient(0deg, rgba(231,189,106,.95), rgba(210,159,69,.65) 60%, transparent)", bits: ["⏳", "🏺", "𓂀"], from: "bottom", cue: "low" },

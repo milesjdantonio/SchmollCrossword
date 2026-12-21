@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { AIR, AVALANCHE, BELT, CAVEIN, CHARGE, CRASH, DIGEST, EFFECTS, ARMADA, SOLAR, MAGMA, MIRRORS, REVEAL, SAND, STAMPEDE, STAMP, TWISTER, UNWRITE, WINDOWS, type Effect } from "./effects";
+import { AIR, AVALANCHE, BELT, CAVEIN, CHARGE, CRASH, DIGEST, EFFECTS, ARMADA, SOLAR, FORT, MAGMA, MIRRORS, REVEAL, SAND, STAMPEDE, STAMP, TWISTER, UNWRITE, WINDOWS, type Effect } from "./effects";
 import { type Host, key, type Square, type Word } from "./host";
 import { possible, ultimateOf, ULTIMATES } from "./list";
 import { LONGEST, createRun, LINES, TIMES, TORN_COST, type View } from "./run";
@@ -82,6 +82,9 @@ function trial(world: string, entry = ULTIMATES[world]!) {
 
 // Event Horizon is no longer the Void's page, but its rules are kept
 const horizonEntry = () => ({ ...ULTIMATES.space!, kind: "horizon" as const, seconds: 18 });
+
+// The Tornado is no longer Sir Squall's page, but its rules are kept
+const tornadoEntry = () => ({ ...ULTIMATES.sky!, kind: "tornado" as const, seconds: 15 });
 
 // Rising Lava is no longer the Magma Wyrm's page, but its rules are kept
 const lavaEntry = () => ({ ...ULTIMATES.volcano!, kind: "magma" as const, seconds: 15 });
@@ -255,6 +258,57 @@ describe("the ultimates still to be drawn", () => {
     expect(weak).toContain("jupiter");
   });
 
+  it("The Sky Fortress: shells make craters, drones burn rows, and jamming and shooting down still leaves a cost", () => {
+    const lost = (fight: boolean) => {
+      const r = trial("sky");
+      SOLUTION.forEach((row, a) => [...row].forEach((ch, b) => { if (ch !== ".") r.letters[a]![b] = ch; }));
+      const full = r.letters.flat().filter(Boolean).length;
+      r.toLand();
+      const effect = r.effect(), seen = new Set<string>();
+      for (let t = 0; t < effect.lasts! + 2; t += 0.1) {
+        if (fight) {
+          for (const c of effect.fortress!().cannons) for (let i = 0; i < 2; i++) effect.click!(c.id);
+          for (const d of effect.fortress!().drones) effect.click!(d.id);
+          for (let i = 0; i < FORT.gunHits; i++) effect.click!("gun");
+        }
+        r.pass(0.1);
+        for (const m of effect.marks()) if (m.cells.length) seen.add(m.kind);
+      }
+      expect(r.run.state).not.toBe("active");
+      return { gone: full - r.letters.flat().filter(Boolean).length, seen };
+    };
+    const ignored = lost(false), fought = lost(true);
+    expect(ignored.gone).toBeGreaterThan(SOLUTION.join("").replace(/\./g, "").length * 0.4);
+    // countered perfectly the cannons are jammed and the crystal cracked, yet the thin beam and the first strafe get through
+    expect(fought.gone).toBeGreaterThan(0);
+    expect(fought.gone).toBeLessThan(ignored.gone);
+    for (const kind of ["crater", "burn"]) expect([...ignored.seen], kind).toContain(kind);
+  });
+
+  it("The Sky Fortress: a crater stops typing for a while then lets go, and a jammed cannon's shell misfires small", () => {
+    const r = trial("sky");
+    r.toLand();
+    const effect = r.effect();
+    r.pass(FORT.omen + FORT.tele + 0.3);
+    const first = effect.fortress!().shots[0]!;
+    expect(first.done).toBe(true);
+    expect(first.dud).toBe(false);
+    const crater = effect.marks().find(m => m.kind === "crater")!.cells;
+    expect(crater.length).toBeGreaterThan(0);
+    expect(effect.blocks(crater[0]![0], crater[0]![1])).toBe(true);
+    r.pass(FORT.stay + 1);
+    // (a square a later shell hit again would be blocked afresh)
+    const later = effect.fortress!().shots.slice(1).flatMap(x => x.cells.map(([a, b]) => key(a, b)));
+    const once = first.cells.find(([a, b]) => !later.includes(key(a, b)));
+    if (once) expect(effect.blocks(once[0], once[1])).toBe(false);
+    // jam the next cannon as it aims
+    const aiming = effect.fortress!().shots.find(x => !x.done);
+    expect(aiming).toBeTruthy();
+    effect.click!(`c${aiming!.cannon}`); effect.click!(`c${aiming!.cannon}`);
+    expect(aiming!.dud).toBe(true);
+    expect(aiming!.cells.length).toBeLessThanOrEqual(5);
+  });
+
   it("Noise and Overdue: keys fill the meter and a shriek clears loose letters; the hand takes a finished word", () => {
     const r = trial("library");
     r.toLand();
@@ -347,7 +401,7 @@ describe("the ultimates still to be drawn", () => {
   });
 
   it("Tornado: it lifts letters and three clicks break it up, returning what it holds", () => {
-    const r = trial("sky");
+    const r = trial("sky", tornadoEntry());
     for (const row of r.letters) row.fill("Q");
     r.toLand();
     r.pass(TWISTER.every * 8);

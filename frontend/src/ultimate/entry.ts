@@ -3,6 +3,7 @@
 // window.UltimateKit is how the campaign starts one.
 import { ARMADA_CSS } from "./armada-view";
 import { SOLAR_CSS } from "./solar-view";
+import { FORTRESS_CSS } from "./fortress-view";
 import { type Host } from "./host";
 import { type Layer, noLayer } from "./layer-api";
 import { ultimateOf } from "./list";
@@ -32,7 +33,7 @@ function ready() {
   if (asked) return;
   asked = true;
   const style = document.head.appendChild(document.createElement("style"));
-  style.textContent = CSS + ARMADA_CSS + SOLAR_CSS;
+  style.textContent = CSS + ARMADA_CSS + SOLAR_CSS + FORTRESS_CSS;
 }
 
 export const UltimateKit = {

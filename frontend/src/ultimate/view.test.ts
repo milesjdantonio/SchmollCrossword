@@ -74,12 +74,12 @@ describe("on screen", () => {
   }
 
   // what each leaves on the page while it runs, and nothing of it afterwards
-  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv, .av, .sv"))
+  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv, .av, .sv, .fv"))
     + [...document.querySelectorAll<HTMLElement>(".cell")].filter(c => c.style.translate).length;
   const signs: Record<string, () => number> = {
     snow: () => all(".ult-pop-drift"),
     rain: () => all(".ult-bolt"),
-    sky: () => all(".ult-pop-twister"),
+    sky: () => all(".fv"),
     desert: () => all(".ult-gauge"),
     carnival: () => all(".ult-moving") && all('[class*="ult-flag"]'),
     arcade: () => all(".ult-pop-key"),
@@ -123,6 +123,20 @@ describe("on screen", () => {
       expect(all(".av.gone")).toBe(1);
       vi.advanceTimersByTime(4000);
       expect(all(".av, .ult-stage")).toBe(0);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("the Sky Fortress fades away slowly when it ends, and is gone after", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    try {
+      const f = fight("sky");
+      f.run.fillNow();
+      f.pass(TIMES.call + TIMES.writing + 3.5);
+      expect(all(".fv")).toBe(1);
+      f.pass(ultimateOf("sky")!.seconds + 6);
+      expect(all(".fv.gone")).toBe(1);
+      vi.advanceTimersByTime(4000);
+      expect(all(".fv, .ult-stage")).toBe(0);
     } finally { vi.useRealTimers(); }
   });
 

@@ -53,6 +53,8 @@ export interface Effect {
   armada?(): Armada;
   /** The solar system the Void holds and throws, for drawing. */
   solar?(): Solar;
+  /** Sir Squall's sky fortress: its cannons, drones and main gun, for drawing. */
+  fortress?(): Fortress;
   /** The screen is a touch screen: there is no cursor to draw, so the effect plays by touch rules instead. */
   touch?(on: boolean): void;
   /** A level of its own, drawn as a bar (noise, heat, air). */
@@ -1395,7 +1397,188 @@ function solar({ host, random, happened, strength, level = 0 }: Setup): Effect {
   };
 }
 
+// ---- Sir Squall: a sky fortress hangs over the board; its cannons shell it, its drones strafe it, its main gun fires ----
+export const FORT = {
+  seconds: 28, omen: 3, stagger: 0.9, tele: 2, cycle: 4.2, jam: 2, stay: 8,
+  droneFirst: 5.2, droneGap: 2.3, pass: 2.6, droneWarn: 0.9,
+  gunFrom: 17.4, gunFire: 22.4, gunHits: 5, beam: 1.3, leave: 24.2,
+};
+export interface Shot { id: string; cannon: number; at: number; land: number; r: number; c: number; cells: Square[]; dud: boolean; done: boolean }
+export interface Cannon { id: string; i: number; hp: number; jammed: boolean; jammedAt: number }
+export interface Drone { id: string; row: number; dir: 1 | -1; start: number; hp: number; down: boolean; downAt: number; done: number }
+export interface Fortress {
+  t: number;
+  size: number;
+  rounds: number;
+  cannons: Cannon[];
+  shots: Shot[];
+  drones: Drone[];
+  gun: { hp: number; down: boolean; downAt: number; r: number; c: number; cells: Square[]; fired: boolean; firedAt: number };
+  craters: Square[];
+  burns: Square[];
+}
+
+function fortress({ host, random, happened, strength, level = 0 }: Setup): Effect {
+  const size = host.size, half = size >= 7 ? 2 : 1;
+  const rounds = strength > 0.85 ? 3 : 2;
+  const nDrones = Math.min(5, Math.max(2, Math.round(4 * strength) + (level > 0 ? 1 : 0)));
+  const cannons: Cannon[] = [0, 1, 2, 3].map(i => ({ id: "c" + i, i, hp: FORT.jam, jammed: false, jammedAt: 0 }));
+  const shots: Shot[] = [], drones: Drone[] = [];
+  const craters = new Map<string, number>(), burns = new Set<string>();
+  const aimed: Square[] = [];                                   // what earlier shells were aimed at, so the next goes elsewhere
+  const gun: Fortress["gun"] = { hp: FORT.gunHits, down: false, downAt: 0, r: Math.floor(size / 2), c: Math.floor(size / 2), cells: [], fired: false, firedAt: 0 };
+  const plan: { cannon: number; at: number }[] = [];
+  for (let r = 0; r < rounds; r++) for (let i = 0; i < 4; i++) plan.push({ cannon: i, at: FORT.omen + i * FORT.stagger + r * FORT.cycle });
+  plan.sort((a, b) => a.at - b.at);
+  const droneAt = (i: number) => FORT.droneFirst + i * FORT.droneGap;
+  let t = 0, nextShot = 0, nextDrone = 0, set = false;
+
+  const open = (cells: Square[]) => cells.filter(([r, c]) => r >= 0 && c >= 0 && r < size && c < size && host.solution()[r]![c] !== ".");
+  const box = (r: number, c: number, h: number): Square[] => {
+    const out: Square[] = [];
+    for (let a = r - h; a <= r + h; a++) for (let b = c - h; b <= c + h; b++) out.push([a, b]);
+    return open(out);
+  };
+  const worth = (cells: Square[]) => {
+    const letters = host.letters();
+    return cells.reduce((sum, [r, c]) => sum + (letters[r]![c] && !host.locked(r, c) ? 1 : 0) - (aimed.some(([a, b]) => a === r && b === c) ? 0.8 : 0), 0);
+  };
+  const best = (h: number, lo: number, hi: number) => {
+    let top = { score: -1e9, r: lo, c: lo };
+    for (let r = lo; r <= hi; r++) for (let c = lo; c <= hi; c++) {
+      const score = worth(box(r, c, h)) + random() * 0.6;
+      if (score > top.score) top = { score, r, c };
+    }
+    return top;
+  };
+
+  /** Takes the letters off these squares; `crater` also stops typing there for a while. */
+  function blast(cells: Square[], crater: boolean) {
+    const real = open(cells), letters = host.letters();
+    real.filter(([r, c]) => !host.locked(r, c)).forEach(([r, c]) => {
+      if (crater) craters.set(key(r, c), t + FORT.stay); else burns.add(key(r, c));
+    });
+    const gone = real.filter(([r, c]) => !!letters[r]![c] && !host.locked(r, c));
+    if (!gone.length) return;
+    host.set(gone.map(([r, c]) => [r, c, ""]));
+    happened({ type: "took", cells: gone });
+  }
+  // a jammed shell only glances off: the square it was aimed at and the one beside it
+  const plus = (r: number, c: number): Square[] => open([[r, c], [r, c + (c + 1 < size ? 1 : -1)]]);
+
+  function jam(cn: Cannon) {
+    if (cn.jammed) return;
+    cn.jammed = true;
+    cn.jammedAt = t;
+    // a shell already on its way misfires: only a small burst
+    shots.filter(x => x.cannon === cn.i && !x.done).forEach(x => { x.dud = true; x.cells = plus(x.r, x.c); });
+    happened({ type: "broke", cells: [] });
+  }
+  const lastEnd = (cn: Cannon) => Math.max(...plan.filter(p => p.cannon === cn.i).map(p => p.at)) + FORT.tele;
+
+  function hitIt(id: string) {
+    const cn = cannons.find(x => x.id === id);
+    if (cn) {
+      if (cn.jammed || t < FORT.omen - 0.2 || t >= lastEnd(cn)) return;
+      if (--cn.hp <= 0) jam(cn);
+      return;
+    }
+    if (id === "gun") {
+      if (gun.down || t < FORT.gunFrom || t >= FORT.gunFire) return;
+      if (--gun.hp <= 0) { gun.down = true; gun.downAt = t; happened({ type: "broke", cells: [] }); }
+      return;
+    }
+    const d = drones.find(x => x.id === id);
+    if (d && !d.down && d.row >= 0 && t >= d.start - 0.4 && t <= d.start + FORT.pass) {
+      d.down = true;
+      d.downAt = t;
+      happened({ type: "broke", cells: [] });
+    }
+  }
+
+  return {
+    lasts: FORT.seconds,
+    start() { host.say("Open the ports. Fire at will."); },
+    why: "A crater is smoking on that square.",
+    step(dt) {
+      t += dt;
+      // cannons take aim: the squares they will hit are marked two seconds ahead
+      while (nextShot < plan.length && t >= plan[nextShot]!.at) {
+        const { cannon, at } = plan[nextShot++]!, cn = cannons[cannon]!;
+        if (cn.jammed) continue;
+        const top = best(1, 0, size - 1), cells = box(top.r, top.c, 1);
+        cells.forEach(s => aimed.push(s));
+        shots.push({ id: `s${shots.length}`, cannon, at, land: at + FORT.tele, r: top.r, c: top.c, cells, dud: false, done: false });
+      }
+      for (const sh of shots) {
+        if (sh.done || t < sh.land) continue;
+        sh.done = true;
+        blast(sh.cells, !sh.dud);
+      }
+      // drones drop from the hull and each strafes the fullest row nobody has yet
+      while (nextDrone < nDrones && t >= droneAt(nextDrone) - FORT.droneWarn) {
+        const used = new Set(drones.map(d => d.row)), letters = host.letters();
+        const rows = [...Array(size).keys()].filter(r => !used.has(r)).sort((a, b) => {
+          const load = (r: number) => letters[r]!.filter((ch, c) => ch && host.solution()[r]![c] !== ".").length + random() * 0.5;
+          return load(b) - load(a);
+        });
+        drones.push({ id: "d" + nextDrone, row: rows[0] ?? 0, dir: nextDrone % 2 ? -1 : 1, start: droneAt(nextDrone), hp: 1, down: false, downAt: 0, done: -1 });
+        nextDrone++;
+      }
+      for (const d of drones) {
+        if (d.down || t < d.start) continue;
+        const reach = Math.min(size - 1, Math.floor(((t - d.start) / FORT.pass) * (size + 2) - 0.6));
+        while (d.done < reach) {
+          d.done++;
+          blast([[d.row, d.dir === 1 ? d.done : size - 1 - d.done]], false);
+        }
+      }
+      // the main gun aims at the fullest 5 by 5 (or 3 by 3)
+      if (!set && t >= FORT.gunFrom) {
+        set = true;
+        const top = best(half, half, size - 1 - half);
+        gun.r = top.r;
+        gun.c = top.c;
+        gun.cells = box(top.r, top.c, half);
+      }
+      if (set && !gun.fired && t >= FORT.gunFire) {
+        gun.fired = true;
+        gun.firedAt = t;
+        // a broken crystal still lets a thin beam through
+        if (gun.down) blast(gun.cells.filter(([, c]) => c === gun.c), false);
+        else blast(gun.cells, true);
+      }
+    },
+    // a finished word jams the cannon that is aiming next, or shoots down a drone, or cracks the crystal
+    word() {
+      const aim = shots.filter(x => !x.done && !x.dud).sort((a, b) => a.land - b.land)[0];
+      if (aim) { const cn = cannons[aim.cannon]!; cn.hp = 0; return jam(cn); }
+      const drone = drones.find(d => !d.down && t >= d.start - 0.4 && t <= d.start + FORT.pass);
+      if (drone) return hitIt(drone.id);
+      hitIt("gun");
+    },
+    click: hitIt,
+    blocks: (r, c) => (craters.get(key(r, c)) ?? 0) > t,
+    speed: () => 1.2,
+    over: () => false,
+    marks: () => [
+      { kind: "crater", cells: [...craters].filter(([, until]) => until > t).map(([k]) => squareOf(k)) },
+      { kind: "burn", cells: [...burns].map(squareOf) },
+    ],
+    chip: () => (t < FORT.omen ? "\u{1F6E9}\uFE0F Airship Overhead"
+      : t < FORT.gunFrom ? "\u{1F6E9}\uFE0F Jam the Cannons"
+      : t < FORT.gunFire ? (gun.down ? "\u{1F6E9}\uFE0F Crystal Cracked" : "\u{1F6E9}\uFE0F Break the Crystal")
+      : t < FORT.leave ? "\u{1F6E9}\uFE0F The Main Gun" : "\u{1F6E9}\uFE0F Clearing"),
+    left: () => Math.max(0, 1 - t / FORT.seconds),
+    fortress: () => ({
+      t, size, rounds, cannons, shots, drones, gun,
+      craters: [...craters].filter(([, until]) => until > t).map(([k]) => squareOf(k)),
+      burns: [...burns].map(squareOf),
+    }),
+  };
+}
+
 export const EFFECTS: Partial<Record<Kind, (setup: Setup) => Effect>> = {
-  avalanche, thunder, tornado, sandglass, bigtop, crash, overdue, belt, eruption, magma, armada, solar, stampede, deep, swallow, cavein,
+  avalanche, thunder, tornado, sandglass, bigtop, crash, overdue, belt, eruption, magma, armada, solar, fortress, stampede, deep, swallow, cavein,
   fork, horizon, revelation,
 };
