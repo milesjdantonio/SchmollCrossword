@@ -23,7 +23,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/atlas.js": { port: "src/art/atlas.ts", made: "e971655eaf3f590d" },
   "js/journey.js": { port: "src/art/journey.ts", made: "f5e1ef3939eda920" },
   "js/campaign.js": { port: "src/campaign/campaign.ts", made: "8221634eba43a537" },
-  "js/game.js": { port: "src/game/game.ts", made: "3f3c66a2f031c445" },
+  "js/game.js": { port: "src/game/game.ts", made: "5d6d806c25f04f7d" },
   "js/app.js": { port: "src/app/app.ts", made: "78747473314a7b7d" },
   "js/fx.js": { port: "src/effects/fx.ts", made: "c4f73db23d513de0" },
   "js/anim.js": { port: "src/effects/anim.ts", made: "55637c8443167f93" },
@@ -81,7 +81,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/atlas-paint.js": { port: "src/plain/atlas-paint.ts", made: "634db55b3426fb5c" },
   "js/isle-paint.js": { port: "src/plain/isle-paint.ts", made: "608a61ebc3438f2b" },
   "js/hero.js": { port: "src/features/hero/hero.ts", made: "8d27a0c9aad127ea" },
-  "js/howto.js": { port: "src/features/howto/howto.ts", made: "0ebd1b166881e565" },
+  "js/howto.js": { port: "src/features/howto/howto.ts", made: "0221408dadadfa43" },
   "js/story.js": { port: "src/features/story/story.ts", made: "7c8dddb5c788a08e" },
 };
 

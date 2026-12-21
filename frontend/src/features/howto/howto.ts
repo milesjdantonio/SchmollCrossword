@@ -465,6 +465,47 @@ export const howto = (() => {
             }
         },
         {
+            title: "Smart Typing", len: 19600, text: "Smart Typing guesses which way you're about to type, from the letters already on the board, so you rarely have to switch. Click the square again, or press Space, to turn it your way. You can turn it off in Settings under Accessibility.",
+            async demo(s) {
+                const b = s.board({ x: 40, y: 62 });
+                s.clueBar(b, { x: 40, y: 12, w: 242 });
+                s.clueList(b, { x: 318, y: 12, w: 290 });
+                b.fill([b.entry("across", 9)]);
+                b.select(1, 0, "across");
+                s.cursor.show(470, 330);
+                await s.wait(500);
+                s.sub("The bottom row is already in");
+                s.pop(b.cell(4, 2), "ht-flash");
+                await s.wait(1400);
+                s.sub("Click a square just above it");
+                await s.cursor.click(b.cell(3, 2));
+                b.select(3, 2, "down");
+                await s.wait(600);
+                s.sub("The letter below points down, so it turns down for you");
+                s.pop(b.cell(4, 2), "ht-flash");
+                await s.wait(2600);
+                s.sub("The square where an answer starts points to that answer");
+                await s.cursor.click(b.cell(2, 0));
+                b.select(2, 0, "across");
+                s.pop(b.cell(2, 0), "ht-flash");
+                await s.wait(2400);
+                s.sub("So you can just start typing");
+                await b.typeWord(b.entry("across", 7), { ms: 150 });
+                await s.wait(500);
+                s.sub("Finish a word and it moves to a crossing word that's furthest along");
+                b.select(1, 4, "down");
+                s.pop(b.cell(1, 4), "ht-flash");
+                await s.wait(2800);
+                s.sub("Wrong guess? Click the square again, or press Space");
+                await s.cursor.click(b.cell(1, 4));
+                b.select(1, 4, "across");
+                await s.wait(2200);
+                await s.key("Space");
+                b.select(1, 4, "down");
+                await s.wait(1800);
+            }
+        },
+        {
             title: "On a Phone", len: 15500, text: "Use the keyboard under the board. ⇄ switches between Across and Down, and the arrows beside the clue step through the clues.",
             async demo(s) {
                 s.subSide(true);
