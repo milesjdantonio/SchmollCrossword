@@ -4899,16 +4899,16 @@ export function startCampaign() {
                 break;
             }
             case "sandball": mvSandBall(f, armor); break;                          // Sand Ball: it wasn't broken in time
-            case "pinecones": {                                                  // Pinecone Barrage: 4 letters in different words knocked out, the squares prickly
-                const safe = safeCells(), used = new Set<any>(), picks = [];
+            case "pinecones": {                                                  // Pinecone Barrage: the squares glow, then the boss lobs a cone at each (see pineBarrage)
+                const safe = safeCells(), used = new Set<any>(), picks: any[] = [];
                 for (const [r, c] of shuffle(filled().filter(([r, c]) => !safe.has(r + "," + c)))) {
                     const e = wordsOf().find(w => Game.cellsOf(w).some(([r2, c2]) => r2 === r && c2 === c)), k = e ? e.direction + e.number : r + "," + c;
                     if (used.has(k)) continue;
                     used.add(k); picks.push([r, c]);
-                    if (picks.length >= (armor ? 2 : 4)) break;
+                    if (picks.length >= (armor ? 2 : big ? 5 : 4)) break;
                 }
-                Game.setLetters(picks.map(([r, c]) => [r, c, ""]));
-                f.prickly = ids(picks); f.me.pinecones = dur;
+                f.me.pinecones = dur;
+                pineBarrage(f, picks);
                 break;
             }
             case "hoardcount": bossGain(Math.min(armor ? 3 : 6, wordsOf().filter(w => Game.cellsOf(w).some(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c])).length)); break;   // Hoard Count
@@ -7087,6 +7087,33 @@ export function startCampaign() {
             applyMe(); drawFight();
         }
     }
+    // Pinecone Barrage: each square about to be hit glows and ticks, then the boss lobs one cone at a time (a whistle,
+    // an arc over the board), and every hit knocks its letter out in a shower of scales and leaves the square prickly
+    function pineBarrage(f: any, picks: any[][]) {
+        const face = document.querySelector(".rb-boss-face"), from = face ? U.center(face) : { x: window.innerWidth / 2, y: -40 };
+        const cells = picks.map(([r, c]: any) => Game.cellEl(r, c));
+        cells.forEach(el => el && el.classList.add("pine-omen"));
+        Sound.tone({ f: 300, f2: 900, d: 1.1, v: 0.05, type: "sine", boss: true });
+        picks.forEach(([r, c]: any, i: number) => {
+            setTimeout(() => {
+                const el = cells[i];
+                if (!el) return;
+                if (fight !== f || f.over) { el.classList.remove("pine-omen"); return; }
+                Sound.tone({ f: 1500, f2: 420, d: 0.4, v: 0.05, type: "sine", boss: true });
+                Powers.fly(from, U.center(el), "🌰", "arc", 480, "#a0652c").then(() => {
+                    el.classList.remove("pine-omen");
+                    if (fight !== f || f.over) return;
+                    bossWipe([[r, c, ""]]);
+                    f.prickly = f.prickly || new Set<string>();
+                    f.prickly.add(r + "," + c);
+                    Powers.aura(el, ["🌰", "🍂"], "pop", 10, 700, "#a0652c");
+                    FX.shake(4, 200);
+                    Sound.tone({ f: 120, f2: 55, d: 0.3, v: 0.1, type: "sine", boss: true });
+                    applyMe(); drawFight();
+                });
+            }, 620 + i * 260);
+        });
+    }
     function libBlast(s, f) {
         const el = s.el;
         if (lib.f !== f || !f || !fightOn() || !el.isConnected) { el.remove(); return; }
@@ -7608,7 +7635,7 @@ export function startCampaign() {
         if (fight) fight.rays = null;
         if (board) board.classList.remove("fx-smudge", "fx-frozen");
         flareEl.classList.remove("on");
-        document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "cracked", "wyrmling", "buried", "crusted", "slagged", "anchored", "stormed", "sinking", "fusing", "snowed", "lava-col", "prickly", "barnacled", "sunk", "sanded", "under-rock", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong", "x-target", "scan-safe", "reel-held", "frag-home"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
+        document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "cracked", "wyrmling", "buried", "crusted", "slagged", "anchored", "stormed", "sinking", "fusing", "snowed", "lava-col", "prickly", "pine-omen", "barnacled", "sunk", "sanded", "under-rock", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong", "x-target", "scan-safe", "reel-held", "frag-home"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
         document.querySelectorAll("#board .mask-ltr").forEach(n => n.remove());
         if (savedClues) {
             document.querySelectorAll(".clues .clue-text").forEach((n, i) => { if (savedClues[i] != null) n.textContent = savedClues[i]; });

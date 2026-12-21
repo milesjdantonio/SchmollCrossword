@@ -1828,6 +1828,12 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 /* Pinecone Barrage: prickly squares you can't type in for a while */
 :is(#board .cell, #clue-bar .cb-slot).prickly::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
     background: var(--g-pine) 85% 15% / 34% no-repeat, repeating-conic-gradient(from 0deg, rgba(90, 60, 20, .28) 0 10deg, transparent 10deg 30deg); border-radius: inherit; }
+/* Pinecone Barrage: the square a cone is about to hit glows amber and ticks, with a ring closing in on it */
+:is(#board .cell).pine-omen { z-index: 4; box-shadow: inset 0 0 0 3px #e0a050, 0 0 16px 4px rgba(224, 160, 80, .75); animation: pine-omen 1.1s ease-in forwards; }
+:is(#board .cell).pine-omen::after { content: ""; position: absolute; inset: -30%; z-index: 5; pointer-events: none; border-radius: 50%; border: 3px solid rgba(255, 190, 90, .95);
+    box-shadow: 0 0 12px rgba(255, 170, 60, .8); animation: pine-ring .85s ease-in forwards; }
+@keyframes pine-omen { 0% { background-color: rgba(224, 160, 80, 0); } 55% { background-color: rgba(224, 160, 80, .35); } 100% { background-color: rgba(224, 120, 50, .6); } }
+@keyframes pine-ring { 0% { transform: scale(2); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(.55); opacity: .9; } }
 /* Barnacles: a crust you knock off with two clicks */
 :is(#board .cell, #clue-bar .cb-slot).barnacled { box-shadow: inset 0 0 0 3px #8a9aa8; }
 :is(#board .cell, #clue-bar .cb-slot).barnacled::before { content: ""; position: absolute; right: 6%; bottom: 6%; width: 38%; height: 38%; z-index: 3; pointer-events: none; border-radius: 50% 50% 40% 40%;
