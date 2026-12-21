@@ -31,7 +31,7 @@ function dragonArt(elder: boolean) {
     + `</svg>`;
 }
 // what you click: four gold claw brackets closing on the head, so the dragon itself stays in view
-const MARK = `<svg viewBox="-30 -30 60 60" aria-hidden="true">` + [0, 90, 180, 270].map(a => `<g transform="rotate(${a})"><path d="M-22 -9 L-22 -22 L-9 -22" fill="none" stroke="#2b2233" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 -9 L-22 -22 L-9 -22" fill="none" stroke="#ffd23f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>`).join("") + `</svg>`;
+export const MARK = `<svg viewBox="-30 -30 60 60" aria-hidden="true">` + [0, 90, 180, 270].map(a => `<g transform="rotate(${a})"><path d="M-22 -9 L-22 -22 L-9 -22" fill="none" stroke="#2b2233" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 -9 L-22 -22 L-9 -22" fill="none" stroke="#ffd23f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>`).join("") + `</svg>`;
 
 export const ARMADA_CSS = `
 .av{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden;transition:opacity 1.4s ease}
@@ -283,6 +283,7 @@ export function createArmadaView(host: Host, still: boolean, click: (id: string)
     dragons.forEach((d, i) => {
       const b = body(d.id, ARMADA.hits);
       if (t < ARMADA.omen) {
+        if (d.id[0] !== "d") { b.shadow.style.opacity = "0"; return; }
         // the omen: only their shadows, sweeping over the board one after another
         const k = (t - i * 0.28) / 1.7, side = i % 2 ? 1 : -1;
         b.el.style.opacity = "0";

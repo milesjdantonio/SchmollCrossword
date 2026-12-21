@@ -74,7 +74,7 @@ describe("on screen", () => {
   }
 
   // what each leaves on the page while it runs, and nothing of it afterwards
-  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv, .av"))
+  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv, .av, .sv"))
     + [...document.querySelectorAll<HTMLElement>(".cell")].filter(c => c.style.translate).length;
   const signs: Record<string, () => number> = {
     snow: () => all(".ult-pop-drift"),
@@ -86,6 +86,7 @@ describe("on screen", () => {
     library: () => all(".ult-gauge"),
     robot: () => all(".ult-belt"),
     volcano: () => all(".av"),
+    space: () => all(".sv"),
     hollow: () => all(".ult-pop-runner"),
     atlantis: () => all(".ult-gauge"),
     rift: () => all(".ult-swallowed"),
@@ -122,6 +123,20 @@ describe("on screen", () => {
       expect(all(".av.gone")).toBe(1);
       vi.advanceTimersByTime(4000);
       expect(all(".av, .ult-stage")).toBe(0);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("the Solar System fades away slowly when it ends, and is gone after", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    try {
+      const f = fight("space");
+      f.run.fillNow();
+      f.pass(TIMES.call + TIMES.writing + 3.5);
+      expect(all(".sv")).toBe(1);
+      f.pass(ultimateOf("space")!.seconds + 6);
+      expect(all(".sv.gone")).toBe(1);
+      vi.advanceTimersByTime(4000);
+      expect(all(".sv, .ult-stage")).toBe(0);
     } finally { vi.useRealTimers(); }
   });
 

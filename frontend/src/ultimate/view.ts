@@ -8,6 +8,7 @@ import { type Layer, noLayer, type PagePose } from "./layer-api";
 import { createPointer } from "./pointer";
 import { createStage } from "./stage";
 import { createArmadaView } from "./armada-view";
+import { createSolarView } from "./solar-view";
 import { createMagmaView } from "./magma-view";
 import type { Entry } from "./list";
 import { LINES, type View } from "./run";
@@ -80,7 +81,8 @@ export function createView(screen: Screen): View {
   let lava: ReturnType<typeof createMagmaView> | null = null;
   let draining: ReturnType<typeof createMagmaView> | null = null;
   let armada: ReturnType<typeof createArmadaView> | null = null;
-  let leaving: ReturnType<typeof createArmadaView> | null = null;
+  let solar: ReturnType<typeof createSolarView> | null = null;
+  let leaving: { drain(): void; stop(): void } | null = null;
 
   const write = (node: HTMLElement, text: string) => { if (node.textContent !== text) node.textContent = text; };
 
@@ -365,8 +367,9 @@ export function createView(screen: Screen): View {
     stage.stop(soft);
     if (!soft) draining?.stop();
     if (!soft) leaving?.stop();
-    if (soft) { lava?.drain(); draining = lava; armada?.drain(); leaving = armada ?? leaving; } else { lava?.stop(); armada?.stop(); }
+    if (soft) { lava?.drain(); draining = lava; armada?.drain(); solar?.drain(); leaving = armada ?? solar ?? leaving; } else { lava?.stop(); armada?.stop(); solar?.stop(); }
     armada = null;
+    solar = null;
     lava = null;
     showing = null;
     layer.sweeper(0, 0, 0, 0, false);
@@ -425,7 +428,7 @@ export function createView(screen: Screen): View {
           tl.to(pose, { curl: 0.6, turn: 0.03, scale: to.scale * 1.06, duration: 6.5, ease: "power2.in" }, 2.3);
         }
       });
-      if (entry.kind !== "magma" && entry.kind !== "armada") scene(still);
+      if (entry.kind !== "magma" && entry.kind !== "armada" && entry.kind !== "solar") scene(still);
       if (tome) whirling = 2;
       screen.tone(220, 110, 0.7, "sawtooth", 0, 0.1);
       screen.tone(440, 880, 0.6, "triangle", 0.25, 0.07);
@@ -466,6 +469,7 @@ export function createView(screen: Screen): View {
       const still = screen.still();
       if (entry.kind === "magma") lava = createMagmaView(host, still, screen.look?.());
       if (entry.kind === "armada") armada = createArmadaView(host, still, id => effect.click?.(id), screen.tone);
+      if (entry.kind === "solar") solar = createSolarView(host, still, id => effect.click?.(id), screen.tone, screen.shake);
       layer.burst();
       // each time it comes harder, it lands harder: more of a burst, a deeper sound, a shake
       for (let i = 0; i < harder && !still; i++) layer.burst();
@@ -501,6 +505,7 @@ export function createView(screen: Screen): View {
       stage.tick(effect);
       lava?.tick(effect);
       armada?.tick(effect);
+      solar?.tick(effect);
       if (tome) clasps(effect.left());
     },
 

@@ -2,6 +2,7 @@
 // and their styles. The drawing layer (PixiJS) is a script of its own, fetched once a page is nearly ready.
 // window.UltimateKit is how the campaign starts one.
 import { ARMADA_CSS } from "./armada-view";
+import { SOLAR_CSS } from "./solar-view";
 import { type Host } from "./host";
 import { type Layer, noLayer } from "./layer-api";
 import { ultimateOf } from "./list";
@@ -31,7 +32,7 @@ function ready() {
   if (asked) return;
   asked = true;
   const style = document.head.appendChild(document.createElement("style"));
-  style.textContent = CSS + ARMADA_CSS;
+  style.textContent = CSS + ARMADA_CSS + SOLAR_CSS;
 }
 
 export const UltimateKit = {

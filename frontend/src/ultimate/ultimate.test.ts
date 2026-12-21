@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { AIR, AVALANCHE, BELT, CAVEIN, CHARGE, CRASH, DIGEST, EFFECTS, ARMADA, MAGMA, MIRRORS, REVEAL, SAND, STAMPEDE, STAMP, TWISTER, UNWRITE, WINDOWS, type Effect } from "./effects";
+import { AIR, AVALANCHE, BELT, CAVEIN, CHARGE, CRASH, DIGEST, EFFECTS, ARMADA, SOLAR, MAGMA, MIRRORS, REVEAL, SAND, STAMPEDE, STAMP, TWISTER, UNWRITE, WINDOWS, type Effect } from "./effects";
 import { type Host, key, type Square, type Word } from "./host";
 import { possible, ultimateOf, ULTIMATES } from "./list";
 import { LONGEST, createRun, LINES, TIMES, TORN_COST, type View } from "./run";
@@ -80,6 +80,9 @@ function trial(world: string, entry = ULTIMATES[world]!) {
   return { ...b, board: b, view: v, run, pass, toLand, marks, effect };
 }
 
+// Event Horizon is no longer the Void's page, but its rules are kept
+const horizonEntry = () => ({ ...ULTIMATES.space!, kind: "horizon" as const, seconds: 18 });
+
 // Rising Lava is no longer the Magma Wyrm's page, but its rules are kept
 const lavaEntry = () => ({ ...ULTIMATES.volcano!, kind: "magma" as const, seconds: 15 });
 
@@ -148,6 +151,61 @@ describe("the ultimates still to be drawn", () => {
     const ignored = burned(false), fought = burned(true);
     expect(ignored).toBeGreaterThan(SOLUTION.join("").replace(/\./g, "").length * 0.35);
     expect(fought).toBeLessThan(ignored / 2);
+  });
+
+  it("The Solar System: the planets burn what they land on, and clicking a planet three times knocks it back", () => {
+    const lost = (fight: boolean) => {
+      const r = trial("space");
+      SOLUTION.forEach((row, a) => [...row].forEach((ch, b) => { if (ch !== ".") r.letters[a]![b] = ch; }));
+      const full = r.letters.flat().filter(Boolean).length;
+      r.toLand();
+      const effect = r.effect(), seen = new Set<string>();
+      for (let t = 0; t < effect.lasts! + 2; t += 0.1) {
+        if (fight) {
+          for (const th of effect.solar!().throws) for (let i = 0; i < 4; i++) effect.click!(th.id);
+          for (let i = 0; i < SOLAR.sunHits; i++) effect.click!("sun");
+        }
+        r.pass(0.1);
+        for (const m of effect.marks()) if (m.cells.length) seen.add(m.kind);
+      }
+      expect(r.run.state).not.toBe("active");
+      return { gone: full - r.letters.flat().filter(Boolean).length, seen };
+    };
+    const ignored = lost(false), fought = lost(true);
+    expect(ignored.gone).toBeGreaterThan(SOLUTION.join("").replace(/\./g, "").length * 0.5);
+    expect(fought.gone).toBeLessThan(ignored.gone / 3);
+    // Venus rots a cloud and Uranus freezes columns, both of which stop typing there; everything leaves scars
+    for (const kind of ["scar", "gas", "frost"]) expect([...ignored.seen], kind).toContain(kind);
+  });
+
+  it("The Solar System: Venus's cloud and Uranus's ice stop typing for a while, then let go", () => {
+    const r = trial("space");
+    r.toLand();
+    const effect = r.effect();
+    let blockedAt = -1, freeAgain = false;
+    for (let t = 0; t < effect.lasts! + 2; t += 0.1) {
+      r.pass(0.1);
+      const cells = [...effect.marks().find(m => m.kind === "gas")!.cells, ...effect.marks().find(m => m.kind === "frost")!.cells];
+      if (cells.length) { blockedAt = t; expect(effect.blocks(cells[0]![0], cells[0]![1])).toBe(true); }
+      else if (blockedAt >= 0) freeAgain = true;
+    }
+    expect(blockedAt).toBeGreaterThan(SOLAR.hold);
+    expect(freeAgain).toBe(true);
+  });
+
+  it("The Solar System: a weaker Void throws fewer planets, and keeps the big ones", () => {
+    const planets = (torn: number) => {
+      const r = running("space");
+      toWriting(r);
+      for (let i = 0; i < torn; i++) r.run.word(r.words[i]!.cells);
+      r.pass(TIMES.writing + 0.05);
+      r.pass(SOLAR.hold + 60);
+      return r.view.draw.mock.calls.at(-1)?.[0]?.solar?.().throws.map((x: { planet: string }) => x.planet) as string[] | undefined;
+    };
+    const whole = planets(0), weak = planets(2);
+    expect(whole).toHaveLength(8);
+    expect(weak!.length).toBeLessThan(8);
+    expect(weak).toContain("jupiter");
   });
 
   it("Noise and Overdue: keys fill the meter and a shriek clears loose letters; the hand takes a finished word", () => {
@@ -297,7 +355,7 @@ describe("the ultimates still to be drawn", () => {
   });
 
   it("Event Horizon: a finished word goes into orbit and comes back turned", () => {
-    const r = trial("space");
+    const r = trial("space", horizonEntry());
     r.toLand();
     r.fill(r.words[0]!);
     r.run.word(r.words[0]!.cells);
@@ -525,13 +583,13 @@ describe("the meter, the page and the way to stop it", () => {
 
   it("is a third shorter for each line torn out", () => {
     for (const torn of [0, 1, 2]) {
-      const r = running("space");
+      const r = running("snow");
       toWriting(r);
       for (let i = 0; i < torn; i++) r.run.word(r.words[i]!.cells);
       r.pass(TIMES.writing + 0.05);
       let lasted = 0;
       while (r.run.state === "active" && lasted < 30) { r.run.step(0.1, calm); lasted += 0.1; }
-      expect(lasted).toBeCloseTo(ultimateOf("space")!.seconds * (3 - torn) / 3, 0);
+      expect(lasted).toBeCloseTo(ultimateOf("snow")!.seconds * (3 - torn) / 3, 0);
     }
   });
 

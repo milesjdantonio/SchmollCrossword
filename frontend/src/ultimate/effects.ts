@@ -51,6 +51,8 @@ export interface Effect {
   magma?(): { rows: number; coming: { at: Square; left: number; of: number }[] };
   /** The Dragon Armada's dragons, its elder and where its clock is, for drawing. */
   armada?(): Armada;
+  /** The solar system the Void holds and throws, for drawing. */
+  solar?(): Solar;
   /** The screen is a touch screen: there is no cursor to draw, so the effect plays by touch rules instead. */
   touch?(on: boolean): void;
   /** A level of its own, drawn as a bar (noise, heat, air). */
@@ -922,7 +924,7 @@ function fork({ random, happened, level = 0 }: Setup): Effect {
 export const HARDER = 2;
 
 // ---- Dragon Armada: the Magma Wyrm's dragons strafe the board in pairs, then breathe as one into its middle -------
-export const ARMADA = { seconds: 20, omen: 3, dive: 4.2, gap: 1.7, climax: 12.8, blast: 16.4, hits: 3, elder: 4 };
+export const ARMADA = { seconds: 30, omen: 3, again: 10, dive: 4.2, gap: 1.7, climax: 22.8, blast: 26.4, hits: 3, elder: 4 };
 export interface Dragon { id: string; line: number; down: boolean; dir: 1 | -1; start: number; hp: number; cooled: boolean; cooledAt: number; done: number }
 export interface Armada { t: number; size: number; dragons: Dragon[]; elder: { hp: number; down: boolean; blown: boolean; from: number; to: number } }
 
@@ -945,10 +947,12 @@ function armada({ host, random, happened, strength, level = 0 }: Setup): Effect 
     return !!host.letters()[r]![c] && host.solution()[r]![c] !== ".";
   }).length + random() * 0.5;
   const lines = [false, true].map(down => [...Array(size).keys()].sort((a, b) => load(down, b) - load(down, a)));
-  const dragons: Dragon[] = [...Array(count).keys()].map(i => ({
-    id: "d" + i, down: i % 2 === 1, line: lines[i % 2]![Math.floor(i / 2) % size]!, dir: random() < 0.5 ? 1 : -1,
-    start: ARMADA.omen + Math.floor(i / 2) * ARMADA.gap * (8 / Math.max(6, count)) + (i % 2) * 0.55, hp: ARMADA.hits, cooled: false, cooledAt: 0, done: -1,
-  }));
+  // two waves: the second is a little smaller, comes ten seconds later and takes the next lines along
+  const waves = [{ n: count, offset: 0, id: "d", shift: 0 }, { n: Math.max(3, Math.ceil(count * 0.67)), offset: ARMADA.again, id: "e", shift: Math.ceil(count / 2) }];
+  const dragons: Dragon[] = waves.flatMap(w => [...Array(w.n).keys()].map(i => ({
+    id: w.id + i, down: i % 2 === 1, line: lines[i % 2]![(Math.floor(i / 2) + w.shift) % size]!, dir: random() < 0.5 ? 1 : -1,
+    start: ARMADA.omen + w.offset + Math.floor(i / 2) * ARMADA.gap * (8 / Math.max(6, count)) + (i % 2) * 0.55, hp: ARMADA.hits, cooled: false, cooledAt: 0, done: -1,
+  })));
   const elder = { hp: ARMADA.elder, down: false, blown: false, from: ARMADA.climax, to: ARMADA.blast };
 
   function burn(cells: Square[]) {
@@ -1006,7 +1010,248 @@ function armada({ host, random, happened, strength, level = 0 }: Setup): Effect 
   };
 }
 
+// ---- The Void: it takes the solar system, holds it, and throws it at your board a planet at a time ----
+export type Planet = "mercury" | "venus" | "earth" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune";
+export const PLANETS: Planet[] = ["mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune"];
+// when the Void is weaker it keeps the small ones back
+const BY_FORCE: Planet[] = ["jupiter", "saturn", "mars", "venus", "uranus", "neptune", "earth", "mercury"];
+export const HITS: Record<Planet, number> = { mercury: 2, venus: 3, earth: 3, mars: 3, jupiter: 4, saturn: 3, uranus: 3, neptune: 3 };
+export const SOLAR = {
+  hold: 4.5, flight: 1.7, first: 2.5, last: 1.6, charge: 2.8, beam: 2.3, fade: 1.8, sunHits: 4,
+  stay: 6.5, mars: 3.6, uranus: 3.4, saturn: 2.2, jupiter: 0.14, mercury: 11,
+};
+
+export interface Throw {
+  id: string;
+  planet: Planet;
+  at: number;
+  land: number;
+  /** Where it lands, or the first square of its line. */
+  r: number;
+  c: number;
+  /** The Moon's landing, for Earth. */
+  r2: number;
+  c2: number;
+  /** Which way a sweep goes: 1 is left to right (or top to bottom). */
+  side: 1 | -1;
+  /** Every square it will hit. */
+  zone: Square[];
+  hp: number;
+  stopped: boolean;
+  stoppedAt: number;
+  landed: boolean;
+}
+/** A letter taken, for drawing it going. */
+export interface Lift { r: number; c: number; ch: string; at: number; planet: Planet | "sun"; to: Square; id: string }
+export interface Solar {
+  t: number;
+  size: number;
+  order: Planet[];
+  throws: Throw[];
+  lifts: Lift[];
+  sun: { at: number; land: number; fire: number; end: number; hp: number; down: boolean; downAt: number; side: 1 | -1 };
+  gas: Square[];
+  frost: Square[];
+  seconds: number;
+}
+
+function solar({ host, random, happened, strength, level = 0 }: Setup): Effect {
+  const size = host.size;
+  const half = size >= 7 ? 2 : 1;
+  const n = Math.max(4, Math.min(8, Math.round(8 * strength) + level));
+  const order = BY_FORCE.slice(0, n);
+  const gap = (i: number) => SOLAR.first + (SOLAR.last - SOLAR.first) * (n > 1 ? i / (n - 1) : 0);
+  const times: number[] = [];
+  for (let i = 0, at = SOLAR.hold; i < n; at += gap(i++)) times.push(at);
+  const sunAt = times[n - 1]! + 2;
+  const sunSide: 1 | -1 = random() < 0.5 ? 1 : -1;
+  const sun = { at: sunAt, land: sunAt + 1.5, fire: sunAt + 1.5 + SOLAR.charge, end: sunAt + 1.5 + SOLAR.charge + size / SOLAR.beam, hp: SOLAR.sunHits, down: false, downAt: 0, side: sunSide, fired: false };
+  const seconds = sun.end + SOLAR.fade;
+
+  const throws: Throw[] = [], lifts: Lift[] = [], scars = new Set<string>();
+  const blocked = new Map<string, { until: number; kind: "gas" | "frost" }>();
+  const queue: { at: number; cells: Square[]; planet: Planet | "sun"; id: string; to: Square; shift?: { row: number; by: number } }[] = [];
+  const hit: Square[] = [];                               // what earlier planets aimed at, so the next one goes elsewhere
+  let t = 0, made = 0;
+
+  const open = (cells: Square[]) => cells.filter(([r, c]) => r >= 0 && c >= 0 && r < size && c < size && host.solution()[r]![c] !== ".");
+  const box = (r: number, c: number, h: number): Square[] => {
+    const out: Square[] = [];
+    for (let a = r - h; a <= r + h; a++) for (let b = c - h; b <= c + h; b++) out.push([a, b]);
+    return open(out);
+  };
+  const dist = (a: Square, b: Square) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+  /** What a planet hits if it lands at (r, c). */
+  function zoneOf(planet: Planet, r: number, c: number, r2: number, c2: number): Square[] {
+    switch (planet) {
+      case "mercury": return open([...Array(size).keys()].map(i => [r, i] as Square));
+      case "venus": return box(r, c, 1);
+      case "earth": return [...box(r, c, 1), ...open([[r2, c2], [r2 + 1, c2], [r2, c2 + 1], [r2 + 1, c2 + 1]])];
+      case "mars": return open([...Array(size).keys()].flatMap(i => [[r, i], [r + 1, i]] as Square[]));
+      case "jupiter": return box(r, c, half);
+      case "saturn": return open([...Array(size).keys()].flatMap(a => [...Array(size).keys()].map(b => [a, b] as Square))).filter(s => dist(s, [r, c]) >= 1 && dist(s, [r, c]) <= half + 1.7);
+      case "uranus": return open([...Array(size).keys()].flatMap(i => [[i, c], [i, c + 1]] as Square[]));
+      case "neptune": return open([...Array(size).keys()].flatMap(i => [[r, i], [r + 1, i], [r + 2, i]] as Square[]));
+    }
+  }
+  const worth = (cells: Square[]) => {
+    const letters = host.letters();
+    return cells.reduce((sum, [r, c]) => sum + (letters[r]![c] && !host.locked(r, c) ? 1 : 0) - (hit.some(([a, b]) => a === r && b === c) ? 0.85 : 0), 0);
+  };
+
+  function spawn(i: number) {
+    const planet = order[i]!;
+    let best = { score: -1e9, r: 0, c: 0, r2: 0, c2: 0 };
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        // lines start at the top-left of their band, so they need room
+        if ((planet === "mars" && r > size - 2) || (planet === "uranus" && c > size - 2) || (planet === "neptune" && r > size - 3)) continue;
+        let r2 = 0, c2 = 0;
+        if (planet === "earth") {
+          // the Moon goes to the fullest place the Earth isn't
+          let far = -1e9;
+          for (let a = 0; a < size - 1; a++) for (let b = 0; b < size - 1; b++) {
+            const w = worth(open([[a, b], [a + 1, b], [a, b + 1], [a + 1, b + 1]])) - (Math.abs(a - r) < 3 && Math.abs(b - c) < 3 ? 9 : 0) + random() * 0.4;
+            if (w > far) { far = w; r2 = a; c2 = b; }
+          }
+        }
+        const score = worth(zoneOf(planet, r, c, r2, c2)) + random() * 0.7;
+        if (score > best.score) best = { score, r, c, r2, c2 };
+      }
+    }
+    const side: 1 | -1 = random() < 0.5 ? 1 : -1;
+    const zone = zoneOf(planet, best.r, best.c, best.r2, best.c2);
+    zone.forEach(s => hit.push(s));
+    throws.push({ id: planet, planet, at: times[i]!, land: times[i]! + SOLAR.flight, r: best.r, c: best.c, r2: best.r2, c2: best.c2, side, zone, hp: HITS[planet], stopped: false, stoppedAt: 0, landed: false });
+  }
+
+  /** Takes letters off the board, and says where each was headed (for drawing). */
+  function take(cells: Square[], planet: Planet | "sun", id: string, to: Square) {
+    const solution = host.solution(), letters = host.letters();
+    const real = cells.filter(([r, c]) => r >= 0 && c >= 0 && r < size && c < size && solution[r]![c] !== ".");
+    real.filter(([r, c]) => !host.locked(r, c)).forEach(([r, c]) => scars.add(key(r, c)));
+    const gone = real.filter(([r, c]) => !!letters[r]![c] && !host.locked(r, c));
+    if (!gone.length) return;
+    gone.forEach(([r, c]) => lifts.push({ r, c, ch: letters[r]![c]!, at: t, planet, to, id }));
+    host.set(gone.map(([r, c]) => [r, c, ""]));
+    happened({ type: "took", cells: gone });
+  }
+  const timed = (cells: Square[], from: Square, per: number) => cells.map(s => ({ s, at: dist(s, from) * per }));
+
+  function impact(th: Throw) {
+    const { planet: p, r, c, side } = th, at = th.land, mid: Square = [r, c], id = th.id;
+    const push = (list: { s: Square; at: number }[], to: Square, planet: Planet) => list.forEach(({ s, at: when }) => queue.push({ at: at + when, cells: [s], planet, id, to }));
+    switch (p) {
+      case "mercury": {
+        const row = th.zone.slice().sort((a, b) => side * (a[1] - b[1]));
+        push(row.map((s, i) => ({ s, at: i / SOLAR.mercury })), mid, p);
+        break;
+      }
+      case "venus":
+        th.zone.filter(s => !host.locked(s[0], s[1])).forEach(s => { blocked.set(key(s[0], s[1]), { until: at + SOLAR.stay, kind: "gas" }); });
+        push(th.zone.map(s => ({ s, at: 0.25 + random() * 1.4 })), mid, p);
+        break;
+      case "earth": {
+        const crater = box(r, c, 1), moon = th.zone.filter(s => !crater.some(x => x[0] === s[0] && x[1] === s[1]));
+        push(timed(crater, mid, 0.14), mid, p);
+        push(timed(moon, [th.r2 + 0.5, th.c2 + 0.5], 0.1).map(x => ({ s: x.s, at: x.at + 1 })), [th.r2, th.c2], p);
+        break;
+      }
+      case "mars": {
+        const col = (s: Square) => (side === 1 ? s[1] : size - 1 - s[1]);
+        push(th.zone.map(s => ({ s, at: col(s) / SOLAR.mars + (s[0] - r) * 0.12 })), mid, p);
+        break;
+      }
+      case "jupiter": push(timed(th.zone, mid, SOLAR.jupiter), mid, p); break;
+      case "saturn": push(th.zone.map(s => ({ s, at: dist(s, mid) / SOLAR.saturn })), mid, p); break;
+      case "uranus": {
+        const row = (s: Square) => (side === 1 ? s[0] : size - 1 - s[0]);
+        th.zone.filter(s => !host.locked(s[0], s[1])).forEach(s => blocked.set(key(s[0], s[1]), { until: at + row(s) / SOLAR.uranus + SOLAR.stay, kind: "frost" }));
+        push(th.zone.map(s => ({ s, at: row(s) / SOLAR.uranus })), mid, p);
+        break;
+      }
+      case "neptune": {
+        // the wind shoves every row of the band two or three squares along
+        for (let row = r; row < r + 3; row++) queue.push({ at: at + 0.55, cells: [], planet: p, id, to: mid, shift: { row, by: side * (2 + (row % 2)) } });
+        break;
+      }
+    }
+  }
+
+  function hitIt(id: string) {
+    if (id === "sun") {
+      if (sun.down || t < sun.land - 0.2 || t >= sun.fire) return;
+      if (--sun.hp <= 0) { sun.down = true; sun.downAt = t; happened({ type: "broke", cells: [] }); }
+      return;
+    }
+    const th = throws.find(x => x.id === id);
+    if (!th || th.stopped || th.landed || t < th.at + 0.15) return;
+    if (--th.hp <= 0) { th.stopped = true; th.stoppedAt = t; happened({ type: "broke", cells: [] }); }
+  }
+
+  const mark = (kind: "gas" | "frost") => [...blocked].filter(([, v]) => v.kind === kind && v.until > t).map(([k]) => squareOf(k));
+  const live = () => throws.filter(x => !x.landed && !x.stopped).length;
+
+  return {
+    lasts: seconds,
+    start() { host.say("Take them. Take the whole sky."); },
+    why: "A planet's weather is on that square.",
+    step(dt) {
+      t += dt;
+      while (made < n && t >= times[made]!) spawn(made++);
+      for (const th of throws) {
+        if (th.stopped || th.landed || t < th.land) continue;
+        th.landed = true;
+        impact(th);
+      }
+      if (!sun.fired && !sun.down && t >= sun.fire) {
+        sun.fired = true;
+        for (let col = 0; col < size; col++) {
+          const at = sun.fire + col / SOLAR.beam, c = sun.side === 1 ? col : size - 1 - col;
+          queue.push({ at, cells: [...Array(size).keys()].map(r => [r, c] as Square), planet: "sun", id: "sun", to: [Math.floor(size / 2), c] });
+        }
+      }
+      for (let i = queue.length - 1; i >= 0; i--) {
+        const q = queue[i]!;
+        if (q.at > t) continue;
+        queue.splice(i, 1);
+        if (q.shift) {
+          const row = q.shift.row;
+          if (row >= size) continue;
+          const letters = host.letters(), solution = host.solution();
+          const cols = [...Array(size).keys()].filter(c => solution[row]![c] !== "." && !host.locked(row, c));
+          const moved = cols.map((c, k) => [row, cols[(k + q.shift!.by % cols.length + cols.length) % cols.length]!, letters[row]![c]!] as [number, number, string]).filter(x => x[2]);
+          if (!moved.length) continue;
+          // each letter goes to another square in its row: those it left and didn't get back are empty
+          const next = new Map(moved.map(([r, c, ch]) => [key(r, c), ch]));
+          host.set(cols.map(c => [row, c, next.get(key(row, c)) ?? ""] as [number, number, string]));
+          cols.forEach((c, k) => { const ch = letters[row]![c]; if (ch) lifts.push({ r: row, c, ch, at: t, planet: "neptune", to: [row, cols[(k + q.shift!.by % cols.length + cols.length) % cols.length]!], id: q.id }); });
+          happened({ type: "took", cells: cols.map(c => [row, c] as Square) });
+          continue;
+        }
+        take(q.cells, q.planet, q.id, q.to);
+      }
+    },
+    // a finished word turns aside the planet that's nearest, or weakens the Sun
+    word() {
+      const next = throws.filter(x => !x.landed && !x.stopped && t >= x.at + 0.15).sort((a, b) => a.land - b.land)[0];
+      hitIt(next ? next.id : "sun");
+    },
+    click: hitIt,
+    blocks(r, c) { const b = blocked.get(key(r, c)); return !!b && b.until > t; },
+    speed: () => 1.15,
+    over: () => false,
+    marks: () => [{ kind: "scar", cells: [...scars].map(squareOf) }, { kind: "gas", cells: mark("gas") }, { kind: "frost", cells: mark("frost") }],
+    chip: () => (t < SOLAR.hold ? "\u{1FA90} The Void Holds the Sky"
+      : t < sun.at ? `\u{1FA90} ${live() ? "Hit the Planets" : "Brace"}`
+      : t < sun.fire ? (sun.down ? "\u2600\uFE0F Dropped" : "\u2600\uFE0F Hit the Sun") : t < sun.end ? "\u2600\uFE0F The Ray" : "\u{1FA90} Fading"),
+    left: () => Math.max(0, 1 - t / seconds),
+    solar: () => ({ t, size, order, throws, lifts, sun, gas: mark("gas"), frost: mark("frost"), seconds }),
+  };
+}
+
 export const EFFECTS: Partial<Record<Kind, (setup: Setup) => Effect>> = {
-  avalanche, thunder, tornado, sandglass, bigtop, crash, overdue, belt, eruption, magma, armada, stampede, deep, swallow, cavein,
+  avalanche, thunder, tornado, sandglass, bigtop, crash, overdue, belt, eruption, magma, armada, solar, stampede, deep, swallow, cavein,
   fork, horizon, revelation,
 };
