@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { AIR, AVALANCHE, BELT, CAVEIN, CHARGE, CRASH, DIGEST, EFFECTS, ARMADA, SOLAR, FORT, MAGMA, MIRRORS, REVEAL, SAND, STAMPEDE, STAMP, TWISTER, UNWRITE, WINDOWS, type Effect } from "./effects";
+import { AIR, AVALANCHE, BELT, CAVEIN, CHARGE, CRASH, DIGEST, EFFECTS, ARMADA, SOLAR, FORT, STORM, MAGMA, MIRRORS, REVEAL, SAND, STAMPEDE, STAMP, TWISTER, UNWRITE, WINDOWS, type Effect } from "./effects";
 import { type Host, key, type Square, type Word } from "./host";
 import { possible, ultimateOf, ULTIMATES } from "./list";
 import { LONGEST, createRun, LINES, TIMES, TORN_COST, type View } from "./run";
@@ -82,6 +82,9 @@ function trial(world: string, entry = ULTIMATES[world]!) {
 
 // Event Horizon is no longer the Void's page, but its rules are kept
 const horizonEntry = () => ({ ...ULTIMATES.space!, kind: "horizon" as const, seconds: 18 });
+
+// Charged Sky is no longer Thunderhead's page, but its rules are kept
+const thunderEntry = () => ({ ...ULTIMATES.rain!, kind: "thunder" as const, seconds: 20 });
 
 // The Tornado is no longer Sir Squall's page, but its rules are kept
 const tornadoEntry = () => ({ ...ULTIMATES.sky!, kind: "tornado" as const, seconds: 15 });
@@ -309,6 +312,64 @@ describe("the ultimates still to be drawn", () => {
     expect(aiming!.cells.length).toBeLessThanOrEqual(5);
   });
 
+  it("The Storm Breaks: the water rises, wet rows carry a bolt along the whole row, and rods, a word and the eye still leave a cost", () => {
+    const lost = (fight: boolean) => {
+      const r = trial("rain");
+      SOLUTION.forEach((row, a) => [...row].forEach((ch, b) => { if (ch !== ".") r.letters[a]![b] = ch; }));
+      const full = r.letters.flat().filter(Boolean).length;
+      r.toLand();
+      const effect = r.effect();
+      let wetRows = 0;
+      for (let t = 0; t < effect.lasts! + 2; t += 0.1) {
+        const st = effect.tempest!();
+        if (fight) {
+          // each bolt that is coming gets the nearest ready rod; the eye is clicked shut
+          for (const sk of st.strikes.filter(x => !x.done && !x.dud && st.t >= x.at)) {
+            const rod = st.rods.filter(x => x.hotUntil <= st.t).sort((a, b) => Math.hypot(a.r - sk.r, a.c - sk.c) - Math.hypot(b.r - sk.r, b.c - sk.c))[0];
+            if (rod) effect.drag!(rod.id, sk.r, sk.c);
+          }
+          if (st.eye.open) for (let i = 0; i < STORM.eyeHits; i++) effect.click!("eye");
+        }
+        r.pass(0.1);
+        wetRows = Math.max(wetRows, effect.tempest!().water);
+      }
+      expect(r.run.state).not.toBe("active");
+      return { gone: full - r.letters.flat().filter(Boolean).length, full, wetRows, effect };
+    };
+    const ignored = lost(false), fought = lost(true);
+    expect(ignored.wetRows).toBeGreaterThan(0.95);
+    expect(ignored.gone).toBeGreaterThan(ignored.full * 0.6);
+    expect(fought.gone).toBeGreaterThan(0);
+    expect(fought.gone).toBeLessThan(ignored.gone);
+  });
+
+  it("The Storm Breaks: a rod near the marked square catches the bolt, a far one doesn't, and a finished word grounds the next", () => {
+    const catches = (near: boolean, ground = false) => {
+      const r = trial("rain");
+      SOLUTION.forEach((row, a) => [...row].forEach((ch, b) => { if (ch !== ".") r.letters[a]![b] = ch; }));
+      r.toLand();
+      const effect = r.effect();
+      r.pass(STORM.first - STORM.tele + 0.2);
+      const sk = effect.tempest!().strikes[0]!;
+      expect(sk.done).toBe(false);
+      if (near) effect.drag!("r0", sk.r, sk.c); else effect.drag!("r0", sk.r < 2 ? 4 : 0, sk.c < 2 ? 4 : 0);
+      effect.drag!("r1", 9, 9);
+      if (ground) effect.word({ cells: [] } as never);
+      r.pass(STORM.tele + 0.2);
+      return { sk, rod: effect.tempest!().rods[0]! };
+    };
+    const caught = catches(true);
+    expect(caught.sk.rod).toBe(0);
+    expect(caught.sk.cells).toHaveLength(0);
+    expect(caught.rod.hotUntil).toBeGreaterThan(0);
+    const missed = catches(false);
+    expect(missed.sk.rod).toBe(-1);
+    expect(missed.sk.cells.length).toBeGreaterThan(0);
+    const grounded = catches(false, true);
+    expect(grounded.sk.dud).toBe(true);
+    expect(grounded.sk.cells.length).toBeLessThanOrEqual(1);
+  });
+
   it("Noise and Overdue: keys fill the meter and a shriek clears loose letters; the hand takes a finished word", () => {
     const r = trial("library");
     r.toLand();
@@ -389,7 +450,7 @@ describe("the ultimates still to be drawn", () => {
   });
 
   it("Charged Sky: a charge strikes its word unless clicked in time", () => {
-    const r = trial("rain");
+    const r = trial("rain", thunderEntry());
     r.toLand();
     r.pass(1.1);
     const [first] = r.effect().windows!();

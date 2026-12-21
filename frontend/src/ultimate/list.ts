@@ -2,7 +2,7 @@
 // of the ultimates in the main script; the rest (entry.ts) is fetched for a fight that can use it.
 
 export type Kind = "avalanche" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
-  "belt" | "eruption" | "magma" | "armada" | "solar" | "fortress" | "stampede" | "deep" | "swallow" | "cavein" | "fork";
+  "belt" | "eruption" | "magma" | "armada" | "solar" | "fortress" | "tempest" | "stampede" | "deep" | "swallow" | "cavein" | "fork";
 
 export interface Entry {
   kind: Kind;
@@ -29,10 +29,9 @@ export const ULTIMATES: Record<string, Entry> = {
     tells: "Snow buries your board in drifts you can't type through. The cursor slides on the ice (on a touch screen the drifts slide instead). Click a drift twice to dig it out, or finish a word to clear the oldest.",
     scene: { wash: "linear-gradient(180deg, rgba(220,244,255,.95) 0, rgba(120,190,240,.7) 45%, rgba(40,90,160,.5) 100%)", bits: ["❄️", "❅", "❆"], from: "top", cue: "low" },
     lines: ["The mountain lets go.", "Everything is white.", "Dig, little one."] },
-  rain: { kind: "thunder", name: "Charged Sky", icon: "🌩️", ready: true, seconds: 20, ink: "#2c3350", glow: "#ffe45c",
-    tells: "Squares charge with lightning. Click each one before its fuse runs out, or it strikes that whole word. A finished word grounds one.",
-    scene: { wash: "linear-gradient(180deg, rgba(10,12,30,.92), rgba(40,48,90,.7))", bits: ["⚡", "🌧️", "💧"], from: "top", cue: "zap" },
-    lines: ["The air hums.", "Count the squares.", "One will always fall."] },
+  rain: { kind: "tempest", name: "The Storm Breaks", icon: "🌩️", ready: true, seconds: 30, ink: "#1b2a4a", glow: "#9fd0ff",
+    tells: "The sky turns black and the water rises over your whole board. Bolts are aimed at squares, and where the water has reached they run along the whole row. Drag the two lightning rods beside a marked square to catch its bolt, or finish a word to ground the next one. Then a mega-bolt takes two columns: click the storm's eye four times to shut it on one.",
+    lines: ["The sky breaks.", "Everything is wet.", "Hold the rods."] },
   sky: { kind: "fortress", name: "Sky Fortress", icon: "🛩️", ready: true, seconds: 28, ink: "#1d3b4a", glow: "#8fd8ff",
     tells: "A giant airship slides over your board. Its four cannons mark squares and shell them, leaving craters you can't type in, and its drones strafe your rows with red lasers. Click a cannon's breech twice to jam it (a finished word jams the next to fire) and a drone once to shoot it down. Then the main gun charges for a 5 by 5 blast: click its crystal five times to crack it, though a thin beam still gets through.",
     lines: ["Ports open.", "Every gun on the board.", "Hold your fire? Never."] },

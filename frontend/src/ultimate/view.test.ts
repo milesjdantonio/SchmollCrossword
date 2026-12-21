@@ -74,11 +74,11 @@ describe("on screen", () => {
   }
 
   // what each leaves on the page while it runs, and nothing of it afterwards
-  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv, .av, .sv, .fv"))
+  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv, .av, .sv, .fv, .tv"))
     + [...document.querySelectorAll<HTMLElement>(".cell")].filter(c => c.style.translate).length;
   const signs: Record<string, () => number> = {
     snow: () => all(".ult-pop-drift"),
-    rain: () => all(".ult-bolt"),
+    rain: () => all(".tv"),
     sky: () => all(".fv"),
     desert: () => all(".ult-gauge"),
     carnival: () => all(".ult-moving") && all('[class*="ult-flag"]'),
@@ -137,6 +137,20 @@ describe("on screen", () => {
       expect(all(".fv.gone")).toBe(1);
       vi.advanceTimersByTime(4000);
       expect(all(".fv, .ult-stage")).toBe(0);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("the Storm fades away slowly when it ends, and is gone after", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    try {
+      const f = fight("rain");
+      f.run.fillNow();
+      f.pass(TIMES.call + TIMES.writing + 3.5);
+      expect(all(".tv")).toBe(1);
+      f.pass(ultimateOf("rain")!.seconds + 6);
+      expect(all(".tv.gone")).toBe(1);
+      vi.advanceTimersByTime(4000);
+      expect(all(".tv, .ult-stage")).toBe(0);
     } finally { vi.useRealTimers(); }
   });
 
