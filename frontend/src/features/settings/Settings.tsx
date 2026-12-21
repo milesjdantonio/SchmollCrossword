@@ -101,6 +101,7 @@ function SettingsForm({ values }: { values: Values | null }) {
           <span className="snd-label">Text Size</span>
           <Radios name="textSize" picked={s?.textSize} options={[["normal", "Normal"], ["large", "Large"], ["larger", "Larger"]]} />
           <div className="options col">
+            <Switch name="smartTyping" on={!!s && s.smartTyping !== false} label="Smart Typing" />
             <Switch name="mistakes" on={!!s?.mistakes} label="Mistake Counter" />
           </div>
         </fieldset>

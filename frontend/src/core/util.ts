@@ -479,6 +479,7 @@ const Settings = (() => {
         effects: "full",        // motion: "full", "lite" (calmer) or "still" (no animation)
         textSize: "normal",     // clues and letters: "normal", "large" or "larger"
         mistakes: false,        // count wrong letters beside the timer
+        smartTyping: true,      // Smart Typing: the game guesses which way you're about to type (game.ts smartDirection)
         keys: { switch: " ", next: "Enter", prev: ",", pencil: "." }   // keyboard shortcuts (Settings > Keys)
     };
     // A volume slider is a loudness curve, not a straight line: 100% is full, every step down is the same number of decibels, and 1% is VOLUME_DB below

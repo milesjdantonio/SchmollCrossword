@@ -1459,6 +1459,31 @@ const Game = (() => {
     const blocked = () => !game.puzzle || (FX.playing && !titlePlaying) || !!overlay.querySelector(".results.in") || document.documentElement.classList.contains("intro-on");
     function touched() { lastInput = performance.now(); idleSaid = false; }
 
+    // Smart Typing (Settings > Accessibility): the game guesses which way you're about to type, so you rarely have to turn the word yourself
+    const smartTyping = () => Settings.get("smartTyping") !== false;
+    // A square where two words cross: which one are you starting, or carrying on? The higher score wins; a tie keeps the way you were going.
+    function smartDirection(row, col) {
+        const across = game.acrossAt[row][col], down = game.downAt[row][col];
+        if (!across || !down) return across ? "across" : "down";
+        const score = entry => {
+            const cells = cellsOf(entry), at = cells.findIndex(([r, c]) => r === row && c === col);
+            const filled = cells.filter(([r, c]) => game.letters[r][c] !== "").length;
+            if (filled === cells.length) return -10;                                  // finished: nothing left to type in it
+            let s = filled / cells.length + (entry.direction === game.direction ? 0.25 : 0);
+            if (at === 0) s += filled === 0 ? 3 : 2;                                  // its numbered square: you're starting this word
+            const before = cells[at - 1];
+            if (before && game.letters[before[0]][before[1]] !== "") s += 3;          // letters right before it: you're carrying this word on
+            return s;
+        };
+        const a = score(across), d = score(down);
+        return a === d ? game.direction : a > d ? "across" : "down";
+    }
+    // The first time the game turns a word by itself, say so once and say how to turn it back
+    function smartHint() {
+        try { if (localStorage.getItem("schmoll.smartHint")) return; localStorage.setItem("schmoll.smartHint", "1"); } catch (err) { return; }
+        FX.toast({ icon: "✨", kicker: "SMART TYPING", title: "Direction Picked For You", text: "Click the square again or press Space to turn the other way. You can turn this off in Settings.", ms: 5600 });
+    }
+
     function clickCell(row, col) {
         if (blocked()) return;
         touched();
@@ -1467,6 +1492,9 @@ const Game = (() => {
         else {
             game.row = row;
             game.col = col;
+            const wasWay = game.direction;
+            if (smartTyping() && !game.solved && !heldWord() && game.letters[row][col] === "") game.direction = smartDirection(row, col);
+            const turned = game.direction !== wasWay;
             if (game.direction === "across" && !game.acrossAt[row][col]) game.direction = "down";
             if (game.direction === "down" && !game.downAt[row][col]) game.direction = "across";
             // the word this way is finished but the crossing word isn't: you most likely want the crossing word
@@ -1474,6 +1502,7 @@ const Game = (() => {
             const other = game.direction === "across" ? game.downAt[row][col] : game.acrossAt[row][col];
             if (here && other && isFull(here) && !isFull(other)) game.direction = other.direction;
             if (!restored) Sound.play("move");
+            if (turned) smartHint();
         }
         render();
         if (restored) checkForWin();
@@ -1526,9 +1555,23 @@ const Game = (() => {
     function isFull(entry) {
         return !!entry && cellsOf(entry).every(([r, c]) => game.letters[r][c] !== "");
     }
-    // Jump to the first empty square of the next word that isn't finished (false if every word is finished)
+    // Jump to the first empty square of the next word that isn't finished (false if every word is finished).
+    // With Smart Typing the next word is one that crosses the word you just finished, the one furthest along.
     function goToNextUnfinished() {
-        const entries = allEntries(), start = entries.indexOf(currentEntry());
+        const entries = allEntries(), current = currentEntry(), start = entries.indexOf(current);
+        if (smartTyping() && current) {
+            const here = new Set(cellsOf(current).map(([r, c]) => r + "," + c));
+            let best = null, bestScore = -Infinity;
+            for (const entry of entries) {
+                if (entry === current || isFull(entry)) continue;
+                const cells = cellsOf(entry);
+                if (!cells.some(([r, c]) => here.has(r + "," + c))) continue;
+                const [r0, c0] = cells.find(([r, c]) => game.letters[r][c] === "") || cells[0];
+                const score = cells.filter(([r, c]) => game.letters[r][c] !== "").length / cells.length - (Math.abs(r0 - game.row) + Math.abs(c0 - game.col)) * 0.001;
+                if (score > bestScore) { best = entry; bestScore = score; }
+            }
+            if (best) { selectEntry(best); return true; }
+        }
         for (let i = 1; i <= entries.length; i++) {
             const entry = entries[(start + i) % entries.length];
             if (!isFull(entry)) { selectEntry(entry); return true; }
