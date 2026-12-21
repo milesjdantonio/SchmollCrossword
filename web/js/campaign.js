@@ -14180,11 +14180,11 @@ const Campaign = (() => {
                     const x = z.right + sz * 3.2 - frac * W, y = z.top + (d.row + 0.5) * sz + Math.sin(d.t * 2.3) * sz * 0.12;
                     const fade = Math.min(1, d.t / 0.8, (1 - frac) / 0.12 + 0.001);
                     d.x = x; d.y = y; d.el.style.opacity = String(Math.max(0, fade)); d.sh.style.opacity = String(Math.max(0, fade) * 0.3);
-                    mvPut(d.el, x, y, sz * 3.3, 1, -90 + Math.sin(d.t * 2.3) * 3, 1); mvPut(d.sh, x + sz * 0.55, y + sz * 0.9, sz * 3.0, 1, -90 + Math.sin(d.t * 2.3) * 3, 0.92);
+                    mvPut(d.el, x, y, sz * 4.4, 1, -90 + Math.sin(d.t * 2.3) * 3, 1); mvPut(d.sh, x + sz * 0.55, y + sz * 0.9, sz * 4.0, 1, -90 + Math.sin(d.t * 2.3) * 3, 0.92);
                     d.el.classList.toggle("breath", frac > 0 && frac < 1);
                     const mouth = { x: x - sz * 1.5, y };
                     if (frac > 0 && frac < 1) {
-                        if (!d.fire) { const dd = d, zz = () => libZone(), s1 = () => zz().width / n; d.fire = mvBreath(() => ({ x: dd.x - s1() * 1.42, y: dd.y }), () => ({ x: dd.x - s1() * 3.2, y: dd.y + s1() * 0.08 }), { w: sz * 1.6, gather: 0.35, until: () => dd.t / T < 0.97, z: 5 }); }
+                        if (!d.fire) { const dd = d, zz = () => libZone(), s1 = () => zz().width / n; d.fire = mvBreath(() => ({ x: dd.x - s1() * 1.9, y: dd.y }), () => ({ x: dd.x - s1() * 3.9, y: dd.y + s1() * 0.08 }), { w: sz * 1.6, gather: 0.35, until: () => dd.t / T < 0.97, z: 5 }); }
                         for (let c = 0; c < n; c++) {
                             const cell = [d.row, c], p = mvCenter(cell);
                             if (Math.abs(p.x - (x - sz * 2.3)) < sz * 1.0 && d.t > 0.35) {             // under the cone of flame

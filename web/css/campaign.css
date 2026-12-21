@@ -2216,7 +2216,7 @@ html[data-motion="still"] .se-bolts g:nth-child(odd) { opacity: 1; }
 #board .cell.sanded .ltr { opacity: var(--brush, 0); }
 @keyframes sand-pour { from { opacity: 0; transform: translateY(-40%) scale(1, .4); } }
 
-.pharaoh-scales { position: absolute; left: 50%; bottom: -48px; width: min(40%, 160px); transform: translateX(-50%); z-index: 23; pointer-events: none; transition: opacity .6s, translate .6s; animation: dune-up .6s .4s ease backwards; }
+.pharaoh-scales { position: absolute; left: 50%; bottom: -34px; width: min(36%, 140px); transform: translateX(-50%); z-index: 23; pointer-events: none; transition: opacity .6s, translate .6s; animation: dune-up .6s .4s ease backwards; }
 .pharaoh-scales svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 3px 6px rgba(50, 26, 4, .55)); }
 .pharaoh-scales .ps-beam { transform-origin: 100px 14px; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
 .pharaoh-scales .ps-pan { transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
@@ -3077,7 +3077,7 @@ html.mv-holding, html.mv-holding * { cursor: var(--mv-cursor, grab) !important; 
 .mv-brood.cooled .dt-wl, .mv-brood.cooled .dt-wr, .mv-brood.cooled .dt-tail { animation-play-state: paused; }
 .mv-dshadow { filter: brightness(0) blur(7px); opacity: .28; transition: opacity .6s; }
 .mv-dshadow svg { width: 100%; height: 100%; overflow: visible; }
-.mv-lane.cur i { border: 2px solid rgba(200, 240, 255, .75); box-shadow: inset 0 0 20px rgba(190, 238, 255, .85), 0 0 16px rgba(110, 200, 255, .55); background-color: rgba(60, 160, 230, .22); }
+.mv-lane.cur i { border: 3px solid rgba(225, 247, 255, .95); box-shadow: inset 0 0 26px rgba(190, 238, 255, .95), 0 0 24px rgba(110, 200, 255, .8), 0 0 4px #fff; background-color: rgba(40, 140, 230, .38); }
 .mv-tpip { z-index: 9; }
 .mv-tpip i { position: absolute; inset: 0; border-radius: 50%; border: 3px solid #ffd06b; background: radial-gradient(circle, rgba(255, 243, 184, .55), rgba(255, 208, 107, .1) 70%); box-shadow: 0 0 16px #ffd06b, inset 0 0 10px rgba(255, 255, 255, .6); animation: tp-pip .65s ease-out both; }
 .mv-tpip b { position: absolute; left: 50%; top: -16px; translate: -50% 0; font: 800 13px/1 system-ui, sans-serif; color: #fff3b8; text-shadow: 0 1px 3px rgba(60, 30, 0, .9), 0 0 8px #ffd06b; white-space: nowrap; }
