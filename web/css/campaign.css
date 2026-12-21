@@ -1834,6 +1834,11 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
     box-shadow: 0 0 12px rgba(255, 170, 60, .8); animation: pine-ring .85s ease-in forwards; }
 @keyframes pine-omen { 0% { background-color: rgba(224, 160, 80, 0); } 55% { background-color: rgba(224, 160, 80, .35); } 100% { background-color: rgba(224, 120, 50, .6); } }
 @keyframes pine-ring { 0% { transform: scale(2); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(.55); opacity: .9; } }
+/* the warning every instant move gives: the squares glow in the move's colour and a ring closes in on each */
+#board .cell.tele-omen { z-index: 4; box-shadow: inset 0 0 0 3px var(--tele, #ffd23f), 0 0 16px 4px color-mix(in srgb, var(--tele, #ffd23f) 70%, transparent); animation: tele-glow 1s ease-in forwards; }
+#board .cell.tele-omen::after { content: ""; position: absolute; inset: -30%; z-index: 5; pointer-events: none; border-radius: 50%; border: 3px solid var(--tele, #ffd23f);
+    box-shadow: 0 0 12px var(--tele, #ffd23f); animation: pine-ring .85s ease-in forwards; }
+@keyframes tele-glow { 0% { background-color: transparent; } 100% { background-color: color-mix(in srgb, var(--tele, #ffd23f) 45%, transparent); } }
 /* Barnacles: a crust you knock off with two clicks */
 :is(#board .cell, #clue-bar .cb-slot).barnacled { box-shadow: inset 0 0 0 3px #8a9aa8; }
 :is(#board .cell, #clue-bar .cb-slot).barnacled::before { content: ""; position: absolute; right: 6%; bottom: 6%; width: 38%; height: 38%; z-index: 3; pointer-events: none; border-radius: 50% 50% 40% 40%;

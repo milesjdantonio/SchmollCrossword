@@ -4626,20 +4626,23 @@ const Campaign = (() => {
                 break;
             }
             case "thieves": f.me.thieves = dur; setTimeout(() => sendBirds(f, SQUIRREL), U.motion() === "still" ? 0 : 900); break;   // Thieving Squirrels
-            case "trident": {                                                    // The Trident: stuck in your board, charging 5 letters (see seaTick)
+            case "trident": {                                                    // The Trident: the squares it will pin glow, then it lands and charges 5 letters (see seaTick)
                 const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])), has = ids(right);
                 const held = [...right, ...shuffle(filled().filter(([r, c]) => !has.has(r + "," + c)))].slice(0, armor ? 3 : 5);
                 if (!held.length) break;
                 const time = (armor ? 8 : 6) - (big ? 1.5 : 0);
-                f.trident = { cells: held.map(([r, c]) => r + "," + c), hits: surged(f.world) ? 1 : big ? 4 : 3, time };
-                f.me.trident = time;
+                telegraph(f, held, "#35c8ff", () => {
+                    f.trident = { cells: held.map(([r, c]) => r + "," + c), hits: surged(f.world) ? 1 : big ? 4 : 3, time };
+                    f.me.trident = time;
+                    landFx(held, ["🔱", "💧"], "#35c8ff", 6);
+                });
                 break;
             }
             case "tremor": f.me.tremor = dur; f.trem = { v: 0, max: armor ? 4 : 3, last: 0 }; break;   // Tremor Sense: type calmly
-            case "excavate": {                                                   // Excavation: letters under sand until brushed clean
+            case "excavate": {                                                   // Excavation: the squares glow, then sand buries them until brushed clean
                 const picks = some(looseLetters(), armor ? 6 : 11);
                 if (!picks.length) break;
-                f.dig = new Map(picks.map(([r, c]) => [r + "," + c, 0])); f.me.excavate = dur;
+                telegraph(f, picks, "#e2c07a", () => { f.dig = new Map(picks.map(([r, c]) => [r + "," + c, 0])); f.me.excavate = dur; landFx(picks, ["⏳", "✨"], "#e2c07a", 4); });
                 break;
             }
             case "scales": f.scales = { tol: armor ? 3 : 1 }; f.me.scales = armor ? 15 : 12; break;   // The Pharaoh's Scales
@@ -4673,13 +4676,16 @@ const Campaign = (() => {
             case "breath": f.me.breath = dur; f.air = { left: armor ? 12 : 8, max: armor ? 12 : 8, acc: 0.8 }; f.gasp = 0; break;   // Hold Your Breath
             case "tsunami": f.wave = { anchors: new Set(), max: armor ? 6 : 4 }; f.me.tsunami = armor ? 9 : 7; if (f.tsuArt) f.tsuArt.stop(); f.tsuArt = U.motion() === "still" ? null : mvTsunamiArt(f, f.me.tsunami); floatText("A tsunami is coming! Click letters to anchor them before the wave returns", true); break;   // Tsunami: anchor what you can
             case "stormeye": f.me.stormeye = dur; f.eye = { r: 1, c: 1, reach: 1, t: 0 }; f.eyeZap = 0; moveEye(f); break;   // Eye of the Storm
-            case "clam": {                                                       // Giant Clam: your best letters become its pearls
+            case "clam": {                                                       // Giant Clam: your best letters glow like pearls, then the clam takes them
                 const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])), has = ids(right);
                 const pearls = [...right, ...shuffle(filled().filter(([r, c]) => !has.has(r + "," + c)))].slice(0, armor ? 2 : 4).map(([r, c]) => [r, c, g.letters[r][c]]);
                 if (!pearls.length) break;
-                f.clam = { pearls, open: false, t: 1.6 }; f.me.clam = 16;
-                Game.setLetters(pearls.map(([r, c]) => [r, c, ""]));
-                f.unmarked = true;                                               // (no clicking them back: they're in the clam)
+                telegraph(f, pearls, "#bfeaff", () => {
+                    f.clam = { pearls, open: false, t: 1.6 }; f.me.clam = 16;
+                    Game.setLetters(pearls.map(([r, c]) => [r, c, ""]));
+                    f.unmarked = true;                                           // (no clicking them back: they're in the clam)
+                    landFx(pearls, ["🫧", "✨"], "#bfeaff", 4);
+                });
                 break;
             }
             case "sinkhole": {                                                   // Sinkhole: it spreads a square every 1.5s; click where it started
@@ -4695,10 +4701,14 @@ const Campaign = (() => {
             case "prism": f.me.prism = dur; f.prismAt = performance.now(); (f.taps = f.taps || {})["w-prism"] = 0; break;                               // Crystal Prism: see the typing handler
             case "heart": f.heart = { t0: performance.now(), beat: 0, hits: armor ? 3 : 4, last: 0 }; f.me.heart = dur; break;   // Magma Heart
             case "faultline": fault(big ? 2 : 1, armor); break;                  // Fault Line: the halves slide apart
-            case "molten": {                                                     // Molten Letters: 6 right letters melt unless you retype them in 7s
-                const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])).slice(0, armor ? 3 : 6), until = performance.now() + 7000;
-                f.molten = new Map(right.map(([r, c]) => [r + "," + c, until]));
-                right.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) el.classList.add("molten"); });
+            case "molten": {                                                     // Molten Letters: 6 right letters glow, then melt unless you retype them in 7s
+                const right = shuffle(filled().filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c])).slice(0, armor ? 3 : big ? 7 : 6);
+                telegraph(f, right, "#ff8a3d", () => {
+                    const until = performance.now() + 7000, live = right.filter(([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c] && !Game.isLocked(r, c));
+                    f.molten = new Map(live.map(([r, c]) => [r + "," + c, until]));
+                    live.forEach(([r, c]) => { const el = Game.cellEl(r, c); if (el) el.classList.add("molten"); });
+                    landFx(live, ["🔥", "✨"], "#ff8a3d", 4);
+                });
                 break;
             }
             case "stash": {                                                      // Winter Stash: right letters buried under mounds
@@ -4758,11 +4768,11 @@ const Campaign = (() => {
                 if (best) { f.fuseCells = Game.cellsOf(best); f.fuseAt = 0; f.fuseAcc = 0; f.me.fuse = dur; }
                 break;
             }
-            case "lavacols": {                                                   // Lava Columns: the three columns you still need most
+            case "lavacols": {                                                   // Lava Columns: the three columns you still need most glow, then the lava rises in them
                 const need = {};
                 scopeAll().forEach(([r, c]) => { if (g.letters[r][c] !== g.puzzle.solution[r][c] && !Game.isLocked(r, c)) need[c] = (need[c] || 0) + 1 + Math.random() * 0.3; });
-                f.lava = new Set(Object.entries(need).sort((a, b) => b[1] - a[1]).slice(0, armor ? 2 : 3).map(([c]) => +c));
-                f.me.lavacols = dur;
+                const cols = Object.entries(need).sort((a, b) => b[1] - a[1]).slice(0, armor ? 2 : big ? 4 : 3).map(([c]) => +c);
+                telegraph(f, scopeAll().filter(([r, c]) => cols.includes(c)), "#ff5a1f", () => { f.lava = new Set(cols); f.me.lavacols = dur; landFx(scopeAll().filter(([r, c]) => cols.includes(c) && !(r % 2)), ["🔥", "✨"], "#ff5a1f", 5); }, 1100);
                 break;
             }
             // Mega Unit X
@@ -4803,16 +4813,21 @@ const Campaign = (() => {
             case "haste": f.boss.haste = Math.max(f.boss.haste || 0, dur); break;
             case "powerup": f.powerNext = true; break;
             // Supercharged Glitch's own moves
-            case "overload": {                                                   // Overload Cross: both diagonals through a square (finished words hold with Frost Armor)
-                const at = f.xbeam || crossSpot(), keep = armor ? safeCells() : new Set();
-                Game.setLetters(diagonals(at).filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !keep.has(r + "," + c)).map(([r, c]) => [r, c, ""]));
+            case "overload": {                                                   // Overload Cross: both diagonals through a square glow, then burn (finished words hold with Frost Armor)
+                const at = f.xbeam || crossSpot(), keep = armor ? safeCells() : new Set(), hitList = () => diagonals(at).filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c) && !keep.has(r + "," + c));
                 f.xbeam = null;
+                telegraph(f, diagonals(at), "#23f0ff", () => { const hit = hitList(); bossWipe(hit.map(([r, c]) => [r, c, ""])); landFx(hit, ["⚡", "✨"], "#23f0ff", 7); });
                 break;
             }
-            case "bitflip": {                                                     // Bit Flip: right letters slip to the next letter along
+            case "bitflip": {                                                     // Bit Flip: right letters glow green, then slip to the next letter along
                 const safe = safeCells(), right = ([r, c]) => g.letters[r][c] === g.puzzle.solution[r][c] && !Game.isLocked(r, c);
                 const loose = shuffle(scopeAll().filter(x => right(x) && !safe.has(x[0] + "," + x[1]))), held = shuffle(scopeAll().filter(x => right(x) && safe.has(x[0] + "," + x[1])));
-                Game.setLetters([...loose, ...(armor ? [] : held)].slice(0, armor ? Math.ceil(mv.d / 2) : mv.d).map(([r, c]) => [r, c, String.fromCharCode(65 + (g.letters[r][c].charCodeAt(0) - 64) % 26)]));
+                const picks = [...loose, ...(armor ? [] : held)].slice(0, (armor ? Math.ceil(mv.d / 2) : mv.d) + (big ? 2 : 0));
+                telegraph(f, picks, "#7cff9a", () => {
+                    const live = picks.filter(([r, c]) => g.letters[r][c] && !Game.isLocked(r, c));
+                    bossWipe(live.map(([r, c]) => [r, c, String.fromCharCode(65 + (g.letters[r][c].charCodeAt(0) - 64) % 26)]));
+                    landFx(live, ["01", "✨"], "#7cff9a", 4);
+                });
                 break;
             }
             case "remote": f.me.remote = dur; f.rc = { entry: null, wait: 0.5, t: 0, len: armor ? 4.6 : 3.2 }; break;      // see glitchTick
@@ -6842,6 +6857,23 @@ const Campaign = (() => {
             applyMe(); drawFight();
         }
     }
+    // the warning an instant move gives: every square it is about to hit glows in the move's colour with a ring closing
+    // in on it, a tone rises, and only then does the move land
+    function telegraph(f, cells, tone, land, ms = 1000) {
+        const els = cells.map(([r, c]) => Game.cellEl(r, c)).filter(Boolean);
+        els.forEach(el => { el.style.setProperty("--tele", tone); el.classList.add("tele-omen"); });
+        Sound.tone({ f: 260, f2: 780, d: ms / 1000, v: 0.045, type: "sine", boss: true });
+        setTimeout(() => {
+            els.forEach(el => { el.classList.remove("tele-omen"); el.style.removeProperty("--tele"); });
+            if (fight !== f || f.over) return;
+            land();
+        }, ms);
+    }
+    // the hit itself: a burst of particles over each square, a shake of the screen
+    function landFx(cells, emojis, color, shake = 5) {
+        cells.slice(0, 12).forEach(([r, c], i) => { const el = Game.cellEl(r, c); if (el) setTimeout(() => Powers.aura(el, emojis, "pop", 6, 600, color), i * 40); });
+        FX.shake(shake, 220);
+    }
     // Pinecone Barrage: each square about to be hit glows and ticks, then the boss lobs one cone at a time (a whistle,
     // an arc over the board), and every hit knocks its letter out in a shower of scales and leaves the square prickly
     function pineBarrage(f, picks) {
@@ -7389,7 +7421,7 @@ const Campaign = (() => {
         if (fight) fight.rays = null;
         if (board) board.classList.remove("fx-smudge", "fx-frozen");
         flareEl.classList.remove("on");
-        document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "cracked", "wyrmling", "buried", "crusted", "slagged", "anchored", "stormed", "sinking", "fusing", "snowed", "lava-col", "prickly", "pine-omen", "barnacled", "sunk", "sanded", "under-rock", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong", "x-target", "scan-safe", "reel-held", "frag-home"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
+        document.querySelectorAll("#board .cell").forEach(n => { for (const k of ["cluster-nut", "rooted", "laser-aim", "autofix", "wildfire", "egg", "cracked", "wyrmling", "buried", "crusted", "slagged", "anchored", "stormed", "sinking", "fusing", "snowed", "lava-col", "prickly", "pine-omen", "tele-omen", "barnacled", "sunk", "sanded", "under-rock", "molten", "glitch-open", "shift-open", "thorny", "folded", "piled", "gummed", "bombed", "masked", "ray-target", "shattered", "bomb-zone", "tide-wrong", "x-target", "scan-safe", "reel-held", "frag-home"]) fxSet(n, k, false); n.style.removeProperty("--sx"); if (n._vars) delete n._vars["--sx"]; });
         document.querySelectorAll("#board .mask-ltr").forEach(n => n.remove());
         if (savedClues) {
             document.querySelectorAll(".clues .clue-text").forEach((n, i) => { if (savedClues[i] != null) n.textContent = savedClues[i]; });
