@@ -26,8 +26,11 @@ export const FORTRESS_CSS = `
 .fv-hit i.off{background:#5a4650}
 .ult-mark.ult-crater{background:radial-gradient(circle at 50% 56%,rgba(8,6,6,.82) 0 28%,rgba(78,44,26,.66) 60%,rgba(28,18,14,.3) 100%);box-shadow:inset 0 0 10px 2px rgba(255,112,30,.75),inset 0 0 0 2px rgba(18,10,8,.7);animation:fv-glow 1.2s ease-in-out infinite alternate}
 .ult-mark.ult-burn{background:radial-gradient(circle at 28% 70%,rgba(255,190,70,.6) 0 7%,transparent 14%),radial-gradient(circle at 72% 30%,rgba(255,120,40,.5) 0 5%,transparent 12%),linear-gradient(180deg,transparent 42%,rgba(255,70,30,.5) 50%,transparent 58%),radial-gradient(ellipse,rgba(60,22,12,.1) 20%,rgba(54,16,8,.5) 100%);box-shadow:inset 0 0 8px 1px rgba(255,70,30,.85)}
+@keyframes fv-out{to{opacity:0;filter:saturate(.3)}}
+.ult-mark.ult-crater-out{background:radial-gradient(circle at 50% 56%,rgba(8,6,6,.82) 0 28%,rgba(78,44,26,.66) 60%,rgba(28,18,14,.3) 100%);box-shadow:inset 0 0 8px 1px rgba(255,112,30,.5),inset 0 0 0 2px rgba(18,10,8,.7);animation:fv-out 3s ease-in forwards}
+.ult-mark.ult-burn-out{background:radial-gradient(circle at 28% 70%,rgba(255,190,70,.5) 0 7%,transparent 14%),radial-gradient(ellipse,rgba(60,22,12,.1) 20%,rgba(54,16,8,.45) 100%);box-shadow:inset 0 0 6px 1px rgba(255,70,30,.6);animation:fv-out 3s ease-in forwards}
 @keyframes fv-glow{to{box-shadow:inset 0 0 13px 3px rgba(255,150,50,.9),inset 0 0 0 2px rgba(18,10,8,.7)}}
-@media (prefers-reduced-motion:reduce){.fv-hit svg,.ult-mark.ult-crater{animation:none}}
+@media (prefers-reduced-motion:reduce){.fv-hit svg,.ult-mark.ult-crater,.ult-mark.ult-crater-out,.ult-mark.ult-burn-out{animation:none}}
 `;
 
 interface Spark { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; kind: "smoke" | "glow" | "shard"; rgb: string; g: number; spin: number }
@@ -400,8 +403,10 @@ export function createFortressView(
       puff(p.x, p.y, 10, "190,200,210", c * 3, c * 0.18, "shard", 0.8, c * 4);
     }
     // craters smoke for as long as they stand
-    if (!still && state.craters.length && Math.random() < dt * Math.min(30, state.craters.length * 1.6)) {
-      const [r, col] = state.craters[Math.floor(Math.random() * state.craters.length)]!;
+    // (the smoke thins out with the fire: fewer wisps as a crater's last seconds run down)
+    const wisp = state.craters.length ? Math.floor(Math.random() * state.craters.length) : -1;
+    if (!still && wisp >= 0 && Math.random() < dt * Math.min(30, state.craters.length * 1.6) * clamp((state.craterLeft[wisp] ?? 1) / FORT.fade - 0.05)) {
+      const [r, col] = state.craters[wisp]!;
       sparks.push({ x: cx(col) + (Math.random() - 0.5) * c * 0.4, y: cy(r), vx: (Math.random() - 0.5) * 10, vy: -26 - Math.random() * 20, age: 0, life: 1.3 + Math.random() * 0.8, size: c * 0.45, kind: "smoke", rgb: "58,54,56", g: 0, spin: 0 });
     }
 
@@ -479,22 +484,60 @@ export function createFortressView(
         const k = (t - gun.firedAt) / FORT.beam;
         if (once("blast")) {
           tone(60, 28, 1.6, "sawtooth", 0, 0.22); tone(400, 120, 0.5, "square", 0, 0.08); shake?.(gun.down ? 6 : 14, gun.down ? 300 : 600);
-          puff(zx + zw / 2, zy + zh / 2, gun.down ? 14 : 50, "255,170,90", c * 8, c * 0.7, "glow", 0.9);
+          puff(zx + zw / 2, zy + zh / 2, gun.down ? 10 : 26, "255,190,110", c * 9, c * 0.16, "glow", 0.9);
           puff(zx + zw / 2, zy + zh / 2, gun.down ? 8 : 24, "60,56,58", c * 3, c * 1.1, "smoke", 1.6, -18);
         }
         if (k < 1.3) {
-          const edge = k < 0.15 ? k / 0.15 : clamp(1 - (k - 0.15) / 1.15), width = gun.down ? c * 0.9 : zw;
-          const x0 = gun.down ? cx(gun.c) - width / 2 : zx, x1 = x0 + width, top = zy, bottom = zy + zh;
+          // a column of light: it opens from the muzzle, holds, then narrows to nothing; soft edges, a white core, light streaming down it
+          const wf = k < 0.1 ? ease(k / 0.1) : 1 - ease(clamp((k - 0.62) / 0.68)), edge = clamp(1.2 - k * 0.5) * (k < 0.1 ? 0.6 + k * 4 : 1);
+          const width = (gun.down ? c * 0.9 : zw) * wf, mid = gun.down ? cx(gun.c) : zx + zw / 2, top = zy, bottom = zy + zh;
+          const neck = c * (gun.down ? 0.14 : 0.3) * (0.6 + wf * 0.4);
           ctx.save();
           ctx.globalCompositeOperation = "lighter";
-          // the beam: a cone from the muzzle opening onto the zone, with a hot core
-          for (const [grow, col, a] of [[1, "255,70,50", 0.45], [0.66, "255,160,80", 0.65], [0.34, "255,236,200", 0.85]] as const) {
-            const mid = (x0 + x1) / 2, half = (width / 2) * grow, m = muzzle.x;
-            const g = ctx.createLinearGradient(0, muzzle.y, 0, bottom);
-            g.addColorStop(0, `rgba(${col},${a * edge})`); g.addColorStop(1, `rgba(${col},${a * 0.7 * edge})`);
-            ctx.fillStyle = g;
-            ctx.beginPath(); ctx.moveTo(m - c * 0.35 * grow, muzzle.y); ctx.lineTo(mid - half, top); ctx.lineTo(mid - half, bottom); ctx.lineTo(mid + half, bottom); ctx.lineTo(mid + half, top); ctx.lineTo(m + c * 0.35 * grow, muzzle.y); ctx.closePath(); ctx.fill();
+          // the glow around it (additive), then a crisp body with a bright rim and a white-hot core (solid, so it reads on a light board)
+          const column = (half: number, nk: number) => {
+            ctx.beginPath(); ctx.moveTo(muzzle.x - nk, muzzle.y); ctx.lineTo(mid - half, top - c * 0.15); ctx.lineTo(mid - half, bottom);
+            ctx.lineTo(mid + half, bottom); ctx.lineTo(mid + half, top - c * 0.15); ctx.lineTo(muzzle.x + nk, muzzle.y); ctx.closePath();
+          };
+          for (let i = 0; i < 4; i++) { const f = i / 3; ctx.fillStyle = `rgba(255,${110 + f * 70 | 0},${70 + f * 60 | 0},${(0.06 + f * 0.05) * edge})`; column((width / 2) * (1.45 - f * 0.35) + 2, neck * (2.2 - f * 0.8)); ctx.fill(); }
+          ctx.globalCompositeOperation = "source-over";
+          const half = Math.max(1, width / 2), body = ctx.createLinearGradient(mid - half, 0, mid + half, 0);
+          for (const [at, col] of [[0, "255,84,44,.0"], [0.03, "255,96,52,.95"], [0.14, "255,150,84,.95"], [0.34, "255,214,160,.97"], [0.5, "255,252,240,1"], [0.66, "255,214,160,.97"], [0.86, "255,150,84,.95"], [0.97, "255,96,52,.95"], [1, "255,84,44,0"]] as const) {
+            const [rgb, al] = [col.slice(0, col.lastIndexOf(",")), col.slice(col.lastIndexOf(",") + 1)];
+            body.addColorStop(at, `rgba(${rgb},${+al * edge})`);
           }
+          ctx.fillStyle = body; column(half, neck); ctx.fill();
+          ctx.globalCompositeOperation = "lighter";
+          const core = ctx.createLinearGradient(mid - half * 0.4, 0, mid + half * 0.4, 0);
+          core.addColorStop(0, "rgba(255,255,255,0)"); core.addColorStop(0.5, `rgba(255,255,255,${0.7 * edge})`); core.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = core; column(half * 0.4, neck * 0.5); ctx.fill();
+          // streams of light running down it
+          const streams = gun.down ? 4 : 13;
+          for (let i = 0; i < streams; i++) {
+            const lx = mid + ((i + 0.5) / streams - 0.5) * width * 0.9, speed = 5 + (i % 4) * 1.3, ph = (i * 0.37) % 1;
+            const along = ((t * speed * 0.35 + ph) % 1), len = (bottom - muzzle.y) * 0.34, y0 = muzzle.y + (bottom - muzzle.y + len) * along - len;
+            const y1 = Math.min(bottom, y0 + len), ys = Math.max(muzzle.y, y0);
+            if (y1 <= ys) continue;
+            const g = ctx.createLinearGradient(0, ys, 0, y1);
+            g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, `rgba(255,244,226,${0.55 * edge * wf})`);
+            ctx.strokeStyle = g; ctx.lineWidth = 1.5 + (i % 3); ctx.beginPath(); ctx.moveTo(lx, ys); ctx.lineTo(lx, y1); ctx.stroke();
+          }
+          // the muzzle: a bloom with a lens streak
+          const mr = c * (1.2 + wf * 0.8), bloom = ctx.createRadialGradient(muzzle.x, muzzle.y, 0, muzzle.x, muzzle.y, mr);
+          bloom.addColorStop(0, `rgba(255,250,240,${0.95 * edge})`); bloom.addColorStop(0.3, `rgba(255,170,110,${0.55 * edge})`); bloom.addColorStop(1, "rgba(255,70,40,0)");
+          ctx.fillStyle = bloom; ctx.fillRect(muzzle.x - mr, muzzle.y - mr, mr * 2, mr * 2);
+          const streak = ctx.createLinearGradient(muzzle.x - c * 3.2, 0, muzzle.x + c * 3.2, 0);
+          streak.addColorStop(0, "rgba(255,150,100,0)"); streak.addColorStop(0.5, `rgba(255,240,220,${0.8 * edge})`); streak.addColorStop(1, "rgba(255,150,100,0)");
+          ctx.fillStyle = streak; ctx.fillRect(muzzle.x - c * 3.2, muzzle.y - 1.5, c * 6.4, 3);
+          // where it lands: a hot bloom on the ground and a shock ring running outward
+          const gy = bottom, ir = Math.max(width * 0.75, c * 1.2), impact = ctx.createRadialGradient(mid, gy, 0, mid, gy, ir);
+          impact.addColorStop(0, `rgba(255,248,235,${0.85 * edge})`); impact.addColorStop(0.35, `rgba(255,160,90,${0.5 * edge})`); impact.addColorStop(1, "rgba(255,70,30,0)");
+          ctx.save(); ctx.translate(mid, gy); ctx.scale(1, 0.38); ctx.translate(-mid, -gy);
+          ctx.fillStyle = impact; ctx.fillRect(mid - ir, gy - ir, ir * 2, ir * 2);
+          const kr = clamp(k / 0.9), ringR = (width * 0.5 + c) * (0.4 + ease(kr) * 1.5);
+          ctx.strokeStyle = `rgba(255,214,170,${0.7 * (1 - kr)})`; ctx.lineWidth = 3 + 5 * (1 - kr);
+          ctx.beginPath(); ctx.arc(mid, gy, ringR, 0, TAU); ctx.stroke();
+          ctx.restore();
           ctx.restore();
         }
       }

@@ -1401,7 +1401,7 @@ function solar({ host, random, happened, strength, level = 0 }: Setup): Effect {
 export const FORT = {
   seconds: 28, omen: 3, stagger: 0.9, tele: 2, cycle: 4.2, jam: 2, stay: 8,
   droneFirst: 5.2, droneGap: 2.3, pass: 2.6, droneWarn: 0.9,
-  gunFrom: 17.4, gunFire: 22.4, gunHits: 5, beam: 1.3, leave: 24.2,
+  gunFrom: 17.4, gunFire: 22.4, gunHits: 5, beam: 1.3, leave: 24.2, burnStay: 7, fade: 3,
 };
 export interface Shot { id: string; cannon: number; at: number; land: number; r: number; c: number; cells: Square[]; dud: boolean; done: boolean }
 export interface Cannon { id: string; i: number; hp: number; jammed: boolean; jammedAt: number }
@@ -1415,6 +1415,8 @@ export interface Fortress {
   drones: Drone[];
   gun: { hp: number; down: boolean; downAt: number; r: number; c: number; cells: Square[]; fired: boolean; firedAt: number };
   craters: Square[];
+  /** Seconds each crater still has, in the same order as `craters`: the last few are its fading out. */
+  craterLeft: number[];
   burns: Square[];
 }
 
@@ -1424,7 +1426,7 @@ function fortress({ host, random, happened, strength, level = 0 }: Setup): Effec
   const nDrones = Math.min(5, Math.max(2, Math.round(4 * strength) + (level > 0 ? 1 : 0)));
   const cannons: Cannon[] = [0, 1, 2, 3].map(i => ({ id: "c" + i, i, hp: FORT.jam, jammed: false, jammedAt: 0 }));
   const shots: Shot[] = [], drones: Drone[] = [];
-  const craters = new Map<string, number>(), burns = new Set<string>();
+  const craters = new Map<string, number>(), burns = new Map<string, number>();
   const aimed: Square[] = [];                                   // what earlier shells were aimed at, so the next goes elsewhere
   const gun: Fortress["gun"] = { hp: FORT.gunHits, down: false, downAt: 0, r: Math.floor(size / 2), c: Math.floor(size / 2), cells: [], fired: false, firedAt: 0 };
   const plan: { cannon: number; at: number }[] = [];
@@ -1456,7 +1458,8 @@ function fortress({ host, random, happened, strength, level = 0 }: Setup): Effec
   function blast(cells: Square[], crater: boolean) {
     const real = open(cells), letters = host.letters();
     real.filter(([r, c]) => !host.locked(r, c)).forEach(([r, c]) => {
-      if (crater) craters.set(key(r, c), t + FORT.stay); else burns.add(key(r, c));
+      const until = Math.min(t + (crater ? FORT.stay : FORT.burnStay), FORT.seconds - 0.1);
+      if (crater) craters.set(key(r, c), until); else burns.set(key(r, c), until);
     });
     const gone = real.filter(([r, c]) => !!letters[r]![c] && !host.locked(r, c));
     if (!gone.length) return;
@@ -1562,8 +1565,13 @@ function fortress({ host, random, happened, strength, level = 0 }: Setup): Effec
     speed: () => 1.2,
     over: () => false,
     marks: () => [
-      { kind: "crater", cells: [...craters].filter(([, until]) => until > t).map(([k]) => squareOf(k)) },
-      { kind: "burn", cells: [...burns].map(squareOf) },
+      ...(["crater", "burn"] as const).flatMap(kind => {
+        const live = [...(kind === "crater" ? craters : burns)].filter(([, until]) => until > t);
+        return [
+          { kind, cells: live.filter(([, until]) => until - t > FORT.fade).map(([k]) => squareOf(k)) },
+          { kind: kind + "-out", cells: live.filter(([, until]) => until - t <= FORT.fade).map(([k]) => squareOf(k)) },
+        ];
+      }),
     ],
     chip: () => (t < FORT.omen ? "\u{1F6E9}\uFE0F Airship Overhead"
       : t < FORT.gunFrom ? "\u{1F6E9}\uFE0F Jam the Cannons"
@@ -1573,7 +1581,8 @@ function fortress({ host, random, happened, strength, level = 0 }: Setup): Effec
     fortress: () => ({
       t, size, rounds, cannons, shots, drones, gun,
       craters: [...craters].filter(([, until]) => until > t).map(([k]) => squareOf(k)),
-      burns: [...burns].map(squareOf),
+      craterLeft: [...craters].filter(([, until]) => until > t).map(([, until]) => until - t),
+      burns: [...burns].filter(([, until]) => until > t).map(([k]) => squareOf(k)),
     }),
   };
 }
