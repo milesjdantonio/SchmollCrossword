@@ -62,8 +62,9 @@ export const ARMADA_CSS = `
 .av-eye i{width:9px;height:11px;background:#ffd23f;border:1.5px solid #2b2233;clip-path:polygon(50% 0,100% 45%,50% 100%,0 45%)}
 .av-eye i.off{background:#5a4650}
 @keyframes av-look{from{transform:scale(.88)}to{transform:scale(1.04)}}
-#board .cell.ult-mark-scorch{background-image:radial-gradient(ellipse at 50% 70%,rgba(255,110,20,.55),rgba(80,20,0,.45) 45%,rgba(40,12,4,.35) 70%,transparent 90%);transition:background-image .4s}
-@media (prefers-reduced-motion:reduce){.av-wl,.av-wr,.av-tail,.av-eye svg{animation:none}}
+.ult-mark.ult-scorch{background:radial-gradient(circle at 30% 70%,rgba(255,200,60,.55) 0 6%,transparent 13%),radial-gradient(circle at 72% 30%,rgba(255,140,30,.5) 0 4%,transparent 10%),radial-gradient(ellipse at 50% 50%,rgba(70,28,8,.12) 25%,rgba(62,20,4,.5) 100%);box-shadow:inset 0 0 8px 1px rgba(255,100,15,.9);animation:av-char .9s ease-in-out infinite alternate}
+@keyframes av-char{to{box-shadow:inset 0 0 12px 2px rgba(255,160,30,.95)}}
+@media (prefers-reduced-motion:reduce){.av-wl,.av-wr,.av-tail,.av-eye svg,.ult-mark.ult-scorch{animation:none}}
 `;
 
 interface Spark { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; kind: "fire" | "ember" | "smoke" }
