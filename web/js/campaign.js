@@ -15475,22 +15475,6 @@ const Campaign = (() => {
             + litter + stash + shrooms(420, 800, 5) + shrooms(1330, 792, 6) + shrooms(980, 804, 3)
             + `<rect width="${W}" height="${H}" fill="url(#hiVig)"/></svg>`;
     }
-    // the things on the hollow's walls that stream past while the hero runs up the trunk: shelf fungi, glowing mushrooms and hanging roots, in three depths
-    const TH_FLOW_ART = [
-        `<svg viewBox="0 0 120 46" aria-hidden="true"><path d="M2 26C30 -2 94 -4 118 18C96 34 40 38 2 30Z" fill="#c98a4a" stroke="#2a180a" stroke-width="4" stroke-linejoin="round"/><path d="M14 22C40 6 86 6 106 18" fill="none" stroke="#f0c487" stroke-width="3.5" stroke-linecap="round" opacity=".8"/><path d="M10 31C40 38 86 34 112 24" fill="none" stroke="#7a4a1c" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>`,
-        `<svg viewBox="0 0 90 70" aria-hidden="true"><g stroke="#2a180a" stroke-width="3.5" stroke-linejoin="round"><path d="M20 66V40M46 66V28M70 66V44" stroke="#e8dcc0" stroke-width="7" stroke-linecap="round"/><path d="M4 42C4 24 36 24 36 42Z" fill="#7ae0ff"/><path d="M28 30C28 8 64 8 64 30Z" fill="#b38cff"/><path d="M54 46C54 28 86 28 86 46Z" fill="#7affc0"/></g><circle cx="14" cy="34" r="3" fill="#fff" opacity=".7"/><circle cx="40" cy="20" r="3" fill="#fff" opacity=".7"/></svg>`,
-        `<svg viewBox="0 0 40 140" aria-hidden="true"><path d="M20 -4C14 30 28 54 18 84C12 104 22 120 20 138" fill="none" stroke="#24150a" stroke-width="12" stroke-linecap="round"/><path d="M20 -4C14 30 28 54 18 84C12 104 22 120 20 138" fill="none" stroke="#6a4020" stroke-width="6" stroke-linecap="round"/><path d="M19 60C8 66 4 76 6 86M21 100C32 104 36 112 34 122" fill="none" stroke="#24150a" stroke-width="3.5" stroke-linecap="round"/></svg>`
-    ];
-    const thFlow = () => {
-        const out = [];
-        for (let i = 0; i < 18; i++) {
-            const kind = i % 3, depth = i % 3 === 2 ? 1 : (i % 2 ? 2 : 3), left = i % 2 === 0;
-            const w = (kind === 0 ? 8.5 : kind === 1 ? 5.5 : 3.2) * (0.7 + depth * 0.3), x = left ? 1 + (i * 1.7) % 6 : 99 - w - ((i * 1.3) % 6);
-            const t = (3.4 - depth * 0.7).toFixed(2), d = (-(i * 0.61) % +t).toFixed(2);
-            out.push(`<i style="--x:${x.toFixed(1)}%;--w:${w.toFixed(1)}%;--t:${t}s;--d:${d}s;--o:${(0.45 + depth * 0.18).toFixed(2)}">${TH_FLOW_ART[kind].replace("<svg", left ? "<svg" : '<svg style="scale:-1 1"')}</i>`);
-        }
-        return `<div class="th-flow">${out.join("")}</div>`;
-    };
     function mvTreeScene(armor, big) {
         return new Promise(resolve => {
             const g = Game.state, n = g.puzzle.size, layer = U.el("div", { class: "results locked in th-layer" });
@@ -15499,18 +15483,16 @@ const Campaign = (() => {
             // five squirrels have hold of the board: three hang over its top edge, one climbs its left side, one hangs under it; each grips the frame with both paws
             const SPOTS = [["top", 14], ["top", 50], ["top", 82], ["left", 44], ["right", 44]];
             const sqs = SPOTS.map(([edge, p], i) => `<div class="th-sq e-${edge}" data-i="${i}" style="--p:${p}%;--d:${(0.12 + i * 0.11).toFixed(2)}s"><span>${SQ_ART}</span></div><i class="th-grip e-${edge}" data-i="${i}" style="--p:${p}%"><b></b><b></b></i>`).join("");
-            layer.innerHTML = `${mvHollowInside()}${thFlow()}
-                <div class="th-streaks">${Array.from({ length: 22 }, (_, i) => `<i style="--x:${(i * 4.6 + (i % 3) * 1.3).toFixed(1)}%;--s:${(0.7 + (i * 0.37) % 0.9).toFixed(2)}s;--d:${(-(i * 0.29) % 1.4).toFixed(2)}s;--h:${(60 + (i * 53) % 120)}px"></i>`).join("")}</div>
-                <div class="th-hero"><span>${Hero.svg(heroLook(), "", { still: true })}</span></div>
+            layer.innerHTML = `${mvHollowInside()}
                 <div class="th-table"><div class="th-board" style="--n:${n}">${cells.join("")}</div>${sqs}</div>
                 <canvas class="th-cv"></canvas><div class="th-hud"><b>Hollow Tree</b><span><i></i></span><em>Swipe the squirrels off your board</em><strong>0 of 5</strong></div><div class="th-cap"></div>`;
             document.getElementById("overlay").appendChild(layer); Game.holdClock(true);
             const cv = layer.querySelector(".th-cv"), ctx = cv.getContext("2d"), bar = layer.querySelector(".th-hud span i"), cnt = layer.querySelector(".th-hud strong"), cap = layer.querySelector(".th-cap");
+            // the player steps into the tree and finds them eating the board
+            cap.textContent = "They're eating your board"; cap.classList.add("on"); setTimeout(() => { if (!over) cap.classList.remove("on"); }, 2000);
             const sqEls = [...layer.querySelectorAll(".th-sq")], grips = [...layer.querySelectorAll(".th-grip")];
             const bitOrder = [...layer.querySelectorAll(".th-board i:not(.blk)")].sort(() => Math.random() - 0.5), gone = new Set(), LIMIT = armor ? 13 : big ? 8 : 10;
-            const motes = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), v: 0.015 + Math.random() * 0.04, ph: Math.random() * 6, r: 1.4 + Math.random() * 2.2, c: ["#9ff3ff", "#ffe38a", "#d8b4ff", "#fff6d8"][Math.floor(Math.random() * 4)] }));
-            let t = 0, last = performance.now(), over = false, ptr = null, dustT = 0;
-            const dust = [], heroEl = layer.querySelector(".th-hero");
+            let t = 0, last = performance.now(), over = false, ptr = null;
             const sweep = (x, y) => sqEls.forEach((el, i) => { if (gone.has(i)) return; const r = el.getBoundingClientRect(); if (x > r.left - 6 && x < r.right + 6 && y > r.top - 6 && y < r.bottom + 6) knock(i, x); });
             const knock = (i, x) => {
                 gone.add(i); const el = sqEls[i], r = el.getBoundingClientRect(), dir = x < r.left + r.width / 2 ? 1 : -1;
@@ -15533,25 +15515,6 @@ const Campaign = (() => {
                 const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
                 if (cv.width !== layer.clientWidth) { cv.width = layer.clientWidth; cv.height = layer.clientHeight; }
                 ctx.clearRect(0, 0, cv.width, cv.height);
-                for (const m of motes) {
-                    m.y -= m.v * dt; if (m.y < 0) m.y = 1;
-                    const x = (m.x + Math.sin(t * 0.6 + m.ph) * 0.025) * cv.width, y = m.y * cv.height, a = 0.3 + 0.45 * Math.sin(t * 2.2 + m.ph);
-                    ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = m.c; ctx.shadowColor = m.c; ctx.shadowBlur = 14; ctx.beginPath(); ctx.arc(x, y, m.r, 0, 6.283); ctx.fill();
-                }
-                ctx.globalAlpha = 1; ctx.shadowBlur = 0;
-                if (!over || gone.size >= 5) {
-                    dustT -= dt;
-                    if (dustT <= 0 && heroEl) {
-                        dustT = 0.06; const hr = heroEl.getBoundingClientRect();
-                        for (let k = 0; k < 2; k++) dust.push({ x: hr.left + hr.width * (0.38 + Math.random() * 0.24), y: hr.bottom - hr.height * 0.08, vx: (Math.random() - 0.5) * 70, vy: -Math.random() * 28, r: 4 + Math.random() * 7, life: 0, max: 0.7 + Math.random() * 0.5 });
-                    }
-                }
-                for (let k = dust.length - 1; k >= 0; k--) {
-                    const d = dust[k]; d.life += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vy -= 10 * dt;
-                    const q = d.life / d.max; if (q >= 1) { dust.splice(k, 1); continue; }
-                    ctx.globalAlpha = (1 - q) * 0.5; ctx.fillStyle = "#c9a778"; ctx.beginPath(); ctx.arc(d.x, d.y, d.r * (0.6 + q * 1.4), 0, 6.283); ctx.fill();
-                }
-                ctx.globalAlpha = 1;
                 if (!over) {
                     const run = Math.max(0, t - 2.2), frac = Math.min(1, run / LIMIT); bar.style.width = (100 - frac * 100) + "%";
                     // the squirrels nibble the board while they hold it: letters vanish a bite at a time
@@ -16451,55 +16414,20 @@ const Campaign = (() => {
     };
     function mvLavaShield(f, armor, big) {
         // a lava barrier soaks up your next attack; meanwhile a laser charges on your fullest row, sweeps along it burning the letters
-        // as its head passes, and lava runs down from the scorch line as one curtain, burning up to 3 squares below it in every column
+        // as its head passes, and lava floods down from the scorch line square by square, burning up to 3 squares below it in every column
         const g = Game.state, n = g.puzzle.size, k0 = (f.th && f.th.k) || 0, windup = (armor ? 3.4 : 2.6) / (0.95 + k0 * 0.05), SWEEP = 1.0, POUR = 2.2, DEPTH = 3;
-        const shield = mvSprite("mv-lshield", lavaShieldArt()), beam = mvSprite("mv-lbeam", "<i></i>"), curtain = mvSprite("mv-ldrips", "<canvas></canvas>");
-        for (const e of [shield, beam, curtain]) e.style.pointerEvents = "none";
-        beam.style.opacity = "0"; curtain.style.opacity = "0";
+        const shield = mvSprite("mv-lshield", lavaShieldArt()), beam = mvSprite("mv-lbeam", "<i></i>");
+        for (const e of [shield, beam]) e.style.pointerEvents = "none";
+        beam.style.opacity = "0";
         f.boss.ward = 1;
         const top = Math.max(1, Math.floor((n - 1) / 2)), rows = [...Array(top).keys()].map(r => [r, looseLetters().filter(([rr]) => rr === r).length + Math.random() * 1.5]).sort((a, b) => b[1] - a[1]), row = rows[0][0];   // the laser is aimed high: it takes a row from the upper half, and the lava curtain then covers the middle of the board
-        let clock = 0, phase = "shield", hint = false, held = true, faded = false; const burned = new Set();
+        let clock = 0, phase = "shield", hint = false, held = true, poured = false; const burned = new Set();
         const burn = (cell, up) => {
             const id = mvId(cell); if (burned.has(id)) return; burned.add(id);
             const p = mvCenter(cell), cl = Game.cellEl(cell[0], cell[1]);
-            if (cl) { cl.classList.add("mv-lavasq"); setTimeout(() => cl.classList.remove("mv-lavasq"), 1600); }
+            if (cl) { cl.classList.add("mv-lavasq", "sqin"); setTimeout(() => cl.classList.add("sqout"), 1300); setTimeout(() => cl.classList.remove("mv-lavasq", "sqin", "sqout"), 1900); }
             if (g.letters[cell[0]][cell[1]] && libTakeable(cell)) { const ch = g.letters[cell[0]][cell[1]]; bossWipe([[cell[0], cell[1], ""]]); mvFling(cell, ch, (Math.random() - 0.5) * 220, up ? -320 : -200, (Math.random() - 0.5) * 520, 1, 760); mvScorch(id); }
             mvLavaFx(p.x, p.y, up ? 10 : 6, 1);
-        };
-        // the lava hangs from the scorch line and droops: thick drips that swell, sag and stretch, each ending in a heavy bulb that sometimes lets go
-        const cvD = curtain.firstChild, ctxD = cvD.getContext("2d"), dprD = Math.min(1.5, window.devicePixelRatio || 1);
-        const colD = Array.from({ length: n }, () => ({ st: Math.random() * 0.5, dur: 1.0 + Math.random() * 0.6, extra: (Math.random() - 0.5) * 0.4, w: 0.34 + Math.random() * 0.12, will: Math.random() < 0.55, drop: null, dropped: false }));
-        const drawDrips = (clk, dt, deep, sz, W, H, cool, y0) => {
-            const pw = Math.round(W * dprD), ph = Math.round(H * dprD), z0 = libZone();
-            if (cvD.width !== pw || cvD.height !== ph) { cvD.width = pw; cvD.height = ph; }
-            ctxD.setTransform(dprD, 0, 0, dprD, 0, 0); ctxD.clearRect(0, 0, W, H);
-            const tips = [], sg = ctxD.createLinearGradient(0, 0, 0, sz * 0.5);
-            sg.addColorStop(0, `rgba(255, 214, 110, ${(0.85 * (1 - cool * 0.7)).toFixed(2)})`); sg.addColorStop(1, "rgba(255, 90, 20, 0)");
-            ctxD.fillStyle = sg; ctxD.fillRect(0, 0, W, sz * 0.5);
-            for (let c = 0; c < n; c++) {
-                const d = colD[c], x = sz * 0.15 + (c + 0.5) * sz, k = Math.max(0, Math.min(1, (clk - d.st) / d.dur));
-                const e = k < 0.35 ? 0.12 * Math.pow(k / 0.35, 1.5) : 0.12 + 0.88 * (1 - Math.pow(1 - (k - 0.35) / 0.65, 3));
-                const len = e * (deep * sz + sz * (0.4 + d.extra)), w = sz * d.w;
-                tips[c] = y0 + len;
-                if (len > 2) {
-                    const tx = x + Math.sin(clk * 2.2 + c * 1.3) * sz * 0.015, bulbR = w * (0.52 + 0.22 * e), bulbY = Math.max(w * 1.3, len - bulbR * 0.9), p = new Path2D();
-                    p.moveTo(tx - w * 1.35, 0); p.quadraticCurveTo(tx - w * 0.45, 0, tx - w * 0.45, w * 1.4); p.lineTo(tx - w * 0.45, bulbY); p.arc(tx, bulbY, bulbR, Math.PI, 0, true);
-                    p.lineTo(tx + w * 0.45, w * 1.4); p.quadraticCurveTo(tx + w * 0.45, 0, tx + w * 1.35, 0); p.closePath();
-                    const gr = ctxD.createLinearGradient(0, 0, 0, len + bulbR);
-                    gr.addColorStop(0, "#ff5a14"); gr.addColorStop(0.5, "#ff9a2a"); gr.addColorStop(0.86, "#ffd25a"); gr.addColorStop(1, "#fff0b0");
-                    ctxD.save(); ctxD.shadowColor = "rgba(255, 120, 30, .8)"; ctxD.shadowBlur = 10 * (1 - cool); ctxD.fillStyle = gr; ctxD.fill(p); ctxD.restore();
-                    if (cool > 0) { ctxD.globalAlpha = cool * 0.72; ctxD.fillStyle = "#2a1410"; ctxD.fill(p); ctxD.globalAlpha = 1; }
-                    ctxD.lineJoin = "round"; ctxD.lineWidth = 3.2; ctxD.strokeStyle = "#3a0e08"; ctxD.stroke(p);
-                    ctxD.strokeStyle = `rgba(255, 255, 255, ${(0.5 * (1 - cool)).toFixed(2)})`; ctxD.lineWidth = Math.max(1.5, w * 0.14); ctxD.lineCap = "round"; ctxD.beginPath(); ctxD.moveTo(tx - w * 0.2, w * 1.5); ctxD.lineTo(tx - w * 0.2, Math.max(w * 1.6, bulbY - bulbR * 0.3)); ctxD.stroke();
-                }
-                if (k >= 1 && d.will && !d.dropped) { d.dropped = true; d.drop = { y: len + w * 0.2, vy: 40 }; }
-                if (d.drop) {                                                                                                  // a bulb lets go and falls
-                    d.drop.vy += 1100 * dt; d.drop.y += d.drop.vy * dt; const r = w * 0.3;
-                    ctxD.beginPath(); ctxD.ellipse(x, d.drop.y, r * 0.8, r * 1.15, 0, 0, 6.283); ctxD.fillStyle = "#ffb347"; ctxD.fill(); ctxD.lineWidth = 2.4; ctxD.strokeStyle = "#3a0e08"; ctxD.stroke();
-                    if (d.drop.y > H - 6) { mvLavaFx(z0.left - sz * 0.15 + x, y0 + d.drop.y, 5, 1); d.drop = null; }
-                }
-            }
-            return tips;
         };
         Sound.tone({ f: 120, f2: 300, d: 0.9, v: 0.08, type: "sawtooth", boss: true });
         mvRun(f, "lavashield", {
@@ -16519,23 +16447,20 @@ const Campaign = (() => {
                     mvBox(beam, z.left - sz * 0.2, rowY + sz * 0.05, Math.max(4, headX - (z.left - sz * 0.2)), sz * 0.9); beam.style.opacity = "1";
                     FX.burst({ x: headX, y: rowY + sz * 0.5, n: 3, colors: ["#fff0b0", "#ff9a2a", "#ff4a14"], shape: "circle", speed: [80, 260], gravity: 200, life: [0.3, 0.7], size: [3, 7] });
                     for (const cell of mvRowSq(row, n)) if (mvCenter(cell).x <= headX) burn(cell, true);
-                    if (clock >= SWEEP + 0.35) { phase = "pour"; clock = 0; mvFade(beam, 500); setTimeout(() => mvSyncAll(mvRowSq(row, n), "mv-lavasq", false), 900); curtain.style.opacity = "1"; mvBeep(160, 70, 1.4, 0.06, "sine"); }
+                    if (clock >= SWEEP + 0.35) { phase = "pour"; clock = 0; mvFade(beam, 500); setTimeout(() => mvSyncAll(mvRowSq(row, n), "mv-lavasq", false), 900); mvBeep(160, 70, 1.4, 0.06, "sine"); }
                 } else if (phase === "pour") {
-                    // the lava droops from the scorch line in thick drips; each tip burns the letter it reaches
-                    const deep = Math.min(DEPTH, n - 1 - row), HH = (deep + 1.5) * sz, WW = z.width + sz * 0.3, y0 = rowY + sz * 0.62;
-                    mvBox(curtain, z.left - sz * 0.15, y0, WW, HH);
-                    const tips = drawDrips(clock, dt, deep, sz, WW, HH, 0, y0);
-                    for (let c = 0; c < n; c++) for (let r = row + 1; r <= row + deep; r++) if (g.puzzle.solution[r][c] !== "." && mvCenter([r, c]).y <= tips[c] + sz * 0.1) burn([r, c], false);
+                    // the lava runs down from the scorch line as glowing squares: each column lights one square at a time, in a slow wave from left to right
+                    if (!poured) {
+                        poured = true; const deep = Math.min(DEPTH, n - 1 - row);
+                        for (let c = 0; c < n; c++) for (let r = row + 1; r <= row + deep; r++) if (g.puzzle.solution[r][c] !== ".") setTimeout(() => { if (mv.layer) burn([r, c], false); }, c * 90 + (r - row - 1) * 330);
+                    }
                     if (Math.random() < dt * 10) mvLavaFx(z.left + Math.random() * z.width, rowY + sz * 0.8, 1, 1);
-                    if (clock > POUR + 0.4) { phase = "tail"; clock = 0; faded = false; }
+                    if (clock > POUR + 0.4) { phase = "tail"; clock = 0; }
                 } else if (phase === "tail") {
-                    // the drips cool and darken, then fade
-                    if (clock < 1.6) { const deep = Math.min(DEPTH, n - 1 - row), HH = (deep + 1.5) * sz, WW = z.width + sz * 0.3, y0 = rowY + sz * 0.62; mvBox(curtain, z.left - sz * 0.15, y0, WW, HH); drawDrips(POUR + 0.4 + clock, dt, deep, sz, WW, HH, Math.min(1, clock / 1.0), y0); }
-                    if (clock > 1.0 && !faded) { faded = true; mvFade(curtain, 700); }
-                    if (clock > (held ? 8 : 1.6)) { if (held) { f.boss.ward = 0; mvFade(shield, 500); } return false; } }
+                    if (clock > (held ? 8 : 1.9)) { if (held) { f.boss.ward = 0; mvFade(shield, 500); } return false; } }
                 return true;
             },
-            clear() { for (const e of [shield, beam, curtain]) mvFade(e, 500); }
+            clear() { for (const e of [shield, beam]) mvFade(e, 500); }
         });
     }
     // ---- 20.9 Rock Minions
