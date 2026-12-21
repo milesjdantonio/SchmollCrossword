@@ -717,7 +717,7 @@ export function startPowers() {
 
         dunes: [B("Chasing Spout", "🌪️", "spout", 16, "a sand spout drifts over your board toward the square you last typed in, flinging every letter it crosses (click it 3 times to break it)", { proj: null, aura: ["🟫", "💨"], motion: "swirl" }),
             B("Burrow Line", "🪱", "burrowline", 9, "the worm lands on your board, tunnels along a line destroying every letter on it, then bursts out and throws sand over the rest", { proj: "🪱", aura: ["🟫", "💥"], motion: "fall" }),
-            B("Sand Ball", "🟤", "sandball", 0, "rolls a ball of sand that turns into 5 letters on its board: break it first and the letters are yours", { proj: "🟤", aura: ["🟫", "✨"], motion: "orbit" }),
+            B("Sand Ball", "🟤", "sandball", 0, "rolls a ball of sand over two rows of your board and turns their letters into letters on its board: break it first and they stay yours", { proj: "🟤", aura: ["🟫", "✨"], motion: "orbit" }),
             B("Sandpit", "🕳️", "sandpit", 14, "a sandpit opens over your board and grows from one square to five wide, swallowing every letter inside (click it 5 times to fill it)", { proj: "🕳️", aura: ["🟫", "💥"], motion: "fall" }),
             B("Tremor Sense", "〰️", "tremor", 16, "listens through the sand: letters typed less than a second apart send ripples through it, and at three ripples it breaches under your cursor, swallowing your word", { proj: null, aura: ["🟫", "〰️"], motion: "drift" }),
             B("Excavation", "🔍", "excavate", 15, "buries your letters in sand: sweep your pointer back and forth over each one to brush it clean, or it stays buried", { proj: null, aura: ["🟫", "✨"], motion: "fall" }),
