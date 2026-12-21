@@ -3439,11 +3439,17 @@ const Campaign = (() => {
     }
 
     // ---- your abilities ----
+    // Squares a boss move is holding (a bird's or squirrel's letter, ice, a rock on top): the abilities that hand you letters leave these alone
+    const HELD_CLASSES = ["bird-taken", "nut-taken", "mv-iced", "under-rock", "buried", "crusted", "slagged"];
+    const heldAt = (r, c) => { const el = Game.cellEl(r, c); return !!el && HELD_CLASSES.some(k => el.classList.contains(k)); };
+    const giveCells = list => Game.fillCells(list.filter(([r, c]) => !heldAt(r, c)));
+    const boardHeld = () => !!document.querySelector(HELD_CLASSES.map(k => "#board .cell." + k).join(", "));
     // why an ability can't be used right now (null: it can)
     function cantUse(a) {
         const f = fight, g = Game.state;
         const myBad = Object.entries(f.me).some(([k, v]) => k !== "decree" && k !== "shield" && k !== "reflect" && v > 0 && v !== true)
-            || f.thorns || f.gum || f.bombAt || f.curse || (f.barn && f.barn.size) || (f.molten && f.molten.size) || openGlitches().size || shiftOpen();   // (the angel's decree can't be washed off)
+            || f.thorns || f.gum || f.bombAt || f.curse || (f.barn && f.barn.size) || (f.molten && f.molten.size) || openGlitches().size || shiftOpen()
+            || boardHeld() || [f.iced, f.sandcols, f.mounds, f.pitCells, f.flood, f.lanes, f.carto, f.hotcols, f.cones].some(v => v && v.size > 0);   // (the angel's decree can't be washed off)
         switch (a.kind) {
             case "erase": case "scatter": return f.done.length ? null : "The boss hasn't finished a word yet.";
             case "knock": case "undo": case "chomp": case "blackhole": return bossFilled().length ? null : "The boss's board is still empty.";
@@ -3522,7 +3528,7 @@ const Campaign = (() => {
             case "junk": b.junk = (b.junk || 0) + 5; break;
             case "erase": { const last = f.done[f.done.length - 1]; if (last && !wipe(Game.cellsOf(last), false, last)) wipe(Game.cellsOf(last), true); break; }   // (every letter shared with another finished word: it goes anyway)
             case "shield": f.me.shield = 1; break;
-            case "stutter": max("stutter", 15); break;
+            case "stutter": max("stutter", 20); break;
             case "vines": {
                 const open = f.letters.flatMap((row, r) => row.map((ch, c) => [r, c, ch])).filter(([, , ch]) => ch === "").map(([r, c]) => r + "," + c);
                 const pick = open.sort(() => Math.random() - 0.5).slice(0, 4);
@@ -3533,9 +3539,9 @@ const Campaign = (() => {
             case "sun": f.buff.sun = 30; break;
             case "knock": wipe(bossFilled().sort(() => Math.random() - 0.5).slice(0, 3), true); break;
             case "bury": b.buryN = (b.buryN || 0) + 3; break;
-            case "hint": Game.giveLetters(2); break;
+            case "hint": giveCells(scopeAll().filter(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c]).sort(() => Math.random() - 0.5).slice(0, 2)); break;
             case "slow": max("slow", 10); break;
-            case "super": Game.fillCells(firstLetters(3)); break;                  // Sugar Rush: the first letters of 3 words
+            case "super": giveCells(firstLetters(3)); break;                  // Sugar Rush: the first letters of 3 words
             case "reflect": f.me.reflect = 1; break;
             case "cleanse": { const decree = f.me.decree; f.me = { shield: f.me.shield, reflect: f.me.reflect }; f.thorns = null; clearMe(true); if (decree > 0) f.me.decree = decree; break; }   // (not the angel's decree)
             case "bubble": max("bubble", 15); break;
@@ -3571,7 +3577,7 @@ const Campaign = (() => {
             case "chomp": chomp(); break;
             case "cheat": flashAnswer(currentMyEntry()); break;
             case "extralife": f.extraLife = true; break;
-            case "autofill": Game.fillCells(autoFillCells()); break;
+            case "autofill": giveCells(autoFillCells()); break;
             case "overclock": f.buff.overclock = 15; f.ocN = 0; break;      // up to 5 letters
             case "firewall": f.buff.firewall = 30; if (f.pending) { f.windup *= 2; f.windupMax *= 2; } break;
             case "calm": f.buff.calm = 30; if (f.enraged) { setEnraged(false); speak("...fine. I'll be quiet.", 2000); } break;
@@ -3597,7 +3603,7 @@ const Campaign = (() => {
                     if (e === cur || !Game.cellsOf(e).some(([r, c]) => mine.has(r + "," + c))) continue;
                     for (const [r, c] of Game.cellsOf(e)) { const id = r + "," + c; if (!seen.has(id) && g.letters[r][c] === g.puzzle.solution[r][c] && !Game.isLocked(r, c)) { seen.add(id); right.push([r, c]); } }
                 }
-                Game.fillCells(right);
+                giveCells(right);
                 floatText(right.length ? `${right.length} letters rooted 🌳` : "Nothing to root yet 🌳", !!right.length);
                 break;
             }
@@ -3613,7 +3619,7 @@ const Campaign = (() => {
                     if (fight !== f || f.over || g.solved || g.puzzle !== board) return;
                     const cells = Game.cellsOf(cur).filter(([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c] && !Game.isLocked(r, c)).slice(0, 4);
                     if (!cells.length) return;
-                    Game.fillCells(cells);
+                    giveCells(cells);
                     Powers.aura(boardArea(), ["🌱", "🌿"], "rise", 8, 1200);
                     floatText(`The sapling grew ${cells.length} letters 🌿`);
                     drawFight();
@@ -3624,7 +3630,7 @@ const Campaign = (() => {
                 const need = {};
                 scopeAll().forEach(([r, c]) => { const ch = g.puzzle.solution[r][c]; if (g.letters[r][c] !== ch && !Game.isLocked(r, c)) (need[ch] = need[ch] || []).push([r, c]); });
                 const best = Object.entries(need).sort((x, y) => y[1].length - x[1].length)[0];
-                if (best) { Game.fillCells(best[1].slice(0, 5)); floatText(`Every ${best[0]} you needed 🦪`); }
+                if (best) { giveCells(best[1].slice(0, 5)); floatText(`Every ${best[0]} you needed 🦪`); }
                 break;
             }
             case "tidechart": f.buff.tide = 10; break;           // Tide Chart: see drawTide
@@ -3698,10 +3704,10 @@ const Campaign = (() => {
                 wipe(bossFilled().sort((a, b2) => Math.hypot(a[0] - m, a[1] - m) - Math.hypot(b2[0] - m, b2[1] - m)).slice(0, 5), true);
                 break;
             }
-            case "reverse": max("reverse", 6); f.revAcc = 0; break;
+            case "reverse": max("reverse", 8); f.revAcc = 0; break;
             case "wormhole": max("worm", 10); f.wormFrom = f.log.length; break;
             // the Celestial Rift
-            case "constellation": Game.fillCells(crossings().slice(0, 4)); break;
+            case "constellation": giveCells(crossings().filter(([r, c]) => !heldAt(r, c)).slice(0, 4)); break;
             case "wish": f.wish = true; break;
             case "purify": {                                             // Purifying Light: up to 3 of your wrong letters turn right
                 const cells = wrongMine().sort(() => Math.random() - 0.5).slice(0, 3);
@@ -3967,7 +3973,43 @@ const Campaign = (() => {
         maelstrom: { look: "swirl", hits: 2, back: () => { bossStun(2); return "The whirlpool turns on Poseidon: dizzy for 2s"; } },
         faultline: { look: "crack", hits: 2, back: () => { bossStun(2); return "You braced the fault: it splits under the Lava Beast instead (2s)"; } },
         overload: { look: "target", hits: 2, back: () => { const n = bossLoseDiagonals(); fight.xbeam = null; return `The beams turn on the machine: it loses both its diagonals (${n} letters)`; } },
-        overvolt: { look: "gauge", hits: 2, back: () => { bossStun(4); return "You blew its fuse: the surge fries it instead (4s)"; } }
+        overvolt: { look: "gauge", hits: 2, back: () => { bossStun(4); return "You blew its fuse: the surge fries it instead (4s)"; } },
+        // the counters added in the balance pass: moves that had only a finish-a-word or in-move counter now also show a target during the wind-up
+        inkblot: { look: "cap", hits: 2, back: () => { bossBlind(3); return "The blot spills the other way: the Eraser can't see its board (3s)"; } },
+        beat: { look: "gauge", hits: 2, back: () => { bossStun(2.5); return "You smashed the metronome: the beat gate jams on Glitch (2.5s)"; } },
+        bitflip: { look: "hand", hits: 2, back: () => { bossLose(3); return "The flip runs backwards: 3 of its letters are flipped away"; } },
+        pull: { look: "hand", hits: 2, back: () => { bossStun(2.5); return "You tied the tentacles in a knot: the Kraken is stuck (2.5s)"; } },
+        snowfight: { look: "icicle", hits: 2, back: () => { bossBlind(3); return "Your snowball lands first: the Yeti is blinded (3s)"; } },
+        creases: { look: "crack", hits: 2, back: () => { bossLose(3); return "The crease folds back: 3 of its letters are tucked away"; } },
+        plates: { look: "crack", hits: 2, back: () => { bossStun(2.5); return "The ice plates slam together over the Yeti (2.5s)"; } },
+        weeds: { look: "branch", hits: 2, back: () => { bossSlow(5); return "The weeds tangle the Queen: she writes slowly (5s)"; } },
+        scraps: { look: "feather", hits: 2, back: () => { bossBlind(3); return "The torn pages fly into the librarian's face (3s)"; } },
+        brush: { look: "feather", hits: 2, back: () => { bossBlind(3); return "A gust blows the petals back over the Queen's eyes (3s)"; } },
+        excavate: { look: "jet", hits: 2, back: () => { bossSlow(5); return "The sand buries the worm's own letters: it writes slowly (5s)"; } },
+        dogfight: { look: "wings", hits: 3, back: () => { bossLose(4); return "You downed the lead biplane: 4 of the knight's letters go with it"; } },
+        hoard: { look: "target", hits: 3, back: () => { bossStun(3.5); return "You jammed the drones' signal: the hoard drops on the knight (3.5s)"; } },
+        plughole: { look: "spiral", hits: 3, back: () => { bossLose(4); return "The whirlpool reverses: 4 of the Kraken's letters go down the drain"; } },
+        hail: { look: "icicle", hits: 2, back: () => { bossLose(3); return "You turned the hail round: it dents 3 of Thunderhead's letters"; } },
+        gumdrops: { look: "bubble", hits: 2, back: () => { bossStun(2.5); return "The gumdrops gum up the king's hands (2.5s)"; } },
+        books: { look: "hand", hits: 2, back: () => { bossStun(2.5); return "You slammed the books shut: the poltergeist is stunned (2.5s)"; } },
+        magmarocks: { look: "sun", hits: 2, back: () => { bossLose(3); return "The rocks fly back at the Lava Beast: 3 of its letters burn"; } },
+        mooncrush: { look: "star", hits: 3, back: () => { bossLose(5); return "You split the moon early: the shards fly back (5 of the Void's letters)"; } },
+        holyspears: { look: "lance", hits: 3, back: () => { bossStun(3); return "You turned the spears: they pin the angel in place (3s)"; } },
+        fizz: { look: "bubble", hits: 2, back: () => { bossLose(3); return "The fizz bubbles over the boss's own board (3 letters)"; } },
+        paw: { look: "paw", hits: 2, back: () => { bossStun(2.5); return "The honey sticks the bear's own paw (2.5s)"; } },
+        clam: { look: "jaws", hits: 2, back: () => { bossStun(2.5); return "You jammed the clam shut on Poseidon's own tentacle (2.5s)"; } },
+        waterball: { look: "bubble", hits: 2, back: () => { bossBlind(3); return "The ball bursts over Poseidon: soaked and blind (3s)"; } },
+        sirens: { look: "swirl", hits: 2, back: () => { bossStun(2.5); return "You blocked your ears: the song echoes back at the boss (2.5s)"; } },
+        breath: { look: "bubble", hits: 2, back: () => { bossStun(2.5); return "You caught a lungful: Poseidon gasps instead (2.5s)"; } },
+        stuckkey: { look: "hand", hits: 2, back: () => { bossStun(2.5); return "You unstuck the key: it jams on the boss (2.5s)"; } },
+        scanline: { look: "bar", hits: 2, back: () => { bossLose(3); return "The scan line sweeps the boss's own board (3 letters)"; } },
+        carouselx: { look: "wheel", hits: 2, back: () => { bossStun(2.5); return "You stopped the carousel: the ringmaster is dizzy (2.5s)"; } },
+        pickgrid: { look: "target", hits: 2, back: () => { bossLose(3); return "You solved its captcha for it: 3 of its letters are corrected away"; } },
+        dragonfire: { look: "flame", hits: 3, back: () => { bossLose(4); return "The dragons turn on their master: 4 of the Wyrm's letters scorch"; } },
+        fireworks: { look: "flame", hits: 3, back: () => { bossLose(4); return "The rockets turn on the ringmaster: 4 of its letters light up and go"; } },
+        tuner: { look: "gauge", hits: 2, back: () => { bossBlind(3); return "The static washes over the boss instead (3s)"; } },
+        frags: { look: "crack", hits: 2, back: () => { bossLose(3); return "The shards fly back: 3 of its letters shatter"; } },
+        reels: { look: "wheel", hits: 2, back: () => { bossStun(2.5); return "The reels jam on the boss's own board (2.5s)"; } }
     };
     let interceptEl = null;
     // the target turns up somewhere random on the screen, drifts about, and jumps somewhere new after every hit
@@ -17245,7 +17287,7 @@ const Campaign = (() => {
         }
         if (f.buff.chorus > 0 && letter && letter === g.puzzle.solution[row][col] && (f.chorusN || 0) < 6) {      // Angel Chorus
             const mine = Game.cellsOf(currentMyEntry()) || [];
-            const others = scopeAll().filter(([r, c]) => (r !== row || c !== col) && g.puzzle.solution[r][c] === letter && g.letters[r][c] !== letter && !Game.isLocked(r, c));
+            const others = scopeAll().filter(([r, c]) => (r !== row || c !== col) && g.puzzle.solution[r][c] === letter && g.letters[r][c] !== letter && !Game.isLocked(r, c) && !heldAt(r, c));
             const pickFrom = others.filter(([r, c]) => !mine.some(([r2, c2]) => r2 === r && c2 === c));
             const to = U.pick(pickFrom.length ? pickFrom : others);
             if (to) {
@@ -17392,7 +17434,7 @@ const Campaign = (() => {
         if (f.me.ascend > 0 && (f.ascAcc = (f.ascAcc || 0) + dt) >= 2) { f.ascAcc = 0; ascendOne(f, g); }   // Ascension: a letter floats up every 2s
         if (f.buff.conch > 0 && (f.conchAcc = (f.conchAcc || 0) + dt) >= 3) {      // Conch Call: your companion types a right letter every 3s
             f.conchAcc = 0;
-            const cur = currentMyEntry(), want = ([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c] && !Game.isLocked(r, c);
+            const cur = currentMyEntry(), want = ([r, c]) => g.letters[r][c] !== g.puzzle.solution[r][c] && !Game.isLocked(r, c) && !heldAt(r, c);
             const cell = (cur && Game.cellsOf(cur).find(want)) || scopeAll().find(want);
             if (cell) { Game.setLetters([[cell[0], cell[1], g.puzzle.solution[cell[0]][cell[1]]]]); const el = Game.cellEl(cell[0], cell[1]); if (el) { U.restart(el, "flip"); Powers.aura(el, ["🐚"], "pop", 2, 500); } }
         }
