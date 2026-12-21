@@ -173,9 +173,56 @@ describe("the ultimates still to be drawn", () => {
     };
     const ignored = lost(false), fought = lost(true);
     expect(ignored.gone).toBeGreaterThan(SOLUTION.join("").replace(/\./g, "").length * 0.5);
-    expect(fought.gone).toBeLessThan(ignored.gone / 3);
-    // Venus rots a cloud and Uranus freezes columns, both of which stop typing there; everything leaves scars
-    for (const kind of ["scar", "gas", "frost"]) expect([...ignored.seen], kind).toContain(kind);
+    // countered perfectly it still costs you: every planet grazes and the Sun's last flare lands
+    expect(fought.gone).toBeGreaterThan(0);
+    expect(fought.gone).toBeLessThan(ignored.gone * 0.85);
+    // Venus rots a cloud, Uranus freezes columns, Mars's dust changes letters and Saturn's rings hold words
+    for (const kind of ["scar", "gas", "frost", "dust", "held"]) expect([...ignored.seen], kind).toContain(kind);
+  });
+
+  it("The Solar System: Saturn's rings carry words to the Void, and clicking a ring twice gives its word back", () => {
+    const run = (free: boolean) => {
+      const r = trial("space");
+      SOLUTION.forEach((row, a) => [...row].forEach((ch, b) => { if (ch !== ".") r.letters[a]![b] = ch; }));
+      r.toLand();
+      const effect = r.effect();
+      let sawRing = false, heldWord = false, restored = false;
+      for (let t = 0; t < effect.lasts! + 2; t += 0.1) {
+        r.pass(0.1);
+        for (const g of effect.solar!().rings) {
+          if (!g.cells.length) continue;
+          sawRing = true;
+          if (g.taken && !g.freed && !g.gone) {
+            heldWord = true;
+            expect(effect.blocks(g.cells[0]![0], g.cells[0]![1])).toBe(true);
+            if (free) { effect.click!(g.id); effect.click!(g.id); }
+          }
+          if (g.freed && g.taken && g.cells.every(([a, b]) => r.letters[a]![b] === g.letters[g.cells.findIndex(([x, y]) => x === a && y === b)])) restored = true;
+        }
+      }
+      return { sawRing, heldWord, restored, boss: r.board.bossGot };
+    };
+    const left = run(false), freed = run(true);
+    expect(left.sawRing && left.heldWord).toBe(true);
+    expect(left.boss).toBeGreaterThan(0);
+    expect(freed.restored).toBe(true);
+    expect(freed.boss).toBeLessThan(left.boss);
+  });
+
+  it("The Solar System: Mars's dust turns letters into other letters instead of taking them", () => {
+    const r = trial("space");
+    SOLUTION.forEach((row, a) => [...row].forEach((ch, b) => { if (ch !== ".") r.letters[a]![b] = ch; }));
+    r.toLand();
+    const effect = r.effect();
+    let changed = 0;
+    for (let t = 0; t < effect.lasts! + 2; t += 0.1) {
+      r.pass(0.1);
+      for (const [a, b] of effect.marks().find(m => m.kind === "dust")!.cells) {
+        const here = r.letters[a]![b];
+        if (here && here !== SOLUTION[a]![b]) changed++;
+      }
+    }
+    expect(changed).toBeGreaterThan(0);
   });
 
   it("The Solar System: Venus's cloud and Uranus's ice stop typing for a while, then let go", () => {

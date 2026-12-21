@@ -1018,7 +1018,13 @@ const BY_FORCE: Planet[] = ["jupiter", "saturn", "mars", "venus", "uranus", "nep
 export const HITS: Record<Planet, number> = { mercury: 2, venus: 3, earth: 3, mars: 3, jupiter: 4, saturn: 3, uranus: 3, neptune: 3 };
 export const SOLAR = {
   hold: 4.5, flight: 1.7, first: 2.5, last: 1.6, charge: 2.8, beam: 2.3, fade: 1.8, sunHits: 4,
-  stay: 6.5, mars: 3.6, uranus: 3.4, saturn: 2.2, jupiter: 0.14, mercury: 11,
+  stay: 6.5, mars: 3.6, uranus: 3.4, jupiter: 0.14, mercury: 11,
+  /** A planet you knock back still grazes the board: this share of what it would have hit (at least two squares). */
+  graze: 0.22, grazeAfter: 0.55,
+  /** The Sun's last flare when it's dropped: how long after, and how many columns. */
+  flare: 0.6, flareCols: 2,
+  /** Saturn's rings come off and each carries a word to the Void. */
+  rings: { first: 0.5, between: 0.65, fly: 1.0, carry: 6.2, away: 1.1, hits: 2, free: 0.45 },
 };
 
 export interface Throw {
@@ -1040,6 +1046,25 @@ export interface Throw {
   stopped: boolean;
   stoppedAt: number;
   landed: boolean;
+  /** What a knocked-back planet still grazes, and when. */
+  graze: Square[];
+  grazeAt: number;
+}
+/** One of Saturn's rings: it comes off, takes a word and carries it to the Void unless it's freed first. */
+export interface Ring {
+  id: string;
+  /** The word's squares (empty until the ring has picked one) and the letters it took from them. */
+  cells: Square[];
+  letters: string[];
+  release: number;
+  grab: number;
+  leave: number;
+  deliver: number;
+  hp: number;
+  taken: boolean;
+  freed: boolean;
+  freedAt: number;
+  gone: boolean;
 }
 /** A letter taken, for drawing it going. */
 export interface Lift { r: number; c: number; ch: string; at: number; planet: Planet | "sun"; to: Square; id: string }
@@ -1049,9 +1074,12 @@ export interface Solar {
   order: Planet[];
   throws: Throw[];
   lifts: Lift[];
-  sun: { at: number; land: number; fire: number; end: number; hp: number; down: boolean; downAt: number; side: 1 | -1 };
+  sun: { at: number; land: number; fire: number; end: number; hp: number; down: boolean; downAt: number; side: 1 | -1; flare: { at: number; cols: number[] } | null };
+  rings: Ring[];
   gas: Square[];
   frost: Square[];
+  dust: Square[];
+  held: Square[];
   seconds: number;
 }
 
@@ -1065,12 +1093,17 @@ function solar({ host, random, happened, strength, level = 0 }: Setup): Effect {
   for (let i = 0, at = SOLAR.hold; i < n; at += gap(i++)) times.push(at);
   const sunAt = times[n - 1]! + 2;
   const sunSide: 1 | -1 = random() < 0.5 ? 1 : -1;
-  const sun = { at: sunAt, land: sunAt + 1.5, fire: sunAt + 1.5 + SOLAR.charge, end: sunAt + 1.5 + SOLAR.charge + size / SOLAR.beam, hp: SOLAR.sunHits, down: false, downAt: 0, side: sunSide, fired: false };
-  const seconds = sun.end + SOLAR.fade;
+  const sun = { at: sunAt, land: sunAt + 1.5, fire: sunAt + 1.5 + SOLAR.charge, end: sunAt + 1.5 + SOLAR.charge + size / SOLAR.beam, hp: SOLAR.sunHits, down: false, downAt: 0, side: sunSide, fired: false, flared: false, flare: null as { at: number; cols: number[] } | null };
+  // Saturn's rings can still be out after the Sun is done, so the ultimate waits for them
+  const ringCount = strength > 0.85 ? 3 : 2, R = SOLAR.rings;
+  const saturnAt = order.indexOf("saturn");
+  const ringsEnd = saturnAt < 0 ? 0 : times[saturnAt]! + SOLAR.flight + R.first + (ringCount - 1) * R.between + R.fly + R.carry + R.away;
+  const seconds = Math.max(sun.end, ringsEnd) + SOLAR.fade;
 
-  const throws: Throw[] = [], lifts: Lift[] = [], scars = new Set<string>();
+  const throws: Throw[] = [], lifts: Lift[] = [], scars = new Set<string>(), dust = new Set<string>();
+  const rings: Ring[] = [];
   const blocked = new Map<string, { until: number; kind: "gas" | "frost" }>();
-  const queue: { at: number; cells: Square[]; planet: Planet | "sun"; id: string; to: Square; shift?: { row: number; by: number } }[] = [];
+  const queue: { at: number; cells: Square[]; planet: Planet | "sun"; id: string; to: Square; shift?: { row: number; by: number }; wrong?: boolean }[] = [];
   const hit: Square[] = [];                               // what earlier planets aimed at, so the next one goes elsewhere
   let t = 0, made = 0;
 
@@ -1090,7 +1123,7 @@ function solar({ host, random, happened, strength, level = 0 }: Setup): Effect {
       case "earth": return [...box(r, c, 1), ...open([[r2, c2], [r2 + 1, c2], [r2, c2 + 1], [r2 + 1, c2 + 1]])];
       case "mars": return open([...Array(size).keys()].flatMap(i => [[r, i], [r + 1, i]] as Square[]));
       case "jupiter": return box(r, c, half);
-      case "saturn": return open([...Array(size).keys()].flatMap(a => [...Array(size).keys()].map(b => [a, b] as Square))).filter(s => dist(s, [r, c]) >= 1 && dist(s, [r, c]) <= half + 1.7);
+      case "saturn": return open([[r, c]]);
       case "uranus": return open([...Array(size).keys()].flatMap(i => [[i, c], [i, c + 1]] as Square[]));
       case "neptune": return open([...Array(size).keys()].flatMap(i => [[r, i], [r + 1, i], [r + 2, i]] as Square[]));
     }
@@ -1120,10 +1153,58 @@ function solar({ host, random, happened, strength, level = 0 }: Setup): Effect {
         if (score > best.score) best = { score, r, c, r2, c2 };
       }
     }
+    // Saturn comes down in the middle: its rings go out from there
+    if (planet === "saturn") best = { ...best, r: Math.floor(size / 2), c: Math.floor(size / 2) };
     const side: 1 | -1 = random() < 0.5 ? 1 : -1;
     const zone = zoneOf(planet, best.r, best.c, best.r2, best.c2);
     zone.forEach(s => hit.push(s));
-    throws.push({ id: planet, planet, at: times[i]!, land: times[i]! + SOLAR.flight, r: best.r, c: best.c, r2: best.r2, c2: best.c2, side, zone, hp: HITS[planet], stopped: false, stoppedAt: 0, landed: false });
+    throws.push({ id: planet, planet, at: times[i]!, land: times[i]! + SOLAR.flight, r: best.r, c: best.c, r2: best.r2, c2: best.c2, side, zone, hp: HITS[planet], stopped: false, stoppedAt: 0, landed: false, graze: [], grazeAt: 0 });
+  }
+
+  /** Saturn's rings come off: each will pick a word, fly to it, take its letters and carry them round the screen. */
+  function shed(count: number, from: number) {
+    for (let i = 0; i < count; i++) {
+      const release = from + R.first + i * R.between, grab = release + R.fly, leave = grab + R.carry;
+      rings.push({ id: "ring" + rings.length, cells: [], letters: [], release, grab, leave, deliver: leave + R.away, hp: R.hits, taken: false, freed: false, freedAt: 0, gone: false });
+    }
+  }
+  /** The word with the most of your letters in it that no ring has yet. */
+  function pickWord(): Word | undefined {
+    const letters = host.letters(), busy = new Set(rings.filter(g => !g.gone && !g.freed).flatMap(g => g.cells.map(([r, c]) => key(r, c))));
+    let best: Word | undefined, score = 0;
+    for (const w of host.words()) {
+      const cells = w.cells.filter(([r, c]) => !host.locked(r, c));
+      if (cells.some(([r, c]) => busy.has(key(r, c)))) continue;
+      const have = cells.filter(([r, c]) => letters[r]![c]).length, s = have + random() * 0.8;
+      if (have > 0 && s > score) { score = s; best = w; }
+    }
+    return best;
+  }
+  /** A ring gives its word back (or never got it): the squares open, and the letters return if it had them. */
+  function free(g: Ring) {
+    g.freed = true;
+    g.freedAt = t;
+    if (g.taken) {
+      const letters = host.letters();
+      const back = g.cells.map(([r, c], i) => [r, c, g.letters[i]!] as [number, number, string]).filter(([r, c, ch]) => ch && !letters[r]![c]);
+      if (back.length) { host.set(back); happened({ type: "gave", cells: back.map(([r, c]) => [r, c] as Square) }); }
+    }
+    happened({ type: "broke", cells: [] });
+  }
+  const ringLive = (g: Ring) => !g.freed && !g.gone && g.cells.length > 0 && t >= g.release + 0.2 && t < g.leave;
+
+  /** The letters on these squares turn into other letters, as Mars's dust does. */
+  function change(cells: Square[]) {
+    const solution = host.solution(), letters = host.letters();
+    const real = cells.filter(([r, c]) => r >= 0 && c >= 0 && r < size && c < size && solution[r]![c] !== ".");
+    real.filter(([r, c]) => !host.locked(r, c)).forEach(([r, c]) => dust.add(key(r, c)));
+    const hit = real.filter(([r, c]) => !!letters[r]![c] && !host.locked(r, c));
+    if (!hit.length) return;
+    host.set(hit.map(([r, c]) => {
+      const w = wrongFor(letters[r]![c]!);
+      return [r, c, w === solution[r]![c] ? wrongFor(w) : w] as [number, number, string];
+    }));
+    happened({ type: "took", cells: hit });
   }
 
   /** Takes letters off the board, and says where each was headed (for drawing). */
@@ -1159,12 +1240,13 @@ function solar({ host, random, happened, strength, level = 0 }: Setup): Effect {
         break;
       }
       case "mars": {
+        // the red dust doesn't carry letters off: it turns them into other letters
         const col = (s: Square) => (side === 1 ? s[1] : size - 1 - s[1]);
-        push(th.zone.map(s => ({ s, at: col(s) / SOLAR.mars + (s[0] - r) * 0.12 })), mid, p);
+        th.zone.forEach(s => queue.push({ at: at + col(s) / SOLAR.mars + (s[0] - r) * 0.12, cells: [s], planet: p, id, to: mid, wrong: true }));
         break;
       }
       case "jupiter": push(timed(th.zone, mid, SOLAR.jupiter), mid, p); break;
-      case "saturn": push(th.zone.map(s => ({ s, at: dist(s, mid) / SOLAR.saturn })), mid, p); break;
+      case "saturn": take(th.zone, p, id, mid); shed(ringCount, at); break;
       case "uranus": {
         const row = (s: Square) => (side === 1 ? s[0] : size - 1 - s[0]);
         th.zone.filter(s => !host.locked(s[0], s[1])).forEach(s => blocked.set(key(s[0], s[1]), { until: at + row(s) / SOLAR.uranus + SOLAR.stay, kind: "frost" }));
@@ -1182,16 +1264,47 @@ function solar({ host, random, happened, strength, level = 0 }: Setup): Effect {
   function hitIt(id: string) {
     if (id === "sun") {
       if (sun.down || t < sun.land - 0.2 || t >= sun.fire) return;
-      if (--sun.hp <= 0) { sun.down = true; sun.downAt = t; happened({ type: "broke", cells: [] }); }
+      if (--sun.hp <= 0) {
+        sun.down = true;
+        sun.downAt = t;
+        happened({ type: "broke", cells: [] });
+        // it goes down, but its last flare still falls on the columns under it
+        const start = sun.side === 1 ? 0 : size - 1;
+        sun.flare = { at: t + SOLAR.flare, cols: [...Array(SOLAR.flareCols).keys()].map(i => start + i * sun.side) };
+      }
       return;
     }
     const th = throws.find(x => x.id === id);
-    if (!th || th.stopped || th.landed || t < th.at + 0.15) return;
-    if (--th.hp <= 0) { th.stopped = true; th.stoppedAt = t; happened({ type: "broke", cells: [] }); }
+    if (th && !th.stopped && !th.landed && t >= th.at + 0.15 && --th.hp <= 0) {
+      th.stopped = true;
+      th.stoppedAt = t;
+      happened({ type: "broke", cells: [] });
+      knockedBack(th);
+      return;
+    }
+    const g = rings.find(x => x.id === id);
+    if (g && ringLive(g) && --g.hp <= 0) free(g);
+  }
+
+  /** A planet you turn aside is not stopped clean: a share of what it would have hit still lands, and Saturn sheds a ring. */
+  function knockedBack(th: Throw) {
+    const mid: Square = [th.r, th.c];
+    th.grazeAt = t + SOLAR.grazeAfter;
+    if (th.planet === "saturn") { shed(1, t); return; }
+    if (th.planet === "neptune") {
+      th.graze = open([...Array(size).keys()].map(i => [th.r + 1, i] as Square));
+      queue.push({ at: th.grazeAt, cells: [], planet: "neptune", id: th.id, to: mid, shift: { row: th.r + 1, by: th.side * 2 } });
+      return;
+    }
+    const near = th.zone.slice().sort((a, b) => dist(a, mid) - dist(b, mid)).slice(0, Math.max(2, Math.ceil(th.zone.length * SOLAR.graze)));
+    th.graze = near;
+    near.forEach(s => queue.push({ at: th.grazeAt + dist(s, mid) * 0.09, cells: [s], planet: th.planet, id: th.id, to: mid, wrong: th.planet === "mars" }));
   }
 
   const mark = (kind: "gas" | "frost") => [...blocked].filter(([, v]) => v.kind === kind && v.until > t).map(([k]) => squareOf(k));
   const live = () => throws.filter(x => !x.landed && !x.stopped).length;
+  /** The squares of words a ring is carrying. */
+  const held = (): Square[] => rings.filter(g => g.taken && !g.freed && !g.gone).flatMap(g => g.cells);
 
   return {
     lasts: seconds,
@@ -1212,10 +1325,38 @@ function solar({ host, random, happened, strength, level = 0 }: Setup): Effect {
           queue.push({ at, cells: [...Array(size).keys()].map(r => [r, c] as Square), planet: "sun", id: "sun", to: [Math.floor(size / 2), c] });
         }
       }
+      if (sun.flare && !sun.flared && t >= sun.flare.at) {
+        sun.flared = true;
+        sun.flare.cols.forEach((c, i) => queue.push({ at: t + i * 0.18, cells: [...Array(size).keys()].map(r => [r, c] as Square), planet: "sun", id: "sun", to: [Math.floor(size / 2), c] }));
+      }
+      for (const g of rings) {
+        if (g.gone) continue;
+        if (!g.cells.length && !g.freed && t >= g.release) {
+          const w = pickWord();
+          if (w) g.cells = w.cells.filter(([r, c]) => !host.locked(r, c));
+          else { g.freed = true; g.freedAt = t; g.gone = true; }
+        }
+        if (g.freed) { if (t >= g.freedAt + R.free) g.gone = true; continue; }
+        if (!g.taken && g.cells.length && t >= g.grab) {
+          const letters = host.letters();
+          g.letters = g.cells.map(([r, c]) => letters[r]![c] ?? "");
+          g.cells.forEach(([r, c]) => scars.add(key(r, c)));
+          const gone = g.cells.filter((_, i) => g.letters[i]);
+          g.taken = true;
+          if (gone.length) { host.set(gone.map(([r, c]) => [r, c, ""])); happened({ type: "took", cells: gone }); }
+        }
+        // out of reach: the ring takes its word to the Void, and the boss writes it on its own board
+        if (g.taken && t >= g.deliver) {
+          g.gone = true;
+          const n = g.letters.filter(Boolean).length;
+          if (n) host.bossGain(n);
+        }
+      }
       for (let i = queue.length - 1; i >= 0; i--) {
         const q = queue[i]!;
         if (q.at > t) continue;
         queue.splice(i, 1);
+        if (q.wrong) { change(q.cells); continue; }
         if (q.shift) {
           const row = q.shift.row;
           if (row >= size) continue;
@@ -1236,18 +1377,21 @@ function solar({ host, random, happened, strength, level = 0 }: Setup): Effect {
     // a finished word turns aside the planet that's nearest, or weakens the Sun
     word() {
       const next = throws.filter(x => !x.landed && !x.stopped && t >= x.at + 0.15).sort((a, b) => a.land - b.land)[0];
-      hitIt(next ? next.id : "sun");
+      if (next) return hitIt(next.id);
+      const ring = rings.filter(ringLive).sort((a, b) => a.leave - b.leave)[0];
+      hitIt(ring ? ring.id : "sun");
     },
     click: hitIt,
-    blocks(r, c) { const b = blocked.get(key(r, c)); return !!b && b.until > t; },
+    blocks(r, c) { const b = blocked.get(key(r, c)); return (!!b && b.until > t) || held().some(([a, d]) => a === r && d === c); },
     speed: () => 1.15,
     over: () => false,
-    marks: () => [{ kind: "scar", cells: [...scars].map(squareOf) }, { kind: "gas", cells: mark("gas") }, { kind: "frost", cells: mark("frost") }],
+    marks: () => [{ kind: "scar", cells: [...scars].map(squareOf) }, { kind: "gas", cells: mark("gas") }, { kind: "frost", cells: mark("frost") },
+      { kind: "dust", cells: [...dust].map(squareOf) }, { kind: "held", cells: held() }],
     chip: () => (t < SOLAR.hold ? "\u{1FA90} The Void Holds the Sky"
-      : t < sun.at ? `\u{1FA90} ${live() ? "Hit the Planets" : "Brace"}`
-      : t < sun.fire ? (sun.down ? "\u2600\uFE0F Dropped" : "\u2600\uFE0F Hit the Sun") : t < sun.end ? "\u2600\uFE0F The Ray" : "\u{1FA90} Fading"),
+      : t < sun.at ? `\u{1FA90} ${live() ? "Hit the Planets" : rings.some(ringLive) ? "Free the Words" : "Brace"}`
+      : t < sun.fire ? (sun.down ? "\u2600\uFE0F Dropped" : "\u2600\uFE0F Hit the Sun") : t < sun.end ? "\u2600\uFE0F The Ray" : rings.some(ringLive) ? "\u{1FA90} Free the Words" : "\u{1FA90} Fading"),
     left: () => Math.max(0, 1 - t / seconds),
-    solar: () => ({ t, size, order, throws, lifts, sun, gas: mark("gas"), frost: mark("frost"), seconds }),
+    solar: () => ({ t, size, order, throws, lifts, sun, rings, gas: mark("gas"), frost: mark("frost"), dust: [...dust].map(squareOf), held: held(), seconds }),
   };
 }
 

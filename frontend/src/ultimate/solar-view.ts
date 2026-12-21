@@ -2,7 +2,7 @@
 // planet at a time and thrown, each landing with its own weather, and last the Sun with its heat ray.
 // Everything is drawn on one canvas (the planets, the arms, the weather, the letters being carried off); only the
 // things you click are elements, so they can be pressed.
-import { type Effect, HITS, type Planet, PLANETS, SOLAR, type Solar, type Throw } from "./effects";
+import { type Effect, HITS, type Planet, PLANETS, type Ring, SOLAR, type Solar, type Throw } from "./effects";
 import type { Host } from "./host";
 import { MARK } from "./armada-view";
 
@@ -27,10 +27,12 @@ export const SOLAR_CSS = `
 .sv-hit i.off{background:#5a4650}
 .ult-mark.ult-scar{background:radial-gradient(circle at 24% 30%,rgba(255,255,255,.95) 0 1.3px,transparent 2.2px),radial-gradient(circle at 72% 66%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 60% 22%,rgba(200,180,255,.9) 0 1px,transparent 1.8px),radial-gradient(ellipse at 50% 50%,rgba(34,14,64,.08) 20%,rgba(30,10,60,.5) 100%);box-shadow:inset 0 0 8px 1px rgba(150,112,255,.85);animation:sv-twinkle 1.6s ease-in-out infinite alternate}
 .ult-mark.ult-frost{background:linear-gradient(135deg,rgba(235,252,255,.8),rgba(140,208,240,.6) 48%,rgba(228,250,255,.75)),repeating-linear-gradient(60deg,transparent 0 5px,rgba(255,255,255,.5) 5px 6px);box-shadow:inset 0 0 9px 1px #bff1ff}
+.ult-mark.ult-dust{background:radial-gradient(circle at 30% 70%,rgba(255,150,96,.9) 0 1.2px,transparent 2px),radial-gradient(circle at 70% 30%,rgba(255,196,150,.9) 0 1px,transparent 1.8px),linear-gradient(135deg,rgba(222,92,48,.5),rgba(120,34,16,.5));box-shadow:inset 0 0 9px rgba(255,110,60,.85)}
+.ult-mark.ult-held{background:repeating-linear-gradient(45deg,rgba(255,226,140,.34) 0 4px,rgba(150,112,40,.3) 4px 8px);box-shadow:inset 0 0 10px 1px rgba(255,214,110,.95);animation:sv-gas 1.1s ease-in-out infinite alternate}
 .ult-mark.ult-gas{background:radial-gradient(circle at 50% 62%,rgba(210,236,70,.7),rgba(112,168,28,.58));box-shadow:inset 0 0 11px rgba(226,255,96,.85);animation:sv-gas 1.1s ease-in-out infinite alternate}
 @keyframes sv-twinkle{to{box-shadow:inset 0 0 12px 2px rgba(190,160,255,.95)}}
 @keyframes sv-gas{to{opacity:.7}}
-@media (prefers-reduced-motion:reduce){.sv-hit svg,.ult-mark.ult-scar,.ult-mark.ult-gas{animation:none}}
+@media (prefers-reduced-motion:reduce){.sv-hit svg,.ult-mark.ult-scar,.ult-mark.ult-gas,.ult-mark.ult-held{animation:none}}
 `;
 
 // ---- the planets: what each looks like, and how big it is held, and when it lands ----
@@ -41,7 +43,7 @@ const LOOK: Record<Planet, Look> = {
   earth: { glow: "#4aa8ff", rgb: "74,168,255", held: 5.2, board: 0.85, linger: 0.45 },
   mars: { glow: "#ff6a3c", rgb: "255,106,60", held: 4.2, board: 0.7, linger: 0.3 },
   jupiter: { glow: "#ffb070", rgb: "255,176,112", held: 11, board: 1.5, linger: 1.7 },
-  saturn: { glow: "#f3d98a", rgb: "243,217,138", held: 9, board: 1.05, linger: 2.2 },
+  saturn: { glow: "#f3d98a", rgb: "243,217,138", held: 9, board: 1.05, linger: 1.8 },
   uranus: { glow: "#7fe8f0", rgb: "127,232,240", held: 7, board: 0.9, linger: 0 },
   neptune: { glow: "#6f8bff", rgb: "111,139,255", held: 7, board: 0.9, linger: 0.8 },
 };
@@ -203,10 +205,10 @@ export function createSolarView(
   const ctx = canvas.getContext("2d");
   const hits = new Map<string, { el: HTMLButtonElement; hp: number }>();
   const sparks: Spark[] = [];
-  const seen = new Map<string, { thrown?: boolean; landed?: boolean; stopped?: boolean }>();
+  const seen = new Map<string, { thrown?: boolean; landed?: boolean; stopped?: boolean; grazed?: boolean; delivered?: boolean; freed?: boolean; flared?: boolean }>();
   let effect: Effect | null = null, raf = 0, last = 0;
   let board = { left: 0, top: 0, cell: 0, side: 0 };
-  const sunSeen = { land: false, fire: false, down: false };
+  const sunSeen = { land: false, fire: false, down: false, flare: false };
   let started = false;
   let panel = { x: 0, y: 0, s: 0.4 };
 
@@ -232,7 +234,7 @@ export function createSolarView(
     const el = document.createElement("button");
     el.type = "button";
     el.className = "sv-hit";
-    el.setAttribute("aria-label", id === "sun" ? "Strike the Sun" : `Knock back ${id}`);
+    el.setAttribute("aria-label", id === "sun" ? "Strike the Sun" : id.startsWith("ring") ? "Free the word" : `Knock back ${id}`);
     el.innerHTML = MARK + "<span>" + "<i></i>".repeat(pips) + "</span>";
     el.addEventListener("pointerdown", e => {
       e.preventDefault();
@@ -246,7 +248,7 @@ export function createSolarView(
     return h;
   }
   function aim(id: string, x: number, y: number, r: number, hp: number, on: boolean) {
-    const h = press(id, hp, id === "sun" ? SOLAR.sunHits : HITS[id as Planet]), size = Math.max(70, r * 2.5);
+    const h = press(id, hp, id === "sun" ? SOLAR.sunHits : id.startsWith("ring") ? SOLAR.rings.hits : HITS[id as Planet]), size = Math.max(70, r * 2.5);
     h.el.classList.toggle("on", on);
     h.el.style.width = h.el.style.height = size + "px";
     h.el.style.transform = `translate(${Math.max(0, Math.min(window.innerWidth - size, x - size / 2))}px,${Math.max(0, Math.min(window.innerHeight - size, y - size / 2))}px)`;
@@ -430,17 +432,6 @@ export function createSolarView(
         ctx.restore();
         break;
       }
-      case "saturn": {
-        // its rings open outward over the board and carry off what they touch
-        const R = k * SOLAR.saturn * c, max = (half(host.size) + 1.7) * c, out = 1 - clamp((R - max) / (c * 1.2));
-        if (R <= 0 || out <= 0) break;
-        ctx.save(); ctx.translate(mid.x, mid.y); ctx.rotate(-0.32); ctx.scale(1, 0.62);
-        for (const [d, w, col] of [[0, 0.5, `rgba(243,217,138,${0.55 * out})`], [-0.38, 0.22, `rgba(255,246,206,${0.7 * out})`], [0.4, 0.3, `rgba(190,150,80,${0.5 * out})`]] as const) {
-          ctx.lineWidth = c * w; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(0, 0, Math.max(1, R + d * c), 0, TAU); ctx.stroke();
-        }
-        ctx.restore();
-        break;
-      }
       case "uranus": {
         // it rolls down two columns, leaving them in ice
         const run = clamp(k * SOLAR.uranus / host.size), until = k - host.size / SOLAR.uranus;
@@ -472,7 +463,7 @@ export function createSolarView(
   // ---- a letter being carried off, each by its own planet's way ----
   function ghost(state: Solar, l: Solar["lifts"][number], t: number) {
     if (!ctx) return;
-    const age = t - l.at, life = l.planet === "saturn" ? 1.6 : 0.95;
+    const age = t - l.at, life = 0.95;
     if (age < 0 || age >= life) return;
     const c = board.cell, k = age / life, x0 = cx(l.c), y0 = cy(l.r), to = { x: cx(l.to[1]), y: cy(l.to[0]) }, side = state.throws.find(x => x.id === l.id)?.side ?? 1;
     let x = x0, y = y0, a = 1 - k * k, size = c * 0.56, ink = INK, spin = 0, glow = "";
@@ -480,13 +471,7 @@ export function createSolarView(
       case "mercury": x += side * k * c * 3.5; ink = "#6a2a08"; glow = "#ffae3c"; break;
       case "venus": y -= k * c * 1.4; x += Math.sin(k * 9) * c * 0.12; ink = "#566a0a"; glow = "#e6ff70"; size *= 1 - k * 0.5; break;
       case "earth": { const d = Math.hypot(x0 - to.x, y0 - to.y) || 1; x += (x0 - to.x) / d * k * c * 2.2; y += (y0 - to.y) / d * k * c * 2.2 - Math.sin(k * Math.PI) * c * 0.8; spin = k * 7; glow = "#6cc0ff"; break; }
-      case "mars": x += side * k * c * 3; y -= Math.sin(k * 4) * c * 0.4; spin = k * 9; glow = "#ff8a58"; break;
       case "jupiter": { const ang = Math.atan2(y0 - to.y, x0 - to.x) + k * 5, d = Math.hypot(x0 - to.x, y0 - to.y) * (1 - ease(k)); x = to.x + Math.cos(ang) * d; y = to.y + Math.sin(ang) * d; size *= 1 - k * 0.7; glow = "#ffb870"; break; }
-      case "saturn": {
-        const d0 = Math.hypot(x0 - to.x, y0 - to.y), ring = Math.max(d0, (half(host.size) + 0.9) * c), ang = Math.atan2(y0 - to.y, x0 - to.x) + k * 4;
-        const lead = ease(clamp(k / 0.25)), d = lerp(d0, ring, lead);
-        x = to.x + Math.cos(ang) * d; y = to.y + Math.sin(ang) * d * 0.62; a = 1 - clamp((k - 0.7) / 0.3); glow = "#f6dc90"; break;
-      }
       case "uranus": y += k * c * 0.6; ink = "#2b6f8a"; glow = "#bff1ff"; size *= 1 + k * 0.2; break;
       case "neptune": { const m = ease(clamp(k / 0.8)); x = lerp(x0, to.x, m); y = lerp(y0, to.y, m) - Math.sin(m * Math.PI) * c * 0.45; a = 1 - clamp((k - 0.8) / 0.2); spin = m * 4; glow = "#9fb4ff"; break; }
       default: y -= k * c * 1.8; ink = "#6a2a08"; glow = "#ffd23f"; break;
@@ -502,6 +487,52 @@ export function createSolarView(
     ctx.shadowBlur = glow ? 10 : 0;
     ctx.fillStyle = ink;
     ctx.fillText(l.ch, 0, 0);
+    ctx.restore();
+  }
+
+  // ---- Saturn's rings: they come off, take a word each and carry it round the screen to the Void ----
+  const ringHome = (state: Solar) => { const th = state.throws.find(x => x.planet === "saturn"); return th ? landing(th) : { x: board.left + board.side / 2, y: board.top + board.side / 2 }; };
+  const centreOf = (g: Ring) => ({ x: g.cells.reduce((sum, [, col]) => sum + cx(col), 0) / g.cells.length, y: g.cells.reduce((sum, [row]) => sum + cy(row), 0) / g.cells.length });
+  /** Where a ring wanders while it holds a word: a slow loop over and around the board. */
+  const wander = (i: number, t: number) => ({
+    x: clamp(board.left + board.side * (0.5 + Math.cos(t * 0.85 + i * 2.1) * 0.62), 40, window.innerWidth - 40),
+    y: clamp(board.top + board.side * (0.5 + Math.sin(t * 1.15 + i * 1.3) * 0.5), 40, window.innerHeight - 40),
+  });
+  function ringPose(g: Ring, i: number, t: number, home: { x: number; y: number }) {
+    if (!g.cells.length) return { x: home.x + (i - 1) * board.cell * 0.3, y: home.y - board.cell * 0.2, scale: 0.55 };
+    const target = centreOf(g);
+    if (t < g.grab) {
+      const u = ease(clamp((t - g.release) / (g.grab - g.release)));
+      return { x: lerp(home.x, target.x, u), y: lerp(home.y, target.y, u) - Math.sin(u * Math.PI) * board.cell * 1.6, scale: lerp(0.55, 1, u) };
+    }
+    if (t < g.leave) { const k = ease(clamp((t - g.grab) / 1.3)), w = wander(i, t); return { x: lerp(target.x, w.x, k), y: lerp(target.y, w.y, k), scale: 1 }; }
+    const from = wander(i, g.leave), u = ease(clamp((t - g.leave) / (g.deliver - g.leave)));
+    return { x: lerp(from.x, panel.x, u), y: lerp(from.y, panel.y, u) - Math.sin(u * Math.PI) * board.cell * 1.2, scale: 1 - u * 0.7 };
+  }
+  function drawRing(g: Ring, i: number, t: number, pose: { x: number; y: number; scale: number }, alpha: number, flyBack: number) {
+    if (!ctx || alpha <= 0.01) return;
+    const c = board.cell, r = c * 0.5 * pose.scale * (1 + flyBack * 0.5), tilt = t * 1.7 + i;
+    const tiles = g.taken ? g.letters.filter(Boolean) : [];
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.globalCompositeOperation = "lighter";
+    const halo = ctx.createRadialGradient(pose.x, pose.y, r, pose.x, pose.y, r * 3.4);
+    halo.addColorStop(0, "rgba(243,217,138,.4)"); halo.addColorStop(1, "rgba(243,217,138,0)");
+    ctx.fillStyle = halo; ctx.fillRect(pose.x - r * 3.4, pose.y - r * 3.4, r * 6.8, r * 6.8);
+    ctx.globalCompositeOperation = "source-over";
+    const tile = (k: number, front: boolean) => {
+      const a = t * 2.2 + (k * TAU) / Math.max(1, tiles.length) + i, s2 = Math.sin(a);
+      if ((s2 >= 0) !== front) return;
+      const x = pose.x + Math.cos(a) * c * 0.95 * pose.scale, y = pose.y + s2 * c * 0.42 * pose.scale - flyBack * 0, size = c * 0.4 * pose.scale * (0.85 + 0.15 * s2);
+      ctx.fillStyle = "#fff4d0"; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(x - size / 2, y - size / 2, size, size, size * 0.2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = INK; ctx.font = `800 ${size * 0.72}px Nunito, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(tiles[k]!, x, y + size * 0.04);
+    };
+    ring(ctx, pose.x, pose.y, r, "back", tilt * 0.12 - 0.32);
+    tiles.forEach((_, k) => tile(k, false));
+    ring(ctx, pose.x, pose.y, r, "front", tilt * 0.12 - 0.32);
+    tiles.forEach((_, k) => tile(k, true));
     ctx.restore();
   }
 
@@ -573,6 +604,23 @@ export function createSolarView(
     if (Math.random() < 0.9) puff(pose.x + (Math.random() - 0.5) * c, board.top + Math.random() * board.side, 2, "255,196,80", c * 2, c * 0.3, "glow", 0.5, -c * 2);
   }
 
+  /** The Sun's last flare: a short, hard ray down one column, from where it hung. */
+  function flareRay(x: number, since: number, t: number) {
+    if (!ctx) return;
+    const k = (t - since) / 0.85;
+    if (k < 0 || k > 1) return;
+    const c = board.cell, top = board.top - c * 0.75, bottom = board.top + board.side + c * 0.4, edge = k < 0.18 ? k / 0.18 : 1 - (k - 0.18) / 0.82;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const [w, col, a] of [[c * 1.4, "255,110,20", 0.4], [c * 0.9, "255,190,60", 0.6], [c * 0.4, "255,240,180", 0.85], [c * 0.14, "255,255,255", 1]] as const) {
+      const ww = w * (0.8 + 0.2 * Math.sin(t * 40)), g = ctx.createLinearGradient(0, top, 0, bottom);
+      g.addColorStop(0, `rgba(${col},${a * edge})`); g.addColorStop(1, `rgba(${col},${a * 0.6 * edge})`);
+      ctx.fillStyle = g; ctx.fillRect(x - ww / 2, top, ww, bottom - top);
+    }
+    ctx.restore();
+    if (!still && Math.random() < 0.8) puff(x + (Math.random() - 0.5) * c, board.top + Math.random() * board.side, 2, "255,196,80", c * 2, c * 0.3, "glow", 0.5, -c * 2);
+  }
+
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
@@ -590,6 +638,12 @@ export function createSolarView(
       const col = state.sun.side === 1 ? 0 : host.size - 1, on = clamp((t - state.sun.land) / 0.5);
       ctx.fillStyle = `rgba(255,190,60,${(0.16 + 0.12 * Math.sin(t * 12)) * on})`;
       ctx.fillRect(board.left + col * c + 2, board.top, c - 4, board.side);
+    }
+
+    if (state.sun.flare && t < state.sun.flare.at + 0.2) {
+      const on = clamp((t - state.sun.downAt) / 0.3);
+      ctx.fillStyle = `rgba(255,190,60,${(0.2 + 0.14 * Math.sin(t * 16)) * on})`;
+      for (const col of state.sun.flare.cols) ctx.fillRect(board.left + col * c + 2, board.top, c - 4, board.side);
     }
 
     // the arms and the held sky
@@ -630,6 +684,23 @@ export function createSolarView(
         const k = clamp((t - th.stoppedAt) / 0.9), at = flight(th, th.stoppedAt), back = { x: at.x + (at.from.x - at.x) * ease(k) * 1.2, y: at.y + (at.from.y - at.y) * ease(k) * 1.2 - Math.sin(k * Math.PI) * c * 1.5 };
         body(ctx, th.planet, back.x, back.y, at.r * (1 - k * 0.8), t * 4, 1 - k);
         aim(id, 0, 0, 0, th.hp, false);
+        // it isn't stopped clean: pieces of it still come down on the nearest squares
+        if (th.graze.length) {
+          const u = clamp((t - th.stoppedAt) / SOLAR.grazeAfter), gk = t - th.grazeAt;
+          if (u < 1) for (const [row, col] of th.graze) {
+            const x = lerp(at.x, cx(col), u * u), y = lerp(at.y, cy(row), u * u) - Math.sin(u * Math.PI) * c * 1.2;
+            ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = `rgba(${look.rgb},.9)`; ctx.beginPath(); ctx.arc(x, y, c * 0.17, 0, TAU); ctx.fill(); ctx.restore();
+            if (!still && Math.random() < 0.5) puff(x, y, 1, look.rgb, c, c * 0.2, "glow", 0.3);
+          }
+          if (gk >= 0 && gk < 1) {
+            if (!flag.grazed) { flag.grazed = true; tone(160, 40, 0.5, "sawtooth", 0, 0.1); shake?.(4, 180); }
+            for (const [row, col] of th.graze) {
+              ctx.strokeStyle = `rgba(${look.rgb},${1 - gk})`; ctx.lineWidth = c * 0.18 * (1 - gk);
+              ctx.beginPath(); ctx.arc(cx(col), cy(row), c * (0.2 + gk * 1.1), 0, TAU); ctx.stroke();
+              if (gk < 0.12) puff(cx(col), cy(row), 3, look.rgb, c * 3, c * 0.35, "dust", 0.6);
+            }
+          }
+        }
         continue;
       }
       if (!th.landed) {
@@ -672,6 +743,35 @@ export function createSolarView(
       weather(th, t, dt);
     }
 
+    // Saturn's rings
+    const home = ringHome(state);
+    state.rings.forEach((g, i) => {
+      const flag = seen.get(g.id) ?? {};
+      seen.set(g.id, flag);
+      const back = g.freed ? clamp((t - g.freedAt) / 0.45) : 0;
+      if (g.gone && !(g.freed && back < 1)) {
+        if (!g.freed && g.taken && !flag.delivered) { flag.delivered = true; tone(300, 700, 0.6, "triangle", 0, 0.1); puff(panel.x, panel.y, 20, "243,217,138", c * 5, c * 0.4, "glow", 0.7); shake?.(3, 160); }
+        aim(g.id, 0, 0, 0, g.hp, false);
+        return;
+      }
+      const pose = ringPose(g, i, g.freed ? g.freedAt : t, home);
+      if (g.freed && !flag.freed) {
+        flag.freed = true; tone(900, 1500, 0.4, "triangle", 0, 0.1); puff(pose.x, pose.y, 22, "255,240,190", c * 5, c * 0.4, "glow", 0.5);
+      }
+      if (g.freed) {
+        // the letters fly home to their squares
+        g.cells.forEach(([row, col], k) => {
+          const ch = g.letters[k];
+          if (!ch || !g.taken) return;
+          const u = ease(back), x = lerp(pose.x, cx(col), u), y = lerp(pose.y, cy(row), u) - Math.sin(u * Math.PI) * c * 0.9;
+          ctx.save(); ctx.globalAlpha = 1 - back * back; ctx.shadowColor = "#f6dc90"; ctx.shadowBlur = 10; ctx.fillStyle = INK; ctx.font = `800 ${c * 0.56}px Nunito, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(ch, x, y); ctx.restore();
+        });
+      }
+      if (!g.cells.length && t >= g.release - 0.2 && !flag.delivered && !still && Math.random() < 0.2) puff(pose.x, pose.y, 1, "243,217,138", c, c * 0.2, "glow", 0.4);
+      drawRing(g, i, t, pose, g.freed ? 1 - back : 1, back);
+      aim(g.id, pose.x, pose.y, c * 1.1, g.hp, !g.freed && !g.gone && g.cells.length > 0 && t >= g.release + 0.2 && t < g.leave);
+    });
+
     // the Sun
     const s = state.sun;
     if (t >= s.at && t < s.end + 1.4) {
@@ -687,6 +787,10 @@ export function createSolarView(
       aim("sun", pose.x, pose.y, pose.r, s.hp, t >= s.land - 0.1 && t < s.fire && !s.down);
     } else aim("sun", 0, 0, 0, s.hp, false);
 
+    if (state.sun.flare) {
+      state.sun.flare.cols.forEach((col, i) => flareRay(cx(col), state.sun.flare!.at + i * 0.18, t));
+      if (!sunSeen.flare && t >= state.sun.flare.at) { sunSeen.flare = true; tone(200, 900, 0.9, "sawtooth", 0, 0.1); shake?.(6, 240); }
+    }
     for (const l of state.lifts) ghost(state, l, t);
     drawSparks(dt);
   }
