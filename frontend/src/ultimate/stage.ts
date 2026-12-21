@@ -40,6 +40,7 @@ const LOOKS: Record<Kind, Look> = {
   overdue: { motion: "pulse", bits: ["🤫", "📚", "💀", "📜"], count: 12, speed: 2.4, edge: "rgba(201,166,255,.5)", took: "Overdue", broke: "Silence", shake: 7 },
   belt: { motion: "side", bits: ["⚙️", "🔩", "✦"], count: 18, speed: 2.8, edge: "rgba(255,176,46,.5)", took: "Corrected", gave: "Reset", shake: 5 },
   magma: { motion: "rise", dots: ["#ff7a2b", "#ffb347", "#ff3d00"], count: 34, speed: 3, edge: "rgba(255,90,20,.55)", took: "Burned", broke: "Cooled", shake: 7 },
+  armada: { motion: "rise", dots: ["#ff7a2b", "#ffd23f", "#ff3d00"], count: 28, speed: 3, edge: "rgba(255,70,20,.55)", broke: "Cooled", shake: 7 },
   eruption: { motion: "rise", dots: ["#ff7a2b", "#ffb347"], count: 26, speed: 3, edge: "rgba(255,90,20,.5)", took: "Burned", shake: 6 },
   horizon: { motion: "spiral", dots: ["#fff", "#c9b6ff", "#ffe27a"], count: 34, speed: 5, edge: "rgba(120,80,220,.6)", glow: "radial-gradient(circle at 50% 50%, rgba(0,0,0,.65), transparent 38%)", took: "Dragged In", gave: "Returned", shake: 5 },
   revelation: { motion: "fall", bits: ["🪶", "✦", "✧"], count: 22, speed: 3.4, edge: "rgba(255,224,138,.6)", glow: "linear-gradient(180deg, rgba(255,240,180,.4), transparent 55%)", took: "Judged", broke: "Turned Aside", shake: 9 },

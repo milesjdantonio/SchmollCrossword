@@ -2,7 +2,7 @@
 // of the ultimates in the main script; the rest (entry.ts) is fetched for a fight that can use it.
 
 export type Kind = "avalanche" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
-  "belt" | "eruption" | "magma" | "stampede" | "deep" | "swallow" | "cavein" | "fork";
+  "belt" | "eruption" | "magma" | "armada" | "stampede" | "deep" | "swallow" | "cavein" | "fork";
 
 export interface Entry {
   kind: Kind;
@@ -57,9 +57,9 @@ export const ULTIMATES: Record<string, Entry> = {
     tells: "The rows of your board ride a conveyor, and Auto-Correct turns every fifth right letter wrong. A finished word jams the belt.",
     scene: { wash: "linear-gradient(0deg, rgba(38,48,58,.95), rgba(255,176,46,.5))", bits: ["⚙️", "🔩", "⚡"], from: "bottom", cue: "rush" },
     lines: ["LINE ENGAGED.", "ALL ROWS MOVE.", "NO UNIT STOPS."] },
-  volcano: { kind: "magma", name: "Rising Lava", icon: "🌋", ready: true, seconds: 15, ink: "#5a1505", glow: "#ff7a2b",
-    tells: "Lava climbs from the bottom, and meteors fall on marked squares. A finished word cools the lava a row and turns a meteor aside.",
-    lines: ["The mountain wakes.", "It picks its places.", "Stand, or be ash."] },
+  volcano: { kind: "armada", name: "Dragon Armada", icon: "🐉", ready: true, seconds: 20, ink: "#5a1505", glow: "#ff7a2b",
+    tells: "Dragons dive on your board breathing fire, a pair at a time. Click a dragon three times to cool it, or finish a word. Then the Elder breathes into the middle: click it four times to make it flinch.",
+    lines: ["The sky is theirs.", "Every wing, every flame.", "Nothing stays unburnt."] },
   space: { kind: "horizon", name: "Event Horizon", icon: "🌠", ready: true, seconds: 18, ink: "#1b1036", glow: "#a98bff",
     tells: "Your finished words are dragged into orbit and come back five seconds later with every letter one square off. A new word brings the newest back whole.",
     scene: { wash: "radial-gradient(ellipse at center, rgba(0,0,0,.98) 0, rgba(27,16,54,.9) 70%)", bits: ["✦", "☄️", "✧"], from: "centre", cue: "low" },

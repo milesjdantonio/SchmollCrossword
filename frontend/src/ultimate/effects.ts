@@ -1,6 +1,6 @@
 // What each ultimate does to the board while it lasts, and its way out. No drawing here beyond saying which squares
 // are marked (marks), so every one can be tested without a screen.
-import { completeSquares, type Host, isComplete, key, openSquares, type Square, type Word } from "./host";
+import { completeSquares, type Host, isComplete, key, openSquares, type Square, squareOf, type Word } from "./host";
 import type { Kind } from "./list";
 
 export type Happening =
@@ -49,6 +49,8 @@ export interface Effect {
   pointer?: "slip" | "snatch";
   /** The Magma Wyrm's lava and meteors, for drawing. */
   magma?(): { rows: number; coming: { at: Square; left: number; of: number }[] };
+  /** The Dragon Armada's dragons, its elder and where its clock is, for drawing. */
+  armada?(): Armada;
   /** The screen is a touch screen: there is no cursor to draw, so the effect plays by touch rules instead. */
   touch?(on: boolean): void;
   /** A level of its own, drawn as a bar (noise, heat, air). */
@@ -919,7 +921,92 @@ function fork({ random, happened, level = 0 }: Setup): Effect {
 /** The most steps harder an ultimate gets: its third time in one fight is as hard as it gets. */
 export const HARDER = 2;
 
+// ---- Dragon Armada: the Magma Wyrm's dragons strafe the board in pairs, then breathe as one into its middle -------
+export const ARMADA = { seconds: 20, omen: 3, dive: 4.2, gap: 1.7, climax: 12.8, blast: 16.4, hits: 3, elder: 4 };
+export interface Dragon { id: string; line: number; down: boolean; dir: 1 | -1; start: number; hp: number; cooled: boolean; cooledAt: number; done: number }
+export interface Armada { t: number; size: number; dragons: Dragon[]; elder: { hp: number; down: boolean; blown: boolean; from: number; to: number } }
+
+/** Where a dragon's head is along its line, in squares (it enters two squares out and leaves two past the far side). */
+export const headOf = (d: Dragon, t: number, size: number) => -2.5 + Math.max(0, Math.min(1, (t - d.start) / ARMADA.dive)) * (size + 6);
+/** The square `i` steps along a dragon's line. */
+export const along = (d: Dragon, i: number, size: number): Square => {
+  const at = d.dir === 1 ? i : size - 1 - i;
+  return d.down ? [at, d.line] : [d.line, at];
+};
+
+function armada({ host, random, happened, strength, level = 0 }: Setup): Effect {
+  const size = host.size;
+  const count = Math.max(3, Math.min(8, Math.round(6 * strength) + level));
+  const scorched = new Set<string>();
+  let t = 0;
+  // the lines with the most of your letters, rows and columns turn about, so a pair crosses
+  const load = (down: boolean, line: number) => [...Array(size).keys()].filter(i => {
+    const [r, c] = down ? [i, line] : [line, i];
+    return !!host.letters()[r]![c] && host.solution()[r]![c] !== ".";
+  }).length + random() * 0.5;
+  const lines = [false, true].map(down => [...Array(size).keys()].sort((a, b) => load(down, b) - load(down, a)));
+  const dragons: Dragon[] = [...Array(count).keys()].map(i => ({
+    id: "d" + i, down: i % 2 === 1, line: lines[i % 2]![Math.floor(i / 2) % size]!, dir: random() < 0.5 ? 1 : -1,
+    start: ARMADA.omen + Math.floor(i / 2) * ARMADA.gap * (8 / Math.max(6, count)) + (i % 2) * 0.55, hp: ARMADA.hits, cooled: false, cooledAt: 0, done: -1,
+  }));
+  const elder = { hp: ARMADA.elder, down: false, blown: false, from: ARMADA.climax, to: ARMADA.blast };
+
+  function burn(cells: Square[]) {
+    const solution = host.solution(), letters = host.letters();
+    const open = cells.filter(([r, c]) => r >= 0 && c >= 0 && r < size && c < size && solution[r]![c] !== ".");
+    open.forEach(([r, c]) => scorched.add(key(r, c)));
+    const taken = open.filter(([r, c]) => !!letters[r]![c] && !host.locked(r, c));
+    if (!taken.length) return;
+    host.set(taken.map(([r, c]) => [r, c, ""]));
+    happened({ type: "took", cells: taken });
+  }
+  function hit(id: string) {
+    if (id === "elder") {
+      if (elder.down || elder.blown || t < elder.from) return;
+      if (--elder.hp <= 0) { elder.down = true; happened({ type: "broke", cells: [] }); }
+      return;
+    }
+    const d = dragons.find(x => x.id === id);
+    if (!d || d.cooled || t < d.start - 0.3 || t > d.start + ARMADA.dive) return;
+    if (--d.hp <= 0) { d.cooled = true; d.cooledAt = t; happened({ type: "broke", cells: [] }); }
+  }
+
+  return {
+    lasts: ARMADA.seconds,
+    start() { host.say("Rise, all of you. Burn it!"); },
+    step(dt) {
+      t += dt;
+      for (const d of dragons) {
+        if (d.cooled || t < d.start) continue;
+        // the flame reaches a square and a half past the snout
+        const reach = Math.min(size - 1, Math.floor(headOf(d, t, size) + 1.6));
+        while (d.done < reach) burn([along(d, ++d.done, size)]);
+      }
+      if (!elder.down && !elder.blown && t >= elder.to) {
+        elder.blown = true;
+        const half = size >= 7 ? 2 : 1, mid = Math.floor(size / 2), cells: Square[] = [];
+        for (let r = mid - half; r <= mid + half; r++) for (let c = mid - half; c <= mid + half; c++) cells.push([r, c]);
+        burn(cells);
+      }
+    },
+    // a finished word cools the dragon that's diving (or weakens the elder)
+    word() {
+      const live = dragons.find(d => !d.cooled && t >= d.start && t <= d.start + ARMADA.dive);
+      hit(live ? live.id : "elder");
+    },
+    click: hit,
+    blocks: () => false,
+    speed: () => 1.2,
+    over: () => false,
+    marks: () => [{ kind: "scorch", cells: [...scorched].map(squareOf) }],
+    chip: () => (t < ARMADA.omen ? "\u{1F409} Incoming" : t < ARMADA.climax ? "\u{1F409} Hit the Dragons"
+      : t < ARMADA.blast ? (elder.down ? "\u{1F409} Flinched" : "\u{1F409} Hit the Elder") : "\u{1F409} Retreating"),
+    left: () => Math.max(0, 1 - t / ARMADA.seconds),
+    armada: () => ({ t, size, dragons, elder }),
+  };
+}
+
 export const EFFECTS: Partial<Record<Kind, (setup: Setup) => Effect>> = {
-  avalanche, thunder, tornado, sandglass, bigtop, crash, overdue, belt, eruption, magma, stampede, deep, swallow, cavein,
+  avalanche, thunder, tornado, sandglass, bigtop, crash, overdue, belt, eruption, magma, armada, stampede, deep, swallow, cavein,
   fork, horizon, revelation,
 };

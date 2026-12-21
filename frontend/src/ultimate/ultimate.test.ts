@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { AIR, AVALANCHE, BELT, CAVEIN, CHARGE, CRASH, DIGEST, EFFECTS, MAGMA, MIRRORS, REVEAL, SAND, STAMPEDE, STAMP, TWISTER, UNWRITE, WINDOWS, type Effect } from "./effects";
+import { AIR, AVALANCHE, BELT, CAVEIN, CHARGE, CRASH, DIGEST, EFFECTS, ARMADA, MAGMA, MIRRORS, REVEAL, SAND, STAMPEDE, STAMP, TWISTER, UNWRITE, WINDOWS, type Effect } from "./effects";
 import { type Host, key, type Square, type Word } from "./host";
 import { possible, ultimateOf, ULTIMATES } from "./list";
 import { LONGEST, createRun, LINES, TIMES, TORN_COST, type View } from "./run";
@@ -69,10 +69,10 @@ const toWriting = (r: ReturnType<typeof running>) => { r.run.fillNow(); r.run.st
 const toActive = (r: ReturnType<typeof running>) => { toWriting(r); r.pass(TIMES.writing + 0.05); };
 
 // the rules of ultimates not yet in the game: each tried by itself, before it has anything to show
-function trial(world: string) {
+function trial(world: string, entry = ULTIMATES[world]!) {
   const b = board(), v = view();
   b.host.world = world;
-  const run = createRun({ ...ULTIMATES[world]!, ready: true }, b.host, v, seeded());
+  const run = createRun({ ...entry, ready: true }, b.host, v, seeded());
   const pass = (seconds: number) => { for (let t = 0; t < seconds - 1e-9; t += 0.1) run.step(0.1, calm); };
   const toLand = () => { run.fillNow(); run.step(0.1, calm); pass(TIMES.call + TIMES.writing + 0.3); };
   const marks = (kind: string) => (v.draw.mock.calls.at(-1)![0].marks().find((m: { kind: string }) => m.kind === kind)?.cells ?? []) as Square[];
@@ -80,9 +80,12 @@ function trial(world: string) {
   return { ...b, board: b, view: v, run, pass, toLand, marks, effect };
 }
 
+// Rising Lava is no longer the Magma Wyrm's page, but its rules are kept
+const lavaEntry = () => ({ ...ULTIMATES.volcano!, kind: "magma" as const, seconds: 15 });
+
 describe("the ultimates still to be drawn", () => {
   it("Rising Lava: it climbs and wipes what it covers, a meteor lands unless held, and a word cools it", () => {
-    const r = trial("volcano");
+    const r = trial("volcano", lavaEntry());
     r.toLand();
     expect(r.marks("rock").length).toBeGreaterThan(0);
     const [a, b] = r.marks("rock")[0]!;
@@ -96,13 +99,13 @@ describe("the ultimates still to be drawn", () => {
     const before = r.marks("magmalava").length;
     r.run.word(r.words[0]!.cells);
     expect(r.marks("magmalava").length).toBeLessThan(before);
-    r.pass(ULTIMATES.volcano!.seconds);
+    r.pass(lavaEntry().seconds);
     expect(r.letters[a]![b]).toBe(SOLUTION[a]![b]);
     expect(r.run.state).not.toBe("active");
   });
 
   it("Rising Lava: it never climbs past 40% of the rows, and only blocks squares that still need a letter", () => {
-    const r = trial("volcano");
+    const r = trial("volcano", lavaEntry());
     r.toLand();
     r.pass(MAGMA.rise * 4);                                              // (12 s: it is still going)
     const lava = r.marks("magmalava");
@@ -115,7 +118,7 @@ describe("the ultimates still to be drawn", () => {
   });
 
   it("Meteor Shower: no more than the most at once, and a finished word turns the oldest aside", () => {
-    const r = trial("volcano");
+    const r = trial("volcano", lavaEntry());
     r.toLand();
     r.pass(MAGMA.meteor * 8);
     expect(r.marks("rock").length).toBeLessThanOrEqual(MAGMA.most);
@@ -124,6 +127,27 @@ describe("the ultimates still to be drawn", () => {
       r.run.word(r.words[0]!.cells);
       expect(r.marks("rock").length).toBeLessThan(before + 1);
     }
+  });
+
+  it("Dragon Armada: the dragons burn your letters, and clicking a dragon's eye three times stops it", () => {
+    const burned = (cool: boolean) => {
+      const r = trial("volcano");
+      SOLUTION.forEach((row, a) => [...row].forEach((ch, b) => { if (ch !== ".") r.letters[a]![b] = ch; }));
+      const full = r.letters.flat().filter(Boolean).length;
+      r.toLand();
+      const effect = r.effect();
+      if (cool) for (let t = 0; t < ARMADA.blast + 1; t += 0.1) {
+        for (const d of effect.armada!().dragons) effect.click!(d.id);
+        effect.click!("elder");
+        r.pass(0.1);
+      }
+      r.pass(ARMADA.seconds + 1);
+      expect(r.run.state).not.toBe("active");
+      return full - r.letters.flat().filter(Boolean).length;
+    };
+    const ignored = burned(false), fought = burned(true);
+    expect(ignored).toBeGreaterThan(SOLUTION.join("").replace(/\./g, "").length * 0.35);
+    expect(fought).toBeLessThan(ignored / 2);
   });
 
   it("Noise and Overdue: keys fill the meter and a shriek clears loose letters; the hand takes a finished word", () => {

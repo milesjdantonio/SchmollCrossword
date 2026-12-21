@@ -74,7 +74,7 @@ describe("on screen", () => {
   }
 
   // what each leaves on the page while it runs, and nothing of it afterwards
-  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv"))
+  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv, .av"))
     + [...document.querySelectorAll<HTMLElement>(".cell")].filter(c => c.style.translate).length;
   const signs: Record<string, () => number> = {
     snow: () => all(".ult-pop-drift"),
@@ -85,7 +85,7 @@ describe("on screen", () => {
     arcade: () => all(".ult-pop-key"),
     library: () => all(".ult-gauge"),
     robot: () => all(".ult-belt"),
-    volcano: () => all(".mv-sheet"),
+    volcano: () => all(".av"),
     hollow: () => all(".ult-pop-runner"),
     atlantis: () => all(".ult-gauge"),
     rift: () => all(".ult-swallowed"),
@@ -112,17 +112,16 @@ describe("on screen", () => {
     });
   }
 
-  it("the lava drains slowly when Rising Lava ends, and is gone after", () => {
+  it("the Dragon Armada fades away slowly when it ends, and is gone after", () => {
     vi.useFakeTimers({ toFake: ["setTimeout"] });
     try {
       const f = fight("volcano");
       f.run.fillNow();
       f.pass(TIMES.call + TIMES.writing + 3.5);
       f.pass(ultimateOf("volcano")!.seconds + 6);
-      expect(all(".mv")).toBe(1);
-      expect(all(".mv-steam")).toBeGreaterThan(0);
+      expect(all(".av.gone")).toBe(1);
       vi.advanceTimersByTime(4000);
-      expect(all(".mv, .ult-stage")).toBe(0);
+      expect(all(".av, .ult-stage")).toBe(0);
     } finally { vi.useRealTimers(); }
   });
 
