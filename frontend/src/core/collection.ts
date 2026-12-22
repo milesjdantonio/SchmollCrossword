@@ -551,7 +551,7 @@ export function startCollection() {
             const main = U.el("div", { class: "coll-main" });
             main.appendChild(U.el("div", { class: "coll-filters" }, ...["All", "Owned"].map(f =>
                 U.el("button", { type: "button", class: "coll-chip" + (show === f ? " on" : ""), "aria-pressed": String(show === f), text: f, onclick: () => { Sound.play("select"); show = f; draw(); } }))));
-            if (tab === "highlight") main.appendChild(inkPicker(draw));
+            if (tab === "highlight" || tab === "letters") main.appendChild(inkPicker(draw));
             const list = byRarity(all), on = equipped(tab);
             // the tiles come in time slices (a tab can hold a hundred pictures: all at once was a half-second freeze)
             const grid = U.el("div", { class: "coll-grid " + tab },

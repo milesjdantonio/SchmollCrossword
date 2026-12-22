@@ -212,7 +212,7 @@ function Card({ api, close }: { api: CollectionApi; close(): void }) {
                 <button key={f} type="button" className={"coll-chip" + (filter === f ? " on" : "")} aria-pressed={filter === f} onClick={press(() => { filter = f; })}>{f}</button>
               ))}
             </div>
-            {tab === "highlight" ? <InkPicker api={api} draw={draw} /> : null}
+            {(tab === "highlight" || tab === "letters") ? <InkPicker api={api} draw={draw} /> : null}
             <div className={"coll-grid " + tab}>
               {rarity === "All" && filter === "All" ? tile(none, on === "", true) : null}
               {list.map(x => tile(x, on === x.id, api.owns(x.id)))}
