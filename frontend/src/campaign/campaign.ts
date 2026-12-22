@@ -940,12 +940,13 @@ export function startCampaign() {
             // its page of the Everbook: what it does with it, and for a boss you've beaten, whether it still may
             const ult = typeof Ultimates !== "undefined" ? Ultimates.of(s.world) : null;
             if (ult) {
-                body.append(U.el("h3", { class: "dk-sub", text: "Its Page" }), U.el("p", { class: "eb-prose" }, U.el("b", { text: ult.name + ". " }), ult.tells),
-                    U.el("p", { class: "eb-small" }, icon("bolt"), U.el("span", { text: "It can use its page again in the same fight. Each time it fills sooner and hits harder." })));
+                const held = ult.holds === "book" ? "Book" : "Page";                  // the angel has the whole book
+                body.append(U.el("h3", { class: "dk-sub", text: "Its " + held }), U.el("p", { class: "eb-prose" }, U.el("b", { text: ult.name + ". " }), ult.tells),
+                    U.el("p", { class: "eb-small" }, icon("bolt"), U.el("span", { text: `It can ${held === "Book" ? "open its book" : "use its page"} again in the same fight. Each time it fills sooner and hits harder.` })));
                 if (beaten(s.world)) {
                     const on = ultimateOn(s.world);
-                    body.append(U.el("p", { class: "eb-small" }, icon("check"), U.el("span", { text: "You hold its page, so it can't use it unless you let it." })),
-                        U.el("button", { type: "button", class: "ws-link", "aria-pressed": on ? "true" : "false", text: `Let It Use Its Page: ${on ? "On" : "Off"}`,
+                    body.append(U.el("p", { class: "eb-small" }, icon("check"), U.el("span", { text: `You hold its ${held.toLowerCase()}, so it can't use it unless you let it.` })),
+                        U.el("button", { type: "button", class: "ws-link", "aria-pressed": on ? "true" : "false", text: `Let It Use Its ${held}: ${on ? "On" : "Off"}`,
                             onclick: () => { Sound.play("select"); data.ultReplay = { ...data.ultReplay, [s.world]: !on }; save(); drawPage(); } }));
                 }
             }

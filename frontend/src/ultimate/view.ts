@@ -2,13 +2,14 @@
 // game's shared frame clock, which runs only while something is moving; PixiJS (layer.ts) draws the page and the
 // particles; the rest is a few elements of the page. Nothing here changes the board's letters.
 import { gsap } from "gsap";
+import { BOOK_W, createGrimoire } from "./grimoire";
 import { type Effect, type Happening, quarterOf } from "./effects";
 import { type Host, key, openSquares, type Square } from "./host";
 import { type Layer, noLayer, type PagePose } from "./layer-api";
 import { createPointer } from "./pointer";
 import { createStage } from "./stage";
 import { CUSTOM_VIEWS, type CustomView } from "./custom-views";
-import type { Kind } from "./list";
+import { type Kind, ULTIMATES } from "./list";
 import { createMagmaView } from "./magma-view";
 import type { Entry } from "./list";
 import { LINES, type View } from "./run";
@@ -62,7 +63,10 @@ export function createView(screen: Screen): View {
   const heading = title.appendChild(document.createElement("b"));
   const name = title.appendChild(document.createElement("span"));
   const note = title.appendChild(document.createElement("small"));
-  const tome = entry.kind === "revelation" || entry.kind === "codex" ? el("div", "ult-book") : null;
+  const tome = entry.kind === "revelation" ? el("div", "ult-book") : null;
+  // a boss that holds the whole book writes in it, instead of on a loose page
+  const grim = entry.holds === "book" ? createGrimoire(entry, () => screen.still()) : null;
+  if (grim) meter.classList.add("book");
   if (tome) tome.innerHTML = book();
 
   let layer: Layer = noLayer;
@@ -81,7 +85,8 @@ export function createView(screen: Screen): View {
   let lava: ReturnType<typeof createMagmaView> | null = null;
   let draining: ReturnType<typeof createMagmaView> | null = null;
   let custom: CustomView | null = null;
-  let leaf: Kind | null = null;                 // whose page the book has open
+  let leaf: Kind | null = null;                 // whose chapter the book has open
+  let chapters: { n: number; of: number } | null = null;
   let leaving: { drain(): void; stop(): void } | null = null;
   const turned: CustomView[] = [];              // the book's pages still fading away
 
@@ -103,6 +108,7 @@ export function createView(screen: Screen): View {
       if (shown[i] === written[i]) continue;
       shown[i] = screen.still() ? written[i]! : Math.min(written[i]!, shown[i]! + dt * 0.8);
       layer.write(i, shown[i]!);
+      grim?.write(i, shown[i]!);
     }
     if (sweeping >= 0) sweepStep(dt);
     if (whirling > 0) {
@@ -112,7 +118,8 @@ export function createView(screen: Screen): View {
     }
     layer.page(pose);
     const busy = layer.frame(time, dt);
-    if (busy || tweens.length || sweeping >= 0 || whirling > 0) return true;
+    // (a line still being written keeps the clock going: the book has no loose page to do it)
+    if (busy || tweens.length || sweeping >= 0 || whirling > 0 || written.some((w, i) => shown[i] !== w)) return true;
     sleep();
     return false;
   }
@@ -147,6 +154,13 @@ export function createView(screen: Screen): View {
     if (innerWidth < 760) return { x: innerWidth - 62, y: 150, scale: 0.34 };
     const scale = Math.min(1, Math.max(0.5, (panel.width || 300) / 340));
     return { x: Math.min(panel.x, innerWidth - 175 * scale), y: Math.max(panel.y + 60, 190 * scale), scale };
+  }
+  // where the book is held: beside the board, or on a narrow screen under the title while it writes and in the
+  // corner once its chapters are playing
+  function shelf(writing: boolean) {
+    if (innerWidth < 760) return writing ? { x: innerWidth / 2, y: 250, scale: Math.min(0.9, (innerWidth - 16) / BOOK_W) } : { x: innerWidth - 74, y: 156, scale: 0.34 };
+    const at = home(), scale = at.scale * (writing ? 1 : 0.8);
+    return { x: Math.min(at.x, innerWidth - BOOK_W * scale / 2 - 10), y: at.y, scale };
   }
   const squares = (cells: Square[]) => cells.map(([r, c]) => middle(host.cell(r, c), -99, -99)).filter(p => p.width);
 
@@ -359,6 +373,8 @@ export function createView(screen: Screen): View {
     gsap.set([dim, title], { autoAlpha: 0 });
     if (tome) gsap.set(tome, { autoAlpha: 0 });
     for (const node of [title, dim, tome]) node?.remove();
+    if (soft && grim?.el.isConnected) { grim.shut(); setTimeout(() => { if (!showing) grim.remove(); }, 1200); }
+    else grim?.remove();
     unmark();
     unmove();
     wins?.remove();
@@ -371,6 +387,7 @@ export function createView(screen: Screen): View {
     if (soft) { lava?.drain(); draining = lava; custom?.drain(); leaving = custom ?? leaving; } else { lava?.stop(); custom?.stop(); }
     custom = null;
     leaf = null;
+    chapters = null;
     lava = null;
     showing = null;
     layer.sweeper(0, 0, 0, 0, false);
@@ -394,7 +411,7 @@ export function createView(screen: Screen): View {
       if (now !== percent) {
         percent = now;
         fillBar.style.transform = `scaleY(${now / 100})`;
-        meter.setAttribute("aria-label", `The boss's page: ${now}% ready`);
+        meter.setAttribute("aria-label", grim ? `The boss's book: ${now}% full` : `The boss's page: ${now}% ready`);
         meter.title = `${entry.name}: ${now}%`;
       }
       meter.classList.toggle("near", near);
@@ -410,9 +427,18 @@ export function createView(screen: Screen): View {
       layer.begin(still);
       written.fill(0);
       shown.fill(0);
-      say("The Boss Is Using the Page" + ["", " Again", " Once More"][Math.min(2, again)], entry.name + (again ? " " + "I".repeat(Math.min(2, again) + 1) : ""), "Finish 3 Words to Tear It Out");
+      say((grim ? "The Book Is Opening" : "The Boss Is Using the Page") + ["", " Again", " Once More"][Math.min(2, again)], entry.name + (again ? " " + "I".repeat(Math.min(2, again) + 1) : ""), grim ? "Finish 3 Words to Slam It Shut" : "Finish 3 Words to Tear It Out");
       const from = middle(document.querySelector(".race-bar .rb-boss-face"), innerWidth * 0.8, 90), to = home();
       Object.assign(pose, still ? { ...to, turn: 0, curl: 0, alpha: 1 } : { x: from.x, y: from.y, scale: to.scale * 0.15, turn: 1.4, curl: 1, alpha: 1 });
+      if (grim) {
+        pose.alpha = 0;                                     // no loose page: the particles still come from where it is
+        const s = shelf(true);
+        document.body.append(grim.el);
+        grim.open();
+        grim.from(from.x, from.y);
+        grim.place(s.x, s.y, s.scale);
+        Object.assign(pose, { x: s.x, y: s.y, scale: s.scale });
+      }
       if (tome) {
         tome.style.left = to.x + "px";
         tome.style.top = to.y + "px";
@@ -422,7 +448,7 @@ export function createView(screen: Screen): View {
         tl.to(dim, { autoAlpha: 1, duration: still ? 0.01 : 0.45 }, 0);
         tl.fromTo(title, still ? { autoAlpha: 0 } : { autoAlpha: 0, scale: 2, rotation: -5 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: still ? 0.01 : 0.35, ease: "power4.in" }, 0.1);
         if (tome) tl.fromTo(tome, still ? { autoAlpha: 0 } : { autoAlpha: 0, scale: 0.15, rotation: 30 }, { autoAlpha: 1, scale: 1.25, rotation: 0, duration: still ? 0.01 : 1, ease: "back.out(1.5)" }, 0.1);
-        if (!still) {
+        if (!still && !grim) {
           tl.to(pose, { x: to.x, y: to.y, scale: to.scale, turn: -0.04, duration: 1.1, ease: "power3.out" }, 0.1);
           tl.to(pose, { curl: 0.22, duration: 1.4, ease: "power2.out" }, 0.1);
           // while it writes, the page breathes and strains harder
@@ -430,7 +456,7 @@ export function createView(screen: Screen): View {
         }
       });
       if (entry.kind !== "magma" && entry.kind !== "codex" && !CUSTOM_VIEWS[entry.kind]) scene(still);
-      if (tome) whirling = 2;
+      if (tome || grim) whirling = 2;
       screen.tone(220, 110, 0.7, "sawtooth", 0, 0.1);
       screen.tone(440, 880, 0.6, "triangle", 0.25, 0.07);
     },
@@ -444,18 +470,22 @@ export function createView(screen: Screen): View {
     tear(line, left) {
       layer.tear(line);
       written[LINES - 1 - line] = shown[LINES - 1 - line]!;
-      write(note, left ? `${left} More ${left === 1 ? "Word" : "Words"} to Tear It Out` : "Page Torn Out");
+      write(note, grim ? (left ? `Two Chapters Out. ${left} More ${left === 1 ? "Word" : "Words"} to Shut It` : "The Book Is Shut")
+        : left ? `${left} More ${left === 1 ? "Word" : "Words"} to Tear It Out` : "Page Torn Out");
+      grim?.rip(line, left);
       screen.tone(900, 220, 0.18, "square", 0, 0.05);
       wake();
     },
 
     stopped() {
-      say("Page Torn Out", entry.name, "The Boss Loses 4 Letters");
+      say(grim ? "The Book Is Shut" : "Page Torn Out", entry.name, "The Boss Loses 4 Letters");
+      setTimeout(() => grim?.shut(), 700);
       settle();
       gsap.set([dim, title], { autoAlpha: 1, scale: 1, rotation: 0 });      // (torn fast, they may not have arrived yet)
       const still = screen.still();
       tween(tl => {
-        if (!still) tl.to(pose, { alpha: 0, curl: 1.4, y: pose.y + 130, turn: 0.6, duration: 0.9, ease: "power2.in" }, 0);
+        if (grim) tl.set(pose, { alpha: 0 }, 0.01);
+        else if (!still) tl.to(pose, { alpha: 0, curl: 1.4, y: pose.y + 130, turn: 0.6, duration: 0.9, ease: "power2.in" }, 0);
         else tl.set(pose, { alpha: 0 }, 0.01);
         tl.to([title, dim], { autoAlpha: 0, duration: 0.35 }, 1.5);
         if (tome) tl.to(tome, { autoAlpha: 0, scale: 0.2, duration: still ? 0.01 : 0.5 }, 0.3);
@@ -486,6 +516,10 @@ export function createView(screen: Screen): View {
         sweeping = 0;
         row = -1;
       }
+      if (grim) {
+        const s = shelf(false);
+        grim.place(s.x, s.y, s.scale);
+      }
       if (entry.kind === "avalanche") for (const p of squares(effect.marks()[0]?.cells ?? [])) layer.flecks(p.x, p.y, 8, [0xffffff, 0xbfe9ff, 0x7fd4ff], 150, 240);
       if (tome) {
         whirling = 3;
@@ -511,7 +545,11 @@ export function createView(screen: Screen): View {
         custom?.drain();
         if (custom) turned.push(custom);                    // (so leaving the fight clears it at once)
         custom = open ? CUSTOM_VIEWS[open.kind]?.make(host, screen.still(), id => open.effect.click?.(id), screen.tone, screen.shake) ?? null : null;
-        if (tome) whirling = 2;
+        if (open && grim) {
+          const chapter = Object.values(ULTIMATES).find(u => u.kind === open.kind);
+          grim.chapter(open.n, open.of, chapter?.icon ?? entry.icon, chapter?.name ?? "");
+          chapters = open;
+        } else if (grim && chapters) grim.chapter(chapters.n, chapters.of, "", "");
         screen.tone(open ? 440 : 880, open ? 880 : 330, 0.5, "triangle", 0, 0.08);
       }
       custom?.tick(open ? open.effect : effect);

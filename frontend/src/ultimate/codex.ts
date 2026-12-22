@@ -1,5 +1,5 @@
 // The Cursed Angel's ultimate: the book. For about three minutes its own moves give way to other bosses' ultimates,
-// one page at a time, with a breath and a turn of the page between them. Words you've finished are safe all through it,
+// one chapter at a time, with a breath and a turn of a leaf between them. Words you've finished are safe all through it,
 // so the board can still be won back.
 import type { Effect, Setup } from "./effects";
 import { chapter, circus, factory, fleet, nutstorm, panic, ride, syscrash, titan, tomb } from "./effects-new";
@@ -12,23 +12,24 @@ export const CODEX = { pages: 6, first: 3, calm: 8, strength: 0.7 };
 /** A page of the book: `cut` is how long it runs when another follows it (before its own great finish). */
 interface Page { kind: Kind; make(setup: Setup): Effect; cut: number; say: string }
 export const PAGES: Page[] = [
-  { kind: "titan", make: titan, cut: 22, say: "The page of fire." },
-  { kind: "nutstorm", make: nutstorm, cut: 19.4, say: "The page of the hollow." },
-  { kind: "tomb", make: tomb, cut: 20.5, say: "The page of the tomb." },
-  { kind: "factory", make: factory, cut: 20.8, say: "The page of iron." },
-  { kind: "chapter", make: chapter, cut: 20.4, say: "The page of ink." },
-  { kind: "fleet", make: fleet, cut: 22, say: "The page of the sea." },
-  { kind: "ride", make: ride, cut: 20.5, say: "The page of sand." },
-  { kind: "circus", make: circus, cut: 24.5, say: "The page of the show." },
-  { kind: "syscrash", make: syscrash, cut: 13.3, say: "The page that breaks." },
-  { kind: "panic", make: panic, cut: 22.5, say: "The page that screams." },
+  { kind: "titan", make: titan, cut: 22, say: "The chapter of fire." },
+  { kind: "nutstorm", make: nutstorm, cut: 19.4, say: "The chapter of the hollow." },
+  { kind: "tomb", make: tomb, cut: 20.5, say: "The chapter of the tomb." },
+  { kind: "factory", make: factory, cut: 20.8, say: "The chapter of iron." },
+  { kind: "chapter", make: chapter, cut: 20.4, say: "The chapter of ink." },
+  { kind: "fleet", make: fleet, cut: 22, say: "The chapter of the sea." },
+  { kind: "ride", make: ride, cut: 20.5, say: "The chapter of sand." },
+  { kind: "circus", make: circus, cut: 24.5, say: "The chapter of the show." },
+  { kind: "syscrash", make: syscrash, cut: 13.3, say: "The chapter that breaks." },
+  { kind: "panic", make: panic, cut: 22.5, say: "The chapter that screams." },
 ];
 
 export function codex(setup: Setup): Effect {
   const { random, strength } = setup;
-  // words you've finished can't be touched
+  // words you've finished can't be touched (worked out once a step: it's asked about every square)
+  let done: Set<string> | null = null;
   const host: Host = Object.create(setup.host, {
-    locked: { value: (r: number, c: number) => setup.host.locked(r, c) || completeSquares(setup.host).has(key(r, c)) },
+    locked: { value: (r: number, c: number) => setup.host.locked(r, c) || (done ??= completeSquares(setup.host)).has(key(r, c)) },
   });
   const order = [...PAGES];
   for (let i = order.length - 1; i > 0; i--) {
@@ -37,7 +38,7 @@ export function codex(setup: Setup): Effect {
   }
   // torn lines take pages out of the book
   const pages = order.slice(0, Math.max(2, Math.round(CODEX.pages * strength)));
-  const settings = () => ({ ...setup, host, strength: strength * CODEX.strength });
+  const settings = () => ({ ...setup, host, strength: strength * CODEX.strength, gentle: true });
   // the last page plays to its end: its length is only known once it's made
   const last = pages[pages.length - 1]!.make(settings());
   const finale = last.lasts ?? 28;
@@ -66,8 +67,9 @@ export function codex(setup: Setup): Effect {
   return {
     lasts,
     get why() { return page?.why ?? "The book holds that square."; },
-    start() { setup.host.say("Every page is mine."); },
+    start() { setup.host.say("Every word is mine."); },
     step(dt) {
+      done = null;
       all += dt;
       if (page) {
         page.step(dt);
@@ -80,8 +82,8 @@ export function codex(setup: Setup): Effect {
       wait -= dt;
       if (wait <= 0 && index < pages.length - 1) turn();
     },
-    word(word) { page?.word(word); },
-    click(id) { page?.click?.(id); },
+    word(word) { done = null; page?.word(word); },
+    click(id) { done = null; page?.click?.(id); },
     blocks: (r, c) => page?.blocks(r, c) ?? false,
     speed: () => page?.speed() ?? 1.12,
     // always a shift for every row, so a page that slid rows can't leave them displaced
@@ -89,8 +91,8 @@ export function codex(setup: Setup): Effect {
     over: () => false,
     left: () => Math.max(0, 1 - all / lasts),
     marks: () => (page ? page.marks() : fading.map(m => ({ kind: m.kind, cells: m.cells.filter(([r, c]) => openSquares(setup.host).some(([a, b]) => a === r && b === c)) }))),
-    chip: () => (page ? `\u{1F31F} ${index + 1}/${pages.length} \u00B7 ${page.chip().replace(/^\S+\s/, "")}` : `\u{1F31F} The Page Turns`),
+    chip: () => (page ? `\u{1F4D6} ${index + 1}/${pages.length} \u00B7 ${page.chip().replace(/^\S+\s/, "")}` : `\u{1F4D6} The Book Turns`),
     show: () => (page?.show?.() ?? { t: 0, size: setup.host.size, targets: [] }) as Show,
-    page: () => (page ? { kind: current()!.kind, effect: page } : null),
+    page: () => (page ? { kind: current()!.kind, effect: page, n: index + 1, of: pages.length } : null),
   };
 }

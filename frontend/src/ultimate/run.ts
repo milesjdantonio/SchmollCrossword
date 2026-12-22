@@ -56,6 +56,7 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
   let fill = 0, t = 0, torn = 0, lasts = 0, near = false;
   /** Pages the boss has used in this fight: one that lands or is torn out is used, and the boss can use another. */
   let used = 0;
+  const book = entry.holds === "book";
   let effect: Effect | null = null;
   const history: Word[] = [];
 
@@ -103,7 +104,7 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
         fill = Math.min(1, fill + dt / (share * info.botTime) * (info.enraged ? TIMES.enraged : 1));
         if (!near && fill >= TIMES.near) {
           near = true;
-          host.say("My page is nearly ready...");
+          host.say(book ? "My book is nearly full..." : "My page is nearly ready...");
         }
         view.meter(fill, near);
         if (fill >= 1 && !info.pending) {
@@ -154,8 +155,8 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
         if (torn === LINES) {
           view.stopped();
           host.bossLose(TORN_COST);
-          host.notice("📃", "Page Torn Out", "", "good");
-          host.say("My page! Give it back!");
+          host.notice(book ? entry.icon : "📃", book ? "The Book Is Shut" : "Page Torn Out", "", "good");
+          host.say(book ? "My book! No!" : "My page! Give it back!");
           host.tore();
           go("after");
         }
@@ -170,11 +171,11 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
     typed(r: number, c: number, letter: string) { if (state === "active") effect!.typed?.(r, c, letter); },
 
     blocks: (r: number, c: number) => state === "call" || (state === "active" && effect!.blocks(r, c)),
-    why: () => (state === "call" ? "The boss is using its page" : effect?.why ?? ""),
+    why: () => (state === "call" ? (book ? "The book is opening" : "The boss is using its page") : effect?.why ?? ""),
     speed: () => (state === "call" ? 0 : state === "active" ? effect!.speed() : 1),
     chip(): [string, string, string, number?] | null {
-      if (state === "call") return ["ult", "", `📃 The Boss Is Using the Page`];
-      if (state === "writing") return ["ult", "", `📃 ${entry.name} · ${LINES - torn} ${LINES - torn === 1 ? "Line" : "Lines"} to Tear`, 1 - t / TIMES.writing];
+      if (state === "call") return ["ult", "", book ? `📖 The Book Is Opening` : `📃 The Boss Is Using the Page`];
+      if (state === "writing") return ["ult", "", book ? `📖 ${entry.name} · ${LINES - torn} ${LINES - torn === 1 ? "Word" : "Words"} to Shut It` : `📃 ${entry.name} · ${LINES - torn} ${LINES - torn === 1 ? "Line" : "Lines"} to Tear`, 1 - t / TIMES.writing];
       if (state === "active") return ["ult", "", `${effect!.chip()} · ${Math.ceil(lasts - t)}s`, 1 - t / lasts];
       return null;
     },

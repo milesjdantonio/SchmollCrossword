@@ -23,7 +23,7 @@ export interface Spec {
 export const FADE = 3;
 export const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
 
-export function field({ host, happened, random, strength }: Setup) {
+export function field({ host, happened, random, strength, gentle }: Setup) {
   const size = host.size;
   let t = 0;
   const marked = new Map<string, { kind: string; until: number; block: boolean }>();
@@ -126,7 +126,7 @@ export function field({ host, happened, random, strength }: Setup) {
     /** A full-strength boss on a 9 by 9 board: blows are sized for small boards, so these hit wider there. */
     big: size >= 8 && strength > 0.85,
     /** Stronger bosses do more of each thing. */
-    many: (full: number) => (strength > 0.85 ? full : Math.max(1, Math.ceil(full * 0.65))),
+    many: (full: number) => (strength > 0.85 ? full : Math.max(1, Math.ceil(full * (gentle ? 0.5 : 0.65)))),
   };
 }
 export type Field = ReturnType<typeof field>;

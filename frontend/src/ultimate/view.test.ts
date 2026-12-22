@@ -77,19 +77,19 @@ describe("on screen", () => {
       f.pass(TIMES.call + 0.05);
       expect(document.querySelector(".ult-title")!.textContent).toContain("The Boss Is Using the Page");
       expect(document.querySelector(".ult-title")!.textContent).toContain(ultimateOf(world)!.name);
-      expect(all(".ult-book")).toBe(0);
+      expect(all(".ult-book, .gr")).toBe(0);
 
       f.pass(TIMES.writing + 0.1);
       expect(all("." + mark)).toBe(count);
       f.pass(ultimateOf(world)!.seconds + 4);
       expect(all(".ult-mark")).toBe(0);
-      expect(all(".ult-title, .ult-dim, .ult-book")).toBe(0);
+      expect(all(".ult-title, .ult-dim, .ult-book, .gr")).toBe(0);
       expect(f.tasks.size).toBe(0);
     });
   }
 
   // what each leaves on the page while it runs, and nothing of it afterwards
-  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv, .av, .sv, .fv, .tv, .iv, .uk, .uk-panel"))
+  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv, .av, .sv, .fv, .tv, .iv, .uk, .uk-panel, .gr"))
     + [...document.querySelectorAll<HTMLElement>(".cell")].filter(c => c.style.translate).length;
   const signs: Record<string, () => number> = {
     snow: () => all(".iv"),
@@ -268,20 +268,31 @@ describe("on screen", () => {
     f.pass(TIMES.call + TIMES.writing + 3);
     expect(all(".ult-mark")).toBeGreaterThan(0);
     f.run.stop();
-    expect(all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-meter")).toBe(0);
+    expect(all(".ult-mark, .ult-title, .ult-dim, .ult-book, .gr, .ult-meter")).toBe(0);
     expect(f.tasks.size).toBe(0);
   });
 
-  it("the book draws the page that's open, and leaves nothing when the fight is left mid-page", () => {
+  it("the book inks its own lines while it writes", () => {
+    const f = fight("rift", ultimateOf("rift")!);
+    f.run.fillNow();
+    f.pass(TIMES.call + TIMES.writing - 1);
+    const inks = [...document.querySelectorAll<HTMLElement>(".gr-line .ink")];
+    expect(inks.map(x => x.textContent)).toEqual([...ultimateOf("rift")!.lines]);
+    expect(inks[0]!.style.clipPath).toBe("inset(0 0.0% 0 0)");
+    f.run.stop();
+    expect(traces()).toBe(0);
+  });
+
+  it("the book draws the chapter that's open, and leaves nothing when the fight is left mid-chapter", () => {
     const f = fight("rift", ultimateOf("rift")!);
     f.run.fillNow();
     f.pass(TIMES.call + TIMES.writing + 8);
     expect(all(".uk")).toBeGreaterThan(0);
-    expect(all(".ult-book")).toBe(1);
+    expect(all(".gr")).toBe(1);
     // through the run, it's still going long after the seconds its entry lists
     f.pass(ultimateOf("rift")!.seconds * 3);
     expect(f.run.state).toBe("active");
-    expect(all(".ult-book")).toBe(1);
+    expect(all(".gr")).toBe(1);
     f.run.stop();
     expect(traces()).toBe(0);
     expect(f.tasks.size).toBe(0);

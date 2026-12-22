@@ -1,9 +1,13 @@
 // The ultimates' styles, added to the page by their own script (so a fight without one loads none of it).
 // Marks on squares move only by transform and opacity; the stage (stage.ts) loops only while an ultimate is on.
+import { GRIMOIRE_CSS } from "./grimoire";
 import { MAGMA_VIEW_CSS } from "./magma-view";
 import { STAGE_CSS } from "./stage";
 
-export const CSS = STAGE_CSS + MAGMA_VIEW_CSS + `
+export const CSS = STAGE_CSS + MAGMA_VIEW_CSS + GRIMOIRE_CSS + `
+.ult-meter.book { width: 30px; height: 34px; border-radius: 3px 7px 7px 3px; background: #7a2536; box-shadow: inset 5px 0 0 #3d0f1e, inset 0 0 0 2px rgba(255,214,110,.7); }
+.ult-meter.book i { left: 5px; background: linear-gradient(#fff2b8, #e6a92e); opacity: .9; }
+.ult-meter.book::after { left: auto; right: -1px; top: 12px; width: 9px; height: 8px; background: #ffd964; border: 1.5px solid #3a2204; border-radius: 2px; }
 .ult-meter { position: relative; flex: 0 0 auto; width: 22px; height: 34px; border: 2.5px solid #2b2233; border-radius: 3px 9px 3px 3px;
   background: #fbf1d4; overflow: hidden; }
 .ult-meter i { position: absolute; inset: 0; background: var(--ult, #7a3a8a); transform-origin: bottom; transform: scaleY(0); transition: transform .12s linear; }
@@ -116,6 +120,8 @@ html.ult-nocursor, html.ult-nocursor * { cursor: none !important; }
   .ult-title { padding: 5px 10px; top: 4px; }
   .ult-title small { font-size: .7rem; }
   .ult-book { scale: .5; }
+  .ult-meter.book { width: 22px; height: 26px; }
+  .ult-meter.book::after { top: 8px; height: 7px; width: 7px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ult-pop.slide button, .ult-meter.near, .cell .ult-mark, .ult-mark.ult-swallowed, .ult-scene, .ult-scene::before, .ult-scene i { animation: none; }

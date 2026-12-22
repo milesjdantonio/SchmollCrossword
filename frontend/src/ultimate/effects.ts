@@ -65,7 +65,7 @@ export interface Effect {
   /** What a newer ultimate's view draws, and what can be clicked. */
   show?(): Show;
   /** The book: the ultimate of another boss that's open just now, to be drawn as its own. */
-  page?(): { kind: Kind; effect: Effect } | null;
+  page?(): { kind: Kind; effect: Effect; n: number; of: number } | null;
   /** The screen is a touch screen: there is no cursor to draw, so the effect plays by touch rules instead. */
   touch?(on: boolean): void;
   /** A level of its own, drawn as a bar (noise, heat, air). */
@@ -85,6 +85,8 @@ export interface Setup {
   history: Word[];
   random(): number;
   happened(h: Happening): void;
+  /** One chapter of the angel's book: it does fewer things than a whole ultimate of its own. */
+  gentle?: boolean;
 }
 
 const shuffled = <T>(list: T[], random: () => number): T[] => {
