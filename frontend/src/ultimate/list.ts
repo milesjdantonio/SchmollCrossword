@@ -1,7 +1,7 @@
 // "The Boss Is Using the Page": which bosses have an ultimate, and when a fight can have one. This is the only part
 // of the ultimates in the main script; the rest (entry.ts) is fetched for a fight that can use it.
 
-export type Kind = "avalanche" | "codex" | "panic" | "syscrash" | "circus" | "ride" | "fleet" | "chapter" | "factory" | "curse" | "nutstorm" | "meltdown" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
+export type Kind = "avalanche" | "codex" | "panic" | "syscrash" | "circus" | "ride" | "fleet" | "chapter" | "factory" | "tomb" | "nutstorm" | "titan" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
   "belt" | "eruption" | "magma" | "armada" | "solar" | "fortress" | "tempest" | "iceage" | "stampede" | "deep" | "swallow" | "cavein" | "fork";
 
 export interface Entry {
@@ -34,9 +34,9 @@ export const ULTIMATES: Record<string, Entry> = {
   sky: { kind: "fortress", name: "Sky Fortress", icon: "🛩️", ready: true, seconds: 28, ink: "#1d3b4a", glow: "#8fd8ff",
     tells: "A giant airship slides over your board. Its four cannons mark squares and shell them, leaving craters you can't type in, and its drones strafe your rows with red lasers. Click a cannon's breech twice to jam it (a finished word jams the next to fire) and a drone once to shoot it down. Then the main gun charges for a 5 by 5 blast: click its crystal five times to crack it, though a thin beam still gets through.",
     lines: ["Ports open.", "Every gun on the board.", "Hold your fire? Never."] },
-  desert: { kind: "curse", name: "The Pharaoh's Curse", icon: "⏳", ready: true, seconds: 29, ink: "#6b4410", glow: "#ffcf4a",
-    tells: "A sarcophagus rises. Mummy hands reach for squares and wrap them shut: click a hand before it closes. Scarab swarms eat letters: two clicks squash one. Then a sun disk fires three beams down a whole row and column: each ankh seal you break (three clicks) takes the bite out of one beam. A finished word cracks a seal.",
-    lines: ["Time is sand.", "My tomb wakes.", "Join the dust."] },
+  desert: { kind: "tomb", name: "The Sand Tomb", icon: "⏳", ready: true, seconds: 29, ink: "#5c3f10", glow: "#ffd66a",
+    tells: "Carved walls grind in from both sides, one column at a time. To hold a wall, click the hieroglyph keys in the order the tablet shows (a wrong key starts the order again; even a held wall shakes letters loose further in). Scarabs crawl out of a pit to steal letters: click to squash them. Last, both walls rush to meet: press four keys in order to jam them. A finished word presses the next key.",
+    lines: ["The doors are closing.", "No one leaves the tomb.", "Sleep beside the kings."] },
   carnival: { kind: "circus", name: "The Greatest Show", icon: "🎪", ready: true, seconds: 31, ink: "#5a1020", glow: "#ff6a7a",
     tells: "The whole circus comes. Lions leap your rows through burning hoops (two clicks tame one), popcorn cannons bury 3 by 3 (two clicks jam one), a tightrope walker drops things (click to catch), fireworks aim at squares (click to snuff), and a human cannonball flies at your board: raise the net four times. A finished word stops the nearest act.",
     lines: ["Ladies and gentlemen!", "Step right up.", "The greatest show on your board."] },
@@ -67,9 +67,9 @@ export const ULTIMATES: Record<string, Entry> = {
   dunes: { kind: "ride", name: "The Sandworm Ride", icon: "🐛", ready: true, seconds: 29, ink: "#5c3310", glow: "#ffab5e",
     tells: "The worm comes with four riders on its back. Work the thumper five times before it arrives and it only takes two lanes, and they never leave it: they shoot arrows and lob sand bombs from its back while it circles (click them out of the air). Miss the thumper and it takes three lanes, and all four leap onto your board with a maul, sand bombs, a blade and a bow (two clicks knock a rider off). Then it comes back for them. A finished word stops a shot or a rider.",
     lines: ["Feel the sand move.", "The maker comes.", "My riders take the rest."] },
-  cave: { kind: "meltdown", name: "Core Meltdown", icon: "🪨", ready: true, seconds: 28, ink: "#2a1014", glow: "#ff8a2b",
-    tells: "Lava floods up your board a row at a time: click each coolant valve twice before its row comes, though the first surge gets through. Obsidian fists slam 3 by 3 blocks: click a fist twice while it hangs to break it down to one square. Golems climb up to steal letters, two clicks each. Then the core erupts in rings: click it four times to vent it to the middle only. A finished word cools a row of lava.",
-    lines: ["The floor is mine.", "The core wakes.", "Burn with it."] },
+  cave: { kind: "titan", name: "The Obsidian Titan", icon: "🪨", ready: true, seconds: 29, ink: "#2a1014", glow: "#ff8a2b",
+    tells: "A giant of black rock rises behind your board, and each limb has its own blow: the right hand tears out a block of squares and hurls it, the left claws sweep a whole row, the tail splits a burning crack across the board. When a joint glows, click it three times to stop that blow (the rubble still takes a few letters). Stop a limb twice and it breaks off for good. Last it breathes magma down the middle: click its jaws five times to choke it to one column. A finished word cracks a joint too.",
+    lines: ["The mountain stands up.", "Nothing under it lives.", "Burn in its breath."] },
   overdrive: { kind: "panic", name: "Kernel Panic", icon: "💣", ready: true, seconds: 29, ink: "#16204a", glow: "#ff4dd2",
     tells: "Error windows fork open over your board, faster and faster: click them shut or each takes a letter. A bar fills toward a wipe: press the four arrows shown to shut every window and hold it back. Finish the last set and only part of the board is wiped, less for each earlier set; miss it and all of it is. A finished word shuts a window.",
     lines: ["run me", "run me again", "kernel panic"] },

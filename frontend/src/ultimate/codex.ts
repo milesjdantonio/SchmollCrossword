@@ -2,7 +2,7 @@
 // one page at a time, with a breath and a turn of the page between them. Words you've finished are safe all through it,
 // so the board can still be won back.
 import type { Effect, Setup } from "./effects";
-import { chapter, circus, curse, factory, fleet, meltdown, nutstorm, panic, ride, syscrash } from "./effects-new";
+import { chapter, circus, factory, fleet, nutstorm, panic, ride, syscrash, titan, tomb } from "./effects-new";
 import type { Show } from "./field";
 import { completeSquares, type Host, key, openSquares, type Square } from "./host";
 import type { Kind } from "./list";
@@ -12,9 +12,9 @@ export const CODEX = { pages: 6, first: 3, calm: 8, strength: 0.7 };
 /** A page of the book: `cut` is how long it runs when another follows it (before its own great finish). */
 interface Page { kind: Kind; make(setup: Setup): Effect; cut: number; say: string }
 export const PAGES: Page[] = [
-  { kind: "meltdown", make: meltdown, cut: 20.5, say: "The page of fire." },
+  { kind: "titan", make: titan, cut: 22, say: "The page of fire." },
   { kind: "nutstorm", make: nutstorm, cut: 19.4, say: "The page of the hollow." },
-  { kind: "curse", make: curse, cut: 22.5, say: "The page of the tomb." },
+  { kind: "tomb", make: tomb, cut: 20.5, say: "The page of the tomb." },
   { kind: "factory", make: factory, cut: 20.8, say: "The page of iron." },
   { kind: "chapter", make: chapter, cut: 20.4, say: "The page of ink." },
   { kind: "fleet", make: fleet, cut: 22, say: "The page of the sea." },

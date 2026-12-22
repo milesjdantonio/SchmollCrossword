@@ -31,7 +31,7 @@ function run(world: string, file: string, fight: boolean, seed: number) {
   const full = count(), seconds = effect.lasts ?? entry.seconds;
   effect.start();
   for (let t = 0; t < seconds; t += 0.1) {
-    if (fight) for (const x of effect.show!().targets.filter(x => x.on)) for (let i = x.hp; i > 0; i--) effect.click!(x.id);
+    if (fight) for (const x of effect.show!().targets.filter(x => x.on && !x.id.startsWith("key:"))) for (let i = x.hp; i > 0; i--) effect.click!(x.id);
     const want = (effect.show!() as { want?: string }).want;
     if (fight && want) effect.click!("key:" + want);
     effect.step(0.1);

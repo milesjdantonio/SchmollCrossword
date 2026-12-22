@@ -13,9 +13,9 @@ import { createRideView, RIDE_CSS } from "./ride-view";
 import { createFleetView, FLEET_CSS } from "./fleet-view";
 import { createChapterView, CHAPTER_CSS } from "./chapter-view";
 import { createFactoryView, FACTORY_CSS } from "./factory-view";
-import { createCurseView, CURSE_CSS } from "./curse-view";
+import { createTombView, TOMB_CSS } from "./tomb-view";
 import { createNutsView, NUTS_CSS } from "./nuts-view";
-import { createMeltView, MELT_CSS } from "./melt-view";
+import { createTitanView, TITAN_CSS } from "./titan-view";
 import { createSolarView, SOLAR_CSS } from "./solar-view";
 import { createStormView, STORM_CSS } from "./storm-view";
 
@@ -34,9 +34,9 @@ export const CUSTOM_VIEWS: Partial<Record<Kind, { make: Make; css: string }>> = 
   fortress: { make: createFortressView, css: FORTRESS_CSS },
   tempest: { make: createStormView, css: STORM_CSS },
   iceage: { make: createIceView, css: ICE_CSS },
-  meltdown: { make: createMeltView, css: MELT_CSS },
+  titan: { make: createTitanView, css: TITAN_CSS },
   nutstorm: { make: createNutsView, css: NUTS_CSS },
-  curse: { make: createCurseView, css: CURSE_CSS },
+  tomb: { make: createTombView, css: TOMB_CSS },
   factory: { make: createFactoryView, css: FACTORY_CSS },
   chapter: { make: createChapterView, css: CHAPTER_CSS },
   fleet: { make: createFleetView, css: FLEET_CSS },

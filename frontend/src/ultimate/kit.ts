@@ -137,6 +137,7 @@ export function kitView<S extends Show>(name: string, glowColour: string, draw: 
           h.hp = t.hp;
           h.el.innerHTML = MARKER + (t.max > 1 ? "<span>" + Array.from({ length: t.max }, (_, i) => `<i${i < t.hp ? "" : ' class="off"'}></i>`).join("") + "</span>" : "");
         }
+        if (h.el.getAttribute("aria-label") !== label) h.el.setAttribute("aria-label", label);
         placed.add(id);
         h.el.classList.toggle("on", !!t?.on);
         h.el.style.width = h.el.style.height = size + "px";

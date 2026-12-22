@@ -3,81 +3,97 @@ import type { Effect, Setup } from "./effects";
 import { clamp, field, type Show } from "./field";
 import { isComplete, type Square } from "./host";
 
-const mid = (size: number) => (size - 1) / 2;
-
-// ---- The Lava Beast: Core Meltdown. Lava floods up, obsidian fists slam, golems climb, and the core erupts ----
-export const MELT = {
-  seconds: 28, surge: 3.2,
-  /** When the lava tries to climb another row, and how long before it each coolant valve opens. */
-  rise: [8.5, 13, 17.5, 22], valve: 3.2,
-  fists: [9, 14.5, 19.5], warn: 1.8,
-  golems: [6.5, 11, 15.5, 20], walk: 3,
-  core: 21.4, erupt: 24.6, ring: 0.45,
+// ---- The Lava Beast: the Obsidian Titan. A giant of black rock behind the board, each limb with its own blow. A limb
+// stopped twice breaks off for good; last it breathes magma down the middle ----
+export const TITAN = {
+  seconds: 29, warn: 2.2, hits: 3,
+  /** When each blow lands; they go round the right hand, the left claws and the tail. */
+  blows: [4.8, 7.2, 9.6, 12, 14.4, 16.8, 19.2, 21.4],
+  breath: 22.2, fire: 25.4, jaws: 5, pour: 0.12,
 };
-export interface MeltShow extends Show {
-  level: number;
-  valves: { id: string; at: number; shut: boolean }[];
-  fists: { id: string; r: number; c: number; from: number; land: number; crumbled: boolean }[];
-  golems: { id: string; r: number; c: number; born: number; arrive: number; dead: boolean }[];
-  core: { from: number; fire: number; vented: boolean };
+export type Limb = "right" | "left" | "tail";
+const LIMBS: Limb[] = ["right", "left", "tail"];
+export interface Blow { limb: Limb; from: number; at: number; cells: Square[]; stopped: boolean }
+export interface TitanShow extends Show {
+  blows: Blow[];
+  /** When each limb broke off. */
+  broken: Partial<Record<Limb, number>>;
+  /** The columns the breath will pour down, narrowed once its jaws are choked. */
+  breath: { col: number; width: number; choked: number };
 }
-export function meltdown(setup: Setup): Effect {
-  const f = field(setup), size = f.size, end = MELT.seconds - 0.1;
-  let level = 0, vented = false;
-  const valves: MeltShow["valves"] = [], fists: MeltShow["fists"] = [], golems: MeltShow["golems"] = [];
+export function titan(setup: Setup): Effect {
+  const f = field(setup), size = f.size, end = TITAN.seconds - 0.1;
+  const blows: Blow[] = [], broken: TitanShow["broken"] = {};
+  const stops: Record<Limb, number> = { right: 0, left: 0, tail: 0 };
+  const width = f.big ? 3 : 2, breath = { col: Math.floor((size - width) / 2), width, choked: 0 };
 
-  const flood = () => {
-    if (level >= size - 1) return;
-    const cells = f.row(size - 1 - level++);
-    f.take(cells);
-    f.mark(cells, "molten", 99, true, end);
+  const sample = (cells: Square[], n: number) => {
+    const pool = cells.filter(([r, c]) => f.loose(r, c)), out: Square[] = [];
+    while (pool.length && out.length < n) out.push(...pool.splice(Math.floor(f.random() * pool.length), 1));
+    return out;
   };
-  f.later(MELT.surge, () => { flood(); if (f.big) flood(); });
-  MELT.rise.slice(0, f.many(MELT.rise.length)).forEach((at, i) => {
-    const valve = { id: "v" + i, at, shut: false };
-    f.later(at - MELT.valve, () => { valves.push(valve); f.target(valve.id, 2, () => { valve.shut = true; }); });
-    f.later(at, () => { f.off(valve.id); if (!valve.shut) flood(); });
-  });
-  MELT.fists.slice(0, f.many(MELT.fists.length)).forEach((land, i) => f.later(land - MELT.warn, () => {
-    const [r, c] = f.heaviest(3, 3), fist = { id: "f" + i, r, c, from: land - MELT.warn, land, crumbled: false };
-    fists.push(fist);
-    f.target(fist.id, 2, () => { fist.crumbled = true; });
-    f.later(land, () => {
-      f.off(fist.id);
-      const rubble: Square[] = f.big ? [[r + 1, c], [r + 1, c + 1], [r + 1, c + 2]] : [[r + 1, c + 1]];
-      const hit: Square[] = fist.crumbled ? rubble : f.block(r, c, 3, 3);
-      f.take(hit);
-      f.mark(hit, "smash", 6, true, end);
+  /** The squares a blow is about to hit. */
+  function aim(limb: Limb): Square[] {
+    if (limb === "right") {
+      const side = f.big ? 3 : 2, [r, c] = f.heaviest(side, side);
+      return f.block(r, c, side, side);
+    }
+    if (limb === "left") {
+      let best = 0, most = -1;
+      for (let r = 0; r < size; r++) { const n = f.row(r).filter(([a, b]) => f.loose(a, b)).length + f.random() * 0.8; if (n > most) { most = n; best = r; } }
+      return f.row(best);
+    }
+    // the tail's crack runs from the bottom left corner to the far side, climbing as it goes
+    const out: Square[] = [];
+    let r = size - 1;
+    for (let c = 0; c < size; c++) {
+      if (f.open(r, c)) out.push([r, c]);
+      if (r > 0 && f.random() < 0.65) { r--; if (f.open(r, c)) out.push([r, c]); }
+    }
+    return out;
+  }
+
+  TITAN.blows.slice(0, f.many(TITAN.blows.length)).forEach((at, i) => {
+    const limb = LIMBS[i % 3]!;
+    let blow: Blow | null = null;
+    f.later(at - TITAN.warn, () => {
+      if (broken[limb] !== undefined) return;
+      const b: Blow = (blow = { limb, from: at - TITAN.warn, at, cells: aim(limb), stopped: false });
+      blows.push(b);
+      f.target(limb, TITAN.hits, () => {
+        b.stopped = true;
+        if (++stops[limb] >= 2) broken[limb] = f.t;
+      });
     });
-  }));
-  MELT.golems.slice(0, f.many(MELT.golems.length)).forEach((born, i) => f.later(born, () => {
-    const at = f.pick(f.prey());
-    if (!at) return;
-    const golem = { id: "g" + i, r: at[0], c: at[1], born, arrive: born + MELT.walk, dead: false };
-    golems.push(golem);
-    f.target(golem.id, 2, () => { golem.dead = true; });
-    f.later(golem.arrive, () => { f.off(golem.id); if (!golem.dead) { f.take([at]); f.mark([at], "smash", 6, true, end); } });
-  }));
-  f.later(MELT.core, () => f.target("core", 4, () => { vented = true; }));
-  f.later(MELT.erupt, () => {
-    f.off("core");
-    for (let k = 0; k <= (vented ? 0 : size / 2); k++) f.later(MELT.erupt + k * MELT.ring, () => {
-      const ring = f.all().filter(([r, c]) => Math.floor(Math.max(Math.abs(r - mid(size)), Math.abs(c - mid(size)))) === k);
-      f.take(ring);
-      f.mark(ring, "smash", 6, true, end);
+    f.later(at, () => {
+      if (!blow) return;
+      f.off(limb);
+      // stopped, it still comes apart over a few squares
+      const cells = blow.stopped ? sample(blow.cells, f.big ? 3 : 1) : blow.cells;
+      f.take(cells);
+      if (blow.stopped) return;
+      if (limb === "right") f.mark(cells, "pit", 6, true, end);
+      else if (limb === "left") f.mark(cells, "claw", 6, false, end);
+      else f.mark(cells, "crack", 8, true, end);
+    });
+  });
+
+  f.later(TITAN.breath, () => f.target("jaws", TITAN.jaws, () => { breath.choked = f.t; breath.col += Math.floor((breath.width - 1) / 2); breath.width = 1; }));
+  f.later(TITAN.fire, () => {
+    f.off("jaws");
+    for (let r = 0; r < size; r++) f.later(TITAN.fire + r * TITAN.pour, () => {
+      const cells = f.row(r).filter(([, c]) => c >= breath.col && c < breath.col + breath.width);
+      f.take(cells);
+      f.mark(cells, "crack", 99, true, end);
     });
   });
 
   return f.effect({
-    seconds: MELT.seconds, say: "The core is waking.", why: "That square is molten.",
-    chip: t => (t < MELT.surge ? "\u{1FAA8} The Floor Cracks" : t < MELT.core ? "\u{1FAA8} Shut the Valves" : t < MELT.erupt ? "\u{1FAA8} Vent the Core" : "\u{1FAA8} Cooling"),
-    // a finished word cools the top row of lava
-    word() {
-      if (!level) return;
-      f.unmark(f.row(size - level));
-      level--;
-    },
-  }, () => ({ level, valves, fists, golems, core: { from: MELT.core, fire: MELT.erupt, vented } }));
+    seconds: TITAN.seconds, say: "The mountain stands up.", why: "The rock there is still molten.",
+    chip: t => "\u23F3 " + (t < TITAN.blows[0]! - TITAN.warn ? "The Titan Rises" : t >= TITAN.breath ? (t >= TITAN.fire ? "The Titan Sinks" : "Choke Its Jaws") : "Crack The Glowing Joint"),
+    // a finished word cracks whatever is glowing
+    word() { const id = [...LIMBS, "jaws"].find(x => f.target_(x)?.on); if (id) f.click(id); },
+  }, () => ({ blows, broken, breath }));
 }
 
 // ---- The Giant Squirrel: Nut Meteor Shower. Catapults sling nuts that burst over blocks of squares; the last is huge ----
@@ -121,77 +137,117 @@ export function nutstorm(setup: Setup): Effect {
   }, () => ({ nuts }));
 }
 
-// ---- The Sphinx: the Pharaoh's Curse. Mummy hands wrap squares, scarabs steal, and a sun disk fires crosses of light ----
-export const CURSE = {
+// ---- The Sphinx: the Sand Tomb. Carved walls grind in from both sides, scarabs boil out of a pit, and at last the walls
+// rush to meet. Each push is stopped by pressing the hieroglyph keys in the order the tablet shows ----
+export const TOMB = {
   seconds: 29,
-  hands: [3.6, 5.4, 7.2, 9, 10.8, 12.6, 14.4], grip: 2,
-  scarabs: [6, 10.5, 15, 19], crawl: 2.4,
-  beams: [18, 21.5, 25], charge: 2,
-  seals: 5,
+  /** When each wall push lands (left, right, left...), and how long before it the tablet lights. */
+  pushes: [6.4, 9.6, 12.8, 16, 19.2], warn: 3,
+  scarabs: [7.8, 14.2], crawl: 2.8,
+  /** The finale: the tablet lights, then the walls meet. */
+  seal: 20.8, close: 25.4,
+  glyphs: 5,
 };
-export interface CurseShow extends Show {
-  hands: { id: string; r: number; c: number; from: number; shut: number; slapped: boolean }[];
-  scarabs: { id: string; r: number; c: number; side: 0 | 1; from: number; land: number; squashed: boolean }[];
-  beams: { r: number; c: number; from: number; fire: number; sealed: boolean }[];
-  seals: number;
+export interface TombShow extends Show {
+  /** How many columns each wall covers, left then right. */
+  depth: [number, number];
+  pushes: { side: 0 | 1; from: number; at: number; stopped: boolean; final: boolean; shaken?: Square[] }[];
+  /** The keys on offer and the order asked for; `done` of them pressed. Empty when no tablet is lit. */
+  tablet: { keys: number[]; order: number[]; done: number; from: number; until: number; wrong: number };
+  scarabs: { id: string; r: number; c: number; from: number; land: number; squashed: boolean }[];
+  /** The key to press next, if a tablet is lit. */
+  want: string;
 }
-export function curse(setup: Setup): Effect {
-  const f = field(setup), size = f.size, end = CURSE.seconds - 0.1;
-  const hands: CurseShow["hands"] = [], scarabs: CurseShow["scarabs"] = [], beams: CurseShow["beams"] = [];
-  let broken = 0;
-  const wrapped = new Set<string>();
+export function tomb(setup: Setup): Effect {
+  const f = field(setup), size = f.size, end = TOMB.seconds - 0.1;
+  const depth: [number, number] = [0, 0];
+  const pushes: TombShow["pushes"] = [], scarabs: TombShow["scarabs"] = [];
+  const tablet: TombShow["tablet"] = { keys: [], order: [], done: 0, from: 0, until: 0, wrong: -9 };
+  let now: TombShow["pushes"][number] | null = null;
 
-  CURSE.hands.slice(0, f.many(CURSE.hands.length)).forEach((from, i) => f.later(from, () => {
-    const at = f.pick(f.all().filter(([r, c]) => !f.host.locked(r, c) && !wrapped.has(r + "," + c)));
-    if (!at) return;
-    const hand = { id: "h" + i, r: at[0], c: at[1], from, shut: from + CURSE.grip, slapped: false };
-    hands.push(hand);
-    f.target(hand.id, 1, () => { hand.slapped = true; });
-    f.later(hand.shut, () => {
-      f.off(hand.id);
-      if (hand.slapped) return;
-      wrapped.add(at[0] + "," + at[1]);
-      f.mark([at], "wrap", 99, true, end);
+  const shuffled = () => { const all = [...Array(TOMB.glyphs).keys()]; for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(f.random() * (i + 1)); [all[i], all[j]] = [all[j]!, all[i]!]; } return all; };
+  function light(push: TombShow["pushes"][number]) {
+    now = push;
+    tablet.keys = shuffled().slice(0, push.final ? 4 : 3);
+    // never simply left to right
+    tablet.order = [...tablet.keys];
+    while (tablet.order.join() === tablet.keys.join()) tablet.order = [...tablet.keys].sort(() => f.random() - 0.5);
+    tablet.done = 0; tablet.from = f.t; tablet.until = push.at;
+    tablet.keys.forEach((_, i) => f.target("key:" + i, 1, () => {}));
+  }
+  function dark() {
+    tablet.keys.forEach((_, i) => f.off("key:" + i));
+    tablet.keys = []; tablet.order = []; tablet.done = 0;
+    now = null;
+  }
+  function press(i: number) {
+    if (!now || !f.target_("key:" + i)?.on) return;
+    if (tablet.keys[i] !== tablet.order[tablet.done]) { tablet.done = 0; tablet.wrong = f.t; return; }
+    setup.happened({ type: "broke", cells: [] });
+    if (++tablet.done < tablet.order.length) return;
+    now.stopped = true;
+    dark();
+  }
+
+  const column = (side: 0 | 1, n: number) => f.column(side ? size - 1 - n : n);
+  /** The wall on this side takes its next column. */
+  function advance(side: 0 | 1) {
+    if (depth[0] + depth[1] >= size) return;
+    const cells = column(side, depth[side]);
+    depth[side]++;
+    f.take(cells);
+    f.mark(cells, "stone", 99, true, end);
+  }
+
+  TOMB.pushes.slice(0, f.many(TOMB.pushes.length)).forEach((at, i) => {
+    const push: TombShow["pushes"][number] = { side: (i % 2) as 0 | 1, from: at - TOMB.warn, at, stopped: false, final: false };
+    f.later(push.from, () => { pushes.push(push); light(push); });
+    f.later(at, () => {
+      dark();
+      if (!push.stopped) return advance(push.side);
+      // held, but the jolt runs on into the tomb and shakes letters loose behind the front column
+      const want = f.big ? 2 : 1, shaken: Square[] = [];
+      for (let n = depth[push.side] + 1; n < size && shaken.length < want; n++) {
+        const pool = column(push.side, n).filter(([r, c]) => f.loose(r, c));
+        while (pool.length && shaken.length < want) shaken.push(...pool.splice(Math.floor(f.random() * pool.length), 1));
+      }
+      f.take(shaken);
+      push.shaken = shaken;
     });
-  }));
-  CURSE.scarabs.slice(0, f.many(CURSE.scarabs.length)).forEach((from, i) => f.later(from, () => {
-    const at = f.pick(f.prey());
-    if (!at) return;
-    const bug = { id: "s" + i, r: at[0], c: at[1], side: (i % 2) as 0 | 1, from, land: from + CURSE.crawl, squashed: false };
-    scarabs.push(bug);
-    f.target(bug.id, 2, () => { bug.squashed = true; });
-    f.later(bug.land, () => {
-      f.off(bug.id);
-      // squashed, the swarm still nibbles the one it was after; left alone it takes its neighbour too
-      const hit: Square[] = [at];
-      if (!bug.squashed) { const next = f.around(at[0], at[1], 1).find(([r, c]) => (r !== at[0] || c !== at[1]) && f.loose(r, c)); if (next) hit.push(next); }
-      f.take(hit);
-    });
-  }));
-  // three seals on the sarcophagus: each one broken takes the bite out of a beam
-  f.later(4.5, () => { for (let i = 0; i < 3; i++) f.target("ankh" + i, CURSE.seals - 2, () => { broken++; }); });
-  CURSE.beams.slice(0, f.many(CURSE.beams.length)).forEach((fire, i) => f.later(fire - CURSE.charge, () => {
-    // the row and the column with the most letters
-    const count = (cells: Square[]) => cells.filter(([r, c]) => f.loose(r, c)).length + f.random() * 0.5;
-    const best = (line: (n: number) => Square[]) => [...Array(size).keys()].map(n => ({ n, v: count(line(n)) })).sort((a, b) => b.v - a.v)[0]!.n;
-    const beam = { r: best(f.row), c: best(f.column), from: fire - CURSE.charge, fire, sealed: false };
-    beams.push(beam);
-    f.later(fire, () => {
-      beam.sealed = i < broken;
-      // sealed, only a flicker reaches the crossing
-      const left = Math.max(0, Math.min(size - 3, beam.c - 1)), heart = f.block(Math.max(0, Math.min(size - 3, beam.r - 1)), left, 3, 3);
-      const hit = beam.sealed ? (f.big ? heart : f.block(beam.r, left, 1, 3)) : [...f.row(beam.r), ...f.column(beam.c), ...(f.big ? heart : [])];
-      f.take(hit);
-      f.mark(hit, "glass", 6, true, end);
-    });
+  });
+
+  TOMB.scarabs.slice(0, f.many(TOMB.scarabs.length)).forEach((from, wave) => f.later(from, () => {
+    const pool = [...f.prey()];
+    for (let n = 0; n < 3; n++) {
+      const at = pool.splice(Math.floor(f.random() * pool.length), 1)[0];
+      if (!at) break;
+      const bug = { id: "s" + wave + n, r: at[0], c: at[1], from: from + n * 0.3, land: from + TOMB.crawl + n * 0.3, squashed: false };
+      scarabs.push(bug);
+      f.target(bug.id, 1, () => { bug.squashed = true; });
+      f.later(bug.land, () => { f.off(bug.id); if (!bug.squashed) f.take([at]); });
+    }
   }));
 
+  const last = { side: 0 as 0 | 1, from: TOMB.seal, at: TOMB.close, stopped: false, final: true };
+  f.later(last.from, () => { pushes.push(last); light(last); });
+  f.later(last.at, () => {
+    dark();
+    // jammed, each wall gets one more column (only one of them on a small board); otherwise they meet in the middle
+    if (last.stopped) { advance(0); if (size >= 7) advance(1); return; }
+    for (let n = 0; n < size; n++) f.later(last.at + n * 0.07, () => advance((n % 2) as 0 | 1));
+  });
+
+  const click = (id: string) => (id.startsWith("key:") ? press(Number(id.slice(4))) : f.click(id));
   return f.effect({
-    seconds: CURSE.seconds, say: "You will join the sand.", why: "That square is cursed.",
-    chip: t => (t < 4.5 ? "\u23F3 The Sand Runs" : t < CURSE.beams[0]! - CURSE.charge ? "\u23F3 Break the Ankh Seals" : t < CURSE.beams[2]! ? "\u23F3 The Sun Disk Fires" : "\u23F3 The Sand Pours Out"),
-    // a finished word cracks a seal
-    word() { const id = [0, 1, 2].map(i => "ankh" + i).find(x => f.target_(x)?.on); if (id) f.click(id); },
-  }, () => ({ hands, scarabs, beams, seals: broken }));
+    seconds: TOMB.seconds, say: "Be buried with the kings.", why: "That square is under stone.",
+    chip: t => "\u23F3 " + (t < TOMB.pushes[0]! - TOMB.warn ? "The Doors Grind Shut" : now?.final ? "Jam The Walls" : now ? "Press The Glyphs In Order" : t >= TOMB.close ? "The Stone Retreats" : "Squash The Scarabs"),
+    // a finished word presses the next key, or squashes a scarab
+    word() {
+      if (now) return press(tablet.keys.indexOf(tablet.order[tablet.done]!));
+      const bug = scarabs.find(x => f.target_(x.id)?.on);
+      if (bug) f.click(bug.id);
+    },
+  }, () => ({ depth, pushes, tablet, scarabs, want: now ? String(tablet.keys.indexOf(tablet.order[tablet.done]!)) : "" }), { click });
 }
 
 // ---- Mega Unit X: Factory Overload. Presses stamp blocks, the rows ride a belt, welders burn, then the great press ----
