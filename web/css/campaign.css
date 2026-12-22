@@ -1191,6 +1191,8 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 @keyframes bk-strain { to { transform: scale(1.035) rotate(.6deg); } }
 .bk-shards { transform: translate(-50%, -50%); visibility: hidden; }
 .bk-piece { position: absolute; inset: 0; }
+/* the sixteen pieces are copies of the whole drawing: still pictures, or the boss's idle moves run seventeen times over */
+.bk-piece .boss-art *, .bfx-ko.shatter .bk-boss * { animation: none !important; }
 .bfx-ko.shatter .bk-boss { visibility: hidden; }
 .bfx-ko.shatter .bk-shards { visibility: visible; }
 .bfx-ko.shatter .bk-piece { animation: bk-fly 1.5s var(--dl, 0ms) cubic-bezier(.2, .6, .4, 1) both; }

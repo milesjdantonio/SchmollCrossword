@@ -337,13 +337,13 @@
     const board = Worlds.decoBoard({
         id: "rf",
         mark: r => MARKS[Math.floor(r(0) * MARKS.length)](r),
-        word(entry, cells, rnd, g, across) {
+        word(entry, cells, rnd, g, across, phased) {
             const [r0, c0] = cells[0], len = cells.length;
             const d = across ? `M${c0 + 0.12} ${r0 + 0.9}L${c0 + len - 0.12} ${r0 + 0.9}` : `M${c0 + 0.9} ${r0 + 0.12}L${c0 + 0.9} ${r0 + len - 0.12}`;
             U.svg("path", { d, class: "rf-halo-glow", pathLength: "1" }, g);
             U.svg("path", { d, class: "rf-halo", pathLength: "1" }, g);
             const ends = across ? [[c0 + 0.12, r0 + 0.9], [c0 + len - 0.12, r0 + 0.9]] : [[c0 + 0.9, r0 + 0.12], [c0 + 0.9, r0 + len - 0.12]];
-            for (const [x, y] of ends) U.svg("path", { d: `M${x} ${y - 0.07}L${x + 0.02} ${y - 0.02}L${x + 0.07} ${y}L${x + 0.02} ${y + 0.02}L${x} ${y + 0.07}L${x - 0.02} ${y + 0.02}L${x - 0.07} ${y}L${x - 0.02} ${y - 0.02}Z`, class: "rf-star" }, g);
+            ends.forEach(([x, y], k) => U.svg("path", { d: `M${x} ${y - 0.07}L${x + 0.02} ${y - 0.02}L${x + 0.07} ${y}L${x + 0.02} ${y + 0.02}L${x} ${y + 0.07}L${x - 0.02} ${y + 0.02}L${x - 0.07} ${y}L${x - 0.02} ${y - 0.02}Z`, class: "rf-star" }, phased((entry.number + k) % 3)));
         },
         type(cell) {
             const p = U.center(cell);

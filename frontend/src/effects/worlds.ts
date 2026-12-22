@@ -266,7 +266,7 @@ export function startWorlds() {
     //   word(entry, cells, rnd, group, across)   draws a finished word's decoration into group
     //   type(cell), wordDone(entry, cells)       particle effects
     function decoBoard({ id, mark, word, type, wordDone, corners = [[0.8, 0.22], [0.8, 0.79], [0.21, 0.8]] }) {
-        let layer = null, gW, gM, marks = new Map(), words = new Map(), seed = 1, size = 5, quiet = true, boardRef = null;
+        let layer = null, gU, gW, gM, marks = new Map(), words = new Map(), phases = new Map(), seed = 1, size = 5, quiet = true, boardRef = null;
         const rnd = (...k) => { let h = seed; for (const v of k) { h = Math.imul(h ^ v, 2654435761); h ^= h >>> 13; } return (h >>> 0) / 4294967296; };
         function build(game, boardEl) {
             if (layer) layer.remove();
@@ -275,10 +275,25 @@ export function startWorlds() {
             boardRef = boardEl;
             layer = U.svg("svg", { class: `deco-layer ${id}-layer`, viewBox: `0 0 ${size} ${size}`, preserveAspectRatio: "none", "aria-hidden": "true" });
             boardEl.appendChild(layer);
+            gU = U.svg("g", {}, layer);
             gW = U.svg("g", {}, layer);
             gM = U.svg("g", {}, layer);
             marks = new Map();
             words = new Map();
+            phases = new Map();
+        }
+        // Lights that chase or twinkle share a few animated groups: a browser restyles every animated shape on every
+        // frame, so a hundred dots each with its own animation cost far more than three or four groups of them.
+        // (under: below the words' own shapes, for a glow; otherwise above them, for lights)
+        function phase(p: number, under: boolean) {
+            const key = (under ? "u" : "o") + p;
+            let group = phases.get(key);
+            if (!group) {
+                group = U.svg("g", { class: `deco-phase deco-p${p}` });
+                if (under) gU.appendChild(group); else layer!.appendChild(group);
+                phases.set(key, group);
+            }
+            return group;
         }
         function addMark(r: number, c: number, grow: boolean) {
             const [ox, oy] = corners[Math.floor(rnd(r, c, 2) * corners.length)];
@@ -311,11 +326,18 @@ export function startWorlds() {
                     full.add(key);
                     if (!words.has(key)) {
                         const g = U.svg("g", { class: "deco-word" + (grow ? " grow" : "") }, gW);
-                        word(entry, cells, (...k) => rnd(entry.number, entry.direction === "across" ? 1 : 2, ...k), g, entry.direction === "across");
-                        words.set(key, g);
+                        const parts = [g], own = new Map();
+                        const phased = (p: number, under = false) => {            // this word's own share of a shared group
+                            const at = (under ? "u" : "o") + p;
+                            let sub = own.get(at);
+                            if (!sub) { sub = U.svg("g", { class: g.getAttribute("class") }, phase(p, under)); own.set(at, sub); parts.push(sub); }
+                            return sub;
+                        };
+                        word(entry, cells, (...k) => rnd(entry.number, entry.direction === "across" ? 1 : 2, ...k), g, entry.direction === "across", phased);
+                        words.set(key, parts);
                     }
                 }
-                for (const [key, el] of words) if (!full.has(key)) { el.remove(); words.delete(key); }
+                for (const [key, parts] of words) if (!full.has(key)) { for (const el of parts) el.remove(); words.delete(key); }
             }
             boardEl.classList.toggle(id + "-solved", !!(game.solved && !game.surrendered));
         }

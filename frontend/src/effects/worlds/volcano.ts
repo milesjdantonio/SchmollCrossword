@@ -39,7 +39,7 @@ export function startWorldVolcano() {
     const board = Worlds.decoBoard({
         id: "vc",
         mark: r => TREASURES[Math.floor(r(0) * TREASURES.length)],
-        word(entry, cells, rnd, g, across) {
+        word(entry, cells, rnd, g, across, phased) {
             const [r0, c0] = cells[0], len = cells.length;
             let d = "";
             const steps = len * 3;
@@ -47,7 +47,7 @@ export function startWorldVolcano() {
                 const u = 0.06 + i / steps * (len - 0.12), j = (rnd(i, 3) - 0.5) * 0.06;
                 d += (i ? "L" : "M") + (across ? c0 + u : c0 + 0.94 + j).toFixed(3) + " " + (across ? r0 + 0.94 + j : r0 + u).toFixed(3);
             }
-            U.svg("path", { d, class: "vc-glow", pathLength: "1" }, g);
+            U.svg("path", { d, class: "vc-glow", pathLength: "1" }, phased(0, true));      // under the cracks, all pulsing together
             U.svg("path", { d, class: "vc-crack", pathLength: "1" }, g);
         },
         type(cell) {

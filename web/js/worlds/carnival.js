@@ -27,12 +27,13 @@
     const board = Worlds.decoBoard({
         id: "cv",
         mark: r => { const k = KEEPSAKES[Math.floor(r(0) * KEEPSAKES.length)]; return typeof k === "function" ? k(r) : k; },
-        word(entry, cells, rnd, g, across) {
+        word(entry, cells, rnd, g, across, phased) {
             const [r0, c0] = cells[0], len = cells.length, n = len * 3;
             for (let i = 0; i < n; i++) {
                 const u = (i + 0.5) / n * len;
-                const b = U.svg("circle", { cx: (across ? c0 + u : c0 + 0.94).toFixed(3), cy: (across ? r0 + 0.94 : r0 + u).toFixed(3), r: ".03", class: "cv-bulb" }, g);
-                b.style.animationDelay = `${((i % 3) * 0.25).toFixed(2)}s, ${(i * 0.06).toFixed(2)}s`;      // the chase, then the pop-in
+                const at = { cx: (across ? c0 + u : c0 + 0.94).toFixed(3), cy: (across ? r0 + 0.94 : r0 + u).toFixed(3), r: ".03" };
+                // a bulb, and the same bulb lit: the lit ones chase in three groups
+                for (const [name, into] of [["cv-bulb", g], ["cv-lit", phased(i % 3)]]) U.svg("circle", { ...at, class: name }, into).style.animationDelay = `${(i * 0.06).toFixed(2)}s`;      // the pop-in
             }
         },
         type(cell) {

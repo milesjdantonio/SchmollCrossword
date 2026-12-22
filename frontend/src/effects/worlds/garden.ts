@@ -405,7 +405,7 @@ export function startWorldGarden() {
                 const [x, y] = anchor(r, c);
                 const scale = stage === "bloom" ? 0.14 + rand(r, c, 26) * 0.08 : 0.12;
                 const holder = el("g", { transform: `translate(${x.toFixed(3)},${y.toFixed(3)}) scale(${scale.toFixed(3)})` });
-                const sway = el("g", { class: "sway", style: `animation-delay:-${(rand(r, c, 27) * 3.4).toFixed(2)}s` }, holder);
+                const sway = el("g", { class: "sway" + (rand(r, c, 31) < 0.25 ? "" : " rests"), style: `animation-delay:-${(rand(r, c, 27) * 3.4).toFixed(2)}s` }, holder);      // one flower in four sways
                 const inner = stage === "bloom" ? flower(typeFor(r, c), colorFor(r, c)) : bud(colorFor(r, c));
                 inner.setAttribute("class", stage + " pop" + (stage === "bloom" && wasBud ? " from-bud" : ""));
                 sway.appendChild(inner);

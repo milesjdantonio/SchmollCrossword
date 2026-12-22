@@ -44,15 +44,16 @@
     const board = Worlds.decoBoard({
         id: "rb",
         mark: r => { const p = PARTS[Math.floor(r(0) * PARTS.length)]; return typeof p === "function" ? p(r) : p; },
-        word(entry, cells, rnd, g, across) {
+        word(entry, cells, rnd, g, across, phased) {
             const [r0, c0] = cells[0], len = cells.length;
             const bar = across ? { x: c0 + 0.06, y: r0 + 0.885, width: len - 0.12, height: 0.07 } : { x: c0 + 0.885, y: r0 + 0.06, width: 0.07, height: len - 0.12 };
             U.svg("rect", { ...bar, rx: ".03", class: "rb-strip" }, g);
             const n = len * 4;
             for (let i = 0; i < n; i++) {
                 const u = 0.12 + (i + 0.5) / n * (len - 0.24);
-                const led = U.svg("circle", { cx: (across ? c0 + u : c0 + 0.92).toFixed(3), cy: (across ? r0 + 0.92 : r0 + u).toFixed(3), r: ".018", class: "rb-dot" }, g);
-                led.style.animationDelay = (i * 0.05).toFixed(2) + "s";
+                const at = { cx: (across ? c0 + u : c0 + 0.92).toFixed(3), cy: (across ? r0 + 0.92 : r0 + u).toFixed(3), r: ".018" };
+                U.svg("circle", { ...at, class: "rb-dot" }, g);
+                U.svg("circle", { ...at, class: "rb-lit" }, phased(i % 4));      // the light running along the strip
             }
         },
         type(cell) {
