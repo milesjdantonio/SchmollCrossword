@@ -95,8 +95,10 @@ export const createNutsView: Make = kitView<NutShow>("nutstorm", "#e0a25c", k =>
     const high = n.giant ? 0 : c * 3.2;
     // the giant drops from the sky; the rest are slung
     const x = n.giant ? tx + (1 - u) * c * 1.2 : lerp(sx, tx, u);
-    const y = n.giant ? lerp(-c * 3, ty, u * u) : lerp(sy, ty, u) - Math.sin(Math.PI * u) * high;
     const big = n.giant ? c * lerp(2.6, 3.8, u) : c * (0.95 + Math.sin(Math.PI * u) * 0.45);
+    // the giant shoulders into view at the top at once, so there's something to click, then comes down
+    const y = !n.giant ? lerp(sy, ty, u) - Math.sin(Math.PI * u) * high
+      : u < 0.12 ? lerp(-big, big * 0.55, u / 0.12) : lerp(big * 0.55, ty, ((u - 0.12) / 0.88) ** 2);
     if (k.once("fling:" + n.id)) { k.tone(n.giant ? 320 : 220, n.giant ? 46 : 640, n.giant ? 3.9 : 0.35, "sawtooth", 0, 0.06); if (!n.giant) k.puff(sx, sy, 8, "210,180,140", c * 1.5, c * 0.25, "smoke", 0.6); }
     if (age < 0) {
       // where it'll burst
@@ -111,10 +113,17 @@ export const createNutsView: Make = kitView<NutShow>("nutstorm", "#e0a25c", k =>
         if (k.once("split:" + n.id)) { k.puff(x, y, 18, "176,116,60", c * 5, c * 0.16, "chunk", 1, c * 10); k.puff(x, y, 8, "255,220,150", c * 3, c * 0.1, "spark", 0.5); k.tone(520, 130, 0.25, "square", 0, 0.08); }
         continue;
       }
-      if (!k.still) { k.puff(x, y, n.giant ? 3 : 1, "255,150,50", c * 0.7, big * 0.34, "glow", 0.4); if (Math.random() < k.dt * 24) k.puff(x, y, 1, "90,70,60", c * 0.4, big * 0.3, "smoke", 0.8); }
+      // the fire is behind the nut and trails back the way it came: particles are drawn on top, so none start on it
+      const vx = n.giant ? -c * 1.2 : tx - sx, vy = n.giant ? ty + c * 3 : ty - sy - Math.PI * Math.cos(Math.PI * u) * high, v = Math.hypot(vx, vy) || 1;
+      k.glow(x, y, big * 0.95, "255,150,50", 0.8);
+      if (!k.still) {
+        const back = big * 0.68, tail = [x - (vx / v) * back, y - (vy / v) * back] as const;
+        k.puff(tail[0], tail[1], n.giant ? 2 : 1, "255,150,50", c * 0.6, big * 0.16, "glow", 0.35);
+        if (Math.random() < k.dt * 24) k.puff(tail[0], tail[1], 1, "90,70,60", c * 0.4, big * 0.22, "smoke", 0.8);
+      }
       nut(k, x, y, big, n.giant ? 2 : n.kind, n.giant ? Math.sin(t * 3) * 0.18 : t * (n.side ? -6 : 6));
       if (n.giant && n.cracked) k.line([[x - big * 0.3, y - big * 0.3], [x, y], [x - big * 0.1, y + big * 0.38]], "#ffe2a0", 4);
-      k.hit(n.id, x, y, Math.max(66, big * 1.05), n.giant ? "Crack the giant walnut" : "Knock the nut down");
+      if (!n.giant || u > 0.08) k.hit(n.id, x, y, Math.max(66, big * 1.05), n.giant ? "Crack the giant walnut" : "Knock the nut down");
     } else if (k.once("burst:" + n.id)) {
       const whole = !n.cracked;
       k.shake(n.giant ? (whole ? 20 : 11) : whole ? 9 : 3, n.giant ? 800 : 350);
