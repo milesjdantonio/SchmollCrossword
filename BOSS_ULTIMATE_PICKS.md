@@ -25,18 +25,19 @@ Build order: Magma Wyrm first (the template the others follow), chosen by Claude
 
 ## Built (2026-12-22 on)
 
-Letters lost on the 6x6 test board: ignored / fought perfectly. Videos are in `showreel/`.
+Letters lost, left alone / fought perfectly, with two thirds of the board filled in. "Real board" is the boss's own
+size; `frontend/src/ultimate/real.test.ts` checks it. Videos are in `showreel/`.
 
-| Ultimate | Commit | Lost | Video |
-|---|---|---|---|
-| Core Meltdown (Lava Beast) | 7fe5341b | 100% / 33% | `new-ultimates.mp4` at 0:00 |
-| Nut Meteor Shower (Giant Squirrel) | f4fb2848, 0174652e | 100% / 36% | `new-ultimates.mp4` at 0:53 |
-| The Pharaoh's Curse (Sphinx) | f4fb2848 | 96% / 42% | `new-ultimates.mp4` at 1:46 |
-| Factory Overload (Mega Unit X) | f4fb2848 | 100% / 34% | `new-ultimates.mp4` at 2:40 |
-| The Last Chapter (Phantom Librarian) | 970c3e78 | 100% / 35% | `new-ultimates.mp4` at 3:33 |
-| Fleet of the Deep (Poseidon) | 970c3e78 | 100% / 39% | `new-ultimates.mp4` at 4:26 |
-| The Sandworm Ride (Sandworm) | 095378b5 | 100% / 40% | `new-ultimates.mp4` at 5:20 |
-| The Greatest Show (Ringmaster) | 095378b5 | 100% / 46% | `new-ultimates.mp4` at 6:13 |
-| Total System Crash (Glitch) | 0ccd74e7 | 100% / 39% | `new-ultimates.mp4` at 7:07 |
-| Kernel Panic (Supercharged Glitch) | 0ccd74e7 | 100% / 39% | `new-ultimates.mp4` at 8:00 |
-| The Unwritten Book (Cursed Angel): 3 minutes of six other bosses' pages | 693a3fc7 | about 45% with a perfect counter | `new-ultimates.mp4` at 8:49 |
+| Ultimate | Commit | Real board | 6x6 test board | Video |
+|---|---|---|---|---|
+| Core Meltdown (Lava Beast) | 7fe5341b, 868115d4 | 9x9: 100% / 40% | 100% / 33% | `new-ultimates.mp4` at 0:00 |
+| Nut Meteor Shower (Giant Squirrel) | f4fb2848, 0174652e, 868115d4 | 7x7: 100% / 34% | 100% / 36% | `new-ultimates.mp4` at 0:53 |
+| The Pharaoh's Curse (Sphinx) | f4fb2848, 868115d4 | 9x9: 85% / 45% | 96% / 42% | `new-ultimates.mp4` at 1:47 |
+| Factory Overload (Mega Unit X) | f4fb2848, 868115d4 | 9x9: 100% / 43% | 100% / 37% | `new-ultimates.mp4` at 2:40 |
+| The Last Chapter (Phantom Librarian) | 970c3e78, 868115d4 | 9x9: 100% / 44% | 100% / 35% | `new-ultimates.mp4` at 3:33 |
+| Fleet of the Deep (Poseidon) | 970c3e78 | 7x7: 100% / 39% | 100% / 39% | `new-ultimates.mp4` at 4:27 |
+| The Sandworm Ride (Sandworm) | 095378b5, 868115d4 | 9x9: 95% / 45% | 100% / 45% | `new-ultimates.mp4` at 5:21 |
+| The Greatest Show (Ringmaster) | 095378b5 | 7x7: 100% / 46% | 100% / 46% | `new-ultimates.mp4` at 6:14 |
+| Total System Crash (Glitch) | 0ccd74e7 | 7x7: 100% / 38% | 100% / 39% | `new-ultimates.mp4` at 7:07 |
+| Kernel Panic (Supercharged Glitch) | 0ccd74e7 | 7x7: 100% / 38% | 100% / 35% | `new-ultimates.mp4` at 8:01 |
+| The Unwritten Book (Cursed Angel): 3 minutes of six other bosses' pages | 693a3fc7 | 9x9: 100% / 55% | not measured | `new-ultimates.mp4` at 8:50 |
