@@ -60,6 +60,8 @@ const seeded = () => { let n = 7; return () => (n = (n * 16807) % 2147483647) / 
 /** A run of the given world's ultimate, with its meter just filled. */
 // pages a boss no longer uses: their rules are kept, and the older tests still try them
 const OLD: Record<string, () => Entry> = {
+  dunes: () => ({ ...ULTIMATES.dunes!, kind: "swallow", seconds: 15 }),
+  carnival: () => ({ ...ULTIMATES.carnival!, kind: "bigtop", seconds: 20 }),
   library: () => ({ ...ULTIMATES.library!, kind: "overdue", seconds: 32 }),
   atlantis: () => ({ ...ULTIMATES.atlantis!, kind: "deep", seconds: 20 }),
   hollow: () => ({ ...ULTIMATES.hollow!, kind: "stampede", seconds: 15 }),

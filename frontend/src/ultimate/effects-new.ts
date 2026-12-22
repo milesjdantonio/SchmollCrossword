@@ -417,3 +417,179 @@ export function fleet(setup: Setup): Effect {
     },
   }, () => ({ seals, jellies, whales, orcas, blue }));
 }
+
+// ---- The Sandworm: the Ride. It ploughs across three rows, riders hop off with sand bombs and tools, and it comes back ----
+export const RIDE = {
+  seconds: 29,
+  omen: 3, pass: 6.4, back: 24.2,
+  /** How long after a pass begins it reaches the first column, and how long it takes per column. */
+  reach: 1, step: 0.18,
+  bombs: [10.4, 14.6, 18.8], fuse: 3,
+  diggers: [9.8, 12.2, 15.6, 17.8, 21], dig: 2.4,
+};
+export interface RideShow extends Show {
+  passes: { from: number; rows: number[]; back: boolean }[];
+  thumped: boolean;
+  bombs: { id: string; r: number; c: number; from: number; blow: number; dud: boolean }[];
+  diggers: { id: string; r: number; c: number; from: number; done: number; chased: boolean; tool: number }[];
+}
+export function ride(setup: Setup): Effect {
+  const f = field(setup), size = f.size, end = RIDE.seconds - 0.1;
+  const passes: RideShow["passes"] = [], bombs: RideShow["bombs"] = [], diggers: RideShow["diggers"] = [];
+  let thumped = false;
+  /** The neighbouring rows with the most letters. */
+  function rows(n: number) {
+    const [r] = f.heaviest(Math.min(n, size), size);
+    return [...Array(Math.min(n, size)).keys()].map(i => r + i);
+  }
+  function cross(from: number, back: boolean, wide: number, narrow: number) {
+    const pass = { from, rows: rows(wide), back };
+    f.later(from, () => {
+      // the thumper calls it off course: it only takes the narrow track
+      if (thumped) pass.rows = pass.rows.slice(Math.floor((pass.rows.length - narrow) / 2), Math.floor((pass.rows.length - narrow) / 2) + narrow);
+      f.off("thumper");
+    });
+    f.later(from - 3, () => { passes.push(pass); });
+    for (let i = 0; i < size; i++) f.later(from + RIDE.reach + i * RIDE.step, () => {
+      const c = back ? size - 1 - i : i;
+      const cells = f.column(c).filter(([r]) => pass.rows.includes(r));
+      f.take(cells);
+      f.mark(cells, "grit", 5, true, end);
+    });
+  }
+  cross(RIDE.pass, false, 3, 1);
+  cross(RIDE.back, true, 2, 1);
+  f.later(RIDE.omen, () => f.target("thumper", 5, () => { thumped = true; }));
+
+  RIDE.bombs.slice(0, f.many(RIDE.bombs.length)).forEach((from, i) => f.later(from, () => {
+    const [r, c] = f.heaviest(Math.min(3, size), Math.min(3, size));
+    const bomb = { id: "b" + i, r: r + 1, c: c + 1, from, blow: from + RIDE.fuse, dud: false };
+    bombs.push(bomb);
+    f.target(bomb.id, 2, () => { bomb.dud = true; });
+    f.later(bomb.blow, () => {
+      f.off(bomb.id);
+      // a dud still pops where it lies
+      if (bomb.dud) { f.take([[bomb.r, bomb.c]]); return; }
+      const hit = f.around(bomb.r, bomb.c, 1);
+      f.take(hit);
+      f.mark(hit, "blast", 6, true, end);
+    });
+  }));
+  RIDE.diggers.slice(0, f.many(RIDE.diggers.length)).forEach((from, i) => f.later(from, () => {
+    const at = f.pick(f.prey());
+    if (!at) return;
+    const digger = { id: "d" + i, r: at[0], c: at[1], from, done: from + RIDE.dig, chased: false, tool: i % 3 };
+    diggers.push(digger);
+    f.target(digger.id, 1, () => { digger.chased = true; });
+    f.later(digger.done, () => {
+      f.off(digger.id);
+      if (digger.chased) return;
+      // their own letter, and whatever's loose beside it
+      const next = f.around(at[0], at[1], 1).find(([r, c]) => (r !== at[0] || c !== at[1]) && f.loose(r, c));
+      f.take(next ? [at, next] : [at]);
+      f.mark([at], "grit", 5, true, end);
+    });
+  }));
+
+  return f.effect({
+    seconds: RIDE.seconds, say: "The maker comes.", why: "That square is under the sand.",
+    chip: t => (t < RIDE.omen ? "\u{1F41B} The Sand Jumps" : t < RIDE.pass ? "\u{1F41B} Work The Thumper" : t < RIDE.pass + 3 ? "\u{1F41B} Here It Comes" : t < RIDE.back - 3 ? "\u{1F41B} Riders On Your Board" : "\u{1F41B} It Comes Back"),
+    // a finished word chases off a rider, or defuses a bomb
+    word() {
+      const x = [...diggers, ...bombs].find(x => f.target_(x.id)?.on);
+      if (x) while (f.target_(x.id)?.on) f.click(x.id);
+    },
+  }, () => ({ passes, thumped, bombs, diggers }));
+}
+
+// ---- The Ringmaster: the Greatest Show. Lions through hoops, popcorn cannons, a tightrope, fireworks, a cannonball ----
+export const SHOW = {
+  seconds: 31,
+  lions: [4.6, 7.6], leap: 2.6,
+  cannons: [10, 12.8], load: 2.4,
+  drops: [15.4, 17, 18.6], fall: 2.2,
+  rockets: 20.6, stagger: 0.35, climb: 2.2,
+  ball: 24.6, fly: 4,
+};
+export interface CircusShow extends Show {
+  lions: { id: string; r: number; side: 0 | 1; from: number; land: number; tamed: boolean }[];
+  cannons: { id: string; r: number; c: number; side: 0 | 1; from: number; fire: number; jammed: boolean }[];
+  drops: { id: string; r: number; c: number; from: number; land: number; caught: boolean; thing: number }[];
+  rockets: { id: string; r: number; c: number; from: number; burst: number; snuffed: boolean }[];
+  ball: { from: number; land: number; netted: boolean; r: number; c: number };
+}
+export function circus(setup: Setup): Effect {
+  const f = field(setup), size = f.size, end = SHOW.seconds - 0.1, span = Math.min(3, size);
+  const lions: CircusShow["lions"] = [], cannons: CircusShow["cannons"] = [], drops: CircusShow["drops"] = [], rockets: CircusShow["rockets"] = [];
+  const ball = { from: SHOW.ball, land: SHOW.ball + SHOW.fly, netted: false, r: 0, c: 0 };
+
+  SHOW.lions.slice(0, f.many(SHOW.lions.length)).forEach((from, i) => f.later(from, () => {
+    const count = (r: number) => f.row(r).filter(([a, b]) => f.loose(a, b)).length + f.random() * 0.8;
+    const r = [...Array(size).keys()].map(r => ({ r, v: count(r) })).sort((a, b) => b.v - a.v)[0]!.r;
+    const lion = { id: "l" + i, r, side: (i % 2) as 0 | 1, from, land: from + SHOW.leap, tamed: false };
+    lions.push(lion);
+    f.target(lion.id, 2, () => { lion.tamed = true; });
+    f.later(lion.land, () => {
+      f.off(lion.id);
+      // tamed, it still gets a swipe in
+      const hit = lion.tamed ? f.row(r).filter(([a, b]) => f.loose(a, b)).slice(0, 2) : f.row(r);
+      f.take(hit);
+      if (!lion.tamed) f.mark(hit, "claw", 6, true, end);
+    });
+  }));
+  SHOW.cannons.slice(0, f.many(SHOW.cannons.length)).forEach((from, i) => f.later(from, () => {
+    const [r, c] = f.heaviest(span, span);
+    const cannon = { id: "n" + i, r, c, side: (i % 2) as 0 | 1, from, fire: from + SHOW.load, jammed: false };
+    cannons.push(cannon);
+    f.target(cannon.id, 2, () => { cannon.jammed = true; });
+    f.later(cannon.fire, () => {
+      f.off(cannon.id);
+      const hit: Square[] = cannon.jammed ? [[r + 1, c + 1]] : f.block(r, c, span, span);
+      f.take(hit);
+      f.mark(hit, "corn", cannon.jammed ? 3 : 7, true, end);
+    });
+  }));
+  SHOW.drops.slice(0, f.many(SHOW.drops.length)).forEach((from, i) => f.later(from, () => {
+    const at = f.pick(f.prey());
+    if (!at) return;
+    const drop = { id: "p" + i, r: at[0], c: at[1], from, land: from + SHOW.fall, caught: false, thing: i % 3 };
+    drops.push(drop);
+    f.target(drop.id, 1, () => { drop.caught = true; });
+    f.later(drop.land, () => { f.off(drop.id); if (!drop.caught) f.take(f.around(at[0], at[1], 1).filter(([r, c]) => f.loose(r, c) && (r === at[0] || c === at[1])).slice(0, 3)); });
+  }));
+  f.later(SHOW.rockets, () => {
+    const pool = f.letters(), many = f.many(6);
+    for (let i = 0; i < many; i++) {
+      const at = f.pick(pool);
+      if (!at) break;
+      pool.splice(pool.indexOf(at), 1);
+      const from = SHOW.rockets + i * SHOW.stagger;
+      const rocket = { id: "k" + i, r: at[0], c: at[1], from, burst: from + SHOW.climb, snuffed: false };
+      rockets.push(rocket);
+      f.later(from, () => f.target(rocket.id, 1, () => { rocket.snuffed = true; }));
+      f.later(rocket.burst, () => { f.off(rocket.id); if (!rocket.snuffed) { f.take([at]); f.mark([at], "claw", 4, true, end); } });
+    }
+  });
+  f.later(ball.from, () => {
+    [ball.r, ball.c] = f.heaviest(span, span);
+    f.target("net", 4, () => { ball.netted = true; });
+  });
+  f.later(ball.land, () => {
+    f.off("net");
+    // caught, he bounces out of the net onto a patch of the board
+    const hit = ball.netted ? f.block(ball.r, ball.c, span, span) : f.all();
+    f.take(hit);
+    f.mark(hit, "claw", 5, true, end);
+  });
+
+  return f.effect({
+    seconds: SHOW.seconds, say: "Ladies and gentlemen!", why: "That square is part of the act.",
+    chip: t => (t < 4.6 ? "\u{1F3AA} The Curtain Rises" : t < SHOW.cannons[0]! ? "\u{1F3AA} Tame The Lions" : t < SHOW.drops[0]! ? "\u{1F3AA} Jam The Popcorn Cannons" : t < SHOW.rockets ? "\u{1F3AA} Catch What Falls" : t < ball.from ? "\u{1F3AA} Snuff The Fireworks" : t < ball.land ? "\u{1F3AA} Raise The Net" : "\u{1F3AA} Take A Bow"),
+    // a finished word stops the act that's closest to landing
+    word() {
+      const x = [...lions, ...cannons.map(c => ({ ...c, land: c.fire })), ...drops, ...rockets.map(r => ({ ...r, land: r.burst }))]
+        .filter(x => f.target_(x.id)?.on).sort((a, b) => a.land - b.land)[0];
+      if (x) while (f.target_(x.id)?.on) f.click(x.id);
+    },
+  }, () => ({ lions, cannons, drops, rockets, ball }));
+}

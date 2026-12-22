@@ -6,6 +6,8 @@ import { createFortressView, FORTRESS_CSS } from "./fortress-view";
 import type { Host } from "./host";
 import { createIceView, ICE_CSS } from "./ice-view";
 import type { Kind } from "./list";
+import { createCircusView, CIRCUS_CSS } from "./circus-view";
+import { createRideView, RIDE_CSS } from "./ride-view";
 import { createFleetView, FLEET_CSS } from "./fleet-view";
 import { createChapterView, CHAPTER_CSS } from "./chapter-view";
 import { createFactoryView, FACTORY_CSS } from "./factory-view";
@@ -36,4 +38,6 @@ export const CUSTOM_VIEWS: Partial<Record<Kind, { make: Make; css: string }>> = 
   factory: { make: createFactoryView, css: FACTORY_CSS },
   chapter: { make: createChapterView, css: CHAPTER_CSS },
   fleet: { make: createFleetView, css: FLEET_CSS },
+  ride: { make: createRideView, css: RIDE_CSS },
+  circus: { make: createCircusView, css: CIRCUS_CSS },
 };

@@ -3,7 +3,7 @@
 import { completeSquares, type Host, isComplete, key, openSquares, type Square, squareOf, type Word } from "./host";
 import type { Kind } from "./list";
 import type { Show } from "./field";
-import { meltdown, nutstorm, curse, factory, chapter, fleet } from "./effects-new";
+import { meltdown, nutstorm, curse, factory, chapter, fleet, ride, circus } from "./effects-new";
 
 export type Happening =
   | { type: "broke"; cells: Square[] }       // a way out took part of it away
@@ -1988,6 +1988,6 @@ function iceage({ host, random, happened, strength }: Setup): Effect {
 }
 
 export const EFFECTS: Partial<Record<Kind, (setup: Setup) => Effect>> = {
-  avalanche, iceage, fleet, chapter, factory, curse, nutstorm, meltdown, thunder, tornado, sandglass, bigtop, crash, overdue, belt, eruption, magma, armada, solar, fortress, tempest, stampede, deep, swallow, cavein,
+  avalanche, iceage, circus, ride, fleet, chapter, factory, curse, nutstorm, meltdown, thunder, tornado, sandglass, bigtop, crash, overdue, belt, eruption, magma, armada, solar, fortress, tempest, stampede, deep, swallow, cavein,
   fork, horizon, revelation,
 };

@@ -35,3 +35,5 @@ Letters lost on the 6x6 test board: ignored / fought perfectly. Videos are in `s
 | Factory Overload (Mega Unit X) | | 100% / 34% | |
 | The Last Chapter (Phantom Librarian) | | 100% / 35% | |
 | Fleet of the Deep (Poseidon) | | 100% / 39% | |
+| The Sandworm Ride (Sandworm) | | 100% / 40% | |
+| The Greatest Show (Ringmaster) | | 100% / 46% | |

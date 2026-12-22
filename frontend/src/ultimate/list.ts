@@ -1,7 +1,7 @@
 // "The Boss Is Using the Page": which bosses have an ultimate, and when a fight can have one. This is the only part
 // of the ultimates in the main script; the rest (entry.ts) is fetched for a fight that can use it.
 
-export type Kind = "avalanche" | "fleet" | "chapter" | "factory" | "curse" | "nutstorm" | "meltdown" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
+export type Kind = "avalanche" | "circus" | "ride" | "fleet" | "chapter" | "factory" | "curse" | "nutstorm" | "meltdown" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
   "belt" | "eruption" | "magma" | "armada" | "solar" | "fortress" | "tempest" | "iceage" | "stampede" | "deep" | "swallow" | "cavein" | "fork";
 
 export interface Entry {
@@ -37,10 +37,9 @@ export const ULTIMATES: Record<string, Entry> = {
   desert: { kind: "curse", name: "The Pharaoh's Curse", icon: "⏳", ready: true, seconds: 29, ink: "#6b4410", glow: "#ffcf4a",
     tells: "A sarcophagus rises. Mummy hands reach for squares and wrap them shut: click a hand before it closes. Scarab swarms eat letters: two clicks squash one. Then a sun disk fires three beams down a whole row and column: each ankh seal you break (three clicks) takes the bite out of one beam. A finished word cracks a seal.",
     lines: ["Time is sand.", "My tomb wakes.", "Join the dust."] },
-  carnival: { kind: "bigtop", name: "Hall of Mirrors", icon: "🪞", ready: true, seconds: 20, ink: "#7a1f3d", glow: "#ff8fb0",
-    tells: "The quarters of your board trade places every five seconds. Each word you finish sends one home for good.",
-    scene: { wash: "linear-gradient(180deg, rgba(122,31,61,.92), rgba(255,143,176,.6))", bits: ["🎪", "🎈", "🎭"], from: "top", cue: "bell" },
-    lines: ["Which one is real?", "Every mirror lies.", "Look again."] },
+  carnival: { kind: "circus", name: "The Greatest Show", icon: "🎪", ready: true, seconds: 31, ink: "#5a1020", glow: "#ff6a7a",
+    tells: "The whole circus comes. Lions leap your rows through burning hoops (two clicks tame one), popcorn cannons bury 3 by 3 (two clicks jam one), a tightrope walker drops things (click to catch), fireworks aim at squares (click to snuff), and a human cannonball flies at your board: raise the net four times. A finished word stops the nearest act.",
+    lines: ["Ladies and gentlemen!", "Step right up.", "The greatest show on your board."] },
   arcade: { kind: "crash", name: "Fake Crash", icon: "🕹️", ready: true, seconds: 22, ink: "#3b1670", glow: "#4dfcff",
     tells: "The screen crashes and blocks your board. Click the reboot keys 1 to 4 in order, then shoot the falling invaders before they land.",
     scene: { wash: "linear-gradient(180deg, rgba(8,4,32,.95), rgba(59,22,112,.8))", bits: ["▮", "◆", "👾"], from: "centre", cue: "zap" },
@@ -67,10 +66,9 @@ export const ULTIMATES: Record<string, Entry> = {
   atlantis: { kind: "fleet", name: "Fleet of the Deep", icon: "🔱", ready: true, seconds: 29, ink: "#083a4e", glow: "#4fe3d0",
     tells: "The sea comes up over your board. Seals porpoise along rows (click to shoo), jellyfish settle and sting squares (click to pop), whales breach over 3 by 3 (click the blowhole twice), orcas charge down columns (two clicks). Then a blue whale bigger than the board: turn the trident five times. A finished word drives off the nearest.",
     lines: ["The sea is mine.", "All my fleet, rise.", "Drown with your words."] },
-  dunes: { kind: "swallow", name: "Swallowed", icon: "🐛", ready: true, seconds: 15, ink: "#5c3310", glow: "#ffab5e",
-    tells: "You are in its belly. The board is digested from the edges inward, and each word you finish spits the newest ring back out.",
-    scene: { wash: "linear-gradient(0deg, rgba(92,51,16,.95), rgba(255,171,94,.5))", bits: ["⏳", "🪨", "🐛"], from: "bottom", cue: "low" },
-    lines: ["The ground opens.", "Down the throat.", "Nothing leaves whole."] },
+  dunes: { kind: "ride", name: "The Sandworm Ride", icon: "🐛", ready: true, seconds: 29, ink: "#5c3310", glow: "#ffab5e",
+    tells: "The sand jumps: work the thumper five times and the worm only takes one row instead of three. It ploughs across your board, and riders hop off with sand bombs (two clicks pull the fuse) and picks (a click chases them off). Then it comes back the other way. A finished word deals with a rider.",
+    lines: ["Feel the sand move.", "The maker comes.", "My riders take the rest."] },
   cave: { kind: "meltdown", name: "Core Meltdown", icon: "🪨", ready: true, seconds: 28, ink: "#2a1014", glow: "#ff8a2b",
     tells: "Lava floods up your board a row at a time: click each coolant valve twice before its row comes, though the first surge gets through. Obsidian fists slam 3 by 3 blocks: click a fist twice while it hangs to break it down to one square. Golems climb up to steal letters, two clicks each. Then the core erupts in rings: click it four times to vent it to the middle only. A finished word cools a row of lava.",
     lines: ["The floor is mine.", "The core wakes.", "Burn with it."] },
