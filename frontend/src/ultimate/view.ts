@@ -11,6 +11,7 @@ import { createArmadaView } from "./armada-view";
 import { createSolarView } from "./solar-view";
 import { createFortressView } from "./fortress-view";
 import { createStormView } from "./storm-view";
+import { createIceView } from "./ice-view";
 import { createMagmaView } from "./magma-view";
 import type { Entry } from "./list";
 import { LINES, type View } from "./run";
@@ -86,6 +87,7 @@ export function createView(screen: Screen): View {
   let solar: ReturnType<typeof createSolarView> | null = null;
   let fortress: ReturnType<typeof createFortressView> | null = null;
   let storm: ReturnType<typeof createStormView> | null = null;
+  let ice: ReturnType<typeof createIceView> | null = null;
   let leaving: { drain(): void; stop(): void } | null = null;
 
   const write = (node: HTMLElement, text: string) => { if (node.textContent !== text) node.textContent = text; };
@@ -371,11 +373,12 @@ export function createView(screen: Screen): View {
     stage.stop(soft);
     if (!soft) draining?.stop();
     if (!soft) leaving?.stop();
-    if (soft) { lava?.drain(); draining = lava; armada?.drain(); solar?.drain(); fortress?.drain(); storm?.drain(); leaving = armada ?? solar ?? fortress ?? storm ?? leaving; } else { lava?.stop(); armada?.stop(); solar?.stop(); fortress?.stop(); storm?.stop(); }
+    if (soft) { lava?.drain(); draining = lava; armada?.drain(); solar?.drain(); fortress?.drain(); storm?.drain(); ice?.drain(); leaving = armada ?? solar ?? fortress ?? storm ?? ice ?? leaving; } else { lava?.stop(); armada?.stop(); solar?.stop(); fortress?.stop(); storm?.stop(); ice?.stop(); }
     armada = null;
     solar = null;
     fortress = null;
     storm = null;
+    ice = null;
     lava = null;
     showing = null;
     layer.sweeper(0, 0, 0, 0, false);
@@ -434,7 +437,7 @@ export function createView(screen: Screen): View {
           tl.to(pose, { curl: 0.6, turn: 0.03, scale: to.scale * 1.06, duration: 6.5, ease: "power2.in" }, 2.3);
         }
       });
-      if (entry.kind !== "magma" && entry.kind !== "armada" && entry.kind !== "solar" && entry.kind !== "fortress" && entry.kind !== "tempest") scene(still);
+      if (entry.kind !== "magma" && entry.kind !== "armada" && entry.kind !== "solar" && entry.kind !== "fortress" && entry.kind !== "tempest" && entry.kind !== "iceage") scene(still);
       if (tome) whirling = 2;
       screen.tone(220, 110, 0.7, "sawtooth", 0, 0.1);
       screen.tone(440, 880, 0.6, "triangle", 0.25, 0.07);
@@ -477,6 +480,7 @@ export function createView(screen: Screen): View {
       if (entry.kind === "armada") armada = createArmadaView(host, still, id => effect.click?.(id), screen.tone);
       if (entry.kind === "solar") solar = createSolarView(host, still, id => effect.click?.(id), screen.tone, screen.shake);
       if (entry.kind === "tempest") storm = createStormView(host, still, id => effect.click?.(id), screen.tone, screen.shake);
+      if (entry.kind === "iceage") ice = createIceView(host, still, id => effect.click?.(id), screen.tone, screen.shake);
       if (entry.kind === "fortress") fortress = createFortressView(host, still, id => effect.click?.(id), screen.tone, screen.shake);
       layer.burst();
       // each time it comes harder, it lands harder: more of a burst, a deeper sound, a shake
@@ -516,6 +520,7 @@ export function createView(screen: Screen): View {
       solar?.tick(effect);
       fortress?.tick(effect);
       storm?.tick(effect);
+      ice?.tick(effect);
       if (tome) clasps(effect.left());
     },
 

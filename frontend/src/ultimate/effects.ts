@@ -49,6 +49,8 @@ export interface Effect {
   pointer?: "slip" | "snatch";
   /** Thunderhead's flood, rods and bolts, for drawing. */
   tempest?(): Tempest;
+  /** The Yeti's blizzard, frost and fist, for drawing. */
+  iceage?(): Ice;
   /** The Magma Wyrm's lava and meteors, for drawing. */
   magma?(): { rows: number; coming: { at: Square; left: number; of: number }[] };
   /** The Dragon Armada's dragons, its elder and where its clock is, for drawing. */
@@ -1762,7 +1764,226 @@ function tempest({ host, random, happened, strength }: Setup): Effect {
   };
 }
 
+// ---- The Yeti: the Ice Age. A blizzard takes the screen, waves of frost lock letters in ice, and the Yeti's fist breaks what is still frozen ----
+export const ICE = {
+  seconds: 30, omen: 3,
+  /** The frost waves: when the first comes, the gap, how long frost takes to cross its two rows. */
+  first: 4.6, gap: 5.2, sweep: 1.2, tele: 1,
+  /** After a wave begins: the first square cracks (always), the heat vent opens, and the spike wipes a whole row unless it is thawed. */
+  crack: 0.45, vent: 0.5, spike: 3.4,
+  gustFrom: 5.4, gustGap: 4.4, gustFly: 0.5,
+  /** The board seals in ice; a heat vent opens for each third of its rows, and each takes two clicks. */
+  seal: 19.6, sealVents: [20.4, 21.8, 23.2], sealClicks: 2,
+  /** The fist is raised, then comes down; the ice melts and drains. */
+  raise: 22.4, fist: 26, drainTo: 29.6, rime: 6, fade: 3,
+};
+export interface IceWave {
+  id: string; at: number; side: 0 | 1; rows: [number, number];
+  /** How far the frost has crossed, 0 to 1. */
+  front: number; cracked: boolean; thawedAt: number; wiped: boolean;
+  /** The square the frost started from. */
+  source: Square | null;
+}
+export interface IceVent { id: string; kind: "wave" | "seal"; side: 0 | 1; row: number; from: number; until: number; hp: number; max: number; done: boolean; doneAt: number }
+export interface Ice {
+  t: number;
+  size: number;
+  /** How hard the blizzard blows, 0 to 1. */
+  blizzard: number;
+  /** A touch screen: the vents slide, there is no cursor to make slippery. */
+  slide: boolean;
+  waves: IceWave[];
+  vents: IceVent[];
+  frozen: Square[];
+  sealed: boolean; sealAt: number;
+  shards: { r: number; c: number; at: number; done: boolean }[];
+  spikes: { r: number; c: number; at: number; wide: boolean }[];
+  melts: { r: number; c: number; at: number }[];
+  fist: { raise: number; landed: boolean; at: number; impact: Square[] };
+  /** What the fist broke, for drawing. */
+  broke: Square[];
+}
+
+function iceage({ host, random, happened, strength }: Setup): Effect {
+  const size = host.size;
+  const count = strength > 0.85 ? 3 : 2, gusts = strength > 0.85 ? 4 : 3;
+  const frozen = new Map<string, string>();                    // square -> the group that thaws it
+  const rime = new Map<string, number>();
+  const waves: IceWave[] = [], vents: IceVent[] = [], shards: Ice["shards"] = [], spikes: Ice["spikes"] = [], melts: Ice["melts"] = [];
+  const plans = new Map<string, { r: number; c: number; due: number }[]>();
+  const fist: Ice["fist"] = { raise: 0, landed: false, at: 0, impact: [] };
+  const melting: { k: string; due: number }[] = [];             // ice that has been told to thaw, and when it lets go
+  let broke: Square[] = [];
+  let t = 0, sealed = false, sealAt = 0, slide = false;
+
+  const open = (r: number, c: number) => r >= 0 && c >= 0 && r < size && c < size && host.solution()[r]![c] !== ".";
+  const hasLetter = (r: number, c: number) => !!host.letters()[r]![c] && !host.locked(r, c);
+  const third = (r: number) => Math.min(2, Math.floor(r * 3 / size));
+  const done = () => completeSquares(host);
+  const free = (r: number, c: number, finished: Set<string>) => open(r, c) && !host.locked(r, c) && !frozen.has(key(r, c)) && !finished.has(key(r, c));
+  const everyOpen = () => { const out: Square[] = []; for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (open(r, c)) out.push([r, c]); return out; };
+
+  /** The letters on these squares are gone, and the squares are rimed over for a while. */
+  function shatter(cells: Square[]) {
+    const real = cells.filter(([r, c]) => open(r, c) && !host.locked(r, c));
+    real.forEach(([r, c]) => { frozen.delete(key(r, c)); rime.set(key(r, c), Math.min(t + ICE.rime, ICE.seconds - 0.1)); });
+    const gone = real.filter(([r, c]) => hasLetter(r, c));
+    if (!gone.length) return;
+    host.set(gone.map(([r, c]) => [r, c, ""]));
+    happened({ type: "took", cells: gone });
+  }
+  /** The vent's heat runs along the ice: each square lets go a moment after the one before it, from the vent's side. */
+  function thaw(group: string, side: 0 | 1) {
+    for (const [k, g] of [...frozen]) {
+      if (g !== group) continue;
+      const c = squareOf(k)[1];
+      frozen.set(k, "melting");
+      melting.push({ k, due: t + 0.15 + 0.9 * (side ? size - 1 - c : c) / Math.max(1, size - 1) });
+    }
+  }
+
+  function startWave(i: number) {
+    const finished = done(), side = (i % 2) as 0 | 1;
+    let best = { score: -1, r0: 0 };
+    for (let r0 = 0; r0 < size - 1; r0++) {
+      let n = 0;
+      for (const r of [r0, r0 + 1]) for (let c = 0; c < size; c++) if (free(r, c, finished)) n += hasLetter(r, c) ? 1.2 : 0.4;
+      const score = n + random() * 1.5 - (waves.some(w => Math.abs(w.rows[0] - r0) < 2) ? 2 : 0);
+      if (score > best.score) best = { score, r0 };
+    }
+    const rows: [number, number] = [best.r0, best.r0 + 1];
+    const plan: { r: number; c: number; due: number }[] = [];
+    for (const r of rows) for (let c = 0; c < size; c++) if (free(r, c, finished)) plan.push({ r, c, due: ICE.first + i * ICE.gap + ICE.sweep * (side ? size - 1 - c : c) / Math.max(1, size - 1) });
+    plan.sort((a, b) => a.due - b.due);
+    const src = plan.find(p => hasLetter(p.r, p.c)) ?? plan[0];
+    const w: IceWave = { id: "w" + i, at: ICE.first + i * ICE.gap, side, rows, front: 0, cracked: false, thawedAt: -1, wiped: false, source: src ? [src.r, src.c] : null };
+    waves.push(w);
+    plans.set(w.id, plan);
+    if (plan.length) vents.push({ id: w.id, kind: "wave", side, row: (rows[0] + rows[1]) / 2, from: w.at + ICE.vent, until: w.at + ICE.spike, hp: 1, max: 1, done: false, doneAt: 0 });
+  }
+
+  function seal() {
+    sealed = true; sealAt = t;
+    const finished = done();
+    for (const [r, c] of everyOpen()) {
+      if (host.locked(r, c) || finished.has(key(r, c))) continue;
+      frozen.set(key(r, c), "s" + third(r));
+    }
+    [0, 1, 2].forEach(g => vents.push({ id: "s" + g, kind: "seal", side: (g % 2) as 0 | 1, row: Math.min(size - 1, (g + 0.5) * size / 3 - 0.5), from: ICE.sealVents[g]!, until: ICE.fist, hp: ICE.sealClicks, max: ICE.sealClicks, done: false, doneAt: 0 }));
+  }
+
+  function plan() {
+    // the fist comes down on the row nearest the middle that still holds letters, four knuckles wide
+    const mid = (size - 1) / 2;
+    const rows = [...Array(size).keys()].filter(r => [...Array(size).keys()].some(c => hasLetter(r, c))).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
+    const r = rows[0] ?? Math.round(mid), c0 = Math.max(0, Math.round((size - 4) / 2));
+    fist.impact = [0, 1, 2, 3].map(k => [r, c0 + k] as Square).filter(([a, b]) => open(a, b));
+  }
+
+  function land() {
+    fist.landed = true; fist.at = t;
+    // ice already told to thaw is let go in time; the rest, and the knuckles' own squares, break
+    const hit = [...[...frozen].filter(([, g]) => g !== "melting").map(([k]) => squareOf(k)), ...fist.impact];
+    for (const [k, g] of [...frozen]) if (g === "melting") frozen.delete(k);
+    broke = hit.filter(([r, c]) => hasLetter(r, c));
+    shatter(hit);
+  }
+
+  return {
+    lasts: ICE.seconds,
+    start() { host.say("The mountain breathes."); },
+    why: "That square is frozen.",
+    pointer: "slip" as const,
+    touch(on) { slide = on; },
+    step(dt) {
+      t += dt;
+      for (let i = waves.length; i < count && t >= ICE.first + i * ICE.gap - ICE.tele; i++) startWave(i);
+      for (const w of waves) {
+        const list = plans.get(w.id) ?? [];
+        w.front = clamp((t - w.at) / ICE.sweep);
+        if (w.thawedAt < 0) {
+          const finished = done();
+          for (const p of list) if (p.due <= t && free(p.r, p.c, finished)) frozen.set(key(p.r, p.c), w.id);
+        }
+        // the first square cracks and its letter goes, whatever you do
+        if (!w.cracked && t >= w.at + ICE.crack) {
+          w.cracked = true;
+          if (w.source) { spikes.push({ r: w.source[0], c: w.source[1], at: t, wide: false }); shatter([w.source]); }
+        }
+        // unless it was thawed, a spike erupts from the frost and wipes the whole row
+        if (!w.wiped && w.thawedAt < 0 && t >= w.at + ICE.spike && w.source) {
+          w.wiped = true;
+          const [r, c] = w.source, finished = done();
+          spikes.push({ r, c, at: t, wide: true });
+          shatter([...Array(size).keys()].filter(b => open(r, b) && !finished.has(key(r, b))).map(b => [r, b] as Square));
+        }
+      }
+      // the blizzard flings a shard at a letter now and then
+      for (let i = 0; i < gusts; i++) {
+        const when = ICE.gustFrom + i * ICE.gustGap;
+        if (t >= when && shards.length <= i) {
+          const finished = done(), loose = everyOpen().filter(([r, c]) => hasLetter(r, c) && !finished.has(key(r, c)));
+          const pool = loose.filter(([r, c]) => !frozen.has(key(r, c)));
+          const hit = (pool.length ? pool : loose)[Math.floor(random() * (pool.length ? pool : loose).length)];
+          shards.push({ r: hit?.[0] ?? 0, c: hit?.[1] ?? 0, at: t + ICE.gustFly, done: !hit });
+        }
+      }
+      for (const s of shards) if (!s.done && t >= s.at) { s.done = true; shatter([[s.r, s.c]]); }
+      if (!sealed && t >= ICE.seal) seal();
+      if (!fist.impact.length && t >= ICE.raise) plan();
+      fist.raise = clamp((t - ICE.raise) / (ICE.fist - ICE.raise));
+      if (!fist.landed && t >= ICE.fist) land();
+      const let_go: Square[] = [];
+      for (let i = melting.length - 1; i >= 0; i--) {
+        const m = melting[i]!;
+        if (m.due > t) continue;
+        melting.splice(i, 1);
+        if (frozen.get(m.k) === "melting") { frozen.delete(m.k); let_go.push(squareOf(m.k)); }
+      }
+      if (let_go.length) { let_go.forEach(([r, c]) => melts.push({ r, c, at: t })); happened({ type: "broke", cells: let_go }); }
+      for (let i = melts.length - 1; i >= 0; i--) if (t - melts[i]!.at > 3) melts.splice(i, 1);
+    },
+    // a finished word thaws the frost that is nearest to wiping a row, or the third of the sealed board with the most ice
+    word() {
+      const wave = waves.filter(w => w.thawedAt < 0 && !w.wiped && [...frozen.values()].includes(w.id)).sort((a, b) => a.at - b.at)[0];
+      if (wave) { wave.thawedAt = t; const v = vents.find(x => x.id === wave.id); if (v) v.done = true, v.doneAt = t; thaw(wave.id, wave.side); return; }
+      if (!sealed || fist.landed) return;
+      const groups = ["s0", "s1", "s2"].map(g => ({ g, n: [...frozen.values()].filter(x => x === g).length })).sort((a, b) => b.n - a.n)[0];
+      if (groups && groups.n) { const v = vents.find(x => x.id === groups.g); if (v) v.done = true, v.doneAt = t; thaw(groups.g, v?.side ?? 0); }
+    },
+    click(id) {
+      const v = vents.find(x => x.id === id);
+      if (!v || v.done || t < v.from || t >= v.until || fist.landed) return;
+      if (--v.hp > 0) return;
+      v.done = true; v.doneAt = t;
+      const w = waves.find(x => x.id === id);
+      if (w) w.thawedAt = t;
+      thaw(id, v.side);
+    },
+    blocks: (r, c) => frozen.has(key(r, c)) || (rime.get(key(r, c)) ?? 0) > t,
+    speed: () => 1.12,
+    over: () => false,
+    marks: () => {
+      const live = [...rime].filter(([, until]) => until > t);
+      return [
+        { kind: "glacier", cells: [...frozen.keys()].map(squareOf) },
+        { kind: "rime", cells: live.filter(([, u]) => u - t > ICE.fade).map(([k]) => squareOf(k)) },
+        { kind: "rime-out", cells: live.filter(([, u]) => u - t <= ICE.fade).map(([k]) => squareOf(k)) },
+      ];
+    },
+    chip: () => (t < ICE.omen ? "\u{1F3D4}️ The Blizzard Rises"
+      : t < ICE.seal ? "\u{1F3D4}️ Melt the Frost"
+      : t < ICE.fist ? "\u{1F3D4}️ Thaw the Ice Before the Fist"
+      : t < ICE.drainTo ? "\u{1F3D4}️ Thawing" : "\u{1F3D4}️ The Blizzard Ends"),
+    left: () => Math.max(0, 1 - t / ICE.seconds),
+    iceage: () => ({
+      t, size, slide, waves, vents, frozen: [...frozen.keys()].map(squareOf), sealed, sealAt, shards, spikes, melts, fist, broke,
+      blizzard: clamp(t / ICE.omen) * (1 - clamp((t - ICE.fist) / (ICE.drainTo - ICE.fist)) * 0.85),
+    }),
+  };
+}
+
 export const EFFECTS: Partial<Record<Kind, (setup: Setup) => Effect>> = {
-  avalanche, thunder, tornado, sandglass, bigtop, crash, overdue, belt, eruption, magma, armada, solar, fortress, tempest, stampede, deep, swallow, cavein,
+  avalanche, iceage, thunder, tornado, sandglass, bigtop, crash, overdue, belt, eruption, magma, armada, solar, fortress, tempest, stampede, deep, swallow, cavein,
   fork, horizon, revelation,
 };

@@ -2,7 +2,7 @@
 // of the ultimates in the main script; the rest (entry.ts) is fetched for a fight that can use it.
 
 export type Kind = "avalanche" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
-  "belt" | "eruption" | "magma" | "armada" | "solar" | "fortress" | "tempest" | "stampede" | "deep" | "swallow" | "cavein" | "fork";
+  "belt" | "eruption" | "magma" | "armada" | "solar" | "fortress" | "tempest" | "iceage" | "stampede" | "deep" | "swallow" | "cavein" | "fork";
 
 export interface Entry {
   kind: Kind;
@@ -25,13 +25,12 @@ export interface Entry {
 
 /** By the boss's world. The first five bosses have none. */
 export const ULTIMATES: Record<string, Entry> = {
-  snow: { kind: "avalanche", name: "Avalanche", icon: "🏔️", ready: true, seconds: 15, ink: "#1c4a6e", glow: "#7fd4ff",
-    tells: "Snow buries your board in drifts you can't type through. The cursor slides on the ice (on a touch screen the drifts slide instead). Click a drift twice to dig it out, or finish a word to clear the oldest.",
-    scene: { wash: "linear-gradient(180deg, rgba(220,244,255,.95) 0, rgba(120,190,240,.7) 45%, rgba(40,90,160,.5) 100%)", bits: ["❄️", "❅", "❆"], from: "top", cue: "low" },
-    lines: ["The mountain lets go.", "Everything is white.", "Dig, little one."] },
+  snow: { kind: "iceage", name: "Ice Age", icon: "🏔️", ready: true, seconds: 30, ink: "#1c4a6e", glow: "#bfe9ff",
+    tells: "A blizzard takes the whole screen and your cursor slides on the ice. Waves of frost lock letters in ice you can't type through: click the heat vent that opens beside each wave to thaw it, or finish a word. The first square a wave touches always cracks, and a spike wipes a whole row if the frost is left. Then the board seals in ice and the Yeti raises its fist: click the three heat vents twice each to thaw the board, because whatever is still frozen when the fist lands breaks, and its knuckles break four squares even through the thaw.",
+    lines: ["The mountain breathes.", "Everything freezes.", "Melt it, or it breaks."] },
   rain: { kind: "tempest", name: "The Storm Breaks", icon: "🌩️", ready: true, seconds: 30, ink: "#1b2a4a", glow: "#9fd0ff",
     tells: "The sky turns black and the water rises over your whole board. Bolts are aimed at squares and strike them, then the water carries the shock outward through every wet square around. Click the struck square while it crackles to ground it, or finish a word to ground the next bolt. Then a mega-bolt takes two columns: click the storm's eye four times to shut it down to a thin bolt.",
-    lines: ["The sky breaks.", "Everything is wet.", "Hold the rods."] },
+    lines: ["The sky breaks.", "Everything is wet.", "Ground it, if you can."] },
   sky: { kind: "fortress", name: "Sky Fortress", icon: "🛩️", ready: true, seconds: 28, ink: "#1d3b4a", glow: "#8fd8ff",
     tells: "A giant airship slides over your board. Its four cannons mark squares and shell them, leaving craters you can't type in, and its drones strafe your rows with red lasers. Click a cannon's breech twice to jam it (a finished word jams the next to fire) and a drone once to shoot it down. Then the main gun charges for a 5 by 5 blast: click its crystal five times to crack it, though a thin beam still gets through.",
     lines: ["Ports open.", "Every gun on the board.", "Hold your fire? Never."] },

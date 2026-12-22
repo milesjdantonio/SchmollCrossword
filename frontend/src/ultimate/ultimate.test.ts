@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { AIR, AVALANCHE, BELT, CAVEIN, CHARGE, CRASH, DIGEST, EFFECTS, ARMADA, SOLAR, FORT, STORM, MAGMA, MIRRORS, REVEAL, SAND, STAMPEDE, STAMP, TWISTER, UNWRITE, WINDOWS, type Effect } from "./effects";
+import { AIR, AVALANCHE, ICE, BELT, CAVEIN, CHARGE, CRASH, DIGEST, EFFECTS, ARMADA, SOLAR, FORT, STORM, MAGMA, MIRRORS, REVEAL, SAND, STAMPEDE, STAMP, TWISTER, UNWRITE, WINDOWS, type Effect } from "./effects";
 import { type Host, key, type Square, type Word } from "./host";
 import { possible, ultimateOf, ULTIMATES } from "./list";
 import { LONGEST, createRun, LINES, TIMES, TORN_COST, type View } from "./run";
@@ -58,10 +58,10 @@ const calm = { botTime: 100, enraged: false, pending: false };
 const seeded = () => { let n = 7; return () => (n = (n * 16807) % 2147483647) / 2147483647; };
 
 /** A run of the given world's ultimate, with its meter just filled. */
-function running(world: string) {
+function running(world: string, entry = ultimateOf(world)!) {
   const b = board(), v = view();
   b.host.world = world;
-  const run = createRun(ultimateOf(world)!, b.host, v, seeded());
+  const run = createRun(entry, b.host, v, seeded());
   const pass = (seconds: number, info = calm) => { for (let t = 0; t < seconds - 1e-9; t += 0.1) run.step(0.1, info); };
   return { ...b, board: b, view: v, run, pass };
 }
@@ -82,6 +82,9 @@ function trial(world: string, entry = ULTIMATES[world]!) {
 
 // Event Horizon is no longer the Void's page, but its rules are kept
 const horizonEntry = () => ({ ...ULTIMATES.space!, kind: "horizon" as const, seconds: 18 });
+
+// The Avalanche is no longer the Yeti's page, but its rules are kept
+const avalancheEntry = () => ({ ...ULTIMATES.snow!, kind: "avalanche" as const, seconds: 15 });
 
 // Charged Sky is no longer Thunderhead's page, but its rules are kept
 const thunderEntry = () => ({ ...ULTIMATES.rain!, kind: "thunder" as const, seconds: 20 });
@@ -419,7 +422,7 @@ describe("the ultimates still to be drawn", () => {
   });
 
   it("Avalanche: drifts bury squares, two clicks dig one out, and a word clears the oldest", () => {
-    const r = trial("snow");
+    const r = trial("snow", avalancheEntry());
     r.toLand();
     r.pass(AVALANCHE.every * 2 + 1);
     const drifts = r.effect().windows!();
@@ -435,7 +438,7 @@ describe("the ultimates still to be drawn", () => {
   });
 
   it("on a touch screen the drifts slide and the squirrels take every letter they kick", () => {
-    const snow = trial("snow");
+    const snow = trial("snow", avalancheEntry());
     snow.toLand();
     snow.effect().touch!(true);
     snow.pass(AVALANCHE.every * 2);
@@ -447,6 +450,86 @@ describe("the ultimates still to be drawn", () => {
     squirrels.effect().touch!(true);
     squirrels.pass(30);
     expect(squirrels.effect().pointer).toBe("snatch");
+  });
+
+  it("Ice Age: waves of frost lock letters, a vent thaws a wave, and the fist breaks what is still frozen", () => {
+    const play = (fight: boolean) => {
+      const r = trial("snow");
+      SOLUTION.forEach((row, a) => [...row].forEach((ch, b) => { if (ch !== ".") r.letters[a]![b] = "Q"; }));
+      const full = r.letters.flat().filter(Boolean).length;
+      r.toLand();
+      const effect = r.effect();
+      let frozenMost = 0, wiped = 0;
+      for (let t = 0; t < effect.lasts! + 2; t += 0.1) {
+        const st = effect.iceage!();
+        frozenMost = Math.max(frozenMost, st.frozen.length);
+        if (fight) for (const v of st.vents.filter(x => !x.done && st.t >= x.from && st.t < x.until)) for (let i = 0; i < v.max; i++) effect.click!(v.id);
+        r.pass(0.1);
+        wiped = Math.max(wiped, ...effect.iceage!().waves.map(w => (w.wiped ? 1 : 0)));
+      }
+      expect(r.run.state).not.toBe("active");
+      return { gone: full - r.letters.flat().filter(Boolean).length, full, frozenMost, wiped };
+    };
+    const ignored = play(false), fought = play(true);
+    expect(ignored.frozenMost).toBeGreaterThan(5);
+    expect(ignored.wiped).toBe(1);
+    expect(ignored.gone).toBeGreaterThan(ignored.full * 0.9);
+    // thawed in time, no row is wiped; what is lost is each wave's first square, the blizzard's shards and the fist's knuckles
+    expect(fought.wiped).toBe(0);
+    expect(fought.gone).toBeGreaterThan(0);
+    expect(fought.gone).toBeLessThan(ignored.gone * 0.7);
+  });
+
+  it("Ice Age: a frozen square can't be typed on, a vent thaws it in one click, and a finished word thaws the nearest frost", () => {
+    const r = trial("snow");
+    SOLUTION.forEach((row, a) => [...row].forEach((ch, b) => { if (ch !== ".") r.letters[a]![b] = "Q"; }));
+    r.toLand();
+    const effect = r.effect();
+    r.pass(ICE.first + ICE.sweep + 0.6);
+    const st = effect.iceage!();
+    expect(st.frozen.length).toBeGreaterThan(0);
+    const [fr, fc] = st.frozen[0]!;
+    expect(r.run.blocks(fr, fc)).toBe(true);
+    expect(effect.marks().find(m => m.kind === "glacier")!.cells.length).toBe(st.frozen.length);
+    const vent = st.vents[0]!;
+    effect.click!(vent.id);
+    expect(effect.iceage!().vents[0]!.done).toBe(true);
+    expect(effect.iceage!().frozen.length).toBeGreaterThan(0);     // the heat runs along the ice: it lets go a square at a time
+    r.pass(1.3);
+    expect(effect.iceage!().frozen.length).toBe(0);
+    expect(effect.pointer).toBe("slip");
+    // the next wave, ended by a finished word instead
+    r.pass(ICE.gap);
+    expect(effect.iceage!().frozen.length).toBeGreaterThan(0);
+    const before = effect.iceage!().frozen.length;
+    r.run.word(r.words[2]!.cells);
+    r.pass(1.3);
+    expect(effect.iceage!().frozen.length).toBeLessThan(before);
+  });
+
+  it("Ice Age: nothing frozen once the board is sealed survives the fist, and a thawed third does", () => {
+    const r = trial("snow");
+    SOLUTION.forEach((row, a) => [...row].forEach((ch, b) => { if (ch !== ".") r.letters[a]![b] = "Q"; }));
+    r.toLand();
+    const effect = r.effect();
+    // the waves are thawed as they come (so no row is wiped)
+    for (let t = 0; t < ICE.seal + 0.3; t += 0.1) {
+      for (const v of effect.iceage!().vents.filter(x => x.kind === "wave" && !x.done)) effect.click!(v.id);
+      r.pass(0.1);
+    }
+    expect(effect.iceage!().sealed).toBe(true);
+    const open = SOLUTION.flat().join("").replace(/\./g, "").length;
+    expect(effect.iceage!().frozen.length).toBeGreaterThan(open * 0.8);
+    r.pass(ICE.sealVents[0]! - ICE.seal + 0.2);
+    effect.click!("s0"); effect.click!("s0");
+    r.pass(1.3);
+    const top = effect.iceage!().frozen.length;
+    expect(top).toBeLessThan(open);
+    r.pass(ICE.fist - ICE.sealVents[0]! - 1.3 + 1);
+    expect(effect.iceage!().fist.landed).toBe(true);
+    const kept = r.letters.flat().filter(Boolean).length;
+    expect(kept).toBeGreaterThan(0);
+    expect(kept).toBeLessThan(open);
   });
 
   it("Charged Sky: a charge strikes its word unless clicked in time", () => {
@@ -625,7 +708,7 @@ describe("the ultimates still to be drawn", () => {
 
   it("says why a square it blocks can't be typed on", () => {
     for (const world of ["snow", "arcade", "rift", "dunes"]) {
-      const r = trial(world);
+      const r = trial(world, world === "snow" ? avalancheEntry() : undefined);
       r.toLand();
       expect(r.run.why(), world).toMatch(/!/);
     }
@@ -674,10 +757,10 @@ describe("who may use a page", () => {
 
 describe("the meter, the page and the way to stop it", () => {
   it("fills over a share of the boss's time, faster enraged, and drains with your words", () => {
-    const r = running("snow");
+    const r = running("snow", avalancheEntry());
     r.pass(30);
     expect(r.run.fill).toBeCloseTo(30 / (TIMES.fill * 100), 5);
-    const angry = running("snow");
+    const angry = running("snow", avalancheEntry());
     angry.pass(30, { ...calm, enraged: true });
     expect(angry.run.fill).toBeCloseTo(r.run.fill * TIMES.enraged, 5);
     const before = r.run.fill;
@@ -686,7 +769,7 @@ describe("the meter, the page and the way to stop it", () => {
   });
 
   it("waits while a normal move winds up, then holds other moves until it's over", () => {
-    const r = running("snow");
+    const r = running("snow", avalancheEntry());
     r.run.fillNow();
     r.pass(1, { ...calm, pending: true });
     expect(r.run.state).toBe("filling");
@@ -694,7 +777,7 @@ describe("the meter, the page and the way to stop it", () => {
     r.run.step(0.1, calm);
     expect(r.run.state).toBe("call");
     expect(r.run.holding()).toBe(true);
-    r.pass(TIMES.call + TIMES.writing + ultimateOf("snow")!.seconds + 0.5);
+    r.pass(TIMES.call + TIMES.writing + avalancheEntry().seconds + 0.5);
     expect(r.run.state).toBe("after");
     r.pass(TIMES.after + 0.2);
     expect(r.run.state).toBe("filling");                 // the page is blank again
@@ -703,7 +786,7 @@ describe("the meter, the page and the way to stop it", () => {
   });
 
   it("can be used again in the same fight, each time harder and filling sooner", () => {
-    const r = running("snow");
+    const r = running("snow", avalancheEntry());
     const levels: number[] = [];
     r.view.land.mockImplementation((_e: unknown, harder?: number) => { levels.push(harder ?? 0); });
     for (let i = 0; i < 4; i++) {
@@ -716,7 +799,7 @@ describe("the meter, the page and the way to stop it", () => {
     }
     expect(levels).toEqual([0, 1, 2, 2]);                 // (no harder than HARDER steps)
     expect(r.run.uses).toBe(4);
-    const second = running("snow"), first = running("snow");
+    const second = running("snow", avalancheEntry()), first = running("snow", avalancheEntry());
     first.pass(30, calm);
     second.run.fillNow(); second.run.step(0.1, calm); second.pass(TIMES.call + TIMES.writing + 20); second.pass(TIMES.after + 0.2);
     second.pass(30, calm);
@@ -724,14 +807,14 @@ describe("the meter, the page and the way to stop it", () => {
   });
 
   it("keeps count of its pages across phases", () => {
-    const r = running("snow");
+    const r = running("snow", avalancheEntry());
     r.run.fillNow(); r.run.step(0.1, calm);
     r.run.phase();
     expect(r.run.uses).toBe(1);
   });
 
   it("is stopped completely by three words", () => {
-    const r = running("snow");
+    const r = running("snow", avalancheEntry());
     toWriting(r);
     for (let i = 0; i < 3; i++) r.run.word(r.words[i]!.cells);
     expect(r.view.tear).toHaveBeenCalledTimes(3);
@@ -745,18 +828,18 @@ describe("the meter, the page and the way to stop it", () => {
 
   it("is a third shorter for each line torn out", () => {
     for (const torn of [0, 1, 2]) {
-      const r = running("snow");
+      const r = running("snow", avalancheEntry());
       toWriting(r);
       for (let i = 0; i < torn; i++) r.run.word(r.words[i]!.cells);
       r.pass(TIMES.writing + 0.05);
       let lasted = 0;
       while (r.run.state === "active" && lasted < 30) { r.run.step(0.1, calm); lasted += 0.1; }
-      expect(lasted).toBeCloseTo(ultimateOf("snow")!.seconds * (3 - torn) / 3, 0);
+      expect(lasted).toBeCloseTo(avalancheEntry().seconds * (3 - torn) / 3, 0);
     }
   });
 
   it("comes once a phase, and a new phase starts the meter empty", () => {
-    const r = running("snow");
+    const r = running("snow", avalancheEntry());
     toActive(r);
     r.run.stop();
     expect(r.run.state).toBe("spent");
@@ -771,7 +854,7 @@ describe("the meter, the page and the way to stop it", () => {
   });
 
   it("keeps the meter over leaving and coming back", () => {
-    const r = running("snow");
+    const r = running("snow", avalancheEntry());
     r.pass(10);
     const was = r.run.fill;
     r.run.stop();

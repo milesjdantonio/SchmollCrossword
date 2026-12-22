@@ -74,10 +74,10 @@ describe("on screen", () => {
   }
 
   // what each leaves on the page while it runs, and nothing of it afterwards
-  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv, .av, .sv, .fv, .tv"))
+  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv, .av, .sv, .fv, .tv, .iv"))
     + [...document.querySelectorAll<HTMLElement>(".cell")].filter(c => c.style.translate).length;
   const signs: Record<string, () => number> = {
-    snow: () => all(".ult-pop-drift"),
+    snow: () => all(".iv"),
     rain: () => all(".tv"),
     sky: () => all(".fv"),
     desert: () => all(".ult-gauge"),
@@ -154,6 +154,20 @@ describe("on screen", () => {
     } finally { vi.useRealTimers(); }
   });
 
+  it("the Ice Age fades away slowly when it ends, and is gone after", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    try {
+      const f = fight("snow");
+      f.run.fillNow();
+      f.pass(TIMES.call + TIMES.writing + 3.5);
+      expect(all(".iv")).toBe(1);
+      f.pass(ultimateOf("snow")!.seconds + 6);
+      expect(all(".iv.gone")).toBe(1);
+      vi.advanceTimersByTime(4000);
+      expect(all(".iv, .ult-stage")).toBe(0);
+    } finally { vi.useRealTimers(); }
+  });
+
   it("the Solar System fades away slowly when it ends, and is gone after", () => {
     vi.useFakeTimers({ toFake: ["setTimeout"] });
     try {
@@ -168,7 +182,7 @@ describe("on screen", () => {
     } finally { vi.useRealTimers(); }
   });
 
-  it("Avalanche draws a sliding cursor over the board, hides the real one, and gives both back when it ends", () => {
+  it("Ice Age draws a sliding cursor over the board, hides the real one, and gives both back when it ends", () => {
     const f = fight("snow");
     f.run.fillNow();
     f.pass(TIMES.call + TIMES.writing + 0.3);
