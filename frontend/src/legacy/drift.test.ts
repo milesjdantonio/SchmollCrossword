@@ -23,8 +23,8 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/atlas.js": { port: "src/art/atlas.ts", made: "e971655eaf3f590d" },
   "js/journey.js": { port: "src/art/journey.ts", made: "f5e1ef3939eda920" },
   "js/campaign.js": { port: "src/campaign/campaign.ts", made: "43d03adc05cf5cca" },
-  "js/game.js": { port: "src/game/game.ts", made: "adfaf1099edc71d9" },
-  "js/app.js": { port: "src/app/app.ts", made: "8502e31000322e99" },
+  "js/game.js": { port: "src/game/game.ts", made: "687f79120e672b69" },
+  "js/app.js": { port: "src/app/app.ts", made: "78747473314a7b7d" },
   "js/fx.js": { port: "src/effects/fx.ts", made: "c4f73db23d513de0" },
   "js/anim.js": { port: "src/effects/anim.ts", made: "55637c8443167f93" },
   "js/boxes.js": { port: "src/effects/boxes.ts", made: "d14222dafeef2427" },
@@ -67,7 +67,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/worlds/space.js": { port: "src/effects/worlds/space.ts", made: "8575f4f78b87054d" },
   "js/worlds/squirrel.js": { port: "src/effects/worlds/squirrel.ts", made: "2a2fec5e25d0d8d9" },
   "js/worlds/volcano.js": { port: "src/effects/worlds/volcano.ts", made: "4cc65658cedee353" },
-  "js/util.js": { port: "src/core/util.ts", made: "76224d2c0f17cfa3" },
+  "js/util.js": { port: "src/core/util.ts", made: "396dc0ecdc428cf5" },
   "js/sound.js": { port: "src/core/sound.ts", made: "5cfe02a2cac37625" },
   "js/mascot.js": { port: "src/core/mascot.ts", made: "b249c9e2f6b42787" },
   "js/achievements.js": { port: "src/core/achievements.ts", made: "18dc88d26d81085a" },
@@ -81,7 +81,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/atlas-paint.js": { port: "src/plain/atlas-paint.ts", made: "634db55b3426fb5c" },
   "js/isle-paint.js": { port: "src/plain/isle-paint.ts", made: "608a61ebc3438f2b" },
   "js/hero.js": { port: "src/features/hero/hero.ts", made: "8d27a0c9aad127ea" },
-  "js/howto.js": { port: "src/features/howto/howto.ts", made: "0ebd1b166881e565" },
+  "js/howto.js": { port: "src/features/howto/howto.ts", made: "0221408dadadfa43" },
   "js/story.js": { port: "src/features/story/story.ts", made: "7c8dddb5c788a08e" },
 };
 
