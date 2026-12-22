@@ -1,7 +1,7 @@
 // The rules of the newer ultimates: what each does to the board and how each is fought. No drawing here.
 import type { Effect, Setup } from "./effects";
 import { field, type Show } from "./field";
-import type { Square } from "./host";
+import { isComplete, type Square } from "./host";
 
 const mid = (size: number) => (size - 1) / 2;
 
@@ -255,4 +255,165 @@ export function factory(setup: Setup): Effect {
     return [...Array(size).keys()].map(r => (steps * (r % 2 ? 1 : size - 1)) % size);
   };
   return effect;
+}
+
+// ---- The Phantom Librarian: the Last Chapter. Ink pours down the rows, ghost hands file your words, and a book closes ----
+export const CHAPTER = {
+  seconds: 29,
+  rows: [6, 9.2, 12.4, 15.6], write: 2.6,
+  hands: [7.5, 11.8, 16.2, 19], reach: 2.2,
+  book: 20.6, close: 25.4,
+};
+export interface ChapterShow extends Show {
+  rows: { id: string; r: number; from: number; pour: number; crossed: boolean }[];
+  hands: { id: string; r: number; c: number; side: 0 | 1; from: number; grab: number; slapped: boolean; took: Square[] }[];
+  book: { from: number; close: number; held: boolean; column: number };
+}
+export function chapter(setup: Setup): Effect {
+  const f = field(setup), size = f.size, end = CHAPTER.seconds - 0.1;
+  const rows: ChapterShow["rows"] = [], hands: ChapterShow["hands"] = [];
+  const book = { from: CHAPTER.book, close: CHAPTER.close, held: false, column: Math.floor(size / 2) };
+  CHAPTER.rows.slice(0, Math.min(size, f.many(CHAPTER.rows.length))).forEach((pour, i) => f.later(pour - CHAPTER.write, () => {
+    const row = { id: "q" + i, r: i, from: pour - CHAPTER.write, pour, crossed: false };
+    rows.push(row);
+    f.target(row.id, 2, () => { row.crossed = true; });
+    f.later(pour, () => {
+      f.off(row.id);
+      // the quill crosses the line out, but one blot still lands
+      const cells = f.row(row.r).filter(([r, c]) => f.loose(r, c));
+      const hit = row.crossed ? cells.slice(0, 1) : f.row(row.r);
+      f.take(hit);
+      f.mark(hit, "ink", 6, true, end);
+    });
+  }));
+  CHAPTER.hands.slice(0, f.many(CHAPTER.hands.length)).forEach((from, i) => f.later(from, () => {
+    const words = f.host.words().filter(w => w.cells.every(([r, c]) => f.loose(r, c)) && isComplete(f.host, w));
+    const word = f.pick(words), spare = f.pick(f.prey());
+    const took: Square[] = word ? word.cells.map(([r, c]) => [r, c] as Square) : spare ? [spare] : [];
+    if (!took.length) return;
+    const at = took[Math.floor(took.length / 2)]!;
+    const hand = { id: "g" + i, r: at[0], c: at[1], side: (i % 2) as 0 | 1, from, grab: from + CHAPTER.reach, slapped: false, took };
+    hands.push(hand);
+    f.target(hand.id, 2, () => { hand.slapped = true; });
+    f.later(hand.grab, () => {
+      f.off(hand.id);
+      if (hand.slapped) return;
+      const n = f.take(hand.took);
+      if (n && word) f.host.bossGain(Math.ceil(n / 2));
+    });
+  }));
+  f.later(book.from, () => {
+    const count = (c: number) => f.column(c).filter(([a, b]) => f.loose(a, b)).length + f.random() * 0.5;
+    book.column = [...Array(size).keys()].map(c => ({ c, v: count(c) })).sort((a, b) => b.v - a.v)[0]!.c;
+    f.target("ribbon", 3, () => { book.held = true; });
+  });
+  f.later(book.close, () => {
+    f.off("ribbon");
+    const hit = book.held ? f.column(book.column) : f.all();
+    f.take(hit);
+    f.mark(hit, "ink", 6, true, end);
+  });
+
+  return f.effect({
+    seconds: CHAPTER.seconds, say: "Every word is overdue.", why: "The ink hasn't dried.",
+    chip: t => (t < 3.4 ? "\u{1F4DA} The Books Rattle" : t < book.from ? "\u{1F4DA} Catch The Quill" : t < book.close ? "\u{1F4DA} Hold The Ribbon" : "\u{1F4DA} The Ink Drains"),
+    // a finished word crosses out the line being written
+    word() { const row = rows.find(x => !x.crossed && f.t < x.pour); if (row) { row.crossed = true; f.off(row.id); } },
+  }, () => ({ rows, hands, book }));
+}
+
+// ---- Poseidon: the Fleet of the Deep. The sea comes up over the board, and everything that lives in it comes too ----
+export const FLEET = {
+  seconds: 29,
+  seals: [4.6, 8.4, 12.2, 16.4], swim: 2.4,
+  jellies: [6.4, 14.4], drift: 2.6,
+  whales: [10, 18.2], rise: 2.2,
+  orcas: [13, 20.2], charge: 2,
+  blue: 22.2, breach: 26,
+};
+export interface FleetShow extends Show {
+  seals: { id: string; r: number; side: 0 | 1; from: number; land: number; shooed: boolean }[];
+  jellies: { id: string; r: number; c: number; from: number; land: number; popped: boolean }[];
+  whales: { id: string; r: number; c: number; from: number; land: number; turned: boolean }[];
+  orcas: { id: string; c: number; from: number; land: number; turned: boolean }[];
+  blue: { from: number; land: number; parted: boolean; r: number; c: number };
+}
+export function fleet(setup: Setup): Effect {
+  const f = field(setup), size = f.size, end = FLEET.seconds - 0.1, span = Math.min(3, size);
+  const seals: FleetShow["seals"] = [], jellies: FleetShow["jellies"] = [], whales: FleetShow["whales"] = [], orcas: FleetShow["orcas"] = [];
+  const blue = { from: FLEET.blue, land: FLEET.breach, parted: false, r: 0, c: 0 };
+  const fullest = (line: (n: number) => Square[]) => [...Array(size).keys()].map(n => ({ n, v: line(n).filter(([a, b]) => f.loose(a, b)).length + f.random() * 0.8 })).sort((a, b) => b.v - a.v)[0]!.n;
+
+  FLEET.seals.slice(0, f.many(FLEET.seals.length)).forEach((from, i) => f.later(from, () => {
+    const seal = { id: "s" + i, r: fullest(f.row), side: (i % 2) as 0 | 1, from, land: from + FLEET.swim, shooed: false };
+    seals.push(seal);
+    f.target(seal.id, 1, () => { seal.shooed = true; });
+    f.later(seal.land, () => {
+      f.off(seal.id);
+      if (!seal.shooed) f.take(f.row(seal.r).filter(([a, b]) => f.loose(a, b)).slice(0, 3));
+    });
+  }));
+  FLEET.jellies.slice(0, f.many(FLEET.jellies.length)).forEach((from, i) => f.later(from, () => {
+    const free = f.all().filter(([r, c]) => !f.host.locked(r, c));
+    for (let n = 0; n < 3; n++) {
+      const at = f.pick(free);
+      if (!at) break;
+      free.splice(free.indexOf(at), 1);
+      const jelly = { id: "j" + i + n, r: at[0], c: at[1], from, land: from + FLEET.drift + n * 0.25, popped: false };
+      jellies.push(jelly);
+      f.target(jelly.id, 1, () => { jelly.popped = true; });
+      f.later(jelly.land, () => {
+        f.off(jelly.id);
+        if (jelly.popped) return;
+        f.take([at]);
+        f.mark([at], "sting", 8, true, end);
+      });
+    }
+  }));
+  FLEET.whales.slice(0, f.many(FLEET.whales.length)).forEach((from, i) => f.later(from, () => {
+    const [r, c] = f.heaviest(span, span);
+    const whale = { id: "w" + i, r, c, from, land: from + FLEET.rise, turned: false };
+    whales.push(whale);
+    f.target(whale.id, 2, () => { whale.turned = true; });
+    f.later(whale.land, () => {
+      f.off(whale.id);
+      const hit: Square[] = whale.turned ? [[r + 1, c + 1]] : f.block(r, c, span, span);
+      f.take(hit);
+      f.mark(hit, "brine", 6, true, end);
+    });
+  }));
+  FLEET.orcas.slice(0, f.many(FLEET.orcas.length)).forEach((from, i) => f.later(from, () => {
+    const orca = { id: "o" + i, c: fullest(f.column), from, land: from + FLEET.charge, turned: false };
+    orcas.push(orca);
+    f.target(orca.id, 2, () => { orca.turned = true; });
+    f.later(orca.land, () => {
+      f.off(orca.id);
+      // turned away, its tail still clips the column once
+      if (orca.turned) { f.take(f.column(orca.c).filter(([a, b]) => f.loose(a, b)).slice(0, 1)); return; }
+      const hit = f.column(orca.c);
+      f.take(hit);
+      f.mark(hit, "brine", 5, true, end);
+    });
+  }));
+  f.later(blue.from, () => {
+    [blue.r, blue.c] = f.heaviest(span, span);
+    f.target("trident", 5, () => { blue.parted = true; });
+  });
+  f.later(blue.land, () => {
+    f.off("trident");
+    // struck by the trident he only clips one corner of the sea
+    const hit = blue.parted ? f.block(blue.r, blue.c, span, span) : f.all();
+    f.take(hit);
+    f.mark(hit, "brine", 6, true, end);
+  });
+
+  return f.effect({
+    seconds: FLEET.seconds, say: "The sea is mine.", why: "That square is under the sea.",
+    chip: t => (t < 4.6 ? "\u{1F531} The Tide Rises" : t < blue.from ? "\u{1F531} Drive Off The Fleet" : t < blue.land ? "\u{1F531} Turn The Trident" : "\u{1F531} The Sea Drains"),
+    // a finished word drives off whatever is closest to arriving
+    word() {
+      const coming = [...seals, ...whales, ...orcas].filter(x => f.target_(x.id)?.on).sort((a, b) => a.land - b.land)[0];
+      if (coming) while (f.target_(coming.id)?.on) f.click(coming.id);
+    },
+  }, () => ({ seals, jellies, whales, orcas, blue }));
 }

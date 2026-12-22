@@ -60,6 +60,8 @@ const seeded = () => { let n = 7; return () => (n = (n * 16807) % 2147483647) / 
 /** A run of the given world's ultimate, with its meter just filled. */
 // pages a boss no longer uses: their rules are kept, and the older tests still try them
 const OLD: Record<string, () => Entry> = {
+  library: () => ({ ...ULTIMATES.library!, kind: "overdue", seconds: 32 }),
+  atlantis: () => ({ ...ULTIMATES.atlantis!, kind: "deep", seconds: 20 }),
   hollow: () => ({ ...ULTIMATES.hollow!, kind: "stampede", seconds: 15 }),
   desert: () => ({ ...ULTIMATES.desert!, kind: "sandglass", seconds: 18 }),
   robot: () => ({ ...ULTIMATES.robot!, kind: "belt", seconds: 15 }),
@@ -690,7 +692,7 @@ describe("the ultimates still to be drawn", () => {
       r.toLand();
       // right letters in unfinished words
       for (let a = 0; a < 5; a++) for (let b = 0; b < 4; b++) r.letters[a]![b] = SOLUTION[a]![b]!;
-      r.pass(Math.max(LONGEST, ULTIMATES[world]!.seconds) + 0.2);
+      r.pass(Math.max(LONGEST, older(world).seconds) + 0.2);
       expect(r.run.state, world).not.toBe("active");
     }
   });

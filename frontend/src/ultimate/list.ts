@@ -1,7 +1,7 @@
 // "The Boss Is Using the Page": which bosses have an ultimate, and when a fight can have one. This is the only part
 // of the ultimates in the main script; the rest (entry.ts) is fetched for a fight that can use it.
 
-export type Kind = "avalanche" | "factory" | "curse" | "nutstorm" | "meltdown" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
+export type Kind = "avalanche" | "fleet" | "chapter" | "factory" | "curse" | "nutstorm" | "meltdown" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
   "belt" | "eruption" | "magma" | "armada" | "solar" | "fortress" | "tempest" | "iceage" | "stampede" | "deep" | "swallow" | "cavein" | "fork";
 
 export interface Entry {
@@ -45,10 +45,9 @@ export const ULTIMATES: Record<string, Entry> = {
     tells: "The screen crashes and blocks your board. Click the reboot keys 1 to 4 in order, then shoot the falling invaders before they land.",
     scene: { wash: "linear-gradient(180deg, rgba(8,4,32,.95), rgba(59,22,112,.8))", bits: ["▮", "◆", "👾"], from: "centre", cue: "zap" },
     lines: ["FATAL ERROR.", "REBOOT: 1 2 3 4", "SPACE INVADERS."] },
-  library: { kind: "overdue", name: "Noise and Overdue", icon: "📚", ready: true, seconds: 32, ink: "#3f2750", glow: "#c9a6ff",
-    tells: "Every key fills a noise meter; full, a shriek blows your unfinished letters off. A ghostly hand takes a finished word every 4 seconds for the boss. A new word slaps it away once.",
-    scene: { wash: "linear-gradient(180deg, rgba(20,8,30,.94), rgba(63,39,80,.7))", bits: ["📚", "🕯️", "📜"], from: "top", cue: "low" },
-    lines: ["Silence in the library.", "Every word is overdue.", "Return them. Now."] },
+  library: { kind: "chapter", name: "The Last Chapter", icon: "📚", ready: true, seconds: 29, ink: "#3f2750", glow: "#c9a6ff",
+    tells: "Ink pours along your top rows: catch the quill (two clicks) and only one blot lands. Ghost hands take your finished words into books for the boss: two clicks slap a hand away. Then a great book closes over the board: hold its ribbon (three clicks) and it only takes a column. A finished word crosses out the next line of ink.",
+    lines: ["Silence in the library.", "Every word is overdue.", "This is your last chapter."] },
   robot: { kind: "factory", name: "Factory Overload", icon: "⚙️", ready: true, seconds: 28, ink: "#26303a", glow: "#ffb02e",
     tells: "Alarms. Steel presses stamp 3 by 3 blocks: click a press's power cable twice and it only dents the middle. The rows ride a conveyor, and welding arms burn letters out unless you click them away. Last, a press as wide as your board comes down: throw the main breaker three times and it only takes one row. A finished word cuts the next cable.",
     lines: ["OVERLOAD PROTOCOL.", "ALL PRESSES LIVE.", "NO UNIT STOPS."] },
@@ -65,10 +64,9 @@ export const ULTIMATES: Record<string, Entry> = {
   hollow: { kind: "nutstorm", name: "Nut Meteor Shower", icon: "🐿️", ready: true, seconds: 26, ink: "#4a2a10", glow: "#e0a25c",
     tells: "Squirrels load two catapults and sling acorns, pinecones and walnuts that burst over 3 by 3 blocks: click a nut in the air to knock it apart, so only a shell fragment lands. Then a walnut far too big drops over 5 by 5: click it five times to crack it down to 3 by 3. A finished word knocks apart the next nut.",
     lines: ["Here they come.", "Load the catapults.", "Nuts, nuts, nuts."] },
-  atlantis: { kind: "deep", name: "The Deep", icon: "🔱", ready: true, seconds: 20, ink: "#083a4e", glow: "#4fe3d0",
-    tells: "The air runs out unless you keep solving: every right letter and finished word brings it back. If it runs out the boss writes eight letters.",
-    scene: { wash: "linear-gradient(0deg, rgba(8,58,78,.95), rgba(79,227,208,.45))", bits: ["🫧", "🔱", "🐚"], from: "bottom", cue: "bell" },
-    lines: ["Down you go.", "Breathe, if you can.", "The sea is patient."] },
+  atlantis: { kind: "fleet", name: "Fleet of the Deep", icon: "🔱", ready: true, seconds: 29, ink: "#083a4e", glow: "#4fe3d0",
+    tells: "The sea comes up over your board. Seals porpoise along rows (click to shoo), jellyfish settle and sting squares (click to pop), whales breach over 3 by 3 (click the blowhole twice), orcas charge down columns (two clicks). Then a blue whale bigger than the board: turn the trident five times. A finished word drives off the nearest.",
+    lines: ["The sea is mine.", "All my fleet, rise.", "Drown with your words."] },
   dunes: { kind: "swallow", name: "Swallowed", icon: "🐛", ready: true, seconds: 15, ink: "#5c3310", glow: "#ffab5e",
     tells: "You are in its belly. The board is digested from the edges inward, and each word you finish spits the newest ring back out.",
     scene: { wash: "linear-gradient(0deg, rgba(92,51,16,.95), rgba(255,171,94,.5))", bits: ["⏳", "🪨", "🐛"], from: "bottom", cue: "low" },

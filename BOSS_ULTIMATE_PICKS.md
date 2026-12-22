@@ -33,3 +33,5 @@ Letters lost on the 6x6 test board: ignored / fought perfectly. Videos are in `s
 | Nut Meteor Shower (Giant Squirrel) | | 100% / 36% | |
 | The Pharaoh's Curse (Sphinx) | | 96% / 42% | |
 | Factory Overload (Mega Unit X) | | 100% / 34% | |
+| The Last Chapter (Phantom Librarian) | | 100% / 35% | |
+| Fleet of the Deep (Poseidon) | | 100% / 39% | |

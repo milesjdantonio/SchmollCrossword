@@ -15,6 +15,8 @@ const NAMES = [0, 1, 2, 3, 4].map(r => "across" + r);
 
 // pages a boss no longer uses: their rules are kept, and the older tests still try them
 const OLD: Record<string, () => Entry> = {
+  library: () => ({ ...ultimateOf("library")!, kind: "overdue" as const, seconds: 32 }),
+  atlantis: () => ({ ...ultimateOf("atlantis")!, kind: "deep" as const, seconds: 20 }),
   hollow: () => ({ ...ultimateOf("hollow")!, kind: "stampede" as const, seconds: 15 }),
   desert: () => ({ ...ultimateOf("desert")!, kind: "sandglass" as const, seconds: 18 }),
   robot: () => ({ ...ultimateOf("robot")!, kind: "belt" as const, seconds: 15 }),
