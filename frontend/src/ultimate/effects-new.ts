@@ -209,15 +209,32 @@ export function factory(setup: Setup): Effect {
   const f = field(setup), size = f.size, end = FACTORY.seconds - 0.1;
   const presses: FactoryShow["presses"] = [], welds: FactoryShow["welds"] = [];
   const great = { from: FACTORY.great - FACTORY.lower, land: FACTORY.great, halted: false, row: Math.floor(size / 2) };
+  // how far the belt has carried each row, and which square is under a place on screen
+  const carried = () => {
+    const { from, to, every } = FACTORY.belt;
+    const steps = f.t < from || f.t > to ? 0 : Math.floor((f.t - from) / every) + 1;
+    return [...Array(size).keys()].map(r => (steps * (r % 2 ? 1 : size - 1)) % size);
+  };
+  const under = (cells: [number, number][]) => { const by = carried(); return cells.map(([r, d]) => [r, (d - by[r]! + size) % size] as Square); };
+  const window = (r0: number, c0: number, n: number) => [...Array(n * n).keys()].map(i => [r0 + Math.floor(i / n), c0 + (i % n)] as [number, number]);
+  /** The place on screen with the most letters under it. */
+  function busiest(n: number): [number, number] {
+    let best = { v: -1, r: 0, c: 0 };
+    for (let r = 0; r <= size - n; r++) for (let c = 0; c <= size - n; c++) {
+      const v = under(window(r, c, n)).filter(([a, b]) => f.loose(a, b)).length + f.random() * 0.8;
+      if (v > best.v) best = { v, r, c };
+    }
+    return [best.r, best.c];
+  }
   FACTORY.presses.slice(0, f.many(FACTORY.presses.length)).forEach((land, i) => f.later(land - FACTORY.warn, () => {
-    const span = Math.min(3, size), [r, c] = f.heaviest(span, span);
+    const span = Math.min(3, size), [r, c] = busiest(span);
     const press = { id: "p" + i, r, c, from: land - FACTORY.warn, land, cut: false };
     presses.push(press);
     f.target(press.id, 2, () => { press.cut = true; });
     f.later(land, () => {
       f.off(press.id);
       // with its cable cut it only drops, and dents the middle
-      const hit: Square[] = press.cut ? [[r + 1, c + 1]] : f.block(r, c, span, span);
+      const hit = under(press.cut ? [[r + 1, c + 1]] : window(r, c, span));
       f.take(hit);
       f.mark(hit, "dent", 6, true, end);
     });
@@ -225,10 +242,12 @@ export function factory(setup: Setup): Effect {
   FACTORY.welds.slice(0, f.many(FACTORY.welds.length)).forEach((from, i) => f.later(from, () => {
     const at = f.pick(f.prey());
     if (!at) return;
-    const weld = { id: "w" + i, r: at[0], c: at[1], side: (i % 2) as 0 | 1, from, burn: from + FACTORY.spark, stopped: false };
+    // where that letter is on screen just now
+    const by = carried(), seen: [number, number] = [at[0], (at[1] + by[at[0]]!) % size];
+    const weld = { id: "w" + i, r: seen[0], c: seen[1], side: (i % 2) as 0 | 1, from, burn: from + FACTORY.spark, stopped: false };
     welds.push(weld);
     f.target(weld.id, 1, () => { weld.stopped = true; });
-    f.later(weld.burn, () => { f.off(weld.id); if (!weld.stopped) { f.take([at]); f.mark([at], "weld", 7, true, end); } });
+    f.later(weld.burn, () => { f.off(weld.id); if (!weld.stopped) { const hit = under([seen]); f.take(hit); f.mark(hit, "weld", 7, true, end); } });
   }));
   f.later(great.from, () => {
     f.target("breaker", 3, () => { great.halted = true; });
@@ -249,11 +268,7 @@ export function factory(setup: Setup): Effect {
     word() { const p = presses.find(x => !x.cut && f.t < x.land); if (p) { p.cut = true; f.off(p.id); } },
   }, () => ({ presses, welds, great }));
   // the rows ride the belt for a while
-  effect.shifts = () => {
-    const { from, to, every } = FACTORY.belt;
-    const steps = f.t < from || f.t > to ? 0 : Math.floor((f.t - from) / every) + 1;
-    return [...Array(size).keys()].map(r => (steps * (r % 2 ? 1 : size - 1)) % size);
-  };
+  effect.shifts = carried;
   return effect;
 }
 
@@ -443,13 +458,13 @@ export function ride(setup: Setup): Effect {
     return [...Array(Math.min(n, size)).keys()].map(i => r + i);
   }
   function cross(from: number, back: boolean, wide: number, narrow: number) {
-    const pass = { from, rows: rows(wide), back };
+    const pass = { from, rows: [] as number[], back };
+    f.later(from - 3, () => { pass.rows = rows(wide); passes.push(pass); });
     f.later(from, () => {
       // the thumper calls it off course: it only takes the narrow track
       if (thumped) pass.rows = pass.rows.slice(Math.floor((pass.rows.length - narrow) / 2), Math.floor((pass.rows.length - narrow) / 2) + narrow);
       f.off("thumper");
     });
-    f.later(from - 3, () => { passes.push(pass); });
     for (let i = 0; i < size; i++) f.later(from + RIDE.reach + i * RIDE.step, () => {
       const c = back ? size - 1 - i : i;
       const cells = f.column(c).filter(([r]) => pass.rows.includes(r));
@@ -720,7 +735,7 @@ export function panic(setup: Setup): Effect {
   const f = field(setup), end = PANIC.seconds - 0.1;
   const windows: PanicShow["windows"] = [];
   const seq: PanicShow["seq"] = { open: false, keys: [], typed: 0, last: false, left: 0 };
-  let bar = 0, frozen = 0, until = 0, held = false, result: PanicShow["result"] = "";
+  let bar = 0, frozen = 0, until = 0, held = false, early = 0, result: PanicShow["result"] = "";
 
   let at = PANIC.first, gap = f.strength > 0.85 ? 1.5 : 2.1, n = 0;
   while (at < PANIC.bar.full - PANIC.window) {
@@ -755,15 +770,18 @@ export function panic(setup: Setup): Effect {
     if (++seq.typed < seq.keys.length) return;
     seq.open = false;
     setup.happened({ type: "broke", cells: [] });
-    // early ones hold the bar back; the last one stops it just short
-    if (seq.last) held = true; else frozen = PANIC.pause;
+    // early ones hold the bar back, shut every window and save more of the board; the last one stops the bar just short
+    if (seq.last) { held = true; return; }
+    frozen = PANIC.pause;
+    early++;
+    windows.forEach(w => { if (f.target_(w.id)?.on) f.click(w.id); });
   }
   f.later(PANIC.bar.full, () => {
     seq.open = false;
     result = held ? "ok" : "fail";
     windows.forEach(w => f.off(w.id));
     const pool = [...f.letters()];
-    let many = held ? Math.ceil(pool.length * 0.38) : pool.length;
+    let many = held ? Math.ceil(pool.length * (0.52 - 0.06 * early)) : pool.length;
     const gone: Square[] = [];
     while (many-- > 0 && pool.length) gone.push(pool.splice(Math.floor(f.random() * pool.length), 1)[0]!);
     f.take(gone);

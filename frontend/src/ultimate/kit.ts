@@ -78,10 +78,16 @@ export function kitView<S extends Show>(name: string, glowColour: string, draw: 
     let effect: Effect | null = null, raf = 0, last = 0, flashing = 0, state: S | null = null;
     const board: Board = { left: 0, top: 0, cell: 0, side: 0, w: 0, h: 0 };
 
+    // where the squares sit inside the board, taken while no row is shifted: a shifted square mustn't drag the drawing with it
+    let inside: { x: number; y: number; side: number } | null = null;
     function measure() {
-      const a = host.cell(0, 0)?.getBoundingClientRect(), b = host.cell(host.size - 1, host.size - 1)?.getBoundingClientRect();
-      if (!a || !b || !b.width) return false;
-      Object.assign(board, { left: a.left, top: a.top, cell: (b.bottom - a.top) / host.size, side: b.bottom - a.top, w: window.innerWidth, h: window.innerHeight });
+      const frame = document.getElementById("board")?.getBoundingClientRect();
+      if (!inside || !effect?.shifts?.().some(x => x)) {
+        const a = host.cell(0, 0)?.getBoundingClientRect(), b = host.cell(host.size - 1, host.size - 1)?.getBoundingClientRect();
+        if (!a || !b || !b.width) return false;
+        inside = { x: a.left - (frame?.left ?? 0), y: a.top - (frame?.top ?? 0), side: b.bottom - a.top };
+      }
+      Object.assign(board, { left: (frame?.left ?? 0) + inside.x, top: (frame?.top ?? 0) + inside.y, cell: inside.side / host.size, side: inside.side, w: window.innerWidth, h: window.innerHeight });
       const dpr = Math.min(1.25, window.devicePixelRatio || 1), w = Math.round(board.w * dpr), h = Math.round(board.h * dpr);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);

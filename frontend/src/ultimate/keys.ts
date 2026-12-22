@@ -3,6 +3,8 @@
 export function captureKeys(wants: (key: string) => boolean, press: (key: string) => void): () => void {
   const down = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // someone writing in a box keeps their keys
+    if ((e.target as Element | null)?.closest?.("input, textarea, select")) return;
     const key = e.key.length === 1 ? e.key.toUpperCase() : e.key;
     if (!wants(key)) return;
     e.preventDefault();

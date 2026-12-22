@@ -8,20 +8,20 @@ import { clamp, ease, hash, INK, kitView, markCss, TAU } from "./kit";
 export const SYS_CSS = markCss("glitch", "background:repeating-linear-gradient(0deg,rgba(10,6,30,.95) 0 4px,rgba(255,40,190,.85) 4px 6px,rgba(10,6,30,.95) 6px 11px,rgba(60,250,255,.8) 11px 13px);box-shadow:3px 0 0 rgba(255,40,190,.8),-3px 0 0 rgba(60,250,255,.8)")
   + markCss("boot", "background:rgba(8,4,28,.86);box-shadow:inset 0 0 0 1px rgba(77,252,255,.45)")
   + `
-.uk-panel.gl-boot{inset:auto;z-index:41;left:0;top:0;box-sizing:border-box;width:min(360px,94vw);padding:14px 14px 12px;overflow:visible;pointer-events:auto;text-align:center;color:#dffcff;background:rgba(9,5,30,.96);border:3px solid #4dfcff;box-shadow:6px 0 0 rgba(255,40,190,.7),-6px 0 0 rgba(77,252,255,.45),0 14px 40px rgba(0,0,0,.6);font-family:monospace;animation:gl-in .25s steps(5) both}
-.gl-boot h3{margin:0 0 8px;font-size:15px;letter-spacing:.06em;color:#ff5ad2}
-.gl-code{display:flex;justify-content:center;gap:6px;margin:6px 0 10px}
-.gl-code b{width:34px;height:44px;display:grid;place-items:center;font-size:27px;background:#140b3c;border:2px solid #4b3d8f}
-.gl-code b.got{background:#0d5a44;border-color:#6dffb0;color:#eafff3}
-.gl-code b.now{border-color:#fff36a;box-shadow:0 0 12px #fff36a;animation:gl-blink .5s steps(2) infinite}
-.gl-time{height:8px;background:#241a52;margin-bottom:10px}
-.gl-time i{display:block;height:100%;background:#4dfcff}
-.gl-keys{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
-.gl-keys button{padding:0;height:34px;font:700 15px monospace;color:#dffcff;background:#1d1350;border:1.5px solid #5a49a8;cursor:pointer;touch-action:manipulation}
-.gl-keys button:active{background:#4dfcff;color:#0a0620}
-@keyframes gl-in{from{clip-path:inset(48% 0 48% 0);filter:hue-rotate(180deg)}}
-@keyframes gl-blink{50%{opacity:.55}}
-@media (prefers-reduced-motion:reduce){.uk-panel.gl-boot,.gl-code b.now{animation:none}}
+.uk-panel.crash-boot{inset:auto;z-index:41;left:0;top:0;box-sizing:border-box;width:min(360px,94vw);padding:14px 14px 12px;overflow:visible;pointer-events:auto;text-align:center;color:#dffcff;background:rgba(9,5,30,.96);border:3px solid #4dfcff;box-shadow:6px 0 0 rgba(255,40,190,.7),-6px 0 0 rgba(77,252,255,.45),0 14px 40px rgba(0,0,0,.6);font-family:monospace;animation:crash-in .25s steps(5) both}
+.crash-boot h3{margin:0 0 8px;font-size:15px;letter-spacing:.06em;color:#ff5ad2}
+.crash-code{display:flex;justify-content:center;gap:6px;margin:6px 0 10px}
+.crash-code b{width:34px;height:44px;display:grid;place-items:center;font-size:27px;background:#140b3c;border:2px solid #4b3d8f}
+.crash-code b.got{background:#0d5a44;border-color:#6dffb0;color:#eafff3}
+.crash-code b.now{border-color:#fff36a;box-shadow:0 0 12px #fff36a;animation:crash-blink .5s steps(2) infinite}
+.crash-time{height:8px;background:#241a52;margin-bottom:10px}
+.crash-time i{display:block;height:100%;background:#4dfcff}
+.crash-keys{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.crash-keys button{padding:0;height:34px;font:700 15px monospace;color:#dffcff;background:#1d1350;border:1.5px solid #5a49a8;cursor:pointer;touch-action:manipulation}
+.crash-keys button:active{background:#4dfcff;color:#0a0620}
+@keyframes crash-in{from{clip-path:inset(48% 0 48% 0);filter:hue-rotate(180deg)}}
+@keyframes crash-blink{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.uk-panel.crash-boot,.crash-code b.now{animation:none}}
 `;
 
 const GLYPHS = "▓▒░█▚▞#@%&?!01";
@@ -33,12 +33,12 @@ export const createSysView: Make = (host, still, click, tone, shake) => {
   function press(key: string) { click("key:" + key); tone(700 + hash(key.charCodeAt(0)) * 500, 700, 0.06, "square", 0, 0.05); }
   function build() {
     panel = document.createElement("div");
-    panel.className = "uk uk-panel gl-boot";
+    panel.className = "uk uk-panel crash-boot";
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "Type the reboot code");
     const title = document.createElement("h3"), code = document.createElement("div"), time = document.createElement("div"), keys = document.createElement("div");
     title.textContent = "TYPE THE REBOOT CODE";
-    code.className = "gl-code"; time.className = "gl-time"; keys.className = "gl-keys";
+    code.className = "crash-code"; time.className = "crash-time"; keys.className = "crash-keys";
     time.append(document.createElement("i"));
     for (const k of "QWERTYUIOPASDFGHJKLZXCVBNM") {
       const el = document.createElement("button");

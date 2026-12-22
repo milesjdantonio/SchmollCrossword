@@ -72,7 +72,7 @@ export const ULTIMATES: Record<string, Entry> = {
     tells: "Lava floods up your board a row at a time: click each coolant valve twice before its row comes, though the first surge gets through. Obsidian fists slam 3 by 3 blocks: click a fist twice while it hangs to break it down to one square. Golems climb up to steal letters, two clicks each. Then the core erupts in rings: click it four times to vent it to the middle only. A finished word cools a row of lava.",
     lines: ["The floor is mine.", "The core wakes.", "Burn with it."] },
   overdrive: { kind: "panic", name: "Kernel Panic", icon: "💣", ready: true, seconds: 29, ink: "#16204a", glow: "#ff4dd2",
-    tells: "Error windows fork open over your board, faster and faster: click them shut or each takes a letter. A bar fills toward a wipe: press the four arrows shown to hold it back. Finish the last set and only part of the board is wiped; miss it and all of it is. A finished word shuts a window.",
+    tells: "Error windows fork open over your board, faster and faster: click them shut or each takes a letter. A bar fills toward a wipe: press the four arrows shown to shut every window and hold it back. Finish the last set and only part of the board is wiped, less for each earlier set; miss it and all of it is. A finished word shuts a window.",
     lines: ["run me", "run me again", "kernel panic"] },
 };
 

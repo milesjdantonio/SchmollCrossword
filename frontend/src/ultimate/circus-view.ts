@@ -10,7 +10,7 @@ export const CIRCUS_CSS = markCss("claw", "background:linear-gradient(112deg,tra
 const RED = "#c92f3c", CREAM = "#fff1d6", GOLD = "#ffcf3f", BLUE = "#2f74c9";
 
 function curtain(k: Kit<CircusShow>, side: number, open: number, t: number) {
-  const { board: b } = k, w = Math.max(70, Math.min(170, b.left * 0.55)) + (1 - open) * b.w * 0.5;
+  const { board: b } = k, w = Math.max(18, Math.min(48, b.left * 0.18)) + (1 - open) * b.w * 0.5;
   const x0 = side < 0 ? -10 : b.w + 10, dir = side < 0 ? 1 : -1;
   for (let i = 4; i >= 0; i--) {
     const a = x0 + dir * w * i / 5, z = x0 + dir * w * (i + 1.15) / 5, sway = Math.sin(t * 1.4 + i) * 7;

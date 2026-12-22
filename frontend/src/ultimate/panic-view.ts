@@ -7,18 +7,28 @@ import { clamp, ease, hash, INK, type Kit, kitView, markCss } from "./kit";
 
 export const PANIC_CSS = markCss("static", "background:repeating-linear-gradient(90deg,rgba(235,235,245,.9) 0 2px,rgba(30,28,48,.95) 2px 5px,rgba(150,150,170,.9) 5px 6px,rgba(20,18,36,.95) 6px 9px),#222;box-shadow:inset 0 0 8px 2px rgba(255,77,210,.8)")
   + `
-.uk-panel.gl-arrows{inset:auto;z-index:41;left:0;top:0;width:max-content;padding:8px 10px 10px;overflow:visible;pointer-events:auto;text-align:center;color:#fff;background:#16204a;border:3px solid #ff4dd2;box-shadow:0 0 0 2px #1b1626,0 10px 30px rgba(0,0,0,.55);font:700 13px monospace}
-.gl-arrows.last{border-color:#fff36a}
-.gl-seq{display:flex;gap:6px;justify-content:center;margin:6px 0 8px}
-.gl-seq b{width:36px;height:36px;display:grid;place-items:center;font-size:24px;background:#0b1030;border:2px solid #47529a}
-.gl-seq b.got{background:#0d5a44;border-color:#6dffb0}
-.gl-seq b.now{border-color:#fff36a;box-shadow:0 0 10px #fff36a}
-.gl-pad{display:flex;gap:6px;justify-content:center}
-.gl-pad button{width:46px;height:40px;padding:0;font-size:22px;color:#fff;background:#2a3470;border:2px solid #7a86d8;cursor:pointer;touch-action:manipulation}
-.gl-pad button:active{background:#ff4dd2}
+.uk-panel.kpanic-arrows{inset:auto;z-index:41;left:0;top:0;width:max-content;padding:8px 10px 10px;overflow:visible;pointer-events:auto;text-align:center;color:#fff;background:#16204a;border:3px solid #ff4dd2;box-shadow:0 0 0 2px #1b1626,0 10px 30px rgba(0,0,0,.55);font:700 13px monospace}
+.kpanic-arrows.last{border-color:#fff36a}
+.kpanic-seq{display:flex;gap:6px;justify-content:center;margin:6px 0 8px}
+.kpanic-seq b{width:36px;height:36px;display:grid;place-items:center;font-size:24px;background:#0b1030;border:2px solid #47529a}
+.kpanic-seq b.got{background:#0d5a44;border-color:#6dffb0}
+.kpanic-seq b.now{border-color:#fff36a;box-shadow:0 0 10px #fff36a}
+.kpanic-pad{display:flex;gap:6px;justify-content:center}
+.kpanic-pad button{width:46px;height:40px;padding:0;font-size:22px;color:#fff;background:#2a3470;border:2px solid #7a86d8;cursor:pointer;touch-action:manipulation}
+.kpanic-pad button:active{background:#ff4dd2}
+.kpanic-seq svg,.kpanic-pad svg{width:22px;height:22px;fill:currentColor}
 `;
 
-const SIGN: Record<string, string> = { ArrowUp: "↑", ArrowRight: "→", ArrowDown: "↓", ArrowLeft: "←" };
+/** A drawn arrow (the page would swap an arrow character for one of its own icons). */
+function arrow(key: string) {
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
+  svg.setAttribute("viewBox", "-12 -12 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.style.transform = `rotate(${ARROWS.indexOf(key) * 90}deg)`;
+  path.setAttribute("d", "M0 -9 L8 0 H3.5 V9 H-3.5 V0 H-8 Z");
+  svg.append(path);
+  return svg;
+}
 const TITLES = ["ERROR", "FAULT", "0x0000", "PANIC", "OOPS", "SEGV", "HALT", "BOOM"];
 
 function errorWindow(k: Kit<PanicShow>, x: number, y: number, w: number, age: number, title: number, urgent: number) {
@@ -48,14 +58,14 @@ export const createPanicView: Make = (host, still, click, tone, shake) => {
   function press(key: string) { click("key:" + key); tone(520 + ARROWS.indexOf(key) * 130, 520 + ARROWS.indexOf(key) * 130, 0.08, "square", 0, 0.05); }
   function build() {
     panel = document.createElement("div");
-    panel.className = "uk uk-panel gl-arrows";
+    panel.className = "uk uk-panel kpanic-arrows";
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "Press the arrows");
     const title = document.createElement("div"), seq = document.createElement("div"), pad = document.createElement("div");
-    seq.className = "gl-seq"; pad.className = "gl-pad";
+    seq.className = "kpanic-seq"; pad.className = "kpanic-pad";
     for (const key of ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"]) {
       const el = document.createElement("button");
-      el.type = "button"; el.textContent = SIGN[key]!; el.tabIndex = -1; el.setAttribute("aria-label", key.slice(5));
+      el.type = "button"; el.append(arrow(key)); el.tabIndex = -1; el.dataset.key = key; el.setAttribute("aria-label", key.slice(5));
       el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); press(key); });
       pad.append(el);
     }
@@ -115,10 +125,12 @@ export const createPanicView: Make = (host, still, click, tone, shake) => {
           shown = key;
           panel.classList.toggle("last", seq.last);
           (panel.children[0] as HTMLElement).textContent = (seq.last ? "LAST CHANCE  " : "HOLD THE BAR  ") + Math.max(0, Math.ceil(seq.left)) + "s";
-          (panel.children[1] as HTMLElement).replaceChildren(...seq.keys.map((a, i) => { const el = document.createElement("b"); el.textContent = SIGN[a]!; el.className = i < seq.typed ? "got" : i === seq.typed ? "now" : ""; return el; }));
+          (panel.children[1] as HTMLElement).replaceChildren(...seq.keys.map((a, i) => { const el = document.createElement("b"); el.append(arrow(a)); el.dataset.key = a; el.className = i < seq.typed ? "got" : i === seq.typed ? "now" : ""; return el; }));
         }
         const w = panel.offsetWidth, h = panel.offsetHeight;
-        panel.style.transform = `translate(${clamp(mid - w / 2, 4, b.w - w - 4)}px,${clamp(floor + 12, 4, b.h - h - 4)}px)`;
+        const under = floor + 12 + h <= b.h - 4, beside = b.left - w - 14 >= 4;
+        const left = under || !beside ? clamp(mid - w / 2, 4, b.w - w - 4) : b.left - w - 14;
+        panel.style.transform = `translate(${left}px,${clamp(under ? floor + 12 : floor - h, 4, b.h - h - 4)}px)`;
       }
     } else if (panel) close();
 
