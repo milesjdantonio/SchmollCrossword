@@ -2169,10 +2169,10 @@ const Campaign = (() => {
             left.append(U.el("div", { class: "eb-hero-big", html: Hero.svg(look) }), U.el("h1", { class: "eb-book-title small", text: look.name }),
                 U.el("button", { type: "button", class: "eb-quiet", onclick: () => { closeBook(); setTimeout(async () => { await editHero(false); }, 160); } }, icon("hero"), U.el("span", { text: "Change Your Hero" })));
             const worlds = (full || map).filter(s => (s.remix ? remixOn() : !s.secret || secretOpen())).map(s => s.world).filter(w => Hero.giftNames(w));
-            right.append(U.el("h2", { class: "eb-h", text: "Gifts" }), U.el("p", { class: "eb-prose", text: "Every boss you beat gives your hero a hat, an outfit and something to hold." }),
+            right.append(U.el("h2", { class: "eb-h", text: "Gifts" }), U.el("p", { class: "eb-prose", text: "Every boss you beat gives your hero a hat, an outfit, something to hold and a plush to be." }),
                 U.el("ul", { class: "eb-list eb-gifts" }, ...worlds.map(w => {
                     const got = beatenBosses().includes(w);
-                    return U.el("li", { class: got ? "" : "locked" }, got ? icon("check") : icon("lock"), U.el("div", {}, U.el("b", { text: bossOf(w).name }), U.el("p", { text: got ? Hero.giftNames(w).join(", ") : "Three parts to win" })));
+                    return U.el("li", { class: got ? "" : "locked" }, got ? icon("check") : icon("lock"), U.el("div", {}, U.el("b", { text: bossOf(w).name }), U.el("p", { text: got ? Hero.giftNames(w).join(", ") : "Four parts to win" })));
                 })));
         },
         help(left, right) {

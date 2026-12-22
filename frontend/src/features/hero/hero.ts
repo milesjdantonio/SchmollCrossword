@@ -5,21 +5,24 @@
 //   Hero.inner(look, { still })      the same without the <svg> wrapper, to place inside another SVG (the map)
 //   Hero.maker({ look, first, beaten })  the editor: resolves with the new look (or null if it was closed); beaten =
 //                                    the bosses you've beaten (each one's hat, outfit and item are yours to pick)
-//   Hero.giftNames(world)            the names of the three parts that world's boss gives
+//   Hero.giftNames(world)            the names of the parts that world's boss gives (a hat, an outfit, an item, a plush)
 //   Hero.random()                    a random look; Hero.fix(look) fills in anything missing
 //
-// look = { name, body, color, eyes, mouth, face, top, topColor, outfit, outfitColor, item } (numbers pick a part)
+// look = { name, body, color, eyes, mouth, face, top, topColor, outfit, outfitColor, item, shirt, shirtColor, pants, pantsColor }
+// (numbers pick a part; the shirt and pants are only worn by the plush bodies, which bosses give)
 // New parts are only ever added at the END of a list, so a saved hero keeps the parts it was made with.
 export interface Look {
     name: string; body: number; color: string; eyes: number; mouth: number; face: number; top: number; topColor: string;
-    outfit: number; outfitColor: string; item: number;
+    outfit: number; outfitColor: string; item: number; shirt: number; shirtColor: string; pants: number; pantsColor: string;
 }
-type PartKey = "body" | "eyes" | "mouth" | "face" | "top" | "outfit" | "item";
+type PartKey = "body" | "eyes" | "mouth" | "face" | "top" | "outfit" | "item" | "shirt" | "pants";
 type GiftKey = "top" | "outfit" | "item";
-type ColourKey = "color" | "topColor" | "outfitColor";
+type ColourKey = "color" | "topColor" | "outfitColor" | "shirtColor" | "pantsColor";
 /** A body: its outline, where the head's top, eyes and mouth sit, its half-widths, and a fruit's own colour and extras. */
 export interface Shape {
     d: string; top: number; eyeY: number; mouthY: number; w: number; hw: number; bw?: number; fruit?: string; deco?: () => string;
+    /** A plush: its own face, things behind it (ears, wings), legs and fin colours, where its arms join, and where clothes sit. */
+    own?: () => string; back?: () => string; legs?: string; fin?: string; armY?: number; neck?: number; nw?: number; shirtY?: number; waist?: number; bib?: number;
 }
 type Top = (t: number, c: string, S: Shape) => string;
 type Outfit = { back?: (c: string, S: Shape) => string; front?: (c: string, S: Shape) => string };
@@ -58,7 +61,13 @@ export const hero = (() => {
         "Giant Eraser", "Watering Can", "Owl Plush", "Lollipop", "Trident", "Ice Axe", "Lightning Bolt", "Kite", "Ankh Staff", "Popcorn", "Game Controller", "Ghost Friend", "Wrench", "Torch", "Telescope", "Feather Quill",
         "Giant Acorn", "Conch Shell", "Hourglass", "Pickaxe",
         "Golden Pencil", "Compass", "Volt Blaster"];
-    const PARTS: Record<PartKey, string[]> = { body: BODIES, eyes: EYES, mouth: MOUTHS, face: FACES, top: TOPS, outfit: OUTFITS, item: ITEMS };
+    // the plushes' wardrobe (PLUSH_SHAPES below): a shirt and trousers, each in a colour from CLOTH (each starts in its usual one)
+    const SHIRTS = ["Nothing", "Collar Shirt", "Button-Up", "Hawaiian Shirt", "Striped Tee", "Hoodie", "Sweater Vest", "Varsity Jacket", "Tuxedo"];
+    const PANTS = ["Nothing", "Khakis", "Overalls", "Jeans", "Cargo Shorts", "Sweatpants", "Swim Trunks", "Suit Pants"];
+    const SHIRT_HUES = ["", "#8fc6ee", "#f4f1ea", "#e8603c", "#2f3e66", "#9aa0a8", "#3f7a4f", "#d94848", "#2e2a33"];
+    const PANT_HUES = ["", "#d8c39a", "#4a6fa5", "#3d5a8a", "#7d8a4e", "#9aa0a8", "#f08a3c", "#2e2a33"];
+    const CLOTH = ["#f4f1ea", "#d8c39a", "#8fc6ee", "#4a6fa5", "#3d5a8a", "#2f3e66", "#d94848", "#e8603c", "#f08a3c", "#e3b43c", "#3f7a4f", "#7d8a4e", "#f2a6c1", "#7a5ab0", "#8a5a3c", "#9aa0a8", "#2e2a33"];
+    const PARTS: Record<PartKey, string[]> = { body: BODIES, eyes: EYES, mouth: MOUTHS, face: FACES, top: TOPS, outfit: OUTFITS, item: ITEMS, shirt: SHIRTS, pants: PANTS };
 
 
     // ---------------------------------------------------------------------------------------------
@@ -288,7 +297,7 @@ export const hero = (() => {
         { id: "hero-compass", key: "item", index: 16 + GIFT_WORLDS.length }
     ];
     QUEST_PARTS.forEach(q => { q.name = PARTS[q.key][q.index]!; });
-    const GIFT: Record<string, Record<GiftKey, number>> = {};
+    const GIFT: Record<string, Record<GiftKey, number> & { body?: number }> = {};
     GIFT_WORLDS.forEach((w, i) => { GIFT[w] = { top: 19 + i, outfit: 13 + i, item: 15 + i }; });
     // Supercharged Glitch's gift comes after the quests' parts, so every part keeps its number
     const REMIX_GIFT: { top: Top; outfit: Outfit; item: Item } = {
@@ -308,16 +317,16 @@ export const hero = (() => {
     GIFT_OUTFITS.push(REMIX_GIFT.outfit);
     GIFT_ITEMS.push(REMIX_GIFT.item);
     GIFT_WORLDS.push("overdrive");
-    // which parts are still locked: { top: Set, outfit: Set, item: Set } for the bosses you haven't beaten
-    function locked(beaten: string[] | null): Record<GiftKey, Set<number>> {
-        const out = { top: new Set<number>(), outfit: new Set<number>(), item: new Set<number>() };
+    // which parts are still locked: { top: Set, outfit: Set, item: Set, body: Set } for the bosses you haven't beaten
+    function locked(beaten: string[] | null): Record<GiftKey | "body", Set<number>> {
+        const out = { top: new Set<number>(), outfit: new Set<number>(), item: new Set<number>(), body: new Set<number>() };
         if (!beaten) return out;
-        for (const w of GIFT_WORLDS) if (!beaten.includes(w)) for (const k of ["top", "outfit", "item"] as const) out[k].add(GIFT[w]![k]);
+        for (const w of GIFT_WORLDS) if (!beaten.includes(w)) { for (const k of ["top", "outfit", "item"] as const) out[k].add(GIFT[w]![k]); if (GIFT[w]!.body != null) out.body.add(GIFT[w]!.body!); }
         // the Weekly Quests' parts stay locked until a quest gives them
         for (const q of QUEST_PARTS) if (!(typeof Quests !== "undefined" && Quests.owns(q.id))) out[q.key].add(q.index);
         return out;
     }
-    const giftNames = (world: string) => (GIFT[world] ? [TOPS[GIFT[world].top]!, OUTFITS[GIFT[world].outfit]!, ITEMS[GIFT[world].item]!] : null);
+    const giftNames = (world: string) => (GIFT[world] ? [TOPS[GIFT[world].top]!, OUTFITS[GIFT[world].outfit]!, ITEMS[GIFT[world].item]!, ...(GIFT[world].body != null ? [BODIES[GIFT[world].body!]!] : [])] : null);
 
     // a fuzzy outline around an ellipse (fur), like the bosses'
     function fuzzy(cx: number, cy: number, rx: number, ry: number, n = 36, out = 1.06, inn = 0.95) {
@@ -335,16 +344,17 @@ export const hero = (() => {
     const pickOpen = (list: string[], lock: Set<number>, from = 0) => { const ok = list.map((_, i) => i).filter(i => i >= from && !(lock && lock.has(i))); return ok[Math.floor(Math.random() * ok.length)]!; };
     function random(name = "Hero", beaten: string[] | null = null): Look {
         const L = locked(beaten);
-        return { name, body: pick(BODIES), color: COLORS[pick(COLORS)]!, eyes: pick(EYES), mouth: pick(MOUTHS), face: pick(FACES), top: pickOpen(TOPS, L.top), topColor: ACCENTS[pick(ACCENTS)]!,
-            outfit: pickOpen(OUTFITS, L.outfit), outfitColor: ACCENTS[pick(ACCENTS)]!, item: pickOpen(ITEMS, L.item, 1) };
+        return { name, body: pickOpen(BODIES, L.body), color: COLORS[pick(COLORS)]!, eyes: pick(EYES), mouth: pick(MOUTHS), face: pick(FACES), top: pickOpen(TOPS, L.top), topColor: ACCENTS[pick(ACCENTS)]!,
+            outfit: pickOpen(OUTFITS, L.outfit), outfitColor: ACCENTS[pick(ACCENTS)]!, item: pickOpen(ITEMS, L.item, 1),
+            shirt: pick(SHIRTS), shirtColor: CLOTH[pick(CLOTH)]!, pants: pick(PANTS), pantsColor: CLOTH[pick(CLOTH)]! };
     }
-    const DEFAULT: Look = { name: "Hero", body: 0, color: COLORS[0]!, eyes: 1, mouth: 0, face: 0, top: 1, topColor: ACCENTS[0]!, outfit: 1, outfitColor: ACCENTS[4]!, item: 1 };
+    const DEFAULT: Look = { name: "Hero", body: 0, color: COLORS[0]!, eyes: 1, mouth: 0, face: 0, top: 1, topColor: ACCENTS[0]!, outfit: 1, outfitColor: ACCENTS[4]!, item: 1, shirt: 0, shirtColor: SHIRT_HUES[1]!, pants: 0, pantsColor: PANT_HUES[1]! };
     const hex = (c: string) => /^#[0-9a-f]{6}$/i.test(c || "");
     // a saved look, made safe to draw: unknown parts and colours fall back to the default (it's from localStorage)
     function fix(look?: unknown): Look {
         const l: Look = { ...DEFAULT, ...(look && typeof look === "object" ? look : {}) };
         for (const [k, list] of Object.entries(PARTS) as [PartKey, string[]][]) l[k] = Number.isInteger(l[k]) && l[k] >= 0 && l[k] < list.length ? l[k] : DEFAULT[k];
-        for (const k of ["color", "topColor", "outfitColor"] as const) if (!hex(l[k])) l[k] = DEFAULT[k];
+        for (const k of ["color", "topColor", "outfitColor", "shirtColor", "pantsColor"] as const) if (!hex(l[k])) l[k] = DEFAULT[k];
         l.name = cleanName(l.name) || "Hero";
         return l;
     }
@@ -390,6 +400,257 @@ export const hero = (() => {
         { d: "M120 74 C132 62 186 62 192 116 C196 168 160 206 120 204 C80 206 44 168 48 116 C54 62 108 62 120 74Z", top: 70, eyeY: 122, mouthY: 152, w: 72, hw: 52, bw: 54, fruit: "#ffb38a",
           deco: () => `<path d="M112 72 C84 92 70 128 78 168" fill="none" stroke="#e07a5f" stroke-width="3" opacity=".55" stroke-linecap="round"/><path d="M120 74 Q104 54 90 60 Q102 76 120 74Z" fill="#5fae4a" ${st(3)}/>` }
     ];
+
+    // ---------------------------------------------------------------------------------------------
+    // The plushes: Chompy (Poseidon's gift) and a plush of every other boss, won by beating it. Each draws its own face
+    // (own) and markings, and can wear the wardrobe below: a shirt and trousers, cut to its outline (clipped to it).
+    // The same code is in web/js/hero.js and frontend/src/features/hero/hero.ts (with types): change both together.
+    // ---------------------------------------------------------------------------------------------
+    // a plush's eye: white, a coloured iris, a pupil and a shine
+    const pEye = (x: number, y: number, r: number, iris: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${st(3)}/><circle cx="${f1(x)}" cy="${f1(y + r * 0.12)}" r="${f1(r * 0.62)}" fill="${iris}"/><circle cx="${f1(x)}" cy="${f1(y + r * 0.12)}" r="${f1(r * 0.3)}" fill="${INK}"/><circle cx="${f1(x - r * 0.3)}" cy="${f1(y - r * 0.32)}" r="${f1(r * 0.24)}" fill="#fff"/>`;
+    // an embroidered bead eye
+    const bead = (x: number, y: number, rx = 5, ry = 6.5) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${INK}"/><circle cx="${f1(x - rx * 0.35)}" cy="${f1(y - ry * 0.4)}" r="${f1(rx * 0.38)}" fill="#fff"/>`;
+    const eyePair = (s: string) => `<g class="bz-eyes">${s}</g>`;
+    const cheeks = (y: number, gap = 34, c = "#ff6f8f") => `<ellipse cx="${120 - gap}" cy="${y}" rx="8" ry="5" fill="${c}" opacity=".4"/><ellipse cx="${120 + gap}" cy="${y}" rx="8" ry="5" fill="${c}" opacity=".4"/>`;
+    const smileAt = (y: number, w = 12) => `<path d="M${120 - w} ${y} Q120 ${y + w * 0.9} ${120 + w} ${y}" fill="none" ${st(4)}/>`;
+    // a soft egg-shaped body from top down to the feet (half-widths: w at the widest, bw at the bottom)
+    const egg = (t: number, w: number, bw: number) => {
+        const h = 206 - t, a = f1(t + h * 0.3), m = f1(t + h * 0.56), b = f1(t + h * 0.86);
+        return `M120 ${t} C${f1(120 + w * 0.82)} ${t} ${120 + w} ${a} ${120 + w} ${m} C${120 + w} ${b} ${120 + bw} 206 120 206 C${120 - bw} 206 ${120 - w} ${b} ${120 - w} ${m} C${120 - w} ${a} ${f1(120 - w * 0.82)} ${t} 120 ${t}Z`;
+    };
+    // a lightning bolt
+    const bolt = (x: number, y: number, k = 1, fill = "#ffe066") => `<path d="M${x} ${y} l${-8 * k} ${16 * k} h${7 * k} l${-6 * k} ${16 * k} l${16 * k} ${-21 * k} h${-8 * k} l${6 * k} ${-11 * k}Z" fill="${fill}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+
+    const PLUSH_SHAPES: Shape[] = [
+        // Chompy: a tall shark plush, nearly all mouth: a pale front, a huge black mouth with a row of white teeth,
+        // little eyes right out on the sides, two nostrils, gill marks, striped fins and stubby pale legs
+        { d: "M120 38 C150 38 166 54 167 86 L170 180 C170 199 150 206 120 206 C90 206 70 199 70 180 L73 86 C74 54 90 38 120 38Z", top: 38, eyeY: 94, mouthY: 150, w: 48, hw: 40, bw: 50, fruit: "#9fe0dc",
+          armY: 148, legs: "#e9f1ef", fin: "#6f8f8c", neck: 170, nw: 32, shirtY: 112, bib: 158,
+          deco: () => `<path d="M75 104 C78 70 162 70 165 104 L166.5 182 C165.5 196 147 201 120 201 C93 201 74.5 196 73.5 182Z" fill="#e6eeec"/><path d="M75 104 C78 70 162 70 165 104" fill="none" stroke="#bdd0cd" stroke-width="1.5"/>`,
+          own: () => `<path d="M104 100 H136 Q152 100 152 116 V154 Q152 170 136 170 H104 Q88 170 88 154 V116 Q88 100 104 100Z" fill="#1d1922" ${st(3.5)}/><path d="M98 160 Q120 166 142 160" stroke="#3a3442" stroke-width="2" fill="none" opacity=".6"/>` +
+              `<path d="M93 104 H147 V107 L140 119 L133.5 107 L127 119 L120 107 L113 119 L106.5 107 L100 119 L93 107Z" fill="#f4f4f2" stroke="#9aa3a8" stroke-width="1.4" stroke-linejoin="round"/>` +
+              eyePair(`<ellipse cx="80" cy="94" rx="4.2" ry="5.6" fill="${INK}"/><circle cx="78.8" cy="92" r="1.4" fill="#fff"/><ellipse cx="160" cy="94" rx="4.2" ry="5.6" fill="${INK}"/><circle cx="158.8" cy="92" r="1.4" fill="#fff"/>`) +
+              `<circle cx="112" cy="86" r="2" fill="${INK}"/><circle cx="128" cy="86" r="2" fill="${INK}"/>` +
+              `<path d="M76 146 h7 M76 151 h7 M157 146 h7 M157 151 h7" stroke="#6f8f8c" stroke-width="2.4" stroke-linecap="round"/>` },
+        // the Big Eraser: a pink block in a blue sleeve, a toothy grin
+        { d: "M80 72 H160 Q176 72 176 88 V190 Q176 206 160 206 H80 Q64 206 64 190 V88 Q64 72 80 72Z", top: 72, eyeY: 112, mouthY: 136, w: 56, hw: 52, bw: 56, fruit: "#ff9fb2", neck: 152, nw: 24,
+          deco: () => `<path d="M64 154 H176 V190 Q176 206 160 206 H80 Q64 206 64 190Z" fill="#2f6fd0" ${st(3)}/><rect x="88" y="164" width="64" height="20" rx="4" fill="#fff" ${st(2.5)}/><path d="M96 174 h48" stroke="#2f6fd0" stroke-width="4" stroke-dasharray="6 3"/><path d="M70 80 H170" stroke="#fff" stroke-width="4" opacity=".45" stroke-linecap="round"/>`,
+          own: () => eyePair(pEye(98, 112, 12, "#3a7bd5") + pEye(142, 112, 12, "#3a7bd5")) + `<path d="M86 96 l18 4 M154 96 l-18 4" ${st(4)}/>` +
+              `<path d="M102 132 Q120 150 138 132Z" fill="#fff" ${st(3.5)}/><path d="M111 133 v7 M120 134 v9 M129 133 v7" stroke="${INK}" stroke-width="1.6"/>` + cheeks(130, 36) },
+        // Queen Thistle: a green sprout with a crown of purple spikes and lashes
+        { d: egg(78, 60, 52), top: 78, eyeY: 124, mouthY: 148, w: 60, hw: 46, bw: 52, fruit: "#5fb04a", neck: 162, nw: 22,
+          back: () => Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (1.08 + i * 0.084), x = f1(120 + Math.cos(a) * 64), y = f1(104 + Math.sin(a) * 58); return `<path d="M120 104 L${x} ${y}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M120 104 L${x} ${y}" stroke="#a35fd6" stroke-width="3.5" stroke-linecap="round"/>`; }).join(""),
+          deco: () => [[96, 104], [120, 96], [144, 104], [84, 140], [156, 140], [104, 176], [136, 176], [120, 190], [72, 170], [168, 170]].map(([x, y]) => `<path d="M${x! - 6} ${y} l6 5 l6 -5" fill="none" stroke="#3f8a34" stroke-width="2"/>`).join(""),
+          own: () => eyePair(pEye(100, 124, 11, "#3fbf5f") + pEye(140, 124, 11, "#3fbf5f")) + `<path d="M89 116 l-5 -4 M92 113 l-3 -5 M151 116 l5 -4 M148 113 l3 -5" ${st(2.5)}/>` + smileAt(146, 10) + cheeks(142, 34, "#ff5fa2") },
+        // Old Grumbleowl: a round owl with ear tufts, a pale face, big yellow eyes and a little beak
+        { d: egg(74, 62, 54), top: 74, eyeY: 114, mouthY: 134, w: 62, hw: 48, bw: 54, fruit: "#8a5a3b", neck: 156, nw: 22, legs: "#ffb84d",
+          back: () => [-1, 1].map(k => `<path d="M${120 + k * 30} ${84} L${120 + k * 50} ${52} L${120 + k * 56} ${92}Z" fill="#6b4229" ${st(3.5)}/><path d="M${120 + k * 46} ${64} l${k * 4} -12" ${st(2.5)}/>`).join(""),
+          deco: () => `<path d="M120 100 C108 86 74 88 72 114 C72 140 104 144 120 132 C136 144 168 140 168 114 C166 88 132 86 120 100Z" fill="#e8c79a"/><ellipse cx="120" cy="176" rx="34" ry="24" fill="#c9a074" opacity=".6"/>` +
+              [[108, 166], [132, 166], [120, 178], [100, 184], [140, 184]].map(([x, y]) => `<path d="M${x! - 5} ${y} l5 5 l5 -5" fill="none" stroke="#6b4229" stroke-width="2"/>`).join(""),
+          own: () => eyePair(pEye(100, 114, 14, "#ffc21f") + pEye(140, 114, 14, "#ffc21f")) + `<path d="M84 98 L110 104 M156 98 L130 104" ${st(4)}/><path d="M114 126 L126 126 L120 138Z" fill="#ff9f1c" ${st(2.5)}/>` },
+        // King Sourgum: a lime gummy with sugar sparkles, red eyes and a sour wiggle of a mouth
+        { d: "M120 68 C150 68 168 78 172 104 C180 120 184 150 178 176 C174 198 150 206 120 206 C90 206 66 198 62 176 C56 150 60 120 68 104 C72 78 90 68 120 68Z", top: 68, eyeY: 116, mouthY: 140, w: 58, hw: 46, bw: 56, fruit: "#7fd14a", neck: 156, nw: 22,
+          deco: () => `<path d="M80 100 Q86 80 108 78" fill="none" stroke="#fff" stroke-width="6" opacity=".55" stroke-linecap="round"/>` + [[90, 150], [150, 96], [160, 150], [80, 180], [136, 186], [104, 92], [70, 128]].map(([x, y]) => `<rect x="${x}" y="${y}" width="4" height="4" fill="#fff" opacity=".8" transform="rotate(30 ${x} ${y})"/>`).join(""),
+          own: () => eyePair(pEye(100, 116, 11, "#e5484d") + pEye(140, 116, 11, "#e5484d")) + `<path d="M106 140 q4 -5 7 0 q3 5 7 0 q4 -5 7 0 q3 5 7 0" fill="none" ${st(3.5)}/>` + cheeks(134, 34) },
+        // the Kraken: a purple dome with spots, curly tentacles out to the sides
+        { d: "M120 60 C162 60 182 96 182 138 C182 178 160 202 120 204 C80 202 58 178 58 138 C58 96 78 60 120 60Z", top: 60, eyeY: 120, mouthY: 142, w: 62, hw: 46, bw: 52, fruit: "#9a62e0", neck: 158, nw: 22, legs: "#7a45c0",
+          back: () => [[-1, 0], [1, 0], [-1, 1], [1, 1]].map(([k, j]) => { const d = `M${120 + k! * 40} ${176 + j! * 12} Q${120 + k! * (76 + j! * 4)} ${180 + j! * 16} ${120 + k! * (78 + j! * 2)} ${204 + j! * 6} Q${120 + k! * (80 + j! * 2)} ${216 + j! * 4} ${120 + k! * (68 + j! * 2)} ${212 + j! * 4}`;
+              return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${j ? "#8a52d0" : "#9a62e0"}" stroke-width="9" stroke-linecap="round"/><circle cx="${120 + k! * (74 + j! * 3)}" cy="${196 + j! * 12}" r="2" fill="#e8d6ff"/>`; }).join(""),
+          deco: () => [[96, 84, 6], [146, 90, 5], [76, 120, 4], [164, 124, 6], [130, 72, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#c8a4ff" opacity=".8"/>`).join(""),
+          own: () => eyePair(pEye(100, 120, 12, "#ffd23f") + pEye(140, 120, 12, "#ffd23f")) + `<path d="M112 140 q4 5 8 0 q4 5 8 0" fill="none" ${st(3.5)}/>` + cheeks(138, 36) },
+        // the Yeti: a white puff of fur with a blue face, little horns and two small fangs
+        { d: fuzzy(120, 138, 64, 70, 30, 1.05, 0.96), top: 70, eyeY: 116, mouthY: 136, w: 62, hw: 46, bw: 56, fruit: "#f4f7ff", neck: 158, nw: 22, legs: "#dfe6f2",
+          back: () => [-1, 1].map(k => `<path d="M${120 + k * 30} 82 C${120 + k * 40} 60 ${120 + k * 56} 50 ${120 + k * 60} 54 C${120 + k * 54} 62 ${120 + k * 48} 72 ${120 + k * 46} 90Z" fill="#f2e6c9" ${st(3.5)}/>`).join(""),
+          deco: () => `<ellipse cx="120" cy="122" rx="38" ry="30" fill="#bcd3f0" ${st(2.5)}/>`,
+          own: () => eyePair(pEye(106, 114, 10, "#2f8fe0") + pEye(134, 114, 10, "#2f8fe0")) + `<ellipse cx="120" cy="126" rx="5" ry="3.5" fill="${INK}"/><path d="M108 134 Q120 148 132 134Z" fill="#7a2335" ${st(3)}/><path d="M111 135 l2.5 5 l2.5 -5Z M124 135 l2.5 5 l2.5 -5Z" fill="#fff"/>` },
+        // Thunderhead: a grey storm cloud, grumpy brows, a zigzag mouth, a bolt at its side
+        { d: "M70 122 C56 100 80 76 104 86 C110 62 146 60 154 84 C178 76 196 102 182 124 C188 142 184 160 176 178 C170 198 150 206 120 206 C90 206 70 198 64 178 C56 160 56 140 70 122Z", top: 70, eyeY: 122, mouthY: 144, w: 62, hw: 40, bw: 54, fruit: "#7d8a9e", neck: 160, nw: 22,
+          deco: () => `<path d="M90 92 Q104 82 116 90" fill="none" stroke="#c3ccd8" stroke-width="5" stroke-linecap="round"/><path d="M140 88 Q152 82 162 92" fill="none" stroke="#c3ccd8" stroke-width="5" stroke-linecap="round"/>` + bolt(176, 150, 0.8),
+          own: () => eyePair(pEye(102, 122, 11, "#ffd23f") + pEye(138, 122, 11, "#ffd23f")) + `<path d="M88 108 L112 114 M152 108 L128 114" ${st(4.5)}/><path d="M106 144 l6 -5 l6 5 l6 -5 l6 5 l6 -5" fill="none" ${st(3.5)}/>` },
+        // Sir Squall: a puff of white cloud with goggles on its brow and a big bushy moustache
+        { d: "M66 128 C52 108 70 84 92 90 C96 66 128 58 140 78 C160 64 188 84 180 110 C196 126 190 156 176 174 C168 198 148 206 120 206 C92 206 72 198 64 176 C50 160 52 140 66 128Z", top: 66, eyeY: 118, mouthY: 144, w: 62, hw: 44, bw: 54, fruit: "#e8f3ff", neck: 160, nw: 22,
+          deco: () => `<path d="M70 160 Q80 172 96 170 M150 172 Q166 170 172 156" fill="none" stroke="#a8c8ec" stroke-width="3" stroke-linecap="round"/>`,
+          own: () => `<path d="M80 96 H160" stroke="#8a5a3c" stroke-width="6"/>` + [-1, 1].map(k => `<circle cx="${120 + k * 17}" cy="94" r="11" fill="#bfe6ff" stroke="#d9a93a" stroke-width="5"/><circle cx="${120 + k * 17}" cy="94" r="11" fill="none" ${st(2)}/>`).join("") +
+              eyePair(pEye(104, 120, 9, "#2f8fe0") + pEye(136, 120, 9, "#2f8fe0")) + `<path d="M120 136 C108 128 94 132 90 142 C102 140 110 144 120 140 C130 144 138 140 150 142 C146 132 132 128 120 136Z" fill="#fff" ${st(3)}/><path d="M114 146 Q120 150 126 146" fill="none" ${st(3)}/>` + cheeks(136, 38) },
+        // the Sphinx: a sandy cat in a striped gold and blue headdress, lined eyes
+        { d: egg(72, 58, 56), top: 72, eyeY: 122, mouthY: 144, w: 58, hw: 46, bw: 56, fruit: "#e6b46c", neck: 160, nw: 22,
+          back: () => [-1, 1].map(k => `<path d="M${120 + k * 34} 100 L${120 + k * 50} 96 L${120 + k * 74} 172 L${120 + k * 54} 176Z" fill="#ffd23f" ${st(3.5)}/>` + [[40, 122.8, 57.2, 118.8], [44, 138, 62, 134], [48, 153.2, 66.8, 149.2]].map(([a, b, c, d]) => `<path d="M${120 + k * a!} ${b} L${120 + k * c!} ${d}" stroke="#2f6fd0" stroke-width="5"/>`).join("")).join(""),
+          own: () => `<path d="M66 112 C64 70 176 70 174 112 C160 100 80 100 66 112Z" fill="#ffd23f" ${st(3.5)}/>` + [0, 1, 2, 3].map(i => `<path d="M${88 + i * 21} 82 Q${92 + i * 19} 92 ${88 + i * 21} 104" fill="none" stroke="#2f6fd0" stroke-width="5"/>`).join("") +
+              `<path d="M112 80 Q120 66 128 80 Q120 86 112 80Z" fill="#3fbf5f" ${st(2)}/>` + eyePair([-1, 1].map(k => `<path d="M${120 + k * 30} 124 Q${120 + k * 20} 112 ${120 + k * 8} 124 Q${120 + k * 20} 132 ${120 + k * 30} 124 l${k * 8} -3" fill="#fff" ${st(3)}/><circle cx="${120 + k * 19}" cy="123" r="4.5" fill="${INK}"/><circle cx="${120 + k * 18}" cy="121.5" r="1.4" fill="#fff"/>`).join("")) +
+              `<path d="M116 136 L124 136 L120 141Z" fill="#c8572a"/>` + smileAt(144, 8) },
+        // the Ringmaster: a red coat, a round face, a curly moustache and a monocle
+        { d: egg(70, 60, 56), top: 70, eyeY: 110, mouthY: 136, w: 60, hw: 46, bw: 56, fruit: "#e2483c", neck: 158, nw: 24,
+          deco: () => `<circle cx="120" cy="116" r="40" fill="#f6d2b0" ${st(3)}/>` + [168, 184].map(y => `<circle cx="104" cy="${y}" r="3.5" fill="#ffd23f" ${st(2)}/><circle cx="136" cy="${y}" r="3.5" fill="#ffd23f" ${st(2)}/>`).join(""),
+          own: () => eyePair(bead(104, 108) + bead(136, 108)) + `<circle cx="136" cy="108" r="11" fill="#bfe6ff" fill-opacity=".3" stroke="#d9a93a" stroke-width="3.5"/><path d="M147 110 Q156 126 150 146" fill="none" stroke="#d9a93a" stroke-width="1.6"/>` +
+              `<path d="M120 126 C112 118 98 120 96 128 C92 132 86 128 88 122 C84 132 96 138 104 132 C110 130 116 130 120 128 C124 130 130 130 136 132 C144 138 156 132 152 122 C154 128 148 132 144 128 C142 120 128 118 120 126Z" fill="#5a3a24" ${st(2)}/>` + smileAt(138, 7) + cheeks(124, 30) },
+        // Glitch: a magenta pixel blob with square eyes and pixel teeth
+        { d: "M84 74 H156 V86 H168 V98 H180 V182 H168 V196 H156 V206 H84 V196 H72 V182 H60 V98 H72 V86 H84Z", top: 74, eyeY: 116, mouthY: 142, w: 60, hw: 36, bw: 48, fruit: "#ff4fdc", neck: 160, nw: 24,
+          back: () => `<path d="M80 74 V58 H92 V74 M148 74 V58 H160 V74" fill="#ff4fdc" ${st(3)}/>`,
+          deco: () => `<rect x="84" y="80" width="20" height="6" fill="#ffb3f0"/><rect x="66" y="104" width="6" height="18" fill="#ffb3f0"/><rect x="156" y="180" width="12" height="6" fill="#c42aa8"/><rect x="72" y="176" width="10" height="6" fill="#c42aa8"/>`,
+          own: () => eyePair(`<rect x="88" y="104" width="22" height="22" fill="#fff" ${st(3)}/><rect x="99" y="111" width="9" height="11" fill="${INK}"/><rect x="130" y="104" width="22" height="22" fill="#fff" ${st(3)}/><rect x="141" y="111" width="9" height="11" fill="${INK}"/>`) +
+              `<rect x="100" y="136" width="40" height="12" fill="${INK}"/><path d="M104 136 h6 v6 h-6Z M116 136 h6 v6 h-6Z M128 136 h6 v6 h-6Z" fill="#fff"/>` },
+        // Mega Unit X: a little grey robot, a visor with red eyes, a grille for a mouth, two antennae
+        { d: "M76 74 H164 Q174 74 174 84 V196 Q174 206 164 206 H76 Q66 206 66 196 V84 Q66 74 76 74Z", top: 74, eyeY: 110, mouthY: 140, w: 54, hw: 50, bw: 54, fruit: "#9aa3ad", neck: 158, nw: 24, legs: "#6f7882",
+          back: () => `<path d="M96 76 V54 M144 76 V58" ${st(4)}/><circle cx="96" cy="52" r="6" fill="#e5484d" ${st(3)} class="bz-glow"/><circle cx="144" cy="56" r="5" fill="#3fbf5f" ${st(3)}/>`,
+          deco: () => [[74, 82], [166, 82], [74, 198], [166, 198]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#5a6470"/>`).join("") + `<path d="M66 154 H174" stroke="#5a6470" stroke-width="2" opacity=".6"/>`,
+          own: () => `<rect x="80" y="96" width="80" height="30" rx="10" fill="#2b2233" ${st(3)}/>` + eyePair(`<rect x="92" y="104" width="20" height="12" rx="3" fill="#ff3b3b" class="bz-glow"/><rect x="128" y="104" width="20" height="12" rx="3" fill="#ff3b3b" class="bz-glow"/>`) +
+              `<rect x="100" y="134" width="40" height="14" rx="3" fill="#5a6470" ${st(2.5)}/><path d="M108 136 v10 M116 136 v10 M124 136 v10 M132 136 v10" stroke="${INK}" stroke-width="2"/>` },
+        // the Phantom Librarian: a mint ghost with round glasses and a little "oh" of a mouth
+        { d: "M120 60 C160 60 178 92 178 132 V194 Q170 206 160 198 Q150 190 140 200 Q130 208 120 200 Q110 208 100 200 Q90 190 80 198 Q70 206 62 194 V132 C62 92 80 60 120 60Z", top: 60, eyeY: 114, mouthY: 140, w: 58, hw: 46, bw: 58, fruit: "#bff2e4", neck: 156, nw: 22, legs: "#a5e3d2",
+          deco: () => `<path d="M80 100 Q84 80 100 74" fill="none" stroke="#fff" stroke-width="6" opacity=".7" stroke-linecap="round"/>`,
+          own: () => eyePair(bead(104, 114, 4.5, 6) + bead(136, 114, 4.5, 6)) + `<g fill="#fff" fill-opacity=".25" ${st(3)}><circle cx="104" cy="114" r="13"/><circle cx="136" cy="114" r="13"/></g><path d="M117 112 Q120 108 123 112" fill="none" ${st(3)}/>` +
+              `<ellipse cx="120" cy="140" rx="5" ry="6.5" fill="#3b6b60" ${st(2.5)}/>` + cheeks(130, 32) },
+        // Magma Wyrm: a dark little dragon, horns, bat wings, a glowing orange belly
+        { d: egg(72, 58, 56), top: 72, eyeY: 114, mouthY: 138, w: 58, hw: 44, bw: 56, fruit: "#6a3f34", neck: 158, nw: 22, legs: "#4e2d25",
+          back: () => [-1, 1].map(k => `<path d="M${120 + k * 50} 118 L${120 + k * 96} 84 L${120 + k * 90} 112 L${120 + k * 104} 118 L${120 + k * 86} 132 L${120 + k * 92} 150 L${120 + k * 54} 148Z" fill="#d9542a" ${st(3.5)}/>` +
+              `<path d="M${120 + k * 26} 84 C${120 + k * 30} 64 ${120 + k * 42} 54 ${120 + k * 50} 52 C${120 + k * 46} 62 ${120 + k * 42} 72 ${120 + k * 42} 90Z" fill="#f2e6c9" ${st(3)}/>`).join(""),
+          deco: () => `<ellipse cx="120" cy="170" rx="34" ry="32" fill="#ffb347"/>` + [150, 162, 174, 186].map(y => `<path d="M${120 - 30 + Math.abs(y - 168) * 0.6} ${y} H${150 - Math.abs(y - 168) * 0.6}" stroke="#e07a1f" stroke-width="2"/>`).join(""),
+          own: () => eyePair([-1, 1].map(k => `<circle cx="${120 + k * 20}" cy="114" r="10" fill="#ffd23f" ${st(3)}/><ellipse cx="${120 + k * 20}" cy="114" rx="2.6" ry="7" fill="${INK}"/>`).join("")) + `<circle cx="113" cy="128" r="1.8" fill="${INK}"/><circle cx="127" cy="128" r="1.8" fill="${INK}"/>` +
+              smileAt(136, 12) + `<path d="M110 140.5 l3 6 l3 -6Z M124 140.5 l3 6 l3 -6Z" fill="#fff" ${st(1.5)}/>` },
+        // the Void: a deep purple ball with one big eye and a ring of light round it, stars on its skin
+        { d: "M120 66 C164 66 186 100 186 138 C186 180 158 206 120 206 C82 206 54 180 54 138 C54 100 76 66 120 66Z", top: 66, eyeY: 118, mouthY: 152, w: 64, hw: 48, bw: 54, fruit: "#4a2f8a", neck: 166, nw: 22, legs: "#3a2270",
+          back: () => `<path d="M34 150 A88 18 -12 0 1 206 114" fill="none" stroke="#ff9f5a" stroke-width="7" opacity=".85"/>`,
+          deco: () => [[80, 100], [158, 96], [70, 150], [170, 156], [100, 80], [146, 186]].map(([x, y]) => `<path d="${star(x!, y!, 4, 1.6, 4)}" fill="#fff" opacity=".85"/>`).join(""),
+          own: () => eyePair(`<circle cx="120" cy="118" r="27" fill="#fff" ${st(3.5)}/><circle cx="120" cy="121" r="17" fill="#9b6bff"/><circle cx="120" cy="121" r="8" fill="#0b0218"/><circle cx="113" cy="112" r="5" fill="#fff"/>`) + smileAt(152, 7) +
+              `<path d="M206 114 A88 18 -12 0 1 34 150" fill="none" stroke="#ffc24a" stroke-width="7" stroke-linecap="round"/>` },
+        // the Cursed Angel: a pale plush with wide wings, a gold mask across violet eyes
+        { d: egg(72, 56, 54), top: 72, eyeY: 116, mouthY: 140, w: 56, hw: 44, bw: 54, fruit: "#f1eaff", neck: 158, nw: 22, legs: "#d8ccf2",
+          back: () => [-1, 1].map(k => `<path d="M${120 + k * 44} 120 C${120 + k * 70} 70 ${120 + k * 104} 70 ${120 + k * 108} 96 C${120 + k * 100} 104 ${120 + k * 106} 116 ${120 + k * 98} 124 C${120 + k * 92} 132 ${120 + k * 96} 144 ${120 + k * 84} 150 C${120 + k * 70} 154 ${120 + k * 56} 150 ${120 + k * 48} 146Z" fill="#fbf7ff" ${st(3.5)}/>` +
+              `<path d="M${120 + k * 60} 112 Q${120 + k * 80} 96 ${120 + k * 96} 100 M${120 + k * 58} 128 Q${120 + k * 76} 120 ${120 + k * 90} 124" fill="none" stroke="#c9b6ee" stroke-width="2.5"/>`).join(""),
+          deco: () => `<path d="M64 128 C60 84 82 72 120 72 C158 72 180 84 176 128 C168 102 146 92 120 92 C94 92 72 102 64 128Z" fill="#fff" stroke="#d6c8f2" stroke-width="2"/>`,
+          own: () => `<path d="M80 108 Q120 98 160 108 L156 126 Q140 132 128 124 Q120 120 112 124 Q100 132 84 126Z" fill="#e8c66a" ${st(3)}/>` + eyePair(`<circle cx="102" cy="116" r="5" fill="#7a3cff"/><circle cx="138" cy="116" r="5" fill="#7a3cff"/><circle cx="100.5" cy="114.5" r="1.6" fill="#fff"/><circle cx="136.5" cy="114.5" r="1.6" fill="#fff"/>`) +
+              smileAt(140, 8) + cheeks(136, 30, "#b48cff") },
+        // the Giant Squirrel: an orange squirrel, a huge fluffy tail, a cream muzzle and buck teeth
+        { d: egg(74, 58, 56), top: 74, eyeY: 114, mouthY: 136, w: 58, hw: 44, bw: 56, fruit: "#d8782a", neck: 158, nw: 22, legs: "#b85f1c",
+          back: () => `<path d="M76 190 C30 196 20 150 34 118 C44 92 30 70 50 58 C72 46 92 66 84 92 C78 112 70 128 84 150Z" fill="#c8681c" ${st(4)}/><path d="M48 80 C60 72 74 80 70 96 M40 120 C48 110 58 116 58 128" fill="none" stroke="#f6d7b0" stroke-width="3" stroke-linecap="round"/>` +
+              [-1, 1].map(k => `<path d="M${120 + k * 22} 84 L${120 + k * 38} 52 L${120 + k * 48} 88Z" fill="#c8681c" ${st(3.5)}/><path d="M${120 + k * 28} 80 L${120 + k * 37} 62 L${120 + k * 42} 82Z" fill="#ffb0a0"/>`).join(""),
+          deco: () => `<ellipse cx="120" cy="132" rx="26" ry="18" fill="#f6d7b0"/><ellipse cx="120" cy="180" rx="30" ry="22" fill="#f6d7b0"/>`,
+          own: () => eyePair(bead(100, 112, 6, 7.5) + bead(140, 112, 6, 7.5)) + `<path d="M115 124 L125 124 L120 130Z" fill="#5a2a1a" ${st(2)}/><path d="M120 130 V134 M110 134 Q120 140 130 134" fill="none" ${st(3)}/>` +
+              `<rect x="114" y="136" width="6" height="8" rx="1.5" fill="#fff" ${st(2)}/><rect x="120" y="136" width="6" height="8" rx="1.5" fill="#fff" ${st(2)}/>` + cheeks(128, 34) },
+        // the Sandworm: a tall ringed worm, a round mouth full of little teeth, two small eyes above it
+        { d: "M120 46 C150 46 166 62 166 92 V184 C166 200 148 206 120 206 C92 206 74 200 74 184 V92 C74 62 90 46 120 46Z", top: 46, eyeY: 64, mouthY: 104, w: 46, hw: 38, bw: 46, fruit: "#d9a05a", neck: 132, nw: 22, armY: 138, legs: "#b8803c",
+          deco: () => [120, 140, 160, 180].map(y => `<path d="M75 ${y} Q120 ${y + 10} 165 ${y}" fill="none" stroke="#a86a2c" stroke-width="2.5"/>`).join(""),
+          own: () => eyePair(bead(104, 64, 4, 5) + bead(136, 64, 4, 5)) + `<circle cx="120" cy="96" r="20" fill="#5a2418" ${st(3.5)}/>` +
+              Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2, x = 120 + Math.cos(a) * 17, y = 96 + Math.sin(a) * 17, x2 = 120 + Math.cos(a) * 9, y2 = 96 + Math.sin(a) * 9, p = 0.32;
+                  return `<path d="M${f1(x + Math.cos(a + Math.PI / 2) * 17 * p)} ${f1(y + Math.sin(a + Math.PI / 2) * 17 * p)} L${f1(x2)} ${f1(y2)} L${f1(x - Math.cos(a + Math.PI / 2) * 17 * p)} ${f1(y - Math.sin(a + Math.PI / 2) * 17 * p)}Z" fill="#fff4dc"/>`; }).join("") + cheeks(84, 30) },
+        // the Lava Beast: a charcoal rock with lava glowing through its cracks, horns and glowing eyes
+        { d: "M120 70 C152 68 176 86 178 116 C182 140 182 168 172 186 C162 202 144 206 120 206 C96 206 78 202 68 186 C58 168 58 140 62 116 C64 86 88 72 120 70Z", top: 70, eyeY: 114, mouthY: 140, w: 60, hw: 46, bw: 54, fruit: "#4a3f45", neck: 160, nw: 22, legs: "#3a3036",
+          back: () => [-1, 1].map(k => `<path d="M${120 + k * 32} 82 C${120 + k * 38} 60 ${120 + k * 56} 46 ${120 + k * 66} 46 C${120 + k * 60} 58 ${120 + k * 52} 72 ${120 + k * 52} 92Z" fill="#2e262a" ${st(3.5)}/><path d="M${120 + k * 66} 46 l${-k * 7} 6" stroke="#ff9f1c" stroke-width="3" stroke-linecap="round"/>`).join(""),
+          deco: () => `<g class="bz-glow">` + [`M70 120 L82 132 L76 146 L88 158`, `M170 126 L158 138 L166 150 L154 164`, `M96 178 L110 186 L104 198`, `M146 80 L140 92 L150 98`].map(d => `<path d="${d}" fill="none" stroke="#ff7a1f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#ffe066" stroke-width="1.6" stroke-linecap="round"/>`).join("") + `</g>`,
+          own: () => eyePair(`<g class="bz-glow">${pEye(102, 114, 10, "#ff9f1c")}${pEye(138, 114, 10, "#ff9f1c")}</g>`) + `<path d="M88 100 L110 106 M152 100 L130 106" ${st(4.5)}/><path d="M104 136 Q120 150 136 136Z" fill="#ff7a1f" ${st(3)}/><path d="M108 137 l3 5 l3 -5Z M126 137 l3 5 l3 -5Z" fill="#fff"/>` },
+        // Supercharged Glitch: a red pixel blob with lightning bolts for antennae, yellow eyes and a jagged grin
+        { d: "M80 76 H160 V88 H172 V100 H184 V176 H172 V190 H160 V206 H80 V190 H68 V176 H56 V100 H68 V88 H80Z", top: 76, eyeY: 116, mouthY: 142, w: 62, hw: 40, bw: 46, fruit: "#ff3a5a", neck: 160, nw: 24, legs: "#c41e3e",
+          back: () => `<g class="bz-glow">${bolt(94, 48)}${bolt(146, 48, -1)}</g>`,
+          deco: () => `<rect x="80" y="82" width="22" height="6" fill="#ff9aab"/><rect x="62" y="106" width="6" height="18" fill="#ff9aab"/><rect x="160" y="176" width="12" height="6" fill="#9a1030"/><path d="M150 96 L158 108 L152 116" fill="none" stroke="#f6ff3a" stroke-width="2"/>`,
+          own: () => eyePair(`<rect x="86" y="104" width="24" height="20" fill="#f6ff3a" ${st(3)}/><rect x="97" y="109" width="9" height="10" fill="${INK}"/><rect x="130" y="104" width="24" height="20" fill="#f6ff3a" ${st(3)}/><rect x="141" y="109" width="9" height="10" fill="${INK}"/>`) +
+              `<path d="M98 134 H142 V144 L136 150 L130 144 L124 150 L118 144 L112 150 L106 144 L100 150 L98 144Z" fill="${INK}"/><path d="M102 134 h6 v5 h-6Z M114 134 h6 v5 h-6Z M126 134 h6 v5 h-6Z" fill="#fff"/>` }
+    ];
+    // their names on the Body row, in the order above, and the boss whose defeat gives each one
+    const PLUSHES = ["Chompy", "Little Eraser", "Thistlebud", "Owlet", "Gummy Prince", "Krakie", "Yeti Cub", "Drizzle", "Gusty", "Sphinxie", "Ringo", "Pixel", "Unit Mini", "Specs", "Wyrmling", "Voidling", "Cherub", "Nutkin", "Wiggles", "Ember", "Zappy"];
+    const PLUSH_WORLDS = ["atlantis", "paper", "garden", "squirrel", "candy", "ocean", "snow", "rain", "sky", "desert", "carnival", "arcade", "robot", "library", "volcano", "space", "rift", "hollow", "dunes", "cave", "overdrive"];
+    PLUSH_WORLDS.forEach((w, i) => { GIFT[w]!.body = BODIES.length + i; });
+    BODIES.push(...PLUSHES);
+    SHAPES.push(...PLUSH_SHAPES);
+
+    // ---- the wardrobe (plushes only): shirts and trousers, filled across the body and clipped to its outline ----
+    // S.shirtY: where a shirt starts; S.neck and S.nw: the middle of the neckline and its half-width (collars sit there);
+    // S.waist: where trousers start; S.bib: the top of the overalls' bib
+    type Wear = { back?: (c: string, S: Shape) => string; front?: (c: string, S: Shape) => string; over?: (c: string, S: Shape) => string; sleeve?: "short" | "long"; sc?: (c: string) => string; cuff?: string };
+    const neckOf = (S: Shape) => ({ n: S.neck || S.mouthY + 22, w: S.nw || 22, y0: S.shirtY || (S.neck || S.mouthY + 22) - 4, wa: S.waist || 182 });
+    const fabric = (c: string, y: number) => `<path d="M0 ${y} Q120 ${y + 10} 240 ${y} V240 H0Z" fill="${c}" ${st(3.5)}/>`;
+    const collar = (c: string, n: number, w: number, spread = 1) => [-1, 1].map(k => `<path d="M120 ${n + 1} L${120 + k * (w + 4)} ${n - 9} L${120 + k * (w + 2 + 6 * spread)} ${n + 6} L${f1(120 + k * (10 + 8 * spread))} ${n + 18}Z" fill="${c}" ${st(3)}/>`).join("");
+    const buttons = (x: number, from: number, to: number, gap = 10, c = "#fff") => { let s = ""; for (let y = from; y <= to; y += gap) s += `<circle cx="${x}" cy="${y}" r="2.6" fill="${c}" ${st(1.8)}/>`; return s; };
+    const flower = (x: number, y: number, c: string) => [0, 1, 2, 3, 4].map(i => { const a = i * 1.2566 - 1.5708; return `<circle cx="${f1(x + Math.cos(a) * 5)}" cy="${f1(y + Math.sin(a) * 5)}" r="4.2" fill="${c}"/>`; }).join("") + `<circle cx="${x}" cy="${y}" r="2.6" fill="#ffd23f"/>`;
+    const SHIRT_ART: (Wear | null)[] = [
+        null,
+        // Collar Shirt: a polo, a collar round the neck and a short placket of buttons
+        { sleeve: "short", front: (c, S) => { const { y0 } = neckOf(S); return fabric(c, y0); },
+          over: (c, S) => { const { n, w } = neckOf(S); return `<rect x="115" y="${n + 4}" width="10" height="20" rx="2" fill="${shade(c, -0.12)}" ${st(2)}/>` + buttons(120, n + 10, n + 20, 9) + collar(c, n, w); } },
+        // Button-Up: buttons all the way down, a pocket, long sleeves with cuffs
+        { sleeve: "long", cuff: "#ffffff", front: (c, S) => { const { y0, n, w } = neckOf(S); return fabric(c, y0) + `<path d="M${120 + w + 4} ${n + 12} h14 v12 q-7 4 -14 0Z" fill="${shade(c, -0.08)}" ${st(2)}/>`; },
+          over: (c, S) => { const { n, w, wa } = neckOf(S); return `<path d="M120 ${n + 4} V${wa}" stroke="${shade(c, -0.25)}" stroke-width="2"/>` + buttons(120, n + 12, wa - 6, 11) + collar(c, n, w, 0.4); } },
+        // Hawaiian Shirt: flowers all over, a wide open collar
+        { sleeve: "short", front: (c, S) => { const { y0 } = neckOf(S); let s = fabric(c, y0); for (let y = y0 + 12, r = 0; y < 214; y += 20, r++) for (let x = 40 + (r % 2) * 18; x < 210; x += 36) s += flower(x, y, r % 2 ? "#ffffff" : "#ffd23f"); return s; },
+          over: (c, S) => { const { n, w } = neckOf(S); return collar(shade(c, 0.15), n, w + 4, 1.6); } },
+        // Striped Tee: a crew neck and stripes round it
+        { sleeve: "short", front: (c, S) => { const { y0 } = neckOf(S); let s = fabric(c, y0); for (let y = y0 + 10; y < 214; y += 12) s += `<path d="M0 ${y} Q120 ${y + 10} 240 ${y}" stroke="${shade(c, 0.75)}" stroke-width="5" fill="none"/>`; return s; },
+          over: (c, S) => { const { n, w } = neckOf(S); const d = `M${120 - w - 2} ${n - 4} Q120 ${n + 12} ${120 + w + 2} ${n - 4}`; return `<path d="${d}" fill="none" ${st(9)}/><path d="${d}" fill="none" stroke="${shade(c, -0.2)}" stroke-width="5" stroke-linecap="round"/>`; } },
+        // Hoodie: a hood up behind the head, a pocket at the front, drawstrings, long sleeves
+        { sleeve: "long", back: (c, S) => `<path d="M${120 - S.hw - 22} ${S.eyeY + 28} C${120 - S.hw - 28} ${S.top - 54} ${120 + S.hw + 28} ${S.top - 54} ${120 + S.hw + 22} ${S.eyeY + 28}Z" fill="${shade(c, -0.15)}" ${st(4)}/><path d="M${120 - S.hw - 12} ${S.eyeY + 20} C${120 - S.hw - 16} ${S.top - 38} ${120 + S.hw + 16} ${S.top - 38} ${120 + S.hw + 12} ${S.eyeY + 20}" fill="none" stroke="${shade(c, -0.35)}" stroke-width="2.5"/>`,
+          front: (c, S) => { const { y0, wa } = neckOf(S); return fabric(c, y0) + `<path d="M92 ${wa - 2} L98 ${wa - 26} H142 L148 ${wa - 2}Z" fill="${shade(c, -0.1)}" ${st(2.5)}/>`; },
+          over: (c, S) => { const { n } = neckOf(S); return [-1, 1].map(k => `<path d="M${120 + k * 9} ${n} q${k * 2} 10 0 ${20}" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="${120 + k * 9 - 2}" y="${n + 20}" width="4" height="6" rx="1" fill="${INK}"/>`).join("") + `<path d="M${120 - 22} ${n - 3} Q120 ${n + 8} ${120 + 22} ${n - 3}" fill="none" stroke="${shade(c, -0.3)}" stroke-width="4" stroke-linecap="round"/>`; } },
+        // Sweater Vest: a white shirt underneath, a V-neck vest with diamonds over it
+        { sleeve: "short", sc: () => "#f4f1ea", front: (c, S) => { const { y0, n, w, wa } = neckOf(S); let s = fabric("#f4f1ea", y0) + `<path d="M0 ${y0 + 6} H${120 - w - 6} L120 ${Math.min(n + 26, wa - 4)} L${120 + w + 6} ${y0 + 6} H240 V240 H0Z" fill="${c}" ${st(3)}/>`;
+              for (let y = y0 + 16, r = 0; y < 210; y += 16, r++) for (let x = 48 + (r % 2) * 12; x < 200; x += 24) s += `<path d="M${x} ${y - 7} L${x + 6} ${y} L${x} ${y + 7} L${x - 6} ${y}Z" fill="${shade(c, 0.3)}"/>`; return s; },
+          over: (_c, S) => { const { n, w } = neckOf(S); return collar("#f4f1ea", n, w, 0.6); } },
+        // Varsity Jacket: cream sleeves, a striped collar and hem, snaps, a big letter on the chest
+        { sleeve: "long", sc: () => "#f4f1ea", cuff: "#2b2233", front: (c, S) => { const { y0, n, w, wa } = neckOf(S); const x = 120 - w - 12;
+              return fabric(c, y0) + `<path d="M0 ${wa - 12} H240" stroke="#f4f1ea" stroke-width="5"/><path d="M0 ${wa - 6} H240" stroke="${INK}" stroke-width="2"/>` + `<circle cx="${x}" cy="${n + 14}" r="9" fill="#f4f1ea" ${st(2.5)}/><path d="M${x + 4} ${n + 9} Q${x - 5} ${n + 7} ${x - 3} ${n + 13} Q${x + 5} ${n + 15} ${x + 3} ${n + 19} Q${x - 2} ${n + 22} ${x - 5} ${n + 18}" fill="none" stroke="${c}" stroke-width="2.8" stroke-linecap="round"/>`; },
+          over: (c, S) => { const { n, w, wa } = neckOf(S); const d = `M${120 - w - 2} ${n - 4} Q120 ${n + 12} ${120 + w + 2} ${n - 4}`; return `<path d="${d}" fill="none" ${st(10)}/><path d="${d}" fill="none" stroke="#f4f1ea" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2"/>` + buttons(120, n + 14, wa - 16, 11, "#d9d4c8"); } },
+        // Tuxedo: a jacket with satin lapels over a white shirt front, a bow tie
+        { sleeve: "long", cuff: "#ffffff", front: (c, S) => { const { y0, n, w, wa } = neckOf(S); return fabric(c, y0) + `<path d="M${120 - w} ${n - 4} L120 ${wa} L${120 + w} ${n - 4}Z" fill="#fbfaf6" ${st(2.5)}/>` +
+              [-1, 1].map(k => `<path d="M${120 + k * w} ${n - 4} L${120 + k * 6} ${wa - 4} L${120 + k * (w + 14)} ${n + 20}Z" fill="${shade(c, 0.18)}" ${st(2.5)}/>`).join(""); },
+          over: (_c, S) => { const { n, wa } = neckOf(S); return buttons(120, n + 16, wa - 10, 10, INK) + `<path d="M120 ${n + 4} L106 ${n - 3} V${n + 11}Z M120 ${n + 4} L134 ${n - 3} V${n + 11}Z" fill="${INK}"/><circle cx="120" cy="${n + 4}" r="3.5" fill="${INK}"/>`; } }
+    ];
+    // trousers: the part over the body (front), the legs (legs: over the hero's legs), and the length of the legs
+    type Pants = { front: (c: string, S: Shape) => string; legs: (c: string) => string; over?: (c: string, S: Shape) => string };
+    const legPair = (c: string, end: number, extra = (_x: number) => "") => [88, 126].map(x => `<path d="M${x} 190 H${x + 26} V${end - 3} Q${x + 26} ${end} ${x + 23} ${end} H${x + 3} Q${x} ${end} ${x} ${end - 3}Z" fill="${c}" ${st(3.5)}/>${extra(x)}`).join("");
+    const belt = (wa: number, c: string, buckle = "#d9b44a") => `<rect x="0" y="${wa}" width="240" height="7" fill="${c}" ${st(2.5)}/><rect x="114" y="${wa - 1}" width="12" height="9" rx="1.5" fill="none" stroke="${buckle}" stroke-width="2.5"/>`;
+    const lower = (c: string, wa: number) => `<path d="M0 ${wa} H240 V240 H0Z" fill="${c}" ${st(3.5)}/>`;
+    const PANT_ART: (Pants | null)[] = [
+        null,
+        // Khakis: a brown belt, front pockets, a crease down each leg
+        { front: (c, S) => { const { wa } = neckOf(S); return lower(c, wa) + `<path d="M84 ${wa + 6} q6 10 0 18 M156 ${wa + 6} q-6 10 0 18" fill="none" stroke="${shade(c, -0.3)}" stroke-width="2"/>` + belt(wa, "#7a4a2a"); },
+          legs: c => legPair(c, 212, x => `<path d="M${x + 13} 194 V209" stroke="${shade(c, -0.25)}" stroke-width="1.8"/>`) },
+        // Overalls: a bib with a pocket, straps up over the shoulders, brass buttons, rolled cuffs
+        { front: (c, S) => { const { n, w, y0, wa } = neckOf(S); const bt = S.bib || n + 6, bw = w + 6, dk = shade(c, -0.25);
+              return lower(c, wa) + `<path d="M${120 - bw} ${bt} H${120 + bw} V${wa + 2} H${120 - bw}Z" fill="${c}" ${st(3)}/><path d="M${120 - 12} ${bt + 10} H${120 + 12} V${bt + 22} Q120 ${bt + 26} ${120 - 12} ${bt + 22}Z" fill="${dk}" ${st(2)}/>` +
+                  [-1, 1].map(k => `<path d="M${120 + k * (bw - 4)} ${bt + 4} L${120 + k * (bw + 2)} ${y0 - 14}" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M${120 + k * (bw - 4)} ${bt + 4} L${120 + k * (bw + 2)} ${y0 - 14}" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`).join("") +
+                  `<path d="M0 ${wa + 2} H240" stroke="${dk}" stroke-width="2" stroke-dasharray="4 3"/>`; },
+          over: (_c, S) => { const { n, w } = neckOf(S); const bt = S.bib || n + 6; return [-1, 1].map(k => `<circle cx="${120 + k * (w + 2)}" cy="${bt + 5}" r="3.6" fill="#f2c56b" ${st(2)}/>`).join(""); },
+          legs: c => legPair(c, 212, x => `<rect x="${x}" y="203" width="26" height="7" fill="${shade(c, 0.35)}" ${st(2)}/>`) },
+        // Jeans: belt loops, orange stitching, pockets, a cuff
+        { front: (c, S) => { const { wa } = neckOf(S); return lower(c, wa) + `<path d="M0 ${wa + 7} H240" stroke="#f0a040" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M84 ${wa + 6} q8 10 0 20 M156 ${wa + 6} q-8 10 0 20" fill="none" stroke="#f0a040" stroke-width="1.6"/><path d="M120 ${wa + 6} V206" stroke="${shade(c, -0.3)}" stroke-width="2"/>` +
+              [96, 112, 128, 144].map(x => `<rect x="${x - 2}" y="${wa - 1}" width="4" height="8" fill="${c}" ${st(1.5)}/>`).join(""); },
+          legs: c => legPair(c, 212, x => `<path d="M${x + 4} 196 V206 M${x + 22} 196 V206" stroke="#f0a040" stroke-width="1.4" stroke-dasharray="3 3"/><path d="M${x} 205 H${x + 26}" stroke="${shade(c, 0.3)}" stroke-width="3"/>`) },
+        // Cargo Shorts: short legs with big pockets, a canvas belt
+        { front: (c, S) => { const { wa } = neckOf(S); return lower(c, wa) + belt(wa, "#3a3a3a", "#c9ccd2"); },
+          legs: c => legPair(c, 204, x => `<rect x="${x + 5}" y="192" width="16" height="9" rx="2" fill="${shade(c, -0.1)}" ${st(2)}/>`) },
+        // Sweatpants: a drawstring, a stripe down each side, gathered cuffs
+        { front: (c, S) => { const { wa } = neckOf(S); return lower(c, wa) + `<path d="M0 ${wa + 5} H240" stroke="${shade(c, -0.2)}" stroke-width="6"/><path d="M116 ${wa + 5} q-4 10 -8 14 M124 ${wa + 5} q4 10 8 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`; },
+          legs: c => legPair(c, 212, x => `<path d="M${x + 2} 192 V204" stroke="#fff" stroke-width="3"/><rect x="${x}" y="205" width="26" height="6" rx="3" fill="${shade(c, -0.2)}" ${st(2)}/>`) },
+        // Swim Trunks: short, with white waves, a drawstring
+        { front: (c, S) => { const { wa } = neckOf(S); let s = lower(c, wa); for (let y = wa + 10; y < 214; y += 9) s += `<path d="M0 ${y} q8 -5 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke="#fff" stroke-width="2" opacity=".85"/>`;
+              return s + `<path d="M116 ${wa + 3} q-3 8 -6 12 M124 ${wa + 3} q3 8 6 12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`; },
+          legs: c => legPair(c, 203, x => `<path d="M${x + 2} 198 q6 -4 11 0 t11 0" fill="none" stroke="#fff" stroke-width="2"/>`) },
+        // Suit Pants: a black belt, pressed creases
+        { front: (c, S) => { const { wa } = neckOf(S); return lower(c, wa) + belt(wa, "#1c181f", "#c9ccd2"); },
+          legs: c => legPair(c, 213, x => `<path d="M${x + 13} 193 V211" stroke="${shade(c, 0.3)}" stroke-width="1.6"/>`) }
+    ];
+    // a point along a quadratic curve (for sleeves along an arm)
+    const qAt = (p: number[][], t: number) => [0, 1].map(j => (1 - t) * (1 - t) * p[0]![j]! + 2 * t * (1 - t) * p[1]![j]! + t * t * p[2]![j]!);
+    const qPart = (p: number[][], t: number) => { const m = [0, 1].map(j => p[0]![j]! + (p[1]![j]! - p[0]![j]!) * t), e = qAt(p, t); return `M${f1(p[0]![0]!)} ${f1(p[0]![1]!)} Q${f1(m[0]!)} ${f1(m[1]!)} ${f1(e[0]!)} ${f1(e[1]!)}`; };
+    const armPath = (S: Shape, side: number) => { const ay = S.armY || S.eyeY + 38; return side < 0 ? [[120 - S.w + 6, ay], [120 - S.w - 18, ay + 14], [120 - S.w - 18, ay + 34]] : [[120 + S.w - 6, ay], [120 + S.w + 22, ay + 2], [206, 128]]; };
+    // a sleeve along one arm, and Chompy's fin stripes
+    function sleeve(l: Look, S: Shape, side: number) {
+        let s = "";
+        const p = armPath(S, side), sh = SHIRT_ART[l.shirt];
+        if (sh && sh.sleeve) {
+            const c = sh.sc ? sh.sc(l.shirtColor) : l.shirtColor, t = sh.sleeve === "long" ? 0.8 : 0.5, d = qPart(p, t), d2 = qPart(p, t - 0.08), cuff = sh.cuff || shade(c, -0.18);
+            s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="24" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${cuff}" stroke-width="17" stroke-linecap="round"/><path d="${d2}" fill="none" stroke="${c}" stroke-width="17" stroke-linecap="round"/>`;
+        }
+        if (S.fin) { const [x, y] = side < 0 ? qAt(p, 0.92) : [206, 128]; s += `<path d="M${f1(x! - 6)} ${f1(y! - 3)} h12 M${f1(x! - 6)} ${f1(y! + 3)} h12" stroke="${S.fin}" stroke-width="2.6" stroke-linecap="round"/>`; }
+        return s;
+    }
+    // the wardrobe's layers: behind the body (a hood), the legs, across the body (clipped to it), and over the face's edge
+    function wearBack(l: Look, S: Shape) { const sh = SHIRT_ART[l.shirt]; return sh && sh.back ? sh.back(l.shirtColor, S) : ""; }
+    function wearLegs(l: Look) { const pa = PANT_ART[l.pants]; return pa ? pa.legs(l.pantsColor) : ""; }
+    function wearFront(l: Look, S: Shape, id: string) {
+        const sh = SHIRT_ART[l.shirt], pa = PANT_ART[l.pants];
+        if (!sh && !pa) return "";
+        return `<defs><clipPath id="${id}"><path d="${S.d}"/></clipPath></defs><g clip-path="url(#${id})">${sh && sh.front ? sh.front(l.shirtColor, S) : ""}${pa ? pa.front(l.pantsColor, S) : ""}</g><path d="${S.d}" fill="none" ${st(4.5)}/>`;
+    }
+    function wearOver(l: Look, S: Shape) { const sh = SHIRT_ART[l.shirt], pa = PANT_ART[l.pants]; return (pa && pa.over ? pa.over(l.pantsColor, S) : "") + (sh && sh.over ? sh.over(l.shirtColor, S) : ""); }
 
     function eyes(kind: number, y: number) {
         const g = 24;
@@ -559,22 +820,25 @@ export const hero = (() => {
     function inner(look?: unknown, { still = false }: HeroOptions = {}) {
         const l = fix(look), S = SHAPES[l.body]!, id = "hero" + ++counter, u = (k: string) => id + k;
         const bc = S.fruit || l.color, lt = shade(bc, 0.42), dk = shade(bc, -0.28);
+        const ay = S.armY || S.eyeY + 38;
         const A = (cls: string) => (still ? "" : cls);
         return `<defs><linearGradient id="${u("b")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lt}"/><stop offset="1" stop-color="${bc}"/></linearGradient></defs>
         <g class="${A("bz-float")}"><ellipse cx="120" cy="224" rx="62" ry="9" fill="#000" opacity=".2"/>
         ${outfitBack(l.outfit, l.outfitColor, S)}
-        <rect x="90" y="190" width="22" height="26" rx="10" fill="${dk}" ${st(4)}/><rect x="128" y="190" width="22" height="26" rx="10" fill="${dk}" ${st(4)}/>
-        <ellipse cx="99" cy="216" rx="18" ry="9" fill="${INK}"/><ellipse cx="141" cy="216" rx="18" ry="9" fill="${INK}"/>
-        <g class="${A("bz-sway")}" style="transform-origin:${120 - S.w + 4}px ${S.eyeY + 40}px"><path d="M${120 - S.w + 6} ${S.eyeY + 38} Q${120 - S.w - 18} ${S.eyeY + 52} ${120 - S.w - 18} ${S.eyeY + 72}" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/><path d="M${120 - S.w + 6} ${S.eyeY + 38} Q${120 - S.w - 18} ${S.eyeY + 52} ${120 - S.w - 18} ${S.eyeY + 72}" fill="none" stroke="${bc}" stroke-width="12" stroke-linecap="round"/></g>
+        ${S.own ? wearBack(l, S) : ""}${S.back ? S.back() : ""}
+        <rect x="90" y="190" width="22" height="26" rx="10" fill="${S.legs || dk}" ${st(4)}/><rect x="128" y="190" width="22" height="26" rx="10" fill="${S.legs || dk}" ${st(4)}/>
+        ${S.legs ? `<ellipse cx="99" cy="216" rx="18" ry="9" fill="${shade(S.legs, -0.1)}" ${st(3.5)}/><ellipse cx="141" cy="216" rx="18" ry="9" fill="${shade(S.legs, -0.1)}" ${st(3.5)}/>` : `<ellipse cx="99" cy="216" rx="18" ry="9" fill="${INK}"/><ellipse cx="141" cy="216" rx="18" ry="9" fill="${INK}"/>`}${S.own ? wearLegs(l) : ""}
+        <g class="${A("bz-sway")}" style="transform-origin:${120 - S.w + 4}px ${ay + 2}px"><path d="M${120 - S.w + 6} ${ay} Q${120 - S.w - 18} ${ay + 14} ${120 - S.w - 18} ${ay + 34}" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/><path d="M${120 - S.w + 6} ${ay} Q${120 - S.w - 18} ${ay + 14} ${120 - S.w - 18} ${ay + 34}" fill="none" stroke="${bc}" stroke-width="12" stroke-linecap="round"/>${S.own ? sleeve(l, S, -1) : ""}</g>
         <path d="${S.d}" fill="url(#${u("b")})" ${st(4.5)}/>${S.deco ? S.deco() : ""}
         <ellipse cx="120" cy="${S.mouthY + 34}" rx="${S.w * 0.5}" ry="20" fill="#fff" opacity=".22"/>
         <ellipse cx="${120 - S.w * 0.55}" cy="${S.eyeY - 24}" rx="9" ry="14" fill="#fff" opacity=".45" transform="rotate(-24 ${120 - S.w * 0.55} ${S.eyeY - 24})"/>
+        ${S.own ? wearFront(l, S, u("w")) + S.own() + wearOver(l, S) : ""}
         ${outfitFront(l.outfit === 2 ? 2 : l.outfit, l.outfitColor, S)}
-        ${eyes(l.eyes, S.eyeY)}${mouth(l.mouth, S.mouthY)}${face(l.face, S)}
+        ${S.own ? "" : eyes(l.eyes, S.eyeY) + mouth(l.mouth, S.mouthY) + face(l.face, S)}
         ${top(l.top, S.top, l.topColor, S)}
-        <g class="${A("bz-sway")}" style="transform-origin:${120 + S.w - 4}px ${S.eyeY + 40}px;animation-delay:-1.2s">${item(l.item)}
-            <path d="M${120 + S.w - 6} ${S.eyeY + 38} Q${120 + S.w + 22} ${S.eyeY + 40} ${206} 128" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/><path d="M${120 + S.w - 6} ${S.eyeY + 38} Q${120 + S.w + 22} ${S.eyeY + 40} ${206} 128" fill="none" stroke="${bc}" stroke-width="12" stroke-linecap="round"/>
-            <circle cx="206" cy="128" r="12" fill="${bc}" ${st(4)}/></g>
+        <g class="${A("bz-sway")}" style="transform-origin:${120 + S.w - 4}px ${ay + 2}px;animation-delay:-1.2s">${item(l.item)}
+            <path d="M${120 + S.w - 6} ${ay} Q${120 + S.w + 22} ${ay + 2} ${206} 128" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/><path d="M${120 + S.w - 6} ${ay} Q${120 + S.w + 22} ${ay + 2} ${206} 128" fill="none" stroke="${bc}" stroke-width="12" stroke-linecap="round"/>
+            <circle cx="206" cy="128" r="12" fill="${bc}" ${st(4)}/>${S.own ? sleeve(l, S, 1) : ""}</g>
         </g>`;
     }
     const svg = (look?: unknown, cls = "", opts?: HeroOptions) => `<svg class="hero-art ${cls}" viewBox="0 0 240 240" aria-hidden="true">${inner(look, opts)}</svg>`;
@@ -600,7 +864,8 @@ export const hero = (() => {
             const preview = U.el("div", { class: "hm-preview" }), nameShow = U.el("b", { class: "hm-name" });
             const rows = U.el("div", { class: "hm-rows" });
             const draw = () => { preview.innerHTML = svg(cur, "hm-art"); nameShow.textContent = cur.name; drawRows(); };
-            const set = (k: keyof Look, v: string | number) => { cur = fix({ ...cur, [k]: v }); Sound.play("select"); draw(); };
+            // (a new shirt or pair of trousers comes in its usual colour)
+            const set = (k: keyof Look, v: string | number) => { cur = fix({ ...cur, [k]: v, ...(k === "shirt" && v ? { shirtColor: SHIRT_HUES[v as number] } : k === "pants" && v ? { pantsColor: PANT_HUES[v as number] } : {}) }); Sound.play("select"); draw(); };
             const stepper = (label: string, key: PartKey, list: string[]) => {
                 const val = U.el("span", { class: "hm-val", text: list[cur[key]] });
                 return U.el("div", { class: "hm-row" }, U.el("small", { text: label }),
@@ -611,9 +876,9 @@ export const hero = (() => {
             };
             // the next part along that isn't locked (bosses not beaten yet keep theirs)
             const step = (key: PartKey, list: string[], d: number) => { const lock = lockOf(key); let v = cur[key]; for (let i = 0; i < list.length; i++) { v = (v + d + list.length) % list.length; if (!lock || !lock.has(v)) return v; } return cur[key]; };
-            // (a secret world's 3 gifts aren't counted until that world is open: no spoilers)
+            // (a secret world's 4 gifts aren't counted until that world is open: no spoilers)
             const hiddenSecrets = !beaten ? 0 : ["rift", "hollow", "atlantis", "dunes", "cave", "overdrive"].filter(w => !beaten.includes(w) && !(typeof Campaign !== "undefined" && Campaign.secretOpen(w))).length;
-            const left = L.top.size + L.outfit.size + L.item.size - hiddenSecrets * 3;
+            const left = L.top.size + L.outfit.size + L.item.size + L.body.size - hiddenSecrets * 4;
             const swatches = (label: string, key: ColourKey, list: string[]) => U.el("div", { class: "hm-row" }, U.el("small", { text: label }),
                 U.el("div", { class: "hm-swatches" }, ...list.map((c: string) => U.el("button", { type: "button", class: "hm-swatch" + (cur[key] === c ? " on" : ""), style: { background: c }, "aria-label": `${label} ${c}`, onclick: () => set(key, c) }))));
             const nameIn = U.el("input", { type: "text", class: "hm-input", maxlength: "12", value: cur.name, "aria-label": "Name", autocomplete: "off", spellcheck: "false" }) as HTMLInputElement;
@@ -621,17 +886,20 @@ export const hero = (() => {
             nameIn.addEventListener("keydown", e => e.stopPropagation());
             function drawRows() {
                 rows.innerHTML = "";
+                const plush = !!SHAPES[cur.body]!.own;
                 rows.append(
                     U.el("div", { class: "hm-row" }, U.el("small", { text: "Name" }), nameIn),
                     SHAPES[cur.body]!.fruit ? "" : swatches("Colour", "color", COLORS),
                     U.el("div", { class: "hm-grid" },
-                        stepper("Body", "body", BODIES), stepper("Eyes", "eyes", EYES),
-                        stepper("Mouth", "mouth", MOUTHS), stepper("Face", "face", FACES),
+                        stepper("Body", "body", BODIES), ...(plush ? [stepper("Shirt", "shirt", SHIRTS), stepper("Pants", "pants", PANTS)]
+                            : [stepper("Eyes", "eyes", EYES), stepper("Mouth", "mouth", MOUTHS), stepper("Face", "face", FACES)]),
                         stepper("Hair and Hats", "top", TOPS), stepper("Outfit", "outfit", OUTFITS),
                         stepper("Holding", "item", ITEMS)),
                     cur.top ? swatches("Hat Colour", "topColor", ACCENTS) : "",
                     cur.outfit ? swatches("Outfit Colour", "outfitColor", ACCENTS) : "",
-                    beaten && left ? U.el("p", { class: "hm-locked", text: `🎁 ${left} more parts to win: every boss you beat gives your hero a hat, an outfit and something to hold, and the Weekly Quests give more.` }) : "");
+                    plush && cur.shirt ? swatches("Shirt Colour", "shirtColor", CLOTH) : "",
+                    plush && cur.pants ? swatches("Pants Colour", "pantsColor", CLOTH) : "",
+                    beaten && left ? U.el("p", { class: "hm-locked", text: `🎁 ${left} more parts to win: every boss you beat gives your hero a hat, an outfit, something to hold and a plush to be, and the Weekly Quests give more.` }) : "");
             }
             const close = (value: Look | null) => { removeEventListener("keydown", onKey, true); U.dialog.close(modal); modal.classList.remove("in"); setTimeout(() => modal.remove(), 250); done(value); };
             const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !first && U.dialog.top(modal)) { e.preventDefault(); close(null); } };
