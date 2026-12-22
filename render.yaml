@@ -129,6 +129,18 @@ services:
       - path: /preview.png
         name: Cache-Control
         value: no-cache
+      - path: /favicon.ico
+        name: Cache-Control
+        value: no-cache
+      - path: /robots.txt
+        name: Cache-Control
+        value: no-cache
+      - path: /sitemap.xml
+        name: Cache-Control
+        value: no-cache
+      - path: /icons/*
+        name: Cache-Control
+        value: no-cache
       - path: /third-party-licences.txt
         name: Cache-Control
         value: no-cache
