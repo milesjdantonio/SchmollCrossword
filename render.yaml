@@ -141,6 +141,9 @@ services:
       - path: /icons/*
         name: Cache-Control
         value: no-cache
+      - path: /img/*
+        name: Cache-Control
+        value: no-cache
       - path: /third-party-licences.txt
         name: Cache-Control
         value: no-cache
