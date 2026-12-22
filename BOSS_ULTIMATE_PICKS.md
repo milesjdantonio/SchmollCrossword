@@ -29,14 +29,14 @@ Letters lost on the 6x6 test board: ignored / fought perfectly. Videos are in `s
 
 | Ultimate | Commit | Lost | Video |
 |---|---|---|---|
-| Core Meltdown (Lava Beast) | | 100% / 33% | |
-| Nut Meteor Shower (Giant Squirrel) | | 100% / 36% | |
-| The Pharaoh's Curse (Sphinx) | | 96% / 42% | |
-| Factory Overload (Mega Unit X) | | 100% / 34% | |
-| The Last Chapter (Phantom Librarian) | | 100% / 35% | |
-| Fleet of the Deep (Poseidon) | | 100% / 39% | |
-| The Sandworm Ride (Sandworm) | | 100% / 40% | |
-| The Greatest Show (Ringmaster) | | 100% / 46% | |
-| Total System Crash (Glitch) | | 100% / 39% | |
-| Kernel Panic (Supercharged Glitch) | | 100% / 39% | |
-| The Unwritten Book (Cursed Angel): 3 minutes of six other bosses' pages | | about 45% with a perfect counter | |
+| Core Meltdown (Lava Beast) | 7fe5341b | 100% / 33% | `new-ultimates.mp4` at 0:00 |
+| Nut Meteor Shower (Giant Squirrel) | f4fb2848, 0174652e | 100% / 36% | `new-ultimates.mp4` at 0:53 |
+| The Pharaoh's Curse (Sphinx) | f4fb2848 | 96% / 42% | `new-ultimates.mp4` at 1:46 |
+| Factory Overload (Mega Unit X) | f4fb2848 | 100% / 34% | `new-ultimates.mp4` at 2:40 |
+| The Last Chapter (Phantom Librarian) | 970c3e78 | 100% / 35% | `new-ultimates.mp4` at 3:33 |
+| Fleet of the Deep (Poseidon) | 970c3e78 | 100% / 39% | `new-ultimates.mp4` at 4:26 |
+| The Sandworm Ride (Sandworm) | 095378b5 | 100% / 40% | `new-ultimates.mp4` at 5:20 |
+| The Greatest Show (Ringmaster) | 095378b5 | 100% / 46% | `new-ultimates.mp4` at 6:13 |
+| Total System Crash (Glitch) | 0ccd74e7 | 100% / 39% | `new-ultimates.mp4` at 7:07 |
+| Kernel Panic (Supercharged Glitch) | 0ccd74e7 | 100% / 39% | `new-ultimates.mp4` at 8:00 |
+| The Unwritten Book (Cursed Angel): 3 minutes of six other bosses' pages | 693a3fc7 | about 45% with a perfect counter | `new-ultimates.mp4` at 8:49 |
