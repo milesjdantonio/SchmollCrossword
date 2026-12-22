@@ -1,7 +1,7 @@
 // "The Boss Is Using the Page": which bosses have an ultimate, and when a fight can have one. This is the only part
 // of the ultimates in the main script; the rest (entry.ts) is fetched for a fight that can use it.
 
-export type Kind = "avalanche" | "meltdown" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
+export type Kind = "avalanche" | "factory" | "curse" | "nutstorm" | "meltdown" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
   "belt" | "eruption" | "magma" | "armada" | "solar" | "fortress" | "tempest" | "iceage" | "stampede" | "deep" | "swallow" | "cavein" | "fork";
 
 export interface Entry {
@@ -34,10 +34,9 @@ export const ULTIMATES: Record<string, Entry> = {
   sky: { kind: "fortress", name: "Sky Fortress", icon: "🛩️", ready: true, seconds: 28, ink: "#1d3b4a", glow: "#8fd8ff",
     tells: "A giant airship slides over your board. Its four cannons mark squares and shell them, leaving craters you can't type in, and its drones strafe your rows with red lasers. Click a cannon's breech twice to jam it (a finished word jams the next to fire) and a drone once to shoot it down. Then the main gun charges for a 5 by 5 blast: click its crystal five times to crack it, though a thin beam still gets through.",
     lines: ["Ports open.", "Every gun on the board.", "Hold your fire? Never."] },
-  desert: { kind: "sandglass", name: "Sandglass", icon: "⏳", ready: true, seconds: 18, ink: "#6b4410", glow: "#ffcf6b",
-    tells: "Hieroglyphs cover every letter you haven't solved, and a sandglass drains: when it empties a row goes under the sand. Each finished word flips it.",
-    scene: { wash: "linear-gradient(0deg, rgba(231,189,106,.95), rgba(210,159,69,.65) 60%, transparent)", bits: ["⏳", "🏺", "𓂀"], from: "bottom", cue: "low" },
-    lines: ["Time is sand.", "The glyphs hide it all.", "Flip it, or sink."] },
+  desert: { kind: "curse", name: "The Pharaoh's Curse", icon: "⏳", ready: true, seconds: 29, ink: "#6b4410", glow: "#ffcf4a",
+    tells: "A sarcophagus rises. Mummy hands reach for squares and wrap them shut: click a hand before it closes. Scarab swarms eat letters: two clicks squash one. Then a sun disk fires three beams down a whole row and column: each ankh seal you break (three clicks) takes the bite out of one beam. A finished word cracks a seal.",
+    lines: ["Time is sand.", "My tomb wakes.", "Join the dust."] },
   carnival: { kind: "bigtop", name: "Hall of Mirrors", icon: "🪞", ready: true, seconds: 20, ink: "#7a1f3d", glow: "#ff8fb0",
     tells: "The quarters of your board trade places every five seconds. Each word you finish sends one home for good.",
     scene: { wash: "linear-gradient(180deg, rgba(122,31,61,.92), rgba(255,143,176,.6))", bits: ["🎪", "🎈", "🎭"], from: "top", cue: "bell" },
@@ -50,10 +49,9 @@ export const ULTIMATES: Record<string, Entry> = {
     tells: "Every key fills a noise meter; full, a shriek blows your unfinished letters off. A ghostly hand takes a finished word every 4 seconds for the boss. A new word slaps it away once.",
     scene: { wash: "linear-gradient(180deg, rgba(20,8,30,.94), rgba(63,39,80,.7))", bits: ["📚", "🕯️", "📜"], from: "top", cue: "low" },
     lines: ["Silence in the library.", "Every word is overdue.", "Return them. Now."] },
-  robot: { kind: "belt", name: "Assembly Line", icon: "⚙️", ready: true, seconds: 15, ink: "#26303a", glow: "#ffb02e",
-    tells: "The rows of your board ride a conveyor, and Auto-Correct turns every fifth right letter wrong. A finished word jams the belt.",
-    scene: { wash: "linear-gradient(0deg, rgba(38,48,58,.95), rgba(255,176,46,.5))", bits: ["⚙️", "🔩", "⚡"], from: "bottom", cue: "rush" },
-    lines: ["LINE ENGAGED.", "ALL ROWS MOVE.", "NO UNIT STOPS."] },
+  robot: { kind: "factory", name: "Factory Overload", icon: "⚙️", ready: true, seconds: 28, ink: "#26303a", glow: "#ffb02e",
+    tells: "Alarms. Steel presses stamp 3 by 3 blocks: click a press's power cable twice and it only dents the middle. The rows ride a conveyor, and welding arms burn letters out unless you click them away. Last, a press as wide as your board comes down: throw the main breaker three times and it only takes one row. A finished word cuts the next cable.",
+    lines: ["OVERLOAD PROTOCOL.", "ALL PRESSES LIVE.", "NO UNIT STOPS."] },
   volcano: { kind: "armada", name: "Dragon Armada", icon: "🐉", ready: true, seconds: 30, ink: "#5a1505", glow: "#ff7a2b",
     tells: "Dragons dive on your board breathing fire, a pair at a time. Click a dragon three times to cool it, or finish a word. Then the Elder breathes into the middle: click it four times to make it flinch.",
     lines: ["The sky is theirs.", "Every wing, every flame.", "Nothing stays unburnt."] },
@@ -64,10 +62,9 @@ export const ULTIMATES: Record<string, Entry> = {
     tells: "Short versions of three other pages in a row, then Judgment: four rows are struck one after another. A finished word turns a strike aside.",
     scene: { wash: "radial-gradient(ellipse at 50% 0%, rgba(255,240,180,.95), rgba(90,58,6,.6) 70%)", bits: ["✦", "🪶", "🌟"], from: "top", cue: "bell" },
     lines: ["Behold.", "Three pages. One verdict.", "Judgment comes."] },
-  hollow: { kind: "stampede", name: "Stampede", icon: "🐿️", ready: true, seconds: 15, ink: "#4a2a10", glow: "#e0a25c",
-    tells: "Squirrels run across your board, kicking letters off and carrying some away. One that passes your cursor carries it off (on a touch screen it takes every letter it kicks); any click scares it. Click a squirrel to get its letters back.",
-    scene: { wash: "linear-gradient(0deg, rgba(74,42,16,.95), rgba(224,162,92,.45))", bits: ["🌰", "🍂", "🕳️"], from: "bottom", cue: "low" },
-    lines: ["Here they come.", "Mind your letters.", "Nuts, nuts, nuts."] },
+  hollow: { kind: "nutstorm", name: "Nut Meteor Shower", icon: "🐿️", ready: true, seconds: 26, ink: "#4a2a10", glow: "#e0a25c",
+    tells: "Squirrels load two catapults and sling acorns, pinecones and walnuts that burst over 3 by 3 blocks: click a nut in the air to knock it apart, so only a shell fragment lands. Then a walnut far too big drops over 5 by 5: click it five times to crack it down to 3 by 3. A finished word knocks apart the next nut.",
+    lines: ["Here they come.", "Load the catapults.", "Nuts, nuts, nuts."] },
   atlantis: { kind: "deep", name: "The Deep", icon: "🔱", ready: true, seconds: 20, ink: "#083a4e", glow: "#4fe3d0",
     tells: "The air runs out unless you keep solving: every right letter and finished word brings it back. If it runs out the boss writes eight letters.",
     scene: { wash: "linear-gradient(0deg, rgba(8,58,78,.95), rgba(79,227,208,.45))", bits: ["🫧", "🔱", "🐚"], from: "bottom", cue: "bell" },

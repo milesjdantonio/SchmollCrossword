@@ -78,3 +78,181 @@ export function meltdown(setup: Setup): Effect {
     },
   }, () => ({ level, valves, fists, golems, core: { from: MELT.core, fire: MELT.erupt, vented } }));
 }
+
+// ---- The Giant Squirrel: Nut Meteor Shower. Catapults sling nuts that burst over blocks of squares; the last is huge ----
+export const NUTS = { seconds: 26, first: 4, gap: 1.85, fly: 2.3, count: 8, giant: 19.6, land: 23.6 };
+export interface NutShow extends Show {
+  nuts: { id: string; kind: number; side: 0 | 1; r: number; c: number; from: number; land: number; cracked: boolean; giant: boolean }[];
+}
+export function nutstorm(setup: Setup): Effect {
+  const f = field(setup), size = f.size, end = NUTS.seconds - 0.1;
+  const nuts: NutShow["nuts"] = [];
+  function sling(id: string, from: number, land: number, giant: boolean) {
+    f.later(from, () => {
+      // an ordinary nut bursts over 3 by 3; the giant walnut over 5 by 5
+      const span = giant ? Math.min(5, size) : Math.min(3, size), [r0, c0] = f.heaviest(span, span);
+      const nut = { id, kind: nuts.length % 3, side: (nuts.length % 2) as 0 | 1, r: r0, c: c0, from, land, cracked: false, giant };
+      nuts.push(nut);
+      f.target(id, giant ? 5 : 1, () => { nut.cracked = true; });
+      f.later(land, () => {
+        f.off(id);
+        const inner = Math.min(3, size), off = Math.floor((span - inner) / 2);
+        // knocked apart in the air, only a shell fragment comes down; the giant cracks down to a smaller nut
+        const hit = !nut.cracked ? f.block(r0, c0, span, span) : giant ? f.block(r0 + off, c0 + off, inner, inner) : [[r0 + 1, c0 + 1] as Square];
+        f.take(hit);
+        f.mark(hit, "shell", 6, true, end);
+      });
+    });
+  }
+  for (let i = 0; i < f.many(NUTS.count); i++) sling("n" + i, NUTS.first + i * NUTS.gap, NUTS.first + i * NUTS.gap + NUTS.fly, false);
+  sling("giant", NUTS.giant, NUTS.land, true);
+
+  return f.effect({
+    seconds: NUTS.seconds, say: "Load the catapults!", why: "That square is full of shell.",
+    chip: t => (t < NUTS.first ? "\u{1F43F}\uFE0F The Catapults Creak" : t < NUTS.giant ? "\u{1F43F}\uFE0F Knock the Nuts Down" : t < NUTS.land ? "\u{1F43F}\uFE0F Crack the Giant Walnut" : "\u{1F43F}\uFE0F The Smoke Clears"),
+    // a finished word knocks apart the nut that's about to land (the giant takes one crack)
+    word() {
+      const nut = nuts.find(n => !n.cracked && f.t < n.land);
+      if (!nut) return;
+      f.click(nut.id);
+      if (!nut.giant) nut.cracked = true;
+    },
+  }, () => ({ nuts }));
+}
+
+// ---- The Sphinx: the Pharaoh's Curse. Mummy hands wrap squares, scarabs steal, and a sun disk fires crosses of light ----
+export const CURSE = {
+  seconds: 29,
+  hands: [3.6, 5.4, 7.2, 9, 10.8, 12.6, 14.4], grip: 2,
+  scarabs: [6, 10.5, 15, 19], crawl: 2.4,
+  beams: [18, 21.5, 25], charge: 2,
+  seals: 5,
+};
+export interface CurseShow extends Show {
+  hands: { id: string; r: number; c: number; from: number; shut: number; slapped: boolean }[];
+  scarabs: { id: string; r: number; c: number; side: 0 | 1; from: number; land: number; squashed: boolean }[];
+  beams: { r: number; c: number; from: number; fire: number; sealed: boolean }[];
+  seals: number;
+}
+export function curse(setup: Setup): Effect {
+  const f = field(setup), size = f.size, end = CURSE.seconds - 0.1;
+  const hands: CurseShow["hands"] = [], scarabs: CurseShow["scarabs"] = [], beams: CurseShow["beams"] = [];
+  let broken = 0;
+  const wrapped = new Set<string>();
+
+  CURSE.hands.slice(0, f.many(CURSE.hands.length)).forEach((from, i) => f.later(from, () => {
+    const at = f.pick(f.all().filter(([r, c]) => !f.host.locked(r, c) && !wrapped.has(r + "," + c)));
+    if (!at) return;
+    const hand = { id: "h" + i, r: at[0], c: at[1], from, shut: from + CURSE.grip, slapped: false };
+    hands.push(hand);
+    f.target(hand.id, 1, () => { hand.slapped = true; });
+    f.later(hand.shut, () => {
+      f.off(hand.id);
+      if (hand.slapped) return;
+      wrapped.add(at[0] + "," + at[1]);
+      f.mark([at], "wrap", 99, true, end);
+    });
+  }));
+  CURSE.scarabs.slice(0, f.many(CURSE.scarabs.length)).forEach((from, i) => f.later(from, () => {
+    const at = f.pick(f.prey());
+    if (!at) return;
+    const bug = { id: "s" + i, r: at[0], c: at[1], side: (i % 2) as 0 | 1, from, land: from + CURSE.crawl, squashed: false };
+    scarabs.push(bug);
+    f.target(bug.id, 2, () => { bug.squashed = true; });
+    f.later(bug.land, () => {
+      f.off(bug.id);
+      // squashed, the swarm still nibbles the one it was after; left alone it takes its neighbour too
+      const hit: Square[] = [at];
+      if (!bug.squashed) { const next = f.around(at[0], at[1], 1).find(([r, c]) => (r !== at[0] || c !== at[1]) && f.loose(r, c)); if (next) hit.push(next); }
+      f.take(hit);
+    });
+  }));
+  // three seals on the sarcophagus: each one broken takes the bite out of a beam
+  f.later(4.5, () => { for (let i = 0; i < 3; i++) f.target("ankh" + i, CURSE.seals - 2, () => { broken++; }); });
+  CURSE.beams.slice(0, f.many(CURSE.beams.length)).forEach((fire, i) => f.later(fire - CURSE.charge, () => {
+    // the row and the column with the most letters
+    const count = (cells: Square[]) => cells.filter(([r, c]) => f.loose(r, c)).length + f.random() * 0.5;
+    const best = (line: (n: number) => Square[]) => [...Array(size).keys()].map(n => ({ n, v: count(line(n)) })).sort((a, b) => b.v - a.v)[0]!.n;
+    const beam = { r: best(f.row), c: best(f.column), from: fire - CURSE.charge, fire, sealed: false };
+    beams.push(beam);
+    f.later(fire, () => {
+      beam.sealed = i < broken;
+      // sealed, only a flicker reaches the crossing
+      const hit = beam.sealed ? f.block(beam.r, Math.max(0, Math.min(size - 3, beam.c - 1)), 1, 3) : [...f.row(beam.r), ...f.column(beam.c)];
+      f.take(hit);
+      f.mark(hit, "glass", 6, true, end);
+    });
+  }));
+
+  return f.effect({
+    seconds: CURSE.seconds, say: "You will join the sand.", why: "That square is cursed.",
+    chip: t => (t < 4.5 ? "\u23F3 The Sand Runs" : t < CURSE.beams[0]! - CURSE.charge ? "\u23F3 Break the Ankh Seals" : t < CURSE.beams[2]! ? "\u23F3 The Sun Disk Fires" : "\u23F3 The Sand Pours Out"),
+    // a finished word cracks a seal
+    word() { const id = [0, 1, 2].map(i => "ankh" + i).find(x => f.target_(x)?.on); if (id) f.click(id); },
+  }, () => ({ hands, scarabs, beams, seals: broken }));
+}
+
+// ---- Mega Unit X: Factory Overload. Presses stamp blocks, the rows ride a belt, welders burn, then the great press ----
+export const FACTORY = {
+  seconds: 28,
+  presses: [5.4, 8.2, 11, 13.8, 16.6, 19.4], warn: 1.9,
+  welds: [7, 11.8, 15.4, 18.2], spark: 1.6,
+  belt: { from: 8, to: 16, every: 2 },
+  great: 24.4, lower: 3.4,
+};
+export interface FactoryShow extends Show {
+  presses: { id: string; r: number; c: number; from: number; land: number; cut: boolean }[];
+  welds: { id: string; r: number; c: number; side: 0 | 1; from: number; burn: number; stopped: boolean }[];
+  great: { from: number; land: number; halted: boolean; row: number };
+}
+export function factory(setup: Setup): Effect {
+  const f = field(setup), size = f.size, end = FACTORY.seconds - 0.1;
+  const presses: FactoryShow["presses"] = [], welds: FactoryShow["welds"] = [];
+  const great = { from: FACTORY.great - FACTORY.lower, land: FACTORY.great, halted: false, row: Math.floor(size / 2) };
+  FACTORY.presses.slice(0, f.many(FACTORY.presses.length)).forEach((land, i) => f.later(land - FACTORY.warn, () => {
+    const span = Math.min(3, size), [r, c] = f.heaviest(span, span);
+    const press = { id: "p" + i, r, c, from: land - FACTORY.warn, land, cut: false };
+    presses.push(press);
+    f.target(press.id, 2, () => { press.cut = true; });
+    f.later(land, () => {
+      f.off(press.id);
+      // with its cable cut it only drops, and dents the middle
+      const hit: Square[] = press.cut ? [[r + 1, c + 1]] : f.block(r, c, span, span);
+      f.take(hit);
+      f.mark(hit, "dent", 6, true, end);
+    });
+  }));
+  FACTORY.welds.slice(0, f.many(FACTORY.welds.length)).forEach((from, i) => f.later(from, () => {
+    const at = f.pick(f.prey());
+    if (!at) return;
+    const weld = { id: "w" + i, r: at[0], c: at[1], side: (i % 2) as 0 | 1, from, burn: from + FACTORY.spark, stopped: false };
+    welds.push(weld);
+    f.target(weld.id, 1, () => { weld.stopped = true; });
+    f.later(weld.burn, () => { f.off(weld.id); if (!weld.stopped) { f.take([at]); f.mark([at], "weld", 7, true, end); } });
+  }));
+  f.later(great.from, () => {
+    f.target("breaker", 3, () => { great.halted = true; });
+    const count = (r: number) => f.row(r).filter(([a, b]) => f.loose(a, b)).length + f.random() * 0.5;
+    great.row = [...Array(size).keys()].map(r => ({ r, v: count(r) })).sort((a, b) => b.v - a.v)[0]!.r;
+  });
+  f.later(great.land, () => {
+    f.off("breaker");
+    const hit = great.halted ? f.row(great.row) : f.all();
+    f.take(hit);
+    f.mark(hit, "dent", 6, true, end);
+  });
+
+  const effect = f.effect({
+    seconds: FACTORY.seconds, say: "OVERLOAD PROTOCOL.", why: "That square is crushed.",
+    chip: t => (t < 3.5 ? "\u2699\uFE0F Alarms" : t < great.from ? "\u2699\uFE0F Cut the Cables" : t < great.land ? "\u2699\uFE0F Throw the Breaker" : "\u2699\uFE0F Powering Down"),
+    // a finished word cuts the cable of the press that's coming
+    word() { const p = presses.find(x => !x.cut && f.t < x.land); if (p) { p.cut = true; f.off(p.id); } },
+  }, () => ({ presses, welds, great }));
+  // the rows ride the belt for a while
+  effect.shifts = () => {
+    const { from, to, every } = FACTORY.belt;
+    const steps = f.t < from || f.t > to ? 0 : Math.floor((f.t - from) / every) + 1;
+    return [...Array(size).keys()].map(r => (steps * (r % 2 ? 1 : size - 1)) % size);
+  };
+  return effect;
+}

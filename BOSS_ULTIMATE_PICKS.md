@@ -30,3 +30,6 @@ Letters lost on the 6x6 test board: ignored / fought perfectly. Videos are in `s
 | Ultimate | Commit | Lost | Video |
 |---|---|---|---|
 | Core Meltdown (Lava Beast) | | 100% / 33% | |
+| Nut Meteor Shower (Giant Squirrel) | | 100% / 36% | |
+| The Pharaoh's Curse (Sphinx) | | 96% / 42% | |
+| Factory Overload (Mega Unit X) | | 100% / 34% | |

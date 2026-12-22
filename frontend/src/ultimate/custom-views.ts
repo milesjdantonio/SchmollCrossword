@@ -6,6 +6,9 @@ import { createFortressView, FORTRESS_CSS } from "./fortress-view";
 import type { Host } from "./host";
 import { createIceView, ICE_CSS } from "./ice-view";
 import type { Kind } from "./list";
+import { createFactoryView, FACTORY_CSS } from "./factory-view";
+import { createCurseView, CURSE_CSS } from "./curse-view";
+import { createNutsView, NUTS_CSS } from "./nuts-view";
 import { createMeltView, MELT_CSS } from "./melt-view";
 import { createSolarView, SOLAR_CSS } from "./solar-view";
 import { createStormView, STORM_CSS } from "./storm-view";
@@ -26,4 +29,7 @@ export const CUSTOM_VIEWS: Partial<Record<Kind, { make: Make; css: string }>> = 
   tempest: { make: createStormView, css: STORM_CSS },
   iceage: { make: createIceView, css: ICE_CSS },
   meltdown: { make: createMeltView, css: MELT_CSS },
+  nutstorm: { make: createNutsView, css: NUTS_CSS },
+  curse: { make: createCurseView, css: CURSE_CSS },
+  factory: { make: createFactoryView, css: FACTORY_CSS },
 };
