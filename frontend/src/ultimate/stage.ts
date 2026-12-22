@@ -120,7 +120,8 @@ export function createStage(screen: StageScreen, entry: Entry, cell: (r: number,
 
   return {
     /** The effect has landed: the screen takes on its weather. */
-    start() {
+    /** bits: false when the effect draws its own weather (a page full of extra moving pieces costs frames). */
+    start(bits = true) {
       this.stop();
       const still = screen.still();
       root = el("div", "ult-stage" + (still ? " still" : ""));
@@ -133,7 +134,7 @@ export function createStage(screen: StageScreen, entry: Entry, cell: (r: number,
         root.append(g);
       }
       root.append(el("div", "ult-edge"));
-      fill(still);
+      if (bits) fill(still);
       document.body.append(root);
       if (!still && look.flicker) flickerTimer = setTimeout(flicker, 900);
     },

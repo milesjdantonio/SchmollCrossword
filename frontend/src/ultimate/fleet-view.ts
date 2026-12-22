@@ -1,11 +1,12 @@
-// What the Fleet of the Deep looks like: the sea coming up over the board, seals porpoising along rows, jellyfish
-// drifting onto squares, whales breaching, orcas charging down columns, and a blue whale bigger than the board.
+// What the Fleet of the Deep looks like: the sea coming up over the board, seals swimming off with your letters,
+// jellyfish with lightning between them, whales breaching, orcas surging along rows, and a blue whale bringing the tide.
 import type { Make } from "./custom-views";
-import type { FleetShow } from "./effects-new";
+import { FLEET, type FleetShow, sealAt } from "./effects-new";
 import { clamp, ease, hash, INK, type Kit, kitView, lerp, markCss, TAU } from "./kit";
 
 export const FLEET_CSS = markCss("brine", "background:radial-gradient(circle at 30% 34%,rgba(220,255,255,.75) 0 9%,transparent 11%),radial-gradient(circle at 68% 62%,rgba(220,255,255,.6) 0 13%,transparent 15%),linear-gradient(180deg,rgba(60,190,210,.82),rgba(8,70,110,.92));box-shadow:inset 0 0 9px 2px rgba(150,240,255,.8)")
-  + markCss("sting", "background:linear-gradient(120deg,transparent 40%,rgba(255,240,255,.95) 45% 48%,transparent 52%),linear-gradient(55deg,transparent 52%,rgba(255,190,240,.9) 57% 60%,transparent 64%),radial-gradient(ellipse,rgba(214,90,190,.8),rgba(110,30,120,.9));box-shadow:inset 0 0 9px 2px rgba(255,150,230,.9)");
+  + markCss("zap", "background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 2 6 13h5l-3 9 10-12h-5z' fill='%23fff8b0' stroke='%231b1626' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E\") center/78% no-repeat,radial-gradient(ellipse,rgba(120,210,255,.9),rgba(70,30,150,.94));box-shadow:inset 0 0 9px 3px rgba(190,240,255,.95)")
+  + markCss("wash", "background:repeating-linear-gradient(170deg,rgba(120,230,240,.34) 0 5px,rgba(230,255,255,.5) 6px 7px,transparent 8px 12px);box-shadow:inset 0 0 0 2px rgba(90,210,230,.9)");
 
 const AQUA = "#4fe3d0";
 
@@ -90,6 +91,33 @@ function trident(k: Kit<FleetShow>, x: number, y: number, s: number, lit: number
   for (const dx of [-0.3, 0, 0.3]) k.shape([[x + dx * s, y - s * (dx ? 0.78 : 0.88)], [x + dx * s - s * 0.1, y - s * (dx ? 0.52 : 0.6)], [x + dx * s + s * 0.1, y - s * (dx ? 0.52 : 0.6)]], gold, INK, 2);
 }
 
+// a jagged bolt from one place to another: a soft wide light under a thin white core
+function bolt(k: Kit<FleetShow>, x0: number, y0: number, x1: number, y1: number, seed: number, strength: number) {
+  const c = k.board.cell, len = Math.hypot(x1 - x0, y1 - y0) || 1, n = Math.max(4, Math.round(len / (c * 0.28))), pts: [number, number][] = [];
+  for (let i = 0; i <= n; i++) {
+    const u = i / n, off = i === 0 || i === n ? 0 : (hash(seed + i, seed * 3 + 1) - 0.5) * c * 0.62;
+    pts.push([lerp(x0, x1, u) - ((y1 - y0) / len) * off, lerp(y0, y1, u) + ((x1 - x0) / len) * off]);
+  }
+  k.line(pts, `rgba(120,200,255,${0.35 * strength})`, c * 0.3);
+  k.line(pts, `rgba(150,225,255,${0.95 * strength})`, c * 0.11);
+  k.line(pts, `rgba(255,255,255,${strength})`, c * 0.045);
+  // forks
+  for (let i = 2; i < pts.length - 1; i += 3) {
+    const [x, y] = pts[i]!;
+    k.line([[x, y], [x + (hash(seed, i) - 0.5) * c, y + (hash(i, seed) - 0.5) * c], [x + (hash(seed, i + 9) - 0.5) * c * 1.5, y + (hash(i + 9, seed) - 0.5) * c * 1.5]], `rgba(170,230,255,${0.7 * strength})`, c * 0.035);
+  }
+}
+
+/** A letter something has made off with. */
+function tile(k: Kit<FleetShow>, x: number, y: number, s: number, letter: string, tilt: number) {
+  const { ctx } = k;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
+  k.shape([[-s / 2, -s / 2], [s / 2, -s / 2], [s / 2, s / 2], [-s / 2, s / 2]], "#fbf6e8", INK, 2.6);
+  ctx.fillStyle = INK; ctx.font = `800 ${Math.round(s * 0.66)}px system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(letter, 0, s * 0.04);
+  ctx.restore();
+}
+
 export const createFleetView: Make = kitView<FleetShow>("fleet", AQUA, k => {
   const { ctx, board: b, t, state: s } = k, c = b.cell, floor = b.top + b.side, mid = b.left + b.side / 2;
   const up = ease(clamp(t / 4)), drain = ease(clamp((t - s.blue.land - 0.8) / 2.2));
@@ -115,28 +143,69 @@ export const createFleetView: Make = kitView<FleetShow>("fleet", AQUA, k => {
   }
 
   for (const sl of s.seals) {
-    const u = (t - sl.from) / (sl.land - sl.from);
-    if (u < 0 || u > 1.5) continue;
-    const y0 = k.cy(sl.r), face = sl.side ? -1 : 1, start = sl.side ? b.left + b.side + c * 2 : b.left - c * 2, stop = sl.side ? b.left - c * 2 : b.left + b.side + c * 2;
+    if (t < sl.from || t > sl.land + 0.5) continue;
+    const y0 = k.cy(sl.r), face = sl.side ? -1 : 1, x = k.cx(sealAt(sl, t, s.size)), u = (t - sl.from) / FLEET.swim;
     if (k.once("seal:" + sl.id)) k.tone(380, 620, 0.25, "square", 0, 0.05);
-    if (sl.shooed) { if (k.once("shoo:" + sl.id)) { splash(k, lerp(start, stop, u), y0, 0.9); k.tone(700, 240, 0.3, "triangle", 0, 0.1); } continue; }
-    const x = lerp(start, stop, u), y = y0 - Math.abs(Math.sin(u * Math.PI * 4)) * c * 0.6;
+    for (const [i, h] of sl.held.entries()) {
+      if (k.once(`steal:${sl.id}:${i}`)) { splash(k, k.cx(h.c), y0, 0.5); k.tone(520, 900, 0.14, "triangle", 0, 0.08); }
+    }
+    if (sl.shooed) {
+      // the ones it drops fly back to where they came from
+      const v = clamp((t - sl.shooed) / 0.55);
+      if (k.once("shoo:" + sl.id)) { splash(k, x, y0, 0.9); k.tone(700, 240, 0.3, "triangle", 0, 0.1); }
+      if (v < 1) for (const h of sl.held.slice(1)) tile(k, lerp(k.cx(sealAt(sl, sl.shooed, s.size)) + face * c * 0.6, k.cx(h.c), ease(v)), y0 - Math.sin(v * Math.PI) * c * 1.1, c * 0.6, h.letter, v * TAU);
+      const flee = x + face * (t - sl.shooed) * c * 4;
+      if (v < 1) { ctx.save(); ctx.globalAlpha = 1 - v; seal(k, flee, y0 - v * c * 0.6, c * 1.05, face, -0.5); ctx.restore(); }
+      if (sl.held[0] && v < 1) tile(k, flee + face * c * 0.7, y0 - c * 0.5 - v * c * 0.6, c * 0.5, sl.held[0].letter, 0.2);
+      continue;
+    }
+    const y = y0 - Math.abs(Math.sin(u * Math.PI * 4)) * c * 0.45;
     const rising = Math.cos(u * Math.PI * 4) * Math.sign(Math.sin(u * Math.PI * 4));
-    seal(k, x, y, c * 1.05, face, -rising * 0.5);
-    if (Math.abs(Math.sin(u * Math.PI * 4)) < 0.2 && k.once(`hop:${sl.id}:${Math.round(u * 4)}`)) splash(k, x, y0, 0.45);
-    if (u < 1) k.hit(sl.id, x, y, c * 1.2, "Shoo the seal");
+    seal(k, x, y, c * 1.15, face, -rising * 0.4);
+    sl.held.forEach((h, i) => {
+      // taken letters ride on its nose, one on the next
+      const v = clamp((t - h.at) / 0.3), tx = x + face * c * 0.72 + Math.sin(t * 9 + i) * c * 0.05 * (i + 1), ty = y - c * (0.45 + i * 0.5);
+      tile(k, lerp(k.cx(h.c), tx, ease(v)), lerp(y0, ty, ease(v)) - Math.sin(v * Math.PI) * c * 0.5, c * 0.54, h.letter, Math.sin(t * 6 + i * 2) * 0.18);
+    });
+    if (Math.abs(Math.sin(u * Math.PI * 4)) < 0.2 && k.once(`hop:${sl.id}:${Math.round(u * 4)}`)) splash(k, x, y0, 0.4);
+    k.hit(sl.id, x, y, c * 1.25, "Shoo the seal");
   }
 
+  // jellyfish: they drift down, charge, and throw lightning to each other
   for (const j of s.jellies) {
-    const u = clamp((t - j.from) / (j.land - j.from)), age = t - j.land, tx = k.cx(j.c), ty = k.cy(j.r);
-    if (t < j.from || age > 0.5) continue;
-    if (j.popped) { if (k.once("pop:" + j.id)) { k.puff(tx, lerp(level, ty, u), 14, "255,170,230", c * 2.5, c * 0.1, "drop", 0.6, c * 3); k.tone(900, 1500, 0.1, "sine", 0, 0.08); } continue; }
-    const x = tx + Math.sin(t * 2 + j.r + j.c) * c * 0.6 * (1 - u), y = lerp(Math.max(c * 0.5, level - c), ty, ease(u));
-    ctx.save(); ctx.globalAlpha = clamp(1 - age * 2);
-    jelly(k, x, y, c * 0.88, t * 6 + j.c);
+    if (t < j.from || t > j.land + 0.9) continue;
+    const u = clamp((t - j.from) / FLEET.settle), tx = k.cx(j.c), ty = k.cy(j.r), age = t - j.land;
+    if (j.popped) { if (k.once("pop:" + j.id)) { k.puff(tx, lerp(level, ty, u), 16, "255,170,230", c * 2.5, c * 0.1, "drop", 0.6, c * 3); k.tone(900, 1500, 0.1, "sine", 0, 0.08); } continue; }
+    const x = tx + Math.sin(t * 2 + j.r + j.c) * c * 0.5 * (1 - u), y = lerp(Math.max(c * 0.5, level - c), ty, ease(u));
+    const charge = clamp((t - j.from - FLEET.settle) / (FLEET.charge - FLEET.settle));
+    ctx.save(); ctx.globalAlpha = clamp(1 - (age - 0.4) * 2);
+    k.glow(x, y, c * (0.8 + charge * 0.7), "120,210,255", 0.25 + charge * 0.6);
+    jelly(k, x, y, c * 0.95, t * 6 + j.c);
+    // sparks gathering round it
+    if (charge > 0 && age < 0) for (let i = 0; i < 3; i++) {
+      const a = hash(Math.floor(t * 14) + i, j.c + j.r) * TAU, rad = c * (0.48 + charge * 0.16);
+      bolt(k, x + Math.cos(a) * c * 0.3, y + Math.sin(a) * c * 0.3, x + Math.cos(a) * rad, y + Math.sin(a) * rad, Math.floor(t * 18) + i * 7 + j.r, charge * 0.8);
+    }
     ctx.restore();
-    if (age < 0) k.hit(j.id, x, y, c, "Pop the jellyfish");
-    else if (k.once("sting:" + j.id)) { k.puff(tx, ty, 10, "255,220,255", c * 3, c * 0.1, "spark", 0.4); k.tone(1800, 300, 0.2, "sawtooth", 0, 0.04); }
+    if (age < 0) k.hit(j.id, x, y, c * 1.05, "Pop the jellyfish");
+  }
+  for (const [i, arc] of s.arcs.entries()) {
+    const age = t - arc.at;
+    if (age > 4) continue;
+    const x0 = k.cx(arc.a[1]), y0 = k.cy(arc.a[0]), x1 = k.cx(arc.b[1]), y1 = k.cy(arc.b[0]);
+    if (k.once("zap:" + arc.at)) { k.shake(9, 450); k.flash(0.5); k.tone(2400, 140, 0.5, "sawtooth", 0, 0.09); k.tone(1800, 90, 0.7, "square", 0.08, 0.06); }
+    if (age < 1.1) {
+      const fade = clamp((1.1 - age) / 0.4);
+      for (let n = 0; n < 2; n++) bolt(k, x0, y0, x1, y1, Math.floor(t * 22) * 5 + i * 31 + n * 97, fade * (n ? 0.6 : 1));
+      if (!k.still && Math.random() < k.dt * 30) { const [r, col] = arc.cells[Math.floor(Math.random() * arc.cells.length)] ?? arc.a; k.puff(k.cx(col), k.cy(r), 4, "180,235,255", c * 4, c * 0.08, "spark", 0.35); }
+    } else {
+      // the squares it fried keep crackling
+      for (const [r, col] of arc.cells) {
+        const n = Math.floor(t * 9) + r * 17 + col * 5;
+        if (hash(n, r) < 0.55) continue;
+        bolt(k, k.cx(col) + (hash(n, 1) - 0.5) * c * 0.8, k.cy(r) + (hash(n, 2) - 0.5) * c * 0.8, k.cx(col) + (hash(n, 3) - 0.5) * c * 0.8, k.cy(r) + (hash(n, 4) - 0.5) * c * 0.8, n, clamp((4 - age) / 2) * 0.8);
+      }
+    }
   }
 
   for (const w of s.whales) {
@@ -163,22 +232,31 @@ export const createFleetView: Make = kitView<FleetShow>("fleet", AQUA, k => {
   }
 
   for (const o of s.orcas) {
-    const u = (t - o.from) / (o.land - o.from), age = t - o.land;
-    if (u < 0 || age > 0.8) continue;
-    const x = k.cx(o.c), top = b.top - c * 1.2;
+    const age = t - o.land;
+    if (t < o.from || age > 0.9) continue;
+    const y = k.cy(o.r), dir = o.side ? -1 : 1, edge = o.side ? b.left + b.side : b.left, start = edge - dir * c * 1.6;
     if (k.once("orca:" + o.id)) k.tone(1100, 500, 0.5, "sine", 0, 0.08);
-    if (o.turned) { if (k.once("turn:" + o.id)) { splash(k, x, top + c, 1); k.tone(420, 900, 0.4, "sine", 0, 0.09); } continue; }
-    if (age < 0) {
-      ctx.fillStyle = `rgba(4,40,70,${0.14 + 0.22 * u})`; ctx.fillRect(x - c / 2, b.top, c, b.side);
-      for (let i = 0; i < 3; i++) { const y = b.top + ((t * 2.2 + i / 3) % 1) * b.side; k.line([[x - c * 0.28, y - c * 0.2], [x, y + c * 0.08], [x + c * 0.28, y - c * 0.2]], `rgba(200,250,255,${0.85 * u})`, 3); }
-      const y = top + Math.sin(t * 8) * c * 0.08;
-      orca(k, x, y, c * 2.1, Math.PI / 2 + Math.sin(t * 6) * 0.08);
-      k.hit(o.id, x, y, c * 1.25, "Turn the orca");
+    if (o.turned) {
+      if (k.once("turn:" + o.id)) { splash(k, start, y, 1); k.tone(420, 900, 0.4, "sine", 0, 0.09); }
+    } else if (age < -0.25) {
+      // it lines up at the end of the row, and the row shows where it will go
+      const u = clamp((t - o.from) / (FLEET.surge - 0.25));
+      ctx.fillStyle = `rgba(20,130,170,${0.12 + 0.2 * u})`; ctx.fillRect(b.left, y - c / 2, b.side, c);
+      for (let i = 0; i < 4; i++) { const x = b.left + ((((t * 1.6 + i / 4) % 1) + 1) % 1) * b.side, at = dir > 0 ? x : b.left + b.side - (x - b.left); k.line([[at - dir * c * 0.2, y - c * 0.28], [at + dir * c * 0.08, y], [at - dir * c * 0.2, y + c * 0.28]], `rgba(200,250,255,${0.85 * u})`, 3.4); }
+      const x = start - dir * (1 - ease(u)) * c * 3;
+      orca(k, x, y + Math.sin(t * 8) * c * 0.08, c * 2.2, dir > 0 ? 0 : Math.PI);
+      if (!k.still && Math.random() < k.dt * 20) k.puff(x - dir * c, y, 2, "210,250,255", c * 2, c * 0.1, "drop", 0.5, c * 4);
+      k.hit(o.id, x, y, c * 1.35, "Turn the orca");
     } else {
-      const y = lerp(top, floor + c * 2.4, ease(clamp(age / 0.6)));
-      ctx.save(); ctx.globalAlpha = clamp((0.8 - age) / 0.2); orca(k, x, y, c * 2.4, Math.PI / 2); ctx.restore();
-      if (!k.still) k.puff(x, y - c, 3, "210,250,255", c * 2.5, c * 0.12, "drop", 0.5, c * 3);
-      if (k.once("charge:" + o.id)) { k.shake(10, 450); splash(k, x, b.top, 1.2); splash(k, x, floor, 1.2); k.tone(90, 40, 0.7, "sawtooth", 0, 0.13); }
+      // and through: a crest of water ahead of it carries the letters along
+      const v = clamp((age + 0.25) / 0.8), x = lerp(start, edge + dir * (b.side + c * 2), ease(v)), crest = x + dir * c * 1.5;
+      ctx.save(); ctx.globalAlpha = clamp((0.9 - age) / 0.3);
+      k.shape([[crest - dir * c * 3, y + c * 0.55], [crest - dir * c * 1.2, y - c * 0.25], [crest - dir * c * 0.3, y - c * 0.85], [crest + dir * c * 0.45, y - c * 0.45], [crest + dir * c * 0.1, y - c * 0.35], [crest + dir * c * 0.5, y + c * 0.55]], "rgba(70,205,225,.82)", INK, 3);
+      k.line([[crest - dir * c * 1.1, y - c * 0.3], [crest - dir * c * 0.3, y - c * 0.82], [crest + dir * c * 0.4, y - c * 0.47]], "#eaffff", 4);
+      orca(k, x, y - Math.sin(v * Math.PI * 3) * c * 0.2, c * 2.4, dir > 0 ? 0 : Math.PI);
+      ctx.restore();
+      if (!k.still) k.puff(crest, y - c * 0.4, 2, "220,250,255", c * 2.6, c * 0.11, "drop", 0.5, c * 6);
+      if (k.once("surge:" + o.id)) { k.shake(10, 450); splash(k, edge, y, 1.1); k.tone(90, 40, 0.7, "sawtooth", 0, 0.13); }
     }
   }
 
@@ -203,6 +281,15 @@ export const createFleetView: Make = kitView<FleetShow>("fleet", AQUA, k => {
       if (!bw.parted) k.hit("trident", tx, ty, c * 1.4, "Turn the trident");
     } else {
       const v = clamp(age / 1.6), size = bw.parted ? big * 0.55 : big;
+      // the tide: a wall of water crossing the board, taking each column as it reaches it
+      const front = b.left + (age / FLEET.tide + 0.5) * c;
+      if (!bw.parted && front < b.left + b.side + c * 3) {
+        const top = b.top - c * 0.8, bottom = floor + c * 0.5, wave: [number, number][] = [[front - c * 4, bottom]];
+        for (let i = 0; i <= 8; i++) wave.push([front - c * 0.9 + Math.sin((i / 8) * Math.PI) * c * 1.1 + Math.sin(t * 14 + i) * c * 0.12, lerp(top, bottom, i / 8)]);
+        k.shape([[front - c * 4, top + c * 0.9], ...wave.slice(1), wave[0]!], "rgba(52,190,215,.62)", INK, 3.4);
+        k.line(wave.slice(1), "#eaffff", c * 0.16);
+        if (!k.still) for (let i = 0; i < 3; i++) k.puff(front, lerp(top, bottom, Math.random()), 1, "225,252,255", c * 3, c * 0.13, "drop", 0.5, c * 5);
+      }
       const x = aimX + lerp(-b.side * 0.3, b.side * 0.35, v), y = aimY + c * 1.4 - Math.sin(v * Math.PI) * b.side * 0.55 + v * b.side * 0.3;
       ctx.save(); ctx.globalAlpha = 0.9 * clamp((1.8 - age) / 0.5); whale(k, x, y, size, lerp(-1.05, 1.0, v), true, Math.sin(t * 7)); ctx.restore();
       if (k.once("land")) {

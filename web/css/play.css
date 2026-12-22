@@ -325,7 +325,7 @@ html.tc-warming #overlay > .tc { opacity: .004 !important; pointer-events: none 
     html[data-view="game"] #puzzle .board-area > .me-status { grid-area: status; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; min-height: 0; margin: 0 0 8px; overflow-y: auto; scrollbar-width: thin; }
     html[data-view="game"] #puzzle .me-status .ms-chip { flex: none; padding: 6px 9px; border-radius: 10px; font-size: .76rem; line-height: 1.3; }
     /* a boss's ultimate says how to fight it here, which takes two lines */
-    html[data-view="game"] #puzzle .board-area > .me-status:has(> [data-k="ult"]) { height: 48px; }
+    html[data-view="game"] #puzzle .board-area > .me-status.tall { height: 48px; }
     html[data-view="game"] #puzzle .board-area > .bp-abilities { grid-area: ab; width: auto; margin: 0 0 8px; }
     html[data-view="game"] #puzzle .board-area > .cm-items { grid-area: items; align-self: end; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; padding: 8px; }
     html[data-view="game"] #puzzle .cm-item-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1 0 100%; gap: 5px; }

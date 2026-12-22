@@ -340,54 +340,89 @@ export function chapter(setup: Setup): Effect {
   }, () => ({ rows, hands, book }));
 }
 
-// ---- Poseidon: the Fleet of the Deep. The sea comes up over the board, and everything that lives in it comes too ----
+// ---- Poseidon: the Fleet of the Deep. Every animal does its own thing: seals steal, jellyfish electrocute, whales crush,
+// orcas wash your letters out of place, and the blue whale brings the tide ----
 export const FLEET = {
   seconds: 29,
-  seals: [4.6, 8.4, 12.2, 16.4], swim: 2.4,
-  jellies: [6.4, 14.4], drift: 2.6,
+  seals: [4.6, 8.4, 12.2, 16.4], swim: 3,
+  jellies: [6.4, 14.4], settle: 1.5, charge: 2.9,
   whales: [10, 18.2], rise: 2.2,
-  orcas: [13, 20.2], charge: 2,
-  blue: 22.2, breach: 26,
+  orcas: [12.6, 20], surge: 2,
+  blue: 22.2, breach: 26, tide: 0.16,
+};
+/** Where a seal is, in squares from the first column: it swims from two squares off one side to two past the other. */
+export const sealAt = (s: { from: number; side: 0 | 1 }, t: number, size: number) => {
+  const x = -2 + ((t - s.from) / FLEET.swim) * (size + 3);
+  return s.side ? size - 1 - x : x;
 };
 export interface FleetShow extends Show {
-  seals: { id: string; r: number; side: 0 | 1; from: number; land: number; shooed: boolean }[];
-  jellies: { id: string; r: number; c: number; from: number; land: number; popped: boolean }[];
+  seals: { id: string; r: number; side: 0 | 1; from: number; land: number; shooed: number; held: { r: number; c: number; letter: string; at: number }[] }[];
+  jellies: { id: string; group: number; r: number; c: number; from: number; land: number; popped: boolean }[];
+  arcs: { at: number; a: Square; b: Square; cells: Square[] }[];
   whales: { id: string; r: number; c: number; from: number; land: number; turned: boolean }[];
-  orcas: { id: string; c: number; from: number; land: number; turned: boolean }[];
+  orcas: { id: string; r: number; side: 0 | 1; from: number; land: number; turned: boolean }[];
   blue: { from: number; land: number; parted: boolean; r: number; c: number };
+}
+/** The squares a straight line from one square to another passes over. */
+export function between([r0, c0]: Square, [r1, c1]: Square): Square[] {
+  const n = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0));
+  return n === 0 ? [[r0, c0]] : [...Array(n + 1).keys()].map(i => [Math.round(r0 + ((r1 - r0) * i) / n), Math.round(c0 + ((c1 - c0) * i) / n)] as Square);
 }
 export function fleet(setup: Setup): Effect {
   const f = field(setup), size = f.size, end = FLEET.seconds - 0.1, span = Math.min(3, size);
-  const seals: FleetShow["seals"] = [], jellies: FleetShow["jellies"] = [], whales: FleetShow["whales"] = [], orcas: FleetShow["orcas"] = [];
+  const seals: FleetShow["seals"] = [], jellies: FleetShow["jellies"] = [], arcs: FleetShow["arcs"] = [], whales: FleetShow["whales"] = [], orcas: FleetShow["orcas"] = [];
   const blue = { from: FLEET.blue, land: FLEET.breach, parted: false, r: 0, c: 0 };
-  const fullest = (line: (n: number) => Square[]) => [...Array(size).keys()].map(n => ({ n, v: line(n).filter(([a, b]) => f.loose(a, b)).length + f.random() * 0.8 })).sort((a, b) => b.v - a.v)[0]!.n;
+  const fullestRow = () => [...Array(size).keys()].map(n => ({ n, v: f.row(n).filter(([a, b]) => f.loose(a, b)).length + f.random() * 0.8 })).sort((a, b) => b.v - a.v)[0]!.n;
 
+  // seals: each swims along a row and takes letters as it passes them
   FLEET.seals.slice(0, f.many(FLEET.seals.length)).forEach((from, i) => f.later(from, () => {
-    const seal = { id: "s" + i, r: fullest(f.row), side: (i % 2) as 0 | 1, from, land: from + FLEET.swim, shooed: false };
+    const seal: FleetShow["seals"][number] = { id: "s" + i, r: fullestRow(), side: (i % 2) as 0 | 1, from, land: from + FLEET.swim, shooed: 0, held: [] };
     seals.push(seal);
-    f.target(seal.id, 1, () => { seal.shooed = true; });
-    f.later(seal.land, () => {
-      f.off(seal.id);
-      if (!seal.shooed) f.take(f.row(seal.r).filter(([a, b]) => f.loose(a, b)).slice(0, 3));
+    f.target(seal.id, 1, () => {
+      seal.shooed = f.t;
+      // frightened, it drops all but the one in its mouth
+      const back = seal.held.slice(1).filter(x => !f.host.letters()[x.r]![x.c] && !f.host.locked(x.r, x.c));
+      if (back.length) f.host.set(back.map(x => [x.r, x.c, x.letter]));
     });
-  }));
-  FLEET.jellies.slice(0, f.many(FLEET.jellies.length)).forEach((from, i) => f.later(from, () => {
-    const free = f.all().filter(([r, c]) => !f.host.locked(r, c));
-    for (let n = 0; n < 3; n++) {
-      const at = f.pick(free);
-      if (!at) break;
-      free.splice(free.indexOf(at), 1);
-      const jelly = { id: "j" + i + n, r: at[0], c: at[1], from, land: from + FLEET.drift + n * 0.25, popped: false };
-      jellies.push(jelly);
-      f.target(jelly.id, 1, () => { jelly.popped = true; });
-      f.later(jelly.land, () => {
-        f.off(jelly.id);
-        if (jelly.popped) return;
-        f.take([at]);
-        f.mark([at], "sting", 8, true, end);
+    for (let step = 0; step < size; step++) {
+      const c = seal.side ? size - 1 - step : step;
+      f.later(from + ((step + 2) / (size + 3)) * FLEET.swim, () => {
+        if (seal.shooed || seal.held.length >= 3 || !f.loose(seal.r, c)) return;
+        seal.held.push({ r: seal.r, c, letter: f.host.letters()[seal.r]![c]!, at: f.t });
+        f.take([[seal.r, c]]);
       });
     }
+    f.later(seal.land, () => f.off(seal.id));
   }));
+
+  // jellyfish: three settle far apart, then lightning jumps between every two of them
+  FLEET.jellies.slice(0, f.many(FLEET.jellies.length)).forEach((from, group) => f.later(from, () => {
+    const free = f.all().filter(([r, c]) => !f.host.locked(r, c)), at: Square[] = [];
+    for (let n = 0; n < 3 && free.length; n++) {
+      // as far from the others as there's room for, with a bit of chance
+      const spread = (s: Square) => (at.length ? Math.min(...at.map(a => Math.hypot(a[0] - s[0], a[1] - s[1]))) : 0) + f.random() * 1.5;
+      const next = free.map(s => ({ s, v: spread(s) })).sort((a, b) => b.v - a.v)[0]!.s;
+      free.splice(free.indexOf(next), 1);
+      at.push(next);
+    }
+    const mine = at.map(([r, c], n) => ({ id: "j" + group + n, group, r, c, from: from + n * 0.2, land: from + FLEET.charge, popped: false }));
+    for (const jelly of mine) { jellies.push(jelly); f.target(jelly.id, 1, () => { jelly.popped = true; }); }
+    f.later(from + FLEET.charge, () => {
+      mine.forEach(j => f.off(j.id));
+      const live = mine.filter(j => !j.popped), lines: [typeof mine[number], typeof mine[number]][] = [];
+      for (let a = 0; a < live.length; a++) for (let b = a + 1; b < live.length; b++) lines.push([live[a]!, live[b]!]);
+      // a jellyfish on its own can still shock where it sits
+      if (live.length === 1) lines.push([live[0]!, live[0]!]);
+      for (const [a, b] of lines) {
+        const cells = between([a.r, a.c], [b.r, b.c]).filter(([r, c]) => f.open(r, c));
+        arcs.push({ at: f.t, a: [a.r, a.c], b: [b.r, b.c], cells });
+        f.take(cells);
+        f.mark(cells, "zap", 6, true, end);
+      }
+    });
+  }));
+
+  // whales: up under a block of squares and down on top of it
   FLEET.whales.slice(0, f.many(FLEET.whales.length)).forEach((from, i) => f.later(from, () => {
     const [r, c] = f.heaviest(span, span);
     const whale = { id: "w" + i, r, c, from, land: from + FLEET.rise, turned: false };
@@ -400,40 +435,54 @@ export function fleet(setup: Setup): Effect {
       f.mark(hit, "brine", 6, true, end);
     });
   }));
+
+  // orcas: a surge along a row washes every letter one square along, and the last one off the end
   FLEET.orcas.slice(0, f.many(FLEET.orcas.length)).forEach((from, i) => f.later(from, () => {
-    const orca = { id: "o" + i, c: fullest(f.column), from, land: from + FLEET.charge, turned: false };
+    const orca = { id: "o" + i, r: fullestRow(), side: (i % 2) as 0 | 1, from, land: from + FLEET.surge, turned: false };
     orcas.push(orca);
     f.target(orca.id, 2, () => { orca.turned = true; });
     f.later(orca.land, () => {
       f.off(orca.id);
-      // turned away, its tail still clips the column once
-      if (orca.turned) { f.take(f.column(orca.c).filter(([a, b]) => f.loose(a, b)).slice(0, 1)); return; }
-      const hit = f.column(orca.c);
-      f.take(hit);
-      f.mark(hit, "brine", 5, true, end);
+      const row = f.row(orca.r).filter(([a, b]) => !f.host.locked(a, b));
+      if (orca.side) row.reverse();
+      // turned away, the wake only catches the first two squares
+      const cells = orca.turned ? row.slice(0, 2) : row;
+      const before = cells.map(([a, b]) => f.host.letters()[a]![b] ?? "");
+      const gone = cells.slice(0, 1).filter(([a, b]) => f.loose(a, b));
+      f.take(gone);
+      const moved = cells.map(([a, b], n) => [a, b, n ? before[n - 1]! : ""] as [number, number, string]).filter(([a, b, ch]) => (f.host.letters()[a]![b] ?? "") !== ch);
+      if (moved.length) f.host.set(moved);
+      f.mark(cells, "wash", 5, false, end);
     });
   }));
+
   f.later(blue.from, () => {
     [blue.r, blue.c] = f.heaviest(span, span);
     f.target("trident", 5, () => { blue.parted = true; });
   });
   f.later(blue.land, () => {
     f.off("trident");
-    // struck by the trident he only clips one corner of the sea
-    const hit = blue.parted ? f.block(blue.r, blue.c, span, span) : f.all();
-    f.take(hit);
-    f.mark(hit, "brine", 6, true, end);
+    const sink = (cells: Square[]) => { f.take(cells); f.mark(cells, "brine", 6, true, end); };
+    // struck by the trident he only clips one corner of the sea; otherwise the tide crosses the whole board
+    if (blue.parted) sink(f.block(blue.r, blue.c, span, span));
+    else for (let c = 0; c < size; c++) f.later(blue.land + c * FLEET.tide, () => sink(f.column(c)));
   });
 
+  const coming = () => [...seals, ...jellies, ...whales, ...orcas].filter(x => f.target_(x.id)?.on).sort((a, b) => a.land - b.land)[0];
   return f.effect({
     seconds: FLEET.seconds, say: "The sea is mine.", why: "That square is under the sea.",
-    chip: t => (t < 4.6 ? "\u{1F531} The Tide Rises" : t < blue.from ? "\u{1F531} Drive Off The Fleet" : t < blue.land ? "\u{1F531} Turn The Trident" : "\u{1F531} The Sea Drains"),
+    chip: t => {
+      if (t >= blue.land) return "\u{1F531} The Sea Drains";
+      if (t >= blue.from) return "\u{1F531} Turn The Trident";
+      const next = coming()?.id[0];
+      return "\u{1F531} " + (next === "s" ? "Shoo The Seal" : next === "j" ? "Pop The Jellyfish" : next === "w" ? "Click The Blowhole" : next === "o" ? "Turn The Orca" : "The Tide Rises");
+    },
     // a finished word drives off whatever is closest to arriving
     word() {
-      const coming = [...seals, ...whales, ...orcas].filter(x => f.target_(x.id)?.on).sort((a, b) => a.land - b.land)[0];
-      if (coming) while (f.target_(coming.id)?.on) f.click(coming.id);
+      const x = coming();
+      if (x) while (f.target_(x.id)?.on) f.click(x.id);
     },
-  }, () => ({ seals, jellies, whales, orcas, blue }));
+  }, () => ({ seals, jellies, arcs, whales, orcas, blue }));
 }
 
 // ---- The Sandworm: the Ride. It ploughs across three rows, riders hop off with sand bombs and tools, and it comes back ----

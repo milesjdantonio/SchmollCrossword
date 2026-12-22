@@ -23,7 +23,7 @@ export const KIT_CSS = `
 .uk-hit span{position:absolute;left:0;right:0;bottom:-10px;display:flex;justify-content:center;gap:3px}
 .uk-hit i{width:9px;height:11px;background:var(--uk-glow,#ffd23f);border:1.5px solid #1b1626;clip-path:polygon(50% 0,100% 45%,50% 100%,0 45%)}
 .uk-hit i.off{background:#55495a}
-@keyframes uk-out{to{opacity:0;filter:saturate(.3)}}
+@keyframes uk-out{to{opacity:0}}
 @keyframes uk-pop{from{opacity:0;transform:translateZ(1px) scale(1.5)}}
 @media (prefers-reduced-motion:reduce){.uk-hit svg{animation:none}}
 `;
@@ -60,6 +60,24 @@ export interface Kit<S extends Show> {
 }
 
 const MARKER = `<svg viewBox="-30 -30 60 60" aria-hidden="true">` + [0, 90, 180, 270].map(a => `<g transform="rotate(${a})"><path d="M-22 -9 L-22 -22 L-9 -22" fill="none" stroke="#1b1626" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 -9 L-22 -22 L-9 -22" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>`).join("") + `</svg>`;
+
+// one soft round light per colour, drawn once: a new gradient for every particle every frame is far too slow
+const lights = new Map<string, HTMLCanvasElement>();
+function light(rgb: string) {
+  let sprite = lights.get(rgb);
+  if (!sprite) {
+    sprite = document.createElement("canvas");
+    sprite.width = sprite.height = 64;
+    const c = sprite.getContext("2d");
+    if (c) {
+      const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(1, `rgba(${rgb},0)`);
+      c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+    }
+    lights.set(rgb, sprite);
+  }
+  return sprite;
+}
 
 /** A view made of one draw function. */
 export function kitView<S extends Show>(name: string, glowColour: string, draw: (kit: Kit<S>) => void): Make {
@@ -133,9 +151,10 @@ export function kitView<S extends Show>(name: string, glowColour: string, draw: 
       },
       glow(x: number, y: number, r: number, rgb: string, a: number) {
         if (!ctx || r <= 0 || a <= 0) return;
-        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-        g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
-        ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        const was = ctx.globalAlpha;
+        ctx.globalAlpha = was * Math.min(1, a);
+        ctx.drawImage(light(rgb), x - r, y - r, r * 2, r * 2);
+        ctx.globalAlpha = was;
       },
       shape(points: [number, number][], fill: string | CanvasGradient, stroke = INK, width = 2.4) {
         if (!ctx || points.length < 2) return;

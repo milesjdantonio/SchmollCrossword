@@ -1573,14 +1573,13 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .boss-arena[data-chaos] * { animation: none !important; } }
 
 /* squares the boss erased or changed: a clear mark until the letter changes again */
-.cell .hit-mark { position: absolute; inset: 2px; z-index: 4; pointer-events: none; border-radius: inherit; border: 2.5px dashed #e2283c; background: rgba(226, 40, 60, .08); animation: hit-mark-in .35s cubic-bezier(.2, 1.6, .4, 1), hit-mark-pulse 1.4s ease-in-out .35s infinite alternate; }
+.cell .hit-mark { position: absolute; inset: 2px; z-index: 4; pointer-events: none; border-radius: inherit; border: 2.5px dashed #e2283c; background: rgba(226, 40, 60, .08); animation: hit-mark-in .35s cubic-bezier(.2, 1.6, .4, 1); }
 .cell .hit-mark::after { position: absolute; top: -8px; right: -8px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
     font: 900 11px/1 system-ui, sans-serif; color: #fff; background: #e2283c; box-shadow: 0 0 0 2px #fff, 0 2px 4px rgba(0, 0, 0, .3); content: "\2715"; }
 .cell .hit-mark.changed { border-color: #ff8a00; background: rgba(255, 138, 0, .1); }
 .cell .hit-mark.changed::after { background: #ff8a00; content: "\21C4"; font-size: 12px; }
 .board[style*="--size: 9"] .cell .hit-mark::after, .board[style*="--size:9"] .cell .hit-mark::after { width: 14px; height: 14px; top: -6px; right: -6px; font-size: 9px; }
 @keyframes hit-mark-in { from { transform: scale(1.4); opacity: 0; } }
-@keyframes hit-mark-pulse { to { box-shadow: 0 0 10px rgba(226, 40, 60, .45); } }
 @media (prefers-reduced-motion: reduce) { .cell .hit-mark { animation: none; } }
 
 /* the boss blocking your abilities or items: shown on the buttons for as long as it lasts */

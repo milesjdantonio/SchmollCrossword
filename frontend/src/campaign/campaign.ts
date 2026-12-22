@@ -2684,7 +2684,9 @@ export function startCampaign() {
     let raceShown = -1, raceFaceFor = "";
     // Write to the page only when something changed: the fight redraws ten times a second, and every write (even of
     // the same value) makes the browser redo styles and layout for the part of the page it touches
-    const setText = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
+    // (an emoji in the text becomes a drawing, so what's read back never equals what was written: remember what was asked for,
+    // or every frame would rewrite it)
+    const setText = (el, t) => { if (el && (el._asked !== t || el.textContent !== el._shown)) { el.textContent = t; el._asked = t; el._shown = el.textContent; } };
     const setVar = (el, k, v) => { if (!el) return; const c = el._vars || (el._vars = {}); if (c[k] !== v) { c[k] = v; el.style.setProperty(k, v); } };
     function drawRace() {
         const f = fight;
@@ -3334,14 +3336,14 @@ export function startCampaign() {
         return !!s && performance.now() < s.until && s.cells.some(([r, c], i) => g.letters[r] && g.letters[r][c] !== s.letters[i]);
     }
     function drawChips(chips) {
+        meStatus.classList.toggle("tall", chips.some(c => c[0] === "ult"));
         const keep = new Set<any>(chips.map(c => c[0]));
         for (const node of ([...meStatus.children] as any[])) if (!keep.has(node.dataset.k)) node.remove();
         chips.forEach(([k, cls, text, bar], i) => {
             let node = meStatus.querySelector(`[data-k="${k}"]`);
             if (!node) { node = U.el("span", { class: "ms-chip " + cls, "data-k": k }, U.el("span", { class: "ms-text" }), U.el("i", { class: "ms-bar" })); }
             if (meStatus.children[i] !== node) meStatus.insertBefore(node, meStatus.children[i] || null);
-            const t = node.querySelector(".ms-text");
-            if (t.textContent !== text) t.textContent = text;
+            setText(node.querySelector(".ms-text"), text);
             setVar(node.querySelector(".ms-bar"), "width", bar == null ? "0" : (bar * 100).toFixed(1) + "%");
         });
     }

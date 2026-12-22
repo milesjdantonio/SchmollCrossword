@@ -13,7 +13,9 @@ function run(world: string, file: string, fight: boolean, seed: number) {
   const solution: string[] = j.solution, size: number = j.size;
   let n = seed * 48271 + 11;
   const random = () => (n = (n * 16807) % 2147483647) / 2147483647;
-  const letters: string[][] = solution.map((row, r) => [...row].map((ch, c) => (ch !== "." && (r + c) % 3 !== 0 ? "Q" : "")));
+  // (letters that differ square to square, so one washed into another square counts as lost)
+  const letters: string[][] = solution.map((row, r) => [...row].map((ch, c) => (ch !== "." && (r + c) % 3 !== 0 ? String.fromCharCode(65 + (r * 5 + c) % 26) : "")));
+  const start = letters.map(x => [...x]);
   const words: Word[] = [...j.across.map((e: any) => ({ id: "a" + e.number, cells: [...Array(e.length).keys()].map(i => [e.row, e.col + i] as Square) })),
     ...j.down.map((e: any) => ({ id: "d" + e.number, cells: [...Array(e.length).keys()].map(i => [e.row + i, e.col] as Square) }))];
   const locked = new Set<string>();
@@ -22,7 +24,7 @@ function run(world: string, file: string, fight: boolean, seed: number) {
     set: list => { for (const [r, c, ch] of list) letters[r]![c] = ch; }, cell: () => null, clue: () => null, clueBar: () => null, current: () => null,
     cursor: () => [0, 0], bossGain() {}, bossLose() {}, say() {}, notice() {}, tore() {},
   };
-  const count = () => letters.flat().filter(Boolean).length;
+  const count = () => letters.flatMap((x, r) => x.filter((ch, c) => ch && ch === start[r]![c])).length;
   const entry = ULTIMATES[world]!;
   const setup: Setup = { host, random, strength: 1, level: 0, history: [], happened: () => {} };
   const effect: Effect = EFFECTS[entry.kind]!(setup);

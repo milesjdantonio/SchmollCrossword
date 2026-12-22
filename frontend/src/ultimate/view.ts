@@ -466,7 +466,7 @@ export function createView(screen: Screen): View {
 
     land(effect, harder = 0) {
       settle();
-      stage.start();
+      stage.start(!CUSTOM_VIEWS[entry.kind]);
       const still = screen.still();
       if (entry.kind === "magma") lava = createMagmaView(host, still, screen.look?.());
       custom = CUSTOM_VIEWS[entry.kind]?.make(host, still, id => effect.click?.(id), screen.tone, screen.shake) ?? null;
