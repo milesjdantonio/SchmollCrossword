@@ -312,62 +312,62 @@ describe("the ultimates still to be drawn", () => {
     expect(aiming!.cells.length).toBeLessThanOrEqual(5);
   });
 
-  it("The Storm Breaks: the water rises, wet rows carry a bolt along the whole row, and rods, a word and the eye still leave a cost", () => {
+  it("The Storm Breaks: the water rises, a strike's shock runs through the wet squares, and grounding, a word and the eye still leave a cost", () => {
     const lost = (fight: boolean) => {
       const r = trial("rain");
       SOLUTION.forEach((row, a) => [...row].forEach((ch, b) => { if (ch !== ".") r.letters[a]![b] = ch; }));
       const full = r.letters.flat().filter(Boolean).length;
       r.toLand();
       const effect = r.effect();
-      let wetRows = 0;
+      let deepest = 0, ran = 0;
       for (let t = 0; t < effect.lasts! + 2; t += 0.1) {
         const st = effect.tempest!();
         if (fight) {
-          // each bolt that is coming gets the nearest ready rod; the eye is clicked shut
-          for (const sk of st.strikes.filter(x => !x.done && !x.dud && st.t >= x.at)) {
-            const rod = st.rods.filter(x => x.hotUntil <= st.t).sort((a, b) => Math.hypot(a.r - sk.r, a.c - sk.c) - Math.hypot(b.r - sk.r, b.c - sk.c))[0];
-            if (rod) effect.drag!(rod.id, sk.r, sk.c);
-          }
+          for (const sk of st.strikes.filter(x => x.done && !x.dud && !x.grounded)) effect.click!(sk.id);
           if (st.eye.open) for (let i = 0; i < STORM.eyeHits; i++) effect.click!("eye");
         }
         r.pass(0.1);
-        wetRows = Math.max(wetRows, effect.tempest!().water);
+        deepest = Math.max(deepest, effect.tempest!().water);
+        ran = Math.max(ran, ...effect.tempest!().strikes.map(x => x.radius));
       }
       expect(r.run.state).not.toBe("active");
-      return { gone: full - r.letters.flat().filter(Boolean).length, full, wetRows, effect };
+      return { gone: full - r.letters.flat().filter(Boolean).length, full, deepest, ran };
     };
     const ignored = lost(false), fought = lost(true);
-    expect(ignored.wetRows).toBeGreaterThan(0.95);
+    expect(ignored.deepest).toBeGreaterThan(0.95);
+    expect(ignored.ran).toBeCloseTo(STORM.reach, 5);
     expect(ignored.gone).toBeGreaterThan(ignored.full * 0.6);
+    // grounded in time, the water never carries it: only the struck squares, the hail and a thin mega-bolt are lost
+    expect(fought.ran).toBe(0);
     expect(fought.gone).toBeGreaterThan(0);
     expect(fought.gone).toBeLessThan(ignored.gone);
   });
 
-  it("The Storm Breaks: a rod near the marked square catches the bolt, a far one doesn't, and a finished word grounds the next", () => {
-    const catches = (near: boolean, ground = false) => {
+  it("The Storm Breaks: a strike is grounded by pressing its square in time, not after, and a finished word grounds the next bolt", () => {
+    const run = (how: "late" | "early" | "word" | "none") => {
       const r = trial("rain");
       SOLUTION.forEach((row, a) => [...row].forEach((ch, b) => { if (ch !== ".") r.letters[a]![b] = ch; }));
       r.toLand();
       const effect = r.effect();
       r.pass(STORM.first - STORM.tele + 0.2);
+      if (how === "word") effect.word({ cells: [] } as never);
+      r.pass(STORM.tele);
       const sk = effect.tempest!().strikes[0]!;
-      expect(sk.done).toBe(false);
-      if (near) effect.drag!("r0", sk.r, sk.c); else effect.drag!("r0", sk.r < 2 ? 4 : 0, sk.c < 2 ? 4 : 0);
-      effect.drag!("r1", 9, 9);
-      if (ground) effect.word({ cells: [] } as never);
-      r.pass(STORM.tele + 0.2);
-      return { sk, rod: effect.tempest!().rods[0]! };
+      expect(sk.done).toBe(true);
+      if (how === "early") effect.click!(sk.id);
+      r.pass(STORM.wait + 0.1);
+      if (how === "late") effect.click!(sk.id);
+      r.pass(2);
+      return effect.tempest!().strikes[0]!;
     };
-    const caught = catches(true);
-    expect(caught.sk.rod).toBe(0);
-    expect(caught.sk.cells).toHaveLength(0);
-    expect(caught.rod.hotUntil).toBeGreaterThan(0);
-    const missed = catches(false);
-    expect(missed.sk.rod).toBe(-1);
-    expect(missed.sk.cells.length).toBeGreaterThan(0);
-    const grounded = catches(false, true);
-    expect(grounded.sk.dud).toBe(true);
-    expect(grounded.sk.cells.length).toBeLessThanOrEqual(1);
+    expect(run("none").radius).toBeGreaterThan(1);
+    expect(run("early").grounded).toBe(true);
+    expect(run("early").radius).toBe(0);
+    expect(run("late").grounded).toBe(false);
+    expect(run("late").radius).toBeGreaterThan(1);
+    const word = run("word");
+    expect(word.dud).toBe(true);
+    expect(word.radius).toBe(0);
   });
 
   it("Noise and Overdue: keys fill the meter and a shriek clears loose letters; the hand takes a finished word", () => {

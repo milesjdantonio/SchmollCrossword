@@ -49,8 +49,6 @@ export interface Effect {
   pointer?: "slip" | "snatch";
   /** Thunderhead's flood, rods and bolts, for drawing. */
   tempest?(): Tempest;
-  /** The player dragged one of the things it put on screen to this place (in squares, from the first square's middle). */
-  drag?(id: string, r: number, c: number): void;
   /** The Magma Wyrm's lava and meteors, for drawing. */
   magma?(): { rows: number; coming: { at: Square; left: number; of: number }[] };
   /** The Dragon Armada's dragons, its elder and where its clock is, for drawing. */
@@ -1592,48 +1590,55 @@ function fortress({ host, random, happened, strength, level = 0 }: Setup): Effec
 }
 
 
-// ---- Thunderhead: the sky breaks and the water rises; bolts find squares, and the wet rows carry them along ----
+// ---- Thunderhead: the sky breaks and the water rises; a bolt strikes a square, then the water carries it outward ----
 const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
 const ease = (k: number) => k * k * (3 - 2 * k);
 export const STORM = {
-  seconds: 30, omen: 3, floodFrom: 2, floodTo: 12, first: 5.2, gap: 2.7, tele: 1.5, twin: 0.6, stay: 7, fade: 3,
-  rods: 2.4, catch: 1.5, hot: 1.5, eyeFrom: 16.6, eyeHits: 4, mega: 22.2, megaWarn: 2.6, hailFrom: 4.4, hailGap: 4.6,
+  seconds: 30, omen: 3, floodFrom: 2, floodTo: 12, first: 5.2, gap: 3, tele: 1.5, twin: 0.7, stay: 7, fade: 3,
+  /** After a strike lands, how long there is to ground it before the water carries it. */
+  wait: 1.5, speed: 2.3, reach: 2.6,
+  eyeFrom: 16.6, eyeHits: 4, mega: 22.2, hailFrom: 6.2, hailGap: 5.4,
   drainFrom: 24.6, drainTo: 28.2,
 };
-export interface Strike { id: string; at: number; land: number; r: number; c: number; twin: boolean; done: boolean; dud: boolean; rod: number; cells: Square[] }
-export interface Rod { id: string; r: number; c: number; hotUntil: number; caught: number }
+export interface Strike {
+  id: string; at: number; land: number; r: number; c: number; twin: boolean; done: boolean; dud: boolean;
+  /** Grounded in time: the water never carries it. */
+  grounded: boolean; groundedAt: number;
+  /** How far the shock has run through the water, in squares. */
+  radius: number;
+}
 export interface Tempest {
   t: number;
   size: number;
   /** How much of the board is under water, 0 to 1. */
   water: number;
-  rods: Rod[];
   strikes: Strike[];
   eye: { hp: number; open: boolean; shut: boolean; x: number };
-  mega: { cols: number[]; cancelled: number; fired: boolean; firedAt: number };
+  mega: { cols: number[]; thin: boolean; fired: boolean; firedAt: number };
   hail: { r: number; c: number; at: number; done: boolean }[];
 }
 
 function tempest({ host, random, happened, strength }: Setup): Effect {
   const size = host.size;
   const events = strength > 0.85 ? 5 : 4;
-  const rods: Rod[] = [{ id: "r0", r: size - 1.2, c: 0.9, hotUntil: 0, caught: 0 }, { id: "r1", r: size - 1.2, c: size - 1.9, hotUntil: 0, caught: 0 }];
   const strikes: Strike[] = [], hail: Tempest["hail"] = [];
   const scorch = new Map<string, number>();
+  const shocked = new Map<string, Set<string>>();               // what each strike's shock has already passed
   const aimed: Square[] = [];
   const eye = { hp: STORM.eyeHits, open: false, shut: false, x: 0.5 };
-  const mega: Tempest["mega"] = { cols: [], cancelled: -1, fired: false, firedAt: 0 };
+  const mega: Tempest["mega"] = { cols: [], thin: false, fired: false, firedAt: 0 };
   let t = 0, nextHail = STORM.hailFrom;
 
   const water = () => t < STORM.drainFrom ? ease(clamp((t - STORM.floodFrom) / (STORM.floodTo - STORM.floodFrom))) : 1 - ease(clamp((t - STORM.drainFrom) / (STORM.drainTo - STORM.drainFrom)));
   /** A row is wet once the water has risen past its middle. */
   const wet = (r: number) => r + 0.5 >= size - water() * size;
   const open = (cells: Square[]) => cells.filter(([r, c]) => r >= 0 && c >= 0 && r < size && c < size && host.solution()[r]![c] !== ".");
-  const box = (r: number, c: number) => open([-1, 0, 1].flatMap(a => [-1, 0, 1].map(b => [r + a, c + b] as Square)));
-  const rowOf = (r: number) => open([...Array(size).keys()].map(c => [r, c] as Square));
   const loose = (r: number, c: number) => !!host.letters()[r]![c] && !host.locked(r, c);
-  const reach = (r: number, c: number) => wet(r) ? rowOf(r) : box(r, c);
-  const worth = (r: number, c: number) => reach(r, c).reduce((n, [a, b]) => n + (loose(a, b) ? 1 : 0), 0) - (aimed.some(([x, y]) => x === r && y === c) ? 2 : 0);
+  const around = (r: number, c: number, radius: number) => open([...Array(size * size).keys()].map(i => [Math.floor(i / size), i % size] as Square))
+    .filter(([a, b]) => Math.hypot(a - r, b - c) <= radius);
+  /** What a strike here would carry to once the water has it: the wet squares near it. */
+  const worth = (r: number, c: number) => (loose(r, c) ? 1 : 0) + around(r, c, STORM.reach).filter(([a, b]) => wet(a) && loose(a, b)).length
+    - (aimed.some(([x, y]) => Math.hypot(x - r, y - c) < 2) ? 3 : 0);
 
   function blast(cells: Square[]) {
     const real = open(cells);
@@ -1653,32 +1658,38 @@ function tempest({ host, random, happened, strength }: Setup): Effect {
       const score = worth(r, c) + random() * 2.2;
       if (score > top.score) top = { score, r, c };
     }
-    const sk: Strike = { id: "k" + strikes.length, at: land - STORM.tele, land, r: top.r, c: top.c, twin, done: false, dud: false, rod: -1, cells: [] };
+    const sk: Strike = { id: "k" + strikes.length, at: land - STORM.tele, land, r: top.r, c: top.c, twin, done: false, dud: false, grounded: false, groundedAt: 0, radius: 0 };
     aimed.push([top.r, top.c]);
     strikes.push(sk);
     return sk;
   }
 
+  /** The bolt takes its square; unless it was grounded, a moment later the water carries it outward. */
   function land(sk: Strike) {
     sk.done = true;
-    if (sk.dud) { sk.cells = open([[sk.r, sk.c]]); blast(sk.cells); return; }
-    // a rod that is ready and near enough takes it
-    const near = rods.map((rd, i) => ({ rd, i, d: Math.hypot(rd.r - sk.r, rd.c - sk.c) })).filter(x => x.rd.hotUntil <= t && x.d <= STORM.catch).sort((a, b) => a.d - b.d)[0];
-    if (near) {
-      near.rd.hotUntil = t + STORM.hot;
-      near.rd.caught++;
-      sk.rod = near.i;
-      happened({ type: "broke", cells: [] });
-      return;
-    }
-    sk.cells = reach(sk.r, sk.c);
-    blast(sk.cells);
+    blast([[sk.r, sk.c]]);
+    if (!sk.dud) shocked.set(sk.id, new Set([key(sk.r, sk.c)]));
+  }
+  function spread(sk: Strike) {
+    const since = t - sk.land - STORM.wait;
+    if (sk.dud || sk.grounded || since < 0) return;
+    sk.radius = Math.min(STORM.reach, since * STORM.speed);
+    const seen = shocked.get(sk.id)!;
+    const fresh = around(sk.r, sk.c, sk.radius).filter(([a, b]) => wet(a) && !seen.has(key(a, b)) && !host.locked(a, b));
+    fresh.forEach(([a, b]) => seen.add(key(a, b)));
+    if (fresh.length) blast(fresh);
   }
 
   function megaFire() {
     mega.fired = true;
     mega.firedAt = t;
-    mega.cols.forEach((c, i) => { if (i !== mega.cancelled) blast(open([...Array(size).keys()].map(r => [r, c] as Square))); });
+    mega.cols.forEach(c => {
+      const col = open([...Array(size).keys()].map(r => [r, c] as Square));
+      // an eye that was shut lets only a thin bolt through: the one square nearest the middle that still holds a letter
+      if (!mega.thin) return blast(col);
+      const mid = (size - 1) / 2, hit = col.filter(([r, b]) => loose(r, b)).sort((x, y) => Math.abs(x[0] - mid) - Math.abs(y[0] - mid))[0];
+      if (hit) blast([hit]);
+    });
   }
 
   return {
@@ -1687,16 +1698,19 @@ function tempest({ host, random, happened, strength }: Setup): Effect {
     why: "That square is scorched.",
     step(dt) {
       t += dt;
-      // bolts are aimed 1.5 seconds before they land; from the third on they come in pairs
+      // bolts are aimed 1.5 seconds before they land; the third comes with a twin
       const due = strikes.filter(x => !x.twin).length;
       if (due < events && t >= STORM.first + due * STORM.gap - STORM.tele) {
         const land0 = STORM.first + due * STORM.gap, a = aim(land0, false);
-        if (due >= 2) aim(land0 + STORM.twin, true, [a.r, a.c]);
+        if (due === 2) aim(land0 + STORM.twin, true, [a.r, a.c]);
       }
-      for (const sk of strikes) if (!sk.done && t >= sk.land) land(sk);
+      for (const sk of strikes) {
+        if (!sk.done && t >= sk.land) land(sk);
+        if (sk.done) spread(sk);
+      }
       for (const h of hail) if (!h.done && t >= h.at) { h.done = true; blast([[h.r, h.c]]); }
       // hail: one stone at a time, it takes whatever letter it hits
-      if (t >= nextHail && t < STORM.eyeFrom + 4) {
+      if (t >= nextHail && t < STORM.eyeFrom) {
         nextHail += STORM.hailGap;
         const cells: Square[] = [];
         for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (loose(r, c)) cells.push([r, c]);
@@ -1713,27 +1727,21 @@ function tempest({ host, random, happened, strength }: Setup): Effect {
       }
       if (eye.open && !mega.fired && t >= STORM.mega) megaFire();
     },
-    // a finished word grounds the next bolt: it fizzles into one square; with none coming it closes the eye a little
+    // a finished word grounds the next bolt: it takes only its square and the water never carries it; with none coming it closes the eye a little
     word() {
       const next = strikes.filter(x => !x.done && !x.dud).sort((a, b) => a.land - b.land)[0];
       if (next && t >= next.at) { next.dud = true; return; }
       this.click?.("eye");
     },
     click(id) {
-      if (id !== "eye" || !eye.open || eye.shut || mega.fired || t >= STORM.mega) return;
-      if (--eye.hp <= 0) {
-        eye.shut = true;
-        // it shuts on the column that would have cost you the most
-        const n = (c: number) => [...Array(size).keys()].filter(r => loose(r, c)).length;
-        mega.cancelled = n(mega.cols[0]!) >= n(mega.cols[1]!) ? 0 : 1;
-        happened({ type: "broke", cells: [] });
+      if (id === "eye") {
+        if (!eye.open || eye.shut || mega.fired || t >= STORM.mega) return;
+        if (--eye.hp <= 0) { eye.shut = true; mega.thin = true; happened({ type: "broke", cells: [] }); }
+        return;
       }
-    },
-    drag(id, r, c) {
-      const rod = rods.find(x => x.id === id);
-      if (!rod || t < STORM.rods) return;
-      rod.r = clamp(r, -0.4, size - 0.6);
-      rod.c = clamp(c, -0.4, size - 0.6);
+      // the struck square: press it while it still crackles and the charge goes into the ground instead of the water
+      const sk = strikes.find(x => x.id === id);
+      if (sk && sk.done && !sk.dud && !sk.grounded && t < sk.land + STORM.wait) { sk.grounded = true; sk.groundedAt = t; happened({ type: "broke", cells: [] }); }
     },
     blocks: (r, c) => (scorch.get(key(r, c)) ?? 0) > t,
     speed: () => 1.15,
@@ -1746,11 +1754,11 @@ function tempest({ host, random, happened, strength }: Setup): Effect {
       ];
     },
     chip: () => (t < STORM.omen ? "\u{1F329}\uFE0F The Sky Breaks"
-      : t < STORM.eyeFrom ? "\u{1F329}\uFE0F Move the Rods"
+      : t < STORM.eyeFrom ? "\u{1F329}\uFE0F Ground the Strikes"
       : t < STORM.mega ? (eye.shut ? "\u{1F329}\uFE0F The Eye Is Shut" : "\u{1F329}\uFE0F Shut the Eye")
       : t < STORM.drainFrom ? "\u{1F329}\uFE0F The Mega-Bolt" : "\u{1F329}\uFE0F Draining"),
     left: () => Math.max(0, 1 - t / STORM.seconds),
-    tempest: () => ({ t, size, water: water(), rods, strikes, eye, mega, hail }),
+    tempest: () => ({ t, size, water: water(), strikes, eye, mega, hail }),
   };
 }
 

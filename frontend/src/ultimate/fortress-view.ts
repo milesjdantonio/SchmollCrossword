@@ -306,27 +306,41 @@ export function createFortressView(
     if (!still) puff(x, y, 1, "255,170,70", 20, board.cell * 0.3, "glow", 0.4);
   }
 
-  // ---- the drones ----
+  // ---- the drones: the Drone Hoard's drone (110 x 70 picture), drawn from the same shapes ----
+  let shapes: { arms: Path2D; body: Path2D; shine: Path2D; legs: Path2D } | null = null;
+  const DRONE = () => shapes ??= {
+    arms: new Path2D("M16 16 L42 34 M94 16 L68 34"),
+    body: new Path2D("M28 40 C28 26 82 26 82 40 C82 56 28 56 28 40 Z"),
+    shine: new Path2D("M36 36 C44 30 66 30 74 36"),
+    legs: new Path2D("M44 54 L40 62 M66 54 L70 62"),
+  };
   function drone(x: number, y: number, size: number, t: number, tilt: number, alpha: number) {
     if (!ctx || alpha <= 0.02) return;
+    const k = (size * 1.9) / 110, D = DRONE();
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(x, y);
     ctx.rotate(tilt);
-    ctx.fillStyle = "#566b7a"; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.6, size * 0.07);
-    for (const k of [-1, 1]) {
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(k * size * 0.7, -size * 0.1); ctx.stroke();
-      ctx.fillStyle = "rgba(210,232,244,.5)";
-      ctx.beginPath(); ctx.ellipse(k * size * 0.72, -size * 0.12, size * 0.34, size * 0.07 + Math.abs(Math.sin(t * 60)) * size * 0.03, 0, 0, TAU); ctx.fill();
-    }
-    const body = ctx.createRadialGradient(-size * 0.1, -size * 0.12, 0, 0, 0, size * 0.42);
-    body.addColorStop(0, "#9db4c4"); body.addColorStop(1, "#3a4c5a");
-    ctx.fillStyle = body;
-    ctx.beginPath(); ctx.ellipse(0, 0, size * 0.34, size * 0.26, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.scale(k, k);
+    ctx.translate(-55, -40);
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    // rotors, blurring as they spin
+    ctx.fillStyle = "rgba(201,211,224,.8)"; ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 2;
+    for (const rx of [16, 94]) { ctx.beginPath(); ctx.ellipse(rx, 12, 15, 3.4 + Math.abs(Math.sin(t * 50 + rx)) * 2.2, 0, 0, TAU); ctx.fill(); ctx.stroke(); }
+    ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 6; ctx.stroke(D.arms);
+    ctx.strokeStyle = "#6c7a90"; ctx.lineWidth = 3; ctx.stroke(D.arms);
+    ctx.fillStyle = "#46526a"; ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 4;
+    ctx.fill(D.body); ctx.stroke(D.body);
+    ctx.strokeStyle = "rgba(138,160,196,.8)"; ctx.lineWidth = 3; ctx.stroke(D.shine);
+    ctx.fillStyle = "#1a1020"; ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(55, 42, 9, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ff2d3d"; ctx.beginPath(); ctx.arc(55, 42, 5.5 + Math.sin(t * 9) * 0.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(53, 40, 1.8, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "#2b2233"; ctx.lineWidth = 4; ctx.stroke(D.legs);
     ctx.globalCompositeOperation = "lighter";
-    const eye = ctx.createRadialGradient(0, size * 0.08, 0, 0, size * 0.08, size * 0.3);
-    eye.addColorStop(0, "rgba(255,70,60,1)"); eye.addColorStop(1, "rgba(255,30,30,0)");
-    ctx.fillStyle = eye; ctx.fillRect(-size * 0.3, -size * 0.22, size * 0.6, size * 0.6);
+    const eye = ctx.createRadialGradient(55, 42, 0, 55, 42, 22);
+    eye.addColorStop(0, "rgba(255,60,60,.6)"); eye.addColorStop(1, "rgba(255,30,30,0)");
+    ctx.fillStyle = eye; ctx.fillRect(30, 18, 50, 50);
     ctx.restore();
   }
 

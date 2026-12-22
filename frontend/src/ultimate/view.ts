@@ -476,7 +476,7 @@ export function createView(screen: Screen): View {
       if (entry.kind === "magma") lava = createMagmaView(host, still, screen.look?.());
       if (entry.kind === "armada") armada = createArmadaView(host, still, id => effect.click?.(id), screen.tone);
       if (entry.kind === "solar") solar = createSolarView(host, still, id => effect.click?.(id), screen.tone, screen.shake);
-      if (entry.kind === "tempest") storm = createStormView(host, still, id => effect.click?.(id), (id, r, c) => effect.drag?.(id, r, c), screen.tone, screen.shake);
+      if (entry.kind === "tempest") storm = createStormView(host, still, id => effect.click?.(id), screen.tone, screen.shake);
       if (entry.kind === "fortress") fortress = createFortressView(host, still, id => effect.click?.(id), screen.tone, screen.shake);
       layer.burst();
       // each time it comes harder, it lands harder: more of a burst, a deeper sound, a shake
