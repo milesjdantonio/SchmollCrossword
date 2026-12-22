@@ -597,6 +597,10 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 .ws-leaf { position: absolute; left: 50%; top: -30px; width: 36px; height: 46px; margin-left: -18px; border-radius: 2px 7px 7px 2px;
     background: repeating-linear-gradient(180deg, transparent 0 7px, rgba(107, 74, 34, .28) 7px 8.5px) 7px 9px / 22px 30px no-repeat, linear-gradient(160deg, #fffaf0, #f2e3bd);
     box-shadow: inset 3px 0 0 #d9ae4a, 0 0 20px 6px rgba(255, 221, 130, .85), 0 0 60px 16px rgba(255, 221, 130, .35); animation: ws-leaf 3.4s ease-in-out infinite; }
+/* the angel holds the whole book */
+.ws-leaf.book { width: 46px; margin-left: -23px; border-radius: 4px 9px 9px 4px; background: linear-gradient(90deg, #3d0f1e 0 9px, #8a2b44 9px);
+    box-shadow: inset 0 0 0 3px rgba(255, 214, 110, .85), 0 0 20px 6px rgba(255, 221, 130, .85), 0 0 60px 16px rgba(255, 221, 130, .35); }
+.ws-leaf.book::after { content: ""; position: absolute; left: 20px; top: 15px; width: 14px; height: 14px; rotate: 45deg; background: #ffd964; border: 1.5px solid #3a2204; }
 @keyframes ws-leaf { 0%, 100% { translate: 0 0; rotate: -6deg; } 50% { translate: 0 -10px; rotate: 6deg; } }
 .ws-wonmark { position: absolute; left: 50%; top: -18px; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #f6db8a, #d9ae4a 60%, #a77a22); color: #4a2e08; box-shadow: 0 4px 10px rgba(0, 0, 0, .3); }

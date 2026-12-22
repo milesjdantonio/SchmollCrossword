@@ -283,6 +283,20 @@ describe("on screen", () => {
     expect(traces()).toBe(0);
   });
 
+  it("three words shut the book, and it leaves the page", () => {
+    vi.useFakeTimers();
+    try {
+      const f = fight("rift", ultimateOf("rift")!);
+      f.run.fillNow();
+      f.pass(TIMES.call + 1);
+      expect(all(".gr")).toBe(1);
+      for (let i = 0; i < 3; i++) f.run.word([[0, i]]);
+      f.pass(1);
+      vi.advanceTimersByTime(3000);
+      expect(all(".gr")).toBe(0);
+    } finally { vi.useRealTimers(); }
+  });
+
   it("the book draws the chapter that's open, and leaves nothing when the fight is left mid-chapter", () => {
     const f = fight("rift", ultimateOf("rift")!);
     f.run.fillNow();

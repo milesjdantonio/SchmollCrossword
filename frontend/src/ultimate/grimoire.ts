@@ -149,7 +149,8 @@ export function createGrimoire(entry: Entry, still: () => boolean): Grimoire {
       if (shutting) return;
       shutting = true;
       el.classList.add("shut");
-      later(1100, () => el.classList.remove("on"));
+      // gone for good until it opens again: its glow mustn't go on breathing unseen
+      later(1100, () => { el.classList.remove("on"); el.remove(); });
     },
     remove() {
       timers.forEach(clearTimeout);

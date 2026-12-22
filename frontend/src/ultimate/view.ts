@@ -2,7 +2,7 @@
 // game's shared frame clock, which runs only while something is moving; PixiJS (layer.ts) draws the page and the
 // particles; the rest is a few elements of the page. Nothing here changes the board's letters.
 import { gsap } from "gsap";
-import { BOOK_W, createGrimoire } from "./grimoire";
+import { BOOK_H, BOOK_W, createGrimoire } from "./grimoire";
 import { type Effect, type Happening, quarterOf } from "./effects";
 import { type Host, key, openSquares, type Square } from "./host";
 import { type Layer, noLayer, type PagePose } from "./layer-api";
@@ -155,10 +155,13 @@ export function createView(screen: Screen): View {
     const scale = Math.min(1, Math.max(0.5, (panel.width || 300) / 340));
     return { x: Math.min(panel.x, innerWidth - 175 * scale), y: Math.max(panel.y + 60, 190 * scale), scale };
   }
-  // where the book is held: beside the board, or on a narrow screen under the title while it writes and in the
-  // corner once its chapters are playing
+  // where the book is held: beside the board; on a phone there's no room there, so it sits small in the corner above
+  // the clue, covering neither the clue nor the board (words have to be finished while it writes)
   function shelf(writing: boolean) {
-    if (innerWidth < 760) return writing ? { x: innerWidth / 2, y: 250, scale: Math.min(0.9, (innerWidth - 16) / BOOK_W) } : { x: innerWidth - 74, y: 156, scale: 0.34 };
+    if (innerWidth < 760) {
+      const scale = 0.27, half = BOOK_H * scale / 2, clue = document.querySelector(".clue-bar")?.getBoundingClientRect().top || 92;
+      return { x: innerWidth - BOOK_W * scale / 2 - 4, y: Math.max(half + 4, clue - 2 - half), scale };
+    }
     const at = home(), scale = at.scale * (writing ? 1 : 0.8);
     return { x: Math.min(at.x, innerWidth - BOOK_W * scale / 2 - 10), y: at.y, scale };
   }

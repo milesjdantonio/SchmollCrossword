@@ -165,7 +165,8 @@ export const createTombView: Make = kitView<TombShow>("tomb", "#ffd66a", k => {
   const tab = s.tablet, n = tab.keys.length;
   if (n) {
     // the tablet: what to press, in order. The keys go under the board, or above it when the screen ends there
-    const ks = clamp(c * 1.3, 62, 88), under = floor + ks + 14 <= b.h, ky = under ? floor + 10 + ks / 2 : b.top - ks * 0.62;
+    const keyboard = document.getElementById("keyboard")?.getBoundingClientRect(), ground = keyboard?.height ? keyboard.top : b.h;
+    const ks = clamp(c * 1.3, 62, 88), under = floor + ks + 14 <= ground, ky = under ? floor + 10 + ks / 2 : b.top - ks * 0.62;
     const gs = clamp(c, 46, 64), w = n * gs * 1.3 + gs * 0.4, h = gs * 1.45, y = Math.max(h / 2 + 6, (under ? b.top - c * 0.5 : ky - ks / 2 - 14) - h / 2);
     const wrong = t - tab.wrong < 0.4, jolt = wrong && !k.still ? Math.sin(t * 60) * 6 : 0, x = mid - w / 2 + jolt;
     k.glow(mid, y, w * 0.7, wrong ? "255,90,60" : "255,205,100", 0.45);

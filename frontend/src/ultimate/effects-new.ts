@@ -90,7 +90,8 @@ export function titan(setup: Setup): Effect {
 
   return f.effect({
     seconds: TITAN.seconds, say: "The mountain stands up.", why: "The rock there is still molten.",
-    chip: t => "\u23F3 " + (t < TITAN.blows[0]! - TITAN.warn ? "The Titan Rises" : t >= TITAN.breath ? (t >= TITAN.fire ? "The Titan Sinks" : "Choke Its Jaws") : "Crack The Glowing Joint"),
+    // (it only asks for what's there to click: with its limbs gone there's nothing until the breath)
+    chip: t => "\u23F3 " + (t < TITAN.blows[0]! - TITAN.warn ? "The Titan Rises" : t >= TITAN.fire ? "The Titan Sinks" : f.target_("jaws")?.on ? "Choke Its Jaws" : LIMBS.some(x => f.target_(x)?.on) ? "Crack The Glowing Joint" : "The Titan Looms"),
     // a finished word cracks whatever is glowing
     word() { const id = [...LIMBS, "jaws"].find(x => f.target_(x)?.on); if (id) f.click(id); },
   }, () => ({ blows, broken, breath }));
@@ -240,7 +241,7 @@ export function tomb(setup: Setup): Effect {
   const click = (id: string) => (id.startsWith("key:") ? press(Number(id.slice(4))) : f.click(id));
   return f.effect({
     seconds: TOMB.seconds, say: "Be buried with the kings.", why: "That square is under stone.",
-    chip: t => "\u23F3 " + (t < TOMB.pushes[0]! - TOMB.warn ? "The Doors Grind Shut" : now?.final ? "Jam The Walls" : now ? "Press The Glyphs In Order" : t >= TOMB.close ? "The Stone Retreats" : "Squash The Scarabs"),
+    chip: t => "\u23F3 " + (t < TOMB.pushes[0]! - TOMB.warn ? "The Doors Grind Shut" : now?.final ? "Jam The Walls" : now ? "Press The Glyphs In Order" : t >= TOMB.close ? "The Stone Retreats" : scarabs.some(x => f.target_(x.id)?.on) ? "Squash The Scarabs" : "The Walls Wait"),
     // a finished word presses the next key, or squashes a scarab
     word() {
       if (now) return press(tablet.keys.indexOf(tablet.order[tablet.done]!));

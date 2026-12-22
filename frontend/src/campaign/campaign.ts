@@ -510,7 +510,7 @@ export function startCampaign() {
             if (state === "locked" && !boss) disc.append(icon("lock", "ws-lock"));
             // the boss holds its page of the Everbook over its head until you win it back
             if (boss) disc.append(rec ? U.el("span", { class: "ws-wonmark", title: sealText(s.world) }, icon("check"))
-                : U.el("span", { class: "ws-leaf", title: parentPage(s.world) ? `The ${pageName(parentPage(s.world))} page` : "Its page of the Everbook" }));
+                : U.el("span", { class: s.world === "rift" ? "ws-leaf book" : "ws-leaf", title: s.world === "rift" ? "Its book" : parentPage(s.world) ? `The ${pageName(parentPage(s.world))} page` : "Its page of the Everbook" }));
             stopsEl.append(U.el("i", { class: `ws-pad ${state}${boss ? " boss" : ""}${isNext ? " next" : ""}${l === data.sel ? " sel" : ""}`, style: { "--x": x + "%", "--y": y + "%" }, "data-level": l }));
             if (abilityPrize(si, l)) disc.append(U.el("span", { class: "ws-prize", title: `${rec ? "Unlocked" : "Unlocks"}: ${abilityPrize(si, l).name}` }, icon("bolt")));
             const tag = U.el("span", { class: "ws-tag" }, U.el("b", { text: name }));
@@ -18023,7 +18023,7 @@ export function startCampaign() {
             case "word": return boss ? (typeof Companions !== "undefined" && Math.random() < 0.5 && Companions.boss(c.world, "during")) || U.pick(["Pulling ahead!", "Push, push!", "Keep the combo going!", "It can't keep up!"]) : lesson && SKILL_WORD[lesson.id] ? U.pick(SKILL_WORD[lesson.id]) : null;
             case "idle": return boss ? U.pick(["Try an ability: keys 1, 2 and 3!", "A word finished fast blocks its next attack!", "Fill the short words first, they cross the long ones."]) : lesson ? `Remember the lesson: ${lesson.tip}` : null;
             case "wrong": return lesson && lesson.id === "clean" ? "Careful: only trust letters that work across AND down." : null;
-            case "surrender": return boss ? [typeof Companions !== "undefined" && !c.special ? Companions.boss(c.world, "lose") : null, `${b.name} ${pageHolder(pageOf(c.world)) === c.world && !pageWon(pageOf(c.world)) ? "keeps the page" : "takes this one"} for now. Try different abilities from the shop!`]
+            case "surrender": return boss ? [typeof Companions !== "undefined" && !c.special ? Companions.boss(c.world, "lose") : null, `${b.name} ${c.world === "rift" ? (beaten("rift") ? "takes this one" : "keeps the book") : pageHolder(pageOf(c.world)) === c.world && !pageWon(pageOf(c.world)) ? "keeps the page" : "takes this one"} for now. Try different abilities from the shop!`]
                 : "Every pro has had a tough level. Try it again with the tip in mind.";
             case "win": {
                 const cm = info && info.campaign;
