@@ -3,6 +3,7 @@
 // window.UltimateKit is how the campaign starts one.
 import { CUSTOM_VIEWS } from "./custom-views";
 import { type Host } from "./host";
+import { KIT_CSS } from "./kit";
 import { type Layer, noLayer } from "./layer-api";
 import { ultimateOf } from "./list";
 import { createRun, type Run } from "./run";
@@ -31,7 +32,7 @@ function ready() {
   if (asked) return;
   asked = true;
   const style = document.head.appendChild(document.createElement("style"));
-  style.textContent = CSS + Object.values(CUSTOM_VIEWS).map(v => v.css).join("");
+  style.textContent = CSS + KIT_CSS + Object.values(CUSTOM_VIEWS).map(v => v.css).join("");
 }
 
 export const UltimateKit = {

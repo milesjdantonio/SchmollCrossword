@@ -1,7 +1,7 @@
 // "The Boss Is Using the Page": which bosses have an ultimate, and when a fight can have one. This is the only part
 // of the ultimates in the main script; the rest (entry.ts) is fetched for a fight that can use it.
 
-export type Kind = "avalanche" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
+export type Kind = "avalanche" | "meltdown" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
   "belt" | "eruption" | "magma" | "armada" | "solar" | "fortress" | "tempest" | "iceage" | "stampede" | "deep" | "swallow" | "cavein" | "fork";
 
 export interface Entry {
@@ -76,10 +76,9 @@ export const ULTIMATES: Record<string, Entry> = {
     tells: "You are in its belly. The board is digested from the edges inward, and each word you finish spits the newest ring back out.",
     scene: { wash: "linear-gradient(0deg, rgba(92,51,16,.95), rgba(255,171,94,.5))", bits: ["⏳", "🪨", "🐛"], from: "bottom", cue: "low" },
     lines: ["The ground opens.", "Down the throat.", "Nothing leaves whole."] },
-  cave: { kind: "cavein", name: "Cave-In", icon: "🪨", ready: true, seconds: 18, ink: "#2a2226", glow: "#ff9a4d",
-    tells: "Boulders burst into lava that drains down your board, deleting letters as it goes. Finished words cool two puddles.",
-    scene: { wash: "linear-gradient(180deg, rgba(42,34,38,.95), rgba(255,154,77,.55))", bits: ["🪨", "🔥", "💥"], from: "top", cue: "low" },
-    lines: ["The ceiling cracks.", "Stone becomes fire.", "It runs downhill."] },
+  cave: { kind: "meltdown", name: "Core Meltdown", icon: "🪨", ready: true, seconds: 28, ink: "#2a1014", glow: "#ff8a2b",
+    tells: "Lava floods up your board a row at a time: click each coolant valve twice before its row comes, though the first surge gets through. Obsidian fists slam 3 by 3 blocks: click a fist twice while it hangs to break it down to one square. Golems climb up to steal letters, two clicks each. Then the core erupts in rings: click it four times to vent it to the middle only. A finished word cools a row of lava.",
+    lines: ["The floor is mine.", "The core wakes.", "Burn with it."] },
   overdrive: { kind: "fork", name: "Fork Bomb", icon: "💣", ready: true, seconds: 15, ink: "#16204a", glow: "#ff4dd2",
     tells: "Windows open over your board, faster and faster, and each open window overclocks the boss. Click them shut.",
     scene: { wash: "linear-gradient(180deg, rgba(22,32,74,.95), rgba(255,77,210,.55))", bits: ["▮", "⚡", "💣"], from: "centre", cue: "zap" },

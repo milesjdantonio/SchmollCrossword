@@ -4,7 +4,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { type Host, type Square } from "./host";
 import { noLayer } from "./layer-api";
-import { ultimateOf } from "./list";
+import { type Entry, ultimateOf } from "./list";
 import { createRun, TIMES } from "./run";
 import { createView } from "./view";
 
@@ -13,7 +13,12 @@ const SOLUTION = ["CABIN", "AWARE", "BASIC", "IRIEA", "NECAT"];
 
 const NAMES = [0, 1, 2, 3, 4].map(r => "across" + r);
 
-function fight(world: string) {
+// pages a boss no longer uses: their rules are kept, and the older tests still try them
+const OLD: Record<string, () => Entry> = {
+  cave: () => ({ ...ultimateOf("cave")!, kind: "cavein" as const, seconds: 18 }),
+};
+
+function fight(world: string, entry = OLD[world]?.() ?? ultimateOf(world)!) {
   document.body.innerHTML = `<div class="race-bar"><div class="rb-side rb-boss"></div></div><div id="board"></div><div id="clue-bar"></div><ol class="clues">${"<li><span class='clue-text'>a clue</span></li>".repeat(5)}</ol>`;
   const cells = SOLUTION.map(row => Array.from(row, () => document.getElementById("board")!.appendChild(Object.assign(document.createElement("div"), { className: "cell" }))));
   // squares 50 apart, as a laid-out board would have them
@@ -33,10 +38,10 @@ function fight(world: string) {
   const tasks = new Set<(now: number) => boolean | void>();
   let now = 1000;
   const view = createView({
-    host, entry: ultimateOf(world)!, bossSvg: "<svg></svg>", layer: () => noLayer, still: () => false, tone() {},
+    host, entry, bossSvg: "<svg></svg>", layer: () => noLayer, still: () => false, tone() {},
     frames: step => { tasks.add(step); return () => tasks.delete(step); },
   });
-  const run = createRun(ultimateOf(world)!, host, view, () => 0.4);
+  const run = createRun(entry, host, view, () => 0.4);
   const info = { botTime: 100, enraged: false, pending: false };
   const pass = (seconds: number) => {
     for (let t = 0; t < seconds - 1e-9; t += 0.05) {
@@ -74,7 +79,7 @@ describe("on screen", () => {
   }
 
   // what each leaves on the page while it runs, and nothing of it afterwards
-  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv, .av, .sv, .fv, .tv, .iv"))
+  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv, .av, .sv, .fv, .tv, .iv, .uk"))
     + [...document.querySelectorAll<HTMLElement>(".cell")].filter(c => c.style.translate).length;
   const signs: Record<string, () => number> = {
     snow: () => all(".iv"),

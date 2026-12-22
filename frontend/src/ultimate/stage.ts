@@ -44,6 +44,7 @@ const LOOKS: Record<Kind, Look> = {
   armada: { motion: "rise", dots: ["#ff7a2b", "#ffd23f", "#ff3d00"], count: 28, speed: 3, edge: "rgba(255,70,20,.55)", shake: 7 },
   tempest: { motion: "fall", dots: ["#cfe4ff", "#8fb4e8", "#ffffff"], count: 30, speed: 3.4, edge: "rgba(130,176,255,.5)", shake: 8 },
   iceage: { motion: "side", dots: ["#ffffff", "#dff4ff", "#bfe4ff"], count: 30, speed: 3.2, edge: "rgba(190,230,255,.6)", shake: 7 },
+  meltdown: { motion: "rise", dots: ["#ffb347", "#ff6a1a", "#6f6a66"], count: 30, speed: 2.6, edge: "rgba(255,110,40,.55)", shake: 9 },
   fortress: { motion: "side", dots: ["#e8f4ff", "#9fc2d8", "#ffb347"], count: 26, speed: 2.2, edge: "rgba(110,170,210,.5)", shake: 7 },
   eruption: { motion: "rise", dots: ["#ff7a2b", "#ffb347"], count: 26, speed: 3, edge: "rgba(255,90,20,.5)", took: "Burned", shake: 6 },
   horizon: { motion: "spiral", dots: ["#fff", "#c9b6ff", "#ffe27a"], count: 34, speed: 5, edge: "rgba(120,80,220,.6)", glow: "radial-gradient(circle at 50% 50%, rgba(0,0,0,.65), transparent 38%)", took: "Dragged In", gave: "Returned", shake: 5 },

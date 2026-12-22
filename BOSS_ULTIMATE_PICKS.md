@@ -22,3 +22,11 @@ A/B/C refer to BOSS_ULTIMATES_EPIC.md. Notes in quotes are Miles's words; they o
 | Supercharged Glitch | A, Kernel Panic | |
 
 Build order: Magma Wyrm first (the template the others follow), chosen by Claude at Miles's request.
+
+## Built (2026-12-22 on)
+
+Letters lost on the 6x6 test board: ignored / fought perfectly. Videos are in `showreel/`.
+
+| Ultimate | Commit | Lost | Video |
+|---|---|---|---|
+| Core Meltdown (Lava Beast) | | 100% / 33% | |

@@ -2,6 +2,8 @@
 // are marked (marks), so every one can be tested without a screen.
 import { completeSquares, type Host, isComplete, key, openSquares, type Square, squareOf, type Word } from "./host";
 import type { Kind } from "./list";
+import type { Show } from "./field";
+import { meltdown } from "./effects-new";
 
 export type Happening =
   | { type: "broke"; cells: Square[] }       // a way out took part of it away
@@ -59,6 +61,8 @@ export interface Effect {
   solar?(): Solar;
   /** Sir Squall's sky fortress: its cannons, drones and main gun, for drawing. */
   fortress?(): Fortress;
+  /** What a newer ultimate's view draws, and what can be clicked. */
+  show?(): Show;
   /** The screen is a touch screen: there is no cursor to draw, so the effect plays by touch rules instead. */
   touch?(on: boolean): void;
   /** A level of its own, drawn as a bar (noise, heat, air). */
@@ -1984,6 +1988,6 @@ function iceage({ host, random, happened, strength }: Setup): Effect {
 }
 
 export const EFFECTS: Partial<Record<Kind, (setup: Setup) => Effect>> = {
-  avalanche, iceage, thunder, tornado, sandglass, bigtop, crash, overdue, belt, eruption, magma, armada, solar, fortress, tempest, stampede, deep, swallow, cavein,
+  avalanche, iceage, meltdown, thunder, tornado, sandglass, bigtop, crash, overdue, belt, eruption, magma, armada, solar, fortress, tempest, stampede, deep, swallow, cavein,
   fork, horizon, revelation,
 };

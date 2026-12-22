@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { AIR, AVALANCHE, ICE, BELT, CAVEIN, CHARGE, CRASH, DIGEST, EFFECTS, ARMADA, SOLAR, FORT, STORM, MAGMA, MIRRORS, REVEAL, SAND, STAMPEDE, STAMP, TWISTER, UNWRITE, WINDOWS, type Effect } from "./effects";
 import { type Host, key, type Square, type Word } from "./host";
-import { possible, ultimateOf, ULTIMATES } from "./list";
+import { type Entry, possible, ultimateOf, ULTIMATES } from "./list";
 import { LONGEST, createRun, LINES, TIMES, TORN_COST, type View } from "./run";
 
 const SOLUTION = ["CABIN", "AWARE", "BASIC", "IRIEA", "NECAT"];
@@ -58,7 +58,13 @@ const calm = { botTime: 100, enraged: false, pending: false };
 const seeded = () => { let n = 7; return () => (n = (n * 16807) % 2147483647) / 2147483647; };
 
 /** A run of the given world's ultimate, with its meter just filled. */
-function running(world: string, entry = ultimateOf(world)!) {
+// pages a boss no longer uses: their rules are kept, and the older tests still try them
+const OLD: Record<string, () => Entry> = {
+  cave: () => ({ ...ULTIMATES.cave!, kind: "cavein" as const, seconds: 18 }),
+};
+const older = (world: string) => OLD[world]?.() ?? ULTIMATES[world]!;
+
+function running(world: string, entry = older(world)) {
   const b = board(), v = view();
   b.host.world = world;
   const run = createRun(entry, b.host, v, seeded());
@@ -69,7 +75,7 @@ const toWriting = (r: ReturnType<typeof running>) => { r.run.fillNow(); r.run.st
 const toActive = (r: ReturnType<typeof running>) => { toWriting(r); r.pass(TIMES.writing + 0.05); };
 
 // the rules of ultimates not yet in the game: each tried by itself, before it has anything to show
-function trial(world: string, entry = ULTIMATES[world]!) {
+function trial(world: string, entry = older(world)) {
   const b = board(), v = view();
   b.host.world = world;
   const run = createRun({ ...entry, ready: true }, b.host, v, seeded());
