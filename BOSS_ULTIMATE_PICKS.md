@@ -39,3 +39,4 @@ Letters lost on the 6x6 test board: ignored / fought perfectly. Videos are in `s
 | The Greatest Show (Ringmaster) | | 100% / 46% | |
 | Total System Crash (Glitch) | | 100% / 39% | |
 | Kernel Panic (Supercharged Glitch) | | 100% / 39% | |
+| The Unwritten Book (Cursed Angel): 3 minutes of six other bosses' pages | | about 45% with a perfect counter | |

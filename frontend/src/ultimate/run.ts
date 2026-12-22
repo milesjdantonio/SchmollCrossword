@@ -122,7 +122,8 @@ export function createRun(entry: Entry, host: Host, view: View, random: () => nu
         if (t >= TIMES.writing) land();
       } else if (state === "active") {
         effect!.step(dt);
-        const longer = () => { lasts = Math.min(Math.max(LONGEST, entry.seconds), lasts + (effect!.extra?.() ?? 0)); };
+        // only added time is capped: an ultimate may already run longer than that by itself (the book does)
+        const longer = () => { const more = effect!.extra?.() ?? 0; if (more) lasts = Math.min(Math.max(LONGEST, entry.seconds), lasts + more); };
         longer();
         if (!effect!.over() && t >= lasts) {
           effect!.expire?.();

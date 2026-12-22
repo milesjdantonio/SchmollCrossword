@@ -1,7 +1,7 @@
 // "The Boss Is Using the Page": which bosses have an ultimate, and when a fight can have one. This is the only part
 // of the ultimates in the main script; the rest (entry.ts) is fetched for a fight that can use it.
 
-export type Kind = "avalanche" | "panic" | "syscrash" | "circus" | "ride" | "fleet" | "chapter" | "factory" | "curse" | "nutstorm" | "meltdown" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
+export type Kind = "avalanche" | "codex" | "panic" | "syscrash" | "circus" | "ride" | "fleet" | "chapter" | "factory" | "curse" | "nutstorm" | "meltdown" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
   "belt" | "eruption" | "magma" | "armada" | "solar" | "fortress" | "tempest" | "iceage" | "stampede" | "deep" | "swallow" | "cavein" | "fork";
 
 export interface Entry {
@@ -55,10 +55,9 @@ export const ULTIMATES: Record<string, Entry> = {
   space: { kind: "solar", name: "The Solar System", icon: "🪐", ready: true, seconds: 30, ink: "#1b1036", glow: "#a98bff",
     tells: "The Void takes the solar system and throws it at your board, a planet at a time, each with its own weather: Mercury burns a row, Venus rots a cloud, Earth and its Moon crater two places, Mars turns letters into the wrong ones, Jupiter drags them in, Saturn's rings come off and carry words to the Void, Uranus freezes two columns, Neptune's wind shoves rows aside. Click a planet three times to knock it back, or finish a word, but even a planet turned aside still grazes the board. Click a ring to take its word back. Last comes the Sun and its heat ray: click it four times to make the Void drop it, though its last flare still falls.",
     lines: ["I hold the whole sky.", "Every world, thrown at you.", "Nothing orbits you now."] },
-  rift: { kind: "revelation", name: "Revelation", icon: "🌟", ready: true, seconds: 25, ink: "#5a3a06", glow: "#ffe08a",
-    tells: "Short versions of three other pages in a row, then Judgment: four rows are struck one after another. A finished word turns a strike aside.",
-    scene: { wash: "radial-gradient(ellipse at 50% 0%, rgba(255,240,180,.95), rgba(90,58,6,.6) 70%)", bits: ["✦", "🪶", "🌟"], from: "top", cue: "bell" },
-    lines: ["Behold.", "Three pages. One verdict.", "Judgment comes."] },
+  rift: { kind: "codex", name: "The Unwritten Book", icon: "🌟", ready: true, seconds: 30, ink: "#5a3a06", glow: "#ffe08a",
+    tells: "For three minutes its own moves give way to the book: six other bosses' ultimates, one page at a time, with a short breath between them. Words you've finished are safe all through it. Each tear before it lands takes pages out.",
+    lines: ["Behold the Everbook.", "Every page is mine.", "Endure them all."] },
   hollow: { kind: "nutstorm", name: "Nut Meteor Shower", icon: "🐿️", ready: true, seconds: 26, ink: "#4a2a10", glow: "#e0a25c",
     tells: "Squirrels load two catapults and sling acorns, pinecones and walnuts that burst over 3 by 3 blocks: click a nut in the air to knock it apart, so only a shell fragment lands. Then a walnut far too big drops over 5 by 5: click it five times to crack it down to 3 by 3. A finished word knocks apart the next nut.",
     lines: ["Here they come.", "Load the catapults.", "Nuts, nuts, nuts."] },

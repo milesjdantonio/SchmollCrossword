@@ -54,6 +54,7 @@ const LOOKS: Record<Kind, Look> = {
   circus: { motion: "fall", dots: ["#ff6a7a", "#ffcf3f", "#6ab8ff", "#8be08b"], count: 40, speed: 3, edge: "rgba(200,40,70,.5)", shake: 9 },
   syscrash: { motion: "twinkle", dots: ["#4dfcff", "#ff28be", "#ffffff"], count: 30, speed: 1.2, edge: "rgba(77,252,255,.45)", shake: 9 },
   panic: { motion: "side", dots: ["#ff4dd2", "#6ab8ff", "#ffffff"], count: 34, speed: 1.1, edge: "rgba(255,77,210,.5)", shake: 9 },
+  codex: { motion: "spiral", dots: ["#ffe08a", "#ffffff", "#c9a6ff"], count: 28, speed: 4, edge: "rgba(255,214,110,.5)", shake: 8 },
   fortress: { motion: "side", dots: ["#e8f4ff", "#9fc2d8", "#ffb347"], count: 26, speed: 2.2, edge: "rgba(110,170,210,.5)", shake: 7 },
   eruption: { motion: "rise", dots: ["#ff7a2b", "#ffb347"], count: 26, speed: 3, edge: "rgba(255,90,20,.5)", took: "Burned", shake: 6 },
   horizon: { motion: "spiral", dots: ["#fff", "#c9b6ff", "#ffe27a"], count: 34, speed: 5, edge: "rgba(120,80,220,.6)", glow: "radial-gradient(circle at 50% 50%, rgba(0,0,0,.65), transparent 38%)", took: "Dragged In", gave: "Returned", shake: 5 },

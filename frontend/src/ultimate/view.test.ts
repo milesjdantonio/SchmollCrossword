@@ -15,6 +15,7 @@ const NAMES = [0, 1, 2, 3, 4].map(r => "across" + r);
 
 // pages a boss no longer uses: their rules are kept, and the older tests still try them
 const OLD: Record<string, () => Entry> = {
+  rift: () => ({ ...ultimateOf("rift")!, kind: "revelation" as const, seconds: 25 }),
   arcade: () => ({ ...ultimateOf("arcade")!, kind: "crash" as const, seconds: 22 }),
   overdrive: () => ({ ...ultimateOf("overdrive")!, kind: "fork" as const, seconds: 15 }),
   dunes: () => ({ ...ultimateOf("dunes")!, kind: "swallow" as const, seconds: 15 }),
@@ -268,6 +269,21 @@ describe("on screen", () => {
     expect(all(".ult-mark")).toBeGreaterThan(0);
     f.run.stop();
     expect(all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-meter")).toBe(0);
+    expect(f.tasks.size).toBe(0);
+  });
+
+  it("the book draws the page that's open, and leaves nothing when the fight is left mid-page", () => {
+    const f = fight("rift", ultimateOf("rift")!);
+    f.run.fillNow();
+    f.pass(TIMES.call + TIMES.writing + 8);
+    expect(all(".uk")).toBeGreaterThan(0);
+    expect(all(".ult-book")).toBe(1);
+    // through the run, it's still going long after the seconds its entry lists
+    f.pass(ultimateOf("rift")!.seconds * 3);
+    expect(f.run.state).toBe("active");
+    expect(all(".ult-book")).toBe(1);
+    f.run.stop();
+    expect(traces()).toBe(0);
     expect(f.tasks.size).toBe(0);
   });
 });

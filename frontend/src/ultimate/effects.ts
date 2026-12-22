@@ -2,6 +2,7 @@
 // are marked (marks), so every one can be tested without a screen.
 import { completeSquares, type Host, isComplete, key, openSquares, type Square, squareOf, type Word } from "./host";
 import type { Kind } from "./list";
+import { codex } from "./codex";
 import type { Show } from "./field";
 import { meltdown, nutstorm, curse, factory, chapter, fleet, ride, circus, syscrash, panic } from "./effects-new";
 
@@ -63,6 +64,8 @@ export interface Effect {
   fortress?(): Fortress;
   /** What a newer ultimate's view draws, and what can be clicked. */
   show?(): Show;
+  /** The book: the ultimate of another boss that's open just now, to be drawn as its own. */
+  page?(): { kind: Kind; effect: Effect } | null;
   /** The screen is a touch screen: there is no cursor to draw, so the effect plays by touch rules instead. */
   touch?(on: boolean): void;
   /** A level of its own, drawn as a bar (noise, heat, air). */
@@ -1988,6 +1991,6 @@ function iceage({ host, random, happened, strength }: Setup): Effect {
 }
 
 export const EFFECTS: Partial<Record<Kind, (setup: Setup) => Effect>> = {
-  avalanche, iceage, panic, syscrash, circus, ride, fleet, chapter, factory, curse, nutstorm, meltdown, thunder, tornado, sandglass, bigtop, crash, overdue, belt, eruption, magma, armada, solar, fortress, tempest, stampede, deep, swallow, cavein,
+  avalanche, iceage, codex, panic, syscrash, circus, ride, fleet, chapter, factory, curse, nutstorm, meltdown, thunder, tornado, sandglass, bigtop, crash, overdue, belt, eruption, magma, armada, solar, fortress, tempest, stampede, deep, swallow, cavein,
   fork, horizon, revelation,
 };
