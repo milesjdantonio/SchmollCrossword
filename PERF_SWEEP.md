@@ -15,7 +15,7 @@ passed on it: vitest, three type checks, 101 node tests, Java tests.
 | 16:45 | Win: the set piece's graphics shaders are built while idle (the warm-up draws two frames) | about 200 ms freeze on the winning letter | about 66 ms (the first win of a visit still hitches) | 60b98135 |
 | 16:45 | Cave boss lava squares repaint 10 times a second, not 60 | minions 51% of frames lost, molten 43% | 11%, 35% (still the heaviest fight) | 60b98135 |
 | 16:45 | Three JavaScript errors in the Sandworm and Lava Beast moves when a move was cleared mid-update | errors | guarded | 60b98135 |
-| 17:50 | Finished-word wave through the board runs as a script animation instead of restyling each square | phone typing 43-54% of frames lost (live 37-40%) | 39-47%, level with live | next commit |
+| 17:50 | Finished-word wave through the board runs as a script animation instead of restyling each square | phone typing 43-54% of frames lost (live 37-40%) | 39-47%, level with live | 93a0aa31 |
 
 Board changes that move less than before: one snowflake in five turns, one board flower in four sways, every other stem
 up the sides sways, rain's extra rings ripple twice, and finished-square shimmer (ocean, arcade) runs a few times and
@@ -33,6 +33,10 @@ Measured in headless Edge; "phone" is a 390x844 screen at 3x with the processor 
 - **Collection, Banners:** opening it drops most frames for a moment (the heavier boss banners are drawn live).
   Pictures made ahead, like the Settings world cards, would fix it.
 - **First time only:** the first win, the first visit to some islands and reveals, How to Play's first open.
+
+## Leaks
+
+A five-minute boss fight (Thunderhead): page elements, canvases, timers, listeners and memory stayed level.
 
 ## Server
 
