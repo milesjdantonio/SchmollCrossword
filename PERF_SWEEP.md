@@ -15,7 +15,8 @@ passed on it: vitest, three type checks, 101 node tests, Java tests.
 | 16:45 | Win: the set piece's graphics shaders are built while idle (the warm-up draws two frames) | about 200 ms freeze on the winning letter | about 66 ms (the first win of a visit still hitches) | 60b98135 |
 | 16:45 | Cave boss lava squares repaint 10 times a second, not 60 | minions 51% of frames lost, molten 43% | 11%, 35% (still the heaviest fight) | 60b98135 |
 | 16:45 | Three JavaScript errors in the Sandworm and Lava Beast moves when a move was cleared mid-update | errors | guarded | 60b98135 |
-| 17:50 | Finished-word wave through the board runs as a script animation instead of restyling each square | phone typing 43-54% of frames lost (live 37-40%) | 39-47%, level with live | 93a0aa31 |
+| 17:35 | Finished-word wave through the board runs as a script animation instead of restyling each square | | | 93a0aa31 |
+| 17:50 | That wave is off on touch screens (the finished word itself still waves) | phone typing 36-53% of frames lost on the live site | 29-39%, four back-to-back pairs | db870a81 |
 
 Board changes that move less than before: one snowflake in five turns, one board flower in four sways, every other stem
 up the sides sways, rain's extra rings ripple twice, and finished-square shimmer (ocean, arcade) runs a few times and
@@ -25,18 +26,22 @@ then only on the word you're typing.
 
 Measured in headless Edge; "phone" is a 390x844 screen at 3x with the processor slowed four times, not a real phone.
 
-- **Typing on a phone: about 40% of frames lost, new and live alike.** It is the animation that plays on a finished
-  word: with every CSS animation off it falls to about 14%; the board's wave alone is about 12 of those points.
-  Going lower means showing fewer effects on phones.
-- **Boss fights:** typing loses 6-20% on a desktop (the first use of each effect compiles graphics shaders), and
-  about 90% on the phone profile. Cave lava is the heaviest desktop fight.
+- **Typing on a phone: still 29-39% of frames lost.** The rest is mostly the other animations that play on a
+  finished word and its clue: with every CSS animation off it falls to about 10-14%.
+- **Boss fights:** typing loses 6-20% on a desktop (the first use of each effect compiles graphics shaders). On the
+  phone profile it is the worst number here: 82-87% (live 89%, one run). No single part was to blame; with every
+  animation off it was 61% (one run). Cave lava is the heaviest desktop fight.
 - **Collection, Banners:** opening it drops most frames for a moment (the heavier boss banners are drawn live).
-  Pictures made ahead, like the Settings world cards, would fix it.
+  Pictures made ahead, like the Settings world cards, should fix it; skipping off-screen tiles did not.
 - **First time only:** the first win, the first visit to some islands and reveals, How to Play's first open.
 
 ## Leaks
 
 A five-minute boss fight (Thunderhead): page elements, canvases, timers, listeners and memory stayed level.
+
+## Video
+
+`showreel/performance-before-after.mp4`: the live build beside this one (Settings, a win, a knock-out, phone typing).
 
 ## Server
 
