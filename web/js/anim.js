@@ -60,8 +60,12 @@ const Anim = (() => {
             cv.width = cv.height = 8;
             let inst = null;
             try {
-                inst = new R.Rive({ buffer: buf.slice(0), canvas: cv, autoplay: false,
-                    onLoad: () => { try { inst.cleanup(); } catch (err) { /* gone */ } release(cv); }, onLoadError: () => release(cv) });
+                // (it plays for two frames: the graphics shaders are built on the first one drawn, and building them
+                // at the win froze the page for a tenth of a second)
+                const done = () => { try { inst.cleanup(); } catch (err) { /* gone */ } release(cv); };
+                inst = new R.Rive({ buffer: buf.slice(0), canvas: cv, autoplay: true,
+                    onLoad: () => { try { inst.resizeDrawingSurfaceToCanvas(1); } catch (err) { /* gone */ } requestAnimationFrame(() => requestAnimationFrame(done)); },
+                    onLoadError: () => release(cv) });
             } catch (err) { release(cv); }
         }).catch(() => null);
     }

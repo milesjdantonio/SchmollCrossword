@@ -16205,7 +16205,7 @@ export function startCampaign() {
                 if (!closing) {
                     for (const [rr, cc] of scopeAll()) {
                         const p = mvCenter([rr, cc]); if (Math.hypot(p.x - c0.x, p.y - c0.y) > r - sz * 0.15) continue;
-                        const id = mvId([rr, cc]); f.pitCells.add(id);
+                        const id = mvId([rr, cc]); f.pitCells?.add(id);
                         const ch = g.letters[rr][cc];
                         if (!ch || !libTakeable([rr, cc])) { sinking.delete(id); continue; }
                         const t = (sinking.get(id) || 0) + dt; sinking.set(id, t); want.add(id);
@@ -16214,7 +16214,7 @@ export function startCampaign() {
                             mvSlideTile(ch, p, c0, 520, true); mvSandFx(p.x, p.y, 10, 0); mvBeep(150, 70, 0.12, 0.06, "sawtooth");
                         }
                     }
-                } else { f.pitCells.clear(); sinking.clear(); }
+                } else { f.pitCells?.clear(); sinking.clear(); }
                 mvSync(shown, want, "mv-sinking");
                 if (Math.random() < dt * 16) { const a = Math.random() * 6.283, d = r * (0.85 + Math.random() * 0.2); mvSandFx(c0.x + Math.cos(a) * d, c0.y + Math.sin(a) * d, 1, 0); }
                 if (clock > G + 3.5 && !closing) { closing = true; if (fightOn()) { bossGain(armor ? 1 : 2); floatText("The pit swallowed its fill: the Sandworm gains ground", false); } }
@@ -16875,7 +16875,7 @@ export function startCampaign() {
                     if (hit.length) bossWipe(hit);
                     mvLavaFx(p.x, p.y, 40, 1); FX.ring({ x: p.x, y: p.y, color: "#ffb347", r0: 8, r1: sz * 2.4, dur: 0.5, width: 7 }); FX.shake(9, 420); mvBeep(130, 50, 0.4, 0.11, "sawtooth");
                     // the whole column goes up in lava, square by square, and stays molten for a good while: every letter in it is burnt away
-                    const col = g.col; f.hotcols.set(col, performance.now() + 1200 + 5200);
+                    const col = g.col; f.hotcols?.set(col, performance.now() + 1200 + 5200);
                     FX.ring({ x: p.x, y: p.y, color: "#ffffff", r0: sz * 0.3, r1: sz * 1.7, dur: 0.35, width: 5 }); mvFlash(0.2, 300);
                     mvLavaColumn(col, 99, 0, 2800); floatText("The cursor exploded and left a lava column", false);
                     setTimeout(() => { if (f.hotcols) f.hotcols.delete(col); }, 1200 + 5200);
