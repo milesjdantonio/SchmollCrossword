@@ -9,3 +9,10 @@ passed on it: vitest, three type checks, 101 node tests, Java tests.
 | Time | What | Before | After | Commit |
 |---|---|---|---|---|
 | 13:35 | Merge and tests | | | 86d728a6 |
+| 14:00 | Settings opens without freezing (world cards are shipped pictures; audio set up while idle) | 750 ms freeze, 78% of frames lost | 66 ms worst, 2.5% lost | 389d6173 |
+| 15:25 | Board decorations on a full board, idle (robot, carnival, volcano, rift, rain, garden) | 139-230 ms of work a second | 61-205 (robot 200 to 81, carnival 150 to 71) | 8a0bae40 |
+| 15:25 | Boss knock-out (16 shattered copies no longer animate) | garden 23% lost, 250 ms worst; 415-534 ms/s | 11% lost, 150 ms; 200-240 ms/s | 8a0bae40 |
+
+Board changes that move less than before: one snowflake in five turns, one board flower in four sways, every other stem
+up the sides sways, rain's extra rings ripple twice, and finished-square shimmer (ocean, arcade) runs a few times and
+then only on the word you're typing.
