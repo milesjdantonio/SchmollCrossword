@@ -118,7 +118,8 @@ export const createNutsView: Make = kitView<NutShow>("nutstorm", "#e0a25c", k =>
       k.glow(x, y, big * 0.95, "255,150,50", 0.8);
       if (!k.still) {
         const back = big * 0.68, tail = [x - (vx / v) * back, y - (vy / v) * back] as const;
-        k.puff(tail[0], tail[1], n.giant ? 2 : 1, "255,150,50", c * 0.6, big * 0.16, "glow", 0.35);
+        // no sparks of light off the giant: that many on one spot turn into a white ball of their own
+        if (!n.giant && Math.random() < k.dt * 30) k.puff(tail[0], tail[1], 1, "255,150,50", c * 0.6, big * 0.16, "glow", 0.35);
         if (Math.random() < k.dt * 24) k.puff(tail[0], tail[1], 1, "90,70,60", c * 0.4, big * 0.22, "smoke", 0.8);
       }
       nut(k, x, y, big, n.giant ? 2 : n.kind, n.giant ? Math.sin(t * 3) * 0.18 : t * (n.side ? -6 : 6));

@@ -123,6 +123,8 @@ export function field({ host, happened, random, strength }: Setup) {
     mark, unmark, take, target, off, click, later, effect,
     target_: (id: string) => targets.get(id),
     get t() { return t; },
+    /** A full-strength boss on a 9 by 9 board: blows are sized for small boards, so these hit wider there. */
+    big: size >= 8 && strength > 0.85,
     /** Stronger bosses do more of each thing. */
     many: (full: number) => (strength > 0.85 ? full : Math.max(1, Math.ceil(full * 0.65))),
   };

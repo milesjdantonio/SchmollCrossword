@@ -32,7 +32,7 @@ export function meltdown(setup: Setup): Effect {
     f.take(cells);
     f.mark(cells, "molten", 99, true, end);
   };
-  f.later(MELT.surge, flood);
+  f.later(MELT.surge, () => { flood(); if (f.big) flood(); });
   MELT.rise.slice(0, f.many(MELT.rise.length)).forEach((at, i) => {
     const valve = { id: "v" + i, at, shut: false };
     f.later(at - MELT.valve, () => { valves.push(valve); f.target(valve.id, 2, () => { valve.shut = true; }); });
@@ -44,7 +44,8 @@ export function meltdown(setup: Setup): Effect {
     f.target(fist.id, 2, () => { fist.crumbled = true; });
     f.later(land, () => {
       f.off(fist.id);
-      const hit: Square[] = fist.crumbled ? [[r + 1, c + 1]] : f.block(r, c, 3, 3);
+      const rubble: Square[] = f.big ? [[r + 1, c], [r + 1, c + 1], [r + 1, c + 2]] : [[r + 1, c + 1]];
+      const hit: Square[] = fist.crumbled ? rubble : f.block(r, c, 3, 3);
       f.take(hit);
       f.mark(hit, "smash", 6, true, end);
     });
@@ -178,7 +179,8 @@ export function curse(setup: Setup): Effect {
     f.later(fire, () => {
       beam.sealed = i < broken;
       // sealed, only a flicker reaches the crossing
-      const hit = beam.sealed ? f.block(beam.r, Math.max(0, Math.min(size - 3, beam.c - 1)), 1, 3) : [...f.row(beam.r), ...f.column(beam.c)];
+      const left = Math.max(0, Math.min(size - 3, beam.c - 1)), heart = f.block(Math.max(0, Math.min(size - 3, beam.r - 1)), left, 3, 3);
+      const hit = beam.sealed ? (f.big ? heart : f.block(beam.r, left, 1, 3)) : [...f.row(beam.r), ...f.column(beam.c), ...(f.big ? heart : [])];
       f.take(hit);
       f.mark(hit, "glass", 6, true, end);
     });
@@ -234,7 +236,7 @@ export function factory(setup: Setup): Effect {
     f.later(land, () => {
       f.off(press.id);
       // with its cable cut it only drops, and dents the middle
-      const hit = under(press.cut ? [[r + 1, c + 1]] : window(r, c, span));
+      const hit = under(press.cut ? (f.big ? [[r + 1, c], [r + 1, c + 1], [r + 1, c + 2]] : [[r + 1, c + 1]]) : window(r, c, span));
       f.take(hit);
       f.mark(hit, "dent", 6, true, end);
     });
@@ -256,7 +258,8 @@ export function factory(setup: Setup): Effect {
   });
   f.later(great.land, () => {
     f.off("breaker");
-    const hit = great.halted ? f.row(great.row) : f.all();
+    const under2 = great.row === size - 1 ? great.row - 1 : great.row + 1;
+    const hit = great.halted ? [...f.row(great.row), ...(f.big ? f.row(under2) : [])] : f.all();
     f.take(hit);
     f.mark(hit, "dent", 6, true, end);
   });
@@ -296,7 +299,7 @@ export function chapter(setup: Setup): Effect {
       f.off(row.id);
       // the quill crosses the line out, but one blot still lands
       const cells = f.row(row.r).filter(([r, c]) => f.loose(r, c));
-      const hit = row.crossed ? cells.slice(0, 1) : f.row(row.r);
+      const hit = row.crossed ? cells.slice(0, f.big ? 3 : 1) : f.row(row.r);
       f.take(hit);
       f.mark(hit, "ink", 6, true, end);
     });
@@ -472,7 +475,7 @@ export function ride(setup: Setup): Effect {
       f.mark(cells, "grit", 5, true, end);
     });
   }
-  cross(RIDE.pass, false, 3, 1);
+  cross(RIDE.pass, false, 3, f.big ? 2 : 1);
   cross(RIDE.back, true, 2, 1);
   f.later(RIDE.omen, () => f.target("thumper", 5, () => { thumped = true; }));
 

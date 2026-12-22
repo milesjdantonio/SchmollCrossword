@@ -89,7 +89,7 @@ export function codex(setup: Setup): Effect {
     over: () => false,
     left: () => Math.max(0, 1 - all / lasts),
     marks: () => (page ? page.marks() : fading.map(m => ({ kind: m.kind, cells: m.cells.filter(([r, c]) => openSquares(setup.host).some(([a, b]) => a === r && b === c)) }))),
-    chip: () => (page ? `\u{1F31F} Page ${index + 1}/${pages.length} \u00B7 ${page.chip()}` : `\u{1F31F} The Page Turns`),
+    chip: () => (page ? `\u{1F31F} ${index + 1}/${pages.length} \u00B7 ${page.chip().replace(/^\S+\s/, "")}` : `\u{1F31F} The Page Turns`),
     show: () => (page?.show?.() ?? { t: 0, size: setup.host.size, targets: [] }) as Show,
     page: () => (page ? { kind: current()!.kind, effect: page } : null),
   };
