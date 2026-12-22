@@ -485,88 +485,190 @@ export function fleet(setup: Setup): Effect {
   }, () => ({ seals, jellies, arcs, whales, orcas, blue }));
 }
 
-// ---- The Sandworm: the Ride. It ploughs across three rows, riders hop off with sand bombs and tools, and it comes back ----
+// ---- The Sandworm: the Ride. It comes with riders on its back. Left to plough three rows, they leap off and fight on your
+// board; thumped off course it takes only two, and they stay aboard, shooting from its back as it circles ----
 export const RIDE = {
-  seconds: 29,
-  omen: 3, pass: 6.4, back: 24.2,
-  /** How long after a pass begins it reaches the first column, and how long it takes per column. */
-  reach: 1, step: 0.18,
-  bombs: [10.4, 14.6, 18.8], fuse: 3,
-  diggers: [9.8, 12.2, 15.6, 17.8, 21], dig: 2.4,
+  seconds: 30,
+  /** The thumper appears, the worm arrives (the thumper's deadline), and it comes back. */
+  omen: 3, pass: 6.6, back: 24.4,
+  /** Seconds per column: the first pass is slow enough to see who is on it. */
+  step: 0.3, backStep: 0.2,
+  /** Riders leap one after another; each strikes three times. */
+  leap: 1.1, each: 0.45, flight: 0.7, strikes: [0.5, 4, 7.5], windup: 1.3,
+  /** Shooting from its back. */
+  arrows: 1.45, arrowFlight: 1.6, bombs: 3.6, bombFlight: 2.3,
 };
+export const RIDERS = ["maul", "bomber", "blade", "archer"] as const;
+/** Which of its rings each rider sits on. */
+export const SEATS = [3, 5, 7, 9];
+export interface Pass { from: number; rows: number[]; back: boolean }
 export interface RideShow extends Show {
-  passes: { from: number; rows: number[]; back: boolean }[];
+  passes: Pass[];
   thumped: boolean;
-  bombs: { id: string; r: number; c: number; from: number; blow: number; dud: boolean }[];
-  diggers: { id: string; r: number; c: number; from: number; done: number; chased: boolean; tool: number }[];
+  riders: { id: string; kind: number; leap: number; r: number; c: number; down: number; on: boolean }[];
+  strikes: { rider: number; from: number; at: number; r: number; c: number; cells: Square[]; off: boolean }[];
+  shots: { id: string; bomb: boolean; rider: number; from: number; land: number; r: number; c: number; stopped: boolean }[];
 }
+
+/** When the worm's first pass is over and it turns, on a board this wide. */
+export const rideTurn = (size: number) => RIDE.pass + (size + 2.5) * RIDE.step;
+
+/** Where the worm's head is, in squares (column, row, as cell centres), and how thick it is there. */
+export function wormAt(t: number, passes: Pass[], thumped: boolean, size: number): { x: number; y: number; r: number } {
+  const middle = (size - 1) / 2;
+  const lane = (p: Pass | undefined) => (p && p.rows.length ? p.rows[0]! + (p.rows.length - 1) / 2 : middle);
+  const thick = (p: Pass | undefined) => Math.max(0.72, (p?.rows.length || 2) * 0.52);
+  const first = passes.find(p => !p.back), second = passes.find(p => p.back);
+  if (t >= RIDE.back) return { x: size + 0.5 - (t - RIDE.back) / RIDE.backStep, y: lane(second), r: thick(second) };
+  const along = { x: -1.5 + (t - RIDE.pass) / RIDE.step, y: lane(first), r: thick(first) };
+  const turn = rideTurn(size);
+  if (!thumped || t < turn) return along;
+  // round and round the board, gliding into the circle from the end of its pass and out of it to come back
+  const angle = ((t - turn) / 9.5) * Math.PI * 2;
+  const round = { x: middle + Math.cos(angle) * size * 0.98, y: middle + Math.sin(angle) * size * 0.6, r: 0.8 };
+  const out = { x: size + 0.5, y: lane(second), r: thick(second) };
+  const mix = (a: typeof round, b: typeof round, k: number) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, r: a.r + (b.r - a.r) * k });
+  const ease = (k: number) => k * k * (3 - 2 * k);
+  const inward = clamp((t - turn) / 1.4), outward = clamp((t - (RIDE.back - 1.6)) / 1.6);
+  const circling = mix(along, round, ease(inward));
+  return outward > 0 ? mix(circling, out, ease(outward)) : circling;
+}
+
 export function ride(setup: Setup): Effect {
   const f = field(setup), size = f.size, end = RIDE.seconds - 0.1;
-  const passes: RideShow["passes"] = [], bombs: RideShow["bombs"] = [], diggers: RideShow["diggers"] = [];
+  const passes: Pass[] = [], riders: RideShow["riders"] = [], strikes: RideShow["strikes"] = [], shots: RideShow["shots"] = [];
   let thumped = false;
   /** The neighbouring rows with the most letters. */
   function rows(n: number) {
-    const [r] = f.heaviest(Math.min(n, size), size);
-    return [...Array(Math.min(n, size)).keys()].map(i => r + i);
+    const many = Math.min(n, size), [r] = f.heaviest(many, size);
+    return [...Array(many).keys()].map(i => r + i);
   }
-  function cross(from: number, back: boolean, wide: number, narrow: number) {
-    const pass = { from, rows: [] as number[], back };
-    f.later(from - 3, () => { pass.rows = rows(wide); passes.push(pass); });
-    f.later(from, () => {
-      // the thumper calls it off course: it only takes the narrow track
-      if (thumped) pass.rows = pass.rows.slice(Math.floor((pass.rows.length - narrow) / 2), Math.floor((pass.rows.length - narrow) / 2) + narrow);
-      f.off("thumper");
-    });
-    for (let i = 0; i < size; i++) f.later(from + RIDE.reach + i * RIDE.step, () => {
+  function cross(from: number, step: number, lead: number, back: boolean, pass: Pass) {
+    for (let i = 0; i < size; i++) f.later(from + (i + lead) * step, () => {
       const c = back ? size - 1 - i : i;
       const cells = f.column(c).filter(([r]) => pass.rows.includes(r));
       f.take(cells);
       f.mark(cells, "grit", 5, true, end);
     });
   }
-  cross(RIDE.pass, false, 3, f.big ? 2 : 1);
-  cross(RIDE.back, true, 2, 1);
+
+  const count = f.many(RIDERS.length);
+  for (let i = 0; i < count; i++) riders.push({ id: "r" + i, kind: i, leap: 0, r: 0, c: 0, down: 0, on: false });
+  // the squares a rider's strike takes, chosen as they wind up
+  function aim(kind: number): { r: number; c: number; cells: Square[] } {
+    const span = Math.min(3, size);
+    if (kind === 0) {                                  // the maul: a cross, two squares out on a big board
+      const [r0, c0] = f.heaviest(span, span), r = r0 + 1, c = c0 + 1, far = f.big ? 2 : 1;
+      return { r, c, cells: f.all().filter(([a, b]) => (a === r && Math.abs(b - c) <= far) || (b === c && Math.abs(a - r) <= far)) };
+    }
+    if (kind === 1) {                                  // the sand bomb: a block
+      const [r0, c0] = f.heaviest(span, span);
+      return { r: r0 + 1, c: c0 + 1, cells: f.block(r0, c0, span, span) };
+    }
+    if (kind === 2) {                                  // the blade: a dash across a slant
+      const long = Math.min(f.big ? 5 : 4, size), down = f.random() < 0.5;
+      const [r0, c0] = f.heaviest(long, long);
+      const cells = [...Array(long).keys()].flatMap(i => {
+        const r = r0 + (down ? i : long - 1 - i), c = c0 + i;
+        return [[r, c], [r, Math.min(size - 1, c + 1)]] as Square[];
+      }).filter(([a, b], i, all) => f.open(a, b) && all.findIndex(([x, y]) => x === a && y === b) === i);
+      return { r: r0 + (down ? 0 : long - 1), c: c0, cells };
+    }
+    const pool = [...f.letters()], cells: Square[] = [];       // the bow: arrows into scattered letters
+    while (cells.length < (f.big ? 4 : 3) && pool.length) cells.push(pool.splice(Math.floor(f.random() * pool.length), 1)[0]!);
+    return { r: cells[0]?.[0] ?? 0, c: cells[0]?.[1] ?? 0, cells };
+  }
+
   f.later(RIDE.omen, () => f.target("thumper", 5, () => { thumped = true; }));
+  f.later(RIDE.pass - 2.6, () => passes.push({ from: RIDE.pass, rows: rows(3), back: false }));
+  f.later(RIDE.pass, () => {
+    f.off("thumper");
+    const first = passes[0]!;
+    // called off course, it only takes two lanes
+    if (thumped) first.rows = first.rows.slice(0, Math.min(2, first.rows.length));
+    cross(RIDE.pass, RIDE.step, 1.5, false, first);
+    if (thumped) shoot();
+    else riders.forEach((rider, i) => hop(rider, i));
+  });
 
-  RIDE.bombs.slice(0, f.many(RIDE.bombs.length)).forEach((from, i) => f.later(from, () => {
-    const [r, c] = f.heaviest(Math.min(3, size), Math.min(3, size));
-    const bomb = { id: "b" + i, r: r + 1, c: c + 1, from, blow: from + RIDE.fuse, dud: false };
-    bombs.push(bomb);
-    f.target(bomb.id, 2, () => { bomb.dud = true; });
-    f.later(bomb.blow, () => {
-      f.off(bomb.id);
-      // a dud still pops where it lies
-      if (bomb.dud) { f.take([[bomb.r, bomb.c]]); return; }
-      const hit = f.around(bomb.r, bomb.c, 1);
-      f.take(hit);
-      f.mark(hit, "blast", 6, true, end);
+  // ---- not thumped: they leap off and fight ----
+  function hop(rider: RideShow["riders"][number], i: number) {
+    const leap = RIDE.pass + RIDE.leap + i * RIDE.each;
+    f.later(leap, () => {
+      const spot = f.pick(f.prey()) ?? f.pick(f.all());
+      if (!spot) return;
+      rider.leap = leap;
+      [rider.r, rider.c] = spot;
     });
-  }));
-  RIDE.diggers.slice(0, f.many(RIDE.diggers.length)).forEach((from, i) => f.later(from, () => {
-    const at = f.pick(f.prey());
-    if (!at) return;
-    const digger = { id: "d" + i, r: at[0], c: at[1], from, done: from + RIDE.dig, chased: false, tool: i % 3 };
-    diggers.push(digger);
-    f.target(digger.id, 1, () => { digger.chased = true; });
-    f.later(digger.done, () => {
-      f.off(digger.id);
-      if (digger.chased) return;
-      // their own letter, and whatever's loose beside it
-      const next = f.around(at[0], at[1], 1).find(([r, c]) => (r !== at[0] || c !== at[1]) && f.loose(r, c));
-      f.take(next ? [at, next] : [at]);
-      f.mark([at], "grit", 5, true, end);
+    f.later(leap + RIDE.flight, () => {
+      rider.on = true;
+      f.target(rider.id, 2, () => { rider.down = f.t; rider.on = false; });
     });
-  }));
+    RIDE.strikes.slice(0, f.many(RIDE.strikes.length)).forEach(after => {
+      const from = leap + RIDE.flight + after;
+      let strike: RideShow["strikes"][number] | null = null;
+      f.later(from, () => {
+        if (rider.down || !rider.leap) return;
+        strike = { rider: i, from, at: from + RIDE.windup, ...aim(rider.kind), off: false };
+        strikes.push(strike);
+      });
+      f.later(from + RIDE.windup, () => {
+        if (!strike) return;
+        if (rider.down) { strike.off = true; return; }
+        f.take(strike.cells);
+        f.mark(strike.cells, "blast", 6, true, end);
+      });
+    });
+  }
 
+  // ---- thumped: they stay aboard and shoot from its back ----
+  function shoot() {
+    const start = rideTurn(size) + 0.4, last = RIDE.back - 1.2;
+    let n = 0;
+    function shot(bomb: boolean, from: number, flight: number) {
+      const id = (bomb ? "m" : "a") + n, who = n++ % count;
+      f.later(from, () => {
+        const at = f.pick(f.prey());
+        if (!at) return;
+        const one = { id, bomb, rider: who, from, land: from + flight, r: at[0], c: at[1], stopped: false };
+        shots.push(one);
+        f.target(id, 1, () => { one.stopped = true; });
+        f.later(one.land, () => {
+          f.off(id);
+          // a bomb shot out of the air still drops its sand; an arrow just breaks
+          const cells: Square[] = one.stopped ? (bomb ? [[one.r, one.c]] : [])
+            : bomb ? f.around(one.r, one.c, 1).filter(([a, b]) => a === one.r || b === one.c) : [[one.r, one.c]];
+          if (!cells.length) return;
+          f.take(cells);
+          f.mark(cells, bomb ? "blast" : "grit", 5, true, end);
+        });
+      });
+    }
+    const gap = f.strength > 0.85 ? 1 : 1.45;
+    for (let t = start; t + RIDE.arrowFlight < last; t += RIDE.arrows * gap) shot(false, t, RIDE.arrowFlight);
+    for (let t = start + 0.7; t + RIDE.bombFlight < last; t += RIDE.bombs * gap) shot(true, t, RIDE.bombFlight);
+  }
+
+  f.later(RIDE.back - 2.6, () => passes.push({ from: RIDE.back, rows: rows(2), back: true }));
+  f.later(RIDE.back, () => {
+    const second = passes.find(p => p.back)!;
+    // thumped, it only clips one row coming back, and on a small board it passes underneath
+    if (thumped) second.rows = second.rows.slice(0, size >= 8 ? 1 : 0);
+    riders.forEach(r => { f.off(r.id); });
+    cross(RIDE.back, RIDE.backStep, 0.5, true, second);
+  });
+
+  const threat = () => [...shots.filter(x => f.target_(x.id)?.on).sort((a, b) => a.land - b.land), ...riders.filter(x => f.target_(x.id)?.on)][0];
   return f.effect({
     seconds: RIDE.seconds, say: "The maker comes.", why: "That square is under the sand.",
-    chip: t => (t < RIDE.omen ? "\u{1F41B} The Sand Jumps" : t < RIDE.pass ? "\u{1F41B} Work The Thumper" : t < RIDE.pass + 3 ? "\u{1F41B} Here It Comes" : t < RIDE.back - 3 ? "\u{1F41B} Riders On Your Board" : "\u{1F41B} It Comes Back"),
-    // a finished word chases off a rider, or defuses a bomb
+    chip: t => "\u{1F41B} " + (t < RIDE.omen ? "The Sand Jumps" : t < RIDE.pass ? "Work The Thumper" : t >= RIDE.back - 1.6 ? "It Comes Back"
+      : thumped ? "Shoot Down Their Shots" : t < RIDE.pass + RIDE.leap ? "Here It Comes" : "Knock The Riders Off"),
+    // a finished word knocks down a shot, or a rider
     word() {
-      const x = [...diggers, ...bombs].find(x => f.target_(x.id)?.on);
+      const x = threat();
       if (x) while (f.target_(x.id)?.on) f.click(x.id);
     },
-  }, () => ({ passes, thumped, bombs, diggers }));
+  }, () => ({ passes, thumped, riders, strikes, shots }));
 }
 
 // ---- The Ringmaster: the Greatest Show. Lions through hoops, popcorn cannons, a tightrope, fireworks, a cannonball ----
