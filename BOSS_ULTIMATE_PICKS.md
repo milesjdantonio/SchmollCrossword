@@ -37,3 +37,5 @@ Letters lost on the 6x6 test board: ignored / fought perfectly. Videos are in `s
 | Fleet of the Deep (Poseidon) | | 100% / 39% | |
 | The Sandworm Ride (Sandworm) | | 100% / 40% | |
 | The Greatest Show (Ringmaster) | | 100% / 46% | |
+| Total System Crash (Glitch) | | 100% / 39% | |
+| Kernel Panic (Supercharged Glitch) | | 100% / 39% | |

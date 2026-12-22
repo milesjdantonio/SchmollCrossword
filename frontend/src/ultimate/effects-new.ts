@@ -1,6 +1,6 @@
 // The rules of the newer ultimates: what each does to the board and how each is fought. No drawing here.
 import type { Effect, Setup } from "./effects";
-import { field, type Show } from "./field";
+import { clamp, field, type Show } from "./field";
 import { isComplete, type Square } from "./host";
 
 const mid = (size: number) => (size - 1) / 2;
@@ -592,4 +592,199 @@ export function circus(setup: Setup): Effect {
       if (x) while (f.target_(x.id)?.on) f.click(x.id);
     },
   }, () => ({ lions, cannons, drops, rockets, ball }));
+}
+
+// ---- Glitch: Total System Crash. Corruption spreads square to square, then the reboot code has to be typed ----
+export const CRASH = {
+  seconds: 27,
+  from: 3.2, every: 1.05, rot: 2.8,
+  boot: 13.4, time: 9, scramble: 1.3,
+  wipe: 24,
+};
+const CODE_LETTERS = "ACDEFGHJKLMNPRTUVWXY";
+export interface CrashShow extends Show {
+  bad: { id: string; r: number; c: number; since: number }[];
+  boot: { open: boolean; code: string; typed: number; left: number; result: "" | "ok" | "fail"; missed: number };
+  /** The key being asked for, if one is. */
+  want: string;
+}
+export function syscrash(setup: Setup): Effect {
+  const f = field(setup), size = f.size, end = CRASH.seconds - 0.1;
+  const bad: CrashShow["bad"] = [];
+  const boot: CrashShow["boot"] = { open: false, code: "", typed: 0, left: CRASH.time, result: "", missed: 0 };
+  let next = 0;
+  const letter = () => CODE_LETTERS[Math.floor(f.random() * CODE_LETTERS.length)]!;
+
+  function mend(x: CrashShow["bad"][number]) {
+    const i = bad.indexOf(x);
+    if (i < 0) return;
+    bad.splice(i, 1);
+    f.unmark([[x.r, x.c]]);
+  }
+  function corrupt(r: number, c: number) {
+    if (!f.open(r, c) || f.host.locked(r, c) || bad.some(x => x.r === r && x.c === c)) return false;
+    const x = { id: "x" + next++, r, c, since: f.t };
+    bad.push(x);
+    f.mark([[r, c]], "glitch", CRASH.boot - f.t, true, CRASH.boot);
+    f.target(x.id, 1, () => mend(x));
+    // left alone, the letter underneath is gone
+    f.later(f.t + CRASH.rot, () => { if (bad.includes(x)) f.take([[r, c]]); });
+    return true;
+  }
+  function spread() {
+    const edge = f.all().filter(([r, c]) => bad.some(x => Math.abs(x.r - r) + Math.abs(x.c - c) === 1));
+    const from = edge.length ? edge : f.prey();
+    const at = f.pick(from.filter(([r, c]) => !bad.some(x => x.r === r && x.c === c)));
+    if (at) corrupt(at[0], at[1]);
+  }
+  const each = f.strength > 0.85 ? CRASH.every : CRASH.every * 1.45;
+  for (let t = CRASH.from; t < CRASH.boot - 0.6; t += each) f.later(t, () => { spread(); if (t === CRASH.from) spread(); });
+
+  function close(ok: boolean) {
+    if (!boot.open) return;
+    boot.open = false;
+    boot.result = ok ? "ok" : "fail";
+    f.unmark(f.all());
+    // a good reboot still loses some sectors; a failed one loses them all
+    const pool = [...f.letters()];
+    let many = ok ? Math.ceil(pool.length * 0.36) : pool.length;
+    const gone: Square[] = [];
+    while (many-- > 0 && pool.length) gone.push(pool.splice(Math.floor(f.random() * pool.length), 1)[0]!);
+    f.take(gone);
+    f.mark(gone, "glitch", 5, true, end);
+  }
+  f.later(CRASH.boot, () => {
+    bad.splice(0).forEach(x => f.off(x.id));
+    boot.open = true;
+    boot.code = Array.from({ length: f.strength > 0.85 ? 6 : 4 }, letter).join("");
+    f.mark(f.all(), "boot", CRASH.time, true, CRASH.boot + CRASH.time);
+  });
+  for (let t = CRASH.boot + CRASH.scramble; t < CRASH.boot + CRASH.time - 0.5; t += CRASH.scramble) f.later(t, () => {
+    if (!boot.open || boot.typed >= boot.code.length - 1) return;
+    // one letter that isn't typed yet changes (never the one being asked for)
+    const i = boot.typed + 1 + Math.floor(f.random() * (boot.code.length - boot.typed - 1));
+    boot.code = boot.code.slice(0, i) + letter() + boot.code.slice(i + 1);
+  });
+  f.later(CRASH.boot + CRASH.time, () => close(false));
+
+  function type(key: string) {
+    if (!boot.open || !/^[A-Z]$/.test(key)) return;
+    if (key === boot.code[boot.typed]) {
+      happenedKey();
+      if (++boot.typed >= boot.code.length) close(true);
+      return;
+    }
+    // a wrong key corrupts a letter
+    boot.missed++;
+    const at = f.pick(f.prey());
+    if (at) f.take([at]);
+  }
+  const happenedKey = () => setup.happened({ type: "broke", cells: [] });
+
+  const effect = f.effect({
+    seconds: CRASH.seconds, say: "0xDEAD. ALL SECTORS.", why: "That square is corrupted.",
+    chip: t => (t < CRASH.from ? "\u{1F579}\uFE0F Signal Lost" : t < CRASH.boot ? "\u{1F579}\uFE0F Repair The Squares" : boot.open ? "\u{1F579}\uFE0F Type The Reboot Code" : boot.result === "ok" ? "\u{1F579}\uFE0F Rebooted" : "\u{1F579}\uFE0F System Down"),
+    step() { if (boot.open) boot.left = Math.max(0, CRASH.boot + CRASH.time - f.t); },
+    // a finished word repairs the newest corruption
+    word() { const x = bad[bad.length - 1]; if (x) { f.off(x.id); mend(x); } },
+  }, () => ({ bad, boot, want: boot.open ? boot.code[boot.typed]! : "" }), {
+    click: id => (id.startsWith("key:") ? type(id.slice(4)) : f.click(id)),
+  });
+  // the picture tears: rows slip sideways for a moment
+  effect.shifts = () => {
+    const tear = f.t > CRASH.from && f.t < CRASH.boot && (f.t % 2.6) < 0.5;
+    return [...Array(size).keys()].map(r => (tear && (r + Math.floor(f.t)) % 3 === 0 ? 1 : 0));
+  };
+  return effect;
+}
+
+// ---- Supercharged Glitch: Kernel Panic. Error windows fork faster and faster while a bar fills; arrows slow it ----
+export const PANIC = {
+  seconds: 29,
+  first: 2.6, window: 2.7,
+  bar: { from: 3, full: 25.6 },
+  asks: [7.5, 13, 18.5], ask: 4.2, pause: 1.4,
+  last: 22.6,
+};
+export const ARROWS = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"];
+export interface PanicShow extends Show {
+  windows: { id: string; r: number; c: number; from: number; crash: number; shut: boolean; title: number }[];
+  bar: number;
+  seq: { open: boolean; keys: string[]; typed: number; last: boolean; left: number };
+  held: boolean;
+  /** How it ended: blank until the bar is full. */
+  result: "" | "ok" | "fail";
+  want: string;
+}
+export function panic(setup: Setup): Effect {
+  const f = field(setup), end = PANIC.seconds - 0.1;
+  const windows: PanicShow["windows"] = [];
+  const seq: PanicShow["seq"] = { open: false, keys: [], typed: 0, last: false, left: 0 };
+  let bar = 0, frozen = 0, until = 0, held = false, result: PanicShow["result"] = "";
+
+  let at = PANIC.first, gap = f.strength > 0.85 ? 1.5 : 2.1, n = 0;
+  while (at < PANIC.bar.full - PANIC.window) {
+    const i = n++, from = at;
+    f.later(from, () => {
+      const spot = f.pick(f.prey()) ?? f.pick(f.all());
+      if (!spot) return;
+      const w = { id: "w" + i, r: spot[0], c: spot[1], from, crash: from + PANIC.window, shut: false, title: i };
+      windows.push(w);
+      f.target(w.id, 1, () => { w.shut = true; });
+      f.later(w.crash, () => {
+        f.off(w.id);
+        if (w.shut || result) return;
+        const cells: Square[] = [spot];
+        f.take(cells);
+        f.mark(cells, "static", 6, true, end);
+      });
+    });
+    at += gap;
+    gap = Math.max(0.55, gap * 0.9);
+  }
+  function ask(time: number, last: boolean) {
+    seq.open = true; seq.last = last; seq.typed = 0; until = f.t + time;
+    seq.keys = Array.from({ length: 4 }, () => ARROWS[Math.floor(f.random() * 4)]!);
+  }
+  for (const t of PANIC.asks) f.later(t, () => ask(PANIC.ask, false));
+  f.later(PANIC.last, () => ask(PANIC.bar.full - PANIC.last, true));
+
+  function type(key: string) {
+    if (!seq.open || !ARROWS.includes(key)) return;
+    if (key !== seq.keys[seq.typed]) { seq.typed = 0; return; }
+    if (++seq.typed < seq.keys.length) return;
+    seq.open = false;
+    setup.happened({ type: "broke", cells: [] });
+    // early ones hold the bar back; the last one stops it just short
+    if (seq.last) held = true; else frozen = PANIC.pause;
+  }
+  f.later(PANIC.bar.full, () => {
+    seq.open = false;
+    result = held ? "ok" : "fail";
+    windows.forEach(w => f.off(w.id));
+    const pool = [...f.letters()];
+    let many = held ? Math.ceil(pool.length * 0.38) : pool.length;
+    const gone: Square[] = [];
+    while (many-- > 0 && pool.length) gone.push(pool.splice(Math.floor(f.random() * pool.length), 1)[0]!);
+    f.take(gone);
+    f.mark(gone, "static", 5, true, end);
+  });
+
+  return f.effect({
+    seconds: PANIC.seconds, say: "kernel panic - not syncing", why: "That square is static.",
+    chip: t => (t < PANIC.first ? "\u{1F4A3} The Board Hums" : result === "ok" ? "\u{1F4A3} Halted" : result ? "\u{1F4A3} Core Dumped" : seq.open ? "\u{1F4A3} Press The Arrows" : "\u{1F4A3} Shut The Windows"),
+    step(dt) {
+      if (seq.open && f.t >= until) seq.open = false;
+      seq.left = seq.open ? until - f.t : 0;
+      // the bar fills toward the wipe; a held stretch is shown, not skipped: it races to make it up
+      if (frozen > 0) { frozen -= dt; return; }
+      const goal = clamp((f.t - PANIC.bar.from) / (PANIC.bar.full - PANIC.bar.from));
+      bar = result === "ok" || held ? Math.min(0.99, bar) : Math.max(bar, Math.min(goal, bar + dt * 0.11));
+      if (result === "fail") bar = 1;
+    },
+    // a finished word shuts the oldest open window
+    word() { const w = windows.find(x => f.target_(x.id)?.on); if (w) f.click(w.id); },
+  }, () => ({ windows, bar, seq, held, result, want: seq.open ? seq.keys[seq.typed]! : "" }), {
+    click: id => (id.startsWith("key:") ? type(id.slice(4)) : f.click(id)),
+  });
 }

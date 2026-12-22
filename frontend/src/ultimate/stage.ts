@@ -52,6 +52,8 @@ const LOOKS: Record<Kind, Look> = {
   fleet: { motion: "rise", dots: ["#d8fbff", "#4fe3d0", "#2a86a8"], count: 26, speed: 3.2, edge: "rgba(40,190,200,.5)", shake: 9 },
   ride: { motion: "side", dots: ["#ffd68c", "#c98a3e", "#8a5a2c"], count: 34, speed: 2.2, edge: "rgba(180,110,40,.55)", shake: 10 },
   circus: { motion: "fall", dots: ["#ff6a7a", "#ffcf3f", "#6ab8ff", "#8be08b"], count: 40, speed: 3, edge: "rgba(200,40,70,.5)", shake: 9 },
+  syscrash: { motion: "twinkle", dots: ["#4dfcff", "#ff28be", "#ffffff"], count: 30, speed: 1.2, edge: "rgba(77,252,255,.45)", shake: 9 },
+  panic: { motion: "side", dots: ["#ff4dd2", "#6ab8ff", "#ffffff"], count: 34, speed: 1.1, edge: "rgba(255,77,210,.5)", shake: 9 },
   fortress: { motion: "side", dots: ["#e8f4ff", "#9fc2d8", "#ffb347"], count: 26, speed: 2.2, edge: "rgba(110,170,210,.5)", shake: 7 },
   eruption: { motion: "rise", dots: ["#ff7a2b", "#ffb347"], count: 26, speed: 3, edge: "rgba(255,90,20,.5)", took: "Burned", shake: 6 },
   horizon: { motion: "spiral", dots: ["#fff", "#c9b6ff", "#ffe27a"], count: 34, speed: 5, edge: "rgba(120,80,220,.6)", glow: "radial-gradient(circle at 50% 50%, rgba(0,0,0,.65), transparent 38%)", took: "Dragged In", gave: "Returned", shake: 5 },

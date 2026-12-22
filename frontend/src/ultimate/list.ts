@@ -1,7 +1,7 @@
 // "The Boss Is Using the Page": which bosses have an ultimate, and when a fight can have one. This is the only part
 // of the ultimates in the main script; the rest (entry.ts) is fetched for a fight that can use it.
 
-export type Kind = "avalanche" | "circus" | "ride" | "fleet" | "chapter" | "factory" | "curse" | "nutstorm" | "meltdown" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
+export type Kind = "avalanche" | "panic" | "syscrash" | "circus" | "ride" | "fleet" | "chapter" | "factory" | "curse" | "nutstorm" | "meltdown" | "horizon" | "revelation" | "thunder" | "tornado" | "sandglass" | "bigtop" | "crash" | "overdue" |
   "belt" | "eruption" | "magma" | "armada" | "solar" | "fortress" | "tempest" | "iceage" | "stampede" | "deep" | "swallow" | "cavein" | "fork";
 
 export interface Entry {
@@ -40,10 +40,9 @@ export const ULTIMATES: Record<string, Entry> = {
   carnival: { kind: "circus", name: "The Greatest Show", icon: "🎪", ready: true, seconds: 31, ink: "#5a1020", glow: "#ff6a7a",
     tells: "The whole circus comes. Lions leap your rows through burning hoops (two clicks tame one), popcorn cannons bury 3 by 3 (two clicks jam one), a tightrope walker drops things (click to catch), fireworks aim at squares (click to snuff), and a human cannonball flies at your board: raise the net four times. A finished word stops the nearest act.",
     lines: ["Ladies and gentlemen!", "Step right up.", "The greatest show on your board."] },
-  arcade: { kind: "crash", name: "Fake Crash", icon: "🕹️", ready: true, seconds: 22, ink: "#3b1670", glow: "#4dfcff",
-    tells: "The screen crashes and blocks your board. Click the reboot keys 1 to 4 in order, then shoot the falling invaders before they land.",
-    scene: { wash: "linear-gradient(180deg, rgba(8,4,32,.95), rgba(59,22,112,.8))", bits: ["▮", "◆", "👾"], from: "centre", cue: "zap" },
-    lines: ["FATAL ERROR.", "REBOOT: 1 2 3 4", "SPACE INVADERS."] },
+  arcade: { kind: "syscrash", name: "Total System Crash", icon: "🕹️", ready: true, seconds: 27, ink: "#3b1670", glow: "#4dfcff",
+    tells: "Corruption spreads square to square: click a corrupted square to repair it before its letter is lost. Then the system goes down and you must type the reboot code while its letters change. Type it and a third of your letters are still lost; fail and they all are. A finished word repairs a square.",
+    lines: ["FATAL ERROR.", "CORE DUMP.", "REBOOT, IF YOU CAN."] },
   library: { kind: "chapter", name: "The Last Chapter", icon: "📚", ready: true, seconds: 29, ink: "#3f2750", glow: "#c9a6ff",
     tells: "Ink pours along your top rows: catch the quill (two clicks) and only one blot lands. Ghost hands take your finished words into books for the boss: two clicks slap a hand away. Then a great book closes over the board: hold its ribbon (three clicks) and it only takes a column. A finished word crosses out the next line of ink.",
     lines: ["Silence in the library.", "Every word is overdue.", "This is your last chapter."] },
@@ -72,10 +71,9 @@ export const ULTIMATES: Record<string, Entry> = {
   cave: { kind: "meltdown", name: "Core Meltdown", icon: "🪨", ready: true, seconds: 28, ink: "#2a1014", glow: "#ff8a2b",
     tells: "Lava floods up your board a row at a time: click each coolant valve twice before its row comes, though the first surge gets through. Obsidian fists slam 3 by 3 blocks: click a fist twice while it hangs to break it down to one square. Golems climb up to steal letters, two clicks each. Then the core erupts in rings: click it four times to vent it to the middle only. A finished word cools a row of lava.",
     lines: ["The floor is mine.", "The core wakes.", "Burn with it."] },
-  overdrive: { kind: "fork", name: "Fork Bomb", icon: "💣", ready: true, seconds: 15, ink: "#16204a", glow: "#ff4dd2",
-    tells: "Windows open over your board, faster and faster, and each open window overclocks the boss. Click them shut.",
-    scene: { wash: "linear-gradient(180deg, rgba(22,32,74,.95), rgba(255,77,210,.55))", bits: ["▮", "⚡", "💣"], from: "centre", cue: "zap" },
-    lines: ["run me", "run me again", "run run run run"] },
+  overdrive: { kind: "panic", name: "Kernel Panic", icon: "💣", ready: true, seconds: 29, ink: "#16204a", glow: "#ff4dd2",
+    tells: "Error windows fork open over your board, faster and faster: click them shut or each takes a letter. A bar fills toward a wipe: press the four arrows shown to hold it back. Finish the last set and only part of the board is wiped; miss it and all of it is. A finished word shuts a window.",
+    lines: ["run me", "run me again", "kernel panic"] },
 };
 
 /** The ultimate a world's boss has in the game now, or null. */

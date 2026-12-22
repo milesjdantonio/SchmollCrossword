@@ -15,6 +15,8 @@ const NAMES = [0, 1, 2, 3, 4].map(r => "across" + r);
 
 // pages a boss no longer uses: their rules are kept, and the older tests still try them
 const OLD: Record<string, () => Entry> = {
+  arcade: () => ({ ...ultimateOf("arcade")!, kind: "crash" as const, seconds: 22 }),
+  overdrive: () => ({ ...ultimateOf("overdrive")!, kind: "fork" as const, seconds: 15 }),
   dunes: () => ({ ...ultimateOf("dunes")!, kind: "swallow" as const, seconds: 15 }),
   carnival: () => ({ ...ultimateOf("carnival")!, kind: "bigtop" as const, seconds: 20 }),
   library: () => ({ ...ultimateOf("library")!, kind: "overdue" as const, seconds: 32 }),
@@ -86,7 +88,7 @@ describe("on screen", () => {
   }
 
   // what each leaves on the page while it runs, and nothing of it afterwards
-  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv, .av, .sv, .fv, .tv, .iv, .uk"))
+  const traces = (ended = false) => all(".ult-mark, .ult-title, .ult-dim, .ult-book, .ult-pop, .ult-win, .ult-gauge, .ult-moving, .ult-covered" + (ended ? "" : ", .ult-stage, .mv, .av, .sv, .fv, .tv, .iv, .uk, .uk-panel"))
     + [...document.querySelectorAll<HTMLElement>(".cell")].filter(c => c.style.translate).length;
   const signs: Record<string, () => number> = {
     snow: () => all(".iv"),
