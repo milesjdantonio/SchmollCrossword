@@ -59,6 +59,13 @@ export function startSound() {
     for (const type of ["pointerdown", "keydown", "touchstart"]) {
         addEventListener(type, () => { init(); wakeSong(); }, { capture: true, passive: true });
     }
+    // Making the audio context takes a tenth to half a second, which froze the first click. It's made while the page
+    // is idle instead: it waits silently until the first press resumes it.
+    const warm = () => {
+        const go = () => { if (Settings.get("sound")) init(); };
+        if (typeof requestIdleCallback === "function") requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1500);
+    };
+    if (document.readyState === "complete") warm(); else addEventListener("load", warm, { once: true });
     document.addEventListener("visibilitychange", () => {
         if (!ctx) return;
         if (document.hidden) ctx.suspend(); else ctx.resume();

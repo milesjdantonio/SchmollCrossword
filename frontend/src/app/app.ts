@@ -94,34 +94,9 @@ export function startApp() {
 
   const previewCache = new Map();                 // world|mode|size -> its preview picture
   // a card for each world, with a little live preview of its scene
-  // The world cards' pictures are kept between visits too (a small WebP each in browser storage), named with the
-  // page's script versions, so they're drawn again only after the scenes change.
-  const PREVIEW_SIG = String(U.hash([...document.scripts].map(x => x.getAttribute("src") || "").join("|")));
-  let previewStore: { sig: string; items: Record<string, string> } | null = null;
-  function previews() {
-      if (!previewStore) { const s = U.store.get<{ sig: string; items: Record<string, string> } | null>("previews", null); previewStore = s && s.sig === PREVIEW_SIG ? s : { sig: PREVIEW_SIG, items: {} }; }
-      return previewStore;
-  }
-  const storedPreview = (key: string) => previews()!.items[key] || null;
-  // Reading a canvas back to encode it waits for everything drawn on it, so each card's picture is saved later, one at
-  // a time when the page is idle (the first one after 12 s, then every 2.5 s, so it never lands on a click), and they're written to storage together a moment after the last one.
-  const savePreviews = U.debounce(() => { try { U.store.set("previews", previewStore); } catch (err) { /* storage full or blocked: drawn again next time */ } }, 1500);
-  const toSave: [string, HTMLCanvasElement][] = [];
-  const idle = (f: () => void) => ((window.requestIdleCallback as unknown) ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 200));
-  function saveNext() {
-      const job = toSave.shift();
-      if (!job) return;
-      const [key, cv] = job;
-      if (!cv.toBlob) return;
-      cv.toBlob(blob => {
-          if (blob) { const r = new FileReader(); r.onload = () => { previews()!.items[key] = r.result as string; savePreviews(); }; r.readAsDataURL(blob); }
-          if (toSave.length) setTimeout(() => idle(saveNext), 2500);
-      }, "image/webp", 0.82);
-  }
-  function storePreview(key: string, cv: HTMLCanvasElement) {
-      toSave.push([key, cv]);
-      if (toSave.length === 1) setTimeout(() => idle(saveNext), 12000);
-  }
+  // The cards' pictures are files (web/img/previews, drawn by scripts/world-previews.mjs): drawing twenty scenes as
+  // Settings opened froze the page for up to a second. A card only draws its scene live while it's pointed at.
+  try { localStorage.removeItem("schmoll.previews"); } catch (err) { /* storage blocked: nothing was kept */ }
 
   // The world cards go in the order the worlds come in the campaign (Campaign.java's course): a secret world right
   // after the world whose page it takes, Neon Overdrive beside the Arcade it replaces
@@ -156,18 +131,17 @@ export function startApp() {
       const paint = (card: HTMLElement) => {
           const cv = card.querySelector("canvas")!, key = `${card.dataset.wid}|${theme}|${cv.clientWidth}x${cv.clientHeight}`;
           let anim: { step(dt: number): void } | null = null, stopAnim: (() => void) | null = null, last = 0;
-          const kept = previewCache.get(key), stored = !kept && storedPreview(key);
-          if (kept) { cv.width = kept.width; cv.height = kept.height; cv.getContext("2d")!.drawImage(kept, 0, 0); }
-          else if (stored) {                                  // drawn on an earlier visit: just the picture
+          const show = (pic: HTMLImageElement | HTMLCanvasElement) => { cv.width = pic.width; cv.height = pic.height; cv.getContext("2d")!.drawImage(pic, 0, 0); };
+          const kept = previewCache.get(key);
+          if (kept) show(kept);
+          else {
+              const id = card.dataset.wid!, world = Worlds.list.find(w => w.id === id)!;
               const img = new Image();
-              img.onload = () => { cv.width = img.width; cv.height = img.height; cv.getContext("2d")!.drawImage(img, 0, 0); previewCache.set(key, cv); };
-              img.src = stored;
-          } else try {
-              anim = Worlds.preview(cv, card.dataset.wid!, theme);
-              const copy = document.createElement("canvas"); copy.width = cv.width; copy.height = cv.height; copy.getContext("2d")!.drawImage(cv, 0, 0);
-              previewCache.set(key, copy);
-              storePreview(key, copy);
-          } catch (err) { console.error(err); }
+              img.onload = () => { previewCache.set(key, img); if (!anim) show(img); };
+              // no picture for this world (a new one, say): draw its scene
+              img.onerror = () => { try { anim = Worlds.preview(cv, id, theme); resume(); } catch (err) { console.error(err); } };
+              img.src = `img/previews/${id}-${world.modes.includes(theme) ? theme : world.modes[0]}.webp`;
+          }
           const loop = (now: number) => {
               if (document.hidden || U.motion() === "still" || !card.matches(":hover")) { stopAnim = null; return false; }
               const dt = U.clamp((now - last) / 1000, 0, 0.05); last = now;
