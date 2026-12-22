@@ -37,10 +37,6 @@
 .board.nope::before { content: ""; position: absolute; inset: -4px; z-index: 5; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 4px #e5484d, 0 0 34px 8px rgba(229, 72, 77, .65); animation: nope-ring .9s ease-out forwards; }
 @keyframes nope-ring { to { opacity: 0; } }
 .ps-exit, .ps-hero { display: none; }
-/* a finished word's wave through the other squares (--rd: how far the square is from the word) */
-.cell.ripple { animation: cell-ripple .55s cubic-bezier(.3, .6, .3, 1) both; animation-delay: calc(var(--rd, 0) * 75ms); }
-/* a flat lift: no board or ancestor has a perspective, so the old 20px of depth showed as nothing, but it made every square its own 3D layer */
-@keyframes cell-ripple { 40% { translate: 0 -4px; } }
 /* the world behind the puzzle is faded at the start and gets its colour back as you solve (--solve: 0 to 1) */
 html[data-view="game"] #world-bg, html[data-view="game"] #world-bg-w { filter: saturate(calc(.4 + var(--solve, 1) * .6)) brightness(calc(.86 + var(--solve, 1) * .14)); transition: filter 1s ease; }
 
@@ -114,7 +110,7 @@ html[data-view="game"] #world-bg, html[data-view="game"] #world-bg-w { filter: s
 }
 @media (max-width: 1240px) { .ps-hero { display: none !important; } }
 @media (max-width: 760px) { .tool-btn { padding: 0 11px; } .tool-btn .tool-label { display: none; } }
-@media (prefers-reduced-motion: reduce) { .board.nope, .flow-chip.pop, .cell.ripple, .board-wrap.drop, .ps-hero { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .board.nope, .flow-chip.pop, .board-wrap.drop, .ps-hero { animation: none !important; } }
 
 /* ---------------- the boss stage: a boss fight on the whole screen ---------------- */
 /* The title and the race bar share the top line; under them your board (as big as the window allows) with your

@@ -809,9 +809,14 @@ export function startPuzzleScreen() {
           if (inWord.has(r + "," + c)) return;
           const d = Math.hypot(r - cr, c - cc);
           if (d > 5) return;                         // far squares are past the wave's reach on big boards
-          cell.style.setProperty("--rd", d.toFixed(2));
-          U.restart(cell, "ripple");
+          bob(cell, d);
       }));
+  }
+  // One square's lift, `d` squares away from the word. It runs as a script animation, not a class: restyling most of
+  // the board for every finished word made typing stutter on phones.
+  const BOB = "cubic-bezier(.3, .6, .3, 1)";
+  function bob(cell: HTMLElement, d: number) {
+      cell.animate?.([{ translate: "0 0", easing: BOB }, { translate: "0 -4px", easing: BOB, offset: 0.4 }, { translate: "0 0" }], { duration: 550, delay: d * 75 });
   }
   // In a campaign level your hero stands beside the board (the play stage) and reacts to how it's going
   const heroEl = U.el("div", { class: "ps-hero", "aria-hidden": "true", hidden: true });

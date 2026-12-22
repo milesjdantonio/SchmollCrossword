@@ -761,9 +761,14 @@ const Game = (() => {
         const inWord = new Set(from.map(([r, c]) => r + "," + c));
         game.cells.forEach((row, r) => row.forEach((cell, c) => {
             if (inWord.has(r + "," + c)) return;
-            cell.style.setProperty("--rd", Math.hypot(r - cr, c - cc).toFixed(2));
-            U.restart(cell, "ripple");
+            bob(cell, Math.hypot(r - cr, c - cc));
         }));
+    }
+    // One square's lift, `d` squares away from the word. It runs as a script animation, not a class: restyling most of
+    // the board for every finished word made typing stutter on phones.
+    const BOB = "cubic-bezier(.3, .6, .3, 1)";
+    function bob(cell, d) {
+        cell.animate?.([{ translate: "0 0", easing: BOB }, { translate: "0 -4px", easing: BOB, offset: 0.4 }, { translate: "0 0" }], { duration: 550, delay: d * 75 });
     }
     // In a campaign level your hero stands beside the board (the play stage) and reacts to how it's going
     const heroEl = U.el("div", { class: "ps-hero", "aria-hidden": "true", hidden: true });
