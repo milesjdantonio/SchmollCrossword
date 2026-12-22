@@ -1,11 +1,7 @@
 // The ultimates' own script, fetched for a fight that can use one (U.need("ultimate")): the rules, the effects, GSAP
 // and their styles. The drawing layer (PixiJS) is a script of its own, fetched once a page is nearly ready.
 // window.UltimateKit is how the campaign starts one.
-import { ARMADA_CSS } from "./armada-view";
-import { SOLAR_CSS } from "./solar-view";
-import { FORTRESS_CSS } from "./fortress-view";
-import { STORM_CSS } from "./storm-view";
-import { ICE_CSS } from "./ice-view";
+import { CUSTOM_VIEWS } from "./custom-views";
 import { type Host } from "./host";
 import { type Layer, noLayer } from "./layer-api";
 import { ultimateOf } from "./list";
@@ -35,7 +31,7 @@ function ready() {
   if (asked) return;
   asked = true;
   const style = document.head.appendChild(document.createElement("style"));
-  style.textContent = CSS + ARMADA_CSS + SOLAR_CSS + FORTRESS_CSS + STORM_CSS + ICE_CSS;
+  style.textContent = CSS + Object.values(CUSTOM_VIEWS).map(v => v.css).join("");
 }
 
 export const UltimateKit = {
