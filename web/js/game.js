@@ -755,8 +755,10 @@ const Game = (() => {
         if (boss) Campaign.syncSlots();
     }
     // a finished word sends a wave out across the rest of the board
+    // not on touch screens: most of the board moving at once costs phones too many frames
+    const touch = typeof matchMedia === "function" ? matchMedia("(pointer: coarse)") : null;
     function ripple(from) {
-        if (U.motion() !== "full" || !from.length) return;
+        if (U.motion() !== "full" || !from.length || touch?.matches) return;
         const cr = from.reduce((n, [r]) => n + r, 0) / from.length, cc = from.reduce((n, [, c]) => n + c, 0) / from.length;
         const inWord = new Set(from.map(([r, c]) => r + "," + c));
         game.cells.forEach((row, r) => row.forEach((cell, c) => {
