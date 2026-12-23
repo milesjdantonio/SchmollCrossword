@@ -2573,6 +2573,15 @@ const Campaign = (() => {
                 clearTimeout(nap); nap = setTimeout(wake, 1500);
             });
             for (const e of ["win", "surrender", "puzzle", "resume"]) Bus.on(e, wake);
+            // the board's drawings appeared in place during the fight (worlds.css): solved, they'd all grow again at once
+            Bus.on("win", () => {
+                const board = document.getElementById("board");
+                if (!board || !document.documentElement.classList.contains("in-boss") || !board.getAnimations) return;
+                for (const an of board.getAnimations({ subtree: true })) {
+                    const e = an.effect;
+                    if (e && e.target && e.target.closest("svg") && e.getComputedTiming().endTime !== Infinity) an.finish();
+                }
+            });
             addEventListener("scroll", () => { if (nap) wake(); }, { passive: true });
         }
     }

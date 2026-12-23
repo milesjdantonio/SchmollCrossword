@@ -35,6 +35,40 @@ Measured in headless Edge; "phone" is a 390x844 screen at 3x with the processor 
   Pictures made ahead, like the Settings world cards, should fix it; skipping off-screen tiles did not.
 - **First time only:** the first win, the first visit to some islands and reveals, How to Play's first open.
 
+## Second pass (2026-12-22 and 23)
+
+Same simulated phone. "Lost" is the share of frames missed. Figures are from the night of the 22nd unless they say otherwise.
+
+| Phone screen | Start of this pass | After |
+|---|---|---|
+| Campaign map: resting, zooming, dragging | 58-68% lost | 0-8% |
+| Everbook tabs | 65-76% | 1-5% |
+| How to Play | 64-75% | 26-28% (runs at 30 a second on purpose) |
+| Open Settings / open Stats | 92% / 91% | 48% / 20% |
+| Scroll Home / scroll Stats | 35% / 53% | 15% / 3% |
+| Boss fight, nobody typing (Volcano) | 22-32% | 0-1% |
+| Boss fight, nonstop typing (Volcano), time per frame | 89-98 ms | 50-61 ms, before the changes of the 23rd |
+
+The 23rd, on battery with other programs open, so only comparable with each other. Median of three runs each, in mixed order:
+time per frame while typing nonstop, Volcano 159 -> 89 ms, Garden 207 -> 81 ms. Snow with nobody typing 58% -> 7% lost (one run each).
+
+What the 23rd changed:
+- New snowflakes took 16-30 s to pop in instead of 0.7 s (an inline duration applied to both animations), repainting the board all that time.
+- Phone boss fights: the board's drawings appear in place (worlds.css); a win settles them so they don't grow again (campaign.js).
+- Phone boss fights, while typing: what's off the screen is skipped (about -25% per frame) and the arena holds still (about -21%). Both come back 1.5 s after the last key.
+
+Still dropping frames: **typing nonstop in a phone boss fight** (57-89% on the 23rd, on battery; Acorn Woods is the worst). No single
+effect is to blame: it's the browser's own work on each frame. Desktop fights: 3-5% lost, longest frame 33-50 ms.
+
+Corrections to the notes above:
+- Many "first time only" hitches came from the test browser starting empty on every run. The ~250-300 ms one in the first fight is the
+  graphics driver preparing effects; later fights in the same browser don't have it.
+- Some of the first pass's phone boss figure was measured during the boss's intro.
+- Clearing the board between test rounds makes every square shake, which made typing figures too high in all builds until the 23rd.
+- Builds made inside the project folder set OneDrive syncing and skew measurements: build in a copy outside it.
+
+Not done: the full comparison of every screen on the final build. It needs the computer plugged in and otherwise idle.
+
 ## Leaks
 
 A five-minute boss fight (Thunderhead): page elements, canvases, timers, listeners and memory stayed level.
