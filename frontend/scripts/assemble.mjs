@@ -1,6 +1,6 @@
 // Puts the production site together (after `vite build` has made .islands/):
 //   - the game's files from web/, with every script minified (top-level names are kept, so they still see each other),
-//   - one minified stylesheet in place of the page's two dozen,
+//   - one minified stylesheet in place of the page's two dozen, its slow selectors rewritten (css-keys.mjs),
 //   - the React bundle, and the licence notices of the libraries inside the bundles (third-party-licences.txt),
 //   - then web-build/build.mjs names everything by its content, as for the old site (the service worker and the
 //     host's caching rules rely on that).
@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "../../web-build/build.mjs";
+import { keyStyles } from "./css-keys.mjs";
 import { legalPages } from "./legal-pages.mjs";
 import { notices } from "./licences.mjs";
 import { LAZY_NEW, LAZY_PORTED, PLAIN_PORTED, PORTED, joinSlots, rewritePage, stylesheets } from "./page.mjs";
@@ -64,7 +65,8 @@ try {
     for (const sheet of sheets) parts.push(await minify(readFileSync(join(stage, sheet), "utf8"), "css", sheet));
     const islandCss = join(ISLANDS, "islands.css");
     if (existsSync(islandCss)) parts.push(readFileSync(islandCss, "utf8"));
-    writeFileSync(join(stage, "css", "site.css"), parts.join("\n"));
+    const keyed = keyStyles(parts.join("\n"));      // (rules that would be tried on every element: css-keys.mjs)
+    writeFileSync(join(stage, "css", "site.css"), keyed.css);
     cpSync(join(ISLANDS, "islands.js"), join(stage, "js", "islands.js"));
     for (const [path, built] of Object.entries({ ...LAZY_PORTED, ...LAZY_NEW })) cpSync(join(ISLANDS, built), join(stage, path));
     writeFileSync(join(stage, "index.html"), slots.page);

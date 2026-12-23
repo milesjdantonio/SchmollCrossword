@@ -137,6 +137,20 @@ const U = (() => {
         requestAnimationFrame(() => requestAnimationFrame(() => { if (node._shotToken === token) node.classList.add(cls); }));
     }
 
+    // The window's size is remembered and read again when it changes. Asking the browser for innerWidth makes it lay the
+    // page out first, and dozens of effects ask in every frame.
+    (() => {
+        if (typeof window === "undefined" || typeof addEventListener !== "function") return;
+        const w = Object.getOwnPropertyDescriptor(window, "innerWidth"), h = Object.getOwnPropertyDescriptor(window, "innerHeight");
+        if (!w || !w.get || !w.configurable || !h || !h.get || !h.configurable) return;
+        let W = 0, H = 0;
+        const read = () => { W = w.get.call(window); H = h.get.call(window); };
+        read();
+        addEventListener("resize", read, { capture: true });
+        Object.defineProperty(window, "innerWidth", { configurable: true, enumerable: true, get: () => W || (read(), W) });
+        Object.defineProperty(window, "innerHeight", { configurable: true, enumerable: true, get: () => H || (read(), H) });
+    })();
+
     const fmtTime = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     const touch = () => matchMedia("(pointer: coarse)").matches;
@@ -398,6 +412,21 @@ const U = (() => {
     const frames = (() => {
         const tasks = new Map(), ordered = [], due = [];
         let nextId = 0, raf = 0, nap = null;
+        // A device that keeps missing 60 frames a second is given a steady 30 for a few seconds instead of a ragged 40,
+        // which also leaves it time for the keys being typed. (Ultimates keep their own rate.)
+        const SLOW = 1000 / 30;
+        let lag = 0, slowUntil = 0, lastTick = 0, chained = false;
+        const stepOf = (task, now) => (now < slowUntil && task.label !== "ultimate" ? Math.max(task.step, SLOW) : task.step);
+        // slower tasks share one beat for each rate, so two of them don't wake the page on alternate frames
+        const beats = new Map();
+        const nextFor = (task, now) => {
+            const step = stepOf(task, now);
+            if (step < 30) return now + step;
+            const key = Math.round(step), beat = beats.get(key) || 0;
+            if (beat > now + step / 2 && beat <= now + step * 1.5) return beat;
+            beats.set(key, now + step);
+            return now + step;
+        };
         const remove = task => {
             tasks.delete(task.id);
             const i = ordered.indexOf(task);
@@ -412,25 +441,31 @@ const U = (() => {
             for (const task of ordered) soonest = Math.min(soonest, task.next);
             const spare = soonest - performance.now();
             if (nap) { clearTimeout(nap); nap = null; }
-            if (spare > 20) nap = setTimeout(wake, spare - 12);
+            chained = spare <= 14;
+            if (!chained) nap = setTimeout(wake, spare - 12);
             else raf = requestAnimationFrame(tick);
         };
         function tick(now) {
             raf = 0;
+            if (chained && now - lastTick < 400) {
+                lag = lag * 0.9 + (now - lastTick > 25 ? 0.1 : 0);
+                if (lag > 0.5) { slowUntil = now + 5000; lag = 0; }
+            }
+            lastTick = now;
             due.length = 0;
-            for (const task of ordered) if (tasks.has(task.id) && now + 1 >= task.next) due.push(task);
+            for (const task of ordered) if (tasks.has(task.id) && now + Math.min(6, task.step / 4) >= task.next) due.push(task);
             const start = performance.now();
             for (const task of due) {
                 if (!tasks.has(task.id)) continue;
                 if (performance.now() - start >= 6 && task.step < 1000 / 30 - 0.1 && task.skips < 1) {
                     task.skips++;
-                    task.next = now + task.step;
+                    task.next = nextFor(task, now);
                     continue;                 // don't let a busy gameplay frame starve decoration forever
                 }
                 task.skips = 0;
                 const gap = task.last ? now - task.last : 0;
                 task.last = now;
-                task.next = now + task.step;
+                task.next = nextFor(task, now);
                 const taskStart = performance.now();
                 let keep = false;
                 try { keep = task.fn(now, gap) !== false; }

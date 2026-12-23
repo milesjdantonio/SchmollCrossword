@@ -987,7 +987,7 @@ const Chaos = (() => {
     }
     function resume() {
         if (cv && cv.isConnected && !document.hidden && U.motion() !== "still" && (document.documentElement.classList.contains("in-boss") || cv.closest(".boss-arena.cr-show")) && !stopFrame) {
-            last = performance.now(); stopFrame = U.frames.add(frame, U.motion() === "lite" ? 30 : 60, 0, "chaos");
+            last = performance.now(); stopFrame = U.frames.add(frame, U.motion() === "lite" || U.touch() ? 30 : 60, 0, "chaos");
         }
     }
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {

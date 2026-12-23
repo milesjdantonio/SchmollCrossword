@@ -850,13 +850,8 @@ export function startBosses() {
         if (typeof Chaos !== "undefined") (Chaos as any).start(cv, world, level, opts);
     }
     const haltArena = () => { if (stopArena) stopArena(); stopArena = null; };
-    // the screen's size, read when it changes (asking for it in every frame makes the browser lay the page out first)
-    let arenaW = 0, arenaH = 0;
-    const sizeArena = () => { arenaW = innerWidth; arenaH = innerHeight; };
     function startParticles(kind: string) {
         haltArena(); arenaKind = kind;
-        if (!arenaW) addEventListener("resize", sizeArena);
-        sizeArena();
         if (!arenaEl || !arenaEl.isConnected || document.hidden || U.motion() === "still") return;
         const cv = arenaEl.querySelector(".ba-fx"), ctx = cv.getContext("2d");
         let parts = [], last = performance.now();
@@ -868,7 +863,7 @@ export function startBosses() {
             if (document.hidden || U.motion() === "still") { stopArena = null; return false; }
             const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));      // a frame can be stamped just before "last": never step back
             last = now;
-            const w = arenaW, h = arenaH;
+            const w = innerWidth, h = innerHeight;
             if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); parts = []; }
             if (!parts.length) for (let i = 0; i < N; i++) parts.push(spawn(kind, w, h, true));
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

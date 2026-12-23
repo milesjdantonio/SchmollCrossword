@@ -2682,6 +2682,11 @@ export function startCampaign() {
             <div class="rb-track"><div class="rb-fill-me"></div><div class="rb-fill-boss"></div><div class="rb-ticks"></div><div class="rb-knot"><i></i></div><div class="rb-lead"></div><div class="rb-phase"></div></div>
             <div class="rb-side rb-boss"><div class="rb-who"><small>BOSS</small><b class="rb-pct">0%</b></div><div class="rb-face rb-boss-face"></div></div>` });
     document.getElementById("puzzle").before(raceEl);
+    // Scrolled off the screen (on a phone the boss's panel usually is), their endless animations stop: campaign.css
+    if (typeof IntersectionObserver === "function") {
+        const sight = new IntersectionObserver(list => { for (const e of list) e.target.classList.toggle("out-of-view", !e.isIntersecting); });
+        sight.observe(panel); sight.observe(raceEl);
+    }
     let raceShown = -1, raceFaceFor = "";
     // Write to the page only when something changed: the fight redraws ten times a second, and every write (even of
     // the same value) makes the browser redo styles and layout for the part of the page it touches
@@ -17810,7 +17815,10 @@ export function startCampaign() {
             if (f.nextMove <= 0) { f.nextMove = f.th.every * (0.8 + Math.random() * 0.4); windUp(); }
         }
         if (f.ult && f.puzzle && !f.switching) f.ult.step(dt, { botTime: f.botTime, enraged: f.enraged, pending: !!f.pending });
-        applyMe();
+        // (with nothing on the board to keep up to date, twice a second is enough: whatever starts an effect draws it itself)
+        const quiet = !f.pending && !f.ult && !f.thorns && !f.gum && !f.bombAt && !f.drips.length
+            && !Object.keys(f.me).some(k => f.me[k] > 0 || before[k] > 0) && g.letters.every((row, r) => tickBefore[r] && row.every((ch, c) => ch === tickBefore[r][c]));
+        if (!quiet || (f.quietTicks = (f.quietTicks || 0) + 1) >= 5) { f.quietTicks = 0; applyMe(); }
         Game.markBossChanges(tickBefore);                   // letters that fell out, ran away, got eaten or blown up this tick
         drawFight();
     }, 100);
