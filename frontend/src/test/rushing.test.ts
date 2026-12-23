@@ -7,7 +7,7 @@ let U: any, now = 0;
 async function load(touch: boolean) {
   vi.resetModules();
   (globalThis as any).matchMedia = (q: string) => ({ matches: touch && q.includes("coarse"), addEventListener() {}, removeEventListener() {} });
-  U = ((await import("@translated/core")) as any).U;
+  U = ((await import("@translated/core")) as any).startUtil().U;
 }
 const keys = (n: number, gap: number) => { for (let i = 0; i < n; i++) { now += gap; U.keyed(); } };
 
