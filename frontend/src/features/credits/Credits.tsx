@@ -38,7 +38,6 @@ async function show({ ending: afterStory = false } = {}): Promise<void> {
   const wasAway = Mascot.away;
   Mascot.away = true;
   requestAnimationFrame(() => stage.classList.add("in"));
-  scroller.focus();
   Sound.levelSong(SONG, { v: 0.5, fade: 1.5 });
 
   // behind the roll, in a random order: every world's calm scene, and (from Settings) every boss's arena going wild
@@ -66,10 +65,11 @@ async function show({ ending: afterStory = false } = {}): Promise<void> {
       Bosses.chaos(s.id, 4, { showcase: true });          // the wildest it gets, and every one of its set pieces
     } else arenaOff();
     label.textContent = s.boss ? `${Bosses.info(s.id)!.name} · ${Worlds.byId[s.id]!.name}` : Worlds.byId[s.id]!.name;
-    label.classList.remove("in"); void label.offsetWidth; label.classList.add("in");
+    U.restart(label, "in");
   };
   arenaOff();
   nextWorld();
+  scroller.focus({ preventScroll: true });          // (last: focusing lays the page out, once everything has changed)
   let worldTimer: ReturnType<typeof setInterval> | 0 = 0;
   const startWorldTimer = () => { if (!still && !document.hidden && !worldTimer) worldTimer = setInterval(nextWorld, WORLD_MS); };
   const stopWorldTimer = () => { if (worldTimer) clearInterval(worldTimer); worldTimer = 0; };

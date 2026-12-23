@@ -2,7 +2,7 @@
 // owned, the pictures, putting one on) is still core/collection.ts; withMenu swaps its menu for this one.
 // Menu.test.tsx compares it with the menu in web/js/collection.js: a change there goes here too, including INKS and
 // the default pictures.
-import { type CSSProperties, Fragment, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, Fragment, memo, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { withIcon } from "../../legacy/screen";
@@ -103,7 +103,7 @@ function usePrepended<T extends Element>(make: () => Element | null) {
 
 const rc = (colour: string | undefined) => (colour ? ({ "--rc": colour } as CSSProperties) : undefined);
 
-function Tile({ api, item: x, kind, on, have, draw }: { api: CollectionApi; item: Item; kind: string; on: boolean; have: boolean; draw(): void }) {
+const Tile = memo(function Tile({ api, item: x, kind, on, have, draw }: { api: CollectionApi; item: Item; kind: string; on: boolean; have: boolean; draw(): void }) {
   const ref = usePrepended<HTMLDivElement>(() => pictureOf(api, x, kind));
   const price = api.PRICE[x.rarity];
   const use = () => { api.equip(kind, x.id); draw(); };
@@ -127,6 +127,22 @@ function Tile({ api, item: x, kind, on, have, draw }: { api: CollectionApi; item
         : <span className="cl-state">From Boxes</span>}
     </div>
   );
+}, (a, b) => a.item === b.item && a.kind === b.kind && a.on === b.on && a.have === b.have);
+
+const FIRST = 10, MORE = 5;
+// what the grid last showed in full: drawn again after a press on one of its tiles, it comes back whole
+let whole = "";
+
+/** The tiles, the first screenful at once and the rest a few each frame (a tab can hold a hundred pictures). */
+function Grid({ name, tiles }: { name: string; tiles: ReactNode[] }) {
+  const id = [tab, filter, rarity].join();
+  const [count, setCount] = useState(whole === id ? tiles.length : FIRST);
+  useEffect(() => {
+    if (count >= tiles.length) { whole = id; return; }
+    const frame = requestAnimationFrame(() => setCount(count + MORE));
+    return () => cancelAnimationFrame(frame);
+  }, [count]);
+  return <div className={name}>{tiles.slice(0, count)}</div>;
 }
 
 function BuyButton({ price, onClick }: { price: number; onClick(): void }) {
@@ -213,10 +229,7 @@ function Card({ api, close }: { api: CollectionApi; close(): void }) {
               ))}
             </div>
             {(tab === "highlight" || tab === "letters") ? <InkPicker api={api} draw={draw} /> : null}
-            <div className={"coll-grid " + tab}>
-              {rarity === "All" && filter === "All" ? tile(none, on === "", true) : null}
-              {list.map(x => tile(x, on === x.id, api.owns(x.id)))}
-            </div>
+            <Grid name={"coll-grid " + tab} tiles={[...(rarity === "All" && filter === "All" ? [tile(none, on === "", true)] : []), ...list.map(x => tile(x, on === x.id, api.owns(x.id)))]} />
             {list.length ? null : <p className="coll-empty">Nothing here yet.</p>}
           </div>
           <nav className="coll-rail" aria-label="Rarity">
@@ -240,6 +253,7 @@ let leave: (() => void) | null = null;           // takes the open menu's key li
 
 function openMenu(api: CollectionApi, which: string): void {
   tab = which;
+  whole = "";
   if (layer) { layer.remove(); leave?.(); }
   const box = U.el("div", { class: "results in coll-layer", role: "dialog", "aria-modal": "true", "aria-label": "Collection" });
   layer = box;

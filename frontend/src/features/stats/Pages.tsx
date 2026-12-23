@@ -1,4 +1,5 @@
 // The Campaign, leaderboard, Achievements and History tabs.
+import { formatDate } from "../../core/dates";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CampaignRecord, Achievement } from "../../legacy/globals";
 import { DIFFS, dayOf, keyDate, NAME, num, plural } from "./model";
@@ -134,7 +135,7 @@ export function HistoryTab({ d, shown, onMore }: { d: PageData; shown: number; o
           return (
             <div className="st-past" key={day}>
               <div className="st-past-day">
-                <b>{keyDate(day).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}</b>
+                <b>{formatDate(keyDate(day), { weekday: "short", month: "short", day: "numeric" })}</b>
                 <small>{keyDate(day).getFullYear()}</small>
               </div>
               <div className="st-past-row">

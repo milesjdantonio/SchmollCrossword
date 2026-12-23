@@ -1,4 +1,5 @@
 // The Daily Archive's rules: which days there are and how each puzzle on them went. No React here.
+import { formatDate } from "../../core/dates";
 import type { Kind, SavedSlot, ScoreRecord } from "../../legacy/globals";
 
 export const KINDS: readonly Kind[] = ["easy", "medium", "hard", "challenge"];
@@ -50,4 +51,4 @@ export function addDays(date: string, by: number): string {
 }
 
 export const longDay = (date: string): string =>
-  new Date(date + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+  formatDate(new Date(date + "T12:00"), { weekday: "long", month: "long", day: "numeric" });

@@ -1,4 +1,5 @@
 // Everything the Stats tabs show, worked out from the saved daily scores. No React and no browser here.
+import { formatDate, formatNumber } from "../../core/dates";
 import type { ScoreRecord } from "../../legacy/globals";
 
 export const DIFFS = ["easy", "medium", "hard", "challenge", "boss"] as const;
@@ -15,9 +16,9 @@ export const RANKS: readonly (readonly [number, string])[] = [
 /** A score key is "YYYYMMDD-difficulty". */
 export const dayOf = (key: string): string => key.slice(0, 8);
 export const keyDate = (key: string): Date => new Date(Number(key.slice(0, 4)), Number(key.slice(4, 6)) - 1, Number(key.slice(6, 8)));
-export const shortDate = (key: string): string => keyDate(key).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-export const longDate = (key: string): string => keyDate(key).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-export const num = (n: number): string => Math.round(n).toLocaleString();
+export const shortDate = (key: string): string => formatDate(keyDate(key), { month: "short", day: "numeric" });
+export const longDate = (key: string): string => formatDate(keyDate(key), { month: "short", day: "numeric", year: "numeric" });
+export const num = (n: number): string => formatNumber(Math.round(n));
 export const plural = (n: number, one: string, many: string): string => (n === 1 ? one : many);
 export const average = (list: number[]): number => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0);
 

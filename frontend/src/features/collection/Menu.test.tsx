@@ -38,12 +38,25 @@ const escape = async () => {
   await Promise.resolve();
 };
 
+// the tiles come a few each frame: wait until no more do
+async function whole() {
+  const count = () => document.querySelectorAll(".cl-tile").length;
+  for (let last = count(), still = 0; still < 6;) {
+    await new Promise(next => requestAnimationFrame(next));
+    const now = count();
+    still = now === last ? still + 1 : 0;
+    last = now;
+  }
+}
+
 async function visit(api: any, tab: string, presses: string[]) {
   localStorage.clear();
   api.open(tab);
+  await whole();
   const seen = [shape(overlay())];
   for (const selector of presses) {
     press(selector);
+    await whole();
     seen.push(shape(overlay()));
   }
   await escape();

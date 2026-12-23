@@ -92,7 +92,7 @@ export function startApp() {
       root.classList.toggle("mode-locked", w.modes.length < 2);
   }
 
-  const previewCache = new Map();                 // world|mode|size -> its preview picture
+  const previewCache = new Map();                 // world|mode -> its preview picture
   // a card for each world, with a little live preview of its scene
   // The cards' pictures are files (web/img/previews, drawn by scripts/world-previews.mjs): drawing twenty scenes as
   // Settings opened froze the page for up to a second. A card only draws its scene live while it's pointed at.
@@ -111,7 +111,7 @@ export function startApp() {
           if (w.plain) continue;                    // Classic isn't a card: it's the plain bar underneath
           if (w.secret && !Campaign.secretOpen(w.id)) continue;   // a secret world: only once it has been found
           const card = U.el("button", { type: "button", class: "world-card" + (w.id === Settings.get("design") ? " on" : "") + (compact ? " compact" : ""), "data-wid": w.id, "aria-label": "Switch to the " + w.name + " world" },
-              U.el("canvas", { class: "wc-preview", "aria-hidden": "true" }),
+              U.el("canvas", { class: "wc-preview", width: 396, height: 222, "aria-hidden": "true" }),
               U.el("span", { class: "wc-label" }, U.el("b", {}, U.el("i", { text: w.icon }), " " + w.name), null));
           container.appendChild(card);
           card.addEventListener("click", () => switchWorld(w.id));
@@ -129,9 +129,10 @@ export function startApp() {
       // kept, so they come back at once); one animates while it's hovered
       const cards = [...container.querySelectorAll<HTMLElement>(".world-card")], theme = Settings.get("theme");
       const paint = (card: HTMLElement) => {
-          const cv = card.querySelector("canvas")!, key = `${card.dataset.wid}|${theme}|${cv.clientWidth}x${cv.clientHeight}`;
+          const cv = card.querySelector("canvas")!, key = `${card.dataset.wid}|${theme}`;
           let anim: { step(dt: number): void } | null = null, stopAnim: (() => void) | null = null, last = 0;
-          const show = (pic: HTMLImageElement | HTMLCanvasElement) => { cv.width = pic.width; cv.height = pic.height; cv.getContext("2d")!.drawImage(pic, 0, 0); };
+          // (a canvas given a new size, even the one it has, makes the page lay itself out again)
+          const show = (pic: HTMLImageElement | HTMLCanvasElement) => { if (cv.width !== pic.width || cv.height !== pic.height) { cv.width = pic.width; cv.height = pic.height; } cv.getContext("2d")!.drawImage(pic, 0, 0); };
           const kept = previewCache.get(key);
           if (kept) show(kept);
           else {
@@ -153,12 +154,17 @@ export function startApp() {
               last = performance.now();
               stopAnim = U.frames.add(loop, 60, 2, "world-preview");
           };
+          // (building a scene takes a moment, so it starts once the pointer rests on the card, not as it passes over)
+          let rest = 0;
           card.addEventListener("pointerenter", () => {
-              if (stopAnim || U.motion() === "still") return;
-              if (!anim) try { anim = Worlds.preview(cv, card.dataset.wid!, theme); } catch (err) { return; }
-              resume();
+              clearTimeout(rest);
+              rest = window.setTimeout(() => {
+                  if (stopAnim || U.motion() === "still" || !card.matches(":hover")) return;
+                  if (!anim) try { anim = Worlds.preview(cv, card.dataset.wid!, theme); } catch (err) { return; }
+                  resume();
+              }, 140);
           });
-          card.addEventListener("pointerleave", () => { if (stopAnim) stopAnim(); stopAnim = null; });
+          card.addEventListener("pointerleave", () => { clearTimeout(rest); if (stopAnim) stopAnim(); stopAnim = null; });
           document.addEventListener("visibilitychange", () => { if (document.hidden) { if (stopAnim) stopAnim(); stopAnim = null; } else resume(); });
           Settings.on(key => { if (key === "effects") { if (U.motion() === "still") { if (stopAnim) stopAnim(); stopAnim = null; } else resume(); } });
       };

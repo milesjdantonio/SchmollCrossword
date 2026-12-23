@@ -1,4 +1,5 @@
 // Overview: today's five, a few totals, the year as a crossword-like grid, records and the next achievements.
+import { formatDate } from "../../core/dates";
 import { useLayoutEffect, useRef, useState } from "react";
 import { average, DIFFS, type Gathered, longDate, NAME, num, PUZZLE_DIFFS, dayOf, plural, secondsOf, timesFor } from "./model";
 import { Badge, Empty, Figure, Panel, vars } from "./parts";
@@ -101,7 +102,7 @@ function Heatmap({ d, today }: { d: Gathered; today: string }) {
     month = first.getMonth();
     return (
       <div className="st-heat-col" key={dayKey(first)}>
-        <span className="st-heat-month">{labelled ? first.toLocaleDateString(undefined, { month: "short" }) : ""}</span>
+        <span className="st-heat-month">{labelled ? formatDate(first, { month: "short" }) : ""}</span>
         {Array.from({ length: 7 }, (_, i) => {
           const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + i);
           const key = dayKey(day);

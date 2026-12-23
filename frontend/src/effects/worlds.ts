@@ -72,8 +72,8 @@ export function startWorlds() {
         dpr = Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : cap);
         // (the size it's shown at: width 100% leaves out a classic scrollbar, which innerWidth counts, and drawing for
         // innerWidth squeezed every frame sideways in Chrome on Windows)
-        W = document.documentElement.clientWidth || innerWidth;
-        H = document.documentElement.clientHeight || innerHeight;
+        W = U.pageSize().w;
+        H = U.pageSize().h;
         const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
         if (!forWorker && ((cv as any).width !== cw || (cv as any).height !== ch)) { (cv as any).width = cw; (cv as any).height = ch; }       // (setting them again reallocates it)
         input.W = W;

@@ -160,6 +160,17 @@ const U = (() => {
         addEventListener("scroll", read, { passive: true });
     }
 
+    // The page's own size (without the scrollbar), kept by an observer: asking for clientWidth lays the page out on the spot.
+    const paper = { w: 0, h: 0 };
+    if (typeof ResizeObserver === "function" && typeof document !== "undefined" && document.documentElement) {
+        new ResizeObserver(() => { paper.w = document.documentElement.clientWidth; paper.h = document.documentElement.clientHeight; }).observe(document.documentElement);
+        if (typeof addEventListener === "function") addEventListener("resize", () => { paper.w = 0; }, { capture: true });
+    }
+    function pageSize() {
+        if (!paper.w) { paper.w = document.documentElement.clientWidth || innerWidth; paper.h = document.documentElement.clientHeight || innerHeight; }
+        return paper;
+    }
+
     const fmtTime = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     const touch = () => matchMedia("(pointer: coarse)").matches;
@@ -507,7 +518,7 @@ const U = (() => {
         return { add, get size() { return tasks.size; } };
     })();
 
-    return { pacer, frames, $, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, view, debounce, center, steady, rectOf, scrolled, ask, pin, zoom, dialog,
+    return { pacer, frames, $, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, view, debounce, center, steady, rectOf, scrolled, pageSize, ask, pin, zoom, dialog,
         CONTACT, fetchJson, describe, failCard, icon, need };
 })();
 

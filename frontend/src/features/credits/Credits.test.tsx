@@ -24,7 +24,7 @@ let calls: unknown[][] = [];
 const note = (...call: unknown[]) => { calls.push(call); };
 let away = false;
 const stubs = {
-  U: { el, motion: () => "full", pacer: () => () => true, dialog: { open: () => note("dialog.open"), close: () => note("dialog.close"), top: () => true } },
+  U: { el, restart: (node: Element, ...names: string[]) => { node.classList.remove(...names); node.classList.add(...names); }, motion: () => "full", pacer: () => () => true, dialog: { open: () => note("dialog.open"), close: () => note("dialog.close"), top: () => true } },
   Worlds: { list, byId, current: { id: "paper" }, place: (id: string) => ids.length - ids.indexOf(id), use: (id: string) => note("use", id) },
   Campaign: { secretEarned: () => false, secretOpen: (id: string) => id === ids[1] },
   Mascot: { get away() { return away; }, set away(v: boolean) { away = v; note("away", v); } },

@@ -1,5 +1,6 @@
 // The Stats screen: a player card (your hero, streak, points and rank) over five tabs. Everything comes from what
 // this browser has saved; only the leaderboard tabs ask the server. Looks come from web/css/stats.css.
+import { formatDate } from "../../core/dates";
 import { type KeyboardEvent, memo, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { screen } from "../../legacy/screen";
@@ -126,9 +127,9 @@ const PlayerCard = memo(function PlayerCard({ d }: { d: PageData }) {
       <i
         key={key}
         className={"st-day" + (done.has(key) ? " done" : "") + (key === d.today ? " today" : "") + (day > now ? " future" : "")}
-        title={day.toLocaleDateString(undefined, { weekday: "long" }) + (done.has(key) ? ": solved" : "")}
+        title={formatDate(day, { weekday: "long" }) + (done.has(key) ? ": solved" : "")}
       >
-        <span>{day.toLocaleDateString(undefined, { weekday: "narrow" })}</span>
+        <span>{formatDate(day, { weekday: "narrow" })}</span>
       </i>
     );
   });
