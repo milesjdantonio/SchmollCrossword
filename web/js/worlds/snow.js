@@ -67,7 +67,7 @@
             const [ox, oy] = [[0.8, 0.22], [0.8, 0.78], [0.21, 0.79]][Math.floor(rnd(r, c, 4) * 3)];
             const x = c + ox + (rnd(r, c, 5) - 0.5) * 0.06, y = r + oy + (rnd(r, c, 6) - 0.5) * 0.06, s = 0.1 + rnd(r, c, 7) * 0.05;
             const outer = U.svg("g", { transform: `translate(${x.toFixed(3)} ${y.toFixed(3)}) scale(${s.toFixed(3)})`, class: "sn-crystal" + (grow ? " grow" : "") + (rnd(r, c, 9) < 0.2 ? " turns" : "") }, gFlake);      // one flake in five keeps turning
-            const spin = U.svg("g", { class: "sn-spin", style: `animation-duration:${(16 + rnd(r, c, 8) * 14).toFixed(1)}s` }, outer);
+            const spin = U.svg("g", { class: "sn-spin", style: `--turn:${(16 + rnd(r, c, 8) * 14).toFixed(1)}s` }, outer);
             for (let i = 0; i < 6; i++) U.svg("path", { d: ARMS[kind], transform: `rotate(${i * 60})`, pathLength: 1 }, spin);
             if (kind % 2 === 0) U.svg("path", { d: HEX, pathLength: 1 }, spin);
             return outer;

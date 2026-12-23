@@ -1546,6 +1546,12 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .rb-fill-me { left: 0; width: var(--rx, 50%); border-radius: 999px 0 0 999px; background: linear-gradient(180deg, var(--me2), var(--me)); }
 .rb-fill-boss { left: var(--rx, 50%); right: 0; border-radius: 0 999px 999px 0; background: linear-gradient(180deg, color-mix(in srgb, var(--boss) 70%, #fff), var(--boss)); }
 .race-bar.out-of-view, .race-bar.out-of-view *, .race-bar.out-of-view::after, .race-bar.out-of-view :is(.rb-fill-me, .rb-fill-boss)::before, .boss-panel.out-of-view, .boss-panel.out-of-view *, .boss-panel.out-of-view::after { animation: none !important; }
+/* off the screen while you type on a phone: skipped whole, at the size they had (campaign.js) */
+@media (pointer: coarse) {
+    html.in-boss :is(.boss-panel, .race-bar, .clues) { contain-intrinsic-size: auto 400px; }
+    :is(.boss-panel, .race-bar, .clues).asleep { content-visibility: hidden; }
+    .boss-arena.asleep .ba-part, .boss-arena.asleep .ba-tint { animation-play-state: paused !important; }
+}
 @keyframes rb-push-right { to { transform: translateX(28px); } }
 @keyframes rb-push-left { to { transform: translateX(-28px); } }
 .rb-ticks { position: absolute; inset: 0; border-radius: 999px; pointer-events: none;
