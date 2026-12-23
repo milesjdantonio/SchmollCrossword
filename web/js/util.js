@@ -153,9 +153,20 @@ const U = (() => {
         return (...args) => { clearTimeout(id); id = setTimeout(() => fn(...args), ms); };
     }
 
+    // Where things are, measured once before a change: inside steady(), center() and rectOf() answer for these nodes from
+    // that measurement. (Reading an element's place right after changing the page makes the browser restyle and lay it
+    // out on the spot, and a keystroke used to do that several times over.)
+    let places = null;
+    function steady(nodes, fn) {
+        if (places) return fn();
+        places = new Map();
+        for (const n of nodes) if (n) places.set(n, n.getBoundingClientRect());
+        try { return fn(); } finally { places = null; }
+    }
+    const rectOf = node => (places && places.get(node)) || node.getBoundingClientRect();
     // The middle of an element, in screen pixels
     function center(node) {
-        const r = node.getBoundingClientRect();
+        const r = rectOf(node);
         return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
     }
 
@@ -386,13 +397,24 @@ const U = (() => {
     // priority; decorative work is deferred when the shared 6 ms frame budget is used up.
     const frames = (() => {
         const tasks = new Map(), ordered = [], due = [];
-        let nextId = 0, raf = 0;
+        let nextId = 0, raf = 0, nap = null;
         const remove = task => {
             tasks.delete(task.id);
             const i = ordered.indexOf(task);
             if (i >= 0) ordered.splice(i, 1);
         };
-        const schedule = () => { if (!raf && tasks.size) raf = requestAnimationFrame(tick); };
+        // Between frames it sleeps when nothing is due for a while: every requested frame makes the browser go over all the
+        // page's running animations, even when nothing here paints.
+        const wake = () => { nap = null; if (!raf && tasks.size) raf = requestAnimationFrame(tick); };
+        const schedule = () => {
+            if (raf || !tasks.size) return;
+            let soonest = Infinity;
+            for (const task of ordered) soonest = Math.min(soonest, task.next);
+            const spare = soonest - performance.now();
+            if (nap) { clearTimeout(nap); nap = null; }
+            if (spare > 20) nap = setTimeout(wake, spare - 12);
+            else raf = requestAnimationFrame(tick);
+        };
         function tick(now) {
             raf = 0;
             due.length = 0;
@@ -435,12 +457,13 @@ const U = (() => {
                 active = false;
                 remove(task);
                 if (!tasks.size && raf) { cancelAnimationFrame(raf); raf = 0; }
+                if (!tasks.size && nap) { clearTimeout(nap); nap = null; }
             };
         }
         return { add, get size() { return tasks.size; } };
     })();
 
-    return { pacer, frames, $, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, view, debounce, center, ask, pin, zoom, dialog,
+    return { pacer, frames, $, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, view, debounce, center, steady, rectOf, ask, pin, zoom, dialog,
         CONTACT, fetchJson, describe, failCard, icon, need };
 })();
 

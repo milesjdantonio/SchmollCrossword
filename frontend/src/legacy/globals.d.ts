@@ -77,6 +77,8 @@ declare global {
     wait(ms: number): Promise<void>;
     debounce<A extends unknown[]>(fn: (...args: A) => void, ms: number): (...args: A) => void;
     center(node: Element): { x: number; y: number };
+    steady(nodes: Iterable<Element | null | undefined>, fn: () => void): void;
+    rectOf(node: Element): DOMRect;
     frames: { add(step: (now: number) => boolean, fps: number, priority: number, name: string): () => void };
     rng(seed: number): () => number;
     hash(text: string): number;

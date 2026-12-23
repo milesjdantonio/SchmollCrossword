@@ -1387,9 +1387,11 @@ const Game = (() => {
         const btn = document.querySelector('#helpers button[data-action="reveal"][data-scope="word"]');
         if (!btn) return;
         const capped = revealWordsCapped(), left = REVEAL_WORDS_PER_PHASE - (game.revealWords || 0);
-        btn.textContent = capped ? `Word · ${left}` : "Word";
+        const label = capped ? `Word · ${left}` : "Word";
+        if (btn.textContent !== label) btn.textContent = label;
         btn.disabled = !!game.solved || (capped && left <= 0);
-        btn.title = capped ? `${left} Reveal Word${left === 1 ? "" : "s"} left this phase` : "";
+        const tip = capped ? `${left} Reveal Word${left === 1 ? "" : "s"} left this phase` : "";
+        if (btn.title !== tip) btn.title = tip;
     }
     async function reveal(scope) {
         if (scope === "puzzle" && !(await U.ask({ title: "Reveal the Whole Puzzle?", text: "This counts as giving up: 0 points, and it won't count toward your streak.", yes: "Reveal it", no: "Keep trying" }))) return;
@@ -1532,7 +1534,11 @@ const Game = (() => {
         game.direction = entry.direction;
         render();
     }
+    // (the board is measured before the letter goes in, for the effects that aim at its squares)
     function typeLetter(letter, pencil = false) {
+        U.steady([boardEl, boardEl.parentElement, ...game.cells.flat(), ...document.querySelectorAll(".in-boss .rb-knot, .in-boss .bp-portrait")], () => putLetter(letter, pencil));
+    }
+    function putLetter(letter, pencil) {
         touched();
         const row = game.row, col = game.col, cell = game.cells[row][col];
         const wasFull = isFull(currentEntry());           // correcting a finished word: move one square at a time

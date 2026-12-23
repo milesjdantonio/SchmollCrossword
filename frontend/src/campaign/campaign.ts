@@ -6598,8 +6598,9 @@ export function startCampaign() {
             setVar(area, "--flood", Math.min(rise, dammed).toFixed(1) + "%");
             area.classList.toggle("flood-dammed", dammed < rise);
         } else if (f) { f.floodMax = 0; area.classList.remove("flood-dammed"); }
-        setVar(area, "--jit", Math.max(0.45, 1 - 0.55 * pct).toFixed(2));
-        setVar(area, "--tide", (46 * Math.max(0, 1 - rows.size / 3)).toFixed(1) + "%");     // 3 finished rows hold it still
+        // (written only while they're used: a value on the board's area restyles every square)
+        if (on("jitter")) setVar(area, "--jit", Math.max(0.45, 1 - 0.55 * pct).toFixed(2));
+        if (on("tidal")) setVar(area, "--tide", (46 * Math.max(0, 1 - rows.size / 3)).toFixed(1) + "%");     // 3 finished rows hold it still
         clues.classList.toggle("fx-petals", on("petals"));
         if (Game.state.clueItems) for (const [entry, li] of Game.state.clueItems) li.classList.toggle("wrapped", on("wraps") && !!f.wrapped && f.wrapped.includes(entry));
         area.classList.toggle("fx-undertow", on("undertow"));
@@ -6662,7 +6663,7 @@ export function startCampaign() {
             fxSet(cell, "scan-safe", on("sweep") && !!f.scan && f.scan.safe.has(r) && r > f.scan.row);
             fxSet(cell, "reel-held", !!f && !!f.reels && f.reels.has(id));
             fxSet(cell, "frag-home", !!f && !!f.frags && f.frags.some(s => s.r === r && s.c === c));
-            setVar(cell, "--sx", on("shatter") ? ((r % 2 ? 1 : -1) * (6 + (c % 3) * 3)) + "px" : "0px");
+            if (on("shatter")) setVar(cell, "--sx", ((r % 2 ? 1 : -1) * (6 + (c % 3) * 3)) + "px");
             fxSet(cell, "shattered", on("shatter"));
             // Corrupted Font: your letters show as other letters. Event Horizon: vowels vanish from view
             const ltr = g.letters[r][c], shown = cell.querySelector(".mask-ltr");

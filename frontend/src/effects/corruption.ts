@@ -410,11 +410,13 @@ export function startCorruption() {
         if (phoneTray()) {
             const area = puzzle.querySelector(".board-area"), row = area && area.querySelector(".clue-bar-row");
             trayEl.classList.add("rw-tray-flow");
+            puzzle.classList.remove("tray-side");
             trayEl.style.cssText = "";
             if (row && trayEl.nextSibling !== row) area.insertBefore(trayEl, row);
             return;
         }
         trayEl.classList.remove("rw-tray-flow");
+        puzzle.classList.add("tray-side");
         if (trayEl.parentNode !== puzzle) puzzle.appendChild(trayEl);
         const p = puzzle.getBoundingClientRect(), c = clues.getBoundingClientRect(), z = U.zoom();
         Object.assign(trayEl.style, { left: (c.left - p.left) / z + "px", top: (c.top - p.top) / z + "px", width: c.width / z + "px", height: Math.max(c.height, 260) / z + "px" });

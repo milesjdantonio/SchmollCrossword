@@ -328,6 +328,8 @@ export function startGlyphs() {
     // and a title or label read aloud has them taken out. (Text without emoji takes the browser's own path.)
     const text = Object.getOwnPropertyDescriptor(Node.prototype, "textContent"), inner = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML"), setAttr = Element.prototype.setAttribute;
     function fillRaw(el: HTMLElement, value: string) {
+        const only = el.firstChild;
+        if (only && only === el.lastChild && only.nodeType === 3 && (only as Text).data === value) return;      // already says that: rewriting it would restyle the page
         if (!has(value)) { text.set.call(el, value); return; }
         el.replaceChildren(...nodesOf(value));
     }

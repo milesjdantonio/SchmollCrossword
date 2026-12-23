@@ -80,7 +80,7 @@ const FX = (() => {
     }
     const anchorOf = el => {
         if (!el || !el.isConnected) return null;
-        const r = el.getBoundingClientRect();
+        const r = U.rectOf(el);
         return r.width ? { el, x: r.left, y: r.top, w: r.width, last: r, px: r.left, py: r.top, dx: 0, dy: 0, f: -1 } : null;
     };
     // an anchor's place this frame (a removed element keeps its last place), and how far it moved. It's measured every

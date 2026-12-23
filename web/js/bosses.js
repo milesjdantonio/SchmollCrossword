@@ -812,7 +812,7 @@ const Bosses = (() => {
         }
         return p;
     }
-    let arenaEl = null, arenaRAF = 0, arenaKind = null;
+    let arenaEl = null, stopArena = null, arenaKind = null;
     // fight: which fight this is; the arena only calms down (no rage, no phase chaos) when a new fight starts
     function arena(world, fight = world) {
         const b = info(world);
@@ -822,8 +822,7 @@ const Bosses = (() => {
         }
         if (arenaEl.dataset.world !== world) {
             arenaEl.dataset.world = world;
-            cancelAnimationFrame(arenaRAF);
-            arenaRAF = 0; arenaKind = null;                     // this world's own weather (started below)
+            haltArena(); arenaKind = null;                     // this world's own weather (started below)
             arenaEl.style.setProperty("--a1", b.arena[0]);
             arenaEl.style.setProperty("--a2", b.arena[1]);
             arenaEl.style.setProperty("--boss", b.color);
@@ -837,7 +836,7 @@ const Bosses = (() => {
             if (typeof Lairs !== "undefined") Lairs.restore();
         }
         if (typeof Lairs !== "undefined") Lairs.mount(arenaEl, world);
-        if (!arenaRAF) startParticles(b.fx);
+        if (!stopArena) startParticles(b.fx);
         return arenaEl;
     }
     // Later phases go wild (chaos.js): level 1 = phase 2 ... level 4 = the Void's phase 5. 0 = calm again.
@@ -850,26 +849,28 @@ const Bosses = (() => {
         if (!cv) { cv = U.el("canvas", { class: "ba-chaos" }); arenaEl.querySelector(".ba-fx").after(cv); }
         if (typeof Chaos !== "undefined") Chaos.start(cv, world, level, opts);
     }
+    const haltArena = () => { if (stopArena) stopArena(); stopArena = null; };
+    // the screen's size, read when it changes (asking for it in every frame makes the browser lay the page out first)
+    let arenaW = 0, arenaH = 0;
+    const sizeArena = () => { arenaW = innerWidth; arenaH = innerHeight; };
     function startParticles(kind) {
-        cancelAnimationFrame(arenaRAF);
-        arenaRAF = 0; arenaKind = kind;
+        haltArena(); arenaKind = kind;
+        if (!arenaW) addEventListener("resize", sizeArena);
+        sizeArena();
         if (!arenaEl || !arenaEl.isConnected || document.hidden || U.motion() === "still") return;
         const cv = arenaEl.querySelector(".ba-fx"), ctx = cv.getContext("2d");
         let parts = [], last = performance.now();
-        const lite = U.motion() === "lite", pace = U.pacer(lite ? 30 : 60);
+        const lite = U.motion() === "lite", dpr = Math.min(1.5, devicePixelRatio || 1);
         const baseN = { rain: 75, wind: 12, sand: 60, stars: 85, dust: 28, snow: 55 }[kind] || 30;
         const N = lite ? Math.max(8, Math.round(baseN * 0.6)) : baseN;
         const loop = now => {
-            if (!arenaEl.isConnected || !(document.documentElement.classList.contains("in-boss") || arenaEl.classList.contains("cr-show"))) { arenaRAF = 0; return; }
-            if (document.hidden || U.motion() === "still") { arenaRAF = 0; return; }
-            arenaRAF = requestAnimationFrame(loop);
-            if (!pace(now)) return;
+            if (!arenaEl.isConnected || !(document.documentElement.classList.contains("in-boss") || arenaEl.classList.contains("cr-show"))) { stopArena = null; return false; }
+            if (document.hidden || U.motion() === "still") { stopArena = null; return false; }
             const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));      // a frame can be stamped just before "last": never step back
             last = now;
-            const dpr = Math.min(1.5, devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+            const w = arenaW, h = arenaH;
             if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); parts = []; }
             if (!parts.length) for (let i = 0; i < N; i++) parts.push(spawn(kind, w, h, true));
-            if (U.motion() === "still") return;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, w, h);
             const speed = arenaEl.classList.contains("enraged") ? 1.6 : 1;
@@ -906,19 +907,19 @@ const Bosses = (() => {
                 ctx.restore();
             }
         };
-        arenaRAF = requestAnimationFrame(loop);
+        stopArena = U.frames.add(loop, lite || U.touch() ? 30 : 60, 2, "arena");
     }
     function resumeArena() {
-        if (arenaEl && arenaKind && arenaEl.isConnected && !arenaRAF && !document.hidden && U.motion() !== "still" &&
+        if (arenaEl && arenaKind && arenaEl.isConnected && !stopArena && !document.hidden && U.motion() !== "still" &&
             (document.documentElement.classList.contains("in-boss") || arenaEl.classList.contains("cr-show"))) startParticles(arenaKind);
     }
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
-        if (document.hidden) { cancelAnimationFrame(arenaRAF); arenaRAF = 0; }
+        if (document.hidden) { haltArena(); }
         else resumeArena();
     });
     if (typeof Settings !== "undefined" && Settings.on) Settings.on(key => {
         if (key !== "effects") return;
-        cancelAnimationFrame(arenaRAF); arenaRAF = 0;
+        haltArena();
         if (U.motion() !== "still") resumeArena();
     });
     const enrage = on => arenaEl && arenaEl.classList.toggle("enraged", on);
