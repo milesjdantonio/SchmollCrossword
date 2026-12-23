@@ -217,6 +217,7 @@ const Collection = (() => {
 
     // ---- putting them on ----
     let styleEl = null;
+    let fxWorn = [];
     function apply() {
         const r = store(), root = document.documentElement;
         const dark = isDark(), c0 = r.finish && owns(r.finish) ? ITEMS[r.finish] : null, c = c0 ? forMode(c0, dark) : null, l = r.letters && owns(r.letters) ? ITEMS[r.letters] : null;
@@ -235,6 +236,10 @@ const Collection = (() => {
         if (h) { css += `html[data-highlight] #board{--sel:${h.sel};--word:${h.word}}`; root.dataset.highlight = h.id; }
         else delete root.dataset.highlight;
         if (h && h.fx) root.dataset.hlfx = h.fx; else delete root.dataset.hlfx;
+        // (the finished stylesheet asks for these two as classes: scripts/css-keys.mjs)
+        for (const c of fxWorn) root.classList.remove(c);
+        fxWorn = [l && l.fx && "on-letterfx-" + l.fx, h && h.fx && "on-hlfx-" + h.fx].filter(Boolean);
+        for (const c of fxWorn) root.classList.add(c);
         // your own letter colour: over whatever colours the font brings, never its shape (cosmetics.css, "your own letter
         // colour"); a pale one gets a dark edge so it still reads on a pale square
         if (r.ink) {

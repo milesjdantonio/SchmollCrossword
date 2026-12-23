@@ -484,7 +484,6 @@ const Game = (() => {
         view.querySelector("#status").hidden = true;
         const board = view.querySelector("#board"), word = "CRANE", blocks = new Set(["0,4", "4,0"]);
         board.style.setProperty("--size", 5);
-        board.dataset.dir = "across";
         for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
             const cell = U.el("div", { class: "cell", style: { "--i": r * 5 + c } });
             if (blocks.has(r + "," + c)) cell.classList.add("block");
@@ -655,6 +654,7 @@ const Game = (() => {
                 cell.classList.toggle("pencil", game.pencil[row][col]);
                 cell.classList.toggle("in-word", current !== null && entryCovers(current, row, col));
                 cell.classList.toggle("selected", row === game.row && col === game.col && !game.solved);
+                cell.classList.toggle("down", game.direction === "down" && (cell.classList.contains("in-word") || cell.classList.contains("selected")));
                 cell.classList.toggle("wrong", game.wrong[row][col]);
                 cell.classList.toggle("revealed", game.revealed[row][col]);
                 cell.classList.toggle("locked", game.locked[row][col] && !game.revealed[row][col]);
@@ -674,7 +674,6 @@ const Game = (() => {
             }
         }
         boardEl.classList.toggle("solved", game.solved && !game.surrendered);
-        if (boardEl.dataset.dir !== game.direction) boardEl.dataset.dir = game.direction;
         boardEl.classList.toggle("surrendered", game.surrendered);
         document.querySelectorAll("#helpers button:not(#report-btn)").forEach(b => { b.disabled = game.solved; });
         drawRevealWords();                     // (Reveal Word stays off once a boss phase's 10 are used)

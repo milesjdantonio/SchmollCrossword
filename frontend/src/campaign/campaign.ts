@@ -2691,6 +2691,7 @@ export function startCampaign() {
         const sight = new IntersectionObserver(list => { for (const e of list) e.target.classList.toggle("out-of-view", !e.isIntersecting); });
         sight.observe(panel); sight.observe(raceEl);
     }
+    const raceMoves = [...raceEl.querySelectorAll(".rb-fill-me, .rb-fill-boss, .rb-knot")];
     let raceShown = -1, raceFaceFor = "";
     // Write to the page only when something changed: the fight redraws ten times a second, and every write (even of
     // the same value) makes the browser redo styles and layout for the part of the page it touches
@@ -2704,7 +2705,8 @@ export function startCampaign() {
         const me = myPct(), boss = bossPct(), lead = me - boss;
         // the knot: 50% when level, pushed most of the way to the boss's end when you're a whole board ahead
         const x = 50 + Math.max(-1, Math.min(1, lead)) * 44;
-        setVar(raceEl, "--x", x.toFixed(1) + "%");
+        // (only the three pieces that move with it, and only while the bar can be seen: it was restyling both faces ten times a second)
+        if (!raceEl.classList.contains("out-of-view")) for (const el of raceMoves) setVar(el, "--rx", x.toFixed(1) + "%");
         setText(raceEl.querySelector(".rb-me .rb-pct"), Math.round(me * 100) + "%");
         setText(raceEl.querySelector(".rb-boss .rb-pct"), Math.round(boss * 100) + "%");
         const k = Math.round(lead * 100);
@@ -3354,7 +3356,7 @@ export function startCampaign() {
             if (!node) { node = U.el("span", { class: "ms-chip " + cls, "data-k": k }, U.el("span", { class: "ms-text" }), U.el("i", { class: "ms-bar" })); }
             if (meStatus.children[i] !== node) meStatus.insertBefore(node, meStatus.children[i] || null);
             setText(node.querySelector(".ms-text"), text);
-            setVar(node.querySelector(".ms-bar"), "width", bar == null ? "0" : (bar * 100).toFixed(1) + "%");
+            setVar(node.querySelector(".ms-bar"), "transform", `scaleX(${bar == null ? 0 : bar.toFixed(3)})`);
         });
     }
     // the boss says something, in a speech bubble by its portrait

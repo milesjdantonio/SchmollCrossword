@@ -600,6 +600,7 @@ svg.snow-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 
 [data-theme="dark"] .sn-crystal { filter: drop-shadow(0 0 .3px #9fd2ff); }
 .sn-spin { transform-box: fill-box; transform-origin: center; animation: sn-turn 20s linear infinite; }
 .sn-crystal.grow .sn-spin { animation: sn-spin-in .7s cubic-bezier(.2, 1.4, .4, 1) backwards, sn-turn 20s linear .7s infinite; }
+@media (pointer: coarse) { .sn-spin { animation: none; } .sn-crystal.grow .sn-spin { animation: sn-spin-in .7s cubic-bezier(.2, 1.4, .4, 1) backwards; } }
 .sn-crystal.grow path { stroke-dasharray: 1; animation: draw .6s ease-out backwards; }
 @keyframes sn-spin-in { from { transform: rotate(-120deg) scale(.1); opacity: 0; } }
 @keyframes sn-turn { to { transform: rotate(360deg); } }
@@ -2178,3 +2179,6 @@ svg.deco-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 
 @keyframes tcx-seam { from { opacity: .45; } }
 @keyframes tcx-slam { from { opacity: 0; transform: scale(2.8) rotate(10deg); } }
 @keyframes tcx-burst { to { opacity: 0; transform: scale(1.5) rotate(-8deg); } }
+
+/* on phones the little things in the squares move for a moment and then rest: one of them moving redraws the whole layer in every frame */
+@media (pointer: coarse) { .vc-ember, .rn-ring, .sway:not(.slow) { animation-iteration-count: 2; } }

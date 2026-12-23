@@ -497,7 +497,6 @@ export function startPuzzleScreen() {
       view.querySelector<HTMLElement>("#status")!.hidden = true;
       const board = view.querySelector<HTMLElement>("#board")!, word = "CRANE", blocks = new Set(["0,4", "4,0"]);
       board.style.setProperty("--size", "5");
-      board.dataset.dir = "across";
       for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
           const cell = U.el("div", { class: "cell", style: { "--i": r * 5 + c } });
           if (blocks.has(r + "," + c)) cell.classList.add("block");
@@ -663,8 +662,10 @@ export function startPuzzleScreen() {
               // and lay out the whole board with every key)
               if (game.pencil[row]![col] && (!letter || isLocked(row, col))) game.pencil[row]![col] = false;
               // (a square whose state is the same as last time is skipped: most of the board, with every key)
-              const bits = (letter ? 1 : 0) | (game.pencil[row]![col] ? 2 : 0) | (current !== null && entryCovers(current, row, col) ? 4 : 0) | (row === game.row && col === game.col && !game.solved ? 8 : 0)
+              let bits = (letter ? 1 : 0) | (game.pencil[row]![col] ? 2 : 0) | (current !== null && entryCovers(current, row, col) ? 4 : 0) | (row === game.row && col === game.col && !game.solved ? 8 : 0)
                   | (game.wrong[row]![col] ? 16 : 0) | (game.revealed[row]![col] ? 32 : 0) | (game.locked[row]![col] && !game.revealed[row]![col] ? 64 : 0);
+              // (the word's direction is on its own squares: on the board it made the browser restyle every square at each turn)
+              if (bits & 12 && game.direction === "down") bits |= 128;
               if (cell._bits !== bits || cell._letter !== letter) {
                   const ltr = cell._ltr || (cell._ltr = cell.querySelector<HTMLElement>(".ltr")!);
                   if (ltr.textContent !== letter) ltr.textContent = letter;
@@ -676,6 +677,7 @@ export function startPuzzleScreen() {
                   if (all || (was ^ bits) & 16) cell.classList.toggle("wrong", !!(bits & 16));
                   if (all || (was ^ bits) & 32) cell.classList.toggle("revealed", !!(bits & 32));
                   if (all || (was ^ bits) & 64) cell.classList.toggle("locked", !!(bits & 64));
+                  if (all || (was ^ bits) & 128) cell.classList.toggle("down", !!(bits & 128));
                   cell._bits = bits; cell._letter = letter;
                   // what a screen reader says for the square (written only when it changes)
                   const num = game.puzzle!.numbers[row]![col];
@@ -695,7 +697,6 @@ export function startPuzzleScreen() {
           }
       }
       boardEl.classList.toggle("solved", game.solved && !game.surrendered);
-      if (boardEl.dataset.dir !== game.direction) boardEl.dataset.dir = game.direction;
       boardEl.classList.toggle("surrendered", game.surrendered);
       document.querySelectorAll<HTMLButtonElement>("#helpers button:not(#report-btn)").forEach(b => { b.disabled = game.solved; });
       drawRevealWords();                     // (Reveal Word stays off once a boss phase's 10 are used)

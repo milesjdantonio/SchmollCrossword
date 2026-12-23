@@ -17,7 +17,7 @@ beforeEach(async () => {
   vi.stubGlobal("IntersectionObserver", class { constructor(run: typeof sees) { sees = run; } observe() {} });
   vi.stubGlobal("U", { touch: () => false, frames: { add: (run: typeof job) => { job = run; return () => { job = null; }; } } });
   (document as any).getAnimations = () => list;
-  (await import("./puppets")).startPuppets();
+  (await import("../effects/puppets")).startPuppets();
 });
 
 it("moves held parts by the time that passed, and leaves other animations alone", () => {

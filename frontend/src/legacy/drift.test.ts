@@ -10,7 +10,7 @@ const web = (file: string) => readFileSync(new URL("../../../web/" + file, impor
 
 const TRANSLATED: Record<string, { port: string; made: string }> = {
   // art with tests that compare only part of what it does (not the animations and listeners)
-  "js/bosses.js": { port: "src/art/bosses.ts", made: "8642338cc4c8bb90" },
+  "js/bosses.js": { port: "src/art/bosses.ts", made: "5300b7970667cf6e" },
   "js/glyphs.js": { port: "src/art/glyphs.ts", made: "8e4ab09edfb28b85" },
   "js/mate-looks.js": { port: "src/art/mate-looks.ts", made: "1cac9c374a589774" },
   "js/cosmetics.js": { port: "src/art/cosmetics.ts", made: "6737775979f9c8b8" },
@@ -22,8 +22,8 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/lairs-d.js": { port: "src/art/lairs/lairs-d.ts", made: "b3a4c7057af4ab20" },
   "js/atlas.js": { port: "src/art/atlas.ts", made: "35f0730e9e1430e5" },
   "js/journey.js": { port: "src/art/journey.ts", made: "f5e1ef3939eda920" },
-  "js/campaign.js": { port: "src/campaign/campaign.ts", made: "b5e28e39c1c193c5" },
-  "js/game.js": { port: "src/game/game.ts", made: "ef2f3684b7172faf" },
+  "js/campaign.js": { port: "src/campaign/campaign.ts", made: "0c9b0c901fc079c0" },
+  "js/game.js": { port: "src/game/game.ts", made: "7749713ff6b506a3" },
   "js/app.js": { port: "src/app/app.ts", made: "78747473314a7b7d" },
   "js/fx.js": { port: "src/effects/fx.ts", made: "17013d5d53053fce" },
   "js/anim.js": { port: "src/effects/anim.ts", made: "a04a4bfd24b443a3" },
@@ -34,7 +34,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/spells-machines.js": { port: "src/effects/spells-machines.ts", made: "4c2a2e923da6dcef" },
   "js/spells-secret.js": { port: "src/effects/spells-secret.ts", made: "1a7a2accc7fe1dc3" },
   "js/powers.js": { port: "src/effects/powers.ts", made: "2635f3f5cdd0aa8b" },
-  "js/chaos.js": { port: "src/effects/chaos.ts", made: "d3fcf92ba7589a1f" },
+  "js/chaos.js": { port: "src/effects/chaos.ts", made: "7eab4b31f441285c" },
   "js/chaos-art.js": { port: "src/effects/chaos-art.ts", made: "ca2478db5deeee51" },
   "js/trail-acts.js": { port: "src/effects/trail-acts.ts", made: "fc69fa39a409defb" },
   "js/board-shows.js": { port: "src/effects/board-shows.ts", made: "d6347ec80cec2c86" },
@@ -67,12 +67,12 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/worlds/space.js": { port: "src/effects/worlds/space.ts", made: "8575f4f78b87054d" },
   "js/worlds/squirrel.js": { port: "src/effects/worlds/squirrel.ts", made: "2a2fec5e25d0d8d9" },
   "js/worlds/volcano.js": { port: "src/effects/worlds/volcano.ts", made: "101448d5b304477e" },
-  "js/util.js": { port: "src/core/util.ts", made: "06d455483111d128" },
+  "js/util.js": { port: "src/core/util.ts", made: "a8f31c756c221501" },
   "js/sound.js": { port: "src/core/sound.ts", made: "2e1b73a098e0f837" },
   "js/mascot.js": { port: "src/core/mascot.ts", made: "3029cdcbad8c6975" },
   "js/achievements.js": { port: "src/core/achievements.ts", made: "18dc88d26d81085a" },
   "js/boss-pace.js": { port: "src/core/boss-pace.ts", made: "348ffbfc1c99d4bc" },
-  "js/collection.js": { port: "src/core/collection.ts", made: "eafbd5e672d331f7" },
+  "js/collection.js": { port: "src/core/collection.ts", made: "b99abe1b3534dee5" },
   "js/challenge.js": { port: "src/core/challenge.ts", made: "565cd94bab6a399f" },
   "js/afk.js": { port: "src/core/afk.ts", made: "555e927d49a2c8cd" },
   "js/boot.js": { port: "src/plain/boot.ts", made: "b054cf0caddb2f8b" },
@@ -81,7 +81,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/atlas-paint.js": { port: "src/plain/atlas-paint.ts", made: "634db55b3426fb5c" },
   "js/isle-paint.js": { port: "src/plain/isle-paint.ts", made: "608a61ebc3438f2b" },
   "js/hero.js": { port: "src/features/hero/hero.ts", made: "5bb7aa7696e4b78f" },
-  "js/howto.js": { port: "src/features/howto/howto.ts", made: "24f8789a2806af36" },
+  "js/howto.js": { port: "src/features/howto/howto.ts", made: "8441ac62dacf6896" },
   "js/story.js": { port: "src/features/story/story.ts", made: "7c8dddb5c788a08e" },
 };
 

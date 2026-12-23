@@ -943,7 +943,7 @@ export function startChaos() {
     }
 
     let hiddenNow = false;
-    const dpr = () => Math.min(1.5, devicePixelRatio || 1);        // (a full-screen canvas: more pixels than this cost frames)
+    const dpr = () => Math.min(U.touch() ? 1 : 1.5, devicePixelRatio || 1);        // (a full-screen canvas: more pixels than this cost frames)
     function frame(now: number) {
         // (a boss fight, or a boss arena shown behind the credits: credits.js)
         if (!cv || !cv.isConnected || !(document.documentElement.classList.contains("in-boss") || cv.closest(".boss-arena.cr-show"))) { stop(); return false; }

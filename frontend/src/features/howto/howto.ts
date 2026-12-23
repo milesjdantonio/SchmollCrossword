@@ -200,15 +200,15 @@ export const howto = (() => {
                 center: (r, c) => s.pos(cells[r][c]),
                 select(r, c, dir = "across") {
                     const e = b.at(r, c, dir) || b.at(r, c, dir === "across" ? "down" : "across");
-                    for (const row of cells) for (const d of row) d.classList.remove("selected", "in-word");
+                    for (const row of cells) for (const d of row) d.classList.remove("selected", "in-word", "down");
                     if (!e) return;
                     for (const [a, bb] of e.cells) cells[a][bb].classList.add("in-word");
                     cells[r][c].classList.add("selected");
-                    el.dataset.dir = e.dir;
+                    if (e.dir === "down") for (const [a, bb] of e.cells) cells[a][bb].classList.add("down");
                     b.sel = { r, c, e };
                     if (b.onSelect) b.onSelect(e);
                 },
-                unselect() { for (const row of cells) for (const d of row) d.classList.remove("selected", "in-word"); b.sel = null; if (b.onSelect) b.onSelect(null); },
+                unselect() { for (const row of cells) for (const d of row) d.classList.remove("selected", "in-word", "down"); b.sel = null; if (b.onSelect) b.onSelect(null); },
                 type(r, c, ch) {
                     letters[r][c] = ch;
                     const l = cells[r][c].querySelector(".ltr")!;

@@ -1440,7 +1440,7 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .bh-combo.hot b { color: #ff5c00; font-size: 3rem; }
 .ms-chip { position: relative; overflow: hidden; }
 .ms-chip .ms-text { position: relative; z-index: 1; }
-.ms-chip .ms-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: currentColor; opacity: .55; transition: width .1s linear; }
+.ms-chip .ms-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: 0 50%; background: currentColor; opacity: .55; transition: transform .1s linear; }
 
 /* Give up, at the end of the item bar */
 .cm-item.giveup { margin-left: auto; width: auto; padding: 0 12px; font: 800 .8rem var(--font-body); color: #a3283a; border-color: #f0a4ae; }
@@ -1525,7 +1525,7 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 
 /* ---- the race bar (boss fights are a race) ----
    The friend of the level on the left, the boss on the right; the knot is pushed right when you're ahead */
-.race-bar { --x: 50%; --me: #3fbf6b; --me2: #9be36b; position: relative; z-index: 3; display: flex; align-items: center; gap: 12px; max-width: 1180px; margin: 0 auto 14px; padding: 8px 14px;
+.race-bar { --me: #3fbf6b; --me2: #9be36b; position: relative; z-index: 3; display: flex; align-items: center; gap: 12px; max-width: 1180px; margin: 0 auto 14px; padding: 8px 14px;
     border-radius: 22px; background: var(--surface-solid, #fff); border: 2px solid #2b2233; box-shadow: 0 6px 0 rgba(43, 34, 51, .18), 0 10px 26px rgba(0, 0, 0, .18); }
 .race-bar[hidden] { display: none; }
 .rb-side { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; min-width: 0; }
@@ -1543,14 +1543,14 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .rb-fill-me::before, .rb-fill-boss::before { content: ""; position: absolute; inset: 0 -28px; background-size: 28px 100%; will-change: transform; }
 .rb-fill-me::before { background-image: repeating-linear-gradient(-55deg, rgba(255, 255, 255, .22) 0 10px, transparent 10px 20px); animation: rb-push-right 1s linear infinite; }
 .rb-fill-boss::before { background-image: repeating-linear-gradient(55deg, rgba(255, 255, 255, .2) 0 10px, transparent 10px 20px); animation: rb-push-left 1s linear infinite; }
-.rb-fill-me { left: 0; width: var(--x); border-radius: 999px 0 0 999px; background: linear-gradient(180deg, var(--me2), var(--me)); }
-.rb-fill-boss { left: var(--x); right: 0; border-radius: 0 999px 999px 0; background: linear-gradient(180deg, color-mix(in srgb, var(--boss) 70%, #fff), var(--boss)); }
-.race-bar.out-of-view :is(.rb-fill-me, .rb-fill-boss)::before, .boss-panel.out-of-view .boss-art * { animation: none !important; }
+.rb-fill-me { left: 0; width: var(--rx, 50%); border-radius: 999px 0 0 999px; background: linear-gradient(180deg, var(--me2), var(--me)); }
+.rb-fill-boss { left: var(--rx, 50%); right: 0; border-radius: 0 999px 999px 0; background: linear-gradient(180deg, color-mix(in srgb, var(--boss) 70%, #fff), var(--boss)); }
+.race-bar.out-of-view, .race-bar.out-of-view *, .race-bar.out-of-view::after, .race-bar.out-of-view :is(.rb-fill-me, .rb-fill-boss)::before, .boss-panel.out-of-view, .boss-panel.out-of-view *, .boss-panel.out-of-view::after { animation: none !important; }
 @keyframes rb-push-right { to { transform: translateX(28px); } }
 @keyframes rb-push-left { to { transform: translateX(-28px); } }
 .rb-ticks { position: absolute; inset: 0; border-radius: 999px; pointer-events: none;
     background: linear-gradient(90deg, transparent calc(50% - 1px), rgba(255, 255, 255, .7) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }
-.rb-knot { position: absolute; top: 50%; left: var(--x); width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; z-index: 2;
+.rb-knot { position: absolute; top: 50%; left: var(--rx, 50%); width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; z-index: 2;
     background: radial-gradient(circle at 40% 35%, #fff, #ffe066 55%, #ffb21e); border: 3px solid #2b2233; box-shadow: 0 0 0 4px rgba(255, 224, 102, .35), 0 0 18px rgba(255, 210, 63, .8);
     transition: left .45s cubic-bezier(.3, 1.3, .5, 1); }
 .rb-knot i::before { content: ""; display: inline-block; width: 20px; height: 20px; background: var(--g-swords) center / contain no-repeat; }

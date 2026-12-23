@@ -195,11 +195,28 @@ const U = (() => {
     let places = null;
     function steady(nodes, fn) {
         if (places) return fn();
-        places = new Map();
-        for (const n of nodes) if (n) places.set(n, n.getBoundingClientRect());
-        try { return fn(); } finally { places = null; }
+        const list = [...nodes].filter(Boolean);
+        // (the places read after the last keystroke's own frame still hold, unless the page has moved since)
+        const fresh = holds() && kept.list.length === list.length && list.every((n, i) => n === kept.list[i]);
+        places = fresh ? kept.map : measure(list);
+        try { return fn(); } finally { places = null; keep(list); }
     }
-    const rectOf = node => (places && places.get(node)) || node.getBoundingClientRect();
+    const measure = list => new Map(list.map(n => [n, n.getBoundingClientRect()]));
+    // Just after a frame is drawn nothing is waiting to be laid out, so reading places costs next to nothing
+    let kept = null, keeping = false;
+    const holds = () => !!kept && performance.now() - kept.at < 700 && kept.x === scrolled.x && kept.y === scrolled.y;
+    function keep(list) {
+        if (keeping || typeof requestAnimationFrame !== "function" || typeof MessageChannel !== "function") return;
+        keeping = true;
+        requestAnimationFrame(() => {
+            const after = new MessageChannel();
+            after.port1.onmessage = () => { keeping = false; after.port1.close(); if (list[0] && list[0].isConnected) kept = { list, map: measure(list), at: performance.now(), x: scrolled.x, y: scrolled.y }; };
+            after.port2.postMessage(0);
+        });
+    }
+    if (typeof addEventListener === "function") addEventListener("resize", () => { kept = null; });
+    // (a finished word's squares each ask where they are, one after another: they get the places kept from the last key)
+    const rectOf = node => (places && places.get(node)) || (holds() && kept.map.get(node)) || node.getBoundingClientRect();
     // The middle of an element, in screen pixels
     function center(node) {
         const r = rectOf(node);

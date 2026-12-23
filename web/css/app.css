@@ -730,7 +730,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
 }
 /* which way you're typing: a small arrow on the selected square */
 .board .cell.selected::after { content: "\2192"; position: absolute; inset: auto 3px 1px auto; z-index: 3; color: var(--accent); font: 900 calc(1.05rem * 6 / max(6, var(--size, 5))) var(--font-body); background: none; pointer-events: none; }
-.board[data-dir="down"] .cell.selected::after { content: "\2193"; }
+.cell.selected.down::after { content: "\2193"; }
 .board.solved .cell.selected::after { content: none; }
 /* a finished word: each square hops, brightens and rings in green, one after another */
 .cell.wave { animation: word-wave .6s ease-out; }
