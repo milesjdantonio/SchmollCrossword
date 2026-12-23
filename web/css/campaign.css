@@ -1022,7 +1022,8 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .boss-art .bz-rain path { stroke-dasharray: 14 10; animation: bz-rain .45s linear infinite; }
 @keyframes bz-rain { to { stroke-dashoffset: -24; } }
 /* (moved along by effects/puppets.ts, twenty times a second) */
-.puppets :is(.boss-art, .hero-art) :is(.bz-float, .bz-eyes, .bz-sway, .bz-bit, .bz-glow, .bz-spin, .bz-swirl, .bz-glitch, .bz-rain path) { animation-play-state: paused; }
+.puppets :is(.boss-art, .hero-art) :is(.bz-float, .bz-eyes, .bz-sway, .bz-bit, .bz-glow, .bz-spin, .bz-swirl, .bz-glitch) { animation-play-state: paused; }
+.puppets .boss-art .bz-rain path { animation-play-state: paused; }
 .puppets .ws-road-flow { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .boss-art * { animation: none !important; } }
 [data-motion="still"] .boss-art * { animation: none !important; }

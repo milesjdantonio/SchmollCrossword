@@ -65,23 +65,68 @@ function keysOf(compound) {
     return [...new Set(keys.flat())];
 }
 
-export function keyed(selector) {
+// How much a selector weighs: [ids, classes, tags]. Null for anything not needed here.
+export function weight(selector) {
+    const sum = [0, 0, 0], add = w => { for (let i = 0; i < 3; i++) sum[i] += w[i]; };
+    const heaviest = list => commas(list).map(weight).reduce((a, w) => (!a || !w ? null : heavier(w, a) > 0 ? w : a));
+    for (const compound of split(selector.trim(), c => /[\s>+~]/.test(c)).filter(Boolean)) for (const s of simples(compound)) {
+        const list = s.match(/^:(is|not|has|where)\(([^]*)\)$/);
+        if (list) { if (list[1] === "where") continue; const w = heaviest(list[2]); if (!w) return null; add(w); }
+        else if (s[0] === "#") sum[0]++;
+        else if (s.startsWith("::")) sum[2]++;
+        else if (s[0] === ":" && s.includes("(") && !/^:nth-(child|of-type)\([^o]*(odd)?\)$/.test(s)) return null;
+        else if (/^[.:[]/.test(s)) sum[1]++;
+        else if (named(s)) sum[2]++;
+        else if (s !== "*") return null;
+    }
+    return sum;
+}
+const heavier = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+
+// The browser throws out a rule at a glance when it names a class or id that nothing above the element has, but it
+// doesn't look inside :is() for one. So where that changes nothing about its weight, the choice is written out:
+//     :is(.pi, .bn):not(.live) *              ->  .pi:not(.live) *, .bn:not(.live) *
+//     :is(html.on #board .cell, .hl)::after   ->  html.on #board .cell::after, :where(.hl):is(html.on #board .cell, .hl)::after
+// (in the second only the heaviest choices can stand alone: the rest borrow their weight from them)
+function spread(selector) {
+    const last = lastCompound(selector), head = selector.trimEnd().slice(0, -last.length);
+    const m = /:is\((\.[\w-]+(?:\s*,\s*\.[\w-]+)+)\)/.exec(head);
+    if (!m || /[(]/.test(head.slice(0, m.index).replace(/\([^()]*\)/g, ""))) return [selector];
+    const picks = commas(m[1]);
+    // a tag can't follow a class, and a list this long would only make the stylesheet bigger
+    if (picks.length > 4) return [selector];
+    return picks.flatMap(k => spread(selector.slice(0, m.index) + k + selector.slice(m.index + m[0].length)));
+}
+
+function own(selector) {
     const last = lastCompound(selector), parts = simples(last);
     if (!last || parts.some(named) || !parts.some(s => /^:(is|where)\(/.test(s)) || /&/.test(selector)) return [selector];
     const keys = keysOf(last);
-    if (!keys || keys.length > 8) return [selector];
+    if (!keys || keys.length > 12) return [selector];
     const before = selector.trimEnd().slice(0, -last.length);
     // (a tag inside :where() reads the same as anywhere else)
-    return keys.map(k => `${before}:where(${k})${last}`);
+    const filed = of => of.map(k => `${before}:where(${k})${last}`);
+    if (before || !parts[0].startsWith(":is(")) return filed(keys);
+    const choices = commas(parts[0].slice(4, -1)), weights = choices.map(weight), rest = last.slice(parts[0].length);
+    if (weights.some(w => !w)) return filed(keys);
+    const top = weights.reduce((a, w) => (heavier(w, a) > 0 ? w : a));
+    const alone = choices.filter((c, i) => !heavier(weights[i], top)), others = choices.filter((c, i) => heavier(weights[i], top));
+    return [...alone.map(c => c + rest), ...filed([...new Set(others.flatMap(c => keysOf(lastCompound(c))))])];
 }
+
+export const keyed = selector => spread(selector).flatMap(own);
+
+// The highlight and letter effect being worn are attributes of <html>; the finished page has them as classes too
+// (core/collection.ts), because the browser can throw out a rule by its class but not by an attribute's value, and
+// there are over a hundred of these to try on every square.
+const worn = selector => selector.replace(/\bhtml\[data-(hlfx|letterfx)="?([\w-]+)"?\]/g, "html.on-$1-$2");
 
 export function keyStyles(css) {
     let changed = 0;
     const root = postcss.parse(css);
     root.walkRules(rule => {
         if (rule.parent.type === "atrule" && /keyframes$/i.test(rule.parent.name)) return;
-        if (!/:(is|where)\(/.test(rule.selector)) return;
-        const all = commas(rule.selector), next = all.flatMap(keyed);
+        const all = commas(rule.selector), next = /:(is|where)\(|\[data-(hlfx|letterfx)/.test(rule.selector) ? all.map(worn).flatMap(keyed) : all;
         if (next.length !== all.length || next.some((s, i) => s !== all[i])) { rule.selector = next.join(","); changed++; }
     });
     return { css: root.toString(), changed };
