@@ -81,7 +81,7 @@ declare global {
     rectOf(node: Element): DOMRect;
     pageSize(): { w: number; h: number };
     scrolled: { x: number; y: number };
-    frames: { add(step: (now: number) => boolean, fps: number, priority: number, name: string): () => void };
+    frames: { add(step: (now: number, gap: number) => boolean, fps: number, priority: number, name: string): () => void };
     rng(seed: number): () => number;
     hash(text: string): number;
     esc(text: string): string;

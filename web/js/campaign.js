@@ -801,6 +801,8 @@ const Campaign = (() => {
         for (const p of portraits) {
             if (!p.cv.isConnected && p.st.t > 1) { portraits.delete(p); continue; }
             if (view.hidden && view.contains(p.cv)) continue;       // on the map's page, and the map isn't showing
+            if (atlasOn && view.contains(p.cv) && !atlasEl.contains(p.cv)) continue;       // on the island, under the Atlas
+            if (book && !book.layer.contains(p.cv)) continue;       // behind the open book
             seen++;
             paintPortrait(p, dt);
         }
@@ -811,7 +813,7 @@ const Campaign = (() => {
     function wakePortraits() {
         if (!portraitStop && !document.hidden && U.motion() !== "still") {
             portraitLast = performance.now();
-            portraitStop = U.frames.add(portraitFrame, 60, 2, "campaign-portraits");
+            portraitStop = U.frames.add(portraitFrame, U.touch() ? 30 : 60, 2, "campaign-portraits");
         }
     }
     function stopPortraits() { if (portraitStop) portraitStop(); portraitStop = null; }
@@ -1448,6 +1450,7 @@ const Campaign = (() => {
         view.classList.remove("atlas-on");
         root.classList.remove("cm-atlas-on");
         Worlds.cover(false);
+        wakePortraits();
         const old = at;
         const gone = () => { if (old.view) { old.view.destroy(); old.view = null; } if (atlasOn) return; atlasEl.hidden = true; atlasEl.replaceChildren(); };
         if (now) { gone(); return; }
@@ -2323,6 +2326,7 @@ const Campaign = (() => {
         layer.remove();
         root.classList.remove("cm-book-on");
         Worlds.cover(atlasOn);
+        wakePortraits();
         if (onStage()) { drawBar(); drawPage(); }
         drawAbilityBar(); drawItemBar();
         if (!quiet && focus && focus.isConnected && focus.focus) focus.focus({ preventScroll: true });

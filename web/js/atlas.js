@@ -753,7 +753,10 @@ const AtlasView = (() => {
                 draw(t);
             }
             const keep = busy || rising || U.motion() === "full";
+            // Behind the open book it waits; with nothing moving it asks for 30 frames a second, not 60
+            if (calm && !rising && document.documentElement.classList.contains("cm-book-on")) { stopFrame = null; clearTimeout(later); later = setTimeout(wake, 300); return false; }
             if (!keep) stopFrame = null;
+            else if (rate !== (busy || rising || drag || pinch ? 60 : 30)) run(90 - rate);
             return keep;
         }
         // The shared clock invokes the Atlas at 60 fps instead of asking the browser for a new RAF callback on every
@@ -765,8 +768,14 @@ const AtlasView = (() => {
             if (dt > 22 && dt < 200) slow++; else slow = Math.max(0, slow - 1);
             if (slow > 12) slow = 0;           // the Atlas stays at the screen's full resolution, never drops pixels
         }
+        let rate = 60, later = 0;
+        function run(fps) {
+            if (stopFrame) stopFrame();
+            rate = fps;
+            stopFrame = U.frames.add(step, fps, 1, "atlas");
+        }
         function wake() {
-            if (!stopFrame && alive && !document.hidden) stopFrame = U.frames.add(step, 60, 1, "atlas");
+            if (!stopFrame && alive && !document.hidden) run(60);
         }
 
         function resize() {

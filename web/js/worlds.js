@@ -128,7 +128,7 @@ const Worlds = (() => {
     function loop() {
         if (stopLoop) stopLoop();
         last = performance.now();
-        stopLoop = U.frames.add(frame, U.motion() === "lite" || half ? 30 : 60, 2, "worlds");
+        stopLoop = U.frames.add(frame, U.motion() === "lite" || half || U.touch() ? 30 : 60, 2, "worlds");
     }
 
     // While someone is typing, the decorative scene draws at 30 fps so the keystroke's style work has the frame.

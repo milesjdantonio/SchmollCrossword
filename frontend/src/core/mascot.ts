@@ -51,8 +51,11 @@ export function startMascot() {
     }
 
     // ---- the animation loop (paused when the mascot is hidden) ----
+    let later = 0;
     function frame(now) {
         if (document.hidden || root.classList.contains("away") || U.motion() === "still") { stopFrame = null; return false; }
+        // see-through under the campaign's map and book (campaign.css): it looks again in a moment
+        if (root.classList.contains("cm-atlas-on") || root.classList.contains("cm-book-on")) { stopFrame = null; clearTimeout(later); later = setTimeout(wake, 250); return false; }
         const dt = U.clamp((now - last) / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
         last = now;
         st.t += dt;
@@ -74,7 +77,7 @@ export function startMascot() {
     }
     function wake() {
         if (!stopFrame && !document.hidden && !root.classList.contains("away") && U.motion() !== "still") {
-            last = performance.now(); stopFrame = U.frames.add(frame, 60, 2, "mascot");
+            last = performance.now(); stopFrame = U.frames.add(frame, U.touch() ? 30 : 60, 2, "mascot");
         }
     }
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); else { if (stopFrame) stopFrame(); stopFrame = null; } });

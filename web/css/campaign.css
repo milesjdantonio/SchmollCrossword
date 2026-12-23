@@ -689,6 +689,7 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 .ws-leaf::before { content: ""; position: absolute; left: 50%; bottom: 90%; width: 46px; height: 460px; margin-left: -23px; border-radius: 23px; pointer-events: none;
     background: linear-gradient(0deg, rgba(255, 228, 150, .7), rgba(255, 228, 150, 0)); filter: blur(8px); animation: ws-beam 3.4s ease-in-out infinite; }
 @keyframes ws-beam { 50% { opacity: .4; scale: .7 1; } }
+@media (pointer: coarse) { .ws-leaf::before { animation: none; } }      /* (a blur redrawn inside the turning page: a quarter of a phone's time) */
 .ws-taunt { position: absolute; width: max-content; max-width: 250px; padding: 9px 15px; border-radius: 16px; z-index: 6; pointer-events: none;
     background: var(--surface-solid); color: var(--ink); font: 800 .92rem/1.3 var(--font-body); text-align: center; box-shadow: 0 10px 24px rgba(0, 0, 0, .28); animation: ws-pop .4s cubic-bezier(.2, 1.5, .4, 1) backwards, ws-fade .4s 3s forwards; }
 .ws-taunt::after { content: ""; position: absolute; left: 50%; top: 100%; margin: -7px 0 0 -7px; width: 14px; height: 14px; rotate: 45deg; background: inherit; }
@@ -780,7 +781,11 @@ html[data-motion="still"] .ws-gate svg, html[data-motion="still"] .ws-gate svg *
 /* The painted map fills the screen (campaign.js openAtlas; atlas.js draws it on one canvas and never lets it be
    zoomed or dragged past its edges), with the page of the atlas docked down the right: along the bottom on a phone. */
 .cm-page.atlas-on .ws-isle { opacity: 0; visibility: hidden; transition: none; }
-.cm-page.atlas-on .ws-cloud { visibility: hidden; }
+/* (under the map the island's endless animations are off. One that begins where it can't be seen is never handed to the
+   graphics chip, not even once it can be: these begin when the map goes) */
+.cm-page.atlas-on :is(.ws-isle, .ws-leaf, .ws-hero > div, .ws-road-flow, .ws-isle :is(.boss-art, .hero-art) *) { animation: none; }
+.cm-page.atlas-on .ws-leaf::before, .cm-page.atlas-on .ws-pad::after { animation: none; }
+.cm-page.atlas-on .ws-cloud { visibility: hidden; animation: none; }
 .cm-page.atlas-on .ws-sky, .cm-page.atlas-on .ws-edge, .cm-page.atlas-on .ws-panel, .cm-page.atlas-on .ws-bar { opacity: 0; visibility: hidden; pointer-events: none; }
 .ws-edge, .ws-panel, .ws-bar { transition: opacity .25s, transform .2s; }
 .at { --book: clamp(340px, 30vw, 440px); position: absolute; inset: 0; z-index: 30; overflow: hidden; color: #fff; font-family: var(--font-body); background: #2e6584; transition: opacity .3s; }
@@ -874,6 +879,7 @@ html[data-motion="still"] .ws-gate svg, html[data-motion="still"] .ws-gate svg *
 .at-node { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 700 1.1rem var(--font-head, var(--font-body)); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .16); }
 .at-node.face { overflow: hidden; background: radial-gradient(circle at 50% 30%, #4a2438, #1c0a16); }
 .at-node.face svg { width: 100%; height: 100%; }
+.at-node.face svg * { animation: none !important; }      /* (a face this small moves by less than a pixel) */
 .at-what { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .at-what strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .93rem; }
 .at-what small { color: var(--page-soft); font-size: .72rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -983,6 +989,7 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .at-me-hero svg { display: block; width: 100%; height: 100%; }
 .at-me.has-hero:not(.away) .at-me-body { bottom: 33px; }
 .at-me.away .at-me-body > i, .at-me.away u, .at-me.away .at-me-hero { visibility: hidden; }
+.at-me.away :is(.at-me-body, u) { animation: none; }
 .at-me.away { visibility: hidden; }          /* the marker shows only while your hero is in view (Where Am I brings them back) */
 .at-me.ping .at-me-body { animation: at-me-drop 1.1s cubic-bezier(.3, 1.5, .5, 1) .3s backwards, at-me-bob 1.6s ease-in-out 1.4s infinite; }
 @keyframes at-me-bob { 50% { translate: 0 -9px; } }
@@ -1014,6 +1021,9 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 @keyframes bz-glitch { 0% { transform: translateX(0); } 20% { transform: translateX(-14px); } 24% { transform: translateX(6px); } 60% { transform: translateX(0); } 80% { transform: translateX(10px); } 84% { transform: translateX(-4px); } }
 .boss-art .bz-rain path { stroke-dasharray: 14 10; animation: bz-rain .45s linear infinite; }
 @keyframes bz-rain { to { stroke-dashoffset: -24; } }
+/* (moved along by effects/puppets.ts, twenty times a second) */
+.puppets :is(.boss-art, .hero-art) :is(.bz-float, .bz-eyes, .bz-sway, .bz-bit, .bz-glow, .bz-spin, .bz-swirl, .bz-glitch, .bz-rain path) { animation-play-state: paused; }
+.puppets .ws-road-flow { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .boss-art * { animation: none !important; } }
 [data-motion="still"] .boss-art * { animation: none !important; }
 
