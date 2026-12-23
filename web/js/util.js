@@ -162,8 +162,9 @@ const U = (() => {
 
     // The page's own size (without the scrollbar), kept by an observer: asking for clientWidth lays the page out on the spot.
     const paper = { w: 0, h: 0 };
+    let kept = null;                             // squares' places from the last key (see steady)
     if (typeof ResizeObserver === "function" && typeof document !== "undefined" && document.documentElement) {
-        new ResizeObserver(() => { paper.w = document.documentElement.clientWidth; paper.h = document.documentElement.clientHeight; }).observe(document.documentElement);
+        new ResizeObserver(() => { kept = null; paper.w = document.documentElement.clientWidth; paper.h = document.documentElement.clientHeight; }).observe(document.documentElement);
         if (typeof addEventListener === "function") addEventListener("resize", () => { paper.w = 0; }, { capture: true });
     }
     function pageSize() {
@@ -202,8 +203,9 @@ const U = (() => {
     }
     const measure = list => new Map(list.map(n => [n, n.getBoundingClientRect()]));
     // Just after a frame is drawn nothing is waiting to be laid out, so reading places costs next to nothing
-    let kept = null, keeping = false;
-    const holds = () => !!kept && performance.now() - kept.at < 700 && kept.x === scrolled.x && kept.y === scrolled.y;
+    let keeping = false;
+    // (not while a boss is rocking the board, and dropped when the page's height changes: something above the board grew)
+    const holds = () => !!kept && performance.now() - kept.at < 700 && kept.x === scrolled.x && kept.y === scrolled.y && !document.querySelector(".mv-rocking");
     function keep(list) {
         if (keeping || typeof requestAnimationFrame !== "function" || typeof MessageChannel !== "function") return;
         keeping = true;

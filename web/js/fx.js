@@ -18,9 +18,11 @@ const FX = (() => {
     // another way to draw the particles (the new frontend's GPU renderer); null draws them here
     let particleRenderer = null;
 
+    // (in a boss fight on a phone it stays at 1x: the arena is already drawing behind it)
+    const sharp = () => Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : U.touch() && document.documentElement.classList.contains("in-boss") ? Math.min(1, qualityCap) : qualityCap);
     function size() {
         // Lite uses a 1x canvas; Full starts at 1.5x and steps down if effects keep missing frames.
-        dpr = Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : U.touch() ? Math.min(1, qualityCap) : qualityCap);
+        dpr = sharp();
         W = document.documentElement.clientWidth || innerWidth;     // (the size it's shown at: see worlds.js size())
         H = document.documentElement.clientHeight || innerHeight;
         const w = Math.round(W * dpr), h = Math.round(H * dpr);
@@ -53,6 +55,7 @@ const FX = (() => {
     cv.style.visibility = "hidden";
     function kick() {
         if (stopFrame) return;
+        if (sharp() !== dpr) size();
         cv.style.visibility = "";
         lastSX = scrollX; lastSY = scrollY;
         last = performance.now();

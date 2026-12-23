@@ -920,8 +920,9 @@ export function startCampaign() {
     function drawPage() {
         const si = data.section, s = map[si], w = Worlds.byId[s.world], l = data.sel, boss = l === 5, rec = record(si, l), open = unlocked(si, l);
         const d = s.levels[l - 1], size = sizeOf(s, l), b = bossOf(s.world), won = cleared(si, 5);
-        const keep = pageEl.querySelector(".ws-p-body"), keepTop = keep && keep.dataset.for === si + "-" + l ? keep.scrollTop : 0;
-        const body = U.el("div", { class: "ws-p-body", "data-for": si + "-" + l });
+        const keep = pageEl.querySelector(".ws-p-body"), keepTop = keep && keep.dataset.for === si + "-" + l ? (keep as any)._top || 0 : 0;
+        // (how far it's scrolled is noted as it scrolls: asking here lays the whole page out on the spot)
+        const body = U.el("div", { class: "ws-p-body", "data-for": si + "-" + l, onscroll: () => { (body as any)._top = body.scrollTop; } });
         body.append(U.el("div", { class: "dk-folio" },
             U.el("span", { class: "eb-ch-n", text: isSecret(si) ? "?" : String(si + 1) }),
             won ? U.el("span", { class: "dk-seal" }, icon("check"), U.el("span", { text: sealText(s.world) }))
@@ -997,7 +998,7 @@ export function startCampaign() {
             boss ? U.el("button", { type: "button", class: "ws-link", text: "How It Works", onclick: () => HowTo.open("boss") }) : U.el("button", { type: "button", class: "ws-link", text: "Skills", onclick: () => openBook("skills") })));
         pageEl.replaceChildren(body, foot);
         pageEl.classList.toggle("is-boss", boss);
-        body.scrollTop = keepTop;
+        if (keepTop) body.scrollTop = keepTop;
     }
     // What a boss's checkpoint says (Standard): the phase it saved at, how many phases it has, the words kept, and when
     function bossSave(si) {
@@ -1539,7 +1540,7 @@ export function startCampaign() {
         at.view.redraw();
         Worlds.cover(true);
         const travel = page.querySelector(".ws-play");
-        if (travel) travel.focus({ preventScroll: true });
+        if (travel) requestAnimationFrame(() => { if (atlasOn && travel.isConnected && !document.querySelector("#overlay [role=dialog]")) travel.focus({ preventScroll: true }); });      // (with the frame's own layout, not one of its own)
         if (remixPending()) { const mine = at; setTimeout(() => { if (mine === at) spawnRemix(); }, 700); }
     }
     // (the map and everything on it, made again when something on it changes)

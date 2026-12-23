@@ -407,6 +407,8 @@ export function startApp() {
   const barFits = () => Math.abs(meGroup.offsetTop + meGroup.offsetHeight / 2 - barLogo.offsetTop - barLogo.offsetHeight / 2) < 20 &&
       meGroup.offsetLeft + meGroup.offsetWidth <= topBar.clientWidth + 1;
   function fitBarNow() {
+      // (the credits cover the page: measuring now would lay all of it out behind them)
+      if (document.documentElement.classList.contains("credits-on")) { setTimeout(fitBar, 1000); return; }
       if (!topBar.offsetWidth) return;                              // hidden (a game is on)
       if (!topBar.hasAttribute("data-tight") && barFits()) return;  // (the usual case: nothing to change, so no restyle)
       const steps = [];
