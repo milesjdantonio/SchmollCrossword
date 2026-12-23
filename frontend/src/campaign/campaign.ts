@@ -3231,7 +3231,7 @@ export function startCampaign() {
         }
         // a new message pops in again (its animation restarts); the same one only updates its numbers
         const key = mode + "|" + (f.pending ? f.pending.kind : noteOn ? note.at : "");
-        if (key !== warnKey) { warnKey = key; warnEl.dataset.tone = mode; warnEl.hidden = true; void warnEl.offsetWidth; warnEl.classList.toggle("can-close", !f.pending); }
+        if (key !== warnKey) { warnKey = key; warnEl.dataset.tone = mode; if (!warnEl.hidden) for (const a of warnEl.getAnimations ? warnEl.getAnimations() : []) a.currentTime = 0; warnEl.classList.toggle("can-close", !f.pending); }
         if (warnEl.hidden) warnEl.hidden = false;
         setText(warnEl.querySelector(".mw-name"), name);
         setText(warnEl.querySelector("em"), time);

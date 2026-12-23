@@ -14,7 +14,10 @@ function boot() {
     let id = 0, clock = 0;
     const pending = new Map();
     const measurements = [];
+    const timers = new Map();
     const context = {
+        setTimeout(fn, ms) { const key = ++id; timers.set(key, { fn, at: clock + ms }); return key; },
+        clearTimeout(key) { timers.delete(key); },
         requestAnimationFrame(fn) { const key = ++id; pending.set(key, fn); return key; },
         cancelAnimationFrame(key) { pending.delete(key); },
         performance: { now: () => clock },
@@ -26,11 +29,13 @@ function boot() {
         scheduler: context.scheduler,
         step(time) {
             clock = time;
+            for (const [key, timer] of [...timers]) if (timer.at <= time) { timers.delete(key); timer.fn(); }
             const batch = [...pending.values()];
             pending.clear();
             for (const fn of batch) fn(time);
         },
         pending,
+        timers,
         measurements,
         stepClock(delta) { clock += delta; }
     };
@@ -48,6 +53,22 @@ test("shared frame clock respects independent 60 and 30 fps budgets", () => {
     assert.equal(full, 3);
     assert.equal(lite, 2);
     assert.equal(h.scheduler.size, 2);
+});
+
+test("the clock asks for no frames while nothing is due", () => {
+    const h = boot();
+    let runs = 0;
+    const cancel = h.scheduler.add(() => { runs++; return true; }, 30, 0);
+    h.step(0);
+    assert.equal(h.pending.size, 0, "asleep between frames");
+    assert.equal(h.timers.size, 1);
+    h.step(10);
+    assert.equal(runs, 1);
+    h.step(34);
+    assert.equal(runs, 2);
+    cancel();
+    assert.equal(h.timers.size, 0, "a cancelled clock leaves no timer behind");
+    assert.equal(h.pending.size, 0);
 });
 
 test("shared frame budget defers low-priority work but does not starve it", () => {

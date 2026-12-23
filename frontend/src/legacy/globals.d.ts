@@ -79,6 +79,7 @@ declare global {
     center(node: Element): { x: number; y: number };
     steady(nodes: Iterable<Element | null | undefined>, fn: () => void): void;
     rectOf(node: Element): DOMRect;
+    scrolled: { x: number; y: number };
     frames: { add(step: (now: number) => boolean, fps: number, priority: number, name: string): () => void };
     rng(seed: number): () => number;
     hash(text: string): number;

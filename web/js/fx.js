@@ -133,7 +133,7 @@ const FX = (() => {
                 size();
             }
         }
-        const sx = scrollX, sy = scrollY, mx = lastSX - sx, my = lastSY - sy;
+        const sx = U.scrolled.x, sy = U.scrolled.y, mx = lastSX - sx, my = lastSY - sy;
         lastSX = sx; lastSY = sy;
         fno++;
         for (const p of parts) {

@@ -446,7 +446,7 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 
 /* ---- the stage's finer points ---- */
 /* light running along the road you've travelled */
-.ws-road-flow { stroke: #fff; stroke-width: 3px; stroke-dasharray: 2 34; opacity: .7; animation: ws-flow 1.6s linear infinite; }
+.ws-road-flow { stroke: #fff; stroke-width: 3px; stroke-dasharray: 2 34; opacity: .7; animation: ws-flow 1.6s steps(24) infinite; }
 @keyframes ws-flow { to { stroke-dashoffset: -36; } }
 /* a stop that has just opened */
 .ws-stop.fresh .ws-disc { animation: ws-fresh .8s cubic-bezier(.2, 1.5, .4, 1); }
@@ -1062,8 +1062,10 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 
 .boss-panel { position: relative; margin-top: 18px; padding: 12px 14px 14px; background: color-mix(in srgb, var(--surface-solid) 94%, transparent); color: var(--ink); border: 3px solid var(--boss, var(--accent)); border-radius: 22px;
     box-shadow: var(--shadow), 0 0 0 5px color-mix(in srgb, var(--boss, #000) 22%, transparent), 0 0 40px color-mix(in srgb, var(--boss, #000) 40%, transparent); font-family: var(--font-body); }
-.boss-panel.enraged { animation: bp-rage 1s ease-in-out infinite alternate; }
-@keyframes bp-rage { to { box-shadow: var(--shadow), 0 0 0 6px rgba(255, 60, 60, .6), 0 0 60px rgba(255, 40, 40, .7); } }
+/* the pulsing glows are drawn once on a layer of their own that fades in and out: only the graphics chip works */
+.boss-panel.enraged::after, .race-bar.danger::after, .rift-watch.danger::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; animation: glow-pulse 1s ease-in-out infinite alternate; will-change: opacity; }
+@keyframes glow-pulse { to { opacity: 1; } }
+.boss-panel.enraged::after { inset: -3px; box-shadow: 0 0 0 6px rgba(255, 60, 60, .6), 0 0 60px rgba(255, 40, 40, .7); }
 .bp-stage { position: relative; height: 190px; margin: -6px -6px 4px; border-radius: 16px; overflow: hidden;
     background: radial-gradient(ellipse at 50% 85%, color-mix(in srgb, var(--boss) 45%, #fff), color-mix(in srgb, var(--boss) 70%, #1a1026) 75%); }
 .bp-stage::before { content: ""; position: absolute; left: 50%; bottom: 10px; width: 70%; height: 26px; transform: translateX(-50%); border-radius: 50%; background: rgba(0, 0, 0, .3); filter: blur(2px); }
@@ -1370,6 +1372,7 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
     background: conic-gradient(#c06bff, #2b2233, #58d6ff, #2b2233, #c06bff); filter: blur(4px); animation: bz-spin 1.6s linear infinite; }
 .boss-panel.st-ghost .bp-portrait .boss-art { opacity: .55; filter: drop-shadow(0 0 14px #a99bff); }
 .boss-panel.st-haunt .bp-stage::after { content: ""; background: var(--g-ghost) center / contain no-repeat; width: 30px; height: 30px; inset: auto 10px 10px auto; animation: cm-bob 1s ease-in-out infinite alternate; }
+.boss-panel.st-calm::after { content: none; }
 .boss-panel.st-calm { box-shadow: var(--shadow), 0 0 0 5px rgba(185, 166, 232, .5), 0 0 40px rgba(185, 166, 232, .6); animation: none; }
 .boss-panel.st-blind .bp-portrait .boss-art { filter: brightness(1.6) blur(1px); }
 .bp-cell.blot .bp-ltr { color: #2b2233; font-size: calc(150px / var(--size, 5)); }
@@ -1550,8 +1553,7 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
     padding: 0 10px; border-radius: 999px; background: var(--boss); white-space: nowrap; }
 .rb-phase:empty { display: none; }
 .race-bar { margin-top: 12px; margin-bottom: 26px; }
-.race-bar.danger { animation: rb-danger .7s ease-in-out infinite alternate; }
-@keyframes rb-danger { to { box-shadow: 0 6px 0 rgba(43, 34, 51, .18), 0 0 0 5px rgba(255, 92, 108, .55), 0 0 30px rgba(255, 92, 108, .6); } }
+.race-bar.danger::after { inset: -2px; animation-duration: .7s; box-shadow: 0 0 0 5px rgba(255, 92, 108, .55), 0 0 30px rgba(255, 92, 108, .6); }
 .race-bar.enraged .rb-boss-face { animation: rb-rage .18s linear infinite alternate; }
 @keyframes rb-rage { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 .race-bar.ahead .rb-me .rb-face { animation: rb-bob .6s ease-in-out infinite alternate; }
@@ -1712,7 +1714,7 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .me-warn[data-tone="bad"] b { color: #ff8a8a; }
 .me-warn[data-tone="rage"] { background: #3a1020; border-color: #ff3b3b; }
 .me-warn[data-tone="rage"] b { color: #ff6b6b; }
-.me-warn[data-tone="close"] { background: #5a0f1c; border-color: #ff5c6c; animation: me-warn-pop .25s cubic-bezier(.2, 1.5, .4, 1), close-box 0.9s ease-in-out .25s infinite alternate; }
+.me-warn[data-tone="close"] { background: #5a0f1c; border-color: #ff5c6c; animation: me-warn-pop .25s cubic-bezier(.2, 1.5, .4, 1), close-box 0.9s steps(8) .25s infinite alternate; }
 .me-warn[data-tone="close"] b { color: #fff; }
 @keyframes close-box { to { box-shadow: 0 0 0 5px rgba(255, 92, 108, .6), 0 0 28px rgba(255, 60, 80, .7); } }
 /* the boss is almost done: the screen's edges glow red and pulse like a heartbeat (pointer-events none: clicks go through) */
@@ -1720,7 +1722,7 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
     box-shadow: inset 0 0 90px 24px rgba(255, 30, 60, .55), inset 0 0 0 4px rgba(255, 60, 80, .6); }
 .boss-close .close-edge { opacity: 1; animation: close-beat 1.05s ease-in-out infinite; }
 @keyframes close-beat { 0%, 100% { opacity: .55; } 12% { opacity: 1; } 24% { opacity: .7; } 36% { opacity: .95; } }
-.boss-close .rb-boss-face { animation: close-face .45s ease-in-out infinite alternate; }
+.boss-close .rb-boss-face { animation: close-face .45s steps(5) infinite alternate; }
 @keyframes close-face { to { transform: scale(1.08); box-shadow: 0 0 0 4px rgba(255, 60, 80, .7), 0 0 18px rgba(255, 60, 80, .7); } }
 .boss-close .bp-race i { background: linear-gradient(90deg, #ff8a3d, #ff3b4f) !important; }
 @media (prefers-reduced-motion: reduce) { .boss-close .close-edge, .boss-close .rb-boss-face, .me-warn[data-tone="close"] { animation: none; } .boss-close .close-edge { opacity: .8; } }
@@ -2395,7 +2397,7 @@ html.motion-off .mode-pick, html[data-motion="still"] .mode-pick { transition: n
 .cp-pip b { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--line, rgba(0, 0, 0, .25)); background: var(--surface-solid, #fff); font-size: .95rem; }
 .cp-pip small { margin-top: 4px; font-weight: 700; }
 .cp-pip.done b { border-color: #3caa5a; background: #3caa5a; color: #fff; }
-.cp-pip.now b { border-color: var(--accent, #4b6bff); background: var(--accent, #4b6bff); color: #fff; transform: scale(1.18); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent, #4b6bff) 25%, transparent); animation: cp-now 1.4s ease-in-out infinite alternate; }
+.cp-pip.now b { border-color: var(--accent, #4b6bff); background: var(--accent, #4b6bff); color: #fff; transform: scale(1.18); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent, #4b6bff) 25%, transparent); animation: cp-now 1.4s steps(12) infinite alternate; }
 .cp-pip.now small { color: var(--accent, #4b6bff); }
 .cp-pip.next { opacity: .55; }
 @keyframes cp-now { to { box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent, #4b6bff) 8%, transparent); } }

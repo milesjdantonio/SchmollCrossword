@@ -68,7 +68,7 @@ const Spells = (() => {
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
         g.clearRect(0, 0, innerWidth, innerHeight);
         // effects started while drawing (crumbs flying off an eraser...) join on the next frame instead of being lost
-        const now_ = effects, sx = scrollX, sy = scrollY, seen = new Map();
+        const now_ = effects, sx = U.scrolled.x, sy = U.scrolled.y, seen = new Map();
         // where an anchor is now (each element measured once a frame; a removed one keeps its last place)
         const follow = a => {
             let r = seen.get(a.el);

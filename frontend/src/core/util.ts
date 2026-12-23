@@ -152,6 +152,15 @@ const U = (() => {
         Object.defineProperty(window, "innerHeight", { configurable: true, enumerable: true, get: () => H || (read(), H) });
     })();
 
+    // How far the page is scrolled, kept up to date by the scroll event (sent before each frame's drawing). Asking the page
+    // itself every frame makes it lay everything out on the spot.
+    const scrolled = { x: 0, y: 0 };
+    if (typeof addEventListener === "function" && typeof scrollX === "number") {
+        const read = () => { scrolled.x = scrollX; scrolled.y = scrollY; };
+        read();
+        addEventListener("scroll", read, { passive: true });
+    }
+
     const fmtTime = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     const touch = () => matchMedia("(pointer: coarse)").matches;
@@ -499,7 +508,7 @@ const U = (() => {
         return { add, get size() { return tasks.size; } };
     })();
 
-    return { pacer, frames, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, view, debounce, center, steady, rectOf, ask, pin, zoom, dialog,
+    return { pacer, frames, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, view, debounce, center, steady, rectOf, scrolled, ask, pin, zoom, dialog,
         CONTACT, fetchJson, describe, failCard, icon, need };
 })();
 
