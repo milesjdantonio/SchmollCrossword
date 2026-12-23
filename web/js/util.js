@@ -173,7 +173,8 @@ const U = (() => {
 
     const fmtTime = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-    const touch = () => matchMedia("(pointer: coarse)").matches;
+    let coarse;                  // (asked every frame by some: the question is put to the browser once)
+    const touch = () => (coarse || (coarse = matchMedia("(pointer: coarse)"))).matches;
 
     // The screen from the part of the URL after "#": "", "daily", "campaign" (the map), "level" (a campaign level), "stats", "settings"
     const VIEWS = ["daily", "campaign", "level", "stats", "settings", "archive", "past", "account", "weekly", "custom", "builder"];

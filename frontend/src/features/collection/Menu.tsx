@@ -129,20 +129,24 @@ const Tile = memo(function Tile({ api, item: x, kind, on, have, draw }: { api: C
   );
 }, (a, b) => a.item === b.item && a.kind === b.kind && a.on === b.on && a.have === b.have);
 
-const FIRST = 10, MORE = 5;
-// what the grid last showed in full: drawn again after a press on one of its tiles, it comes back whole
-let whole = "";
+const FIRST = 12, MORE = 6, AHEAD = 6;
+// how far down the grid was drawn: drawn again after a press on one of its tiles, it comes back as long as it was
+let drawnTo = { id: "", count: 0 };
 
-/** The tiles, the first screenful at once and the rest a few each frame (a tab can hold a hundred pictures). */
+/** The tiles: the first screenful at once and more as they're scrolled to (a tab can hold a hundred moving pictures). */
 function Grid({ name, tiles }: { name: string; tiles: ReactNode[] }) {
-  const id = [tab, filter, rarity].join();
-  const [count, setCount] = useState(whole === id ? tiles.length : FIRST);
+  const id = [tab, filter, rarity].join(), ref = useRef<HTMLDivElement>(null);
+  const [count, setCount] = useState(drawnTo.id === id ? drawnTo.count : FIRST);
   useEffect(() => {
-    if (count >= tiles.length) { whole = id; return; }
-    const frame = requestAnimationFrame(() => setCount(count + MORE));
-    return () => cancelAnimationFrame(frame);
+    drawnTo = { id, count };
+    if (count >= tiles.length) return;
+    const more = () => setCount(count + MORE);
+    if (typeof IntersectionObserver !== "function") { const frame = requestAnimationFrame(more); return () => cancelAnimationFrame(frame); }
+    const sight = new IntersectionObserver(list => { if (list.some(e => e.isIntersecting)) more(); });
+    for (const tile of [...ref.current!.children].slice(-AHEAD)) sight.observe(tile);
+    return () => sight.disconnect();
   }, [count]);
-  return <div className={name}>{tiles.slice(0, count)}</div>;
+  return <div ref={ref} className={name}>{tiles.slice(0, count)}</div>;
 }
 
 function BuyButton({ price, onClick }: { price: number; onClick(): void }) {
@@ -253,7 +257,7 @@ let leave: (() => void) | null = null;           // takes the open menu's key li
 
 function openMenu(api: CollectionApi, which: string): void {
   tab = which;
-  whole = "";
+  drawnTo = { id: "", count: 0 };
   if (layer) { layer.remove(); leave?.(); }
   const box = U.el("div", { class: "results in coll-layer", role: "dialog", "aria-modal": "true", "aria-label": "Collection" });
   layer = box;

@@ -138,7 +138,7 @@ export function startApp() {
           else {
               const id = card.dataset.wid!, world = Worlds.list.find(w => w.id === id)!;
               const img = new Image();
-              img.onload = () => { previewCache.set(key, img); if (!anim) show(img); };
+              img.onload = () => { previewCache.set(key, img); img.decode().catch(() => {}).then(() => { if (!anim) show(img); }); };
               // no picture for this world (a new one, say): draw its scene
               img.onerror = () => { try { anim = Worlds.preview(cv, id, theme); resume(); } catch (err) { console.error(err); } };
               img.src = `img/previews/${id}-${world.modes.includes(theme) ? theme : world.modes[0]}.webp`;
@@ -158,6 +158,7 @@ export function startApp() {
           let rest = 0;
           card.addEventListener("pointerenter", () => {
               clearTimeout(rest);
+              if (U.touch()) return;                    // (a finger never rests on a card: it scrolls past or picks it)
               rest = window.setTimeout(() => {
                   if (stopAnim || U.motion() === "still" || !card.matches(":hover")) return;
                   if (!anim) try { anim = Worlds.preview(cv, card.dataset.wid!, theme); } catch (err) { return; }

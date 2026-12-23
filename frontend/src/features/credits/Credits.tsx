@@ -34,6 +34,8 @@ async function show({ ending: afterStory = false } = {}): Promise<void> {
   stage.append(U.el("div", { class: "cr-veil" }), scroller, U.el("div", { class: "cr-bar" }, label, close));
   document.body.appendChild(stage);
   U.dialog.open(stage);
+  const page = document.getElementById("app");
+  if (page) page.style.containIntrinsicSize = `auto ${page.offsetHeight}px`;       // (skipped while they play, it keeps its height and your place)
   document.documentElement.classList.add("credits-on");
   const wasAway = Mascot.away;
   Mascot.away = true;
@@ -78,7 +80,7 @@ async function show({ ending: afterStory = false } = {}): Promise<void> {
   // the roll scrolls itself; a wheel, drag, touch or key takes over for a moment, then it carries on from where the
   // player left it. Only real input pauses it (a world change used to shift the text, which looked like the player
   // scrolling, so it stopped for a moment at every new world).
-  let raf = 0, resumeTimer: ReturnType<typeof setTimeout> | undefined, last = performance.now(), pausedUntil = 0, pos = 0, ending = false;
+  let raf = 0, resumeTimer: ReturnType<typeof setTimeout> | undefined, last = performance.now(), pausedUntil = 0, pos = 0, ending = false, looks = 0;
   const pace = U.pacer(60);
   const resume = () => {
     if (!open || ending || still || document.hidden || raf) return;
@@ -100,7 +102,8 @@ async function show({ ending: afterStory = false } = {}): Promise<void> {
     const dt = Math.min(0.25, Math.max(0, (now - last) / 1000)); last = now;     // a slow frame catches up instead of stalling
     pos += SPEED * dt;
     scroller.scrollTop = pos;
-    if (!ending && pos >= scroller.scrollHeight - scroller.clientHeight - 2) { ending = true; cancelAnimationFrame(raf); setTimeout(() => { if (open) done(); }, 4000); }
+    // (asking how long the roll is makes the browser lay it out: a few times a second is enough)
+    if (!ending && looks++ % 12 === 0 && pos >= scroller.scrollHeight - scroller.clientHeight - 2) { ending = true; cancelAnimationFrame(raf); setTimeout(() => { if (open) done(); }, 4000); }
   };
   const onVisibility = () => {
     if (document.hidden) { cancelAnimationFrame(raf); raf = 0; clearTimeout(resumeTimer); stopWorldTimer(); }
@@ -132,6 +135,7 @@ async function show({ ending: afterStory = false } = {}): Promise<void> {
     stage.classList.remove("in");
     U.dialog.close(stage);
     document.documentElement.classList.remove("credits-on");
+    if (page) page.style.containIntrinsicSize = "";
     Worlds.use(afterStory ? own : Settings.get("design") || own);
     Mascot.away = wasAway;
     setTimeout(() => { root.unmount(); stage.remove(); closed(); }, 500);

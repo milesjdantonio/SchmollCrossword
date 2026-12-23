@@ -67,7 +67,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/worlds/space.js": { port: "src/effects/worlds/space.ts", made: "8575f4f78b87054d" },
   "js/worlds/squirrel.js": { port: "src/effects/worlds/squirrel.ts", made: "2a2fec5e25d0d8d9" },
   "js/worlds/volcano.js": { port: "src/effects/worlds/volcano.ts", made: "101448d5b304477e" },
-  "js/util.js": { port: "src/core/util.ts", made: "1d11c4e05e7f25d6" },
+  "js/util.js": { port: "src/core/util.ts", made: "06d455483111d128" },
   "js/sound.js": { port: "src/core/sound.ts", made: "2e1b73a098e0f837" },
   "js/mascot.js": { port: "src/core/mascot.ts", made: "3029cdcbad8c6975" },
   "js/achievements.js": { port: "src/core/achievements.ts", made: "18dc88d26d81085a" },
@@ -81,7 +81,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/atlas-paint.js": { port: "src/plain/atlas-paint.ts", made: "634db55b3426fb5c" },
   "js/isle-paint.js": { port: "src/plain/isle-paint.ts", made: "608a61ebc3438f2b" },
   "js/hero.js": { port: "src/features/hero/hero.ts", made: "5bb7aa7696e4b78f" },
-  "js/howto.js": { port: "src/features/howto/howto.ts", made: "0221408dadadfa43" },
+  "js/howto.js": { port: "src/features/howto/howto.ts", made: "24f8789a2806af36" },
   "js/story.js": { port: "src/features/story/story.ts", made: "7c8dddb5c788a08e" },
 };
 

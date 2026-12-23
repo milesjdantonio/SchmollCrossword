@@ -311,10 +311,11 @@ export const howto = (() => {
                     r.me = m; r.boss = bo;
                     fillMe.style.width = (m * 50).toFixed(1) + "%";
                     fillBoss.style.width = (bo * 50).toFixed(1) + "%";
-                    mePct.textContent = Math.round(m * 100) + "%";
-                    bossPct.textContent = Math.round(bo * 100) + "%";
+                    const say = (el: HTMLElement, text: string) => { if (el.textContent !== text) el.textContent = text; };      // (the same words again would lay it all out again)
+                    say(mePct, Math.round(m * 100) + "%");
+                    say(bossPct, Math.round(bo * 100) + "%");
                     const k = Math.round((m - bo) * 100);
-                    lead.textContent = Math.abs(k) < 3 ? "Neck and Neck" : k > 0 ? `You're Ahead by ${k}%` : `The Boss Is Ahead by ${-k}%`;
+                    say(lead, Math.abs(k) < 3 ? "Neck and Neck" : k > 0 ? `You're Ahead by ${k}%` : `The Boss Is Ahead by ${-k}%`);
                     el.classList.toggle("danger", bo >= 0.85);
                 },
                 to(m, bo, ms = 600) { const m0 = r.me, b0 = r.boss; return s.tween(ms, k => r.set(U.lerp(m0, m, k), U.lerp(b0, bo, k))); }
@@ -1971,7 +1972,7 @@ export const howto = (() => {
             go(0);
         }
         // the clock: runs only while playing; when a chapter ends it starts again
-        const pace = U.pacer(60);
+        const pace = U.pacer(U.touch() ? 30 : 60);
         function frame(t: number) {
             raf = 0;
             if (document.hidden || !modal.isConnected || paused) return;
@@ -1982,8 +1983,8 @@ export const howto = (() => {
                 run.step(dt);
                 const k = run.done ? 1 : Math.min(0.97, run.t / run.len);
                 const seg = segs.children[idx], bar = list.querySelector<HTMLElement>(".ht-ch.on .ht-chbar");
-                if (seg) (seg.firstChild as HTMLElement).style.width = (k * 100).toFixed(1) + "%";
-                if (bar) bar.style.width = (k * 100).toFixed(1) + "%";
+                if (seg) (seg.firstChild as HTMLElement).style.transform = `scaleX(${k.toFixed(3)})`;
+                if (bar) bar.style.transform = `scaleX(${k.toFixed(3)})`;
                 if (run.done && run.t >= run.doneAt! + REPLAY_GAP) go(idx);
             }
             if (!paused) raf = requestAnimationFrame(frame);

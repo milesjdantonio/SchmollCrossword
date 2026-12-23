@@ -2,6 +2,8 @@
 
 /* while the credits play, only the world's background shows behind them */
 html.credits-on #app, html.credits-on .mascot { visibility: hidden; }
+/* (and the page isn't restyled and laid out again for each world that goes by: Credits.tsx keeps its height) */
+html.credits-on #app { content-visibility: hidden; }
 html.credits-on, html.credits-on body { overflow: hidden; }
 
 .cr-stage { position: fixed; inset: 0; z-index: 9600; opacity: 0; transition: opacity .6s; }
@@ -19,7 +21,7 @@ html.credits-on, html.credits-on body { overflow: hidden; }
     color: #1b1b22; font: 900 1.5rem "Nunito", system-ui, sans-serif; font-style: normal; text-shadow: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
 .cr-logo i:nth-child(3), .cr-logo i:nth-child(6) { background: #1b1b22; color: #fff; }
 .cr-title { margin: 0 0 22vh; font: 900 clamp(2rem, 6vw, 3.2rem) "Nunito", system-ui, sans-serif; letter-spacing: .01em; }
-.cr-sec { margin: 0 0 16vh; }
+.cr-sec { margin: 0 0 16vh; content-visibility: auto; contain-intrinsic-size: auto 900px; }      /* (laid out as they come up) */
 .cr-sec h2 { margin: 0 0 22px; font: 800 .9rem "Nunito", system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ffe39a; }
 .cr-line { margin: 0 0 14px; display: grid; gap: 2px; }
 .cr-role { font-size: .85rem; font-weight: 700; opacity: .8; }
