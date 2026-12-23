@@ -800,7 +800,7 @@ const Game = (() => {
         flow = n;
         const chip = $("#flow-chip"), wrap = boardEl.parentElement;
         wrap.classList.toggle("flowing", n >= 6);
-        wrap.style.setProperty("--flow", Math.min(1, n / 16).toFixed(2));
+        wrap.style.setProperty("--flow", (Math.min(4, n >> 2) / 4).toFixed(2));
         chip.hidden = n < 6;
         if (n >= 6) { chip.textContent = `Flow ×${n}`; if (n === 6 || n % 5 === 0) U.restart(chip, "pop"); }
     }

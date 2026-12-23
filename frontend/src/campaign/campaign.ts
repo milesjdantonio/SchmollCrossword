@@ -17822,7 +17822,7 @@ export function startCampaign() {
         }
         if (f.ult && f.puzzle && !f.switching) f.ult.step(dt, { botTime: f.botTime, enraged: f.enraged, pending: !!f.pending });
         // (with nothing on the board to keep up to date, twice a second is enough: whatever starts an effect draws it itself)
-        const quiet = !f.pending && !f.ult && !f.thorns && !f.gum && !f.bombAt && !f.drips.length
+        const quiet = !f.pending && !(f.ult && f.ult.holding()) && !f.thorns && !f.gum && !f.bombAt && !f.drips.length
             && !Object.keys(f.me).some(k => f.me[k] > 0 || before[k] > 0) && g.letters.every((row, r) => tickBefore[r] && row.every((ch, c) => ch === tickBefore[r][c]));
         if (!quiet || (f.quietTicks = (f.quietTicks || 0) + 1) >= 5) { f.quietTicks = 0; applyMe(); }
         Game.markBossChanges(tickBefore);                   // letters that fell out, ran away, got eaten or blown up this tick

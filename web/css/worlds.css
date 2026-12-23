@@ -2181,4 +2181,21 @@ svg.deco-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 
 @keyframes tcx-burst { to { opacity: 0; transform: scale(1.5) rotate(-8deg); } }
 
 /* on phones the little things in the squares move for a moment and then rest: one of them moving redraws the whole layer in every frame */
-@media (pointer: coarse) { .vc-ember, .rn-ring, .sway:not(.slow) { animation-iteration-count: 2; } }
+@media (pointer: coarse) {
+    .vc-ember { animation: none; }
+    .rn-ring, .sway:not(.slow) { animation-iteration-count: 2; }
+    .deco-mark.pop .deco-mark-in, .deco-word.grow { animation: none; }
+    .deco-word.grow * { animation-timing-function: steps(6) !important; }
+    html .ring-fg { transition: none; }
+    html.in-boss #board { transition: transform .6s cubic-bezier(.3, 1.2, .4, 1), gap .5s ease, opacity .5s ease; }
+}
+/* ...and a letter or a finished word moves without its glow: a moving shadow is painted again in every frame, a move isn't */
+@media (pointer: coarse) {
+    @keyframes letter-in { 0% { transform: scale(1.38) translateY(-2px); } 55% { transform: scale(.93); } 100% { transform: none; } }
+    @keyframes word-wave { 35% { transform: translateY(-6px) scale(1.08); } 70% { transform: translateY(1px) scale(.98); } }
+    @keyframes materialize { 0% { transform: scale(1.3); } }
+    @keyframes frost-in { 0% { transform: scale(1.25); } }
+    @keyframes magma-in { from { transform: scale(1.3); } }
+    @keyframes dust-in { from { transform: scale(1.2); } }
+    @keyframes rf-ltr { 0% { transform: translateY(-6px) scale(1.25); } }
+}

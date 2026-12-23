@@ -18,7 +18,7 @@ export function startFx() {
 
     function size() {
         // Lite uses a 1x canvas; Full starts at 1.5x and steps down if effects keep missing frames.
-        dpr = Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : qualityCap);
+        dpr = Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : U.touch() ? Math.min(1, qualityCap) : qualityCap);
         W = document.documentElement.clientWidth || innerWidth;     // (the size it's shown at: see worlds.js size())
         H = document.documentElement.clientHeight || innerHeight;
         const w = Math.round(W * dpr), h = Math.round(H * dpr);
@@ -438,13 +438,20 @@ export function startFx() {
             case "spark": {                          // a streak along its path, fading at the tail, white-hot at the head
                 const sp = Math.hypot(p.vx, p.vy), len = Math.min(46, sp * 0.06 + 3), ang = Math.atan2(p.vy, p.vx);
                 const tx = p.x - Math.cos(ang) * len, ty = p.y - Math.sin(ang) * len;
-                const gr = g.createLinearGradient(tx, ty, p.x, p.y);
-                gr.addColorStop(0, css(rgba(p.color), 0));
-                gr.addColorStop(1, p.color);
-                g.strokeStyle = gr;
                 g.lineWidth = s;
                 g.lineCap = "round";
-                g.beginPath(); g.moveTo(tx, ty); g.lineTo(p.x, p.y); g.stroke();
+                if (U.touch()) {                     // (a faint streak under a short bright one: a gradient for every spark in every frame is slow on a phone)
+                    g.globalAlpha = a * 0.35;
+                    g.beginPath(); g.moveTo(tx, ty); g.lineTo(p.x, p.y); g.stroke();
+                    g.globalAlpha = a;
+                    g.beginPath(); g.moveTo((tx + p.x) / 2, (ty + p.y) / 2); g.lineTo(p.x, p.y); g.stroke();
+                } else {
+                    const gr = g.createLinearGradient(tx, ty, p.x, p.y);
+                    gr.addColorStop(0, css(rgba(p.color), 0));
+                    gr.addColorStop(1, p.color);
+                    g.strokeStyle = gr;
+                    g.beginPath(); g.moveTo(tx, ty); g.lineTo(p.x, p.y); g.stroke();
+                }
                 g.fillStyle = p.hot;
                 g.beginPath(); g.arc(p.x, p.y, s * 0.55, 0, TAU); g.fill();
                 halo(p.x, p.y, s * 3, p.color, a * 0.5);

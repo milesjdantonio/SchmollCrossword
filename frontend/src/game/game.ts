@@ -848,7 +848,7 @@ export function startPuzzleScreen() {
   let flowGlow = "", flow = 0, flowAt = 0, flowTimer: ReturnType<typeof setTimeout> | undefined;
   function setFlow(n: number) {
       flow = n;
-      const chip = $("#flow-chip"), wrap = boardEl.parentElement!, glow = Math.min(1, n / 16).toFixed(2);
+      const chip = $("#flow-chip"), wrap = boardEl.parentElement!, glow = (Math.min(4, n >> 2) / 4).toFixed(2);
       wrap.classList.toggle("flowing", n >= 6);
       if (flowGlow !== glow) { flowGlow = glow; wrap.style.setProperty("--flow", glow); }      // (not inherited by the squares: play.css)
       chip.hidden = n < 6;
