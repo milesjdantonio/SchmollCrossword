@@ -57,8 +57,30 @@ What the 23rd changed:
 - Phone boss fights: the board's drawings appear in place (worlds.css); a win settles them so they don't grow again (campaign.js).
 - Phone boss fights, while typing: what's off the screen is skipped (about -25% per frame) and the arena holds still (about -21%). Both come back 1.5 s after the last key.
 
-Still dropping frames: **typing nonstop in a phone boss fight** (57-89% on the 23rd, on battery; Acorn Woods is the worst). No single
-effect is to blame: it's the browser's own work on each frame. Desktop fights: 3-5% lost, longest frame 33-50 ms.
+- Typing fast on a phone (from the 4th quick key until 0.6 s after the last one): sparks, trails, the letter's pop, the word's wave,
+  the clue's slide, the orb and the combo pop-up are left out (`U.rushing()`). Letters, sounds and scoring stay.
+
+### The full comparison (the 23rd, plugged in, OneDrive syncing throughout)
+
+Start of the pass against the final code; three fights a world, one run per build (Notebook three).
+
+| Phone, typing nonstop, frames lost | Start of this pass | Final |
+|---|---|---|
+| Boss fight: Robot | 83-90% | 18-29% |
+| Boss fight: Snow | 83-89% | 26-38% |
+| Boss fight: Volcano | 79-84% | 16-27% |
+| Boss fight: Acorn Woods | 40-90% | 30-79% |
+| Boss fight: Garden | 69-86% | 59-77% |
+| Boss fight: Notebook | 16-79% | 13-39% |
+| Levels, 21 worlds | 61-87% | 27-77% (Garden 77%, the rest 27-55%) |
+
+- Levels with nobody typing: 0-2% in every world but Supercharged Glitch (17% -> 12%).
+- Wins on a phone: about the same as before (Garden and Volcano about 50%, Snow 24-38%, most others under 6%).
+- Desktop fights: mostly under 5%; Garden's first two runs 15-20%, the first fight in a fresh browser 17%.
+- Rows that looked worse were run again. Only moving the mouse on Home on a desktop stayed worse (12-18% against 5-10%), and
+  only the first time a brand-new browser draws it: after that both builds lose 0%.
+
+Still dropping frames: **typing nonstop on a phone**, Garden most of all; wins in Garden and Volcano; opening the Archive on a phone.
 
 Corrections to the notes above:
 - Many "first time only" hitches came from the test browser starting empty on every run. The ~250-300 ms one in the first fight is the
@@ -66,8 +88,6 @@ Corrections to the notes above:
 - Some of the first pass's phone boss figure was measured during the boss's intro.
 - Clearing the board between test rounds makes every square shake, which made typing figures too high in all builds until the 23rd.
 - Builds made inside the project folder set OneDrive syncing and skew measurements: build in a copy outside it.
-
-Not done: the full comparison of every screen on the final build. It needs the computer plugged in and otherwise idle.
 
 ## Leaks
 
