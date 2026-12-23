@@ -73,12 +73,12 @@ The new frontend's build (`frontend/dist`) writes `third-party-licences.txt` int
 library inside its scripts (React and scheduler, Zustand, GSAP, PixiJS and the packages PixiJS brings with it). The build
 stops if one of them has no licence file.
 
-Two browser libraries ship with the game, unchanged, in `web/vendor/`, each with its
-license beside it:
+Two browser libraries ship with the game in `web/vendor/`, each with its license beside it:
 
-- **Rive web runtime** (`@rive-app/canvas` 2.49.0, `vendor/rive/`): MIT, © 2020 Rive. It plays the game's own
+- **Rive web runtime** (`@rive-app/canvas-lite` 2.49.0, `vendor/rive/`): MIT, © 2020 Rive. One line is changed so it
+  never opens WebGL (marked in the file). It plays the game's own
   animations (`web/rive/*.riv`), which are made in code for this game.
-- **Motion** (`motion` 14.9.0, `vendor/motion/`): MIT, © 2024 Motion B.V.
+- **Motion** (`motion` 14.9.0, `vendor/motion/`, unchanged): MIT, © 2024 Motion B.V.
 
 ## Names
 

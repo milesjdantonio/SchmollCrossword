@@ -50,7 +50,14 @@
     const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
     const rgba = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
     const mixC = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
-    function canvas(w, h) { return typeof OffscreenCanvas === "function" ? new OffscreenCanvas(Math.max(1, w), Math.max(1, h)) : Object.assign(document.createElement("canvas"), { width: Math.max(1, w), height: Math.max(1, h) }); }
+    // In a worker the canvases are kept off the graphics chip (willReadFrequently): the page's own frames go through that
+    // chip, and painting the map on it froze Home for up to half a second at a time. The worker has time to spare.
+    const away = typeof document === "undefined";
+    function canvas(w, h) {
+        const c = typeof OffscreenCanvas === "function" ? new OffscreenCanvas(Math.max(1, w), Math.max(1, h)) : Object.assign(document.createElement("canvas"), { width: Math.max(1, w), height: Math.max(1, h) });
+        if (away) c.getContext("2d", { willReadFrequently: true });
+        return c;
+    }
 
     // ---------------------------------------------------------------------------------------------------------
     // the geography (in map units; the map is W x H)
@@ -1100,7 +1107,7 @@
             try {
                 const c: any = paint(e.data), n = 8, sh = Math.ceil(c.height / n);
                 for (let i = 0; i < n; i++) {
-                    const y = i * sh, h = Math.min(sh, c.height - y), s = new OffscreenCanvas(c.width, h);
+                    const y = i * sh, h = Math.min(sh, c.height - y), s = canvas(c.width, h);
                     s.getContext("2d").drawImage(c, 0, -y);
                     const bmp = s.transferToImageBitmap();
                     (self as any).postMessage({ strip: i, n, y, width: c.width, height: c.height, bitmap: bmp }, [bmp]);

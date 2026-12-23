@@ -31,7 +31,7 @@ GSAP and PixiJS draw the boss ultimates, and are downloaded only for a fight tha
 ### Rive: keep
 - **Where:** `Anim.play` / `Anim.warm` (`anim.js`), called by `game.js` and the world scripts; 16 `web/rive/*.riv`.
 - **For the game:** plays each world's drawn win piece. The pieces are made in code (`tools/rive`).
-- **Download:** `rive.js` 150 KB and `rive.wasm` 912 KB gzipped (measured), plus 10–208 KB a piece. By far the largest
+- **Download:** `rive.js` 120 KB and `rive.wasm` 342 KB gzipped (the lite build, never opens WebGL), plus 10–208 KB a piece. By far the largest
   library cost in the game.
 - **Licence:** MIT.
 - **Worth checking:** when the 1 MB is fetched on a slow phone, and that it never delays the first screen. Not checked

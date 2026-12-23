@@ -11,6 +11,8 @@
 //       inputs: { name: value }   state machine inputs to set once it's loaded
 //     returns { done, fire(name), set(name, value), stop() }; done resolves to false if it couldn't play
 // The .riv files are made in code by tools/rive (art scripts -> build.mjs), in the same style as the canvas scenes.
+// The runtime is the "canvas-lite" build, changed never to open WebGL: a .riv file must not use text, images or feather
+// (tools/rive turns soft lines into stacked strokes).
 export function startAnim() {
     let riveP = null, motionP = null;
     const script = (src: string) => new Promise((ok, fail) => {
