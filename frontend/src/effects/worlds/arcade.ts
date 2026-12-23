@@ -73,7 +73,7 @@ export function startWorldArcade() {
             if (combo > 2) FX.burst({ x: p.x, y: p.y, n: 30, colors: NEON, shape: "pixel", speed: [150, 400], gravity: 300, life: [0.5, 0.9], size: [4, 6], fade: false });
         }
         function clear() { if (hud) hud.remove(); hud = null; shown = 0; Game.openCells().forEach(cell => cell.classList.remove("arc-done")); }
-        return { attach, update, type, wordDone, clear, get combo() { return combo; } };
+        return { attach, update, type, wordDone, clear, counts: true, get combo() { return combo; } };
     })();
 
     // ---------------------------------------------------------------------------------------------

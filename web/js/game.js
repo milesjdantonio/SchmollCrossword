@@ -699,7 +699,7 @@ const Game = (() => {
         if (current && current !== lastClue) {
             const item = game.clueItems.get(current);
             if (item && !U.touch()) scrollClueIntoList(item);
-            U.restart(clueBarEl, "slide");
+            if (!U.rushing()) U.restart(clueBarEl, "slide");
         }
         if (current && current !== lastClue) announce(current);
         lastClue = current;
@@ -732,7 +732,7 @@ const Game = (() => {
                 Worlds.board("wordDone", entry, cells, boardEl, game);
                 // right: every letter is correct (only right words count in a boss fight, so spamming letters does nothing)
                 Bus.emit("word", { entry, cells, right: cells.every(([r, c]) => game.letters[r][c] === game.puzzle.solution[r][c]) });
-                cells.forEach(([r, c], i) => setTimeout(() => game.cells[r] && U.restart(game.cells[r][c], "wave"), i * 50));
+                if (!U.rushing()) cells.forEach(([r, c], i) => setTimeout(() => game.cells[r] && U.restart(game.cells[r][c], "wave"), i * 50));
             }
             ripple(justDone[0][1]);
         }
@@ -802,10 +802,11 @@ const Game = (() => {
         wrap.classList.toggle("flowing", n >= 6);
         wrap.style.setProperty("--flow", (Math.min(4, n >> 2) / 4).toFixed(2));
         chip.hidden = n < 6;
-        if (n >= 6) { chip.textContent = `Flow ×${n}`; if (n === 6 || n % 5 === 0) U.restart(chip, "pop"); }
+        if (n >= 6) { chip.textContent = `Flow ×${n}`; if ((n === 6 || n % 5 === 0) && !U.rushing()) U.restart(chip, "pop"); }
     }
     function flowType() {
         const now = performance.now();
+        U.keyed();
         setFlow(now - flowAt < 3500 ? flow + 1 : 1);
         flowAt = now;
         clearTimeout(flowTimer);
@@ -1547,7 +1548,7 @@ const Game = (() => {
             game.wrong[row][col] = false;
             if (game.pencil[row]) game.pencil[row][col] = pencil || game.pencilMode;
             flowType();
-            U.restart(cell, "typed");
+            if (!U.rushing() || document.documentElement.dataset.letterfx) U.restart(cell, "typed");      // (a worn moving font only moves on squares marked typed)
             Sound.play("type", { row, col });
             Worlds.board("type", cell, row, col, game);
             Bus.emit("type", { row, col, letter });

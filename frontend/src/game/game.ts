@@ -722,7 +722,7 @@ export function startPuzzleScreen() {
       if (current && current !== lastClue) {
           const item = game.clueItems.get(current);
           if (item && !U.touch()) requestAnimationFrame(() => scrollClueIntoList(item));
-          U.restart(clueBarEl, "slide");
+          if (!U.rushing()) U.restart(clueBarEl, "slide");
       }
       if (current && current !== lastClue) announce(current);
       lastClue = current;
@@ -761,7 +761,7 @@ export function startPuzzleScreen() {
               Worlds.board("wordDone", entry, cells, boardEl, game);
               // right: every letter is correct (only right words count in a boss fight, so spamming letters does nothing)
               Bus.emit("word", { entry, cells, right: cells.every(([r, c]) => game.letters[r]![c] === game.puzzle!.solution[r]![c]) });
-              cells.forEach(([r, c], i) => setTimeout(() => game.cells[r] && U.restart(game.cells[r]![c], "wave"), i * 50));
+              if (!U.rushing()) cells.forEach(([r, c], i) => setTimeout(() => game.cells[r] && U.restart(game.cells[r]![c], "wave"), i * 50));
           }
           ripple(justDone[0]![1]);
       }
@@ -852,10 +852,11 @@ export function startPuzzleScreen() {
       wrap.classList.toggle("flowing", n >= 6);
       if (flowGlow !== glow) { flowGlow = glow; wrap.style.setProperty("--flow", glow); }      // (not inherited by the squares: play.css)
       chip.hidden = n < 6;
-      if (n >= 6) { const text = `Flow ×${n}`; if (chip.textContent !== text) chip.textContent = text; if (n === 6 || n % 5 === 0) U.restart(chip, "pop"); }
+      if (n >= 6) { const text = `Flow ×${n}`; if (chip.textContent !== text) chip.textContent = text; if ((n === 6 || n % 5 === 0) && !U.rushing()) U.restart(chip, "pop"); }
   }
   function flowType() {
       const now = performance.now();
+      U.keyed();
       setFlow(now - flowAt < 3500 ? flow + 1 : 1);
       flowAt = now;
       clearTimeout(flowTimer);
@@ -1597,7 +1598,7 @@ export function startPuzzleScreen() {
           game.wrong[row]![col] = false;
           if (game.pencil[row]) game.pencil[row]![col] = pencil || game.pencilMode;
           flowType();
-          U.restart(cell, "typed");
+          if (!U.rushing() || document.documentElement.dataset.letterfx) U.restart(cell, "typed");      // (a worn moving font only moves on squares marked typed)
           Sound.play("type", { row, col });
           Worlds.board("type", cell, row, col, game);
           Bus.emit("type", { row, col, letter });

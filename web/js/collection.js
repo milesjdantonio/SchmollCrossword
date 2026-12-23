@@ -341,7 +341,7 @@ const Collection = (() => {
     });
     Bus.on("type", ({ row, col, letter }) => {
         const t = ITEMS[equipped("trail")];
-        if (t && typeof Game !== "undefined") trailAt(t, Game.cellEl(row, col), letter);
+        if (t && typeof Game !== "undefined" && !U.rushing()) trailAt(t, Game.cellEl(row, col), letter);
     });
     function buy(id) {
         const x = ITEMS[id], price = x && PRICE[x.rarity];

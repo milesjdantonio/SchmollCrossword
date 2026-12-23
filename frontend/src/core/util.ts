@@ -178,6 +178,12 @@ const U = (() => {
     let coarse: MediaQueryList | undefined;                  // (asked every frame by some: the question is put to the browser once)
     const touch = () => (coarse || (coarse = matchMedia("(pointer: coarse)"))).matches;
 
+    // Typing fast on a touch screen (four quick keys in a row): the sparks, the finished word's wave and the clue's slide
+    // are left out until the player slows down, so the letters keep up. keyed() is called with every letter typed.
+    let quick = 0, keyAt = -1e9;
+    const keyed = () => { const now = performance.now(); quick = now - keyAt < 400 ? quick + 1 : 0; keyAt = now; };
+    const rushing = () => quick >= 3 && touch() && performance.now() - keyAt < 600;
+
     // The screen from the part of the URL after "#": "", "daily", "campaign" (the map), "level" (a campaign level), "stats", "settings"
     const VIEWS = ["daily", "campaign", "level", "stats", "leaderboard", "settings", "archive", "past", "account", "weekly", "custom", "builder"];
     function view() {
@@ -539,7 +545,7 @@ const U = (() => {
         return { add, get size() { return tasks.size; } };
     })();
 
-    return { pacer, frames, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, view, debounce, center, steady, rectOf, scrolled, pageSize, ask, pin, zoom, dialog,
+    return { pacer, frames, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, keyed, rushing, view, debounce, center, steady, rectOf, scrolled, pageSize, ask, pin, zoom, dialog,
         CONTACT, fetchJson, describe, failCard, icon, need };
 })();
 

@@ -3615,14 +3615,15 @@ export function startCampaign() {
         // your word flies up into the race bar and pushes it along
         const knot = raceEl.querySelector(".rb-knot"), portrait = portraitEl();
         const to = !raceEl.hidden && knot ? U.center(knot) : portrait ? U.center(portrait) : from;
+        const quick = U.rushing();             // typing fast on a phone: the hit is heard, and nothing flies
         const land = () => {
-            if (knot) U.restart(knot, "push");
-            if (portrait) U.restart(portrait, "hit");
-            FX.burst({ x: to.x, y: to.y, n: 16 + f.combo * 4, colors: ["#fff", "#ffd23f", bossOf(f.world).color], shape: "star", speed: [120, 340], gravity: 260, life: [0.4, 0.8], size: [3, 6] });
+            if (!quick && knot) U.restart(knot, "push");
+            if (!quick && portrait) U.restart(portrait, "hit");
+            if (!quick) FX.burst({ x: to.x, y: to.y, n: 16 + f.combo * 4, colors: ["#fff", "#ffd23f", bossOf(f.world).color], shape: "star", speed: [120, 340], gravity: 260, life: [0.4, 0.8], size: [3, 6] });
             Sound.play("thud");
             Sound.sample("hit", { v: 0.45 + Math.min(0.3, f.combo * 0.05), rate: 1 + Math.min(0.3, (f.combo - 1) * 0.06) });
         };
-        if (U.motion() === "still") land();
+        if (quick || U.motion() === "still") land();
         else {
             const shot = U.el("div", { class: "bh-orb" + (f.combo > 2 ? " big" : "") });
             document.body.appendChild(shot);
@@ -3678,6 +3679,7 @@ export function startCampaign() {
     // the combo pop: next to the timer, never over the board (one at a time: two words finished by one letter show the final count)
     function comboPop(n) {
         document.querySelectorAll(".bh-combo").forEach(el => el.remove());
+        if (U.rushing()) { Sound.play("tile", Math.min(8, n + 2)); return; }
         const el = U.el("div", { class: "bh-combo" + (n >= 5 ? " hot" : ""), html: `<small>COMBO</small><b>×${n}</b>` });
         document.querySelector(".hud-row").appendChild(el);
         Sound.play("tile", Math.min(8, n + 2));

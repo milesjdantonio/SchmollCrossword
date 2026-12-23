@@ -70,6 +70,8 @@ declare global {
     icon(name: string, cls?: string): HTMLElement;
     restart(node: Element, cls: string): void;
     touch(): boolean;
+    keyed(): void;
+    rushing(): boolean;
     CONTACT: string;
     $<T extends Element = HTMLElement>(selector: string): T;
     clamp(v: number, a: number, b: number): number;

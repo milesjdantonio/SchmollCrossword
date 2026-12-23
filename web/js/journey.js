@@ -272,8 +272,7 @@ const Journey = (() => {
         if (el.hidden || !showing()) return;
         boost = Math.min(520, boost + 260);
         wake();
-        startSurge();
-        wisps(cells);
+        if (!U.rushing()) { startSurge(); wisps(cells); }
         U.restart(hero, "hop");
         // (how many squares are FILLED, never how many are right)
         const filled = Game.state.letters.flat().filter(Boolean).length, half = filled / Math.max(1, Game.progress().total) >= 0.5;

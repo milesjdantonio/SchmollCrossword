@@ -232,6 +232,8 @@ export function startWorlds() {
     // Call one of the current world's board hooks, if it has it
     function board(name, ...args) {
         const b = current && current.board;
+        // (typing fast on a phone: no sparks. A board that counts something with each word, like Neon Arcade, keeps its turn)
+        if (b && (name === "type" || (name === "wordDone" && !b.counts)) && U.rushing()) return;
         if (b && typeof b[name] === "function") {
             try { return b[name](...args); } catch (err) { console.error("board", name, err); }
         }
