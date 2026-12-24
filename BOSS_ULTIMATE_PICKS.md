@@ -29,7 +29,7 @@ Letters lost, left alone / fought perfectly, with two thirds of the board filled
 size; `frontend/src/ultimate/real.test.ts` checks it. Videos are in `showreel/`. `reworked-ultimates.mp4` has the
 Sand Tomb, Obsidian Titan, Fleet, Sandworm and Book as they are now; their clips in `new-ultimates.mp4` are old.
 
-Changed 2026-12-24, after that video, and not yet looked at on screen:
+Changed 2026-12-24, after that video (looked at in still pictures; the video still shows the old ones):
 - Sand Tomb: the order shows for 1.3 s, then sand covers it and it's pressed from memory; a wrong key starts it again.
   A held wall also costs more: a third of the edge column, plus 2-3 letters further in, where the finale doesn't reach.
 - Sandworm: the thumper is now an apple on a rod.

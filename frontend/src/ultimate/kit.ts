@@ -25,7 +25,7 @@ export const KIT_CSS = `
 .uk-hit i.off{background:#55495a}
 @keyframes uk-out{to{opacity:0}}
 @keyframes uk-pop{from{opacity:0;transform:translateZ(1px) scale(1.5)}}
-@media (prefers-reduced-motion:reduce){`;
+`;
 /** The CSS for one kind of mark, and how it fades away. */
 export const markCss = (kind: string, rule: string) =>
   `.ult-mark.ult-${kind},.ult-mark.ult-${kind}-out{${rule}}.ult-mark.ult-${kind}{animation:uk-pop .3s ease-out}.ult-mark.ult-${kind}-out{animation:uk-out 3s ease-in forwards}`;

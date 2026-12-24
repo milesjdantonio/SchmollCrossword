@@ -5,14 +5,16 @@ import type { Make } from "./custom-views";
 import { TOMB, type TombShow } from "./effects-new";
 import { clamp, ease, hash, INK, type Kit, kitView, lerp, markCss, TAU } from "./kit";
 
-export const TOMB_CSS = markCss("stone", "background:linear-gradient(160deg,#d9b36a,#a9803f 55%,#7a5a2a);box-shadow:inset 0 0 0 2px #4a3415,inset 0 0 8px 3px rgba(60,40,12,.75)");
+export const TOMB_CSS = markCss("stone", "background:linear-gradient(160deg,#d9b36a,#a9803f 55%,#7a5a2a);box-shadow:inset 0 0 0 2px #4a3415,inset 0 0 8px 3px rgba(60,40,12,.75)")
+  // pop-ups wait at the bottom, so they never cover the order while it is being learnt
+  + "body:has(> .uk-tomb) .toasts{top:auto;bottom:16px;pointer-events:none}body:has(> .uk-tomb) .toasts .toast{pointer-events:none}";
 
 const SAND = "#d9b36a", LIGHT = "#f2d79a", SHADE = "#8a6630", DARK = "#4a3415", GOLD = "#ffcf4a", LIT = "#7dffd8";
 
 // how far each wall is drawn, easing towards how far it is; kept per fight
 const drawn = new WeakMap<object, [number, number]>();
 
-/** A hieroglyph: 0 ankh, 1 eye, 2 bird, 3 water, 4 sun. */
+/** A hieroglyph: 0 ankh, 1 eye, 2 bird, 3 water, 4 sun, 5 pyramid. */
 function glyph(k: Kit<TombShow>, kind: number, x: number, y: number, s: number, colour: string, width = s * 0.11) {
   const { ctx } = k;
   const oval = (ox: number, oy: number, rx: number, ry: number) => { ctx.beginPath(); ctx.ellipse(x + ox * s, y + oy * s, rx * s, ry * s, 0, 0, TAU); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.stroke(); };
@@ -25,6 +27,7 @@ function glyph(k: Kit<TombShow>, kind: number, x: number, y: number, s: number, 
     path([[-0.3, -0.3], [-0.04, -0.44], [0.14, -0.28], [0.08, -0.08], [0.36, 0.1], [0.44, 0.28], [0.04, 0.24], [-0.14, 0.08], [-0.1, -0.24], [-0.46, -0.16]]);
     path([[0, 0.24], [-0.04, 0.46], [-0.18, 0.46]]); path([[0.16, 0.25], [0.16, 0.46], [0.04, 0.46]]);
   } else if (kind === 3) for (const row of [-0.2, 0.16]) path([[-0.44, row + 0.08], [-0.26, row - 0.08], [-0.08, row + 0.08], [0.1, row - 0.08], [0.28, row + 0.08], [0.44, row - 0.06]]);
+  else if (kind === 5) { path([[-0.46, 0.36], [0, -0.42], [0.46, 0.36], [-0.46, 0.36]]); path([[-0.24, 0], [0.24, 0]]); path([[0, 0], [0, 0.36]]); }
   else { oval(0, 0, 0.3, 0.3); oval(0, 0, 0.07, 0.07); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; path([[Math.cos(a) * 0.37, Math.sin(a) * 0.37], [Math.cos(a) * 0.48, Math.sin(a) * 0.48]]); } }
 }
 
@@ -62,8 +65,8 @@ function wall(k: Kit<TombShow>, side: number, reach: number, away: number, shake
       k.line([[x, y], [x, y + c]], DARK, 2);
       const mx = x - dir * c * 0.52, seed = hash(r + side * 31, i);
       if (seed < 0.6) {
-        glyph(k, Math.floor(seed * 8) % 5, mx + 1.4, y + c * 0.5 + 1.4, c * 0.52, "rgba(255,236,180,.75)", c * 0.055);
-        glyph(k, Math.floor(seed * 8) % 5, mx, y + c * 0.5, c * 0.52, "rgba(92,62,20,.85)", c * 0.055);
+        glyph(k, Math.floor(seed * 10) % 6, mx + 1.4, y + c * 0.5 + 1.4, c * 0.52, "rgba(255,236,180,.75)", c * 0.055);
+        glyph(k, Math.floor(seed * 10) % 6, mx, y + c * 0.5, c * 0.52, "rgba(92,62,20,.85)", c * 0.055);
       } else for (let n = 0; n < 4; n++) k.oval(mx + (hash(n, seed * 50) - 0.5) * c * 0.7, y + hash(seed * 90, n) * c, c * 0.025, c * 0.018, "rgba(96,68,26,.6)", INK, 0);
     }
   }
