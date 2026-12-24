@@ -2320,7 +2320,26 @@ export const Travel = (() => {
         // the atmosphere's layers: each moves with the camera at its own rate, and the motes drift on their own paths
         const layers = [...el.querySelectorAll("[data-par]")].map(n => ({ n, p: Number(n.dataset.par) }));
         const drift = [...el.querySelectorAll("[data-amb]")].map(n => { const [x, y, vx, vy, ph] = n.dataset.amb.split(" ").map(Number); return { n, x, y, vx, vy, ph }; });
+        // The breathing, blinking and swaying of the characters (hero.css), moved here instead of by the browser: each part with
+        // an animation of its own split the whole picture into another full-screen layer.
+        const idle = ["float", "eyes", "sway", "glow"].flatMap(kind => [...el.querySelectorAll<SVGElement>(`.tv-svg .bz-${kind}`)]
+            .filter(n => kind !== "glow" || !n.children.length)
+            .map(n => ({ n, kind, late: parseFloat(n.style.animationDelay) || 0, was: "" })));
+        const breathe = (t: number) => {
+            for (const p of idle) {
+                const at = Math.max(0, t - p.late), swing = (T: number) => (1 - Math.cos(Math.PI * at / T)) / 2;
+                let v = "";
+                if (p.kind === "float") v = `translateY(${(-6 * swing(2.6)).toFixed(2)}px)`;
+                else if (p.kind === "sway") v = `rotate(${(8 * swing(2.3) - 4).toFixed(2)}deg)`;
+                else if (p.kind === "eyes") { const k = at % 5.5 / 5.5; v = k < 0.93 ? "" : `scaleY(${(0.08 + 0.92 * Math.min(1, Math.abs(k - 0.96) / (k < 0.96 ? 0.03 : 0.04))).toFixed(2)})`; }
+                else v = (0.72 + 0.28 * swing(1.3)).toFixed(2);
+                if (v === p.was) continue;
+                p.was = v;
+                if (p.kind === "glow") p.n.style.opacity = v; else p.n.style.transform = v;
+            }
+        };
         const ambient = t => {
+            breathe(t);
             const wrap = (v, m) => ((v % m) + m) % m;
             for (const m of drift) m.n.setAttribute("transform", `translate(${f(wrap(m.x + 100 + m.vx * t, W + 200) - 100 + Math.sin(t * 1.2 + m.ph) * 10)} ${f(wrap(m.y + 100 + m.vy * t, H + 200) - 100)})`);
         };
