@@ -116,12 +116,14 @@ export function startAnim() {
         const place = () => {
             const r = follow ? follow.getBoundingClientRect() : null;
             const box = rect ? (typeof rect === "function" ? rect(r) : rect) : r ? { x: r.left, y: r.top, w: r.width, h: r.height } : { x: 0, y: 0, w: innerWidth, h: innerHeight };
-            Object.assign(cv.style, { left: box.x + "px", top: box.y + "px", width: box.w + "px", height: box.h + "px" });
+            Object.assign(cv.style, { left: "0", top: "0", translate: `${box.x}px ${box.y}px`, width: box.w + "px", height: box.h + "px" });
             // (a piece that fills most of the screen is drawn at 1x: at 1.5x it was most of a win's cost)
             const big = box.w * box.h > innerWidth * innerHeight * 0.4, d = Math.min(big ? 1 : 1.5, devicePixelRatio || 1), w = Math.round(box.w * d), h = Math.round(box.h * d);
             dpr = d;
-            if (far) { if (w !== farW || h !== farH) { farW = w; farH = h; worker.postMessage({ type: "size", id: far, w, h }); } return; }
-            if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; if (inst) inst.resizeDrawingSurfaceToCanvas(d); }
+            // (a shaking board changes size a little on every frame, and a new size throws the picture away: only a real change counts)
+            const other = (now: number, was: number) => Math.abs(now - was) > was * 0.05;
+            if (far) { if (other(w, farW) || other(h, farH)) { farW = w; farH = h; worker.postMessage({ type: "size", id: far, w, h }); } return; }
+            if (other(w, cv.width) || other(h, cv.height)) { cv.width = w; cv.height = h; if (inst) inst.resizeDrawingSurfaceToCanvas(d); }
         };
         let dpr = 1, farW = 0, farH = 0;
         let inst = null, stopped = false, raf = 0, lifeTimer = 0, finish, untrack = () => {};

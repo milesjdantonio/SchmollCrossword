@@ -162,8 +162,6 @@ The screen is now 120 Hz. Everything that was held to 60 or 30 draws at the scre
   held to 60.
 - **`--smooth`** (app.css): soft glows run smoothly on computers and in steps on touch. Rainbow and fire letters stay stepped (smooth cost
   a quarter of the frame rate).
-- **`layers: true`** on an arrival gives each moving part its own layer. Only Candy gains (about 70 -> 88). It made Acorn Woods, Snow, Desert
-  and the Rift less even, so measure before adding it to another.
 - Count frames really drawn: the browser's own frame count overstates a scene whose clock has stepped down.
 
 Desktop at 120 Hz, frames drawn a second and longest freeze, one run each:
@@ -182,6 +180,36 @@ use the fourth pass's table.
 Short of 120: the heaviest arrival scenes (the graphics chip's painting is the limit), nonstop typing, the first
 seconds after opening the site (a 0.1-0.3 s freeze), and phones. Not checked: a real phone, Safari, sound.
 
+## Sixth pass: the cutscenes (2026-12-24)
+
+Each cutscene is one full-screen SVG that is repainted every frame. What made that slow, biggest first:
+
+- **A CSS animation on a part inside the SVG, even a paused one, splits the picture into extra full-screen layers** (25-31 tiles painted a
+  frame against 5). `perform` now moves the characters' idle parts itself (`breathe`), and travel.css turns their CSS animations off.
+- **Live SVG blurs:** glows are soft outline halos instead (`soft`, `outlineGlows`).
+- **Opacity on a group** needs a sheet of its own: `s.fade(name, v)` fades the shapes instead.
+- **Skies hidden behind other skies** were still painted: they're now hidden (`scene.sky`, `skies`).
+- **The vignette and the flash** are page elements over the picture, so they aren't repainted with it.
+- **Glitch** was about 650 squares: now one path per colour (`pixels` in bosses.ts).
+
+Tried and dropped: ready-made pictures of the still parts (about 5% in Rain, nothing in Candy, and a 1.5 s wait) and a layer for each moving
+part (`layers: true`, no gain once the waste above was gone). Always compare screenshots: a part that vanishes also makes a scene faster.
+
+Desktop at 120 Hz, frames a second, OneDrive syncing, so readings vary by 10 or more between runs:
+
+| | Start of this pass | Now |
+|---|---|---|
+| Candy Hills | 86-92 | about 108-116 |
+| Rainy City | 83-97 | 110-114 |
+| Celestial Rift | 78-94 | 94-107 |
+| Snow, Desert, Library | | 113-120 |
+| Ocean, Robot, Garden, Acorn Woods | | 97-108 |
+| Lava Cave, Atlantis, Great Hollow, Dunes (page thefts) | 43-81 | 78-92 |
+| Supercharged Glitch | 60-71 | 78-86 |
+
+Still short of 120: those scenes, nonstop typing in a fight (about 95), the first cutscene in a new browser (a 0.3-1.3 s freeze while the
+graphics driver prepares), and phones (simulated, cutscenes 15-29; no single part is to blame). Not checked: a real phone, Safari, sound.
+
 ## Leaks
 
 A five-minute boss fight (Thunderhead): page elements, canvases, timers, listeners and memory stayed level.
@@ -189,7 +217,7 @@ A five-minute boss fight (Thunderhead): page elements, canvases, timers, listene
 ## Video
 
 `showreel/performance-before-after.mp4`: the live build beside this one (Settings, a win, a knock-out, phone typing).
-`showreel/performance-before-after-2.mp4`: the same after the fifth pass (two cutscenes and a win, then a cutscene and a win on a phone). The video is 60
+`showreel/performance-before-after-2.mp4`: the same after the sixth pass, except that its Garden win and phone clips are from the fifth (two cutscenes and a win, then a cutscene and a win on a phone). The video is 60
 frames a second, so its labels carry the real rates.
 
 ## Server

@@ -39,6 +39,11 @@
 .ps-exit, .ps-hero { display: none; }
 /* the world behind the puzzle is faded at the start and gets its colour back as you solve (--solve: 0 to 1) */
 html[data-view="game"] #world-bg, html[data-view="game"] #world-bg-w { filter: saturate(calc(.4 + var(--solve, 1) * .6)) brightness(calc(.86 + var(--solve, 1) * .14)); transition: filter 1s ease; }
+/* (once it's all there, no filter at all: even one that changes nothing redraws the whole screen each frame) */
+html[data-view="game"] :is(#world-bg, #world-bg-w)[data-full] { filter: none; }
+/* and no blur behind the panels, which would be worked out again for every frame of the moving world: they're nearly solid instead */
+html[data-view="game"] :is(.clues, .helpers, .difficulty, .timer-wrap) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-view="game"] :is(.clues, .helpers) { background: color-mix(in srgb, var(--surface-solid) 94%, transparent); }
 
 /* ---------------- the play stage: the whole screen is the puzzle ---------------- */
 /* A computer-sized window, and not a boss fight (which has its own layout). The site's bar goes; the board is as

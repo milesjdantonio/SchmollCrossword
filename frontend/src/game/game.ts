@@ -753,7 +753,7 @@ export function startPuzzleScreen() {
       // element on the page with every letter.)
       // (in steps of 0.05: the colour and the journey ease between steps, and a change restarts their transitions, which with every letter kept the page repainting)
       const solve = (game.solved || U.motion() !== "full" ? 1 : Math.round(k * 20) / 20).toFixed(2);
-      if (solve !== solveWas) { solveWas = solve; for (const n of document.querySelectorAll<HTMLElement>("#world-bg, #world-bg-w, .jr")) n.style.setProperty("--solve", solve); }
+      if (solve !== solveWas) { solveWas = solve; for (const n of document.querySelectorAll<HTMLElement>("#world-bg, #world-bg-w, .jr")) n.style.setProperty("--solve", solve), n.toggleAttribute("data-full", solve === "1.00"); }
       drawBanner();
       // every square filled and it isn't solved: something is wrong somewhere (said once each time the board fills up)
       const fullNow = open > 0 && filled === open && !game.solved && !isSolved();
