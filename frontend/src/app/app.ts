@@ -358,6 +358,8 @@ export function startApp() {
       requestAnimationFrame(count);
   }
   Settings.on(key => { if (key === "showFps") applyFps(); });
+  // (Auto can change the detail while Settings is open: the Performance card shows what's drawn now)
+  Settings.on(key => { if (key === "effects" && U.view() === "settings") settingsPage.draw(binding); });
   applyFps();
 
   // Keys: press a row's button, then the key it should use

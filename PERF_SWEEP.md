@@ -248,3 +248,27 @@ frames a second, so its labels carry the real rates.
 
 My own copy, with no other load: the API and share routes answer in about 2 ms (14 ms with 24 at once). A leaderboard
 with 3,000 players reads in about 100 ms the first time, then 2-25 ms. The live site was not load-tested.
+
+## Performance setting and slower laptops (2026-12-24)
+
+Settings > Performance: Auto, Prioritize Visuals (up to 120), Prioritize Performance (up to 60, lowest detail), then
+Background / Particles and Animations / Sharpness (Low, Medium, High), Moving Decorations, Blur and Film Grain, Show Frame Rate.
+The rules are in `frontend/src/core/detail.ts`; the page wears `no-glow` and `calm-decor`. Auto starts from cores and memory,
+goes a level down after two of three 3-second windows under 50 fps (never in a fight, a win or a scene) and tries higher again after a week.
+
+Page frames a second, processor slowed to half, 1366x768, one run each, OneDrive busy (art is drawn at 60 at most in Performance):
+
+| | Visuals | Performance |
+|---|---|---|
+| Typing, Garden boss | 27 | 99 |
+| Typing, Volcano boss | 14 | 85 |
+| Garden win | 36 | 84 |
+| Volcano win | 57 | 101 |
+| Candy Hills arrival | 97 | 102 |
+| Celestial Rift arrival | 86 | 95 |
+| No graphics chip (full processor speed): idle Volcano fight | 42 | 59 |
+| No graphics chip (full processor speed): Garden win | 31 | 26 |
+
+What made typing cheap at low detail: the clue list scrolls after a pause, the race bar jumps instead of sliding (its width
+laid the page out every frame), small loops stop, and the arena has no debris. Scenes still have a 0.3-0.6 s hitch while they start.
+Not tried: a real slow laptop, a weak graphics chip.
