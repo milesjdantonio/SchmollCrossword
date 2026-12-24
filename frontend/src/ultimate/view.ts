@@ -473,7 +473,7 @@ export function createView(screen: Screen): View {
     tear(line, left) {
       layer.tear(line);
       written[LINES - 1 - line] = shown[LINES - 1 - line]!;
-      write(note, grim ? (left ? `Two Chapters Out. ${left} More ${left === 1 ? "Word" : "Words"} to Shut It` : "The Book Is Shut")
+      write(note, grim ? (left ? `Chapters Ripped Out. ${left} More ${left === 1 ? "Word" : "Words"} to Shut It` : "The Book Is Shut")
         : left ? `${left} More ${left === 1 ? "Word" : "Words"} to Tear It Out` : "Page Torn Out");
       grim?.rip(line, left);
       screen.tone(900, 220, 0.18, "square", 0, 0.05);

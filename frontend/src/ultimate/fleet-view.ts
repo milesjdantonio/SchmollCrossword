@@ -52,9 +52,10 @@ function whale(k: Kit<FleetShow>, x: number, y: number, len: number, angle: numb
   ctx.restore();
 }
 
-function orca(k: Kit<FleetShow>, x: number, y: number, len: number, angle: number) {
+/** An orca swimming right (dir 1) or left (dir -1): mirrored, so its fin is always on top. */
+function orca(k: Kit<FleetShow>, x: number, y: number, len: number, dir: number) {
   const { ctx } = k;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+  ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
   const L = len, H = len * 0.34;
   k.shape([[-L * 0.38, 0], [-L * 0.56, -H * 0.5], [-L * 0.48, 0], [-L * 0.56, H * 0.5]], "#151b26", INK, 2.8);
   k.shape([[-L * 0.02, -H * 0.36], [-L * 0.16, -H * 1.1], [L * 0.14, -H * 0.4]], "#151b26", INK, 2.8);
@@ -244,7 +245,7 @@ export const createFleetView: Make = kitView<FleetShow>("fleet", AQUA, k => {
       ctx.fillStyle = `rgba(20,130,170,${0.12 + 0.2 * u})`; ctx.fillRect(b.left, y - c / 2, b.side, c);
       for (let i = 0; i < 4; i++) { const x = b.left + ((((t * 1.6 + i / 4) % 1) + 1) % 1) * b.side, at = dir > 0 ? x : b.left + b.side - (x - b.left); k.line([[at - dir * c * 0.2, y - c * 0.28], [at + dir * c * 0.08, y], [at - dir * c * 0.2, y + c * 0.28]], `rgba(200,250,255,${0.85 * u})`, 3.4); }
       const x = start - dir * (1 - ease(u)) * c * 3;
-      orca(k, x, y + Math.sin(t * 8) * c * 0.08, c * 2.2, dir > 0 ? 0 : Math.PI);
+      orca(k, x, y + Math.sin(t * 8) * c * 0.08, c * 2.2, dir);
       if (!k.still && Math.random() < k.dt * 20) k.puff(x - dir * c, y, 2, "210,250,255", c * 2, c * 0.1, "drop", 0.5, c * 4);
       k.hit(o.id, x, y, c * 1.35, "Turn the orca");
     } else {
@@ -253,7 +254,7 @@ export const createFleetView: Make = kitView<FleetShow>("fleet", AQUA, k => {
       ctx.save(); ctx.globalAlpha = clamp((0.9 - age) / 0.3);
       k.shape([[crest - dir * c * 3, y + c * 0.55], [crest - dir * c * 1.2, y - c * 0.25], [crest - dir * c * 0.3, y - c * 0.85], [crest + dir * c * 0.45, y - c * 0.45], [crest + dir * c * 0.1, y - c * 0.35], [crest + dir * c * 0.5, y + c * 0.55]], "rgba(70,205,225,.82)", INK, 3);
       k.line([[crest - dir * c * 1.1, y - c * 0.3], [crest - dir * c * 0.3, y - c * 0.82], [crest + dir * c * 0.4, y - c * 0.47]], "#eaffff", 4);
-      orca(k, x, y - Math.sin(v * Math.PI * 3) * c * 0.2, c * 2.4, dir > 0 ? 0 : Math.PI);
+      orca(k, x, y - Math.sin(v * Math.PI * 3) * c * 0.2, c * 2.4, dir);
       ctx.restore();
       if (!k.still) k.puff(crest, y - c * 0.4, 2, "220,250,255", c * 2.6, c * 0.11, "drop", 0.5, c * 6);
       if (k.once("surge:" + o.id)) { k.shake(10, 450); splash(k, edge, y, 1.1); k.tone(90, 40, 0.7, "sawtooth", 0, 0.13); }

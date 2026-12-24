@@ -22,10 +22,9 @@ export const STORM_CSS = `
 .tv-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(10,18,40,.25) 20%,rgba(4,8,22,.62) 100%);opacity:0;transition:opacity 2.4s ease}
 .tv-shade.on{opacity:1}
 .tv canvas{position:absolute;left:0;top:0;width:100%;height:100%}
-.tv-hit{position:absolute;left:0;top:0;z-index:4;padding:0;background:none;border:0;opacity:0;transition:opacity .2s;touch-action:none;pointer-events:auto;cursor:crosshair}
+.tv-hit{color:#9fd0ff;position:absolute;left:0;top:0;z-index:4;padding:0;background:none;border:0;opacity:0;transition:opacity .2s;touch-action:none;pointer-events:auto;cursor:crosshair}
 .tv-hit.on{opacity:1}
 .tv-hit:not(.on){pointer-events:none}
-.tv-hit svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 7px #9fd0ff);animation:av-look .6s ease-in-out infinite alternate}
 .tv-hit span{position:absolute;left:0;right:0;bottom:-10px;display:flex;justify-content:center;gap:3px}
 .tv-hit i{width:9px;height:11px;background:#9fd0ff;border:1.5px solid #14203a;clip-path:polygon(50% 0,100% 45%,50% 100%,0 45%)}
 .tv-hit i.off{background:#3a4660}
@@ -34,7 +33,7 @@ export const STORM_CSS = `
 .ult-mark.ult-scorch{animation:tv-glow 1.1s ease-in-out infinite alternate}
 .ult-mark.ult-scorch-out{animation:tv-out 3s ease-in forwards}
 @keyframes tv-glow{to{box-shadow:inset 0 0 14px 3px rgba(210,235,255,.9),inset 0 0 0 2px rgba(14,18,34,.7)}}
-@media (prefers-reduced-motion:reduce){.tv-hit svg,.ult-mark.ult-scorch,.ult-mark.ult-scorch-out{animation:none}}
+@media (prefers-reduced-motion:reduce){.ult-mark.ult-scorch,.ult-mark.ult-scorch-out{animation:none}}
 `;
 
 export function createStormView(

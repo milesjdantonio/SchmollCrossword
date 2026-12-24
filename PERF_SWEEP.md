@@ -168,11 +168,12 @@ Desktop at 120 Hz, frames drawn a second and longest freeze, one run each:
 
 | | Live site | Now |
 |---|---|---|
-| Win (Garden) | 56, 0.20 s | 117, 0.04 s |
+| Win (Classic, the plain page: this row was first labelled Garden by mistake) | 56, 0.20 s | 117, 0.04 s |
 | Candy Hills arrival | 56, 0.40 s | 93, 0.03 s |
 | Supercharged Glitch's arrival scene | 41, 0.11 s | 70, 0.08 s |
 
-Boss fight with nobody typing, and the Atlas: 120. Home once loaded: 120, as before this pass. Typing nonstop: 81 -> 96 and 63 -> 103 in
+Boss fight with nobody typing, and the Atlas: 120. Home once loaded: 120, as before this pass. Typing nonstop (the Notebook
+boss, and the test finished the board within seconds, so partly its K.O. and win): 81 -> 96 and 63 -> 103 in
 two comparisons against the start of this pass. Most other arrivals 87-117, Rain about 74 (62-71 before), the Rift about 80, no faster than
 before. Simulated phone against the live site: win 22 -> 32, Candy arrival 16 -> 18. Phone typing in a fight wasn't compared fairly here:
 use the fourth pass's table.
@@ -207,8 +208,30 @@ Desktop at 120 Hz, frames a second, OneDrive syncing, so readings vary by 10 or 
 | Lava Cave, Atlantis, Great Hollow, Dunes (page thefts) | 43-81 | 78-92 |
 | Supercharged Glitch | 60-71 | 78-86 |
 
-Still short of 120: those scenes, nonstop typing in a fight (about 95), the first cutscene in a new browser (a 0.3-1.3 s freeze while the
+Still short of 120: those scenes, nonstop typing in a fight (next section), the first cutscene in a new browser (a 0.3-1.3 s freeze while the
 graphics driver prepares), and phones (simulated, cutscenes 15-29; no single part is to blame). Not checked: a real phone, Safari, sound.
+
+## Real wins and typing (2026-12-24, `17f2e1c6`)
+
+The test links' `?w=` never set the world, so the fifth pass's win was the plain Classic page and its fights were all the Notebook boss.
+Measured again in the right worlds. Desktop, 120 Hz, frames a second, noisy:
+
+| | Before | After |
+|---|---|---|
+| Win: Garden | 44 | 54 |
+| Win: Volcano | 61 | 66 |
+| Win: Deep Space | 66 | 83 |
+| Win: Snow | 61 | 95 |
+| Win: Library | 75 | 114 |
+| Win: Classic | | 117-118 |
+| Nonstop typing in a fight: Garden | 43 | 86 |
+| Nonstop typing in a fight: Volcano | 38 | 57 |
+| Nonstop typing in a fight: Acorn Woods | 53 | 61 |
+| Nonstop typing in a fight: Notebook | 89 | 107 |
+
+Fights with nobody typing: 107-120. What changed: the win's canvas isn't rebuilt while the board shakes; no blur or empty filter over the
+moving world; Garden's side flowers rise as one picture; in fights board drawings appear in place, and letters pop without a glow.
+Volcano's remaining cost is spread thin.
 
 ## Leaks
 
@@ -217,7 +240,7 @@ A five-minute boss fight (Thunderhead): page elements, canvases, timers, listene
 ## Video
 
 `showreel/performance-before-after.mp4`: the live build beside this one (Settings, a win, a knock-out, phone typing).
-`showreel/performance-before-after-2.mp4`: the same after the sixth pass, except that its Garden win and phone clips are from the fifth (two cutscenes and a win, then a cutscene and a win on a phone). The video is 60
+`showreel/performance-before-after-2.mp4`: the same after the sixth pass, except that its win (the plain Classic page) and phone clips are from the fifth (two cutscenes and a win, then a cutscene and a win on a phone). The video is 60
 frames a second, so its labels carry the real rates.
 
 ## Server

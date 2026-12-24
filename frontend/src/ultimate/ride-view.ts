@@ -1,5 +1,5 @@
 // What the Sandworm's ride looks like: a ringed worm with hooded riders roped to its back, ploughing across the board.
-// Missed by the thumper, the riders leap off and fight with a maul, sand bombs, a blade and a bow; thumped off course,
+// If the apple isn't thrown, the riders leap off and fight with a maul, sand bombs, a blade and a bow; lured off course,
 // they stay aboard and shoot from its back while it circles.
 import { chance } from "./chance";
 import type { Make } from "./custom-views";
@@ -20,8 +20,8 @@ function rings(k: Kit<RideShow>, t: number): Ring[] {
   const { board: b, state: s } = k, c = b.cell;
   const at = (when: number) => {
     // before it turns up again the far side of the board is where it comes from
-    if (!s.thumped && t >= RIDE.back && when < RIDE.back) { const w = wormAt(RIDE.back, s.passes, s.thumped, s.size); return { x: w.x + (RIDE.back - when) / RIDE.backStep, y: w.y, r: w.r }; }
-    return wormAt(when, s.passes, s.thumped, s.size);
+    if (!s.lured && t >= RIDE.back && when < RIDE.back) { const w = wormAt(RIDE.back, s.passes, s.lured, s.size); return { x: w.x + (RIDE.back - when) / RIDE.backStep, y: w.y, r: w.r }; }
+    return wormAt(when, s.passes, s.lured, s.size);
   };
   const px = (w: { x: number; y: number }) => ({ x: b.left + (w.x + 0.5) * c, y: b.top + (w.y + 0.5) * c });
   const head = at(t), first = px(head), before = px(at(t - 0.02));
@@ -157,6 +157,25 @@ function ringOut(k: Kit<RideShow>, x: number, y: number, age: number, far: numbe
   ctx.beginPath(); ctx.ellipse(x, y, c * (0.3 + u * far), c * (0.2 + u * far * 0.72), 0, 0, TAU); ctx.stroke();
 }
 
+/** When the apple was flung, for each ride (its passes list stands for it). */
+const flung = new WeakMap<object, number>();
+
+/** A shiny red apple with a leaf. */
+function apple(k: Kit<RideShow>, x: number, y: number, r: number, turn: number) {
+  if (r <= 0) return;
+  const { ctx } = k;
+  k.glow(x, y, r * 1.9, "255,120,90", 0.3);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(turn);
+  ctx.beginPath(); ctx.moveTo(0, -r * 0.62);
+  ctx.bezierCurveTo(r * 0.55, -r * 1.12, r * 1.25, -r * 0.55, r * 0.98, r * 0.2); ctx.bezierCurveTo(r * 0.8, r * 0.95, r * 0.3, r * 1.12, 0, r * 0.86);
+  ctx.bezierCurveTo(-r * 0.3, r * 1.12, -r * 0.8, r * 0.95, -r * 0.98, r * 0.2); ctx.bezierCurveTo(-r * 1.25, -r * 0.55, -r * 0.55, -r * 1.12, 0, -r * 0.62);
+  ctx.closePath(); ctx.fillStyle = "#e23b3b"; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+  k.oval(-r * 0.46, -r * 0.24, r * 0.17, r * 0.3, "rgba(255,255,255,.6)", INK, 0, 0.45);
+  k.line([[0, -r * 0.62], [r * 0.1, -r * 1.12]], INK, r * 0.2);
+  k.shape([[r * 0.1, -r * 0.92], [r * 0.45, -r * 1.3], [r * 0.85, -r * 1.12], [r * 0.5, -r * 0.84]], "#6cc04a", INK, 2);
+  ctx.restore();
+}
+
 export const createRideView: Make = kitView<RideShow>("ride", "#ffab5e", k => {
   const { ctx, board: b, t, state: s } = k, c = b.cell, floor = b.top + b.side, mid = b.left + b.side / 2;
   const up = ease(clamp(t / 2.4)), done = clamp((t - RIDE.back - 3.4) / 1.8);
@@ -176,16 +195,26 @@ export const createRideView: Make = kitView<RideShow>("ride", "#ffab5e", k => {
   dune.push([b.w + 40, b.h + 10]);
   k.shape(dune, "rgba(196,138,62,.92)", "#6e4a1a", 3);
 
-  // the thumper
-  if (t >= RIDE.omen && t < RIDE.pass) {
-    const x = mid, y = Math.min(b.h - c * 0.9, floor + c * 1.1), beat = Math.abs(Math.sin(t * 7)), size = Math.max(62, c * 1.15);
-    k.line([[x, y + size * 0.55], [x, y - size * 0.2]], INK, size * 0.3); k.line([[x, y + size * 0.55], [x, y - size * 0.2]], "#8a94a0", size * 0.2);
-    const head = y - size * 0.5 + beat * size * 0.24;
-    k.shape([[x - size * 0.34, head - size * 0.16], [x + size * 0.34, head - size * 0.16], [x + size * 0.26, head + size * 0.12], [x - size * 0.26, head + size * 0.12]], "#d9a441", INK, 3);
-    for (const side of [-1, 1]) k.line([[x, y + size * 0.3], [x + side * size * 0.45, y + size * 0.6]], INK, size * 0.11);
-    if (beat > 0.94 && k.once("beat:" + Math.floor(t * 7 / Math.PI))) { k.tone(120, 60, 0.12, "square", 0, 0.05); k.puff(x, y + size * 0.55, 8, "230,180,110", c * 2, c * 0.3, "smoke", 0.7); }
-    if (!s.thumped) k.hit("thumper", x, y, size * 1.2, "Work the thumper");
-    else k.glow(x, y, size, "150,255,200", 0.6);
+  // the bait: a big red apple swinging from a rod stuck in the sand. Each click swings it wider, until it flies off
+  // to one side and the worm turns after it
+  if (t >= RIDE.omen && t < RIDE.pass + 0.6) {
+    const size = Math.max(62, c * 1.15), foot = Math.min(b.h - c * 0.2, floor + c * 1.75), x0 = mid - size * 0.95;
+    const bait = s.targets.find(x => x.id === "bait"), hits = bait ? 1 - bait.hp / bait.max : 0, grow = ease(clamp((t - RIDE.omen) / 0.35));
+    const tip: [number, number] = [mid, foot - size * 1.55 * grow];
+    const rod: [number, number][] = [[x0, foot + size * 0.2], [x0 + size * 0.12, foot - size * 0.75 * grow], [x0 + size * 0.45, foot - size * 1.4 * grow], tip];
+    k.line(rod, INK, size * 0.13); k.line(rod, "#a8703a", size * 0.075);
+    const swing = k.still ? 0 : Math.sin(t * 5.2) * (0.14 + hits * 0.75), long = size * 0.72;
+    let ax = tip[0] + Math.sin(swing) * long, ay = tip[1] + Math.cos(swing) * long, spin = -swing;
+    if (s.lured) {
+      if (k.once("fling")) { flung.set(s.passes, t); k.tone(300, 1100, 0.4, "triangle", 0, 0.1); k.puff(ax, ay, 14, "255,220,150", c * 3, c * 0.1, "spark", 0.5); }
+      const u = t - (flung.get(s.passes) ?? t);
+      ax = tip[0] + long * 0.6 + u * b.w * 0.55; ay = tip[1] + long * 0.5 - u * size * 5 + u * u * size * 5; spin = u * 14;
+    } else {
+      k.line([tip, [ax, ay]], "#f4ead0", 2);
+      if (t < RIDE.pass) k.hit("bait", ax, ay, size * 1.05, "Swing the apple");
+    }
+    apple(k, ax, ay, size * 0.36 * grow, spin);
+    if (hits > 0 && k.once("swing:" + hits)) k.tone(380 + hits * 420, 620 + hits * 420, 0.12, "triangle", 0, 0.08);
   }
 
   // the sand bulges along the lanes it is about to take
@@ -199,7 +228,7 @@ export const createRideView: Make = kitView<RideShow>("ride", "#ffab5e", k => {
   // ---- the worm ----
   const there = t >= RIDE.pass - 0.1 && s.passes.length > 0 && done < 1;
   const body = there ? rings(k, t) : [];
-  const circling = s.thumped && t > RIDE.pass + 3 && t < RIDE.back;
+  const circling = s.lured && t > RIDE.pass + 3 && t < RIDE.back;
   if (there) {
     if (k.once("pass")) { k.tone(48, 32, 3, "sawtooth", 0, 0.22); k.tone(160, 60, 1.2, "square", 0.4, 0.05); }
     if (t >= RIDE.back && k.once("again")) { k.tone(48, 32, 3, "sawtooth", 0, 0.22); }
@@ -230,12 +259,12 @@ export const createRideView: Make = kitView<RideShow>("ride", "#ffab5e", k => {
 
   // ---- riders ----
   for (const [i, m] of s.riders.entries()) {
-    const gone = !s.thumped && m.leap > 0 && t >= m.leap;
+    const gone = !s.lured && m.leap > 0 && t >= m.leap;
     if (!gone) {
       if (!there) continue;
       // still aboard: whoever is about to shoot has their weapon up
       const shot = s.shots.find(x => x.rider === i && t >= x.from - 0.5 && t < x.from + 0.25);
-      const hold: Hold = shot ? (shot.bomb ? { tool: 1, angle: -2.1 } : { tool: 3, angle: Math.atan2(k.cy(shot.r) - (seat(i)?.[1] ?? 0), k.cx(shot.c) - (seat(i)?.[0] ?? 0)), drawn: clamp((t - shot.from + 0.5) / 0.5) }) : { tool: s.thumped ? 3 : m.kind, angle: s.thumped ? 0 : -1.9 };
+      const hold: Hold = shot ? (shot.bomb ? { tool: 1, angle: -2.1 } : { tool: 3, angle: Math.atan2(k.cy(shot.r) - (seat(i)?.[1] ?? 0), k.cx(shot.c) - (seat(i)?.[0] ?? 0)), drawn: clamp((t - shot.from + 0.5) / 0.5) }) : { tool: s.lured ? 3 : m.kind, angle: s.lured ? 0 : -1.9 };
       astride(i, hold);
       continue;
     }

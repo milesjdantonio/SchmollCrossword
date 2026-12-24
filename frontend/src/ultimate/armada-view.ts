@@ -1,6 +1,7 @@
 // What the Dragon Armada looks like: top-down dragons that cast shadows, dive along the board's lines breathing fire
 // from the snout, red eyes you click, an Elder that rears over the middle, one great fireball, and a slow flight away.
 // The dragons are elements (so their eyes can be clicked); fire, smoke and embers are drawn on one canvas.
+import { HIT_MARK } from "./hit-mark";
 import { along, ARMADA, type Armada, type Dragon, type Effect, headOf } from "./effects";
 import type { Host } from "./host";
 
@@ -31,7 +32,7 @@ function dragonArt(elder: boolean) {
     + `</svg>`;
 }
 // what you click: four gold claw brackets closing on the head, so the dragon itself stays in view
-export const MARK = `<svg viewBox="-30 -30 60 60" aria-hidden="true">` + [0, 90, 180, 270].map(a => `<g transform="rotate(${a})"><path d="M-22 -9 L-22 -22 L-9 -22" fill="none" stroke="#2b2233" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 -9 L-22 -22 L-9 -22" fill="none" stroke="#ffd23f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>`).join("") + `</svg>`;
+export { HIT_MARK as MARK } from "./hit-mark";
 
 export const ARMADA_CSS = `
 .av{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden;transition:opacity 1.4s ease}
@@ -54,17 +55,16 @@ export const ARMADA_CSS = `
 @keyframes av-flapl{from{transform:rotate(9deg)}to{transform:rotate(-14deg) scaleX(.9)}}
 @keyframes av-flapr{from{transform:rotate(-9deg)}to{transform:rotate(14deg) scaleX(.9)}}
 @keyframes av-tail{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
-.av-eye{position:absolute;left:0;top:0;z-index:4;width:64px;height:64px;padding:0;border:0;background:none;cursor:crosshair;pointer-events:auto;opacity:0;transition:opacity .35s;touch-action:none}
+.av-eye{position:absolute;left:0;top:0;z-index:4;width:64px;height:64px;padding:0;border:0;background:none;cursor:crosshair;color:#ffd23f;pointer-events:auto;opacity:0;transition:opacity .35s;touch-action:none}
 .av-eye.on{opacity:1}
 .av-eye:not(.on){pointer-events:none}
-.av-eye svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px #ff5a1f);animation:av-look .6s ease-in-out infinite alternate}
 .av-eye span{position:absolute;left:0;right:0;bottom:-9px;display:flex;justify-content:center;gap:3px}
 .av-eye i{width:9px;height:11px;background:#ffd23f;border:1.5px solid #2b2233;clip-path:polygon(50% 0,100% 45%,50% 100%,0 45%)}
 .av-eye i.off{background:#5a4650}
 @keyframes av-look{from{transform:scale(.88)}to{transform:scale(1.04)}}
 .ult-mark.ult-scorch{background:radial-gradient(circle at 30% 70%,rgba(255,200,60,.55) 0 6%,transparent 13%),radial-gradient(circle at 72% 30%,rgba(255,140,30,.5) 0 4%,transparent 10%),radial-gradient(ellipse at 50% 50%,rgba(70,28,8,.12) 25%,rgba(62,20,4,.5) 100%);box-shadow:inset 0 0 8px 1px rgba(255,100,15,.9);animation:av-char .9s ease-in-out infinite alternate}
 @keyframes av-char{to{box-shadow:inset 0 0 12px 2px rgba(255,160,30,.95)}}
-@media (prefers-reduced-motion:reduce){.av-wl,.av-wr,.av-tail,.av-eye svg,.ult-mark.ult-scorch{animation:none}}
+@media (prefers-reduced-motion:reduce){.av-wl,.av-wr,.av-tail,.ult-mark.ult-scorch{animation:none}}
 `;
 
 interface Spark { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; kind: "fire" | "ember" | "smoke" }
@@ -106,7 +106,7 @@ export function createArmadaView(host: Host, still: boolean, click: (id: string)
     eye.type = "button";
     eye.className = "av-eye";
     eye.setAttribute("aria-label", elder ? "Strike the Elder" : "Strike the dragon");
-    eye.innerHTML = MARK + "<span>" + "<i></i>".repeat(hits) + "</span>";
+    eye.innerHTML = HIT_MARK + "<span>" + "<i></i>".repeat(hits) + "</span>";
     eye.addEventListener("pointerdown", e => {
       e.preventDefault();
       e.stopPropagation();

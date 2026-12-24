@@ -26,7 +26,7 @@ function play(effect: Effect, each: (t: number) => void) {
 }
 
 describe("the book", () => {
-  it("runs about three minutes of six different pages, with a turn between them", () => {
+  it("runs about three minutes of five different pages, with a turn between them", () => {
     const b = book(7), effect = codex(b.setup), seen: string[] = [];
     let calm = 0;
     play(effect, () => {
@@ -41,7 +41,16 @@ describe("the book", () => {
     for (const kind of seen) expect(PAGES.some(p => p.kind === kind)).toBe(true);
     expect(effect.lasts).toBeGreaterThan(150);
     expect(effect.lasts).toBeLessThan(210);
-    expect(calm).toBeGreaterThan(30);
+    expect(calm).toBeGreaterThan(24);
+  });
+
+  it("plays every page to its own end, finale and all", () => {
+    for (const seed of [7, 21, 303]) {
+      const b = book(seed), effect = codex(b.setup), ran = new Map<string, number>();
+      play(effect, () => { const open = effect.page!(); if (open) ran.set(open.kind, open.effect.left?.() ?? 0); });
+      expect(ran.size).toBe(CODEX.pages);
+      for (const left of ran.values()) expect(left).toBeLessThan(0.02);
+    }
   });
 
   it("never takes a finished word, whichever pages it draws", () => {

@@ -29,6 +29,13 @@ Letters lost, left alone / fought perfectly, with two thirds of the board filled
 size; `frontend/src/ultimate/real.test.ts` checks it. Videos are in `showreel/`. `reworked-ultimates.mp4` has the
 Sand Tomb, Obsidian Titan, Fleet, Sandworm and Book as they are now; their clips in `new-ultimates.mp4` are old.
 
+Changed 2026-12-24, after that video, and not yet looked at on screen:
+- Sand Tomb: the order shows for 1.3 s, then sand covers it and it's pressed from memory; a wrong key starts it again.
+- Sandworm: the thumper is now an apple on a rod.
+- Fleet: the orca no longer swims upside down from the right.
+- Book: every chapter plays to its end (five a fight; each used to be cut before its finale), and spares some squares.
+- Click markers everywhere are a thin ring, with a small hand until two have been clicked.
+
 | Ultimate | Commit | Real board | 6x6 test board | Video |
 |---|---|---|---|---|
 | The Obsidian Titan (Lava Beast) | e7c509b0 | 9x9: 95-100% / 41-49% | — / 41% | `reworked-ultimates.mp4` at 1:40 |
@@ -41,4 +48,4 @@ Sand Tomb, Obsidian Titan, Fleet, Sandworm and Book as they are now; their clips
 | The Greatest Show (Ringmaster) | 095378b5 | 7x7: 100% / 46% | 100% / 46% | `new-ultimates.mp4` at 6:14 |
 | Total System Crash (Glitch) | 0ccd74e7 | 7x7: 100% / 38% | 100% / 39% | `new-ultimates.mp4` at 7:07 |
 | Kernel Panic (Supercharged Glitch) | 0ccd74e7 | 7x7: 100% / 38% | 100% / 35% | `new-ultimates.mp4` at 8:01 |
-| The Unwritten Book (Cursed Angel): a book, 3 minutes of six other ultimates | 693a3fc7, 6d5519b9 | 9x9: 100% / 52% | not measured | `reworked-ultimates.mp4` at 7:33 |
+| The Unwritten Book (Cursed Angel): a book, 3 minutes of six other ultimates | 693a3fc7, 6d5519b9 | 9x9: 88% / 57% | not measured | `reworked-ultimates.mp4` at 7:33 |

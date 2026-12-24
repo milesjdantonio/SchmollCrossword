@@ -139,7 +139,8 @@ export function nutstorm(setup: Setup): Effect {
 }
 
 // ---- The Sphinx: the Sand Tomb. Carved walls grind in from both sides, scarabs boil out of a pit, and at last the walls
-// rush to meet. Each push is stopped by pressing the hieroglyph keys in the order the tablet shows ----
+// rush to meet. The tablet shows an order of hieroglyphs, then
+// sand covers it: each push is held by pressing the keys in that order from memory ----
 export const TOMB = {
   seconds: 29,
   /** When each wall push lands (left, right, left...), and how long before it the tablet lights. */
@@ -147,14 +148,20 @@ export const TOMB = {
   scarabs: [7.8, 14.2], crawl: 2.8,
   /** The finale: the tablet lights, then the walls meet. */
   seal: 20.8, close: 25.4,
-  glyphs: 5,
+  glyphs: 6,
+  /** How many keys each push asks for, and the finale. */
+  keys: [3, 3, 4, 4, 4], last: 5,
+  /** How long the tablet shows its order before sand covers it, and again after a wrong key. */
+  look: 1.3, again: 0.7,
+  /** The share of its next column that a held wall still crumbles. */
+  crumble: 1 / 3,
 };
 export interface TombShow extends Show {
   /** How many columns each wall covers, left then right. */
   depth: [number, number];
   pushes: { side: 0 | 1; from: number; at: number; stopped: boolean; final: boolean; shaken?: Square[] }[];
   /** The keys on offer and the order asked for; `done` of them pressed. Empty when no tablet is lit. */
-  tablet: { keys: number[]; order: number[]; done: number; from: number; until: number; wrong: number };
+  tablet: { keys: number[]; order: number[]; done: number; from: number; until: number; wrong: number; seen: number };
   scarabs: { id: string; r: number; c: number; from: number; land: number; squashed: boolean }[];
   /** The key to press next, if a tablet is lit. */
   want: string;
@@ -163,17 +170,17 @@ export function tomb(setup: Setup): Effect {
   const f = field(setup), size = f.size, end = TOMB.seconds - 0.1;
   const depth: [number, number] = [0, 0];
   const pushes: TombShow["pushes"] = [], scarabs: TombShow["scarabs"] = [];
-  const tablet: TombShow["tablet"] = { keys: [], order: [], done: 0, from: 0, until: 0, wrong: -9 };
+  const tablet: TombShow["tablet"] = { keys: [], order: [], done: 0, from: 0, until: 0, wrong: -9, seen: 0 };
   let now: TombShow["pushes"][number] | null = null;
 
   const shuffled = () => { const all = [...Array(TOMB.glyphs).keys()]; for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(f.random() * (i + 1)); [all[i], all[j]] = [all[j]!, all[i]!]; } return all; };
   function light(push: TombShow["pushes"][number]) {
     now = push;
-    tablet.keys = shuffled().slice(0, push.final ? 4 : 3);
+    tablet.keys = shuffled().slice(0, push.final ? TOMB.last : TOMB.keys[TOMB.pushes.indexOf(push.at)] ?? 3);
     // never simply left to right
     tablet.order = [...tablet.keys];
     while (tablet.order.join() === tablet.keys.join()) tablet.order = [...tablet.keys].sort(() => f.random() - 0.5);
-    tablet.done = 0; tablet.from = f.t; tablet.until = push.at;
+    tablet.done = 0; tablet.from = f.t; tablet.until = push.at; tablet.seen = f.t + TOMB.look;
     tablet.keys.forEach((_, i) => f.target("key:" + i, 1, () => {}));
   }
   function dark() {
@@ -183,7 +190,7 @@ export function tomb(setup: Setup): Effect {
   }
   function press(i: number) {
     if (!now || !f.target_("key:" + i)?.on) return;
-    if (tablet.keys[i] !== tablet.order[tablet.done]) { tablet.done = 0; tablet.wrong = f.t; return; }
+    if (tablet.keys[i] !== tablet.order[tablet.done]) { tablet.done = 0; tablet.wrong = f.t; tablet.seen = Math.max(tablet.seen, f.t + TOMB.again); return; }
     setup.happened({ type: "broke", cells: [] });
     if (++tablet.done < tablet.order.length) return;
     now.stopped = true;
@@ -206,8 +213,10 @@ export function tomb(setup: Setup): Effect {
     f.later(at, () => {
       dark();
       if (!push.stopped) return advance(push.side);
-      // held, but the jolt runs on into the tomb and shakes letters loose behind the front column
-      const want = f.big ? 2 : 1, shaken: Square[] = [];
+      // held, but the wall's next column still crumbles, and the jolt shakes letters loose further in
+      const front = column(push.side, depth[push.side]).filter(([r, c]) => f.loose(r, c)), shaken: Square[] = [];
+      for (let n = Math.ceil(front.length * TOMB.crumble); n > 0 && front.length; n--) shaken.push(...front.splice(Math.floor(f.random() * front.length), 1));
+      const want = shaken.length + (f.big ? 2 : 1);
       for (let n = depth[push.side] + 1; n < size && shaken.length < want; n++) {
         const pool = column(push.side, n).filter(([r, c]) => f.loose(r, c));
         while (pool.length && shaken.length < want) shaken.push(...pool.splice(Math.floor(f.random() * pool.length), 1));
@@ -241,7 +250,7 @@ export function tomb(setup: Setup): Effect {
   const click = (id: string) => (id.startsWith("key:") ? press(Number(id.slice(4))) : f.click(id));
   return f.effect({
     seconds: TOMB.seconds, say: "Be buried with the kings.", why: "That square is under stone.",
-    chip: t => "\u23F3 " + (t < TOMB.pushes[0]! - TOMB.warn ? "The Doors Grind Shut" : now?.final ? "Jam The Walls" : now ? "Press The Glyphs In Order" : t >= TOMB.close ? "The Stone Retreats" : scarabs.some(x => f.target_(x.id)?.on) ? "Squash The Scarabs" : "The Walls Wait"),
+    chip: t => "\u23F3 " + (t < TOMB.pushes[0]! - TOMB.warn ? "The Doors Grind Shut" : now?.final ? "Jam The Walls" : now ? (t < tablet.seen ? "Learn The Order" : "Press It From Memory") : t >= TOMB.close ? "The Stone Retreats" : scarabs.some(x => f.target_(x.id)?.on) ? "Squash The Scarabs" : "The Walls Wait"),
     // a finished word presses the next key, or squashes a scarab
     word() {
       if (now) return press(tablet.keys.indexOf(tablet.order[tablet.done]!));
@@ -543,10 +552,10 @@ export function fleet(setup: Setup): Effect {
 }
 
 // ---- The Sandworm: the Ride. It comes with riders on its back. Left to plough three rows, they leap off and fight on your
-// board; thumped off course it takes only two, and they stay aboard, shooting from its back as it circles ----
+// board; lured off course by an apple it takes only two, and they stay aboard, shooting from its back as it circles ----
 export const RIDE = {
   seconds: 30,
-  /** The thumper appears, the worm arrives (the thumper's deadline), and it comes back. */
+  /** The apple comes out on its rod, the worm arrives (the apple's deadline), and it comes back. */
   omen: 3, pass: 6.6, back: 24.4,
   /** Seconds per column: the first pass is slow enough to see who is on it. */
   step: 0.3, backStep: 0.2,
@@ -561,7 +570,7 @@ export const SEATS = [3, 5, 7, 9];
 export interface Pass { from: number; rows: number[]; back: boolean }
 export interface RideShow extends Show {
   passes: Pass[];
-  thumped: boolean;
+  lured: boolean;
   riders: { id: string; kind: number; leap: number; r: number; c: number; down: number; on: boolean }[];
   strikes: { rider: number; from: number; at: number; r: number; c: number; cells: Square[]; off: boolean }[];
   shots: { id: string; bomb: boolean; rider: number; from: number; land: number; r: number; c: number; stopped: boolean }[];
@@ -571,7 +580,7 @@ export interface RideShow extends Show {
 export const rideTurn = (size: number) => RIDE.pass + (size + 2.5) * RIDE.step;
 
 /** Where the worm's head is, in squares (column, row, as cell centres), and how thick it is there. */
-export function wormAt(t: number, passes: Pass[], thumped: boolean, size: number): { x: number; y: number; r: number } {
+export function wormAt(t: number, passes: Pass[], lured: boolean, size: number): { x: number; y: number; r: number } {
   const middle = (size - 1) / 2;
   const lane = (p: Pass | undefined) => (p && p.rows.length ? p.rows[0]! + (p.rows.length - 1) / 2 : middle);
   const thick = (p: Pass | undefined) => Math.max(0.72, (p?.rows.length || 2) * 0.52);
@@ -579,7 +588,7 @@ export function wormAt(t: number, passes: Pass[], thumped: boolean, size: number
   if (t >= RIDE.back) return { x: size + 0.5 - (t - RIDE.back) / RIDE.backStep, y: lane(second), r: thick(second) };
   const along = { x: -1.5 + (t - RIDE.pass) / RIDE.step, y: lane(first), r: thick(first) };
   const turn = rideTurn(size);
-  if (!thumped || t < turn) return along;
+  if (!lured || t < turn) return along;
   // round and round the board, gliding into the circle from the end of its pass and out of it to come back
   const angle = ((t - turn) / 9.5) * Math.PI * 2;
   const round = { x: middle + Math.cos(angle) * size * 0.98, y: middle + Math.sin(angle) * size * 0.6, r: 0.8 };
@@ -594,7 +603,7 @@ export function wormAt(t: number, passes: Pass[], thumped: boolean, size: number
 export function ride(setup: Setup): Effect {
   const f = field(setup), size = f.size, end = RIDE.seconds - 0.1;
   const passes: Pass[] = [], riders: RideShow["riders"] = [], strikes: RideShow["strikes"] = [], shots: RideShow["shots"] = [];
-  let thumped = false;
+  let lured = false;
   /** The neighbouring rows with the most letters. */
   function rows(n: number) {
     const many = Math.min(n, size), [r] = f.heaviest(many, size);
@@ -636,19 +645,19 @@ export function ride(setup: Setup): Effect {
     return { r: cells[0]?.[0] ?? 0, c: cells[0]?.[1] ?? 0, cells };
   }
 
-  f.later(RIDE.omen, () => f.target("thumper", 5, () => { thumped = true; }));
+  f.later(RIDE.omen, () => f.target("bait", 5, () => { lured = true; }));
   f.later(RIDE.pass - 2.6, () => passes.push({ from: RIDE.pass, rows: rows(3), back: false }));
   f.later(RIDE.pass, () => {
-    f.off("thumper");
+    f.off("bait");
     const first = passes[0]!;
-    // called off course, it only takes two lanes
-    if (thumped) first.rows = first.rows.slice(0, Math.min(2, first.rows.length));
+    // swerving after the apple, it only takes two lanes
+    if (lured) first.rows = first.rows.slice(0, Math.min(2, first.rows.length));
     cross(RIDE.pass, RIDE.step, 1.5, false, first);
-    if (thumped) shoot();
+    if (lured) shoot();
     else riders.forEach((rider, i) => hop(rider, i));
   });
 
-  // ---- not thumped: they leap off and fight ----
+  // ---- not lured: they leap off and fight ----
   function hop(rider: RideShow["riders"][number], i: number) {
     const leap = RIDE.pass + RIDE.leap + i * RIDE.each;
     f.later(leap, () => {
@@ -678,7 +687,7 @@ export function ride(setup: Setup): Effect {
     });
   }
 
-  // ---- thumped: they stay aboard and shoot from its back ----
+  // ---- lured: they stay aboard and shoot from its back ----
   function shoot() {
     const start = rideTurn(size) + 0.4, last = RIDE.back - 1.2;
     let n = 0;
@@ -709,23 +718,23 @@ export function ride(setup: Setup): Effect {
   f.later(RIDE.back - 2.6, () => passes.push({ from: RIDE.back, rows: rows(2), back: true }));
   f.later(RIDE.back, () => {
     const second = passes.find(p => p.back)!;
-    // thumped, it only clips one row coming back, and on a small board it passes underneath
-    if (thumped) second.rows = second.rows.slice(0, size >= 8 ? 1 : 0);
+    // lured, it only clips one row coming back, and on a small board it passes underneath
+    if (lured) second.rows = second.rows.slice(0, size >= 8 ? 1 : 0);
     riders.forEach(r => { f.off(r.id); });
     cross(RIDE.back, RIDE.backStep, 0.5, true, second);
   });
 
   const threat = () => [...shots.filter(x => f.target_(x.id)?.on).sort((a, b) => a.land - b.land), ...riders.filter(x => f.target_(x.id)?.on)][0];
   return f.effect({
-    seconds: RIDE.seconds, say: "The maker comes.", why: "That square is under the sand.",
-    chip: t => "\u{1F41B} " + (t < RIDE.omen ? "The Sand Jumps" : t < RIDE.pass ? "Work The Thumper" : t >= RIDE.back - 1.6 ? "It Comes Back"
-      : thumped ? "Shoot Down Their Shots" : t < RIDE.pass + RIDE.leap ? "Here It Comes" : "Knock The Riders Off"),
+    seconds: RIDE.seconds, say: "Dinner time, my pet.", why: "That square is under the sand.",
+    chip: t => "\u{1F41B} " + (t < RIDE.omen ? "The Sand Jumps" : t < RIDE.pass ? "Swing The Apple" : t >= RIDE.back - 1.6 ? "It Comes Back"
+      : lured ? "Shoot Down Their Shots" : t < RIDE.pass + RIDE.leap ? "Here It Comes" : "Knock The Riders Off"),
     // a finished word knocks down a shot, or a rider
     word() {
       const x = threat();
       if (x) while (f.target_(x.id)?.on) f.click(x.id);
     },
-  }, () => ({ passes, thumped, riders, strikes, shots }));
+  }, () => ({ passes, lured, riders, strikes, shots }));
 }
 
 // ---- The Ringmaster: the Greatest Show. Lions through hoops, popcorn cannons, a tightrope, fireworks, a cannonball ----

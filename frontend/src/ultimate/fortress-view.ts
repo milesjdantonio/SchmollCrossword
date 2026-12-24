@@ -18,10 +18,9 @@ export const FORTRESS_CSS = `
 .fv-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(8,20,32,0) 30%,rgba(6,14,24,.6) 100%);opacity:0;transition:opacity 1.6s ease}
 .fv-shade.on{opacity:1}
 .fv canvas{position:absolute;left:0;top:0;width:100%;height:100%}
-.fv-hit{position:absolute;left:0;top:0;z-index:4;padding:0;border:0;background:none;cursor:crosshair;pointer-events:auto;opacity:0;transition:opacity .3s;touch-action:none}
+.fv-hit{color:#ffd23f;position:absolute;left:0;top:0;z-index:4;padding:0;border:0;background:none;cursor:crosshair;pointer-events:auto;opacity:0;transition:opacity .3s;touch-action:none}
 .fv-hit.on{opacity:1}
 .fv-hit:not(.on){pointer-events:none}
-.fv-hit svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px #ff6a3c);animation:av-look .6s ease-in-out infinite alternate}
 .fv-hit span{position:absolute;left:0;right:0;bottom:-10px;display:flex;justify-content:center;gap:3px}
 .fv-hit i{width:9px;height:11px;background:#ffd23f;border:1.5px solid #2b2233;clip-path:polygon(50% 0,100% 45%,50% 100%,0 45%)}
 .fv-hit i.off{background:#5a4650}
@@ -31,7 +30,7 @@ export const FORTRESS_CSS = `
 .ult-mark.ult-crater-out{background:radial-gradient(circle at 50% 56%,rgba(8,6,6,.82) 0 28%,rgba(78,44,26,.66) 60%,rgba(28,18,14,.3) 100%);box-shadow:inset 0 0 8px 1px rgba(255,112,30,.5),inset 0 0 0 2px rgba(18,10,8,.7);animation:fv-out 3s ease-in forwards}
 .ult-mark.ult-burn-out{background:radial-gradient(circle at 28% 70%,rgba(255,190,70,.5) 0 7%,transparent 14%),radial-gradient(ellipse,rgba(60,22,12,.1) 20%,rgba(54,16,8,.45) 100%);box-shadow:inset 0 0 6px 1px rgba(255,70,30,.6);animation:fv-out 3s ease-in forwards}
 @keyframes fv-glow{to{box-shadow:inset 0 0 13px 3px rgba(255,150,50,.9),inset 0 0 0 2px rgba(18,10,8,.7)}}
-@media (prefers-reduced-motion:reduce){.fv-hit svg,.ult-mark.ult-crater,.ult-mark.ult-crater-out,.ult-mark.ult-burn-out{animation:none}}
+@media (prefers-reduced-motion:reduce){.ult-mark.ult-crater,.ult-mark.ult-crater-out,.ult-mark.ult-burn-out{animation:none}}
 `;
 
 interface Spark { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; kind: "smoke" | "glow" | "shard"; rgb: string; g: number; spin: number }

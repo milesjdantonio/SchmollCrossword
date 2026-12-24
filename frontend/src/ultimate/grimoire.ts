@@ -63,7 +63,7 @@ export interface Grimoire {
   /** Its three lines, empty. */
   open(): void;
   write(line: number, done: number): void;
-  /** A finished word rips a line (and two chapters) out. */
+  /** A finished word rips a line (and some of its chapters) out. */
   rip(line: number, left: number): void;
   /** A leaf turns to chapter `n` of `of`; with no name, to the turning between chapters. */
   chapter(n: number, of: number, icon: string, name: string): void;

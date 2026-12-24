@@ -167,8 +167,8 @@ export const createTombView: Make = kitView<TombShow>("tomb", "#ffd66a", k => {
   if (n) {
     // the tablet: what to press, in order. The keys go under the board, or above it when the screen ends there
     const keyboard = document.getElementById("keyboard")?.getBoundingClientRect(), ground = keyboard?.height ? keyboard.top : b.h;
-    const ks = clamp(c * 1.3, 62, 88), under = floor + ks + 14 <= ground, ky = under ? floor + 10 + ks / 2 : b.top - ks * 0.62;
-    const gs = clamp(c, 46, 64), w = n * gs * 1.3 + gs * 0.4, h = gs * 1.45, y = Math.max(h / 2 + 6, (under ? b.top - c * 0.5 : ky - ks / 2 - 14) - h / 2);
+    const ks = Math.min(clamp(c * 1.3, 62, 88), (b.w - 12) / (n * 1.25)), under = floor + ks + 14 <= ground, ky = under ? floor + 10 + ks / 2 : b.top - ks * 0.62;
+    const gs = Math.min(clamp(c, 46, 64), (b.w - 12) / (n * 1.3 + 0.4)), w = n * gs * 1.3 + gs * 0.4, h = gs * 1.45, y = Math.max(h / 2 + 6, (under ? b.top - c * 0.5 : ky - ks / 2 - 14) - h / 2);
     const wrong = t - tab.wrong < 0.4, jolt = wrong && !k.still ? Math.sin(t * 60) * 6 : 0, x = mid - w / 2 + jolt;
     k.glow(mid, y, w * 0.7, wrong ? "255,90,60" : "255,205,100", 0.45);
     slab(k, x, y - h / 2, w, h, wrong ? "#c9704a" : SAND, 3.4);
@@ -177,7 +177,14 @@ export const createTombView: Make = kitView<TombShow>("tomb", "#ffd66a", k => {
       slab(k, gx - gs * 0.52, y - gs * 0.6, gs * 1.04, gs * 1.2, done ? "#1f5a4c" : next ? "#fff0bf" : "#e8c988", 2.2);
       if (done) k.glow(gx, y, gs * 0.8, "125,255,216", 0.55);
       if (next) { ctx.strokeStyle = GOLD; ctx.lineWidth = 3 + Math.sin(t * 9) * 1.2; ctx.strokeRect(gx - gs * 0.62, y - gs * 0.7, gs * 1.24, gs * 1.4); }
-      glyph(k, tab.order[i]!, gx, y, gs * 0.86, done ? LIT : DARK);
+      // sand slides over the order: it has to be remembered
+      const hid = done ? 0 : ease(clamp((t - tab.seen) / 0.25));
+      if (hid < 1) { ctx.save(); ctx.globalAlpha *= 1 - hid; glyph(k, tab.order[i]!, gx, y, gs * 0.86, done ? LIT : DARK); ctx.restore(); }
+      if (hid > 0) {
+        const top = y - gs * 0.55, tall = gs * 1.1 * hid;
+        ctx.fillStyle = "#c99a4e"; ctx.fillRect(gx - gs * 0.48, top, gs * 0.96, tall);
+        for (let j = 1; j < 5; j++) { const wy = top + (j / 5) * gs * 1.1; if (wy < top + tall - 2) k.line([[gx - gs * 0.4, wy], [gx - gs * 0.12, wy - gs * 0.05], [gx + gs * 0.14, wy + gs * 0.04], [gx + gs * 0.4, wy]], "rgba(110,72,20,.5)", 1.6); }
+      }
       if (i < n - 1) k.shape([[gx + gs * 0.57, y - gs * 0.14], [gx + gs * 0.75, y], [gx + gs * 0.57, y + gs * 0.14]], GOLD, INK, 1.6);
     }
     // sand running out on it

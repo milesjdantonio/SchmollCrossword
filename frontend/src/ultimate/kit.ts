@@ -3,6 +3,7 @@
 import type { CustomView, Make, Tone } from "./custom-views";
 import type { Effect } from "./effects";
 import type { Show } from "./field";
+import { HIT_MARK } from "./hit-mark";
 import type { Host } from "./host";
 
 export const TAU = Math.PI * 2, INK = "#1b1626";
@@ -19,14 +20,12 @@ export const KIT_CSS = `
 .uk-hit{position:absolute;left:0;top:0;z-index:4;padding:0;border:0;background:none;opacity:0;transition:opacity .25s;touch-action:none;pointer-events:auto;cursor:crosshair}
 .uk-hit.on{opacity:1}
 .uk-hit:not(.on){pointer-events:none}
-.uk-hit svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 7px var(--uk-glow,#ffd23f));animation:av-look .6s ease-in-out infinite alternate}
 .uk-hit span{position:absolute;left:0;right:0;bottom:-10px;display:flex;justify-content:center;gap:3px}
 .uk-hit i{width:9px;height:11px;background:var(--uk-glow,#ffd23f);border:1.5px solid #1b1626;clip-path:polygon(50% 0,100% 45%,50% 100%,0 45%)}
 .uk-hit i.off{background:#55495a}
 @keyframes uk-out{to{opacity:0}}
 @keyframes uk-pop{from{opacity:0;transform:translateZ(1px) scale(1.5)}}
-@media (prefers-reduced-motion:reduce){.uk-hit svg{animation:none}}
-`;
+@media (prefers-reduced-motion:reduce){`;
 /** The CSS for one kind of mark, and how it fades away. */
 export const markCss = (kind: string, rule: string) =>
   `.ult-mark.ult-${kind},.ult-mark.ult-${kind}-out{${rule}}.ult-mark.ult-${kind}{animation:uk-pop .3s ease-out}.ult-mark.ult-${kind}-out{animation:uk-out 3s ease-in forwards}`;
@@ -59,7 +58,6 @@ export interface Kit<S extends Show> {
   oval(x: number, y: number, rx: number, ry: number, fill: string | CanvasGradient, stroke?: string, width?: number, rot?: number): void;
 }
 
-const MARKER = `<svg viewBox="-30 -30 60 60" aria-hidden="true">` + [0, 90, 180, 270].map(a => `<g transform="rotate(${a})"><path d="M-22 -9 L-22 -22 L-9 -22" fill="none" stroke="#1b1626" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 -9 L-22 -22 L-9 -22" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>`).join("") + `</svg>`;
 
 // one soft round light per colour, drawn once: a new gradient for every particle every frame is far too slow
 const lights = new Map<string, HTMLCanvasElement>();
@@ -135,7 +133,7 @@ export function kitView<S extends Show>(name: string, glowColour: string, draw: 
         const t = state?.targets.find(x => x.id === id);
         if (t && t.hp !== h.hp) {
           h.hp = t.hp;
-          h.el.innerHTML = MARKER + (t.max > 1 ? "<span>" + Array.from({ length: t.max }, (_, i) => `<i${i < t.hp ? "" : ' class="off"'}></i>`).join("") + "</span>" : "");
+          h.el.innerHTML = HIT_MARK + (t.max > 1 ? "<span>" + Array.from({ length: t.max }, (_, i) => `<i${i < t.hp ? "" : ' class="off"'}></i>`).join("") + "</span>" : "");
         }
         if (h.el.getAttribute("aria-label") !== label) h.el.setAttribute("aria-label", label);
         placed.add(id);

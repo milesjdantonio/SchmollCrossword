@@ -19,10 +19,9 @@ export const SOLAR_CSS = `
 .sv-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(8,3,26,.05) 20%,rgba(5,1,20,.72) 100%);opacity:0;transition:opacity 1.6s ease}
 .sv-shade.on{opacity:1}
 .sv canvas{position:absolute;left:0;top:0;width:100%;height:100%}
-.sv-hit{position:absolute;left:0;top:0;z-index:4;padding:0;border:0;background:none;cursor:crosshair;pointer-events:auto;opacity:0;transition:opacity .3s;touch-action:none}
+.sv-hit{color:#ffd23f;position:absolute;left:0;top:0;z-index:4;padding:0;border:0;background:none;cursor:crosshair;pointer-events:auto;opacity:0;transition:opacity .3s;touch-action:none}
 .sv-hit.on{opacity:1}
 .sv-hit:not(.on){pointer-events:none}
-.sv-hit svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px #a98bff);animation:av-look .6s ease-in-out infinite alternate}
 .sv-hit span{position:absolute;left:0;right:0;bottom:-10px;display:flex;justify-content:center;gap:3px}
 .sv-hit i{width:9px;height:11px;background:#ffd23f;border:1.5px solid #2b2233;clip-path:polygon(50% 0,100% 45%,50% 100%,0 45%)}
 .sv-hit i.off{background:#5a4650}
@@ -33,7 +32,7 @@ export const SOLAR_CSS = `
 .ult-mark.ult-gas{background:radial-gradient(circle at 50% 62%,rgba(210,236,70,.7),rgba(112,168,28,.58));box-shadow:inset 0 0 11px rgba(226,255,96,.85);animation:sv-gas 1.1s ease-in-out infinite alternate}
 @keyframes sv-twinkle{to{box-shadow:inset 0 0 12px 2px rgba(190,160,255,.95)}}
 @keyframes sv-gas{to{opacity:.7}}
-@media (prefers-reduced-motion:reduce){.sv-hit svg,.ult-mark.ult-scar,.ult-mark.ult-gas,.ult-mark.ult-held{animation:none}}
+@media (prefers-reduced-motion:reduce){.ult-mark.ult-scar,.ult-mark.ult-gas,.ult-mark.ult-held{animation:none}}
 `;
 
 // ---- the planets: what each looks like, and how big it is held, and when it lands ----

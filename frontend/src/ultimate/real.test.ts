@@ -52,6 +52,7 @@ it("fought perfectly, each still costs about a third to a half on its real board
       const use = files.slice(0, 6);
       use.forEach((f, i) => { ignored += run(world, f, false, i + 1) / use.length; fought += run(world, f, true, i + 1) / use.length; });
       const at = `${world} ${size}x${size}`;
+      console.log(`${at}: left alone ${Math.round(ignored * 100)}%, fought ${Math.round(fought * 100)}%`);
       expect(ignored, at + " left alone").toBeGreaterThan(0.75);
       expect(fought, at + " fought").toBeGreaterThan(0.28);
       expect(fought, at + " fought").toBeLessThan(world === "rift" ? 0.65 : 0.52);
