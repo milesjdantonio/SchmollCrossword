@@ -172,13 +172,14 @@ Desktop at 120 Hz, frames drawn a second and longest freeze, one run each:
 |---|---|---|
 | Win (Garden) | 56, 0.20 s | 117, 0.04 s |
 | Candy Hills arrival | 56, 0.40 s | 93, 0.03 s |
-| Boss knock-out | 41, 0.11 s | 70, 0.08 s |
+| Supercharged Glitch's arrival scene | 41, 0.11 s | 70, 0.08 s |
 
-Boss fight with nobody typing, and the Atlas: 120. Typing nonstop: 63 -> 103 against the start of this pass. Most other arrivals 87-119;
-the Rift about 80, no faster than before. Simulated phone against the live site: win 22 -> 32, Candy arrival 16 -> 18, typing in a fight
-5 -> 25.
+Boss fight with nobody typing, and the Atlas: 120. Home once loaded: 120, as before this pass. Typing nonstop: 81 -> 96 and 63 -> 103 in
+two comparisons against the start of this pass. Most other arrivals 87-117, Rain about 74 (62-71 before), the Rift about 80, no faster than
+before. Simulated phone against the live site: win 22 -> 32, Candy arrival 16 -> 18. Phone typing in a fight wasn't compared fairly here:
+use the fourth pass's table.
 
-Short of 120: the heaviest arrivals and the knock-out (the graphics chip's painting is the limit), nonstop typing, the first
+Short of 120: the heaviest arrival scenes (the graphics chip's painting is the limit), nonstop typing, the first
 seconds after opening the site (a 0.1-0.3 s freeze), and phones. Not checked: a real phone, Safari, sound.
 
 ## Leaks
@@ -188,7 +189,7 @@ A five-minute boss fight (Thunderhead): page elements, canvases, timers, listene
 ## Video
 
 `showreel/performance-before-after.mp4`: the live build beside this one (Settings, a win, a knock-out, phone typing).
-`showreel/performance-before-after-2.mp4`: the same after the fifth pass (a cutscene, a win and a knock-out, then phones). The video is 60
+`showreel/performance-before-after-2.mp4`: the same after the fifth pass (two cutscenes and a win, then a cutscene and a win on a phone). The video is 60
 frames a second, so its labels carry the real rates.
 
 ## Server
