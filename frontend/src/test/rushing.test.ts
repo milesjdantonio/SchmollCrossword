@@ -21,6 +21,14 @@ describe("typing fast", () => {
     now += 700; expect(U.rushing()).toBe(false);
     keys(1, 10); expect(U.rushing()).toBe(false);
   });
+  it("doesn't measure the board for effects that are left out", async () => {
+    await load(true);
+    let asked = 0;
+    const square = { isConnected: true, getBoundingClientRect: () => { asked++; return { left: 0, top: 0, width: 1, height: 1 }; } };
+    keys(1, 150); expect(U.steady([square], () => 7)).toBe(7); expect(asked).toBeGreaterThan(0);
+    keys(4, 150); expect(U.rushing()).toBe(true);
+    asked = 0; expect(U.steady([square], () => 8)).toBe(8); expect(asked).toBe(0);
+  });
   it("never starts at an easy pace", async () => { await load(true); keys(20, 450); expect(U.rushing()).toBe(false); });
   it("never starts with a mouse", async () => { await load(false); keys(20, 100); expect(U.rushing()).toBe(false); });
 });

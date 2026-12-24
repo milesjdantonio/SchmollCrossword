@@ -211,7 +211,8 @@ const U = (() => {
     // out on the spot, and a keystroke used to do that several times over.)
     let places = null;
     function steady(nodes, fn) {
-        if (places) return fn();
+        // (typing fast on a phone the effects that aim at squares are left out: nothing to measure for)
+        if (places || rushing()) return fn();
         const list = [...nodes].filter(Boolean);
         // (the places read after the last keystroke's own frame still hold, unless the page has moved since)
         const fresh = holds() && kept.list.length === list.length && list.every((n, i) => n === kept.list[i]);
