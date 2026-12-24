@@ -50,6 +50,12 @@ function set(p: any, rt: any, name: string, value: unknown) {
     if (x) (x.type === rt.SMIInput.number ? x.asNumber() : x.asBool()).value = value;
 }
 
+// a piece that can't be drawn here goes back to the page, and so do its twins
+function bad(id: number, err: unknown) {
+    const error = String((err && (err as Error).message) || err);
+    for (const q of [...pieces.values()]) if (q.of === id) { pieces.delete(q.id); post({ type: "bad", id: q.id, error }); }
+    post({ type: "bad", id, error });
+}
 async function play(m: any) {
     const p: any = { id: m.id, canvas: m.canvas, w: m.w, h: m.h, last: 0, wait: 0, stopped: false, early: [] };
     pieces.set(m.id, p);
@@ -66,7 +72,7 @@ async function play(m: any) {
         if (!raf) raf = requestAnimationFrame(frame);
     } catch (err) {
         pieces.delete(m.id);
-        post({ type: "bad", id: m.id, error: String((err && (err as Error).message) || err) });
+        bad(m.id, err);
     }
 }
 function draw(p: any, now: number) {
@@ -103,7 +109,7 @@ function frame(now: number) {
     const t = performance.now(), first: number[] = [];
     for (const p of live) {
         try { draw(p, now); if (!p.shown) { p.shown = true; first.push(p.id); } }
-        catch (err) { drop(p); post({ type: "bad", id: p.id, error: String((err && (err as Error).message) || err) }); }
+        catch (err) { drop(p); bad(p.id, err); }
     }
     live[0].rt.resolveAnimationFrame();                  // (the pieces' queued drawing is carried out here)
     for (const q of [...pieces.values()]) if (q.of) copy(q, first);

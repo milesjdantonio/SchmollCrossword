@@ -306,10 +306,72 @@ const FX = (() => {
         c.fillStyle = "#5a3618";
         c.fillRect(-s * 0.08, -s * 0.8, s * 0.16, s * 0.26);
     });
-    // place a sprite (4 radii across) at x, y, turned by rot, for a particle of radius r
-    function place(img, x, y, r, rot) {
+    // a spark's streak: fading to nothing at the tail, with round ends (drawn stretched along its path)
+    const streakSprite = (color) => sprite("k" + color, 64, c => {
+        const gr = c.createLinearGradient(0, 0, 64, 0);
+        gr.addColorStop(0, css(rgba(color), 0)); gr.addColorStop(1, color);
+        c.strokeStyle = gr;
+        c.lineWidth = 16;
+        c.lineCap = "round";
+        c.beginPath(); c.moveTo(8, 32); c.lineTo(56, 32); c.stroke();
+    });
+    // a glowing dot: its hot middle (this part of its radius) in its halo
+    const emberSprite = (color, hot, part) => sprite("e" + color + part, 64, (c, n) => {
+        c.globalAlpha = 0.5;
+        c.drawImage(haloSprite(color), 0, 0);
+        c.globalAlpha = 1;
+        c.globalCompositeOperation = "lighter";
+        c.fillStyle = hot;
+        c.beginPath(); c.arc(n / 2, n / 2, n / 2 * part, 0, Math.PI * 2); c.fill();
+    });
+    // petals and leaves are drawn lying flat, one picture for each side, and squashed as they turn over
+    const petalSprite = (color, light, back, front) => sprite((front ? "p" : "q") + color, 96, c => {
+        const s = 24;
+        c.translate(48, 48);
+        c.beginPath();
+        c.moveTo(-s, 0);
+        c.bezierCurveTo(-s * 0.6, -s * 0.78, s * 0.75, -s * 0.72, s, -s * 0.14);
+        c.lineTo(s * 0.78, 0);
+        c.lineTo(s, s * 0.14);
+        c.bezierCurveTo(s * 0.75, s * 0.72, -s * 0.6, s * 0.78, -s, 0);
+        c.fillStyle = front ? color : back;
+        c.fill();
+        c.globalAlpha = 0.5;
+        c.fillStyle = light;
+        c.beginPath(); c.ellipse(s * 0.28, -s * 0.12, s * 0.48, s * 0.2, 0, 0, Math.PI * 2); c.fill();
+        c.globalAlpha = 0.7;
+        c.strokeStyle = back;
+        c.lineWidth = s * 0.07;
+        c.beginPath(); c.moveTo(-s * 0.85, 0); c.quadraticCurveTo(0, s * 0.07, s * 0.62, 0); c.stroke();
+    });
+    const leafSprite = (color, light, back, front) => sprite((front ? "l" : "m") + color, 96, c => {
+        const s = 24;
+        c.translate(48, 48);
+        c.beginPath();
+        c.moveTo(-s, 0);
+        c.quadraticCurveTo(-s * 0.1, -s * 0.66, s, 0);
+        c.quadraticCurveTo(-s * 0.1, s * 0.66, -s, 0);
+        c.fillStyle = front ? color : back;
+        c.fill();
+        c.globalAlpha = 0.32;
+        c.fillStyle = light;
+        c.beginPath();
+        c.moveTo(-s, 0);
+        c.quadraticCurveTo(-s * 0.1, -s * 0.66, s, 0);
+        c.closePath();
+        c.fill();
+        c.globalAlpha = 1;
+        c.strokeStyle = "rgba(60, 28, 8, .42)";
+        c.lineWidth = s * 0.08;
+        c.beginPath();
+        c.moveTo(-s * 1.32, 0); c.lineTo(s * 0.85, 0);
+        for (const x of [-0.45, 0, 0.42]) for (const side of [-1, 1]) { c.moveTo(x * s, 0); c.lineTo((x + 0.32) * s, side * s * 0.3); }
+        c.stroke();
+    });
+    // place a sprite (4 radii across) at x, y, turned by rot, for a particle of radius r (flat: how much of its height shows)
+    function place(img, x, y, r, rot, flat = 1) {
         const c = Math.cos(rot), sn = Math.sin(rot);
-        g.setTransform(c * dpr, sn * dpr, -sn * dpr, c * dpr, x * dpr, y * dpr);
+        g.setTransform(c * dpr, sn * dpr, -sn * flat * dpr, c * flat * dpr, x * dpr, y * dpr);
         g.drawImage(img, -r * 2, -r * 2, r * 4, r * 4);
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
@@ -424,7 +486,7 @@ const FX = (() => {
         g.globalAlpha = a;
         g.globalCompositeOperation = p.glow ? "lighter" : "source-over";
         if (p.tr && p.tr.length > 4) drawTrail(p, s, a);
-        if (p.glow && p.shape !== "spark" && p.shape !== "star") halo(p.x, p.y, s * 3.2, p.color, a * 0.5);
+        if (p.glow && p.shape !== "spark" && p.shape !== "star" && p.shape !== "circle") halo(p.x, p.y, s * 3.2, p.color, a * 0.5);
         g.fillStyle = p.color;
         g.strokeStyle = p.color;
         switch (p.shape) {
@@ -453,49 +515,17 @@ const FX = (() => {
                 break;
             }
             case "spark": {                          // a streak along its path, fading at the tail, white-hot at the head
-                const sp = Math.hypot(p.vx, p.vy), len = Math.min(46, sp * 0.06 + 3), ang = Math.atan2(p.vy, p.vx);
-                const tx = p.x - Math.cos(ang) * len, ty = p.y - Math.sin(ang) * len;
-                g.lineWidth = s;
-                g.lineCap = "round";
-                if (U.touch()) {                     // (a faint streak under a short bright one: a gradient for every spark in every frame is slow on a phone)
-                    g.globalAlpha = a * 0.35;
-                    g.beginPath(); g.moveTo(tx, ty); g.lineTo(p.x, p.y); g.stroke();
-                    g.globalAlpha = a;
-                    g.beginPath(); g.moveTo((tx + p.x) / 2, (ty + p.y) / 2); g.lineTo(p.x, p.y); g.stroke();
-                } else {
-                    const gr = g.createLinearGradient(tx, ty, p.x, p.y);
-                    gr.addColorStop(0, css(rgba(p.color), 0));
-                    gr.addColorStop(1, p.color);
-                    g.strokeStyle = gr;
-                    g.beginPath(); g.moveTo(tx, ty); g.lineTo(p.x, p.y); g.stroke();
-                }
-                g.fillStyle = p.hot;
-                g.beginPath(); g.arc(p.x, p.y, s * 0.55, 0, TAU); g.fill();
-                halo(p.x, p.y, s * 3, p.color, a * 0.5);
+                const sp = Math.hypot(p.vx, p.vy) || 1, len = Math.min(46, sp * 0.06 + 3), c = p.vx / sp, sn = p.vy / sp;
+                g.setTransform(c * dpr, sn * dpr, -sn * dpr, c * dpr, p.x * dpr, p.y * dpr);
+                g.drawImage(streakSprite(p.color), 0, 24, 64, 16, -len - s / 2, -s / 2, len + s, s);
+                g.setTransform(dpr, 0, 0, dpr, 0, 0);
+                g.globalCompositeOperation = "lighter";
+                g.drawImage(emberSprite(p.color, p.hot, 0.18), p.x - s * 3, p.y - s * 3, s * 6, s * 6);
                 break;
             }
             case "petal": {                          // round at the base, a notch at the tip, a crease, light near the tip
-                g.save();
-                g.translate(p.x, p.y);
-                g.rotate(p.rot);
-                const sy = Math.abs(Math.cos(p.flip)) * 0.8 + 0.2;
-                g.scale(1, sy);
-                g.beginPath();
-                g.moveTo(-s, 0);
-                g.bezierCurveTo(-s * 0.6, -s * 0.78, s * 0.75, -s * 0.72, s, -s * 0.14);
-                g.lineTo(s * 0.78, 0);
-                g.lineTo(s, s * 0.14);
-                g.bezierCurveTo(s * 0.75, s * 0.72, -s * 0.6, s * 0.78, -s, 0);
-                g.fillStyle = sy > 0.55 ? p.color : p.back;
-                g.fill();
-                g.globalAlpha = a * 0.5;
-                g.fillStyle = p.light;
-                g.beginPath(); g.ellipse(s * 0.28, -s * 0.12, s * 0.48, s * 0.2, 0, 0, TAU); g.fill();
-                g.globalAlpha = a * 0.7;
-                g.strokeStyle = p.back;
-                g.lineWidth = Math.max(0.5, s * 0.07);
-                g.beginPath(); g.moveTo(-s * 0.85, 0); g.quadraticCurveTo(0, s * 0.07, s * 0.62, 0); g.stroke();
-                g.restore();
+                const flat = Math.abs(Math.cos(p.flip)) * 0.8 + 0.2;
+                place(petalSprite(p.color, p.light, p.back, flat > 0.55), p.x, p.y, s, p.rot, flat);
                 break;
             }
             case "flake": {                          // six arms with two pairs of branches, a hexagon middle, a sparkle
@@ -504,32 +534,8 @@ const FX = (() => {
                 break;
             }
             case "leaf": {                           // a pointed leaf with a stem, a vein and side veins, lit on one half
-                g.save();
-                g.translate(p.x, p.y);
-                g.rotate(p.rot);
                 const turn = Math.cos(p.flip);
-                g.scale(1, Math.abs(turn) * 0.85 + 0.15);
-                g.beginPath();
-                g.moveTo(-s, 0);
-                g.quadraticCurveTo(-s * 0.1, -s * 0.66, s, 0);
-                g.quadraticCurveTo(-s * 0.1, s * 0.66, -s, 0);
-                g.fillStyle = turn >= 0 ? p.color : p.back;
-                g.fill();
-                g.globalAlpha = a * 0.32;
-                g.fillStyle = p.light;
-                g.beginPath();
-                g.moveTo(-s, 0);
-                g.quadraticCurveTo(-s * 0.1, -s * 0.66, s, 0);
-                g.closePath();
-                g.fill();
-                g.globalAlpha = a;
-                g.strokeStyle = "rgba(60, 28, 8, .42)";
-                g.lineWidth = Math.max(0.6, s * 0.08);
-                g.beginPath();
-                g.moveTo(-s * 1.32, 0); g.lineTo(s * 0.85, 0);
-                for (const x of [-0.45, 0, 0.42]) for (const side of [-1, 1]) { g.moveTo(x * s, 0); g.lineTo((x + 0.32) * s, side * s * 0.3); }
-                g.stroke();
-                g.restore();
+                place(leafSprite(p.color, p.light, p.back, turn >= 0), p.x, p.y, s, p.rot, Math.abs(turn) * 0.85 + 0.15);
                 break;
             }
             case "acorn":                            // a shiny nut under a scaly cap, with a stem
@@ -567,7 +573,7 @@ const FX = (() => {
                 break;
             }
             default:                                 // circle: a shaded little ball (a glowing one is a hot core in its halo)
-                if (p.glow) { g.fillStyle = p.hot; g.beginPath(); g.arc(p.x, p.y, s * 0.8, 0, TAU); g.fill(); }
+                if (p.glow) g.drawImage(emberSprite(p.color, p.hot, 0.25), p.x - s * 3.2, p.y - s * 3.2, s * 6.4, s * 6.4);
                 else if (s < 2.5) { g.beginPath(); g.arc(p.x, p.y, s, 0, TAU); g.fill(); }
                 else g.drawImage(ballSprite(p.color), p.x - s, p.y - s, s * 2, s * 2);
         }
