@@ -4,7 +4,7 @@
 /* a painted backdrop: the worlds' own scenes, moving a little with the camera */
 .tv-back { position: absolute; inset: 0; overflow: hidden; }
 .tv-back canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform; }
-.tv-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tv-svg, .tv-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* darker edges, and the flashes: over the picture, so it isn't painted again for them (the same crop as the picture's) */
 .tv-vig { position: absolute; left: 50%; top: 50%; width: max(100vw, 177.78vh); height: max(100vh, 56.25vw); transform: translate(-50%, -50%);
     background: radial-gradient(ellipse 75% 75% at center, transparent 60%, rgba(0, 0, 0, .45)); pointer-events: none; }

@@ -178,6 +178,7 @@ const Travel = (() => {
 
     // ---- Notebook: sketched onto the page ----
     S.paper = {
+        drawn: true,                          // (the hero is sketched in line by line: it stays a drawing)
         T: 7.2,
         build: (D, R) => {
             let b = `<rect width="${W}" height="${H}" fill="${D.lin("pg", [[0, "#fffdf6"], [1, "#f1e8d2"]])}"/>`;
@@ -2227,12 +2228,14 @@ const Travel = (() => {
                     const halo = shape.cloneNode(false);
                     for (const a of ["class", "style", "data-k", "id", "filter"]) halo.removeAttribute(a);
                     for (const [a, v] of [["fill", "none"], ["stroke", paint.startsWith("url") ? "#fff" : paint], ["stroke-width", own + wide], ["stroke-linejoin", "round"], ["opacity", 0.13]]) halo.setAttribute(a, String(v));
-                    if (shape !== n && shape.parentNode === n) n.insertBefore(halo, shapes[0]); else shape.before(halo);     // (a group's glow lies under all of it)
+                    if (shape !== n && shape.parentNode === n) n.prepend(halo); else shape.before(halo);     // (a group's glow lies under all of it)
                 }
             }
         });
     }
     // one scene, from its first frame to its last: the arrivals above and the page thefts (heist.js)
+    // pixels the graphics chip draws for each of the screen's (at the most two to a CSS pixel): a touch under one looks the same
+    const SHARP = 0.9;
     async function perform(c, scene, { id, from, to, look, seed, kicker, title }) {
         const D = Defs("tv-" + id), built = scene.build(D, seeded(seed)), atmo = atmosphere(D, id, seed);
         const [top, bottom] = to, [ftop, fbottom] = from;
@@ -2261,7 +2264,7 @@ const Travel = (() => {
         // sound on the scene's own big beats (a shake, a flash, a burst of particles), so it lands when the picture does
         const lastBeat = {};
         const beat = (name, v, rate = 1, gap = 0.25) => {
-            if (stillMode || typeof Sound === "undefined" || !Sound.sample) return;
+            if (stillMode || unseen || typeof Sound === "undefined" || !Sound.sample) return;
             const now = performance.now();
             if (now - (lastBeat[name] || -1e9) < gap * 1000) return;
             lastBeat[name] = now; Sound.sample(name, { v, rate });
@@ -2271,6 +2274,7 @@ const Travel = (() => {
         if (!stillMode && typeof Sound !== "undefined" && Sound.preload) Sound.preload([...new Set(Object.values(BURST).map(b => b[0]).concat(["hit", "zap", "rumble2"]))]);
         const cam = { x: 800, y: 450, z: 1, r: 0 };
         let shake = 0, flash = 0, flashC = "#fff";
+        let unseen = false;                  // while the scene is run through before it's shown (onChip): no sound, no particles
         let sketched = null;
         const s = {
             set: (name, tr) => { if (k[name]) k[name].setAttribute("transform", tr); },
@@ -2285,15 +2289,15 @@ const Travel = (() => {
             },
             shadow: (x, y, size = 1, a = 0.25) => { k.hshadow.setAttribute("transform", `translate(${f(x)} ${f(y)}) scale(${Math.max(0.05, size).toFixed(3)})`); k.hshadow.style.opacity = String(Math.max(0, a)); },
             cam: (x, y, z = 1, r = 0) => Object.assign(cam, { x, y, z, r }),
-            shake: px => { if (px >= 10) beat("hit", 0.4, 0.8, 0.4); shake = Math.max(shake, px); },
-            flash: (col, a) => { if (a >= 0.5) beat("zap", 0.28, 1, 0.5); flashC = col; flash = Math.max(flash, a); },
-            emit: (kind, n, at) => { const b = BURST[kind]; if (b && n >= b[2]) beat(b[0], b[1]); return fx.emit(kind, n, at); },
+            shake: px => { if (unseen) return; if (px >= 10) beat("hit", 0.4, 0.8, 0.4); shake = Math.max(shake, px); },
+            flash: (col, a) => { if (unseen) return; if (a >= 0.5) beat("zap", 0.28, 1, 0.5); flashC = col; flash = Math.max(flash, a); },
+            emit: (kind, n, at) => { if (unseen) return; const b = BURST[kind]; if (b && n >= b[2]) beat(b[0], b[1]); return fx.emit(kind, n, at); },
             once: key => (seen.has(key) ? true : (seen.add(key), false)),
-            hole: r => fx.setHole(r),
-            say: text => { if (cap.textContent === text) return; cap.classList.remove("in"); cap.textContent = text; if (text) { void cap.offsetWidth; cap.classList.add("in"); } },
+            hole: r => { if (!unseen) fx.setHole(r); },
+            say: text => { if (unseen || cap.textContent === text) return; cap.classList.remove("in"); cap.textContent = text; if (text) { void cap.offsetWidth; cap.classList.add("in"); } },
             // how far across the screen reaches, in the scene's units, at zoom 1 (a phone sees a narrow slice)
             get span() { return Math.min(W, H * innerWidth / innerHeight); },
-            tone: o => { if (!stillMode && typeof Sound !== "undefined") Sound.tone(o); },     // (a still scene would play them all at once)
+            tone: o => { if (!stillMode && !unseen && typeof Sound !== "undefined") Sound.tone(o); },     // (a still scene would play them all at once)
             tint: (color, a) => { k.tint.setAttribute("fill", color); k.tint.style.opacity = String(a); },
             sketch: (draw, fill) => {
                 if (!sketched) {
@@ -2307,6 +2311,17 @@ const Travel = (() => {
         function sizeCanvas() { const d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); }
         addEventListener("resize", sizeCanvas);
         c.cleanup(() => { removeEventListener("resize", sizeCanvas); el.classList.remove("in"); setTimeout(() => el.remove(), 400); });
+        // the parts that move by themselves: the atmosphere's layers, each at its own rate, and the motes on their own paths
+        const layers = [...el.querySelectorAll("[data-par]")].map(n => ({ n, p: Number(n.dataset.par) }));
+        const drift = [...el.querySelectorAll("[data-amb]")].map(n => { const [x, y, vx, vy, ph] = n.dataset.amb.split(" ").map(Number); return { n, x, y, vx, vy, ph }; });
+        // The breathing, blinking and swaying of the characters (hero.css), moved here instead of by the browser: each part with
+        // an animation of its own split the whole picture into another full-screen layer.
+        const idle = ["float", "eyes", "sway", "glow"].flatMap(kind => [...el.querySelectorAll(`.tv-svg .bz-${kind}`)]
+            .filter(n => kind !== "glow" || !n.children.length)
+            .map(n => ({ n, kind, late: parseFloat(n.style.animationDelay) || 0, was: "" })));
+        const chip = !stillMode && !scene.drawn && "WebGL2RenderingContext" in window ? await onChip() : null;
+        if (c.skipped || !el.isConnected) { if (chip) chip.end(); return; }
+        c.cleanup(() => { if (chip) setTimeout(() => chip.end(), 400); });
         requestAnimationFrame(() => el.classList.add("in"));
         // a soft rising chime when the new world appears, in the world's key
         const pitch = { paper: 0, garden: 2, squirrel: -2, candy: 5, ocean: -3, snow: 7, rain: -5, sky: 4, desert: -1, carnival: 3, arcade: 6, library: -6, robot: -4, volcano: -7, space: -8, rift: 9, hollow: -3, atlantis: -4, dunes: -2, cave: -9 }[id] || 0;
@@ -2318,15 +2333,7 @@ const Travel = (() => {
         else c.later(() => [60, 64, 67, 72].forEach((n, i) => Sound.tone({ t: i * 0.13, f: Sound.midi(n + pitch), type: "sine", d: 0.9, v: 0.05 })), (scene.T - 2.2) * 1000);
         const T = scene.T;
         let t0 = performance.now();
-        // the atmosphere's layers: each moves with the camera at its own rate, and the motes drift on their own paths
-        const layers = [...el.querySelectorAll("[data-par]")].map(n => ({ n, p: Number(n.dataset.par) }));
-        const drift = [...el.querySelectorAll("[data-amb]")].map(n => { const [x, y, vx, vy, ph] = n.dataset.amb.split(" ").map(Number); return { n, x, y, vx, vy, ph }; });
-        // The breathing, blinking and swaying of the characters (hero.css), moved here instead of by the browser: each part with
-        // an animation of its own split the whole picture into another full-screen layer.
-        const idle = ["float", "eyes", "sway", "glow"].flatMap(kind => [...el.querySelectorAll(`.tv-svg .bz-${kind}`)]
-            .filter(n => kind !== "glow" || !n.children.length)
-            .map(n => ({ n, kind, late: parseFloat(n.style.animationDelay) || 0, was: "" })));
-        const breathe = t => {
+        function breathe(t) {
             for (const p of idle) {
                 const at = Math.max(0, t - p.late), swing = T => (1 - Math.cos(Math.PI * at / T)) / 2;
                 let v = "";
@@ -2338,14 +2345,14 @@ const Travel = (() => {
                 p.was = v;
                 if (p.kind === "glow") p.n.style.opacity = v; else p.n.style.transform = v;
             }
-        };
-        const ambient = t => {
+        }
+        function ambient(t) {
             breathe(t);
             const wrap = (v, m) => ((v % m) + m) % m;
             for (const m of drift) m.n.setAttribute("transform", `translate(${f(wrap(m.x + 100 + m.vx * t, W + 200) - 100 + Math.sin(t * 1.2 + m.ph) * 10)} ${f(wrap(m.y + 100 + m.vy * t, H + 200) - 100)})`);
-        };
+        }
         // the camera, applied to the SVG and (as a matrix) to the particle canvas
-        const apply = () => {
+        function apply() {
             const sx = shake ? rnd(-shake, shake) : 0, sy = shake ? rnd(-shake, shake) : 0;
             k.cam.setAttribute("transform", `translate(800 450) rotate(${f(cam.r)}) scale(${cam.z.toFixed(4)}) translate(${f(-cam.x + sx)} ${f(-cam.y + sy)})`);
             for (const l of layers) {
@@ -2355,10 +2362,10 @@ const Travel = (() => {
             const d = cv.width / innerWidth, sc = Math.max(innerWidth / W, innerHeight / H) * d, ox = (cv.width - W * sc) / 2, oy = (cv.height - H * sc) / 2;
             const m = new DOMMatrix().translate(ox, oy).scale(sc).translate(800, 450).rotate(cam.r).scale(cam.z).translate(-cam.x + sx, -cam.y + sy);
             return [m.a, m.b, m.c, m.d, m.e, m.f];
-        };
+        }
         // the skies behind the scene are painted only while they show: not under a scene's own sky (scene.sky: how far that
         // reaches past the edges), nor one under the other
-        const skies = a => {
+        function skies(a) {
             const turn = -cam.r * Math.PI / 180, cos = Math.cos(turn), sin = Math.sin(turn), m = scene.sky - 60;
             const covered = !!scene.sky && [[-800, -450], [800, -450], [800, 450], [-800, 450]].every(([x, y]) => {
                 const px = cam.x + (x * cos - y * sin) / cam.z, py = cam.y + (x * sin + y * cos) / cam.z;
@@ -2367,7 +2374,52 @@ const Travel = (() => {
             k.sky.style.opacity = String(a);
             k.sky.style.visibility = covered || a <= 0 ? "hidden" : "";
             k.under.style.visibility = covered || a >= 1 ? "hidden" : "";
-        };
+        }
+        // The drawing is played by the graphics chip where there is one (scene-gl/stage.ts): the scene is made into pictures
+        // once, and everything below writes to those instead of to the SVG. The SVG stays for whenever that can't be done.
+        async function onChip() {
+            if (location.search.includes("nochip")) return null;
+            const svg = el.querySelector(".tv-svg"), wait = new Promise(r => setTimeout(r, 4000));
+            const parts = [...Object.keys(k).map(n => [k, n, k[n]]), ...[...layers, ...drift, ...idle].map(p => [p, "n", p.n])];
+            const back = () => { for (const [o, n, was] of parts) o[n] = was; svg.style.display = ""; };
+            let made = null, late = false;
+            const work = (async () => {
+                await U.need("ultimate-art");
+                const one = await window.StageArt.createStage(svg, W, H, SHARP);
+                if (late) { one.end(); return; }
+                try {
+                    for (const [o, n, was] of parts) o[n] = one.on(was);
+                    unseen = true;
+                    await one.rehearse(t => {
+                        scene.frame(Math.min(t, scene.T), s);
+                        ambient(t); apply();
+                        if (!scene.backdrop) skies(scene.skyAt ? scene.skyAt(t) : seg(t, 0.2, 2.6));
+                    }, scene.T);
+                    if (late) { one.end(); return; }
+                    svg.before(one.canvas);
+                    svg.style.display = "none";
+                    made = one;
+                } catch (err) { one.end(); throw err; }
+            })().catch(err => { console.warn("the scene plays as a drawing", err); });
+            await Promise.race([work, wait]);
+            late = !made; unseen = false;
+            seen.clear();
+            for (const p of idle) p.was = "";
+            Object.assign(cam, { x: 800, y: 450, z: 1, r: 0 });
+            if (!made) { back(); return null; }
+            const resize = () => made.resize();
+            addEventListener("resize", resize);
+            let on = true;
+            return {
+                info: made.info,
+                draw() {
+                    if (!on) return;
+                    if (made.lost) { on = false; back(); made.canvas.style.display = "none"; return; }
+                    made.draw();
+                },
+                end() { removeEventListener("resize", resize); made.end(); }
+            };
+        }
         // reduce motion: just the end of the scene and the world's name, held for a moment
         if (U.motion() === "still") {
             k.sky.style.opacity = "1";
@@ -2393,6 +2445,7 @@ const Travel = (() => {
                 ambient(t);
                 const M = apply();
                 if (!scene.backdrop) skies(scene.skyAt ? scene.skyAt(t) : seg(t, 0.2, 2.6));
+                if (chip) chip.draw();
                 if (backdrop) backdrop.draw(t, dt, cam, scene.skyAt ? scene.skyAt(t) : seg(t, 0.2, 2.6));
                 shake *= Math.pow(0.02, dt);
                 if (shake < 0.3) shake = 0;

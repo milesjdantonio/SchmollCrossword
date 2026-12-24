@@ -1488,6 +1488,16 @@ export function startCampaign() {
     let warmed = "";
     // the painted map (made once, the first time it's needed or while the island is open and the page is idle)
     const atlasTerrain = () => AtlasMap.texture(map.map(s => ({ world: s.world, ...biome(s.world) })));
+    // Starting the graphics chip for the cutscenes takes a moment the first time: done while the map stands idle, so the
+    // first cutscene doesn't wait for it.
+    let scenesWarm = false;
+    function warmScenes() {
+        if (scenesWarm || U.motion() === "still" || !("WebGL2RenderingContext" in window)) return;
+        scenesWarm = true;
+        setTimeout(() => ((window as any).requestIdleCallback || ((f: () => void) => setTimeout(f, 200)))(() => {
+            U.need("ultimate-art").then(() => (window as any).StageArt.warm()).catch(() => null);       // (the scenes play as drawings then)
+        }, { timeout: 5000 }), 2500);
+    }
     async function warmAtlas() {
         if (!map) return;
         if (!AtlasMap.ready()) (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => { if (map) atlasTerrain(); }, { timeout: 4000 });
@@ -1641,6 +1651,7 @@ export function startCampaign() {
         swapWorld(data.section, true);
         drawBar(); drawStage({ deal: true, hold: fresh }); drawPage();
         warmAtlas();
+        warmScenes();
         // the first time you open the campaign: the story so far (the Everbook replays it)
         if (!data.storySeen) {
             data.storySeen = true;
