@@ -593,7 +593,7 @@
         const overlay = document.createElement("div");
         overlay.className = "garden-celebration";
         overlay.setAttribute("aria-hidden", "true");
-        for (let i = 0; i < 34; i++) {
+        for (let i = 0, n = U.touch() ? 14 : 34; i < n; i++) {
             const petal = document.createElement("span");
             petal.className = "falling-petal";
             const color = PETAL_COLORS[i % PETAL_COLORS.length];

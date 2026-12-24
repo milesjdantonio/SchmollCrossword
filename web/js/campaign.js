@@ -1356,7 +1356,7 @@ const Campaign = (() => {
     let warmed = "";
     // the painted map (made once, the first time it's needed or while the island is open and the page is idle)
     const atlasTerrain = () => AtlasMap.texture(map.map(s => ({ world: s.world, ...biome(s.world) })));
-    function warmAtlas() {
+    async function warmAtlas() {
         if (!map) return;
         if (!AtlasMap.ready()) (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => { if (map) atlasTerrain(); }, { timeout: 4000 });
         const sea = atlasSea(atlasSpots()), dpr = Math.min(2, devicePixelRatio || 1), list = [];
@@ -1370,13 +1370,13 @@ const Campaign = (() => {
             if (d.gate) list.push({ key: d.gateKey, svg: d.gate, px: 60 * dpr });
         }
         AtlasView.warm(list);
+        await U.breathe();
         // the name plates' fonts (each world's own) load now too: a hidden row of plates, gone once they're in
         const fonts = U.el("div", { class: "at-tags", "aria-hidden": "true", style: { position: "fixed", left: "-9999px", top: "0", visibility: "hidden" } },
             ...map.map(s => U.el("span", { class: "at-label", "data-world": s.world, "data-theme": Worlds.modeFor(Worlds.byId[s.world]) }, U.el("b", { text: Worlds.byId[s.world].name }))),
             U.el("span", { class: "at-head" }, U.el("h2", { text: "The Atlas" })));
         document.body.append(fonts);
-        const done = () => fonts.remove();
-        (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(done, 1500));
+        setTimeout(() => fonts.remove(), 4000);      // (not document.fonts.ready: asking for it lays the whole page out on the spot)
     }
     function openAtlas() {
         if (!onStage() || atlasOn || switching || diving || bookOn()) return;
@@ -1545,16 +1545,23 @@ const Campaign = (() => {
         data = { ...data, ...U.store.get("campaign", {}) };
         data.section = U.clamp(data.section || 0, 0, map.length - 1);
         if (!LV(data.section).includes(data.sel)) data.sel = restStop(data.section);
-        view.classList.add("warming");
-        view.hidden = false;
+        // (the campaign opened meanwhile: it's shown at once, and the rest is left to its own opening)
+        const opened = () => { if (U.view() === "campaign") view.classList.remove("warming"); };
+        addEventListener("hashchange", opened);
         try {
-            drawBar(); drawStage({ deal: true }); drawPage(); drawHero();
+            for (const step of [() => { view.classList.add("warming"); view.hidden = false; drawBar(); }, () => drawStage({ deal: true }), () => drawPage(), () => drawHero()]) {
+                await U.breathe();
+                if (!idle()) break;
+                step();
+            }
             await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(res))));
             await U.wait(700);
         } catch (err) { console.error("warm stage", err); }
+        removeEventListener("hashchange", opened);
         view.classList.remove("warming");
         if (U.view() !== "campaign") view.hidden = true;
-        warmAtlas();                       // (and the Atlas's pictures, which the first opening would otherwise start)
+        await U.breathe();
+        await warmAtlas();                       // (and the Atlas's pictures, which the first opening would otherwise start)
     }
 
     // A boss lost or given up in a later phase starts again at that phase (frontend/src/campaign/phase-restart.ts): that

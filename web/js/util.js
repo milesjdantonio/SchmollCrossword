@@ -183,6 +183,16 @@ const U = (() => {
     const keyed = () => { const now = performance.now(); quick = now - keyAt < 400 ? quick + 1 : 0; keyAt = now; };
     const rushing = () => quick >= 3 && touch() && performance.now() - keyAt < 600;
 
+    // Work done ahead (warm-ups) goes in small steps with a breath between: it waits until the page is idle and the
+    // player hasn't touched, scrolled or typed for a moment (for at most `max` ms).
+    let busyAt = -1e9;
+    if (typeof addEventListener === "function") for (const type of ["pointerdown", "touchmove", "wheel", "keydown", "scroll"]) addEventListener(type, () => { busyAt = performance.now(); }, { passive: true, capture: true });
+    async function breathe(max = 4000) {
+        const from = performance.now();
+        do await new Promise(res => (typeof requestIdleCallback === "function" ? requestIdleCallback(res, { timeout: 500 }) : setTimeout(res, 50)));
+        while (performance.now() - busyAt < 700 && performance.now() - from < max);
+    }
+
     // The screen from the part of the URL after "#": "", "daily", "campaign" (the map), "level" (a campaign level), "stats", "settings"
     const VIEWS = ["daily", "campaign", "level", "stats", "settings", "archive", "past", "account", "weekly", "custom", "builder"];
     function view() {
@@ -544,7 +554,7 @@ const U = (() => {
         return { add, get size() { return tasks.size; } };
     })();
 
-    return { pacer, frames, $, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, keyed, rushing, view, debounce, center, steady, rectOf, scrolled, pageSize, ask, pin, zoom, dialog,
+    return { pacer, frames, $, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, keyed, rushing, breathe, view, debounce, center, steady, rectOf, scrolled, pageSize, ask, pin, zoom, dialog,
         CONTACT, fetchJson, describe, failCard, icon, need };
 })();
 

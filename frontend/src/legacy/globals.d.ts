@@ -72,6 +72,7 @@ declare global {
     touch(): boolean;
     keyed(): void;
     rushing(): boolean;
+    breathe(max?: number): Promise<void>;
     CONTACT: string;
     $<T extends Element = HTMLElement>(selector: string): T;
     clamp(v: number, a: number, b: number): number;

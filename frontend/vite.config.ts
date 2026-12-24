@@ -49,6 +49,7 @@ const LAZY: Record<string, string> = {
   ultimate: "src/ultimate/entry.ts",
   "ultimate-art": "src/ultimate/art.ts",
   "scene-worker": "src/art/lazy/scene-worker.ts",
+  "rive-worker": "src/art/lazy/rive-worker.ts",
 };
 const lazyBuild = (name: string) => ({
   outDir: ".islands",
@@ -78,7 +79,7 @@ function lazyScripts(): Plugin {
           }
           return;
         }
-        const name = /^[/]js[/](\w+)[.]js$/.exec(path)?.[1];
+        const name = /^[/]js[/]([\w-]+)[.]js$/.exec(path)?.[1];
         if (!name || !Object.hasOwn(LAZY, name)) return next();
         try {
           const built = await bundle({ entryPoints: [resolve(__dirname, LAZY[name]!)], bundle: true, format: "iife", write: false });

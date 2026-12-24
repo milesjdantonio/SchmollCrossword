@@ -351,6 +351,12 @@ svg.side .side-stem:nth-of-type(even) .sway.slow { animation: none; }
 .side-bloom .petal, .side-bloom .flower-middle { animation: none !important; }
 @keyframes big-bloom { from { transform: scale(0) rotate(-140deg); } }
 .garden-sides.instant .vine-stem, .garden-sides.instant .side-leaf, .garden-sides.instant .side-bloom { animation: none; }
+/* on a phone the side flowers come up together, as one picture: growing each part repainted the whole picture every frame */
+@media (pointer: coarse) {
+    .garden-sides:not(.instant) svg.side { transform-origin: 50% 100%; animation: side-rise .9s cubic-bezier(.3, 1.4, .5, 1) .3s backwards; }
+    .garden-sides svg.side :is(.vine-stem, .side-leaf, .side-bloom, .sway) { animation: none; }
+}
+@keyframes side-rise { from { transform: translateY(30%) scaleY(.2); opacity: 0; } }
 .garden-celebration { position: fixed; inset: 0; z-index: 50; overflow: hidden; pointer-events: none; transition: opacity 1.4s ease; }
 .garden-celebration.fade { opacity: 0; }
 .falling-petal { position: absolute; top: -20px; width: var(--size, 10px); height: calc(var(--size, 10px) * 1.4); border-radius: 60% 0 60% 0; opacity: .9; animation: petal-fall linear both; }

@@ -50,7 +50,7 @@
     const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
     const rgba = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
     const mixC = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
-    function canvas(w, h) { return typeof OffscreenCanvas === "function" ? new OffscreenCanvas(Math.max(1, w), Math.max(1, h)) : Object.assign(document.createElement("canvas"), { width: Math.max(1, w), height: Math.max(1, h) }); }
+    function canvas(w, h): any { return typeof OffscreenCanvas === "function" ? new OffscreenCanvas(Math.max(1, w), Math.max(1, h)) : Object.assign(document.createElement("canvas"), { width: Math.max(1, w), height: Math.max(1, h) }); }
 
     // ---------------------------------------------------------------------------------------------------------
     // the geography (in map units; the map is W x H)

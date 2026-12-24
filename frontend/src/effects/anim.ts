@@ -11,6 +11,7 @@
 //       inputs: { name: value }   state machine inputs to set once it's loaded
 //     returns { done, fire(name), set(name, value), stop() }; done resolves to false if it couldn't play
 // The .riv files are made in code by tools/rive (art scripts -> build.mjs), in the same style as the canvas scenes.
+// The pieces are drawn in a worker (art/lazy/rive-worker.ts) where the browser can, and on the page otherwise.
 // The runtime is the "canvas-lite" build, changed never to open WebGL: a .riv file must not use text, images or feather
 // (tools/rive turns soft lines into stacked strokes).
 export function startAnim() {
@@ -34,6 +35,33 @@ export function startAnim() {
         if (!motionP) motionP = script("vendor/motion/motion.js").then(() => (window as any).Motion).catch(err => { motionP = null; throw err; });
         return motionP;
     }
+    // The worker that draws the pieces: one, started the first time it's wanted. If it fails, the pieces are drawn on the page.
+    let worker: Worker | null = null, broken = false, lastId = 0;
+    const playing = new Map();           // id -> what to do with the worker's answer about that piece
+    const inWorker = () => !broken && !window.location.search.includes("noworker") && typeof Worker === "function" && "OffscreenCanvas" in window
+        && typeof HTMLCanvasElement !== "undefined" && "transferControlToOffscreen" in HTMLCanvasElement.prototype;
+    function breakWorker(why) {
+        if (broken) return;
+        broken = true;
+        console.warn("rive worker", why);
+        if (worker) worker.terminate();
+        worker = null;
+        for (const answer of [...playing.values()]) answer("failed");
+        playing.clear();
+    }
+    function riveWorker() {
+        if (worker) return worker;
+        const el = document.querySelector<HTMLLinkElement>('link[data-lazy="rive-worker"]');
+        worker = new Worker(el ? el.href : "js/rive-worker.js");
+        worker.onmessage = e => {
+            const m = e.data;
+            if (m.type === "failed") breakWorker(m.error);
+            else if (playing.has(m.id)) playing.get(m.id)(m.type, m.error);
+        };
+        worker.onerror = e => breakWorker(e.message || "worker error");
+        worker.postMessage({ type: "init", base: document.baseURI });
+        return worker;
+    }
     const files = new Map();             // name -> the .riv's bytes (fetched once)
     const bytes = (name: string) => {
         if (!files.has(name)) files.set(name, fetch(`rive/${name}.riv`).then(r => { if (!r.ok) throw new (Error as any)(r.status); return r.arrayBuffer(); }).catch(err => { files.delete(name); throw err; }));
@@ -51,6 +79,10 @@ export function startAnim() {
     function release(cv: HTMLCanvasElement) { cv.remove(); if (spare.length < 3) spare.push(cv); }
     let warmed = false;
     function warm(names = []) {
+        if (inWorker()) {
+            motion().catch(() => null);
+            try { riveWorker().postMessage({ type: "warm", names }); return; } catch (err) { breakWorker(err); }
+        }
         const ready = rive().then(r => (r.RuntimeLoader.awaitInstance ? r.RuntimeLoader.awaitInstance() : null).then(() => r)).catch(() => null);
         motion().catch(() => null);
         for (const n of names) bytes(n).catch(() => null);
@@ -75,9 +107,12 @@ export function startAnim() {
     function play(name: string, { rect = null, artboard = "Main", machine = "Main", ms = 3000, follow = null, inputs = {}, z = 950, fadeMs = 400, flip = false } = {}) {
         const none = { done: Promise.resolve(false), fire() {}, set() {}, stop() {} };
         if (U.motion() === "still") return none;
-        const cv = canvas();
+        let cv = canvas();
+        const dress = () => Object.assign(cv.style, { position: "fixed", pointerEvents: "none", zIndex: String(z), opacity: "0", transition: `opacity ${fadeMs}ms ease`, transform: flip ? "scaleX(-1)" : "" });
         cv.style.cssText = "";
-        Object.assign(cv.style, { position: "fixed", pointerEvents: "none", zIndex: String(z), opacity: "0", transition: `opacity ${fadeMs}ms ease`, transform: flip ? "scaleX(-1)" : "" });
+        dress();
+        // drawn in the worker: the piece's number there, 0 while it's drawn on the page
+        let far = 0;
         const place = () => {
             const r = follow ? follow.getBoundingClientRect() : null;
             const box = rect ? (typeof rect === "function" ? rect(r) : rect) : r ? { x: r.left, y: r.top, w: r.width, h: r.height } : { x: 0, y: 0, w: innerWidth, h: innerHeight };
@@ -85,9 +120,10 @@ export function startAnim() {
             // (a piece that fills most of the screen is drawn at 1x: at 1.5x it was most of a win's cost)
             const big = box.w * box.h > innerWidth * innerHeight * 0.4, d = Math.min(big ? 1 : 1.5, devicePixelRatio || 1), w = Math.round(box.w * d), h = Math.round(box.h * d);
             dpr = d;
+            if (far) { if (w !== farW || h !== farH) { farW = w; farH = h; worker.postMessage({ type: "size", id: far, w, h }); } return; }
             if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; if (inst) inst.resizeDrawingSurfaceToCanvas(d); }
         };
-        let dpr = 1;
+        let dpr = 1, farW = 0, farH = 0;
         let inst = null, stopped = false, raf = 0, lifeTimer = 0, finish, untrack = () => {};
         const done = new Promise(res => { finish = res; });
         const stop = (ok = true) => {
@@ -97,7 +133,11 @@ export function startAnim() {
             clearTimeout(lifeTimer);
             untrack();                         // stopping also removes the follow listeners; the cancelled RAF cannot do it later
             cv.style.opacity = "0";
-            setTimeout(() => { try { inst && inst.cleanup(); } catch (err) { /* already gone */ } release(cv); finish(ok); }, fadeMs);
+            setTimeout(() => {
+                if (far) { if (worker) worker.postMessage({ type: "stop", id: far }); playing.delete(far); cv.remove(); }     // (its canvas belongs to the worker for good)
+                else { try { inst && inst.cleanup(); } catch (err) { /* already gone */ } release(cv); }
+                finish(ok);
+            }, fadeMs);
         };
         place();
         document.body.appendChild(cv);
@@ -120,7 +160,8 @@ export function startAnim() {
             };
             raf = requestAnimationFrame(track);
         }
-        Promise.all([rive(), bytes(name)]).then(([R, buf]) => {
+        const shown = () => { cv.style.opacity = "1"; lifeTimer = setTimeout(() => stop(true), ms); };
+        const onPage = () => Promise.all([rive(), bytes(name)]).then(([R, buf]) => {
             if (stopped) return;
             inst = new R.Rive({
                 buffer: buf.slice(0), canvas: cv, artboard, stateMachines: machine, autoplay: true,
@@ -129,17 +170,37 @@ export function startAnim() {
                     if (stopped) return;
                     inst.resizeDrawingSurfaceToCanvas(dpr);
                     for (const [k, v] of Object.entries(inputs)) handle.set(k, v);
-                    cv.style.opacity = "1";
-                    lifeTimer = setTimeout(() => stop(true), ms);
+                    shown();
                 },
                 onLoadError: () => stop(false)
             });
         }).catch(err => { console.warn("rive", name, err && err.message); stop(false); });
+        if (inWorker()) {
+            try {
+                const w = riveWorker(), off = (cv as any).transferControlToOffscreen(), id = ++lastId;
+                farW = off.width; farH = off.height; far = id;
+                playing.set(id, (what: string, error?: string) => {
+                    if (stopped) return;
+                    if (what === "ready") shown();
+                    else if (what === "bad") { console.warn("rive", name, error); stop(false); }
+                    else {                                    // the worker is gone: a canvas the page can draw on takes this one's place
+                        const old = cv;
+                        clearTimeout(lifeTimer);
+                        far = 0;
+                        cv = canvas(); cv.style.cssText = ""; dress();
+                        old.replaceWith(cv);
+                        place();
+                        onPage();
+                    }
+                });
+                w.postMessage({ type: "play", id, canvas: off, name, artboard, machine, w: farW, h: farH, inputs }, [off]);
+            } catch (err) { breakWorker(err); if (!far) onPage(); }
+        } else onPage();
         const input = (n: string) => { try { return (inst && inst.stateMachineInputs(machine) || []).find(i => i.name === n); } catch (err) { return null; } };
         const handle = {
             done,
-            fire(n) { const i = input(n); if (i && i.fire) i.fire(); },
-            set(n: string, v) { const i = input(n); if (i) i.value = v; },
+            fire(n) { if (far) { worker.postMessage({ type: "fire", id: far, name: n }); return; } const i = input(n); if (i && i.fire) i.fire(); },
+            set(n: string, v) { if (far) { worker.postMessage({ type: "set", id: far, name: n, value: v }); return; } const i = input(n); if (i) i.value = v; },
             stop: () => stop(true)
         };
         return handle;

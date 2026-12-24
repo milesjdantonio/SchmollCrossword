@@ -458,6 +458,7 @@ const Game = (() => {
     async function warmStage() {
         if (stageWarmed || game.puzzle) return;
         stageWarmed = true;
+        await U.breathe();
         const PREFIX = 'html[data-view="game"]:not(.boss-stage):not(.in-boss)';
         const split = sel => { const out = []; let depth = 0, start = 0;
             for (let i = 0; i < sel.length; i++) { const ch = sel[i]; if (ch === "(") depth++; else if (ch === ")") depth--; else if (ch === "," && !depth) { out.push(sel.slice(start, i)); start = i + 1; } }
@@ -474,9 +475,9 @@ const Game = (() => {
         };
         let css = "";
         for (const sheet of document.styleSheets) { try { css += copy(sheet.cssRules); } catch (err) { /* not readable */ } }
+        await U.breathe();
         const sheet = new CSSStyleSheet();
         sheet.replaceSync(css + ".warm-play{position:fixed;inset:0;z-index:2147483000;opacity:.004;pointer-events:none;overflow:hidden}");
-        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
         // the stand-in: the screen's own markup, a 5x5 board mid-solve, the spotlight and both clue lists
         const view = gameViewEl.cloneNode(true);
         view.hidden = false;
@@ -510,6 +511,9 @@ const Game = (() => {
         // (it keeps the screen's ids, which its styles use; it's added at the end of the page, so anything looking one
         // up still finds the real screen first, and it's gone within a second)
         const holder = U.el("div", { class: "warm-play", "aria-hidden": "true", inert: "" }, U.el("main", {}, view));
+        await U.breathe();
+        if (game.puzzle) return;                  // (a puzzle came first: the real screen is up)
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
         document.body.append(holder);
         try {
             await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(res))));
@@ -518,6 +522,7 @@ const Game = (() => {
             holder.remove();
             document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== sheet);
         }
+        await U.breathe();
         await warmTitleCard();
         Anim.warm(Worlds.current && Worlds.current.rive ? [Worlds.current.rive] : []);     // (the win's Rive set piece, loaded ahead)
     }

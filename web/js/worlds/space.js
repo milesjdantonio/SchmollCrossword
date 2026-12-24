@@ -768,7 +768,7 @@
         if (c.skipped) return;
 
         // the black hole opens in the middle of the screen, pulling glowing debris from every square
-        const hole = { r: 0, target: Math.min(W, H) * 0.09, t: 0, phase: "grow", alive: true, dust: makeDust(110), debris: [] };
+        const hole = { r: 0, target: Math.min(W, H) * 0.09, t: 0, phase: "grow", alive: true, dust: makeDust(U.touch() ? 60 : 110), debris: [] };
         for (const cell of Game.openCells()) {
             const p = U.center(cell);
             for (let i = 0; i < 5; i++) {
@@ -840,10 +840,10 @@
         FX.ring({ x: cx, y: cy, color: "#7ffbff", r1: R, dur: 1.1, width: 28 });
         FX.ring({ x: cx, y: cy, color: "#c9a0ff", r1: R * 0.8, dur: 1.4, width: 16 });
         FX.ring({ x: cx, y: cy, color: "#ffd27a", r1: R * 0.55, dur: 1.6, width: 8 });
-        FX.burst({ x: cx, y: cy, n: 240, colors: ["#ffffff", "#7ffbff", "#b48cff", "#ffd27a"], shape: "spark", speed: [250, 1200], gravity: 0, drag: 0.8, life: [0.8, 1.9], size: [1.5, 3.2], glow: true });
+        FX.burst({ x: cx, y: cy, n: U.touch() ? 110 : 240, colors: ["#ffffff", "#7ffbff", "#b48cff", "#ffd27a"], shape: "spark", speed: [250, 1200], gravity: 0, drag: 0.8, life: [0.8, 1.9], size: [1.5, 3.2], glow: true });
         FX.burst({ x: cx, y: cy, n: 46, colors: ["#ffffff", "#ffd27a", "#7ffbff"], shape: "star", speed: [150, 650], gravity: 0, drag: 1, life: [1.2, 2.2], size: [4, 10], glow: true, spin: 3 });
         // the warp jump: stars streak out from the middle
-        const streaks = Array.from({ length: 260 }, () => ({ a: Math.random() * TAU, d: U.rand(0, 1), sp: U.rand(0.5, 1.6) }));
+        const streaks = Array.from({ length: U.touch() ? 110 : 260 }, () => ({ a: Math.random() * TAU, d: U.rand(0, 1), sp: U.rand(0.5, 1.6) }));
         let wt = 0;
         FX.add({
             fixed: true,                                        // full-screen warp streaks

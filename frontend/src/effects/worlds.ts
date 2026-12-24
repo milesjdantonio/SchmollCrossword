@@ -230,8 +230,27 @@ export function startWorlds() {
     new MutationObserver(askScene).observe(document.documentElement, { attributeFilter: ["data-view", "data-world", "class"] });
 
     // Call one of the current world's board hooks, if it has it
+    // While someone types fast on a phone the board's drawings (vines, frost, lights) wait and catch up in one go when
+    // they slow down: each letter had the whole drawing painted again. A solved board never waits.
+    let late = null, lateTimer = 0;
+    function catchUp() {
+        lateTimer = 0;
+        if (!late) return;
+        if (U.rushing()) { lateTimer = window.setTimeout(catchUp, 150); return; }
+        const args = late;
+        late = null;
+        board("update", ...args);
+    }
     function board(name, ...args) {
         const b = current && current.board;
+        if (name === "update") {
+            late = null;
+            if (b && U.rushing() && !args[0].solved && !args[0].surrendered) {
+                late = args;
+                if (!lateTimer) lateTimer = window.setTimeout(catchUp, 150);
+                return;
+            }
+        } else if (name === "attach" || name === "reset" || name === "clear") late = null;      // (another board: what was waiting is out of date)
         // (typing fast on a phone: no sparks. A board that counts something with each word, like Neon Arcade, keeps its turn)
         if (b && (name === "type" || (name === "wordDone" && !b.counts)) && U.rushing()) return;
         if (b && typeof b[name] === "function") {
