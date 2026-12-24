@@ -12,7 +12,7 @@ describe("the detail to draw at", () => {
   it("follows the mode until a row is changed", () => {
     expect(resolve({ performance: "visuals" }, 0)).toEqual({ background: 2, effects: 2, sharp: 2, glow: true, decor: true, fps: 120 });
     expect(resolve({ performance: "speed" }, 2)).toEqual({ background: 0, effects: 0, sharp: 0, glow: false, decor: false, fps: 60 });
-    expect(resolve({ performance: "auto" }, 1)).toEqual({ background: 1, effects: 1, sharp: 1, glow: false, decor: true, fps: 60 });
+    expect(resolve({ performance: "auto" }, 1)).toEqual({ background: 1, effects: 1, sharp: 1, glow: false, decor: false, fps: 60 });
     expect(resolve({ performance: "speed", detailEffects: "high", detailGlow: true }, 2)).toMatchObject({ effects: 2, glow: true, background: 0, fps: 60 });
   });
   it("is full when nothing is saved", () => expect(resolve({}, 0).effects).toBe(2));
@@ -38,6 +38,15 @@ describe("Auto", () => {
     expect(play(judge, 25, 3, 10000)).toBe(-1);
     expect(play(judge, 16, 30, 13000)).toBe(-1);
     expect(judge.frame(5000, 60000, false)).toBe(false);
+  });
+  it("judges a fight whole: a slow burst that recovers doesn't count when it's left", () => {
+    const judge = frameJudge(0);
+    for (let t = 10000; t < 20000; t += 25) judge.frame(25, t, false);
+    expect(judge.slow()).toBe(true);
+    for (let t = 20000; t < 60000; t += 10) judge.frame(10, t, false);
+    expect(judge.slow()).toBe(false);
+    judge.rest(60000);
+    expect(judge.slow()).toBe(false);
   });
   it("tries a level higher after a week, and waits longer each time it fails", () => {
     expect(startAt(null, 2, 5)).toEqual({ level: 2, at: 5, drops: 0 });

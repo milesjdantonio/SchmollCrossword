@@ -343,6 +343,7 @@ export function startApp() {
 
   // Show Frame Rate: how many frames the page really showed in the last half second
   let fpsEl: HTMLElement | null = null;
+  // (what's drawn: the page's frames, or fewer when the moving art is held to a slower rate)
   function applyFps() {
       if (!Settings.get("showFps")) { fpsEl?.remove(); fpsEl = null; return; }
       if (fpsEl) return;
@@ -352,7 +353,7 @@ export function startApp() {
       const count = (now: number) => {
           if (el !== fpsEl) return;
           n++;
-          if (now - from >= 500) { el.textContent = `${Math.round(n * 1000 / (now - from))} FPS`; from = now; n = 0; }
+          if (now - from >= 500) { el.textContent = `${Math.round(Math.min(n * 1000 / (now - from), 1000 / U.frames.step))} FPS`; from = now; n = 0; }
           requestAnimationFrame(count);
       };
       requestAnimationFrame(count);

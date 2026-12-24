@@ -79,7 +79,7 @@ describe("the Settings form", () => {
     expect(input("performance", "auto").checked).toBe(true);
     expect(input("detailEffects", "low").checked).toBe(true);
     expect(input("detailBackground", "medium").checked).toBe(true);
-    expect(input("detailDecor").checked).toBe(true);
+    expect(input("detailDecor").checked).toBe(false);
     expect(document.getElementById("perf-note")!.textContent).toBe("Up to 60 FPS");
   });
 

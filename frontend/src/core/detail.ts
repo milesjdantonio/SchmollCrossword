@@ -33,7 +33,7 @@ export function resolve(values: Record<string, unknown>, auto: Level): Detail {
     const flag = (key: string, usual: boolean) => (typeof values[key] === "boolean" ? values[key] as boolean : usual);
     return {
         background: row("detailBackground"), effects: row("detailEffects"), sharp: row("detailSharp"),
-        glow: flag("detailGlow", level === 2), decor: flag("detailDecor", level > 0),
+        glow: flag("detailGlow", level === 2), decor: flag("detailDecor", level === 2),
         fps: level === 2 ? 120 : 60,
     };
 }
@@ -66,10 +66,12 @@ export function frameJudge(startedAt: number) {
             sum += gap; n++;
             if (half) halved++;
             if (sum < WINDOW) return false;
-            seen = [...seen, n * 1000 / sum < MIN_FPS || halved > n / 2].slice(-3);
+            seen = [...seen, n * 1000 / sum < MIN_FPS || halved > n / 2].slice(-60);
             sum = n = halved = 0;
-            return seen.filter(Boolean).length >= 2;
+            return seen.slice(-3).filter(Boolean).length >= 2;
         },
+        /** was most of the time since the last rest() too slow? (a fight is judged whole, when it's left) */
+        slow: () => seen.length >= 3 && seen.filter(Boolean).length > seen.length / 2,
         /** start over (the detail changed, or a new screen is loading) */
         rest(now: number, ms = 3000) { sum = n = halved = 0; seen = []; from = Math.max(from, now + ms); },
     };

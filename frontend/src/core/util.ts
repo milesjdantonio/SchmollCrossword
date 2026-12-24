@@ -120,7 +120,7 @@ const U = (() => {
     }
 
     // How much is drawn (Settings > Performance; the rules are in detail.ts). The styles read it from classes on the page.
-    let detail: Detail = resolve({}, 2), settled: Settled = { level: 2, at: 0, drops: 0 }, tooSlow = false;
+    let detail: Detail = resolve({}, 2), settled: Settled = { level: 2, at: 0, drops: 0 };
     const judge = frameJudge(0);
     /** works the detail out again; true when it changed */
     function readDetail(values) {
@@ -137,12 +137,11 @@ const U = (() => {
         settled = startAt(store.get("autoDetail", null), guess(nav.hardwareConcurrency, nav.deviceMemory), Date.now());
         store.set("autoDetail", settled);
         readDetail(Settings.all());
-        addEventListener("hashchange", () => { judge.rest(performance.now()); setTimeout(easeOff, 0); });
+        addEventListener("hashchange", () => { const slow = judge.slow(); judge.rest(performance.now()); if (slow) setTimeout(easeOff, 300); });
     }
     // Auto goes a level down. Never in the middle of a fight, a win or a scene: the backgrounds are built again
     function easeOff() {
-        if (!tooSlow || document.documentElement.matches(".in-boss, .screened") || document.querySelector("#board.solved")) return;
-        tooSlow = false;
+        if (document.documentElement.matches(".in-boss, .screened") || document.querySelector("#board.solved")) return;
         if (!settled.level || Settings.get("performance") !== "auto") return;
         settled = { level: settled.level - 1 as Level, at: Date.now(), drops: settled.drops + 1 };
         store.set("autoDetail", settled);
@@ -515,7 +514,7 @@ const U = (() => {
         if (!chained || gap > 400) return;
         gaps.push(gap);
         if (gaps.length >= 24) { gaps.sort((a, b) => a - b); refresh = Math.max(1000 / 250, Math.min(SIXTY, gaps[4])); gaps.length = 0; }
-        if (Settings.get("performance") === "auto" && settled.level && judge.frame(gap, now, level === 2)) { tooSlow = true; easeOff(); }
+        if (Settings.get("performance") === "auto" && settled.level && judge.frame(gap, now, level === 2)) easeOff();
         lag = lag * 0.98 + (gap > Math.max(fullStep(), LEVELS[level]) * 1.5 ? 0.02 : 0);
         // (only when more than half the frames are missed, for a while: until then full rate still shows more of them than
         // the next step down would, and a scene's first moments are always uneven)

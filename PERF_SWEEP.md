@@ -258,16 +258,21 @@ goes a level down after two of three 3-second windows under 50 fps (never in a f
 
 Page frames a second, processor slowed to half, 1366x768, one run each, OneDrive busy (art is drawn at 60 at most in Performance):
 
-| | Visuals | Performance |
-|---|---|---|
-| Typing, Garden boss | 27 | 99 |
-| Typing, Volcano boss | 14 | 85 |
-| Garden win | 36 | 84 |
-| Volcano win | 57 | 101 |
-| Candy Hills arrival | 97 | 102 |
-| Celestial Rift arrival | 86 | 95 |
-| No graphics chip (full processor speed): idle Volcano fight | 42 | 59 |
-| No graphics chip (full processor speed): Garden win | 31 | 26 |
+| | Visuals | Medium | Performance | Performance: gaps over 24 ms / over 40 ms / worst |
+|---|---|---|---|---|
+| Typing, Garden boss | 27 | 98 | 99 | 16 / 6 / 250 ms |
+| Typing, Volcano boss | 14 | 89 | 85 | 46 / 17 / 108 ms |
+| Garden win | 36 | 98 | 84 | 17 / 7 / 292 ms |
+| Volcano win | 57 | - | 101 | 15 / 4 / 150 ms |
+| Candy Hills arrival | 97 | - | 102 | 11 / 8 / 300 ms |
+| Celestial Rift arrival | 86 | - | 95 | 44 / 6 / 617 ms |
+| No graphics chip (full processor speed): idle Volcano fight | 42 | - | 59 | 6 / 0 / 33 ms |
+| No graphics chip (full processor speed): Garden win | 31 | - | 24-26 | 153 / 36 / 83 ms |
+
+Averages are above 60, but late frames remain: this isn't a constant 60. Medium has Moving Decorations off: with them on, typing was
+10-23, because the per-key shortcuts (`U.light()`) are off then. Stopping the solved board's drawings didn't help a win without a chip.
+Auto on this laptop: still at full detail after 24 s of nonstop typing in the Volcano and Acorn Woods fights and after the Garden and Volcano wins.
+A fight is judged whole when it's left (`judge.slow()`), so one slow burst doesn't lower the detail.
 
 What made typing cheap at low detail: the clue list scrolls after a pause, the race bar jumps instead of sliding (its width
 laid the page out every frame), small loops stop, and the arena has no debris. Scenes still have a 0.3-0.6 s hitch while they start.
