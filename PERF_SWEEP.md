@@ -89,6 +89,42 @@ Corrections to the notes above:
 - Clearing the board between test rounds makes every square shake, which made typing figures too high in all builds until the 23rd.
 - Builds made inside the project folder set OneDrive syncing and skew measurements: build in a copy outside it.
 
+## Third pass (2026-12-23): what was still slow
+
+Commit `79c00362` against `a6c5838f` (what was on GitHub), on the simulated phone, with OneDrive syncing throughout.
+
+| Phone, frames lost | Before | After |
+|---|---|---|
+| Win: Garden | 51-55% | 7-11% |
+| Win: Volcano | 49-58% | 7-12% |
+| Win: Library | 18-32% | 2% |
+| Win: Candy | 24-30% | 4-5% |
+| Win: Ocean | 23-28% | 4% |
+| Win: Arcade | 16-20% | 4% |
+| Win: Acorn Woods | 16-27% | 8-12% |
+| Win: Deep Space | 16-25% | 10-13% |
+| Win: Snow | 8-10% | 3-4% |
+| Win: Notebook, Robot, Rift | 1-9% | 0-5% |
+| Fight typing: Acorn Woods | 62-64% | 28-36% |
+| Fight typing: Garden | 29-42% | 16-28% |
+| Fight typing: Robot | 21-44% | 20-43% (no clear change) |
+| Fight typing: Snow | 18-27% | 17-34% (level or slightly worse) |
+| Fight typing: Notebook | 13-23% | 11-20% (no clear change) |
+
+Wins and fights: two runs a build; Snow and Robot fights: at least five.
+
+- **Rive win pieces are drawn in a worker** (`frontend/src/art/lazy/rive-worker.ts`, `effects/anim.ts`), with the page as the
+  fallback (`?noworker` forces it). The 4x slowdown probably doesn't reach workers, so a real phone may gain less.
+- **Board drawings wait while typing fast** on a touch screen and catch up afterwards (`late`/`catchUp` in `effects/worlds.ts`).
+- Garden's side flowers rise as one picture on touch; Garden's and Space's wins have fewer petals, sparks and streaks there.
+- **Warm-ups go in steps** (`U.breathe()`): Home's longest freeze on a return visit on the phone went from about 1.1 s to 0.27 s.
+- Corrections: the phone Archive (4-11%) and desktop Settings scrolling (0%) aren't slow once the page has settled. The earlier
+  figures caught the page still loading.
+- For fight typing use a test that waits for the board to settle after clearing it; the `bossab` test above overstated Garden.
+
+Still dropping frames: typing nonstop on a phone (about 10-45%); the first-ever visit (about a second's freeze); on a desktop, the
+Banners tab (22-27%) and the first mouse move over Home in a new browser. Not checked: a real phone, sound, desktop wins' frame rate.
+
 ## Leaks
 
 A five-minute boss fight (Thunderhead): page elements, canvases, timers, listeners and memory stayed level.
