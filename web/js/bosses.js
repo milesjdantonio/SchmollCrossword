@@ -346,10 +346,11 @@ const Bosses = (() => {
     const GLITCH = ["..X........X..", "...X......X...", "...XXXXXXXX...", "..XXBXXXXBXX..", ".XXEEXXXXEEXX.", ".XXEPXXXXPEXX.", "XXXXXXXXXXXXXX",
         "XX.XTMTMTMX.XX", "X..XXXXXXXX..X", "X...XX..XX...X", "...XX....XX...", "..XX......XX.."];
     const GLITCH_C = { X: "#ff2bd6", B: "#5a0f52", E: "#ffffff", P: "#1a0638", T: "#ffffff", M: "#1a0638" };
+    // (one shape for each colour: hundreds of squares are slow to paint again on every frame of a cutscene)
     function pixels(colors, dx = 0, extra = "") {
-        let s = "";
-        GLITCH.forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== ".") s += `<rect x="${15 + c * 15 + dx}" y="${30 + r * 15}" width="15" height="15" fill="${colors[ch] || colors.X}"${extra}/>`; }));
-        return s;
+        const by = new Map();
+        GLITCH.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === ".") return; const fill = colors[ch] || colors.X; by.set(fill, (by.get(fill) || "") + `M${15 + c * 15 + dx} ${30 + r * 15}h15v15h-15z`); }));
+        return [...by].map(([fill, d]) => `<path d="${d}" fill="${fill}"${extra}/>`).join("");
     }
     B.arcade = { name: "Glitch", color: "#ff2bd6", taunt: "ERR0R: y0ur w0rds are c0rrupted!", arena: ["#3a0d6b", "#0b0218"], fx: "pixels",
         art: u => `<defs><pattern id="${u("sl")}" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity=".22"/></pattern>

@@ -2215,7 +2215,7 @@ const Travel = (() => {
             kicker: w && w.secret ? "Secret World" : `World ${index + 1} of ${total}`, title: w ? w.name : to });
     }
     // The glows in a boss's picture are live blurs, worked out again on every frame when the whole picture moves. In a scene
-    // they're drawn as wide faint outlines instead. (A glow round many small pieces, like Glitch's, stays a blur.)
+    // they're drawn as wide faint outlines instead. (A glow round many small pieces stays a blur.)
     function outlineGlows(svg) {
         svg.querySelectorAll('[filter^="url(#bz"]').forEach(n => {
             const shapes = n.matches("g") ? [...n.querySelectorAll("path, circle, ellipse, rect")] : [n];
@@ -2227,7 +2227,7 @@ const Travel = (() => {
                     const halo = shape.cloneNode(false);
                     for (const a of ["class", "style", "data-k", "id", "filter"]) halo.removeAttribute(a);
                     for (const [a, v] of [["fill", "none"], ["stroke", paint.startsWith("url") ? "#fff" : paint], ["stroke-width", own + wide], ["stroke-linejoin", "round"], ["opacity", 0.13]]) halo.setAttribute(a, String(v));
-                    shape.before(halo);
+                    if (shape !== n && shape.parentNode === n) n.insertBefore(halo, shapes[0]); else shape.before(halo);     // (a group's glow lies under all of it)
                 }
             }
         });
@@ -2316,7 +2316,8 @@ const Travel = (() => {
             const track = Sound.cue(scene.cue, { v: 0.6 }); c.cleanup(() => track.stop(0.5));
         }
         else c.later(() => [60, 64, 67, 72].forEach((n, i) => Sound.tone({ t: i * 0.13, f: Sound.midi(n + pitch), type: "sine", d: 0.9, v: 0.05 })), (scene.T - 2.2) * 1000);
-        const T = scene.T, t0 = performance.now();
+        const T = scene.T;
+        let t0 = performance.now();
         // the atmosphere's layers: each moves with the camera at its own rate, and the motes drift on their own paths
         const layers = [...el.querySelectorAll("[data-par]")].map(n => ({ n, p: Number(n.dataset.par) }));
         const drift = [...el.querySelectorAll("[data-amb]")].map(n => { const [x, y, vx, vy, ph] = n.dataset.amb.split(" ").map(Number); return { n, x, y, vx, vy, ph }; });
@@ -2384,7 +2385,9 @@ const Travel = (() => {
             const tick = now => {
                 if (c.skipped || !el.isConnected) return done();
                 if (!pace(now)) { requestAnimationFrame(tick); return; }
-                const t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000);
+                // (a pause while the first pictures are made ready doesn't skip the start of the scene; one with a soundtrack keeps to it)
+                if (!scene.cue && now - last > 100 && now - t0 < 1500) t0 += now - last - 34;
+                const t = Math.max(0, now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000);
                 last = now;
                 try { scene.frame(Math.min(t, T), s); } catch (err) { console.error("travel", err); return done(); }
                 ambient(t);
