@@ -5,6 +5,8 @@
 .tv-back { position: absolute; inset: 0; overflow: hidden; }
 .tv-back canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform; }
 .tv-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* every part that moves is a layer of its own, so moving it doesn't paint the whole picture again (a phone hasn't the memory) */
+@media (hover: hover) and (pointer: fine) { .layers .tv-svg [data-k]:not([data-k="cam"]) { will-change: transform; } }
 .tv-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .tv-card { position: absolute; left: 50%; top: 14%; transform: translate(-50%, 14px) scale(.96); display: flex; flex-direction: column; align-items: center; gap: 2px;
     padding: 14px 30px 16px; border-radius: 20px; background: rgba(20, 16, 36, .62); color: #fff; backdrop-filter: blur(6px);

@@ -76,7 +76,7 @@ html[data-cw="overdrive"] .rw-pct { font-size: .9rem; }
 
 .rw-eye { flex: 0 0 auto; width: 104px; height: 62px; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 0 calc(6px + var(--v) * 14px) rgba(var(--cw-glow), .9)); }
 .rw-tear { width: 100%; height: 100%; overflow: visible; transform: scale(calc(.82 + var(--v) * .22)); transition: transform .6s ease; }
-.rw-tear-glow { fill: none; stroke: var(--cw-edge-glow); stroke-width: 7; stroke-linejoin: round; filter: blur(3px); animation: rw-tear-pulse 2.4s steps(10) infinite; }
+.rw-tear-glow { fill: none; stroke: var(--cw-edge-glow); stroke-width: 7; stroke-linejoin: round; filter: blur(3px); animation: rw-tear-pulse 2.4s var(--smooth, steps(10)) infinite; }
 .rw-tear-edge { fill: none; stroke: var(--cw-edge); stroke-width: 2.2; stroke-linejoin: round; }
 .rw-angel * { animation: none !important; }
 .rw-shut { fill: var(--cw-shut); opacity: 0; transition: opacity .25s; }

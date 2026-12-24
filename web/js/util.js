@@ -459,12 +459,14 @@ const U = (() => {
     // a ragged 90, and leaves it time for the keys being typed.
     const TOP = 120, SIXTY = 1000 / 60;
     let refresh = SIXTY;                       // ms between the screen's frames, as measured (60 a second at the least)
-    let level = 0, lag = 0, slowUntil = 0, patience = 5000, seenAt = 0, span = 0;
+    let level = 0, lag = 0, slowUntil = 0, patience = 3000, seenAt = 0, span = 0;
     const gaps = [];
     const LEVELS = [0, SIXTY, 1000 / 30];
     const fullStep = () => refresh * Math.ceil(1000 / TOP * 0.7 / refresh);
     // ms between two drawings of something drawn at full rate, for now
-    const frameStep = () => Math.max(fullStep(), LEVELS[level]);
+    // (a full-screen scene has the page to itself, so it isn't held to 60: every frame it can draw is worth showing)
+    let alone = false;
+    const frameStep = () => Math.max(fullStep(), alone && level === 1 ? 0 : LEVELS[level]);
     // Told about each frame in an unbroken run of them (chained: the one before was asked for too)
     function sawFrame(now, chained = true) {
         const gap = now - seenAt;
@@ -474,10 +476,12 @@ const U = (() => {
         if (!chained || gap > 400) return;
         gaps.push(gap);
         if (gaps.length >= 24) { gaps.sort((a, b) => a - b); refresh = Math.max(1000 / 250, Math.min(SIXTY, gaps[4])); gaps.length = 0; }
-        lag = lag * 0.94 + (gap > Math.max(refresh, LEVELS[level]) * 1.5 ? 0.06 : 0);
-        if (lag > 0.35 && level < 2) {
+        lag = lag * 0.98 + (gap > Math.max(refresh, LEVELS[level]) * 1.5 ? 0.02 : 0);
+        // (only when more than half the frames are missed, for a while: until then full rate still shows more of them than
+        // the next step down would, and a scene's first moments are always uneven)
+        if (lag > 0.55 && level < 2) {
             // (a device that fails again soon after trying is left alone for longer each time)
-            patience = now - slowUntil < 3000 ? Math.min(60000, patience * 2) : 5000;
+            patience = now - slowUntil < 3000 ? Math.min(60000, patience * 2) : 3000;
             level = refresh > 14 ? 2 : level + 1;                  // (on a 60 Hz screen the step down from full is 30)
             slowUntil = now + patience;
             lag = 0;
@@ -536,7 +540,11 @@ const U = (() => {
                 for (const s of screens) if (performance.now() >= s.at && s.el.classList.contains("in") && !s.el.classList.contains("out")) on = s.el;
             }
             if (on === cover) return;
+            // (the page isn't drawn at all meanwhile, .screened in app.css; it keeps its size, so nothing scrolls)
+            const app = document.getElementById("app");
+            if (on && !cover && app) app.style.containIntrinsicSize = `${app.offsetWidth}px ${app.offsetHeight}px`;
             cover = on;
+            alone = !!on;
             document.documentElement.classList.toggle("screened", !!on);
         };
         const behind = task => !!cover && task.priority > 0 && task.label !== "puppets";

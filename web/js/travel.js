@@ -364,7 +364,7 @@ const Travel = (() => {
     // a gumdrop
     const gumdrop = (x, y, s, c) => `<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><path d="M-40 0 Q-40 -64 0 -68 Q40 -64 40 0Z" fill="${c}" ${st(5)}/><circle cx="-14" cy="-42" r="8" fill="#fff" opacity=".5"/>${[[-22, -16], [-6, -30], [12, -14], [22, -38], [0, -52]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2.6" fill="#fff" opacity=".75"/>`).join("")}</g>`;
     S.candy = {
-        T: 7.6,
+        layers: true, T: 7.6,
         build: (D, R) => {
             const TRACK = 770;
             D.raw(`<pattern id="tvc-cane" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="26" height="26" fill="#fff"/><rect width="12" height="26" fill="#e5484d"/></pattern>`);
@@ -2234,6 +2234,8 @@ const Travel = (() => {
         const cv = el.querySelector("canvas"), card = el.querySelector(".tv-card"), cap = el.querySelector(".tv-cap");
         const k = {};
         el.querySelectorAll("[data-k]").forEach(n => { if (n.dataset.k) k[n.dataset.k] = n; });
+        // (travel.css: each moving part a layer of its own. It helps a scene of a few wide pieces, and slows the others)
+        el.classList.toggle("layers", !!scene.layers);
         const fx = particles(cv);
         const backdrop = scene.backdrop ? scene.backdrop(el.querySelector(".tv-back")) : null;
         const seen = new Set(), stillMode = U.motion() === "still";

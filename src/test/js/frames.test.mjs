@@ -10,7 +10,7 @@ const start = source.indexOf("    // ---- how often things are drawn ----");
 const end = source.indexOf("\n\n    return { pacer, frames,", start);
 assert.ok(start >= 0 && end > start, "shared frame scheduler is present");
 
-function boot() {
+function boot(extra = {}) {
     let id = 0, clock = 0;
     const pending = new Map();
     const measurements = [];
@@ -22,7 +22,8 @@ function boot() {
         cancelAnimationFrame(key) { pending.delete(key); },
         performance: { now: () => clock },
         window: { Perf: { measure: (who, ms) => measurements.push({ who, ms }) } },
-        console
+        console,
+        ...extra
     };
     vm.runInNewContext(source.slice(start, end) + "\nglobalThis.scheduler = frames; globalThis.kit = { chance, beat, ease60, inFrames, pacer };", context);
     return {
@@ -150,8 +151,11 @@ test("a device that keeps missing frames gets an even 60, then full rate again o
     let runs = 0;
     h.scheduler.add(() => { runs++; return true; }, 120, 0);
     let at = play(h, 120, 1);
-    // every third frame takes twice as long
-    for (let i = 0; i < 120; i++) { at += i % 2 ? 1000 / 60 : 1000 / 120; h.step(at); }
+    // a few late frames don't count
+    for (let i = 0; i < 120; i++) { at += i % 3 ? 1000 / 120 : 1000 / 60; h.step(at); }
+    assert.ok(h.scheduler.step < 9, "still at full rate");
+    // three in four take twice as long
+    for (let i = 0; i < 160; i++) { at += i % 4 ? 1000 / 60 : 1000 / 120; h.step(at); }
     assert.ok(h.scheduler.step > 16 && h.scheduler.step < 17, "stepped down to 60, is " + h.scheduler.step);
     runs = 0;
     at = play(h, 120, 1, at);
@@ -174,4 +178,32 @@ test("things that happen by chance on each frame happen as often in a second at 
     assert.ok(Math.abs(a.n - 30) < 5 && Math.abs(b.n - 30) < 5, `${a.n} and ${b.n} a second`);
     assert.ok(Math.abs(a.turned - b.turned) < 1);
     assert.ok(Math.abs(Math.log(a.left) - Math.log(b.left)) < 0.6);
+});
+
+test("what's behind a full-screen scene waits until it goes, and starts again", () => {
+    const classes = new Set(), polls = [];
+    const root = { classList: { toggle: (c, on) => { if (on) classes.add(c); else classes.delete(c); } } };
+    const h = boot({ document: { documentElement: root, getElementById: () => null }, setInterval: fn => polls.push(fn), clearInterval: () => { polls.length = 0; } });
+    const scene = { isConnected: true, classList: { contains: c => c === "in" && scene.shown } , shown: true };
+    let page = 0, front = 0;
+    h.scheduler.add(() => { page++; return true; }, 120, 2, "worlds");
+    h.scheduler.add(() => { front++; return true; }, 120, 0, "effects");
+    h.scheduler.screen(scene);
+    let at = 0;
+    const run = seconds => { for (const end = at + seconds * 1000; at < end;) { at += 1000 / 60; h.step(at); for (const poll of [...polls]) poll(); } };
+    run(0.5);
+    assert.ok(page > 25, "it moves while the scene fades in");
+    run(1); page = front = 0; run(1);
+    assert.equal(page, 0);
+    assert.ok(front > 55 && classes.has("screened"));
+    // the scene is never held to 60 while it has the page to itself: only a device missing most of those too gets 30
+    h.scheduler.screen(scene);
+    const late = n => { for (let i = 0; i < n; i++) { at += i % 4 ? 1000 / 60 : 1000 / 120; h.step(at); for (const poll of [...polls]) poll(); } };
+    for (let i = 0; i < 240; i++) { at += 1000 / 120; h.step(at); }
+    late(160);
+    assert.ok(h.scheduler.step < 9, "full rate, is " + h.scheduler.step);
+    scene.shown = false; run(0.3); page = 0; run(1);
+    assert.ok(page > 55 && !classes.has("screened"));
+    scene.isConnected = false; run(0.1);
+    assert.equal(polls.length, 0, "it stops watching");
 });

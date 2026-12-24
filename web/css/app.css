@@ -870,6 +870,11 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
    The results screen
    --------------------------------------------------------------------------------------------- */
 #overlay { position: fixed; inset: 0; z-index: 800; pointer-events: none; }
+/* Glows that repaint what they're on run in coarse steps on touch screens (steps(n) where they're used) and on every
+   frame with a mouse. The arcade's and the glitches' steps are their look, and stay. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { :root { --smooth: linear; } }
+/* a full-screen scene covers the page (U.frames.screen): the browser leaves out what can't be seen */
+.screened #app { content-visibility: hidden; }
 /* dialogs and cinematics catch clicks; :where() keeps this rule weak, so anything that says pointer-events: none
    (ability banners, sparkles, a word's fish or score pop) lets clicks through to the board. With "#overlay > *" those
    swallowed clicks for a second or two: clicking a square or a clue sometimes did nothing. */
