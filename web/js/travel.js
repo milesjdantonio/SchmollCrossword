@@ -364,13 +364,13 @@ const Travel = (() => {
     // a gumdrop
     const gumdrop = (x, y, s, c) => `<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><path d="M-40 0 Q-40 -64 0 -68 Q40 -64 40 0Z" fill="${c}" ${st(5)}/><circle cx="-14" cy="-42" r="8" fill="#fff" opacity=".5"/>${[[-22, -16], [-6, -30], [12, -14], [22, -38], [0, -52]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2.6" fill="#fff" opacity=".75"/>`).join("")}</g>`;
     S.candy = {
-        layers: true, T: 7.6,
+        sky: 100, T: 7.6,
         build: (D, R) => {
             const TRACK = 770;
             D.raw(`<pattern id="tvc-cane" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="26" height="26" fill="#fff"/><rect width="12" height="26" fill="#e5484d"/></pattern>`);
             const cane = "url(#tvc-cane)";
             // the skies: an autumn afternoon, and Candy Hills' pink one fading in over it
-            let b = `<rect x="-100" y="-100" width="${W + 200}" height="${H + 200}" fill="${D.lin("skyA", [[0, "#ffb36b"], [1, "#ffe6bf"]])}"/>` + glow(D, "sunA", 1180, 230, 360, "#fff0c0", 0.9) + `<circle cx="1180" cy="230" r="78" fill="#ffe9a8"/>`;
+            let b = `<g data-k="skyA"><rect x="-100" y="-100" width="${W + 200}" height="${H + 200}" fill="${D.lin("skyA", [[0, "#ffb36b"], [1, "#ffe6bf"]])}"/>` + glow(D, "sunA", 1180, 230, 360, "#fff0c0", 0.9) + `<circle cx="1180" cy="230" r="78" fill="#ffe9a8"/></g>`;
             b += `<g data-k="skyB" opacity="0"><rect x="-100" y="-100" width="${W + 200}" height="${H + 200}" fill="${D.lin("skyB", [[0, "#ffb3dc"], [1, "#fff0d1"]])}"/>` + glow(D, "sunB", 1180, 210, 330, "#fffaf2", 0.95) +
                 `<circle cx="1180" cy="210" r="74" fill="#fff6e8" ${st(5)}/><circle cx="1160" cy="195" r="20" fill="#fff" opacity=".7"/>` +
                 `<g data-k="cotton">${[[220, 150, 1], [760, 100, 0.75], [1420, 170, 1.05], [1900, 120, 0.8]].map(([x, y, sc]) => cloud(x, y, sc, "#ffe0f0", "#ffc2e0")).join("")}</g></g>`;
@@ -474,7 +474,7 @@ const Travel = (() => {
             s.set("farA", `translate(${f(-sc * 0.2)} 0)`); s.set("farB", `translate(${f(-sc * 0.2)} 0)`);
             s.set("midA", `translate(${f(-sc * 0.5)} 0)`); s.set("midB", `translate(${f(-sc * 0.5)} 0)`);
             const cand = seg(sc, 1350, 2050);                       // how far into Candy Hills (the swap happens while the train is in the log)
-            s.setStyle("skyB", "opacity", cand); s.setStyle("farB", "opacity", cand); s.setStyle("midB", "opacity", cand);
+            s.setStyle("skyA", "opacity", cand < 1 ? 1 : 0); s.setStyle("skyB", "opacity", cand); s.setStyle("farB", "opacity", cand); s.setStyle("midB", "opacity", cand);
             s.setStyle("farA", "opacity", 1 - cand); s.setStyle("midA", "opacity", 1 - cand);
             s.set("cotton", `translate(${f(t * 16)} 0)`);
             s.set("flow", `translate(${f(-(t * 70) % 100)} 0)`);
@@ -638,13 +638,13 @@ const Travel = (() => {
     //      embankment and the lights of the city, the snow turns to rain, the floe slides under a lamp-lit stone bridge
     //      past neon reflections and bumps a wooden dock; the hero jumps off with a splash and opens the umbrella ----
     S.rain = {
-        T: 7.8,
+        sky: 100, T: 7.8,
         build: (D, R) => {
             const WATER = 800;
             // the skies: a snowy night with stars and the moon, then the city's low, rainy, lamp-lit clouds
-            let b = `<rect x="-100" y="-100" width="${W + 200}" height="${H + 200}" fill="${D.lin("skyA", [[0, "#1d2b5c"], [1, "#7d8fc9"]])}"/>`;
+            let b = `<g data-k="skyA"><rect x="-100" y="-100" width="${W + 200}" height="${H + 200}" fill="${D.lin("skyA", [[0, "#1d2b5c"], [1, "#7d8fc9"]])}"/>`;
             for (let i = 0; i < 60; i++) b += `<circle cx="${f(R() * W)}" cy="${f(R() * 380)}" r="${f(1 + R() * 2)}" fill="#fff" opacity="${f(0.4 + R() * 0.6)}"/>`;
-            b += `<circle cx="1250" cy="150" r="50" fill="#f4f6ff" ${st(4)}/><circle cx="1234" cy="140" r="9" fill="#d6dcef"/>` + glow(D, "moon", 1250, 150, 160, "#dfe8ff", 0.45);
+            b += `<circle cx="1250" cy="150" r="50" fill="#f4f6ff" ${st(4)}/><circle cx="1234" cy="140" r="9" fill="#d6dcef"/>` + glow(D, "moon", 1250, 150, 160, "#dfe8ff", 0.45) + "</g>";
             b += `<g data-k="skyB" opacity="0"><rect x="-100" y="-100" width="${W + 200}" height="${H + 200}" fill="${D.lin("skyB", [[0, "#1c2236"], [0.6, "#3b4560"], [1, "#6a5a6e"]])}"/>` + glow(D, "cityglow", 800, 700, 760, "#ff9a5a", 0.3) +
                 `<g data-k="clouds">${Array.from({ length: 6 }, (_, i) => cloud(i * 330 - 60, 90 + (i % 2) * 50, 1.3, "#4a5470", "#3a4258")).join("")}</g></g>`;
             b += `<path data-k="bolt" d="M1180 -20 L1140 120 L1180 120 L1120 300 L1200 150 L1160 150 L1210 -20Z" fill="#fff8c0" stroke="#fff" stroke-width="4" opacity="0"/>`;
@@ -702,7 +702,7 @@ const Travel = (() => {
             s.set("farA", `translate(${f(-sc * 0.2)} 0)`); s.set("farB", `translate(${f(-sc * 0.2)} 0)`);
             s.set("midA", `translate(${f(-sc * 0.5)} 0)`); s.set("midB", `translate(${f(-sc * 0.5)} 0)`);
             const city = seg(sc, 700, 1700);                              // from snow to the city
-            s.setStyle("skyB", "opacity", city); s.setStyle("farB", "opacity", city); s.setStyle("midB", "opacity", city);
+            s.setStyle("skyA", "opacity", city < 1 ? 1 : 0); s.setStyle("skyB", "opacity", city); s.setStyle("farB", "opacity", city); s.setStyle("midB", "opacity", city);
             s.setStyle("farA", "opacity", 1 - city); s.setStyle("midA", "opacity", 1 - city);
             s.set("clouds", `translate(${f(-t * 18)} 0)`);
             s.set("sheen", `translate(${f(Math.sin(t * 1.5) * 20)} 0)`);
@@ -1357,11 +1357,12 @@ const Travel = (() => {
 
     //   11.6-     the hero leaps after it, the camera dives through the tear, and it floats down onto a ruin in the rift
     S.rift = {
-        T: 16.8,
+        sky: 400, T: 16.8,
         cue: "scene/reveal-rift",
         build: (D, R) => {
             const G = S.rift.geo = { ps: [], rocks: [], runes: [], cracks: [], chains: [], barV: [], bandV: [] };
-            D.raw(`<filter id="tv-rift-glw" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`);
+            // soft light round a line: wide faint outlines under it (a live blur on every one cost more than all the rest)
+            const soft = (shape, c, w, a = Math.min(0.17, w * 0.026)) => [22, 14, 7].map(x => `<${shape} fill="none" stroke="${c}" stroke-width="${w + x}" stroke-linecap="round" stroke-linejoin="round" opacity="${a.toFixed(3)}"/>`).join("");
             D.raw(`<clipPath id="tv-rift-hole"><circle r="116"/></clipPath>`);
             // ---- the Void's space: nebulae, twinkling stars (pulled in as it collapses), far galaxies
             let sp = `<rect x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="${D.lin("vsp", [[0, "#02010a"], [1, "#140838"]])}"/>`;
@@ -1395,12 +1396,12 @@ const Travel = (() => {
                 frontD += `<path d="${arcF}" fill="none" stroke="${c}" stroke-width="${w + 2}" opacity="${f(0.92 - i * 0.06)}"/><path data-k="dkf${i}" d="${arcF}" fill="none" stroke="${shade(c, 0.55)}" stroke-width="${f(w * 0.5)}" stroke-dasharray="${dash}" opacity=".9"/>`;
             });
             const jet = D.lin("jet", [[0, "#e6d4ff", 0], [0.6, "#c49bff", 0.5], [1, "#ffffff", 0.95]]), jet2 = D.lin("jet2", [[0, "#ffffff", 0.95], [0.4, "#c49bff", 0.5], [1, "#e6d4ff", 0]]);
-            const bh = glow(D, "bhg", 0, 0, 640, "#7a3cff", 0.5) + `<g data-k="bhHot" opacity="0">${glow(D, "bhhot", 0, 0, 520, "#fff3c4", 0.75)}</g>` +
+            const bh = glow(D, "bhg", 0, 0, 640, "#7a3cff", 0.5) + `<g data-k="bhHot" style="visibility:hidden">${glow(D, "bhhot", 0, 0, 520, "#fff3c4", 0.75)}</g>` +
                 `<g data-k="jets" opacity=".75"><path d="M-34 -110 L0 -760 L34 -110Z" fill="${jet}" opacity=".35"/><path d="M-10 -110 L0 -760 L10 -110Z" fill="${jet}"/><path d="M-34 110 L0 760 L34 110Z" fill="${jet2}" opacity=".35"/><path d="M-10 110 L0 760 L10 110Z" fill="${jet2}"/></g>` +
                 backD +
                 `<ellipse rx="170" ry="150" fill="none" stroke="${D.lin("lens", [[0, "#fff3c4", 0.95], [0.5, "#ff9a6b", 0.2], [1, "#c46bff", 0.55]])}" stroke-width="18"/><ellipse rx="150" ry="135" fill="none" stroke="#fff6d8" stroke-width="3" opacity=".55"/>` +
                 `<circle r="120" fill="#000"/><g data-k="vface" clip-path="url(#tv-rift-hole)" opacity=".5"><g transform="scale(.78) translate(-120 -120)">${typeof Bosses !== "undefined" ? Bosses.inner("space") : ""}</g></g>` +
-                `<circle r="118" fill="none" stroke="#000" stroke-width="10" opacity=".7"/><circle data-k="photon" r="123" fill="none" stroke="#fff3c4" stroke-width="3.5" filter="url(#tv-rift-glw)"/>` + frontD;
+                `<circle r="118" fill="none" stroke="#000" stroke-width="10" opacity=".7"/>${soft(`circle r="123"`, "#fff3c4", 5)}<circle data-k="photon" r="123" fill="none" stroke="#fff3c4" stroke-width="3.5"/>` + frontD;
             const pin = `<g data-k="pin" opacity="0" transform="translate(800 450)">${glow(D, "ping", 0, 0, 110, "#ffffff", 1)}<circle r="5" fill="#fff"/></g>`;
             // ---- the explosion: a nebula that stays behind the prison, the nova, rays, shock rings
             let neb = "";
@@ -1410,8 +1411,8 @@ const Travel = (() => {
             for (let i = 0; i < 26; i++) neb += sparkle(Math.round((R() - 0.5) * 900), Math.round((R() - 0.5) * 560), 0.25 + R() * 0.45, i % 3 ? "#fff6d8" : "#e6d4ff");
             let rays = "";
             for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283 + R() * 0.1, h = 0.02 + R() * 0.04, L = 700 + R() * 600; rays += `<path d="M0 0 L${f(Math.cos(a - h) * L)} ${f(Math.sin(a - h) * L)} L${f(Math.cos(a + h) * L)} ${f(Math.sin(a + h) * L)}Z" fill="#fff6d8" opacity="${f(0.2 + R() * 0.4)}"/>`; }
-            const boom = `<g transform="translate(800 450)"><g data-k="neb" opacity="0">${neb}</g><g data-k="rays" opacity="0">${rays}</g>` +
-                `<g data-k="nova" opacity="0"><circle r="300" fill="${D.rad("nova", [[0, "#ffffff", 1], [0.25, "#fff3c4", 0.95], [0.5, "#ffb86b", 0.6], [0.75, "#c46bff", 0.3], [1, "#7a3cff", 0]])}"/></g>` +
+            const boom = `<g transform="translate(800 450)"><g data-k="neb" style="visibility:hidden">${neb}</g><g data-k="rays" style="visibility:hidden">${rays}</g>` +
+                `<g data-k="nova" style="visibility:hidden"><circle r="300" fill="${D.rad("nova", [[0, "#ffffff", 1], [0.25, "#fff3c4", 0.95], [0.5, "#ffb86b", 0.6], [0.75, "#c46bff", 0.3], [1, "#7a3cff", 0]])}"/></g>` +
                 ["#ffffff", "#ffe7a3", "#c49bff"].map((c, i) => `<circle data-k="sw${i}" r="10" fill="none" stroke="${c}" stroke-width="20" opacity="0"/>`).join("") +
                 `<ellipse data-k="swd" rx="10" ry="2" fill="none" stroke="#ffe7a3" stroke-width="10" opacity="0"/></g>`;
 
@@ -1450,7 +1451,7 @@ const Travel = (() => {
                 }
                 return g + "</g></g>";
             };
-            const angel = `<g data-k="angel"><g data-k="aura" opacity=".4">${glow(D, "aur", 0, -10, 220, "#c49bff", 0.75)}${glow(D, "aur2", 0, -10, 120, "#ffe7a3", 0.6)}</g>` +
+            const angel = `<g data-k="angel"><g data-k="aura">${glow(D, "aur", 0, -10, 220, "#c49bff", 0.75)}${glow(D, "aur2", 0, -10, 120, "#ffe7a3", 0.6)}</g>` +
                 `<g transform="translate(0 -30)"><g data-k="wings" transform="scale(0.001)">${wing(-1)}${wing(1)}</g></g><g transform="scale(.95) translate(-120 -130)">${typeof Bosses !== "undefined" ? Bosses.inner("rift") : ""}</g></g>`;
             const fbars = BX.map((x, i) => {
                 G.barV.push({ vx: x / 128 * (500 + R() * 500) + (R() - 0.5) * 220, vy: -200 - R() * 500, spin: (R() - 0.5) * 500 });
@@ -1465,7 +1466,7 @@ const Travel = (() => {
                 for (let q = 0; q < 4; q++) {
                     const th = Math.PI * (0.2 + q * 0.2), x = Math.cos(th) * rx, yy = y + Math.sin(th) * ry;
                     G.runes.push({ x, y: yy });
-                    g += `<g transform="translate(${f(x)} ${f(yy)})"><g data-k="rn${j * 4 + q}"><path d="${RUNES[(j * 4 + q) % RUNES.length]}" fill="none" stroke="#efe2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#tv-rift-glw)"/></g></g>`;
+                    g += `<g transform="translate(${f(x)} ${f(yy)})"><g data-k="rn${j * 4 + q}">${soft(`path d="${RUNES[(j * 4 + q) % RUNES.length]}"`, "#efe2ff", 2.4)}<path d="${RUNES[(j * 4 + q) % RUNES.length]}" fill="none" stroke="#efe2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
                 }
                 return g + "</g>";
             }).join("");
@@ -1485,16 +1486,16 @@ const Travel = (() => {
                     x += Math.cos(a) * (16 + R() * 18); y += Math.sin(a) * (16 + R() * 18); d += ` L${f(x)} ${f(y)}`;
                     if (j === 2) { let bx = x, by = y; br = ` M${f(bx)} ${f(by)}`; for (let q = 0; q < 3; q++) { const b = dir + 1.2 + (R() - 0.5); bx += Math.cos(b) * 14; by += Math.sin(b) * 14; br += ` L${f(bx)} ${f(by)}`; } }
                 }
-                cracks += `<path data-k="ck${i}" d="${d}${br}" fill="none" stroke="#fff6d8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="600" stroke-dashoffset="600" filter="url(#tv-rift-glw)"/>`;
+                cracks += `<g data-k="ck${i}" stroke-dasharray="600" stroke-dashoffset="600">${soft(`path d="${d}${br}"`, "#fff6d8", 3.5)}<path d="${d}${br}" fill="none" stroke="#fff6d8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
                 G.cracks.push({ x: sx, y: sy, at: 7.0 + i * 0.2 });
             }
-            const seal = `<g transform="translate(0 30)"><g data-k="seal"><circle r="60" fill="#7a3cff" opacity=".12"/><circle r="58" fill="none" stroke="#c49bff" stroke-width="3" filter="url(#tv-rift-glw)"/><circle r="48" fill="none" stroke="#e6d4ff" stroke-width="1.5" stroke-dasharray="6 5"/>` +
+            const seal = `<g transform="translate(0 30)"><g data-k="seal"><circle r="60" fill="#7a3cff" opacity=".12"/>${soft(`circle r="58"`, "#c49bff", 3)}<circle r="58" fill="none" stroke="#c49bff" stroke-width="3"/><circle r="48" fill="none" stroke="#e6d4ff" stroke-width="1.5" stroke-dasharray="6 5"/>` +
                 `<path d="${star5(0, 0, 47, 19)}" fill="none" stroke="#c49bff" stroke-width="2"/>${Array.from({ length: 8 }, (_, i) => `<path d="M0 -55 V-49" stroke="#efe2ff" stroke-width="2.5" transform="rotate(${i * 45 + 22})"/>`).join("")}</g></g>`;
             const lock = `<g transform="translate(0 40)"><g data-k="lock"><g data-k="lockSh"><path d="M-16 -8 V-26 a16 16 0 0 1 32 0 V-8" fill="none" stroke="#4a2e08" stroke-width="10"/><path d="M-16 -8 V-26 a16 16 0 0 1 32 0 V-8" fill="none" stroke="#c9c2d8" stroke-width="5"/></g>` +
                 `<rect x="-26" y="-10" width="52" height="44" rx="8" fill="#e0b552" stroke="#4a2e08" stroke-width="4"/><rect x="-20" y="-4" width="40" height="6" rx="3" fill="#fff3c4" opacity=".6"/><circle cy="10" r="6" fill="#2b1a08"/><path d="M-3 12 L0 24 L3 12Z" fill="#2b1a08"/>` +
                 `<path data-k="lockCk" d="M-22 -6 L-8 8 L-14 16 L4 30 M-8 8 L6 2" fill="none" stroke="#fff6d8" stroke-width="2.5" stroke-dasharray="90" stroke-dashoffset="90"/></g></g>`;
             const prison = glow(D, "pglow", 0, 0, 340, "#ffd06b", 0.42) + chains + `<g data-k="backbars">${back}</g>` + angel + bands + fbars + base + finial +
-                `<g data-k="cracks">${cracks}</g>` + seal + lock + `<g data-k="inGlow" opacity="0">${glow(D, "ing", 0, 0, 320, "#fff3c4", 0.9)}</g>`;
+                `<g data-k="cracks">${cracks}</g>` + seal + lock + `<g data-k="inGlow" style="visibility:hidden">${glow(D, "ing", 0, 0, 320, "#fff3c4", 0.9)}</g>`;
             // the tear it rips open: wide in the middle, every edge point a little different
             const tearPts = (() => {
                 const top = [], bot = [];
@@ -1504,13 +1505,13 @@ const Travel = (() => {
                 }
                 return "M" + top.join(" L") + " L" + bot.reverse().join(" L") + "Z";
             })();
-            const tear = `<g data-k="tear" transform="translate(800 170) scale(1 0)"><path d="${tearPts}" fill="${D.lin("tin", [[0, "#ffb86b"], [0.48, "#fff6d8"], [0.52, "#ffe7a3"], [1, "#c46bff"]])}" stroke="#fff6d8" stroke-width="6" filter="url(#tv-rift-glw)"/>${glow(D, "tglow", 0, 0, 560, "#ffd06b", 0.55)}</g>`;
+            const tear = `<g data-k="tear" transform="translate(800 170) scale(1 0)">${soft(`path d="${tearPts}"`, "#fff6d8", 8, 0.09)}<path d="${tearPts}" fill="${D.lin("tin", [[0, "#ffb86b"], [0.48, "#fff6d8"], [0.52, "#ffe7a3"], [1, "#c46bff"]])}" stroke="#fff6d8" stroke-width="6"/>${glow(D, "tglow", 0, 0, 560, "#ffd06b", 0.55)}</g>`;
             // the other side: the Celestial Rift
             let rw = `<rect x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="${D.lin("rsk", [[0, "#0c0420"], [0.6, "#2a0f5a"], [1, "#4a1f7a"]])}"/>`;
             rw += glow(D, "rn1", 300, 260, 420, "#7a3cff", 0.35) + glow(D, "rn2", 1300, 360, 380, "#d65fa8", 0.22) + glow(D, "rn3", 900, 140, 300, "#ffd06b", 0.2);
             for (let i = 0; i < 90; i++) rw += `<circle cx="${f(R() * W)}" cy="${f(R() * H * 0.8)}" r="${f(0.8 + R() * 2)}" fill="#fff6d8" opacity="${f(0.3 + R() * 0.6)}"/>`;
             { let top = "", bot = ""; for (let i = 0; i <= 30; i++) { const x = -60 + i * 58, w = 10 + R() * 22; top += `${i ? "L" : "M"}${f(x)} ${f(110 - w + Math.sin(i * 0.7) * 26)} `; bot = `L${f(x + (R() - 0.5) * 20)} ${f(110 + w * 0.7 + Math.sin(i * 0.7) * 26)} ` + bot; }
-              rw += `<path d="${top}${bot}Z" fill="#fff3c4" opacity=".92" filter="url(#tv-rift-glw)"/>`; }
+              rw += soft(`path d="${top}${bot}Z"`, "#fff3c4", 0, 0.16) + `<path d="${top}${bot}Z" fill="#fff3c4" opacity=".92"/>`; }
             rw += glow(D, "rtg", 800, 110, 700, "#ffd06b", 0.18);
             // a giant fallen feather drifting far off, and two distant islands of ruin hanging on chains
             rw += `<g data-k="bigfeather" opacity=".35"><path d="M1250 200 Q1360 300 1330 520 Q1320 600 1280 640 Q1250 590 1250 520 Q1210 330 1250 200Z" fill="#1c1230" stroke="#9b6bff" stroke-width="4"/><path d="M1258 210 Q1290 420 1282 630" stroke="#9b6bff" stroke-width="3" fill="none"/></g>`;
@@ -1521,7 +1522,7 @@ const Travel = (() => {
             const column = (x, y, s, broken) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-60 0 L60 0 L36 54 L-6 40 L-40 66Z" fill="#3a2f5a" ${st(4)}/><rect x="-26" y="-180" width="52" height="180" fill="${D.lin("mar" + x, [[0, "#e6dcf6"], [1, "#a898c8"]], 0, 0, 1, 0)}" ${st(5)}/>${[-14, 0, 14].map(dx => `<path d="M${dx} -170 V-10" stroke="#8a7cae" stroke-width="2.5"/>`).join("")}<rect x="-36" y="-14" width="72" height="16" fill="#e8c66a" ${st(4)}/>${broken ? `<path d="M-26 -180 L-10 -206 L4 -186 L26 -214 L26 -180Z" fill="#e6dcf6" ${st(4)}/>` : `<rect x="-38" y="-198" width="76" height="20" fill="#e6dcf6" ${st(5)}/>`}</g>`;
             rw += `<g data-k="ruinsFar" opacity=".75">${column(220, 560, 0.7, true)}${column(1380, 520, 0.8, false)}${column(1100, 380, 0.45, true)}${column(460, 360, 0.4, false)}</g>`;
             rw += `<g data-k="plat"><path d="M500 780 L1100 780 L1040 860 L880 840 L760 900 L620 846 L540 870Z" fill="#3a2f5a" ${st(6)}/><rect x="500" y="752" width="600" height="32" rx="6" fill="${D.lin("plt", [[0, "#efe6ff"], [1, "#b8a8d8"]])}" ${st(6)}/>${Array.from({ length: 8 }, (_, i) => `<rect x="${514 + i * 72}" y="760" width="60" height="16" rx="3" fill="${i % 2 ? "#7a3cff" : "#e8c66a"}" opacity=".85"/>`).join("")}${column(560, 752, 0.55, true)}${column(1040, 752, 0.5, false)}</g>`;
-            return { back: `<g data-k="voidsp">${sp}<g transform="translate(800 450)"><g data-k="bh">${bh}</g></g>${pin}${boom}</g><g data-k="prison" opacity="0" transform="translate(800 470)">${prison}</g>${tear}<g data-k="riftw" opacity="0">${rw}</g>`, front: "" };
+            return { back: `<g data-k="voidsp">${sp}<g transform="translate(800 450)"><g data-k="bh">${bh}</g></g>${pin}${boom}</g><g data-k="prison" style="visibility:hidden" transform="translate(800 470)">${prison}</g>${tear}<g data-k="riftw" opacity="0">${rw}</g>`, front: "" };
         },
         frame(t, s) {
             const G = S.rift.geo, deg = 180 / Math.PI;
@@ -1534,7 +1535,7 @@ const Travel = (() => {
             s.hole(Math.max(4, 112 * bs));
             const flow = t * 140 + col * col * 3200;
             for (let i = 0; i < 8; i++) { const v = flow * (1.7 - i * 0.13); s.setStyle("dkb" + i, "strokeDashoffset", f(v)); s.setStyle("dkf" + i, "strokeDashoffset", f(-v)); }
-            s.setStyle("bhHot", "opacity", heat);
+            s.fade("bhHot", heat);
             s.set("jets", `scale(${f(0.7 + Math.random() * 0.25 + heat * 0.8)} ${f(1 + heat * 0.7 + swell * 0.3)})`);
             s.set("vface", `rotate(${f(t * 30 + col * col * 500)}) scale(${f(1 + swell * 0.15 - col * 0.5)})`);
             s.setStyle("vface", "opacity", 0.5 * (1 - seg(t, 2.3, 3.1)) * (0.8 + Math.sin(t * 9) * 0.2));
@@ -1573,9 +1574,9 @@ const Travel = (() => {
                 s.emit("shock", 3, [800, 450]); s.emit("blast", 46, [800, 450]); s.emit("gold", 70, [800, 450]); s.emit("spark", 60, [800, 450]); s.emit("violet", 50, [800, 450]); s.emit("flare", 1, [800, 450]);
             }
             s.set("nova", `scale(${f(0.05 + out(clamp(ex / 1.2)) * 3.4)})`);
-            s.setStyle("nova", "opacity", ex > 0 ? 1 - seg(ex, 0.3, 1.6) : 0);
+            s.fade("nova", ex > 0 ? 1 - seg(ex, 0.3, 1.6) : 0);
             s.set("rays", `rotate(${f(ex * 8)}) scale(${f(0.2 + out(clamp(ex / 0.5)))})`);
-            s.setStyle("rays", "opacity", ex > 0 ? seg(ex, 0, 0.15) * (1 - seg(ex, 0.8, 2.2)) : 0);
+            s.fade("rays", ex > 0 ? seg(ex, 0, 0.15) * (1 - seg(ex, 0.8, 2.2)) : 0);
             for (let i = 0; i < 3; i++) {
                 const k = clamp((ex - i * 0.12) / (1.1 + i * 0.3));
                 s.attr("sw" + i, "r", f(20 + out(k) * (1100 + i * 200))); s.attr("sw" + i, "stroke-width", f(26 * (1 - k) + 1));
@@ -1583,20 +1584,21 @@ const Travel = (() => {
             }
             { const k = clamp(ex / 0.9), rx = 20 + out(k) * 1500; s.attr("swd", "rx", f(rx)); s.attr("swd", "ry", f(rx * 0.2)); s.attr("swd", "stroke-width", f(16 * (1 - k) + 1)); s.setStyle("swd", "opacity", ex > 0 && k < 1 ? 1 - k : 0); }
             s.set("neb", `rotate(${f(Math.max(0, ex) * 3)}) scale(${f(0.25 + out(clamp(ex / 2.5)) * 0.9)})`);
-            s.setStyle("neb", "opacity", ex > 0 ? seg(ex, 0.1, 1.2) * 0.95 - seg(ex, 1.8, 3.5) * 0.3 : 0);
+            s.fade("neb", ex > 0 ? seg(ex, 0.1, 1.2) * 0.95 - seg(ex, 1.8, 3.5) * 0.3 : 0);
             // ---- 3. the prison in the nebula's heart
             const lurch = Math.sin(seg(t, 8.75, 9.2) * Math.PI) * 18;
             const py = 470 + Math.sin(t * 1.4) * 6 + lurch, psc = lerp(0.72, 1, seg(t, 4.5, 5.6, back));
             const wp = (x, y) => [800 + x * psc, py + y * psc];
-            s.setStyle("prison", "opacity", seg(t, 4.5, 5.3) * (1 - seg(t, 11.8, 12.4)));
+            const seen = seg(t, 4.5, 5.3) * (1 - seg(t, 11.8, 12.4));
+            s.fade("prison", seen);
             s.set("prison", `translate(800 ${f(py)}) scale(${psc.toFixed(3)})`);
             const power = seg(t, 5.8, 9.4), fr = Math.max(0, t - 9.4), broke = t >= 9.4;
-            s.setStyle("aura", "opacity", Math.min(1, 0.35 + power * 0.65 + Math.sin(t * (4 + power * 14)) * 0.12));
+            s.fade("aura", seen * Math.min(1, 0.35 + power * 0.65 + Math.sin(t * (4 + power * 14)) * 0.12));
             s.set("aura", `scale(${f(0.8 + power * 0.6 + Math.sin(t * 6) * 0.04)})`);
             // the runes on the bands flicker and go out, one by one
             G.runes.forEach((r, i) => {
                 const d = t - r.at;
-                s.setStyle("rn" + i, "opacity", d < -0.3 ? 0.95 : d < 0 ? (Math.random() < 0.5 ? 0.2 : 1) : 0.1);
+                s.fade("rn" + i, seen * (d < -0.3 ? 0.95 : d < 0 ? (Math.random() < 0.5 ? 0.2 : 1) : 0.1));
                 if (d > 0 && !s.once("rune" + i)) { s.emit("violet", 6, wp(r.x, r.y)); }
             });
             // the seal shatters, the padlock cracks and falls apart
@@ -1611,7 +1613,7 @@ const Travel = (() => {
                 if (t > c.at && !s.once("ck" + i)) { s.emit("gold", 6, wp(c.x, c.y)); }
             });
             s.setStyle("cracks", "opacity", broke ? 0 : 1);
-            s.setStyle("inGlow", "opacity", broke ? 0.9 * (1 - seg(fr, 0, 0.8)) : seg(t, 7.0, 9.4) * 0.55);
+            s.fade("inGlow", broke ? 0.9 * (1 - seg(fr, 0, 0.8)) : seg(t, 7.0, 9.4) * 0.55);
             // the chains strain, then snap one at a time: the far end whips away, the near end swings down and dangles
             G.chains.forEach((c, i) => {
                 const d = t - c.at, top = i === 4;
@@ -2212,6 +2214,24 @@ const Travel = (() => {
         return perform(c, S[as], { id: to, from: SKY[from] || SKY[as] || SKY.paper, to: SKY[as] || SKY.paper, look, seed: WORLDS.indexOf(as) + 3,
             kicker: w && w.secret ? "Secret World" : `World ${index + 1} of ${total}`, title: w ? w.name : to });
     }
+    // The glows in a boss's picture are live blurs, worked out again on every frame when the whole picture moves. In a scene
+    // they're drawn as wide faint outlines instead. (A glow round many small pieces, like Glitch's, stays a blur.)
+    function outlineGlows(svg) {
+        svg.querySelectorAll('[filter^="url(#bz"]').forEach(n => {
+            const shapes = n.matches("g") ? [...n.querySelectorAll("path, circle, ellipse, rect")] : [n];
+            if (shapes.length > 12) return;
+            n.removeAttribute("filter");
+            for (const shape of shapes) {
+                const paint = ["stroke", "fill"].map(a => shape.getAttribute(a)).find(c => c && c !== "none") || "#fff", own = shape.getAttribute("stroke") ? Number(shape.getAttribute("stroke-width")) || 1 : 0;
+                for (const wide of [14, 8, 4]) {
+                    const halo = shape.cloneNode(false);
+                    for (const a of ["class", "style", "data-k", "id", "filter"]) halo.removeAttribute(a);
+                    for (const [a, v] of [["fill", "none"], ["stroke", paint.startsWith("url") ? "#fff" : paint], ["stroke-width", own + wide], ["stroke-linejoin", "round"], ["opacity", 0.13]]) halo.setAttribute(a, String(v));
+                    shape.before(halo);
+                }
+            }
+        });
+    }
     // one scene, from its first frame to its last: the arrivals above and the page thefts (heist.js)
     async function perform(c, scene, { id, from, to, look, seed, kicker, title }) {
         const D = Defs("tv-" + id), built = scene.build(D, seeded(seed)), atmo = atmosphere(D, id, seed);
@@ -2221,21 +2241,20 @@ const Travel = (() => {
         el.innerHTML = `<div class="tv-back"></div><svg class="tv-svg hero-art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
             <defs><linearGradient id="tv-from" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ftop}"/><stop offset="1" stop-color="${fbottom}"/></linearGradient>
             <linearGradient id="tv-to" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>
-            <radialGradient id="tv-vig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>${D.list.join("")}</defs>
-            <g${sky}><rect x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="url(#tv-from)"/><rect data-k="sky" x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="url(#tv-to)" opacity="0"/></g>
+            ${D.list.join("")}</defs>
+            <g${sky}><rect data-k="under" x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="url(#tv-from)"/><rect data-k="sky" x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="url(#tv-to)" opacity="0"/></g>
             <g data-k="cam">${atmo.far}${built.back}${built.under || ""}${SHADOW}<g data-k="hero"><g data-k="heroIn">${Hero.inner(look)}</g></g>${built.front || ""}${atmo.near}</g>
-            <rect data-k="tint" width="${W}" height="${H}" fill="#000" opacity="0"/><rect width="${W}" height="${H}" fill="url(#tv-vig)"/><rect data-k="flash" width="${W}" height="${H}" fill="#fff" opacity="0"/></svg>
+            <rect data-k="tint" width="${W}" height="${H}" fill="#000" opacity="0"/></svg><div class="tv-vig"></div><div class="tv-flash" data-k="flash"></div>
             <canvas class="tv-fx"></canvas>
             <div class="tv-card"><small>${U.esc(kicker)}</small><b>${U.esc(title)}</b></div>
             <p class="tv-cap" aria-live="polite"></p>
             <p class="tv-skip">Click or Press Any Key to Skip</p>`;
+        outlineGlows(el.querySelector(".tv-svg"));
         document.getElementById("overlay").appendChild(el);
         U.frames.screen(el);
         const cv = el.querySelector("canvas"), card = el.querySelector(".tv-card"), cap = el.querySelector(".tv-cap");
         const k = {};
         el.querySelectorAll("[data-k]").forEach(n => { if (n.dataset.k) k[n.dataset.k] = n; });
-        // (travel.css: each moving part a layer of its own. It helps a scene of a few wide pieces, and slows the others)
-        el.classList.toggle("layers", !!scene.layers);
         const fx = particles(cv);
         const backdrop = scene.backdrop ? scene.backdrop(el.querySelector(".tv-back")) : null;
         const seen = new Set(), stillMode = U.motion() === "still";
@@ -2255,7 +2274,10 @@ const Travel = (() => {
         let sketched = null;
         const s = {
             set: (name, tr) => { if (k[name]) k[name].setAttribute("transform", tr); },
-            setStyle: (name, prop, v) => { if (k[name]) k[name].style[prop] = String(v); },
+            // (what has faded out altogether is hidden, so it isn't painted)
+            setStyle: (name, prop, v) => { const n = k[name]; if (!n) return; n.style[prop] = String(v); if (prop === "opacity") n.style.visibility = Number(v) > 0 ? "" : "hidden"; },
+            // fades each shape in a group by itself. (Opacity on a group is drawn on a sheet of its own first: slow for a big one)
+            fade: (name, v) => { const n = k[name]; if (!n) return; n.style.fillOpacity = n.style.strokeOpacity = String(v); n.style.visibility = v > 0 ? "" : "hidden"; },
             attr: (name, a, v) => { if (k[name]) k[name].setAttribute(a, String(v)); },
             hero: (x, y, sc = 1, rot = 0, flip = 1, alpha = 1, sq = 1) => {
                 k.hero.setAttribute("transform", `translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${(sc * flip * (2 - sq)).toFixed(3)} ${(sc * sq).toFixed(3)}) translate(-120 -216)`);
@@ -2314,6 +2336,18 @@ const Travel = (() => {
             const m = new DOMMatrix().translate(ox, oy).scale(sc).translate(800, 450).rotate(cam.r).scale(cam.z).translate(-cam.x + sx, -cam.y + sy);
             return [m.a, m.b, m.c, m.d, m.e, m.f];
         };
+        // the skies behind the scene are painted only while they show: not under a scene's own sky (scene.sky: how far that
+        // reaches past the edges), nor one under the other
+        const skies = a => {
+            const turn = -cam.r * Math.PI / 180, cos = Math.cos(turn), sin = Math.sin(turn), m = scene.sky - 60;
+            const covered = !!scene.sky && [[-800, -450], [800, -450], [800, 450], [-800, 450]].every(([x, y]) => {
+                const px = cam.x + (x * cos - y * sin) / cam.z, py = cam.y + (x * sin + y * cos) / cam.z;
+                return px > -m && px < W + m && py > -m && py < H + m;
+            });
+            k.sky.style.opacity = String(a);
+            k.sky.style.visibility = covered || a <= 0 ? "hidden" : "";
+            k.under.style.visibility = covered || a >= 1 ? "hidden" : "";
+        };
         // reduce motion: just the end of the scene and the world's name, held for a moment
         if (U.motion() === "still") {
             k.sky.style.opacity = "1";
@@ -2333,14 +2367,15 @@ const Travel = (() => {
                 if (!pace(now)) { requestAnimationFrame(tick); return; }
                 const t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000);
                 last = now;
-                k.sky.style.opacity = String(scene.skyAt ? scene.skyAt(t) : seg(t, 0.2, 2.6));
                 try { scene.frame(Math.min(t, T), s); } catch (err) { console.error("travel", err); return done(); }
                 ambient(t);
                 const M = apply();
+                if (!scene.backdrop) skies(scene.skyAt ? scene.skyAt(t) : seg(t, 0.2, 2.6));
                 if (backdrop) backdrop.draw(t, dt, cam, scene.skyAt ? scene.skyAt(t) : seg(t, 0.2, 2.6));
                 shake *= Math.pow(0.02, dt);
                 if (shake < 0.3) shake = 0;
-                k.flash.setAttribute("fill", flashC); k.flash.style.opacity = String(flash);
+                if (flash > 0.004) k.flash.style.background = flashC;
+                k.flash.style.opacity = flash > 0.004 ? flash.toFixed(3) : "0";
                 flash *= Math.pow(0.004, dt);
                 fx.draw(dt, M);
                 card.classList.toggle("in", t > T - 2.2 && t < T - 0.25);
