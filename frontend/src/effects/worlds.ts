@@ -20,6 +20,8 @@ export function startWorlds() {
     const list = [], byId = {};
     let current = null, scene = null;
     const cv = document.getElementById("world-bg"), g = (cv as any).getContext("2d");
+    // pixels the scene is drawn with for each CSS pixel, at the most (it's soft and moving: more can't be seen)
+    const SHARP = 1.1;
     let W = 0, H = 0, dpr = 1, stopLoop = null, last = 0, t = 0;
     // some worlds draw in a worker (world-remote.ts) on a canvas of their own; this canvas rests while one does
     const remote = startRemote(cv as HTMLCanvasElement, () => { if (current) build(); });
@@ -64,10 +66,10 @@ export function startWorlds() {
         if (changed) Bus.emit("world", world);
     }
 
-    // The scene is soft and moving, so it's drawn at 1.25 pixels per CSS pixel at most (1 with Lite effects). If frames
+    // The scene is soft and moving, so it's drawn at 1.1 pixels per CSS pixel at most (1 with Lite effects). If frames
     // keep coming late (on a high-density screen with a lot else on the page) it steps down to 1, then 0.75, and if
     // that isn't enough the scene is drawn at half the rate, leaving the frames to the puzzle.
-    let cap = 1.25, slow = 0, half = false;
+    let cap = SHARP, slow = 0, half = false;
     function size(forWorker = false) {
         dpr = Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : cap);
         // (the size it's shown at: width 100% leaves out a classic scrollbar, which innerWidth counts, and drawing for
@@ -91,7 +93,7 @@ export function startWorlds() {
         if (toWorker) {
             if (stopLoop) { stopLoop(); stopLoop = null; }
             scene = null;
-            if (remote.use(current.id, { theme: document.documentElement.dataset.theme, motion: U.motion(), W, H, dpr: Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : 1.25), plain: !!current.plain })) { remote.input(input as any); syncRemote(); return; }
+            if (remote.use(current.id, { theme: document.documentElement.dataset.theme, motion: U.motion(), W, H, dpr: Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : SHARP), plain: !!current.plain })) { remote.input(input as any); syncRemote(); return; }
             size();                                   // (the worker failed: the page draws it)
         }
         // the page draws this world. If the worker was drawing, the page canvas gets its first frame before the worker's goes away
@@ -196,7 +198,7 @@ export function startWorlds() {
     document.addEventListener("visibilitychange", () => { if (remote.active) syncRemote(); else if (!document.hidden) loop(); });
     const resized = U.debounce(() => {
         const de = document.documentElement;
-        if (remote.active) { size(); remote.size(W, H, Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : 1.25)); return; }
+        if (remote.active) { size(); remote.size(W, H, Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : SHARP)); return; }
         if (scene && W === (de.clientWidth || innerWidth) && H === (de.clientHeight || innerHeight) && dpr === Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : cap)) return;
         size();
         if (scene && scene.resize) scene.resize(W, H);

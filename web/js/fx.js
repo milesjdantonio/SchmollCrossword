@@ -13,7 +13,7 @@ const FX = (() => {
     const cv = U.el("canvas", { class: "fx-layer", "aria-hidden": "true" });
     document.body.appendChild(cv);
     const g = cv.getContext("2d");
-    let W = 0, H = 0, dpr = 1, stopFrame = null, last = 0, slow = 0, qualityCap = 1.5, particleScale = 1;
+    let W = 0, H = 0, dpr = 1, stopFrame = null, last = 0, slow = 0, qualityCap = 1.25, particleScale = 1;
     let parts = [], effects = [];
     // another way to draw the particles (the new frontend's GPU renderer); null draws them here
     let particleRenderer = null;
@@ -21,7 +21,7 @@ const FX = (() => {
     // (in a boss fight on a phone it stays at 1x: the arena is already drawing behind it)
     const sharp = () => Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : U.touch() && document.documentElement.classList.contains("in-boss") ? Math.min(1, qualityCap) : qualityCap);
     function size() {
-        // Lite uses a 1x canvas; Full starts at 1.5x and steps down if effects keep missing frames.
+        // Lite uses a 1x canvas; Full starts at 1.25x and steps down if effects keep missing frames.
         dpr = sharp();
         W = document.documentElement.clientWidth || innerWidth;     // (the size it's shown at: see worlds.js size())
         H = document.documentElement.clientHeight || innerHeight;

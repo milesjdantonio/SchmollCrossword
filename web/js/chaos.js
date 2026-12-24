@@ -942,7 +942,7 @@ const Chaos = (() => {
         flash = Math.max(flash, 0.16); flashColor = "#ff8a9a"; shake = Math.max(shake, 7);
     }
 
-    const dpr = () => Math.min(U.touch() ? 1 : 1.5, devicePixelRatio || 1);        // (a full-screen canvas: more pixels than this cost frames)
+    const dpr = () => Math.min(U.touch() ? 1 : 1.25, devicePixelRatio || 1);        // (a full-screen canvas: more pixels than this cost frames)
     function frame(now) {
         // (a boss fight, or a boss arena shown behind the credits: credits.js)
         if (!cv || !cv.isConnected || !(document.documentElement.classList.contains("in-boss") || cv.closest(".boss-arena.cr-show"))) { stop(); return false; }

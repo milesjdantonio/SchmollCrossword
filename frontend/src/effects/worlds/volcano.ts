@@ -77,10 +77,11 @@ export function startWorldVolcano() {
         // two carved tikis rise either side of the board, shudder with the rumbles and blaze when it blows
         // (Rive: rive/volcano-win.riv, timed to the steps below; the right one is its mirror image)
         const board = document.getElementById("board");
-        const tikis = board ? [false, true].map(flip => Anim.play("volcano-win", { follow: board, flip, ms: 5400, fadeMs: 300, rect: r => {
+        const tiki = (flip, twin = null) => Anim.play("volcano-win", { follow: board, flip, twin, ms: 5400, fadeMs: 300, rect: r => {
             const w = Math.min(r.height * 0.5, W * 0.22), h = w * 840 / 360;
             return { x: flip ? r.right - w * 0.12 : r.left - w * 0.88, y: r.bottom + w * 0.15 - h, w, h };
-        } })) : [];
+        } });
+        const left = board ? tiki(false) : null, tikis = left ? [left, tiki(true, left)] : [];
         c.cleanup(() => tikis.forEach(a => a.stop()));
         Sound.play("rumble");
         FX.shake(4, 700);

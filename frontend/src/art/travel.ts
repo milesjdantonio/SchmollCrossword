@@ -2308,7 +2308,7 @@ export const Travel = (() => {
             }
         };
         sizeCanvas();
-        function sizeCanvas() { const d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); }
+        function sizeCanvas() { const d = Math.min(1.5, devicePixelRatio || 1); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); }
         addEventListener("resize", sizeCanvas);
         c.cleanup(() => { removeEventListener("resize", sizeCanvas); el.classList.remove("in"); setTimeout(() => el.remove(), 400); });
         // the parts that move by themselves: the atmosphere's layers, each at its own rate, and the motes on their own paths

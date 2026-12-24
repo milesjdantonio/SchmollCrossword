@@ -55,10 +55,10 @@ const Worlds = (() => {
         if (changed) Bus.emit("world", world);
     }
 
-    // The scene is soft and moving, so it's drawn at 1.25 pixels per CSS pixel at most (1 with Lite effects). If frames
+    // The scene is soft and moving, so it's drawn at 1.1 pixels per CSS pixel at most (1 with Lite effects). If frames
     // keep coming late (on a high-density screen with a lot else on the page) it steps down to 1, then 0.75, and if
     // that isn't enough the scene is drawn at half the rate, leaving the frames to the puzzle.
-    let cap = 1.25, slow = 0, half = false;
+    let cap = 1.1, slow = 0, half = false;
     function size() {
         dpr = Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : cap);
         // (the size it's shown at: width 100% leaves out a classic scrollbar, which innerWidth counts, and drawing for

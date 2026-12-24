@@ -20,7 +20,7 @@ const Spells = (() => {
         canvas = U.el("canvas", { class: "spells-canvas", "aria-hidden": "true" });
         document.body.appendChild(canvas);
         g = canvas.getContext("2d");
-        const size = () => { dpr = Math.min(1.5, devicePixelRatio || 1); canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr; };
+        const size = () => { dpr = Math.min(1.25, devicePixelRatio || 1); canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr; };
         size();
         addEventListener("resize", size);
     }

@@ -9,6 +9,7 @@
 //       ms                        how long it plays before it fades out (default 3000)
 //       follow: el                keep it over this element while it moves (the board)
 //       inputs: { name: value }   state machine inputs to set once it's loaded
+//       twin: handle              the same piece as that one, which is playing: shown twice, drawn once
 //     returns { done, fire(name), set(name, value), stop() }; done resolves to false if it couldn't play
 // The .riv files are made in code by tools/rive (art scripts -> build.mjs), in the same style as the canvas scenes.
 // The pieces are drawn in a worker (art/lazy/rive-worker.ts) where the browser can, and on the page otherwise.
@@ -104,7 +105,7 @@ export function startAnim() {
         }).catch(() => null);
     }
 
-    function play(name: string, { rect = null, artboard = "Main", machine = "Main", ms = 3000, follow = null, inputs = {}, z = 950, fadeMs = 400, flip = false } = {}) {
+    function play(name: string, { rect = null, artboard = "Main", machine = "Main", ms = 3000, follow = null, inputs = {}, z = 950, fadeMs = 400, flip = false, twin = null } = {}) {
         const none = { done: Promise.resolve(false), fire() {}, set() {}, stop() {} };
         if (U.motion() === "still") return none;
         let cv = canvas();
@@ -195,12 +196,13 @@ export function startAnim() {
                         onPage();
                     }
                 });
-                w.postMessage({ type: "play", id, canvas: off, name, artboard, machine, w: farW, h: farH, inputs }, [off]);
+                if (twin && twin.id && playing.has(twin.id)) w.postMessage({ type: "twin", id, of: twin.id, canvas: off }, [off]);
+                else w.postMessage({ type: "play", id, canvas: off, name, artboard, machine, w: farW, h: farH, inputs }, [off]);
             } catch (err) { breakWorker(err); if (!far) onPage(); }
         } else onPage();
         const input = (n: string) => { try { return (inst && inst.stateMachineInputs(machine) || []).find(i => i.name === n); } catch (err) { return null; } };
         const handle = {
-            done,
+            done, id: far,
             fire(n) { if (far) { worker.postMessage({ type: "fire", id: far, name: n }); return; } const i = input(n); if (i && i.fire) i.fire(); },
             set(n: string, v) { if (far) { worker.postMessage({ type: "set", id: far, name: n, value: v }); return; } const i = input(n); if (i) i.value = v; },
             stop: () => stop(true)

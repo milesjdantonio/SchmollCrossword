@@ -5,6 +5,7 @@
 //   { type: "init", base }                         the page's address, which files are loaded from
 //   { type: "warm", names }                        load these pieces (and the runtime) ahead
 //   { type: "play", id, canvas, name, artboard, machine, w, h, inputs }     draw a piece until it's stopped
+//   { type: "twin", id, of, canvas }              show piece "of" on a second canvas as well, without drawing it twice
 //   { type: "size", id, w, h }                     the canvas changed size (in its own pixels)
 //   { type: "set", id, name, value } / { type: "fire", id, name }           a state machine input
 //   { type: "stop", id }
@@ -80,6 +81,15 @@ function draw(p: any, now: number) {
     p.pen.restore();
     p.pen.flush();
 }
+// a twin's picture is taken from the piece it copies, once that's drawn
+function copy(q: any, first: number[]) {
+    const p = pieces.get(q.of);
+    if (!p || !p.shown) return;
+    const c = q.canvas;
+    if (c.width !== p.canvas.width || c.height !== p.canvas.height) { c.width = p.canvas.width; c.height = p.canvas.height; } else q.g.clearRect(0, 0, c.width, c.height);
+    q.g.drawImage(p.canvas, 0, 0);
+    if (!q.shown) { q.shown = true; first.push(q.id); }
+}
 let skip = false, slow = 0, gap = 1000 / 60, lastAt = 0;           // (gap: ms between the screen's frames)
 function frame(now: number) {
     raf = 0;
@@ -96,6 +106,7 @@ function frame(now: number) {
         catch (err) { drop(p); post({ type: "bad", id: p.id, error: String((err && (err as Error).message) || err) }); }
     }
     live[0].rt.resolveAnimationFrame();                  // (the pieces' queued drawing is carried out here)
+    for (const q of [...pieces.values()]) if (q.of) copy(q, first);
     slow += (performance.now() - t - slow) * 0.15;
     for (const id of first) post({ type: "ready", id });
 }
@@ -111,10 +122,11 @@ self.onmessage = (e: MessageEvent) => {
     if (m.type === "init") base = m.base;
     else if (m.type === "warm") { load().catch(() => null); for (const n of m.names) file(n).catch(() => null); }
     else if (m.type === "play") void play(m);
+    else if (m.type === "twin") pieces.set(m.id, { id: m.id, of: m.of, canvas: m.canvas, g: m.canvas.getContext("2d") });
     else if (!p) return;
     else if (m.type === "size") { p.w = m.w; p.h = m.h; }
     else if (m.type === "stop") drop(p);
-    else {
+    else if (!p.of) {
         const act = () => { if (m.type === "set") set(p, p.rt, m.name, m.value); else { const x = input(p, m.name); if (x) x.asTrigger().fire(); } };
         if (p.sm) act(); else p.early.push(act);
     }
