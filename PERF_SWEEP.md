@@ -91,7 +91,7 @@ Corrections to the notes above:
 
 ## Third pass (2026-12-23): what was still slow
 
-Commit `79c00362` against `a6c5838f` (what was on GitHub), on the simulated phone, with OneDrive syncing throughout.
+Commit `79c00362` (and the banners after it) against `a6c5838f` (what was on GitHub), on the simulated phone, with OneDrive syncing throughout.
 
 | Phone, frames lost | Before | After |
 |---|---|---|
@@ -107,23 +107,28 @@ Commit `79c00362` against `a6c5838f` (what was on GitHub), on the simulated phon
 | Win: Notebook, Robot, Rift | 1-9% | 0-5% |
 | Fight typing: Acorn Woods | 62-64% | 28-36% |
 | Fight typing: Garden | 29-42% | 16-28% |
-| Fight typing: Robot | 21-44% | 20-43% (no clear change) |
-| Fight typing: Snow | 18-27% | 17-34% (level or slightly worse) |
+| Fight typing: Robot | 21-44% | 20-49% (no clear change) |
+| Fight typing: Snow | 18-27%, average 23% | 16-36%, average 28% (perhaps slightly worse) |
 | Fight typing: Notebook | 13-23% | 11-20% (no clear change) |
 
-Wins and fights: two runs a build; Snow and Robot fights: at least five.
+Wins and fights: two runs a build; Robot fights six, Snow fights eight or nine.
 
 - **Rive win pieces are drawn in a worker** (`frontend/src/art/lazy/rive-worker.ts`, `effects/anim.ts`), with the page as the
   fallback (`?noworker` forces it). The 4x slowdown probably doesn't reach workers, so a real phone may gain less.
 - **Board drawings wait while typing fast** on a touch screen and catch up afterwards (`late`/`catchUp` in `effects/worlds.ts`).
 - Garden's side flowers rise as one picture on touch; Garden's and Space's wins have fewer petals, sparks and streaks there.
 - **Warm-ups go in steps** (`U.breathe()`): Home's longest freeze on a return visit on the phone went from about 1.1 s to 0.27 s.
+- **Still banners in the Collection are pictures** (`web/img/banners`, end of `cosmetics.css`, screens 620 px and wider): scrolling the
+  Banners tab on a desktop 59-68% -> 23-27% lost, longest freeze on opening 0.75-0.9 s -> 0.4 s. A changed pattern needs a new picture.
+- Desktop wins: Garden 5% -> 2%, Volcano and Notebook 0% in both; Volcano's main-thread work is less than half.
+- The worker was checked in the clean build with the live site's security policy: Garden's win came from it.
+- Snow's typing: letting its drawings update at once again made no difference, so the waiting isn't the cause. Cause not found.
 - Corrections: the phone Archive (4-11%) and desktop Settings scrolling (0%) aren't slow once the page has settled. The earlier
   figures caught the page still loading.
 - For fight typing use a test that waits for the board to settle after clearing it; the `bossab` test above overstated Garden.
 
 Still dropping frames: typing nonstop on a phone (about 10-45%); the first-ever visit (about a second's freeze); on a desktop, the
-Banners tab (22-27%) and the first mouse move over Home in a new browser. Not checked: a real phone, sound, desktop wins' frame rate.
+Banners tab (opening 48-57%, scrolling 23-27%) and the first mouse move over Home in a new browser. Not checked: a real phone, Safari, sound.
 
 ## Leaks
 

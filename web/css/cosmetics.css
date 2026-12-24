@@ -619,3 +619,53 @@ html[data-ink][data-letterfx="outline"] #board .cell:not(.wrong):not(.revealed):
 @media (prefers-reduced-motion: reduce) { .pi .pg-land { animation: none !important; } }
 .act-turn .pi-art { rotate: none; }
 .how-none .pi-bits { display: none; }
+
+/* A still banner in the Collection is a picture of itself (img/banners, 240 x 64 at twice the size): a screenful of these fine
+   patterns took most of a second to paint. The real one comes back when it's pointed at. A pattern that changes needs a new picture. */
+@media (min-width: 620px) {
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn:is(.bn-stripes, .bn-pins, .bn-dots, .bn-checks, .bn-waves, .bn-zigzag, .bn-grid, .bn-bricks, .bn-plaid, .bn-hills, .bn-diamonds, .bn-wrap, .bn-sunburst, .bn-scales, .bn-cane, .bn-peaks, .bn-crossword, .bn-honey, .bn-circuit, .bn-gumdrops, .bn-argyle, .bn-rings, .bn-snow, .bn-bubbles, .bn-stars, .bn-clouds, .bn-petals, .bn-barber, .bn-tide, .bn-fireflies, .bn-rainfall, .bn-confetti, .bn-aurora, .bn-embers, .bn-neongrid, .bn-code, .bn-lava, .bn-shimmer, .bn-disco, .bn-comet, .bn-rainbow, .bn-holo, .bn-nebula, .bn-storm) > :is(.bn-1, .bn-2) { display: none; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-stripes { background: var(--a) url("../img/banners/stripes.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-pins { background: var(--a) url("../img/banners/pins.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-dots { background: var(--a) url("../img/banners/dots.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-checks { background: var(--a) url("../img/banners/checks.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-waves { background: var(--a) url("../img/banners/waves.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-zigzag { background: var(--a) url("../img/banners/zigzag.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-grid { background: var(--a) url("../img/banners/grid.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-bricks { background: var(--a) url("../img/banners/bricks.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-plaid { background: var(--a) url("../img/banners/plaid.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-hills { background: var(--a) url("../img/banners/hills.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-diamonds { background: var(--a) url("../img/banners/diamonds.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-wrap { background: var(--a) url("../img/banners/wrap.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-sunburst { background: var(--a) url("../img/banners/sunburst.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-scales { background: var(--a) url("../img/banners/scales.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-cane { background: var(--a) url("../img/banners/cane.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-peaks { background: var(--a) url("../img/banners/peaks.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-crossword { background: var(--a) url("../img/banners/crossword.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-honey { background: var(--a) url("../img/banners/honey.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-circuit { background: var(--a) url("../img/banners/circuit.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-gumdrops { background: var(--a) url("../img/banners/gumdrops.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-argyle { background: var(--a) url("../img/banners/argyle.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-rings { background: var(--a) url("../img/banners/rings.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-snow { background: var(--a) url("../img/banners/snow.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-bubbles { background: var(--a) url("../img/banners/bubbles.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-stars { background: var(--a) url("../img/banners/stars.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-clouds { background: var(--a) url("../img/banners/clouds.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-petals { background: var(--a) url("../img/banners/petals.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-barber { background: var(--a) url("../img/banners/barber.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-tide { background: var(--a) url("../img/banners/tide.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-fireflies { background: var(--a) url("../img/banners/fireflies.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-rainfall { background: var(--a) url("../img/banners/rainfall.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-confetti { background: var(--a) url("../img/banners/confetti.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-aurora { background: var(--a) url("../img/banners/aurora.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-embers { background: var(--a) url("../img/banners/embers.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-neongrid { background: var(--a) url("../img/banners/neongrid.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-code { background: var(--a) url("../img/banners/code.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-lava { background: var(--a) url("../img/banners/lava.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-shimmer { background: var(--a) url("../img/banners/shimmer.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-disco { background: var(--a) url("../img/banners/disco.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-comet { background: var(--a) url("../img/banners/comet.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-rainbow { background: var(--a) url("../img/banners/rainbow.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-holo { background: var(--a) url("../img/banners/holo.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-nebula { background: var(--a) url("../img/banners/nebula.webp") 0 0 / 100% 100% no-repeat; }
+    .coll-grid .cl-tile:not(:hover, :focus-within, .on) .bn-storm { background: var(--a) url("../img/banners/storm.webp") 0 0 / 100% 100% no-repeat; }
+}
