@@ -2,6 +2,7 @@
 // planet at a time and thrown, each landing with its own weather, and last the Sun with its heat ray.
 // Everything is drawn on one canvas (the planets, the arms, the weather, the letters being carried off); only the
 // things you click are elements, so they can be pressed.
+import { chance } from "./chance";
 import { type Effect, HITS, type Planet, PLANETS, type Ring, SOLAR, type Solar, type Throw } from "./effects";
 import type { Host } from "./host";
 import { MARK } from "./armada-view";
@@ -601,7 +602,7 @@ export function createSolarView(
     base.addColorStop(0, `rgba(255,230,150,${0.7 * edge})`); base.addColorStop(1, "rgba(255,100,20,0)");
     ctx.fillStyle = base; ctx.fillRect(pose.x - c * 2.2, bottom - c * 2.4, c * 4.4, c * 4.4);
     ctx.restore();
-    if (Math.random() < 0.9) puff(pose.x + (Math.random() - 0.5) * c, board.top + Math.random() * board.side, 2, "255,196,80", c * 2, c * 0.3, "glow", 0.5, -c * 2);
+    if (chance(0.9)) puff(pose.x + (Math.random() - 0.5) * c, board.top + Math.random() * board.side, 2, "255,196,80", c * 2, c * 0.3, "glow", 0.5, -c * 2);
   }
 
   /** The Sun's last flare: a short, hard ray down one column, from where it hung. */
@@ -618,7 +619,7 @@ export function createSolarView(
       ctx.fillStyle = g; ctx.fillRect(x - ww / 2, top, ww, bottom - top);
     }
     ctx.restore();
-    if (!still && Math.random() < 0.8) puff(x + (Math.random() - 0.5) * c, board.top + Math.random() * board.side, 2, "255,196,80", c * 2, c * 0.3, "glow", 0.5, -c * 2);
+    if (!still && chance(0.8)) puff(x + (Math.random() - 0.5) * c, board.top + Math.random() * board.side, 2, "255,196,80", c * 2, c * 0.3, "glow", 0.5, -c * 2);
   }
 
   function frame(now: number) {
@@ -690,14 +691,14 @@ export function createSolarView(
           if (u < 1) for (const [row, col] of th.graze) {
             const x = lerp(at.x, cx(col), u * u), y = lerp(at.y, cy(row), u * u) - Math.sin(u * Math.PI) * c * 1.2;
             ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = `rgba(${look.rgb},.9)`; ctx.beginPath(); ctx.arc(x, y, c * 0.17, 0, TAU); ctx.fill(); ctx.restore();
-            if (!still && Math.random() < 0.5) puff(x, y, 1, look.rgb, c, c * 0.2, "glow", 0.3);
+            if (!still && chance(0.5)) puff(x, y, 1, look.rgb, c, c * 0.2, "glow", 0.3);
           }
           if (gk >= 0 && gk < 1) {
             if (!flag.grazed) { flag.grazed = true; tone(160, 40, 0.5, "sawtooth", 0, 0.1); shake?.(4, 180); }
             for (const [row, col] of th.graze) {
               ctx.strokeStyle = `rgba(${look.rgb},${1 - gk})`; ctx.lineWidth = c * 0.18 * (1 - gk);
               ctx.beginPath(); ctx.arc(cx(col), cy(row), c * (0.2 + gk * 1.1), 0, TAU); ctx.stroke();
-              if (gk < 0.12) puff(cx(col), cy(row), 3, look.rgb, c * 3, c * 0.35, "dust", 0.6);
+              if (gk < 0.12 && chance(1)) puff(cx(col), cy(row), 3, look.rgb, c * 3, c * 0.35, "dust", 0.6);
             }
           }
         }
@@ -705,7 +706,7 @@ export function createSolarView(
       }
       if (!th.landed) {
         if (t >= th.at) {
-          if (!still && Math.random() < 0.9) puff(fly.x, fly.y, 1, look.rgb, c, fly.r * 0.5, "glow", 0.4);
+          if (!still && chance(0.9)) puff(fly.x, fly.y, 1, look.rgb, c, fly.r * 0.5, "glow", 0.4);
           ctx.save(); ctx.globalCompositeOperation = "lighter";
           const g = ctx.createRadialGradient(fly.x, fly.y, fly.r * 0.8, fly.x, fly.y, fly.r * 2);
           g.addColorStop(0, `rgba(${look.rgb},.35)`); g.addColorStop(1, `rgba(${look.rgb},0)`); ctx.fillStyle = g; ctx.fillRect(fly.x - fly.r * 2, fly.y - fly.r * 2, fly.r * 4, fly.r * 4);
@@ -767,7 +768,7 @@ export function createSolarView(
           ctx.save(); ctx.globalAlpha = 1 - back * back; ctx.shadowColor = "#f6dc90"; ctx.shadowBlur = 10; ctx.fillStyle = INK; ctx.font = `800 ${c * 0.56}px Nunito, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(ch, x, y); ctx.restore();
         });
       }
-      if (!g.cells.length && t >= g.release - 0.2 && !flag.delivered && !still && Math.random() < 0.2) puff(pose.x, pose.y, 1, "243,217,138", c, c * 0.2, "glow", 0.4);
+      if (!g.cells.length && t >= g.release - 0.2 && !flag.delivered && !still && chance(0.2)) puff(pose.x, pose.y, 1, "243,217,138", c, c * 0.2, "glow", 0.4);
       drawRing(g, i, t, pose, g.freed ? 1 - back : 1, back);
       aim(g.id, pose.x, pose.y, c * 1.1, g.hp, !g.freed && !g.gone && g.cells.length > 0 && t >= g.release + 0.2 && t < g.leave);
     });

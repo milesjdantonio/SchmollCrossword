@@ -7,7 +7,7 @@
 //   { type: "size", W, H, dpr }                   the window changed size
 //   { type: "input", ... }                        the pointer (tx, ty), the clear space on the left (stage), bare
 //   { type: "run", on }                           false while the page is hidden or something covers it
-//   { type: "typing" }                            a key was pressed: draw at 30 fps for a moment
+//   { type: "typing" }                            a key was pressed on a device with little to spare: draw at 30 fps for a moment
 //   { type: "motion", motion }                    the player's motion setting
 // It answers { type: "ready" } once it can draw, or { type: "failed", error } and the page draws the scene itself.
 import { ArcadeScene } from "../scenes/arcade-scene";
@@ -52,7 +52,7 @@ const g0 = globalThis as any;
 const post = (m: any) => (g0 as any).postMessage(m);
 
 // ---- what the scenes expect to find (the page's U and Worlds, cut down to what they use) ----
-let motion = "full";
+let motion = "full", beat = 1;                         // (beat: this frame's length in sixtieths of a second)
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -74,7 +74,7 @@ function rng(seed: number) {
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
 }
-g0.U = { clamp, lerp, rand, pick, ease, rng, motion: () => motion };
+g0.U = { clamp, lerp, rand, pick, ease, rng, motion: () => motion, chance: (p: number) => Math.random() < p * Math.min(1, beat), beat: () => beat, inFrames: (n: number) => Math.round(n / Math.min(1, beat)) };
 
 const colorCache = new Map<string, number[]>();
 const probe = typeof OffscreenCanvas === "function" ? (new OffscreenCanvas(1, 1).getContext("2d") as OffscreenCanvasRenderingContext2D) : null;
@@ -192,9 +192,10 @@ function frame(now: number) {
     looping = 0;
     if (!scene || !running) return;
     const gap = now - last;
-    if (gap < 30 && now - lastKey < 1500 && motion !== "still") { looping = requestAnimationFrame(frame); return; }     // typing: 30 fps
+    if (gap < (now - lastKey < 1500 ? 30 : 5.5) && motion !== "still") { looping = requestAnimationFrame(frame); return; }     // (typing: 30 fps; a 240 Hz screen: every second frame)
     const dt = clamp(gap / 1000, 0, 0.05);
     last = now;
+    beat = Math.max(0.2, dt * 60);
     t += dt;
     if (motion === "full" && !half && now - lastKey > 1500) {
         if (gap > 22 && gap < 250) slow++; else if (slow > 0) slow -= 0.5;

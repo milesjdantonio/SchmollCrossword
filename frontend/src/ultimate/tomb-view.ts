@@ -1,5 +1,6 @@
 // What the Sand Tomb looks like: two carved walls that grind in from the sides over the columns they've buried, a
 // tablet showing the order of the hieroglyphs, stone keys to press, and scarabs crawling out of pits.
+import { chance } from "./chance";
 import type { Make } from "./custom-views";
 import { TOMB, type TombShow } from "./effects-new";
 import { clamp, ease, hash, INK, type Kit, kitView, lerp, markCss, TAU } from "./kit";
@@ -128,7 +129,7 @@ export const createTombView: Make = kitView<TombShow>("tomb", "#ffd66a", k => {
     const mine = lit && (lit.final || lit.side === side);
     const shake = mine && !k.still ? Math.sin(t * 46 + side * 2) * hot * c * 0.05 : 0;
     faces[side] = wall(k, side, shown[side], (1 - up) * c * 3 + gone * (shown[side] * c + c * 2.5), shake, mine ? hot : 0);
-    if (mine && !k.still && Math.random() < 0.3 + hot * 0.5) k.puff(faces[side]!, b.top + Math.random() * b.side, 1, "226,190,120", c * 0.7, c * 0.09, "chunk", 0.6, c * 7);
+    if (mine && !k.still && chance(0.3 + hot * 0.5)) k.puff(faces[side]!, b.top + Math.random() * b.side, 1, "226,190,120", c * 0.7, c * 0.09, "chunk", 0.6, c * 7);
   }
   ctx.restore();
 

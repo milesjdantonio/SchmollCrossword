@@ -453,37 +453,93 @@ const U = (() => {
         return lazy.get(name);
     }
 
-    // For an animation loop: true when it's time to paint again, about 60 times a second on any screen
-    function pacer(fps = 60) {
-        const step = 1000 / fps;
-        let due = 0;
+    // ---- how often things are drawn ----
+    // Everything that moves is drawn on every frame the screen shows, up to TOP a second (every second frame of a 240 Hz
+    // one). A device that keeps missing frames is given an even 60 for a while, then an even 30: that looks smoother than
+    // a ragged 90, and leaves it time for the keys being typed.
+    const TOP = 120, SIXTY = 1000 / 60;
+    let refresh = SIXTY;                       // ms between the screen's frames, as measured (60 a second at the least)
+    let level = 0, lag = 0, slowUntil = 0, patience = 5000, seenAt = 0, span = 0;
+    const gaps = [];
+    const LEVELS = [0, SIXTY, 1000 / 30];
+    const fullStep = () => refresh * Math.ceil(1000 / TOP * 0.7 / refresh);
+    // ms between two drawings of something drawn at full rate, for now
+    const frameStep = () => Math.max(fullStep(), LEVELS[level]);
+    // Told about each frame in an unbroken run of them (chained: the one before was asked for too)
+    function sawFrame(now, chained = true) {
+        const gap = now - seenAt;
+        if (gap <= 0) return;                  // another loop in the same frame
+        seenAt = now;
+        if (level && now > slowUntil) { level--; lag = 0; }        // time to try again
+        if (!chained || gap > 400) return;
+        gaps.push(gap);
+        if (gaps.length >= 24) { gaps.sort((a, b) => a - b); refresh = Math.max(1000 / 250, Math.min(SIXTY, gaps[4])); gaps.length = 0; }
+        lag = lag * 0.94 + (gap > Math.max(refresh, LEVELS[level]) * 1.5 ? 0.06 : 0);
+        if (lag > 0.35 && level < 2) {
+            // (a device that fails again soon after trying is left alone for longer each time)
+            patience = now - slowUntil < 3000 ? Math.min(60000, patience * 2) : 5000;
+            level = refresh > 14 ? 2 : level + 1;                  // (on a 60 Hz screen the step down from full is 30)
+            slowUntil = now + patience;
+            lag = 0;
+        }
+    }
+    // Something that happens by chance on each frame, as often in a second at any frame rate: p is the chance at 60 a second.
+    // (Only for once-a-frame chances: a coin tossed once is Math.random() < p.)
+    const chance = p => { const k = Math.min(1, (span || Math.max(refresh, frameStep())) / SIXTY); return Math.random() < (k > 0.98 ? p : Math.min(1, p) * k); };
+
+    // The frame's length in sixtieths of a second (1 at 60 a second, 0.5 at 120), for motion that was tuned per frame:
+    // beat() to scale a step, ease60(k) for "move k of the way there", inFrames(n) for how many frames n sixtieths are.
+    const beat = () => Math.min(3, (span || Math.max(refresh, frameStep())) / SIXTY);
+    const ease60 = k => 1 - Math.pow(1 - k, beat());
+    const inFrames = n => Math.round(n / Math.min(1, beat()));
+
+    // For an animation loop of its own: true when it's time to paint again
+    function pacer() {
+        let last = -1e9;
         return now => {
-            if (now < due - 2 && due - now < step * 2) return false;
-            due = Math.max(due + step, now + step / 2);
+            sawFrame(now);
+            if (now - last < frameStep() * 0.7) return false;
+            last = now;
             return true;
         };
     }
 
-    // One requestAnimationFrame clock for the app's canvas systems. Each task has its own frame rate and
-    // priority; decorative work is deferred when the shared 6 ms frame budget is used up.
+    // One requestAnimationFrame clock for the app's canvas systems. Each task has its own frame rate (full unless it says
+    // otherwise) and priority; decorative work is deferred when the shared frame budget is used up.
     const frames = (() => {
         const tasks = new Map(), ordered = [], due = [];
-        let nextId = 0, raf = 0, nap = null;
-        // A device that keeps missing 60 frames a second is given a steady 30 for a few seconds instead of a ragged 40,
-        // which also leaves it time for the keys being typed. (Ultimates keep their own rate.)
-        const SLOW = 1000 / 30;
-        let lag = 0, slowUntil = 0, lastTick = 0, chained = false;
-        const stepOf = (task, now) => (now < slowUntil && task.label !== "ultimate" ? Math.max(task.step, SLOW) : task.step);
+        let nextId = 0, raf = 0, nap = null, chained = false;
+        // (an ultimate never goes below 60)
+        const stepOf = task => (task.label === "ultimate" ? Math.max(task.step, Math.min(frameStep(), SIXTY)) : Math.max(task.step, frameStep()));
         // slower tasks share one beat for each rate, so two of them don't wake the page on alternate frames
         const beats = new Map();
         const nextFor = (task, now) => {
-            const step = stepOf(task, now);
+            const step = stepOf(task);
             if (step < 30) return now + step;
             const key = Math.round(step), beat = beats.get(key) || 0;
             if (beat > now + step / 2 && beat <= now + step * 1.5) return beat;
             beats.set(key, now + step);
             return now + step;
         };
+        // A full-screen scene that can't be seen through (a story, an arrival) is told about with screen(el): from when it
+        // has faded in (its class "in") until it fades out, everything that moves on the page behind it waits.
+        let screens = [], cover = null;
+        const screen = el => {
+            screens.push({ el, at: performance.now() + 700 });
+            if (screens.length === 1) { const watch = setInterval(() => { lookBehind(); if (!screens.length) clearInterval(watch); }, 100); }
+            return el;
+        };
+        const lookBehind = () => {
+            let on = null;
+            if (screens.length) {
+                screens = screens.filter(s => s.el.isConnected || performance.now() < s.at);
+                for (const s of screens) if (performance.now() >= s.at && s.el.classList.contains("in") && !s.el.classList.contains("out")) on = s.el;
+            }
+            if (on === cover) return;
+            cover = on;
+            document.documentElement.classList.toggle("screened", !!on);
+        };
+        const behind = task => !!cover && task.priority > 0 && task.label !== "puppets";
         const remove = task => {
             tasks.delete(task.id);
             const i = ordered.indexOf(task);
@@ -498,23 +554,21 @@ const U = (() => {
             for (const task of ordered) soonest = Math.min(soonest, task.next);
             const spare = soonest - performance.now();
             if (nap) { clearTimeout(nap); nap = null; }
-            chained = spare <= 14;
+            chained = spare <= 17;
             if (!chained) nap = setTimeout(wake, spare - 12);
             else raf = requestAnimationFrame(tick);
         };
         function tick(now) {
             raf = 0;
-            if (chained && now - lastTick < 400) {
-                lag = lag * 0.9 + (now - lastTick > 25 ? 0.1 : 0);
-                if (lag > 0.5) { slowUntil = now + 5000; lag = 0; }
-            }
-            lastTick = now;
+            sawFrame(now, chained);
+            if (cover) lookBehind();
             due.length = 0;
-            for (const task of ordered) if (tasks.has(task.id) && now + Math.min(6, task.step / 4) >= task.next) due.push(task);
-            const start = performance.now();
+            for (const task of ordered) if (tasks.has(task.id) && now + Math.min(6, stepOf(task) * 0.3) >= task.next) due.push(task);
+            const start = performance.now(), budget = Math.min(6, refresh * 0.5);
             for (const task of due) {
                 if (!tasks.has(task.id)) continue;
-                if (performance.now() - start >= 6 && task.step < 1000 / 30 - 0.1 && task.skips < 1) {
+                if (behind(task)) { task.next = now + 100; task.last = 0; continue; }
+                if (performance.now() - start >= budget && stepOf(task) < 1000 / 30 - 0.1 && task.skips < 1) {
                     task.skips++;
                     task.next = nextFor(task, now);
                     continue;                 // don't let a busy gameplay frame starve decoration forever
@@ -525,9 +579,11 @@ const U = (() => {
                 task.next = nextFor(task, now);
                 const taskStart = performance.now();
                 let keep = false;
+                span = gap;
                 try { keep = task.fn(now, gap) !== false; }
                 catch (err) { console.error("frame task", err); }
                 finally {
+                    span = 0;
                     const perf = typeof window !== "undefined" && window.Perf;
                     if (perf && typeof perf.measure === "function") perf.measure("frame " + task.label, performance.now() - taskStart);
                 }
@@ -536,9 +592,9 @@ const U = (() => {
             due.length = 0;                         // release finished task closures if the clock becomes idle
             schedule();
         }
-        function add(fn, fps = 60, priority = 0, label = "task") {
+        function add(fn, fps = TOP, priority = 0, label = "task") {
             const id = ++nextId;
-            const task = { id, fn, step: 1000 / Math.max(1, Math.min(120, fps)), priority, label, next: 0, last: 0, skips: 0 };
+            const task = { id, fn, step: fps >= TOP ? 0 : 1000 / Math.max(1, fps), priority, label, next: 0, last: 0, skips: 0 };
             tasks.set(id, task);
             ordered.push(task);
             ordered.sort((a, b) => a.priority - b.priority);
@@ -552,10 +608,10 @@ const U = (() => {
                 if (!tasks.size && nap) { clearTimeout(nap); nap = null; }
             };
         }
-        return { add, get size() { return tasks.size; } };
+        return { add, screen, get cover() { return cover; }, get size() { return tasks.size; }, get step() { return frameStep(); }, get refresh() { return refresh; }, get lag() { return level ? 1 : lag; } };
     })();
 
-    return { pacer, frames, $, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, keyed, rushing, breathe, view, debounce, center, steady, rectOf, scrolled, pageSize, ask, pin, zoom, dialog,
+    return { pacer, frames, TOP, chance, beat, ease60, inFrames, $, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, keyed, rushing, breathe, view, debounce, center, steady, rectOf, scrolled, pageSize, ask, pin, zoom, dialog,
         CONTACT, fetchJson, describe, failCard, icon, need };
 })();
 

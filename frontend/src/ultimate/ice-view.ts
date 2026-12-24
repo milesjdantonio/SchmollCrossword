@@ -1,6 +1,7 @@
 // What the Yeti's Ice Age looks like: a blizzard that takes the whole screen, frost creeping in from the edges, waves of
 // ice that lock letters (each with a heat vent beside it), spikes, the board sealed in a sheet of ice, and the Yeti's fist
 // coming down on it. Everything is drawn on one full-screen canvas; only what you click (the heat vents) is an element.
+import { chance } from "./chance";
 import { type Effect, ICE, type Ice } from "./effects";
 import type { Host } from "./host";
 
@@ -455,7 +456,7 @@ export function createIceView(
         glow.addColorStop(0, "rgba(255,255,255,0)"); glow.addColorStop(1, "rgba(255,255,255,.85)");
         ctx.fillStyle = glow; ctx.fillRect(Math.min(fx - dir * c * 0.7, fx + dir * c * 0.15), top, c * 0.85, c * 2);
         ctx.restore();
-        puff(fx, top + Math.random() * c * 2, 2, "226,244,255", c * 3, c * 0.1, "chunk", 0.6, c * 6);
+        if (chance(1)) puff(fx, top + Math.random() * c * 2, 2, "226,244,255", c * 3, c * 0.1, "chunk", 0.6, c * 6);
       }
       if (once("hit:" + w.id)) { tone(2400, 700, 0.5, "square", 0, 0.05); tone(80, 38, 1, "sawtooth", 0.05, 0.1); shake?.(5, 320); }
     }

@@ -222,7 +222,7 @@ const Travel = (() => {
                 py = (t > 1.6 && t < 2.7 ? 780 : 520 + Math.sin(t * 6.1) * r);
             const off = seg(t, 3.1, 3.9, inn);
             s.set("pencil", `translate(${f(lerp(px, 1750, off))} ${f(lerp(py, -260, off))}) rotate(${f(off * 40)})`);
-            if (t < 3.0 && Math.random() < 0.5) s.emit("graphite", 1, [px - 18, py - 4]);
+            if (t < 3.0 && U.chance(0.5)) s.emit("graphite", 1, [px - 18, py - 4]);
             const hop = seg(t, 3.7, 4.3), up = Math.sin(hop * Math.PI);
             s.hero(800, 770 - up * 90, 2.0, 0, 1, 1, hop > 0 && hop < 1 ? 1 + up * 0.08 : t > 4.3 && t < 4.5 ? 0.9 : 1);
             s.shadow(800, 776, 2.2 - up * 0.6, fill * 0.18);
@@ -281,8 +281,8 @@ const Travel = (() => {
                 s.shadow(lerp(p[0], 820, land), 866, 1.1, land * 0.22);
             }
             if (t > 4.5 && !s.once("land")) { s.emit("petal", 60, [820, 850]); s.emit("ring", 1, [820, 862]); s.shake(6); }
-            if (t < 3.7 && Math.random() < 0.5) s.emit("trail", 1, [p[0] - Math.cos(rot * Math.PI / 180) * 200, p[1] - Math.sin(rot * Math.PI / 180) * 200]);
-            if (Math.random() < 0.12) s.emit("seed", 1, [rnd(-50, W), rnd(500, 850)]);
+            if (t < 3.7 && U.chance(0.5)) s.emit("trail", 1, [p[0] - Math.cos(rot * Math.PI / 180) * 200, p[1] - Math.sin(rot * Math.PI / 180) * 200]);
+            if (U.chance(0.12)) s.emit("seed", 1, [rnd(-50, W), rnd(500, 850)]);
             for (let i = 0; i < 3; i++) {
                 const bx = [300, 1300, 560][i] + Math.sin(t * (0.8 + i * 0.3) + i) * 120, by = [700, 640, 560][i] + Math.sin(t * 1.7 + i * 2) * 40;
                 s.set("bf" + i, `translate(${f(bx)} ${f(by)}) rotate(${f(Math.sin(t * 2 + i) * 15)})`);
@@ -338,7 +338,7 @@ const Travel = (() => {
                 s.shadow(lerp(720, 790, j), 862, 1.2 - up * 0.5, 0.22);
             }
             if (t > 4.9 && !s.once("pile")) { s.emit("leaf", 90, [790, 840]); s.shake(10); s.emit("ring", 1, [790, 860]); }
-            if (Math.random() < 0.4) s.emit("leaf", 1, [rnd(-100, W + 100), -30]);
+            if (U.chance(0.4)) s.emit("leaf", 1, [rnd(-100, W + 100), -30]);
             s.cam(lerp(800, 780, seg(t, 3.8, 5.2)), lerp(450, 520, seg(t, 3.8, 5.2)), lerp(1.04, 1.18, seg(t, 3.6, 5.0)), 0);
         }
     };
@@ -485,8 +485,8 @@ const Travel = (() => {
             s.set("train", `translate(900 ${f(TRACK + bob)})`);
             s.set("bell", `translate(150 -190) rotate(${f(t < 1.2 || (t > 4.8 && t < 5.6) ? Math.sin(t * 22) * 22 : 0)})`);
             // puffs from the chimney: grey steam in the woods, pink cotton candy in Candy Hills
-            if (Math.random() < 0.35 + speed * 0.5) s.emit(cand > 0.5 ? "cotton" : "steam", 1, [1013, TRACK - 300 + bob]);
-            if (speed > 0.3 && Math.random() < 0.3) s.emit("spark", 1, [900 + rnd(-120, 150), TRACK - 6]);
+            if (U.chance(0.35 + speed * 0.5)) s.emit(cand > 0.5 ? "cotton" : "steam", 1, [1013, TRACK - 300 + bob]);
+            if (speed > 0.3 && U.chance(0.3)) s.emit("spark", 1, [900 + rnd(-120, 150), TRACK - 6]);
             // the squirrel waves goodbye
             s.set("wave", `rotate(${f(Math.sin(t * 9) * 30 - 10)})`);
             // the hero: hops onto the gumdrop car, rides it, hops off at the station
@@ -507,12 +507,12 @@ const Travel = (() => {
             const exitX = 2670 - sc;
             if (exitX < 1050 && !s.once("exit")) { s.emit("sprinkle", 60, [Math.max(exitX, 860), TRACK - 150]); s.emit("sparkle", 30, [Math.max(exitX, 860), TRACK - 150]); s.flash("#fff0f8", 0.35); }
             // into the station: brakes, a big pink puff, the bell
-            if (t > 4.7 && t < 5.0 && Math.random() < 0.8) s.emit("spark", 2, [900 + rnd(-100, 150), TRACK - 4]);
+            if (t > 4.7 && t < 5.0 && U.chance(0.8)) s.emit("spark", 2, [900 + rnd(-100, 150), TRACK - 4]);
             if (t > 5.0 && !s.once("stop")) { s.emit("cotton", 26, [1013, TRACK - 300]); s.shake(5); }
             if (t > 6.0 && !s.once("land")) { s.emit("sprinkle", 50, [1230, TRACK + 4]); s.emit("confetti", 40, [1230, TRACK - 40]); s.emit("ring", 1, [1230, TRACK + 12]); s.shake(7); }
             // falling: leaves in the woods, candy over Candy Hills
-            if (Math.random() < 0.35 * (1 - cand)) s.emit("leaf", 1, [rnd(-100, W + 100), -30]);
-            if (Math.random() < 0.12 * cand) s.emit("candy", 1, [rnd(0, W), -30]);
+            if (U.chance(0.35 * (1 - cand))) s.emit("leaf", 1, [rnd(-100, W + 100), -30]);
+            if (U.chance(0.12 * cand)) s.emit("candy", 1, [rnd(0, W), -30]);
             // the camera: close on the stop, back for the ride, in on the station at the end
             const open = seg(t, 0.3, 1.6), end = seg(t, 4.8, 6.2);
             s.cam(lerp(lerp(560, 800, open), 1000, end), lerp(lerp(600, 470, open), 560, end), lerp(lerp(1.3, 1.02, open), 1.18, end), 0);
@@ -568,10 +568,10 @@ const Travel = (() => {
                 const since = onFloor ? t - (s.landedAt = s.landedAt || t) : 0;
                 s.hero(lerp(520, 800, k) + Math.sin(t * 2) * 30 * calm, y, 1.1, onFloor ? 0 : Math.sin(t * 3) * 8 * calm, 1, 1, onFloor && since < 0.2 ? 0.9 : 1);
                 s.shadow(800, floor + 4, 1.1, onFloor ? 0.22 : clamp(1 - (floor - y) / 500) * 0.2);
-                if (Math.random() < 0.25) s.emit("bubble", 1, [lerp(520, 800, k) + 20, y - 200]);
+                if (U.chance(0.25)) s.emit("bubble", 1, [lerp(520, 800, k) + 20, y - 200]);
             }
             if (t > 1.8 && !s.once("splash")) { s.emit("drop", 70, [520, 560]); s.emit("ring", 2, [520, 562]); s.shake(10); s.flash("#fff", 0.35); }
-            if (t > 2.0 && Math.random() < 0.5) s.emit("bubble", 1, [rnd(0, W), H + 30]);
+            if (t > 2.0 && U.chance(0.5)) s.emit("bubble", 1, [rnd(0, W), H + 30]);
             s.tint("#04203f", seg(t, 2.2, 5.0) * 0.28);
             s.cam(lerp(560, 800, seg(t, 1.6, 3.2)), lerp(380, 450, seg(t, 1.6, 3.2)), lerp(1.25, 1.05, seg(t, 1.6, 4.0)), 0);
         }
@@ -620,7 +620,7 @@ const Travel = (() => {
             const pop = t > 3.0;
             s.set("bubble", `translate(${f(bx)} ${f(by)}) scale(${f(pop ? 1 + seg(t, 3.0, 3.15) * 0.35 : 1 + Math.sin(t * 5) * 0.02)})`);
             s.setStyle("bubble", "opacity", pop ? 1 - seg(t, 3.0, 3.15) : 1);
-            if (!pop) { s.hero(bx, by + 110, 1, Math.sin(t * 2) * 6, 1, 1); if (Math.random() < 0.4) s.emit("bubble", 1, [bx + rnd(-140, 140), by + 140]); }
+            if (!pop) { s.hero(bx, by + 110, 1, Math.sin(t * 2) * 6, 1, 1); if (U.chance(0.4)) s.emit("bubble", 1, [bx + rnd(-140, 140), by + 140]); }
             else {
                 const j = seg(t, 3.0, 3.8), up = Math.sin(j * Math.PI);
                 s.hero(lerp(bx, 800, j), lerp(by + 110, 712, j) - up * 180, 1.15, 0, 1, 1, j >= 1 && t < 4.0 ? 0.86 : 1);
@@ -628,7 +628,7 @@ const Travel = (() => {
             }
             if (pop && !s.once("pop")) { s.emit("bubble", 30, [bx, by]); s.emit("ring", 1, [bx, by]); s.flash("#e8f6ff", 0.4); }
             if (t > 3.8 && !s.once("land")) { s.emit("snowpuff", 26, [800, 712]); s.shake(6); }
-            if (t > 2.6 && Math.random() < 0.9) s.emit("snow", 2, [rnd(-100, W + 100), camY - 470]);
+            if (t > 2.6 && U.chance(0.9)) s.emit("snow", 2, [rnd(-100, W + 100), camY - 470]);
             s.cam(800, camY, lerp(1.1, 1.02, seg(t, 2.8, 4.4)), 0);
         }
     };
@@ -718,7 +718,7 @@ const Travel = (() => {
             s.set("floe", `translate(${f(fx)} ${f(fy)}) rotate(${f(rot)}) scale(${f(melt)} 1)`);
             s.set("floeL", `translate(${f(-split * 70)} ${f(split * 6)}) rotate(${f(-split * 6)})`);
             s.set("floeR", `translate(${f(split * 60)} ${f(split * 10)}) rotate(${f(split * 8)})`);
-            if (Math.random() < 0.25) s.emit("ripple", 1, [fx + rnd(-170, 170), WATER + 22]);
+            if (U.chance(0.25)) s.emit("ripple", 1, [fx + rnd(-170, 170), WATER + 22]);
             // the hero: rides the floe, then jumps onto the dock and opens the umbrella under the lamp
             if (t < 5.0) s.hero(fx - 20, fy - 22, 1.0, rot + Math.sin(t * 3) * 3, 1, 1);
             else {
@@ -736,9 +736,9 @@ const Travel = (() => {
             if (t > 6.5 && !s.once("thunder")) { s.flash("#eef4ff", 0.65); s.shake(5); }
             // the snow turns to rain
             const rain = seg(t, 1.8, 3.6);
-            if (Math.random() < 1.2 * (1 - rain)) s.emit("wetsnow", 1, [rnd(-100, W + 100), -20]);
-            if (Math.random() < rain * 3) s.emit("rain", 3, [rnd(-100, W + 200), -30]);
-            if (rain > 0.3 && Math.random() < 0.5 * rain) s.emit("ripple", 1, [rnd(0, W), rnd(WATER + 14, WATER + 66)]);
+            if (U.chance(1.2 * (1 - rain))) s.emit("wetsnow", 1, [rnd(-100, W + 100), -20]);
+            if (U.chance(rain * 3)) s.emit("rain", 3, [rnd(-100, W + 200), -30]);
+            if (rain > 0.3 && U.chance(0.5 * rain)) s.emit("ripple", 1, [rnd(0, W), rnd(WATER + 14, WATER + 66)]);
             const end = seg(t, 4.6, 6.0);
             s.cam(lerp(lerp(720, 800, seg(t, 0.2, 1.4)), 900, end), lerp(560, 600, end), lerp(lerp(1.25, 1.06, seg(t, 0.2, 1.4)), 1.14, end), 0);
         }
@@ -788,7 +788,7 @@ const Travel = (() => {
             s.hero(800 + sway, y, 1.05, sway * 0.18, 1, 1, t > 5.4 && t < 5.6 ? 0.9 : 1);
             s.shadow(800, 646, 1.1, seg(t, 4.8, 5.4) * 0.15);
             if (t < 0.6 && !s.once("gust")) { for (let i = 0; i < 8; i++) s.emit("wind", 1, [-80, 640 + i * 30]); }
-            if (Math.random() < 0.2) s.emit("wind", 1, [-50, rnd(100, 800)]);
+            if (U.chance(0.2)) s.emit("wind", 1, [-50, rnd(100, 800)]);
             if (t > 3.3 && !s.once("break")) s.flash("#ffffff", 0.6);
             if (t > 5.4 && !s.once("land")) { s.emit("cloudpuff", 24, [800, 650]); }
             s.cam(800 + sway * 0.3, 450, 1.06, sway * 0.02);
@@ -835,8 +835,8 @@ const Travel = (() => {
                 s.shadow(lerp(x, 900, j), 832, 1.15 - up * 0.4, 0.25 * j);
             }
             if (t > 4.6 && !s.once("sand")) { s.emit("sandpuff", 40, [900, 830]); s.shake(7); }
-            if (Math.random() < 0.35) s.emit("heat", 1, [rnd(0, W), rnd(600, 860)]);
-            if (Math.random() < 0.3) s.emit("sand", 1, [-20, rnd(600, 880)]);
+            if (U.chance(0.35)) s.emit("heat", 1, [rnd(0, W), rnd(600, 860)]);
+            if (U.chance(0.3)) s.emit("sand", 1, [-20, rnd(600, 880)]);
             s.cam(lerp(clamp(x, 600, 1000), 820, seg(t, 3.6, 5.0)), lerp(clamp(y, 260, 520), 520, seg(t, 3.6, 5.0)), lerp(1.16, 1.06, seg(t, 3.6, 5.0)), 0);
         }
     };
@@ -880,9 +880,9 @@ const Travel = (() => {
             const x = lerp(-80, 760, walk);
             s.hero(x, 838 - Math.abs(step) * 14 * (1 - seg(t, 3.8, 4.0)), 1.05, step * 3 * (1 - seg(t, 3.8, 4)), 1, 1);
             s.shadow(x, 840, 1.05, 0.3);
-            if (t > 2.0 && Math.random() < 0.06) s.emit("firework", 1, [rnd(200, 1400), 900]);
+            if (t > 2.0 && U.chance(0.06)) s.emit("firework", 1, [rnd(200, 1400), 900]);
             if (t > 4.0 && !s.once("cheer")) { s.emit("confetti", 70, [760, 600]); s.emit("firework", 3, [760, 900]); }
-            if (Math.random() < 0.05) s.emit("balloon", 1, [rnd(100, 1500), 920]);
+            if (U.chance(0.05)) s.emit("balloon", 1, [rnd(100, 1500), 920]);
             s.cam(lerp(500, 800, seg(t, 0, 4.4)), lerp(560, 470, seg(t, 0, 4.4)), lerp(1.2, 1.05, seg(t, 0, 4.4)), 0);
         }
     };
@@ -925,10 +925,10 @@ const Travel = (() => {
         frame(t, s) {
             for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) s.set("inv" + r + c, `translate(${f(-110 + c * 55 + Math.sin(t * 2) * 20)} ${f(-190 + r * 46 + Math.floor(t * 2) % 2 * 4)})`);
             const fly = seg(t, 1.3, 3.0, k => k);
-            if (t < 1.3) { s.hero(380, 660, 0.55, -36, 1, 1); if (Math.random() < 0.8) s.emit("spark", 1, [190, 690]); }
+            if (t < 1.3) { s.hero(380, 660, 0.55, -36, 1, 1); if (U.chance(0.8)) s.emit("spark", 1, [190, 690]); }
             else if (t < 3.0) s.hero(lerp(480, 1240, fly), lerp(560, 360, fly) - Math.sin(fly * Math.PI) * 320, lerp(0.85, 0.3, seg(t, 2.6, 3.0)), fly * 900, 1, 1 - seg(t, 2.85, 3.0));
             if (t > 1.3 && !s.once("boom")) { s.emit("smoke", 40, [500, 560]); s.emit("spark", 30, [500, 560]); s.shake(18); s.flash("#fff1c0", 0.6); }
-            if (t > 1.3 && t < 3.0 && Math.random() < 0.6) s.emit("trail", 1, [lerp(480, 1240, fly), lerp(560, 360, fly) - Math.sin(fly * Math.PI) * 320 - 120]);
+            if (t > 1.3 && t < 3.0 && U.chance(0.6)) s.emit("trail", 1, [lerp(480, 1240, fly), lerp(560, 360, fly) - Math.sin(fly * Math.PI) * 320 - 120]);
             // the camera dives into the screen, the picture breaks into pixels, and we're inside the game
             const dive = seg(t, 2.6, 3.3, inn);
             const px = seg(t, 3.0, 3.35) * (1 - seg(t, 3.5, 4.0));
@@ -987,7 +987,7 @@ const Travel = (() => {
             s.setStyle("pre", "opacity", 1 - seg(t, 2.2, 2.6));
             s.setStyle("lib", "opacity", seg(t, 2.4, 3.2));
             if (t > 2.15 && !s.once("through")) { s.flash("#e8d8ff", 0.9); s.emit("sparkle", 40, [800, 600]); }
-            if (t < 2.2) { s.hero(lerp(160, 800, go), 840 - Math.abs(Math.sin(t * 7)) * 12, lerp(1.05, 0.8, seg(t, 1.6, 2.2)), 0, 1, 1 - seg(t, 1.9, 2.2)); s.shadow(lerp(160, 800, go), 842, 1, 0.3); if (Math.random() < 0.5) s.emit("sparkle", 1, [800 + rnd(-110, 110), rnd(440, 820)]); }
+            if (t < 2.2) { s.hero(lerp(160, 800, go), 840 - Math.abs(Math.sin(t * 7)) * 12, lerp(1.05, 0.8, seg(t, 1.6, 2.2)), 0, 1, 1 - seg(t, 1.9, 2.2)); s.shadow(lerp(160, 800, go), 842, 1, 0.3); if (U.chance(0.5)) s.emit("sparkle", 1, [800 + rnd(-110, 110), rnd(440, 820)]); }
             else { s.hero(800, 862, 1.1, 0, 1, seg(t, 2.6, 3.2)); s.shadow(800, 864, 1.1, seg(t, 2.6, 3.2) * 0.35); }
             s.set("chand", `rotate(${f(Math.sin(t * 1.3) * 4)})`);
             for (let i = 0; i < 5; i++) s.setStyle("cf" + i, "opacity", t > 3.1 + i * 0.12 ? 0.8 + Math.sin(t * 14 + i) * 0.2 : 0);
@@ -1000,8 +1000,8 @@ const Travel = (() => {
                 s.set("bkl" + i, `skewY(${f(fl * 18)})`); s.set("bkr" + i, `skewY(${f(-fl * 18)})`);
                 s.setStyle("bk" + i, "opacity", seg(t, 3.0, 3.6));
             }
-            if (t > 2.6 && Math.random() < 0.5) s.emit("mote", 1, [rnd(500, 1100), rnd(300, 860)]);
-            if (t > 3.2 && Math.random() < 0.06) s.emit("ghost", 1, [rnd(200, 1400), H + 20]);
+            if (t > 2.6 && U.chance(0.5)) s.emit("mote", 1, [rnd(500, 1100), rnd(300, 860)]);
+            if (t > 3.2 && U.chance(0.06)) s.emit("ghost", 1, [rnd(200, 1400), H + 20]);
             s.cam(800, lerp(560, 470, seg(t, 2.4, 6)), t < 2.3 ? lerp(1.0, 1.4, seg(t, 1.0, 2.3, inn)) : lerp(1.18, 1.04, seg(t, 2.4, 6)), 0);
         }
     };
@@ -1040,7 +1040,7 @@ const Travel = (() => {
             const dive = seg(t, 1.4, 2.6, inn);
             s.setStyle("book", "opacity", 1 - seg(t, 2.4, 2.8));
             s.setStyle("fac", "opacity", seg(t, 2.5, 3.0));
-            if (t > 1.6 && t < 3.0 && Math.random() < 0.9) s.emit("letter", 2, [800 + rnd(-300, 300), 1000]);
+            if (t > 1.6 && t < 3.0 && U.chance(0.9)) s.emit("letter", 2, [800 + rnd(-300, 300), 1000]);
             for (const [k, sp] of [["g1", 40], ["g2", -63], ["g3", 30], ["g4", -65]]) s.set(k, `rotate(${f(t * sp)})`);
             for (let i = 0; i < 22; i++) s.set("r" + i, `rotate(${f(t * 240)})`);
             s.setStyle("belt", "strokeDashoffset", -t * 160);
@@ -1048,8 +1048,8 @@ const Travel = (() => {
             s.set("armLa", `rotate(${f(-20 + Math.sin(t * 2) * 25)})`); s.set("armLb", `rotate(${f(-30 + Math.sin(t * 2.6) * 30)})`);
             s.set("armRa", `rotate(${f(-15 + Math.sin(t * 2 + 1) * 22)})`); s.set("armRb", `rotate(${f(-40 + Math.sin(t * 3 + 1) * 26)})`);
             s.set("lampb", `translate(0 90) rotate(${f(t * 200)})`); s.setStyle("lampc", "opacity", 0.6 + 0.4 * Math.sin(t * 10));
-            if (t > 3.0 && Math.random() < 0.35) s.emit("spark", 2, [rnd(0, 1) < 0.5 ? 520 : 1110, 600]);
-            if (t > 3.0 && Math.random() < 0.15) s.emit("steam", 1, [[140, 1500][Math.floor(rnd(0, 2))], [420, 300][Math.floor(rnd(0, 2))]]);
+            if (t > 3.0 && U.chance(0.35)) s.emit("spark", 2, [rnd(0, 1) < 0.5 ? 520 : 1110, 600]);
+            if (t > 3.0 && U.chance(0.15)) s.emit("steam", 1, [[140, 1500][Math.floor(rnd(0, 2))], [420, 300][Math.floor(rnd(0, 2))]]);
             const fall = seg(t, 1.8, 3.3, inn);
             if (t < 3.3) s.hero(800 + Math.sin(t * 4) * 40, lerp(-140, 760, fall), 1, t * 180, 1, t < 1.8 ? 0 : 1);
             else {
@@ -1100,7 +1100,7 @@ const Travel = (() => {
             for (let i = 0; i < 3; i++) s.setStyle("lava" + i, "strokeDashoffset", -t * 60);
             s.set("whale", `translate(${f(380 + t * 20)} ${f(760 + Math.sin(t * 2) * 6)})`);
             if (t > 2.0 && !s.once("spout")) s.emit("drop", 20, [400, 720]);
-            if (t > 0.3 && t < 3.9 && Math.random() < 0.8) s.emit("smoke", 1, [x - Math.cos(rot * Math.PI / 180) * 190, y - Math.sin(rot * Math.PI / 180) * 190]);
+            if (t > 0.3 && t < 3.9 && U.chance(0.8)) s.emit("smoke", 1, [x - Math.cos(rot * Math.PI / 180) * 190, y - Math.sin(rot * Math.PI / 180) * 190]);
             if (t > 0.3 && !s.once("ign")) { s.emit("smoke", 30, [470, 820]); s.shake(10); }
             if (t < 3.9) s.hero(x + Math.cos(rot * Math.PI / 180) * 20, y - 40, 0.72, rot + 90 * (t < 0.9 ? 1 : 1 - fly), 1, 1);
             else {
@@ -1109,8 +1109,8 @@ const Travel = (() => {
                 s.shadow(lerp(x, 1000, j), 742, 1.1 - up * 0.4, 0.3 * j);
             }
             if (t > 3.9 && !s.once("crash")) { s.emit("sandpuff", 50, [1060, 740]); s.emit("smoke", 20, [1060, 720]); s.shake(16); s.flash("#fff1c0", 0.4); s.emit("ring", 1, [1060, 742]); }
-            if (Math.random() < 0.3) s.emit("ember", 1, [1120 + rnd(-40, 40), 260]);
-            if (Math.random() < 0.15) s.emit("smoke", 1, [1120 + rnd(-30, 30), 240]);
+            if (U.chance(0.3)) s.emit("ember", 1, [1120 + rnd(-40, 40), 260]);
+            if (U.chance(0.15)) s.emit("smoke", 1, [1120 + rnd(-30, 30), 240]);
             s.cam(t < 3.9 ? clamp(x, 560, 1040) : lerp(clamp(x, 560, 1040), 960, seg(t, 3.9, 5)), t < 3.9 ? clamp(y, 320, 560) : lerp(clamp(y, 320, 560), 560, seg(t, 3.9, 5)), 1.16, 0);
         }
     };
@@ -1143,7 +1143,7 @@ const Travel = (() => {
             if (t > 0.6 && !s.once("erupt")) { s.emit("ember", 80, [800, 300]); s.emit("smoke", 40, [800, 300]); s.shake(22); s.flash("#ffd27a", 0.8); s.emit("ring", 2, [800, 300]); }
             for (let i = 0; i < 10; i++) s.setStyle("tw" + i, "opacity", 0.3 + 0.7 * Math.abs(Math.sin(t * 2 + i)));
             const warp = seg(t, 1.4, 2.0) * (1 - seg(t, 3.2, 3.8));
-            if (warp > 0 && Math.random() < warp) s.emit("streak", 3, [rnd(0, W), -20]);
+            if (warp > 0 && U.chance(warp)) s.emit("streak", 3, [rnd(0, W), -20]);
             s.set("ringed", `translate(0 ${f(lerp(-300, 60, seg(t, 1.5, 6.0)))})`);
             s.set("giant", `translate(0 ${f(lerp(-500, 40, seg(t, 1.2, 5.0)))}) `); s.set("bands", `translate(${f(Math.sin(t) * 6)} 0)`);
             s.set("earth", `translate(0 ${f(lerp(400, 0, seg(t, 3.0, 6.0, out)))})`);
@@ -1208,7 +1208,7 @@ const Travel = (() => {
                 s.hero(x, 838 - Math.abs(Math.sin(t * 9)) * 10, 1, 0, 1);
                 s.shadow(x, 840, 1, 0.25);
                 s.cam(clamp(x, 600, 1000), 470, 1.05, 0);
-                if (Math.random() < 0.2) s.emit("leaf", 1, [rnd(0, W), -20]);
+                if (U.chance(0.2)) s.emit("leaf", 1, [rnd(0, W), -20]);
             } else if (t < 3.6) {
                 const up = Math.sin(jump * Math.PI * 0.5);
                 s.hero(800, lerp(838, 470, up) - Math.sin(jump * Math.PI) * 80, lerp(1, 0.55, jump), 0, 1, 1 - seg(t, 3.3, 3.6));
@@ -1226,7 +1226,7 @@ const Travel = (() => {
                 s.shadow(800, 824, 1.1 * fall, 0.3 * fall);
                 s.cam(800, 520, 1.05, 0);
                 if (t > 5.5 && !s.once("land")) { s.emit("gold", 30, [800, 820]); s.emit("dust", 24, [800, 830]); s.shake(8); }
-                if (Math.random() < 0.3) s.emit("gold", 1, [rnd(100, 1500), rnd(200, 800)]);
+                if (U.chance(0.3)) s.emit("gold", 1, [rnd(100, 1500), rnd(200, 800)]);
             }
         }
     };
@@ -1265,7 +1265,7 @@ const Travel = (() => {
                 s.shadow(800, 802, fall, 0.25 * fall);
             }
             if (t > 4.8 && !s.once("pop")) { s.emit("bubble", 40, [x, y]); s.emit("drop", 20, [x, y]); s.emit("ring", 1, [x, y]); s.shake(5); }
-            if (Math.random() < 0.5) s.emit("bubble", 1, [rnd(0, W), 920]);
+            if (U.chance(0.5)) s.emit("bubble", 1, [rnd(0, W), 920]);
             s.cam(800, lerp(clamp(y, 200, 640), 560, seg(t, 4.2, 5.6)), lerp(1.15, 1.02, seg(t, 4, 5.6)), 0);
         }
     };
@@ -1293,7 +1293,7 @@ const Travel = (() => {
             const sx = lerp(60, 760, surf), sy = sx < 700 ? 300 + (sx + 100) / 800 * 460 - Math.sin(surf * Math.PI) * 30 : 790;
             const ridgeX = lerp(-200, 1100, seg(t, 2.4, 4.6, x => x));
             s.set("ridge", `translate(${f(ridgeX)} 858)`);
-            if (t < 3.6) { s.hero(sx, sy - 6, 1, 18 - surf * 18, 1); if (Math.random() < 0.6) s.emit("sandpuff", 2, [sx - 20, sy]); }
+            if (t < 3.6) { s.hero(sx, sy - 6, 1, 18 - surf * 18, 1); if (U.chance(0.6)) s.emit("sandpuff", 2, [sx - 20, sy]); }
             else {
                 const fly = seg(t, 3.6, 5.0), up = Math.sin(fly * Math.PI);
                 const x = lerp(760, 1020, fly), y = lerp(790, 830, fly) - up * 320;
@@ -1302,7 +1302,7 @@ const Travel = (() => {
                 if (t > 3.6 && !s.once("launch")) { s.emit("sandpuff", 30, [760, 820]); s.shake(9); }
                 if (t > 5 && !s.once("land")) { s.emit("sandpuff", 26, [1020, 830]); s.shake(6); }
             }
-            if (Math.random() < 0.4) s.emit("sand", 1, [-20, rnd(500, 880)]);
+            if (U.chance(0.4)) s.emit("sand", 1, [-20, rnd(500, 880)]);
             s.cam(clamp(t < 3.6 ? sx : lerp(760, 1020, seg(t, 3.6, 5)), 600, 1000), clamp(t < 3.6 ? sy : 620, 420, 620), 1.1, 0);
         }
     };
@@ -1335,7 +1335,7 @@ const Travel = (() => {
                 s.hero(x, y - 56 * sc, sc, -14, 1);
                 s.cam(clamp(x, 600, 900), lerp(600, 560, k), lerp(1.1, 1.6, seg(t, 1.6, 3)), 0);
                 s.tint("#000", seg(t, 2.5, 3));
-                if (Math.random() < 0.4) s.emit("spark", 1, [x - 40 * sc, y + 10]);
+                if (U.chance(0.4)) s.emit("spark", 1, [x - 40 * sc, y + 10]);
             } else {
                 s.setStyle("inside", "opacity", 1);
                 s.tint("#000", 1 - seg(t, 3, 3.6));
@@ -1348,8 +1348,8 @@ const Travel = (() => {
                     s.hero(lerp(820, 980, j), lerp(634, 688, j) - up * 120, 1, 0, 1, 1, t > 6.8 && t < 7.1 ? 0.86 : 1);
                     s.shadow(lerp(820, 980, j), 690, 0.9, 0.25);
                 }
-                if (Math.random() < 0.5) s.emit("ember", 1, [rnd(0, W), 780]);
-                if (Math.random() < 0.3) s.emit("spark", 1, [x + 40, 700]);
+                if (U.chance(0.5)) s.emit("ember", 1, [rnd(0, W), 780]);
+                if (U.chance(0.3)) s.emit("spark", 1, [x + 40, 700]);
                 s.cam(clamp(x, 600, 1000), 560, 1.05, 0);
             }
         }
@@ -1557,9 +1557,9 @@ const Travel = (() => {
                 const x = 800 + Math.cos(a) * r, y = 450 + Math.sin(a) * r * 0.6;
                 s.set("doom", `translate(${f(x)} ${f(y)}) rotate(${f(a * deg + 90)}) scale(${f(0.8 * (1 + k * 3))} ${f(0.8 * (1 - k * 0.65))})`);
                 s.setStyle("doom", "opacity", 1 - seg(k, 0.85, 0.98));
-                if (k > 0.05 && k < 0.92) s.emit("stream", 2, [x, y]);
+                if (k > 0.05 && k < 0.92 && U.chance(1)) s.emit("stream", 2, [x, y]);
             }
-            if (t < 3.5) { const rate = 0.5 + heat * 3; for (let n = 0; n < Math.floor(rate) + (Math.random() < rate % 1 ? 1 : 0); n++) s.emit("infall", 1, [800, 450]); if (Math.random() < 0.06 + heat * 0.2) s.emit("inrock", 1, [800, 450]); }
+            if (t < 3.5) { const rate = (0.5 + heat * 3) * Math.min(1, U.beat()); for (let n = 0; n < Math.floor(rate) + (Math.random() < rate % 1 ? 1 : 0); n++) s.emit("infall", 1, [800, 450]); if (U.chance(0.06 + heat * 0.2)) s.emit("inrock", 1, [800, 450]); }
             if (t > 1.6 && t < 3.6) s.shake(2 + col * 10);
             if (t > 1.2 && !s.once("breath")) { s.emit("violet", 30, [800, 450]); }
             if (t > 1.6 && !s.once("suck")) { }
@@ -1670,7 +1670,7 @@ const Travel = (() => {
             s.set("tear", `translate(800 170) scale(${(0.4 + 0.6 * op).toFixed(3)} ${(op * (1 + Math.sin(t * 5) * 0.04)).toFixed(3)})`);
             s.setStyle("tear", "opacity", 1 - seg(t, 12.8, 13.0));
             if (t > 10.6 && !s.once("slash")) { s.flash("#ffd06b", 0.5); s.shake(12); s.emit("gold", 40, [800, 170]); }
-            if (t > 10.7 && t < 12.7 && Math.random() < 0.5) s.emit("gold", 1, [800 + rnd(-480, 480), 170 + rnd(-40, 40)]);
+            if (t > 10.7 && t < 12.7 && U.chance(0.5)) s.emit("gold", 1, [800 + rnd(-480, 480), 170 + rnd(-40, 40)]);
             // ---- 6. the hero leaps after it into the tear, and comes out on the other side
             if (t >= 11.6 && t < 12.8) {
                 const k = seg(t, 11.6, 12.7);
@@ -1694,8 +1694,8 @@ const Travel = (() => {
                 s.hero(800 + sway, y, 1.05, Math.sin(t * 3) * 8 * (1 - fall), 1, 1, t > 14.5 && t < 14.7 ? 0.88 : 1);
                 s.shadow(800, 756, 1.05, 0.3 * fall);
                 if (t > 14.5 && !s.once("land")) { s.emit("dust", 26, [800, 752]); s.emit("ring", 1, [800, 756]); s.emit("gold", 20, [800, 740]); s.shake(6); }
-                if (Math.random() < 0.3) s.emit("feather", 1, [rnd(0, W), -30]);
-                if (Math.random() < 0.25) s.emit("gold", 1, [rnd(200, 1400), rnd(500, 880)]);
+                if (U.chance(0.3)) s.emit("feather", 1, [rnd(0, W), -30]);
+                if (U.chance(0.25)) s.emit("gold", 1, [rnd(200, 1400), rnd(500, 880)]);
                 s.set("plat", `translate(0 ${f(Math.sin(t * 1.2) * 6)})`);
                 s.set("ruinsFar", `translate(${f(Math.sin(t * 0.4) * 10)} ${f(Math.sin(t * 0.7) * 8)})`);
                 s.set("isA", `translate(240 ${f(340 + Math.sin(t * 0.8) * 10)}) scale(.55)`); s.set("isB", `translate(1260 ${f(300 + Math.sin(t * 0.6 + 1) * 8)}) scale(.42)`);
@@ -1807,7 +1807,7 @@ const Travel = (() => {
                 }
                 p.rot += p.vr * dt;
                 if (p.sw != null) p.x += Math.sin(p.age * 2.4 + p.sw) * 40 * dt;
-                if (p.trail) { p.trail.push(p.x, p.y); if (p.trail.length > 16) p.trail.splice(0, 2); }
+                if (p.trail) { p.trail.push(p.x, p.y); while (p.trail.length > 2 * U.inFrames(8)) p.trail.splice(0, 2); }
                 if (p.floor != null && p.y > p.floor) {        // rain hits the ground: a little splash
                     list.splice(i, 1);
                     for (let j = 0; j < 3; j++) list.push({ kind: "drop", x: p.x, y: p.floor, vx: rnd(-90, 90), vy: -rnd(80, 200), g: 900, life: 0.35, age: 0, r: 2.2, rot: 0, vr: 0, c: "#cfe2ff" });
@@ -1979,9 +1979,9 @@ const Travel = (() => {
             par(s, "hfar", at, 0.55, 0.3); par(s, "hmid", at, 0.3, 0.15);
             s.setStyle("hin2", "opacity", t >= 4.0 ? 1 : 0);
             s.set("hroot", `rotate(${f(Math.sin(t * 1.3) * 1.4)} 800 -40)`);
-            if (t < 2.6 && Math.random() < 0.18) s.emit("sparkle", 1, [rnd(0, W), rnd(100, 500)]);
-            if (t > 4.3 && Math.random() < 0.55) s.emit("mote", 1, [rnd(100, 1500), rnd(120, 860)]);
-            if (t > 4.3 && Math.random() < 0.08) s.emit("gold", 1, [rnd(1120, 1340), 850]);
+            if (t < 2.6 && U.chance(0.18)) s.emit("sparkle", 1, [rnd(0, W), rnd(100, 500)]);
+            if (t > 4.3 && U.chance(0.55)) s.emit("mote", 1, [rnd(100, 1500), rnd(120, 860)]);
+            if (t > 4.3 && U.chance(0.08)) s.emit("gold", 1, [rnd(1120, 1340), 850]);
         }
     });
 
@@ -2002,8 +2002,8 @@ const Travel = (() => {
             par(s, "dfar", at, 0.5, 0.25); par(s, "dnear", at, -0.25, -0.1);
             s.set("dcar", `translate(${f(900 + t * 14)} 438)`);
             s.set("dvul", `translate(${f(1180 + Math.sin(t * 0.7) * 70)} ${f(150 + Math.cos(t * 0.9) * 22)})`);
-            if (Math.random() < 0.25) s.emit("dust", 1, [rnd(0, W), rnd(620, 880)]);
-            if (t > 3.6 && t < 5.2 && Math.random() < 0.7) s.emit("sandpuff", 1, [lerp(760, 1020, seg(t, 3.6, 5)) - 40, 836]);
+            if (U.chance(0.25)) s.emit("dust", 1, [rnd(0, W), rnd(620, 880)]);
+            if (t > 3.6 && t < 5.2 && U.chance(0.7)) s.emit("sandpuff", 1, [lerp(760, 1020, seg(t, 3.6, 5)) - 40, 836]);
         }
     });
 
@@ -2024,9 +2024,9 @@ const Travel = (() => {
             s.set("cplume", `translate(${f(Math.sin(t) * 18)} ${f(-t * 6)})`);
             for (let i = 0; i < 3; i++) { const x = (300 + i * 420 + t * (60 + i * 25)) % 1700 - 50, y = 200 + Math.sin(t * 2.2 + i) * 60 + i * 30; s.set("cb" + i, `translate(${f(x)} ${f(y)}) scale(${f(0.8 + i * 0.12)} ${f((0.8 + i * 0.12) * (0.8 + Math.sin(t * 14 + i) * 0.25))})`); }
             for (let i = 0; i < 3; i++) s.setStyle("cc" + i, "opacity", 0.7 + Math.sin(t * 3 + i * 2) * 0.3);
-            if (t >= 3.1 && Math.random() < 0.3) s.emit("ember", 1, [rnd(0, W), 790]);
-            if (t >= 3.1 && Math.random() < 0.06) { s.emit("spark", 6, [rnd(200, 1400), 800]); }
-            if (t < 3 && Math.random() < 0.3) s.emit("ember", 1, [rnd(500, 1100), 330]);
+            if (t >= 3.1 && U.chance(0.3)) s.emit("ember", 1, [rnd(0, W), 790]);
+            if (t >= 3.1 && U.chance(0.06)) { s.emit("spark", 6, [rnd(200, 1400), 800]); }
+            if (t < 3 && U.chance(0.3)) s.emit("ember", 1, [rnd(500, 1100), 330]);
         }
     });
 
@@ -2047,7 +2047,7 @@ const Travel = (() => {
             s.set("aschool1", `translate(${f(1700 - ((t * 70 + 300) % 1900))} ${f(300 + Math.sin(t * 1.1) * 26)})`);
             for (let i = 0; i < 3; i++) s.set("ajel" + i, `translate(${f(260 + i * 520 + Math.sin(t * 0.8 + i) * 30)} ${f(260 + i * 110 + Math.sin(t * 1.5 + i * 2) * 36)}) scale(${f(1 + Math.sin(t * 3 + i) * 0.08)} ${f(1 - Math.sin(t * 3 + i) * 0.08)})`);
             s.set("anear", `translate(${f((at.x - 800) * -0.2)} 0) skewX(${f(Math.sin(t * 1.6) * 3)})`);
-            if (Math.random() < 0.15) s.emit("sparkle", 1, [rnd(0, W), rnd(100, 700)]);
+            if (U.chance(0.15)) s.emit("sparkle", 1, [rnd(0, W), rnd(100, 700)]);
         }
     });
 
@@ -2084,8 +2084,8 @@ const Travel = (() => {
             for (const cx of [48, 142]) s.set("ovw" + cx, `rotate(${f(t * 900 * (1 - brake * 0.9))})`);
             if (out < 1) s.hero(x + 14, y - 56 - Math.abs(Math.sin(t * 24)) * 3 * (1 - brake), 1.2, 0, 1);
             else s.hero(lerp(x + 14, x + 330, out), lerp(y - 56, y - 6, out) - Math.sin(out * Math.PI) * 150, 1.2, 0, 1);
-            if (t < 4.2 && Math.random() < 0.7) s.emit("spark", 1, [x - 200, y - 10]);
-            if (t < 4.2 && Math.random() < 0.5) s.emit("streak", 1, [rnd(0, W), -40]);
+            if (t < 4.2 && U.chance(0.7)) s.emit("spark", 1, [x - 200, y - 10]);
+            if (t < 4.2 && U.chance(0.5)) s.emit("streak", 1, [rnd(0, W), -40]);
             if (t >= 4.2 && !s.once("brake")) { s.emit("spark", 40, [x - 20, y + 4]); s.emit("smoke", 20, [x - 80, y]); s.shake(10); s.flash("#ff2a4d", 0.4); }
             if (t >= 5.2 && !s.once("out")) { s.emit("gold", 24, [x + 40, y - 40]); s.emit("ring", 1, [x + 40, y]); }
             s.cam(clamp(x + 160, 700, 900), 560, lerp(1.08, 1.3, seg(t, 4.2, 6.4)), 0);
@@ -2230,6 +2230,7 @@ const Travel = (() => {
             <p class="tv-cap" aria-live="polite"></p>
             <p class="tv-skip">Click or Press Any Key to Skip</p>`;
         document.getElementById("overlay").appendChild(el);
+        U.frames.screen(el);
         const cv = el.querySelector("canvas"), card = el.querySelector(".tv-card"), cap = el.querySelector(".tv-cap");
         const k = {};
         el.querySelectorAll("[data-k]").forEach(n => { if (n.dataset.k) k[n.dataset.k] = n; });
@@ -2323,7 +2324,7 @@ const Travel = (() => {
             return;
         }
         let last = t0;
-        const pace = U.pacer(60);
+        const pace = U.pacer();
         await new Promise(done => {
             const tick = now => {
                 if (c.skipped || !el.isConnected) return done();

@@ -152,7 +152,7 @@ export function startApp() {
           const resume = () => {
               if (stopAnim || !anim || !card.matches(":hover") || document.hidden || U.motion() === "still") return;
               last = performance.now();
-              stopAnim = U.frames.add(loop, 60, 2, "world-preview");
+              stopAnim = U.frames.add(loop, U.TOP, 2, "world-preview");
           };
           // (building a scene takes a moment, so it starts once the pointer rests on the card, not as it passes over)
           let rest = 0;

@@ -56,7 +56,7 @@ export function startFx() {
         cv.style.visibility = "";
         lastSX = scrollX; lastSY = scrollY;
         last = performance.now();
-        stopFrame = U.frames.add(loop, U.motion() === "lite" ? 30 : 60, 0, "effects");
+        stopFrame = U.frames.add(loop, U.motion() === "lite" ? 30 : U.TOP, 0, "effects");
     }
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
         if (document.hidden) {

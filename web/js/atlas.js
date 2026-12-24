@@ -719,7 +719,8 @@ const AtlasView = (() => {
                 if (i !== hoverI) { hoverI = i; host.classList.toggle("over", i >= 0); }
             }
             // (the easing is by time, so a slow frame doesn't make the camera crawl or a fast screen make it snap)
-            const k = still() || drag || pinch ? 1 : 1 - Math.pow(0.86, Math.min(3, Math.max(0.5, (t - stepAt) / 16.7)));
+            const beat = Math.min(3, Math.max(0.2, (t - stepAt) / 16.7));
+            const k = still() || drag || pinch ? 1 : 1 - Math.pow(0.86, beat);
             stepAt = t;
             cam.x += (cam.tx - cam.x) * k; cam.y += (cam.ty - cam.y) * k; cam.z += (cam.tz - cam.z) * k;
             let busy = Math.abs(cam.tx - cam.x) + Math.abs(cam.ty - cam.y) > 0.3 || Math.abs(cam.tz - cam.z) > 0.0015;
@@ -735,47 +736,29 @@ const AtlasView = (() => {
             hold();
             for (const d of islands) {
                 const want = d.n === hoverI || d.n === focusI ? 1 : 0;
-                if (Math.abs(d.hover - want) > 0.01) { d.hover += (want - d.hover) * (still() ? 1 : 0.2); busy = true; } else d.hover = want;
+                if (Math.abs(d.hover - want) > 0.01) { d.hover += (want - d.hover) * (still() ? 1 : 1 - Math.pow(0.8, beat)); busy = true; } else d.hover = want;
             }
             if (inertia && !drag) {
-                cam.tx -= inertia.vx; cam.ty -= inertia.vy; clampCam();
-                inertia.vx *= 0.9; inertia.vy *= 0.9;
+                cam.tx -= inertia.vx * beat; cam.ty -= inertia.vy * beat; clampCam();
+                const keep = Math.pow(0.9, beat);
+                inertia.vx *= keep; inertia.vy *= keep;
                 if (Math.abs(inertia.vx) + Math.abs(inertia.vy) < 0.2) inertia = null;
                 busy = true;
             }
             const rising = t - born < islands.length * 40 + 900;
             calm = !busy && !drag && !pinch;
-            // the scene's own life (the pages' light, the ring, the mist) runs on at 30 frames a second with full
-            // effects; otherwise the canvas is only drawn while the camera or something else moves
-            if (busy || rising || t - drawnAt > 31) {
-                if (busy && drawnAt) settle(t - drawnAt);
-                drawnAt = t;
-                draw(t);
-            }
+            // the scene's own life (the pages' light, the ring, the mist) runs on with full effects; otherwise the canvas
+            // is only drawn while the camera or something else moves
+            draw(t);
             const keep = busy || rising || U.motion() === "full";
-            // Behind the open book it waits; with nothing moving it asks for 30 frames a second, not 60
+            // Behind the open book it waits
             if (calm && !rising && document.documentElement.classList.contains("cm-book-on")) { stopFrame = null; clearTimeout(later); later = setTimeout(wake, 300); return false; }
             if (!keep) stopFrame = null;
-            else if (rate !== (busy || rising || drag || pinch ? 60 : 30)) run(90 - rate);
             return keep;
         }
-        // The shared clock invokes the Atlas at 60 fps instead of asking the browser for a new RAF callback on every
-        // display refresh. The canvas itself still paints its ambient scene at 30 fps when nothing is moving.
-        // If moving frames come slower than about 45 a second, the canvas drops to fewer pixels (it starts at 1.25 per
-        // CSS pixel at most: the plates are real text, so the canvas needn't be sharper than that)
-        let drawnAt = 0, slow = 0, quality = 2, stepAt = 0;
-        function settle(dt) {
-            if (dt > 22 && dt < 200) slow++; else slow = Math.max(0, slow - 1);
-            if (slow > 12) slow = 0;           // the Atlas stays at the screen's full resolution, never drops pixels
-        }
-        let rate = 60, later = 0;
-        function run(fps) {
-            if (stopFrame) stopFrame();
-            rate = fps;
-            stopFrame = U.frames.add(step, fps, 1, "atlas");
-        }
+        let stepAt = 0, later;
         function wake() {
-            if (!stopFrame && alive && !document.hidden) run(60);
+            if (!stopFrame && alive && !document.hidden) stopFrame = U.frames.add(step, U.TOP, 1, "atlas");
         }
 
         function resize() {
@@ -786,7 +769,7 @@ const AtlasView = (() => {
             vw = Math.max(1, r.width); vh = Math.max(1, r.height);
             tagsCamX = NaN;
             baseAt = null;
-            dpr = Math.min(quality, window.devicePixelRatio || 1);
+            dpr = Math.min(2, window.devicePixelRatio || 1);
             canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
             fitCache = null;
             F = frame();

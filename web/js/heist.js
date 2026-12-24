@@ -265,7 +265,7 @@ const Heist = (() => {
             if (t > 1.9 && !s.once("rustle")) { s.emit("leafpuff", 22, [80, 760]); s.emit("leafpuff", 22, [1250, 800]); }
             if (t > 2.7 && t < 5.2) s.say("…but the squirrels were watching.");
             if (t > 3.4 && !s.once("mob")) { s.shake(7); s.emit("leaf", 26, [670, 800]); }
-            if (run > 0 && run < 1 && Math.random() < 0.35) s.emit("leafpuff", 3, along(path, run));
+            if (run > 0 && run < 1 && U.chance(0.35)) s.emit("leafpuff", 3, along(path, run));
             // the knothole: quiet, eyes, then the cry
             if (t > 5.3 && t < 7.3) s.say("");
             s.tint("#120600", seg(t, 6.3, 7.0) * (1 - seg(t, 7.4, 7.9)) * 0.45);
@@ -287,7 +287,7 @@ const Heist = (() => {
             if (t < 6.5) look(s, K, lerp(lerp(520, 720, seg(t, 0.6, 3)), 1110, seg(t, 4.4, 6.4)), lerp(470, 430, seg(t, 4.6, 6.4)), lerp(1.06, 1.22, seg(t, 4.6, 6.6)));
             else if (t < 7.4) look(s, K, 1155, 400, lerp(1.22, 1.5, seg(t, 6.5, 7.35)));
             else look(s, K, 950, 470, lerp(1.5, 1.03, seg(t, 7.4, 8.1)));
-            if (Math.random() < 0.15) s.emit("leaf", 1, [rnd(0, 1600), -30]);
+            if (U.chance(0.15)) s.emit("leaf", 1, [rnd(0, 1600), -30]);
         }
     });
 
@@ -352,7 +352,7 @@ const Heist = (() => {
                     // it wheels round to dive head first
                     const head = Math.atan2(ny - oy, nx - ox) * 180 / Math.PI, wheel = seg(t, 4.5, 4.95);
                     ta = lerp(ang - 360, head, wheel);
-                    if (Math.random() < 0.8) s.emit("bubble", 1, [x + rnd(-40, 40), y + rnd(-40, 40)]);
+                    if (U.chance(0.8)) s.emit("bubble", 1, [x + rnd(-40, 40), y + rnd(-40, 40)]);
                 }
             }
             s.set("tri", `translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${ta.toFixed(1)}) scale(${lerp(1, 0.9, drag).toFixed(3)})`);
@@ -382,7 +382,7 @@ const Heist = (() => {
             if (t < 4.5) look(s, K, lerp(500, 740, seg(t, 0.6, 3.2)), 460, lerp(1.1, 1.02, seg(t, 3.0, 3.6)));
             else { const [x, y] = bez(way[0], way[1], way[2], seg(t, 4.55, 6.7)); look(s, K, lerp(x, 1180, seg(t, 6.2, 7.2)), lerp(Math.max(460, y - 40), 1430, seg(t, 6.3, 7.3)), lerp(1.02, 1.08, seg(t, 6.5, 7.6))); }
             s.tint("#010b16", seg(t, 4.8, 6.2) * 0.3 * (1 - seg(t, 7.3, 7.9)));
-            if (Math.random() < 0.45) s.emit("bubble", 1, [rnd(0, 1700), t > 5.5 ? 1900 : 920]);
+            if (U.chance(0.45)) s.emit("bubble", 1, [rnd(0, 1700), t > 5.5 ? 1900 : 920]);
         }
     });
 
@@ -461,7 +461,7 @@ const Heist = (() => {
             if (t < 4.7) look(s, K, lerp(500, 760, seg(t, 0.6, 3)), lerp(450, 560, seg(t, 2.8, 4.6)), lerp(1.06, 1.2, seg(t, 2.8, 4.6)));
             else if (t < 7.3) look(s, K, lerp(760, 1110, seg(t, 5.7, 6.7)), lerp(560, 440, seg(t, 4.7, 5.2)) + seg(t, 6.1, 6.8) * 160, lerp(1.2, 1.05, seg(t, 4.7, 5.1)));
             else look(s, K, 1090, 510, lerp(1.2, 1.03, seg(t, 7.4, 8.1)));
-            if (Math.random() < 0.35) s.emit("sand", 1, [-30, rnd(420, 900)]);
+            if (U.chance(0.35)) s.emit("sand", 1, [-30, rnd(420, 900)]);
         }
     });
 
@@ -542,7 +542,7 @@ const Heist = (() => {
             if (t < 4.35) look(s, K, lerp(480, 760, seg(t, 0.6, 3)), lerp(450, 580, seg(t, 2.8, 4.2)), lerp(1.06, 1.24, seg(t, 2.8, 4.3)));
             else if (t < 7.35) look(s, K, 760, lerp(580, 440, seg(t, 4.35, 4.8)) + seg(t, 5.95, 6.7) * 140, lerp(1.24, 1.08, seg(t, 4.35, 4.7)) + seg(t, 6.8, 7.3) * 0.2);
             else look(s, K, 760, 500, lerp(1.28, 1.02, seg(t, 7.4, 8.1)));
-            if (Math.random() < 0.45) s.emit("ember", 1, [rnd(0, 1600), 790]);
+            if (U.chance(0.45)) s.emit("ember", 1, [rnd(0, 1600), 790]);
         }
     });
 
@@ -631,7 +631,7 @@ const Heist = (() => {
                 const d = jag(from, to, tick + i, feeding ? 90 : 55);
                 s.attr("bl" + i + "a", "d", d); s.attr("bl" + i + "b", "d", d);
             }
-            if (t > 4.2 && t < 6.5) { s.shake(2 + feed * 9); if (Math.random() < feed) s.emit("spark", 3, [gx + rnd(-90, 90), 760 + rnd(-90, 60)]); }
+            if (t > 4.2 && t < 6.5) { s.shake(2 + feed * 9); if (U.chance(feed)) s.emit("spark", 3, [gx + rnd(-90, 90), 760 + rnd(-90, 60)]); }
             // it bursts out supercharged
             const born = seg(t, 6.5, 7.1, x => 1 - Math.pow(1 - x, 3));
             s.set("thief", bossAt(gx, lerp(860, 850, born) + (t > 7.1 ? Math.sin(t * 5) * 7 : 0), lerp(1.5, 2.5, born) + (born < 1 ? Math.sin(born * Math.PI) * 0.35 : 0), t > 7.1 && tick % 13 === 0 ? 3 : 0));
@@ -659,7 +659,7 @@ const Heist = (() => {
             if (t < 2.4) look(s, K, lerp(1080, 940, seg(t, 0.5, 2.2)), 640, 1.22);
             else if (t < 6.5) look(s, K, lerp(940, 800, seg(t, 2.4, 3.4)), lerp(640, 600, seg(t, 3.4, 6.4)), lerp(1.22, 1.38, seg(t, 3.8, 6.4)) - (1 - seg(t, 2.4, 3.4)) * 0.2 * seg(t, 2.4, 2.8));
             else look(s, K, lerp(800, 880, seg(t, 7.9, 9)), lerp(600, 520, seg(t, 6.5, 7.4)), lerp(1.38, 1.03, seg(t, 6.5, 7.3)));
-            if (Math.random() < (t > 6.5 ? 0.7 : 0.2)) s.emit("pixel", 1, [rnd(0, 1600), rnd(200, 860)]);
+            if (U.chance(t > 6.5 ? 0.7 : 0.2)) s.emit("pixel", 1, [rnd(0, 1600), rnd(200, 860)]);
         }
     });
 

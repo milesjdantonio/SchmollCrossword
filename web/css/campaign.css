@@ -787,6 +787,7 @@ html[data-motion="still"] .ws-gate svg, html[data-motion="still"] .ws-gate svg *
 .cm-page.atlas-on .ws-leaf::before, .cm-page.atlas-on .ws-pad::after { animation: none; }
 .cm-page.atlas-on .ws-cloud { visibility: hidden; animation: none; }
 .cm-page.atlas-on .ws-sky, .cm-page.atlas-on .ws-edge, .cm-page.atlas-on .ws-panel, .cm-page.atlas-on .ws-bar { opacity: 0; visibility: hidden; pointer-events: none; }
+.cm-page.atlas-on .ws-edge { animation: none; }
 .ws-edge, .ws-panel, .ws-bar { transition: opacity .25s, transform .2s; }
 .at { --book: clamp(340px, 30vw, 440px); position: absolute; inset: 0; z-index: 30; overflow: hidden; color: #fff; font-family: var(--font-body); background: #2e6584; transition: opacity .3s; }
 .at[hidden] { display: none; }

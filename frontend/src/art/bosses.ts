@@ -902,7 +902,7 @@ export function startBosses() {
                 ctx.restore();
             }
         };
-        stopArena = U.frames.add(loop, lite || U.touch() ? 30 : 60, 2, "arena");
+        stopArena = U.frames.add(loop, lite ? 30 : U.TOP, 2, "arena");
     }
     function resumeArena() {
         if (arenaEl && arenaKind && arenaEl.isConnected && !stopArena && !document.hidden && U.motion() !== "still" &&

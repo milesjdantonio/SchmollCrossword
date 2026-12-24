@@ -303,7 +303,7 @@ const Boxes = (() => {
     // a coin prize counts up to its amount
     function countUp(el, amount) {
         if (!motion()) return;
-        const start = performance.now(), T = 900, pace = U.pacer(60);
+        const start = performance.now(), T = 900, pace = U.pacer();
         const step = now => {
             if (!pace(now)) { requestAnimationFrame(step); return; }
             const x = Math.min(1, (now - start) / T);
@@ -335,7 +335,7 @@ const Boxes = (() => {
         const width = reel.clientWidth || 800;
         const end = AT * CARD + CARD / 2 - width / 2 + (Math.random() - 0.5) * CARD * 0.6;     // land somewhere on the prize's card
         if (!motion() || !stage.isConnected) { reel.remove(); return; }
-        const T = 5200, start = performance.now(), ease = x => 1 - Math.pow(1 - x, 4), pace = U.pacer(60);
+        const T = 5200, start = performance.now(), ease = x => 1 - Math.pow(1 - x, 4), pace = U.pacer();
         let lastCard = -1;
         await new Promise(res => {
             const step = now => {

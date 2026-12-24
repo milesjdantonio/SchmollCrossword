@@ -2,6 +2,7 @@
 // swing open and aim at squares, drones that drop from the hull to strafe the rows, and a main gun with a crystal that
 // charges and fires. The ship, shells, beams, smoke and the drones are drawn on one canvas; only what you click (a
 // cannon's breech, a drone, the crystal) is an element, so it can be pressed.
+import { chance } from "./chance";
 import { type Cannon, type Effect, FORT, type Fortress, type Shot } from "./effects";
 import type { Host } from "./host";
 import { MARK } from "./armada-view";
@@ -449,11 +450,11 @@ export function createFortressView(
           ctx.beginPath(); ctx.moveTo(pose.x, pose.y + c * 0.1); ctx.lineTo(pose.x, rowY); ctx.stroke();
         }
         ctx.restore();
-        if (!still && Math.random() < 0.8) puff(pose.x, rowY, 2, "255,150,80", c * 2.5, c * 0.22, "glow", 0.35);
+        if (!still && chance(0.8)) puff(pose.x, rowY, 2, "255,150,80", c * 2.5, c * 0.22, "glow", 0.35);
       }
       if (pose.phase === "down" && once("down:" + d.id)) { tone(500, 60, 0.7, "sawtooth", 0, 0.1); puff(pose.x, pose.y, 20, "255,170,70", c * 5, c * 0.4, "glow", 0.6); puff(pose.x, pose.y, 12, "50,50,54", c * 2, c * 0.6, "smoke", 1.3, -12); }
       drone(pose.x, pose.y, size2, t, pose.phase === "down" ? t * 6 : Math.sin(t * 5 + d.row) * 0.12, pose.alpha);
-      if (pose.phase === "down" && !still && Math.random() < 0.7) puff(pose.x, pose.y, 1, "255,130,50", 12, c * 0.3, "glow", 0.4);
+      if (pose.phase === "down" && !still && chance(0.7)) puff(pose.x, pose.y, 1, "255,130,50", 12, c * 0.3, "glow", 0.4);
       aim(d.id, pose.x, pose.y, Math.max(64, c * 1.5), 1, 0, !d.down && t >= d.start - 0.4 && t <= d.start + FORT.pass && pose.alpha > 0.5);
     }
 

@@ -117,7 +117,7 @@ export function RobotScene(W: number, H: number, opts) {
         if (welding && Math.sin(t * 3 + ph) > 0.2) {
             const tx = ex + Math.cos(a1 + a2) * 26 * s, ty = ey + Math.sin(a1 + a2) * 26 * s;
             Worlds.glow(g, tx, ty, 30 * s, "#bfe8ff", 0.9); Worlds.glow(g, tx, ty, 8 * s, "#ffffff", 1);
-            if (Math.random() < 0.6) for (let i = 0; i < 3; i++) sparks.push({ x: tx, y: ty, vx: U.rand(-160, 160), vy: U.rand(-220, -40), life: U.rand(0.4, 0.9) });
+            if (U.chance(0.6)) for (let i = 0; i < 3; i++) sparks.push({ x: tx, y: ty, vx: U.rand(-160, 160), vy: U.rand(-220, -40), life: U.rand(0.4, 0.9) });
         }
     }
     const s0 = () => k();

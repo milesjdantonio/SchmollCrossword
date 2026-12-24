@@ -80,14 +80,16 @@ function draw(p: any, now: number) {
     p.pen.restore();
     p.pen.flush();
 }
-let skip = false, slow = 0;
+let skip = false, slow = 0, gap = 1000 / 60, lastAt = 0;           // (gap: ms between the screen's frames)
 function frame(now: number) {
     raf = 0;
     const live = [...pieces.values()].filter(p => p.pen);
     if (!live.length) return;
     raf = requestAnimationFrame(frame);
     // a device that needs most of a frame for the pieces draws them on every second one: even, and gentler on its battery
-    if (slow > 9 && (skip = !skip)) return;
+    gap = lastAt ? gap + (Math.min(40, now - lastAt) - gap) * 0.1 : gap;
+    lastAt = now;
+    if (slow > gap * 0.55 && (skip = !skip)) return;
     const t = performance.now(), first: number[] = [];
     for (const p of live) {
         try { draw(p, now); if (!p.shown) { p.shown = true; first.push(p.id); } }

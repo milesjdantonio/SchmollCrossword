@@ -2,6 +2,7 @@
 // and come away one by one), the screen being swept away (new strokes only, kept in a render texture), and thousands
 // of flecks, letters and loose pages. It draws only when told to (the view's frames), so PixiJS runs no loop of its own.
 // "pixi.js/unsafe-eval" is what lets PixiJS work under the site's security policy, which forbids eval.
+import { chance } from "./chance";
 import "pixi.js/unsafe-eval";
 import { Container, MeshPlane, Particle, ParticleContainer, Rectangle, RenderTexture, Sprite, Texture, Ticker, WebGLRenderer } from "pixi.js";
 import { fleckCount } from "./layer-api";
@@ -369,7 +370,7 @@ export async function createLayer(parent: HTMLElement): Promise<Layer> {
       strip.shown = done;
       paintBand(strip.ctx, theme, line + 1, done);
       strip.mesh.texture.source.update();
-      if (!still && done < 1 && Math.random() < 0.7) {
+      if (!still && done < 1 && chance(0.7)) {
         const [x, y] = bend(0.18 + done * 0.64, (strip.top + BANDS[line + 1]! * 0.5) / PAGE_H, performance.now() / 1000);
         letters.spawn(pose.x + x * pose.scale, pose.y + y * pose.scale, (Math.random() - 0.5) * 220, -80 - Math.random() * 200, 0.9, 0.35 + Math.random() * 0.4, hex(theme.glow), 260, glyphs[Math.floor(Math.random() * LETTERS)]);
       }

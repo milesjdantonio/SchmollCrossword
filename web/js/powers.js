@@ -809,7 +809,7 @@ const Powers = (() => {
             if (path === "zig") y += Math.sin(k * Math.PI * 6) * 26 * (1 - k);
             if (path === "spiral") { const a = k * Math.PI * 5, rr = 60 * (1 - k); x += Math.cos(a) * rr; y += Math.sin(a) * rr; }
             if (path === "rise") { x += Math.sin(k * 9) * 18; y -= Math.sin(k * Math.PI) * 60; }
-            trail.push([x, y]); if (trail.length > 16) trail.shift();
+            trail.push([x, y]); while (trail.length > U.inFrames(16)) trail.shift();
             ctx.globalCompositeOperation = "lighter";
             // the tail: a ribbon of light that thins out behind it, with glows along it
             ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = c;
@@ -825,7 +825,7 @@ const Powers = (() => {
             ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill();
             const tw = Math.sin(k * 40);
             if (tw > 0.5) { ctx.globalAlpha = (tw - 0.5) * 2; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(x - 22, y); ctx.lineTo(x, y - 2); ctx.lineTo(x + 22, y); ctx.lineTo(x, y + 2); ctx.closePath(); ctx.moveTo(x, y - 18); ctx.lineTo(x + 2, y); ctx.lineTo(x, y + 18); ctx.lineTo(x - 2, y); ctx.closePath(); ctx.fill(); }
-            if (Math.random() < 0.5) K.spray({ x, y }, 1, { color: cols, shape, speed: [20, 80], size: [2, 4], g: 120, life: [0.3, 0.6] });
+            if (U.chance(0.5)) K.spray({ x, y }, 1, { color: cols, shape, speed: [20, 80], size: [2, 4], g: 120, life: [0.3, 0.6] });
         } });
         return new Promise(resolve => setTimeout(resolve, ms));
     }

@@ -87,7 +87,7 @@ export function startSpellsMachines() {
                 }
                 ctx.globalAlpha = fade(k, 0.85);
                 cannonParts(ctx, { x: at.x, y: at.y, s, wheelX: (1 - w) * -dirX * 160 / s, wheelRot: (1 - w) * -dirX * 8, carriageY: lerp(-140, 0, c), barrelAng: aimNow, barrelIn: b, recoil: rec, fuse: t < T_BARREL ? 0 : Math.min(1, (t - T_BARREL) / fuseTime) });
-                if (t > T_BARREL && t < T_FIRE && Math.random() < 0.7) {
+                if (t > T_BARREL && t < T_FIRE && U.chance(0.7)) {
                     const fx = pivot.x - 22 * s * Math.cos(ang) - 10 * s, fy = pivot.y - 20 * s;
                     spray({ x: fx, y: fy }, 1, { color: ["#ffe066", "#ff9f1c"], shape: "ember", speed: [30, 90], size: [1, 2], g: 100, life: [0.2, 0.4] });
                 }
@@ -101,7 +101,7 @@ export function startSpellsMachines() {
             const g = ctx.createRadialGradient(x - 4, y - 4, 1, x, y, 13); g.addColorStop(0, "#6a7280"); g.addColorStop(1, "#14161c");
             ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 12, 0, TAU); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
             if (bomb) { ctx.strokeStyle = "#8a6a4a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 6, y - 9); ctx.quadraticCurveTo(x + 12, y - 18, x + 9, y - 22); ctx.stroke(); if (Math.random() < 0.8) spray({ x: x + 9, y: y - 22 }, 1, { color: ["#ffcf3f", "#ff7a1f"], shape: "ember", speed: [20, 80], size: [1, 2], g: 0, life: [0.15, 0.3] }); }
-            if (Math.random() < 0.4) spray({ x, y }, 1, { color: ["rgba(200,195,190,.6)"], shape: "glow", speed: [5, 20], size: [6, 10], g: -10, life: [0.4, 0.7] });
+            if (U.chance(0.4)) spray({ x, y }, 1, { color: ["rgba(200,195,190,.6)"], shape: "glow", speed: [5, 20], size: [6, 10], g: -10, life: [0.4, 0.7] });
         } });
     }
 
@@ -258,7 +258,7 @@ export function startSpellsMachines() {
             const q = ease(k), x = lerp(b.left + 10, b.right - 10, q), rad = lerp(6, 24, q);
             ctx.globalAlpha = 0.6; ctx.fillStyle = "#ffffff"; ctx.fillRect(b.left + 10, y - 2, x - b.left - 10, 4); ctx.globalAlpha = 1;
             drawSnowball(ctx, x, y - rad, rad, q * 14);
-            if (Math.random() < 0.5) spray({ x: x - rad * 0.8, y: y - 2 }, 1, { color: ["#fff", "#e8f8ff"], shape: "dot", speed: [30, 90], angle: -2.4, spread: 0.6, size: [1.5, 3], g: 300, life: [0.3, 0.5] });
+            if (U.chance(0.5)) spray({ x: x - rad * 0.8, y: y - 2 }, 1, { color: ["#fff", "#e8f8ff"], shape: "dot", speed: [30, 90], angle: -2.4, spread: 0.6, size: [1.5, 3], g: 300, life: [0.3, 0.5] });
             end = { x, y: y - rad };
         } }); setTimeout(res, 1100); });
         const from = end || { x: b.right - 10, y: y - 24 };

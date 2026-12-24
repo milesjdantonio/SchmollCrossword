@@ -18,12 +18,12 @@ export const missing = new Set();
 
 /** Starts serving the build; returns its address and a way to stop. */
 // For measuring: another folder (the old site, built the same way), compressed and cached as the host would.
-export async function serveNew({ root = dist, deployed = false, port = 0 } = {}) {
+export async function serveNew({ root = dist, deployed = false, port = 0, api = OLD } = {}) {
     const zipped = new Map();
     const server = createServer((req, res) => {
         const path = decodeURIComponent(req.url.split("?")[0]);
         if (/^\/(api|r|audio)\//.test(path)) {
-            const target = new URL(req.url, OLD);
+            const target = new URL(req.url, api);
             const pass = request(target, { method: req.method, headers: { ...req.headers, host: target.host } }, answer => {
                 res.writeHead(answer.statusCode, answer.headers);
                 answer.pipe(res);

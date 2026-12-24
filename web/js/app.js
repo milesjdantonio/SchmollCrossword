@@ -174,7 +174,7 @@ const App = (() => {
             const resume = () => {
                 if (stopAnim || !anim || !card.matches(":hover") || document.hidden || U.motion() === "still") return;
                 last = performance.now();
-                stopAnim = U.frames.add(loop, 60, 2, "world-preview");
+                stopAnim = U.frames.add(loop, U.TOP, 2, "world-preview");
             };
             card.addEventListener("pointerenter", () => {
                 if (stopAnim || U.motion() === "still") return;

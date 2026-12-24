@@ -257,7 +257,7 @@ export function startMateLooks() {
         (v.banner ? drawBanner : drawIcon)(g, v, v.w, v.h, u, t, pop);
     }
     let raf = 0, idle = 0;
-    const visible = new Set<any>(), pace = typeof U !== "undefined" && U.pacer ? U.pacer(60) : () => true;
+    const visible = new Set<any>(), pace = typeof U !== "undefined" && U.pacer ? U.pacer() : () => true;
     function frame(now: number) {
         if (!pace(now)) { raf = requestAnimationFrame(frame); return; }
         let busy = 0;

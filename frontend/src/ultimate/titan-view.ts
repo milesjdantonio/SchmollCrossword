@@ -1,5 +1,6 @@
 // What the Obsidian Titan looks like: a giant of black rock with magma in its seams, its head and shoulders behind
 // the board, a hand that tears squares out, claws that sweep a row, a tail that splits the floor, and its breath.
+import { chance } from "./chance";
 import type { Make } from "./custom-views";
 import { type Blow, TITAN, type TitanShow } from "./effects-new";
 import { clamp, ease, hash, INK, type Kit, kitView, lerp, markCss, TAU } from "./kit";
@@ -319,7 +320,7 @@ export const createTitanView: Make = kitView<TitanShow>("titan", "#ff9a3b", k =>
     ctx.fillStyle = `rgba(255,100,20,${(0.12 + 0.2 * pulse) * (0.3 + u)})`; ctx.fillRect(x0, b.top, width, b.side);
     ctx.setLineDash([c * 0.22, c * 0.14]); ctx.lineDashOffset = -t * c * 2; ctx.strokeStyle = "rgba(255,200,90,.95)"; ctx.lineWidth = 3; ctx.strokeRect(x0 + 2, b.top + 2, width - 4, b.side - 4); ctx.setLineDash([]);
     if (k.once("inhale")) k.tone(80, 340, TITAN.fire - TITAN.breath, "sawtooth", 0, 0.09);
-    if (!k.still && Math.random() < 0.6) { const a = Math.random() * TAU; k.puff(mouth[0] + Math.cos(a) * c * 1.6, mouth[1] + Math.sin(a) * c * 1.6, 1, "255,190,80", c * 0.3, c * 0.18, "glow", 0.35); }
+    if (!k.still && chance(0.6)) { const a = Math.random() * TAU; k.puff(mouth[0] + Math.cos(a) * c * 1.6, mouth[1] + Math.sin(a) * c * 1.6, 1, "255,190,80", c * 0.3, c * 0.18, "glow", 0.35); }
     k.glow(mouth[0], mouth[1], c * (0.5 + u * 1.2), "255,230,150", 0.8 * u);
     jointGlow(k, "jaws", [mouth[0], mouth[1] + c * 0.35], "Choke its jaws");
   }
@@ -345,5 +346,5 @@ export const createTitanView: Make = kitView<TitanShow>("titan", "#ff9a3b", k =>
     }
   }
   // as it goes down, the rock steams
-  if (t > 27.2 && !k.still && Math.random() < 0.6) k.puff(b.left + Math.random() * b.side, b.top, 1, "90,70,84", c, c * 0.6, "smoke", 1.4);
+  if (t > 27.2 && !k.still && chance(0.6)) k.puff(b.left + Math.random() * b.side, b.top, 1, "90,70,84", c, c * 0.6, "smoke", 1.4);
 });

@@ -189,7 +189,7 @@ export function startWorldRift() {
                     s.x = x0; s.y = y0;
                     if (t < s.born) continue;
                     if (lift > 0) {
-                        if (t > (T as any).halo) s.a += 0.9 / 60;
+                        if (t > (T as any).halo) s.a += 0.9 / 60 * U.beat();
                         const tx = hx + Math.cos(s.a) * hrx, ty = hy + Math.sin(s.a) * hry;
                         let dx = tx, dy = ty;
                         if (t > T.down) { const d = inout(clamp01((t - T.down) / 0.55)); dx = bx + Math.cos(s.a) * (hrx + (R * 1.05 - hrx) * d); dy = (hy + (by - hy) * d) + Math.sin(s.a) * (hry + (R * 0.3 - hry) * d); }

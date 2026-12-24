@@ -366,7 +366,7 @@ export function startSpellsMoves() {
             ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(b.left - 300, base); ctx.lineTo(b.left - 300, base - h * 0.5);
             ctx.bezierCurveTo(x - 200, base - h * 0.7, x - 60, base - h * 1.05, x + 40, base - h * 0.8); ctx.quadraticCurveTo(x - 10, base - h * 0.62, x + 10, base - h * 0.48); ctx.bezierCurveTo(x + 80, base - h * 0.3, x + 120, base - 10, x + 160, base); ctx.fill();
             ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - 60, base - h * 1.0); ctx.quadraticCurveTo(x + 10, base - h * 1.02, x + 40, base - h * 0.8); ctx.stroke();
-            if (Math.random() < 0.6) spray({ x: x + 30, y: base - h * 0.85 }, 3, { color: ["#ffffff", "#c9ecff"], shape: "drop", speed: [100, 300], angle: -0.6, spread: 0.8, size: [2, 5], g: 900, life: [0.5, 0.9] });
+            if (U.chance(0.6)) spray({ x: x + 30, y: base - h * 0.85 }, 3, { color: ["#ffffff", "#c9ecff"], shape: "drop", speed: [100, 300], angle: -0.6, spread: 0.8, size: [2, 5], g: 900, life: [0.5, 0.9] });
         } });
         await wait(600);
         FX.shake(10, 400);
@@ -540,7 +540,7 @@ export function startSpellsMoves() {
         add({ life: 2, draw(ctx: CanvasRenderingContext2D, k: number, t: number) {
             const x = lerp(b.left + 20, b.right - 20, (Math.sin(k * Math.PI * 2 - Math.PI / 2) + 1) / 2), base = b.bottom, h = b.height * 1.1;
             ctx.globalAlpha = Math.sin(k * Math.PI);
-            for (const p of parts) { p.a += 0.25 + (1 - p.k) * 0.2; const y = base - p.k * h, r = 10 + p.k * p.k * 70; ctx.fillStyle = Math.sin(p.a) > 0 ? "rgba(220,230,245,.9)" : "rgba(160,175,200,.7)"; ctx.beginPath(); ctx.arc(x + Math.cos(p.a) * r, y, 4 + p.k * 4, 0, TAU); ctx.fill(); }
+            for (const p of parts) { p.a += (0.25 + (1 - p.k) * 0.2) * U.beat(); const y = base - p.k * h, r = 10 + p.k * p.k * 70; ctx.fillStyle = Math.sin(p.a) > 0 ? "rgba(220,230,245,.9)" : "rgba(160,175,200,.7)"; ctx.beginPath(); ctx.arc(x + Math.cos(p.a) * r, y, 4 + p.k * 4, 0, TAU); ctx.fill(); }
             ctx.drawImage(Glyph.sprite(Math.floor(t * 4) % 2 ? "arrowUD" : "arrowLR", 48), x - 12, base - h * 0.5 - 12, 24, 24);
         } });
         await wait(1500);
@@ -682,7 +682,7 @@ export function startSpellsMoves() {
         flash("#fff3d6", 120, 0.25);
         cloud(f, ({ colors: ["rgba(200,190,180,.7)", "rgba(150,140,130,.6)"], n: 14, r: 80, life: 1 } as any));
         tone({ f: 120, f2: 40, d: 0.3, v: 0.35 });
-        await lob(f, target, { life: 0.8, height: 260, drawFn: (ctx: CanvasRenderingContext2D, x: number, y: number, k) => { ctx.fillStyle = "#2b2233"; ctx.beginPath(); ctx.arc(x, y, 13, 0, TAU); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.3)"; ctx.beginPath(); ctx.arc(x - 4, y - 4, 4, 0, TAU); ctx.fill(); ctx.strokeStyle = "#8a6a4a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 8, y - 10); ctx.quadraticCurveTo(x + 14, y - 20, x + 10, y - 24); ctx.stroke(); spray({ x: x + 10, y: y - 24 }, 1, { color: ["#ffcf3f", "#ff7a1f"], shape: "ember", speed: [20, 80], size: [1, 2], g: 0, life: [0.2, 0.4] }); } });
+        await lob(f, target, { life: 0.8, height: 260, drawFn: (ctx: CanvasRenderingContext2D, x: number, y: number, k) => { ctx.fillStyle = "#2b2233"; ctx.beginPath(); ctx.arc(x, y, 13, 0, TAU); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.3)"; ctx.beginPath(); ctx.arc(x - 4, y - 4, 4, 0, TAU); ctx.fill(); ctx.strokeStyle = "#8a6a4a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 8, y - 10); ctx.quadraticCurveTo(x + 14, y - 20, x + 10, y - 24); ctx.stroke(); if (U.chance(1)) spray({ x: x + 10, y: y - 24 }, 1, { color: ["#ffcf3f", "#ff7a1f"], shape: "ember", speed: [20, 80], size: [1, 2], g: 0, life: [0.2, 0.4] }); } });
         FX.shake(6, 200);
         ring(target, { color: "#ff9f1c", r: 50, width: 6 });
         spray(target, 12, { color: ["#ffcf3f", "#ff7a1f"], shape: "ember", speed: [60, 180], size: [1, 2.5], g: 100, life: [0.4, 0.8] });

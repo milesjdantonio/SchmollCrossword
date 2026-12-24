@@ -1,7 +1,7 @@
 // The moving parts of the drawn bosses and heroes (arms, eyes, sparks: the .bz-* parts) and the dots running along the
 // island's road. The browser can't hand parts of an SVG to the graphics chip, so each one left running lays out and
 // repaints its picture on every frame of the screen. They drift a few pixels over seconds, so here their CSS animations
-// are held still and moved along together twenty times a second (fifteen on a touch screen), and only in pictures that
+// are held still and moved along together by the shared clock, and only in pictures that
 // can be seen. Without this script the CSS plays by itself.
 
 const PART = /^(bz-(float|blink|sway|bit|glow|spin|swirl|glitch|rain)|ws-flow)$/;
@@ -24,12 +24,20 @@ function gather(): void {
   }
 }
 
-// On a touch screen they move with every second beat of the 30-a-second jobs, so they never wake the page on their own.
-let odd = false, held = 0;
-function step(_now: number, gap: number): boolean {
-  if (U.touch()) { odd = !odd; held += gap || 33; if (odd) return true; } else held = gap || 50;
-  if (stale) gather();
+// They are the first thing to slow down: while the page is missing frames they move on every second, third... one, and
+// try again after a while. (Every move repaints the pictures, and at 30 a second a slow drift looks the same.)
+let every = 1, turn = 0, held = 0, checkAt = 0, easeAt = 0;
+function step(now: number, gap: number): boolean {
+  if (now >= checkAt) {
+    checkAt = now + 400;
+    if (U.frames.lag > 0.08) { every = Math.min(4, every + 1); easeAt = now + 20000; }
+    else if (every > 1 && now > easeAt) { every--; easeAt = now + 5000; }
+  }
+  held += gap || 16;
+  if (++turn % every) return true;
+    if (stale) gather();
   const by = Math.min(held, 100), resting = new Map<Element, boolean>(), going: Part[] = [];
+  const cover = U.frames.cover;                  // (behind a full-screen scene they wait)
   let waiting = 0;
   held = 0;
   // (asked about first and moved after: asking about one after moving another makes the browser work out styles again)
@@ -37,7 +45,7 @@ function step(_now: number, gap: number): boolean {
     let rests = resting.get(part.art);
     if (rests === undefined) resting.set(part.art, rests = inView.get(part.art) === false || !!part.art.closest(".frozen"));
     // (a part whose animation was taken off is "idle": moving it would bring the animation back)
-    if (rests) waiting++;
+    if (rests || (cover && !cover.contains(part.art))) waiting++;
     else if (part.move.playState === "paused") going.push(part);
   }
   for (const part of going) part.move.currentTime = part.at += by;
@@ -52,6 +60,6 @@ export function startPuppets(): void {
   document.addEventListener("animationstart", e => {
     if (!PART.test(e.animationName)) return;
     stale = true;
-    if (!stop) stop = U.frames.add(step, U.touch() ? 30 : 20, 3, "puppets");
+    if (!stop) stop = U.frames.add(step, U.TOP, 3, "puppets");
   });
 }

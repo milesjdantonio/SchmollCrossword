@@ -1932,7 +1932,7 @@ const HowTo = (() => {
             go(0);
         }
         // the clock: runs only while playing; when a chapter ends it starts again
-        const pace = U.pacer(U.touch() ? 30 : 60);
+        const pace = U.pacer();
         function frame(t) {
             raf = 0;
             if (document.hidden || !modal.isConnected || paused) return;

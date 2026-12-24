@@ -49,7 +49,7 @@ export const UltimateKit = {
       still: () => U.motion() === "still",
       shake: (amount, ms) => FX.shake(amount, ms),
       look: () => UltimateKit.look,
-      frames: step => U.frames.add(step, 60, 0, "ultimate"),
+      frames: step => U.frames.add(step, 120, 0, "ultimate"),
       tone: (f, f2, d, type, t = 0, v = 0.08) => Sound.tone({ f, f2, d, type, t, v, boss: true }),
     });
     // (not at the start: most fights of a boss with a page never get one that far)

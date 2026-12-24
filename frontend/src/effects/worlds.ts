@@ -147,29 +147,30 @@ export function startWorlds() {
     }
 
     // In a boss fight the boss's lair (lairs.js) covers the whole screen, so the scene behind it rests
-    const resting = () => { const c = document.documentElement.classList; return c.contains("lair-up") && c.contains("in-boss") && !c.contains("credits-on"); };
+    const resting = () => { const c = document.documentElement.classList; return c.contains("screened") || c.contains("lair-up") && c.contains("in-boss") && !c.contains("credits-on"); };
     let wasResting = false;
 
-    // The shared frame clock caps this decorative scene at 60 fps (30 in Lite) and yields to gameplay effects.
+    // The shared frame clock draws this decorative scene at the full rate (30 in Lite) and yields to gameplay effects.
     function loop() {
         if (stopLoop) stopLoop();
         last = performance.now();
-        stopLoop = U.frames.add(frame, U.motion() === "lite" || half || U.touch() ? 30 : 60, 2, "worlds");
+        stopLoop = U.frames.add(frame, U.motion() === "lite" || half ? 30 : U.TOP, 2, "worlds");
     }
 
-    // While someone is typing, the decorative scene draws at 30 fps so the keystroke's style work has the frame.
+    // While someone is typing on a device that has little to spare (a touch screen, or one that's missing frames), the
+    // decorative scene draws at 30 fps so the keystroke's style work has the frame.
     let lastKey = 0;
     if (typeof window !== "undefined") window.addEventListener("keydown", () => { lastKey = performance.now(); remote.typing(); }, { passive: true, capture: true });
 
     function frame(now: number) {
         if (!scene) { stopLoop = null; return false; }
-        if (now - last < 30 && now - lastKey < 1500 && U.motion() !== "still") return true;
+        if (now - last < 30 && now - lastKey < 1500 && (U.touch() || U.frames.step > 14) && U.motion() !== "still") return true;
         const gap = now - last;
         const dt = U.clamp(gap / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
         last = now;
         t += dt;
         if (U.motion() === "full" && !covered && !half && now - lastKey > 1500) {
-            if (gap > 22 && gap < 250) slow++; else if (slow > 0) slow -= 0.5;
+            if (gap > Math.max(22, U.frames.refresh * 1.6) && gap < 250) slow++; else if (slow > 0) slow -= 0.5;
             if (slow > 90) {
                 slow = 0;
                 if (cap > 0.75) { cap -= 0.25; size(); if (scene && scene.resize) scene.resize(W, H); }

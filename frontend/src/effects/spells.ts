@@ -52,7 +52,7 @@ export function startSpells() {
         if (stopFrame || !running || !effects.length || document.hidden || still()) return;
         last = performance.now();
         canvas.style.visibility = "";
-        stopFrame = U.frames.add(loop, lite() ? 30 : 60, 0, "spells");
+        stopFrame = U.frames.add(loop, lite() ? 30 : U.TOP, 0, "spells");
     }
     function loop(now: number) {
         if (document.hidden) { stopFrame = null; return false; }
@@ -463,15 +463,16 @@ export function startSpells() {
             add({ life, draw(ctx: CanvasRenderingContext2D, k: number) {
                 const x = start.x + (p.x - start.x) * k, y = start.y + (p.y - start.y) * k * k;
                 const tx = x - (p.x - start.x) * 0.38, ty = y - (p.y - start.y) * 0.38 * (0.4 + k);
-                if (!lite() && Math.random() < 0.8) embers.push({ x: x + rnd(-6, 6), y: y + rnd(-6, 6), age: 0, s: rnd(1, 2.6) });
+                if (!lite() && U.chance(0.8)) embers.push({ x: x + rnd(-6, 6), y: y + rnd(-6, 6), age: 0, s: rnd(1, 2.6) });
                 ctx.globalCompositeOperation = "lighter";
                 const grad = ctx.createLinearGradient(tx, ty, x, y);
                 grad.addColorStop(0, "transparent"); grad.addColorStop(0.6, fade(color, 0.6)); grad.addColorStop(1, tail);
                 ctx.strokeStyle = grad; ctx.lineCap = "round";
                 ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke();
                 ctx.lineWidth = 6; ctx.strokeStyle = "rgba(255,250,220,.8)"; ctx.beginPath(); ctx.moveTo((tx + x * 2) / 3, (ty + y * 2) / 3); ctx.lineTo(x, y); ctx.stroke();
+                const beat = U.beat();
                 for (const e of embers) {
-                    e.age += 0.016; e.y += 0.6;
+                    e.age += 0.016 * beat; e.y += 0.6 * beat;
                     const a = 1 - e.age / 0.4;
                     if (a <= 0) continue;
                     ctx.globalAlpha = a * (0.6 + Math.random() * 0.4);

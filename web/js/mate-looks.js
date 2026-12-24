@@ -257,7 +257,7 @@ const MateLooks = (() => {
         (v.banner ? drawBanner : drawIcon)(g, v, v.w, v.h, u, t, pop);
     }
     let raf = 0, idle = 0;
-    const visible = new Set(), pace = typeof U !== "undefined" && U.pacer ? U.pacer(60) : () => true;
+    const visible = new Set(), pace = typeof U !== "undefined" && U.pacer ? U.pacer() : () => true;
     function frame(now) {
         if (!pace(now)) { raf = requestAnimationFrame(frame); return; }
         let busy = 0;

@@ -6,7 +6,7 @@ import vm from "node:vm";
 
 // (a Windows checkout has CRLF line endings; the markers below are looked for with plain newlines)
 const source = readFileSync(new URL("../../../web/js/util.js", import.meta.url), "utf8").split(String.fromCharCode(13)).join("");
-const start = source.indexOf("    const frames = (() => {");
+const start = source.indexOf("    // ---- how often things are drawn ----");
 const end = source.indexOf("\n\n    return { pacer, frames,", start);
 assert.ok(start >= 0 && end > start, "shared frame scheduler is present");
 
@@ -24,9 +24,10 @@ function boot() {
         window: { Perf: { measure: (who, ms) => measurements.push({ who, ms }) } },
         console
     };
-    vm.runInNewContext(source.slice(start, end) + "\nglobalThis.scheduler = frames;", context);
+    vm.runInNewContext(source.slice(start, end) + "\nglobalThis.scheduler = frames; globalThis.kit = { chance, beat, ease60, inFrames, pacer };", context);
     return {
         scheduler: context.scheduler,
+        kit: context.kit,
         step(time) {
             clock = time;
             for (const [key, timer] of [...timers]) if (timer.at <= time) { timers.delete(key); timer.fn(); }
@@ -118,4 +119,59 @@ test("the shared budget never pushes a 30 fps task below its floor", () => {
     h.scheduler.add(() => { decoration++; return true; }, 30, 2);
     h.step(0);
     assert.equal(decoration, 1);
+});
+
+// A screen of the given rate for some seconds, with the frames it can't manage left out
+const play = (h, hz, seconds, from = 0, every = 1) => {
+    const n = Math.round(hz * seconds / every), ms = 1000 / hz * every;
+    for (let i = 1; i <= n; i++) h.step(from + i * ms);
+    return from + n * ms;
+};
+const perSecond = (hz, every = 1) => {
+    const h = boot();
+    let runs = 0;
+    h.scheduler.add(() => { runs++; return true; }, 120, 0);
+    const warm = play(h, hz, 2, 0, every);
+    runs = 0;
+    play(h, hz, 1, warm, every);
+    return runs;
+};
+
+test("full-rate tasks draw on every frame of the screen, up to about 120 a second", () => {
+    assert.ok(Math.abs(perSecond(60) - 60) <= 1);
+    assert.ok(Math.abs(perSecond(90) - 90) <= 1);
+    assert.ok(Math.abs(perSecond(120) - 120) <= 1);
+    assert.ok(Math.abs(perSecond(144) - 144) <= 1);
+    assert.ok(Math.abs(perSecond(240) - 120) <= 1);
+});
+
+test("a device that keeps missing frames gets an even 60, then full rate again once it keeps up", () => {
+    const h = boot();
+    let runs = 0;
+    h.scheduler.add(() => { runs++; return true; }, 120, 0);
+    let at = play(h, 120, 1);
+    // every third frame takes twice as long
+    for (let i = 0; i < 120; i++) { at += i % 2 ? 1000 / 60 : 1000 / 120; h.step(at); }
+    assert.ok(h.scheduler.step > 16 && h.scheduler.step < 17, "stepped down to 60, is " + h.scheduler.step);
+    runs = 0;
+    at = play(h, 120, 1, at);
+    assert.ok(Math.abs(runs - 60) <= 2, "an even 60, was " + runs);
+    at = play(h, 120, 9, at);
+    assert.ok(h.scheduler.step < 9, "full rate again");
+});
+
+test("things that happen by chance on each frame happen as often in a second at 60 and 120", () => {
+    const made = hz => {
+        const h = boot();
+        let n = 0, turned = 0, left = 1;
+        h.scheduler.add(() => { if (h.kit.chance(0.5)) n++; turned += h.kit.beat(); left *= 1 - h.kit.ease60(0.02); return true; }, 120, 0);
+        let at = play(h, hz, 1);
+        n = 0; turned = 0; left = 1;
+        play(h, hz, 20, at);
+        return { n: n / 20, turned: turned / 20, left };
+    };
+    const a = made(60), b = made(120);
+    assert.ok(Math.abs(a.n - 30) < 5 && Math.abs(b.n - 30) < 5, `${a.n} and ${b.n} a second`);
+    assert.ok(Math.abs(a.turned - b.turned) < 1);
+    assert.ok(Math.abs(Math.log(a.left) - Math.log(b.left)) < 0.6);
 });

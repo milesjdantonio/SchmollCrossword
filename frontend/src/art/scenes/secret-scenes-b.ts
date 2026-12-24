@@ -535,8 +535,8 @@ import { SecretScenes } from "./secret-scenes-a";
                 }
                 for (const d of debris) piece(d, true);
                 if (!preview) {
-                    if (Math.random() < 0.8) { const side = Math.random() < 0.5 ? -1 : 1; grain(wx + side * s * U.rand(0.75, 1.15), worm.y + s * U.rand(0.35, 0.95) - py * 8, side * U.rand(0, 18), U.rand(20, 70), 1.4 + Math.random() * 2, 1.5, false); }
-                    if (Math.random() < 0.5) burst(hole.x + (Math.random() - 0.5) * s * 2.6, hole.y + s * 0.05, 1, 150, 10);
+                    if (U.chance(0.8)) { const side = Math.random() < 0.5 ? -1 : 1; grain(wx + side * s * U.rand(0.75, 1.15), worm.y + s * U.rand(0.35, 0.95) - py * 8, side * U.rand(0, 18), U.rand(20, 70), 1.4 + Math.random() * 2, 1.5, false); }
+                    if (U.chance(0.5)) burst(hole.x + (Math.random() - 0.5) * s * 2.6, hole.y + s * 0.05, 1, 150, 10);
                 }
                 }
                 g.fillStyle = `rgb(${C.dust})`;
@@ -826,7 +826,7 @@ import { SecretScenes } from "./secret-scenes-a";
             Worlds.glow(g, x, bottom, w * 3.4 * (1 + Math.sin(t * 6 + f.x) * 0.08), "#ffb02e", 0.85);    // where it lands
             g.fillStyle = C.lava[0];
             for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(x + (i - 2) * w * 0.52, bottom + Math.abs(i - 2) * 2, w * (0.34 - Math.abs(i - 2) * 0.06) * (1 + Math.sin(t * 9 + i * 2) * 0.25), Math.PI, TAU); g.fill(); }
-            if (!preview && Math.random() < 0.3) spark(x + (Math.random() - 0.5) * w * 2, bottom - 2, 70 + Math.random() * 130, (Math.random() - 0.5) * 130);
+            if (!preview && U.chance(0.3)) spark(x + (Math.random() - 0.5) * w * 2, bottom - 2, 70 + Math.random() * 130, (Math.random() - 0.5) * 130);
         }
         // the column of fire the lake throws up: three tongues, one inside another
         function drawGeyser(g, t: number, x: number, y: number, h: number, w: number) {
@@ -930,7 +930,7 @@ import { SecretScenes } from "./secret-scenes-a";
                     if (k >= 1) { geyser = null; nextGeyser = t + 9 + Math.random() * 8; }
                     else {
                         const h = H * 0.3 * Math.sin(Math.PI * Math.min(1, k * 1.15)), w = unit * 0.022, y = ly + H * 0.045;
-                        if (h > 2) { drawGeyser(g, t, geyser.x - px * 18, y, h, w); if (Math.random() < 0.8) spark(geyser.x + (Math.random() - 0.5) * w, y - h, 40 + Math.random() * 170, (Math.random() - 0.5) * 190); }
+                        if (h > 2) { drawGeyser(g, t, geyser.x - px * 18, y, h, w); if (U.chance(0.8)) spark(geyser.x + (Math.random() - 0.5) * w, y - h, 40 + Math.random() * 170, (Math.random() - 0.5) * 190); }
                     }
                 }
                 // the foreground, its crystals breathing light

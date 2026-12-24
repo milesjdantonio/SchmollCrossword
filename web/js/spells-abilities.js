@@ -289,7 +289,7 @@
             const sweep = (Math.sin(k * n * Math.PI) + 1) / 2, x = lerp(a.x - 20, b.x + 20, sweep), y = lerp(a.y, b.y, sweep) - 6;
             ctx.globalAlpha = 0.35; ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(Math.min(a.x, b.x) - 24, Math.min(a.y, b.y) - 18, Math.abs(b.x - a.x) + 48, Math.abs(b.y - a.y) + 36);
             ctx.globalAlpha = 1; drawEraser(ctx, x, y, Math.sin(t * 30) * 0.12 - 0.15);
-            if (Math.random() < 0.6) spray({ x, y: y + 14 }, 2, { color: ["#ff9fb4", "#e7c4cc", "#f6e9ee"], shape: "crumb", speed: [60, 200], angle: Math.PI / 2, spread: 1.2, size: [2, 4], g: 600, life: [0.4, 0.8] });
+            if (U.chance(0.6)) spray({ x, y: y + 14 }, 2, { color: ["#ff9fb4", "#e7c4cc", "#f6e9ee"], shape: "crumb", speed: [60, 200], angle: Math.PI / 2, spread: 1.2, size: [2, 4], g: 600, life: [0.4, 0.8] });
         } }); setTimeout(res, 1100); });
         await leave(ghosts, "smear", { stagger: 40 });
     });
@@ -763,7 +763,7 @@
             ctx.fillStyle = "#ffe066"; ctx.shadowColor = "#ffe066"; ctx.shadowBlur = 16;
             ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.arc(last.x, last.y, r, mouth / 2, TAU - mouth / 2); ctx.closePath(); ctx.fill();
             ctx.shadowBlur = 0; ctx.fillStyle = "#2b2233"; ctx.beginPath(); ctx.arc(last.x + 2, last.y - 8, 2.5, 0, TAU); ctx.fill();
-            if (Math.random() < 0.5) spray(last, 2, { color: ["#2bf0ff", "#ff2bd6", "#ffe066"], shape: "square", speed: [60, 160], size: [3, 5], g: 300, life: [0.3, 0.6] });
+            if (U.chance(0.5)) spray(last, 2, { color: ["#2bf0ff", "#ff2bd6", "#ffe066"], shape: "square", speed: [60, 160], size: [3, 5], g: 300, life: [0.3, 0.6] });
         } });
         await wait(1200);
     });
@@ -814,7 +814,7 @@
         const a = c.from, b = mid(bossBoard()), trail = [];
         add({ life: 1.6, draw(ctx, k, t) {
             const q = ease(Math.min(1, k * 1.2)), x = lerp(a.x, b.x, q) + Math.sin(q * 9) * 40, y = lerp(a.y, b.y, q) - Math.sin(q * Math.PI) * 140;
-            trail.push([x, y]); if (trail.length > 24) trail.shift();
+            trail.push([x, y]); while (trail.length > U.inFrames(24)) trail.shift();
             ctx.globalAlpha = k > 0.85 ? (1 - k) / 0.15 : 1;
             trail.forEach(([px, py], i) => { ctx.globalAlpha = i / trail.length * 0.4; ctx.fillStyle = "#bff3e4"; ctx.beginPath(); ctx.arc(px, py + 10, 14 * i / trail.length, 0, TAU); ctx.fill(); });
             ctx.globalAlpha = q >= 1 ? Math.max(0, 1 - (k - 0.83) * 6) : 0.9; ctx.shadowColor = "#bff3e4"; ctx.shadowBlur = 24; ctx.fillStyle = "#effffa";
@@ -837,7 +837,7 @@
             ctx.beginPath(); pts2.slice(0, n).forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.stroke();
             const [qx, qy] = pts2[n - 1];
             ctx.save(); ctx.translate(qx, qy); ctx.rotate(-0.8); ctx.fillStyle = "rgba(240,236,255,.9)"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(10, -30, 4, -60); ctx.quadraticCurveTo(-10, -30, 0, 0); ctx.fill(); ctx.restore();
-            if (Math.random() < 0.5) spray({ x: qx, y: qy }, 1, { color: "#cfc6ff", shape: "glow", speed: [10, 40], size: [3, 6], g: 30, life: [0.4, 0.7], add: true });
+            if (U.chance(0.5)) spray({ x: qx, y: qy }, 1, { color: "#cfc6ff", shape: "glow", speed: [10, 40], size: [3, 6], g: 30, life: [0.4, 0.7], add: true });
         } });
         await wait(1500);
     });
@@ -1028,7 +1028,7 @@
             ctx.globalCompositeOperation = "lighter";
             path.forEach(([px, py], i) => K.haloAt(ctx, px, py, 4 + i * 0.9, i % 3 ? "#c49bff" : "#fff6d8", i / path.length));
             K.haloAt(ctx, x, y, 34, "#fff6d8", 1); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, 6, 0, TAU); ctx.fill();
-            if (Math.random() < 0.6) spray({ x, y }, 1, { color: ["#fff6d8", "#c49bff"], shape: "star", speed: [20, 90], size: [2, 4], g: 120, life: [0.4, 0.8] });
+            if (U.chance(0.6)) spray({ x, y }, 1, { color: ["#fff6d8", "#c49bff"], shape: "star", speed: [20, 90], size: [2, 4], g: 120, life: [0.4, 0.8] });
         } });
         await wait(900);
         // it settles on the board, big and bright, pulsing while it waits

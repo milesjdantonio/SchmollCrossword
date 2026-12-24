@@ -633,7 +633,7 @@ export function startCampaign() {
                 heroWalking = false; drawHero(); done();
                 return false;
             };
-            U.frames.add(step, 60, 1, "campaign-hero-walk");
+            U.frames.add(step, U.TOP, 1, "campaign-hero-walk");
         });
     }
     // the bosses you've beaten: each one gives your hero new parts (hero.js)
@@ -756,7 +756,7 @@ export function startCampaign() {
                 done();
                 return false;
             };
-            U.frames.add(step, 60, 1, "campaign-road-reveal");
+            U.frames.add(step, U.TOP, 1, "campaign-road-reveal");
         });
         await walk;
         if (U.view() !== "campaign" || data.section !== si) return;
@@ -881,7 +881,7 @@ export function startCampaign() {
     function wakePortraits() {
         if (!portraitStop && !document.hidden && U.motion() !== "still") {
             portraitLast = performance.now();
-            portraitStop = U.frames.add(portraitFrame, U.touch() ? 30 : 60, 2, "campaign-portraits");
+            portraitStop = U.frames.add(portraitFrame, U.TOP, 2, "campaign-portraits");
         }
     }
     function stopPortraits() { if (portraitStop) portraitStop(); portraitStop = null; }
@@ -4320,7 +4320,7 @@ export function startCampaign() {
         const it = INTERCEPT[mv.kind] && { ...INTERCEPT[mv.kind], ...(surged(f.world) ? { hits: 1 } : {}) };
         if (!it || f.windup < 1) return;                // Silent Wings: no warning, no target
         let left = it.hits, p = randomSpot(), a = Math.random() * Math.PI * 2, prev = performance.now();
-        const speed = Math.min(105, 40 + (f.si || 0) * 4) * (it.speed || 1), pace = U.pacer(60);
+        const speed = Math.min(105, 40 + (f.si || 0) * 4) * (it.speed || 1), pace = U.pacer();
         const el = U.el("button", { type: "button", class: "counter-target look-" + it.look, "aria-label": "Counter: click the " + LOOK_NAME[it.look], title: "Click the " + LOOK_NAME[it.look],
             style: { "--c": bossOf(f.world).color },
             html: `<svg viewBox="0 0 64 64" aria-hidden="true">${ICON[it.look] || ICON.target}</svg><span class="ct-label">${it.hits > 1 ? `×${it.hits}` : "Click!"}</span><i class="ct-ring"></i>` });
@@ -5335,7 +5335,7 @@ export function startCampaign() {
         if (!b.el.isConnected) return;
         const q = U.center(b.el), m = 46, pos = { x: q.x, y: q.y };
         let a = Math.random() * Math.PI * 2, prev = performance.now(), state = "dash", left = 0.5, speed = 320, scared = 0;
-        const pace = U.pacer(60);
+        const pace = U.pacer();
         b.el.classList.remove("swoop"); b.el.classList.add("flying");
         b.bolt = () => { state = "dash"; left = 0.4; speed = 520; a = Math.atan2(pos.y - pointer.y, pos.x - pointer.x) + (Math.random() - 0.5) * 2.4; };
         const step = now => {
@@ -5371,7 +5371,7 @@ export function startCampaign() {
         const q = U.center(b.el), m = 46;
         const pos = { x: q.x, y: q.y }, speed = 0.75 * (45 + (b.f.si || 0) * 9);
         let a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, prev = performance.now();
-        const pace = U.pacer(60);
+        const pace = U.pacer();
         b.el.classList.remove("swoop"); b.el.classList.add("flying");
         const step = now => {
             if (!b.held || !b.el.isConnected) return;
@@ -5926,7 +5926,7 @@ export function startCampaign() {
                     const [r, c] = id.split(",").map(Number), m = mvCenter([r, c]);
                     if (!splashed.has(id) && frontX <= m.x - X0 + cell * 0.3) { splashed.add(id); FX.burst({ x: m.x, y: m.y, n: 9, colors: ["#fff6c4", "#ffe07a", "#ffffff"], shape: "circle", speed: [80, 200], gravity: 220, life: [0.4, 0.8], size: [2, 6] }); FX.ring({ x: m.x, y: m.y, color: "#ffe07a", r0: cell * 0.3, r1: cell * 1.0, dur: 0.5, width: 4 }); }
                 }
-                if (Math.random() < 0.8) FX.burst({ x: frontX + X0, y: Y0 + bT + Math.random() * zh, n: 3, colors: ["#ffffff", "#dff6ff", "#8fd8ff"], shape: "circle", speed: [80, 320], gravity: 420, life: [0.4, 0.9], size: [3, 8] });
+                if (U.chance(0.8)) FX.burst({ x: frontX + X0, y: Y0 + bT + Math.random() * zh, n: 3, colors: ["#ffffff", "#dff6ff", "#8fd8ff"], shape: "circle", speed: [80, 320], gravity: 420, life: [0.4, 0.9], size: [3, 8] });
                 if (q >= 1) { mode = "drain"; ct = 0; FX.shake(8, 450); for (const [r, c] of lost) { const id = r + "," + c; if (!wiped.has(id)) { wiped.add(id); bossWipe([[r, c, ""]]); } } }
             } else {                                                                         // the sea draws back to the right and is gone
                 ct += dt; const q = Math.min(1, ct / 1.8);
@@ -6468,7 +6468,7 @@ export function startCampaign() {
                 const q = Math.min(1, (now - t0) / 1000 / T), x = from.x + (to.x - from.x) * q, y = from.y + (to.y - from.y) * q - Math.sin(q * Math.PI) * sz * 1.4;
                 if (Math.hypot(x - px, y - py) > 0.5) ang = Math.atan2(y - py, x - px) * 180 / Math.PI; px = x; py = y;
                 mvPut(el, x, y, sz * 1.2, 0.5, ang, 1);
-                FX.burst({ x, y, n: 1, colors: ["#ffd23f", "#ff7a1a", "#ff3a14"], shape: "circle", speed: [10, 60], gravity: -20, life: [0.25, 0.55], size: [4, 11], glow: true, shrink: true });
+                if (U.chance(1)) FX.burst({ x, y, n: 1, colors: ["#ffd23f", "#ff7a1a", "#ff3a14"], shape: "circle", speed: [10, 60], gravity: -20, life: [0.25, 0.55], size: [4, 11], glow: true, shrink: true });
                 if (q < 1) { requestAnimationFrame(step); return; }
                 el.remove();
                 const ch = Game.state.letters[r][c];
@@ -7403,7 +7403,7 @@ export function startCampaign() {
         if (s.drag) return;
         s.t += dt; s.born += dt;
         const z = lib.zone || { l: 0, r: innerWidth, t: 0, b: innerHeight };
-        if (s.born < 0.6) { s.x += (s.home.x - 30 - s.x) * 0.05; }
+        if (s.born < 0.6) { s.x += (s.home.x - 30 - s.x) * U.ease60(0.05); }
         s.y += s.vy * dt;
         s.x += Math.sin(s.t * 1.3 + s.idx) * 26 * dt;
         if (s.y > z.b) { s.y = z.t; s.x = z.l + Math.random() * (z.r - z.l); }
@@ -9434,7 +9434,7 @@ export function startCampaign() {
                         Sound.tone({ f: 600, f2: 900, d: 0.15, v: 0.05, type: "triangle", boss: true });
                         floatText("Scribbled out!");
                         if (rings.every(q => q.gone)) { bossStun(1.5); mvStop("circles", true); }
-                    } else if (Math.random() < 0.25) Sound.tone({ f: 220 + Math.random() * 80, d: 0.04, v: 0.025, type: "sawtooth", boss: true });
+                    } else if (U.chance(0.25)) Sound.tone({ f: 220 + Math.random() * 80, d: 0.04, v: 0.025, type: "sawtooth", boss: true });
                 },
                 end: () => { r.last = null; }
             });
@@ -12436,7 +12436,7 @@ export function startCampaign() {
                 // run: the wave front crosses the row and each letter hops as it passes
                 const q = 1 - Math.max(0, t) / run, x0 = cur.dir > 0 ? z.left - sz * 0.5 : z.right + sz * 0.5, x1 = cur.dir > 0 ? z.right + sz * 0.5 : z.left - sz * 0.5, wx = x0 + (x1 - x0) * q;
                 mvPut(wave, wx, y, sz * 0.9, 1.25, cur.dir > 0 ? 0 : 180, 1); wave.style.opacity = "1";
-                FX.burst({ x: wx, y, n: 2, colors: ["#fff3a0", "#ffe14a", "#ffffff"], shape: "spark", speed: [40, 160], gravity: 100, life: [0.2, 0.5], size: [2, 5] });
+                if (U.chance(1)) FX.burst({ x: wx, y, n: 2, colors: ["#fff3a0", "#ffe14a", "#ffffff"], shape: "spark", speed: [40, 160], gravity: 100, life: [0.2, 0.5], size: [2, 5] });
                 const progressed = cur.dir > 0 ? (wx - z.left) / sz : (z.right - wx) / sz;
                 // apply every edit and hop whose cell the front has reached
                 const reached = ([r, c]) => (cur.dir > 0 ? c + 0.5 <= progressed : (n - c - 0.5) <= progressed);
@@ -12848,7 +12848,7 @@ export function startCampaign() {
                     if (d.aim > 0) {
                         d.aim -= dt;
                         if (d.still) { if (d.aim > 0.3) { const now = mvId([g.row, g.col]); if (d.target !== now) { unmark(d); d.target = now; const cl = mvCell(now); if (cl) cl.classList.add("mv-aimed"); } } }
-                        if (d.target) { const c = mvCenter(d.target.split(",").map(Number)); if (Math.random() < 0.5) FX.burst({ x: d.x + (c.x - d.x) * Math.random(), y: d.y + (c.y - d.y) * Math.random(), n: 1, colors: ["#ff2d3d"], shape: "circle", speed: [0, 10], gravity: 0, life: [0.1, 0.2], size: [1.5, 3] }); }
+                        if (d.target) { const c = mvCenter(d.target.split(",").map(Number)); if (U.chance(0.5)) FX.burst({ x: d.x + (c.x - d.x) * Math.random(), y: d.y + (c.y - d.y) * Math.random(), n: 1, colors: ["#ff2d3d"], shape: "circle", speed: [0, 10], gravity: 0, life: [0.1, 0.2], size: [1.5, 3] }); }
                         if (d.aim <= 0 && d.target) {
                             const cell = d.target.split(",").map(Number), c = mvCenter(cell);
                             mvBeam(d.x, d.y + sz * 0.1, c.x, c.y, { col: "#ff2d3d", ms: 300 });
@@ -13398,7 +13398,7 @@ export function startCampaign() {
             }
             const q = Math.min(1, (t - 0.7) / 1.0), x = x0 + (x1 - x0) * q, yy = y - Math.sin(q * Math.PI * 3) * sz * 0.28 * (1 - q * 0.5);
             mvPut(clown, x, yy, sz * 0.95, 1, (t - 0.7) * 760 * dir, 1); tally.style.opacity = "1"; mvPut(tally, x, yy - sz * 0.85, sz * 1.2, 0.5, 0, 1);
-            if (Math.random() < 0.6) FX.burst({ x, y: yy, n: 1, colors: ["#f4cf64", "#ff6a9a", "#3fa7ff", "#3fc46a"], shape: "rect", speed: [20, 90], gravity: 200, life: [0.4, 0.9], size: [3, 6] });
+            if (U.chance(0.6)) FX.burst({ x, y: yy, n: 1, colors: ["#f4cf64", "#ff6a9a", "#3fa7ff", "#3fc46a"], shape: "rect", speed: [20, 90], gravity: 200, life: [0.4, 0.9], size: [3, 6] });
             for (let c = 0; c < n; c++) {
                 const id = row + "," + c, p = mvCenter([row, c]);
                 if (hit.has(id) || (dir > 0 ? p.x > x : p.x < x)) continue;
@@ -13496,7 +13496,7 @@ export function startCampaign() {
                         b.bt += dt / 0.95; const q = Math.min(1, b.bt), c = mvCenter(b.tx), e = q * q;
                         b.x = b.sx + (c.x - b.sx) * e + Math.sin(q * 9) * (1 - q) * sz * 0.3; b.y = b.sy + (c.y - b.sy) * e - Math.sin(q * Math.PI) * sz * 1.2;
                         mvPut(b.el, b.x, b.y, sz * 0.8, 1.5, (c.x - b.sx) * 0.05, 1);
-                        if (Math.random() < 0.5) FX.burst({ x: b.x, y: b.y - sz * 0.5, n: 1, colors: ["#ffd23f", "#ff8a3d"], shape: "spark", speed: [20, 90], gravity: 60, life: [0.2, 0.4], size: [2, 4] });
+                        if (U.chance(0.5)) FX.burst({ x: b.x, y: b.y - sz * 0.5, n: 1, colors: ["#ffd23f", "#ff8a3d"], shape: "spark", speed: [20, 90], gravity: 60, life: [0.2, 0.4], size: [2, 4] });
                         if (q >= 1) { b.state = "pop"; boom(b); }
                     }
                 }
@@ -13606,7 +13606,7 @@ export function startCampaign() {
                     r.x = r.x0 + (c.x - r.x0) * e + Math.sin(q * 11) * sz * 0.08 * (1 - q); r.y = z.bottom + sz * 1.6 + (c.y - (z.bottom + sz * 1.6)) * e;
                     mvPut(r.el, r.x, r.y, sz * 0.5, 2.5, Math.atan2(c.y - r.y, c.x - r.x) * 180 / Math.PI + 90, 1);
                     mvPut(r.ring, c.x, c.y, sz * 3, 1, 0, 0.7 + 0.3 * q);
-                    FX.burst({ x: r.x, y: r.y + sz * 0.35, n: 2, colors: [r.pal[0], "#ffd23f", "#ffffff"], shape: "circle", speed: [10, 70], gravity: 60, life: [0.3, 0.7], size: [2, 5] });
+                    if (U.chance(1)) FX.burst({ x: r.x, y: r.y + sz * 0.35, n: 2, colors: [r.pal[0], "#ffd23f", "#ffffff"], shape: "circle", speed: [10, 70], gravity: 60, life: [0.3, 0.7], size: [2, 5] });
                     if (q >= 1) { r.done = true; r.el.remove(); r.ring.remove(); burst(r); }
                 }
                 for (let i = rockets.length - 1; i >= 0; i--) if (rockets[i].done) rockets.splice(i, 1);
@@ -14248,7 +14248,7 @@ export function startCampaign() {
                 for (let i = falling.length - 1; i >= 0; i--) {
                     const e = falling[i]; e.t += dt / 0.8; const q = Math.min(1, e.t), x = e.x0 + (e.tx - e.x0) * q, y = e.y0 + (e.ty - e.y0) * q * q;
                     mvPut(e.el, x, y, sz * 0.5, 1.4, Math.atan2(e.ty - e.y0, e.tx - e.x0) * 57 - 90, 1);
-                    FX.burst({ x, y, n: 2, colors: ["#ffd23f", "#ff7a1a"], shape: "spark", speed: [10, 60], gravity: -20, life: [0.2, 0.5], size: [2, 5] });
+                    if (U.chance(1)) FX.burst({ x, y, n: 2, colors: ["#ffd23f", "#ff7a1a"], shape: "spark", speed: [10, 60], gravity: -20, life: [0.2, 0.5], size: [2, 5] });
                     if (q >= 1) { e.el.remove(); falling.splice(i, 1); light(e.cell); FX.ring({ x: e.tx, y: e.ty, color: "#ffb02e", r0: 4, r1: sz * 0.9, dur: 0.35, width: 3 }); }
                 }
                 for (const [id, fl] of [...fires]) {
@@ -14300,7 +14300,7 @@ export function startCampaign() {
             const t = Math.random(), x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, spread = w * (0.1 + 0.45 * t);
             const nx = -Math.sin(ang) * (Math.random() - 0.5) * spread, ny = Math.cos(ang) * (Math.random() - 0.5) * spread;
             FX.burst({ x: x + nx, y: y + ny, n: 2, colors: ["#ffd25a", "#ff8a1e", "#ff4a14"], shape: "circle", speed: [30, 140], gravity: -60, life: [0.25, 0.6], size: [6 + t * 8, 12 + t * 12], glow: true, shrink: true, alpha: 0.85 });
-            if (Math.random() < 0.5) FX.burst({ x: x + nx, y: y + ny - 8, n: 1, colors: ["#3a2e2a", "#5a4a44"], shape: "circle", speed: [10, 60], gravity: -90, life: [0.7, 1.4], size: [8, 18], alpha: 0.55 });
+            if (U.chance(0.5)) FX.burst({ x: x + nx, y: y + ny - 8, n: 1, colors: ["#3a2e2a", "#5a4a44"], shape: "circle", speed: [10, 60], gravity: -90, life: [0.7, 1.4], size: [8, 18], alpha: 0.55 });
         }, 38);
         setTimeout(() => { el.classList.remove("go"); el.classList.add("out"); setTimeout(() => el.remove(), 320); }, ms);
         FX.burst({ x: x1, y: y1, n: 22, colors: ["#fff6c8", "#ffb23a", "#ff5a14"], shape: "circle", speed: [60, 320], gravity: 120, life: [0.3, 0.9], size: [4, 12], glow: true });
@@ -14336,8 +14336,8 @@ export function startCampaign() {
             if (len > 8 && Math.random() < dt * 40) {
                 const k = Math.random(), x = m.x + Math.cos(ang) * len * k, y = m.y + Math.sin(ang) * len * k, sp = ww * (0.1 + 0.4 * k);
                 const nx = -Math.sin(ang) * (Math.random() - 0.5) * sp, ny = Math.cos(ang) * (Math.random() - 0.5) * sp;
-                FX.burst({ x: x + nx, y: y + ny, n: 1, colors: ["#ffd25a", "#ff8a1e", "#ff4a14"], shape: "circle", speed: [30, 120], gravity: -70, life: [0.25, 0.55], size: [4 + k * 6, 8 + k * 10], glow: true, shrink: true, alpha: 0.85 });
-                if (k > 0.6 && Math.random() < 0.4) FX.burst({ x: x + nx, y: y + ny - 6, n: 1, colors: ["#3a2e2a", "#5a4a44"], shape: "circle", speed: [10, 50], gravity: -90, life: [0.6, 1.2], size: [8, 16], alpha: 0.5 });
+                if (U.chance(1)) FX.burst({ x: x + nx, y: y + ny, n: 1, colors: ["#ffd25a", "#ff8a1e", "#ff4a14"], shape: "circle", speed: [30, 120], gravity: -70, life: [0.25, 0.55], size: [4 + k * 6, 8 + k * 10], glow: true, shrink: true, alpha: 0.85 });
+                if (k > 0.6 && U.chance(0.4)) FX.burst({ x: x + nx, y: y + ny - 6, n: 1, colors: ["#3a2e2a", "#5a4a44"], shape: "circle", speed: [10, 50], gravity: -90, life: [0.6, 1.2], size: [8, 16], alpha: 0.5 });
             }
             raf = requestAnimationFrame(step);
         };
@@ -14563,7 +14563,7 @@ export function startCampaign() {
                     b.x = b.from.x + (e.x - b.from.x) * q; b.y = b.from.y + (e.y - b.from.y) * q - Math.sin(q * Math.PI) * sz * 1.8;
                     { const ox = b.px == null ? b.x : b.px, oy = b.py == null ? b.y : b.py; if (Math.hypot(b.x - ox, b.y - oy) > 0.5) b.ang = Math.atan2(b.y - oy, b.x - ox) * 180 / Math.PI; b.px = b.x; b.py = b.y; }
                     mvPut(b.el, b.x, b.y, sz * 1.15, 0.5, b.ang, 1);
-                    FX.burst({ x: b.x, y: b.y, n: 1, colors: ["#ffd23f", "#ff7a1a", "#ff3a14"], shape: "circle", speed: [10, 60], gravity: -20, life: [0.25, 0.55], size: [4, 10] });
+                    if (U.chance(1)) FX.burst({ x: b.x, y: b.y, n: 1, colors: ["#ffd23f", "#ff7a1a", "#ff3a14"], shape: "circle", speed: [10, 60], gravity: -20, life: [0.25, 0.55], size: [4, 10] });
                     if (q >= 1) {
                         b.gone = true; b.el.remove(); balls.splice(i, 1);
                         FX.ring({ x: e.x, y: e.y, color: "#ff7a1a", r0: 6, r1: sz * 1.5, dur: 0.45, width: 5 }); FX.shake(5, 200); mvBeep(120, 45, 0.35, 0.08, "sawtooth");
@@ -14787,7 +14787,7 @@ export function startCampaign() {
                     const q = Math.min(1, t / 1.5), w = sz * (1.2 + 3.6 * q);
                     mvPut(moon, mx, top, w, 1, q * 40, 1); moon.style.opacity = String(Math.min(1, q * 1.5));
                     mvPut(cr, mx, top, w * 1.9, 1, t * 20, 1); cr.style.opacity = String(q * 0.8);
-                    if (Math.random() < 0.5) mvSmoke(mx + (Math.random() - 0.5) * w, top + w * 0.4, sz * 0.9, { tone: "pale", life: 1.4, dx: 0, dy: 30 });
+                    if (U.chance(0.5)) mvSmoke(mx + (Math.random() - 0.5) * w, top + w * 0.4, sz * 0.9, { tone: "pale", life: 1.4, dx: 0, dy: 30 });
                     if (q >= 1) { state = "crush"; t = 0; mvBeep(200, 60, 1.8, 0.06, "sawtooth"); }
                 } else if (state === "crush") {
                     const q = Math.min(1, t / 2.3), w = sz * 4.8, shk = Math.sin(t * 60) * 2.5 * q;     // the moon keeps its size while it cracks
@@ -14799,9 +14799,9 @@ export function startCampaign() {
                     crackPaths.forEach(pp => { const qq = Math.max(0, Math.min(1, q * 1.9 - (+pp.getAttribute("data-d")) * 0.95)); pp.style.strokeDashoffset = String(1 - qq); });
                     cl.style.filter = "drop-shadow(0 0 " + (4 + q * 16) + "px #c77dff)";
                     mvPut(cr, mx, top, w * (1.9 + q * 0.4), 1, t * 30, 1); cr.style.opacity = String(0.8);
-                    if (Math.random() < q * 0.6) FX.burst({ x: mx + (Math.random() - 0.5) * w * 0.7, y: top + (Math.random() - 0.5) * w * 0.7, n: 1, colors: ["#e6c8ff", "#b45cff", "#ffffff"], shape: "spark", speed: [40, 200], gravity: 0, life: [0.2, 0.5], size: [2, 5], glow: true });
-                    if (Math.random() < 0.3 + q * 0.5) FX.burst({ x: mx + (Math.random() - 0.5) * w * 0.6, y: top + w * 0.3, n: 2, colors: ["#d9d4c4", "#ff8a3a", "#fff"], shape: "rect", speed: [30, 140], gravity: 260, life: [0.4, 1.0], size: [2, 6], glow: true });
-                    if (Math.random() < q * 0.35) mvSmoke(mx + (Math.random() - 0.5) * w * 0.8, top + w * 0.45, sz * 0.8, { tone: "dust", life: 1.6, dx: (Math.random() - 0.5) * 20, dy: 46 });
+                    if (U.chance(q * 0.6)) FX.burst({ x: mx + (Math.random() - 0.5) * w * 0.7, y: top + (Math.random() - 0.5) * w * 0.7, n: 1, colors: ["#e6c8ff", "#b45cff", "#ffffff"], shape: "spark", speed: [40, 200], gravity: 0, life: [0.2, 0.5], size: [2, 5], glow: true });
+                    if (U.chance(0.3 + q * 0.5)) FX.burst({ x: mx + (Math.random() - 0.5) * w * 0.6, y: top + w * 0.3, n: 2, colors: ["#d9d4c4", "#ff8a3a", "#fff"], shape: "rect", speed: [30, 140], gravity: 260, life: [0.4, 1.0], size: [2, 6], glow: true });
+                    if (U.chance(q * 0.35)) mvSmoke(mx + (Math.random() - 0.5) * w * 0.8, top + w * 0.45, sz * 0.8, { tone: "dust", life: 1.6, dx: (Math.random() - 0.5) * 20, dy: 46 });
                     if (Math.random() < dt * 4) FX.shake(2 + q * 5, 140);
                     if (q >= 1) {
                         state = "rain"; t = 0; moon.remove(); cl.remove(); mvFade(cr, 600);
@@ -15021,7 +15021,7 @@ export function startCampaign() {
                 if (state === "win") ship.style.transform = "translate(" + (cx + shipX - 70) + "px," + (shipY - 95 - over * 520) + "px) scale(" + (1 - over * 0.5) + ")";
                 // particles
                 for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.t > p.life) { parts.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 - p.t / p.life * 0.5), 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }
-                if (flying && Math.random() < 0.7) parts.push({ x: cx + shipX + (Math.random() - 0.5) * 14, y: shipY + 70, vx: (Math.random() - 0.5) * 30, vy: 120 + Math.random() * 120, life: 0.4, t: 0, c: U.pick(["#ffb02e", "#fff3a0", "#ff6a1a"]), r: 3 });
+                if (flying && U.chance(0.7)) parts.push({ x: cx + shipX + (Math.random() - 0.5) * 14, y: shipY + 70, vx: (Math.random() - 0.5) * 30, vy: 120 + Math.random() * 120, life: 0.4, t: 0, c: U.pick(["#ffb02e", "#fff3a0", "#ff6a1a"]), r: 3 });
                 // the timer
                 if (flying) { T -= dt; const bar = hud.querySelector("i"); if (bar) bar.style.width = Math.max(0, T / 13 * 100) + "%"; const em = hud.querySelector("em"); if (em) { const msg = clock < 3 ? "Get ready: " + Math.ceil(3 - clock) : "Dodge with the arrow keys, A and D, or tap the sides"; if (em.textContent !== msg) em.textContent = msg; } if (T <= 0) win(); }
                 if (state === "win") { over += dt / 1.3; layer.style.setProperty("--flash", String(Math.min(1, over * 1.4))); if (over >= 1.1) finish("win"); }
@@ -15212,7 +15212,7 @@ export function startCampaign() {
                     if (a.state === "fly") {
                         const q = Math.min(1, a.t / 0.7), s = q * q;
                         tipx = a.from.x + dx * s; tipy = a.from.y + dy * s;
-                        FX.burst({ x: tipx - a.ux * L * 0.6, y: tipy - a.uy * L * 0.6, n: 2, colors: ["#fff6d8", "#ffd25a"], shape: "circle", speed: [10, 50], gravity: 0, life: [0.25, 0.5], size: [2, 6] });
+                        if (U.chance(1)) FX.burst({ x: tipx - a.ux * L * 0.6, y: tipy - a.uy * L * 0.6, n: 2, colors: ["#fff6d8", "#ffd25a"], shape: "circle", speed: [10, 50], gravity: 0, life: [0.25, 0.5], size: [2, 6] });
                         if (q >= 1) {
                             a.state = "stuck"; a.t = 0;
                             a.ring = mvSprite("mv-fuse", `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,226,140,.25)" stroke-width="4"/><circle class="fz" cx="50" cy="50" r="44" fill="none" stroke="#fff3c0" stroke-width="5" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0" transform="rotate(-90 50 50)"/></svg>`);
@@ -15366,7 +15366,7 @@ export function startCampaign() {
                         s.ux = dx / d; s.uy = dy / d; let tx = e.x, ty = e.y, wob = 0;
                         if (s.state === "fly") {
                             const q = Math.min(1, s.t / 0.55), k = q * q; tx = s.from.x + dx * k; ty = s.from.y + dy * k;
-                            FX.burst({ x: tx - s.ux * L * 0.6, y: ty - s.uy * L * 0.6, n: 2, colors: ["#fff6d8", "#ffd25a"], shape: "circle", speed: [10, 50], gravity: 0, life: [0.25, 0.5], size: [2, 6] });
+                            if (U.chance(1)) FX.burst({ x: tx - s.ux * L * 0.6, y: ty - s.uy * L * 0.6, n: 2, colors: ["#fff6d8", "#ffd25a"], shape: "circle", speed: [10, 50], gravity: 0, life: [0.25, 0.5], size: [2, 6] });
                             if (q >= 1) {
                                 s.state = "stuck"; s.t = 0; const sv = crackLayer(), cd = crackFrom(s.side, s.row, s.slot); sv.insertAdjacentHTML("beforeend", `<g class="sp-crack"><path d="${cd}" fill="none" stroke="#ffd66b" stroke-width="2.2" opacity=".55" pathLength="1"/><path d="${cd}" fill="none" stroke="#1d1030" stroke-width=".8" pathLength="1"/></g>`); s.crack = sv.lastElementChild;
                                 FX.shake(5, 220); FX.ring({ x: e.x, y: e.y, color: "#ffe9a0", r0: 6, r1: sz * 1.5, dur: 0.45, width: 4 }); mvBeep(150, 55, 0.3, 0.08, "sawtooth");
@@ -15947,7 +15947,7 @@ export function startCampaign() {
                 el.style.opacity = String(Math.min(1, q * 6, (1 - q) * 6));
                 const y = box.top + q * box.height, x = x0 + Math.sin(q * 18 + k) * box.width * 0.18;
                 mvPut(el, x, y, sz, 0.69, 90 + Math.sin(q * 30) * 8, 1);
-                if (Math.random() < 0.5) FX.burst({ x, y, n: 2, colors: ["#e9dfc0", "#b08a50"], shape: "rect", speed: [20, 90], gravity: 200, life: [0.3, 0.6], size: [2, 4] });
+                if (U.chance(0.5)) FX.burst({ x, y, n: 2, colors: ["#e9dfc0", "#b08a50"], shape: "rect", speed: [20, 90], gravity: 200, life: [0.3, 0.6], size: [2, 4] });
                 requestAnimationFrame(step);
             };
             requestAnimationFrame(step);
@@ -16100,7 +16100,7 @@ export function startCampaign() {
             if (t < DROP) { const q = t / DROP; x = xs; yy = y - (1 - q * q) * sz * 3; rot = q * 90; if (q > 0.98) { FX.shake(5, 200); mvSandFx(x, y + sz * 0.3, 20, 1); } }
             else if (t < DROP + ROLL) {
                 const q = (t - DROP) / ROLL; x = xs + (xe - xs) * q; yy = y - Math.abs(Math.sin(q * Math.PI * 3)) * sz * 0.12; rot = 90 + dir * q * 900;
-                if (Math.random() < 0.6) mvSandFx(x - dir * sz * 0.4, y + sz * 0.3, 1, 0);
+                if (U.chance(0.6)) mvSandFx(x - dir * sz * 0.4, y + sz * 0.3, 1, 0);
                 for (let c = 0; c < n; c++) {
                     const cx = z.left + (c + 0.5) * sz;
                     if (taken.has(c) || (dir > 0 ? x < cx : x > cx)) continue;
@@ -16135,7 +16135,7 @@ export function startCampaign() {
             const step = now => {
                 const q = Math.min(1, (now - t0) / T), b = mvCenter(cell), x = a.x + (b.x - a.x) * q, y = a.y + (b.y - a.y) * q - Math.sin(q * Math.PI) * lift;
                 mvPut(el, x, y, sz * 0.62, 1, q * 400, 0.7 + 0.3 * Math.sin(q * Math.PI));
-                if (Math.random() < 0.9) FX.burst({ x, y, n: 2, colors: ["#f2d594", "#d9b26a", "#b98745"], shape: "circle", speed: [10, 60], gravity: 200, life: [0.3, 0.6], size: [2, 5] });
+                if (U.chance(0.9)) FX.burst({ x, y, n: 2, colors: ["#f2d594", "#d9b26a", "#b98745"], shape: "circle", speed: [10, 60], gravity: 200, life: [0.3, 0.6], size: [2, 5] });
                 if (q < 1 && fight === f && !f.over) { requestAnimationFrame(step); return; }
                 el.remove(); if (fight !== f || f.over) return;
                 const ch = g.letters[cell[0]][cell[1]];
@@ -16303,7 +16303,7 @@ export function startCampaign() {
                     const rise = Math.min(1, pt / 0.5), hx = z.left + z.width / 2, hy = z.bottom + sz * (1.1 - rise * 0.9);
                     head.style.opacity = String(Math.min(1, rise * 1.5)); mvPut(head, hx, hy, z.width * 0.55, 1, Math.sin(pt * 30) * 2.5, 1 + Math.sin(pt * 9) * 0.03);
                     waveT -= dt; if (waveT <= 0) { waveT = 0.3; FX.ring({ x: hx, y: hy - z.width * 0.12, color: "#f2d594", r0: sz, r1: z.width * 0.95, dur: 0.9, width: 9 }); FX.ring({ x: hx, y: hy - z.width * 0.12, color: "#ffffff", r0: sz * 0.6, r1: z.width * 0.7, dur: 0.7, width: 3 }); mvSmoke(z.left + Math.random() * z.width, z.bottom - sz * 0.2, sz * (1.4 + Math.random()), { tone: "dust", life: 1.8, dx: (Math.random() - 0.5) * sz * 2, dy: -sz * (1.5 + Math.random()), grow: 2.4 }); }
-                    FX.burst({ x: z.left + Math.random() * z.width, y: z.bottom + sz * 0.3, n: 4, colors: ["#f2d594", "#d9b26a", "#b98745"], shape: "circle", speed: [200, 520], gravity: 220, life: [0.8, 1.6], size: [4, 12] });
+                    if (U.chance(1)) FX.burst({ x: z.left + Math.random() * z.width, y: z.bottom + sz * 0.3, n: 4, colors: ["#f2d594", "#d9b26a", "#b98745"], shape: "circle", speed: [200, 520], gravity: 220, life: [0.8, 1.6], size: [4, 12] });
                     if (pt > thrown * 0.17 + 0.3 && thrown < (armor ? 4 : big ? 12 : 8)) {
                         thrown++; const pool = looseLetters(); if (pool.length) { const [r, c] = mvPick(pool, 1)[0], ch = g.letters[r][c]; bossWipe([[r, c, ""]]); mvFling([r, c], ch, (Math.random() - 0.5) * 420, -560 - Math.random() * 260, (Math.random() - 0.5) * 900, 1.3, 760); mvSandFx(mvCenter([r, c]).x, mvCenter([r, c]).y, 8, 1); }
                     }
@@ -16324,7 +16324,7 @@ export function startCampaign() {
                     }
                 } else if (phase === "drop") {
                     if (Math.random() < dt * 12) cols.forEach(c => { const x = z.left + (c + 0.5) * sz; mvSandFx(x + (Math.random() - 0.5) * sz, z.bottom - Math.random() * z.height, 1, 0); });
-                    if (pt < 2.2) cols.forEach(c => { const x = z.left + (c + 0.5) * sz; FX.burst({ x: x + (Math.random() - 0.5) * sz * 0.7, y: z.top - sz * 0.3, n: 2, colors: ["#f2d594", "#d9b26a", "#b98745"], shape: "circle", speed: [20, 90], gravity: 760, life: [0.5, 0.9], size: [3, 6] }); });
+                    if (pt < 2.2 && U.chance(1)) cols.forEach(c => { const x = z.left + (c + 0.5) * sz; FX.burst({ x: x + (Math.random() - 0.5) * sz * 0.7, y: z.top - sz * 0.3, n: 2, colors: ["#f2d594", "#d9b26a", "#b98745"], shape: "circle", speed: [20, 90], gravity: 760, life: [0.5, 0.9], size: [3, 6] }); });
                     if (pt > 10.2) { phase = "drain"; pt = 0; f.sandcols = null; mvFade(head, 400); [...sandCells].reverse().forEach((cl, i) => setTimeout(() => cl.classList.remove("sand-col"), i * 35)); }
                 } else if (phase === "drain") { if (pt > 1.4) { if (fightOn()) { bossGain(armor ? 1 : 2); floatText("The roar did its work: the Sandworm gains ground", false); } return false; } }
                 return true;
@@ -16735,7 +16735,7 @@ export function startCampaign() {
                         if (rk.t >= tele) { rk.phase = "fall"; rk.t = 0; }
                     } else if (rk.phase === "fall") {
                         const q = Math.min(1, rk.t / 0.5), e = q * q, y = p.y - sz * 3.4 + sz * 3.35 * e; mvPut(rk.el, p.x - sz * 0.5 * (1 - e), y, sz * 1.5, 1, rk.t * 360, 1);
-                        if (Math.random() < 0.8) FX.burst({ x: p.x - sz * 0.5 * (1 - e), y, n: 1, colors: ["#ffb347", "#ff5a1a"], shape: "circle", speed: [10, 40], gravity: -60, life: [0.2, 0.5], size: [3, 7] });
+                        if (U.chance(0.8)) FX.burst({ x: p.x - sz * 0.5 * (1 - e), y, n: 1, colors: ["#ffb347", "#ff5a1a"], shape: "circle", speed: [10, 40], gravity: -60, life: [0.2, 0.5], size: [3, 7] });
                         if (q >= 1) {
                             rk.phase = "done"; mvFade(rk.el, 120); mvFade(rk.sh, 120); wipeAt([rk.r, rk.c], true);
                             mvLavaFx(p.x, p.y, 44, 1); FX.ring({ x: p.x, y: p.y, color: "#ffb347", r0: 8, r1: sz * 2.2, dur: 0.5, width: 7 }); FX.shake(9, 420); mvBeep(110, 40, 0.5, 0.12, "sawtooth"); mvFlash(0.08, 300);
@@ -16747,7 +16747,7 @@ export function startCampaign() {
                 }
                 for (const fr of frags) {
                     if (fr.dead) continue; fr.t += dt; const q = Math.min(1, fr.t / fr.T), x = fr.a.x + (fr.b.x - fr.a.x) * q, y = fr.a.y + (fr.b.y - fr.a.y) * q - Math.sin(q * Math.PI) * fr.h;
-                    mvPut(fr.el, x, y, sz * 0.85, 1, fr.t * 540, 1); if (Math.random() < 0.7) FX.burst({ x, y, n: 1, colors: ["#ffb347", "#ff5a1a", "#3a2a24"], shape: "circle", speed: [10, 40], gravity: 60, life: [0.2, 0.5], size: [2, 5] });
+                    mvPut(fr.el, x, y, sz * 0.85, 1, fr.t * 540, 1); if (U.chance(0.7)) FX.burst({ x, y, n: 1, colors: ["#ffb347", "#ff5a1a", "#3a2a24"], shape: "circle", speed: [10, 40], gravity: 60, life: [0.2, 0.5], size: [2, 5] });
                     if (q >= 1) { fr.dead = true; mvFade(fr.el, 100); wipeAt([fr.r, fr.c], false); mvChunks(fr.b.x, fr.b.y, 5, sz, { speed: 380, life: 0.9, size: 0.22 }); mvLavaFx(fr.b.x, fr.b.y, 16, 1); FX.ring({ x: fr.b.x, y: fr.b.y, color: "#ff9a2a", r0: 5, r1: sz * 1.1, dur: 0.4, width: 4 }); mvBeep(160, 70, 0.14, 0.06, "sawtooth"); }
                 }
                 return live > 0 || frags.some(x => !x.dead);
@@ -16844,7 +16844,7 @@ export function startCampaign() {
                     // the beam's head sweeps along the row; each letter burns when the head reaches it
                     const q = Math.min(1, clock / SWEEP), headX = z.left - sz * 0.2 + (z.width + sz * 0.4) * q;
                     mvBox(beam, z.left - sz * 0.2, rowY + sz * 0.05, Math.max(4, headX - (z.left - sz * 0.2)), sz * 0.9); beam.style.opacity = "1";
-                    FX.burst({ x: headX, y: rowY + sz * 0.5, n: 3, colors: ["#fff0b0", "#ff9a2a", "#ff4a14"], shape: "circle", speed: [80, 260], gravity: 200, life: [0.3, 0.7], size: [3, 7] });
+                    if (U.chance(1)) FX.burst({ x: headX, y: rowY + sz * 0.5, n: 3, colors: ["#fff0b0", "#ff9a2a", "#ff4a14"], shape: "circle", speed: [80, 260], gravity: 200, life: [0.3, 0.7], size: [3, 7] });
                     for (const cell of mvRowSq(row, n)) if (mvCenter(cell).x <= headX) burn(cell, true);
                     if (clock >= SWEEP + 0.35) { phase = "pour"; clock = 0; mvFade(beam, 500); setTimeout(() => mvSyncAll(mvRowSq(row, n), "mv-lavasq", false), 900); mvBeep(160, 70, 1.4, 0.06, "sine"); }
                 } else if (phase === "pour") {
@@ -16990,7 +16990,7 @@ export function startCampaign() {
                     el.classList.remove("hang");
                     const q = Math.min(1, (t - rise - hover) / fly), e = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
                     x = hx + (b.x - hx) * e; y = hy + (b.y - hy) * e - Math.sin(Math.PI * e) * lift; w = 72 - 30 * e * e; spin = Math.cos(q * Math.PI * 6);
-                    if (Math.random() < 0.5) FX.burst({ x, y, n: 1, colors: ["#ffd06b", "#fff3b8"], shape: "circle", speed: [10, 40], gravity: 0, life: [0.35, 0.7], size: [2, 6] });
+                    if (U.chance(0.5)) FX.burst({ x, y, n: 1, colors: ["#ffd06b", "#fff3b8"], shape: "circle", speed: [10, 40], gravity: 0, life: [0.35, 0.7], size: [2, 6] });
                     if (q >= 1) {
                         FX.ring({ x: b.x, y: b.y, color: "#ffd06b", r0: 6, r1: 56, dur: 0.45, width: 4 });
                         FX.burst({ x: b.x, y: b.y, n: 16, colors: ["#fff3b8", "#ffd06b"], shape: "circle", speed: [40, 170], gravity: 40, life: [0.3, 0.7], size: [3, 7] });
@@ -18256,7 +18256,8 @@ export function startCampaign() {
     }
     function leanStep() {
         if (U.view() !== "campaign" || U.motion() === "still") { lean.stopFrame = null; resetLean(); return false; }
-        lean.x += (lean.tx - lean.x) * 0.09; lean.y += (lean.ty - lean.y) * 0.09;
+        const ease = U.ease60(0.09);
+        lean.x += (lean.tx - lean.x) * ease; lean.y += (lean.ty - lean.y) * ease;
         if (leanPlane) leanPlane.style.transform = `rotateX(${(57 - lean.y * 5).toFixed(3)}deg) rotateZ(${(-lean.x * 8).toFixed(3)}deg)`;
         const keep = Math.abs(lean.tx - lean.x) + Math.abs(lean.ty - lean.y) > 0.002;
         if (!keep) lean.stopFrame = null;
@@ -18264,7 +18265,7 @@ export function startCampaign() {
     }
     const leanTo = (x, y) => {
         lean.tx = x; lean.ty = y;
-        if (!lean.stopFrame) lean.stopFrame = U.frames.add(leanStep, 60, 1, "campaign-tilt");
+        if (!lean.stopFrame) lean.stopFrame = U.frames.add(leanStep, U.TOP, 1, "campaign-tilt");
     };
     stage.addEventListener("pointerenter", measureStage, { passive: true });
     stage.addEventListener("pointermove", e => {

@@ -77,7 +77,7 @@ export function startMascot() {
     }
     function wake() {
         if (!stopFrame && !document.hidden && !root.classList.contains("away") && U.motion() !== "still") {
-            last = performance.now(); stopFrame = U.frames.add(frame, U.touch() ? 30 : 60, 2, "mascot");
+            last = performance.now(); stopFrame = U.frames.add(frame, U.TOP, 2, "mascot");
         }
     }
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); else { if (stopFrame) stopFrame(); stopFrame = null; } });

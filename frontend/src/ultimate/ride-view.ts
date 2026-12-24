@@ -1,6 +1,7 @@
 // What the Sandworm's ride looks like: a ringed worm with hooded riders roped to its back, ploughing across the board.
 // Missed by the thumper, the riders leap off and fight with a maul, sand bombs, a blade and a bow; thumped off course,
 // they stay aboard and shoot from its back while it circles.
+import { chance } from "./chance";
 import type { Make } from "./custom-views";
 import { RIDE, type RideShow, SEATS, wormAt } from "./effects-new";
 import { clamp, ease, hash, INK, type Kit, kitView, lerp, markCss, TAU } from "./kit";
@@ -107,7 +108,7 @@ function bombBall(k: Kit<RideShow>, x: number, y: number, s: number, spin: numbe
   k.line([[0, -s * 0.3], [s * 0.04, -s * 0.42], tip], INK, 4);
   k.glow(tip[0], tip[1], s * 0.3, "255,190,70", 0.95);
   ctx.restore();
-  if (!k.still && Math.random() < 0.6) k.puff(x, y - s * 0.3, 1, "255,220,130", s * 1.6, s * 0.06, "spark", 0.3, s * 5);
+  if (!k.still && chance(0.6)) k.puff(x, y - s * 0.3, 1, "255,220,130", s * 1.6, s * 0.06, "spark", 0.3, s * 5);
 }
 
 type Hold = { tool: number; angle: number; drawn?: number } | null;

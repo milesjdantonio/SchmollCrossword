@@ -70,20 +70,23 @@ export function createPointer(screen: Pick<Screen, "frames" | "still">, press: (
     } finally { redirecting = false; }
   }
 
-  function frame(): boolean | void {
+  function frame(_now = 0, gap = 1000 / 60): boolean | void {
+    const beat = Math.min(3, (gap || 1000 / 60) * 60 / 1000);         // the frame's length in sixtieths: the feel is the same at any rate
     if (!mode) return false;
     const still = screen.still();
     if (!seen) return;
     if (mode === "slip") {
       // a spring with little friction: it overshoots and drifts (reduced motion: a plain slow follow)
       if (still) {
-        at.x += (real.x - at.x) * 0.2;
-        at.y += (real.y - at.y) * 0.2;
+        const k = 1 - 0.8 ** beat;
+        at.x += (real.x - at.x) * k;
+        at.y += (real.y - at.y) * k;
       } else {
-        speed.x = speed.x * 0.9 + (real.x - at.x) * 0.045;
-        speed.y = speed.y * 0.9 + (real.y - at.y) * 0.045;
-        at.x += speed.x;
-        at.y += speed.y;
+        const keep = 0.9 ** beat;
+        speed.x = speed.x * keep + (real.x - at.x) * 0.045 * beat;
+        speed.y = speed.y * keep + (real.y - at.y) * 0.045 * beat;
+        at.x += speed.x * beat;
+        at.y += speed.y * beat;
       }
     } else {
       const list = targets();

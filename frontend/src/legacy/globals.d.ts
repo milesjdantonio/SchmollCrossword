@@ -61,7 +61,12 @@ declare global {
     view(): string;
     fmtTime(seconds: number): string;
     motion(): "full" | "lite" | "still";
-    pacer(fps?: number): (now: number) => boolean;
+    pacer(): (now: number) => boolean;
+    readonly TOP: number;
+    chance(p: number): boolean;
+    beat(): number;
+    ease60(k: number): number;
+    inFrames(n: number): number;
     lerp(a: number, b: number, k: number): number;
     clamp(v: number, min: number, max: number): number;
     ease: Record<string, (k: number) => number>;
@@ -84,7 +89,7 @@ declare global {
     rectOf(node: Element): DOMRect;
     pageSize(): { w: number; h: number };
     scrolled: { x: number; y: number };
-    frames: { add(step: (now: number, gap: number) => boolean, fps: number, priority: number, name: string): () => void };
+    frames: { add(step: (now: number, gap: number) => boolean, fps: number, priority: number, name: string): () => void; screen<T extends Element>(el: T): T; readonly cover: Element | null; readonly step: number; readonly refresh: number; readonly lag: number };
     rng(seed: number): () => number;
     hash(text: string): number;
     esc(text: string): string;

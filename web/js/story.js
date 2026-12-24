@@ -42,6 +42,7 @@ const Story = (() => {
     function stage(cls) {
         const el = U.el("div", { class: "lx-stage " + cls, "aria-hidden": "true", html: `<canvas class="lx-fx"></canvas><div class="lx-scene"></div><p class="lx-caption"></p><p class="lx-skip">Click to skip</p>` });
         document.getElementById("overlay").appendChild(el);
+        U.frames.screen(el);
         requestAnimationFrame(() => el.classList.add("in"));
         return el;
     }
@@ -52,7 +53,7 @@ const Story = (() => {
         fit();
         for (let i = 0; i < 70; i++) dots.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, v: 8 + Math.random() * 20, s: 1 + Math.random() * 2, ch: letters && Math.random() < 0.45 ? String.fromCharCode(65 + Math.floor(Math.random() * 26)) : null, ph: Math.random() * 6 });
         let raf = 0, last = performance.now();
-        const pace = U.pacer(60);
+        const pace = U.pacer();
         const loop = now => {
             raf = 0;
             if (!el.isConnected || document.hidden || still()) return;

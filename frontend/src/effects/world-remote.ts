@@ -110,7 +110,7 @@ export function startRemote(main: HTMLCanvasElement, onFail: () => void): Remote
         size(W, H, dpr) { if (worker) worker.postMessage({ type: "size", W, H, dpr }); },
         input(i) { if (worker && active) worker.postMessage({ type: "input", ...i }); },
         run(on) { running = on; if (worker && active) { worker.postMessage({ type: "run", on }); arm(); } },
-        typing() { const n = performance.now(); if (worker && active && n - lastTyping > 600) { lastTyping = n; worker.postMessage({ type: "typing" }); } },
+        typing() { const n = performance.now(); if (worker && active && n - lastTyping > 600 && (U.touch() || U.frames.step > 14)) { lastTyping = n; worker.postMessage({ type: "typing" }); } },
         motion(m) { if (worker && active) worker.postMessage({ type: "motion", motion: m }); },
         send(m) { if (worker && active) worker.postMessage(m); },
         onLink(fn) { link = fn; },

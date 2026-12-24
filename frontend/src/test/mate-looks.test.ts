@@ -38,7 +38,7 @@ let old: Looks, fresh: Looks, oldHeard: string[], freshHeard: string[];
 
 beforeAll(() => {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((() => context()) as never);
-  vi.stubGlobal("U", { el, motion: () => "full", pacer: (fps: number) => { heard.push("pacer " + fps); return () => true; } });
+  vi.stubGlobal("U", { el, motion: () => "full", pacer: () => { heard.push("pacer"); return () => true; } });
   vi.stubGlobal("Settings", { on: () => heard.push("settings") });
   vi.stubGlobal("Worlds", { byId: new Proxy({}, { get: (_, id) => ({ mascot: { draw: () => log.push("mascot " + String(id)) } }) }) });
   vi.stubGlobal("Campaign", { secretOpen: (w: string) => w !== "cave" });

@@ -201,7 +201,7 @@ export function startSpellsSecret() {
         add({ life: 0.55, draw(ctx, k: number) {
             const e = k * k, x = lerp(a.x, p.x, e), y = lerp(a.y, p.y, e) - Math.sin(k * Math.PI) * 90;
             drawTrident(ctx, x, y, s, lerp(-Math.PI * 1.9, Math.PI * 0.73, ease(k)));
-            if (Math.random() < 0.8) spray({ x, y }, 2, { color: SEA, shape: "drop", speed: [30, 110], size: [2, 4], g: 300, life: [0.25, 0.5] });
+            if (U.chance(0.8)) spray({ x, y }, 2, { color: SEA, shape: "drop", speed: [30, 110], size: [2, 4], g: 300, life: [0.25, 0.5] });
         } });
         await hold(0.55);
         FX.shake(12, 420);
@@ -252,7 +252,7 @@ export function startSpellsSecret() {
                 for (const [dx, dy, q] of [[0, 0, 30], [24, 8, 22], [-22, 9, 20], [6, -14, 21]]) { ctx.beginPath(); ctx.arc(x + dx * u, y + dy * u, q * u, 0, TAU); ctx.fill(); }
             }
             ctx.globalAlpha = 1;
-            if (Math.random() < 0.8) spray({ x: b.left + rnd(0, b.width), y: b.top - 10 }, 3, { color: ["#bfe8ff", "#7fd4ff"], shape: "drop", angle: Math.PI * 0.62, spread: 0.1, speed: [300, 480], size: [2, 3], g: 200, life: [0.3, 0.55] });
+            if (U.chance(0.8)) spray({ x: b.left + rnd(0, b.width), y: b.top - 10 }, 3, { color: ["#bfe8ff", "#7fd4ff"], shape: "drop", angle: Math.PI * 0.62, spread: 0.1, speed: [300, 480], size: [2, 3], g: 200, life: [0.3, 0.55] });
         } });
         await hold(1.8);
     });
@@ -357,7 +357,7 @@ export function startSpellsSecret() {
             const g = ctx.createLinearGradient(x - 26, 0, x + 26, 0); g.addColorStop(0, "rgba(242,194,78,0)"); g.addColorStop(0.5, "rgba(255,240,180,.95)"); g.addColorStop(1, "rgba(242,194,78,0)");
             ctx.fillStyle = g; ctx.fillRect(x - 26, b.top - 60, 52, y - b.top + 60);
             ctx.globalAlpha = 1;
-            if (k < 0.55 && Math.random() < 0.8) spray({ x, y }, 3, { color: ["#ffe08a", "#fff6d0"], shape: "star", speed: [60, 200], size: [2, 4], g: 100, life: [0.3, 0.7] });
+            if (k < 0.55 && U.chance(0.8)) spray({ x, y }, 3, { color: ["#ffe08a", "#fff6d0"], shape: "star", speed: [60, 200], size: [2, 4], g: 100, life: [0.3, 0.7] });
         } });
         await hold(1.5);
     });
@@ -423,7 +423,7 @@ export function startSpellsSecret() {
                     ctx.globalAlpha = k > 0.8 ? (1 - k) / 0.2 : 0.95; ctx.fillStyle = "#6a1c08"; ctx.strokeStyle = "#ffb52e"; ctx.lineWidth = 1.5;
                     ctx.beginPath(); for (let n = 0; n < 6; n++) { const an = n / 6 * TAU + i, rr = s * (0.8 + ((n * 7 + i) % 3) * 0.22); n ? ctx.lineTo(rx + Math.cos(an) * rr, ry + Math.sin(an) * rr * 1.3) : ctx.moveTo(rx + Math.cos(an) * rr, ry + Math.sin(an) * rr * 1.3); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
                 }
-                if (Math.random() < 0.5) spray({ x: x + rnd(-w / 2, w / 2), y }, 1, { color: LAVA, shape: "ember", speed: [60, 160], angle: Math.PI / 2, spread: 0.5, size: [2, 3.5], g: 500, life: [0.4, 0.7] });
+                if (U.chance(0.5)) spray({ x: x + rnd(-w / 2, w / 2), y }, 1, { color: LAVA, shape: "ember", speed: [60, 160], angle: Math.PI / 2, spread: 0.5, size: [2, 3.5], g: 500, life: [0.4, 0.7] });
             } });
             await hold(0.25);
         }
@@ -645,7 +645,7 @@ export function startSpellsSecret() {
         add({ life: 1.2, draw(ctx, k: number) {
             const x = lerp(area.left - 40, area.right + 40, k), bounce = Math.abs(Math.sin(k * Math.PI * 4)) * s;
             drawTumbleweed(ctx, x, y - bounce, s, k * 16);
-            if (Math.random() < 0.5) spray({ x, y: y + s * 0.6 }, 2, { color: SAND, shape: "dot", angle: Math.PI, spread: 0.6, speed: [40, 120], size: [1.5, 3], g: 100, life: [0.4, 0.8] });
+            if (U.chance(0.5)) spray({ x, y: y + s * 0.6 }, 2, { color: SAND, shape: "dot", angle: Math.PI, spread: 0.6, speed: [40, 120], size: [1.5, 3], g: 100, life: [0.4, 0.8] });
         } });
         ghosts.forEach((gh, i: number) => setTimeout(() => leave([gh], "blow"), still() ? 0 : 1200 * (i + 0.5) / Math.max(1, ghosts.length)));
         await hold(1.4);
@@ -684,7 +684,7 @@ export function startSpellsSecret() {
             const per = 2 * (b.width + b.height), d = per * ease(k);
             const at = (d2: number) => { let q = d2 % per; if (q < b.width) return [b.left + q, b.top]; q -= b.width; if (q < b.height) return [b.right, b.top + q]; q -= b.height; if (q < b.width) return [b.right - q, b.bottom]; q -= b.width; return [b.left, b.bottom - q]; };
             for (let i = 0; i < 24; i++) { const [x, y] = at(d - i * 8); K.haloAt(ctx, x, y, 30 - i, "#ff8a2a", 0.9 - i * 0.035); if (i % 3 === 0) { ctx.fillStyle = "#ffe9a0"; ctx.beginPath(); ctx.arc(x + Math.sin(i * 7 + d * 0.1) * 6, y + Math.cos(i * 5 + d * 0.1) * 6, Math.max(1, 6 - i * 0.22), 0, TAU); ctx.fill(); } }
-            if (Math.random() < 0.8) { const [x, y] = at(d); spray({ x, y }, 2, { color: LAVA, shape: "ember", speed: [30, 90], size: [1.5, 3], g: -40, life: [0.4, 0.8] }); }
+            if (U.chance(0.8)) { const [x, y] = at(d); spray({ x, y }, 2, { color: LAVA, shape: "ember", speed: [30, 90], size: [1.5, 3], g: -40, life: [0.4, 0.8] }); }
         } });
         await hold(1.4);
     });
