@@ -130,6 +130,25 @@ Wins and fights: two runs a build; Robot fights six, Snow fights eight or nine.
 Still dropping frames: typing nonstop on a phone (about 10-45%); the first-ever visit (about a second's freeze); on a desktop, the
 Banners tab (opening 48-57%, scrolling 23-27%) and the first mouse move over Home in a new browser. Not checked: a real phone, Safari, sound.
 
+## Fourth pass (2026-12-23, evening)
+
+Commit `dc46e871` against `bfe91943`, simulated phone, typing nonstop in a boss fight, two runs each. The computer was busier than in
+the third pass, so compare only within this table.
+
+| Frames lost | Before | After |
+|---|---|---|
+| Robot | 67-68% | 32-33% |
+| Acorn Woods | 45-75% | 31-43% |
+| Snow | 31-57% | 23-24% |
+
+- `U.steady` measured the whole board (and again after the frame) for effects that are left out while typing fast: about 120 ms of every
+  second in Acorn Woods. Skipped while `U.rushing()`.
+- The arena's drawn chaos (`chaos.ts`) holds still while typing fast, like its background already did.
+- Typing in a normal level: no change (14-28% before, 15-26% after, Notebook).
+- Correction: the Banners figures above were taken as the first thing in a new browser. Once the browser is warm, opening the tab loses
+  8-12% and scrolling it 7-14%; before the pictures, 8-27% and 5-40%.
+- What's left while typing is mostly the browser's own styling, layout and painting; the game's code is about a fifth of a frame.
+
 ## Leaks
 
 A five-minute boss fight (Thunderhead): page elements, canvases, timers, listeners and memory stayed level.
