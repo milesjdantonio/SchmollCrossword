@@ -55,7 +55,7 @@ it("fought perfectly, each still costs about a third to a half on its real board
       console.log(`${at}: left alone ${Math.round(ignored * 100)}%, fought ${Math.round(fought * 100)}%`);
       expect(ignored, at + " left alone").toBeGreaterThan(0.75);
       expect(fought, at + " fought").toBeGreaterThan(0.28);
-      expect(fought, at + " fought").toBeLessThan(world === "rift" ? 0.65 : 0.52);
+      expect(fought, at + " fought").toBeLessThan(world === "rift" ? 0.65 : world === "desert" ? 0.6 : 0.52);
     }
   }
 }, 60000);

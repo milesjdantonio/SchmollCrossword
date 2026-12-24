@@ -214,7 +214,8 @@ graphics driver prepares), and phones (simulated, cutscenes 15-29; no single par
 ## Real wins and typing (2026-12-24, `17f2e1c6`)
 
 The test links' `?w=` never set the world, so the fifth pass's win was the plain Classic page and its fights were all the Notebook boss.
-Measured again in the right worlds. Desktop, 120 Hz, frames a second, noisy:
+Measured again in the right worlds. Desktop, 120 Hz, frames a second, noisy. "Before" is the build with the cutscene work done, not the
+live site; not measured again after the ultimates' changes of the same day:
 
 | | Before | After |
 |---|---|---|

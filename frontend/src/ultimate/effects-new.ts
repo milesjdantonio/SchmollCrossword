@@ -155,6 +155,8 @@ export const TOMB = {
   look: 1.3, again: 0.7,
   /** The share of its next column that a held wall still crumbles. */
   crumble: 1 / 3,
+  /** The letters each held push shakes loose further in, where the finale doesn't reach, on a big board (one on a small board). */
+  jolt: [2, 2, 3, 3, 3],
 };
 export interface TombShow extends Show {
   /** How many columns each wall covers, left then right. */
@@ -216,7 +218,7 @@ export function tomb(setup: Setup): Effect {
       // held, but the wall's next column still crumbles, and the jolt shakes letters loose further in
       const front = column(push.side, depth[push.side]).filter(([r, c]) => f.loose(r, c)), shaken: Square[] = [];
       for (let n = Math.ceil(front.length * TOMB.crumble); n > 0 && front.length; n--) shaken.push(...front.splice(Math.floor(f.random() * front.length), 1));
-      const want = shaken.length + (f.big ? 2 : 1);
+      const want = shaken.length + (f.big ? TOMB.jolt[i] ?? 3 : 1);
       for (let n = depth[push.side] + 1; n < size && shaken.length < want; n++) {
         const pool = column(push.side, n).filter(([r, c]) => f.loose(r, c));
         while (pool.length && shaken.length < want) shaken.push(...pool.splice(Math.floor(f.random() * pool.length), 1));

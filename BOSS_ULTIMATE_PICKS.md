@@ -31,6 +31,7 @@ Sand Tomb, Obsidian Titan, Fleet, Sandworm and Book as they are now; their clips
 
 Changed 2026-12-24, after that video, and not yet looked at on screen:
 - Sand Tomb: the order shows for 1.3 s, then sand covers it and it's pressed from memory; a wrong key starts it again.
+  A held wall also costs more: a third of the edge column, plus 2-3 letters further in, where the finale doesn't reach.
 - Sandworm: the thumper is now an apple on a rod.
 - Fleet: the orca no longer swims upside down from the right.
 - Book: every chapter plays to its end (five a fight; each used to be cut before its finale), and spares some squares.
@@ -40,7 +41,7 @@ Changed 2026-12-24, after that video, and not yet looked at on screen:
 |---|---|---|---|---|
 | The Obsidian Titan (Lava Beast) | e7c509b0 | 9x9: 95-100% / 41-49% | — / 41% | `reworked-ultimates.mp4` at 1:40 |
 | Nut Meteor Shower (Giant Squirrel) | f4fb2848, 0174652e, 868115d4 | 7x7: 100% / 34% | 100% / 36% | `new-ultimates.mp4` at 0:53 |
-| The Sand Tomb (Sphinx) | e7c509b0 | 9x9: 100% / 49% | — / 39% | `reworked-ultimates.mp4` at 0:00 |
+| The Sand Tomb (Sphinx) | e7c509b0 | 9x9: 100% / 57% | 100% / 48% | `reworked-ultimates.mp4` at 0:00 |
 | Factory Overload (Mega Unit X) | f4fb2848, 868115d4 | 9x9: 100% / 43% | 100% / 37% | `new-ultimates.mp4` at 2:40 |
 | The Last Chapter (Phantom Librarian) | 970c3e78, 868115d4 | 9x9: 100% / 44% | 100% / 35% | `new-ultimates.mp4` at 3:33 |
 | Fleet of the Deep (Poseidon): each animal does its own thing | 970c3e78, d0761485 | 7x7: 100% / 44% | 100% / 39% | `reworked-ultimates.mp4` at 3:21 |
