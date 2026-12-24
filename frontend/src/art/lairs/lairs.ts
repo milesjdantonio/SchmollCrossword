@@ -212,7 +212,7 @@ export const Lairs = (() => {
     // paints a built lair for a space of w x h
     function lay(host: HTMLDivElement, world: string, w: number, h: number) {
         const lair = lairs[world], lite = typeof U !== "undefined" && U.motion() === "lite";
-        const ratio = Math.min(lite ? 1 : 1.25, devicePixelRatio || 1);
+        const ratio = U.dpr(lite ? 1 : 1.25);
         const back = host.querySelector(".ba-back");
         Object.assign(back.style, { left: "0px", top: "0px", width: `${w}px`, height: `${h}px` });         // (a canvas isn't sized by inset)
         const jobs = [paint(back, world, "back", view(w, h, 0, ratio))];
@@ -236,7 +236,7 @@ export const Lairs = (() => {
     let up = null;                                                  // { host, world, size }
     function draw() {
         if (!up || !up.host.isConnected || up.host.classList.contains("gone")) return;
-        const w = innerWidth, h = innerHeight, size = `${w}x${h}@${devicePixelRatio || 1}${U.motion()}`;
+        const w = innerWidth, h = innerHeight, size = `${w}x${h}@${devicePixelRatio || 1}${U.motion()}${U.dpr(1)}`;
         if (up.size === size) return;
         up.size = size;
         const mine = up;

@@ -1,3 +1,4 @@
+import { sharp } from "./kit";
 // What the Void's Solar System looks like: the sky gathered into the Void's grip above the board, then taken apart a
 // planet at a time and thrown, each landing with its own weather, and last the Sun with its heat ray.
 // Everything is drawn on one canvas (the planets, the arms, the weather, the letters being carried off); only the
@@ -216,7 +217,7 @@ export function createSolarView(
     const a = host.cell(0, 0)?.getBoundingClientRect(), b = host.cell(host.size - 1, host.size - 1)?.getBoundingClientRect();
     if (!a || !b || !b.width) return false;
     board = { left: a.left, top: a.top, cell: (b.bottom - a.top) / host.size, side: b.bottom - a.top };
-    const dpr = Math.min(1.25, window.devicePixelRatio || 1), w = Math.round(window.innerWidth * dpr), h = Math.round(window.innerHeight * dpr);
+    const dpr = sharp(1.25), w = Math.round(window.innerWidth * dpr), h = Math.round(window.innerHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     // the small orrery goes over the boss's portrait, where its hand is

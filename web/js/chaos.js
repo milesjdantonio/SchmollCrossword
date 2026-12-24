@@ -943,6 +943,8 @@ const Chaos = (() => {
     }
 
     const dpr = () => Math.min(U.touch() ? 1 : 1.25, devicePixelRatio || 1);        // (a full-screen canvas: more pixels than this cost frames)
+    // at low background detail a fight's arena has no debris (the credits, which are about the scenes, keep theirs)
+    const quiet = () => U.detail.background === 0 && !cv.closest(".boss-arena.cr-show");
     function frame(now) {
         // (a boss fight, or a boss arena shown behind the credits: credits.js)
         if (!cv || !cv.isConnected || !(document.documentElement.classList.contains("in-boss") || cv.closest(".boss-arena.cr-show"))) { stop(); return false; }
@@ -987,7 +989,7 @@ const Chaos = (() => {
         cv = null;
     }
     function resume() {
-        if (cv && cv.isConnected && !document.hidden && U.motion() !== "still" && (document.documentElement.classList.contains("in-boss") || cv.closest(".boss-arena.cr-show")) && !stopFrame) {
+        if (cv && cv.isConnected && !document.hidden && U.motion() !== "still" && !quiet() && (document.documentElement.classList.contains("in-boss") || cv.closest(".boss-arena.cr-show")) && !stopFrame) {
             last = performance.now(); stopFrame = U.frames.add(frame, U.motion() === "lite" ? 30 : U.TOP, 0, "chaos");
         }
     }
@@ -999,6 +1001,7 @@ const Chaos = (() => {
         if (key !== "effects") return;
         if (stopFrame) stopFrame();
         stopFrame = null;
+        if (cv && quiet()) { actors = []; flash = 0; hiddenNow = true; cv.style.visibility = "hidden"; }
         if (U.motion() !== "still") resume();
     });
     return { start, stop, get level() { return level; }, worlds: Object.keys(WORLDS) };

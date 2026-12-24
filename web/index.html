@@ -343,11 +343,42 @@
                         <legend>Sound</legend>
                         <div class="sound-controls" id="sound-controls"></div>
                     </fieldset>
+                    <fieldset class="card" id="performance-card">
+                        <legend>Performance</legend>
+                        <div class="options">
+                            <label class="opt"><input type="radio" name="performance" value="auto"><span>Auto</span></label>
+                            <label class="opt"><input type="radio" name="performance" value="visuals"><span>Prioritize Visuals</span></label>
+                            <label class="opt"><input type="radio" name="performance" value="speed"><span>Prioritize Performance</span></label>
+                        </div>
+                        <p class="hint" id="perf-note" aria-live="polite">Up to 120 FPS</p>
+                        <span class="snd-label">Background</span>
+                        <div class="options">
+                            <label class="opt"><input type="radio" name="detailBackground" value="low"><span>Low</span></label>
+                            <label class="opt"><input type="radio" name="detailBackground" value="medium"><span>Medium</span></label>
+                            <label class="opt"><input type="radio" name="detailBackground" value="high"><span>High</span></label>
+                        </div>
+                        <span class="snd-label">Particles and Animations</span>
+                        <div class="options">
+                            <label class="opt"><input type="radio" name="detailEffects" value="low"><span>Low</span></label>
+                            <label class="opt"><input type="radio" name="detailEffects" value="medium"><span>Medium</span></label>
+                            <label class="opt"><input type="radio" name="detailEffects" value="high"><span>High</span></label>
+                        </div>
+                        <span class="snd-label">Sharpness</span>
+                        <div class="options">
+                            <label class="opt"><input type="radio" name="detailSharp" value="low"><span>Low</span></label>
+                            <label class="opt"><input type="radio" name="detailSharp" value="medium"><span>Medium</span></label>
+                            <label class="opt"><input type="radio" name="detailSharp" value="high"><span>High</span></label>
+                        </div>
+                        <div class="options col">
+                            <label class="switch"><input type="checkbox" name="detailDecor"><span class="track"></span>Moving Decorations</label>
+                            <label class="switch"><input type="checkbox" name="detailGlow"><span class="track"></span>Blur and Film Grain</label>
+                            <label class="switch"><input type="checkbox" name="showFps"><span class="track"></span>Show Frame Rate</label>
+                        </div>
+                    </fieldset>
                     <fieldset class="card">
                         <legend>Effects</legend>
                         <div class="options">
                             <label class="opt"><input type="radio" name="effects" value="full"><span>Full</span></label>
-                            <label class="opt"><input type="radio" name="effects" value="lite"><span>Lite</span></label>
                             <label class="opt"><input type="radio" name="effects" value="still"><span>Still</span></label>
                         </div>
                         <div class="options col">

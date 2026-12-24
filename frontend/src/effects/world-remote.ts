@@ -13,7 +13,7 @@ const FIRST_FRAME = 3000;
 export interface Remote {
     wants(id: string): boolean;
     /** show this world's scene from the worker; false if the worker can't be had (the page draws it itself) */
-    use(id: string, view: { theme: string; motion: string; W: number; H: number; dpr: number; plain: boolean }): boolean;
+    use(id: string, view: { theme: string; motion: string; W: number; H: number; dpr: number; plain: boolean; fps: number }): boolean;
     /** the page canvas takes over (the caller has drawn it already) */
     hide(): void;
     size(W: number, H: number, dpr: number): void;
@@ -110,7 +110,7 @@ export function startRemote(main: HTMLCanvasElement, onFail: () => void): Remote
         size(W, H, dpr) { if (worker) worker.postMessage({ type: "size", W, H, dpr }); },
         input(i) { if (worker && active) worker.postMessage({ type: "input", ...i }); },
         run(on) { running = on; if (worker && active) { worker.postMessage({ type: "run", on }); arm(); } },
-        typing() { const n = performance.now(); if (worker && active && n - lastTyping > 600 && (U.touch() || U.frames.step > 14)) { lastTyping = n; worker.postMessage({ type: "typing" }); } },
+        typing() { const n = performance.now(); if (worker && active && n - lastTyping > 600 && (U.light() || U.frames.lag >= 1)) { lastTyping = n; worker.postMessage({ type: "typing" }); } },
         motion(m) { if (worker && active) worker.postMessage({ type: "motion", motion: m }); },
         send(m) { if (worker && active) worker.postMessage(m); },
         onLink(fn) { link = fn; },

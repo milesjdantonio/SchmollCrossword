@@ -3,7 +3,7 @@
 // page. The page (effects/world-remote.ts) tells it what to draw with messages; nothing here touches the DOM.
 //
 //   { type: "init", canvas }                      the transferred canvas
-//   { type: "scene", id, theme, motion, W, H, dpr, plain }   build (or bring back) a scene and start drawing it
+//   { type: "scene", id, theme, motion, W, H, dpr, plain, fps }   build (or bring back) a scene and start drawing it
 //   { type: "size", W, H, dpr }                   the window changed size
 //   { type: "input", ... }                        the pointer (tx, ty), the clear space on the left (stage), bare
 //   { type: "run", on }                           false while the page is hidden or something covers it
@@ -150,7 +150,7 @@ function sizeCanvas() {
     input.W = W; input.H = H;
     return d;
 }
-let drawDpr = 1;
+let drawDpr = 1, least = 5.5;                         // (least: ms between two pictures, a little under one step of the rate asked for)
 
 function finish(c: OffscreenCanvasRenderingContext2D) {
     if (plain || motion === "lite") return;
@@ -192,13 +192,13 @@ function frame(now: number) {
     looping = 0;
     if (!scene || !running) return;
     const gap = now - last;
-    if (gap < (now - lastKey < 1500 ? 30 : 5.5) && motion !== "still") { looping = requestAnimationFrame(frame); return; }     // (typing: 30 fps; a 240 Hz screen: every second frame)
+    if (gap < Math.max(least, now - lastKey < 1500 ? 28.8 : 5.5) && motion !== "still") { looping = requestAnimationFrame(frame); return; }     // (typing: 30 fps; a 240 Hz screen: every second frame)
     const dt = clamp(gap / 1000, 0, 0.05);
     last = now;
     beat = Math.max(0.2, dt * 60);
     t += dt;
-    if (motion === "full" && !half && now - lastKey > 1500) {
-        if (gap > 22 && gap < 250) slow++; else if (slow > 0) slow -= 0.5;
+    if (motion !== "still" && !half && now - lastKey > 1500) {
+        if (gap > Math.max(22, least * 1.6) && gap < 250) slow++; else if (slow > 0) slow -= 0.5;
         if (slow > 90) {
             slow = 0;
             if (cap > 0.75) { cap -= 0.25; drawDpr = sizeCanvas(); if (scene.resize) scene.resize(W, H); }
@@ -237,7 +237,7 @@ g0.onmessage = (e: MessageEvent) => {
             g = cv!.getContext("2d");
             post({ type: "ready" });
         } else if (m.type === "scene") {
-            W = m.W; H = m.H; dpr = m.dpr; motion = m.motion; plain = !!m.plain; theme = m.theme;
+            W = m.W; H = m.H; dpr = m.dpr; motion = m.motion; least = Math.max(5.5, 1000 / (m.fps || 120) - 4.5); plain = !!m.plain; theme = m.theme;
             slow = 0; half = false; running = true; firstFrame = true; frameFor = m.id; sceneId = m.id; craterSent = "";
             if (looping) { cancelAnimationFrame(looping); looping = 0; }
             build(m.id);

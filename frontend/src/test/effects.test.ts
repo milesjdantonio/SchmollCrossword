@@ -130,6 +130,8 @@ function define(path: string) {
   const text = source(path);
   const names = topNames(text);
   const made = new Function(`${text}\n;return { ${names.join(", ")} };`)();
+  // (the test's clock runs at 30 frames a second: Auto would take it for a slow computer)
+  if (path === "js/util.js") (made as any).Settings.set("performance", "visuals");
   Object.assign(g, made);
 }
 

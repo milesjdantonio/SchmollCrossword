@@ -726,7 +726,7 @@ export function startPuzzleScreen() {
       // keep the active clue in view in its list
       if (current && current !== lastClue) {
           const item = game.clueItems.get(current);
-          if (item && !U.touch()) requestAnimationFrame(() => scrollClueIntoList(item));
+          if (item && !U.touch()) showClue(item);
           if (!U.rushing()) U.restart(clueBarEl, "slide");
       }
       if (current && current !== lastClue) announce(current);
@@ -807,10 +807,9 @@ export function startPuzzleScreen() {
       if (boss) Campaign.syncSlots();
   }
   // a finished word sends a wave out across the rest of the board
-  // not on touch screens: most of the board moving at once costs phones too many frames
-  const touch = typeof matchMedia === "function" ? matchMedia("(pointer: coarse)") : null;
+  // not on touch screens or at low detail: most of the board moving at once costs phones too many frames
   function ripple(from: Square[]) {
-      if (U.motion() !== "full" || !from.length || touch?.matches) return;
+      if (U.motion() !== "full" || !from.length || U.light()) return;
       const cr = from.reduce((n, [r]) => n + r, 0) / from.length, cc = from.reduce((n, [, c]) => n + c, 0) / from.length;
       const inWord = new Set(from.map(([r, c]) => r + "," + c));
       game.cells.forEach((row, r) => row.forEach((cell, c) => {
@@ -870,6 +869,13 @@ export function startPuzzleScreen() {
 
   // Keep the active clue visible inside its own scrolling list, without moving the page (scrollIntoView also
   // scrolls the whole window, which made the page jump when you clicked a square)
+  // (while typing fast at low detail the list waits for a pause: measuring it with every new word cost a layout)
+  let clueWait = 0;
+  function showClue(item: HTMLElement) {
+      clearTimeout(clueWait);
+      if (U.rushing()) clueWait = window.setTimeout(() => { if (item.isConnected) scrollClueIntoList(item); }, 450);
+      else requestAnimationFrame(() => scrollClueIntoList(item));
+  }
   function scrollClueIntoList(item: HTMLElement) {
       let box = item.parentElement;
       while (box && box !== document.body) {

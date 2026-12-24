@@ -167,7 +167,7 @@ export function startJourney() {
         if (!canvases.length) return;
         const W = canvases[0].cv.offsetWidth, H = canvases[0].cv.offsetHeight;
         if (W < 10 || H < 10) return;
-        const sc = Math.min(window.devicePixelRatio || 1, 1.25), key = world + "|" + W + "x" + H + "|" + sc;
+        const sc = U.dpr(1.25), key = world + "|" + W + "x" + H + "|" + sc;
         if (!force && key === bakedAt) return;
         const my = ++bakeToken, tw = Math.round(TILE * sc), th = Math.round(H * sc);
         const done = [];
@@ -282,7 +282,7 @@ export function startJourney() {
     function wake() {
         if (stopFrame || U.motion() === "still" || !showing()) return;
         last = performance.now();
-        stopFrame = U.frames.add(frame, U.motion() === "lite" ? 30 : U.TOP, 2, "journey");
+        stopFrame = U.frames.add(frame, U.TOP, 2, "journey");
     }
     const goalSpot = () => { const r = goal.querySelector(".ws-leaf").getBoundingClientRect(), b = el.getBoundingClientRect(); return { x: r.left + r.width / 2 - b.left, y: r.top + r.height / 2 - b.top, sx: r.left + r.width / 2, sy: r.top + r.height / 2 }; };
 

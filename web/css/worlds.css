@@ -2208,3 +2208,13 @@ svg.deco-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 
 /* in a boss fight the drawings on the board appear in place: a petal or a frost line that grows paints the whole drawing again in every frame (without that, typing fast runs at twice the frame rate). They still move in the levels and in a win. */
 html.in-boss #board:not(.solved) svg * { animation: none !important; transition: none !important; }
 html.in-boss :is(.rb-layer, .cv-layer) .deco-p0 { opacity: 1; }
+/* Settings > Performance: with Moving Decorations off the board's drawings and the arena's big pieces hold still everywhere but in a win */
+html.calm-decor #board:not(.solved) svg * { animation: none !important; transition: none !important; }
+html.calm-decor .ba-part { animation: none !important; }
+html.calm-decor .ring-fg { transition: none; }
+/* small loops and slides around the puzzle: each one keeps the browser drawing, and the race bar's slide lays the page out every frame */
+html.calm-decor :is(.rb-fill-me, .rb-fill-boss)::before, html.calm-decor :is(.rb-face, .rb-boss-face, .rb-knot, .ba-tint) { animation: none !important; }
+html.calm-decor :is(.rb-fill-me, .rb-fill-boss, .rb-knot) { transition: none !important; }
+html.calm-decor .boss-panel.enraged::after { animation: none !important; opacity: .7; }
+html.calm-decor #clue-bar :is(.cb-num, .cb-text) { animation: none !important; }
+html.calm-decor :is(#across-clues, #down-clues) :is(li, .clue-text), html.calm-decor :is(#across-clues, #down-clues) li::after { transition: none !important; animation: none !important; }

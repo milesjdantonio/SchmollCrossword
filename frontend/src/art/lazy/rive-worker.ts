@@ -96,6 +96,7 @@ function copy(q: any, first: number[]) {
     q.g.drawImage(p.canvas, 0, 0);
     if (!q.shown) { q.shown = true; first.push(q.id); }
 }
+let paintedAt = 0, least = 0;                                      // (least: ms between two pictures, a little under a step of the rate asked for)
 let skip = false, slow = 0, gap = 1000 / 60, lastAt = 0;           // (gap: ms between the screen's frames)
 function frame(now: number) {
     raf = 0;
@@ -105,6 +106,8 @@ function frame(now: number) {
     // a device that needs most of a frame for the pieces draws them on every second one: even, and gentler on its battery
     gap = lastAt ? gap + (Math.min(40, now - lastAt) - gap) * 0.1 : gap;
     lastAt = now;
+    if (now - paintedAt < least) return;
+    paintedAt = now;
     if (slow > gap * 0.55 && (skip = !skip)) return;
     const t = performance.now(), first: number[] = [];
     for (const p of live) {
@@ -127,7 +130,7 @@ self.onmessage = (e: MessageEvent) => {
     const m = e.data, p = pieces.get(m.id);
     if (m.type === "init") base = m.base;
     else if (m.type === "warm") { load().catch(() => null); for (const n of m.names) file(n).catch(() => null); }
-    else if (m.type === "play") void play(m);
+    else if (m.type === "play") { least = m.fps < 120 ? 1000 / m.fps - 4.5 : 0; void play(m); }
     else if (m.type === "twin") pieces.set(m.id, { id: m.id, of: m.of, canvas: m.canvas, g: m.canvas.getContext("2d") });
     else if (!p) return;
     else if (m.type === "size") { p.w = m.w; p.h = m.h; }

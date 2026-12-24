@@ -6,6 +6,12 @@ import type { Show } from "./field";
 import { HIT_MARK } from "./hit-mark";
 import type { Host } from "./host";
 
+/** Pixels drawn for each CSS pixel, at the most `most` (fewer when Settings > Performance > Sharpness is turned down). */
+export function sharp(most: number): number {
+  const game = (window as unknown as { U?: { dpr?(most: number): number } }).U;
+  return game?.dpr ? game.dpr(most) : Math.min(most, window.devicePixelRatio || 1);
+}
+
 export const TAU = Math.PI * 2, INK = "#1b1626";
 export const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
 export const ease = (k: number) => k * k * (3 - 2 * k);
@@ -104,7 +110,7 @@ export function kitView<S extends Show>(name: string, glowColour: string, draw: 
         inside = { x: a.left - (frame?.left ?? 0), y: a.top - (frame?.top ?? 0), side: b.bottom - a.top };
       }
       Object.assign(board, { left: (frame?.left ?? 0) + inside.x, top: (frame?.top ?? 0) + inside.y, cell: inside.side / host.size, side: inside.side, w: window.innerWidth, h: window.innerHeight });
-      const dpr = Math.min(1.25, window.devicePixelRatio || 1), w = Math.round(board.w * dpr), h = Math.round(board.h * dpr);
+      const dpr = sharp(1.25), w = Math.round(board.w * dpr), h = Math.round(board.h * dpr);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
       return true;

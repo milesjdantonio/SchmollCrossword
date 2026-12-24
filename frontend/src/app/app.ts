@@ -341,6 +341,25 @@ export function startApp() {
   Settings.on(key => { if (key === "textSize" || key === "effects") applyAccess(); });
   applyAccess();
 
+  // Show Frame Rate: how many frames the page really showed in the last half second
+  let fpsEl: HTMLElement | null = null;
+  function applyFps() {
+      if (!Settings.get("showFps")) { fpsEl?.remove(); fpsEl = null; return; }
+      if (fpsEl) return;
+      const el = fpsEl = U.el("div", { class: "fps", "aria-hidden": "true", text: "– FPS" });
+      document.body.append(el);
+      let from = performance.now(), n = 0;
+      const count = (now: number) => {
+          if (el !== fpsEl) return;
+          n++;
+          if (now - from >= 500) { el.textContent = `${Math.round(n * 1000 / (now - from))} FPS`; from = now; n = 0; }
+          requestAnimationFrame(count);
+      };
+      requestAnimationFrame(count);
+  }
+  Settings.on(key => { if (key === "showFps") applyFps(); });
+  applyFps();
+
   // Keys: press a row's button, then the key it should use
   const keyHint = $("#key-hint"), KEY_HINT = keyHint.textContent;
   let binding: string | null = null;

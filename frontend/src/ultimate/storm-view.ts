@@ -1,3 +1,4 @@
+import { sharp } from "./kit";
 // What Thunderhead's storm looks like: a black cloud bank over the board, rain, water rising over every square, bolts that
 // are aimed at squares a moment ahead and strike them, then spread outward through the water (unless you ground the
 // struck square in time), hail, and the storm's eye that opens over two columns before the mega-bolt. Everything is
@@ -59,7 +60,7 @@ export function createStormView(
     const a = host.cell(0, 0)?.getBoundingClientRect(), b = host.cell(host.size - 1, host.size - 1)?.getBoundingClientRect();
     if (!a || !b || !b.width) return false;
     board = { left: a.left, top: a.top, cell: (b.bottom - a.top) / host.size, side: b.bottom - a.top };
-    const dpr = Math.min(1.25, window.devicePixelRatio || 1), w = Math.round(window.innerWidth * dpr), h = Math.round(window.innerHeight * dpr);
+    const dpr = sharp(1.25), w = Math.round(window.innerWidth * dpr), h = Math.round(window.innerHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     return true;

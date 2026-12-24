@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { resolve as resolveDetail } from "../../core/detail";
 import { settingsPage } from "./Settings";
 
 const page = readFileSync(resolve(__dirname, "../../../../web/index.html"), "utf8");
@@ -19,7 +20,7 @@ function shape(node: Element): unknown {
 }
 const words = (node: Element) => node.textContent!.replace(/\s+/g, "");
 
-const values: Record<string, unknown> = { theme: "dark", effects: "lite", textSize: "large", difficulty: "hard", intro: false, showTimer: true, mistakes: false };
+const values: Record<string, unknown> = { theme: "dark", effects: "still", performance: "auto", detailEffects: "low", textSize: "large", difficulty: "hard", intro: false, showTimer: true, mistakes: false };
 const saved: unknown[][] = [];
 const world = { name: "Garden", modes: ["light", "dark"] };
 const host = () => document.getElementById("settings-view")!;
@@ -27,6 +28,7 @@ const input = (name: string, value?: string) => host().querySelector<HTMLInputEl
 
 beforeAll(() => {
   vi.stubGlobal("Settings", { all: () => ({ ...values }), set: (k: string, v: unknown) => { values[k] = v; saved.push([k, v]); } });
+  vi.stubGlobal("U", { get detail() { return resolveDetail(values, 1); } });
   vi.stubGlobal("Sound", { play: () => {} });
   vi.stubGlobal("Worlds", { get current() { return world; } });
   vi.stubGlobal("Game", { keys: () => ({ switch: " ", next: "Enter", prev: ",", pencil: "." }) });
@@ -50,7 +52,7 @@ describe("the Settings form", () => {
     settingsPage.draw(null);
     settingsPage.draw("next");
     expect(input("theme", "dark").checked).toBe(true);
-    expect(input("effects", "lite").checked).toBe(true);
+    expect(input("effects", "still").checked).toBe(true);
     expect(input("difficulty", "hard").checked).toBe(true);
     expect(input("showTimer").checked).toBe(true);
     expect(input("intro").checked).toBe(false);
@@ -70,6 +72,15 @@ describe("the Settings form", () => {
     expect(saved).toEqual([["difficulty", "easy"], ["mistakes", true]]);
     expect(input("difficulty", "easy").checked).toBe(true);
     expect(input("mistakes").checked).toBe(true);
+  });
+
+  it("shows what the performance mode decides, and a row that was changed", () => {
+    settingsPage.draw(null);
+    expect(input("performance", "auto").checked).toBe(true);
+    expect(input("detailEffects", "low").checked).toBe(true);
+    expect(input("detailBackground", "medium").checked).toBe(true);
+    expect(input("detailDecor").checked).toBe(true);
+    expect(document.getElementById("perf-note")!.textContent).toBe("Up to 60 FPS");
   });
 
   it("locks the mode in a one-mode world", () => {

@@ -856,7 +856,7 @@ export function startBosses() {
         if (!arenaEl || !arenaEl.isConnected || document.hidden || U.motion() === "still") return;
         const cv = arenaEl.querySelector(".ba-fx"), ctx = cv.getContext("2d");
         let parts = [], last = performance.now();
-        const lite = U.motion() === "lite", dpr = Math.min(U.touch() ? 1 : 1.25, devicePixelRatio || 1);
+        const lite = U.motion() === "lite", dpr = U.dpr(U.touch() ? 1 : 1.25);
         const baseN = { rain: 75, wind: 12, sand: 60, stars: 85, dust: 28, snow: 55 }[kind] || 30;
         const N = lite ? Math.max(8, Math.round(baseN * 0.6)) : baseN;
         const loop = (now: number) => {

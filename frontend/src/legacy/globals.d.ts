@@ -77,6 +77,10 @@ declare global {
     touch(): boolean;
     keyed(): void;
     rushing(): boolean;
+    light(): boolean;
+    dpr(most: number): number;
+    readonly detail: import("../core/detail").Detail;
+    readonly autoLevel: 0 | 1 | 2;
     breathe(max?: number): Promise<void>;
     CONTACT: string;
     $<T extends Element = HTMLElement>(selector: string): T;

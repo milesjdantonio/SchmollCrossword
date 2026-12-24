@@ -1,3 +1,4 @@
+import { sharp } from "./kit";
 // What Sir Squall's Sky Fortress looks like: a giant airship that slides in over the top of the board, four turrets that
 // swing open and aim at squares, drones that drop from the hull to strafe the rows, and a main gun with a crystal that
 // charges and fires. The ship, shells, beams, smoke and the drones are drawn on one canvas; only what you click (a
@@ -60,7 +61,7 @@ export function createFortressView(
     const a = host.cell(0, 0)?.getBoundingClientRect(), b = host.cell(host.size - 1, host.size - 1)?.getBoundingClientRect();
     if (!a || !b || !b.width) return false;
     board = { left: a.left, top: a.top, cell: (b.bottom - a.top) / host.size, side: b.bottom - a.top };
-    const dpr = Math.min(1.25, window.devicePixelRatio || 1), w = Math.round(window.innerWidth * dpr), h = Math.round(window.innerHeight * dpr);
+    const dpr = sharp(1.25), w = Math.round(window.innerWidth * dpr), h = Math.round(window.innerHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     return true;

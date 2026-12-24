@@ -17,7 +17,7 @@ export function startFx() {
     let parts = [], effects = [];
 
     // (in a boss fight on a phone it stays at 1x: the arena is already drawing behind it)
-    const sharp = () => Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : U.touch() && document.documentElement.classList.contains("in-boss") ? Math.min(1, qualityCap) : qualityCap);
+    const sharp = () => U.dpr(U.touch() && document.documentElement.classList.contains("in-boss") ? Math.min(1, qualityCap) : qualityCap);
     function size() {
         // Lite uses a 1x canvas; Full starts at 1.25x and steps down if effects keep missing frames.
         dpr = sharp();
@@ -56,7 +56,7 @@ export function startFx() {
         cv.style.visibility = "";
         lastSX = scrollX; lastSY = scrollY;
         last = performance.now();
-        stopFrame = U.frames.add(loop, U.motion() === "lite" ? 30 : U.TOP, 0, "effects");
+        stopFrame = U.frames.add(loop, U.TOP, 0, "effects");
     }
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
@@ -122,7 +122,7 @@ export function startFx() {
         last = now;
         // Sustained slow frames lower both the full-screen canvas resolution and the size of future bursts.
         // Ignore tab-resume gaps: they aren't evidence that the effects are too expensive.
-        if (U.motion() === "full" && gap > 22 && gap < 250) slow++;
+        if (gap > 22 && gap < 250) slow++;
         else if (slow > 0) slow = Math.max(0, slow - 0.5);
         if (slow > 45) {
             slow = 0;
@@ -570,7 +570,7 @@ export function startFx() {
     function burst(o) {
         const lite = U.motion() === "lite";
         if (U.motion() === "still") return;
-        const n = Math.round((o.n || 30) * (lite ? 0.45 : 1) * particleScale);
+        const n = Math.round((o.n || 30) * (lite ? 0.45 : U.detail.effects === 1 ? 0.7 : 1) * particleScale);
         const colors = o.colors || ["#ffffff"];
         const shape = o.shape || "rect";
         // fast, bright things leave a trail (not in Lite effects)

@@ -1,3 +1,4 @@
+import { sharp } from "./kit";
 // What the Yeti's Ice Age looks like: a blizzard that takes the whole screen, frost creeping in from the edges, waves of
 // ice that lock letters (each with a heat vent beside it), spikes, the board sealed in a sheet of ice, and the Yeti's fist
 // coming down on it. Everything is drawn on one full-screen canvas; only what you click (the heat vents) is an element.
@@ -65,7 +66,7 @@ export function createIceView(
     const a = host.cell(0, 0)?.getBoundingClientRect(), b = host.cell(host.size - 1, host.size - 1)?.getBoundingClientRect();
     if (!a || !b || !b.width) return false;
     board = { left: a.left, top: a.top, cell: (b.bottom - a.top) / host.size, side: b.bottom - a.top };
-    const dpr = Math.min(1.25, window.devicePixelRatio || 1), w = Math.round(window.innerWidth * dpr), h = Math.round(window.innerHeight * dpr);
+    const dpr = sharp(1.25), w = Math.round(window.innerWidth * dpr), h = Math.round(window.innerHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     const mark = window.innerWidth + "x" + window.innerHeight;

@@ -2,6 +2,7 @@
 // a change to that section goes here too). The world cards, the sound sliders, the zoom and the buttons' work are
 // app.ts's: it fills and listens to elements this draws once and keeps.
 import type { ReactNode } from "react";
+import { NAMES, type Detail } from "../../core/detail";
 import { screen } from "../../legacy/screen";
 
 const KEY_ACTIONS = [["switch", "Switch Direction"], ["next", "Next Word"], ["prev", "Previous Word"], ["pencil", "Pencil"]] as const;
@@ -11,13 +12,14 @@ interface Values {
   all: Record<string, any>;
   world: { name: string; modes: string[] };
   keys: Record<string, string>;
+  detail: Detail;
 }
 
 const render = screen("settings-view");
 let binding: string | null = null;           // the shortcut waiting for its new key
 
 function redraw(): void {
-  render(<SettingsForm values={{ all: Settings.all(), world: Worlds.current, keys: Game.keys() }} />);
+  render(<SettingsForm values={{ all: Settings.all(), world: Worlds.current, keys: Game.keys(), detail: U.detail }} />);
 }
 
 export const settingsPage = {
@@ -58,7 +60,8 @@ function Switch({ name, on, label }: { name: string; on: boolean; label: string 
 const Out = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} target="_blank" rel="noopener">{children}</a>;
 
 function SettingsForm({ values }: { values: Values | null }) {
-  const s = values?.all, w = values?.world;
+  const s = values?.all, w = values?.world, d = values?.detail;
+  const levels = (name: string, picked?: 0 | 1 | 2) => <Radios name={name} picked={picked === undefined ? undefined : NAMES[picked]} options={[["low", "Low"], ["medium", "Medium"], ["high", "High"]]} />;
   // Deep Space and Neon Arcade only come in dark: show that, without changing the saved choice
   const locked = !!w && w.modes.length < 2;
   return (
@@ -87,9 +90,25 @@ function SettingsForm({ values }: { values: Values | null }) {
           <legend>Sound</legend>
           <div className="sound-controls" id="sound-controls" />
         </fieldset>
+        <fieldset className="card" id="performance-card">
+          <legend>Performance</legend>
+          <Radios name="performance" picked={s?.performance} options={[["auto", "Auto"], ["visuals", "Prioritize Visuals"], ["speed", "Prioritize Performance"]]} />
+          <p className="hint" id="perf-note" aria-live="polite">{d ? `Up to ${d.fps} FPS` : "Up to 120 FPS"}</p>
+          <span className="snd-label">Background</span>
+          {levels("detailBackground", d?.background)}
+          <span className="snd-label">Particles and Animations</span>
+          {levels("detailEffects", d?.effects)}
+          <span className="snd-label">Sharpness</span>
+          {levels("detailSharp", d?.sharp)}
+          <div className="options col">
+            <Switch name="detailDecor" on={!!d?.decor} label="Moving Decorations" />
+            <Switch name="detailGlow" on={!!d?.glow} label="Blur and Film Grain" />
+            <Switch name="showFps" on={!!s?.showFps} label="Show Frame Rate" />
+          </div>
+        </fieldset>
         <fieldset className="card">
           <legend>Effects</legend>
-          <Radios name="effects" picked={s?.effects} options={[["full", "Full"], ["lite", "Lite"], ["still", "Still"]]} />
+          <Radios name="effects" picked={s?.effects} options={[["full", "Full"], ["still", "Still"]]} />
           <div className="options col">
             <Switch name="intro" on={!!s?.intro} label="Play Intro on Open" />
             <Switch name="showTimer" on={!!s?.showTimer} label="Show Timer" />

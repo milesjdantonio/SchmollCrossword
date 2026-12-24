@@ -4,6 +4,71 @@
 //             the mascot, the sounds and the achievements react to them
 //   Settings  the player's settings, saved in this browser
 
+const { frameJudge, guess, isPerf, resolve, startAt, ROWS } = (() => {
+    // How much the game draws. Settings > Performance picks a mode (Auto, Prioritize Visuals, Prioritize Performance), the
+    // mode sets every detail row, and a row the player changes keeps their choice until they pick a mode again.
+    //
+    // Auto starts from what the browser says about the computer, then watches real frames: a computer that can't keep
+    // MIN_FPS for a while goes down a level. What it settled on is remembered in the browser.
+    const NAMES = ["low", "medium", "high"];
+    /** the settings a mode decides, and that picking a mode hands back to it */
+    const ROWS = ["detailBackground", "detailEffects", "detailSharp", "detailGlow", "detailDecor"];
+    const isPerf = (key) => key === "performance" || ROWS.includes(key);
+    /** The detail to draw at: `values` are the saved settings, `auto` the level Auto has settled on. */
+    function resolve(values, auto) {
+        const mode = values.performance, level = mode === "speed" ? 0 : mode === "auto" ? auto : 2;
+        const row = (key) => { const i = NAMES.indexOf(values[key]); return i < 0 ? level : i; };
+        const flag = (key, usual) => (typeof values[key] === "boolean" ? values[key] : usual);
+        return {
+            background: row("detailBackground"), effects: row("detailEffects"), sharp: row("detailSharp"),
+            glow: flag("detailGlow", level === 2), decor: flag("detailDecor", level > 0),
+            fps: level === 2 ? 120 : 60,
+        };
+    }
+    /** A first guess. Browsers that don't tell how much memory there is start at full detail and are measured. */
+    function guess(cores, memory) {
+        if (!memory || !cores)
+            return 2;
+        if (cores <= 2 || memory <= 2)
+            return 0;
+        return cores <= 4 || memory <= 4 ? 1 : 2;
+    }
+    const DAY = 86400000;
+    /** What a visit starts at. A computer that was once too slow is tried a level higher after a week, then two, then four... */
+    function startAt(saved, first, now) {
+        if (!saved || ![0, 1, 2].includes(saved.level))
+            return { level: first, at: now, drops: 0 };
+        if (saved.level < first && now - saved.at > 7 * DAY * 2 ** Math.max(0, saved.drops - 1))
+            return { level: saved.level + 1, at: now, drops: saved.drops };
+        return saved;
+    }
+    const MIN_FPS = 50, WINDOW = 3000, SETTLE = 8000;
+    /** Watches frames and says when they have been too slow for long enough: two of the last three 3-second windows under
+     *  MIN_FPS (or spent drawing every second frame to keep up). Gaps of a load or a hidden tab don't count. */
+    function frameJudge(startedAt) {
+        let sum = 0, n = 0, halved = 0, from = startedAt + SETTLE, seen = [];
+        return {
+            /** one frame: `gap` ms after the one before it; `half`: things are drawn at 30 for now. True when it's too slow. */
+            frame(gap, now, half) {
+                if (now < from || gap > 400)
+                    return false;
+                sum += gap;
+                n++;
+                if (half)
+                    halved++;
+                if (sum < WINDOW)
+                    return false;
+                seen = [...seen, n * 1000 / sum < MIN_FPS || halved > n / 2].slice(-3);
+                sum = n = halved = 0;
+                return seen.filter(Boolean).length >= 2;
+            },
+            /** start over (the detail changed, or a new screen is loading) */
+            rest(now, ms = 3000) { sum = n = halved = 0; seen = []; from = Math.max(from, now + ms); },
+        };
+    }
+    return { frameJudge, guess, isPerf, resolve, startAt, ROWS };
+})();
+
 const U = (() => {
     const $ = (sel, root = document) => root.querySelector(sel);
     const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -112,8 +177,40 @@ const U = (() => {
     reduceMQ.addEventListener("change", e => { reduce = e.matches; });
     function motion() {
         if (reduce || Settings.get("effects") === "still") return "still";
-        return Settings.get("effects") === "lite" ? "lite" : "full";
+        return detail.effects === 0 ? "lite" : "full";
     }
+
+    // How much is drawn (Settings > Performance; the rules are in detail.ts). The styles read it from classes on the page.
+    let detail= resolve({}, 2), settled= { level: 2, at: 0, drops: 0 }, tooSlow = false;
+    const judge = frameJudge(0);
+    /** works the detail out again; true when it changed */
+    function readDetail(values) {
+        const next = resolve(values, settled.level), changed = JSON.stringify(next) !== JSON.stringify(detail);
+        detail = next;
+        const root = document.documentElement.classList;
+        root.toggle("no-glow", !detail.glow);
+        root.toggle("calm-decor", !detail.decor);
+        if (changed) judge.rest(performance.now());
+        return changed;
+    }
+    function startDetail() {
+        const nav = navigator;
+        settled = startAt(store.get("autoDetail", null), guess(nav.hardwareConcurrency, nav.deviceMemory), Date.now());
+        store.set("autoDetail", settled);
+        readDetail(Settings.all());
+        addEventListener("hashchange", () => { judge.rest(performance.now()); setTimeout(easeOff, 0); });
+    }
+    // Auto goes a level down. Never in the middle of a fight, a win or a scene: the backgrounds are built again
+    function easeOff() {
+        if (!tooSlow || document.documentElement.matches(".in-boss, .screened") || document.querySelector("#board.solved")) return;
+        tooSlow = false;
+        if (!settled.level || Settings.get("performance") !== "auto") return;
+        settled = { level: settled.level - 1, at: Date.now(), drops: settled.drops + 1 };
+        store.set("autoDetail", settled);
+        Settings.detailChanged();
+    }
+    // the pixels a moving picture is drawn with for each CSS pixel: at the most `most`, fewer when Sharpness is turned down
+    const dpr = most => Math.min(devicePixelRatio || 1, most) * [0.75, 0.9, 1][detail.sharp];
 
     const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -177,11 +274,13 @@ const U = (() => {
     let coarse;                  // (asked every frame by some: the question is put to the browser once)
     const touch = () => (coarse || (coarse = matchMedia("(pointer: coarse)"))).matches;
 
-    // Typing fast on a touch screen (four quick keys in a row): the sparks, the finished word's wave and the clue's slide
+    // Typing fast on a touch screen or at low detail (four quick keys in a row): the sparks, the finished word's wave and the clue's slide
     // are left out until the player slows down, so the letters keep up. keyed() is called with every letter typed.
     let quick = 0, keyAt = -1e9;
     const keyed = () => { const now = performance.now(); quick = now - keyAt < 400 ? quick + 1 : 0; keyAt = now; };
-    const rushing = () => quick >= 3 && touch() && performance.now() - keyAt < 600;
+    // (a phone, or a computer that draws less: what's only for show steps aside for the keys)
+    const light = () => touch() || !detail.decor;
+    const rushing = () => quick >= 3 && light() && performance.now() - keyAt < 600;
 
     // Work done ahead (warm-ups) goes in small steps with a breath between: it waits until the page is idle and the
     // player hasn't touched, scrolled or typed for a moment (for at most `max` ms).
@@ -462,7 +561,8 @@ const U = (() => {
     let level = 0, lag = 0, slowUntil = 0, patience = 3000, seenAt = 0, span = 0;
     const gaps = [];
     const LEVELS = [0, SIXTY, 1000 / 30];
-    const fullStep = () => refresh * Math.ceil(1000 / TOP * 0.7 / refresh);
+    // (at 60, a 90 or 100 Hz screen keeps its own rate: every second frame would be 45)
+    const fullStep = () => refresh * Math.max(1, Math.ceil(detail.fps === TOP ? 1000 / TOP * 0.7 / refresh : SIXTY / refresh - 0.55));
     // ms between two drawings of something drawn at full rate, for now
     // (a full-screen scene has the page to itself, so it isn't held to 60: every frame it can draw is worth showing)
     let alone = false;
@@ -476,7 +576,8 @@ const U = (() => {
         if (!chained || gap > 400) return;
         gaps.push(gap);
         if (gaps.length >= 24) { gaps.sort((a, b) => a - b); refresh = Math.max(1000 / 250, Math.min(SIXTY, gaps[4])); gaps.length = 0; }
-        lag = lag * 0.98 + (gap > Math.max(refresh, LEVELS[level]) * 1.5 ? 0.02 : 0);
+        if (Settings.get("performance") === "auto" && settled.level && judge.frame(gap, now, level === 2)) { tooSlow = true; easeOff(); }
+        lag = lag * 0.98 + (gap > Math.max(fullStep(), LEVELS[level]) * 1.5 ? 0.02 : 0);
         // (only when more than half the frames are missed, for a while: until then full rate still shows more of them than
         // the next step down would, and a scene's first moments are always uneven)
         if (lag > 0.55 && level < 2) {
@@ -502,7 +603,7 @@ const U = (() => {
         let last = -1e9;
         return now => {
             sawFrame(now);
-            if (now - last < frameStep() * 0.7) return false;
+            if (now - last < frameStep() - Math.min(frameStep() * 0.3, refresh * 0.6)) return false;
             last = now;
             return true;
         };
@@ -571,7 +672,7 @@ const U = (() => {
             sawFrame(now, chained);
             if (cover) lookBehind();
             due.length = 0;
-            for (const task of ordered) if (tasks.has(task.id) && now + Math.min(6, stepOf(task) * 0.3) >= task.next) due.push(task);
+            for (const task of ordered) if (tasks.has(task.id) && now + Math.min(6, stepOf(task) * 0.3, refresh * 0.6) >= task.next) due.push(task);
             const start = performance.now(), budget = Math.min(6, refresh * 0.5);
             for (const task of due) {
                 if (!tasks.has(task.id)) continue;
@@ -619,7 +720,7 @@ const U = (() => {
         return { add, screen, get cover() { return cover; }, get size() { return tasks.size; }, get step() { return frameStep(); }, get refresh() { return refresh; }, get lag() { return level ? 1 : lag; } };
     })();
 
-    return { pacer, frames, TOP, chance, beat, ease60, inFrames, $, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, wait, restart, fmtTime, esc, touch, keyed, rushing, breathe, view, debounce, center, steady, rectOf, scrolled, pageSize, ask, pin, zoom, dialog,
+    return { pacer, frames, TOP, chance, beat, ease60, inFrames, $, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, dpr, light, startDetail, readDetail, get detail() { return detail; }, get autoLevel() { return settled.level; }, wait, restart, fmtTime, esc, touch, keyed, rushing, breathe, view, debounce, center, steady, rectOf, scrolled, pageSize, ask, pin, zoom, dialog,
         CONTACT, fetchJson, describe, failCard, icon, need };
 })();
 
@@ -654,7 +755,14 @@ const Settings = (() => {
         clickSounds: true,      // buttons, menus and switches
         zoom: 1,                // Zoom: 0.6-1.4, smaller = more fits on screen, bigger = easier to read (applyZoom in app.js)
         intro: false,           // play the start-up intro on every visit (it always plays the very first time)
-        effects: "full",        // motion: "full", "lite" (calmer) or "still" (no animation)
+        effects: "full",        // motion: "full" or "still" (no animation)
+        performance: "auto",    // "auto", "visuals" (full detail, up to 120 fps) or "speed" (least detail, 60 fps): see detail.ts
+        detailBackground: null, // "low", "medium" or "high"; null = whatever the mode above says
+        detailEffects: null,
+        detailSharp: null,
+        detailGlow: null,       // true, false or null
+        detailDecor: null,
+        showFps: false,         // the frames drawn each second, in the corner
         textSize: "normal",     // clues and letters: "normal", "large" or "larger"
         mistakes: false,        // count wrong letters beside the timer
         smartTyping: true,      // Smart Typing: the game guesses which way you're about to type (game.js smartDirection)
@@ -682,6 +790,8 @@ const Settings = (() => {
     function load() {
         try {
             const raw = JSON.parse(localStorage.getItem(KEY)) || {};
+            // (Effects used to have a Lite choice: it's low detail now)
+            if (raw.effects === "lite") Object.assign(raw, { effects: "full", detailBackground: "low", detailEffects: "low" });
             return migrate({ ...DEFAULTS, ...raw }, raw);
         } catch (err) {
             return { ...DEFAULTS };
@@ -712,17 +822,23 @@ const Settings = (() => {
     function save() {
         U.saveRaw(KEY, JSON.stringify(values));
     }
-    return {
+    const api = {
         get: key => values[key],
         gain: key => (key === "volume" ? masterGainOf(values.volume ?? MASTER_FULL) : gainOf(values[key] ?? 1)),   // a volume setting as loudness, along the curves above
         all: () => ({ ...values }),
         set(key, value) {
-            if (values[key] === value) return;
+            if (key === "performance") for (const row of ROWS) values[row] = null;      // (a mode sets every row)
+            else if (values[key] === value) return;
             values[key] = value;
             save();
             for (const fn of listeners) fn(key, value);
+            if (isPerf(key)) api.detailChanged();
         },
+        // (what draws less at low detail already listens for the Effects setting)
+        detailChanged() { if (U.readDetail(values)) for (const fn of listeners) fn("effects", values.effects); },
         on: fn => listeners.push(fn),
         reset() { values = { ...DEFAULTS }; }
     };
+    return api;
 })();
+U.startDetail();

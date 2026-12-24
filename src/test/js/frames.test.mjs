@@ -23,6 +23,8 @@ function boot(extra = {}) {
         performance: { now: () => clock },
         window: { Perf: { measure: (who, ms) => measurements.push({ who, ms }) } },
         console,
+        // (Settings > Performance on Prioritize Visuals)
+        detail: { fps: 120 }, settled: { level: 2 }, Settings: { get: () => "visuals" },
         ...extra
     };
     vm.runInNewContext(source.slice(start, end) + "\nglobalThis.scheduler = frames; globalThis.kit = { chance, beat, ease60, inFrames, pacer };", context);
@@ -128,8 +130,8 @@ const play = (h, hz, seconds, from = 0, every = 1) => {
     for (let i = 1; i <= n; i++) h.step(from + i * ms);
     return from + n * ms;
 };
-const perSecond = (hz, every = 1) => {
-    const h = boot();
+const perSecond = (hz, every = 1, extra = {}) => {
+    const h = boot(extra);
     let runs = 0;
     h.scheduler.add(() => { runs++; return true; }, 120, 0);
     const warm = play(h, hz, 2, 0, every);
@@ -144,6 +146,14 @@ test("full-rate tasks draw on every frame of the screen, up to about 120 a secon
     assert.ok(Math.abs(perSecond(120) - 120) <= 1);
     assert.ok(Math.abs(perSecond(144) - 144) <= 1);
     assert.ok(Math.abs(perSecond(240) - 120) <= 1);
+});
+
+test("Prioritize Performance draws 60 a second, evenly, on any screen", () => {
+    const calm = { detail: { fps: 60 } };
+    for (const [hz, want] of [[60, 60], [75, 75], [90, 90], [120, 60], [144, 72], [240, 60]]) {
+        const got = perSecond(hz, 1, calm);
+        assert.ok(Math.abs(got - want) <= 2, `${hz} Hz: ${got}, not ${want}`);
+    }
 });
 
 test("a device that keeps missing frames gets an even 60, then full rate again once it keeps up", () => {

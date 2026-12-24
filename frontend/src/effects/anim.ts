@@ -119,7 +119,7 @@ export function startAnim() {
             const box = rect ? (typeof rect === "function" ? rect(r) : rect) : r ? { x: r.left, y: r.top, w: r.width, h: r.height } : { x: 0, y: 0, w: innerWidth, h: innerHeight };
             Object.assign(cv.style, { left: "0", top: "0", translate: `${box.x}px ${box.y}px`, width: box.w + "px", height: box.h + "px" });
             // (a piece that fills most of the screen is drawn at 1x: at 1.5x it was most of a win's cost)
-            const big = box.w * box.h > innerWidth * innerHeight * 0.4, d = Math.min(big ? 1 : 1.5, devicePixelRatio || 1), w = Math.round(box.w * d), h = Math.round(box.h * d);
+            const big = box.w * box.h > innerWidth * innerHeight * 0.4, d = U.dpr(big ? 1 : 1.5), w = Math.round(box.w * d), h = Math.round(box.h * d);
             dpr = d;
             // (a shaking board changes size a little on every frame, and a new size throws the picture away: only a real change counts)
             const other = (now: number, was: number) => Math.abs(now - was) > was * 0.05;
@@ -197,7 +197,7 @@ export function startAnim() {
                     }
                 });
                 if (twin && twin.id && playing.has(twin.id)) w.postMessage({ type: "twin", id, of: twin.id, canvas: off }, [off]);
-                else w.postMessage({ type: "play", id, canvas: off, name, artboard, machine, w: farW, h: farH, inputs }, [off]);
+                else w.postMessage({ type: "play", id, canvas: off, name, artboard, machine, w: farW, h: farH, inputs, fps: U.detail.fps }, [off]);
             } catch (err) { breakWorker(err); if (!far) onPage(); }
         } else onPage();
         const input = (n: string) => { try { return (inst && inst.stateMachineInputs(machine) || []).find(i => i.name === n); } catch (err) { return null; } };

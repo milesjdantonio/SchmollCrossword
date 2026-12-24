@@ -2716,11 +2716,11 @@ export function startCampaign() {
         let nap: any = 0;
         const arena = () => document.getElementById("boss-arena");
         const wake = () => { clearTimeout(nap); nap = 0; for (const el of [...far, arena()]) if (el) el.classList.remove("asleep"); };
-        if (matchMedia("(pointer: coarse)").matches) {
+        {
             const near = new IntersectionObserver(list => { for (const e of list) { if (e.isIntersecting) { off.delete(e.target); e.target.classList.remove("asleep"); } else off.add(e.target); } });
             for (const el of far) near.observe(el);
             Bus.on("type", () => {
-                if (!fight || fight.over) return;
+                if (!fight || fight.over || !U.light()) return;
                 if (!nap) { for (const el of far) if (off.has(el) && !el.contains(document.activeElement)) el.classList.add("asleep"); const a = arena(); if (a) a.classList.add("asleep"); }
                 clearTimeout(nap); nap = setTimeout(wake, 1500);
             });

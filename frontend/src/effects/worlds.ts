@@ -22,6 +22,10 @@ export function startWorlds() {
     const cv = document.getElementById("world-bg"), g = (cv as any).getContext("2d");
     // pixels the scene is drawn with for each CSS pixel, at the most (it's soft and moving: more can't be seen)
     const SHARP = 1.1;
+    // Settings > Performance > Background: low draws a simpler scene, 30 times a second
+    const low = () => U.detail.background === 0;
+    const sceneMotion = () => (U.motion() === "still" ? "still" : low() ? "lite" : "full");
+    const sceneFps = () => (low() ? 30 : U.detail.fps);
     let W = 0, H = 0, dpr = 1, stopLoop = null, last = 0, t = 0;
     // some worlds draw in a worker (world-remote.ts) on a canvas of their own; this canvas rests while one does
     const remote = startRemote(cv as HTMLCanvasElement, () => { if (current) build(); });
@@ -71,7 +75,7 @@ export function startWorlds() {
     // that isn't enough the scene is drawn at half the rate, leaving the frames to the puzzle.
     let cap = SHARP, slow = 0, half = false;
     function size(forWorker = false) {
-        dpr = Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : cap);
+        dpr = U.dpr(low() ? Math.min(1, cap) : cap);
         // (the size it's shown at: width 100% leaves out a classic scrollbar, which innerWidth counts, and drawing for
         // innerWidth squeezed every frame sideways in Chrome on Windows)
         W = U.pageSize().w;
@@ -93,7 +97,7 @@ export function startWorlds() {
         if (toWorker) {
             if (stopLoop) { stopLoop(); stopLoop = null; }
             scene = null;
-            if (remote.use(current.id, { theme: document.documentElement.dataset.theme, motion: U.motion(), W, H, dpr: Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : SHARP), plain: !!current.plain })) { remote.input(input as any); syncRemote(); return; }
+            if (remote.use(current.id, { theme: document.documentElement.dataset.theme, motion: sceneMotion(), W, H, dpr: U.dpr(low() ? 1 : SHARP), plain: !!current.plain || U.detail.background < 2, fps: sceneFps() })) { remote.input(input as any); syncRemote(); return; }
             size();                                   // (the worker failed: the page draws it)
         }
         // the page draws this world. If the worker was drawing, the page canvas gets its first frame before the worker's goes away
@@ -104,7 +108,7 @@ export function startWorlds() {
             }
             loop();
         };
-        const theme = document.documentElement.dataset.theme, key = `${current.id}|${theme}|${W}x${H}|${U.motion()}`;
+        const theme = document.documentElement.dataset.theme, key = `${current.id}|${theme}|${W}x${H}|${sceneMotion()}`;
         const old = kept.get(key);
         if (old) { kept.delete(key); kept.set(key, old); scene = old.scene; t = old.t; settle(); return; }
         try {
@@ -125,7 +129,7 @@ export function startWorlds() {
     // light instead of plastic. Both are made once (a small noise tile, a gradient per screen size) and laid over each frame.
     let grain: CanvasPattern = null, vig: CanvasGradient = null, vigFor = "";
     function finish(g: CanvasRenderingContext2D) {
-        if (!current || current.plain || U.motion() === "lite") return;
+        if (!current || current.plain || U.detail.background < 2) return;
         const dark = document.documentElement.dataset.theme === "dark";
         if (!grain) {
             const tile = document.createElement("canvas"); tile.width = tile.height = 160;
@@ -156,7 +160,7 @@ export function startWorlds() {
     function loop() {
         if (stopLoop) stopLoop();
         last = performance.now();
-        stopLoop = U.frames.add(frame, U.motion() === "lite" || half ? 30 : U.TOP, 2, "worlds");
+        stopLoop = U.frames.add(frame, low() || half ? 30 : U.TOP, 2, "worlds");
     }
 
     // While someone is typing on a device that has little to spare (a touch screen, or one that's missing frames), the
@@ -166,13 +170,13 @@ export function startWorlds() {
 
     function frame(now: number) {
         if (!scene) { stopLoop = null; return false; }
-        if (now - last < 30 && now - lastKey < 1500 && (U.touch() || U.frames.step > 14) && U.motion() !== "still") return true;
+        if (now - last < 30 && now - lastKey < 1500 && (U.light() || U.frames.lag >= 1) && U.motion() !== "still") return true;
         const gap = now - last;
         const dt = U.clamp(gap / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
         last = now;
         t += dt;
-        if (U.motion() === "full" && !covered && !half && now - lastKey > 1500) {
-            if (gap > Math.max(22, U.frames.refresh * 1.6) && gap < 250) slow++; else if (slow > 0) slow -= 0.5;
+        if (U.motion() !== "still" && !covered && !half && now - lastKey > 1500) {
+            if (gap > Math.max(low() ? 45 : 22, U.frames.refresh * 1.6) && gap < 250) slow++; else if (slow > 0) slow -= 0.5;
             if (slow > 90) {
                 slow = 0;
                 if (cap > 0.75) { cap -= 0.25; size(); if (scene && scene.resize) scene.resize(W, H); }
@@ -198,8 +202,8 @@ export function startWorlds() {
     document.addEventListener("visibilitychange", () => { if (remote.active) syncRemote(); else if (!document.hidden) loop(); });
     const resized = U.debounce(() => {
         const de = document.documentElement;
-        if (remote.active) { size(); remote.size(W, H, Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : SHARP)); return; }
-        if (scene && W === (de.clientWidth || innerWidth) && H === (de.clientHeight || innerHeight) && dpr === Math.min(devicePixelRatio || 1, U.motion() === "lite" ? 1 : cap)) return;
+        if (remote.active) { size(); remote.size(W, H, U.dpr(low() ? 1 : SHARP)); return; }
+        if (scene && W === (de.clientWidth || innerWidth) && H === (de.clientHeight || innerHeight) && dpr === U.dpr(low() ? Math.min(1, cap) : cap)) return;
         size();
         if (scene && scene.resize) scene.resize(W, H);
         else if (current) build();
