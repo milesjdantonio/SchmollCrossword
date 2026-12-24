@@ -149,6 +149,38 @@ the third pass, so compare only within this table.
   8-12% and scrolling it 7-14%; before the pictures, 8-27% and 5-40%.
 - What's left while typing is mostly the browser's own styling, layout and painting; the game's code is about a fifth of a frame.
 
+## Fifth pass: 120 frames a second (2026-12-23 and 24)
+
+The screen is now 120 Hz. Everything that was held to 60 or 30 draws at the screen's own rate, up to 120 (commits `788a9383`,
+`699bd8f0`). Reduced Effects stays at 30, and the world picker's previews are still made at 30.
+
+- **The clock** (`U.frames`, `U.pacer`): full rate until more than half the frames are missed for a while, then an even 60, then 30, and
+  back up. On a 60 Hz screen the step down is 30. `U.TOP` is the limit.
+- **Motion per second, not per frame:** use `U.chance(p)`, `U.beat()`, `U.ease60(k)`, `U.inFrames(n)`. A bare `Math.random() < p` on each
+  frame makes twice as many particles at 120.
+- **`U.frames.screen(el)`** for a full-screen scene: the page behind it waits and isn't drawn (`html.screened`), and the scene is never
+  held to 60.
+- **`--smooth`** (app.css): soft glows run smoothly on computers and in steps on touch. Rainbow and fire letters stay stepped (smooth cost
+  a quarter of the frame rate).
+- **`layers: true`** on an arrival gives each moving part its own layer. Only Candy gains (about 70 -> 88). It made Acorn Woods, Snow, Desert
+  and the Rift less even, so measure before adding it to another.
+- Count frames really drawn: the browser's own frame count overstates a scene whose clock has stepped down.
+
+Desktop at 120 Hz, frames drawn a second and longest freeze, one run each:
+
+| | Live site | Now |
+|---|---|---|
+| Win (Garden) | 56, 0.20 s | 117, 0.04 s |
+| Candy Hills arrival | 56, 0.40 s | 93, 0.03 s |
+| Boss knock-out | 41, 0.11 s | 70, 0.08 s |
+
+Boss fight with nobody typing, and the Atlas: 120. Typing nonstop: 63 -> 103 against the start of this pass. Most other arrivals 87-119;
+the Rift about 80, no faster than before. Simulated phone against the live site: win 22 -> 32, Candy arrival 16 -> 18, typing in a fight
+5 -> 25.
+
+Short of 120: the heaviest arrivals and the knock-out (the graphics chip's painting is the limit), nonstop typing, the first
+seconds after opening the site (a 0.1-0.3 s freeze), and phones. Not checked: a real phone, Safari, sound.
+
 ## Leaks
 
 A five-minute boss fight (Thunderhead): page elements, canvases, timers, listeners and memory stayed level.
@@ -156,6 +188,8 @@ A five-minute boss fight (Thunderhead): page elements, canvases, timers, listene
 ## Video
 
 `showreel/performance-before-after.mp4`: the live build beside this one (Settings, a win, a knock-out, phone typing).
+`showreel/performance-before-after-2.mp4`: the same after the fifth pass (a cutscene, a win and a knock-out, then phones). The video is 60
+frames a second, so its labels carry the real rates.
 
 ## Server
 
