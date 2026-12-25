@@ -732,10 +732,10 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
 .board .cell.selected::after { content: "\2192"; position: absolute; inset: auto 3px 1px auto; z-index: 3; color: var(--accent); font: 900 calc(1.05rem * 6 / max(6, var(--size, 5))) var(--font-body); background: none; pointer-events: none; }
 .cell.selected.down::after { content: "\2193"; }
 .board.solved .cell.selected::after { content: none; }
-/* a finished word: each square hops, brightens and rings in green, one after another */
+/* a finished word: each square hops and rings in green, one after another */
 .cell.wave { animation: word-wave .6s ease-out; }
 @keyframes word-wave {
-    35% { transform: translateY(-6px) scale(1.08); filter: brightness(1.08); box-shadow: 0 6px 14px rgba(0, 0, 0, .16), inset 0 0 0 3px color-mix(in srgb, var(--good) 65%, transparent); }
+    35% { transform: translateY(-6px) scale(1.08); box-shadow: 0 6px 14px rgba(0, 0, 0, .16), inset 0 0 0 3px color-mix(in srgb, var(--good) 65%, transparent); }
     70% { transform: translateY(1px) scale(.98); }
 }
 .cell.shake { animation: shake .45s; }
@@ -743,7 +743,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
 .cell.ok { animation: ok-flash .7s; }
 @keyframes ok-flash { 30% { box-shadow: inset 0 0 0 4px var(--good), 0 0 16px color-mix(in srgb, var(--good) 55%, transparent); transform: scale(1.05); } }
 .cell.flip { animation: flip .55s ease var(--d, 0ms) backwards; }
-@keyframes flip { from { transform: perspective(300px) rotateY(180deg); filter: brightness(1.7); } 55% { filter: brightness(1.25); } }
+@keyframes flip { from { transform: perspective(300px) rotateY(180deg); } }
 .cell.wrong .ltr { color: var(--wrong); }
 .cell.wrong::after {
     content: "";
@@ -1479,7 +1479,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .card-blurb { font-weight: 500; line-height: 1.5; }
 .chip-sub { font-weight: 600; }
 .btn { font-weight: 700; letter-spacing: -.005em; transition: transform .2s cubic-bezier(.25, .1, .25, 1), box-shadow .2s, background .2s, filter .2s; }
-.btn:hover { transform: translateY(-1px); filter: brightness(1.03); }
+.btn:hover { transform: translateY(-1px); }
 .btn:active { transform: scale(.98); }
 .difficulty button { font-weight: 700; }
 .difficulty button:hover { transform: none; background: var(--hover); }

@@ -45,7 +45,8 @@ export function startWorldSecretWins() {
         });
         c.cleanup(() => { alive = false; });
         if (glow) {
-            const a = boardEl.animate([{ filter: "none" }, { filter: `brightness(1.2) drop-shadow(0 0 20px ${glow.color})`, offset: 0.5 }, { filter: "none" }],
+            const own = getComputedStyle(boardEl).boxShadow, under = own && own !== "none" ? ", " + own : "";
+            const a = boardEl.animate([{ boxShadow: "0 0 0 0 transparent" + under }, { boxShadow: `0 0 40px 9px ${glow.color}` + under, offset: 0.5 }, { boxShadow: "0 0 0 0 transparent" + under }],
                 { duration: glow.d * 1000, delay: glow.at * 1000, easing: "ease-in-out" });
             c.cleanup(() => a.cancel());
         }

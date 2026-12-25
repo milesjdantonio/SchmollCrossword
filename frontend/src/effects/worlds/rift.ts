@@ -103,7 +103,15 @@ export function startWorldRift() {
         const ups = [];                                                       // feathers shaken loose by the wings (x, y from the board's middle)
         // ---- a wing: the arm curves up and out from the board's shoulder; three rows of broad white feathers hang from
         //      it (long primaries at the back, then secondaries, then short coverts on top), edged in gold ----
-        const feather = (g: CanvasRenderingContext2D, len: number, wid: number) => {
+        //      Each row's feather is drawn once, by the processor, and then only placed: a see-through gradient drawn on
+        //      the graphics chip stops a new browser for 0.2 s.
+        const px = Math.min(2, devicePixelRatio || 1);
+        const feather = (len: number, wid: number) => {
+            const s = document.createElement("canvas"), pad = 4, w = Math.ceil(len * 1.03) + pad * 2, h = Math.ceil(wid * 1.2) + pad * 2;
+            s.width = w * px; s.height = h * px;
+            const g = s.getContext("2d", { willReadFrequently: true }) as any;
+            g.scale(px, px); g.translate(pad, h / 2);
+            g.strokeStyle = "#d9a640"; g.lineWidth = 1.4; g.lineJoin = "round";
             const fg = g.createLinearGradient(0, 0, len, 0);
             fg.addColorStop(0, "#fffdf6"); fg.addColorStop(0.7, "#fff4d6"); fg.addColorStop(1, "#ffe2a0");
             g.fillStyle = fg;
@@ -113,7 +121,10 @@ export function startWorldRift() {
             g.quadraticCurveTo(len * 0.5, wid * 0.6, 0, wid * 0.35); g.closePath();
             g.fill(); g.stroke();
             g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * 0.5, -wid * 0.08, len * 0.95, 0); g.stroke();
+            return { s, len, x: -pad, y: -h / 2, w, h };
         };
+        const rows = (L: number) => [[13, L * 0.62, L * 1.25, L * 0.17, 0.0], [11, L * 0.45, L * 0.8, L * 0.15, 0.04], [9, L * 0.25, L * 0.42, L * 0.13, 0.08]];
+        let rowArt: any[] = null;
         function wing(g: CanvasRenderingContext2D, side: number, open: number, flap: number) {
             const L = R * 1.15;
             g.save();
@@ -123,17 +134,17 @@ export function startWorldRift() {
             g.scale(sc, sc);
             const arm = (u: number) => { const x = (1 - u) * (1 - u) * 0 + 2 * (1 - u) * u * L * 0.25 + u * u * L * 1.05, y = 2 * (1 - u) * u * -L * 0.85 + u * u * -L * 0.55; return [x, y]; };
             Worlds.glow(g, L * 0.5, -L * 0.2, L * 0.9, "#fff1c4", 0.35 * fadeOf());
-            g.strokeStyle = "#d9a640"; g.lineWidth = 1.4; g.lineJoin = "round";
-            const rows = [[13, L * 0.62, L * 1.25, L * 0.17, 0.0], [11, L * 0.45, L * 0.8, L * 0.15, 0.04], [9, L * 0.25, L * 0.42, L * 0.13, 0.08]];
-            for (const [n, l0, l1, wid, off] of rows) {
+            rowArt = rowArt || rows(L).map(([, l0, l1, wid]) => feather((l0 + l1) / 2, wid));
+            rows(L).forEach(([n, l0, l1, , off], k) => {
+                const f = rowArt[k];
                 for (let j = n - 1; j >= 0; j--) {
                     const u = Math.min(1, 0.04 + j / (n - 1) * 0.96 + off * 0.2), [x, y] = arm(u);
                     const ang = 1.75 - u * 1.45 + flap * 0.25 * u;                // down at the shoulder, out at the tip
                     g.save(); g.translate(x, y + off * L); g.rotate(ang);
-                    feather(g, l0 + (l1 - l0) * Math.pow(u, 1.3), wid);
+                    g.scale((l0 + (l1 - l0) * Math.pow(u, 1.3)) / f.len, 1); g.drawImage(f.s, f.x, f.y, f.w, f.h);
                     g.restore();
                 }
-            }
+            });
             // the arm itself, a soft gold bone along the top
             g.strokeStyle = "#e8c66a"; g.lineWidth = 5; g.lineCap = "round"; g.beginPath();
             for (let i = 0; i <= 16; i++) { const [x, y] = arm(i / 16); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
@@ -235,7 +246,8 @@ export function startWorldRift() {
         });
         c.cleanup(() => { alive = false; });
         // the board glows gold while heaven is open
-        const glowAnim = boardEl.animate([{ filter: "none" }, { filter: "brightness(1.25) drop-shadow(0 0 22px rgba(255,214,120,.9))", offset: 0.5 }, { filter: "none" }],
+        const own = getComputedStyle(boardEl).boxShadow, under = own && own !== "none" ? ", " + own : "";
+        const glowAnim = boardEl.animate([{ boxShadow: "0 0 0 0 rgba(255,214,120,0)" + under }, { boxShadow: "0 0 44px 10px rgba(255,214,120,.9)" + under, offset: 0.5 }, { boxShadow: "0 0 0 0 rgba(255,214,120,0)" + under }],
             { duration: (T.end - T.gate) * 1000, delay: T.gate * 1000, easing: "ease-in-out" });
         c.cleanup(() => glowAnim.cancel());
         // ---- the beats, with their sounds ----

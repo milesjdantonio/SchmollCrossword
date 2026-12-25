@@ -97,8 +97,8 @@ export function startWorldArcade() {
         if (boardEl) Anim.motion().then(({ animate, stagger }) => {
             if (c.skipped) return;
             const cells = [...boardEl.querySelectorAll(".cell:not(.block)")];
-            const run = animate(cells, { scale: [1, 1.18, 0.94, 1], filter: ["brightness(1)", "brightness(1.6) saturate(1.6)", "brightness(1)"] }, { duration: 0.45, delay: stagger(0.03), ease: "easeOut" });
-            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach(el => { (el as any).style.transform = ""; (el as any).style.filter = ""; }); });
+            const run = animate(cells, { scale: [1, 1.18, 0.94, 1] }, { duration: 0.45, delay: stagger(0.03), ease: "easeOut" });
+            c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach(el => { (el as any).style.transform = ""; }); });
         }).catch(() => null);
         Sound.play("fanfare");
         for (let i = 0; i < 7; i++) {

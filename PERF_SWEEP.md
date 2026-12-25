@@ -375,3 +375,28 @@ one to four runs each, OneDrive at 130-530%:
   A picture with rounded corners needs its own program (0.15 s), so the band has square ones. The achievement badges lost theirs.
 - Left: Deep Space's black hole (circular gradients, 0.3 s; replacing them would change its look), and about 0.15 s in
   most worlds, probably the first Rive piece.
+
+## First fights, and typing in every boss fight (2026-12-25, evening)
+
+The same driver trace on the first boss fight a new browser shows. Before = `232727df`, OneDrive at 280-530%.
+
+| Time frozen, new browser (one run each) | Before | Now |
+|---|---|---|
+| First fight: Garden | 0.47 s | 0 |
+| First fight: Volcano | 0.33 s | 0.04 s |
+| First fight: Acorn Woods | 0.58 s | 0.06 s |
+| First win: Rift | 0.36 s | 0.18 s |
+| First win: Library | 0.78 s | 0.22 s |
+| First win: Neon Arcade | 0.62 s | 0.36 s |
+
+- The orb a finished word sends at the boss: `#fff 20%` as a first stop adds a hidden one at 0, so it counted as five stops (0.21 s).
+- Colour filters on the boss's flinch, the finished-word hop, the Check flip and Arcade's squares: gone.
+- Rift's and the secret worlds' board glow: a box-shadow, not an animated `drop-shadow`. Robot's trophy: a glow behind it.
+- Rift's wings: each row's feather is drawn once (a see-through gradient on the graphics chip took 0.2 s).
+- Library's endpaper (Rive) had five stops. No other win piece does (`stops` counted over tools/rive/art).
+- Tiny `drop-shadow` filters on every decorated square: typing in a fight, Coral Reef 86-99 -> 116-117 fps, Acorn Woods
+  111-112 -> 117-118, Candy Hills 114 -> 118. Snow gained nothing without its own, so it keeps them.
+- Typing at full detail, second fight in a browser: all 21 boss fights timed at 111-118 fps (Rift lowest).
+- Repeat wins (two pairs): Rift 108-109 -> 114-117, Library 105-107 -> 114-118, Neon Arcade 102-110 -> 114-115, Coral Reef unclear.
+- The tracer itself adds gaps of about 0.1 s around 6 s in: time without it.
+- Phones: Acorn Woods typing, no clear change (21-34% before, 24-27% now).
