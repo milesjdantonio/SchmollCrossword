@@ -277,3 +277,18 @@ A fight is judged whole when it's left (`judge.slow()`), so one slow burst doesn
 What made typing cheap at low detail: the clue list scrolls after a pause, the race bar jumps instead of sliding (its width
 laid the page out every frame), small loops stop, and the arena has no debris. Scenes still have a 0.3-0.6 s hitch while they start.
 Not tried: a real slow laptop, a weak graphics chip.
+
+## The typing shortcuts at full detail (2026-12-24)
+
+`U.rushing()` (four quick keys in a row, under 0.4 s apart) now holds on every device, not only on touch screens and at low detail.
+In a fight the arena also holds still, and the race bar and clue list step instead of sliding (`.asleep`, `.brisk`), until 1.5 s after the last key.
+Typing nonstop in a boss fight, this laptop, full detail, page frames a second, two runs each in alternating order, OneDrive at about 400%:
+
+| | Before | Now |
+|---|---|---|
+| Garden | 64, 81 | 109, 108 |
+| Volcano | 50, 46 | 110, 110 |
+| Acorn Woods | 62, 50 | 105, 104 |
+| Notebook | 104, 91 | 118, 117 |
+
+Garden still has one 0.3 s hitch, before and after.

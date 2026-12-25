@@ -807,9 +807,9 @@ export function startPuzzleScreen() {
       if (boss) Campaign.syncSlots();
   }
   // a finished word sends a wave out across the rest of the board
-  // not on touch screens or at low detail: most of the board moving at once costs phones too many frames
+  // not on touch screens, at low detail or while typing fast: most of the board moving at once costs phones too many frames
   function ripple(from: Square[]) {
-      if (U.motion() !== "full" || !from.length || U.light()) return;
+      if (U.motion() !== "full" || !from.length || U.light() || U.rushing()) return;
       const cr = from.reduce((n, [r]) => n + r, 0) / from.length, cc = from.reduce((n, [, c]) => n + c, 0) / from.length;
       const inWord = new Set(from.map(([r, c]) => r + "," + c));
       game.cells.forEach((row, r) => row.forEach((cell, c) => {

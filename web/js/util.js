@@ -274,13 +274,13 @@ const U = (() => {
     let coarse;                  // (asked every frame by some: the question is put to the browser once)
     const touch = () => (coarse || (coarse = matchMedia("(pointer: coarse)"))).matches;
 
-    // Typing fast on a touch screen or at low detail (four quick keys in a row): the sparks, the finished word's wave and the clue's slide
+    // Typing fast (four quick keys in a row): the sparks, the finished word's wave and the clue's slide
     // are left out until the player slows down, so the letters keep up. keyed() is called with every letter typed.
     let quick = 0, keyAt = -1e9;
     const keyed = () => { const now = performance.now(); quick = now - keyAt < 400 ? quick + 1 : 0; keyAt = now; };
     // (a phone, or a computer that draws less: what's only for show steps aside for the keys)
     const light = () => touch() || !detail.decor;
-    const rushing = () => quick >= 3 && light() && performance.now() - keyAt < 600;
+    const rushing = () => quick >= 3 && performance.now() - keyAt < 600;
 
     // Work done ahead (warm-ups) goes in small steps with a breath between: it waits until the page is idle and the
     // player hasn't touched, scrolled or typed for a moment (for at most `max` ms).
@@ -309,7 +309,7 @@ const U = (() => {
     // out on the spot, and a keystroke used to do that several times over.)
     let places = null;
     function steady(nodes, fn) {
-        // (typing fast on a phone the effects that aim at squares are left out: nothing to measure for)
+        // (typing fast the effects that aim at squares are left out: nothing to measure for)
         if (places || rushing()) return fn();
         const list = [...nodes].filter(Boolean);
         // (the places read after the last keystroke's own frame still hold, unless the page has moved since)

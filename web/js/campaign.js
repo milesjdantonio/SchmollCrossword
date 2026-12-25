@@ -3377,7 +3377,7 @@ const Campaign = (() => {
         // your word flies up into the race bar and pushes it along
         const knot = raceEl.querySelector(".rb-knot"), portrait = portraitEl();
         const to = !raceEl.hidden && knot ? U.center(knot) : portrait ? U.center(portrait) : from;
-        const quick = U.rushing();             // typing fast on a phone: the hit is heard, and nothing flies
+        const quick = U.rushing();             // typing fast: the hit is heard, and nothing flies
         const land = () => {
             if (!quick && knot) U.restart(knot, "push");
             if (!quick && portrait) U.restart(portrait, "hit");

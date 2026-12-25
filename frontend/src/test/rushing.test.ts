@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Typing fast on a touch screen leaves the extra effects out (U.keyed, U.rushing), and only then.
+// Typing fast leaves the extra effects out (U.keyed, U.rushing), and only then.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -30,5 +30,5 @@ describe("typing fast", () => {
     asked = 0; expect(U.steady([square], () => 8)).toBe(8); expect(asked).toBe(0);
   });
   it("never starts at an easy pace", async () => { await load(true); keys(20, 450); expect(U.rushing()).toBe(false); });
-  it("never starts with a mouse", async () => { await load(false); keys(20, 100); expect(U.rushing()).toBe(false); });
+  it("starts with a mouse and a keyboard too, at full detail", async () => { await load(false); keys(4, 100); expect(U.light()).toBe(false); expect(U.rushing()).toBe(true); });
 });

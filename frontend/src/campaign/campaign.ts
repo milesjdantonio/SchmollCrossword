@@ -2709,19 +2709,20 @@ export function startCampaign() {
     if (typeof IntersectionObserver === "function") {
         const sight = new IntersectionObserver(list => { for (const e of list) e.target.classList.toggle("out-of-view", !e.isIntersecting); });
         sight.observe(panel); sight.observe(raceEl);
-        // Typing in a fight on a phone: the parts of the page that are off the screen (the boss's panel, the race bar, the clue
+        // Typing in a fight on a phone, or fast anywhere: the parts of the page that are off the screen (the boss's panel, the race bar, the clue
         // lists) are left out of every frame, and the arena's moving parts hold still. They're back a moment after the last key, before they're scrolled to, or when
         // the board is solved, so a screen reader still finds them.
         const far = [panel, raceEl, document.querySelector(".clues")].filter(Boolean), off = new Set();
         let nap: any = 0;
         const arena = () => document.getElementById("boss-arena");
-        const wake = () => { clearTimeout(nap); nap = 0; for (const el of [...far, arena()]) if (el) el.classList.remove("asleep"); };
+        const wake = () => { clearTimeout(nap); nap = 0; for (const el of [...far, arena()]) if (el) el.classList.remove("asleep", "brisk"); };
         {
             const near = new IntersectionObserver(list => { for (const e of list) { if (e.isIntersecting) { off.delete(e.target); e.target.classList.remove("asleep"); } else off.add(e.target); } });
             for (const el of far) near.observe(el);
             Bus.on("type", () => {
-                if (!fight || fight.over || !U.light()) return;
+                if (!fight || fight.over || !(U.light() || U.rushing())) return;
                 if (!nap) { for (const el of far) if (off.has(el) && !el.contains(document.activeElement)) el.classList.add("asleep"); const a = arena(); if (a) a.classList.add("asleep"); }
+                if (U.rushing()) for (const el of far) el.classList.add("brisk");
                 clearTimeout(nap); nap = setTimeout(wake, 1500);
             });
             for (const e of ["win", "surrender", "puzzle", "resume"]) Bus.on(e, wake);
@@ -3633,7 +3634,7 @@ export function startCampaign() {
         // your word flies up into the race bar and pushes it along
         const knot = raceEl.querySelector(".rb-knot"), portrait = portraitEl();
         const to = !raceEl.hidden && knot ? U.center(knot) : portrait ? U.center(portrait) : from;
-        const quick = U.rushing();             // typing fast on a phone: the hit is heard, and nothing flies
+        const quick = U.rushing();             // typing fast: the hit is heard, and nothing flies
         const land = () => {
             if (!quick && knot) U.restart(knot, "push");
             if (!quick && portrait) U.restart(portrait, "hit");

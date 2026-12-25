@@ -951,7 +951,7 @@ const Chaos = (() => {
         if (document.hidden || U.motion() === "still") { stopFrame = null; return false; }
         const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));      // a frame can be stamped just before "last": never step back
         last = now;
-        if (U.rushing()) return true;                // typing fast on a phone: what's in the air holds still, like the rest of the arena
+        if (U.rushing()) return true;                // typing fast: what's in the air holds still, like the rest of the arena
         const d = dpr(), w = innerWidth, h = innerHeight;
         if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
         W = w; H = h;
