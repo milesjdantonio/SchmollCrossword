@@ -352,3 +352,26 @@ OneDrive mostly at 200-500%, so only big differences mean anything):
 - Garden's falling petals (0.7 s with the butterflies): petals moved to the effects canvas, flat wings on the butterflies.
 - Colour filters on Snow's squares and Space's board: gone.
 - Left: about 0.2 s for the first Rive piece, and one of about 0.4 s in Coral Reef and Snow that I couldn't pin down.
+
+## The first win, named by the driver (2026-12-25, later)
+
+Tracing with the `disabled-by-default-gpu.dawn` category lists every program the graphics driver builds, by name
+(`CreatePipelineAsyncEvent::InitializeImpl`) and how long it took, so nothing has to be guessed by taking parts out
+(single runs of that misled twice). Time frozen in the first 5 s of a first win in a new browser, before = `7eafc36d`,
+one to four runs each, OneDrive at 130-530%:
+
+| Win | Before | Now |
+|---|---|---|
+| Coral Reef | 0.7-0.85 s | 0.2 s |
+| Deep Space | 1.0-1.5 s | 0.7-0.8 s |
+| Snow | 1.0-1.3 s | 0.85-0.9 s |
+| Classic | 0.65 s | 0.45 s |
+| Candy Hills | 0.2-0.3 s | 0.2 s |
+| Garden | 0.33 s | 0.26 s |
+
+- Small pictures drawn once (particle balls, halos, stars) are drawn by the processor (`willReadFrequently`): the ball's
+  off-centre gradient alone took 0.3 s on the graphics chip. Repeat wins are no slower.
+- The band of light on a solved board is a 64 x 2 picture (`--shine`): any gradient there took 0.2 s in most worlds.
+  A picture with rounded corners needs its own program (0.15 s), so the band has square ones. The achievement badges lost theirs.
+- Left: Deep Space's black hole (circular gradients, 0.3 s; replacing them would change its look), and about 0.15 s in
+  most worlds, probably the first Rive piece.

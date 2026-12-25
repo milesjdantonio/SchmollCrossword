@@ -218,7 +218,8 @@ const FX = (() => {
         if (sprites.size > 400) sprites.clear();
         s = document.createElement("canvas");
         s.width = s.height = size;
-        paint(s.getContext("2d"), size);
+        // drawn by the processor: on the graphics chip, the first of each kind stops a new browser for 0.1-0.3 s
+        paint(s.getContext("2d", { willReadFrequently: true }), size);
         sprites.set(key, s);
         return s;
     }
