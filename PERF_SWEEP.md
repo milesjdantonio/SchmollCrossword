@@ -314,14 +314,15 @@ Typing in Acorn Woods (91-105): hiding the companion, board drawings, boss panel
 
 ## Wins, another round (2026-12-25)
 
-Second showing in one browser, full detail, 120 Hz screen, OneDrive at 230-580% throughout; before = `5271741f`, two pairs or more.
+Second showing in one browser, full detail, 120 Hz screen, OneDrive at 230-580% throughout; before = `5271741f`. Two pairs or more, except Ocean
+and Snow (one pair each).
 
 | Win | Before | Now | What was slow |
 |---|---|---|---|
 | Rift | 83-98 | 119-120 | a blurred shadow for every line and the halo: now wide faint strokes |
-| Ocean | 69-87 | 104-107 | each bubble was four drawings a frame: now one ready-made picture; fewer droplets when a whole board pops |
+| Ocean | 69 | 107 | each bubble was four drawings a frame: now one ready-made picture; fewer droplets when a whole board pops |
 | Space | 86-110 | 112-113 | a colour filter on every square |
-| Volcano | 90-104 | 98-110 | the same (it also hitched 110-150 ms) |
+| Volcano | 90-104 | 98-110 | the same (the readings overlap: a small gain at best) |
 | Garden | 88-94 | 95-106 | the flower wave repainted the board drawing 120 times a second (now 30), a filter on every square, 34 petals as layers (now 12, the rest on the canvas) |
 | Snow | 106, frozen 409 ms every time | 110, worst 42 ms | an animated blur when the globe pops |
 
