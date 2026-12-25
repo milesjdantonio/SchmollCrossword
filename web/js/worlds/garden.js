@@ -457,8 +457,8 @@
         const body = el("g", {}, svg);
         for (const side of [-1, 1]) {
             const wing = el("g", { class: "wing" }, body);
-            el("path", { d: `M0,0 C${side * 0.4},-1.1 ${side * 1.2},-0.9 ${side * 1},-0.1 C${side * 0.9},0.2 ${side * 0.4},0.1 0,0Z`, fill: shade(color) }, wing);
-            el("path", { d: `M0,0.05 C${side * 0.6},0.2 ${side * 0.8},0.8 ${side * 0.3},0.85 C${side * 0.1},0.8 0,0.4 0,0.05Z`, fill: shade(color), opacity: 0.9 }, wing);
+            el("path", { d: `M0,0 C${side * 0.4},-1.1 ${side * 1.2},-0.9 ${side * 1},-0.1 C${side * 0.9},0.2 ${side * 0.4},0.1 0,0Z`, fill: color }, wing);
+            el("path", { d: `M0,0.05 C${side * 0.6},0.2 ${side * 0.8},0.8 ${side * 0.3},0.85 C${side * 0.1},0.8 0,0.4 0,0.05Z`, fill: darken(color, 0.12) }, wing);
             el("circle", { cx: side * 0.62, cy: -0.42, r: 0.12, fill: "#fffdf2", opacity: 0.8 }, wing);
         }
         el("ellipse", { rx: 0.08, ry: 0.5, cy: 0.15, fill: "#3a2f2a" }, body);
@@ -601,22 +601,12 @@
             return left;
         }, 30, 0, "flowers");
 
-        // petals drifting down, and butterflies leaving the board
+        // butterflies leaving the board (in front of it)
         const old = document.querySelector(".garden-celebration");
         if (old) old.remove();
         const overlay = document.createElement("div");
         overlay.className = "garden-celebration";
         overlay.setAttribute("aria-hidden", "true");
-        // (only a few: each is its own layer on the graphics chip, and the win's shower is drawn on the effects canvas)
-        for (let i = 0; i < 12; i++) {
-            const petal = document.createElement("span");
-            petal.className = "falling-petal";
-            const color = PETAL_COLORS[i % PETAL_COLORS.length];
-            petal.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%; background:radial-gradient(circle at 30% 30%, ${lighten(color, 0.5)}, ${color});` +
-                `--drift:${(Math.random() * 160 - 80).toFixed(0)}px; --size:${(8 + Math.random() * 8).toFixed(0)}px;` +
-                `animation-delay:${(0.6 + Math.random() * 3).toFixed(2)}s; animation-duration:${(5 + Math.random() * 3).toFixed(2)}s;`;
-            overlay.appendChild(petal);
-        }
         document.body.appendChild(overlay);
         const box = boardBox || document.getElementById("board").getBoundingClientRect();
         for (let i = 0; i < 3; i++) {
@@ -692,7 +682,9 @@
                 }
             }
         });
-        FX.burst({ x: W / 2, y: -20, n: U.touch() ? 80 : 102, colors: PETAL_COLORS, shape: "petal", angle: Math.PI / 2, spread: 1.2, speed: [60, 260], gravity: 60, drag: 0.6, life: [3.5, 5.5], size: [5, 9], wobble: 40, jitter: W * 0.45, jitterY: 10, spin: 3 });
+        FX.burst({ x: W / 2, y: -20, n: 80, colors: PETAL_COLORS, shape: "petal", angle: Math.PI / 2, spread: 1.2, speed: [60, 260], gravity: 60, drag: 0.6, life: [3.5, 5.5], size: [5, 9], wobble: 40, jitter: W * 0.45, jitterY: 10, spin: 3 });
+        // a few more that take their time, and are still falling behind the results
+        c.later(() => FX.burst({ x: W / 2, y: -20, n: U.touch() ? 14 : 30, colors: PETAL_COLORS, shape: "petal", angle: Math.PI / 2, spread: 1.2, speed: [50, 120], gravity: 45, drag: 0.6, life: [5, 7], size: [5, 9], wobble: 50, jitter: W * 0.48, jitterY: 10, spin: 2 }), 1500);
         const b = board.getBoundingClientRect();
         c.later(() => FX.burst({ x: b.left + b.width / 2, y: b.top + b.height / 2, n: 40, colors: ["#fff6c0", "#ffffff", "#ffd84d"], shape: "star", glow: true, speed: [120, 420], gravity: 40, drag: 1.2, life: [0.8, 1.5], size: [3, 7], spin: 2 }), 900);
         await c.wait(3400);

@@ -819,9 +819,9 @@
         const pause = setTimeout(() => Worlds.cover(true), 1100);
         c.cleanup(() => { clearTimeout(pause); Worlds.cover(false); });
         const swallow = boardEl.animate([
-            { transform: "none", filter: "none" },
-            { transform: `translate(${(cx - b.x) * 0.4}px, ${(cy - b.y) * 0.4}px) rotate(90deg) scale(.75)`, filter: "brightness(1.4)", offset: 0.45 },
-            { transform: `translate(${cx - b.x}px, ${cy - b.y}px) rotate(560deg) scale(0)`, filter: "brightness(2.2)" }
+            { transform: "none" },
+            { transform: `translate(${(cx - b.x) * 0.4}px, ${(cy - b.y) * 0.4}px) rotate(90deg) scale(.75)`, offset: 0.45 },
+            { transform: `translate(${cx - b.x}px, ${cy - b.y}px) rotate(560deg) scale(0)` }
         ], { duration: 1600, delay: 450, easing: "cubic-bezier(.5,0,.85,.4)", fill: "forwards" });
         c.cleanup(() => swallow.cancel());
         await c.wait(2150);
@@ -873,9 +873,9 @@
             c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach(el => { el.style.transform = ""; el.style.filter = ""; }); });
         }).catch(() => null);
         boardEl.animate([
-            { transform: "scale(.15) rotate(-140deg)", opacity: 0, filter: "brightness(3)" },
-            { transform: "scale(1.07) rotate(4deg)", opacity: 1, filter: "brightness(1.6)", offset: 0.65 },
-            { transform: "none", opacity: 1, filter: "none" }
+            { transform: "scale(.15) rotate(-140deg)", opacity: 0 },
+            { transform: "scale(1.07) rotate(4deg)", opacity: 1, offset: 0.65 },
+            { transform: "none", opacity: 1 }
         ], { duration: 1000, easing: "cubic-bezier(.2,.8,.3,1)" });
         await c.wait(2300);                                       // until the rocket has flown off the screen
     }

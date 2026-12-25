@@ -332,3 +332,23 @@ and Snow (one pair each).
   drawing the first time. Warming it up ahead of time was tried and dropped: only 18-42% less, and the browser throws the
   work away after some idle seconds.
 - OneDrive syncing costs these wins roughly 30-50 fps.
+
+## The first win in a new browser (2026-12-25)
+
+Each kind of drawing a browser hasn't shown before stops everything while the graphics driver prepares it. Found by taking
+one part out at a time, each in a fresh browser. Time frozen in the first 5 s of the first win (one to three runs each,
+OneDrive mostly at 200-500%, so only big differences mean anything):
+
+| Win | Before | Now |
+|---|---|---|
+| Garden | 2.0-2.8 s | 0.6-0.8 s |
+| Classic (new players start here) | 1.8 s | 0.5-0.75 s |
+| Deep Space | 2.5 s | 1.5 s |
+| Snow | 2.4 s | 1.6-1.7 s |
+| Coral Reef | 1.0 s | 1.0-1.1 s (no change) |
+
+- The band of light across a solved board, badges and messages: a gradient with five colour stops (0.25-0.3 s). Three now.
+- The turning rays behind the results: a repeating conic gradient (0.35 s). Drawn wedges now.
+- Garden's falling petals (0.7 s with the butterflies): petals moved to the effects canvas, flat wings on the butterflies.
+- Colour filters on Snow's squares and Space's board: gone.
+- Left: about 0.2 s for the first Rive piece, and one of about 0.4 s in Coral Reef and Snow that I couldn't pin down.

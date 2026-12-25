@@ -359,14 +359,6 @@ html.cinematic .sway { animation: none; }
 @keyframes side-rise { from { transform: translateY(30%) scaleY(.2); opacity: 0; } }
 .garden-celebration { position: fixed; inset: 0; z-index: 50; overflow: hidden; pointer-events: none; transition: opacity 1.4s ease; }
 .garden-celebration.fade { opacity: 0; }
-.falling-petal { position: absolute; top: -20px; width: var(--size, 10px); height: calc(var(--size, 10px) * 1.4); border-radius: 60% 0 60% 0; opacity: .9; animation: petal-fall linear both; }
-@keyframes petal-fall {
-    0% { transform: translate(0, 0) rotate(0deg); }
-    25% { transform: translate(var(--drift), 27vh) rotate(140deg); }
-    50% { transform: translate(0, 55vh) rotate(270deg); }
-    75% { transform: translate(var(--drift), 82vh) rotate(400deg); }
-    100% { transform: translate(0, 110vh) rotate(540deg); }
-}
 .critter-layer { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .garden-celebration .critter, .critter-layer .critter { position: absolute; top: 0; left: 0; }
 .critter.butterfly { width: 38px; height: 38px; }
@@ -595,7 +587,7 @@ html.cinematic .sway { animation: none; }
 [data-world="snow"][data-theme="dark"] .cell.sn-iced { background-image: linear-gradient(160deg, rgba(140, 200, 255, .22), rgba(60, 110, 180, .12) 60%, rgba(160, 210, 255, .2)); }
 .board.sn-frozen { box-shadow: 0 0 0 3px #cfe8fb, 0 0 34px rgba(140, 200, 250, .6), var(--board-shadow); }
 .cell.sn-freeze { animation: sn-freeze .55s ease var(--fz, 0ms) both; }
-@keyframes sn-freeze { 0% { box-shadow: inset 0 0 0 0 rgba(150, 210, 255, 0); } 50% { box-shadow: inset 0 0 26px rgba(220, 240, 255, 1); filter: brightness(1.3); } 100% { box-shadow: inset 0 0 18px rgba(130, 195, 245, .85); filter: brightness(1.08) saturate(.75); } }
+@keyframes sn-freeze { 0% { box-shadow: inset 0 0 0 0 rgba(150, 210, 255, 0); } 50% { box-shadow: inset 0 0 26px rgba(220, 240, 255, 1); } 100% { box-shadow: inset 0 0 18px rgba(130, 195, 245, .85); } }
 svg.snow-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .sn-cap { fill: #ffffff; filter: drop-shadow(0 .02px .02px rgba(60, 100, 140, .35)); }
 [data-theme="dark"] .sn-cap { fill: #e6eef9; }
@@ -628,7 +620,7 @@ svg.snow-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 
     background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, .55), rgba(255, 255, 255, .06) 32%, rgba(180, 220, 255, .1) 72%, rgba(255, 255, 255, .38));
     box-shadow: inset 0 0 50px rgba(255, 255, 255, .5), inset -20px -30px 60px rgba(120, 170, 220, .25), 0 24px 60px rgba(20, 50, 90, .35);
 }
-.sn-glass::after { content: ""; position: absolute; top: 9%; left: 16%; width: 28%; height: 16%; border-radius: 50%; background: rgba(255, 255, 255, .55); filter: blur(6px); transform: rotate(-30deg); }
+.sn-glass::after { content: ""; position: absolute; top: 9%; left: 16%; width: 28%; height: 16%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0)); transform: rotate(-30deg); }
 .sn-base {
     position: absolute;
     top: 86%;

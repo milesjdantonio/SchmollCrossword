@@ -1032,6 +1032,8 @@ const Game = (() => {
             `<div class="streak-text"><span class="streak-num">${n}</span><span class="streak-label">Day Streak · Best ${streaks.best}</span></div>` });
     }
 
+    // the wedges of light turning slowly behind the results
+    const RAYS = '<svg viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice"><path d="M0 0L0 -150L21 -149ZM0 0L51 -141L70 -132ZM0 0L96 -115L111 -100ZM0 0L130 -75L139 -56ZM0 0L148 -26L150 -5ZM0 0L148 26L143 46ZM0 0L130 75L118 92ZM0 0L96 115L79 127ZM0 0L51 141L31 147ZM0 0L0 150L-21 149ZM0 0L-51 141L-70 132ZM0 0L-96 115L-111 100ZM0 0L-130 75L-139 56ZM0 0L-148 26L-150 5ZM0 0L-148 -26L-143 -46ZM0 0L-130 -75L-118 -92ZM0 0L-96 -115L-79 -127ZM0 0L-51 -141L-31 -147Z"/></svg>';
     function showResults(info) {
         if (!info) info = game.result && game.result.info;
         if (!info) return;
@@ -1041,7 +1043,7 @@ const Game = (() => {
         const card = U.el("div", { class: "res-card" });
         modal.appendChild(card);
         card.append(
-            U.el("div", { class: "res-rays", "aria-hidden": "true" }),
+            U.el("div", { class: "res-rays", "aria-hidden": "true", html: RAYS }),
             U.el("small", { class: "res-kicker", text: info.custom ? "CUSTOM PUZZLE" : info.week ? `PUZZLE OF THE WEEK · ${weekName(info.week).toUpperCase()}` + (info.practice ? " · PRACTICE" : "") : info.archive ? `ARCHIVE · ${new Date(p.date + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }).toUpperCase()} · ${p.difficulty.toUpperCase()}` : (info.campaign ? (info.campaign.special ? "BOSS" : `${(Worlds.byId[info.campaign.world] || {}).secret ? "SECRET WORLD" : "WORLD " + (info.campaign.si + 1)} · ${info.campaign.boss ? "BOSS FIGHT" : "LEVEL " + info.campaign.level}`) : "DAILY · " + p.difficulty.toUpperCase()) + (info.practice ? " · PRACTICE" : "") }),
             U.el("h2", { id: "res-title", class: "res-title", text: info.campaign ? (info.campaign.boss ? "Boss Defeated" : "Level Cleared") : U.pick(["Solved", "Brilliant", "Nailed It", "Well Done"]) }),
             U.el("div", { class: "res-time" }, U.el("span", { text: "TIME" }), U.el("b", { text: U.fmtTime(info.seconds) })));
