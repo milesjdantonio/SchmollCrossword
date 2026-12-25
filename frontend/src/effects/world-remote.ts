@@ -20,6 +20,8 @@ export interface Remote {
     input(i: { tx: number; ty: number; stage: number; bare?: boolean; scroll: number }): void;
     run(on: boolean): void;
     typing(): void;
+    /** at most this many frames a second (0: as usual) */
+    pace(fps: number): void;
     motion(m: string): void;
     /** a message for the worker's scene (the volcano's eruption) */
     send(m: object): void;
@@ -111,6 +113,7 @@ export function startRemote(main: HTMLCanvasElement, onFail: () => void): Remote
         input(i) { if (worker && active) worker.postMessage({ type: "input", ...i }); },
         run(on) { running = on; if (worker && active) { worker.postMessage({ type: "run", on }); arm(); } },
         typing() { const n = performance.now(); if (worker && active && n - lastTyping > 600 && (U.light() || U.frames.lag >= 1)) { lastTyping = n; worker.postMessage({ type: "typing" }); } },
+        pace(fps) { if (worker) worker.postMessage({ type: "pace", fps }); },
         motion(m) { if (worker && active) worker.postMessage({ type: "motion", motion: m }); },
         send(m) { if (worker && active) worker.postMessage(m); },
         onLink(fn) { link = fn; },

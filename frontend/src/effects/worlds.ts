@@ -171,11 +171,12 @@ export function startWorlds() {
     function frame(now: number) {
         if (!scene) { stopLoop = null; return false; }
         if (now - last < 30 && now - lastKey < 1500 && (U.light() || U.frames.lag >= 1) && U.motion() !== "still") return true;
+        if (behind && now - last < 1000 / BEHIND - 4.5 && U.motion() !== "still") return true;
         const gap = now - last;
         const dt = U.clamp(gap / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
         last = now;
         t += dt;
-        if (U.motion() !== "still" && !covered && !half && now - lastKey > 1500) {
+        if (U.motion() !== "still" && !covered && !half && !behind && now - lastKey > 1500) {
             if (gap > Math.max(low() ? 45 : 22, U.frames.refresh * 1.6) && gap < 250) slow++; else if (slow > 0) slow -= 0.5;
             if (slow > 90) {
                 slow = 0;
@@ -220,6 +221,9 @@ export function startWorlds() {
 
     // What follows the page's state: a fight's arena already holds the boss (input.bare), and a scene that was resting under a
     // lair wakes when the lair goes
+    // While a win or a knock-out plays in front, the scene behind it draws less often: the graphics chip can't fill both at full speed
+    const BEHIND = 60;
+    let behind = false;
     let syncPending = 0, wasBare = false;
     function syncScene() {
         syncPending = 0;
@@ -227,6 +231,7 @@ export function startWorlds() {
         if (wasResting && !resting() && scene) loop();                // (the lair is gone: the scene wakes)
         wasResting = resting();
         const de = document.documentElement;
+        if (de.classList.contains("cinematic") !== behind) { behind = !behind; remote.pace(behind ? BEHIND : 0); }
         (input as any).bare = de.classList.contains("in-boss") && !de.classList.contains("credits-on");
         const changed = (input as any).bare !== wasBare;
         wasBare = (input as any).bare;

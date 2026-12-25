@@ -292,3 +292,22 @@ Typing nonstop in a boss fight, this laptop, full detail, page frames a second, 
 | Notebook | 104, 91 | 118, 117 |
 
 Garden still has one 0.3 s hitch, before and after.
+
+## The world behind a win draws at 60 (2026-12-24)
+
+In a win the graphics process was full, and the moving world behind the puzzle took over a third of it. While `html.cinematic` is on, the
+scene now draws at most 60 times a second (`BEHIND` in worlds.ts, the `pace` message to the worker); the win in front keeps the full rate.
+Page frames a second, this laptop, full detail, two runs each in alternating order, OneDrive at 170-480%:
+
+| Win | Before | Now |
+|---|---|---|
+| Volcano | 65, 64 | 96, 92 |
+| Deep Space | 57, 79 | 96, 95 |
+| Garden | 69, 58 | 76, 71 |
+| Snow | 90, 75 | 85, 87 |
+
+40 a second was a little faster still in Volcano, but coarser to look at.
+
+The 0.3-0.45 s hitch at the start of a fight's typing or a win is the graphics driver building its programs (Dawn pipelines) the first time a
+browser draws that thing. The second time in one browser the worst gap was 0.04-0.13 s.
+Typing in Acorn Woods (91-105): hiding the companion, board drawings, boss panel, arena or clues one at a time changed nothing measurable.

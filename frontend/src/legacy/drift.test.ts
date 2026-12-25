@@ -45,7 +45,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/corruption-atlantis.js": { port: "src/effects/corruption-atlantis.ts", made: "05f39b8f309b76a7" },
   "js/corruption-cave.js": { port: "src/effects/corruption-cave.ts", made: "3eee026ab90741b7" },
   "js/corruption-overdrive.js": { port: "src/effects/corruption-overdrive.ts", made: "9510b626c547bc92" },
-  "js/worlds.js": { port: "src/effects/worlds.ts", made: "61aa07dfe557472a" },
+  "js/worlds.js": { port: "src/effects/worlds.ts", made: "61837b59f3d85aa7" },
   "js/worlds/arcade.js": { port: "src/effects/worlds/arcade.ts", made: "c4852681ad648b0a" },
   "js/worlds/candy.js": { port: "src/effects/worlds/candy.ts", made: "6a09655fc2792204" },
   "js/worlds/carnival.js": { port: "src/effects/worlds/carnival.ts", made: "db1eb40ba6321138" },

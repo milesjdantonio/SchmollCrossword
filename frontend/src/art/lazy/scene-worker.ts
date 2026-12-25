@@ -8,6 +8,7 @@
 //   { type: "input", ... }                        the pointer (tx, ty), the clear space on the left (stage), bare
 //   { type: "run", on }                           false while the page is hidden or something covers it
 //   { type: "typing" }                            a key was pressed on a device with little to spare: draw at 30 fps for a moment
+//   { type: "pace", fps }                       at most this many frames a second while a win plays in front (0: as usual)
 //   { type: "motion", motion }                    the player's motion setting
 // It answers { type: "ready" } once it can draw, or { type: "failed", error } and the page draws the scene itself.
 import { ArcadeScene } from "../scenes/arcade-scene";
@@ -150,6 +151,7 @@ function sizeCanvas() {
     input.W = W; input.H = H;
     return d;
 }
+let paced = 0;                                         // ms between two pictures while a win plays (0: no win)
 let drawDpr = 1, least = 5.5;                         // (least: ms between two pictures, a little under one step of the rate asked for)
 
 function finish(c: OffscreenCanvasRenderingContext2D) {
@@ -192,12 +194,12 @@ function frame(now: number) {
     looping = 0;
     if (!scene || !running) return;
     const gap = now - last;
-    if (gap < Math.max(least, now - lastKey < 1500 ? 28.8 : 5.5) && motion !== "still") { looping = requestAnimationFrame(frame); return; }     // (typing: 30 fps; a 240 Hz screen: every second frame)
+    if (gap < Math.max(least, paced, now - lastKey < 1500 ? 28.8 : 5.5) && motion !== "still") { looping = requestAnimationFrame(frame); return; }     // (typing: 30 fps; a 240 Hz screen: every second frame)
     const dt = clamp(gap / 1000, 0, 0.05);
     last = now;
     beat = Math.max(0.2, dt * 60);
     t += dt;
-    if (motion !== "still" && !half && now - lastKey > 1500) {
+    if (motion !== "still" && !half && !paced && now - lastKey > 1500) {
         if (gap > Math.max(22, least * 1.6) && gap < 250) slow++; else if (slow > 0) slow -= 0.5;
         if (slow > 90) {
             slow = 0;
@@ -261,6 +263,8 @@ g0.onmessage = (e: MessageEvent) => {
             eruptAt = performance.now() - (m.ago || 0) * 1000;
         } else if (m.type === "typing") {
             lastKey = performance.now();
+        } else if (m.type === "pace") {
+            paced = m.fps ? 1000 / m.fps - 4.5 : 0;
         } else if (m.type === "motion") {
             motion = m.motion;
             if (scene) { if (motion === "still") { if (looping) cancelAnimationFrame(looping); looping = 0; } go(); }
