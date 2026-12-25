@@ -92,10 +92,10 @@
         // 2. ERUPTION: lava shoots out of the crater (drawn by the scene) along with confetti
         const p = top();
         Sound.play("erupt");
-        if (board) Anim.motion().then(({ animate, stagger }) => {               // the letters jump with the blast, glowing hot
+        if (board) Anim.motion().then(({ animate, stagger }) => {               // the letters jump with the blast
             if (c.skipped) return;
             const cells = [...board.querySelectorAll(".cell:not(.block)")];
-            const run = animate(cells, { y: [0, -14, 3, 0], filter: ["brightness(1)", "brightness(1.35) sepia(.5) saturate(2.2) hue-rotate(-12deg)", "brightness(1)"] },
+            const run = animate(cells, { y: [0, -14, 3, 0] },
                 { duration: 0.8, delay: stagger(0.03, { from: "first" }), ease: "easeOut" });
             c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach(el => { el.style.transform = ""; el.style.filter = ""; }); });
         }).catch(() => null);

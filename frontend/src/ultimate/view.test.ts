@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 // The real view over a stand-in fight, with no graphics card (as when WebGL is refused): the gauge, the call, the
 // lines to tear, the marks on squares, and that nothing stays on screen or keeps asking for frames afterwards.
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { type Host, type Square } from "./host";
 import { noLayer } from "./layer-api";
 import { type Entry, ultimateOf } from "./list";
 import { createRun, TIMES } from "./run";
 import { createView } from "./view";
+
+// an ultimate takes itself off the page up to 1.7 s after it ends: let the last ones do that before the page goes
+afterAll(() => new Promise(done => setTimeout(done, 1900)));
 
 
 const SOLUTION = ["CABIN", "AWARE", "BASIC", "IRIEA", "NECAT"];

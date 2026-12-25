@@ -311,3 +311,23 @@ Page frames a second, this laptop, full detail, two runs each in alternating ord
 The 0.3-0.45 s hitch at the start of a fight's typing or a win is the graphics driver building its programs (Dawn pipelines) the first time a
 browser draws that thing. The second time in one browser the worst gap was 0.04-0.13 s.
 Typing in Acorn Woods (91-105): hiding the companion, board drawings, boss panel, arena or clues one at a time changed nothing measurable.
+
+## Wins, another round (2026-12-25)
+
+Second showing in one browser, full detail, 120 Hz screen, OneDrive at 230-580% throughout; before = `5271741f`, two pairs or more.
+
+| Win | Before | Now | What was slow |
+|---|---|---|---|
+| Rift | 83-98 | 119-120 | a blurred shadow for every line and the halo: now wide faint strokes |
+| Ocean | 69-87 | 104-107 | each bubble was four drawings a frame: now one ready-made picture; fewer droplets when a whole board pops |
+| Space | 86-110 | 112-113 | a colour filter on every square |
+| Volcano | 90-104 | 98-110 | the same (it also hitched 110-150 ms) |
+| Garden | 88-94 | 95-106 | the flower wave repainted the board drawing 120 times a second (now 30), a filter on every square, 34 petals as layers (now 12, the rest on the canvas) |
+| Snow | 106, frozen 409 ms every time | 110, worst 42 ms | an animated blur when the globe pops |
+
+- 12-13 of the 21 wins already ran at 115-120 and weren't touched.
+- Never animate `filter: blur()`, and don't animate `filter` on every square: each makes its own drawing surface.
+- The first win in a new browser still freezes (up to ~2.4 s in total in Garden): the graphics driver prepares each kind of
+  drawing the first time. Warming it up ahead of time was tried and dropped: only 18-42% less, and the browser throws the
+  work away after some idle seconds.
+- OneDrive syncing costs these wins roughly 30-50 fps.

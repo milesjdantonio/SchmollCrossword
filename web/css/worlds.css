@@ -341,8 +341,6 @@ html.cinematic .sway { animation: none; }
 @keyframes sparkle { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.6); } }
 .leaf-grow { animation: leaf-grow .45s cubic-bezier(.3, 1.5, .5, 1) backwards; }
 @keyframes leaf-grow { from { transform: scale(0); } }
-.bloom.wave { animation: wave-pulse .8s cubic-bezier(.3, 1.6, .5, 1) var(--wave) both; }
-@keyframes wave-pulse { 40% { transform: scale(1.45) rotate(25deg); } 100% { transform: scale(1.12); } }
 .garden-sides { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .garden-sides svg.side { position: absolute; bottom: 0; overflow: visible; }
 .garden-sides svg.left { left: 0; }
@@ -649,7 +647,8 @@ svg.snow-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 
 .sn-base span { color: #ffe6a8; font: 700 clamp(1rem, 3.4vw, 1.6rem) "Comfortaa", sans-serif; letter-spacing: .08em; text-shadow: 0 2px 0 #4d1c12; }
 .sn-globe.pop { animation: sn-pop .45s ease-out forwards; }
 @keyframes sn-globe-in { from { transform: scale(.2); opacity: 0; } }
-@keyframes sn-pop { to { transform: scale(1.25); opacity: 0; filter: blur(6px); } }
+/* (no blur: the browser stood still for a third of a second getting one ready) */
+@keyframes sn-pop { to { transform: scale(1.25); opacity: 0; } }
 .sn-snowman-wrap { position: fixed; z-index: 832; width: 150px; height: 210px; pointer-events: none; }
 .sn-snowman { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 8px 10px rgba(30, 60, 100, .25)); }
 .sn-snowman g { transform-box: fill-box; transform-origin: center; }
@@ -2047,7 +2046,7 @@ svg.deco-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 
 @keyframes tcr-in { from { opacity: 0; transform: scale(.4) rotate(-40deg); filter: brightness(3); } }
 @keyframes tcr-spin { to { transform: rotate(360deg); } }
 .tc.out .tcr-window { animation: tcr-out .5s ease-in forwards; }
-@keyframes tcr-out { to { opacity: 0; transform: scale(1.35); filter: brightness(2.5) blur(3px); } }
+@keyframes tcr-out { to { opacity: 0; transform: scale(1.35); filter: brightness(2.5); } }
 
 /* ======================= the four secret worlds (js/worlds/secret-worlds.js) ======================= */
 /* The Great Hollow: inside the oldest oak (Acorn Woods' type, warmer and darker) */

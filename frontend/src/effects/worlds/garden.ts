@@ -577,15 +577,29 @@ export function startWorldGarden() {
 
         // the board's flowers bloom again in a wave, starting in the middle
         const size = game.puzzle.size, mid = (size - 1) / 2;
-        // (a wave that already ran is restarted through its animations: forcing a layout to restart it stalled the win)
+        // (all moved together, thirty times a second: each move repaints the whole drawing)
+        const wave: [Element, number][] = [];
         for (const [key, { node }] of flowerEls) {
             const inner = node.querySelector(".bloom");
             if (!inner) continue;
             const [r, c] = key.split(",").map(Number);
-            inner.style.setProperty("--wave", (Math.hypot(r - mid, c - mid) * 0.12).toFixed(2) + "s");
-            if (inner.classList.contains("wave") && inner.getAnimations) for (const a of inner.getAnimations()) { a.cancel(); a.play(); }
-            else inner.classList.add("wave");
+            wave.push([inner, Math.hypot(r - mid, c - mid) * 0.12]);
         }
+        const t0 = performance.now();
+        U.frames.add(now => {
+            const t = (now - t0) / 1000;
+            let left = false;
+            for (const [el, at] of wave) {
+                const k = U.clamp((t - at) / 0.8, 0, 1);
+                if (k < 1) left = true;
+                if (k <= 0 || !el.isConnected) continue;
+                // out to 1.45 with a turn by 40% of the way, then back to a little bigger than before
+                const up = k < 0.4 ? U.ease.outBack(k / 0.4) : 1 - U.ease.outBack((k - 0.4) / 0.6);
+                const size = k < 0.4 ? 1 + 0.45 * up : 1.12 + 0.33 * up;
+                (el as SVGElement).style.transform = `scale(${size.toFixed(3)}) rotate(${(25 * up).toFixed(1)}deg)`;
+            }
+            return left;
+        }, 30, 0, "flowers");
 
         // petals drifting down, and butterflies leaving the board
         const old = document.querySelector(".garden-celebration");
@@ -593,7 +607,8 @@ export function startWorldGarden() {
         const overlay = document.createElement("div");
         overlay.className = "garden-celebration";
         overlay.setAttribute("aria-hidden", "true");
-        for (let i = 0, n = U.touch() ? 14 : 34; i < n; i++) {
+        // (only a few: each is its own layer on the graphics chip, and the win's shower is drawn on the effects canvas)
+        for (let i = 0; i < 12; i++) {
             const petal = document.createElement("span");
             petal.className = "falling-petal";
             const color = PETAL_COLORS[i % PETAL_COLORS.length];
@@ -646,7 +661,7 @@ export function startWorldGarden() {
         Anim.motion().then(({ animate, stagger }) => {
             if (c.skipped) return;
             const cells = [...board.querySelectorAll(".cell:not(.block)")];
-            const run = animate(cells, { scale: [1, 1.16, 0.96, 1], filter: ["brightness(1)", "brightness(1.25) saturate(1.3)", "brightness(1)"] },
+            const run = animate(cells, { scale: [1, 1.16, 0.96, 1] },
                 { duration: 0.9, delay: stagger(0.035, { from: "center" }), ease: "easeOut" });
             c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach((el: HTMLElement) => { el.style.transform = ""; el.style.filter = ""; }); });
         }).catch(() => null);
@@ -677,7 +692,7 @@ export function startWorldGarden() {
                 }
             }
         });
-        FX.burst({ x: W / 2, y: -20, n: 80, colors: PETAL_COLORS, shape: "petal", angle: Math.PI / 2, spread: 1.2, speed: [60, 260], gravity: 60, drag: 0.6, life: [3.5, 5.5], size: [5, 9], wobble: 40, jitter: W * 0.45, jitterY: 10, spin: 3 });
+        FX.burst({ x: W / 2, y: -20, n: U.touch() ? 80 : 102, colors: PETAL_COLORS, shape: "petal", angle: Math.PI / 2, spread: 1.2, speed: [60, 260], gravity: 60, drag: 0.6, life: [3.5, 5.5], size: [5, 9], wobble: 40, jitter: W * 0.45, jitterY: 10, spin: 3 });
         const b = board.getBoundingClientRect();
         c.later(() => FX.burst({ x: b.left + b.width / 2, y: b.top + b.height / 2, n: 40, colors: ["#fff6c0", "#ffffff", "#ffd84d"], shape: "star", glow: true, speed: [120, 420], gravity: 40, drag: 1.2, life: [0.8, 1.5], size: [3, 7], spin: 2 }), 900);
         await c.wait(3400);

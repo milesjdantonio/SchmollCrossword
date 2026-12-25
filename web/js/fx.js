@@ -375,14 +375,23 @@ const FX = (() => {
         g.drawImage(img, -r * 2, -r * 2, r * 4, r * 4);
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    // a bubble's rainbow rim, made once (in a bubble's own space: it's drawn as a circle of radius 1, then scaled)
-    let rimGrad = null;
-    function rim() {
-        if (rimGrad) return rimGrad;
-        rimGrad = g.createLinearGradient(-1, -1, 1, 1);
-        rimGrad.addColorStop(0, "rgba(190,240,255,.95)"); rimGrad.addColorStop(0.42, "rgba(255,190,240,.95)"); rimGrad.addColorStop(0.68, "rgba(180,255,235,.95)"); rimGrad.addColorStop(1, "rgba(190,230,255,.95)");
-        return rimGrad;
-    }
+    // a see-through bubble with a rainbow rim and two highlights (a radius is 28 of its 64 px; a small one has a thicker rim)
+    const bubbleSprite = (color, small) => sprite((small ? "u" : "v") + color, 64, c => {
+        c.translate(32, 32);
+        c.beginPath(); c.arc(0, 0, 28, 0, Math.PI * 2);
+        c.globalAlpha = 0.16;
+        c.fillStyle = color;
+        c.fill();
+        c.globalAlpha = 1;
+        const rim = c.createLinearGradient(-28, -28, 28, 28);
+        rim.addColorStop(0, "rgba(190,240,255,.95)"); rim.addColorStop(0.42, "rgba(255,190,240,.95)"); rim.addColorStop(0.68, "rgba(180,255,235,.95)"); rim.addColorStop(1, "rgba(190,230,255,.95)");
+        c.strokeStyle = rim;
+        c.lineWidth = small ? 6 : 3.4;
+        c.stroke();
+        c.fillStyle = "rgba(255,255,255,.9)";
+        c.beginPath(); c.ellipse(-10.6, -11.2, 6.7, 3.6, -0.7, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(11.8, 11.2, 2.2, 0, Math.PI * 2); c.fill();
+    });
     // text and emoji, drawn once each (with a soft shadow) and then just placed: drawing an emoji is slow
     const textSprite = (text, color) => sprite("t" + text + color, 80, (c, n) => {
         const icon = typeof Glyph !== "undefined" && Glyph.has(text) && Glyph.sprite(text, 64);
@@ -440,8 +449,9 @@ const FX = (() => {
         if (U.motion() !== "full") return;
         const base = { x: p.x, y: p.y, gravity: 0, drag: 0, age: 0, delay: 0, rot: 0, vr: 0, flip: 0, vf: 0, alpha: p.alpha, fade: true, glow: false, shrink: false, wobble: 0, seed: 0, text: "", color: p.color, back: p.back, light: p.light, hot: p.hot };
         born.push({ ...base, vx: 0, vy: 0, life: 0.28, size: p.size * 0.7, shape: "pop" });
-        for (let i = 0; i < 6; i++) {
-            const a = (i / 6) * Math.PI * 2 + Math.random() * 0.5, sp = U.rand(60, 150);
+        const drops = parts.length > 90 ? 2 : 6;             // (a whole board of bubbles popping at once: fewer each)
+        for (let i = 0; i < drops; i++) {
+            const a = (i / drops) * Math.PI * 2 + Math.random() * 0.5, sp = U.rand(60, 150);
             born.push({ ...base, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, gravity: 260, drag: 1.5, life: U.rand(0.25, 0.45), size: U.rand(1, 1.8), shape: "circle", shrink: true });
         }
     }
@@ -542,22 +552,10 @@ const FX = (() => {
                 place(acornSprite(p.color, p.back), p.x, p.y, s, p.rot);
                 break;
             case "bubble": {                         // a see-through bubble with a rainbow rim and two highlights
-                const wob = 1 + Math.sin(p.age * 9 + p.seed) * 0.06, rx = s * wob, ry = s / wob;
-                g.save();
-                g.translate(p.x, p.y);
-                g.scale(rx, ry);
-                g.beginPath();
-                g.arc(0, 0, 1, 0, TAU);
-                g.globalAlpha = a * 0.16;
-                g.fill();
-                g.globalAlpha = a;
-                g.strokeStyle = rim();
-                g.lineWidth = Math.max(1 / s, 0.11);
-                g.stroke();
-                g.restore();
-                g.fillStyle = "rgba(255,255,255,.9)";
-                g.beginPath(); g.ellipse(p.x - rx * 0.38, p.y - ry * 0.4, s * 0.24, s * 0.13, -0.7, 0, TAU); g.fill();
-                g.beginPath(); g.arc(p.x + rx * 0.42, p.y + ry * 0.4, s * 0.08, 0, TAU); g.fill();
+                const wob = 1 + Math.sin(p.age * 9 + p.seed) * 0.06, rx = s * wob / 28 * dpr, ry = s / wob / 28 * dpr;
+                g.setTransform(rx, 0, 0, ry, p.x * dpr, p.y * dpr);
+                g.drawImage(bubbleSprite(p.color, s < 6), -32, -32);
+                g.setTransform(dpr, 0, 0, dpr, 0, 0);
                 break;
             }
             case "pop":                              // what's left of a popped bubble: a ring that spreads and fades

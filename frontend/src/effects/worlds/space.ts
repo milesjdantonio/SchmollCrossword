@@ -187,7 +187,7 @@ export function startWorldSpace() {
         Anim.motion().then(({ animate, stagger }) => {
             if (c.skipped) return;
             const cells = Game.openCells();
-            const run = animate(cells, { filter: ["brightness(1)", "brightness(2) hue-rotate(40deg)", "brightness(1)"], scale: [1, 1.08, 1] }, { duration: 0.6, delay: stagger(0.025, { from: "center" }), ease: "easeOut" });
+            const run = animate(cells, { scale: [1, 1.08, 1] }, { duration: 0.6, delay: stagger(0.025, { from: "center" }), ease: "easeOut" });
             c.cleanup(() => { try { run.complete(); } catch (err) { /* done */ } cells.forEach((el: HTMLElement) => { el.style.transform = ""; el.style.filter = ""; }); });
         }).catch(() => null);
         boardEl.animate([

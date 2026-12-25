@@ -501,10 +501,10 @@
                     const k = clamp01((t - l.at) / 0.35);
                     if (k <= 0) continue;
                     const n = l.pts.length - 1, upto = k * n;
-                    g.strokeStyle = `rgba(255,214,120,${0.75 * lineA})`; g.lineWidth = 2; g.shadowColor = "#ffd06b"; g.shadowBlur = 10;
+                    // (the glow is wide faint strokes underneath: a blurred shadow for every line was slow)
                     g.beginPath(); g.moveTo(l.pts[0].x, l.pts[0].y);
                     for (let i = 1; i <= Math.ceil(upto); i++) { const a = l.pts[i - 1], z = l.pts[i], f = Math.min(1, upto - (i - 1)); g.lineTo(a.x + (z.x - a.x) * f, a.y + (z.y - a.y) * f); }
-                    g.stroke(); g.shadowBlur = 0;
+                    for (const [wide, see] of [[11, 0.1], [6, 0.2], [2, 0.8]]) { g.lineWidth = wide; g.strokeStyle = `rgba(255,214,120,${see * lineA})`; g.stroke(); }
                 }
                 for (const s of stars) {
                     if (t < s.born) continue;
@@ -516,9 +516,9 @@
                 if (t > T.halo) {
                     const k = clamp01((t - T.halo) / 0.5), d = t > T.down ? inout(clamp01((t - T.down) / 0.55)) : 0;
                     const cx = bx, cy = hy + (by - hy) * d, rx = hrx + (R * 1.05 - hrx) * d, ry = hry + (R * 0.3 - hry) * d;
-                    g.lineWidth = 7; g.strokeStyle = `rgba(255,214,120,${0.55 * k * fadeAll})`; g.shadowColor = "#ffd06b"; g.shadowBlur = 24;
-                    g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.stroke();
-                    g.lineWidth = 2; g.strokeStyle = `rgba(255,252,240,${0.9 * k * fadeAll})`; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.stroke(); g.shadowBlur = 0;
+                    g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU);
+                    for (const [wide, see] of [[30, 0.07], [20, 0.12], [12, 0.2], [7, 0.55]]) { g.lineWidth = wide; g.strokeStyle = `rgba(255,214,120,${see * k * fadeAll})`; g.stroke(); }
+                    g.lineWidth = 2; g.strokeStyle = `rgba(255,252,240,${0.9 * k * fadeAll})`; g.stroke();
                 }
                 // ---- the falling feathers ----
                 g.globalCompositeOperation = "source-over";
