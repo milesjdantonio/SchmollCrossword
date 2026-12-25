@@ -733,7 +733,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
 .cell.selected.down::after { content: "\2193"; }
 .board.solved .cell.selected::after { content: none; }
 /* a finished word: each square hops and rings in green, one after another */
-.cell.wave { animation: word-wave .6s ease-out; }
+.cell.wave { animation: word-wave .6s ease-out var(--wave, 0s); }
 @keyframes word-wave {
     35% { transform: translateY(-6px) scale(1.08); box-shadow: 0 6px 14px rgba(0, 0, 0, .16), inset 0 0 0 3px color-mix(in srgb, var(--good) 65%, transparent); }
     70% { transform: translateY(1px) scale(.98); }

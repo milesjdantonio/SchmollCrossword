@@ -2210,3 +2210,5 @@ html.calm-decor :is(.rb-fill-me, .rb-fill-boss, .rb-knot) { transition: none !im
 html.calm-decor .boss-panel.enraged::after { animation: none !important; opacity: .7; }
 html.calm-decor #clue-bar :is(.cb-num, .cb-text) { animation: none !important; }
 html.calm-decor :is(#across-clues, #down-clues) :is(li, .clue-text), html.calm-decor :is(#across-clues, #down-clues) li::after { transition: none !important; animation: none !important; }
+/* On a phone the counters that hop keep a layer of their own: getting and losing one with every letter repainted the page. */
+@media (pointer: coarse) { .sq-hud, .flow-chip { will-change: transform, scale; } }

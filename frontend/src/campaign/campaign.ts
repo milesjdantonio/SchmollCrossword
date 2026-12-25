@@ -2722,7 +2722,7 @@ export function startCampaign() {
             Bus.on("type", () => {
                 if (!fight || fight.over || !(U.light() || U.rushing())) return;
                 if (!nap) { for (const el of far) if (off.has(el) && !el.contains(document.activeElement)) el.classList.add("asleep"); const a = arena(); if (a) a.classList.add("asleep"); }
-                if (U.rushing()) for (const el of far) el.classList.add("brisk");
+                if (U.rushing()) for (const el of far) if (!el.classList.contains("brisk")) el.classList.add("brisk");
                 clearTimeout(nap); nap = setTimeout(wake, 1500);
             });
             for (const e of ["win", "surrender", "puzzle", "resume"]) Bus.on(e, wake);
@@ -3103,7 +3103,7 @@ export function startCampaign() {
         const sealed = f.me.seal > 0;
         const mark = (btn, kind, text?) => {
             let m = btn.querySelector(".ab-block");
-            if (!kind) { if (m) m.remove(); btn.classList.remove("blocked", "warded"); return; }
+            if (!kind) { if (m) m.remove(); for (const k of ["blocked", "warded"]) if (btn.classList.contains(k)) btn.classList.remove(k); return; }
             if (!m) { m = U.el("span", { class: "ab-block", "aria-hidden": "true" }, U.el("b"), U.el("small")); btn.appendChild(m); }
             m.className = "ab-block " + kind;
             btn.classList.toggle("blocked", kind !== "ward");
@@ -3147,7 +3147,7 @@ export function startCampaign() {
     // a cover over a whole row of buttons, so they can't be seen or used while the boss blocks them
     function cover(row, on, kind, title, text) {
         let c = row.querySelector(":scope > .ab-cover");
-        if (!on) { if (c) c.remove(); row.classList.remove("covered"); return; }
+        if (!on) { if (c) c.remove(); if (row.classList.contains("covered")) row.classList.remove("covered"); return; }
         if (!c) { c = U.el("div", { class: "ab-cover " + kind, "aria-live": "polite" }, U.el("b", { text: title }), U.el("small")); row.appendChild(c); }
         row.classList.add("covered");
         if (c.lastChild.textContent !== text) c.lastChild.textContent = text;
@@ -3403,7 +3403,8 @@ export function startCampaign() {
             if (!node) { node = U.el("span", { class: "ms-chip " + cls, "data-k": k }, U.el("span", { class: "ms-text" }), U.el("i", { class: "ms-bar" })); }
             if (meStatus.children[i] !== node) meStatus.insertBefore(node, meStatus.children[i] || null);
             setText(node.querySelector(".ms-text"), text);
-            setVar(node.querySelector(".ms-bar"), "transform", `scaleX(${bar == null ? 0 : bar.toFixed(3)})`);
+            // (at low detail and on touch screens the bar shrinks in twentieths: each change redraws the page)
+            setVar(node.querySelector(".ms-bar"), "transform", `scaleX(${bar == null ? 0 : U.light() ? (Math.ceil(bar * 20) / 20).toFixed(2) : bar.toFixed(3)})`);
         });
     }
     // the boss says something, in a speech bubble by its portrait
@@ -3628,13 +3629,13 @@ export function startCampaign() {
             Sound.sample("jingle-block", { v: 0.45 });
             speak(U.pick(["What?! Blocked?", "Grr... lucky!", "Not fair!"]));
         }
+        const quick = U.rushing();             // typing fast: the hit is heard, and nothing flies (so nothing is measured)
         const els = cells.map(([r, c]) => Game.cellEl(r, c)).filter(Boolean);
-        const pts = els.map(el => U.center(el));
-        const from = pts.length ? { x: pts.reduce((s, p) => s + p.x, 0) / pts.length, y: pts.reduce((s, p) => s + p.y, 0) / pts.length } : U.center(boardArea());
+        const pts = quick ? [] : els.map(el => U.center(el));
+        const from = pts.length ? { x: pts.reduce((s, p) => s + p.x, 0) / pts.length, y: pts.reduce((s, p) => s + p.y, 0) / pts.length } : quick ? { x: 0, y: 0 } : U.center(boardArea());
         // your word flies up into the race bar and pushes it along
         const knot = raceEl.querySelector(".rb-knot"), portrait = portraitEl();
-        const to = !raceEl.hidden && knot ? U.center(knot) : portrait ? U.center(portrait) : from;
-        const quick = U.rushing();             // typing fast: the hit is heard, and nothing flies
+        const to = quick ? from : !raceEl.hidden && knot ? U.center(knot) : portrait ? U.center(portrait) : from;
         const land = () => {
             if (!quick && knot) U.restart(knot, "push");
             if (!quick && portrait) U.restart(portrait, "hit");
@@ -6657,7 +6658,7 @@ export function startCampaign() {
             const rise = 25 + 75 * Math.min(1, (f.floodMax - m.halffog) / Math.max(1.5, f.floodMax - FLOOD_HOLD)), dammed = Math.max(0, 100 - 34 * low);
             setVar(area, "--flood", Math.min(rise, dammed).toFixed(1) + "%");
             area.classList.toggle("flood-dammed", dammed < rise);
-        } else if (f) { f.floodMax = 0; area.classList.remove("flood-dammed"); }
+        } else if (f) { f.floodMax = 0; area.classList.toggle("flood-dammed", false); }
         // (written only while they're used: a value on the board's area restyles every square)
         if (on("jitter")) setVar(area, "--jit", Math.max(0.45, 1 - 0.55 * pct).toFixed(2));
         if (on("tidal")) setVar(area, "--tide", (46 * Math.max(0, 1 - rows.size / 3)).toFixed(1) + "%");     // 3 finished rows hold it still
@@ -6730,7 +6731,7 @@ export function startCampaign() {
             const keep = safe.has(id) || (f && f.decoded && f.decoded.has(id));                // finished words (and decoded letters) show through
             const fake = keep ? null : on("mask") && ltr ? String.fromCharCode(65 + (ltr.charCodeAt(0) - 65 + 7) % 26) : on("vowels") && "AEIOU".includes(ltr) ? " " : null;
             if (fake != null && ltr) { if (!shown) cell.appendChild(U.el("span", { class: "mask-ltr", text: fake })); else if (shown.textContent !== fake) shown.textContent = fake; cell.classList.add("masked"); }
-            else { if (shown) { shown.remove(); U.restart(cell, "healed"); } cell.classList.remove("masked"); }
+            else { if (shown) { shown.remove(); U.restart(cell, "healed"); } cell.classList.toggle("masked", false); }
         });
         syncSlots();
         if (!on("minion")) removeMinion();

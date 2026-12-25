@@ -171,7 +171,7 @@
             if (stash !== shown) {
                 const from = shown;
                 shown = stash;
-                if (grow) FX.countUp(countEl, stash, { from, dur: 400 }); else countEl.textContent = String(stash);
+                if (grow && !U.light()) FX.countUp(countEl, stash, { from, dur: 400 }); else countEl.textContent = String(stash);
                 if (grow && stash > from) U.restart(hud, "bump");
             }
         }

@@ -1055,6 +1055,10 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 /* your board, your clues and the boss, side by side */
 .puzzle.boss-mode { display: grid; grid-template-columns: min(430px, 92vw) minmax(220px, 1fr) minmax(310px, 400px); grid-template-areas: "board clues boss" "kb kb kb"; gap: 18px; align-items: start; }
 .puzzle.boss-mode .board-area { grid-area: board; width: auto; }
+/* on a phone the row over the board must never be wider than the screen: it would stretch the board and the keyboard with it.
+   Two worlds keep a counter there, which takes the place of the level's name */
+@media (max-width: 980px) { .puzzle.boss-mode .board-area { min-width: 0; } }
+@media (max-width: 520px) { .in-boss #puzzle .hud-row { gap: 6px; } .in-boss:is([data-world="squirrel"], [data-world="arcade"]) #puzzle .hud-row .points-today { display: none; } }
 .puzzle.boss-mode .clues { grid-area: clues; flex-direction: column; gap: 12px; max-width: none; }
 .puzzle.boss-mode .keyboard { grid-area: kb; }
 .boss-panel { grid-area: boss; }
@@ -1442,6 +1446,7 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .ms-chip { position: relative; overflow: hidden; }
 .ms-chip .ms-text { position: relative; z-index: 1; }
 .ms-chip .ms-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: 0 50%; background: currentColor; opacity: .55; transition: transform .1s linear; }
+@media (pointer: coarse) { .ms-chip .ms-bar { transition: none; } }
 
 /* Give up, at the end of the item bar */
 .cm-item.giveup { margin-left: auto; width: auto; padding: 0 12px; font: 800 .8rem var(--font-body); color: #a3283a; border-color: #f0a4ae; }

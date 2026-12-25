@@ -41,7 +41,8 @@ export function startWorldArcade() {
             if (s !== shown) {
                 const from = shown;
                 shown = s;
-                FX.countUp(scoreEl, s, { from, dur: 350, fmt: v => String(Math.round(v)).padStart(6, "0") });
+                if (U.light()) scoreEl.textContent = String(s).padStart(6, "0");
+                else FX.countUp(scoreEl, s, { from, dur: 350, fmt: v => String(Math.round(v)).padStart(6, "0") });
             }
             if (game.solved && !game.surrendered && s > hi) { hi = s; U.store.set("arcade.hi", hi); hiEl.textContent = String(hi).padStart(6, "0"); }
             // finished words keep a rainbow border

@@ -2880,7 +2880,7 @@ const Campaign = (() => {
         const sealed = f.me.seal > 0;
         const mark = (btn, kind, text) => {
             let m = btn.querySelector(".ab-block");
-            if (!kind) { if (m) m.remove(); btn.classList.remove("blocked", "warded"); return; }
+            if (!kind) { if (m) m.remove(); for (const k of ["blocked", "warded"]) if (btn.classList.contains(k)) btn.classList.remove(k); return; }
             if (!m) { m = U.el("span", { class: "ab-block", "aria-hidden": "true" }, U.el("b"), U.el("small")); btn.appendChild(m); }
             m.className = "ab-block " + kind;
             btn.classList.toggle("blocked", kind !== "ward");
@@ -2901,7 +2901,7 @@ const Campaign = (() => {
     // a cover over a whole row of buttons, so they can't be seen or used while the boss blocks them
     function cover(row, on, kind, title, text) {
         let c = row.querySelector(":scope > .ab-cover");
-        if (!on) { if (c) c.remove(); row.classList.remove("covered"); return; }
+        if (!on) { if (c) c.remove(); if (row.classList.contains("covered")) row.classList.remove("covered"); return; }
         if (!c) { c = U.el("div", { class: "ab-cover " + kind, "aria-live": "polite" }, U.el("b", { text: title }), U.el("small")); row.appendChild(c); }
         row.classList.add("covered");
         if (c.lastChild.textContent !== text) c.lastChild.textContent = text;
@@ -6397,7 +6397,7 @@ const Campaign = (() => {
             const rise = 25 + 75 * Math.min(1, (f.floodMax - m.halffog) / Math.max(1.5, f.floodMax - FLOOD_HOLD)), dammed = Math.max(0, 100 - 34 * low);
             setVar(area, "--flood", Math.min(rise, dammed).toFixed(1) + "%");
             area.classList.toggle("flood-dammed", dammed < rise);
-        } else if (f) { f.floodMax = 0; area.classList.remove("flood-dammed"); }
+        } else if (f) { f.floodMax = 0; area.classList.toggle("flood-dammed", false); }
         // (written only while they're used: a value on the board's area restyles every square)
         if (on("jitter")) setVar(area, "--jit", Math.max(0.45, 1 - 0.55 * pct).toFixed(2));
         if (on("tidal")) setVar(area, "--tide", (46 * Math.max(0, 1 - rows.size / 3)).toFixed(1) + "%");     // 3 finished rows hold it still
@@ -6470,7 +6470,7 @@ const Campaign = (() => {
             const keep = safe.has(id) || (f && f.decoded && f.decoded.has(id));                // finished words (and decoded letters) show through
             const fake = keep ? null : on("mask") && ltr ? String.fromCharCode(65 + (ltr.charCodeAt(0) - 65 + 7) % 26) : on("vowels") && "AEIOU".includes(ltr) ? " " : null;
             if (fake != null && ltr) { if (!shown) cell.appendChild(U.el("span", { class: "mask-ltr", text: fake })); else if (shown.textContent !== fake) shown.textContent = fake; cell.classList.add("masked"); }
-            else { if (shown) { shown.remove(); U.restart(cell, "healed"); } cell.classList.remove("masked"); }
+            else { if (shown) { shown.remove(); U.restart(cell, "healed"); } cell.classList.toggle("masked", false); }
         });
         syncSlots();
         if (!on("minion")) removeMinion();

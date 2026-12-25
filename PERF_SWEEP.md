@@ -400,3 +400,22 @@ The same driver trace on the first boss fight a new browser shows. Before = `232
 - Repeat wins (two pairs): Rift 108-109 -> 114-117, Library 105-107 -> 114-118, Neon Arcade 102-110 -> 114-115, Coral Reef unclear.
 - The tracer itself adds gaps of about 0.1 s around 6 s in: time without it.
 - Phones: Acorn Woods typing, no clear change (21-34% before, 24-27% now).
+
+## Typing on a phone (2026-12-25)
+
+Simulated phone (390 px wide at 3x, processor slowed 4x), boss fights, OneDrive syncing throughout. Medians of six readings, each version run twice.
+
+| Frames lost | f96c7117 | Now |
+|---|---|---|
+| Acorn Woods, a key every 0.45 s | 38-56% | 22-23% |
+| Acorn Woods, typing fast | 8% | 4-5% |
+| Garden, a key every 0.45 s | 16% (one run) | 11-19% (before the last CSS change) |
+| Neon Arcade, a key every 0.45 s | 10% (one run) | 8-9% |
+
+- **Older phone typing figures in this file are too high.** The test jumped to another word with almost every key, emptied the board inside the timed part (every square shook), and could finish the board. It now types like a person: along a word, on a settled board, stopping before the end.
+- **Typing at an ordinary pace is now the harder case**, because every effect plays.
+- **Acorn Woods was wider than the screen:** the acorn counter made the row over the board too wide, which stretched the board and keyboard to about 408 px and changed the page's width as the count grew. The row can no longer stretch the board; in Acorn Woods and Neon Arcade boss fights a phone leaves out "World N · Boss". All other worlds measured 390.
+- **Counters that hop** (`.sq-hud`, `.flow-chip`) keep a layer on touch screens: gaining and losing one repainted the page.
+- **On touch screens** world counters change once per letter instead of counting up, and a finished word's squares start their wave together with a delay each (`--wave`).
+- **Typing fast:** nothing is measured for effects that won't play, the clue no longer slides, and classes that aren't there aren't removed (removing one still restyles).
+- **Tried and left out:** walling parts off with `contain` or own layers (about 5%).

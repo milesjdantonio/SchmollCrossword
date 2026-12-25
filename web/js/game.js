@@ -704,7 +704,7 @@ const Game = (() => {
         if (current && current !== lastClue) {
             const item = game.clueItems.get(current);
             if (item && !U.touch()) scrollClueIntoList(item);
-            if (!U.rushing()) U.restart(clueBarEl, "slide");
+            if (!U.rushing()) U.restart(clueBarEl, "slide"); else clueBarEl.classList.toggle("slide", false);      // (left on, each new clue would slide in again)
         }
         if (current && current !== lastClue) announce(current);
         lastClue = current;
@@ -737,7 +737,13 @@ const Game = (() => {
                 Worlds.board("wordDone", entry, cells, boardEl, game);
                 // right: every letter is correct (only right words count in a boss fight, so spamming letters does nothing)
                 Bus.emit("word", { entry, cells, right: cells.every(([r, c]) => game.letters[r][c] === game.puzzle.solution[r][c]) });
-                if (!U.rushing()) cells.forEach(([r, c], i) => setTimeout(() => game.cells[r] && U.restart(game.cells[r][c], "wave"), i * 50));
+                if (!U.rushing()) cells.forEach(([r, c], i) => {
+                  const cell = game.cells[r] && game.cells[r][c];
+                  if (!cell) return;
+                  // (on a phone the squares all start at once, each with its own delay: one change to the page instead of one for each square)
+                  if (U.light()) { cell.style.setProperty("--wave", i * 50 + "ms"); U.restart(cell, "wave"); }
+                  else setTimeout(() => U.restart(cell, "wave"), i * 50);
+              });
             }
             ripple(justDone[0][1]);
         }
@@ -806,7 +812,7 @@ const Game = (() => {
         const chip = $("#flow-chip"), wrap = boardEl.parentElement;
         wrap.classList.toggle("flowing", n >= 6);
         wrap.style.setProperty("--flow", (Math.min(4, n >> 2) / 4).toFixed(2));
-        chip.hidden = n < 6;
+        if (chip.hidden !== n < 6) chip.hidden = n < 6;
         if (n >= 6) { chip.textContent = `Flow ×${n}`; if ((n === 6 || n % 5 === 0) && !U.rushing()) U.restart(chip, "pop"); }
     }
     function flowType() {
@@ -835,7 +841,7 @@ const Game = (() => {
 
     function drawBanner() {
         const r = game.result;
-        bannerEl.hidden = !r;
+        if (bannerEl.hidden !== !r) bannerEl.hidden = !r;
         if (!r) return;
         bannerEl.className = "result-banner " + (r.kind || "win");
         bannerEl.innerHTML = "";
