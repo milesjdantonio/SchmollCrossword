@@ -340,6 +340,9 @@ html.cinematic .sway { animation: none; }
 .sparkle-burst { opacity: 0; animation: sparkle .9s ease-out backwards; }
 @keyframes sparkle { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.6); } }
 .leaf-grow { animation: leaf-grow .45s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+/* on a phone new growth comes in as one picture (garden.js growTogether), so nothing moves inside the drawing */
+svg.garden.whole * { animation: none !important; }
+svg.garden.whole .sparkle-burst { opacity: 1; }
 @keyframes leaf-grow { from { transform: scale(0); } }
 .garden-sides { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .garden-sides svg.side { position: absolute; bottom: 0; overflow: visible; }
@@ -611,6 +614,12 @@ svg.snow-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 
 [data-theme="light"] .sn-frost-main, [data-theme="light"] .sn-frost-feather { stroke: #7fbbe8; }
 .sn-frost.grow .sn-frost-main { stroke-dasharray: 1; animation: draw .7s ease-out backwards; }
 .sn-frost.grow .sn-frost-feather { stroke-dasharray: 1; animation: draw 1s ease-out .2s backwards; }
+/* on a phone the crystal grows and the frost's main lines draw, but its hundreds of small lines are simply there, and nothing in the drawing has a glow */
+@media (pointer: coarse) {
+    .sn-frost.grow .sn-frost-feather, .sn-crystal.grow path { animation: none; }
+    .sn-icicle { transition: none; }
+    .sn-frost, [data-theme="dark"] .sn-crystal { filter: none; }
+}
 .sn-globe { position: fixed; z-index: 830; pointer-events: none; animation: sn-globe-in .5s cubic-bezier(.2, 1.4, .4, 1) backwards; }
 .sn-glass {
     position: absolute;

@@ -41,6 +41,8 @@
 html[data-view="game"] #world-bg, html[data-view="game"] #world-bg-w { filter: saturate(calc(.4 + var(--solve, 1) * .6)) brightness(calc(.86 + var(--solve, 1) * .14)); transition: filter 1s ease; }
 /* (once it's all there, no filter at all: even one that changes nothing redraws the whole screen each frame) */
 html[data-view="game"] :is(#world-bg, #world-bg-w)[data-full] { filter: none; }
+/* on a phone each letter's bit of colour comes at once: a slide restarted by every letter never stopped */
+@media (pointer: coarse) { html[data-view="game"] :is(#world-bg, #world-bg-w) { transition: opacity .38s ease; } }
 /* and no blur behind the panels, which would be worked out again for every frame of the moving world: they're nearly solid instead */
 html[data-view="game"] :is(.clues, .helpers, .difficulty, .timer-wrap) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-view="game"] :is(.clues, .helpers) { background: color-mix(in srgb, var(--surface-solid) 94%, transparent); }

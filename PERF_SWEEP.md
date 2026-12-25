@@ -419,3 +419,23 @@ Simulated phone (390 px wide at 3x, processor slowed 4x), boss fights, OneDrive 
 - **On touch screens** world counters change once per letter instead of counting up, and a finished word's squares start their wave together with a delay each (`--wave`).
 - **Typing fast:** nothing is measured for effects that won't play, the clue no longer slides, and classes that aren't there aren't removed (removing one still restyles).
 - **Tried and left out:** walling parts off with `contain` or own layers (about 5%).
+
+## Typing on a phone, normal levels (2026-12-25, later)
+
+Same simulated phone, a key every 0.45 s, medians of six readings, two runs each, 5dd68c49 against now:
+
+| Frames lost | 5dd68c49 | Now |
+|---|---|---|
+| Garden, level | 23-26% | 10% |
+| Garden, level, typing fast (one run) | 12% | 7% |
+| Deep Space, level | 7-11% | 5% |
+| Snow, level | 5-14% | 5-9% (noisy) |
+| Garden, boss fight | 8-12% | 5% |
+| Acorn Woods, boss fight | 10-17% | 11-12% |
+
+The other levels (one run each, before these changes) lost 3-10%.
+
+- **Garden:** on touch screens the pieces one letter adds grow in as one picture (`growTogether` in garden.ts) and then join the garden's drawing. Each leaf and petal growing inside the drawing repainted all of it in every frame. Boss fights still show them in place.
+- **Snow:** on touch screens the frost's small lines appear instead of drawing themselves, and its drawings have no glow.
+- **The background's colour** (it fills in as you solve) changes at once on touch screens: its one-second slide restarted with every letter, so it never stopped.
+- **Boss fights:** the arena's flying debris (chaos.ts) rests whenever the arena is asleep, not only while typing fast.

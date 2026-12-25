@@ -345,13 +345,35 @@
     let frameLayer = null;        // a group drawn first in the board's <svg>: the ivy spilling over the frame
     let frameEls = new Map();     // "r,c" -> its sprig
 
+    // On a phone the pieces one letter adds grow in as a single picture over the board, then join the garden. Growing each
+    // leaf and petal inside the garden's own drawing repaints the whole garden in every frame.
+    function growTogether(size, boardEl) {
+        if (!U.touch() || reduceMotion() || document.documentElement.classList.contains("in-boss")) return null;
+        const svg = el("svg", { class: "garden whole", viewBox: `0 0 ${size} ${size}`, preserveAspectRatio: "none", "aria-hidden": "true" });
+        const frames = el("g", {}, svg), vines = el("g", { class: "g-vines" }, svg), flowers = el("g", { class: "g-flowers" }, svg);
+        const homes = [[frames, frameLayer], [vines, vineLayer], [flowers, flowerLayer]];
+        const at = [];
+        return {
+            frames, vines, flowers, at,
+            grow() {
+                if (!homes.some(([from]) => from.childElementCount)) return;
+                const settle = () => { for (const [from, to] of homes) to.append(...from.childNodes); svg.remove(); };
+                boardEl.appendChild(svg);
+                const mid = (i) => at.length ? (100 * at.reduce((sum, p) => sum + p[i], 0) / at.length / size).toFixed(1) : "50";
+                svg.style.transformOrigin = `${mid(0)}% ${mid(1)}%`;
+                const anim = svg.animate([{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "cubic-bezier(.3, 1.3, .5, 1)" });
+                anim.onfinish = anim.oncancel = settle;
+            }
+        };
+    }
+
     // Make the garden match the game: add new vines and flowers, remove erased ones, open finished words.
     function update(game, boardEl) {
         lastGame = game;
         const size = game.puzzle.size;
         if (!layer || !boardEl.contains(layer)) {        // a new board was drawn: start a fresh garden
             puzzleSeed = seedOf(game.puzzle);
-            layer = el("svg", { class: "garden", viewBox: `0 0 ${size} ${size}`, preserveAspectRatio: "none", "aria-hidden": "true" });
+            layer = el("svg", { class: "garden" + (U.touch() ? " whole" : ""), viewBox: `0 0 ${size} ${size}`, preserveAspectRatio: "none", "aria-hidden": "true" });
             frameLayer = el("g", {}, layer);         // (the board doesn't clip its corners, so this ivy can spill out)
             vineLayer = el("g", { class: "g-vines" }, layer);
             flowerLayer = el("g", { class: "g-flowers" }, layer);
@@ -368,6 +390,7 @@
             if (cells.every(([r, c]) => filled(r, c))) cells.forEach(([r, c]) => fullWordSquares.add(`${r},${c}`));
         }
 
+        const fresh = growTogether(size, boardEl), frames = fresh ? fresh.frames : frameLayer, vines = fresh ? fresh.vines : vineLayer, flowers = fresh ? fresh.flowers : flowerLayer;
         for (let r = 0; r < size; r++) {
             for (let c = 0; c < size; c++) {
                 const key = `${r},${c}`;
@@ -384,11 +407,11 @@
                 }
                 if (parent && !vineEls.has(key)) {
                     const node = vine(r, c, parent, size);
-                    vineLayer.appendChild(node);
+                    vines.appendChild(node);
                     vineEls.set(key, { parentKey: parent.key, node });
                     if (parent.edge) {
                         const sprig = frameSprig(r, c, parent.edge, size);
-                        frameLayer.appendChild(sprig);
+                        frames.appendChild(sprig);
                         frameEls.set(key, sprig);
                     }
                 }
@@ -417,24 +440,33 @@
                     small.setAttribute("class", "bloom pop");
                     buddy.appendChild(small);
                 }
-                flowerLayer.appendChild(holder);
+                flowers.appendChild(holder);
                 flowerEls.set(key, { stage, node: holder });
+                if (fresh) fresh.at.push([x, y]);
             }
         }
+        if (fresh) fresh.grow();
     }
 
     // A finished word: a little burst of sparkles over its new flowers
     function wordDone(entry, cells, boardEl) {
         if (reduceMotion() || !layer || lastGame?.surrendered) return;
+        // (on a phone the sparkles are a picture of their own that fades: see growTogether)
+        const size = lastGame.puzzle.size;
+        const over = !U.touch() ? null : el("svg", { class: "garden whole", viewBox: `0 0 ${size} ${size}`, preserveAspectRatio: "none", "aria-hidden": "true" }, boardEl);
+        if (over) {
+            const anim = over.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: "ease-in" });
+            anim.onfinish = anim.oncancel = () => over.remove();
+        }
         cells.forEach(([r, c], i) => {
             const [x, y] = anchor(r, c);
-            const spot = el("g", { transform: `translate(${x.toFixed(3)},${y.toFixed(3)})` }, layer);
+            const spot = el("g", { transform: `translate(${x.toFixed(3)},${y.toFixed(3)})` }, over || layer);
             const burst = el("g", { class: "sparkle-burst", style: `animation-delay:${i * 0.07}s` }, spot);
             for (let k = 0; k < 6; k++) {
                 const a = (k / 6) * Math.PI * 2;
                 el("circle", { cx: (Math.cos(a) * 0.32).toFixed(3), cy: (Math.sin(a) * 0.32).toFixed(3), r: 0.03, fill: "#f7d774" }, burst);
             }
-            setTimeout(() => spot.remove(), 1200 + i * 70);
+            if (!over) setTimeout(() => spot.remove(), 1200 + i * 70);
         });
     }
 
