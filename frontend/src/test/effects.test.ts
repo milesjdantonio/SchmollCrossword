@@ -304,6 +304,23 @@ describe("the translated effects", () => {
     expect(g.Worlds.list.length).toBeLessThanOrEqual(WORLD_COUNT);
   });
 
+  // the game's screen is pinned to the window: moving the box around the screens squashes it while the shake lasts
+  it("shakes the screen that's showing, never the box around the screens", async () => {
+    await load("new");
+    const app = document.createElement("div"), before = document.getElementById("app"), was = Element.prototype.animate;
+    before?.removeAttribute("id");
+    app.id = "app";
+    app.innerHTML = '<header></header><main><section id="one" hidden></section><section id="two"></section></main>';
+    document.body.append(app);
+    const moved: string[] = [];
+    Element.prototype.animate = function (this: Element) { moved.push(this.id || this.tagName); return {} as Animation; };
+    g.FX.shake(8, 300);
+    Element.prototype.animate = was;
+    app.remove();
+    if (before) before.id = "app";
+    expect(moved).toEqual(["two"]);
+  });
+
   it("makes the particles, rings, flashes, toasts and screen changes the same", async () => {
     await same(async mark => {
       const F = g.FX;

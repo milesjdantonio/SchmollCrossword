@@ -499,3 +499,18 @@ without the background, side stems, effects canvas or square animations the same
 their own restarted their opening animation and showed no gain: taken out.
 Acorn Woods' first win did not get slower in round 5 (three pairs).
 OneDrive swings from 0% to 500% of a core, and goes up after every edit in the project: a repeat win reads 40 or 88 fps with it.
+
+## Shake, solved board, Coral Reef (2026-12-26, later)
+- **The page shake squashed the puzzle screen** (a bug from "the results card and the page shake", `a8d86bc8`): it moved `main`, and
+  `#game-view` is pinned to the window, so whatever moves its parent becomes the box it's sized by, 0 px tall. The clue list went from
+  761 to 114 px for as long as every shake lasted, and the page was laid out twice. The shake moves the visible screen itself now.
+  First wins, total frozen in 5 s: **Deep Space 0.26-0.62 -> 0.10-0.18 s, Volcano 0.18-0.28 -> 0.06-0.13 s** (three pairs, a fourth read 0.41 s).
+- **`:not(.solved) svg *`** in two boss-fight rules made the browser restyle every shape on the board when any puzzle was solved
+  (20 -> 5-7 ms in Garden, more in a cold browser). The rule hangs on a class of its own, `still-decor` (game.ts). Never end a rule
+  that hangs on a class that changes in `*`.
+- The win starts two frames after the last letter, so the solved board and the win's own set-up aren't in one frame.
+- **Coral Reef on phones:** the light rippling over finished words repainted their squares every frame. It holds still on touch
+  screens, and the little fish's tail too: typing at a normal pace in its boss fight **10-15% -> 5-8%** of frames lost.
+- Repeat wins, same build as last time: Garden 115-118 fps, Volcano 113-118, Coral Reef 112-120, against 76-91 the night before with
+  OneDrive at 0%. So the laptop's own state moves these numbers more than the last few rounds of fixes did; Garden without its vines
+  was only 119, so the vines weren't turned into a picture.

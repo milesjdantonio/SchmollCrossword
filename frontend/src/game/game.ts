@@ -702,6 +702,8 @@ export function startPuzzleScreen() {
           }
       }
       boardEl.classList.toggle("solved", game.solved && !game.surrendered);
+      const root = document.documentElement.classList;
+      boardEl.classList.toggle("still-decor", !(game.solved && !game.surrendered) && (root.contains("in-boss") || root.contains("calm-decor")));
       boardEl.classList.toggle("surrendered", game.surrendered);
       document.querySelectorAll<HTMLButtonElement>("#helpers button:not(#report-btn)").forEach(b => { b.disabled = game.solved; });
       drawRevealWords();                     // (Reveal Word stays off once a boss phase's 10 are used)
@@ -1058,12 +1060,17 @@ export function startPuzzleScreen() {
       return true;
   }
 
+  // two frames from now (a page that isn't showing draws no frames, so a tenth of a second at most)
+  const twoFrames = () => new Promise<void>(done => { setTimeout(done, 100); requestAnimationFrame(() => requestAnimationFrame(() => done())); });
   async function celebrate(info: WinInfo) {
       const w = Worlds.current, puzzle = game.puzzle;
       Mascot.hush();
       // the win animations follow the board while they play (FX.anchor)
       const unanchor = FX.anchor(boardEl);
       try {
+          // the solved board is drawn first, then the win begins: both in one frame held the page for a tenth of a second
+          await twoFrames();
+          if (game.puzzle !== puzzle) return;
           if (info.campaign && info.campaign.boss) await FX.cinematic(c => Campaign.bossFinale(c, game));
           if (w && w.celebrate) await FX.cinematic(c => w.celebrate!(c, { boardEl, game, info }));
       } finally { unanchor(); }

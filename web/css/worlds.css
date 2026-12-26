@@ -2173,6 +2173,8 @@ svg.deco-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 
 /* on phones the little things in the squares move for a moment and then rest: one of them moving redraws the whole layer in every frame */
 @media (pointer: coarse) {
     .vc-ember { animation: none; }
+    [data-world="ocean"] .cell.oc-done { animation: none; }      /* (the light on finished words holds still: moving, it repaints every one of their squares in every frame) */
+    .oc-tail { animation: none; }
     .rn-ring, .sway:not(.slow) { animation-iteration-count: 2; }
     .deco-mark.pop .deco-mark-in, .deco-word.grow { animation: none; }
     .deco-word.grow * { animation-timing-function: steps(6) !important; }
@@ -2188,10 +2190,10 @@ svg.deco-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 
 @keyframes dust-in { from { transform: scale(1.2); } }
 @keyframes rf-ltr { 0% { transform: translateY(-6px) scale(1.25); } }
 /* in a boss fight the drawings on the board appear in place: a petal or a frost line that grows paints the whole drawing again in every frame (without that, typing fast runs at twice the frame rate). They still move in the levels and in a win. */
-html.in-boss #board:not(.solved) svg * { animation: none !important; transition: none !important; }
+/* (still-decor is set by game.ts, in a fight or with Moving Decorations off, until the board is solved. It is a class of its own, not ":not(.solved)": with that, solving any board restyled every petal and leaf on it.) */
+#board.still-decor svg * { animation: none !important; transition: none !important; }
 html.in-boss :is(.rb-layer, .cv-layer) .deco-p0 { opacity: 1; }
 /* Settings > Performance: with Moving Decorations off the board's drawings and the arena's big pieces hold still everywhere but in a win */
-html.calm-decor #board:not(.solved) svg * { animation: none !important; transition: none !important; }
 html.calm-decor .ba-part { animation: none !important; }
 html.calm-decor .ring-fg { transition: none; }
 /* small loops and slides around the puzzle: each one keeps the browser drawing, and the race bar's slide lays the page out every frame */

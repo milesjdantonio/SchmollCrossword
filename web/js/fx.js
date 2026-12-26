@@ -663,7 +663,9 @@ const FX = (() => {
     // Shake the page (the #app element) for a moment
     function shake(power = 10, dur = 380, target) {
         if (U.motion() !== "full") return;
-        const node = target || document.querySelector("#app > main") || document.getElementById("app");   // (the screen, without the top bar)
+        // (the screen that's showing, without the top bar. Not the box around the screens: the game's screen is pinned to the
+        // window, and moving what holds it squashes it to nothing for as long as the shake lasts)
+        const node = target || document.querySelector("#app > main > :not([hidden])") || document.getElementById("app");
         // (only from side to side and up and down: a page tilted even a little makes a new browser stop once for every kind of thing on it that's clipped)
         const frames = [];
         for (let i = 0; i <= 8; i++) {

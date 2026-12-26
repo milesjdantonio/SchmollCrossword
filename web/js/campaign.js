@@ -2808,6 +2808,7 @@ const Campaign = (() => {
         raceFaceFor = "";
         document.getElementById("puzzle").classList.add("boss-mode");
         root.classList.add("in-boss");
+        document.getElementById("board")?.classList.add("still-decor");
         CoverArt.use(document.getElementById("puzzle"));
         syncHelp();
         if (data.playing) Bosses.arena(data.playing.world, fight ? fight.id : data.playing.world);
