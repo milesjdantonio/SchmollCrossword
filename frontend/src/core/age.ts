@@ -15,7 +15,7 @@ export function readyMonth(year: number, month: number): string {
 }
 
 function saved(now = new Date()): Answer | null {
-  const a: Answer | null = U.store.get(KEY, null);
+  const a = U.store.get(KEY, null) as Answer | null;
   if (!a || typeof a.ok !== "boolean") return null;
   return !a.ok && a.again && monthOf(now) >= a.again ? null : a;
 }
