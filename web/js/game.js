@@ -1054,9 +1054,9 @@ const Game = (() => {
         const p = game.puzzle;
         const modal = U.el("div", { class: "results", role: "dialog", "aria-modal": "true", "aria-labelledby": "res-title" });
         const card = U.el("div", { class: "res-card" });
-        modal.appendChild(U.el("div", { class: "res-shell" }, card));
+        const shell = U.el("div", { class: "res-shell" }, U.el("div", { class: "res-rays", "aria-hidden": "true", html: RAYS }), card);
+        modal.appendChild(shell);
         card.append(
-            U.el("div", { class: "res-rays", "aria-hidden": "true", html: RAYS }),
             U.el("small", { class: "res-kicker", text: info.custom ? "CUSTOM PUZZLE" : info.week ? `PUZZLE OF THE WEEK · ${weekName(info.week).toUpperCase()}` + (info.practice ? " · PRACTICE" : "") : info.archive ? `ARCHIVE · ${new Date(p.date + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }).toUpperCase()} · ${p.difficulty.toUpperCase()}` : (info.campaign ? (info.campaign.special ? "BOSS" : `${(Worlds.byId[info.campaign.world] || {}).secret ? "SECRET WORLD" : "WORLD " + (info.campaign.si + 1)} · ${info.campaign.boss ? "BOSS FIGHT" : "LEVEL " + info.campaign.level}`) : "DAILY · " + p.difficulty.toUpperCase()) + (info.practice ? " · PRACTICE" : "") }),
             U.el("h2", { id: "res-title", class: "res-title", text: info.campaign ? (info.campaign.boss ? "Boss Defeated" : "Level Cleared") : U.pick(["Solved", "Brilliant", "Nailed It", "Well Done"]) }),
             U.el("div", { class: "res-time" }, U.el("span", { text: "TIME" }), U.el("b", { text: U.fmtTime(info.seconds) })));
@@ -1146,7 +1146,7 @@ const Game = (() => {
             modal.addEventListener("pointerdown", e => { if (e.target === modal) closeResults(); });
         } else modal.classList.add("locked");
         overlay.appendChild(modal);
-        fitRays(card);
+        fitRays(shell);
         requestAnimationFrame(() => { if (!modal.classList.contains("out")) modal.classList.add("in"); });
         const first = actions.querySelector("button");
         if (first) setTimeout(() => first.focus({ preventScroll: true }), 300);
@@ -1250,15 +1250,16 @@ const Game = (() => {
         if (c.epilogue) card.appendChild(U.el("p", { class: "res-unlock secret", text: "The Cursed Angel Is Beaten. The Everbook Is Safe." }));
     }
 
-    // the spinning rays fill the whole scrollable card, however tall its content is (they used to stop at the visible part)
-    function fitRays(card) {
-        const rays = card.querySelector(".res-rays");
-        if (!rays) return;
-        const fit = () => { rays.style.height = card.scrollHeight + "px"; };
-        fit(); requestAnimationFrame(fit); setTimeout(fit, 700); setTimeout(fit, 1800);
-        if (typeof ResizeObserver === "undefined") return;
-        const ro = new ResizeObserver(() => { if (!card.isConnected) { ro.disconnect(); return; } fit(); });
-        ro.observe(card); for (const c of Array.from(card.children)) ro.observe(c);
+    // The spinning rays sit behind the card in its shell, turning about a point that never moves. Their square is as wide
+    // as the shell's far corner needs all the way round: the card grows while it's open, and no edge may turn into view.
+    function fitRays(shell) {
+      const rays = shell.querySelector(".res-rays"), top = 130;
+      if (!rays) return;
+      const fit = () => { rays.style.setProperty("--d", Math.ceil(Math.hypot(rays.clientWidth / 2, Math.max(top, rays.clientHeight - top)) * 2 / 40) * 40 + "px"); };
+      fit();
+      if (typeof ResizeObserver === "undefined") return;
+      const ro = new ResizeObserver(() => { if (shell.isConnected) fit(); else ro.disconnect(); });
+      ro.observe(rays);
     }
     function closeResults() {
         const m = overlay.querySelector(".results:not(.bx-layer)");           // (an opening box looks after itself)
@@ -1556,6 +1557,8 @@ const Game = (() => {
     }
     // (the board is measured before the letter goes in, for the effects that aim at its squares)
     function typeLetter(letter, pencil = false) {
+        // (heard first: measuring the board can take longer than the ear forgives)
+        if (!isLocked(game.row, game.col)) Sound.play("type", { row: game.row, col: game.col });
         U.steady([boardEl, boardEl.parentElement, ...game.cells.flat(), ...document.querySelectorAll(".in-boss .rb-knot, .in-boss .bp-portrait")], () => putLetter(letter, pencil));
     }
     function putLetter(letter, pencil) {
@@ -1569,7 +1572,6 @@ const Game = (() => {
             if (game.pencil[row]) game.pencil[row][col] = pencil || game.pencilMode;
             flowType();
             if (!U.rushing() || document.documentElement.dataset.letterfx) U.restart(cell, "typed");      // (a worn moving font only moves on squares marked typed)
-            Sound.play("type", { row, col });
             Worlds.board("type", cell, row, col, game);
             Bus.emit("type", { row, col, letter });
         }

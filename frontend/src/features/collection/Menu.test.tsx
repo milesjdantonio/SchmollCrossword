@@ -14,7 +14,7 @@ beforeAll(() => {
   vi.stubGlobal("Sound", { play: () => {} });
   vi.stubGlobal("FX", { toast: () => {}, burst: () => {}, ring: () => {} });
   vi.stubGlobal("Campaign", { coins: 500, spendCoins: () => true, betaUnlocked: false, secretOpen: () => false, anySecret: () => false });
-  vi.stubGlobal("Bosses", { info: (w: string) => ({ name: "Boss " + w, color: "#123456", arena: ["#000", "#111"] }), svg: () => "<svg></svg>", inner: () => "" });
+  vi.stubGlobal("Bosses", { info: (w: string) => ({ name: "Boss " + w, color: "#123456", arena: ["#000", "#111"] }), svg: () => "<svg></svg>", inner: () => "", box: () => 'viewBox="0 0 240 240"' });
   vi.stubGlobal("BoardShows", { mini: () => document.createElement("span"), run: () => {} });
   vi.stubGlobal("TrailActs", { run: () => {} });
   Object.assign(g, script("glyphs", "{ Glyph }"));

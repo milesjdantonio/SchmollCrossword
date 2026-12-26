@@ -295,18 +295,17 @@ const BossLooks = (() => {
     };
 
     // ---- putting a scene together ----
-    const CROP = 'viewBox="26 18 188 188"', WIDE = 'viewBox="10 14 220 200"';
     const SECRET = ["rift", "hollow", "atlantis", "dunes", "cave", "overdrive"];
     // a secret boss stays a shadow until you've found its world, even on someone else's row
     const hidden = world => SECRET.includes(world) && !(typeof Campaign !== "undefined" && Campaign.secretOpen && Campaign.secretOpen(world));
 
     // the boss picture, with its limbs numbered so each scene can move them
     function actor(world, box) {
-        const el = U.el("span", { class: "bl-actor", html: Bosses.svg(world).replace('viewBox="0 0 240 240"', box) });
+        const el = U.el("span", { class: "bl-actor", html: `<svg class="boss-art" ${box} aria-hidden="true">${Bosses.inner(world)}</svg>` });
         el.querySelectorAll(".bz-sway").forEach((limb, i) => limb.classList.add("bl-l" + (i + 1)));
         return el;
     }
-    const layer = (cls, art) => U.el("span", { class: cls, html: `<svg ${CROP} aria-hidden="true">${art}</svg>` });
+    const layer = (cls, art, box) => U.el("span", { class: cls, html: `<svg ${box} aria-hidden="true">${art}</svg>` });
     const look = (world, kind, rarity) => {
         const b = Bosses.info(world), secret = hidden(world), s = S[world];
         return U.el("span", { class: `${kind} r-${rarity} bl bl-${world}` + (secret ? " bl-secret" : s ? "" : " bl-plain"), "aria-hidden": "true",
@@ -316,8 +315,9 @@ const BossLooks = (() => {
     function icon(world, rarity) {
         const el = look(world, "pi pi-boss", rarity), s = S[world], secret = hidden(world);
         const stage = U.el("span", { class: "bl-stage" });
-        if (s && !secret) stage.append(layer("bl-fx bl-back", s.back()), actor(world, CROP), layer("bl-fx bl-front", s.front()));
-        else stage.append(actor(world, CROP));
+        const box = Bosses.box(world, 6);                // (the whole boss, with its effects in the same square)
+        if (s && !secret) stage.append(layer("bl-fx bl-back", s.back(), box), actor(world, box), layer("bl-fx bl-front", s.front(), box));
+        else stage.append(actor(world, box));
         el.append(U.el("i", { class: "bl-aura" }), stage, U.el("i", { class: "bl-flash" }));
         if (secret) el.append(U.el("b", { class: "bl-q", text: "?" }));
         return el;
@@ -328,7 +328,7 @@ const BossLooks = (() => {
         const el = look(world, "bn bn-lair", rarity), s = S[world], secret = hidden(world);
         el.append(U.el("i", { class: "bn-1" }), U.el("i", { class: "bn-2" }));
         const stage = U.el("span", { class: "bl-stage" });
-        const boss = actor(world, WIDE);
+        const boss = actor(world, Bosses.box(world, 3));
         boss.classList.add("bn-boss");
         if (s && !secret) {
             el.style.setProperty("--y", s.y + "%");

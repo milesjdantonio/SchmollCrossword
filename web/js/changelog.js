@@ -6,8 +6,18 @@
 // An update gathers every change made for it. Until it's released its date is null and nobody is told about it; at
 // release, give it the date ("2027-01-15") and write its changes. A later update goes at the top of RELEASES.
 // An update can have a name (its number then goes under it) and its changes in groups, each with a title.
+// A small update (small: true) is only listed: nobody is told about it, and the note about the last big one opens there.
 const Changelog = (() => {
     const RELEASES = [
+        {
+            name: "Bug Fix", version: "v0.9.1", date: "2026-12-26", small: true, changes: [
+                "Hero names can be up to 24 letters long",
+                "No boss is cut off at the edge of its picture any more: on the map, in icons and banners, and everywhere else they appear",
+                "The rays behind the results card turn smoothly, with no edges showing and no jumps as the card grows",
+                "The first letters you type are no longer silent, and sounds with a quiet start, like a turning page, play right away",
+                "Show Frame Rate is more accurate and no longer keeps a resting page busy"
+            ]
+        },
         {
             name: "Performance & Ability Rework", version: "v0.9.0", date: "2026-12-26", changes: [], groups: [
                 { title: "Performance", changes: [
@@ -117,14 +127,15 @@ const Changelog = (() => {
     ];
 
     const VERSION = RELEASES[0].version;
-    const FULL = [RELEASES[0].name, VERSION].filter(Boolean).join(" ");
+    // the last big update: the one players are told about
+    const news = () => RELEASES.find(r => !r.small);
     const KEY = "release";
 
     // seen: the update this browser last heard about (null if none was ever saved)
     const shouldPrompt = (seen, release, playedBefore) => !!(playedBefore && release.date && seen !== release.version);
 
     const seenVersion = () => U.store.get(KEY, null);
-    const markSeen = () => { if (RELEASES[0].date && seenVersion() !== VERSION) U.store.set(KEY, VERSION); };
+    const markSeen = () => { const { date, version } = news(); if (date && seenVersion() !== version) U.store.set(KEY, version); };
 
     // a brand-new player starts on the released update, so there's nothing to catch them up on
     if (typeof window !== "undefined" && !window.SCHMOLL_RETURNING) markSeen();
@@ -134,12 +145,15 @@ const Changelog = (() => {
 
     let asked = false;
     async function offer() {
-        if (asked || !shouldPrompt(seenVersion(), RELEASES[0], window.SCHMOLL_RETURNING)) return;
+        if (asked || !shouldPrompt(seenVersion(), news(), window.SCHMOLL_RETURNING)) return;
         if (!calm()) { addEventListener("hashchange", offer, { once: true }); return; }
         asked = true;
-        const open = await U.ask({ title: "An Update While You Were Away", yes: "Open Changelog", no: "Close", foot: FULL });
+        const open = await U.ask({ title: "An Update While You Were Away", yes: "Open Changelog", no: "Close", foot: [news().name, news().version].filter(Boolean).join(" ") });
         markSeen();
-        if (open) Legal.open("changelog");
+        if (!open) return;
+        Legal.open("changelog");
+        const at = document.querySelector(".cl-news");
+        if (at) at.scrollIntoView();
     }
 
     const day = iso => {
@@ -151,7 +165,7 @@ const Changelog = (() => {
 
     function body() {
         markSeen();
-        return RELEASES.map(r => U.el("section", { class: "cl-release" },
+        return RELEASES.map(r => U.el("section", { class: "cl-release" + (r === news() ? " cl-news" : "") },
             U.el("h3", {}, U.el("span", { class: "cl-version", text: r.name || r.version })),
             r.name ? U.el("p", { class: "cl-number", text: r.version }) : null,
             r.date ? U.el("time", { class: "cl-date", datetime: r.date, text: "Released " + day(r.date) }) : U.el("p", { class: "cl-date", text: "No Release Date Yet" }),

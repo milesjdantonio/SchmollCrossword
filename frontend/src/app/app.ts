@@ -341,22 +341,40 @@ export function startApp() {
   Settings.on(key => { if (key === "textSize" || key === "effects") applyAccess(); });
   applyAccess();
 
-  // Show Frame Rate: how many frames the page really showed in the last half second
+  // Show Frame Rate: the frames drawn a second, over the last half second. It counts the frames the game asks for
+  // anyway; while the game rests it asks for a few of its own each time, so it never keeps a resting page awake.
   let fpsEl: HTMLElement | null = null;
-  // (what's drawn: the page's frames, or fewer when the moving art is held to a slower rate)
   function applyFps() {
       if (!Settings.get("showFps")) { fpsEl?.remove(); fpsEl = null; return; }
       if (fpsEl) return;
       const el = fpsEl = U.el("div", { class: "fps", "aria-hidden": "true", text: "– FPS" });
       document.body.append(el);
-      let from = performance.now(), n = 0;
-      const count = (now: number) => {
-          if (el !== fpsEl) return;
-          n++;
-          if (now - from >= 500) { el.textContent = `${Math.round(Math.min(n * 1000 / (now - from), 1000 / U.frames.step))} FPS`; from = now; n = 0; }
+      let words = "";
+      const show = (frames: number, ms: number) => {
+          // (a frame drawn counts, so moving art held to a slower rate shows that rate)
+          const text = `${Math.round(Math.min(frames * 1000 / ms, 1000 / U.frames.step))} FPS`;
+          if (text !== words) el.textContent = words = text;
+      };
+      const probe = () => {
+          let last = 0;
+          const gaps: number[] = [];
+          const count = (now: number) => {
+              if (el !== fpsEl) return;
+              if (last) gaps.push(now - last);
+              last = now;
+              // (the usual frame of the nine: with so few, one hitch would read as a crawl)
+              if (gaps.length < 9) requestAnimationFrame(count); else show(1, gaps.sort((x, y) => x - y)[4]!);
+          };
           requestAnimationFrame(count);
       };
-      requestAnimationFrame(count);
+      const read = () => {
+          if (el !== fpsEl) { clearInterval(timer); return; }
+          const { n, ms } = U.frames.tally();
+          if (document.hidden) return;
+          if (ms >= 200) show(n, ms); else probe();
+      };
+      U.frames.tally();
+      const timer = setInterval(read, 500);
   }
   Settings.on(key => { if (key === "showFps") applyFps(); });
   // (Auto can change the detail while Settings is open: the Performance card shows what's drawn now)

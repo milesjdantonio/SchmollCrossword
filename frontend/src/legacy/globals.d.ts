@@ -93,7 +93,7 @@ declare global {
     rectOf(node: Element): DOMRect;
     pageSize(): { w: number; h: number };
     scrolled: { x: number; y: number };
-    frames: { add(step: (now: number, gap: number) => boolean, fps: number, priority: number, name: string): () => void; screen<T extends Element>(el: T): T; readonly cover: Element | null; readonly step: number; readonly refresh: number; readonly lag: number };
+    frames: { add(step: (now: number, gap: number) => boolean, fps: number, priority: number, name: string): () => void; screen<T extends Element>(el: T): T; readonly cover: Element | null; readonly step: number; readonly refresh: number; readonly lag: number; tally(): { n: number; ms: number } };
     rng(seed: number): () => number;
     hash(text: string): number;
     esc(text: string): string;
@@ -137,6 +137,7 @@ declare global {
     info(world: string): { name: string; color: string } | null | undefined;
     list: string[];
     svg(world: string): string;
+    box(world: string, pad?: number): string;
     arena(world: string, key: string): HTMLElement;
     chaos(world: string, level: number, options?: { showcase?: boolean }): void;
   };

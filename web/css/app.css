@@ -883,7 +883,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
 .screened #app { content-visibility: hidden; }
 /* Settings > Performance: no blurred glass; the panels are solid instead, so what's on them stays easy to read */
 .no-glow *, .no-glow *::before, .no-glow *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-.fps { position: fixed; left: 8px; bottom: 8px; z-index: 2000; padding: 3px 8px; border-radius: 8px; background: rgba(0, 0, 0, .7); color: #fff; font: 800 .8rem/1.3 var(--font-body); font-variant-numeric: tabular-nums; pointer-events: none; }
+.fps { position: fixed; left: 8px; bottom: 8px; z-index: 2000; padding: 3px 8px; border-radius: 8px; background: rgba(0, 0, 0, .7); color: #fff; font: 800 .8rem/1.3 var(--font-body); font-variant-numeric: tabular-nums; pointer-events: none; min-width: 5.6em; text-align: center; contain: layout paint style; will-change: transform; }
 #performance-card .snd-label { display: block; margin: 14px 0 6px; }
 #performance-card .options.col { margin-top: 14px; }
 /* dialogs and cinematics catch clicks; :where() keeps this rule weak, so anything that says pointer-events: none
@@ -950,19 +950,19 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
     transform: none;
     transition: none;
 }
-.res-rays { inset: 7px; }
-.res-rays { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.res-shell { position: relative; }
+.res-shell > .res-rays { position: absolute; inset: 7px; overflow: hidden; pointer-events: none; }
 /* (drawn wedges, not a conic gradient: the first one a browser shows takes it a third of a second) */
 .res-rays svg {
     position: absolute;
-    top: -60%;
-    left: -60%;
-    width: 220%;
-    height: 220%;
+    top: calc(130px - var(--d, 1600px) / 2);
+    left: calc(50% - var(--d, 1600px) / 2);
+    width: var(--d, 1600px);
+    height: var(--d, 1600px);
     fill: color-mix(in srgb, var(--accent) 12%, transparent);
     animation: spin 40s linear infinite;
 }
-.res-card > :not(.res-rays) { position: relative; z-index: 1; }
+.res-card > * { position: relative; z-index: 1; }
 .res-kicker { color: var(--accent); font-weight: 900; letter-spacing: .16em; }
 .res-title { margin: 4px 0 10px; font: 700 calc(3.2rem * var(--head-scale)) var(--font-head); line-height: 1; animation: title-pop .7s cubic-bezier(.2, 1.6, .4, 1) .15s backwards; }
 @keyframes title-pop { from { opacity: 0; transform: scale(2.2) rotate(-8deg); } }

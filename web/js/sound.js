@@ -64,7 +64,7 @@ const Sound = (() => {
     // Making the audio context takes a tenth to half a second, which froze the first click. It's made while the page
     // is idle instead: it waits silently until the first press resumes it.
     const warm = () => {
-        const go = () => { if (Settings.get("sound")) init(); };
+        const go = () => { if (Settings.get("sound")) warmRec(); };           // (and the everyday sounds, so the first key is heard)
         if (typeof requestIdleCallback === "function") requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1500);
     };
     if (document.readyState === "complete") warm(); else addEventListener("load", warm, { once: true });
@@ -326,13 +326,26 @@ const Sound = (() => {
     // music("paper-loop", { loop, rate, then })  plays a music track from audio/music, fading out the one before.
     //                  then: a track that starts when this one ends (a boss's intro runs into its fight loop)
     const buffers = {}, loadingBuf = {};
+    // The quiet at the front of a recording (seconds): sample() starts after it, so the sound is heard when it's asked for
+    const starts = new WeakMap();
+    function leadIn(buf) {
+        const x = buf.getChannelData(0), end = Math.min(x.length, buf.sampleRate * 0.4);
+        let top = 0;
+        for (let i = 0; i < x.length; i++) { const a = Math.abs(x[i]); if (a > top) top = a; }
+        for (let i = 0; i < end; i++) if (Math.abs(x[i]) > top * 0.03) return Math.max(0, i / buf.sampleRate - 0.002);
+        return 0;
+    }
     function load(path) {
         if (buffers[path]) return Promise.resolve(buffers[path]);
         if (loadingBuf[path]) return loadingBuf[path];              // already on its way (preloaded): wait for that one
         if (!ctx) return Promise.resolve(null);
         loadingBuf[path] = fetch(path).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
             .then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)))
-            .then(buf => { buffers[path] = buf; return buf; })
+            .then(buf => {
+                buffers[path] = buf;
+                if (path.startsWith("audio/sfx/")) starts.set(buf, leadIn(buf));
+                return buf;
+            })
             .catch(() => { delete loadingBuf[path]; return null; });    // a failed download can be tried again later
         return loadingBuf[path];
     }
@@ -352,14 +365,23 @@ const Sound = (() => {
         if (!(v > 0)) return;                              // silent (Boss Fight Effects at 0): nothing to play, and a ramp to 0 would throw
         if (!Settings.get("sound") || !init() || !ready()) return;
         const path = `audio/sfx/${name}.mp3`, buf = buffers[path];
-        if (!buf) { load(path); return; }
+        if (!buf) {
+            // the first time: played as soon as it's here, unless its moment has passed
+            const asked = performance.now();
+            load(path).then(b => { const late = (performance.now() - asked) / 1000; if (b && (late < 0.15 || late < t)) start(b, v, rate, Math.max(0, t - late)); });
+            return;
+        }
+        start(buf, v, rate, t);
+    }
+    function start(buf, v, rate, t) {
         const src = ctx.createBufferSource(), gain = ctx.createGain();
         src.buffer = buf;
         src.playbackRate.value = rate;
         gain.gain.value = v;
         src.connect(gain).connect(fxBus);
-        src.start(ctx.currentTime + t);
-        keep(src, gain, ctx.currentTime + t);
+        const at = ctx.currentTime + t;
+        src.start(at, starts.get(buf) || 0);
+        keep(src, gain, at);
     }
     // A scene's soundtrack (audio/sfx/<name>.mp3), on the effects volume. It runs on the scene's clock: if the file
     // arrives late it starts partway in, and a skipped scene stops it.

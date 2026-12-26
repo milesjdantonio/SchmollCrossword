@@ -121,7 +121,7 @@ function stubs() {
       cellEl: () => document.querySelector("#board .cell"),
     }),
     FX: deep("FX"), TrailActs: deep("TrailActs"), BoardShows: deep("BoardShows", { mini: () => document.createElement("span"), pose: () => ({}) }),
-    Bosses: deep("Bosses", { info: () => ({ name: "Boss", color: "#884488", story: "s" }), inner: () => "<g></g>", svg: () => "<svg></svg>", list: [] }),
+    Bosses: deep("Bosses", { info: () => ({ name: "Boss", color: "#884488", story: "s" }), inner: () => "<g></g>", box: () => 'viewBox="0 0 240 240"', svg: () => "<svg></svg>", list: [] }),
     Campaign: deep("Campaign", { get coins() { return coins; }, spendCoins: (n: number) => { log("spend", [n]); if (coins < n) return false; coins -= n; return true; }, mascotLine: null, anySecret: () => false, unlockAll: () => false, beta: () => false }),
     Companions: deep("Companions", { talk: () => null }),
     Atlas: deep("Atlas"), Hero: deep("Hero", { QUEST_PARTS: [{ id: "hero-top-1", name: "A Hat", key: "top", index: 1 }, { id: "hero-item-2", name: "A Thing", key: "item", index: 2 }], svg: () => "<svg></svg>", fix: (x: unknown) => x }),

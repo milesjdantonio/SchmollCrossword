@@ -620,23 +620,24 @@ export function startBosses() {
     B.dunes = { name: "The Sandworm", color: "#c4621e", taunt: "I swallow sentences whole.", arena: ["#c98a3c", "#3a1c0a"], fx: "sand",
         art: u => {
             const bez = (t: number, a: number, b: number, c: number, d: number) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
+            const under = (y: number) => Math.min(y, 222);             // it ends inside the mound, never below the sand
             const P = [[112, 236], [60, 176], [186, 136], [122, 92]], N = 28, L = [], R = [], mids = [];
             for (let i = 0; i <= N; i++) {
                 const t = i / N, x = bez(t, P[0][0], P[1][0], P[2][0], P[3][0]), y = bez(t, P[0][1], P[1][1], P[2][1], P[3][1]);
                 const t2 = Math.min(1, t + 0.01), x2 = bez(t2, P[0][0], P[1][0], P[2][0], P[3][0]), y2 = bez(t2, P[0][1], P[1][1], P[2][1], P[3][1]);
                 const a = Math.atan2(y2 - y, x2 - x) || -Math.PI / 2, w = 46 - t * 12, nx = -Math.sin(a), ny = Math.cos(a);
-                L.push([x + nx * w, y + ny * w]); R.push([x - nx * w, y - ny * w]); mids.push([x, y, nx, ny, w]);
+                L.push([x + nx * w, under(y + ny * w)]); R.push([x - nx * w, under(y - ny * w)]); mids.push([x, y, nx, ny, w]);
             }
             const body = "M" + L.map(p => p.map(f1).join(" ")).join(" L") + " L" + R.reverse().map(p => p.map(f1).join(" ")).join(" L") + " Z";
             R.reverse();
-            const belly = "M" + mids.map(([x, y, nx, ny, w]) => `${f1(x - nx * w * 0.35)} ${f1(y - ny * w * 0.35)}`).join(" L") + " L" + [...mids].reverse().map(([x, y, nx, ny, w]) => `${f1(x - nx * w * 0.9)} ${f1(y - ny * w * 0.9)}`).join(" L") + " Z";
+            const belly = "M" + mids.map(([x, y, nx, ny, w]) => `${f1(x - nx * w * 0.35)} ${f1(under(y - ny * w * 0.35))}`).join(" L") + " L" + [...mids].reverse().map(([x, y, nx, ny, w]) => `${f1(x - nx * w * 0.9)} ${f1(under(y - ny * w * 0.9))}`).join(" L") + " Z";
             let rings = "", spines = "";
             for (let i = 2; i < N - 1; i += 2) {
                 const [x, y, nx, ny, w] = mids[i], [x2, y2] = mids[i + 1];
                 const bend = [(x2 - x) * 1.4, (y2 - y) * 1.4];
                 rings += `<path d="M${f1(L[i][0])} ${f1(L[i][1])} Q${f1(x + bend[0])} ${f1(y + bend[1])} ${f1(R[i][0])} ${f1(R[i][1])}" fill="none" stroke="#5a2c0e" stroke-width="3" stroke-linecap="round"/>`;
                 rings += `<path d="M${f1(L[i][0] * 0.9 + x * 0.1)} ${f1(L[i][1] * 0.9 + y * 0.1 - 3)} Q${f1(x + bend[0] * 0.7)} ${f1(y + bend[1] * 0.7 - 3)} ${f1(x)} ${f1(y - 3)}" fill="none" stroke="#ffe0a8" stroke-width="2" opacity=".45" stroke-linecap="round"/>`;
-                const [lx, ly] = L[i]; spines += `<path d="M${f1(lx - ny * 4)} ${f1(ly + nx * 4)} L${f1(lx + nx * 14)} ${f1(ly + ny * 14)} L${f1(lx + ny * 4)} ${f1(ly - nx * 4)} Z" fill="#f3e6cc" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
+                const [lx, ly] = L[i]; if (ly < 212) spines += `<path d="M${f1(lx - ny * 4)} ${f1(ly + nx * 4)} L${f1(lx + nx * 14)} ${f1(ly + ny * 14)} L${f1(lx + ny * 4)} ${f1(ly - nx * 4)} Z" fill="#f3e6cc" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
             }
             const cx = 122, cy = 70;
             const jaws = Array.from({ length: 5 }, (_, i) => {
@@ -786,7 +787,28 @@ export function startBosses() {
         const id = "bz" + (++counter) + "-", u = (name) => id + name;
         return info(world).art(u);
     }
-    const svg = (world: string, cls = "") => `<svg class="boss-art ${cls}" viewBox="0 0 240 240" aria-hidden="true">${inner(world)}</svg>`;
+    // How far each boss reaches with everything on it that moves: left, top, right, bottom, in its 240 x 240 square. Some
+    // reach outside it (a pencil, a tail), so svg() fits the whole boss inside, feet kept near the ground.
+    const REACH: Record<string, number[]> = {
+        paper: [3, -5, 280, 233], garden: [19, 4, 221, 235], squirrel: [-6, 1, 246, 241], candy: [9, -5, 228, 235], ocean: [12, 14, 229, 241],
+        snow: [11, 4, 230, 237], rain: [16, 4, 246, 240], sky: [29, 14, 245, 233], desert: [14, 18, 242, 230], carnival: [19, 0, 236, 233],
+        arcade: [-9, 7, 231, 230], library: [13, 11, 235, 236], robot: [7, -6, 227, 237], volcano: [8, -4, 232, 240], space: [9, -15, 238, 231],
+        rift: [5, 12, 235, 224], hollow: [16, -1, 239, 235], atlantis: [-4, 3, 235, 236], dunes: [2, 5, 238, 236], cave: [2, -9, 238, 239],
+        overdrive: [-2, -5, 244, 240]
+    };
+    const reach = (world: string) => REACH[world] || [0, 0, 240, 240];
+    function fitted(world: string) {
+        const [l, t, r, b] = reach(world), s = Math.min(1, 236 / (r - l), 236 / (b - t));
+        const place = (from: number, to: number, still: number) => Math.max(2 - from * s, Math.min(238 - to * s, still * (1 - s)));
+        const x = place(l, r, 120), y = place(t, b, 235);
+        return `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${s.toFixed(4)})">${inner(world)}</g>`;
+    }
+    const svg = (world: string, cls = "") => `<svg class="boss-art ${cls}" viewBox="0 0 240 240" aria-hidden="true">${fitted(world)}</svg>`;
+    // the smallest square round a whole boss, in inner()'s own coordinates, for a picture drawn along with it
+    function box(world: string, pad = 4) {
+        const [l, t, r, b] = reach(world), side = Math.max(r - l, b - t) + pad * 2;
+        return `viewBox="${(l + r - side) / 2} ${b + pad - side} ${side} ${side}"`;
+    }
 
     // particles: each world's kind of "weather" in the arena
     function spawn(kind: string, w: number, h: number, initial: boolean) {
@@ -1130,5 +1152,5 @@ export function startBosses() {
         await c.wait(350);
     }
 
-    return { info, svg, inner, arena, chaos, enrage, intro, phase, ko, list: Object.keys(B) };
+    return { info, svg, inner, box, arena, chaos, enrage, intro, phase, ko, list: Object.keys(B) };
 }

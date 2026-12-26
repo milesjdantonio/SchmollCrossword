@@ -164,7 +164,7 @@
 .bn-lair .bn-1 { background: radial-gradient(44% 100% at 80% 60%, color-mix(in srgb, var(--c) 80%, transparent), transparent 70%); animation: bn-twinkle 3.2s ease-in-out infinite; }
 .bn-lair .bn-2 { inset: 0 0 -42px; background: radial-gradient(circle, var(--c) 1.6px, transparent 3px) 7px 9px / 49px 42px, radial-gradient(circle, rgba(255, 255, 255, .7) 1px, transparent 2px) 30px 29px / 49px 42px; opacity: .7; animation: bn-up42 5s linear infinite; }
 @keyframes bn-up42 { to { transform: translateY(-42px); } }
-.bn-boss { position: absolute; right: 2%; top: -6%; bottom: -14%; aspect-ratio: 220 / 170; animation: pi-bob 3s ease-in-out infinite; }
+.bn-boss { position: absolute; right: 2%; top: 2%; bottom: 2%; aspect-ratio: 1; animation: pi-bob 3s ease-in-out infinite; }
 .bn-boss svg { display: block; width: 100%; height: 100%; }
 
 /* stillness: only what's live, pressed, under the pointer, in use or just won moves. The rest has no animations at
@@ -217,7 +217,7 @@
 .lb-who > .bn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 5, 18, .5), rgba(8, 5, 18, .28) 60%, transparent); }
 .lb-who.has-banner .lb-name { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .85); }
 .lb-who .lb-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lb-who .bn-lair .bn-boss { right: -6%; opacity: .75; }
+.lb-who .bn-lair .bn-boss { right: 1%; opacity: .75; }
 .lb-initial { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 28%; background: color-mix(in srgb, var(--accent) 22%, var(--surface-solid)); color: var(--ink); font: 900 .95rem var(--font-body); }
 
 /* ---------- letter treatments (on the board, and "Ab" in the Collection) ----------

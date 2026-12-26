@@ -28,6 +28,7 @@ const U = {
 };
 const Bosses = {
   info: (world: string) => ({ arena: [world + "-a", world + "-b"], color: world + "-c" }),
+  box: () => 'viewBox="0 0 240 240"',
   inner: (world: string) => `<g id="${world}"/>`,
   svg: (world: string) => `<svg viewBox="0 0 240 240" data-world="${world}"><path class="bz-sway"/><path class="bz-sway"/></svg>`,
 };

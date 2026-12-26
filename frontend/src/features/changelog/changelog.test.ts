@@ -9,6 +9,7 @@ const util = readFileSync(resolve(web, "util.js"), "utf8");
 const el = new Function(util.slice(util.indexOf("function el(tag"), util.indexOf("const SVG_NS")) + "return el;")();
 const source = readFileSync(resolve(web, "changelog.js"), "utf8");
 
+let small: Release[] = [];
 let saved: Record<string, unknown> = {};
 let asks: unknown[] = [];
 let answer = true;
@@ -38,6 +39,7 @@ async function both(): Promise<[string, Api, () => void][]> {
   loadOld();
   // the shipped update has a date; these tests are about an update that isn't released yet
   const unreleased: Release = { version: "0.8", date: null, changes: [] };
+  small = made.changelog.RELEASES.filter(r => r.small);
   old!.RELEASES[0] = unreleased;
   made.changelog.RELEASES[0] = unreleased;
   saved = {};
@@ -102,9 +104,25 @@ describe("the changelog", () => {
       api.RELEASES[0] = out;
       await api.offer();
       await api.offer();
-      expect(asks, name).toEqual([{ title: "An Update While You Were Away", yes: "Open Changelog", no: "Close", foot: "Performance & Ability Rework v0.9.0" }]);
+      expect(asks, name).toEqual([{ title: "An Update While You Were Away", yes: "Open Changelog", no: "Close", foot: "v0.9.0" }]);
       expect(opened, name).toEqual(["changelog"]);
       expect(saved, name).toEqual({ release: "v0.9.0" });
+    }
+  });
+
+  it("tells nobody about a small update, and opens the note at the last big one", async () => {
+    for (const [name, api] of await both()) {
+      expect(small.length, name).toBeGreaterThan(0);
+      api.RELEASES[0] = out;
+      api.RELEASES.unshift({ name: "Bug Fix", version: "v0.9.9", date: "2027-02-01", small: true, changes: ["Three"] });
+      saved = { release: "v0.9.0" }; asks = [];
+      await api.offer();
+      expect(asks, name).toEqual([]);                       // they've heard about v0.9.0
+      saved = {};
+      await api.offer();
+      expect(asks, name).toEqual([expect.objectContaining({ foot: "v0.9.0" })]);
+      expect(saved, name).toEqual({ release: "v0.9.0" });
+      expect(api.body().map(s => s.classList.contains("cl-news")).slice(0, 3), name).toEqual([false, true, false]);
     }
   });
 

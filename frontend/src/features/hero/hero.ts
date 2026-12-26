@@ -359,7 +359,8 @@ export const hero = (() => {
         return l;
     }
     // names: letters, spaces, ' and -, 12 at most (shown with textContent everywhere; this is just to keep it tidy)
-    const cleanName = (n: unknown) => String(n || "").replace(/[^A-Za-zÀ-ɏ '\-]/g, "").replace(/\s+/g, " ").trim().slice(0, 12);
+    const NAME_MAX = 24;
+    const cleanName = (n: unknown) => String(n || "").replace(/[^A-Za-zÀ-ɏ '\-]/g, "").replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
 
     // colour helpers: lighter and darker shades of a colour
     function shade(c: string, k: number) {
@@ -881,7 +882,7 @@ export const hero = (() => {
             const left = L.top.size + L.outfit.size + L.item.size + L.body.size - hiddenSecrets * 4;
             const swatches = (label: string, key: ColourKey, list: string[]) => U.el("div", { class: "hm-row" }, U.el("small", { text: label }),
                 U.el("div", { class: "hm-swatches" }, ...list.map((c: string) => U.el("button", { type: "button", class: "hm-swatch" + (cur[key] === c ? " on" : ""), style: { background: c }, "aria-label": `${label} ${c}`, onclick: () => set(key, c) }))));
-            const nameIn = U.el("input", { type: "text", class: "hm-input", maxlength: "12", value: cur.name, "aria-label": "Name", autocomplete: "off", spellcheck: "false" }) as HTMLInputElement;
+            const nameIn = U.el("input", { type: "text", class: "hm-input", maxlength: String(NAME_MAX), value: cur.name, "aria-label": "Name", autocomplete: "off", spellcheck: "false" }) as HTMLInputElement;
             nameIn.addEventListener("input", () => { cur = fix({ ...cur, name: nameIn.value }); nameShow.textContent = cur.name; });
             nameIn.addEventListener("keydown", e => e.stopPropagation());
             function drawRows() {

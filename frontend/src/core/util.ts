@@ -501,6 +501,9 @@ const U = (() => {
     let refresh = SIXTY;                       // ms between the screen's frames, as measured (60 a second at the least)
     let level = 0, lag = 0, slowUntil = 0, patience = 3000, seenAt = 0, span = 0;
     const gaps = [];
+    // Show Frame Rate: the unbroken frames since it last asked (a gap after a rest isn't a slow frame)
+    const shown = { n: 0, ms: 0 };
+    const tally = () => { const { n, ms } = shown; shown.n = shown.ms = 0; return { n, ms }; };
     const LEVELS = [0, SIXTY, 1000 / 30];
     // (at 60, a 90 or 100 Hz screen keeps its own rate: every second frame would be 45)
     const fullStep = () => refresh * Math.max(1, Math.ceil(detail.fps === TOP ? 1000 / TOP * 0.7 / refresh : SIXTY / refresh - 0.55));
@@ -509,11 +512,12 @@ const U = (() => {
     let alone = false;
     const frameStep = () => Math.max(fullStep(), alone && level === 1 ? 0 : LEVELS[level]);
     // Told about each frame in an unbroken run of them (chained: the one before was asked for too)
-    function sawFrame(now, chained = true) {
+    function sawFrame(now, chained = true, whole = false) {
         const gap = now - seenAt;
         if (gap <= 0) return;                  // another loop in the same frame
         seenAt = now;
         if (level && now > slowUntil) { level--; lag = 0; }        // time to try again
+        if (chained && (whole || gap <= 400)) { shown.n++; shown.ms += gap; }
         if (!chained || gap > 400) return;
         gaps.push(gap);
         if (gaps.length >= 24) { gaps.sort((a, b) => a - b); refresh = Math.max(1000 / 250, Math.min(SIXTY, gaps[4])); gaps.length = 0; }
@@ -610,7 +614,7 @@ const U = (() => {
         };
         function tick(now) {
             raf = 0;
-            sawFrame(now, chained);
+            sawFrame(now, chained, true);
             if (cover) lookBehind();
             due.length = 0;
             for (const task of ordered) if (tasks.has(task.id) && now + Math.min(6, stepOf(task) * 0.3, refresh * 0.6) >= task.next) due.push(task);
@@ -658,7 +662,7 @@ const U = (() => {
                 if (!tasks.size && nap) { clearTimeout(nap); nap = null; }
             };
         }
-        return { add, screen, get cover() { return cover; }, get size() { return tasks.size; }, get step() { return frameStep(); }, get refresh() { return refresh; }, get lag() { return level ? 1 : lag; } };
+        return { add, screen, tally, get cover() { return cover; }, get size() { return tasks.size; }, get step() { return frameStep(); }, get refresh() { return refresh; }, get lag() { return level ? 1 : lag; } };
     })();
 
     return { pacer, frames, TOP, chance, beat, ease60, inFrames, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, dpr, light, startDetail, readDetail, get detail() { return detail; }, get autoLevel() { return settled.level; }, wait, restart, fmtTime, esc, touch, keyed, rushing, breathe, view, debounce, center, steady, rectOf, scrolled, pageSize, ask, pin, zoom, dialog,

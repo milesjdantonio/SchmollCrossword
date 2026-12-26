@@ -25,7 +25,7 @@
    The stage keeps one shape, against the right edge, however wide the banner is: a longer banner has clear room on the
    left for a name, and every distance in it stays true. */
 .bn-lair.bl .bl-stage { left: auto; height: 100%; aspect-ratio: 2.7; max-width: 100%; }
-.bn-lair.bl .bn-boss { position: absolute; right: 1%; top: -8%; bottom: -12%; aspect-ratio: 220 / 200; z-index: 2; transform-origin: 50% 85%; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35)); }
+.bn-lair.bl .bn-boss { position: absolute; right: 1%; top: 2%; bottom: 2%; aspect-ratio: 1; z-index: 2; transform-origin: 50% 85%; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35)); }
 .bn-lair.bl:not(.bl-plain):not(.bl-secret) .bn-boss { animation: none; }
 .bn-lair .bl-word { position: absolute; left: 28%; top: var(--y, 55%); display: flex; gap: 3px; height: 36%; translate: -50% -50%; }
 .bn-lair .bl-sq { position: relative; display: block; height: 100%; aspect-ratio: 1; }
@@ -415,7 +415,7 @@
 /* ---------- where banners are small, only the boss itself moves ---------- */
 .me-banner .bn-lair.bl .bn-boss { right: 3%; top: 4%; bottom: 3%; }
 .look-card .bn-lair.bl .bn-boss { opacity: .95; }
-.lb-who .bn-lair.bl .bn-boss { right: -6%; opacity: .8; }
+.lb-who .bn-lair.bl .bn-boss { right: 1%; opacity: .8; }
 :is(.me-banner, .lb-who) .bn-lair :is(.bl-word, .bl-ammo, .bl-puff, .bl-flash, .bl-ult) { display: none; }
 :is(.me-banner, .lb-who) .bn-lair :is(.bl-flight, .bl-stage) { animation: none; }
 

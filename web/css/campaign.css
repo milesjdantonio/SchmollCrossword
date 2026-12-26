@@ -911,7 +911,7 @@ html[data-motion="still"] .ws-gate svg, html[data-motion="still"] .ws-gate svg *
 .at-road button:hover:not(:disabled) { background: #fff; translate: 3px 0; }
 .at-road button:focus-visible, .at-leaf:focus-visible, .at-turn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .at-node { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 700 1.1rem var(--font-head, var(--font-body)); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .16); }
-.at-node.face { overflow: hidden; background: radial-gradient(circle at 50% 30%, #4a2438, #1c0a16); }
+.at-node.face { background: radial-gradient(circle at 50% 30%, #4a2438, #1c0a16); }
 .at-node.face svg { width: 100%; height: 100%; }
 .at-node.face svg * { animation: none !important; }      /* (a face this small moves by less than a pixel) */
 .at-what { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
@@ -2461,7 +2461,6 @@ html.motion-off .mode-pick, html[data-motion="still"] .mode-pick { transition: n
 .ws-save { position: absolute; right: -8px; top: -8px; z-index: 6; display: grid; place-items: center; min-width: 34px; height: 34px; padding: 0 6px; border-radius: 17px 17px 17px 4px; background: linear-gradient(180deg, #ffd45e, #f59a14); border: 2.5px solid #5a3406; color: #4a2a04; box-shadow: 0 3px 8px rgba(0, 0, 0, .35); font: 900 .9rem/1 var(--font-body, system-ui); animation: ws-save-bob 1.6s ease-in-out infinite alternate; }
 @keyframes ws-save-bob { to { transform: translateY(-3px); } }
 .ws-stop.boss .ws-disc { overflow: visible; }
-.ws-stop.boss .ws-boss-art { overflow: hidden; border-radius: 50%; }
 .ws-tag small.ws-saved { color: #a35d00; font-weight: 800; }
 .ws-play.resume { background: linear-gradient(180deg, #ffd45e, #f59a14); color: #4a2a04; box-shadow: 0 4px 0 #a35d00, 0 8px 18px rgba(245, 154, 20, .45); }
 .cm-resume { display: flex; align-items: center; gap: 10px; width: max-content; max-width: 100%; margin-top: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; border: 2px solid #f59a14; background: linear-gradient(180deg, rgba(255, 244, 214, .96), rgba(255, 226, 160, .96)); color: #4a2a04; text-align: left; cursor: pointer; pointer-events: auto; box-shadow: 0 4px 14px rgba(245, 154, 20, .35); transition: transform .2s; }
