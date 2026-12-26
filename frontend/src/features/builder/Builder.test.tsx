@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { maker, useBuilder } from "./Builder";
 import { blank, problem, readDraft, slots, toggle, typedLetter } from "./model";
 
-const saved = new Map<string, unknown>();
+const saved = new Map<string, unknown>([["age", { ok: true }]]);          // (the age question is answered)
 vi.stubGlobal("U", {
   store: { get: (k: string, d: unknown) => saved.get(k) ?? d, set: (k: string, v: unknown) => saved.set(k, structuredClone(v)) },
   motion: () => "still",

@@ -39,6 +39,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -57,8 +58,8 @@ import jakarta.servlet.http.HttpServletRequest;
  *                             icon, banner }
  *   POST /api/leaderboard/name  { player, name }: a new name, put on every score this player has up
  *   POST /api/leaderboard/look  { player, date, icon, banner }: a player changed how they look on that day's board
- *   GET  /api/leaderboard?date=2026-10-09&player=...   -> the top 50, how many played, and your own place
- *   GET  /api/leaderboard/week?date=...&player=...     -> the same for the week so far (it starts on Sunday)
+ *   GET  /api/leaderboard?date=2026-10-09              -> the top 50, how many played, and (X-Player header) your own place
+ *   GET  /api/leaderboard/week?date=...                -> the same for the week so far (it starts on Sunday)
  *   POST /api/admin/leaderboard/hide { date, name }     -> moderation (X-Admin-Key): takes a name off a day's board
  *                                                          (date "w-2026-11-29" for a week's Puzzle of the Week)
  *
@@ -75,7 +76,7 @@ import jakarta.servlet.http.HttpServletRequest;
  * The Puzzle of the Week has its own board for each week (Sunday to Saturday), saved as w-<sunday>.tsv:
  *   POST /api/weekly/start  { date: the week's Sunday }  -> { ticket }
  *   POST /api/weekly/board  the same fields as a daily's post, with date the week's Sunday
- *   GET  /api/weekly/board?date=...&player=...           -> the week's top 50 and your own place
+ *   GET  /api/weekly/board?date=...                      -> the week's top 50 and your own place
  * Its points are 10 a white square, the time bonus (its bands are longer for the bigger grid) and the same
  * penalties; the rest of the rules (tickets, names, one entry a player) are the dailies'.
  *
@@ -164,16 +165,19 @@ public class LeaderboardController {
     }
 
     @GetMapping(value = "/api/leaderboard", produces = MediaType.APPLICATION_JSON_VALUE)
-    public Board board(@RequestParam(required = false) String date, @RequestParam(required = false) String player) throws IOException {
+    public Board board(@RequestParam(required = false) String date, @RequestHeader(value = "X-Player", required = false) String player) throws IOException {
         LocalDate day = PuzzleController.dailyDate(date, LocalDate.now());
-        String id = player != null && PLAYER.matcher(player).matches() ? player : null;
-        return standings(day.toString(), id);
+        return standings(day.toString(), known(player));
     }
 
     @GetMapping(value = "/api/leaderboard/week", produces = MediaType.APPLICATION_JSON_VALUE)
-    public Board week(@RequestParam(required = false) String date, @RequestParam(required = false) String player) throws IOException {
+    public Board week(@RequestParam(required = false) String date, @RequestHeader(value = "X-Player", required = false) String player) throws IOException {
         LocalDate day = PuzzleController.dailyDate(date, LocalDate.now());
-        return weekStandings(day, player != null && PLAYER.matcher(player).matches() ? player : null);
+        return weekStandings(day, known(player));
+    }
+    // The player id comes in a header, never in the address, which logs keep
+    private static String known(String player) {
+        return player != null && PLAYER.matcher(player).matches() ? player : null;
     }
 
     // "Remove My Name" (the privacy review, 2026-10-11): every line this player posted, on every day, is deleted.
@@ -509,9 +513,9 @@ public class LeaderboardController {
     }
 
     @GetMapping(value = "/api/weekly/board", produces = MediaType.APPLICATION_JSON_VALUE)
-    public Board weeklyBoard(@RequestParam(required = false) String date, @RequestParam(required = false) String player) throws IOException {
+    public Board weeklyBoard(@RequestParam(required = false) String date, @RequestHeader(value = "X-Player", required = false) String player) throws IOException {
         LocalDate sunday = WeeklyController.sundayOf(PuzzleController.dailyDate(date, LocalDate.now()));
-        return weekBoard(sunday, player != null && PLAYER.matcher(player).matches() ? player : null);
+        return weekBoard(sunday, known(player));
     }
     synchronized Board weekBoard(LocalDate sunday, String player) throws IOException {
         Board b = standings(WEEK_FILE + sunday, player);

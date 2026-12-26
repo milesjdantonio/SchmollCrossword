@@ -14,6 +14,7 @@ import type {
   ArchiveRecord, Entry, GameState, Hit, Puzzle, SavedGame, ScoreEntry, SavedState, Square, WeeklyRecord, WinInfo,
   CampaignWin, QuestRow, Result,
 } from "./types";
+import { age } from "../core/age";
 
 /** Starts the puzzle screen. Called where web/js/game.js used to run (scripts/page.mjs SLOTS). */
 export function startPuzzleScreen() {
@@ -1093,6 +1094,12 @@ export function startPuzzleScreen() {
   // ---------------------------------------------------------------------------------------------
   // The results screen
   // ---------------------------------------------------------------------------------------------
+  // a name set before the game asked anyone's age: the score is posted once that's answered
+  function withAge(box: HTMLElement, post: () => void) {
+      if (!Leaderboard.hasName() || age.ok()) { post(); return; }
+      box.append(U.el("p", { class: "lb-line", text: "Confirm your age to post this score." }),
+          U.el("button", { type: "button", class: "btn small", text: "Continue", onclick: async () => { if (await age.ask()) { box.innerHTML = ""; post(); } } }));
+  }
   function streakBadge(streaks: { current: number; best: number }) {
       const n = streaks.current, level = n === 0 ? 0 : n < 3 ? 1 : n < 7 ? 2 : 3;
       return U.el("div", { class: "streak-badge", "data-level": level, html:
@@ -1149,12 +1156,12 @@ export function startPuzzleScreen() {
       if ((p.mode === "daily" || info.daily) && info.counted && typeof Leaderboard !== "undefined") {
           const box = U.el("div", { class: "res-leader" });               // the World Leaderboard: post this daily
           card.appendChild(box);
-          Leaderboard.after({ key: info.scoreKey, ...scores()[info.scoreKey!] }, box);
+          withAge(box, () => Leaderboard.after({ key: info.scoreKey, ...scores()[info.scoreKey!] }, box));
       }
       if (info.week && info.counted && typeof Leaderboard !== "undefined") {
           const box = U.el("div", { class: "res-leader" });
           card.appendChild(box);
-          Leaderboard.afterWeek(info.week, weeklyRecords()[info.week], box);
+          withAge(box, () => Leaderboard.afterWeek(info.week!, weeklyRecords()[info.week!], box));
       }
       if (p.mode === "daily" || info.daily) {
           const s = calculateStreaks(scores());

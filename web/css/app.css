@@ -1621,3 +1621,8 @@ html.afk body { cursor: pointer; }
 @keyframes bk-in { from { opacity: 0; translate: -50% -14px; } }
 @keyframes bk-pulse { to { transform: scale(1.5); opacity: .5; } }
 @media (prefers-reduced-motion: reduce) { .bk-wait, .bk-dot { animation: none; } .bk-bar i { transition: none; } }
+
+/* the age question (core/age.ts) */
+.age-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+.age-row select { min-height: 46px; padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); font: 700 1rem var(--font-body); }
+.age-problem { min-height: 1.4em; margin: 6px 0; color: var(--wrong); font-weight: 700; font-size: .9rem; }

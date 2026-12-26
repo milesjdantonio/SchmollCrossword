@@ -1,5 +1,6 @@
 // The Contact page in Help & Legal: a form that needs no account or email, and every other way to get in touch.
 import { type FormEvent, useState } from "react";
+import { age } from "../../core/age";
 
 const REPO = "https://github.com/milesjdantonio/SchmollCrossword";
 const MAX = 2000;
@@ -18,6 +19,7 @@ export function Contact() {
     e.preventDefault();
     if (state) return;
     if (!message.trim()) { setProblem("Please write a message first."); return; }
+    if (email.trim() && !(await age.ask())) { setEmail(""); return; }        // (without an address it can still be sent)
     setState("sending");
     setProblem("");
     try {

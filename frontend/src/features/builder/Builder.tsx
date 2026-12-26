@@ -4,6 +4,7 @@
 import { type CSSProperties, type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { create } from "zustand";
+import { age } from "../../core/age";
 import { screen } from "../../legacy/screen";
 import { BLACK, blank, type Draft, EMPTY, get, isOpen, problem, put, readDraft, type Slot, slots, SIZES, toggle, typedLetter } from "./model";
 
@@ -82,6 +83,7 @@ async function createLink() {
   const { draft } = useBuilder.getState();
   const list = slots(draft);
   if (problem(draft, list)) return;
+  if (!(await age.ask())) return;                // (anyone with the link can read what's in it)
   useBuilder.setState({ busy: true, notice: { text: "Making Your Link…" } });
   try {
     const clues = (across: boolean) => list.filter(s => s.across === across).map(s => String(draft.clues[s.key]).trim());

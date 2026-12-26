@@ -14,10 +14,15 @@
 const Leaderboard = (() => {
     // words of letters (' or - inside one, a full stop after), single spaces between, 16 characters at most
     const NAME_MAX = 16, NAME = /^\p{L}(?:\p{L}|['-](?=\p{L}))*\.?(?: \p{L}(?:\p{L}|['-](?=\p{L}))*\.?)*$/u;
-    // a random id for this browser, made once; it ties your dailies together and is never shown
+    // a random id for this browser, made the first time you set a name or add a friend; it ties your dailies together, is
+    // never shown and never goes in an address. knownId: the one there is, or null.
+    const knownId = () => {
+        const id = U.store.get("player", null);
+        return id && /^[a-zA-Z0-9-]{16,64}$/.test(id) ? id : null;
+    };
     function playerId() {
-        let id = U.store.get("player", null);
-        if (!id || !/^[a-zA-Z0-9-]{16,64}$/.test(id)) {
+        let id = knownId();
+        if (!id) {
             id = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
             U.store.set("player", id);
         }
@@ -110,6 +115,7 @@ const Leaderboard = (() => {
     // Remove My Name (the privacy notice): the server deletes everything this browser posted, on every day, and the
     // name is forgotten here too, so nothing is posted again until a new name is picked
     async function forget() {
+        if (!knownId()) { U.store.set("leaderboard", {}); return 0; }
         const r = await fetch("/api/leaderboard/forget", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ player: playerId() }) });
         if (!r.ok) throw new Error(r.status === 429 ? "Too many requests. Try again later." : "Couldn't reach the leaderboard. Try again later.");
         U.store.set("leaderboard", {});
@@ -185,7 +191,7 @@ const Leaderboard = (() => {
         if (friends) await Friends.sync();                           // (removals both ways, before the board is asked for)
         const r = friends ? await fetch("/api/friends/board", { method: "POST", headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ player: playerId(), date: dateOf(todayKey()), codes: Friends.codes(), span }) })
-            : await fetch(`${path}?date=${dateOf(todayKey())}&player=${encodeURIComponent(playerId())}`);
+            : await fetch(`${path}?date=${dateOf(todayKey())}`, knownId() ? { headers: { "X-Player": knownId() } } : undefined);
         if (!r.ok) throw new Error("offline");
         return r.json();
     }

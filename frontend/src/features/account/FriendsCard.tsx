@@ -1,6 +1,7 @@
 // The account page's Friends card, and the /?friend=CODE invite link. Looks come from web/css/account.css.
 import { type FormEvent, useLayoutEffect, useRef, useState } from "react";
 import { create } from "zustand";
+import { age } from "../../core/age";
 import { screen } from "../../legacy/screen";
 import { leaderboardPage } from "../leaderboard/LeaderboardPage";
 import { add, codes, favourites, type Friend, list, look, newCode, pretty, removeFriend, save, sync, toggleFavourite } from "./friends";
@@ -28,7 +29,7 @@ async function draw(): Promise<void> {
   const now = ++turn;
   useFriends.setState({ friends: list(), problem: "" });
   render(<FriendsCard />);
-  if (!Leaderboard.hasName() && !list().length) return;
+  if (!age.ok() || (!Leaderboard.hasName() && !list().length)) return;
   try {
     const said = await look(codes());
     if (now !== turn) return;
@@ -63,8 +64,9 @@ export function startFriends(): void {
     query.delete("friend");
     history.replaceState(null, "", location.pathname + (String(query) ? "?" + query : "") + "#account");
     dispatchEvent(new HashChangeEvent("hashchange"));
-    add(invited)
+    age.ask().then(old => (old ? add(invited) : null))
       .then(name => {
+        if (name === null) return;
         FX.toast({ icon: "✓", kicker: "FRIENDS", title: name ? `${name} Added` : "Friend Added", ms: 2800 });
       }, (err: Error) => {
         useFriends.setState({ note: { text: err.message, bad: true } });
@@ -121,7 +123,7 @@ function Yours({ code }: { code: string }) {
   const [shared, setShared] = useState<"no" | "copied" | "manual">("no");
   const box = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => { if (shared === "manual") box.current?.select(); }, [shared]);
-  if (!Leaderboard.hasName()) return <p className="fr-small">Save a name above to get your friend code.</p>;
+  if (!Leaderboard.hasName() || !age.ok()) return <p className="fr-small">Save a name above to get your friend code.</p>;
 
   const share = async () => {
     Sound.play("select");
@@ -166,6 +168,7 @@ function AddForm() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!draft.trim()) { input.current?.focus(); return; }
+    if (!(await age.ask())) return;
     setBusy(true);
     useFriends.setState({ note: { text: "Adding…" } });
     try {

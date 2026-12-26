@@ -2,6 +2,7 @@
 // whether it's switched on (/api/signin); Supabase's library is loaded only when needed; the session is kept under
 // "schmoll.auth", so Erase All Data removes it. See SUPABASE.md.
 import { create } from "zustand";
+import { age } from "../../core/age";
 
 const KEY = "schmoll.auth";
 const VERIFIER = KEY + "-code-verifier";
@@ -105,6 +106,7 @@ function connect(): Promise<Client | null> {
     });
     const { data } = await client.auth.getSession();
     useAuth.setState({ user: data.session ? data.session.user : null });
+    if (data.session && age.known() === false) await removeAccount();
     return client;
   })().catch(err => { starting = null; throw err; });
   return starting;
@@ -141,7 +143,19 @@ export async function signOut(): Promise<void> {
 export async function deleteAccount(): Promise<void> {
   if (!client || useAuth.getState().busy) return;
   const sure = await U.ask({ title: "Delete Account?", text: "Your account, your leaderboard name and scores, and your friends list are removed. Progress saved in this browser stays. This can't be undone.", yes: "Delete", no: "Cancel" });
-  if (!sure) return;
+  if (sure) await removeAccount();
+}
+
+/** Someone too young for an account or a leaderboard name (core/age.ts): both are removed, their progress here stays. */
+export async function removeForAge(): Promise<void> {
+  if (useAuth.getState().user && client) { await removeAccount(); return; }
+  if (!Leaderboard.hasName()) return;
+  try { await Leaderboard.eraseAll(); } catch { return; }                  // (asked for again on the next visit)
+  document.dispatchEvent(new CustomEvent("schmoll:name"));
+}
+
+async function removeAccount(): Promise<void> {
+  if (!client) return;
   useAuth.setState({ busy: true, problem: "" });
   const { error } = await client.rpc("delete_my_account"); // supabase/schema.sql
   useAuth.setState({ busy: false });

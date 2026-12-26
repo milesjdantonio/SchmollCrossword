@@ -4,10 +4,10 @@ import { account, startAccount } from "./Account";
 import { add, list, pretty, tidy } from "./friends";
 import { startFriends } from "./FriendsCard";
 
-const saved = new Map<string, unknown>();
+const saved = new Map<string, unknown>([["age", { ok: true }]]);          // (the age question is answered)
 let name = "";
 vi.stubGlobal("U", {
-  store: { get: (k: string, d: unknown) => saved.get(k) ?? d, set: (k: string, v: unknown) => saved.set(k, v) },
+  store: { get: (k: string, d: unknown) => saved.get(k) ?? d, set: (k: string, v: unknown) => saved.set(k, v), remove: (k: string) => saved.delete(k) },
   view: () => "account",
   touch: () => false,
   ask: async () => true,

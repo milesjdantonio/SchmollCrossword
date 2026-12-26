@@ -1,8 +1,9 @@
 // The account page (#account): your name, your look, and optional sign-in. Looks come from web/css/account.css.
 import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { create } from "zustand";
+import { age } from "../../core/age";
 import { screen } from "../../legacy/screen";
-import { check, comeBack, deleteAccount, drawButton, nameOf, signIn, signOut, suggestName, useAuth, wakeSession } from "./auth";
+import { check, comeBack, deleteAccount, removeForAge, drawButton, nameOf, signIn, signOut, suggestName, useAuth, wakeSession } from "./auth";
 import { friends } from "./FriendsCard";
 import { welcome } from "./SignedIn";
 
@@ -37,13 +38,40 @@ export function startAccount(): void {
     redraw();
     drawButton();
   });
+  // an answer to the age question (core/age.ts): too young for a name or an account, so what there was is deleted
+  document.addEventListener("schmoll:age", () => {
+    if (age.known() === false) void removeForAge();
+    redraw();
+    if (U.view() === "account") void friends.draw();
+  });
   // coming back with the Back button shows the page as it was left: the button works again
   addEventListener("pageshow", e => { if (e.persisted && useAuth.getState().busy) useAuth.setState({ busy: false }); });
   addEventListener("load", async () => {
+    dropUnusedId();
     drawButton();
+    if (age.known() === false) void removeForAge();       // (what couldn't be removed last time)
     if (await comeBack(() => void show(), user => void welcome(nameOf(user), user.email))) return;
     wakeSession();
   });
+}
+
+// A leaderboard id made for someone who never set a name, posted or added a friend (older versions made one for every
+// visitor) is dropped
+function dropUnusedId(): void {
+  const board = U.store.get<{ name?: string; first?: string; posted?: object; postedWeek?: string }>("leaderboard", {});
+  const used = board.name || board.first || board.postedWeek || Object.keys(board.posted ?? {}).length
+    || U.store.get<unknown[]>("friends", []).length || U.store.get<unknown[]>("friendRemovals", []).length;
+  if (!used) U.store.remove("player");
+}
+
+/** Shown to someone who joined before the game asked anyone's age. */
+function AgeLine() {
+  if (age.known() !== null) return null;
+  return (
+    <p className="account-line">
+      <button type="button" className="btn small" onClick={() => void age.ask()}>Confirm Your Age</button> to keep posting scores.
+    </p>
+  );
 }
 
 // Google's own mark, in its colours (their sign-in buttons must use it unchanged)
@@ -75,6 +103,7 @@ function AccountCard() {
       <>
         <h1>{nameOf(user)}</h1>
         {user.email ? <p className="account-mail">{user.email}</p> : null}
+        <AgeLine />
         <NameCard />
         <LookCard name={Leaderboard.myName() || nameOf(user)} />
         <p className="account-line">Your progress is still saved in this browser. Cloud saves aren't on yet.</p>
@@ -93,6 +122,7 @@ function AccountCard() {
     <>
       <Logo className="logo-mark account-logo" />
       <h1>Your Account</h1>
+      {Leaderboard.hasName() ? <AgeLine /> : null}
       <NameCard />
       <LookCard name={Leaderboard.myName()} />
       <p className="account-line">Signing in is optional. Every puzzle works without it.</p>
@@ -103,7 +133,7 @@ function AccountCard() {
           the <button type="button" className="link-btn" onClick={() => Legal.open("privacy")}>Privacy Notice</button>
         </span>
       </label>
-      <button type="button" className="google-btn" disabled={state !== "ready" || busy || !agreed} onClick={() => void signIn()}>
+      <button type="button" className="google-btn" disabled={state !== "ready" || busy || !agreed} onClick={() => void age.ask().then(old => { if (old) void signIn(); })}>
         <span className="google-mark"><GoogleMark /></span>
         <span>{busy ? "Opening Google" : "Continue with Google"}</span>
       </button>
@@ -129,6 +159,7 @@ function NameCard() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!value.trim()) { input.current?.focus(); return; }
+    if (!(await age.ask())) return;
     setBusy(true);
     usePage.setState({ note: { text: "Saving…" } });
     try {
