@@ -706,6 +706,7 @@ export function startCampaign() {
         return true;
     }
     // Coming back to the stage: a world reached for the first time plays its arrival scene, then the hero walks on
+    let landing = false;                 // a world's arrival scene is playing
     async function heroOnMap(fresh = null) {
         if (!map || U.view() !== "campaign") return;
         const f = frontier();
@@ -726,14 +727,18 @@ export function startCampaign() {
         // (a secret world is arrived at through its gate, never on the way: enterSecret)
         if (data.arrived >= MAIN && !beaten("space")) data.arrived = f.si;       // (a gate once counted as an arrival)
         if (f.si > data.arrived && !map[f.si].secret && U.view() === "campaign") {
-            const from = data.arrived >= 0 ? map[data.arrived].world : null, to = map[f.si].world, before = data.arrived;
-            data.arrived = f.si;
+            const from = data.arrived >= 0 ? map[data.arrived].world : null, to = map[f.si].world;
+            if (landing) return;
+            landing = true;
             data.heroAt = { si: f.si, level: 1 };
             save();
             if (data.section !== f.si) { data.section = f.si; data.sel = 1; save(); showWorld(true); }
             await U.need("travel").catch(() => null);
             if (typeof Travel !== "undefined") await FX.cinematic(c => Travel.arrive(c, from, to, heroLook(), { index: f.si, total: MAIN }), { stayOn: "campaign" });
-            if (U.view() !== "campaign") { data.arrived = before; save(); return; }    // left the map: it plays next time
+            landing = false;
+            if (U.view() !== "campaign") return;                   // left the map (or closed the page): it plays next time
+            data.arrived = f.si;
+            save();
             drawHero();
             return;
         }
@@ -1624,6 +1629,7 @@ export function startCampaign() {
     // ---------------------------------------------------------------------------------------------
     // Showing the stage (#campaign) and playing a level (#level)
     // ---------------------------------------------------------------------------------------------
+    let telling = false;                 // the opening story is playing
     async function showMap() {
         const loadingEl = $("#cm-loading");
         try {
@@ -1654,15 +1660,17 @@ export function startCampaign() {
         warmScenes();
         // the first time you open the campaign: the story so far (the Everbook replays it)
         if (!data.storySeen) {
-            data.storySeen = true;
             data.arrived = -1;
             save();
+            if (telling) return;
+            telling = true;
             setTimeout(async () => {
-                if (U.view() !== "campaign") return;
+                if (U.view() !== "campaign") { telling = false; return; }
                 await U.need("story").catch(() => null);
                 if (typeof Story !== "undefined") await FX.cinematic(c => Story.intro(c, storyPages()), { stayOn: "campaign" });
-                if (U.view() === "campaign") heroOnMap();
-                else { data.storySeen = false; save(); }            // left the map during it: it plays next time
+                telling = false;
+                // (only now: a page left, closed or reloaded during it plays it next time)
+                if (U.view() === "campaign") { data.storySeen = true; save(); heroOnMap(); }
             }, 400);
             return;
         }

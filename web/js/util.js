@@ -222,6 +222,9 @@ const U = (() => {
     // the browser restyle the whole page on the spot: typing a letter did that dozens of times.)
     function restart(node, cls) {
         if (!node) return;
+        // (a hidden element plays its animation from the start when it's shown; taking the class off would show it
+        // whole for two frames first, and it would seem to load twice)
+        if (node.hidden && node.classList.contains(cls) && !(node._shotAt > performance.now() - 50)) return;
         const shots = node._shots || (node._shots = new Set());
         const now = performance.now(), recent = now - (node._shotAt || -1e9) < 50;
         for (const c of shots) if (c !== cls && node.classList.contains(c)) { node.classList.remove(c); node._shotAt = now; }
