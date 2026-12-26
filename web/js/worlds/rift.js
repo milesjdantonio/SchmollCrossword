@@ -546,10 +546,7 @@
         });
         c.cleanup(() => { alive = false; });
         // the board glows gold while heaven is open
-        const own = getComputedStyle(boardEl).boxShadow, under = own && own !== "none" ? ", " + own : "";
-        const glowAnim = boardEl.animate([{ boxShadow: "0 0 0 0 rgba(255,214,120,0)" + under }, { boxShadow: "0 0 44px 10px rgba(255,214,120,.9)" + under, offset: 0.5 }, { boxShadow: "0 0 0 0 rgba(255,214,120,0)" + under }],
-            { duration: (T.end - T.gate) * 1000, delay: T.gate * 1000, easing: "ease-in-out" });
-        c.cleanup(() => glowAnim.cancel());
+        c.cleanup(FX.swell(boardEl, "0 0 44px 10px rgba(255,214,120,.9)", (T.end - T.gate) * 1000, T.gate * 1000));
         // ---- the beats, with their sounds ----
         stars.forEach((s, i) => { if (i % 3 === 0) c.later(() => bell(0, 84 + (i / 3 % 6) * 2, 0.018, 0.5), s.born * 1000); });
         lines.forEach((l, i) => c.later(() => harp(0, 67 + [0, 4, 7, 12, 16, 19, 24][i % 7], 0.03), l.at * 1000));

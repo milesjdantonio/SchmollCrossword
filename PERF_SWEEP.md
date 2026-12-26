@@ -514,3 +514,18 @@ OneDrive swings from 0% to 500% of a core, and goes up after every edit in the p
 - Repeat wins, same build as last time: Garden 115-118 fps, Volcano 113-118, Coral Reef 112-120, against 76-91 the night before with
   OneDrive at 0%. So the laptop's own state moves these numbers more than the last few rounds of fixes did; Garden without its vines
   was only 119, so the vines weren't turned into a picture.
+
+## First wins in every world (2026-12-26, evening)
+
+Total frozen in the first 5 s of a first win in a new browser, before -> after (alternating pairs, two runs each): Lava Cave
+782-1020 -> 58-142 ms, Notebook 384-444 -> 150-176, Dunes 367-550 -> 100-167, Atlantis 351-425 -> 50-74, Candy Hills ~200 -> 100-224,
+Garden 535-792 -> 384-509. Robot ~400 -> 134 (one traced run after). Hollow 183 (no "before").
+
+- **The puzzle screen is always its own layer on computers** (`will-change: transform` on `#game-view`, play.css). A page shake used to
+  lift it onto one and drop it back, painting the whole screen again each time (0.3-0.5 s the first time in Lava Cave).
+- **A solved board lies flat** (`transform-style: flat`): its 3D layers cost 0.1 s in the first shake.
+- **`FX.swell(el, shadow, ms, delay)`** is the glow round a board: a fixed shadow whose opacity moves. Never animate a shadow's
+  size: every blur size is a new kind of drawing. Used by the Rift and the four secret worlds.
+- **`FX.warm()`** draws one turned, see-through picture on the effects canvas when a puzzle opens (confetti cost 0.1 s at the win).
+- Notebook has no band of light (a tilted board clips it slowly); Robot's trophy glow is a small picture (any radial gradient there cost 0.25 s).
+- Still there: some reward shows (`board-shows.ts`: wave, heart, spectrum, chase) grow a shadow on each square. Not measured.

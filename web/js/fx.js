@@ -1316,11 +1316,39 @@ const FX = (() => {
         c.cleanup(() => { cancelAnimationFrame(raf); removeEventListener("scroll", now, { capture: true }); removeEventListener("resize", now); });
     }
 
+    // A glow round an element that swells and fades (ms long, after a delay). The shadow keeps its size and only its
+    // opacity moves: a growing blur is a new kind of drawing at every size, and a new browser stops for each one.
+    // Returns what takes it away.
+    function swell(el, shadow, ms, delay = 0) {
+        const node = document.createElement("i");
+        node.setAttribute("aria-hidden", "true");
+        node.style.cssText = `position:absolute;pointer-events:none;opacity:0;left:${el.offsetLeft}px;top:${el.offsetTop}px;width:${el.offsetWidth}px;height:${el.offsetHeight}px;border-radius:${getComputedStyle(el).borderRadius};box-shadow:${shadow}`;
+        el.before(node);
+        node.animate([{ opacity: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: ms, delay, easing: "ease-in-out" });
+        return () => node.remove();
+    }
+
+    // The first turned, see-through picture on this canvas stops a new browser for about a tenth of a second while the
+    // graphics driver prepares it. So one is drawn, too faint to see, while a puzzle is opening.
+    let warmed = false;
+    function warm() {
+        if (warmed || U.motion() === "still") return;
+        warmed = true;
+        let n = 0;
+        add({
+            fixed: true, update: () => n++ < 2,
+            draw(g) {
+                g.globalAlpha = 0.01;
+                for (const op of ["source-over", "lighter"]) { g.globalCompositeOperation = op; g.save(); g.translate(40, 40); g.rotate(0.6); g.drawImage(ballSprite("#808080"), -8, -8, 16, 16); g.restore(); }
+            }
+        });
+    }
+
     function clear() { parts = []; effects = []; particleRenderer?.clear(); }
 
     return {
         setParticleRenderer: r => { particleRenderer = r; },
-        burst, add, ring, flash, shake, toast, countUp, cinematic, transition, follow, anchor, clear, star,
+        burst, add, ring, flash, shake, toast, countUp, cinematic, transition, follow, anchor, clear, warm, swell, star,
         // the shared sprites and colour helpers, for the other particle systems (spells, powers): halo(color) is a soft
         // glow, ball(color) a shaded ball, starImg(color, light, glow) and flake(color) are 4 radii across
         art: { halo: haloSprite, ball: ballSprite, starImg: starSprite, flake: flakeSprite, acorn: acornSprite, text: textSprite, tint, fade: (c, a) => css(rgba(c), a), rgba },

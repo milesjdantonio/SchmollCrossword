@@ -41,6 +41,8 @@
 [data-world="paper"] .card, [data-world="paper"] .daily-chip, [data-world="paper"] .boss-chip, [data-world="paper"] .world-card { border-radius: var(--sketch); border-width: 2px; }
 [data-world="paper"] .card { border-color: color-mix(in srgb, var(--ink) 55%, transparent); }
 [data-world="paper"] .board-wrap { transform: rotate(-.6deg); }
+/* (no band of light on a tilted board: clipping it there is slow the first time) */
+[data-world="paper"] .board.solved::after { content: none; }
 [data-world="paper"] .hero-title, [data-world="paper"] .page-head h1 { text-decoration: underline wavy color-mix(in srgb, var(--accent) 60%, transparent) 2px; text-underline-offset: 8px; }
 [data-world="paper"] .clue-bar { border-left-style: solid; background-image: linear-gradient(transparent 92%, color-mix(in srgb, var(--accent-2) 30%, transparent) 92%); }
 [data-world="paper"] .cell.typed .ltr { animation: pen-in .2s ease-out; }
@@ -1599,7 +1601,8 @@ svg.deco-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 
 .rb-trophy { position: fixed; bottom: 64px; z-index: 833; width: 120px; height: 140px; pointer-events: none; transition: transform .7s cubic-bezier(.2, 1.4, .4, 1); }
 .rb-trophy svg { width: 100%; height: 100%; }
 .rb-trophy.lift { transform: translateY(-22vh) scale(1.35); }
-.rb-trophy::before { content: ""; position: absolute; inset: -45%; z-index: -1; background: radial-gradient(closest-side, rgba(255, 210, 58, .75), rgba(255, 210, 58, .3) 55%, rgba(255, 210, 58, 0)); opacity: 0; transition: opacity .7s; }
+/* (the trophy's glow is a tiny picture: a gradient here stops a new browser for 0.25 s) */
+.rb-trophy::before { content: ""; position: absolute; inset: -45%; z-index: -1; background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADW0lEQVR42tWaa47rIAyFeWW6p7v/FcxygiHzp4xOXT+gSeeqkSxaqUnOhw0Y03h8/wsXXhEsQHtAe8D301e54BkJLEKrAXRoh/05QAwh5LvYfBKgQXv8BUC5i84CxCoAih9G7wJI999zgMzCaAagMw+gpTtEvxKgMMsMRAKI7BmHA0AAMCDoCoASQthYm5VQWgXgPd+E++kMwCaI3wCgGIPZA8D4JwCIgtVXAAoAcIiijAdpIAdjADchbKKwnhyaJ8pk2FgQVhhJAN0ASIr4Qwun4sw2qxCvANCEeB5+JkBRBq4FoXkBL6/3PfEDYLcAeHzPQkiDWhKDg5aEWccTP4wkgCgsUHkynDYBIDFBXQCojvhxD9f0m3YggCTa8siwLwbBZ6QgzDxDfJoQz0NvPJ84QDJ6X4O4MYBtEqAqXrJWaz7OHkIosQUpOzCj59F4KEkAJMw6mvim6ECtvbCcPgufpYfwEEJDgMRmIATQxoclmH9+AuDmDWqEuMHnMRZQ5Ij93RBfDAjJQhGW7uQAFQHii40J9EKA3s+O+MJCLBmZbgwhxDIhOjpeGS+WQinfxWLvo/gCYNpqbmorSvY34xFtpsJwQoAK3mhOGqL2uOQBr7rAYeJEeG0AEUB8c8IkOqLFvGfqhw4cvhxnqhvcR0rKferdKXz4VZTEybq0REtabQOEUINdGN5z6t1lQaRWlNKSNNyADCDMQqVnWGDHige8pIonZgQxvoNoaRolZs0A6p6+4ojszlYQAXCF7cpCNn63CwASiKutLPR4F3pcyyobbNClVKJCWwWP9FmPFGG7Z/V2mxDfJ5K5nQFUwyMWUOAATanbcPPEe+l0FbxQDfFN0fgAYAmeqR50lrR5GxqE2JVQ8oAedmTdET0jvi1uKSsTX4VZShvoT5t6T7hVPcAEbXVTz8VrEBzkCeBwQseqHrQTZRVyICRNh1YXoolUVtrDZsVzM4UtciAkj5iVOVoU3y8oLa5AuLXR7lSJD2fgvlLcnYEQT220ZI5Y/m3Vba4or9MkxNL5AE1UifuFBxzEslZX/MwJTVWywDwRPqtHTNasdOqMjAQB2Ri8Zw/51BnnzCklCWHT3nTMSu84Zg1wuNA/9aAbvdE++a8G/NTwI//sIaUI/+XvNj8AaFoHcfhaPQAAAABJRU5ErkJggg==") 0 0 / 100% 100% no-repeat; opacity: 0; transition: opacity .7s; }
 .rb-trophy.lift::before { opacity: 1; }
 .rb-stamp {
     position: fixed;

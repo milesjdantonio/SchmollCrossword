@@ -44,12 +44,7 @@ export function startWorldSecretWins() {
             }
         });
         c.cleanup(() => { alive = false; });
-        if (glow) {
-            const own = getComputedStyle(boardEl).boxShadow, under = own && own !== "none" ? ", " + own : "";
-            const a = boardEl.animate([{ boxShadow: "0 0 0 0 transparent" + under }, { boxShadow: `0 0 40px 9px ${glow.color}` + under, offset: 0.5 }, { boxShadow: "0 0 0 0 transparent" + under }],
-                { duration: glow.d * 1000, delay: glow.at * 1000, easing: "ease-in-out" });
-            c.cleanup(() => a.cancel());
-        }
+        if (glow) c.cleanup(FX.swell(boardEl, `0 0 40px 9px ${glow.color}`, glow.d * 1000, glow.at * 1000));
         for (const [at, fn] of beats) c.later(() => { measure(); fn(m); }, at * 1000);
         await c.wait(end * 1000);
     }
