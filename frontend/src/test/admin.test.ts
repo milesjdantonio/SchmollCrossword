@@ -19,8 +19,8 @@ describe("admin charts", () => {
       server: { heapUsedMb: 120, heapMaxMb: 512, processors: 2, threads: 31, java: "21" }, reports: 1, playersToday: 3, playersYesterday: 5 };
     vi.stubGlobal("fetch", async (url: string) => {
       const json = url.includes("history") ? { days, dailies: ["easy", "medium", "hard", "challenge", "boss"] } : status;
-      const text = url.includes("reports") ? JSON.stringify({ time: new Date().toISOString(), category: "typo", message: "<b>x</b>" }) + "\n" : "";
-      return { ok: true, status: 200, headers: { get: () => (url.includes("reports") ? "text/plain" : "application/json") }, json: async () => json, text: async () => text };
+      const text = url.includes("messages") ? JSON.stringify({ time: new Date().toISOString(), topic: "idea", email: "", message: "<b>More owls</b>" }) + "\n" : url.includes("reports") ? JSON.stringify({ time: new Date().toISOString(), category: "typo", message: "<b>x</b>" }) + "\n" : "";
+      return { ok: true, status: 200, headers: { get: () => (/reports|messages/.test(url) ? "text/plain" : "application/json") }, json: async () => json, text: async () => text };
     });
     new Function(web("js/admin.js"))();
     for (let i = 0; i < 20; i++) await new Promise(r => setTimeout(r, 0));
@@ -29,6 +29,7 @@ describe("admin charts", () => {
     expect(document.querySelectorAll("#kinds svg rect.bar").length).toBeGreaterThan(20);
     expect(document.querySelectorAll("#claude-table tbody tr")).toHaveLength(1);
     expect(document.querySelector("#report-kinds")!.textContent).toContain("Typo 1");
+    expect(document.querySelector("#messages .msg")!.textContent).toBe("<b>More owls</b>");
     expect(document.querySelectorAll("#chart-summary .tile")).toHaveLength(4);
     expect(document.querySelector("#chart-readout")!.textContent).toMatch(/Dec 16|Dec 17/);
     // a different measure redraws the same chart

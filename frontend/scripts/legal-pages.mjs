@@ -36,6 +36,7 @@ export async function legalPages() {
             let body = renderToStaticMarkup(createElement("div", null, ...doc.body().map((n, i) => createElement("div", { key: i }, n))));
             body = body.replace(/<button type="button" class="link-btn">Privacy Notice<\/button>/g, '<a href="privacy.html">Privacy Notice</a>')
                 .replace(/<button type="button" class="link-btn">Terms<\/button>/g, '<a href="terms.html">Terms</a>')
+                .replace(/<button type="button" class="link-btn">Contact<\/button>/g, "Contact")
                 .replace(/<details class="lg-qa" open="">/g, "<details>");
             if (/<button/.test(body)) throw new Error(`${file}: a button was left in the page`);
             pages[file] = `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +

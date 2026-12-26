@@ -153,7 +153,7 @@ export function startCredits(): void {
 }
 
 function helpButton(e: MouseEvent): void {
-  const b = (e.target as Element).closest?.<HTMLButtonElement>(".help-legal [data-open]");
+  const b = (e.target as Element).closest?.<HTMLButtonElement>(".help-legal [data-open], .home-legal [data-open]");
   if (!b) return;
   b.blur();
   Sound.play("select");

@@ -42,9 +42,7 @@ const Credits = (() => {
         return U.el("div", { class: "cr-roll" },
             U.el("div", { class: "cr-logo", "aria-hidden": "true" }, ..."SCHMOLL".split("").map(ch => U.el("i", { text: ch }))),
             U.el("h1", { class: "cr-title", text: "Schmoll Crossword" }),
-            section("Made By", line("Created by", "Miles D'Antonio"),
-                line("Assisted by", "Claude, an AI model by Anthropic"),
-                note("Claude assisted with the code, worlds, bosses, story and clues.")),
+            section("Made By", line("Created by", "Miles D'Antonio")),
             section("Word List",
                 line("SCOWL", "Kevin Atkinson"),
                 line("Spread the Word(list)", "Brooke Husic and Enrique Henestroza Anguiano"),
@@ -187,7 +185,7 @@ const Credits = (() => {
     }
 
     // opened from Settings > Help & Legal, with FAQ, Privacy and Terms
-    for (const b of document.querySelectorAll(".help-legal [data-open]")) {
+    for (const b of document.querySelectorAll(".help-legal [data-open], .home-legal [data-open]")) {
         b.addEventListener("click", () => { b.blur(); Sound.play("select"); if (b.dataset.open === "credits") show(); else Legal.open(b.dataset.open); });
     }
     return { show };

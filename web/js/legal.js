@@ -1,9 +1,9 @@
 // FAQ, Privacy Notice, Terms of Use and the changelog. Opened from Settings > Help & Legal.
-//   Legal.open("faq" | "privacy" | "terms" | "changelog")
+//   Legal.open("contact" | "faq" | "privacy" | "terms" | "changelog")
 // Written to match what the code really does (LeaderboardController, ReportController, RateLimiter, game storage).
 // If that changes, change these too, and the "Last updated" date.
 const Legal = (() => {
-    const UPDATED = "December 17, 2026";
+    const UPDATED = "December 26, 2026";
     const REPO = "https://github.com/milesjdantonio/SchmollCrossword";
     const p = (...parts) => U.el("p", {}, ...parts);
     const a = (text, href) => U.el("a", { href, text, target: "_blank", rel: "noopener" });
@@ -13,6 +13,7 @@ const Legal = (() => {
     const qa = (q, ...answer) => U.el("details", { class: "lg-qa" }, U.el("summary", { text: q }), U.el("div", {}, ...answer));
 
     const DOCS = {
+        contact: { title: "Contact", body: () => [p("Email ", a(U.CONTACT, "mailto:" + U.CONTACT), " or ", a("open an issue on GitHub", REPO + "/issues"), ".")] },
         faq: { title: "FAQ", body: () => [
             h("The Game"),
             qa("Is it free? Will there ever be ads?",
@@ -22,7 +23,7 @@ const Legal = (() => {
             qa("Is this the New York Times Mini?",
                 p("No. Schmoll Crossword is an independent project. It isn't affiliated with or endorsed by The New York Times or any other publisher. Its puzzles, clues, art and music are its own or credited in the Credits.")),
             qa("A clue is wrong or unfair. What do I do?",
-                p("Use Report a Problem under any puzzle and pick what's wrong; it helps fix that clue for everyone. You can also email ", a(U.CONTACT, "mailto:" + U.CONTACT), ".")),
+                p("Use Report a Problem under any puzzle and pick what's wrong; it helps fix that clue for everyone. For anything else, see ", go("Contact", "contact"), ".")),
             h("Security and Privacy"),
             qa("What do you know about me?",
                 p("Almost nothing, and no tracking. If you choose to sign in, the account holds your name and email address from Google. If you choose to join the leaderboard, the name you set, your player icon and banner, and your daily and weekly scores are stored. The ", go("Privacy Notice", "privacy"), " lists everything.")),
@@ -44,7 +45,7 @@ const Legal = (() => {
             qa("Can I use the code or the puzzles?",
                 p("The code is under the MIT License: use it, change it and share it, keeping the copyright notice. The word lists, puzzles and clues are under ", a("CC BY-NC-SA 4.0", "https://creativecommons.org/licenses/by-nc-sa/4.0/"), ": non-commercial use only, with credit, under the same license. The repository's NOTICE.md lists what covers what.")),
             qa("Who made the game?",
-                p("Miles D'Antonio, assisted by Claude, an AI model by Anthropic, with the code, the worlds and the clues. The music composed for the game was composed by Claude.")),
+                p("Miles D'Antonio, with help from AI tools. The music composed for the game was composed by Claude, an AI model by Anthropic.")),
         ] },
         privacy: { title: "Privacy Notice", body: () => [
             p("Schmoll Crossword is a free game with no ads and no tracking. No account is needed. This notice explains the little it does keep."),
@@ -74,7 +75,8 @@ const Legal = (() => {
             h("Children"),
             p("Schmoll Crossword is for everyone and doesn't ask anyone's age. A name is collected only if you join the leaderboard or sign in, and both are optional. If you're under 13, please don't sign in or post your name to the leaderboard. If you're a parent and your child did, use Remove My Name on their device, or contact us below and we'll delete it."),
             h("Contact"),
-            p("Questions or a request to delete something: email ", a(U.CONTACT, "mailto:" + U.CONTACT), ". We use your email address only to reply to you."),
+            p("Questions or a request to delete something: use the ", go("Contact", "contact"), " page or email ", a(U.CONTACT, "mailto:" + U.CONTACT), "."),
+            p("The Contact form stores its topic, your message and, only if you give it, your email address, so we can read and answer it. No IP address is saved with it. We use your address only to reply to you, and delete messages from the form after a year, or sooner if you ask. If you're under 13, please ask a parent to write instead."),
             h("Changes"),
             p("If this notice changes, the date below changes too."),
             U.el("p", { class: "lg-date", text: "Last updated " + UPDATED }),

@@ -144,6 +144,7 @@ function SettingsForm({ values }: { values: Values | null }) {
         <fieldset className="card help-legal">
           <legend>Help &amp; Legal</legend>
           <div className="hl-buttons">
+            <button type="button" className="btn" data-open="contact">Contact</button>
             <button type="button" className="btn" data-open="credits">Credits</button>
             <button type="button" className="btn" data-open="faq">FAQ</button>
             <button type="button" className="btn" data-open="privacy">Privacy</button>
@@ -165,7 +166,7 @@ function SettingsForm({ values }: { values: Values | null }) {
               <Out href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</Out>
               {", and so are the puzzles and clues made from it, which is why the game stays non-commercial."}</dd>
             <dt>Clues</dt>
-            <dd>{"Assisted by Claude, an AI model made by Anthropic, and checked by the game. Spot a bad one? "}
+            <dd>{"Written with help from AI and checked by the game. Spot a bad one? "}
               <button type="button" className="link-btn" id="about-report">Report a problem</button>{" (or use the link under any puzzle)."}</dd>
             <dt>Fonts</dt>
             <dd>{"Nunito, Caveat, Patrick Hand, Orbitron, Exo 2, Fredoka, Press Start 2P, VT323, Quicksand, Patua One, Baloo 2, Lilita One, IM Fell English SC, Courier Prime, Bungee, Comfortaa, Rye, Russo One, Share Tech Mono, Shrikhand, Pacifico and Josefin Sans, originally from "}

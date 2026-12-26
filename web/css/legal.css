@@ -32,3 +32,17 @@
 .cl-group { margin: 18px 0 4px; font-size: 1rem; }
 .cl-date { display: block; margin: 8px 0 4px; color: var(--accent); font-size: .85rem; font-weight: 900; }
 [data-theme="dark"] .lg-card { background-color: #12121a; }      /* the solid backing under a dark world's surface */
+
+/* the Contact page's form */
+.ct-form { display: grid; gap: 4px; margin: 6px 0 20px; }
+.ct-form label { margin-top: 8px; font-weight: 800; font-size: .9rem; }
+.ct-form select, .ct-form textarea, .ct-form input { width: 100%; padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); font: 600 1rem var(--font-body); }
+.ct-form textarea { min-height: 120px; resize: vertical; }
+.ct-form .btn { justify-self: start; }
+.ct-problem { min-height: 1.4em; margin: 4px 0 !important; color: var(--wrong); font-weight: 700; font-size: .9rem; }
+.ct-sent { padding: 14px 16px; border-radius: 12px; background: var(--surface-2); }
+.ct-mail { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* the links at the end of Home */
+.home-legal { display: flex; justify-content: center; gap: 22px; margin: 26px 0 8px; font-size: .9rem; font-weight: 700; }
+.home-legal .link-btn { color: inherit; }

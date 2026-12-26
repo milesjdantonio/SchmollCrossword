@@ -1,8 +1,9 @@
-// FAQ, Privacy Notice, Terms of Use and the changelog, opened from Settings > Help & Legal. Looks come from
+// Contact, FAQ, Privacy Notice, Terms of Use and the changelog, opened from Settings > Help & Legal. Looks come from
 // web/css/legal.css.
 import { createElement, useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
+import { Contact } from "./Contact";
 import { type Doc, documents } from "./documents";
 
 let modal: HTMLDivElement | null = null;
@@ -12,6 +13,7 @@ let opened = 0;
 
 function open(name: string): void {
   const docs: Record<string, Doc> = {
+    contact: { title: "Contact", body: () => [<Contact key="contact" />] },
     ...documents(open, () => createElement(Forget)),
     changelog: { title: "Changelog", body: () => [<ChangelogBody key="changelog" />] },
   };

@@ -68,6 +68,7 @@
     showPanel(true);
     drawStatus(status);
     await loadReports();
+    await loadMessages();
     await loadHistory();
     $("updated").textContent = "Updated " + new Date().toLocaleTimeString();
   }
@@ -128,6 +129,19 @@
     reports = String(text).split("\n").filter((l) => l.trim()).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean).reverse();
     drawReports();
     drawReportStats();
+  }
+
+  // ---- messages from the Contact page ----
+  async function loadMessages() {
+    const text = await api("/api/admin/messages");
+    const messages = String(text).split("\n").filter((l) => l.trim()).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean).reverse().slice(0, 200);
+    $("messages").replaceChildren(...messages.map((m) => {
+      const li = el("li"), meta = el("div", "meta");
+      meta.append(el("span", "kind", cap(m.topic)), el("span", null, new Date(m.time).toLocaleString()), el("span", null, m.email || "No reply address"));
+      li.append(meta, el("p", "msg", m.message));
+      return li;
+    }));
+    $("messages-empty").hidden = messages.length > 0;
   }
 
   // A daily's seed is its date and a digit: 202611081 = Nov 8, 2026, Easy

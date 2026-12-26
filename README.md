@@ -102,7 +102,7 @@ src/test/js/                     tests for the game's own scripts (node --test)
 
 ## Credits and licenses
 
-Made by Miles D'Antonio, assisted by Claude (Anthropic). The music composed for the game was composed by Claude.
+Made by Miles D'Antonio. The music composed for the game was composed by Claude, an AI model by Anthropic.
 
 - **Code:** [MIT License](LICENSE).
 - **Word lists, puzzles and clues:** [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), because

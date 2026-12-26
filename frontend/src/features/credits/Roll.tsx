@@ -82,8 +82,6 @@ export function Roll({ data }: { data: MusicData }) {
       <h1 className="cr-title">Schmoll Crossword</h1>
       <Section title="Made By">
         <Line role="Created by" name="Miles D'Antonio" />
-        <Line role="Assisted by" name="Claude, an AI model by Anthropic" />
-        <Note>Claude assisted with the code, worlds, bosses, story and clues.</Note>
       </Section>
       <Section title="Word List">
         <Line role="SCOWL" name="Kevin Atkinson" />
