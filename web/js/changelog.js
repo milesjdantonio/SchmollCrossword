@@ -5,8 +5,92 @@
 //   Changelog.body()           the page's contents, for Legal.open("changelog")
 // An update gathers every change made for it. Until it's released its date is null and nobody is told about it; at
 // release, give it the date ("2027-01-15") and write its changes. A later update goes at the top of RELEASES.
+// An update can have a name (its number then goes under it) and its changes in groups, each with a title.
 const Changelog = (() => {
     const RELEASES = [
+        {
+            name: "Performance & Ability Rework", version: "v0.9.0", date: null, changes: [], groups: [
+                { title: "Performance", changes: [
+                    "Everything draws at your screen's own rate, up to 120 frames a second. The limit used to be 60",
+                    "If a device can't keep up, the game steps down to a steady 60, then 30, and tries again later",
+                    "Wins, knock-outs and the scenes between worlds run much more smoothly, and most scenes between worlds now play on the graphics chip",
+                    "Far shorter freezes the first time you win a puzzle or fight a boss in a new browser",
+                    "Typing in boss fights is much smoother, on computers and on phones",
+                    "When you type fast, sparks, trails and other extras step aside until you slow down. Letters, sounds and scoring never do",
+                    "Settings, Stats, the Collection, the credits and the campaign open faster",
+                    "Less to download on a first visit"
+                ] },
+                { title: "Performance Settings", changes: [
+                    "Settings has a new Performance card with three modes: Auto, Prioritize Visuals (up to 120 frames a second) and Prioritize Performance (up to 60)",
+                    "Auto watches how the game runs on your device and lowers the detail if it struggles",
+                    "Set Background, Particles and Animations, and Sharpness to Low, Medium or High yourself",
+                    "Switches for Moving Decorations, Blur and Film Grain, and Show Frame Rate",
+                    "The Lite choice under Effects is gone: Low detail replaces it"
+                ] },
+                { title: "Boss Ultimates", changes: [
+                    "Every ultimate has been replaced. The new ones fill the screen, last about 30 seconds and come in several acts, each with its own way to fight back",
+                    "The Yeti, Ice Age: a blizzard, a slippery cursor and waves of frost that lock your letters. Click the heat vents to thaw them",
+                    "Thunderhead, The Storm Breaks: the board floods and lightning spreads through the water. Click a struck square to ground it",
+                    "Sir Squall, Sky Fortress: an airship with four cannons, drones and a main gun. Jam the cannons and crack the crystal",
+                    "The Sphinx, The Sand Tomb: walls close in from both sides. Remember the order of the hieroglyphs to hold them",
+                    "The Ringmaster, The Greatest Show: lions, popcorn cannons, a tightrope walker, fireworks and a human cannonball",
+                    "Glitch, Total System Crash: repair corrupted squares, then type the reboot code while its letters change",
+                    "Mega Unit X, Factory Overload: presses, conveyors and welding arms. Pull the cables and throw the main breaker",
+                    "The Phantom Librarian, The Last Chapter: catch the quill, slap away the ghost hands and hold the great book open",
+                    "Magma Wyrm, Dragon Armada: dragons dive in pairs, then the Elder breathes fire into the middle of your board",
+                    "The Void, The Solar System: every planet is thrown at your board and each does something different. The Sun comes last"
+                ] },
+                { title: "Boss Moves", changes: [
+                    "80 of the 135 boss moves are new, and more than 20 others were reworked",
+                    "About three times as many moves can be stopped before they land: click the target that appears during the warning",
+                    "More moves show which squares they're aiming at before they hit",
+                    "The Big Eraser: Eraser Rain, Fold Lines, Red Underline and Appeal",
+                    "Queen Thistle: Rose Trellis and Strangler Fig. Aphids now multiply, and petals and weeds have to be brushed or dragged away",
+                    "Old Grumbleowl: Hoot Quiz, Woodpecker, Fireflies, Talon Swoop and Owl Barrage",
+                    "King Sourgum: Fizzing Patch, Bear Paw, Gumdrop Rain and Chocolate River. Gum Bubble now swells until it bursts",
+                    "The Kraken: Sucker Pull, Whirlpool Drain, Bubble Net and Implosion. Riptide now drags a whole row",
+                    "The Yeti: Ice Cubes, Snowball Fight, Ice Spears and Ice Plates. Whiteout now hides every square outside your word",
+                    "Thunderhead: Forked Strike, Twin Bolts, Storm Drain, Shock Wave and Hailstorm",
+                    "Sir Squall: Wind Lane, Turbulence, Dogfight and Drone Hoard. Twister now carries letters off",
+                    "The Sphinx: Cartouche, Beetle Tunnel, Skeleton Guard, Sandstorm and Scorpion Poison",
+                    "The Ringmaster: Carousel Row, Balloon Bunch, Card Trick and Fireworks",
+                    "Glitch: Scan Line, Input Delay, Stuck Key, Pixel Snake and Beat Gate",
+                    "Mega Unit X: Surge. Laser Grid, Captcha and Factory Reset were reworked",
+                    "The Phantom Librarian: Haunted Word, Banshee and Graveyard. Swipe Poltergeist's books out of the air, and drag Torn Pages back onto their clues",
+                    "Magma Wyrm: Heat Haze, Lava Bomb, Dragon Brood and Dragon Fire. Wildfire now starts from falling embers",
+                    "The Void: Orbit Catch, Moon Crush and Wormhole, which you fly a ship through. Event Horizon is now a black hole you can collapse"
+                ] },
+                { title: "Your Abilities", changes: [
+                    "Pollen Puff lasts 20 seconds instead of 15",
+                    "Time Reversal lasts 8 seconds instead of 6",
+                    "Clear Water washes away the new boss effects too",
+                    "Abilities no longer spend themselves on squares a boss is holding"
+                ] },
+                { title: "Secret Worlds", changes: [
+                    "Every secret boss has a new ultimate, and there are 23 new moves between them",
+                    "No names here. You'll have to find them"
+                ] },
+                { title: "Campaign and Hero", changes: [
+                    "Beating a boss now also wins its plush, a new body for your hero. There are 21 to collect",
+                    "Plushes have their own wardrobe: 8 shirts and 7 pairs of pants, in any of 17 colors",
+                    "A boss's saved phase is easier to see, with a medal, a track of its phases and a flag on the island"
+                ] },
+                { title: "Solving", changes: [
+                    "Smart Typing guesses which way you're about to type, so you switch direction less often. It's on by default, and you can turn it off in Settings",
+                    "How to Play has a new Smart Typing chapter"
+                ] },
+                { title: "Look and Feel", changes: [
+                    "Some effects are simpler so they run smoothly: solved boards, results cards, achievement badges and the small drawings on squares",
+                    "The marks on squares a boss changed no longer pulse. Click one to bring your letter back, as before",
+                    "On touch screens, the rest of the board no longer bobs when you finish a word"
+                ] },
+                { title: "Fixes", changes: [
+                    "In Acorn Woods boss fights on a phone, the board and keyboard now fit the screen",
+                    "The rays behind the results card reach the bottom of a long card",
+                    "New snowflakes in Snow Day pop in at once instead of taking up to 30 seconds"
+                ] }
+            ]
+        },
         {
         version: "Schmoll Crossword Beta 2", date: "2026-12-17", changes: [
             "A new look: the campaign is now an island you can fly around, with an Atlas of every world and the Everbook for your shop, skills and pages",
@@ -26,6 +110,7 @@ const Changelog = (() => {
     ];
 
     const VERSION = RELEASES[0].version;
+    const FULL = [RELEASES[0].name, VERSION].filter(Boolean).join(" ");
     const KEY = "release";
 
     // seen: the update this browser last heard about (null if none was ever saved)
@@ -45,7 +130,7 @@ const Changelog = (() => {
         if (asked || !shouldPrompt(seenVersion(), RELEASES[0], window.SCHMOLL_RETURNING)) return;
         if (!calm()) { addEventListener("hashchange", offer, { once: true }); return; }
         asked = true;
-        const open = await U.ask({ title: "An Update While You Were Away", yes: "Open Changelog", no: "Close", foot: VERSION });
+        const open = await U.ask({ title: "An Update While You Were Away", yes: "Open Changelog", no: "Close", foot: FULL });
         markSeen();
         if (open) Legal.open("changelog");
     }
@@ -55,12 +140,16 @@ const Changelog = (() => {
         return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
     };
 
+    const list = changes => U.el("ul", {}, ...changes.map(c => U.el("li", { text: c })));
+
     function body() {
         markSeen();
         return RELEASES.map(r => U.el("section", { class: "cl-release" },
-            U.el("h3", {}, U.el("span", { class: "cl-version", text: r.version })),
+            U.el("h3", {}, U.el("span", { class: "cl-version", text: r.name || r.version })),
+            r.name ? U.el("p", { class: "cl-number", text: r.version }) : null,
             r.date ? U.el("time", { class: "cl-date", datetime: r.date, text: "Released " + day(r.date) }) : U.el("p", { class: "cl-date", text: "No Release Date Yet" }),
-            r.changes.length ? U.el("ul", {}, ...r.changes.map(c => U.el("li", { text: c }))) : U.el("p", { text: "The changes will be listed here when the update is released." })));
+            ...(r.groups || []).flatMap(g => [U.el("h4", { class: "cl-group", text: g.title }), list(g.changes)]),
+            r.changes.length ? list(r.changes) : r.groups ? null : U.el("p", { text: "The changes will be listed here when the update is released." })));
     }
 
     return { VERSION, RELEASES, shouldPrompt, offer, body };

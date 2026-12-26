@@ -44,7 +44,7 @@ async function both(): Promise<[string, Api, () => void][]> {
   return [["old", old!, loadOld], ["new", made.changelog, made.startChangelog]];
 }
 
-const out: Release = { version: "Schmoll Crossword Beta 2", date: "2027-01-15", changes: ["One", "Two"] };
+const out: Release = { version: "v0.9.0", date: "2027-01-15", changes: ["One", "Two"] };
 
 beforeEach(() => {
   saved = {};
@@ -79,7 +79,19 @@ describe("the changelog", () => {
     const [releasedOld, releasedNew] = draw();
     expect(releasedNew).toBe(releasedOld);
     expect(releasedNew).toContain("Released January 15, 2027");
-    expect(saved).toEqual({ release: "Schmoll Crossword Beta 2" });
+    expect(saved).toEqual({ release: "v0.9.0" });
+  });
+
+  it("draws a named update's number under its name, and its changes in groups", async () => {
+    const release: Release = { name: "A Name", version: "v1.2.3", date: null, changes: [], groups: [{ title: "First", changes: ["One", "Two"] }, { title: "Second", changes: ["Three"] }] };
+    for (const [name, api] of await both()) {
+      api.RELEASES[0] = release;
+      const section = api.body()[0]!;
+      expect(section.querySelector("h3")!.textContent, name).toBe("A Name");
+      expect(section.querySelector("h3 + .cl-number")!.textContent, name).toBe("v1.2.3");
+      expect([...section.querySelectorAll("h4")].map(h => [h.textContent, h.nextElementSibling!.children.length]), name).toEqual([["First", 2], ["Second", 1]]);
+      expect(section.textContent, name).not.toContain("will be listed here");
+    }
   });
 
   it("offers a released update once, and opens it if wanted", async () => {
@@ -90,9 +102,9 @@ describe("the changelog", () => {
       api.RELEASES[0] = out;
       await api.offer();
       await api.offer();
-      expect(asks, name).toEqual([{ title: "An Update While You Were Away", yes: "Open Changelog", no: "Close", foot: "Schmoll Crossword Beta 2" }]);
+      expect(asks, name).toEqual([{ title: "An Update While You Were Away", yes: "Open Changelog", no: "Close", foot: "Performance & Ability Rework v0.9.0" }]);
       expect(opened, name).toEqual(["changelog"]);
-      expect(saved, name).toEqual({ release: "Schmoll Crossword Beta 2" });
+      expect(saved, name).toEqual({ release: "v0.9.0" });
     }
   });
 
@@ -104,7 +116,7 @@ describe("the changelog", () => {
       await api.offer();
       expect(asks, name).toEqual([]);
       location.hash = "#stats";
-      await vi.waitFor(() => expect(saved, name).toEqual({ release: "Schmoll Crossword Beta 2" }));
+      await vi.waitFor(() => expect(saved, name).toEqual({ release: "v0.9.0" }));
       expect(asks.length, name).toBe(1);
     }
   });
