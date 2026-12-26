@@ -482,3 +482,20 @@ Time frozen in the first 5 s of the first win in a new browser, before = `a0d677
 - Classic's win piece needed a straight gradient prepared too (`shade` in rive-worker).
 - Garden's win measures the board before it changes the page.
 - Left: at phone size, the results card's drawn outlines and text (0.14 s) and two in the first 0.3 s; Garden's last letter (about 0.09 s of laying out the page).
+
+## First wins, round 6 (2026-12-26)
+First win in a new browser, total frozen in the first 5 s:
+- **Deep Space 0.96-1.08 -> 0.59-0.74 s.** Its board clipped its rounded corners only for the scan line. The scan line now fades
+  in and out inside the board, so nothing is clipped, and the 0.2 s freeze at the supernova is gone. No board clips now
+  (`--shine-run` is gone too).
+- **Classic at phone size 0.65-0.72 -> 0.33-0.56 s.** Achievement badges shrank in from 2.2 times their size, so their line icons
+  were drawn large, by a slower method (`TessellateStrokes`, 0.15-0.2 s). They grow in from .7 now (`badge-in`).
+- The band of light on a toast and on the personal-best pill is a sliding strip too, with no clip (not timed by itself).
+- Garden's vines fade in in 12 steps when solved (not timed by itself).
+
+Tried, no clear gain: the clue bar's, clue list's, difficulty row's and account button's rounded clips; panel blur (already off in
+play); the background's colour filter. Garden's repeat win, computer quiet: 76-88 fps; without its vines and flowers 93-95;
+without the background, side stems, effects canvas or square animations the same as with them. Giving the flowers a layer of
+their own restarted their opening animation and showed no gain: taken out.
+Acorn Woods' first win did not get slower in round 5 (three pairs).
+OneDrive swings from 0% to 500% of a core, and goes up after every edit in the project: a repeat win reads 40 or 88 fps with it.
