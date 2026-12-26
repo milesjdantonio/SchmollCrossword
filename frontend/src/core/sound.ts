@@ -27,7 +27,8 @@ export function startSound() {
 
     function init() {
         if (ctx) {
-            if (ctx.state === "suspended" && !document.hidden) ctx.resume();
+            // (iPhones also have "interrupted", after a call or another app's sound)
+            if (ctx.state !== "running" && ctx.state !== "closed" && !document.hidden) ctx.resume().catch(() => {});
             return true;
         }
         const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
@@ -56,7 +57,8 @@ export function startSound() {
         for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; crushCurve[i] = Math.tanh(x * 5); }
         return true;
     }
-    for (const type of ["pointerdown", "keydown", "touchstart"]) {
+    // A phone only allows sound once the finger lifts (touchend, click), a computer as soon as the mouse is pressed.
+    for (const type of ["pointerdown", "keydown", "touchend", "click"]) {
         addEventListener(type, () => { init(); wakeSong(); }, { capture: true, passive: true });
     }
     // Making the audio context takes a tenth to half a second, which froze the first click. It's made while the page
@@ -68,7 +70,7 @@ export function startSound() {
     if (document.readyState === "complete") warm(); else addEventListener("load", warm, { once: true });
     document.addEventListener("visibilitychange", () => {
         if (!ctx) return;
-        if (document.hidden) ctx.suspend(); else ctx.resume();
+        if (document.hidden) ctx.suspend(); else ctx.resume().catch(() => {});
         // (the level song pauses with everything else: it's played through the same audio context)
     });
     // All Effects (Settings > Sound, and the sound button's menu), under the Master Volume; every volume follows the
