@@ -19,10 +19,13 @@ test("only a returning player who missed a released update is told", () => {
     assert.equal(shouldPrompt(null, coming, true), false);      // not released yet
 });
 
+// an update lists its changes plainly, in groups, or both
+const changesOf = r => [...r.changes, ...(r.groups || []).flatMap(g => g.changes)];
+
 test("every release has a name, and a date only with its changes", () => {
     assert.equal(VERSION, RELEASES[0].version);
     for (const r of RELEASES) {
         assert.ok(r.version.trim().length > 0);
-        if (r.date !== null) { assert.match(r.date, /^\d{4}-\d{2}-\d{2}$/); assert.ok(r.changes.length > 0); }
+        if (r.date !== null) { assert.match(r.date, /^\d{4}-\d{2}-\d{2}$/); assert.ok(changesOf(r).length > 0); }
     }
 });

@@ -9,7 +9,7 @@
 const Changelog = (() => {
     const RELEASES = [
         {
-            name: "Performance & Ability Rework", version: "v0.9.0", date: null, changes: [], groups: [
+            name: "Performance & Ability Rework", version: "v0.9.0", date: "2026-12-26", changes: [], groups: [
                 { title: "Performance", changes: [
                     "Everything draws at your screen's own rate, up to 120 frames a second. The limit used to be 60",
                     "If a device can't keep up, the game steps down to a steady 60, then 30, and tries again later",
