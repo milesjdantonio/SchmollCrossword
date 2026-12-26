@@ -20,11 +20,11 @@ const Story = (() => {
     function bookHtml(pages, { open = true, showSlots = true } = {}) {
         const slots = pages.map((p, i) => `<button type="button" class="lx-slot${p.won ? " won" : ""}" data-i="${i}" style="--c:${p.color}" ${p.won ? "" : "disabled"} title="${U.esc(p.won ? p.name + ": " + p.boss + "'s page" : "Page " + (i + 1) + ": not won yet")}"><b>${i + 1}</b><small>${U.esc(p.won ? p.name : "?")}</small></button>`).join("");
         return `<div class="lx-book${open ? " open" : ""}">
-            <div class="lx-cover"><div class="lx-cover-inner"><i class="lx-corner tl"></i><i class="lx-corner tr"></i><i class="lx-corner bl"></i><i class="lx-corner br"></i>
+            <div class="lx-body">
+            <div class="lx-board"><div class="lx-page lx-right"><div class="lx-right-inner">${linesHtml(16)}</div></div></div>
+            <div class="lx-cover"><div class="lx-front"><div class="lx-cover-inner"><i class="lx-corner tl"></i><i class="lx-corner tr"></i><i class="lx-corner bl"></i><i class="lx-corner br"></i>
                 <div class="lx-gem"></div><b class="lx-title">THE EVERBOOK</b><small class="lx-sub">every word in every world</small></div></div>
-            <div class="lx-spread">
-                <div class="lx-page lx-left">${showSlots ? `<h3 class="lx-h">The Pages</h3><div class="lx-slots">${slots}</div><p class="lx-count"><b>${pages.filter(p => p.won).length}</b> of ${pages.length} pages</p>` : linesHtml(14)}</div>
-                <div class="lx-page lx-right"><div class="lx-right-inner">${linesHtml(16)}</div></div>
+                <div class="lx-inside"><div class="lx-page lx-left">${showSlots ? `<h3 class="lx-h">The Pages</h3><div class="lx-slots">${slots}</div><p class="lx-count"><b>${pages.filter(p => p.won).length}</b> of ${pages.length} pages</p>` : linesHtml(14)}</div></div></div>
             </div>
         </div>`;
     }
@@ -62,7 +62,7 @@ const Story = (() => {
             const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
             ctx.clearRect(0, 0, cv.width, cv.height);
             for (const d of dots) {
-                d.y -= d.v * dt; d.x += Math.sin(now / 1500 + d.ph) * 0.2;
+                d.y -= d.v * dt; d.x += Math.sin(now / 1500 + d.ph) * 12 * dt;
                 if (d.y < -20) { d.y = innerHeight + 10; d.x = Math.random() * innerWidth; }
                 ctx.globalAlpha = 0.25 + Math.sin(now / 700 + d.ph) * 0.2;
                 ctx.fillStyle = color;
@@ -78,15 +78,15 @@ const Story = (() => {
         if (!still() && !document.hidden) raf = requestAnimationFrame(loop);
         return () => { cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", visibility); };
     }
-    // a leaf flying from one point to another, flipping over as it goes (Web Animations)
+    // a leaf flying from one point to another, swaying as it goes (Web Animations)
     function flyLeaf(leaf, from, to, ms = 1200, spin = 1) {
         if (still()) return Promise.resolve();
         const r = leaf.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         const dx0 = from.x - cx, dy0 = from.y - cy, dx1 = to.x - cx, dy1 = to.y - cy;
         return leaf.animate([
-            { transform: `translate(${dx0}px, ${dy0}px) scale(.25) rotateY(0deg) rotate(${-30 * spin}deg)`, opacity: 0 },
-            { transform: `translate(${(dx0 + dx1) / 2}px, ${(dy0 + dy1) / 2 - 140}px) scale(.9) rotateY(${180 * spin}deg) rotate(${15 * spin}deg)`, opacity: 1, offset: 0.55 },
-            { transform: `translate(${dx1}px, ${dy1}px) scale(1) rotateY(${360 * spin}deg) rotate(0deg)`, opacity: 1 }
+            { transform: `perspective(900px) translate(${dx0}px, ${dy0}px) scale(.25) rotateY(${50 * spin}deg) rotate(${-30 * spin}deg)`, opacity: 0 },
+            { transform: `perspective(900px) translate(${(dx0 + dx1) / 2}px, ${(dy0 + dy1) / 2 - 90}px) scale(.8) rotateY(${-35 * spin}deg) rotate(${12 * spin}deg)`, opacity: 1, offset: 0.5 },
+            { transform: `perspective(900px) translate(${dx1}px, ${dy1}px) scale(1) rotateY(0deg) rotate(0deg)`, opacity: 1 }
         ], { duration: ms, easing: "cubic-bezier(.3,.1,.3,1)", fill: "forwards" }).finished.catch(() => null);
     }
 
@@ -199,18 +199,25 @@ const Story = (() => {
         await storyMusic(c, "story-page");
         if (c.skipped) return;
         const before = pages.map((q, j) => (j === i ? { ...q, won: false } : q));
-        scene.innerHTML = `<div class="lx-boss-gone">${Bosses.svg(p.holder || world)}</div><div class="lx-hero">${bookHtml(before)}</div>`;
+        scene.innerHTML = `<div class="lx-boss-gone">${Bosses.svg(p.holder || world)}</div><div class="lx-hero">${bookHtml(before, { open: false })}</div>`;
+        c.later(() => scene.querySelector(".lx-book").classList.add("open"), 200);
         const right = scene.querySelector(".lx-right-inner"), slot = scene.querySelector(`.lx-slot[data-i="${i}"]`);
         say(el, `${p.boss} lets go of the ${p.name} page…`);
         await c.wait(1100);
         if (c.skipped) return;
         // the page itself, flying from the boss into the right-hand page
-        right.innerHTML = leafHtml(p, i, pages.length);
-        const leaf = right.querySelector(".lx-leaf"), bossBox = scene.querySelector(".lx-boss-gone").getBoundingClientRect(), dest = right.getBoundingClientRect();
+        const bossBox = scene.querySelector(".lx-boss-gone").getBoundingClientRect(), dest = right.getBoundingClientRect();
+        // (it flies over everything, then takes its place on the page)
+        const flight = U.el("div", { class: "lx-flight", style: { left: dest.left + "px", top: dest.top + "px", width: dest.width + "px", height: dest.height + "px" }, html: leafHtml(p, i, pages.length) });
+        scene.appendChild(flight);
         sfx(() => Sound.tone({ f: 300, f2: 900, d: 0.5, v: 0.05, type: "sine" }));
         // (raced against a wait, so a skip ends the flight too)
-        await Promise.race([flyLeaf(leaf, { x: bossBox.left + bossBox.width / 2, y: bossBox.top + bossBox.height / 2 }, { x: dest.left + dest.width / 2, y: dest.top + dest.height / 2 }, 1300), c.wait(1500)]);
+        await Promise.race([flyLeaf(flight.querySelector(".lx-leaf"), { x: bossBox.left + bossBox.width / 2, y: bossBox.top + bossBox.height / 2 }, { x: dest.left + dest.width / 2, y: dest.top + dest.height / 2 }, 1300), c.wait(1500)]);
         if (c.skipped) return;
+        right.replaceChildren(...flight.childNodes);
+        flight.remove();
+        const leaf = right.querySelector(".lx-leaf");
+        leaf.getAnimations?.().forEach(a => a.cancel());
         leaf.classList.add("glow");
         // ...and its slot lights up, the count goes up
         slot.classList.add("won", "just");
@@ -297,6 +304,7 @@ const Story = (() => {
         scene.querySelector(".lx-sky").classList.add("out");
         scene.insertAdjacentHTML("beforeend", `<div class="lx-hero lx-keeper">${bookHtml(pages)}<i class="lx-clasp"></i>${hero && typeof Hero !== "undefined" ? `<div class="lx-keeper-hero">${Hero.svg(hero)}</div>` : ""}</div>`);
         const book = scene.querySelector(".lx-keeper .lx-book");
+        void book.offsetWidth;                   // drawn open first, so it can be seen closing
         book.classList.remove("open"); book.classList.add("whole");
         await c.wait(600);
         if (c.skipped) return;

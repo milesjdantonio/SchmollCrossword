@@ -2399,6 +2399,34 @@ export function startCampaign() {
             } }, icon(ic), U.el("span", { text: name }))));
         if (U.view() === "campaign" && map && staged) drawBar();
     }
+    // a copy of a page for something that moves (a cloned canvas is blank, so its picture is copied too)
+    function pageCopy(page, scroll = 0) {
+        const c = page.cloneNode(true), from = page.querySelectorAll("canvas");
+        c.dataset.scroll = scroll;
+        c.querySelectorAll("canvas").forEach((cv, i) => { if (from[i].width && from[i].height) cv.getContext("2d")?.drawImage(from[i], 0, 0); });
+        return c;
+    }
+    const boxOf = (n, extra = {}) => ({ left: n.offsetLeft + "px", top: n.offsetTop + "px", width: n.offsetWidth + "px", height: n.offsetHeight + "px", ...extra });
+    // on a phone the two pages are one long column
+    const oneColumn = el => el.querySelector(".eb-right").offsetTop > el.querySelector(".eb-left").offsetTop + 4;
+    // The cover swinging open: its inside lands as the left-hand page. On a phone it swings off the whole book instead.
+    // Closing is the same thing backwards.
+    function swingCover(layer, closing = false) {
+        const el = layer.querySelector(".eb-book"), left = el.querySelector(".eb-left"), column = oneColumn(el), top = layer.scrollTop;
+        layer.querySelectorAll(".eb-lid").forEach(n => n.remove());
+        const turn = U.el("div", { class: "eb-lid-turn" }, U.el("div", { class: "eb-lid-front" }, U.el("b", { text: "The Everbook" })));
+        if (!column) {
+            const page = pageCopy(left);
+            Object.assign(page.style, { position: "absolute", ...boxOf(left) });
+            turn.append(U.el("div", { class: "eb-lid-back" }, page, U.el("i", { class: "eb-lid-spine" })));
+        }
+        const lid = U.el("div", { class: "eb-lid" + (column ? " column" : ""), "aria-hidden": "true", style: boxOf(el, column ? { top: Math.max(el.offsetTop, top) + "px", height: Math.min(el.offsetHeight, layer.clientHeight - 62) + "px" } : {}) }, turn);
+        lid.inert = true;
+        layer.classList.toggle("opening", !closing);
+        layer.classList.toggle("closing", closing);
+        layer.append(lid);
+        if (!closing) setTimeout(() => { lid.remove(); layer.classList.remove("opening"); }, 640);
+    }
     // Turn to another section: a leaf lifts off one page and turns over the spine. Forward, the right-hand page turns
     // to the left (its back is the new left page); back, the left-hand page turns to the right. Copies of the old pages
     // stand in on top of the new ones until the leaf has passed over them.
@@ -2408,22 +2436,36 @@ export function startCampaign() {
         el.querySelectorAll(".eb-flip").forEach(n => n.remove());
         if (U.motion() === "still") { drawBook(); return; }
         const L = el.querySelector(".eb-left"), R = el.querySelector(".eb-right");
-        const copy = (page, scroll) => { const c = page.cloneNode(true); c.dataset.scroll = scroll; return c; };
-        const oldL = copy(L, L.scrollTop), oldR = copy(R, R.scrollTop);
+        const fast = 1200, oldL = pageCopy(L, L.scrollTop), oldR = pageCopy(R, R.scrollTop);
+        if (oneColumn(el)) {
+            // one sheet, hinged on the left edge: forward, the old one turns away; back, the new one comes down over it
+            const layer = book.layer, was = layer.scrollTop, fwd = dir >= 0, top = L.offsetTop;
+            const sheet = (pages, up) => U.el("div", { class: "eb-sheet" }, U.el("div", { style: { transform: `translateY(${-up}px)` } }, ...pages));
+            layer.scrollTop = 0;
+            drawBook();
+            const flip = U.el("div", { class: "eb-flip column " + (fwd ? "fwd" : "back"), "aria-hidden": "true",
+                style: { left: L.offsetLeft + "px", top: top + "px", width: L.offsetWidth + "px", height: Math.max(120, layer.clientHeight - el.offsetTop - top) + "px" } },
+                ...(fwd ? [sheet([oldL, oldR], was)] : [sheet([oldL, oldR], was), sheet([pageCopy(L), pageCopy(R)], 0)]));
+            flip.lastElementChild.classList.add("turning");
+            flip.inert = true;
+            el.append(flip);
+            flip.lastElementChild.addEventListener("animationend", () => flip.remove());
+            setTimeout(() => flip.remove(), fast);
+            return;
+        }
         drawBook();
-        const newL = copy(L, 0), newR = copy(R, 0);
+        const newL = pageCopy(L), newR = pageCopy(R);
         const fwd = dir >= 0, still = fwd ? L : R, moving = fwd ? R : L;
-        const box = (n, extra = {}) => ({ left: n.offsetLeft + "px", top: n.offsetTop + "px", width: n.offsetWidth + "px", height: n.offsetHeight + "px", ...extra });
         const gap = R.offsetLeft - (L.offsetLeft + L.offsetWidth);              // the spine's width
         const under = fwd ? oldL : oldR, front = fwd ? oldR : oldL, back = fwd ? newL : newR;
-        const leaf = U.el("div", { class: "eb-leaf", style: box(moving, { "transform-origin": fwd ? `${-gap / 2}px 50%` : `calc(100% + ${gap / 2}px) 50%` }) },
+        const leaf = U.el("div", { class: "eb-leaf", style: boxOf(moving, { "transform-origin": fwd ? `${-gap / 2}px 50%` : `calc(100% + ${gap / 2}px) 50%` }) },
             U.el("div", { class: "eb-face front" }, front), U.el("div", { class: "eb-face back" }, back), U.el("i", { class: "eb-shade" }));
-        const flip = U.el("div", { class: "eb-flip " + (fwd ? "fwd" : "back"), "aria-hidden": "true" }, U.el("div", { class: "eb-under-box", style: box(still) }, under), leaf);
+        const flip = U.el("div", { class: "eb-flip " + (fwd ? "fwd" : "back"), "aria-hidden": "true" }, U.el("div", { class: "eb-under-box", style: boxOf(still) }, under), leaf);
         flip.inert = true;
         el.append(flip);
         for (const c of [under, front]) c.scrollTop = +c.dataset.scroll;
         leaf.addEventListener("animationend", e => { if (e.target === leaf) flip.remove(); });
-        setTimeout(() => flip.remove(), 1200);
+        setTimeout(() => flip.remove(), fast);
     }
     // the shop's Items / Abilities switch: the marker slides across and only the list slides in
     function shopSwitch(id) {
@@ -2470,6 +2512,7 @@ export function startCampaign() {
         });
         drawBook();
         document.getElementById("overlay").appendChild(layer);
+        if (U.motion() !== "still") swingCover(layer);
         root.classList.add("cm-book-on");
         Worlds.cover(true);
         Mascot.hush();
@@ -2480,7 +2523,17 @@ export function startCampaign() {
         if (!book) return;
         const { layer, focus } = book;
         book = null;
-        layer.remove();
+        if (quiet || U.motion() === "still") layer.remove();
+        else {
+            // shut to the player at once; what's left is only the cover swinging closed
+            layer.className = "cm-book-layer";
+            layer.inert = true;
+            for (const a of ["role", "aria-modal", "aria-label"]) layer.removeAttribute(a);
+            layer.setAttribute("aria-hidden", "true");
+            layer.querySelectorAll(".eb-flip").forEach(n => n.remove());
+            swingCover(layer, true);
+            setTimeout(() => layer.remove(), 520);
+        }
         root.classList.remove("cm-book-on");
         Worlds.cover(atlasOn);
         wakePortraits();

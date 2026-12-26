@@ -80,11 +80,18 @@ const Changelog = (() => {
                     "How to Play has a new Smart Typing chapter"
                 ] },
                 { title: "Look and Feel", changes: [
+                    "The Everbook opens and closes like a real book, on the campaign map and in every story scene, on computers and phones",
+                    "Turning a page in the Everbook no longer stops halfway, and on a phone the whole page turns",
+                    "In the opening story, the Void now rips the Everbook in two",
                     "Some effects are simpler so they run smoothly: solved boards, results cards, achievement badges and the small drawings on squares",
                     "The marks on squares a boss changed no longer pulse. Click one to bring your letter back, as before",
                     "On touch screens, the rest of the board no longer bobs when you finish a word"
                 ] },
                 { title: "Fixes", changes: [
+                    "Sound now starts on phones that stayed silent, and comes back after a call",
+                    "Pages no longer appear twice when you open them",
+                    "A story scene you leave partway through plays again next time instead of counting as seen",
+                    "Story captions on phones are no longer hidden behind the book",
                     "In Acorn Woods boss fights on a phone, the board and keyboard now fit the screen",
                     "The rays behind the results card reach the bottom of a long card",
                     "New snowflakes in Snow Day pop in at once instead of taking up to 30 seconds"

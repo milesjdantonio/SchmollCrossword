@@ -12,8 +12,14 @@ export const GRIMOIRE_CSS = `
   opacity: 0; transition: opacity .35s ease, transform .9s cubic-bezier(.25,1.2,.4,1); perspective: 1100px; }
 .gr.on { opacity: 1; }
 .gr-light { position: absolute; inset: -70px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,224,138,.55), rgba(176,108,255,.22) 62%, transparent); animation: gr-breathe 2.4s ease-in-out infinite alternate; }
-.gr-cover { position: absolute; inset: 0; border-radius: 12px; border: 3px solid #1b0b18; background: linear-gradient(100deg, #4d1426, #8a2b44 24%, #5c172c 48%, #2a0a16 50%, #5c172c 52%, #8a2b44 76%, #4d1426);
+.gr-fold { position: absolute; left: 0; top: 0; width: 50%; height: 100%; transform-origin: right center; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.45,.05,.3,1) .3s; }
+.gr.closed .gr-fold { transform: rotateY(180deg); transition: none; }
+.gr-inside, .gr-front { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.gr-front { transform: rotateY(180deg); display: grid; place-items: center; box-sizing: border-box; border-radius: 4px 12px 12px 4px; border: 3px solid #1b0b18; background: linear-gradient(120deg, #8a2b44, #5c172c 45%, #2a0a16);
+  box-shadow: inset 0 0 0 3px rgba(255,214,110,.75), inset 0 0 0 6px rgba(40,8,20,.9); }
+.gr-cover { position: absolute; left: 50%; top: 0; right: 0; bottom: 0; border-radius: 0 12px 12px 0; border: 3px solid #1b0b18; border-left: 0; background: linear-gradient(100deg, #2a0a16, #5c172c 6%, #8a2b44 52%, #4d1426);
   box-shadow: 0 16px 34px rgba(0,0,0,.55), inset 0 0 0 3px rgba(255,214,110,.75), inset 0 0 0 6px rgba(40,8,20,.9); }
+.gr-inside .gr-cover { left: 0; border-radius: 12px 0 0 12px; border-left: 3px solid #1b0b18; border-right: 0; background: linear-gradient(100deg, #4d1426, #8a2b44 48%, #5c172c 94%, #2a0a16); }
 .gr-corner { position: absolute; width: 26px; height: 26px; background: linear-gradient(135deg, #fff2b8, #e0a52c 55%, #8a5a0c); border: 2px solid #3a2204; clip-path: polygon(0 0, 100% 0, 0 100%); }
 .gr-corner.a { left: -1px; top: -1px; } .gr-corner.b { right: -1px; top: -1px; rotate: 90deg; } .gr-corner.c { right: -1px; bottom: -1px; rotate: 180deg; } .gr-corner.d { left: -1px; bottom: -1px; rotate: 270deg; }
 .gr-page { position: absolute; top: 12px; bottom: 14px; width: 180px; overflow: hidden; color: #3b2410; text-align: center; box-sizing: border-box;
@@ -43,15 +49,14 @@ export const GRIMOIRE_CSS = `
   background: linear-gradient(90deg, #cdb47c, #f7eac6 18%, #fbf1d4 80%, #e3cf9c); border-radius: 3px 8px 10px 3px; box-shadow: 0 0 12px rgba(0,0,0,.3); }
 .gr-leaf::after { content: ""; position: absolute; inset: 26px 22px; background: repeating-linear-gradient(transparent 0 13px, rgba(90,60,30,.3) 13px 15px); }
 .gr-leaf.turning { animation: gr-turn ${TURN}ms cubic-bezier(.45,.05,.35,1); }
-.gr.shut { opacity: 0; transform-origin: center; transition: opacity .5s ease .45s, transform .55s ease-in; }
-.gr.shut .gr-right, .gr.shut .gr-left { transform: scaleX(.08); transition: transform .4s ease-in; }
-.gr-right { transform-origin: left center; } .gr-left { transform-origin: right center; }
+.gr.shut { opacity: 0; transition: opacity .35s ease .6s; }
+.gr.shut .gr-fold { transform: rotateY(180deg); transition: transform .55s cubic-bezier(.5,.05,.6,1); }
 @keyframes gr-breathe { from { opacity: .6; transform: scale(.95); } to { opacity: 1; transform: scale(1.04); } }
 @keyframes gr-turn { 0% { opacity: 1; transform: rotateY(0); } 92% { opacity: 1; } 100% { opacity: 0; transform: rotateY(-180deg); } }
 @keyframes gr-rip { 30% { transform: translate(10px, -6px) rotate(-5deg); opacity: 1; } 100% { transform: translate(150px, 130px) rotate(48deg); opacity: 0; } }
 @keyframes gr-fly { to { transform: translate(230px, 190px) rotate(230deg) scale(.6); opacity: 0; } }
 @keyframes gr-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .gr, .gr-light, .gr-leaf.turning, .gr-line.gone, .gr-scrap, .gr-chapter { animation: none; transition: opacity .2s; } .gr-line.gone { opacity: 0; } .gr-scrap { display: none; } }
+@media (prefers-reduced-motion: reduce) { .gr, .gr-light, .gr-leaf.turning, .gr-line.gone, .gr-scrap, .gr-chapter { animation: none; transition: opacity .2s; } .gr-fold, .gr.shut .gr-fold { transition: none; } .gr-line.gone { opacity: 0; } .gr-scrap { display: none; } }
 `;
 
 export interface Grimoire {
@@ -76,13 +81,17 @@ export function createGrimoire(entry: Entry, still: () => boolean): Grimoire {
   const el = document.createElement("div");
   el.className = "gr";
   el.setAttribute("aria-hidden", "true");
-  el.innerHTML = `<span class="gr-light"></span><span class="gr-cover"></span>` + ["a", "b", "c", "d"].map(k => `<span class="gr-corner ${k}"></span>`).join("")
-    + `<div class="gr-page gr-left"><small>The Everbook</small><strong></strong><span class="gr-rule"></span><i class="gr-seal"></i><span class="gr-dots"></span></div>`
-    + `<div class="gr-page gr-right"></div><div class="gr-leaf"></div>`;
+  const corner = (k: string) => `<span class="gr-corner ${k}"></span>`;
+  // the right-hand half lies still; the left-hand half folds over it, and its outside is the front cover
+  el.innerHTML = `<span class="gr-light"></span><span class="gr-cover"></span>${corner("b")}${corner("c")}<div class="gr-page gr-right"></div>`
+    + `<div class="gr-fold"><div class="gr-inside"><span class="gr-cover"></span>${corner("a")}${corner("d")}`
+    + `<div class="gr-page gr-left"><small>The Everbook</small><strong></strong><span class="gr-rule"></span><i class="gr-seal"></i><span class="gr-dots"></span></div></div>`
+    + `<div class="gr-front"><i class="gr-seal"></i></div></div><div class="gr-leaf"></div>`;
   const at = <T extends HTMLElement>(q: string) => el.querySelector(q) as T;
   const right = at(".gr-right"), leaf = at(".gr-leaf"), dots = at(".gr-dots"), seal = at(".gr-seal");
   at(".gr-left strong").textContent = entry.name;
   seal.textContent = entry.icon;
+  at(".gr-front .gr-seal").textContent = entry.icon;
   let lines: HTMLElement[] = [], timers: ReturnType<typeof setTimeout>[] = [], shutting = false;
 
   const later = (ms: number, run: () => void) => { timers.push(setTimeout(run, ms)); };
@@ -103,7 +112,9 @@ export function createGrimoire(entry: Entry, still: () => boolean): Grimoire {
     from(x, y) {
       el.style.transition = "none";
       el.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px) scale(.08) rotate(-40deg)`;
+      el.classList.add("closed");                             // it comes out shut, and opens on its way
       void el.offsetWidth;
+      el.classList.remove("closed");
       el.style.transition = "";
       el.classList.add("on");
     },

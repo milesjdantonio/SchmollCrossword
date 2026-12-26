@@ -234,7 +234,6 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
     display: grid; grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr); padding: 14px 16px 16px; border-radius: 16px;
     background: linear-gradient(135deg, var(--cloth) 0%, #4e1420 60%, var(--cloth-dark) 100%);
     box-shadow: 0 30px 70px rgba(0, 0, 0, .55), inset 0 0 0 2px rgba(217, 174, 74, .35);
-    perspective: 1800px; animation: dk-open .4s cubic-bezier(.2, .9, .3, 1);
 }
 @keyframes dk-open { from { opacity: 0; transform: translateY(24px) scale(.97); } }
 .eb-page {
@@ -248,14 +247,48 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 .eb-page ::selection { background: rgba(217, 174, 74, .45); }
 /* turning to another section (campaign.js turnBook): a leaf turns over the spine; under it, a copy of the old page
    that stays put until the leaf lands on it */
-.eb-flip { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.eb-under-box { position: absolute; overflow: hidden; animation: eb-cover .7s steps(1, end) forwards; }
-@keyframes eb-cover { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+.eb-flip { position: absolute; inset: 0; z-index: 3; pointer-events: none; perspective: 3000px; overflow: clip; overflow-clip-margin: 40px; }
+.eb-under-box { position: absolute; overflow: hidden; }
 .eb-flip .eb-page { height: 100%; overflow: hidden; }
-.eb-leaf { position: absolute; transform-style: preserve-3d; animation: eb-leaf-fwd .7s cubic-bezier(.45, .05, .25, 1) forwards; }
+.eb-leaf { position: absolute; transform-style: preserve-3d; animation: eb-leaf-fwd .7s cubic-bezier(.45, .05, .3, 1) forwards; }
 .eb-flip.back .eb-leaf { animation-name: eb-leaf-back; }
-@keyframes eb-leaf-fwd { from { transform: rotateY(0); } 50% { transform: rotateY(-90deg) translateZ(30px); } to { transform: rotateY(-180deg); } }
-@keyframes eb-leaf-back { from { transform: rotateY(0); } 50% { transform: rotateY(90deg) translateZ(30px); } to { transform: rotateY(180deg); } }
+@keyframes eb-leaf-fwd { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
+@keyframes eb-leaf-back { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
+/* on a phone: one sheet hinged on the book's left edge */
+.eb-flip.column { inset: auto; perspective: 1500px; overflow: hidden; border-radius: 8px 8px 0 0; }
+.eb-flip.column .eb-page { height: auto; }
+.eb-sheet { position: absolute; inset: 0; overflow: hidden; background: var(--paper); transform-origin: left center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.eb-sheet.turning { animation: eb-sheet .55s cubic-bezier(.5, .05, .6, .9) forwards; }
+.eb-flip.back .eb-sheet.turning { animation: eb-sheet .55s cubic-bezier(.4, .1, .5, .95) reverse backwards; }
+@keyframes eb-sheet { from { transform: rotateY(0deg); } to { transform: rotateY(-100deg); } }
+/* the cover, opening and closing (campaign.js swingCover) */
+.eb-lid { position: absolute; z-index: 4; pointer-events: none; perspective: 2600px; }
+.eb-lid-turn { position: absolute; left: 50%; top: 0; width: 50%; height: 100%; transform-origin: left center; transform-style: preserve-3d; animation: eb-lid-open .62s cubic-bezier(.45, .05, .3, 1) both; }
+.eb-lid.column .eb-lid-turn { left: 0; width: 100%; animation-name: eb-lid-off; }
+.eb-lid-front, .eb-lid-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: linear-gradient(135deg, #8a2738 0%, var(--cloth) 45%, var(--cloth-dark) 100%); }
+.eb-lid-front { display: grid; place-items: center; border-radius: 6px 16px 16px 6px; box-shadow: inset 10px 0 16px rgba(0, 0, 0, .35); }
+.eb-lid-front::before { content: ""; position: absolute; inset: 22px; border: 3px solid var(--gold); border-radius: 8px; box-shadow: inset 0 0 0 4px rgba(0, 0, 0, .2), inset 0 0 0 6px rgba(217, 174, 74, .45); }
+.eb-lid-front b { padding: 0 40px; text-align: center; font: 700 clamp(1.7rem, 3vw, 2.8rem)/1.15 "Cinzel", Georgia, serif; letter-spacing: .06em; color: #f2d27a; text-shadow: 0 2px 0 #4a2e08; }
+.eb-lid-back { transform: rotateY(180deg); border-radius: 16px 0 0 16px; }
+.eb-lid-back .eb-page { overflow: hidden; }
+.eb-lid-spine { position: absolute; right: 0; top: 14px; bottom: 16px; width: 11px; background: linear-gradient(90deg, #c9b07a, #8a6a34 90%, #6a4e22); }
+.cm-book-layer.opening, .cm-book-layer.closing { overflow: hidden; }
+.cm-book-layer.closing { pointer-events: none; background: rgba(18, 8, 14, .8); animation: eb-gone .5s ease-in both; }
+.cm-book-layer.closing .eb-lid-turn { animation-duration: .4s; animation-direction: reverse; }
+@keyframes eb-gone { 0%, 62% { opacity: 1; } to { opacity: 0; } }
+@keyframes eb-lid-open { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
+@keyframes eb-lid-off { from { transform: rotateY(0deg); } to { transform: rotateY(-100deg); } }
+@media (min-width: 761px) {
+    /* the shut book sits in the middle; until the cover has landed, only the book's right-hand half is there */
+    .eb-tabs, .dk-book-close { transition: opacity .2s; }
+    .opening .eb-tabs, .opening .dk-book-close, .closing .eb-tabs, .closing .dk-book-close { opacity: 0; }
+    .opening .eb-book { animation: eb-body .62s cubic-bezier(.45, .05, .3, 1); }
+    .opening .eb-lid { animation: eb-slide-in .62s cubic-bezier(.45, .05, .3, 1); }
+    .closing .eb-book { animation: eb-body .4s cubic-bezier(.45, .05, .3, 1) reverse both; }
+    .closing .eb-lid { animation: eb-slide-in .4s cubic-bezier(.45, .05, .3, 1) reverse both; }
+}
+@keyframes eb-slide-in { from { transform: translateX(-25%); } to { transform: translateX(0); } }
+@keyframes eb-body { from { transform: translateX(-25%); clip-path: inset(-60px -90px -110px 50%); } to { transform: translateX(0); clip-path: inset(-60px -90px -110px 50%); } }
 .eb-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .eb-face.back { transform: rotateY(180deg); }
 .eb-face > .eb-page { box-shadow: 0 6px 24px rgba(40, 20, 0, .25); }
@@ -268,7 +301,7 @@ html.cm-book-on .mascot, html.cm-book-on .cm-beta { opacity: 0; pointer-events: 
 .eb-switch[data-on="abilities"]::before { translate: calc(100% + 2px) 0; }
 .eb-slide { animation: eb-slide .42s cubic-bezier(.2, .9, .3, 1) backwards; animation-delay: calc(var(--k, 0) * 35ms); }
 @keyframes eb-slide { from { opacity: 0; transform: translateX(calc(var(--d, 1) * 46px)); } }
-@media (prefers-reduced-motion: reduce) { .eb-switch::before { transition: none; } .eb-slide, .eb-leaf, .eb-under-box, .eb-shade { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .eb-switch::before { transition: none; } .eb-slide, .eb-leaf, .eb-shade, .eb-sheet.turning, .eb-lid-turn, .eb-lid, .opening .eb-book, .closing .eb-book { animation: none; } .eb-lid { display: none; } }
 /* bookmark tabs along the top edge, the close button at the left */
 .eb-tabs { position: absolute; top: -34px; right: 46px; display: flex; gap: 4px; }
 .eb-tab {
