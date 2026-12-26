@@ -461,3 +461,24 @@ Time frozen in the first 5 s of the first win in a new browser, before = `676cb6
 - A page tilted or shaken while a layer inside it fades needs its own programs (`AnalyticClip` in the trace): let such layers finish first.
 - Repeat wins (two pairs): Snow 111-113 -> 117-119 fps, Deep Space 111 -> 113-114 (worst gap 100 -> 25-33 ms), Garden unclear.
 - Wait 3 s or more after switching world before timing a first win, or the scene's own start-up is counted.
+
+## First wins: the results card and the page shake (2026-12-25, late)
+
+Time frozen in the first 5 s of the first win in a new browser, before = `a0d6777d`, two runs each unless noted, OneDrive around 270%+:
+
+| Win | Before | Now |
+|---|---|---|
+| Classic (new players start here) | 0.48-0.5 s | 0.12-0.13 s |
+| Classic at phone size (processor not slowed) | 1.06-1.14 s | 0.57-0.62 s |
+| Neon Arcade | 0.72-0.76 s | 0.38 s |
+| Volcano | 0.47 s | 0.25-0.26 s |
+| Garden | 0.51-0.65 s | 0.43-0.61 s (no clear change) |
+| Deep Space, Rift (one run), Acorn Woods (one run) | | no gain |
+
+- **Rounded corners that clip moving things** (`AnalyticClip` in the trace) cost about 0.1 s per kind of thing. The results card is now a
+  rounded `.res-shell` with a square scrolling `.res-card` 7 px inside it. (The scroll bar used to stick out past the corner.)
+- **The page shake** (`FX.shake`) also tilted the page a little, which made every clip on the page one of those. It only moves now, and it
+  moves the screen (`#app > main`), not the whole app: moving `#app` made the browser redraw a gradient (0.28 s).
+- Classic's win piece needed a straight gradient prepared too (`shade` in rive-worker).
+- Garden's win measures the board before it changes the page.
+- Left: at phone size, the results card's drawn outlines and text (0.14 s) and two in the first 0.3 s; Garden's last letter (about 0.09 s of laying out the page).

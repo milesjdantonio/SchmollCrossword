@@ -599,11 +599,11 @@
         document.body.prepend(sides);
     }
 
-    function bloomWin(game, instant) {
+    function bloomWin(game, instant, measured = null) {
         if (game.surrendered) return;
         // (the board measured before anything here changes the page: measured after, it made the browser lay out the
         // whole page on the spot)
-        const boardBox = !instant && document.getElementById("board") ? document.getElementById("board").getBoundingClientRect() : null;
+        const boardBox = measured || (!instant && document.getElementById("board") ? document.getElementById("board").getBoundingClientRect() : null);
         buildSides(instant);
         if (instant) return;
 
@@ -674,11 +674,13 @@
     async function celebrateCine(c, { game, boardEl }) {
         if (game.surrendered) return;
         const still = U.motion() === "still";
-        bloomWin(game, still);
+        // (everything is measured first: measured between changes, the page was laid out again each time)
+        const board = boardEl || document.getElementById("board");
+        const b = board.getBoundingClientRect();
+        const wreath = still ? null : Anim.play("garden-win", { follow: board, ms: 5200, rect: r => ({ x: r.left - r.width * 0.38, y: r.top - r.height * 0.38, w: r.width * 1.76, h: r.height * 1.76 }) });
+        bloomWin(game, still, b);
         Sound.play("bloom");
         if (still) return;
-        const board = boardEl || document.getElementById("board");
-        const wreath = Anim.play("garden-win", { follow: board, ms: 5200, rect: r => ({ x: r.left - r.width * 0.38, y: r.top - r.height * 0.38, w: r.width * 1.76, h: r.height * 1.76 }) });
         c.cleanup(() => wreath.stop());
         Anim.motion().then(({ animate, stagger }) => {
             if (c.skipped) return;
@@ -717,7 +719,6 @@
         FX.burst({ x: W / 2, y: -20, n: 80, colors: PETAL_COLORS, shape: "petal", angle: Math.PI / 2, spread: 1.2, speed: [60, 260], gravity: 60, drag: 0.6, life: [3.5, 5.5], size: [5, 9], wobble: 40, jitter: W * 0.45, jitterY: 10, spin: 3 });
         // a few more that take their time, and are still falling behind the results
         c.later(() => FX.burst({ x: W / 2, y: -20, n: U.touch() ? 14 : 30, colors: PETAL_COLORS, shape: "petal", angle: Math.PI / 2, spread: 1.2, speed: [50, 120], gravity: 45, drag: 0.6, life: [5, 7], size: [5, 9], wobble: 50, jitter: W * 0.48, jitterY: 10, spin: 2 }), 1500);
-        const b = board.getBoundingClientRect();
         c.later(() => FX.burst({ x: b.left + b.width / 2, y: b.top + b.height / 2, n: 40, colors: ["#fff6c0", "#ffffff", "#ffd84d"], shape: "star", glow: true, speed: [120, 420], gravity: 40, drag: 1.2, life: [0.8, 1.5], size: [3, 7], spin: 2 }), 900);
         await c.wait(3400);
     }

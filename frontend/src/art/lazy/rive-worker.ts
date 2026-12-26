@@ -30,7 +30,7 @@ function load() {
     }
     return runtime;
 }
-// Every piece fills curved shapes with round gradients, see-through and solid. The first one a new browser is asked for
+// Every piece fills curved shapes with round and straight gradients, see-through and solid. The first one a new browser is asked for
 // holds the page up for about 0.15 s while the graphics driver prepares it, so one of each is drawn, unseen, while the
 // puzzle opens instead of in the middle of a win.
 let shaded = false;
@@ -40,8 +40,8 @@ function shade() {
     try {
         const cv = new OffscreenCanvas(256, 256), g = cv.getContext("2d");
         if (!g) return;
-        for (const end of ["rgba(40,60,90,0)", "#28465a"]) {
-            const gr = g.createRadialGradient(128, 128, 0, 128, 128, 110);
+        for (const [round, end] of [[1, "rgba(40,60,90,0)"], [1, "#28465a"], [0, "rgba(40,60,90,0)"], [0, "#28465a"]] as [number, string][]) {
+            const gr = round ? g.createRadialGradient(128, 128, 0, 128, 128, 110) : g.createLinearGradient(20, 0, 236, 0);
             gr.addColorStop(0, "#fff");
             gr.addColorStop(0.5, "#8ac");
             gr.addColorStop(1, end);

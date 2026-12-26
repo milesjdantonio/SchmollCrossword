@@ -47,7 +47,7 @@
 }
 [data-world="overdrive"] .btn, [data-world="overdrive"] .tool, [data-world="overdrive"] .modes, [data-world="overdrive"] .bar-group, [data-world="overdrive"] .difficulty, [data-world="overdrive"] .timer-wrap,
 [data-world="overdrive"] .helper-row button, [data-world="overdrive"] .opt span, [data-world="overdrive"] .streak-badge, [data-world="overdrive"] .result-banner,
-[data-world="overdrive"] .res-card, [data-world="overdrive"] .m-bubble, [data-world="overdrive"] .toast, [data-world="overdrive"] .modes a, [data-world="overdrive"] .difficulty button,
+[data-world="overdrive"] .res-card, [data-world="overdrive"] .res-shell, [data-world="overdrive"] .m-bubble, [data-world="overdrive"] .toast, [data-world="overdrive"] .modes a, [data-world="overdrive"] .difficulty button,
 [data-world="overdrive"] .clue-bar, [data-world="overdrive"] .cb-num, [data-world="overdrive"] .wk-day i, [data-world="overdrive"] .switch .track, [data-world="overdrive"] .switch .track::after { border-radius: 0; }
 [data-world="overdrive"] .btn { border: 3px solid var(--accent-2); font: .62rem "Press Start 2P", monospace; text-transform: uppercase; }
 [data-world="overdrive"] .btn.primary { border-color: var(--accent); }

@@ -1103,7 +1103,7 @@ export function startPuzzleScreen() {
       const p = game.puzzle!;
       const modal = U.el("div", { class: "results", role: "dialog", "aria-modal": "true", "aria-labelledby": "res-title" });
       const card = U.el("div", { class: "res-card" });
-      modal.appendChild(card);
+      modal.appendChild(U.el("div", { class: "res-shell" }, card));
       card.append(
           U.el("div", { class: "res-rays", "aria-hidden": "true", html: RAYS }),
           U.el("small", { class: "res-kicker", text: info.custom ? "CUSTOM PUZZLE" : info.week ? `PUZZLE OF THE WEEK · ${weekName(info.week).toUpperCase()}` + (info.practice ? " · PRACTICE" : "") : info.archive ? `ARCHIVE · ${new Date(p.date + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }).toUpperCase()} · ${p.difficulty.toUpperCase()}` : (info.campaign ? (info.campaign.special ? "BOSS" : `${(Worlds.byId[info.campaign.world] || ({} as Partial<World>)).secret ? "SECRET WORLD" : "WORLD " + (info.campaign.si + 1)} · ${info.campaign.boss ? "BOSS FIGHT" : "LEVEL " + info.campaign.level}`) : "DAILY · " + p.difficulty.toUpperCase()) + (info.practice ? " · PRACTICE" : "") }),

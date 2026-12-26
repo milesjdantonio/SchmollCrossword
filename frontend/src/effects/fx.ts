@@ -649,11 +649,12 @@ export function startFx() {
     // Shake the page (the #app element) for a moment
     function shake(power = 10, dur = 380, target) {
         if (U.motion() !== "full") return;
-        const node = target || document.getElementById("app");
+        const node = target || document.querySelector("#app > main") || document.getElementById("app");   // (the screen, without the top bar)
+        // (only from side to side and up and down: a page tilted even a little makes a new browser stop once for every kind of thing on it that's clipped)
         const frames = [];
         for (let i = 0; i <= 8; i++) {
             const k = 1 - i / 8, p = power * k;
-            frames.push({ transform: i === 8 ? "none" : `translate(${U.rand(-p, p).toFixed(1)}px, ${U.rand(-p, p).toFixed(1)}px) rotate(${U.rand(-p, p) * 0.03}deg)` });
+            frames.push({ transform: i === 8 ? "none" : `translate(${U.rand(-p, p).toFixed(1)}px, ${U.rand(-p, p).toFixed(1)}px)` });
         }
         node.animate(frames, { duration: dur, easing: "linear" });
     }

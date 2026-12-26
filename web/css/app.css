@@ -924,6 +924,32 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
     transition: transform .55s cubic-bezier(.2, 1.4, .4, 1);
 }
 .results.in .res-card { transform: none; }
+/* The results card scrolls when it's tall, so it's two boxes: a rounded shell, and a square one inside it that scrolls.
+   (Rounded corners that cut off moving things stop a new browser for 0.1 s, once for each kind of thing, and the scroll
+   bar stuck out past the corner. 7 px in, a square box is inside the curve.) */
+.res-shell {
+    width: min(450px, 100%);
+    padding: 7px;
+    background: var(--surface-solid);
+    border: 2px solid var(--line);
+    border-radius: 22px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
+    transform: translateY(40px) scale(.88);
+    transition: transform .55s cubic-bezier(.2, 1.4, .4, 1);
+}
+.results.in .res-shell { transform: none; }
+.res-shell > .res-card {
+    width: auto;
+    max-height: calc(100vh - 50px);
+    padding: 19px 19px 15px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+    transition: none;
+}
+.res-rays { inset: 7px; }
 .res-rays { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 /* (drawn wedges, not a conic gradient: the first one a browser shows takes it a third of a second) */
 .res-rays svg {
