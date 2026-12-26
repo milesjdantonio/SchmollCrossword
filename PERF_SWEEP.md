@@ -439,3 +439,25 @@ The other levels (one run each, before these changes) lost 3-10%.
 - **Snow:** on touch screens the frost's small lines appear instead of drawing themselves, and its drawings have no glow.
 - **The background's colour** (it fills in as you solve) changes at once on touch screens: its one-second slide restarted with every letter, so it never stopped.
 - **Boss fights:** the arena's flying debris (chaos.ts) rests whenever the arena is asleep, not only while typing fast.
+
+## First wins in Snow and Deep Space (2026-12-25, night)
+
+Time frozen in the first 5 s of the first win in a new browser, before = `676cb62a`, two or three runs each, OneDrive at 300-460%:
+
+| Win | Before | Now |
+|---|---|---|
+| Snow | 0.94-0.99 s, worst 0.26 s | 0.06-0.2 s, worst 0.09 s |
+| Deep Space | 1.1-1.3 s, worst 0.43-0.46 s | 0.57-0.68 s, worst 0.12-0.23 s |
+| Classic | 0.57-0.6 s | 0.49-0.5 s |
+| Garden, Neon Arcade | | no clear change |
+
+- **The black hole:** its rings used sweep gradients of 13 colours. They're baked by the processor into eight pictures that only turn
+  (`prepare`/`bake` in space-scene), one picture every 50 ms while the board charges up. The dark falloff is a picture too.
+- **Snow:** the globe is one painted picture (`globePicture`), the frost on each square a small picture that fades in
+  (`.sn-rime`; blurred shadows moving on every square stopped the browser again and again).
+- **The band of light** is a strip that slides; it used to repaint the board every frame. Deep Space is the only world that clips its
+  board (`--shine-run: board-shine-across`).
+- **The first big animated piece (0.13-0.18 s in most worlds):** the Rive worker draws two gradient shapes unseen when a puzzle opens (`shade`).
+- A page tilted or shaken while a layer inside it fades needs its own programs (`AnalyticClip` in the trace): let such layers finish first.
+- Repeat wins (two pairs): Snow 111-113 -> 117-119 fps, Deep Space 111 -> 113-114 (worst gap 100 -> 25-33 ms), Garden unclear.
+- Wait 3 s or more after switching world before timing a first win, or the scene's own start-up is counted.

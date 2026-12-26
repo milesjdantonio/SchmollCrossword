@@ -170,7 +170,7 @@
     border-color: transparent;
     box-shadow: 0 0 18px rgba(124, 92, 255, .55);
 }
-[data-world="space"] .board { overflow: hidden; }
+[data-world="space"] .board { --shine-run: board-shine-across; overflow: hidden; }
 [data-world="space"] .board::before {
     content: "";
     position: absolute;
@@ -589,8 +589,10 @@ svg.garden.whole .sparkle-burst { opacity: 1; }
 [data-world="snow"] .cell.sn-iced { background-image: linear-gradient(160deg, rgba(255, 255, 255, .55), rgba(170, 215, 250, .35) 60%, rgba(255, 255, 255, .5)); }
 [data-world="snow"][data-theme="dark"] .cell.sn-iced { background-image: linear-gradient(160deg, rgba(140, 200, 255, .22), rgba(60, 110, 180, .12) 60%, rgba(160, 210, 255, .2)); }
 .board.sn-frozen { box-shadow: 0 0 0 3px #cfe8fb, 0 0 34px rgba(140, 200, 250, .6), var(--board-shadow); }
-.cell.sn-freeze { animation: sn-freeze .55s ease var(--fz, 0ms) both; }
-@keyframes sn-freeze { 0% { box-shadow: inset 0 0 0 0 rgba(150, 210, 255, 0); } 50% { box-shadow: inset 0 0 26px rgba(220, 240, 255, 1); } 100% { box-shadow: inset 0 0 18px rgba(130, 195, 245, .85); } }
+/* frost creeps in from each square's edges: a small picture that fades in (blurred shadows moving on every square made a new
+   browser stop again and again) */
+.sn-rime { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEGklEQVR42u2aXZLbNhCEvwZBinJy/5vkNjlBHuP1avVDdB5mQNKyH5cVu0qsmiJL4grdQM8QO0399ffHP0AzNCJs4/UaTBxmuz76UAbarou0u4YClAq0Zm6Gh809z488L4YFaPaO4EFEnsCWBDpIDIIqUfM8CmoRU3XM/qOZj4yrzS1J3ZPUQhDqK3XEagiQNvA1wY+CsYhJYiriVGAuYjbUmrN7T/DvS+PSzMV8R+ZuuAOLzXKglCQxAEOCHjvoZuYizhSWZDsgppqSeDRzTfBvi3lvERcHsZvhZvMAlt0qfC740PWQUply1ucizkUxgTSgMBRxAlxtbPPImb4ssQpfm/mW0VfjRpA4lIDEgAN8n3WLu8VCAWAoZkrMrmw5cEug7818W8y/nYTNpZmr4Za5sByjHwYcs29xkjibNQeRGYoYmzkbHkCrWTYXw72Zawuwffa/NvPWzLvNh+HaZXRIBniVz8kwl8i71jUvM+aq3HsuVkcOLDZ3m1tqvpN4y/jmkNLVTi0eU4UGwSg4aQc+y+lYzJwY745cdM0bmmFpUY1uho+UzXuCf+u5QPzww/78BACqzSi4F1jaDrzF3LaKuHRyXUINeKTebnnj1V6JXEzIiJ4Hny+fjmdCtGYoMBjGBrPMrSieTf2ZRK6Ad0/aJTUeZROuGR8J/pKJ/OkS8iahxQZEMYw5fq+Aj8S47gq6hOwgseweVo8sVfeUza3/EFEBjjiq+0MKxr61QVn5FNj2Zbwm+741cG4tVjIZj4xldz4iiSHA78cL0Pp+G9P3Y+UHFf64z/Fu9+anez8/CwIcWST89P0P4xd+8+NF4EXgReBF4EXgReBF4EXgReBF4EXgReBF4FcgIJ7cEbaWd/9AT/ce8U+9ulHwjONn49cnZyQ6xFuXeMguQc3o10cd9SfjdYem20odp9iB2Vrb+Qd4tXRGmxGYFP3I3vo4qjc6ETEqDI5K2ErfkWFHYO9JDRIVMykAn9ZGq2j22nR6HNQUqhCmhmDejT/l5zUxlpS/amq8e1Jjd0asaHGvjdZs9wEj8OCg5i6BYS7irIi5iFPROqljrshKoHeAh6Iw05qZJc69Px+uTjRae3tdOkhCyvZ62Ep/FPFF4pykphLfD70AVQX5IfW2elJ+6s/vGq3HGRybP3ZKHF+K+DOJnCXmxDgq8mWVUHcFT6sntYEsyha34bY2WjnIYmI1+Par0ONcxEmR4EOXUOmm8WrfaLMyu7mgvcmng02+7lCyOpR/rHJKKSnypVQJSdT0Y88QbqAcnlRxOCNF2Z/X/2azfhlCUueUUZW6hGIFTpT0YVndwPlXMbr7agxllVHdJCTGAnNuLoZipuYwl3/JVw0imceQ0JYDc5bS0+/ysofybZVSxGSoiOl3e93mP4A74UlFxrFlAAAAAElFTkSuQmCC") 0 0 / 100% 100% no-repeat; animation: sn-rime .55s ease var(--fz, 0ms) both; }
+@keyframes sn-rime { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: .8; } }
 svg.snow-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .sn-cap { fill: #ffffff; filter: drop-shadow(0 .02px .02px rgba(60, 100, 140, .35)); }
 [data-theme="dark"] .sn-cap { fill: #e6eef9; }
@@ -621,31 +623,8 @@ svg.snow-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 
     .sn-frost, [data-theme="dark"] .sn-crystal { filter: none; }
 }
 .sn-globe { position: fixed; z-index: 830; pointer-events: none; animation: sn-globe-in .5s cubic-bezier(.2, 1.4, .4, 1) backwards; }
-.sn-glass {
-    position: absolute;
-    inset: 0;
-    border: 3px solid rgba(255, 255, 255, .75);
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, .55), rgba(255, 255, 255, .06) 32%, rgba(180, 220, 255, .1) 72%, rgba(255, 255, 255, .38));
-    box-shadow: inset 0 0 50px rgba(255, 255, 255, .5), inset -20px -30px 60px rgba(120, 170, 220, .25), 0 24px 60px rgba(20, 50, 90, .35);
-}
-.sn-glass::after { content: ""; position: absolute; top: 9%; left: 16%; width: 28%; height: 16%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0)); transform: rotate(-30deg); }
-.sn-base {
-    position: absolute;
-    top: 86%;
-    left: 50%;
-    display: grid;
-    place-items: center;
-    width: 76%;
-    height: 22%;
-    background: linear-gradient(#a0442e, #6e2a1c);
-    border: 3px solid #4d1c12;
-    border-radius: 14px 14px 26px 26px;
-    box-shadow: inset 0 3px 0 rgba(255, 255, 255, .25), 0 10px 24px rgba(0, 0, 0, .3);
-    transform: translateX(-50%);
-    clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
-}
-.sn-base span { color: #ffe6a8; font: 700 clamp(1rem, 3.4vw, 1.6rem) "Comfortaa", sans-serif; letter-spacing: .08em; text-shadow: 0 2px 0 #4d1c12; }
+/* (one picture, painted by globePicture in worlds/snow) */
+.sn-globe canvas { position: absolute; top: 0; left: 0; width: 100%; height: 120%; }
 .sn-globe.pop { animation: sn-pop .45s ease-out forwards; }
 @keyframes sn-globe-in { from { transform: scale(.2); opacity: 0; } }
 /* (no blur: the browser stood still for a third of a second getting one ready) */

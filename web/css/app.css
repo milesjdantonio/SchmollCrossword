@@ -789,19 +789,21 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
 .board.solved .cell:not(.block) { background: var(--solved); }
 /* the band of light is a tiny ready-made picture: a gradient here stops a new browser for 0.2 s while the graphics driver prepares it */
 :root { --shine: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAACCAYAAADo+dq5AAAAgUlEQVR42uXQkRqAMBiF4Z4kCJIgSIJJECRBEgRJMEiCJAiSIAmCZNBNrw/OXQSv7Nn+/5wF3vsQEWIkSJEhRwGDEhVqNGjRoceAERYTZixYsWHHgRMXbjxweMXp7NadU292zVg1c9YOq52DMnTK1ChjpcxGHXJ1StUxVucw+PsHfNbHoaCEdoG4AAAAAElFTkSuQmCC"); }
-/* a solved board: a band of light sweeps across it once */
+/* a solved board: a band of light sweeps across it once (a strip that slides, so nothing is painted again while it moves).
+   Nothing clips a board, so the band stays inside it and fades at both ends; a world that does clip its board says so with
+   --shine-run, and there it slides in from outside (a fading layer inside rounded corners is one more thing to prepare) */
 .board.solved::after {
     content: "";
     position: absolute;
-    inset: 3px;
+    inset: 3px auto 3px 3px;
+    width: 40%;
     z-index: 6;
     pointer-events: none;
-    background: var(--shine) 0 0 / 40% 100% no-repeat;
-    animation: board-shine 1.5s ease-out .25s both;
+    background: var(--shine) 0 0 / 100% 100% no-repeat;
+    animation: var(--shine-run, board-shine) .9s ease-in-out .1s both;
 }
-/* (a small picture of the band slides across: three colour stops, because the first gradient with more than four that a
-   browser shows holds it up for a quarter of a second) */
-@keyframes board-shine { from { background-position: -70% 0; } to { background-position: 170% 0; } }
+@keyframes board-shine { 0% { transform: translateX(0); opacity: 0; } 20%, 80% { opacity: 1; } 100% { transform: translateX(149%); opacity: 0; } }
+@keyframes board-shine-across { from { transform: translateX(-105%); } to { transform: translateX(255%); } }
 .board.surrendered .cell:not(.block) { filter: saturate(.4); }
 
 .helpers {

@@ -30,6 +30,31 @@ function load() {
     }
     return runtime;
 }
+// Every piece fills curved shapes with round gradients, see-through and solid. The first one a new browser is asked for
+// holds the page up for about 0.15 s while the graphics driver prepares it, so one of each is drawn, unseen, while the
+// puzzle opens instead of in the middle of a win.
+let shaded = false;
+function shade() {
+    if (shaded) return;
+    shaded = true;
+    try {
+        const cv = new OffscreenCanvas(256, 256), g = cv.getContext("2d");
+        if (!g) return;
+        for (const end of ["rgba(40,60,90,0)", "#28465a"]) {
+            const gr = g.createRadialGradient(128, 128, 0, 128, 128, 110);
+            gr.addColorStop(0, "#fff");
+            gr.addColorStop(0.5, "#8ac");
+            gr.addColorStop(1, end);
+            g.fillStyle = gr;
+            g.beginPath();
+            g.moveTo(20, 128);
+            g.bezierCurveTo(20, 40, 236, 40, 236, 128);
+            g.bezierCurveTo(236, 200, 20, 200, 20, 128);
+            g.fill();
+        }
+        createImageBitmap(cv).then(b => b.close(), () => null);
+    } catch { /* it's only a head start */ }
+}
 function file(name: string) {
     let f = files.get(name);
     if (!f) {
@@ -129,7 +154,7 @@ function drop(p: any) {
 self.onmessage = (e: MessageEvent) => {
     const m = e.data, p = pieces.get(m.id);
     if (m.type === "init") base = m.base;
-    else if (m.type === "warm") { load().catch(() => null); for (const n of m.names) file(n).catch(() => null); }
+    else if (m.type === "warm") { shade(); load().catch(() => null); for (const n of m.names) file(n).catch(() => null); }
     else if (m.type === "play") { least = m.fps < 120 ? 1000 / m.fps - 4.5 : 0; void play(m); }
     else if (m.type === "twin") pieces.set(m.id, { id: m.id, of: m.of, canvas: m.canvas, g: m.canvas.getContext("2d") });
     else if (!p) return;

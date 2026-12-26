@@ -146,7 +146,7 @@
             crystals = new Map();
             frosts = new Map();
             icicles = [];
-            Game.openCells().forEach(cell => cell.classList.remove("sn-iced", "sn-freeze"));
+            Game.openCells().forEach(cell => cell.classList.remove("sn-iced"));
             if (boardRef) boardRef.classList.remove("sn-frozen");
         }
         return { attach, update, type, wordDone, restoreSolved, reset: clear, clear };
@@ -155,6 +155,72 @@
     // ---------------------------------------------------------------------------------------------
     // The win: freeze, snow globe, burst, snowman
     // ---------------------------------------------------------------------------------------------
+    // The snow globe, 2R wide and 2.4R tall, painted once by the processor: glass, a wooden stand and its name. As one plain
+    // picture it can pop in and shake without the graphics chip preparing anything new.
+    function globePicture(R) {
+        const k = Math.min(1.25, devicePixelRatio || 1), cv = Worlds.canvas(1, 1), S = R * 2;
+        cv.width = Math.round(S * k);
+        cv.height = Math.round(S * 1.2 * k);
+        const g = cv.getContext("2d", { willReadFrequently: true });
+        g.scale(k, k);
+        const round = (stops, x, y, r) => {
+            const gr = g.createRadialGradient(x, y, 0, x, y, r);
+            for (const [at, col] of stops) gr.addColorStop(at, col);
+            return gr;
+        };
+        g.beginPath();
+        g.arc(R, R, R - 1.5, 0, TAU);
+        g.fillStyle = round([[0, "rgba(255,255,255,.04)"], [0.62, "rgba(190,224,255,.1)"], [0.88, "rgba(225,242,255,.28)"], [1, "rgba(255,255,255,.62)"]], R, R, R);
+        g.fill();
+        g.fillStyle = round([[0, "rgba(255,255,255,.5)"], [1, "rgba(255,255,255,0)"]], R * 0.62, R * 0.5, R * 0.7);
+        g.fill();
+        g.lineWidth = 3;
+        g.strokeStyle = "rgba(255,255,255,.8)";
+        g.stroke();
+        g.save();                                                       // the shine on the glass
+        g.translate(S * 0.3, S * 0.17);
+        g.rotate(-Math.PI / 6);
+        g.scale(1, 0.57);
+        g.fillStyle = round([[0, "rgba(255,255,255,.7)"], [1, "rgba(255,255,255,0)"]], 0, 0, S * 0.14);
+        g.fillRect(-S * 0.14, -S * 0.14, S * 0.28, S * 0.28);
+        g.restore();
+        const x = S * 0.12, y = S * 0.86, w = S * 0.76, h = S * 0.22, wood = g.createLinearGradient(0, y, 0, y + h);
+        wood.addColorStop(0, "#a0442e");
+        wood.addColorStop(1, "#6e2a1c");
+        g.save();                                                       // the stand's shadow
+        g.translate(R, y + h + S * 0.02);
+        g.scale(1, 0.1);
+        g.fillStyle = round([[0, "rgba(20,30,50,.4)"], [1, "rgba(20,30,50,0)"]], 0, 0, w * 0.6);
+        g.fillRect(-w * 0.6, -w * 0.6, w * 1.2, w * 1.2);
+        g.restore();
+        g.beginPath();
+        g.moveTo(x + w * 0.07, y);
+        g.lineTo(x + w * 0.93, y);
+        g.quadraticCurveTo(x + w * 0.95, y, x + w * 0.955, y + h * 0.12);
+        g.lineTo(x + w * 0.99, y + h * 0.85);
+        g.quadraticCurveTo(x + w, y + h, x + w * 0.96, y + h);
+        g.lineTo(x + w * 0.04, y + h);
+        g.quadraticCurveTo(x, y + h, x + w * 0.01, y + h * 0.85);
+        g.lineTo(x + w * 0.045, y + h * 0.12);
+        g.quadraticCurveTo(x + w * 0.05, y, x + w * 0.07, y);
+        g.closePath();
+        g.fillStyle = wood;
+        g.fill();
+        g.strokeStyle = "#4d1c12";
+        g.stroke();
+        g.fillStyle = "rgba(255,255,255,.25)";
+        g.fillRect(x + w * 0.075, y + 2.5, w * 0.85, 3);
+        g.font = `700 ${U.clamp(innerWidth * 0.034, 16, 25.6)}px Comfortaa, sans-serif`;
+        if ("letterSpacing" in g) g.letterSpacing = "2px";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillStyle = "#4d1c12";
+        g.fillText("SNOW DAY!", R, y + h / 2 + 3);
+        g.fillStyle = "#ffe6a8";
+        g.fillText("SNOW DAY!", R, y + h / 2 + 1);
+        return cv;
+    }
+
     async function celebrate(c, { boardEl }) {
         if (U.motion() === "still") return;
         const b = boardEl.getBoundingClientRect();
@@ -166,15 +232,18 @@
         for (const cell of Game.openCells()) {
             const p = U.center(cell), d = Math.min(...corners.map(([x, y]) => Math.hypot(p.x - x, p.y - y)));
             cell.style.setProperty("--fz", Math.round(d / maxD * 650) + "ms");
-            cell.classList.add("sn-freeze");
+            cell.appendChild(U.el("i", { class: "sn-rime", "aria-hidden": "true" }));
         }
-        c.cleanup(() => Game.openCells().forEach(cell => cell.classList.remove("sn-freeze")));
-        await c.wait(900);
+        c.cleanup(() => boardEl.querySelectorAll(".sn-rime").forEach(el => el.remove()));
+        await c.wait(450);
+        if (c.skipped) return;
+        const glass = globePicture(R);                                  // (painted while the frost spreads)
+        await c.wait(450);
         if (c.skipped) return;
 
         // 2. a snow globe forms around the board, and gets a good shake
-        const globe = U.el("div", { class: "sn-globe", "aria-hidden": "true", style: { left: cx - R + "px", top: cy - R + "px", width: R * 2 + "px", height: R * 2 + "px" },
-            html: `<div class="sn-glass"></div><div class="sn-base"><span>SNOW DAY!</span></div>` });
+        const globe = U.el("div", { class: "sn-globe", "aria-hidden": "true", style: { left: cx - R + "px", top: cy - R + "px", width: R * 2 + "px", height: R * 2 + "px" } });
+        globe.appendChild(glass);
         document.getElementById("overlay").appendChild(globe);
         c.cleanup(() => globe.remove());
         FX.follow(c, boardEl, globe);
@@ -214,6 +283,8 @@
         Sound.play("jingle");
         const shake = [{ transform: "none" }, { transform: "translate(-14px, 4px) rotate(-7deg)" }, { transform: "translate(14px, -3px) rotate(7deg)" },
             { transform: "translate(-12px, 3px) rotate(-6deg)" }, { transform: "translate(10px, -2px) rotate(5deg)" }, { transform: "translate(-5px, 1px) rotate(-2deg)" }, { transform: "none" }];
+        // the frost joins the board's own picture before it shakes (tilted, each square's layer would need clipping)
+        boardEl.querySelectorAll(".sn-rime").forEach(el => { el.style.animation = "none"; el.style.opacity = ".8"; });
         const a1 = globe.animate(shake, { duration: 1300, easing: "ease-in-out" }), a2 = boardEl.animate(shake, { duration: 1300, easing: "ease-in-out" });
         c.cleanup(() => { a1.cancel(); a2.cancel(); });
         await c.wait(1300);

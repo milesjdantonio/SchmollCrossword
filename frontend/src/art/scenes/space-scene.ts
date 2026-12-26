@@ -20,44 +20,100 @@ export function spaceParts() {
     const R0 = U.rng(1977);
     const CLUMPS = Array.from({ length: RINGS }, () => Array.from({ length: 12 }, () => 0.35 + R0() * 0.65));
 
-    // Each ring's gradient depends on its angle (in 5-degree steps) and the glow: made once and kept, because making
-    // 44 of them every frame (two halves of 22 rings) was most of what the black hole cost to draw
-    const STEPS = 72, ringCache = new Map();
-    function ringGradient(g: CanvasRenderingContext2D, i: number, start: number, glow) {
-        const q = ((Math.round(start / TAU * STEPS) % STEPS) + STEPS) % STEPS, key = i * 100000 + q * 1000 + Math.round(glow * 100);
-        let cg = ringCache.get(key);
-        if (!cg) {
-            const k = i / (RINGS - 1), s0 = q / STEPS * TAU;
-            cg = g.createConicGradient(s0, 0, 0);
-            for (let j = 0; j <= 12; j++) {
-                const a = s0 + (j / 12) * TAU;
-                const doppler = 0.4 + 0.6 * (0.5 - 0.5 * Math.cos(a));        // the side spinning toward us is brighter
-                const alpha = CLUMPS[i][j % 12] * doppler * (1 - k) ** 1.15 * glow;
-                cg.addColorStop(j / 12, `rgba(${RING_COL[i]},${alpha.toFixed(3)})`);
-            }
-            if (ringCache.size > 6000) ringCache.clear();
-            ringCache.set(key, cg);
-        }
-        return cg;
+    // The disk is made of rings, each lumpy all the way round, brighter on the side that spins toward us, and turning at its
+    // own speed. The rings are drawn once by the processor (a gradient with this many colours, drawn by the graphics chip,
+    // made the page stand still for a third of a second the first time), in BANDS pictures that only turn after that.
+    const BANDS = 8, PIC = 512, REACH = 4.6;                           // a picture's size, and how many radii of the hole it covers each way
+    const baked = new Map<number, any>();
+    let turning: any = null;
+    function picture(size: number, paint) {
+        const c = Worlds.canvas(1, 1);
+        c.width = c.height = size;
+        const x = c.getContext("2d", { willReadFrequently: true });
+        x.translate(size / 2, size / 2);
+        paint(x);
+        return c;
     }
-    function disk(g: CanvasRenderingContext2D, x: number, y: number, r: number, tilt, spin: number, back: boolean, glow) {
-        g.save();
-        g.translate(x, y);
-        g.scale(1, tilt);
-        for (let i = 0; i < RINGS; i++) {
-            const k = i / (RINGS - 1), rr = r * (1.55 + k * 2.9), start = spin * (1.7 - k * 1.1);
-            g.strokeStyle = ringGradient(g, i, start, glow);
-            g.lineWidth = r * 0.16;
-            g.beginPath();
-            if (back) g.arc(0, 0, rr, Math.PI, TAU); else g.arc(0, 0, rr, 0, Math.PI);
-            g.stroke();
+    // Makes one of the pictures at a time; true once they're all there (a win asks a few frames ahead, so no frame does it all)
+    const making = new Map<number, any>();
+    function prepare(glow) {
+        const key = Math.round(glow * 100);
+        if (baked.has(key)) return true;
+        if (!making.has(key)) making.set(key, bake(glow));
+        const step = making.get(key).next();
+        if (!step.done) return false;
+        baked.set(key, step.value);
+        making.delete(key);
+        return true;
+    }
+    function* bake(glow) {
+        const u = PIC / 2 / REACH, bands: any[] = [];
+        for (let b = 0; b < BANDS; b++) {
+            const from = Math.round(b * RINGS / BANDS), to = Math.round((b + 1) * RINGS / BANDS);
+            bands.push({ speed: 1.7 - (from + to - 1) / 2 / (RINGS - 1) * 1.1, pic: picture(PIC, x => {
+                x.globalCompositeOperation = "lighter";
+                x.lineWidth = u * 0.16;
+                for (let i = from; i < to; i++) {
+                    const k = i / (RINGS - 1), cg = x.createConicGradient(0, 0, 0);
+                    for (let j = 0; j <= 12; j++) cg.addColorStop(j / 12, `rgba(${RING_COL[i]},${Math.min(1, CLUMPS[i][j % 12] * (1 - k) ** 1.15 * glow).toFixed(3)})`);
+                    x.strokeStyle = cg;
+                    x.beginPath();
+                    x.arc(0, 0, u * (1.55 + k * 2.9), 0, TAU);
+                    x.stroke();
+                }
+            }) });
+            yield;
         }
-        g.restore();
+        const toward = picture(256, x => {
+            const cg = x.createConicGradient(0, 0, 0);
+            for (let j = 0; j <= 24; j++) cg.addColorStop(j / 24, `rgba(0,0,0,${(0.4 + 0.6 * (0.5 - 0.5 * Math.cos(j / 24 * TAU))).toFixed(3)})`);
+            x.fillStyle = cg;
+            x.fillRect(-128, -128, 256, 256);
+        });
+        // the far side of the disk, bent by gravity up over the top and down under the bottom of the hole
+        const halo = picture(512, x => {
+            const h = 256 / 1.8, hc = x.createConicGradient(-Math.PI / 2, 0, 0);
+            [[0, ".95"], [0.12, ".5"], [0.25, ".12"], [0.38, ".45"], [0.5, ".75"], [0.62, ".42"], [0.75, ".1"], [0.88, ".5"], [1, ".95"]]
+                .forEach(([p, a]) => hc.addColorStop(p as number, `rgba(255,${p === 0 || p === 1 ? 236 : p === 0.5 ? 220 : 165},${p === 0 || p === 1 || p === 0.5 ? 190 : 90},${a})`));
+            x.globalCompositeOperation = "lighter";
+            x.strokeStyle = hc;
+            for (const [rr, w, a] of [[1.34, 0.36, 0.45], [1.2, 0.14, 0.9], [1.55, 0.24, 0.22]]) {
+                x.globalAlpha = Math.min(1, a * glow);
+                x.lineWidth = h * w;
+                x.beginPath();
+                x.ellipse(0, 0, h * rr, h * rr * 0.93, 0, 0, TAU);
+                x.stroke();
+            }
+        });
+        return { bands, toward, halo };
+    }
+    function turn(spin: number, set) {
+        if (!turning) { turning = Worlds.canvas(1, 1); turning.width = turning.height = PIC; }
+        const x = turning.getContext("2d");
+        x.setTransform(1, 0, 0, 1, 0, 0);
+        x.globalCompositeOperation = "source-over";
+        x.clearRect(0, 0, PIC, PIC);
+        x.globalCompositeOperation = "lighter";
+        for (const b of set.bands) {
+            const a = spin * b.speed, cs = Math.cos(a), sn = Math.sin(a);
+            x.setTransform(cs, sn, -sn, cs, PIC / 2, PIC / 2);
+            x.drawImage(b.pic, -PIC / 2, -PIC / 2);
+        }
+        x.setTransform(1, 0, 0, 1, 0, 0);
+        x.globalCompositeOperation = "destination-in";
+        x.drawImage(set.toward, 0, 0, PIC, PIC);
+    }
+    function disk(g: CanvasRenderingContext2D, x: number, y: number, r: number, tilt, back: boolean) {
+        const R = r * REACH, h = PIC / 2;
+        g.drawImage(turning, 0, back ? 0 : h, PIC, h, x - R, back ? y - R * tilt : y, R * 2, R * tilt);
     }
 
     function drawBlackHole(g, x: number, y: number, r: number, t: number, o = {}) {
         if (r < 0.5) return;
         const tilt = (o as any).tilt ?? 0.24, spin = t * ((o as any).spin ?? 0.5), glow = (o as any).glow ?? 1;
+        while (!prepare(glow)) { /* all of them now, if nothing asked ahead */ }
+        const set = baked.get(Math.round(glow * 100));
+        turn(spin, set);
         const gr = g.createRadialGradient(x, y, r * 0.9, x, y, r * 6.5);
         gr.addColorStop(0, `rgba(255,170,90,${0.26 * glow})`);
         gr.addColorStop(0.28, `rgba(180,70,200,${0.11 * glow})`);
@@ -66,22 +122,8 @@ export function spaceParts() {
         g.fillRect(x - r * 6.5, y - r * 6.5, r * 13, r * 13);
         g.globalCompositeOperation = "lighter";
         if ((o as any).dust) dustPass(g, x, y, r, tilt, (o as any).dust, true);
-        disk(g, x, y, r, tilt, spin, true, glow);                       // the far half, behind the hole
-        // the far side of the disk, bent by gravity up over the top and down under the bottom of the hole
-        g.save();
-        g.translate(x, y);
-        const hc = g.createConicGradient(-Math.PI / 2 + Math.sin(t * 0.3) * 0.06, 0, 0);
-        [[0, ".95"], [0.12, ".5"], [0.25, ".12"], [0.38, ".45"], [0.5, ".75"], [0.62, ".42"], [0.75, ".1"], [0.88, ".5"], [1, ".95"]]
-            .forEach(([p, a]) => hc.addColorStop(p, `rgba(255,${p === 0 || p === 1 ? 236 : p === 0.5 ? 220 : 165},${p === 0 || p === 1 || p === 0.5 ? 190 : 90},${a})`));
-        g.strokeStyle = hc;
-        for (const [rr, w, a] of [[1.34, 0.36, 0.45], [1.2, 0.14, 0.9], [1.55, 0.24, 0.22]]) {
-            g.globalAlpha = a * glow;
-            g.lineWidth = r * w;
-            g.beginPath();
-            g.ellipse(0, 0, r * rr, r * rr * 0.93, 0, 0, TAU);
-            g.stroke();
-        }
-        g.restore();
+        disk(g, x, y, r, tilt, true);                       // the far half, behind the hole
+        g.drawImage(set.halo, x - r * 1.8, y - r * 1.8, r * 3.6, r * 3.6);      // the far side, bent round the hole by gravity
         g.globalAlpha = 1;
         g.globalCompositeOperation = "source-over";
         g.fillStyle = "#000";                                           // the event horizon
@@ -94,7 +136,7 @@ export function spaceParts() {
         g.beginPath();
         g.arc(x, y, r * 1.045, 0, TAU);
         g.stroke();
-        disk(g, x, y, r, tilt, spin, false, glow);                      // the near half, in front of the hole
+        disk(g, x, y, r, tilt, false);                      // the near half, in front of the hole
         if ((o as any).dust) dustPass(g, x, y, r, tilt, (o as any).dust, false);
         g.globalCompositeOperation = "source-over";
     }
@@ -405,11 +447,10 @@ export function spaceParts() {
                 const cg2 = g.createRadialGradient(px, py, sr * 0.95, px, py, sr * 2.2);
                 cg2.addColorStop(0, "rgba(255,236,180,.45)"); cg2.addColorStop(0.4, "rgba(255,226,160,.14)"); cg2.addColorStop(1, "rgba(255,220,150,0)");
                 g.fillStyle = cg2; g.beginPath(); g.arc(px, py, sr * 2.2, 0, TAU); g.fill();
-                g.globalAlpha = 0.45;
                 for (let i = 0; i < 9; i++) {                                         // soft coronal streamers, bending as they go
                     const a = i / 9 * TAU + t * 0.02 * (i % 2 ? 1 : -1), len = sr * (2.1 + 0.4 * Math.sin(t * 0.5 + i * 1.7)), w = 0.18 + 0.05 * Math.sin(t * 0.7 + i), bend = 0.25 * Math.sin(i * 2.3);
-                    const gr = g.createRadialGradient(px, py, sr * 0.9, px, py, len);
-                    gr.addColorStop(0, "rgba(255,226,150,.28)"); gr.addColorStop(1, "rgba(255,226,150,0)");
+                    const gr = g.createRadialGradient(px, py, 0, px, py, len);         // (from the middle: a gradient that starts at a ring takes longer to prepare)
+                    gr.addColorStop(0, "rgba(255,226,150,.126)"); gr.addColorStop(sr * 0.9 / len, "rgba(255,226,150,.126)"); gr.addColorStop(1, "rgba(255,226,150,0)");
                     g.fillStyle = gr;
                     g.beginPath();
                     g.moveTo(px + Math.cos(a - w) * sr * 0.9, py + Math.sin(a - w) * sr * 0.9);
@@ -687,5 +728,5 @@ export function spaceParts() {
             }
         };
     }
-    return { scene, drawBlackHole, makeDust, stepDust };
+    return { scene, drawBlackHole, prepare, makeDust, stepDust };
 }

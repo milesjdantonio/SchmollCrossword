@@ -11,7 +11,7 @@ export function startWorldSpace() {
     const TAU = Math.PI * 2;
     const { tone, noise, midi, chord } = Sound;
 
-    const { scene, drawBlackHole, makeDust, stepDust } = spaceParts();
+    const { scene, drawBlackHole, prepare, makeDust, stepDust } = spaceParts();
 
     // ---------------------------------------------------------------------------------------------
     // The board: holographic squares; finished words become constellations
@@ -82,8 +82,7 @@ export function startWorldSpace() {
         boardEl.classList.add("sp-charge");
         c.cleanup(() => boardEl.classList.remove("sp-charge"));
         Sound.play("rumble");
-        await c.wait(650);
-        if (c.skipped) return;
+        for (let i = 0; i < 13; i++) { await c.wait(50); if (c.skipped) return; prepare(1.25); }      // (the hole's pictures, one at a time)
 
         // the black hole opens in the middle of the screen, pulling glowing debris from every square
         const hole = { r: 0, target: Math.min(W, H) * 0.09, t: 0, phase: "grow", alive: true, dust: makeDust(U.touch() ? 60 : 110), debris: [] };
@@ -109,15 +108,19 @@ export function startWorldSpace() {
                 return hole.alive;
             },
             draw(g: CanvasRenderingContext2D) {
-                // space darkens toward the hole: a soft falloff, no edge (the gradient made once, faded in with alpha)
-                const dim = Math.min(0.78, hole.t * 0.7);
+                // space darkens toward the hole: a soft falloff, no edge (a small picture drawn once by the processor, faded
+                // in with alpha: a see-through gradient drawn by the graphics chip holds up the first win in a new browser)
+                const dim = Math.min(0.78, hole.t * 0.7), far = Math.hypot(W, H) * 0.75;
                 if (!(hole as any).vg) {
-                    (hole as any).vg = g.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(W, H) * 0.6);
-                    (hole as any).vg.addColorStop(0, "rgba(2,0,10,1)"); (hole as any).vg.addColorStop(0.55, "rgba(4,0,16,.85)"); (hole as any).vg.addColorStop(1, "rgba(6,2,22,.55)");
+                    (hole as any).vg = Worlds.canvas(1, 1);
+                    (hole as any).vg.width = (hole as any).vg.height = 256;
+                    const x = (hole as any).vg.getContext("2d", { willReadFrequently: true }), vg = x.createRadialGradient(128, 128, 0, 128, 128, 102.4);
+                    vg.addColorStop(0, "rgba(2,0,10,1)"); vg.addColorStop(0.55, "rgba(4,0,16,.85)"); vg.addColorStop(1, "rgba(6,2,22,.55)");
+                    x.fillStyle = vg;
+                    x.fillRect(0, 0, 256, 256);
                 }
                 g.globalAlpha = dim;
-                g.fillStyle = (hole as any).vg;
-                g.fillRect(-W, -H, W * 3, H * 3);
+                g.drawImage((hole as any).vg, cx - far, cy - far, far * 2, far * 2);
                 g.globalAlpha = 1;
                 g.globalCompositeOperation = "lighter";
                 for (const d of hole.debris) {
