@@ -78,7 +78,7 @@ const Credits = (() => {
         const label = U.el("span", { class: "cr-world" });
         const close = U.el("button", { type: "button", class: "btn cr-close", text: "Close" });
         scroller.appendChild(roll(data));
-        stage.append(U.el("div", { class: "cr-veil" }), scroller, U.el("div", { class: "cr-bar" }, label, close));
+        stage.append(U.el("div", { class: "cr-veil" }), scroller, U.el("div", { class: "cr-bar" }, label, U.el("div", { class: "cr-side" }, close)));
         document.body.appendChild(stage);
         U.dialog.open(stage);
         document.documentElement.classList.add("credits-on");

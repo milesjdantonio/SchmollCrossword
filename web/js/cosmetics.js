@@ -237,7 +237,7 @@ const Cosmetics = (() => {
     const RAIN7 = ["#ff4a5a", "#ffcf3a", "#3aa0ff", "#3ac47a", "#b06aff", "#ff8a2a"];
     // a particle recipe: a shape, or drawn icons ("text") thrown as particles
     const bits = (shape, colors, more = {}) => ({ shape, colors, size: [6, 10], ...more });
-    const icons = (text, more = {}) => ({ shape: "text", text, colors: ["#ffffff"], size: [20, 30], spin: 3, n: 16, ...more });
+    const icons = (text, more = {}) => ({ shape: "text", text, colors: ["#ffffff"], size: [20, 30], spin: 1.6, tilt: .4, n: 16, ...more });
     // the ways an effect can go off: each takes a recipe and gives the bursts (at: where, in board widths from the middle)
     const HOW = {
         burst: p => [{ n: 60, speed: [220, 560], gravity: 360, ...p }],
@@ -256,23 +256,23 @@ const Cosmetics = (() => {
     const later = (list, s) => list.map(b => ({ ...b, delay: (b.delay || 0) + s }));
     const fx = (name, r, ...parts) => [name, r, parts.flat()];
     const EFFECTS = [
-        fx("Streamers", "c", HOW.cannons(bits("rect", RAIN7, { size: [7, 12] }))), fx("Pop Fountain", "c", HOW.fountain(bits("circle", ["#3ae0ff", "#ffffff", "#ffd23f"]))),
-        fx("Leaf Shower", "c", HOW.shower(bits("leaf", ["#6ab84a", "#a8d85a", "#3a8a3a"], { size: [9, 13], wobble: 2 }))), fx("Soap Rise", "c", HOW.rise(bits("bubble", ["#bfe8ff", "#ffffff"], { size: [8, 17] }))),
-        fx("Star Shower", "c", HOW.shower(bits("star", ["#ffe27a", "#ffffff"]))),
-        fx("Acorn Rain", "u", HOW.shower(bits("acorn", ["#c8843f", "#a8662a"], { size: [9, 13], gravity: 420 }))), fx("Flower Crown", "u", HOW.spiral(bits("petal", ["#ffb3c8", "#fff0a0", "#c8a8ff"], { n: 9 }))),
+        fx("Streamers", "c", HOW.cannons(bits("ribbon", RAIN7, { size: [10, 15], n: 24, spin: 3 }))), fx("Pop Fountain", "c", HOW.fountain(bits("drop", ["#3ac8ff", "#8ae8ff"], { size: [5, 9] })), HOW.fountain(bits("bubble", ["#ffffff"], { n: 7, size: [6, 11] }))),
+        fx("Leaf Shower", "c", HOW.shower(bits("leaf", ["#6ab84a", "#a8d85a", "#3a8a3a"], { size: [9, 13], wobble: 30, depth: true }))), fx("Soap Rise", "c", HOW.rise(bits("bubble", ["#bfe8ff", "#ffffff"], { size: [8, 17] }))),
+        fx("Star Shower", "c", HOW.shower(bits("star", ["#ffe27a", "#ffffff"], { depth: true, glow: true }))),
+        fx("Acorn Rain", "u", HOW.shower(bits("acorn", ["#c8843f", "#a8662a"], { size: [9, 13], gravity: 420, depth: true, n: 13 })), HOW.shower(bits("leaf", ["#e0702a", "#f0b030", "#c8401a"], { n: 7, size: [8, 12], wobble: 40, depth: true }))), fx("Flower Crown", "u", HOW.spiral(bits("petal", ["#ffb3c8", "#fff0a0", "#c8a8ff"], { n: 9 }))),
         fx("Candy Cannons", "u", HOW.cannons(icons(["🍬", "🍭"], { n: 14 }))), fx("Cupcake Party", "u", HOW.burst(icons("🧁", { n: 18 })), HOW.burst(bits("rect", ["#ff8fc8", "#fff0a0"], { n: 30 }))),
-        fx("Flurry", "u", HOW.sweep(bits("flake", ["#ffffff", "#bfe0ff"], { size: [7, 13] }))), fx("Ripple", "u", HOW.rings(bits("circle", ["#3aa0ff", "#7ae0ff", "#ffffff"], { n: 20 }))),
-        fx("Lemon Squeeze", "u", HOW.fountain(icons("🍋", { n: 6 })), HOW.burst(bits("circle", ["#ffe23f", "#fff6a0"], { n: 40 }))),
-        fx("Lift Off", "r", HOW.rise(icons("🚀", { n: 5, spin: 0 })), HOW.rise(bits("spark", ["#ffb020", "#ff6a1a"], { glow: true, size: [2, 4] }))),
+        fx("Flurry", "u", HOW.sweep(bits("flake", ["#ffffff", "#bfe0ff"], { size: [7, 13], depth: true })), HOW.sweep(bits("mist", ["#dcefff"], { n: 3, size: [22, 34] }))), fx("Ripple", "u", HOW.rings(bits("drop", ["#3aa0ff", "#7ae0ff"], { n: 26, size: [5, 9] }))),
+        fx("Lemon Squeeze", "u", HOW.fountain(icons("🍋", { n: 6 })), HOW.burst(bits("drop", ["#ffe23f", "#fff0a0"], { n: 40, size: [5, 9] }))),
+        fx("Lift Off", "r", HOW.rise(icons("🚀", { n: 5, spin: 0, tilt: .12 })), HOW.rise(bits("flame", ["#ff8a2a", "#ffc04a"], { n: 12, size: [10, 16], life: [.6, 1.1] })), HOW.rise(bits("spark", ["#ffb020", "#ff6a1a"], { glow: true, size: [2, 4] }))),
         fx("Ghost Parade", "r", HOW.rise(icons("👻", { n: 8, spin: 1, wobble: 40 }))), fx("Clover Luck", "r", HOW.spiral(icons("🍀", { n: 3 }))),
         fx("Snow Day", "r", HOW.burst(icons("⛄", { n: 10 })), HOW.shower(bits("flake", ["#ffffff"], { n: 14 }))), fx("Page Flurry", "r", HOW.fountain(icons(["📖", "📄"], { n: 8 }))),
-        fx("Thunderclap", "r", HOW.sweep(icons("⚡", { n: 4 })), HOW.sweep(bits("spark", ["#fff6a0", "#8ab8ff"], { glow: true, size: [2, 4] }))),
-        fx("Eruption", "r", HOW.fountain(icons("🔥", { n: 8 })), HOW.fountain(bits("spark", ["#ff6a1a", "#ffd23f"], { glow: true, size: [3, 5] }))),
-        fx("High Tide", "r", HOW.sweep(icons(["🌊", "💧"], { n: 5 })), HOW.sweep(bits("bubble", ["#bfefff"], { n: 6 }))),
+        fx("Thunderclap", "r", HOW.sweep(bits("bolt", ["#8ab8ff", "#ffe98a"], { n: 2, size: [30, 52], gravity: 0, spin: 0, tilt: 1.5, jitter: 60, life: [.35, .6], speed: [10, 60] })), HOW.sweep(bits("spark", ["#fff6a0", "#8ab8ff"], { glow: true, size: [2, 4] }))),
+        fx("Eruption", "r", HOW.fountain(bits("flame", ["#ff5a14", "#ff9a2a"], { n: 30, size: [14, 26], gravity: 420, life: [.7, 1.3] })), HOW.fountain(bits("meteor", ["#ff6a1a"], { n: 4, size: [4, 6] })), HOW.fountain(bits("spark", ["#ff6a1a", "#ffd23f"], { glow: true, size: [3, 5] }))),
+        fx("High Tide", "r", HOW.sweep(bits("drop", ["#2a90e0", "#5ac8f0", "#d8f6ff"], { n: 22, size: [5, 11], angle: -.8, speed: [180, 460], gravity: 520 })), HOW.sweep(bits("mist", ["#dff6ff"], { n: 5, size: [18, 32] })), HOW.sweep(bits("bubble", ["#bfefff"], { n: 5 }))),
         fx("Dove Release", "r", HOW.rise(icons("🕊", { n: 6, spin: .5, wobble: 30 })), HOW.rise(bits("petal", ["#ffffff"], { n: 12 }))), fx("Gift Drop", "r", HOW.shower(icons("🎁", { n: 5, gravity: 380 }))),
         fx("Heart Spiral", "e", HOW.spiral(bits("text", ["#ff4a7a", "#ff8fb0", "#ffd0dc"], { text: "♥", size: [16, 26], n: 6 }))),
         fx("Pixel Implosion", "e", HOW.implode(bits("pixel", ["#39ff88", "#3ae0ff", "#ff3ca0"])), later(HOW.burst(bits("pixel", ["#ffffff", "#ffd000"], { n: 40 })), .7)),
-        fx("Comet Corners", "e", HOW.corners(icons("🌠", { n: 3 })), HOW.corners(bits("spark", ["#a8e8ff", "#ffffff"], { glow: true, size: [2, 4] }))),
+        fx("Comet Corners", "e", HOW.corners(bits("meteor", ["#7ac8ff", "#ffd27a"], { n: 6, size: [4, 7], gravity: 0, speed: [420, 720] })), HOW.corners(bits("spark", ["#a8e8ff", "#ffffff"], { glow: true, size: [2, 4] }))),
         fx("Planet Parade", "e", HOW.spiral(icons("🪐", { n: 2 })), HOW.burst(bits("star", ["#ffffff", "#c8b8ff"], { gravity: 0, drag: 1.4 }))),
         fx("Trophy Time", "e", HOW.fountain(icons("🏆", { n: 5 })), HOW.fountain(bits("star", ["#ffd23f", "#fff0a0"], { n: 20 }))),
         fx("Invasion", "e", HOW.sweep(icons("👾", { n: 4, spin: 0 })), HOW.sweep(bits("pixel", ["#39ff88"], { n: 8 }))),
@@ -280,11 +280,11 @@ const Cosmetics = (() => {
         fx("Diamond Collapse", "e", HOW.implode(bits("star", ["#bff6ff", "#ffffff"], { glow: true })), later(HOW.rings(bits("rect", ["#bff6ff", "#7ac8ff"], { n: 40 })), .7)),
         fx("Sunrise", "e", HOW.rings(bits("spark", ["#ffd23f", "#ff9a3a", "#fff0a0"], { glow: true, size: [3, 5], n: 70, speed: [380, 640] }))),
         fx("Supernova", "l", HOW.implode(bits("spark", ["#c8b8ff", "#ffffff"], { glow: true, size: [2, 4] })), later(HOW.rings(bits("star", ["#ffffff", "#8a7aff", "#ff8ad8"], { glow: true, n: 90, speed: [300, 760], gravity: 0, drag: 1.5 })), .75)),
-        fx("Dragon Fire", "l", HOW.cannons(bits("spark", ["#ff3a0a", "#ffb020", "#fff0a0"], { glow: true, n: 70, size: [3, 6] })), later(HOW.cannons(icons("🔥", { n: 12 })), .25), later(HOW.rings(bits("circle", ["#ff6a1a", "#ffd23f"], { glow: true })), .6)),
-        fx("Rainbow Salute", "l", HOW.cannons(bits("rect", RAIN7, { n: 70, size: [7, 12] })), later(HOW.corners(bits("star", RAIN7, { glow: true })), .45), later(HOW.rings(bits("circle", RAIN7, {})), 1)),
-        fx("Meteor Storm", "l", HOW.shower(icons("🌠", { n: 5, gravity: 700, spin: 0 })), HOW.shower(bits("spark", ["#ffb020", "#ff6a1a", "#ffffff"], { glow: true, n: 24, speed: [400, 700], size: [3, 5] })), later(HOW.rings(bits("spark", ["#ffd23f"], { glow: true })), .8)),
-        fx("Quill Storm", "e", HOW.spiral(icons("🪶", { n: 3 })), HOW.shower(bits("circle", ["#2a2a6a", "#6a6ac0"], { n: 20 }))),
-        fx("Royal Fanfare", "l", HOW.corners(icons("⚜", { n: 4 })), HOW.fountain(bits("circle", ["#ffd23f", "#fff0a0", "#b080ff"], { glow: true })), later(HOW.burst(bits("rect", ["#b080ff", "#ffd23f"], { n: 60 })), .8))
+        fx("Dragon Fire", "l", HOW.cannons(bits("spark", ["#ff3a0a", "#ffb020", "#fff0a0"], { glow: true, n: 70, size: [3, 6] })), HOW.cannons(bits("flame", ["#ff4a10", "#ff9a2a"], { n: 60, size: [16, 30], life: [.6, 1.2], gravity: 60 })), later(HOW.rings(bits("circle", ["#ff6a1a", "#ffd23f"], { glow: true })), .6)),
+        fx("Rainbow Salute", "l", HOW.cannons(bits("ribbon", RAIN7, { n: 34, size: [10, 16], spin: 3 })), HOW.cannons(bits("rect", RAIN7, { n: 40, size: [7, 12] })), later(HOW.corners(bits("star", RAIN7, { glow: true })), .45), later(HOW.rings(bits("circle", RAIN7, {})), 1)),
+        fx("Meteor Storm", "l", HOW.shower(bits("meteor", ["#ff7a2a", "#ffb04a"], { n: 9, size: [4, 7], gravity: 300, speed: [420, 700], angle: 1.95, spread: .06, depth: true, life: [1.1, 1.6] })), HOW.shower(bits("spark", ["#ffb020", "#ff6a1a", "#ffffff"], { glow: true, n: 24, speed: [400, 700], size: [3, 5] })), later(HOW.rings(bits("spark", ["#ffd23f"], { glow: true })), .8)),
+        fx("Quill Storm", "e", HOW.spiral(icons("🪶", { n: 3 })), HOW.shower(bits("drop", ["#3a3a92", "#6a6ac0"], { n: 20, size: [5, 9], gravity: 420, depth: true }))),
+        fx("Royal Fanfare", "l", HOW.corners(icons("⚜", { n: 4 })), HOW.fountain(bits("coin", ["#f0b428", "#ffd23f"], { size: [9, 14], n: 18 })), later(HOW.burst(bits("rect", ["#b080ff", "#ffd23f"], { n: 60 })), .8))
     ];
     // board shows: win effects where the solved squares themselves perform (board-shows.js): name, rarity, the show,
     // and what goes off round it
@@ -305,26 +305,26 @@ const Cosmetics = (() => {
 
     // typing trails: one small puff from the square
     const puff = (shape, colors, more = {}) => ({ shape, colors, n: 6, speed: [60, 160], gravity: 120, size: [3, 6], life: [.45, .7], ...more });
-    const icon1 = (text, more = {}) => puff("text", ["#ffffff"], { text, n: 2, size: [13, 18], spin: 2, ...more });
+    const icon1 = (text, more = {}) => puff("text", ["#ffffff"], { text, n: 2, size: [13, 18], spin: 1.6, tilt: .35, ...more });
     const UP = { angle: -Math.PI / 2, spread: .7, gravity: -90 }, DOWN = { angle: -Math.PI / 2, spread: 1.2, gravity: 420 };
     const TRAILS = [
         ["Leaf Litter", "c", puff("leaf", ["#6ab84a", "#a8d85a"], { size: [5, 8] })], ["Autumn Bits", "c", puff("leaf", ["#e0702a", "#c8401a", "#f0b030"], { size: [5, 8], ...DOWN })],
-        ["Ink Drops", "c", puff("circle", ["#2a2a6a", "#4a4a9a"], { ...DOWN, n: 7 })], ["Gold Dust", "c", puff("circle", ["#ffd23f", "#fff0a0"], { n: 10, size: [1.5, 3] })],
-        ["Lilac Mist", "c", puff("circle", ["#d8b8ff", "#f0e0ff"], { ...UP, n: 7, size: [4, 7], alpha: .7 })],
+        ["Ink Drops", "c", puff("drop", ["#33338a", "#5a5ab4"], { ...DOWN, n: 6, size: [3.5, 6], splash: true, fade: false })], ["Gold Dust", "c", puff("glint", ["#ffc21a", "#ffe27a"], { n: 11, size: [1.4, 2.8], life: [.55, .9] })],
+        ["Lilac Mist", "c", puff("mist", ["#b88aff", "#dcc0ff"], { ...UP, n: 8, size: [9, 15], life: [.6, .95] })],
         ["Acorns", "u", puff("acorn", ["#c8843f"], { ...DOWN, n: 3, size: [6, 9] })], ["Fireflies", "u", puff("circle", ["#e8ff7a", "#a8ff5a"], { ...UP, glow: true, wobble: 40, size: [2, 3.5], life: [.7, 1.1] })],
-        ["Neon Dots", "u", puff("circle", ["#ff3ca0", "#3ae0ff", "#39ff88"], { glow: true, gravity: 0, size: [2.5, 4] })], ["Frost", "u", puff("flake", ["#bfe8ff", "#ffffff"], { ...UP, size: [5, 8] })],
-        ["Welding", "u", puff("spark", ["#fff0a0", "#ffb020"], { speed: [180, 360], gravity: 600, size: [1.5, 3], glow: true })], ["Raindrops", "u", icon1("💧", DOWN)],
+        ["Neon Dots", "u", puff("circle", ["#ff3ca0", "#3ae0ff", "#39ff88"], { glow: true, gravity: 0, size: [2.5, 4] })], ["Frost", "u", puff("flake", ["#8ccfff", "#d8f0ff"], { ...UP, speed: [80, 220], size: [5, 8] })],
+        ["Welding", "u", puff("spark", ["#fff0a0", "#ffb020"], { speed: [180, 360], gravity: 600, size: [1.5, 3], glow: true })], ["Raindrops", "u", puff("drop", ["#3a9cf0", "#7ac8ff"], { ...DOWN, n: 7, size: [3.5, 6.5], splash: true, fade: false, life: [.5, .75] })],
         ["Music Notes", "u", puff("text", ["#8a5ad8", "#3aa0ff", "#ff6aa8"], { text: ["♪", "♫"], ...UP, n: 3, size: [12, 17], spin: 1 })],
         ["Blossoms", "r", icon1("🌸")], ["Lucky Clovers", "r", icon1("🍀")], ["Sweet Tooth", "r", icon1(["🍬", "🍭"], DOWN)], ["Little Lemons", "r", icon1("🍋", DOWN)],
-        ["Seashells", "r", icon1(["🐚", "🦪"], DOWN)], ["Quills", "r", icon1("🪶", { gravity: 70, wobble: 30, life: [.7, 1] })], ["Little Flames", "r", icon1("🔥", { ...UP, spin: .5 })],
-        ["Static", "r", icon1("⚡", { speed: [100, 220] })], ["Moonlight", "r", icon1("🌙", UP)], ["Sunshine", "r", icon1("☀", { gravity: 0 })], ["Cupcake Crumbs", "r", icon1("🧁", DOWN)],
+        ["Seashells", "r", icon1(["🐚", "🦪"], DOWN)], ["Quills", "r", icon1("🪶", { gravity: 70, wobble: 30, life: [.7, 1] })], ["Little Flames", "r", [puff("flame", ["#ff6a1a", "#ffa02a"], { ...UP, n: 9, size: [8, 14], life: [.4, .75], jitter: 9 }), puff("spark", ["#ffb020"], { ...UP, n: 3, size: [1.5, 2.5], glow: true })]],
+        ["Static", "r", [puff("bolt", ["#6ab0ff", "#ffe27a"], { n: 3, size: [13, 21], tilt: 3.1, speed: [90, 170], gravity: 0, spin: 0, life: [.25, .45] }), puff("spark", ["#bfe0ff"], { n: 4, size: [1.5, 2.5], glow: true, gravity: 0 })]], ["Moonlight", "r", icon1("🌙", UP)], ["Sunshine", "r", icon1("☀", { gravity: 0 })], ["Cupcake Crumbs", "r", icon1("🧁", DOWN)],
         ["Tiny Ghosts", "e", icon1("👻", { ...UP, wobble: 40, life: [.7, 1] })], ["Tiny Rockets", "e", icon1("🚀", { ...UP, speed: [180, 300], spin: 0 })], ["Tiny Planets", "e", icon1("🪐", { gravity: 0 })],
         ["Little Glitches", "e", icon1("👾", { ...DOWN, spin: 0 })], ["Ink Pals", "e", icon1("🐙", DOWN)], ["Peace Doves", "e", icon1("🕊", { ...UP, wobble: 30, spin: .3 })],
         ["Snow Pals", "e", icon1("⛄", DOWN)], ["Presents", "e", icon1("🎁", DOWN)], ["Dice Toss", "e", icon1("🎲", { ...DOWN, spin: 9 })], ["Skull Pop", "e", icon1("💀", { spin: 4 })],
         ["Shockwave", "e", [puff("circle", ["#7ae0ff"], { n: 4, size: [2, 3] }), { ring: true, color: "#7ae0ff", r0: 6, r1: 62, dur: .45, width: 4 }]],
         ["Winners", "l", [icon1("🏆", { n: 1, ...UP }), puff("star", ["#ffd23f", "#fff0a0"], { n: 7, glow: true })]],
-        ["Comet Tail", "l", [icon1("🌠", { n: 1 }), puff("spark", ["#a8e8ff", "#ffffff"], { n: 9, glow: true, speed: [120, 280] })]],
-        ["Phoenix Feathers", "l", [icon1("🪶", { n: 1, ...UP }), puff("spark", ["#ff3a0a", "#ffb020"], { n: 9, glow: true, ...UP })]],
+        ["Comet Tail", "l", [puff("meteor", ["#7ac8ff", "#c8a8ff"], { n: 3, size: [3, 4.5], speed: [220, 340], gravity: 60 }), puff("spark", ["#a8e8ff", "#ffffff"], { n: 9, glow: true, speed: [120, 280] })]],
+        ["Phoenix Feathers", "l", [icon1("🪶", { n: 1, ...UP }), puff("flame", ["#ff4a10", "#ffa02a"], { ...UP, n: 7, size: [9, 15], jitter: 8 }), puff("spark", ["#ff3a0a", "#ffb020"], { n: 6, glow: true, ...UP })]],
         ["Prism Rings", "l", [puff("star", RAIN7, { n: 8, glow: true }), { ring: true, color: "#ff8ad8", r0: 6, r1: 70, dur: .5, width: 5 }, { ring: true, color: "#7ae0ff", r0: 4, r1: 46, dur: .4, width: 3, delay: .08 }]],
         ["Fairy Wand", "l", [puff("star", ["#fff0a0", "#ff9ad8", "#a8e8ff"], { n: 12, glow: true, speed: [40, 190], gravity: 30, life: [.6, 1] }), icon1("✨", { n: 1, ...UP })]],
         ["Galaxy Dust", "l", [puff("star", ["#c8b8ff", "#8a7aff", "#ffffff"], { n: 9, glow: true, gravity: 0 }), icon1("🪐", { n: 1, gravity: 0 })]]

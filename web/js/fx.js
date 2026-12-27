@@ -393,17 +393,62 @@ const FX = (() => {
         c.beginPath(); c.ellipse(-10.6, -11.2, 6.7, 3.6, -0.7, 0, Math.PI * 2); c.fill();
         c.beginPath(); c.arc(11.8, 11.2, 2.2, 0, Math.PI * 2); c.fill();
     });
+    // a drop of water: round at the front, drawn out behind, clear in the middle with light along one side
+    const dropSprite = (color, light, back) => sprite("d" + color, 64, c => {
+        const gr = c.createLinearGradient(0, 20, 0, 44);
+        gr.addColorStop(0, light); gr.addColorStop(0.45, color); gr.addColorStop(1, back);
+        c.fillStyle = gr;
+        c.beginPath(); c.moveTo(2, 32); c.quadraticCurveTo(30, 28, 42, 21); c.arc(46, 32, 11.7, -1.95, 1.95); c.quadraticCurveTo(30, 36, 2, 32); c.fill();
+        c.globalAlpha = 0.85;
+        c.fillStyle = "#ffffff";
+        c.beginPath(); c.ellipse(48, 26.5, 4.6, 2, 0.35, 0, Math.PI * 2); c.fill();
+        c.globalAlpha = 0.4;
+        c.beginPath(); c.ellipse(46, 39, 5.5, 1.5, -0.15, 0, Math.PI * 2); c.fill();
+    });
+    // a jagged bolt: a glow, the bolt with a fork, a white-hot middle (three shapes for each colour)
+    const boltSprite = (color, which) => sprite("z" + color + which, 96, c => {
+        const y = [[46, 38, 52, 41, 60, 47, 55, 50], [50, 57, 44, 55, 38, 49, 40, 46], [48, 42, 51, 58, 45, 53, 39, 44]][which], at = i => 6 + i * 12;
+        c.lineCap = "round"; c.lineJoin = "round";
+        for (const [w, tone, a] of [[11, color, 0.12], [6, color, 0.28], [2.8, color, 1], [1.3, "#ffffff", 1]]) {
+            c.globalAlpha = a; c.lineWidth = w; c.strokeStyle = tone;
+            c.beginPath();
+            y.forEach((v, i) => c[i ? "lineTo" : "moveTo"](at(i), v));
+            { const up = which === 1 ? -1 : 1; c.moveTo(at(3), y[3]); c.lineTo(at(3) + 9, y[3] + up * 11); c.lineTo(at(3) + 13, y[3] + up * 9); c.lineTo(at(3) + 22, y[3] + up * 22); }
+            c.stroke();
+        }
+    });
+    // a struck coin: a raised rim, a star pressed into its face, light across the top
+    const coinSprite = (color, light, back) => sprite("c" + color, 64, c => {
+        c.fillStyle = back;
+        c.beginPath(); c.arc(32, 32, 16, 0, Math.PI * 2); c.fill();
+        const gr = c.createLinearGradient(20, 18, 44, 46);
+        gr.addColorStop(0, light); gr.addColorStop(0.5, color); gr.addColorStop(1, back);
+        c.fillStyle = gr;
+        c.beginPath(); c.arc(32, 32, 14.8, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = back; c.lineWidth = 1.2; c.globalAlpha = 0.7;
+        c.beginPath(); c.arc(32, 32, 11.4, 0, Math.PI * 2); c.stroke();
+        c.fillStyle = back; starPath(c, 32, 32.8, 7.6, 0); c.fill();
+        c.globalAlpha = 1; c.fillStyle = light; starPath(c, 32, 31.8, 7, 0); c.fill();
+    });
+    // a heart, lit from the top left
+    const heartPath = c => { c.beginPath(); c.moveTo(40, 66); c.bezierCurveTo(4, 42, 12, 14, 29, 15); c.bezierCurveTo(36, 15.5, 39, 21, 40, 25); c.bezierCurveTo(41, 21, 44, 15.5, 51, 15); c.bezierCurveTo(68, 14, 76, 42, 40, 66); c.closePath(); };
     // text and emoji, drawn once each (with a soft shadow) and then just placed: drawing an emoji is slow
     const textSprite = (text, color) => sprite("t" + text + color, 80, (c, n) => {
         const icon = typeof Glyph !== "undefined" && Glyph.has(text) && Glyph.sprite(text, 64);
         if (icon) { c.shadowColor = "rgba(0,0,0,.3)"; c.shadowBlur = 8; c.shadowOffsetY = 3; c.drawImage(icon, (n - 60) / 2, (n - 60) / 2, 60, 60); return; }
+        c.shadowColor = "rgba(0,0,0,.3)"; c.shadowBlur = 6; c.shadowOffsetY = 2;
+        const lit = c.createLinearGradient(20, 10, 56, 68);
+        lit.addColorStop(0, tint(color, 0.45)); lit.addColorStop(0.5, color); lit.addColorStop(1, tint(color, -0.3));
+        if (text === "♥") {
+            c.fillStyle = lit; heartPath(c); c.fill();
+            c.shadowColor = "transparent"; c.fillStyle = "rgba(255,255,255,.7)";
+            c.beginPath(); c.ellipse(25, 28, 6.4, 3.6, -0.8, 0, Math.PI * 2); c.fill();
+            return;
+        }
         c.font = "56px sans-serif";
         c.textAlign = "center";
         c.textBaseline = "middle";
-        c.fillStyle = color;
-        c.shadowColor = "rgba(0,0,0,.3)";
-        c.shadowBlur = 8;
-        c.shadowOffsetY = 3;
+        c.fillStyle = lit;
         c.fillText(text, n / 2, n / 2);
     });
     function halo(x, y, r, color, a) {
@@ -432,7 +477,7 @@ const FX = (() => {
     let born = [];                                      // particles made while the others are being stepped (a bubble's droplets)
     function stepParticle(p, dt) {
         p.age += dt;
-        if (p.age >= p.life) { if (p.shape === "bubble" && !p.popped) popBubble(p); return false; }
+        if (p.age >= p.life) { if (p.shape === "bubble" && !p.popped) popBubble(p); else if (p.splash && !p.popped) splash(p); return false; }
         if (p.delay > 0) { p.delay -= dt; p.age = 0; return true; }
         p.vx *= 1 - p.drag * dt;
         p.vy = p.vy * (1 - p.drag * dt) + p.gravity * dt;
@@ -443,6 +488,15 @@ const FX = (() => {
         if (p.wobble) p.x += Math.sin(p.age * 3 + p.seed) * p.wobble * dt;
         if (p.tr) { p.tr.push(p.x, p.y); if (p.tr.length > p.trail * 2) p.tr.splice(0, 2); }
         return true;
+    }
+    // a drop at the end of its fall: a flat ring on whatever it hit, and two or three droplets thrown up
+    function splash(p) {
+        p.popped = true;
+        if (U.motion() !== "full") return;
+        const base = { ...p, tr: null, trail: 0, age: 0, delay: 0, fade: true, popped: true, splash: false };
+        born.push({ ...base, vx: 0, vy: 0, gravity: 0, life: 0.34, size: p.size * 1.3, shape: "splash" });
+        for (let i = 0, n = parts.length > 90 ? 1 : 3; i < n; i++)
+            born.push({ ...base, vx: U.rand(-70, 70), vy: U.rand(-130, -60), gravity: 520, drag: 0.5, life: U.rand(0.22, 0.36), size: p.size * U.rand(0.25, 0.42), shape: "circle", shrink: true });
     }
     // a bubble at the end of its life pops: a little ring and a few droplets
     function popBubble(p) {
@@ -495,7 +549,7 @@ const FX = (() => {
         const s = p.size * (p.shrink ? 1 - k * 0.7 : 1) * pin;
         if (s <= 0.05 || a <= 0.005) return;
         g.globalAlpha = a;
-        g.globalCompositeOperation = p.glow ? "lighter" : "source-over";
+        g.globalCompositeOperation = p.glow && !p.over ? "lighter" : "source-over";
         if (p.tr && p.tr.length > 4) drawTrail(p, s, a);
         if (p.glow && p.shape !== "spark" && p.shape !== "star" && p.shape !== "circle") halo(p.x, p.y, s * 3.2, p.color, a * 0.5);
         g.fillStyle = p.color;
@@ -571,6 +625,73 @@ const FX = (() => {
                 g.setTransform(dpr, 0, 0, dpr, 0, 0);
                 break;
             }
+            case "drop": {                           // stretched along its fall, more the faster it goes
+                const sp = Math.hypot(p.vx, p.vy) || 1, c = p.vx / sp, sn = p.vy / sp, w = s / 12 * dpr, len = w * (0.62 + Math.min(0.9, sp / 520));
+                g.setTransform(c * len, sn * len, -sn * w, c * w, p.x * dpr, p.y * dpr);
+                g.drawImage(dropSprite(p.color, p.light, p.back), -46, -32);
+                g.setTransform(dpr, 0, 0, dpr, 0, 0);
+                break;
+            }
+            case "splash": {                         // where a drop landed: a flat ring spreading on the surface
+                g.globalAlpha = a * (1 - k) * 0.8;
+                g.lineWidth = Math.max(0.6, 1.8 * (1 - k));
+                g.beginPath(); g.ellipse(p.x, p.y, s * (0.5 + k * 2), s * (0.16 + k * 0.62), 0, 0, TAU); g.stroke();
+                break;
+            }
+            case "flame": {                          // a lick of fire: hot and small at first, then its own colour, then a dark red wisp
+                const w = s * (0.9 + k * 0.7), h = w * (1.5 - k * 0.3), sway = Math.sin(p.age * 9 + p.seed) * s * 0.18 * k;
+                g.globalCompositeOperation = "source-over";
+                g.globalAlpha = a * 0.75;
+                g.drawImage(haloSprite(k < 0.5 ? p.color : p.back), p.x - w + sway, p.y - h * 1.25, w * 2, h * 2);
+                g.globalCompositeOperation = "lighter";
+                g.globalAlpha = a * (1 - k) * 0.9;
+                g.drawImage(haloSprite(p.hot), p.x - w * 0.5 + sway * 0.5, p.y - h * 0.5, w, h);
+                break;
+            }
+            case "meteor": {                         // a burning stone: a long tail in its colour, a white-hot one inside, the glowing head
+                const sp = Math.hypot(p.vx, p.vy) || 1, c = p.vx / sp, sn = p.vy / sp, len = s * 11 * Math.min(1, p.age * 5);
+                g.setTransform(c * dpr, sn * dpr, -sn * dpr, c * dpr, p.x * dpr, p.y * dpr);
+                g.drawImage(streakSprite(p.color), 0, 24, 64, 16, -len, -s * 0.8, len + s * 0.8, s * 1.6);
+                g.drawImage(streakSprite(p.hot), 0, 24, 64, 16, -len * 0.55, -s * 0.4, len * 0.55 + s * 0.5, s * 0.8);
+                g.setTransform(dpr, 0, 0, dpr, 0, 0);
+                g.drawImage(emberSprite(p.color, p.hot, 0.25), p.x - s * 3.4, p.y - s * 3.4, s * 6.8, s * 6.8);
+                break;
+            }
+            case "bolt":                             // it flickers: gone for a moment, back in another shape
+                if (Math.sin(p.age * 34 + p.seed * 7) < -0.55) break;
+                g.globalCompositeOperation = "source-over";
+                place(boltSprite(p.color, Math.floor(p.age * 9 + p.seed) % 3), p.x, p.y, s, p.rot);
+                break;
+            case "mist":                             // a soft puff that spreads as it thins
+                g.globalAlpha = a * (1 - k) * 0.4;
+                { const r = s * (1.4 + k * 2.2); g.drawImage(haloSprite(p.color), p.x - r, p.y - r, r * 2, r * 2); }
+                break;
+            case "glint": {                          // a speck of something shiny: it flashes as it turns to the light
+                const tw = Math.sin(p.age * 15 + p.seed * 5);
+                g.drawImage(ballSprite(p.color), p.x - s, p.y - s, s * 2, s * 2);
+                if (tw > 0.35) flare(p.x, p.y, s * 3.6 * tw, a * tw);
+                break;
+            }
+            case "coin": {                           // spinning end over end; it flashes when its face comes round
+                const turn = Math.cos(p.flip), flat = Math.abs(turn) * 0.88 + 0.12;
+                place(coinSprite(p.color, p.light, p.back), p.x, p.y, s, p.rot * 0.2, flat);
+                if (turn > 0.93) flare(p.x - s * 0.3, p.y - s * 0.3, s * 1.5, a * 0.9);
+                break;
+            }
+            case "ribbon": {                         // a paper streamer: a curl, its front and its shaded back by turns
+                const c = Math.cos(p.rot), sn = Math.sin(p.rot), L = s * 0.42, at = i => Math.sin(i * 1.05 + p.age * 7 + p.seed) * s * 0.52;
+                g.setTransform(c * dpr, sn * dpr, -sn * dpr, c * dpr, p.x * dpr, p.y * dpr);
+                g.lineWidth = Math.max(1.2, s * 0.3);
+                g.lineCap = "round";
+                for (const side of [0, 1]) {
+                    g.strokeStyle = side ? p.color : p.back;
+                    g.beginPath();
+                    for (let i = 0; i < 9; i++) { const y0 = at(i), y1 = at(i + 1); if ((y1 > y0 ? 1 : 0) !== side) continue; g.moveTo((i - 4.5) * L, y0); g.lineTo((i - 3.5) * L, y1); }
+                    g.stroke();
+                }
+                g.setTransform(dpr, 0, 0, dpr, 0, 0);
+                break;
+            }
             default:                                 // circle: a shaded little ball (a glowing one is a hot core in its halo)
                 if (p.glow) g.drawImage(emberSprite(p.color, p.hot, 0.25), p.x - s * 3.2, p.y - s * 3.2, s * 6.4, s * 6.4);
                 else if (s < 2.5) { g.beginPath(); g.arc(p.x, p.y, s, 0, TAU); g.fill(); }
@@ -592,16 +713,17 @@ const FX = (() => {
         if (an) an.f = fno;                                  // (measured just now)
         for (let i = 0; i < n; i++) {
             const a = o.angle != null ? o.angle + U.rand(-1, 1) * (o.spread ?? Math.PI) : Math.random() * Math.PI * 2;
-            const sp = range(o.speed, 300) * (o.even ? 1 : U.rand(0.35, 1));
+            const near = o.depth ? [0.55, 1, 1.5][i % 3] : 1;                                   // far, middling and near ones: small and slow to big and quick
+            const sp = range(o.speed, 300) * (o.even ? 1 : U.rand(0.35, 1)) * near;
             const shadeK = [-0.12, 0, 0.14][i % 3], base = colors[i % colors.length];
             const color = shadeK && shape !== "text" ? tint(base, shadeK) : base;      // each one a slightly different shade
             parts.push({
                 x: (o.x ?? W / 2) + U.rand(-1, 1) * (o.jitter || 0), y: (o.y ?? H / 2) + U.rand(-1, 1) * (o.jitterY ?? o.jitter ?? 0),
                 vx: Math.cos(a) * sp + (o.vx || 0), vy: Math.sin(a) * sp + (o.vy || 0),
-                gravity: o.gravity ?? 600, drag: o.drag ?? 1.2, life: range(o.life, 1.4), age: 0, delay: range(o.delay, 0),
-                size: range(o.size, 8), color, back: tint(color, -0.32), light: tint(color, 0.5), hot: tint(color, 0.78), shape,
-                rot: Math.random() * 6.28, vr: U.rand(-1, 1) * (o.spin ?? 8), flip: Math.random() * 6.28, vf: U.rand(4, 12),
-                alpha: o.alpha ?? 1, fade: o.fade ?? true, glow: !!o.glow, shrink: !!o.shrink, wobble: o.wobble || 0,
+                gravity: (o.gravity ?? 600) * near, drag: o.drag ?? 1.2, life: range(o.life, 1.4), age: 0, delay: range(o.delay, 0),
+                size: range(o.size, 8) * near, color, back: tint(color, -0.32), light: tint(color, 0.5), hot: tint(color, 0.78), shape,
+                rot: o.tilt == null ? Math.random() * 6.28 : U.rand(-o.tilt, o.tilt), vr: U.rand(-1, 1) * (o.spin ?? 8), flip: Math.random() * 6.28, vf: U.rand(4, 12),
+                alpha: o.alpha ?? 1, fade: o.fade ?? true, glow: !!o.glow, over: !!o.over, splash: !!o.splash, shrink: !!o.shrink, wobble: o.wobble || 0,
                 trail, tr: trail ? [] : null,
                 seed: Math.random() * 10, text: o.text ? (Array.isArray(o.text) ? U.pick(o.text) : o.text) : "", an
             });

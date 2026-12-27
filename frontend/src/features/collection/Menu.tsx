@@ -6,6 +6,7 @@ import { type CSSProperties, Fragment, memo, type ReactNode, useEffect, useLayou
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { withIcon } from "../../legacy/screen";
+import { buyLook, withSee } from "./see";
 
 interface Item { id: string; name: string; rarity: string; boss?: string; mate?: string; act?: string; show?: string }
 
@@ -103,28 +104,21 @@ function usePrepended<T extends Element>(make: () => Element | null) {
 
 const rc = (colour: string | undefined) => (colour ? ({ "--rc": colour } as CSSProperties) : undefined);
 
-const Tile = memo(function Tile({ api, item: x, kind, on, have, draw }: { api: CollectionApi; item: Item; kind: string; on: boolean; have: boolean; draw(): void }) {
+const Tile = memo(function Tile({ api, item: x, kind, on, have, draw, see }: { api: CollectionApi; item: Item; kind: string; on: boolean; have: boolean; draw(): void; see(id: string): void }) {
   const ref = usePrepended<HTMLDivElement>(() => pictureOf(api, x, kind));
   const price = api.PRICE[x.rarity];
   const use = () => { api.equip(kind, x.id); draw(); };
-  const buy = () => {
-    const campaign = page().Campaign;
-    if (price && !api.owns(x.id) && campaign && campaign.spendCoins(price)) {
-      api.give(x.id);
-      Sound.play("coin");
-      use();
-    } else {
-      Sound.play("wrong");
-      FX.toast({ icon: "🪙", kicker: "COLLECTION", title: "Not Enough Coins", text: `${x.name} costs ${price}. Earn coins in the campaign and the quests.`, ms: 2600 });
-    }
-  };
+  const buy = () => { if (buyLook(api, x)) use(); };
   return (
     <div ref={ref} className={"cl-tile" + (on ? " on" : "") + (have ? "" : " locked") + (x.rarity ? " r-" + x.rarity : "")} style={x.rarity ? rc(api.RARITY_COLOR[x.rarity]) : undefined}>
       <span className="cl-name"><b>{x.name}</b><small>{x.rarity ? api.RARITY_NAME[x.rarity] : "Default"}</small></span>
-      {on ? <span className="cl-state on">In Use</span>
-        : have ? <button type="button" className="btn small" onClick={() => { Sound.play("select"); use(); }}>Use</button>
-        : price ? <BuyButton price={price} onClick={buy} />
-        : <span className="cl-state">From Boxes</span>}
+      <span className="cl-acts">
+        {x.id ? <button type="button" className="btn small cl-see" aria-label={`Preview ${x.name}`} onClick={() => { Sound.play("select"); see(x.id); }}>Preview</button> : null}
+        {on ? <span className="cl-state on">In Use</span>
+          : have ? <button type="button" className="btn small" onClick={() => { Sound.play("select"); use(); }}>Use</button>
+          : price ? <BuyButton price={price} onClick={buy} />
+          : <span className="cl-state">From Boxes</span>}
+      </span>
     </div>
   );
 }, (a, b) => a.item === b.item && a.kind === b.kind && a.on === b.on && a.have === b.have);
@@ -208,7 +202,9 @@ function Card({ api, close }: { api: CollectionApi; close(): void }) {
   const list = (filter === "Owned" ? all.filter(x => api.owns(x.id)) : all).filter(x => rarity === "All" || x.rarity === rarity);
   const on = api.equipped(tab);
   const none: Item = { id: "", name: tab === "effect" || tab === "trail" ? "None" : tab === "icon" || tab === "banner" ? "The Logo" : "World's Own", rarity: "" };
-  const tile = (item: Item, isOn: boolean, have: boolean): ReactNode => <Tile key={item.id} api={api} item={item} kind={tab} on={isOn} have={have} draw={draw} />;
+  // a preview can go on to the next one in the list as it's shown
+  const see = (id: string) => (api as unknown as { see: { open(id: string, ids: string[], changed: () => void): void } }).see.open(id, list.map(x => x.id), draw);
+  const tile = (item: Item, isOn: boolean, have: boolean): ReactNode => <Tile key={item.id} api={api} item={item} kind={tab} on={isOn} have={have} draw={draw} see={see} />;
 
   return (
     <div className="coll-card">
@@ -286,7 +282,7 @@ function openMenu(api: CollectionApi, which: string): void {
 
 /** The collection with this menu as its `open`. */
 export function withMenu<T>(collection: T): T {
-  const api = collection as unknown as CollectionApi;
+  const api = withSee(collection) as unknown as CollectionApi;
   api.open = (which = "colour") => openMenu(api, which);
   return collection;
 }

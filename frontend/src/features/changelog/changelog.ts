@@ -19,6 +19,18 @@ export interface Release {
 
 const RELEASES: Release[] = [
   {
+    name: "Rewards Remade", version: "v0.9.6", date: "2026-12-27", small: true, changes: [
+      "Every painted reward redone: icons, banners, living boards, highlights, win effects and typing trails",
+      "Lava, rain, fire, lightning, comets, coins and ribbons are drawn as what they are, instead of glossy shapes",
+      "A Preview button on every reward shows it full screen before you buy it: boards, fonts, highlights, trails and win effects on a real puzzle, icons and banners up close",
+      "Arrows in the preview go through the rest of the page, and nothing changes until you press Use It",
+      "The Collection shows two rewards side by side on phones",
+      "Six highlights no longer make the game pause the first time they appear",
+      "Every song in the credits can be read in full, and the sound button sits right above Close",
+      "A new picture and text when you share a link to the game",
+    ],
+  },
+  {
     name: "Bug Fix", version: "v0.9.5", date: "2026-12-27", small: true, changes: [
       "Saving never reloads the page. What you did on another device appears while you play on",
       "Closing or refreshing the page during a save no longer counts coins, items or freezes twice",

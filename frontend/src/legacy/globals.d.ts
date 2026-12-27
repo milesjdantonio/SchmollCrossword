@@ -152,6 +152,7 @@ declare global {
     anchor(el: Element): () => void;
     cinematic(play: (c: Cinematic) => unknown, options?: object): Promise<unknown>;
     warm(): void;
+    clear(): void;
     swell(el: HTMLElement, shadow: string, ms: number, delay?: number): () => void;
     flash(...args: unknown[]): void;
     transition(kind: string, swap: () => void): Promise<void>;

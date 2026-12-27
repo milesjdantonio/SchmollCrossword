@@ -790,7 +790,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
     box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--lock) 80%, transparent);
 }
 .cell.locked .ltr, .cell.revealed .ltr { color: color-mix(in srgb, var(--cell-ink) 35%, var(--lock)); }
-html.board-deep #board .cell:is(.locked, .revealed) .ltr { color: color-mix(in srgb, var(--cell-ink) 45%, color-mix(in srgb, var(--lock) 45%, #fff)); }
+html.board-deep :is(#board, .try-board) .cell:is(.locked, .revealed) .ltr { color: color-mix(in srgb, var(--cell-ink) 45%, color-mix(in srgb, var(--lock) 45%, #fff)); }
 .cell.locked::before, .cell.revealed::before {
     content: "";
     position: absolute;
@@ -808,10 +808,10 @@ html.board-deep #board .cell:is(.locked, .revealed) .ltr { color: color-mix(in s
 .cell.lock-in { animation: lock-in .6s cubic-bezier(.2, 1.6, .4, 1); }
 /* the one-shot square animations win over every world's looping ones (Deep Space's and Neon Arcade's pulsing selected
    square, Coral Reef's shimmer): clicking a square to bring back a letter selects it, and its flip used to be lost */
-#board .cell.flip { animation: flip .55s ease var(--d, 0ms) backwards; }
-#board .cell.shake { animation: shake .45s; }
-#board .cell.ok { animation: ok-flash .7s; }
-#board .cell.lock-in { animation: lock-in .6s cubic-bezier(.2, 1.6, .4, 1); }
+:is(#board, .try-board) .cell.flip { animation: flip .55s ease var(--d, 0ms) backwards; }
+:is(#board, .try-board) .cell.shake { animation: shake .45s; }
+:is(#board, .try-board) .cell.ok { animation: ok-flash .7s; }
+:is(#board, .try-board) .cell.lock-in { animation: lock-in .6s cubic-bezier(.2, 1.6, .4, 1); }
 .cell.lock-in::before { animation: lock-badge .5s cubic-bezier(.2, 1.8, .4, 1); }
 @keyframes lock-in { 30% { transform: scale(1.12); box-shadow: inset 0 0 0 6px var(--lock, var(--good)), 0 0 18px color-mix(in srgb, var(--lock, var(--good)) 55%, transparent); } }
 @keyframes lock-badge { from { transform: scale(0) rotate(-40deg); } }
@@ -1253,8 +1253,8 @@ html.less-flash .st-frame.f0 { opacity: 1; }
 html.less-flash :is(.m-flash, .m-glitch, .bz-noise, .bl-flash, .g-bolt, .bn-storm .bn-2) { animation: none !important; opacity: 0 !important; }
 html.less-flash :is(.bz-glitch, .bz-spark, .bz-rod.lock, .bz-idle.hot b, .bz-rim.idle.hot, .sn-bits, .mv-surge.warn i, .mv-lbeam.fire i, .mv-magwarn.armed b, .gl-remote.late > i, .m-blink, .m-blink2, .m-flicker, .mv-glitchcell, .crash-code b.now) { animation: none !important; }
 html.less-flash .board-area.fx-static .board-wrap::after, html.less-flash.rift-flash::after { animation: none !important; }
-html.less-flash:is([data-letterfx="glitch"], [data-letterfx="holo"]) #board .ltr { animation: none !important; }
-html.less-flash[data-hlfx="zapline"] #board .cell::before { animation: none !important; }
+html.less-flash:is([data-letterfx="glitch"], [data-letterfx="holo"]) :is(#board, .try-board) .ltr { animation: none !important; }
+html.less-flash[data-hlfx="zapline"] :is(#board, .try-board) .cell::before { animation: none !important; }
 @keyframes it-shine { 55%, 100% { transform: translateX(120%); } }
 @keyframes press { 50% { transform: scale(1.06) rotate(-2deg); } }
 .intro-worlds { display: flex; gap: 16px; font-size: 30px; }

@@ -120,15 +120,15 @@ const Collection = (() => {
     const EFFECT_ROWS = [
         ["Confetti", "c", [{ shape: "rect", colors: RAINBOW, n: 90, speed: [260, 620], gravity: 520, size: [6, 10] }]],
         ["Stars", "c", [{ shape: "star", colors: ["#ffe27a", "#ffffff", "#ffd23f"], n: 50, speed: [200, 520], gravity: 220, size: [6, 11] }]],
-        ["Bubbles", "u", [{ shape: "bubble", colors: ["#bfe8ff", "#e0f7ff", "#ffffff"], n: 40, speed: [120, 320], gravity: -140, drag: 1.6, size: [8, 16], life: [1.4, 2.2] }]],
+        ["Bubbles", "u", [{ shape: "bubble", colors: ["#bfe8ff", "#e0f7ff", "#ffffff"], n: 40, speed: [140, 520], gravity: -140, drag: 1.6, size: [8, 16], life: [1.4, 2.2] }]],
         ["Petals", "u", [{ shape: "petal", colors: ["#ffb3c8", "#ff8fb0", "#fff0f4"], n: 60, speed: [160, 420], gravity: 140, drag: 1.8, size: [8, 12], life: [1.6, 2.4], wobble: 2 }]],
         ["Autumn Leaves", "u", [{ shape: "leaf", colors: ["#e0702a", "#c8401a", "#f0b030"], n: 50, speed: [160, 420], gravity: 160, drag: 1.8, size: [9, 13], life: [1.6, 2.4], wobble: 2 }]],
-        ["Snowfall", "r", [{ shape: "flake", colors: ["#ffffff", "#d8f0ff"], n: 60, speed: [100, 300], gravity: 60, drag: 1.6, size: [7, 12], life: [2, 3] }]],
+        ["Snowfall", "r", [{ shape: "flake", colors: ["#ffffff", "#d8f0ff"], n: 60, speed: [120, 520], gravity: 60, drag: 1.5, size: [6, 12], life: [2, 3] }]],
         ["Pixels", "r", [{ shape: "pixel", colors: ["#39ff88", "#ff3ca0", "#3ae0ff", "#ffd000"], n: 70, speed: [220, 560], gravity: 500, size: [6, 9] }]],
         ["Sparks", "r", [{ shape: "spark", colors: ["#ffb020", "#ff6a1a", "#ffe08a"], n: 60, speed: [300, 700], gravity: 400, glow: true, size: [3, 5] }]],
         ["Hearts", "r", [{ shape: "text", text: "♥", colors: ["#ff4a7a", "#ff8fb0", "#e0203a"], n: 34, speed: [180, 460], gravity: 260, size: [14, 22] }]],
         ["Music", "e", [{ shape: "text", text: ["♪", "♫", "♬"], colors: ["#8a5ad8", "#3aa0ff", "#ff6aa8"], n: 34, speed: [160, 420], gravity: -40, drag: 1.4, size: [16, 24], life: [1.6, 2.2], wobble: 2 }]],
-        ["Gold Rush", "e", [{ shape: "circle", colors: ["#ffd23f", "#f0a800", "#fff0a0"], n: 70, speed: [260, 640], gravity: 700, glow: true, size: [5, 8] }, { shape: "star", colors: ["#ffffff"], n: 16, speed: [100, 300], gravity: 0, size: [5, 8] }]],
+        ["Gold Rush", "e", [{ shape: "coin", colors: ["#ffd23f", "#f0a800", "#f6c63a"], n: 54, speed: [260, 640], gravity: 700, size: [8, 13] }, { shape: "star", colors: ["#ffffff"], n: 16, speed: [100, 300], gravity: 0, size: [5, 8] }]],
         ["Fireworks", "l", [{ shape: "spark", colors: ["#ff4a5a", "#ffd23f"], n: 50, speed: [340, 620], gravity: 220, glow: true, size: [3, 5], at: [-0.3, -0.25] },
             { shape: "spark", colors: ["#3aa0ff", "#ffffff"], n: 50, speed: [340, 620], gravity: 220, glow: true, size: [3, 5], at: [0.3, -0.3], delay: 0.35 },
             { shape: "spark", colors: ["#3ac47a", "#ffe27a"], n: 60, speed: [380, 700], gravity: 220, glow: true, size: [3, 5], at: [0, -0.05], delay: 0.7 }]],
@@ -139,11 +139,11 @@ const Collection = (() => {
     // typing trails: a small puff from the square (the same particles, smaller)
     const TRAIL_ROWS = [
         ["Sparkle", "c", { shape: "star", colors: ["#ffe27a", "#ffffff"], n: 6, speed: [60, 150], gravity: 80, size: [3, 5], life: [0.4, 0.6] }],
-        ["Dust", "c", { shape: "circle", colors: ["#d8d0c2", "#ffffff"], n: 8, speed: [40, 120], gravity: 40, size: [2, 4], life: [0.4, 0.6] }],
+        ["Dust", "c", { shape: "mist", colors: ["#c8b89a", "#e6dcc8"], n: 8, speed: [40, 120], gravity: -20, size: [6, 11], life: [0.4, 0.7] }],
         ["Confetti", "u", { shape: "rect", colors: RAINBOW, n: 7, speed: [80, 180], gravity: 380, size: [3, 5], life: [0.4, 0.65] }],
         ["Bubbles", "u", { shape: "bubble", colors: ["#bfe8ff", "#ffffff"], n: 4, speed: [30, 90], gravity: -120, size: [4, 7], life: [0.6, 0.9] }],
         ["Petals", "r", { shape: "petal", colors: ["#ffb3c8", "#ff8fb0"], n: 5, speed: [50, 130], gravity: 90, size: [5, 7], life: [0.6, 0.9] }],
-        ["Snow", "r", { shape: "flake", colors: ["#ffffff", "#d8f0ff"], n: 5, speed: [40, 110], gravity: 50, size: [4, 7], life: [0.6, 0.9] }],
+        ["Snow", "r", { shape: "flake", colors: ["#b4dcfa", "#ffffff"], n: 6, speed: [60, 190], gravity: 50, size: [4, 7], life: [0.6, 0.9] }],
         ["Pixels", "r", { shape: "pixel", colors: ["#39ff88", "#ff3ca0", "#3ae0ff"], n: 7, speed: [70, 170], gravity: 300, size: [3, 5], life: [0.4, 0.6] }],
         ["Hearts", "e", { shape: "text", text: "♥", colors: ["#ff4a7a", "#ff8fb0"], n: 4, speed: [50, 120], gravity: -60, size: [9, 13], life: [0.6, 0.9] }],
         ["Embers", "e", { shape: "spark", colors: ["#ffb020", "#ff6a1a"], n: 7, speed: [80, 200], gravity: -80, glow: true, size: [2, 3], life: [0.4, 0.7] }],
@@ -218,24 +218,26 @@ const Collection = (() => {
     const unowned = () => { const have = store().owned; return EVERYTHING().filter(x => !have.includes(x.id)); };
 
     // ---- putting them on ----
+    // the board, and the one in a full-screen preview (features/collection/see.ts)
+    const BOARD = ":is(#board, .try-board)";
     let styleEl = null;
     let fxWorn = [];
     function apply() {
         const r = store(), root = document.documentElement;
-        const dark = isDark(), c0 = r.finish && owns(r.finish) ? ITEMS[r.finish] : null, c = c0 ? forMode(c0, dark) : null, l = r.letters && owns(r.letters) ? ITEMS[r.letters] : null;
+        const dark = isDark(), c0 = ITEMS[equipped("colour")] || null, c = c0 ? forMode(c0, dark) : null, l = ITEMS[equipped("letters")] || null;
         if (!styleEl) { styleEl = document.createElement("style"); styleEl.id = "collection-style"; document.head.appendChild(styleEl); }
         let css = "";
         if (c) {
             const block = mix(c.grid, "#000000", luminance(c.cell) < 0.35 ? 0.5 : 0.35);
-            css += `html[data-finish] #board{--cell:${c.cell};--cell-ink:${c.ink};--grid:${c.grid};--block:repeating-linear-gradient(45deg,${block} 0 2.2px,${c.grid} 2.2px 6px);--solved:${mix(c.cell, c.grid, 0.2)}}` +
-                `html[data-finish] #board .cell .num{color:${mix(c.ink, c.cell, 0.35)}}`;
+            css += `html[data-finish] ${BOARD}{--cell:${c.cell};--cell-ink:${c.ink};--grid:${c.grid};--block:repeating-linear-gradient(45deg,${block} 0 2.2px,${c.grid} 2.2px 6px);--solved:${mix(c.cell, c.grid, 0.2)}}` +
+                `html[data-finish] ${BOARD} .cell .num{color:${mix(c.ink, c.cell, 0.35)}}`;
             root.dataset.finish = c.id;
         } else delete root.dataset.finish;
-        if (l) { css += `html[data-letters] #board{--font-cell:${l.font};--cell-weight:${l.weight};--letter-scale:${l.scale}}`; root.dataset.letters = l.id; }
+        if (l) { css += `html[data-letters] ${BOARD}{--font-cell:${l.font};--cell-weight:${l.weight};--letter-scale:${l.scale}}`; root.dataset.letters = l.id; }
         else delete root.dataset.letters;
         if (l && l.fx) root.dataset.letterfx = l.fx; else delete root.dataset.letterfx;
-        const h0 = r.highlight && owns(r.highlight) ? ITEMS[r.highlight] : null, deep = c ? luminance(c.cell) < 0.35 : dark, h = h0 ? forHighlight(h0, deep) : null;
-        if (h) { css += `html[data-highlight] #board{--sel:${h.sel};--word:${h.word}}`; root.dataset.highlight = h.id; }
+        const h0 = ITEMS[equipped("highlight")] || null, deep = c ? luminance(c.cell) < 0.35 : dark, h = h0 ? forHighlight(h0, deep) : null;
+        if (h) { css += `html[data-highlight] ${BOARD}{--sel:${h.sel};--word:${h.word}}`; root.dataset.highlight = h.id; }
         else delete root.dataset.highlight;
         if (h && h.fx) root.dataset.hlfx = h.fx; else delete root.dataset.hlfx;
         root.classList.toggle("board-deep", deep && !!c); root.classList.toggle("hl-deep", !!h && deep);                             // (a painted highlight under light letters)
@@ -246,12 +248,12 @@ const Collection = (() => {
         // your own letter colour: over whatever colours the font brings, never its shape (cosmetics.css, "your own letter
         // colour"); a pale one gets a dark edge so it still reads on a pale square
         if (r.ink) {
-            css += `html[data-ink] #board{--letter-ink:${r.ink};--letter-halo:${luminance(r.ink) > 0.55 ? "0 0 .06em #16121f, 0 0 .1em #16121f, 0 .04em .12em rgba(22, 18, 31, .8)" : "none"}}`;
+            css += `html[data-ink] ${BOARD}{--letter-ink:${r.ink};--letter-halo:${luminance(r.ink) > 0.55 ? "0 0 .06em #16121f, 0 0 .1em #16121f, 0 .04em .12em rgba(22, 18, 31, .8)" : "none"}}`;
             root.dataset.ink = r.ink;
         } else delete root.dataset.ink;
         // a dark board has light letters: with no highlight chosen its own are darkened to suit (a chosen one already has
         // a dark version in dark mode, see forHighlight)
-        if (c && luminance(c.cell) < 0.35 && !h) css += `html[data-finish] #board{--sel:${mix(c.cell, "#ffc83a", 0.46)};--word:${mix(c.cell, "#ffc83a", 0.2)}}`;
+        if (c && luminance(c.cell) < 0.35 && !h) css += `html[data-finish] ${BOARD}{--sel:${mix(c.cell, "#ffc83a", 0.46)};--word:${mix(c.cell, "#ffc83a", 0.2)}}`;
         if (styleEl.textContent !== css) styleEl.textContent = css;
         liven();
         wear();
@@ -316,12 +318,15 @@ const Collection = (() => {
     }
     // what you're wearing, as elements: null for a kind you haven't chosen
     const look = () => ({ icon: ITEMS[equipped("icon")] || null, banner: ITEMS[equipped("banner")] || null });
-    const equipped = kind => { const id = KIND[kind] ? store()[KIND[kind].field] : ""; return id && owns(id) ? id : ""; };
+    // while a preview is open, what it shows is worn over your own (never saved; null puts yours back)
+    let trying = null;
+    function rehearse(looks) { trying = looks; apply(); }
+    const equipped = kind => { if (trying && kind in trying) return trying[kind]; const id = KIND[kind] ? store()[KIND[kind].field] : ""; return id && owns(id) ? id : ""; };
     // the win effect and the typing trail, played (game.js's "win" and "type")
     function fire(list, x, y, width) {
         for (const b of list) {
             const at = { x: x + (b.at ? b.at[0] * width : 0), y: y + (b.at ? b.at[1] * width : 0) };
-            if (!b.ring) { FX.burst({ ...b, ...at, delay: b.delay || 0 }); continue; }
+            if (!b.ring) { FX.burst({ ...b, ...at, over: true, delay: b.delay || 0 }); continue; }
             const ring = () => FX.ring({ ...b, ...at });
             if (b.delay) setTimeout(ring, b.delay * 1000); else ring();
         }
@@ -334,14 +339,15 @@ const Collection = (() => {
         if (item.act) TrailActs.run(item.act, cell, letter); else playTrail(item, ...center(cell));
     }
     function center(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
-    Bus.on("win", () => {
-        const e = ITEMS[equipped("effect")], board = document.getElementById("board");
-        if (e && board) setTimeout(() => {
-            if (!board.isConnected) return;
-            if (e.show) BoardShows.run(board, e.show);
-            playEffect(e, ...center(board), U.clamp(board.getBoundingClientRect().width, 320, 760));
-        }, 350);
-    });
+    // the win effect worn, going off over a solved board
+    function winAt(board) {
+        const e = ITEMS[equipped("effect")];
+        if (!e || !board) return;
+        if (!board.isConnected) return;
+        if (e.show) BoardShows.run(board, e.show);
+        playEffect(e, ...center(board), U.clamp(board.getBoundingClientRect().width, 320, 760));
+    }
+    Bus.on("win", () => { const board = document.getElementById("board"); if (board) setTimeout(() => winAt(board), 350); });
     Bus.on("type", ({ row, col, letter }) => {
         const t = ITEMS[equipped("trail")];
         if (t && typeof Game !== "undefined" && !U.rushing()) trailAt(t, Game.cellEl(row, col), letter);
@@ -389,7 +395,7 @@ const Collection = (() => {
         if (l && l.fx) box.firstChild.className = "lfx lfx-" + l.fx;
         return box;
     }
-    // a win effect or a typing trail: a little burst of its particles, drawn still (press it to see it move)
+    // the shapes on an acted trail's badge
     const SHAPE = {
         rect: c => `<rect x="-5" y="-2.5" width="10" height="5" rx="1" fill="${c}"/>`,
         pixel: c => `<rect x="-3.5" y="-3.5" width="7" height="7" fill="${c}"/>`,
@@ -412,55 +418,10 @@ const Collection = (() => {
         if (/[♪♫♬]/.test(text)) return SHAPE.note(color);
         return Glyph.has(text) ? Glyph.svg(text).replace("<svg ", '<svg x="-7.5" y="-7.5" width="15" height="15" ') : SHAPE.circle(color);
     }
-    // where the i-th of n pieces sits for each motion: [x, y, and where it came from, if it leaves a streak]
-    const n1 = v => Math.round(v * 10) / 10;
-    const polar = (cx, cy, a, r) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
-    const LAYOUT = {
-        burst: (i, n) => { const a = i / n * Math.PI * 2 + (i % 2) * 0.3, r = [23, 16, 11][i % 3]; return [...polar(31, 31, a, r), ...polar(31, 31, a, r * 0.35)]; },
-        fountain: (i, n) => { const side = i % 2 ? 1 : -1, t = (Math.floor(i / 2) + 1) / Math.ceil(n / 2), x = 31 + side * (3 + t * 23), y = 50 - Math.sin(t * 2.2) * 40; return [x, y, 31 + side * (1 + t * 15), y + 11 - t * 14]; },
-        cannons: (i, n) => { const side = i % 2 ? 1 : -1, t = (Math.floor(i / 2) + 1) / Math.ceil(n / 2), x = 31 + side * (27 - t * 38), y = 55 - t * 44 + (i % 3) * 4; return [x, y, x + side * 7, y + 8]; },
-        shower: i => { const x = 7 + (i * 21) % 50, y = 9 + (i * 31) % 47; return [x, y, x + 1.5, y - 10]; },
-        rise: i => { const x = 8 + (i * 19) % 48, y = 53 - (i * 29) % 45; return [x, y, x - 1, y + 10]; },
-        spiral: (i, n) => [...polar(31, 31, i * 0.92, 4 + i / n * 23), ...polar(31, 31, i * 0.92 - 0.55, 3 + i / n * 21)],
-        sweep: (i, n) => { const t = i / (n - 1), x = 15 + t * 40, y = 47 - t * 30 + Math.sin(i * 2.1) * 9; return [x, y, x - 13, y + 3]; },
-        corners: i => { const q = i % 4, sx = q === 1 || q === 2 ? 1 : -1, sy = q > 1 ? 1 : -1, r = i < 4 ? 17 : i < 8 ? 9 : 22; return [31 + sx * r + (i > 7 ? 5 : 0) * -sx, 31 + sy * r, 31 + sx * 30, 31 + sy * 30]; },
-        implode: (i, n) => { const a = i / n * Math.PI * 2, r = i % 2 ? 19 : 14; return [...polar(31, 31, a, r), ...polar(31, 31, a, 30)]; },
-        rings: (i, n) => [...polar(31, 31, i / n * Math.PI * 2 + 0.3, i % 2 ? 25 : 15)],
-        fireworks: i => { const [cx, cy] = [[18, 22], [44, 19], [32, 44]][i % 3], a = Math.floor(i / 3) * Math.PI / 2 + (i % 3); return [...polar(cx, cy, a, 10.5), ...polar(cx, cy, a, 3)]; }
-    };
-    const motionOf = parts => parts.find(q => q.how)?.how || (parts.some(q => q.at) ? "fireworks" : parts[0] && parts[0].gravity === 0 ? "spiral" : "burst");
+    // a win effect or a typing trail: a picture of it going off (img/fx, one each), and for a trail the square it comes from
     function burstPreview(x) {
-        const all = [].concat(x.bursts || x.burst), parts = all.filter(q => !q.ring);
-        // the particles take turns: icons first so each effect shows what it throws
-        const kinds = [...new Map(parts.map(q => [q.shape + String(q.text || ""), q])).values()].sort((a, b) => (b.shape === "text") - (a.shape === "text"));
-        const trail = x.kind === "trail", motion = motionOf(parts), n = trail ? 7 : motion === "fireworks" ? 12 : 11;
-        let under = "";
-        const bits = Array.from({ length: n }, (_, i) => {
-            const b = kinds[i % kinds.length], color = b.colors[i % b.colors.length], k = (trail ? 0.62 + (i % 3) * 0.12 : 0.74 + (i % 3) * 0.22) * (trail && b.shape === "text" ? 1.2 : 1);
-            let px, py;
-            if (trail) {
-                // round the square, never over the letter: above it for what floats up, below for what drops
-                const lean = parts[0].gravity < 0 ? -Math.PI / 2 : parts[0].gravity >= 300 ? Math.PI / 2 : null;
-                const a = lean === null ? i / n * Math.PI * 2 + 0.4 : lean + (i / (n - 1) - 0.5) * 4.3;
-                [px, py] = polar(31, 31, a, i % 2 ? 23.5 : 18.5);
-            } else {
-                let fx, fy;
-                [px, py, fx, fy] = LAYOUT[motion](i, n);
-                if (fx !== undefined) under += `<path d="M${n1(fx)} ${n1(fy)}L${n1(fx + (px - fx) * 0.62)} ${n1(fy + (py - fy) * 0.62)}" stroke="${color}" stroke-width="1.3" stroke-linecap="round" opacity=".45"/>`;
-            }
-            const spin = b.shape === "text" ? (i % 3 - 1) * 16 : (i * 47) % 360;
-            return `<g transform="translate(${n1(px)} ${n1(py)}) rotate(${spin}) scale(${k.toFixed(2)})">${bitArt(b, color, i)}</g>`;
-        }).join("");
-        if (!trail) {
-            const ring = all.find(q => q.ring), tint = ring ? ring.color : kinds[0].colors[0];
-            if (motion === "rings") under += [8, 17, 26].map((r, i) => `<circle cx="31" cy="31" r="${r}" fill="none" stroke="${kinds[0].colors[i % kinds[0].colors.length]}" stroke-width="${2.2 - i * 0.6}" opacity="${0.85 - i * 0.22}"/>`).join("");
-            if (motion === "implode") under += `<circle cx="31" cy="31" r="7" fill="${tint}" opacity=".35"/><circle cx="31" cy="31" r="3" fill="#fff"/>`;
-            if (motion === "fountain") under += `<ellipse cx="31" cy="58" rx="9" ry="3" fill="${kinds[0].colors[0]}" opacity=".55"/>`;
-            if (motion === "cannons") under += `<circle cx="4" cy="58" r="8" fill="#fff0a0" opacity=".4"/><circle cx="58" cy="58" r="8" fill="#fff0a0" opacity=".4"/>`;
-            if (motion === "fireworks") under += [[18, 22], [44, 19], [32, 44]].map(([cx, cy], i) => `<circle cx="${cx}" cy="${cy}" r="2" fill="${kinds[0].colors[i % kinds[0].colors.length]}"/>`).join("");
-        }
-        const middle = trail ? `<rect x="22" y="22" width="18" height="18" rx="3" fill="#fffdf6"/><text x="31" y="35.5" text-anchor="middle" font-size="11" font-weight="800" fill="#2b2233">A</text>` : "";
-        return U.el("span", { class: "cl-burst", "aria-hidden": "true", html: `<svg viewBox="0 0 62 62"><defs><radialGradient id="clb"><stop offset="0" stop-color="#221d30"/><stop offset="1" stop-color="#000"/></radialGradient></defs><rect width="62" height="62" rx="6" fill="url(#clb)"/>${under}${middle}${bits}</svg>` });
+        const middle = x.kind === "trail" ? `<svg viewBox="0 0 62 62"><rect x="22" y="23.2" width="18" height="18" rx="3" fill="#0b0816" opacity=".35"/><rect x="22" y="22" width="18" height="18" rx="3" fill="#fffdf6"/><text x="31" y="35.5" text-anchor="middle" font-size="11" font-weight="800" fill="#2b2233">A</text></svg>` : "";
+        return U.el("span", { class: "cl-burst shot", "aria-hidden": "true", html: middle, style: { "background-image": `url("/img/fx/${x.id}.webp")` } });
     }
     // an acted trail: a square with what comes out of it (press it, or point at it, to watch). The acts that throw
     // no icon are drawn round the square instead
@@ -521,6 +482,9 @@ const Collection = (() => {
         trail: () => U.el("span", { class: "cl-burst none trail", "aria-hidden": "true" }, U.el("b", { text: "None" })),
         highlight: () => U.el("span", { class: "cl-world", "aria-hidden": "true", html: highlightPreview({ sel: "#ffd54a", word: "#fff2a8" }) })
     };
+
+    // ---- a full-screen preview (features/collection/see.ts puts its own in) ----
+    const see = { open: id => {} };
 
     // ---- the menu ----
     let tab = "colour", show = "All", rarity = "All", layer = null;
@@ -607,7 +571,7 @@ const Collection = (() => {
             return U.el("div", { class: "cl-tile" + (on ? " on" : "") + (have ? "" : " locked") + (x.rarity ? " r-" + x.rarity : ""), style: x.rarity ? { "--rc": RARITY_COLOR[x.rarity] } : {} },
                 picture,
                 U.el("span", { class: "cl-name" }, U.el("b", { text: x.name }), x.rarity ? U.el("small", { text: RARITY_NAME[x.rarity] }) : U.el("small", { text: "Default" })),
-                action);
+                U.el("span", { class: "cl-acts" }, x.id ? U.el("button", { type: "button", class: "btn small cl-see", text: "Preview", "aria-label": `Preview ${x.name}`, onclick: () => { Sound.play("select"); see.open(x.id); } }) : null, action));
         }
         draw();
         const first = card.querySelector(".coll-close");
@@ -620,5 +584,5 @@ const Collection = (() => {
     // the campaign (and which secret worlds and Unlock All it knows of) loads after this: dress again once it has
     if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("DOMContentLoaded", apply);
     return { ICONS, BANNERS, look, COLOURS, LETTERS, EFFECTS, TRAILS, HIGHLIGHTS, HERO, ITEMS, KIND, FAMILIES, RARITIES, RARITY_NAME, RARITY_COLOR, owns, give, equip, equipped, setInk, apply, open, store, save, unowned,
-        colourPreview, lettersPreview, preview, nameOf, playEffect, playTrail, PRICE, everything: EVERYTHING };
+        colourPreview, lettersPreview, preview, see, rehearse, liveLayer, trailAt, winAt, nameOf, playEffect, playTrail, PRICE, everything: EVERYTHING };
 })();
