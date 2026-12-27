@@ -599,7 +599,7 @@ describe("the ultimates still to be drawn", () => {
     expect([...places()].sort()).toEqual([0, 1, 2, 3]);
   });
 
-  it("Fake Crash: the board is blocked until the keys are clicked in order, then invaders fall", () => {
+  it("Fake Crash: the board is blocked until the keys are clicked in order, then strays fall", () => {
     const r = trial("arcade");
     r.toLand();
     expect(r.run.blocks(0, 0)).toBe(true);
@@ -609,10 +609,10 @@ describe("the ultimates still to be drawn", () => {
     for (const n of [2, 3, 4]) r.effect().click!("k" + n);
     expect(r.run.blocks(0, 0)).toBe(false);
     r.pass(CRASH.every * 2);
-    const [invader] = r.effect().windows!();
-    expect(invader!.kind).toBe("invader");
-    r.effect().click!(invader!.id);
-    expect(r.effect().windows!().some(w => w.id === invader!.id)).toBe(false);
+    const [stray] = r.effect().windows!();
+    expect(stray!.kind).toBe("stray");
+    r.effect().click!(stray!.id);
+    expect(r.effect().windows!().some(w => w.id === stray!.id)).toBe(false);
   });
 
   it("Event Horizon: a finished word goes into orbit and comes back turned", () => {

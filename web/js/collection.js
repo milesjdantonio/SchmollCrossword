@@ -94,7 +94,9 @@ const Collection = (() => {
         ["Pinwheel", "Living", "r", "#fffafc", "#d8407a", "#4a0a24", "pinwheel"],
         ["Party Popper", "Living", "r", "#fffdf4", "#4a4468", "#1e1a34", "confetti"]
     ];
-    const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    // (two rewards were renamed: their ids stay the old ones, so whoever owns one keeps it)
+    const KEPT = { "pixel-glitch": "space-invader", "little-glitches": "little-invaders" };
+    const slug = s => { const id = s.toLowerCase().replace(/[^a-z0-9]+/g, "-"); return KEPT[id] || id; };
     const COLOURS = COLOUR_ROWS.map(([name, family, r, cell, grid, ink, live]) => ({ id: (live ? "board-live-" : "board-") + slug(name), kind: "colour", name, family, rarity: UNCOMMON.has(name) ? "uncommon" : RARITY[r], cell, grid, ink, live }))
         .map((x, i) => ({ ...x, i })).sort((a, b) => rank(a) - rank(b) || a.i - b.i);            // common first, legendary last
     const FAMILIES = [...new Set(COLOURS.map(c => c.family))];

@@ -296,13 +296,13 @@ function sandglass({ host, happened, level = 0 }: Setup): Effect {
   };
 }
 
-// ---- Glitch: the screen crashes, you click the reboot keys in order, then invaders come ----
-export const CRASH = { keys: 4, invaders: 8, every: 1.2, fall: 0.11 };
+// ---- Glitch: the screen crashes, you click the reboot keys in order, then strays come ----
+export const CRASH = { keys: 4, strays: 8, every: 1.2, fall: 0.11 };
 function crash({ host, random, happened, level = 0 }: Setup): Effect {
-  const total = CRASH.invaders + 2 * level, every = Math.max(0.7, CRASH.every - 0.15 * level);
+  const total = CRASH.strays + 2 * level, every = Math.max(0.7, CRASH.every - 0.15 * level);
   let phase: "crash" | "invade" = "crash";
   let next = 1, order = shuffled([1, 2, 3, 4], random);
-  let invaders: { id: string; x: number; y: number }[] = [];
+  let strays: { id: string; x: number; y: number }[] = [];
   let made = 0, shot = 0, landed = 0, wait = 0;
   const keys = order.map((n, i) => ({ n, x: 0.12 + 0.76 * (i / (CRASH.keys - 1)), y: 0.2 + 0.6 * (((i * 7) % 5) / 4) }));
   return {
@@ -310,9 +310,9 @@ function crash({ host, random, happened, level = 0 }: Setup): Effect {
     start() {},
     step(dt) {
       if (phase === "crash") return;
-      for (const i of invaders) i.y += CRASH.fall * dt;
-      for (const i of invaders.filter(v => v.y >= 1)) {
-        invaders = invaders.filter(v => v !== i);
+      for (const i of strays) i.y += CRASH.fall * dt;
+      for (const i of strays.filter(v => v.y >= 1)) {
+        strays = strays.filter(v => v !== i);
         landed++;
         const hit = shuffled(loose(host), random)[0];
         if (hit) {
@@ -324,7 +324,7 @@ function crash({ host, random, happened, level = 0 }: Setup): Effect {
       wait -= dt;
       if (wait <= 0 && made < total) {
         wait += every;
-        invaders.push({ id: "i" + made++, x: 0.05 + random() * 0.9, y: 0 });
+        strays.push({ id: "i" + made++, x: 0.05 + random() * 0.9, y: 0 });
       }
     },
     click(id) {
@@ -338,18 +338,18 @@ function crash({ host, random, happened, level = 0 }: Setup): Effect {
         }
         return;
       }
-      if (invaders.some(i => i.id === id)) shot++;
-      invaders = invaders.filter(i => i.id !== id);
+      if (strays.some(i => i.id === id)) shot++;
+      strays = strays.filter(i => i.id !== id);
     },
     why: "Crashed! Click the reboot keys 1 to 4 in order",
     blocks: (r, c) => phase === "crash" && !host.locked(r, c),
-    over: () => phase === "invade" && made >= total && invaders.length === 0,
+    over: () => phase === "invade" && made >= total && strays.length === 0,
     left: () => (phase === "crash" ? 1 : 1 - shot / total),
     windows: () => (phase === "crash"
       ? keys.filter(k => k.n >= next).map(k => ({ id: "k" + k.n, colour: 0, x: k.x, y: k.y, kind: "key", glyph: String(k.n) }))
-      : invaders.map(i => ({ id: i.id, colour: 0, x: i.x, y: i.y, kind: "invader", glyph: "👾" }))),
+      : strays.map(i => ({ id: i.id, colour: 0, x: i.x, y: i.y, kind: "stray", glyph: "👾" }))),
     marks: () => [],
-    chip: () => (phase === "crash" ? `🕹️ System Crashed · Reboot Key ${Math.min(next, CRASH.keys)}` : `👾 Invaders ×${invaders.length} · Shot ×${shot} · Landed ×${landed}`),
+    chip: () => (phase === "crash" ? `🕹️ System Crashed · Reboot Key ${Math.min(next, CRASH.keys)}` : `👾 Pop-Ups ×${strays.length} · Shot ×${shot} · Landed ×${landed}`),
     gauge: () => (phase === "crash" ? { label: `Reboot ${next - 1}/${CRASH.keys}`, fill: (next - 1) / CRASH.keys } : null),
   };
 }

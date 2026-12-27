@@ -126,8 +126,8 @@ Lairs.register("carnival", {
 });
 
 // ---- Glitch: inside the broken machine, the picture tearing itself apart ----
-// (an invader, marching; and a row of hearts, one lost)
-const lairBug = (k, x, y, p, c) => ["0010000100", "0001001000", "0011111100", "0110110110", "1111111111", "1011111101", "1010000101", "0001001000"].forEach((row, j) => [...row].forEach((b, i) => { if (b === "1") k.rect(x + i * p, y + j * p, p + 0.5, p + 0.5, c); }));
+// (a little broken monitor, wandering; and a row of hearts, one lost)
+const lairBug = (k, x, y, p, c) => ["1111111110", "1000000011", "1011011011", "1000000011", "1010110011", "1111111111", "0001110000", "0011111000"].forEach((row, j) => [...row].forEach((b, i) => { if (b === "1") k.rect(x + i * p, y + j * p, p + 0.5, p + 0.5, c); }));
 const lairMarch = (x, y, p, c, a, t, delay) => ({ move: "march", at: [x, y], box: [0, 0, p * 11, p * 9], t, a, delay, paint: k => lairBug(k, 0, 0, p, c) });
 const lairHearts = k => [0, 60, 120].forEach(dx => ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"].forEach((row, j) => [...row].forEach((b, i) => { if (b === "1") k.rect(dx + i * 8, j * 8, 8.5, 8.5, dx < 120 ? "#ff3a7a" : "#3a1a4a"); })));
 Lairs.register("arcade", {
@@ -157,7 +157,7 @@ Lairs.register("arcade", {
         cabinet(130, 640, 1.1, -7, "#5a1a9a", "ERR0R", "#7dff6b"); cabinet(1490, 650, 1, 11, "#1a4a9a", "404", "#2bf0ff"); cabinet(380, 720, 0.62, 14, "#9a1a6a", "????", "#ff2bd6");
         // the high scores, ruined
         k.at(340, 235, () => { k.rect(-180, -108, 360, 216, "#0a0420", { stroke: "#2bf0ff", "stroke-width": 6, rx: 10 }); k.text(0, -62, "HIGH SC0RE", 38, "#ffd23f"); ["1ST  ######", "2ND  W%RD$", "3RD  --!--", "YOU  000000"].forEach((t, i) => k.text(0, -16 + i * 34, t, 28, ["#7dff6b", "#ff2bd6", "#2bf0ff", "#fff"][i])); k.line("M-186 22H196", "#ff2bd6", 7, { opacity: 0.7 }); }, { r: -5 });
-        // invaders
+        // one of its little monitors
         const bug = (x, y, p, c) => lairBug(k, x, y, p, c);
         bug(900, 640, 5, "#ffd23f");
         // scan lines over all of it

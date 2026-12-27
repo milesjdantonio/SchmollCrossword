@@ -343,19 +343,25 @@ const Bosses = (() => {
         } };
 
     // ---------- 11. Neon Arcade: Glitch ----------
-    const GLITCH = ["..X........X..", "...X......X...", "...XXXXXXXX...", "..XXBXXXXBXX..", ".XXEEXXXXEEXX.", ".XXEPXXXXPEXX.", "XXXXXXXXXXXXXX",
-        "XX.XTMTMTMX.XX", "X..XXXXXXXX..X", "X...XX..XX...X", "...XX....XX...", "..XX......XX.."];
-    const GLITCH_C = { X: "#ff2bd6", B: "#5a0f52", E: "#ffffff", P: "#1a0638", T: "#ffffff", M: "#1a0638" };
+    const GLITCH = [".XXXXXXXXX..C.", "XXXXXXXXXXX..Y", "XBBBBBBBBBXX..", "XBEEEBBBEEBX.X", "XBEPEBBBPEBX..", "XBEEEBBBBBBXD.", "XBBBBBBBBBBBXD",
+        "XBTBTTBTBTTBXD", "XBBTBBTBTBBBXD", "XXXXXXXXXXXXXD", ".DXYXXXXCXCXD.", "...DDDDDDDD..."];
+    // (X the case, D its shaded side, B the dark screen, E and P its eyes, T its crooked grin, C and Y buttons)
+    const GLITCH_C = { X: "#ff2bd6", D: "#a3128c", B: "#1a0638", E: "#ffffff", P: "#ff2bd6", T: "#2bf0ff", C: "#ffe066", Y: "#7dff6b" };
     // (one shape for each colour: hundreds of squares are slow to paint again on every frame of a cutscene)
     function pixels(colors, dx = 0, extra = "") {
         const by = new Map();
         GLITCH.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === ".") return; const fill = colors[ch] || colors.X; by.set(fill, (by.get(fill) || "") + `M${15 + c * 15 + dx} ${30 + r * 15}h15v15h-15z`); }));
         return [...by].map(([fill, d]) => `<path d="${d}" fill="${fill}"${extra}/>`).join("");
     }
+    // a torn-out cable, its plug hanging loose
+    const plug = (d, x, y, turn) => `<path d="${d}" fill="none" ${st(9)}/><path d="${d}" fill="none" stroke="#5a2ad8" stroke-width="4" stroke-linecap="round"/>
+        <g transform="translate(${x} ${y}) scale(${turn} 1)"><path d="M9 -5h7M9 5h7" ${st(3)}/><rect x="-6" y="-9" width="16" height="18" fill="#ffe066" ${st(2.5)}/></g>`;
     B.arcade = { name: "Glitch", color: "#ff2bd6", taunt: "ERR0R: y0ur w0rds are c0rrupted!", arena: ["#3a0d6b", "#0b0218"], fx: "pixels",
         art: u => `<defs><pattern id="${u("sl")}" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity=".22"/></pattern>
             <clipPath id="${u("c1")}"><rect x="0" y="88" width="240" height="22"/></clipPath><clipPath id="${u("c2")}"><rect x="0" y="150" width="240" height="16"/></clipPath>${glowFilter(u("gl"), 4)}</defs>
             <g class="bz-float"><ellipse cx="120" cy="222" rx="80" ry="8" fill="#ff2bd6" opacity=".25"/>
+            <g class="bz-sway" style="transform-origin:30px 150px">${plug("M30 152 C2 158 4 192 26 196", 26, 196, 1)}</g>
+            <g class="bz-sway" style="transform-origin:212px 140px;animation-delay:-1.2s">${plug("M210 140 C236 134 236 106 220 96", 220, 96, -1)}</g>
             <g opacity=".75" style="mix-blend-mode:screen">${pixels({ X: "#2bf0ff", B: "#2bf0ff", E: "#2bf0ff", P: "#2bf0ff", T: "#2bf0ff", M: "#2bf0ff" }, -6)}</g>
             <g opacity=".6" style="mix-blend-mode:screen">${pixels({ X: "#ffe066", B: "#ffe066", E: "#ffe066", P: "#ffe066", T: "#ffe066", M: "#ffe066" }, 6)}</g>
             <g filter="url(#${u("gl")})">${pixels(GLITCH_C, 0, ` stroke="#7a0f6a" stroke-width="1.2"`)}</g>
@@ -714,11 +720,11 @@ const Bosses = (() => {
         } };
 
     // ---------- remix: Neon Overdrive: Supercharged Glitch ----------
-    // Glitch run far past its limit: a taller pixel body in burning red with a white-hot core, split into red and cyan
-    // ghosts, lightning arcing off it, and a shell of cracked glass around it (it hits hard and breaks easily).
-    const SURGE = ["X.....X......X.....X", ".X....X......X....X.", "..X..XXXXXXXXXX..X..", "...XXXBXXXXXXBXXX...", "...XXEEBXXXXBEEXX...", "..XXXEEEXXXXEEEXXX..",
-        ".XXXXXPEXXXXEPXXXXX.", "XXXXXXXXXXXXXXXXXXXX", "XX.XXTMTMTMTMTMXX.XX", "X..XXMTMTMTMTMTXX..X", "X...XXXXXKKXXXXX...X", "....XXXXKKKKXXXX....",
-        "...XXX.XXKKXX.XXX...", "..XXX..XX..XX..XXX..", "..XX..XXX..XXX..XX.."];
+    // Glitch run far past its limit: the same broken monitor in burning red, its screen split open on a white-hot core,
+    // red and cyan ghosts pulled apart, lightning arcing off it, and a shell of cracked glass around it.
+    const SURGE = ["....X....XX.....X...", ".XXXXXXXXXXXXXX...X.", "XXXXXXXXXXXXXXXXX..X", "XXBBBBBBBBBBBBXXXX..", "XBEEEBBBBBBBEEEBXX.X", "XBBEEEEBBBEEEEBBXX..",
+        "XBBBEPEBBBEPEBBBXXX.", "XBBBBBBBKKBBBBBBXXXX", "XTBTBBBKKKKBBTBTXXXX", "XTTTTBTKKKKTBTTTXXXX", "XBTTTTTTKKTTTTTBXXXX", "XXBTBTTBTTBTTBTXXXX.",
+        "XXXXXXXXXXXXXXXXXXX.", ".XXXKXXKXXXXKXXXXX..", "...XXXXXXXXXXXXX...."];
     function surge(colors, dx = 0, dy = 0, extra = "") {
         let s = "";
         SURGE.forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== ".") s += `<rect x="${20 + c * 10 + dx}" y="${48 + r * 11 + dy}" width="10" height="11" fill="${colors[ch] || colors.X}"${extra}/>`; }));
@@ -792,7 +798,7 @@ const Bosses = (() => {
     const REACH = {
         paper: [3, -5, 280, 233], garden: [19, 4, 221, 235], squirrel: [-6, 1, 246, 241], candy: [9, -5, 228, 235], ocean: [12, 14, 229, 241],
         snow: [11, 4, 230, 237], rain: [16, 4, 246, 240], sky: [29, 14, 245, 233], desert: [14, 18, 242, 230], carnival: [19, 0, 236, 233],
-        arcade: [-9, 7, 231, 230], library: [13, 11, 235, 236], robot: [7, -6, 227, 237], volcano: [8, -4, 232, 240], space: [9, -15, 238, 231],
+        arcade: [-9, 7, 243, 230], library: [13, 11, 235, 236], robot: [7, -6, 227, 237], volcano: [8, -4, 232, 240], space: [9, -15, 238, 231],
         rift: [5, 12, 235, 224], hollow: [16, -1, 239, 235], atlantis: [-4, 3, 235, 236], dunes: [2, 5, 238, 236], cave: [2, -9, 238, 239],
         overdrive: [-2, -5, 244, 240]
     };

@@ -231,9 +231,9 @@ const Chaos = (() => {
             [() => add(spotlight()), 3],
             [() => { const left = Math.random() < 0.5, x = left ? 0 : W, y = H * 0.9; for (let i = 0; i < 40; i++) { const a = (left ? -0.9 : -2.24) + rand(-0.3, 0.3), v = rand(400, 800); add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: rand(0, 6), c: pick(["#e2483c", "#ffd23f", "#4fa3e8", "#fff", "#7dff6b"]), t: 0, life: 3, step(dt) { this.vy += 420 * dt; this.vx *= 0.985; this.x += this.vx * dt; this.y += this.vy * dt; this.rot += dt * 8; }, draw() { ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.rot); ctx.fillStyle = this.c; ctx.fillRect(-5, -3, 10, 6); ctx.restore(); } }); } }, 2.5]
         ],
-        // Neon Arcade: invaders marching, glitch blocks, neon laser sweeps, screen tears
+        // Neon Arcade: little broken monitors drifting by, glitch blocks, neon laser sweeps, screen tears
         arcade: [
-            [() => { const y = rand(0.08, 0.5) * H; for (let i = 0; i < 6; i++) add(invader(i * 60, y, pick(["#2bf0ff", "#ff2bd6", "#7dff6b", "#ffe066"]))); }, 3],
+            [() => { const y = rand(0.08, 0.5) * H; for (let i = 0; i < 6; i++) add(monitor(i * 60, y, pick(["#2bf0ff", "#ff2bd6", "#7dff6b", "#ffe066"]))); }, 3],
             [() => { for (let i = 0; i < 6; i++) add(glitchBlock()); }, 0.5],
             [() => add(laser(pick(["#2bf0ff", "#ff2bd6"]))), 1.8],
             [() => add(tear()), 2.2]
@@ -819,12 +819,12 @@ const Chaos = (() => {
             ctx.rotate(a); poly([[-22, -15], [16, -22], [16, 22], [-22, 15]], "#4a3454", "#120a18", 2.5); ctx.fillStyle = c[1]; ctx.beginPath(); ctx.ellipse(17, 0, 7, 21, 0, 0, TAU); ctx.fill(); halo(20, 0, 42, c[1], on);
             ctx.globalAlpha = 1; } };
     }
-    function invader(dx, y, c) {
-        const map = ["0010000100", "0001001000", "0011111100", "0110110110", "1111111111", "1011111101", "1010000101", "0001101100"];
+    function monitor(dx, y, c) {
+        const map = ["1111111110", "1000000011", "1011011011", "1000000011", "1010110011", "1111111111", "0001110000", "0011111000"];
         return { x: -200 + dx, t: 0, life: 12, step(dt) { this.x += 160 * dt; if (this.x > W + 60) this.dead = true; },
-            draw() { const s = 4, frame = Math.floor(this.t * 3) % 2, yy = y + Math.floor(this.t * 1.5) * 6;
+            draw() { const s = 4, yy = y + Math.round(Math.sin(this.t * 1.7 + dx) * 3) * 6;
                 glow(c, 12); ctx.fillStyle = c;
-                map.forEach((row, r) => [...row].forEach((v, q) => { if (v === "1") ctx.fillRect(this.x + q * s, yy + r * s + (r > 5 && frame ? s : 0), s, s); })); noGlow(); } };
+                map.forEach((row, r) => [...row].forEach((v, q) => { if (v === "1") ctx.fillRect(this.x + q * s, yy + r * s, s, s); })); noGlow(); } };
     }
     function glitchBlock(colors = ["#2bf0ff", "#ff2bd6", "#ffe066", "#7dff6b", "#fff"]) {
         const x = rand(0, W), y = rand(0, H), w = rand(20, 160), h = rand(4, 22), c = pick(colors);

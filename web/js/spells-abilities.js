@@ -752,17 +752,22 @@
     });
 
     // ---- Neon Arcade ----
-    // Chomper: a pixel chomper races along the boss's board, mouth flapping, gobbling letters and leaving pellets behind
+    // Chomper: a square pixel critter, all jaws, bites its way along the boss's board and leaves crumbs behind
     D("chomp", async c => {
         let last = null;
         add({ life: 2.6, fixed: true, draw(ctx, k, t) {           // follows the live squares itself
             const eaten = cellsOf(".bp-cell.chomped");
             if (eaten.length) last = mid(eaten[eaten.length - 1]);
             if (!last) return;
-            const r = 15, mouth = Math.abs(Math.sin(t * 18)) * 0.8;
-            ctx.fillStyle = "#ffe066"; ctx.shadowColor = "#ffe066"; ctx.shadowBlur = 16;
-            ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.arc(last.x, last.y, r, mouth / 2, TAU - mouth / 2); ctx.closePath(); ctx.fill();
-            ctx.shadowBlur = 0; ctx.fillStyle = "#2b2233"; ctx.beginPath(); ctx.arc(last.x + 2, last.y - 8, 2.5, 0, TAU); ctx.fill();
+            const s = 5, open = Math.round(Math.abs(Math.sin(t * 11)) * 3) * 2;
+            ctx.save(); ctx.translate(last.x, last.y);
+            ctx.fillStyle = "#2b0a4a"; ctx.fillRect(-4 * s, -open - s, 8 * s, 2 * open + 2 * s);
+            for (const [up, rows] of [[1, ["01111110", "11111111", "10111101", "11111111"]], [0, ["11111111", "11111111", "01111110"]]]) rows.forEach((row, r) => [...row].forEach((v, q) => {
+                ctx.fillStyle = v === "1" ? "#7dff6b" : up && r === 2 ? "#1a0638" : "transparent";
+                ctx.fillRect((q - 4) * s, (up ? r - 4 : r) * s + (up ? -open : open), s, s);
+            }));
+            ctx.fillStyle = "#ffffff"; for (let q = -3; q < 4; q += 2) { ctx.fillRect(q * s, -open, s, s * 0.8); ctx.fillRect((q - 1) * s, open - s * 0.8, s, s * 0.8); }
+            ctx.restore();
             if (U.chance(0.5)) spray(last, 2, { color: ["#2bf0ff", "#ff2bd6", "#ffe066"], shape: "square", speed: [60, 160], size: [3, 5], g: 300, life: [0.3, 0.6] });
         } });
         await wait(1200);

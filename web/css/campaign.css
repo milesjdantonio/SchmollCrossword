@@ -1429,7 +1429,7 @@ html.cm-atlas-on .mascot { opacity: 0; pointer-events: none; }
 .bp-cell.vine { background: #c9f0c9; }
 .bp-cell.vine::after { content: ""; position: absolute; inset: 0; background: var(--g-leaf) center / 70% no-repeat; }
 .bp-cell.chomped { background: #ffd23f; }
-.bp-cell.chomped::after { content: ""; position: absolute; inset: 0; background: var(--g-invader) center / 70% no-repeat; }
+.bp-cell.chomped::after { content: ""; position: absolute; inset: 0; background: var(--g-glitchling) center / 70% no-repeat; }
 .bp-cell.blown { animation: st-blown .5s; }
 @keyframes st-blown { 30% { background: #e8c48a; transform: translateX(4px) rotate(4deg); } }
 

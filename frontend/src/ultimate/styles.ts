@@ -96,7 +96,7 @@ export const CSS = STAGE_CSS + HIT_CSS + MAGMA_VIEW_CSS + GRIMOIRE_CSS + `
 .ult-pop-charge button { border-color: #ffe45c; background: #2c3350; animation: ult-pulse .5s ease-in-out infinite alternate; }
 .ult-pop-twister button { width: 64px; height: 64px; margin: -8px; font-size: 2.4rem; background: rgba(200, 220, 235, .85); border-color: #fff; }
 .ult-pop-key button { border-radius: 8px; border-color: #4dfcff; background: #0a0626; color: #4dfcff; font-size: 1.8rem; }
-.ult-pop-invader button, .ult-pop-runner button { background: rgba(20, 16, 40, .55); border-color: transparent; box-shadow: none; font-size: 1.9rem; }
+.ult-pop-stray button, .ult-pop-runner button { background: rgba(20, 16, 40, .55); border-color: transparent; box-shadow: none; font-size: 1.9rem; }
 @keyframes ult-pulse { from { transform: scale(.94); } to { transform: scale(1.1); } }
 .ult-mark.ult-snowed { background: repeating-linear-gradient(125deg, #fff 0 6px, #dcefff 6px 10px); box-shadow: inset 0 0 0 2px #9fd2f2; }
 .ult-mark.ult-hiero { background: #d9ad5e; box-shadow: inset 0 0 0 2px #7a521c; }

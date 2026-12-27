@@ -486,7 +486,7 @@ export const hero = (() => {
               `<path d="M120 126 C112 118 98 120 96 128 C92 132 86 128 88 122 C84 132 96 138 104 132 C110 130 116 130 120 128 C124 130 130 130 136 132 C144 138 156 132 152 122 C154 128 148 132 144 128 C142 120 128 118 120 126Z" fill="#5a3a24" ${st(2)}/>` + smileAt(138, 7) + cheeks(124, 30) },
         // Glitch: a magenta pixel blob with square eyes and pixel teeth
         { d: "M84 74 H156 V86 H168 V98 H180 V182 H168 V196 H156 V206 H84 V196 H72 V182 H60 V98 H72 V86 H84Z", top: 74, eyeY: 116, mouthY: 142, w: 60, hw: 36, bw: 48, fruit: "#ff4fdc", neck: 160, nw: 24,
-          back: () => `<path d="M80 74 V58 H92 V74 M148 74 V58 H160 V74" fill="#ff4fdc" ${st(3)}/>`,
+          back: () => `<path d="M150 78 C150 54 176 62 172 44" fill="none" ${st(8)}/><path d="M150 78 C150 54 176 62 172 44" fill="none" stroke="#5a2ad8" stroke-width="3.5" stroke-linecap="round"/><path d="M168 32v-7M177 32v-7" ${st(2.5)}/><rect x="163" y="31" width="19" height="15" fill="#ffe066" ${st(2.5)}/>`,
           deco: () => `<rect x="84" y="80" width="20" height="6" fill="#ffb3f0"/><rect x="66" y="104" width="6" height="18" fill="#ffb3f0"/><rect x="156" y="180" width="12" height="6" fill="#c42aa8"/><rect x="72" y="176" width="10" height="6" fill="#c42aa8"/>`,
           own: () => eyePair(`<rect x="88" y="104" width="22" height="22" fill="#fff" ${st(3)}/><rect x="99" y="111" width="9" height="11" fill="${INK}"/><rect x="130" y="104" width="22" height="22" fill="#fff" ${st(3)}/><rect x="141" y="111" width="9" height="11" fill="${INK}"/>`) +
               `<rect x="100" y="136" width="40" height="12" fill="${INK}"/><path d="M104 136 h6 v6 h-6Z M116 136 h6 v6 h-6Z M128 136 h6 v6 h-6Z" fill="#fff"/>` },
