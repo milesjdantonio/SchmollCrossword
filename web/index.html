@@ -27,6 +27,9 @@
     <link rel="icon" type="image/png" sizes="96x96" href="/icons/icon-96.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <!-- what the game is called and looks like once it is installed on a home screen -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="apple-mobile-web-app-title" content="Schmoll">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Schmoll Crossword","alternateName":"Schmoll Crossword Mini Crosswords","url":"https://www.schmollcrossword.com/","description":"Play free mini crosswords every day, then take on a campaign of boss fights across 15 worlds. Five new puzzles daily, a leaderboard and a hero to build.","inLanguage":"en"}</script>
     <!-- Fonts (all SIL Open Font License, free to use on websites; see NOTICE.md):
          Nunito, Caveat, Patrick Hand (Notebook) · Orbitron, Exo 2 (Space) · Fredoka (Garden) · Press Start 2P, VT323 (Arcade) -->
@@ -419,6 +422,20 @@
                             <label class="opt"><input type="radio" name="difficulty" value="medium"><span>Medium</span></label>
                             <label class="opt"><input type="radio" name="difficulty" value="hard"><span>Hard</span></label>
                         </div>
+                    </fieldset>
+                    <fieldset class="card" id="reminder-card">
+                        <legend>Daily Reminder</legend>
+                        <label class="remind-row"><span class="snd-label">Time</span><input type="time" id="remind-time" value="09:00"></label>
+                        <div class="hl-buttons">
+                            <button type="button" class="btn" id="remind-file">Add to Calendar</button>
+                            <a class="btn" id="remind-google" href="https://calendar.google.com/" target="_blank" rel="noopener">Google Calendar</a>
+                        </div>
+                        <p class="hint">Adds a repeating event to your own calendar. Delete it there to stop.</p>
+                    </fieldset>
+                    <fieldset class="card" id="install-card" hidden>
+                        <legend>Install the Game</legend>
+                        <button type="button" class="btn" id="install-go" hidden>Install</button>
+                        <p class="hint" id="install-how"></p>
                     </fieldset>
                     <fieldset class="card help-legal">
                         <legend>Help &amp; Legal</legend>

@@ -142,6 +142,20 @@ function SettingsForm({ values }: { values: Values | null }) {
           <legend>Default Difficulty</legend>
           <Radios name="difficulty" picked={s?.difficulty} options={[["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]]} />
         </fieldset>
+        <fieldset className="card" id="reminder-card">
+          <legend>Daily Reminder</legend>
+          <label className="remind-row"><span className="snd-label">Time</span><input type="time" id="remind-time" defaultValue="09:00" /></label>
+          <div className="hl-buttons">
+            <button type="button" className="btn" id="remind-file">Add to Calendar</button>
+            <a className="btn" id="remind-google" href="https://calendar.google.com/" target="_blank" rel="noopener">Google Calendar</a>
+          </div>
+          <p className="hint">Adds a repeating event to your own calendar. Delete it there to stop.</p>
+        </fieldset>
+        <fieldset className="card" id="install-card" hidden>
+          <legend>Install the Game</legend>
+          <button type="button" className="btn" id="install-go" hidden>Install</button>
+          <p className="hint" id="install-how" />
+        </fieldset>
         <fieldset className="card help-legal">
           <legend>Help &amp; Legal</legend>
           <div className="hl-buttons">

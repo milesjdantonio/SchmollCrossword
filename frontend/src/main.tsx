@@ -25,6 +25,7 @@ import { howto, startHowTo } from "./features/howto/howto";
 import { hero } from "./features/hero/hero";
 import { withMenu } from "./features/collection/Menu";
 import { startBackend } from "./core/backend";
+import { startDevice } from "./features/device";
 import { startVisits } from "./features/visits";
 import { startPuppets } from "./effects/puppets";
 
@@ -35,6 +36,7 @@ Object.assign(window, scenes);
 // the old scripts call these by name
 Object.assign(window, score);
 startVisits();
+startDevice();
 // every request to the server now tells the player when the server is still waking up (core/backend.ts)
 startBackend();
 startPuppets();

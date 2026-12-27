@@ -76,6 +76,7 @@ try {
         .flatMap(mode => JSON.parse(readFileSync(join(ISLANDS, `libraries-${mode}.json`), "utf8")));
     writeFileSync(join(stage, "third-party-licences.txt"), notices(libraries));
 
+    cpSync(join(stage, "error", "404.html"), join(stage, "404.html"));       // (the host shows this one for a wrong address)
     for (const [file, html] of Object.entries(await legalPages())) writeFileSync(join(stage, file), html);
 
     const names = build(stage, OUT);

@@ -38,7 +38,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/chaos-art.js": { port: "src/effects/chaos-art.ts", made: "ca2478db5deeee51" },
   "js/trail-acts.js": { port: "src/effects/trail-acts.ts", made: "fc69fa39a409defb" },
   "js/board-shows.js": { port: "src/effects/board-shows.ts", made: "d6347ec80cec2c86" },
-  "js/corruption.js": { port: "src/effects/corruption.ts", made: "fd510a35c48a1797" },
+  "js/corruption.js": { port: "src/effects/corruption.ts", made: "f1c75d7874951e2d" },
   "js/corruption-rift.js": { port: "src/effects/corruption-rift.ts", made: "b9b1b1ddbdd77601" },
   "js/corruption-dunes.js": { port: "src/effects/corruption-dunes.ts", made: "b402a08d78595280" },
   "js/corruption-hollow.js": { port: "src/effects/corruption-hollow.ts", made: "d342db5e97ed7906" },

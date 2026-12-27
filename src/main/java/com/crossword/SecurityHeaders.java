@@ -71,6 +71,7 @@ public class SecurityHeaders implements Filter {
         response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
         response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
         response.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+        response.setHeader("Strict-Transport-Security", "max-age=31536000");      // (browsers ignore it on a plain http address, such as localhost)
         if ("POST".equalsIgnoreCase(request.getMethod())) {
             long length = request.getContentLengthLong();
             if (length < 0 || length > MAX_POST_BYTES) {          // unknown or too big: refuse before reading it

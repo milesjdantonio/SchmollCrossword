@@ -1,0 +1,46 @@
+{
+  "name": "Schmoll Crossword",
+  "short_name": "Schmoll",
+  "description": "Free mini crosswords every day, and a campaign of boss fights.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#2b2b33",
+  "theme_color": "#2b2b33",
+  "lang": "en",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today's Puzzles",
+      "url": "/#daily"
+    },
+    {
+      "name": "Campaign",
+      "url": "/#campaign"
+    }
+  ]
+}

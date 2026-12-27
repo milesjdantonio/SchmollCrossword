@@ -174,6 +174,9 @@ html[data-world] .switch input:checked + .track::after { background: var(--panel
 .snd-group + .snd-group { border-top: 1px solid var(--rule); }
 .snd-mute { border: 1px solid var(--rule-strong); background: var(--panel); }
 .hl-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.hl-buttons a.btn { text-decoration: none; }
+.remind-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.remind-row input { min-height: 44px; padding: 6px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--cell); color: var(--ink); font: inherit; }
 .danger-zone .hint { margin-top: 10px; }
 /* the worlds: each card a picture and its name in its own lettering; the one in use ringed */
 .world-cards { gap: 12px; }

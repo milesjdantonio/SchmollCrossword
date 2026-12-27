@@ -110,6 +110,9 @@ services:
       - path: /*
         name: Cross-Origin-Opener-Policy
         value: same-origin
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000
       # files under v/ carry a hash of their content in their name, so they never change
       - path: /v/*
         name: Cache-Control
@@ -135,6 +138,12 @@ services:
         name: Cache-Control
         value: no-cache
       - path: /robots.txt
+        name: Cache-Control
+        value: no-cache
+      - path: /manifest.json
+        name: Cache-Control
+        value: no-cache
+      - path: /.well-known/*
         name: Cache-Control
         value: no-cache
       - path: /sitemap.xml

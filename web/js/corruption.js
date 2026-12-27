@@ -15,7 +15,7 @@
 const Corruption = (() => {
     const root = document.documentElement;
     const bar = U.el("div", { class: "rift-watch", hidden: true, role: "group", "aria-label": "Corruption meter", html: `
-        <button type="button" class="rw-eye"></button>
+        <button type="button" class="rw-eye" aria-label="Look at the Corruption"></button>
         <div class="rw-main">
             <div class="rw-top"><small class="rw-label">Corruption</small><b class="rw-pct">0%</b><span class="rw-say" aria-live="polite"></span></div>
             <div class="rw-meter"><div class="rw-fill"><i class="rw-shine"></i></div><div class="rw-veins"></div><i class="rw-mark" style="--at:50%"></i><i class="rw-mark hot" style="--at:80%"></i><span class="rw-chain l"></span><span class="rw-chain r"></span></div>
