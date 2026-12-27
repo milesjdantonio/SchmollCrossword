@@ -19,7 +19,7 @@ export interface Release {
 
 const RELEASES: Release[] = [
   {
-    name: "Play Anywhere", version: "v0.9.2", date: "2027-01-05", changes: [], groups: [
+    name: "Play Anywhere", version: "v0.9.2", date: "2026-12-26", changes: [], groups: [
       { title: "Your Progress", changes: [
         "Cloud saves: sign in and your streak, stats, campaign, coins and collection follow you to every device. If two devices have different progress, it's joined together",
         "Streak Freezes in General Boxes: from 1 day (Common) to 7 days (Legendary). They work by themselves when you miss a day",
