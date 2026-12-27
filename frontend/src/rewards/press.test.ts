@@ -99,7 +99,7 @@ describe("presses", () => {
     press.play(el, same);
     vi.advanceTimersByTime(ICON_PRESSES.lemon.ms - 100);
     expect(el.classList.contains("ult")).toBe(true);                     // (the second press is still going)
-    vi.advanceTimersByTime(200);
+    vi.advanceTimersByTime(300);
     expect(el.classList.contains("ult")).toBe(false);
     expect(el.innerHTML).toBe(rest);
     expect(burst).toHaveBeenCalled();

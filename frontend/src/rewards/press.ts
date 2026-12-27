@@ -44,7 +44,7 @@ function begin(el: HTMLElement, ms: number, end: () => void): Run | null {
   const run: Run = { at: now, timers: [], end() { run.timers.forEach(clearTimeout); runs.delete(el); el.classList.remove("ult"); end(); } };
   runs.set(el, run);
   el.classList.add("ult");
-  run.timers.push(window.setTimeout(run.end, ms));
+  run.timers.push(window.setTimeout(run.end, ms + 150));                 // (a little over, for a picture that started late)
   return run;
 }
 
@@ -57,7 +57,9 @@ function throwBits(x: number, y: number, unit: number, o: Bits) {
   const by = (r: [number, number], k: number): [number, number] => [r[0] * k, r[1] * k];
   FX.burst({ ...o, x, y, size: by(o.size ?? [1.4, 2.6], size), speed: by(o.speed ?? [30, 60], reach), gravity: (o.gravity ?? 80) * reach, jitter: (o.jitter ?? 0) * unit, life: o.life ?? [0.6, 1.1], drag: o.drag ?? 1.4 });
 }
-function playBeats(el: HTMLElement, run: Run, beats: Beat[], ms: number, place: () => { left: number; top: number; x: number; y: number; unit: number }) {
+function playBeats(el: HTMLElement, run: Run, beats: Beat[], ms: number, place: () => { left: number; top: number; x: number; y: number; unit: number }, clock?: Animation) {
+  // the picture's own animation keeps time: a busy browser can start it well after it's asked to
+  if (clock?.pending) { clock.ready.then(() => { if (runs.get(el) === run) playBeats(el, run, beats, ms, place); }, () => {}); return; }
   for (const beat of beats) run.timers.push(window.setTimeout(() => {
     if (!el.isConnected) return;
     if (beat.say) sound(beat.say);
@@ -89,7 +91,7 @@ function pressIcon(el: HTMLElement, light: (plain: string) => string) {
     turn?.updatePlaybackRate(7);
     run.timers.push(window.setTimeout(() => turn?.updatePlaybackRate(3), press.ms * 0.5), window.setTimeout(() => turn?.updatePlaybackRate(1), press.ms * 0.8));
   }
-  playBeats(el, run, press.beats, press.ms, () => { const r = art.getBoundingClientRect(), u = r.width / 32; return { left: r.left, top: r.top, x: u, y: u, unit: u }; });
+  playBeats(el, run, press.beats, press.ms, () => { const r = art.getBoundingClientRect(), u = r.width / 32; return { left: r.left, top: r.top, x: u, y: u, unit: u }; }, press.act ? art.getAnimations?.({ subtree: true })[0] : moving[0]);
 }
 
 const SWAYS: Record<Sway, Keyframe[]> = {
@@ -111,7 +113,7 @@ function pressBanner(el: HTMLElement) {
   const place = () => { const r = sheet.getBoundingClientRect(); return { left: r.left, top: r.top, x: r.width / 100, y: r.height / 100, unit: r.height / 25 }; };
   sheet.style.transformOrigin = `${press.x}% ${press.y}%`;
   moving = [sheet.animate(SWAYS[press.how], { duration: ms * 0.8, easing: "ease-in-out" })];
-  playBeats(el, run, press.beats, ms, place);
+  playBeats(el, run, press.beats, ms, place, moving[0]);
 }
 
 // ---- bosses ----
