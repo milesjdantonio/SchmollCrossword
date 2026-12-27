@@ -1,4 +1,5 @@
 // The screen that greets you after Google sign-in: who you're signed in as, and the way on. Looks come from web/css/account.css.
+import { saveNote } from "./saving";
 
 /** Shows the welcome screen; resolves when it closes. */
 export function welcome(name: string, email: string | undefined): Promise<void> {
@@ -23,6 +24,7 @@ export function welcome(name: string, email: string | undefined): Promise<void> 
     box.querySelector(".si-name")!.textContent = first ? `Welcome, ${first}.` : "Welcome.";
     const mail = box.querySelector<HTMLElement>(".si-mail")!;
     if (email) mail.textContent = email; else mail.remove();
+    box.querySelector(".si-actions")!.before(saveNote());
     document.body.append(box);
     requestAnimationFrame(() => box.classList.add("in"));
     try { Sound.play("achievement"); } catch { /* no sound yet */ }

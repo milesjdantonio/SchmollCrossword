@@ -2145,7 +2145,7 @@ export function startPuzzleScreen() {
 
   return {
       press: (letter: string, pencil = false) => { if (!blocked() && !game.solved) typeLetter(letter, pencil); },
-      restartSlot, forgetSlot, endLoss, selectEntry, stopSaving, checkWin: checkForWin, markBossChanges, restoreAllHits, hitCount, giveLetters, eraseLetters, setLetters, fillCells, wrongCells, markWrong, isLocked, unlockLetters, markCells, startPhase, revealFree, clearWrong, lockRight, stopClock, holdClock, clockStopped, progress,
+      restartSlot, forgetSlot, endLoss, selectEntry, stopSaving, flushSave: flushProgress, checkWin: checkForWin, markBossChanges, restoreAllHits, hitCount, giveLetters, eraseLetters, setLetters, fillCells, wrongCells, markWrong, isLocked, unlockLetters, markCells, startPhase, revealFree, clearWrong, lockRight, stopClock, holdClock, clockStopped, progress,
       openReport,
       keys, bindable, DEFAULT_KEYS,
       state: game, difficultyFor, scores, archiveRecords, weeklyRecords, playPast, playCustom, savedSlot: (slot: string) => savedGames[slot] || null, show, showPuzzleFor, loadPuzzle, warmStage, drawDifficultyMarks, streakBadge, render,

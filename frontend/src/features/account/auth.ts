@@ -73,7 +73,11 @@ function library(): Promise<void> {
 export function keepSaves(): void {
   const { user } = useAuth.getState();
   // (not from inside the library's own callback: it holds a lock there)
-  setTimeout(() => { if (client && user?.id && age.ok()) cloud.start(client, user.id); else if (!user) cloud.stop(); }, 0);
+  setTimeout(() => {
+    if (!user) cloud.stop();
+    else if (client && user.id && age.ok()) cloud.start(client, user.id);
+    else if (age.known() === null) cloud.wait();
+  }, 0);
 }
 
 export const nameOf = (user: User): string => user.user_metadata?.full_name || user.user_metadata?.name || user.email || "Player";

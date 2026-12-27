@@ -5,6 +5,7 @@ import { homeScreen } from "../features/home/Home";
 import { leaderboardPage } from "../features/leaderboard/LeaderboardPage";
 import { settingsPage } from "../features/settings/Settings";
 import { eraseCloud } from "../features/account/cloud";
+import { saveNote } from "../features/account/saving";
 import * as freezes from "../game/freezes";
 import { dayKey } from "../game/score";
 
@@ -796,6 +797,15 @@ export function startApp() {
       box.addEventListener("pointerdown", skip);
       addEventListener("keydown", skip, true);
       const pause = async (ms: number) => { for (let t = 0; t < ms && !skipped; t += 50) await U.wait(50); };
+      // the first time: what the saving icon means, before the logo (any press moves on)
+      if (firstVisit) {
+          const note = saveNote();
+          note.classList.add("intro-save");
+          box.append(note);
+          await pause(3600);
+          note.remove();
+          skipped = false;
+      }
       LOGO.forEach((t, i) => {
           const tile = U.el("span", { class: "logo-tile" + (t.r === 0 && t.c === 1 ? " cross" : ""), text: t.ch, style: { gridRow: t.r + 1, gridColumn: t.c + 1, "--i": i } });
           logo.appendChild(tile);

@@ -19,6 +19,14 @@ export interface Release {
 
 const RELEASES: Release[] = [
   {
+    name: "Bug Fix", version: "v0.9.3", date: null, small: true, changes: [
+      "Cloud saves now start for players who were already signed in. The game asks one question first, then saves",
+      "A saving icon shows when your progress is being saved, and the browser checks with you before the page closes in the middle of it",
+      "Save Now on the Account page and in the menu beside your account",
+      "Progress goes to your account right after each puzzle, not only every so often",
+    ],
+  },
+  {
     name: "Play Anywhere", version: "v0.9.2", date: "2026-12-26", changes: [], groups: [
       { title: "Your Progress", changes: [
         "Cloud saves: sign in and your streak, stats, campaign, coins and collection follow you to every device. If two devices have different progress, it's joined together",

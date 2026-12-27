@@ -19,10 +19,11 @@ export interface Database {
   };
 }
 
-/** off: not signed in, or the account can't keep saves; saved: matched at `at`; waiting: trying again later. */
-export const useCloud = create<{ state: "off" | "saving" | "saved" | "waiting"; at: number }>(() => ({ state: "off", at: 0 }));
+/** off: not signed in, or the account can't keep saves; held: signed in, but the age question isn't answered; saved: matched at `at`; waiting: trying again later. */
+export const useCloud = create<{ state: "off" | "held" | "saving" | "saved" | "waiting"; at: number }>(() => ({ state: "off", at: 0 }));
 
-const EVERY = 45_000;              // ms between looks for something new to send
+const EVERY = 30_000;              // ms between looks for something new to send
+const SOON = 2500;                 // ms after a puzzle ends, or something is won or bought
 const AWAY = 5 * 60_000;           // ms: back after longer than this, look for what another device did
 let db: Database | null = null, user = "", timer = 0, running: Promise<void> | null = null, hiddenAt = 0, stale = false, pulled = false;
 
@@ -59,9 +60,10 @@ const missing = (err: unknown) => ["42P01", "PGRST205", "PGRST204", "23514"].inc
 
 // A copy from the account replaces what the running page holds in memory, so the page starts again with it. Never in the
 // middle of something: only on a screen where nothing is being played.
-const quiet = () => ["home", "account", "settings", "stats", "leaderboard", "archive"].includes(U.view()) && !document.querySelector("#overlay .results, .signed-in, #intro:not([hidden])");
+export const quiet = () => ["home", "account", "settings", "stats", "leaderboard", "archive"].includes(U.view()) && !document.querySelector("#overlay .results, .signed-in, #intro:not([hidden])");
 function bringDown(down: Partial<Record<Part, unknown>>, known: Known): void {
   Game.stopSaving();
+  useCloud.setState({ state: "saved", at: Date.now() });              // (the page starts again by itself: nothing to ask about)
   for (const [part, value] of Object.entries(down)) put(part as Part, value);
   U.store.set("cloud", known);
   try { sessionStorage.setItem("schmoll.synced", "1"); } catch { /* storage blocked */ }
@@ -73,7 +75,7 @@ let retry = 0;
 function later(): void {
   stale = true;
   clearTimeout(retry);
-  retry = window.setTimeout(() => { if (db && stale && quiet()) void run(true); else if (db && stale) later(); }, 4000);
+  retry = window.setTimeout(() => { if (db && stale && quiet()) void run(true); else if (db && stale) later(); }, 1200);
 }
 
 async function full(): Promise<void> {
@@ -110,13 +112,15 @@ function run(all: boolean): Promise<void> {
   useCloud.setState({ state: "saving" });
   running = (async () => {
     try {
-      if (all || stale || known?.user !== user) await full();
+      // during a puzzle what's new here still goes up; what's new in the account waits for a quiet screen
+      if (known?.user !== user || ((all || stale) && quiet())) await full();
       else {
+        if (all || stale) later();
         const r = await push(local, table(db!, user), known);
         U.store.set("cloud", r.known);
         if (!r.clean) stale = true;
       }
-      if (db) useCloud.setState(stale ? { state: "waiting" } : { state: "saved", at: Date.now() });
+      if (db && useCloud.getState().state === "saving") useCloud.setState(stale ? { state: "waiting" } : { state: "saved", at: Date.now() });
     } catch (err) {
       if (missing(err)) { console.warn("Cloud saves are off:", (err as Error).message); stop(); }
       else useCloud.setState({ state: "waiting" });
@@ -124,6 +128,28 @@ function run(all: boolean): Promise<void> {
   })().finally(() => { running = null; });
   return running;
 }
+
+// something worth keeping has just happened
+let soonTimer = 0;
+function soon(): void {
+  if (!db) return;
+  clearTimeout(soonTimer);
+  soonTimer = window.setTimeout(() => void run(false), SOON);
+}
+
+/** Save Now: everything, the letters just typed too. During a puzzle it only sends; what's new in the account waits for a quiet screen. */
+export async function saveNow(): Promise<"saved" | "waiting" | "held"> {
+  Game.flushSave();
+  if (!db) return useCloud.getState().state === "held" ? "held" : "waiting";
+  await running;
+  await run(quiet());
+  const known = read();
+  if (db && known?.user === user && !changed(local, known).length) { useCloud.setState({ state: "saved", at: Date.now() }); return "saved"; }
+  return "waiting";
+}
+
+/** Signed in, but saving waits for the age question. */
+export const wait = (): void => { if (!db) useCloud.setState({ state: "held" }); };
 
 /** Signed in: match now, then keep matching. */
 export function start(database: Database, id: string): void {
@@ -136,6 +162,7 @@ export function start(database: Database, id: string): void {
   if (!pulled) {
     pulled = true;
     addEventListener("hashchange", () => { if (db && stale) setTimeout(() => void run(true), 600); });
+    for (const e of ["results", "surrender", "collection"]) Bus.on(e, soon);
     addEventListener("online", () => void run(true));
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { hiddenAt = Date.now(); void run(false); }
@@ -146,6 +173,7 @@ export function start(database: Database, id: string): void {
 
 export function stop(): void {
   clearInterval(timer);
+  clearTimeout(soonTimer);
   db = null;
   user = "";
   stale = false;

@@ -3,6 +3,7 @@
 // This runs before the old scripts, so nothing here may use them yet: only once they call in.
 import { account, startAccount } from "./features/account/Account";
 import { friends, startFriends } from "./features/account/FriendsCard";
+import { startSaving } from "./features/account/saving";
 import { maker } from "./features/builder/Builder";
 import { archive } from "./features/archive/Archive";
 import { statsPage } from "./features/stats/Stats";
@@ -41,6 +42,7 @@ startDevice();
 startBackend();
 startPuppets();
 startFriends();
+startSaving();
 startAccount();
 // started from a one-line script where each old file was (scripts/page.mjs SLOTS), so listeners keep their order
 Object.assign(window, { __slots: { glyphs: startGlyphs, bosses: startBosses, mateLooks: startMateLooks, game: startPuzzleScreen, campaign: startCampaign, journey: startJourney, quests: startQuests, app: startApp,

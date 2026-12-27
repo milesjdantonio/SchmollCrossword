@@ -5,6 +5,7 @@ import { age } from "../../core/age";
 import { screen } from "../../legacy/screen";
 import { check, comeBack, deleteAccount, removeForAge, drawButton, keepSaves, nameOf, signIn, signOut, suggestName, useAuth, wakeSession } from "./auth";
 import { sayIfSynced, useCloud } from "./cloud";
+import { save } from "./saving";
 import { friends } from "./FriendsCard";
 import { welcome } from "./SignedIn";
 
@@ -73,8 +74,13 @@ function CloudLine() {
   const text = state === "saved" ? `Your progress is saved to your account. Last saved at ${new Date(at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}.`
     : state === "saving" ? "Saving your progress to your account."
       : state === "waiting" ? "Your progress is saved in this browser, and goes to your account as soon as it can be reached."
-        : "Your progress is saved in this browser.";
-  return <p className="account-line cloud-line" role="status">{text}</p>;
+        : state === "held" ? "This browser's progress isn't in your account yet." : "Your progress is saved in this browser.";
+  return (
+    <>
+      <p className="account-line cloud-line" role="status">{text}</p>
+      {state === "off" || state === "held" ? null : <button type="button" className="btn" disabled={state === "saving"} onClick={() => void save()}>Save Now</button>}
+    </>
+  );
 }
 
 /** Shown to someone who joined before the game asked anyone's age. */
