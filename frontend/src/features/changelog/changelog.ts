@@ -19,6 +19,16 @@ export interface Release {
 
 const RELEASES: Release[] = [
   {
+    name: "Rewards in Motion", version: "v0.9.7", date: "2026-12-27", small: true, changes: [
+      "Press any player icon, banner, boss or companion and it does its own thing, with its own movement and sounds: the die is thrown, the present opens, the ghost says boo",
+      "The Firework icon is a rocket that climbs and bursts, and the Fireworks win effect sends up a rocket for every burst",
+      "More than thirty player icons redrawn",
+      "Bosses go straight into their real attack when pressed, and companions into their trick",
+      "Pressing rewards runs more smoothly on phones",
+      "Reduce Flashing also takes away the flash when a boss lands its hit in the Collection",
+    ]
+  },
+  {
     name: "Rewards Remade", version: "v0.9.6", date: "2026-12-27", small: true, changes: [
       "Every painted reward redone: icons, banners, living boards, highlights, win effects and typing trails",
       "Lava, rain, fire, lightning, comets, coins and ribbons are drawn as what they are, instead of glossy shapes",

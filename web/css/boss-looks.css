@@ -17,6 +17,7 @@
 .bl .bl-fx g[class=""] { opacity: 1; }
 .bl .bl-aura { position: absolute; inset: -30%; display: block; background: repeating-conic-gradient(color-mix(in srgb, var(--c) 55%, transparent) 0 9deg, transparent 9deg 30deg); -webkit-mask: radial-gradient(closest-side, #000 20%, transparent 80%); mask: radial-gradient(closest-side, #000 20%, transparent 80%); animation: bl-aura var(--run); }
 .bl .bl-flash { position: absolute; inset: 0; z-index: 3; display: block; background: var(--flash, #fff); opacity: 0; pointer-events: none; animation: bl-flash var(--run); }
+html.less-flash .bl .bl-flash { display: none; }
 @keyframes bl-aura { 0%, 25% { transform: rotate(0) scale(1); opacity: .5; } 54% { transform: rotate(70deg) scale(1.25); opacity: 1; } 100% { transform: rotate(120deg) scale(1); opacity: .5; } }
 @keyframes bl-flash { 0%, 53.5% { opacity: 0; } 54.5% { opacity: .75; } 61%, 100% { opacity: 0; } }
 @keyframes bl-shake { 0%, 53%, 66%, 100% { transform: none; } 55% { transform: translate(-3%, 2%); } 57% { transform: translate(3%, -2%); } 59% { transform: translate(-2%, -1%); } 61% { transform: translate(2%, 1%); } 63% { transform: translate(-1%, 0); } }

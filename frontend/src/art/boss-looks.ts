@@ -1,7 +1,6 @@
 // The bosses as player icons and banners: each one acts out an attack of its own on a four-second loop.
 //   BossLooks.icon(world, rarity)    the boss in a square, attacking whoever is looking
 //   BossLooks.banner(world, rarity)  the boss on the right of its lair, attacking three letter squares
-//   BossLooks.burst(el)              the big version, once (a press on its picture)
 // The boss picture is Bosses.inner; what's new is the attack: the body's move, its limbs, what it throws and what
 // happens to the squares it hits (boss-looks.css, one block of keyframes per boss).
 // Every loop starts at rest, so a paused look is a still portrait.

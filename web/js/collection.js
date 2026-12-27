@@ -326,7 +326,7 @@ const Collection = (() => {
     // a rocket that climbs to a burst and gets there as it goes off
     function lift(b, at, height) {
         const T = 0.55, G = 500;
-        FX.burst({ shape: "meteor", colors: [b.colors[1]], n: 2, even: true, angle: -Math.PI / 2, spread: 0, speed: height / T + G * T / 2, gravity: G, drag: 0, life: T, fade: false, size: 4,
+        FX.burst({ shape: "meteor", colors: [b.colors[1]], n: 2, even: true, angle: -Math.PI / 2, spread: 0, speed: height / T + G * T / 2, gravity: G, drag: 0, life: T, fade: false, size: 6,
             x: at.x, y: at.y + height, over: true, delay: Math.max(0, (b.delay || 0) - T) });
     }
     // the win effect and the typing trail, played (game.js's "win" and "type")
