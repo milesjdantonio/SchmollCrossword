@@ -14,16 +14,17 @@ html.credits-on, html.credits-on body { overflow: hidden; }
     -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
             mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%); }
 .cr-scroll::-webkit-scrollbar { display: none; }
-.cr-roll { max-width: 640px; margin: 0 auto; padding: 100vh 16px 0; text-align: center; color: #fff;
+.cr-roll { max-width: 944px; margin: 0 auto; padding: 100vh 16px 0; text-align: center; color: #fff;
     text-shadow: 0 2px 12px rgba(0, 0, 0, .65), 0 1px 2px rgba(0, 0, 0, .5); font-family: "Nunito", system-ui, sans-serif; }
 .cr-logo { display: flex; justify-content: center; gap: 6px; margin-bottom: 18px; }
 .cr-logo i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; background: rgba(255, 255, 255, .94);
     color: #1b1b22; font: 900 1.5rem "Nunito", system-ui, sans-serif; font-style: normal; text-shadow: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
 .cr-logo i:nth-child(3), .cr-logo i:nth-child(6) { background: #1b1b22; color: #fff; }
 .cr-title { margin: 0 0 22vh; font: 900 clamp(2rem, 6vw, 3.2rem) "Nunito", system-ui, sans-serif; letter-spacing: .01em; }
-.cr-sec { margin: 0 0 16vh; content-visibility: auto; contain-intrinsic-size: auto 900px; }      /* (laid out as they come up) */
+/* (laid out as they come up; that clips a section at its edges, so it's as wide as its widest part, with room for the shadows) */
+.cr-sec { margin: 0 -16px calc(16vh - 28px); padding: 14px 16px; content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .cr-sec h2 { margin: 0 0 22px; font: 800 .9rem "Nunito", system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ffe39a; }
-.cr-line { margin: 0 0 14px; display: grid; gap: 2px; }
+.cr-line { max-width: 640px; margin: 0 auto 14px; display: grid; gap: 2px; }
 .cr-role { font-size: .85rem; font-weight: 700; opacity: .8; }
 .cr-line b { font-size: 1.35rem; font-weight: 900; }
 .cr-note { max-width: 520px; margin: 0 auto 12px; font-size: 1rem; font-weight: 600; line-height: 1.5; opacity: .92; }
@@ -34,7 +35,7 @@ html.credits-on, html.credits-on body { overflow: hidden; }
 .cr-songs b { font-size: 1.12rem; font-weight: 900; }
 .cr-songs span { font-size: .9rem; font-weight: 700; opacity: .8; }
 /* the music, two worlds to a row (one on a narrow phone) */
-.cr-worlds { display: grid; grid-template-columns: 1fr 1fr; gap: 9vh 40px; width: min(880px, 100vw - 32px); margin: 0 0 9vh 50%; transform: translateX(-50%); align-items: start; }
+.cr-worlds { display: grid; grid-template-columns: 1fr 1fr; gap: 9vh 40px; max-width: 880px; margin: 0 auto 9vh; align-items: start; }
 .cr-world-card h3 { margin: 0 0 16px; padding-bottom: 8px; border-bottom: 2px solid rgba(255, 227, 154, .55); font: 900 1.3rem "Nunito", system-ui, sans-serif; }
 .cr-songs i { font: 800 .72rem "Nunito", system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #ffe39a; opacity: .85; }
 .cr-songs i:empty { display: none; }
@@ -42,8 +43,10 @@ html.credits-on, html.credits-on body { overflow: hidden; }
 @media (max-width: 560px) { .cr-worlds { grid-template-columns: 1fr; } }
 .cr-end { height: 70vh; }
 
-.cr-bar { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 16px; background: linear-gradient(transparent, rgba(0, 0, 0, .55)); display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
-.cr-bar > * { pointer-events: auto; }
+.cr-bar { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 16px; background: linear-gradient(transparent, rgba(0, 0, 0, .55)); display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; pointer-events: none; }
+.cr-bar .btn, .cr-bar .snd-btn { pointer-events: auto; }
+/* the sound button right above Close, both against the right edge */
+.cr-side { display: grid; justify-items: end; gap: 12px; margin-left: auto; }
 .cr-world { color: #fff; font: 800 .9rem "Nunito", system-ui, sans-serif; text-shadow: 0 2px 8px rgba(0, 0, 0, .6); opacity: 0; }
 .cr-world.in { animation: cr-world 6.5s ease both; }
 @keyframes cr-world { 0% { opacity: 0; transform: translateY(6px); } 12%, 80% { opacity: .9; transform: none; } 100% { opacity: 0; } }
