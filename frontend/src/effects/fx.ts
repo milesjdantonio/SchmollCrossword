@@ -643,10 +643,10 @@ export function startFx() {
                 g.drawImage(emberSprite(p.color, p.hot, 0.25), p.x - s * 3.4, p.y - s * 3.4, s * 6.8, s * 6.8);
                 break;
             }
-            case "bolt":                             // it flickers: gone for a moment, back in another shape
-                if (Math.sin(p.age * 34 + p.seed * 7) < -0.55) break;
+            case "bolt":                             // it flickers: gone for a moment, back in another shape (with Reduce Flashing it only fades)
+                if (!U.calm() && Math.sin(p.age * 34 + p.seed * 7) < -0.55) break;
                 g.globalCompositeOperation = "source-over";
-                place(boltSprite(p.color, Math.floor(p.age * 9 + p.seed) % 3), p.x, p.y, s, p.rot);
+                place(boltSprite(p.color, Math.floor((U.calm() ? 0 : p.age * 9) + p.seed) % 3), p.x, p.y, s, p.rot);
                 break;
             case "mist":                             // a soft puff that spreads as it thins
                 g.globalAlpha = a * (1 - k) * 0.4;

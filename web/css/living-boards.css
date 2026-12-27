@@ -138,6 +138,8 @@
 .cl-board .board-live:not(.cl-tile:is(:hover, :focus-within, .on) *, .bx-prize *) i { animation: none !important; }
 
 html.calm-decor .board-live i { animation: none !important; }
+/* Reduce Flashing: the storm rains on without its lightning */
+html.less-flash .bv-storm :is(.a, .c) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .board-live i, .board-live::after { animation: none !important; } }
 
 /* while a board show plays, its flying squares never add a sideways scroll */

@@ -8,6 +8,7 @@ const read = (name: string) => readFileSync("../web/js/" + name + ".js", "utf8")
 
 window.matchMedia = (() => ({ matches: false, addEventListener: () => {} })) as never;
 const { U } = new Function(read("util") + "\nreturn { U };")() as { U: Record<string, any> };
+vi.setSystemTime(new Date(2026, 0, 5, 10, 10));   // the library's clock shows the real time: a new minute mid-test would look like a difference
 U.motion = () => "full";
 vi.stubGlobal("U", U);
 
@@ -48,7 +49,7 @@ const canvas = (w: number, h: number) => {
 const worlds = Object.fromEntries(["glow", "glint", "twinkle"].map(name => [name, (_g: unknown, ...args: unknown[]) => write(`${name}(${args.map(value).join(",")})`)]));
 vi.stubGlobal("Worlds", { canvas, ...worlds });
 vi.stubGlobal("Path2D", class { constructor() { return recorder(`path${made++}`); } });
-afterAll(() => vi.unstubAllGlobals());
+afterAll(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 // these tests never wait for anything, so pause between them or the test runner goes unheard and gives up
 afterEach(() => new Promise<void>(done => setTimeout(done, 20)));
 

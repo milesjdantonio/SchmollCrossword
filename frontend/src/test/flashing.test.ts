@@ -1,4 +1,6 @@
 // The flash limiter, the start screen's rules and the one-time notice
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { beforeEach, expect, it, vi } from "vitest";
 
 beforeEach(() => { localStorage.clear(); vi.resetModules(); vi.unstubAllGlobals(); });
@@ -41,4 +43,11 @@ it("asks once, and the button turns the setting on", async () => {
   await flashNotice();
   expect(ask).toHaveBeenCalledTimes(1);
   expect(Settings.get("lessFlash")).toBe(true);
+});
+
+it("Reduce Flashing stops the lightning in the rewards", () => {
+  const css = (name: string) => readFileSync(resolve(__dirname, "../../../web/css", name + ".css"), "utf8");
+  expect(css("living-boards")).toMatch(/html\.less-flash \.bv-storm[^{]*\.c\) \{ animation: none/);
+  expect(css("cosmetics")).toMatch(/html\.less-flash\[data-hlfx="zapline"\][^{]*\{ animation: none/);
+  expect(readFileSync(resolve(__dirname, "../effects/fx.ts"), "utf8")).toMatch(/case "bolt":[^\n]*\n\s*if \(!U\.calm\(\) &&/);
 });
