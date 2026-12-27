@@ -77,12 +77,30 @@ export const Cosmetics = (() => {
         if (item.mate) { const el = MateLooks.icon(item.mate, item.rarity); el.classList.toggle("live", live); return el; }
         const [act, bit, how] = ICON_PLAY[item.glyph] || ["own", "sparkle", "burst"];
         return U.el("span", { class: `pi r-${item.rarity}${item.move ? " pi-" + item.move : ""} act-${act} how-${how}${live ? " live" : ""}`, "aria-hidden": "true", "data-bit": bit, style: { "--a": item.a, "--b": item.b } },
+            U.el("i", { class: "pi-g", style: { "background-image": `url("/img/bn/i-${item.glyph}.webp")` } }),
             item.move === "rays" || item.move === "orbit" || item.move === "shine" ? U.el("i", { class: "pi-fx" }) : null,
             item.glyph === "globe" ? spinningGlobe() : U.el("span", { class: "pi-art", html: moving(item.glyph) }),
             how === "none" ? null : pieces("pi-bits", Glyph.svg(bit), 6));
     }
-    // a drawn icon with its moving parts, where it has them
-    const moving = (key) => (typeof IconActs !== "undefined" && IconActs.svg(key)) || Glyph.svg(key);
+    // a drawn icon with its moving parts, where it has them, lit from the top left: each colour runs from its light
+    // to its shade across the shape, in place of the flat colour and white dab a small icon has
+    const lit = new Map<string, string>();
+    const mix = (hex: string, to: number[], k: number) => "#" + [1, 3, 5].map((at, i) => Math.round(parseInt(hex.slice(at, at + 2), 16) * (1 - k) + to[i] * k).toString(16).padStart(2, "0")).join("");
+    function moving(key: string) {
+        if (!lit.has(key)) {
+            const used = new Set<string>(), plain: string = (typeof IconActs !== "undefined" && IconActs.svg(key)) || Glyph.svg(key);
+            const art = plain.replace(/<path d="[^"]*" fill="rgba\(255,255,255,\.7\)"[^>]*\/>/g, "")
+                .replace(/fill="(#[0-9a-f]{3}(?:[0-9a-f]{3})?)"/gi, (all, c: string) => {
+                    const hex = (c.length === 4 ? "#" + [...c.slice(1)].map(x => x + x).join("") : c).toLowerCase();
+                    if (hex === "#2b2233") return all;                          // (the ink)
+                    used.add(hex);
+                    return `fill="url(#lit-${hex.slice(1)})"`;
+                });
+            const defs = [...used].map(hex => `<linearGradient id="lit-${hex.slice(1)}" x1=".28" y1="0" x2=".72" y2="1"><stop stop-color="${mix(hex, [255, 250, 225], 0.42)}"/><stop offset=".45" stop-color="${hex}"/><stop offset="1" stop-color="${mix(hex, [48, 14, 74], 0.36)}"/></linearGradient>`).join("");
+            lit.set(key, art.replace(/(<svg[^>]*>)/, `$1<defs>${defs}</defs>`));
+        }
+        return lit.get(key)!;
+    }
     // the Globe icon: a ball whose continents travel across it (two copies of the world side by side, so it never ends)
     const LANDS = ["M4 6C8 3.5 14 6 12.5 9.5C10.500 11.500 9 10.500 10 12.500C12 15 15.500 16 13.500 19.500C12 21.500 12 25 9 28C6.500 25 8 21.500 6.500 19.500C4 18 5 15.500 3.500 13.500C2.500 11 2.500 8 4 6Z",
         "M20 6C24 4 30 5.500 29 9C27 10 29.500 12 30 14C29 17 26.500 16 26 19C25.500 22 23.500 25 21.500 22.500C21.500 19.500 18.500 18 19 15C19.500 12.500 22.500 13 21 11C19 9.500 18.500 7.500 20 6Z",

@@ -310,7 +310,7 @@ const MateLooks = (() => {
         const m = M[world], secret = hidden(world);
         const cv = U.el("canvas", { class: "mt-cv" });
         const el = U.el("span", { class: (banner ? `bn bn-mate` : `pi pi-mate`) + ` mate mt-${world} r-${rarity}` + (secret ? " mt-secret" : ""), "aria-hidden": "true", style: { "--a": m.a, "--b": m.b, "--c": m.c } }, cv);
-        if (banner && !secret) el.style.setProperty("--back", `url("/img/bn/home-${world}.webp")`);     // (its own world, behind it)
+        if (!secret) el.style.setProperty("--back", `url("/img/bn/home-${world}.webp")`);     // (its own world, behind it)
         let seed = 0; for (const c of world) seed = (seed * 31 + c.charCodeAt(0)) % 997;
         el._mate = { world, banner, cv, hidden: secret, offset: seed / 997 * LOOP, w: 0, h: 0, seen: !sights, popAt: null, lx: null };
         if (sizes) sizes.observe(cv.parentNode);

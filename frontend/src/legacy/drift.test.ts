@@ -12,9 +12,9 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   // art with tests that compare only part of what it does (not the animations and listeners)
   "js/bosses.js": { port: "src/art/bosses.ts", made: "d046a92edc6d54c5" },
   "js/glyphs.js": { port: "src/art/glyphs.ts", made: "58d85a50f853f599" },
-  "js/mate-looks.js": { port: "src/art/mate-looks.ts", made: "e588c77a668e7bcd" },
-  "js/cosmetics.js": { port: "src/art/cosmetics.ts", made: "fd86f1d3208d5a0a" },
-  "js/boss-looks.js": { port: "src/art/boss-looks.ts", made: "8b3a641c2e1ff13d" },
+  "js/mate-looks.js": { port: "src/art/mate-looks.ts", made: "0d11b50e16d8b771" },
+  "js/cosmetics.js": { port: "src/art/cosmetics.ts", made: "79aa8640c0a4bd19" },
+  "js/boss-looks.js": { port: "src/art/boss-looks.ts", made: "e27e7da5b0d534d0" },
   "js/lairs.js": { port: "src/art/lairs/lairs.ts", made: "e02d6d7c0af03359" },
   "js/lairs-a.js": { port: "src/art/lairs/lairs-a.ts", made: "01b7e7a54e9df855" },
   "js/lairs-b.js": { port: "src/art/lairs/lairs-b.ts", made: "839f25e0c624e5c7" },

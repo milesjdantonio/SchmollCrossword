@@ -319,6 +319,7 @@ export const BossLooks = (() => {
         if (s && !secret) stage.append(layer("bl-fx bl-back", s.back(), box), actor(world, box), layer("bl-fx bl-front", s.front(), box));
         else stage.append(actor(world, box));
         el.append(U.el("i", { class: "bl-aura" }), stage, U.el("i", { class: "bl-flash" }));
+        if (!secret) el.style.setProperty("--back", `url("/img/bn/lair-${world}.webp")`);
         if (secret) el.append(U.el("b", { class: "bl-q", text: "?" }));
         return el;
     }
