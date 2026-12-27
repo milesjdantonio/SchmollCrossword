@@ -10,6 +10,34 @@
 const Changelog = (() => {
     const RELEASES = [
         {
+            version: "v0.10.0", date: null, changes: [], groups: [
+                { title: "Your Progress", changes: [
+                    "Cloud saves: sign in and your streak, stats, campaign, coins and collection follow you to every device. If two devices have different progress, it's joined together",
+                    "Streak Freezes in General Boxes: from 1 day (Common) to 7 days (Legendary). They work by themselves when you miss a day",
+                    "Covered days show on Home and in Stats"
+                ] },
+                { title: "Comfort", changes: [
+                    "A flashing lights note on the start screen, with a Reduce Flashing button right there. It's in Settings too",
+                    "Full-screen flashes are limited to three a second everywhere, even with Reduce Flashing off"
+                ] },
+                { title: "Coming Back", changes: [
+                    "Install the Game: put it on your home screen or desktop from Settings",
+                    "Daily Reminder: add a daily reminder to your calendar at the time you pick",
+                    "A link to a shared puzzle opens the puzzle right away",
+                    "A page that can't be found now has a way back to the game"
+                ] },
+                { title: "Bosses", changes: [
+                    "Glitch is redrawn as a broken arcade monitor, and Neon Arcade's small aliens are all new"
+                ] },
+                { title: "Contact and Privacy", changes: [
+                    "A Contact page: send a message without an account, or copy the email address",
+                    "Clearer Privacy and Terms pages. A player ID is only made when you join something that needs one",
+                    "Players are asked their age before using a name, signing in or sending a message",
+                    "Visits are counted without cookies and without saving who you are"
+                ] }
+            ]
+        },
+        {
             name: "Bug Fix", version: "v0.9.1", date: "2026-12-26", small: true, changes: [
                 "Hero names can be up to 24 letters long",
                 "No boss is cut off at the edge of its picture any more: on the map, in icons and banners, and everywhere else they appear",
