@@ -19,7 +19,7 @@ export interface Release {
 
 const RELEASES: Release[] = [
   {
-    name: "Bug Fix", version: "v0.9.3", date: null, small: true, changes: [
+    name: "Saved & Synced", version: "v0.9.3", date: "2026-12-26", small: true, changes: [
       "Cloud saves now start for players who were already signed in. The game asks one question first, then saves",
       "A saving icon shows when your progress is being saved, and the browser checks with you before the page closes in the middle of it",
       "Save Now on the Account page and in the menu beside your account",

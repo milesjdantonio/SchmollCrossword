@@ -36,6 +36,7 @@ up: see [SUPABASE.md](SUPABASE.md)). There are no cookies or trackers; visits ar
 
 | Version | Name | Date | What's new |
 |---|---|---|---|
+| v0.9.3 | Saved & Synced | December 26, 2026 | Cloud saves start for everyone signed in, a saving icon, Save Now, erasing local or cloud data |
 | v0.9.2 | Play Anywhere | December 26, 2026 | Cloud saves, streak freezes, installing the game, a daily reminder, Reduce Flashing on the start screen, a Contact page |
 | v0.9.1 | Bug Fix | December 26, 2026 | Longer hero names, whole boss pictures, sounds that start on time |
 | v0.9.0 | Performance & Ability Rework | December 26, 2026 | Up to 120 frames a second, 80 new boss moves, new ultimates, Performance settings |
